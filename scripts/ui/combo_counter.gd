@@ -77,9 +77,14 @@ func text_rect() -> Rect2:
 		return Rect2()
 	var px := size_for(_n, finishing(), data)
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
-	var at := vp * data.anchor
 	var w := FONT.get_string_size(Loc.t(_label), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(center_x(vp.x * data.anchor.x, w), vp.y * data.anchor.y)
 	return Rect2(at.x - w * 0.5, at.y - px, w, px * 1.25)
+
+
+## 순수: 글 가운데 x — 너비 w인 글의 왼쪽 끝이 화면 밖으로 나가지 않게 오른쪽으로 민다 (세 자리 수).
+static func center_x(anchor_x: float, w: float) -> float:
+	return maxf(anchor_x, 14.0 + w * 0.5)
 
 
 func shown() -> int:
@@ -162,24 +167,25 @@ func _under_boss_banner() -> bool:
 	var hud := get_parent() as Hud
 	if hud == null and get_parent():  # 실제 장면: HUD(CanvasLayer) 아래 형제 HudView가 Hud (12-08: 물결 띠 위에 '38타'가 겹쳐 보였음)
 		hud = get_parent().get_node_or_null("HudView") as Hud
-	return hud != null and hud.wave_banner_showing()
+	return hud != null and (hud.wave_banner_showing() or hud.stage_title_alpha() > 0.0)  # 전장 이름 띠 위에도 안 겹치게 (12-24)
 
 
 func _draw() -> void:
-	if _n == 0 or data == null or _under_boss_banner():
+	if _n == 0 or data == null or _under_boss_banner() or FoePairLook.loud():  # 협공 외침이 뜬 동안은 비킨다
 		return
 	var fin := finishing()
 	var px := size_for(_n, fin, data)
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
-	var at := vp * data.anchor
 	var k := clampf(_age / maxf(data.pop_time, 0.001), 0.0, 1.0)
 	var pop := lerpf(data.finish_pop_scale if fin else data.pop_scale, 1.0, 1.0 - (1.0 - k) * (1.0 - k))
+	var tw := FONT.get_string_size(Loc.t(_label), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(center_x(vp.x * data.anchor.x, tw * pop), vp.y * data.anchor.y)  # 커지는 동안에도 왼쪽이 화면 안
 	draw_set_transform(at, 0.0, Vector2(pop, pop))
 	if data.stroke_mult > 0.0:  # 글 뒤 먹 붓자국
 		var half := px * data.stroke_mult * 0.5
 		draw_line(Vector2(-half, -px * 0.32), Vector2(half, -px * 0.4), Color(data.stroke_color, data.stroke_color.a * _alpha), px * 0.9)
 	var col := data.finish_color if fin else data.color
-	var w := px * 4.0
+	var w := maxf(px * 4.0, tw + 8.0)  # 칸보다 긴 글(영어 세 자리)은 엔진이 잘라 낸다
 	UiStyle.text(self, FONT, Vector2(-w * 0.5, 0.0), _label, px, Color(col, col.a * _alpha), w,
 		data.outline, data.outline_px)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -1,0 +1,102 @@
+class_name DashCue
+extends Node2D
+## "이쪽으로 내달아라" 화살촉 (29, 읽힘 판 12-24): 내닫기로 푸는 디버프에만, 갈로한 올가미의 화살촉과 같은 크기·빛깔로 영웅 곁에.
+## 사슬(와키)·붙잡힘(갈다합)·튕겨 날아감(오이당)에 하나, 심지(소다)에 둘 — 내달을 때마다 하나씩 사라진다.
+## 이 넷은 어느 쪽으로 내달아도 풀린다: 손가락이 미는 쪽을 가리키고, 가만히 있으면 늘 대장 반대쪽.
+## (날아가는 동안 나는 쪽 반대를 가리켜 봤더니 처음 보는 눈 넷 다 "대장에게 돌아가라는 건가" 하고 헷갈렸다, 12-24)
+## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다. 그리기 한 번 (같은 그림 한 장).
+
+const INK := Color(0.07, 0.045, 0.035, 0.9)
+const PALE := Color(0.98, 0.94, 0.82, 0.95)
+const PX := 84.0
+const OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
+const HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를, 아래는 체력 막대를 비켜 더 멀리
+const BAR_ROOM := 34.0
+const NEXT := 70.0  ## 둘째 화살촉까지
+const HZ := 2.6
+const FADE := 0.16
+
+var run: WeakRef
+var boss: WeakRef
+var hero: WeakRef
+var legs: LassoLegs
+var hint: HintRule
+var _held := 0.0  # 걸린 뒤 흐른 초
+var _t := 0.0
+var _n := 0
+var _way := Vector2.DOWN
+var _gone := -1.0
+
+
+## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
+static func attach(e: Enemy, p: Player, r: RefCounted) -> DashCue:
+	var rule := BossDebuff.hint(e)
+	if GameTime.clock.is_valid() or e.get_parent() == null or count(r) <= 0 or rule.arrow(INF) <= 0.0:
+		return null
+	var c := DashCue.new()
+	c.hint = rule
+	c.run = weakref(r)
+	c.boss = weakref(e)
+	c.hero = weakref(p)
+	c.legs = LassoLegs.new(e)
+	c.z_as_relative = false
+	c.z_index = 8  # 대장 몸·사슬 위, 맞음 섬광(20) 아래
+	c._n = count(r)
+	c._way = way(e.global_position, p.global_position, Vector2.ZERO)
+	e.get_parent().add_child(c)
+	return c
+
+
+## 순수: 지금 보일 화살촉 수.
+static func count(r: RefCounted) -> int:
+	if r is BossFuse:
+		return (r as BossFuse).left_loops()
+	return 1 if r is BossTether or r is BossFling else 0  # BossGrab은 BossFling
+
+
+## 순수: 가리킬 쪽. push = 손가락이 미는 쪽.
+static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
+	if push.length_squared() > 0.04:
+		return push.normalized()
+	var off := at - from
+	return off.normalized() if off.length_squared() > 1.0 else Vector2.DOWN
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var r := run.get_ref() as RefCounted
+	var e := boss.get_ref() as Enemy
+	var p := hero.get_ref() as Player
+	if p == null:
+		queue_free()
+		return
+	if _gone < 0.0 and (r == null or e == null or BossDebuff.of(e) != r):
+		_gone = _t
+	if _gone >= 0.0 and _t - _gone > FADE:
+		queue_free()
+		return
+	if _gone < 0.0:
+		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
+		_n = count(r)
+		var want := way(e.global_position, p.global_position, p.move_input)
+		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
+			_way = want
+			_t = 0.0
+		else:
+			_way = Vector2.from_angle(lerp_angle(_way.angle(), want.angle(), 1.0 - exp(-14.0 * delta)))
+	queue_redraw()
+
+
+func _draw() -> void:
+	var p := hero.get_ref() as Player
+	if p == null or _n <= 0:
+		return
+	var k := fmod(_t * HZ, 1.0)
+	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
+	var far := lerpf(OUT.x, OUT.y, ease(k, 0.4)) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
+	var from := to_local(legs.waist(p))
+	var sz := Vector2(PX, PX * 0.9)
+	for i in _n:
+		var at := from + _way * (far + NEXT * i)
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(INK, INK.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(PALE, PALE.a * a))

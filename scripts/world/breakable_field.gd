@@ -25,12 +25,17 @@ var rng := RandomNumberGenerator.new()
 ## 탕약 등급 뽑기는 따로 (같은 판 씨앗에서 갈라 씀): 놓는 자리 차례를 건드리지 않아 회복 확률만 바뀐다.
 var heal_rng := RandomNumberGenerator.new()
 const HEAL_SEED_SALT := 0x7A6B
+## 판 씨앗에서 이 물건들 몫을 가를 때 (FightRng.fork). 예전엔 전장마다 고정된 씨앗이라 첫 항아리의 결과가 어느 판이나 같았다 (12-24).
+const SEED_SALT := 0x3A52
 var _t: float = 0.0
 ## 항아리·약사발이 바뀔 때마다 1씩 (그때만 다시 그린다), 약사발이 있을 때만 초당 20번 (흔들림·김·깜빡임).
 ## 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로': 예전엔 매 물리 걸음 다시 그렸고 항아리 고리도 반짝였다.
 var _version: int = 0
 var _drawn: int = -1
 var _pace := RedrawPace.new()
+## 체력이 이 몫 아래인데 아직 부술 물건이 있으면 처음 안내를 한 번 부른다 (물건을 부순 적이 있으면 안 뜬다).
+const TIP_HP := 0.6
+var _told := false
 
 
 func _ready() -> void:
@@ -132,6 +137,10 @@ func tick(delta: float) -> void:
 	if data == null:
 		return
 	_t += delta
+	if not _told and not jars.is_empty() and player and player.health and player.health.current > 0 \
+			and player.health.current < player.health.max * TIP_HP:
+		_told = true
+		FirstTimeTip.notify(&"low_hp_thing")
 	for i in range(respawns.size() - 1, -1, -1):
 		respawns[i] -= delta
 		if respawns[i] <= 0.0:
@@ -180,6 +189,7 @@ func break_at(i: int) -> void:
 		fx.add_spark(p, Ink.PAPER)
 	if Feedback.instance:
 		Feedback.instance.play(&"hit")
+	FirstTimeTip.notify(&"thing_broken")  # 스스로 부숴 봤다: 안내가 필요 없다 (줄 서 있던 것도 빠진다)
 	broken.emit(p, dropped)
 
 

@@ -3,8 +3,19 @@ extends GdUnitTestSuite
 ## 판 길이(보스 등장까지)·받은 피해(영웅 체력 비율)·포격에 맞은 적 수. 결과는 로그 [hazard-sim].
 ## 봇 둘: 줄을 보고 비키는 봇 / 줄을 무시하는 봇 (가장 많이 맞는 쪽). 성장 단계는 지금 데이터 그대로 (강화 없음 = 기본 단계).
 ## 원정: 다른 세 영웅도 한산에서 씨앗 하나씩.
+## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
 const SEEDS := [11, 23, 37]
+## 받은 피해 (2026-12-24): 판 내내 맞은 피해의 합 ÷ 영웅 체력 (StageSim damage = SimCounters.count_hurt). 전엔 끝났을 때 모자란 체력을 봤는데, 물결을 깰 때마다 10%씩
+## 회복해서 (WaveBreath, 11-29) 우두머리까지 간 판은 도중에 체력만큼 맞아도 거의 늘 0이라 '0.6 밑' 검사가 일하지 않았다.
+## 기준 = 씨앗 12개(11·23·37·41·53·67·71·83·97·101·113·127, 한 프로세스에 한 판)의 평균 + 3 × 표준편차 ÷ √3 (씨앗 셋 평균의 넉넉한 위끝), 0.05로 올림.
+## 잰 평균: 순신 비킴 0.15 · 무시 0.39, 세종 0.49, 사임당 0.31, 광개토 만주 0.75 · 요동 0.38 · 신라 0.38. 열둘에서 고른 어느 셋도 기준을 안 넘었다.
+const SHARE_MAX := {"yi_sun_sin": 0.4, "yi_sun_sin raw": 0.9, "sejong": 1.15, "shin_saimdang": 0.7,
+	"manchuria_395": 1.4, "yodong_402": 0.95, "silla_relief_400": 0.8}
+## 포격 한 번 (체력의 몫, 지금 10 ÷ 100). 합 기준만으로는 포격 피해가 두 배가 돼도 거의 못 잡는다 (씨앗 셋 평균이 기준을 넘을 확률 3%:
+## 맞는 피해의 대부분은 적이고 포격은 판마다 0~4번) → 맞은 포격은 한 번씩 따로 본다.
+const LANE_HIT_MAX := 0.12
+
 const HINTS := {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
 
 
@@ -34,10 +45,12 @@ func _run(hero_id: String, s: int, hz: bool, dodge: bool = true, stage_id: Strin
 	sim.free_all()
 	var hp := float((load("res://data/heroes/%s.tres" % hero_id) as HeroData).max_hp)
 	r["share"] = r["damage"] / hp
-	print("[hazard-sim] %s %s seed %d %s: %s at %.1fs, damage %d (%.2f of hp), strikes %d, enemies hit %d, hero hit %d" % [
+	r["lane_share"] = float(r["lane_taken"]) / hp / maxi(r["hz_hero_hits"], 1)  # 포격 한 번에
+	print("[hazard-sim] %s %s seed %d %s: %s at %.1fs, taken %d (%.2f of hp), left short %d, strikes %d, enemies hit %d, hero hit %d (%d)" % [
 		stage_id, hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
-		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"],
-		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"]])
+		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"], r["short"],
+		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"], r["lane_taken"]])
+	assert_float(r["lane_share"]).override_failure_message("%s %s 씨앗 %d: 포격 한 번에 체력의 %.2f" % [stage_id, hero_id, s, r["lane_share"]]).is_less_equal(LANE_HIT_MAX)
 	return r
 
 
@@ -63,8 +76,9 @@ func test_cannon_line_keeps_hansan_winnable_and_not_slower() -> void:
 		assert_bool(r["boss"]).is_true()  # 장치가 있어도 물결을 다 깬다
 		assert_int(r["hz_strikes"]).is_greater(0)
 	assert_float(_mean(on, "time")).is_less_equal(_mean(off, "time") * 1.15)  # 포격이 적을 지우니 길어지지 않는다 (1.1 → 1.15, 2026-12-03 클팀장: int/0.4.6 비킴 +12.8%, 원거리 졸개 체력 60 뒤 짐작)
-	assert_float(_mean(on, "share")).is_less(0.6)
-	assert_float(_mean(raw, "share")).is_less(0.8)  # 줄을 무시해도 포격만으로 죽지 않는다 (한 번 10)
+	assert_float(_mean(on, "share")).is_less(SHARE_MAX["yi_sun_sin"])
+	assert_float(_mean(raw, "share")).is_less(SHARE_MAX["yi_sun_sin raw"])  # 줄을 무시해도 포격만으로 죽지 않는다 (한 번 10)
+	assert_float(_mean(raw, "hz_hero_hits")).override_failure_message("무시하는 봇이 포격에 한 번도 안 맞음: 위 한 번 피해 검사가 볼 것이 없다").is_greater(0.0)
 
 
 ## 광개토는 한산 포격선 원정에서 뺀다 (메인 12-10 승인): 1번 뇌진격이 앞 부채가 된 뒤(사용자 12-09 너프, a40a26f1)
@@ -75,10 +89,12 @@ const OWN_STAGES := {"gwanggaeto": ["manchuria_395", "yodong_402", "silla_relief
 
 func test_gwanggaeto_hazards_on_own_stages(timeout := 1800000) -> void:
 	for stage_id in OWN_STAGES["gwanggaeto"]:
+		var rs := []
 		for s in SEEDS:
 			var r: Dictionary = await _run("gwanggaeto", s, true, true, stage_id)
 			assert_bool(r["boss"]).override_failure_message("gwanggaeto %s seed %d" % [stage_id, s]).is_true()
-			assert_float(r["share"]).override_failure_message("gwanggaeto %s seed %d" % [stage_id, s]).is_less(0.6)
+			rs.append(r)
+		assert_float(_mean(rs, "share")).override_failure_message("gwanggaeto %s 맞은 몫" % stage_id).is_less(SHARE_MAX[stage_id])  # 한 판은 0.0~1.3으로 흔들린다 → 셋 평균
 
 
 ## 씨앗 하나로는 판 길이가 ±20% 흔들린다 (세종 씨앗 11: 장치 없음 100.4초 ↔ 비킴 124.0초 +23.5%, 씨앗 23은 141.5 ↔ 111.3초 −21%,
@@ -87,7 +103,7 @@ func test_gwanggaeto_hazards_on_own_stages(timeout := 1800000) -> void:
 ## 세종 씨앗 23이 77초에 중장 셋에게 쓰러짐 (포격엔 0번). 씨앗 12개로 재니 진 판 27.1 0 · 겨눔 1 (씨앗 23) · 28 1 (씨앗 127), 28의 씨앗 23은 도착.
 ## 한 판 질 확률이 1/12이면 셋 중 하나라도 질 확률은 약 23%, 둘 이상은 약 2%. 그래서:
 ##   ① 셋 가운데 둘 이상 도착  ② 진 판은 포격에 맞은 수 0 (장치 탓이면 한 판이라도 빨강)
-##   ③ 시간은 켠 판·끈 판이 둘 다 도착한 씨앗만 (일찍 진 판은 짧아서 평균을 속인다). 받은 피해 0.6은 세 판 모두로 그대로.
+##   ③ 시간은 켠 판·끈 판이 둘 다 도착한 씨앗만 (일찍 진 판은 짧아서 평균을 속인다). 받은 피해(SHARE_MAX)는 세 판 모두로.
 func test_other_heroes_on_hansan_with_the_cannon_line() -> void:
 	for hero_id in ["sejong", "shin_saimdang"]:  # 광개토는 위 OWN_STAGES 시험으로 (메인 12-10)
 		var off := []
@@ -113,5 +129,5 @@ func test_other_heroes_on_hansan_with_the_cannon_line() -> void:
 			continue
 		var msg := "%s 평균 (둘 다 도착 %d판) 장치 없음 %.1f초 ↔ 비킴 %.1f초" % [hero_id, on_both.size(), _mean(off_both, "time"), _mean(on_both, "time")]
 		print("[hazard-sim] " + msg)
-		assert_float(_mean(on, "share")).override_failure_message(msg).is_less(0.6)
+		assert_float(_mean(on, "share")).override_failure_message(msg).is_less(SHARE_MAX[hero_id])
 		assert_float(_mean(on_both, "time")).override_failure_message(msg).is_less_equal(_mean(off_both, "time") * 1.2)

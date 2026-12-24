@@ -33,7 +33,7 @@ func _on_started(_at: Vector2, _dir: Vector2) -> void:
 	if d.start_stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, player):  # 멈춤 끔(설정·시뮬)이면 안 멈춤, 묶기 규칙 안에서
 		GameTime.stop_world(tree, d.start_stop, d.start_stop_scale, 0.0, false, 0.0, &"dash_start")
 	if Feedback.instance and d.sfx != &"":
-		Feedback.instance.play(d.sfx, 0.08)
+		Feedback.instance.play(SoundSlots.skill(d.sfx), 0.08)
 
 
 func _on_ended(from: Vector2, to: Vector2) -> void:

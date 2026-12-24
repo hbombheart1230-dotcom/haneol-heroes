@@ -40,7 +40,7 @@ static func lay_center(e: Enemy, radius: float) -> void:
 
 ## 주 공격이 쳤다 (BossElementFx.burst). 놓아 둔 덫이 있으면 true.
 static func hit(e: Enemy) -> bool:
-	var ref := e.get_meta(CENTER, null) as WeakRef
+	var ref := e.get_meta(CENTER) as WeakRef if e.has_meta(CENTER) else null
 	var f := ref.get_ref() as TrapSnapFx if ref else null
 	if f == null or f._snap < INF:
 		return false

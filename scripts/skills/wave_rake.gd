@@ -229,6 +229,8 @@ func _strike(i: int) -> bool:
 	HitImpact.on_enemy(en, from, HitImpact.data().skill_step if last or heavy_ticks else d.tick_step, ctx.spark_color(), ctx.hit_style())
 	if last and on_last.is_valid() and en.health.is_alive():
 		on_last.call(en)
+	if last and ctx.finisher_bite and ctx.skill and ctx.skill.bite_last_beat:
+		FinisherBite.on_contact(ctx, en)  # 쾅에 화면 멈칫 한 번 (첫 닿음 대신)
 	if spray:
 		Feedback.vfx_burst(spray, en.global_position, dv, spray_level + (1 if last else 0))
 	var fb := Feedback.instance

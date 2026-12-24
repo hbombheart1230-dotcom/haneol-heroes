@@ -192,7 +192,7 @@ func _blast(i: int) -> void:
 	_after_light()
 	Feedback.vfx_burst(data.blast_vfx, c, Vector2.UP, 1, data.blast_radius)
 	if Feedback.instance:
-		Feedback.instance.play(data.blast_sfx, 0.03, data.blast_pitch)
+		Feedback.instance.play(SoundSlots.pick(SoundSlots.BLAST, data.blast_sfx), 0.03, data.blast_pitch)
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)
 	queue_redraw()
 

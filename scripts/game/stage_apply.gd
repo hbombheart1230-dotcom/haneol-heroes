@@ -4,6 +4,11 @@ extends RefCounted
 ## (main.gd에는 class_name이 없어 m은 타입 없이 받는다).
 
 
+## 부서지는 물건 놓기: 자리와 탕약 뽑기는 판마다 다르다 (12-24, 고정한 시뮬·시험은 그대로).
+static func jars(field: BreakableField, st: StageTheme, rect: Rect2) -> void:
+	field.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))
+
+
 ## 무대 바꾸기: 바닥·소품, 적 구성. 고르기 화면과 시작 때 부른다.
 static func stage(m, st: StageTheme) -> void:
 	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult if st else 1.0  # 밝은 바닥은 조준선 그림자 진하게 (없으면 되돌림)
@@ -40,7 +45,7 @@ static func stage(m, st: StageTheme) -> void:
 			_wire_hazards(m, arena.hazards)
 		if m.breakables:
 			m.breakables.obstacles = arena.obstacles
-			m.breakables.setup(st.breakable, arena.rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)
+			jars(m.breakables, st, arena.rect)
 	if m.spawner and not st.spawn_table.is_empty():
 		m.spawner.spawn_table = st.spawn_table
 		m.spawner.spawn_weights = st.spawn_weights
@@ -84,10 +89,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.elite_data = StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier), sid, dif, false, more)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
-		boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
-		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
-		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
-		boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
+		boss = boss_kit(m, boss)
 	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif, false, more)  # 영웅 배율 × 단계 × 능력치 배율
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
@@ -96,6 +98,16 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif, false, more)
 	m.spawner.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData: return StatBands.scaled(e, sid, dif, only_new, more)
 	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), sid, dif, false, more)
+
+
+## 대장의 이 판 차림 (능력치 배율 전): 시험 설정 → 영웅 배율 → 무작위 기술 뽑기 → 난이도판 기술 → 빠르기.
+## 적장 사냥에서 같이 오는 다른 전장의 대장도 같은 길로 (FoeHuntRun).
+static func boss_kit(m, boss: EnemyData) -> EnemyData:
+	boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
+	boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
+	boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
+	boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
+	return FoeHuntBody.fit(boss, FoeHunt.data()) if FoeHunt.on() else boss  # 적장 사냥: 필살 끔 · 큰 대장 줄임 · 걷기
 
 
 ## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).
@@ -142,6 +154,7 @@ static func _hero(m) -> HeroData:
 ## 이 무대에 나올 수 있는 적 데이터 (우두머리·중간 우두머리·물결 적·정예 무리·나오는 표). 3D 모델 미리 읽기용.
 static func _live_candidates(st: StageTheme) -> Array:
 	var out: Array = [st.boss, st.elite]
+	out.append_array(st.also_warm)
 	out.append_array(st.spawn_table)
 	if st.survival:
 		out.append_array(st.survival.candidates())

@@ -12,11 +12,16 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
+	if not won and main.hud and RunRecords.recording and not guiding(main.tutorial_director) and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
+		var g := TitleBook.goal_text()
+		if g != "":
+			main.hud.run_record = {"goal": g}
 	if SideMode.on_run_end(main):  # 곁 모드 (끝없는 싸움·적장 사냥): 제 기록만, 이긴 전장·연패·으뜸 다섯에는 넣지 않는다
 		return
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	var was_open := HeroUnlock.open_ids(main.heroes)
+	var fresh := won and PackedStringArray(GameSettings.hero_cleared.get(String(hero.id), PackedStringArray())).find(String(st.id)) < 0
 	var look_before := LookTier.of(hero.id)
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
 	var look := LookTier.rise_line(hero, look_before) if won else ""
@@ -30,9 +35,14 @@ static func record(main: Node, won: bool) -> void:
 		main.hud.unlock_line = HeroUnlock.call_line(called)
 		if Feedback.instance:
 			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
+	if main.hud:  # 자기 전장을 처음 이겼고 다음 칸이 있으면
+		main.hud.next_opened = fresh and CampaignProgress.next_of(hero, st.id) != &"" and CampaignProgress.new(main.stages, GameSettings.hero_cleared).state(hero, hero.campaign.ids().find(st.id) + 1) == CampaignProgress.State.OPEN
 	_record_time(main, hero, st.id, difficulty, won)  # 깬 시간·쓰러짐·맞음 (연패를 지우기 전에 센다)
 	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, guiding(main.tutorial_director),
 		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)
+	if not won and main.hud:  # 다시 하면 패를 먼저 받는다는 것을 진 자리에서 알린다 (예전엔 다시 눌러 봐야 알았다)
+		main.hud.lesson_line = DefeatHint.lesson_line(DefeatLesson.cards(DefeatLesson.key(hero.id, st.id, difficulty), false,
+			main.run_config.lesson_cards if main.run_config else PackedInt32Array()))
 	GameSettings.save_settings()
 
 
@@ -43,14 +53,20 @@ static func guiding(d: TutorialDirector) -> bool:
 
 
 ## 이긴 판: 으뜸 다섯·개인 기록 (RunRecords). 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수 (DefeatLesson 연패),
-## 맞음 = 이 판에 맞은 수. 조작 안내 판은 빼고. 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
+## 맞음 = 이 판에 맞은 수. 조작 안내로 시작한 첫 판도 넣는다 (사용자·메인 12-24: 처음 바로 이긴 사람이 칭호·이름을 못 받던 것.
+## 안내 동안은 시간이 안 가고 연습 상대는 피해가 없어 값이 섞이지 않는다). 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
 static func _record_time(main: Node, hero: HeroData, stage_id: StringName, difficulty: int, won: bool) -> void:
-	if not won or main.tutorial_director != null or main.hud == null or not RunRecords.recording:
+	if not won or guiding(main.tutorial_director) or main.hud == null or not RunRecords.recording:
 		return
 	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
+	var prev := RunRecords.best(hero.id, stage_id, difficulty)  # 앞 개인 기록 (칭호 '첫 승전'·'한 번 더')
 	var r := RunRecords.submit(hero.id, stage_id, difficulty, main.state.elapsed, falls, main.player.hit_log.total)
 	r["stage"] = stage_id
 	r["level"] = difficulty
+	TitleBook.award(TitleBook.ctx_for(hero, difficulty, r, prev), r)  # 판 끝 칭호 한 줄·다음 목표
+	if r.has("title") and int(r["rank"]) >= 0:
+		RunRecords.tag_entry(stage_id, difficulty, int(r["rank"]), String(r["title"]))
+	r["title_at"] = Time.get_ticks_msec()
 	main.hud.run_record = r
 	if int(r["rank"]) >= 0:
 		main.hud.add_child(InitialsCarve.make(main.hud, r))
@@ -105,5 +121,6 @@ static func press(main: Node, action: StringName) -> bool:
 			SideMode.ask_buy = buy
 		_:
 			return false
+	Feedback.ui_leaving()  # 장면을 다시 읽어도 끊기지 않게
 	main.restart()
 	return true

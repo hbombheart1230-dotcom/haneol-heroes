@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/galohan.tres" id="fz_skill"]
 [ext_resource type="Resource" path="res://data/enemies/manchuria_ring_rider.tres" id="ring_rider"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_galohan.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
@@ -178,6 +179,7 @@ cooldown = 3.0
 recovery = 1.0
 bypass_cap = true
 root_time = 0.8
+bind_sound = true
 reuse_after = 40.0
 
 [sub_resource type="Resource" id="Phase_2"]
@@ -267,6 +269,7 @@ big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 frenzy = ExtResource("frenzy")
 frenzy_pull = ExtResource("fz_pull")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

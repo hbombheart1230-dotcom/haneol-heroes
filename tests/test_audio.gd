@@ -59,7 +59,8 @@ func test_feedback_plays_bank_sound_and_music() -> void:
 func test_stage_music_falls_back_and_switches_with_fade() -> void:
 	var main_script := preload("res://scripts/game/main.gd")
 	var m: Node2D = auto_free(main_script.new())
-	m.run_config = preload("res://data/runs/default_run.tres")
+	m.run_config = RunConfig.new()
+	m.run_config.stage = STAGE
 	# 보스·승리·패배 곡이 비어 있으면 무대 곡
 	for k in [&"stage", &"boss", &"victory", &"defeat"]:
 		assert_object(m.stage_music(k)).is_same(STAGE.music)

@@ -5,6 +5,9 @@
 ; 어려움·지옥은 부채 뒤 찌르기 한 번 더. 그림은 주황 불 획을 판정 꼴대로 — 예전 그림은 찌르기인데 끝에 초승달이 떴다.
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Resource" path="res://data/vfx/flow/powder_smoke_palette.tres" id="smoke"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_powder.tres" id="powder"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_fire"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
@@ -164,6 +167,57 @@ dust_speed = Vector2(120, 280)
 dust_life = Vector2(0.4, 0.7)
 dust_tint = Color(1, 1, 1, 0.95)
 
+[sub_resource type="Resource" id="Smoke_thrust"]
+script = ExtResource("2_atk")
+kind = 6
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 900.0
+windup = 1.2
+length = 420.0
+width = 100.0
+damage = 16
+cooldown = 2.0
+recovery = 0.8
+bypass_cap = true
+strike_sfx = &"e_swing"
+no_lane_flanks = true
+
+[sub_resource type="Resource" id="Smoke"]
+script = ExtResource("3_debuff")
+kind = 3
+seconds = PackedFloat32Array(2.4, 3.2, 3.6)
+clear_px = PackedFloat32Array(165, 135, 125)
+back_px = 0.0
+dash_clear_px = 190.0
+hell_follow = SubResource("Smoke_thrust")
+follow_shown = true
+word = "내달아 연기를 헤쳐라!"
+palette = ExtResource("smoke")
+burst = ExtResource("powder")
+
+; 불판자 길 자리 (광폭만, 29): 조총 화약을 부채로 터뜨려 연기가 깔린다. 예고·대장·영웅 둘레는 늘 또렷 (Whiteout).
+[sub_resource type="Resource" id="Smoke_volley"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "화약 연기"
+move_rank = 1
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 420.0
+windup = 1.0
+radius = 340.0
+angle_degrees = 90.0
+damage = 5
+frame_hp_frac = 0.07
+cooldown = 2.4
+recovery = 0.8
+bypass_cap = true
+reuse_after = 16.0
+no_lane_flanks = true
+strike_sfx = &"e_explode"
+debuff = SubResource("Smoke")
+
 [resource]
 script = ExtResource("1_data")
 attack = SubResource("Cross")
@@ -171,3 +225,5 @@ harder = Array[ExtResource("2_atk")]([SubResource("Cross_hard")])
 swap_out = "어깨 밀어 돌진"
 line = SubResource("Line")
 fan = SubResource("Fan_stroke")
+trade_out = "불판자 길"
+trade_in = SubResource("Smoke_volley")

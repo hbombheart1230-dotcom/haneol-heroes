@@ -15,6 +15,9 @@ const PALE := Color(0.66, 0.74, 0.55, 0.62)
 const CHAR := Color(0.08, 0.09, 0.07, 0.62)
 const CURL := 11
 
+const CAST := Vector2(5.0, 9.0)  ## 바닥에 누운 줄기의 그늘이 밀리는 쪽 (빛은 왼쪽 위)
+const CAST_ALPHA := 0.55
+
 static var _leaf: ArrayMesh
 static var _outline: ArrayMesh
 
@@ -122,3 +125,49 @@ static func tendril(b: BrushRibbons, at: Vector2, dir: Vector2, turn: float, px:
 		wide.append(px * lerpf(0.12, 0.05, u))
 		cols.append(color)
 	b.ribbon(pts, wide, cols)
+
+
+## 바닥에 누운 줄기 밑 그늘: 같은 길을 오른쪽 아래로 민 넓은 띠, 전장 그늘빛 (줄기와 같은 묶음이라 그리기 수 그대로).
+static func shade(brush: BrushRibbons, at: PackedVector2Array, wide: PackedFloat32Array, alpha: float) -> void:
+	var to := PackedVector2Array()
+	var w := PackedFloat32Array()
+	var col := PackedColorArray()
+	for i in at.size():
+		to.append(at[i] + CAST)
+		w.append(wide[i] * 1.3)
+		col.append(Color(StageLook.shade_now(), CAST_ALPHA * alpha))
+	brush.ribbon(to, w, col)
+
+
+## 두 끝의 붓끝 자국: 한지빛 번짐 위에 먹 한 점, 아직 안 그은 끝만 숨쉰다 — 어디서 시작할지.
+static func ends(v: PilsalVineView) -> void:
+	if v._t >= v._wake_at or v._end >= 0.0 or v.cells.size() < 2:
+		return
+	for i: int in [0, v.cells.size() - 1]:
+		if v._born[i] < INF:
+			continue
+		var pulse := 0.9 + 0.12 * sin(v._t * TAU * 1.6)
+		var pop := v._back(v._t / 0.25)
+		InkPaint.wash(v, v.cells[i], 62.0 * pulse * pop, Color(PilsalVineView.PAPER, 0.8))
+		var way := (v.cells[i + 1] - v.cells[i]) if i == 0 else (v.cells[i - 1] - v.cells[i])
+		InkPaint.stamp(v, InkPaint.DOT, v.cells[i], way.angle(), Vector2(50.0, 40.0) * pulse * pop, Color(PilsalVineView.WET, 0.95))
+		InkPaint.along(v, InkPaint.STROKE, v.cells[i], v.cells[i] + way.normalized() * 74.0 * pop, 24.0, Color(PilsalVineView.WET, 0.85))
+
+
+## 선에서 떨어져 있으면 가장 가까운 안 찬 마디 위에 화살 (처음엔 가까운 끝).
+static func arrow(v: PilsalVineView) -> void:
+	var p := v._hero()
+	if p == null or v.cells.is_empty() or v._end >= 0.0:
+		return
+	var best := 0 if v.a.filled == 0 else -1
+	if v.a.filled > 0:
+		for i in v.cells.size():
+			if v._born[i] == INF and (best < 0 or p.global_position.distance_squared_to(v.cells[i]) < p.global_position.distance_squared_to(v.cells[best])):
+				best = i
+	if best < 0 or p.global_position.distance_to(v.cells[best]) < v.a.data.vine_width * 1.5:
+		return
+	var m := AnswerMark.DEFAULT
+	var pulse := 0.8 + 0.2 * sin(v._t * TAU * 2.6)
+	var at := v.cells[best] + Vector2(0, -58.0 - 12.0 * pulse)
+	InkPaint.stamp(v._top, InkPaint.ARROW_HEAD, at, PI * 0.5, Vector2.ONE * m.near_arrow * 1.2, Color(0.02, 0.03, 0.02, 0.8))
+	InkPaint.stamp(v._top, InkPaint.ARROW_HEAD, at, PI * 0.5, Vector2.ONE * m.near_arrow, Color(m.color, pulse))

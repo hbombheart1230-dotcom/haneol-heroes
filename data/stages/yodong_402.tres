@@ -153,6 +153,7 @@ walk_area = PackedVector2Array(-292, -1047, 281, -1047, 590, -1003, 766, -871, 8
 entry = Vector2(-1, 1179)
 prompt = "성벽 위로 내닫기"
 background_path = "res://assets/backgrounds/yodong_under_wall.png"
+floor_kind = &"earth"
 props = false
 look = ExtResource("look_seki")
 exits = PackedVector2Array(-1, -1091)
@@ -165,6 +166,7 @@ waves = 2
 walk_area = PackedVector2Array(-182, -1091, 193, -1091, 215, -915, 590, -893, 744, -695, 833, -298, 899, 143, 921, 584, 810, 848, 414, 1025, 347, 1223, 347, 1466, -358, 1466, -358, 1223, -402, 1025, -711, 870, -821, 584, -843, 143, -799, -298, -711, -695, -579, -893, -204, -915)
 entry = Vector2(-1, 1355)
 background_path = "res://assets/backgrounds/yodong_wall_top.png"
+floor_kind = &"earth"
 props = false
 look = ExtResource("look_atak")
 has_boss_at = true
@@ -172,6 +174,7 @@ boss_at = Vector2(6, -1202)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"ice"
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])

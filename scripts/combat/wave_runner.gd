@@ -83,7 +83,7 @@ func next_spawn(alive: int, cap: int) -> Array:
 			return []  # 이 대형은 물결 잡몹이 줄어든 뒤 (1물결 첫 대형)
 		if alive + mini(f.count, wave_cap(cap)) > wave_cap(cap):
 			return []  # 대형은 한꺼번에 count명: 동시 상한 안에 다 들어갈 자리가 날 때까지 기다린다
-	elif alive + 1 + _reserve_ahead(wave_cap(cap)) > wave_cap(cap):
+	elif alive > 0 and alive + 1 + _reserve_ahead(wave_cap(cap)) > wave_cap(cap):
 		return []  # 곧 나올 대형 몫을 남겨 둔다 (차례가 오면 기다림 없이 바로 서게)
 	if not data.refill_each:
 		if _budget <= 0:

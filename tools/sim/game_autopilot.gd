@@ -81,7 +81,7 @@ func _initialize() -> void:
 	# 엔진 인자(--fixed-fps)는 get_cmdline_args에 안 남는다 → 워크플로가 넘긴 HH_FIXED_FPS로 알림. CPU 이름: 다른 기계끼리는 수학 함수
 	# (FMA 여부)가 끝자리까지 달라 판이 갈릴 수 있다 — 같은 기계 안에서 같은 씨앗 두 번으로 확인.
 	print("[vs-det] fixed-fps %s, cpu %s" % [OS.get_environment("HH_FIXED_FPS") if OS.get_environment("HH_FIXED_FPS") != "" else "OFF", OS.get_processor_name()])
-	_run()
+	if BotHands.allowed(self): _run()  # 재기는 손 이름(HH_BOT)이 있어야 (12-24)
 
 
 func _list(name: String, fallback: Array) -> Array:
@@ -156,6 +156,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			RushAp.flush("%s miss %d" % [lab, roundi(float(m) * 100.0)])  # 맞은 몫 (HH_AP_RUSH·HH_AP_STATE일 때만)
 			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
 				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
 				var r2: Dictionary = await _one(st, hero, int(s), float(m))
@@ -259,7 +260,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	ticker.g0 = _g0
 	p.add_child(ticker)
 	p.move_child(ticker, caster.get_index() + 1)
-	var tc := m.get_node_or_null("TouchController")
+	FoePairs.sim_off = OS.get_environment("HH_AP_NO_PAIR") == "1"; var tc := m.get_node_or_null("TouchController")
 	if tc:
 		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	var bot := StageSim.new(m)  # 판단만 빌린다 (setup 없이 게임 노드를 꽂는다)
@@ -288,14 +289,13 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	r["_tell"] = tell
 	r["_mv"] = BossMoveTally.new(); var cmv := CommanderMovesTally.begin(self, p)  # 대장 기술별 셈 [boss-moves] (메인 12-14) + 적장 행동 지표 [cmd-moves] (12-20)
 	var tap := [0.0]
-	_tr.start()
+	_tr.start(); var hang := ApHang.new()  # 안 끝나는 판 지킴이 (실제 시계, 12-23)
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
-	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
+	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p) and not hang.stuck(m, bot, s, tally.wave):
 		if m.is_choosing():
-			VsTally.note_cards(r, m.seal_choice.choices, 0)
-			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
+			BotCardPick.pick(m.seal_choice, r, tally.wave)  # 패 고르는 손 HH_BOT_CARDS=first(기본, 첫 장)|damage|random (12-22)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
@@ -304,7 +304,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
-	r["result"] = "WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT")
+	r["result"] = RushAp.checked("WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT"), _game_seed)
 	if r["boss_at"] >= 0.0:
 		r["boss"] = snappedf(r["total"] - r["boss_at"], 0.1)
 	r["hp"] = p.health.current
@@ -349,11 +349,12 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
 			# 난간 자리가 걸을 곳 밖(경계 너머)일 수 있다 → 넘기 판정 거리(exit_reach)의 80% 안이면 내닫고, 3초 넘게 못 넘었으면 그냥 그쪽으로 내닫는다
 			# (첫 판: 160px 안까지 걸어가려다 경계에 막혀 600초 끊김 — 초충도 9판·경복궁 2판, 46819044602).
+			if BotHands.ON and BotHeal.between(bot, bot.player, EnemyAttack.now_sec()): return  # 봇 13: 넘기 전에 보이는 탕약부터
 			r["_await"] = float(r.get("_await", 0.0)) + dt
 			var p := bot.player.global_position
 			var ex: Vector2 = zh.plan.nearest_exit(p)
-			var dir: Vector2 = zh._exit_dir(p)
 			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
+			var dir: Vector2 = BotHop.steer(zh._exit_dir(p), p.distance_to(ex), reach, dt)
 			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or float(r["_await"]) > 3.0:
 				if not bot.player.is_dashing():
 					bot.player.request_dash(dir)
@@ -361,6 +362,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 				bot.player.set_move_input(dir)
 			return
 	r["_await"] = 0.0
+	if BotHands.ON and BotDecision.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
+		return
 	var boss: Enemy = null
 	for e: Enemy in list:
 		if e.data and e.data.is_boss:

@@ -26,8 +26,10 @@ var _k := 1.0  # 움찔 곱 (안 밀림 영웅)
 var _posed := false  # 3D 몸짓을 걸어 둔 동안
 var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 그쪽으로 기운 채
 var _net_a := 0.0
+var _was_bound := false
 var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
+var _wind_seen := Vector2.ZERO  # 지난 틀의 기울기 (각도, 초)
 
 
 func _ready() -> void:
@@ -66,6 +68,11 @@ func _process(delta: float) -> void:
 		elif _flung:  # 날아가다 내달아 섰다: 바로 똑바로
 			_flung = false
 			_stop_lean()
+	elif _wind_on and _flung and wl != _wind_seen:  # 들려 있다가 던져짐 (갈다합 29): 뜬 채로 이어서 떨어진다
+		_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
+		_time *= 2.0  # 꼭대기(가운데)에서 시작해 던져진 시간 끝에 땅에 닿는다 (처음부터면 한 틀에 바닥으로 뚝 떨어졌다)
+		_t = _time * 0.5
+	_wind_seen = wl
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		if not _flung:  # 날아가는 몸짓을 맞은 움찔이 덮지 않게
@@ -77,6 +84,7 @@ func _process(delta: float) -> void:
 			_net_a = 0.0
 			queue_redraw()
 		return
+	_unbind_sound(g)
 	if g.taken != _seen:
 		_seen = g.taken
 		if not _flung:
@@ -87,6 +95,14 @@ func _process(delta: float) -> void:
 	if a != _net_a or a > 0.0:
 		_net_a = a
 		queue_redraw()
+
+
+## 쇠사슬·밧줄·방패에서 풀려난 순간 한 번 (묶기가 끝나거나 줄이 끊김).
+func _unbind_sound(g: CcGuard) -> void:
+	var bound := g.chained and (g.rooted() or BossDebuff.held(player))
+	if _was_bound and not bound and not player.is_dead():
+		SoundSlots.play_key(SoundSlots.UNBIND)
+	_was_bound = bound
 
 
 ## 걸린 순간: 끌리는 쪽으로 기울고 (끌림 없으면 보는 쪽 반대 = 뒤로 젖힘) 둔탁한 소리.
@@ -104,7 +120,10 @@ func _start(g: CcGuard) -> void:
 	_dir = dir
 	_drag = g.pulling()  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
+		if g.chained and SoundSlots.filled(SoundSlots.BIND):
+			Feedback.instance.play(SoundSlots.BIND, 0.08)
+		else:
+			Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 
 
 ## 돌풍 시작: 바람 쪽(dir)으로 lean.x도 기울었다 lean.y초에 돌아온다 (소리 없음 — 돌풍 소리는 PilsalHindranceRun).
@@ -166,10 +185,13 @@ func _tick_lean(delta: float) -> void:
 		return
 	var u := clampf(_t / maxf(_time, 0.001), 0.0, 1.0)
 	var k := sin(PI * (pow(u, 0.55) if _style != HeroBlow.Style.PLAIN else u))  # 적장 타는 휙 나갔다 천천히 돌아온다
+	var held := player.hinder.wriggle if player.hinder and player.hinder.active() else 0.0
+	if held > 0.0:  # 손에 매달림: 0.12초에 다 들려 그대로, 몸은 버둥거린다
+		k = smoothstep(0.0, 0.12, _t)
 	if v.has_method(&"pose_body") and (_drag or _style != HeroBlow.Style.PLAIN or _posed):
 		_body(v, k)
 	else:
-		v.rotation = _sign * deg_to_rad(_deg) * k
+		v.rotation = _sign * deg_to_rad(_deg) * k + deg_to_rad(held) * sin(_t * 25.0)
 	var kick := _kick_px * k
 	v.position += kick - _kick  # 더하고 빼기 (몸 움직임·구역 넘기가 같은 자리를 써도 틀어지지 않게, BodyMotion과 같은 방식)
 	_kick = kick

@@ -20,6 +20,8 @@ var dashes := 0
 var taken := 0
 var over := 0
 var healed := 0
+var heal_by := {}
+var heals := VsHealLog.new()  # 회복 한 건마다 (출처·그때 체력)
 ## 화면 크기 출처 (EnemySpawner.view_half). 없거나 카메라가 없으면 offscreen은 미측정 (-1).
 var spawner: EnemySpawner
 var _unmeasured := 0
@@ -62,6 +64,7 @@ func tick(list: Array, p: Player) -> void:
 		_p = p
 		p.health.damaged.connect(_on_damaged)  # 무거운 맞음(take)·가벼운 맞음(light) 모두 — applied = 실제로 깎인 몫
 		p.health.healed.connect(_on_healed)
+		heals.bind(p)
 		_wall0 = Time.get_ticks_msec()
 	now = float(clock.call()) if clock.is_valid() else now + 1.0 / 60.0
 	if wave != "" and not wave_at.has(wave):
@@ -131,6 +134,8 @@ func record_damage(dealt: int, applied: int) -> int:
 
 func _on_healed(_ent: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
 	healed += applied
+	heal_by[wave] = int(heal_by.get(wave, 0)) + applied  # 물결별 회복 (12-24 메인)
+	heals.note(now, wave, applied)
 
 
 ## 맞음 하나 (Health.damaged): applied = 실제로 깎인 몫, 넘친 몫 = 들어온 피해 − applied.
@@ -183,6 +188,11 @@ func boss_line(kind: String, stage: String, miss: float, s: int) -> String:
 		roundi(miss * 100.0), s, b_threats, b_boss_threats, b_hits, b_taken, b_start_hp, b_min_hp]
 
 
+## 물결별 회복 합: [vs-heal] 줄 (물결을 깬 숨 고르기·경지 오름·탕약 모두 — 그 물결 이름이 걸려 있던 동안 채운 몫).
+func heal_line(kind: String, stage: String, miss: float, s: int) -> String:
+	return "[vs-heal] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, str(heal_by)]
+
+
 ## 물결이 시작된 시각: [vs-waves] 줄 (게임·시뮬 같은 식).
 func waves_line(kind: String, stage: String, miss: float, s: int) -> String:
 	var parts: Array = []
@@ -201,15 +211,49 @@ static func line(kind: String, stage: String, miss: float, s: int, r: Dictionary
 		meta(kind, miss, r)]
 
 
+static var _build := ""
+
+
+## 지금 받아 둔 코드의 커밋 (12-24): Actions의 GITHUB_SHA는 시험한 커밋이 아니라 워크플로를 돌린 main의 커밋이라, 전후가 같은 build로 적혔다.
+## .git을 바로 읽는다 (떼어 낸 HEAD · 가지 이름 · 작업 폴더 따로). 못 읽으면 "?"를 붙여 GITHUB_SHA.
+static func build_of(git: String) -> String:
+	if _build == "":
+		_build = read_head(git)
+		if _build == "":
+			_build = "?" + OS.get_environment("GITHUB_SHA")
+	return _build
+
+
+static func _text(path: String) -> String:
+	return FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+
+
+static func read_head(git: String) -> String:
+	var link := _text(git)
+	var dir := link.trim_prefix("gitdir:").strip_edges() if link.begins_with("gitdir:") else git
+	var head := _text(dir + "/HEAD")
+	if not head.begins_with("ref:"):
+		return head
+	var ref := head.trim_prefix("ref:").strip_edges()
+	var common := _text(dir + "/commondir")
+	var root := dir if common == "" else dir.path_join(common).simplify_path()
+	var sha := _text(root + "/" + ref)
+	if sha != "":
+		return sha
+	for l in _text(root + "/packed-refs").split("\n"):
+		if l.ends_with(" " + ref):
+			return l.get_slice(" ", 0)
+	return ""
+
+
 ## 줄 끝 조건 꼬리 (12-20 측정 수정): 같은 조건끼리만 묶도록 빌드·런·모드·난이도·원래 miss·사람 모델·화면·속도·시간 제한·카드 전략.
 ## 값이 없으면 '-' (vs_compare.py가 키로 쓴다). r["_meta"]가 있으면 그 값을 먼저.
 static func meta(kind: String, miss: float, r: Dictionary) -> String:
 	var m: Dictionary = r.get("_meta", {})
 	var env := func(k: String) -> String: return OS.get_environment(k) if OS.get_environment(k) != "" else "-"
-	var build: String = OS.get_environment("GITHUB_SHA") if OS.get_environment("GITHUB_SHA") != "" else env.call("HH_BUILD")
-	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s" % [String(build).left(12),
+	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s hand=%s" % [build_of("res://.git").left(12),
 		env.call("GITHUB_RUN_ID"), m.get("mode", kind), m.get("diff", env.call("HH_AP_DIFFICULTY")), str(miss), m.get("human", env.call("HH_HUMAN")),
-		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first")]
+		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first"), env.call("HH_BOT")]
 
 
 func write(r: Dictionary) -> void:
@@ -248,6 +292,6 @@ static func cards_line(kind: String, stage: String, miss: float, s: int, r: Dict
 ## 결과 줄 뒤에 붙는 줄들 (게임 판): hits·waves·cards·kills·boss·death (빈 줄은 뺀다).
 func report_lines(kind: String, stage: String, miss: float, s: int, r: Dictionary) -> String:
 	var k60 := "[vs-kills] %s %s miss %d%% seed %d: k60 %d" % [kind, stage, roundi(miss * 100.0), s, int(r.get("kills60", -1))]
-	var all := [hits_line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
+	var all := [hits_line(kind, stage, miss, s), heal_line(kind, stage, miss, s), heals.line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
 		boss_line(kind, stage, miss, s), death_line(kind, stage, miss, s)]
 	return "\n".join(all.filter(func(x: String) -> bool: return x != ""))

@@ -216,10 +216,21 @@ static func corpse_texture(e: Enemy) -> Texture2D:
 	var anim := e.sprite.animation
 	if rig_of(e) == null:
 		return e.sprite.sprite_frames.get_frame_texture(anim, e.sprite.frame)
-	var baked: SpriteFrames = e.data.sprite_sheet.shared_sprite_frames() if e.data and e.data.sprite_sheet else null
-	if baked == null or not baked.has_animation(anim) or baked.get_frame_count(anim) == 0:
+	var sheet: SpriteSheetSet = e.data.sprite_sheet if e.data else null
+	var cut := String(anim).rfind("_")
+	var key := String(anim).substr(0, cut)
+	if sheet == null or cut < 0 or not sheet.has_anim(key) or sheet.frame_count(key) == 0:
 		return null  # 구운 칸이 없으면 시체 없이 터지는 효과만
-	return baked.get_frame_texture(anim, 0)
+	return sheet.frame_texture(key, int(String(anim).substr(cut + 1)), 0)  # 그 동작 그림만 읽는다 (시트 전체는 대장 하나에 50MB)
+
+
+## 구운 그림을 한 번도 쓰지 않는 3D 적인가 (12-24): 몸은 3D 화면, 죽을 때도 3D 몸이 쓰러진다. 구운 칸을 쓰는 곳은
+## 날아가는 시체뿐인데(corpse_texture) 쓰러지는 동작이 있으면 시체가 없다. 이런 적의 시트는 미리 읽지 않는다 (SheetPreload).
+static func sheetless(d: EnemyData) -> bool:
+	if not Switch.enabled() or EnemyDeathPose.hold_time(d) <= 0.0:
+		return false
+	var l := live_data(d)
+	return l != null and not l.clip(EnemyDeathPose.ANIM).is_empty()
 
 
 ## 동작 키 → 구운 시트의 한 번 길이(초). 칸마다 시각(times)이 있는 공격은 넣지 않는다 (원본 시각 그대로 두고 직접 놓는다).
@@ -263,6 +274,8 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> void:
 	var rig := rig_of(e)
 	if rig == null:
+		return
+	if BossGrabView.drive(e, rig):  # 갈다합: 영웅을 손에 들고 던짐 (29)
 		return
 	if PilsalFallBody.drive(e, rig):  # 오이당: 침을 삼키고 뒤로 넘어짐 (27)
 		return

@@ -120,6 +120,8 @@ func keeps_opening() -> bool:
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.
 @export var windup_sfx: StringName = &""
 @export var strike_sfx: StringName = &""
+## 쇠사슬·밧줄로 묶거나 낚는 공격: 걸릴 때·풀릴 때 쇠사슬 소리 (SoundSlots.BIND·UNBIND). 덩굴·혀·낫·갈고리 창은 끔 = 예전 둔탁한 소리.
+@export var bind_sound: bool = false
 ## 내려찍기(SLAM)를 하늘에서 떨어지는 쇳덩이 추로 보인다 (SlamWeight, 시험판 12 "보스 무게추"). 비면 예전처럼 원 + 낙관.
 @export var drop_weight: SlamWeightData
 ## 발사 순간 무기 끝에서 터지는 이펙트 (조총 불꽃·연기). 비우면 없음.

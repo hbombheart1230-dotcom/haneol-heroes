@@ -8,7 +8,7 @@ extends RefCounted
 var _add: Callable
 var _p: Player
 var _main: Node
-var _wait: Array = []  # [찬 양, 되찾기인가] — 까닭 표시(매화·탕약)가 채운 뒤에 붙어 프레임 끝에 가른다
+var _wait: Array = []  # [찬 양, 되찾기인가, 경지가 올랐나] — 까닭 표시(매화·탕약)가 채운 뒤에 붙어 프레임 끝에 가른다
 var _potion := false
 var _lv := 0
 var _guard := 0
@@ -37,11 +37,15 @@ func _left() -> int:
 
 
 func _on_healed(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
+	# 경지는 오른 그 순간 (채우기 전에 이미 1 올라 있다) 가른다: 영웅이 친 타에 적이 쓰러져 오르면 HeroRally.from이 아직 서 있어
+	# 경지 회복이 되찾기로 적혔다 (12-24, 되찾기가 없는 순신도). 되찾기는 그 규칙을 쥔 영웅(광개토)이 때려서 찬 것뿐.
+	var up := _level() > _lv
+	_lv = _level()
 	if applied <= 0:
 		return
 	if _wait.is_empty():
 		_flush.call_deferred()
-	_wait.append([applied, MetaRef.valid(HeroRally.from) != null])
+	_wait.append([applied, not up and _p.hero != null and _p.hero.rally != null and MetaRef.valid(HeroRally.from) != null, up])
 
 
 func _flush() -> void:
@@ -50,8 +54,7 @@ func _flush() -> void:
 		return
 	var plum := _p.has_meta(PlumBlossomSkill.HEALED_AT) and absf(EnemyAttack.now_sec() - float(_p.get_meta(PlumBlossomSkill.HEALED_AT))) < 0.05
 	for w: Array in _wait:
-		_add.call({"row": "heal", "dmg": w[0], "tag": source(w[1], _potion, plum, _level() > _lv)})
-	_lv = _level()
+		_add.call({"row": "heal", "dmg": w[0], "tag": source(w[1], _potion and not w[2], plum and not w[2], w[2])})
 	_potion = false
 	_wait.clear()
 
@@ -71,6 +74,7 @@ static func source(rally: bool, potion: bool, plum: bool, level_up: bool) -> Str
 func poll() -> void:
 	if not is_instance_valid(_p):
 		return
+	_lv = _level()  # 체력이 가득해 채우지 않은 경지 오름도
 	var n := _left()
 	if n < _guard:
 		var src := MetaRef.valid(HitLog.cur) as Enemy

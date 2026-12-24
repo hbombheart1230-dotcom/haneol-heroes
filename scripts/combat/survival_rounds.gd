@@ -30,7 +30,7 @@ func breathing(t: float) -> bool:
 	return t - index_at(t) * d.round_time >= d.round_time - d.breather
 
 
-## 바퀴 k: {"kinds": Array[String] 경로, "acts": Array[int], "formation": String 경로 (없으면 ""), "sig": String}.
+## 바퀴 k: {"kinds": Array[String] 경로, "acts": Array[int], "formation": String 경로 (없으면 ""), "elite": String 경로 (없으면 ""), "sig": String}.
 func round_at(k: int) -> Dictionary:
 	while _rounds.size() <= k:
 		_rounds.append(_make(_rounds.size()))
@@ -78,6 +78,7 @@ func _make(k: int) -> Dictionary:
 		r = _roll(pool, EASY_ACTS if easy else ALL_ACTS, d.events_at(k))
 		if r["sig"] != prev:
 			break
+	r["elite"] = String(d.elites[_rng.randi_range(0, d.elites.size() - 1)]) if d.elites_at(k) > 0 else ""  # 정예 한 종류 (그냥 무작위)
 	return r
 
 

@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-ball_radius = 10.0
+ball_radius = 7.0
+ball_shine = Color(0.22, 0.22, 0.25, 1)
 tail_length = 110.0
 tail_width = 7.0
 glow_mult = 2.4

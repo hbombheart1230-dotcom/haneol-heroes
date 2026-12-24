@@ -98,7 +98,7 @@ func test_circle_volleys_burst_on_each_circle() -> void:
 	assert_int(seen).is_equal(5)
 
 
-## 부르기 박자 셋만 신호로 줄고, 맞는 기술·표시 기술은 그대로.
+## 부르기 박자 둘만 신호로 줄고, 맞는 기술·표시 기술은 그대로.
 func test_only_harmless_calls_become_signals() -> void:
 	var calls: Array[String] = []
 	for id: String in ["four_garrisons_chief", "boss_general", "silla_relief_chief", "jurchen_chieftain", "yodong_murongxi", "tsushima_pirate_chief"]:
@@ -107,7 +107,8 @@ func test_only_harmless_calls_become_signals() -> void:
 				calls.append(id)
 				var v := BossCallFx.look(a.strike_vfx)
 				assert_bool(v.fit_exact and v.stack == null and v.piece_count == 0 and v.count == 0).is_true()
-	assert_array(calls).contains_exactly_in_any_order(["four_garrisons_chief", "boss_general", "silla_relief_chief"])
+	# 오시와케 징·방패는 뺌 (12-24): 신호 그림 대신 진짜 방패가 땅에서 솟는다 (BossShieldArt)
+	assert_array(calls).contains_exactly_in_any_order(["four_garrisons_chief", "boss_general"])
 	var p := BossCallFx.plan(Vector2(5, 6), Vector2.RIGHT, 40.0)
 	assert_vector(p["pos"] as Vector2).is_equal(Vector2(5, 6))
 	assert_float(float(p["fit"])).is_equal(60.0)

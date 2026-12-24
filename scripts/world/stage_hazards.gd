@@ -27,7 +27,11 @@ var _quiet_until: float = -1000.0
 func setup(list: Array[StageHazardData]) -> void:
 	_quiet_until = -1000.0
 	SetPieceHush.reset()
+	var asked: Array[StageHazardData] = []  # 불렀는데 아직 안 온 아군 장면: 구역을 넘어 장치를 새로 깔아도 새 구역에서 온다 (단추만 쓰이고 안 오던 것, 12-24)
 	for c in get_children():
+		var ev := c as BattleEvent
+		if ev and ev.set_piece and ev.set_piece.asked:
+			asked.append(ev.data)
 		remove_child(c)
 		c.queue_free()
 	for d in list:
@@ -36,6 +40,8 @@ func setup(list: Array[StageHazardData]) -> void:
 			n.set(&"host", self)
 			add_child(n)
 			_apply_tempo(n)
+			if n is BattleEvent and asked.has(d):
+				(n as BattleEvent).set_piece.ask()
 
 
 ## 박자(clock)가 있는 장치에 난이도 배율을 입힌다 (엄폐·풀숲처럼 박자가 없는 장치는 건너뛴다).

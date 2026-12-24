@@ -12,6 +12,8 @@ var starts: Array[float] = []
 var _frame := -1
 var _frame_total := 0
 var _frame_kinds := {}
+## 떼 소리 이어짐: 종류 → [마지막 시각, 몇 번째].
+var _stack := {}
 
 
 func _init(count: int) -> void:
@@ -43,6 +45,14 @@ func note(kind: StringName, prio: int, keep_prio: int) -> void:
 		return
 	_frame_total += 1
 	_frame_kinds[kind] = int(_frame_kinds.get(kind, 0)) + 1
+
+
+## 이 종류가 window초 안에 몇 번째로 이어지는지 (처음 = 0). 부를 때마다 센다.
+func stacked(kind: StringName, now: float, window: float) -> int:
+	var last: Array = _stack.get(kind, [-INF, 0])
+	var n := int(last[1]) + 1 if now - float(last[0]) < window else 0
+	_stack[kind] = [now, n]
+	return n
 
 
 ## playing[i]: i번 재생기가 지금 울리는 중인지. 반환: 쓸 재생기 번호 (-1이면 내지 않음).

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfnulojdbq30r"
-path="res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.ctex"
+path.s3tc="res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.s3tc.ctex"
+path.etc2="res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/props/spear_1.jpg"
-dest_files=["res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.ctex"]
+dest_files=["res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.s3tc.ctex", "res://.godot/imported/spear_1.jpg-3ca7f62968bdebe9ccf65ac7be5c08ce.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

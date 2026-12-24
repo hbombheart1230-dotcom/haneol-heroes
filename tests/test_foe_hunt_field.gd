@@ -1,5 +1,5 @@
 extends PilsalWindowRig
-## 적장 사냥의 싸움 (사용자 12-24): 졸병은 어느 길로도 안 나오고, 열두 대장의 필살 답이 공통 벌판에서 졸병 없이 열리고 풀린다.
+## 적장 사냥의 싸움 (사용자 12-24): 졸병은 어느 길로도 안 나오고, 열두 대장 모두 필살 없이 평소 공격만으로 싸운다.
 ## 대장은 게임 길 (BossStaging·BossBigBeat)로 세운다. 걷는 터는 벌판 것.
 
 const FIELD := "res://data/stages/survival_field.tres"
@@ -58,47 +58,23 @@ func test_summon_lists_lose_their_grunts() -> void:
 	assert_int(seen).is_greater(0)
 
 
-## 열두 대장: 벌판에서 졸병 없이 큰 필살의 답 창이 열리고, 답에 쓰는 물건 (도장·통·사슬)이 벌판 안에 서고,
-## 풀고 난 뒤 (기꺾) · 체력이 깎인 뒤 (단계·광폭 부르기)에도 졸병이 하나도 없다.
-func test_every_boss_answer_works_on_the_field_without_grunts() -> void:
-	var field: StageTheme = load(FIELD)
-	var box := Rect2()
-	for p in field.walk_area:
-		box = Rect2(p, Vector2.ZERO) if box == Rect2() else box.expand(p)
+## 열두 대장: 사냥에서는 필살이 통째로 없다 (사용자 12-24 "필살 답은 없애고 싸움만") — 큰 박자가 안 붙고, 싸우다 체력이 깎여
+## (단계·광폭)도 답 창이 안 열리고 졸병도 없다. 대장은 게임 길 (StageApply.boss_kit 끝의 FoeHuntBody)로 차린다.
+func test_no_boss_uses_a_pilsal_while_hunting() -> void:
 	var bad := PackedStringArray()
-	var opened := 0
-	var things := {}
 	for d in _bosses():
 		FoeHunt._active = true
-		var b := _open(d, false, false)
-		sp.walk_area = field.walk_area
-		var flag := sp.spawn_at(load("res://data/enemies/waegun_flag.tres"), Vector2(200, 0))  # 와키 필살은 제가 꽂은 군기가 서 있어야
-		flag.set_physics_process(false)
-		b.set_meta(BossFrame.PLANTS, [weakref(flag)])
-		var ad := BossPilsalAnswer.data_of(b)
-		if ad and not ad.big_first:
-			_lent = ad
-			ad.big_first = true
-		_arm(b)
-		if not _waiting(b):
-			bad.append("%s 답 창이 안 열림" % d.id)
-		else:
-			opened += 1
-		for e: Enemy in _foes(b):
-			if e != flag:
-				things[d.id] = int(things.get(d.id, 0)) + 1
-			if not box.grow(8.0).has_point(e.global_position):
-				bad.append("%s %s 벌판 밖 %s" % [d.id, e.data.id, e.global_position])
-		_solve(b)
-		_step(b, 90)
-		_hurt_to(b, 0.3)
-		_step(b, 240)
+		var b := _open(FoeHuntBody.fit(d, FoeHunt.data()), false, false)
+		if BossBigBeat.of(b) != null:
+			bad.append("%s 큰 박자가 붙음" % d.id)
+		for frac: float in [0.6, 0.3, 0.1]:
+			_hurt_to(b, frac)
+			_step(b, 240)
+			if BossBigBeat.active(b) or BossPilsalAnswer.answering(b) or PilsalCounterAnswer.on(b):
+				bad.append("%s 필살 %.1f" % [d.id, frac])
 		for id in _grunts(b):
 			bad.append("%s 졸병 %s" % [d.id, id])
 		_drop()
 		FoeHunt._active = false
-	assert_int(opened).is_equal(_bosses().size())
-	assert_int(opened).is_greater_equal(11)
-	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief"]:  # 도장 · 화약통 (구루시마 사슬은 갈고리가 물린 뒤에 선다)
-		assert_int(int(things.get(id, 0))).override_failure_message("%s 답 물건이 안 섬" % id).is_greater(0)
+	assert_int(_bosses().size()).is_greater_equal(11)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()

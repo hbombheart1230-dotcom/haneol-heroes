@@ -20,6 +20,8 @@ var obstacles: Obstacles
 var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
+## 손 봇 3판: 광폭 고리는 BotFloorSee가 맡는다 (여기서는 건너뜀). 기본 꺼짐 = 다른 시뮬은 그대로.
+var ring_by_bot: bool = false
 var hazards: StageHazards
 ## 장치마다 마지막으로 센 것 (장치 id → report). 구역을 넘으면 장치가 새로 깔려 앞 구역 것도 합에 남게.
 var _hz_reports := {}
@@ -111,7 +113,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		jars.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
 		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
 		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
-		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))  # 게임: arena.rect.grow(-max(prop_inset, 160))
 	if use_zones:
 		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset, 물건은 그 앞에 무대 걸을 곳으로 놓고 첫 구역에서 refit — 게임 순서)
 	if grow:
@@ -149,8 +151,9 @@ const LIMIT := 420.0
 func run_waves(limit: float = LIMIT) -> Dictionary:
 	var res := {"time": 0.0, "boss": false, "lost": false, "damage": 0, "by": {}, "cleared": [], "spawned": 0,
 		"max_alive": 0, "stall": 0.0, "blocked": 0, "mid_at": -1.0, "mid_time": -1.0, "hz_strikes": 0, "hz_enemy_hits": 0,
-		"hz_hero_hits": 0}
+		"hz_hero_hits": 0, "hz_taken": 0, "hz_ticks": 0, "lane_taken": 0}
 	var t0 := _t
+	var on_hurt := SimCounters.count_hurt(player, res)
 	spawner.breather.connect(func(_slow: bool) -> void: res["cleared"].append(snappedf(_t - t0, 0.1)))
 	spawner.child_entered_tree.connect(func(n: Node) -> void:
 		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):
@@ -220,7 +223,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	charge.stop(self)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
-	res["damage"] = player.health.max - player.health.current
+	SimCounters.end_hurt(player, res, on_hurt)
 	res["spawned"] = _spawned
 	res["kills"] = _spawned - spawner.alive_count()
 	return res
@@ -250,8 +253,10 @@ func _tick_hazards(res: Dictionary) -> void:
 		return
 	for hz in hazards.get_children():
 		hz.set_physics_process(false)
+		var hp := player.health.current
 		if not (hz is LaneStrike):
 			hz._physics_process(DT)
+			_count_hazard_hurt(res, hp)
 			if hz.has_method("report"):
 				_hz_reports[hz.get_instance_id()] = hz.report()  # 장치마다 센 것 (엄폐: 막은 수·깨진 수 …)
 				_sum_hazard_reports(res)
@@ -259,10 +264,20 @@ func _tick_hazards(res: Dictionary) -> void:
 		var lane := hz as LaneStrike
 		var before := lane.strikes
 		lane._physics_process(DT)
+		_count_hazard_hurt(res, hp)
+		res["lane_taken"] = int(res.get("lane_taken", 0)) + maxi(hp - player.health.current, 0)  # 포격만 (다른 전장 사건 빼고)
 		if lane.strikes != before:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
 			res["hz_hero_hits"] += 1 if lane.last_hero_hit else 0
+
+
+## 장치가 이 틀에 영웅에게 준 피해 (hz_taken 합, hz_ticks 맞은 틀 수).
+func _count_hazard_hurt(res: Dictionary, hp_before: int) -> void:
+	var lost := hp_before - player.health.current
+	if lost > 0:
+		res["hz_taken"] = int(res.get("hz_taken", 0)) + lost
+		res["hz_ticks"] = int(res.get("hz_ticks", 0)) + 1
 
 
 ## 판 전체(모든 구역의 장치) 합.
@@ -296,6 +311,8 @@ func _dodge_hazard() -> bool:
 				if LanePlan.in_lane(r, ls.data.half_width + 30.0, player.global_position, player.body_radius):
 					player.set_move_input(LanePlan.push_dir(r.x, player.global_position))
 					return true
+			if ring_by_bot and lane is FrenzyRing:
+				continue
 			if lane.has_method(&"flee_dir"):  # 전장 사건·화약통: 예고 안이면 바깥으로 (BattleEvent·PowderKegs)
 				var fd: Vector2 = lane.call(&"flee_dir", player.global_position, player.body_radius)
 				if fd != Vector2.ZERO:

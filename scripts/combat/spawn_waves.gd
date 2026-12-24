@@ -14,7 +14,9 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			sp._announced = nxt
 			sp.wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
 	StageGuests.tick(sp)  # 어려움·지옥 객귀 정예 (그 물결이 돌 때 한 번)
-	match waves.tick(delta, sp.alive_count() + sp._warnings + (1 if sp.finale_playing() else 0), hold):
+	var more := 1 if sp.finale_playing() or sp.split_wait else 0
+	sp.split_wait = false
+	match waves.tick(delta, sp.alive_count() + sp._warnings + more, hold):
 		WaveRunner.Event.CLEARED:
 			var healed := WaveBreath.on_cleared(waves, MetaRef.valid(sp.target.get("health") if is_instance_valid(sp.target) else null) as Health)
 			if healed > 0:

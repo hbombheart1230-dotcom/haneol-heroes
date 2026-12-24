@@ -22,3 +22,5 @@ pools_per_mpx = 0.5
 pool_color = Color(1, 0.96, 0.75, 0.4)
 pool_radius_min = 200.0
 pool_radius_max = 320.0
+object_light = Color(0.961, 0.838, 0.709, 1)
+object_shade = Color(0.121, 0.082, 0.05, 1)

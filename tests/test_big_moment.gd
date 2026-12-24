@@ -7,7 +7,7 @@ func test_every_moment_sound_exists_in_bank() -> void:
 	var d := BigMomentData.get_default()
 	for id in d.moments:
 		for s: Array in (d.moments[id] as Dictionary).get("snd", []):
-			assert_bool(bank.sounds.has(StringName(s[0]))).override_failure_message("%s: %s" % [id, s[0]]).is_true()
+			assert_bool(bank.has(StringName(s[0]))).override_failure_message("%s: %s" % [id, s[0]]).is_true()
 
 
 func test_replace_moments_skip_old_sound() -> void:

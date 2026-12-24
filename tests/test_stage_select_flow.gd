@@ -69,7 +69,7 @@ func test_expedition_reason_reads_in_english() -> void:
 	Loc.apply(Loc.EN)
 	var line := CampaignProgress.new(_real(), {}).expedition_reason(yi)
 	Loc.apply(Loc.EN if was else Loc.KO)
-	assert_bool(line.begins_with("Clear ")).override_failure_message(line).is_true()
+	assert_bool(line.begins_with("Win ")).override_failure_message(line).is_true()
 	assert_bool(RegEx.create_from_string("[가-힣]").search(line) == null).override_failure_message(line).is_true()
 
 

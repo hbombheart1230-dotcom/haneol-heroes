@@ -185,6 +185,7 @@ boss_at = Vector2(61, -1367)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 element = ExtResource("stage_el")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")
