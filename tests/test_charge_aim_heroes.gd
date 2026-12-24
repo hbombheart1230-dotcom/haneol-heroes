@@ -144,14 +144,18 @@ func test_constellation_drag_turns_the_stars() -> void:
 func test_canvas_drag_moves_the_scroll() -> void:
 	_setup("shin_saimdang")
 	var skill: CanvasSkill = player.hero.kit.charge
-	var far_left := _enemy_at(Vector2(-skill.steer_offset - 40.0, 0))
-	var near_right := _enemy_at(Vector2(60, 0))
+	# 적 자리는 진짜 맞는 끝에서 잡는다 (다 모은 반경 + 적 몸 + 여유 10): 패 0장이 26 첫 물결 크기(0.88배, 282px)로 커져 못 박은 자리(240·60)가 두 화폭 모두에 들었다 (패 v4).
+	var edge := (ChargeView.scaled(skill) as CanvasSkill).radius_for(1.0) + HEAVY.body_radius + 10.0
+	var left_at := Vector2(-edge, 0)
+	var right_at := Vector2(edge - skill.steer_offset, 0)
+	var far_left := _enemy_at(left_at)
+	var near_right := _enemy_at(right_at)
 	_charge_and_release(true)
 	assert_bool(far_left.is_stunned()).is_true()
 	assert_bool(near_right.is_stunned()).is_false()
 	_setup("shin_saimdang")
-	far_left = _enemy_at(Vector2(-skill.steer_offset - 40.0, 0))
-	near_right = _enemy_at(Vector2(60, 0))
+	far_left = _enemy_at(left_at)
+	near_right = _enemy_at(right_at)
 	_charge_and_release(false)
 	assert_bool(near_right.is_stunned()).is_true()
 	assert_bool(far_left.is_stunned()).is_false()
@@ -164,7 +168,9 @@ func test_aim_shape_uses_grown_values() -> void:
 	for id in HEROES:
 		var d: SkillDef = (load("res://data/heroes/%s.tres" % id) as HeroData).kit.charge.duplicate()
 		d.vfx_level = 6  # 큰 단계 (판정 1.3배)
-		var k := SkillGrowthData.get_default().size_at(d.vfx_level)
+		var g := SkillGrowthData.get_default()
+		# 기술마다 제 곡선 (growth_size, 패 v4): 화폭은 단계로는 거의 안 크고 (283 = 320 × 0.886) 넓게 패로 화면 끝까지 커진다
+		var k := g.size_for(d, d.vfx_level)
 		var s := ChargeView.scaled(d)
 		if d is LightningSkill:
 			assert_float((s as LightningSkill).steer_radius).is_equal_approx((d as LightningSkill).steer_radius * k, 0.01)
@@ -172,6 +178,7 @@ func test_aim_shape_uses_grown_values() -> void:
 			assert_float((s as ConstellationSkill).line_width).is_equal_approx((d as ConstellationSkill).line_width * k, 0.01)
 		elif d is CanvasSkill:
 			assert_float((s as CanvasSkill).radius_for(1.0)).is_equal_approx((d as CanvasSkill).max_radius * k, 0.01)
+			assert_float((s as CanvasSkill).radius_for(0.6)).is_equal_approx((g.scaled_def(d) as CanvasSkill).radius_for(0.6), 0.01)  # 시전과 같은 사본 = 조준 원이 맞는 넓이
 
 
 ## 그리기: 끌기 전엔 표시 없음 (자동), 끈 뒤엔 기술 모양 (오류 없이 실제 캔버스에서).
@@ -192,3 +199,33 @@ func test_aim_draws_after_drag() -> void:
 		await get_tree().process_frame
 		assert_bool(caster.aim.steered).override_failure_message(id).is_true()
 		caster.cancel_input()
+
+
+## 화폭: 그린 조준 원(반경 + aim_edge_px) 안팎과 실제로 갇히는 적이 같다 (진짜로 시전, 0단계·끝 단계, 넓게 3장).
+func test_canvas_circle_is_the_real_hit() -> void:
+	CardFree.on = false
+	CardFree.cap_all = false
+	var soldier: EnemyData = load("res://data/enemies/waegun_soldier.tres")
+	for row: Array in [[0, 0.0], [7, 0.0], [3, 63.0]]:
+		_setup("shin_saimdang")
+		var d := player.hero.kit.charge.duplicate() as CanvasSkill
+		d.vfx_level = row[0]
+		d.max_radius += row[1]
+		var grown := ChargeView.scaled(d) as CanvasSkill
+		var ring := grown.radius_for(1.0) + grown.aim_edge_px
+		var got := []
+		for off: float in [-3.0, 3.0]:
+			var e := _enemy_at(Vector2(ring + off, 0))
+			e.data = soldier
+			e.body_radius = soldier.body_radius
+			got.append(e)
+		var c := SkillContext.new()
+		c.player = player
+		c.world = self
+		c.hit_stop_enabled = false
+		c.enemy_source = func() -> Array: return enemies
+		var cast_def := SkillGrowthData.get_default().scaled_def(d)
+		c.skill = cast_def
+		cast_def.cast(c, 1.0)
+		assert_bool((got[0] as Enemy).is_stunned()).override_failure_message("원 안인데 안 갇힘 %s" % [row]).is_true()
+		assert_bool((got[1] as Enemy).is_stunned()).override_failure_message("원 밖인데 갇힘 %s" % [row]).is_false()
