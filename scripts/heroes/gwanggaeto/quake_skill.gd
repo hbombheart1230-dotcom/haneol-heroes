@@ -54,10 +54,12 @@ extends SkillDef
 @export var aftershock_ratio: float = 0.7
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
-## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 split_len까지 갈라져, 갈라진 줄 위 적(맞는 원 안 적 빼고)을 split_ratio배 피해로 친다.
-## 갈래는 바라보는 쪽에서 고르게 (4 = 앞 양옆 대각·뒤 양옆 대각). 그림은 split_art (FanWaveFx 둘레 금, 흔들기 없음 = 판정 줄과 같은 자리).
+## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
+## 길이는 split_len, 뇌진격이 넓어지면 맞는 원보다 split_over만큼 더 나간다 (12-24: 원이 갈래보다 커지고 이미 맞은 적은 건너뛰어
+## 3단계부터 거의, 4단계에선 아무 일도 없었다).
 @export var split_lines: int = 0
 @export var split_len: float = 320.0
+@export var split_over: float = 80.0
 @export var split_width: float = 44.0
 @export var split_ratio: float = 0.6
 @export var split_art: FanWaveData
@@ -132,28 +134,27 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	return targets.size()
 
 
-## 땅 갈래 간판: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적(이미 맞은 적 빼고)을 한 번씩. 반환: 맞힌 수 (시험).
-func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
+## 땅 가르기 변형: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적을 (이미 맞았어도) 한 번씩 더. 반환: 맞힌 수 (시험).
+func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
 	if split_lines <= 0 or ctx == null or ctx.player == null:
 		return 0
 	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
 	if face.length_squared() < 0.0001:
 		face = Vector2.RIGHT
 	var done := {}
-	for en in hit:
-		done[en.get_instance_id()] = true
 	var n := 0
+	var far := maxf(split_len, radius + split_over)
 	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
 	for i in split_lines:
 		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
-		for en in ctx.enemies_near_segment(center, center + d * split_len, split_width * 0.5):
+		for en in ctx.enemies_near_segment(center, center + d * far, split_width * 0.5):
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			done[en.get_instance_id()] = true
-			if ctx.hit(en, dmg):
+			if ctx.hit(en, dmg, false):
 				n += 1
 	if split_art:
-		FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0)
+		FanWaveFx.spawn(ctx, split_art, center, face, far, 0)
 	return n
 
 
