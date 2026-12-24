@@ -136,3 +136,11 @@ func test_strike_and_side_bands_lay_a_road() -> void:
 	assert_bool(BandMarkFx.fill(load("res://data/combat/lane_flanks.tres"), load("res://data/vfx/enemy/limanju_fx.tres"), null, Vector2.ZERO, Vector2.DOWN, 341.0)).is_true()
 	assert_int(roads.call()).is_equal(before + 1)
 	Feedback.instance = was
+
+
+## 줄과 바람은 대장 손에서: 손이 어디로 가도 그리는 네모 안에 있고, 3D 몸이 없으면 몸 가운데 그대로.
+func test_rope_starts_at_the_hand() -> void:
+	assert_vector(RoadFx.hold(Vector2(30, -40))).is_equal(Vector2(30, -40))
+	assert_vector(RoadFx.hold(Vector2(900, -900))).is_equal(Vector2(RoadFx.HAND.x, -RoadFx.HAND.y))
+	assert_bool(EnemyBladeTrail.hand(null).is_finite()).is_false()
+	assert_bool(EnemyBladeTrail.hand(_puller(true)).is_finite()).is_false()

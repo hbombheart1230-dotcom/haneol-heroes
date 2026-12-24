@@ -5,12 +5,14 @@ extends Node2D
 
 const START := 0.03  # 맞는 칸에 이미 달리기 시작
 const SHARD_MAX := 28
+const HAND := Vector2(120, 130)  # 손이 길 가운데 줄에서 벗어나는 한도 px (길 쪽, 옆). 당김의 네모는 이만큼 넓다
 
 var data: RoadFxData
 var length := 0.0
 var width := 0.0
 var hook := Vector2.ZERO  # 당김: x = 걸린 자리 (길 위 px, 헛치면 길 끝), y = 끄는 거리 px (헛치면 길이만큼 되감김)
 var caught := false
+var owner_ref: WeakRef  # 당김: 줄을 쥔 대장 (손을 따라간다)
 var _t := START
 
 
@@ -26,7 +28,11 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if r.kind != RoadFxData.Kind.PULL:
 		return play(r, from, to, d.width) != null
 	var g := grab(e, d, from, aim)
-	return play(r, from, to, d.width, g, e.attack.last_hit) != null
+	var n := play(r, from, to, d.width, g, e.attack.last_hit)
+	if n:
+		n.owner_ref = weakref(e)
+		n._show()
+	return n != null
 
 
 ## 당김의 (걸린 자리, 끄는 거리) px. 판정은 이미 났다 (EnemyAttackPhase.land의 last_hit) — 막음·무적으로 빗나갔으면 갈고리는 길 끝까지 갔다 되감긴다.
@@ -98,6 +104,15 @@ func _process(delta: float) -> void:
 
 func _show() -> void:
 	(material as ShaderMaterial).set_shader_parameter("age", _t)
+	var e := owner_ref.get_ref() as Enemy if owner_ref else null
+	var at := EnemyBladeTrail.hand(e) if e and is_inside_tree() else Vector2.INF
+	if at.is_finite():
+		(material as ShaderMaterial).set_shader_parameter("hand", hold(to_local(at)))
+
+
+## 손 자리를 네모 안으로 (순수).
+static func hold(at: Vector2) -> Vector2:
+	return at.clamp(-Vector2(HAND.x * 0.5, HAND.y), HAND)
 
 
 func _draw() -> void:
@@ -106,7 +121,9 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
 	var h := width * 0.5
-	for c: Vector2 in [Vector2(0, -h), Vector2(length, -h), Vector2(length, h), Vector2(0, h)]:
+	var side := maxf(h, HAND.y + 16.0) if data.kind == RoadFxData.Kind.PULL else h
+	var back := -HAND.x * 0.5 - 8.0 if data.kind == RoadFxData.Kind.PULL else 0.0
+	for c: Vector2 in [Vector2(back, -side), Vector2(length, -side), Vector2(length, side), Vector2(back, side)]:
 		pts.append(c)
 		uvs.append(c)  # 셰이더는 px 자리로 읽는다 (폭 가운데 = 0)
 		cols.append(Color.WHITE)

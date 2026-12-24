@@ -54,6 +54,12 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	return t
 
 
+## 이 적의 손 자리 (월드 좌표, 3D 몸이 없거나 뼈를 못 읽으면 INF).
+static func hand(p_e: Enemy) -> Vector2:
+	var t := ensure(p_e)
+	return t.fx.hand_at() if t and is_instance_valid(t.fx) else Vector2.INF
+
+
 ## 이 공격에 제 그림이 있나 (휘두름·맞닿음 칸 또는 원소 획).
 static func has_art(d: EnemyAttackData, fx_set: EnemyFxSet) -> bool:
 	if d == null:

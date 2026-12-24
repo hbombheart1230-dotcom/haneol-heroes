@@ -13,6 +13,7 @@ uniform vec2 up = vec2(0.0, -1.0);
 uniform float hook_x = 300.0;  // 걸린 자리
 uniform float drag_px = 220.0; // 끄는 거리
 uniform float caught = 1.0;
+uniform vec2 hand = vec2(0.0);   // 줄을 쥔 손 (px, 매 틀)
 uniform vec4 rope : source_color = vec4(0.62, 0.53, 0.4, 1.0);
 uniform vec4 iron : source_color = vec4(0.55, 0.62, 0.7, 1.0);
 uniform vec4 hot : source_color = vec4(1.0);
@@ -39,7 +40,7 @@ void vertex() {
 		float go = t * t;                               // 점점 빨리 빨려 든다
 		spot = vec2(k == 0 || k == 3 ? -1.0 : 1.0, k < 2 ? -1.0 : 1.0);
 		float r = mix(1.8, 6.5, pow(COLOR.a, 2.5)) * smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.85, 1.0, t));
-		VERTEX = VERTEX * vec2(1.0 - go, 1.0 - go) + spot * vec2(r * (1.0 + 2.2 * t), r);  // 빨라질수록 길게
+		VERTEX = mix(VERTEX, hand, go) + spot * vec2(r * (1.0 + 2.2 * t), r);  // 빨라질수록 길게
 		lit = COLOR.b;
 	}
 }
@@ -57,7 +58,7 @@ void fragment() {
 		float a = 1.0 - smoothstep(0.45, 1.0, length(spot));
 		COLOR = vec4(mix(core.rgb, hot.rgb, lit) * a, a);
 	} else {
-		float s = px.x / size_px.x;
+		float s = (px.x - hand.x) / (size_px.x - hand.x);  // 0 = 손
 		float go = clamp(age / run, 0.0, 1.0);  // 영웅은 고른 빠르기로 끌린다 (CcGuard.pull)
 		vec4 o = vec4(0.0);
 		// 끌린 자국: 걸린 자리에서 대장 쪽으로 파인 두 줄과 밀린 눈
@@ -70,16 +71,16 @@ void fragment() {
 				o = over(o, core.rgb, (1.0 - smoothstep(1.2, 3.2, abs(y - 5.0))) * on * smoothstep(0.4, 0.5, nz(vec2(px.x / 190.0, float(i) * 0.4 + seed))));
 			}
 		}
-		// 바람결: 머리가 대장 손(x = 0)으로, 갈수록 한 점에 모인다
+		// 바람결: 머리가 대장 손으로, 갈수록 한 점에 모인다
 		for (int j = 0; j < 4; j++) {
 			float jf = float(j);
 			float t = age - 0.05 * jf + 0.06;
 			float head = 1.0 - smoothstep(0.0, 0.24, t);
 			float tail = 1.15 - smoothstep(0.12, 0.5, t) * 1.2;
-			float amp = size_px.y * (0.42 - 0.06 * jf) * pow(smoothstep(0.0, 0.9, s), 1.1);
-			float y = abs(px.y - amp * sin(s * 5.2 + jf * 1.65 + age * 7.0 + seed * 6.0));
+			float amp = size_px.y * (0.42 - 0.06 * jf) * pow(smoothstep(0.0, 0.9, max(s, 0.0)), 1.1);
+			float y = abs(px.y - hand.y * (1.0 - smoothstep(0.0, 0.7, s)) - amp * sin(s * 5.2 + jf * 1.65 + age * 7.0 + seed * 6.0));
 			float along = clamp((s - head) / max(tail - head, 0.05), 0.0, 1.0);
-			float w = (13.0 - 2.0 * jf) * pow(1.0 - along, 0.8) * (0.55 + 0.6 * s) * smoothstep(0.0, 0.035, s - head + 0.004);
+			float w = (13.0 - 2.0 * jf) * pow(1.0 - along, 0.8) * (0.55 + 0.6 * max(s, 0.0)) * step(0.0, s) * smoothstep(0.0, 0.035, s - head + 0.004);
 			float hair = nz(vec2(px.x / 420.0 + age * 1.6 + jf * 0.3, px.y / 90.0 + jf * 0.37)) + 0.24 * (1.0 - along);
 			float a = w < 0.6 ? 0.0 : (1.0 - smoothstep(w * 0.45, w, y)) * step(head, s) * step(s, tail) * smoothstep(0.36, 0.56, hair);
 			o = over(o, mix(mix(deep.rgb, body.rgb, 0.7), hot.rgb, (1.0 - along) * (1.0 - smoothstep(0.0, w * 0.7 + 0.01, y))), a * 0.92);
@@ -87,9 +88,11 @@ void fragment() {
 		// 줄과 쇠갈고리: 걸린 것과 함께 끌려온다
 		float kx = hook_x + 34.0 - go * (caught > 0.5 ? drag_px : hook_x - 40.0);
 		float keep = 1.0 - smoothstep(run + 0.14, run + 0.3, age);
-		float line = step(px.x, kx - 13.0) * keep;
-		o = over(o, DARK, (1.0 - smoothstep(5.0, 6.2, abs(px.y))) * line);
-		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4, 4.4, abs(px.y))) * line);
+		float span = max(kx - hand.x, 20.0);
+		float line = step(px.x, kx - 13.0) * step(hand.x, px.x) * keep;
+		float cord = abs(px.y - hand.y * (1.0 - clamp((px.x - hand.x) / span, 0.0, 1.0))) / sqrt(1.0 + hand.y * hand.y / (span * span));  // 손에서 갈고리까지 곧은 줄
+		o = over(o, DARK, (1.0 - smoothstep(5.0, 6.2, cord)) * line);
+		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4, 4.4, cord)) * line);
 		vec2 q = vec2(px.x - kx + 5.0, px.y - 12.0);
 		float r = length(q);
 		float turn = atan(q.y, q.x);
