@@ -108,6 +108,10 @@ const EXPOSED_COLOR := Color(1.0, 0.84, 0.3, 1.0)
 const EXPOSED_SCALE := 1.35
 
 
+## 지금 치는 타의 숫자 크기 배율 (작게 다시 치는 타: 해시계 거듭 쓸기). 친 뒤 1로 되돌린다.
+var number_scale := 1.0
+
+
 func add_number(pos: Vector2, amount: int, style: int = 0, scale: float = 1.0, alpha: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
 	if stack_key != 0 and _stack(stack_key, amount):
@@ -119,8 +123,8 @@ func add_number(pos: Vector2, amount: int, style: int = 0, scale: float = 1.0, a
 	if style == NUMBER_EXPOSED:
 		col = EXPOSED_COLOR
 		size = roundi(maxf(d.number_size_big, d.number_size) * EXPOSED_SCALE)
-	if scale != 1.0:
-		size = maxi(roundi(size * scale), 1)
+	if scale * number_scale != 1.0:
+		size = maxi(roundi(size * scale * number_scale), 1)
 	if alpha != 1.0:
 		col = Color(col, col.a * alpha)
 	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,

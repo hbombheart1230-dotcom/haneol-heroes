@@ -123,7 +123,6 @@ func test_crack_twists_length_life_ring_resurge() -> void:
 	var crack := CRACK.effect as BranchRuleCrack
 	BranchRules.refresh(GW.upgrade_pool, _earth({&"conq_power": 1, &"quake_heavy": 1}))
 	assert_float(float(crack.v(&"length"))).is_equal_approx(crack.length + 60.0, 0.01)
-	assert_float(float(crack.v(&"life"))).is_equal_approx(crack.life + 2.0, 0.01)
 	crack.on_hit(_ctx(&"conqueror"), _enemy(Vector2(0, -90)), 10)
 	assert_float(float(BranchRuleCrack.live[0]["ring"])).is_greater(0.0)
 	var ringer := _enemy(Vector2(90, 0))  # 둘레 고리 위

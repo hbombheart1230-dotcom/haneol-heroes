@@ -83,7 +83,7 @@ static func ring_blink(c: SkillCaster, now: float) -> float:
 static func aim_width(c: SkillCaster, k: float) -> float:
 	var d := c.kit.charge
 	var w: float = d.aim_width(k)
-	return w * SkillGrowthData.get_default().size_at(d.vfx_level) if SkillGrowthData.applies(d) else w
+	return w * SkillGrowthData.get_default().judge_size(d) if SkillGrowthData.applies(d) else w
 
 
 ## 성장 단계 배율이 들어간 사본 (발동 때와 같은 SkillGrowthData.scaled_def): 그린 모양 = 판정. 모으기 한 번에 한 번 만든다.

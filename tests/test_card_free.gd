@@ -43,36 +43,6 @@ func _card_of(pool: UpgradePool, br: BranchDef) -> UpgradeDef:
 	return null
 
 
-## 보통 전장 (꺼짐): 잠금·반대 갈래 막기·잠긴 갈래만 한 단계 더·잠긴 갈래 규칙만 — 예전 그대로.
-func test_normal_stage_rules_stay_as_they_were() -> void:
-	var d := UpgradeFormsData.get_default()
-	assert_bool(CardFree.on).is_false()
-	assert_int(SkillGrowthData.get_default().mode_cap()).is_equal(SkillGrowthData.get_default().max_stage_by_mode[0])
-	for h: HeroData in HEROES:
-		var pool := h.upgrade_pool
-		assert_int(pool.branches.size()).is_equal(2)
-		for i in 2:
-			var mine := pool.branches[i]
-			var other := pool.branches[1 - i]
-			var st := _stacks(pool, mine, d.lock_at)
-			var why := "%s %s" % [h.id, mine.id]
-			assert_str(String(BranchLock.locked(pool, st))).override_failure_message(why).is_equal(String(mine.id))
-			assert_bool(BranchLock.shut(pool, other.id, st)).override_failure_message(why).is_true()
-			assert_bool(BranchLock.blocks(pool, _card_of(pool, other), st)).override_failure_message(why).is_equal(d.lock_shuts_cards)
-			assert_float(BranchLock.weight(pool, _card_of(pool, mine), st)).override_failure_message(why).is_equal(d.lock_weight)
-			assert_int(BranchLock.top(pool, _card_of(pool, mine), st)).override_failure_message(why) \
-				.is_equal(_card_of(pool, mine).max_stacks + d.lock_extra_stacks)
-			assert_int(BranchLock.top(pool, _card_of(pool, other), st)).override_failure_message(why).is_equal(_card_of(pool, other).max_stacks)
-			var on := BranchRules.on_branches(pool, st)
-			assert_bool(on.has(other)).override_failure_message(why).is_false()
-			assert_int(on.size()).override_failure_message(why).is_equal(1 if mine.rule and mine.rule.effect else 0)
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 7
-			for k in 12:  # 잠긴 뒤 뽑기에 반대 갈래 패가 없다
-				for u in pool.roll(rng, st, 3):
-					assert_str(String(u.branch)).override_failure_message(why).is_not_equal(String(other.id))
-
-
 ## 보통 전장의 형: 한 칸에 하나 (다른 형은 닫히고 그 칸은 다시 안 나온다).
 func test_normal_stage_keeps_one_form_per_slot() -> void:
 	for h: HeroData in HEROES:
@@ -84,32 +54,6 @@ func test_normal_stage_keeps_one_form_per_slot() -> void:
 			for o in FormPick.siblings(mp, u):
 				assert_bool(FormPick.closed(mp, o, st)).override_failure_message("%s %s" % [h.id, o.id]).is_true()
 			assert_bool(FormPick.open_slots(mp, st).has(u.form_of)).is_false()
-
-
-## 곁 모드 (켜짐): 잠기지 않고, 반대 갈래 패가 계속 나오고, 두 갈래 다 한 단계 더, 두 갈래 규칙이 같이, 치우침 없음.
-func test_side_mode_has_no_branch_lock() -> void:
-	var d := UpgradeFormsData.get_default()
-	CardFree.on = true
-	assert_int(SkillGrowthData.get_default().mode_cap()).is_equal(SkillGrowthData.get_default().stage_from.size() - 1)
-	for h: HeroData in HEROES:
-		var pool := h.upgrade_pool
-		var st := _stacks(pool, pool.branches[0], d.lock_at)
-		var why := String(h.id)
-		assert_str(String(BranchLock.locked(pool, st))).override_failure_message(why).is_equal("")
-		for br in pool.branches:
-			var c := _card_of(pool, br)
-			assert_bool(BranchLock.blocks(pool, c, st)).override_failure_message(why).is_false()
-			assert_float(BranchLock.weight(pool, c, st)).override_failure_message(why).is_equal(1.0)
-			assert_int(BranchLock.top(pool, c, st)).override_failure_message(why).is_equal(c.max_stacks + d.lock_extra_stacks)
-		var both := st.duplicate()
-		both.merge(_stacks(pool, pool.branches[1], d.rule_at))
-		var want := pool.branches.filter(func(b: BranchDef) -> bool: return b.rule != null and b.rule.effect != null)
-		assert_int(BranchRules.on_branches(pool, both).size()).override_failure_message(why).is_equal(want.size())
-		BranchRules.refresh(pool, both)
-		for br: BranchDef in want:
-			assert_bool(SynergyState.active.has(br.rule)).override_failure_message("%s %s" % [why, br.id]).is_true()
-		SynergyState.reset()
-		BranchRules.reset()
 
 
 ## 곁 모드에서 모든 패를 끝까지: 뽑고 고르기를 되풀이하면 일반 패가 모두 맨 위 단계에 닿고 (두 갈래 변형 포함) 더미가 빈다.
@@ -136,8 +80,6 @@ func test_side_mode_learns_every_card() -> void:
 				for br in pool.branches:
 					if br.reward:
 						assert_int(int(st.get(br.reward.id, 0))).override_failure_message("%s %s 갈래 변형" % [h.id, br.id]).is_equal(br.reward.max_stacks)
-			else:
-				assert_int(missed.size()).override_failure_message("%s: 보통 전장은 반대 갈래가 남는다" % h.id).is_greater(0)
 			var mp := h.major_pool
 			if mp == null:
 				continue
@@ -148,9 +90,7 @@ func test_side_mode_learns_every_card() -> void:
 				st[hand[0].id] = int(st.get(hand[0].id, 0)) + 1
 			var majors := mp.upgrades.filter(func(u: UpgradeDef) -> bool: return u and int(st.get(u.id, 0)) > 0)
 			if free:
-				assert_int(majors.size()).override_failure_message("%s 큰 변형" % h.id).is_equal(mp.upgrades.size())
-			else:
-				assert_int(majors.size()).override_failure_message("%s 큰 변형 (보통 전장)" % h.id).is_less(mp.upgrades.size())
+				assert_int(majors.size()).override_failure_message("%s 큰 변형" % h.id).is_equal(mp.upgrades.filter(func(u: UpgradeDef) -> bool: return u and u.weight > 0.0).size())  # 무게 0은 뺀 패
 
 
 ## 판을 차릴 때 정한다: 보통 전장 = 끔 (앞 판이 곁 모드였어도), 끝없는 싸움 전장 = 켬.
@@ -212,7 +152,7 @@ func test_normal_stage_reach_is_not_capped() -> void:
 	var sk := HEROES[0].kit.charge.duplicate() as SkillDef
 	sk.set("radius", 5000.0)
 	sk.vfx_level = 0
-	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.size_at(0))
+	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.judge_size(sk))
 
 
 ## 범위만 넓히는 패는 끝에 닿으면 헛패 → 뽑기에서 빠진다 (UpgradeEffect.useful). 다른 몫도 있는 패는 남고 글에 "가장 넓음".

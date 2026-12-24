@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CritterPileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/critter_pile_data.gd" id="1_pile"]
+
+; 사임당 '모아 터뜨리기' (벌레 패 두 장부터, 패 v4). 값의 뜻은 critter_pile_data.gd.
+[resource]
+script = ExtResource("1_pile")
+pile_need = 3
+pile_full = 8
+pile_cap = 12
+slam_k = 80.0

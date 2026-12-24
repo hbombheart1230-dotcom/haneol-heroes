@@ -8,6 +8,7 @@ uniform float age = 0.0;
 uniform float write = 0.16;
 uniform float heat = 0.0;
 uniform float dry = 0.0;
+uniform float life = 0.0;  // 0보다 크면 글자마다 제 나이로 마른다 (되울림: 써진 뒤 이 초에 사라짐)
 uniform float strength = 1.0;  // 바깥 줄은 옅게
 uniform float thick = 0.115;
 uniform vec4 hot : source_color = vec4(1.0, 0.96, 0.78, 1.0);
@@ -46,6 +47,9 @@ void fragment() {
 	float drawn = 1.0 - sm(front - 0.05, front + 0.03, s);
 	// 꼬리부터 마름: 줄의 끝 글자가 먼저, 글자 안에서는 획 끝이 먼저
 	float gone = clamp(dry * 2.0 - (1.0 - inst.z) * 0.9 + (s - 0.5) * 0.25, 0.0, 1.0);
+	if (life > 0.0) {
+		gone = clamp((t - life * 0.5) / (life * 0.5) + (s - 0.5) * 0.25, 0.0, 1.0);
+	}
 	drawn *= 1.0 - sm(0.45, 0.8, gone);
 	if (drawn < 0.01) {
 		discard;

@@ -12,6 +12,8 @@ extends SkillDef
 @export var heal_big_only: bool = false
 @export var heal_cooldown: float = 0.0
 ## 매화 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 260.0
 @export var ring_edge_px: float = 20.0
 @export_group("박자 (BeatHits, 꽃잎)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중, 가장자리 적까지 꽃잎이 닿는 시간(초).
@@ -34,6 +36,9 @@ extends SkillDef
 @export var field_k: float = 0.8
 @export var field_art: Texture2D
 
+@export_group("큰 변형 · 꽃잎 튐 (패 v4)")
+## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
+@export var petal_hops: int = 0
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
@@ -63,9 +68,14 @@ func _may_heal(p: Player) -> bool:
 @export var bee_life: float = 4.0
 @export var bee_art: Texture2D
 
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
-	CritterPile.slam(ctx, beats)  # 벌레 갈래: 쌓인 벌레가 문턱을 넘었으면 큰 나비 한 방 (아니면 지금 그대로)
+	CritterPile.slam(ctx, beats)  # 늘 있는 능력: 쌓인 벌레가 문턱을 넘었으면 큰 나비 한 방 (아니면 지금 그대로)
 	var hits := 0
 	if beats <= 1:
 		for en in ctx.enemies_in_radius(center, radius):
@@ -78,6 +88,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
+		PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
 	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
 		RunLevels.heal_by(ctx.player, heal)
 		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())

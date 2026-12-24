@@ -2,7 +2,7 @@
 
 ; 묵포공 덩굴 숨기 착지 (30): 벌 도장 대신, 제 몸무게에 눌린 먹이 몸 밖으로 솟고 뜯긴 풀잎이 튀었다 떨어진다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_land_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")

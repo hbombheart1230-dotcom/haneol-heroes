@@ -86,6 +86,7 @@ extends SkillDef
 @export var blade_push: float = 90.0
 ## 사방 검기 그림 (오른쪽 = 진행 방향; 비면 먹 획). 판정 원(12px × 1.3 + 적 몸) 안에 들게 작은 물결 날 (#229 "기본 획").
 @export var blade_art: Texture2D
+@export var cut_span_k: float = 1.35
 @export var blade_art_size: Vector2 = Vector2(72, 40)
 @export var blade_flicker: float = 0.9
 
@@ -207,6 +208,9 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var side := 0.5 if k % 2 == 0 else -0.5
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
+		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
+		a = mid + (a - mid) * cut_span_k
+		b = mid + (b - mid) * cut_span_k
 		_cut_line(ctx, a, b)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
@@ -266,7 +270,7 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 
 ## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
 ## look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
-func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0) -> int:
+func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0) -> int:
 	var count := radial_blades if n < 0 else n
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
 	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
@@ -276,7 +280,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0) -> int:
 			pr.direction = dir
 			pr.speed = 760.0
 			pr.lifetime = blade_life
-			pr.trail_len = blade_trail_px
+			pr.trail_len = blade_trail_px if trail_px < 0.0 else trail_px
 			pr.trail_color = blade_trail_color
 			pr.emerge_px = blade_emerge_px + [0.0, 0.1, 0.05][i % 3] * radius  # 나오는 자리를 앞뒤로 엇갈려 부채살처럼 붙지 않게 (astra)
 			if look_k < 1.0:

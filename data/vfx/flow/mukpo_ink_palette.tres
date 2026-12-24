@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 묵포도도의 먹 (30): 젖은 먹에 종이빛 마루. 보라·벌 노랑 없음.
-[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1"]
 
 [resource]
-script = ExtResource("1_p")
-hot = Color(0.8, 0.82, 0.76, 1)
-core = Color(0.31, 0.31, 0.3, 1)
-body = Color(0.135, 0.135, 0.13, 1)
-deep = Color(0.07, 0.07, 0.068, 1)
-ink = Color(0.03, 0.03, 0.03, 1)
+script = ExtResource("1")
+hot = Color(0.93, 0.95, 0.97, 1)
+core = Color(0.6, 0.65, 0.71, 1)
+body = Color(0.27, 0.3, 0.36, 1)
+deep = Color(0.13, 0.14, 0.18, 1)
+ink = Color(0.04, 0.04, 0.06, 1)

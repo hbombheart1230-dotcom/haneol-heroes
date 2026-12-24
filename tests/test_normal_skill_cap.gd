@@ -56,37 +56,34 @@ func test_stage_cap_by_mode() -> void:
 func test_card_blocked_only_on_normal() -> void:
 	var g := SkillGrowthData.get_default()
 	SkillGrowthData.mode = 0
-	assert_bool(g.card_blocked(2, 1)).is_false()  # 3장째: 3단계 문 (보통도 됨)
-	assert_bool(g.card_blocked(3, 1)).is_true()  # 4장째: 4단계 문
-	assert_bool(g.card_blocked(2, 2)).is_true()  # 합친 고르기로 3→4장을 한 번에
+	assert_bool(g.card_blocked(5, 1)).is_false()  # 6장째: 3단계 문 (보통도 됨, 패 v4 문턱 1·3·6·7)
+	assert_bool(g.card_blocked(6, 1)).is_true()  # 7장째: 4단계 문
+	assert_bool(g.card_blocked(5, 2)).is_true()  # 합친 고르기로 6→7장을 한 번에
 	SkillGrowthData.mode = 1
-	assert_bool(g.card_blocked(3, 1)).is_false()
+	assert_bool(g.card_blocked(6, 1)).is_false()
 	assert_bool(g.card_blocked(9, 3)).is_false()
 
 
-func test_fourth_card_on_a_skill_is_held_back_on_normal() -> void:
+func test_seventh_card_on_a_skill_is_held_back_on_normal() -> void:
 	var b := _build()
 	SkillGrowthData.mode = 0
 	var wide := _card(b, &"haeryong_wide")
+	var deep := _card(b, &"haeryong_deep")
 	assert_bool(b.card_capped(wide, 1)).is_false()
-	b.apply(wide)
-	b.apply(wide)
-	b.apply(_card(b, &"haeryong_deep"))
-	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(3)
-	assert_bool(b.card_capped(_card(b, &"haeryong_finish"), 1)).is_true()  # 평타 4장째 패는 보통에 안 나옴
-	var other: UpgradeDef = null  # 다른 기술 패는 그대로 나온다 (빈 자리 대신)
-	for u in b.hero.upgrade_pool.upgrades:
-		var touches_tap := false
-		for m in u.mods:
-			touches_tap = touches_tap or b.target_of(m.target) == b.hero.kit.tap
-		if not touches_tap and u.max_stacks > 1:
-			other = u
+	for i in 3:
+		b.apply(wide)
+		b.apply(deep)
+	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(6)
+	var major: UpgradeDef = null
+	for u in b.hero.major_pool.upgrades:
+		if u.form_of == &"tap" and u.weight > 0.0:
+			major = u
 			break
-	assert_object(other).is_not_null()
-	assert_bool(b.card_capped(other, 1)).is_false()
+	assert_object(major).is_not_null()
+	assert_bool(b.card_capped(major, 1)).is_true()  # 평타 7장째(큰 변형 포함)는 보통에 안 나옴
+	assert_bool(b.card_capped(_card(b, &"pado_more"), 1)).is_false()  # 다른 기술 패는 그대로 나온다
 	SkillGrowthData.mode = 1
-	assert_bool(b.card_capped(_card(b, &"haeryong_finish"), 1)).is_false()  # 어려움은 4장째도
-
+	assert_bool(b.card_capped(major, 1)).is_false()  # 어려움은 7장째도
 
 func test_roll_fills_with_other_cards_on_normal() -> void:
 	var b := _build()
@@ -105,34 +102,19 @@ func test_roll_fills_with_other_cards_on_normal() -> void:
 
 
 func test_merged_pick_stops_before_stage_four_gate() -> void:
-	# 합친 고르기(여러 단계)는 패를 숨기지 않고, 4장째 문턱 앞에서 멈춘다 (독립 검토 daec2f5a).
+	# 합친 고르기(여러 단계)는 패를 숨기지 않고, 7장째 문턱 앞에서 멈춘다.
 	var b := _build()
 	SkillGrowthData.mode = 0
 	var wide := _card(b, &"haeryong_wide")
-	b.apply(wide)
-	b.apply(wide)
-	assert_bool(b.card_capped(_card(b, &"haeryong_deep"), 1)).is_false()  # 3장째로 가는 패는 보통에도 나온다
 	var deep := _card(b, &"haeryong_deep")
+	for i in 3:
+		b.apply(wide)
+	for i in 2:
+		b.apply(deep)
+	assert_bool(b.card_capped(deep, 1)).is_false()  # 6장째로 가는 패는 보통에도 나온다
 	for i in 3:  # run_offers.on_upgrade_chosen과 같은 식
 		if i > 0 and b.card_capped(deep, 1):
 			break
 		b.apply(deep)
-	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(3)
-	assert_int(SkillGrowthData.get_default().stage_of(b.hero.kit.tap.vfx_level)).is_less_equal(3)
-
-
-func test_locked_branch_lifts_card_count_but_stage_stays_three() -> void:
-	# 잠금 켬: 같은 갈래 3장이면 그 갈래로 잠겨 합친 고르기가 3장째에서 멈추지 않는다. 그래도 보통 모습은 3단계까지.
-	UpgradeFormsData.get_default().lock_on = true
-	var b := _build()
-	SkillGrowthData.mode = 0
-	var wide := _card(b, &"haeryong_wide")
-	b.apply(wide)
-	b.apply(wide)
-	var deep := _card(b, &"haeryong_deep")
-	for i in 3:  # run_offers.on_upgrade_chosen과 같은 식
-		if i > 0 and b.card_capped(deep, 1):
-			break
-		b.apply(deep)
-	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(5)
+	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(6)
 	assert_int(SkillGrowthData.get_default().stage_of(b.hero.kit.tap.vfx_level)).is_less_equal(3)

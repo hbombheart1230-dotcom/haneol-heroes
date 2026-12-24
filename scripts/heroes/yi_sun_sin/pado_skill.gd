@@ -11,6 +11,9 @@ extends SkillDef
 @export var strip_edge_px: float = 20.0
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
 @export var brush_w_k: float = 1.0
+## 물길 두께 패(굵은 물길)로 판정 폭이 이 값을 넘으면, 넘은 만큼 물살의 몸 (푸른 먹빛 물 자국)을 맞는 폭 가득 칠한다 (12-24: 가는 띠라 +50%가 안 보였다). 0 = 끔.
+@export var body_from: float = 0.0
+@export var body_color: Color = Color(0.08, 0.27, 0.5, 1.0)
 ## 사임당식 물결 칼 띠 그림 박자·모양 (비면 맞음 띠 swing_hit).
 @export var brush_swing: SwingStripData
 ## 사임당식 타 띠 사이 간격 배율 (hit_band_gap ×, 판정 그대로).
@@ -65,6 +68,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
+	if ctx.fx and body_from > 0.0 and width > body_from + 0.5:
+		ctx.fx.add_slash(a, b, width / 2.4, 0.5, body_color)  # 물살 몸: 그림 폭 = 맞는 폭 (add_slash는 폭×2.4로 그린다). 푸른 먹빛 (바닥 청록과 겹치지 않게)
 	var run := PadoRun.new(self, ctx, a, b)
 	run.swing = YiSwingStroke.on()  # 12-21: brush_swing 없으면 정리판 띠 자리·폭 그대로 사임당 시간 층만 (band → YiSwingStroke.strip)
 	if run.swing:  # 사임당식 (12-18): 연타 띠마다 그 타 0.12초 전부터 칠해져 맞는 순간 가득

@@ -10,14 +10,14 @@ var _paths: Array = []  # [{pts: PackedVector2Array, w: float, at: float}] at = 
 var _t := 0.0
 
 
-static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach: float, level: int) -> QuakeEarthFx:
+static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach: float, level: int, wide: float = 1.0) -> QuakeEarthFx:
 	if d == null or d.crack_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return null
 	var fx := QuakeEarthFx.new()
 	fx.data = d
 	fx.reach = p_reach
 	fx.stage = GrowthStep.stage(level)
-	fx._paths = plan(d, fx.stage, p_reach, VfxRng.i())  # 그림 전용 난수 줄 (전역 줄을 건드리면 시뮬 결정성이 깨짐, test_vfx_rng)
+	fx._paths = plan(d, fx.stage, p_reach, VfxRng.i(), wide)  # 그림 전용 난수 줄 (전역 줄을 건드리면 시뮬 결정성이 깨짐, test_vfx_rng)
 	var f := Feedback.instance
 	fx.z_as_relative = false
 	fx.z_index = f.feel.skill_art_z if f and f.feel else 0
@@ -27,10 +27,10 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach
 
 
 ## 갈래 길 (순수, 시험용): 단계의 갈래 수만큼 사방으로 고르지 않게, 마디마다 꺾이고 일부는 곁가지.
-static func plan(d: EarthCrackData, p_stage: int, p_reach: float, seed: int) -> Array:
+static func plan(d: EarthCrackData, p_stage: int, p_reach: float, seed: int, wide: float = 1.0) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var n := d.branches_by_stage[clampi(p_stage, 0, d.branches_by_stage.size() - 1)]
+	var n := d.branches_by_stage[clampi(p_stage, 0, d.branches_by_stage.size() - 1)] + roundi((wide - 1.0) * 10.0)  # 넓은 진동: 장마다 한 갈래 더
 	var len_k := d.len_by_stage[clampi(p_stage, 0, d.len_by_stage.size() - 1)]
 	var out: Array = []
 	var a0 := rng.randf() * TAU
@@ -39,12 +39,12 @@ static func plan(d: EarthCrackData, p_stage: int, p_reach: float, seed: int) -> 
 		var start := d.slam_k * 0.5 * p_reach * d.start_k
 		var length := p_reach * len_k * (1.0 + rng.randf_range(-d.len_jitter, d.len_jitter)) - start
 		var pts := _jag(rng, Vector2.from_angle(a) * start, a, length, d.joints, d.bend_deg)
-		out.append({"pts": pts, "w": d.width_px, "at": 0.0})
+		out.append({"pts": pts, "w": d.width_px * wide, "at": 0.0})
 		if rng.randf() < d.fork_share and pts.size() > 3:
 			var j := rng.randi_range(1, pts.size() - 3)
 			var fa := a + deg_to_rad(rng.randf_range(28.0, 50.0)) * (1.0 if rng.randf() < 0.5 else -1.0)
 			out.append({"pts": _jag(rng, pts[j], fa, length * d.fork_len, maxi(d.joints / 2, 2), d.bend_deg),
-				"w": d.width_px * d.fork_width, "at": float(j) / (pts.size() - 1)})
+				"w": d.width_px * d.fork_width * wide, "at": float(j) / (pts.size() - 1)})
 	return out
 
 

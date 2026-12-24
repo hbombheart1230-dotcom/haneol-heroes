@@ -13,9 +13,18 @@ extends SkillDef
 ## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
 ## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
 @export var sweeps: int = 1
+## 많이 패 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. 더 도는 바퀴는 damage의 more_frac만큼 작게 치고, 숫자도 more_number배로 작게 뜬다 (메인 12-24: 3장 = 2.2배).
+@export var more_sweeps: int = 0
+@export var more_frac: float = 0.4
+@export var more_number: float = 0.75
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
+@export_group("큰 변형 · 남는 그늘 (패 v4)")
+## 0보다 크면 바늘이 쓸고 간 자리가 이 초 동안 남아 들어온 적도 느리게 한다 (SundialShade). 색 = 판 그림에 곱하는 먹빛.
+@export var shade_time: float = 0.0
+@export var shade_color: Color = Color(0.42, 0.37, 0.32, 0.62)
+@export_group("")
 ## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
 ## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
 @export var expose_bonus: float = 0.0
@@ -66,30 +75,42 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
-	var run := ctx.sweep(center, targets, _striker(ctx, targets), sweeps)
+	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
+	if shade_time > 0.0:
+		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
+	var v := vfx_impact
+	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
+		var dir := ctx.player.facing
+		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
+			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius))
 	return run
 
 
 ## 바퀴마다 나눈 피해로 치는 함수 (적마다 몇 번째 바퀴인지 센다). 한 바퀴면 예전 그대로 damage.
 func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
-	var turns := maxi(sweeps, 1)
+	var turns := maxi(sweeps, 1) + more_sweeps
 	if turns == 1:
 		return func(en: Enemy) -> bool: return ctx.hit(en, damage)
+	var base := maxi(sweeps, 1)
 	var seen := {}
 	var mults := {}
 	for en in targets:
 		mults[en.get_instance_id()] = en._damage_mult
-	var total := damage
 	return func(en: Enemy) -> bool:
 		var id := en.get_instance_id()
 		var k := int(seen.get(id, 0))
 		seen[id] = k + 1
-		var dmg := turn_damage(total, turns, k)
+		var dmg := turn_damage(damage, base, k) if k < base else maxi(roundi(damage * more_frac), 1)
 		var m0 := float(mults.get(id, en._damage_mult))
 		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
 			dmg = roundi(dmg * m0 / en._damage_mult)
-		return ctx.hit(en, dmg)
+		if k < base or ctx.fx == null:
+			return ctx.hit(en, dmg)
+		ctx.fx.number_scale = more_number
+		var ok := ctx.hit(en, dmg)
+		ctx.fx.number_scale = 1.0
+		return ok
 
 
 ## k번째 바퀴(0부터)의 몫: 총 피해를 바퀴 수로 나누고 남는 몫은 마지막 바퀴에 (순수 계산, 시험).

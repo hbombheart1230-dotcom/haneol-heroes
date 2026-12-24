@@ -1082,12 +1082,9 @@ msgstr "Purchases aren't available on this device"
 msgid "전체판이 열렸습니다"
 msgstr "Full version unlocked"
 
-
-
 #: scripts/ui/purchase_panel.gd
 msgid "전체판이 열려 있습니다"
 msgstr "You own the full version"
-
 
 #: scripts/ui/purchase_panel.gd
 msgid "구매 정보를 불러오는 중입니다…"
@@ -1178,7 +1175,6 @@ msgstr "Skill Stage %d"
 
 msgid "%s배"
 msgstr "×%s"
-
 
 msgid "짝 반쪽 · "
 msgstr "Half of a Pair · "
@@ -1728,5 +1724,26 @@ msgstr "Master of the Heavens"
 msgid "수묵의 술사"
 msgstr "Sorceress of Ink"
 
+msgid "베기"
+msgstr "Cuts"
+
+msgid "한 바퀴"
+msgstr "Extra turn"
+
+msgid "베는 폭"
+msgstr "Arc width"
+
+msgid "꽃벌"
+msgstr "Flower bees"
+
+msgid "꽃벌 +%s"
+msgstr "Flower bees +%s"
+
+msgid "곧은 검기 %s줄"
+msgstr "Straight blades: %s"
+
 msgid "%s 외 %d"
 msgstr "%s and %d more"
+
+msgid "나비 %s마리로 번짐"
+msgstr "Splits into %s butterflies"

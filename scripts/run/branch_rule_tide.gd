@@ -83,7 +83,7 @@ func slide(en: Enemy, from: Vector2, dmg: int, p: Player, m: float, chained: boo
 
 ## 미끄러지는 적에 부딪힌 적 o: 비틀거림(bump_stun, 패 '빠른 충전')·짧게 밀림 한 번(chain_mult, 패 '연파'). 졸병만.
 func _bump(o: Enemy, dir: Vector2, dmg: int, p: Player, chained: bool) -> void:
-	if not UpgradeFormsData.get_default().rules_on or o == null or not is_instance_valid(o) or o.health == null \
+	if o == null or not is_instance_valid(o) or o.health == null \
 			or not o.health.is_alive() or boss(o) or commander(o):
 		return
 	var s := float(v(&"bump_stun"))
