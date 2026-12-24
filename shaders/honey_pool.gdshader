@@ -14,14 +14,26 @@ uniform float pour = 0.0;           // 줄기가 붙고 있는 몫 1 → 0
 
 const vec2 SUN = vec2(-0.55, -0.835); // 빛이 오는 쪽
 
-// 테 안쪽으로 몇 px 들어왔나 (굽이 셋만: 매끈한 혀)
+float smax(float a, float b, float k) { // 두 방울이 닿으면 목이 이어져 하나로
+	float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
+	return mix(b, a, h) + k * h * (1.0 - h);
+}
+
+// 테 안쪽으로 몇 px 들어왔나: 가운데 웅덩이에서 혀 다섯이 차례로 흘러나와 붙는다. HoneyPool.depth와 같은 셈 (밟는 자리 = 보이는 자리).
 float inside(vec2 p) {
-	float r = length(p);
-	float a = atan(p.y, p.x);
 	float k = 1.0 - clamp(t / grow, 0.0, 1.0);
 	float open = 1.0 - k * k * k;
-	float lobes = 0.50 * sin(a * 2.0 + seed * 6.3) + 0.32 * sin(a * 3.0 + seed * 17.0) + 0.24 * sin(a * 5.0 + seed * 29.0 + 0.25 * sin(t * 0.9));
-	return mix(hit * 0.35, reach, open) - 20.0 + lobes * 26.0 * open - dry_k * dry_k * 130.0 - r;
+	float best = mix(hit * 0.4, reach * 0.70, open) - length(p);
+	for (int i = 0; i < 5; i++) {
+		float f = float(i);
+		float h = fract(seed * 7.13 + f * 0.618);
+		float late = clamp((t - 0.10 * f) / (grow * 1.25), 0.0, 1.0);
+		late = 1.0 - (1.0 - late) * (1.0 - late);
+		float a = 6.28318 * (f + 0.30 * h) / 5.0 + seed * 6.28318;
+		vec2 c = vec2(cos(a), sin(a)) * reach * mix(0.25, 0.54 + 0.12 * h, late);
+		best = smax(best, reach * (0.24 + 0.13 * fract(h * 5.7)) * late - length(p - c), 30.0);
+	}
+	return best - dry_k * dry_k * 130.0;
 }
 
 void fragment() {
@@ -57,8 +69,8 @@ void fragment() {
 		thick = clamp(thick + (textureLod(noise_tex, p / 900.0 + seed, 5.0).r - 0.5) * 0.35, 0.0, 1.0);
 		// 얇은 데는 밝고 비침 → 두꺼운 데는 짙고 깊음
 		vec3 c = mix(core_col.rgb, body_col.rgb, smoothstep(0.10, 0.50, thick));
-		c = mix(c, deep_col.rgb, smoothstep(0.45, 1.0, thick));
-		o = over(o, c, on * mix(0.50, 0.93, smoothstep(0.05, 0.75, thick)));
+		c = mix(c, deep_col.rgb, smoothstep(0.42, 1.0, thick) * 0.85);
+		o = over(o, c, on * mix(0.42, 0.86, smoothstep(0.05, 0.85, thick)));
 		// 빛이 지나가 모이는 곳: 빛 반대쪽 테 안이 안에서부터 밝다
 		float away = clamp(dot(-grad, -SUN), 0.0, 1.0);
 		o = over(o, core_col.rgb, on * away * smoothstep(3.0, 14.0, w) * (1.0 - smoothstep(20.0, 62.0, w)) * 0.62);
@@ -69,11 +81,14 @@ void fragment() {
 		float sheen = dot(nrm, normalize(vec3(SUN * 0.92, 1.0)));
 		o = over(o, hot_col.rgb, on * smoothstep(0.972, 0.994, sheen) * 0.95);
 		o = over(o, hot_col.rgb, on * smoothstep(0.86, 0.985, sheen) * 0.24);
-		// 하늘이 비친 넓고 옅은 빛 두 줄이 느리게 미끄러진다
-		float g = dot(p, vec2(0.48, 0.88)) + 26.0 * sin(p.x / 96.0 + t * 0.55) + lean.x * 60.0;
-		vec2 b = vec2(g + 62.0 - 14.0 * sin(t * 0.4), g + 30.0 - 14.0 * sin(t * 0.4)) / vec2(13.0, 4.5);
-		float inner = smoothstep(26.0, 60.0, w) * (1.0 - smoothstep(reach * 0.35, reach * 0.8, length(p - vec2(-30.0, -40.0))));
-		o = over(o, hot_col.rgb, on * inner * dot(exp(-b * b), vec2(0.34, 0.26)));
+		// 테를 따라 도는 둘째 빛: 끊기며 느리게 미끄러진다 (곧은 줄은 유리처럼 굳어 보인다)
+		float turn = atan(p.y, p.x);
+		float arc = exp(-pow((w - 33.0 - 5.0 * sin(turn * 3.0 + t * 0.7)) / 4.6, 2.0));
+		arc *= smoothstep(0.35, 0.85, dot(-grad, SUN)) * smoothstep(-0.25, 0.35, sin(turn * 5.0 + t * 0.45 + seed * 9.0));
+		o = over(o, hot_col.rgb, on * arc * 0.62);
+		// 속에서 일렁이는 빛 그물
+		float net = sin(p.x / 41.0 + 1.3 * sin(p.y / 57.0 + t * 0.7)) * sin(p.y / 37.0 + 1.1 * sin(p.x / 63.0 - t * 0.55));
+		o = over(o, core_col.rgb, on * smoothstep(18.0, 60.0, w) * pow(1.0 - abs(net), 7.0) * 0.30);
 		COLOR = o;
 	}
 }

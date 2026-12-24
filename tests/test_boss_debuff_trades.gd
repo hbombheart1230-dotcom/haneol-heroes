@@ -115,9 +115,10 @@ func test_honey_slows_only_the_walk_and_only_inside() -> void:
 		player.compute_velocity(DT)
 	var slow := player.compute_velocity(DT).length()
 	assert_float(slow).is_less(player.move_speed * 0.7)
-	assert_bool(f.covers(at + Vector2(x.debuff.pool_px[0] * 0.5 + 10.0, 0))).is_false()
+	assert_bool(f.covers(at + Vector2(x.debuff.pool_px[0] * 0.5 * 1.1 + 10.0, 0))).is_false()
 	assert_bool(player.request_dash(Vector2.RIGHT)).is_true()  # 내닫기는 그대로
 	player.move_input = Vector2.ZERO
+	assert_float((f as HoneyPool).depth(Vector2.ZERO)).is_greater(100.0)
 	f.free()
 
 

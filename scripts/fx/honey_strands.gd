@@ -83,7 +83,7 @@ func _draw() -> void:
 		for j in 9:  # 두 끝은 두툼하고 가운데가 가늘다
 			var u := j / 8.0
 			line.append(from.lerp(to, u) + Vector2(0, 14.0 * (1.0 - k) * sin(u * PI)))
-			wide.append(lerpf(11.0, 2.6, sin(u * PI) * lerpf(0.55, 1.0, k)) + (4.0 if j == 8 else 0.0))
+			wide.append(lerpf(14.0, 3.6, sin(u * PI) * lerpf(0.55, 1.0, k)) + (4.0 if j == 8 else 0.0))
 		_ribbon(pts, uvs, cols, idx, line, wide)
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs)

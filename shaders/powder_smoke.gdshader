@@ -20,8 +20,8 @@ float hole(vec2 w, vec3 s) {
 	return s.z <= 0.0 ? 9999.0 : length(w - s.xy) - s.z;
 }
 
-float lump(vec2 p, float lod) { // 0~1로 편 둥근 덩이
-	return smoothstep(0.30, 0.70, textureLod(noise_tex, p * 1.8, lod).r);
+float lump(vec2 p, float lod) { // 0~1로 편 둥근 덩이. 거울처럼 접어 읽는다 (잡음 그림이 끝에서 안 이어져 줄로 번지던 것)
+	return smoothstep(0.33, 0.67, textureLod(noise_tex, abs(fract(p * 0.9) * 2.0 - 1.0), lod).r);
 }
 
 float glow(vec2 w, vec3 f) {
