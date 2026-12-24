@@ -1,0 +1,242 @@
+extends GdUnitTestSuite
+## 정음진은 겹치지 않는다 (사용자 12-24 "걸린 애 이중으로 안 걸리게 해"): GlyphSingle.
+
+const SEJONG := preload("res://data/heroes/sejong.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const DT := 1.0 / 60.0
+
+var enemies: Array = []
+
+
+func before_test() -> void:
+	enemies = []
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is OrbitGlyphs or n is Projectile:
+			n.free()
+	BossSim.reset_globals()
+
+
+func _enemy(pos: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	e.health.max = 9999
+	e.health.current = 9999
+	enemies.append(e)
+	return e
+
+
+func _ctx(at: Vector2, s: JeongeumSkill) -> SkillContext:
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = SEJONG
+	add_child(auto_free(p))
+	p.set_physics_process(false)
+	p.global_position = at
+	var c := SkillContext.new()
+	c.player = p
+	c.world = self
+	c.skill = s
+	c.enemy_source = func() -> Array: return enemies
+	return c
+
+
+func _skill() -> JeongeumSkill:
+	return SEJONG.kit.tap.duplicate() as JeongeumSkill
+
+
+func _rings() -> Array[OrbitGlyphs]:
+	var out: Array[OrbitGlyphs] = []
+	for n in get_children():
+		if n is OrbitGlyphs and not n.show_only and not n.is_queued_for_deletion():
+			out.append(n)
+	return out
+
+
+func _run(seconds: float) -> void:
+	for i in roundi(seconds / DT):
+		for n in get_children():
+			if n is OrbitGlyphs and not n.is_queued_for_deletion():
+				n._physics_process(DT)
+
+
+func test_same_foe_keeps_one_ring_and_renews_time() -> void:
+	var s := _skill()
+	var foe := _enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(1.5)
+	var o := _rings()[0]
+	var spot := o.glyph_positions()[0]
+	s.cast(c, 0.0)
+	assert_int(_rings().size()).is_equal(1)
+	assert_object(_rings()[0]).is_same(o)
+	assert_vector(o.glyph_positions()[0]).is_equal(spot)  # 돌던 자리 그대로
+	assert_float(o.duration - o._age).is_equal_approx(2.5, 0.001)
+	assert_float(o.age()).is_equal_approx(0.0, 0.001)
+	for e in o.echoes:
+		assert_float(e.duration - e._age).is_equal_approx(2.5, 0.001)
+	_run(2.4)
+	assert_int(_rings().size()).is_equal(1)
+	_run(0.2)
+	assert_int(_rings().size()).is_equal(0)
+	assert_int(foe.health.max - foe.health.current).is_greater(0)
+
+
+func test_foe_is_hit_once_per_interval_however_often_cast() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	var total := 0
+	for i in 4:
+		s.cast(c, 0.0)
+		_run(0.5)
+	for o in _rings():
+		total += o.hits
+	assert_int(total).is_between(3, 5)  # 2초 / 0.5초
+
+
+func test_rings_that_would_overlap_become_one() -> void:
+	var s := _skill()
+	var a := _enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(0.3)
+	var first := _rings()[0]
+	a.global_position = Vector2(400, 0)
+	_enemy(Vector2(150, 0))  # 사이 250: 가운데 고리는 안 닿지만 바깥 글자 줄이 겹쳐 보인다
+	s.cast(c, 0.0)
+	assert_bool(first.fading).is_true()
+	_run(0.2)
+	assert_int(_rings().size()).is_equal(1)
+	c.player.global_position = Vector2(-300, 0)
+	_enemy(Vector2(-300, 60))  # 멀리 (사이 450쯤)
+	s.cast(c, 0.0)
+	_run(0.2)
+	assert_int(_rings().size()).is_equal(2)
+
+
+## 적을 따라가다 만난 고리도 하나만 남고, 바뀌는 순간 두 번 맞지 않는다.
+func test_rings_that_meet_later_become_one() -> void:
+	var s := _skill()
+	var a := _enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	var b := _enemy(Vector2(0, 250))
+	s.cast(c, 0.0)
+	_run(0.3)
+	assert_int(_rings().size()).is_equal(2)
+	b.global_position = Vector2(300, 60)
+	_run(0.3)
+	assert_int(_rings().size()).is_equal(1)
+	assert_object(_rings()[0].follow).is_same(b)
+	assert_bool(is_instance_valid(a)).is_true()
+
+
+## 겹 고리의 안팎이 닿는 자리의 적도 한 고리에만 (pair_free 끔).
+func test_enemy_between_the_pair_is_hit_by_one() -> void:
+	var s := _skill()
+	s.outer_radius = 190.0
+	s.pair_free = false
+	_enemy(Vector2(300, 0))
+	s.cast(_ctx(Vector2.ZERO, s), 0.0)
+	var mid := _enemy(Vector2(300, 150))
+	_run(2.0)
+	assert_int(mid.health.max - mid.health.current).is_between(s.damage, s.damage * 5)  # 2초 / 0.5초
+
+
+## 함께 싸우는 세종과 고른 세종 사이도 같다. 약한 쪽이 이어도 피해는 센 쪽 그대로.
+func test_two_sejongs_share_one_ring() -> void:
+	var s := _skill()
+	var weak := _skill()
+	weak.damage = 5
+	_enemy(Vector2(300, 0))
+	s.cast(_ctx(Vector2.ZERO, s), 0.0)
+	_run(0.4)
+	weak.cast(_ctx(Vector2(200, 100), weak), 0.0)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(_rings()[0].damage).is_equal(s.damage)
+
+
+func test_burst_letters_leave_on_every_cast() -> void:
+	var s := _skill()
+	s.burst_glyphs = 28
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	c.projectile_scene = load("res://scenes/projectile.tscn")
+	s.cast(c, 0.0)
+	s.cast(c, 0.0)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is Projectile).size()).is_equal(28)
+
+
+func test_double_ring_card_picked_later_makes_both() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	s.outer_radius = 190.0
+	s.cast(c, 0.0)
+	_run(0.2)
+	assert_int(_rings().size()).is_equal(2)
+	s.cast(c, 0.0)
+	assert_int(_rings().size()).is_equal(2)
+
+
+## 두 겹 고리 패 (메인 12-24): 한 번 쓴 안팎 두 고리는 서로 예외, 가운데 적은 그래도 한 번만.
+func test_double_ring_card_still_pays() -> void:
+	assert_bool((SEJONG.kit.tap as JeongeumSkill).single and (SEJONG.kit.tap as JeongeumSkill).pair_free).is_true()
+	var lost := {}
+	for free: bool in [false, true]:
+		enemies = []
+		var s := _skill()
+		s.outer_radius = 190.0
+		s.pair_free = free
+		var core := _enemy(Vector2(300, 0))
+		s.cast(_ctx(Vector2.ZERO, s), 0.0)
+		var mid := _enemy(Vector2(300, 150))
+		_run(2.0)
+		lost[free] = [core.health.max - core.health.current, mid.health.max - mid.health.current]
+		for o in _rings():
+			o.shatter()
+	assert_int(lost[true][1]).is_greater(lost[false][1])
+	assert_int(lost[true][0]).is_equal(lost[false][0])
+
+
+## 고리가 도는 동안 스물여덟 자를 골라도 다음 쓰기부터 나간다 (독립 검토 12-24).
+func test_burst_card_picked_while_the_ring_turns() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	c.projectile_scene = load("res://scenes/projectile.tscn")
+	s.cast(c, 0.0)
+	s.burst_glyphs = 28
+	s.cast(c, 0.0)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is Projectile).size()).is_equal(28)
+
+
+## 겹침 상한으로 물러나는 고리도 0.15초 안에 스러지고, 그 고리가 방금 친 적을 새 고리가 곧바로 또 치지 않는다 (독립 검토 12-24).
+func test_trimmed_ring_hands_over_its_hits() -> void:
+	var s := _skill()
+	s.max_rings = 1
+	var a := _enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(DT)
+	var hurt := a.health.max - a.health.current
+	assert_int(hurt).is_greater(0)
+	var old := _rings()[0]
+	_enemy(Vector2(250, 0))
+	s.cast(c, 0.0)
+	assert_bool(old.fading).is_true()
+	_run(0.3)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(a.health.max - a.health.current).is_equal(hurt)

@@ -277,3 +277,33 @@ func test_tilted_band_matches_its_picture_and_hits_the_front() -> void:
 	assert_float(d.band_tilt_deg).is_equal(d.follow_up.band_tilt_deg)
 	assert_int(d.follow_up.sweep_side).is_equal(-d.sweep_side)  # 둘째는 반대쪽에서
 	assert_float(way.dot(HeroBlow.blade_dir(Vector2.DOWN, d.sweep_side))).is_greater(0.0)
+
+
+## 되갚을 기회는 이어치기의 마지막 타에만 (12-24 사용자 승인): 앞의 타를 받아쳐 끊지 못한다. 홑 공격의 신호는 그대로.
+func test_counter_cue_only_on_the_last_link() -> void:
+	for d: EnemyAttackData in [_named(OSHIWAKE, "칼 베기"), _named(OIDANG, "앞발 후려치기")]:
+		while d.follow_up:
+			assert_bool(d.counter_cue).is_false()
+			d = d.follow_up
+			assert_bool(d.fair_link).is_true()
+		assert_bool(d.counter_cue).is_true()
+
+
+## 뛰어 덮치기는 떠 있는 동안 맞지 않으니, 피했을 때 내려앉은 바로 뒤에 신호가 열린다. 땅에서 치는 타는 예고 시작에.
+func test_leap_cue_opens_on_landing_only_when_dodged() -> void:
+	var drop := _named(OIDANG, "앞발 후려치기").follow_up.follow_up
+	var a := EnemyAttack.new(drop, 0.0)
+	a.state = EnemyAttack.State.WINDUP
+	assert_bool(BossCounter.cue_time(a)).is_false()
+	a.state = EnemyAttack.State.RECOVER
+	a._since_strike = 0.05
+	a.last_hit = false
+	assert_bool(BossCounter.cue_time(a)).is_true()
+	a.last_hit = true
+	assert_bool(BossCounter.cue_time(a)).is_false()  # 맞았으면 없음
+	a.last_hit = false
+	a._since_strike = 1.0
+	assert_bool(BossCounter.cue_time(a)).is_false()
+	var stab := EnemyAttack.new(_named(OSHIWAKE, "칼 베기").follow_up.follow_up, 0.0)
+	stab.state = EnemyAttack.State.WINDUP
+	assert_bool(BossCounter.cue_time(stab)).is_true()

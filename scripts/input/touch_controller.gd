@@ -186,7 +186,8 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 		_note_check()
 	var picks := skill_caster != null and flick == Vector2.ZERO and not charging and not _replaying and SkillGesture.pending(skill_caster, index)
 	if picks:
-		tap_target.tapped(player, time)  # 치기 바로 앞: 이 탭부터 찍은 적
+		if tap_target.tapped(player, time) and touch_log:
+			touch_log.note_pick(pos * touch_unit, time, tap_target.note)
 	else:
 		tap_target.lifted(pos, time)
 	if skill_caster:
