@@ -70,6 +70,7 @@ func test_gold_twice_in_a_row_still_gives_the_ink_outline_back() -> void:
 	var g2 := PilsalBodyGold.make(b)
 	assert_object(g2).is_not_same(g)
 	assert_float(float(g2._was[&"ink_outline_px"])).is_equal_approx(3.0, 0.001)  # 금빛 값이 아니라 원래 값
+	g2.set_process(false)  # 제 맥박은 세워 두고 앞 노드가 지워지는 것만 본다
 	PilsalBodyGold.paint(m, g2._was, g2.d, 1.0, 1.0, 0.0)
 	await get_tree().process_frame  # 앞 노드가 지워져도 새 빛은 그대로
 	assert_object(MetaRef.live(b, PilsalBodyGold.META)).is_same(g2)
