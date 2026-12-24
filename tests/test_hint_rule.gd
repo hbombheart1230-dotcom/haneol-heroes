@@ -43,6 +43,22 @@ func test_the_table() -> void:
 			assert_float(r.arrow([0.0, 0.9, 1.2][i])).override_failure_message(why).is_equal(row[4 + i])
 
 
+## 봇이 화면 없이 묻는 길: 같은 표, 아무것도 적지 않는다.
+func test_a_bot_can_ask_without_a_screen() -> void:
+	var chain := "waegun_commander/TETHER"
+	assert_dict(HintRule.ask(0, chain, 9, 0.0)).is_equal({"word": true, "arrow": 1.0})
+	assert_dict(HintRule.ask(1, chain, 0, 0.5)).is_equal({"word": true, "arrow": 0.0})
+	assert_dict(HintRule.ask(1, chain, 3, 1.5)).is_equal({"word": false, "arrow": 1.0})
+	assert_dict(HintRule.ask(2, chain, 0, 0.0)).is_equal({"word": true, "arrow": 1.0})
+	assert_dict(HintRule.ask(2, chain, 1, 9.0)).is_equal({"word": false, "arrow": 0.0})
+	var d := (load(MURONG) as EnemyData).boss_feel.frame.pilsal_answer
+	var id := "yodong_murongxi/" + HintRule.answer_id(d)
+	assert_bool(HintRule.ask(1, id, 5, 0.0)["word"]).is_true()
+	assert_bool(HintRule.ask(2, id, 0, 0.0)["word"]).is_true()
+	assert_bool(HintRule.ask(2, id, 1, 0.0)["word"]).is_false()
+	assert_int(GameSettings.hints_seen.size()).is_equal(0)
+
+
 func _land(path: String, mode: int) -> Enemy:
 	var b := _open(load(path), false, false)
 	b.difficulty_mode = mode

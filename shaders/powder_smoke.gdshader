@@ -14,6 +14,8 @@ uniform vec3 tell_b = vec3(0.0);
 uniform vec3 tell_c = vec3(0.0);
 uniform vec4 cut = vec4(0.0);               // 내달은 길: 처음 자리, 끝 자리
 uniform float cut_k = 0.0;                  // 1 막 갈라짐 → 0 메워짐
+uniform vec3 burst = vec3(0.0);              // 터진 데와 지금까지 퍼진 반지름 (0 = 다 퍼졌음)
+uniform float wash = 0.0;                   // 1 터진 연기가 영웅·대장을 스치는 중 → 0 둘레가 열림
 uniform vec3 fire_a = vec3(0.0);            // 불빛: 자리, 반지름 (0 = 없음)
 uniform vec3 fire_b = vec3(0.0);
 
@@ -33,8 +35,11 @@ float glow(vec2 w, vec3 f) {
 void fragment() {
 	vec2 w = mid + UV;
 	// 또렷한 자리 밖으로 나간 px (예고는 넓게 남긴다)
-	float s = min(hole(w, hero), hole(w, boss));
+	float s = min(hole(w, hero), hole(w, boss)) + wash * 260.0;
 	s = min(s, min(hole(w, tell_a), min(hole(w, tell_b), hole(w, tell_c))) - 30.0);
+	if (burst.z > 0.0) {
+		s = min(s, burst.z - length((w - burst.xy) * vec2(1.0, 1.12)));
+	}
 	s -= (1.0 - open_k) * 620.0; // 화면 밖에서 밀려 들어왔다 밀려 나간다
 	if (s < -95.0) {
 		COLOR = vec4(0.0);
@@ -47,7 +52,7 @@ void fragment() {
 		vec2 rel = w - cut.xy;
 		float off = dot(rel, nor);
 		float far_k = length(rel - dir * clamp(dot(rel, dir), 0.0, len));
-		float ck = (far_k - 115.0) / 95.0;
+		float ck = (far_k - 150.0) / 95.0;
 		float curl = cut_k * exp(-ck * ck);
 		float turn = curl * 1.5 * sign(off);
 		vec2 q = w + (dir * cos(turn) + nor * sin(turn)) * curl * 60.0;
@@ -63,7 +68,7 @@ void fragment() {
 		float a1 = near_p.x;
 		float lit1 = near_p.y;
 
-		float gap = cut_k * (1.0 - smoothstep(30.0, 130.0, far_k + (a2 - 0.6) * 90.0));
+		float gap = cut_k * (1.0 - smoothstep(70.0, 165.0, far_k + (a2 - 0.6) * 90.0));
 		float back = smoothstep(-20.0, 70.0, s + (a2 - 0.6) * 110.0) * (1.0 - gap);
 		float front = smoothstep(10.0, 130.0, s + (a1 - 0.55) * 150.0) * smoothstep(0.25, 0.75, a1) * (1.0 - gap);
 

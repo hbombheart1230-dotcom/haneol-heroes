@@ -1,12 +1,12 @@
 class_name BossFlingView
 extends Node2D
-## 오이당 배 튕기기 그림 (BossFling, 27): 예고 동안 온몸이 위에서 꾹꾹 세 번 눌리고 (갈수록 깊고 짧게), 끝 press_hold초는 꽉 눌린 채 멈춘다 — 그 멈춤이 신호.
-## 치는 순간 위로 늘어나며 배로 들이받고 두 번 출렁이며 돌아온다. 발은 땅에 붙어 있다 (EnemySprite.pose가 발 기준으로 누름).
-## 눌릴 때마다 발밑 이끼 먼지가 붓결로 양옆에 밀려나고, 치면 겨눈 쪽으로 바람 줄기가 뻗는다. 고리도 덧그린 것도 없다.
-## 먼지·바람은 셰이더 하나씩 (먼지는 눌린 뒤에만, 바람은 친 뒤에만 그린다), 꼭짓점은 처음 한 번, 틀마다 값만.
+## 오이당 배 튕기기 그림 (BossFling, 27·29): 예고 동안 온몸이 위에서 꾹꾹 세 번 눌리고 (갈수록 깊고 짧게) 그만큼 배가 불룩해진다. 끝 press_hold초는 그대로 멈춘다 — 그 멈춤이 신호.
+## 치기 THRUST초 앞에 몸을 날려, 맞는 바로 그 틀에 배가 영웅에게 닿아 있다 (타격 멈춤도 그 자세로 멈춘다). 그 뒤 두 번 출렁이며 돌아온다. 닿은 곳(배와 영웅 사이)에서 김이 퍼지고, 날아가는 몸 뒤에 바람 줄이 남는다.
+## 눌릴 때마다 발밑 이끼 먼지. 고리도 발밑 흰 줄기도 없다 (29: 가시로 읽혔다). 먼지는 셰이더 하나, 김·바람 줄은 있는 그림 (그리기 둘).
 
+const THRUST := 0.07  ## 들이받기에 걸리는 초 (예고의 맨 끝)
+const GUT := 42.0  ## 배 가운데에서 살가죽까지 (px)
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 눌리는 중)
-const GUST := preload("res://shaders/belly_gust.gdshader")
 const DUST := preload("res://shaders/press_dust.gdshader")
 
 var boss: WeakRef
@@ -14,10 +14,14 @@ var look: BossDebuffData
 var _serial := 0
 var _hit := -1.0
 var _t := 0.0
-var _r := 400.0
-var _half := 1.0
 var _aim := Vector2.DOWN
-var _gust: Node2D
+var _hero: WeakRef
+var _legs: LassoLegs
+var _wind := FlingWind.new()
+var _strand := RopeStrand.new()
+var _steam: Node2D
+var _met := Vector2.ZERO  # 배와 영웅이 닿은 곳
+var _lunge := Vector2.ZERO  # 배가 영웅에게 닿으려면 몸이 옮겨 갈 만큼
 var _dust: Node2D
 var _total := 1.2
 var _pressed := 0  # 지금까지 눌린 수
@@ -33,9 +37,8 @@ static func make(e: Enemy) -> BossFlingView:
 	v.boss = weakref(e)
 	v.look = b
 	v._serial = e.attack.windup_serial
-	v._r = e.attack.data.radius
-	v._half = deg_to_rad(e.attack.data.angle_degrees) * 0.5
-	v._gust = _quad(v, b.palette.material(GUST), v._r + BossDebuffData.at(b.fling_px, e.difficulty_mode) + 30.0)
+	v.z_index = 6
+	v._legs = LassoLegs.new(e)
 	v._dust = _quad(v, b.palette.material(DUST), 440.0)
 	v._total = e.attack.windup_left()
 	host.add_child(v)
@@ -43,9 +46,10 @@ static func make(e: Enemy) -> BossFlingView:
 	v._dust.visible = false
 	v._dust.z_as_relative = false
 	v._dust.z_index = 6  # 거인 발밑 그늘 위, 발 앞으로 (그늘 밑에 깔려 안 보였다)
-	v._gust.visible = false
-	v._gust.z_as_relative = false
-	v._gust.z_index = 6
+	v._steam = Node2D.new()
+	v._steam.material = RopeStrand.material()
+	v._steam.draw.connect(v._draw_steam)
+	v.add_child(v._steam)
 	e.set_meta(BODY, -1.0)
 	EnemySprite.show_pose(e, &"idle", e.attack.windup_left() + 4.0)  # 마주 선 채 몸만 눌린다 (휘두르는 동작은 몸을 돌린다). 회복이 끝나면 스스로 거둔다
 	return v
@@ -62,11 +66,12 @@ static func _quad(v: Node2D, m: ShaderMaterial, h: float) -> Node2D:
 	return n
 
 
-## 튕겼다: 영웅이 맞았으면 뒤로 길 한 획.
-func strike(p: Player, way: Vector2, px: float) -> void:
+## 튕겼다: 배가 영웅에게 닿을 만큼 들이받는다 (그림만).
+func strike(p: Player, way: Vector2, _px: float) -> void:
 	_burst()
-	var from := p.global_position.distance_to(global_position)
-	(_gust.material as ShaderMaterial).set_shader_parameter("hero", Vector2(way.angle(), from + px))
+	_hero = weakref(p)
+	_aim = way
+	_met = _legs.waist(p) - way * 18.0
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.5, way)
 
@@ -87,10 +92,6 @@ func _burst() -> void:
 	_aim = e.attack.aim_dir
 	e.set_meta(BODY, EnemyAttack.now_sec())
 	_puff(1.35)
-	_gust.visible = true
-	(_gust.material as ShaderMaterial).set_shader_parameter("aim", _aim.angle())
-	(_gust.material as ShaderMaterial).set_shader_parameter("half_a", _half)
-	(_gust.material as ShaderMaterial).set_shader_parameter("reach", _r)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_buk", 0.0, 0.62)
@@ -124,7 +125,9 @@ func _process(delta: float) -> void:
 		var rig := EnemySprite3D.rig_of(e)
 		if rig:
 			rig.play_body("idle", false, 0.0, 0.0)  # 숨 쉬는 동작이 몸을 돌리지 않게
+			rig.set_belly(belly(a.windup_ratio(), _total, a.windup_left(), since, look))
 	if _hit < 0.0:
+		_lunge = _toward(e, a)
 		var n := presses(a.windup_ratio(), _total, look)
 		if n > _pressed:
 			_pressed = n
@@ -133,13 +136,51 @@ func _process(delta: float) -> void:
 				Feedback.instance.play(&"thud", 0.0, 1.15 - 0.15 * n)
 				Feedback.instance.add_trauma(0.07 * n)
 	else:
-		(_gust.material as ShaderMaterial).set_shader_parameter("t", since)
-		_gust.visible = since < 0.5
+		var p := _hero.get_ref() as Player if _hero else null
+		if p and p.hinder and p.hinder.active():
+			_wind.follow(_legs.waist(p))
+		else:
+			_wind.fade()
+		queue_redraw()
+		_steam.queue_redraw()
 	_dust.visible = _t - _puffed < look.dust_time
 	(_dust.material as ShaderMaterial).set_shader_parameter("t", _t - _puffed)
 
 
+## 배 가운데가 영웅 허리에 닿는 만큼 (판정 안에 있을 때). 밖이면 겨눈 쪽으로 조금만.
+func _toward(e: Enemy, a: EnemyAttack) -> Vector2:
+	var p := MetaRef.valid(e.target) as Player
+	if p == null or not a.contains(p.global_position):
+		return a.aim_dir * look.bump_px
+	var gut := e.global_position + Vector2(0, -absf(e.data.sprite_offset.y) * EnemySprite.look(e) * look.belly_high)
+	var to := _legs.waist(p) - gut
+	return (to - to.normalized() * GUT).limit_length(look.bump_max)
+
+
+func _draw() -> void:
+	_wind.draw(self, Color(look.palette.hot, 0.85), global_position)
+
+
+## 닿은 곳의 김: 날아가는 쪽에 가로로 눌려 퍼졌다 옅어진다.
+func _draw_steam() -> void:
+	var k := (_t - _hit) / look.steam_time if _hit >= 0.0 and _hero else 1.0
+	if k >= 1.0:
+		return
+	var side := _aim.orthogonal()
+	var out := ease(k, 0.3)
+	_strand.clear()
+	for i in 9:
+		var u := (i - 4) / 4.0
+		var at := _met - global_position + side * u * lerpf(24.0, 104.0, out) - _aim * absf(u) * 34.0 * out + Vector2(0, 7.0 * sin(i * 2.3))
+		var col := look.palette.hot if i % 2 == 0 else look.palette.core
+		_strand.puff(at, lerpf(84.0, 128.0, out) * (1.0 - 0.35 * absf(u)), Color(col, 0.9 * (1.0 - k * k)))
+	_strand.flush(_steam)
+
+
 func _let_go(e: Enemy) -> void:
+	var rig := EnemySprite3D.rig_of(e)
+	if rig:
+		rig.set_belly(0.0)
 	var p: Array = e.get_meta(&"pose", [])
 	if p.size() > 0 and p[0] == "idle":
 		e.remove_meta(&"pose")
@@ -196,9 +237,21 @@ static func spring(t: float, d: BossDebuffData) -> float:
 	return exp(-4.2 * u) * cos(u * TAU / 0.3) * (1.0 - smoothstep(0.5, d.spring_time - 0.08, u))
 
 
-## 순수: 친 뒤 t초에 앞으로 나간 몫 0~1.
-static func bump(t: float) -> float:
-	return sin(clampf(t / 0.09, 0.0, 1.0) * PI * 0.5) * (1.0 - smoothstep(0.12, 0.5, t))
+## 순수: 배가 부푼 정도 — 눌린 만큼 불룩, 들이받을 때 가장 크게 튀어나왔다가 출렁이며 돌아온다. left = 칠 때까지 초, since = 친 뒤 초 (-1 = 예고).
+static func belly(k: float, total: float, left_s: float, since: float, d: BossDebuffData) -> float:
+	if since < 0.0:
+		return lerpf(squeeze(k, total, d) * d.belly.x, d.belly.y, thrust(left_s))
+	return maxf(d.belly.y * (1.0 - smoothstep(0.1, d.spring_time, since)) * (0.85 + 0.15 * cos(since * TAU / 0.3)), 0.0)
+
+
+## 순수: 들이받는 진행 0~1 (칠 때까지 left_s초).
+static func thrust(left_s: float) -> float:
+	return sin(clampf(1.0 - left_s / THRUST, 0.0, 1.0) * PI * 0.5)
+
+
+## 순수: 친 뒤 t초에 아직 앞으로 나가 있는 몫 1~0.
+static func back(t: float) -> float:
+	return 1.0 - smoothstep(0.05, 0.5, t)
 
 
 ## 몸 그림: [눌림 배율, 그림 옮김] — BossMotion.pose와 같은 자리에 들어간다.
@@ -210,9 +263,10 @@ static func body(e: Enemy) -> Array:
 	var a := e.attack
 	if at < 0.0:
 		var s := squeeze(a.windup_ratio(), a.windup_left() / maxf(1.0 - a.windup_ratio(), 0.01), v.look) if a and a.state == EnemyAttack.State.WINDUP else 0.0
-		return [shape(-s, v.look), Vector2.ZERO]
+		var f := thrust(a.windup_left()) if a and a.state == EnemyAttack.State.WINDUP else 0.0
+		return [shape(-s if f <= 0.0 else spring(f * 0.08, v.look), v.look), v._lunge * f]
 	var t := maxf(EnemyAttack.now_sec() - at, 0.0)
-	return [shape(spring(t, v.look), v.look), (a.aim_dir if a else Vector2.DOWN) * v.look.bump_px * bump(t)]
+	return [shape(spring(t + 0.08, v.look), v.look), v._lunge * back(t)]
 
 
 ## 순수: v -1(다 눌림) ~ 1(다 늘어남)의 가로·세로 배율.

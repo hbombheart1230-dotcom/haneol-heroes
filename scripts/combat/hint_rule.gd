@@ -6,6 +6,7 @@ extends RefCounted
 
 const DATA: HintRuleData = preload("res://data/feel/hint_rule.tres")
 const SEP := "/"
+const PILSAL := "PILSAL_"
 
 var mode := 0
 var first := true
@@ -34,7 +35,7 @@ static func debuff_id(b: BossDebuffData) -> String:
 
 
 static func answer_id(d: PilsalAnswerData) -> String:
-	return "PILSAL_" + str(PilsalAnswerData.Kind.find_key(d.kind))
+	return PILSAL + str(PilsalAnswerData.Kind.find_key(d.kind))
 
 
 ## 디버프에서 벗어나는 법 한마디를 띄우나.
@@ -53,6 +54,15 @@ func arrow(held: float) -> float:
 	if wait < 0.0:
 		return 1.0 if first else 0.0
 	return 1.0 if wait == 0.0 else clampf((held - wait) / DATA.arrow_in, 0.0, 1.0)
+
+
+## 순수 (봇·시뮬이 화면 없이 묻는 길, 아무것도 적지 않는다): 난이도, id_of의 id, 전에 만난 수(0 = 처음), 걸린 뒤 초
+## → {"word": 글이 뜨나 (필살 id면 푸는 법), "arrow": 화살촉 진하기 0~1}. 필살에는 화살촉이 없다. 화살촉이 있는 디버프인지는 DashCue.count 등 부르는 쪽이 안다.
+static func ask(level: int, id: String, met: int, held: float) -> Dictionary:
+	var r := HintRule.new(level, met <= 0)
+	if id.get_slice(SEP, 1).begins_with(PILSAL):
+		return {"word": r.answer(), "arrow": 0.0}
+	return {"word": r.word(), "arrow": r.arrow(held)}
 
 
 ## 지금 도는 필살 답 창에서 푸는 법을 말해도 되나 (창을 열 때 meet로 정한 것을 이어 쓴다).
