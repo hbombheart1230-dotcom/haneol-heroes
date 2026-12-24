@@ -92,8 +92,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var p := bot.player
 	var now: float = m.state.elapsed
 	var pairs := FoePairs.of(m.spawner)
-	var herder: Enemy = pairs.herder if pairs and pairs.paired(pairs.herder) else null
-	var waiter: Enemy = pairs.waiter if herder else null
+	var both: bool = pairs != null and is_instance_valid(pairs.herder) and is_instance_valid(pairs.waiter) and pairs.paired(pairs.herder)
+	var herder: Enemy = pairs.herder if both else null
+	var waiter: Enemy = pairs.waiter if both else null
 	if pairs:
 		_n["cycles"] = pairs.done
 		_n["broken"] = pairs.broken

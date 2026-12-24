@@ -44,8 +44,8 @@ static func of(spawner: Node) -> FoePairs:
 
 
 ## 이 적이 지금 짝인가 (FoePairLook·시험).
-func paired(e: Enemy) -> bool:
-	return e != null and _both() and (e == herder or e == waiter)
+func paired(e) -> bool:
+	return _alive(e) and _both() and (e == herder or e == waiter)
 
 
 func live() -> bool:
@@ -143,12 +143,14 @@ static func _alive(e) -> bool:
 	return e != null and is_instance_valid(e) and e.health != null and not e.health.is_dead() and not e.is_queued_for_deletion()
 
 
+## 협공을 끊는 휘청임: 묶임 (갑옷 깨짐·기절·띄움)만. 맞을 때마다 오는 짧은 멈칫·움찔은 아니다
+## (봇 48판에서 협공 10번에 깨짐 583번 — 영웅이 때리기만 해도 깨져 협공이 거의 안 나왔다, 12-24).
 static func _shaken(e: Enemy) -> bool:
-	return e.is_stunned() or e.is_frozen() or (e.reaction != null and e.reaction.is_staggered())
+	return e.is_stunned()
 
 
 static func _ready_for(e: Enemy) -> bool:
-	return e.attack != null and e.attack.state == EnemyAttack.State.READY and not _shaken(e) and not SpawnEntry.rising(e)
+	return e.attack != null and e.attack.state == EnemyAttack.State.READY and not _shaken(e) and not e.is_frozen() and not SpawnEntry.rising(e)
 
 
 ## 짝 찾기: 사냥의 from_round 바퀴부터, 짝 없는 적장 둘 (먼저 나온 차례대로). 영웅에게 가까운 쪽이 몰이.
