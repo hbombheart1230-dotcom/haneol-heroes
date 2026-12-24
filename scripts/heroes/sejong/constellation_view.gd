@@ -21,7 +21,7 @@ static func reach(node: Node, origin: Vector2, dir: Vector2, margin: float, wide
 	var b := box(node, margin, wide)
 	if not b.has_area() or dir.length_squared() < 0.0001:
 		return INF
-	var k := ConstellationSkill.fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), b.position, b.end)
+	var k := fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), b.position, b.end)
 	return maxf(k * 100000.0, 0.0)
 
 
@@ -35,10 +35,62 @@ static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: Char
 	var dir := end_world - from
 	if dir.length_squared() < 0.0001:
 		return false
-	var k := ConstellationSkill.fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
+	var k := fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
 	var at := from.clamp(b.position, b.end) + dir * k - from
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	var sz := Vector2.ONE * d.aim_line_width * 20.0
 	InkPaint.stamp(canvas, InkPaint.SPLAT, at, dir.angle(), sz * 1.3, Color(d.aim_fill, minf(d.aim_fill.a * a * 2.5, 0.8)))
 	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, at, dir.angle(), sz, Color(d.aim_ink, d.aim_ink.a * a))
 	return true
+
+
+## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
+static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		if pts[i] == pts[i].clamp(lo, hi):
+			out.append(pts[i])
+	if out.is_empty() and n > 0:
+		out.append(pts[0].clamp(lo, hi))
+	for i in range(n, pts.size()):
+		out.append(pts[i])
+	return out
+
+
+## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
+static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi: Vector2) -> float:
+	var k := 1.0
+	for p in pts:
+		var v := p - origin
+		for ax in 2:
+			if v[ax] > 0.001:
+				k = minf(k, (hi[ax] - origin[ax]) / v[ax])
+			elif v[ax] < -0.001:
+				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
+	return clampf(k, 0.0, 1.0)
+
+
+## 조준 표시 (ConstellationSkill.draw_aim에서 뗌).
+static func draw_aim(sk: ConstellationSkill, canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, power: float) -> bool:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	if sk.steers_reach():
+		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
+		pts.append_array(sk.star_points(Vector2.ZERO, dir, sk.star_count(c), minf(sk.steer_far(power), sk.view_reach(canvas, at, dir, sk.aim_view_wide)), -1.0, true, c))
+	else:
+		pts.append_array(sk.star_points(Vector2.ZERO, dir, sk.star_count(c), -1.0, -1.0, false, c))
+	ChargeAim.draw_polyline_aim(canvas, pts, sk.line_width, c, d)
+	if canvas is Node2D and sk.aim_view_wide > 1.0:  # 끝이 화면 밖이면 가장자리에 방향 표시
+		edge_mark(canvas as Node2D, (canvas as Node2D).global_position + pts[pts.size() - 1], sk.aim_view_margin, d, c)
+	return true
+
+
+## 북두칠성: 다 그은 별자리의 별이 한꺼번에 터진다 (패 v4 — 그을 때마다 터지면 별비에 묻혀 켜도 안 달라 보였다). 맞은 수.
+static func burst_stars(sk: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> int:
+	var hits := 0
+	for p in pts:
+		for en in ctx.enemies_in_radius(p, sk.star_burst_radius):
+			if ctx.hit(en, roundi(sk.damage * 0.5), not sk.shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
+				hits += 1
+		if sk.star_burst_vfx:  # 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤)
+			StarRayFx.burst(p, sk.star_burst_radius + sk.star_burst_edge_px)
+	return hits

@@ -153,16 +153,16 @@ msgid "정음진 · 잦은 획"
 msgstr "Hangul Circle · Swift Strokes"
 
 #: data/upgrades/sejong.tres:description
-msgid "글자가 더 자주 친다"
-msgstr "Letters strike more often"
+msgid "글자가 25% 더 자주 친다"
+msgstr "Letters strike 25% more often"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 넓은 고리"
 msgstr "Hangul Circle · Wide Ring"
 
 #: data/upgrades/sejong.tres:description
-msgid "고리 반경 +20%"
-msgstr "Ring radius +20%"
+msgid "글자 고리가 20% 넓어진다"
+msgstr "Letter ring grows 20% wider"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 긴 울림"
@@ -197,12 +197,12 @@ msgid "범위 +25%"
 msgstr "Area +25%"
 
 #: data/upgrades/sejong.tres:title
-msgid "성좌진 · 많은 별"
-msgstr "Constellation · More Stars"
+msgid "성좌진 · 거듭 반짝임"
+msgstr "Constellation · Twinkle Again"
 
 #: data/upgrades/sejong.tres:description
-msgid "최대 별 +1"
-msgstr "Max stars +1"
+msgid "별빛 줄이 한 번 더 반짝이며 친다"
+msgstr "Star lines flash and strike again"
 
 #: data/upgrades/sejong.tres:title
 msgid "성좌진 · 굵은 별빛"
@@ -213,8 +213,8 @@ msgid "별빛 줄 폭 +30%"
 msgstr "Starlight beam width +30%"
 
 #: data/upgrades/sejong.tres:title
-msgid "성좌진 · 빠른 관측"
-msgstr "Constellation · Quick Sight"
+msgid "빠른 충전"
+msgstr "Quick Charge"
 
 #: data/upgrades/sejong.tres:title
 msgid "해시계 · 긴 그림자"
@@ -273,8 +273,8 @@ msgid "성좌진 · 북두칠성"
 msgstr "Constellation · Big Dipper"
 
 #: data/upgrades/sejong_major.tres:description
-msgid "별마다 터진다"
-msgstr "Every star bursts"
+msgid "별자리를 다 그으면\n별마다 한꺼번에 터진다"
+msgstr "When the constellation is done,\nevery star bursts at once"
 
 #: data/upgrades/sejong_major.tres:title
 msgid "해시계 · 멈춘 시간"
@@ -909,7 +909,7 @@ msgstr "Meteor · Wandering Stars"
 
 #: data/upgrades/sejong.tres:description
 msgid "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
-msgstr "When the meteor lands, three small stars\ncircle you for 4 seconds, striking enemies"
+msgstr "Each meteor leaves 3 small stars\ncircling you for 4s, striking foes"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 스물여덟 자"
@@ -947,5 +947,81 @@ msgstr "Blade Gale cuts three more times,\nslash lines 10% longer"
 msgid "같은 졸병 0.4초 빨리 다시 밀림"
 msgstr "Same grunt can be pushed again 0.4s sooner"
 
+#: data/upgrades/sejong.tres
+msgid "작은 별이 하나 더 떨어져 다시 친다"
+msgstr "One more small star falls and strikes"
+
+#: data/upgrades/sejong.tres
+msgid "떨어지는 자리가 25% 넓어진다"
+msgstr "Impact area grows 25% wider"
+
+#: data/upgrades/sejong.tres
+msgid "별빛 줄이 30% 굵어진다"
+msgstr "Star lines grow 30% thicker"
+
+#: data/upgrades/sejong.tres
+msgid "기 모으는 시간 -16%"
+msgstr "Charge time -16%"
+
+#: data/upgrades/sejong.tres
+msgid "적이 0.5초 더 오래 느려진다"
+msgstr "Foes stay slowed 0.5s longer"
+
+#: data/upgrades/sejong.tres
+msgid "느려진 적이 0.25초 완전히 멈춘다"
+msgstr "Slowed foes freeze for 0.25s"
+
+#: data/upgrades/sejong.tres
+msgid "기본 공격 속도 +12%"
+msgstr "Basic attack speed +12%"
+
+#: data/upgrades/sejong.tres
+msgid "정음진 · 되울림"
+msgstr "Hangul Circle · Echo"
+
+#: data/upgrades/sejong.tres
+msgid "글자에 맞은 자리에 획이 한 번 더 그어져\n작게 치고 졸병을 밀어낸다"
+msgstr "Struck spots are written once more:\na small hit that shoves grunts"
+
+#: data/upgrades/sejong.tres
+msgid "성좌진 · 거듭 별자리"
+msgstr "Constellation · Drawn Again"
+
+#: data/upgrades/sejong.tres
+msgid "별자리를 처음부터 한 번 더 긋는다"
+msgstr "Draws the whole constellation again"
+
+#: data/upgrades/sejong.tres
+msgid "해시계 · 거듭 쓸기"
+msgstr "Sundial · Second Sweep"
+
+#: data/upgrades/sejong.tres
+msgid "바늘이 한 바퀴 더 돌며\n모두 다시 친다"
+msgstr "The hand sweeps once more,\nstriking everyone again"
+
 msgid "한 방"
 msgstr "Big Hit"
+
+#: data/ui/upgrade_readout.tres
+msgid "거듭 반짝임"
+msgstr "Extra twinkles"
+
+#: data/ui/upgrade_readout.tres
+msgid "글자 %s"
+msgstr "Letters %s"
+
+#: data/ui/upgrade_readout.tres
+msgid "되울림 +%s"
+msgstr "Echo +%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "도는 별 %s"
+msgstr "Orbiting stars %s"
+
+#: data/ui/upgrade_readout.tres
+msgid "별자리 +%s"
+msgstr "Constellation +%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "한 바퀴 +%s"
+msgstr "Sweeps +%s"

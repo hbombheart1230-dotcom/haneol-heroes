@@ -1,0 +1,61 @@
+class_name SjBand
+extends MultiMeshInstance2D
+## 정음진의 작은 글자 줄 하나 (OrbitGlyphs의 자식, 28): 자리·크기·도는 빠르기는 OrbitGlyphs가 정한 그대로, 붓으로 써지고 박자에 진해지는 그림만 여기서.
+## 글자마다 노드 셋(GlyphInk)을 옮기던 것을 줄 하나 = 그리기 한 번으로.
+
+const SHADER := preload("res://shaders/sj_band.gdshader")
+
+var data: SjLetterData
+var _px := 24.0
+var _letters := ""
+
+
+static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stagger: float, write: float, strength: float, use := "") -> SjBand:
+	var b := SjBand.new()
+	b.data = d
+	b._px = px
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_custom_data = true
+	var letters := SjLetterMesh.letters_of(use if use != "" else chars)  # use = 나중에 바꿔 쓸 글자까지 (되울림)
+	b._letters = letters
+	mm.mesh = SjLetterMesh.mesh(letters)
+	mm.instance_count = chars.length()
+	for i in chars.length():
+		mm.set_instance_custom_data(i, Color(stagger * i, SjLetterMesh.index(chars[i], letters), float(i) / maxi(chars.length() - 1, 1), 0.0))
+	b.multimesh = mm
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	for k: String in ["hot", "gold", "deep", "ink"]:
+		m.set_shader_parameter(k, d.get(k))
+	m.set_shader_parameter("thick", d.band_thick)
+	m.set_shader_parameter("write", write)
+	m.set_shader_parameter("strength", strength)
+	b.material = m
+	parent.add_child(b)
+	return b
+
+
+## 매 틱: 글자 자리, 나이, 이 줄이 친 뒤 지난 초(음수면 이 줄 차례 아님), 남은 초.
+func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float, since_beat: float, left: float) -> void:
+	for i in points.size():
+		multimesh.set_instance_transform_2d(i, Transform2D(angles[i] if i < angles.size() else 0.0, Vector2.ONE * _px, 0.0, points[i]))
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("age", age)
+	m.set_shader_parameter("heat", exp(-since_beat * data.band_cool) if since_beat >= 0.0 else 0.0)
+	m.set_shader_parameter("dry", 1.0 - clampf(left / maxf(data.band_dry, 0.01), 0.0, 1.0))
+
+
+## 되울림(GlyphEcho): 칸 slot에 글자 하나를 지금(age) 쓰기 시작한다. 마르는 것은 셰이더 life가.
+func put(slot: int, ch: String, at: Vector2, age: float) -> void:
+	multimesh.set_instance_custom_data(slot, Color(age, SjLetterMesh.index(ch, _letters), 0.0, 0.0))
+	multimesh.set_instance_transform_2d(slot, Transform2D(0.0, Vector2.ONE * _px, 0.0, at))
+
+
+## 순수: 나이 age일 때 이 줄(row / rows)이 마지막으로 진해진 뒤 지난 초. 박자마다 한 줄씩 차례로 (가운데 줄부터). 아직이면 -1.
+static func since(age: float, interval: float, row: int, rows: int) -> float:
+	if age < 0.0 or interval <= 0.0 or rows <= 0:
+		return -1.0
+	var beat := floori(age / interval)
+	var mine := beat - posmod(beat - row, rows)
+	return age - mine * interval if mine >= 0 else -1.0

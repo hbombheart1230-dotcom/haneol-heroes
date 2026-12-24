@@ -17,6 +17,9 @@ extends SkillDef
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
 ## 타 사이(초), 첫 타 비중 (BeatHits: 음수 = 첫 타가 크다).
 @export var beats: int = 3
+## 이 타수까지는 땅의 여진, 그 위(거듭 별 패)는 타마다 작은 별이 정말 하나씩 더 떨어진다 (같은 별 그림, again_scale 크기).
+@export var tremor_beats: int = 3
+@export var again_scale: float = 0.6
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
@@ -55,7 +58,10 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 		for en in targets:  # 맡긴 뒤 묶는다 (처벌 배율을 먼저 잡는다)
 			en.stun(stun_time)
 		for b in range(1, beats):
-			rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
+			if b < tremor_beats:
+				rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
+			else:  # 거듭 별: 흔들림은 더하지 않는다
+				rake.schedule_fx(beat_interval * b, func() -> void: Feedback.vfx_burst(vfx_hit, again_spot(at, b, r)))
 		n = targets.size()
 	else:
 		for en in ctx.enemies_in_radius(at, r):
@@ -73,6 +79,26 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			ctx.fx.add_ring(at, r, 0.35, Color(1, 1, 1))
 	ctx.shake(0.2)
 	return n
+
+
+## 순수: b번째 타에 더 떨어지는 작은 별의 자리 (맞는 범위 안에서 돌아가며).
+static func again_spot(at: Vector2, b: int, r: float) -> Vector2:
+	return at + Vector2.from_angle(2.4 * b) * r * 0.45
+
+
+## 순수: i번째 곁 별의 자리. 둘레에 고르게. 곁 별이 하나뿐이면(4단계) 터짐이 화면(view) 끝에 걸릴 때 반대편으로 (둘 다 걸리면 덜 나가는 쪽) —
+## 여럿(유성우)은 옮기지 않는다: 맞은편에 이미 다른 별이 있어 한 자리에 겹친다 (독립 검토). view가 비면 그대로.
+static func extra_spot(at: Vector2, i: int, n: int, r: float, view: Rect2) -> Vector2:
+	var way := Vector2.from_angle(TAU * i / maxf(n, 1)) * r * 1.3
+	if n > 1 or not view.has_area() or _over(at + way, r * 0.6, view) <= _over(at - way, r * 0.6, view):
+		return at + way
+	return at - way
+
+
+## 반지름 r인 원이 화면 밖으로 나가는 길이(px).
+static func _over(p: Vector2, r: float, view: Rect2) -> float:
+	return maxf(view.position.x - (p.x - r), 0.0) + maxf(p.x + r - view.end.x, 0.0) \
+		+ maxf(view.position.y - (p.y - r), 0.0) + maxf(p.y + r - view.end.y, 0.0)
 
 
 ## 별 갈래 간판: 영웅 둘레를 도는 작은 별 (이미 돌고 있으면 새로 바꾼다 — 겹쳐 쌓이지 않게). 반환: 만든 고리 (시험).
@@ -104,6 +130,7 @@ class StarRun extends SkillRun:
 
 	var _main_done := false
 	var _next_extra := 0
+	var _view := Rect2()  # 놓을 때 보이는 화면 (곁 별이 화면 끝에 걸리지 않게)
 
 	func _init(p_skill: MeteorSkill, p_ctx: SkillContext, p_at: Vector2) -> void:
 		skill = p_skill
@@ -111,6 +138,12 @@ class StarRun extends SkillRun:
 		at = p_at
 		left = p_skill.delay
 		extra = p_skill.extra_stars
+		_view = AimView.rect(p_ctx.player, 0.0) if p_ctx and p_ctx.player else Rect2()
+		if ctx.fx and skill.fall_art:  # 거듭 별: 타마다 하나씩 더
+			for b in range(skill.tremor_beats, skill.beats):
+				var to := MeteorSkill.again_spot(at, b, skill.radius)
+				SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * skill.again_scale, to,
+					skill.delay + skill.beat_interval * b, skill.fall_size * skill.again_scale, skill.fall_angle_deg))
 		if ctx.fx and skill.fall_art:  # 작은 별도 하늘에서 떨어진다 (본 별 뒤로 시차를 두고)
 			for i in extra:
 				var d := skill.delay + skill.extra_stagger * (i + 1)
@@ -118,7 +151,7 @@ class StarRun extends SkillRun:
 					skill.fall_size * skill.extra_fall_scale, skill.fall_angle_deg))
 
 	func _extra_at(i: int) -> Vector2:
-		return at + Vector2.from_angle(TAU * i / maxf(extra, 1)) * skill.radius * 1.3
+		return MeteorSkill.extra_spot(at, i, extra, skill.radius, _view)
 
 	func tick(delta: float) -> bool:
 		left -= delta

@@ -35,6 +35,9 @@ extends SkillDef
 @export var max_rings: int = 0
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("붓 글자 줄 (28)")
+## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
+@export var letters: SjLetterData
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -49,6 +52,15 @@ extends SkillDef
 ## 있으면 스물여덟 자가 고리 자리에서 바른 획순으로 붓으로 써지고 옅게 빛난 뒤 날아간다 (GlyphWriter, 세종 붓 연출 12-16).
 ## 글자 그림은 GlyphWriter 한 노드가 한 묶음으로 (탄은 숨기고 판정만). 비우면 예전처럼 바로 날아가는 글꼴 글자.
 @export var stroke_write: GlyphWriteData
+@export_group("큰 변형 · 되울림 (패 v4)")
+## 0보다 크면 글자에 맞은 자리에 echo_wait초 뒤 같은 획이 이 수만큼 더 그어져 다시 친다 (GlyphEcho). 한 번의 피해 = damage × echo_frac.
+## 같은 적은 echo_enemy_gap초마다 한 번, 졸병은 세종 반대쪽으로 echo_push px 밀림, 한꺼번에 기다리는 자리는 echo_max개까지.
+@export var echo_hits: int = 0
+@export var echo_wait: float = 0.6
+@export var echo_frac: float = 0.3
+@export var echo_enemy_gap: float = 0.8
+@export var echo_push: float = 40.0
+@export var echo_max: int = 10
 @export_group("효과 손질 12-17 '새로' (세종 효과)")
 ## 글자 금빛 번짐 (알파 0이면 없음, GlyphBloom): 다 써지는 순간 번쩍 → 잔잔한 빛, 차례 불빛이 고리를 돈다. 그림만.
 @export var bloom: Color = Color(1, 0.8, 0.35, 0.0)
@@ -103,6 +115,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if max_rings > 0:
 		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	var inner := _ring(ctx, radius, spin, center, follow)
+	if echo_hits > 0:
+		inner.echo = GlyphEcho.make(ctx, self)
+		inner.tree_exiting.connect(inner.echo.close)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
@@ -140,6 +155,7 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	o.glyph_scale = glyph_scale
 	o.write_sfx = write_sfx if turn > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
 	o.write_pitch_step = write_pitch_step
+	o.band_look = letters
 	o.glyph_radius = glyph_hit_radius
 	o.boss_soft = boss_soft
 	o.stroke_write = stroke_write
@@ -192,8 +208,15 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.bloom_rest = bloom_rest
 		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
 		o.bloom_boost = bloom_boost
-		o.set("_age", -echo_delay * (k + 1))  # 가운데 고리 뒤에 차례로 써진다
+		var late := echo_delay * (k + 1) * (letters.band_quick if letters else 1.0)
+		o.set("_age", -late)  # 가운데 고리 뒤에 차례로 써진다
 		ctx.add_to_world(o, at)
+		o.band_look = letters
+		o.hit_interval = hit_interval
+		o.row = k + 1
+		o.rows = n + 1
+		o.row_late = late
+		inner.rows = n + 1
 		inner.echoes.append(o)
 	return n
 
@@ -211,6 +234,7 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 		writer.color = glyph_color
 		writer.px = burst_px * w.size_k
 		writer.fly_life = burst_life
+		writer.look = letters
 		hold = w.launch_at(burst_glyphs)
 	var n := 0
 	for i in burst_glyphs:

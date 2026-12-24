@@ -24,6 +24,7 @@ kinds = {
 &"max_hp": &"tough",
 &"max_radius": &"wide",
 &"max_stars": &"more",
+&"more_twinkles": &"more",
 &"melee_damage": &"strong",
 &"move_speed": &"swift",
 &"radius": &"wide",
@@ -102,6 +103,7 @@ labels = {
 &"max_radius": "최대 범위",
 &"max_scale": "최대 크기",
 &"max_stars": "별 수",
+&"more_twinkles": "거듭 반짝임",
 &"melee_damage": "베기 피해",
 &"move_speed": "이동 속도",
 &"radius": "범위",
@@ -138,6 +140,11 @@ shared_labels = {
 seconds = Array[StringName]([&"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
 percents = Array[StringName]([&"slow_factor"])
 major_labels = {
+&"burst_glyphs": "글자 %s",
+&"echo_hits": "되울림 +%s",
+&"orbit_stars": "도는 별 %s",
+&"redraws": "별자리 +%s",
+&"more_sweeps": "한 바퀴 +%s",
 &"aftershock_delay": "여진 %s초 뒤 한 번 더",
 &"burst_damage": "터짐 피해 %s",
 &"chain_count": "사슬 +%s",

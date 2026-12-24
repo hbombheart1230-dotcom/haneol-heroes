@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://data/heroes/look/sejong.tres" id="look_growth"]
 [ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="t_orbit_star"]
 [ext_resource type="Resource" path="res://data/vfx/glyph_write.tres" id="glyph_write"]
+[ext_resource type="Resource" path="res://data/vfx/sj_letters.tres" id="sj_letters"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 throw_backstep = 18.0
@@ -115,6 +116,7 @@ sfx = &"magic"
 icon = ExtResource("i_jeongeum")
 id = &"jeongeum"
 display_name = "정음진"
+letters = ExtResource("sj_letters")
 cooldown = 6.0
 duration = 2.5
 damage = 12
@@ -126,6 +128,7 @@ vfx_impact = ExtResource("vfx_impact")
 over_z = 5
 stroke_write = ExtResource("glyph_write")
 glyph_scale = 0.525
+burst_px = 40
 spin = 1.9
 band_glyph_scale = 0.875
 bloom = Color(1, 0.8, 0.35, 0.85)

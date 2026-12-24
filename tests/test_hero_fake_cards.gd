@@ -121,9 +121,8 @@ func test_damage_mark_adds_and_expires() -> void:
 func test_sundial_cards_have_different_tastes() -> void:
 	var strong := _props(_card("sj", "sejong", &"sundial_dmg"))
 	var long := _props(_card("sj", "sejong", &"sundial_long"))
-	assert_bool(strong.has("expose_bonus") and strong.has("freeze_time")).is_true()
-	assert_bool(long.has("expose_steady") and long.has("slow_time")).is_true()
-	assert_float((strong["expose_bonus"] as StatMod).value).is_greater((long["expose_steady"] as StatMod).value)  # 하나는 세게, 하나는 오래
+	assert_array(strong.keys()).contains_exactly(["freeze_time"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 멈춤, 하나는 오래
+	assert_array(long.keys()).contains_exactly(["slow_time", "mark_time"])  # 머리 위 시곗바늘도 그만큼 오래
 
 
 func test_sundial_marks_slowed_enemies_and_hero_hits_hurt_more() -> void:

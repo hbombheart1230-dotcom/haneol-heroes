@@ -59,6 +59,13 @@ var bloom_flash: float = 0.25
 var bloom_chase: float = 6.0
 var bloom_boost: float = 0.6
 var _bloom: GlyphBloom
+## 작은 글자 줄을 붓 그물로 (세종 28, SjBand). 비면 예전 그림 (GlyphInk·GlyphBloom).
+var band_look: SjLetterData
+## 작은 글자 줄: 몇 번째 줄인가 / 줄 수 (박자마다 한 줄씩 진해진다), 가운데 줄보다 늦게 태어난 초.
+var row := 0
+var rows := 1
+var row_late := 0.0
+var _band: SjBand
 
 ## 글자 띠 (사용자 12-18 "글자 크기 확 줄이고 띠를 늘려줘"): 판정 점 수 (0 = 글자 수). 그림 글자를 촘촘히 늘려도 판정은 예전 자리·수 그대로.
 var hit_count: int = 0
@@ -76,6 +83,9 @@ var tangent: bool = false
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
+## 큰 변형 되울림 (GlyphEcho): 맞힌 자리와 그 글자를 알려 준다. 비면 없음.
+var echo: GlyphEcho
+
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
 var finale: Callable = Callable()
@@ -92,6 +102,31 @@ func _hit(en: Enemy, now: float) -> bool:
 		en.soft_hit = false
 		return ok
 	return ctx.tick_hit(en, damage, last)
+
+
+func _note_echo(en: Enemy, i: int) -> void:
+	if echo and is_instance_valid(echo) and glyphs != "":
+		echo.note(en, glyphs[i % glyphs.length()])
+
+
+## 작은 글자 줄을 붓 그물로 그리나 (SjBand): 자리·크기·빠르기는 이 고리의 것 그대로.
+func band_on() -> bool:
+	return band_look != null
+
+
+func _show_band() -> void:
+	var n := glyphs.length()
+	if n == 0:
+		return
+	if _band == null:
+		_band = SjBand.make(self, band_look, glyphs, GLYPH_PX * glyph_scale, glyph_stagger * band_look.band_quick, glyph_write * 0.6, glyph_color.a)
+	var pts := PackedVector2Array()
+	var rot := PackedFloat32Array()
+	for i in n:
+		pts.append(_glyph_at(i, n))
+		if tangent:
+			rot.append(_glyph_angle(i, n) + PI * 0.5)
+	_band.show_at(pts, rot, _age, SjBand.since(_age + row_late, hit_interval, row, rows), duration - _age)
 
 
 func age() -> float:
@@ -115,7 +150,7 @@ func _ready() -> void:
 	if over_z >= 0:
 		z_as_relative = false
 		z_index = over_z
-	if bloom.a > 0.0:  # 글자 조각(GlyphInk)보다 먼저 붙여 그 밑에
+	if bloom.a > 0.0 and band_look == null:  # 글자 조각(GlyphInk)보다 먼저 붙여 그 밑에
 		_bloom = GlyphBloom.new()
 		_bloom.color = bloom
 		_bloom.size_px = GLYPH_PX * glyph_scale * bloom_k
@@ -135,8 +170,9 @@ func _physics_process(delta: float) -> void:
 		global_position = follow.global_position
 	if ctx and not show_only:
 		var now := _age
-		for p in glyph_positions():
-			for en in ctx.enemies_in_radius(p, glyph_radius):
+		var spots := glyph_positions()
+		for gi in spots.size():
+			for en in ctx.enemies_in_radius(spots[gi], glyph_radius):
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
@@ -145,6 +181,7 @@ func _physics_process(delta: float) -> void:
 				_last_hit[id] = now
 				if _hit(en, now):
 					hits += 1
+					_note_echo(en, gi)
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
 		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
@@ -152,8 +189,12 @@ func _physics_process(delta: float) -> void:
 				_last_hit[cid] = now
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
+					_note_echo(core, _last_hit.size())
 	if _age >= duration:
 		end_now()
+	if band_on():
+		_show_band()
+		return
 	if _strokes_on():
 		_draw_strokes(glyphs.length(), clampf((duration - _age) / 0.4, 0.0, 1.0))
 	_show_bloom()
@@ -188,7 +229,8 @@ func _strokes_on() -> bool:
 func _write_sounds() -> int:
 	var n := maxi(glyphs.length(), 1)
 	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: '탁'은 판정 점 수만큼만
-	while _written < n and write_progress(_age, _written, glyph_stagger, glyph_write) > 0.0:
+	var gap := glyph_stagger * (band_look.band_quick if band_look else 1.0)  # 붓 줄은 빨리 써진다: 소리도 같이
+	while _written < n and write_progress(_age, _written, gap, glyph_write) > 0.0:
 		if write_sfx != &"" and Feedback.instance and _written % every == 0:
 			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * (_written / every))
 		_written += 1
@@ -196,6 +238,8 @@ func _write_sounds() -> int:
 
 
 func _draw() -> void:
+	if band_on():
+		return
 	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
 	var grow := 1.0 - pow(1.0 - clampf(_age / maxf(draw_in, 0.01), 0.0, 1.0), 3.0)
 	if art:  # 고리 그림: 감겨 들며 펼쳐진다
