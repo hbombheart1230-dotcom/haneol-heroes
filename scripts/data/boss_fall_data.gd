@@ -26,7 +26,7 @@ const PATH := "res://data/feel/boss_fall.tres"
 ## 글 띠·'승리'가 나오는 때 (처치 뒤 초). 높이 (화면 몫, x 띠 · y 승리): 두 몸이 가운데면 split (띠는 위, 승리는 아래), 위면 below, 아래면 above.
 @export var word_at: float = 1.95
 @export var below: Vector2 = Vector2(0.80, 0.585)
-@export var split: Vector2 = Vector2(0.185, 0.8)
+@export var split: Vector2 = Vector2(0.185, 0.745)
 @export var above: Vector2 = Vector2(0.2, 0.4)
 
 static var _cached: BossFallData

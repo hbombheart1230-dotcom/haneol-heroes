@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _leave > 0.0:
 		var a := leaving(_clock, _leave)
-		InkPaint.wash(self, Vector2(0, -_body.y * 0.55), _body.y * 1.25, Color(0.03, 0.03, 0.05, 0.62 * a))
+		InkPaint.wash(self, Vector2(0, -_body.y * 0.55), _body.y * 0.95, Color(0.03, 0.03, 0.05, 0.36 * a))
 
 
 func _step_leave(delta: float) -> void:
