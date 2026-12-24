@@ -78,7 +78,7 @@ func _draw() -> void:
 func _row(i: int, e: Dictionary, at: Vector2) -> void:
 	var no := Color(0, 0, 0, 0)
 	UiStyle.text(self, UiStyle.TITLE_FONT, at, "%d" % (i + 1), 34, Color(INK, 0.6), -1, no, 0)
-	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), String(e.get("i", "")), 36, INK, -1, no, 0)
+	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), str(e.get("i", "")), 36, INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(170, 0), RunRecords.clock(float(e.get("t", 0.0))), 28, INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), 22, Color(INK, 0.75), -1, no, 0)
 	if int(e.get("x", 1)) <= 0:

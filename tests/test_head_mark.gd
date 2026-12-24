@@ -53,3 +53,29 @@ func test_colours_keep_the_rules() -> void:
 	for c: Color in [d.hurt_color, d.cut_color, d.cut_ready, d.pair_color]:
 		assert_bool(c.r > 0.6 and c.g < 0.4 and c.b < 0.4).is_false()  # 빨강은 예고만
 		assert_bool(c.r > 0.4 and c.b > 0.5 and c.g < c.r * 0.7).is_false()  # 보라는 사임당 나비만
+
+
+## 거인의 표식도 화면 안에 선다 (12-24: 방패가 폰 화면 오른쪽 밖에 떠 있었다).
+func test_marks_stay_on_screen() -> void:
+	var g := GuardIconData.get_default()
+	for id in ["waegun_elite", "tsushima_pirate_chief", "cc_frog"]:
+		var e := _enemy(id)
+		var view := e.get_viewport().get_visible_rect().size
+		for at: Vector2 in [Vector2(view.x * 0.5, view.y * 0.6), Vector2(view.x - 10.0, view.y * 0.6), Vector2(10.0, view.y * 0.6)]:
+			e.global_position = e.get_viewport().get_canvas_transform().affine_inverse() * at
+			var p: Vector2 = e.get_viewport().get_canvas_transform() * (e.global_position + GuardIcon.spot(e, g))
+			assert_float(p.x).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.x)
+			assert_float(p.y).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.y)
+
+
+## 벌레 소식이 끊기면 나비가 스스로 꺼진다 (켜고 끄는 신호가 아니라 0.1초마다 오는 소식).
+func test_butterfly_fades_when_the_news_stops() -> void:
+	var e := _enemy("waegun_commander")
+	HeadMark.on_pile(null, 0)
+	HeadMark.on_pile(e, 99)  # 벌레 갈래가 꺼져 있으면 아무 일도 없다
+	assert_object(HeadMark.of(e)).is_null()
+	HeadMark.put(e, HeadMark.Kind.BUGS, HeadMark.PILE_KEEP)
+	var now := EnemyAttack.now_sec()
+	assert_int(HeadMark.pick(HeadMark.of(e)._until, now)).is_equal(HeadMark.Kind.BUGS)
+	assert_int(HeadMark.pick(HeadMark.of(e)._until, now + 0.5)).is_equal(-1)
+	assert_bool(CritterPile.on_stack.is_valid()).is_true()

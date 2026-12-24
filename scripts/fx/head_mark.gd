@@ -9,6 +9,7 @@ extends Node2D
 enum Kind { PICK, PAIR, HURT_MORE, BUGS, CUTS, WET, SLOW }
 
 const NAME := &"HeadMark"
+const PILE_KEEP := 0.35
 ## 방패 그림에 가는 금 (그림 몫, 위 → 아래).
 const CRACK: Array[Vector2] = [Vector2(0.54, 0.0), Vector2(0.42, 0.24), Vector2(0.6, 0.42), Vector2(0.4, 0.62), Vector2(0.57, 0.8), Vector2(0.49, 1.0)]
 
@@ -63,6 +64,13 @@ static func cuts(e: Enemy, rule: BranchRuleCut) -> bool:
 		return false
 	of(e)._rule = rule
 	return true
+
+
+## 사임당 벌레가 가장 많이 쌓인 적과 그 수 (CritterPile.on_stack, 0.1초마다): 문턱을 넘은 동안만. 소식이 끊기면 (벌레가 떠남·터짐·다른 적으로) 스스로 꺼진다.
+static func on_pile(e: Enemy, n: int) -> void:
+	var r := CritterPile.rule()
+	if e and r and n >= r.pile_need:
+		put(e, Kind.BUGS, PILE_KEEP)
 
 
 static func _add_mark(e: Enemy, kind: Kind, till: float) -> bool:
@@ -149,16 +157,11 @@ func _read_cuts() -> void:
 		queue_redraw()
 
 
-## 막힘 방패와 같은 자리 (거인은 머리 옆으로). 북 표시가 있으면 오른쪽으로 한 칸.
+## 막힘 방패와 같은 자리 (GuardIcon.spot). 북 표시가 있으면 오른쪽으로 한 칸.
 func _place(g: GuardIconData) -> void:
 	var d := HeadMarkData.get_default()
 	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
-	var off := Vector2(0, GuardIcon.head_y(_e, g))
-	var vp := get_viewport()
-	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
-	var zoom := ct.get_scale().y
-	off = GuardIcon.hud_nudge(off, GuardIcon.head_top(_e, g), GuardIcon.half_width(_e, g), (ct * (_e.global_position + off)).y - g.size_px * 0.5 * zoom,
-		vp.get_visible_rect().size.y if vp else 0.0, zoom, g)
+	var off := GuardIcon.spot(_e, g)
 	if (BufferMark.of(_e) and BufferMark.of(_e).visible) or (GuardIcon.of(_e) and GuardIcon.of(_e).visible):
 		off.x += g.size_px * 1.15
 	var s := 1.0 + (d.pop_scale - 1.0) * _pop / maxf(d.pop_time, 0.01)
@@ -190,13 +193,12 @@ func _draw() -> void:
 		Kind.PAIR:  # 마주 기댄 두 획: 둘이 한패
 			for side: float in [-1.0, 1.0]:
 				var at := Vector2(side * px * 0.2, 0)
-				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.ink, 1.45)
-				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.pair_color)
+				b.stroke(at, Vector2(px * 0.95, px * 0.34), -PI * 0.5 + side * 0.42, d.ink, 1.75)
+				b.stroke(at, Vector2(px * 0.95, px * 0.34), -PI * 0.5 + side * 0.42, d.pair_color)
 		Kind.PICK:  # 아래로 모이는 두 획: 이 적
-			for side: float in [-1.0, 1.0]:
-				var at := Vector2(side * px * 0.24, 0)
-				b.stroke(at, Vector2(px * 0.8, px * 0.32), PI * 0.5 + side * 0.75, d.ink, 1.5)
-				b.stroke(at, Vector2(px * 0.8, px * 0.32), PI * 0.5 + side * 0.75, d.pick_color)
+			for n in 4:
+				var side := -1.0 if n % 2 == 0 else 1.0
+				b.stroke(Vector2(side * px * 0.24, 0), Vector2(px * 0.95, px * 0.38), PI * 0.5 + side * 0.75, d.ink if n < 2 else d.pick_color, 1.75 if n < 2 else 1.0)
 		_:
 			b.stroke(Vector2.ZERO, Vector2(px, px) * (1.15 if _kind == Kind.BUGS else 1.0), 0.0, Color.WHITE)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array(range(b.pts.size())), b.pts, b.cols, b.uvs,
@@ -205,12 +207,15 @@ func _draw() -> void:
 
 ## 막힘 방패를 금을 따라 두 쪽으로: 왼쪽은 그대로 기울고 오른쪽은 벌어지며 처진다.
 func _cracked(b: Quads, px: float, d: HeadMarkData) -> void:
-	for side: float in [-1.0, 1.0]:
+	for n in 4:  # 먹 테 두 쪽 → 금빛 두 쪽 (모래 바닥에 묻히지 않게)
+		var side := -1.0 if n % 2 == 0 else 1.0
+		var fat := 1.2 if n < 2 else 1.0
+		var col := d.ink if n < 2 else d.hurt_color
 		var rim := 0.0 if side < 0.0 else 1.0
 		var move := Transform2D(side * 0.1, Vector2(side * d.hurt_gap, 0.04 if side > 0.0 else -0.01) * px)
 		for i in CRACK.size() - 1:
 			var q: Array[Vector2] = [Vector2(rim, CRACK[i].y), CRACK[i], CRACK[i + 1], Vector2(rim, CRACK[i + 1].y)]
-			b.quad(q, q.map(func(u: Vector2) -> Vector2: return move * ((u - Vector2(0.5, 0.5)) * px)), d.hurt_color)
+			b.quad(q, q.map(func(u: Vector2) -> Vector2: return move * ((u - Vector2(0.5, 0.5)) * px * fat)), col)
 
 
 ## 네모 묶음 하나 = 그리기 하나.
