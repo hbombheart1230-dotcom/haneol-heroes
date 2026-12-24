@@ -81,7 +81,7 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	_press_what = -99
 	notice = ""
 	_refresh_seals()
-	_seal_hint = StageCardSeal.first_hint(_seals)
+	_seal_hint = StageCardSeal.first_hint(_seals) if HeroUnlock.waiting_line(others) == "" else null  # 새 영웅 줄이 먼저: 못 본 안내를 본 것으로 적지 않는다
 	show()
 	queue_redraw()
 	StageSelectSide.on_open(self)
@@ -125,8 +125,9 @@ func seal_of(i: int) -> DifficultyData:
 	return _seals[i] if i >= 0 and i < _seals.size() else null
 
 
-## 자물쇠 인장 (seal_of와 겹치지 않는다).
+## 자물쇠 인장 (seal_of와 겹치지 않는다). 목록이 떠 있는 사이 산 것이 확인되면 (늦은 답·복원) 바로 다시 센다.
 func shut_seal_of(i: int) -> DifficultyData:
+	if not FullUnlock.enforcing() and _shut.any(func(e: DifficultyData) -> bool: return e != null): _refresh_seals()
 	return _shut[i] if i >= 0 and i < _shut.size() else null
 
 

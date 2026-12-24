@@ -268,3 +268,51 @@ func test_lock_seal_opens_as_soon_as_the_purchase_window_closes_with_it_bought()
 	sel.purchase_panel.close()
 	assert_object(sel.shut_seal_of(0)).is_null()
 	assert_object(sel.seal_of(0)).is_not_null()
+
+
+func test_lock_seal_opens_when_a_late_answer_confirms_the_purchase() -> void:
+	var sel := _list(false, ["hansan_1592"])
+	assert_object(sel.shut_seal_of(0)).is_not_null()
+	GameSettings.full_unlocked = true  # 창은 이미 닫혔는데 늦게 확인됨
+	assert_object(sel.shut_seal_of(0)).is_null()
+	assert_object(sel.seal_of(0)).is_not_null()
+
+
+func test_seal_hint_waits_while_a_new_hero_line_is_up() -> void:
+	var was := [GameSettings.hero_unlock_pending, GameSettings.hero_unlock_seen]
+	GameSettings.hero_unlock_seen = PackedStringArray()
+	GameSettings.tips_enabled = true
+	GameSettings.tips_seen = PackedStringArray()
+	var sel := _list(true, ["hansan_1592"])
+	var all: Array[HeroData] = [load("res://data/heroes/gwanggaeto.tres")]
+	GameSettings.tips_seen = PackedStringArray()
+	GameSettings.hero_unlock_pending = "gwanggaeto"
+	sel.open(sel.hero, sel.progress, all)
+	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_false()  # 못 본 것을 본 것으로 적지 않는다
+	GameSettings.hero_unlock_pending = ""
+	sel.open(sel.hero, sel.progress, all)
+	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_true()
+	GameSettings.hero_unlock_pending = was[0]
+	GameSettings.hero_unlock_seen = was[1]
+
+
+func test_a_real_defeat_fills_the_next_try_line() -> void:
+	var lessons := GameSettings.lesson_heroes
+	GameSettings.lesson_heroes = PackedStringArray()
+	var main: Node = await _main(&"yi_sun_sin", false)
+	assert_str(main.hud.lesson_line).is_empty()
+	main.state.player_died()
+	assert_str(main.hud.lesson_line).contains("1")
+	await _close(main)
+	GameSettings.lesson_heroes = lessons
+
+
+func test_breaking_a_thing_takes_a_waiting_tip_out_of_the_line() -> void:
+	var main: Node = await _main(&"yi_sun_sin", false)
+	main.player.health.current = int(main.player.health.max * 0.4)
+	main.breakables.tick(0.01)
+	var t := FirstTimeTip.instance
+	assert_bool(t._queue.any(func(x: TipData) -> bool: return x.id == &"low_hp_thing")).is_true()
+	main.breakables.break_at(0)
+	assert_str(_shown()).is_empty()
+	await _close(main)
