@@ -14,7 +14,7 @@ func _enemy() -> Enemy:
 	return e
 
 
-func _set(e: Enemy, mode: int, step: int, left: float) -> void:
+func _at(e: Enemy, mode: int, step: int, left: float) -> void:
 	e.difficulty_mode = mode
 	e.difficulty_level = SmartsLadder.get_default().smarts(mode, step)
 	e.attack._timer = left
@@ -38,13 +38,13 @@ func test_flash_and_shake_follow_the_picked_difficulty_in_every_chapter() -> voi
 		for step in 3:
 			var hell := mode == 2
 			var what := "난이도 %d 장 %d" % [mode, step + 1]
-			_set(e, mode, step, EARLY)
+			_at(e, mode, step, EARLY)
 			assert_bool(EnemySprite.flash_color(e).r > base.r * 1.2).override_failure_message(what + " 이른 번쩍임").is_equal(hell)
 			assert_float(_shake(e)).override_failure_message(what + " 이른 떨림").is_between(3.2 if hell else 0.0, ts.shake_px if hell else 0.0)
-			_set(e, mode, step, ai.strike_flash_time - 0.01)  # 마지막 순간은 어디서나 번쩍인다
+			_at(e, mode, step, ai.strike_flash_time - 0.01)  # 마지막 순간은 어디서나 번쩍인다
 			assert_bool(EnemySprite.flash_color(e).r > base.r * 1.2).override_failure_message(what + " 마지막 번쩍임").is_true()
 			assert_float(_shake(e)).is_less_equal(ts.shake_px if hell else ai.windup_shake_px)
-			_set(e, mode, step, ts.flash_time + 0.02)
+			_at(e, mode, step, ts.flash_time + 0.02)
 			assert_bool(EnemySprite.flash_color(e).r > base.r * 1.2).override_failure_message(what + " 너무 이름").is_false()
 
 
