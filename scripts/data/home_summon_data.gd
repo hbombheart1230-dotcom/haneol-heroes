@@ -11,6 +11,9 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var charges_start: int = 1
 @export var charges_boss: int = 1
 @export var charges_max: int = 2
+## 다시 차는 규칙 (12-24, 이 한 칸으로 바꾼다): &"clock" = recharge_time초마다 + 체력 25% 아래 + 대장전 정예 처치,
+## &"events" = 아군 지원(AllyCallData)과 같음: 처음부터 참, 대장이 나타날 때와 체력이 처음 25% 아래로 갈 때 이미 썼으면 다시 참 (판에 많아야 세 번).
+@export var recharge_rule: StringName = &"clock"
 ## 다음 한 번이 차는 시간(초). 0이면 시간으로 차지 않는다.
 @export var recharge_time: float = 60.0
 ## 기술을 모은 정도 (1 = 다 모음).

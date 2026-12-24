@@ -62,7 +62,7 @@ static func reward(m: Node) -> String:
 	if p.dash and p.dash.give():
 		got.append(Loc.t(DASH_TEXT))
 	var b: HomeSummonButton = m.hud.summon_button if m.hud else null
-	if b and b.fill_now():
+	if b and b.rules.by_clock() and b.fill_now():  # 아군 지원과 같은 규칙이면 정예로는 안 찬다
 		got.append(Loc.t(HELP_TEXT))
 	var line := " · ".join(got)
 	if line != "" and Feedback.instance and Feedback.instance.fx:

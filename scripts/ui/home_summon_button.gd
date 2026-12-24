@@ -24,6 +24,8 @@ var ally: AllyHero
 var offered := false
 var used := false
 var _flash := 0.0
+## 대장 등장으로 다시 찼다: 이 시간 뒤에 알린다 (AllyCallData.refill_delay, 아군 지원 단추와 같은 때·번쩍임·소리·한 줄). 음수 = 없음.
+var _refill_wait := -1.0
 var _circle_pts := PackedVector2Array()
 var _circle_uvs := PackedVector2Array()
 
@@ -86,7 +88,27 @@ static func _ally_is_3d(h: HeroData) -> bool:
 
 func on_boss() -> void:
 	if rules.on_boss():
-		_say_hint(data.hint_more_text)
+		_refill_wait = AllyCallData.get_default().refill_delay
+
+
+## 대장 등장으로 다시 찼음을 알릴 때인가. 기다림은 단추가 잠깐 숨어도 흐르고, 알림은 다시 보일 때 한 번 (AllyCallButton과 같게).
+func _tick_refill(delta: float) -> void:
+	if _refill_wait > 0.0:
+		_refill_wait = maxf(_refill_wait - delta, 0.0)
+	if _refill_wait != 0.0 or not shown():
+		return
+	_refill_wait = -1.0
+	if not rules.can_use():
+		return  # 기다리는 사이 써 버림
+	_flash = 0.35
+	_say_hint(AllyCallData.get_default().refill_text)
+	if Feedback.instance and not GameTime.clock.is_valid():
+		Feedback.instance.play(AllyCallData.get_default().ready_sfx, 0.1)
+
+
+## 지금 '다시 왔다' 줄을 띄우는 중인가 (아군 지원 단추가 같은 줄·소리를 겹치지 않게 본다).
+func saying_refill() -> bool:
+	return _hint_left > 0.0 and hint == Loc.t(AllyCallData.get_default().refill_text)
 
 
 func _say_hint(fmt: String) -> void:
@@ -232,7 +254,10 @@ func _to_local(p: Vector2) -> Vector2:
 
 ## 시간으로 채우기: 판이 흐르는 동안만 (패 고르기·조작 안내·멈춤 동안은 멈춘다).
 func _physics_process(delta: float) -> void:
-	if not shown() or get_tree().paused:
+	if get_tree().paused:
+		return
+	_tick_refill(delta)
+	if not shown():
 		return
 	if rules.tick(delta):  # 다 찼다: 번쩍임·소리·한 줄 안내
 		_flash = 0.35

@@ -35,11 +35,18 @@ func active() -> bool:
 	return home != null
 
 
+## 시계로 다시 차는 규칙인가 (HomeSummonData.recharge_rule).
+func by_clock() -> bool:
+	return data.recharge_rule != &"events"
+
+
 ## 우두머리가 나왔다: 한 번만 횟수를 더한다 (최대까지). 더했으면 true.
 func on_boss() -> bool:
 	if home == null or _boss_given:
 		return false
 	_boss_given = true
+	if not by_clock():
+		return refill()  # 아군 지원처럼: 이미 썼을 때만 다시 하나
 	var before := charges
 	charges = mini(charges + data.charges_boss, data.charges_max)
 	return charges > before
@@ -47,7 +54,7 @@ func on_boss() -> bool:
 
 ## 시간으로 채운다 (판이 흐르는 동안만 부른다). 이번에 한 번이 다 찼으면 true.
 func tick(delta: float) -> bool:
-	if home == null or data.recharge_time <= 0.0 or charges >= data.charges_max:
+	if home == null or not by_clock() or data.recharge_time <= 0.0 or charges >= data.charges_max:
 		progress = 0.0
 		return false
 	progress += delta / data.recharge_time
