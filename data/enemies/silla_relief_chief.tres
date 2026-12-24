@@ -91,7 +91,7 @@ hero_knock = 6
 recovery = 1.1
 miss_recovery = 1.9
 track = SubResource("Track_chop")
-windup = 0.75
+windup = 0.8
 
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
@@ -118,7 +118,7 @@ track = SubResource("Track_back")
 length = 165.0
 width = 430.0
 band_back = 0.0
-windup = 0.75
+windup = 0.8
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")

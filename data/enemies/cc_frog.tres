@@ -154,7 +154,7 @@ follow_up = SubResource("Fr_cone_c")
 follow_gap = 0.35
 follow_if_evaded = true
 chain_repeat = true
-windup = 0.75
+windup = 0.8
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
