@@ -149,8 +149,11 @@ const LIMIT := 420.0
 func run_waves(limit: float = LIMIT) -> Dictionary:
 	var res := {"time": 0.0, "boss": false, "lost": false, "damage": 0, "by": {}, "cleared": [], "spawned": 0,
 		"max_alive": 0, "stall": 0.0, "blocked": 0, "mid_at": -1.0, "mid_time": -1.0, "hz_strikes": 0, "hz_enemy_hits": 0,
-		"hz_hero_hits": 0}
+		"hz_hero_hits": 0, "taken": 0, "hz_taken": 0}
 	var t0 := _t
+	# taken = 판 내내 맞은 피해의 합 (모든 까닭, 장치 포함). damage는 끝났을 때 모자란 체력이라 물결마다 숨 고르기 회복(WaveBreath) 뒤엔 0에 가깝다.
+	var on_hurt := func(_e: Node, _k: HealthActionType.Enum, _a: int, _i: int, _m: float, applied: int) -> void: res["taken"] += applied
+	player.health.damaged.connect(on_hurt)
 	spawner.breather.connect(func(_slow: bool) -> void: res["cleared"].append(snappedf(_t - t0, 0.1)))
 	spawner.child_entered_tree.connect(func(n: Node) -> void:
 		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):
@@ -213,6 +216,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 		_count_walk(res)
 		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
+	player.health.damaged.disconnect(on_hurt)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
@@ -258,7 +262,9 @@ func _tick_hazards(res: Dictionary) -> void:
 			continue
 		var lane := hz as LaneStrike
 		var before := lane.strikes
+		var hp := player.health.current
 		lane._physics_process(DT)
+		res["hz_taken"] = int(res.get("hz_taken", 0)) + maxi(hp - player.health.current, 0)  # 포격에 맞은 피해
 		if lane.strikes != before:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
