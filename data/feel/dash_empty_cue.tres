@@ -4,4 +4,3 @@
 
 [resource]
 script = ExtResource("1_cue")
-dust_scale = 0.7

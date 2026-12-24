@@ -45,7 +45,7 @@ func _on_blocked(dir: Vector2) -> void:
 	_dir = dir.normalized() if dir.length_squared() > 0.0001 else player.facing
 	_t = 0.0
 	if ground:
-		ground.puff(_weak_dust(ground.step), _dir)
+		ground.puff(_weak_dust(ground.step), -_dir)  # 먼지는 튕긴 반대쪽으로 퍼진다
 
 
 func _process(delta: float) -> void:
@@ -90,5 +90,9 @@ func _weak_dust(step: StepFxData) -> SkillVfxData:
 		d.life = src.life * k
 		d.decal_size = src.decal_size * k
 		d.glow = src.glow * k
+		d.color = data.dust_color
+		d.color_end = Color(data.dust_color, 0.0)
+		d.aim = SkillVfxData.Aim.FORWARD
+		d.spread_deg = data.dust_spread_deg
 		_weak[id] = d
 	return _weak[id]
