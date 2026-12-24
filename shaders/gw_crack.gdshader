@@ -13,7 +13,7 @@ uniform vec4 deep : source_color = vec4(1.0, 0.74, 0.12, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.98, 0.86, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.025, 1.0);
 uniform float rise_px = 78.0;  // 솟는 높이
-uniform vec2 half_px = vec2(0.032, 0.115);  // 반경에 대한 반 굵기 (작은 · 큰)
+uniform vec2 half_px = vec2(0.034, 0.088);  // 반경에 대한 반 굵기 (작은 · 큰)
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
 float sm(float a, float b, float x) {
@@ -72,10 +72,10 @@ void fragment() {
 	float seed = inst.y * 0.43 + 0.17;
 	float grow = 1.0 - pow(1.0 - min(age / mix(0.07, 0.14, big), 1.0), 3.0);
 	float show = sm(grow + 0.02, grow - 0.02, s);
-	float n1 = texture(noise_tex, vec2(s * 5.0 + seed, seed)).r;
-	float n2 = texture(noise_tex, vec2(s * 13.0 - seed, seed + 0.4)).r;
+	float n1 = texture(noise_tex, vec2(s * 2.6 + seed, seed)).r;
+	float n2 = texture(noise_tex, vec2(s * 6.0 - seed, seed + 0.4)).r;
 	float d = abs(u) * ext;
-	float b = body * (0.5 + 0.55 * n1 + 0.4 * n2);
+	float b = body * (0.72 + 0.32 * n1 + 0.16 * n2);  // 땅이 쪼개진 날카로운 가장자리 (너덜하면 솔가지로 읽힌다)
 	float aa = fwidth(d) + 0.0001;
 	float fill = sm(b + aa, b - aa, d);
 	float heat = exp(-max(age - mix(0.02, 0.16, big) - 0.2 * big * (1.0 - s), 0.0) * mix(8.0, 2.6, big));  // 끝부터 식는다

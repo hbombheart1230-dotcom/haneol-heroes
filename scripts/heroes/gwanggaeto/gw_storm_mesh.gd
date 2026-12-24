@@ -128,11 +128,11 @@ static func _crack(b: Ribbons, n: int, deep: int, reach_min: float, keep: bool =
 	for i in n:
 		var a := turn + TAU * (i + VfxRng.range_f(-0.28, 0.28)) / n
 		var r := VfxRng.range_f(reach_min * 0.8, 1.0)
-		var pts := jag(Vector2.from_angle(a) * 0.03, Vector2.from_angle(a) * r, 0.15, deep)
+		var pts := jag(Vector2.from_angle(a) * 0.03, Vector2.from_angle(a) * r, 0.2, deep)
 		b.ribbon(pts, 1.0, 0.0, 0.0, r, 1.0)
 		if keep:
 			_ways[b.set_no].append(pts)
-		for f in 2:
+		for f in (1 + i % 2):
 			var at := clampi(int(pts.size() * VfxRng.range_f(0.3, 0.7)), 1, pts.size() - 2)
 			var fa := a + deg_to_rad(VfxRng.range_f(28.0, 55.0)) * (1.0 if f == 0 else -1.0)
 			var length := r * VfxRng.range_f(0.2, 0.38)
