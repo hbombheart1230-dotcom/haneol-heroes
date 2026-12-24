@@ -151,8 +151,9 @@ const LIMIT := 420.0
 func run_waves(limit: float = LIMIT) -> Dictionary:
 	var res := {"time": 0.0, "boss": false, "lost": false, "damage": 0, "by": {}, "cleared": [], "spawned": 0,
 		"max_alive": 0, "stall": 0.0, "blocked": 0, "mid_at": -1.0, "mid_time": -1.0, "hz_strikes": 0, "hz_enemy_hits": 0,
-		"hz_hero_hits": 0}
+		"hz_hero_hits": 0, "hz_taken": 0, "hz_ticks": 0, "lane_taken": 0}
 	var t0 := _t
+	var on_hurt := SimCounters.count_hurt(player, res)
 	spawner.breather.connect(func(_slow: bool) -> void: res["cleared"].append(snappedf(_t - t0, 0.1)))
 	spawner.child_entered_tree.connect(func(n: Node) -> void:
 		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):
@@ -222,7 +223,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	charge.stop(self)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
-	res["damage"] = player.health.max - player.health.current
+	SimCounters.end_hurt(player, res, on_hurt)
 	res["spawned"] = _spawned
 	res["kills"] = _spawned - spawner.alive_count()
 	return res
@@ -252,8 +253,10 @@ func _tick_hazards(res: Dictionary) -> void:
 		return
 	for hz in hazards.get_children():
 		hz.set_physics_process(false)
+		var hp := player.health.current
 		if not (hz is LaneStrike):
 			hz._physics_process(DT)
+			_count_hazard_hurt(res, hp)
 			if hz.has_method("report"):
 				_hz_reports[hz.get_instance_id()] = hz.report()  # 장치마다 센 것 (엄폐: 막은 수·깨진 수 …)
 				_sum_hazard_reports(res)
@@ -261,10 +264,20 @@ func _tick_hazards(res: Dictionary) -> void:
 		var lane := hz as LaneStrike
 		var before := lane.strikes
 		lane._physics_process(DT)
+		_count_hazard_hurt(res, hp)
+		res["lane_taken"] = int(res.get("lane_taken", 0)) + maxi(hp - player.health.current, 0)  # 포격만 (다른 전장 사건 빼고)
 		if lane.strikes != before:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
 			res["hz_hero_hits"] += 1 if lane.last_hero_hit else 0
+
+
+## 장치가 이 틀에 영웅에게 준 피해 (hz_taken 합, hz_ticks 맞은 틀 수).
+func _count_hazard_hurt(res: Dictionary, hp_before: int) -> void:
+	var lost := hp_before - player.health.current
+	if lost > 0:
+		res["hz_taken"] = int(res.get("hz_taken", 0)) + lost
+		res["hz_ticks"] = int(res.get("hz_ticks", 0)) + 1
 
 
 ## 판 전체(모든 구역의 장치) 합.

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 네 무대 물결 (tests/stage_sim.gd): 무대의 영웅이 피하며 치면 세 물결을 다 깨고 보스가 나온다 — 막힘 없이,
 ## 한산과 비슷한 시간에. 같은 씨앗이면 같은 결과. 결과는 로그([stage-sim])에 남긴다.
+## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
 ## 씨앗 셋 (정예 변종·등장 자리가 달라진다): 길이는 세 판 평균으로 비교.
@@ -73,15 +74,30 @@ const LENGTH_MAX := {"chochungdo": 1.6}
 const LENGTH_MIN := {"gyeongbokgung_1433": 0.55}
 
 
+## 맞은 피해 몫 (판 내내 맞은 예고 공격의 합 ÷ 체력, 2026-12-24 — 전엔 끝에 모자란 체력이라 물결마다 회복한 뒤 늘 0). 기준 = 씨앗 열둘
+## (한 프로세스에 한 판)의 평균 + 3 × 표준편차 ÷ √6, 0.05로 올림. 잰 평균: 한산 0.09 · 만주 0.37 · 경복궁 0.23 · 초충도 0.33.
+const SHARE_MAX := {"hansan_1592": 0.25, "manchuria_395": 0.7, "gyeongbokgung_1433": 0.45, "chochungdo": 0.75}
+## 한 번 맞을 때 몫 (네 무대 합쳐, 잰 값 0.13, 여섯씩 묶어 0.12~0.15): 피해가 두 배가 되어도 합은 기준을 안 넘을 수 있어 따로 본다.
+const HIT_MAX := 0.19
+
+
 ## 무대 길이·받는 예고 공격 피해가 한산과 비슷하다 (물결만, 보스 전까지, 접촉 피해 빼고).
 func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 	var base: Array = await _mean("hansan_1592")
+	assert_float(base[1]).override_failure_message("한산 맞은 몫 %.2f" % base[1]).is_less(SHARE_MAX["hansan_1592"])
 	for id in STAGES.slice(1):
 		var m: Array = await _mean(id)
 		var msg := "%s mean time %.1f (한산 %.1f), damage share %.2f (한산 %.2f)" % [id, m[0], base[0], m[1], base[1]]
 		print("[stage-sim] " + msg)
 		assert_float(m[0]).override_failure_message(msg).is_between(base[0] * LENGTH_MIN.get(id, 0.65), base[0] * LENGTH_MAX.get(id, 1.35))  # 영웅 기술 차이 (세종 글자 고리·사임당이 떼를 더 빨리 쓴다)
-		assert_float(m[1]).override_failure_message(msg).is_less(0.6)  # 피하며 치면 물결에서 죽지 않는다
+		assert_float(m[1]).override_failure_message(msg).is_less(SHARE_MAX[id])  # 피하며 치면 물결에서 죽지 않는다
+	var rs: Array = []
+	for id in STAGES:
+		for s in MEAN_SEEDS:
+			rs.append(await _run(id, s, false))  # 위에서 돌린 판 그대로 (_runs)
+	var hit := SimCounters.hit_share(rs)
+	print("[stage-sim] 한 번 맞을 때 몫 %.3f (기준 %.2f)" % [hit, HIT_MAX])
+	assert_float(hit).override_failure_message("한 번 맞을 때 체력의 %.2f" % hit).is_less(HIT_MAX)
 
 
 ## 씨앗 평균 [4물결이 끝난 초 (_wave_time, 정예·중간 보스와 싸운 시간 빼고: 한산만 중간 보스라 잡몹 물결 길이를 비교), 받은 피해 ÷ 영웅 체력].
@@ -100,7 +116,7 @@ func _mean(id: String) -> Array:
 ## 길이는 1~4물결이 끝난 때까지 잰다: 한산은 배 옮기기로 6물결이지만 다른 세 전장은 4물결 구조라
 ## 한산도 같은 분량(1~4물결)만 견준다 (만주 84.1s가 한산 6물결 전체 131.7의 0.65 밑으로 떨어진 것은 분량 차이).
 ## 다른 세 전장도 구역 넘기(물결 6)를 받으면 COMPARE_WAVES를 빼고 r["time"] 전체 비교로 되돌린다.
-## 받는 피해 몫은 나눌 수 없어 한산도 판 전체 (단언은 각 전장 < 0.6이라 한산 값은 기록용).
+## 받는 피해 몫은 나눌 수 없어 한산도 판 전체 (그래서 전장마다 기준이 따로다: SHARE_MAX).
 ## 물결이 4보다 적게 끝난 결과는 판 전체 시각을 쓴다: 이긴 판이면 물결이 4보다 적은 무대뿐이고,
 ## 물결 수가 데이터와 다르면 test_every_stage_reaches_the_boss_without_stalling이 잡는다.
 const COMPARE_WAVES := 4
