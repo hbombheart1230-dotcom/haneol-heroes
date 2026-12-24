@@ -4,6 +4,7 @@
   초 = 그 구간의 첫 줄~마지막 줄 (사람도 봇도 같은 방법이라 실제보다 조금 짧다) · 맞음 · 피해 · 피해/분 · 한 방 = 피해 ÷ 맞음
   졸병·정예·대장·그밖 % = 누가 준 피해인가 (rank 칸, 중장은 정예에 든다 → 아래 '많이 준 적'의 이름으로 가른다) · 화면 밖 % = 맞을 때 친 적이 안 보임 (vis 0)
   회복 = heal 줄 합 (탕약 몫) · 내닫기/분 · 빈칸 % = 내닫을 때 남은 칸이 1 이하
+중장 물결 (w3)은 기록에 boss로 적히므로 되돌려 w3에 넣는다 (relabel).
 대장 바로로 연 기록 (w1~w5 줄이 없음)은 물결 구간에 안 든다. 사람 기록은 읽기만, 공개 저장소에 올리지 않는다. 사람 판이 적으면 표는 참고만.
 27.1까지의 기록에는 heal 줄이 없다 → 회복 칸은 '-'.
 """
@@ -41,8 +42,26 @@ def num(v):
         return 0.0
 
 
+def relabel(rows):
+    """게임은 중장이 살아 있어도 wave=boss로 적는다 (HitRecordLog._wave = 우두머리 무리가 있나). 뒤에 더 큰 물결이 또 오면 그 줄은 중장 물결 (w3)이다."""
+    later, last = [0] * len(rows), 0
+    for i in range(len(rows) - 1, -1, -1):
+        later[i] = last
+        m = re.fullmatch(r"w(\d+)", rows[i]["wave"])
+        last = max(last, int(m[1]) if m else 0)
+    now = 0
+    for i, r in enumerate(rows):
+        m = re.fullmatch(r"w(\d+)", r["wave"])
+        if m:
+            now = int(m[1])
+        elif r["wave"] == "boss" and later[i] > now > 0:
+            r["wave"] = "w%d" % now
+    return rows
+
+
 def segments(g):
     out = {}
+    relabel(g["rows"])
     for s in SEGS:
         rs = [r for r in g["rows"] if r["wave"] == s]
         if not rs:
