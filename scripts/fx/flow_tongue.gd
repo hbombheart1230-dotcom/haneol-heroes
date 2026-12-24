@@ -5,6 +5,7 @@ extends Node2D
 
 var mat: ShaderMaterial
 var _t := 0.0
+var _look := 0.3  # 밑줄 길이 ÷ 불 높이 (불혀 굵기가 몸 크기와 맞게)
 var _life := 1.0
 
 
@@ -27,6 +28,10 @@ static func make(host: Node, pal: FlowPaletteData, seconds: float, quick: float 
 ## 밑줄 a → b (부모 자리), 불 높이 h. 누운 줄이든 선 줄이든 불은 위쪽으로 선다.
 func lay(a: Vector2, b: Vector2, h: float) -> void:
 	transform = frame_of(a, b, h)
+	var look := a.distance_to(b) / maxf(h, 1.0)
+	if absf(look - _look) > 0.2:
+		_look = look
+		queue_redraw()
 
 
 ## 순수: UV (0~1, 1 = 밑줄) → 부모 자리.
@@ -48,5 +53,5 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2(1, 1.16), Vector2(0, 1.16)]), Color(0.3, 0.45, 0, 1),
+	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2(1, 1.16), Vector2(0, 1.16)]), Color(0.3, clampf(_look * 0.16, 0.04, 0.9), 0, 1),
 		PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]))

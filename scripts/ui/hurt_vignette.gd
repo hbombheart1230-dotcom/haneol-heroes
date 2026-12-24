@@ -83,7 +83,7 @@ func step(real_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta / maxf(Engine.time_scale, 0.001))
+	step(minf(delta / maxf(Engine.time_scale, 0.001), 1.0 / 30.0))  # 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.8초로 셈해져 물듦이 나오자마자 꺼졌다 (12-24)
 
 
 func _draw() -> void:

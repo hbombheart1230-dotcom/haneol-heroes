@@ -6,6 +6,7 @@ extends RefCounted
 ## BossPilsalAnswer.forced · PilsalLateBlow가 타격 결과로 부른다. 판정·피해는 그대로. 값은 PilsalHitLookData.
 
 const TOOK := &"pilsal_result_took"  # 우두머리 meta: 이 예고의 타는 몸의 제어를 여기서 끝냈다 (windup_serial)
+const GUST := preload("res://assets/vfx/enemy/waki/wind/wind_stroke_c.png")  # 스쳐 가는 바람 (있는 그림)
 const WORD := Color(0.98, 0.95, 0.86)
 const PLAIN := Color(0.86, 0.84, 0.78)
 
@@ -66,7 +67,7 @@ static func dodged(e: Enemy, p: Player) -> void:
 	if along.x < 0.0:
 		along = -along
 	var at := p.global_position + Vector2(0, -46)
-	fb.fx.add_brush(InkPaint.STROKE, at, along, 460.0, 20.0, 0.34, Color(WORD, 0.85))
+	fb.fx.add_brush(GUST, at + along * 40.0, along, 430.0, 74.0, 0.42, Color(WORD, 0.95))
 	fb.play(&"evade", 0.0, 0.75)
 
 
@@ -142,7 +143,7 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 	var tall := float(PilsalHitLookData.get_default().look(e.data.id).get("flame", 0.0))
 	if tall > 0.0:
 		var fire := FlowTongue.make(p, pal, d.cling + d.stop, 0.03)
-		fire.lay(Vector2(-46, 6), Vector2(46, 6), tall)
+		fire.lay(Vector2(-58, 8), Vector2(58, 8), tall)
 		fire.z_index = 7
 	HurtVignette.tint_all(p.get_tree(), Color(pal.body.lerp(pal.core, 0.5), 1.0), d.edge_mult)  # 4
 	fb.fx.add_label(p.global_position + Vector2(0, -120), "-%d" % lost, pal.core.lerp(Color.WHITE, 0.4), d.number_px, 1.5)

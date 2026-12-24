@@ -65,6 +65,16 @@ func _frame(armed: bool) -> void:
 
 
 var _filming := false
+
+
+## HH_CLIP_STAND=1: 범위가 굳으면 그 자리에 서서 맞는다 (맞은 꼴 · 막은 꼴).
+func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
+	if _env("HH_CLIP_STAND", "0") == "1" and e.has_meta(PilsalRange.LOCKED):
+		p.set_move_input(Vector2.ZERO)
+		return
+	super(e, p, c, hand, f)
+
+
 var _boss: Enemy
 var _hero: Player
 var _given := false
