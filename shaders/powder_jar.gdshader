@@ -23,7 +23,7 @@ uniform vec4 fire : source_color = vec4(1.0, 0.68, 0.26, 1.0);
 uniform vec4 ink : source_color = vec4(0.09, 0.05, 0.035, 1.0);
 
 const vec3 EYE = vec3(0.0, 0.83, 0.56);
-const vec3 LIGHT = vec3(-0.502, 0.15, 0.852);
+const vec3 SUN = vec3(-0.502, 0.15, 0.852);
 const float FALL = 1700.0;
 
 varying flat float kind;
@@ -102,7 +102,7 @@ void fragment() {
 		float ang = atan(at.y, at.x);
 		float g = texture(noise_tex, vec2(ang * 0.32, at.z * 0.55)).r;
 		float fine = texture(noise_tex, vec2(ang * 0.9, at.z * 1.7 + 0.3)).r;
-		float lit = max(dot(n, LIGHT), 0.0);
+		float lit = max(dot(n, SUN), 0.0);
 		vec3 c;
 		if (kind < 2.5) {
 			float s = 0.10 + 0.86 * pow(lit, 1.15) + (g - 0.5) * 0.30;
@@ -118,7 +118,7 @@ void fragment() {
 				float twist = sin(ang * 26.0 + at.z * 60.0);
 				c = mix(vec3(0.36, 0.25, 0.14), vec3(0.86, 0.70, 0.46), clamp(0.25 + 0.55 * lit + 0.25 * twist, 0.0, 1.0));
 			} else {  // 유약에 맺힌 빛
-				float gloss = dot(n, normalize(LIGHT + EYE));
+				float gloss = dot(n, normalize(SUN + EYE));
 				c = mix(c, vec3(1.0, 0.94, 0.84), smoothstep(0.945, 0.975, gloss + (g - 0.5) * 0.03) * 0.85);
 			}
 			c = mix(c, glaze_dark.rgb * 0.7, (1.0 - smoothstep(0.0, 0.34, face)) * 0.6);
