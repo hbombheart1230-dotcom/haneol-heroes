@@ -121,7 +121,7 @@ void fragment() {
 			float r1 = 1.0 - 0.26 * h1(mod(k + 1.0, CORNERS) * 4.17 + seed * 23.0);
 			float wedge = TAU / CORNERS;
 			float part = (turn - k) * wedge;
-			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(wedge - part) + r1 * sin(part), 0.01) - length(mid);
+			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
 		} else {
 			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
 			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
