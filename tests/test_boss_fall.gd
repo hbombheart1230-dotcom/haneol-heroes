@@ -17,10 +17,18 @@ func test_beats_in_order_and_inside_the_finale() -> void:
 
 func test_words_stand_away_from_the_bodies() -> void:
 	var d := BossFallData.get_default()
-	var band := BossFallData.clear_y(d.band_ys, [0.45, 0.6])
-	assert_float(band).is_not_equal(0.5)
-	var stamp := BossFallData.clear_y(d.stamp_ys, [0.45, 0.6, band])
-	assert_float(absf(stamp - band)).is_greater(0.1)
+	assert_vector(d.words([0.2, 0.4])).is_equal(d.below)
+	assert_vector(d.words([0.7, 0.85])).is_equal(d.above)
+	for v: Vector2 in [d.below, d.above]:
+		assert_float(absf(v.x - v.y)).is_greater(0.19)  # 띠와 '승리'가 안 겹친다
+
+
+func test_the_element_leaves_and_is_gone() -> void:
+	var d := BossFallData.get_default()
+	assert_float(FrenzyAuraFx.leaving(0.0, d.element_time)).is_equal(0.0)
+	assert_float(FrenzyAuraFx.leaving(d.element_time * 0.4, d.element_time)).is_equal_approx(1.0, 0.01)
+	assert_float(FrenzyAuraFx.leaving(d.element_time, d.element_time)).is_equal(0.0)
+	assert_float(d.end()).is_less(d.full)
 
 
 func test_every_boss_can_kneel_or_fall() -> void:

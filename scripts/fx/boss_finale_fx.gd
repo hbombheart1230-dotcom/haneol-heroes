@@ -28,11 +28,10 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 			bd.flash_time if falls else f.finale_flash_time, ImpactFx.FLASH_FINALE)  # 한지색
 	var stamp := FinaleStamp.play(fb, b.get_viewport().get_canvas_transform() * b.global_position if b else Vector2(-1, -1))  # 큰 북 + 먹 번짐 + 붓글씨 "승리"
 	if stamp and falls:
-		var ys := spots(b)
 		stamp.ink_at = Vector2(-1, -1)
 		stamp.late = bd.word_at - stamp.data.delay + 0.35
 		stamp.hold_k = 0.45
-		stamp.y_at = BossFallData.clear_y(bd.stamp_ys, ys + [BossFallData.clear_y(bd.band_ys, ys)])
+		stamp.y_at = bd.words(spots(b)).y
 	fb.haptic(fb.feel.haptic_finisher_ms * 3, 1.0)  # 길게 한 번 (흔들림 대신 손에)
 
 

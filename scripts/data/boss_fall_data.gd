@@ -12,20 +12,22 @@ const PATH := "res://data/feel/boss_fall.tres"
 ## 쓰러진 몸이 또렷이 보이는 시간, 사라지는 시간.
 @export var rest: float = 0.45
 @export var gone: float = 0.85
-## 빠져나가는 원소: 몸 키의 몫 (불길 높이, 너비), 조각 수 배, 퍼지는 거리(몸 키의 몫), 기꺾은 이만큼만.
-@export var rise: float = 1.55
-@export var wide: float = 0.85
-@export var bits_mult: float = 2.5
-@export var bits_reach: float = 1.15
+## 빠져나가는 원소: 광폭 기운의 솟는 거리 배, 조각 수 배, 퍼지는 거리(몸 키의 몫), 피어 있는 초. 기꺾은 small만큼만.
+@export var tall: float = 1.45
+@export var bits_mult: float = 1.8
+@export var bits_reach: float = 1.1
+@export var element_time: float = 1.35
 @export var small: float = 0.55
-@export var element_time: float = 1.25
+## 숨 멈춤 뒤 제 빠르기로 돌아오는 초, 멈춘 빠르기.
+@export var hush_back: float = 0.3
+@export var hush_scale: float = 0.04
 ## 하얀 화면: 진하기, 시간 (예전 0.7, 2.1).
 @export var flash_alpha: float = 0.28
 @export var flash_time: float = 0.1
-## 글 띠·'승리'가 나오는 때 (사라지기 시작한 뒤), 놓을 수 있는 높이 (화면 몫) — 대장과 영웅에게서 가장 먼 곳.
+## 글 띠·'승리'가 나오는 때 (처치 뒤 초). 높이 (화면 몫, x 띠 · y 승리): 대장과 영웅이 위에 있으면 below, 아래에 있으면 above.
 @export var word_at: float = 1.95
-@export var band_ys: PackedFloat32Array = PackedFloat32Array([0.24, 0.5, 0.78])
-@export var stamp_ys: PackedFloat32Array = PackedFloat32Array([0.4, 0.66, 0.84])
+@export var below: Vector2 = Vector2(0.80, 0.585)
+@export var above: Vector2 = Vector2(0.2, 0.4)
 
 static var _cached: BossFallData
 
@@ -43,15 +45,20 @@ func at(t: float, k: float) -> Vector3:
 	return Vector3(clampf((u - hush) / fall, 0.0, 1.0), clampf((u - out) / gone, 0.0, 1.0), 1.0 if u >= out - 0.12 else 0.0)
 
 
-## 순수: 놓을 수 있는 높이 가운데 피할 것들에게서 가장 먼 곳 (같으면 앞의 것).
-static func clear_y(ys: PackedFloat32Array, avoid: Array) -> float:
-	var best := ys[0] if not ys.is_empty() else 0.34
-	var room := -1.0
-	for y in ys:
+## 처치부터 남은 기운까지 다 걷히는 초.
+func end() -> float:
+	return maxf(hush + fall + rest + gone, hush + fall + rest - 0.12 + element_time + 0.05)
+
+
+## 순수: 글이 설 높이들 — 대장과 영웅(높이들)에서 더 먼 쪽 한 벌.
+func words(bodies: Array) -> Vector2:
+	var best := below
+	var room := -INF
+	for v: Vector2 in [below, above]:
 		var near := INF
-		for a: float in avoid:
-			near = minf(near, absf(a - y))
+		for b: float in bodies:
+			near = minf(near, minf(absf(b - v.x), absf(b - v.y)))
 		if near > room + 0.001:
 			room = near
-			best = y
+			best = v
 	return best

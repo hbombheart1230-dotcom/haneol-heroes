@@ -49,7 +49,7 @@ func _process(_delta: float) -> void:
 		_let_go = true
 		BossRelease.play(enemy, 1.0)
 	_apply(s.x, s.y)
-	if s.y >= 1.0:
+	if (GameTime.now_ms() - _start_ms) / 1000.0 >= BossFallData.get_default().end() * _k:  # 몸이 사라진 뒤 남은 기운까지
 		enemy.queue_free()
 
 

@@ -112,7 +112,7 @@ func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
 	if fall:  # 쓰러진 몸을 다 본 뒤에, 몸과 영웅을 가리지 않는 자리에 (12-24)
 		var bd := BossFallData.get_default()
 		_t = -bd.word_at * fall._k
-		_y_at = BossFallData.clear_y(bd.band_ys, BossFinaleFx.spots(e))
+		_y_at = bd.words(BossFinaleFx.spots(e)).x
 		_len += _t
 
 
