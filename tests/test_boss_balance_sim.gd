@@ -220,7 +220,7 @@ func _check_rhythm(r: Dictionary, label: String, stall: float, bd: EnemyData) ->
 	assert_int(minion_peak(r, bd)).override_failure_message("%s minions %d > cap %d" % [label, minion_peak(r, bd), minion_cap(bd)]).is_less_equal(minion_cap(bd))
 
 
-## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
+## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 이긴 판이면 두 번 전환하고, 막힘이 없다 (길어지는 것은 의도).
 func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
@@ -228,7 +228,7 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 		if boss == "hansan" or boss == "manchuria":
 			continue  # 만주: [시험 기준 변경, 메인 결정 12-17 (a)] 대장 속도 '아주 빠르게' 뒤 같은 씨앗 11이 앞 판에 따라 이김(213.6초)·죽음(137.3초)으로 갈림 — 보고만, 판정은 36씨앗 사람 봇 (대장은 체감, 봇은 이길 수 있나 안전 확인만). 한산: 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
 		var bd := load(BOSSES[boss]) as EnemyData
-		assert_bool(r["won"]).is_true()
-		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
+		if r["won"]:  # 이김은 보고만 (12-25 메인, 위와 같음)
+			assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
 		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, 8.0)).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
 
