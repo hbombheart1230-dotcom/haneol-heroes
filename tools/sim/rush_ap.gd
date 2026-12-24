@@ -12,6 +12,10 @@ static var _seed := 0
 static var _hits := {}
 static var _boss_on := false
 static var _meet_hp := -1
+## 난이도 목록을 쥐고 있는다 (12-24 boss-element): game_autopilot이 켠 all_open을 아무도 안 쥐어 자원이 풀렸다 다시 읽히면서
+## 프로세스 첫 판이 보통으로 돌았다 (어려움 표의 씨앗 셋 가운데 하나). HH_AP_DIFF_HOLD=0이면 예전대로 (고치기 전 보이기용).
+static var _diff_hold: DifficultyList
+static var _diff_got := -1
 
 
 static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
@@ -24,6 +28,10 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	var state := OS.get_environment("HH_AP_STATE") == "1"
 	if not rush and not state:
 		return
+	_diff_got = -1
+	if OS.get_environment("HH_AP_DIFF_HOLD") != "0":
+		_diff_hold = DifficultyList.get_default()
+		_diff_hold.all_open = true
 	HitRecordLog.force = true
 	BossRush.armed = rush
 	_ring_dmg()
@@ -56,6 +64,7 @@ static func _maybe(e: Enemy) -> void:
 		return
 	m.set_meta(&"rush_state_done", true)
 	_boss_on = true
+	_diff_got = e.difficulty_mode
 	BossDmgSlots.start(m, e, _seed)  # 칸별 피해·기술 수 [boss-dmg] (12-22)
 	var pl: Player = m.player
 	if BossRush.on():
@@ -205,3 +214,21 @@ static func _build_of(m: Node) -> String:
 	if OS.get_environment("HH_AP_RUSH_CARDS") != "":
 		row = (row if row != "" else "own") + "+" + OS.get_environment("HH_AP_RUSH_CARDS")
 	return "L%d row=%s %s" % [pr.level, row if row != "" else "own", JSON.stringify(_sorted(pr.stacks))]
+
+
+## 고른 난이도의 단계 (0 보통 · 1 어려움 · 2 지옥).
+static func diff_want() -> int:
+	return DifficultyList.get_default().level_of(GameSettings.difficulty_id)
+
+
+## 순수: 대장이 실제로 받은 난이도가 고른 것과 다르면 그 판은 실패 (WRONGDIFF). 대장을 못 만난 판(got < 0)은 그대로.
+static func verdict(result: String, got: int, want: int) -> String:
+	return "WRONGDIFF" if got >= 0 and got != want else result
+
+
+## 판 끝 결과 (game_autopilot): 난이도를 확인하고, 결과 줄 옆에 실제 난이도를 한 줄로.
+static func checked(result: String, game_seed: int) -> String:
+	var out := verdict(result, _diff_got, diff_want())
+	print("[vs-game] diff seed %d: boss_mode=%d want=%d %s" % [game_seed, _diff_got, diff_want(), "ok" if out == result else "WRONGDIFF (was %s)" % result])
+	return out
+
