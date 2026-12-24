@@ -7,19 +7,20 @@
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-life = 0.85
+life = 0.95
 ; 그늘 끔: 같은 이름의 첫째(가로 타) 예고 때도 준비돼 엉뚱한 원이 어두워진다. 바닥이 이미 어두운 언 땅.
 shade = false
 peak = 1.1
 fill = 0.5
-fly = 0.5
-trail = 0.16
+cool = 0.05
+fly = 0.62
+trail = 0.2
 from = 0.25
-rise = 1.0
-thick = 0.2
+rise = 1.25
+thick = 0.3
 crown = true
 crown_to = 0.8
-fingers = 14.0
-crumble = 0.95
+fingers = 11.0
+crumble = 0.45
 crack = 0.95
 crack_life = 0.6
