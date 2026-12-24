@@ -3,8 +3,11 @@ extends Resource
 ## 얼음에 빠지는 기꺾 그림의 맞춤 값 (모용희, PilsalAnswerData.ice_sink → PilsalIceSink). 그림만 — 판정·기꺾 길이와 상관없다.
 
 @export_group("빠짐")
-## 빠지는 깊이 (그림 키의 몫). 기꺾 자세가 이미 웅크려 0.16이 허리.
+## 빠지는 깊이 (그림 키의 몫). 버티는 자세(pose)에서 물이 골반 뼈에 닿는 값: 허리띠 위(배·가슴·두 팔·어깨·머리)는 늘 물 밖 (사용자 12-24
+## "상반신은 전부 나오게"). 꺼질 때와 솟을 때는 골반이 더 높아 물은 이보다 아래다. 자세를 바꾸면 tools/shots/ice_sink_shot.gd로 다시 잰다.
 @export var depth: float = 0.16
+## 빠진 동안 기꺾 자세를 숙이는 정도 (1 = 다른 기꺾처럼 다 웅크림, 작을수록 상체를 세운다).
+@export var pose: float = 1.0
 ## 꺼지는 초 · 솟는 초 · 솟은 뒤 자국이 사라지는 초.
 @export var drop_time: float = 0.26
 @export var rise_time: float = 0.4
