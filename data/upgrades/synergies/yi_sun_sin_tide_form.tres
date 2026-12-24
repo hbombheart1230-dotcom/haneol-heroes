@@ -20,11 +20,11 @@ wall_stun = 0.5
 wall_shake = 0.12
 trail_tex = ExtResource("4_spray")
 trail_gap = 34.0
-trail_width = 24.0
-trail_life = 0.45
+trail_width = 46.0
+trail_life = 0.8
 splat_tex = ExtResource("5_foam")
-splat_size = 96.0
-splat_life = 0.5
+splat_size = 170.0
+splat_life = 0.7
 ink = Color(0.2, 0.3, 0.5, 0.35)
 
 [sub_resource type="Resource" id="Rule_tide"]
