@@ -7,11 +7,10 @@ extends Node2D
 const SHADER := preload("res://shaders/frog_tongue.gdshader")
 const PALETTE := preload("res://data/vfx/flow/oidang_tongue_palette.tres")
 const N := 19
-const BASE := 36.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
-const NECK := 40.0
-const PAD := 88.0  ## 끝의 넓이
+const BASE := 48.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
+const THIN := 24.0  ## 끝으로 가며 가늘어진 굵기
+const PAD := 84.0  ## 붙은 끝의 넓이
 const REST := 300.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
-const PAD_PART := 0.2  ## 끝이 차지하는 길이의 몫 (px로 PAD 둘레)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
 const SNAP := [150.0, 95.0, 190.0, 120.0, 230.0]  ## 실마다 끊기는 길이 (px)
 
@@ -24,6 +23,7 @@ var _stuck := -1.0  # 붙은 뒤 초 (음수 = 아직)
 var _spot := Vector2.ZERO  # 붙은 바닥 자리
 var _strands: Array = []  # [바닥 자리, 끝의 어느 쪽 (-1~1), 끊긴 뒤 초 (음수 = 이어짐)]
 var _drops: Array = []  # [자리, 빠르기, 크기]
+var _hook := 1.0  # 끝이 말리는 쪽
 var _bulge := 0.0  # 살 덩이가 지나는 자리 (0 뿌리 → 1 끝)
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
@@ -49,7 +49,8 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 	_rope.iterations = 12
 	_rope.pin_tail = true
 	_rope.reset(from, from + (toward - from).normalized() * 12.0, N)
-	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(5.0, 8.0) * (1.0 if VfxRng.f() > 0.5 else -1.0)
+	_hook = 1.0 if VfxRng.f() > 0.5 else -1.0
+	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(5.0, 8.0) * _hook
 	for i in range(2, N - 2):
 		_rope.push(i, side * sin(float(i) / (N - 1) * PI))
 
@@ -159,29 +160,41 @@ func _ropes() -> void:
 			_ribbon(line, wide, Color(0, 0.5, 0, 0.95 * (1.0 - clampf(gone / 0.16, 0.0, 1.0))))
 
 
+## 살: 뿌리에서 끝으로 갈수록 가늘고 끝은 채찍처럼 말린다. 붙으면 그 끝이 젖은 반죽처럼 옆으로 퍼진다.
 func _flesh(far: float) -> void:
 	var fat := thick(far)
-	var flat := exp(-_stuck / SPLAT * 1.6) if _stuck >= 0.0 else 0.0  # 붙은 순간 옆으로 퍼지고 앞뒤로 눌림
-	var pad_px := minf(PAD * lerpf(1.0, 0.62, flat) * lerpf(0.85, 1.0, minf(fat, 1.0)), far * 0.5)
+	var hit := exp(-_stuck / SPLAT * 1.6) if _stuck >= 0.0 else 0.0  # 붙은 순간 가장 납작
+	var wet := 0.55 + 0.45 * hit if _stuck >= 0.0 else 0.0  # 붙어 있는 동안의 넓은 끝
+	var end_px := minf(lerpf(72.0, PAD * lerpf(0.8, 0.62, hit), wet), far * 0.5)
 	var small := lerpf(0.5, 1.0, smoothstep(40.0, 200.0, far))  # 짧게 나온 혀는 전체가 작다 (덩어리로 뭉치지 않게)
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var tone := PackedColorArray()
-	var pts := _rope.points
+	var pts := _soft(_rope.points)
 	var walked := PackedFloat32Array([0.0])
 	for i in range(1, pts.size()):
 		walked.append(walked[i - 1] + pts[i].distance_to(pts[i - 1]))
 	var tight := smoothstep(REST * 0.9, REST * 2.2, far)
-	for i in N + 8:  # 몸 N점 (줄을 따라) + 끝 8점 (촘촘히)
-		var u := (1.0 - pad_px / far) * i / (N - 1.0) if i < N else 1.0 - pad_px / far * (1.0 - (i - N + 1) / 8.0)
-		var r := clampf(1.0 - (1.0 - u) * far / pad_px, 0.0, 1.0)
-		line.append(_along(pts, walked, u))
-		var w := lerpf(BASE, NECK, smoothstep(0.0, 0.55, u)) * fat
-		w += 12.0 * exp(-pow((u - _bulge) / 0.13, 2.0))
-		w = lerpf(w, PAD * lerpf(0.9, 1.12, minf(fat, 1.2) - 0.2) * (1.0 + 0.62 * flat), smoothstep(0.0, 0.7, r))
-		wide.append(w * small * lerpf(0.55, 1.0, smoothstep(0.0, 0.08, u)))
+	var curl := (tip - mouth).orthogonal().normalized() * _hook * 26.0 * small * (1.0 - wet)
+	for i in N + 10:  # 몸 N점 (줄을 따라) + 끝 10점 (촘촘히)
+		var u := (1.0 - end_px / far) * i / (N - 1.0) if i < N else 1.0 - end_px / far * (1.0 - (i - N + 1) / 10.0)
+		var r := clampf(1.0 - (1.0 - u) * far / end_px, 0.0, 1.0)
+		line.append(_along(pts, walked, u) + curl * r * r)
+		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
+		w = lerpf(w, PAD * (1.0 + 0.62 * hit), smoothstep(0.0, 0.75, r) * wet)
+		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
 	_ribbon(line, wide, Color.WHITE, tone)
+
+
+## 줄의 꺾인 데를 편다 (그릴 때만, 두 끝은 그대로).
+static func _soft(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := pts.duplicate()
+	for pass_no in 4:
+		var was := out.duplicate()
+		for i in range(1, out.size() - 1):
+			out[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
+	return out
 
 
 ## 줄을 따라간 길이의 몫 u (0~1) 자리: 점 사이가 고르지 않아도 (빠르게 늘어날 때) 굵기가 제자리에.
