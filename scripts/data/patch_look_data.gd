@@ -14,7 +14,7 @@ extends Resource
 @export_range(0.0, 0.1) var ragged: float = 0.08
 @export var bleed: float = 34.0
 ## 판정 끝의 가는 젖은 선 진하기.
-@export_range(0.0, 1.0) var line: float = 0.55
+@export_range(0.0, 1.0) var line: float = 0.75
 ## 결: 크기(px) · 흐르는 빠르기 · 세기.
 @export var grain_px: float = 120.0
 @export var flow: float = 0.12

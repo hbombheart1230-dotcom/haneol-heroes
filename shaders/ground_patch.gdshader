@@ -135,19 +135,20 @@ void fragment() {
 		bright *= gloss * smoothstep(8.0, 22.0, e);
 	}
 	if (specks > 0.0) {  // 알갱이: 눈·모래의 반짝이는 낟알
-		vec2 id = floor(p / 5.0);
+		vec2 id = floor(p / 8.0);
 		vec2 r = hash2(id);
-		float dot_k = 1.0 - smoothstep(0.7, 1.7, length(p - (id + 0.2 + 0.6 * r.yx) * 5.0));
-		float on = step(1.0 - specks * 0.3, r.x) * dot_k;
+		float dot_k = 1.0 - smoothstep(0.7, 1.7, length(p - (id + 0.12 + 0.76 * hash2(id + 71.0)) * 8.0));
+		float on = step(1.0 - specks * 0.6, r.x) * dot_k;
 		c = mix(c, r.y > 0.45 ? shine_col.rgb : deep_col.rgb, on * 0.8);
 		a = max(a, on * 0.7 * soak);
 	}
 	if (dapple > 0.0) {  // 잎 그늘: 사이로 볕이 든다
-		float hole = smoothstep(0.55, 0.68, vn(p / 17.0 + vec2(sin(t * 0.8) * 0.25, 0.0)) * 0.7 + vn(p / 7.0) * 0.3);
+		vec2 lp = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + vec2(sin(t * 0.8) * 4.0, 0.0);
+		float hole = smoothstep(0.5, 0.78, vn(lp / vec2(34.0, 15.0)) * 0.6 + vn(lp.yx / vec2(27.0, 13.0) + 9.0) * 0.4);
 		a *= 1.0 - dapple * hole;
 	}
 	if (cracks > 0.0) {  // 갈라진 금: 조각의 경계 (얼음은 흰 금, 잉걸은 속이 달아오른 금)
-		vec2 w = p / crack_px + warp * 0.25;
+		vec2 w = p * vec2(1.0, 1.35) / crack_px + warp * 0.8 + (vec2(vn(p / 19.0), vn(p / 19.0 + 40.0)) - 0.5) * 0.22;  // 벌집처럼 고르지 않게
 		vec2 base = floor(w);
 		float d1 = 9.0;
 		float d2 = 9.0;
@@ -162,7 +163,7 @@ void fragment() {
 			}
 		}
 		float gap = (d2 - d1) * crack_px;
-		float keep = smoothstep(0.3, 0.5, vn(p / 38.0 + 5.0));
+		float keep = smoothstep(0.36, 0.58, vn(p / 44.0 + 5.0));
 		float thin = (1.0 - smoothstep(0.8, 2.6 + 1.6 * g2, gap)) * keep * smoothstep(2.0, 12.0, e);
 		float heat = glow * (1.0 - smoothstep(0.0, 13.0, gap)) * (0.6 + 0.4 * sin(t * 2.6 + g1 * 9.0)) * smoothstep(4.0, 20.0, e);
 		c = mix(c, crack_col.rgb, max(thin * cracks, heat * 0.7));
@@ -256,8 +257,8 @@ void fragment() {
 	a = max(a, min(a + band * tide * 0.45, 0.9));
 	// 젖은 끝선: 붓이 눌렸다 들린 굵기, 군데군데 끊긴다 (판정의 끝)
 	float press_k = vn(p * 0.026 + 5.0) * 0.7 + vn(p * 0.09) * 0.3;
-	float wet = mix(0.2, 4.6, smoothstep(0.3, 0.8, press_k));
-	float rim = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 1.8, e)) * smoothstep(0.27, 0.42, press_k) * mix(0.5, 1.0, vn(p * 0.15 + 2.0));
+	float wet = mix(0.7, 5.4, smoothstep(0.3, 0.75, press_k));
+	float rim = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 1.8, e)) * smoothstep(0.24, 0.36, press_k) * mix(0.5, 1.0, vn(p * 0.15 + 2.0));
 	c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), rim * 0.8);
 	a = max(a, rim * line);
 	COLOR = vec4(c, clamp(a, 0.0, 1.0) * smoothstep(-1.2, 0.2, e));

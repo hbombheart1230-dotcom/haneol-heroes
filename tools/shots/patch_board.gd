@@ -64,4 +64,27 @@ func _run() -> void:
 		if f in [7, 66, 104, 160]:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/p_%03d.png" % [a[0], f])
+	# 그리기 수: 장판 없음 · 새 재질 · 예전 (번짐 + 고리)
+	for n in get_nodes_in_group(GroundPatch.GROUP):
+		n.queue_free()
+	var none := await _draws()
+	for old: bool in [false, true]:
+		for i in LIST.size() * 2:
+			var d := GroundPatchData.new()
+			d.look = null if old else load("res://data/vfx/patch/%s.tres" % ["slime", "mud", "ice"][i % 3])
+			d.duration = 9.0
+			d.cap = 99
+			GroundPatch.lay(sp, d, home + Vector2(-480 + 85 * (i % 12), -200 + 300 * (i / 12)), p, self)
+		var with := await _draws()
+		print("PATCH draws old=%s none %d with %d patches %d" % [old, none, LIST.size() * 2, with])
+		for n in get_nodes_in_group(GroundPatch.GROUP):
+			n.queue_free()
+		await _draws()
 	quit()
+
+
+func _draws() -> int:
+	for i in 20:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	return int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
