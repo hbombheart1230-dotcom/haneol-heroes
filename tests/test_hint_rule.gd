@@ -29,26 +29,27 @@ func after_test() -> void:
 	super()
 
 
-## 표 그대로: [난이도, 처음, 글, 필살 답 글, 0초·0.9초·1.2초의 화살촉].
+## 표 그대로: [난이도, 처음, 글, 필살 답 글, 0초·0.45초·0.65초의 화살촉].
 func test_the_table() -> void:
 	for row: Array in [
 		[0, true, true, true, 1.0, 1.0, 1.0], [0, false, true, true, 1.0, 1.0, 1.0],
-		[1, true, true, true, 0.0, 0.0, 1.0], [1, false, false, true, 0.0, 0.0, 1.0],
+		[1, true, true, true, 1.0, 1.0, 1.0], [1, false, false, true, 0.0, 0.0, 1.0],
 		[2, true, true, true, 1.0, 1.0, 1.0], [2, false, false, false, 0.0, 0.0, 0.0]]:
 		var r := HintRule.new(row[0], row[1])
 		var why := str(row)
 		assert_bool(r.word()).override_failure_message(why).is_equal(row[2])
 		assert_bool(r.answer()).override_failure_message(why).is_equal(row[3])
 		for i in 3:
-			assert_float(r.arrow([0.0, 0.9, 1.2][i])).override_failure_message(why).is_equal(row[4 + i])
+			assert_float(r.arrow([0.0, 0.45, 0.65][i])).override_failure_message(why).is_equal(row[4 + i])
 
 
 ## 봇이 화면 없이 묻는 길: 같은 표, 아무것도 적지 않는다.
 func test_a_bot_can_ask_without_a_screen() -> void:
 	var chain := "waegun_commander/TETHER"
 	assert_dict(HintRule.ask(0, chain, 9, 0.0)).is_equal({"word": true, "arrow": 1.0})
-	assert_dict(HintRule.ask(1, chain, 0, 0.5)).is_equal({"word": true, "arrow": 0.0})
-	assert_dict(HintRule.ask(1, chain, 3, 1.5)).is_equal({"word": false, "arrow": 1.0})
+	assert_dict(HintRule.ask(1, chain, 0, 0.0)).is_equal({"word": true, "arrow": 1.0})
+	assert_dict(HintRule.ask(1, chain, 3, 0.35)).is_equal({"word": false, "arrow": 0.0})
+	assert_dict(HintRule.ask(1, chain, 3, 0.45, 0.75)).is_equal({"word": false, "arrow": 1.0})
 	assert_dict(HintRule.ask(2, chain, 0, 0.0)).is_equal({"word": true, "arrow": 1.0})
 	assert_dict(HintRule.ask(2, chain, 1, 9.0)).is_equal({"word": false, "arrow": 0.0})
 	var d := (load(MURONG) as EnemyData).boss_feel.frame.pilsal_answer
@@ -96,6 +97,18 @@ func _end(b: Enemy) -> void:
 	_drop()
 
 
+## 어려움의 기다림: 0.5초와 묶이는 시간의 40% 가운데 짧은 쪽 (오이당 0.75초 → 0.3초).
+func test_a_short_hold_waits_less() -> void:
+	var frog: BossDebuffData = (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frenzy_skill.attack_for(1).debuff
+	var secs := BossDebuffData.at(frog.seconds, 1)
+	assert_float(secs).is_equal_approx(0.75, 0.001)
+	assert_float(HintRule.new(1, false, secs).arrow(0.29)).is_equal(0.0)
+	assert_float(HintRule.new(1, false, secs).arrow(0.41)).is_equal(1.0)
+	assert_float(HintRule.new(1, false, 2.4).arrow(0.49)).is_equal(0.0)
+	assert_float(HintRule.new(1, false, 2.4).arrow(0.61)).is_equal(1.0)
+	assert_float(HintRule.new(2, false, 0.8).arrow(0.7)).is_equal(0.0)
+
+
 ## 진짜로 걸어 본다: 어느 난이도로든 한 번 걸리면 그 뒤로는 본 기술.
 func test_the_chain_teaches_once_then_by_difficulty() -> void:
 	for mode in 3:
@@ -122,12 +135,14 @@ func test_a_wordless_debuff_does_not_use_up_the_first_time() -> void:
 	_end(b)
 
 
-## 어려움의 화살촉: 1초까지 안 보이다 뜨고, 그 전에 풀리면 사라지는 사이에 뜨지 않는다.
+## 어려움에서 이미 본 사슬의 화살촉: 0.5초까지 안 보이다 뜨고, 그 전에 풀리면 사라지는 사이에 뜨지 않는다.
 func test_the_hard_arrow_waits_and_stops_with_the_chain() -> void:
 	for freed: bool in [false, true]:
+		GameSettings.mark_hint_seen("waegun_commander/TETHER")
 		var b := _land(WAKI, 1)
 		var c := _cue()
-		c._process(0.95)
+		assert_float(c.hint.secs).is_equal_approx(1.3, 0.001)
+		c._process(0.45)
 		assert_float(c.hint.arrow(c._held)).is_equal(0.0)
 		if freed:
 			BossDebuff.clear(b)

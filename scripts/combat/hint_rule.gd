@@ -10,11 +10,13 @@ const PILSAL := "PILSAL_"
 
 var mode := 0
 var first := true
+var secs := INF  # 묶이는 시간 (초)
 
 
-func _init(level: int = 0, first_time: bool = true) -> void:
+func _init(level: int = 0, first_time: bool = true, held_for: float = INF) -> void:
 	mode = level
 	first = first_time
+	secs = held_for
 
 
 ## 이 대장의 이 기술(what = 디버프·필살 답의 종류 이름)을 만났다: 처음인지 보고 본 것으로 적는다 (teaches = 알려 줄 글이 있다). 시뮬은 적지 않는다.
@@ -51,15 +53,18 @@ func answer() -> bool:
 ## 걸린 뒤 held초의 화살촉 진하기 (0 = 안 보임).
 func arrow(held: float) -> float:
 	var wait := BossDebuffData.at(DATA.arrow_wait, mode)
+	if first or wait == 0.0:
+		return 1.0
 	if wait < 0.0:
-		return 1.0 if first else 0.0
-	return 1.0 if wait == 0.0 else clampf((held - wait) / DATA.arrow_in, 0.0, 1.0)
+		return 0.0
+	wait = minf(wait, secs * DATA.arrow_wait_part)
+	return clampf((held - wait) / DATA.arrow_in, 0.0, 1.0)
 
 
-## 순수 (봇·시뮬이 화면 없이 묻는 길, 아무것도 적지 않는다): 난이도, id_of의 id, 전에 만난 수(0 = 처음), 걸린 뒤 초
+## 순수 (봇·시뮬이 화면 없이 묻는 길, 아무것도 적지 않는다): 난이도, id_of의 id, 전에 만난 수(0 = 처음), 걸린 뒤 초, 묶이는 시간(초)
 ## → {"word": 글이 뜨나 (필살 id면 푸는 법), "arrow": 화살촉 진하기 0~1}. 필살에는 화살촉이 없다. 화살촉이 있는 디버프인지는 DashCue.count 등 부르는 쪽이 안다.
-static func ask(level: int, id: String, met: int, held: float) -> Dictionary:
-	var r := HintRule.new(level, met <= 0)
+static func ask(level: int, id: String, met: int, held: float, held_for: float = INF) -> Dictionary:
+	var r := HintRule.new(level, met <= 0, held_for)
 	if id.get_slice(SEP, 1).begins_with(PILSAL):
 		return {"word": r.answer(), "arrow": 0.0}
 	return {"word": r.word(), "arrow": r.arrow(held)}

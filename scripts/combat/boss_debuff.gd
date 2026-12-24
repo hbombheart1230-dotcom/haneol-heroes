@@ -259,6 +259,7 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 	if not is_instance_valid(e):
 		return
 	var rule := HintRule.meet(e, HintRule.debuff_id(b), b.word != "")  # 글이 없는 것은 본 것으로 안 친다
+	rule.secs = secs
 	e.set_meta(HINT, rule)
 	if b.word != "" and rule.word():
 		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, b.word_y)

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="HintRuleData" format=3]
 
-; 난이도마다 안내의 양 (사용자 12-24): 보통 = 늘 다, 어려움 = 글은 처음만·화살촉은 1초 뒤, 지옥 = 처음 한 번만.
+; 난이도마다 안내의 양 (사용자 12-24): 보통 = 늘 다, 어려움 = 글은 처음만·화살촉은 0.5초(짧게 묶으면 그 40%) 뒤, 처음이면 바로, 지옥 = 처음 한 번만.
 
 [ext_resource type="Script" path="res://scripts/data/hint_rule_data.gd" id="1_hr"]
 
@@ -8,4 +8,5 @@
 script = ExtResource("1_hr")
 word_first_from = 1
 answer_first_from = 2
-arrow_wait = PackedFloat32Array(0, 1, -1)
+arrow_wait = PackedFloat32Array(0, 0.5, -1)
+arrow_wait_part = 0.4
