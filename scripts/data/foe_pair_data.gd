@@ -24,7 +24,7 @@ extends Resource
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 1.5
 @export_group("보이기")
-@export var call_text: String = "몰아라!"
+@export var call_text: String = "몰아넣어라!"
 @export var break_text: String = "협공이 깨졌다"
 @export var text_px: int = 44
 @export var break_px: int = 56

@@ -100,14 +100,15 @@ func tick(delta: float) -> void:
 					step = Step.AMBUSH
 				else:
 					_rest(data.every)
-			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (맞아 풀림 등)
-				_restore(herder, _was_herd)
-				_rest(data.every * 0.5)
+			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (갑옷이 깨져 풀림 등): 협공이 깨졌다
+				_break(waiter)
 		Step.AMBUSH:
-			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.READY:
+			if waiter.attack.strikes != _strikes:
 				_restore(waiter, _was_wait)
 				done += 1
 				_rest(data.every)
+			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
+				_break(herder)
 	FoePairLook.tick(self, hero)
 
 

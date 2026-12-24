@@ -149,7 +149,8 @@ func test_killing_one_breaks_the_pair() -> void:
 func test_staggering_one_cuts_the_attack_but_keeps_the_pair() -> void:
 	pairs.pair(a, b)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
-	a.stun(1.0)
+	a._stun_left = 1.0  # 갑옷 깨짐 (EnemyHits.on_poise): 멈칫 + 예고 끊김
+	a.attack.cancel()
 	_run(0.05)
 	assert_int(pairs.broken).is_equal(1)
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
