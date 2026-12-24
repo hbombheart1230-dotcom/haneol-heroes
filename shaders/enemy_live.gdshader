@@ -27,13 +27,15 @@ float vnoise(vec2 p) {
 
 varying vec4 v_mod;
 varying vec2 hs_local;  // 맞은 데만 번쩍 (BossHitSpot): 스프라이트 안 자리
+varying float strike_v;
 varying float flash_v;  // vertex()에서 쓰기 전에 선언 (뒤에 두면 'Unknown identifier' 컴파일 실패)
 
 void vertex() {
 	v_mod = COLOR;
 	hs_local = VERTEX;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
-	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	flash_v = fl * (1.0 - step(3.5, COLOR.a)) * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	strike_v = clamp(COLOR.a - 4.0, 0.0, 1.0);  // 치기 직전 빛은 4 + 양 (EnemySprite.STRIKE_BASE)
 	v_mod = vec4(COLOR.rgb, mix(COLOR.a, 1.0, fl));
 }
 
@@ -41,6 +43,9 @@ float lum(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+// 치기 직전 빛 (12-25 안, 지옥): 원래 색을 남기고 물들이고 (strike_mix), 테두리가 그 빛으로 또렷하다. 맞은 번쩍(흰빛)과 갈린다.
+uniform vec4 strike_color : source_color = vec4(1.0, 0.68, 0.24, 1.0);
+uniform float strike_mix = 0.6;
 uniform vec4 rim_color : source_color = vec4(0.4, 0.6, 1.0, 0.9);
 uniform float rim_width = 2.0;
 uniform float body_lift = 0.0;
@@ -168,6 +173,7 @@ void fragment() {
 		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
 	}
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
+	rbody = mix(rbody, strike_color.rgb * (0.45 + 0.9 * lum(rbody)), strike_v * strike_mix);
 	rbody = mix(rbody, hit_color.rgb, hit_spot_amount(hs_local));
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;
@@ -178,10 +184,11 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
 	float rim_a = rim_color.a * mix(1.0, wave, g);
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;
-	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), strike_color.rgb * 1.15, strike_v);
+	fr = max(fr, strike_v);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
-	vec3 ink_rgb = mix(ink_outline_color.rgb, flash_rim.rgb, fr);
+	vec3 ink_rgb = mix(ink_outline_color.rgb, mix(flash_rim.rgb, strike_color.rgb, step(0.001, strike_v)), fr);
 	float ib = ink_band * v_mod.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	COLOR = mix(rim, rcol, ra);

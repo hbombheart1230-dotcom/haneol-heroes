@@ -5,6 +5,7 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+const STRIKE_BASE := 4.0  ## 치기 직전 호박빛의 양도 알파에 (셰이더 strike_v)
 ## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
 ## 순신 기술에 맞으며 예고하는 대장이 흰 실루엣이 되어 예고가 묻히던 것). 보이는 것만, 판정·시간 그대로.
 const TELL_HIT_FLASH := 0.3
@@ -189,6 +190,17 @@ static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
 	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * look(e), rest, fallback)
 
 
+## 지금 그려진 칸의 무기 끝 (적 기준 px). 기록이 없으면 (실시간 3D·기록 없는 동작) 어깨.
+static func tip_now(e: Enemy, dir: Vector2) -> Vector2:
+	var r := e.body_radius * look(e)
+	var shoulder := Vector2(0.0, -r * 1.5) + dir * r * 0.5
+	if e.sprite == null or e.data == null or e.data.sprite_sheet == null or EnemySprite3D.rig_of(e) != null:
+		return shoulder
+	var a := String(e.sprite.animation).rsplit("_", true, 1)
+	var px := e.data.sprite_sheet.tip(a[0], a[1].to_int(), e.sprite.frame) if a.size() == 2 else Vector2.INF
+	return AttackTiming.tip_offset(px, e.data.sprite_offset * look(e), Vector2.ONE * e.data.sprite_scale * look(e), shoulder)
+
+
 ## 맞는 동작을 첫 프레임부터 (개별 멈춤 동안은 이 프레임에 멈춘 채 떤다).
 static func start_hit(e: Enemy) -> void:
 	var sheet := e.data.sprite_sheet
@@ -298,9 +310,10 @@ static func flash_color(e: Enemy) -> Color:
 		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
 	elif striking:  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
+		var ts := TellShowData.get_default()
+		if ts.strike_amber and ts.no_floor(e.difficulty_mode) and e.sprite and e.sprite.material:  # 안: 호박빛 (양은 알파에 실어 셰이더로, 맞은 번쩍과 같은 길)
+			return Color(base, STRIKE_BASE + ts.amber_at(e.attack.strike_left()))
 		c = base * Enemy.ai_data().strike_flash
-		if TellShowData.get_default().no_floor(e.difficulty_mode):  # 안: 맞은 번쩍과 다른 빛 (기본 흰빛 = 그대로)
-			c *= TellShowData.get_default().strike_tint
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c

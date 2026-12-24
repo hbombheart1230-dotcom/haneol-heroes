@@ -180,15 +180,15 @@ static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
 	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))
 
 
-## ⑤ 가: 무기 든 손에서 치는 쪽으로 뻗는 짧은 붓빛 — 먹 밑획 위에 한지빛 한 줄, 끝으로 갈수록 가늘다 (빨강 아님). 치는 순간까지 뻗는다.
+## ⑤ 가: 무기 끝에서 칠 자리로 스르륵 뻗는 가늘고 긴 붓 선 하나 (뿌리 굵고 끝이 뾰족, 호박빛 — 빨강 아님). 칠 때까지 뻗어 무기의 획으로 이어진다.
 static func _tip_stroke(e: Enemy, c: CanvasItem, a: EnemyAttack, ts: TellShowData) -> void:
 	var dir := a.data.tilt_dir(a.aim_dir) if a.data.band_tilt_deg != 0.0 else a.aim_dir.normalized()
 	var k := 1.0 - clampf(a.strike_left() / ts.flash_time, 0.0, 1.0)
-	var r := e.body_radius * EnemySprite.look(e)
-	var from := Vector2(0.0, -r * 0.8) + dir * r * 1.15  # 손 높이, 몸 가장자리 (예고 동안 무기 끝은 뒤로 빠져 있어 치는 쪽과 어긋난다)
-	var reach := ts.tip_length * lerpf(0.35, 1.0, sqrt(k))
-	InkPaint.tail(c, from + dir * reach * 1.06, -dir, reach * 1.1, ts.tip_width * 1.8, Color(Ink.INK, 0.75))  # 꼬리 그림은 뒤쪽이 굵다: 끝에서 거꾸로 깔아 몸 쪽이 굵고 끝이 뾰족하게
-	InkPaint.tail(c, from + dir * reach, -dir, reach, ts.tip_width, Color(ts.tip_color, 0.8 + 0.2 * k))
+	var from := EnemySprite.tip_now(e, dir)
+	var reach := a.data.radius if a.data.kind == EnemyAttackData.Kind.CONE else a.data.length
+	var to := from.lerp(e.to_local(a.aim_origin) + dir * reach * ts.tip_reach, 1.0 - pow(1.0 - k, 2.2))
+	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width * 2.4, Color(Ink.INK, 0.35))  # 꼬리 그림은 뒤가 굵다: 끝 → 뿌리
+	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width * 1.5, Color(ts.tip_color, 0.95))
 
 
 ## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).

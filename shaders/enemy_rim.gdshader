@@ -40,6 +40,10 @@ uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 // 적마다 다른 값은 인스턴스별 shader 변수로 넘기지 않는다: S20(Adreno 650, GLES 3.2)에서 일부 적이 flash_color를
 // 엉뚱하게(순파랑) 읽었다. 재질을 적마다 복제하면 그리기 묶음이 깨진다 (22명에서 호출 +30). 그래서 modulate 알파에 실어 vertex가 푼다.
 varying float flash_v;
+varying float strike_v;
+// 치기 직전 빛 (12-25 안, 지옥): 원래 색을 남기고 물들이고 (strike_mix), 테두리가 그 빛으로 또렷하다. 맞은 번쩍(흰빛)과 갈린다.
+uniform vec4 strike_color : source_color = vec4(1.0, 0.68, 0.24, 1.0);
+uniform float strike_mix = 0.6;
 // 맞은 순간 몸을 덮는 색 (기본 흰색)과 테두리 색 (알파 0이면 테두리는 그대로). HitReactionData.hit_flash_style.
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
@@ -63,7 +67,8 @@ void vertex() {
 	cell_v = VERTEX;
 	node_color = COLOR;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
-	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	flash_v = fl * (1.0 - step(3.5, COLOR.a)) * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	strike_v = clamp(COLOR.a - 4.0, 0.0, 1.0);  // 치기 직전 빛은 4 + 양 (EnemySprite.STRIKE_BASE)
 	node_color = vec4(COLOR.rgb, mix(COLOR.a, 1.0, fl));
 }
 
@@ -139,6 +144,7 @@ void fragment() {
 	body = mix(body, mix(tinted, kept, color_fix), tint_mix * (1.0 - red_keep) * (1.0 - 0.5 * color_fix));
 	body += vec3(1.0, 0.82, 0.6) * warm_fill * color_fix * (1.0 - smoothstep(0.08, 0.45, lb));  // 그림자 검은 구멍 없게
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
+	body = mix(body, strike_color.rgb * (0.45 + 0.9 * dot(body, vec3(0.299, 0.587, 0.114))), strike_v * strike_mix);
 	body = mix(body, hit_color.rgb, hit_spot_amount(cell_v));  // 맞은 데만 번쩍 (BossHitSpot)
 	float g = ghost_color.a;
 	// 칸 안 세로 위치 (0 위, 1 아래): 칸 크기(cell_px)가 있으면 칸 안 자리로 바로 (칸 가운데가 0; 큰 칸 동작도 몸은 가운데 cell_px), 없으면 그림 전체 기준.
@@ -152,11 +158,12 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix * (1.0 - rim_clean));
 	float rim_a = rim_color.a * mix(1.0, wave, g * (1.0 - rim_clean));
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;  // 맞은 순간 테두리 (먹 실루엣 + 인주색 테두리 안)
-	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), strike_color.rgb * 1.15, strike_v);
+	fr = max(fr, strike_v);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * node_color.a);
 	// 먹 테두리가 망령 빛 위 (몸에 붙은 쪽), 맞은 순간엔 번쩍임 테두리 색을 따른다.
-	vec3 ink_rgb = mix(ink_outline_color.rgb, flash_rim.rgb, fr);
+	vec3 ink_rgb = mix(ink_outline_color.rgb, mix(flash_rim.rgb, strike_color.rgb, step(0.001, strike_v)), fr);
 	float ib = ink_band * node_color.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	// 몸 위에 테두리를 깔고 (몸이 있는 곳은 몸이 이긴다)

@@ -1,10 +1,12 @@
 extends SceneTree
-## 지옥의 찌르기·돌진·부채 베기 (12-25 안): 바닥이 안 보이는 공격의 마지막 0.32초를 지금 / 붓빛 / 붓빛+호박빛 번쩍으로 찍고, 맞은 번쩍과 나란히.
+## 지옥의 찌르기·돌진·부채 베기 (12-25 안): 바닥이 안 보이는 공격의 마지막 0.32초를 지금 / 호박빛 / 호박빛+붓 선으로 찍고, 맞은 번쩍과 나란히.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/hell_tip_board.gd -- <출력 폴더> [판 id]
-## 결과: <이름>_<때>.png (이름 = now·tip·tint, 때 = 치기 0.45·0.24·0.06초 전), hit_<이름>.png = 왼쪽 적만 맞은 번쩍.
+## 결과: <이름>_<때>.png (이름 = now·amber·line, 때 = 치기 0.31·0.22·0.12·0.02초 전), hit_<이름>.png = 왼쪽 적만 맞은 번쩍,
+##       crowd_<이름>_<때>.png = 졸병 여섯이 둘러싸고 셋이 치는 장면.
 
 const FOES := ["waegun_soldier", "fg_soldier", "gu_yan_rider"]
-const LOOKS := {"now": [false, Color.WHITE], "tip": [true, Color.WHITE], "tint": [true, Color(1.0, 0.68, 0.28)]}
+const LOOKS := {"now": [false, false], "amber": [false, true], "line": [true, true]}
+const TIMES := [0.31, 0.22, 0.12, 0.02]
 
 
 func _initialize() -> void:
@@ -43,8 +45,8 @@ func _run() -> void:
 		e.attack.late_hold = 0.0
 	for look: String in LOOKS:
 		ts.tip_stroke = LOOKS[look][0]
-		ts.strike_tint = LOOKS[look][1]
-		for left: float in [0.45, 0.24, 0.06]:
+		ts.strike_amber = LOOKS[look][1]
+		for left: float in TIMES:
 			for e in foes:
 				e.attack._timer = left
 			await _shot(foes, "%s/%s_%02d.png" % [out, look, roundi(left * 100)])
@@ -52,6 +54,29 @@ func _run() -> void:
 		foes[0].attack.state = EnemyAttack.State.READY
 		await _shot(foes, "%s/hit_%s.png" % [out, look], true)
 		foes[0].attack.state = EnemyAttack.State.WINDUP
+	for e in foes:
+		e.queue_free()
+	await _wait(0.4)
+	var ring: Array[Enemy] = []
+	for i in 6:
+		var id: String = ["waegun_soldier", "fg_soldier", "waegun_soldier", "myeong_ashigaru", "waegun_soldier", "fg_soldier"][i]
+		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), p.global_position + Vector2.from_angle(TAU * i / 6.0 + 0.3) * 165.0)
+		ring.append(e)
+	await _wait(1.0)
+	for i in 6:
+		ring[i].set_physics_process(false)
+		ring[i].attack.shot_gate = Callable()
+		ring[i].attack.state = EnemyAttack.State.READY
+		if i % 2 == 0:
+			ring[i].attack.begin_windup(ring[i].global_position, p)
+			ring[i].attack.late_hold = 0.0
+	for look: String in LOOKS:
+		ts.tip_stroke = LOOKS[look][0]
+		ts.strike_amber = LOOKS[look][1]
+		for left: float in TIMES:
+			for i in [0, 2, 4]:
+				ring[i].attack._timer = left
+			await _shot(ring, "%s/crowd_%s_%02d.png" % [out, look, roundi(left * 100)])
 	quit()
 
 
@@ -59,7 +84,7 @@ func _shot(foes: Array[Enemy], path: String, hit := false) -> void:
 	for e in foes:
 		if hit and e == foes[0]:
 			e._flash = Feedback.feel_data().flash_time * 0.95
-		EnemySprite.tick(e, true)
+		EnemySprite.tick(e, e.attack.state != EnemyAttack.State.READY)
 		EnemySprite.pose(e, 0.0)
 		e.queue_redraw()
 	await process_frame

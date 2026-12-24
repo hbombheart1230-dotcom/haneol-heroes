@@ -17,8 +17,15 @@ func _attack(kind: int, left: float, mode: int = 2) -> EnemyAttack:
 func test_off_by_default_and_the_flash_keeps_its_colour() -> void:
 	var ts := TellShowData.get_default()
 	assert_bool(ts.tip_stroke).is_false()
-	assert_object(ts.strike_tint).is_equal(Color.WHITE)
+	assert_bool(ts.strike_amber).is_false()
 	assert_bool(ts.tip_on(_attack(EnemyAttackData.Kind.THRUST, 0.1))).is_false()
+
+
+func test_amber_starts_strong_and_settles_at_once() -> void:
+	var ts := TellShowData.get_default()
+	assert_float(ts.amber_at(ts.flash_time)).is_equal_approx(1.0, 0.001)
+	assert_float(ts.amber_at(ts.flash_time - 0.12)).is_less(0.5)
+	assert_float(ts.amber_at(0.0)).is_equal_approx(ts.strike_settle, 0.01)
 
 
 func test_only_floorless_bands_and_fans_during_the_flash() -> void:
