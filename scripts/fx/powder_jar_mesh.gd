@@ -128,7 +128,7 @@ static func fire() -> ArrayMesh:
 	if _fire == null:
 		var all: Array[Color] = []
 		for i in TONGUES:
-			all.append(Color(fposmod((i + VfxRng.range_f(-0.35, 0.35)) / TONGUES, 1.0), VfxRng.range_f(0.15, 1.0) if i % 3 else VfxRng.range_f(0.8, 1.0),
+			all.append(Color(fposmod((i + VfxRng.range_f(-0.35, 0.35)) / TONGUES, 1.0), VfxRng.range_f(0.3, 1.0) if i % 3 else VfxRng.range_f(0.85, 1.0),
 				VfxRng.range_f(0.35, 1.0), VfxRng.range_f(0.6, 1.0)))
 		all.sort_custom(func(x: Color, y: Color) -> bool: return sin(x.r * TAU) < sin(y.r * TAU))
 		var m := _Bag.new()

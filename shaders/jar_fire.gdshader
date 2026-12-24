@@ -20,7 +20,7 @@ varying flat vec4 c0;
 vec2 spot(float q, float k) {
 	float run = 1.0 - exp(-age * 15.0);
 	float back = clamp((age - 0.05) / (life * 0.9), 0.0, 1.0);
-	float far = mix(0.35, 0.97, c0.g);
+	float far = mix(0.45, 0.97, c0.g);
 	float d = mix(far * back * 0.82, far * run, q);
 	float h = c0.b * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run;
 	float sway = sin(q * 5.0 - age * 17.0 + c0.r * 40.0) * 0.045 * q * (0.4 + 2.0 * back);
@@ -36,7 +36,7 @@ void vertex() {
 	vec2 p = spot(s, 1.0);
 	vec2 v = spot(s + 0.03, 1.0) - spot(max(s - 0.03, 0.0), 1.0);
 	vec2 n = length(v) > 0.0001 ? normalize(vec2(-v.y, v.x)) : vec2(0.0);
-	float w = c0.a * 0.17 * pow(max(1.0 - s, 0.0), 0.55) * smoothstep(-0.12, 0.3, s) * (1.0 + 0.5 * smoothstep(0.0, 0.2, age));
+	float w = c0.a * 0.20 * pow(max(1.0 - s, 0.0), 0.55) * smoothstep(-0.12, 0.3, s) * (1.0 + 0.5 * smoothstep(0.0, 0.2, age));
 	VERTEX = p + n * side * w;
 }
 

@@ -17,7 +17,7 @@ const STEP := 1.0 / 60.0
 const WIDE := 11.0
 const CORD := Color(0.93, 0.80, 0.66)
 const FALL := 2400.0
-const LEAN := 0.95  ## 돌 때 입이 기우는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
+const LEAN := 0.62  ## 돌 때 입이 기우는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
 const GLOW := 46.0  ## 심지 불의 반 크기
 
 var d: PowderJarData

@@ -13,7 +13,7 @@ extends Resource
 @export var fuse: float = 170.0  ## 다 안 탄 심지. 남은 길이 = 남은 때
 @export_group("깨진 조각")
 @export var shard_life: float = 1.1
-@export var shard_reach: float = 0.8  ## 판정 반지름의 몫
+@export var shard_reach: float = 0.92  ## 판정 반지름의 몫
 @export_group("불과 연기")
 @export var fire_life: float = 0.5
 @export var smoke_life: float = 0.95
