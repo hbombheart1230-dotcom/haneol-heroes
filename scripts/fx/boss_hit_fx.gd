@@ -8,6 +8,7 @@ const JET := preload("res://shaders/boss_hit_jet.gdshader")
 const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
+const DUST := preload("res://shaders/boss_hit_dust.gdshader")
 const CAP := 40  ## 돌진 길 하나(8) + 양옆 띠 둘(12씩)의 발굽이 함께 살 만큼
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
@@ -176,7 +177,10 @@ func _ready() -> void:
 	if d.dust > 0:
 		_strand = RopeStrand.new()
 		_dust = Node2D.new()
-		_dust.material = RopeStrand.material()
+		var m := ShaderMaterial.new()
+		m.shader = DUST
+		m.set_shader_parameter("noise_tex", InkNoise.texture())
+		_dust.material = m
 		_dust.draw.connect(_draw_dust)
 		_dust.visible = false
 		add_child(_dust)
@@ -215,7 +219,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, late: float = 0.0) -> v
 
 
 ## 먼지: 맞는 순간 가장 밝고 빽빽하게 확 밀려나고, 식으며 넓게 옅어진다. 뭉치마다 밑에 짙은 그늘을 먼저 깔아 밝은 바닥에서도 덩이로 읽힌다
-## (밝은 먼지만 두면 모래 바닥에 묻히고 센 순간이 없었다, 이름 모르는 눈 12-25). 몇 자리가 함께 터져도 그리기 하나 (RopeStrand의 부드러운 뭉치).
+## (밝은 먼지만 두면 모래 바닥에 묻히고 센 순간이 없었다, 이름 모르는 눈 12-25). 몇 자리가 함께 터져도 그리기 하나 (네모는 RopeStrand.puff, 칠은 boss_hit_dust).
 func _draw_dust() -> void:
 	_strand.clear()
 	var p := d.palette
