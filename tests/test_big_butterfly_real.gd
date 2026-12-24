@@ -54,6 +54,9 @@ func test_one_more_bite_makes_a_stronger_butterfly() -> void:
 		var plain: Dictionary = await _fight(boss, {&"critter_more": 3})
 		var more: Dictionary = await _fight(boss, {&"critter_more": 3, &"critter_long": 3})
 		assert_int(int(more["dmg"])).override_failure_message(boss).is_greater(int(plain["dmg"]))
+		var two: Dictionary = await _fight(boss, {&"critter_long": 2})
+		var three: Dictionary = await _fight(boss, {&"critter_long": 3})
+		assert_int(int(three["dmg"])).override_failure_message(boss).is_greater(int(two["dmg"]))  # 마지막 장도 헛패가 아니다
 
 
 ## 모으기가 켜지는 조합이면 (벌레 패 두 장, 한 놈 물기) 몰리기만 하고 끝나지 않는다: 나비가 정말 나온다.
