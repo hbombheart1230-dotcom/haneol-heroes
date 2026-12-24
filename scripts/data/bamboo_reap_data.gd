@@ -23,7 +23,7 @@ extends Resource
 @export var slope: float = 1.1
 @export var leaf_px: float = 40.0
 ## 닿을 때 이는 흙먼지 (진하기 = 알파).
-@export var dust := Color(0.66, 0.6, 0.46, 0.5)
+@export var dust := Color(0.8, 0.75, 0.6, 0.75)
 @export_group("시간 (초)")
 @export var rise: float = 0.2
 ## 낫이 지난 뒤 멈춘 듯한 한 박자.

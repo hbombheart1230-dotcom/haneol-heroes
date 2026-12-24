@@ -106,8 +106,8 @@ void vertex() {
 	} else if (what < 3.5) {  // 달린 잎: 위쪽 마디에서 비스듬히 처진다
 		float turn = (fract(leaf_k * 11.0) * 0.5 + 0.75) * (mod(floor(leaf_k * 11.0), 2.0) < 0.5 ? 1.0 : -1.0) * mix(1.0, 0.3, smoothstep(0.7, 1.0, leaf_k));  // 끝으로 갈수록 위로 모인다
 		vec2 way = vec2(sin(turn * 1.5), cos(turn * 1.5));
-		float size = leaf_px * (0.75 + 0.5 * rnd);
-		vec2 q = vec2(0.0, tall * mix(0.68, 0.99, pow(leaf_k, 0.7))) + way * UV.x * size + vec2(-way.y, way.x) * UV.y * size * 0.21;
+		float size = leaf_px * (0.75 + 0.5 * rnd) * clamp(tall / 190.0, 0.5, 1.0);  // 짧은 대는 잎도 작게 (야자수처럼 보이지 않게)
+		vec2 q = vec2(0.0, tall * mix(0.56, 0.99, pow(leaf_k, 0.75))) + way * UV.x * size + vec2(-way.y, way.x) * UV.y * size * 0.165;
 		q.y -= UV.x * UV.x * size * 0.45;
 		at = top_at(q, dir, t, tall) + vec2(sway * (q.y / tall), sprout);
 		see = grown * (1.0 - smoothstep(lies + rest, lies + rest + fade, t));
@@ -131,9 +131,9 @@ void vertex() {
 	if (what > 4.5) {  // 먼지: 닿는 순간 줄기 가운데와 끝에서 낮게 퍼진다
 		float w = t - lies;
 		float go = 1.0 - exp(-max(w, 0.0) * 9.0);
-		float size = mix(9.0, 27.0, go) * (0.8 + 0.4 * kin);
+		float size = mix(11.0, 32.0, go) * (0.8 + 0.4 * kin);
 		at = vec2(low * slide_px, 0.0) + vec2(dir.x, dir.y * flatten) * (tall - cut_px) * mix(0.35, 1.0, leaf_k) + vec2(0.0, -7.0 * go) + UV * vec2(size, size * 0.62);
-		see = step(0.0, w) * (1.0 - smoothstep(0.04, 0.34, w));
+		see = step(0.0, w) * (1.0 - smoothstep(0.08, 0.42, w));
 	}
 	VERTEX = foot + at;
 }
