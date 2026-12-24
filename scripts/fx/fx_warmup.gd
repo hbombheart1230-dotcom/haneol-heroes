@@ -130,6 +130,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING and not found["flow"].has(BossFlingView.DUST):  # 눌린 발밑 먼지 (27)
 		found["flow"].append(BossFlingView.DUST)
+	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
+		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
