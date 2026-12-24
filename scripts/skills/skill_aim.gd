@@ -31,7 +31,8 @@ static func target(ctx: SkillContext, prefer_attacker: bool = false) -> Enemy:
 			continue
 		if en.health and not en.health.is_alive():
 			continue
-		if AuraTricks.hides(en, from) or not AimView.allows(view, en.global_position):  # 모래바람에 가린 먼 적 (대마도)·화면 밖
+		if AuraTricks.hides(en, from) or not AimView.allows(view, en.global_position) \
+				or AimKeep.skip_hidden(ctx.player, en):  # 모래바람에 가린 먼 적 (대마도)·화면 밖·땅속
 			continue
 		var d2 := from.distance_squared_to(en.global_position)
 		if d2 < best_d2:
@@ -40,8 +41,7 @@ static func target(ctx: SkillContext, prefer_attacker: bool = false) -> Enemy:
 		if prefer_attacker and en.attack and en.attack.is_busy() and d2 < busy_d2:
 			busy_d2 = d2
 			busy = en
-	var kept := AimKeep.skill_target(ctx.player, search)  # 치던 적이 있으면 그 적 (세종 12-23)
-	return busy if busy else (kept if kept else best)
+	return busy if busy else AimKeep.skill_pick(ctx.player, best, search)  # 붙잡은 큰 적·비슷하면 방금 치던 졸병 (세종 12-23, 27.1)
 
 
 ## 떨어질 자리: 겨눈 적 자리 (사거리 상한에서 자름), 적이 없으면 바라보는 방향 기본 거리.
