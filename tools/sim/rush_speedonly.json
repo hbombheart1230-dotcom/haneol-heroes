@@ -1,0 +1,117 @@
+{
+ "sejong/four_garrisons_1443": {
+  "level": 17,
+  "stacks": {
+   "jeong_dmg": 1,
+   "jeong_long": 2,
+   "jeong_quick": 3,
+   "jeong_wide": 1,
+   "letters": 3,
+   "letters_splash": 2,
+   "major_big_dipper": 1,
+   "major_double": 1,
+   "major_shower": 1,
+   "major_stopped": 1,
+   "star_more": 1,
+   "sundial_dmg": 2,
+   "vitality": 2
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ },
+ "sejong/gyeongbokgung_1433": {
+  "level": 16,
+  "stacks": {
+   "jeong_long": 2,
+   "jeong_quick": 1,
+   "jeong_wide": 1,
+   "letters": 3,
+   "letters_splash": 3,
+   "major_big_dipper": 1,
+   "major_double": 1,
+   "major_shower": 1,
+   "major_stopped": 1,
+   "star_more": 1,
+   "sundial_dmg": 3,
+   "sundial_long": 2,
+   "vitality": 1
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ },
+ "sejong/tsushima_1419": {
+  "level": 15,
+  "stacks": {
+   "jeong_dmg": 1,
+   "jeong_long": 2,
+   "jeong_quick": 1,
+   "letters": 3,
+   "letters_splash": 3,
+   "major_big_dipper": 1,
+   "major_double": 1,
+   "major_shower": 1,
+   "major_stopped": 1,
+   "meteor_dmg": 2,
+   "sundial_dmg": 2,
+   "sundial_long": 2
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ },
+ "yi_sun_sin/hansan_1592": {
+  "level": 16,
+  "stacks": {
+   "blade": 3,
+   "counter_power": 3,
+   "counter_window": 1,
+   "haeil_big": 1,
+   "haeryong_deep": 3,
+   "haeryong_finish": 2,
+   "major_follow": 1,
+   "major_ring": 1,
+   "major_trail": 1,
+   "major_triple": 1,
+   "sign_storm": 1,
+   "vitality": 1
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ },
+ "yi_sun_sin/myeongnyang_1597": {
+  "level": 16,
+  "stacks": {
+   "blade": 3,
+   "counter_window": 2,
+   "dash_breath": 1,
+   "haeil_fast": 1,
+   "haeryong_deep": 1,
+   "haeryong_finish": 3,
+   "haeryong_wide": 1,
+   "major_burst": 1,
+   "major_radial": 1,
+   "major_triple": 1,
+   "major_whirl": 1,
+   "pado_long": 1,
+   "sign_storm": 1,
+   "swift": 2,
+   "vitality": 1
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ },
+ "yi_sun_sin/noryang_1598": {
+  "level": 17,
+  "stacks": {
+   "blade": 3,
+   "counter_power": 2,
+   "counter_window": 1,
+   "haeryong_deep": 3,
+   "haeryong_finish": 1,
+   "haeryong_wide": 1,
+   "major_lance": 1,
+   "major_radial": 1,
+   "major_trail": 1,
+   "major_whirl": 1,
+   "pado_more": 2,
+   "sign_storm": 1,
+   "swift": 2,
+   "vitality": 1
+  },
+  "added": "빠른 평타만 3장으로 (고정 패의 다른 패는 그대로 — 장 수가 그만큼 많다)"
+ }
+}

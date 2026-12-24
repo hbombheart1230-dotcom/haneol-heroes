@@ -13,8 +13,8 @@ LINE = re.compile(r"\[vs-(game|sim|simold)\] (\S+) miss (\d+)% seed (\d+): (\w+)
                   r"hp (\d+)/(\d+), taken (\d+), level (\d+), potions (\d+), hops (-?\d+), windups (\d+), offscreen (-?\d+), dashes (\d+)"
                   r"(?:, bog ([\d.]+), walls (\d+))?")
 META = re.compile(r"\| meta (.*)$")
-COND = ("diff", "miss", "human", "view", "speed", "limit", "cards", "build")
-GROUP = ("diff", "miss", "human", "cards")
+COND = ("diff", "miss", "human", "view", "speed", "limit", "cards", "hand", "build")
+GROUP = ("diff", "miss", "human", "cards", "hand")
 
 
 def wilson(k, n, z=1.645):
@@ -81,7 +81,7 @@ def report(rows):
         stage, cond = grp[0], dict(zip(GROUP, grp[1:]))
         mine = {k: v for k, v in rows.items() if k[1] == stage and all(k[3 + COND.index(c)] == cond[c] for c in GROUP)}
         builds = sorted({k[3 + COND.index("build")] for k in mine})
-        out.append("== %s miss %s diff %s human %s cards %s (build %s)" % (stage, cond["miss"], cond["diff"], cond["human"], cond["cards"], ",".join(builds)))
+        out.append("== %s miss %s diff %s human %s cards %s hand %s (build %s)" % (stage, cond["miss"], cond["diff"], cond["human"], cond["cards"], cond["hand"], ",".join(builds)))
         seeds = sorted({k[2] for k in mine})
         for kind in ("game", "sim", "simold"):
             rs = [v for k, v in mine.items() if k[0] == kind]

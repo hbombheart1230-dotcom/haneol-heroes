@@ -10,8 +10,8 @@ const DASH_FROM := 260.0  ## 이보다 멀면 내닫기 (밀려난 뒤 틈에 �
 
 
 ## 답 창이면 가장 가까운 살아 있는 답 물체 쪽으로 움직이고 그것을 돌려준다 (평타 대상으로). 아니면 null.
-static func tick(boss: Enemy, p: Player) -> Enemy:
-	if not ON or boss == null or p == null or not BossPilsalAnswer.answering(boss):
+static func tick(boss: Enemy, p: Player, force := false) -> Enemy:
+	if not (ON or force) or boss == null or p == null or not BossPilsalAnswer.answering(boss):
 		return null
 	var best: Enemy = null
 	var bd := INF
@@ -38,8 +38,8 @@ const FLAG_NOTICE := 0.5
 const SEEN := &"sim_flag_seen"
 
 
-static func flag_tick(boss: Enemy, p: Player) -> Enemy:
-	if not FLAG_ON or boss == null or p == null or not boss.has_meta(BossFrame.PLANTS):
+static func flag_tick(boss: Enemy, p: Player, force := false) -> Enemy:
+	if not (FLAG_ON or force) or boss == null or p == null or not boss.has_meta(BossFrame.PLANTS):
 		return null
 	if p.is_dashing() or (boss.attack and boss.attack.state == EnemyAttack.State.WINDUP):
 		return null
