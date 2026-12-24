@@ -53,7 +53,7 @@ static func _land(ref: WeakRef, dmg: int, sure := false) -> void:
 			if dmg > 0 and not p.is_invulnerable():
 				deal(e, p, dmg)
 		else:
-			BigBeatCueView.dodged(e)
+			PilsalResult.dodged(e, p)
 	PilsalRange.clear(e)
 
 

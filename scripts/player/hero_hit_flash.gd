@@ -5,6 +5,8 @@ extends RefCounted
 
 static var fake_ms := -1  # 시험용 시계 (찍기 도구가 프레임마다 올린다, -1 = 실제 시각)
 
+static var _white_until := -1000000  # 필살: 멈춘 동안 내내 희다
+
 var _start_ms := -1000000
 var _bound: Player
 var _last := Vector2(-1.0, -1.0)
@@ -41,6 +43,11 @@ static func amounts(t: float, d: HeroHitFlashData = null) -> Vector2:
 	return Vector2(0.0, d.ink_amount * (1.0 - u))
 
 
+## seconds(실제 초) 동안 흰 실루엣 그대로 (PilsalResult: 세상이 멈춘 동안).
+static func hold_white(seconds: float) -> void:
+	_white_until = now() + int(seconds * 1000.0)
+
+
 ## 한 틱: 맞은 신호를 한 번 이어 두고, 지금 몫을 재질에 쓴다 (같은 값은 다시 쓰지 않는다).
 func tick(p: Player, sprite: CanvasItem) -> void:
 	if p == null or sprite == null:
@@ -52,6 +59,8 @@ func tick(p: Player, sprite: CanvasItem) -> void:
 	if mat == null:
 		return
 	var a := amounts((now() - _start_ms) / 1000.0) if drives(sprite) else Vector2.ZERO
+	if now() < _white_until and drives(sprite):
+		a = Vector2(1.0, 0.0)
 	if a != _last:
 		_last = a
 		mat.set_shader_parameter("hit_white", a.x)

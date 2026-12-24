@@ -37,11 +37,28 @@ func test_flame_stands_up_from_its_line() -> void:
 		assert_float((x * Vector2(0.5, 0) - x * Vector2(0.5, 1)).y).is_less(0.0)
 
 
-func test_every_boss_has_its_own_colour() -> void:
-	var p := PilsalResult.palette(null)
-	assert_float(p.body.a).is_equal(1.0)
+func test_every_boss_has_its_own_bits() -> void:
+	var d := PilsalHitLookData.get_default()
+	assert_int(d.bosses.size()).is_equal(12)
+	for id: String in d.bosses:
+		var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_str(String(ed.id)).is_equal(id)
+		assert_int(int(d.look(ed.id)["n"])).is_between(4, 16)
+	assert_float(d.fly_time + d.down_time).is_less_equal(0.6)  # 그 뒤 바로 조작
+	assert_float(PilsalResult.palette(null).body.a).is_equal(1.0)
 
 
-func test_block_is_counted_and_only_big_word_stands() -> void:
+func test_block_word_is_not_doubled() -> void:
 	assert_int(PilsalResult.guards(null)).is_equal(0)
 	assert_bool(GuardStroke.small_word).is_true()
+
+
+func test_big_loss_stays_on_the_bar_before_it_drops() -> void:
+	var v := HpViewState.new()
+	v.tick(0.016, 100, 100)
+	HpViewState.hold_chunk(10.0)
+	v.tick(0.1, 60, 100)
+	assert_float(v.shown).is_equal(1.0)
+	HpViewState.hold_chunk(-1.0)
+	v.tick(0.1, 60, 100)
+	assert_float(v.shown).is_less(1.0)

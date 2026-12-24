@@ -1,32 +1,73 @@
 class_name PilsalResult
 extends RefCounted
 ## 필살 마지막 타의 끝을 한 곳에서 (모든 대장 공통, 12-24 사용자 "뭐에 맞는지도, 맞는 건지 마는 건지 모르겠네"):
-##   맞음 = 그 대장 원소에 휩싸여 튕겨 나감 + 짧은 멈칫 + 화면 가장자리 원소 빛 + 큰 피해 숫자 + 묵직한 소리.
-##   막음 = 큰 붓 방패가 앞에 서서 갈라짐 + 큰 "막았다" + 멈칫. (피함은 BigBeatCueView.dodged의 "피했다")
-## BossPilsalAnswer.forced · PilsalLateBlow가 타격 결과로 부른다. 판정·피해는 그대로, 넘어지는 꼴만 (눌려 누움 → 날아감, 못 움직이는 시간은 비슷: 1.35 → 1.25초).
+##   맞음 = 멈춤과 흰 실루엣 → 크게 날아가 구름 + 화면이 그쪽으로 밀림 → 몸에 원소가 남음 → 가장자리 조임 · 큰 숫자 · 체력 뭉텅이. 낮은 북.
+##   막음 = 큰 붓 방패가 앞에서 갈라짐 + "막았다" + 반걸음. 돌 소리.   피함 = "피했다" + 스쳐 가는 바람 한 줄기.
+## BossPilsalAnswer.forced · PilsalLateBlow가 타격 결과로 부른다. 판정·피해는 그대로. 값은 PilsalHitLookData.
 
-const FLING := &"pilsal_result_fling"  # 우두머리 meta: 이 예고의 타는 날린다 (windup_serial)
-const STOP := 0.16
-const STOP_BLOCK := 0.1
-const NUMBER_PX := 104
-const BURN := 0.8
+const TOOK := &"pilsal_result_took"  # 우두머리 meta: 이 예고의 타는 몸의 제어를 여기서 끝냈다 (windup_serial)
 const WORD := Color(0.98, 0.95, 0.86)
 const PLAIN := Color(0.86, 0.84, 0.78)
 
 
-## 친 뒤: hit = 피해가 들어갔나, lost = 줄어든 체력, blocked = 막기가 깨졌나.
+## 친 뒤: hit = 피해가 들어갔나, lost = 줄어든 체력, blocked = 막기가 깨졌나. 쓰러지는 타면 패배 연출이 맡는다.
 static func show(e: Enemy, p: Player, hit: bool, lost: int, blocked: bool) -> void:
-	if e == null or p == null:
+	if e == null or p == null or p.is_dead() or not (hit or blocked):
 		return
-	if hit and e.attack:
-		e.set_meta(FLING, e.attack.windup_serial)
+	var d := PilsalHitLookData.get_default()
+	var away := (p.global_position - e.global_position).normalized()
+	if away == Vector2.ZERO:
+		away = -p.facing
+	if hit:
+		_throw(e, p, away, d)
+	else:
+		p.apply_recoil(away * d.block_push, 0.12)
 	var fb := Feedback.instance
 	if GameTime.clock.is_valid() or fb == null or fb.fx == null or not p.is_inside_tree():
 		return
 	if hit:
-		_hit(e, p, lost, fb)
-	elif blocked:
-		_blocked(p, fb)
+		_hit(e, p, lost, away, fb, d)
+	else:
+		_blocked(p, fb, d)
+
+
+## 날아가 구른다 (0.6초, 그 뒤 바로 조작). 안 밀리는 영웅은 뒤로 미끄러지며 무릎을 꿇는다.
+static func _throw(e: Enemy, p: Player, away: Vector2, d: PilsalHitLookData) -> void:
+	if e.attack:
+		e.set_meta(TOOK, e.attack.windup_serial)
+	p._glide_left = 0.0
+	p._walk_vel = Vector2.ZERO
+	p.cc_guard.stop_pull()
+	p.hinder.blast.stop()
+	if p.swing_braced() or (p.hero and p.hero.hurt_poise):
+		p.hurt_beat.style = HeroBlow.Style.SLAM
+		p.hurt_beat.look_dir = away
+		p.hurt_beat.flinch_k = 1.6
+		p.hurt_beat.count += 1
+		p.apply_recoil(away * d.skid_px, d.skid_time)
+		return
+	p._recoil_left = 0.0
+	var kd := HeroKnockData.get_default().duplicate() as HeroKnockData
+	kd.fly_px = d.fly_px
+	kd.fly_time = d.fly_time
+	kd.down_time = d.down_time
+	kd.rise_invuln = 0.0
+	p.knock.start(HeroKnockData.Knock.FLY, away, kd)
+	p.knock.hit_ids[e.get_instance_id()] = true
+
+
+## 피했다: 지금의 글 + 필살이 스쳐 가는 바람 한 줄기.
+static func dodged(e: Enemy, p: Player) -> void:
+	BigBeatCueView.dodged(e)
+	var fb := Feedback.instance
+	if GameTime.clock.is_valid() or fb == null or fb.fx == null or p == null or e == null:
+		return
+	var along := (p.global_position - e.global_position).normalized().orthogonal()
+	if along.x < 0.0:
+		along = -along
+	var at := p.global_position + Vector2(0, -46)
+	fb.fx.add_brush(InkPaint.STROKE, at, along, 460.0, 20.0, 0.34, Color(WORD, 0.85))
+	fb.play(&"evade", 0.0, 0.75)
 
 
 ## 막기 수를 재 둔다 (치기 앞) → 줄었으면 막은 것.
@@ -35,12 +76,12 @@ static func guards(p: Player) -> int:
 	return g.remaining() if g else 0
 
 
-## 이 타는 눌려 눕는 대신 날아간다 (HeroKnockRun.try_start). 한 번 읽으면 지운다.
-static func take_fling(e: Enemy) -> bool:
-	if e == null or e.attack == null or not e.has_meta(FLING):
+## 이 타의 제어(밀치기·눌림)는 이미 여기서 했나 (EnemyActions.control이 덮지 않게). 한 번 읽으면 지운다.
+static func took(e: Enemy) -> bool:
+	if e == null or e.attack == null or not e.has_meta(TOOK):
 		return false
-	var mine := int(e.get_meta(FLING)) == e.attack.windup_serial
-	e.remove_meta(FLING)
+	var mine := int(e.get_meta(TOOK)) == e.attack.windup_serial
+	e.remove_meta(TOOK)
 	return mine
 
 
@@ -63,39 +104,59 @@ static func palette(e: Enemy) -> FlowPaletteData:
 	return out
 
 
-static func _hit(e: Enemy, p: Player, lost: int, fb: Feedback) -> void:
-	var pal := palette(e)
-	var up := Vector2(0, -44)
+## 그 대장의 조각 (자료 표).
+static func bits(e: Enemy, pal: FlowPaletteData, life: float) -> FlowBurstData:
+	var l := PilsalHitLookData.get_default().look(e.data.id if e and e.data else &"")
 	var b := FlowBurstData.new()
 	b.palette = pal
-	b.shards = 5
-	b.sparks = 3
-	b.shard_px = Vector2(6, 12)
+	b.fire = false
+	b.shards = int(l.get("n", 10))
+	b.sparks = 3 if float(l.get("flame", 0.0)) > 0.0 else 0
+	b.shard_px = l.get("px", Vector2(6, 14))
+	b.gravity = float(l.get("drop", 900.0))
+	b.up = l.get("up", Vector2(180, 340))
+	b.reach = l.get("reach", Vector2(0.3, 0.9))
 	b.shard_color = pal.body
-	b.shard_edge = pal.core
+	b.shard_edge = pal.hot
 	b.shard_dark = pal.ink
-	b.smoke_a = 0.35
-	b.smoke_time = 0.4
-	var out := (p.global_position - e.global_position).normalized()
-	var fx := FlowBurstFx.play(fb.fx, b, p.global_position + up, out if out != Vector2.ZERO else Vector2.DOWN, 92.0)
-	if fx:
-		fx.z_index = 19  # 몸 위, 맞음 섬광(20) 아래
-	var fire := FlowTongue.make(p, pal, BURN, 0.05)  # 날아가는 몸에 붙어 간다
-	fire.lay(Vector2(-46, 6), Vector2(46, 6), 118.0)
-	fire.z_index = 7
-	fb.fx.add_label(p.global_position + Vector2(0, -120), "-%d" % lost, pal.core.lerp(Color.WHITE, 0.35), NUMBER_PX, 1.4)
-	HurtVignette.tint_all(p.get_tree(), Color(pal.body, 1.0), 2.0)
-	fb.play(&"thud", 0.0, 0.6)
-	fb.play(&"gugak_big", 0.0, 0.75)
-	fb.add_trauma(fb.feel.poise_trauma * 1.6)
+	b.spread = PI
+	b.smoke_time = 0.1
+	b.shard_life = life
+	return b
+
+
+static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d: PilsalHitLookData) -> void:
+	var pal := palette(e)
+	var chest := Vector2(0, -46)
+	if SkillCaster.hit_stop_on_for(p.get_tree(), p):  # 1: 세상이 멈추고 영웅만 희다
+		GameTime.stop_world(p.get_tree(), d.stop, 0.02, 0.0, true, 0.0, &"pilsal_hit")
+	HeroHitFlash.hold_white(d.stop)
+	fb.kick(away, d.kick_px)  # 2: 맞은 쪽으로 한 번
+	fb.add_trauma(d.trauma, away)
+	var out := FlowBurstFx.play(fb.fx, bits(e, pal, 0.8), p.global_position + chest, away, 150.0)
+	if out:
+		out.z_index = 19  # 몸 위, 맞음 섬광(20) 아래
+	var cling := FlowBurstFx.play(p, bits(e, pal, d.cling), p.global_position + chest, -away, 62.0)  # 3: 몸에 남는 원소 (같이 날아간다)
+	if cling:
+		cling.z_index = 7
+	var tall := float(PilsalHitLookData.get_default().look(e.data.id).get("flame", 0.0))
+	if tall > 0.0:
+		var fire := FlowTongue.make(p, pal, d.cling + d.stop, 0.03)
+		fire.lay(Vector2(-46, 6), Vector2(46, 6), tall)
+		fire.z_index = 7
+	HurtVignette.tint_all(p.get_tree(), Color(pal.body.lerp(pal.core, 0.5), 1.0), d.edge_mult)  # 4
+	fb.fx.add_label(p.global_position + Vector2(0, -120), "-%d" % lost, pal.core.lerp(Color.WHITE, 0.4), d.number_px, 1.5)
+	HpViewState.hold_chunk(d.chunk_time)
+	fb.play(&"thud", 0.0, 0.55)
+	fb.play(&"gugak_big", 0.0, 0.7)
+	fb.haptic(d.haptic_ms, d.haptic_amp)
+
+
+static func _blocked(p: Player, fb: Feedback, d: PilsalHitLookData) -> void:
 	if SkillCaster.hit_stop_on_for(p.get_tree(), p):
-		GameTime.stop_world(p.get_tree(), STOP, 0.05, 0.0, true, 0.0, &"pilsal_hit")
-
-
-static func _blocked(p: Player, fb: Feedback) -> void:
+		GameTime.stop_world(p.get_tree(), d.block_stop, 0.05, 0.0, true, 0.0, &"pilsal_block")
 	PilsalShieldBreak.play(p, PlayerGuard.hit_side(p))
-	fb.fx.add_label(p.global_position + Vector2(0, -120), GuardStrokeData.get_default().word, WORD, NUMBER_PX, 1.4)
-	fb.play(&"gugak_big", 0.0, 1.15)
-	fb.add_trauma(fb.feel.poise_trauma)
-	if SkillCaster.hit_stop_on_for(p.get_tree(), p):
-		GameTime.stop_world(p.get_tree(), STOP_BLOCK, 0.05, 0.0, true, 0.0, &"pilsal_block")
+	fb.fx.add_label(p.global_position + Vector2(0, -120), GuardStrokeData.get_default().word, WORD, d.number_px, 1.4)
+	fb.play(&"gugak_pyeon", 0.0, 0.8)  # 맞음의 낮은 북과 다르게: 돌 소리
+	fb.play(&"confirm_big", 0.0, 0.8)
+	fb.add_trauma(d.trauma * 0.5)

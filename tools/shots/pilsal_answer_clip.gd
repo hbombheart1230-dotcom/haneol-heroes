@@ -22,6 +22,7 @@ func _run() -> void:
 
 
 func _shot() -> void:
+	HeroHitFlash.fake_ms = roundi(_n * 1000.0 / 60.0)  # 흰 실루엣은 찍힌 틀의 시각으로 (러너가 느려도)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_folder, _n])
 	_times.store_line("%d f %d" % [roundi(_n * 1000.0 / 60.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])

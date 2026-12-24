@@ -347,7 +347,7 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 	if player == null or player.is_dead():
 		return EnemyAttack.Result.MISSED
 	if e and not sure and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
-		BigBeatCueView.dodged(e)
+		PilsalResult.dodged(e, player)
 		PilsalRange.clear(e)
 		return EnemyAttack.Result.EVADED
 	if e:
