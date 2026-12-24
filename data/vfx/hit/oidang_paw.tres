@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ElementStrokeData" format=3]
 
-; 오이당 앞발 후려치기 (30): 침과 같던 풀 터짐 대신, 손바닥이 둥근 자리를 쓸고 간 길에 진흙 붓 한 획 (BossElementFx.swipe). 있는 흙 획 그림에 세 색: 색은 oidang_mud_palette와 한 벌.
+; 오이당 앞발 후려치기 (30): 침과 같던 풀 터짐 대신, 손바닥이 둥근 자리를 쓸고 간 길에 진흙 붓 한 획 (BossElementFx.swipe). 있는 흙 획 그림을 진흙빛으로: 색은 oidang_mud_palette와 맞춤.
 ; 엔진 결(FlowRibbonFx)로도 해 봤으나 열 가지 모두 나무널·쇠그릇으로 읽혀 버림.
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_stroke.png" id="t_earth"]
@@ -8,16 +8,14 @@
 [resource]
 script = ExtResource("1_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.52, 0.39, 0.22, 1)
-rim_color = Color(0.09, 0.06, 0.03, 1)
-light_color = Color(0.76, 0.62, 0.4, 1)
-width_px = 128.0
+width_px = 84.0
+tint = Color(0.66, 0.5, 0.31, 1)
 radius_k = 1.0
 fit_edge = true
 edge_arc = true
 under_bodies = true
-tail_w = 0.6
-tip_w = 0.45
+tail_w = 0.45
+tip_w = 0.5
 start_k = 0.35
 draw_on = 0.2
 hold = 0.16

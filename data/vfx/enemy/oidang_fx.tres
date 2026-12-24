@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/vfx/hit/oidang_stomp.tres" id="hit_stomp"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_land_mud.tres" id="v_land"]
 [ext_resource type="Resource" path="res://data/vfx/hit/oidang_paw.tres" id="hit_paw"]
+[ext_resource type="Resource" path="res://data/vfx/hit/oidang_paw_clods.tres" id="hit_clods"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -45,6 +46,7 @@ element = ExtResource("element")
 windup = Array[ExtResource("2_vfx")]([SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet")])
 hits = {
 "앞발 후려치기": ExtResource("hit_paw"),
+"앞발 후려치기+": ExtResource("hit_clods"),
 "끈끈이 침": ExtResource("hit_spit"),
 "giant_stomp": ExtResource("hit_stomp"),
 ExtResource("v_land"): ExtResource("hit_land")

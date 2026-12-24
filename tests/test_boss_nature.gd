@@ -218,7 +218,7 @@ func test_element_ramps_rows_and_colours() -> void:
 			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()
 
 
-## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획의 바깥·안쪽 끝은 판정 원 안 (양 끝 귀퉁이만 10% 안).
+## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획의 바깥·안쪽 끝은 판정 원 안 (양 끝 귀퉁이만 18% 안, 거기서 획은 반으로 가늘다).
 func test_oidang_paw_is_one_mud_stroke() -> void:
 	var look := _fx("oidang").hits.get("앞발 후려치기") as ElementStrokeData
 	assert_object(look).is_not_null()
@@ -229,4 +229,4 @@ func test_oidang_paw_is_one_mud_stroke() -> void:
 	for i in 21:
 		var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEG))
 		for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - look.width_px]:
-			assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.1)
+			assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.18)

@@ -57,7 +57,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var f := Feedback.instance
 	if h == null or f == null or f.fx == null:
 		return false
-	if h is ElementStrokeData and a.kind == EnemyAttackData.Kind.SLAM:  # 손바닥이 둥근 자리를 쓸고 간 한 획 (오이당 앞발)
+	if h is ElementStrokeData and a.kind == EnemyAttackData.Kind.SLAM:  # 손바닥이 둥근 자리를 쓸고 간 한 획 (오이당 앞발). "기술 이름+"에 걸린 것은 획과 같이 튄다
+		play(found(fx, BossElementFx.move_id(a) + "+") as BossHitData, e.attack.target_point, a.radius, 0.0, e)
 		return BossElementFx.swipe(e, a, h)
 	if h is ElementStrokeData:  # 무기가 지나간 길 한 획 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0
