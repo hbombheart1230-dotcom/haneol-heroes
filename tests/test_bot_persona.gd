@@ -18,6 +18,7 @@ func test_same_index_is_the_same_person_and_in_range() -> void:
 
 func test_names() -> void:
 	assert_int(BotPersona.index_of("persona:7")).is_equal(7)
+	assert_int(BotPersona.index_of("persona7")).is_equal(7)
 	assert_int(BotPersona.index_of("persona:24")).is_equal(-1)
 	assert_int(BotPersona.index_of("human")).is_equal(-1)
 	assert_bool(BotProfile.has("persona:0")).is_true()
@@ -95,7 +96,7 @@ func test_branch_hand_sticks_to_its_branch() -> void:
 
 
 func test_version() -> void:
-	assert_int(BotFloorSee.VER % 100).is_equal(12 if OS.get_environment("HH_BOT").begins_with("persona:") else 11)
+	assert_int(BotFloorSee.VER % 100).is_equal(12 if OS.get_environment("HH_BOT").begins_with("persona") else 11)
 
 
 func test_heal_by_wave() -> void:
@@ -106,3 +107,12 @@ func test_heal_by_wave() -> void:
 	t.wave = "w4"
 	t._on_healed(null, 0, 2, 0, 1.0, 2)
 	assert_str(t.heal_line("game", "x", 0.0, 11)).contains('"w3": 12').contains('"w4": 2')
+
+
+func test_cards_frozen_from_a_wave() -> void:
+	assert_bool(BotCardPick.frozen("w5", "")).is_false()
+	assert_bool(BotCardPick.frozen("w4", "5")).is_false()
+	assert_bool(BotCardPick.frozen("w5", "5")).is_true()
+	assert_bool(BotCardPick.frozen("w6", "5")).is_true()
+	assert_bool(BotCardPick.frozen("boss", "5")).is_true()
+	assert_bool(BotCardPick.frozen("", "5")).is_false()

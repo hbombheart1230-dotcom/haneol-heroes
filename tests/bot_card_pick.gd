@@ -32,7 +32,10 @@ static func branch_index(choices: Array, want: StringName) -> int:
 
 
 ## 고르기 한 번. r = 그 판의 사전 (판마다 새로 — 첫 고르기에서 셈을 0으로, [vs-cards] strategy 칸을 이 손으로).
-static func pick(sc: SealChoice, r: Dictionary) -> void:
+static func pick(sc: SealChoice, r: Dictionary, wave: String = "") -> void:
+	if frozen(wave, OS.get_environment("HH_BOT_CARDS_STOP")):
+		blank(sc, r)
+		return
 	if not r.has("_card_n"):
 		r["_card_n"] = 0
 		(r.get("_meta", {}) as Dictionary)["cards"] = mode() + ("+" + OS.get_environment("HH_BUILD") if OS.get_environment("HH_BUILD") != "" else "")
@@ -43,6 +46,24 @@ static func pick(sc: SealChoice, r: Dictionary) -> void:
 	r["_card_n"] = int(r["_card_n"]) + 1
 	VsTally.note_cards(r, sc.choices, i)
 	sc.pick(i)
+
+
+## 순수: 패를 묶었나 — HH_BOT_CARDS_STOP=<n>이면 n번째 물결부터 (대장전 포함) 고르기가 빈 패가 된다 (물결 앞 상태로 묶어 패 몫을 재는 짝 런, 12-24 메인).
+static func frozen(wave: String, stop: String) -> bool:
+	if not stop.is_valid_int():
+		return false
+	return wave == "boss" or (wave.begins_with("w") and wave.substr(1).is_valid_int() and int(wave.substr(1)) >= int(stop))
+
+
+## 빈 패를 고른 것으로 친다: 게임의 고르기 흐름(경지 몫 쓰기·다음 고르기)은 그대로 돌고 값은 아무것도 안 바뀐다. 경지 오름 회복은 건드리지 않는다.
+static func blank(sc: SealChoice, r: Dictionary) -> void:
+	var u := UpgradeDef.new()
+	u.id = &"bot_blank"
+	var was_major := sc.major
+	r["blank"] = int(r.get("blank", 0)) + 1
+	(r.get("_meta", {}) as Dictionary)["cards"] = mode() + "+stop" + OS.get_environment("HH_BOT_CARDS_STOP")
+	sc.close()
+	sc.chosen.emit(u, was_major)
 
 
 static func choose(choices: Array, how: String, serial: int) -> int:
