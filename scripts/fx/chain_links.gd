@@ -23,7 +23,8 @@ var _hit_left := 0.0
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
-static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vector2) -> ChainLinks:
+## ground = 그늘을 바닥 층 (몸들 뒤)으로: 부모가 몸들의 부모에서 맨 앞 자식이어야 한다 (12-24, 그늘이 대장 몸 위에 겹쳐 까만 고리로 보이던 것).
+static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vector2, ground: bool = false) -> ChainLinks:
 	var c := ChainLinks.new()
 	c.d = data
 	c.show_behind_parent = true
@@ -43,6 +44,9 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 		if i == 0:
 			mi.position = drop
 			mi.modulate = shadow
+			if ground:
+				mi.z_as_relative = false
+				mi.z_index = 0
 		c.add_child(mi)
 	parent.add_child(c)
 	return c
