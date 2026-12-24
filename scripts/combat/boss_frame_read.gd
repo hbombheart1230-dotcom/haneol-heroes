@@ -34,9 +34,10 @@ static func aim(e: Enemy) -> void:
 	a._was_inside = a.contains(p.global_position)
 
 
-## 공정한 이어치기 타는 보통에서 내닫기를 읽혀도 예고가 그대로 (겨눔은 AttackTrack·EnemyLeap이 따라간다). 어려움부터는 읽는다.
+## 공정한 이어치기 타는 보통에서 내닫기를 읽혀도 예고가 그대로 (겨눔은 AttackTrack·EnemyLeap이 따라간다). 어려움부터는 읽는다 —
+## 다만 그 난이도에서 '봐도 못 피하는 것'이라 예고를 늘려 둔 타 (AttackLevelData.windup_by_level, 12-25)는 도로 줄이지 않는다.
 static func keeps_tell(d: EnemyAttackData, mode: int) -> bool:
-	return d.fair_link and mode == 0
+	return (d.fair_link and mode == 0) or (d.level_up != null and AttackLevelData.secs(d.level_up.windup_by_level, mode, 0.0) > 0.0)
 
 
 ## 늦은 다시 겨눔 (필살 마지막 칼, BossPilsalDodge.tick): 영웅 지금 자리로 방향·자리를 다시 잡고, 그 전에 빠져나간 회피는 무른다

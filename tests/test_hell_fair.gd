@@ -47,6 +47,45 @@ func test_only_hell_gets_the_longer_times() -> void:
 	assert_int(_find(BossLevels.apply(CHAIN, 2), func(a: EnemyAttackData) -> bool: return a.resource_name == "chain_cut2").size()).is_greater_equal(1)
 
 
+## 늘려 둔 예고는 '내닫기 읽기'가 도로 줄이지 않는다 (독립 검토: 내닫은 뒤의 이어치기는 0.45초가 되어 늘린 뜻이 없었다). 다른 이어치기는 그대로 읽는다.
+func test_reading_a_dash_does_not_take_the_time_back() -> void:
+	var reap: EnemyAttackData = _find(BossLevels.apply(MANTIS, 2), func(a: EnemyAttackData) -> bool: return a.move_name == "대숲 낫질" and a.damage == 22)[0]
+	assert_bool(BossFrameRead.keeps_tell(reap, 2)).is_true()
+	assert_bool(BossFrameRead.keeps_tell(reap, 1)).is_false()
+	assert_bool(BossFrameRead.keeps_tell(EnemyAttackData.new(), 2)).is_false()
+
+
+## 광폭 새 기술 (지옥에만 나오는 같은 뛰기)은 BossLevels를 안 지나니 자료에 바로 적는다.
+func test_the_frenzy_leap_matches() -> void:
+	assert_str(FileAccess.get_file_as_string("res://data/enemies/frenzy_skill/oidang.tres")).contains("leap_lock = 0.55")
+
+
+## 진짜로 멎는 때와 같은 때: 그림자가 마지막으로 움직인 틱에 딱.
+func test_the_click_is_when_the_shadow_really_stops() -> void:
+	var e := _enemy(0, _leap())
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.set_physics_process(false)
+	e.target = p
+	p.global_position = Vector2(600, 0)
+	EnemyLeap.start(e)
+	e.attack._timer = 1.0
+	var moved := -1
+	var clicked := -1
+	for i in 50:
+		var was := e.global_position
+		EnemyLeap.tick(e, 0.02)
+		LockCue.tick(e)
+		if e.global_position != was:
+			moved = i
+		if clicked < 0 and LockCue.since(e) >= 0.0:
+			clicked = i
+		e.attack._timer -= 0.02
+		e.attack.age += 0.02
+	assert_int(moved).is_greater(5)
+	assert_int(clicked).is_equal(moved + 1)
+
+
 ## 게임이 대장 자료를 만드는 길은 고른 난이도를 넘긴다: 똑똑함 단계 (3장 어려움 = 4)를 넘기면 어려움도 지옥 값이 된다.
 func test_the_game_passes_the_picked_difficulty() -> void:
 	assert_str(FileAccess.get_file_as_string("res://scripts/game/stage_apply.gd")).contains("BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))")

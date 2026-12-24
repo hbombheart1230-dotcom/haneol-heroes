@@ -6,8 +6,8 @@ extends RefCounted
 
 ## [예고 번호, 굳은 때 (EnemyAttack.age)]
 const META := &"lock_cue"
-## 있는 소리에서: 0.03초짜리 짧은 딱 (세종 해시계 째깍보다 낮고 크게).
-const SFX := &"dial_tick"
+## 있는 소리에서: 0.03초짜리 짧은 딱. 세종 해시계 째깍과 같은 음원이지만 이름을 따로 둔다 (서로 간격·목소리 수로 지우지 않게), 더 낮고 크게.
+const SFX := &"lock_click"
 const PITCH := 0.72
 const DB := 9.0
 ## 따라오는 동안 점의 크기, 굳는 순간 가장 조여든 크기, 조여드는 시간(초).
