@@ -77,7 +77,7 @@ func test_oshiwake_single_pictures() -> void:
 	assert_int(cut.piece_count + cut.stack.layers.size() + s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
 	var gong := 0
 	for a: EnemyAttackData in (load("res://data/enemies/silla_relief_chief.tres") as EnemyData).patterns:
-		if a.move_name in ["칼 베기", "징 울림 물결"]:
+		if a.move_name == "징 울림 물결":  # 칼 베기는 12-24부터 가로 띠 (부채 그림 손질 밖)
 			assert_object(ArtTrim.trims(fx, a)).override_failure_message(a.move_name).is_not_null()
 			assert_bool(BossElementFx.no_mark(fx, a)).override_failure_message(a.move_name).is_true()
 			assert_bool(ArtTrim.strokeless(s, a)).is_true()

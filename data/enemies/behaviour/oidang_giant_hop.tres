@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_beh")
 style = 1
-hop_interval = 1.6
+hop_interval = 1.9
 hop_distance = 170.0
-hop_time = 0.55
+hop_time = 0.42
 hop_height = 60.0
 hop_swerve_deg = 25.0
 hop_stop = 200.0

@@ -15,6 +15,7 @@ entrance_melee_count = 10
 entrance_mid_slot = 0
 frenzy_mid_slot = 1
 harass_damage_mult = 0.5
+fall_back_time = 2.0
 melee_cap = 20
 melee_mix = ExtResource("3_beetle")
 melee_mix_every = 4

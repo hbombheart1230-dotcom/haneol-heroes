@@ -53,7 +53,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	var f := Feedback.instance
 	var band := own_band(fx, d)
 	if band != null and f != null and f.fx != null:
-		return ElementStrokeFx.band(f.fx, band, origin, e.attack.aim_dir, d.length, d.width) != null
+		var ax := d.long_axis(origin, e.attack.aim_dir)
+		return ElementStrokeFx.band(f.fx, band, ax[0], (ax[1] as Vector2) - (ax[0] as Vector2), (ax[0] as Vector2).distance_to(ax[1]), float(ax[2])) != null
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:
