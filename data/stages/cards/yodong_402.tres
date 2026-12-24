@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://cf7idnw2vfi6"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/yodong_402.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "후연 천왕 · 모용희"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/yodong_402.tres"
+song_path = "res://data/songs/v05_yodong.tres"
+id = &"yodong_402"
+year_label = "405년"
+title = "요동 후연"
+subtitle = "말발굽 소리가 다시 울린다"
+hero_hint = "광개토"
+card_art = ExtResource("art")
+boss = SubResource("boss")

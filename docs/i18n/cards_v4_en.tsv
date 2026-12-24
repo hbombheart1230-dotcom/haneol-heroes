@@ -1,0 +1,86 @@
+# 새 패 (feat/cards-v4 e9af0e8f1) 영어 고칠 것. 합친 뒤: python tools/i18n/apply_en.py docs/i18n/cards_v4_en.tsv
+# 큰 까닭: 기술 이름이 새 줄에서만 달랐다 (Gale Slash·Wave Strike·Myeongnyang → Blade Gale·Tide Strike·Roaring Strait), "one more time"·"gets wider" 되풀이 → 짧은 동사로.
+글자가 25% 더 자주 친다	Letters strike 25% faster
+글자 고리가 20% 넓어진다	Ring grows 20% wider
+성좌진 · 거듭 반짝임	Constellation · Second Gleam
+별빛 줄이 한 번 더 반짝이며 친다	Star lines flare and strike again
+빠른 충전	Quick Charge
+별자리를 다 그으면\n별마다 한꺼번에 터진다	Finish the constellation\nand every star explodes at once
+느려진 적이 0.8초 완전히 멈춘다	Slowed foes freeze solid for 0.8s
+유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다	Each meteor leaves 3 small stars\nthat circle you for 4s, striking foes
+작은 별이 하나 더 떨어져 다시 친다	A smaller star falls right after
+떨어지는 자리가 25% 넓어진다	Impact area +25%
+별빛 줄이 30% 굵어진다	Star lines +30% wider
+기 모으는 시간 -16%	Charge time -16%
+적이 0.5초 더 오래 느려진다	Foes stay slowed 0.5s longer
+느려진 적이 0.25초 완전히 멈춘다	Slowed foes freeze for 0.25s
+기본 공격 속도 +12%	Basic attack speed +12%
+정음진 · 되울림	True Sounds · Echo
+글자에 맞은 자리에 획이 한 번 더 그어져\n작게 치고 졸병을 밀어낸다	Each strike is written once more:\na lighter hit that shoves grunts back
+성좌진 · 거듭 별자리	Constellation · Redrawn Sky
+별자리를 처음부터 한 번 더 긋는다	Draws the whole constellation twice
+해시계 · 거듭 쓸기	Sundial · Second Sweep
+바늘이 한 바퀴 더 돌며\n모두 다시 친다	The shadow sweeps around again,\nstriking all foes once more
+거듭 반짝임	Gleams
+글자 %s	Letters %s
+되울림 +%s	Echoes +%s
+도는 별 %s	Orbiting stars %s
+별자리 +%s	Constellations +%s
+한 바퀴 +%s	Sweeps +%s
+땅이 더 넓게 울린다	The quake spreads wider
+한 번 더 울린다	The ground shakes twice
+벼락이 한 번 더 친다	Lightning strikes twice
+벼락 길이 더 넓어진다	A wider lightning path
+벼락이 셋 더 떨어진다	Three more bolts fall
+맞은 자리에 한 번 더 튄다	Every strike sparks once more
+빠른 기 모으기	Quick Charge
+기를 더 빨리 모은다	Charge up faster
+한 번 더 내리찍는다	Slam down once more
+반격 기회	Opening
+피한 뒤 되받아칠 시간이 길어진다	More time to Counter after a dodge
+기본 공격이 더 빨라진다	Faster basic attacks
+정복자의 일격 · 넓은 내리찍기	Conqueror's Blow · Wide Slam
+더 넓게 내리찍는다	The slam hits a wider area
+잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)	The same ground quakes again\na moment later (70% damage)
+벼락이 친 길에 2.5초 동안\n작은 벼락이 계속 떨어진다	Small bolts keep raining\non your path for 2.5s
+벼락이 옆 적 둘에게 튄다	Bolts leap to two nearby foes
+내리찍은 자리에 3초 동안\n천둥이 친다	Thunder hammers the slam spot\nfor 3s
+길을 따라 벼락 다섯이\n차례로 떨어진다	Five bolts crash down in turn\nalong your path
+땅이 네 갈래로 길게 갈라져\n그 위의 적을 친다	The earth cracks four ways,\nhitting foes along the cracks
+낙뢰 · 한 기둥	Thunderfall · One Pillar
+다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다	At full charge, every bolt joins into\none pillar that strikes a foe 4 times
+정복자의 일격 · 되찍기	Conqueror's Blow · Second Slam
+잠시 뒤 같은 자리를\n한 번 더 내리찍는다 (피해 70%)	Slams the same spot again\na moment later (70% damage)
+벌레가 한 마리 더 나온다	+1 insect joins the swarm
+벌레가 한 입 더 문다	Insects bite once more
+먹이 1초 더 남는다	Ink lasts 1s longer
+먹이 더 넓게 번진다	Ink spreads wider
+화폭이 더 넓게 펼쳐진다	The scroll unfurls wider
+매화 · 넓은 꽃	Plum · Full Bloom
+꽃이 더 넓게 핀다	The blossom opens wider
+가둔 적을 세 번 더 조인다	Crushes trapped foes 3 more times
+먹이 사라질 때\n한 번 크게 터진다	The ink explodes\nas it fades
+꽃잎이 3초 동안 남아\n계속 친다	Petals hang for 3s\nand keep cutting
+먹 방울 넷이 튀어\n떨어진 자리에도 번진다	Four drops leap from the ink\nand bloom where they land
+풀벌레 · 한 놈 물기	Swarm · Single Prey
+벌레가 모두 한 적만 물고\n두 입 더 문다	The whole swarm goes for one foe,\nwith 2 extra bites each
+화폭 · 긴 가둠	Scroll · Long Hold
+적을 화폭 안에 굳혀\n1초 더 가둔다	Foes in the scroll are held fast\nfor 1s longer
+매화 · 꽃잎 튐	Plum · Leaping Petals
+맞은 적에게서 꽃잎 둘이 튀어\n옆 적을 친다	Two petals leap from each foe hit\nand strike others nearby
+해시계 · 남는 그늘	Sundial · Lingering Shade
+바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다	Its shadow lingers for 2.5s,\nslowing foes who step in
+칼바람이 세 번 더 벤다	Blade Gale cuts 3 more times
+파도격 · 굵은 물길	Tide Strike · Broad Wake
+물길 두께 +15%	Wake width +15%
+칼바람 베는 폭 +10%	Blade Gale width +10%
+충전 시간 -16%	Charge time -16%
+반격 범위 +8%\n검기가 10% 더 멀리	Counter range +8%\nSword waves fly 10% farther
+울돌목 · 거듭 칼	Roaring Strait · Second Blade
+반격이 한 번 더 벤다	Your Counter cuts once more
+파도격 · 물살	Tide Strike · Undertow
+맞은 졸병이 미끄러져\n다른 적과 부딪힌다	Grunts you hit slide\nand crash into other foes
+# 세종 가지 (feat/cards-v4-sejong)
+바늘이 한 바퀴 더 돌며\n작게 또 친다	The shadow sweeps around again\nfor smaller hits
+다 모아 놓으면 큰 벼락 자리에\n번개가 세 번 더 친다	At full charge, lightning strikes\nthe big bolt's mark 3 more times
+적을 1초 더 가둔다	Traps foes 1s longer

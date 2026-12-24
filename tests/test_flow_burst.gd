@@ -41,7 +41,7 @@ func test_who_uses_the_samples() -> void:
 		var s := load("res://data/vfx/element/" + f.trim_suffix(".remap")) as BossElementSet
 		if s:
 			n += s.bursts.size() + int(s.cone_flow != null)
-	assert_int(n).is_equal(3)  # 소다 쓸기, 섞은 항아리, 연막 낙하 착지 흙먼지 (12-24) (갈다합 도끼는 지금 그림을 손질, test_art_trim)
+	assert_int(n).is_equal(4)  # 구루시마 획(29), 소다 쓸기, 섞은 항아리, 연막 낙하 착지 흙먼지 (12-24) (갈다합 도끼는 지금 그림을 손질, test_art_trim)
 	assert_object((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow).is_null()
 	assert_object((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts["화약 항아리"]).is_same(load("res://data/vfx/flow/soda_jar_mix.tres"))
 

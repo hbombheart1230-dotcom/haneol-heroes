@@ -149,6 +149,7 @@ func test_gear_button_opens_screen() -> void:
 
 
 func test_story_off_skips_prologue_and_hero_story() -> void:
+	GameSettings.tutorial_seen_heroes = PackedStringArray(["yi_sun_sin"])  # 조작 안내를 본 사람 (맨 처음 싸움은 목록 없이: test_first_ten)
 	GameSettings.story_enabled = false
 	GameSettings.title_seen = false
 	GameSettings.opening_seen = true

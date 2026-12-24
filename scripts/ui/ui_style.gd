@@ -26,8 +26,19 @@ const SEAL_INK := Color(0.14, 0.11, 0.09)
 const SEAL := Color(0.75, 0.14, 0.1)
 
 
+## 화면을 가득 채워 따라가게 (_ready에서 부름). 트리 안에서 앵커만 바꾸면 지금 크기(0)가 남아, 판 중에 화면 크기가 바뀌면
+## (폴드 접고 펴기) 크기가 '새 폭 - 옛 폭'이 되어 단추가 화면 밖으로 나갔다 (12-24 메뉴 훑기). 시험이 크기를 미리 정했으면 그대로 둔다.
+static func fill(c: Control) -> void:
+	if c.size.x > 0.0:
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	else:
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
 ## 옻칠 판: 어두운 바탕 + 금박 겹테두리 + 네 모서리 장식.
 static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color = GOLD) -> void:
+	if UiProbe.on:
+		UiProbe.box(c, r)
 	c.draw_rect(r, fill)
 	c.draw_rect(r, border, false, 3.0)
 	c.draw_rect(r.grow(-7.0), Color(border, 0.45), false, 1.5)
@@ -42,6 +53,8 @@ static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color 
 
 ## 금박 단추. pressed면 한지·청자 켬 모양 (빨강은 적 예고 몫, 12-16). 단추 글자는 훈민정음풍 본문 글꼴 (사용자 결정, 제목만 붓글씨).
 static func button(c: CanvasItem, r: Rect2, label: String, px: int = 38, pressed: bool = false) -> void:
+	if UiProbe.on:
+		UiProbe.box(c, r, "button")
 	state_panel(c, r, pressed, GOLD)
 	var size := int(px * 0.85)
 	state_text(c, r.position + Vector2(0, r.size.y * 0.5 + size * 0.36), label, size, pressed, GOLD, r.size.x)
@@ -70,6 +83,8 @@ static func state_text(c: CanvasItem, pos: Vector2, s: String, px: int, on: bool
 static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, col: Color, width: float = -1.0,
 		outline: Color = Color(0, 0, 0, 0.75), outline_px: int = 6) -> void:
 	s = Loc.t(s)
+	if UiProbe.on:
+		UiProbe.text(c, font, pos, s, px, width, col.a)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
 	if outline_px > 0:
 		c.draw_string_outline(font, pos, s, align, width, px, outline_px, Color(outline, outline.a * col.a))

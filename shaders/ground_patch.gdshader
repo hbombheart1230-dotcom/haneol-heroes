@@ -6,6 +6,7 @@ shader_type canvas_item;
 uniform vec4 spot[16];  // 자리 xy · 반지름 · 씨
 uniform vec4 life[16];  // 퍼짐 0~1 · 마름 0~1
 uniform int count = 0;
+uniform int lod = 0;  // 재는 용도: 1 붓결 끔 · 2 + 거품·풀 끔 · 3 + 잔 잡음 끔
 uniform vec4 deep_col : source_color = vec4(0.12, 0.2, 0.08, 1.0);
 uniform vec4 body_col : source_color = vec4(0.3, 0.45, 0.18, 1.0);
 uniform vec4 light_col : source_color = vec4(0.6, 0.72, 0.35, 1.0);
@@ -104,7 +105,7 @@ void fragment() {
 	vec2 q = p * vec2(1.0, 1.0) / grain_px;
 	vec2 warp = vec2(vn(q * 2.4 + vec2(t * flow, 3.0)), vn(q * 2.4 + vec2(7.0, -t * flow))) - 0.5;
 	float g1 = vn(q * vec2(3.2 / stretch, 4.6) + warp * 2.6 + vec2(t * flow * 0.5, 0.0));
-	float g2 = vn(q * vec2(13.0 / stretch, 15.0) - warp * 3.0) * 0.65 + vn(q * vec2(31.0 / stretch, 33.0)) * 0.35;
+	float g2 = lod >= 3 ? 0.5 : vn(q * vec2(13.0 / stretch, 15.0) - warp * 3.0) * 0.65 + vn(q * vec2(31.0 / stretch, 33.0)) * 0.35;
 	float pool = clamp(0.5 + ((g1 * 0.7 + g2 * 0.3) - 0.5) * 2.0 * grain, 0.0, 1.0);  // 물감이 고인 데
 	vec3 c = mix(light_col.rgb, body_col.rgb, smoothstep(0.05, 0.5, pool));
 	c = mix(c, deep_col.rgb, smoothstep(0.5, 1.0, pool));
@@ -116,7 +117,7 @@ void fragment() {
 		c = mix(c, shine_col.rgb * vec3(0.72, 0.9, 1.0), s * sky);
 		a = max(a, s * sky * 0.75 * soak);
 	}
-	if (gloss > 0.0) {  // 빛: 흐르는 짧은 붓결 (자리마다 하나, 장판 하나에 두셋)
+	if (gloss > 0.0 && e > 8.0 && lod < 1) {  // e<=8이면 아래 곱(smoothstep 8..22)이 0이라 같은 그림  // 빛: 흐르는 짧은 붓결 (자리마다 하나, 장판 하나에 두셋)
 		vec2 cell = vec2(118.0, 96.0);
 		vec2 base = floor(p / cell);
 		for (int i = 0; i < 4; i++) {
@@ -127,8 +128,14 @@ void fragment() {
 			float tip = -0.18 - 0.22 * r.y;
 			vec2 d = mat2(vec2(cos(tip), sin(tip)), vec2(-sin(tip), cos(tip))) * (p - at);
 			float s = d.x / (18.0 + 20.0 * r.y);
+			if (abs(s) > 1.0) {
+				continue;  // 붓결 밖: 아래 곱(step)이 0이라 같은 그림
+			}
 			float y = d.y + 4.0 * s * s + 2.0 * sin(s * 3.0 + t * 1.3 + r.x * 9.0);
 			float w = (1.4 + 2.6 * r.x) * (1.0 - s * s) * (1.0 - 0.45 * s);
+			if (abs(y) >= w + 0.8) {
+				continue;  // 붓결 굵기 밖: smoothstep이 1이라 곱이 0
+			}
 			float hair = smoothstep(0.22, 0.6, vn(vec2(d.x * 0.05 - t * 0.5, y * 0.7 + r.y * 40.0)));
 			bright += step(abs(s), 1.0) * (1.0 - smoothstep(w - 0.6, w + 0.8, abs(y))) * hair * (0.6 + 0.4 * sin(t * 0.9 + r.x * 20.0));
 		}
@@ -147,7 +154,7 @@ void fragment() {
 		float hole = smoothstep(0.5, 0.78, vn(lp / vec2(34.0, 15.0)) * 0.6 + vn(lp.yx / vec2(27.0, 13.0) + 9.0) * 0.4);
 		a *= 1.0 - dapple * hole;
 	}
-	if (cracks > 0.0) {  // 갈라진 금: 조각의 경계 (얼음은 흰 금, 잉걸은 속이 달아오른 금)
+	if (cracks > 0.0 && e > 2.0) {  // e<=2면 금·열기 둘 다 0  // 갈라진 금: 조각의 경계 (얼음은 흰 금, 잉걸은 속이 달아오른 금)
 		vec2 w = p * vec2(1.0, 1.35) / crack_px + warp * 0.8 + (vec2(vn(p / 19.0), vn(p / 19.0 + 40.0)) - 0.5) * 0.22;  // 벌집처럼 고르지 않게
 		vec2 base = floor(w);
 		float d1 = 9.0;
@@ -170,7 +177,7 @@ void fragment() {
 		c += crack_col.rgb * thin * glow * 0.35;
 		a = max(a, max(thin * cracks * 0.9, heat * 0.8));
 	}
-	if (bubbles > 0.0) {
+	if (bubbles > 0.0 && e > 8.0 && lod < 2) {  // e<=8이면 room=0
 		float cell = bubble_px * mix(3.6, 2.1, foam);
 		vec2 base = floor(p / cell);
 		for (int i = 0; i < 4; i++) {
@@ -193,7 +200,7 @@ void fragment() {
 			bright += step(0.0, burst) * (1.0 - burst) * exp(-pow((d - bubble_px * (0.6 + 0.6 * burst)) / 1.6, 2.0)) * room * 0.5;
 		}
 	}
-	if (ripples > 0.0) {
+	if (ripples > 0.0 && e > 3.0) {  // e<=3이면 물결 0
 		float cell = 130.0;
 		vec2 base = floor(p / cell);
 		for (int i = 0; i < 4; i++) {
@@ -227,7 +234,7 @@ void fragment() {
 		a = max(a, drops * 0.9);
 	}
 	// 개구리밥: 둥근 잎에 쐐기 하나, 물결에 살짝 떠다닌다
-	if (weeds > 0.0) {
+	if (weeds > 0.0 && e > 6.0 && lod < 2) {  // e<=6이면 잎 0
 		vec2 drift = vec2(sin(t * 0.7 + p.y * 0.02), cos(t * 0.6 + p.x * 0.02)) * 2.0;
 		vec2 w = mat2(vec2(0.82, 0.57), vec2(-0.57, 0.82)) * (p + drift) / 19.0;
 		vec2 base = floor(w);

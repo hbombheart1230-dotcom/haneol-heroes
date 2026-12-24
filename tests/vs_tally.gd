@@ -20,6 +20,8 @@ var dashes := 0
 var taken := 0
 var over := 0
 var healed := 0
+var heal_by := {}
+var heals := VsHealLog.new()  # 회복 한 건마다 (출처·그때 체력)
 ## 화면 크기 출처 (EnemySpawner.view_half). 없거나 카메라가 없으면 offscreen은 미측정 (-1).
 var spawner: EnemySpawner
 var _unmeasured := 0
@@ -62,6 +64,7 @@ func tick(list: Array, p: Player) -> void:
 		_p = p
 		p.health.damaged.connect(_on_damaged)  # 무거운 맞음(take)·가벼운 맞음(light) 모두 — applied = 실제로 깎인 몫
 		p.health.healed.connect(_on_healed)
+		heals.bind(p)
 		_wall0 = Time.get_ticks_msec()
 	now = float(clock.call()) if clock.is_valid() else now + 1.0 / 60.0
 	if wave != "" and not wave_at.has(wave):
@@ -131,6 +134,8 @@ func record_damage(dealt: int, applied: int) -> int:
 
 func _on_healed(_ent: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
 	healed += applied
+	heal_by[wave] = int(heal_by.get(wave, 0)) + applied  # 물결별 회복 (12-24 메인)
+	heals.note(now, wave, applied)
 
 
 ## 맞음 하나 (Health.damaged): applied = 실제로 깎인 몫, 넘친 몫 = 들어온 피해 − applied.
@@ -183,6 +188,11 @@ func boss_line(kind: String, stage: String, miss: float, s: int) -> String:
 		roundi(miss * 100.0), s, b_threats, b_boss_threats, b_hits, b_taken, b_start_hp, b_min_hp]
 
 
+## 물결별 회복 합: [vs-heal] 줄 (물결을 깬 숨 고르기·경지 오름·탕약 모두 — 그 물결 이름이 걸려 있던 동안 채운 몫).
+func heal_line(kind: String, stage: String, miss: float, s: int) -> String:
+	return "[vs-heal] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, str(heal_by)]
+
+
 ## 물결이 시작된 시각: [vs-waves] 줄 (게임·시뮬 같은 식).
 func waves_line(kind: String, stage: String, miss: float, s: int) -> String:
 	var parts: Array = []
@@ -207,9 +217,9 @@ static func meta(kind: String, miss: float, r: Dictionary) -> String:
 	var m: Dictionary = r.get("_meta", {})
 	var env := func(k: String) -> String: return OS.get_environment(k) if OS.get_environment(k) != "" else "-"
 	var build: String = OS.get_environment("GITHUB_SHA") if OS.get_environment("GITHUB_SHA") != "" else env.call("HH_BUILD")
-	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s" % [String(build).left(12),
+	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s hand=%s" % [String(build).left(12),
 		env.call("GITHUB_RUN_ID"), m.get("mode", kind), m.get("diff", env.call("HH_AP_DIFFICULTY")), str(miss), m.get("human", env.call("HH_HUMAN")),
-		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first")]
+		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first"), env.call("HH_BOT")]
 
 
 func write(r: Dictionary) -> void:
@@ -248,6 +258,6 @@ static func cards_line(kind: String, stage: String, miss: float, s: int, r: Dict
 ## 결과 줄 뒤에 붙는 줄들 (게임 판): hits·waves·cards·kills·boss·death (빈 줄은 뺀다).
 func report_lines(kind: String, stage: String, miss: float, s: int, r: Dictionary) -> String:
 	var k60 := "[vs-kills] %s %s miss %d%% seed %d: k60 %d" % [kind, stage, roundi(miss * 100.0), s, int(r.get("kills60", -1))]
-	var all := [hits_line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
+	var all := [hits_line(kind, stage, miss, s), heal_line(kind, stage, miss, s), heals.line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
 		boss_line(kind, stage, miss, s), death_line(kind, stage, miss, s)]
 	return "\n".join(all.filter(func(x: String) -> bool: return x != ""))

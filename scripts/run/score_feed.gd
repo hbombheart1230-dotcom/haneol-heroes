@@ -51,7 +51,7 @@ func kill(e: Enemy, stage_mult: float) -> int:
 	var form := e.formation.data.xp_mult if e.formation and e.formation.data else 1.0  # 대형 구성원 몫 (FormationData.xp_mult)
 	var raw := e.data.xp * stage_mult * form * (table.kill_mult if table else 1.0)
 	var v := roundi(raw)
-	if form < 1.0:  # 대형 구성원: 소수를 쌓아 정수만큼 준다 (나머지는 다음 구성원으로)
+	if form < 1.0 or stage_mult < 1.0:  # 대형 구성원·끝없는 싸움의 낮춘 몫: 소수를 쌓아 정수만큼 준다 (나머지는 다음 구성원으로)
 		raw += _form_frac
 		v = floori(raw)
 		_form_frac = raw - v

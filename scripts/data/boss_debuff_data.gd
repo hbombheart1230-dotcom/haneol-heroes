@@ -18,6 +18,8 @@ extends Resource
 enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, STICKY }
 
 @export var kind: Kind = Kind.TETHER
+## 다른 대장과 같이 싸울 때는 쓰지 않는다 (적장 사냥의 대장 둘 칸: 모용희 눈보라 — 화면을 가리는 수는 둘의 예고를 못 읽게 한다, 메인 12-24).
+@export var alone_only: bool = false
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
 @export var seconds: PackedFloat32Array = PackedFloat32Array([0.9, 1.3, 1.5])
 ## 공격 띠 길이·폭 (px, 예고·판정·바닥이 함께). 비면 공격 자료 그대로.
@@ -29,9 +31,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var follow_shown: bool = false
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
-## 걸린 순간 위 띠 글 (판마다 처음 word_times번) · 크기.
+## 걸린 순간 위 띠 글 (언제 뜨는지는 HintRule) · 크기.
 @export var word: String = ""
-@export var word_times: int = 2
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
 @export_group("계속 끌기 (TETHER)")

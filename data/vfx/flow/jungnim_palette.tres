@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 죽림공 풀빛 (29): 날 선 = 밝은 한지빛 연두, 몸 = 댓잎, 먹은 날 바깥 한 올만.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.97, 1, 0.86, 1)
+core = Color(0.66, 0.8, 0.4, 1)
+body = Color(0.27, 0.47, 0.22, 1)
+deep = Color(0.12, 0.25, 0.14, 1)
+ink = Color(0.05, 0.09, 0.06, 1)

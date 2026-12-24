@@ -130,7 +130,7 @@ func tick(e: Enemy) -> void:
 		return  # 다 감김: 더 안 움직인다 (이 틱에 답이 끝남)
 	var a := off.angle()
 	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
-	_too_close(p, off.length(), absf(wrapf(a - _last, -PI, PI)))
+	_too_close(e, p, off.length(), absf(wrapf(a - _last, -PI, PI)))
 	_last = a
 	start_angle = a - turned
 	var b := PilsalLassoBody.of(e)
@@ -139,7 +139,7 @@ func tick(e: Enemy) -> void:
 
 
 ## 붙어서 돌면 안 감긴다: 그 까닭을 바로 (메인 12-24).
-func _too_close(p: Player, dist: float, step: float) -> void:
+func _too_close(e: Enemy, p: Player, dist: float, step: float) -> void:
 	if dist >= rule.wrap_min_px:
 		_wasted = 0.0
 		return
@@ -147,7 +147,7 @@ func _too_close(p: Player, dist: float, step: float) -> void:
 	if _wasted < WASTE:
 		return
 	_wasted = -WASTE  # 다음 글은 두 배 돌고 나서
-	PilsalWhy.say(rule, p.global_position + PilsalWhy.BELOW)
+	PilsalWhy.say(e, rule, p.global_position + PilsalWhy.BELOW)
 
 
 ## 순수: 다리에 조인 겹 (1/3마다 하나).

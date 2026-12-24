@@ -27,10 +27,12 @@ func _heartbeat(real_delta: float) -> void:
 		_beat_left = 0.0
 		return
 	_beat_left -= real_delta
+	if _beat_left <= 0.0 and _beat_left > -d.heartbeat_wait_max and SfxFocus.speaking():
+		return  # 예고가 먼저: 잠깐 기다렸다 뛴다 (너무 늦으면 그냥 뛴다)
 	if _beat_left <= 0.0:
 		_beat_left = maxf(data.breath_period, 0.5)
-		if Feedback.instance:
-			Feedback.instance.play(d.heartbeat_sfx, 0.0, d.heartbeat_pitch)
+		if Feedback.instance and not SoundSlots.play_key(SoundSlots.HEARTBEAT):
+			Feedback.instance.play_db(d.heartbeat_sfx, d.heartbeat_db, d.heartbeat_pitch)
 
 
 static func want_heartbeat(p: Player, below: float) -> bool:

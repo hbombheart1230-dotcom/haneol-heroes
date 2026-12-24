@@ -166,6 +166,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 static func flow_shader(r: Resource) -> Shader:
 	if r is FlowRibbonData:
 		return FlowRibbonFx.SHADER
+	if r is BladeCutData:
+		return BladeCutFx.SHADER
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:

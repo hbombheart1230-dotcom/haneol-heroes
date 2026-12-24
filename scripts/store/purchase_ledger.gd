@@ -126,6 +126,8 @@ func _acks_for(seen: Dictionary) -> Array:
 
 ## 답 사전을 읽는다: {"have", "waiting", "unacked": {토큰: true}}. 모양이 틀리면 {} (오류로 본다, 소유를 바꾸지 않음).
 func _parse(r: Dictionary) -> Dictionary:
+	if product == "":
+		return {}  # 무엇을 찾는지 모르면 '없음'이라고 하지 않는다
 	if int(r.get("response_code", -1)) != OK or not (r.get("purchases") is Array):
 		return {}
 	var have := false

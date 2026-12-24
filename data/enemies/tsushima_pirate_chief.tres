@@ -112,6 +112,7 @@ recovery = 0.8
 bypass_cap = true
 reuse_after = 10.0
 root_time = 0.8
+bind_sound = true
 draw_tags = PackedStringArray("control", "root")
 resource_name = "read_far"
 

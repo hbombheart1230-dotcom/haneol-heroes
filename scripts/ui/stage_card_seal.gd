@@ -31,6 +31,44 @@ static func next_level(hero: HeroData, owner: HeroData, progress: CampaignProgre
 	return null
 
 
+## 처음 한 번 인장 뜻을 알려 줄 단계 (본 것으로 적는다). 이미 봤거나 인장이 없으면 null.
+static func first_hint(seals: Array[DifficultyData]) -> DifficultyData:
+	if not GameSettings.tips_enabled or GameSettings.tips_seen.has(String(TIP)):
+		return null
+	for e in seals:
+		if e:
+			GameSettings.mark_tip_seen(TIP)
+			GameSettings.save_settings()
+			return e
+	return null
+
+
+## 이겨서 차례가 됐지만 전체판에서 열리는 다음 단계 (없으면 null, 12-24): 인장 자리에 자물쇠로 보이고, 눌러도 구매 창 없이 한 줄만.
+## 사기만 하면 바로 열리는 것만 (would_open이 이 칸을 본다). 원정 보기·모두 열기는 빼고. sel = StageSelect (고리 없게 형 없이).
+static func shut_level(sel: Control, i: int) -> DifficultyData:
+	if sel.expedition or OpenAll.on() or not FullUnlock.enforcing() or sel.shown_state(i) != CampaignProgress.State.CLEARED:
+		return null
+	var next: DifficultyData = null
+	for e in DifficultyList.get_default().entries:
+		if e and e.level > sel.shown_level(i) and (next == null or e.level < next.level):
+			next = e
+	if next == null or not FullUnlock.difficulty_locked(next.level) \
+			or not FullUnlock.would_open(next, sel.hero, sel.view_hero, sel.progress, sel.view_hero.campaign.slots[i].id):
+		return null
+	return next
+
+
+## 패 안의 한 줄 (이긴 전장의 풀이 자리).
+static func shut_line(e: DifficultyData) -> String:
+	return Loc.t("%s 차례 · 전체판에서 열림") % Loc.t(e.title)
+
+
+## 자물쇠 인장을 눌렀을 때 아래 한 줄.
+static func shut_note(e: DifficultyData, stage: StageTheme) -> String:
+	var t := Loc.t(stage.title) if stage else ""
+	return Loc.t("%s 이겨서 %s 차례입니다 · 전체판에서 열립니다") % [t + Josa.reul(t), Loc.t(e.title)]
+
+
 ## 패 r 오른쪽 칸 가운데 x (StageCardDrawer 상태 도장과 같은 줄).
 static func column_x(r: Rect2) -> float:
 	return r.end.x - 80.0
@@ -48,7 +86,7 @@ static func ink_of(e: DifficultyData) -> Color:
 
 ## 이김 도장 (작게, 위, 보이는 단계의 도장 먹 stamp) + 인장 (가운데) + 기술 모습 점 넷 (찬 점 = tier만큼 오름, 빈 점 = 남음).
 static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier: int = 0,
-		stamp: Color = StageCardDrawer.INK_RED) -> void:
+		stamp: Color = StageCardDrawer.INK_RED, shut: bool = false) -> void:
 	var cx := column_x(r)
 	var box := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
 	c.draw_rect(box, Color(stamp, 0.9))
@@ -61,7 +99,11 @@ static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier
 		Ink.blob(c, ctr, RADIUS * 0.95, Color(col, 0.35), 1.7, 0.2)
 	for k in 3:  # 붓으로 여러 겹 두른 테
 		InkPaint.ring(c, ctr, RADIUS + k * 1.6 - 1.6, Color(col, 0.95 - k * 0.2))
-	for k in 3:  # 붓 획 셋: 한 단 위로
+	if shut:  # 전체판에서 열림: 획 대신 자물쇠
+		c.draw_set_transform(ctr + Vector2(0.0, -2.0), 0.0, Vector2(2.0, 2.0))
+		DifficultyPick.lock_icon(c, Vector2.ZERO, Color(UiStyle.GOLD, 0.95))
+		c.draw_set_transform(Vector2.ZERO)
+	for k in (0 if shut else 3):  # 붓 획 셋: 한 단 위로
 		var y := ctr.y + 12.0 - k * 12.0
 		c.draw_polyline(PackedVector2Array([Vector2(ctr.x - 16.0 + k * 3.0, y), Vector2(ctr.x - 4.0 + k * 3.0, y - 2.0),
 			Vector2(ctr.x + 16.0 + k * 3.0, y - 4.0)]), Color(0.78, 0.85, 0.94), 6.0 - k)

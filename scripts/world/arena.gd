@@ -122,6 +122,7 @@ func apply_theme(t: StageTheme) -> void:
 		map.queue_redraw()
 	if edge:
 		edge.texture = t.look.overlay_texture if t.look else null
+		edge.visible = true  # 앞 구역이 껐을 수 있다 (ZoneLook)
 		edge.rect = map.rect if map else rect
 		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
 		edge.queue_redraw()

@@ -86,7 +86,7 @@ static func close_enough(d: PilsalAnswerData, w: Node2D, p: Node2D) -> bool:
 	return d.near_px <= 0.0 or (p != null and p.global_position.distance_to(w.global_position) <= d.near_px)
 
 
-## '팅': 회색 획 둘이 튀고, 0.8초에 한 번 '가까이서' 글.
+## '팅': 회색 획 둘이 튀고, 0.8초에 한 번 '가까이서' 글 (푸는 법을 말하는 창에서만, HintRule).
 static func ting(w: Enemy) -> void:
 	if GameTime.clock.is_valid():
 		return
@@ -97,7 +97,7 @@ static func ting(w: Enemy) -> void:
 	var now := EnemyAttack.now_sec()
 	if now - float(w.get_meta(TING_AT, -INF)) >= 0.8:
 		w.set_meta(TING_AT, now)
-		if Feedback.instance and Feedback.instance.fx:
+		if Feedback.instance and Feedback.instance.fx and HintRule.tells_by(w):
 			Feedback.instance.fx.add_label(c + Vector2(0, -40), "가까이서", Color(0.92, 0.9, 0.84))
 
 

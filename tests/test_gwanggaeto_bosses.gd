@@ -128,7 +128,7 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_str(String(c.melee_mix.id)).is_equal("silla_shieldman")
 	assert_str(String(c.groggy_melee.id)).is_equal("silla_wae_soldier")
 	assert_float(c.entrance_hp).is_equal(0.0)
-	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
+	assert_int(c.frenzy_mid_slot).is_equal(0)  # 정예를 뺀 무리 0째 = 궁대장 (12-24, test_mid_call_order)
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()  # ② 징 울림 물결: 첫 울림은 피해 없이 밀기만 (기준 변경 12-23 사용자 "한 번 밀치고 … 내닫기로 피하게끔"), 피해는 이어지는 고리에서
 	assert_bool(BigHit.is_big(d.patterns[1].follow_up)).is_true()  # 고리가 큰 수 (밀려난 뒤 안 내닫으면 아프게, 메인 12-23)

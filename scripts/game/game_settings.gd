@@ -51,6 +51,8 @@ static var coach_seen: bool = false
 ## 처음 한 번 뜨는 안내(FirstTimeTip) 중 본 것의 id들, 그리고 켬/끔.
 static var tips_seen: PackedStringArray = PackedStringArray()
 static var tips_enabled: bool = true
+## 이 기기에서 한 번이라도 만난 대장 디버프·필살의 id들 (HintRule): 어느 난이도로든 만났으면 있다. 칸이 없거나 깨졌으면 빈 목록 = 안내가 다시 한 번 나온다.
+static var hints_seen: PackedStringArray = PackedStringArray()
 ## 설정 "다시 보기"를 누른 영웅: 그 영웅의 다음 판은 줄이지 않고 전체 안내 (저장 안 함, 판 시작 때 한 번 쓰고 비운다).
 static var tutorial_full_for: StringName = &""
 ## 전체판을 샀는지 (저장). 샀는지의 정답은 Play 기록이고, PurchaseService가 시작할 때 맞춘다 (오프라인이면 저장값 그대로).
@@ -190,6 +192,7 @@ static func load_settings(path: String = "") -> void:
 	var got := SafeConfig.read(path)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
+	var kept := UnsavedProgress.take() if save_blocked and path == settings_path else {}  # 못 읽은 실행에서 그사이 이긴 것 (파일 값에 덮이기 전에)
 	save_blocked = last_load == SafeConfig.Loaded.IO_ERROR  # 못 읽은 진행을 기본값으로 덮어쓰지 않게 이번 실행은 저장 안 함
 	if last_load == SafeConfig.Loaded.CORRUPT or last_load == SafeConfig.Loaded.IO_ERROR:
 		full_unlocked = PurchaseStore.load_state(path, null, full_unlocked)  # 진행은 새로 시작해도 구매는 따로 읽는다
@@ -210,7 +213,7 @@ static func load_settings(path: String = "") -> void:
 	vocals_enabled = bool(cfg.get_value("sound", "vocals", true))
 	story_enabled = bool(cfg.get_value("game", "story_enabled", story_enabled))
 	difficulty_id = StringName(str(cfg.get_value("game", "difficulty_id", String(difficulty_id))))
-	show_stats = bool(cfg.get_value("display", "dev_stats", false))
+	show_stats = dev_stats(bool(cfg.get_value("display", "dev_stats", false)))
 	enemy_hp_bars = bool(cfg.get_value("display", "enemy_hp_bars", enemy_hp_bars))
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
@@ -221,6 +224,7 @@ static func load_settings(path: String = "") -> void:
 	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
 	tips_seen = PackedStringArray(cfg.get_value("game", "tips_seen", tips_seen))
 	tips_enabled = bool(cfg.get_value("game", "tips_enabled", true))
+	_read_hints(cfg.get_value("game", "hints_seen", []))
 	apply_audio()
 	hero_id = StringName(cfg.get_value("game", "hero_id", String(hero_id)))
 	stage_id = StringName(cfg.get_value("game", "stage_id", String(stage_id)))
@@ -244,6 +248,14 @@ static func load_settings(path: String = "") -> void:
 	Loc.apply(language if language != "" else Loc.KO)
 	full_unlocked = PurchaseStore.load_state(path, cfg, full_unlocked)  # 구매는 따로 (옛 [store] full_unlocked는 거기서 옮긴다)
 	fake_store = bool(cfg.get_value("store", "fake_store", false))
+	if not kept.is_empty():
+		UnsavedProgress.merge(kept)
+		save_settings(path)
+
+
+## 개발 수치는 시험판에서만: 시험판에서 켜 둔 저장을 출시 판이 읽어도 꺼진다 (설정 줄도 없다, SettingsScreen.rows_for).
+static func dev_stats(saved: bool, debug: bool = OS.is_debug_build()) -> bool:
+	return saved and debug
 
 
 static func tutorial_seen(hero: StringName) -> bool:
@@ -253,6 +265,19 @@ static func tutorial_seen(hero: StringName) -> bool:
 static func mark_tip_seen(id: StringName) -> void:
 	if id != &"" and not tips_seen.has(String(id)):
 		tips_seen.append(String(id))
+
+
+static func mark_hint_seen(id: String) -> void:
+	if not hints_seen.has(id):
+		hints_seen.append(id)
+
+
+## 저장된 것을 이번 실행에 만난 것에 더한다 (판 도중 나가 아직 안 쓴 것이 다시 읽을 때 지워지지 않게). 목록이 아니면 버린다.
+static func _read_hints(saved: Variant) -> void:
+	if saved is PackedStringArray or saved is Array:
+		for id: Variant in saved:
+			if id is String:
+				mark_hint_seen(id)
 
 
 static func mark_tutorial_seen(hero: StringName) -> void:
@@ -299,6 +324,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "coach_seen", coach_seen)
 	cfg.set_value("game", "tips_seen", tips_seen)
 	cfg.set_value("game", "tips_enabled", tips_enabled)
+	cfg.set_value("game", "hints_seen", hints_seen)
 	cfg.set_value("game", "hero_id", String(hero_id))
 	cfg.set_value("game", "stage_id", String(stage_id))
 	cfg.set_value("game", "intro_seen", intro_seen)

@@ -160,6 +160,7 @@ top_plus_props = PackedStringArray("extra_stars")
 sfx = &"magic"
 icon = ExtResource("i_meteor")
 id = &"meteor"
+shake_once = 0.5
 display_name = "유성"
 hit_style = 6
 element = &"meteor"
