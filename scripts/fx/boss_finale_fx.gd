@@ -27,6 +27,11 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 		ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, bd.flash_alpha if falls else f.finale_flash_alpha, 0.0,
 			bd.flash_time if falls else f.finale_flash_time, ImpactFx.FLASH_FINALE)  # 한지색
 	var stamp := FinaleStamp.play(fb, b.get_viewport().get_canvas_transform() * b.global_position if b else Vector2(-1, -1))  # 큰 북 + 먹 번짐 + 붓글씨 "승리"
+	if falls:
+		var lean := fb.create_tween().set_ignore_time_scale(true)
+		lean.tween_property(fb, "look", look_to(b), bd.hush + bd.hush_back).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		lean.tween_interval(maxf(f.finale_time - bd.hush - bd.hush_back - 0.9, 0.0))
+		lean.tween_property(fb, "look", Vector2.ZERO, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if stamp and falls:
 		stamp.ink_at = Vector2(-1, -1)
 		stamp.late = bd.word_at - stamp.data.delay + 0.35
@@ -35,14 +40,22 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 	fb.haptic(fb.feel.haptic_finisher_ms * 3, 1.0)  # 길게 한 번 (흔들림 대신 손에)
 
 
-## 글이 피할 높이들 (화면 몫): 대장의 몸 가운데와 영웅.
+## 화면을 기울이는 만큼 (world px): 쓰러진 대장과 영웅이 함께 가운데에 오게.
+static func look_to(b: Enemy) -> Vector2:
+	var p := MetaRef.valid(b.target) as Node2D
+	return ((b.global_position - p.global_position) * BossFallData.get_default().look).limit_length(260.0) if p else Vector2.ZERO
+
+
+## 글이 피할 높이들 (화면 몫): 기울인 뒤 대장의 몸 가운데와 영웅.
 static func spots(b: Enemy) -> Array:
-	var out := []
+	var p := MetaRef.valid(b.target) as Node2D
 	var view := b.get_viewport()
-	var h := maxf(view.get_visible_rect().size.y, 1.0)
-	for n: Node2D in [b, MetaRef.valid(b.target) as Node2D]:
+	var k := view.get_canvas_transform().get_scale().y * b.data.boss_feel.finale_zoom / maxf(view.get_visible_rect().size.y, 1.0)
+	var mid := (p.global_position if p else b.global_position) + look_to(b)
+	var out := []
+	for n: Node2D in [b, p]:
 		if n:
-			out.append((view.get_canvas_transform() * (n.global_position + Vector2(0, -50))).y / h)
+			out.append(0.5 + (n.global_position.y - 50.0 - mid.y) * k)
 	return out
 
 

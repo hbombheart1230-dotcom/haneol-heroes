@@ -220,8 +220,16 @@ func _process(delta: float) -> void:
 	_front.visible = visible
 
 
+## 빠져나가는 동안 몸 뒤 바닥의 먹 그늘: 밝은 바닥에서도 원소가 또렷하게 (기운보다 뒤에 그려진다, 그리기 하나).
+func _draw() -> void:
+	if _leave > 0.0:
+		var a := leaving(_clock, _leave)
+		InkPaint.wash(self, Vector2(0, -_body.y * 0.55), _body.y * 1.25, Color(0.03, 0.03, 0.05, 0.62 * a))
+
+
 func _step_leave(delta: float) -> void:
 	_clock += delta
+	queue_redraw()
 	if _clock >= _leave:
 		queue_free()
 		return
@@ -229,7 +237,9 @@ func _step_leave(delta: float) -> void:
 	for m in _mats:
 		m.set_shader_parameter("seconds", _clock)
 		m.set_shader_parameter("level", leaving(_clock, _leave))
-		m.set_shader_parameter("shell", 1.0)
+		m.set_shader_parameter("shell", 0.25)  # 껍질은 혀를 뭉개 휘장처럼 만든다: 조금만
+		m.set_shader_parameter("rest", 1.0)
+		m.set_shader_parameter("flow", data.flow * 1.7)  # 빨려 올라가듯
 		m.set_shader_parameter("burst", 0.6 * maxf(1.0 - _clock / 0.25, 0.0))  # 피어나는 순간만 확 밝게 (오래 두면 빛이 바랜다)
 
 

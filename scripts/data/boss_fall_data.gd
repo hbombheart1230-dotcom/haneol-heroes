@@ -18,15 +18,18 @@ const PATH := "res://data/feel/boss_fall.tres"
 @export var bits_reach: float = 1.1
 @export var element_time: float = 1.35
 @export var small: float = 0.55
+## 화면이 영웅에서 대장 쪽으로 기우는 몫.
+@export var look: float = 0.6
 ## 숨 멈춤 뒤 제 빠르기로 돌아오는 초, 멈춘 빠르기.
 @export var hush_back: float = 0.3
 @export var hush_scale: float = 0.04
 ## 하얀 화면: 진하기, 시간 (예전 0.7, 2.1).
 @export var flash_alpha: float = 0.28
 @export var flash_time: float = 0.1
-## 글 띠·'승리'가 나오는 때 (처치 뒤 초). 높이 (화면 몫, x 띠 · y 승리): 대장과 영웅이 위에 있으면 below, 아래에 있으면 above.
+## 글 띠·'승리'가 나오는 때 (처치 뒤 초). 높이 (화면 몫, x 띠 · y 승리): 두 몸이 가운데면 split (띠는 위, 승리는 아래), 위면 below, 아래면 above.
 @export var word_at: float = 1.95
 @export var below: Vector2 = Vector2(0.80, 0.585)
+@export var split: Vector2 = Vector2(0.185, 0.8)
 @export var above: Vector2 = Vector2(0.2, 0.4)
 
 static var _cached: BossFallData
@@ -52,9 +55,9 @@ func end() -> float:
 
 ## 순수: 글이 설 높이들 — 대장과 영웅(높이들)에서 더 먼 쪽 한 벌.
 func words(bodies: Array) -> Vector2:
-	var best := below
+	var best := split
 	var room := -INF
-	for v: Vector2 in [below, above]:
+	for v: Vector2 in [split, below, above]:
 		var near := INF
 		for b: float in bodies:
 			near = minf(near, minf(absf(b - v.x), absf(b - v.y)))

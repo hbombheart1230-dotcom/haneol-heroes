@@ -17,9 +17,10 @@ func test_beats_in_order_and_inside_the_finale() -> void:
 
 func test_words_stand_away_from_the_bodies() -> void:
 	var d := BossFallData.get_default()
-	assert_vector(d.words([0.2, 0.4])).is_equal(d.below)
+	assert_vector(d.words([0.4, 0.6])).is_equal(d.split)
+	assert_vector(d.words([0.2, 0.33])).is_equal(d.below)
 	assert_vector(d.words([0.7, 0.85])).is_equal(d.above)
-	for v: Vector2 in [d.below, d.above]:
+	for v: Vector2 in [d.split, d.below, d.above]:
 		assert_float(absf(v.x - v.y)).is_greater(0.19)  # 띠와 '승리'가 안 겹친다
 
 
