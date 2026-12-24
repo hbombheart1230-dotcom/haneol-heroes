@@ -38,7 +38,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 
 
 func _on_hurt(amount: int) -> void:
-	if _p.hit_log.last == &"pilsal" and _p.knock.starts > 0 and not _down:
+	if _p.hit_log.last == &"pilsal" and not _down:  # 날아감은 이 신호 바로 뒤에 걸린다
 		_hits += 1
 		_down = true
 		_up_at = INF
