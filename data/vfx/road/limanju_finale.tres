@@ -8,6 +8,7 @@
 script = ExtResource("1_r")
 palette = ExtResource("pal")
 disc = true
+cover = 1.1
 snap = 0.2
 run = 0.05
 life = 1.15

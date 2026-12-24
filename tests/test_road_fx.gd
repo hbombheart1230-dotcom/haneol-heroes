@@ -212,16 +212,56 @@ func test_finale_is_the_biggest_ice_and_leaves_the_way_out() -> void:
 	assert_bool(r.disc).is_true()
 	assert_float(r.snap).is_between(0.12, 0.3)
 	assert_float(r.life).is_greater(r.snap + 0.5)
-	assert_float(160.0 * 1.1 * 2.0).is_greater(LeapTrail.WIDTH * 3.0)
+	assert_float(160.0 * r.cover * 2.0).is_greater(LeapTrail.WIDTH * 3.0)
 	assert_float(LeapTrail.LAND.snap).is_equal(0.0)
 	assert_int(int(LeapTrail.LAND.shard_gap)).is_equal(0)
 	for x: EnemyAttackData in (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).phases[0].patterns:
 		if x.move_name == "사냥 도약":
-			assert_float(x.radius * 1.3).is_less(160.0 * 1.1)  # 평소 착지 판보다 확실히 크게
+			assert_float(x.radius * LeapTrail.LAND.cover * 1.3).is_less(160.0 * r.cover)  # 평소 착지 판보다 확실히 크게
 	for exit: float in [160.0, 70.0]:
 		for out in PilsalShape.outs(PilsalRange.Kind.RAYS, Vector2.DOWN, exit):  # 살 곳으로 나가는 길
-			assert_float(out.length()).is_greater(exit * 1.1)
+			assert_float(out.length()).is_greater(exit * r.cover)
 	var n: RoadFx = auto_free(RoadFx.make(r, 352.0, 352.0, 0.0))
 	assert_int(n.shards().size()).is_between(10, RoadFx.SHARD_MAX)
 	for s in n.shards():
 		assert_float((s["at"] as Vector2).distance_to(Vector2(176, 0))).is_less_equal(176.0)
+
+
+## 도약이 내려서면 정말 얼음판과 기둥이 놓인다: 필살은 굳은 자리에 큰 판, 평소는 내려선 자리에 작은 판. 기둥은 판 위에 (독립 검토 12-25).
+func test_landing_lays_ice_under_the_spikes() -> void:
+	var was := Feedback.instance
+	var fx := load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet
+	var leap := (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
+	for special: bool in [false, true]:
+		var world: Node2D = auto_free(Node2D.new())
+		add_child(world)
+		var spawner := Node2D.new()
+		spawner.name = "EnemySpawner"
+		world.add_child(spawner)
+		var fb: Feedback = auto_free(Feedback.new())
+		fb.fx = FxLayer.new()
+		world.add_child(fb.fx)
+		add_child(fb)
+		Feedback.instance = fb
+		var mark := Node2D.new()  # 먼저 놓인 예고
+		spawner.add_child(mark)
+		var e := _puller(true)
+		e.reparent(spawner)
+		e.attack.data = leap
+		if special:
+			e.set_meta(PilsalRange.CENTER, Vector2(200, 300))
+			e.set_meta(PilsalRange.DIR, Vector2.DOWN)
+			e.set_meta(PilsalRange.EXIT, 160.0)
+			PilsalRange.note_hit(e)
+			PilsalRange.clear(e)
+		assert_bool(BossElementFx.burst(e, leap, fx)).is_true()
+		var ice: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is RoadFx and (n as RoadFx).data.disc)
+		var up: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is IceSpikes)
+		assert_int(ice.size()).is_equal(1)
+		assert_int(up.size()).is_equal(1)
+		assert_object((ice[0] as RoadFx).data).is_same(LeapTrail.FINALE if special else LeapTrail.LAND)
+		assert_vector((up[0] as Node2D).global_position).is_equal(Vector2(200, 300) if special else e.global_position)
+		assert_int((up[0] as Node).get_index()).is_greater((ice[0] as Node).get_index())
+		assert_int(mark.get_index()).is_greater((ice[0] as Node).get_index())
+		assert_int(e.get_index()).is_greater((up[0] as Node).get_index())
+	Feedback.instance = was

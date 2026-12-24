@@ -67,6 +67,22 @@ void fragment() {
 		// 바닥이 조각난 얼음판이 된다: 판은 옅은 서리, 보이는 금은 판과 판 사이의 어두운 틈 (등뼈에 가지를 단 꼴은 나무뼈로 보였다, 메인 12-25).
 		bool spread = disc > 0.5 || size_px.y > 150.0 && size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
 		vec2 half_px = size_px * 0.5;
+		// 띠의 긴 가장자리는 곧게 잘리지 않고 모난 이빨로 (띠 안쪽으로만)
+		vec2 mid = px - vec2(half_px.x, 0.0);
+		float rim;
+		if (disc > 0.5) {  // 모난 판: 둘레의 꼭짓점 CORNERS개를 곧은 변으로 잇는다 (각마다 반지름만 섞으면 꽃잎처럼 둥글다)
+			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * CORNERS;
+			float k = min(floor(turn), CORNERS - 1.0);
+			float r0 = 1.0 - 0.26 * h1(k * 4.17 + seed * 23.0);
+			float r1 = 1.0 - 0.26 * h1((k + 1.5 > CORNERS ? 0.0 : k + 1.0) * 4.17 + seed * 23.0);
+			float wedge = TAU / CORNERS;
+			float part = (turn - k) * wedge;
+			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
+		} else {
+			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
+			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
+			rim = half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
+		}
 		vec2 p = px + (vec2(texture(noise_tex, px / 210.0 + seed).r, texture(noise_tex, px.yx / 190.0 - seed).r) - 0.5) * 7.0;
 		vec2 u;
 		vec2 scale;
@@ -84,9 +100,9 @@ void fragment() {
 		float f2 = 1e9;
 		vec4 a = vec4(0.0);  // 가까운 판: 여기서 그 가운데까지 px, 판 번호
 		vec4 b = vec4(0.0);
-		for (int n = 0; n < 9; n++) {
+		for (int n = 0; n < 9 && rim > 0.0; n++) {  // 둘레 밖은 셈하지 않는다 (폰)
 			vec2 c = g + vec2(float(n % 3) - 1.0, float(n / 3) - 1.0);
-			vec2 id = spread ? vec2(c.x, mod(c.y, RAYS)) : c;
+			vec2 id = spread ? vec2(c.x, c.y < -0.5 ? c.y + RAYS : c.y) : c;
 			vec2 v = (c + spot(id) - u) * scale;
 			float d = dot(v, v);
 			if (d < f1) {
@@ -100,6 +116,12 @@ void fragment() {
 			}
 		}
 		float edge = abs(dot(a.xy + b.xy, b.xy - a.xy)) * 0.5 / max(length(b.xy - a.xy), 0.01);  // 틈까지 px
+		if (spread) {  // 판까지의 자리는 (바깥쪽, 도는 쪽)으로 셌다: 화면의 x·y로 돌려 놓는다
+			vec2 er = mid / max(length(mid), 1.0);
+			mat2 turned = mat2(er, vec2(-er.y, er.x));
+			a.xy = turned * a.xy;
+			b.xy = turned * b.xy;
+		}
 		vec2 ca = px + a.xy - vec2(half_px.x, 0.0);
 		vec2 cb = px + b.xy - vec2(half_px.x, 0.0);
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
@@ -111,22 +133,6 @@ void fragment() {
 		float limit = disc > 0.5 ? 1.4 : (spread ? 0.78 : 0.7);  // 둥근 판은 빈 조각 없이, 끝은 아래 이빨이 자른다
 		bool on = far < limit + 0.2 * ra && (out_a.x < 1.0 || disc > 0.5);   // 가장자리는 판 모양대로 들쭉날쭉
 		bool next = far_b < limit + 0.2 * rb && (out_b.x < 1.0 || disc > 0.5);
-		// 띠의 긴 가장자리는 곧게 잘리지 않고 모난 이빨로 (띠 안쪽으로만)
-		vec2 mid = px - vec2(half_px.x, 0.0);
-		float rim;
-		if (disc > 0.5) {  // 모난 판: 둘레의 꼭짓점 CORNERS개를 곧은 변으로 잇는다 (각마다 반지름만 섞으면 꽃잎처럼 둥글다)
-			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * CORNERS;
-			float k = min(floor(turn), CORNERS - 1.0);
-			float r0 = 1.0 - 0.26 * h1(k * 4.17 + seed * 23.0);
-			float r1 = 1.0 - 0.26 * h1(mod(k + 1.0, CORNERS) * 4.17 + seed * 23.0);
-			float wedge = TAU / CORNERS;
-			float part = (turn - k) * wedge;
-			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
-		} else {
-			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
-			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
-			rim = half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
-		}
 		on = on && rim > 0.0;
 		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
 		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다

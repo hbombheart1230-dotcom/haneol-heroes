@@ -15,6 +15,8 @@ const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), pr
 @export var life: float = 0.62
 ## 둥근 판 하나 (필살의 끝, RoadFx.burst): 길이 아니라 맞는 자리를 덮는다.
 @export var disc: bool = false
+## 둥근 판의 반지름 ÷ 부르는 쪽이 준 거리 (맞는 반지름, 필살은 살 곳까지의 거리. 살 곳 줄은 그 1.15배부터라 1.1을 넘기지 않는다).
+@export_range(0.5, 1.1) var cover: float = 1.0
 ## 이만큼(초)은 금 없는 온전한 얼음이다가 한꺼번에 깨진다 (0 = 생기며 깨짐).
 @export var snap: float = 0.0
 @export_group("양옆에서 솟았다 부서지는 조각")

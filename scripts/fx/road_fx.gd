@@ -63,12 +63,16 @@ static func play(r: RoadFxData, from: Vector2, to: Vector2, band_w: float, grab:
 	var n := make(r, from.distance_to(to), band_w, (to - from).angle(), grab, held)
 	host.add_child(n)
 	n.global_transform = Transform2D((to - from).angle(), from)
-	BossHitFx.below_bodies(host, n)
+	if r.kind == RoadFxData.Kind.CRACK:
+		host.move_child(n, 0)  # 언 땅은 맨 아래: 예고·덫·솟는 기둥을 덮지 않는다 (독립 검토 12-25)
+	else:
+		BossHitFx.below_bodies(host, n)
 	return n
 
 
-## 둥근 판 (RoadFxData.disc): 가운데 at, 반지름 radius.
-static func burst(r: RoadFxData, at: Vector2, radius: float) -> RoadFx:
+## 둥근 판 (RoadFxData.disc): 가운데 at, 맞는 거리 reach (판의 반지름 = reach × cover).
+static func burst(r: RoadFxData, at: Vector2, reach: float) -> RoadFx:
+	var radius := reach * r.cover
 	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
 
 
