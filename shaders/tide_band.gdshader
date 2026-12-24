@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 띠를 가로질러 한 번 밀고 가는 물 (TideBandFx, 다치바나 물마루 30): 앞머리는 흰 거품 물마루, 그 뒤로 물 면이 끌리다가 거품 줄을 남기고 빠진다.
-// 네모 하나. UV.x = 띠 길이, UV.y = 폭 (0 = 들어오는 쪽, 1 = 나가는 쪽). size_px = 네모 크기 (잡음이 늘어나지 않게).
+// 네모 하나. UV.x = 띠 길이, UV.y = 폭 (0 = 들어오는 쪽, 1 = 나가는 쪽 판정 끝, 그 너머는 물결의 여유). size_px = 네모 크기 (잡음이 늘어나지 않게).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float age = 0.0;
@@ -25,7 +25,7 @@ void fragment() {
 	vec2 q = vec2(x + bend * 0.8, p.y + bend * 0.55);
 	float wob = (nz(vec2(x * 0.22, 0.13)) - 0.5) * 0.7 + (nz(vec2(x * 0.9, 0.61 + age * 0.3)) - 0.5) * 0.45 + (nz(vec2(x * 2.6, 0.2 + age * 0.5)) - 0.5) * 0.14;
 	float go = 1.0 - pow(1.0 - clamp(age / run, 0.0, 1.0), 1.7);
-	float front = mix(0.12, 0.84, go) + wob * 0.8;          // 앞머리
+	float front = mix(0.12, 0.96, go) + wob * 0.55;          // 앞머리
 	float ripple = (nz(vec2(x * 0.35, 0.37)) - 0.5) * 0.5 + (nz(vec2(x * 1.2, 0.81 + age * 0.2)) - 0.5) * 0.34;
 	float back = max(mix(0.1, 0.86, smoothstep(run * 0.55, life, age)) + ripple, 0.0);  // 빠지는 꼬리: 처음부터 띠 안에서 물결 (네모의 곧은 변이 안 보이게)
 	float d = front - UV.y;                                // 앞머리 뒤로 얼마

@@ -2,7 +2,7 @@
 
 ; 덕바위 침 비 (29): 침 방울이 떨어지고 젖은 얼룩이 남는다. 막(crown)은 배추, 솟는 줄기(jets)는 풀잎처럼 보여서 안 쓴다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/oidang_spit_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/spit_wet_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")

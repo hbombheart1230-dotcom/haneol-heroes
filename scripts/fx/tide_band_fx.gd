@@ -1,9 +1,10 @@
 class_name TideBandFx
 extends Polygon2D
 ## 띠를 가로질러 밀고 가는 물 하나 (BossHitData.surge, 30): 네모 하나, 그리기 한 번. 솟는 막을 띠에 늘어놓으면 얼음 덤불로 보여서 따로 둔다.
-## 물 면은 판정 띠 폭 안에만 그린다. 적과 영웅 아래, 다 빠지면 스스로 없어진다.
+## 물마루의 가운데 줄이 판정 띠 끝에서 멈춘다 (구불거리는 만큼만 넘나듦). 적과 영웅 아래, 다 빠지면 스스로 없어진다.
 
 const SHADER := preload("res://shaders/tide_band.gdshader")
+const PAD := 0.14  # 나가는 쪽의 여유 (폭의 몫): 물마루가 판정 끝에 닿되 네모의 곧은 변에 잘리지 않게
 
 var _age := 0.03  # 맞는 순간 이미 들어와 있게
 
@@ -29,10 +30,10 @@ static func play(d: BossHitData, at: Vector2, dir: Vector2, length: float, width
 static func make(d: BossHitData, length: float, width: float) -> TideBandFx:
 	var n := TideBandFx.new()
 	var h := Vector2(length, width) * 0.5
-	n.polygon = PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)])
+	n.polygon = PackedVector2Array([-h, Vector2(h.x, -h.y), Vector2(h.x, h.y + width * PAD), Vector2(-h.x, h.y + width * PAD)])
 	n.texture = InkNoise.texture()
 	var px := n.texture.get_size()
-	n.uv = PackedVector2Array([Vector2.ZERO, Vector2(px.x, 0), px, Vector2(0, px.y)])
+	n.uv = PackedVector2Array([Vector2.ZERO, Vector2(px.x, 0), Vector2(px.x, px.y * (1.0 + PAD)), Vector2(0, px.y * (1.0 + PAD))])
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
