@@ -111,6 +111,7 @@ tint = Color(0.93, 0.86, 0.72, 1)
 tail_w = 1.0
 tip_w = 1.0
 tex_end = 0.78
+band_fill = 1.35
 grow = 1.0
 under_bodies = true
 start_k = 0.45

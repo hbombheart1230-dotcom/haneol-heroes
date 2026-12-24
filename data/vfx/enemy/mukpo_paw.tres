@@ -14,6 +14,7 @@ decal_fade_in = 0.03
 decal_layers = 1
 whole_fade = true
 fit_exact = true
+fit_uncapped = true
 art_fill = 1.1
 gold_ring = false
 glow = 0.0
