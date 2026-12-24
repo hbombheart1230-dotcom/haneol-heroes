@@ -135,8 +135,9 @@ func _process(delta: float) -> void:
 		Phase.CINCH:
 			var k := clampf(_t / data.cinch, 0.0, 1.0)
 			var p := _held()
-			tip = _land.lerp(_legs.waist(p) if p else _land, ease(k, 0.4))
-			loop = Vector2(_radius, _radius).lerp(data.held if p else data.held * 0.7, ease(k, 0.3))
+			var pull := pow(k, 2.4)
+			tip = _land.lerp(_legs.waist(p) if p else _land, pull)
+			loop = Vector2(_radius, _radius).lerp(data.held if p else data.held * 0.7, pull)
 			if k >= 1.0:
 				_snap(p)
 		Phase.HOLD:
@@ -254,7 +255,7 @@ func _fade() -> float:
 
 ## 고리가 땅에 누웠나 (몸 뒤에 그린다): 날아가 내려앉는 뒤쪽 반과 조이는 처음.
 func _lying() -> bool:
-	return _low if phase == Phase.FLY else phase == Phase.CINCH and _t < data.cinch * 0.5
+	return _low if phase == Phase.FLY else phase == Phase.CINCH and _t < data.cinch * 0.7
 
 
 func _draw() -> void:
@@ -262,7 +263,8 @@ func _draw() -> void:
 	for x in _puffs:
 		var k := float(x["t"]) / float(x["life"])
 		_over.puff((x["at"] as Vector2) + (x["go"] as Vector2) * ease(k, 0.35), float(x["px"]) * (0.6 + 0.8 * ease(k, 0.5)), Color(data.dust, data.dust.a * (1.0 - k)))
-	var tint := Color(1, 1, 1, _fade())
+	var lit := 1.0 + 0.55 * (1.0 - clampf(_t / 0.09, 0.0, 1.0)) if phase == Phase.HOLD else 1.0  # 팽팽해지는 틀: 줄이 번쩍 밝다
+	var tint := Color(lit, lit, lit, _fade())
 	if rope:
 		_over.line(rope.points, data.wide * (TAUT if phase == Phase.HOLD else 1.0), tint, 0.0, Vector2.ZERO, true)
 	if not _lying():

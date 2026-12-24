@@ -9,7 +9,7 @@ extends Resource
 ## 한 초에 도는 수: 예고 처음 → 끝.
 @export var spin := Vector2(1.3, 6.5)
 ## 돌리는 높이 (몸 키의 배).
-@export var lift: float = 1.75
+@export var lift: float = 2.45
 ## 던지기 직전 고리를 뒤로 젖히는 px와 초.
 @export var back_px: float = 46.0
 @export var back_time: float = 0.12
@@ -18,8 +18,8 @@ extends Resource
 @export var fly: float = 0.2
 ## 날아가며 솟는 px.
 @export var arc_px: float = 44.0
-## 확 조이는 데 걸리는 초.
-@export var cinch: float = 0.09
+## 누웠다가 확 조이는 데 걸리는 초 (느리게 떼어져 끝에서 가장 빠르다: 맞는 원에 누운 고리가 한 틀은 보이게).
+@export var cinch: float = 0.14
 ## 허리에 조인 고리의 반지름.
 @export var held := Vector2(25.0, 9.0)
 ## 걸린 뒤 줄이 떠는 px (빠르게 잦아든다).
