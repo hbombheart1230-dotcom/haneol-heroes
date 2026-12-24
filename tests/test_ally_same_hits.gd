@@ -62,7 +62,8 @@ func _pair(id: String, taps: bool) -> Array:
 	RunBuild.new().begin(sim.player, sim.caster, sim.atk, false)
 	sim.player.global_position = at
 	if not taps:
-		HomeSummonCast.cast(sim.caster, sim.player.hero, 1.0)
+		sim.player.facing = (sim.boss.global_position - at).normalized()
+		sim.caster.cast(SkillCaster.Slot.CHARGE, 1.0)  # 손으로 다 모아 뗀 길 (HomeSummonCast를 거치지 않는다)
 	var own := await _play(sim, sim.player, sim.atk, sim.caster, secs, taps)
 	var own_top: int = _hits.max() if not _hits.is_empty() else 0
 	sim.free_all()
@@ -76,7 +77,7 @@ func _pair(id: String, taps: bool) -> Array:
 	var ally := AllyHero.spawn_into(self, sim.player, rules, true)
 	ally.body.global_position = at
 	if not taps:
-		HomeSummonCast.cast(ally.caster, ally.hero, rules.data.charge, rules.entry.slot)
+		ally._skills(0.0)  # 나타나며 쓰는 그 길 그대로
 	var called := await _play(sim, ally.body, ally.attack, ally.caster, secs, taps)
 	var called_top: int = _hits.max() if not _hits.is_empty() else 0
 	ally.body.free()
@@ -101,6 +102,23 @@ func test_taps_hit_like_the_picked_hero() -> void:
 		assert_int(r[0]).override_failure_message(id).is_greater(0)
 		assert_int(r[3]).override_failure_message("%s 한 대" % id).is_equal(r[2])
 		assert_float(float(r[1]) / r[0]).override_failure_message("%s 연타 %s" % [id, r]).is_equal_approx(1.0, 0.05)
+
+
+## 무력화 몫도 그 영웅 것: 사임당이 부른 순신은 순신의 배율로 깎는다 (고른 영웅의 배율이 아니라).
+func test_break_gauge_uses_the_called_heros_numbers() -> void:
+	var sim := await _setup(_load("shin_saimdang"))
+	var yi := _load("yi_sun_sin")
+	var body: Player = auto_free(Player.new())
+	body.hero = yi
+	assert_float(yi.break_hit_mult).is_not_equal(sim.player.hero.break_hit_mult)
+	assert_float(BossBreak.hit_mult(sim.boss)).is_equal(sim.player.hero.break_hit_mult)
+	HeroRally.from = body
+	assert_float(BossBreak.hit_mult(sim.boss)).is_equal(yi.break_hit_mult)
+	HeroRally.from = null
+	BossBreak.by = body
+	assert_float(BossBreak.cc_mult(sim.boss)).is_equal(yi.break_cc_mult)
+	BossBreak.by = null
+	sim.free_all()
 
 
 ## 대장의 갑옷·막는 상태도 평소 영웅처럼: 부르기 기술이라고 다르게 맞지 않는다.

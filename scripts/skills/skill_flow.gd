@@ -70,9 +70,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 
 
 ## 기술 d를 slot 칸 기술로 발동 (같이 싸우는 영웅의 부르기 기술도 이 길: 시전 동작·성장 단계·칼 박힘·몸 돌림이 고른 영웅과 같다).
-## aim이 ZERO가 아니면 그쪽으로 겨눈 것으로 (부르기: 우두머리 쪽).
-static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge: float, damage_scale: float, cd: float,
-		aim: Vector2 = Vector2.ZERO) -> SkillRun:
+static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge: float, damage_scale: float, cd: float) -> SkillRun:
 	var player := c.player
 	if d == null or player == null or player.is_dead() or player.knock.active() or player.hinder.locked():  # 날거나 쓰러지거나 삼켜진 동안은 기술 없음
 		return null
@@ -107,10 +105,6 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	elif slot == SkillCaster.Slot.DASH and c.dash_aim != Vector2.ZERO:  # 내닫기 뒤 자동이 뒤·옆 적 쪽으로 (DashAutoSkill.fallback)
 		ctx.set_meta(&"dash_aim", c.dash_aim)  # 다른 겨눔(aim_dir, 집 소환 등)과 섞이지 않는 따로 된 칸 (검토 12-08)
 	c.dash_aim = Vector2.ZERO
-	if aim != Vector2.ZERO:
-		ctx.aim_dir = aim
-		ctx.aim_steered = true
-		player.facing = aim  # 영웅 앞쪽으로 펼치는 기술(낙뢰·화폭)도 그쪽으로
 	if d.vfx_cast:
 		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
 	SkillStageFx.on_cast(c.get_tree() if c.is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
@@ -118,7 +112,10 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	var echo := SynergyState.on_cast(ctx, charge) if not player.has_meta(&"ally_hero") else null  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
 	if echo:
 		c.runs.add(slot, echo)
+	var by_was := BossBreak.by
+	BossBreak.by = player  # 무력화 몫은 기술을 쓴 영웅의 배율로 (부른 영웅이 고른 영웅의 배율을 쓰던 것, 12-24)
 	var run := d.cast(ctx, charge)
+	BossBreak.by = by_was
 	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
 		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
 			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)
@@ -160,4 +157,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 			c.input.consume()
 			c.cast(instant)
 	c.input.update(time)
+	var by_was := BossBreak.by
+	BossBreak.by = player
 	c.runs.tick(delta, c.skill_cast.emit)
+	BossBreak.by = by_was

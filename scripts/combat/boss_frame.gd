@@ -115,12 +115,12 @@ static func level_mult(f: BossFrameData, mode: int) -> float:
 	return 1.0 if t.is_empty() else t[clampi(mode, 0, t.size() - 1)]
 
 
-## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
+## 체크 동안 게이지 깎기 배율 (깎는 영웅 id).
 static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
 		return f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
-	var p := MetaRef.valid(e.target) as Player if e else null
-	var id: StringName = p.hero.id if p and p.hero else &""
+	var h := BossBreak.hero_of(e)
+	var id: StringName = h.id if h else &""
 	return f.check_k.get(id, f.check_k_default)
 
 

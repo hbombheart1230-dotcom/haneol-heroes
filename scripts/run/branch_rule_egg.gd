@@ -61,7 +61,6 @@ static func hatch_ctx(ctx: SkillContext, tpl: CritterSkill) -> SkillContext:
 	c.fx = ctx.fx
 	c.enemy_source = ctx.enemy_source
 	c.hit_stop_enabled = ctx.hit_stop_enabled
-	c.summon = true
 	c.skill = tpl
 	return c
 
