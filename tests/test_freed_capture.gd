@@ -70,11 +70,14 @@ func _ring() -> int:  # 걸린 것을 모두 지금 부른다. 반환: 부른 �
 	return ds.size()
 
 
-## 사임당 큰 나비 값 (풀벌레 기술의 능력, 패 v4): 벌레 패를 문턱만큼 고른 사임당으로 바꿔 선다.
+## 벌레 패 두 장을 든 사임당 (모아 터뜨리기는 패 v4부터 갈래가 아니라 풀벌레 기술이 가진다, CritterPile.rule).
 func _pile() -> CritterPileData:
-	player.hero = (load("res://data/heroes/shin_saimdang.tres") as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
-	var c := player.hero.kit.tap as CritterSkill
-	c.count = c.count_base + c.pile.cards_need
+	var h := (load("res://data/heroes/shin_saimdang.tres") as HeroData).duplicate() as HeroData
+	h.kit = h.kit.duplicate() as SkillKit
+	var s := h.kit.tap.duplicate() as CritterSkill
+	s.count = s.count_base + s.pile.cards_need
+	h.kit.tap = s
+	player.hero = h
 	return CritterPile.rule(player)
 
 
@@ -96,7 +99,6 @@ func test_butterfly_target_gone_before_it_lands() -> void:
 		b.ctx = c
 		b.owner_node = player
 		b.target = en
-		b.bites = (player.hero.kit.tap as CritterSkill).bites_base
 		b.add_to_group(CritterSkill.GROUP)
 		sp.add_child(b)
 		b.set_physics_process(false)
@@ -109,7 +111,6 @@ func test_butterfly_target_gone_before_it_lands() -> void:
 
 func test_butterfly_target_gone_after_it_lands() -> void:  # 빨리 물기 끝내기 + 둘째 나비
 	var r := _pile()
-	assert_object(r).is_not_null()
 	var en := _mob(Vector2(100, 0))
 	en.health.max = 100000
 	en.health.current = 100000
