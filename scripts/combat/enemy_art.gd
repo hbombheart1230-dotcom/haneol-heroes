@@ -156,6 +156,10 @@ static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2
 		EnemyAttackData.Kind.CONE:
 			TelegraphPaint.cone(c, origin, a.aim_dir.angle(), deg_to_rad(a.data.angle_degrees * 0.5), a.data.radius, k, flash, do_fill, do_rim)
 		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
+			if a.data.kind == EnemyAttackData.Kind.THRUST and a.data.band_tilt_deg != 0.0:  # 비스듬한 띠 (29)
+				var ax := a.data.long_axis(origin, a.aim_dir)
+				TelegraphPaint.band(c, ax[0], ax[1], a.data.tilt_dir(a.aim_dir).orthogonal() * float(ax[2]) * 0.5, k, flash, do_fill, do_rim)
+				return
 			var d := a.aim_dir
 			TelegraphPaint.band(c, origin - d * a.data.back_px(), origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim, true, not flash and TelegraphOverlap.quiet(e))  # 겹친 졸병 띠는 하나만 채움

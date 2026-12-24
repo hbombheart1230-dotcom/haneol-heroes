@@ -1,0 +1,70 @@
+shader_type canvas_item;
+// 낫이 벤 자국 한 획 (29, BladeCutFx): 바깥 가장자리 = 가늘고 밝은 날 선, 안쪽으로 갈수록 풀빛이 옅어지며 갈라지는 붓결.
+// 한쪽 끝 → 다른 끝으로 그어지고 꼬리부터 마른다. 같은 그물 안의 잘린 풀잎은 꼭짓점에서 날린다 (그리기 한 번).
+// UV.x = 길 (0 → 1), UV.y = 날에서 안쪽으로 잰 px (바깥은 음수). UV.x가 2 이상이면 풀잎: 귀 번호 0~3, UV.y = 놓인 길 몫, COLOR = (방향, 빠르기, 돎, 크기).
+#include "res://shaders/flow_common.gdshaderinc"
+
+uniform float head = 1.0;   // 끝이 간 몫
+uniform float burn = 0.0;   // 마른 몫 (꼬리부터)
+uniform float age = 0.0;    // 나온 뒤 초
+uniform float band_w = 150.0;
+uniform float len = 320.0;
+uniform float depth = 0.62; // 획 깊이 (띠 폭의 몫)
+uniform float edge_px = 6.0;
+uniform float draw_t = 0.08;
+uniform float leaf_life = 0.6;
+uniform float leaf_px = 13.0;
+uniform float leaf_fly = 110.0;
+uniform float leaf_fat = 0.17;
+varying float leaf;
+varying vec3 leaf_c;
+
+void vertex() {
+	leaf = 0.0;
+	leaf_c = vec3(0.0);
+	if (UV.x > 1.5) {
+		leaf = 1.0;
+		int k = int(floor(UV.x - 2.0 + 0.5));
+		float t = max(age - UV.y * draw_t, 0.0);
+		float go = 1.0 - exp(-t * 5.0);
+		float a = COLOR.r * TAU;
+		vec2 p = vec2(cos(a), sin(a)) * leaf_fly * (0.45 + COLOR.g) * go;
+		float spin = a + (COLOR.b - 0.5) * 14.0 * go;
+		float size = leaf_px * (0.7 + 0.6 * COLOR.a) * smoothstep(0.0, 0.02, t) * (1.0 - smoothstep(leaf_life * 0.6, leaf_life, t));
+		vec2 c = k == 0 ? vec2(-1.0, 0.0) : (k == 1 ? vec2(0.1, leaf_fat) : (k == 2 ? vec2(1.0, 0.0) : vec2(0.1, -leaf_fat)));
+		c.y *= 0.35 + 0.65 * abs(cos(t * 9.0 + COLOR.b * 6.0));  // 팔랑임
+		VERTEX += p + mat2(vec2(cos(spin), sin(spin)), vec2(-sin(spin), cos(spin))) * c * size;
+		leaf_c = mix(mix(deep_col.rgb, body_col.rgb, COLOR.b), core_col.rgb, k == 3 || k == 0 ? 0.55 : 0.0);
+	}
+}
+
+void fragment() {
+	if (leaf > 0.5) {
+		COLOR = vec4(leaf_c, 1.0);
+	} else {
+		float s = UV.x;
+		float d = UV.y;
+		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), 1.25));
+		float q = d / (band_w * depth * pow(max(hump, 0.0), 0.85) + 1.0);
+		float x = s * len / band_w;
+		float wob = n(vec2(x * 0.10 + seed, seed * 3.0)) - 0.5;
+		float st = n(vec2(x * 0.030 + seed + wob * 0.05, q * 1.25 + seed * 2.0));  // 굵은 가닥
+		float fi = n(vec2(x * 0.022 + seed * 4.0, q * 3.4 + seed));                // 가는 털
+		float tip = clamp((head - s) * 9.0 + (st - 0.5), 0.0, 1.0);
+		float f = 0.74 - q * 1.75 + (st - 0.5) * 2.3 + (fi - 0.5) * 1.5;
+		float keep = st * 0.6 + fi * 0.4 + 0.05 - (burn * 1.7 - 0.75 * s - 0.25 * (1.0 - q));
+		float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * tip * step(0.0, q) * (1.0 - smoothstep(0.92, 1.0, q));
+		al *= 1.0 - 0.70 * smoothstep(0.08, 0.8, q);
+		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5;
+		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
+		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
+		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
+		float taper = sqrt(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0));
+		float ew = max(edge_px * taper * (0.7 + 0.6 * st), 0.01);
+		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
+		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
+		vec4 o = vec4(c, al);
+		o = over(o, ink_col.rgb, rim * 0.8);
+		COLOR = over(o, hot_col.rgb, line);
+	}
+}
