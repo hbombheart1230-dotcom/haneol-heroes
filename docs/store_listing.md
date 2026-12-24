@@ -69,6 +69,7 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 한국어와 영어로 즐길 수 있습니다.
 
 ※ 역사 속 인물을 존중하며 판타지로 다시 그린 작품으로, 역사적 사실을 그대로 다루지 않습니다.
+글꼴: 덕온공주체 (국립한글박물관)
 
 ### English
 
@@ -114,6 +115,7 @@ FULL GAME (ONE PURCHASE)
 Playable in Korean and English.
 
 This is a fantasy that reimagines historical figures with respect. It does not present history as fact.
+Typeface: Deogon Princess (National Hangeul Museum of Korea)
 
 ### 코드에서 확인한 곳 (test/28 4dfaefb3, 2026-12-24)
 
