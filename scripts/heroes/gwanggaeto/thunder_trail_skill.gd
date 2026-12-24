@@ -10,10 +10,6 @@ extends SkillDef
 @export var damage: int = 35
 ## 대시 경로가 이보다 짧으면 바라보는 방향으로 이 길이를 쓴다.
 @export var min_length: float = 200.0
-## 길 번개 붓 획 (사용자 18.9 "2번·3번이 둘 다 둥근 원"): 쾅 때 길을 따라 꺾인 붓 번개를 한 번 더 긋는다 — 2번은 '줄'로 읽힌다.
-@export var line_tex: Texture2D
-@export var line_width: float = 70.0
-@export var line_time: float = 0.6
 @export_group("박자 (BeatHits, 우르릉-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -78,8 +74,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
 	ctx.foretell((a + b) * 0.5)  # 예고: 길 가운데로 번개 기운이 모인다
-	if ctx.fx:
-		ctx.fx.add_slash(a, b, width * 0.15, delay, Color(fx_color, 0.5))  # 예고: 옅은 번개 길
 	ink_line(ctx, a, b)
 	var pulled: Array = []
 	gather(ctx, a, b, pulled)
@@ -96,8 +90,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	if dash_ink_width <= 0.0 or ctx.fx == null:
 		return false
-	ctx.fx.add_bolt(a, b, dash_ink_width, dash_ink_time, dash_ink_color, dash_ink_segments, dash_ink_jitter, 1.0,
-		dash_ink_edge, dash_ink_edge_width)
+	var storm := GwStorm.of(ctx.fx)
+	if storm:
+		storm.path_open(a, b, width)
 	if dash_ink_shake > 0.0:
 		ctx.shake(dash_ink_shake)
 	if dash_ink_sfx != &"" and Feedback.instance:
@@ -122,7 +117,9 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 			out.append(en)
 			n += 1
 		if n > 0 and ctx.fx:
-			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
+			var storm := GwStorm.of(ctx.fx)
+			if storm:
+				storm.arc(a, b)  # 끄는 번개 줄
 		if n > 0:
 			ctx.hit_stop(gather_stop)  # 끄는 순간 묵직하게 (멈춤·쿵)
 			if gather_sfx != &"" and Feedback.instance:
@@ -145,34 +142,16 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 
 
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
-	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 길을 따라 번개 줄기 (폭 = 판정 폭 + 적 몸 둘)
-	if line_tex:
-		Feedback.vfx_strip(line_tex, a, b, line_width, line_time, 0.05, 1.3)  # 길 붓 번개 (그림만)
-	ctx.bolt(a, b, width * 0.5, 0.3, fx_color)
-	light_bolts(ctx, a, b)
+	HeroLine.note(ctx.player, ctx.skill, a, b)
+	var storm := GwStorm.of(ctx.fx)
+	if storm:
+		storm.path_burn(a, b, width)
+	var keep := vfx_impact
+	if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
+		vfx_impact = GwStorm.quiet(keep)
 	ctx.impact(b, b - a)
+	vfx_impact = keep
 	ctx.shake(0.25)
-
-
-## 띠 빛 벼락 (vfx_impact.strip_light): 쾅 때 길 위 벼락 단계 수 (꼬리 → 머리 bolt_beat초 간격) + 길 끝 큰 벼락. 그림만. 반환: 벼락 수 (시험).
-func light_bolts(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
-	var v := vfx_impact
-	var sl := v.strip_light if v else null
-	if sl == null or ctx.fx == null or not v.has_bolt() or not is_instance_valid(ctx.player):
-		return 0
-	var n := sl.bolt_count(vfx_level)
-	var bs := LookDecor.bolt_style(v)
-	var fx := ctx.fx
-	var drop := func(at: Vector2, k: float) -> void:
-		if is_instance_valid(fx):
-			fx.add_bolt(at + Vector2(0, -v.bolt_height), at, v.bolt_width * k, v.bolt_time, bs[0], v.bolt_segments,
-				v.bolt_jitter, 1.0, bs[1], bs[2])
-	for i in n:
-		TickDelay.after(ctx.player, sl.bolt_beat * i, drop.bind(a.lerp(b, (i + 0.5) / n), sl.bolt_k))
-	var big := GrowthStep.on(sl.end_bolt_from_stage, vfx_level)
-	if big:
-		TickDelay.after(ctx.player, sl.bolt_beat * n, drop.bind(b, sl.end_k))
-	return n + int(big)
 
 
 class TrailRun extends SkillRun:
@@ -218,26 +197,30 @@ class TrailRun extends SkillRun:
 			if left > 0.0:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
-		var pa0 := a
-		var pb0 := b
-		skill.play_beats(a, b - a, a.distance_to(b), func(p: float) -> Vector2: return pa0.lerp(pb0, p),  # 짜인 연출: 번개 길 따라, 쾅에 맞은 적마다 몸 위 호
-			FxBeatPlay.hits_of(targets, skill.beat_interval * maxf(skill.beats - 1, 0)))
+		var storm := GwStorm.of(ctx.fx)
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)
 					hits += 1
+			if storm:
+				storm.path_run(a, b, skill.width)
 			skill.thunder(ctx, a, b)
 		else:
 			var rake := BeatHits.start(ctx, (a + b) * 0.5, targets, skill.damage, skill.beats, skill.beat_interval,
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
-			ctx.bolt(a, b, skill.width * 0.25, 0.18, Color(skill.fx_color, 0.8))  # 우르릉: 가는 번개
+			if storm:
+				storm.arc(a, b)  # 우르릉: 가는 번개
 			ctx.shake(0.12)
 			var s := skill
 			var c := ctx
 			var pa := a
 			var pb := b
-			rake.schedule_fx(skill.beat_interval * (skill.beats - 1), func() -> void: s.thunder(c, pa, pb))  # 쾅
+			var boom := skill.beat_interval * (skill.beats - 1)
+			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
+				if is_instance_valid(storm):
+					storm.path_run(pa, pb, s.width))
+			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b)
 		if skill.field_time > 0.0:
 			var z := DamageZone.new()
@@ -247,7 +230,14 @@ class TrailRun extends SkillRun:
 			z.interval = 0.35
 			z.damage = skill.field_damage
 			z.color = skill.fx_color
-			ctx.add_to_world(z, (a + b) * 0.5)
+			var at := (a + b) * 0.5
+			if storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
+				z.no_art = true
+				var r := z.radius
+				z.on_tick = func(_n: int) -> void:
+					if is_instance_valid(storm):
+						storm.field_tick(at, r)
+			ctx.add_to_world(z, at)
 		finished = true
 		return finished
 

@@ -15,7 +15,6 @@ func _kit() -> SkillKit:
 func test_thunder_trail_20_look() -> void:
 	var t := _kit().dash as ThunderTrailSkill
 	assert_float(t.land_ring).is_equal(0.0)
-	assert_object(t.line_tex).is_not_null()
 	assert_bool(t.range_rings).is_false()
 	assert_int(t.vfx_impact.gather_count).is_equal(0)
 	assert_float(t.vfx_impact.bolt_height).is_equal(220.0)

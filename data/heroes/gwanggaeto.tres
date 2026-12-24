@@ -38,7 +38,6 @@
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit_conq.tres" id="vfx_hit_conq"]
 [ext_resource type="Resource" path="res://data/heroes/dash/gwanggaeto.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_spear.png" id="proj_art"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="trail_line"]
 [ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/gwanggaeto.png" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/ui/hero_cut/gwanggaeto.png" id="line_art"]
@@ -158,6 +157,7 @@ top_plus_props = PackedStringArray("beats")
 icon = ExtResource("i_thunder_trail")
 id = &"thunder_trail"
 display_name = "벽력돌파"
+hit_style = 6
 air_hold = true
 element = &"thunder"
 cooldown = 3.0
@@ -166,7 +166,6 @@ fx_color = Color(1, 0.936, 0.36, 1)
 delay = 0.3
 width = 110.0
 damage = 35
-line_tex = ExtResource("trail_line")
 gather_radius = 200.0
 gather_max_px = 240.0
 brace_time = 1.5
