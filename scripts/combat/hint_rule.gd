@@ -16,11 +16,11 @@ func _init(level: int = 0, first_time: bool = true) -> void:
 	first = first_time
 
 
-## 이 대장의 이 기술(what = 디버프·필살 답의 종류 이름)을 만났다: 처음인지 보고 본 것으로 적는다. 시뮬은 적지 않는다.
-static func meet(e: Enemy, what: String) -> HintRule:
+## 이 대장의 이 기술(what = 디버프·필살 답의 종류 이름)을 만났다: 처음인지 보고 본 것으로 적는다 (teaches = 알려 줄 글이 있다). 시뮬은 적지 않는다.
+static func meet(e: Enemy, what: String, teaches: bool = true) -> HintRule:
 	var id := id_of(e, what)
 	var rule := HintRule.new(e.difficulty_mode, not GameSettings.hints_seen.has(id))
-	if rule.first and not GameTime.clock.is_valid():
+	if rule.first and teaches and not GameTime.clock.is_valid():
 		GameSettings.mark_hint_seen(id)
 	return rule
 
@@ -58,3 +58,11 @@ func arrow(held: float) -> float:
 ## 지금 도는 필살 답 창에서 푸는 법을 말해도 되나 (창을 열 때 meet로 정한 것을 이어 쓴다).
 static func tells(e: Enemy) -> bool:
 	return HintRule.new(e.difficulty_mode, e.has_meta(BossPilsalAnswer.HINT_NOW)).answer()
+
+
+## 답 물체 w를 세운 대장의 답 창에서 푸는 법을 말해도 되나 ('가까이서' 글). 도는 창이 없으면 된다.
+static func tells_by(w: Enemy) -> bool:
+	for n in w.get_parent().get_children() if w.get_parent() else []:
+		if n is Enemy and BossPilsalAnswer.answering(n as Enemy):
+			return tells(n as Enemy)
+	return true

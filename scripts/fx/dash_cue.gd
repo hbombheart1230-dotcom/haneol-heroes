@@ -64,8 +64,6 @@ static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _gone < 0.0:
-		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
 	var r := run.get_ref() as RefCounted
 	var e := boss.get_ref() as Enemy
 	var p := hero.get_ref() as Player
@@ -78,6 +76,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	if _gone < 0.0:
+		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
 		_n = count(r)
 		var want := way(e.global_position, p.global_position, p.move_input)
 		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로

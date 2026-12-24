@@ -223,7 +223,7 @@ static func load_settings(path: String = "") -> void:
 	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
 	tips_seen = PackedStringArray(cfg.get_value("game", "tips_seen", tips_seen))
 	tips_enabled = bool(cfg.get_value("game", "tips_enabled", true))
-	_read_hints(cfg.get_value("game", "hints_seen", null))
+	_read_hints(cfg.get_value("game", "hints_seen", []))
 	apply_audio()
 	hero_id = StringName(cfg.get_value("game", "hero_id", String(hero_id)))
 	stage_id = StringName(cfg.get_value("game", "stage_id", String(stage_id)))

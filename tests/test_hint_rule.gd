@@ -96,6 +96,45 @@ func test_the_chain_teaches_once_then_by_difficulty() -> void:
 		_end(b)
 
 
+## 와키의 광폭 당기기도 같은 사슬이라 같은 말을 한다. 글이 없는 것에 걸리면 본 것으로 안 친다.
+func test_a_wordless_debuff_does_not_use_up_the_first_time() -> void:
+	var b := _land(WAKI, 2)
+	assert_str(b.data.boss_feel.frenzy_pull.debuff.word).is_equal("내달려 끊어라")
+	GameSettings.hints_seen = PackedStringArray()
+	BossDebuff.say(b, BossDebuffData.new(), 1.0)
+	assert_int(GameSettings.hints_seen.size()).is_equal(0)
+	_end(b)
+
+
+## 어려움의 화살촉: 1초까지 안 보이다 뜨고, 그 전에 풀리면 사라지는 사이에 뜨지 않는다.
+func test_the_hard_arrow_waits_and_stops_with_the_chain() -> void:
+	for freed: bool in [false, true]:
+		var b := _land(WAKI, 1)
+		var c := _cue()
+		c._process(0.95)
+		assert_float(c.hint.arrow(c._held)).is_equal(0.0)
+		if freed:
+			BossDebuff.clear(b)
+		c._process(0.15)
+		assert_float(c.hint.arrow(c._held)).is_equal_approx(0.0 if freed else 1.0, 0.01)
+		_end(b)
+
+
+## 바닥 디버프(물·눈보라·독풀·꿀)의 글도 같은 길 (BossDebuff.say).
+func test_floor_debuffs_say_it_by_the_same_rule() -> void:
+	for mode in 3:
+		GameSettings.hints_seen = PackedStringArray()
+		var b := _open(load(MURONG), false, false)
+		b.difficulty_mode = mode
+		var d := b.data.boss_feel.frenzy_skill.attack_for(mode).debuff
+		assert_bool(BossDebuff.laid(d)).is_true()
+		for turn in 2:
+			BigBeatCueView.dismiss(b)
+			BossDebuff.say(b, d, 1.0)
+			assert_str(_word(b)).is_equal(d.word if mode == 0 or turn == 0 else "")
+		_end(b)
+
+
 ## 보통에선 몇 번을 걸려도 글이 뜬다 (예전엔 판마다 두 번까지).
 func test_normal_always_says_it() -> void:
 	var b := _land(WAKI, 0)
@@ -138,6 +177,8 @@ func test_the_pilsal_answer_text() -> void:
 			assert_bool(_word(b).contains("도장 곁에 가서 쳐라")).override_failure_message(why).is_equal(mode < 2 or turn == 0)
 			assert_bool(_word(b).contains("남은 도장")).override_failure_message(why).is_true()
 			assert_bool(HintRule.tells(b)).is_equal(mode < 2 or turn == 0)
+			for w: Enemy in b.get_meta(BossPilsalAnswer.TARGETS):
+				assert_bool(HintRule.tells_by(w)).override_failure_message(why).is_equal(mode < 2 or turn == 0)
 			BigBeatCueView.dismiss(b)
 			BossPilsalAnswer.clear(b)
 			_drop()
