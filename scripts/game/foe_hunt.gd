@@ -231,3 +231,14 @@ static func result(m: Node) -> Dictionary:
 	var next := step_name(n, m.stages)
 	return {"mode": SideMode.HUNT, "hero": hero_id, "difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
 		"n": n, "t": snappedf(m.state.elapsed, 0.01), "locked": shut, "next": next, "note": "" if shut else Loc.t(data().fell_format) % next}
+
+
+## 다음 칸을 못 읽어 판을 열지 못할 때 (StartFlow._run_or_list): 넘어오기 전까지 이긴 칸을 기록에 남긴다 (더 좋을 때만).
+## 새 장면은 아직 넘겨받은 것을 입지 않아 (판 시각 0) 담아 온 시간(carry)으로 적는다.
+static func keep_won(m: Node) -> void:
+	if not on() or stage_index <= 0 or carry.is_empty():
+		return
+	var values := {"difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
+		"n": stage_index, "t": snappedf(float(carry["elapsed"]), 0.01)}
+	if bool(SideRecords.submit(SideMode.data(SideMode.HUNT), hero_id, values)["new"]):
+		GameSettings.save_settings()
