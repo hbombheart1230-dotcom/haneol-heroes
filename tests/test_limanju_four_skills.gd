@@ -123,7 +123,7 @@ func test_leap_lands_into_round_cut() -> void:
 	assert_float(spin.radius).is_greater(leap.radius)  # 도약 자리보다 넓게 — 착지 자리 옆에 서 있으면 맞음
 	assert_float(maxf(leap.recovery, leap.follow_gap)).is_between(0.3, 0.7)
 	assert_float(spin.windup).is_greater_equal(UnframedBoss.min_windup(_d(), spin))
-	assert_float(spin.windup).is_less_equal(0.6)
+	assert_float(spin.windup).is_between(0.8, 0.9)  # 12-24: 모든 예고 0.8초 이상 (0.5초였다)
 	assert_float(spin.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(spin)).is_false()
 	assert_float(spin.recovery).is_greater_equal(1.0)  # 빈틈은 베기 뒤
