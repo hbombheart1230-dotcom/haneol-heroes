@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 디버프 기술 영상 (12-23): 그 전장 대장이 디버프 공격(EnemyAttackData.debuff)을 정한 거리에서 쓰는 장면을 이어서 찍는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_debuff_clip.gd -- <out 폴더> <전장 id> <영웅 id> <난이도 0~2> <손 이름들 - 로> [공격 차례]
-## break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
+## wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
 ## f_000.png + times.txt. 줄: DCLIP
 
 var _out := ""
@@ -44,7 +44,11 @@ func _run() -> void:
 			hit = d
 	if hit == null:  # 광폭 새 기술에 든 디버프 (29)
 		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
-	if a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
+	if a.size() > 5 and a[5] == "trade":  # 광폭 목록에 바꿔 넣은 디버프 (29)
+		for x: EnemyAttackData in BossFrenzySkill.swapped(e.attack.patterns, e.data, mode):
+			if x.has_meta(BossFrenzySkill.TRADE):
+				hit = x
+	elif a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
 	for hand in a[4].split("-", false):
 		var landed := int(e.get_meta(BossDebuff.LANDED, 0))
@@ -77,7 +81,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.health.current = p.health.max
 		var a := e.attack
 		if began < 0:
-			var want := 110.0 if hand == "near" else 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
+			var want := 110.0 if hand == "near" else 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else d.radius * 0.7 if d.debuff and d.kind == EnemyAttackData.Kind.CONE else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
 			var off := p.global_position - e.global_position
 			p.set_move_input(off.normalized() * signf(want - off.length()) if absf(off.length() - want) > 24.0 else Vector2.ZERO)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and not e.is_stunned() and (absf(off.length() - want) < 60.0 or (f > 200 and off.length() > d.min_range and off.length() < d.trigger_range)):
@@ -98,7 +102,14 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.set_move_input(away if hand == "walk" and run else (away.orthogonal() if hand == "miss" and t > 0.35 and t < 1.1 else Vector2.ZERO))
 		if hand == "skate":
 			_skate(e, p, d)
-		if hand == "break" and run is BossCage:
+		var fl := BossDebuff.floor_of(e)
+		if fl and (hand == "wade" or hand == "cut"):  # 꿀 위를 거닐기 · 연기를 가로질러 내닫기 (29)
+			_held += 1
+			if hand == "wade":
+				p.set_move_input(Vector2.from_angle(_held / 26.0) if _held > 20 else Vector2.ZERO)
+			elif _held == 48 or _held == 100:
+				p.request_dash(away.orthogonal() * (1.0 if _held == 48 else -1.0))
+		elif hand == "break" and run is BossCage:
 			var c2 := run as BossCage
 			var i := c2.angles.size() / 2
 			_held += 1

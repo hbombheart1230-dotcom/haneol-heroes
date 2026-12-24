@@ -190,7 +190,7 @@ func test_shimazu_swaps_the_shoulder_charge_for_the_cross() -> void:
 	for l: Array in lists:
 		assert_array(l.map(_name)).contains_exactly_in_any_order(["칼 베기", "어깨 밀어 돌진", "불판자 길"])
 		var t := BossFrenzySkill.swapped(l, d, 0)
-		assert_array(t.map(_name)).contains_exactly_in_any_order(["칼 베기", "십자 베기", "불판자 길"])
+		assert_array(t.map(_name)).contains_exactly_in_any_order(["칼 베기", "십자 베기", "화약 연기"])
 	assert_array(BossFrenzySkill.swapped([lists[0][1]], d, 0)).is_equal([lists[0][1]])  # 버릇 읽기 하나짜리는 그대로
 	var cross := d.boss_feel.frenzy_skill.attack
 	assert_int(cross.damage).is_equal(20)
@@ -237,8 +237,8 @@ func test_damage_follows_the_bosses_own_scale() -> void:
 		for mode in 3:
 			var x := d.boss_feel.frenzy_skill.attack_for(mode)
 			while x:
-				var light := x.debuff != null and x.debuff.kind == BossDebuffData.Kind.FLING  # 배 튕기기: 아픈 것보다 자리를 잃는 것이 벌 (27)
-				assert_float(x.frame_hp_frac).override_failure_message(String(d.id)).is_between(0.04 if light else 0.1, 0.06 if light else 0.15)
+				var light := x.debuff != null and x.debuff.kind in [BossDebuffData.Kind.FLING, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.DRAG, BossDebuffData.Kind.CAGE]  # 붙드는 수는 붙들리는 것이 벌: 거는 타는 8% 안 (메인 12-24)
+				assert_float(x.frame_hp_frac).override_failure_message(String(d.id)).is_between(0.04 if light else 0.1, 0.08 if light else 0.15)
 				assert_bool(BigHit.is_big(x)).is_false()
 				x = x.follow_up
 

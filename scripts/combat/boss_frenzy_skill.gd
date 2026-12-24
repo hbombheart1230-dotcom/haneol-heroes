@@ -10,6 +10,8 @@ const META := &"frenzy_skill_run"
 ## 이 기술의 타 표시 (사슬 차례, 0부터): 예고를 줄이거나 꺾지 않는다 (BossFrameRead·BossHell), 제 붓 획 (BossFrenzySkillFx).
 const MARK := &"frenzy_skill_move"
 ## 지난 기록 (시험·시뮬): 끝까지 친 횟수.
+## 바꿔 넣은 디버프 (trade_in): 예고는 그대로 지키지만 간판 기술의 차례·셈에는 안 든다.
+const TRADE := &"frenzy_skill_trade"
 const COUNT := &"frenzy_skill_count"
 
 ## 대장 디버프(BossDebuff, 다른 가지)가 도는 동안 우두머리에 붙는 표 — 이름만 본다.
@@ -113,7 +115,7 @@ func _tick(delta: float) -> void:
 				left -= delta
 				if left <= 0.0 and _may_arm(a):
 					_arm(a)
-			elif is_move(a.data) and a.state != EnemyAttack.State.READY:  # 목록에서 고른 것
+			elif is_move(a.data) and not a.data.has_meta(TRADE) and a.state != EnemyAttack.State.READY:  # 목록에서 고른 것
 				_begin(a)
 		State.ARMED:
 			if not _locked(a):  # 필살이 자리를 가져갔다
@@ -255,14 +257,28 @@ static func _copy(src: EnemyAttackData, k: Vector2, i: int) -> EnemyAttackData:
 ## 하나짜리 목록은 목록 밖에서 끼우는 수(버릇 읽기 등, BossFrenzySwap.live)라 바꾸지 않는다.
 static func swapped(list: Array, data: EnemyData, mode: int) -> Array:
 	var d := data.boss_feel.frenzy_skill if data and data.boss_feel else null
-	if d == null or d.attack == null or d.swap_out == "" or list.size() < 2:
+	if d == null or list.size() < 2:
 		return list
+	if d.swap_out != "" and d.attack:
+		list = _put(list, d.swap_out, _copy(BossDebuff.fit_chain(d.attack_for(mode), mode), scale_of(data), 0))
+	if d.trade_out != "" and d.trade_in:
+		var t := _copy(BossDebuff.fit_chain(d.trade_in, mode), scale_of(data), 0)
+		var link := t
+		while link:  # 지옥의 겹치는 수까지 (간판 기술로 세지 않게)
+			link.set_meta(TRADE, true)
+			link = link.follow_up
+		list = _put(list, d.trade_out, t)
+	return list
+
+
+## 이 이름의 기술들을 빼고 첫 자리에 put을 넣은 사본. 없으면 그대로.
+static func _put(list: Array, move: String, put: EnemyAttackData) -> Array:
 	var out: Array = []
 	var hit := false
 	for p: EnemyAttackData in list:
-		if p == null or p.move_name != d.swap_out:
+		if p == null or p.move_name != move:
 			out.append(p)
 		elif not hit:
 			hit = true
-			out.append(_copy(BossDebuff.fit_chain(d.attack_for(mode), mode), scale_of(data), 0))
+			out.append(put)
 	return out if hit else list

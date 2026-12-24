@@ -45,6 +45,7 @@ func test_it_blows_up_once_when_it_burns_down() -> void:
 		var b := _hit(mode)
 		var d := b.attack.data.debuff
 		player.health.current = player.health.max
+		player._hurt_cd = 0.0  # 앞 판의 맞은 뒤 무적이 남지 않게
 		_step(b, int(d.seconds[mode] / DT) - 3)
 		assert_object(BossDebuff.of(b)).is_not_null()
 		assert_int(player.health.current).is_equal(player.health.max)
@@ -55,6 +56,16 @@ func test_it_blows_up_once_when_it_burns_down() -> void:
 		_step(b, 60)
 		assert_int(player.health.max - player.health.current).is_equal(lost)
 		_drop()
+
+
+## 맞은 뒤 무적이 터짐을 막아 주지 않는다. 내닫는 순간은 지킨다.
+func test_being_hit_just_before_does_not_cancel_the_blast() -> void:
+	var b := _hit(2)
+	player._hurt_cd = 0.5
+	var hp := player.health.current
+	(BossDebuff.of(b) as BossFuse).until = now
+	_step(b)
+	assert_int(player.health.current).is_less(hp)
 
 
 func test_hands_and_feet_stay_free() -> void:
