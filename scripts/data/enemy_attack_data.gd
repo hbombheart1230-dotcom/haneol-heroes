@@ -51,6 +51,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 고르기·필살 시작에서 보는 종류 (Kind 번호, BossPatternPicker.kind_of). -1 = kind 그대로. 부채꼴을 띠·앞발 자리로 바꾼 칼질(12-24)은 3:
+## 이어치기 끝이 내려치기면 필살 첫 수와 같은 종류로 세어 필살·절정이 계속 밀리던 것 (오이당, test_frenzy_climax_once).
+@export var pick_kind: int = -1
 ## 무리 큰 수 (K3, 중장·정예 설계 12-13): 켜면(또는 뽑기 기술이면) 같은 무리 안 다른 큰 수가 예고 중일 때 시작하지 않는다 (BossStaging).
 @export var group_big: bool = false
 

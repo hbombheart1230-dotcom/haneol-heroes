@@ -12,13 +12,9 @@ static func shape_of(a: EnemyAttackData) -> int:
 	return kind_of(a) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
 
 
-## 고르기에서 보는 종류. 옆으로 비켜 떨어지는 앞발(AttackTrackData.side_px)은 내려치기라도 제 종류다 — 침·뛰기와 한 종류로 묶여
-## 고르기에서 밀리던 것 (오이당 앞발 판당 1.8 → 1.3번, 12-24). 그 밖은 종류 번호 그대로.
-const PAW := 50
-
-
+## 고르기에서 보는 종류 (EnemyAttackData.pick_kind, 비면 kind).
 static func kind_of(a: EnemyAttackData) -> int:
-	return PAW if a.track and a.track.side_px != 0.0 else int(a.kind)
+	return a.pick_kind if a.pick_kind >= 0 else int(a.kind)
 
 
 ## a가 바로 전 공격(last_kind = shape_of, -1 = 없음)과 같은 종류인가 — 고르기 밖에서 공격을 바로 넣는 곳(버릇 읽기 등)도

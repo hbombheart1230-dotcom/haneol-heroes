@@ -168,6 +168,7 @@ move_name = "도끼 휘두르기"
 hero_knock = 6
 hurt_style = 1
 track = SubResource("Track_sweep")
+pick_kind = 3
 
 [sub_resource type="Resource" id="Ju_swing"]
 script = ExtResource("2_attack")
@@ -193,6 +194,7 @@ follow_up = SubResource("Ju_swing_follow")
 follow_gap = 0.4
 chain_repeat = true
 track = SubResource("Track_chop")
+pick_kind = 3
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
