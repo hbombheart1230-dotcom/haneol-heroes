@@ -18,6 +18,7 @@ static func connect_run(m: Node) -> void:
 	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (파일 값 4)
 	FrameCap.apply()  # 120Hz 화면이면 그리기를 60으로 고르게 (12-22)
 	FrameCapWatch.attach(m)  # 화면 주사율이 판 도중 바뀌어도 (폴드 접고 펴기) 다시 맞춘다
+	ScreenAwake.attach(m)  # 화면 꺼짐 막기는 싸우는 동안만 (12-24)
 	TouchLog.attach(m)  # 손가락 기록 (디버그 빌드만, 12-23)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if player:
