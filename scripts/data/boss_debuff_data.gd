@@ -128,7 +128,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 배가 영웅에게 닿을 때까지 들이받는 가장 먼 거리(px) · 배 가운데 높이 (몸 그림 가운데 높이의 몫) · 배 부푼 정도 (꽉 눌렸을 때, 치는 순간) · 닿은 곳 김이 남는 초.
 @export var bump_max: float = 330.0
 @export var belly_high: float = 0.8
-@export var belly: Vector2 = Vector2(0.6, 1.0)
+@export var belly: Vector2 = Vector2(1.3, 1.9)
 @export var steam_time: float = 0.42
 @export var spring_time: float = 0.8
 @export var dust_time: float = 0.55

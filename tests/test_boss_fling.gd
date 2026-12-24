@@ -143,7 +143,7 @@ func test_the_belly_swells_then_thrusts_and_goes_back() -> void:
 	var was := d.belly.y
 	for i in 60:
 		var v := BossFlingView.belly(1.0, 1.2, INF, i / 60.0, d)
-		assert_float(absf(v - was)).is_less(0.25)
+		assert_float(absf(v - was)).is_less(0.4)
 		was = v
 
 
