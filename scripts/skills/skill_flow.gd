@@ -72,7 +72,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 ## 기술 d를 slot 칸 기술로 발동 (같이 싸우는 영웅의 부르기 기술도 이 길: 시전 동작·성장 단계·칼 박힘·몸 돌림이 고른 영웅과 같다).
 ## aim이 ZERO가 아니면 그쪽으로 겨눈 것으로 (부르기: 우두머리 쪽).
 static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge: float, damage_scale: float, cd: float,
-		aim: Vector2 = Vector2.ZERO, summon: bool = false) -> SkillRun:
+		aim: Vector2 = Vector2.ZERO) -> SkillRun:
 	var player := c.player
 	if d == null or player == null or player.is_dead() or player.knock.active() or player.hinder.locked():  # 날거나 쓰러지거나 삼켜진 동안은 기술 없음
 		return null
@@ -91,7 +91,6 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	c.skill_started.emit(slot, d)
 	var ctx := c._context()
 	ctx.skill = d
-	ctx.summon = summon  # 부르기 (HomeSummonCast): 틀 우두머리 갑옷 없이
 	ctx.break_kind = BossSkillBreak.kind_of(slot, slot == SkillCaster.Slot.CHARGE and charge >= 0.999)  # 기술 무력화 종류 (4번 다 모음 = ChargeScaling.is_full)
 	HeroCues.note_cast(player, d)  # 큰 기술(counter_tags "big") 쓴 시각 (신라 창 장)
 	HeroThreat.note(player, d)  # 큰 기술 자리·남은 시간 (적장 비켜서기, 메인 12-10)

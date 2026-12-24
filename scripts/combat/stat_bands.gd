@@ -48,7 +48,7 @@ static func scaled(e: EnemyData, stage: StringName, difficulty: int, only_new :=
 		return e
 	var c := e.duplicate() as EnemyData
 	if not only_new:
-		c.set_meta(&"hp_base", e.get_meta(&"hp_base", e.max_hp))  # 배율 전 체력 (HomeSummonRules.hp_factor)
+		c.set_meta(&"hp_base", e.get_meta(&"hp_base", e.max_hp))  # 배율 전 체력
 		c.max_hp = maxi(1, roundi(e.max_hp * m["hp"]))
 		c.contact_damage = roundi(e.contact_damage * m["damage"])
 		c.move_speed = e.move_speed * m["move"]

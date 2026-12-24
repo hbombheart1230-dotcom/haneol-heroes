@@ -38,8 +38,6 @@ var _vfx_hit_done: Dictionary = {}
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
 var break_kind: int = 0
-## 같이 싸우는 영웅 부르기(HomeSummonCast)의 기술: 틀 우두머리 갑옷 없이 (BossFrame.SUMMON).
-var summon: bool = false
 ## 기술이 나가는 자리를 고정 (칼바람: 영웅이 떠나고 그림자가 시전 자리에서 이어 벨 때). INF = 영웅 자리.
 var origin := Vector2.INF
 ## 그만둔 기술: 미리 걸어 둔 붓 획(YiSwingStroke·YiSweepStroke)도 더 긋지 않는다.
@@ -108,9 +106,6 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	dmg = DamageMark.adjust(en, dmg)  # 해시계 표 같은 '받는 피해 늘림' (12-23)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
-	if summon:
-		BossFrame.summon_begin(en)  # 부르기: 갑옷 없이 제 몫, 그로기 상한 안에서
-		dmg = BossFrame.summon_clamp(en, dmg)
 	var prev_from := HeroRally.from
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
 	h.damage(dmg)
@@ -118,8 +113,6 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if skill:
 		AirJuggle.on_skill_hit(skill, en)  # 띄워서 패기: 공중 붙잡기(air_hold)·살짝 뜸(air_pop_px)
-	if summon:
-		BossFrame.summon_end(en)
 	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
@@ -296,8 +289,6 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	var p := projectile_scene.instantiate() as Projectile
 	p.by = player  # 되찾기에 센다 (근접과 같게)
 	configure.call(p)
-	if summon:
-		p.set_meta(BossFrame.SUMMON, true)  # 부르기 탄도 갑옷 없이 (Projectile이 맞을 때)
 	if break_kind != 0:
 		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
 	if skill and skill.element != &"":
