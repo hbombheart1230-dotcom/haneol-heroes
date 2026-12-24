@@ -102,6 +102,12 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 	return EnemyAttack.Result.NONE
 
 
+## 실제로 칠 때까지 남은 초: 다 찬 뒤 쥐고 있는 한 박자(late_hold)까지. 예고 중이 아니면 INF (맞기 직전의 그림이 일찍 나오지 않게).
+static func strike_left(a: EnemyAttack) -> float:
+	var waits := a.late_hold > 0.0 and not a._holding and not a._chain_hit and not a.is_shoot()
+	return a.windup_left() + (a.late_hold if waits else 0.0)
+
+
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
