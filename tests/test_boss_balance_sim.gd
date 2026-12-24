@@ -159,7 +159,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
 					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), bd)
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], 9.0, bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -227,5 +227,5 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
 		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
-		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, UnframedBoss.stall_limit(bd, 8.0))).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
+		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, 8.0)).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
 

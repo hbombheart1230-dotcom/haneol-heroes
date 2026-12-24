@@ -54,6 +54,7 @@ static func same_attack(prev: EnemyAttackData, cur: EnemyAttackData) -> bool:
 
 
 ## 문제 목록 (비면 통과). free_max = 휘청을 뺀 간격 상한.
+## 광폭 외침·답 창은 간격에서 이미 빠지므로 free_max에 더하지 않는다 (전엔 틀 대장에 외침 7초를 또 더해 16초 막혀도 통과했다, 12-25).
 static func problems(r: Dictionary, label: String, free_max: float, raw_max: float = RAW_GAP_MAX, stun_max: float = STUN_MAX) -> Array[String]:
 	var out: Array[String] = []
 	for g in r.get("gaps_free", []):
