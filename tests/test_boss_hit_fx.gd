@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-const SETS := ["oidang", "mukpo", "oshiwake", "garden_mid"]
+const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden_mid"]
 
 
 func _fx(id: String) -> EnemyFxSet:
@@ -49,7 +49,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 
 ## 표시 여덟이 한꺼번에 터져도 겹(그리기) 수는 그대로다.
 func test_eight_marks_share_the_same_layers() -> void:
-	var d := load("res://data/vfx/hit/floor_wood.tres") as BossHitData
+	var d := load("res://data/vfx/hit/galdahap_mark.tres") as BossHitData
 	var n := _node(d)
 	n.hit(Vector2.ZERO, 70.0)
 	var one := n.layers().size()
@@ -60,8 +60,8 @@ func test_eight_marks_share_the_same_layers() -> void:
 
 
 func test_replaced_picture_is_found_by_resource() -> void:
-	var fx := _fx("oidang")
-	var v := load("res://data/vfx/enemy/oidang_land_mud.tres") as SkillVfxData
+	var fx := _fx("galdahap")
+	var v := load("res://data/vfx/enemy/galdahap_mark_snow.tres") as SkillVfxData
 	assert_object(BossHitFx.found(fx, v)).is_not_null()
 	assert_bool(BossHitFx.instead(fx, null, Vector2.ZERO, 70.0)).is_false()
 	assert_object(BossHitFx.found(null, "x")).is_null()
@@ -69,8 +69,8 @@ func test_replaced_picture_is_found_by_resource() -> void:
 
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
-	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"],
-		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer"]}
+	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
+		"oshiwake": ["silla_relief_chief"], "waki": ["waegun_commander"], "garden_mid": ["cc_beetle_drummer"]}
 	for id: String in OWNERS:
 		var text := ""
 		for o: String in OWNERS[id]:
@@ -88,7 +88,7 @@ func test_dimmed_moving_body_does_not_bend_the_shapes() -> void:
 	e.set_physics_process(false)
 	e.position = Vector2(300, 80)
 	e.modulate = Color(0.72, 0.72, 0.72, 1.0)
-	var n := BossHitFx.make(load("res://data/vfx/hit/floor_wood.tres") as BossHitData)
+	var n := BossHitFx.make(load("res://data/vfx/hit/waki_flag.tres") as BossHitData)
 	e.add_child(n)
 	n.hit(Vector2(10, 20), 100.0)
 	assert_vector(n.global_position).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
@@ -120,7 +120,7 @@ func test_no_global_random() -> void:
 	seed(5)
 	var want := randi()
 	seed(5)
-	_node(load("res://data/vfx/hit/floor_wood.tres") as BossHitData).hit(Vector2.ZERO, 180.0)
+	_node(load("res://data/vfx/hit/waki_flag.tres") as BossHitData).hit(Vector2.ZERO, 180.0)
 	assert_int(randi()).is_equal(want)
 
 
