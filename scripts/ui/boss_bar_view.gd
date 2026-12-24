@@ -27,7 +27,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var b := hud.boss() if hud else null
 	_tick_chip(b, delta)
-	var key := [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
+	var many := BossBarRows.bosses(get_tree()) if b else ([] as Array[Enemy])
+	var key := BossBarRows.key(many) if many.size() > 1 else [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
 	if _pace.due(delta, key, hud != null and hud.animating()):
 		queue_redraw()
 
@@ -47,5 +48,8 @@ func _draw() -> void:
 	if hud == null or hud.state == null:
 		return
 	var b := hud.boss()
-	if b:
+	var many := BossBarRows.bosses(get_tree()) if b else ([] as Array[Enemy])
+	if many.size() > 1:  # 대장 둘: 대장마다 얇은 줄 하나씩
+		BossBarRows.draw(self, many, hud.size.x, BossBarDrawer.TOP_FREE.x, hud.boss_bar_right)
+	elif b:
 		BossBarDrawer.draw(self, b, chip, hud.size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, hud.boss_bar_right)  # 단계 눈금·자국·전환 무적

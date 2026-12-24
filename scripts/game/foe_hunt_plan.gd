@@ -83,6 +83,22 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 
 	out.subtitle = ""  # 제 전장을 말하는 한 줄은 벌판에 안 맞는다
 	var none: Array[ZoneData] = []
 	out.zones = none
+	out.also_warm = guests(rung)
+	return out
+
+
+## 주인 전장 밖에서 같이 오는 적장 (둘째 대장 + 대장 칸의 중장): 판 시작에 주인 것과 같이 미리 읽는다 (StageTheme.also_warm).
+## 칸이 바뀌면 SheetPreload가 지난 칸 것을 놓는다 = 한꺼번에 쥐는 것은 이 칸의 적장뿐.
+static func guests(rung: Dictionary) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	var ids: Array = rung.get("bosses", [])
+	for k in range(1, ids.size()):
+		var st := theme(ids[k])
+		if st and st.boss:
+			out.append(st.boss)
+	if not ids.is_empty():
+		for m: EnemyData in rung.get("mids", []):
+			out.append(m)
 	return out
 
 

@@ -1606,8 +1606,8 @@ msgstr "Dodge!"
 msgid "쓰러질 때까지, 약 없음"
 msgstr "Until you fall, no medicine"
 
-msgid "정예·중장·대장만"
-msgstr "Elites, captains, commanders only"
+msgid "중장과 대장만, 갈수록 여럿이"
+msgstr "Captains and commanders only, more each round"
 
 msgid "최고 {t} · 처치 {k}"
 msgstr "Best {t} · Kills {k}"

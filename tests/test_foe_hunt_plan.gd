@@ -50,3 +50,24 @@ func test_shapes_and_format() -> void:
 	assert_bool(d.more_format.contains("%s") and d.more_format.contains("%d")).is_true()
 	for id in d.solo_bosses + d.giants:
 		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).override_failure_message(String(id)).is_true()
+
+
+## 미리 읽기: 같이 오는 다른 전장의 대장·중장이 판 시작 읽기 목록 (그림·3D 몸)에 들어간다. 중장 칸은 물결에 이미 있다.
+func test_guest_commanders_are_warmed_with_the_host() -> void:
+	var d := FoeHunt.data()
+	var host := FoeHuntPlan.theme(&"noryang_1598")
+	var other := FoeHuntPlan.theme(&"four_garrisons_1443")
+	var mid: EnemyData = load("res://data/enemies/elite_warrior.tres")
+	var h := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [host.id, other.id], "mids": [mid]}, d, 5)
+	assert_array(h.also_warm).is_equal([other.boss, mid])
+	var live := StageApply._live_candidates(h)
+	for e: EnemyData in [host.boss, other.boss, mid]:
+		assert_bool(live.has(e)).override_failure_message(String(e.id)).is_true()
+	var sheets := SheetPreload.collect(h)
+	for e: EnemyData in [other.boss, mid]:
+		for s in SheetPreload.collect(e):
+			assert_bool(sheets.has(s)).override_failure_message(String(e.id)).is_true()
+	var m := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [], "mids": [mid]}, d, 0)
+	assert_array(m.also_warm).is_empty()
+	assert_array(host.also_warm).is_empty()  # 원본은 그대로
+

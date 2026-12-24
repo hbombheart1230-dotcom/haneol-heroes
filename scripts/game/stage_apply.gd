@@ -148,6 +148,7 @@ static func _hero(m) -> HeroData:
 ## 이 무대에 나올 수 있는 적 데이터 (우두머리·중간 우두머리·물결 적·정예 무리·나오는 표). 3D 모델 미리 읽기용.
 static func _live_candidates(st: StageTheme) -> Array:
 	var out: Array = [st.boss, st.elite]
+	out.append_array(st.also_warm)
 	out.append_array(st.spawn_table)
 	if st.survival:
 		out.append_array(st.survival.candidates())

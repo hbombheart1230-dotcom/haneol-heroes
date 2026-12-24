@@ -86,7 +86,7 @@ func test_small_line_under_the_name() -> void:
 	var e := SideMode.data(SideMode.ENDLESS)
 	var h := SideMode.data(SideMode.HUNT)
 	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("쓰러질 때까지, 약 없음")
-	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("정예·중장·대장만")
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("중장과 대장만, 갈수록 여럿이")
 	var rules := FullUnlockRules.new()
 	rules.enabled = true
 	FullUnlock.rules_override = rules
