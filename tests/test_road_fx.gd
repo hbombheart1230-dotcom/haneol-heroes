@@ -156,23 +156,49 @@ func test_quad_never_looks_like_a_flake_or_shard() -> void:
 	assert_str(FileAccess.get_file_as_string("res://shaders/road_crack.gdshader")).contains("UV.x < -9.5")
 
 
-## 필살 마지막 도약의 얼음 기둥은 굳은 범위 가운데(맞는 자리)에, 평소 도약은 내려선 자리에. 살 곳(가장 가까운 끝 밖)은 덮지 않는다.
+## 필살 마지막 도약의 얼음 기둥은 굳은 범위 가운데(맞는 자리)에, 평소 도약은 내려선 자리에.
+## 게임의 차례 그대로: 반드시 맞는 타(forced)가 범위를 걷은 뒤에 그림을 그린다.
 func test_special_spikes_rise_where_it_hits() -> void:
 	var e := _puller(true)
+	var p := e.target as Player
+	p.health.max = 500
+	p.health.current = 500
 	var land := Vector2(10, 20)
-	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)
-	e.set_meta(PilsalRange.CENTER, Vector2(200, 300))
-	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)  # 아직 안 굳었다
+	assert_vector(BossElementFx.spikes(e, land, 150.0, Vector2.DOWN)[0]).is_equal(land)
+	e.set_meta(PilsalRange.CENTER, p.global_position)
+	e.set_meta(PilsalRange.DIR, Vector2.DOWN)
+	e.set_meta(PilsalRange.EXIT, 160.0)
 	e.set_meta(PilsalRange.LOCKED, true)
-	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(Vector2(200, 300))
-	PilsalRange.clear(e)  # 게임에서는 그리기 직전에 범위가 걷힌다 (BossPilsalAnswer.forced): 같은 타 동안은 그 자리를 안다
+	e.set_meta(BossPilsalAnswer.SURE, true)
+	e.attack.data = (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
+	e.attack.set_meta(BossPilsalAnswer.ATTACK_MUST, e.get_instance_id())
+	assert_that(BossPilsalAnswer.forced(e.attack, p)).is_not_null()
 	assert_bool(PilsalRange.active(e)).is_false()
-	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(Vector2(200, 300))
+	var got := BossElementFx.spikes(e, land, 150.0, Vector2.DOWN)
+	assert_vector(got[0]).is_equal(p.global_position)
+	assert_float(got[1]).is_less_equal(160.0 * 0.8)  # 살 곳을 덮지 않는다
+	assert_vector(got[2]).is_equal(Vector2.ZERO)
 	e.attack.windup_serial += 1  # 다음 타는 평소대로
-	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)
-	var leap := (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
-	var frame := load("res://data/combat/boss_frame_limanju.tres") as BossFrameData
-	assert_float(BossElementFx.spike_radius(leap.radius)).is_less(frame.pilsal_range_exit)
+	assert_vector(BossElementFx.spikes(e, land, 150.0, Vector2.DOWN)[0]).is_equal(land)
+
+
+## 늦은 타가 걸려 있거나 그 뒤에 범위가 걷혀도, 그새 시작한 평소 도약의 기둥은 제 자리에 솟는다 (독립 검토 12-25).
+func test_a_late_special_does_not_move_the_next_leap() -> void:
+	var e := _puller(true)
+	e.set_meta(PilsalRange.CENTER, Vector2(200, 300))
+	e.set_meta(PilsalRange.LOCKED, true)
+	assert_vector(BossElementFx.spikes(e, Vector2(10, 20), 150.0, Vector2.DOWN)[0]).is_equal(Vector2(10, 20))
+	PilsalRange.clear(e)
+	assert_vector(BossElementFx.spikes(e, Vector2(10, 20), 150.0, Vector2.DOWN)[0]).is_equal(Vector2(10, 20))
+
+
+## 넓은 띠의 솟는 조각은 판이 깨져 퍼지는 차례대로 (가운데 먼저), 길은 앞에서 뒤로.
+func test_shards_follow_the_breaking_ice() -> void:
+	var wide: RoadFx = auto_free(RoadFx.make(load(CRACK), 341.0, 320.0, 0.0))
+	assert_float(wide.born(Vector2(170.5, 0))).is_equal_approx(0.0, 0.001)
+	assert_float(wide.born(Vector2(0, 0))).is_equal_approx(wide.born(Vector2(341, 0)), 0.001)
+	var road: RoadFx = auto_free(RoadFx.make(load(CRACK), 620.0, 110.0, 0.0))
+	assert_float(road.born(Vector2(62, 0))).is_equal_approx(0.1, 0.001)
 
 
 func test_leap_trail_is_the_same_ice() -> void:

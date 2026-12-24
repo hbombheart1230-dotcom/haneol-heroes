@@ -72,7 +72,8 @@ void fragment() {
 			}
 		}
 		// 바람결: 머리가 대장 손으로, 갈수록 한 점에 모인다
-		for (int j = 0; j < 4; j++) {
+		bool windy = abs(px.y - hand.y * (1.0 - smoothstep(0.0, 0.7, s))) < size_px.y * 0.42 + 16.0 && s > 0.0;  // 바람이 닿지 않는 자리는 셈하지 않는다 (폰)
+		for (int j = 0; j < 4 && windy; j++) {
 			float jf = float(j);
 			float t = age - 0.05 * jf + 0.06;
 			float head = 1.0 - smoothstep(0.0, 0.24, t);
@@ -87,6 +88,7 @@ void fragment() {
 		}
 		// 줄과 쇠갈고리: 걸린 것과 함께 끌려온다
 		float kx = hook_x + 34.0 - go * (caught > 0.5 ? drag_px : hook_x - 40.0);
+		kx = max(kx, hand.x + 24.0);  // 헛친 갈고리도 손보다 뒤로는 안 간다
 		float keep = 1.0 - smoothstep(run + 0.14, run + 0.3, age);
 		float span = max(kx - hand.x, 20.0);
 		float line = step(px.x, kx - 13.0) * step(hand.x, px.x) * keep;

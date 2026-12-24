@@ -163,13 +163,20 @@ func shards() -> Array[Dictionary]:
 	return out
 
 
+## 이 자리가 깨지는 때 (run의 몫): 길은 앞에서 뒤로, 넓은 띠는 가운데에서 바깥으로 (road_crack.gdshader의 spread와 같은 갈림).
+func born(at: Vector2) -> float:
+	if width > 150.0 and width > length * 0.5:
+		return clampf(maxf(absf(at.x / length - 0.5), absf(at.y) / width) * 2.0, 0.0, 1.0) * 0.9
+	return at.x / length
+
+
 ## 조각 하나 = 면 셋 (먹 테·그늘·빛). UV = (-(10 + 면), 솟는 때의 몫), COLOR = (부서져 나는 쪽, 밝기, 날아가는 힘, 높이 ÷ 100).
 func _shard(s: Dictionary, pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
 	var at: Vector2 = s["at"]
 	var tall: float = s["h"]
 	var tip: Vector2 = at + (s["lean"] as Vector2)
 	var across := ((material as ShaderMaterial).get_shader_parameter("up") as Vector2).orthogonal() * tall * 0.2
-	var when := at.x / length
+	var when := born(at)
 	for face in 3:
 		var a := at - across * (1.25 if face == 0 else (1.0 if face == 1 else 0.1))
 		var b := at + across * (1.25 if face == 0 else (0.1 if face == 1 else 1.0))

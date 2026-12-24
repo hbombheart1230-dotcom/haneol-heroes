@@ -88,10 +88,11 @@ static func spike_radius(hit: float) -> float:
 	return maxf(hit * 0.95, minf(SPIKE_MIN, hit * 1.3))
 
 
-## 착지 송곳이 솟는 자리: 내려선 자리. 필살의 마지막 도약은 굳은 범위의 가운데 = 정말 맞는 자리 (대장 몸 뒤에 몰려 맞는 순간이 약했다, 메인 12-25).
-static func spike_spot(e: Enemy, land: Vector2) -> Vector2:
-	var hit: Variant = PilsalRange.struck_at(e)
-	return hit if hit != null else land
+## 착지 송곳 [자리, 반지름, 쏠림]: 내려선 자리. 필살의 마지막 도약은 굳은 범위의 가운데 = 정말 맞는 자리 (대장 몸 뒤에 몰려 맞는 순간이 약했다,
+## 메인 12-25) — 살 곳을 덮지 않게 살 곳까지의 거리 안에서만, 곧게 솟는다.
+static func spikes(e: Enemy, land: Vector2, hit_r: float, way: Vector2) -> Array:
+	var s := PilsalRange.struck(e)
+	return [land, spike_radius(hit_r), way] if s.is_empty() else [s[0], minf(spike_radius(hit_r), float(s[1]) * 0.8), Vector2.ZERO]
 
 
 const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
@@ -108,7 +109,8 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		var land := e.global_position
 		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
 		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
-		return IceSpikes.burst(e.get_parent(), spike_spot(e, land), spike_radius(d.radius), way.normalized()) != null
+		var s := spikes(e, land, d.radius, way.normalized())
+		return IceSpikes.burst(e.get_parent(), s[0], s[1], s[2]) != null
 	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):
 		return false
 	var at := e.attack.target_point if d.kind == EnemyAttackData.Kind.SLAM and not EnemyAttackFx.lands_on_self(d) else e.global_position
