@@ -67,6 +67,47 @@ func test_the_trait_still_hangs_on_some_moves() -> void:
 	assert_int(n).is_greater_equal(3)
 
 
+## 게임이 쥐여 준 그대로의 목록에서 고리가 정말 나온다 (독립 검토: 들고 있던 표시가 남아 홑공격의 고리가 한 번도 안 나가던 것). 공격이 하나뿐인 정예도.
+func test_the_link_really_comes_out_of_a_real_enemy() -> void:
+	for id: String in MIDS:
+		var e := _enemy(id, true)
+		var came := 0
+		var own := 0
+		for a: EnemyAttackData in _list(e):
+			assert_bool(TraitLink.is_link(a)).override_failure_message(id).is_false()
+			assert_bool(a.has_meta(TraitLink.KEPT)).is_false()
+		for i in 60:
+			for a: EnemyAttackData in _list(e):
+				_now += 5.0
+				var x := a
+				own += 1
+				while x:
+					e.attack.data = x
+					if TraitLink.rests(e.attack):
+						break
+					came += int(TraitLink.is_link(x))
+					x = x.follow_up
+		assert_float(float(came) / own).override_failure_message("%s %d/%d" % [id, came, own]).is_between(0.04, 0.35)
+
+
+## 사슬 공격도 잇달아 두 바퀴 내지 않는다.
+func test_a_chain_does_not_link_twice_in_a_row() -> void:
+	var tail := _finisher().data
+	var head := EnemyAttackData.new()
+	head.damage = 5
+	head.follow_up = tail
+	var a := EnemyAttack.new(head)
+	var was := false
+	for i in 300:
+		_now += 5.0
+		a.data = head
+		TraitLink.rests(a)
+		a.data = tail
+		var on := not TraitLink.rests(a)
+		assert_bool(on and was).is_false()
+		was = on
+
+
 func _finisher() -> EnemyAttack:
 	var d := EnemyAttackData.new()
 	d.damage = 5

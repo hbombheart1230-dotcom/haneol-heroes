@@ -4,8 +4,10 @@ extends RefCounted
 ## 되풀이했고 (명량 어려움에서 중장이 연 예고의 48%), 그 고리가 '피한 자리 다시 치기'와 작은 공격(CommanderKit)까지 막았다.
 ## → 이어 낼지 그때그때 정한다: chance로 뽑고, 같은 적은 잇달아 두 번 안 내고, 함께 있는 적 가운데 한 번에 하나만. 값은 MidBossTraitPool.
 
-## 고리 공격에 붙은 표시 (MidBossTraits._apply_attack). 큰 공격을 고르는 동안에는 [고리, 틈]을 들고 있는다 (CommanderKit).
+## 고리 공격에 붙은 표시 (MidBossTraits._link).
 const META := &"mid_trait_follow"
+## 큰 공격을 고르는 동안 제 공격이 들고 있는 [고리, 틈] (CommanderKit.untrait → retrait, 끝나면 지운다).
+const KEPT := &"mid_trait_kept"
 ## 이 적이 바로 앞 공격에서 고리를 냈다.
 const JUST := &"mid_trait_just"
 ## 이보다 먼 '끝날 때'는 앞 판의 시계가 남은 것이라 안 본다 (초).
@@ -31,8 +33,8 @@ static func is_link(d: EnemyAttackData) -> bool:
 static func rests(a: EnemyAttack) -> bool:
 	var next := a.data.follow_up
 	if not is_link(next):
-		if not is_link(a.data):
-			a.remove_meta(JUST)  # 고리 없이 끝난 제 공격
+		if next == null and not is_link(a.data):
+			a.remove_meta(JUST)  # 고리 없이 끝난 제 공격 (사슬 가운데 타는 아직 끝이 아니다)
 		return false
 	var p := MidBossTraitPool.get_default()
 	var now := EnemyAttack.now_sec()

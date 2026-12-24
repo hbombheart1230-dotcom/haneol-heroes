@@ -90,17 +90,21 @@ static func untrait(a: Variant) -> Variant:
 	if x == null or x.follow_up == null or not x.follow_up.has_meta(TraitLink.META):
 		return a
 	var c := x.duplicate() as EnemyAttackData
-	c.set_meta(TraitLink.META, [x.follow_up, x.follow_gap])
+	c.set_meta(TraitLink.KEPT, [x.follow_up, x.follow_gap])
 	c.follow_up = null
 	return c
 
 
+## 큰 공격에는 다시 치기가 달렸으니 그대로 두고, 거기서 나온 작은 공격이 고리를 이어받는다.
 static func retrait(a: Variant) -> Variant:
 	var x := a as EnemyAttackData
-	if x == null or x.follow_up != null or not x.has_meta(TraitLink.META):
+	if x == null or not x.has_meta(TraitLink.KEPT):
 		return a
-	x.follow_up = x.get_meta(TraitLink.META)[0]
-	x.follow_gap = x.get_meta(TraitLink.META)[1]
+	var kept: Array = x.get_meta(TraitLink.KEPT)
+	x.remove_meta(TraitLink.KEPT)
+	if x.follow_up == null:
+		x.follow_up = kept[0]
+		x.follow_gap = kept[1]
 	return x
 
 
@@ -189,7 +193,6 @@ static func mark_small(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttac
 static func make_small(big: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
 	var c := big.duplicate() as EnemyAttackData
 	c.remove_meta(BIG)
-	c.remove_meta(TraitLink.META)
 	c.windup = d.small_windup
 	c.recovery = d.small_recovery
 	c.cooldown = minf(big.cooldown, d.small_cooldown)
