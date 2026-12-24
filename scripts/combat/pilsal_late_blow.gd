@@ -61,9 +61,9 @@ static func _land(ref: WeakRef, dmg: int, sure := false) -> void:
 static func deal(e: Enemy, p: Player, dmg: int) -> EnemyAttack.Result:
 	var guards := PilsalResult.guards(p)
 	var before := p.health.current if p.health else 0
-	GuardStroke.small_word = false  # 막으면 큰 글이 따로 (PilsalResult)
+	GuardStroke.small = false  # 막으면 큰 획과 글이 따로 (PilsalResult)
 	var hit := p._take_hit(dmg, &"pilsal")
-	GuardStroke.small_word = true
+	GuardStroke.small = true
 	PilsalResult.show(e, p, hit, before - (p.health.current if p.health else 0), PilsalResult.guards(p) < guards)
 	return EnemyAttack.Result.HIT if hit else EnemyAttack.Result.MISSED
 

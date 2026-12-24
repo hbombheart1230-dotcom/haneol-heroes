@@ -11,6 +11,8 @@ const PATH := "res://data/feel/pilsal_hit_look.tres"
 @export var fly_px: float = 330.0
 @export var fly_time: float = 0.4
 @export var down_time: float = 0.2
+## 일어난 뒤 안 맞는 초 (예전 눌려 누움과 같은 값).
+@export var rise_invuln: float = 0.3
 ## 안 밀리는 영웅 (광개토): 날지 않고 뒤로 미끄러지며 무릎을 꿇는다 (px, 초).
 @export var skid_px: float = 120.0
 @export var skid_time: float = 0.3

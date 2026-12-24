@@ -50,7 +50,7 @@ func test_every_boss_has_its_own_bits() -> void:
 
 func test_block_word_is_not_doubled() -> void:
 	assert_int(PilsalResult.guards(null)).is_equal(0)
-	assert_bool(GuardStroke.small_word).is_true()
+	assert_bool(GuardStroke.small).is_true()
 
 
 func test_big_loss_stays_on_the_bar_before_it_drops() -> void:
@@ -62,3 +62,9 @@ func test_big_loss_stays_on_the_bar_before_it_drops() -> void:
 	HpViewState.hold_chunk(-1.0)
 	v.tick(0.1, 60, 100)
 	assert_float(v.shown).is_less(1.0)
+
+
+func test_shield_breaks_toward_the_blow() -> void:
+	for i in PilsalShieldBreak.PIECES:
+		assert_vector(PilsalShieldBreak.piece(i, 0.0)).is_equal(Vector3.ZERO)
+		assert_float(PilsalShieldBreak.piece(i, 1.0).x).is_greater(40.0)  # 받아 낸 쪽으로 튕긴다

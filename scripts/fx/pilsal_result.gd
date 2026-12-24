@@ -52,7 +52,7 @@ static func _throw(e: Enemy, p: Player, away: Vector2, d: PilsalHitLookData) -> 
 	kd.fly_px = d.fly_px
 	kd.fly_time = d.fly_time
 	kd.down_time = d.down_time
-	kd.rise_invuln = 0.0
+	kd.rise_invuln = d.rise_invuln
 	p.knock.start(HeroKnockData.Knock.FLY, away, kd)
 	p.knock.hit_ids[e.get_instance_id()] = true
 
