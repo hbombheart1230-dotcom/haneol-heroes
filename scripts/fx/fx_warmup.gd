@@ -132,6 +132,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY and not found["flow"].has(HoneyStrands.SHADER):  # 꿀 줄기 (29)
+		found["flow"].append(HoneyStrands.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING and not found["flow"].has(BossFlingView.DUST):  # 눌린 발밑 먼지 (27)
 		found["flow"].append(BossFlingView.DUST)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
@@ -165,7 +167,7 @@ static func flow_shader(r: Resource) -> Shader:
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:
-		return Whiteout.SHADER
+		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY:

@@ -43,7 +43,6 @@ func settle(_area: PackedVector2Array) -> void:
 	z_index = ShotTrailData.default().shot_z - 3  # 몸·기술 그림 위, 날아오는 탄·예고 아래
 	var m := data.palette.material(SHADER)
 	m.set_shader_parameter("wind", dir)
-	m.set_shader_parameter("smoke", 1.0 if data.dash_clear_px > 0.0 else 0.0)
 	material = m
 	_look()
 

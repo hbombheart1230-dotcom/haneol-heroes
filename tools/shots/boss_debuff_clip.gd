@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 디버프 기술 영상 (12-23): 그 전장 대장이 디버프 공격(EnemyAttackData.debuff)을 정한 거리에서 쓰는 장면을 이어서 찍는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_debuff_clip.gd -- <out 폴더> <전장 id> <영웅 id> <난이도 0~2> <손 이름들 - 로> [공격 차례]
-## break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
+## wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
 ## f_000.png + times.txt. 줄: DCLIP
 
 var _out := ""
@@ -102,7 +102,14 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.set_move_input(away if hand == "walk" and run else (away.orthogonal() if hand == "miss" and t > 0.35 and t < 1.1 else Vector2.ZERO))
 		if hand == "skate":
 			_skate(e, p, d)
-		if hand == "break" and run is BossCage:
+		var fl := BossDebuff.floor_of(e)
+		if fl and (hand == "wade" or hand == "cut"):  # 꿀 위를 거닐기 · 연기를 가로질러 내닫기 (29)
+			_held += 1
+			if hand == "wade":
+				p.set_move_input(Vector2.from_angle(_held / 26.0) if _held > 20 else Vector2.ZERO)
+			elif _held == 48 or _held == 100:
+				p.request_dash(away.orthogonal() * (1.0 if _held == 48 else -1.0))
+		elif hand == "break" and run is BossCage:
 			var c2 := run as BossCage
 			var i := c2.angles.size() / 2
 			_held += 1

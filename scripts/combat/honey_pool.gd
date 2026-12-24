@@ -2,13 +2,14 @@ class_name HoneyPool
 extends SlipField
 ## 디버프 STICKY 끈끈한 꿀 (묵포공 광폭 29): 떨어진 자리에서 꿀이 둥글게 번진다. 밟은 동안 걸음만 느려지고, 내닫기는 그대로라 한 번이면 건넌다.
 ## 난이도: 번지는 넓이·남는 시간·느려지는 몫. 필살이 시작되면 걷힘·대장이 쓰러지면 마름은 SlipField와 같은 길.
-## 그림은 셰이더 하나 (honey_pool.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
+## 그림: 웅덩이 (honey_pool.gdshader, 잡음 읽기 한 번) + 줄기 (HoneyStrands). 그리기 둘.
 
 const SHADER := preload("res://shaders/honey_pool.gdshader")
-const INSIDE := 40.0  ## 굽이치는 가장자리의 가장 들어간 데보다 안쪽부터 붙는다 (안 보이는 데서 느려지지 않게)
+const INSIDE := 48.0  ## 굽이치는 가장자리의 가장 들어간 데보다 안쪽부터 붙는다 (안 보이는 데서 느려지지 않게)
 const SHRINK := 130.0  ## 마르며 줄어드는 px (honey_pool.gdshader와 같음)
 
 var reach := 260.0
+var _strands: HoneyStrands
 
 
 func settle(_area: PackedVector2Array) -> void:
@@ -20,6 +21,7 @@ func settle(_area: PackedVector2Array) -> void:
 	m.set_shader_parameter("reach", reach)
 	m.set_shader_parameter("grow", data.spread_time)
 	material = m
+	_strands = HoneyStrands.make(self)
 
 
 func radius_now() -> float:
@@ -47,6 +49,8 @@ func _look() -> void:
 	var m := material as ShaderMaterial
 	if m:
 		m.set_shader_parameter("t", _t)
+		m.set_shader_parameter("pour", _strands.pouring())
+		m.set_shader_parameter("foot", to_local(player.global_position) if is_instance_valid(player) and not player.is_dashing() else Vector2(9999, 9999))
 		m.set_shader_parameter("dry_k", 1.0 - clampf(left / DRY, 0.0, 1.0))
 
 

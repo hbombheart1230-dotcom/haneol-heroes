@@ -1,0 +1,48 @@
+class_name PowderSmoke
+extends Whiteout
+## 화약 연기 (시마즈 광폭 29): 앞이 좁아지는 규칙은 눈보라(Whiteout)와 같고, 바람을 등지는 대신 내달으면 잠깐 넓어진다 (dash_clear_px).
+## 그림: 서로 다른 빠르기로 흐르는 두 겹의 뭉게구름. 내달은 길로 갈라져 휘말렸다 메워지고, 불빛(시마즈·가까운 화톳불) 쪽은 주황으로 물든다.
+## 셰이더 하나, 네모 하나, 그리기 한 번.
+
+const SMOKE := preload("res://shaders/powder_smoke.gdshader")
+const FIRE_PX := 250.0
+const CLOSE := 1.1  ## 갈라진 길이 다시 메워지는 초
+
+var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
+var _cut_k := 0.0
+var _lamp := Vector3.ZERO  # 가장 가까운 불빛 웅덩이 (자리, 반지름)
+
+
+func settle(area: PackedVector2Array) -> void:
+	super(area)
+	if material == null:
+		return
+	material = data.palette.material(SMOKE)
+	var host := get_parent().get_parent() if get_parent() else null
+	var arena := host.get_node_or_null(^"Arena") as Arena if host else null
+	if arena and arena.lights and is_instance_valid(player):
+		var best := INF
+		for p: Array in arena.lights.pools:
+			var d := (p[0] as Vector2).distance_to(player.global_position)
+			if d < best and d < 900.0:
+				best = d
+				_lamp = Vector3(p[0].x, p[0].y, maxf(float(p[1]), 120.0))
+	_look()
+
+
+func _look() -> void:
+	super()
+	var m := material as ShaderMaterial
+	if m == null or not is_inside_tree():
+		return
+	if is_instance_valid(player) and player.is_dashing():
+		var from := player.dash_start_position()
+		_cut = Vector4(from.x, from.y - 40.0, player.global_position.x, player.global_position.y - 40.0)
+		_cut_k = 1.0
+	else:
+		_cut_k = maxf(_cut_k - get_physics_process_delta_time() / CLOSE, 0.0)
+	m.set_shader_parameter("cut", _cut)
+	m.set_shader_parameter("cut_k", _cut_k)
+	if is_instance_valid(boss):
+		m.set_shader_parameter("fire_a", Vector3(boss.global_position.x, boss.global_position.y - 60.0, FIRE_PX))
+	m.set_shader_parameter("fire_b", _lamp)
