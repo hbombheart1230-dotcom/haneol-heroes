@@ -133,6 +133,7 @@ leap_lock = 0.5
 leap_follow_speed = 340.0
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
+pick_kind = 3
 
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")
@@ -155,6 +156,7 @@ follow_gap = 0.35
 follow_if_evaded = true
 chain_repeat = true
 windup = 0.8
+pick_kind = 3
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
@@ -177,6 +179,7 @@ radius = 130.0
 recovery = 0.9
 miss_recovery = 0.35
 follow_if_evaded = true
+pick_kind = 3
 
 [sub_resource type="Resource" id="Spit_marks"]
 script = ExtResource("mk_script")
@@ -310,6 +313,7 @@ kind = 0
 hero_knock = 2
 track = SubResource("Track_paw_l")
 radius = 130.0
+pick_kind = 3
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")

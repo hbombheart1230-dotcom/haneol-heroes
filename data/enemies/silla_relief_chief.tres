@@ -92,6 +92,7 @@ recovery = 1.1
 miss_recovery = 1.9
 track = SubResource("Track_chop")
 windup = 0.8
+pick_kind = 3
 
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
@@ -119,6 +120,7 @@ length = 165.0
 width = 430.0
 band_back = 0.0
 windup = 0.8
+pick_kind = 3
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
@@ -147,6 +149,7 @@ chain_repeat = true
 length = 190.0
 width = 480.0
 band_back = 0.0
+pick_kind = 3
 
 [sub_resource type="Resource" id="W_ripple2"]
 script = ExtResource("2_attack")
@@ -390,6 +393,7 @@ width = 120.0
 band_back = 30.0
 no_lane_flanks = true
 track = SubResource("Track_chop")
+pick_kind = 3
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("rd_trait")
