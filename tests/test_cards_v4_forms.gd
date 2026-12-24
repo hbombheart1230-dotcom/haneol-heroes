@@ -94,9 +94,11 @@ func test_twin_canvas_opens_on_the_crowd_beside() -> void:
 	enemies.clear()
 	rb = _build(SA, {&"major_twin": 1})
 	_foe(Vector2(60, 0), SOLDIER)
-	var beside := _foe(Vector2(420, 0), SOLDIER)
-	_foe(Vector2(420, 60), SOLDIER)
-	_foe(Vector2(-420, 0), SOLDIER)
+	var beside := _foe(Vector2(0, -400), SOLDIER)
+	_foe(Vector2(60, -400), SOLDIER)
+	_foe(Vector2(0, 420), SOLDIER)
+	for i in 4:
+		_foe(Vector2(440, 30 * i), SOLDIER)  # 화면 옆 밖: 더 많아도 안 고른다
 	var s := rb.hero.kit.charge as CanvasSkill
 	assert_vector(s.twin_spot(ctx, Vector2.ZERO, 300.0, 180.0)).is_equal(beside.global_position)
 	assert_float(s.small_one(1.0).max_radius).is_equal_approx(s.radius_for(1.0) * 0.6, 0.01)

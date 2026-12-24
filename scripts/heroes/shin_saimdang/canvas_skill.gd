@@ -73,6 +73,9 @@ func _between(lo: float, hi: float, charge: float) -> float:
 	return charge_scaling.between(lo, hi, charge) if charge_scaling else lerpf(lo, hi, clampf(charge, 0.0, 1.0))
 
 
+const SCREEN_HALF_W := 330.0  ## 세로 폰 화면의 반 너비 (세계 px)
+
+
 func wide_k() -> float:
 	return wider_than(max_radius, radius_base)
 
@@ -147,6 +150,8 @@ func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Ve
 	for en in ctx.enemies_in_radius(center, r + small):
 		if not en.health.is_alive() or en.global_position.distance_to(center) <= r:
 			continue
+		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
+			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
 		var n := ctx.enemies_in_radius(en.global_position, small).size()
 		if n > most:
 			most = n
