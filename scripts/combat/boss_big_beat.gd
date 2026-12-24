@@ -170,8 +170,9 @@ func tick(delta: float) -> void:
 				elif a.data != data.start_attack() or a.state != EnemyAttack.State.READY:  # 단계 넘김·광폭이 공격 목록을 갈아 끼움 / 끊김
 					_abort(a, false)
 					return
-				elif not SetPieceHush.holding():  # 아군 장면의 고요 동안은 못 치는 것이 당연하다: 달아난 것으로 세지 않음 (12-24)
-					waited += delta
+				else:
+					if not SetPieceHush.holding():  # 아군 장면의 고요 동안은 못 치는 것이 당연하다: 달아난 것으로 세지 않음 (12-24)
+						waited += delta
 					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
 						_abort(a, true, true)
 					return
