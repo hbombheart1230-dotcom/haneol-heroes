@@ -187,8 +187,8 @@ static func _tip_stroke(e: Enemy, c: CanvasItem, a: EnemyAttack, ts: TellShowDat
 	var from := EnemySprite.tip_now(e, dir)
 	var reach := a.data.radius if a.data.kind == EnemyAttackData.Kind.CONE else a.data.length
 	var to := from.lerp(e.to_local(a.aim_origin) + dir * reach * ts.tip_reach, 1.0 - pow(1.0 - k, 2.2))
-	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width * 2.4, Color(Ink.INK, 0.35))  # 꼬리 그림은 뒤가 굵다: 끝 → 뿌리
-	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width * 1.5, Color(ts.tip_color, 0.95))
+	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width * 1.7, Color(Ink.INK, 0.4))  # 꼬리 그림은 뒤가 굵다: 끝 → 뿌리
+	InkPaint.along(c, InkPaint.TAIL, to, from, ts.tip_width, Color(ts.tip_color, 0.95))
 
 
 ## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).

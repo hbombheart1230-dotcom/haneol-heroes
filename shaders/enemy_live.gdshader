@@ -184,8 +184,8 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
 	float rim_a = rim_color.a * mix(1.0, wave, g);
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;
-	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), strike_color.rgb * 1.15, strike_v);
-	fr = max(fr, strike_v);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), strike_color.rgb * 1.15, min(strike_v * 2.5, 1.0));  // 테두리는 몸빛이 가라앉아도 또렷이
+	fr = max(fr, min(strike_v * 2.5, 1.0));
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
 	vec3 ink_rgb = mix(ink_outline_color.rgb, mix(flash_rim.rgb, strike_color.rgb, step(0.001, strike_v)), fr);
