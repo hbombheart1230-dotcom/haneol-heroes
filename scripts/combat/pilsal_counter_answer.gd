@@ -221,8 +221,9 @@ static func _open(e: Enemy, secs: float) -> void:
 		caster.open_counter(secs)
 		caster.combo.buffer(0.0)  # 기억해 둔 앞 탭이 창이 열리자마자 저절로 받아치지 않게 (12-23 검토)
 		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
-			_say_now(e, secs)
 			caster.counter_beat_until_ms = GameTime.now_ms() + GLOW_MS  # 판 시계 (시뮬 시계가 있으면 그것, 단추 불빛과 같은 시계)
+	if _leg(e) == Leg.REAL:
+		_say_now(e, secs)
 	BossCounter.flash(e, secs)
 
 
