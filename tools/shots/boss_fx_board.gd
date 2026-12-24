@@ -10,6 +10,7 @@ extends SceneTree
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름 | resource_name | sub_resource id(M_hook 등)> = 그 기술만 (판의 기술 번호 0). HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_FXVOL=1 = 기술마다 효과 볼륨·영웅 단계 대비 % 줄 (FXVOL, docs/fx_volume.md). HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
+## HH_BOARD_FAR=1 = 예고 직전 대장을 HH_BOARD_SPOT만큼 떨어뜨림 (30).
 ## HH_BOARD_ROOT=1 = 묶는 기술이면 치는 순간 정말 묶음 (30).
 ## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
 
@@ -130,6 +131,8 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
+		if OS.get_environment("HH_BOARD_FAR") == "1":  # 기다리는 동안 다가온 대장을 HH_BOARD_SPOT 거리로 되돌림 (줄·탄처럼 사이가 보여야 하는 기술)
+			e.global_position = at - spot
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
 		e.attack.begin_windup(e.global_position, player)
