@@ -174,7 +174,7 @@ static func begin(m: Node) -> FoePairs:
 func open() -> bool:
 	if FoeHunt.on():
 		return data.in_hunt
-	return data.in_story and not side and sp.survival == null
+	return data.in_story and not side and not sim_off and sp.survival == null
 
 
 ## 대장도 짝이 되나 (적장 사냥에서만).
