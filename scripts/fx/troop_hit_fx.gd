@@ -93,6 +93,7 @@ static func shot_hit(at: Vector2, dir: Vector2) -> void:
 	if l == null:
 		return
 	var r := d.shot_hit_size
+	at.y -= d.shot_hit_lift
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * 1.3, 0.0, 0.3, d.shot_hit_time * 0.6, d.flash_color)
 	for side: float in [-1.0, 1.0]:
 		var back := (-dir).rotated(side * VfxRng.range_f(0.5, 1.0))

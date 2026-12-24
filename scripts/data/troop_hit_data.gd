@@ -68,9 +68,11 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var stroke_art: Texture2D
 
 ## 화살·탄이 닿는 순간: 토막 길이(px, 0 = 없음)·튀는 빠르기·시간·색 (옅은 나무빛).
-@export var shot_hit_size: float = 26.0
-@export var shot_hit_speed: float = 240.0
-@export var shot_hit_time: float = 0.2
+@export var shot_hit_size: float = 40.0
+@export var shot_hit_speed: float = 300.0
+@export var shot_hit_time: float = 0.28
+## 닿는 그림을 몸통 높이로 올림 (px, 탄 자리는 발밑 기준)
+@export var shot_hit_lift: float = 38.0
 @export var shot_hit_color: Color = Color(0.93, 0.86, 0.72, 0.95)
 
 static var _cached: TroopHitData
