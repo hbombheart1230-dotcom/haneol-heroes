@@ -19,7 +19,7 @@ static func play(ctx: SkillContext, def: SkillDef, c: float, at: Vector2, dir: V
 	var gain := sc.full_vfx_gain if vfx_gain < 0 else vfx_gain
 	if gain > 0 and def.vfx_cast:
 		Feedback.vfx_burst(def.vfx_cast, at, dir, def.vfx_level + gain)
-	if sc.full_ring > 0.0 and ctx and ctx.fx:
+	if sc.full_ring > 0.0 and ctx and ctx.fx and def.get("buildup") == null:  # 기 모았다 쾅(낙뢰)은 어두운 하늘과 벼락이 알려 준다 (고리 없이)
 		ctx.fx.add_ring(at, sc.full_ring, 0.35, Color(1, 1, 1))
 	_full_release(ctx, sc, dir)
 	FormationRout.arm(ctx)  # 이 한 방이 대형을 꿰뚫으면 줄이 무너진다 (C3)

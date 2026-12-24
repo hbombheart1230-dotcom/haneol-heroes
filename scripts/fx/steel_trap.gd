@@ -57,7 +57,7 @@ func heat(to: float, k: float) -> void:
 	if to <= 0.0 and _hot <= 0.0:
 		return
 	_hot = to
-	var c := Color.WHITE.lerp(Color(1.75, 1.8, 1.85), to)
+	var c := Color.WHITE.lerp(Color(2.9, 2.9, 3.0), to)
 	_back.modulate = c
 	_front.modulate = c
 	var shake := Vector2(sin(k * 71.0), 0.6 * sin(k * 93.0)) * 2.2 * to

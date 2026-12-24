@@ -17,7 +17,6 @@ time_by_level = PackedFloat32Array(7.5, 6.5, 5.6)
 time_by_mode = true
 wrap_deg_by_mode = PackedFloat32Array(200, 240, 240)
 wrap_min_px = 150.0
-wrap_slip_deg = 60.0
 wrap_room_px = 175.0
 stand_still = true
 hint = "밖으로 크게 돌아

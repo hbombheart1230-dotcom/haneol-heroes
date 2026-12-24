@@ -9,11 +9,12 @@ const SIDE := 150.0
 const COLOR := Color(0.98, 0.95, 0.86)
 
 
-static func say(d: PilsalAnswerData, at: Vector2) -> void:
+## text가 비면 why_text.
+static func say(d: PilsalAnswerData, at: Vector2, text: String = "") -> void:
 	var fb := Feedback.instance
-	if d == null or d.why_text == "" or fb == null or fb.fx == null or GameTime.clock.is_valid():
+	if d == null or (d.why_text == "" and text == "") or fb == null or fb.fx == null or GameTime.clock.is_valid():
 		return
 	var view := AnswerView.rect()
 	if view.size.x > SIDE * 2.0:
 		at.x = clampf(at.x, view.position.x + SIDE, view.end.x - SIDE)  # 화면 옆에서 잘리지 않게
-	fb.fx.add_label(at, d.why_text, COLOR, PX, 1.6)
+	fb.fx.add_label(at, text if text != "" else d.why_text, COLOR, PX, 1.6)

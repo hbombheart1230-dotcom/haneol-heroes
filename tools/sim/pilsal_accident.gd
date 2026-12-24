@@ -317,12 +317,12 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		if c0 >= 0.2 and c0 < 0.5 and c.preview_slot() == SkillCaster.Slot.COUNTER:
 			c.cast(SkillCaster.Slot.COUNTER)
 		return true
-	if e.has_meta(&"pilsal_reflect_hits"):  # 되받기를 아는 손: 낮게 온 불화살이 130px 안이면 그쪽으로 내닫고, 그 사이엔 대장에게서 330px까지 물러난다
+	if e.has_meta(&"pilsal_reflect_hits"):  # 되받기를 아는 손 (글대로, 12-24): 바닥 금빛 자리 + 30px까지 물러나 서 있다가, 불화살이 내닫기 거리 안에 오면 그쪽으로 내닫는다
 		var away := p.global_position - e.global_position
-		p.set_move_input(away.normalized() if away.length() < 330.0 else Vector2.ZERO)
+		p.set_move_input(away.normalized() if away.length() < BossPilsalAnswer.data_of(e).reflect_min_px + 30.0 else Vector2.ZERO)
 		_spot = "reflect %d" % int(e.get_meta(&"pilsal_reflect_hits", 0))
 		for n in e.get_parent().get_children():
-			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as EnemyArrow).traveled + 60.0 >= (n as EnemyArrow).low_from and (n as Node2D).global_position.distance_to(p.global_position) < 130.0 and not p.is_dashing():
+			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and away.length() >= BossPilsalAnswer.data_of(e).reflect_min_px and (n as Node2D).global_position.distance_to(p.global_position) < p.dash_distance and not p.is_dashing():
 				p.request_dash(((n as Node2D).global_position - p.global_position).normalized())
 				break
 		return true

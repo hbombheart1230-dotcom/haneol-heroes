@@ -2,6 +2,7 @@
 
 ; 초충도 오이당 거인 (12-16): 깡충 착지마다 발밑에 고이는 물웅덩이 — 밟으면 느려짐 (피해 없음). 셋까지 (오래된 것부터 마름).
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
+[ext_resource type="Resource" path="res://data/vfx/patch/puddle.tres" id="look"]
 
 [resource]
 script = ExtResource("1_patch")
@@ -12,3 +13,4 @@ cap = 3
 color = Color(0.36, 0.55, 0.6, 1)
 alpha = 0.34
 fade = 0.6
+look = ExtResource("look")

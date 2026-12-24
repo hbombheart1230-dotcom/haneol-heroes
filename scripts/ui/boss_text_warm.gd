@@ -55,7 +55,10 @@ static func _of(v: Resource, out: Array) -> void:
 			_put(out, d.hint, 60)
 		_put(out, d.missed_text, 84)
 		_put(out, d.why_text, PilsalWhy.PX, Feedback.feel_data().impact_data().number_outline)
+		_put(out, d.why_text_2, PilsalWhy.PX, Feedback.feel_data().impact_data().number_outline)
 		if d.kind == PilsalAnswerData.Kind.REFLECT:
+			_put(out, "되받아쳐라" + COUNTS, PilsalReflectAnswer.COUNT_PX)
+			_put(out, COUNTS, PilsalReflectAnswer.MARK_PX, Feedback.feel_data().impact_data().number_outline)
 			_put(out, "되받아쳐라" + COUNTS, d.hint_px)
 			_put(out, "되받아쳐라" + COUNTS, 76)
 		_put(out, d.finish_text, 70)

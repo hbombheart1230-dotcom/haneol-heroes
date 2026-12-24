@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 독진흙: 탁한 흙빛 뻘, 잔거품이 군데군데 끓는다.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.19, 0.15, 0.09, 1)
+body = Color(0.31, 0.27, 0.15, 1)
+light = Color(0.46, 0.43, 0.24, 1)
+shine = Color(0.86, 0.84, 0.62, 1)
+ink = Color(0.1, 0.08, 0.05, 1)
+cover = 0.75
+ragged = 0.09
+bleed = 36.0
+grain_px = 90.0
+flow = 0.06
+grain = 0.6
+gloss = 0.4
+sticky = 0.6
+bubbles = 0.16
+bubble_px = 7.0
+foam = 0.5

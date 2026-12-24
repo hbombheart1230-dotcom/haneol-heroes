@@ -1,7 +1,8 @@
 class_name SteelTrapMesh
 extends RefCounted
 ## 이만주 쇠덫의 몸 (12-24 사용자 "이만주 덫도 후져" — 납작한 줄 왕관 대신): 두께 있는 쇠를 셈으로 만든다. 두 턱(반쪽 쇠테 + 톱니) · 가운데 밟는 판 ·
-## 십자 받침 · 양쪽 판 용수철(다물리면 솟는다). 게임 화면처럼 비스듬히 내려다본 꼴로 눌러, 면마다 빛을 받고 먹 테를 두른 세모 묶음이 된다.
+## 십자 받침 · 양쪽 판 용수철(다물리면 솟는다). 게임 화면처럼 비스듬히 내려다본 꼴로 눌러, 면마다 빛을 받고 붓 먹선(굵기가 들쭉날쭉)을
+## 두른 세모 묶음이 된다. 쇠는 어두운 먹빛에 녹 자국, 갈린 톱니 끝만 밝다 (메인 12-24 '너무 깨끗하고 푸른 만화 같다').
 ## 자리 x 오른쪽 · y 화면 앞 · z 위, 테 반지름 = 1. 벌어진 정도를 STEPS로 나눠 한 번 만든 묶음을 모든 덫이 함께 쓴다 (다시 셈하지 않음).
 
 const STEPS := 14
@@ -9,11 +10,11 @@ const FLAT := 0.12  ## 벌어진 각 (라디안)
 const SHUT := 1.15  ## 다물린 각 — 똑바로 서지 않고 사이에 다리가 든다
 const EYE := Vector3(0.0, 0.83, 0.56)
 const LIGHT := Vector3(-0.502, 0.15, 0.852)
-const EDGE := 0.042  ## 먹 테 굵기
-const INK := Color(0.03, 0.04, 0.06)
-const RUST := Color(0.44, 0.26, 0.16)
-const SNOW := Color(0.89, 0.93, 0.96)
-const RAMP: Array[Color] = [Color(0.06, 0.075, 0.095), Color(0.2, 0.25, 0.285), Color(0.47, 0.535, 0.575), Color(0.84, 0.89, 0.91)]
+const EDGE := Vector3(0.02, 0.045, 0.02)  ## 먹선 굵기: 가장 가는 데 · 들쭉날쭉 · 아래쪽에 더
+const INK := Color(0.04, 0.035, 0.04)
+const RUST: Array[Color] = [Color(0.41, 0.22, 0.12), Color(0.28, 0.165, 0.11)]
+const SNOW := Color(0.84, 0.865, 0.88)
+const RAMP: Array[Color] = [Color(0.05, 0.05, 0.055), Color(0.15, 0.15, 0.157), Color(0.34, 0.335, 0.33), Color(0.7, 0.685, 0.65)]
 const RAMP_AT := [0.0, 0.35, 0.7, 1.0]
 
 enum Part { BACK, FRONT }
@@ -31,7 +32,7 @@ static func part(which: int, open: float, snowy: bool = false) -> Dictionary:
 	var at := step_of(open)
 	var key := at * 4 + which * 2 + int(snowy)
 	if not _made.has(key):
-		_made[key] = _build(which, lerpf(FLAT, SHUT, float(at) / STEPS), 0.6 if snowy else 0.0)
+		_made[key] = _build(which, lerpf(FLAT, SHUT, float(at) / STEPS), 0.45 if snowy else 0.0)
 	return _made[key]
 
 
@@ -71,11 +72,31 @@ static func _emit(faces: Array, pts: PackedVector2Array, cols: PackedColorArray)
 				mid += flat(p) / f["q"].size()
 			if ink:
 				for i in q.size():
-					q[i] += (q[i] - mid).normalized() * EDGE
-			var c: Color = INK if ink else f["c"]
-			for i in range(1, q.size() - 1):
-				pts.append_array([q[0], q[i], q[i + 1]])
-				cols.append_array([c, c, c])
+					var way := q[i] - mid
+					q[i] += way.normalized() * (EDGE.x + EDGE.y * _noise(int(f["k"]) * 7 + i, 5) + (EDGE.z if way.y > 0.0 else 0.0))
+				for i in range(1, q.size() - 1):
+					pts.append_array([q[0], q[i], q[i + 1]])
+					cols.append_array([INK, INK, INK])
+				continue
+			var rim := PackedColorArray()  # 귀퉁이마다 다른 빛과 녹 (붓으로 얼룩지게 칠한 쇠)
+			for i in q.size():
+				rim.append(_paint(f, i, (q[i] - mid).y))
+			var c := _paint(f, -1, 0.0)
+			for i in q.size():
+				var j := (i + 1) % q.size()
+				pts.append_array([mid, q[i], q[j]])
+				cols.append_array([c, rim[i], rim[j]])
+
+
+## 면 f의 귀퉁이 i 빛깔 (-1 = 가운데). 아래로 갈수록 어둡고, 톱니 끝(셋째 점)은 갈려서 밝다.
+static func _paint(f: Dictionary, i: int, low: float) -> Color:
+	if f["snow"]:
+		return SNOW.darkened(clampf(low * 0.6, 0.0, 0.2))
+	var k := int(f["k"]) * 5 + i
+	var c := ramp(float(f["s"]) - low * 0.9 + (0.16 * (_noise(k, 7) - 0.5) if i >= 0 else 0.0))
+	if f["q"].size() == 3 and i == 2:
+		return c.lerp(RAMP[3], 0.75)
+	return c.lerp(RUST[k & 1], 0.6) if i >= 0 and _noise(k, 3) < 0.4 else c
 
 
 static func _face(out: Array, q: Array, inside: Vector3, k: int, snowy: float, more: float) -> void:
@@ -86,12 +107,8 @@ static func _face(out: Array, q: Array, inside: Vector3, k: int, snowy: float, m
 	var n: Vector3 = ((q[1] as Vector3) - o).cross((q[2] as Vector3) - o).normalized()
 	if n.dot(c - inside) < 0.0:
 		n = -n
-	var col := ramp(0.16 + 0.72 * maxf(n.dot(LIGHT), 0.0) + more + 0.1 * (_noise(k, 1) - 0.5))
-	if n.z > 0.7 and _noise(k, 2) < snowy:
-		col = SNOW
-	elif _noise(k, 3) < 0.22:
-		col = col.lerp(RUST, 0.4)
-	out.append({"q": q, "n": n, "far": c.dot(EYE), "c": col})
+	out.append({"q": q, "n": n, "far": c.dot(EYE), "k": k, "s": 0.1 + 0.7 * pow(maxf(n.dot(LIGHT), 0.0), 1.3) + more * 0.6,
+		"snow": n.z > 0.7 and _noise(k, 2) < snowy})
 
 
 ## 네모 마디 하나 (양 끝 네 점씩).

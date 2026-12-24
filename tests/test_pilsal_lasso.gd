@@ -238,23 +238,9 @@ func test_the_front_half_is_in_front() -> void:
 	assert_float(LassoLegs.ring(s, 16.0, 0.0, 0.0).x).is_greater(LassoLegs.ring(s, 16.0, PI, 0.0).x)
 
 
-## 안쪽에 머물면 천천히 풀리고, 잠깐 스치면 그대로다 (12-24).
-func test_staying_inside_lets_it_slip() -> void:
-	var d := _d()
-	assert_float(d.wrap_slip_deg).is_greater(0.0)
-	assert_float(rad_to_deg(PilsalLassoAnswer.slipped(deg_to_rad(120.0), 1.0, 60.0))).is_equal_approx(60.0, 0.1)
-	assert_float(rad_to_deg(PilsalLassoAnswer.slipped(deg_to_rad(-20.0), 1.0, 60.0))).is_equal_approx(0.0, 0.1)
-	var a := _answer()
-	a.turned = deg_to_rad(100.0)
-	for i in 20:  # 0.33초
-		a._slip(100.0, 10.0 + i / 60.0)
-	assert_float(rad_to_deg(a.turned)).is_equal_approx(100.0, 0.1)
-	for i in range(20, 90):
-		a._slip(100.0, 10.0 + i / 60.0)
-	assert_float(rad_to_deg(a.turned)).is_less(70.0)
-	var left := a.turned
-	a._slip(200.0, 12.0)
-	assert_float(a.turned).is_equal(left)
+## 넘어지자마자 졸병이 덮지 않는다 (메인 12-24).
+func test_troops_wait_after_the_fall() -> void:
+	assert_float(_d().call_delay).is_equal_approx(0.9, 0.01)
 
 
 ## 길은 영웅 발밑에서 시작해 둘레에 닿고, 줄곧 바깥으로 나간다.

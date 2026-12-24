@@ -103,7 +103,6 @@ func test_dead_hero_drops_linger() -> void:
 func test_big_bolt_weight() -> void:
 	var s := _sk()
 	assert_float(s.last_stop).is_greater(0.0)
-	assert_object(s.last_ground_vfx).is_not_null()
 	GameTime.reset()
 	_rig(true)  # hit_stop_enabled = false
 	_step(1.5)

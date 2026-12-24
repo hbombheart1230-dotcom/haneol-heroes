@@ -10,6 +10,8 @@ extends Resource
 @export var field_slow_mult: float = 1.0
 ## 장판 그림 (먹물 둥근 얼룩) 진하기. 화면을 가리지 않게 옅게.
 @export var field_alpha: float = 0.22
+## 장판의 바닥 재질 (PatchFloor, 27): 있으면 먹 번짐과 고리 대신 이것 하나.
+@export var field_look: PatchLookData
 ## 서 있는 깃발이면 그 붓 그림 (FlagArt). 비면 예전 한지빛 노보리.
 @export var flag_art: FlagArtData
 @export_group("되밀려 오기 (PushReturn)")

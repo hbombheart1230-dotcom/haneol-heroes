@@ -16,8 +16,6 @@ var open_side := 1.0  # 달릴 길을 그어 보일 쪽 (더 멀리 돌 수 있�
 var _last := 0.0
 var _view: PilsalLassoView
 var _wasted := 0.0  # 붙어서 헛돈 각
-var _in_since := -1.0  # 안쪽에 들어온 때 (밖이면 -1)
-var _was_at := 0.0  # 지난 틱 시각
 
 const WASTE := 0.7  ## 붙어서 이만큼(라디안) 돌 때마다 까닭을 알린다
 
@@ -132,29 +130,12 @@ func tick(e: Enemy) -> void:
 		return  # 다 감김: 더 안 움직인다 (이 틱에 답이 끝남)
 	var a := off.angle()
 	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
-	_slip(off.length(), EnemyAttack.now_sec())
 	_too_close(p, off.length(), absf(wrapf(a - _last, -PI, PI)))
 	_last = a
 	start_angle = a - turned
 	var b := PilsalLassoBody.of(e)
 	if b and b.wrap(layers(share()), off.x) and is_instance_valid(_view):
 		_view.tug(b.tugs)
-
-
-## 안쪽에 머물면 밧줄이 늘어져 천천히 풀린다 (메인 12-24: 둘레를 돌며 패는 손이 조금씩 모아 저절로 풀던 것). 잠깐 스친 것은 봐준다.
-func _slip(dist: float, now: float) -> void:
-	if dist >= rule.wrap_min_px:
-		_in_since = -1.0
-	elif _in_since < 0.0:
-		_in_since = now
-	elif now - _in_since > rule.wrap_slip_after:
-		turned = slipped(turned, now - _was_at, rule.wrap_slip_deg)
-	_was_at = now
-
-
-## 순수: 안쪽에 dt초 더 머문 뒤 남은 각.
-static func slipped(now_turned: float, dt: float, deg_per_sec: float) -> float:
-	return move_toward(now_turned, 0.0, deg_to_rad(deg_per_sec) * maxf(dt, 0.0))
 
 
 ## 붙어서 돌면 안 감긴다: 그 까닭을 바로 (메인 12-24).
