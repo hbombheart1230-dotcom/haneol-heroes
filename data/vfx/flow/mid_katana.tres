@@ -3,6 +3,7 @@
 ; 와타나베 칼 (30): 얇고 곧게 빠른 한 획, 쇠 조각 몇.
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/blade_steel_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_katana_spin.tres" id="spin"]
 
 [resource]
 script = ExtResource("1_c")
@@ -16,3 +17,4 @@ leaves = 4
 leaf_px = 16.0
 leaf_fat = 0.12
 leaf_fly = 150.0
+spin = ExtResource("spin")

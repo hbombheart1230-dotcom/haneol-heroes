@@ -35,6 +35,8 @@ extends Resource
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2
+## 한 바퀴(360°) 도는 베기에 대신 긋는 것: 꼬리가 먼저 마르고 안에서 바깥으로 감겨 고리로 안 보인다. 없으면 이 획 그대로.
+@export var spin: BladeCutData
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0

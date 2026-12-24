@@ -174,13 +174,14 @@ func test_band_spots_stay_inside() -> void:
 	assert_bool(BossHitFx.marked(BossMarkData.new(), Vector2.ZERO, Vector2.RIGHT, 100.0)).is_false()
 
 
-## 물마루: 물은 띠 안에만, 친 적 쪽에서 들어와 스스로 없어진다.
+## 물마루: 물은 띠를 끝까지 채우고, 친 적 쪽에서 들어와 스스로 없어진다.
 func test_tide_comes_from_the_striker_and_leaves() -> void:
 	var d := load("res://data/vfx/hit/tide.tres") as BossHitData
 	assert_bool(d.surge).is_true()
 	var n := TideBandFx.make(d, 1500.0, 110.0)
 	add_child(n)
-	assert_vector(n.polygon[2]).is_equal(Vector2(750, 55))
+	assert_vector(n.polygon[0]).is_equal(Vector2(-750, -55))
+	assert_float(n.polygon[2].y).is_between(55.0 + 110.0 * 0.1, 55.0 + 110.0 * 0.15)  # 나가는 쪽만 물결의 여유 (물마루 가운데 줄은 판정 끝)
 	for i in 60:
 		n._process(1.0 / 60.0)
 	assert_bool(n.is_queued_for_deletion()).is_true()
@@ -318,7 +319,7 @@ func test_two_enemies_do_not_mix_their_shades() -> void:
 
 ## 떨어지는 자리의 끝 = 판정 끝 (가로·세로 90~105%): 그림이 좁거나 납작하면 빈 곳에서 맞는다 (12-25, 화살이 넓이의 59%였음).
 ## 일부러 넘기는 것만 이름과 한도를 적는다. 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
-const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
+const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "oidang_land": 1.42, "oidang_stomp": 1.07, "waki_flag": 1.15}
 
 
 func test_picture_reaches_the_hit_edge() -> void:
@@ -326,6 +327,7 @@ func test_picture_reaches_the_hit_edge() -> void:
 	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_jet.gdshader")).contains("(0.45 + 0.52 * c.g) * reach")
 	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_chip.gdshader")).contains("0.55 + 0.5 * COLOR.g")
 	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_crown.gdshader")).contains("mix(from, crown_to * reach, go)")
+	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_press.gdshader")).contains("float full = 0.8 + 0.2 * rnd(id + 20.0);")
 	var seen := 0
 	for f in DirAccess.get_files_at("res://data/vfx/hit"):
 		var id := f.trim_suffix(".remap").trim_suffix(".tres")

@@ -106,9 +106,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var h := pick(e, a, fx)
 	var f := Feedback.instance
 	if a.kind == EnemyAttackData.Kind.CONE:  # 중장의 베기: 무기마다 다른 벤 자국 (이름 없는 부채꼴도), 휘두를 때마다 반대쪽으로
-		var cut := found(fx, "cone@%s" % e.data.id) as BladeCutData
+		var cut := blade(fx, e.data.id, a.angle_degrees)
 		if cut and f and f.fx:
-			return BladeCutFx.cone(f.fx, cut, e.global_position, e.attack.aim_dir, a.radius, a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
+			return BladeCutFx.cone(f.fx, cut, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir, a.radius,
+				a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
 	if h == null or f == null or f.fx == null:
 		return false
 	if h is BladeCutData:  # 무기가 지나간 길 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
@@ -119,6 +120,12 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
 	return play(h, spot(e, a, h as BossHitData), a.radius, a.ring_inner, e) != null
+
+
+## 중장 무기의 벤 자국 (순수, 시험용): 한 바퀴 도는 베기는 도는 획으로.
+static func blade(fx: EnemyFxSet, id: StringName, deg: float) -> BladeCutData:
+	var cut := found(fx, "cone@%s" % id) as BladeCutData
+	return cut.spin if cut and cut.spin and deg >= 360.0 else cut
 
 
 ## 이 공격의 그림이 터지는 자리: 맞는 자리, 또는 자료가 고르면 (BossHitData.at) 세운 것이 꽂힌 점.

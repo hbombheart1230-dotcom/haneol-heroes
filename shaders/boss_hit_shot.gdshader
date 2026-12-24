@@ -47,7 +47,8 @@ void fragment() {
 	float w;
 	vec3 c;
 	if (kind == 3) {
-		w = 0.9 * pow(1.0 - s, 0.8);
+		float head = 1.0 - min(s / 0.13, 1.0);  // 땅 쪽 끝은 물방울처럼 둥글게
+		w = 0.9 * pow(1.0 - s, 0.8) * sqrt(max(1.0 - head * head, 0.0));
 		c = mix(light.rgb, dark.rgb, smoothstep(0.0, 0.75, s));
 	} else {
 		float shaft = kind == 2 ? 0.5 : 0.26;

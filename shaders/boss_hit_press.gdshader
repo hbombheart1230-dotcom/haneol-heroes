@@ -37,19 +37,23 @@ float rnd(float n) {
 }
 
 float nz(vec2 q) {
-	return texture(noise_tex, q + seed * 7.3).r;
+	return textureLod(noise_tex, q + seed * 7.3, 0.0).r;
 }
 
 // 금 한 줄: q = 뿌리에서의 자리, dir = 가는 쪽, full = 길이, w0 = 뿌리 굵기. x = 골, y = 밝은 턱.
 vec2 split(vec2 q, vec2 dir, float full, float w0, float id, float grown) {
 	float along = dot(q, dir);
 	float side = dot(q, vec2(-dir.y, dir.x));
-	side += (nz(vec2(along * 0.55, id * 0.37)) - 0.5) * 0.42 * along + (nz(vec2(along * 1.9, id * 0.71)) - 0.5) * 0.1;
 	float reach = full * grown;
+	float blur = mix(0.012, 0.05, soft);
+	// 금에서 먼 점은 결을 읽기 전에 끝낸다 (점마다 금 열넷 × 3번 읽기가 비싸다)
+	if (along < -0.02 || along > reach || abs(side) > 0.21 * along + 0.05 + 2.5 * w0 + blur) {
+		return vec2(0.0);
+	}
+	side += (nz(vec2(along * 0.55, id * 0.37)) - 0.5) * 0.42 * along + (nz(vec2(along * 1.9, id * 0.71)) - 0.5) * 0.1;
 	float t = clamp(along / max(full, 0.01), 0.0, 1.0);
 	float w = w0 * mix(1.0, 0.16, t) * (0.7 + 0.6 * nz(vec2(along * 2.4, id)));
 	float on = smoothstep(-0.02, 0.03, along) * (1.0 - smoothstep(reach - 0.05, reach, along));
-	float blur = mix(0.012, 0.05, soft);
 	float pit = (1.0 - smoothstep(w, w + blur, abs(side))) * on;
 	float lip = (1.0 - smoothstep(w * 0.6, w * 0.6 + blur, abs(side - w * 1.25))) * on * step(0.0, side);
 	return vec2(pit, lip);
@@ -57,6 +61,9 @@ vec2 split(vec2 q, vec2 dir, float full, float w0, float id, float grown) {
 
 void fragment() {
 	float d = length(p);
+	if (d > 1.13 || age >= life) {
+		discard;
+	}
 	float grown = 1.0 - pow(1.0 - clamp(age / run, 0.0, 1.0), 2.0);
 	float heal = smoothstep(run * 1.6, life, age);
 	vec2 best = vec2(0.0);
@@ -85,10 +92,10 @@ void fragment() {
 	// 흰 가루: 바깥과 위로 떠가며 흩어진다
 	if (fleck > 0.0) {
 		vec2 q = p - p * age * 0.7 + vec2(0.0, age * 0.55);
-		float n = nz(q * 1.5) * 0.75 + nz(q * 3.4 + 0.3) * 0.25;  // 점이 아니라 눈가루 뭉치
-		float bit = smoothstep(0.6, 0.78, n) * (1.0 - smoothstep(0.75 * grown + 0.05, grown + 0.12, d)) * (1.0 - smoothstep(0.35, 1.0, age / life)) * fleck;
+		float n = nz(q * 0.75) * 0.85 + nz(q * 1.7 + 0.3) * 0.15;  // 점이 아니라 풀어진 눈가루 구름
+		float bit = smoothstep(0.54, 0.86, n) * (1.0 - smoothstep(0.75 * grown + 0.05, grown + 0.12, d)) * (1.0 - smoothstep(0.35, 1.0, age / life)) * fleck;
 		c = mix(c, vec3(1.0), bit);
-		a = max(a, bit * 0.95);
+		a = max(a, bit * 0.8);
 	}
 	COLOR = vec4(c * a, a);
 }
