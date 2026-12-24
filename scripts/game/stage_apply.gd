@@ -40,7 +40,7 @@ static func stage(m, st: StageTheme) -> void:
 			_wire_hazards(m, arena.hazards)
 		if m.breakables:
 			m.breakables.obstacles = arena.obstacles
-			m.breakables.setup(st.breakable, arena.rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)
+			m.breakables.setup(st.breakable, arena.rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))
 	if m.spawner and not st.spawn_table.is_empty():
 		m.spawner.spawn_table = st.spawn_table
 		m.spawner.spawn_weights = st.spawn_weights

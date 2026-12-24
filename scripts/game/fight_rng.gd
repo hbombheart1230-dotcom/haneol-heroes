@@ -27,6 +27,12 @@ static func i() -> int:
 	return _rng.randi()
 
 
+## 이 판의 다른 난수 줄에 줄 씨앗 (12-24): 줄을 뽑지 않고 지금 자리에서 갈라 낸다 — 싸움 난수의 차례는 그대로다.
+## 게임은 판마다 다르고, seed_run으로 고정한 시뮬·시험·촬영은 늘 같다. salt = 쓰는 곳마다 다른 수.
+static func fork(salt: int) -> int:
+	return hash([_rng.seed, _rng.state, salt])
+
+
 ## 시뮬·시험: 싸움 줄과 전역 줄을 같은 씨앗으로 (전역 줄을 쓰는 남은 곳도 예전처럼 고정).
 static func seed_run(value: int) -> void:
 	seed(value)
