@@ -33,6 +33,7 @@ func after_test() -> void:
 	SideMode.stop()
 	FullUnlock.rules_override = null
 	GameSettings.stage_picked = false
+	SynergyState.reset()  # 판을 돌린 뒤 켜진 짝 규칙이 다음 시험 묶음으로 새지 않게
 
 
 ## 칸 하나 = 그 칸의 적장만: 대장 칸은 빈 물결 + 제 대장, 중장 칸은 중장 무리 하나 (다른 전장 중장도 같이).
