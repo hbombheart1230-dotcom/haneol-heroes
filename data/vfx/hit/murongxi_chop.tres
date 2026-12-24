@@ -2,25 +2,34 @@
 
 ; 모용희 내려찍기 (30): 내리찍은 자리에서 눈기둥이 솟았다가 푸석하게 부서진다 (물 소용돌이로 읽히던 것 대신).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_snow_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-life = 0.95
 ; 그늘 끔: 같은 이름의 첫째(가로 타) 예고 때도 준비돼 엉뚱한 원이 어두워진다. 바닥이 이미 어두운 언 땅.
 shade = false
+life = 0.95
 peak = 1.1
 fill = 0.5
-cool = 0.05
-fly = 0.62
-trail = 0.2
-from = 0.25
-rise = 1.25
-thick = 0.3
+cool = 0.08
+fly = 0.55
+trail = 0.1
+from = 0.2
+rise = 0.72
+thick = 0.24
 crown = true
 crown_to = 0.8
-fingers = 11.0
-crumble = 0.45
+fingers = 9.0
+sticky = 0.65
+crumble = 0.42
 crack = 0.95
 crack_life = 0.6
+chips = true
+chip_size = 0.28
+chip_rise = 0.7
+chip_from = 0.35
+chip_fly = 0.55
+chip_long = 1.1
+chip_dark = Color(0.68, 0.8, 0.9, 1)
+chip_light = Color(1, 1, 1, 1)
