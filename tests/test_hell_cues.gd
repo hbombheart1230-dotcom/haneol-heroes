@@ -117,17 +117,19 @@ func test_melee_does_not_start_off_the_screen() -> void:
 	var f := _field()
 	var p: Player = f[0]
 	var sp: EnemySpawner = f[1]
-	var e := _enemy(SOLDIER, 0, sp)
 	var far := Vector2(sp.view_half().x + 200.0, 0.0)
 	assert_bool(far.is_finite()).is_true()
-	e.attack._chained = true
-	assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
-	assert_bool(e.attack._chained).is_true()  # 바로 화면에 들어오면 이어서 친다
-	e.attack._since_strike = 5.0
-	assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
-	assert_bool(e.attack._chained).is_false()  # 오래 묵으면 버린다
-	assert_bool(e.attack.begin_windup(p.global_position + Vector2(100, 0), p)).is_true()
+	for mode in 3:  # 보통·어려움·지옥 모두
+		var e := _enemy(SOLDIER, mode, sp)
+		e.attack._chained = true
+		assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
+		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+		assert_bool(e.attack._chained).is_true()  # 바로 화면에 들어오면 이어서 친다
+		e.attack._since_strike = 5.0
+		assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
+		assert_bool(e.attack._chained).is_false()  # 오래 묵으면 버린다
+		assert_bool(e.attack.begin_windup(p.global_position + Vector2(100, 0), p)).is_true()
+		e.attack.cancel()
 
 
 func test_who_may_still_start_off_the_screen() -> void:
