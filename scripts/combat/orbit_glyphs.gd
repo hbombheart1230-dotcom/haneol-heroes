@@ -88,6 +88,8 @@ var single: bool = false
 ## 두 겹 고리의 짝과, 이것이 바깥 고리인가. 짝끼리는 서로 지우지 않는다.
 var partner: OrbitGlyphs
 var outer: bool = false
+## 켜면 두 겹 고리의 짝끼리는 적을 따로 친다 (한 번 쓴 패의 두 고리). 끄면 짝도 한 고리로 센다.
+var pair_free: bool = false
 var born := 0
 var fading := false
 var _lit := -INF  # 다시 이어진 나이 (글자가 한 번 또렷해진다)

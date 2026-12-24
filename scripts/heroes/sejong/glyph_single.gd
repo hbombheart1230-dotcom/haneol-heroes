@@ -72,6 +72,6 @@ static func near(a: OrbitGlyphs, b: OrbitGlyphs) -> bool:
 ## 다른 고리가 이 적을 방금(hit_interval 안에) 쳤나.
 static func busy(o: OrbitGlyphs, id: int) -> bool:
 	for x in live(o.get_tree()):
-		if x != o and x._age - float(x._last_hit.get(id, -INF)) < o.hit_interval - 0.001:
+		if x != o and not (o.pair_free and x == o.partner) and x._age - float(x._last_hit.get(id, -INF)) < o.hit_interval - 0.001:
 			return true
 	return false

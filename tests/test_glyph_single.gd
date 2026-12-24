@@ -195,23 +195,22 @@ func test_double_ring_card_picked_later_makes_both() -> void:
 	assert_int(_rings().size()).is_equal(2)
 
 
-## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 셋.
+## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 열둘.
 func test_measure(timeout := 1200000) -> void:
 	for target: String in ["big", "crowd", "spread"]:
-		for n: int in [0, 6, 12, 13]:  # 13 = 12장에서 두 겹 고리만 뺌
-			for kind: String in ["before", "after", "after_0.43"]:
+		for n: int in [12]:  # 13 = 12장에서 두 겹 고리만 뺌
+			for kind: String in ["before", "after", "after_pair"]:
 				var row := Lib.Builds.row("sejong", "letter", mini(n, 12))
 				if n == 13:
 					row["stacks"].erase("major_double")
 				var hits := [0]
 				var tap := 0.0
 				var all := 0.0
-				for sd: int in [11, 12, 13]:
+				for sd: int in [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]:
 					var rig = await Lib.make(self, "sejong", row, sd, 0.2)
 					var tap_sk := rig.caster.kit.tap as JeongeumSkill
 					tap_sk.single = kind != "before"
-					if kind == "after_0.43":  # 갚을 안: 맞는 간격 0.5 → 0.43초 (패 배율은 그대로)
-						tap_sk.hit_interval *= 0.86
+					tap_sk.pair_free = kind == "after_pair"  # 두 겹 고리의 짝끼리는 따로
 					var f := func(c: Node) -> void:
 						if c is OrbitGlyphs:
 							c.tree_exiting.connect(func() -> void: hits[0] += c.hits)
@@ -232,5 +231,5 @@ func test_measure(timeout := 1200000) -> void:
 							tap += float(rig.tally[src]) / 30.0
 					rig.teardown()
 					child_entered_tree.disconnect(f)
-				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 90.0, tap / 3.0, all / 3.0])
+				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 360.0, tap / 12.0, all / 12.0])
 	assert_bool(true).is_true()

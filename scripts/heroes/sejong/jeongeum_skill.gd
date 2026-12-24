@@ -35,6 +35,7 @@ extends SkillDef
 @export var max_rings: int = 0
 ## 켜면 고리가 겹치지 않는다 (GlyphSingle, 사용자 12-24): 걸린 적에게 또 쓰면 있던 고리를 잇고, 가까운 앞 고리는 스러지고, 한 적은 한 고리에만.
 @export var single: bool = false
+@export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
 @export_group("붓 글자 줄 (28)")
@@ -174,6 +175,7 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 		_band_row(o, glyphs, 0.0, 0)
 		o.row_line = band_line
 	o.single = single
+	o.pair_free = pair_free
 	o.born = GlyphSingle.next_born()
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
