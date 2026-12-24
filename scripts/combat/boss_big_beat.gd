@@ -226,7 +226,7 @@ func _arm(a: EnemyAttack) -> void:
 	BossChaseDash.interrupt(boss)
 	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
 	_cue = maxf(_cue, BossPilsalAnswer.start(boss, data.label))  # 틀: 우두머리마다 제 답 (12-17, 없으면 0)
-	if not BossBreakCheck.checking(boss) and not BossPilsalAnswer.answering(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
+	if not BossBreakCheck.checking(boss) and not BossPilsalAnswer.answering(boss) and not PilsalBodyGold.on(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
 		BigBeatCueView.shout(boss, data.label)
 	var ad := BossPilsalAnswer.data_of(boss)
 	if ad and ad.fight_while_open and BossPilsalAnswer.answering(boss) and _cue > ad.fight_tail + 0.5:
@@ -240,7 +240,7 @@ func _arm(a: EnemyAttack) -> void:
 		if not BigMoment.fire(&"big_beat"):
 			fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
-		if fb.fx and data.label != "":
+		if fb.fx and data.label != "" and not PilsalTell.plain(boss):  # 그냥 필살은 이름을 외치지 않는다 (12-24)
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)
 
 
