@@ -49,14 +49,24 @@ static func is_thing(e: Enemy) -> bool:
 		or (e.data != null and e.data.lifetime > 0.0)
 
 
-static func view_of(p: Player, d: BasicAttackData) -> Rect2:
+## 겨눌 수 있는 화면. 끝까지 붙잡는 영웅은 정말 보이는 것만 (여백 0 — 27.1 재기: 여백 40px 안의 안 보이는 적에게 판마다 열 번 남짓 던졌다),
+## remember면 화면을 살짝 벗어난 큰 적을 잊지 않을 여백까지.
+static func view_of(p: Player, d: BasicAttackData, remember := false) -> Rect2:
+	if mode(d) == Mode.FULL and not remember:
+		return AimView.rect(p, 0.0)
 	return AimView.rect(p, d.aim_on_screen_margin if d.aim_on_screen_margin >= 0.0 else AimKeepData.get_default().view_margin)
 
 
 ## 지금 칠 수 있게 보이는 산 적인가.
 static func seen(e: Enemy, from: Vector2, view: Rect2) -> bool:
 	return e.health != null and not e.health.is_dead() and not e.is_queued_for_deletion() and not EnemyLeap.is_hidden(e) \
-		and not AuraTricks.hides(e, from) and AimView.allows(view, e.global_position)
+		and not AuraTricks.hides(e, from) and on_screen(e, view)
+
+
+## 발이나 몸 가운데가 화면 안.
+static func on_screen(e: Enemy, view: Rect2) -> bool:
+	return AimView.allows(view, e.global_position) \
+		or (e.data != null and AimView.allows(view, e.global_position + e.data.sprite_offset * EnemySprite.look(e)))
 
 
 func drop() -> void:
@@ -77,9 +87,9 @@ func pick(e: Enemy) -> void:
 
 
 ## 붙잡은 적이 아직 쓸 만하면 그 적, 아니면 null.
-func held(p: Player, d: BasicAttackData) -> Enemy:
+func held(p: Player, d: BasicAttackData, remember := false) -> Enemy:
 	if is_instance_valid(picked) and p != null and mode(d) == Mode.FULL:
-		if seen(picked, p.global_position, view_of(p, d)):
+		if seen(picked, p.global_position, view_of(p, d, remember)):
 			return picked
 	if not is_instance_valid(target) or p == null:
 		return null
@@ -88,7 +98,7 @@ func held(p: Player, d: BasicAttackData) -> Enemy:
 		return null
 	var from := p.global_position
 	var far := AimKeepData.get_default().keep_px if m == Mode.FULL else d.melee_range
-	if target.global_position.distance_squared_to(from) > far * far or not seen(target, from, view_of(p, d)):
+	if target.global_position.distance_squared_to(from) > far * far or not seen(target, from, view_of(p, d, remember)):
 		return null
 	return target
 
@@ -234,7 +244,7 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 		last = null
 	if not is_instance_valid(struck) or struck.health.is_dead():
 		struck = null
-	var h := held(a.player, d)
+	var h := held(a.player, d, true)  # 화면 끝을 살짝 넘나드는 큰 적은 잊지 않는다
 	var p := a.player
 	if not is_instance_valid(picked) or h != picked:
 		picked = null
@@ -309,9 +319,10 @@ static func skill_pick(p: Player, best: Enemy, reach: float) -> Enemy:
 	return k.last if k.last.global_position.distance_to(from) <= minf(near, reach) and seen(k.last, from, view_of(p, p.hero.attack)) else best
 
 
-## 끝까지 붙잡는 영웅의 기술은 숨은 몸(땅속·뛴 몸)에 떨어지지 않는다 (순신·광개토는 예전 그대로).
+## 끝까지 붙잡는 영웅의 기술은 숨은 몸(땅속·뛴 몸)·안 보이는 적에 떨어지지 않는다 (순신·광개토는 예전 그대로).
 static func skip_hidden(p: Player, e: Enemy) -> bool:
-	return p != null and p.hero != null and mode(p.hero.attack) == Mode.FULL and EnemyLeap.is_hidden(e)
+	return p != null and p.hero != null and mode(p.hero.attack) == Mode.FULL \
+		and (EnemyLeap.is_hidden(e) or not on_screen(e, AimView.rect(p, 0.0)))
 
 
 ## 보이는 산 적이 하나도 없나 (목책·답 물체도 있으면 있는 것). 넷째 기술을 아낄 때 (TapChain).
