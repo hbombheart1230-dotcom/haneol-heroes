@@ -1090,7 +1090,7 @@ msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
 msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다"
-msgstr "At full charge, lightning gathers on one enemy\nand a thick pillar strikes four times"
+msgstr "At full charge, a thick pillar\nstrikes one enemy four times"
 
 msgid "정복자의 일격 · 되찍기"
 msgstr "Conqueror Slam · Slam Again"

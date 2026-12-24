@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_butterflies.png" id="icon_major_butterflies"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_cloud.png" id="icon_major_cloud"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_screen.png" id="icon_major_screen"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_twin.png" id="icon_major_twin"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_petals.png" id="icon_major_petals"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/ink_splash.png" id="icon_ink_splash"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/major_focus.png" id="icon_major_focus"]
@@ -99,7 +100,7 @@ form_of = &"charge"
 title = "화폭 · 겹화폭"
 description = "작은 화폭 하나가 옆 무리에
 한 번 더 펼쳐진다"
-icon = ExtResource("icon_major_screen")
+icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 1.0
