@@ -12,6 +12,8 @@ var charges: int = 2
 ## 지켜 둔 찬 칸 수 (파란 칸, 긴 내닫기: DashAutoSkill이 정한다). 덤 비용(try_consume_spare)은 이만큼은 건드리지 않는다.
 var reserved: int = 0
 var _progress: float = 0.0
+## 칸이 비어 튕긴 신호의 간격·길이 시계 (그림·소리만, 판정에 안 닿음).
+var empty_gate := DashEmptyGate.new()
 
 
 func _init(p_max_charges: int = 2, p_recharge_time: float = 1.2) -> void:
@@ -58,6 +60,7 @@ func give() -> bool:
 
 
 func update(delta: float) -> void:
+	empty_gate.tick(delta)
 	if is_full():
 		_progress = 0.0
 		return
