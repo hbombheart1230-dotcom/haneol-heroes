@@ -59,7 +59,7 @@ static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictiona
 		return pool.roll(rng, stacks, count, func(u: UpgradeDef) -> bool: return not shut(lock_pool, u, stacks))
 	var out: Array[UpgradeDef] = []
 	if not slots.is_empty():
-		var slot := slots[rng.randi_range(0, slots.size() - 1)]
+		var slot := busiest(slots, lock_pool, stacks, rng)
 		for u in pool.upgrades:
 			if u and u.form_of == slot and not shut(lock_pool, u, stacks) and (not CardFree.on or int(stacks.get(u.id, 0)) <= 0):
 				out.insert(rng.randi_range(0, out.size()), u)  # 형 순서도 굴린다 (늘 예전 형이 왼쪽이지 않게, 첫 장 고르는 시뮬도 둘 다)
@@ -69,6 +69,27 @@ static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictiona
 		if u and u.form_of == &"" and int(stacks.get(u.id, 0)) < u.max_stacks and not shut(lock_pool, u, stacks):
 			out.append(u)
 	return out
+
+
+## 패를 가장 많이 모은 기술 칸 (같으면 무작위). 정예 큰 변형은 그 기술의 것 (패 v4, 12-24 C3). lock_pool = 영웅 일반 패 더미.
+static func busiest(slots: Array[StringName], lock_pool: UpgradePool, stacks: Dictionary, rng: RandomNumberGenerator) -> StringName:
+	var best: Array[StringName] = []
+	var top := -1
+	for s in slots:
+		var n := 0
+		if lock_pool:
+			for u in lock_pool.upgrades:
+				if u and int(stacks.get(u.id, 0)) > 0:
+					for m in u.mods:
+						if m and m.target == s:
+							n += int(stacks.get(u.id, 0))
+							break
+		if n > top:
+			top = n
+			best = [s]
+		elif n == top:
+			best.append(s)
+	return best[rng.randi_range(0, best.size() - 1)]
 
 
 ## 이 큰 변형이 다른 갈래로 잠겨 닫혔나 (lock_pool 없으면 늘 아님).
