@@ -9,6 +9,7 @@ func _set_hero(id: String) -> void:
 	player.dash_distance = hd.dash_distance
 	player.dash_duration = hd.dash_duration
 	player.dash = DashCharges.new(hd.max_dash_charges, player.dash_recharge_time)
+	player._dash_time_left = 0.0  # 앞 판의 내닫기가 남지 않게
 	player.set_move_input(Vector2.ZERO)
 
 

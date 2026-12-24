@@ -70,20 +70,22 @@ static func apart(d: PilsalAnswerData) -> float:
 ## 순수: 대숲 자리 — 대장 둘레 lure_gap, 뒤에 설 자리까지 화면 안, 처음부터 영웅을 가려 주지 않는 곳, 서로 가장 멀리.
 static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, walk := PackedVector2Array()) -> PackedVector2Array:
 	var off := d.lure_off_deg
-	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk))
+	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk), walk)
 	while off > 40.0 and (out.size() < d.count or (out.size() > 1 and out[0].distance_to(out[1]) < apart(d))):  # 전장 구석: 모자라거나 붙으면 영웅 쪽도 조금씩
 		off -= 15.0
-		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk))
+		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk), walk)
 	return out
 
 
-static func _pick(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, all: PackedVector2Array) -> PackedVector2Array:
+static func _pick(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, all: PackedVector2Array, walk: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	while out.size() < d.count and not all.is_empty():
 		var best := 0
 		var score := -INF
 		for i in all.size():
 			var v := all[i].distance_to(hero) * -0.2 + (all[i].y - boss_at.y) * 0.4  # 아래쪽 먼저: 숨은 영웅이 대숲·대장 앞에 보이게
+			if tight(boss_at, all[i], d, walk):
+				v -= 600.0  # 트인 데가 먼저
 			for q in out:
 				v += all[i].distance_to(q) - (1000.0 if all[i].distance_to(q) < apart(d) else 0.0)  # 둘이 붙어 한 벽으로 보이지 않게
 			if v > score:
@@ -112,6 +114,12 @@ static func _open_spots(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r:
 ## 순수: 대숲 뒤 숨을 자리 (고리가 뜨는 곳).
 static func hide_at(boss_at: Vector2, bamboo: Vector2, d: PilsalAnswerData) -> Vector2:
 	return bamboo + (bamboo - boss_at).normalized() * d.lure_behind * 0.5
+
+
+## 순수: 전장 끝에 낀 대숲인가 — 대숲을 옆으로 돌아 들어갈 길이 양쪽 다 전장 안이 아니다 (12-24 영상: 벽에 걸려 못 들어감).
+static func tight(boss_at: Vector2, bamboo: Vector2, d: PilsalAnswerData, walk: PackedVector2Array) -> bool:
+	var side := (bamboo - boss_at).normalized().orthogonal() * (d.lure_px + 37.0)
+	return not (WalkArea.contains(walk, bamboo + side) and WalkArea.contains(walk, bamboo - side))
 
 
 ## 순수: 이 대숲이 겨눔 줄을 막나 — 영웅이 대숲 뒤쪽 lure_behind 안, 줄에서 lure_px 안.
