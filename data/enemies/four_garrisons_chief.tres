@@ -67,6 +67,7 @@ leap_follow_speed = 360.0
 hero_knock = 2
 strike_sfx = &"e_heavy"
 move_name = "사냥 도약"
+pick_kind = 3
 
 [sub_resource type="Resource" id="F_cut2"]
 script = ExtResource("2_attack")
@@ -94,6 +95,7 @@ follow_if_evaded = true
 follow_up = SubResource("F_pounce")
 follow_gap = 0.35
 track = SubResource("Track_sweep")
+pick_kind = 3
 
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
@@ -121,6 +123,7 @@ follow_if_evaded = true
 follow_up = SubResource("F_cut2")
 follow_gap = 0.35
 track = SubResource("Track_chop")
+pick_kind = 3
 
 [sub_resource type="Resource" id="F_far"]
 script = ExtResource("2_attack")

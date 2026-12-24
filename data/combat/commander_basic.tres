@@ -15,8 +15,6 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_basic.tres" id="f_os"]
 [ext_resource type="Resource" path="res://data/vfx/flow/shimazu_cut.tres" id="f_shc"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_cut.tres" id="f_osc"]
-[ext_resource type="Resource" path="res://data/vfx/flow/limanju_basic.tres" id="f_li"]
-[ext_resource type="Resource" path="res://data/vfx/flow/limanju_cut.tres" id="f_lic"]
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
@@ -93,60 +91,9 @@ skill_flow = ExtResource("f_shc")
 skill_moves = Array[StringName]([])
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
 
-; 이만주 (12-24 사용자 "이만주 쉬움", 세종 3장 약간 어려움): 4.9초에 한 번 치던 빈 시간을 쌍칼 평타로 채운다 (왼칼 내려 베기 · 오른칼 가로로 짧게).
-[sub_resource type="Resource" id="Li_cut"]
-script = ExtResource("3_a")
-kind = 6
-hurt_style = 3
-anim = &"attack"
-live_anim = &"l_slash"
-trigger_range = 230.0
-windup = 0.7
-length = 260.0
-width = 92.0
-no_lane_flanks = true
-damage = 8
-cooldown = 0.8
-recovery = 0.2
-bypass_cap = true
-strike_sfx = &"e_swing"
-resource_name = "basic_cut"
-
-[sub_resource type="Resource" id="Li_slash"]
-script = ExtResource("3_a")
-sweep_side = 1
-kind = 3
-anim = &"attack"
-live_anim = &"l_slash"
-trigger_range = 170.0
-windup = 0.7
-radius = 180.0
-angle_degrees = 100.0
-damage = 8
-cooldown = 0.8
-recovery = 0.2
-bypass_cap = true
-strike_sfx = &"e_swing"
-resource_name = "basic_slash"
-
-[sub_resource type="Resource" id="Limanju"]
-script = ExtResource("2_d")
-frenzy_trash_cap = 1
-frenzy_give_up = 0.8
-frenzy_strike_cap = 10
-frenzy_catchup = true
-rest_before = 0.2
-rest_after = 0.6
-give_up = 1.4
-flow = ExtResource("f_li")
-skill_flow = ExtResource("f_lic")
-skill_moves = Array[StringName]([&"칼 베기"])
-swings = Array[ExtResource("3_a")]([SubResource("Li_cut"), SubResource("Li_slash")])
-
 [resource]
 script = ExtResource("1_t")
 rows = Dictionary[StringName, ExtResource("2_d")]({
 &"noryang_shimazu": SubResource("Shimazu"),
-&"silla_relief_chief": SubResource("Oshiwake"),
-&"four_garrisons_chief": SubResource("Limanju")
+&"silla_relief_chief": SubResource("Oshiwake")
 })

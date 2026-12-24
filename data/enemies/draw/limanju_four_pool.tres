@@ -43,6 +43,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+pick_kind = 3
 
 [sub_resource type="Resource" id="F_charge_cut"]
 script = ExtResource("2_attack")
