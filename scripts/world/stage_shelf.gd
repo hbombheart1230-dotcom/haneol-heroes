@@ -54,10 +54,11 @@ static func request(st: StageTheme) -> void:
 		_asked[path] = true
 
 
-## 고른 전장이 다 읽힐 때까지 틀을 넘기며 기다린다 (읽는 것이 없으면 바로 돌아오고, 있으면 적어도 한 틀: 기다림 화면이 그려진다). 미리 읽다가 안 쓰게 된 것도 받아서 놓는다.
+## 고른 전장이 다 읽힐 때까지 틀을 넘기며 기다린다 (읽는 것이 없으면 바로 돌아오고, 있으면 적어도 두 틀: 기다림 화면이 그려진다). 미리 읽다가 안 쓰게 된 것도 받아서 놓는다.
 static func arrive(tree: SceneTree, st: StageTheme) -> void:
 	request(st)
-	if busy():
+	if busy():  # 두 틀: 첫 신호는 이번 틀을 그리기 전에 온다. 그려 두면 판을 여는 동안 (한 틀이 길다) 그 글이 화면에 남는다
+		await tree.process_frame
 		await tree.process_frame
 	while _asked.keys().any(func(p: String) -> bool: return ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
 		await tree.process_frame
