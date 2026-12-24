@@ -32,16 +32,22 @@ func test_measuring_needs_a_known_hand() -> void:
 	assert_bool(BotHands.refuses("", "res://tools/shots/boss_fight_movie.gd")).is_false()
 
 
-func test_hop_turns_only_when_stuck() -> void:
+func test_hop_keeps_straight_until_stuck_and_finds_a_way_round() -> void:
 	BotHop.reset()
 	for i in 120:  # 가까워지는 동안은 받은 방향 그대로
 		assert_vector(BotHop.steer(Vector2.UP, 900.0 - i * 3.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)
-	var turned := false
-	for i in 90:  # 1초 넘게 그 자리
-		turned = turned or BotHop.steer(Vector2.UP, 616.0, 480.0, 1.0 / 60.0) != Vector2.UP
-	assert_bool(turned).is_true()
-	assert_vector(BotHop.steer(Vector2.UP, 300.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)  # 닿는 거리면 난간 쪽
 	BotHop.reset()
+	# ㄷ자 땅: 곧장 위는 막혔고 옆으로 돌아야 난간 쪽에 닿는다
+	var poly := PackedVector2Array([Vector2(0, 0), Vector2(1000, 0), Vector2(1000, 800), Vector2(600, 800), Vector2(600, 300), Vector2(400, 300), Vector2(400, 800), Vector2(0, 800)])
+	var g := BotHop.grid_of(poly, func(_q: Vector2) -> bool: return false)
+	var at := Vector2(200, 700)
+	for i in 400:
+		var to := BotHop.next_spot(g, at, Vector2(800, 700))
+		if to == Vector2.INF:
+			break
+		at += (to - at).limit_length(7.0)
+		assert_bool(WalkArea.contains(poly, at)).is_true()
+	assert_float(at.distance_to(Vector2(800, 700))).is_less(120.0)
 
 
 func test_list_gives_each_person_four_seeds() -> void:
