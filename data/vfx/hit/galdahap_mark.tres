@@ -2,7 +2,7 @@
 
 ; 갈다합 사냥 고리 표시 (30): 원마다 눈이 솟았다 부서진다. 벌 넷·뒤집힘으로 여덟이 다 다르다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_burst_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
@@ -10,8 +10,9 @@ palette = ExtResource("2_pal")
 fly = 0.42
 trail = 0.13
 life = 0.7
-rise = 0.5
-fingers = 9.0
-crumble = 0.3
 crown = true
-thick = 0.1
+crumble = 0.62
+rise = 0.62
+fingers = 13.0
+thick = 0.15
+jets = true
