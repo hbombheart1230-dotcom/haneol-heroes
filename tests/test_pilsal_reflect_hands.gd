@@ -11,6 +11,7 @@ var _t := 100.0
 
 
 func before_test() -> void:
+	await get_tree().physics_frame  # 물리 프레임 안에서 굴린다: 밖이면 move_and_slide가 앞 스위트가 남긴 그리기 틀 길이(아주 짧음)를 써 안 움직였다 (28)
 	BossSim.reset_globals()  # 같은 조각의 앞 스위트가 남긴 멈춤·예고 상태에 걸려 되받기가 0이던 것 (28)
 	_t = 100.0
 	EnemyAttack.clock = func() -> float: return _t
