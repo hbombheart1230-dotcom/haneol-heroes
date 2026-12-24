@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 오이당 연못 진흙 (30): 젖은 흙빛 갈색, 마루만 밝게 (초록을 섞으면 풀잎으로 읽혔다).
+; 오이당 연못 진흙 (30): 젖은 흙빛 갈색, 한가운데 심과 마루만 밝고 둘레는 짙게: 옅은 베이지가 넓으면 찢어진 천으로 보였다 (초록을 섞으면 풀잎으로 읽혔다).
 
 [ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
 
 [resource]
 script = ExtResource("1_p")
 hot = Color(0.98, 0.93, 0.78, 1)
-core = Color(0.76, 0.62, 0.4, 1)
-body = Color(0.52, 0.39, 0.22, 1)
-deep = Color(0.28, 0.2, 0.11, 1)
+core = Color(0.55, 0.38, 0.2, 1)
+body = Color(0.43, 0.28, 0.14, 1)
+deep = Color(0.24, 0.15, 0.075, 1)
 ink = Color(0.09, 0.06, 0.03, 1)

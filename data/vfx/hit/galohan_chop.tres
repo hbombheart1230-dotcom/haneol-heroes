@@ -29,4 +29,4 @@ dust_time = 0.6
 dust_rise = 0.3
 dust_alpha = 1.0
 own_floor = true
-shade_k = 1.2
+cool = 0.0

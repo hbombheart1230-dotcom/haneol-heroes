@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 소다 연막 낙하 착지 (30): 거인의 무게에 모래와 연기가 발밖으로 크게 밀려 솟는다. 불·그을음 없음.
+; 소다 연막 낙하 착지 (30): 거인의 무게에 모래와 연기가 몸 둘레로 확 밀려 솟고, 맞는 원 끝에서 멈춘다 (12-25). 불·그을음 없음. 봉우리는 몸에 다 가리지 않게 1.4.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_sand_palette.tres" id="2_pal"]
 
@@ -14,21 +14,24 @@ crown = true
 crumble = 0.8
 fingers = 15.0
 thick = 0.16
-reach = 1.35
-from = 0.7
-rise = 0.8
 shade_life = 0.8
 chips = true
 chip_size = 0.12
-chip_from = 0.7
 chip_rise = 0.6
 chip_long = 1.2
 chip_dark = Color(0.36, 0.28, 0.2, 1)
 chip_light = Color(1, 0.86, 0.62, 1)
-dust = 20
-dust_size = 1.15
 dust_time = 0.85
-dust_rise = 0.3
 dust_alpha = 1.0
-min_r = 200.0
-shade_k = 1.5
+reach = 1.05
+crown_to = 0.95
+from = 0.72
+rise = 1.0
+chip_from = 0.75
+dust = 18
+dust_size = 0.6
+dust_rise = 0.2
+peak = 1.4
+peak_time = 0.18
+fill = 0.5
+cool = 0.1

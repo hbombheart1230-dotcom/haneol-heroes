@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 중장 창 (가토): 놋쇠 창날과 자루
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hot = Color(1, 0.97, 0.84, 1)
+core = Color(0.95, 0.79, 0.48, 1)
+body = Color(0.62, 0.45, 0.25, 1)
+deep = Color(0.28, 0.19, 0.11, 1)
+ink = Color(0.09, 0.06, 0.04, 1)
