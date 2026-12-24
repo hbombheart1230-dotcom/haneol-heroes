@@ -177,7 +177,10 @@ static func _clear(bot: BossSim, p: Player, seen: Array, boss: Enemy, q: Vector2
 	var pos := p.global_position
 	for inf: Dictionary in seen:
 		var a: EnemyAttack = inf["a"]
-		if a.contains(q) and not a.contains(pos):
+		if BotPose.guessing(inf, EnemyAttack.now_sec()):
+			if BotPose.covers(inf, q) and not BotPose.covers(inf, pos):
+				return false
+		elif a.contains(q) and not a.contains(pos):
 			return false
 		if is_instance_valid(inf["e"]):
 			var mk := SimDodge._marks_of(bot, inf["e"])

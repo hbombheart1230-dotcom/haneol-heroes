@@ -94,6 +94,19 @@ func test_floor_way_out_is_the_nearest_dry_walkable_spot() -> void:
 	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, left).x).is_less(0.0)
 
 
+## 봇 15: 보통은 어림이 없고 (봇 14와 같음), 어려움·지옥은 남기는 규칙이 아닌 것만 어림. 볼수록 익는다.
+func test_pose_only_where_the_floor_is_hidden() -> void:
+	var m := TellShowData.Mode
+	assert_bool(BotPose.hidden_of(m.NOW, false)).is_false()
+	assert_bool(BotPose.hidden_of(m.LATE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, true)).is_false()
+	assert_float(BotPose.known(0.2, 0)).is_equal(0.0)
+	assert_float(BotPose.known(0.2, 8)).is_greater(BotPose.known(0.2, 2))
+	assert_str(BotHands.base_of("v15persona7")).is_equal("persona7")
+	assert_float(BotPersona.axis_of(20, "pose_react", BotPose.AXES["pose_react"])).is_less(BotPersona.axis_of(21, "pose_react", BotPose.AXES["pose_react"]))
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")

@@ -12,7 +12,9 @@ extends RefCounted
 ## HH_BOT_LIST=persona0.persona1… (점으로): 씨앗 조각마다 (HH_AP_SEED_BASE = 11 + 7k) 넷씩 한 사람 — 한 런에 여럿, 그래도 한 프로세스에 한 판.
 static var RAW: String = _raw()
 ## 봇 14 = v14<손>: 봇 13 + 안내가 보이나·겪은 수에 따라 아는 것이 달라짐 (BotHints).
-static var V14: bool = RAW.begins_with("v14")
+## 봇 15 = v15<손>: 봇 14 + 안 보이는 바닥 예고는 몸짓으로 (BotPose).
+static var V15: bool = RAW.begins_with("v15")
+static var V14: bool = RAW.begins_with("v14") or V15
 static var V13: bool = RAW.begins_with("v13") or V14
 static var NAME: String = base_of(RAW)
 static var ON: bool = NAME != "" and NAME != "plain"
@@ -30,7 +32,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15")
 
 
 static func _raw() -> String:
@@ -59,6 +61,9 @@ static func _load() -> Dictionary:
 	if V14:
 		for k: String in BotHints.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotHints.AXES[k]), 0.001)
+	if V15:
+		for k: String in BotPose.AXES:
+			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotPose.AXES[k]), 0.001)
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -145,6 +150,7 @@ static func bind(bot: BossSim) -> bool:
 	BotHeal.reset()
 	BotHealLog.reset()
 	BotHints.reset()
+	BotPose.reset()
 	BotFloorOut.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
@@ -160,11 +166,11 @@ static func parts() -> String:
 	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
 			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
-	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye", "learn", "hesitate"]:
+	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye", "learn", "hesitate", "pose_react", "pose_learn"]:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")
