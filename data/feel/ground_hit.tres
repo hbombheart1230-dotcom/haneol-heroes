@@ -16,9 +16,9 @@ piece_ratio = 0.24
 piece_light = Color(0.86, 0.68, 0.44, 1)
 piece_shade = Color(0.36, 0.23, 0.13, 1)
 once_art = ExtResource("t_line")
-once_size = Vector2(1.5, 0.1)
+once_size = Vector2(0.75, 0.06)
 once_time = 0.1
-once_color = Color(0.16, 0.1, 0.06, 0.7)
+once_color = Color(0.22, 0.14, 0.08, 0.5)
 once_lift = 5.0
 
 [sub_resource type="Resource" id="K_earth"]
