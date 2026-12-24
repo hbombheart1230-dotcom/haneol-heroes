@@ -12,6 +12,8 @@ const UP := 30.0
 static var depth := 0.0
 static var left := 0.0
 static var now_db := 0.0
+## 정예·대장 예고음 뒤 남은 초 (낮춤은 없음, 심장 소리만 비켜 준다).
+static var tell_left := 0.0
 
 
 static func has_bus() -> bool:
@@ -25,7 +27,17 @@ static func hold(db: float, secs: float) -> void:
 	left = maxf(left, secs)
 
 
+static func told(secs: float) -> void:
+	tell_left = maxf(tell_left, secs)
+
+
+## 지금 중요한 소리(정예·대장 예고, 필살·크게 맞음 같은 큰 순간)가 나는 중인가.
+static func speaking() -> bool:
+	return tell_left > 0.0 or left > 0.0
+
+
 static func tick(real_delta: float) -> void:
+	tell_left = maxf(tell_left - real_delta, 0.0)
 	if left <= 0.0 and now_db == 0.0:
 		return
 	left = maxf(left - real_delta, 0.0)
@@ -36,6 +48,7 @@ static func tick(real_delta: float) -> void:
 
 static func reset() -> void:
 	left = 0.0
+	tell_left = 0.0
 	depth = 0.0
 	now_db = 0.0
 	_apply()

@@ -102,12 +102,15 @@ func test_skill_drum_does_not_pile_up() -> void:
 ## 심장은 정예·대장 예고와 큰 순간을 비켜 주고, 너무 오래는 안 기다린다.
 func test_heart_yields_to_tells() -> void:
 	_open([])
-	TellSound.last_tell = -INF
-	assert_bool(TellSound.speaking(0.35)).is_false()
-	TellSound.last_tell = Time.get_ticks_msec() / 1000.0
-	assert_bool(TellSound.speaking(0.35)).is_true()
-	TellSound.last_tell = -INF
+	SfxFocus.reset()
+	assert_bool(SfxFocus.speaking()).is_false()
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = load("res://data/enemies/elite_warrior.tres")
+	TellSound.play(e, &"e_windup")
+	assert_bool(SfxFocus.speaking()).is_true()
+	SfxFocus.tick(0.4)
+	assert_bool(SfxFocus.speaking()).is_false()
 	SfxFocus.hold(5.0, 0.3)
-	assert_bool(TellSound.speaking(0.35)).is_true()
+	assert_bool(SfxFocus.speaking()).is_true()
 	var d := DeathBeatData.get_default()
 	assert_bool(d.heartbeat_wait_max < HeroHpViewData.get_default().breath_period).is_true()

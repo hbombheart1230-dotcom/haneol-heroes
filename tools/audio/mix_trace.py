@@ -77,6 +77,7 @@ class Bank:
         s.crowd_gap = b.get("crowd_gap", (0.0, 0.0))
         s.stack_pitch, s.stack_db = b.get("stack_pitch", 0.0), b.get("stack_db", 0.0)
         s.stack_time = b.get("stack_time", 0.0)
+        s.vary, s.hard_gap = b.get("vary", {}), b.get("hard_gap", {})
         s.limiter = bool(s.trim)  # 끝 한도는 이 손질과 함께 들어왔다
 
 
@@ -106,6 +107,8 @@ def schedule(ev, bank, moments, seed=7, voices_n=12):
         crowd = kind in bank.crowd and not key
         if crowd and gap > 0:
             gap = max(gap, rng.uniform(*bank.crowd_gap))
+        if not key:
+            gap = max(gap, bank.hard_gap.get(kind, 0.0))
         if t - last.get(kind, -9) < gap:
             drops["간격"] += 1
             return
@@ -149,6 +152,10 @@ def schedule(ev, bank, moments, seed=7, voices_n=12):
         gain = SFX_DB + bank.db.get(kind, 0.0) + db
         tr = bank.trim.get(kind, [])
         gain += tr[n] if n < len(tr) else 0.0
+        if kind in bank.vary:
+            vp, vd = bank.vary[kind]
+            p *= rng.uniform(1 - vp, 1 + vp)
+            gain += rng.uniform(-vd, vd)
         if crowd and bank.stack_time > 0:
             t0, c = recent.get(kind, (-9, 0))
             c = c + 1 if t - t0 < bank.stack_time else 0
@@ -174,7 +181,7 @@ def schedule(ev, bank, moments, seed=7, voices_n=12):
             ducks.append((t, db, gap))
         elif kind.startswith("moment:"):
             m = moments.get(kind[7:], {})
-            for s in m.get("snd", []):
+            for s in [[m["slot"], 0.0]] if m.get("slot") in bank.v else m.get("snd", []):
                 one(t, fr, s[0], 0.0, s[2] if len(s) > 2 else 1.0, s[1], kind, key=True)
             if m.get("duck") and m["duck"][0] > 0:  # 게임과 같다: 0 밑이면 아무것도 안 함
                 ducks.append((t, m["duck"][0], m["duck"][1]))
