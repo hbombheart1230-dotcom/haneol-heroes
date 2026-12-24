@@ -32,6 +32,7 @@ hero_hints = {
 기술로 마무리합니다"
 }
 event = &"skill_tap"
+crowd = 5
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0
 

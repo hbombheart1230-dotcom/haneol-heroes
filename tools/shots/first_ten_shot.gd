@@ -1,7 +1,8 @@
 extends SceneTree
-## 처음 받은 사람이 만나는 화면을 차례로 찍는다 (첫 10분, 12-24): 영웅 고르기 → 화면 안내 → 반격·패 안내 → 안내 띠 넷 → 진 결과 → 이긴 뒤 전장 목록.
-## godot --path . --resolution 720x1280 -s res://tools/shots/first_ten_shot.gd -- <출력 폴더>
-## 옛 판에서도 돌게 새 것(lesson_line 등)은 있을 때만 쓴다. 설정은 따로 된 파일에 쓴다.
+## 처음 받은 사람이 만나는 화면을 차례로 찍는다 (첫 10분, 12-24).
+## godot --path . --resolution 720x1280 -s res://tools/shots/first_ten_shot.gd -- <출력 폴더> [ko|en]
+## 영웅 고르기 → 화면 안내 → 안내 단계들 (마무리에 허수아비가 날아가는 여섯 장) → 안내 띠 넷 → 진 결과 → 이긴 결과 넷 → 전장 목록 (자물쇠 인장) → 난이도 단추 안 (지금·안).
+## 설정은 따로 된 파일에 쓴다.
 
 var sv: SubViewport
 var dir := "user://"
@@ -16,22 +17,24 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
-func _shot(name: String) -> void:
-	await _frames(3)
+func _shot(name: String, wait := 3) -> void:
+	await _frames(wait)
 	await RenderingServer.frame_post_draw
 	sv.get_texture().get_image().save_png(dir.path_join(name + ".png"))
 	print("[first_ten] ", name)
 
 
 func _run() -> void:
-	dir = OS.get_cmdline_user_args()[0]
+	var a := OS.get_cmdline_user_args()
+	dir = a[0]
+	var lang := a[1] if a.size() > 1 else "ko"
 	DirAccess.make_dir_recursive_absolute(dir)
 	GameSettings.settings_path = "user://first_ten_shot.cfg"
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.intro_seen = true
 	GameSettings.heroes_all_open = false
-	GameSettings.language = "ko"
+	GameSettings.language = lang
 	GameSettings.save_settings()
 	sv = SubViewport.new()
 	sv.size = Vector2i(720, 1280)
@@ -39,6 +42,7 @@ func _run() -> void:
 	root.add_child(sv)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	sv.add_child(main)
+	Loc.apply(lang)
 	await _frames(20)
 	await _shot("1_hero_select")
 	var sel: HeroSelect = main.hero_select
@@ -51,16 +55,18 @@ func _run() -> void:
 		await process_frame
 	if main.story_intro.is_open():
 		main.story_intro.finish()
-	await _frames(10)
-	if main.stage_select.is_open():  # 옛 판: 전장 목록을 거친다
-		await _shot("2_stage_list_first")
-		main.stage_select.press(0)
-	await _frames(30)
+	await _frames(40)
 	await _shot("3_coach")
 	main.coach_screen.close()
 	await _frames(20)
 	await _shot("4_walk")
 	var run: TutorialProgress = main.tutorial_director.run
+	run.pass_step()
+	await _frames(30)
+	await _shot("4b_crowd_0")
+	(main.player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.TAP)
+	for i in range(1, 6):
+		await _shot("4b_crowd_%d" % i, 4)
 	while not run.is_done() and run.current().event != &"skill_counter":
 		run.pass_step()
 	await _frames(20)
@@ -92,12 +98,63 @@ func _run() -> void:
 	await _frames(20)
 	await _shot("8_defeat")
 	paused = true
+	await _wins()
+	await _lists(main)
+	quit()
+
+
+## 이긴 결과: 새 영웅 줄 / 다음 전장 열림 / 다음 전장은 전체판 / 그 위에 칭호까지 (feat/titles-29와 합친 판에서만 칭호가 보인다).
+func _wins() -> void:
+	var r := (load(FullUnlock.RULES_PATH) as FullUnlockRules).duplicate() as FullUnlockRules
+	r.enabled = true
+	FullUnlock.rules_override = r
+	GameSettings.full_unlocked = false
+	for row: Array in [["10_win_new_hero", "yi_sun_sin", "hansan_1592", true, false], ["11_win_next_open", "yi_sun_sin", "hansan_1592", false, false],
+			["12_win_next_paid", "gwanggaeto", "manchuria_395", false, false], ["13_win_next_paid_title", "gwanggaeto", "manchuria_395", false, true],
+			["14_win_next_open_title", "yi_sun_sin", "hansan_1592", false, true]]:
+		var hud := Hud.new()
+		hud.size = Vector2(720, 1280)
+		var p := Player.new()
+		p.hero = load("res://data/heroes/%s.tres" % row[1])
+		hud.player = p
+		var st := GameState.new()
+		st.result = GameState.Result.VICTORY
+		st.boss_killed = true
+		st.elapsed = 245.0
+		st.kills = 187
+		hud.state = st
+		hud.stage = load("res://data/stages/%s.tres" % row[2])
+		if row[3]:
+			hud.unlock_line = HeroUnlock.call_line(load("res://data/heroes/gwanggaeto.tres"))
+		var rec := {"t": 245.0, "f": 0, "x": 12, "rank": 0, "nofall": true, "nohit": false, "new_best": true, "stage": StringName(row[2]), "level": 0}
+		if row[4]:
+			rec.merge({"title": "첫 승전", "title_new": true, "goal": "일어선 자", "title_at": 0})
+		hud.run_record = rec
+		sv.add_child(hud)
+		hud.add_child(InitialsCarve.make(hud, rec))
+		await _shot(row[0], 8)
+		hud.free()
+		p.free()
+
+
+func _lists(main: Node) -> void:
 	var list: StageSelect = main.stage_select
+	GameSettings.tips_seen.append("stage_seal")
 	GameSettings.hero_cleared = {"yi_sun_sin": PackedStringArray(["hansan_1592"])}
 	GameSettings.level_cleared = {"yi_sun_sin/0": PackedStringArray(["hansan_1592"])}
 	GameSettings.hero_unlock_pending = "gwanggaeto"
-	GameSettings.tips_seen.append("stage_seal")
 	list.open(main.player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))
-	await _frames(10)
-	await _shot("9_list_after_win")
-	quit()
+	await _shot("9_list_after_win", 10)
+	list.press(-10)
+	await _shot("9b_lock_seal_pressed")
+	# 난이도 단추 (안 마): 한 번도 못 이긴 사람이 누르면 — 지금은 구매 창, 안은 여는 조건 한 줄
+	GameSettings.hero_cleared = {}
+	GameSettings.level_cleared = {}
+	GameSettings.hero_unlock_pending = ""
+	list.open(main.player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))
+	list.press(-4)
+	await _shot("15_plan_ma_now")
+	list.purchase_panel.close()
+	var hard := DifficultyList.get_default().entry(&"hard")
+	list._say("%s: %s" % [Loc.t(hard.title), Loc.t(hard.unlock_hint)])
+	await _shot("16_plan_ma_new")

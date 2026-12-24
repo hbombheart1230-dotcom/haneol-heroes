@@ -28,6 +28,8 @@ func _init(m: Node) -> void:
 
 func next() -> void:
 	var player: Player = main.player
+	if _owes_prologue():
+		prologue_pending = true
 	if main.opening_video and main.opening_video.stream and not GameSettings.opening_seen 			and not GameSettings.title_seen:
 		_hold()  # 오프닝 영상 (소리 없음): 입장 곡(한얼 아리랑)이 처음부터 흐르고 입장 화면까지 이어진다
 		main.menu_music()
@@ -127,6 +129,9 @@ func _on_title_entered() -> void:
 	# 공통 이야기는 처음 한 번 (사용자 12-07, prologue_once), 설정 "이야기 다시 보기" 뒤면 이야기를 꺼 뒀어도 한 번
 	prologue_pending = GameSettings.story_replay or (GameSettings.story_enabled \
 		and not (GameSettings.prologue_once and GameSettings.intro_seen))
+	if GameSettings.fight_first and not GameSettings.story_replay and first_fight() and GameSettings.hero_id == &"":
+		prologue_pending = false  # 싸움 먼저: 공통 이야기는 첫 판 뒤에 (_owes_prologue)
+		_skip_first_story = true
 	GameSettings.story_replay = false
 	next()
 
@@ -152,6 +157,12 @@ func _on_hero_picked(h: HeroData) -> void:
 	if player and h != player.hero:
 		player.change_hero(h)
 	next()
+
+
+## 싸움 먼저(fight_first)로 미룬 공통 이야기를 보여 줄 때인지: 첫 판을 치르고 전장 목록으로 온 때.
+func _owes_prologue() -> bool:
+	return GameSettings.fight_first and GameSettings.title_seen and GameSettings.story_enabled and not GameSettings.intro_seen \
+		and GameSettings.hero_picked and wants_stage_list() and not first_fight()
 
 
 ## 맨 처음 싸움인지: 조작 안내를 아직 아무 영웅으로도 안 봤고, 이긴 전장도 없고, 이번 판에 안내가 뜬다.

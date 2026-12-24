@@ -86,6 +86,8 @@ static func skill_event(slot: SkillCaster.Slot) -> StringName:
 
 func _on_skill(slot: SkillCaster.Slot, _hits: int) -> void:
 	var ev := skill_event(slot)
+	if ev == &"skill_tap" and run and run.current() and run.current().event == ev:
+		sparring.burst()  # 단계를 넘기기 전에: 둘레 허수아비가 한 방에 날아간다
 	if ev != &"" and run:
 		run.notify(ev)
 

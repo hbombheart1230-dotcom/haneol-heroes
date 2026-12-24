@@ -183,3 +183,11 @@ msgstr "The next Battlefield is in the Full Game"
 #: scripts/progression/hero_unlock.gd
 msgid "새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요"
 msgstr "New hero: {hero} · Tap Choose Hero below"
+
+#: scripts/ui/stage_card_seal.gd
+msgid "%s 차례 · 전체판에서 열림"
+msgstr "%s is next · Full version"
+
+#: scripts/ui/stage_card_seal.gd
+msgid "%s 이겨서 %s 차례입니다 · 전체판에서 열립니다"
+msgstr "You won %s: %s is next · Opens in the full version"

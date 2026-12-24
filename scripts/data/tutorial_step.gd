@@ -28,6 +28,8 @@ extends Resource
 @export var enter_delay: float = 0.0
 ## 이 시간(초)이 지나도 못 해냈으면 다음 단계로 넘긴다 (회피·반격처럼 어려운 동작에 막혀 떠나지 않게). 0이면 끝까지 기다린다.
 @export var max_time: float = 0.0
+## 연습 상대 둘레에 함께 세울 허수아비 수 (연타 마무리: 이 단계의 기술이 나가는 순간 모두 한 방에 날아간다, TutorialSparring.burst). 0이면 없음.
+@export var crowd: int = 0
 ## 연습 상대를 세울 거리 (플레이어 위쪽, px). 0이면 TutorialData.practice_distance.
 @export var practice_distance: float = 0.0
 ## 영웅과 상관없는 일반 조작 (걷기·회피·강화 고르기): 이미 튜토리얼을 본 영웅이 있으면 두 번째 영웅부터 건너뛴다 (그 영웅만 다른 기술만 보인다).
