@@ -19,9 +19,9 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 | 안 | 한국어 | English |
 |---|---|---|
-| 가 | 엄지 하나로 내닫고 벤다. 순신·광개토·세종·사임당과 열두 전장을 헤치는 액션. | Dash, strike, counter with one thumb. Four Korean heroes, twelve battlefields. |
-| 나 | 몰려오는 적을 엄지 하나로 쓸어 버리세요. 네 영웅의 한국 판타지 액션. | Sweep away the horde with one thumb. A Korean fantasy action game. |
-| 다 | 튕겨 내닫고, 피하고, 되받아친다. 역사 속 네 영웅의 한 손 액션. | Flick to dash, dodge, strike back. One-thumb action with four heroes of Korea. |
+| 가 | 엄지 하나로 내닫고 벤다. 순신·광개토·세종·사임당과 열두 전장을 헤치는 액션. | Dash, dodge and counter with one thumb. 4 Korean heroes. 12 battlefields. |
+| 나 | 몰려오는 적을 엄지 하나로 쓸어 버리세요. 네 영웅의 한국 판타지 액션. | One thumb against the horde. Korean fantasy action, painted in ink. |
+| 다 | 튕겨 내닫고, 피하고, 되받아친다. 역사 속 네 영웅의 한 손 액션. | Flick to dash. Dodge. Strike back. One-thumb action with 4 heroes of Korea. |
 
 ## 자세한 설명 (4000자 이내)
 
@@ -73,49 +73,50 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ### English
 
-Haneol: Heroes is a quarter-view action game you play with one thumb.
-Flick to dash into the enemy ranks, read the warning, slip out of the way, and strike back at once.
+One thumb. Four legends of Korea. An army of ghosts between you and the last warlord.
+
+Haneol: Heroes is an isometric action game built for one hand. Flick to dash into the ranks, read the red ink, slip out at the last moment, and strike back before they recover.
 
 FIGHT WITH ONE THUMB
-- Drag to walk, flick to dash. Flick toward an enemy and a skill comes with it.
-- Tap, tap, tap, then tap once more to finish with a skill.
-- Hold and release to strike with stored power. The longer you hold, the harder it hits.
-- Dash out of an attack you saw coming and you get an opening to counter.
-- A short practice teaches the controls one at a time.
+- Drag to walk. Flick to dash. Flick at an enemy and a Skill fires on the way through.
+- Tap three times to combo, then once more to finish with a Skill.
+- Hold and release for a charged strike. The longer you hold, the harder it hits.
+- Dash out of an attack you saw coming and the Counter is yours.
+- A short practice teaches the moves one at a time.
 
 FOUR HEROES
-- Yi Sun-sin, the admiral of the 1590s: a sword of blue waves that cuts straight through the ranks.
-- Gwanggaeto, king of Goguryeo: a conqueror of thunder who charges in and calls down lightning.
-- Sejong, the king who created the Korean alphabet: throws glowing letters and brings down stars.
-- Shin Saimdang, the 16th-century painter: sweeps enemies away with ink, blossoms and butterflies.
+- Yi Sun-sin, the admiral who never lost at sea: carves through the ranks on a dragon of blue waves.
+- Gwanggaeto, conqueror king of Goguryeo: leaps into the thick of it and calls down the thunder.
+- Sejong, the king who gave Korea its alphabet: fights with blazing letters and falling stars.
+- Shin Saimdang, the great painter of Joseon: ink, plum blossoms and living insects do her bidding.
 
 TWELVE BATTLEFIELDS, TWELVE WARLORDS
-- From the sea off Hansan Island to the walls of Yodong, Gyeongbokgung Palace and the inside of a painting. Three battlefields for each hero.
-- At the end of each one waits a warlord with skills of its own. Some are giants.
-- Once a hero wins their first battlefield, they can set out on an Expedition to the other heroes' battlefields and call the home hero to fight at their side.
+- From the sea off Hansan Island to the walls of Liaodong, Gyeongbokgung Palace, and inside a painting. Three Battlefields per hero.
+- A warlord waits at the end of each, with a fighting style of his own. Some are giants.
+- Win a hero's first Battlefield and they can set out on Expeditions, fighting on other heroes' ground with that hero at their side.
 
-GROW A DIFFERENT WAY EVERY RUN
-- Your Mastery rises as you fight. Pick one of three Talismans to strengthen your skills.
-- Defeat an Elite and choose a Transformation that reshapes a skill.
+NO TWO RUNS ALIKE
+- Fight to raise your Mastery, then pick one of three Talismans to power up your Skills.
+- Bring down an Elite to earn a Transformation, and a Skill becomes something new.
 
 WHEN YOU WANT MORE
-- Three difficulties: Normal, Hard and Hell. The harder it is, the more skills the warlords use.
-- Endless Battle: hold out against the horde for as long as you can.
-- Commander Hunt: face Elites, Lieutenants and Warlords one after another.
+- Normal, Hard and Hell. The higher you go, the more moves the warlords bring.
+- Endless Battle: no healing. Last as long as you can.
+- Warlord Hunt: Elites, Captains and Warlords, back to back.
 
-WHAT YOU CAN PLAY FOR FREE
-- All three of Yi Sun-sin's battlefields and the first battlefield of the other three heroes (Normal), Endless Battle, and the first three fights of Commander Hunt.
-- You start with Yi Sun-sin. Win a hero's first battlefield and the next hero opens.
+FREE TO PLAY
+- All three of Yi Sun-sin's Battlefields and the first Battlefield of the other three heroes on Normal, plus Endless Battle and the first three fights of Warlord Hunt.
+- You start with Yi Sun-sin. Win a hero's first Battlefield to unlock the next hero.
 
-FULL GAME (ONE PURCHASE)
-- Unlocks the remaining battlefields, Expedition, Hard and Hell, and all of Commander Hunt, and lets you pick any of the four heroes right away.
-- Battlefields open in order. Hard and Hell open on a battlefield once you win it one difficulty below.
-- No ads and no subscription.
+FULL VERSION, ONE PURCHASE
+- Adds the remaining Battlefields, Expeditions, Hard and Hell, and all of Warlord Hunt. All four heroes are yours to play right away.
+- Battlefields open in order. Hard and Hell open on a Battlefield once you win it one difficulty below.
+- No ads. No subscription.
 
 Playable in Korean and English.
 
-This is a fantasy that reimagines historical figures with respect. It does not present history as fact.
-Typeface: Deogon Princess (National Hangeul Museum of Korea)
+A fantasy that reimagines historical figures with respect. It is not a work of history.
+Typeface: Princess Deogon (National Hangeul Museum of Korea)
 
 ### 코드에서 확인한 곳 (test/28 4dfaefb3, 2026-12-24)
 
@@ -137,7 +138,7 @@ Typeface: Deogon Princess (National Hangeul Museum of Korea)
 | | 이름 | 설명 |
 |---|---|---|
 | 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 적장 사냥 전부를 엽니다. |
-| English | Full Game Unlock | One purchase. Unlocks the remaining battlefields, Expedition, Hard and Hell, and all of Commander Hunt. |
+| English | Full Version | One purchase. Adds the remaining Battlefields, Expeditions, Hard and Hell, and all of Warlord Hunt. |
 
 ## 그래픽
 
