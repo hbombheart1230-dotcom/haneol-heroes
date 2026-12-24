@@ -29,8 +29,7 @@ var _waves: GwStormLayer
 var _shots: GwStormLayer
 var _peak: GwStormLayer
 var _light: GwStormLayer
-var _brace: Dictionary = {}  # 곧 맞을 자리: {who 약한 참조, at, r}
-var _braced := -1.0  # 미리 어둡게 한 때 (그 맞음에 그늘을 또 깔지 않게)
+var _braces: Dictionary = {}  # 예고 중인 적마다 (중장은 노드를 함께 쓴다): id → {who 약한 참조, serial, r, dark = 이미 어둡게 했나}
 var _press: GwStormLayer
 
 
@@ -86,12 +85,8 @@ static func along(at: Vector2, dir: Vector2, length: float, width: float) -> Pac
 	return out
 
 
-## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
-static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
-	if fx == null:
-		return false
-	if a.leap and a.leap_land_vfx and fx.hits.has(a.leap_land_vfx):  # 착지(EnemyLeap.land)가 이미 그렸다
-		return true
+## 이 기술에 걸린 것 (예고의 어두워짐과 치는 순간이 같은 길로 찾는다).
+static func pick(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> Resource:
 	var h := found(fx, "%s@%s" % [BossElementFx.move_id(a), e.data.id])  # 군대 한 벌을 나눠 쓰는 중장: 같은 이름의 기술을 적마다 따로
 	if h == null:
 		h = found(fx, BossElementFx.move_id(a))
@@ -99,6 +94,16 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		h = found(fx, a.impact_vfx)
 	if h == null and a.kind == EnemyAttackData.Kind.SLAM and a.marks and a.marks.hit and not a.marks.hit.surge:  # 한가운데도 양옆 표시와 같은 것으로 (뽑기로 나오는 비)
 		h = a.marks.hit
+	return h
+
+
+## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
+static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
+	if fx == null:
+		return false
+	if a.leap and a.leap_land_vfx and fx.hits.has(a.leap_land_vfx):  # 착지(EnemyLeap.land)가 이미 그렸다
+		return true
+	var h := pick(e, a, fx)
 	var f := Feedback.instance
 	if a.kind == EnemyAttackData.Kind.CONE:  # 중장의 베기: 무기마다 다른 벤 자국 (이름 없는 부채꼴도), 휘두를 때마다 반대쪽으로
 		var cut := found(fx, "cone@%s" % e.data.id) as BladeCutData
@@ -121,8 +126,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 ## 이 공격의 그림이 터지는 자리: 맞는 자리, 또는 자료가 고르면 (BossHitData.at) 세운 것이 꽂힌 점.
 static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 	var at := e.attack.target_point if a.kind == EnemyAttackData.Kind.SLAM and not a.leap else e.global_position
-	if h != null and h.at == 0 and a.spawn_on_strike and a.spawn_toward_px > 0.0:  # EnemyActions와 같은 자리
-		at = at.move_toward(e.global_position, a.spawn_toward_px)
+	if h != null and h.at == 0 and a.spawn_on_strike and a.spawn_toward_px > 0.0:
+		at = EnemyActions.plant_base(e, a)
 	return at
 
 
@@ -130,21 +135,26 @@ static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 static func brace(e: Enemy) -> void:
 	var a := e.attack.data if e.attack else null
 	var fx := e.data.attack_fx if e.data else null
-	if a == null or fx == null or fx.hits.is_empty() or a.leap or a.radius <= 1.0:
+	if a == null or fx == null or a.leap or a.radius <= 1.0:
 		return
-	var h := found(fx, BossElementFx.move_id(a)) as BossHitData
+	var h := pick(e, a, fx) as BossHitData
 	var n := seat(h, e) if h and h.peak > 0.0 and h.shade else null
 	if n:
-		n._brace = {"who": weakref(e), "serial": e.attack.windup_serial, "r": a.radius}
-		n.set_process(true)
+		n.expect(e, a.radius)
 
 
 ## body = 친 대장: 큰 발밑 그늘·늪 위, 몸 그림 아래에 (거인의 그늘이 넓어 바닥 층에 두면 다 묻혔다). 없으면 적들과 같은 층의 맨 아래.
 static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null, wait: float = 0.0) -> BossHitFx:
 	var n := seat(data, body) if radius > 1.0 else null
 	if n:
-		n.hit(at, radius, inner, wait)
+		n.hit(at, radius, inner, wait, body)
 	return n
+
+
+## 이 적의 예고가 끝나면 radius 자리가 맞는다.
+func expect(e: Enemy, radius: float) -> void:
+	_braces[e.get_instance_id()] = {"who": weakref(e), "serial": e.attack.windup_serial, "r": radius, "dark": false}
+	set_process(true)
 
 
 ## 이 자료의 노드를 제 층에 (없으면 만든다).
@@ -189,7 +199,17 @@ static func warm(parent: Node) -> void:
 	all.press = true
 	var n := make(all)
 	parent.add_child(n)
-	n.hit(Vector2.ZERO, 1.5, 0.0)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
+	var wet := BossHitData.new()  # 다른 그물을 쓰는 것: 젖은 진흙, 뜨거운 금
+	wet.palette = all.palette
+	wet.jets = false
+	wet.chips = true
+	wet.chip_soft = 1.0
+	wet.crack = 1.0
+	wet.crack_hot = true
+	var w := make(wet)
+	n.add_child(w)  # 예열 층에서는 셰이더 하나에 노드 하나로 센다
+	w.hit(Vector2.ZERO, 1.5)
+	n.hit(Vector2.ZERO, 1.5)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
 
 
 func _ready() -> void:
@@ -224,14 +244,17 @@ func _ready() -> void:
 			"ink": p.ink, "tall": d.shot_tall, "wide": d.shot_wide, "lean": d.shot_lean, "scatter": d.shot_scatter, "squash": d.squash})
 
 
-## wait = 이만큼(초) 뒤에 솟는다 (띠를 따라 차례로).
-func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> void:
+## wait = 이만큼(초) 뒤에 솟는다 (띠를 따라 차례로). by = 친 적: 그 적이 미리 어둡게 해 두었으면 그늘을 또 깔지 않는다.
+func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: Enemy = null) -> void:
 	_steady()
 	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
+	var was: Dictionary = _braces.get(by.get_instance_id(), {}) if by else {}
+	if by:
+		_braces.erase(by.get_instance_id())
 	if _press:
 		_press.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
-	if _shade and (_braced < 0.0 or _now - _braced > 0.12):
+	if _shade and not (was.get("dark", false) and int(was["serial"]) == by.attack.windup_serial):
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:
 		var r := radius * d.peak
@@ -269,22 +292,20 @@ func _process(delta: float) -> void:
 		l.tick(_now)
 		live += l.live()
 	_darken()
-	set_process(live > 0 or not _brace.is_empty())
+	set_process(live > 0 or not _braces.is_empty())
 
 
-## 예고 끝 DARK초: 맞을 자리가 먼저 어두워진다 (예고가 끊기면 아무것도 안 한다).
+## 예고 끝 DARK초 (늦게 치기의 한 박자까지 센 뒤): 맞을 자리가 먼저 어두워진다. 예고가 끊기거나 새 예고로 바뀌면 놓아 준다.
 func _darken() -> void:
-	if _brace.is_empty():
-		return
-	var e := (_brace["who"] as WeakRef).get_ref() as Enemy
-	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.windup_serial != int(_brace["serial"]):
-		_brace = {}
-		return
-	if e.attack.windup_left() <= DARK:
-		var r := float(_brace["r"])
-		_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, spot(e, e.attack.data, d)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
-		_braced = _now
-		_brace = {}
+	for id: int in _braces.keys():
+		var b: Dictionary = _braces[id]
+		var e := (b["who"] as WeakRef).get_ref() as Enemy
+		if e == null or e.attack == null or e.attack.windup_serial != int(b["serial"]) or e.attack.state == EnemyAttack.State.READY:
+			_braces.erase(id)
+		elif not b["dark"] and EnemyAttackPhase.strike_left(e.attack) <= DARK:
+			var r := float(b["r"])
+			_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, spot(e, e.attack.data, d)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
+			b["dark"] = true
 
 
 ## 움직이고 어두워지는 몸의 자식이어도 자리는 전장 좌표, 색은 제대로: 그물의 COLOR가 방향·높이라 몸의 modulate가 곱해지면 조각이 엉뚱한 데로 간다.

@@ -40,7 +40,7 @@ void fragment() {
 	float edge = (0.46 + 0.5 * big + 0.26 * small) * (0.55 + 0.45 * min((age + 0.02) / 0.035, 1.0)) * (1.0 - 0.7 * sm(span * 0.36, span, age));
 	float k = q / edge + (texture(noise_tex, at * 0.8 + seed).r - 0.5) * 0.35 + (texture(noise_tex, at * 2.3 + seed).r - 0.5) * 0.18;  // 붓이 튄 거친 가장자리
 	vec3 c = mix(hot.rgb, core.rgb, sm(fill, fill + 0.2, k));
-	c = mix(c, body.rgb, sm(fill + 0.24, min(fill + 0.45, 0.95), k));
+	c = mix(c, body.rgb, sm(fill + 0.24, max(min(fill + 0.45, 0.95), fill + 0.25), k));
 	c = mix(c, ink.rgb, sm(0.95, 1.0, k) * 0.7);
 	float cover = sm(1.03, 0.98, k) * (1.0 - sm(span * 0.65, span, age));
 	COLOR = vec4(c * cover, cover);
