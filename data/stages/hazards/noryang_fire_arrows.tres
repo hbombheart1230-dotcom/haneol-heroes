@@ -28,7 +28,6 @@ lead_time = 0.4
 enemy_push = 0.0
 shake = 0.25
 strike_vfx = ExtResource("2_hit")
-ground_burst = 0.8
 warn_sfx = &"e_windup"
 strike_sfx = &"mat_fire"
 strike_pitch = 0.8
