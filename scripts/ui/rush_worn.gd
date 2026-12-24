@@ -79,7 +79,7 @@ func open(p_start: bool = false) -> bool:
 	if last.is_empty():
 		return false
 	_age = 0.0
-	if is_inside_tree():
+	if is_inside_tree() and not visible:  # 이미 열려 있을 때 다시 부르면 멈춤 값을 덮어쓰지 않게
 		_was_paused = get_tree().paused
 		get_tree().paused = true
 	show()
