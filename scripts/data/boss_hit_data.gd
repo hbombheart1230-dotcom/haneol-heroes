@@ -20,6 +20,12 @@ extends Resource
 @export var squash: float = 0.8
 ## 끈적함 0~1: 줄기가 끊기지 않고 방울 끝이 굵다 (침·꿀). 0 = 부서지는 가루.
 @export_range(0.0, 1.0) var sticky: float = 0.0
+@export_group("밀려 솟는 막 (진흙·물·눈처럼 이어진 것만)")
+## 둘러 솟는 왕관 하나. 높이·때·시작 자리·눕힘은 줄기와 같은 값. 단단한 바닥(널·흙·얼음)은 끄고 조각으로.
+@export var crown: bool = false
+## 끝이 갈라지는 수, 부서짐 (0 = 매끈한 물, 1 = 푸석한 가루).
+@export var fingers: float = 9.0
+@export_range(0.0, 1.0) var crumble: float = 0.0
 @export_group("바닥 그늘")
 @export var shade: bool = true
 @export var shade_life: float = 0.45

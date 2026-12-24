@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 5)  # 겹 = 그리기 수
+		assert_int(n.layers().size()).is_between(1, 6)  # 겹 = 그리기 수
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -95,4 +95,4 @@ func test_heavy_slam_has_a_floor() -> void:
 	for id: StringName in [&"wood", &"earth", &"ice", &"paper"]:
 		var h := GroundHitData.get_default().kind(id).heavy
 		assert_object(h).is_not_null()
-		assert_int(_node(h).layers().size()).is_between(2, 5)
+		assert_int(_node(h).layers().size()).is_between(2, 6)

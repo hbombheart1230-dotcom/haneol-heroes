@@ -14,6 +14,7 @@ const FAR := AABB(Vector3(-900, -1200, -1), Vector3(1800, 2100, 2))
 
 static var _jets: ArrayMesh
 static var _wave: ArrayMesh
+static var _crown: ArrayMesh
 static var _chips: ArrayMesh
 
 
@@ -50,6 +51,21 @@ static func chips() -> ArrayMesh:
 	return _chips
 
 
+## 왕관: 점 = (각, 밑 0 → 끝 1). 뒤(위쪽)부터 앞으로 놓아 앞면이 뒷면을 덮는다.
+static func crown() -> ArrayMesh:
+	if _crown == null:
+		const N := 80
+		const V := 4
+		var b := _Strip.new()
+		var order := range(N)
+		order.sort_custom(func(i: int, j: int) -> bool: return sin((i + 0.5) / N * TAU) < sin((j + 0.5) / N * TAU))
+		for i: int in order:
+			for k in V:
+				b.patch(TAU * i / N, TAU * (i + 1) / N, float(k) / V, float(k + 1) / V)
+		_crown = b.commit()
+	return _crown
+
+
 static func wave() -> ArrayMesh:
 	if _wave == null:
 		var b := _Strip.new()
@@ -74,6 +90,14 @@ class _Strip:
 			if k > 0:
 				var v := _p.size() - 4
 				_i.append_array(PackedInt32Array([v, v + 1, v + 3, v, v + 3, v + 2]))
+
+	func patch(a0: float, a1: float, v0: float, v1: float) -> void:
+		var v := _p.size()
+		for at: Vector2 in [Vector2(a0, v0), Vector2(a1, v0), Vector2(a1, v1), Vector2(a0, v1)]:
+			_p.append(at)
+			_u.append(Vector2.ZERO)
+			_c.append(Color.WHITE)
+		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))
 
 	func chip(set_no: int, rim: PackedVector2Array, size: float, c: Color) -> void:
 		for pass_i in 3:

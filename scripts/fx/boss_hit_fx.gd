@@ -5,6 +5,7 @@ extends Node2D
 ## 모두 몸 아래 (영웅과 적을 덮지 않게). 난수는 VfxRng, 판정은 읽기만.
 
 const JET := preload("res://shaders/boss_hit_jet.gdshader")
+const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
 const CAP := 12
@@ -13,6 +14,7 @@ const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 var d: BossHitData
 var _now := 0.0
 var _jets: GwStormLayer
+var _crown: GwStormLayer
 var _shade: GwStormLayer
 var _cracks: GwStormLayer
 var _chips: GwStormLayer
@@ -92,11 +94,14 @@ func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.shade:
-		_shade = GwStormLayer.make(under, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.6)})
+		_shade = GwStormLayer.make(under, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
 		_cracks = GwStormLayer.make(under, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:
 		_waves = GwStormLayer.make(under, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
+	if d.crown:
+		_crown = GwStormLayer.make(under, BossHitMesh.crown(), CROWN, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
+			"squash": d.squash, "fingers": d.fingers, "crumble": d.crumble}))
 	if d.jets:
 		_jets = GwStormLayer.make(under, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "sticky": d.sticky}))
@@ -112,6 +117,8 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 	if _cracks:
 		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, 0.0,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
+	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
+		_crown.put(xf, _now, EARLY, 0, VfxRng.f(), d.life, d.life)
 	if _jets:
 		_jets.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
@@ -123,7 +130,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _cracks, _waves, _jets, _chips]:
+	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips]:
 		if l:
 			out.append(l)
 	return out

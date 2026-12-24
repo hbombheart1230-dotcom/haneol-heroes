@@ -8,8 +8,11 @@
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 sticky = 1.0
-rise = 0.62
 fly = 0.5
 trail = 0.17
-thick = 0.17
 life = 0.8
+rise = 0.42
+fingers = 7.0
+from = 0.12
+crown = true
+thick = 0.11
