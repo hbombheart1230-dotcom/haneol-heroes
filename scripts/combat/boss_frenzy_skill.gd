@@ -263,7 +263,10 @@ static func swapped(list: Array, data: EnemyData, mode: int) -> Array:
 		list = _put(list, d.swap_out, _copy(BossDebuff.fit_chain(d.attack_for(mode), mode), scale_of(data), 0))
 	if d.trade_out != "" and d.trade_in:
 		var t := _copy(BossDebuff.fit_chain(d.trade_in, mode), scale_of(data), 0)
-		t.set_meta(TRADE, true)
+		var link := t
+		while link:  # 지옥의 겹치는 수까지 (간판 기술로 세지 않게)
+			link.set_meta(TRADE, true)
+			link = link.follow_up
 		list = _put(list, d.trade_out, t)
 	return list
 

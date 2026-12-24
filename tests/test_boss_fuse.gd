@@ -58,6 +58,16 @@ func test_it_blows_up_once_when_it_burns_down() -> void:
 		_drop()
 
 
+## 맞은 뒤 무적이 터짐을 막아 주지 않는다. 내닫는 순간은 지킨다.
+func test_being_hit_just_before_does_not_cancel_the_blast() -> void:
+	var b := _hit(2)
+	player._hurt_cd = 0.5
+	var hp := player.health.current
+	(BossDebuff.of(b) as BossFuse).until = now
+	_step(b)
+	assert_int(player.health.current).is_less(hp)
+
+
 func test_hands_and_feet_stay_free() -> void:
 	var b := _hit()
 	_step(b, 5)

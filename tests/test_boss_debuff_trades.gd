@@ -56,6 +56,10 @@ func test_rules_of_the_three() -> void:
 		assert_bool(x.debuff.follow_shown).is_true()
 		assert_str(x.debuff.word).is_not_empty()
 		assert_object(BossDebuff.fit_chain(x, 0).follow_up).is_null()
+		var d := load(path) as EnemyData
+		for t: EnemyAttackData in BossFrenzySkill.swapped(d.patterns, d, 2):
+			if t.has_meta(BossFrenzySkill.TRADE):
+				assert_bool(t.follow_up.has_meta(BossFrenzySkill.TRADE)).is_true()
 		assert_object(BossDebuff.fit_chain(x, 2).follow_up).is_same(x.debuff.hell_follow)
 
 

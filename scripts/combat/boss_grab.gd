@@ -31,7 +31,7 @@ func hand(e: Enemy) -> Vector2:
 
 
 func _hold(e: Enemy, p: Player) -> void:
-	p.hinder.fling((hand(e) - p.global_position) / PULL_IN, HOLD, Vector2(d.fling_tilt * 0.5, d.grab_time), d.grab_lift)
+	p.hinder.fling((hand(e) - p.global_position) / PULL_IN, HOLD, Vector2(d.fling_tilt * 0.5, d.grab_time * 2.0), d.grab_lift)
 	p.grant_invulnerability(HOLD * 2.0)
 
 

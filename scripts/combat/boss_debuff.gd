@@ -190,7 +190,7 @@ static func on_result(e: Enemy, hit: bool) -> void:
 		return
 	var v := MetaRef.live(e, VIEW)
 	if v and not hit:
-		v.call(&"miss", a.charge_end())
+		v.call(&"miss", a.target_point if a.data.kind == EnemyAttackData.Kind.SLAM else a.charge_end())
 
 
 ## 맞았다 (EnemyActions.control): 걸면 true. 이미 걸린 것이 있거나 버팀 중이면 피해만.
@@ -208,7 +208,7 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	p.set_meta(HELD, weakref(e))
 	e.set_meta(LANDED, int(e.get_meta(LANDED, 0)) + 1)
 	var told := d.duplicate() as EnemyAttackData  # 공정함 문(BossFairGate)·먹 끌린 자국이 읽는 끌림 시간 = 진짜 걸린 시간
-	told.pull_time = secs
+	told.pull_time = minf(secs, QUIET_MAX) if b.kind == BossDebuffData.Kind.FUSE else secs  # 심지는 손발이 자유라 부하가 오래 쉬지 않게
 	BossPresence.on_control(e, told, p)
 	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))

@@ -5,7 +5,8 @@ extends SlipField
 ## 그림은 셰이더 하나 (honey_pool.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
 
 const SHADER := preload("res://shaders/honey_pool.gdshader")
-const INSIDE := 18.0  ## 보이는 가장자리보다 이만큼 안쪽부터 붙는다
+const INSIDE := 40.0  ## 굽이치는 가장자리의 가장 들어간 데보다 안쪽부터 붙는다 (안 보이는 데서 느려지지 않게)
+const SHRINK := 130.0  ## 마르며 줄어드는 px (honey_pool.gdshader와 같음)
 
 var reach := 260.0
 
@@ -22,7 +23,7 @@ func settle(_area: PackedVector2Array) -> void:
 
 
 func radius_now() -> float:
-	return lerpf(length * 0.6, reach, 1.0 - pow(1.0 - clampf(_t / data.spread_time, 0.0, 1.0), 3.0)) - INSIDE
+	return lerpf(length * 0.6, reach, 1.0 - pow(1.0 - clampf(_t / data.spread_time, 0.0, 1.0), 3.0)) - INSIDE - SHRINK * pow(1.0 - clampf(left / DRY, 0.0, 1.0), 2.0)
 
 
 func covers(at: Vector2) -> bool:

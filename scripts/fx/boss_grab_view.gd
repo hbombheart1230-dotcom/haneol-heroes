@@ -57,6 +57,9 @@ func throw(way: Vector2) -> void:
 func land(broken: bool) -> void:
 	_flying = false
 	_landed = _t
+	var p := hero.get_ref() as Player if hero else null
+	if p:  # 던져지기 전에 빠져나와도 먼지는 영웅 발밑에
+		_at = p.global_position
 	if not broken and Feedback.instance:
 		Feedback.instance.play(&"mat_blunt", 0.0, 0.9)
 

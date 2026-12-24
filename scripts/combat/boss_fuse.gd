@@ -60,7 +60,8 @@ func clear(e: Enemy, p: Player) -> void:
 		_p.dash_started.disconnect(_on_dash)
 	if is_instance_valid(_view):
 		_view.let_go(broken, blew)
-	if blew and p and not p.is_dead():
-		p.apply_hit(maxi(roundi(p.health.max * BossDebuffData.at(d.blast_frac, e.difficulty_mode)), 1), &"fire")
+	# 맞은 뒤 무적으로는 안 막힌다 (지옥의 내려찍기를 맞으면 터짐이 안 아프던 것, 독립 검토 12-24). 내닫는 중·기술 무적은 그대로 지킨다.
+	if blew and p and not p.is_dead() and not p.is_dashing() and p.skill_invuln_left() <= 0.0 and not p.knock.invulnerable():
+		p._take_hit(maxi(roundi(p.health.max * BossDebuffData.at(d.blast_frac, e.difficulty_mode)), 1), &"fire")
 	if broken:
 		BossDebuff.broke_free(e, d.break_reel)
