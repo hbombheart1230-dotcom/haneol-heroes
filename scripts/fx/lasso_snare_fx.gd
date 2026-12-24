@@ -2,14 +2,12 @@ class_name LassoSnareFx
 extends Node2D
 ## 갈로한 올가미 낚기 (30, LassoSnareData): 주인공은 풀려 있던 고리가 조여지는 한 틀이다.
 ## 예고 = 머리 위에서 돌며 커지고 빨라짐 → 치기 직전 풀려 날아가 → 치는 순간 고리가 맞는 원에 누웠다 확 조임 → 걸리면 팽팽한 줄이 떨고 땅에 끌린 자국, 빗나가면 빈 고리가 되감긴다.
-## 줄 물리 DragRope · 삼줄 셰이더 RopeStrand · 뼈 자리 LassoLegs를 그대로 쓴다 (새 그림·셰이더 없음). 거는 곳 = BossElementSet.snares. 그리기 둘 (몸 뒤 바닥 층, 몸 위).
+## 그리기는 LassoSnarePaint. 줄 물리 DragRope · 삼줄 셰이더 RopeStrand · 뼈 자리 LassoLegs를 그대로 쓴다 (새 그림·셰이더 없음). 거는 곳 = BossElementSet.snares. 그리기 둘 (몸 뒤 바닥 층, 몸 위).
 ## 판정·묶기는 읽기만 한다 (EnemyAttack·CcGuard).
 
 const META := &"lasso_snare"
 const JOINTS := 13
 const STEP := 1.0 / 60.0
-const TAUT := 0.84  # 팽팽할 때 줄 굵기 (늘어나 가늘어진다)
-const SHADOW := 0.6
 
 enum Phase { SPIN, FLY, CINCH, HOLD, REEL, DROP }
 
@@ -25,18 +23,20 @@ var _serial := 0
 var _t := 0.0
 var _debt := 0.0
 var _ang := 0.0
-var _turn := 0.0
+var turn := 0.0
 var _from := Vector2.ZERO  # 손
 var _foot := Vector2.ZERO
 var _aim := Vector2.ZERO  # 던지기 시작한 고리 자리와 크기
 var _aim_loop := Vector2.ONE
-var _land := Vector2.ZERO  # 맞는 원의 가운데
-var _radius := 100.0
+var land := Vector2.ZERO  # 맞는 원의 가운데
+var caught := false  # 이번에 정말 묶었다
+var stood := Vector2.ZERO  # 묶인 순간 영웅의 발 (원의 가운데가 아닐 수 있다)
+var floor_y := 0.0  # 고리 밑 땅의 높이 (그림자)
+var radius := 100.0
+var _flown := 0.0  # 날아간 몫
 var _low := false  # 날아가던 고리가 땅에 가까워졌다
-var _over := RopeStrand.new()
-var _under := RopeStrand.new()
 var _ground: Node2D
-var _puffs: Array[Dictionary] = []
+var puffs: Array[Dictionary] = []
 
 
 ## 예고 시작 (BossElementFx.windup).
@@ -49,7 +49,7 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	v._boss = weakref(e)
 	v._legs = LassoLegs.new(e)
 	v._serial = e.attack.windup_serial
-	v._radius = e.attack.data.radius
+	v.radius = e.attack.data.radius
 	v._ang = e.attack.aim_dir.angle() + PI
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	v.material = RopeStrand.material()
@@ -74,7 +74,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return false
 	var v := MetaRef.live(e, META) as LassoSnareFx
 	if v and v._serial == e.attack.windup_serial and v.phase <= Phase.FLY:
-		v._land = e.attack.target_point
+		v.land = e.attack.target_point
 		v._close(e.target as Player if is_instance_valid(e.target) else null)
 	return true
 
@@ -97,28 +97,29 @@ func _above(e: Enemy) -> Vector2:
 func _close(p: Player) -> void:
 	phase = Phase.CINCH
 	_t = 0.0
-	tip = _land
-	loop = Vector2(_radius, _radius)
+	tip = land
+	floor_y = land.y
+	loop = Vector2(radius, radius)
 	_hero = weakref(p) if p else null
 	for i in 12:  # 고리에 쓸려 안으로 몰리는 흙먼지
 		var a := TAU * (i + VfxRng.range_f(-0.3, 0.3)) / 12.0
-		_puff(_land + Vector2.from_angle(a) * _radius * 0.94, -Vector2.from_angle(a) * _radius * 0.62, VfxRng.range_f(30, 46), 0.42)
+		_puff(land + Vector2.from_angle(a) * radius * 0.94, -Vector2.from_angle(a) * radius * 0.62, VfxRng.range_f(30, 46), 0.42)
 
 
 func _puff(at: Vector2, go: Vector2, px: float, life: float) -> void:
-	_puffs.append({"at": at, "go": go, "px": px, "life": life, "t": 0.0})
+	puffs.append({"at": at, "go": go, "px": px, "life": life, "t": 0.0})
 
 
-## 묶인 영웅 (없으면 null = 빗나갔거나 풀렸다).
-func _held() -> Player:
+## 이 올가미에 묶인 영웅 (없으면 null = 빗나갔거나, 풀렸거나, 쓰러졌거나, 남이 묶은 것).
+func held() -> Player:
 	var p := _hero.get_ref() as Player if _hero else null
-	return p if p and p.cc_guard and p.cc_guard.rooted() else null
+	return p if p and not p.is_dead() and p.cc_guard and p.cc_guard.rooted_by(_boss.get_ref() as Enemy) else null
 
 
 ## 줄이 붙은 매듭: 고리에서 손 쪽 (돌릴 땐 고리와 함께 돈다).
 func knot() -> Vector2:
-	var a := _ang if phase == Phase.SPIN else (_from - tip).angle()
-	return tip + (Vector2.from_angle(a) * loop).rotated(_turn)
+	var a := lerp_angle(_ang, (_from - tip).angle(), _flown) if phase <= Phase.FLY else (_from - tip).angle()
+	return tip + (Vector2.from_angle(a) * loop).rotated(turn)
 
 
 func _process(delta: float) -> void:
@@ -133,23 +134,25 @@ func _process(delta: float) -> void:
 			else:
 				_wind(e, delta)
 		Phase.CINCH:
-			var k := clampf(_t / data.cinch, 0.0, 1.0)
-			var p := _held()
+			var k := clampf(_t / maxf(data.cinch, 0.01), 0.0, 1.0)
+			var p := held()
 			var pull := pow(k, 2.4)
-			tip = _land.lerp(_legs.waist(p) if p else _land, pull)
-			loop = Vector2(_radius, _radius).lerp(data.held if p else data.held * 0.7, pull)
+			floor_y = lerpf(land.y, p.global_position.y if p else land.y, pull)
+			tip = land.lerp(_legs.waist(p) if p else land, pull)
+			loop = Vector2(radius, radius).lerp(data.held if p else data.held * 0.7, pull)
 			if k >= 1.0:
 				_snap(p)
 		Phase.HOLD:
-			var p := _held()
+			var p := held()
 			if p == null or e == null:
 				_let_go(Phase.DROP)
 			else:
 				tip = _legs.waist(p)
+				floor_y = p.global_position.y
 				loop = data.held * (1.0 - 0.14 * sin(PI * clampf(_t / 0.16, 0.0, 1.0)))
 		Phase.REEL:
-			var k := clampf(_t / data.reel, 0.0, 1.0)
-			tip = _land.lerp(_from, k * k) - Vector2(0, 26.0 * sin(PI * k))
+			var k := clampf(_t / maxf(data.reel, 0.01), 0.0, 1.0)
+			tip = land.lerp(_from, k * k) - Vector2(0, 26.0 * sin(PI * k))
 			loop = data.held * lerpf(0.7, 0.45, k)
 			if k >= 1.0:
 				queue_free()
@@ -162,10 +165,10 @@ func _process(delta: float) -> void:
 	while _debt >= STEP:
 		_debt -= STEP
 		_advance()
-	for i in range(_puffs.size() - 1, -1, -1):
-		_puffs[i]["t"] += delta
-		if _puffs[i]["t"] >= float(_puffs[i]["life"]):
-			_puffs.remove_at(i)
+	for i in range(puffs.size() - 1, -1, -1):
+		puffs[i]["t"] += delta
+		if puffs[i]["t"] >= float(puffs[i]["life"]):
+			puffs.remove_at(i)
 	queue_redraw()
 	_ground.queue_redraw()
 
@@ -173,14 +176,15 @@ func _process(delta: float) -> void:
 ## 돌리다가 치기 직전에 던진다. 늦게 치기면 그만큼 더 돌린다.
 func _wind(e: Enemy, delta: float) -> void:
 	var left := EnemyAttackPhase.strike_left(e.attack)
-	_land = e.attack.target_point
+	land = e.attack.target_point
 	if phase == Phase.SPIN:
+		floor_y = _foot.y
 		var k := e.attack.windup_ratio()
 		_ang += TAU * lerpf(data.spin.x, data.spin.y, k * k) * delta
 		loop = data.loop_from.lerp(data.loop_to, ease(k, 0.7))
-		_turn = sin(_ang) * 0.16  # 돌며 기우뚱
+		turn = sin(_ang) * 0.16  # 돌며 기우뚱
 		var back := clampf(1.0 - (left - data.fly) / maxf(data.back_time, 0.01), 0.0, 1.0)
-		tip = _above(e) + (e.global_position - _land).normalized() * data.back_px * back * back
+		tip = _above(e) + (e.global_position - land).normalized() * data.back_px * back * back
 		if left <= data.fly:
 			phase = Phase.FLY
 			_aim = tip
@@ -189,25 +193,31 @@ func _wind(e: Enemy, delta: float) -> void:
 				Feedback.instance.play(&"mat_blade", 0.0, 0.7)
 		return
 	var u := clampf(1.0 - left / maxf(data.fly, 0.01), 0.0, 1.0)
-	tip = _aim.lerp(_land, u) - Vector2(0, data.arc_px * sin(PI * u))
-	loop = _aim_loop.lerp(Vector2(_radius, _radius), u * u * (3.0 - 2.0 * u))  # 풀리며 벌어진다
-	_turn = lerpf(_turn, 0.0, u)
+	tip = _aim.lerp(land, u) - Vector2(0, data.arc_px * sin(PI * u))
+	loop = _aim_loop.lerp(Vector2(radius, radius), u * u * (3.0 - 2.0 * u))  # 풀리며 벌어진다
+	turn = lerpf(turn, 0.0, u)
+	_flown = u
 	_low = u > 0.7
+	floor_y = lerpf(_foot.y, land.y, u)
 
 
 ## 조임이 끝난 틀: 걸렸으면 줄이 팽팽해지며 흙을 털고, 빈 고리면 되감는다.
 func _snap(p: Player) -> void:
 	phase = Phase.HOLD if p else Phase.REEL
 	_t = 0.0
-	if p == null or rope == null:
+	if p == null:
+		return
+	caught = true
+	stood = p.global_position
+	if rope == null:
 		return
 	var way := (tip - _from).orthogonal().normalized()
 	for i in range(2, JOINTS - 1):
 		rope.push(i, way * data.twang_px * sin(PI * float(i) / (JOINTS - 1)))
 		if i % 2 == 0:  # 땅에 누웠던 줄이 튀어 오르며 흙을 턴다
 			_puff(rope.points[i], Vector2(VfxRng.range_f(-12, 12), 20), VfxRng.range_f(34, 52), 0.36)
-	_puff(_land + Vector2(-20, 4), Vector2(-34, -4), 62.0, 0.5)
-	_puff(_land + Vector2(20, 4), Vector2(34, -4), 62.0, 0.5)
+	_puff(stood + Vector2(-20, 4), Vector2(-34, -4), 62.0, 0.5)
+	_puff(stood + Vector2(20, 4), Vector2(34, -4), 62.0, 0.5)
 
 
 func _let_go(to: Phase) -> void:
@@ -228,100 +238,32 @@ func _advance() -> void:
 			rope.set_length(far * 0.99)
 			rope.gravity.y = 60.0
 		Phase.CINCH:
-			rope.set_length(far * lerpf(1.12, 1.0, clampf(_t / data.cinch, 0.0, 1.0)))
+			rope.set_length(far * lerpf(1.12, 1.0, clampf(_t / maxf(data.cinch, 0.01), 0.0, 1.0)))
 		Phase.DROP:
 			loop = loop.lerp(data.held * 1.5, 0.12)
-			tip = tip.move_toward(Vector2(tip.x, maxf(tip.y, _foot.y)), 9.0)
+			tip = tip.move_toward(Vector2(tip.x, maxf(tip.y, floor_y)), 9.0)
 		_:
 			rope.set_length(far * (1.14 if phase == Phase.FLY else 1.06))
 	if phase == Phase.HOLD:  # 당기는 줄은 손이 크게 움직여도 늘어지지 않는다
 		for i in range(1, JOINTS - 1):
 			rope.points[i] = rope.points[i].lerp(_from.lerp(end, float(i) / (JOINTS - 1)), 0.3)
-	rope.drag(STEP, _from, end, _foot, Vector2(end.x, maxf(_land.y, _foot.y) if phase != Phase.SPIN else _foot.y) + Vector2(0, 2), 0.35)
+	rope.drag(STEP, _from, end, _foot, Vector2(end.x, floor_y + 2.0), 0.35)
 
 
-## 순수: 고리의 점들. from·span = 그릴 도막 (몸 앞뒤를 나눈다), wave = 풀린 고리의 출렁임 (0 = 팽팽).
-static func ring(at: Vector2, r: Vector2, turn: float, from: float, span: float, wave: float, clock: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var n := maxi(roundi(36.0 * span / TAU), 8)
-	for i in n + 1:
-		var a := from + span * i / n
-		out.append(at + (Vector2.from_angle(a) * r * (1.0 + wave * sin(a * 3.0 + clock * 11.0))).rotated(turn))
-	return out
-
-
-func _fade() -> float:
+func fade() -> float:
 	if phase == Phase.DROP:
-		return 1.0 - pow(clampf(_t / data.drop, 0.0, 1.0), 2.0)
-	return 1.0 - smoothstep(0.7, 1.0, _t / data.reel) if phase == Phase.REEL else 1.0
+		return 1.0 - pow(clampf(_t / maxf(data.drop, 0.01), 0.0, 1.0), 2.0)
+	return 1.0 - smoothstep(0.7, 1.0, _t / maxf(data.reel, 0.01)) if phase == Phase.REEL else 1.0
 
 
-## 고리가 땅에 누웠나 (몸 뒤에 그린다): 날아가 내려앉는 뒤쪽 반과 조이는 처음.
-func _lying() -> bool:
+## 고리가 땅에 누웠나 (몸 뒤에 그린다): 날아가 내려앉는 끝과 조이는 처음.
+func lying() -> bool:
 	return _low if phase == Phase.FLY else phase == Phase.CINCH and _t < data.cinch * 0.7
 
 
 func _draw() -> void:
-	_over.clear()
-	for x in _puffs:
-		var k := float(x["t"]) / float(x["life"])
-		_over.puff((x["at"] as Vector2) + (x["go"] as Vector2) * ease(k, 0.35), float(x["px"]) * (0.6 + 0.8 * ease(k, 0.5)), Color(data.dust, data.dust.a * (1.0 - k)))
-	var lit := 1.0 + 0.55 * (1.0 - clampf(_t / 0.09, 0.0, 1.0)) if phase == Phase.HOLD else 1.0  # 팽팽해지는 틀: 줄이 번쩍 밝다
-	var tint := Color(lit, lit, lit, _fade())
-	if rope:
-		_over.line(rope.points, data.wide * (TAUT if phase == Phase.HOLD else 1.0), tint, 0.0, Vector2.ZERO, true)
-	if not _lying():
-		var tight := phase == Phase.HOLD or (phase == Phase.CINCH and _held() != null)
-		_over.line(ring(tip, loop, _turn, 0.0, PI if tight else TAU, _wave(), _t), _loop_wide(), tint)
-	_over.flush(self)
+	LassoSnarePaint.over(self)
 
 
-## 고리 굵기: 조이는 순간 가장 굵다.
-func _loop_wide() -> float:
-	if phase == Phase.CINCH or (phase == Phase.HOLD and _t < 0.1):
-		return data.wide * 1.3
-	return data.wide * 0.9
-
-
-func _wave() -> float:
-	return 0.05 if phase == Phase.FLY else (0.025 if phase == Phase.SPIN else 0.0)
-
-
-## 몸 뒤 바닥 층: 끌린 자국 → 그림자 → 누운 고리 · 허리에 조인 고리의 뒤쪽 반.
 func _draw_ground() -> void:
-	_under.clear()
-	var a := _fade()
-	if phase == Phase.HOLD or (phase == Phase.DROP and _hero):
-		var grow := ease(clampf(_t / 0.22, 0.0, 1.0), 0.4) if phase == Phase.HOLD else 1.0
-		for side: float in [-1.0, 1.0]:  # 낚아채인 두 발꿈치가 버티며 긁은 골
-			_under.smear(heel(_land, _foot, data.furrow_long * grow, side * data.furrow_px * 0.55), data.furrow_px, Color(data.furrow, data.furrow.a * a))
-	if phase == Phase.CINCH or (phase == Phase.HOLD and _t < 0.4) or (phase == Phase.REEL):  # 고리가 누웠던 자국
-		var gone := clampf(_t / 0.4, 0.0, 1.0) if phase != Phase.CINCH else 0.0
-		var mark := ring(_land, Vector2(_radius, _radius) * 0.97, 0.0, 0.0, TAU, 0.0, 0.0)
-		_under._soft(mark, _flat(mark.size()), data.wide * 0.8, Color(data.furrow, data.furrow.a * 0.8 * (1.0 - gone)))
-	if rope:
-		_under.cast(rope.points, rope.floors, data.wide, SHADOW * a)
-	var tight := phase == Phase.HOLD or phase == Phase.CINCH
-	var lift := 0.0 if _lying() else maxf((_land.y if phase != Phase.SPIN else _foot.y) - tip.y, 0.0)
-	_under.cast_lifted(ring(tip, loop, _turn, 0.0, TAU, _wave(), _t), lift, data.wide * 0.9, SHADOW * a)
-	if _lying():
-		_under.line(ring(tip, loop, _turn, 0.0, TAU, _wave(), _t), _loop_wide(), Color(1, 1, 1, a))
-	elif tight:
-		_under.line(ring(tip, loop, _turn, PI, PI, 0.0, _t), _loop_wide(), Color(0.74, 0.7, 0.66, a))
-	_under.flush(_ground)
-
-
-## 순수: 한 발꿈치가 끌린 길. 대장 반대쪽 → 영웅 발밑 (발밑이 가장 넓고 진하다).
-static func heel(at: Vector2, boss: Vector2, long: float, side: float) -> PackedVector2Array:
-	var away := (at - boss).normalized() if at.distance_to(boss) > 1.0 else Vector2.DOWN
-	var out := PackedVector2Array()
-	for i in 6:
-		var u := 1.0 - i / 5.0
-		out.append(at + away * long * u + away.orthogonal() * (side + sin(u * 4.0 + side) * 4.0))
-	return out
-
-
-static func _flat(n: int) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(n)
-	return out
+	LassoSnarePaint.under(self, _ground)

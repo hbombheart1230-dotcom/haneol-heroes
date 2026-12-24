@@ -106,5 +106,76 @@ func test_a_broken_windup_drops_the_rope() -> void:
 func test_only_this_move_and_warmed_up() -> void:
 	var s: BossElementSet = load("res://data/vfx/element/galohan_earth.tres")
 	assert_array(s.snares.keys()).contains_exactly([MOVE])
-	var found := FxWarmup.collect([load("res://data/enemies/boss_general.tres")])
+	var found := FxWarmup.collect([load("res://data/vfx/enemy/galohan_snare.tres")])  # 이 자료 하나로도 (갈로한의 다른 줄이 이미 데우므로)
 	assert_array(found["flow"]).contains([RopeStrand.SHADER])
+
+
+func _hero(e: Enemy, at: Vector2) -> Player:
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	e.get_parent().add_child(p)
+	p.set_physics_process(false)
+	p.set_process(false)
+	p.global_position = at
+	e.target = p
+	return p
+
+
+func _caught(e: Enemy, serial: int, src: Object) -> LassoSnareFx:
+	var v := _windup(e, serial, 0.0)
+	e.attack.state = EnemyAttack.State.RECOVER
+	LassoSnareFx.strike(e, e.attack.data)
+	assert_vector(v.tip).is_equal(e.attack.target_point)  # 치는 순간 = 맞는 원 그대로
+	assert_vector(v.loop).is_equal(Vector2.ONE * e.attack.data.radius)
+	var g := (e.target as Player).cc_guard
+	g.tick(99.0)
+	assert_bool(g.root(src, 0.8, 0.5)).is_true()
+	v._process(v.data.cinch + 0.01)
+	return v
+
+
+## 정말 묶였을 때만 허리에 조이고 팽팽하다: 풀리면 줄이 떨어지고, 자국은 원의 가운데가 아니라 영웅의 발밑이다.
+func test_a_catch_holds_until_the_root_ends() -> void:
+	var e := _boss()
+	var p := _hero(e, Vector2(90, 220))
+	var v := _caught(e, 11, e)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD)
+	assert_vector(v.stood).is_equal(p.global_position)
+	v._process(0.1)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD)
+	assert_float(v.floor_y).is_equal_approx(p.global_position.y, 0.1)
+	p.cc_guard.free_root()  # 내닫기로 풀림
+	v._process(0.01)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.DROP)
+
+
+## 쓰러진 영웅, 남이 건 묶기, 사라진 영웅에게는 줄이 남지 않는다.
+func test_the_rope_never_stays_on_the_wrong_hero() -> void:
+	var e := _boss()
+	var p := _hero(e, Vector2(0, 250))
+	var other: Node = auto_free(Node.new())
+	assert_int(_caught(e, 12, other).phase).is_equal(LassoSnareFx.Phase.REEL)
+	var v := _caught(e, 13, e)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD)
+	p.health.current = 0
+	assert_bool(p.is_dead()).is_true()
+	v._process(0.01)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.DROP)
+	p.health.current = p.health.max
+	var w := _caught(e, 14, e)
+	p.free()
+	w._process(0.01)
+	assert_int(w.phase).is_equal(LassoSnareFx.Phase.DROP)
+
+
+## 늦게 치기면 그만큼 더 돌리다 던진다.
+func test_a_late_strike_keeps_spinning() -> void:
+	var e := _boss()
+	var v := _windup(e, 15, 0.05)
+	e.attack.late_hold = 0.5
+	e.attack._holding = false
+	e.attack._chain_hit = false
+	v._process(0.01)
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.SPIN)

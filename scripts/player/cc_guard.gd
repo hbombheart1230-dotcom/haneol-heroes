@@ -58,6 +58,11 @@ func rooted() -> bool:
 	return _root_left > 0.0
 
 
+## 이 적이 건 묶기인가 (그림이 제 줄인지 가를 때. 읽기만).
+func rooted_by(src: Object) -> bool:
+	return rooted() and src != null and src.get_instance_id() == _source
+
+
 ## 내닫기로 풀기 (버팀 시간은 그대로 흐른다).
 func free_root() -> void:
 	_root_left = 0.0
