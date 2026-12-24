@@ -37,6 +37,14 @@ static func depth(e: Enemy) -> float:
 	return n._given
 
 
+## 빠진 동안 기꺾 자세를 숙이는 정도 (BreakSlump, 1 = 그대로).
+static func pose(e: Enemy) -> float:
+	if not e.has_meta(META):
+		return 1.0
+	var n := of(e)
+	return n.data.pose if n and n.fell_at >= 0.0 else 1.0
+
+
 ## 도장 하나가 깨졌다.
 static func crack(e: Enemy, how: PilsalIceSinkData) -> void:
 	if GameTime.clock.is_valid() or how == null or e == null or e.get_parent() == null:
