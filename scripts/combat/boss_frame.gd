@@ -16,7 +16,7 @@ const HP0 := &"boss_frame_hp0"
 const RETURNED := &"boss_frame_returned"
 ## 마지막으로 건 받는 피해 배율 (바뀌면 EnemyDamage.update_mult).
 const LAST_MULT := &"boss_frame_mult"
-## 지금 맞는 피해가 같이 싸우는 영웅 부르기(HomeSummonCast) 것 (summon_begin~summon_end 사이만): 갑옷 없이 제 몫 (메인 12-13 (a)).
+## 지금 맞는 피해가 사임당 알에서 깬 벌레 (BranchRuleEgg) 것 (summon_begin~summon_end 사이만): 갑옷 없이 제 몫. 함께 싸우기로 불려 온 영웅은 쓰지 않는다 (12-24).
 const SUMMON := &"boss_frame_summon"
 ## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
 const REST := &"boss_frame_rest"
@@ -37,11 +37,11 @@ static func hp_mult(e: Enemy, f: BossFrameData) -> float:
 			return f.groggy_mult
 		return guard(e, f)
 	if e.has_meta(SUMMON):
-		return guard(e, f)  # 부르기: 갑옷·셈 갑옷 없이 (막는 상태는 그대로)
+		return guard(e, f)  # 깬 벌레: 갑옷·셈 갑옷 없이 (막는 상태는 그대로)
 	return (f.check_armor if BossBreakCheck.checking(e) else f.armor) * guard(e, f)
 
 
-## 부르기 피해 앞뒤 (SkillContext.hit·부르기 탄): 틀 우두머리에 표시를 붙이고 받는 피해 배율을 새로 건다. 다른 적은 아무것도 안 함.
+## 깬 벌레 피해 앞뒤 (SkillContext.hit·탄): 틀 우두머리에 표시를 붙이고 받는 피해 배율을 새로 건다. 다른 적은 아무것도 안 함.
 static func summon_begin(en: Enemy) -> void:
 	if en == null or not is_instance_valid(en) or en.is_queued_for_deletion() or of(en) == null:
 		return
@@ -56,7 +56,7 @@ static func summon_end(en: Enemy) -> void:
 	EnemyDamage.update_mult(en)
 
 
-## 부르기 한 대가 그로기 상한(groggy_cap)을 넘지 않게 피해를 자른다 (그로기 아니면 그대로). 갑옷 없는 큰 한 대가 상한을 훌쩍 넘던 것.
+## 깬 벌레 한 대가 그로기 상한(groggy_cap)을 넘지 않게 피해를 자른다 (그로기 아니면 그대로). 갑옷 없는 큰 한 대가 상한을 훌쩍 넘던 것.
 static func summon_clamp(en: Enemy, dmg: int) -> int:
 	var f := of(en)
 	if f == null or not en.has_meta(GROGGY) or not BossBreak.broken(en):
@@ -143,12 +143,12 @@ static func level_mult(f: BossFrameData, mode: int) -> float:
 	return 1.0 if t.is_empty() else t[clampi(mode, 0, t.size() - 1)]
 
 
-## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
+## 체크 동안 게이지 깎기 배율 (깎는 영웅 id).
 static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
 		return f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
-	var p := MetaRef.valid(e.target) as Player if e else null
-	var id: StringName = p.hero.id if p and p.hero else &""
+	var h := BossBreak.hero_of(e)
+	var id: StringName = h.id if h else &""
 	return f.check_k.get(id, f.check_k_default)
 
 
@@ -179,7 +179,7 @@ static func gauge_mult(e: Enemy) -> float:
 static func on_damage(e: Enemy, f: BossFrameData) -> void:
 	if not e.has_meta(GROGGY) or not BossBreak.broken(e):
 		return
-	# 부르기 한 대는 상한 안에서 정수로 잘려 (summon_clamp) 상한에 한 점 못 미칠 수 있다 — 한 점(× groggy_mult)도 더 못 들어가면 닿은 것 (12-22, 체력 1246)
+	# 깬 벌레 한 대는 상한 안에서 정수로 잘려 (summon_clamp) 상한에 한 점 못 미칠 수 있다 — 한 점(× groggy_mult)도 더 못 들어가면 닿은 것 (12-22, 체력 1246)
 	if float(e.get_meta(HP0, e.health.current)) - e.health.current > f.groggy_cap * e.health.max - maxf(f.groggy_mult, 1.0):
 		e.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec())  # BossBreak.tick이 끝을 처리
 		e._stun_left = minf(e._stun_left, 0.05)

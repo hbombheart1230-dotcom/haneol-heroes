@@ -5,11 +5,11 @@
 [resource]
 script = ExtResource("1_forms")
 forms_on = true
-lock_on = true
+lock_on = false
 lock_at = 3
 lock_weight = 2.0
 lock_lifts_cap = true
 lock_shuts_cards = true
 lock_extra_stacks = 1
-rules_on = true
+rules_on = false
 rule_at = 3

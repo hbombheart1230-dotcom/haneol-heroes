@@ -147,7 +147,7 @@ static func _auto_swing(c: SkillCaster, atk: AutoAttack) -> void:
 		_arm(c)
 
 
-## 4타 자동을 이 영웅에게 쓰는지 (스위치 켬 + 고른 영웅만 — 부른 동료 영웅은 아님, SkillCaster.auto_finish_on).
+## 4타 자동을 이 영웅에게 쓰는지 (스위치 켬, SkillCaster.auto_finish_on).
 static func _auto_on(c: SkillCaster) -> bool:
 	return c.auto_finish_on and AutoFinishData.get_default().on
 

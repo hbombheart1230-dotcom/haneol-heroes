@@ -487,8 +487,12 @@ msgid "이번엔 %s%s 부르지 못했습니다"
 msgstr "You never called %s%s this time"
 
 #: scripts/run/defeat_hint.gd:11
-msgid "충전이 차면 초상을 누르세요"
-msgstr "Tap the portrait when it's charged"
+msgid "오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
+msgstr "Tap the round button at the bottom right to fight together"
+
+#: scripts/data/ally_call_data.gd:refill_text
+msgid "아군이 다시 왔다"
+msgstr "Your allies are ready again"
 
 #: scripts/run/defeat_hint.gd:14
 msgid "몸으로 부딪힌 적"
