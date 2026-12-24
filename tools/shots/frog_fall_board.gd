@@ -51,7 +51,7 @@ func _pose(r: Node, l: Label, i: int) -> void:
 	elif i < 12:
 		var w := (i - 8) * PI * 0.5
 		r.set_fall(PI * 0.5 + (0.1 if i == 6 else 0.0), 0.34, 0.22 if i == 6 else 0.0, 0.07 * sin(w) if i > 7 else 0.0)
-		r.set_body(Vector2.ZERO, 0.12 * sin(w) if i > 7 else 0.0, 0.0, 0.35 * sin(w) if i > 7 else 0.0, 0.75 if i < 8 else 0.62 + 0.13 * cos(w))
+		r.set_body(Vector2.ZERO, 0.22 * sin(w) if i > 7 else 0.0, 0.0, 0.7 * sin(w) if i > 7 else 0.0, 0.75 if i < 8 else 0.55 + 0.25 * cos(w))
 		l.text = "튐" if i == 6 else "출렁" if i == 7 else "버둥 %d" % (i - 7)
 	else:
 		var k := (i - 12) / 5.0

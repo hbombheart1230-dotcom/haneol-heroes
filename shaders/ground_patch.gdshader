@@ -1,7 +1,6 @@
 shader_type canvas_item;
 // 바닥 장판 (PatchFloor, 27): 점액·독진흙·연못·물웅덩이·흙·얼음·연기를 값만 바꿔 그린다. UV = 가운데에서의 px. 네모 하나, 그리기 한 번.
 // 모양: 붓이 번진 들쭉날쭉한 가장자리(안쪽으로만 — 끝 = 판정 끝) → 볼록한 턱의 빛 → 안의 결과 흐름 → 방울·거품·파문·개구리밥.
-uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec4 deep_col : source_color = vec4(0.12, 0.2, 0.08, 1.0);
 uniform vec4 body_col : source_color = vec4(0.3, 0.45, 0.18, 1.0);
 uniform vec4 light_col : source_color = vec4(0.6, 0.72, 0.35, 1.0);
@@ -28,13 +27,26 @@ uniform float dry = 0.0;
 uniform vec2 foot = vec2(0.0);
 uniform float step_age = 9.0;
 
-// 잔 알갱이를 거른 부드러운 잡음 (밉맵): 물·점액은 모래 결이 아니라 덩이진 흐름이어야 한다.
+float hash1(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+// 부드러운 잡음: 그림(8비트)을 읽으면 높이가 계단져 등고선이 보인다 → 셈으로.
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	return mix(mix(hash1(i), hash1(i + vec2(1.0, 0.0)), f.x), mix(hash1(i + vec2(0.0, 1.0)), hash1(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 float n(vec2 p) {
-	return clamp((textureLod(noise_tex, p, 4.2).r - 0.5) * 2.1 + 0.5, 0.0, 1.0);
+	return vn(p * 4.0 + 17.0);
 }
 
 float fine(vec2 p) {
-	return clamp((textureLod(noise_tex, p, 2.6).r - 0.5) * 1.5 + 0.5, 0.0, 1.0);
+	return vn(p * 8.0 + 5.0) * 0.65 + vn(p * 17.0) * 0.35;
 }
 
 vec2 hash2(vec2 p) {
@@ -45,7 +57,7 @@ vec2 hash2(vec2 p) {
 float inside(vec2 p) {
 	float a = atan(p.y, p.x);
 	vec2 c = vec2(cos(a), sin(a));
-	float lobes = n(c * 0.3 + seed) * 0.7 + n(c * 0.75 + seed * 2.0) * 0.3;  // 굵은 혀 + 잔 털
+	float lobes = n(c * 0.38 + seed * 9.0) * 0.72 + n(c * 0.95 + seed * 5.0) * 0.28;  // 굵은 혀 + 잔 털
 	float cut = clamp((lobes - 0.3) * 2.2, 0.0, 1.0) * ragged;
 	float finger = n(c * 0.9 + seed * 3.0);
 	float g = 1.0 - pow(1.0 - grow, 3.0);
@@ -61,13 +73,13 @@ void fragment() {
 	if (e < -1.5) {
 		discard;
 	}
-	vec2 q = p / grain_px + seed * 3.0;
+	vec2 q = p / grain_px + seed * 13.0;
 	vec2 warp = vec2(n(q * 0.6 + vec2(t * flow * 0.3, 0.0)), n(q * 0.6 + vec2(0.37, -t * flow * 0.25))) - 0.5;
 	float g1 = n(q * vec2(0.8, 1.25) + warp * 0.55 + vec2(t * flow * 0.12, 0.0));
 	float g2 = fine(q * 1.7 - warp * 0.4);
 	// 높이: 볼록한 턱 + 결
 	float lip = smoothstep(0.0, thick, e);
-	float h = lip * thick * 0.8 + (g1 * 0.75 + g2 * 0.25) * grain * 30.0;
+	float h = lip * thick * 0.8 + (g1 * 0.75 + g2 * 0.25) * grain * 26.0;
 	// 밟은 자리: 움푹 + 밀려난 테 (끈적한 것은 천천히)
 	float fd = length((p - foot) * vec2(1.0, 1.35));
 	float press = exp(-step_age * 3.2);
@@ -128,7 +140,7 @@ void fragment() {
 		for (int i = 0; i < 4; i++) {
 			vec2 id = base + vec2(float(i & 1), float(i >> 1)) - step(fract(w), vec2(0.5));
 			vec2 r = hash2(id + floor(seed * 37.0));
-			if (r.x > weeds * smoothstep(0.35, 0.7, n(id * 0.045 + seed)) * 1.6) {  // 끼리끼리 모여 뜬다
+			if (r.x > weeds * smoothstep(0.35, 0.7, n(id * 0.055 + seed * 9.0)) * 1.6) {  // 끼리끼리 모여 뜬다
 				continue;
 			}
 			vec2 d = (w - id - 0.5 - (hash2(id + 7.0) - 0.5) * 0.9) * 19.0;

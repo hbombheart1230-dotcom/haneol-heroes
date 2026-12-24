@@ -29,10 +29,9 @@ extends Resource
 @export_range(0.0, 1.0) var weeds: float = 0.0
 
 
-func material(noise: Texture2D) -> ShaderMaterial:
+func material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PatchFloor.SHADER
-	m.set_shader_parameter("noise_tex", noise)
 	for k: String in ["deep", "body", "light", "shine", "ink"]:
 		m.set_shader_parameter(k + "_col", get(k))
 	for k: String in ["cover", "ragged", "thick", "grain_px", "flow", "grain", "gloss", "sharp", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:

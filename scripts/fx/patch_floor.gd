@@ -16,7 +16,7 @@ static func make(parent: Node2D, l: PatchLookData, r: float) -> PatchFloor:
 	var f := PatchFloor.new()
 	f.look = l
 	f.radius = r
-	f.material = l.material(InkNoise.texture())
+	f.material = l.material()
 	(f.material as ShaderMaterial).set_shader_parameter("radius", r)
 	(f.material as ShaderMaterial).set_shader_parameter("seed", VfxRng.f())
 	parent.add_child(f)
@@ -40,4 +40,4 @@ func look_at_time(age: float, left: float, fade: float, foot: Vector2, delta: fl
 func _draw() -> void:
 	var h := radius + 6.0
 	var q := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
-	draw_polygon(q, PackedColorArray([Color.WHITE]), q, InkNoise.texture())
+	draw_polygon(q, PackedColorArray([Color.WHITE]), q)
