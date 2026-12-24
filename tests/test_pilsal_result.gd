@@ -1,33 +1,5 @@
 extends GdUnitTestSuite
-## 필살 마지막 타의 끝 (12-24 사용자 "맞는 건지 마는 건지 모르겠네"): 맞음·막음을 모든 대장 한 곳에서, 소다는 불붙은 칼을 휘두른다.
-
-const SODA := "res://data/combat/boss_frame_soda.tres"
-
-
-func test_soda_final_blow_is_a_sword_sweep() -> void:
-	var f := load(SODA) as BossFrameData
-	assert_object(f.pilsal_sweep).is_not_null()
-	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.FAN)
-	var d: EnemyAttackData = (load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData).boss_feel.big_beat.attack
-	assert_float(d.leap_shadow_grow).is_between(0.1, 0.6)
-	while d.follow_up:
-		d = d.follow_up
-	assert_str(String(d.live_anim)).is_equal("l_sweep")  # 외치지 않고 휘두른다
-
-
-func test_fire_reaches_the_hero_when_it_strikes_and_never_the_back() -> void:
-	var f := load(SODA) as BossFrameData
-	var c := Vector2(100, 40)
-	var dir := Vector2.RIGHT
-	var tip := c + dir * f.pilsal_range_exit
-	var half := PI - deg_to_rad(f.pilsal_range_size)
-	var s: PilsalSweepData = f.pilsal_sweep
-	assert_float(PilsalFireSweep.way(-dir, half, s.side, 0.5).angle_to(c - tip)).is_equal_approx(0.0, 0.001)
-	assert_float(FlowRibbonFx.at_time(s.ribbon, s.ribbon.draw * 0.5).x).is_between(0.45, 0.6)  # 칠 때 불 머리 = 영웅 자리
-	for i in s.pops:
-		var out := PilsalFireSweep.way(-dir, half, s.side, (i + 0.5) / s.pops)
-		assert_bool(PilsalShape.inside(PilsalRange.Kind.FAN, c, dir, f.pilsal_range_exit, tip + out * (s.pop_at + s.pop_px), f.pilsal_range_size)).is_true()
-
+## 필살 마지막 타의 끝 (12-24 사용자 "맞는 건지 마는 건지 모르겠네"): 맞음·막음·피함을 모든 대장 한 곳에서.
 
 func test_flame_stands_up_from_its_line() -> void:
 	for ends: Array in [[Vector2(-40, 0), Vector2(40, 0)], [Vector2(40, 0), Vector2(-40, 0)], [Vector2(0, 0), Vector2(5, -90)], [Vector2(0, -90), Vector2(3, 0)]]:

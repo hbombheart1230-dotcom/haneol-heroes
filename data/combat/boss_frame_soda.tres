@@ -6,7 +6,6 @@
 ; 12-23 사용자 "소다 화약통 아직도 짊어지고 있어 광폭전에 … 통은 도는건데 짊어지는게 아니고": 등 판을 뗐다. 통은 광폭의 외침부터 몸 둘레를 도는 것 하나 (Orbit_keg, 그림만 —
 ;   터지지 않음·판정 없음·시뮬에 없음). 필살 화약통이 터지면 불이 이 통으로 달려와 터지고 (PilsalFireRun) 기꺾, 통은 기꺾이 끝나고 1.5초 뒤 돌아온다.
 
-[ext_resource type="Resource" path="res://data/vfx/flow/soda_pilsal_sweep.tres" id="blow_sweep"]
 [ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
@@ -125,5 +124,4 @@ pilsal_range_size = 78.0
 pilsal_range_prefer = PackedFloat32Array(0, 180)
 pilsal_lock_text = "등 뒤로 내달려라"
 pilsal_blow_stroke = ExtResource("blow_stroke")
-pilsal_sweep = ExtResource("blow_sweep")
 pilsal_answer = ExtResource("pa_answer")
