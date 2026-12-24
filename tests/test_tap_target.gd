@@ -197,8 +197,9 @@ func test_picked_trash_until_it_dies_and_boss_is_kept() -> void:
 
 func test_only_the_throwing_heroes() -> void:
 	await _open(&"yi_sun_sin")
-	var e := _foe(Vector2(120, -60))
+	var near := _foe(Vector2(0, -60))
+	var e := _foe(Vector2(110, -60))
 	_tap(_win(p.global_position + Vector2(-100, 330)))
 	_tap(_win(e.global_position))
 	assert_object(aa.keep.picked).is_null()
-	assert_object(aa.keep.target).is_null()
+	assert_object(_aim()).is_same(near)
