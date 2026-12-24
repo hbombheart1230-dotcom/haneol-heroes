@@ -70,12 +70,19 @@ func test_replaced_picture_is_found_by_resource() -> void:
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"],
-		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer"]}
+		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer", "cc_hopper_captain", "cc2_toad"],
+		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer"],
+		"north_mid": ["khitan_bow_captain", "jurchen_bow_captain", "yodong_archer", "jurchen_elite", "fg_driver"]}
 	for id: String in OWNERS:
 		var text := ""
 		for o: String in OWNERS[id]:
 			text += FileAccess.get_file_as_string("res://data/enemies/%s.tres" % o)
 		for key: Variant in _fx(id).hits:
+			if key is String and (key as String).contains("@"):  # "기술 이름@적": 그 적의 자료에 (cone = 이름 없는 부채꼴)
+				var own := FileAccess.get_file_as_string("res://data/enemies/%s.tres" % (key as String).get_slice("@", 1))
+				var move := (key as String).get_slice("@", 0)
+				assert_str(own).contains("kind = 3" if move == "cone" else "\"%s\"" % move)
+				continue
 			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % key
 			assert_str(text).contains(want)
 
