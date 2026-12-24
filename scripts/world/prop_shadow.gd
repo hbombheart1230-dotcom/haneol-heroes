@@ -6,7 +6,7 @@ extends RefCounted
 ## 그림자 그림이 없는 소품 (누운 것·매달린 것·물 위의 것)은 null — 부르는 쪽이 예전 번짐을 쓰거나 안 그린다.
 
 const SIDE := 0.25
-const BELOW := 0.2
+const BELOW := 0.3
 const FROM := "res://assets/props/"
 const TO := "res://assets/props_shadow/"
 
