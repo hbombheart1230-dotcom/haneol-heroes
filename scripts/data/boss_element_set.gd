@@ -59,8 +59,6 @@ extends Resource
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
 ## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
 @export var no_stroke: PackedStringArray = PackedStringArray()
-## 칠 때 손에서 맞는 자리까지 쇠사슬이 스치고 거두는 기술 (ChainLashFx, 와키 사슬 끝 베기 29).
-@export var lash_moves: PackedStringArray = PackedStringArray()
 ## 잔향(BossFxFrame echo_at에 한 번 더 나오는 같은 그림)을 뺄 기술.
 @export var no_echo: PackedStringArray = PackedStringArray()
 ## 끄면 당기기 뒤 길을 따라 같은 자국을 찍지 않는다.

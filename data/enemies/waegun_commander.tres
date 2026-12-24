@@ -1,6 +1,4 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
-[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 [ext_resource type="Resource" path="res://data/enemies/intro/waegun_commander.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -191,31 +189,18 @@ lunge_px = 100.0
 lunge_time = 0.1
 extra_count_by_level = PackedInt32Array(0)
 
-[sub_resource type="Resource" id="Track_chain_open"]
-; 29 보통·어려움 첫 타: 보통은 치기 0.3초 전에 사슬이 풀려 원을 따로 비켜야 할 수 있다 → 더 일찍 굳음 (끌림 초당 최대 262px × 0.4 < 110)
-script = ExtResource("track")
-lock = 0.4
-slide_speed = 420.0
-reach_px = 480.0
-
-[sub_resource type="Resource" id="Track_chain"]
-; 29: 쇠사슬에 끌려가는 동안 원이 영웅을 따라간다 (지옥 끌림 초당 293px). 굳은 뒤 0.3초에 끌리는 거리 88px < 반지름 110.
-script = ExtResource("track")
-lock = 0.3
-slide_speed = 420.0
-reach_px = 480.0
-
 [sub_resource type="Resource" id="Chain_cut2"]
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut2"
-kind = 0
+kind = 3
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.6
-radius = 110.0
+radius = 190.0
+angle_degrees = 100.0
 damage = 12
 cooldown = 1.8
 recovery = 0.9
@@ -223,21 +208,19 @@ frame_hp_frac = 0.1
 bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_cut_step")
-pick_kind = 3
-strike_vfx = ExtResource("chain_bite")
-hurt_style = 1
 
 [sub_resource type="Resource" id="Chain_cut1"]
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut1"
-kind = 0
+kind = 3
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.6
-radius = 110.0
+radius = 190.0
+angle_degrees = 100.0
 damage = 12
 cooldown = 1.8
 recovery = 0.3
@@ -249,22 +232,19 @@ follow_up = SubResource("Chain_cut2")
 follow_gap = 0.6
 follow_min_level = 1
 solo_recovery = 0.9
-pick_kind = 3
-strike_vfx = ExtResource("chain_bite")
-hurt_style = 1
-track = SubResource("Track_chain_open")
 
 [sub_resource type="Resource" id="Chain_cut_hell"]
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut_hell"
-kind = 0
+kind = 3
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.9
-radius = 110.0
+radius = 190.0
+angle_degrees = 100.0
 damage = 12
 cooldown = 1.8
 recovery = 0.3
@@ -274,10 +254,6 @@ chain_repeat = true
 commit = SubResource("Commit_cut_step")
 follow_up = SubResource("Chain_cut2")
 follow_gap = 0.6
-pick_kind = 3
-strike_vfx = ExtResource("chain_bite")
-hurt_style = 1
-track = SubResource("Track_chain")
 
 [sub_resource type="Resource" id="Chain_debuff"]
 script = ExtResource("debuff")
