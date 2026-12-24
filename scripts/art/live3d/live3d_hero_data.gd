@@ -34,6 +34,8 @@ extends Resource
 @export var run_px_per_sec: float = 0.0
 ## 따로 있는 "walk" 동작이 1배속일 때 빠르기 (px/초). 달리기가 질주뿐인 모델(사마귀): 느리게 갈 때는 걷기를 (12-14, 0 = 없음).
 @export var walk_px_per_sec: float = 0.0
+## 영웅: 옆으로 달릴 때 걸음 재생 배율 (PlayerView3D.stride_fit, 디딘 발이 땅에 붙게. 1 = 예전 그대로).
+@export var run_side_mult: float = 1.0
 ## 달리며 공격: 이 뼈들만 공격 동작을 따르고 다리는 달리기 그대로 (빈 배열이면 끔).
 @export var upper_bones: PackedStringArray = PackedStringArray()
 ## 2D 예비 시트를 얼림 (12-16 사용자): 3D로 그리는 영웅은 3D 동작이 바뀌어도 시트를 다시 굽지 않는다.

@@ -48,3 +48,12 @@ func test_every_beat_table_moves_forward() -> void:
 			for i in range(1, beats.size()):
 				assert_float(float(beats[i][0])).override_failure_message(String(c["key"])).is_greater(float(beats[i - 1][0]))
 				assert_float(float(beats[i][1])).override_failure_message(String(c["key"])).is_greater_equal(float(beats[i - 1][1]))
+
+
+func test_run_steps_match_the_ground_sideways() -> void:
+	var view: GDScript = load("res://scripts/player/player_view_3d.gd")
+	assert_float(view.call("stride_fit", Vector2(300, 0), 0.8)).is_equal_approx(0.8, 0.0001)
+	assert_float(view.call("stride_fit", Vector2(0, 300), 0.8)).is_equal_approx(1.0, 0.0001)  # 위아래는 더 빨라지지 않는다
+	assert_float(view.call("stride_fit", Vector2.ZERO, 0.8)).is_equal_approx(1.0, 0.0001)
+	for id: String in SWINGS:
+		assert_float(_live(id).run_side_mult).override_failure_message(id).is_between(0.6, 0.95)
