@@ -31,6 +31,7 @@ func _open(hero := &"sejong") -> void:
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_id = &"gyeongbokgung_1433"
 	GameSettings.hero_id = hero
+	GameSettings.save_settings()  # main이 다시 읽는다: 앞 시험의 영웅이 남지 않게
 	main = auto_free(load("res://scenes/main.tscn").instantiate())
 	add_child(main)
 	await get_tree().process_frame
@@ -42,6 +43,7 @@ func _open(hero := &"sejong") -> void:
 		if c is Enemy:
 			c.free()
 	p = main.get_node("Player") as Player
+	assert_str(String(p.hero.id)).is_equal(String(hero))
 	p.grant_invulnerability(99999.0)
 	p.set_physics_process(false)
 	tc = main.get_node("TouchController") as TouchController
