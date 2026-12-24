@@ -171,19 +171,22 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
 	if storm:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
-		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void: storm.fall(at, delay, big, false, big_strands, big_thick))
+		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
+			if is_instance_valid(storm):
+				storm.fall(at, delay, big, false, big_strands, big_thick))
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
-		var keep := vfx_impact
-		if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
-			vfx_impact = GwStorm.quiet(keep)
+		var sk: SkillDef = ctx.skill if ctx.skill else self  # 벼락 길은 벽력돌파의 판이라 그쪽 그림도 비켜 준다 (겹쳐 그리지 않게)
+		var keep := sk.vfx_impact
+		if is_instance_valid(storm):  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
+			sk.vfx_impact = GwStorm.quiet(keep)
+			if big:
+				storm.land_big(at, sr + splash_edge_px)
+			else:
+				storm.land(at, sr + splash_edge_px)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)
-		vfx_impact = keep
-		if storm and big:
-			storm.land_big(at, sr + splash_edge_px)
-		elif storm:
-			storm.land(at, sr + splash_edge_px)
+		sk.vfx_impact = keep
 		if big:  # 끝 큰 벼락: 흔들림·소리
 			ctx.shake(last_shake)
 			if last_sfx != &"" and Feedback.instance:

@@ -140,9 +140,9 @@ void fragment() {
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
 	paint += gold.rgb * tip * fill * show * 0.5;
 	if (k > 0.5 && k < 1.5) {
-		float near = sm(95.0, 40.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
-		paint *= 1.0 - near * 0.72;
-		cover *= 1.0 - near * 0.72;
+		float near = sm(105.0, 48.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
+		paint *= 1.0 - near * 0.88;
+		cover *= 1.0 - near * 0.88;
 	}
 	COLOR = vec4(paint, cover);
 }

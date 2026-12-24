@@ -44,6 +44,7 @@ func put(xf: Transform2D, now: float, early: float, set_no: int, z: float, w: fl
 	multimesh.set_instance_transform_2d(i, xf)
 	multimesh.set_instance_custom_data(i, Color(fposmod(now - early, WRAP), set_no, z, w))
 	visible = true
+	(material as ShaderMaterial).set_shader_parameter("now", fposmod(now, WRAP))  # 쉬던 겹의 묵은 시각으로 한 틀 그려지지 않게
 
 
 func tick(now: float) -> void:
