@@ -1,7 +1,8 @@
 class_name FoePairs
 extends Node
 ## 적장의 협공 (사용자 12-24, 첫 무대 = 적장 사냥): 겹쳐 나온 적장 둘이 짝이 되어 '몰고 기다렸다 치기'를 한다.
-## 차례: 쉼 → 외침 (몰이, 짝은 제자리에서 조준) → 몰이의 넓은 쓸기 → 떨어진 순간 짝의 좁은 찌르기 → 쉼.
+## 차례: 쉼 → 외침 (몰이, 짝은 제자리에 멈춤) → 몰이의 넓은 쓸기 (내달아 자리를 뺏음) → 떨어진 순간 짝의 다른 공격 (제자리 찌르기, 쏘는 적이면 쏘기) → 쉼.
+## 짝은 되도록 다른 종류의 적끼리, 쏘는 적이 기다리는 쪽 (검객 + 조총).
 ## 깨짐: 짝 하나가 쓰러지면 짝이 풀리고, 협공 중에 하나가 휘청이면 그 협공이 끊긴다 — 둘 다 "협공이 깨졌다" + 남은 쪽이 머뭇거린다.
 ## 생성기의 자식 노드 하나가 한 번에 한 짝만 돌린다. 보이기는 FoePairLook (시뮬에서는 안 그림). 수치는 FoePairData.
 
@@ -91,11 +92,12 @@ func tick(delta: float) -> void:
 					_rest(data.every * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
-			if herder.attack.strikes != _strikes:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
+			if herder.attack.strikes != _strikes or herder.attack.state == EnemyAttack.State.RECOVER:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
-				_was_wait = waiter.attack.data
+				var hit := ambush_for(waiter)
+				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
 				waiter.remove_meta(BossPilsalAnswer.STAND)
-				if _start(waiter, data.ambush, hero):
+				if _start(waiter, hit, hero):
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
@@ -103,13 +105,28 @@ func tick(delta: float) -> void:
 			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (갑옷이 깨져 풀림 등): 협공이 깨졌다
 				_break(waiter)
 		Step.AMBUSH:
-			if waiter.attack.strikes != _strikes:
+			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.RECOVER:  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
 				_rest(data.every)
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
 				_break(herder)
-	FoePairLook.tick(self, hero)
+
+
+## 이 적이 가진 쏘기 (없으면 null).
+static func shot_of(e: Enemy) -> EnemyAttackData:
+	if e == null or e.attack == null:
+		return null
+	for d: EnemyAttackData in e.attack.patterns:
+		if d and d.kind == EnemyAttackData.Kind.SHOOT:
+			return d
+	return e.attack.data if e.attack.data and e.attack.data.kind == EnemyAttackData.Kind.SHOOT else null
+
+
+## 기다리던 짝 e가 칠 공격: 쏘는 적이면 제 쏘기, 아니면 협공의 찌르기.
+func ambush_for(e: Enemy) -> EnemyAttackData:
+	var shot := shot_of(e)
+	return shot if shot else data.ambush
 
 
 ## 순수: 짝이 될 수 있는 적장 — 정예·중장 (대장 아님), 혼자 싸울 줄 아는 쪽 (북·깃발로 돕는 정예는 아님).
@@ -145,13 +162,20 @@ func _find() -> void:
 			free.append(e)
 	if free.size() < 2:
 		return
-	pair(free[0], free[1])
+	var other := free[1]
+	for e in free:  # 되도록 다른 종류의 적끼리 (검객 + 조총 등)
+		if e.data.id != free[0].data.id:
+			other = e
+			break
+	pair(free[0], other)
 
 
 ## 둘을 짝으로 (시험·촬영도 부른다).
 func pair(a: Enemy, b: Enemy) -> void:
 	var hero := sp.target as Node2D
 	var swap := hero != null and b.global_position.distance_squared_to(hero.global_position) < a.global_position.distance_squared_to(hero.global_position)
+	if shot_of(a) != shot_of(b):  # 쏘는 적은 기다리는 쪽, 칼 든 적이 몬다
+		swap = shot_of(a) != null
 	herder = b if swap else a
 	waiter = a if swap else b
 	_rest(data.first_wait)
@@ -175,7 +199,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 		if _alive(one):
 			var e: Enemy = one
 			e.remove_meta(BossPilsalAnswer.STAND)
-			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and (e.attack.data == data.herd or e.attack.data == data.ambush):
+			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data == data.herd or e == waiter):
 				e.attack.cancel()
 			_restore(e, _was_herd if e == herder else _was_wait)
 	_was_herd = null
@@ -186,7 +210,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 		_dazed = who
 		_daze_left = data.hesitate
 	broken += 1
-	FoePairLook.broke(self, who)
+	FoePairLook.broke(self, sp.target as Node2D)
 	if not apart:
 		_rest(data.every)
 

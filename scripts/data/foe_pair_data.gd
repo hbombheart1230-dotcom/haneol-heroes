@@ -15,7 +15,8 @@ extends Resource
 @export_group("차례")
 ## 외침 뒤 몰이가 예고를 그리기까지 (초): 짝이 누구인지 읽을 틈.
 @export var call_time: float = 0.6
-## 몰이의 쓸기 (넓은 띠) · 기다리던 짝의 찌르기 (좁은 띠). 짝의 찌르기는 몰이의 공격이 떨어진 순간 예고를 그린다.
+## 몰이의 쓸기 (넓은 띠, 내달아 자리를 뺏는다) · 기다리던 짝의 찌르기 (제자리에서 좁고 긴 띠 — 몰이와 다른 공격).
+## 짝의 공격은 몰이의 공격이 떨어진 순간 예고를 그린다. 짝이 쏘는 적이면 찌르기 대신 제 쏘기를 쓴다.
 @export var herd: EnemyAttackData
 @export var ambush: EnemyAttackData
 ## 외침이 막혀 (알림 띠 등) 시작 못 하면 이 초 뒤 그만둔다.
@@ -28,13 +29,12 @@ extends Resource
 @export var break_text: String = "협공이 깨졌다"
 @export var text_px: int = 44
 @export var break_px: int = 56
-## 글이 이름표보다 얼마나 더 위에 뜨나 (px).
+## 외침 글이 이름표보다 얼마나 더 위에 뜨나 (px).
 @export var text_lift: float = 34.0
-## 짝 사이 먹 획: 평소 굵기 · 협공 중 굵기, 한지빛 바탕에 먹 속줄 (어두운 바닥·밝은 바닥 모두에서 읽히게).
-@export var link_px: float = 10.0
-@export var link_px_live: float = 22.0
-@export var link_paper: Color = Color(0.93, 0.89, 0.78, 0.85)
-@export var link_ink: Color = Color(0.06, 0.06, 0.09, 0.9)
-## 기다리는 짝의 가는 조준선 (짝 → 영웅).
-@export var aim_px: float = 5.0
-@export var aim_color: Color = Color(0.93, 0.89, 0.78, 0.8)
+## "협공이 깨졌다" 자리: 영웅 위쪽 빈 자리 (영웅에게서 위로 px — 영웅 몸·적 이름과 안 겹치게).
+@export var break_up: float = 300.0
+## 외치는 순간 두 적 발밑에 같은 붓 표시 하나 (초 · 몸 너비의 몇 배 · 굵기 · 빛). 늘 떠 있는 표시는 없다 (사용자 12-24).
+@export var mark_time: float = 0.6
+@export var mark_len: float = 3.2
+@export var mark_px: float = 26.0
+@export var mark_color: Color = Color(0.95, 0.78, 0.32, 0.95)

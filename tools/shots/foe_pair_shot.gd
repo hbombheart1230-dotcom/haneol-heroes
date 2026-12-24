@@ -59,7 +59,7 @@ func _initialize() -> void:
 			if e.data.id == CAPTAIN.id and not SpawnEntry.rising(e) and t > 4.0:
 				first = e
 	var sp: EnemySpawner = main.spawner
-	var second := sp.spawn_at(CAPTAIN, p.global_position + Vector2(300, 120))
+	var second := sp.spawn_at(load("res://data/enemies/%s.tres" % (args[3] if args.size() > 3 else "waegun_gunner_captain")) as EnemyData, p.global_position + Vector2(300, 120))
 	first.global_position = p.global_position + Vector2(-120, -330)
 	var pairs := FoePairs.of(sp)
 	if with_pair:

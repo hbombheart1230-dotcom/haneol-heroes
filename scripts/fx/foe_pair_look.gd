@@ -1,10 +1,8 @@
 class_name FoePairLook
 extends RefCounted
-## 협공 보이기 (FoePairs): 짝 사이 먹 획 한 줄 (한지빛 바탕 + 먹 속줄, 협공 중엔 굵게), 외침 글, 기다리는 짝의 가는 조준선,
-## 깨졌을 때 "협공이 깨졌다". 붓 획 (FxLayer.add_slash)과 글자 (add_label)만 — 고리·빨강 없음. 시뮬에서는 안 그린다.
-
-const EVERY := 0.3
-const NEXT := &"foe_pair_link_next"
+## 협공 보이기 (FoePairs, 메인 12-24 정함): 외치는 순간 둘이 함께 반응한다 — 몰이는 외치는 몸짓 + 머리 위 외침 글, 짝은 제자리에 멈춤,
+## 두 적 발밑에 같은 붓 표시 하나를 0.6초만. 늘 떠 있는 줄·표시는 없다 (영웅 몸을 지나가 칼금처럼 보였음).
+## 깨지면 "협공이 깨졌다"를 영웅 위쪽 빈 자리에. 붓 그림 (FxLayer.add_brush)과 글자만 — 고리·빨강 테 없음. 시뮬에서는 안 그린다.
 
 
 static func _fx() -> FxLayer:
@@ -14,39 +12,25 @@ static func _fx() -> FxLayer:
 	return fb.fx if fb else null
 
 
-## 적 머리 위 글 자리: 이름표 (몸의 2.4배 위)보다 lift만큼 더 위 (이름과 안 겹치게).
+## 적 머리 위 글 자리: 이름표 (몸의 2.4배 위)보다 lift만큼 더 위.
 static func above(e: Enemy, lift: float) -> Vector2:
 	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4 - lift)
 
 
-## 프레임마다: 짝 사이 획을 0.3초마다 다시 긋는다 (둘이 움직여도 따라간다).
-static func tick(p: FoePairs, hero: Node2D) -> void:
-	var fx := _fx()
-	if fx == null or not p.paired(p.herder):
-		return
-	var now := Time.get_ticks_msec() / 1000.0
-	if now < float(p.get_meta(NEXT, 0.0)):
-		return
-	p.set_meta(NEXT, now + EVERY)
-	var d := p.data
-	var w := d.link_px_live if p.live() else d.link_px
-	fx.add_slash(p.herder.global_position, p.waiter.global_position, w, EVERY * 1.4, d.link_paper)
-	fx.add_slash(p.herder.global_position, p.waiter.global_position, w * 0.4, EVERY * 1.4, d.link_ink)
-	if p.step == FoePairs.Step.CALL or p.step == FoePairs.Step.HERD:  # 기다리는 쪽이 겨눈다
-		fx.add_slash(p.waiter.global_position, hero.global_position, d.aim_px, EVERY * 1.4, d.aim_color)
-
-
 static func called(p: FoePairs, _hero: Node2D) -> void:
+	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])  # 몸짓은 시뮬에서도 같게 (그림만)
 	var fx := _fx()
 	if fx == null:
 		return
-	p.set_meta(NEXT, 0.0)  # 굵은 획을 바로
-	fx.add_label(above(p.herder, p.data.text_lift), p.data.call_text, Ink.SEAL, p.data.text_px)
-	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])
+	var d := p.data
+	fx.add_label(above(p.herder, d.text_lift), d.call_text, Ink.SEAL, d.text_px)
+	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 표시: 둘이 한패라는 것
+		var wide := e.body_radius * EnemySprite.look(e) * d.mark_len
+		fx.add_brush(InkPaint.STROKE, e.global_position + Vector2(0, e.body_radius * 0.5), Vector2.RIGHT, wide, d.mark_px, d.mark_time, d.mark_color, 1.5)
 
 
-static func broke(p: FoePairs, who: Enemy) -> void:
+static func broke(p: FoePairs, hero: Node2D) -> void:
 	var fx := _fx()
-	if fx == null or who == null or not is_instance_valid(who):
+	if fx == null or hero == null or not is_instance_valid(hero):
 		return
-	fx.add_label(above(who, p.data.text_lift), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)
+	fx.add_label(hero.global_position + Vector2(0, -p.data.break_up), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)

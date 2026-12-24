@@ -166,3 +166,31 @@ func test_extra_hunt_elites_are_fighters() -> void:
 	for e: EnemyData in w.enemies.slice(0, w.first_count):
 		fighters += 1 if FoePairs.fits(e) else 0
 	assert_int(fighters).override_failure_message("둘째 바퀴 한 무리에 싸울 줄 아는 정예가 둘 (짝이 된다)").is_greater_equal(2)
+
+
+## 몰이와 짝은 다른 공격이다: 몰이는 내달아 쓸고 (CHARGE), 짝은 제자리 찌르기 (THRUST). 쏘는 적은 늘 기다리는 쪽이고 제 쏘기를 쓴다.
+func test_partner_uses_a_different_attack() -> void:
+	var d := pairs.data
+	assert_int(d.herd.kind).is_equal(EnemyAttackData.Kind.CHARGE)
+	assert_int(d.ambush.kind).override_failure_message("짝의 공격은 몰이와 다른 종류").is_equal(EnemyAttackData.Kind.THRUST)
+	assert_float(d.ambush.width).is_less(d.herd.width * 0.5)
+	var gun := sp.spawn_at(load("res://data/enemies/waegun_gunner_captain.tres") as EnemyData, Vector2(60, -120))
+	gun.set_physics_process(false)
+	pairs.pair(gun, b)
+	assert_object(pairs.waiter).override_failure_message("쏘는 적은 가까워도 기다리는 쪽").is_same(gun)
+	assert_object(pairs.herder).is_same(b)
+	assert_int(pairs.ambush_for(gun).kind).override_failure_message("쏘는 짝은 제 쏘기").is_equal(EnemyAttackData.Kind.SHOOT)
+	assert_object(pairs.ambush_for(a)).is_same(d.ambush)
+	gun.free()
+
+
+func test_pairs_prefer_different_kinds() -> void:
+	var gun := sp.spawn_at(load("res://data/enemies/waegun_gunner_captain.tres") as EnemyData, Vector2(-300, 300))
+	gun.set_physics_process(false)
+	FoeHunt._active = true
+	FoeHunt._own = 12
+	FoeHunt.stage_index = 12
+	_run(0.1)
+	assert_bool(pairs.paired(gun)).override_failure_message("검객 둘 + 조총이면 검객과 조총이 짝").is_true()
+	assert_object(pairs.waiter).is_same(gun)
+	gun.free()
