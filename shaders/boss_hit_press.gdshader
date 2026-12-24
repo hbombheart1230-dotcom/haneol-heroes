@@ -40,14 +40,14 @@ void fragment() {
 	float d = length(p);
 	vec2 dir = p / max(d, 0.001);
 	// 앞머리는 방향마다 조금 앞서거나 처진다 (둥근 고리로 안 보이게)
-	float rag = (nz(dir * 0.32) - 0.5) * 0.34 + (nz(dir * 1.05 + 0.4) - 0.5) * 0.24 + (nz(p * 1.6) - 0.5) * 0.1;
+	float rag = (nz(dir * 0.32) - 0.5) * 0.34 + (nz(dir * 0.7 + 0.4) - 0.5) * 0.16 + (nz(p * 1.3) - 0.5) * 0.12;
 	float k = clamp(age / run, 0.0, 1.0);
 	float front = mix(0.12, 0.97, 1.0 - pow(1.0 - k, 2.0)) + rag;
 	float behind = front - d;                       // + = 이미 지나간 안쪽
 	float gone = smoothstep(run * 1.2, life, age);  // 가라앉는 몫
 	float inside = smoothstep(0.0, 0.03, behind);
 	// 안쪽: 눌린 그늘 → 먼지 결 (바깥으로 끌린다)
-	float ray = nz(dir * 0.9 + vec2(d * 0.18 - age * 0.35));
+	float ray = nz(p * 1.15 + dir * (0.25 - age * 0.45));  // 방사형 줄이 아니라 뭉게뭉게 (마른 잎처럼 보이지 않게)
 	float puff = nz(p * 0.55 - dir * age * 0.5);
 	vec3 c = mix(deep.rgb, body.rgb, smoothstep(0.3, 0.62, puff * 0.6 + ray * 0.45));
 	c = mix(c, core.rgb, smoothstep(0.52, 0.68, puff * 0.55 + ray * 0.5) * (1.0 - 0.7 * wet));
