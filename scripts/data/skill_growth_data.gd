@@ -116,6 +116,13 @@ func judge_size(d: SkillDef) -> float:
 	return size_at(d.vfx_level)
 
 
+## 그 기술의 그 경지(level)에서의 크기 배율: growth_size가 있으면 그 단계 값 (judge_size와 같은 셈), 없으면 공통 size_at. 읽는 글·조준 길 폭용.
+func size_for(d: SkillDef, level: int) -> float:
+	if d != null and not d.growth_size.is_empty():
+		return d.growth_size[mini(stage_of(level), d.growth_size.size() - 1)]
+	return size_at(level)
+
+
 func count_at(level: int) -> float:
 	return _f(count, level, 1.0)
 

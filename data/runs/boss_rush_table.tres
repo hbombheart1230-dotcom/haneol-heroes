@@ -63,13 +63,9 @@ rows = {
   "seeds": 18,
   "stacks": {
    "jeong_dmg": 1,
-   "jeong_long": 2,
-   "jeong_quick": 3,
    "jeong_wide": 1,
    "letters": 2,
-   "letters_splash": 2,
    "major_big_dipper": 1,
-   "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "star_more": 1,
@@ -81,13 +77,9 @@ rows = {
   "level": 16,
   "seeds": 19,
   "stacks": {
-   "jeong_long": 2,
-   "jeong_quick": 1,
    "jeong_wide": 1,
    "letters": 1,
-   "letters_splash": 3,
    "major_big_dipper": 1,
-   "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "star_more": 1,
@@ -101,11 +93,7 @@ rows = {
   "seeds": 23,
   "stacks": {
    "jeong_dmg": 1,
-   "jeong_long": 2,
-   "jeong_quick": 1,
-   "letters_splash": 3,
    "major_big_dipper": 1,
-   "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 2,
@@ -124,7 +112,6 @@ rows = {
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
-   "major_screen": 1,
    "vitality": 3
   }
  },
@@ -140,7 +127,6 @@ rows = {
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
-   "major_screen": 1,
    "vitality": 1
   }
  },
@@ -155,8 +141,7 @@ rows = {
    "ink_long": 3,
    "major_butterflies": 1,
    "major_cloud": 1,
-   "major_petals": 1,
-   "major_screen": 1
+   "major_petals": 1
   }
  },
  "yi_sun_sin/hansan_1592": {
@@ -170,7 +155,6 @@ rows = {
    "haeryong_deep": 3,
    "haeryong_wide": 2,
    "major_follow": 1,
-   "major_tide": 1,
    "major_trail": 1,
    "major_triple": 1,
    "sign_storm": 1,
@@ -191,7 +175,6 @@ rows = {
    "major_triple": 1,
    "major_whirl": 1,
    "pado_long": 1,
-   "sign_storm": 1,
    "swift": 2,
    "vitality": 1
   }
@@ -210,7 +193,6 @@ rows = {
    "major_trail": 1,
    "major_whirl": 1,
    "pado_more": 2,
-   "sign_storm": 1,
    "swift": 2,
    "vitality": 1
   }

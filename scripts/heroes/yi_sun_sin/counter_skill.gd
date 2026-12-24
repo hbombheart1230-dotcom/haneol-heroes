@@ -206,9 +206,11 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
 		var side := 0.5 if k % 2 == 0 else -0.5
-		var span := half * 2.0 * cut_span_k  # 베는 줄 길이: 맞는 반지름 끝까지 뻗어 읽히게 (12-25 '울돌목 넓게가 작다')
-		var a := center + dir.rotated(-span * side) * (radius + ring_edge_px)
-		var b := center + dir.rotated(span * side) * (radius + ring_edge_px)
+		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
+		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
+		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
+		a = mid + (a - mid) * cut_span_k
+		b = mid + (b - mid) * cut_span_k
 		_cut_line(ctx, a, b)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
