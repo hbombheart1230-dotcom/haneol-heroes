@@ -82,7 +82,8 @@ static func _face(out: Array, q: Array, inside: Vector3, k: int, snowy: float, m
 	var c := Vector3.ZERO
 	for p: Vector3 in q:
 		c += p / q.size()
-	var n := ((q[1] as Vector3) - q[0]).cross((q[2] as Vector3) - q[0]).normalized()
+	var o: Vector3 = q[0]
+	var n: Vector3 = ((q[1] as Vector3) - o).cross((q[2] as Vector3) - o).normalized()
 	if n.dot(c - inside) < 0.0:
 		n = -n
 	var col := ramp(0.16 + 0.72 * maxf(n.dot(LIGHT), 0.0) + more + 0.1 * (_noise(k, 1) - 0.5))
