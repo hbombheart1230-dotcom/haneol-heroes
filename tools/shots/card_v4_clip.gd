@@ -1,6 +1,6 @@
 extends SceneTree
 ## 패 v4 광개토·사임당: 패를 얹은 기술 한 번을 네 틀마다 (12-24). 패마다 같은 씨·같은 적 자리라 나란히 놓을 수 있다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때. 여섯째 = 몇 틀마다)
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때. 여섯째 = 몇 틀마다, 일곱째 = 몇 틀까지)
 
 const FRAMES := 150
 const EVERY := 4
@@ -68,7 +68,7 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
 	var most := 0
-	for f in FRAMES:
+	for f in (int(parts[6]) if parts.size() > 6 else FRAMES):
 		clock[0] += 1000.0 / 60.0
 		if f == 6:
 			if parts[0] == "dash":
