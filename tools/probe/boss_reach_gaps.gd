@@ -14,7 +14,7 @@ const STEP := 10
 func _initialize() -> void:
 	for id: String in BOSSES:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		var giant := d.boss_feel != null and d.boss_feel.fixed_giant != null
+		var giant := d.boss_feel != null and d.boss_feel.fixed_giant != null and d.boss_feel.fixed_giant.repick_after > 0.0  # 0 = 깡충 뛰어 다가가는 거인 (오이당)
 		var lists := [["보통 처음", d.patterns]]
 		for i in d.phases.size():
 			if d.phases[i] and not d.phases[i].patterns.is_empty():
@@ -70,12 +70,12 @@ func _list(d: EnemyData, phase: String, list: Array, giant: bool) -> void:
 			elif from >= 0 and (not miss or g != got):
 				any = true
 				var walk := (minf(r - STEP, FAR) - float(got.get_slice("(", 1))) / maxf(d.move_speed, 1.0)
-				print("[reach-gap] %s | %s | %s | 바로 전 %s | %d~%d | %s | %s" % [d.display_name, phase, "거인" if giant else "걸음 %.0f" % d.move_speed, lasts[last],
+				print("[reach-gap] %s | %s | %s | 바로 전 %s | %d~%d | %s | %s" % [d.display_name, phase, "거인" if giant else ("걸음 %.0f" % d.move_speed if d.boss_feel == null or d.boss_feel.fixed_giant == null else "깡충 거인"), lasts[last],
 					from, r - STEP, got, "못 걸음, 기다림 %.0f초까지" % _wait(list) if giant else "걸어서 %.1f초까지" % walk])
 				from = r if miss else -1
 				got = g
 	if not any:
-		print("[reach-gap] %s | %s | %s | 빈 거리 없음 (0~%d)" % [d.display_name, phase, "거인" if giant else "걸음 %.0f" % d.move_speed, FAR])
+		print("[reach-gap] %s | %s | %s | 빈 거리 없음 (0~%d)" % [d.display_name, phase, "거인" if giant else ("걸음 %.0f" % d.move_speed if d.boss_feel == null or d.boss_feel.fixed_giant == null else "깡충 거인"), FAR])
 
 
 func _wait(list: Array) -> float:
