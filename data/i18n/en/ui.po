@@ -1654,13 +1654,10 @@ msgid "구매가 끝나지 않았습니다"
 msgstr "The purchase didn't go through"
 
 msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
-<<<<<<< d3136193a59af5ab1922444bc0ace584142f0265
-msgstr "Can't buy right now. Check that this app came from Google Play"
+msgstr "Can't buy right now. Was this app installed from Google Play?"
 
 msgid "시험 기록에는 산 것이 없습니다"
 msgstr "No purchase in the test record"
-=======
-msgstr "Can't buy right now. Was this app installed from Google Play?"
 
 #: data/titles/titles.tres
 msgid "다음에 노릴 것: %s"
@@ -1719,4 +1716,3 @@ msgstr "Master of the Heavens"
 
 msgid "수묵의 술사"
 msgstr "Sorceress of Ink"
->>>>>>> 852cfde453d54208e7aa48f2a43f98ac955a5310
