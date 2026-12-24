@@ -36,7 +36,7 @@ func _run() -> void:
 		var kv := pair.split("=")
 		if kv.size() == 2 and not TestToggles.force(StringName(kv[0]), int(kv[1])):
 			push_error("HH_TOGGLES: 모르는 스위치 " + pair)
-	seed(7)  # 판 고르기(구역·땅·동료 등장)도 같은 씨앗으로 — 전후 비교 사진이 같은 장면이 되게 (12-16)
+	FightRng.seed_run(7)  # 판 고르기(구역·땅·동료 등장)도 같은 씨앗으로 — 전후 비교 사진이 같은 장면이 되게 (12-16)
 	var main: Node = await ShotStage.open(self, stage_id, hero)
 	for i in 240:
 		await process_frame
@@ -57,7 +57,7 @@ func _run() -> void:
 		if c is Enemy:
 			c.queue_free()
 	await process_frame
-	seed(7)
+	FightRng.seed_run(7)
 	VfxRng.seed_for_test(7)
 	var st: StageTheme = load("res://data/stages/%s.tres" % stage_id)
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
