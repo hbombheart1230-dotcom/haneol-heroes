@@ -13,18 +13,18 @@ func before_test() -> void:
 	ctx.fx = auto_free(FxLayer.new())
 	ctx.hit_stop_enabled = false
 	add_child(ctx.fx)
-	en = ENEMY_SCENE.instantiate()
-	en.data = load("res://data/enemies/waegun_elite.tres")
 
 
 func after_test() -> void:
 	GameTime.reset()
 
 
-func _place(e: Enemy, at: Vector2) -> void:
-	add_child(auto_free(e))
-	e.set_physics_process(false)
-	e.global_position = at
+func _place(at: Vector2) -> void:
+	en = ENEMY_SCENE.instantiate()
+	en.data = load("res://data/enemies/waegun_elite.tres")
+	add_child(auto_free(en))
+	en.set_physics_process(false)
+	en.global_position = at
 
 
 func test_picture_slots_are_filled() -> void:
@@ -33,7 +33,7 @@ func test_picture_slots_are_filled() -> void:
 
 
 func test_more_critters_make_a_bigger_butterfly() -> void:
-	_place(en, Vector2(50, 60))
+	_place(Vector2(50, 60))
 	var small := SaButterflyFx.launch(ctx, en, 8, [Vector2(50, 60)])
 	var big := SaButterflyFx.launch(ctx, en, 12, [Vector2(50, 60)])
 	assert_float(big.size).is_greater(small.size)
@@ -41,7 +41,7 @@ func test_more_critters_make_a_bigger_butterfly() -> void:
 
 
 func test_launched_butterfly_is_the_one_that_slams() -> void:
-	_place(en, Vector2(50, 60))
+	_place(Vector2(50, 60))
 	var fx := SaButterflyFx.launch(ctx, en, 10, [Vector2(20, 60), Vector2(80, 60)])
 	fx._process(0.5)
 	SaButterflyFx.slam(ctx, en, 10, 500)
@@ -56,7 +56,7 @@ func test_launched_butterfly_is_the_one_that_slams() -> void:
 
 
 func test_scatters_when_no_slam_comes() -> void:
-	_place(en, Vector2.ZERO)
+	_place(Vector2.ZERO)
 	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.5)
 	fx._process(1.0)
 	fx._process(0.35)
@@ -65,7 +65,7 @@ func test_scatters_when_no_slam_comes() -> void:
 
 
 func test_scatters_at_once_when_the_target_falls() -> void:
-	_place(en, Vector2.ZERO)
+	_place(Vector2.ZERO)
 	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.4)
 	fx._process(0.1)
 	en.health.current = 0
@@ -76,7 +76,7 @@ func test_scatters_at_once_when_the_target_falls() -> void:
 
 
 func test_follows_a_moving_target() -> void:
-	_place(en, Vector2.ZERO)
+	_place(Vector2.ZERO)
 	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.4)
 	en.global_position = Vector2(80, 30)
 	fx._process(0.1)
