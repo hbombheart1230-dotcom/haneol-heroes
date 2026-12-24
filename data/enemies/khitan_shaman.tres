@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="patch"]
+[ext_resource type="Resource" path="res://data/vfx/patch/leaf_mire.tres" id="patch_look"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -37,6 +38,7 @@ live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Swamp"]
 script = ExtResource("patch")
+look = ExtResource("patch_look")
 radius = 120.0
 slow_mult = 0.6
 duration = 4.5

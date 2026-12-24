@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 점액: 누른 올리브 막, 빛이 흐르고 큰 방울이 드문드문 오른다. 밟으면 발에 실이 늘어붙는다.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.25, 0.29, 0.09, 1)
+body = Color(0.43, 0.47, 0.15, 1)
+light = Color(0.66, 0.68, 0.3, 1)
+shine = Color(1, 1, 0.86, 1)
+ink = Color(0.15, 0.17, 0.05, 1)
+cover = 0.68
+ragged = 0.09
+bleed = 30.0
+grain_px = 120.0
+flow = 0.12
+grain = 0.65
+gloss = 0.95
+sticky = 1.0
+bubbles = 0.09
+bubble_px = 13.0
