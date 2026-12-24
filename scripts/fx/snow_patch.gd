@@ -41,6 +41,16 @@ static func over(on: CanvasItem, r: float, salt: int) -> void:
 	s._flush(on)
 
 
+## 12-24 '진짜 물건': 흰 눈밭이 갈색 땅에 딱지처럼 얹혀 보였다 → 같은 덩이를 그 전장의 흙빛으로 (덫이 흙을 파고 앉은 것).
+## 눈 색의 밝기만 읽어 전장 그늘 색 (어두운 곳) ~ 전장 빛을 받은 흙 (밝은 곳) 사이로 옮긴다. 진하기는 그대로.
+const EARTH := Color(0.60, 0.47, 0.34)
+static func soil(c: Color) -> Color:
+	var lit := StageLook.light_now() * EARTH
+	var t := clampf((c.get_luminance() - 0.25) / 0.72, 0.0, 1.0)
+	var e := StageLook.shade_now().lerp(lit, t * t)
+	return Color(e.r, e.g, e.b, c.a)
+
+
 func _lump(at: Vector2, r: float, salt: int) -> void:
 	_heap(at + Vector2(1, r * 0.3), r * 1.12, r * 0.62, DIM, salt, 14)
 	_heap(at, r, r * 0.52, TOP, salt, 14)
@@ -48,6 +58,7 @@ func _lump(at: Vector2, r: float, salt: int) -> void:
 
 ## 가장자리가 울퉁불퉁하고 바깥 끝만 옅은 덩이.
 func _heap(at: Vector2, rx: float, ry: float, c: Color, salt: int, n: int = 34) -> void:
+	c = soil(c)
 	var rim := PackedVector2Array()
 	for i in n:
 		var a := TAU * i / n

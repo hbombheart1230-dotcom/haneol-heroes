@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_ev")
+line_bursts = 5
 first_delay = 24.0
 period = 26.0
 boss_period_mult = 1.6

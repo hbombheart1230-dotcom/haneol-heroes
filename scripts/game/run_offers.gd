@@ -6,6 +6,8 @@ extends RefCounted
 
 
 static func on_enemy_killed(m: Node, e: Enemy) -> void:
+	if TutorialSparring.is_practice(e):
+		return  # 연습 허수아비는 처치 수에 넣지 않는다
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat
@@ -171,7 +173,8 @@ static func on_lesson_answer(m: Node, k: int, extra: int) -> void:
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
-	Feedback.ui()
+	if not SoundSlots.play_key(SoundSlots.CARD_SEAL):
+		Feedback.ui()
 	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
 	build.apply(u)
 	if u is FillerCard:

@@ -26,7 +26,7 @@ var apply_effects := true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if feel == null:
 		feel = BossIntroFeel.get_default()

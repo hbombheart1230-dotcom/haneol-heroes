@@ -5,7 +5,7 @@ extends RefCounted
 ##   · 영웅에게는 한 번에 하나만 (HELD), 끝나면 제어 버팀(CcGuard)이라 다른 묶기·끌기가 이어 안 걸린다.
 ##   · 필살·디버프 동안 대장은 다른 큰 수·디버프를 시작하지 않는다 (defers). 지옥만 자료가 정한 하나(hell_follow)가 겹친다.
 ##   · 디버프 동안 부하는 새로 덤비지 않고 쏘지 않는다 (quiet → BossHush·BossFairGate, QUIET_MAX초까지).
-## 종류마다 실행 하나 (start · tick → 끝났으면 true · clear): BossTether · BossSwallow · BossFling. WET은 바닥(SlipField)이라 실행이 없다.
+## 종류마다 실행 하나 (start · tick → 끝났으면 true · clear): BossTether · BossSwallow · BossFling · BossDragRun · BossCage · BossFuse · BossGrab. WET은 바닥(SlipField)이라 실행이 없다.
 
 const META := &"boss_debuff"  # 우두머리 meta: 지금 도는 실행
 const VIEW := &"boss_debuff_view"
@@ -141,6 +141,12 @@ static func defers(e: Enemy) -> bool:
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
 
 
+## 지금 예고가 디버프에 이어진 겹치는 수라 바닥 예고를 숨기지 않나 (EnemyArt).
+static func keeps_tell(a: EnemyAttack) -> bool:
+	var was := a.last_struck
+	return was != null and was.debuff != null and was.debuff.follow_shown and a.data == was.follow_up
+
+
 # --- 걸고 풀기 ---
 
 ## 예고 시작 (EnemyActions.on_windup): 제 예고 그림.
@@ -155,6 +161,14 @@ static func on_windup(e: Enemy) -> void:
 			e.set_meta(VIEW, BossSwallowView.make(e))
 		BossDebuffData.Kind.FLING:
 			e.set_meta(VIEW, BossFlingView.make(e))
+		BossDebuffData.Kind.DRAG:
+			e.set_meta(VIEW, BossLassoView.make(e))
+		BossDebuffData.Kind.CAGE:
+			e.set_meta(VIEW, BossCageView.make(e))
+		BossDebuffData.Kind.FUSE:
+			e.set_meta(VIEW, BossFuseView.make(e))
+		BossDebuffData.Kind.GRAB:
+			e.set_meta(VIEW, BossGrabView.make(e))
 
 
 ## 치는 그림을 제가 그리는 디버프인가 (사슬·혀). 바닥은 대장의 치는 그림 그대로.
@@ -177,7 +191,7 @@ static func on_result(e: Enemy, hit: bool) -> void:
 		return
 	var v := MetaRef.live(e, VIEW)
 	if v and not hit:
-		v.call(&"miss", a.charge_end())
+		v.call(&"miss", a.target_point if a.data.kind == EnemyAttackData.Kind.SLAM else a.charge_end())
 
 
 ## 맞았다 (EnemyActions.control): 걸면 true. 이미 걸린 것이 있거나 버팀 중이면 피해만.
@@ -189,18 +203,35 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	if p.is_dead() or held(p) or of(e) != null or p.cc_guard.active() or not p.cc_guard.take(e, secs, Feedback.feel_data().cc_guard_time):
 		on_result(e, false)
 		return false
-	var run: RefCounted = BossSwallow.new() if b.kind == BossDebuffData.Kind.SWALLOW else BossFling.new() if b.kind == BossDebuffData.Kind.FLING else BossTether.new()
+	var run := _runner(b.kind)
 	e.set_meta(META, run)
 	e.set_meta(SERIAL, int(e.get_meta(SERIAL, 0)) + 1)
 	p.set_meta(HELD, weakref(e))
 	e.set_meta(LANDED, int(e.get_meta(LANDED, 0)) + 1)
 	var told := d.duplicate() as EnemyAttackData  # 공정함 문(BossFairGate)·먹 끌린 자국이 읽는 끌림 시간 = 진짜 걸린 시간
-	told.pull_time = secs
+	told.pull_time = minf(secs, QUIET_MAX) if b.kind == BossDebuffData.Kind.FUSE else secs  # 심지는 손발이 자유라 부하가 오래 쉬지 않게
 	BossPresence.on_control(e, told, p)
 	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
 	return true
+
+
+static func _runner(k: BossDebuffData.Kind) -> RefCounted:
+	match k:
+		BossDebuffData.Kind.SWALLOW:
+			return BossSwallow.new()
+		BossDebuffData.Kind.FLING:
+			return BossFling.new()
+		BossDebuffData.Kind.DRAG:
+			return BossDragRun.new()
+		BossDebuffData.Kind.CAGE:
+			return BossCage.new()
+		BossDebuffData.Kind.FUSE:
+			return BossFuse.new()
+		BossDebuffData.Kind.GRAB:
+			return BossGrab.new()
+	return BossTether.new()
 
 
 ## 위 띠에 벗어나는 법 한마디 (판마다 처음 word_times번).
@@ -213,7 +244,7 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 
 ## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.
 static func laid(b: BossDebuffData) -> bool:
-	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND or b.kind == BossDebuffData.Kind.GRASS
+	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND or b.kind == BossDebuffData.Kind.GRASS or b.kind == BossDebuffData.Kind.STICKY
 
 
 ## 지금 깔린 바닥 (없으면 null) — 봇·시험이 읽는 한 곳: covers(자리) · nearest_dry(자리) · left.

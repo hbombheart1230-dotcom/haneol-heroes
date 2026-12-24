@@ -6,6 +6,8 @@ extends RefCounted
 ## 앱을 다시 켜면 입장 뒤 마지막 영웅(GameSettings.hero_id)의 전장 목록부터. 판이 끝나거나 "전장 나가기"면 전장 목록으로.
 ## 여는 영상·공통 이야기는 설치 뒤 처음 한 번 (사용자 12-07, 설정 "이야기 다시 보기"로 다시). 영웅 이야기는 매번
 ## (GameSettings.story_once를 켜면 한 번 본 것은 건너뜀). 다시 시작(같은 영웅)은 건너뜀.
+## 처음 하는 사람 (12-24, 첫 싸움까지 덜 기다리게): 첫 영웅을 고르면 전장 목록 없이 바로 첫 전장 (열린 칸이 그 하나뿐이다),
+## 공통 이야기를 "건너뛰기"로 넘긴 사람에게는 바로 이어지는 영웅 이야기도 한 번 건너뛴다 (다음에 영웅을 고르면 나온다).
 ## 화면이 떠 있는 동안 게임은 멈춘다 (Main.waiting_pick).
 
 var main: Node
@@ -14,6 +16,8 @@ var prologue: IntroData
 ## 입장 직후 공통 이야기, 영웅을 고른 직후 그 영웅 이야기를 보여 줄 차례인지.
 var prologue_pending := false
 var hero_story_pending := false
+## 처음 하는 사람이 공통 이야기를 건너뛰었다: 첫 영웅 이야기 한 번을 건너뛴다.
+var _skip_first_story := false
 
 
 func _init(m: Node) -> void:
@@ -130,6 +134,7 @@ func _on_title_entered() -> void:
 
 
 func _on_prologue_finished() -> void:
+	_skip_first_story = main.story_intro.skipped and GameSettings.hero_id == &""  # 아직 영웅을 고른 적 없는 사람만
 	GameSettings.intro_seen = true
 	GameSettings.save_settings()
 	next()
@@ -141,13 +146,20 @@ func _on_hero_picked(h: HeroData) -> void:
 	GameSettings.hero_picked = true
 	GameSettings.hero_stages.erase(String(h.id))
 	GameSettings.stage_picked = false
-	GameSettings.want_stage_list = true  # 영웅을 고르면 그 영웅의 전장 목록
-	hero_story_pending = GameSettings.story_enabled
+	GameSettings.want_stage_list = not first_fight()  # 영웅을 고르면 그 영웅의 전장 목록 (맨 처음 한 번은 바로 첫 전장)
+	hero_story_pending = GameSettings.story_enabled and not _skip_first_story
+	_skip_first_story = false
 	GameSettings.save_settings()
 	var player: Player = main.player
 	if player and h != player.hero:
 		player.change_hero(h)
 	next()
+
+
+## 맨 처음 싸움인지: 조작 안내를 아직 아무 영웅으로도 안 봤고, 이긴 전장도 없고, 이번 판에 안내가 뜬다.
+func first_fight() -> bool:
+	return main.tutorial != null and GameSettings.tutorial_enabled and not GameSettings.tutorial_done \
+		and GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.hero_cleared.is_empty()
 
 
 func _on_stage_picked(id: StringName) -> void:

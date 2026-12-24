@@ -3,35 +3,14 @@
 [ext_resource type="Script" path="res://scripts/data/coach_mark_list.gd" id="1_list"]
 [ext_resource type="Script" path="res://scripts/data/coach_mark_data.gd" id="2_mark"]
 
+; 끌기·톡·튕기기는 바로 뒤 조작 안내가 하나씩 손으로 해 보게 한다: 여기서 한꺼번에 읽히지 않는다 (12-24)
 [sub_resource type="Resource" id="badge"]
 script = ExtResource("2_mark")
 kind = 0
 target = &"hero_badge"
 title = "체력 · 경지"
-sub = "띠가 체력, 숫자가 경지"
-
-[sub_resource type="Resource" id="walk"]
-script = ExtResource("2_mark")
-kind = 1
-title = "끌면 걷기"
-sub = "화면 아무 데나 대고 끕니다"
-finger_at = Vector2(0.28, 0.58)
-arrow_to = Vector2(0.48, 0.5)
-
-[sub_resource type="Resource" id="tap"]
-script = ExtResource("2_mark")
-kind = 1
-title = "톡 → 치기"
-sub = "제자리에서 톡톡톡"
-finger_at = Vector2(0.22, 0.41)
-
-[sub_resource type="Resource" id="flick"]
-script = ExtResource("2_mark")
-kind = 1
-title = "튕기면 내닫기"
-sub = "빠르게 튕기면 내닫습니다"
-finger_at = Vector2(0.7, 0.52)
-arrow_to = Vector2(0.83, 0.44)
+sub = "띠가 체력, 숫자가 경지
+경지가 오르면 새 힘을 고릅니다"
 
 [sub_resource type="Resource" id="skills"]
 script = ExtResource("2_mark")
@@ -51,5 +30,5 @@ label_drop = 44.0
 
 [resource]
 script = ExtResource("1_list")
-marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("walk"), SubResource("tap"), SubResource("flick"), SubResource("skills"), SubResource("settings")])
+marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("skills"), SubResource("settings")])
 footer = "화면을 누르면 시작합니다"

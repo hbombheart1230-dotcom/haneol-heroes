@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
 
 [sub_resource type="Gradient" id="g"]
-offsets = PackedFloat32Array(0, 0.35, 0.62, 0.85, 1)
-colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.24, 0.17, 0.12, 1, 0.5, 0.42, 0.36, 1, 0.76, 0.69, 0.62, 1, 0.95, 0.93, 0.9, 1)
+offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.214, 0.285, 0.384, 1, 0.214, 0.285, 0.384, 1, 0.28, 0.37, 0.5, 1, 0.426, 0.562, 0.76, 1, 0.95, 0.95, 0.98, 1)
 
 [sub_resource type="Gradient" id="deep"]
-offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
-colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.2, 0.13, 0.09, 1, 0.38, 0.31, 0.27, 1, 0.52, 0.44, 0.38, 1, 0.68, 0.6, 0.53, 1)
+offsets = PackedFloat32Array(0, 0.08, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.179, 0.237, 0.32, 1, 0.179, 0.237, 0.32, 1, 0.213, 0.281, 0.38, 1, 0.291, 0.385, 0.52, 1, 0.381, 0.503, 0.68, 1)
 
 [sub_resource type="Gradient" id="deep_lit"]
-offsets = PackedFloat32Array(0, 0.18, 0.38, 0.6, 1)
-colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.22, 0.14, 0.09, 1, 0.5, 0.46, 0.44, 1, 0.86, 0.88, 0.93, 1, 0.97, 0.98, 1, 1)
+offsets = PackedFloat32Array(0, 0.08, 0.18, 0.38, 0.6, 1)
+colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.197, 0.261, 0.352, 1, 0.197, 0.261, 0.352, 1, 0.28, 0.37, 0.5, 1, 0.86, 0.9, 1, 1, 0.95, 0.98, 1, 1)
 
 [resource]
 script = ExtResource("1_ramp")

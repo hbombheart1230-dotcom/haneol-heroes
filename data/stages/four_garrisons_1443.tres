@@ -185,6 +185,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

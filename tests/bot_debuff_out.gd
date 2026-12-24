@@ -52,14 +52,18 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 		_n += 1
 		c[kind] += 1
 		var re: Array = BotHands.P["react"]
-		_see_at = now + notice(BotRng.range_f(&"debuff_react", [_n], float(re[0]), float(re[1])), _n, BotProfile.ANSWER_READ)
+		var react := BotRng.range_f(&"debuff_react", [_n], float(re[0]), float(re[1]))
+		var data := run.get(&"d") as BossDebuffData
+		_see_at = now + (react + BotHints.meet(boss, str(BossDebuffData.Kind.find_key(data.kind)), null, BotProfile.ANSWER_READ,
+			BossDebuffData.at(data.seconds, boss.difficulty_mode)) if BotHints.on() and data
+			else notice(react, _n, BotProfile.ANSWER_READ))
 		_tap = 0.0
 	if now < _see_at:
 		c["late_s"] += BotDecision.DT
 		return kind
 	if kind == "tether":
 		if not p.is_dashing() and p.dash.can_consume():
-			var away := p.global_position - boss.global_position
+			var away: Vector2 = run.call(&"way_out") if run.has_method(&"way_out") else p.global_position - boss.global_position  # 방패 우리(29)는 틈으로
 			var dir := away.normalized() if away.length_squared() > 1.0 else Vector2.DOWN
 			if p.request_dash(dir.rotated(deg_to_rad(BotRng.range_f(&"debuff_aim", [_n], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 				c["tether_dash"] += 1

@@ -72,6 +72,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	_press_index = -1
 	if skip_rect().grow(10.0).has_point(pos):
 		run.skip()
+		Feedback.ui()
 		skipped.emit()
 	return true
 

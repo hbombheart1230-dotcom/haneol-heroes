@@ -18,7 +18,7 @@ msgstr "Thunderfall"
 
 #: data/heroes/gwanggaeto.tres:display_name
 msgid "정복자의 일격"
-msgstr "Conqueror Slam"
+msgstr "Conqueror's Blow"
 
 #: data/heroes/gwanggaeto.tres:display_name
 msgid "광개토"
@@ -26,11 +26,11 @@ msgstr "Gwanggaeto"
 
 #: data/heroes/gwanggaeto.tres:tagline
 msgid "천둥의 정복자\n들어가서 터뜨린다"
-msgstr "Conqueror of Thunder\nCharges in, blows it apart"
+msgstr "Conqueror of Thunder\nBreaks the line from within"
 
 #: data/heroes/sejong.tres:display_name
 msgid "정음진"
-msgstr "Hangul Circle"
+msgstr "True Sounds"
 
 #: data/heroes/sejong.tres:display_name
 msgid "유성"
@@ -42,7 +42,7 @@ msgstr "Constellation"
 
 #: data/heroes/sejong.tres:display_name
 msgid "해시계 멈춤"
-msgstr "Sundial Halt"
+msgstr "Stilled Sundial"
 
 #: data/heroes/sejong.tres:display_name
 msgid "세종"
@@ -50,11 +50,11 @@ msgstr "Sejong"
 
 #: data/heroes/sejong.tres:tagline
 msgid "천문의 지배자\n문자와 별의 마법"
-msgstr "Master of the Heavens\nMagic of letters and stars"
+msgstr "Master of the Heavens\nArmed with letters and stars"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "풀벌레 부르기"
-msgstr "Call Insects"
+msgstr "Painted Swarm"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "발묵"
@@ -62,11 +62,11 @@ msgstr "Ink Bloom"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "화폭 펼치기"
-msgstr "Unroll Canvas"
+msgstr "Unfurl Scroll"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "매화 만개"
-msgstr "Plum Blossom"
+msgstr "Plum in Bloom"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "사임당"
@@ -74,7 +74,7 @@ msgstr "Shin Saimdang"
 
 #: data/heroes/shin_saimdang.tres:tagline
 msgid "수묵의 술사\n그림 속 생명을 깨운다"
-msgstr "Sorceress of Ink\nWakes life in her paintings"
+msgstr "Sorceress of Ink\nHer paintings come alive"
 
 #: data/heroes/yi_sun_sin.tres:display_name
 msgid "해룡참"
@@ -90,7 +90,7 @@ msgstr "Blade Gale"
 
 #: data/heroes/yi_sun_sin.tres:display_name
 msgid "울돌목"
-msgstr "Uldolmok"
+msgstr "Roaring Strait"
 
 #: data/heroes/yi_sun_sin.tres:display_name
 msgid "순신"
@@ -98,7 +98,7 @@ msgstr "Yi Sun-sin"
 
 #: data/heroes/yi_sun_sin.tres:tagline
 msgid "푸른 해류의 검\n빠르게 누비며 벤다"
-msgstr "Blade of the Blue Current\nSwift, weaving cuts"
+msgstr "Blade of the Blue Current\nSwift steps, swifter steel"
 
 #: data/heroes/levels/gwanggaeto_level_up.tres:title
 msgid "광개토 경지 오름"
@@ -138,7 +138,7 @@ msgstr "The land has its name back."
 
 #: data/heroes/lines/gwanggaeto.tres:lines
 msgid "여기서 멈출 내가 아니다"
-msgstr "I do not stop here."
+msgstr "This is not where I stop."
 
 #: data/heroes/lines/gwanggaeto.tres:lines
 msgid "벼락이여, 떨어져라!"
@@ -242,7 +242,7 @@ msgstr "A battle written together will long be told."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "그림과 글은 한 뿌리라, 함께 쓰고 그립시다."
-msgstr "Painting and letters share one root. Let us create."
+msgstr "Painting and writing share one root. Let us make one work."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "전하의 글자 위에 꽃을 얹겠나이다."
@@ -298,7 +298,7 @@ msgstr "I will guard others' records too."
 
 #: data/heroes/lines/sejong.tres:lines
 msgid "네 이름도 바로 적어 주마"
-msgstr "I'll set your name down rightly."
+msgstr "Even your name, I'll write down true."
 
 #: data/heroes/lines/sejong.tres:lines
 msgid "기록은 사라지지 않는다"
@@ -318,11 +318,11 @@ msgstr "My painting is in disarray."
 
 #: data/heroes/lines/shin_saimdang.tres:lines
 msgid "이 전장도 한 폭에 담자"
-msgstr "I'll capture this battle in one scroll."
+msgstr "This battle, too, belongs on my scroll."
 
 #: data/heroes/lines/shin_saimdang.tres:lines
 msgid "이 화폭에 너는 없다"
-msgstr "There is no place for you on my canvas."
+msgstr "You have no place on my scroll."
 
 #: data/heroes/lines/shin_saimdang.tres:lines
 msgid "그림이 숨을 되찾았다"

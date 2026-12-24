@@ -78,6 +78,7 @@ func _ready() -> void:
 		settings.changed.connect(_on_settings_changed)
 		settings.closed.connect(_on_settings_closed)
 		settings.opened.connect(func() -> void: settings.exit_mode = flow.exit_mode())
+		SettingsCover.attach(self)  # 패 고르는 중에 열어도 설정이 위에 보이게
 		settings.exit_confirmed.connect(func(mode: StringName) -> void: flow.exit(mode))
 	# 이전 판의 히트스톱·예고 공격 슬롯이 남지 않게 초기화.
 	GameTime.reset()
@@ -122,10 +123,8 @@ func _ready() -> void:
 ## 판이 나무에서 빠지면 판 밖 성장 배율(정적 HeroGrowth.run_damage_mult)도 되돌린다 — 다음 판은 begin_run에서 다시 정하지만,
 ## 그 사이 Main 없이 피해를 재는 시험이 앞 판의 배율(깬 전장 1개 = 1.08)을 물려받지 않게.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and coach_screen and coach_screen.is_open():
-		coach_screen.close()  # 조작 안내 화면이 열린 동안 뒤로 가기는 그것만 닫는다 (설정이 아래에 열려 멈춤이 안 풀리는 것을 막는다)
-	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and settings:
-		settings.back()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		BackKey.press(self)  # 맨 위 창부터 닫고, 없으면 설정
 	elif what == NOTIFICATION_APPLICATION_PAUSED and flow:
 		flow.app_paused()
 	elif what == NOTIFICATION_EXIT_TREE:

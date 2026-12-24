@@ -20,5 +20,9 @@ func start() -> void:
 	super.start()
 
 
+func not_found_text() -> String:
+	return "시험 기록에는 산 것이 없습니다"
+
+
 func _save(owned: bool, _checked: bool = false) -> void:
 	PurchaseLockTest.set_bought(owned)

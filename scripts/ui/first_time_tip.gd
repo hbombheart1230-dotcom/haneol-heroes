@@ -82,7 +82,20 @@ func is_showing() -> bool:
 	return current != null and _left > 0.0
 
 
+## 판이 끝났나 (Hud에 붙은 때만).
+func _run_over() -> bool:
+	var h := get_parent() as Hud
+	return h != null and h.state != null and not h.state.is_playing()
+
+
 func _process(delta: float) -> void:
+	if _run_over():  # 결과 판 제목 위에 띠가 멈춘 채 남지 않게 (쓰러질 무렵 뜬 안내, 12-24)
+		if current or not _queue.is_empty():
+			current = null
+			_left = 0.0
+			_queue.clear()
+			queue_redraw()
+		return
 	if get_tree().paused:
 		return
 	if BigBeatCueView.word_up():  # 필살 답 글과 겹치면 둘 다 안 읽힌다: 새로 안 띄우고, 뜬 것은 숨겼다가 이어서 (메인 12-24)

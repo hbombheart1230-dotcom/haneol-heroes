@@ -24,6 +24,7 @@ static func start(main: Node, state: GameState, player: Player) -> void:
 	if not beat:
 		return
 	var tree := main.get_tree()
+	BigMoment.fire(&"hero_down")  # 낮은 징 + 쿵 (예전엔 맞는 소리뿐, 기합 비명은 사용자가 끔)
 	GameTime.stop_world(tree, d.slow_time, d.slow_scale, 0.0, true, 0.0, &"hero_death")
 	_zoom(fb, d)
 	HurtVignette.spread_all(tree, d.slow_time, d.edge_ink)  # 화면 가장자리 먹 번짐 (장면 끝 박자 12-08)

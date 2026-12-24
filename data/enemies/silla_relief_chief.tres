@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/oshiwake.tres" id="fz_skill"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
@@ -27,7 +28,6 @@
 [ext_resource type="Resource" path="res://data/combat/frame_silla.tres" id="frame"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_fx.tres" id="fx_oshiwake"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_wall.tres" id="hv_osh_wall"]
 [sub_resource type="Resource" id="Track_cut"]
 script = ExtResource("track")
 lock = 0.42
@@ -207,7 +207,6 @@ track = SubResource("Track_spear")
 
 [sub_resource type="Resource" id="W_wall"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_osh_wall")
 kind = 0
 move_name = "방패벽"
 move_rank = 1
@@ -322,7 +321,6 @@ frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="Beat_gong_walls"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_osh_wall")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
@@ -357,6 +355,7 @@ big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 smarts_follow = SubResource("W_spear_read_follow")
 frenzy = ExtResource("frenzy")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

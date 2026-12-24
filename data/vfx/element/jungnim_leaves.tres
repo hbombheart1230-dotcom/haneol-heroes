@@ -9,6 +9,7 @@
 ; 밖에서 몸으로 휘어 모이고 잎 가루가 흩날림. 부채꼴·띠 기술은 획 없이 지금 그림 그대로 (판정 그대로).
 ; 색 = 먹 + 마른 갈색·황토 (#3A2E1E~#A88A5A) — 사임당 초충도 풀빛·보라·빨강 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe.tres" id="own_cut"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_leaves.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -124,6 +125,7 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")
+own_cut = ExtResource("own_cut")
 own_band_thrust = false
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)

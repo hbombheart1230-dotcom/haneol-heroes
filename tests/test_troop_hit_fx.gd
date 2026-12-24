@@ -26,7 +26,7 @@ func _layer() -> PaintFlashLayer:
 
 func test_data_default_with_painted_art() -> void:
 	var d := TroopHitData.get_default()
-	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art]:
+	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art, d.stroke_art]:
 		assert_object(t).is_not_null()
 	assert_bool(TroopHitData.enabled()).is_true()
 
@@ -65,6 +65,17 @@ func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 번짐 (별 심 없음)
 	assert_int(l.live_on(L.TOP)).is_equal(2)  # 먹 심 + 붓 호
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
+
+
+## 12-24 troops-29: 졸병 내려찍기는 초승달 없이 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만), 찌르기는 예전 초승달 그대로.
+func test_grunt_slam_has_no_arc() -> void:
+	var l := _layer()
+	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SLAM))
+	assert_int(l.live_on(L.TOP)).is_equal(1)  # 먹 심만
+	assert_int(l.live_on(L.FLOOR)).is_equal(1)
+	var l2 := _layer()  # 정예는 제 기술 그림이 있어 예전 그대로
+	TroopHitFx.play(l2, _enemy(EnemyAttackData.Kind.SLAM, func(e: Enemy) -> void: e.data.is_elite = true))
+	assert_int(l2.live_on(L.TOP)).is_equal(2)
 
 
 func test_heavy_sparks_and_commander_mark() -> void:

@@ -248,6 +248,37 @@ func test_pilsal_can_start_after_any_link() -> void:
 				d = d.follow_up
 
 
+## 비스듬한 띠 (29, 죽림공 낫 2연): 예고 네 귀퉁이 = 판정 끝, 앞에 선 영웅은 가까워도 멀어도 맞고, 두 타는 양옆에서 가운데 앞으로 엇갈린다.
+func test_tilted_band_matches_its_picture_and_hits_the_front() -> void:
+	var d: EnemyAttackData = null
+	for p: EnemyAttackData in (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).patterns:
+		var x := p
+		while x:
+			if d == null and x.band_tilt_deg != 0.0:
+				d = x
+			x = x.follow_up
+	assert_object(d).is_not_null()
+	assert_bool(d.swept()).is_true()
+	var a := EnemyAttack.new(d, 0.0)
+	a.aim_origin = Vector2.ZERO
+	a.aim_dir = Vector2.DOWN
+	for dist: float in [60.0, 110.0, 200.0]:
+		assert_bool(a.contains(Vector2(0, dist))).override_failure_message("%d px 앞" % dist).is_true()
+	var ax := d.long_axis(Vector2.ZERO, Vector2.DOWN)
+	var way := ((ax[1] as Vector2) - (ax[0] as Vector2)).normalized()
+	var n := way.orthogonal() * float(ax[2]) * 0.5
+	for e: Vector2 in [ax[0], ax[1]]:
+		for s: float in [-1.0, 1.0]:
+			var corner := e + n * s
+			var mid := ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
+			assert_bool(a.contains(corner.lerp(mid, 0.02))).is_true()
+			assert_bool(a.contains(corner.lerp(mid, -0.02))).is_false()
+	assert_float(way.dot(Vector2.DOWN)).is_greater(0.0)  # 몸 옆에서 앞으로
+	assert_float(d.band_tilt_deg).is_equal(d.follow_up.band_tilt_deg)
+	assert_int(d.follow_up.sweep_side).is_equal(-d.sweep_side)  # 둘째는 반대쪽에서
+	assert_float(way.dot(HeroBlow.blade_dir(Vector2.DOWN, d.sweep_side))).is_greater(0.0)
+
+
 ## 되갚을 기회는 이어치기의 마지막 타에만 (12-24 사용자 승인): 앞의 타를 받아쳐 끊지 못한다. 홑 공격의 신호는 그대로.
 func test_counter_cue_only_on_the_last_link() -> void:
 	for d: EnemyAttackData in [_named(OSHIWAKE, "칼 베기"), _named(OIDANG, "앞발 후려치기")]:

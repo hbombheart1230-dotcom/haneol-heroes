@@ -4,27 +4,33 @@ extends RefCounted
 ## 중간 우두머리 물결은 마름모, 우두머리 물결은 겹고리. 내닫기 충전 표시와 같은 그림·색 (InkUiStyle).
 
 
-## center_x = 줄 가운데, flash = 방금 끝낸 물결 번짐 (1 → 0), time = 숨 쉬는 박자용 초.
+## view_w = 화면 폭 (좁으면 이름표가 왼쪽 체력 띠를, 점이 오른쪽 톱니를 덮지 않게 줄을 옮기고 좁힌다, 0 = 안 봄). center_x = 줄 가운데, flash = 방금 끝낸 물결 번짐 (1 → 0), time = 숨 쉬는 박자용 초.
 static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Array, number: int, center_x: float,
-		flash: float, flash_at: int, time: float) -> void:
+		flash: float, flash_at: int, time: float, view_w: float = 0.0) -> void:
 	var n := mini(kinds.size(), states.size())
 	if n <= 0:
 		return
 	var st := InkUiStyle.default()
 	var gap := minf(st.wave_spacing, st.wave_max_width / maxf(n - 1, 1))
-	var scale := minf(1.0, gap / st.wave_spacing * 1.15)  # 많으면 점도 줄여 그린다
+	var label := Loc.t("물결 %d/%d") % [number, n]
+	if FoeHunt.on():  # 적장 사냥: 끝이 없으니 몇째 칸인지만
+		label = Loc.t("적장 %d") % (FoeHunt.stage_index + 1)
 	var x0 := center_x - gap * (n - 1) * 0.5
+	var lw := UiStyle.BODY_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, st.wave_label_size).x
+	var lx := x0 - st.wave_radius - 85.0 - lw * 0.5  # 이름표 왼쪽 끝
+	if view_w > 0.0 and lx < HeroBadge.RIGHT + 8.0:
+		lx = HeroBadge.RIGHT + 8.0
+		x0 = maxf(x0, lx + lw + st.wave_radius * st.wave_current_scale + 8.0)
+		gap = minf(gap, (view_w - 116.0 - x0) / maxf(n - 1, 1))  # 116 = 톱니 자리 + 우두머리 점 반지름
+	var scale := minf(1.0, gap / st.wave_spacing * 1.15)  # 많으면 점도 줄여 그린다
 	var y := st.wave_row_y
 	for i in n:
 		_dot(c, Vector2(x0 + gap * i, y), kinds[i], states[i], st, scale, time)
 	if flash > 0.0 and flash_at >= 0 and flash_at < n:  # 방금 끝낸/시작한 점에서 금빛 고리가 번진다
 		var k := 1.0 - flash
 		InkPaint.ring(c, Vector2(x0 + gap * flash_at, y), st.wave_radius * scale * (1.0 + 1.4 * k), Color(st.pip_gold, flash * 0.9))
-	var label := Loc.t("물결 %d/%d") % [number, n]
-	if FoeHunt.on():  # 적장 사냥: 끝이 없으니 몇째 칸인지만
-		label = Loc.t("적장 %d") % (FoeHunt.stage_index + 1)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x0 - st.wave_radius - 160.0, y + 7), label, st.wave_label_size,
-		Color(UiStyle.PAPER, 0.92), 150.0, Color(0, 0, 0, 0.85), 5)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(lx, y + 7), label, st.wave_label_size,
+		Color(UiStyle.PAPER, 0.92), -1.0, Color(0, 0, 0, 0.85), 5)
 
 
 static func _dot(c: CanvasItem, at: Vector2, kind: int, state: int, st: InkUiStyle, scale: float, time: float) -> void:

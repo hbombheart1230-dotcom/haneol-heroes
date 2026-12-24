@@ -10,6 +10,7 @@ extends RefCounted
 const DATA := preload("res://data/combat/boss_break.tres")
 ## 떨쳐낸 수 (시험·시뮬 기록).
 const COUNT := &"boss_shakes"
+const FELT := &"boss_shake_felt"  # 마지막으로 흔들림·소리를 낸 판 시각
 ## 몸 위에 있는 고리·풀벌레를 처음 본 시각 ([우두머리 id, 것 id] → 판 시각): shake_delay를 재려고. 우두머리마다 따로 (여럿이면 서로 안 지움).
 static var _seen: Dictionary = {}
 
@@ -77,4 +78,14 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 	if e.reaction and e.sprite:  # 짧은 떨쳐내기 몸짓 (맞은 몸짓 한 박자)
 		e.reaction.anim_left = minf(e.reaction.data.hit_anim_time, 0.25)
 		EnemySprite.start_hit(e)
-	Feedback.poise_broken(at, false)  # 먹 튐
+	if _feel_due(e, now, d.shake_feel_gap):
+		Feedback.poise_broken(at, false)
+
+
+## 이번 털기에 흔들림·소리·진동을 낼 때인가: 대장마다 gap초에 한 번 (정음진마다 1.08초 간격으로 한 판 60번 흔들렸다, 12-24). 규칙은 매번 그대로.
+static func _feel_due(e: Enemy, now: float, gap: float) -> bool:
+	var last := float(e.get_meta(FELT, -INF))
+	if gap > 0.0 and now >= last and now - last < gap:
+		return false
+	e.set_meta(FELT, now)
+	return true

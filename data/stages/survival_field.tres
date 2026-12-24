@@ -36,6 +36,7 @@ formations = PackedStringArray("res://data/formations/chochungdo_hopper_swarm.tr
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 id = &"survival_field"
 year_label = ""
 title = "끝없는 싸움"

@@ -48,13 +48,15 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 		st["y"] = base + font.get_descent(px) + gap_after
 	if parts.size() > 1:  # "기술 · 강화 이름": 기술 이름은 본문 글꼴, 강화 이름만 붓글씨
 		add.call(Role.SKILL, parts[0] + ("  ·  %s" % Loc.t(u.style_tag) if u.style_tag != "" else ""), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, c.row_gap)
-	for line in UpgradeCards.wrap_lines(UiStyle.TITLE_FONT, parts[-1], c.name_px, w - 20.0, 2):
-		add.call(Role.NAME, line, UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, c.row_gap)
+	var nm := UpgradeCards.wrap_fit(UiStyle.TITLE_FONT, parts[-1], c.name_px, w - 20.0, 2)
+	for line: String in nm[0]:
+		add.call(Role.NAME, line, UiStyle.TITLE_FONT, nm[1], UiStyle.GOLD, c.row_gap)
 	st["y"] += c.block_gap
 	var vals := c.values_of(u)
 	if vals.is_empty():
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, desc_lines()):
-			add.call(Role.DESC, line, UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, c.row_gap)
+		var ds := UpgradeCards.wrap_fit(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, desc_lines())
+		for line: String in ds[0]:
+			add.call(Role.DESC, line, UiStyle.BODY_FONT, ds[1], UiStyle.PAPER, c.row_gap)
 	for v in vals:  # 값 이름은 작게, "지금 → 뒤"는 크게 금색
 		add.call(Role.LABEL, v["label"], UiStyle.BODY_FONT, c.value_label_px, UiStyle.PAPER, c.row_gap)
 		var both: String = v["text"] if v.has("text") else "%s → %s" % [v["from"], v["to"]]  # 판정 크기는 비율 한 줄
@@ -65,8 +67,9 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 			add.call(Role.VALUE, String(v["from"]), UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.row_gap)
 			add.call(Role.VALUE, "→ %s" % v["to"], UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.value_gap)
 	for hint in c.hints_of(u):  # 고르기 전 미리 보기 (12-08 카드 개편 '나')
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, hint_lines()):
-			add.call(Role.HINT, line, UiStyle.BODY_FONT, c.value_label_px, HINT_COLOR, c.row_gap)
+		var hs := UpgradeCards.wrap_fit(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, hint_lines())
+		for line: String in hs[0]:
+			add.call(Role.HINT, line, UiStyle.BODY_FONT, hs[1], HINT_COLOR, c.row_gap)
 	var lv := c.level_text(u)
 	if lv != "":
 		var have := int(c.stacks.get(u.id, 0))

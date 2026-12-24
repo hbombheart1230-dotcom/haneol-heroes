@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 구루시마 뱃칼의 물살 (29 시안): 장부의 '깊은 바다 초록 + 흰 거품'. 젖은 갑판(sea_palette)은 청록이라 순신의 파랑과 가까워 따로 둔다.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.95, 0.99, 0.96, 1)
+core = Color(0.45, 0.76, 0.62, 1)
+body = Color(0.09, 0.42, 0.32, 1)
+deep = Color(0.04, 0.22, 0.17, 1)
+ink = Color(0.02, 0.08, 0.06, 1)

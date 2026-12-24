@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 	var fb := Feedback.instance
 	if age < hush_at and age >= _next_roll and fb and d.roll != &"":
 		var k := age / maxf(hush_at, 0.01)
-		fb.play(d.roll, 0.0, lerpf(d.roll_pitch.x, d.roll_pitch.y, k))
+		fb.play_db(d.roll, 4.0, lerpf(d.roll_pitch.x, d.roll_pitch.y, k))
 		_next_roll = age + lerpf(d.roll_gap.x, d.roll_gap.y, k * k)
 	if age >= hush_at and not _hushed:
 		_hushed = true
@@ -120,7 +120,7 @@ func _boom() -> void:
 	_boomed = true
 	var fb := Feedback.instance
 	if fb and d.boom != &"":
-		fb.play(d.boom, 0.0, d.boom_pitch)
+		fb.play_db(d.boom, 6.0, d.boom_pitch)
 
 
 func _exit_tree() -> void:

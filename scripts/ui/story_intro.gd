@@ -9,6 +9,8 @@ signal finished
 
 var timeline: IntroTimeline
 var t: float = 0.0
+## 마지막으로 연 이야기를 "건너뛰기"로 끝냈나 (끝까지 본 것·장면마다 넘긴 것은 거짓). StartFlow가 읽는다.
+var skipped := false
 var _press_index: int = -1
 var _press_on_skip := false
 
@@ -30,6 +32,7 @@ func open(d: IntroData = null) -> void:
 		durs.append(s.duration)
 	timeline = IntroTimeline.new(durs, data.fade)
 	t = 0.0
+	skipped = false
 	_press_index = -1
 	show()
 	if data.music and Feedback.instance:
@@ -76,7 +79,9 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	if index != _press_index:
 		return
 	_press_index = -1
+	Feedback.ui()
 	if skip_rect().grow(16.0).has_point(pos):
+		skipped = true
 		finish()
 	else:
 		t = timeline.skip_target(t)
@@ -116,6 +121,8 @@ func _write_line(line: String, center_x: float, baseline: float, progress: float
 	var count := line.length()
 	var total := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, LINE_PX).x
 	var x := center_x - total * 0.5
+	if UiProbe.on:
+		UiProbe.text(self, font, Vector2(x, baseline), line, LINE_PX, -1.0)
 	var reveal := progress * count
 	for j in count:
 		var ch := line.substr(j, 1)
@@ -188,7 +195,7 @@ func _draw() -> void:
 		_gradient(0.0, art_h * (0.24 if s.fit_width else 0.3), 0.7 if s.fit_width else 0.6, 0.0, vp.x)
 	if s.caption != "":
 		var ca := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, cap_y), s.caption, 64, Color(UiStyle.GOLD, ca), vp.x, Color(0, 0, 0, 0.9), 9)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, cap_y), s.caption, UiStyle.fit_px(UiStyle.TITLE_FONT, s.caption, 64, vp.x - 200.0, 40), Color(UiStyle.GOLD, ca), vp.x, Color(0, 0, 0, 0.9), 9)
 		UiStyle.gold_rule(self, Vector2(vp.x * 0.5, cap_y + 26.0), vp.x * 0.22 * ca, ca)
 	if i == 0 and data.heading != "":  # 첫 장면: 어떤 이야기인지 (영웅 이야기와 갈리게)
 		var ha := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)

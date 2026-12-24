@@ -27,7 +27,7 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	var host := e.get_parent()
 	if host == null:
 		return null
-	var f: SlipField = Whiteout.new() if b.kind == BossDebuffData.Kind.BLIND else VenomGrass.new() if b.kind == BossDebuffData.Kind.GRASS else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
+	var f: SlipField = (PowderSmoke.new() if b.dash_clear_px > 0.0 else Whiteout.new()) if b.kind == BossDebuffData.Kind.BLIND else VenomGrass.new() if b.kind == BossDebuffData.Kind.GRASS else HoneyPool.new() if b.kind == BossDebuffData.Kind.STICKY else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
 	f.boss = e
 	f.data = b
 	f.player = MetaRef.valid(e.target) as Player
@@ -41,6 +41,8 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	f.global_position = from
 	var sp := host as EnemySpawner
 	f.settle(sp.walk_area if sp else PackedVector2Array())
+	if b.kind != BossDebuffData.Kind.GRASS and not GameTime.clock.is_valid():
+		SoundSlots.play_key(SoundSlots.FLOOR_SNOW if b.kind == BossDebuffData.Kind.BLIND else SoundSlots.FLOOR_WET)
 	return f
 
 
