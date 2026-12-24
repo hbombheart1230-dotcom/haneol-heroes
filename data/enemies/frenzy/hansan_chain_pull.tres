@@ -16,6 +16,7 @@ damage = 10
 cooldown = 3.0
 recovery = 0.6
 pull_distance = 220.0
+bind_sound = true
 pull_time = 0.3
 draw_name = "쇠사슬 끌기"
 draw_tags = PackedStringArray("control", "pull")

@@ -69,7 +69,7 @@ static func _beat(list: Array) -> float:
 
 ## 기대: 본디 × 맞추기 × 단계 (같은 계산 길이 아니라 단계를 바로 건 목록).
 static func _want(d: EnemyData, level: String) -> EnemyData:
-	return BossSpeed.with_speed(BossSpeed.with_speed(d, BossSpeed.tune_of(d)), _level(level), {}, true)
+	return BossSpeed.with_speed(BossSpeed.with_speed(d, BossSpeed.tune_of(d), {}, false, true), _level(level), {}, true)
 
 
 func _spawn(d: EnemyData) -> Enemy:

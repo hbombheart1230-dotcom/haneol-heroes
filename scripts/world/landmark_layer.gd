@@ -16,6 +16,6 @@ func _draw() -> void:
 		if l == null or l.texture == null:
 			continue
 		var r := l.rect()
-		if l.shadow > 0.0:
+		if l.shadow > 0.0 and not PropShadow.draw(self, l.texture, r, l.shadow):
 			InkPaint.stain(self, l.position + Vector2(0, -4), r.size.x * 0.42, Color(Ink.INK, 0.18 * l.shadow), 0.4)  # 먹 번짐 그림자 (12-20)
 		draw_texture_rect(l.texture, r, false)

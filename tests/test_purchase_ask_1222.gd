@@ -84,7 +84,7 @@ func test_expedition_ready_has_no_condition_and_stays_after_buying() -> void:
 
 
 func test_difficulty_not_ready_closes_after_buying_and_says_what_to_win() -> void:
-	var sel := _screen()
+	var sel := _screen({"sejong": PackedStringArray(["gyeongbokgung_1433"])})  # 다른 영웅으로는 이겨 본 사람 (한 번도 못 이긴 사람은 조건 한 줄만, 사용자 12-24)
 	sel.press(-4)
 	assert_str(sel.purchase_panel.condition).contains("보통으로 이기면")
 	_buy(sel)

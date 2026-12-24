@@ -62,7 +62,7 @@ func test_cycle_form_move_halt_aim_reload() -> void:
 ## 경복궁만 4물결 2번 (0.4.3 사용자 결정: 둥근 진 셋이면 세종·광개토가 4물결에서 짐).
 const WAVE4 := {"gyeongbokgung_1433": 2}
 ## 5·6물결 대형: 만주만 둘씩 (사용자 2026-12-01: 만주 마지막 구역이 너무 쉬움 — 원거리 대형이 없었다, 수치 그대로 짜임으로).
-const LATE := {"manchuria_395": [2, 2], "chochungdo": [0, 2]}  # 초충도 6물결: 방아깨비 무리 둘 (굴려 막기가 지킬 몫, 2026-12-01)
+const LATE := {"hansan_1592": [1, 2], "manchuria_395": [2, 2], "gyeongbokgung_1433": [2, 3], "chochungdo": [1, 2]}  # 12-24 사용자 승인: 마지막 두 물결에도 대형 (첫 전장은 하나·둘, 뒤 전장은 둘·셋). 초충도 6물결: 방아깨비 무리 둘 (굴려 막기가 지킬 몫, 2026-12-01)
 
 
 func test_every_stage_queues_formations_1_2_0_3() -> void:
@@ -87,7 +87,7 @@ func test_every_stage_queues_formations_1_2_0_3() -> void:
 		r1._start(0)
 		assert_bool(r1._queue[-1] is FormationData).override_failure_message(id).is_true()
 		assert_array(per.slice(0, 4)).override_failure_message(id).is_equal([1, 2, 0, WAVE4.get(id, 3)])
-		assert_array(per.slice(4)).override_failure_message(id).is_equal(LATE.get(id, [0, 0]))  # 5·6물결: 만주만 대형 둘씩
+		assert_array(per.slice(4)).override_failure_message(id).is_equal(LATE.get(id, [0, 0]))  # 5·6물결
 
 
 func test_hansan_wave2_queues_gunner_lines() -> void:

@@ -44,6 +44,8 @@ var _frame_at := -INF
 var _live_frame := -INF
 ## 손가락 기록 (시험판만, TouchLog.attach가 넣는다).
 var touch_log: TouchLog
+## 적을 찍어 겨눔 고르기 (세종·사임당).
+var tap_target := TapTarget.new()
 ## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
 var pause_log := PauseTouchLog.new()
 ## 멈춘 동안의 기록을 넣는 중 (그 뗌은 튕김으로 읽지 않는다: 멈춘 동안 옮긴 손이 한 번에 뛴 것처럼 보인다).
@@ -123,6 +125,7 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 		return false
 	if gestures_enabled and skill_caster:
 		skill_caster.gesture_down(index, pos, time)
+		tap_target.down(player, raw, touch_unit, time)
 	return true
 
 
@@ -181,6 +184,12 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 		dash_note = "모으기 놓음 (손 떼기는 늘 발동)"
 	if flick == Vector2.ZERO and not charging:
 		_note_check()
+	var picks := skill_caster != null and flick == Vector2.ZERO and not charging and not _replaying and SkillGesture.pending(skill_caster, index)
+	if picks:
+		if tap_target.tapped(player, time) and touch_log:
+			touch_log.note_pick(pos * touch_unit, time, tap_target.note)
+	else:
+		tap_target.lifted(pos, time)
 	if skill_caster:
 		if charging:
 			skill_caster.gesture_up(index, time)

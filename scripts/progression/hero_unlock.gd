@@ -116,6 +116,14 @@ static func call_line(hero: HeroData) -> String:
 	return Loc.t(rules().call_format).format({"hero": Loc.t(hero.display_name) + Josa.reul(hero.display_name)})
 
 
+## 전장 고르기 안내 줄: 새로 열렸는데 아직 영웅 고르기에서 못 본 영웅이 있으면 어디서 만나는지. 없으면 "".
+static func waiting_line(heroes: Array) -> String:
+	var h := _by_id(heroes, StringName(GameSettings.hero_unlock_pending))
+	if h == null or GameSettings.hero_unlock_seen.has(String(h.id)):
+		return ""
+	return Loc.t("새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요").format({"hero": Loc.t(h.display_name)})
+
+
 ## 영웅 고르기에서 열림 연출을 아직 안 본, 열린 영웅 (순서 첫 영웅은 빼고). 없으면 &"".
 static func pending_reveal(heroes: Array) -> StringName:
 	var p := GameSettings.hero_unlock_pending

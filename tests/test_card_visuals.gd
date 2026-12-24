@@ -37,7 +37,7 @@ func test_meteor_shower_lands_one_after_another() -> void:
 	assert_bool(run.tick(m.extra_stagger * 3.0)).is_true()  # 나머지
 
 
-## 느려짐 표시는 남은 시간 비율을 안다 (호가 줄어듦).
+## 느려짐은 남은 시간 비율을 안다 (발밑 표시는 12-24에 뺐다).
 func test_slow_remembers_its_total_time() -> void:
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	add_child(auto_free(e))
@@ -47,4 +47,3 @@ func test_slow_remembers_its_total_time() -> void:
 	assert_float(total).is_greater(0.0)
 	e._physics_process(total * 0.5)
 	assert_float(e._slow_left / e._slow_total).is_equal_approx(0.5, 0.05)
-	assert_float(Enemy.ai_data().slow_mark_scale).is_greater(1.0)

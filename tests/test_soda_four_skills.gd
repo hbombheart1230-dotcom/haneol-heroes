@@ -95,35 +95,16 @@ func test_frame_without_waki_traps() -> void:
 			assert_float(absf(line - mk)).is_greater_equal(0.05)
 
 
-func _waves(r: Resource, out: Array, seen: Dictionary) -> void:
-	if r == null or seen.has(r):
-		return
-	seen[r] = true
-	if r is WaveData:
-		out.append(r)
-	for pr in r.get_property_list():
-		if pr["usage"] & PROPERTY_USAGE_STORAGE:
-			var v: Variant = r.get(pr["name"])
-			if v is Resource and not (v is EnemyData):
-				_waves(v, out, seen)
-			elif v is Array:
-				for x in v:
-					if x is Resource and not (x is EnemyData):
-						_waves(x, out, seen)
-
-
 ## 광폭 중장 = 모래바람 무사 (장판으로 메움), 등장 = 쇠뇌수 — 낭인은 부르지 않음.
 func test_frenzy_mid_is_the_sand() -> void:
-	var f := _d().boss_feel.frame
-	var ws: Array = []
-	_waves(load("res://data/stages/tsushima_1419.tres"), ws, {})
-	var found := false
-	for w: WaveData in ws:
-		if w.elite_group.size() > f.calls.frenzy_mid_slot:
-			assert_str(String(w.elite_group[f.calls.frenzy_mid_slot].id)).is_equal("tsushima_sand")
-			assert_str(String(w.elite_group[f.calls.entrance_mid_slot].id)).is_equal("tsushima_crossbow")
-			found = true
-	assert_bool(found).is_true()
+	var c := _d().boss_feel.frame.calls
+	var st := load("res://data/stages/tsushima_1419.tres") as StageTheme
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.elite_data = st.elite
+	sp.set_waves(st.waves)
+	var pool := BossFrenzyRoar.mid_pool(sp)  # 게임이 고르는 무리 (정예를 뺀 중장, 12-24 — 예전 시험은 정예를 넣은 무리에서 세어 틀린 번호가 통과했다)
+	assert_str(String(pool[c.frenzy_mid_slot].id)).is_equal("tsushima_sand")
+	assert_str(String(pool[c.entrance_mid_slot].id)).is_equal("tsushima_crossbow")
 
 
 func test_draw_pool_by_mode() -> void:

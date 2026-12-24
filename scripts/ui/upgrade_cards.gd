@@ -51,7 +51,7 @@ var _press_card := -1
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 
@@ -175,7 +175,19 @@ static func wrap_lines(font: Font, text: String, px: int, width: float, lines: i
 			cur = next
 	if cur != "":
 		out.append(cur)
+	if UiProbe.on and out.size() > lines:
+		UiProbe.cut(text)
 	return out.slice(0, lines)
+
+
+## 글을 빠뜨리지 않고 lines줄 안에 넣는다: 넘치면 글씨를 min_px까지 줄이고, 그래도 넘치면 줄을 더 쓴다 (패는 needed_height로 길어진다).
+## 돌려줌: [줄들, 글씨 크기].
+static func wrap_fit(font: Font, text: String, px: int, width: float, lines: int, min_px: int = 17) -> Array:
+	for p in range(px, mini(min_px, px) - 1, -1):
+		var got := wrap_lines(font, text, p, width, 99)
+		if got.size() <= lines and not Array(got).any(func(l: String) -> bool: return font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width):
+			return [got, p]
+	return [wrap_lines(font, text, mini(min_px, px), width, 99), mini(min_px, px)]
 
 
 func _draw() -> void:
@@ -253,9 +265,10 @@ func _draw_card(i: int, k: float) -> void:
 	var br := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, band_height))
 	UpgradeCardFrame.draw_band(self, br, CardTierData.get_default().band_grey, 0.95 * k)  # 종류 띠: 옅은 회색, 글만 종류 색
 	var word_col: Color = UiStyle.GOLD if major else (band[1] as Color).lightened(0.35)
-	var bpx := fit_px(band[0], br.size.x, band_px)
+	var bw := br.size.x - (BranchShowData.get_default().stamp_r * 2.0 + 10.0 if Loc.english and major and u.form_of != &"" else 0.0)  # 영어: '형' 도장 왼쪽까지만
+	var bpx := fit_px(band[0], bw, band_px)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(br.position.x, br.position.y + band_height * 0.5 + bpx * 0.36),
-		band[0], bpx, Color(word_col, k), br.size.x, Color(UiStyle.INK, 0.85 * k), 6)
+		band[0], bpx, Color(word_col, k), bw, Color(UiStyle.INK, 0.85 * k), 6)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
 	var c := ir.get_center()
 	var s := ir.size.x

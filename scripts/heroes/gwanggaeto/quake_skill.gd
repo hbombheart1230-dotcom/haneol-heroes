@@ -275,7 +275,8 @@ class LandRun extends SkillRun:
 				cancelled = true
 				return true
 			after = skill._strike_now(ctx)
-		after.tick(0.0)  # 착지 프레임은 시작만 (여진 시계가 한 프레임 앞서지 않게)
+			delta = 0.0  # 착지 프레임은 시작만 (여진 시계가 한 프레임 앞서지 않게)
+		after.tick(delta)  # 늘 0을 넣어 여진이 영영 안 오던 것 (12-07부터, 12-24 고침)
 		hits = after.hits
 		finished = after.finished
 		return finished

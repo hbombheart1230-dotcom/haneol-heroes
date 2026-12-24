@@ -35,7 +35,16 @@ func test_shapes_and_rules() -> void:
 	var cut: EnemyAttackData = n["칼 베기"]
 	var trap: EnemyAttackData = n["사냥 덫"]
 	var leap: EnemyAttackData = n["사냥 도약"]
-	assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	# 12-24: 부채꼴 대신 칼이 지나가는 띠, 피하면 가로 쓸기 → 덮치기 (맞으면 거기서 끝), 끝에 큰 빈틈
+	assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.THRUST))
+	assert_bool(cut.swept()).is_false()
+	assert_bool(cut.follow_up.swept()).is_true()
+	assert_bool(cut.follow_up.follow_up.leap).is_true()
+	for c: EnemyAttackData in [cut, cut.follow_up, trap]:
+		assert_bool(c.follow_if_evaded).is_true()
+		assert_float(c.follow_up.windup).is_greater_equal(0.8)
+	assert_float(cut.follow_up.follow_up.recovery).is_greater_equal(1.5)
+	assert_float(cut.track.lock).is_greater_equal(0.4)
 	assert_bool(cut.counter_cue).is_true()
 	assert_bool(cut.momentum_big).is_true()  # 그로기 경로
 	assert_int(int(trap.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))  # 12-14 '앞으로 달리기 많아': 몸은 제자리, 영웅 둘레에 덫
@@ -81,7 +90,7 @@ func test_frame_without_waki_traps() -> void:
 	assert_str(f.calls.resource_path).is_equal("res://data/combat/limanju_calls.tres")
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("fg_soldier")
 	assert_str(String(f.calls.melee_mix.id)).is_equal("fg_shieldman")
-	assert_int(f.calls.entrance_mid_slot).is_equal(0)
+	assert_bool(f.calls.entrance_elite).is_true()  # 기병 (12-24, test_mid_call_order)
 	assert_int(f.calls.melee_cap).is_equal(16)
 	assert_int(f.read_level).is_equal(1)
 	var marks: Array[float] = [f.frenzy_at, f.calls.entrance_hp]
@@ -114,7 +123,16 @@ func test_leap_lands_into_round_cut() -> void:
 	assert_float(spin.radius).is_greater(leap.radius)  # 도약 자리보다 넓게 — 착지 자리 옆에 서 있으면 맞음
 	assert_float(maxf(leap.recovery, leap.follow_gap)).is_between(0.3, 0.7)
 	assert_float(spin.windup).is_greater_equal(UnframedBoss.min_windup(_d(), spin))
-	assert_float(spin.windup).is_less_equal(0.6)
+	assert_float(spin.windup).is_between(0.8, 0.9)  # 12-24: 모든 예고 0.8초 이상 (0.5초였다)
 	assert_float(spin.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(spin)).is_false()
 	assert_float(spin.recovery).is_greater_equal(1.0)  # 빈틈은 베기 뒤
+
+
+## 덫 이어치기 뒤에 덫만 되풀이되지 않는다: 다음 고르기는 칼 베기나 사냥 도약 (12-24: 덮치기를 칼질로 세어 칼 베기가 안 나오던 것).
+func test_cut_can_follow_the_trap_chain() -> void:
+	var d := _d()
+	for list: Array in [d.patterns, d.phases[0].patterns, d.phases[1].patterns]:
+		var trap: EnemyAttackData = list.filter(func(a: EnemyAttackData) -> bool: return a.move_name == "사냥 덫")[0]
+		for roll: float in [0.0, 0.3, 0.6, 0.99]:
+			assert_str(BossPatternPicker.pick(list, BossPatternPicker.shape_of(trap.follow_up), 150.0, roll).move_name).is_not_equal("사냥 덫")

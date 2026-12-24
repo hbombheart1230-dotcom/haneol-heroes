@@ -11,6 +11,7 @@ max_hp = 1200
 xp = 0
 move_speed = 0.0
 contact_damage = 0
+death_hold = 0.6
 body_radius = 20.0
 color = Color(0.75, 0.2, 0.25, 1)
 sprite_sheet = ExtResource("3_sheet")

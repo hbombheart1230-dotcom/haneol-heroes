@@ -33,8 +33,14 @@ extends SkillDef
 @export var glyph_hit_radius: float = 30.0
 ## 0보다 크면 이 영웅의 글자 고리가 한꺼번에 이만큼까지 (넘으면 오래된 것부터 지움): 4타가 연타 끝마다 나와도 겹쳐 쌓이지 않게.
 @export var max_rings: int = 0
+## 켜면 고리가 겹치지 않는다 (GlyphSingle, 사용자 12-24): 걸린 적에게 또 쓰면 있던 고리를 잇고, 가까운 앞 고리는 스러지고, 한 적은 한 고리에만.
+@export var single: bool = false
+@export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("붓 글자 줄 (28)")
+## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
+@export var letters: SjLetterData
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -100,16 +106,34 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		for en in ctx.enemies_in_radius(center, radius):
 			if en != foe:
 				ComboSteps.push_out(en, center, launch_px, 0.0)
+	if single and ctx.player.is_inside_tree():
+		var old := GlyphSingle.same(GlyphSingle.live(ctx.player.get_tree()), self, follow, center)
+		if old:
+			GlyphSingle.renew(old, self, ctx)
+			return _opened(ctx, center)
+	var gone: Array[OrbitGlyphs] = []
 	if max_rings > 0:
-		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
+		gone = _trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	var inner := _ring(ctx, radius, spin, center, follow)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
-		_ring(ctx, outer_radius, -spin * 0.75, center, follow).hit_core = false
+		var wide := _ring(ctx, outer_radius, -spin * 0.75, center, follow)
+		wide.hit_core = false
+		wide.outer = true
+		wide.partner = inner
+		inner.partner = wide
 	echo_rings(ctx, inner, center, follow)
+	if single:
+		for x in gone:
+			GlyphSingle.inherit(inner, x)
+		GlyphSingle.settle(inner)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
+	return _opened(ctx, center)
+
+
+func _opened(ctx: SkillContext, center: Vector2) -> SkillRun:
 	# 펼치는 순간 고리 안 적 수를 맞은 수로 알린다 (예전 0 → 4타가 헛친 흔들림 0.12·국악 강조음 없음).
 	# 피해는 그대로 고리 긁기가 넣는다 (첫 긁기는 같은 순간, 진동 30ms는 SkillDef.first_tick_buzz).
 	var caught := ctx.enemies_in_radius(center, maxf(radius, outer_radius)).size()
@@ -140,6 +164,7 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	o.glyph_scale = glyph_scale
 	o.write_sfx = write_sfx if turn > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
 	o.write_pitch_step = write_pitch_step
+	o.band_look = letters
 	o.glyph_radius = glyph_hit_radius
 	o.boss_soft = boss_soft
 	o.stroke_write = stroke_write
@@ -152,6 +177,9 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	if band_gap > 0.0 and is_equal_approx(r, radius):  # 띠의 판정 줄 (판정은 radius·글자 수 그대로)
 		_band_row(o, glyphs, 0.0, 0)
 		o.row_line = band_line
+	o.single = single
+	o.pair_free = pair_free
+	o.born = GlyphSingle.next_born()
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o
@@ -192,8 +220,15 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.bloom_rest = bloom_rest
 		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
 		o.bloom_boost = bloom_boost
-		o.set("_age", -echo_delay * (k + 1))  # 가운데 고리 뒤에 차례로 써진다
+		var late := echo_delay * (k + 1) * (letters.band_quick if letters else 1.0)
+		o.set("_age", -late)  # 가운데 고리 뒤에 차례로 써진다
 		ctx.add_to_world(o, at)
+		o.band_look = letters
+		o.hit_interval = hit_interval
+		o.row = k + 1
+		o.rows = n + 1
+		o.row_late = late
+		inner.rows = n + 1
 		inner.echoes.append(o)
 	return n
 
@@ -248,17 +283,23 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 
 
 ## 이 영웅의 글자 고리를 keep개만 남기고 오래된 것부터 지운다 (4타마다 고리가 겹쳐 쌓이지 않게).
-func _trim(ctx: SkillContext, keep: int) -> void:
-	if ctx.player == null or not ctx.player.is_inside_tree():
-		return
+## single이면 스러지게 하고, 지운 고리를 돌려준다 (친 때를 새 고리가 잇게).
+func _trim(ctx: SkillContext, keep: int) -> Array[OrbitGlyphs]:
 	var mine: Array[OrbitGlyphs] = []
+	if ctx.player == null or not ctx.player.is_inside_tree():
+		return mine
 	for n in ctx.player.get_tree().get_nodes_in_group(OrbitGlyphs.GROUP):
 		var o := MetaRef.valid(n) as OrbitGlyphs
-		if o and o.owner_node == ctx.player and not o.is_queued_for_deletion():
+		if o and o.owner_node == ctx.player and not o.fading and not o.is_queued_for_deletion():
 			mine.append(o)
 	mine.sort_custom(func(x: OrbitGlyphs, y: OrbitGlyphs) -> bool: return x.age() > y.age())
-	for i in maxi(mine.size() - maxi(keep, 0), 0):
-		mine[i].end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)
+	mine.resize(maxi(mine.size() - maxi(keep, 0), 0))
+	for o in mine:
+		if single:
+			o.fade_out(GlyphSingle.FADE)
+			continue
+		o.end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)
+	return mine
 
 
 ## 띠 줄 자리 (판정 고리 = 0을 뺀 나머지 줄의 반경 차이 px, rows-1개까지): 바깥 1, 안 1, 바깥 2, 안 2 … 차례로

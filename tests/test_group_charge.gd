@@ -112,3 +112,16 @@ func test_far_hero_no_shout() -> void:
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyLeap.live = 0
+
+
+## 외치는 동작 칸이 없는 적 (대마도 왜구)은 자세를 걸지 않는다: 없는 동작을 부르며 그림이 멈추던 것 (12-24, 봇 판 기록).
+func test_no_shout_pose_without_the_frames() -> void:
+	player.global_position = Vector2.ZERO
+	for path: String in ["res://data/enemies/tsushima_wako.tres", "res://data/enemies/silla_wae_veteran.tres"]:
+		var e := _spawn(load(path) as EnemyData, Vector2(0, -200))
+		var n := e.get_node(String(GroupCharge.NODE)) as GroupCharge
+		n._wait = 0.0
+		_run(n, 0.1)
+		assert_float(n._shout).is_greater(0.0)  # 외치기는 한다
+		assert_bool(e.has_meta(&"pose")).override_failure_message(path).is_equal(e.data.sprite_sheet.has_anim("shout"))
+		e.free()

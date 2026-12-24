@@ -38,7 +38,7 @@
 [ext_resource type="Resource" path="res://data/enemies/silla_archer.tres" id="e_silla_archer"]
 [ext_resource type="Resource" path="res://data/enemies/silla_shaman.tres" id="e_silla_shaman"]
 [ext_resource type="Resource" path="res://data/enemies/silla_relief_chief.tres" id="e_boss_new"]
-[ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/breakables/plain_barrels.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/songs/v05_silla_rescue.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
@@ -104,6 +104,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(4, 20)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)
@@ -114,6 +116,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(10, 13, 16)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)

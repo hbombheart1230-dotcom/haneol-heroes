@@ -27,6 +27,7 @@ func open() -> void:
 	player = VideoStreamPlayer.new()
 	player.stream = stream
 	player.expand = true
+	player.bus = &"Music"  # 여는 영상 소리도 설정 "음악 크기"를 따른다
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	player.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(player)

@@ -10,23 +10,23 @@ msgstr "Crowned king at eighteen,"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "북으로 남으로 땅을 넓힌 고구려의 왕."
-msgstr "he widened Goguryeo's lands."
+msgstr "he made Goguryeo vast."
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "그가 무찌른 비려의 군대가"
-msgstr "The Biryeo army he crushed"
+msgstr "The Biryeo army he broke"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "천육백 년의 잠에서 깨어"
-msgstr "woke from 1,600 years asleep"
+msgstr "woke from 1,600 years' sleep"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "다시 벌판을 덮었다."
-msgstr "and covered the plains again."
+msgstr "to darken the plains again."
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "한얼의 천둥이"
-msgstr "Haneol's thunder"
+msgstr "The thunder of Haneol"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "왕을 다시 불렀다."
@@ -34,7 +34,7 @@ msgstr "called the king back."
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "다시 말에 올라라,"
-msgstr "Mount your horse again,"
+msgstr "Ride once more,"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "영락의 왕이여."
@@ -42,7 +42,7 @@ msgstr "King of Yeongnak."
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "벌판의 망령을 쓸어라."
-msgstr "Sweep the plains of Ghosts."
+msgstr "Sweep the Ghosts away."
 
 #: data/intro/story_intro.tres:caption
 msgid "서기 395년"
@@ -50,23 +50,23 @@ msgstr "AD 395"
 
 #: data/intro/story_intro.tres:lines
 msgid "영락 5년, 광개토왕은"
-msgstr "In Yeongnak 5, King Gwanggaeto"
+msgstr "The great King Gwanggaeto"
 
 #: data/intro/story_intro.tres:lines
 msgid "북쪽 벌판에서 비려를 무찔렀다."
-msgstr "crushed the northern Biryeo."
+msgstr "broke Biryeo on the plains,"
 
 #: data/intro/story_intro.tres:lines
 msgid "그날의 승리는 훗날 큰 비석에 새겨졌다."
-msgstr "His victory was cut in stone."
+msgstr "a triumph carved in stone."
 
 #: data/intro/story_intro.tres:lines
 msgid "쓰러진 군대는 흙이 되었으나"
-msgstr "The fallen became dust,"
+msgstr "The fallen turned to dust."
 
 #: data/intro/story_intro.tres:lines
 msgid "그 원한은 끝내 흩어지지 않았다."
-msgstr "but its grudge never faded."
+msgstr "Their grudge never did."
 
 #: data/intro/story_intro.tres:caption
 msgid "그리고 지금"
@@ -74,39 +74,39 @@ msgstr "And Now"
 
 #: data/intro/story_intro.tres:lines
 msgid "마침내 땅이 갈라지고,"
-msgstr "At last the earth split open,"
+msgstr "The earth split open,"
 
 #: data/intro/story_intro.tres:lines
 msgid "거란의 망령이 깨어났다."
-msgstr "and the Khitan Ghosts awoke."
+msgstr "and the Khitan Ghosts rose."
 
 #: data/intro/story_intro.tres:lines
 msgid "원한은 시대를 건너 북방의 여진,"
-msgstr "It spread to the Jurchens,"
+msgstr "The grudge leapt eras: Jurchens,"
 
 #: data/intro/story_intro.tres:lines
 msgid "바다의 왜군, 그림 속 들판까지 번졌다."
-msgstr "Wae at sea, painted fields."
+msgstr "Wae fleets, even paintings."
 
 #: data/intro/story_intro.tres:lines
 msgid "시대는 달라도 영웅의 혼은 이어진다."
-msgstr "Eras pass; heroes' souls live."
+msgstr "Eras end. Heroes do not."
 
 #: data/intro/story_intro.tres:lines
 msgid "한얼이 영웅들을 불러"
-msgstr "Haneol called the heroes"
+msgstr "So Haneol called them back"
 
 #: data/intro/story_intro.tres:lines
 msgid "망령에 맞서게 했다."
-msgstr "to stand against the Ghosts."
+msgstr "to face the Ghosts."
 
 #: data/intro/story_intro.tres:lines
 msgid "물결의 순신, 문자의 세종,"
-msgstr "Yi of tides, Sejong of script,"
+msgstr "Tides, letters, ink, thunder:"
 
 #: data/intro/story_intro.tres:lines
 msgid "수묵의 사임당, 천둥의 광개토."
-msgstr "Saimdang of ink, Gwanggaeto."
+msgstr "four heroes rise again."
 
 #: data/intro/story_intro.tres:caption
 msgid "역사가 전설이 된다"
@@ -114,11 +114,11 @@ msgstr "History Becomes Legend"
 
 #: data/intro/story_sejong.tres:lines
 msgid "백성을 위해 글자를 만든"
-msgstr "He gave his people letters,"
+msgstr "The king of Joseon who gave"
 
 #: data/intro/story_sejong.tres:lines
 msgid "조선의 임금."
-msgstr "a king of Joseon."
+msgstr "his people an alphabet."
 
 #: data/intro/story_sejong.tres:caption
 msgid "서기 1433년"
@@ -126,19 +126,19 @@ msgstr "AD 1433"
 
 #: data/intro/story_sejong.tres:lines
 msgid "최윤덕 장군이"
-msgstr "The year General Choe Yun-deok"
+msgstr "The year Choe Yun-deok"
 
 #: data/intro/story_sejong.tres:lines
 msgid "북방 파저강의 여진을 토벌한 해."
-msgstr "routed Pajeo River Jurchens."
+msgstr "broke the Jurchens of Pajeo."
 
 #: data/intro/story_sejong.tres:lines
 msgid "그 여진의 망령이 오랜 잠에서 깨어"
-msgstr "Those Jurchen Ghosts awoke"
+msgstr "Their Ghosts woke at last"
 
 #: data/intro/story_sejong.tres:lines
 msgid "경복궁 뜰을 덮었다."
-msgstr "and filled Gyeongbokgung."
+msgstr "and swarmed Gyeongbokgung."
 
 #: data/intro/story_sejong.tres:lines
 msgid "한얼이 임금을 불렀다."
@@ -146,7 +146,7 @@ msgstr "Haneol called the king."
 
 #: data/intro/story_sejong.tres:lines
 msgid "그가 만든 글자가 빛이 되어 떠오른다."
-msgstr "His letters rise as light."
+msgstr "His letters rose as light."
 
 #: data/intro/story_sejong.tres:lines
 msgid "궁궐을 지켜라."
@@ -154,35 +154,35 @@ msgstr "Defend the palace."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "풀과 벌레를"
-msgstr "A Joseon painter whose grass"
+msgstr "In her paintings,"
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "살아 있는 듯 그린 조선의 화가."
-msgstr "and insects seemed alive."
+msgstr "grass and insects seemed alive."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "망령의 기운이 그림에 스며들자"
-msgstr "When ghostly power seeped in,"
+msgstr "Then the Ghosts seeped in,"
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "그림 속 들쥐와 벌레들이 눈을 떴다."
-msgstr "painted mice and bugs awoke."
+msgstr "and painted eyes opened."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "수박을 갉던 들쥐, 오이 덩굴의 개구리,"
-msgstr "Melon-gnawing mice, frogs,"
+msgstr "Mice off the melons, frogs,"
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "사마귀까지 붓 밖으로 기어 나왔다."
-msgstr "even mantises crawled free."
+msgstr "mantises: all crawled free."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "한얼은 그녀의 붓에 깃들었다."
-msgstr "Haneol dwelt in her brush."
+msgstr "Haneol lives in her brush."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "먹 한 획이 칼이 되고, 꽃이 방패가 된다."
-msgstr "Strokes cut, flowers shield."
+msgstr "Ink cuts. Petals shield."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "그림 속으로 들어가라."
@@ -190,11 +190,11 @@ msgstr "Step into the painting."
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "바다를 지켜"
-msgstr "He guarded the sea"
+msgstr "He held the sea,"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "나라를 지킨 조선의 장수."
-msgstr "and so guarded Joseon."
+msgstr "and Joseon stood."
 
 #: data/intro/story_yi_sun_sin.tres:caption
 msgid "서기 1592년"
@@ -210,7 +210,7 @@ msgstr "ships spread like crane wings"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "왜 수군을 크게 무찔렀다."
-msgstr "and crushed the Wae fleet."
+msgstr "and crushed the Wae invaders."
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "그날 가라앉은 왜군의 망령이"
@@ -218,11 +218,11 @@ msgstr "The Wae who sank that day"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "검은 물결을 타고 다시 떠올랐다."
-msgstr "rose as Ghosts on black waves."
+msgstr "rise again on black waves."
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "한얼의 물결이"
-msgstr "Haneol's tide"
+msgstr "The tide of Haneol"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "그의 칼에 감긴다."
@@ -230,4 +230,4 @@ msgstr "coils around his sword."
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "다시 바다로 나서라."
-msgstr "Set out to sea once more."
+msgstr "Take to the sea once more."

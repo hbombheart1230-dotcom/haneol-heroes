@@ -7,7 +7,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
-	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
+	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
 	if not PilsalShapeFx.took(e) and not BossDebuff.own_art(d):  # 필살의 새 모양은 치는 획이 따로, 사슬·혀는 제 그림이 있다 (옛 획이 덮지 않게)
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
@@ -73,10 +73,7 @@ static func on_windup(e: Enemy) -> void:
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
-	if own != &"" and Feedback.instance:
-		Feedback.instance.play(own, 0.06)
-	else:
-		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	TellSound.play(e, own if own != &"" else sfx_for(e.attack.data, true))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1)
 	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
@@ -99,6 +96,7 @@ static func on_windup(e: Enemy) -> void:
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	if PilsalResult.took(e):  # 필살 마지막 타: 날아감까지 한 곳에서 (12-24)
 		return
+	p.cc_guard.chained = SoundSlots.binds(d)
 	if d.debuff:  # 대장 디버프 (쇠사슬 끌기 등): 한 번에 하나만
 		BossDebuff.land(e, d, p)
 		return

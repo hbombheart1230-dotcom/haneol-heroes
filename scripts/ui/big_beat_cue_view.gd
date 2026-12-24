@@ -86,9 +86,7 @@ static func dodged(b: Enemy) -> void:
 	v._done = 0.9
 	v._cam_left = true
 	_fx_dim(false)
-	var fb := Feedback.instance
-	if fb:
-		fb.play(&"gugak_buk", 0.0, 0.8)  # 낮은 북 한 번 (기꺾의 큰 북과 구별)
+	# 소리는 부르는 쪽(PilsalResult.dodged)이 낸다: BigMoment "pilsal_dodge"의 낮은 북 (기꺾의 큰 북과 구별)
 
 
 ## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
@@ -139,7 +137,8 @@ static func succeed(b: Enemy) -> void:
 		v._cam_left = true  # 성공 당김이 스스로 돌아온다
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_big", 0.0)
+		if not BigMoment.fire(&"pilsal_ok"):
+			fb.play(&"gugak_big", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma * 1.5)
 		fb.haptic(fb.feel.haptic_impact_ms * 2, 1.0)
 
@@ -212,7 +211,7 @@ func _close() -> void:
 	_fx_dim(false)
 	if not _cam_left:
 		_cam_left = true
-		if cam and is_instance_valid(cam) and _tw and cam.get_meta(&"zoom_tween", null) == _tw:  # 마무리 줌 등이 가져갔으면 그대로
+		if cam and is_instance_valid(cam) and _tw and cam.has_meta(&"zoom_tween") and cam.get_meta(&"zoom_tween") == _tw:  # 마무리 줌 등이 가져갔으면 그대로
 			_tw = push(1.0, 0.2, 0.0, 0.0, cam)
 	if is_instance_valid(boss) and of(boss) == self:
 		boss.remove_meta(META)

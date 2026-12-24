@@ -20,7 +20,6 @@ const CHECKED := [
 	["scripts/combat/formation_rout.gd", "as Enemy", 5],
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
-	["scripts/ui/hud.gd", "bosses[0] as Enemy", 1],
 ]
 
 

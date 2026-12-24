@@ -9,6 +9,7 @@
 ; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 회록 먹 그림자 Color(0.05,0.07,0.05) 알파 0.55·크기 1.05 (물림은 알파 0.45).
 ; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌, 본에 그림 없음 = 그림 그대로 결만).
 
+[ext_resource type="Resource" path="res://data/vfx/flow/kurushima_sweep.tres" id="cone_flow"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -195,6 +196,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+cone_flow = ExtResource("cone_flow")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.2, 0.58, 0.46, 1)
 element = &"typhoon"

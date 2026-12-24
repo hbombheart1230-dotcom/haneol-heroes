@@ -82,7 +82,7 @@ static func pulse(e: Enemy) -> void:
 ## 방패 자리 (적 기준): 그림 머리 위. 그림 칸 위 끝(텍스처 높이 × 배율, 빈 둘레 몫 head_trim만큼 깎음) — 3D 대장 그림처럼
 ## 몸 반지름보다 훨씬 큰 그림도 머리 위로 (몸 반지름만 쓰면 큰 대장 어깨에 걸렸다, 12-17 낱장). 그림이 없으면 반지름으로.
 static func head_y(e: Enemy, d: GuardIconData) -> float:
-	return head_top(e, d) - d.gap_px - d.size_px * 0.5
+	return head_top(e, d) - d.gap_px - d.size_px * 0.5 - EnemyNameTag.stack(e)
 
 
 ## 그림 머리 위 끝 (적 기준 y).

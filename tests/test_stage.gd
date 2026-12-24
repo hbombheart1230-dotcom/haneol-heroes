@@ -5,8 +5,8 @@ const STAGE := preload("res://data/stages/manchuria_395.tres")
 const RUN := preload("res://data/runs/default_run.tres")
 
 
-func test_run_uses_manchuria_stage() -> void:
-	assert_object(RUN.stage).is_same(STAGE)
+func test_run_config_does_not_hold_a_stage() -> void:
+	assert_object(RUN.stage).is_null()  # 판 기본값이 전장을 물면 모든 판이 그 전장 그림을 진다 (StageShelf가 고른 것만 넣는다, 12-24)
 	assert_str(STAGE.year_label).is_equal("395년")
 	assert_str(STAGE.title).is_equal("만주 벌판")
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 구루시마 뱃칼 베기의 물살 획 (29, 사용자가 고름: 예고 반원은 그대로, 그림만): 소다 해적칼과 같은 틀, 깊은 바다 초록과 흰 거품.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/kurushima_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+hold = 0.03
+dry = 0.7
+glow_k = 1.0
+cover = 0.22
+thick = 0.7
+uneven = 0.6

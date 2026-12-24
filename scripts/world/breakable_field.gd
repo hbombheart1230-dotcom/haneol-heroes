@@ -31,6 +31,9 @@ var _t: float = 0.0
 var _version: int = 0
 var _drawn: int = -1
 var _pace := RedrawPace.new()
+## 체력이 이 몫 아래인데 아직 부술 물건이 있으면 처음 안내를 한 번 부른다 (물건을 부순 적이 있으면 안 뜬다).
+const TIP_HP := 0.6
+var _told := false
 
 
 func _ready() -> void:
@@ -132,6 +135,10 @@ func tick(delta: float) -> void:
 	if data == null:
 		return
 	_t += delta
+	if not _told and not jars.is_empty() and player and player.health and player.health.current > 0 \
+			and player.health.current < player.health.max * TIP_HP:
+		_told = true
+		FirstTimeTip.notify(&"low_hp_thing")
 	for i in range(respawns.size() - 1, -1, -1):
 		respawns[i] -= delta
 		if respawns[i] <= 0.0:
@@ -180,6 +187,7 @@ func break_at(i: int) -> void:
 		fx.add_spark(p, Ink.PAPER)
 	if Feedback.instance:
 		Feedback.instance.play(&"hit")
+	FirstTimeTip.notify(&"thing_broken")  # 스스로 부숴 봤다: 안내가 필요 없다 (줄 서 있던 것도 빠진다)
 	broken.emit(p, dropped)
 
 
@@ -208,11 +216,8 @@ func _draw() -> void:
 	if data.texture:
 		var ts := data.texture.get_size()
 		var size := Vector2(ts.x / ts.y * data.display_height, data.display_height)
-		var glint := 0.75  # 깰 수 있는 물건 고리: 반짝임 없이 그대로 (움직임 최소)
-		for p in jars:  # 발밑 금빛 먹 고리: 깰 수 있는 물건 표시
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
-			InkPaint.ring(self, Vector2.ZERO, data.radius * 1.2, Color(Ink.GOLD, glint))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for p in jars:  # 발밑 금빛 고리는 뺌 (12-24: 뜻 모를 바닥 표시 — 바닥 그림자가 놓인 자리를 말해 준다)
+			PropShadow.draw(self, data.texture, StageProps.picture_rect(p, size))  # 구워 둔 바닥 그림자 (12-24)
 			draw_texture_rect(data.texture, StageProps.picture_rect(p, size), false)
 	for pot in potions:
 		_draw_potion(pot.pos, pot.age, data.heal_scale_of(pot.get("tier", 0)))

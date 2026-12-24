@@ -7,6 +7,8 @@ extends RefCounted
 ## 읽기: 파일 상태를 넷으로 가른다 — 없음 · 멀쩡 · 깨짐(문법 오류·확인 글 다름·빈 것) · 못 읽음(열기 오류 등, 내용은 모름).
 ##   못 읽음은 아무것도 옮기거나 지우지 않고 IO_ERROR (부르는 쪽은 이번 실행에 저장을 막는다).
 ##   깨짐만 .corrupt로 치운다 (이미 있으면 그것은 두고 .corrupt.1로). 본 파일이 없거나 깨졌으면 확인된 임시 파일 → 백업 순서로 살린다.
+## 셋째 벌(path.old, 12-24): 쓰고 SETTLE_SEC가 지난 본 파일은 다음 저장 때 이름만 바꿔 여기 둔다. 본·백업은 저장 한 번에 함께 새로
+##   쓰여, 전원이 갑자기 끊기면 (디스크에 내려가기 전) 둘 다 빌 수 있다. 셋째 벌은 내용을 다시 쓰지 않아 그때도 남는다.
 ## ConfigFile은 아무 글이나 오류 없이 읽기도 해서("garbage [[[" → 빈 설정) 확인 글로 거른다. 확인 글이 없는 옛 저장은
 ##   legacy를 허락한 파일(진행)에서만, [meta] 밖 값이 있을 때만 받는다. 구매 파일은 처음부터 확인 글을 썼으므로 허락하지 않는다.
 
@@ -15,6 +17,8 @@ enum Probe { ABSENT, GOOD, BAD, UNREADABLE }
 
 const META := "meta"
 const SUM_KEY := "checksum"
+## 이만큼(초) 지난 파일은 디스크에 다 내려간 것으로 본다 (리눅스의 늦은 쓰기는 보통 30초 안).
+const SETTLE_SEC := 60
 
 
 static func backup_path(path: String) -> String:
@@ -23,6 +27,10 @@ static func backup_path(path: String) -> String:
 
 static func tmp_path(path: String) -> String:
 	return path + ".tmp"
+
+
+static func old_path(path: String) -> String:
+	return path + ".old"
 
 
 static func corrupt_path(path: String) -> String:
@@ -58,7 +66,10 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 	var backed := _parse(path) == null  # 본 파일이 없거나 깨졌으면 지킬 것이 없다
 	if not backed:  # 직전 정상본만 백업으로 (깨진 것으로 좋은 백업을 덮지 않게)
 		backed = DirAccess.copy_absolute(path, backup_path(path)) == OK and _parse(backup_path(path)) != null
+	var aside := _settled(path) and DirAccess.rename_absolute(path, old_path(path)) == OK  # 셋째 벌 (새로 쓰지 않고 이름만)
 	err = DirAccess.rename_absolute(tmp, path)
+	if err != OK and aside:
+		DirAccess.rename_absolute(old_path(path), path)  # 옛 본을 제자리로
 	if err != OK:  # 옮기기가 안 됨: 백업이 확실할 때만 본 파일 위에 복사 (아니면 옛 본을 그대로 두고 실패)
 		err = DirAccess.copy_absolute(tmp, path) if backed else err
 		if err == OK and _parse(path) == null:
@@ -67,6 +78,14 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 			DirAccess.remove_absolute(tmp)
 		# 옮기기·복사 다 실패: 확인된 임시 파일을 남긴다 (본 파일이 없으면 다음 시작 때 복구 후보, astra 20.17 빌드)
 	return err
+
+
+## 멀쩡한 본 파일이 쓰인 지 오래됐나 (시계를 뒤로 돌린 폰은 오래된 것으로).
+static func _settled(path: String) -> bool:
+	if _parse(path) == null:
+		return false
+	var age := int(Time.get_unix_time_from_system()) - int(FileAccess.get_modified_time(path))
+	return age < 0 or age >= SETTLE_SEC
 
 
 ## path를 읽는다: [ConfigFile, Loaded]. 실패해도 빈 ConfigFile을 돌려준다.
@@ -88,19 +107,23 @@ static func read(path: String, restore: bool = true, legacy: bool = true) -> Arr
 			_set_aside(path)
 		DirAccess.rename_absolute(tmp_path(path), path)  # 못 옮겨도 그 내용을 쓴다 (다음 저장이 새로 쓴다)
 		return [half[1], Loaded.FROM_TMP]
-	var bak: Array = _probe(backup_path(path), legacy)
+	var from := backup_path(path)
+	var bak: Array = _probe(from, legacy)
+	if bak[0] == Probe.ABSENT or bak[0] == Probe.BAD:  # 백업도 없거나 비었다 (전원 끊김): 한참 전의 셋째 벌
+		from = old_path(path)
+		bak = _probe(from, legacy)
 	if bak[0] == Probe.UNREADABLE:
 		return [ConfigFile.new(), Loaded.IO_ERROR]  # 살릴 수 있는지 모른다: 아무것도 옮기지 않는다
 	if main[0] == Probe.ABSENT:
 		if bak[0] == Probe.GOOD:  # 본 파일만 없어짐 (지난번에 깨진 본을 치운 뒤 꺼짐 등)
 			if restore:
-				DirAccess.copy_absolute(backup_path(path), path)
+				DirAccess.copy_absolute(from, path)
 			return [bak[1], Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
 	_set_aside(path)  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
 	if bak[0] == Probe.GOOD:
 		if restore:
-			DirAccess.copy_absolute(backup_path(path), path)  # 다음 실행도 이 백업을 본 파일로 읽게
+			DirAccess.copy_absolute(from, path)  # 다음 실행도 이 백업을 본 파일로 읽게
 		return [bak[1], Loaded.FROM_BACKUP]
 	return [ConfigFile.new(), Loaded.CORRUPT]
 
@@ -116,7 +139,7 @@ static func _set_aside(path: String) -> void:
 
 ## 시험 정리: 본·임시·백업·깨진 파일 모두 지운다.
 static func remove_all(path: String) -> void:
-	for p in [path, tmp_path(path), backup_path(path), corrupt_path(path), corrupt_path2(path)]:
+	for p in [path, tmp_path(path), backup_path(path), old_path(path), corrupt_path(path), corrupt_path2(path)]:
 		DirAccess.remove_absolute(p)
 
 

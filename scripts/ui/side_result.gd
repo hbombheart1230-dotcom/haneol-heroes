@@ -47,7 +47,8 @@ static func draw(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 	var w := panel.size.x
 	var s := stats(hud)
 	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), s, UiStyle.fit_px(UiStyle.BODY_FONT, s, 30, w - 40.0, 18), UiStyle.PAPER, w)
-	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250), data(hud).title, 22, Color(UiStyle.PAPER, 0.7), w)
+	if not locked(hud):  # 잠겨 멈춘 판은 이 자리에 까닭 줄 (겹쳤다, 12-24)
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250), data(hud).title, 22, Color(UiStyle.PAPER, 0.7), w)
 	var fresh := bool(hud.side_result.get("new", false)) and not locked(hud)
 	var line := record_line(hud)
 	if locked(hud):

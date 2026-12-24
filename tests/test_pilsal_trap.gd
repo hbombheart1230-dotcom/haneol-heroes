@@ -224,3 +224,11 @@ func test_steel_trap_shape() -> void:
 	s._heap(Vector2.ZERO, 100.0, 68.0, Color.WHITE, 3)
 	for p in s._pts:
 		assert_float(p.length()).is_less_equal(104.0)
+
+
+## 필살을 통째로 못 풀어도 (도약 셋 + 마지막 사냥 도약) 체력의 반 (사용자 12-14 "다 맞으면 50%").
+func test_failing_everything_costs_half() -> void:
+	var last := LIMANJU.boss_feel.big_beat.attack
+	while last.follow_up:
+		last = last.follow_up
+	assert_float(D.leap_frac * D.leaps + last.frame_hp_frac).is_equal_approx(0.5, 0.01)

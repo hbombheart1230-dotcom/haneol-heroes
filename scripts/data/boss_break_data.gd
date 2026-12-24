@@ -37,3 +37,5 @@ extends Resource
 @export var shake_chip: float = 0.06
 ## 글자 고리가 우두머리 몸 가운데서 (몸 반경 + 고리 반경 × 이 값) 안이면 우두머리에 걸린 것으로 본다 (따라다니는 고리는 늘).
 @export var shake_ring_k: float = 0.5
+## 떨쳐내기의 화면 흔들림·소리·진동은 대장마다 이 간격(초)에 한 번 (0 = 매번). 고리 부서짐·게이지·몸짓은 매번.
+@export var shake_feel_gap: float = 2.0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://cjqkjatcq7sr"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/palace_gate.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "여진 추장 · 갈다합"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/gyeongbokgung_1433.tres"
+song_path = "res://data/songs/gyeongbokgung_1433.tres"
+id = &"gyeongbokgung_1433"
+year_label = "1433년"
+title = "경복궁"
+subtitle = "세종 15년, 최윤덕이 파저강의 여진을 토벌한 해"
+hero_hint = "세종"
+card_art = ExtResource("art")
+boss = SubResource("boss")

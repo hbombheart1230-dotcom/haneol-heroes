@@ -32,7 +32,7 @@
 [ext_resource type="Resource" path="res://data/enemies/yodong_archer.tres" id="e_yodong_archer"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_horn.tres" id="e_yodong_horn"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_murongxi.tres" id="e_murong"]
-[ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/breakables/plain_barrels.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/songs/v05_yodong.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
@@ -102,6 +102,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(4, 20)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)
@@ -112,6 +114,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(10, 13, 16)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)

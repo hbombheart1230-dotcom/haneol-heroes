@@ -18,6 +18,8 @@ static func connect_run(m: Node) -> void:
 	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (파일 값 4)
 	FrameCap.apply()  # 120Hz 화면이면 그리기를 60으로 고르게 (12-22)
 	FrameCapWatch.attach(m)  # 화면 주사율이 판 도중 바뀌어도 (폴드 접고 펴기) 다시 맞춘다
+	ScreenAwake.attach(m)  # 화면 꺼짐 막기는 싸우는 동안만 (12-24)
+	EarphoneWatch.attach(m)  # 이어폰이 빠지면 소리를 끄고 멈춘다 (안드로이드만, 12-24)
 	TouchLog.attach(m)  # 손가락 기록 (디버그 빌드만, 12-23)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if player:
@@ -54,9 +56,16 @@ static func connect_run(m: Node) -> void:
 			spawner.wave_announce.connect(hud.on_wave_announce)
 
 
-## 처음 안내(FirstTimeTip)가 기다리는 일들을 잇는다: 걸음 기운이 처음 찼을 때·써 봤을 때.
+## 처음 안내(FirstTimeTip)가 기다리는 일들을 잇는다: 걸음 기운이 처음 찼을 때·써 봤을 때, 무력화 막대가 있는 첫 우두머리, 세종·사임당의 첫 정예.
 static func _connect_tips(m: Node) -> void:
 	var sc := m.player.get_node_or_null("SkillCaster") as SkillCaster if m.player else null
 	if sc and sc.dash_auto and sc.dash_auto.walk:
 		sc.dash_auto.walk.filled.connect(func() -> void: FirstTimeTip.notify(&"walk_filled"))
 		sc.dash_auto.walk.spent_full.connect(func() -> void: FirstTimeTip.notify(&"walk_spent"))
+	if m.spawner:
+		m.spawner.boss_spawned.connect(func(b: Enemy) -> void:
+			if BossBreak.ratio(b) >= 0.0:  # 무력화 막대가 있는 우두머리만
+				FirstTimeTip.notify(&"boss_break"))
+		m.spawner.elite_spawned.connect(func(_e: Enemy) -> void:
+			if m.player and m.player.hero and AimKeep.mode(m.player.hero.attack) == AimKeep.Mode.FULL and AimKeepData.get_default().tap_pad_px > 0.0:
+				FirstTimeTip.notify(&"foe_pick"))  # 세종·사임당: 졸병 사이 센 적이 처음 섞일 때

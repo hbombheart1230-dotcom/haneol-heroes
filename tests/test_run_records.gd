@@ -140,7 +140,7 @@ func test_initials_carve_swipe_and_confirm() -> void:
 	assert_bool(c.handle_touch(0, t1, true)).is_false()  # 새긴 뒤엔 그대로
 	var panel := ResultDrawer._panel(c.size)
 	assert_bool(c.rect().intersects(ResultRecord.rect(panel))).is_false()  # 기록 띠와 안 겹침
-	assert_float(c.rect().end.y).is_less_equal(1280.0)
+	assert_float(c.rect().end.y).is_less_equal(1265.0)
 	assert_float(c.button_rect().get_center().x).is_greater(360.0)  # 확인 단추는 오른쪽 (엄지)
 	assert_bool(c.rect().intersects(ResultDrawer.replay_rect(c.size)) or c.rect().intersects(ResultDrawer.list_rect(c.size))).is_false()
 
