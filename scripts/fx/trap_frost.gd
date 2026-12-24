@@ -11,6 +11,7 @@ const HUG := 0.5  # 다리(가운데) 쪽으로 기우는 몫
 ## 다리를 감싼 얼음: x 뿌리 자리 · y 뿌리 높이 · z 키 (턱 반지름의 몫), 뒤에서 앞 차례. 안쪽으로 기대어 선다.
 const LEGS: Array[Vector3] = [Vector3(-0.3, 0.02, 0.62), Vector3(0.32, 0.03, 0.7), Vector3(-0.1, 0.06, 0.5), Vector3(0.14, 0.08, 0.42),
 	Vector3(-0.42, 0.12, 0.36), Vector3(0.45, 0.13, 0.32), Vector3(-0.22, 0.17, 0.3), Vector3(0.24, 0.18, 0.26), Vector3(0.0, 0.19, 0.34)]
+const FOOT := 0.2  # 발목까지 내린 밑동 (턱 반지름의 몫)
 const LEG_AT := 0.05  # 다리가 얼기 시작하는 때 (초)
 const DARK := Color(0.051, 0.165, 0.22)
 const BODY := Color(0.33, 0.73, 0.88)
@@ -72,13 +73,14 @@ func _draw() -> void:
 		var u := clampf((i + 0.7 * (_rand[i] - 0.5)) / (TEETH - 1), 0.02, 0.98)
 		var big := 0.45 + 1.1 * _rand[TEETH + i] * _rand[TEETH + i]  # 큰 것 몇, 잔 것 많이
 		var root := on_jaw(u, r)
-		var tall := r * lerpf(RISE.x, RISE.y, 1.0 - absf(u - 0.5) * 2.0) * big * grown(u, _t)
-		_crystal(root, Vector2(root.x * 0.25 - root.x * HUG * _rand[i], -tall), r * 0.2 * big)
+		var k := grown(u, _t)
+		var tall := r * lerpf(RISE.x, RISE.y, 1.0 - absf(u - 0.5) * 2.0) * big * k
+		_crystal(root, Vector2(root.x * 0.25 - root.x * HUG * _rand[i], -tall), r * 0.2 * big * minf(k, 1.0))
 	for i in LEGS.size():
 		var g: Vector3 = LEGS[i] * r
 		var k := clampf((_t - LEG_AT - 0.006 * i) / GROW, 0.0, 1.0)
 		var tall := g.z * (0.85 + 0.35 * _rand[TEETH * 2 + i]) * k * (1.0 + 0.22 * sin(k * PI))
-		_crystal(Vector2(g.x, g.y), Vector2(-g.x * 0.45, -tall), r * 0.27)
+		_crystal(Vector2(g.x, g.y + r * FOOT), Vector2(-g.x * 0.45, -tall - r * FOOT * 0.6 * k), r * 0.27 * k)
 	_brush.flush(self)
 
 
