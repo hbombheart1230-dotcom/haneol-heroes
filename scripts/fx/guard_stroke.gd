@@ -7,6 +7,8 @@ extends Node2D
 const NAME := "GuardStroke"
 
 var _dir := Vector2.UP
+## 끄면 획만 (필살을 막을 때는 큰 글이 따로 선다).
+static var small_word := true
 
 
 ## 영웅에게 하나만: 앞 획이 남아 있으면 치우고 새로.
@@ -16,7 +18,8 @@ static func block_at(p: Player, dir: Vector2) -> void:
 		return
 	var d := GuardStrokeData.get_default()
 	add(p, dir)
-	fb.fx.add_label(p.global_position + Vector2(0.0, -d.word_up), d.word, d.word_color)
+	if small_word:
+		fb.fx.add_label(p.global_position + Vector2(0.0, -d.word_up), d.word, d.word_color)
 
 
 static func add(p: Player, dir: Vector2) -> GuardStroke:

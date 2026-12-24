@@ -352,7 +352,7 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 		return EnemyAttack.Result.EVADED
 	if e:
 		PilsalRange.clear(e)
-	return EnemyAttack.Result.HIT if player._take_hit(a.damage_for(player), &"pilsal") else EnemyAttack.Result.MISSED
+	return PilsalLateBlow.deal(e, player, a.damage_for(player))
 
 
 ## 사슬 끝·접힘 (BossBigBeat._finish·_abort): 모두 지운다.

@@ -239,7 +239,8 @@ top_vfx = ExtResource("fx_tsushima_mark")
 [sub_resource type="Resource" id="Beat_jars"]
 script = ExtResource("2_attack")
 kind = 0
-anim = &"shout"
+anim = &"attack2"
+live_anim = &"l_sweep"
 trigger_range = 2000.0
 windup = 1.2
 radius = 110.0
@@ -268,6 +269,7 @@ cooldown = 2.0
 recovery = 0.4
 bypass_cap = true
 leap = true
+leap_shadow_grow = 0.35
 leap_lock = 0.8
 leap_follow_speed = 320.0
 follow_up = SubResource("Beat_jars")

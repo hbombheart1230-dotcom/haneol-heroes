@@ -16,6 +16,8 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	if p.cc_guard.active() or p.swing_braced():  # 제어 뒤 버팀 중·광개토 버티기는 날지 않는다 (큰 한 방 밀림 규칙 그대로, 독립 검토)
 		return false
 	var k := data.knock_for(d, e.data != null and e.data.is_boss, e.attack.is_big_hit())
+	if PilsalResult.take_fling(e) and k == HeroKnockData.Knock.SLAM:  # 필살 마지막 타: 눌려 눕지 않고 날아간다 (12-24)
+		k = HeroKnockData.Knock.FLY
 	if k == HeroKnockData.Knock.NONE:
 		return false
 	var away := p.global_position - e.global_position
