@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 모용희 방패 성벽의 맞는 원 (30): 언 바닥이 터지며 눈과 얼음이 솟는다 (물 소용돌이 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.7
+fly = 0.42
+trail = 0.15
+from = 0.2
+rise = 0.8
+thick = 0.2
+crack = 1.1
+crack_life = 0.55
+chips = true
+chip_long = 1.8
+chip_size = 0.19
+chip_rise = 0.7
+chip_from = 0.35
+chip_dark = Color(0.36, 0.56, 0.7, 1)
+chip_light = Color(0.95, 0.98, 1, 1)
