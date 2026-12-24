@@ -31,6 +31,7 @@ extends SkillDef
 ## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
 ## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
+@export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 같은 배로 굵어진다 (0 = 안 따라감)
 @export var link_light: ConstellationLightData  # 별 사이 빛 선·다 이으면 별마다 번쩍 (12-17 '새로', 비면 없음)
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
 ## 모으기 마디(0 조금·1 반·2 거의·3 다, ChargeScaling.stage_of)마다 부채 각도(도)·별 사이 거리 배율 (비면 spread_degrees·1).
@@ -153,7 +154,6 @@ func star_count(charge: float) -> int:
 	return roundi(lerpf(min_stars, max_stars, clampf(charge, 0.0, 1.0)))
 
 
-## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양).
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양). far > 0이면 마지막 별까지의 거리 (기본 reach).
 ## body > 0이면 가운데 별들이 닿는 거리의 하한 (마지막 별은 늘 far).
 ## exact: 가운데 별들도 far까지만 (끌어 고른 거리 그대로, 하한 없음).
@@ -234,13 +234,15 @@ func _by_stage(table: PackedFloat32Array, c: float, dflt: float) -> float:
 	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
 
 
-## 이 모은 정도의 남는 시간 (hold_by_stage, 마디 없으면 끝 칸).
 func shower_mult_for(charge: float) -> float:
 	return _by_stage(shower_mult_by_stage, charge, shower_damage_mult)
 
 
 func hold_for(charge: float) -> float:
 	return _by_stage(hold_by_stage, charge, hold_by_stage[hold_by_stage.size() - 1] if not hold_by_stage.is_empty() else 0.0)
+
+
+func thick() -> float: return line_width / line_ref if line_ref > 0.0 else 1.0
 
 
 func _is_full(charge: float) -> bool:
@@ -254,7 +256,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
 	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
 	for i in more_twinkles if rake and link_light else 0:
-		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level))
+		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, thick()))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
@@ -273,9 +275,9 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
-		ctx.fx.add_slash(prev, p, line_core, 0.5, fx_color)
+		ctx.fx.add_slash(prev, p, line_core * thick(), 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
-	if link_light: link_light.on_link(prev, p, vfx_level)
+	if link_light: link_light.on_link(prev, p, vfx_level, thick())
 	return hits
 
 
