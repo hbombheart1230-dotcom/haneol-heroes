@@ -96,3 +96,23 @@ func test_both_enemy_shaders_read_the_strike_light() -> void:
 	for f: String in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
 		var code := FileAccess.get_file_as_string(f)
 		assert_str(code).contains("strike_on = step(3.5, COLOR.a)").contains("vec4(1.0, 0.72, 0.2, 1.0)")
+
+
+## 비치는 가짜 분신 (몸 노드 알파 0.42): 양을 알파에 실으면 부모 알파와 곱해져 깨지므로 예전 밝기로, 비침은 그대로 (독립 검토 12-25).
+func test_see_through_decoy_keeps_its_alpha() -> void:
+	var e := _enemy()
+	e.modulate.a = 0.42
+	_at(e, 0, 0, 0.1)
+	var c := EnemySprite.flash_color(e)
+	assert_float(c.a).is_equal(1.0)
+	assert_float(c.r).is_greater(e.data.sprite_tint.r * 1.2)
+
+
+## 지옥의 늦게 치기: 진짜 치기에서 거꾸로 세어 켜진 순간에 튄다.
+func test_hell_late_strike_pops_at_the_start_of_the_flash() -> void:
+	var e := _enemy()
+	_at(e, 2, 0, 0.06)
+	e.attack.late_hold = 0.25  # 남은 0.31초 = 막 켜짐
+	assert_float(EnemySprite.flash_color(e).a).is_equal_approx(EnemySprite.STRIKE_BASE + 1.0, 0.001)
+	e.attack._timer = 0.1  # 남은 0.35초 = 아직
+	assert_float(EnemySprite.flash_color(e).a).is_less(EnemySprite.FLASH_BASE)

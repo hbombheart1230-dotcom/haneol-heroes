@@ -299,7 +299,7 @@ static func flash_color(e: Enemy) -> Color:
 		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
 	elif striking:  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
-		if e.sprite and e.sprite.material and BossCounter.glow(e) == Color.WHITE:  # 호박빛: 양을 알파에 실어 셰이더로 (맞은 번쩍과 같은 길)
+		if e.sprite and e.sprite.material and BossCounter.glow(e) == Color.WHITE and e.modulate.a >= 0.99:  # 호박빛: 양을 알파에 실어 셰이더로 (맞은 번쩍과 같은 길). 비치는 가짜 분신은 부모 알파가 곱해져 양이 깨지니 예전 길
 			var ts := TellShowData.get_default()
 			var since := ts.flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time) - (e.attack.strike_left() if ts.no_floor(e.difficulty_mode) else e.attack.windup_left())
 			return Color(base, STRIKE_BASE + ts.strike_body(since))
