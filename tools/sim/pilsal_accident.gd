@@ -322,7 +322,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		p.set_move_input(away.normalized() if away.length() < BossPilsalAnswer.data_of(e).reflect_min_px + 30.0 else Vector2.ZERO)
 		_spot = "reflect %d" % int(e.get_meta(&"pilsal_reflect_hits", 0))
 		for n in e.get_parent().get_children():
-			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as EnemyArrow).lift() <= 0.0 and (n as Node2D).global_position.distance_to(p.global_position) < p.dash_distance and not p.is_dashing():
+			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and away.length() >= BossPilsalAnswer.data_of(e).reflect_min_px and (n as Node2D).global_position.distance_to(p.global_position) < p.dash_distance and not p.is_dashing():
 				p.request_dash(((n as Node2D).global_position - p.global_position).normalized())
 				break
 		return true

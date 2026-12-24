@@ -160,4 +160,4 @@ func test_standing_still_gives_time_to_react() -> void:
 func test_the_place_is_outside_brawling() -> void:
 	for id: String in HEROES:
 		var hd := load("res://data/heroes/%s.tres" % id) as HeroData
-		assert_float(_d().reflect_min_px).override_failure_message(id).is_greater(46.0 * 1.25 + hd.melee_range * 0.5)
+		assert_float(_d().reflect_min_px).override_failure_message(id).is_greater(46.0 * 1.25 + hd.attack.melee_range * 0.5)
