@@ -118,5 +118,5 @@ func waist(p: Player) -> Vector2:
 	if rig != _hero_rig:
 		_hero_rig = rig
 		_h = Live3DBonePoints.new(rig, PackedStringArray(["Hips"])) if rig else null
-	var at := _at(_h, 0, v.get("_sprite") as Node2D) if _h else Vector2.INF
+	var at := _at(_h, 0, MetaRef.valid(v.get("_sprite")) as Node2D) if _h else Vector2.INF
 	return at if at.is_finite() else p.global_position + Vector2(0, -62)
