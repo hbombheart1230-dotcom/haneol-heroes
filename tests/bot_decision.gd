@@ -25,6 +25,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotFloorLog.tick(bot, boss, DT)
 	BotPilsalLog.tick(boss, now)
 	BotGroggyLog.tick(boss, p, now)
+	BotFirstSight.watch(boss, now)
 	var seen := BotEyes.update(bot, list, now)
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
 	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)

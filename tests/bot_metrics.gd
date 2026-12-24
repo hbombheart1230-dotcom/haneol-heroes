@@ -263,6 +263,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["pilsal_out"] = BotPilsalOut.c
 	d["vine"] = BotVineTrace.c
 	d["first_sight"] = BotFirstSight.c
+	d["draw"] = BotFirstSight.draw
 	d["trap"] = BotTrapLure.c
 	d["debuff_out"] = BotDebuffOut.c
 	d["counter_hold"] = BotCounterHold.c
