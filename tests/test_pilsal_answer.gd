@@ -170,12 +170,12 @@ func test_mukpo_window_by_mode() -> void:
 		assert_float(d.time_for(row[0], 2)).is_equal_approx(row[2], 0.001)
 
 
-## 12-17 와키 가안: 군기 답 창 보통 20·어려움 16·지옥 13 (560px·체력 ×1 — 걸어서 셋 ~20초).
+## 12-17 와키 가안: 군기 답 창 보통 12·어려움 11·지옥 10 (560px·체력 24 — 12-24 사용자 "평타 두세 방, 허용시간도 줄이고").
 func test_waki_window_by_level() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/waki_banners.tres")
-	assert_float(d.time_for(0)).is_equal(20.0)
-	assert_float(d.time_for(1)).is_equal(16.0)
-	assert_float(d.time_for(2)).is_equal(15.0)  # 12-24 '터치는 빡쎄' +15%
+	assert_float(d.time_for(0)).is_equal(12.0)
+	assert_float(d.time_for(1)).is_equal(11.0)
+	assert_float(d.time_for(2)).is_equal(10.0)
 	assert_float(PilsalAnswerData.new().time_for(2)).is_equal(4.0)
 	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
 	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()

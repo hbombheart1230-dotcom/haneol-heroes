@@ -93,6 +93,16 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
 ## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
 @export var follow_if_evaded: bool = false
+## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
+## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
+@export var fair_link: bool = false
+
+
+## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
+func keeps_opening() -> bool:
+	return fair_link and follow_up == null
+
+
 ## 켜면 이 공격이 맞았을 때만 이어치기를 한다 (피하거나 빗나가면 사슬 끝 — 와키 갈고리 당기기 → 갈고리 끝 베기, 12-14).
 ## 빗나간 뒤 때릴 틈은 miss_recovery로 따로 둔다.
 @export var follow_if_hit: bool = false

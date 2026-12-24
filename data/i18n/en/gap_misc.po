@@ -52,9 +52,6 @@ msgstr "Endless waves of ghost footsoldiers until you fall"
 msgid "오른쪽 아래, 쓸 수 있으면 밝아집니다\n왼쪽 둥근 단추: 아군 지원·함께 싸우기"
 msgstr "Bottom right: lights up when ready\nRound button on the left: ally support, Fight Together"
 
-msgid "전장 주인이 부름을 기다립니다\n오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
-msgstr "The battlefield's hero awaits your call\nPress the round button at bottom right to fight together"
-
 msgid "왜군 검은 자객 — 그림자 걸음\n검은 잔상만 남기고 사라져 등 뒤에서 찌릅니다"
 msgstr "Wae Black Assassin: Shadow Step\nVanishes in a dark afterimage and stabs from behind"
 
@@ -171,9 +168,6 @@ msgstr "Now!"
 
 msgid "%s · 눌러 부르기"
 msgstr "%s · Press to call"
-
-msgid "아군이 다시 왔다"
-msgstr "Ally returns"
 
 msgid "없음"
 msgstr "None"

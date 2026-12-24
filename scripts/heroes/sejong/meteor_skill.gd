@@ -75,6 +75,21 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	return n
 
 
+## 순수: i번째 곁 별의 자리. 둘레에 고르게. 곁 별이 하나뿐이면(4단계) 터짐이 화면(view) 끝에 걸릴 때 반대편으로 (둘 다 걸리면 덜 나가는 쪽) —
+## 여럿(유성우)은 옮기지 않는다: 맞은편에 이미 다른 별이 있어 한 자리에 겹친다 (독립 검토). view가 비면 그대로.
+static func extra_spot(at: Vector2, i: int, n: int, r: float, view: Rect2) -> Vector2:
+	var way := Vector2.from_angle(TAU * i / maxf(n, 1)) * r * 1.3
+	if n > 1 or not view.has_area() or _over(at + way, r * 0.6, view) <= _over(at - way, r * 0.6, view):
+		return at + way
+	return at - way
+
+
+## 반지름 r인 원이 화면 밖으로 나가는 길이(px).
+static func _over(p: Vector2, r: float, view: Rect2) -> float:
+	return maxf(view.position.x - (p.x - r), 0.0) + maxf(p.x + r - view.end.x, 0.0) \
+		+ maxf(view.position.y - (p.y - r), 0.0) + maxf(p.y + r - view.end.y, 0.0)
+
+
 ## 별 갈래 간판: 영웅 둘레를 도는 작은 별 (이미 돌고 있으면 새로 바꾼다 — 겹쳐 쌓이지 않게). 반환: 만든 고리 (시험).
 func orbit(ctx: SkillContext) -> OrbitStars:
 	if orbit_stars <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
@@ -104,6 +119,7 @@ class StarRun extends SkillRun:
 
 	var _main_done := false
 	var _next_extra := 0
+	var _view := Rect2()  # 놓을 때 보이는 화면 (곁 별이 화면 끝에 걸리지 않게)
 
 	func _init(p_skill: MeteorSkill, p_ctx: SkillContext, p_at: Vector2) -> void:
 		skill = p_skill
@@ -111,6 +127,7 @@ class StarRun extends SkillRun:
 		at = p_at
 		left = p_skill.delay
 		extra = p_skill.extra_stars
+		_view = AimView.rect(p_ctx.player, 0.0) if p_ctx and p_ctx.player else Rect2()
 		if ctx.fx and skill.fall_art:  # 작은 별도 하늘에서 떨어진다 (본 별 뒤로 시차를 두고)
 			for i in extra:
 				var d := skill.delay + skill.extra_stagger * (i + 1)
@@ -118,7 +135,7 @@ class StarRun extends SkillRun:
 					skill.fall_size * skill.extra_fall_scale, skill.fall_angle_deg))
 
 	func _extra_at(i: int) -> Vector2:
-		return at + Vector2.from_angle(TAU * i / maxf(extra, 1)) * skill.radius * 1.3
+		return MeteorSkill.extra_spot(at, i, extra, skill.radius, _view)
 
 	func tick(delta: float) -> bool:
 		left -= delta

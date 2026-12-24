@@ -63,7 +63,13 @@ func test_sets_keep_art() -> void:
 		assert_object(fx.element).override_failure_message(boss).is_not_null()
 		assert_str(String(fx.element.element)).is_equal(SETS[boss][0])
 		assert_bool(fx.element.keep_art).override_failure_message(boss).is_true()
-		assert_object(fx.element.gather).is_not_null()
+		if boss == "oshiwake":  # 12-24 사용자: 예고마다 몸 둘레로 감기던 톱니 쇠 띠를 뺌, 둥글게 찍던 물결·내려치기 획도
+			assert_object(fx.element.gather).is_null()
+			assert_object(fx.element.ring).is_null()
+			assert_object(fx.element.slam).is_null()
+			assert_float(fx.element.cone.tip_w).is_less_equal(0.1)  # 남은 베기 획은 끝이 가늘게
+		else:
+			assert_object(fx.element.gather).is_not_null()
 		assert_bool(BossElementFx.keeps_art(fx)).is_true()
 
 

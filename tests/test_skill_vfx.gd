@@ -91,6 +91,8 @@ func test_bolt_points_are_stored_once() -> void:
 
 
 func test_context_impact_and_hit_use_skill_vfx() -> void:
+	HitSpread._now.clear()  # 앞 묶음이 미뤄 둔 맞음 입자가 여기서 터지지 않게 (시험 순서와 상관없이)
+	HitSpread._late.clear()
 	var f := _feedback()
 	var p: Player = auto_free(Player.new())
 	add_child(p)

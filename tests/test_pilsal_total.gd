@@ -76,6 +76,8 @@ func _check(name: String, f: BossFrameData, ls: Array[EnemyAttackData], hero: St
 		var parts := PackedStringArray()
 		for k in paths:
 			var t := total(f, paths[k], hp, mode)
+			if f.pilsal_answer and f.pilsal_answer.trap:  # 이만주: 사슬 앞에 덫으로 꾀는 도약들 (답을 다 놓쳤을 때)
+				t += f.pilsal_answer.trap.leap_frac * f.pilsal_answer.trap.leaps * BossFrame.level_mult(f, mode)
 			worst = maxf(worst, t)
 			parts.append("%s %d hits %.0f%%" % [k, (paths[k] as Array).size(), t * 100.0])
 		print("[pilsal-total] %-27s %-13s mode %d hp %d frac %.3f | %s" % [name, hero, mode, hp, f.pilsal_hit_frac, " | ".join(parts)])
