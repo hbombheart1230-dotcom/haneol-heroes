@@ -59,3 +59,22 @@ func test_whiteout_only_when_alone() -> void:
 	a.attack.data = gust
 	assert_bool(BossDebuff.defers(a)).override_failure_message("다른 대장이 쓰러지면 다시 쓴다").is_false()
 	_drop()
+
+
+## 체력 띠: 대장이 둘이면 대장마다 얇은 줄 하나씩 (나온 차례), 둘째 줄도 물결 줄 위에서 끝난다. 중장은 줄에 안 낀다.
+func test_thin_health_rows_for_two_bosses() -> void:
+	var a := _open(load("res://data/enemies/boss_general.tres"), false, false)
+	assert_int(BossBarRows.bosses(get_tree()).size()).is_equal(1)
+	var b := _second("res://data/enemies/silla_relief_chief.tres")
+	var mid := sp.spawn_elite(load("res://data/enemies/elite_warrior.tres"), Vector2(-200, 0))
+	if mid:
+		mid.set_physics_process(false)
+	assert_array(BossBarRows.bosses(get_tree())).is_equal([a, b])
+	var r0 := BossBarRows.row_rect(0, 1080.0, 200.0, 118.0)
+	var r1 := BossBarRows.row_rect(1, 1080.0, 200.0, 118.0)
+	assert_float(r1.position.y - r0.end.y).is_greater(BossBarRows.GAUGE_UP)  # 둘째 줄 이름·게이지가 첫 줄 막대와 안 겹친다
+	assert_float(r1.end.y).is_less(BossBarDrawer.TOP_FREE.y + BossBarDrawer.BAR_H + 20.0)  # 보통 띠의 단계 점 자리 안 = 물결 줄 위
+	assert_int(BossBarRows.key([a, b] as Array[Enemy]).size()).is_greater(2)
+	a.health.kill()
+	assert_array(BossBarRows.bosses(get_tree())).is_equal([b])
+	_drop()
