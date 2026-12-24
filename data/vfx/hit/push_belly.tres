@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 덕바위 배 울림 (30): 바닥이 둥글게 눌렸다가 먼지가 낮게 밀려난다 (소용돌이 고리 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/silk_floor_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = true
+thick = 0.3
+rise = 0.2
+fly = 0.4
+trail = 0.18
+from = 0.3
+reach = 1.2
+shade_life = 0.7
+life = 0.66
+chips = true
+chip_size = 0.12
+chip_long = 1.6
+chip_rise = 0.3
+chip_dark = Color(0.55, 0.44, 0.26, 1)
+chip_light = Color(1, 0.95, 0.76, 1)

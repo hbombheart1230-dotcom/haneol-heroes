@@ -38,6 +38,12 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
+	for i in range(1, d.lines):  # 나란한 줄 (발톱): 안쪽일수록 조금 짧다
+		_arc(parent, d, origin, aim, radius * (1.0 - d.line_gap * i), deg * (1.0 - 0.08 * i), side)
+	return _arc(parent, d, origin, aim, radius, deg, side)
+
+
+static func _arc(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	var fx := BladeCutFx.new()
 	fx._half = deg_to_rad(deg) * 0.5
 	fx._side = side
@@ -66,7 +72,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "cover", "span", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -99,7 +105,7 @@ static func edge(d: BladeCutData, s: float, width: float) -> float:
 
 ## 획 깊이 (px, 셰이더와 같은 식): 끝 쪽이 두껍고 양 끝은 뾰족하다.
 static func thickness(d: BladeCutData, s: float, width: float) -> float:
-	return width * d.depth * pow(maxf(sin(PI * pow(s, 1.25)), 0.0), 0.85) + 1.0
+	return width * d.depth * pow(maxf(sin(PI * pow(s, 1.25)), 0.0), lerpf(0.85, 0.3, d.blunt)) + 1.0
 
 
 func _process(delta: float) -> void:
@@ -115,6 +121,7 @@ func _step() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("head", k.x)
 	m.set_shader_parameter("burn", k.y)
+	m.set_shader_parameter("cracked", clampf((_t - data.draw - data.hold) / maxf(data.crack_time, 0.001), 0.0, 1.0))
 	m.set_shader_parameter("age", _t)
 
 
@@ -126,6 +133,8 @@ func _draw() -> void:
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
 		var deep := thickness(data, s, _w)
+		if data.crack > 0.0:  # 금이 획보다 안쪽으로 더 뻗는다
+			deep = maxf(deep, _w * data.crack_reach * maxf(sin(PI * pow(s, 1.25)), 0.0) + 1.0)
 		for px: float in [-OUT_PX, deep]:
 			pts.append(at(s, px))
 			uvs.append(Vector2(s, px))
@@ -136,7 +145,7 @@ func _draw() -> void:
 	for i in data.leaves:  # 잘린 풀잎: 날 둘레에서 칼이 가는 쪽으로
 		var s := lerpf(0.25, 0.95, (i + VfxRng.f()) / data.leaves)
 		var from := at(s, 6.0)
-		var along := (at(s + 0.02, 6.0) - at(s - 0.02, 6.0)).angle() / TAU  # 칼이 가는 쪽
+		var along := lerp_angle((at(s + 0.02, 6.0) - at(s - 0.02, 6.0)).angle(), (at(s, 0.0) - at(s, 20.0)).angle(), data.leaf_out) / TAU  # 칼이 가는 쪽 → 날 앞쪽
 		var c := Color(fposmod(along + VfxRng.range_f(-0.13, 0.2), 1.0), VfxRng.f(), VfxRng.f(), VfxRng.f())
 		var n := pts.size()
 		for j in 4:

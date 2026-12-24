@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 소 요시토시 등불 (30): 불이 끌리는 넓고 느린 획, 불씨가 오래 난다.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.13
+hold = 0.04
+dry = 0.55
+depth = 0.52
+edge_px = 4.0
+cover = 0.4
+blunt = 0.45
+leaves = 11
+leaf_px = 12.0
+leaf_fat = 0.5
+leaf_fly = 170.0
+leaf_life = 0.9

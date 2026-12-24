@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 후란두 몰이 (30): 말발굽에 흙덩이가 크게 튀고 먼지가 낮게 깔린다 (소용돌이 고리 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = true
+thick = 0.34
+rise = 0.3
+fly = 0.4
+trail = 0.16
+from = 0.15
+life = 0.68
+reach = 1.15
+shade_life = 0.6
+crack = 0.7
+crack_life = 0.5
+chips = true
+chip_size = 0.28
+chip_long = 1.1
+chip_rise = 0.7
+chip_dark = Color(0.42, 0.29, 0.17, 1)
+chip_light = Color(1, 0.88, 0.64, 1)

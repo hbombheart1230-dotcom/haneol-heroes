@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 중장 녹슨 칼 (아비루)
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hot = Color(1, 0.88, 0.68, 1)
+core = Color(0.84, 0.54, 0.3, 1)
+body = Color(0.52, 0.29, 0.16, 1)
+deep = Color(0.27, 0.15, 0.09, 1)
+ink = Color(0.1, 0.06, 0.04, 1)

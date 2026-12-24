@@ -1,14 +1,18 @@
 class_name RainCurtain
 extends Node2D
 ## 먹비 장막 (묵포도도 비 개구리, EnemyAttackData.curtain_px): 반경 안에 들어온 영웅 투사체(Projectile — 문자탄·물결·글자)를
-## 지운다. 적 탄·영웅 몸·근접은 지나간다. life초 뒤 걷힘. 둘레는 먹 빗줄기 + 붓 고리로 또렷이 (빨강 아님) — '영웅 막기'가 아니라
+## 지운다. 적 탄·영웅 몸·근접은 지나간다. life초 뒤 걷힘. 원 안에만 먹비가 쏟아지고 바닥이 젖어 또렷이 (빨강 아님) — '영웅 막기'가 아니라
 ## 보이는 벽이다 (sejong_saimdang_2_3_mid_moves.md §5).
+
+const RAIN := preload("res://shaders/ink_rain.gdshader")
+const SPLASH := preload("res://data/vfx/hit/ink_splash.tres")
 
 var radius: float = 140.0
 var life: float = 4.0
 var erased: int = 0
 var _age: float = 0.0
 var _shots: Array = []
+var _look: Polygon2D
 ## 처음 본 순간 장막 안이던 탄 (안에서 쏜 것은 지우지 않는다: 장막 곁 원거리 영웅이 아무것도 못 맞히던 것 — 독립 검토).
 var _born_inside := {}
 
@@ -19,9 +23,10 @@ static func spawn(parent: Node, at: Vector2, p_radius: float, p_life: float) -> 
 	var c := RainCurtain.new()
 	c.radius = p_radius
 	c.life = p_life
-	c.z_index = -1
 	parent.add_child(c)
 	c.global_position = at
+	BossHitFx.below_bodies(parent, c)  # 바닥 위, 적들 아래 (z -1이면 바닥 밑이라 안 보였다)
+	c._dress()
 	return c
 
 
@@ -55,17 +60,30 @@ func _physics_process(delta: float) -> void:
 			s.queue_free()
 			erased += 1
 			_shots.remove_at(i)
-	queue_redraw()
+	_show()
 	if _age >= life:
 		queue_free()
 
 
-func _draw() -> void:
-	var fade := clampf(minf(_age / 0.3, (life - _age) / 0.4), 0.0, 1.0)
-	InkPaint.wash(self, Vector2.ZERO, radius, Color(Ink.INK, 0.16 * fade))
-	InkPaint.ring(self, Vector2.ZERO, radius, Color(Ink.INK, 0.6 * fade))
-	for i in 7:  # 떨어지는 빗줄기 붓 획
-		var x := (float(i) / 6.0 - 0.5) * radius * 1.4
-		var y := fposmod(_age * 260.0 + i * 53.0, radius * 1.6) - radius * 0.8
-		if Vector2(x, y).length() < radius * 0.95:
-			InkPaint.tail(self, Vector2(x, y), Vector2(0.15, 1.0).normalized(), 34.0, 4.0, Color(Ink.INK, 0.45 * fade))
+## 겉모습: 네모 하나에 셰이더 (장막 원 안에만 쏟아지는 먹 빗줄기 + 젖은 바닥), 내려앉을 때 먹물이 낮게 튄다.
+func _dress() -> void:
+	_look = Polygon2D.new()
+	_look.polygon = PackedVector2Array([Vector2(-1, -1.7), Vector2(1, -1.7), Vector2(1, 1), Vector2(-1, 1)])
+	_look.uv = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	_look.texture = InkNoise.texture()  # uv를 그림 크기 몫이 아니라 0~1로 쓰려고 아래에서 다시 맞춘다
+	var px := _look.texture.get_size()
+	_look.uv = PackedVector2Array(Array(_look.uv).map(func(u: Vector2) -> Vector2: return u * px))
+	_look.scale = Vector2(radius, radius)
+	var mat := ShaderMaterial.new()
+	mat.shader = RAIN
+	mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	_look.material = mat
+	add_child(_look)
+	_show()
+	BossHitFx.play(SPLASH, global_position, radius)
+
+
+func _show() -> void:
+	var mat := _look.material as ShaderMaterial
+	mat.set_shader_parameter("age", _age)
+	mat.set_shader_parameter("fade", clampf(minf(_age / 0.15, (life - _age) / 0.4), 0.0, 1.0))

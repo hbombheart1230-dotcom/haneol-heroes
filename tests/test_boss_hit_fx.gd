@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden_mid"]
+const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden_mid", "waegun_mid", "north_mid"]
 
 
 func _fx(id: String) -> EnemyFxSet:
@@ -12,7 +12,7 @@ func _hits() -> Array[BossHitData]:
 	var out: Array[BossHitData] = []
 	for id: String in SETS:
 		for v: Variant in _fx(id).hits.values():
-			if v is BossHitData:
+			if v is BossHitData and not (v as BossHitData).surge:
 				out.append(v)
 	return out
 
@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 6)  # 겹 = 그리기 수
+		assert_int(n.layers().size()).is_between(1, 7)  # 겹 = 그리기 수
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -113,7 +113,7 @@ func test_warmup_collects_hits() -> void:
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	BossHitFx.warm(host)
-	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(6)
+	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(7)
 
 
 func test_no_global_random() -> void:
@@ -130,3 +130,59 @@ func test_heavy_slam_has_a_floor() -> void:
 		var h := GroundHitData.get_default().kind(id).heavy
 		assert_object(h).is_not_null()
 		assert_int(_node(h).layers().size()).is_between(2, 6)
+
+
+## 중장의 비: 양옆 표시도 한가운데와 같은 부품으로 터진다 (예전엔 양옆 원에 맞아도 아무 그림이 없었다).
+func test_rain_marks_draw_the_same_hit() -> void:
+	for row: Array in [["waegun_gunner_captain", "waegun_mid"], ["khitan_bow_captain", "north_mid"], ["yodong_archer", "north_mid"],
+			["jurchen_bow_captain", "north_mid"], ["tsushima_crossbow", "waegun_mid"], ["cc_hopper_captain", "garden_mid"]]:
+		var d := load("res://data/enemies/%s.tres" % row[0]) as EnemyData
+		var rain := d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.hit != null)
+		assert_int(rain.size()).override_failure_message(row[0]).is_greater(0)
+		for a: EnemyAttackData in rain:
+			assert_int(a.marks.hit.shots).is_greater(0)
+			assert_object(BossHitFx.found(_fx(row[1]), BossElementFx.move_id(a))).override_failure_message(row[0]).is_same(a.marks.hit)
+
+
+## 띠를 따라 솟는 자리: 띠 안에만, 칸 수(CAP)보다 적게.
+func test_band_spots_stay_inside() -> void:
+	var spots := BossHitFx.along(Vector2(10, 20), Vector2.RIGHT, 1500.0, 110.0)
+	assert_int(spots.size()).is_between(5, BossHitFx.CAP - 1)
+	assert_float(spots[0].x).is_equal_approx(10.0 - 750.0 + 110.0 * BossHitFx.BAND_R, 0.1)
+	assert_float(spots[-1].x).is_equal_approx(10.0 + 750.0 - 110.0 * BossHitFx.BAND_R, 0.1)
+	assert_int(BossHitFx.along(Vector2.ZERO, Vector2.UP, 60.0, 110.0).size()).is_equal(1)
+	var tide := (load("res://data/enemies/ny_flagship_captain.tres") as EnemyData).patterns[0].marks
+	assert_object(tide.hit).is_not_null()
+	assert_bool(BossHitFx.marked(tide, Vector2.ZERO, Vector2.RIGHT, 0.0)).is_true()
+	assert_bool(BossHitFx.marked(BossMarkData.new(), Vector2.ZERO, Vector2.RIGHT, 100.0)).is_false()
+
+
+## 물마루: 물은 띠 안에만, 친 적 쪽에서 들어와 스스로 없어진다.
+func test_tide_comes_from_the_striker_and_leaves() -> void:
+	var d := load("res://data/vfx/hit/tide.tres") as BossHitData
+	assert_bool(d.surge).is_true()
+	var n := TideBandFx.make(d, 1500.0, 110.0)
+	add_child(n)
+	assert_vector(n.polygon[2]).is_equal(Vector2(750, 55))
+	for i in 60:
+		n._process(1.0 / 60.0)
+	assert_bool(n.is_queued_for_deletion()).is_true()
+
+
+## 중장 여덟의 베기: 무기마다 자료가 따로 있고, 휨·깊이·굵기·끝·때·조각 가운데 셋 넘게 서로 다르다 (색만 다른 같은 획 막기).
+func test_mid_blades_differ_by_shape() -> void:
+	var all: Array[BladeCutData] = []
+	for id: String in ["waegun_mid", "north_mid", "garden_mid"]:
+		var h := _fx(id).hits
+		for k: Variant in h:
+			if k is String and (k as String).begins_with("cone@"):
+				assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % (k as String).trim_prefix("cone@"))).is_true()
+				all.append(h[k])
+	assert_int(all.size()).is_equal(8)
+	for i in all.size():
+		assert_object(all[i].palette).is_not_null()
+		for j in i:
+			var n := 0
+			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
+				n += 1 if absf(float(all[i].get(f)) - float(all[j].get(f))) > 0.001 else 0
+			assert_int(n).override_failure_message("%s ~ %s" % [all[i].resource_path, all[j].resource_path]).is_greater_equal(3)

@@ -13,9 +13,11 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_arrow_ice.tres" id="h_rain_arrow_ice"]
 
 [sub_resource type="Resource" id="Rain_marks"]
 script = ExtResource("mark_script")
+hit = ExtResource("h_rain_arrow_ice")
 shape = 0
 place = 0
 count = 3
@@ -23,6 +25,7 @@ spread = 175.0
 radius = 75.0
 
 [sub_resource type="Resource" id="Wall_rain"]
+resource_name = "성벽 화살 비"
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack"

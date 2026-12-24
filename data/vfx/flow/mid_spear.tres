@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 가토 창 (30): 자루가 길게 휩쓰는 아주 얇은 획, 창끝 쪽만 굵고 먼지가 바깥으로.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/spear_brass_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.12
+hold = -0.03
+dry = 0.3
+depth = 0.13
+edge_px = 9.0
+blunt = 0.35
+leaves = 6
+leaf_px = 12.0
+leaf_fat = 0.45
+leaf_fly = 110.0
+leaf_out = 0.7

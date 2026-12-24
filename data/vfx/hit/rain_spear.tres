@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 창 비 (30): 굵은 창이 꽃밭에 박힌다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/silk_floor_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 2
+shot_tall = 1.15
+shot_wide = 0.08
+shot_lean = 0.22
+shot_dark = Color(0.2, 0.26, 0.1, 1)
+shot_light = Color(0.86, 0.9, 0.6, 1)
+jets = true
+thick = 0.1
+rise = 0.28
+fly = 0.3
+life = 0.5
+chips = true
+chip_size = 0.11
+chip_long = 1.4
+chip_rise = 0.34
+chip_dark = Color(0.45, 0.3, 0.16, 1)
+chip_light = Color(1, 0.93, 0.7, 1)
+chip_from = 0.2

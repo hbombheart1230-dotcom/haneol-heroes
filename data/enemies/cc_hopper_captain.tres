@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_spear.tres" id="h_rain_spear"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -76,6 +77,7 @@ live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Spear_marks"]
 script = ExtResource("mark")
+hit = ExtResource("h_rain_spear")
 shape = 0
 place = 0
 count = 3
