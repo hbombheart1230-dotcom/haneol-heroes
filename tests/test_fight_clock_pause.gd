@@ -12,6 +12,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	GameSettings.remove_save_files()
 	get_tree().paused = false
 	EnemyAttack.clock = _old[0]
 	GameSettings.settings_path = _old[1]
@@ -33,6 +34,7 @@ func _main() -> Node:
 	GameSettings.tutorial_enabled = false
 	GameSettings.coach_seen = true
 	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.save_settings()  # 판을 열 때 파일을 다시 읽는다: 안 적으면 앞 스위트가 적어 둔 값(안내 화면 안 봄)으로 열려 멈췄다
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	return main
@@ -44,8 +46,6 @@ func test_five_second_pause_does_not_count_as_fight_time() -> void:
 	var main := _main()
 	for i in 3:
 		await get_tree().process_frame
-	get_tree().paused = false  # 같은 조각의 앞 스위트가 남긴 멈춤 (단독은 안 멈춤). 여기서 재는 것은 아래 5초 멈춤뿐
-	await get_tree().process_frame
 	var before := EnemyAttack.now_sec()
 	get_tree().paused = true  # SealChoice·LessonAsk·SettingsScreen·FrenzyFreeze가 하는 것
 	await get_tree().create_timer(5.0, true).timeout

@@ -48,6 +48,11 @@ static func steer(dir: Vector2, dist: float, reach: float, dt: float) -> Vector2
 	return dir if to == Vector2.INF else (to - p.global_position).normalized()
 
 
+## 찾은 길로 걷는 중인가 (한 구역에서 60초까지): 내닫기는 길 모서리를 넘어 옆 구석으로 튀어 600초를 맴돌았다 (4군 지옥 씨앗 11, 내닫기 500번).
+static func walking() -> bool:
+	return _grid != null and turns < 3600
+
+
 static func _player() -> Player:
 	var m: Node = (Engine.get_main_loop() as SceneTree).current_scene
 	return m.get(&"player") if m else null
