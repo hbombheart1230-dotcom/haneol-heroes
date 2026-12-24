@@ -71,7 +71,10 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			ctx.fx.add_slash(at + Vector2(-120, -420), at, 12.0, 0.25, fx_color)
 		if range_rings:
 			ctx.fx.add_ring(at, r, 0.35, Color(1, 1, 1))
-	ctx.shake(0.2)
+	if shake_once > 0.0:
+		shake_land()  # 별 하나에 흔들림 한 번 (더하지 않음)
+	else:
+		ctx.shake(0.2)
 	return n
 
 
@@ -107,7 +110,8 @@ func orbit(ctx: SkillContext) -> OrbitStars:
 func _tremor(ctx: SkillContext, at: Vector2, r: float) -> void:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(at, r * 0.8, 0.3, Color(fx_color, 0.7))
-	ctx.shake(0.1)
+	if shake_once <= 0.0:
+		ctx.shake(0.1)
 
 
 class StarRun extends SkillRun:

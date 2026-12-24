@@ -97,7 +97,8 @@ func test_one_stop_per_swing_for_hero_and_all_hit() -> void:
 func test_heavy_third_hit_stops_longer() -> void:
 	assert_float(YI.blade_bite.stop_for(3)).is_greater(YI.blade_bite.stop_for(1))
 	# 쾌검 + 닿는 맛 (12-09 맞춤 A4, 메인 '진행해'): 1·2타 아주 살짝 0.02, 3타 0.04 (예전 0·0·0.02), 무게는 4타 마무리(finisher_stop)
-	assert_float(YI.blade_bite.stop_for(3)).is_equal_approx(0.04, 0.001)
+	# 시안 A (feel/hit-29, 고르기용): 3타 0.04 → 0.07. 고르지 않으면 0.04로 되돌린다 (12-09 맞춤 A4 값)
+	assert_float(YI.blade_bite.stop_for(3)).is_equal_approx(0.07, 0.001)
 	assert_float(YI.blade_bite.stop_for(1)).is_equal_approx(0.02, 0.001)
 	assert_float(YI.blade_bite.stop_for(2)).is_equal_approx(0.02, 0.001)
 	assert_float(YI.blade_bite.finisher_stop).is_equal_approx(0.18, 0.001)  # 4타 '다' 2026-12-07: 닿는 순간 0.18초·0.02배 (FinisherBite, 예전 0.12·0.05)
