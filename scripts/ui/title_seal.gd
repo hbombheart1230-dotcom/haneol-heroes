@@ -33,7 +33,7 @@ static func draw_big(c: CanvasItem, panel: Rect2, r: Dictionary, compact: bool =
 		var age := (Time.get_ticks_msec() - int(r.get("title_at", 0))) / 1000.0
 		if age < BLOOM:
 			var k := 1.0 - age / BLOOM
-			InkPaint.wash(c, Vector2(cx, my), (w * 0.5 + 40.0) * (1.0 + 0.25 * (1.0 - k)), Color(color(level), 0.45 * k))
+			InkPaint.wash(c, Vector2(cx, my), (w * 0.5 + 30.0) * (1.0 + 0.2 * (1.0 - k)), Color(color(level), 0.32 * k))
 	var seal := Vector2(cx - w * 0.5 - 26.0, my)  # 앞 인장: 도장 색 번짐 + 금빛 테
 	InkPaint.wash(c, seal, 13.0, color(level).lightened(0.12))
 	InkPaint.ring(c, seal, 16.0, Color(UiStyle.GOLD, 0.8))

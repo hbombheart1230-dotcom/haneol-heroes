@@ -8,6 +8,10 @@ const SIZES := {"phone": Vector2i(720, 1280), "fold_outer": Vector2i(720, 1800),
 const CASES := [[0, "첫 승전", true, "일어선 자"], [1, "서슬 퍼런", false, "한 영웅 열두 전장"], [2, "한 영웅 열두 전장", true, "푸른 해류의 검"],
 	[2, "푸른 해류의 검", true, ""]]
 
+## 인자 둘째가 six면 여섯 장만 (칭호 큰 글 확인용 검사 한도): 한글 폰 셋, 영어 폰 금박, 한글 폴드 바깥·안쪽 금박.
+const SIX := ["ko_phone_result_L0_new", "ko_phone_result_L1_known", "ko_phone_result_L2_new", "en_phone_result_L2_new",
+	"ko_fold_outer_result_L2_new", "ko_fold_inner_result_L2_new"]
+var six := false
 var sv: SubViewport
 var _lines: PackedStringArray = []
 
@@ -17,6 +21,8 @@ func _initialize() -> void:
 
 
 func _shot(path: String, tag: String) -> void:
+	if six and not SIX.has(path.get_file().get_basename()):
+		return
 	for i in 6:
 		await process_frame
 	await RenderingServer.frame_post_draw
@@ -26,6 +32,7 @@ func _shot(path: String, tag: String) -> void:
 
 func _run() -> void:
 	var dir: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "user://"
+	six = OS.get_cmdline_user_args().size() > 1 and OS.get_cmdline_user_args()[1] == "six"
 	GameSettings.settings_path = GameSettings.test_path()
 	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var s0: StringName = yi.campaign.ids()[0]

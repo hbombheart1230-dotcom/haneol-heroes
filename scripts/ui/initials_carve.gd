@@ -64,13 +64,13 @@ func rect() -> Rect2:
 
 func tile_rect(i: int) -> Rect2:
 	var r := rect()
-	return Rect2(r.position.x + 36.0 + i * (TILE.x + 18.0), r.position.y + 96.0, TILE.x, TILE.y)
+	return Rect2(r.position.x + 36.0 + i * (TILE.x + 18.0), r.position.y + 92.0, TILE.x, TILE.y)
 
 
 ## "새기기" 단추 (오른쪽, 엄지 자리).
 func button_rect() -> Rect2:
 	var r := rect()
-	return Rect2(r.end.x - 214.0, r.position.y + 112.0, 184.0, 88.0)
+	return Rect2(r.end.x - 214.0, r.position.y + 108.0, 184.0, 88.0)
 
 
 func shown() -> bool:
@@ -191,7 +191,7 @@ func _tile(i: int, k: float) -> void:
 		t.size.x)
 	var c := t.get_center()  # 위아래 붓 꺾쇠: 모든 칸에 (누르거나 밀면 바뀐다는 단서)
 	for sg in [-1.0, 1.0]:
-		var tip := Vector2(c.x, c.y + sg * (TILE.y * 0.5 + 16.0))
+		var tip := Vector2(c.x, c.y + sg * (TILE.y * 0.5 + 12.0))
 		var al := 0.9 if sel else 0.55
 		Ink.stroke(self, tip + Vector2(-14, -sg * 8.0), tip, 5.0, Color(UiStyle.GOLD, al))
 		Ink.stroke(self, tip, tip + Vector2(14, -sg * 8.0), 5.0, Color(UiStyle.GOLD, al))
