@@ -31,9 +31,15 @@ static func record(main: Node, won: bool) -> void:
 		if Feedback.instance:
 			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
 	_record_time(main, hero, st.id, difficulty, won)  # 깬 시간·쓰러짐·맞음 (연패를 지우기 전에 센다)
-	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, main.tutorial_director != null,
+	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, guiding(main.tutorial_director),
 		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)
 	GameSettings.save_settings()
+
+
+## 조작 안내가 아직 도는 중인가. 안내 판이어도 안내가 끝난 뒤 진 것은 진 판으로 센다
+## (예전엔 director가 있으면 판 끝까지 안 세어, 영웅마다 첫 판에서 죽으면 다음 판에 패 물음이 안 떴다, 사용자 12-24).
+static func guiding(d: TutorialDirector) -> bool:
+	return d != null and d.running()
 
 
 ## 이긴 판: 으뜸 다섯·개인 기록 (RunRecords). 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수 (DefeatLesson 연패),

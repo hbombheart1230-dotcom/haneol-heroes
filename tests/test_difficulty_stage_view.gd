@@ -123,7 +123,14 @@ func test_card_marked_only_where_lowered() -> void:
 	assert_array(StageCardLowered.cards(sel)).is_equal([1])  # 둘째 칸(열려 있다면). 셋째 이후는 잠김이라 안 셈
 	assert_int(sel.shown_level(1)).is_equal(0)
 	assert_str(StageCardLowered.level_title(0)).is_equal("보통")
-	assert_str(StageCardLowered.line(sel)).contains("보통부터 열립니다")
+	assert_str(StageCardLowered.line(sel)).contains("보통으로 이기면 열림")
+	assert_int(sel.shown_state(1)).is_equal(CampaignProgress.State.LOCKED)  # 닫힌 패: 잠긴 모양
+	var picked := []
+	sel.stage_picked.connect(func(id: StringName) -> void: picked.append(id))
+	assert_bool(sel.press(1)).is_false()  # 눌러도 보통으로 조용히 시작하지 않는다
+	assert_array(picked).is_empty()
+	assert_bool(sel.press(0)).is_true()  # 한산(보통을 이김)은 어려움으로 열려 있다: 뛸 수 있는 패가 늘 있다
+	assert_array(picked).is_equal([sel.view_hero.campaign.slots[0].id])
 
 
 func test_normal_choice_marks_nothing() -> void:
@@ -142,9 +149,9 @@ func test_button_normal_marks_nothing() -> void:
 
 
 func test_hint_uses_josa() -> void:
-	assert_str(StageCardLowered.hint("명량", 0)).is_equal("명량은 보통부터 열립니다")
-	assert_str(StageCardLowered.hint("한산", 0)).is_equal("한산은 보통부터 열립니다")
-	assert_str(StageCardLowered.hint("노량도", 0)).is_equal("노량도는 보통부터 열립니다")
+	assert_str(StageCardLowered.hint("명량", 0)).is_equal("명량을 보통으로 이기면 열림")
+	assert_str(StageCardLowered.hint("한산", 0)).is_equal("한산을 보통으로 이기면 열림")
+	assert_str(StageCardLowered.hint("노량도", 0)).is_equal("노량도를 보통으로 이기면 열림")
 
 
 ## 세 단계는 한 바퀴: 모두 열기 → 출시판처럼 (안 삼) → (삼) → 모두 열기. 켜진 동안만 표시 글.
