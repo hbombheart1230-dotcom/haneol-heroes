@@ -84,7 +84,7 @@ func test_apply_raises_hp_skill_start_and_damage() -> void:
 	var vfx0 := b.hero.kit.tap.vfx_level
 	GrowthApply.apply(b, 6, _old())
 	assert_int(b.hero.max_hp).is_equal(roundi(yi.max_hp * 1.48))
-	assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0 + SkillGrowthData.get_default().stage_from[2]) if SkillGrowthData.get_default().skill_start_max > 0 else assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0)  # 판 밖 시작 단계는 꺼짐 (skill_start_max 0)
+	assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0)  # 패 v4: 판 밖 시작 단계도 그 기술 패 문턱 앞에서는 0 (모습은 패로만)
 	assert_float(HeroGrowth.run_damage_mult).is_equal_approx(1.48, 0.0001)
 	assert_bool(SkillGrowthData.top_open).is_true()
 	assert_int(yi.kit.tap.vfx_level).is_equal(vfx0)  # 원본 그대로
