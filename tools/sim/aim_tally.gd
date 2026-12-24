@@ -17,6 +17,10 @@ var switches := 0
 ## 보이는 적을 겨눈 탄 (12-23 빈 탄 까닭): 거리 칸(200px마다) → [쏨, 빗맞음, 그 가운데 나는 동안 겨눈 적이 죽음].
 var far := {}
 var aims := 0
+## 겨눔 규칙 견주기 (12-24 세종 27.1): 졸병을 겨눈 타 / 그 가운데 가장 가까운 적이 아님 · 코앞(NEAR px)에 적이 있던 타 / 먼 졸병에게 / 먼 큰 적에게
+## · 큰 적(정예부터)이 보이던 타 / 큰 적을 겨눔 · 맞은 수(탄·휘두름) · 물러나던(코앞 적에게서 걸어 나감) 타 / 그때 코앞 적을 침.
+var pick_n := {"trash": 0, "trash_far": 0, "close": 0, "close_trash": 0, "close_big": 0, "big": 0, "big_on": 0, "hits": 0, "back": 0, "back_near": 0}
+const NEAR := 120.0
 var _last: Enemy
 var _a: AutoAttack
 var _p: Player
@@ -107,6 +111,7 @@ func _on_fired(pr: Projectile) -> void:
 			far[bin] = [0, 0, 0]
 		far[bin][0] += 1
 	pr.tree_exiting.connect(func() -> void:
+		pick_n["hits"] += pr.hits
 		if pr.hits == 0:
 			row["miss"] += 1
 			if ok:
@@ -115,6 +120,41 @@ func _on_fired(pr: Projectile) -> void:
 				var t := ref.get_ref() as Enemy
 				if t == null or t.health.is_dead():
 					far[bin][2] += 1)
+
+
+## 이번 타의 겨눔을 그 순간 보이는 적들과 견준다.
+func _picks(aim: Enemy) -> void:
+	if AimKeep.is_thing(aim):
+		return
+	var from := _p.global_position
+	var view := AimKeep.view_of(_p, _a.stats())
+	var near: Enemy = null
+	var near_d := INF
+	var big := false
+	for n in _a.enemies():
+		var e := n as Enemy
+		if e == null or not is_instance_valid(e) or AimKeep.is_thing(e) or not AimKeep.seen(e, from, view):
+			continue
+		big = big or AimKeep.rank(e) >= 1
+		var d := e.global_position.distance_to(from)
+		if d < near_d:
+			near_d = d
+			near = e
+	if near == null:
+		return
+	var trash := AimKeep.rank(aim) == 0
+	var far_aim := aim.global_position.distance_to(from) > NEAR
+	pick_n["trash"] += int(trash)
+	pick_n["trash_far"] += int(trash and aim != near)
+	pick_n["big"] += int(big)
+	pick_n["big_on"] += int(big and not trash)
+	if near_d <= NEAR:
+		pick_n["close"] += 1
+		pick_n["close_trash"] += int(far_aim and trash)
+		pick_n["close_big"] += int(far_aim and not trash)
+		if _p.move_input.dot(near.global_position - from) < 0.0:
+			pick_n["back"] += 1
+			pick_n["back_near"] += int(not far_aim)
 
 
 var _melee_row: Dictionary
@@ -131,6 +171,7 @@ func _note(aim: Enemy) -> void:
 	if aim == null:
 		return
 	aims += 1
+	_picks(aim)
 	if is_instance_valid(_last) and _last != aim and _last.health and not _last.health.is_dead() and not EnemyLeap.is_hidden(_last):
 		switches += 1
 	_last = aim
@@ -148,6 +189,7 @@ func _on_melee(dir: Vector2) -> void:
 
 
 func _on_swung(_dir: Vector2, hits: int) -> void:
+	pick_n["hits"] += hits
 	if hits == 0 and not _melee_row.is_empty():
 		_melee_row["miss"] += 1
 
@@ -169,6 +211,7 @@ func line() -> String:
 	o["taps"] = taps
 	o["boss_aim"] = boss_n
 	o["switches"] = switches
+	o["pick"] = pick_n
 	o["aims"] = aims
 	o["far"] = far
 	o["dry"] = dry
