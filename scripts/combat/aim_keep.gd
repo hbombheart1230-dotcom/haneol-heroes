@@ -3,6 +3,8 @@ extends RefCounted
 ## 겨눈 적 붙잡기 (AimKeepData, AutoAttack.keep). 친 적을 죽거나 숨거나 화면을 벗어날 때까지 겨눈다.
 ## 일부러 다른 적에게 걸어가면(intent_deg 안으로 intent_sec초) 옮기고, 서 있거나 물러나는 동안은 그대로.
 ## 필살 답 물체·세운 군기는 붙잡지 않고, 예전 규칙(RangedAim.nearest_rule)이 고를 때만 겨눈다 — 저절로 풀리지 않게.
+## 끝까지 붙잡는 영웅(FULL = 세종·사임당, 27.1): 붙잡는 것은 정예부터. 졸병은 매번 앞쪽 가까운 적이고 (비슷하면 방금 치던 last),
+## 졸병을 치다가 큰 적 쪽으로 손을 밀면 그 큰 적. 내닫기 뒤 첫 한 발은 내달은 쪽.
 ## 고르기(choose)는 상태를 바꾸지 않는다. 바꾸는 것은 친 순간(commit)과 걷기(tick)뿐.
 
 enum Mode { OFF, MELEE_REACH, FULL }
@@ -10,6 +12,14 @@ enum Mode { OFF, MELEE_REACH, FULL }
 var target: Enemy
 ## 마지막으로 친 것 (답 물체일 수도 있음): 발밑 표시가 따라간다.
 var struck: Enemy
+## 방금 친 졸병 (FULL).
+var last: Enemy
+## 내닫기 뒤 첫 한 발이 갈 쪽 (ZERO = 없음)과 남은 초.
+var _dash := Vector2.ZERO
+var _dash_left := 0.0
+## 방금 걸어서 떠난 큰 적과 남은 초 (저절로 다시 고르지 않음).
+var _left_big: Enemy
+var _left_sec := 0.0
 var _walk := 0.0
 var _since_look := 0.0
 
@@ -75,12 +85,19 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 	if old is Enemy and is_thing(old as Enemy):
 		return old
 	var h := held(a.player, d)
+	if _left_sec > 0.0:
+		nodes = nodes.filter(func(n: Variant) -> bool: return not is_same(n, _left_big))
 	if mode(d) == Mode.MELEE_REACH:
 		if h == null or a.player.move_input.length() < 0.1:
 			return h if h else old
 		var other := walked_to(a.player, d, h, nodes)  # 끌어서 이동 = 플레이어 우선 (ComboLock과 같게): 다른 적에게 걸으면 바로 예전 규칙
 		return h if other == null else (other if old == h else old)
 	var from := a.player.global_position
+	if _dash != Vector2.ZERO:
+		var ahead := _best(nodes, from, d.ranged_range if d.use_ranged else d.melee_range, _dash, 0.0, view_of(a.player, d),
+			cos(deg_to_rad(AimKeepData.get_default().dash_deg)))
+		if ahead:
+			return ahead
 	if h and (d.use_ranged or h.global_position.distance_to(from) <= d.melee_range):
 		return h
 	var n: Enemy = null
@@ -92,6 +109,7 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 		n = first(a, nodes, d.ranged_range, true)
 	if n == null and far > d.ranged_range:
 		n = first(a, nodes, far, false)  # 사거리 밖은 가장 가까운 적 (사용자 12-23)
+	n = _same(a, n)
 	return n if n or old is Enemy else old  # Enemy가 아닌 것(시험용 마디)은 예전 규칙
 
 
@@ -103,8 +121,33 @@ func first(a: AutoAttack, nodes: Array, reach: float, front: bool) -> Enemy:
 	return _best(nodes, a.player.global_position, reach, RangedAim.ref_dir(a.player), pen, view_of(a.player, d), -2.0)
 
 
+## 방금 치던 졸병이 n과 비슷하게 좋으면 그 졸병. 고른 게 없으면 (사거리 밖) 치던 졸병을 이어 친다.
+func _same(a: AutoAttack, n: Enemy) -> Enemy:
+	if n == last or not is_instance_valid(last) or (n and rank(n) > 0):
+		return n
+	var d := a.stats()
+	var from := a.player.global_position
+	if not seen(last, from, view_of(a.player, d)):
+		return n
+	var to := last.global_position - from
+	if n == null:
+		return last if to.length() <= AimKeepData.get_default().keep_px else null
+	var pen := d.aim_back_penalty if d.aim_back_penalty > 0.0 else AimKeepData.get_default().back_penalty
+	var ref := RangedAim.ref_dir(a.player)
+	if not d.use_ranged and to.length() > d.melee_range:
+		return n
+	return last if to.length() <= d.ranged_range \
+		and _score(to, ref, pen) <= _score(n.global_position - from, ref, pen) * AimKeepData.get_default().same_mult else n
+
+
+## 앞쪽 우선 점수. 코앞(close_px)은 등 뒤여도 거리 그대로.
+static func _score(to: Vector2, ref: Vector2, pen: float) -> float:
+	return RangedAim.score(to, ref, pen if to.length() > AimKeepData.get_default().close_px else 0.0)
+
+
 ## cos_min보다 앞쪽(ref 기준)인 적만 보고 점수가 가장 낮은 것.
-static func _best(nodes: Array, from: Vector2, reach: float, ref: Vector2, pen: float, view: Rect2, cos_min: float) -> Enemy:
+static func _best(nodes: Array, from: Vector2, reach: float, ref: Vector2, pen: float, view: Rect2, cos_min: float,
+		min_rank := 0) -> Enemy:
 	var k := AimKeepData.get_default()
 	var best: Enemy = null
 	var best_s := INF
@@ -113,11 +156,11 @@ static func _best(nodes: Array, from: Vector2, reach: float, ref: Vector2, pen: 
 			continue
 		var e := n as Enemy
 		var to := e.global_position - from
-		if to.length_squared() > reach * reach:
+		if to.length_squared() > reach * reach or (min_rank > 0 and rank(e) < min_rank):
 			continue
 		if cos_min > -1.0 and ref.dot(to.normalized()) < cos_min:
 			continue
-		var s := RangedAim.score(to, ref, pen) * k.rank_mults[clampi(rank(e), 0, k.rank_mults.size() - 1)]
+		var s := _score(to, ref, pen) * k.rank_mults[clampi(rank(e), 0, k.rank_mults.size() - 1)]
 		if s < best_s and not is_thing(e) and seen(e, from, view):
 			best_s = s
 			best = e
@@ -132,6 +175,11 @@ func commit(p: Player, d: BasicAttackData, n: Node2D) -> void:
 	struck = e
 	if e == target or is_thing(e):
 		return
+	if mode(d) == Mode.FULL and not d.use_ranged:
+		_dash = Vector2.ZERO  # 칼·붓은 휘두르기 시작이 한 발 (던지는 영웅은 손을 떠날 때 fired)
+	if mode(d) == Mode.FULL and rank(e) == 0:  # 졸병은 붙잡지 않는다 (큰 적을 잊지도 않는다)
+		last = e
+		return
 	var h := held(p, d)
 	if h and mode(d) == Mode.FULL and rank(e) < rank(h):
 		return  # 닿지 않는 대장 대신 잠깐 친 졸병: 대장을 잊지 않는다
@@ -139,21 +187,45 @@ func commit(p: Player, d: BasicAttackData, n: Node2D) -> void:
 	_walk = 0.0
 
 
+## 탄이 손을 떠났다: 내닫기 뒤 첫 한 발은 끝.
+func fired() -> void:
+	_dash = Vector2.ZERO
+
+
+func _tick_dash(p: Player, delta: float) -> void:
+	if p.is_dashing():
+		_dash = p.get_dash_direction() if p.dash_kind != DashDirection.Kind.BACK else Vector2.ZERO
+		_dash_left = AimKeepData.get_default().dash_sec
+	elif _dash != Vector2.ZERO:
+		_dash_left -= delta
+		if _dash_left <= 0.0:
+			_dash = Vector2.ZERO
+
+
 ## 매 틱: 놓을 때와 걸어서 옮기기.
 func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 	var d := a.stats()
+	if mode(d) == Mode.FULL:
+		_tick_dash(a.player, delta)
+		_left_sec -= delta
 	if target == null and struck == null:
 		return
 	if mode(d) == Mode.OFF:
 		drop()
 		return
+	if not is_instance_valid(last) or last.health.is_dead():
+		last = null
 	if not is_instance_valid(struck) or struck.health.is_dead():
 		struck = null
 	var h := held(a.player, d)
-	if h == null:
-		drop()
-		return
 	var p := a.player
+	if h == null:
+		target = null
+		if mode(d) == Mode.FULL and last and seen(last, p.global_position, view_of(p, d)):
+			h = last
+	if h == null:
+		_walk = 0.0
+		return
 	if mode(d) == Mode.MELEE_REACH or p.move_input.length() < 0.1 or p.is_dashing():  # 칼 영웅은 choose가 바로 옮긴다
 		_walk = 0.0
 		return
@@ -166,7 +238,14 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 	var other := walked_to(p, d, h, nodes)
 	_walk = _walk + passed if other else 0.0
 	if other and _walk >= k.intent_sec - 0.001:
-		target = other
+		if mode(d) == Mode.FULL and rank(other) == 0:
+			_left_big = target
+			_left_sec = k.let_go_sec
+			target = null
+			last = other
+		else:
+			target = other
+			_left_sec = 0.0
 		struck = other
 		_walk = 0.0
 
@@ -176,6 +255,8 @@ static func walked_to(p: Player, d: BasicAttackData, now: Enemy, nodes: Array) -
 	var k := AimKeepData.get_default()
 	var dir := p.move_input.normalized()
 	var from := p.global_position
+	if mode(d) == Mode.FULL and rank(now) == 0:  # 졸병을 치는 중: 미는 쪽의 큰 적 (졸병끼리는 매번 고르니 옮길 것이 없다)
+		return _best(nodes, from, k.keep_px, dir, 0.0, view_of(p, d), cos(deg_to_rad(k.intent_deg)), 1)
 	var off := absf(rad_to_deg(dir.angle_to(now.global_position - from)))
 	if off <= k.intent_deg:
 		return null
@@ -193,6 +274,24 @@ static func skill_target(p: Player, reach: float) -> Enemy:
 		return null
 	var h := k.held(p, p.hero.attack)
 	return h if h and h.global_position.distance_to(p.global_position) <= reach else null
+
+
+## 기술이 고른 가장 가까운 적(best) 대신 칠 적: 붙잡은 큰 적, 아니면 best와 비슷한 거리의 방금 치던 졸병, 아니면 best.
+static func skill_pick(p: Player, best: Enemy, reach: float) -> Enemy:
+	var big := skill_target(p, reach)
+	if big:
+		return big
+	var k := of(p)
+	if k == null or best == null or p.hero == null or mode(p.hero.attack) != Mode.FULL or not is_instance_valid(k.last):
+		return best
+	var from := p.global_position
+	var near := best.global_position.distance_to(from) * AimKeepData.get_default().same_mult
+	return k.last if k.last.global_position.distance_to(from) <= minf(near, reach) and seen(k.last, from, view_of(p, p.hero.attack)) else best
+
+
+## 끝까지 붙잡는 영웅의 기술은 숨은 몸(땅속·뛴 몸)에 떨어지지 않는다 (순신·광개토는 예전 그대로).
+static func skip_hidden(p: Player, e: Enemy) -> bool:
+	return p != null and p.hero != null and mode(p.hero.attack) == Mode.FULL and EnemyLeap.is_hidden(e)
 
 
 ## 보이는 산 적이 하나도 없나 (목책·답 물체도 있으면 있는 것). 넷째 기술을 아낄 때 (TapChain).

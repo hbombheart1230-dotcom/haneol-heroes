@@ -212,7 +212,7 @@ static func foe_in_reach(c: SkillCaster) -> Enemy:
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
 			continue
-		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position):
+		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position) or AimKeep.skip_hidden(c.player, en):
 			continue
 		var dist := en.global_position.distance_to(at) - en.body_radius * en.size_mult
 		if dist <= reach and en == kept:
