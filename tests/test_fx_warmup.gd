@@ -233,3 +233,10 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
 	layer.free()
+
+
+## 읽기 고리를 끊으려고 처음 쓸 때 읽게 바꾼 넷 (30)도 판 시작에 읽어 둔다: 싸우는 중 처음 읽지 않게.
+func test_cycle_breaking_loads_are_warmed_at_start() -> void:
+	var paths := FxWarmup.lazy_paths()
+	for p: String in [FarAnswers.DUST_PATH, CommanderKit.DATA_PATH, FoePairs.DATA_PATH, ZoneHop.DEFAULT_FEEL_PATH]:
+		assert_bool(paths.has(p)).override_failure_message(p).is_true()

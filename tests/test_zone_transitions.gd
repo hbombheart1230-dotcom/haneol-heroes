@@ -35,7 +35,7 @@ func test_manchuria_breaks_planks_then_leaps_without_sea_splash() -> void:
 ## 한 번 넘는 데 도움닫기 포함 2.6초 안 (예전 2초 상한은 '휙'이라던 짧은 박자 때 것).
 func test_every_stage_hop_has_the_beat_and_stays_short() -> void:
 	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
-		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
+		var f := _feel(s) if _feel(s) else ZoneHop.default_feel()
 		assert_float(f.rise_time).override_failure_message(s).is_equal_approx(0.8, 0.001)
 		assert_float(f.rise_height).override_failure_message(s).is_equal_approx(420.0, 0.001)
 		assert_float(f.cover_time).override_failure_message(s).is_equal_approx(0.55, 0.001)
@@ -78,7 +78,7 @@ func test_manchuria_zones_differ_in_colour_and_no_red_wash() -> void:
 ## 시험판 10 "지도 넘어가는 연출 없는데" → 사용자 A안 (2026-12-01): 줌 1.18 → 1.3, 멈춤 0.12 → 0.16, 흔들림 0.55 → 0.7, 충격은 한지색.
 func test_every_stage_landing_has_shock_and_zoom_punch() -> void:
 	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
-		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
+		var f := _feel(s) if _feel(s) else ZoneHop.default_feel()
 		var fx := f.fx
 		assert_object(fx).override_failure_message(s).is_not_null()
 		assert_object(fx.land_shock_vfx).override_failure_message(s).is_not_null()
