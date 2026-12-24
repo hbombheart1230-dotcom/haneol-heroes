@@ -73,6 +73,12 @@ extends Resource
 @export var hp_growth: float = 1.15
 @export var damage_growth: float = 1.1
 @export var speed_growth: float = 1.03
+## 바퀴마다 한 마리의 경험 몫 (표가 끝나면 마지막 값, 비면 1.0): 적이 늘어난 만큼 낮춰 경지가 예전 빠르기로 오르게 (메인 12-24, 패 바닥).
+@export var xp_by_round: PackedFloat32Array = PackedFloat32Array()
+
+
+func xp_at(k: int) -> float:
+	return 1.0 if xp_by_round.is_empty() else xp_by_round[clampi(k, 0, xp_by_round.size() - 1)]
 
 
 ## 바퀴 k에 나오는 정예 수 (쉬운 앞 바퀴·정예 목록이 비면 0).

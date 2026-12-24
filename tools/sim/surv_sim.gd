@@ -21,6 +21,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		st.survival.pack_spread = float(ed[2])
 	if st.survival and OS.get_environment("HH_SURV_RUSH") != "":
 		st.survival.rush_in = float(OS.get_environment("HH_SURV_RUSH"))
+	if st.survival and OS.get_environment("HH_SURV_XP") != "":  # 바퀴마다 경험 몫 (_ 로 나눔)
+		st.survival.xp_by_round = PackedFloat32Array(Array(OS.get_environment("HH_SURV_XP").split("_")).map(func(x: String) -> float: return float(x)))
 	if st.survival and OS.get_environment("HH_SURV_HP") != "":
 		st.survival.hp_growth = float(OS.get_environment("HH_SURV_HP"))
 	var probe := SurvProbe.new()
