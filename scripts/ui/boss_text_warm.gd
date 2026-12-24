@@ -51,9 +51,10 @@ static func _of(v: Resource, out: Array) -> void:
 		_put(out, d.hint, d.hint_px)
 		if d.count_text != "":
 			_put(out, d.count_text + COUNTS, d.hint_px)
+		_put(out, d.open_text, PilsalCounterAnswer.OPEN_PX)
 		if d.kind == PilsalAnswerData.Kind.COUNTER:
 			_put(out, d.hint, 60)
-		_put(out, d.missed_text, 84)
+		_put(out, d.missed_text, 96)
 		_put(out, d.why_text, PilsalWhy.PX, Feedback.feel_data().impact_data().number_outline)
 		_put(out, d.why_text_2, PilsalWhy.PX, Feedback.feel_data().impact_data().number_outline)
 		if d.kind == PilsalAnswerData.Kind.REFLECT:
@@ -76,7 +77,8 @@ static func _of(v: Resource, out: Array) -> void:
 		if f.flag and f.flag_powers_pilsal:
 			_flag(out, f.flag, f.flag_hint)
 		var lock := f.pilsal_lock_text if f.pilsal_lock_text != "" else "내달려라"
-		_put(out, lock, 84 if lock.length() < 6 else PilsalCounterAnswer.LONG_PX)
+		_put(out, lock + "일 ·", 84 if lock.length() < 6 else PilsalCounterAnswer.LONG_PX)
+		_put(out, lock + "일 ·", PilsalCounterAnswer.LONG_PX)
 
 
 ## 군기 알림: 처음 톡 커졌다 가라앉는 두 크기씩 (BossFlagPrompt._draw).
