@@ -15,12 +15,14 @@ var _jets: GwStormLayer
 
 
 ## 하나 세웠다 (EnemyActions.plant): 자료가 있는 대장만.
-static func on_plant(e: Enemy, w: Enemy) -> void:
+static func on_plant(e: Enemy, w: Enemy, first: bool = false) -> void:
 	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
 	var f := Feedback.instance
 	if s == null or s.plant == null or f == null or f.fx == null or not f.fx.is_inside_tree():
 		return
 	of(f.fx, s.plant).kick(w.global_position + Vector2(0, w.body_radius * 0.6))
+	if first and e.attack.data and e.attack.data.radius > 0.0:  # 맞는 자리의 땅도 함께 울린다 (방패는 그 둘레에 선다)
+		of(f.fx, s.plant).kick(e.attack.target_point + Vector2(0, 14))
 	fall(w, s.plant)
 
 
@@ -69,7 +71,7 @@ func _ready() -> void:
 func kick(at: Vector2) -> void:
 	var xf := Transform2D(0.0, Vector2(-1.0 if VfxRng.f() < 0.5 else 1.0, 1.0), 0.0, at)
 	_clods.put(xf, _now, 0.0, 0, data.power * VfxRng.range_f(0.85, 1.15), data.life, data.life)
-	_jets.put(xf, _now, 0.0, 0, data.jet_power * VfxRng.range_f(0.85, 1.15), data.jet_life, data.jet_life)
+	_jets.put(xf.scaled_local(Vector2(0.62, 0.62)), _now, 0.0, 0, data.jet_power * VfxRng.range_f(0.85, 1.15), data.jet_life, data.jet_life)
 
 
 func _process(delta: float) -> void:
@@ -97,8 +99,8 @@ static func _jet_mesh(d: PlantKickData) -> ArrayMesh:
 	var b := GwStormMesh.Ribbons.new()
 	for i in d.jets:
 		var side := 1.0 if i % 2 == 0 else -1.0
-		var a := -PI * 0.5 + side * VfxRng.range_f(0.35, 1.35)
-		b.quad(Color(fposmod(a / TAU, 1.0), VfxRng.range_f(0.2, 1.0), VfxRng.range_f(0.4, 1.0), 0.0))
+		var a := -PI * 0.5 + side * VfxRng.range_f(0.3, 1.25)
+		b.quad(Color(fposmod(a / TAU, 1.0), VfxRng.range_f(0.0, 0.7), VfxRng.range_f(0.5, 1.0), 0.0))
 	return _done(b)
 
 

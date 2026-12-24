@@ -48,12 +48,17 @@ static func draw(e: Enemy) -> void:
 				e.set_meta(PalisadeArt.NAME, true)
 				PalisadeArt.ensure.call_deferred(e)  # 그리는 중엔 자식을 달지 않는다
 		&"silla_boss_shield":  # 왜 장수 큰 나무 방패 (보스 앞 방패벽): 키 큰 널 셋 + 가로대, 붓 그림만. 궁수 장 방패(작음)와 크기·높이로 구분
-			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.3)
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Color(0.86, 0.68, 0.44), 0.45)
 			var up := Vector2(0, -float(e.get_meta(PlantKickFx.DROP, 0.0)))  # 내려와 박히는 동안
-			for k in 3:
-				var x := (k - 1) * r * 0.5
-				_brush(e, InkPaint.STREAK, up + Vector2(x, r * 0.6), up + Vector2(x, -r * 2.3), r * 0.55, wood)
-			_brush(e, InkPaint.STREAK, up + Vector2(-r * 0.95, -r * 1.1), up + Vector2(r * 0.95, -r * 1.25), r * 0.3, wood.lerp(Ink.INK, 0.4))
+			for pass_i in 2:  # 먹 테 → 널 (30: 옅은 붓 자국 셋이라 땅 얼룩처럼 보였다). 널마다 높이가 조금 다름
+				var ink := pass_i == 0
+				for k in 3:
+					var x := (k - 1) * r * 0.56
+					var top := -r * (2.35 if k == 1 else 2.15) - (4.0 if ink else 0.0)
+					_brush(e, InkPaint.WASH_RECT, up + Vector2(x, r * 0.6), up + Vector2(x, top), r * 0.54 + (9.0 if ink else 0.0),
+						Ink.INK if ink else (wood if k == 1 else wood.darkened(0.12)))
+			for y: float in [0.35, 1.55]:
+				_brush(e, InkPaint.STROKE, up + Vector2(-r * 0.95, -r * y), up + Vector2(r * 1.0, -r * (y + 0.1)), r * 0.3, wood.lerp(Ink.INK, 0.55))
 		&"noryang_burning_plank":  # 불붙은 널판 (노량 시마즈 막기): 붓 획 그림 둘 + 번진 불씨 둘 (빨강 아님 — 붉은 인주는 예고 전용)
 			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.35)
 			_brush(e, InkPaint.STREAK, Vector2(-r * 1.0, -r * 0.1), Vector2(r * 1.0, -r * 0.95), r * 0.55, wood)

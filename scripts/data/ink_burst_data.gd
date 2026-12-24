@@ -38,14 +38,14 @@ extends Resource
 @export var paper_spin: float = 9.0
 @export var paper_gravity: float = 520.0
 ## 붓 연기 가닥 (30, SmokeWisp: 옛 파란 솜뭉치 대신): 색, 가닥 수, 옆으로 흐름·떠오름 (px/s), 초, 굵기 (px), 피어오르는 높이 (px), 짙기.
-@export var smoke_color: Color = Color(0.3, 0.33, 0.4)
+@export var smoke_color: Color = Color(0.18, 0.196, 0.227)
 @export var smoke_count: int = 2
-@export var smoke_drift_x: float = 14.0
-@export var smoke_rise: Vector2 = Vector2(-26.0, -12.0)
-@export var smoke_life: Vector2 = Vector2(0.6, 0.8)
-@export var smoke_size: Vector2 = Vector2(9.0, 14.0)
-@export var smoke_height: Vector2 = Vector2(58.0, 88.0)
-@export var smoke_alpha: float = 0.8
+@export var smoke_drift_x: float = 10.0
+@export var smoke_rise: Vector2 = Vector2(-16.0, -8.0)
+@export var smoke_life: Vector2 = Vector2(0.8, 1.0)
+@export var smoke_size: Vector2 = Vector2(12.0, 15.0)
+@export var smoke_height: Vector2 = Vector2(100.0, 124.0)
+@export var smoke_alpha: float = 0.85
 ## 정예·보스 금빛 고리.
 @export var ring_time: float = 0.5
 @export var ring_radius: float = 140.0

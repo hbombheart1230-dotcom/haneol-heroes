@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 const BOSS := "res://data/enemies/silla_relief_chief.tres"
 
 
-func _set() -> BossElementSet:
-	return (load(BOSS) as EnemyData).attack_fx.element_set()
+func _el() -> BossElementSet:
+	return (load(BOSS) as EnemyData).attack_fx.element_el()
 
 
 func _shove() -> EnemyAttackData:
@@ -24,25 +24,26 @@ func test_soldier_leaves_two_wisps_in_the_same_batch() -> void:
 
 func test_wisp_rises_from_the_ground_and_breaks_from_the_tail() -> void:
 	assert_float(SmokeWisp.span(0.0).x).is_equal(0.0)
-	assert_float(SmokeWisp.span(0.45).y).is_equal_approx(1.0, 0.001)
+	assert_float(SmokeWisp.span(0.46).y).is_equal_approx(1.0, 0.001)
 	assert_float(SmokeWisp.span(0.9).x).is_greater(0.6)
-	assert_float(SmokeWisp.at(1.0, 0.5, 80.0, 1.3).y).is_less(-60.0)
-	assert_float(SmokeWisp.at(0.0, 0.5, 80.0, 1.3).y).is_equal(0.0)
+	var path := SmokeWisp.way(1.8)
+	assert_float(SmokeWisp.at(path, 1.0, 0.5, 100.0, 1.0).y).is_less(-50.0)
+	assert_vector(SmokeWisp.at(path, 0.0, 0.5, 100.0, 1.0)).is_equal(Vector2.ZERO)
 	for i in 11:
-		assert_float(SmokeWisp.half(i / 10.0, 1.0, 14.0)).is_less(11.0)  # 가는 가닥 (덩어리 아님)
+		assert_float(SmokeWisp.half(i / 10.0, 1.0, 15.0)).is_less(12.1)  # 가는 가닥 (덩어리 아님)
 
 
 func test_wisp_mesh_is_well_formed() -> void:
 	var b := InkBatch.new()
 	for k: float in [0.0, 0.2, 0.6, 0.99]:
-		SmokeWisp.add(b, Vector2(10, 10), k, 70.0, 12.0, 1.4, Color(0.3, 0.3, 0.4, 0.8))
+		SmokeWisp.add(b, Vector2(10, 10), k, 70.0, 12.0, 1.8, -1.0, Color(0.3, 0.3, 0.4, 0.8))
 	assert_int(b.colors.size()).is_equal(b.points.size())
 	for i in b.indices:
 		assert_int(i).is_less(b.points.size())
 
 
 func test_each_move_gets_its_own_stroke() -> void:
-	var s := _set()
+	var s := _el()
 	assert_object(s.cut_for("칼 베기", _shove())).is_not_null()
 	assert_object(s.push).is_not_null()
 	assert_object(s.plant).is_not_null()
@@ -63,7 +64,7 @@ func test_a_band_that_sweeps_or_does_not_push_is_not_a_shove() -> void:
 
 
 func test_shove_goes_forward_then_dries() -> void:
-	var d := _set().push
+	var d := _el().push
 	assert_float(PushStrokeFx.at_time(d, 0.0).x).is_equal_approx(d.start_k, 0.001)
 	assert_float(PushStrokeFx.at_time(d, d.draw).x).is_equal_approx(1.0, 0.001)
 	assert_float(PushStrokeFx.at_time(d, d.draw).y).is_equal(0.0)
@@ -76,7 +77,7 @@ func test_shove_goes_forward_then_dries() -> void:
 func test_planting_many_shields_stays_two_layers() -> void:
 	var world: Node2D = auto_free(Node2D.new())
 	add_child(world)
-	var d := _set().plant
+	var d := _el().plant
 	var k := PlantKickFx.of(world, d)
 	for i in 4:
 		k.kick(Vector2(i * 50, 0))

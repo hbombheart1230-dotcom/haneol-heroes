@@ -7,9 +7,9 @@ uniform float head = 1.0;   // 앞날이 간 몫
 uniform float burn = 0.0;   // 마른 몫 (몸 쪽부터)
 uniform float len = 300.0;
 uniform float band_w = 120.0;
-uniform float bow = 0.42;   // 앞날이 둥근 정도 (띠 폭의 몫)
-uniform float tail_k = 0.34;
-uniform float edge_px = 8.0;
+uniform float bow = 0.34;   // 앞날이 둥근 정도 (띠 폭의 몫)
+uniform float tail_k = 0.5;
+uniform float edge_px = 9.0;
 varying vec2 at;
 
 void vertex() {
@@ -21,17 +21,17 @@ void fragment() {
 	float front = head * len - bow * band_w * v * v;  // 이 줄에서 앞날의 자리
 	float d = front - at.x;                           // 앞날에서 뒤로 (px)
 	float s = clamp(at.x / len, 0.0, 1.0);
-	float wide = mix(tail_k, 1.0, smoothstep(0.0, 0.7, s));
+	float wide = mix(tail_k, 1.0, smoothstep(0.0, 0.6, s));
 	float e = abs(v) / wide;
 	float x = at.x / band_w;
-	float st = n(vec2(x * 0.045 + seed, v * 0.42 + seed * 2.0));       // 굵은 가닥 (앞뒤로 길게)
-	float fi = n(vec2(x * 0.030 + seed * 4.0, v * 1.15 + seed));       // 가는 털
+	float st = n(vec2(x * 0.045 + seed, v * 0.30 + seed * 2.0));       // 굵은 가닥 (앞뒤로 길게)
+	float fi = n(vec2(x * 0.030 + seed * 4.0, v * 0.90 + seed));       // 가는 털
 	float back = d / (len * 0.95);
-	float f = 0.82 - back * 1.0 + (st - 0.5) * 2.2 + (fi - 0.5) * 1.5 - smoothstep(0.62, 1.05, e) * 1.1;
+	float f = 1.05 - back * 1.75 + (st - 0.5) * 2.4 + (fi - 0.5) * 1.1 - smoothstep(0.8, 1.05, e);
 	float keep = st * 0.6 + fi * 0.4 + 0.05 - (burn * 1.7 - 0.8 * s);
-	float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * step(0.0, d) * (1.0 - smoothstep(0.94, 1.02, e));
-	al *= 1.0 - 0.55 * smoothstep(0.15, 0.95, back);
-	float tone = 0.66 - 0.95 * smoothstep(0.0, 0.5, back) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5;
+	float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * step(0.0, d) * (1.0 - smoothstep(0.96, 1.02, e));
+	al *= 1.0 - 0.7 * smoothstep(0.12, 0.75, back);
+	float tone = 0.78 - 1.25 * smoothstep(0.0, 0.38, back) + (fi - 0.5) * 0.8 + (st - 0.5) * 0.5;
 	vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 	c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
 	// 앞날: 옆으로 갈수록 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올

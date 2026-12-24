@@ -12,9 +12,9 @@ extends Resource
 @export var start_k: float = 0.3
 @export_group("꼴")
 ## 앞날이 둥글게 나온 정도 (띠 폭의 몫), 꼬리 폭 (띠 폭의 몫), 밝은 앞날 굵기 (px).
-@export var bow: float = 0.42
-@export var tail_k: float = 0.34
-@export var edge_px: float = 8.0
+@export var bow: float = 0.34
+@export var tail_k: float = 0.5
+@export var edge_px: float = 9.0
 
 
 func life() -> float:

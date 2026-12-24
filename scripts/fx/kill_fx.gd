@@ -76,11 +76,13 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 				"life": _rand(_b.paper_life), "r": _rand(_b.paper_size), "rot": VfxRng.f() * TAU,
 				"spin": VfxRng.range_f(-_b.paper_spin, _b.paper_spin)})
 	elif style != &"none":  # none = 속성 모습(DeathFx)이 대신함
-		drops(pos, Vector2.UP, n / 2, _b.smoke_color.darkened(0.4))
+		var side := 1.0 if VfxRng.f() < 0.5 else -1.0  # 짝째 좌우로 뒤집음. 둥근 방울은 연기 밑에서 검은 구슬로 보여 뺌 (30)
 		for i in _b.smoke_count * mul:
-			_bits.append({"kind": "smoke", "pos": pos + _jitter(), "t": 0.0,
-				"vel": Vector2(VfxRng.range_f(-_b.smoke_drift_x, _b.smoke_drift_x), _rand(_b.smoke_rise)),
-				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "h": _rand(_b.smoke_height), "seed": i + VfxRng.f() + 2.0 * VfxRng.range_i(0, 4)})  # i = 휘는 쪽이 갈림
+			var w: Array = SmokeWisp.PAIR[i % SmokeWisp.PAIR.size()]
+			_bits.append({"kind": "smoke", "pos": pos + Vector2(side * float(w[1]) * (1.0 + i / 2), 0.0), "t": 0.0,
+				"vel": Vector2(side * signf(float(w[1])) * _b.smoke_drift_x, _rand(_b.smoke_rise)), "life": _rand(_b.smoke_life),
+				"r": _rand(_b.smoke_size) * float(w[3]), "h": _rand(_b.smoke_height) * float(w[2]),
+				"seed": float(w[0]) + 0.1 * VfxRng.range_i(-1, 1), "side": side if i < 2 else -side})
 	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
 		_bits.pop_front()
 
@@ -229,7 +231,7 @@ func _draw() -> void:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:
 			"smoke":
-				SmokeWisp.add(_ib, b["pos"], k, float(b.get("h", 60.0)), float(b["r"]), float(b["seed"]), Color(_b.smoke_color, _b.smoke_alpha))
+				SmokeWisp.add(_ib, b["pos"], k, float(b.get("h", 60.0)), float(b["r"]), float(b["seed"]), float(b.get("side", 1.0)), Color(_b.smoke_color, _b.smoke_alpha))
 			"paper":
 				var r := float(b["r"])
 				var rot := float(b["rot"])
