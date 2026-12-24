@@ -175,7 +175,10 @@ func test_extra_cuts_are_finished_by_the_shadow() -> void:
 		last = _taken(e)
 	assert_float(player.global_position.x).is_greater(200.0)
 	assert_int(hits).is_equal(27)
-	assert_int(_taken(e)).is_equal(_full())
+	# 12-25: 잔칼 총 피해 = 기본 + 잔칼 수 × 한 칼 피해 (한 칼 피해는 칼 수가 늘어도 그대로)
+	var st := _storm()
+	var small := maxi(roundi(_full() * (1.0 - st.final_share) / float(maxi(st.cut_count(1.0) - 1 - st.extra_cuts, 1))), 1)
+	assert_int(_taken(e)).is_equal(_full() + small * st.extra_cuts)
 
 
 ## 세 갈래·물길: 끝 해일과 물길이 떠난 영웅이 아니라 시전 자리에서 나간다.
