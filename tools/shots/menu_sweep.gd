@@ -1,7 +1,7 @@
 extends SceneTree
 ## 모든 메뉴 화면을 한국어·영어, 네 화면 크기(폰·폴드 바깥·폴드 안쪽·태블릿)로 찍는다 (12-24 메뉴 훑기).
 ## 화면 하나 = 판 하나 <언어>_<화면>.jpg (크기 넷을 나란히, 높이 960) + 재서 찾은 문제 findings.txt (UiProbe·MenuCheck).
-## godot --path . --rendering-driver opengl3 -s res://tools/shots/menu_sweep.gd -- <출력 폴더> [ko,en] [화면 이름 앞부분, 쉼표로 | all] [one = 크기마다 따로 png]
+## godot --path . --rendering-driver opengl3 -s res://tools/shots/menu_sweep.gd -- <출력 폴더> [ko+en] [화면 이름 앞부분, +로 | all] [one = 크기마다 따로 png]
 
 const State := preload("res://tools/ui/menu_state.gd")
 const Scenes := preload("res://tools/ui/menu_scenes.gd")
@@ -19,8 +19,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0] if a.size() > 0 else "user://"
-	var langs: PackedStringArray = (a[1] if a.size() > 1 else "ko,en").split(",")
-	var want: PackedStringArray = (a[2] if a.size() > 2 else "all").split(",")
+	var langs: PackedStringArray = (a[1] if a.size() > 1 else "ko+en").split("+")
+	var want: PackedStringArray = (a[2] if a.size() > 2 else "all").split("+")
 	var one: bool = a.size() > 3 and a[3] == "one"
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(200, 200)
