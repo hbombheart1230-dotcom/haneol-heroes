@@ -216,7 +216,7 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
-	if BossFrenzySkillFx.strike(e): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	if BossFrenzySkillFx.strike(e) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
@@ -367,7 +367,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)
 		return
 	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
-	if v == null:
+	if v == null or BossHitFx.instead(fx, fx.mark_vfx(m.top_vfx, m.hero_top_vfx) if fx else null, pos, m.radius):
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
 	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, m.top_floor, fx.boost() if fx else 1.0)

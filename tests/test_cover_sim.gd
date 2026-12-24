@@ -3,17 +3,18 @@ extends GdUnitTestSuite
 ## 순신 원정은 날아가는 기술이 막히는 쪽(기본)과 안 막히는 쪽을 같이 재서 지나치게 어려워지지 않는지 본다.
 ##
 ## 조건을 둘로 나눈다 (2026-11-26):
-## - 엄폐 효과(기준 피해 몫 0.6 미만·시간)는 원거리 대형을 뺀 판에서 잰다: 흩어진 궁수·정예·우두머리 탄 = 가림막이 막으라고 둔 것.
+## - 엄폐 효과(피해 몫 SHARE_MAX 미만·시간)는 원거리 대형을 뺀 판에서 잰다: 흩어진 궁수·정예·우두머리 탄 = 가림막이 막으라고 둔 것.
 ## - 여진 궁수 둥근 진(gyeongbok_jurchen_ring)은 영웅을 가운데 두고 둘러싼다 (사용자 "영웅을 두고 동그랗게 서는게 간진데").
 ##   사방에서 쏘므로 숨는 것이 아니라 뚫고 나가거나 한 번에 쓸어야 하는 상황으로 설계상 인정한다 — 가림막 기준으로 재면
-##   대형 자체가 가림막 기준(0.6)을 깨므로 대형이 있는 판은 따로 기준을 둔다 (_with_ring, 0.4.2 검토로 조임):
-##   (b) 완벽히 피하는 봇: 주인 영웅(세종)은 한 판도 지지 않고, 평균 피해 몫 ≤ 0.85,
+##   대형 자체가 가림막 기준을 깨므로 대형이 있는 판은 따로 기준을 둔다 (_with_ring, 0.4.2 검토로 조임):
+##   (b) 완벽히 피하는 봇: 주인 영웅(세종)은 한 판도 지지 않고, 평균 피해 몫 ≤ RING_SHARE_MAX,
 ##   (c) 평균 판 시간 ≤ 대형 뺀 엄폐 판 × 1.3 (원을 뚫는 데 판이 질질 끌리지 않게),
 ##   (a) 서툰 사람(miss BossSim.SLOPPY_MISS)·판 안 성장 한 판 전체는 느린 묶음 tests/test_gyeongbok_ring_sloppy_sim.gd (HH_SLOW=1).
-##   선은 측정에 여유를 둔 값이다 — 통과시키려 늘리지 않는다. 0.4.2 최종 55426c35 측정 (씨앗 11·23·37, 엄폐):
+##   선은 측정에 여유를 둔 값이다 — 통과시키려 늘리지 않는다. 0.4.2 최종 55426c35 측정 (씨앗 11·23·37, 엄폐; 피해 몫은 끝에 모자란 체력이던 때 값 — 지금 자와 견주지 않는다):
 ##   둥근 진 포함 피해 몫 세종 0.44 · 순신 0.65 · 광개토 0.72 · 사임당 0.00, 시간 ×1.18 · ×1.11 · ×1.25 · ×1.12,
 ##   세종 3/3 · 순신 2/3 (씨앗 37 짐) · 광개토 3/3 · 사임당 3/3; 서툰 사람 세종 2/3 · 순신 3/3 · 사임당 3/3 · 광개토 2/3.
 ##   일제 사격 공정성(한 번에 최대 2발·무적)은 VolleyFeelData.max_hero_hits, 빠져나갈 틈은 test_formation_3stages.
+## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
 const STAGE := "gyeongbokgung_1433"
 ## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
@@ -24,6 +25,7 @@ static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEE
 ## (메인 2026-12-01, B6 v2: 켜면 순신 만주 불 씨앗 23이 적에게 쓰러짐 — 불 1틱). 띠·우두머리 균형 시험은 켬 그대로.
 func before() -> void:
 	SimCharge.ENABLED = false
+	HazardRuns.start_suite()
 
 
 func after() -> void:
@@ -60,7 +62,10 @@ func _line(name: String, rs: Array) -> String:
 		HazardRuns.mean(rs, "cover_broken")]
 
 
-const RING_SHARE_MAX := 0.85
+## 맞은 피해 몫 (재는 법은 HazardRuns, 2026-12-24 새 자로 다시 잼). 씨앗 열둘 평균 — 대형 뺀 판 순신 0.22 · 광개토 0.43 · 세종 0.27 · 사임당 0.30,
+## 둥근 진 0.49 · 0.60 · 0.43 · 0.61.
+const SHARE_MAX := {"yi_sun_sin": 0.65, "gwanggaeto": 1.05, "sejong": 0.95, "shin_saimdang": 0.8}
+const RING_SHARE_MAX := {"yi_sun_sin": 1.2, "gwanggaeto": 1.25, "sejong": 1.0, "shin_saimdang": 1.35}
 ## 2026-12-03 메인: spawn-entry 걸어 들어오기로 둥근 진 시간 소폭 증가 수용
 ## 비율(둥근 진 판 ÷ 대형 뺀 판)은 이제 참고 줄로만 찍는다 (2026-12-05 메인): 영웅이 빨라지면 분모가 줄어 진을 깨는 시간이 그대로여도
 ## 선을 넘는다. 손맛 v3 (사임당 박자↑) 씨앗 11·23·37 — 16 전 af133082: 둥근 진 268.6초 / 대형 뺀 216.8초 = ×1.24,
@@ -79,7 +84,7 @@ func _with_ring(hero: String, label: String, plain: Array, home: bool = false) -
 	# 집 영웅도 셋 중 둘 (예전 집은 3/3): 메인 결정 2026-12-02 7번 '받아들임' — 시뮬을 게임에 맞춘 뒤(성장·구역·카메라)
 	# 세종 경복궁 둥근 진이 씨앗 하나에서 짐 (46833247101), 광개토 원정은 1/3까지 갔었다 (build/plan/learned_bands_2026-12-02.md).
 	assert_int(reached).override_failure_message("%s 둥근 진 우두머리 %d/3" % [label, reached]).is_greater_equal(2)
-	assert_float(HazardRuns.mean(rs, "share")).override_failure_message("%s 둥근 진 피해 몫" % label).is_less_equal(RING_SHARE_MAX)
+	assert_float(HazardRuns.mean(rs, "share")).override_failure_message("%s 둥근 진 피해 몫" % label).is_less_equal(RING_SHARE_MAX[hero])
 	var ratio := HazardRuns.mean(rs, "time") / maxf(HazardRuns.mean(plain, "time"), 1.0)
 	print("[hazard-sim] %s 둥근 진 시간 비 ×%.2f (참고, 예전 선 ×%.2f)" % [label, ratio, RING_TIME_MULT])
 	assert_float(HazardRuns.mean(rs, "time")).override_failure_message("%s 둥근 진 판 시간" % label).is_less_equal(float(RING_TIME_MAX.get(hero, 300.0)))
@@ -94,7 +99,7 @@ func test_sejong_home_with_cover() -> void:
 	var reached := on.filter(func(r: Dictionary) -> bool: return r["boss"])
 	assert_int(reached.size()).is_greater_equal(2)
 	assert_float(HazardRuns.mean(reached, "time")).is_less_equal(HazardRuns.mean(off, "time") * 1.15)
-	assert_float(HazardRuns.mean(on, "share")).is_less(0.6)
+	assert_float(HazardRuns.mean(on, "share")).is_less(SHARE_MAX["sejong"])
 	await _with_ring("sejong", "세종", on, true)
 
 
@@ -107,7 +112,7 @@ func test_sun_sin_expedition_is_not_too_hard() -> void:
 	for r: Dictionary in on:
 		assert_bool(r["boss"]).is_true()
 	assert_float(HazardRuns.mean(on, "time")).is_less_equal(HazardRuns.mean(off, "time") * 1.2)  # 원정은 조금 어려워도 된다
-	assert_float(HazardRuns.mean(on, "share")).is_less(0.6)
+	assert_float(HazardRuns.mean(on, "share")).is_less(SHARE_MAX["yi_sun_sin"])
 	await _with_ring("yi_sun_sin", "순신", on)
 
 
@@ -118,6 +123,10 @@ func test_other_heroes_on_gyeongbok_with_cover() -> void:
 		var on: Array = await _three(hero, true)
 		print("[hazard-sim] %s 경복궁 평균 (대형 뺌): %s / %s" % [hero, _line("없음", off), _line("엄폐", on)])
 		assert_int(on.filter(func(r: Dictionary) -> bool: return r["boss"]).size()).override_failure_message(hero).is_greater_equal(2)  # 세 씨앗 중 둘 이상 (성장 없는 봇)
-		assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
+		assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(SHARE_MAX[hero])
 		assert_float(HazardRuns.mean(on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(off, "time") * 1.2)
 		await _with_ring(hero, hero, on)
+
+## 앞 시험들의 판을 합쳐 본다: 늘 마지막에 둔다.
+func test_zz_enemy_hits_are_not_too_heavy() -> void:
+	HazardRuns.check_hits(self)

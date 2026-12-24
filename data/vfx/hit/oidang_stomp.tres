@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오이당 발 구르기 (30): 낮고 넓게 퍼지는 진흙 튐. 바닥 금 없음 (사용자가 뺀 것).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.4
+trail = 0.12
+from = 0.4
+life = 0.75
+crown = true
+thick = 0.08
+reach = 1.05
+sticky = 0.7
+crumble = 0.3
+fingers = 21.0
+rise = 0.26
+chip_size = 0.085
+chip_from = 0.5
+chip_rise = 0.3
+chips = true
+chip_dark = Color(0.24, 0.17, 0.09, 1)
+chip_light = Color(0.68, 0.53, 0.33, 1)
+chip_long = 1.2

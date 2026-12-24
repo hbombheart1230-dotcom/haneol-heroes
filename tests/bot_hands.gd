@@ -36,15 +36,15 @@ static func base_of(raw: String) -> String:
 static func _raw() -> String:
 	var list := OS.get_environment("HH_BOT_LIST")
 	if list != "":
-		OS.set_environment("HH_BOT", hand_of(list, int(OS.get_environment("HH_AP_SEED_BASE"))))
+		OS.set_environment("HH_BOT", hand_of(list, int(OS.get_environment("HH_AP_SEED_BASE")), maxi(int(OS.get_environment("HH_BOT_PER")), 1) if OS.get_environment("HH_BOT_PER") != "" else 4))
 	return OS.get_environment("HH_BOT")
 
 
-## 순수: 이 씨앗을 맡은 사람 (넷씩). 목록 밖이면 빈 이름 (allowed가 거절).
-static func hand_of(list: String, base: int) -> String:
+## 순수: 이 씨앗을 맡은 사람 (per개씩, HH_BOT_PER 기본 넷). 목록 밖이면 빈 이름 (allowed가 거절).
+static func hand_of(list: String, base: int, per: int = 4) -> String:
 	var a := list.split(".", false)
 	@warning_ignore("integer_division")
-	var k := (base - 11) / 28
+	var k := (base - 11) / (7 * per)
 	return a[k] if base >= 11 and k < a.size() else ""
 
 
@@ -79,6 +79,8 @@ static func _load() -> Dictionary:
 		OVER.append("dash_at=" + t)
 	if ANS_READER:
 		OVER.append("ans_react=reader")
+	if BotHints.FULL:
+		OVER.append("guide=full")
 	if BotRingLeave.OLD:
 		OVER.append("ring=old")
 	var a := OS.get_environment("HH_BOT_ANSWER")
@@ -141,6 +143,7 @@ static func bind(bot: BossSim) -> bool:
 	BotHeal.reset()
 	BotHealLog.reset()
 	BotHints.reset()
+	BotFloorOut.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()

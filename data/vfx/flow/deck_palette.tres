@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 갑판·널 바닥 (30): 나무 가루와 먼지.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 0.94, 0.82, 1)
+core = Color(0.9, 0.78, 0.58, 1)
+body = Color(0.7, 0.54, 0.36, 1)
+deep = Color(0.36, 0.25, 0.16, 1)
+ink = Color(0.1, 0.06, 0.04, 1)
