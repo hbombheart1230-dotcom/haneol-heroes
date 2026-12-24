@@ -23,15 +23,15 @@ float smax(float a, float b, float k) { // 두 방울이 닿으면 목이 이어
 float inside(vec2 p) {
 	float k = 1.0 - clamp(t / grow, 0.0, 1.0);
 	float open = 1.0 - k * k * k;
-	float best = mix(hit * 0.4, reach * 0.70, open) - length(p);
+	float best = mix(hit * 0.4, reach * 0.68, open) - length(p);
 	for (int i = 0; i < 5; i++) {
 		float f = float(i);
 		float h = fract(seed * 7.13 + f * 0.618);
 		float late = clamp((t - 0.10 * f) / (grow * 1.25), 0.0, 1.0);
 		late = 1.0 - (1.0 - late) * (1.0 - late);
-		float a = 6.28318 * (f + 0.30 * h) / 5.0 + seed * 6.28318;
-		vec2 c = vec2(cos(a), sin(a)) * reach * mix(0.25, 0.54 + 0.12 * h, late);
-		best = smax(best, reach * (0.24 + 0.13 * fract(h * 5.7)) * late - length(p - c), 30.0);
+		float a = 6.28318 * (f + 0.85 * h) / 5.0 + seed * 6.28318;
+		vec2 c = vec2(cos(a), sin(a)) * reach * mix(0.25, 0.44 + 0.24 * h, late);
+		best = smax(best, reach * (0.17 + 0.25 * fract(h * 5.7)) * late - length(p - c), 30.0);
 	}
 	return best - dry_k * dry_k * 130.0;
 }

@@ -30,13 +30,13 @@ func settle(_area: PackedVector2Array) -> void:
 ## 테 안쪽으로 몇 px (honey_pool.gdshader의 inside와 같은 셈: 가운데 웅덩이 + 차례로 흘러나오는 혀 다섯).
 func depth(p: Vector2) -> float:
 	var k := 1.0 - clampf(_t / data.spread_time, 0.0, 1.0)
-	var best := lerpf(length * 0.4, reach * 0.70, 1.0 - k * k * k) - p.length()
+	var best := lerpf(length * 0.4, reach * 0.68, 1.0 - k * k * k) - p.length()
 	for i in 5:
 		var h := fposmod(form * 7.13 + i * 0.618, 1.0)
 		var late := clampf((_t - 0.10 * i) / (data.spread_time * 1.25), 0.0, 1.0)
 		late = 1.0 - (1.0 - late) * (1.0 - late)
-		var c := Vector2.from_angle(TAU * (i + 0.30 * h) / 5.0 + form * TAU) * reach * lerpf(0.25, 0.54 + 0.12 * h, late)
-		best = _smax(best, reach * (0.24 + 0.13 * fposmod(h * 5.7, 1.0)) * late - p.distance_to(c), 30.0)
+		var c := Vector2.from_angle(TAU * (i + 0.85 * h) / 5.0 + form * TAU) * reach * lerpf(0.25, 0.44 + 0.24 * h, late)
+		best = _smax(best, reach * (0.17 + 0.25 * fposmod(h * 5.7, 1.0)) * late - p.distance_to(c), 30.0)
 	return best - SHRINK * pow(1.0 - clampf(left / DRY, 0.0, 1.0), 2.0)
 
 
