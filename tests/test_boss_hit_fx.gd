@@ -1,11 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-<<<<<<< HEAD
-const SETS := ["oidang", "mukpo", "oshiwake", "garden_mid", "murongxi"]
-=======
-const SETS := ["oidang", "mukpo", "oshiwake", "garden_mid", "waegun_mid", "north_mid"]
->>>>>>> fix/one-stroke-29
+const SETS := ["oidang", "mukpo", "oshiwake", "garden_mid", "waegun_mid", "north_mid", "murongxi"]
 
 
 func _fx(id: String) -> EnemyFxSet:
