@@ -1,30 +1,37 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 모용희 방패 성벽의 맞는 원 (30): 언 바닥이 터지며 눈과 얼음이 솟는다 (물 소용돌이 대신).
+; 모용희 방패 성벽의 맞는 원 (30): 내려찍기(murongxi_chop)와 같은 눈, 작게. 방패는 비껴 서지만 눈은 맞는 원에서 터진다 (at = 1).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_snow_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-life = 0.7
-peak = 0.9
+at = 1
+shade = false
+life = 0.9
+peak = 1.1
 fill = 0.5
-fly = 0.42
-trail = 0.15
-from = 0.45
-reach = 1.2
-crown = true
-fingers = 12.0
-crumble = 0.95
-rise = 1.05
-thick = 0.24
-crack = 1.1
-crack_life = 0.55
+peak_time = 0.18
+cool = 0.05
+fly = 0.6
+trail = 0.3
+from = 0.3
+rise = 0.16
+thick = 0.15
+reach = 1.05
+press = true
+press_run = 0.26
+press_wide = 0.025
+press_cracks = 0.45
+press_soft = 0.4
+press_fleck = 1.0
 chips = true
-chip_long = 1.6
-chip_size = 0.16
-chip_rise = 0.7
-chip_from = 0.6
-chip_dark = Color(0.36, 0.56, 0.7, 1)
-chip_light = Color(0.95, 0.98, 1, 1)
+chip_size = 0.26
+chip_rise = 0.8
+chip_from = 0.35
+chip_fly = 0.5
+chip_long = 1.0
+chip_soft = 0.6
+chip_dark = Color(0.74, 0.85, 0.93, 1)
+chip_light = Color(1, 1, 1, 1)

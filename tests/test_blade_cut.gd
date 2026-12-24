@@ -156,3 +156,27 @@ func test_straight_cone_keeps_its_ends() -> void:
 	assert_float(fx.at(0.0, 0.0).length()).is_equal_approx(240.0, 0.5)
 	assert_float(fx.at(1.0, 0.0).length()).is_equal_approx(240.0, 0.5)
 	assert_float(fx.at(0.5, 0.0).x).is_between(240.0 * cos(deg_to_rad(55.0)), 200.0)
+
+
+## 모용희 내려찍기 (칼 휘두르기 둘째·갈고리 뒤): 눈 터짐. 첫째 가로 타는 벤 자국이 먼저 잡아가 겹치지 않는다.
+func test_murong_chops_burst_snow() -> void:
+	var chop := load("res://data/vfx/hit/murongxi_chop.tres")
+	var e := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
+	var seen := 0
+	for p: EnemyAttackData in e.patterns:
+		if p.follow_up and p.follow_up.kind == EnemyAttackData.Kind.SLAM and p.move_name in ["칼 휘두르기", "갈고리 당기기"]:
+			seen += 1
+			assert_object(BossHitFx.found(e.attack_fx, BossElementFx.move_id(p.follow_up))).is_same(chop)
+	assert_int(seen).is_greater_equal(1)
+	var spin: EnemyAttackData = e.patterns.filter(func(x: EnemyAttackData) -> bool: return x.move_name == "칼 휘두르기")[0]
+	assert_object(e.attack_fx.element_set().cut_for(BossElementFx.move_id(spin), spin)).is_not_null()
+
+
+## 모용희 방패 성벽: 방패는 비껴 서지만 눈은 맞는 원에서 터진다. 솟는 막은 물·먹의 것이라 눈에는 안 쓴다 (메인 12-25).
+func test_murong_wall_bursts_on_the_hit_circle() -> void:
+	var fx := load("res://data/vfx/enemy/murongxi_fx.tres") as EnemyFxSet
+	var wall := BossHitFx.found(fx, "방패 성벽") as BossHitData
+	assert_object(wall).is_not_null()
+	assert_int(wall.at).is_equal(1)
+	for n: String in ["방패 성벽", "방패 성벽+세우기", "칼 휘두르기"]:
+		assert_bool((BossHitFx.found(fx, n) as BossHitData).crown).override_failure_message(n).is_false()

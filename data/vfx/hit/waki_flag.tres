@@ -20,7 +20,6 @@ trail = 0.26
 thick = 0.075
 from = 0.04
 reach = 1.15
-squash = 0.85
 life = 0.55
 chip_size = 0.12
 chip_rise = 0.6
