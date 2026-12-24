@@ -15,6 +15,7 @@ const FADE := 0.35
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.05, 0.07)
 const WOOD := Color(0.8, 0.62, 0.4)  # 졸병·갑판 위에서 읽히게 밝은 나무 (메인 12-23)
+const CAST := Vector2(0.45, 0.2)  # 그늘이 밀리는 쪽 (높이 1에, 밧줄 그늘과 같은 쪽)
 const HIT := Color(0.96, 0.92, 0.82)
 const ROBE := Color(0.62, 0.1, 0.12)  # 그의 붉은 전포
 const HEM_W := 62.0  # 옷자락이 몸에서 나오는 폭 (박힌 자리에선 한 점)
@@ -130,9 +131,14 @@ func _draw() -> void:
 	if _pole == null:
 		return
 	var f := 1.0 if _freed < 0.0 else 1.0 - clampf((_t - _freed - OUT) / FADE, 0.0, 1.0)
+	if _landed:  # 갑판에 누운 그늘: 박힌 자리에서 오른쪽 아래로, 깃대가 넘어질수록 짧아진다
+		var foot := _pole.points[0]
+		var tip := _pole.points[_pole.points.size() - 1]
+		var high := maxf(foot.y - tip.y, 0.0)
+		_ink.along(InkPaint.STROKE, foot, Vector2(tip.x, foot.y) + Vector2(high * CAST.x, high * CAST.y), 20.0, Color(StageLook.shade_now(), 0.5 * f))
 	if _landed and _freed < 0.0:
 		_robe()
-	_ribbon(_pole.points, 28.0, 19.0, WOOD, f)
+	_ribbon(_pole.points, 28.0, 19.0, WOOD * StageLook.light_now(), f)
 	if _landed:  # 박힌 자리: 갑판에 갈라진 짧은 획 둘
 		var open := clampf((_t - FLY) / 0.08, 0.0, 1.0)
 		for a: float in [0.25, PI - 0.4]:

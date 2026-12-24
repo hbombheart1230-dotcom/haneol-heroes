@@ -15,6 +15,9 @@ const PALE := Color(0.66, 0.74, 0.55, 0.62)
 const CHAR := Color(0.08, 0.09, 0.07, 0.62)
 const CURL := 11
 
+const CAST := Vector2(5.0, 9.0)  ## 바닥에 누운 줄기의 그늘이 밀리는 쪽 (빛은 왼쪽 위)
+const CAST_ALPHA := 0.55
+
 static var _leaf: ArrayMesh
 static var _outline: ArrayMesh
 
@@ -122,3 +125,15 @@ static func tendril(b: BrushRibbons, at: Vector2, dir: Vector2, turn: float, px:
 		wide.append(px * lerpf(0.12, 0.05, u))
 		cols.append(color)
 	b.ribbon(pts, wide, cols)
+
+
+## 바닥에 누운 줄기 밑 그늘: 같은 길을 오른쪽 아래로 민 넓은 띠, 전장 그늘빛 (줄기와 같은 묶음이라 그리기 수 그대로).
+static func shade(brush: BrushRibbons, at: PackedVector2Array, wide: PackedFloat32Array, alpha: float) -> void:
+	var to := PackedVector2Array()
+	var w := PackedFloat32Array()
+	var col := PackedColorArray()
+	for i in at.size():
+		to.append(at[i] + CAST)
+		w.append(wide[i] * 1.3)
+		col.append(Color(StageLook.shade_now(), CAST_ALPHA * alpha))
+	brush.ribbon(to, w, col)

@@ -241,6 +241,8 @@ func _stem(at: PackedVector2Array, side: float) -> void:
 		cs.append(Color(SHEEN.lerp(WITHER, wilt), 0.7 * f))
 	if live:
 		_brush.ribbon(at, edge, ce)
+	else:
+		VineSprouts.shade(_brush, at, body, f)
 	_brush.ribbon(at, body, cb)
 	_brush.ribbon(shine_at, shine, cs)
 	_brush.ribbon(twist, strand, ct)
