@@ -12,7 +12,7 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
-	if not won and main.hud and RunRecords.recording and main.tutorial_director == null and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
+	if not won and main.hud and RunRecords.recording and not guiding(main.tutorial_director) and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
 		var g := TitleBook.goal_text()
 		if g != "":
 			main.hud.run_record = {"goal": g}
@@ -50,9 +50,10 @@ static func guiding(d: TutorialDirector) -> bool:
 
 
 ## 이긴 판: 으뜸 다섯·개인 기록 (RunRecords). 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수 (DefeatLesson 연패),
-## 맞음 = 이 판에 맞은 수. 조작 안내 판은 빼고. 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
+## 맞음 = 이 판에 맞은 수. 조작 안내로 시작한 첫 판도 넣는다 (사용자·메인 12-24: 처음 바로 이긴 사람이 칭호·이름을 못 받던 것.
+## 안내 동안은 시간이 안 가고 연습 상대는 피해가 없어 값이 섞이지 않는다). 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
 static func _record_time(main: Node, hero: HeroData, stage_id: StringName, difficulty: int, won: bool) -> void:
-	if not won or main.tutorial_director != null or main.hud == null or not RunRecords.recording:
+	if not won or guiding(main.tutorial_director) or main.hud == null or not RunRecords.recording:
 		return
 	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
 	var prev := RunRecords.best(hero.id, stage_id, difficulty)  # 앞 개인 기록 (칭호 '첫 승전'·'한 번 더')
