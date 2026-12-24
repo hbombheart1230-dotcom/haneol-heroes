@@ -157,9 +157,11 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				var bd := load(BOSSES[boss]) as EnemyData
 				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
-					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
-					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
+					if not r["won"]:  # 이김은 보고만: 옛 피하기 손이라 판정하지 않는다 (12-25 메인). 주인 영웅은 진짜 판의 봇 16으로 (tools/sim/owner_gate.py)
+						print("[boss-win] %s: 못 이김 (보고만)" % ("%s vs %s seed %d" % [hero, boss, s]))
+					else:
+						assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
+						assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], 9.0, bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
