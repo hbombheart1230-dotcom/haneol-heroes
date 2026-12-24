@@ -16,10 +16,11 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_custom_data = true
-	mm.mesh = SjLetterMesh.mesh()
+	var letters := SjLetterMesh.letters_of(chars)
+	mm.mesh = SjLetterMesh.mesh(letters)
 	mm.instance_count = chars.length()
 	for i in chars.length():
-		mm.set_instance_custom_data(i, Color(stagger * i, SjLetterMesh.index(chars[i]), float(i) / maxi(chars.length() - 1, 1), 0.0))
+		mm.set_instance_custom_data(i, Color(stagger * i, SjLetterMesh.index(chars[i], letters), float(i) / maxi(chars.length() - 1, 1), 0.0))
 	b.multimesh = mm
 	var m := ShaderMaterial.new()
 	m.shader = SHADER

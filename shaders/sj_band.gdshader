@@ -45,7 +45,7 @@ void fragment() {
 	float front = t / write;
 	float drawn = 1.0 - sm(front - 0.05, front + 0.03, s);
 	// 꼬리부터 마름: 줄의 끝 글자가 먼저, 글자 안에서는 획 끝이 먼저
-	float gone = clamp(dry * 1.7 - (1.0 - inst.z) * 0.9 + (s - 0.5) * 0.25, 0.0, 1.0);
+	float gone = clamp(dry * 2.0 - (1.0 - inst.z) * 0.9 + (s - 0.5) * 0.25, 0.0, 1.0);
 	drawn *= 1.0 - sm(0.45, 0.8, gone);
 	if (drawn < 0.01) {
 		discard;

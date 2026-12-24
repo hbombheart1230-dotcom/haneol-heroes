@@ -11,7 +11,8 @@ func _tap() -> JeongeumSkill:
 
 
 func test_mesh_holds_every_letter_in_stroke_order() -> void:
-	var arr := SjLetterMesh.mesh().surface_get_arrays(0)
+	var all := "".join(PackedStringArray(JamoStrokes.STROKES.keys()))
+	var arr := SjLetterMesh.mesh(SjLetterMesh.letters_of(all)).surface_get_arrays(0)
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var seen := {}
 	var last := {}
@@ -56,3 +57,27 @@ func test_extra_star_turns_back_inside_the_view() -> void:
 	assert_vector(MeteorSkill.extra_spot(Vector2.ZERO, 0, 1, 130.0, Rect2())).is_equal(Vector2(169, 0))  # 화면을 모르면 그대로
 	assert_vector(MeteorSkill.extra_spot(Vector2.ZERO, 0, 1, 130.0, view)).is_equal(Vector2(169, 0))
 	assert_vector(MeteorSkill.extra_spot(Vector2(150, 0), 0, 1, 130.0, view)).is_equal(Vector2(-19, 0))  # 오른쪽 끝이면 왼쪽으로
+
+
+## 유성우는 옮기지 않는다: 맞은편 별과 한 자리에 겹쳐 네 별이 셋이 된다 (독립 검토).
+func test_many_extra_stars_never_share_a_spot() -> void:
+	var view := Rect2(-270, -480, 540, 960)
+	for at in [Vector2.ZERO, Vector2(200, 0), Vector2(-240, 300)]:
+		for n in [2, 4, 5]:
+			var seen: Array[Vector2] = []
+			for i in n:
+				var p := MeteorSkill.extra_spot(at, i, n, 130.0, view)
+				for q in seen:
+					assert_float(p.distance_to(q)).is_greater(50.0)
+				seen.append(p)
+
+
+## 줄마다 제 글자만 담은 작은 그물이고, 정음진이 쓰는 묶음은 모두 미리 만든다.
+func test_every_row_mesh_is_small_and_warmed() -> void:
+	var s := _tap()
+	var rows: Array[String] = [s.glyphs, s.glyphs + s.top_plus_text]
+	rows.append_array(Array(s.echo_glyphs))
+	for r in rows:
+		var set_v := SjLetterMesh.letters_of(r)
+		assert_bool(_data().warm_rows.has(set_v)).override_failure_message(set_v).is_true()
+		assert_int((SjLetterMesh.mesh(set_v).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector2Array).size()).override_failure_message(set_v).is_less(420)

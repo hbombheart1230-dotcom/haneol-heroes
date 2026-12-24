@@ -75,10 +75,11 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	return n
 
 
-## 순수: i번째 곁 별의 자리. 둘레에 고르게, 터짐이 화면(view) 끝에 걸리면 반대편으로 (둘 다 걸리면 덜 나가는 쪽). view가 비면 그대로.
+## 순수: i번째 곁 별의 자리. 둘레에 고르게. 곁 별이 하나뿐이면(4단계) 터짐이 화면(view) 끝에 걸릴 때 반대편으로 (둘 다 걸리면 덜 나가는 쪽) —
+## 여럿(유성우)은 옮기지 않는다: 맞은편에 이미 다른 별이 있어 한 자리에 겹친다 (독립 검토). view가 비면 그대로.
 static func extra_spot(at: Vector2, i: int, n: int, r: float, view: Rect2) -> Vector2:
 	var way := Vector2.from_angle(TAU * i / maxf(n, 1)) * r * 1.3
-	if not view.has_area() or _over(at + way, r * 0.6, view) <= _over(at - way, r * 0.6, view):
+	if n > 1 or not view.has_area() or _over(at + way, r * 0.6, view) <= _over(at - way, r * 0.6, view):
 		return at + way
 	return at - way
 
