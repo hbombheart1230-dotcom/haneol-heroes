@@ -16,6 +16,12 @@ void vertex() {
 }
 
 void fragment() {
+	if (UV.x < -1.0) { // 땅 그림자 (g = 0) · 흙먼지 (g = 1): UV.x = -2 - 가로
+		vec2 q = vec2(-UV.x - 2.0, UV.y);
+		float r = length(q - 0.5) * 2.0;
+		float n = texture(noise_tex, q * 0.35 + v.r).r - 0.5;
+		COLOR = vec4(mix(vec3(0.03, 0.03, 0.05), vec3(0.90, 0.82, 0.66), v.g), v.a * smoothstep(1.0, 0.25, r + n * mix(0.3, 1.3, v.g)));
+	} else {
 	vec2 p = vec2(UV.x * 2.0 - 1.0, UV.y);
 	float big = texture(noise_tex, vec2(UV.x * 0.35 + v.r * 3.1, UV.y * 0.6 + v.r)).r - 0.5;
 	float hair = texture(noise_tex, vec2(UV.x * 1.7 + v.r * 5.0, UV.y * 0.16 + v.r)).r - 0.5; // 세로 붓결
@@ -49,4 +55,5 @@ void fragment() {
 	c = mix(c, ink.rgb, crack * 0.85);
 	c = mix(c, vec3(1.0), v.b * 0.75);
 	COLOR = vec4(c, shape * v.a);
+	}
 }

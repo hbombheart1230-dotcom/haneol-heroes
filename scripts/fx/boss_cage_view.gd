@@ -4,15 +4,16 @@ extends Node2D
 ## 그림 없이 셰이더 하나 (cage_shield), 그리기 셋: 몸 뒤 방패 · 몸 앞 방패 · 틈을 가리키는 붓 화살촉.
 
 const SHADER := preload("res://shaders/cage_shield.gdshader")
-const TALL := 104.0
+const TALL := 116.0
 const DROP := 0.13  ## 떨어지는 시간
 const LAG := 0.016  ## 방패마다 늦게
+const DUST_TIME := 0.42
 const FROM := 330.0  ## 떨어지는 높이
 const TOPPLE := 0.34
 const THIN := 0.5  ## 옆을 보는 방패의 가장 좁은 폭 몫
 const ARROW := Color(0.98, 0.98, 0.94, 0.95)
 const ARROW_INK := Color(0.05, 0.06, 0.09, 0.75)
-const ARROW_PX := 64.0
+const ARROW_PX := 86.0
 
 static var _mat: ShaderMaterial
 
@@ -145,12 +146,18 @@ func _paint(c: CanvasItem, front: bool) -> void:
 		var tan := way.orthogonal()
 		if tan.x < 0.0:
 			tan = -tan
-		var half := Vector2(maxf(tan.x, THIN), tan.y * 0.55) * cage.d.cage_px * cage.step * 0.54
+		var half := Vector2(maxf(tan.x, THIN), tan.y * 0.55) * cage.d.cage_px * cage.step * 0.58
 		var jolt := exp(-(_t - _hit[i]) * 16.0) if _t > _hit[i] else 0.0
 		var lean := ease(fall, 2.2) * PI * 0.47
 		var up := Vector2(0, -TALL * cos(lean)) + way * Vector2(1.0, 0.7) * TALL * sin(lean) + way * (9.0 + 11.0 * jolt)
 		var full := maxf(BossDebuffData.at(cage.d.shield_hits, 1), 1.0)
 		var col := Color(fposmod(i * 0.37 + 0.11, 1.0), clampf(1.0 - cage.hp[i] / full, 0.0, 1.0) if _hit[i] >= 0.0 else 0.0, jolt, minf(k * 4.0, 1.0) * (1.0 - smoothstep(0.6, 1.0, fall)))
+		var base := cage.center + way * cage.d.cage_px
+		var since := _t - LAG * i - DROP
+		_blob(pts, uvs, cols, idx, base + Vector2(7, 3), Vector2(absf(half.x) * 2.5, 34.0 + absf(half.y) * 1.6), Color(col.r, 0.0, 0.0, 0.5 * k * k * (1.0 - fall)))
+		if since > 0.0 and since < DUST_TIME:
+			var u := since / DUST_TIME
+			_blob(pts, uvs, cols, idx, base + way * 14.0 * u - Vector2(0, 12.0 * u), Vector2(120, 62) * (0.55 + 0.75 * ease(u, 0.4)), Color(col.r, 1.0, 0.0, 0.75 * (1.0 - u)))
 		var n := pts.size()
 		pts.append_array([foot - half + up, foot + half + up, foot + half, foot - half])
 		uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
@@ -158,6 +165,16 @@ func _paint(c: CanvasItem, front: bool) -> void:
 		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), idx, pts, cols, uvs)
+
+
+## 땅 그림자·흙먼지 한 덩이 (같은 셰이더, UV.x < -1).
+static func _blob(pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, at: Vector2, size: Vector2, col: Color) -> void:
+	var n := pts.size()
+	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		pts.append(at + (c - Vector2(0.5, 0.5)) * size)
+		uvs.append(Vector2(-2.0 - c.x, c.y))
+		cols.append(col)
+	idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
 
 
 ## 틈으로 나가라는 화살촉: 안에서 틈을 지나 바깥으로 톡톡.
@@ -168,6 +185,6 @@ func _draw_arrow() -> void:
 	var k := fmod(_t * 2.4, 1.0)
 	var at := cage.center + way * cage.d.cage_px * lerpf(0.78, 1.14, ease(k, 0.4))
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
-	var a := minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.5, k)
+	var a := minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.75, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz, Color(ARROW, ARROW.a * a))

@@ -126,16 +126,18 @@ func _on_cast(_slot: SkillCaster.Slot, _hits: int) -> void:
 		_dent(i, 2)
 
 
-## 휘두른 쪽에서 가장 가까운 방패 하나가 한 대 맞는다. 맞은 방패 번호 (없으면 -1).
+## 휘두른 쪽에 가장 곧게 선 가까운 방패 하나가 한 대 맞는다. 맞은 방패 번호 (없으면 -1).
 func strike(way: Vector2) -> int:
 	if not is_instance_valid(_p) or way == Vector2.ZERO:
 		return -1
 	var best := -1
-	var near := d.shield_reach
+	var least := INF
 	for i in angles.size():
 		var off := center + Vector2.from_angle(angles[i]) * d.cage_px - _p.global_position
-		if hp[i] > 0 and off.length() < near and absf(way.angle_to(off)) <= PI / 3.0:
-			near = off.length()
+		var turn := absf(way.angle_to(off))
+		var cost := off.length() * (1.0 + turn)
+		if hp[i] > 0 and off.length() < d.shield_reach and turn <= PI / 3.0 and cost < least:
+			least = cost
 			best = i
 	if best >= 0:
 		_dent(best, 1)
