@@ -87,7 +87,7 @@ func test_next_pack_waits_for_a_packs_worth_of_room() -> void:
 	assert_int(sp.survival.spawned).is_equal(12)
 
 
-## 벌판 자료: 적게 시작해 넷째 바퀴에 14, 그 뒤로도 14 (S20에서 20·24는 떨어짐). 무리 켜짐, 등장 자리는 화면 바로 밖.
+## 벌판 자료: 적게 시작해 넷째 바퀴에 14, 그 뒤로도 14 (잠정, S20 다시 재는 중). 무리 켜짐, 등장 자리는 화면 바로 밖.
 func test_field_data_climbs_to_the_cap_and_stays() -> void:
 	var s: SurvivalData = (load(FIELD) as StageTheme).survival
 	assert_int(s.pack_max).is_greater_equal(s.pack_min)
