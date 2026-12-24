@@ -205,8 +205,9 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r + 1.0), Color(data.ink_color, data.ring_ink_alpha * fade))  # 붓 고리: 먹 테 위에 영웅색 (마른 붓 끊김이 보이게 진하게, 12-03)
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, data.ring_color_alpha * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
-	if ck < 1.0:
-		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m), _seed[i])
+	var core_a := HitImpactData.style_k(data.style_core_alpha, style)  # 번개는 0: 둥근 흰 점 없이 줄기만 (12-24)
+	if ck < 1.0 and core_a > 0.0:
+		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m * core_a), _seed[i])
 
 
 ## 우두머리 몸 원과 겹친 충격의 진하기 배율 (고리 지름 기준). 우두머리 없으면 1.

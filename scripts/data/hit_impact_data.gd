@@ -67,6 +67,8 @@ extends Resource
 ## 12-09 Codex: 순신(물)·사임당(붓) 심과 빛이 커서 칼 닿는 자리를 가림 → 줄인다.
 @export var style_core_scale: PackedFloat32Array = PackedFloat32Array()
 @export var style_glow_scale: PackedFloat32Array = PackedFloat32Array()
+## 모양별 밝은 심 (먹 방울) 진하기 배율 (비면 1). 0이면 심을 안 그린다 — 줄기 뿌리 자리 (core_radius)는 그대로.
+@export var style_core_alpha: PackedFloat32Array = PackedFloat32Array()
 @export var water_thick: float = 2.6
 
 @export_group("3타·큰 기술 줄기 색")
