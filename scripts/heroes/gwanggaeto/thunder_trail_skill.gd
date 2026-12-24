@@ -5,8 +5,6 @@ extends SkillDef
 
 @export var delay: float = 0.3
 @export var width: float = 110.0
-## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "넓은 벼락"이 보이게).
-@export var strip_edge_px: float = 20.0
 @export var damage: int = 35
 ## 대시 경로가 이보다 짧으면 바라보는 방향으로 이 길이를 쓴다.
 @export var min_length: float = 200.0
@@ -51,15 +49,8 @@ extends SkillDef
 @export var land_ring: float = 0.0
 @export var land_stop: float = 0.0
 @export_group("내닫는 순간 먹 번개 (사용자 2026-12-04 숏폼 A)")
-## 0보다 크면 내닫는 순간 길을 따라 먹 번개를 바로 긋는다 (천둥은 그대로 한 박자 뒤): 첫 1초가 비지 않게,
-## 금 모래 바닥에서도 읽히게 검은 먹 몸 + 보라 번짐 테두리. 그림만 (판정·피해 없음).
+## 0보다 크면 내닫는 순간 길이 어두워지며 가늘게 갈라진다 (GwStorm.path_open, 천둥은 그대로 한 박자 뒤): 첫 1초가 비지 않게. 그림만.
 @export var dash_ink_width: float = 0.0
-@export var dash_ink_time: float = 0.5
-@export var dash_ink_color: Color = Color(0.08, 0.06, 0.14, 0.95)
-@export var dash_ink_edge: Color = Color(0.5, 0.36, 0.85, 0.55)
-@export var dash_ink_edge_width: float = 1.7
-@export var dash_ink_segments: int = 9
-@export var dash_ink_jitter: float = 24.0
 @export var dash_ink_shake: float = 0.0
 @export var dash_ink_sfx: StringName = &""
 @export_group("갈래 간판 · 벼락 길 (벼락 갈래 6장, 메인 12-16)")
@@ -90,7 +81,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	if dash_ink_width <= 0.0 or ctx.fx == null:
 		return false
-	var storm := GwStorm.of(ctx.fx)
+	var storm := _storm(ctx)
 	if storm:
 		storm.path_open(a, b, width)
 	if dash_ink_shake > 0.0:
@@ -98,6 +89,11 @@ func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	if dash_ink_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(dash_ink_sfx, 0.0)
 	return true
+
+
+## 그림 층 (장면이 넘어가 사라졌으면 null).
+func _storm(ctx: SkillContext) -> GwStorm:
+	return GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 
 
 ## 끌어모으기 + 단단해짐. 끈 적 수를 돌려준다 (시험).
@@ -117,7 +113,7 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 			out.append(en)
 			n += 1
 		if n > 0 and ctx.fx:
-			var storm := GwStorm.of(ctx.fx)
+			var storm := _storm(ctx)
 			if storm:
 				storm.arc(a, b)  # 끄는 번개 줄
 		if n > 0:
@@ -143,7 +139,7 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
-	var storm := GwStorm.of(ctx.fx)
+	var storm := _storm(ctx)
 	if storm:
 		storm.path_burn(a, b, width)
 	var keep := vfx_impact
@@ -197,7 +193,7 @@ class TrailRun extends SkillRun:
 			if left > 0.0:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
-		var storm := GwStorm.of(ctx.fx)
+		var storm := skill._storm(ctx)
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)

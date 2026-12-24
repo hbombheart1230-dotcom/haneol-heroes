@@ -152,9 +152,9 @@ func path_open(a: Vector2, b: Vector2, width: float) -> void:
 	_trails.put(_along(a, b), _now, 0.0, _pick(&"trail"), 0.0, 1.3, 1.3)
 
 
-## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 넓은 길은 벼락도 굵다 (단계·패가 보이게, 두 배까지).
+## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 넓은 길은 벼락도 굵다 (1.25배까지: 더 굵으면 빛 덩어리로 적과 영웅을 덮는다).
 func path_run(a: Vector2, b: Vector2, width: float = 110.0) -> void:
-	_runs.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, clampf(roundf(width / 110.0 * 4.0), 3.0, 8.0) + VfxRng.f() * 0.99, 0.5)
+	_runs.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0) + VfxRng.f() * 0.99, 0.5)
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
