@@ -173,3 +173,13 @@ func test_tide_comes_from_the_striker_and_leaves() -> void:
 func test_tide_and_ink_rain_are_warmed() -> void:
 	assert_array(FxWarmup.collect([load("res://data/enemies/ny_flagship_captain.tres")])["flow"]).contains([TideBandFx.SHADER])
 	assert_array(FxWarmup.collect([load("res://data/enemies/mk_frog.tres")])["flow"]).contains([RainCurtain.RAIN])
+
+
+## 어려움부터 뽑기로 나오는 비도 같은 부품: 표시에 걸려 있으면 한가운데도 그것으로 (군대 벌에 이름이 없어도).
+func test_drawn_rains_use_the_new_hit() -> void:
+	for p: String in ["gwanggaeto_mid/arrow_rain", "gwanggaeto_mid/gong_arrow_rain", "gwanggaeto_mid/horn_arrow_rain", "gyeongbok_mid/horn_rain",
+			"manchuria/arrow_rain", "sejong_saimdang_mid/fg_rain", "sejong_saimdang_mid/ts_bolt_rain", "sejong_saimdang_mid/c2_spear_rain",
+			"sejong_saimdang_mid/mk_ink_rain", "sejong_saimdang_mid/c2_toad_rain"]:
+		var a := load("res://data/enemies/draw/%s.tres" % p) as EnemyAttackData
+		assert_object(a.marks.hit).override_failure_message(p).is_not_null()
+		assert_int(a.kind).override_failure_message(p).is_equal(EnemyAttackData.Kind.SLAM)

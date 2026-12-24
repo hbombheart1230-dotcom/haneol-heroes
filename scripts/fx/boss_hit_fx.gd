@@ -9,7 +9,7 @@ const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
 const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
-const CAP := 24
+const CAP := 16
 const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
 const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
@@ -88,6 +88,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		h = found(fx, BossElementFx.move_id(a))
 	if h == null:  # 이름 없는 이어치기는 제 맞닿음 그림으로 찾는다
 		h = found(fx, a.impact_vfx)
+	if h == null and a.kind == EnemyAttackData.Kind.SLAM and a.marks and a.marks.hit and not a.marks.hit.surge:  # 한가운데도 양옆 표시와 같은 것으로 (뽑기로 나오는 비)
+		h = a.marks.hit
 	var f := Feedback.instance
 	if h == null or f == null or f.fx == null:
 		return false
