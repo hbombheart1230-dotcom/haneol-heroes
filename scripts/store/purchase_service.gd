@@ -33,6 +33,11 @@ const UNREACHED := "Play에 닿지 못했습니다. 다시 눌러 주세요"
 const PENDING := "결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요"
 const NOT_DONE := "구매가 끝나지 않았습니다"
 var _restore_timer: Timer
+## 복원을 누를 때 이미 날고 있던 옛 조회 수와, 그 뒤 온 답·'없음' 답의 수. 옛 조회의 답은 그사이 산 것을 모를 수 있어
+## '없음'은 옛 조회 수보다 많이 와야 믿는다 (그만큼은 새로 물은 답이 섞여 있다).
+var _old_flying: int = 0
+var _answers: int = 0
+var _nones: int = 0
 ## 지난 복원이 답 없이 끝났다: 연결 중이어도 다음엔 다시 묻는다.
 var _gave_up: bool = false
 ## 연결 실패 뒤 다시 조회하기까지 (초). 실패가 이어질수록 길게, 끝 값에서 멈춘다.
@@ -135,14 +140,41 @@ func restore() -> void:
 		return
 	restoring = true
 	notice = ""
+	_old_flying = backend.flying() if backend else 0
+	_answers = 0
+	_nones = 0
 	_start_restore_timer()
 	changed.emit()
-	if backend == null or status == Status.UNAVAILABLE:
-		reconnect()
+	if backend == null:
+		start()
 		if backend == null and restoring:  # 이 기기에 창구가 없음
 			_end_restore(message)
-	elif status != Status.CONNECTING or backend.reachable() or _gave_up:  # 연결하는 중이면 연결된 뒤 스스로 조회한다
+	elif backend.reachable():  # 상품(값)을 못 받았어도 구매 조회만 보낸다
 		backend.restore()
+	elif status == Status.UNAVAILABLE:
+		reconnect()
+	elif status != Status.CONNECTING or _gave_up:  # 연결하는 중이면 연결된 뒤 스스로 조회한다
+		backend.restore()
+
+
+## 복원을 기다리는 중에 온 구매 조회의 답. 산 것이 있으면 바로 끝, '없음'과 실패는 새로 물은 답이라고 믿을 수 있을 때만 말하고 아니면 다시 묻는다.
+func _restore_answer(owned: bool, ok: bool) -> void:
+	_answers += 1
+	if ok and not owned:
+		_nones += 1
+	if owned:
+		_end_restore(FOUND)
+	elif _nones > _old_flying:
+		_end_restore(PENDING if waiting else not_found_text())
+	elif not ok and _answers > _old_flying:
+		_end_restore(UNREACHED)
+	else:
+		backend.restore()
+
+
+## '산 것이 없다'는 글 (시험 구매 창은 시험 기록만 보므로 달리 말한다).
+func not_found_text() -> String:
+	return NOT_FOUND
 
 
 func _start_restore_timer() -> void:
@@ -183,6 +215,7 @@ func _hook() -> void:
 	_hooked = true
 	backend.connected.connect(_on_connected)
 	backend.connect_failed.connect(_on_connect_failed)
+	backend.details_failed.connect(_on_details_failed)
 	backend.pending.connect(_on_pending)
 	backend.unacked_changed.connect(_on_unacked)
 	backend.ownership.connect(_on_ownership)
@@ -197,11 +230,16 @@ func _on_connected(price: String) -> void:
 	_become(Status.READY, "")
 
 
-## 연결·상품 조회 실패: 사기 단추를 끄고 (가격 글도 지움) 잠시 뒤 다시 조회한다.
+## 스토어에 닿지 못함: 복원도 답을 얻지 못한다.
 func _on_connect_failed(reason: String) -> void:
-	price_text = ""
-	if restoring and not backend.reachable():  # 상품만 못 받은 것이면 구매 조회 답을 마저 기다린다
+	if restoring:
 		_end_restore(UNREACHED)
+	_on_details_failed(reason)
+
+
+## 상품(값)을 못 받음: 사기 단추를 끄고 (가격 글도 지움) 잠시 뒤 다시 조회한다. 구매 복원에는 손대지 않는다.
+func _on_details_failed(reason: String) -> void:
+	price_text = ""
 	_become(Status.UNAVAILABLE, reason)
 	_schedule_retry()
 
@@ -261,7 +299,7 @@ func _on_ownership(owned: bool) -> void:
 	_save(owned, true)
 	_gave_up = false
 	if restoring:
-		_end_restore(FOUND if owned else (PENDING if waiting else NOT_FOUND))
+		_restore_answer(owned, true)
 	elif owned:
 		notice = ""  # 뒤늦게 열렸다: 앞의 실패 글을 남기지 않는다
 	elif status == Status.BUYING:  # 구매 창이 답 없이 닫혔고 산 것도 없다
@@ -286,7 +324,7 @@ func _on_buy_failed(reason: String) -> void:
 ## 구매 조회가 답을 못 받음 (소유는 그대로).
 func _on_query_failed(reason: String) -> void:
 	if restoring:
-		_end_restore(UNREACHED)
+		_restore_answer(false, false)
 	_become(Status.READY if status == Status.BUYING else status, reason)
 
 

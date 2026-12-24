@@ -12,7 +12,7 @@ const INK_RED := Color(0.66, 0.12, 0.1)
 
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
 		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
-		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0, closed_note: String = "") -> void:
+		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0, closed_note: String = "", shut: bool = false) -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
@@ -43,13 +43,16 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		UiStyle.fit_px(UiStyle.TITLE_FONT, title, 50, room), col, -1)
 	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로 (고른 난이도에서 닫힌 패는 그 까닭)
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), closed_note if closed_note != "" else "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
+	elif seal and shut:  # 이겨서 다음 단계 차례인데 전체판에서 열린다 (자물쇠 인장)
+		var sl := StageCardSeal.shut_line(seal)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), sl, UiStyle.fit_px(UiStyle.BODY_FONT, sl, 19, room), Color(UiStyle.GOLD, 0.9), -1, Color(0, 0, 0, 0.6), 3)
 	elif st and st.subtitle != "":
 		var line := st.entry_line(player.display_name if player else owner.display_name).split("\n")[0]
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), line, UiStyle.fit_px(UiStyle.BODY_FONT, line, 19, room),
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
 	StageCardRecord.draw(c, r, player, slot.id, level)  # 고른 난이도의 가장 빠른 시간·인장·두루마리 (12-08)
 	if seal:
-		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0, stamp)
+		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0, stamp, shut)
 	else:
 		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s, stamp)
 		StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
@@ -72,6 +75,8 @@ static func record_line(player: HeroData, id: StringName) -> String:
 
 static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State, stamp: Color = INK_RED) -> void:
 	var ctr := r.get_center()
+	if s != CampaignProgress.State.OPEN:
+		ctr.y -= 12.0  # 도장·"잠김" 글이 아래 칸 점에 닿지 않게
 	match s:
 		CampaignProgress.State.CLEARED:  # 인주 도장
 			c.draw_rect(Rect2(ctr - Vector2(46, 46), Vector2(92, 92)), Color(stamp, 0.9))

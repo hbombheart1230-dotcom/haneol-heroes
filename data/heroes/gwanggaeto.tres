@@ -143,6 +143,7 @@ hero_over_fx = true
 cast_lead = 0.1
 shake_mult = 1.3
 shake_once = 0.5
+bite_last_beat = true
 earth = ExtResource("quake_earth")
 hit_style = 6
 hit_color = Color(0.36, 0.29, 0.21, 1)

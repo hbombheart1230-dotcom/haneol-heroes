@@ -89,9 +89,14 @@ func reachable() -> bool:
 	return _connected
 
 
+func flying() -> int:
+	return ledger.in_flight
+
+
+## 구매 조회를 먼저: 산 기록은 상품(값) 조회의 답을 기다리지 않는다.
 func _query_all() -> void:
-	_client.call("query_product_details", PackedStringArray([_product]), _inapp)
 	restore()
+	_client.call("query_product_details", PackedStringArray([_product]), _inapp)
 
 
 ## 구매 조회. 연결이 끊겨 있으면 다시 연결한다 (연결되면 조회까지 한다). 여러 개가 날아도 된다 (PurchaseLedger가 가린다).
@@ -126,15 +131,15 @@ static func fail_text(code: int, other: String) -> String:
 ## 상품 조회 응답: 성공이어도 우리 상품 id가 목록에 있고 가격 글이 있어야 살 수 있다.
 func _on_details(r: Dictionary) -> void:
 	if int(r.get("response_code", -1)) != OK:
-		connect_failed.emit("상품 정보를 받지 못했습니다")
+		details_failed.emit("상품 정보를 받지 못했습니다")
 		return
 	var d := _detail_of(r.get("product_details", []), _product)
 	if d.is_empty():
-		connect_failed.emit("상품을 찾지 못했습니다")
+		details_failed.emit("상품을 찾지 못했습니다")
 		return
 	var price := _find_price(d)
 	if price == "":
-		connect_failed.emit("가격을 받지 못했습니다")
+		details_failed.emit("가격을 받지 못했습니다")
 		return
 	connected.emit(price)
 

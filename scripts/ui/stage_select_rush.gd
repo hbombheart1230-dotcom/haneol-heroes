@@ -24,6 +24,14 @@ static func hint_px(s: String, px: int, width: float) -> int:
 	return px if got <= width - 16.0 else maxi(int(px * (width - 16.0) / got), 14)
 
 
+## 안내 한 줄: 화면 가운데 (제목과 같은 줄), 그러면 단추에 닿을 때만 단추 왼쪽 칸 가운데.
+static func draw_hint(c: CanvasItem, at: Vector2, s: String, room: float, view_w: float, gold: bool = false) -> void:
+	var px := hint_px(s, 20, room)
+	var got := UiStyle.BODY_FONT.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := view_w if (view_w + got) * 0.5 <= room - 8.0 else room
+	UiStyle.text(c, UiStyle.BODY_FONT, at, s, px, UiStyle.GOLD if gold else Color(UiStyle.PAPER, 0.7), w, Color(0, 0, 0, 0.6), 3)
+
+
 static func label() -> String:
 	return "대장 바로: 켬" if BossRush.armed else "대장 바로: 끔"
 

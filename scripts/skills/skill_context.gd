@@ -128,7 +128,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)
-	if finisher_bite and player and (stop or (not bite_done and BigMomentData.get_default().flag(&"soft_finisher_bite"))):  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
+	if finisher_bite and player and skill and skill.bite_last_beat:
+		pass  # 박자 마지막 타가 건다 (WaveRake._strike)
+	elif finisher_bite and player and (stop or (not bite_done and BigMomentData.get_default().flag(&"soft_finisher_bite"))):  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
 		FinisherBite.on_contact(self, en)
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
 		SkillHitStop.request(player.get_tree(), dmg)

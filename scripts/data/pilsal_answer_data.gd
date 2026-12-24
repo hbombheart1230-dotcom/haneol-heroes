@@ -224,6 +224,8 @@ func reflect_need(level: int) -> int:
 @export var target_z: int = 0
 ## 답 창 동안 답 물체마다 와키 군기와 같은 표식 (한지빛 고리 + 가까운 것 위 화살 + 화면 밖 가장자리 화살, BossFlagGuide). 제 그림이 표식을 그리는 것(소다 화약통)은 끔.
 @export var mark_targets: bool = false
+## 답 물체가 제 몸으로 서 있는 물건일 때 (모용희 도장): 발밑 고리와 화살 밑 먹 방울 없이 작은 화살만 (물건을 가리지 않게, 12-24).
+@export var mark_small: bool = false
 @export_group("반격 (COUNTER, PilsalCounterAnswer)")
 ## 시마즈 돌진 반격 (12-20 메인): 마지막 칼(일직선 돌진)이 닿기 직전 창 안에 반격 기술을 내면 받아침 → 기꺾 + 그로기.
 ## 창(초, 칠 때 앞) 난이도 단계별 (0 보통·1 어려움·2 지옥) + 손 지연 여유 (창 앞에 덧붙임).

@@ -90,7 +90,7 @@ func test_frame_without_waki_traps() -> void:
 	assert_str(f.calls.resource_path).is_equal("res://data/combat/limanju_calls.tres")
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("fg_soldier")
 	assert_str(String(f.calls.melee_mix.id)).is_equal("fg_shieldman")
-	assert_int(f.calls.entrance_mid_slot).is_equal(0)
+	assert_bool(f.calls.entrance_elite).is_true()  # 기병 (12-24, test_mid_call_order)
 	assert_int(f.calls.melee_cap).is_equal(16)
 	assert_int(f.read_level).is_equal(1)
 	var marks: Array[float] = [f.frenzy_at, f.calls.entrance_hp]

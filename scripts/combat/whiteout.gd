@@ -59,6 +59,8 @@ func backed() -> bool:
 
 func want_clear() -> float:
 	var r := BossDebuffData.at(data.clear_px, boss.difficulty_mode if is_instance_valid(boss) else 0)
+	if data.dash_clear_px > 0.0:  # 연기 (시마즈 29): 내달으면 헤쳐져 잠깐 넓어진다
+		return r + data.dash_clear_px if is_instance_valid(player) and player.dashed_within(data.dash_clear_time) else r
 	return r + data.back_px if backed() else r
 
 
@@ -100,8 +102,13 @@ static func area_of(e: Enemy) -> Vector3:
 	return Vector3(at.x, at.y, maxf(r, 60.0) + TELL_PAD)
 
 
+## 값을 받는 재질 (연기는 반 해상도일 때 작은 화면 쪽 것 — PowderSmoke).
+func _paint() -> ShaderMaterial:
+	return material as ShaderMaterial
+
+
 func _look() -> void:
-	var m := material as ShaderMaterial
+	var m := _paint()
 	if m == null or not is_inside_tree():
 		return
 	var cam := get_viewport().get_camera_2d()

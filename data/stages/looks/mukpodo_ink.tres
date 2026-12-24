@@ -16,3 +16,5 @@ tint_mix = 0.15
 tint_split = 0.3
 hero_light_color = Color(1, 0.9, 0.65, 0)
 hero_light_radius = 130.0
+object_light = Color(0.946, 0.926, 0.911, 1)
+object_shade = Color(0.114, 0.098, 0.09, 1)

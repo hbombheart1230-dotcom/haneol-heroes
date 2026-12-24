@@ -185,6 +185,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"paper"
 tier_look = ExtResource("tier_look")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_bamboo_fall"), ExtResource("sp_setpiece")])
 id = &"chochungdo2_garden"

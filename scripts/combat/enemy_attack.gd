@@ -71,6 +71,7 @@ var start_check: Callable
 var beat_hold: Callable
 ## 참이면 새 예고를 시작하지 않는다 (우두머리 큰 한 방 동안, BossHush). 이어치기 다음 타는 붙잡지 않는다 (이미 시작한 묶음).
 var hush_hold: Callable
+var area_mult: float = 1.0  ## 공격 넓이 배율 (EnemyData.attack_area, AttackArea)
 ## 참이면 사격이 다 찬 예고에서 쏘지 않고 기다린다 (보스 틀 큰 수 예고 동안, BossFairGate.fire_held). 사격만 본다.
 var fire_hold: Callable
 ## 이 공격이 틱을 돈 판 시간 합 (초, 멈춤·느린 프레임에도 틱 delta만큼만 감, BossHush 미루기 시계).
@@ -150,7 +151,7 @@ func since_strike() -> float:
 
 
 func set_patterns(p_patterns: Array) -> void:
-	patterns = p_patterns
+	patterns = AttackArea.sized(self, p_patterns)
 	_pattern_index = 0
 	_chained = false
 	_restart_chain = false

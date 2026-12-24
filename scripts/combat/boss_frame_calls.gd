@@ -127,8 +127,12 @@ static func on_damaged(e: Enemy) -> void:
 		BossFallBack.start(b, c))
 
 
-## 등장 중간 우두머리: 광폭 외침이 부르는 것(중간 우두머리 차례 0째)과 다른 것.
+## 등장 중간 우두머리 (entrance_elite면 그 전장 정예): 광폭 외침이 부르는 것(중간 우두머리 차례 0째)과 다른 것.
 static func entrance_mid(sp: EnemySpawner, c: BossFrameCallsData) -> EnemyData:
+	if c.entrance_elite:
+		var e := BossFrenzyRoar.stage_elite(sp)
+		if e:
+			return e
 	return pick_mid(BossFrenzyRoar.mid_pool(sp), c.entrance_mid_slot)
 
 

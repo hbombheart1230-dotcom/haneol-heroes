@@ -12,10 +12,13 @@ static func fire(id: StringName) -> bool:
 	var d := BigMomentData.get_default().entry(id)
 	if d.is_empty():
 		return false
+	if FeedbackAudio.probe.is_valid():
+		FeedbackAudio.probe.call(StringName("moment:" + String(id)), 0.0, 1.0, 0.0, true)  # 시뮬에서도 (소리는 안 나도 자리는 보이게)
 	var fb := Feedback.instance
 	if fb == null or GameTime.clock.is_valid():
 		return bool(d.get("replace", false))
-	for s: Array in d.get("snd", []):
+	var slot := StringName(d.get("slot", &""))
+	for s: Array in [] if slot != &"" and SoundSlots.play_key(slot) else d.get("snd", []):
 		fb.play_db(StringName(s[0]), float(s[1]) if s.size() > 1 else 0.0, float(s[2]) if s.size() > 2 else 1.0)
 	var h: Array = d.get("hap", [])
 	if h.size() >= 2 and int(h[0]) > 0:
@@ -24,6 +27,9 @@ static func fire(id: StringName) -> bool:
 	var k: Array = d.get("duck", [])
 	if k.size() >= 2:
 		fb.duck_music(float(k[0]), 0.05, float(k[1]), 0.4)
+	var fo: Array = d.get("focus", [])
+	if fo.size() >= 2:
+		SfxFocus.hold(float(fo[0]), float(fo[1]))
 	return bool(d.get("replace", false))
 
 

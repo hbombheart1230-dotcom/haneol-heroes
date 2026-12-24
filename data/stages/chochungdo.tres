@@ -178,6 +178,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"paper"
 hazards = Array[ExtResource("h_script")]([ExtResource("h_grass"), ExtResource("ev_bamboo_fall"), ExtResource("sp_setpiece")])
 id = &"chochungdo"
 year_label = "그림 속"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://c0w51nqptvb3"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/four_garrisons_1443.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "건주 추장 · 이만주"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/four_garrisons_1443.tres"
+song_path = "res://data/songs/v05_sagun6jin.tres"
+id = &"four_garrisons_1443"
+year_label = "1443년"
+title = "4군 6진"
+subtitle = "얼음 밑 진터가 깨어난다"
+hero_hint = "세종"
+card_art = ExtResource("art")
+boss = SubResource("boss")

@@ -40,6 +40,8 @@ static func draw(s: SettingsScreen) -> void:
 ## 나가기 확인 상자: 먹 바탕 + 청자 테두리 (예전 붉은 판).
 static func _confirm(s: SettingsScreen) -> void:
 	s.draw_rect(s.panel_rect(), Color(0, 0, 0, 0.55))
+	if UiProbe.on:
+		UiProbe.veil(s)
 	var b := s.confirm_rect()
 	UiStyle.panel(s, b, UiStyle.INK_PANEL, UiStyle.CELADON)
 	var lines := [s._exit_text(1), s._exit_text(2)].filter(func(l: String) -> bool: return l != "")

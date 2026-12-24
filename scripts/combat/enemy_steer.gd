@@ -9,6 +9,8 @@ const RANGE_BAND := 40.0
 
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록.
 static func chase(e: Enemy, neighbors: Array) -> Vector2:
+	if e.has_meta(BossDebuff.META) and BossDebuff.of(e) is BossCage:  # 제가 세운 방패 우리 안으로 걸어 들어가지 않는다 (29)
+		return Vector2.ZERO
 	if e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
 		return Vector2.ZERO
 	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)
@@ -109,6 +111,12 @@ static func busy(e: Enemy) -> Vector2:
 	if e.brain == null:
 		return Vector2.ZERO
 	var a := e.attack
+	var drag := BossDragRun.riding(e)  # 올가미로 영웅을 끌고 달리는 중 (29)
+	if drag:
+		return drag.way * drag.speed()
+	var back := BossCage.back_off(e)  # 방패 우리: 제 우리에 들지 않게 예고 앞머리에 뒤로 물러섬 (29)
+	if back != Vector2.ZERO:
+		return back
 	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
 	if gallop != Vector2.INF:
 		return gallop

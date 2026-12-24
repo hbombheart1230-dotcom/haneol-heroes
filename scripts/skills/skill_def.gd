@@ -114,6 +114,10 @@ extends Resource
 @export var shake_on_contact: bool = false
 
 
+## 마무리 칼 박힘 (FinisherBite: 화면 멈칫·북·진동 한 번)을 첫 닿음이 아니라 박자의 마지막 타에 (쿵-쾅의 쾅, 광개토 뇌진격 시안 B 12-24).
+@export var bite_last_beat: bool = false
+
+
 ## 넓게 패로 맞는 자리가 넓어진 배수 (같은 단계의 패 없을 때 = 1). 그림의 화면 상한을 그만큼 늘리는 데 쓴다 (FxCoverage.cap_k).
 func wide_k() -> float:
 	return 1.0

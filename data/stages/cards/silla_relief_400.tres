@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://ct3fnu00idfw"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/silla_relief_400.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "왜군 총대장 · 오시와케"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/silla_relief_400.tres"
+song_path = "res://data/songs/v05_silla_rescue.tres"
+id = &"silla_relief_400"
+year_label = "400년"
+title = "신라 구원"
+subtitle = "비문 글자 틈으로 왜가 스몄다"
+hero_hint = "광개토"
+card_art = ExtResource("art")
+boss = SubResource("boss")

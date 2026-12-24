@@ -173,10 +173,12 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		pile[i].queue_free()
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from, r.slam_delay)
+	var ref: WeakRef = weakref(en)  # 기다리는 사이 적이 지워진다: 람다가 노드를 쥐면 오류 줄 (끝없는 싸움 10분에 79줄)
 	var land := func() -> void:  # 큰 나비가 내리꽂는 순간 (날아오른 slam_delay 뒤). 그사이 적이 쓰러졌으면 피해도 on_slam도 없다.
-		if not is_instance_valid(en) or not en.health.is_alive():
+		var to := ref.get_ref() as Enemy
+		if to == null or not to.health.is_alive():
 			return
-		_land(ctx, r, en, n, dmg, cap, beats)
+		_land(ctx, r, to, n, dmg, cap, beats)
 	if r.slam_delay > 0.0:
 		TickDelay.after(ctx.player, r.slam_delay, land)
 	else:
@@ -185,6 +187,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 
 
 static func _land(ctx: SkillContext, r: CritterPileData, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
+	var ref: WeakRef = weakref(en)
 	_butterfly(ctx, en, n, dmg)
 	ctx.hit(en, dmg)
 	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로
@@ -192,14 +195,16 @@ static func _land(ctx: SkillContext, r: CritterPileData, en: Enemy, n: int, dmg:
 		if on_boost.is_valid():
 			on_boost.call(en, r.boost_time)
 		TickDelay.after(ctx.player, r.boost_time, func() -> void:
-			if is_instance_valid(en):
-				en.remove_meta(BOOST))
+			var to := ref.get_ref() as Enemy
+			if to:
+				to.remove_meta(BOOST))
 	if r.second_beats > 0 and beats >= r.second_beats:  # 거듭 꽃잎: 큰 나비 한 번 더 (절반)
 		var again := mini(maxi(roundi(dmg * r.second_share), 1), cap - dmg)  # 합쳐 상한 안
 		TickDelay.after(ctx.player, r.second_delay, func() -> void:
-			if again > 0 and is_instance_valid(en) and en.health.is_alive():
-				_butterfly(ctx, en, n, again)
-				ctx.hit(en, again, false))
+			var to := ref.get_ref() as Enemy
+			if again > 0 and to and to.health.is_alive():
+				_butterfly(ctx, to, n, again)
+				ctx.hit(to, again, false))
 
 
 static func _butterfly(ctx: SkillContext, en: Enemy, n: int, damage: int) -> void:

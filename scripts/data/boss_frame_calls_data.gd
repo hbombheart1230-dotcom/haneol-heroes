@@ -23,8 +23,11 @@ extends Resource
 @export var entrance_melee: EnemyData
 @export var entrance_melee_count: int = 12
 @export var entrance_gunners: FormationData
+## 중장 차례 번호는 둘 다 정예(무대 elite)를 뺀 무리 BossFrenzyRoar.mid_pool에서 0부터 센다 — 물결 elite_group의 자리가 아니다 (12-24).
 ## 그 전장 중간 우두머리 몇째를 부를지 (광폭 외침은 0째부터 — 다르면 이 차례, 하나뿐이면 그것).
 @export var entrance_mid_slot: int = 1
+## 켜면 체력 문턱에 중장 대신 그 전장의 정예(무대 elite)가 온다 (이만주 기병·갈다합 용사·모용희 기병·오이당 버마재비 — 처음부터 그렇게 적었는데 정예를 뺀 무리에서 골라 다른 중장이 오던 것, 12-24).
+@export var entrance_elite: bool = false
 ## 광폭·단계 넘김이 부르는 중간 우두머리를 이 차례부터 (BossFrenzyRoar.queue_mids, 0 = 0째부터 — 예전). 와키자카: 등장 = 조총 명수, 광폭 = 북잡이 (표 2).
 @export var frenzy_mid_slot: int = 0
 @export var fall_back_px: float = 270.0

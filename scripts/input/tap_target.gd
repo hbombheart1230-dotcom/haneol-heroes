@@ -52,6 +52,7 @@ func tapped(p: Player, time: float) -> Enemy:
 			note = {"id": String(e.data.id), "rank": AimKeep.rank(e), "same": is_same(k.struck, e),
 				"moved": _down.distance_to(_taps[-1][0]) if not _taps.is_empty() else 0.0}
 			k.pick(e)
+			FirstTimeTip.notify(&"foe_picked")
 			_taps.clear()  # 고른 뒤엔 그 자리만 앞 자리 (다른 적으로 바로 또 옮길 수 있게)
 	_taps.append([_down, time])
 	if _taps.size() > 4:

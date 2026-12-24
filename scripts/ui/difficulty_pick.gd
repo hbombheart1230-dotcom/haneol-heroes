@@ -42,12 +42,12 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 		return
 	var ink := e.seal_ink.lightened(0.2) if e.level > 0 else UiStyle.GOLD  # 단계마다 테·이름 먹 (어려움 쪽빛, 지옥 숯불, 12-08)
 	UiStyle.press_panel(c, r, pressed, ink)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 28), "난이도", 18,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 26), "난이도", 18,
 		Color(UiStyle.PAPER, 0.75), r.size.x, Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 64), e.title, 36, ink, r.size.x)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 60), e.title, 36, ink, r.size.x)
 	var locked := next_locked(hero, owner, progress)
 	if locked == null:
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 88), "눌러서 바꾼다", 14,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 81), "눌러서 바꾼다", 14,
 			Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
@@ -57,7 +57,7 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	var x := r.end.x - w
 	lock_icon(c, Vector2(x - 16.0, y - 7.0), Color(UiStyle.PAPER, 0.75))
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, 16, Color(UiStyle.PAPER, 0.75), -1, Color(0, 0, 0, 0.7), 3)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 88), "눌러서 바꾼다", 14,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 81), "눌러서 바꾼다", 14,
 		Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
 
 

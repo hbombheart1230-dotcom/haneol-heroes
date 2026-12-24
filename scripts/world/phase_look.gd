@@ -8,12 +8,21 @@ const FLOATS := ["value_mult", "saturation", "contrast", "pivot", "tint_mix", "t
 const COLORS := ["shadow_tint", "light_tint"]
 
 
-static func apply(sp: Node, look: StageLook, fade: float) -> void:
+const OWNER := &"phase_look_owner"
+
+
+## by = 바닥 색을 바꾸는 대장. 바닥 색은 한꺼번에 하나: 먼저 바꾼 대장이 살아 있는 동안 다른 대장은 못 바꾼다 (대장 둘, 메인 12-24).
+static func apply(sp: Node, look: StageLook, fade: float, by: Enemy = null) -> void:
 	if look == null or sp == null or sp.get_parent() == null:
 		return
 	var arena := sp.get_parent().get_node_or_null("Arena") as Arena
 	if arena == null or arena.map == null:
 		return
+	if by:
+		var held := MetaRef.live(arena, OWNER) as Enemy
+		if held and held != by and held.health and not held.health.is_dead():
+			return
+		arena.set_meta(OWNER, by)
 	var m := arena.map.material as ShaderMaterial
 	if m == null:  # 색 입힘이 꺼진 무대: 새로 입힌다
 		arena.map.grade(look.value_mult, look.saturation, look)

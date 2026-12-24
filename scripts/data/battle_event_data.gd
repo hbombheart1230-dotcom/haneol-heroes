@@ -62,6 +62,10 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var hero_push_time: float = 0.3
 @export var shake: float = 0.35
 @export var strike_vfx: SkillVfxData
+## 떨어진 자리마다 땅이 받는 그 바닥이 튐 (GroundHitFx, 크게, 반지름 몫; 0 = 없음). 둥근 자리 사건만 (12-24 troops-29).
+@export_range(0.0, 1.5) var ground_burst: float = 0.0
+## 줄 사건 (화살 일제·화차·돌격): 줄을 따라 이만큼의 자리에서 바닥이 튄다 (0 = 없음). 화면 안 자리만.
+@export_range(0, 8) var line_bursts: int = 0
 @export var warn_sfx: StringName = &"gugak_buk"
 @export var strike_sfx: StringName = &"e_heavy"
 @export var strike_pitch: float = 0.8

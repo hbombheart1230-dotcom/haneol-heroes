@@ -64,6 +64,9 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var mark_time: float = 1.0
 @export var mark_color: Color = Color(0.06, 0.05, 0.07, 0.5)
 
+## 곧은 붓 한 획 그림 (왼쪽 갈라진 털 → 오른쪽 붓끝): 물살 띠가 쓸고 가는 획 (LaneStrike).
+@export var stroke_art: Texture2D
+
 static var _cached: TroopHitData
 
 

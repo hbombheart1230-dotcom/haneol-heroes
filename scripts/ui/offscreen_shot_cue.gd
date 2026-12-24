@@ -25,7 +25,7 @@ static func attach(hud: Control, p: Node2D) -> OffscreenShotCue:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 
 
 func _process(_delta: float) -> void:

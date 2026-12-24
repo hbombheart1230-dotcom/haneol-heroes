@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://cic1b7gpo1mm"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/mukpodo_garden.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "다라미 대왕 · 묵포공"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/mukpodo_garden.tres"
+song_path = "res://data/songs/v05_mukpodo.tres"
+id = &"mukpodo_garden"
+year_label = "그림 속"
+title = "묵포도도"
+subtitle = "번지는 먹 속에서 눈이 떠졌다"
+hero_hint = "사임당"
+card_art = ExtResource("art")
+boss = SubResource("boss")

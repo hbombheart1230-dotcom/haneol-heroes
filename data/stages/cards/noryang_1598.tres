@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://ct6aljsktpuu"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/noryang_1598.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "왜 수군 총대장 · 시마즈 요시히로"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/noryang_1598.tres"
+song_path = "res://data/songs/v05_noryang_1598.tres"
+id = &"noryang_1598"
+year_label = "1598년"
+title = "노량"
+subtitle = "밤바다에 마지막 불씨가 일었다"
+hero_hint = "순신"
+card_art = ExtResource("art")
+boss = SubResource("boss")

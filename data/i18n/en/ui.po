@@ -57,19 +57,19 @@ msgstr "Gyeongbokgung pattern: Bukgwol Huwon Dohyeong, Kyujanggak Institute for 
 
 #: data/difficulty/hard.tres:summary
 msgid "우두머리가 기술을 더 뽑아 온다"
-msgstr "Warlords draw more skills"
+msgstr "Warlords bring more moves"
 
 #: data/difficulty/hard.tres:unlock_hint
 msgid "보통으로 이긴 전장부터 열림"
-msgstr "Opens on Battlefields won on Normal"
+msgstr "Win a Battlefield on Normal first"
 
 #: data/difficulty/hell.tres:summary
 msgid "우두머리가 더 많이, 더 영리하게 싸운다"
-msgstr "Warlords fight harder and smarter"
+msgstr "Warlords fight harder, and smarter"
 
 #: data/difficulty/hell.tres:unlock_hint
 msgid "어려움으로 이긴 전장부터 열림"
-msgstr "Opens on Battlefields won on Hard"
+msgstr "Win a Battlefield on Hard first"
 
 #: data/difficulty/normal.tres:title data/ui/card_tier.tres:names
 msgid "보통"
@@ -77,23 +77,23 @@ msgstr "Normal"
 
 #: data/difficulty/normal.tres:summary
 msgid "처음 모습 그대로"
-msgstr "The game as first made"
+msgstr "The way it was meant to be played"
 
 #: data/progression/hero_unlock_order.tres:lock_format scripts/data/hero_unlock_order.gd:15
 msgid "{hero} {stage} 깨면 열립니다"
-msgstr "Clear {stage} with {hero} to unlock"
+msgstr "Win {stage} with {hero} to unlock"
 
 #: data/progression/hero_unlock_order.tres:call_format scripts/data/hero_unlock_order.gd:17
 msgid "한얼이 {hero} 불렀습니다"
-msgstr "Haneol has called {hero}"
+msgstr "Haneol calls {hero}"
 
 #: data/summon/home_summon.tres:hint_text
 msgid "%s 부르기 · 누르면 같이 싸운다"
-msgstr "Call %s · Tap to fight together"
+msgstr "Call %s · Tap to Fight Together"
 
 #: data/summon/home_summon.tres:hint_more_text
 msgid "%s 부르기 다시 찼다"
-msgstr "Call %s is ready again"
+msgstr "Call %s: ready again"
 
 #: data/summon/home_summon.tres:
 msgid "같이싸우기 d"
@@ -121,7 +121,7 @@ msgstr "Faster"
 
 #: data/ui/upgrade_readout.tres:
 msgid "낫게"
-msgstr "Heal"
+msgstr "Healing"
 
 #: data/ui/upgrade_readout.tres:
 msgid "회복"
@@ -145,7 +145,7 @@ msgstr "Stronger"
 
 #: data/ui/upgrade_readout.tres:
 msgid "날쌔게"
-msgstr "Swifter"
+msgstr "Quicker"
 
 #: data/ui/upgrade_readout.tres:
 msgid "튼튼히"
@@ -193,7 +193,7 @@ msgstr "Charge-Up Time"
 
 #: data/ui/upgrade_readout.tres:
 msgid "반격 회복"
-msgstr "Counter Recovery"
+msgstr "Counter Heal"
 
 #: data/ui/upgrade_readout.tres:
 msgid "길이"
@@ -213,7 +213,7 @@ msgstr "Max Damage"
 
 #: data/ui/upgrade_readout.tres:
 msgid "가두는 시간"
-msgstr "Trap Time"
+msgstr "Hold Time"
 
 #: data/ui/upgrade_readout.tres:
 msgid "최대 체력"
@@ -241,11 +241,11 @@ msgstr "Move Speed"
 
 #: data/ui/upgrade_readout.tres:
 msgid "범위"
-msgstr "Range"
+msgstr "Area"
 
 #: data/ui/upgrade_readout.tres:
 msgid "번짐 범위"
-msgstr "Splash Range"
+msgstr "Ink Range"
 
 #: data/ui/upgrade_readout.tres:
 msgid "날림 피해"
@@ -273,14 +273,14 @@ msgstr "Knockback"
 
 #: data/ui/upgrade_readout.tres:
 msgid "끌어모으는 폭"
-msgstr "Gather width"
+msgstr "Pull Width"
 
 #: data/ui/upgrade_readout.tres:
 msgid "칼날"
-msgstr "Blades"
+msgstr "Sword Waves"
 
 msgid "검기 길이"
-msgstr "Blade length"
+msgstr "Sword Wave Length"
 
 #: data/ui/upgrade_readout.tres:
 msgid "지직임"
@@ -332,7 +332,7 @@ msgstr "Slam!"
 
 #: scripts/data/boss_feel_data.gd:79
 msgid "적장 격파"
-msgstr "Commander Defeated"
+msgstr "Warlord Defeated"
 
 #: scripts/data/combo_text_data.gd:7
 msgid "%d타"
@@ -344,7 +344,7 @@ msgstr "Victory"
 
 #: scripts/data/grass_data.gd:24
 msgid "기습"
-msgstr "Ambush"
+msgstr "Ambush!"
 
 #: scripts/data/home_summon_data.gd:66
 msgid "%s 부르기 · 누르면 한 번 돕는다"
@@ -440,7 +440,7 @@ msgstr "Layered Sound"
 
 #: scripts/fx/look_tier.gd:108
 msgid "%s의 기술 모습 %d단계 — %s"
-msgstr "%s's skill look, Stage %d — %s"
+msgstr "%s's Skills grow bolder: Stage %d — %s"
 
 #: scripts/fx/reward_fx.gd:37 scripts/game/main.gd:338
 msgid "체력 회복"
@@ -460,7 +460,7 @@ msgstr "Can't Send"
 
 #: scripts/progression/hero_growth.gd:52
 msgid "깬 전장 %d"
-msgstr "Battlefields cleared %d"
+msgstr "Battlefields won: %d"
 
 #: scripts/progression/hero_growth.gd:55
 msgid " · 영웅 성장 +%d%%"
@@ -476,39 +476,39 @@ msgstr "%s has no Battlefield yet"
 
 #: scripts/run/campaign_progress.gd:91
 msgid "%s의 전장(%s)을 먼저 깨야 합니다"
-msgstr "Clear %s's Battlefield (%s) first"
+msgstr "Win %s's Battlefield (%s) first"
 
 #: scripts/run/defeat_hint.gd:11
 msgid "이번엔 %s%s 부르지 못했습니다"
-msgstr "You never called %s%s this time"
+msgstr "You never called for %s%s"
 
 #: scripts/run/defeat_hint.gd:11
 msgid "오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
-msgstr "Tap the round button at the bottom right to fight together"
+msgstr "Tap the round button, bottom right, to Fight Together"
 
 #: scripts/data/ally_call_data.gd:refill_text
 msgid "아군이 다시 왔다"
-msgstr "Your allies are ready again"
+msgstr "Your allies stand ready again"
 
 #: scripts/run/defeat_hint.gd:14
 msgid "몸으로 부딪힌 적"
-msgstr "Enemy body contact"
+msgstr "Running into enemies"
 
 #: scripts/run/defeat_hint.gd:14
 msgid "날아온 화살"
-msgstr "Incoming arrows"
+msgstr "Arrows"
 
 #: scripts/run/defeat_hint.gd:14
 msgid "적의 예고된 공격"
-msgstr "Telegraphed enemy attacks"
+msgstr "Telegraphed attacks"
 
 #: scripts/run/defeat_hint.gd:15
 msgid "우두머리가 깐 예고"
-msgstr "Warlord's marked zones"
+msgstr "Warlord danger zones"
 
 #: scripts/run/defeat_hint.gd:15
 msgid "함포 띠"
-msgstr "Cannon lanes"
+msgstr "Cannon fire"
 
 #: scripts/run/defeat_hint.gd:15
 msgid "불길"
@@ -516,11 +516,11 @@ msgstr "Flames"
 
 #: scripts/run/defeat_hint.gd:15
 msgid "독 늪"
-msgstr "Poison swamp"
+msgstr "Poison bog"
 
 #: scripts/run/defeat_hint.gd:25
 msgid "가장 많이 맞은 것: %s (%d회)"
-msgstr "Hit most by: %s (%d times)"
+msgstr "Hit most by: %s (×%d)"
 
 #: scripts/run/defeat_hint.gd:32
 msgid "마지막 한 방: %s"
@@ -528,11 +528,11 @@ msgstr "Final blow: %s"
 
 #: scripts/run/defeat_lesson.gd:14
 msgid "지난 판의 가르침"
-msgstr "Lesson from the last run"
+msgstr "Lessons of the Last Run"
 
 #: scripts/run/defeat_lesson.gd:15
 msgid "패를 받으시겠습니까?"
-msgstr "Take Talismans?"
+msgstr "Start with Talismans?"
 
 #: scripts/run/defeat_lesson.gd:16
 msgid "받지 않기"
@@ -540,7 +540,7 @@ msgstr "No Thanks"
 
 #: scripts/ui/boss_banner.gd:18
 msgid "적장 출현"
-msgstr "Enemy Commander Appears"
+msgstr "A Warlord Approaches"
 
 #: scripts/ui/credits_screen.gd:16
 msgid "출처 표시"
@@ -572,7 +572,7 @@ msgstr "Kills %d"
 
 #: scripts/ui/hero_badge.gd:159 scripts/ui/hero_badge.gd:185
 msgid "패 +1 · 다음 숨 고르기에서 고른다"
-msgstr "Talisman +1 · Pick at the next Breather"
+msgstr "Talisman +1 · Pick it at the next Breather"
 
 #: scripts/ui/hero_badge.gd:162
 msgid "처치 0123456789"
@@ -596,11 +596,11 @@ msgstr "%d FPS · Enemies %d"
 
 #: scripts/ui/lesson_ask.gd:57
 msgid "%d장"
-msgstr "%d Talismans"
+msgstr "Take %d"
 
 #: scripts/ui/lesson_ask.gd:151
 msgid "연달아 진 만큼, %d장까지"
-msgstr "One per loss in a row, up to %d"
+msgstr "One for each loss in a row, up to %d"
 
 #: scripts/ui/opening_video.gd:112
 msgid "화면을 누르면 건너뜁니다"
@@ -612,7 +612,7 @@ msgstr "Warlord Defeated"
 
 #: scripts/ui/result_drawer.gd:14
 msgid "생존 성공"
-msgstr "Survived"
+msgstr "You Survived"
 
 #: scripts/ui/result_drawer.gd:14
 msgid "쓰러졌다"
@@ -636,7 +636,7 @@ msgstr "Battlefields"
 
 #: scripts/ui/result_drawer.gd:82
 msgid "전장 목록에서 다음 전장이 열렸다"
-msgstr "Next Battlefield unlocked in the list"
+msgstr "The next Battlefield is open"
 
 #: scripts/ui/settings_screen.gd:14
 msgid "효과음"
@@ -688,7 +688,7 @@ msgstr "Leave Battle"
 
 #: scripts/ui/settings_screen.gd:25
 msgid "이 전장을 그만두고"
-msgstr "Leave this Battlefield"
+msgstr "Abandon this Battlefield"
 
 #: scripts/ui/settings_screen.gd:25
 msgid "전장 목록으로 돌아갈까요?"
@@ -716,7 +716,7 @@ msgstr "Battlefield %d%s"
 
 #: scripts/ui/stage_card_drawer.gd:39 scripts/ui/stage_select.gd:173
 msgid "앞 전장을 이기면 열립니다"
-msgstr "Win the previous Battlefield to unlock"
+msgstr "Win the previous Battlefield first"
 
 #: scripts/ui/stage_card_drawer.gd:50
 msgid "여기서 시작"
@@ -728,7 +728,7 @@ msgstr "Best Mastery %d"
 
 #: scripts/ui/stage_card_drawer.gd:62
 msgid "  ·  가장 빨리 %d:%02d"
-msgstr "  ·  Fastest %d:%02d"
+msgstr "  ·  Best %d:%02d"
 
 #: scripts/ui/stage_card_drawer.gd:74
 msgid "출전 〉"
@@ -748,7 +748,7 @@ msgstr "No other heroes yet"
 
 #: scripts/ui/stage_select.gd:176
 msgid "곧 열립니다"
-msgstr "Opens soon"
+msgstr "Coming soon"
 
 #: scripts/ui/stage_select.gd:221
 msgid "원정 · %s의 전장"
@@ -756,11 +756,11 @@ msgstr "Expedition · %s's Battlefields"
 
 #: scripts/ui/stage_select.gd:224
 msgid "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅"
-msgstr "%s joins another hero's Battlefield · Tap button or portrait for next"
+msgstr "%s on another hero's ground · Tap the button or portrait for the next"
 
 #: scripts/ui/stage_select.gd:225
 msgid "앞 전장을 이기면 다음 전장이 열린다"
-msgstr "Win a Battlefield to unlock the next one"
+msgstr "Win a Battlefield to open the next"
 
 #: scripts/ui/stage_select.gd:248
 msgid "▶ 다음 영웅의 전장"
@@ -768,7 +768,7 @@ msgstr "▶ Next Hero"
 
 #: scripts/ui/stage_select.gd:256
 msgid "내 전장"
-msgstr "My Battlefield"
+msgstr "My Battlefields"
 
 #: scripts/ui/stage_select.gd:256
 msgid "영웅 고르기"
@@ -776,7 +776,7 @@ msgstr "Choose Hero"
 
 #: scripts/ui/stage_select.gd:287
 msgid "다른 영웅의 전장으로"
-msgstr "To another hero's Battlefield"
+msgstr "Fight on other heroes' ground"
 
 #: scripts/ui/story_intro.gd:200 scripts/ui/tutorial_overlay.gd:126
 msgid "건너뛰기"
@@ -792,11 +792,11 @@ msgstr "Next 〉"
 
 #: scripts/ui/synergy_banner.gd:50
 msgid "짝이 맞았다 · "
-msgstr "Pair Complete · "
+msgstr "Pair Matched · "
 
 #: scripts/ui/title_screen.gd:141
 msgid "역사의 전장에 선 네 영웅"
-msgstr "Four heroes on history's battlefields"
+msgstr "Four heroes. Twelve battlefields."
 
 #: scripts/ui/upgrade_cards.gd:187
 msgid "큰 변형! 하나를 고르세요"
@@ -816,11 +816,11 @@ msgstr "Stage %d → Stage %d"
 
 #: scripts/ui/upgrade_cards.gd:297
 msgid "새 강화"
-msgstr "New Talisman"
+msgstr "New"
 
 #: scripts/ui/upgrade_cards.gd:297
 msgid "새 강화 → %d단계"
-msgstr "New Talisman → Stage %d"
+msgstr "New → Stage %d"
 
 #: scripts/ui/wave_track_drawer.gd:23
 msgid "물결 %d/%d"
@@ -832,7 +832,7 @@ msgstr "Hero"
 
 #: scripts/world/zone_plan.gd:78
 msgid "%s 쪽으로 내닫기"
-msgstr "Dash toward %s"
+msgstr "Dash to %s"
 
 #: scripts/data/wave_banner_data.gd:title_for
 msgid "첫째 물결"
@@ -920,11 +920,11 @@ msgstr "Warlord"
 
 #: scripts/data/wave_banner_data.gd:15
 msgid "중간 우두머리"
-msgstr "Lieutenant"
+msgstr "Captain"
 
 #: scripts/ui/boss_banner.gd:31 scripts/ui/boss_banner.gd:63
 msgid "적장"
-msgstr "Enemy Commander"
+msgstr "Warlord"
 
 #: scripts/ui/stage_select.gd:221
 msgid "전장"
@@ -992,11 +992,11 @@ msgstr "Haneol"
 
 #: scripts/ui/stage_card_seal.gd:77
 msgid "이 인장은 이 전장을 %s으로 다시"
-msgstr "This seal: replay this stage on %s"
+msgstr "Tap the seal to replay on %s"
 
 #: scripts/ui/stage_card_seal.gd:78
 msgid " · 이기면 기술 모습이 짙어진다"
-msgstr " · win to deepen your skill look"
+msgstr " · win to make your Skills bolder"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "시험 설정"
@@ -1012,7 +1012,7 @@ msgstr "Show what hit you"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "모두 열기 (영웅·전장·난이도)"
-msgstr "Open all (heroes, battlefields, difficulty)"
+msgstr "Unlock all (heroes, Battlefields, difficulty)"
 
 #: data/monetization/full_unlock_rules.tres
 msgid "3,900원"
@@ -1040,7 +1040,7 @@ msgstr "Disconnected"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "상품 정보를 받지 못했습니다"
-msgstr "Couldn't load the product"
+msgstr "Couldn't load the store item"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "가격을 받지 못했습니다"
@@ -1056,7 +1056,7 @@ msgstr "Product not found"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "구매하지 못했습니다"
-msgstr "Purchase failed"
+msgstr "The purchase failed"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "구매 정보를 확인하지 못했습니다"
@@ -1068,7 +1068,7 @@ msgstr "Purchase canceled"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요"
-msgstr "Payment pending. When it's done, tap Restore Purchase"
+msgstr "Payment pending. When it clears, tap Restore Purchase"
 
 #: scripts/store/purchase_backend.gd
 msgid "구매를 지원하지 않습니다"
@@ -1082,12 +1082,9 @@ msgstr "Purchases aren't available on this device"
 msgid "전체판이 열렸습니다"
 msgstr "Full version unlocked"
 
-
-
 #: scripts/ui/purchase_panel.gd
 msgid "전체판이 열려 있습니다"
-msgstr "The full version is unlocked"
-
+msgstr "You own the full version"
 
 #: scripts/ui/purchase_panel.gd
 msgid "구매 정보를 불러오는 중입니다…"
@@ -1107,7 +1104,7 @@ msgstr "Unlock Full Version"
 
 #: scripts/ui/purchase_panel.gd
 msgid "나머지 영웅의 뒤 전장"
-msgstr "Later Battlefields of the other heroes"
+msgstr "Every Battlefield for every hero"
 
 #: scripts/ui/purchase_panel.gd
 msgid "원정 (다른 영웅의 전장)"
@@ -1131,15 +1128,15 @@ msgstr "Restore Purchase"
 
 #: scripts/ui/stage_select.gd
 msgid "원정은 전체판에서 열립니다"
-msgstr "Expedition unlocks in the full version"
+msgstr "Expedition is in the full version"
 
 #: scripts/ui/stage_select.gd
 msgid "%s은 전체판에서 열립니다"
-msgstr "%s unlocks in the full version"
+msgstr "%s is in the full version"
 
 #: scripts/ui/stage_select.gd
 msgid "이 전장은 전체판에서 열립니다"
-msgstr "This Battlefield unlocks in the full version"
+msgstr "This Battlefield is in the full version"
 
 #: data/intro/story_intro.tres:heading
 msgid "한얼 이야기"
@@ -1166,17 +1163,16 @@ msgid "1장 더면 "
 msgstr "1 more: "
 
 msgid "기술 %d단계"
-msgstr "Skill stage %d"
+msgstr "Skill Stage %d"
 
 msgid "%s배"
 msgstr "×%s"
 
-
 msgid "짝 반쪽 · "
-msgstr "Half a pair · "
+msgstr "Half of a Pair · "
 
 msgid "여진 %s초 뒤 한 번 더"
-msgstr "Aftershock after %ss"
+msgstr "Second quake after %ss"
 
 msgid "터짐 피해 %s"
 msgstr "Burst damage %s"
@@ -1203,7 +1199,7 @@ msgid "%s초 남음"
 msgstr "Lingers %ss"
 
 msgid "함께 사는 벌레 +%s"
-msgstr "Critters at once +%s"
+msgstr "Insects at once +%s"
 
 msgid "바깥 고리 반경 %s"
 msgstr "Outer ring radius %s"
@@ -1215,22 +1211,22 @@ msgid "별 터짐 반경 %s"
 msgstr "Star burst radius %s"
 
 msgid "거듭 베기 %s초"
-msgstr "Recut %ss"
+msgstr "Keeps cutting %ss"
 
 msgid "칼날 +%s"
-msgstr "Blades +%s"
+msgstr "Sword waves +%s"
 
 msgid "멈춤 %s초"
 msgstr "Freeze %ss"
 
 msgid "%s 갈래 변형"
-msgstr "%s branch form"
+msgstr "%s Path finale"
 
 msgid "다음 고르기에 %s 갈래 변형"
-msgstr "Next pick: %s branch form"
+msgstr "Next pick: %s Path finale"
 
 msgid "%s %d/%d · %d장이면 갈래 변형"
-msgstr "%s %d/%d · branch form at %d"
+msgstr "%s %d/%d · Path finale at %d"
 
 msgid "객귀"
 msgstr "Wandering Wraith"
@@ -1243,13 +1239,13 @@ msgid "첫 도전"
 msgstr "1st try"
 
 msgid "첫 도전에 이김"
-msgstr "Won on first try"
+msgstr "First-try win"
 
 msgid "안 맞음"
-msgstr "No hits"
+msgstr "No-hit"
 
 msgid "한 대도 안 맞음"
-msgstr "Not hit once"
+msgstr "No-hit win"
 
 #: scripts/ui/record_scroll.gd
 msgid "으뜸 다섯"
@@ -1260,7 +1256,7 @@ msgstr "No records yet"
 
 #: scripts/ui/result_record.gd
 msgid "깬 시간 %s   ·   쓰러짐 %d   ·   맞음 %d"
-msgstr "Time %s   ·   Falls %d   ·   Hits %d"
+msgstr "Time %s   ·   Deaths %d   ·   Hits taken %d"
 
 msgid "새 기록"
 msgstr "New record"
@@ -1273,30 +1269,30 @@ msgid "새겼다"
 msgstr "Carved"
 
 msgid "글자 윗쪽을 누르면 다음, 아랫쪽은 앞 · 밀어도 된다"
-msgstr "Tap top: next, bottom: back · drag works too"
+msgstr "Tap top for next, bottom for back · or swipe"
 
 msgid "새기기"
 msgstr "Carve"
 
 #: scripts/ui/big_beat_cue_view.gd
 msgid "기세를 꺾었다!"
-msgstr "Momentum broken!"
+msgstr "Broken!"
 
 #: scripts/fx/boss_frenzy_mark.gd
 msgid "광폭 · 무적"
-msgstr "Frenzy · Invulnerable"
+msgstr "Frenzy · Immune"
 
 #: scripts/ui/upgrade_card_hints.gd
 msgid "고르면 %s 닫힘"
-msgstr "Picking closes %s"
+msgstr "Locks out %s"
 
 #: scripts/ui/upgrade_card_hints.gd
 msgid "%s 갈래 변형 닫힘"
-msgstr "%s branch reward closed"
+msgstr "%s Path finale locked out"
 
 #: scripts/ui/upgrade_card_hints.gd
 msgid "%s 갈래로 잠김"
-msgstr "Locked to %s branch"
+msgstr "On the %s Path"
 
 #: data/ui/upgrade_readout.tres
 msgid "이어 베기 ×%s"
@@ -1320,11 +1316,11 @@ msgstr "Cuts +%s"
 
 #: scripts/data/boss_flag_data.gd
 msgid "깃발을 꺾어라"
-msgstr "Break the banner!"
+msgstr "Break the banners!"
 
 #: data/ui/branch_show.tres
 msgid "%s 갈래로 잠김!"
-msgstr "Locked to %s!"
+msgstr "The %s Path!"
 
 #: data/ui/branch_show.tres
 msgid "형"
@@ -1332,18 +1328,18 @@ msgstr "Form"
 
 #: data/ui/branch_show.tres
 msgid "%s 갈래 변형은 닫힘"
-msgstr "%s branch reward closed"
+msgstr "%s Path finale locked out"
 
 #: scripts/data/branch_show_data.gd
 msgid "%s 갈래 패는 닫힘"
-msgstr "%s branch cards closed"
+msgstr "No more %s Talismans"
 
 #: data/ui/branch_show.tres
 msgid "%s · %s"
 msgstr "%s: %s"
 
 msgid "잠기면 %s · %s"
-msgstr "When locked, %s: %s"
+msgstr "On this Path, %s: %s"
 
 #: scripts/ui/settings_screen.gd
 msgid "내닫기 감도"
@@ -1370,23 +1366,23 @@ msgstr "Slash length"
 
 #: data/difficulty/hard.tres
 msgid "지금 사도 어려움은 바로 열리지 않습니다.\n이 전장을 보통으로 이기면 열립니다."
-msgstr "Buying now does not open Hard right away.\nWin this battlefield on Normal to open it."
+msgstr "Hard won't open the moment you buy.\nWin this Battlefield on Normal to open it."
 
 #: data/difficulty/hell.tres
 msgid "지금 사도 지옥은 바로 열리지 않습니다.\n이 전장을 어려움으로 이기면 열립니다."
-msgstr "Buying now does not open Hell right away.\nWin this battlefield on Hard to open it."
+msgstr "Hell won't open the moment you buy.\nWin this Battlefield on Hard to open it."
 
 #: scripts/run/campaign_progress.gd
 msgid "지금 사도 원정은 바로 열리지 않습니다."
-msgstr "Buying now does not open Expedition right away."
+msgstr "Expedition won't open the moment you buy."
 
 #: scripts/run/campaign_progress.gd
 msgid "%s의 전장(%s)을 이기면 열립니다."
-msgstr "Win %s's battlefield (%s) to open it."
+msgstr "Win %s's Battlefield (%s) to open it."
 
 #: scripts/ui/purchase_panel.gd
 msgid "스토어에 연결하는 중입니다"
-msgstr "Connecting to the store"
+msgstr "Connecting to the store…"
 
 #: scripts/ui/purchase_panel.gd
 msgid "전체판 값"
@@ -1398,91 +1394,91 @@ msgstr "Test only: no money is charged"
 
 #: scripts/ui/purchase_panel.gd
 msgid "한 번만 사면 모두 열립니다"
-msgstr "One purchase opens everything"
+msgstr "Buy once. Everything opens."
 
 #: scripts/ui/purchase_panel.gd
 msgid "출시 기념 %s (원래 %s)"
-msgstr "launch price %s (was %s)"
+msgstr "Launch price %s (was %s)"
 
 #: scripts/ui/stage_select_rush.gd
 msgid "대장 바로: 켬"
-msgstr "Boss rush: On"
+msgstr "Boss Rush: On"
 
 #: scripts/ui/stage_select_rush.gd
 msgid "대장 바로: 끔"
-msgstr "Boss rush: Off"
+msgstr "Boss Rush: Off"
 
 msgid "사슬 곁에 가서 쳐라"
-msgstr "Get close and strike the chain"
+msgstr "Get close. Smash the chain"
 
 msgid "화살표를 따라가 깃발을 쳐라"
-msgstr "Follow the arrows, hit the flags"
+msgstr "Follow the arrows. Cut down the banners"
 
 msgid "화약통 곁에 가서 쳐라"
-msgstr "Get close and hit the keg"
+msgstr "Get close. Smash the keg"
 
 msgid "도장 곁에 가서 쳐라"
-msgstr "Get close and hit the seal"
+msgstr "Get close. Smash the seal"
 
 msgid "덩굴을 따라 걸어라"
-msgstr "Walk along the vine"
+msgstr "Walk the vine"
 
 msgid "깃발이 남았다"
-msgstr "Flags still stand"
+msgstr "Banners still stand"
 
 msgid "덩굴을 못 이었다"
-msgstr "The vine was not finished"
+msgstr "The vine broke off"
 
 msgid "걸어야 그어진다"
-msgstr "Walk, do not dash"
+msgstr "Walk it. Don't dash"
 
 msgid "더 물러나라"
-msgstr "Step farther back"
+msgstr "Farther back"
 
 msgid "지금 반격!"
 msgstr "Counter now!"
 
 msgid "불화살로 내달아라"
-msgstr "Dash into the arrow"
+msgstr "Dash into the fire arrow"
 
 msgid "더 멀리 돌아라"
 msgstr "Circle wider"
 
 msgid "남은 깃발 %d"
-msgstr "Flags left: %d"
+msgstr "Banners left: %d"
 
 msgid "가까이서"
 msgstr "Get closer"
 
 msgid "막았다"
-msgstr "Blocked"
+msgstr "Blocked!"
 
 msgid "들켰다"
 msgstr "Spotted!"
 
 msgid "손을 떼고 가만히 있어라"
-msgstr "Let go and stay still"
+msgstr "Hands off. Stay still"
 
 msgid "밖으로 크게 돌아\n다리를 묶어라"
-msgstr "Run a wide circle\nto bind his legs"
+msgstr "Circle wide\nand bind his legs"
 
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
 msgid "떨어지는 자리에서\n오이당 쪽으로 내달아라"
-msgstr "Stand where it lands,\ndash at the toad"
+msgstr "Stand where he'll land,\nthen dash at Lord Cucumber"
 
 msgid "너무 일러!"
 msgstr "Too early!"
 
 msgid "물러나 불화살로 내달아라"
-msgstr "Step back, dash into arrows"
+msgstr "Step back, then dash into the arrow"
 
 msgid "되받아쳐라 %d/%d"
-msgstr "Return them %d/%d"
+msgstr "Send it back %d/%d"
 
 msgid "서둘렀다 — 내달려라"
-msgstr "Too soon — dash out"
+msgstr "Too soon. Dash out!"
 
 msgid "길이 다 차오르면 쳐라"
 msgstr "Strike when the path fills"
@@ -1494,10 +1490,10 @@ msgid "못 숨었다!"
 msgstr "No cover!"
 
 msgid "참거나 내달려라"
-msgstr "Hold or dash out"
+msgstr "Hold on, or dash"
 
 msgid "휘청! 필살이 끊겼다"
-msgstr "Staggered! Ultimate broken off"
+msgstr "Staggered! Ultimate stopped"
 
 msgid "등 뒤로 내달려라"
 msgstr "Dash behind him"
@@ -1509,10 +1505,10 @@ msgid "잔잔한 길로"
 msgstr "Into the calm lane"
 
 msgid "금 사이로"
-msgstr "Between the cracks"
+msgstr "Stand between the cracks"
 
 msgid "먼저 떨어진 쪽으로"
-msgstr "To the side already hit"
+msgstr "Move where it already hit"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
@@ -1527,19 +1523,11 @@ msgstr "Captains"
 
 #: data/runs/foe_hunt.tres
 msgid "대장"
-msgstr "Commander"
-
-#: data/runs/foe_hunt.tres
-msgid "%s 바퀴 · %s 적장"
-msgstr "%s Round · %s Foe"
+msgstr "Warlord"
 
 #: data/runs/foe_hunt.tres
 msgid "%s 적장"
 msgstr "%s Foe"
-
-#: data/runs/foe_hunt.tres
-msgid "다음은 %s · 이쪽으로 내닫기"
-msgstr "Next: %s · Dash this way"
 
 #: data/runs/foe_hunt.tres
 msgid "정예 끝"
@@ -1577,7 +1565,7 @@ msgstr "Call ready again"
 
 #: scripts/ui/stage_select_rush.gd
 msgid "패: %s"
-msgstr "Cards: %s"
+msgstr "Talismans: %s"
 
 #: scripts/ui/stage_select_rush.gd
 msgid "싸움 전에"
@@ -1589,19 +1577,19 @@ msgstr "Mixed"
 
 #: scripts/game/rush_path.gd
 msgid "직접 고르기"
-msgstr "Pick myself"
+msgstr "Pick my own"
 
 #: scripts/ui/rush_path_ask.gd
 msgid "대장과 바로 싸운다"
-msgstr "Straight to the boss"
+msgstr "Straight to the Warlord"
 
 #: scripts/ui/rush_path_ask.gd
 msgid "어떤 패로 싸울까?"
-msgstr "Which cards?"
+msgstr "Which Talismans?"
 
 #: scripts/ui/rush_path_ask.gd
 msgid "전장 고르기의 단추로 바꿀 수 있다"
-msgstr "Change it with the button on the stage list"
+msgstr "Change it any time from Battlefields"
 
 #: data/feel/pilsal_tell.tres
 msgid "꺾어라!"
@@ -1612,10 +1600,15 @@ msgid "피하라!"
 msgstr "Dodge!"
 
 msgid "쓰러질 때까지, 약 없음"
-msgstr "Until you fall, no medicine"
+msgstr "No healing. Fight till you fall"
 
 msgid "정예·중장·대장만"
-msgstr "Elites, captains, commanders only"
+msgstr "Elites, Captains, Warlords"
+msgid "온 전장의 적이 뒤섞여 몰려온다"
+msgstr "Foes from every field, all at once"
+
+msgid "중장과 대장만, 갈수록 여럿이"
+msgstr "Captains and commanders only, more each round"
 
 msgid "최고 {t} · 처치 {k}"
 msgstr "Best {t} · Kills {k}"
@@ -1630,31 +1623,98 @@ msgid "버틴 시간 {t}   ·   처치 {k}   ·   {r}바퀴"
 msgstr "Survived {t}   ·   Kills {k}   ·   Round {r}"
 
 msgid "이긴 적장 {n}   ·   {t}"
-msgstr "Commanders beaten {n}   ·   {t}"
+msgstr "Beaten {n}   ·   {t}"
 
 msgid "앞 %d칸까지 열림"
-msgstr "First %d open"
+msgstr "First %d fights free"
 
 msgid "사냥 끝"
-msgstr "Hunt over"
+msgstr "The Hunt Ends"
+
+msgid "몰아넣어라!"
+msgstr "Herd them in!"
+
+msgid "협공이 깨졌다"
+msgstr "Pincer broken"
 
 msgid "산 것을 찾는 중입니다…"
 msgstr "Looking for your purchase…"
 
 msgid "되찾았습니다. 전체판이 열려 있습니다"
-msgstr "Restored. The full version is unlocked"
+msgstr "Restored. The full version is yours"
 
 msgid "이 계정에는 산 것이 없습니다"
-msgstr "This account has no purchase to restore"
+msgstr "No purchase found on this account"
 
 msgid "Play에 닿지 못했습니다. 다시 눌러 주세요"
-msgstr "Couldn't reach Google Play. Please tap again"
+msgstr "Couldn't reach Google Play. Try again"
 
 msgid "구매가 끝나지 않았습니다"
-msgstr "The purchase wasn't completed"
+msgstr "The purchase didn't go through"
 
 msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
-msgstr "Can't buy right now. Check that this app came from Google Play"
+msgstr "Can't buy right now. Was this app installed from Google Play?"
+
+msgid "시험 기록에는 산 것이 없습니다"
+msgstr "No purchase in the test record"
+
+#: data/titles/titles.tres
+msgid "다음에 노릴 것: %s"
+msgstr "Next goal: %s"
+
+msgid "첫 새김"
+msgstr "First Mark"
+
+msgid "첫 승전"
+msgstr "First Victory"
+
+msgid "일어선 자"
+msgstr "Risen Again"
+
+msgid "두 영웅의 손"
+msgstr "Twice a Hero"
+
+msgid "세 번 넘어져도"
+msgstr "Down Three, Up Four"
+
+msgid "단번에"
+msgstr "One and Done"
+
+msgid "털끝 하나"
+msgstr "Not a Scratch"
+
+msgid "으뜸"
+msgstr "Foremost"
+
+msgid "한 번 더"
+msgstr "Faster Still"
+
+msgid "넷이 한 뜻"
+msgstr "Four as One"
+
+msgid "서슬 퍼런"
+msgstr "Razor's Edge"
+
+msgid "한 영웅 열두 전장"
+msgstr "One Hero, Twelve Fields"
+
+msgid "지옥을 건넌 자"
+msgstr "Walked Through Hell"
+
+msgid "불길 속 한 걸음"
+msgstr "Untouched by Hellfire"
+
+msgid "푸른 해류의 검"
+msgstr "Blade of the Blue Current"
+
+msgid "천둥의 정복자"
+msgstr "Conqueror of Thunder"
+
+msgid "천문의 지배자"
+msgstr "Master of the Heavens"
+
+msgid "수묵의 술사"
+msgstr "Sorceress of Ink"
 
 msgid "베기"
 msgstr "Cuts"

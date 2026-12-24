@@ -26,6 +26,7 @@ strike_sfx = &"e_heavy"
 [sub_resource type="Resource" id="Veil"]
 script = ExtResource("3_debuff")
 kind = 3
+alone_only = true
 seconds = PackedFloat32Array(2.4, 3.2, 3.6)
 clear_px = PackedFloat32Array(150, 125, 115)
 back_px = 170.0

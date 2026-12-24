@@ -12,6 +12,7 @@ const EVERY := 3  ## 이 틀마다 한 번만 다시 그림
 const PALE := Color(1.0, 0.90, 0.68)
 const DEEP := Color(0.13, 0.075, 0.04)
 const DRAW_ON := 0.35
+const QUIET := 0.55  ## 길 전체 진하기 (12-24: 발굽 자국·빛살이 줄보다 눈에 띄지 않게)
 
 var radius := 235.0
 var sweep := deg_to_rad(240.0)
@@ -27,6 +28,11 @@ var _lead := 1.0  # 이끄는 획의 진하기
 
 const LEAD_TURN := 0.62  ## 이끄는 획이 둘레에 닿기까지 도는 각 (라디안)
 var _brush := BrushRibbons.new()
+
+
+func _init() -> void:
+	self_modulate.a = QUIET
+
 
 
 func _process(delta: float) -> void:

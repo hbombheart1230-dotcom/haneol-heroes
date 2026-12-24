@@ -163,7 +163,7 @@ func _flush() -> void:
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
 	for pa: Array in _pending:
-		var h := record.hit(p, pa[0], p.hit_log.final_cause, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies(), pa[1])
+		var h := record.hit(p, pa[0], p.hit_log.final_cause, MetaRef.valid(p.hit_log.src), now, _wave(), lv, view_rect(), _enemies(), pa[1])
 		_hits += 1
 		lines.append(HitRecord.line(h))
 		_dirty = true

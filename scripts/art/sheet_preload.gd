@@ -11,7 +11,7 @@ static var _live: Array[SpriteSheetSet] = []
 
 ## st에서 닿는 시트를 모두 미리 읽고, 지난 전장에만 있던 시트의 그림은 놓는다. 읽은 시트 수.
 static func stage(st: StageTheme) -> int:
-	var sheets := collect(st) if st else ([] as Array[SpriteSheetSet])
+	var sheets := collect(st, true) if st else ([] as Array[SpriteSheetSet])
 	for old: SpriteSheetSet in _live:
 		if not sheets.has(old):
 			old.release()
@@ -30,7 +30,8 @@ static func preload_from(root: Resource) -> int:
 
 
 ## root에서 자료 연결(내보낸 속성·배열·사전)을 따라 닿는 SpriteSheetSet 모두. 그림(Texture)·장면(PackedScene)·스크립트는 들어가지 않는다.
-static func collect(root: Resource) -> Array[SpriteSheetSet]:
+## skip_3d: 구운 그림을 안 쓰는 3D 적(EnemySprite3D.sheetless)의 시트는 뺀다 (같은 시트를 쓰는 2D 적이 있으면 그 적을 거쳐 들어온다).
+static func collect(root: Resource, skip_3d: bool = false) -> Array[SpriteSheetSet]:
 	var out: Array[SpriteSheetSet] = []
 	var seen := {}
 	var todo: Array = [root]
@@ -51,7 +52,10 @@ static func collect(root: Resource) -> Array[SpriteSheetSet]:
 		if v is SpriteSheetSet:
 			out.append(v)
 			continue
+		var bodiless := skip_3d and v is EnemyData and EnemySprite3D.sheetless(v)
 		for p in (v as Object).get_property_list():
+			if bodiless and p["name"] == "sprite_sheet":
+				continue
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
 				todo.append((v as Object).get(p["name"]))
 	return out

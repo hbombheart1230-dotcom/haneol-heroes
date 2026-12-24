@@ -18,3 +18,5 @@ contrast = 1.2
 shadow_tint = Color(0.14, 0.22, 0.17, 1)
 light_tint = Color(0.94, 0.97, 0.9, 1)
 tint_mix = 0.22
+object_light = Color(0.916, 0.916, 0.846, 1)
+object_shade = Color(0.1, 0.087, 0.07, 1)

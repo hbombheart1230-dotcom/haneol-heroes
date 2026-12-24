@@ -161,6 +161,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"wood"
 hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon"), ExtResource("h_teppo"), ExtResource("sp_setpiece")])
 id = &"hansan_1592"
 year_label = "1592년"

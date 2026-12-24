@@ -12,6 +12,7 @@ if (-not $env:JAVA_HOME) { $env:JAVA_HOME = Join-Path $env:LOCALAPPDATA "Program
 Set-Location $Proj
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force build/android | Out-Null
+& (Join-Path $Proj "tools/build/patch_android_manifest.ps1") -Proj $Proj   # 백업 규칙 (없으면 throw)
 $raw = "build/android/haneol-heroes-$Version-test$Version-debug.apk"
 $out = "build/android/haneol-heroes-$Version-test$Version.apk"
 Remove-Item -Force $raw, $out -ErrorAction SilentlyContinue

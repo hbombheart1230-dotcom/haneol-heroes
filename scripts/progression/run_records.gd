@@ -118,6 +118,13 @@ static func carve(stage_id: StringName, level: int, rank: int, initials: String)
 	return true
 
 
+## 으뜸 다섯 그 자리에 칭호 이름을 붙인다 ("n" 칸, 옛 기록엔 없음 = 칭호 없음). 저장은 부른 쪽.
+static func tag_entry(stage_id: StringName, level: int, rank: int, title: String) -> void:
+	var list: Array = _root()["board"].get(board_key(stage_id, level), [])
+	if rank >= 0 and rank < list.size():
+		list[rank]["n"] = title
+
+
 ## 개인 기록 ({} = 아직 못 깸).
 static func best(hero_id: StringName, stage_id: StringName, level: int) -> Dictionary:
 	return (_root()["best"].get(best_key(hero_id, stage_id, level), {}) as Dictionary).duplicate()

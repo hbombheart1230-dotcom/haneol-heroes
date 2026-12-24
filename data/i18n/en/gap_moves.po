@@ -23,7 +23,7 @@ msgid "땅 솟기"
 msgstr "Ground Burst"
 
 msgid "꺾어 달리기"
-msgstr "Cutting Run"
+msgstr "Weaving Run"
 
 msgid "뿔피리 울림"
 msgstr "Horn Blast"
@@ -152,7 +152,7 @@ msgid "앞발 세우기 3연"
 msgstr "Triple Rear-Up"
 
 msgid "그림 찢기 띠"
-msgstr "Painting Tear"
+msgstr "Canvas Rip"
 
 msgid "물살 띠"
 msgstr "Current Band"
