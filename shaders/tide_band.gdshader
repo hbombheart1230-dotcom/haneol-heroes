@@ -33,16 +33,16 @@ void fragment() {
 	// 물 면: 띠를 따라 길게 끌린 결
 	float drag = nz(vec2(q.x * 1.15 + q.y * 0.5, q.y * 0.8 - q.x * 0.22 - age * 0.9));
 	float fine = nz(vec2(q.x * 2.6 - q.y * 0.7, q.y * 1.7 + q.x * 0.3 - age * 1.4));
-	vec3 c = mix(deep.rgb, body.rgb, smoothstep(0.32, 0.56, drag));
-	c = mix(c, core.rgb, smoothstep(0.5, 0.62, drag * 0.55 + fine * 0.45) * 0.85);
+	vec3 c = mix(deep.rgb, body.rgb, smoothstep(0.24, 0.5, drag));
+	c = mix(c, core.rgb, smoothstep(0.43, 0.55, drag * 0.5 + fine * 0.5) * 0.75);
 	// 물마루: 솟은 앞면은 짙고, 꼭대기는 희다
 	float crest = clamp(d / h, 0.0, 1.0);
 	float foam = nz(q * 1.5 + q.yx * vec2(0.5, 0.45) + vec2(0.0, -age * 1.1));
 	c = mix(mix(body.rgb, deep.rgb, 0.4), c, smoothstep(0.7, 1.0, crest));
-	c = mix(c, hot.rgb, smoothstep(0.5, 0.6, foam + 0.2 * (1.0 - abs(crest - 0.3) * 2.6)) * (1.0 - smoothstep(0.9, 1.0, crest)));
+	c = mix(c, hot.rgb, smoothstep(0.42, 0.54, foam + 0.26 * (1.0 - abs(crest - 0.3) * 2.3)) * (1.0 - smoothstep(0.9, 1.0, crest)));
 	c = mix(ink.rgb, c, smoothstep(0.0, 0.035, d));        // 앞 가장자리 먹 한 올
 	// 남는 거품 줄
-	float lace = smoothstep(0.57, 0.63, nz(q * vec2(1.3, 1.6) + q.yx * vec2(0.6, 0.5) + 0.3)) * smoothstep(run * 0.6, run * 1.4, age);
+	float lace = smoothstep(0.52, 0.6, nz(q * vec2(1.3, 1.6) + q.yx * vec2(0.6, 0.5) + 0.3)) * smoothstep(run * 0.6, run * 1.4, age);
 	c = mix(c, hot.rgb, lace * 0.75);
 	float a = in_water * mix(0.95, 0.8, smoothstep(0.0, 1.0, crest)) * (1.0 - smoothstep(0.78, 1.0, age / life));
 	a *= smoothstep(0.0, 0.03, UV.x) * (1.0 - smoothstep(0.97, 1.0, UV.x));
