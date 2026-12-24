@@ -92,4 +92,14 @@ func test_pages_meet_on_the_strike_frame() -> void:
 
 
 func test_paper_shaders_are_warmed() -> void:
-	assert_array(FxWarmup.collect([SQUIRREL])["flow"]).contains([FoldPaper.SHADER, PaperBurst.SHADER])
+	assert_array(FxWarmup.collect([SQUIRREL])["flow"]).contains([FoldPaper.SHADER, PaperBurst.SHADER, PaperPicture.SHADER])
+
+
+## 종이에 비치는 바닥: 띠 자리의 것만, 누웠을 때 제자리에 그대로 겹친다.
+func test_floor_lands_on_the_paper_where_it_stands() -> void:
+	var pic := PaperPicture.new(Vector2(100, 50), Vector2.RIGHT, Vector2.DOWN, 1000.0, 110.0)
+	for at: Vector2 in [Vector2(100, 50), Vector2(-300, 120), Vector2(420, -40)]:
+		var q := pic.spot(at)
+		assert_vector(pic.ground(int(q.x), q.y, q.z)).is_equal_approx(at, Vector2(0.01, 0.01))
+	assert_float(pic.overlap(Rect2(0, 0, 80, 80))).is_equal_approx(6400.0, 1.0)
+	assert_float(pic.overlap(Rect2(0, 400, 80, 80))).is_equal(0.0)

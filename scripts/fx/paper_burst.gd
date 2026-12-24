@@ -4,7 +4,7 @@ extends Node2D
 
 const SHADER := preload("res://shaders/paper_burst.gdshader")
 const LIFE := 0.62
-const HALF := 175.0  ## 접힌 선에서 먹이 닿는 거리 (px)
+const HALF := 220.0  ## 접힌 선에서 먹이 닿는 거리 (px)
 
 var _t := 0.0
 var _length := 1500.0

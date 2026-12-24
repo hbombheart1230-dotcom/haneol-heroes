@@ -12,7 +12,7 @@ uniform float near_px = 330.0;  // 가장 센 데의 반 너비 (영웅 둘레)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.05, 1.0);
 uniform vec4 lit : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
-const float CELL = 34.0;
+const float CELL = 58.0;
 
 float rnd(float n) {
 	return fract(sin(n * 12.9898 + seed * 78.233) * 43758.5453);
@@ -23,40 +23,49 @@ float sm(float a, float b, float x) {
 	return t * t * (3.0 - 2.0 * t);
 }
 
-// 먹 줄기 하나: 뿌리는 가늘고 머리는 둥글다. 머리에서 떨어진 방울 하나.
-float jet(float id, vec2 p, float side) {
+// 먹 줄기 하나: 뿌리는 넓게 웅덩이에 붙고 끝은 가늘게 찢어진다. 끝에서 길쭉한 방울 셋. x = 몸, y = 번진 먹물 (옅은 테).
+vec2 jet(float id, vec2 p, float side) {
 	float big = rnd(id + side * 31.0);
-	float power = mix(0.35, 1.0, exp(-pow(id * CELL / near_px, 2.0)));
-	float reach = half_px * power * mix(0.30, 0.95, big * big);
-	float go = 1.0 - pow(1.0 - clamp(age / mix(0.10, 0.17, rnd(id + 7.0)), 0.0, 1.0), 2.5);
-	float x = p.x - (id + 0.5) * CELL - (rnd(id + side * 3.0 + 2.0) - 0.5) * CELL * 0.9;
-	x -= p.y * (rnd(id + side * 5.0 + 9.0) - 0.5) * 0.7;  // 비스듬히
+	float power = mix(0.30, 1.0, exp(-pow(id * CELL / near_px, 2.0)));
+	float reach = half_px * power * (0.22 + 0.78 * big * big * big);
+	float go = 1.0 - pow(1.0 - clamp((age + 0.022) / mix(0.07, 0.12, rnd(id + 7.0)), 0.0, 1.0), 2.2);
+	float lean = clamp(id * 0.16, -0.75, 0.75) + (rnd(id + side * 5.0 + 9.0) - 0.5) * 0.9;  // 영웅 자리에서 바깥으로 부챗살
+	float x = p.x - (id + 0.5 + (rnd(id + side * 3.0 + 2.0) - 0.5) * 0.8) * CELL - p.y * lean;
 	float head = reach * go;
-	float root = head * sm(0.10, 0.75, age / life) ;  // 뿌리부터 마른다
+	float dry = sm(0.22, 0.85, age / life);
 	float k = clamp(p.y / max(head, 1.0), 0.0, 1.0);
-	float w = mix(3.0, 11.0, big) * power * mix(1.25, 1.0, k) * (1.0 + 0.35 * sm(0.75, 0.95, k));
-	w *= 0.72 + 0.75 * texture(noise_tex, vec2(p.y * 0.011 + id * 0.17, id * 0.31 + seed)).r;
-	float end = sqrt(max(1.0 - pow(max(p.y - (head - w), 0.0) / max(w, 0.5), 2.0), 0.0));
-	float body = p.y < head ? sm(1.0, 0.72, abs(x) / max(w * end, 0.4)) * sm(root - 14.0, root + 4.0, p.y) : 0.0;
-	float r = mix(2.0, 6.5, rnd(id + side * 11.0 + 4.0)) * power;
-	vec2 drop = vec2(x - (rnd(id + 13.0) - 0.5) * 18.0, p.y - head * mix(1.10, 1.32, rnd(id + side + 21.0)));
-	return max(body, sm(r, r * 0.7, length(drop)) * sm(0.0, 0.06, age));
+	float tear = texture(noise_tex, vec2(p.y * 0.016 + id * 0.17, id * 0.31 + seed + x * 0.004)).r;
+	float w = mix(26.0, 2.0, pow(k, 0.55)) * mix(0.55, 1.2, big) * power * (0.45 + 1.1 * tear);
+	float on = p.y < head ? 1.0 : 0.0;
+	float body = on * sm(w, w * 0.62, abs(x)) * sm(head * dry * 1.05 - 10.0, head * dry * 1.05 + 6.0, p.y);
+	float wash = on * sm(w * 1.75 + 3.0, w * 0.8, abs(x)) * (1.0 - dry);
+	for (int i = 0; i < 3; i++) {
+		float q = rnd(id * 3.0 + float(i) * 7.0 + side * 11.0);
+		float r = mix(1.6, 7.5, q * q) * power;
+		vec2 d = vec2(x - (rnd(q * 91.0 + id) - 0.5) * 46.0 * go, p.y - head * (1.08 + 0.22 * float(i) + 0.2 * q));
+		body = max(body, sm(r, r * 0.6, length(d * vec2(1.0, 0.5))));
+	}
+	return vec2(body, wash);
 }
 
 void fragment() {
 	vec2 p = vec2(UV.x, abs(UV.y) * half_px);
 	float side = step(0.0, UV.y);
 	float at = floor(p.x / CELL);
-	float a = 0.0;
-	for (int i = -1; i <= 1; i++) {
+	vec2 a = vec2(0.0);
+	for (int i = -2; i <= 2; i++) {
 		a = max(a, jet(at + float(i), p, side));
 	}
-	a *= 1.0 - sm(0.72, 1.0, age / life);
-	float rough = texture(noise_tex, vec2(p.x * 0.006, seed + age * 2.0)).r;
+	float rough = texture(noise_tex, vec2(p.x * 0.007, seed + side * 0.4)).r;
+	float near = exp(-pow(p.x / near_px, 2.0));
+	float pool = mix(3.0, 34.0, near) * (0.35 + 1.1 * rough) * (1.0 - sm(0.12, 0.6, age / life));  // 접힌 선에 고인 먹
+	a.x = max(a.x, sm(pool, pool * 0.75, p.y));
+	float gone = 1.0 - sm(0.70, 1.0, age / life);
 	float along = exp(-pow(p.x / (near_px * 1.9), 2.0));
-	float wide = mix(7.0, 30.0, along) * (0.55 + 0.9 * rough) * (1.0 - sm(0.03, 0.15, age));
-	float core = sm(1.0, 0.45, p.y / max(wide, 0.01)) * (1.0 - sm(0.07, 0.15, age)) * sm(0.05, 0.4, along);
-	vec3 c = mix(ink.rgb, lit.rgb, core);
-	a = max(a, core);
-	COLOR = vec4(c * a, a);
+	float wide = mix(6.0, 40.0, along) * (0.45 + 1.0 * rough) * (1.0 - sm(0.03, 0.13, age));
+	float core = sm(1.0, 0.5, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along);
+	float cover = max(a.x, a.y * 0.34) * gone;
+	vec3 c = mix(mix(ink.rgb * 3.4, ink.rgb, a.x), lit.rgb, core);
+	cover = max(cover, core);
+	COLOR = vec4(c * cover, cover);
 }
