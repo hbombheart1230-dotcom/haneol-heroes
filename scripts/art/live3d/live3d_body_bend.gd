@@ -19,6 +19,7 @@ var knee := 0.0
 ## 팔다리를 활짝 편 정도 0~1.
 var spread := 0.0
 ## 맞은 적장의 기울기 (set_lean): 모델 축 × 라디안, 어깨 돌기, 앞으로 숙임, 머리가 더 넘어가는 몫.
+var belly := 0.0  ## 부푼 배 0~1+ (오이당 배 튕기기 29): 아래 척추 둘만 둥글게 커지고 앞으로 나온다. 가슴·팔·다리는 그대로.
 var _lean := Vector3.ZERO
 var _lean_twist := 0.0
 var _dip := 0.0
@@ -68,8 +69,14 @@ func set_lean(lean: Vector3, p_twist: float, dip: float, head: float) -> void:
 	_wake()
 
 
+func set_belly(k: float) -> void:
+	if k != belly:
+		belly = k
+		_wake()
+
+
 func _wake() -> void:
-	active = twist != 0.0 or bend != 0.0 or knee != 0.0 or spread != 0.0 or _lean != Vector3.ZERO or _dip != 0.0
+	active = belly != 0.0 or twist != 0.0 or bend != 0.0 or knee != 0.0 or spread != 0.0 or _lean != Vector3.ZERO or _dip != 0.0
 
 
 func _process_modification_with_delta(_delta: float) -> void:
@@ -88,6 +95,28 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_sway(sk)
 	if spread > 0.0:
 		_star(sk)
+	if belly != 0.0:
+		_swell(sk)
+
+
+## 배가 부풂: 배 뼈 둘을 모델의 옆·앞뒤로 키우고 앞으로 내민다. 그 위 (가슴·팔·머리)는 제자리·제 크기로 되돌린다.
+func _swell(sk: Skeleton3D) -> void:
+	var chest := sk.find_bone(SPINE[2])
+	if chest < 0:
+		return
+	var keep := sk.get_bone_global_pose(chest)
+	var hips := sk.find_bone(&"Hips")
+	var high := absf((keep.origin - sk.get_bone_global_pose(hips).origin).dot(_y)) if hips >= 0 else 0.0
+	var front := _inv * Vector3.BACK
+	var wide := Basis(_x, _y, front) * Basis.from_scale(Vector3(1.0 + 0.55 * belly, 1.0 + 0.2 * belly, 1.0 + 0.9 * belly)) * Basis(_x, _y, front).inverse()
+	for b in [SPINE[0], SPINE[1]]:
+		var i := sk.find_bone(b)
+		if i < 0:
+			continue
+		var g := sk.get_bone_global_pose(i)
+		g = Transform3D(wide * g.basis.orthonormalized().scaled_local(keep.basis.get_scale()), g.origin + front * high * 0.45 * belly)
+		sk.set_bone_global_pose(i, g)
+	sk.set_bone_global_pose(chest, keep)
 
 
 ## 윗몸이 척추 셋에 나눠 넘어가고 (어깨는 그쪽으로 돌고) 머리는 조금 더.

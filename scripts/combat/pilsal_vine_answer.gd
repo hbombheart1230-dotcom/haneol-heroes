@@ -101,7 +101,7 @@ func _dashed(p: Player, now: float) -> void:
 	for i in cells.size():
 		if not inked[i] and cells[i].distance_to(p.global_position) <= data.vine_width:
 			_told_at = now
-			PilsalWhy.say(data, p.global_position + PilsalWhy.BELOW)
+			PilsalWhy.say(boss, data, p.global_position + PilsalWhy.BELOW)
 			return
 
 

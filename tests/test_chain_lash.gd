@@ -29,6 +29,9 @@ func test_only_the_chain_cut_lashes_and_it_cleans_up() -> void:
 	e.attack.aim_dir = Vector2.DOWN
 	e.attack.target_point = hero.position
 	assert_object(ChainLashFx.strike(e, hook)).is_null()
+	e.attack.target_point = Vector2(0, 120)  # 코앞: 사슬 없이
+	assert_object(ChainLashFx.strike(e, hook.follow_up)).is_null()
+	e.attack.target_point = hero.position
 	var v := ChainLashFx.strike(e, hook.follow_up)
 	assert_object(v).is_not_null()
 	v.set_process(false)

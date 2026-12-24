@@ -84,6 +84,7 @@ func _run_or_list() -> void:
 		main.begin_run()
 		return
 	push_warning("[HH] 전장을 못 읽음: %s" % card.id)
+	FoeHunt.keep_won(main)  # 사냥 도중이면 이긴 칸까지는 기록에
 	GameSettings.back_to_stage_list()
 	if not wants_stage_list():  # 목록이 없는 판 (시험): 예전 그대로
 		main.begin_run()

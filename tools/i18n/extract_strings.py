@@ -6,6 +6,7 @@ import os, re, sys, json, collections
 if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
 H = re.compile(r'[가-힣]')
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"', re.S)
+NOTE = re.compile(r'("(?:[^"\\]|\\.)*")|;[^\n]*', re.S)
 BS = chr(92)
 SKIP_DIRS = {'addons', 'tests', 'tools', 'docs', 'build', 'i18n'}
 SKIP_FILES = {
@@ -71,6 +72,8 @@ for dp, dn, fn in os.walk('.'):
                     if DEBUG.search(code[:m.start()]): continue
                     inv[category(p)][s].append('%s:%d' % (p, i + 1))
         else:
+            if not p.endswith('.json'):  # ; 메모 줄 (따옴표 안의 ;는 글이라 둔다): 화면에 안 나온다
+                text = NOTE.sub(lambda m: m.group(1) or '', text)
             for m in STR.finditer(text):
                 s = unescape(m.group(1))
                 if not H.search(s) or s in SKIP_LITERALS: continue
