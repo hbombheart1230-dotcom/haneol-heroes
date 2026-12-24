@@ -92,12 +92,13 @@ func test_run_start_falls_back_per_slot() -> void:
 	assert_str(DifficultyUnlock.effective_id(&"hell", _yi, _yi, null, null, ids[0])).is_equal("hard")
 
 
-## 칸마다 규칙 전에 전장 통째로 연 기록("영웅|주인|단계")은 그 전장 모든 칸을 연 것으로 (옛 저장이 덜 열리지 않게).
-func test_old_whole_battlefield_record_keeps_every_slot_open() -> void:
+## 칸마다 규칙 전에 전장 통째로 연 기록("영웅|주인|단계")은 믿지 않는다: 이긴 칸만 (사용자 12-24).
+func test_old_whole_battlefield_record_opens_only_won_slots() -> void:
 	var ids := _yi.campaign.ids()
 	GameSettings.level_cleared[DifficultyUnlock.OPENED] = PackedStringArray(["%s|%s|hard" % [_yi.id, _yi.id]])
+	DifficultyUnlock.mark(_yi.id, 0, ids[0])
 	for id in ids:
-		assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, id)).is_true()
+		assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, id)).is_equal(id == ids[0])
 	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[0])).is_false()
 	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _sj, null, null, _sj.campaign.ids()[0])).is_false()  # 다른 전장은 따로
 
