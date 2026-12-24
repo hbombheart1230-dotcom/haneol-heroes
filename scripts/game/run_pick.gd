@@ -76,11 +76,18 @@ static func open_difficulty_id(m: Node) -> StringName:
 	return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress, null, id)  # 그 칸 기준
 
 
+## 판에 쓸 진짜 전장 (목록은 가벼운 카드, StageShelf).
 static func stage_by_id(m: Node, id: StringName) -> StageTheme:
+	var st := card_by_id(m, id)
+	return StageShelf.full(st) if st else (m.run_config.stage if m.run_config else null)
+
+
+## 목록에 있는 그대로 (이름·노래만 볼 때: 진짜 전장을 읽지 않는다). 없으면 null.
+static func card_by_id(m: Node, id: StringName) -> StageTheme:
 	for st: StageTheme in m.stages:
 		if st and st.id == id:
 			return st
-	return m.run_config.stage if m.run_config else null
+	return null
 
 
 static func hero_by_id(m: Node, id: StringName) -> HeroData:

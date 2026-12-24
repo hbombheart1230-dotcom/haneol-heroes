@@ -60,8 +60,8 @@ func menu() -> void:
 	var stages: Array[StageTheme] = main.stages
 	if main.menu_track and Feedback.instance:
 		Feedback.instance.play_music(main.menu_track, 0.8)
-	elif not stages.is_empty() and stages[0] and stages[0].song:
-		MusicDirector.play(stages[0].song, &"intro")
+	elif not stages.is_empty() and StageShelf.song_of(stages[0]):
+		MusicDirector.play(StageShelf.song_of(stages[0]), &"intro")
 
 
 ## 영웅 이야기 음악: 그 영웅 노래의 본편 (판이 시작돼도 같은 곡이 이어진다).
@@ -73,9 +73,9 @@ func hero(h: HeroData) -> void:
 
 ## 영웅의 노래 = 그 영웅 자기 무대(home_stage)의 노래. 없으면 지금 무대의 노래.
 func hero_song(h: HeroData) -> StageSong:
-	var st: StageTheme = main.stage_by_id(h.home_stage) if h else null
-	if st and st.song:
-		return st.song
+	var song := StageShelf.song_of(RunPick.card_by_id(main, h.home_stage)) if h else null  # 노래만 (진짜 전장을 읽지 않는다)
+	if song:
+		return song
 	var cfg: RunConfig = main.run_config
 	return cfg.stage.song if cfg and cfg.stage else null
 

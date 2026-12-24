@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://cjfbwt1sqb4q"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/chochungdo2_garden.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "당랑 대왕 · 죽림공"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/chochungdo2_garden.tres"
+song_path = "res://data/songs/v05_chochungdo2.tres"
+id = &"chochungdo2_garden"
+year_label = "사임당이 자란 오죽헌 뒤뜰"
+title = "오죽헌 뜰"
+subtitle = "대숲 그림자 사이로 먹 벌레가 깼다"
+hero_hint = "사임당"
+card_art = ExtResource("art")
+boss = SubResource("boss")
