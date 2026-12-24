@@ -115,9 +115,18 @@ func _process(delta: float) -> void:
 	if _gone >= 0.0 and _t - _gone > TOPPLE + 0.15:
 		queue_free()
 		return
+	_front.z_index = _front_z()
 	queue_redraw()
 	_front.queue_redraw()
 	_arrow.queue_redraw()
+
+
+## 앞쪽 방패 층: 보통은 몸 위(7). 대장이 우리보다 앞(아래)에 서면 대장 몸 아래로 (HeroOcclusion이 올린 층과 같게, 나무 순서로 대장이 위).
+func _front_z() -> int:
+	var e := boss.get_ref() as Enemy
+	if e == null or e.sprite == null or cage == null or e.global_position.y < cage.center.y + cage.d.cage_px:
+		return 7
+	return mini(e.z_index + e.sprite.z_index, 7)
 
 
 func _draw() -> void:
