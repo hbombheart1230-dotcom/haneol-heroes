@@ -13,7 +13,7 @@ func _feels() -> Dictionary:
 		var st := load("res://data/stages/" + f) as StageTheme
 		if st == null or st.zones.size() < 2:
 			continue
-		out[f] = st.zone_hop if st.zone_hop else ZoneHop.DEFAULT_FEEL
+		out[f] = st.zone_hop if st.zone_hop else ZoneHop.default_feel()
 	return out
 
 
