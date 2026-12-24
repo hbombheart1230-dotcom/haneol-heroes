@@ -66,6 +66,8 @@ static func apply(hero: HeroData, stage_id: StringName, level: int, won: bool, e
 static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringName:
 	if SideResult.locked(hud) and SideResult.buy_rect(view).has_point(pos):
 		return &"buy"  # 곁 모드가 잠긴 칸에서 멈춤: 전장 목록으로 가 구매 창을 연다
+	if ResultDrawer.path_shown(hud) and ResultDrawer.path_rect(view).has_point(pos):
+		return &"path"  # 대장 바로 판(시험판): 패 길 바꾸기
 	if ResultDrawer.replay_rect(view).has_point(pos):
 		return &"replay"
 	if ResultDrawer.list_rect(view).has_point(pos):
@@ -76,6 +78,13 @@ static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringNam
 ## 결과 화면 단추 처리. 무언가 했으면 true.
 static func press(main: Node, action: StringName) -> bool:
 	match action:
+		&"path":  # 다음 길로 (다시 하기가 그 길로 연다). 판은 그대로
+			if main.player and main.player.hero:
+				RushPath.picked = RushPath.next_way(main.player.hero)
+				Feedback.ui()
+				if main.hud:
+					main.hud.queue_redraw()
+			return true
 		&"replay":
 			if main.run_config and main.run_config.stage:
 				GameSettings.stage_id = main.run_config.stage.id

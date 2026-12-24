@@ -105,7 +105,7 @@ func _look() -> void:
 	if m == null or not is_inside_tree():
 		return
 	var cam := get_viewport().get_camera_2d()
-	global_position = cam.get_screen_center_position() if cam else player.global_position
+	global_position = cam.get_screen_center_position() if cam else (player.global_position if is_instance_valid(player) else global_position)
 	var h := player.global_position if is_instance_valid(player) else global_position
 	m.set_shader_parameter("mid", global_position)
 	m.set_shader_parameter("t", _t)

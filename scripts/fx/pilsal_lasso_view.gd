@@ -7,8 +7,6 @@ extends Node2D
 const WIDE := 21.0  ## 먹 테까지 (밧줄 몸은 이 2/3)
 const JOINTS := 15
 const STEP := 1.0 / 60.0
-const WAIST := Vector2(0, -50)
-const COIL_FLAT := 0.34
 const SNAP := 0.24  ## 고리 한 겹이 조여드는 시간
 const LET_GO := 0.42
 const HELD_MAX := 6.0
@@ -18,6 +16,7 @@ var boss: Enemy
 var answer: PilsalLassoAnswer
 var rope: DragRope
 var path: LassoPathArt
+var legs: LassoLegs  # 진짜 뼈 자리 (12-24)
 var last_dust := 0.0
 var _front: Node2D
 var _strand := [RopeStrand.new(), RopeStrand.new()]  # 몸 뒤 · 몸 앞
@@ -40,6 +39,8 @@ static func make(e: Enemy, a: PilsalLassoAnswer) -> PilsalLassoView:
 	var v := PilsalLassoView.new()
 	v.boss = e
 	v.answer = a
+	v.legs = LassoLegs.new(e)
+	v.legs.refresh()
 	v.material = RopeStrand.material()
 	v._front = Node2D.new()
 	v._front.material = v.material
@@ -49,7 +50,7 @@ static func make(e: Enemy, a: PilsalLassoAnswer) -> PilsalLassoView:
 	v.path = LassoPathArt.new()
 	v.path.show_behind_parent = true
 	v.path.radius = a.rule.wrap_room_px
-	v.path.sweep = deg_to_rad(a.rule.wrap_deg)
+	v.path.sweep = a.need
 	v.path.side = a.open_side
 	v.add_child(v.path)
 	v.add_child(v._front)
@@ -74,7 +75,7 @@ func tug(n: int) -> void:
 	while _coils.size() < n:
 		_coils.append(_t)
 	_taut = 0.45
-	_burst(feet(), 5, 46.0)
+	_burst(legs.feet(), 5, 46.0)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"mat_brush", 0.0, 0.62 + 0.12 * n)
@@ -86,33 +87,9 @@ func _hero() -> Player:
 	return MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null  # 밧줄이 걷히는 사이 대장이 사라질 수 있음
 
 
-func _girth() -> float:
-	return boss.body_radius * EnemySprite.look(boss)
-
-
-func _tall() -> float:
-	return absf(boss.data.sprite_offset.y) * EnemySprite.look(boss)
-
-
-## 대장의 발 (넘어지면 옆으로 빠진다).
-func feet() -> Vector2:
-	return boss.global_position + PilsalLassoBody.foot_shift(boss, _tall())
-
-
-## 다리 둘레 납작한 고리 위의 점: level = 겹 (0 = 발목), open = 벌어진 배.
-func leg(angle: float, level: float, open: float = 1.0) -> Vector2:
-	var r := _girth() * (0.80 - 0.05 * level) * open
-	var at := Vector2(cos(angle) * r, sin(angle) * r * COIL_FLAT - 8.0 - 17.0 * level)
-	return feet() + at.rotated(PilsalLassoBody.pose(boss).x)
-
-
-func _hand() -> Vector2:
-	return boss.global_position + Vector2(0, -_tall() * 2.0)
-
-
 ## 밧줄이 다리를 떠나는 자리.
 func _exit() -> Vector2:
-	return leg(answer.start_angle + answer.turned, minf(_coils.size(), 2.4))
+	return legs.leg(answer.start_angle + answer.turned, minf(_coils.size(), 2.0))
 
 
 func _process(delta: float) -> void:
@@ -120,6 +97,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(boss):
 		queue_free()
 		return
+	legs.refresh()
 	_debt = minf(_debt + delta, 0.1)
 	while _debt >= STEP:
 		_debt -= STEP
@@ -152,21 +130,23 @@ func _over() -> bool:
 			Feedback.instance.add_trauma(0.65, Vector2(0, 1))
 	if _loose < 0.0 and (b == null or b.rose_at >= 0.0 or since > HELD_MAX or boss.health.is_dead()):
 		_loose = _t
-		_burst(feet(), 5, 50.0)
+		_burst(legs.feet(), 5, 50.0)
 	return _loose >= 0.0 and _t - _loose > 0.4
 
 
+## 길: 가운데는 대장 발, 시작은 늘 영웅 발밑. 안쪽에 있으면 바깥으로 이끄는 획이 둘레 길에 이어진다.
 func _follow_path() -> void:
 	path.global_position = boss.global_position
 	path.share = answer.share()
 	path.fade = 1.0 if _end < 0.0 else clampf(1.0 - (_t - _end) / 0.35, 0.0, 1.0)
 	var p := _hero()
-	if answer.latched:
-		path.from = answer.start_angle
-		if absf(answer.turned) > 0.2:
-			path.turn_to(signf(answer.turned))
-	elif p:
-		path.from = (p.global_position - boss.global_position).angle()
+	if p == null:
+		return
+	path.hero = p.global_position - boss.global_position
+	path.inside = path.hero.length() < answer.rule.wrap_min_px
+	path.from = answer.start_angle if answer.latched else path.hero.angle()
+	if absf(answer.turned) > 0.2:
+		path.turn_to(signf(answer.turned))
 
 
 func _advance() -> void:
@@ -174,7 +154,7 @@ func _advance() -> void:
 	if p == null or _t < answer.rule.lasso_at:
 		return
 	var tail := _loop_at(p)
-	var head := _hand()
+	var head := legs.hand()
 	if answer.latched:
 		if _caught < 0.0:
 			_caught = _t
@@ -193,7 +173,7 @@ func _advance() -> void:
 		for i in range(3, JOINTS - 3):
 			rope.push(i, across * 2.6 * _taut * (1.0 if roundi(_t * 60.0) % 4 < 2 else -1.0))
 	var ground := p.global_position + Vector2(0, 2)
-	rope.drag(STEP, head, tail, feet() + Vector2(0, 2), ground, 0.35)
+	rope.drag(STEP, head, tail, legs.feet() + Vector2(0, 6), ground, 0.35)
 	if answer.latched and _end < 0.0 and speed > 120.0 and _t - last_dust > 0.055 and not rope.touching.is_empty():
 		last_dust = _t
 		_puff(rope.points[rope.touching[VfxRng.range_i(0, rope.touching.size() - 1)]], 46.0, 0.55)
@@ -201,11 +181,11 @@ func _advance() -> void:
 
 ## 올가미 고리의 가운데: 머리 위에서 돌다가 허리로.
 func _loop_at(p: Player) -> Vector2:
-	var waist := p.global_position + WAIST
+	var waist := legs.waist(p)
 	if answer.latched:
 		return waist
 	var u := clampf((_t - answer.rule.lasso_at) / maxf(answer.rule.lasso_flight, 0.01), 0.0, 1.0)
-	return _hand().lerp(waist, ease(u, 0.6)) - Vector2(0, sin(u * PI) * 60.0)
+	return legs.hand().lerp(waist, ease(u, 0.6)) - Vector2(0, sin(u * PI) * 60.0)
 
 
 func _puff(at: Vector2, px: float, life: float) -> void:
@@ -251,13 +231,13 @@ func _ropes(s: RopeStrand, front: bool) -> void:
 		var under := PackedVector2Array()
 		for i in rope.points.size():
 			var u := float(i) / (rope.points.size() - 1)
-			under.append(Vector2(rope.points[i].x + 5.0, maxf(rope.points[i].y, lerpf(feet().y, p.global_position.y, u)) + 5.0))
+			under.append(Vector2(rope.points[i].x + 5.0, maxf(rope.points[i].y, lerpf(legs.feet().y, p.global_position.y, u)) + 5.0))
 		s.line(under, WIDE * 0.8, Color(0, 0, 0, 0.3))
 	if rope and gone < 1.0 and front == (p.global_position.y >= boss.global_position.y):
 		s.line(rope.points, WIDE, tint)
 	_wraps(s, front)
 	if _end < 0.0:
-		s.line(_ring(p.global_position + WAIST, Vector2(25, 9), 0.0, 0.0 if front else PI, PI), WIDE * 0.85, tint)
+		s.line(_ring(legs.waist(p), Vector2(25, 9), 0.0, 0.0 if front else PI, PI), WIDE * 0.85, tint)
 
 
 ## 감긴 겹들 + 지금 감기는 도막. 몸 앞(아래쪽 반)과 뒤를 나눠 그린다.
@@ -276,18 +256,18 @@ func _wraps(s: RopeStrand, front: bool) -> void:
 		var tight := 1.0 + 2.7 * u * u * u + 1.7 * u * u  # 살짝 지나쳤다 조임
 		var half := PackedVector2Array()
 		for i in 13:
-			var a := PI * i / 12.0 + (0.0 if front else PI)
-			half.append(leg(a, n + 0.10 * cos(a), open * lerpf(1.9, 1.0, tight)))
+			var a := lerpf(-0.2, PI + 0.2, i / 12.0) if front else PI + PI * i / 12.0  # 앞쪽 반은 옆을 조금 지나 뒤쪽 끝을 덮는다
+			half.append(legs.leg(a, n + 0.10 * cos(a), open * lerpf(1.9, 1.0, tight)))
 		s.line(half, WIDE, tint, n * 7.0)
 	if _end >= 0.0 or _coils.size() >= 3:
 		return
-	var third := deg_to_rad(answer.rule.wrap_deg) / 3.0
+	var third := answer.need / 3.0
 	var done := signf(answer.turned) * third * floorf(absf(answer.turned) / third + 0.0001)
 	var run := PackedVector2Array()
 	for i in 11:
 		var a := answer.start_angle + lerpf(done, answer.turned, i / 10.0)
 		if (sin(a) >= 0.0) == front:
-			run.append(leg(a, _coils.size() + 0.4 * i / 10.0))
+			run.append(legs.leg(a, _coils.size() + 0.4 * i / 10.0))
 		elif run.size() > 1:
 			break
 	s.line(run, WIDE, tint)
@@ -298,8 +278,9 @@ func _flying(s: RopeStrand, p: Player) -> void:
 	var at := _loop_at(p)
 	var u := clampf((_t - answer.rule.lasso_at) / maxf(answer.rule.lasso_flight, 0.01), 0.0, 1.0)
 	if _t < answer.rule.lasso_at:
-		at = _hand() + Vector2(cos(_t * 20.0) * 46.0, sin(_t * 20.0) * 16.0 - 14.0)
-		s.line(PackedVector2Array([_hand() + Vector2(0, 26), at.lerp(_hand(), 0.5) + Vector2(0, 8), at]), WIDE * 0.85, Color.WHITE)
+		var top := boss.global_position + Vector2(0, -absf(boss.data.sprite_offset.y) * EnemySprite.look(boss) * 2.3)
+		at = top + Vector2(cos(_t * 20.0) * 46.0, sin(_t * 20.0) * 16.0)
+		s.line(PackedVector2Array([legs.hand(), at.lerp(legs.hand(), 0.5) + Vector2(0, 8), at]), WIDE * 0.85, Color.WHITE)
 	elif rope:
 		s.line(rope.points, WIDE, Color.WHITE)
 	s.line(_ring(at, Vector2(58, 22).lerp(Vector2(34, 12), u), _t * 3.0 * (1.0 - u), 0.0, TAU), WIDE * 0.85, Color.WHITE)

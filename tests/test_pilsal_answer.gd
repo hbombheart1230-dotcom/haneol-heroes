@@ -165,7 +165,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 func test_mukpo_window_by_mode() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/mukpo_vine.tres")
 	assert_bool(d.time_by_mode).is_true()
-	for row: Array in [[0, 7.5, 6.5], [1, 6.4, 6.4], [2, 5.4, 5.4]]:
+	for row: Array in [[0, 10.0, 9.0], [1, 8.5, 8.5], [2, 7.0, 7.0]]:
 		assert_float(d.time_for(row[0])).is_equal_approx(row[1], 0.001)
 		assert_float(d.time_for(row[0], 2)).is_equal_approx(row[2], 0.001)
 
@@ -175,7 +175,7 @@ func test_waki_window_by_level() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/waki_banners.tres")
 	assert_float(d.time_for(0)).is_equal(20.0)
 	assert_float(d.time_for(1)).is_equal(16.0)
-	assert_float(d.time_for(2)).is_equal(13.0)
+	assert_float(d.time_for(2)).is_equal(15.0)  # 12-24 '터치는 빡쎄' +15%
 	assert_float(PilsalAnswerData.new().time_for(2)).is_equal(4.0)
 	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
 	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()

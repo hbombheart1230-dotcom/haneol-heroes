@@ -42,8 +42,12 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		var out_len := float(durations.get(c["key"], win.y - win.x))
 		# 칸 시각표는 구운 시트 길이로 맞추는 동작(영웅)에만. 적 공격은 원본 시각 그대로 두고 직접 놓는다 (EnemySprite3D).
 		var times: Array = c.get("times", []) if durations.has(c["key"]) else []
+		# 박자표가 있으면 그것 (영웅 평타·던지기 등): 시트보다 길면 이어 칠 게 없을 때 붙잡는 동안 자세가 천천히 풀린다
+		var beats: Array = c.get("beats", [])
+		if beats.size() >= 2:
+			out_len = maxf(out_len, float((beats[-1] as Array)[0]))
 		lib.add_animation(StringName(c["key"]), ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)),
-			st["root"], st["rest"], times))
+			st["root"], st["rest"], times, beats))
 	if int(st["i"]) < d.clips.size():
 		return false
 	_cache[key] = lib

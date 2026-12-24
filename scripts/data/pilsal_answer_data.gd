@@ -25,7 +25,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var shot_scale: float = 2.2
 ## REFLECT: 되받아 우두머리를 맞혀야 하는 수 (난이도 0 보통·1 어려움·2 지옥, 비었으면 하나).
 @export var reflect_by_level: PackedInt32Array = PackedInt32Array()
-## REFLECT: 탄이 이만큼 날 때까지 높이 떠서 영웅 위로 지나간다 (px, 0 = 처음부터 되받을 수 있음).
+## REFLECT: 대장에게서 이만큼 물러난 자리에서만 되받는다 (px, 내닫기를 시작한 자리로 잰다). 안쪽이면 탄이 높이 떠서 지나간다. 0 = 어디서든.
 @export var reflect_min_px: float = 0.0
 ## HOOK: 창 열고 hook_at초에 영웅 옆으로 갈고리를 던진다 · 날아가는 시간 · 영웅에게서 옆으로 떨어질 거리(px, 걸어가 쳐야 하게) ·
 ## 사슬 칠 자리 (갈고리 → 우두머리 쪽 비율).
@@ -39,6 +39,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## HOOK 사슬 끊는 데 '붙어서 치는 시간' (초, PilsalChainGauge). 0 = target 체력대로 · 한 대가 깎을 수 있는 몫 상한.
 @export var break_seconds: float = 0.0
 @export_range(0.05, 1.0) var hit_cap: float = 0.34
+## HOOK: 칠 자리가 사슬을 따라 영웅에게 가장 가까운 데로 미끄러진다 — 대장에게서 이만큼(px) 떨어진 데까지 (0 = 한 자리). 붙어 패는 손에는 안 닿게.
+@export var chain_slide_px: float = 0.0
 @export_group("알고 하는 답 (12-22 사용자 '그냥 뚜까패다보면 얻어걸림')")
 ## 영웅이 답 물체에서 이만큼(px) 안에 서서 친 것만 센다 — 치는 시간(break_seconds, PilsalChainGauge)과 타 수(hits_by_hero·hits_by_level, PilsalTargetRules) 둘 다.
 ## 밖에서 닿은 것은 '팅'. 0 = 어디서든.
@@ -83,6 +85,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var lasso_at: float = 0.25
 @export var lasso_flight: float = 0.4
 @export var wrap_deg: float = 240.0
+@export var wrap_deg_by_mode: PackedFloat32Array = PackedFloat32Array()  ## 고른 난이도마다 (비면 wrap_deg)
 @export var wrap_min_px: float = 200.0
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
@@ -130,6 +133,10 @@ func time_for(level: int, nth: int = 1) -> float:
 	return minf(time_again, t) if nth > 1 and time_again > 0.0 else t
 
 
+func wrap_deg_at(mode: int) -> float:
+	return wrap_deg_by_mode[clampi(mode, 0, wrap_deg_by_mode.size() - 1)] if wrap_deg_by_mode.size() > 0 else wrap_deg
+
+
 func vine_length(mode: int) -> float:
 	return vine_len_by_mode[clampi(mode, 0, vine_len_by_mode.size() - 1)] if vine_len_by_mode.size() > 0 else 1300.0
 
@@ -156,6 +163,10 @@ func reflect_need(level: int) -> int:
 @export var missed_text: String = ""
 ## 답을 하다 어긋난 순간의 까닭 (PilsalWhy: 올가미 붙어 돎 · 덩굴 내달음 · 불화살 너무 가까움 · 침 너무 이름).
 @export var why_text: String = ""
+## 어긋남이 두 가지인 답의 다른 까닭 (불화살: 물러났는데 서 있기만 함).
+@export var why_text_2: String = ""
+## COUNTER: 반격 창이 열린 순간의 글.
+@export var open_text: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
@@ -302,6 +313,9 @@ func reflect_need(level: int) -> int:
 @export var lure_shift_at: float = 0.55
 @export var lure_shift_deg: float = 75.0
 @export var lure_shift_time: float = 0.35
+## 돌아서는 난이도 (0 보통부터·1 어려움부터) · 돌기 전에 몸짓으로 알리는 시간(초) (12-24).
+@export var lure_shift_from: int = 1
+@export var lure_shift_warn: float = 0.6
 ## 달려드는 시간 · 대숲 앞 멈추는 거리(px) · 박혀 버둥대는 시간(초).
 @export var lure_dash: float = 0.3
 @export var lure_bite_px: float = 70.0

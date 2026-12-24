@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 이만주 쇠덫이 튈 때 날아가는 눈덩이 (12-24). 불덩이·그림 없이 튀는 조각만.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 22
+sparks = 0
+shard_px = Vector2(5, 15)
+shard_color = Color(0.89, 0.93, 0.96, 1)
+shard_edge = Color(1, 1, 1, 1)
+shard_dark = Color(0.42, 0.5, 0.6, 1)
+spread = 2.4
+reach = Vector2(0.3, 1.0)
+up = Vector2(180, 430)
+bounce = 0.12
+trail_time = 0.08
+shard_life = 0.8

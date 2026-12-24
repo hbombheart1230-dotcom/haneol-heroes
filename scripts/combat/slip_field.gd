@@ -73,7 +73,7 @@ func _touch(_delta: float) -> void:
 	if not covers(player.global_position):
 		return
 	player.hinder.slip(HOLD, slip)
-	if not _told:  # 처음 밟은 순간 벗어나는 법 한마디
+	if not _told and is_instance_valid(boss):  # 처음 밟은 순간 벗어나는 법 한마디
 		_told = true
 		BossDebuff.say(boss, data, 1.0)
 

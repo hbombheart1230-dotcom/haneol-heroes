@@ -38,6 +38,9 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 			if line != "":
 				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
 				y += 36
+	if path_shown(hud):
+		var pl := path_label(hud)
+		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0, 16))
 	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
 	if not victory and hud.summon_button and not side:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
@@ -65,6 +68,23 @@ static func _panel(view: Vector2) -> Rect2:
 static func replay_rect(view: Vector2) -> Rect2:
 	var p := _panel(view)
 	return Rect2(p.position.x + 30.0, p.end.y - 140.0, 255.0, 84.0)
+
+
+## 대장 바로 판(시험판)에서만: "다시 하기" 위의 패 길 단추. 누르면 다음 길 (RunEnd &"path"), 다시 하기가 그 길로 연다.
+static func path_shown(hud: Hud) -> bool:
+	return BossRush.on() and hud != null and hud.player != null and hud.player.hero != null and not SideResult.on(hud)
+
+
+static func path_rect(view: Vector2) -> Rect2:
+	var r := replay_rect(view)
+	return Rect2(r.position.x, r.position.y - 72.0, list_rect(view).end.x - r.position.x, 62.0)
+
+
+static func path_label(hud: Hud) -> String:
+	var h := hud.player.hero
+	var way := RushPath.way_for(h)
+	var row := BossRush.table().row(h.id, hud.stage.id) if hud.stage and BossRush.table() else {}
+	return Loc.t("패 길: %s  (눌러 바꾸기)") % Loc.t(RushPath.title(h, way if way != &"" else RushPath.MIXED, row))
 
 
 ## "전장 목록" 단추 (결과 판 아래 오른쪽, 엄지 쪽).

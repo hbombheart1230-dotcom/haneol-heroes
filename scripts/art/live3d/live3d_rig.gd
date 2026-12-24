@@ -15,6 +15,7 @@ var tree: AnimationTree
 var _yaw: float = 0.0
 var _body: String = ""
 var _upper: String = ""
+var _blends: Dictionary = {}  # 동작마다 섞어 드는 초 (clip "blend", 없으면 data.blend_time)
 var _upper_w: float = 0.0
 ## 마지막 요청 (테스트·확인용): 몸 재생 속도, 마지막 seek 시각(-1 = 없음).
 var _speed: float = 1.0
@@ -23,6 +24,9 @@ var _seek: float = -1.0
 var _tilt := Vector2.ZERO
 var _flip := 0.0
 var _waist := 0.9
+## 뒤로 넘어진 정도 (set_fall): 각(라디안, 0 = 섬, PI/2 = 등이 땅에), 등 두께(m), 튄 높이(m), 옆으로 구른 각.
+var _fall := Vector4.ZERO
+var _slide := 0.0  # 보는 쪽 앞뒤로 밀린 거리(m), 넘어짐 자세일 때만
 var _bend: Node
 var _spine := -1  # 돌릴 척추가 있나 (-1 = 아직 안 봄)
 
@@ -66,6 +70,9 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 	if ap:
 		ap.active = false
 	tree = TreeBuilder.build(model, d, lib)
+	for c in d.clips:
+		if c.has("blend"):
+			_blends[String(c["key"])] = float(c["blend"])
 	play_body("idle", true, 0.0, 1.0)
 
 
@@ -125,6 +132,10 @@ func set_facing(v: Vector2, delta: float) -> void:
 
 ## 몸통 놓기: 기울기(발 축) × 보는 쪽 × 재주넘기(허리 축). 둘 다 0이면 보는 쪽만 (예전 그대로).
 func _place() -> void:
+	if _fall != Vector4.ZERO:
+		pivot.transform = fall_pose(_yaw, _fall)
+		pivot.position += Basis(Vector3.UP, _yaw) * Vector3(0.0, 0.0, _slide)
+		return
 	if _flip == 0.0 and _tilt == Vector2.ZERO:
 		pivot.transform = Transform3D(Basis(Vector3.UP, _yaw), Vector3.ZERO)
 		return
@@ -135,6 +146,21 @@ func _place() -> void:
 	var f := Basis(Vector3.RIGHT, _flip)
 	var w := Vector3.UP * _waist
 	pivot.transform = Transform3D(b * f, b * (w - f * w))
+
+
+## 뒤로 넘어짐: 발뒤꿈치를 축으로 등 쪽으로 눕고, 등이 땅에 닿게 등 두께만큼 띄운다. roll = 누운 채 옆으로 구름. 모두 0이면 끔.
+func set_fall(angle: float, back: float, bounce: float = 0.0, roll: float = 0.0, slide: float = 0.0) -> void:
+	_fall = Vector4(angle, back, bounce, roll)
+	_slide = slide
+	_place()
+
+
+## 순수: 넘어진 몸의 자리. 모델은 +Z를 본다 → X축 둘레 음의 각이 뒤로 눕기 (머리는 -Z, 배는 위).
+static func fall_pose(yaw: float, f: Vector4) -> Transform3D:
+	var lie := Basis(Vector3.RIGHT, -f.x)
+	var down := sin(clampf(f.x, 0.0, PI * 0.5))
+	var roll := Basis(Vector3.BACK, f.w)  # 누운 몸의 긴 축은 땅의 Z
+	return Transform3D(Basis(Vector3.UP, yaw) * roll * lie, Vector3.UP * (f.y * down + f.z))
 
 
 ## 뒤로 재주넘기 (라디안, 허리 높이 waist m를 축으로). 0 = 끔.
@@ -221,6 +247,8 @@ func reset_for_reuse() -> void:
 	_upper_w = 0.0
 	tree.set("parameters/layer/blend_amount", 0.0)
 	set_lean(Vector2.ZERO, 0.0, 0.0, 0.0)
+	set_fall(0.0, 0.0)
+	set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
 	park()
 
 
@@ -243,7 +271,7 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 		anim = "idle"
 	if anim != _body or restart:
 		# 멈춘 채(speed 0) 바꾸면 섞기 시간도 멈춰 앞 동작에 갇힌다 → 그때는 바로 바꾼다
-		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = data.blend_time if speed > 0.0 else 0.0
+		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = float(_blends.get(anim, data.blend_time)) if speed > 0.0 else 0.0
 		tree.set("parameters/body/transition_request", anim)
 		_body = anim
 		seek = maxf(seek, 0.0)  # 입력을 되돌리지 않으므로 시작 시각을 늘 준다
@@ -255,10 +283,10 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 
 
 ## 윗몸 겹치기: on이면 윗몸 뼈만 anim을 따른다 (달리며 공격). 무게는 upper_blend_time에 걸쳐 바뀐다.
-func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float) -> void:
+func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float, from: float = 0.0) -> void:
 	if on and has_anim(anim) and (anim != _upper or restart):
 		tree.set("parameters/upper/transition_request", anim)
-		tree.set(TreeBuilder.seek_param("upper", anim), 0.0)
+		tree.set(TreeBuilder.seek_param("upper", anim), from)
 		_upper = anim
 	var step := delta / maxf(data.upper_blend_time, 0.001)
 	_upper_w = move_toward(_upper_w, 1.0 if on else 0.0, step)

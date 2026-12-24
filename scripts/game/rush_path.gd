@@ -34,15 +34,39 @@ static func ways(h: HeroData) -> Array[StringName]:
 	return out
 
 
-## 길 이름 (갈래는 게임의 갈래 이름).
-static func title(h: HeroData, way: StringName) -> String:
+## 길 이름 (갈래는 게임의 갈래 이름). 섞어서는 표(row)가 있으면 실제로 쏠린 갈래를 붙인다: "평소처럼 (칼 위주)".
+static func title(h: HeroData, way: StringName, row: Dictionary = {}) -> String:
 	match way:
 		MIXED:
-			return "섞어서"
+			var lean := lean_branch(h, row)
+			return "평소처럼 (%s 위주)" % lean.title if lean else "평소처럼"
 		HAND:
 			return "직접 고르기"
 	var br := branch(h, way)
 	return br.title if br else ""
+
+
+## 표의 갈래 패가 한쪽으로 크게 쏠렸으면 그 갈래 (갈래 패 가운데 6할 넘게, 아니면 null = 고르게 섞임). 표 값은 안 바꾼다, 이름만.
+static func lean_branch(h: HeroData, row: Dictionary) -> BranchDef:
+	var per := {}
+	var all := 0
+	var stacks: Dictionary = row.get("stacks", {})
+	for id in stacks:
+		var u := BossRush.find(h, StringName(id))
+		if u and u.branch != &"" and not _is_major(h, u):
+			per[u.branch] = int(per.get(u.branch, 0)) + int(stacks[id])
+			all += int(stacks[id])
+	for b in per:
+		if all > 0 and int(per[b]) * 10 > all * 6:
+			return branch(h, b)
+	return null
+
+
+## 다음 길 (결과 화면 단추): 이 영웅의 길 차례를 돌며, 안 골랐으면 첫 길부터.
+static func next_way(h: HeroData) -> StringName:
+	var list := ways(h)
+	var i := list.find(picked)
+	return list[(i + 1) % list.size()] if i >= 0 else list[0]
 
 
 static func branch(h: HeroData, way: StringName) -> BranchDef:
@@ -123,6 +147,7 @@ static func _unseen(pool: UpgradePool, build: RunBuild, stacks: Dictionary, lane
 
 ## 직접 고르기: 경지만 올리고, 표의 장 수만큼 고르는 창을 차례로 연다 (큰 패 먼저, RunOffers의 길 그대로).
 static func by_hand(m: Node, row: Dictionary) -> void:
+	RushWorn.remember(m.build.hero, title(m.build.hero, HAND), m.progress.stacks)
 	BossRush.grow(m.progress, m.build, {"level": row.get("level", 1)})
 	var n := counts(m.build.hero, row) + Vector2i(extra_cards(m.progress, row), 0)
 	var gains: Array[int] = []
