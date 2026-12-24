@@ -77,7 +77,7 @@ func tick(delta: float) -> void:
 		_lost()
 		_find()
 		return
-	var hero := sp.target as Node2D
+	var hero := MetaRef.valid(sp.target) as Node2D
 	if hero == null:
 		return
 	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
@@ -213,7 +213,7 @@ func _find() -> void:
 
 ## 둘을 짝으로 (시험·촬영도 부른다).
 func pair(a: Enemy, b: Enemy) -> void:
-	var hero := sp.target as Node2D
+	var hero := MetaRef.valid(sp.target) as Node2D
 	var swap := hero != null and b.global_position.distance_squared_to(hero.global_position) < a.global_position.distance_squared_to(hero.global_position)
 	if (shot_of(a) != null) != (shot_of(b) != null):  # 쏘는 적은 기다리는 쪽, 칼 든 적이 몬다 (둘 다 쏘면 가까운 쪽이 몬다)
 		swap = shot_of(a) != null
@@ -267,7 +267,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 	if _called and wave != _text_wave:  # 글은 한 칸에 한 번만
 		_text_wave = wave
 		broken += 1
-		FoePairLook.broke(self, sp.target as Node2D)
+		FoePairLook.broke(self, MetaRef.valid(sp.target) as Node2D)
 	if not apart:
 		_rest(data.every)
 
