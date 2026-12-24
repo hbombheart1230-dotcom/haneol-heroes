@@ -21,7 +21,7 @@ static func windup(e: Enemy) -> void:
 static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if fx == null or fx.element_set() == null or fx.element_set().gather == null:
 		return false
-	if fx.element != null and fx.element.quiet_windup:
+	if BambooReapFx.standing(e) or (fx.element != null and fx.element.quiet_windup):
 		return true
 	if fx.element != null and fx.element.stream != null:
 		if e.attack.data.leap:

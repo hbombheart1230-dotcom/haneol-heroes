@@ -48,6 +48,12 @@ static func stand(e: Enemy) -> BambooReapFx:
 	return n
 
 
+## 이 예고에 대가 서 있나 (BossElementFx.gather): 그러면 몸 둘레를 도는 장식은 안 그린다 — 대숲이 예고의 꾸밈이고, 둘이 겹치면 붉은 원이 묻힌다.
+static func standing(e: Enemy) -> bool:
+	var n := MetaRef.live(e, META) as BambooReapFx
+	return n != null and n._hit < 0.0 and n._gone < 0.0 and n._held()
+
+
 ## 치는 순간 (BladeCutFx.strike): 서 있는 대를 낫날이 지나는 차례대로 벤다.
 static func cut(e: Enemy, c: BladeCutData, at: Vector2, aim: Vector2) -> void:
 	var n := MetaRef.live(e, META) as BambooReapFx if c.grove else null

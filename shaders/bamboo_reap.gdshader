@@ -6,6 +6,7 @@ shader_type canvas_item;
 uniform sampler2D stem_tex : filter_linear;
 uniform vec4 stem_rect = vec4(172.0, 252.0, 76.0, 194.0);
 uniform vec4 tint = vec4(1.0);
+uniform float dull = 0.65; // 색표로 물들인 몫
 uniform float age = 9.0;   // 솟기 시작한 뒤 초
 uniform float hit = -1.0;  // 친 뒤 초 (음수 = 아직)
 uniform float gone = 0.0;  // 예고가 끊겨 도로 들어간 몫
@@ -55,7 +56,8 @@ vec2 top_at(vec2 q, vec2 dir, float t, float tall) {
 	float u = clamp(up / max(tall - cut_px, 1.0), 0.0, 1.0);
 	float sl = clamp((t - beat) / slide, 0.0, 1.0);
 	sl *= sl;
-	float k = clamp((t - beat - slide * 0.6 - u * 0.04) / fall, 0.0, 1.0);  // 끝이 조금 뒤처져 휜다
+	float bend = 0.026 * min(tall / 180.0, 1.0) * min(tall / 180.0, 1.0);
+	float k = clamp((t - beat - slide * 0.6 - u * bend) / fall, 0.0, 1.0);  // 끝이 조금 뒤처져 휜다
 	k = k * k * k;
 	float a = k * PI * 0.5;
 	float down = t - beat - slide * 0.6 - fall;
@@ -100,8 +102,8 @@ void vertex() {
 		float turn = (fract(leaf_k * 4.0) * 0.5 + 0.75) * (mod(floor(leaf_k * 4.0), 2.0) < 0.5 ? 1.0 : -1.0);
 		vec2 way = vec2(sin(turn * 1.5), cos(turn * 1.5));
 		float size = leaf_px * (0.75 + 0.5 * rnd);
-		vec2 q = vec2(0.0, tall * mix(0.66, 0.99, leaf_k)) + way * UV.x * size + vec2(-way.y, way.x) * UV.y * size * 0.17;
-		q.y -= UV.x * UV.x * size * 0.3;
+		vec2 q = vec2(0.0, tall * mix(0.66, 0.99, leaf_k)) + way * UV.x * size + vec2(-way.y, way.x) * UV.y * size * 0.21;
+		q.y -= UV.x * UV.x * size * 0.45;
 		at = top_at(q, dir, t, tall) + vec2(sway * (q.y / tall), sprout);
 		see = grown * (1.0 - smoothstep(lies - 0.05, lies - 0.05 + fade, t));
 	} else {  // 떨어져 나온 잎: 벤 뒤에야 흩날려 내려앉는다
@@ -134,6 +136,8 @@ void fragment() {
 		float node = half_px * 6.0;
 		vec2 uv = vec2(stem_rect.x + stem_rect.z * clamp(u * 0.5 + 0.5, 0.03, 0.97), stem_rect.y + stem_rect.w * (1.0 - fract((p.y / node + rnd) * 0.5)));
 		vec3 c = textureLod(stem_tex, uv / vec2(textureSize(stem_tex, 0)), 0.0).rgb * tint.rgb;
+		float lit = dot(c, vec3(0.35, 0.5, 0.15));  // 그림의 진초록을 이 무대의 누런 풀빛으로 (결의 밝기만 남긴다)
+		c = mix(c, lit < 0.45 ? mix(deep_col.rgb, body_col.rgb, lit / 0.45) : mix(body_col.rgb, core_col.rgb, (lit - 0.45) / 0.35), dull);
 		c = mix(c, ink_col.rgb, smoothstep(0.62, 0.95, abs(u)) * 0.85);
 		c *= 1.0 - 0.28 * smoothstep(-0.1, 0.8, u);
 		if (since >= 0.0) {

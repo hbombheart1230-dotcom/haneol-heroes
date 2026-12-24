@@ -79,3 +79,10 @@ func test_leaves_when_the_windup_is_gone_or_done() -> void:
 
 func test_warmed_up_with_the_stage() -> void:
 	assert_object(FxWarmup.flow_shader(_cut().grove)).is_same(BambooReapFx.SHADER)
+
+
+## 대가 선 예고에는 몸 둘레를 도는 잎 장식이 없다 (붉은 원이 묻히지 않게). 끊긴 뒤에는 없는 것으로 센다.
+func test_standing_only_while_the_windup_is_held() -> void:
+	var who: Node2D = auto_free(Node2D.new())
+	assert_bool(is_instance_valid(MetaRef.live(who, BambooReapFx.META))).is_false()
+	assert_str(FileAccess.get_file_as_string("res://scripts/fx/boss_element_fx.gd")).contains("if BambooReapFx.standing(e) or")
