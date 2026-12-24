@@ -32,7 +32,7 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_roun
 		list[k].note = Loc.t(d.first_format) % nth if r == 0 else Loc.t(d.note_format) % [FoeHuntData.nth(r), nth]
 	ws.waves = list
 	ws.refill_each = false  # 무리째 (first_count씩)
-	ws.next_when_left = d.next_left
+	ws.next_when_left = 0 if list[0].lead_count > 0 else d.next_left  # 맨 첫 판: 혼자 온 정예를 쓰러뜨려야 다음 무리 (하나 남으면 바로 오는 규칙이면 혼자가 아니게 된다)
 	ws.boss_number = last + 1
 	ws.wave_clear_heal = d.heal
 	ws.elite_clear_heal = 0.0

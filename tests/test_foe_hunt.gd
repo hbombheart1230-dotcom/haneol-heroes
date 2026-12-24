@@ -124,10 +124,14 @@ func test_second_elite_group_waits_for_the_first() -> void:
 	assert_int(alive).is_equal(1)  # 맨 첫 무리는 혼자
 	assert_bool(FoeHuntPlan.helper(load("res://data/enemies/hs_drum_signal.tres"))).is_true()
 	assert_str(FoeHuntPlan.leader(_stage(&"hansan_1592"))).is_equal("와키자카 야스하루")
-	w.tick(0.2, d.next_left + 1, false)
-	assert_array(w.next_spawn(d.next_left + 1, 14)).is_empty()
-	w.tick(0.2, d.next_left, false)
-	assert_array(w.next_spawn(d.next_left, 14)).is_not_empty()
+	assert_int(h.waves.next_when_left).is_equal(0)
+	w.tick(0.2, 1, false)  # 혼자 온 정예가 살아 있는 동안은 다음 무리가 안 온다
+	assert_array(w.next_spawn(1, 14)).is_empty()
+	w.tick(0.2, 0, false)
+	assert_array(w.next_spawn(0, 14)).is_not_empty()
+	var later := FoeHuntPlan.stage(_stage(&"manchuria_395"), d, 1)  # 둘째 전장부터: 하나 남으면 다음 무리
+	assert_int(later.waves.next_when_left).is_equal(d.next_left)
+	assert_int(later.waves.waves[0].lead_count).is_equal(0)
 
 
 func test_clear_text_is_dropped_but_not_the_next_step() -> void:
