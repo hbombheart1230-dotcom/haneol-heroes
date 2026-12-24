@@ -18,7 +18,9 @@ func _open(slots: Array) -> void:
 		b.sounds[s] = BANK.sounds[&"ui"]
 	fb.bank = b
 	add_child(fb)
-	FeedbackAudio.probe = func(kind: StringName, _g: float, _p: float, _d: float, _k: bool) -> void: heard.append(kind)
+	FeedbackAudio.probe = func(kind: StringName, _g: float, _p: float, _d: float, _k: bool) -> void:
+		if not String(kind).begins_with("moment:"):
+			heard.append(kind)
 
 
 func _slots() -> Array:

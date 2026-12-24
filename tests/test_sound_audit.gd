@@ -65,7 +65,9 @@ func test_moment_plays_key_sounds_and_lowers_the_crowd() -> void:
 		heard = []
 		SfxFocus.reset()
 		BigMoment.fire(id)
-		var want: Array = BigMomentData.get_default().entry(id)["snd"]
+		var entry := BigMomentData.get_default().entry(id)
+		var slot := StringName(entry.get("slot", &""))
+		var want: Array = [[slot]] if SoundSlots.filled(slot) else entry["snd"]  # 새 소리를 끼운 자리면 그것
 		for s: Array in want:
 			assert_array(heard).override_failure_message("%s %s" % [id, s[0]]).contains([[StringName(s[0]), true]])
 		assert_float(SfxFocus.left).override_failure_message(id).is_greater(0.0)
