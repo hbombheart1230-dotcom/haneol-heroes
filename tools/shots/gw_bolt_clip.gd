@@ -75,7 +75,7 @@ func _run() -> void:
 		draws.append(_draws())
 		var img := root.get_texture().get_image()
 		img.save_png("%s/f_%03d.png" % [out, f])
-		img.save_jpg("%s/j_%03d.jpg" % [out, f], 0.88)  # 받기 가볍게 (png는 영상으로만 묶이고 안 올라온다)
+		img.save_jpg("%s/j_%03d.jpg" % [out, f], 0.88)  # 받기 가볍게 (png는 영상으로만 묶이고 안 올라온다). 그림 검사(check)는 켜지 말 것: 낱장마다 본다
 	var times := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	for f in draws.size():
 		times.store_line("%d f" % roundi(f * 1000.0 / 60.0))

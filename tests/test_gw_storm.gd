@@ -44,10 +44,10 @@ func test_one_in_three_is_a_main_bolt() -> void:
 	for i in 9:
 		s.fall(Vector2(i, 0), GwStorm.FALL, false)
 	for i in 9:
-		main += int(s._bolts.multimesh.get_instance_custom_data(i).a >= 1.0)
+		main += int(s._bolts.data[i].a >= 1.0)
 	assert_int(main).is_equal(3)
 	s.fall(Vector2.ZERO, GwStorm.FALL, false, true)
-	assert_float(s._bolts.multimesh.get_instance_custom_data(9).a).is_less(1.0)
+	assert_float(s._bolts.data[9].a).is_less(1.0)
 
 
 ## 다 산 칸은 비워지고 겹이 꺼진다 (그리기 0). 짧은 시계가 돌아도 묵은 칸이 되살아나지 않는다.
@@ -70,9 +70,9 @@ func test_layers_empty_themselves() -> void:
 func test_big_pillar_takes_strands_and_width_from_data() -> void:
 	var s := _storm()
 	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 5, 2.0)
-	assert_float(s._big.multimesh.get_instance_custom_data(0).a).is_equal_approx(5.25, 0.01)
+	assert_float(s._big.data[0].a).is_equal_approx(5.25, 0.01)
 	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 99, 1.0)
-	assert_float(s._big.multimesh.get_instance_custom_data(1).a).is_equal_approx(GwStormMesh.STRANDS + 0.125, 0.01)
+	assert_float(s._big.data[1].a).is_equal_approx(GwStormMesh.STRANDS + 0.125, 0.01)
 	assert_int(_skill().big_strands).is_between(1, GwStormMesh.STRANDS)
 
 
@@ -90,9 +90,9 @@ func test_bolt_lands_on_the_hit() -> void:
 	var s := _storm()
 	s._now = 1.0
 	s.fall(Vector2.ZERO, 0.0, false)
-	assert_float(1.0 - s._bolts.multimesh.get_instance_custom_data(0).r).is_equal_approx(GwStorm.FALL, 0.01)
+	assert_float(1.0 - s._bolts.data[0].r).is_equal_approx(GwStorm.FALL, 0.01)
 	s.fall(Vector2.ZERO, 0.5, false)
-	assert_float(s._bolts.multimesh.get_instance_custom_data(1).r).is_equal_approx(1.0, 0.01)
+	assert_float(s._bolts.data[1].r).is_equal_approx(1.0, 0.01)
 	var code := GwStorm.BOLT.code
 	assert_str(code).contains("fall = %s" % GwStorm.FALL)  # 셰이더와 같은 값
 

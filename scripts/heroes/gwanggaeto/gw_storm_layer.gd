@@ -7,6 +7,7 @@ const WRAP := 4.0  ## 셰이더의 mod와 같게. 사는 시간은 이보다 짧
 const NONE := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 var _end := PackedFloat32Array()
+var data := PackedColorArray()  ## 칸마다 셰이더에 준 값 (화면 없는 실행에선 MultiMesh에서 되읽을 수 없다)
 var _next := 0
 var _live := 0
 
@@ -23,6 +24,7 @@ static func make(parent: Node, mesh: ArrayMesh, shader: Shader, cap: int, unifor
 	l.multimesh = mm
 	l._end.resize(cap)
 	l._end.fill(-1.0)
+	l.data.resize(cap)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("noise_tex", InkNoise.texture())
@@ -42,7 +44,8 @@ func put(xf: Transform2D, now: float, early: float, set_no: int, z: float, w: fl
 		_live += 1
 	_end[i] = now - early + minf(life, WRAP - 0.5)
 	multimesh.set_instance_transform_2d(i, xf)
-	multimesh.set_instance_custom_data(i, Color(fposmod(now - early, WRAP), set_no, z, w))
+	data[i] = Color(fposmod(now - early, WRAP), set_no, z, w)
+	multimesh.set_instance_custom_data(i, data[i])
 	visible = true
 	(material as ShaderMaterial).set_shader_parameter("now", fposmod(now, WRAP))  # 쉬던 겹의 묵은 시각으로 한 틀 그려지지 않게
 
