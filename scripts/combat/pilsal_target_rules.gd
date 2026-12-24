@@ -86,6 +86,9 @@ static func tick(e: Enemy, d: PilsalAnswerData, targets: Array) -> void:
 		var we := w as Enemy
 		var r := fire_radius(d, now - float(we.get_meta(FIRE)))
 		if r > 0.0 and p.global_position.distance_to(we.global_position) < r:
-			p._take_hit(d.fire_damage, &"pilsal_fire")
+			if p.is_invulnerable():  # 다른 바닥 불과 같게: 내닫는 중·무적 중엔 안 다친다 (내닫으면 피함, 12-24)
+				return
+			p.hit_log.note(&"fire")
+			PlayerHurt.light(p, d.fire_damage, &"fire")  # 맞은 뒤 무적·밀쳐내기 없이 (불 속에 서서 무적이 되지 않게)
 			e.set_meta(NEXT_BURN, now + d.fire_tick)
 			return

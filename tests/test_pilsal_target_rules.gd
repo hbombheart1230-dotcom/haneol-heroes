@@ -115,3 +115,43 @@ func test_near_hits_count_and_breath_resets() -> void:
 	EnemyAttack.clock = Callable()
 	assert_int(after).is_equal(2)  # 두고 갔다 옴: 3에서 다시
 	assert_bool(w.health.is_dead()).is_false()
+
+
+## 화약통 둘레 불 (어려움부터): 내닫는 중·무적 중엔 안 다친다, 그 밖엔 fire_tick초마다 (12-24, 다른 바닥 불과 같게).
+func test_keg_fire_spares_a_dashing_or_invulnerable_hero() -> void:
+	var now := [100.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var d := load("res://data/combat/pilsal_answer/soda_keg.tres") as PilsalAnswerData
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/sejong.tres") as HeroData
+	auto_free(p)
+	add_child(p)
+	p.set_physics_process(false)
+	var boss: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	boss.target = p
+	var w: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	w.data = d.target
+	add_child(boss)
+	add_child(w)
+	w.set_meta(PilsalTargetRules.FIRE, 90.0)
+	var full := p.health.current
+	p.request_dash(Vector2.RIGHT)
+	assert_bool(p.is_dashing()).is_true()
+	PilsalTargetRules.tick(boss, d, [w])
+	assert_int(p.health.current).is_equal(full)  # 내닫는 중
+	p._dash_time_left = 0.0
+	p.grant_invulnerability(1.0)
+	PilsalTargetRules.tick(boss, d, [w])
+	assert_int(p.health.current).is_equal(full)  # 무적 중
+	p._skill_invuln = 0.0
+	PilsalTargetRules.tick(boss, d, [w])
+	assert_int(p.health.current).is_equal(full - d.fire_damage)
+	PilsalTargetRules.tick(boss, d, [w])
+	assert_int(p.health.current).is_equal(full - d.fire_damage)  # 다음 박자 전
+	now[0] += d.fire_tick + 0.01
+	PilsalTargetRules.tick(boss, d, [w])
+	assert_int(p.health.current).is_equal(full - d.fire_damage * 2)
+	EnemyAttack.clock = Callable()
