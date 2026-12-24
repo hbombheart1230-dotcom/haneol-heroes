@@ -40,7 +40,7 @@ func test_each_effect_keeps_only_its_layer_busy() -> void:
 func test_layer_keys_cover_the_old_key() -> void:
 	var hud := _hud()
 	assert_int(hud._badge_key().size()).is_equal(5)  # + 되찾기 몫 (광개토 G안 12-13) + 막기 수 (12-23)
-	assert_int(hud._controls_key().size()).is_equal(4)
+	assert_int(hud._controls_key().size()).is_equal(5)  # + 내닫기 빈 칸 신호 맥박 (12-24)
 	assert_int(hud._status_key().size()).is_equal(2)
 	assert_bool(hud._waves_key()).is_false()
 
