@@ -1,0 +1,142 @@
+extends GdUnitTestSuite
+## 헛패 없음 — 정말 써서 (메인 12-24, '여진'이 값 줄은 있는데 게임에선 한 번도 안 오던 것 뒤): 네 영웅의 기술 패와 큰 변형마다
+## 진짜 자료 · 진짜 시전 길(SkillCaster → SkillFlow → 진행)로 기술을 한 번 내고, 같은 단계의 패 없는 판과 견준다.
+## 맞은 수 · 피해 · 기절 · 느림 · 뜸 · 밀린 거리 · 체력 되찾음 · 쿨타임 가운데 하나도 안 다르면 헛패. 결정적이라 (같은 씨·같은 자리) 다르면 정말 그 패 때문이다.
+## 모습 단계는 견주는 두 판을 똑같이 맞춘다 (단계가 올라 달라진 것을 패 몫으로 세지 않게). 모으기·쿨타임·막기 같은 기본 패는 여기 없다 (기술을 안 바꾼다).
+
+const Rig := preload("res://tests/hero_dps_rig.gd")
+const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const LEAD := "res://data/enemies/waegun_commander.tres"
+const SECS := 7.0
+const FOES := 20
+const STAGES := [0, 3]  ## 모습 단계
+
+var _base := {}
+var _top := false
+var _mode := -1
+
+
+func before_test() -> void:
+	_top = SkillGrowthData.top_open
+	_mode = SkillGrowthData.mode
+
+
+func after_test() -> void:
+	SkillGrowthData.top_open = _top
+	SkillGrowthData.mode = _mode
+	SynergyState.reset()
+
+
+## [맞은 수, 피해, 기절 틀, 느림 몫, 뜬 틀, 밀린 px, 되찾은 체력, 쿨타임]
+func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stacks: int = 0) -> Array:
+	await get_tree().physics_frame
+	seed(5)
+	var rig := Rig.new(self)
+	rig.setup(load("res://data/heroes/%s.tres" % hero))
+	SkillGrowthData.mode = -1
+	SkillGrowthData.top_open = true
+	var b := RunBuild.new()
+	b.begin(rig.p, rig.caster, rig.atk)
+	rig.p.grant_invulnerability(100000.0)
+	for i in stacks:
+		b.apply(_cards(b.hero)[id])
+	var def := b.hero.kit.get(slot) as SkillDef
+	def.vfx_level = SkillGrowthData.get_default().stage_from[stage]
+	var hits := [0]
+	for i in FOES:
+		var d := (load(LEAD if i == 0 else SOLDIER) as EnemyData).duplicate() as EnemyData
+		d.max_hp = 1000000
+		d.move_speed = 0.0
+		d.attack = null
+		var e := rig.enemy(d, Vector2.from_angle(i * 2.39996) * (70.0 + 380.0 * i / FOES))  # 70~450px에 고르게: 조금만 넓어져도 새로 닿는 적이 있다
+		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+		rig.list.append(e)
+	var h := rig.p.get_node("Health") as Health
+	h.current = 1
+	var at: Array = rig.list.map(func(e: Enemy) -> Vector2: return e.global_position)
+	rig.solo(SLOTS[slot], 0.0)
+	var cd := float(rig.caster._cd[SLOTS[slot]])
+	var stun := 0
+	var slow := 0.0
+	var air := 0
+	for f in roundi(SECS * 60.0):
+		_tick(rig)
+		if f == 40:
+			cd = maxf(cd, float(rig.caster._cd[SLOTS[slot]]))
+		for e: Enemy in rig.list:
+			stun += 1 if e._stun_left > 0.0 else 0
+			slow += 1.0 - e.speed_scale()
+			air += 1 if AirJuggle.flying(e) else 0
+	var moved := 0.0
+	for i in FOES:
+		moved += (rig.list[i] as Enemy).global_position.distance_to(at[i])
+	var out := [hits[0], rig.total(), stun, snappedf(slow, 0.01), air, snappedf(moved, 0.1), h.current - 1, snappedf(cd, 0.001)]
+	rig.teardown()
+	return out
+
+
+## 한 틱 (HeroDpsRig.solo의 몸과 같은 차례).
+func _tick(rig: Rig) -> void:
+	rig.t += Rig.DT
+	rig.p._physics_process(Rig.DT)
+	rig.caster.tick(Rig.DT, rig.t)
+	rig._world()
+	for e: Enemy in rig.list:
+		e._physics_process(Rig.DT)
+	Rig.World.step_tweens(get_tree(), Rig.DT)
+
+
+func _cards(h: HeroData) -> Dictionary:
+	var out := {}
+	for u: UpgradeDef in h.upgrade_pool.upgrades + (h.major_pool.upgrades if h.major_pool else []):
+		if u:
+			out[u.id] = u
+	for br in h.upgrade_pool.branches:
+		if br and br.reward:
+			out[br.reward.id] = br.reward
+	return out
+
+
+func _slot_of(u: UpgradeDef) -> StringName:
+	for m in u.mods:
+		if m and SLOTS.has(m.target):
+			return m.target
+	return &""
+
+
+func _dead(hero: String) -> Array:
+	var bad := []
+	var all := _cards(load("res://data/heroes/%s.tres" % hero))
+	for id: StringName in all:
+		var u: UpgradeDef = all[id]
+		var slot := _slot_of(u)
+		if u.weight <= 0.0 or slot == &"":
+			continue
+		for stage: int in STAGES:
+			var was: Array = await _bare(hero, slot, stage)
+			for k in ([1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
+				if k > 1:
+					was = await _use(hero, slot, stage, id, k - 1)  # 마지막 장도 앞 장보다 달라야 한다
+				var now: Array = await _use(hero, slot, stage, id, k)
+				print("[works] %s %s %d단계 %d장 %s → %s" % [hero, id, stage, k, was, now])
+				if now == was:
+					bad.append("%s %s %d단계 %d장째" % [hero, id, stage, k])
+	return bad
+
+
+func _bare(hero: String, slot: StringName, stage: int) -> Array:
+	var key := "%s %s %d" % [hero, slot, stage]
+	if not _base.has(key):
+		_base[key] = await _use(hero, slot, stage)
+		assert_array(await _use(hero, slot, stage)).override_failure_message("같은 판이 두 번 다르게 돎: " + key).is_equal(_base[key])
+		assert_int(int(_base[key][0])).override_failure_message("기술이 하나도 안 맞음: " + key).is_greater(0)
+	return _base[key]
+
+
+@warning_ignore("unused_parameter")
+func test_every_skill_card_changes_a_real_cast(hero: String, test_parameters := [["yi_sun_sin"], ["gwanggaeto"], ["sejong"], ["shin_saimdang"]]) -> void:
+	var bad := await _dead(hero)
+	for line: String in bad:
+		print("[헛패] ", line)
+	assert_array(bad).override_failure_message("써도 아무것도 안 달라지는 패: %s" % [bad]).is_empty()
