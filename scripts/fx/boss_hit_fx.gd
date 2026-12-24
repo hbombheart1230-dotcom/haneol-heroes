@@ -9,7 +9,7 @@ const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
 const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
-const CAP := 12
+const CAP := 24
 const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
 const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
@@ -67,7 +67,7 @@ static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float) 
 ## 띠를 채우는 자리들 (순수, 시험용): 띠 밖으로 나가지 않고 CAP보다 하나 적게까지.
 static func along(at: Vector2, dir: Vector2, length: float, width: float) -> PackedVector2Array:
 	var r := width * BAND_R
-	var n := clampi(ceili((length - 2.0 * r) / (r * 1.5)) + 1, 1, CAP - 1)
+	var n := clampi(ceili((length - 2.0 * r) / (r * 0.95)) + 1, 1, CAP - 1)
 	var half := maxf(length * 0.5 - r, 0.0)
 	var out := PackedVector2Array()
 	for i in n:
@@ -144,7 +144,7 @@ func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.shade:
-		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
+		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
 		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:

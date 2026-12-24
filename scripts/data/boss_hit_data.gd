@@ -31,6 +31,8 @@ extends Resource
 @export_group("바닥 그늘")
 @export var shade: bool = true
 @export var shade_life: float = 0.45
+## 켜면 그늘 대신 바닥이 잠깐 밝아진다 (불·조명 화살).
+@export var shade_lit: bool = false
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
@@ -46,11 +48,11 @@ extends Resource
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("떨어져 꽂히는 것 (살·창·철환의 비)")
-## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 아홉이 차례로 꽂힌다.
+## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 일곱이 차례로 꽂힌다.
 @export_enum("없음", "살", "창", "줄기") var shots: int = 0
 ## 길이, 굵기의 반 (반지름의 몫), 기움 (0 = 곧게), 첫 발과 끝 발의 틈(초), 박혀 있는 초.
-@export var shot_tall: float = 0.7
-@export var shot_wide: float = 0.05
+@export var shot_tall: float = 0.95
+@export var shot_wide: float = 0.085
 @export var shot_lean: float = 0.35
 @export var shot_scatter: float = 0.12
 @export var shot_life: float = 0.95

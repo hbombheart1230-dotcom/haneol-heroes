@@ -17,14 +17,15 @@ void fragment() {
 	vec2 p = vec2(UV.x * 2.0 - 1.0, UV.y * 2.7 - 1.7);
 	float n = texture(noise_tex, p * 0.32 + 0.4).r;
 	// 젖은 바닥: 가장자리가 번진 먹
-	float d = length(vec2(p.x, p.y)) + (n - 0.5) * 0.34;
-	float pool = (1.0 - smoothstep(0.86, 0.95, d)) * mix(0.3, 0.62, smoothstep(0.45, 0.92, d));
+	float n2 = texture(noise_tex, p * 1.1 + 0.1).r;
+	float d = length(p) + (n - 0.5) * 0.5 + (n2 - 0.5) * 0.22;
+	float pool = (1.0 - smoothstep(0.86, 0.95, d)) * mix(0.2, 0.42, smoothstep(0.4, 0.92, d)) * (0.7 + 0.6 * n2);
 	vec3 c = mix(wet.rgb, ink.rgb, smoothstep(0.5, 0.95, d));
 	float a = pool;
 	// 빗줄기 세 겹
 	for (int k = 0; k < 3; k++) {
 		float fk = float(k);
-		float cols = 15.0 + fk * 6.0;
+		float cols = 9.0 + fk * 4.0;
 		float slant = p.x + p.y * 0.12;
 		float cx = floor(slant * cols);
 		float id = cx + fk * 57.0;
@@ -35,13 +36,13 @@ void fragment() {
 		float chord = sqrt(max(0.9 - x0 * x0, 0.0));
 		float land = mix(-chord, chord, rnd(id * 3.7 + turn * 5.1));
 		float head = land - (0.62 - u) * 3.4;
-		float len = 0.34 + 0.2 * rnd(id + 3.0);
+		float len = 0.42 + 0.3 * rnd(id + 3.0);
 		float along = (min(head, land) - p.y) / len;
 		float side = abs(fract(slant * cols) - 0.5) * 2.0;
 		float w = 0.42 * (1.0 - along * 0.8);
 		float drop = step(0.0, along) * step(along, 1.0) * step(head, land + len) * (1.0 - smoothstep(w - 0.2, w, side)) * step(0.02, chord);
 		c = mix(c, mix(gleam.rgb, ink.rgb, smoothstep(0.0, 0.22, along)), drop * 0.95);
-		a = max(a, drop * (0.95 - 0.55 * along));
+		a = max(a, drop * (1.0 - 0.4 * along));
 		// 떨어진 자리에 튄 방울
 		float since = (head - land) / 3.4;
 		vec2 q = vec2((slant * cols - cx - 0.5) / cols, p.y - land) / (0.035 + max(since, 0.0) * 0.55);

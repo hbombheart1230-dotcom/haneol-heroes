@@ -8,8 +8,8 @@
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 shots = 2
-shot_tall = 1.0
-shot_wide = 0.055
+shot_tall = 1.15
+shot_wide = 0.08
 shot_lean = 0.22
 shot_dark = Color(0.2, 0.26, 0.1, 1)
 shot_light = Color(0.86, 0.9, 0.6, 1)
