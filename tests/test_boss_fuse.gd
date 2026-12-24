@@ -45,6 +45,7 @@ func test_it_blows_up_once_when_it_burns_down() -> void:
 		var b := _hit(mode)
 		var d := b.attack.data.debuff
 		player.health.current = player.health.max
+		player._hurt_cd = 0.0  # 앞 판의 맞은 뒤 무적이 남지 않게
 		_step(b, int(d.seconds[mode] / DT) - 3)
 		assert_object(BossDebuff.of(b)).is_not_null()
 		assert_int(player.health.current).is_equal(player.health.max)

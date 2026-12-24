@@ -237,7 +237,7 @@ func test_damage_follows_the_bosses_own_scale() -> void:
 		for mode in 3:
 			var x := d.boss_feel.frenzy_skill.attack_for(mode)
 			while x:
-				var light := x.debuff != null and x.debuff.kind == BossDebuffData.Kind.FLING  # 배 튕기기: 아픈 것보다 자리를 잃는 것이 벌 (27)
+				var light := x.debuff != null and x.debuff.kind in [BossDebuffData.Kind.FLING, BossDebuffData.Kind.FUSE]  # 배 튕기기: 자리를 잃는 것이 벌 (27) · 심지: 터짐이 벌 (29)
 				assert_float(x.frame_hp_frac).override_failure_message(String(d.id)).is_between(0.04 if light else 0.1, 0.06 if light else 0.15)
 				assert_bool(BigHit.is_big(x)).is_false()
 				x = x.follow_up
