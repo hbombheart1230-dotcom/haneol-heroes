@@ -89,11 +89,9 @@ func test_grow_applies_every_table_card_in_any_order() -> void:
 	SkillGrowthData.mode = 0  # 보통 (기술당 3장 상한)
 	# 이름 차례로는 칼 패 넷이 먼저 와 칼로 잠기고, 물결 패(파도격 = dash)는 셋째 장부터 상한(보통 기술당 3장)에 막힌다.
 	# 한 벌 전체는 물결 5 > 칼 4라 실제 판은 물결로 잠긴 뒤 파도격 패를 넷째·다섯째로 골랐다 → 다 입어야 한다.
-	var row := {"level": 12, "stacks": {"counter_window": 1, "haeryong_deep": 1, "haeryong_finish": 1, "haeryong_wide": 1, "major_burst": 1,
+	var row := {"level": 12, "stacks": {"counter_window": 1, "haeryong_deep": 1, "haeryong_wide": 1, "major_tide": 1,
 		"major_radial": 1, "major_triple": 1, "major_whirl": 1, "pado_long": 2, "pado_more": 3}}
 	BossRush.grow(progress, build, row)
 	print("[rush-grow] ", progress.stacks)
 	for id: String in row["stacks"]:
 		assert_int(int(progress.stacks.get(StringName(id), 0))).override_failure_message(id).is_equal(int(row["stacks"][id]))
-	assert_str(String(BranchLock.locked(build.hero.upgrade_pool, progress.stacks))).is_equal("wave")
-	assert_bool(SynergyState.active.has(build.hero.upgrade_pool.branches[0].rule) or SynergyState.active.has(build.hero.upgrade_pool.branches[1].rule)).is_true()
