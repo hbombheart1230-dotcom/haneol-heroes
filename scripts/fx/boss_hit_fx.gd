@@ -27,6 +27,7 @@ var _cracks: GwStormLayer
 var _chips: GwStormLayer
 var _waves: GwStormLayer
 var _dust: BossHitDust
+var _front: BossHitDust  # 몸 앞의 먼지 (dust_over)
 var _shots: GwStormLayer
 var _peak: GwStormLayer
 var _light: GwStormLayer
@@ -316,6 +317,11 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
 	if _dust:
 		_dust.add(at, radius, _now + wait - EARLY)
+		if d.dust_over and by:
+			if not is_instance_valid(_front):
+				_front = BossHitDust.front(d, by)
+			_front.add(at, radius, _now + wait - EARLY)
+			_front.get_parent().move_child(_front, -1)
 	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
 		_crown.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _jets:
@@ -327,6 +333,11 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 			d.life, d.life)
 	if _shots:
 		_shots.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.shot_life, d.shot_life)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_front):
+		_front.queue_free()
 
 
 func layers() -> Array[GwStormLayer]:
@@ -346,6 +357,8 @@ func _process(delta: float) -> void:
 		live += l.live()
 	if _dust:
 		live += _dust.tick(_now)
+	if is_instance_valid(_front):
+		_front.tick(_now)
 	_darken()
 	set_process(live > 0 or not _braces.is_empty())
 

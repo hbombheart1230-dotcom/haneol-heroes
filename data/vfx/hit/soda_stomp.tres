@@ -35,3 +35,4 @@ peak = 1.0
 peak_time = 0.18
 fill = 0.4
 cool = 0.1
+dust_over = true

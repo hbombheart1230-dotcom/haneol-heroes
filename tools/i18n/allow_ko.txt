@@ -83,3 +83,6 @@
 "새적"
 "같은적"
 "대숲 낫질#3"
+"몰이 발굽"
+"북 박자@noryang_lantern"
+"북 박자@tsushima_sand"

@@ -44,3 +44,26 @@ func test_dust_stops_at_the_hit_edge() -> void:
 	for id: String in ["soda_land", "soda_stomp", "galohan_chop", "galohan_push", "galohan_hoof"]:
 		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
 		assert_float(BossHitDust.edge(d)).override_failure_message(id).is_between(0.9, 1.05)
+
+
+## 거인의 몸 앞 먼지: 적들 층의 맨 끝에 한 겹, 부품이 사라지면 같이.
+func test_giant_dust_also_in_front_of_the_body() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	host.add_child(e)
+	e.set_physics_process(false)
+	var n := BossHitFx.make(load("res://data/vfx/hit/soda_land.tres"))
+	e.add_child(n)
+	n.set_process(false)
+	n.hit(Vector2.ZERO, 140.0, 0.0, 0.0, e)
+	var front := host.get_child(-1) as BossHitDust
+	assert_object(front).is_not_null()
+	assert_bool(front.over).is_true()
+	for i in 90:
+		n._process(1.0 / 60.0)
+	assert_bool(front.visible).is_false()
+	e.remove_child(n)
+	assert_bool(front.is_queued_for_deletion()).is_true()
+	n.free()

@@ -8,6 +8,7 @@ const SEEN := 0.54  ## 가장 부푼 뭉치에서 눈에 보이는 반지름 ÷ 
 
 var d: BossHitData
 var puffs: Array[Vector4] = []  # 자리, 반지름, 시작 때
+var over := false  ## 몸 앞에 그리는 겹: 원의 앞쪽(아래) 반만
 var _now := 0.0
 var _strand := RopeStrand.new()
 
@@ -20,6 +21,15 @@ static func make(data: BossHitData) -> BossHitDust:
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	n.material = m
 	n.visible = false
+	return n
+
+
+## 큰 몸이 맞는 원을 다 가리는 거인: 먼지의 앞쪽 반을 몸 앞(적들 위, 영웅 아래)에 한 겹 더. 자리는 적들과 같은 층의 맨 끝.
+static func front(data: BossHitData, body: Enemy) -> BossHitDust:
+	var n := make(data)
+	n.over = true
+	body.get_parent().add_child(n)
+	n.global_transform = Transform2D.IDENTITY
 	return n
 
 
@@ -62,6 +72,8 @@ func _draw() -> void:
 			var fade := d.dust_alpha * (1.0 - smoothstep(0.25, 1.0, k))
 			for i in d.dust:
 				var a := TAU * i / d.dust + fposmod(h.x * 0.37 + h.y * 0.21, TAU)
+				if over and sin(a) < -0.15:
+					continue
 				var far := lerpf(minf(d.from, stop), stop, out) * (0.86 + 0.14 * sin(i * 2.4))
 				var up := d.dust_rise * out * (0.7 + 0.3 * cos(i * 1.7))
 				var at := Vector2(h.x, h.y) + Vector2(cos(a), sin(a) * d.squash) * far * h.z
