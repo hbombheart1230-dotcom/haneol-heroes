@@ -9,6 +9,7 @@ const SEEN := 0.54  ## 가장 부푼 뭉치에서 눈에 보이는 반지름 ÷ 
 var d: BossHitData
 var puffs: Array[Vector4] = []  # 자리, 반지름, 시작 때
 var over := false  ## 몸 앞에 그리는 겹: 원의 앞쪽(아래) 반만
+var _body: WeakRef
 var _now := 0.0
 var _strand := RopeStrand.new()
 
@@ -28,6 +29,7 @@ static func make(data: BossHitData) -> BossHitDust:
 static func front(data: BossHitData, body: Enemy) -> BossHitDust:
 	var n := make(data)
 	n.over = true
+	n._body = weakref(body)
 	body.get_parent().add_child(n)
 	n.global_transform = Transform2D.IDENTITY
 	return n
@@ -51,6 +53,8 @@ func add(at: Vector2, radius: float, when: float) -> void:
 ## 남은 자리 수.
 func tick(now: float) -> int:
 	_now = now
+	if _body:
+		z_index = PilsalPayoff.layer_of(_body.get_ref() as Enemy)  # 거인은 졸병보다 한 층 위 (HeroOcclusion), 영웅은 그 위
 	puffs = puffs.filter(func(h: Vector4) -> bool: return now - h.w < d.dust_time)
 	visible = not puffs.is_empty()
 	queue_redraw()
