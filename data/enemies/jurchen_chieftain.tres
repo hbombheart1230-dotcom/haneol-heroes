@@ -133,7 +133,7 @@ strike_sfx = &"e_bow"
 ; 1장이라 굳는 때가 이르다: 찍기는 걸어서, 가로 띠는 내닫기 한 번. 끝까지 피하면 큰 빈틈.
 [sub_resource type="Resource" id="Track_chop"]
 script = ExtResource("track")
-lock = 0.5
+lock = 0.55
 brace_jolt = 0.11
 turn_deg = 200.0
 step_speed = 320.0
@@ -141,7 +141,7 @@ step_keep = 110.0
 
 [sub_resource type="Resource" id="Track_sweep"]
 script = ExtResource("track")
-lock = 0.5
+lock = 0.55
 brace_jolt = 0.11
 turn_deg = 200.0
 step_speed = 320.0
@@ -159,7 +159,7 @@ length = 175.0
 width = 420.0
 band_back = 0.0
 no_lane_flanks = true
-damage = 16
+damage = 10
 cooldown = 1.6
 recovery = 1.8
 bypass_cap = true
@@ -181,7 +181,7 @@ length = 230.0
 width = 112.0
 band_back = 20.0
 no_lane_flanks = true
-damage = 16
+damage = 10
 cooldown = 1.6
 recovery = 0.9
 miss_recovery = 0.4
