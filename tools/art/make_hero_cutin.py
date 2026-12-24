@@ -45,7 +45,7 @@ def defringe(img: Image.Image, r: float = 2.5) -> Image.Image:
 def make(src_dir: str, hero: str) -> Image.Image:
     fname, reach, light = HEROES[hero]
     img = Image.open(os.path.join(src_dir, fname)).convert("RGB")
-    cut = defringe(cut_soft(img, reach, light, INK_GAP_BOX.get(hero)))
+    cut = defringe(cut_soft(img, reach, light, INK_GAP_BOX.get(hero), hero))
     w, h = cut.size
     part = cut.crop((0, 0, w, int(h * CROP_H)))
     part = cutout(part)  # 아래가 먹 번짐처럼 투명해짐
