@@ -13,6 +13,7 @@ var d: BossHitData
 var _now := 0.0
 var _jets: GwStormLayer
 var _shade: GwStormLayer
+var _cracks: GwStormLayer
 var _chips: GwStormLayer
 var _waves: GwStormLayer
 
@@ -91,6 +92,8 @@ func _ready() -> void:
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.shade:
 		_shade = GwStormLayer.make(under, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.6)})
+	if d.crack > 0.0:
+		_cracks = GwStormLayer.make(under, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:
 		_waves = GwStormLayer.make(under, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.jets:
@@ -105,6 +108,9 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, 0.0, 0, 3.0, d.shade_life, d.shade_life)
+	if _cracks:
+		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, 0.0,
+			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
 	if _jets:
 		_jets.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
@@ -116,7 +122,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _waves, _jets, _chips]:
+	for l: GwStormLayer in [_shade, _cracks, _waves, _jets, _chips]:
 		if l:
 			out.append(l)
 	return out

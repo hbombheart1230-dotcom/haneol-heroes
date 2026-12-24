@@ -23,6 +23,9 @@ extends Resource
 @export_group("바닥 그늘")
 @export var shade: bool = true
 @export var shade_life: float = 0.45
+## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
+@export var crack: float = 0.0
+@export var crack_life: float = 0.5
 @export_group("튀는 조각 (돌·널·얼음)")
 ## 세기 (0 = 없음, 1 = 낙뢰의 큰 벼락).
 @export var chips: float = 0.0

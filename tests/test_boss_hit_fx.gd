@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki"]
+const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden"]
 
 
 func _fx(id: String) -> EnemyFxSet:
@@ -88,3 +88,11 @@ func test_no_global_random() -> void:
 	seed(5)
 	_node(load("res://data/vfx/hit/waki_flag.tres") as BossHitData).hit(Vector2.ZERO, 180.0)
 	assert_int(randi()).is_equal(want)
+
+
+## 바닥 종류마다 중갑 졸병의 무거운 내려찍기가 때린 순간이 있다 (물 바닥 말고).
+func test_heavy_slam_has_a_floor() -> void:
+	for id: StringName in [&"wood", &"earth", &"ice", &"paper"]:
+		var h := GroundHitData.get_default().kind(id).heavy
+		assert_object(h).is_not_null()
+		assert_int(_node(h).layers().size()).is_between(2, 4)

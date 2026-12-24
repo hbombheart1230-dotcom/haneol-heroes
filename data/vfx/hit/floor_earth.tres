@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 맨땅이 무거운 무기에 맞음 (30): 흙이 솟고 돌이 튄다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+rise = 0.5
+fly = 0.42
+trail = 0.12
+thick = 0.095
+from = 0.06
+life = 0.7
+chips = 0.7
+crack = 0.8
+crack_life = 0.5
