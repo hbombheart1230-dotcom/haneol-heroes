@@ -38,7 +38,7 @@
 [ext_resource type="Resource" path="res://data/enemies/silla_archer.tres" id="e_silla_archer"]
 [ext_resource type="Resource" path="res://data/enemies/silla_shaman.tres" id="e_silla_shaman"]
 [ext_resource type="Resource" path="res://data/enemies/silla_relief_chief.tres" id="e_boss_new"]
-[ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/breakables/plain_barrels.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/songs/v05_silla_rescue.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
