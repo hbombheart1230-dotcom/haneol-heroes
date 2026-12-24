@@ -41,8 +41,8 @@ static func _ready_jar() -> void:
 	var grid: Array = []  # 줄마다 점 {p, n}
 	var turn: Array[Vector2] = []  # 옆모습 점마다 면이 보는 쪽 (반지름, 높이)
 	for i in SIDE.size():
-		var a := (SIDE[i] - SIDE[i - 1]) if i > 0 else Vector2(1, 0)
-		var b := (SIDE[i + 1] - SIDE[i]) if i < SIDE.size() - 1 else Vector2(-1, 0.1)
+		var a: Vector2 = (SIDE[i] - SIDE[i - 1]) if i > 0 else Vector2(1, 0)
+		var b: Vector2 = (SIDE[i + 1] - SIDE[i]) if i < SIDE.size() - 1 else Vector2(-1, 0.1)
 		turn.append((Vector2(a.y, -a.x).normalized() + Vector2(b.y, -b.x).normalized()).normalized())
 	for i in SIDE.size():
 		var row := []
@@ -59,9 +59,11 @@ static func _ready_jar() -> void:
 	for i in PARTS:  # 배에 여섯, 밑에 넷, 어깨와 목에 셋
 		var tier := 0 if i < 6 else (1 if i < 10 else 2)
 		var many: int = [6, 4, 3][tier]
-		var a := TAU * ((i - [0, 6, 10][tier]) + VfxRng.range_f(-0.25, 0.25) + 0.5 * tier) / many
+		var first: int = [0, 6, 10][tier]
+		var high: float = [0.12, -0.72, 0.78][tier]
+		var a := TAU * ((i - first) + VfxRng.range_f(-0.25, 0.25) + 0.5 * tier) / many
 		var r: float = [0.98, 0.6, 0.62][tier]
-		seeds.append(Vector3(cos(a) * r, sin(a) * r, [0.12, -0.72, 0.78][tier] + VfxRng.range_f(-0.08, 0.08)))
+		seeds.append(Vector3(cos(a) * r, sin(a) * r, high + VfxRng.range_f(-0.08, 0.08)))
 	var tris := []  # {v: 점 셋, id, plug, row}
 	for i in SIDE.size() - 1:
 		for j in ROUND:
@@ -108,7 +110,7 @@ static func _build(tris: Array, grid: Array) -> ArrayMesh:
 		for k in 3:
 			var a: Vector2i = t["v"][k]
 			var b: Vector2i = t["v"][(k + 1) % 3]
-			var key := [a, b] if a < b else [b, a]
+			var key: Array = [a, b] if a < b else [b, a]
 			sides[key] = (sides.get(key, []) as Array) + ([] if t["plug"] else [t["id"]])
 	for key: Array in sides:
 		var who: Array = sides[key]
@@ -189,8 +191,8 @@ class _Bag:
 
 	## 깨진 면: 겉 변에서 속 변까지.
 	func wall(id: int, a: Dictionary, b: Dictionary, mid: Vector3) -> void:
-		var n := ((b["p"] - a["p"]) as Vector3).cross(a["n"]).normalized()
-		if n.dot((a["p"] + b["p"]) * 0.5 - mid) < 0.0:
+		var n := ((b["p"] as Vector3) - (a["p"] as Vector3)).cross(a["n"] as Vector3).normalized()
+		if n.dot(((a["p"] as Vector3) + (b["p"] as Vector3)) * 0.5 - mid) < 0.0:
 			n = -n
 		var v := p.size()
 		for q: Vector3 in [a["p"], b["p"], b["p"] - b["n"] * WALL, a["p"] - a["n"] * WALL]:
