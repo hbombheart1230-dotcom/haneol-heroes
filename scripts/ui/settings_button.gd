@@ -36,6 +36,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return false
 	if pressed:
 		if not is_on(pos):
+			if index == _press_index:  # 떼는 것을 놓친 손가락 (전장을 읽는 동안 StageWait가 먹음): 옛 누름을 잊는다
+				_press_index = -1
 			return false
 		_press_index = index
 		queue_redraw()

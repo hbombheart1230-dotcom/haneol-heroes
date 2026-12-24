@@ -108,15 +108,16 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
 	e.remove_meta(HINT_NOW)
-	if d.hint != "" and n < d.hint_times:
-		e.set_meta(HINTS, n + 1)
-		e.set_meta(HINT_NOW, true)
+	if d.hint != "":
+		e.set_meta(HINTS, maxi(n, mini(n + 1, d.hint_times)))
+		if HintRule.meet(e, HintRule.answer_id(d)).answer():
+			e.set_meta(HINT_NOW, true)
 	if not PilsalHookAnswer.is_hook(d):  # 구루시마: 칠 사슬이 박힐 때 띄운다 (PilsalHookAnswer, 메인 12-24)
 		_top_text(e, d, list.size() + PilsalSequence.more(e), win)
 	return win
 
 
-## 위 띠 글: 안내(처음 몇 번) + 남은 답 물체 수 (count_text). 답 창 내내 (12-17 검토: 1초 만에 사라지고 영웅을 가림).
+## 위 띠 글: 안내(난이도와 처음인지에 따라, HintRule) + 남은 답 물체 수 (count_text). 답 창 내내 (12-17 검토: 1초 만에 사라지고 영웅을 가림).
 static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> void:
 	var parts: PackedStringArray = []
 	if e.has_meta(HINT_NOW):

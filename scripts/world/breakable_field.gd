@@ -25,6 +25,8 @@ var rng := RandomNumberGenerator.new()
 ## 탕약 등급 뽑기는 따로 (같은 판 씨앗에서 갈라 씀): 놓는 자리 차례를 건드리지 않아 회복 확률만 바뀐다.
 var heal_rng := RandomNumberGenerator.new()
 const HEAL_SEED_SALT := 0x7A6B
+## 판 씨앗에서 이 물건들 몫을 가를 때 (FightRng.fork). 예전엔 전장마다 고정된 씨앗이라 첫 항아리의 결과가 어느 판이나 같았다 (12-24).
+const SEED_SALT := 0x3A52
 var _t: float = 0.0
 ## 항아리·약사발이 바뀔 때마다 1씩 (그때만 다시 그린다), 약사발이 있을 때만 초당 20번 (흔들림·김·깜빡임).
 ## 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로': 예전엔 매 물리 걸음 다시 그렸고 항아리 고리도 반짝였다.

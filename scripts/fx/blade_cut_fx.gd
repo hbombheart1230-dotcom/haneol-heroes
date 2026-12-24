@@ -1,6 +1,7 @@
 class_name BladeCutFx
 extends Node2D
-## 낫이 벤 자국 (29, BladeCutData): 판정 띠 안에 휜 날 하나. 주인공은 바깥 가장자리의 밝은 날 선 하나뿐이다 (낙뢰·사임당 한 획의 법).
+## 벤 자국 (29, BladeCutData): 날카로운 것으로 베는 공격의 공용 한 획. 주인공은 바깥 가장자리의 밝은 날 선 하나뿐이다 (낙뢰·사임당 한 획의 법).
+## 세 꼴: 가로·비스듬한 띠 = 휜 날, 곧은 띠(내려베기) = 몸 → 끝, 부채꼴 = 판정 끝을 따라 도는 날. 거는 곳 = BossElementSet.own_cut · cuts (쓰는 법: 노트 fx_blade_cut_howto.md).
 ## 그물은 한 번 만들고 셰이더가 나이로 움직인다. 그리기 한 번, 몸 아래. 난수는 VfxRng. 판정·시간은 그대로.
 
 const SHADER := preload("res://shaders/blade_cut.gdshader")
@@ -11,6 +12,39 @@ var data: BladeCutData
 var _len := 100.0
 var _w := 60.0
 var _t := 0.0
+## 부채꼴이면 반각 (라디안), 아니면 0. 그때 _w = 판정 반지름.
+var _half := 0.0
+var _side := 1.0
+
+
+## 치는 순간 (EnemyAttackFx.strike): 이 기술에 걸린 벤 자국이 있으면 그것만 긋고 true (다른 치는 그림은 안 나온다).
+static func strike(e: Enemy, d: EnemyAttackData) -> bool:
+	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
+	var f := Feedback.instance
+	if s == null or d == null or e.attack == null or f == null or f.fx == null:
+		return false
+	var c := s.cut_for(BossElementFx.move_id(d), d)
+	if c == null:
+		return false
+	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
+	var aim := e.attack.aim_dir
+	if d.kind == EnemyAttackData.Kind.CONE:
+		return cone(f.fx, c, e.global_position, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else -1.0) != null
+	var ax := d.long_axis(at, aim)
+	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim) != null
+
+
+## 부채꼴: 날 = 판정 끝. side = 쓸고 가는 쪽 (±1).
+static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
+	if parent == null or d == null or d.palette == null or radius <= 1.0:
+		return null
+	var fx := BladeCutFx.new()
+	fx._half = deg_to_rad(deg) * 0.5
+	fx._side = side
+	fx._len = radius * fx._half * 2.0
+	fx._w = radius
+	fx._dress(d, parent, origin, aim.angle())
+	return fx
 
 
 ## from → to = 칼이 가는 길 (띠의 가운데 줄), width = 띠 폭, aim = 겨눈 쪽 (날 = 그쪽 가장자리).
@@ -18,25 +52,37 @@ static func play(parent: Node, d: BladeCutData, from: Vector2, to: Vector2, widt
 	if parent == null or d == null or d.palette == null or from.distance_to(to) <= 1.0:
 		return null
 	var fx := BladeCutFx.new()
-	fx.data = d
 	fx._len = from.distance_to(to)
 	fx._w = width
-	var m := d.palette.material(SHADER)
-	m.set_shader_parameter("len", fx._len)
-	m.set_shader_parameter("band_w", width)
-	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "leaf_life", "leaf_px", "leaf_fly"]:
-		m.set_shader_parameter(k, d.get(k))
-	fx.material = m
-	fx.z_as_relative = false
-	fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
-	parent.add_child(fx)
-	fx.global_position = from
-	fx.rotation = (to - from).angle()
-	if (to - from).orthogonal().dot(aim) > 0.0:  # 그물의 +y = 날 쪽 (orthogonal은 −y 쪽)
+	fx._dress(d, parent, from, (to - from).angle())
+	if (to - from).orthogonal().dot(aim) > 0.01 * fx._len:  # 그물의 +y = 날 쪽 (orthogonal은 −y 쪽)
 		fx.scale.y = -1.0
-	fx._step()
 	return fx
+
+
+func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void:
+	data = d
+	var m := d.palette.material(SHADER)
+	m.set_shader_parameter("len", _len)
+	m.set_shader_parameter("band_w", _w)
+	m.set_shader_parameter("draw_t", d.draw)
+	for k: String in ["depth", "edge_px", "cover", "span", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+		m.set_shader_parameter(k, d.get(k))
+	material = m
+	z_as_relative = false
+	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	parent.add_child(self)
+	global_position = at_pos
+	rotation = turn
+	_step()
+
+
+## 길 s, 날에서 안쪽으로 px인 자리 (순수, 시험용).
+func at(s: float, px: float) -> Vector2:
+	if _half > 0.0:
+		var rim := _w * (1.0 - data.spiral * pow(1.0 - minf(s / 0.62, 1.0), 1.6))  # 안에서 시작해 6할 자리부터 판정 끝
+		return Vector2.from_angle(_side * lerpf(-_half, _half, s)) * (rim - px)
+	return Vector2(s * _len, edge(data, s, _w) - px)
 
 
 ## 그 순간의 값 (순수, 시험용): x = 끝이 간 몫, y = 마른 몫.
@@ -79,10 +125,9 @@ func _draw() -> void:
 	var idx := PackedInt32Array()
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
-		var y := edge(data, s, _w)
 		var deep := thickness(data, s, _w)
 		for px: float in [-OUT_PX, deep]:
-			pts.append(Vector2(s * _len, y - px))
+			pts.append(at(s, px))
 			uvs.append(Vector2(s, px))
 			cols.append(Color.WHITE)
 		if i > 0:
@@ -90,11 +135,12 @@ func _draw() -> void:
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
 	for i in data.leaves:  # 잘린 풀잎: 날 둘레에서 칼이 가는 쪽으로
 		var s := lerpf(0.25, 0.95, (i + VfxRng.f()) / data.leaves)
-		var at := Vector2(s * _len, edge(data, s, _w) - 6.0)
-		var c := Color(fposmod(VfxRng.range_f(-0.13, 0.2), 1.0), VfxRng.f(), VfxRng.f(), VfxRng.f())
+		var from := at(s, 6.0)
+		var along := (at(s + 0.02, 6.0) - at(s - 0.02, 6.0)).angle() / TAU  # 칼이 가는 쪽
+		var c := Color(fposmod(along + VfxRng.range_f(-0.13, 0.2), 1.0), VfxRng.f(), VfxRng.f(), VfxRng.f())
 		var n := pts.size()
 		for j in 4:
-			pts.append(at)
+			pts.append(from)
 			uvs.append(Vector2(2.0 + j, s))
 			cols.append(c)
 		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 죽림공 대숲 낫질 (29): 몸 곁에서 시작해 바깥으로 감기며 한 바퀴. 끝이 도는 동안 꼬리가 먼저 말라 한 번에 고리로 보이지 않는다 (첫 판은 고른 고리로 읽혔다).
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.2
+hold = -0.18
+dry = 0.28
+start_k = 0.22
+span = 0.8
+depth = 0.46
+spiral = 0.4
+cover = 0.2
+edge_px = 7.5
+leaves = 10
+leaf_px = 24.0
+leaf_fly = 130.0
+leaf_life = 0.7

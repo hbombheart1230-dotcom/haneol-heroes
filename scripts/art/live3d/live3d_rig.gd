@@ -216,6 +216,13 @@ func set_lean(v: Vector2, dip: float, twist_share: float, head_share: float, bod
 	_bend.set_lean(Vector3.UP.cross(to) * a, twist, dip, head_share)
 
 
+## 배를 부풀린다 (0 = 끔, BodyBend._swell).
+func set_belly(k: float) -> void:
+	if _bend == null and (k == 0.0 or not _attach_bend()):
+		return
+	_bend.set_belly(k)
+
+
 ## 지금 보는 쪽에서 화면의 v 쪽으로 도는 방향 (+1/-1, 같은 줄이면 0).
 func turn_toward(v: Vector2) -> float:
 	var a := angle_difference(_yaw, target_yaw(v))
@@ -248,6 +255,7 @@ func reset_for_reuse() -> void:
 	tree.set("parameters/layer/blend_amount", 0.0)
 	set_lean(Vector2.ZERO, 0.0, 0.0, 0.0)
 	set_fall(0.0, 0.0)
+	set_belly(0.0)
 	set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
 	park()
 
