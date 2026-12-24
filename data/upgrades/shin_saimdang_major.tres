@@ -169,17 +169,25 @@ property = &"min_hold"
 op = 0
 value = 1.0
 
+[sub_resource type="Resource" id="Mod_major_long_hold_2"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"hold_rim"
+op = 0
+value = 1.0
+
 [sub_resource type="Resource" id="Up_major_long_hold"]
 script = ExtResource("2_up")
 id = &"major_long_hold"
 form_of = &"charge"
 title = "화폭 · 긴 가둠"
-description = "적을 1초 더 가둔다"
+description = "적을 화폭 안에 굳혀
+1초 더 가둔다"
 icon = ExtResource("icon_major_long_hold")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_long_hold_0"), SubResource("Mod_major_long_hold_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_long_hold_0"), SubResource("Mod_major_long_hold_1"), SubResource("Mod_major_long_hold_2")])
 
 [sub_resource type="Resource" id="Mod_major_petal_hop_0"]
 script = ExtResource("3_mod")

@@ -1,0 +1,117 @@
+extends CardsV4Rig
+## 패 v4 광개토·사임당 큰 변형: 켜면 정말 달라진다 (실제로 쳐서 견준다).
+
+
+# --- 큰 변형: 실제로 쳐서 견준다
+
+func test_restamp_slams_the_same_spot_again() -> void:
+	var rb := _build(GW)
+	_foe(Vector2(90, 0))
+	var once := await _use(rb, &"counter", 1.4)
+	enemies.clear()
+	rb = _build(GW, {&"major_restamp": 1})
+	_foe(Vector2(90, 0))
+	assert_int(await _use(rb, &"counter", 1.4)).is_equal(once * 2)
+
+
+func test_pillar_gathers_the_bolts_on_one_foe() -> void:
+	var got := []
+	for cards: Dictionary in [{}, {&"major_pillar": 1}]:
+		enemies.clear()
+		var rb := _build(GW, cards)
+		var near := _foe(Vector2(90, 0))
+		for i in 6:
+			_foe(Vector2.from_angle(TAU * i / 6.0 + 0.4) * 330.0)
+		var all := await _use(rb, &"charge", 3.6)
+		got.append([int(near.get_meta(&"n")), all - int(near.get_meta(&"n"))])
+	assert_int(got[1][0]).is_greater(got[0][0] + 5)  # 겨눈 적은 훨씬 많이
+	assert_int(got[1][1]).is_less(got[0][1])  # 다른 적에게 가던 벼락은 줄어든다
+
+
+## 긴 가둠: 풀릴 때까지 먹 테가 남고, 적이 안에 굳어 있다가 테와 함께 풀린다.
+func test_long_hold_keeps_rim_and_foes_until_release() -> void:
+	var rb := _build(SA, {&"major_long_hold": 1})
+	assert_int((rb.hero.kit.charge as CanvasSkill).hold_rim).is_equal(1)
+	var e := _foe(Vector2(120, 0), SOLDIER)
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var rim := CanvasHold.start(ctx, Vector2.ZERO, 280.0, [e] as Array[Enemy], 1.0, Color.WHITE)
+	e.stun(1.0)
+	assert_bool(CanvasHold.stiff(e)).is_true()
+	rim._process(0.9)
+	assert_float(rim.alpha()).is_equal(1.0)
+	rim._process(0.15)
+	assert_bool(CanvasHold.stiff(e)).is_false()
+	assert_float(rim.alpha()).is_less(1.0)
+
+
+func test_petals_bounce_to_neighbours_and_back_on_a_lone_foe() -> void:
+	var rb := _build(SA)
+	_foe(Vector2(90, 0))
+	var bare := await _use(rb, &"counter", 1.2)
+	enemies.clear()
+	rb = _build(SA, {&"major_petal_hop": 1})
+	_foe(Vector2(90, 0))
+	assert_int(await _use(rb, &"counter", 1.2)).is_equal(bare + 2)  # 혼자면 되돌아와 친다 (헛패 아님)
+	enemies.clear()
+	rb = _build(SA, {&"major_petal_hop": 1})
+	_foe(Vector2(200, 0))
+	var out := _foe(Vector2(340, 0))  # 매화 밖, 맞은 적 옆
+	await _use(rb, &"counter", 1.2)
+	assert_int(int(out.get_meta(&"n"))).is_equal(1)
+
+
+func test_petals_are_capped_in_a_crowd() -> void:
+	_build(SA)
+	for i in 30:
+		_foe(Vector2.from_angle(TAU * i / 30.0) * 120.0)
+	ctx.skill = SA.kit.counter
+	assert_int(PetalHop.throw(ctx, enemies, 2, 5)).is_equal(PetalHop.MAX_PETALS)
+
+
+func test_long_hold_traps_one_second_more_at_any_charge() -> void:
+	var a := _build(SA).hero.kit.charge as CanvasSkill
+	var b := _build(SA, {&"major_long_hold": 1}).hero.kit.charge as CanvasSkill
+	for c: float in [0.0, 0.5, 1.0]:
+		assert_float(b.hold_for(c) - a.hold_for(c)).is_equal_approx(1.0, 0.001)
+
+
+func test_folding_screen_squeezes_three_more_times() -> void:
+	var a := _build(SA).hero.kit.charge as CanvasSkill
+	var b := _build(SA, {&"major_screen": 1}).hero.kit.charge as CanvasSkill
+	assert_int(b.hits_for(1.0) - a.hits_for(1.0)).is_equal(3)
+	assert_float(float(b.damage) / b.hits_for(1.0)).is_equal_approx(float(a.damage) / a.hits_for(1.0), 0.8)  # 한 번의 세기는 그대로
+	assert_float(b.damage_mult).is_equal(1.0)
+
+
+func test_one_target_puts_every_critter_on_one_foe() -> void:
+	for on: bool in [false, true]:
+		enemies.clear()
+		var rb := _build(SA, {&"major_focus": 1} if on else {})
+		for i in 4:
+			_foe(Vector2(70 + 40 * i, 60 * (i % 2)), SOLDIER)  # 졸병: 센 적은 이 패 없이도 모인다
+		var s := rb.hero.kit.tap as CritterSkill
+		ctx.skill = s
+		var picked := {}
+		var made: Array = []
+		for i in 4:
+			var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
+			add_child(c)
+			c.set_physics_process(false)
+			c.global_position = Vector2(60 * i, 30)
+			made.append(c)
+			picked[c.pick_target()] = true
+		assert_int(picked.size()).override_failure_message("한 놈 물기 %s" % on).is_equal(1 if on else 4)
+		assert_int(s.bites).is_equal((SA.kit.tap as CritterSkill).bites + (2 if on else 0))
+		for c: Node in made:
+			c.free()
+
+
+func test_one_target_moves_on_when_it_falls() -> void:
+	_build(SA)
+	var a := _foe(Vector2(50, 0))
+	var b := _foe(Vector2(90, 0))
+	assert_object(CritterPile.one_target(player, a)).is_same(a)
+	assert_object(CritterPile.one_target(player, b)).is_same(a)
+	a.health.current = 0
+	assert_object(CritterPile.one_target(player, b)).is_same(b)

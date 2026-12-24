@@ -1089,8 +1089,8 @@ msgstr "The ground splits four ways,\nhitting enemies on the cracks"
 msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
-msgid "다 모아 놓으면 큰 벼락 자리에\n번개가 세 번 더 친다"
-msgstr "At full charge, the big bolt's spot\nis struck three more times"
+msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다"
+msgstr "At full charge, lightning gathers on one enemy\nand a thick pillar strikes four times"
 
 msgid "정복자의 일격 · 되찍기"
 msgstr "Conqueror Slam · Slam Again"
@@ -1140,8 +1140,8 @@ msgstr "All insects bite one enemy,\ntwo more bites each"
 msgid "화폭 · 긴 가둠"
 msgstr "Canvas · Long Trap"
 
-msgid "적을 1초 더 가둔다"
-msgstr "Traps enemies 1s longer"
+msgid "적을 화폭 안에 굳혀\n1초 더 가둔다"
+msgstr "Holds enemies still in the canvas\nfor 1s longer"
 
 msgid "매화 · 꽃잎 튐"
 msgstr "Plum · Petal Bounce"

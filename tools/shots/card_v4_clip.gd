@@ -1,6 +1,6 @@
 extends SceneTree
 ## 패 v4 광개토·사임당: 패를 얹은 기술 한 번을 네 틀마다 (12-24). 패마다 같은 씨·같은 적 자리라 나란히 놓을 수 있다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에)
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때)
 
 const FRAMES := 150
 const EVERY := 4
@@ -47,11 +47,16 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 			for i in (int(parts[2]) if parts.size() > 2 else 1):
 				build.apply(u)
 	player.facing = Vector2.RIGHT
-	var foe := parts[3] if parts.size() > 3 else "waegun_soldier"
-	for i in (1 if parts.size() > 3 else 9):
+	var one := parts.size() > 3 and parts[3] != "-"
+	var foe := parts[3] if one else "waegun_soldier"
+	SkillGrowthData.mode = -1
+	SkillGrowthData.top_open = true
+	if parts.size() > 4:
+		caster.def_of(SLOTS[parts[0]]).vfx_level = int(parts[4])
+	for i in (1 if one else 9):
 		var d := load("res://data/enemies/%s.tres" % foe).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2(20, -46) if parts.size() > 3 else Vector2.from_angle(TAU * i / 9.0 + 0.3) * (90.0 + 34.0 * (i % 5))))
+		var e := sp.spawn_at(d, spot + (Vector2(20, -46) if one else Vector2.from_angle(TAU * i / 9.0 + 0.3) * (90.0 + 34.0 * (i % 5))))
 		e.target = null
 		e.attack = null
 		e.health.max = 9999999

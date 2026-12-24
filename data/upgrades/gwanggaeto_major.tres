@@ -146,17 +146,17 @@ form_of = &"tap"
 [sub_resource type="Resource" id="Mod_major_pillar_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"linger_pulses"
+property = &"pillar_strikes"
 op = 0
-value = 3.0
+value = 4.0
 
 [sub_resource type="Resource" id="Up_major_pillar"]
 script = ExtResource("2_up")
 id = &"major_pillar"
 form_of = &"charge"
 title = "낙뢰 · 한 기둥"
-description = "다 모아 놓으면 큰 벼락 자리에
-번개가 세 번 더 친다"
+description = "다 모으면 벼락이 한 적에게 모여
+굵은 기둥이 네 번 내리꽂힌다"
 icon = ExtResource("icon_major_pillar")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1

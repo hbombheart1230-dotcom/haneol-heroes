@@ -5,9 +5,11 @@ extends Node2D
 
 const TEX := preload("res://assets/vfx/plum_petal.png")
 const RANGE := 170.0    ## 옆 적을 찾는 거리 px
-const FLY := 0.2        ## 날아가는 초
+const FLY := 0.24       ## 날아가는 초
 const MAX_PETALS := 24  ## 한 번에 날리는 꽃잎 (떼에서 그리기·숫자가 넘치지 않게)
-const SIZE := 26.0
+const SIZE := 42.0
+const TRAIL := 5         ## 날아온 길에 이어지는 꽃잎 잔상 (작아지고 옅어짐)
+const TRAIL_GAP := 0.085
 const CHEST := Vector2(0, -28)
 
 var _hops: Array = []  # [[어디서, 어디로, 휘는 높이], ...]
@@ -75,10 +77,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var k := clampf(_t / FLY, 0.0, 1.0)
+	var now := clampf(_t / FLY, 0.0, 1.0)
 	for i in _hops.size():
 		var h: Array = _hops[i]
-		var at: Vector2 = (h[0] as Vector2).lerp(h[1], k) + Vector2(0, -float(h[2]) * sin(PI * k))
-		draw_set_transform(to_local(at), k * 9.0 + i, Vector2(1.0, 0.45 + 0.55 * absf(cos(k * 8.0 + i))))
-		draw_texture_rect(TEX, Rect2(-Vector2.ONE * SIZE * 0.5, Vector2.ONE * SIZE), false)
+		for j in range(TRAIL, -1, -1):  # 꼬리부터, 맨 앞 꽃잎이 위
+			var k := now - TRAIL_GAP * j
+			if k < 0.0:
+				continue
+			var at: Vector2 = (h[0] as Vector2).lerp(h[1], k) + Vector2(0, -float(h[2]) * sin(PI * k))
+			var s := SIZE * (1.0 - 0.13 * j)
+			draw_set_transform(to_local(at), k * 9.0 + i, Vector2(1.0, 0.55 + 0.45 * absf(cos(k * 8.0 + i))))
+			draw_texture_rect(TEX, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(1, 1, 1, 1.0 - 0.15 * j))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
