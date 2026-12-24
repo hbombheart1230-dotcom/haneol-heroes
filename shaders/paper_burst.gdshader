@@ -8,11 +8,12 @@ uniform float age = 0.0;
 uniform float life = 0.6;
 uniform float seed = 0.0;
 uniform float half_px = 170.0;  // UV.y 1의 길이
-uniform float near_px = 330.0;  // 가장 센 데의 반 너비 (영웅 둘레)
+uniform float reach_px = 114.0;  // 줄기가 닿는 거리 (맞는 띠의 반폭)
+uniform float near_px = 420.0;  // 가장 센 데의 반 너비 (영웅 둘레)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.05, 1.0);
 uniform vec4 lit : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
-const float CELL = 58.0;
+const float CELL = 46.0;
 
 float rnd(float n) {
 	return fract(sin(n * 12.9898 + seed * 78.233) * 43758.5453);
@@ -26,8 +27,8 @@ float sm(float a, float b, float x) {
 // 먹 줄기 하나: 뿌리는 넓게 웅덩이에 붙고 끝은 가늘게 찢어진다. 끝에서 길쭉한 방울 셋. x = 몸, y = 번진 먹물 (옅은 테).
 vec2 jet(float id, vec2 p, float side) {
 	float big = rnd(id + side * 31.0);
-	float power = mix(0.30, 1.0, exp(-pow(id * CELL / near_px, 2.0)));
-	float reach = half_px * power * (0.30 + 0.70 * big * sqrt(big));
+	float power = mix(0.45, 1.0, exp(-pow(id * CELL / near_px, 2.0)));
+	float reach = reach_px * power * (0.30 + 0.70 * big * sqrt(big));
 	float go = 1.0 - pow(1.0 - clamp((age + 0.022) / mix(0.07, 0.12, rnd(id + 7.0)), 0.0, 1.0), 2.2);
 	float lean = clamp(id * 0.16, -0.75, 0.75) + (rnd(id + side * 5.0 + 9.0) - 0.5) * 0.9;  // 영웅 자리에서 바깥으로 부챗살
 	float x = p.x - (id + 0.5 + (rnd(id + side * 3.0 + 2.0) - 0.5) * 0.8) * CELL - p.y * lean;
@@ -60,12 +61,12 @@ void fragment() {
 	}
 	float rough = texture(noise_tex, vec2(p.x * 0.0035, seed + side * 0.4)).r;
 	float near = exp(-pow(p.x / near_px, 2.0));
-	float pool = mix(3.0, 34.0, near) * (0.35 + 1.1 * rough) * (1.0 - sm(0.12, 0.6, age / life));  // 접힌 선에 고인 먹
+	float pool = mix(5.0, 44.0, near) * (0.35 + 1.1 * rough) * (1.0 - sm(0.12, 0.6, age / life));  // 접힌 선에 고인 먹
 	a.x = max(a.x, pool > 1.0 ? sm(pool, pool * 0.75, p.y) : 0.0);
 	float gone = 1.0 - sm(0.70, 1.0, age / life);
 	float along = exp(-pow(p.x / (near_px * 1.9), 2.0));
-	float wide = mix(10.0, 78.0, along * along) * (0.70 + 0.5 * texture(noise_tex, vec2(p.x * 0.0016, seed)).r) * (1.0 - sm(0.03, 0.13, age));
-	float core = sm(1.0, 0.12, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along);
+	float wide = mix(8.0, 46.0, along * along) * (0.70 + 0.5 * texture(noise_tex, vec2(p.x * 0.0016, seed)).r) * (1.0 - sm(0.03, 0.13, age));
+	float core = sm(1.0, 0.55, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along);
 	float cover = max(a.x, a.y * 0.34) * gone;
 	vec3 c = mix(mix(ink.rgb * 3.4, ink.rgb, a.x), lit.rgb, core);
 	cover = max(cover, core);

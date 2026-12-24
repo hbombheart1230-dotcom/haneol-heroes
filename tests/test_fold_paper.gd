@@ -44,10 +44,13 @@ func test_flat_paper_covers_the_band() -> void:
 func test_folding_stands_both_pages_then_shows_the_hero() -> void:
 	var f := _paper()
 	f.phase = FoldPaper.Phase.FOLD
-	_run(f, 0.13)
-	assert_float(f._angle[0][8]).is_greater(0.9)
-	assert_float(f._angle[1][8]).is_greater(0.8)  # 맞부딪침
-	assert_float(f._angle[0][8]).is_greater(f._angle[0][0] - 0.2)  # 영웅 곁(가운데)부터
+	for side in 2:
+		f._angle[side].fill(f.d.clap_angle)  # 치는 틀 (fold())
+	_run(f, 0.05)
+	assert_float(f._angle[0][8]).is_greater(1.0)
+	assert_float(f._angle[1][8]).is_greater(0.9)  # 맞부딪침
+	_run(f, 0.09)
+	assert_float(f._angle[1][8]).is_less(f._angle[1][0])  # 앞쪽은 영웅 곁(가운데)부터 눕는다
 	_run(f, 0.32)
 	assert_float(f._angle[1][8]).is_less(0.9)  # 앞쪽은 다시 눕는다
 	for side in 2:
@@ -102,3 +105,10 @@ func test_floor_lands_on_the_paper_where_it_stands() -> void:
 		assert_vector(pic.ground(int(q.x), q.y, q.z)).is_equal_approx(at, Vector2(0.01, 0.01))
 	assert_float(pic.overlap(Rect2(0, 0, 80, 80))).is_equal_approx(6400.0, 1.0)
 	assert_float(pic.overlap(Rect2(0, 400, 80, 80))).is_equal(0.0)
+
+
+## 먹 줄기는 맞는 띠(반폭)를 넘지 않는다: 안전한 자리에 그림이 닿으면 맞은 것으로 보인다. 방울만 조금 더 튄다.
+func test_ink_stays_in_the_band() -> void:
+	assert_float(PaperBurst.REACH).is_between(110.0 * 0.9, 110.0 * 1.05)
+	assert_float(PaperBurst.HALF).is_less(110.0 * 1.7)
+	assert_str(FileAccess.get_file_as_string("res://shaders/paper_burst.gdshader")).contains("float reach = reach_px * power * (0.30 + 0.70 * big * sqrt(big));")
