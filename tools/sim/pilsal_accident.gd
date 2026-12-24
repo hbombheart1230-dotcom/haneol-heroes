@@ -374,7 +374,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	return true
 
 
-## 올가미 감기를 아는 손: 걸리고 0.45초 뒤 222px 둘레를 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
+## 올가미 감기를 아는 손: 걸리고 0.45초 뒤 감기는 거리 바로 밖을 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
 func _circle(e: Enemy, p: Player, f: int) -> bool:
 	var a: Object = e.get_meta(&"pilsal_lasso")
 	var id := a.get_instance_id()
@@ -389,11 +389,12 @@ func _circle(e: Enemy, p: Player, f: int) -> bool:
 	_spot = "dist %d turned %.0f" % [off.length(), rad_to_deg(float(a.get("turned")))]
 	var out := off.normalized()
 	var along := out.orthogonal() * _side
-	var ahead := e.global_position + out.rotated(-0.5 * _side) * 222.0
+	var ring := BossPilsalAnswer.data_of(e).wrap_min_px + 25.0  # 감기는 거리 바로 밖
+	var ahead := e.global_position + out.rotated(-0.5 * _side) * ring
 	if not WalkArea.contains(p.walk_area, ahead) and absf(float(a.get("turned"))) < 0.6:
 		_side = -_side
 		along = -along
-	p.set_move_input((along + out * clampf((222.0 - off.length()) / 30.0, -1.0, 1.0)).normalized())
-	if off.length() > 205.0 and _went != id and not p.is_dashing() and p.request_dash(along):
+	p.set_move_input((along + out * clampf((ring - off.length()) / 30.0, -1.0, 1.0)).normalized())
+	if off.length() > ring - 15.0 and _went != id and not p.is_dashing() and p.request_dash(along):
 		_went = id
 	return true

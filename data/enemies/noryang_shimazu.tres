@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="10_patch"]
+[ext_resource type="Resource" path="res://data/vfx/patch/ember.tres" id="patch_look"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_shimazu.tres" id="frame"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_fx.tres" id="fx_shimazu"]
@@ -49,6 +50,7 @@ strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="S_trail"]
 script = ExtResource("10_patch")
+look = ExtResource("patch_look")
 radius = 62.0
 slow_mult = 1.0
 duration = 1.3

@@ -28,7 +28,7 @@ static func data_of(e: Enemy) -> BossFrameCallsData:
 static func on_groggy(e: Enemy) -> void:
 	var c := data_of(e)
 	var sp := e.get_parent() as EnemySpawner if e else null
-	if c == null or sp == null or not sp.active:
+	if c == null or sp == null or not sp.active or FoeHunt.on():  # 적장 사냥: 기꺾 때 부를 졸병이 없다 (외침도 없음)
 		return
 	var wait := float(e.get_meta(DELAY, 0.0))
 	if wait <= 0.0:
@@ -119,6 +119,8 @@ static func on_damaged(e: Enemy) -> void:
 		var md := entrance_mid(sp, c)
 		if md:
 			BossFrenzyRoar.queue_mid(b, md, 1)  # 줄 끝 (물결 쉼 뒤에 선다)
+		if FoeHunt.on():  # 적장 사냥: 중장만 온다 — 졸병 무리가 없으니 물러서지 않고 그대로 싸운다
+			return
 		rush(b, sp, c.entrance_melee, c.entrance_melee_count, c)
 		if c.entrance_gunners:
 			_line(sp, c.entrance_gunners)
