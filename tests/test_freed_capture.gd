@@ -99,7 +99,7 @@ func test_butterfly_target_gone_before_it_lands() -> void:
 		b.ctx = c
 		b.owner_node = player
 		b.target = en
-		b.bites = 4  # 쌓임은 남은 입 수로 센다
+		b.bites = (player.hero.kit.tap as CritterSkill).bites_base  # 모인 힘은 마릿수가 아니라 입으로 센다 (CritterPile.strength)
 		b.add_to_group(CritterSkill.GROUP)
 		sp.add_child(b)
 		b.set_physics_process(false)

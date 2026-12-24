@@ -67,7 +67,7 @@ static func lines(u: UpgradeDef, build: RunBuild, steps: int) -> Array[Dictionar
 		elif sl != "":
 			shared[sl] = out.size()
 			members[sl] = 1
-		if not out.has(line):
+		if not out.has(line) and not _flat(line):
 			out.append(line)
 	for sl in shared:
 		if members[sl] == 1:
@@ -116,6 +116,11 @@ static func _line(d: UpgradeReadoutData, obj: Object, prop: StringName, cur: Var
 	return {"label": d.label(prop), "from": d.fmt(prop, a), "to": d.fmt(prop, b)}
 
 
+## 반올림하면 안 바뀐 것으로 보이는 줄 ("+0%"): 보이지 않는다. 화폭처럼 단계로는 거의 안 커지고 넓게 패로만 커지는 기술에서 나왔다.
+static func _flat(line: Dictionary) -> bool:
+	return line.get("text", "") == "+0%"
+
+
 ## 바뀐 비율 글 ("+47%", "-20%").
 static func pct(a: float, b: float) -> String:
 	if a == 0.0:
@@ -134,15 +139,17 @@ static func _side_lines(d: UpgradeReadoutData, build: RunBuild, u: UpgradeDef, o
 	if hp != &"" and d.label(hp) != "" and not said.any(func(p: StringName) -> bool: return UpgradeEffect.is_hit_prop(obj, p)):
 		var k0 := g.size_for(obj as SkillDef, lv.x)
 		var k1 := g.size_for(obj as SkillDef, lv.y)
-		if not is_equal_approx(k0, k1):
-			out.append({"label": d.label(hp), "text": pct(k0, k1)})
+		var line := {"label": d.label(hp), "text": pct(k0, k1)}
+		if not _flat(line):
+			out.append(line)
 	for cp in obj.capped_props():
 		if cp in said or d.label(cp) == "":
 			continue
 		var a := UpgradeEffect.real(build, obj, cp, obj.get(cp), lv.x)
 		var b := UpgradeEffect.real(build, obj, cp, copy.get(cp), lv.y, copy)
-		if not is_equal_approx(a, b):
-			out.append(_line(d, obj, cp, obj.get(cp), a, b))
+		var line := _line(d, obj, cp, obj.get(cp), a, b)
+		if not is_equal_approx(a, b) and not _flat(line):
+			out.append(line)
 	return out
 
 
