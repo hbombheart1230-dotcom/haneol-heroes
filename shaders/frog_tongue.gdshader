@@ -12,6 +12,7 @@ uniform vec4 ink_col : source_color = vec4(0.13, 0.06, 0.06, 1.0);
 uniform vec4 slime_col : source_color = vec4(0.70, 0.80, 0.42, 1.0);  // 끈끈한 침 (오이당의 연두)
 uniform vec4 slime_lit : source_color = vec4(0.95, 0.98, 0.78, 1.0);
 uniform float t = 0.0;
+uniform float flash = 0.0;  // 붙은 순간 한 번 밝게
 
 varying vec4 k;
 
@@ -50,7 +51,8 @@ void fragment() {
 		c = mix(c, hot_col.rgb, clamp(line * 0.95 + spot * 0.6, 0.0, 1.0));
 		float slick = smoothstep(0.56, 0.68, texture(noise_tex, vec2(UV.y * 0.007 + 0.4, x * 0.5 - t * 0.2)).r);  // 군데군데 묻은 침
 		c = mix(c, mix(slime_col.rgb, slime_lit.rgb, n * 0.6), slick * 0.32);
-		c = mix(c, ink_col.rgb, smoothstep(0.84 - 0.10 * smoothstep(-0.4, 0.8, x), 0.95, rim));  // 테는 그늘 쪽이 굵다
+		c = mix(c, hot_col.rgb, flash * 0.55 * (0.4 + 0.6 * n));
+		c = mix(c, ink_col.rgb, smoothstep(0.78 - 0.10 * smoothstep(-0.4, 0.8, x), 0.90, rim));  // 테는 그늘 쪽이 굵다
 		COLOR = vec4(c, k.a * smoothstep(1.02, 0.96, rim));
 	}
 }

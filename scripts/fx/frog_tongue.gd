@@ -7,10 +7,11 @@ extends Node2D
 const SHADER := preload("res://shaders/frog_tongue.gdshader")
 const PALETTE := preload("res://data/vfx/flow/oidang_tongue_palette.tres")
 const N := 19
-const BASE := 48.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
-const THIN := 24.0  ## 끝으로 가며 가늘어진 굵기
+const BASE := 62.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
+const THIN := 30.0  ## 끝으로 가며 가늘어진 굵기
 const PAD := 100.0  ## 붙은 끝의 넓이
 const REST := 300.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
+const DROP := Vector2(9.0, 17.0)  ## 몸 위에 지는 그늘 (px)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
 const HOLD := 0.16  ## 짧게 당겨도 이만큼 지나면 끊긴다 (초)
 const SNAP := [210.0, 130.0, 280.0, 170.0, 330.0]  ## 실마다 끊기는 길이 (px)
@@ -94,6 +95,7 @@ func step(delta: float, from: Vector2, to: Vector2, bulge: float) -> void:
 		d[0] = (d[0] as Vector2) + (d[1] as Vector2) * delta
 		d[2] = float(d[2]) - 26.0 * delta
 	(material as ShaderMaterial).set_shader_parameter("t", _t)
+	(material as ShaderMaterial).set_shader_parameter("flash", exp(-_stuck / 0.05) if _stuck >= 0.0 else 0.0)
 	queue_redraw()
 
 
@@ -186,6 +188,13 @@ func _flesh(far: float) -> void:
 		w = lerpf(w, PAD * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
 		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
+	var under := PackedVector2Array()  # 그늘: 제 몸과 색이 가까운 배 위에서도 혀가 떠 보이게
+	var broad := PackedFloat32Array()
+	for i in line.size():
+		var up := smoothstep(0.0, 0.25, i / float(line.size() - 1))
+		under.append(line[i] + DROP * up)
+		broad.append(wide[i] * 1.12)
+	_ribbon(under, broad, Color(0, 1, 0, 0.5))
 	_ribbon(line, wide, Color.WHITE, tone)
 
 
