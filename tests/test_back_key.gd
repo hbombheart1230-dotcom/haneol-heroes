@@ -106,3 +106,41 @@ func test_settings_is_not_buried_under_cards() -> void:
 	assert_bool(cards.visible).is_true()
 	assert_bool(ask.visible).is_false()  # 원래 닫혀 있던 것은 그대로
 	assert_int(cards.choices.size()).is_equal(3)
+
+
+## 세 자리 연타 글씨: 커지는 동안(배율)에도 왼쪽 끝이 화면 안 (영어 "103-Hit"·한글 "103타" 마무리 크기).
+func test_three_digit_combo_stays_on_screen() -> void:
+	var d := ComboTextData.new()
+	for vp_w: float in [720.0, 1153.0]:
+		for s: String in ["103타", "103-Hit", "1024-Hit"]:
+			for px: int in [d.size_max, d.finish_size]:
+				for pop: float in [1.0, d.pop_scale, d.finish_pop_scale]:
+					var w := ComboCounter.FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * pop
+					assert_float(ComboCounter.center_x(vp_w * d.anchor.x, w) - w * 0.5).override_failure_message(s).is_greater_equal(13.9)
+	assert_float(ComboCounter.center_x(122.0, 100.0)).is_equal(122.0)  # 짧은 글은 제자리
+
+
+## 왼쪽 위 행동 점수 글도 화면 언어로.
+func test_badge_pops_follow_the_language() -> void:
+	var hangul := RegEx.create_from_string("[가-힣]")
+	Loc.apply(Loc.EN)
+	var badge := HeroBadge.new()
+	for k: StringName in HeroBadge.LABELS:
+		badge.pops.clear()
+		badge.on_scored(k, 2)
+		assert_object(hangul.search(badge.pops[0][0])).override_failure_message(badge.pops[0][0]).is_null()
+	Loc.apply(Loc.KO)
+
+
+## 무대 지도에 맞춘 겹침 그림은 겹침을 끈 구역(경복궁 월대)에서 안 보인다.
+func test_stage_overlay_is_off_in_zones_that_turn_it_off() -> void:
+	var st: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
+	var arena: Arena = auto_free(Arena.new())
+	arena.theme = st
+	add_child(arena)
+	var seen := {}
+	for z in st.zones:
+		ZoneLook.apply(arena, z, st)
+		seen[z.title] = arena.edge.visible
+	assert_bool(seen["월대"]).is_false()
+	assert_int(seen.values().count(true)).is_equal(1)  # 무대 지도를 쓰는 마당만

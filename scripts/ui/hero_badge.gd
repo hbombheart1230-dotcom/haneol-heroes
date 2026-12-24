@@ -33,7 +33,7 @@ var _circle_uvs := PackedVector2Array()
 func on_scored(kind: StringName, amount: int) -> void:
 	glint = 0.35
 	if LABELS.has(kind):
-		pops.append(["%s +%d" % [LABELS[kind], amount], POP_TIME])
+		pops.append(["%s +%d" % [Loc.t(LABELS[kind]), amount], POP_TIME])
 		if pops.size() > 3:
 			pops.pop_front()
 

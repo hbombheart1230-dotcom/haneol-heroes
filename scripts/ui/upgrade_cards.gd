@@ -175,7 +175,19 @@ static func wrap_lines(font: Font, text: String, px: int, width: float, lines: i
 			cur = next
 	if cur != "":
 		out.append(cur)
+	if UiProbe.on and out.size() > lines:
+		UiProbe.cut(text)
 	return out.slice(0, lines)
+
+
+## 글을 빠뜨리지 않고 lines줄 안에 넣는다: 넘치면 글씨를 min_px까지 줄이고, 그래도 넘치면 줄을 더 쓴다 (패는 needed_height로 길어진다).
+## 돌려줌: [줄들, 글씨 크기].
+static func wrap_fit(font: Font, text: String, px: int, width: float, lines: int, min_px: int = 17) -> Array:
+	for p in range(px, mini(min_px, px) - 1, -1):
+		var got := wrap_lines(font, text, p, width, 99)
+		if got.size() <= lines and not Array(got).any(func(l: String) -> bool: return font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width):
+			return [got, p]
+	return [wrap_lines(font, text, mini(min_px, px), width, 99), mini(min_px, px)]
 
 
 func _draw() -> void:

@@ -57,7 +57,6 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 		return false
 	var d := BranchShowData.get_default()
 	var f := UiStyle.BODY_FONT
-	var widths: Array[float] = []
 	var total := 0.0
 	for i in parts.size():
 		var p := parts[i]
@@ -65,38 +64,42 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 		w += d.pip_gap * (int(p["slots"]) + (LAST_ROOM if (p["branch"] as BranchDef).reward else 0.0))
 		if p["locked"]:
 			w += d.pip_gap * 0.3 + f.get_string_size(Loc.t(d.locked_word), HORIZONTAL_ALIGNMENT_LEFT, -1, d.track_px).x
-		widths.append(w)
 		total += w + (d.split_w if i > 0 else 0.0)
-	var x := (width - total) * 0.5
-	var mid_y := base_y - d.track_px * 0.36
+	var fit := minf(1.0, (width - 24.0) / maxf(total, 1.0))  # 영어 + "잠김"이면 줄이 화면보다 길다: 줄 전체를 폭에 맞춰 줄인다
+	var px := int(d.track_px * fit)
+	var gap := d.pip_gap * fit
+	var pip := d.pip_r * fit
+	var split := d.split_w * fit
+	var x := (width - total * fit) * 0.5
+	var mid_y := base_y - px * 0.36
 	for i in parts.size():
 		var p := parts[i]
 		var br: BranchDef = p["branch"]
 		if i > 0:
-			UiStyle.text(c, f, Vector2(x, base_y), "/", d.track_px, Color(UiStyle.PAPER, 0.6 * k), d.split_w,
+			UiStyle.text(c, f, Vector2(x, base_y), "/", px, Color(UiStyle.PAPER, 0.6 * k), split,
 				Color(0, 0, 0, 0.8 * k), 5)
-			x += d.split_w
+			x += split
 		var a := (d.shut_alpha if p["shut"] else 1.0) * k
 		var col := (br.frame if br.frame.a > 0.0 else br.color).lightened(0.3)  # 검은 판 위에서 밝게 (Codex 12-14)
-		UiStyle.text(c, f, Vector2(x, base_y), p["title"], d.track_px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
-		x += f.get_string_size(p["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, d.track_px).x + d.pip_gap * 0.6
+		UiStyle.text(c, f, Vector2(x, base_y), p["title"], px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
+		x += f.get_string_size(p["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + gap * 0.6
 		for s in int(p["slots"]):
 			var last := br.reward != null and s == int(p["slots"]) - 1  # 간판이 있는 갈래만
 			if last:
-				x += d.pip_gap * LAST_ROOM * 0.5  # 간판 칸은 고리가 커서 양옆으로 비운다
-			var ctr := Vector2(x + d.pip_gap * 0.5, mid_y)
-			var r := d.pip_r * (1.35 if last else 1.0)  # 마지막 칸 = 간판: 크게, 둘레 고리 하나 더
+				x += gap * LAST_ROOM * 0.5  # 간판 칸은 고리가 커서 양옆으로 비운다
+			var ctr := Vector2(x + gap * 0.5, mid_y)
+			var r := pip * (1.35 if last else 1.0)  # 마지막 칸 = 간판: 크게, 둘레 고리 하나 더
 			if s < int(p["filled"]):
 				InkPaint.wash(c, ctr, r * 1.25, Color(col, 0.95 * a))
 			else:
 				InkPaint.ring(c, ctr, r, Color(col, 0.95 * a))
 			if last:  # 간판: 붓 고리 (가는 고리 대신 굵은 붓 획 둘레)
 				InkPaint.stamp(c, InkPaint.BRUSH_RING, ctr, 0.0, Vector2.ONE * r * 3.4, Color(col, 0.9 * a))
-			x += d.pip_gap * (1.0 + (LAST_ROOM * 0.5 if last else 0.0))
+			x += gap * (1.0 + (LAST_ROOM * 0.5 if last else 0.0))
 		if p["locked"]:
-			x += d.pip_gap * 0.3
-			UiStyle.text(c, f, Vector2(x, base_y), Loc.t(d.locked_word), d.track_px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
-			x += f.get_string_size(Loc.t(d.locked_word), HORIZONTAL_ALIGNMENT_LEFT, -1, d.track_px).x
+			x += gap * 0.3
+			UiStyle.text(c, f, Vector2(x, base_y), Loc.t(d.locked_word), px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
+			x += f.get_string_size(Loc.t(d.locked_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return true
 
 
@@ -116,21 +119,28 @@ static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDe
 ## 형 패 아래 "고르면 ○○ 닫힘" (패 바로 아래, 화면 안). 패 폭을 넘으면 글씨를 줄이지 않고 두 줄로. 글이 없으면 안 그림.
 static func draw_close_line(c: CanvasItem, r: Rect2, vp_h: float, u: UpgradeDef, pool: UpgradePool, k: float) -> void:
 	var d := BranchShowData.get_default()
-	var lines := close_lines(u, pool, r.size.x)
-	var y := minf(r.end.y + 12.0, vp_h - 8.0 - lines.size() * (d.close_px + 6.0) + 6.0)  # 줄을 겹치지 않게 시작을 올린다
+	var fit := close_fit(u, pool, r.size.x)
+	var lines: PackedStringArray = fit[0]
+	var px: int = fit[1]
+	var y := minf(r.end.y + 12.0, vp_h - 8.0 - lines.size() * (px + 6.0) + 6.0)  # 줄을 겹치지 않게 시작을 올린다
 	for line in lines:
-		y += d.close_px
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, d.close_px,
+		y += px
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px,
 			Color(d.form_frame.lightened(0.45), k), r.size.x, Color(0, 0, 0, 0.9 * k), 6)
 		y += 6.0
 
 
-## 닫힘 줄을 패 폭에 맞게 나눈 줄들 (최대 둘).
-static func close_lines(u: UpgradeDef, pool: UpgradePool, width: float) -> PackedStringArray:
+## 닫힘 줄을 패 폭에 맞게 나눈 [줄들, 글씨 크기]: 한국어는 두 줄, 이름이 여럿인 영어는 세 줄까지, 그래도 넘치면 글씨를 줄인다 (이름을 빠뜨리지 않게).
+static func close_fit(u: UpgradeDef, pool: UpgradePool, width: float) -> Array:
 	var line := UpgradeCardHints.form_line(u, pool)
+	var px := BranchShowData.get_default().close_px
 	if line == "":
-		return PackedStringArray()
-	return UpgradeCards.wrap_lines(UiStyle.BODY_FONT, line, BranchShowData.get_default().close_px, width - 8.0, 2)
+		return [PackedStringArray(), px]
+	return UpgradeCards.wrap_fit(UiStyle.BODY_FONT, line, px, width - 8.0, 3 if Loc.english else 2)
+
+
+static func close_lines(u: UpgradeDef, pool: UpgradePool, width: float) -> PackedStringArray:
+	return close_fit(u, pool, width)[0]
 
 
 ## 글자 예열 (UpgradeCardWarm): [글꼴, 글, px, 테두리] — 갈래 칸·'형' 도장·닫힘 줄 (card_w = 패 폭).

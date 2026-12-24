@@ -17,6 +17,10 @@ static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictio
 	var out: Array[Dictionary] = []
 	var screen := Rect2(Vector2.ZERO, vp).grow(0.5)
 	var texts := []
+	for e in log:
+		if e["kind"] == "cut":
+			_add(out, "잘림", e["text"], "줄이 모자라 뒤가 버려짐")
+	log = log.filter(func(e: Dictionary) -> bool: return e["kind"] != "cut")
 	for i in log.size():
 		if log[i]["kind"] == "text" and not _floating(log[i]) and not _hidden(log, i, out):
 			texts.append(i)
@@ -124,7 +128,7 @@ static func _once(log: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var seen := {}
 	for e in log:  # 같은 이가 같은 글을 같은 자리에 두 번 (틀마다 다시 그림) → 하나만
-		var key := "%d|%s|%s|%s" % [(e["owner"] as Object).get_instance_id(), e["kind"], e.get("text", ""), e["rect"]]
+		var key := "%d|%s|%s|%s" % [e["owner"].get_instance_id() if e["owner"] else 0, e["kind"], e.get("text", ""), e["rect"]]
 		if not seen.has(key):
 			seen[key] = true
 			out.append(e)

@@ -130,6 +130,11 @@ static func _cards(kind: String, rest: String, sv: Node) -> Control:
 						pick.append(u)
 			if pick.size() >= 2:
 				break
+	if kind == "major" and not b.hero.upgrade_pool.branches.is_empty():  # 갈래가 잠긴 판 (갈래 칸이 가장 길다)
+		var pool := b.hero.upgrade_pool
+		for u in pool.upgrades:
+			if u.branch == pool.branches[-1].id and BranchLock.locked(pool, stacks) == &"":
+				stacks[u.id] = 1
 	var i := page * 3
 	while pick.size() < 3:
 		if not pick.has(ups[i % ups.size()]):

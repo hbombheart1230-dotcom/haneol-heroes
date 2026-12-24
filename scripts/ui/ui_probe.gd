@@ -31,6 +31,11 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, wi
 		"base": pos.y, "width": width, "clip": width >= 0.0 and got > width + 0.5, "alpha": alpha})
 
 
+## 줄 나누기에서 뒤가 버려진 글.
+static func cut(s: String) -> void:
+	log.append({"kind": "cut", "owner": null, "text": s, "rect": Rect2()})
+
+
 ## 이 화면을 어둡게 덮었다: 그 밑에 그린 것은 재지 않는다 (확인 상자 뒤의 줄들).
 static func veil(c: CanvasItem) -> void:
 	log = log.filter(func(e: Dictionary) -> bool: return e["owner"] != c)
