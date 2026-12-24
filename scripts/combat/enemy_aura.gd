@@ -26,8 +26,8 @@ static func tick(e: Enemy) -> void:
 		AuraTricks.tick(e, a)
 	if a.field_look:
 		var f := PatchFloor.under(e, a.field_look, a.radius)
-		f.visible = not e.has_meta(BossFlag.NO_SLOW)
-		f.tick(f._t + e.get_physics_process_delta_time(), 1.0, 1.0, MetaRef.valid(e.target) as Player, e.get_physics_process_delta_time())
+		f.hidden = e.has_meta(BossFlag.NO_SLOW)
+		PatchFloor.tick(f, e.global_position, f.age + e.get_physics_process_delta_time(), 1.0, 1.0, MetaRef.valid(e.target) as Player)
 	if a.field_slow_mult < 1.0 and not e.has_meta(BossFlag.NO_SLOW) and MetaRef.valid(e.target) is Player:
 		var p := MetaRef.valid(e.target) as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:

@@ -17,6 +17,8 @@ var gauge: float = 0.0
 var staggers: int = 0
 ## 휘청하지 않는 남은 시간(초, 격노 단계 BossPhaseData.stagger_immune).
 var immune_left: float = 0.0
+## 마지막으로 맞은 시각 (ms, 그림만: 갑옷 막대를 맞을 때만 보이려고). 규칙에는 안 쓴다.
+var seen_ms: int = -100000
 
 
 func _init(p_tier: HitReaction.Tier, max_hp: int, p_ai: EnemyAIData) -> void:
@@ -33,6 +35,7 @@ func _init(p_tier: HitReaction.Tier, max_hp: int, p_ai: EnemyAIData) -> void:
 func on_damage(applied: int) -> Event:
 	if applied <= 0:
 		return Event.NONE
+	seen_ms = GameTime.now_ms()
 	if armor_max > 0.0 and armor > 0.0:
 		armor = maxf(armor - applied, 0.0)
 		if armor <= 0.0:

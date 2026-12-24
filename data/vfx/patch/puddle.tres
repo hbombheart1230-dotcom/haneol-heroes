@@ -1,21 +1,23 @@
 [gd_resource type="Resource" script_class="PatchLookData" format=3]
 
-; 물웅덩이: 얕고 맑아 바닥이 거의 다 비친다.
+; 물웅덩이: 얕고 맑아 바닥이 비치고 하늘빛이 눕는다.
 [ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
 
 [resource]
 script = ExtResource("1_l")
-deep = Color(0.16, 0.44, 0.62, 1)
-body = Color(0.3, 0.6, 0.76, 1)
-light = Color(0.6, 0.83, 0.92, 1)
+deep = Color(0.1, 0.4, 0.62, 1)
+body = Color(0.2, 0.55, 0.78, 1)
+light = Color(0.45, 0.77, 0.92, 1)
 shine = Color(1, 1, 1, 1)
-ink = Color(0.1, 0.28, 0.4, 1)
-cover = 0.42
-ragged = 0.08
-bleed = 26.0
+ink = Color(0.06, 0.24, 0.38, 1)
+cover = 0.45
+ragged = 0.09
+bleed = 20.0
 grain_px = 150.0
 flow = 0.14
 grain = 0.5
 gloss = 1.0
 ripples = 1.0
 weeds = 0.04
+sky = 0.7
+tide = 0.5

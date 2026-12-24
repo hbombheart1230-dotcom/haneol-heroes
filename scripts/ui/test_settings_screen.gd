@@ -12,12 +12,15 @@ const TOP := 176.0  # 부제(160) 바로 밑 — 줄이 20개(모두 열기 더�
 
 var _press_index := -1
 var _cleared_legacy := false
+var worn: RushWorn
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	worn = RushWorn.new()
+	add_child(worn)
 	hide()
 
 
@@ -49,7 +52,12 @@ const WIDE_VALUE := 340.0  # 열림 줄 값 단추는 '출시판처럼 (안 삼)
 
 
 func row_count() -> int:
-	return FIXED + TestToggles.items().size()
+	return FIXED + _worn() + TestToggles.items().size()
+
+
+## 대장 바로 판에서만 한 줄 더: 입은 패 보기 (RushWorn, 줄 번호 FIXED)
+func _worn() -> int:
+	return 1 if RushWorn.available() else 0
 
 
 func row_rect(i: int) -> Rect2:
@@ -78,7 +86,9 @@ func label_of(i: int) -> String:
 		return "열림"
 	if i == 1:
 		return "옛 열림 기록 지우기"
-	return String(TestToggles.items()[i - FIXED].get("label", ""))
+	if _worn() == 1 and i == FIXED:
+		return "입은 패"
+	return String(TestToggles.items()[i - FIXED - _worn()].get("label", ""))
 
 
 func value_of(i: int) -> String:
@@ -86,7 +96,9 @@ func value_of(i: int) -> String:
 		return ReleaseLookMode.text()
 	if i == 1:
 		return "지움" if _cleared_legacy else "지우기"
-	var it: Dictionary = TestToggles.items()[i - FIXED]
+	if _worn() == 1 and i == FIXED:
+		return "보기"
+	var it: Dictionary = TestToggles.items()[i - FIXED - _worn()]
 	return TestToggles.value_text(it, TestToggles.chosen(it))
 
 
@@ -99,8 +111,11 @@ func press(i: int) -> void:
 		DifficultyUnlock.drop_whole_open()  # 옛 저장의 '전장 통째' 열림만 지우고 칸마다 연 것은 이긴 기록에서 다시 센다
 		GameSettings.save_settings()
 		_cleared_legacy = true
+	elif _worn() == 1 and i == FIXED:
+		if worn:
+			worn.open()  # 멈춤 화면 위에 입은 패 (누르면 닫음)
 	else:
-		TestToggles.cycle(TestToggles.items()[i - FIXED])
+		TestToggles.cycle(TestToggles.items()[i - FIXED - _worn()])
 	queue_redraw()
 
 
@@ -124,7 +139,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or (worn != null and worn.is_open()):
 		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch

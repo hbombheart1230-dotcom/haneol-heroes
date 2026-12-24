@@ -44,7 +44,7 @@ void fragment() {
 	float gone = smoothstep(k * 1.05 - 0.42, k * 1.05 - 0.02, puff * 0.6 + hair * 0.4);
 	float tone = smoothstep(0.3, 0.75, puff + 0.25 * (1.0 - e));
 	vec3 c = mix(dark_col.rgb, light_col.rgb, tone);
-	c = mix(c, moss_col.rgb, 0.55 * smoothstep(0.55, 0.75, vn(dir * 5.0 + s + 3.0)));
+	c = mix(c, moss_col.rgb, 0.35 * smoothstep(0.55, 0.75, vn(dir * 5.0 + s + 3.0)));
 	float a = body * gone * 0.94 * (1.0 - smoothstep(0.75, 1.0, k));
 	// 흙덩이와 이끼: 둘레에서 솟았다 무겁게 떨어진다
 	if (clods > 0.0) {

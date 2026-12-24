@@ -29,13 +29,26 @@ extends Resource
 ## 물결 (둥근 파문이 여기저기) 세기 · 개구리밥 많음.
 @export_range(0.0, 1.0) var ripples: float = 0.0
 @export_range(0.0, 1.0) var weeds: float = 0.0
+## 끝선 안쪽에 물감이 몰린 띠 · 결을 옆으로 늘이는 배(모래·연기) · 하늘빛 반사(맑은 물).
+@export_range(0.0, 1.0) var tide: float = 0.35
+@export var stretch: float = 1.0
+@export_range(0.0, 1.0) var sky: float = 0.0
+## 갈라진 금 세기 · 조각 크기(px) · 색 · 속이 달아오름(잉걸).
+@export_range(0.0, 1.0) var cracks: float = 0.0
+@export var crack_px: float = 60.0
+@export var crack: Color = Color(1, 1, 1)
+@export_range(0.0, 1.0) var glow: float = 0.0
+## 알갱이(눈·모래) · 잎 사이로 든 볕(그늘).
+@export_range(0.0, 1.0) var specks: float = 0.0
+@export_range(0.0, 1.0) var dapple: float = 0.0
 
 
 func material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PatchFloor.SHADER
-	for k: String in ["deep", "body", "light", "shine", "ink"]:
+	for k: String in ["deep", "body", "light", "shine", "ink", "crack"]:
 		m.set_shader_parameter(k + "_col", get(k))
-	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:
+	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds",
+			"tide", "stretch", "sky", "cracks", "crack_px", "glow", "specks", "dapple"]:
 		m.set_shader_parameter(k, get(k))
 	return m

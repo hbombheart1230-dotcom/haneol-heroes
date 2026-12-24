@@ -1,6 +1,6 @@
 extends SceneTree
-## 바닥 장판 칸 그림 (27): 진짜 전장 바닥 위에 재질마다 두 장씩 겹쳐 깔고, 영웅이 밟고 걷는다. 퍼짐 · 밟음 · 마름 세 칸.
-## godot --path . --resolution 810x1440 --fixed-fps 60 -s res://tools/shots/patch_board.gd -- <out 폴더> <전장 id> <영웅 id> <장판+장판…(data/enemies/patch/)>
+## 바닥 장판 칸 그림 (27): 진짜 전장 바닥 위에 재질마다 두 장씩 겹쳐 깔고 이름을 단다. 퍼짐 · 깔린 동안 · 밟음 · 마름 네 장.
+## godot --path . --resolution 1080x1440 --fixed-fps 60 -s res://tools/shots/patch_board.gd -- <out 폴더> <전장 id> <영웅 id> <줄에 몇 칸> <이름=장판 길…(data/enemies/ 아래, 장판 또는 장판을 까는 공격)>
 
 
 func _initialize() -> void:
@@ -22,24 +22,41 @@ func _run() -> void:
 		e.queue_free()
 	var p := main.get_node("Player") as Player
 	p.grant_invulnerability(99.0)
-	var home := p.global_position
-	var names := a[3].split("+")
-	for i in names.size():
-		var d := (load("res://data/enemies/patch/%s.tres" % names[i]) as GroundPatchData).duplicate() as GroundPatchData
-		d.duration = 3.0
-		d.cap = 9
-		d.hurt_frac = 0.0
-		var at := home + Vector2(-125 if i % 2 == 0 else 125, -215 if i < 2 else 95)
-		GroundPatch.lay(sp, d, at + Vector2(-22, -45), p, self)
-		GroundPatch.lay(sp, d, at + Vector2(28, 45), p, self)
 	for c in main.get_children():
 		if c is CanvasLayer:
-			(c as CanvasLayer).visible = false  # 바닥만 보이게 (물결 제목 띠)
-	for f in 175:
-		p.global_position = home + Vector2(-125.0 + 250.0 * clampf((f - 20) / 90.0, 0.0, 1.0), 95.0)
+			(c as CanvasLayer).visible = false  # 바닥만 보이게
+	var cols := int(a[3])
+	var rows := ceili((a.size() - 4) / float(cols))
+	var step := Vector2(300, 320)
+	for cam in main.find_children("*", "Camera2D", true, false):
+		var c := cam as Camera2D
+		var view := root.get_visible_rect().size
+		c.zoom = Vector2.ONE * minf(view.x / (step.x * cols + 20.0), view.y / (step.y * rows + 60.0))
+	var home := p.global_position
+	for i in a.size() - 4:
+		var kv := a[4 + i].split("=")
+		var r := load("res://data/enemies/%s.tres" % kv[1])
+		var d := ((r as EnemyAttackData).patch if r is EnemyAttackData else r as GroundPatchData).duplicate() as GroundPatchData
+		d.duration = 3.0
+		d.cap = 99
+		d.hurt_frac = 0.0
+		var at := home + (Vector2(i % cols, i / cols) - Vector2(cols - 1, rows - 1) * 0.5) * step
+		var k := 100.0 / d.radius
+		d.radius *= k  # 판에서 견주기 쉽게 같은 크기로
+		GroundPatch.lay(sp, d, at + Vector2(-28, -42), p, self)
+		GroundPatch.lay(sp, d, at + Vector2(30, 42), p, self)
+		var l := Label.new()
+		l.text = kv[0]
+		l.add_theme_font_size_override("font_size", 26)
+		l.add_theme_color_override("font_color", Color(0.12, 0.08, 0.05))
+		l.position = at + Vector2(-140, 108)
+		l.z_index = 50
+		sp.add_child(l)
+	for f in 178:
+		p.global_position = home + Vector2(-60.0 + 120.0 * clampf((f - 20) / 90.0, 0.0, 1.0), 0)
 		p.velocity = Vector2(120, 0)
 		await process_frame
-		if f in [7, 60, 104, 162]:
+		if f in [7, 66, 104, 160]:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/p_%03d.png" % [a[0], f])
 	quit()

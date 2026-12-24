@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PatchLookData" format=3]
 
-; 늪 (오이당 둘레, 느려지는 자리): 몸을 따라다니는 아주 옅은 진흙.
+; 늪 (오이당 둘레, 느려지는 자리): 몸을 따라다니는 옅은 진흙.
 [ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
 
 [resource]
@@ -13,6 +13,7 @@ ink = Color(0.14, 0.13, 0.07, 1)
 cover = 0.42
 ragged = 0.06
 bleed = 60.0
+line = 0.35
 grain_px = 150.0
 flow = 0.08
 grain = 0.7
@@ -20,4 +21,3 @@ gloss = 0.25
 sticky = 0.4
 bubbles = 0.05
 bubble_px = 9.0
-line = 0.22
