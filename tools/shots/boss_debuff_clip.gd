@@ -42,6 +42,8 @@ func _run() -> void:
 	for d in e.attack.patterns:
 		if d.debuff:
 			hit = d
+	if hit == null:  # 광폭 새 기술에 든 디버프 (29)
+		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
 	if a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
 	for hand in a[4].split("-", false):

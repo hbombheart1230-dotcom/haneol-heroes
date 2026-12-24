@@ -1588,6 +1588,14 @@ msgstr "Ground freeze"
 msgid "얼음 밖으로!"
 msgstr "Off the ice!"
 
+#: data/enemies/frenzy_skill/galohan.tres
+msgid "올가미 끌고 달리기"
+msgstr "Lasso Drag Run"
+
+#: data/enemies/frenzy_skill/galohan.tres
+msgid "반대로 내달아라!"
+msgstr "Dash the other way!"
+
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard veil"

@@ -10,7 +10,8 @@ extends Resource
 ## BLIND 앞이 좁아짐 (Whiteout): 화면 가장자리부터 하얘지고 영웅 둘레만 또렷하다. 바람을 등지면 넓어진다. 맞지 않아도 온다.
 ## GRASS 독풀 (VenomGrass): 풀 포기가 번져 설 자리가 준다. 서 있으면 조금씩 닳고, 평타·기술로 베면 사라진다. 맞지 않아도 돋는다.
 ## FLING 튕겨 날림 (BossFling): 대장 반대쪽으로 멀리 날아간다. 날아가는 동안 내달으면 바로 서고 대장이 비틀거린다 (break_reel).
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
+## DRAG 끌고 달림 (BossDragRun): 줄에 걸린 채 달리는 대장에게 끌려간다. 걷기·공격은 되고, 대장 반대로 내달으면 끊기며 대장이 비틀거린다.
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -32,6 +33,17 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])
 @export var walk_mult: float = 0.5
 @export var break_reel: float = 1.2
+@export_group("끌고 달림 (DRAG, pull_px = 대장이 달리는 거리 · walk_mult · break_reel도 씀)")
+## 줄 길이 · 여기서 더 늘어날 수 있는 길이 (px) · 다 늘어났을 때 대장 빠르기 배.
+@export var rope_px: float = 200.0
+@export var stretch_px: float = 90.0
+@export var strain_slow: float = 0.55
+## 늘어난 px마다 더 당기는 빠르기 (1/초) · 대장이 다 빨라지는 시간(초) · 끌리는 몸 기울기(도, 그림만).
+@export var reel_in: float = 2.5
+@export var ride_rise: float = 0.25
+@export var drag_tilt: float = 16.0
+## 내닫는 쪽과 대장 반대쪽의 내적이 이 이상이면 끊긴다 (0 = 반대쪽 반원).
+@export var break_dot: float = 0.2
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16
