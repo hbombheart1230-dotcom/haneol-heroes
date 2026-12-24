@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 signal dash_started(direction: Vector2)
 signal dash_ended
+## 칸이 비어 내닫기가 안 나갔다 (튕긴 쪽, DashEmptyCue가 그림·소리로 알린다). 판정엔 닿지 않는다.
+signal dash_blocked(direction: Vector2)
 ## 적 공격을 대시로 피했을 때 (회피 반격의 시작점).
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).

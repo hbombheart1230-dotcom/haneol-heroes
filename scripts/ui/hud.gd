@@ -93,7 +93,7 @@ func _status_key() -> Array:
 
 func _controls_key() -> Array:
 	var sc := controller.skill_caster if controller else null
-	return [player.dash.charges if player and player.dash else 0, sc.preview_slot() if sc else -1,
+	return [player.dash.charges if player and player.dash else 0, roundi(player.dash.empty_gate.pulse() * 20.0) if player and player.dash else 0, sc.preview_slot() if sc else -1,
 		controller.skill_button_enabled if controller else false, _playing()]
 
 
@@ -117,7 +117,7 @@ func _badge_busy() -> bool:
 
 func _controls_busy() -> bool:
 	var sc := controller.skill_caster if controller else null
-	return _always_busy() or (sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING)))
+	return _always_busy() or (player != null and player.dash != null and player.dash.empty_gate.pulse() > 0.0) or (sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING)))
 
 
 func _waves_busy() -> bool:
@@ -289,15 +289,19 @@ func _draw_dash_pips(cv: CanvasItem) -> void:
 	var d := player.dash
 	var st := InkUiStyle.default()
 	var origin := Vector2(48, size.y - 64)
+	var cue := d.empty_gate.pulse()  # 칸이 비어 튕긴 순간: 빈 점들이 짧게 흔들리고 금빛이 돈다 (DashEmptyCueData)
+	var cd := DashEmptyCueData.get_default() if cue > 0.0 else null
 	for i in d.max_charges:
 		var c := origin + Vector2(i * 56, 0)
+		if cd and i >= d.charges:
+			c.x += sin((1.0 - cue) * TAU * cd.pip_shakes) * cd.pip_shake_px * cue
 		var r := st.pip_radius
 		if i < d.charges:
 			InkPaint.wash(cv, c, r * st.pip_fill_scale, st.pip_gold)
 			InkPaint.ring(cv, c, r, st.pip_ring)
 			cv.draw_arc(c, r * 0.9, 0.0, TAU, 24, Color(st.pip_gold, 0.9), 2.0)  # 찼다: 금 테두리가 한 바퀴 닫힘
 		else:
-			InkPaint.ring(cv, c, r, st.pip_empty)
+			InkPaint.ring(cv, c, r, st.pip_empty.lerp(st.pip_gold, cd.pip_glow * cue) if cd else st.pip_empty)
 			if i == d.charges:
 				cv.draw_arc(c, r * 0.9, -PI / 2, -PI / 2 + TAU * d.get_recharge_ratio(), 24, Color(st.pip_gold, 0.85), 4.0)
 	var sc := player.get_node_or_null("SkillCaster") as SkillCaster
