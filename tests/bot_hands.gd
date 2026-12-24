@@ -79,6 +79,8 @@ static func _load() -> Dictionary:
 		OVER.append("dash_at=" + t)
 	if ANS_READER:
 		OVER.append("ans_react=reader")
+	if BotHints.FULL:
+		OVER.append("guide=full")
 	if BotRingLeave.OLD:
 		OVER.append("ring=old")
 	var a := OS.get_environment("HH_BOT_ANSWER")
@@ -141,6 +143,7 @@ static func bind(bot: BossSim) -> bool:
 	BotHeal.reset()
 	BotHealLog.reset()
 	BotHints.reset()
+	BotFloorOut.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()

@@ -76,6 +76,15 @@ func test_hints_judge_and_policy_table() -> void:
 						assert_dict(BotHints.ask(level, id, met, held, 0.75)).is_equal(BotHints.table_ask(level, id, met, held, 0.75))
 
 
+func test_floor_way_out_is_the_nearest_dry_walkable_spot() -> void:
+	var pool := func(q: Vector2) -> bool: return q.length() <= 100.0
+	var any := func(_q: Vector2) -> bool: return true
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, any).distance_to(Vector2(70, 0))).is_less_equal(60.0)
+	assert_vector(BotFloorOut.way_out(Vector2.ZERO, func(_q: Vector2) -> bool: return true, any)).is_equal(Vector2.INF)
+	var left := func(q: Vector2) -> bool: return q.x < 0.0
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, left).x).is_less(0.0)
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")
