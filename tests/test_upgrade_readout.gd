@@ -29,6 +29,7 @@ func _up(b: RunBuild, id: StringName) -> UpgradeDef:
 	return null
 
 
+## 왜 size_for인가 (12-25): 화면 글(UpgradeEffect.real)은 기술마다 정한 growth_size를 쓴다 (칼바람 0.88→1.03 …). 공통 size_at로 셈하면 시험 식이 화면 글과 달라진다.
 func test_values_follow_data_and_current_build() -> void:
 	var b := _build("yi_sun_sin")
 	var g := SkillGrowthData.get_default()
