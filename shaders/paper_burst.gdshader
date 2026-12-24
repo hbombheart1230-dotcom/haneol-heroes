@@ -13,7 +13,7 @@ uniform float near_px = 420.0;  // 가장 센 데의 반 너비 (영웅 둘레)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.05, 1.0);
 uniform vec4 lit : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
-const float CELL = 46.0;
+const float CELL = 64.0;
 
 float rnd(float n) {
 	return fract(sin(n * 12.9898 + seed * 78.233) * 43758.5453);
@@ -28,7 +28,7 @@ float sm(float a, float b, float x) {
 vec2 jet(float id, vec2 p, float side) {
 	float big = rnd(id + side * 31.0);
 	float off = id * CELL / near_px;
-	float power = mix(0.45, 1.0, exp(-off * off));
+	float power = mix(0.40, 1.0, exp(-off * off));
 	float fat = mix(4.0, 21.0, big * big) * power * 1.25;  // 끝에 뭉친 먹의 가장 큰 반지름
 	float reach = max(reach_px * power * (0.42 + 0.70 * big * sqrt(big)) - fat / 0.72, 8.0);
 	reach = min(reach, reach_px - fat / 0.72);
@@ -39,7 +39,7 @@ vec2 jet(float id, vec2 p, float side) {
 	float dry = sm(0.22, 0.85, age / life);
 	float k = clamp(p.y / max(head, 1.0), 0.0, 1.0);
 	float tear = texture(noise_tex, vec2(p.y * 0.016 + id * 0.17, id * 0.31 + seed + x * 0.004)).r;
-	float w = mix(40.0, 4.0, pow(k, 0.5)) * mix(0.55, 1.2, big) * power * (0.45 + 1.1 * tear);
+	float w = mix(44.0, 11.0, pow(k, 0.6)) * mix(0.55, 1.2, big) * power * (0.55 + 0.9 * tear);
 	float on = p.y < head ? 1.0 : 0.0;
 	float body = on * sm(w, w * 0.62, abs(x)) * sm(head * dry * 1.05 - 10.0, head * dry * 1.05 + 6.0, p.y);
 	float ball = fat * (0.6 + 0.4 * tear);  // 끝에 뭉친 먹 (가시가 아니라 튄 먹물)

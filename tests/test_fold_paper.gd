@@ -140,6 +140,7 @@ func test_paper_reads_the_floor_under_the_band() -> void:
 	m.position = Vector2(700, -300)
 	m.set_process(false)
 	m.set_physics_process(false)
+	m.struck = true  # 예고 그림은 이 시험과 무관 (껍데기 적이라 그릴 수 없다)
 	host.add_child(m)
 	var f := FoldPaper.attach(m)
 	f.set_process(false)
