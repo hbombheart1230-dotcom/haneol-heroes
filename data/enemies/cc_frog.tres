@@ -42,7 +42,7 @@ script = ExtResource("track")
 side_px = 45.0
 slide_speed = 420.0
 reach_px = 300.0
-breaks_brace = true
+brace_jolt = 0.11
 lock = 0.4
 
 [sub_resource type="Resource" id="Track_paw_r"]
@@ -50,7 +50,7 @@ script = ExtResource("track")
 side_px = -45.0
 slide_speed = 420.0
 reach_px = 300.0
-breaks_brace = true
+brace_jolt = 0.11
 lock = 0.4
 
 [sub_resource type="Resource" id="Track_spit"]
@@ -117,19 +117,22 @@ min_range = 220.0
 [sub_resource type="Resource" id="Fr_cone_c"]
 script = ExtResource("2_attack")
 kind = 0
-move_name = "앞발 후려치기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 280.0
-windup = 0.8
-radius = 130.0
-damage = 20
-cooldown = 1.6
-recovery = 0.9
-momentum_big = true
 bypass_cap = true
-hero_knock = 2
-track = SubResource("Track_paw_l")
+resource_name = "giant_leap"
+windup = 1.15
+radius = 170.0
+damage = 20
+recovery = 1.6
+cooldown = 1.6
+strike_sfx = &"e_heavy"
+leap = true
+leap_lock = 0.5
+leap_follow_speed = 340.0
+leap_land_vfx = ExtResource("land_mud")
+leap_shadow_grow = 0.45
 
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")
@@ -455,6 +458,9 @@ phase_anim = &"attack2"
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+intro_hold = 1.5
+transition_hold = 1.1
+summon_cue = 0.35
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("rd_trait")

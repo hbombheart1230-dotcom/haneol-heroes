@@ -19,5 +19,5 @@ extends Resource
 ## 영웅 한가운데가 아니라 옆으로 이만큼(px) 비켜 떨어진다: + = 적이 볼 때 왼쪽 (왼발), - = 오른쪽. 반지름보다 작게.
 @export var side_px: float = 0.0
 @export_group("맞으면")
-## 영웅 버티기(광개토 휘두르는 중)도 뚫고 hero_knock이 걸린다: 하던 공격이 끊긴다.
-@export var breaks_brace: bool = false
+## 영웅이 버텨서(광개토 휘두르는 중) hero_knock이 안 걸릴 때, 대신 이만큼(실제 초) 멈칫 + 묵직한 소리 — 안 밀리는 개성은 그대로. 0 = 없음.
+@export var brace_jolt: float = 0.0

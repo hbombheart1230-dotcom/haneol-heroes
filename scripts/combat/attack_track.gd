@@ -69,6 +69,12 @@ static func flashing(a: EnemyAttack) -> bool:
 	return a.has_meta(LOCKED) and a.age - float(a.get_meta(LOCKED)) < FLASH
 
 
-## 이 공격은 영웅 버티기를 뚫는다 (HeroKnockRun).
-static func breaks_brace(d: EnemyAttackData) -> bool:
-	return d != null and d.track != null and d.track.breaks_brace
+## 버틴 영웅이 맞았다: 밀리지는 않고 멈칫 + 소리 (HeroKnockRun). 멈춤 끈 쪽(시뮬·도우미)은 안 멈춘다.
+static func brace_jolt(d: EnemyAttackData, p: Player) -> void:
+	if d == null or d.track == null or d.track.brace_jolt <= 0.0 or d.hero_knock == HeroKnockData.Knock.AUTO:
+		return
+	var tree := p.get_tree() if p.is_inside_tree() else null
+	if tree and SkillCaster.hit_stop_on_for(tree, p):
+		GameTime.stop_world(tree, d.track.brace_jolt, HeroKnockData.get_default().stop_scale, 0.0, true, 0.0, &"hero_brace")
+	if Feedback.instance:
+		Feedback.instance.play(&"thud")

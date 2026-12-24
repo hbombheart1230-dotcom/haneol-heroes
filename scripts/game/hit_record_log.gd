@@ -30,6 +30,7 @@ var _pending: Array = []
 var _hits := 0
 ## 우두머리마다 필살 답 기억 (HitRecordAnswer.step).
 var _answer_st := {}
+var _heal: HitRecordHeal
 
 
 static func enabled() -> bool:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
 	p.dash_started.connect(_on_dash)
+	_heal = HitRecordHeal.new(_main, p, _on_heal)
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster
 	if caster:
 		caster.skill_cast.connect(_on_skill_cast)
@@ -69,6 +71,7 @@ func _process(delta: float) -> void:
 	now += delta
 	record.tick(_enemies(), _main.player, view_rect(), now)
 	_poll_answers()
+	_heal.poll()
 
 
 func _enemies() -> Array:
@@ -130,6 +133,13 @@ func _poll_answers() -> void:
 		var evs := HitRecordAnswer.step(_answer_st.get_or_add(e.get_instance_id(), {}), HitRecordAnswer.snap_of(e), EnemyAttack.now_sec())
 		for ev: Dictionary in evs:
 			_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.answer_row(p, now, _wave(), lv, ev))
+
+
+## 회복·막기 줄 (HitRecordHeal, 12-24).
+func _on_heal(row: Dictionary) -> void:
+	_add_event(func(p: Player, lv: int) -> Dictionary:
+		row.merge({"t": now, "wave": _wave(), "lv": lv, "hero": String(p.hero.id) if p.hero else "-"})
+		return row)
 
 
 func _on_card(u: UpgradeDef, major: bool) -> void:

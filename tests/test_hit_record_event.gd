@@ -170,3 +170,44 @@ func test_answer_row_columns() -> void:
 	assert_str(_col(l, "enemy")).is_equal("waki")
 	assert_str(_col(l, "kind")).is_equal("ok")
 	assert_str(_col(l, "wind")).is_equal("2.50")
+
+
+## 회복·막기 줄 (12-24): 어디서 찼는지 가르고, 진짜 판에서 되찾기·탕약·그 밖과 막기가 한 줄씩 적힌다.
+func test_heal_source_names() -> void:
+	assert_str(HitRecordHeal.source(true, true, false, false)).is_equal("rally")
+	assert_str(HitRecordHeal.source(false, true, false, true)).is_equal("potion")
+	assert_str(HitRecordHeal.source(false, false, true, false)).is_equal("plum")
+	assert_str(HitRecordHeal.source(false, false, false, true)).is_equal("level")
+	assert_str(HitRecordHeal.source(false, false, false, false)).is_equal("other")
+
+
+func test_real_run_logs_heal_and_guard() -> void:
+	HitRecordLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("HitRecordLog") as HitRecordLog
+	assert_object(log).is_not_null()
+	if main.waiting_pick:
+		main.begin_run()
+	for i in 5:
+		await get_tree().physics_frame
+	var p: Player = main.player
+	PlayerGuard.add_bonus(p, 2)
+	await get_tree().process_frame
+	var n0 := log.lines.size()
+	p.health.current = 10
+	p.health.heal(7)
+	main.breakables.potion_taken.emit(Vector2.ZERO, 7)
+	PlayerGuard.block(p)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var rows := Array(log.lines.slice(n0)).filter(func(l: String) -> bool: return _col(l, "row") in ["heal", "guard"])
+	assert_int(rows.size()).is_equal(2)
+	for l: String in rows:
+		if _col(l, "row") == "heal":
+			assert_str(_col(l, "tag")).is_equal("potion")
+			assert_str(_col(l, "dmg")).is_equal("7")
+		else:
+			assert_str(_col(l, "tag")).starts_with("left_")
+	main.queue_free()

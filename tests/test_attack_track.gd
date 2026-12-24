@@ -111,6 +111,7 @@ func test_paws_land_left_then_right_and_never_miss_a_standing_hero() -> void:
 	var left := _named(OIDANG, "앞발 후려치기")
 	var hero := Vector2(0, 150)
 	var spots: Array[Vector2] = []
+	assert_bool(left.follow_up.follow_up.leap).is_true()  # 셋째는 배로 덮치기 (뛰기)
 	for d: EnemyAttackData in [left, left.follow_up]:
 		assert_int(d.kind).is_equal(EnemyAttackData.Kind.SLAM)
 		assert_float(absf(d.track.side_px)).is_less(d.radius)
@@ -132,3 +133,16 @@ func test_both_bosses_give_time_after_lock_and_use_no_fans() -> void:
 					assert_float(d.track.lock).is_greater_equal(0.4)
 					assert_float(d.windup).is_greater(d.track.lock + 0.2)
 				d = d.follow_up
+
+
+## 이어치기 규칙 (메인 12-24): 맞으면 거기서 끝, 타 사이 0.5초 이상, 끝까지 피하면 큰 빈틈.
+func test_combos_end_on_hit_and_open_up_when_dodged() -> void:
+	for d: EnemyAttackData in [_named(OSHIWAKE, "칼 베기"), _named(OIDANG, "앞발 후려치기")]:
+		var n := 1
+		while d.follow_up:
+			assert_bool(d.follow_if_evaded).is_true()
+			assert_float(maxf(d.follow_gap, d.miss_recovery) + d.follow_up.windup).is_greater_equal(0.5)
+			d = d.follow_up
+			n += 1
+		assert_int(n).is_equal(3)
+		assert_float(maxf(d.recovery, d.miss_recovery)).is_greater_equal(1.5)

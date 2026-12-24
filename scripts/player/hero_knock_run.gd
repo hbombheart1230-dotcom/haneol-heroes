@@ -13,7 +13,9 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 		data = HeroKnockData.get_default()
 	if p == null or p.is_dead() or p.health == null:
 		return false
-	if p.cc_guard.active() or (p.swing_braced() and not AttackTrack.breaks_brace(d)):  # 제어 뒤 버팀 중·광개토 버티기는 날지 않는다 (큰 한 방 밀림 규칙 그대로, 독립 검토)
+	if p.swing_braced():
+		AttackTrack.brace_jolt(d, p)
+	if p.cc_guard.active() or p.swing_braced():  # 제어 뒤 버팀 중·광개토 버티기는 날지 않는다 (큰 한 방 밀림 규칙 그대로, 독립 검토)
 		return false
 	var k := data.knock_for(d, e.data != null and e.data.is_boss, e.attack.is_big_hit())
 	if k == HeroKnockData.Knock.NONE:
