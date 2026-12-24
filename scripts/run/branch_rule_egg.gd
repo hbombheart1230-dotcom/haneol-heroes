@@ -36,7 +36,7 @@ const LAID := &"egg_laid"
 @export var second_share: float = 0.5
 @export var second_delay: float = 0.4
 ## 매화를 낸 뒤 큰 나비가 내리꽂기까지 (그 사이 벌레가 날아오른다: on_launch는 바로, on_slam·피해·boost는 이 뒤). 적이 그사이 쓰러지면 피해도 on_slam도 없다.
-@export var slam_delay: float = 0.4
+@export var slam_delay: float = 0.42
 ## 한 방 상한 (그 판 적의 실제 최대 체력 몫, 첫·둘째 나비 합쳐): 대장 / 중장·정예.
 @export var cap_boss: float = 0.12
 @export var cap_mid: float = 0.30
