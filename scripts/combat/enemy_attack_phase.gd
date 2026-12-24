@@ -70,7 +70,7 @@ const STALE_CHAIN := 1.0
 static func _drop_stale_chain(a: EnemyAttack) -> void:
 	if a._chained and not a.is_shoot() and a.since_strike() > a._recover_total + STALE_CHAIN:
 		a._chained = false
-		a.data = ChainRestart.next(a, a._last_dist)
+		AttackSwap.restore(a, ChainRestart.next(a, a._last_dist))
 
 
 ## 겨눌 자리·방향·걸어 들어갈 거리 (예고 길이 w로 앞질러 조준).

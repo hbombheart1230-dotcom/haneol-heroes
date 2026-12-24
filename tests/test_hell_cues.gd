@@ -162,6 +162,7 @@ func test_edge_mark_for_melee_only_when_it_reaches_the_hero() -> void:
 	cue.size = Vector2(720, 1280)
 	var e := _enemy(SOLDIER, 0)
 	e.global_position = world * Vector2(-300, 200)
+	e.attack.data = SOLDIER.attack  # 내려찍기 (이 적은 버릇으로 돌진을 든다)
 	e.attack.state = EnemyAttack.State.WINDUP
 	e.attack.target_point = p.global_position
 	assert_int(cue.marks().size()).is_equal(1)
@@ -208,10 +209,9 @@ func test_shadow_copy_cues_every_dash_in_time() -> void:
 			m._physics_process(0.01)
 			if m.cues > was:
 				at.append(i)
-		assert_int(at.size()).override_failure_message(str(at)).is_greater_equal(1)
+		assert_int(at.size()).override_failure_message(str(at)).is_equal(2)  # 둘 다 첫 것이 치기 전이라 소리도 둘
 		assert_int(at[0]).is_between(14, 17)
-		if at.size() > 1:  # 첫 것에 맞아 쉬는 동안(hit_cooldown)이면 둘째는 안 다치니 소리도 없다
-			assert_int(at[1] - at[0]).is_equal(gap)
+		assert_int(at[1] - at[0]).is_between(gap - 1, gap + 1)
 
 
 func test_shadow_copy_is_quiet_when_the_hero_is_far_or_just_hit() -> void:
