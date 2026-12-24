@@ -92,7 +92,8 @@ static var stage_line_mult: float = 1.0
 @export_range(0.0, 1.0) var big_gap_mult: float = 0.1
 ## 주인 테: 붉은 예고 테 바깥에 등급 색 붓 띠 (정예 보라·중간 우두머리 짙은 먹흰빛) — 누구 공격인지.
 ## 빨강(예고)·금빛(무력화·반격, 우두머리 틀 규칙) 아닌 색만. 옥색은 한산 갑판에 묻혀 뺌 (12-10 gif). 한지 밑획 바깥 가장자리에 (어두운 바닥 위).
-@export var elite_rim: Color = Color(0.72, 0.52, 1.0)
+## 12-24: 정예 보라 → 한지빛 (보라는 사임당 몫, 메인). 중간 우두머리와는 굵기·먹 선으로 가른다.
+@export var elite_rim: Color = Color(0.97, 0.93, 0.84)
 @export var mid_rim: Color = Color(0.98, 0.97, 0.93)
 @export var owner_rim_width: float = 10.0
 ## 원·고리 예고 세로 눌림 (1 = 둥글게). 맞는 판정(EnemyAttackHit)은 둥근 원이라 1이면 그림 경계 = 판정 경계 (12-22 "바닥 예고와 효과가 안 맞음" 고침 가). 기본 0.6 = 지금.

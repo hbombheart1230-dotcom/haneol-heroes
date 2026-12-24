@@ -153,7 +153,7 @@ func test_army_deep_row_uses_light_edge() -> void:
 		var r := load(p) as VfxRamp
 		assert_object(r.deep_lit).override_failure_message(p).is_not_null()
 		assert_float(r.deep_lit.sample(1.0).v).override_failure_message(p).is_greater(0.85)  # 밝은 끝
-		assert_float(r.deep_lit.sample(0.0).v).override_failure_message(p).is_less(0.1)  # 몸은 먹 그대로
+		assert_float(r.deep_lit.sample(0.0).v).override_failure_message(p).is_less(0.1)  # 가장 어두운 끝만 먹 (얇은 테)
 	var lit_top := VfxRamp.atlas().get_image().get_pixel(VfxRamp.ATLAS_W - 1, row)
 	assert_float(lit_top.v).is_greater(0.85)
 
@@ -178,3 +178,18 @@ func test_lit_edge_and_underglow_are_not_gold() -> void:
 		for c in cols:
 			var warm_gold := c.v > 0.45 and c.s > 0.12 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
 			assert_bool(warm_gold).override_failure_message("%s %s h=%.0f s=%.2f" % [p, c, c.h * 360.0, c.s]).is_false()
+
+
+## 12-24 (메인, 사용자 12-23 "다 너무 시커멓지 않니" · "먹은 얇은 테 5분의 1"): 12-16의 "몸은 먹 그대로"를 바꾼다.
+## 군대 색 띠는 가장 어두운 끝(0~0.08)만 먹이고 그 위는 바로 그 군대의 짙은 색 — 정예·중장 공용 기술 그림이 검은 도장으로 보이던 것.
+func test_army_ramps_keep_ink_to_a_thin_edge() -> void:
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres", "res://data/vfx/ramp/army_garden.tres"]:
+		var r := load(p) as VfxRamp
+		for g: Gradient in [r.gradient, r.deep, r.deep_lit]:
+			if g == null:
+				continue
+			assert_float(g.sample(0.0).v).override_failure_message(p).is_less(0.1)
+			var c := g.sample(0.1)
+			assert_float(c.v).override_failure_message(p).is_greater(0.18)  # 먹이 아니라 짙은 색
+			assert_float(c.s).override_failure_message(p).is_greater(0.3)
+
