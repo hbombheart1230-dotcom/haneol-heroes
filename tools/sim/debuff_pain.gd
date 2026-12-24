@@ -8,6 +8,7 @@ const BOSS := {
 	"galohan": ["manchuria_395", "gwanggaeto"], "oshiwake": ["silla_relief_400", "gwanggaeto"], "soda": ["tsushima_1419", "sejong"],
 	"galdahap": ["gyeongbokgung_1433", "sejong"], "mukpo": ["mukpodo_garden", "shin_saimdang"], "shimazu": ["noryang_1598", "yi_sun_sin"]}
 const TRIES := 12
+var _list: DifficultyList  # 쥐고 있어야 all_open이 안 풀린다 (놓으면 다음 load가 새로 읽어 어려움·지옥이 닫힘)
 const MODES: Array[StringName] = [&"normal", &"hard", &"hell"]
 
 
@@ -23,7 +24,8 @@ func _run() -> void:
 		quit(1)
 		return
 	GameSettings.settings_path = GameSettings.test_path()
-	DifficultyList.get_default().all_open = true
+	_list = DifficultyList.get_default()
+	_list.all_open = true
 	for mode in 3:
 		GameSettings.difficulty_id = MODES[mode]
 		SkillGrowthData.mode = mode
@@ -39,6 +41,10 @@ func _run() -> void:
 		for i in 300:
 			p.health.current = p.health.max
 			await process_frame
+		if e.difficulty_mode != mode:
+			print("PAINSUM %s 난이도가 안 걸림: 고른 %d 대장 %d" % [who, mode, e.difficulty_mode])
+			quit(1)
+			return
 		print("PAIN %s 난이도 %d (대장 %d) 영웅 체력 %d" % [who, mode, e.difficulty_mode, p.health.max])
 		var hit := _attack(e)
 		for hand: String in ["stand", "free"]:
@@ -135,6 +141,10 @@ func _try(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String, i: 
 	var caught := false
 	var struck := false
 	var tail := 0
+	var clock := EnemyAttack.now_sec()
+	var strikes := a.strikes
+	var near := 0  # 대장이 친 뒤 몇 틀 안인가
+	var was_on := false
 	var log := PackedStringArray()
 	for f in 720:
 		_clean(main, e)
@@ -143,21 +153,26 @@ func _try(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String, i: 
 		var fl := BossDebuff.floor_of(e)
 		var on := run != null or (fl != null and (fl.covers(p.global_position) or fl is Whiteout))
 		struck = struck or a.last_struck == d and a.state != EnemyAttack.State.WINDUP
+		var now := EnemyAttack.now_sec()  # 싸움 시계: 맞는 순간의 멈춤은 안 센다
+		near = 3 if a.strikes != strikes or (was_on and run == null) else near - 1
+		strikes = a.strikes
+		was_on = run != null
 		if on:
 			caught = true
-			held += 1.0 / 60.0
+			held += now - clock
 			if hand == "free" and held > 0.4:
 				_escape(e, p, run, fl)
 		else:
 			p.set_move_input(Vector2.ZERO)
+		clock = now
 		var lost := hp - p.health.current
 		hp = p.health.current
 		if lost > 0:
 			var by := a.last_struck
-			var mine := by == d or by == d.follow_up or by == null
+			var mine := near > 0 and (by == d or by == d.follow_up)  # 전장의 불바닥 등은 빼고
 			own += float(lost) / p.health.max if mine else 0.0
 			other += 0.0 if mine else float(lost) / p.health.max
-			log.append("%.2f초 -%d %s" % [f / 60.0, lost, "own" if mine else by.move_name])
+			log.append("%.2f초 -%d %s" % [f / 60.0, lost, "own" if mine else ("바닥" if near <= 0 else by.move_name)])
 		var chain := a.is_chaining() or (a.is_chain_hit() and a.state == EnemyAttack.State.WINDUP)
 		tail = tail + 1 if struck and not on and not chain else 0
 		if tail > 20:

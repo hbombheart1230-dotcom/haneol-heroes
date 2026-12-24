@@ -51,6 +51,7 @@ func test_rules_of_the_three() -> void:
 	for path: String in [GAL, MUK, SHI]:
 		var x := (load(path) as EnemyData).boss_feel.frenzy_skill.trade_in
 		assert_float(x.windup).is_greater_equal(0.9)
+		assert_float(x.frame_hp_frac).is_between(0.04, 0.08)  # 빠져나오면 8% 안 (메인 12-24)
 		assert_float(x.debuff.seconds[0]).is_less_equal(2.8)
 		assert_float(x.debuff.hell_follow.windup).is_greater_equal(0.9)
 		assert_bool(x.debuff.follow_shown).is_true()
