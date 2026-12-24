@@ -4,6 +4,7 @@ shader_type canvas_item;
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform float t = 0.0;
+uniform float smoke = 0.0;         // 1 = 화약 연기: 바람결 대신 뭉게뭉게, 눈발 없음
 uniform vec2 mid = vec2(0.0);      // 화면 가운데 (바닥 자리)
 uniform vec2 wind = vec2(0.0, 1.0);
 uniform float open_k = 0.0;        // 0 아직 없음 → 1 다 덮음
@@ -31,6 +32,11 @@ void fragment() {
 	vec2 q = vec2(dot(w, wind), dot(w, vec2(-wind.y, wind.x)));  // x = 바람 따라
 	float big = tile(vec2(q.x / 1300.0 - t * 0.42, q.y / 420.0) + seed);
 	float hair = tile(vec2(q.x / 900.0 - t * 1.15, q.y / 95.0) + seed * 2.3);
+	if (smoke > 0.5) { // 둥글게 말려 오르는 연기: 큰 결이 작은 결을 비튼다
+		big = tile(w / 640.0 + vec2(t * 0.018, t * 0.05) + seed);
+		vec2 curl = (vec2(big, tile(w.yx / 700.0 - vec2(t * 0.03, 0.0) + seed * 3.1)) - 0.5) * 0.42;
+		hair = tile(w / 330.0 + curl + vec2(-t * 0.03, t * 0.09));
+	}
 	float rough = (big - 0.5) * 150.0;
 	float v = veil(w, hero, 150.0, rough * 0.7);
 	v *= veil(w, boss, 90.0, rough * 0.4);
@@ -46,7 +52,7 @@ void fragment() {
 	vec2 id = floor(c);
 	float h = hash(id);
 	vec2 f = fract(c) - 0.5;
-	float flake = (1.0 - smoothstep(0.04, 0.11, abs(f.y - (h - 0.5) * 0.6))) * smoothstep(0.42, 0.0, abs(f.x)) * step(0.80, h);
+	float flake = (1.0 - smoothstep(0.04, 0.11, abs(f.y - (h - 0.5) * 0.6))) * smoothstep(0.42, 0.0, abs(f.x)) * step(0.80, h) * (1.0 - smoke);
 	o = over(o, hot_col.rgb, flake * open_k * mix(0.35, 0.9, v));
 	COLOR = o;
 }
