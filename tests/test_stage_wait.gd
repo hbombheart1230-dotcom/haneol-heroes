@@ -162,7 +162,9 @@ func test_unreadable_stage_goes_back_to_the_list() -> void:
 	var m := await _main([&"hansan_1592"])
 	_read_behind(m, &"hansan_1592")
 	m.stage_select.press(0)
-	for i in 20:
+	for i in 600:
+		if m.stage_select.notice != "":
+			break
 		await get_tree().process_frame
 	_assert_list(m)
 	assert_str(m.stage_select.notice).is_not_empty()

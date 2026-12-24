@@ -11,19 +11,23 @@ static var _held: StageTheme
 static var _asked := {}  # 뒤에서 읽는 중인 경로
 
 
-## 카드면 그 진짜 전장 (없으면 그 자리에서 읽는다), 이미 진짜면 그대로.
+## 카드면 그 진짜 전장 (없으면 그 자리에서 읽는다), 이미 진짜면 그대로. 뒤 읽기가 실패했으면 그 자리에서 한 번 더 읽고,
+## 그래도 못 읽으면 null (StartFlow가 전장 목록으로 돌린다).
 static func full(st: StageTheme) -> StageTheme:
 	if not (st is StageCard):
 		return st
 	var path := (st as StageCard).full_path
 	if _held and _held.resource_path == path:
 		return _held
+	var got: StageTheme = null
 	if _asked.has(path):
 		_asked.erase(path)
-		_held = ResourceLoader.load_threaded_get(path) as StageTheme
-	else:
-		_held = load(path) as StageTheme
-	return _held
+		got = ResourceLoader.load_threaded_get(path) as StageTheme
+	if got == null:
+		got = load(path) as StageTheme
+	if got:
+		_held = got
+	return got
 
 
 ## 판 장면이 막 떴을 때 깔아 둘 전장: 곧 판이면 그 전장, 고르기 화면이 먼저면 쥐고 있던 것 (화면 뒤라 안 보이니 새로 읽지 않는다).
@@ -50,9 +54,11 @@ static func request(st: StageTheme) -> void:
 		_asked[path] = true
 
 
-## 고른 전장이 다 읽힐 때까지 틀을 넘기며 기다린다 (이미 있으면 바로 돌아온다). 미리 읽다가 안 쓰게 된 것도 받아서 놓는다.
+## 고른 전장이 다 읽힐 때까지 틀을 넘기며 기다린다 (읽는 것이 없으면 바로 돌아오고, 있으면 적어도 한 틀: 기다림 화면이 그려진다). 미리 읽다가 안 쓰게 된 것도 받아서 놓는다.
 static func arrive(tree: SceneTree, st: StageTheme) -> void:
 	request(st)
+	if busy():
+		await tree.process_frame
 	while _asked.keys().any(func(p: String) -> bool: return ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
 		await tree.process_frame
 	full(st)
