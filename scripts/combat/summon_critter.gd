@@ -1,7 +1,6 @@
 class_name SummonCritter
 extends Node2D
-## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다
-## (lifetime은 물 적이 없을 때의 안전 상한).
+## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다 (lifetime은 물 적이 없을 때의 안전 상한).
 ## 그림 속 생물처럼 먹선으로 그린다 (나비·방아깨비).
 
 enum Kind { BUTTERFLY, GRASSHOPPER }
@@ -20,8 +19,7 @@ var flinch: int = 0
 var seek_radius: float = 520.0
 var touch_radius: float = 34.0
 var color: Color = Color(0.85, 0.4, 0.55)
-## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나
-## 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
+## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
 

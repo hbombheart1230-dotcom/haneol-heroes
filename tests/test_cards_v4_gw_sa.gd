@@ -301,6 +301,9 @@ func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 		c.set_physics_process(false)
 		c.global_position = boss.global_position
 		c.target = boss
+	CritterPile._stack_at = -1000
+	CritterPile.note_stack(player)  # 문턱을 넘으면 머리 위 나비
+	assert_int(HeadMark.pick(HeadMark.of(boss)._until, EnemyAttack.now_sec())).is_equal(HeadMark.Kind.BUGS)
 	ctx.skill = rb.hero.kit.counter
 	var dmg := CritterPile.slam(ctx, 5)
 	assert_int(dmg).is_greater(0)

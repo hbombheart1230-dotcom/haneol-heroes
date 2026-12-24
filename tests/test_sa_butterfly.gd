@@ -125,7 +125,7 @@ func test_warm_draws_all_three_shaders() -> void:
 func test_stack_news_needs_saimdang() -> void:
 	var was := CritterPile.on_stack
 	var heard := []
-	CritterPile.on_stack = func(e: Enemy, n: int) -> void: heard.append([e, n])
+	CritterPile.on_stack = func(e: Enemy, n: int, _need: int) -> void: heard.append([e, n])
 	for id: String in ["gwanggaeto", "shin_saimdang"]:
 		var p: Player = auto_free(Player.new())
 		var h := Health.new()

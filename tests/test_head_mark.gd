@@ -71,10 +71,10 @@ func test_marks_stay_on_screen() -> void:
 ## 벌레 소식이 끊기면 나비가 스스로 꺼진다 (켜고 끄는 신호가 아니라 0.1초마다 오는 소식).
 func test_butterfly_fades_when_the_news_stops() -> void:
 	var e := _enemy("waegun_commander")
-	HeadMark.on_pile(null, 0)
-	HeadMark.on_pile(e, 99)  # 벌레 갈래가 꺼져 있으면 아무 일도 없다
+	HeadMark.on_pile(null, 0, 4)
+	HeadMark.on_pile(e, 3, 4)  # 문턱 아래
 	assert_object(HeadMark.of(e)).is_null()
-	HeadMark.put(e, HeadMark.Kind.BUGS, HeadMark.PILE_KEEP)
+	HeadMark.on_pile(e, 4, 4)
 	var now := EnemyAttack.now_sec()
 	assert_int(HeadMark.pick(HeadMark.of(e)._until, now)).is_equal(HeadMark.Kind.BUGS)
 	assert_int(HeadMark.pick(HeadMark.of(e)._until, now + 0.5)).is_equal(-1)
