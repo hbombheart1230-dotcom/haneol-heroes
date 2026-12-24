@@ -97,9 +97,11 @@ static func under(v: LassoSnareFx, canvas: Node2D) -> void:
 			_strand.smear(heel(v.stood, v._foot, d.furrow_long * grow, side * d.furrow_px * 0.7), d.furrow_px, Color(d.furrow, d.furrow.a * a))
 	if cinch or ((hold or v.phase == LassoSnareFx.Phase.REEL) and v._t < RIM_STAY):  # 고리가 누웠던 자국
 		var mark := ring(v.land, Vector2(v.radius, v.radius) * 0.98, 0.0, 0.0, TAU, 0.0, 0.0, v.mark_knot, 1.0, v.kin)
-		var flat := PackedFloat32Array()
-		flat.resize(mark.size())
-		_strand._soft(mark, flat, d.wide * 0.8, Color(d.furrow, d.furrow.a * 0.55 * (1.0 if cinch else 1.0 - v._t / RIM_STAY)))
+		var worn := PackedFloat32Array()  # 자리마다 옅고 번진 몫: 고른 테가 아니라 군데군데 끊긴 쓸린 자국
+		for i in mark.size():
+			var t := TAU * i / (mark.size() - 1)
+			worn.append(maxf(0.0, 260.0 * sin(2.0 * t + v.kin * 1.9) + 220.0 * sin(5.0 * t + v.kin)))
+		_strand._soft(mark, worn, d.wide * 0.8, Color(d.furrow, d.furrow.a * 0.55 * (1.0 if cinch else 1.0 - v._t / RIM_STAY)))
 	if v.rope:
 		_strand.cast(v.rope.points, v.rope.floors, d.wide, SHADOW * a)
 	var whole := ring(v.tip, v.loop, v.turn, 0.0, TAU, _wave(v), v._t, v.knot_angle(), v.rough, v.kin)
