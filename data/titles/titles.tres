@@ -1,0 +1,188 @@
+[gd_resource type="Resource" script_class="TitleList" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/title_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/title_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="T0"]
+script = ExtResource("2_def")
+id = &"first_carve"
+title = "첫 새김"
+rank = 1
+kind = &"first_carve"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T1"]
+script = ExtResource("2_def")
+id = &"first_win"
+title = "첫 승전"
+rank = 1
+kind = &"first_win"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T2"]
+script = ExtResource("2_def")
+id = &"rose"
+title = "일어선 자"
+rank = 1
+kind = &"rose"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T3"]
+script = ExtResource("2_def")
+id = &"two_heroes"
+title = "두 영웅의 손"
+rank = 2
+kind = &"heroes"
+level = 0
+amount = 2
+hero = &""
+
+[sub_resource type="Resource" id="T4"]
+script = ExtResource("2_def")
+id = &"falls3"
+title = "세 번 넘어져도"
+rank = 2
+kind = &"falls"
+level = 0
+amount = 3
+hero = &""
+
+[sub_resource type="Resource" id="T5"]
+script = ExtResource("2_def")
+id = &"at_once"
+title = "단번에"
+rank = 3
+kind = &"at_once"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T6"]
+script = ExtResource("2_def")
+id = &"hair0"
+title = "털끝 하나"
+rank = 3
+kind = &"no_hit"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T7"]
+script = ExtResource("2_def")
+id = &"first_place"
+title = "으뜸"
+rank = 3
+kind = &"first_place"
+level = 0
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T8"]
+script = ExtResource("2_def")
+id = &"beat_self"
+title = "한 번 더"
+rank = 3
+kind = &"beat_self"
+level = 0
+amount = 10
+hero = &""
+
+[sub_resource type="Resource" id="T9"]
+script = ExtResource("2_def")
+id = &"four_one"
+title = "넷이 한 뜻"
+rank = 4
+kind = &"heroes"
+level = 0
+amount = 4
+hero = &""
+
+[sub_resource type="Resource" id="T10"]
+script = ExtResource("2_def")
+id = &"hair1"
+title = "서슬 퍼런"
+rank = 5
+kind = &"no_hit"
+level = 1
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T11"]
+script = ExtResource("2_def")
+id = &"twelve"
+title = "한 영웅 열두 전장"
+rank = 5
+kind = &"stages"
+level = 0
+amount = 12
+hero = &""
+
+[sub_resource type="Resource" id="T12"]
+script = ExtResource("2_def")
+id = &"hell_win"
+title = "지옥을 건넌 자"
+rank = 6
+kind = &"hell_win"
+level = 2
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T13"]
+script = ExtResource("2_def")
+id = &"hair2"
+title = "불길 속 한 걸음"
+rank = 7
+kind = &"no_hit"
+level = 2
+amount = 0
+hero = &""
+
+[sub_resource type="Resource" id="T14"]
+script = ExtResource("2_def")
+id = &"hh_yi"
+title = "푸른 해류의 검"
+rank = 8
+kind = &"hero_hell"
+level = 2
+amount = 0
+hero = &"yi_sun_sin"
+
+[sub_resource type="Resource" id="T15"]
+script = ExtResource("2_def")
+id = &"hh_gwang"
+title = "천둥의 정복자"
+rank = 8
+kind = &"hero_hell"
+level = 2
+amount = 0
+hero = &"gwanggaeto"
+
+[sub_resource type="Resource" id="T16"]
+script = ExtResource("2_def")
+id = &"hh_sejong"
+title = "천문의 지배자"
+rank = 8
+kind = &"hero_hell"
+level = 2
+amount = 0
+hero = &"sejong"
+
+[sub_resource type="Resource" id="T17"]
+script = ExtResource("2_def")
+id = &"hh_saim"
+title = "수묵의 술사"
+rank = 8
+kind = &"hero_hell"
+level = 2
+amount = 0
+hero = &"shin_saimdang"
+
+[resource]
+script = ExtResource("1_list")
+titles = Array[ExtResource("2_def")]([SubResource("T0"), SubResource("T1"), SubResource("T2"), SubResource("T3"), SubResource("T4"), SubResource("T5"), SubResource("T6"), SubResource("T7"), SubResource("T8"), SubResource("T9"), SubResource("T10"), SubResource("T11"), SubResource("T12"), SubResource("T13"), SubResource("T14"), SubResource("T15"), SubResource("T16"), SubResource("T17")])

@@ -290,18 +290,18 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 			_confirming = false
 			queue_redraw()
 		return
-	if credits_rect().has_point(pos):
+	if credits_rect().grow_individual(4, 3, 4, 10).has_point(pos):  # 낮은 단추: 누르는 자리는 틈까지
 		credits.open()
 		return
-	if FrameLogShare.available() and share_rect().has_point(pos):
+	if FrameLogShare.available() and share_rect().grow_individual(4, 3, 12, 10).has_point(pos):
 		var why := FrameLogShare.send()
 		_share_text = why if why != "" else FrameLogShare.LABEL
 		queue_redraw()
 		return
-	if TestToggles.enabled() and test_rect().has_point(pos):
+	if TestToggles.enabled() and test_rect().grow_individual(12, 3, 4, 10).has_point(pos):
 		tests.open()
 		return
-	if replay_rect().has_point(pos):
+	if replay_rect().grow_individual(8, 8, 8, 8).has_point(pos):
 		_replaying = true
 		_confirming = true
 		queue_redraw()

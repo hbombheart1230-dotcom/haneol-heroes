@@ -68,7 +68,8 @@ func test_wave_hint_matches_wave_data() -> void:
 	var hint := _step(&"upgrade").wave_hint
 	assert_str(hint).contains("경지")
 	assert_str(hint).contains("패")
-	assert_str(hint).contains("숨 고르기")
+	assert_str(hint).contains("물결이 끝날 때")  # 숨 고르기 (12-24: 처음 하는 사람이 아는 말로)
+	assert_bool(hint.contains("공력")).is_false()
 
 
 func test_practice_partners() -> void:
@@ -186,12 +187,14 @@ func test_skip_and_top_banner_leave_the_hero_badge_and_gear_free() -> void:
 	assert_bool(o.banner_rect().intersects(skip)).is_false()
 
 
-## 12-21 다듬기: 반격은 반격 칸 기준, 낡은 '초상' 말 없음, 첫 조작 안내 화면 '기술' 칸에 아군 지원·함께 싸우기 한 줄, 단계는 7개 그대로.
+## 12-21 다듬기 (12-24: 반격은 화면 어디를 톡 쳐도 나간다 → '첫째 칸' 말을 뺌), 낡은 '초상' 말 없음, 첫 조작 안내 화면 '기술' 칸에 아군 지원·함께 싸우기 한 줄, 단계는 7개 그대로.
 func test_refresh_texts_match_the_game() -> void:
 	assert_int(DATA.steps.size()).is_equal(7)
 	var c := _step(&"skill_counter")
-	assert_str(c.hint).contains("반격 칸")
-	assert_str(c.button_hint).contains("반격 칸")
+	assert_str(c.hint).contains("아무 데나")
+	assert_str(c.button_hint).contains("기술 단추")
+	for t in [c.hint, c.button_hint, c.done_hint]:
+		assert_bool(t.contains("첫째")).is_false()
 	var tip := load("res://data/tips/tips.tres") as TipList
 	for t in tip.tips:
 		if t.id == &"summon_ready":

@@ -26,7 +26,7 @@ msgstr "Dash Punish"
 
 #: data/enemies/boss_general.tres:label data/enemies/cc_frog.tres:label
 msgid "버릇 읽기"
-msgstr "Read Habits"
+msgstr "Read Your Habits"
 
 #: data/enemies/boss_general.tres:display_name
 msgid "거란 부족장 · 갈로한"
@@ -62,7 +62,7 @@ msgstr "Elite Defeated"
 
 #: data/enemies/cc2_mantis.tres:display_name
 msgid "갑옷 버마재비 · 철갑동"
-msgstr "Armored Mantis · Cheolgapdong"
+msgstr "Armored Mantis · Ironhide"
 
 #: data/enemies/cc2_mouse.tres:display_name
 msgid "가지밭 들쥐"
@@ -78,7 +78,7 @@ msgstr "Beat the Drums!"
 
 #: data/enemies/cc2_toad.tres:display_name
 msgid "큰 두텁 · 덕바위"
-msgstr "Great Toad · Deokbawi"
+msgstr "Great Toad · Old Boulder"
 
 #: data/enemies/cc_beetle.tres:display_name
 msgid "맨드라미 쇠똥벌레"
@@ -98,7 +98,7 @@ msgstr "Pounce!"
 
 #: data/enemies/cc_frog.tres:display_name
 msgid "청머구리 장수 · 오이당"
-msgstr "Tree Frog General · Oidang"
+msgstr "Green Frog General · Lord Cucumber"
 
 #: data/enemies/cc_grasshopper.tres:display_name
 msgid "방아깨비 궁수"
@@ -134,15 +134,15 @@ msgstr "Khitan Footsoldier"
 
 #: data/enemies/chochungdo2_mantis.tres:seal_label
 msgid "풀숲을 가른다"
-msgstr "Slicing Grass!"
+msgstr "Through the Grass!"
 
 #: data/enemies/chochungdo2_mantis.tres:seal_label
 msgid "기다린다"
-msgstr "It Waits!"
+msgstr "Lying in Wait"
 
 #: data/enemies/chochungdo2_mantis.tres:seal_label
 msgid "그림이 찢어진다"
-msgstr "Painting Tears!"
+msgstr "The Painting Rips!"
 
 #: data/enemies/chochungdo2_mantis.tres:display_name
 msgid "당랑 대왕 · 죽림공"
@@ -198,7 +198,7 @@ msgstr "All Clans, Rise!"
 
 #: data/enemies/four_garrisons_chief.tres:finale_subtitle data/enemies/myeong_inferno.tres:finale_subtitle
 msgid "적장 퇴각"
-msgstr "Enemy Commander Retreats"
+msgstr "The Warlord Retreats"
 
 #: data/enemies/four_garrisons_chief.tres:display_name
 msgid "건주 추장 · 이만주"
@@ -206,7 +206,7 @@ msgstr "Jianzhou Chieftain · Li Manzhu"
 
 #: data/enemies/four_garrisons_hound.tres:
 msgid "사냥개 넣기"
-msgstr "Release Hounds"
+msgstr "Release the Hounds"
 
 #: data/enemies/four_garrisons_hound.tres:display_name
 msgid "사냥개"
@@ -290,7 +290,7 @@ msgstr "Khitan Rider"
 
 #: data/enemies/mk_beast.tres:display_name
 msgid "먹 사자 · 흑산이"
-msgstr "Ink Lion · Heuksani"
+msgstr "Ink Lion · Blackridge"
 
 #: data/enemies/mk_frog.tres:display_name
 msgid "비 머구리 · 빗방울"
@@ -298,7 +298,7 @@ msgstr "Rain Frog · Raindrop"
 
 #: data/enemies/mk_squirrel.tres:display_name
 msgid "도적 다라미 · 알밤이"
-msgstr "Thief Squirrel · Chestnut"
+msgstr "Squirrel Thief · Chestnut"
 
 #: data/enemies/mukpodo_squirrel.tres:seal_label
 msgid "알은 다 내 것이다!"
@@ -314,7 +314,7 @@ msgstr "Ink Spreads!"
 
 #: data/enemies/mukpodo_squirrel.tres:display_name
 msgid "다라미 대왕 · 묵포공"
-msgstr "Squirrel King · Lord Mukpo"
+msgstr "Squirrel King · Lord Inkgrape"
 
 #: data/enemies/myeongnyang_kurushima.tres:seal_label
 msgid "에워싸라!"
@@ -326,11 +326,11 @@ msgstr "The Tide Turns!"
 
 #: data/enemies/myeongnyang_kurushima.tres:seal_label
 msgid "대장기를 세워라!"
-msgstr "Raise the Flag!"
+msgstr "Raise the Banner!"
 
 #: data/enemies/myeongnyang_kurushima.tres:display_name
 msgid "왜 수군 선봉장 · 구루시마 미치후사"
-msgstr "Wa Navy Vanguard · Kurushima Michifusa"
+msgstr "Wae Navy Vanguard · Kurushima Michifusa"
 
 #: data/enemies/myeong_ashigaru.tres:display_name
 msgid "왜군 창병"
@@ -342,7 +342,7 @@ msgstr "Wae Black Assassin"
 
 #: data/enemies/myeong_inferno.tres:display_name
 msgid "왜 수군 대장 · 도도 다카토라"
-msgstr "Wa Navy Commander · Todo Takatora"
+msgstr "Wae Admiral · Todo Takatora"
 
 #: data/enemies/myeong_ronin.tres:display_name
 msgid "왜군 삿갓 낭인 · 니시무라 한베에"
@@ -358,7 +358,7 @@ msgstr "Wae Skull Assassin"
 
 #: data/enemies/noryang_ashigaru.tres:display_name
 msgid "왜군 갑주 보병"
-msgstr "Wae Armored Foot"
+msgstr "Wae Armored Soldier"
 
 #: data/enemies/noryang_assassin.tres:display_name
 msgid "왜군 붉은 자객"
@@ -398,11 +398,11 @@ msgstr "Path Blocked!"
 
 #: data/enemies/noryang_shimazu.tres:display_name
 msgid "왜 수군 총대장 · 시마즈 요시히로"
-msgstr "Wa Navy Supreme Commander · Shimazu Yoshihiro"
+msgstr "Wae Grand Admiral · Shimazu Yoshihiro"
 
 #: data/enemies/silla_archer.tres:display_name
 msgid "왜 궁대장 · 사쓰오"
-msgstr "Wa Archer Captain · Satsuo"
+msgstr "Wae Archer Captain · Satsuo"
 
 #: data/enemies/silla_boss_shield.tres:display_name
 msgid "큰 나무 방패"
@@ -410,7 +410,7 @@ msgstr "Great Wooden Shield"
 
 #: data/enemies/silla_call_archer.tres:display_name
 msgid "왜 궁수"
-msgstr "Wa Archer"
+msgstr "Wae Archer"
 
 #: data/enemies/silla_relief_chief.tres:seal_label
 msgid "물러서라!"
@@ -426,11 +426,11 @@ msgstr "Hold the Line!"
 
 #: data/enemies/silla_relief_chief.tres:display_name
 msgid "왜군 총대장 · 오시와케"
-msgstr "Wa Supreme General · Oshiwake"
+msgstr "Wae Supreme General · Oshiwake"
 
 #: data/enemies/silla_shaman.tres:display_name
 msgid "왜 무당 · 가무나기"
-msgstr "Wa Shaman · Kamunagi"
+msgstr "Wae Shaman · Kamunagi"
 
 #: data/enemies/silla_shieldman.tres:display_name
 msgid "왜군 방패병"
@@ -438,7 +438,7 @@ msgstr "Wae Shieldman"
 
 #: data/enemies/silla_spear.tres:display_name
 msgid "왜 창대장 · 사키노 스쿠네"
-msgstr "Wa Spear Captain · Saki no Sukune"
+msgstr "Wae Spear Captain · Saki no Sukune"
 
 #: data/enemies/silla_wood_shield.tres:
 msgid "허접"
@@ -490,7 +490,7 @@ msgstr "Hatted Pirate"
 
 #: data/enemies/tsushima_wako_c.tres:display_name
 msgid "왜구 모래빛 졸병"
-msgstr "Sand-Hued Pirate"
+msgstr "Sandy Pirate"
 
 #: data/enemies/tsushima_wako_heavy.tres:display_name
 msgid "왜구 무사"
@@ -510,7 +510,7 @@ msgstr "All-Out Attack!"
 
 #: data/enemies/waegun_commander.tres:display_name
 msgid "왜 수군 대장 · 와키자카 야스하루"
-msgstr "Wa Navy Commander · Wakisaka Yasuharu"
+msgstr "Wae Admiral · Wakisaka Yasuharu"
 
 #: data/enemies/waegun_drummer.tres:display_name
 msgid "왜군 북잡이 · 와키자카 사헤에"
@@ -598,7 +598,7 @@ msgstr "Daylily Leaf Sweep"
 
 #: data/enemies/draw/cc2_mantis/wing_threat.tres:draw_name
 msgid "날개 펴 위협"
-msgstr "Wing Flare Threat"
+msgstr "Wing Display"
 
 #: data/enemies/draw/chochungdo/leaf_pounce.tres:draw_name
 msgid "연잎 뛰어 덮치기"
@@ -654,7 +654,7 @@ msgstr "Drum Summons"
 
 #: data/enemies/draw/gwanggaeto_mid/far_shot.tres:draw_name data/enemies/draw/gwanggaeto_mid/wall_far_shot.tres:draw_name
 msgid "물러나 쏘기"
-msgstr "Fall Back Shot"
+msgstr "Backstep Shot"
 
 #: data/enemies/draw/gwanggaeto_mid/fire_arrow_lane.tres:draw_name data/enemies/draw/sejong_saimdang_mid/ts_fire_lane.tres:draw_name
 msgid "불화살 한 줄"
@@ -726,7 +726,7 @@ msgstr "Chain Snare"
 
 #: data/enemies/draw/hansan/fire_ship.tres:draw_name
 msgid "불배 흘려보내기"
-msgstr "Loose Fire Ships"
+msgstr "Loose the Fire Ships"
 
 #: data/enemies/draw/hansan/powder_jars.tres:draw_name data/enemies/draw/noryang_mid/powder_jars.tres:draw_name
 msgid "화약 단지"
@@ -942,7 +942,7 @@ msgstr "Sand Trap"
 
 #: data/enemies/draw/sejong_saimdang_mid/ts_spin.tres:draw_name
 msgid "돌아 베기"
-msgstr "Whirl Cut"
+msgstr "Whirling Cut"
 
 #: data/enemies/draw/silla_chief/foot_soldiers.tres:draw_name
 msgid "판갑 보병 부르기"
@@ -982,7 +982,7 @@ msgstr "Battering Ram Slam"
 
 #: data/enemies/traits/back_off.tres:label data/enemies/traits/hard_kite.tres:label
 msgid "물러나며 쏘기"
-msgstr "Kiting Shot"
+msgstr "Backstep Shot"
 
 #: data/enemies/traits/binding_arrow.tres:label
 msgid "발 묶는 화살"
@@ -1018,7 +1018,7 @@ msgstr "Dash End Shot"
 
 #: data/enemies/traits/growth_guard_break.tres:label
 msgid "잔매"
-msgstr "Chip Away"
+msgstr "Chip Damage"
 
 #: data/enemies/traits/growth_late_strike.tres:label
 msgid "늦게 치기"
@@ -1026,7 +1026,7 @@ msgstr "Delayed Strike"
 
 #: data/enemies/traits/growth_punish_charge.tres:label data/enemies/traits/growth_punish_charge_normal.tres:label
 msgid "노려 쏘기"
-msgstr "Charge Punish"
+msgstr "Punish Charging"
 
 #: data/enemies/traits/gyeongbok_gate_guard.tres:label
 msgid "문 지키기"
@@ -1050,11 +1050,11 @@ msgstr "Surround"
 
 #: data/enemies/traits/hard_sync.tres:label
 msgid "맞춰 덤비기"
-msgstr "Synced Assault"
+msgstr "Attack in Step"
 
 #: data/enemies/traits/lead_shot.tres:label data/enemies/traits/lead_shot_normal.tres:label
 msgid "앞질러 쏘기"
-msgstr "Lead Shot"
+msgstr "Leading Shot"
 
 #: data/enemies/traits/manchuria_charge_rain.tres:label
 msgid "돌진 화살 비"
@@ -1082,7 +1082,7 @@ msgstr "One More Step"
 
 #: data/enemies/traits/stand_firm.tres:label
 msgid "버티기"
-msgstr "Stand Firm"
+msgstr "Hold Fast"
 
 #: data/enemies/traits/trip.tres:label
 msgid "발 걸기"
@@ -1134,15 +1134,15 @@ msgstr "Ink Field Mouse"
 
 #: data/enemies/silla_wae_soldier.tres:display_name
 msgid "왜 졸병"
-msgstr "Wa Soldier"
+msgstr "Wae Soldier"
 
 #: data/enemies/silla_wae_veteran.tres:display_name
 msgid "왜병 고참"
-msgstr "Wa Veteran"
+msgstr "Wae Veteran"
 
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 중장"
-msgstr "Wa Heavy"
+msgstr "Wae Brute"
 
 #: data/enemies/yodong_sapper.tres:display_name
 msgid "후연 땅굴 공병"
@@ -1150,7 +1150,7 @@ msgstr "Yan Sapper"
 
 #: data/enemies/silla_wae_jumper.tres:display_name
 msgid "왜 뛰어드는 졸병"
-msgstr "Wa Leaper"
+msgstr "Wae Leaper"
 
 #: data/enemies/yodong_bowman.tres:display_name
 msgid "후연 궁수"
@@ -1166,7 +1166,7 @@ msgstr "Yan Rider"
 
 #: data/enemies/silla_elite_captain.tres:display_name
 msgid "왜 정예병 · 이와와케"
-msgstr "Wa Elite · Iwawake"
+msgstr "Wae Elite · Iwawake"
 
 #: data/enemies/tsushima_elite_captain.tres:display_name
 msgid "왜구 정예병 · 사스 겐조"
@@ -1198,27 +1198,27 @@ msgstr "Jurchen Clan Chief · Adarangga"
 
 #: data/enemies/my_raid_warrior.tres:display_name
 msgid "왜 수군 돌격 무사 · 간 마타시로"
-msgstr "Wa Navy Raider · Kan Matashiro"
+msgstr "Wae Navy Raider · Kan Matashiro"
 
 #: data/enemies/my_gun_leader.tres:display_name
 msgid "왜 수군 조총 조장 · 도도 마고하치로"
-msgstr "Wa Navy Musket Sergeant · Todo Magohachiro"
+msgstr "Wae Navy Musket Sergeant · Todo Magohachiro"
 
 #: data/enemies/hs_drum_signal.tres:display_name
 msgid "왜 수군 북 신호수"
-msgstr "Wa Navy Drum Signaller"
+msgstr "Wae Navy Drum Signaller"
 
 #: data/enemies/my_vice_admiral.tres:display_name
 msgid "왜 수군 부장 · 가토 요시아키"
-msgstr "Wa Navy Vice Commander · Kato Yoshiaki"
+msgstr "Wae Vice Admiral · Kato Yoshiaki"
 
 #: data/enemies/ny_drum_signal.tres:display_name
 msgid "왜 수군 북 신호수 · 마치다 히사마사"
-msgstr "Wa Navy Drum Signaller · Machida Hisamasa"
+msgstr "Wae Navy Drum Signaller · Machida Hisamasa"
 
 #: data/enemies/ny_fire_warrior.tres:display_name
 msgid "왜 수군 화공병 · 데라자와 마사나리"
-msgstr "Wa Navy Fire Raider · Terazawa Masanari"
+msgstr "Wae Navy Fire Raider · Terazawa Masanari"
 
 #: data/enemies/ny_twin_blade.tres:display_name
 msgid "왜군 쌍칼 조장 · 다카하시 무네마스"
@@ -1226,7 +1226,7 @@ msgstr "Wae Twin-Blade Leader · Takahashi Munemasu"
 
 #: data/enemies/ny_flagship_captain.tres:display_name
 msgid "왜 수군 기함 대장 · 다치바나 무네시게"
-msgstr "Wa Flagship Captain · Tachibana Muneshige"
+msgstr "Wae Flagship Captain · Tachibana Muneshige"
 
 #: data/enemies/cc2_bamboo_mantis.tres:display_name
 msgid "대숲 검객 · 댓잎"
@@ -1234,15 +1234,15 @@ msgstr "Bamboo Swordsman · Bamboo Leaf"
 
 #: data/enemies/cc2_hopper_leader.tres:display_name
 msgid "방아깨비 활 대장 · 활방아"
-msgstr "Grasshopper Bow Captain · Bowpestle"
+msgstr "Grasshopper Archer Captain · Bowhopper"
 
 #: data/enemies/cc2_old_frog.tres:display_name
 msgid "머구리 장군 · 개골옹"
-msgstr "Frog General · Old Gaegol"
+msgstr "Frog General · Old Ribbit"
 
 #: data/enemies/mk_ink_mantis.tres:display_name
 msgid "먹 갑옷 무사 · 묵갑"
-msgstr "Ink Armored Warrior · Inkshell"
+msgstr "Ink-Armored Warrior · Inkshell"
 
 #: data/enemies/mk_beetle_drummer.tres:display_name
 msgid "먹물 풍뎅이 · 까망이"
@@ -1250,7 +1250,7 @@ msgstr "Ink Beetle · Inky"
 
 #: data/enemies/mk_mantis_chief.tres:display_name
 msgid "먹 버마재비 · 묵암"
-msgstr "Ink Mantis · Mugam"
+msgstr "Ink Mantis · Inkrock"
 
 #: data/enemies/gu_khitan_centurion.tres:display_name
 msgid "객귀 거란 백인장 · 사발로"
@@ -1270,7 +1270,7 @@ msgstr "Wandering Jurchen Marksman · Arason"
 
 #: data/enemies/gu_ink_beast.tres:display_name
 msgid "객귀 먹 사자 · 흑산이"
-msgstr "Wandering Ink Lion · Heuksani"
+msgstr "Wandering Ink Lion · Blackridge"
 
 #: data/enemies/gu_khitan_bow.tres:display_name
 msgid "객귀 거란 명궁 · 우니"
@@ -1286,7 +1286,7 @@ msgstr "Wandering Jurchen Archer Captain · Arason"
 
 #: data/enemies/gu_samurai_chief.tres:display_name
 msgid "객귀 왜군 무사장 · 가와무라 진에몬"
-msgstr "Wandering Wae Warlord · Kawamura Jin'emon"
+msgstr "Wandering Wae Captain · Kawamura Jin'emon"
 
 #: data/enemies/gu_yan_rider.tres:display_name
 msgid "객귀 후연 기병 · 단구진"
@@ -1294,7 +1294,7 @@ msgstr "Wandering Yan Rider · Duan Juzhen"
 
 #: data/enemies/gu_painted_toad.tres:display_name
 msgid "객귀 두텁 · 덕바위"
-msgstr "Wandering Toad · Deokbawi"
+msgstr "Wandering Toad · Old Boulder"
 
 #: data/enemies/gu_khitan_chief.tres:display_name
 msgid "객귀 거란 부족장 · 갈로한"
@@ -1310,11 +1310,11 @@ msgstr "Ink Beast Under the Vines"
 
 #: data/stages/guests/yodong_402.tres:name_override
 msgid "객귀 왜 수군 부장"
-msgstr "Wandering Wa Navy Vice Commander"
+msgstr "Wandering Wae Vice Admiral"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "칼바람 쓸기"
-msgstr "Gale Blade Sweep"
+msgstr "Gale Sweep"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "군기 꽂기"
@@ -1346,7 +1346,7 @@ msgstr "Gunwale Hook"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "사지 돌파"
-msgstr "Death-Ground Breakout"
+msgstr "Last-Ditch Breakout"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "불판자 길"
@@ -1562,7 +1562,7 @@ msgstr "Hunting Ring"
 
 #: data/enemies/frenzy_skill/waki.tres (와키자카 광폭 새 기술, 12-23)
 msgid "바람 타고 세 번"
-msgstr "Riding the Wind"
+msgstr "Three on the Wind"
 
 #: data/enemies/frenzy_skill/galdahap.tres (갈다합 광폭 새 기술, 12-23)
 msgid "왕복 돌진"
@@ -1574,7 +1574,7 @@ msgstr "Pounce and Tail"
 
 #: data/enemies/frenzy_skill/kurushima.tres
 msgid "갑판 덮는 파도"
-msgstr "Deck-sweeping wave"
+msgstr "Deck-Sweeping Wave"
 
 #: data/enemies/frenzy_skill/kurushima.tres
 msgid "마른 자리로!"
@@ -1582,7 +1582,7 @@ msgstr "Get to dry deck!"
 
 #: data/enemies/frenzy_skill/limanju.tres
 msgid "땅 얼리기"
-msgstr "Ground freeze"
+msgstr "Freeze the Ground"
 
 #: data/enemies/frenzy_skill/limanju.tres
 msgid "얼음 밖으로!"
@@ -1590,15 +1590,15 @@ msgstr "Off the ice!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
-msgstr "Blizzard veil"
+msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "바람을 등져라!"
-msgstr "Turn your back to the wind!"
+msgstr "Back to the wind!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"
-msgstr "Venom grass"
+msgstr "Venom Grass"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "풀을 베어라!"
@@ -1606,8 +1606,8 @@ msgstr "Cut the grass!"
 
 #: data/enemies/frenzy_skill/oidang.tres
 msgid "배 튕기기"
-msgstr "Belly bounce"
+msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
 msgid "날아갈 때 내달아라!"
-msgstr "Dash while airborne!"
+msgstr "Dash while he's in the air!"

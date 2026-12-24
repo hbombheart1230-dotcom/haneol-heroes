@@ -23,6 +23,8 @@ static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = 
 		if arena.map.material:
 			(arena.map.material as ShaderMaterial).set_shader_parameter("map_px", arena.map.rect.size)
 		arena.map.queue_redraw()
+	if arena.edge:  # 무대 지도에 맞춘 겹침 그림(옛 도면 선): 안 쓰는 구역(겹침 0)에서는 끈다 (경복궁 월대 계단에 보라 모눈으로 비쳤다, 12-24)
+		arena.edge.visible = look == null or (look.overlay_texture != null and look.overlay_alpha > 0.0)
 	if arena.props:
 		arena.props.visible = z.props
 	var items: Array = arena.props.items if arena.props and z.props else []

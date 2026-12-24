@@ -129,13 +129,18 @@ func _fade(r: Rect2, a: float) -> void:
 		PackedColorArray([near, near, far, far]))
 
 
+## 제목 배율: 폭에 맞추되 납작한 화면(폴드 안쪽·태블릿)에서는 높이에 맞춘다 (폭만 보면 제목이 커져 영웅 얼굴을 덮었다, 12-24).
+func _title_k(vp: Vector2) -> float:
+	return minf(vp.x / 720.0, vp.y / 1280.0)
+
+
 ## 붓글씨 제목 "한얼 영웅들" + 작은 글줄 + 붉은 낙관(한·얼). 화면 너비에 맞춰 키운다 (720px 너비 기준 1.0).
 func _title_center_y(vp: Vector2) -> float:
-	return minf(vp.y * 0.8, vp.y - 330.0 * vp.x / 720.0)
+	return minf(vp.y * 0.8, vp.y - 330.0 * _title_k(vp))
 
 
 func _draw_title(vp: Vector2) -> void:
-	var k := vp.x / 720.0
+	var k := _title_k(vp)
 	var cy := _title_center_y(vp)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 46.0 * k), "한얼 영웅들", UiStyle.fit_px(UiStyle.TITLE_FONT, "한얼 영웅들", int(132.0 * k), 2.0 * (270.0 * k - 8.0) if vp.x >= 640.0 else vp.x - 40.0, 40), UiStyle.GOLD, vp.x)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 100.0 * k), "역사의 전장에 선 네 영웅", UiStyle.fit_px(UiStyle.TITLE_FONT, "역사의 전장에 선 네 영웅", int(34.0 * k), vp.x - 40.0, 16), UiStyle.PAPER, vp.x)
@@ -155,7 +160,7 @@ func _draw() -> void:
 	var vp := _vp()
 	_draw_art(vp)
 	# 아래쪽 어둡게 (제목·단추가 잘 보이게): 제목 위부터 서서히
-	var dy := _title_center_y(vp) - 200.0 * vp.x / 720.0
+	var dy := _title_center_y(vp) - 200.0 * _title_k(vp)
 	_fade(Rect2(0, dy, vp.x, vp.y - dy), 0.88)
 	_draw_title(vp)
 	var r := button_rect()

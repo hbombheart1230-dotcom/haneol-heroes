@@ -6,6 +6,8 @@ extends RefCounted
 
 
 static func on_enemy_killed(m: Node, e: Enemy) -> void:
+	if TutorialSparring.is_practice(e):
+		return  # 연습 허수아비는 처치 수에 넣지 않는다
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat

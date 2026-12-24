@@ -20,6 +20,10 @@ var badge := HeroBadge.new()
 var stage: StageTheme
 ## 결과 화면에 띄울 영웅 열림 한 줄 ("한얼이 광개토를 불렀습니다", RunEnd.record가 넣는다). 비면 없음.
 var unlock_line: String = ""
+## 이 승리로 다음 전장이 새로 열렸나 (RunEnd.record).
+var next_opened := false
+## 진 판: 다시 하면 먼저 받는 패를 알리는 한 줄 (DefeatHint.lesson_line, RunEnd.record가 넣는다). 비면 없음.
+var lesson_line: String = ""
 ## 쓰러지는 한 박자(DeathBeat) 동안 결과 판을 숨긴다 (판은 이미 끝났다).
 var result_hold := false
 ## 이긴 판에서 기술 모습 단계가 올랐을 때 결과 화면 한 줄 (LookTier.rise_line)과 뜬 때(ms).
@@ -178,7 +182,7 @@ func _draw_wave_track(c: CanvasItem) -> void:
 	var runner := _wave_runner()
 	var cx := (BossBarDrawer.TOP_FREE.x + size.x - 70.0) * 0.5  # 우두머리 막대와 같은 가운데
 	WaveTrackDrawer.draw(c, WaveTrack.kinds(runner.data), WaveTrack.states(runner), WaveTrack.shown_number(runner),
-		cx, _wave_flash, _wave_flash_at, _wave_clock)
+		cx, _wave_flash, _wave_flash_at, _wave_clock, size.x)
 
 
 ## 위쪽 띠의 주인 (BossBarOwner: 대장, 없으면 겨눈 중장). 없으면 null.

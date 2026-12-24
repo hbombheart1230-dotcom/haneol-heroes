@@ -69,7 +69,7 @@ static func _branch(h: HeroData, id: StringName) -> BranchDef:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 
@@ -171,6 +171,6 @@ func _draw() -> void:
 		else:
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 9.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
 		if bool(e["major"]):  # 큰 패 표시
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), "큰 패", 18, Color(UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), "%d장" % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), "큰 패", UiStyle.fit_px(UiStyle.BODY_FONT, "큰 패", 18, 56.0), Color(UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)
