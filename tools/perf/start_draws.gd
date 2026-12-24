@@ -7,6 +7,7 @@ const FRAMES := 300
 const CASES := ["hansan_1592", "survival_field", "hunt"]
 var _rows: Array = []
 var _scene := 0
+var _old := 0
 
 
 func _run() -> void:
@@ -17,6 +18,7 @@ func _run() -> void:
 			FxWarmup.skip = PackedStringArray(["draw"]) if skip else PackedStringArray()
 			_rows = []
 			_scene = 0
+			_old = current_scene.get_instance_id() if current_scene else 0  # 앞 판의 장면은 세지 않는다
 			var hero := "res://data/heroes/yi_sun_sin.tres"
 			if c == "hunt":
 				await _hunt(hero, 11, 0.2)
@@ -32,7 +34,7 @@ func _run() -> void:
 
 func _count() -> void:
 	var m := current_scene
-	if m == null or m.get("spawner") == null or _rows.size() >= FRAMES:
+	if m == null or m.get_instance_id() == _old or m.get("spawner") == null or _rows.size() >= FRAMES:
 		return
 	if _scene == 0:
 		_scene = m.get_instance_id()
