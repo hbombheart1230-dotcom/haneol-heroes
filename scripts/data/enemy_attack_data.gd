@@ -30,6 +30,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 돌진(CHARGE) 직사각형 길이·폭(px).
 @export var length: float = 420.0
 @export var width: float = 100.0
+## 줄 시작을 몸 뒤로 얼마나(px) 물리나. 음수 = 폭의 반 (지금까지). 폭이 길이보다 넓은 '가로로 쓰는 띠'(12-24)는 몸 뒤가 맞지 않게 작게.
+@export var band_back: float = -1.0
+## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
+@export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
 @export var bypass_cap: bool = false
 @export var damage: int = 20
@@ -246,3 +250,22 @@ enum LeapStyle { JUMP, BURROW }
 
 ## 친 뒤 빈틈 (거인 발 구르기, 12-17 조사 §6 — GiantOpening): time초 받는 피해 × mult. 비면 없음.
 @export var opening: StompOpeningData
+
+
+## 줄 시작을 몸 뒤로 물리는 px.
+func back_px() -> float:
+	return width * 0.5 if band_back < 0.0 else band_back
+
+
+## 가로로 쓰는 띠인가 (찌르기 꼴, 폭 > 길이).
+func swept() -> bool:
+	return kind == Kind.THRUST and width > length
+
+
+## 띠의 긴 쪽 (그림용): [시작, 끝, 폭]. 보통 줄은 몸 → 끝, 가로 띠는 칼이 가는 쪽으로.
+func long_axis(origin: Vector2, aim: Vector2) -> Array:
+	if not swept():
+		return [origin, origin + aim * length, width]
+	var mid := origin + aim * (length - back_px()) * 0.5
+	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
+	return [mid - half, mid + half, length + back_px()]

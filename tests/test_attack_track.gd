@@ -1,0 +1,134 @@
+extends GdUnitTestSuite
+## 따라 겨눔 (AttackTrackData·AttackTrack)과 가로로 쓰는 띠 (EnemyAttackData.band_back·swept, 12-24): 걸어 나가면 따라오고, 끝 lock초에 굳고,
+## 일찍 내달아 빠져나간 것은 그대로 피한 것. 오시와케·오이당은 부채꼴 대신 띠·앞발 자리. track이 비면 지금까지와 같다.
+
+const DT := 1.0 / 60.0
+const OSHIWAKE := preload("res://data/enemies/silla_relief_chief.tres")
+const OIDANG := preload("res://data/enemies/cc_frog.tres")
+
+var player: Player
+
+
+func before_test() -> void:
+	EnemyAttack.active_windups = 0
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+func _band(track: AttackTrackData) -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.windup = 1.0
+	d.length = 300.0
+	d.width = 100.0
+	d.trigger_range = 400.0
+	d.track = track
+	return d
+
+
+func _named(e: EnemyData, n: String) -> EnemyAttackData:
+	for p: EnemyAttackData in e.patterns:
+		if p.move_name == n:
+			return p
+	return null
+
+
+## 영웅이 옆으로 걸어 나가는 동안 예고를 seconds초 돌린다.
+func _walk(a: EnemyAttack, seconds: float, v: Vector2) -> void:
+	for i in roundi(seconds / DT):
+		player.global_position += v * DT
+		a.tick(DT, Vector2.ZERO, player)
+
+
+func test_untracked_aim_is_frozen_from_the_first_tick() -> void:
+	player.global_position = Vector2(150, 0)
+	var a := EnemyAttack.new(_band(null), 0.0)
+	a.tick(DT, Vector2.ZERO, player)
+	var aim := a.aim_dir
+	_walk(a, 0.5, Vector2(0, 200))
+	assert_vector(a.aim_dir).is_equal(aim)
+	assert_bool(a.contains(player.global_position)).is_false()  # 걸어 나가면 끝
+
+
+func test_tracked_aim_follows_then_locks() -> void:
+	var t := AttackTrackData.new()
+	player.global_position = Vector2(150, 0)
+	var a := EnemyAttack.new(_band(t), 0.0)
+	a.tick(DT, Vector2.ZERO, player)
+	_walk(a, 0.5, Vector2(0, 200))
+	assert_bool(a.contains(player.global_position)).is_true()
+	assert_bool(AttackTrack.flashing(a)).is_false()
+	while a.windup_left() > t.lock:
+		a.tick(DT, Vector2.ZERO, player)
+	a.tick(DT, Vector2.ZERO, player)
+	assert_bool(AttackTrack.flashing(a)).is_true()  # 굳는 순간 번쩍
+	var aim := a.aim_dir
+	_walk(a, t.lock * 0.7, Vector2(0, 300))
+	assert_vector(a.aim_dir).is_equal(aim)
+	assert_bool(a.contains(player.global_position)).is_false()  # 굳은 뒤엔 벗어날 수 있다
+
+
+func test_early_escape_stops_the_follow() -> void:
+	player.global_position = Vector2(150, 0)
+	var a := EnemyAttack.new(_band(AttackTrackData.new()), 0.0)
+	a.tick(DT, Vector2.ZERO, player)
+	a._evaded = true  # 내달아 빠져나갔다
+	var aim := a.aim_dir
+	_walk(a, 0.3, Vector2(0, 200))
+	assert_vector(a.aim_dir).is_equal(aim)
+
+
+func test_sideways_band_covers_front_not_back() -> void:
+	var d := _named(OSHIWAKE, "칼 베기")
+	assert_bool(d.swept()).is_true()
+	player.global_position = Vector2(80, 0)
+	var a := EnemyAttack.new(d, 0.0)
+	a.tick(DT, Vector2.ZERO, player)
+	assert_bool(a.contains(Vector2(60, 0))).is_true()  # 바로 앞
+	assert_bool(a.contains(Vector2(60, d.width * 0.45))).is_true()
+	assert_bool(a.contains(Vector2(-d.band_back - 5.0, 0))).is_false()  # 등 뒤
+	assert_bool(a.contains(Vector2(d.length + 5.0, 0))).is_false()
+	var ax := d.long_axis(Vector2.ZERO, Vector2.RIGHT)
+	assert_float((ax[0] as Vector2).distance_to(ax[1])).is_equal_approx(d.width, 0.01)
+	assert_float(float(ax[2])).is_equal_approx(d.length + d.band_back, 0.01)
+
+
+func test_plain_line_axis_and_back_unchanged() -> void:
+	var d := _band(null)
+	assert_float(d.back_px()).is_equal(50.0)
+	assert_array(d.long_axis(Vector2.ZERO, Vector2.RIGHT)).is_equal([Vector2.ZERO, Vector2(300, 0), 100.0])
+
+
+func test_paws_land_left_then_right_and_never_miss_a_standing_hero() -> void:
+	var left := _named(OIDANG, "앞발 후려치기")
+	var hero := Vector2(0, 150)
+	var spots: Array[Vector2] = []
+	for d: EnemyAttackData in [left, left.follow_up]:
+		assert_int(d.kind).is_equal(EnemyAttackData.Kind.SLAM)
+		assert_float(absf(d.track.side_px)).is_less(d.radius)
+		var at := AttackTrack.spot(d.track, Vector2.ZERO, hero)
+		assert_float(at.distance_to(hero)).is_less(d.radius)
+		spots.append(at)
+	assert_float(signf(spots[0].x)).is_equal(-signf(spots[1].x))
+	assert_vector(AttackTrack.spot(left.track, Vector2.ZERO, Vector2(0, 900))).is_equal_approx(Vector2(left.track.side_px, left.track.reach_px), Vector2(0.1, 0.1))
+
+
+## 피할 시간: 굳은 뒤 내닫을 틈이 남고, 예고가 굳는 때보다 길다. 두 대장의 평소 수에 부채꼴이 없다.
+func test_both_bosses_give_time_after_lock_and_use_no_fans() -> void:
+	for boss: EnemyData in [OSHIWAKE, OIDANG]:
+		for p: EnemyAttackData in boss.patterns:
+			var d := p
+			while d:
+				assert_int(d.kind).override_failure_message(d.move_name).is_not_equal(EnemyAttackData.Kind.CONE)
+				if d.track:
+					assert_float(d.track.lock).is_greater_equal(0.4)
+					assert_float(d.windup).is_greater(d.track.lock + 0.2)
+				d = d.follow_up
