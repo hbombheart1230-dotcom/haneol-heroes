@@ -8,7 +8,7 @@ extends RefCounted
 ##  언제: 떨어질 때를 전체 예고의 몫으로 틀리게 안다 (그 손의 시간 감각 tw + 낯섦 × LATE_W).
 ##  어디: 적의 몸은 보이니 가운데는 안다. 방향은 ±도, 끝은 ±몫만큼 틀리게. 낯설수록 크게.
 ##  익숙함 m = 1 − (1 − pose_learn)^본 수. 출발값 = 앞 난이도를 한 번씩 이기고 온 만큼: 보통 한 판에 한 공격을 대장 2번 · 그밖 4번 본다 (봇 48판의 가운데값) × 난이도 단계.
-## CONFUSE·LATE_W·TURN·FAR·pose_learn은 [짐작]. 사람 기록에 맞춘 값이 아니다. 아직 없는 것: 맞기 직전 번쩍 (지옥 0.32초)과 종류별 예고 소리를 듣고 아는 것.
+## CONFUSE·LATE_W·TURN·FAR·pose_learn은 [짐작]. 사람 기록에 맞춘 값이 아니다. 예고 소리와 맞기 직전 번쩍은 BotCue.
 
 const AXES := {
 	"pose_react": [0.25, 0.45, -0.5, 0.0, 1.0],  # 몸짓 반응의 가운데 (초)
@@ -55,7 +55,7 @@ static func known(learn: float, seen: int) -> float:
 
 
 ## 처음 화면에 보인 순간 (BotEyes): 안 보이는 공격이면 어림의 틀을 정하고, 늦춘 알아채기 시간을 돌려준다. 보이는 공격이면 delay 그대로.
-static func meet(e: Enemy, a: EnemyAttack, info: Dictionary, delay: float) -> float:
+static func meet(e: Enemy, a: EnemyAttack, info: Dictionary, delay: float, tells := 1) -> float:
 	if not on() or not hidden(a):
 		return delay
 	if c.is_empty():
@@ -69,6 +69,7 @@ static func meet(e: Enemy, a: EnemyAttack, info: Dictionary, delay: float) -> fl
 	info["pose"] = {"m": m, "turn": deg_to_rad(lerpf(TURN.y, TURN.x, m) * BotRng.n(&"pose_turn", s)),
 		"far": 1.0 + lerpf(FAR.y, FAR.x, m) * (2.0 * BotRng.f(&"pose_far", s) - 1.0),
 		"late": (float(BotHands.P.get("tw", 0.0)) + LATE_W * (1.0 - m)) * BotRng.n(&"pose_late", s) * a.windup_left()}
+	BotCue.plan(e, a, info, CONFUSE * (1.0 - m), float(info["seen"]), tells)
 	c["n"] += 1
 	c["m"] += m
 	return maxf(delay, BotHands.f("pose_react") + 0.1 * (BotRng.f(&"pose_react", s) - 0.5)) + CONFUSE * (1.0 - m)
@@ -80,7 +81,9 @@ static func guessing(inf: Dictionary, now: float) -> bool:
 
 
 ## 어림한 남은 시간.
-static func left_of(inf: Dictionary, left: float) -> float:
+static func left_of(inf: Dictionary, left: float, now := 0.0) -> float:
+	if BotCue.timed(inf, now):
+		return left  # 번쩍을 봤다: 언제 치는지는 안다
 	return maxf(left + float(inf["pose"]["late"]), 0.0)
 
 

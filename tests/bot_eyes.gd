@@ -52,13 +52,14 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
 				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
 				"missed": BotRng.f(&"miss", serial) < minf(miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list)) * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))}
-			_info[a]["notice"] = now + BotPose.meet(e, a, _info[a], d)  # 봇 15: 바닥이 안 보이면 몸짓으로 늦게 (늦게 뜬 바닥은 원래 반응 delay로)
+			_info[a]["notice"] = now + BotPose.meet(e, a, _info[a], d, _visible_tells(sim, list))  # 봇 15: 바닥이 안 보이면 몸짓으로 늦게 (늦게 뜬 바닥은 원래 반응 delay로)
 			if (BotFirstSight.wrong(_info[a]["name"], serial, BotHints.prior(e, a.data)) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial, BotHints.prior(e, a.data))):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
 				_info[a]["misread"] = true
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
 		_relook(inf, now)
+		BotCue.tick(e, a, inf, now)  # 봇 15: 소리·번쩍을 먼저 알아챘으면 그때로
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)

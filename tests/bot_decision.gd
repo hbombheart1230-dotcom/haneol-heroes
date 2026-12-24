@@ -154,7 +154,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		var left := BotThumb.left_of(inf, a.windup_left())  # 봇 12: 남은 시간은 본 값 (손 표에 tw가 없으면 진짜 값)
 		var guess := BotPose.guessing(inf, now)
 		if guess:
-			left = BotPose.left_of(inf, a.windup_left())  # 봇 15: 떨어질 때도 어림
+			left = BotPose.left_of(inf, a.windup_left(), now)  # 봇 15: 떨어질 때도 어림
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
 		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
 			if inf["plan"] == "" and BotHands.f("panic") + BotMood.panic_add(now) > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)

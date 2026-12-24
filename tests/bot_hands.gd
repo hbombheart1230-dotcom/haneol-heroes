@@ -64,6 +64,7 @@ static func _load() -> Dictionary:
 	if V15:
 		for k: String in BotPose.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotPose.AXES[k]), 0.001)
+		p["ear"] = 1.0 if BotCue.ears(BotPersona.index_of(NAME)) else 0.0
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -153,6 +154,7 @@ static func bind(bot: BossSim) -> bool:
 	BotHealLog.reset()
 	BotHints.reset()
 	BotPose.reset()
+	BotCue.reset()
 	BotFloorOut.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
