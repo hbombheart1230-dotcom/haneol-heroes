@@ -220,7 +220,8 @@ func test_others_hold_while_the_pair_attacks() -> void:
 	_run(1.0)
 	assert_float(other.attack.hold_left).override_failure_message("쉬는 동안은 다른 적을 막지 않는다").is_equal(0.0)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
-	assert_float(other.attack.hold_left).override_failure_message("외치는 동안도 막지 않는다 (예고가 떠 있을 때만)").is_equal(0.0)
+	_run(0.05)
+	assert_float(other.attack.hold_left).override_failure_message("외치는 동안에도 다른 적은 새 예고를 안 낸다").is_greater(0.0)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	_run(0.05)
 	assert_float(other.attack.hold_left).override_failure_message("협공 동안 다른 적은 공격을 미룬다").is_greater(0.0)
@@ -235,3 +236,19 @@ func test_no_break_text_before_the_first_shout() -> void:
 	_run(0.1)
 	assert_int(pairs.broken).is_equal(0)
 	assert_bool(pairs.paired(a)).is_false()
+
+
+## "협공이 깨졌다"는 한 칸에 한 번만 (글은 귀하게).
+func test_break_text_once_per_step() -> void:
+	pairs.pair(a, b)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	b.health.kill()
+	_run(0.1)
+	assert_int(pairs.broken).is_equal(1)
+	var c := _foe(Vector2(300, -200))
+	pairs.pair(a, c)
+	_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).is_equal(FoePairs.Step.CALL)
+	c.health.kill()
+	_run(0.1)
+	assert_int(pairs.broken).override_failure_message("같은 칸에서 두 번째는 글 없음").is_equal(1)

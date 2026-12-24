@@ -27,6 +27,8 @@ var _was_wait: EnemyAttackData
 var _strikes := 0
 ## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
 var _called := false
+## 깨짐 글을 띄운 칸 (물결 차례).
+var _text_wave := -99
 var _dazed: Enemy
 var _daze_left := 0.0
 
@@ -80,14 +82,15 @@ func tick(delta: float) -> void:
 		_delay()
 		return
 	left -= delta
-	if step == Step.HERD or step == Step.AMBUSH:  # 두 예고가 떠 있는 동안만 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
+	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
 		for c in sp.get_children():
 			var o := c as Enemy
 			if o and o != herder and o != waiter and o.attack and not (o.data and o.data.is_boss):
 				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
-			if left <= 0.0 and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range:
+			if left <= 0.0 and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+					and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
 				_call(hero)
 		Step.CALL:
 			waiter.attack.hold(0.3)
@@ -239,7 +242,9 @@ func _break(who: Enemy, apart: bool = false) -> void:
 		who.set_meta(BossPilsalAnswer.STAND, true)
 		_dazed = who
 		_daze_left = data.hesitate
-	if _called:
+	var wave := sp.waves.index if sp.waves else -1
+	if _called and wave != _text_wave:  # 글은 한 칸에 한 번만
+		_text_wave = wave
 		broken += 1
 		FoePairLook.broke(self, sp.target as Node2D)
 	if not apart:

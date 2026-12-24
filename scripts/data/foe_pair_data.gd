@@ -21,7 +21,7 @@ extends Resource
 @export var ambush: EnemyAttackData
 ## 외침이 막혀 (알림 띠 등) 시작 못 하면 이 초 뒤 그만둔다.
 @export var give_up: float = 2.0
-## 두 예고가 떠 있는 동안 (쓸기·짝의 공격) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 외침·쉬는 동안은 평소대로.
+## 외침부터 짝의 공격까지 (약 2.3초) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 쉬는 동안은 평소대로.
 @export var hush: float = 0.2
 ## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).
 @export var retry: float = 2.0
@@ -34,6 +34,8 @@ extends Resource
 @export var call_text: String = "몰아넣어라!"
 @export var break_text: String = "협공이 깨졌다"
 @export var text_px: int = 44
+## 외침 글이 뜬 뒤 타수 글·경지 오름이 더 비켜 있는 초 (외치는 시간에 더함).
+@export var clear_time: float = 0.5
 @export var break_px: int = 56
 ## 외침 글이 이름표보다 얼마나 더 위에 뜨나 (px).
 @export var text_lift: float = 6.0

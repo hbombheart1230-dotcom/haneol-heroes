@@ -5,6 +5,14 @@ extends RefCounted
 ## 깨지면 "협공이 깨졌다"를 영웅 위쪽 빈 자리에. 붓 그림 (FxLayer.add_brush)과 글자만 — 고리·빨강 테 없음. 시뮬에서는 안 그린다.
 
 
+## 협공 글이 떠 있는 동안 (실제 시각 ms): 타수 글·'경지 오름'이 잠깐 비킨다 (읽힘이 첫째, 메인 12-24).
+static var loud_until := 0
+
+
+static func loud() -> bool:
+	return Time.get_ticks_msec() < loud_until
+
+
 static func _fx() -> FxLayer:
 	if GameTime.clock.is_valid():
 		return null
@@ -24,6 +32,7 @@ static func called(p: FoePairs, _hero: Node2D) -> void:
 		return
 	var d := p.data
 	fx.add_label(above(p.herder, d.text_lift), d.call_text, Ink.SEAL, d.text_px)
+	loud_until = Time.get_ticks_msec() + int((d.call_time + d.clear_time) * 1000.0)
 	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 표시: 둘이 한패라는 것
 		var wide := e.body_radius * EnemySprite.look(e) * d.mark_len
 		fx.add_brush(InkPaint.STROKE, e.global_position + Vector2(0, e.body_radius * 0.5), Vector2.RIGHT, wide, d.mark_px, d.mark_time, d.mark_color, 1.5)
@@ -34,3 +43,4 @@ static func broke(p: FoePairs, hero: Node2D) -> void:
 	if fx == null or hero == null or not is_instance_valid(hero):
 		return
 	fx.add_label(hero.global_position + Vector2(0, -p.data.break_up), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)
+	loud_until = Time.get_ticks_msec() + int((p.data.clear_time + 0.6) * 1000.0)
