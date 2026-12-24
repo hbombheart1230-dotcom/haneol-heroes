@@ -38,6 +38,8 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 			if line != "":
 				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
 				y += 36
+	if not victory and not side and hud.run_record.has("goal"):  # 진 판: 칭호 없이 '다음에 노릴 것'만 (버튼 아래 빈자리)
+		TitleSeal.draw_goal(cv, panel, hud.run_record, panel.end.y - 34.0)
 	if path_shown(hud):
 		var pl := path_label(hud)
 		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0, 16))
@@ -105,8 +107,13 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		rows.append("look")
 	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:  # 셋은 단추 위에 안 들어간다 (글자 높이로 재면 겹침, Codex 18) — 드문 판이라 전장 이긴 말을 뺀다
 		rows.append("stage")
-	if hud.stage and rows.size() < 2:
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
+	var rec: Dictionary = hud.run_record  # 칭호: 위쪽 큰 칭호 (판 아래 줄이 있으면 작게 그 줄 자리에, 둘이면 생략)
+	var big := rows.is_empty() and rec.has("title")
+	var compact := rows.size() == 1 and rec.has("title")
+	if big or compact:
+		TitleSeal.draw_big(cv, panel, rec, compact)
+	if hud.stage and rows.size() < 2 and not compact:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if big else 170.0)), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():
 		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)

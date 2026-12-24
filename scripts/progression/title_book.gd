@@ -31,6 +31,12 @@ static func award(ctx: Dictionary, r: Dictionary, list: TitleList = null) -> voi
 		r["goal"] = goal.title
 
 
+## 지금 노릴 만한 칭호 이름 하나 ("" = 없음). 진 판 결과 화면의 '다음에 노릴 것'.
+static func goal_text(list: TitleList = null) -> String:
+	var g := TitleRules.next_goal(list if list else TitleList.get_default(), earned(), unreachable)
+	return g.title if g else ""
+
+
 ## 지금 닿을 수 없는 칭호 (권하지 않는다): 전체판 전에 닫힌 난이도, 닫힌 원정(한 영웅 열두 전장은 다른 영웅의 전장까지 이겨야 함).
 static func unreachable(d: TitleDef) -> bool:
 	if d.level > 0 and FullUnlock.difficulty_locked(d.level):

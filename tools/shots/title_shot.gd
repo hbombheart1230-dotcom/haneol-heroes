@@ -79,6 +79,18 @@ func _one(dir: String, lang: String, sname: String, sz: Vector2i, s0: StringName
 				await process_frame
 			await _shot(dir.path_join("%s_%s_result_L2_carved.png" % [lang, sname]), "%s %s carved" % [lang, sname])
 		hud.free()
+	var lost := Hud.new()  # 진 판: 칭호 없이 '다음에 노릴 것'만
+	lost.size = Vector2(sz)
+	sv.add_child(lost)
+	var ls := GameState.new()
+	ls.result = GameState.Result.DEFEAT
+	ls.elapsed = 131.0
+	ls.kills = 64
+	lost.state = ls
+	lost.stage = load("res://data/stages/%s.tres" % s0)
+	lost.run_record = {"goal": "첫 승전"}
+	await _shot(dir.path_join("%s_%s_defeat.png" % [lang, sname]), "%s %s defeat" % [lang, sname])
+	lost.free()
 	for lv in [0, 1, 2]:
 		var sc := RecordScroll.new()
 		sc.size = Vector2(sz)

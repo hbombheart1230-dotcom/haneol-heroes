@@ -6,6 +6,7 @@ extends Control
 
 const W := 580.0
 const ROW_H := 62.0
+const TITLED_EXTRA := 8.0  # 칭호 둘째 줄이 있는 줄은 아래로 이만큼 더 띄운다 (줄이 붙어 보이지 않게, 12-24)
 const OPEN_TIME := 0.28
 const PAPER := Color(0.9, 0.84, 0.7, 0.97)
 const INK := Color(0.16, 0.11, 0.08)
@@ -49,7 +50,7 @@ func _process(delta: float) -> void:
 
 ## 다 펼친 종이 칸 (화면 가운데).
 func paper_rect() -> Rect2:
-	var h := 176.0 + ROW_H * maxi(rows.size(), 1)
+	var h := 176.0 + ROW_H * maxi(rows.size(), 1) + _extra(rows.size())
 	return Rect2(size.x * 0.5 - W * 0.5, size.y * 0.42 - h * 0.5, W, h)
 
 
@@ -72,7 +73,15 @@ func _draw() -> void:
 	if rows.is_empty():
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 156), "아직 기록이 없다", 24, INK, W, Color(0, 0, 0, 0), 0)
 	for i in rows.size():
-		_row(i, rows[i], Vector2(r.position.x + 48.0, r.position.y + 156.0 + ROW_H * i))
+		_row(i, rows[i], Vector2(r.position.x + 48.0, r.position.y + 156.0 + ROW_H * i + _extra(i)))
+
+
+## 앞 n줄 중 칭호가 있는 줄 수 × 더 띄움.
+func _extra(n: int) -> float:
+	var k := 0
+	for i in mini(n, rows.size()):
+		k += 1 if str(rows[i].get("n", "")) != "" else 0
+	return TITLED_EXTRA * k
 
 
 func _row(i: int, e: Dictionary, at: Vector2) -> void:
@@ -85,7 +94,7 @@ func _row(i: int, e: Dictionary, at: Vector2) -> void:
 		StageCardRecord.tag(self, at + Vector2(400, -2), "안 맞음", 18, Color(0.45, 0.3, 0.1))
 	var tn := Loc.t(str(e.get("n", "")))
 	if tn != "":  # 칭호는 이름 아래 한 줄 (12-24, 이 줄의 도장 색은 이 두루마리의 난이도; 긴 이름은 줄여 맞춤)
-		StageCardRecord.tag(self, at + Vector2(52, 24), tn, UiStyle.fit_px(UiStyle.BODY_FONT, tn, 19, 440.0), TitleSeal.color(level).darkened(0.3))
+		StageCardRecord.tag(self, at + Vector2(52, 26), tn, UiStyle.fit_px(UiStyle.BODY_FONT, tn, 20, 440.0), TitleSeal.color(level).darkened(0.3))
 
 
 static func _hero_name(id: String) -> String:

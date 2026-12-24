@@ -12,6 +12,10 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
+	if not won and main.hud and RunRecords.recording and main.tutorial_director == null and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
+		var g := TitleBook.goal_text()
+		if g != "":
+			main.hud.run_record = {"goal": g}
 	if SideMode.on_run_end(main):  # 곁 모드 (끝없는 싸움·적장 사냥): 제 기록만, 이긴 전장·연패·으뜸 다섯에는 넣지 않는다
 		return
 	var level: int = main.progress.level if main.progress else 0
