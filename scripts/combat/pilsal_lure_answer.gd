@@ -165,11 +165,10 @@ func _shift(p: Player, now: float) -> void:
 	if now < go:
 		if hid >= 0:
 			turn_from = INF
-			shift_from = Vector2.ZERO
 			return
 		if turn_from == INF and lock_at - now < data.lure_shift_warn + data.lure_shift_time + data.lure_stand + 0.6:
 			return
-	if shift_from == Vector2.ZERO:
+	if turn_from == INF:
 		turn_from = now
 		var near := spots[0]
 		for s in spots:

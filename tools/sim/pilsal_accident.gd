@@ -76,7 +76,6 @@ func _run() -> void:
 ## 장면 하나: 우두머리를 세우고 큰 필살을 tries번.
 func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode: int, seed_value: int) -> Dictionary:
 	var out := {"ok": 0, "n": 0, "boss": "?"}
-	_nth = 1 if hand == "out" else 0
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(seed_value)
@@ -99,6 +98,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		await _close(main)
 		return out
 	out["boss"] = String(e.data.id)
+	_nth = BossPilsalAnswer.data_of(e).big_count if hand == "out" else 0  # 큰 것을 다 쓴 뒤 = 작은 필살
 	e.difficulty_mode = mode
 	_still_hurt = 0
 	p.health.damaged.connect(func(_n: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void:
