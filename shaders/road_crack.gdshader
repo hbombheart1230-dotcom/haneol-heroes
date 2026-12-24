@@ -109,8 +109,8 @@ void fragment() {
 		bool on = far < limit + 0.2 * ra && out_a.x < 1.0;   // 가장자리는 판 모양대로 들쭉날쭉
 		bool next = far_b < limit + 0.2 * rb && out_b.x < 1.0;
 		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
-		float gone = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
-		float keep = on && age > born ? 1.0 - gone : 0.0;
+		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
+		float keep = on && age > born ? 1.0 - melt : 0.0;
 		float fresh = 1.0 - smoothstep(0.0, 0.09, age - born);
 		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
