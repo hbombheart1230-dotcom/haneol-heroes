@@ -9,6 +9,7 @@ extends Node2D
 enum Kind { PAIR, HURT_MORE, BUGS, CUTS, WET, SLOW }
 
 const NAME := &"HeadMark"
+const PILE_KEEP := 0.35
 ## 방패 그림에 가는 금 (그림 몫, 위 → 아래).
 const CRACK: Array[Vector2] = [Vector2(0.54, 0.0), Vector2(0.42, 0.24), Vector2(0.6, 0.42), Vector2(0.4, 0.62), Vector2(0.57, 0.8), Vector2(0.49, 1.0)]
 
@@ -59,6 +60,13 @@ static func cuts(e: Enemy, rule: BranchRuleCut) -> bool:
 		return false
 	of(e)._rule = rule
 	return true
+
+
+## 사임당 벌레가 가장 많이 쌓인 적과 그 수 (CritterPile.on_stack, 0.1초마다): 문턱을 넘은 동안만. 소식이 끊기면 (벌레가 떠남·터짐·다른 적으로) 스스로 꺼진다.
+static func on_pile(e: Enemy, n: int) -> void:
+	var r := CritterPile.rule()
+	if e and r and n >= r.pile_need:
+		put(e, Kind.BUGS, PILE_KEEP)
 
 
 static func _add_mark(e: Enemy, kind: Kind, till: float) -> bool:

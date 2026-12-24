@@ -66,3 +66,16 @@ func test_marks_stay_on_screen() -> void:
 			var p: Vector2 = e.get_viewport().get_canvas_transform() * (e.global_position + GuardIcon.spot(e, g))
 			assert_float(p.x).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.x)
 			assert_float(p.y).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.y)
+
+
+## 벌레 소식이 끊기면 나비가 스스로 꺼진다 (켜고 끄는 신호가 아니라 0.1초마다 오는 소식).
+func test_butterfly_fades_when_the_news_stops() -> void:
+	var e := _enemy("waegun_commander")
+	HeadMark.on_pile(null, 0)
+	HeadMark.on_pile(e, 99)  # 벌레 갈래가 꺼져 있으면 아무 일도 없다
+	assert_object(HeadMark.of(e)).is_null()
+	HeadMark.put(e, HeadMark.Kind.BUGS, HeadMark.PILE_KEEP)
+	var now := EnemyAttack.now_sec()
+	assert_int(HeadMark.pick(HeadMark.of(e)._until, now)).is_equal(HeadMark.Kind.BUGS)
+	assert_int(HeadMark.pick(HeadMark.of(e)._until, now + 0.5)).is_equal(-1)
+	assert_bool(CritterPile.on_stack.is_valid()).is_true()
