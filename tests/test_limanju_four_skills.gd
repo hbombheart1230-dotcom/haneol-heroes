@@ -127,3 +127,12 @@ func test_leap_lands_into_round_cut() -> void:
 	assert_float(spin.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(spin)).is_false()
 	assert_float(spin.recovery).is_greater_equal(1.0)  # 빈틈은 베기 뒤
+
+
+## 덫 이어치기 뒤에 덫만 되풀이되지 않는다: 다음 고르기는 칼 베기나 사냥 도약 (12-24: 덮치기를 칼질로 세어 칼 베기가 안 나오던 것).
+func test_cut_can_follow_the_trap_chain() -> void:
+	var d := _d()
+	for list: Array in [d.patterns, d.phases[0].patterns, d.phases[1].patterns]:
+		var trap: EnemyAttackData = list.filter(func(a: EnemyAttackData) -> bool: return a.move_name == "사냥 덫")[0]
+		for roll: float in [0.0, 0.3, 0.6, 0.99]:
+			assert_str(BossPatternPicker.pick(list, BossPatternPicker.shape_of(trap.follow_up), 150.0, roll).move_name).is_not_equal("사냥 덫")

@@ -69,6 +69,26 @@ strike_sfx = &"e_heavy"
 move_name = "사냥 도약"
 pick_kind = 3
 
+; 덫 뒤의 덮치기는 내려치기 종류 그대로: 칼질 종류로 세면 칼 베기가 밀리고 덫만 되풀이됐다 (12-24 영상)
+[sub_resource type="Resource" id="F_trap_pounce"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 520.0
+windup = 1.2
+radius = 98.0
+damage = 7
+cooldown = 1.4
+recovery = 1.8
+bypass_cap = true
+leap = true
+leap_lock = 0.8
+leap_follow_speed = 360.0
+hero_knock = 2
+strike_sfx = &"e_heavy"
+move_name = "사냥 도약"
+
 [sub_resource type="Resource" id="F_cut2"]
 script = ExtResource("2_attack")
 kind = 6
@@ -167,7 +187,7 @@ cooldown = 1.8
 recovery = 0.6
 miss_recovery = 0.35
 follow_if_evaded = true
-follow_up = SubResource("F_pounce")
+follow_up = SubResource("F_trap_pounce")
 follow_gap = 0.35
 bypass_cap = true
 marks = SubResource("Trap_marks")
@@ -198,7 +218,7 @@ cooldown = 1.8
 recovery = 0.6
 miss_recovery = 0.35
 follow_if_evaded = true
-follow_up = SubResource("F_pounce")
+follow_up = SubResource("F_trap_pounce")
 follow_gap = 0.35
 bypass_cap = true
 marks = SubResource("Trap4_marks")
