@@ -304,7 +304,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
-	r["result"] = "WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT")
+	r["result"] = RushAp.checked("WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT"), _game_seed)
 	if r["boss_at"] >= 0.0:
 		r["boss"] = snappedf(r["total"] - r["boss_at"], 0.1)
 	r["hp"] = p.health.current

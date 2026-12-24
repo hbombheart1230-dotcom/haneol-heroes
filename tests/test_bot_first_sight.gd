@@ -127,6 +127,14 @@ func test_newcomer_also_misreads_ordinary_moves_once() -> void:
 	BotHands.NAME = keep
 
 
+func test_wrong_difficulty_fails_the_game() -> void:
+	assert_str(RushAp.verdict("WIN", 0, 1)).is_equal("WRONGDIFF")  # 어려움을 골랐는데 대장이 보통
+	assert_str(RushAp.verdict("LOSE", 0, 1)).is_equal("WRONGDIFF")
+	assert_str(RushAp.verdict("WIN", 1, 1)).is_equal("WIN")
+	assert_str(RushAp.verdict("WIN", 0, 0)).is_equal("WIN")
+	assert_str(RushAp.verdict("TIMEOUT", -1, 1)).is_equal("TIMEOUT")  # 대장을 못 만난 판
+
+
 func test_trap_stands_by_the_trap() -> void:
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(50, 0))).is_equal(Vector2.ZERO)
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(300, 0))).is_equal(Vector2.RIGHT)
