@@ -185,7 +185,7 @@ func test_record_texts_in_english() -> void:
 	Loc.apply(Loc.EN)
 	var lines := [ResultRecord.line({"t": 200.0, "f": 1, "x": 2}), Loc.t("가장 빨리 %s") % "3:20", Loc.t("첫 도전"), Loc.t("안 맞음"), Loc.t("첫 도전에 이김"), Loc.t("한 대도 안 맞음"),
 		Loc.t("으뜸 다섯"), Loc.t("아직 기록이 없다"), Loc.t("새 기록"), Loc.t("으뜸 다섯 %d위 · 이름 새기기") % 1, Loc.t("새겼다"),
-		Loc.t("글자를 위아래로 밀어 바꾼다"), Loc.t("새기기")]
+		Loc.t("글자 윗쪽을 누르면 다음, 아랫쪽은 앞 · 밀어도 된다"), Loc.t("새기기")]
 	for line: String in lines:
 		assert_object(RegEx.create_from_string(HANGUL).search(line)).override_failure_message(line).is_null()
 
