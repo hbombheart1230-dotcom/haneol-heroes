@@ -61,12 +61,13 @@ func _props(u: UpgradeDef) -> Dictionary:
 	return out
 
 
-func test_pado_long_card_has_echo_and_shorter_length() -> void:
+func test_pado_long_card_only_thickens() -> void:
 	var u := _card("yi", "yi_sun_sin", &"pado_long")
 	var p := _props(u)
-	assert_float((p["length"] as StatMod).value).is_equal(1.08)  # 패 v4: 길이만 (메아리·폭 뺌)
+	assert_float((p["width"] as StatMod).value).is_equal(1.15)  # 패 v4 (12-24): 두께만 (길이는 단계 곡선 몫, 메아리 뺌)
 	assert_bool(p.has("echo_ratio")).is_false()
-	assert_str(u.description).contains("길이")
+	assert_bool(p.has("length")).is_false()
+	assert_str(u.description).contains("두께")
 
 
 func test_pado_echo_cuts_the_path_again() -> void:

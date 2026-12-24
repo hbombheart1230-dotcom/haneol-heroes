@@ -78,6 +78,8 @@ func test_every_normal_card_has_a_korean_kind_word_and_numbers() -> void:
 	for h in HEROES:
 		var b := _build(h)
 		for u in b.hero.upgrade_pool.upgrades:
+			if u.weight <= 0.0:
+				continue  # 더 안 나오는 패 (id만 남김)
 			var w := d.word(UpgradeReadout.kind(u))
 			assert_bool(hangul.search(w) != null).override_failure_message("%s: 띠 낱말 '%s'" % [u.id, w]).is_true()
 			assert_int(UpgradeReadout.lines(u, b, 1).size()).override_failure_message("%s: 값 줄 없음" % u.id).is_greater(0)

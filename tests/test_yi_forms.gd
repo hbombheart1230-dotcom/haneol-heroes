@@ -98,7 +98,9 @@ func test_forms_off_is_the_old_roll() -> void:
 
 func test_heroes_without_forms_keep_the_old_roll() -> void:
 	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
-	assert_int(FormPick.roll(gw.major_pool, _rng(), {}, 3).size()).is_equal(3)
+	var hand := FormPick.roll(gw.major_pool, _rng(), {}, 3)  # 패 v4: 광개토 큰 변형은 네 기술에 둘씩 — 한 기술의 두 변형이 나온다
+	assert_int(hand.size()).is_equal(2)
+	assert_str(String(hand[0].form_of)).is_equal(String(hand[1].form_of))
 
 
 func test_trail_form_leaves_a_path_that_later_dashes_strike() -> void:

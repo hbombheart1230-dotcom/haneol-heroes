@@ -42,7 +42,7 @@ static func open_slots(pool: UpgradePool, stacks: Dictionary, lock_pool: Upgrade
 	if pool == null:
 		return out
 	for u in pool.upgrades:
-		if u and u.form_of != &"" and not out.has(u.form_of) and not shut(lock_pool, u, stacks) \
+		if u and u.weight > 0.0 and u.form_of != &"" and not out.has(u.form_of) and not shut(lock_pool, u, stacks) \
 				and (int(stacks.get(u.id, 0)) <= 0 if CardFree.on else taken(pool, u.form_of, stacks) == null):  # 곁 모드: 안 익힌 형이 남은 칸
 			out.append(u.form_of)
 	return out
