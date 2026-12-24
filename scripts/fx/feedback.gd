@@ -238,7 +238,7 @@ func hit_layers() -> Array[StringName]:
 static func poise_broken(_pos: Vector2, armor: bool) -> void:
 	if instance == null:
 		return
-	instance.play(&"confirm_big" if armor else &"confirm_kill", 0.0)
+	instance.play(&"confirm_big", 0.0, 1.0 if armor else 0.85)  # 휘청은 낮게. 처치 확인음은 진짜 처치에만 (12-24: 대장 휘청 60번에 처치음이 났다)
 	instance.add_trauma(instance.feel.poise_trauma)
 	instance.haptic(instance.feel.haptic_impact_ms, instance.feel.haptic_impact_amp)
 
