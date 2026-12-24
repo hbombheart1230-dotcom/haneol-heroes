@@ -140,6 +140,11 @@ func _draw_top() -> void:
 		if hid:
 			to = spots[a.hid] - (spots[a.hid] - from).normalized() * data.lure_px * 0.9
 		InkPaint.along(_top, InkPaint.STROKE, from, to, 30.0, Color(AIM, 0.75 * f), 0.15)
+		var k := a.turning()
+		if k > 0.0:  # 돌아설 쪽으로 발밑 붉은 획이 그어진다 (lure_shift_warn초, 다 그어지면 돈다)
+			var foot := Vector2(0, 14)
+			InkPaint.along(_top, InkPaint.STROKE, a.home + foot, (a.home + foot).lerp(a.shift_to + foot, ease(k, 0.6)), 46.0, Color(0.02, 0.03, 0.02, 0.7 * f), 0.1)
+			InkPaint.along(_top, InkPaint.STROKE, a.home + foot, (a.home + foot).lerp(a.shift_to + foot, ease(k, 0.6)), 32.0, Color(AIM, 0.95 * f), 0.1)
 		if hid:  # 대숲이 막음: 획이 대숲 앞에서 끊기고 그 끝을 가로막는 한지빛 붓 획
 			var bar := (to - from).normalized().orthogonal() * data.lure_px
 			InkPaint.along(_top, InkPaint.STROKE, to - bar * 1.1, to + bar * 1.1, 40.0, Color(0.02, 0.03, 0.02, 0.9 * f))

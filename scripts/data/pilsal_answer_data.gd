@@ -304,6 +304,9 @@ func reflect_need(level: int) -> int:
 @export var lure_shift_at: float = 0.55
 @export var lure_shift_deg: float = 75.0
 @export var lure_shift_time: float = 0.35
+## 돌아서는 난이도 (0 보통부터·1 어려움부터) · 돌기 전에 몸짓으로 알리는 시간(초) (12-24).
+@export var lure_shift_from: int = 1
+@export var lure_shift_warn: float = 0.6
 ## 달려드는 시간 · 대숲 앞 멈추는 거리(px) · 박혀 버둥대는 시간(초).
 @export var lure_dash: float = 0.3
 @export var lure_bite_px: float = 70.0
