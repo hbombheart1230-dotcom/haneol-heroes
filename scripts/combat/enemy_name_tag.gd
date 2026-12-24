@@ -39,6 +39,8 @@ static func rect(e: Enemy) -> Rect2:
 
 ## 이름 한 줄을 at(적 자리, 그리는 곳 기준)에. 반환: 글자 크기.
 static func draw_name(c: CanvasItem, e: Enemy, at: Vector2, a: float = 1.0) -> int:
+	if not shows_name(e):
+		return 0
 	var boss := e.data.is_boss
 	var shown := BossIntroDraw.name_only(e.data.display_name)  # 칭호는 소개 카드에만 (사용자 12-10 안 가)
 	var px := BossBanner.fit_px(shown, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 이름·영어가 360 칸을 넘지 않게
