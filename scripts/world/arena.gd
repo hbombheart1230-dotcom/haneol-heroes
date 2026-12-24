@@ -88,6 +88,8 @@ func _ready() -> void:
 ## 무대 바꾸기: 바닥 셰이더 색과 소품을 다시 정한다.
 func apply_theme(t: StageTheme) -> void:
 	theme = t
+	GroundHitFx.stage = t  # 바닥이 맞을 때 튀는 것 (바닥 종류·물들임)
+	GroundHitFx.zone_kind = &""
 	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
 	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
 	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
@@ -195,6 +197,7 @@ class MapLayer extends Node2D:
 	var tint: Color = Color.WHITE
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
+		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
 		var plain := not look.grades_floor() if look else is_equal_approx(value, 1.0) and is_equal_approx(sat, 1.0)
 		if plain:  # 그대로 그리는 바닥은 재질 없이 (값이 모두 1인 재질도 바닥을 어둡게 그린다 — 요동 12-15, README 백로그)
 			material = null

@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="GroundHitData" format=3]
+
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_wood.tres" id="h_wood"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_earth.tres" id="h_earth"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_ice.tres" id="h_ice"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_paper.tres" id="h_paper"]
+[ext_resource type="Script" path="res://scripts/data/ground_hit_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/data/ground_hit_kind.gd" id="2_k"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="t_wash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="t_bolt"]
+
+[sub_resource type="Resource" id="K_wood"]
+script = ExtResource("2_k")
+heavy = ExtResource("h_wood")
+piece_art = ExtResource("t_line")
+pieces = Vector2i(6, 10)
+piece_size = Vector2(14, 30)
+piece_ratio = 0.24
+piece_light = Color(0.86, 0.68, 0.44, 1)
+piece_shade = Color(0.36, 0.23, 0.13, 1)
+
+[sub_resource type="Resource" id="K_earth"]
+script = ExtResource("2_k")
+heavy = ExtResource("h_earth")
+heavy_only = true
+piece_art = ExtResource("t_dot")
+pieces = Vector2i(4, 5)
+piece_size = Vector2(13, 22)
+piece_ratio = 0.7
+piece_light = Color(0.86, 0.72, 0.5, 1)
+piece_shade = Color(0.74, 0.58, 0.38, 1)
+piece_under = Color(0.46, 0.33, 0.2, 1)
+out_speed = Vector2(70, 180)
+up_speed = Vector2(240, 360)
+spin = 7.0
+dust_art = ExtResource("t_wash")
+dust = Vector2i(3, 4)
+dust_size = Vector2(70, 110)
+dust_speed = 120.0
+dust_color = Color(0.9, 0.8, 0.62, 0.34)
+
+[sub_resource type="Resource" id="K_ice"]
+script = ExtResource("2_k")
+heavy = ExtResource("h_ice")
+piece_art = ExtResource("t_line")
+pieces = Vector2i(6, 10)
+piece_size = Vector2(9, 20)
+piece_ratio = 0.45
+piece_light = Color(0.95, 0.98, 1, 1)
+piece_shade = Color(0.55, 0.72, 0.86, 1)
+bounce = 0.5
+once_art = ExtResource("t_bolt")
+once_size = Vector2(0.9, 0.2)
+once_time = 0.12
+once_color = Color(0.82, 0.92, 1, 0.65)
+
+[sub_resource type="Resource" id="K_water"]
+script = ExtResource("2_k")
+piece_art = ExtResource("t_dot")
+pieces = Vector2i(6, 10)
+piece_size = Vector2(5, 11)
+piece_ratio = 0.7
+piece_light = Color(0.92, 0.98, 1, 1)
+piece_shade = Color(0.6, 0.8, 0.9, 1)
+bounce = 0.0
+once_art = ExtResource("t_line")
+once_size = Vector2(1.3, 0.3)
+once_time = 0.22
+once_color = Color(0.9, 0.97, 1, 0.85)
+once_upright = true
+
+[sub_resource type="Resource" id="K_paper"]
+script = ExtResource("2_k")
+heavy = ExtResource("h_paper")
+piece_art = ExtResource("t_dot")
+pieces = Vector2i(3, 5)
+piece_size = Vector2(8, 16)
+piece_ratio = 0.85
+piece_light = Color(0.2, 0.18, 0.2, 1)
+piece_shade = Color(0.05, 0.05, 0.06, 1)
+out_speed = Vector2(90, 220)
+up_speed = Vector2(60, 140)
+bounce = 0.2
+down_only = true
+
+[resource]
+script = ExtResource("1_d")
+kinds = Dictionary[StringName, ExtResource("2_k")]({&"wood": SubResource("K_wood"), &"earth": SubResource("K_earth"), &"ice": SubResource("K_ice"), &"water": SubResource("K_water"), &"paper": SubResource("K_paper")})

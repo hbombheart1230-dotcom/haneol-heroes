@@ -2,6 +2,10 @@
 
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(waki_deep) + 바닥 먹(오시와케: 먹갈) — 와키·구루시마·시마즈와 같게.
 
+[ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_plant.tres" id="hit_plant"]
+[ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_gong.tres" id="hit_gong"]
+[ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_ripple.tres" id="hit_ripple"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple_ring.tres" id="v_ripple"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple.tres" id="h_ripple"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
@@ -131,3 +135,8 @@ hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_wall"), ExtResource("h_a
 windup = Array[ExtResource("2_vfx")]([SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
+hits = {
+"방패벽": ExtResource("hit_plant"),
+"징 울림 물결": ExtResource("hit_gong"),
+ExtResource("v_ripple"): ExtResource("hit_ripple")
+}

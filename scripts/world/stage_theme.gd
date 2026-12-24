@@ -28,6 +28,9 @@ func entry_line(hero_name: String) -> String:
 @export var victory_music: AudioStream
 @export var defeat_music: AudioStream
 
+## 바닥 종류 (맞았을 때 튀는 것: wood 갑판·earth 흙과 모래·ice 얼음·water 물·paper 종이, GroundHitData.kinds). 비면 흙.
+@export var floor_kind: StringName = &""
+
 @export_group("배경 지도")
 ## 무대 전체를 덮는 큰 그림 (tools/art/make_backgrounds.py). 경로로 두고 무대를 열 때만 불러온다
 ## (무대 고르기 화면이 네 무대를 다 들고 있어도 큰 그림은 메모리에 올라오지 않게).

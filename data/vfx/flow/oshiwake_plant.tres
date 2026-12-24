@@ -1,7 +1,0 @@
-[gd_resource type="Resource" script_class="PlantKickData" format=3]
-
-; 오시와케 방패벽 (30): 방패가 논밭 흙에 박힘. 큰 쇠 초승달 대신.
-[ext_resource type="Script" path="res://scripts/data/plant_kick_data.gd" id="1_k"]
-
-[resource]
-script = ExtResource("1_k")

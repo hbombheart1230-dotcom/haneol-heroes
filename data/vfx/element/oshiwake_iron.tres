@@ -27,7 +27,7 @@
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oshiwake.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_blade.tres" id="blade"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_push.tres" id="push"]
-[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_plant.tres" id="plant"]
+[ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_plant.tres" id="plant"]
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")

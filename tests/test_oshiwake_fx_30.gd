@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 30: 졸병 죽음의 붓 연기 두 가닥 (SmokeWisp) · 오시와케 칼 베기(벤 자국)·밀어내기(PushStrokeFx)·방패벽(PlantKickFx).
+## 30: 졸병 죽음의 붓 연기 두 가닥 (SmokeWisp) · 오시와케 칼 베기(벤 자국)·밀어내기(PushStrokeFx)·방패벽(PlantDrop).
 
 const BOSS := "res://data/enemies/silla_relief_chief.tres"
 
@@ -74,15 +74,13 @@ func test_shove_goes_forward_then_dries() -> void:
 	assert_object(PushStrokeFx.play(world, d, Vector2.ZERO, Vector2(0, 300), 120.0)).is_not_null()
 
 
-func test_planting_many_shields_stays_two_layers() -> void:
-	var world: Node2D = auto_free(Node2D.new())
-	add_child(world)
-	var d := _el().plant
-	var k := PlantKickFx.of(world, d)
+func test_shields_land_with_the_shared_hit() -> void:
+	var fx := (load(BOSS) as EnemyData).attack_fx
+	assert_object(_el().plant).is_same(load("res://data/vfx/hit/oshiwake_plant.tres"))
+	assert_object(BossHitFx.found(fx, "방패벽")).is_same(_el().plant)
+	var n: BossHitFx = auto_free(BossHitFx.make(_el().plant))
+	add_child(n)
 	for i in 4:
-		k.kick(Vector2(i * 50, 0))
-	assert_object(PlantKickFx.of(world, d)).is_same(k)
-	assert_int(k.get_child_count()).is_equal(2)
-	assert_int(k._clods.live()).is_equal(4)
-	k._process(3.0)
-	assert_int(k._clods.live() + k._jets.live()).is_equal(0)
+		n.hit(Vector2(i * 50, 0), 60.0)
+	for l in n.layers():
+		assert_int(l.live()).is_equal(4)  # 겹마다 그리기 한 번, 방패가 넷이어도

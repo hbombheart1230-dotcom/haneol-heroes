@@ -161,6 +161,7 @@ walk_area = PackedVector2Array(-248, -1510, 303, -1510, 414, -1180, 524, -915, 7
 entry = Vector2(-1, 981)
 prompt = "좌초한 대장선으로 내닫기"
 background_path = "res://assets/backgrounds/noryang_mudflat.png"
+floor_kind = &"earth"
 props = false
 look = ExtResource("look_seki")
 exits = PackedVector2Array(17, -1554)
@@ -181,6 +182,7 @@ boss_at = Vector2(78, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"wood"
 element = ExtResource("stage_el")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

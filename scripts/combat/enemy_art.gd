@@ -49,7 +49,7 @@ static func draw(e: Enemy) -> void:
 				PalisadeArt.ensure.call_deferred(e)  # 그리는 중엔 자식을 달지 않는다
 		&"silla_boss_shield":  # 왜 장수 큰 나무 방패 (보스 앞 방패벽): 키 큰 널 셋 + 가로대, 붓 그림만. 궁수 장 방패(작음)와 크기·높이로 구분
 			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Color(0.86, 0.68, 0.44), 0.45)
-			var up := Vector2(0, -float(e.get_meta(PlantKickFx.DROP, 0.0)))  # 내려와 박히는 동안
+			var up := Vector2(0, -float(e.get_meta(PlantDrop.UP, 0.0)))  # 내려와 박히는 동안
 			for pass_i in 2:  # 먹 테 → 널 (30: 옅은 붓 자국 셋이라 땅 얼룩처럼 보였다). 널마다 높이가 조금 다름
 				var ink := pass_i == 0
 				for k in 3:
@@ -139,7 +139,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
-	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
 			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return

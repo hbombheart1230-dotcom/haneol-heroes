@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 묵포공 꿀 (29): 벌과 같은 호박빛 (포도즙의 보라는 사임당 몫이라 안 씀, 메인 12-23).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 0.98, 0.88, 1)
+core = Color(1, 0.74, 0.2, 1)
+body = Color(0.90, 0.51, 0.05, 1)
+deep = Color(0.60, 0.25, 0.01, 1)
+ink = Color(0.2, 0.105, 0.03, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오시와케 방패벽 (30): 큰 나무 방패가 논밭 흙에 박힘. floor_earth에서 — 방패 폭이 좁아 조각은 작고 줄기는 높게.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.42
+trail = 0.12
+from = 0.3
+life = 0.7
+crack = 0.8
+crack_life = 0.5
+chips = true
+chip_long = 1.15
+chip_dark = Color(0.42, 0.29, 0.17, 1)
+chip_light = Color(1, 0.86, 0.6, 1)
+chip_size = 0.2
+thick = 0.24
+rise = 0.75
+chip_rise = 0.62

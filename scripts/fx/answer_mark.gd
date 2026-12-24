@@ -6,6 +6,7 @@ extends Node2D
 ## 남은 수 띠는 BossPilsalAnswer._top_text (PilsalAnswerData.count_text). 수치는 AnswerMarkData. 대장마다 하나, 답 창이 끝나면 걷힌다.
 
 const META := &"answer_mark"
+const SMALL := 0.5  # 작은 화살 (대숲 화살과 같은 크기)
 const DEFAULT := preload("res://data/combat/answer_mark.tres")
 
 var boss: Enemy
@@ -96,6 +97,12 @@ func _rim(f: Enemy) -> void:
 	_rims[id] = [weakref(f), orig]
 
 
+## 제 몸으로 서 있는 답 물건: 고리·먹 방울 없이 작은 화살만 (PilsalAnswerData.mark_small).
+func _small() -> bool:
+	var pd := BossPilsalAnswer.data_of(boss) if is_instance_valid(boss) else null
+	return pd != null and pd.mark_small
+
+
 func _pulse() -> float:
 	return 0.75 + 0.25 * sin(_t * TAU * d.pulse_hz)
 
@@ -110,7 +117,7 @@ func _draw() -> void:
 	var p := _hero()
 	var near := nearest(list, p.global_position) if p else null
 	var pulse := _pulse()
-	for f in list:
+	for f in ([] as Array[Enemy]) if _small() else list:
 		var r := d.ring * (0.9 + 0.15 * pulse) * (d.near_mult if f == near else 1.0)
 		var at := f.global_position - global_position
 		InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * r * 2.3, d.shadow)
@@ -146,7 +153,7 @@ func _draw_top() -> void:
 		var at := f.global_position - global_position
 		if f == near:
 			var top := at + Vector2(0, -d.near_lift - 10.0 * sin(_t * TAU * 1.4))
-			_arrow(top, PI * 0.5, d.near_arrow)
+			_arrow(top, PI * 0.5, d.near_arrow * (SMALL if _small() else 1.0))
 		if view.has_area() and not view.has_point(f.global_position):
 			var e := BossFlagGuide.edge_point(view, view.get_center(), f.global_position) - global_position
 			_arrow(e, (f.global_position - view.get_center()).angle(), d.edge_arrow * (0.94 + 0.06 * _pulse()))
@@ -155,6 +162,7 @@ func _draw_top() -> void:
 func _arrow(at: Vector2, ang: float, px: float) -> void:
 	var sz := Vector2(px, px * 0.8)
 	_top.draw_set_transform(Vector2.ZERO)
-	InkPaint.stamp(_top, InkPaint.DOT, at, 0.0, Vector2.ONE * px * 1.25, Color(d.shadow, 0.75))  # 먹 방울 바탕 (밝은·어두운 판 모두)
+	if not _small():
+		InkPaint.stamp(_top, InkPaint.DOT, at, 0.0, Vector2.ONE * px * 1.25, Color(d.shadow, 0.75))  # 먹 방울 바탕 (밝은·어두운 판 모두)
 	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, ang, sz * 1.2, d.shadow)
 	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, ang, sz, d.color)

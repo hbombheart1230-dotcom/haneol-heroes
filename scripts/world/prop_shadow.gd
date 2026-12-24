@@ -62,3 +62,10 @@ static func fit_sprite(host: Sprite2D) -> void:
 	sh.visible = true
 	sh.position = r.position
 	sh.scale = r.size / Vector2(tex.get_size())
+
+
+## 구워 둔 그림자가 없는 싸움 물건 (대숲·통·덫·도장 등)의 발밑 그림자: 납작한 먹 번짐 하나 (그리기 1회).
+## foot = 바닥에 닿는 가운데, half = 밑변 반 너비. 색은 전장 그늘 색 (StageLook.object_shade), 빛 반대쪽 (오른쪽 아래)으로 조금 밀린다.
+const BLOT_ALPHA := 0.58
+static func blot(c: CanvasItem, foot: Vector2, half: float, alpha: float = 1.0) -> void:
+	InkPaint.stain(c, foot + Vector2(half * 0.16, half * 0.06), half * 1.12, Color(StageLook.shade_now(), BLOT_ALPHA * alpha), 0.4)
