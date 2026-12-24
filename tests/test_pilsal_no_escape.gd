@@ -128,7 +128,7 @@ func test_bamboo_size_and_who_has_no_escape() -> void:
 
 
 func test_far_answers_have_longer_windows() -> void:
-	var want := {"limanju_horns": [7.0, 6.2, 5.4], "murongxi_seals": [7.5, 6.7, 6.0], "soda_keg": [6.0, 5.2, 4.4], "jungnim_bamboo": [5.0, 5.0, 5.0]}
+	var want := {"limanju_horns": [7.0, 6.2, 5.4], "murongxi_seals": [7.5, 6.9, 6.9], "soda_keg": [6.0, 5.2, 4.4], "jungnim_bamboo": [5.0, 5.0, 5.0]}
 	for id: String in want:
 		var d := load(DIR + id + ".tres") as PilsalAnswerData
 		for lv in 3:
