@@ -17,6 +17,8 @@ func test_one_picture_per_shield_body_unchanged() -> void:
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.enemy_scene = preload("res://scenes/enemy.tscn")
 	sp.horde_enabled = false
+	sp.target = auto_free(Node2D.new())
+	add_child(sp.target)
 	add_child(sp)
 	sp.set_physics_process(false)
 	var w := sp.spawn_at(load(SHIELD), Vector2.ZERO)
