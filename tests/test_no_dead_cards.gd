@@ -42,3 +42,38 @@ func test_every_card_step_changes_something_at_every_stage() -> void:
 					var n := UpgradeReadout.lines(u, b, 1).size()
 					assert_int(n).override_failure_message("%s %s 단계 %d, %d장째: 헛패 (값 줄 없음)" % [h, u.id, stage, k + 1]).is_greater(0)
 					b.apply(u)
+
+
+## 넓히는 패는 어느 단계에서나 정말 넓힌다: 시전에 쓰는 사본(scaled_def)의 판정 크기가 장마다 1% 넘게 커진다.
+## 화면 끝 상한이 켜진 판에서는 커지거나, 끝에 닿아 뽑기에서 빠지거나(useful), 다른 몫을 준다. [넓게] 줄에 맨 위 단계의 값을 남긴다.
+func test_wide_cards_really_grow_at_every_stage() -> void:
+	var g := SkillGrowthData.get_default()
+	var was := [CardFree.on, CardFree.cap_all]
+	for capped: bool in [false, true]:
+		CardFree.on = false
+		CardFree.cap_all = capped
+		for h in HEROES:
+			for stage in g.stage_from.size():
+				var b := _build(h)
+				for u in b.hero.upgrade_pool.upgrades:
+					if u == null or u.weight <= 0.0 or u.mods.is_empty() or u.form_of != &"":
+						continue
+					var sk := b.target_of(u.mods[0].target) as SkillDef
+					var prop := u.mods[0].property
+					if sk == null or not UpgradeEffect.is_hit_prop(sk, prop):
+						continue
+					_set_stage(b, u, stage)
+					var row := []
+					for k in u.max_stacks:
+						var useful := UpgradeEffect.useful(b, u)
+						var from := float(g.scaled_def(sk).get(prop))
+						b.apply(u)
+						var to := float(g.scaled_def(sk).get(prop))
+						row.append("%.0f→%.0f" % [from, to])
+						if capped and not useful:
+							continue  # 뽑기에서 빠지는 장
+						assert_float(to / from).override_failure_message("%s %s 단계 %d %d장째 상한 %s: %.1f → %.1f" % [h, u.id, stage, k + 1, capped, from, to]).is_greater(1.01)
+					if stage == g.stage_from.size() - 1:
+						print("[넓게] %s %s %s 상한 %s: %s" % [h, u.id, prop, capped, ", ".join(row)])
+	CardFree.on = was[0]
+	CardFree.cap_all = was[1]
