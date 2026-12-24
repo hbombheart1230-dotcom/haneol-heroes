@@ -204,6 +204,7 @@ func _bamboo(c: CanvasItem, i: int, f: float) -> void:
 	var h := w * tex.get_height() / tex.get_width()
 	var side := -1.0 if bit and a.home.x > spots[i].x else 1.0  # 그림은 왼쪽에서 물린 것
 	var shake := sin(_bite_t * TAU * 9.0) * 0.07 * maxf(1.0 - _bite_t / 0.6, 0.15) if bit else sin(_t * 1.7 + i) * 0.012 + (sin(_bite_t * TAU * 11.0) * 0.02 * maxf(1.0 - _bite_t / 0.5, 0.0) if i == _bite else 0.0)
+	PropShadow.blot(c, spots[i] + Vector2(0, 10), w * 0.44, f)  # 발밑 그림자 (12-24: 대숲이 바닥에서 떠 보였다)
 	c.draw_set_transform(spots[i] + Vector2(0, 18), shake, Vector2(side, 1.0))
-	c.draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, Color(1, 1, 1, f))
+	c.draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, Color(StageLook.light_now(), f))  # 전장 빛으로 살짝 물들임
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
