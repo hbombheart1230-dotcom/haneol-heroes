@@ -10,6 +10,21 @@ extends Resource
 		if image == null and image_path != "":
 			image = load(image_path) as Texture2D
 		return image
+
+
+## 경로로 두는 그림은 저장하는 칸이 아니라고 알린다 (12-24): 예열(FxWarmup·SheetPreload·TextWarm)이 영웅 자료의 저장 칸을
+## 따라가며 읽는 바람에, 이야기를 안 봐도 판마다 그 영웅 이야기 그림 다섯 장(22MB)이 올라와 남았다.
+func _validate_property(property: Dictionary) -> void:
+	if property["name"] == "image" and image_path != "":
+		property["usage"] = int(property["usage"]) & ~PROPERTY_USAGE_STORAGE
+
+
+## 이야기 화면을 닫으면 그림을 놓는다 (다시 열면 다시 읽는다). 그림을 바로 문 옛 자료는 그대로.
+func drop() -> void:
+	if image_path != "":
+		image = null
+
+
 ## 그림에 덧칠할 색 (망령 장면을 어둡게·푸르게 등). 흰색이면 그대로.
 @export var tint: Color = Color.WHITE
 ## 위쪽 붓글씨 (예: "서기 395년"). 비우면 없음.

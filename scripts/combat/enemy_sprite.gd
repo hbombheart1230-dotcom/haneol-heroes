@@ -25,7 +25,8 @@ static func base_scale(e: Enemy) -> float:
 
 static func setup(e: Enemy) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
-	s.sprite_frames = e.data.sprite_sheet.shared_sprite_frames()
+	var no_bake := EnemySprite3D.sheetless(e.data)  # 구운 그림을 안 쓰는 3D 적: 이름만 있는 빈 칸 (시트를 읽지 않는다)
+	s.sprite_frames = EnemySprite3D.PV3D.single_frames(e.data.sprite_sheet, null) if no_bake else e.data.sprite_sheet.shared_sprite_frames()
 	s.scale = Vector2.ONE * e.data.sprite_scale * look(e)
 	s.position = e.data.sprite_offset
 	s.modulate = e.data.sprite_tint
@@ -33,7 +34,8 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 	e.add_child(s)
 	e.sprite = s
 	GuardIcon.attach(e)  # 머리 위 막힘 방패 (우두머리·정예 이상 막는 적만, 12-17)
-	EnemySprite3D.attach(e)  # 3D가 준비된 적(보스부터)은 3D 화면 한 칸으로 (끄면·없으면 구운 그림 그대로)
+	if not EnemySprite3D.attach(e) and no_bake:  # 3D가 준비된 적(보스부터)은 3D 화면 한 칸으로 (끄면·없으면 구운 그림 그대로)
+		s.sprite_frames = e.data.sprite_sheet.shared_sprite_frames()  # 모델이 깨졌다: 구운 그림으로
 	return s
 
 

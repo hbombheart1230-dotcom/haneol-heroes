@@ -30,7 +30,7 @@ func next() -> void:
 		main.opening_video.finished.connect(_on_opening_finished, CONNECT_ONE_SHOT)
 		main.opening_video.open()
 		return
-	if not _ready_to_run():
+	if not ready_to_run():
 		# 영웅 이야기·전장 목록 차례면 그 영웅 무대의 노래 (판이 시작돼도 끊기지 않고 이어진다), 아니면 입장 음악
 		if (pending_hero_story() or wants_stage_list()) and not (main.title_screen and not GameSettings.title_seen) 				and not hero_select_next():  # 영웅 고르기 화면은 입장 곡 (고르기 전 영웅의 무대 노래가 아니라)
 			main.hero_music(player.hero)
@@ -65,7 +65,9 @@ func next() -> void:
 		var sel: StageSelect = main.stage_select
 		sel.stage_picked.connect(_on_stage_picked, CONNECT_ONE_SHOT)
 		sel.change_hero.connect(_on_change_hero, CONNECT_ONE_SHOT)
-		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
+		var progress := CampaignProgress.new(main.stages, GameSettings.hero_cleared)
+		sel.open(player.hero, progress, HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
+		StageShelf.request(RunPick.card_by_id(main, progress.current(player.hero)))  # 이어 갈 전장을 뒤에서 미리
 	else:
 		main.begin_run()
 
@@ -80,7 +82,7 @@ func hero_select_next() -> bool:
 
 
 ## 이번 호출에서 바로 판이 시작되는지 (띄울 화면이 하나도 없으면).
-func _ready_to_run() -> bool:
+func ready_to_run() -> bool:
 	if not GameSettings.title_seen or (prologue_pending and prologue):
 		return false
 	if main.playable_heroes().size() > 1 and not GameSettings.hero_picked:
@@ -155,7 +157,22 @@ func _on_stage_picked(id: StringName) -> void:
 	GameSettings.stage_picked = true
 	GameSettings.want_stage_list = false
 	GameSettings.save_settings()
+	await _wait_for_stage(id)
 	next()
+
+
+## 고른 전장이 아직 안 읽혔으면 목록을 띄운 채 기다린다 (멈춘 화면 대신). 다 읽혔거나 시험이면 바로 돌아온다.
+func _wait_for_stage(id: StringName) -> void:
+	var card := RunPick.card_by_id(main, id)
+	StageShelf.request(card)
+	if not StageShelf.busy():
+		return
+	var sel: StageSelect = main.stage_select
+	sel.show()
+	sel.set_process_input(false)
+	await StageShelf.arrive(main.get_tree(), card)
+	sel.set_process_input(true)
+	sel.hide()
 
 
 ## 전장 목록의 "영웅 고르기": 영웅 고르기로 (고르면 그 영웅 이야기 → 전장 목록).

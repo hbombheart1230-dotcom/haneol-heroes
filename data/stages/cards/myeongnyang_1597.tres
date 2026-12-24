@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://crdg3a0qoqo8"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/myeongnyang_1597.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "왜 수군 선봉장 · 구루시마 미치후사"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/myeongnyang_1597.tres"
+song_path = "res://data/songs/v05_myeongnyang.tres"
+id = &"myeongnyang_1597"
+year_label = "1597년"
+title = "명량"
+subtitle = "한얼이 {hero_reul} 울돌목에 불렀다"
+hero_hint = "순신"
+card_art = ExtResource("art")
+boss = SubResource("boss")
