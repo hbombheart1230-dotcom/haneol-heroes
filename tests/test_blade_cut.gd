@@ -105,3 +105,28 @@ func test_galdahap_axe_cuts_dry_before_the_next_tell() -> void:
 			n += 1
 			x = x.follow_up
 	assert_int(n).is_greater_equal(2)
+
+
+## 도끼 (갈다합): 날이 띠 밖으로 안 나가면서 낫보다 깊고 굵다.
+func test_axe_is_heavier_than_the_scythe_and_stays_in_band() -> void:
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var scythe: BladeCutData = load(CUT)
+	assert_float(axe.depth * (1.0 + axe.cover)).is_greater(scythe.depth * 1.4)
+	assert_float(axe.edge_px).is_greater(scythe.edge_px)
+	for i in 21:
+		var s := i / 20.0
+		assert_float(BladeCutFx.edge(axe, s, 175.0)).is_less_equal(87.5)
+
+
+## 셋이 색만 다른 같은 획이 아니게 (메인 12-24): 낫 = 휘고 뾰족, 도끼 = 두껍고 느리고 뭉툭, 칼 = 거의 곧고 얇고 금이 남음.
+func test_three_bosses_cut_differently() -> void:
+	var scythe: BladeCutData = load(CUT)
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var blade: BladeCutData = load("res://data/vfx/flow/limanju_blade.tres")
+	assert_float(blade.bow).is_less(scythe.bow * 0.4)
+	assert_float(blade.depth).is_less(scythe.depth)
+	assert_float(blade.crack).is_greater(0.0)
+	assert_float(axe.blunt).is_greater(0.5)
+	assert_float(axe.draw).is_greater(scythe.draw * 1.4)
+	assert_float(scythe.blunt + scythe.crack + axe.crack).is_equal(0.0)
+	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
