@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오이당 뛰어 덮치기 착지 (30): 제 몸무게에 밀려난 연못 진흙이 몸 밖으로 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+rise = 0.55
+fly = 0.5
+trail = 0.13
+thick = 0.12
+from = 0.42
+sticky = 0.25
+life = 0.85

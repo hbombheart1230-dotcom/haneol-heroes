@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오시와케 징 울림 (30): 징에서 밀려 나가는 쇠빛 물결 두 줄 (은빛 깃 뭉치 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = false
+shade = false
+waves = 2
+wave_gap = 0.1
+wave_time = 0.3
+wave_thick = 0.085
+life = 0.55

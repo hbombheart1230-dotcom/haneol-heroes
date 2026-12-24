@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 갈다합 활 고리 막타 (30): 눈밭 한가운데가 크게 솟고 언 눈 조각이 튄다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+rise = 0.7
+fly = 0.5
+trail = 0.15
+thick = 0.1
+life = 0.85
+chips = 0.55
+chip_dark = Color(0.45, 0.54, 0.6, 1)
+chip_light = Color(0.96, 0.98, 1, 1)

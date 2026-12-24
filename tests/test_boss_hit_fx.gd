@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
+
+const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki"]
+
+
+func _fx(id: String) -> EnemyFxSet:
+	return load("res://data/vfx/enemy/%s_fx.tres" % id) as EnemyFxSet
+
+
+func _hits() -> Array[BossHitData]:
+	var out: Array[BossHitData] = []
+	for id: String in SETS:
+		for v: Variant in _fx(id).hits.values():
+			if v is BossHitData:
+				out.append(v)
+	return out
+
+
+func _node(d: BossHitData) -> BossHitFx:
+	var n: BossHitFx = auto_free(BossHitFx.make(d))
+	n.set_process(false)
+	add_child(n)
+	n.set_process(false)
+	return n
+
+
+func test_every_set_has_hits_with_a_palette() -> void:
+	for id: String in SETS:
+		assert_int(_fx(id).hits.size()).is_greater(0)
+	for d in _hits():
+		assert_object(d.palette).is_not_null()
+		assert_float(d.life).is_less_equal(GwStormLayer.WRAP - 0.5)
+
+
+func test_layers_fill_once_and_empty_themselves() -> void:
+	for d in _hits():
+		var n := _node(d)
+		n.hit(Vector2.ZERO, 120.0, 40.0)
+		assert_int(n.layers().size()).is_between(1, 4)  # 겹 = 그리기 수
+		for l in n.layers():
+			assert_int(l.live()).is_greater(0)
+		for i in 60 * 3:
+			n._process(1.0 / 60.0)
+		for l in n.layers():
+			assert_int(l.live()).is_equal(0)
+			assert_bool(l.visible).is_false()
+
+
+## 표시 여덟이 한꺼번에 터져도 겹(그리기) 수는 그대로다.
+func test_eight_marks_share_the_same_layers() -> void:
+	var d := load("res://data/vfx/hit/galdahap_mark.tres") as BossHitData
+	var n := _node(d)
+	n.hit(Vector2.ZERO, 70.0)
+	var one := n.layers().size()
+	for i in 7:
+		n.hit(Vector2(i * 50, 0), 70.0)
+	assert_int(n.layers().size()).is_equal(one)
+	assert_int(n.layers()[0].live()).is_equal(8)
+
+
+func test_replaced_picture_is_found_by_resource() -> void:
+	var fx := _fx("galdahap")
+	var v := load("res://data/vfx/enemy/galdahap_mark_snow.tres") as SkillVfxData
+	assert_object(BossHitFx.found(fx, v)).is_not_null()
+	assert_bool(BossHitFx.instead(fx, v, Vector2.ZERO, 70.0)).is_true()
+	assert_bool(BossHitFx.instead(fx, null, Vector2.ZERO, 70.0)).is_false()
+	assert_object(BossHitFx.found(null, "x")).is_null()
+
+
+## 물결은 시차대로 태어나고 도넛 안쪽 끝에서 시작한다.
+func test_waves_start_at_the_safe_edge() -> void:
+	var d := load("res://data/vfx/hit/oshiwake_ripple.tres") as BossHitData
+	var n := _node(d)
+	n.hit(Vector2.ZERO, 500.0, 200.0)
+	assert_int(n._waves.live()).is_equal(d.waves)
+	assert_float(n._waves.data[0].b).is_equal_approx(0.4, 0.001)
+	assert_float(n._waves.data[1].r - n._waves.data[0].r).is_equal_approx(d.wave_gap, 0.001)
+
+
+func test_warmup_collects_hits() -> void:
+	assert_int(FxWarmup.collect([_fx("oidang")])["hits"].size()).is_equal(3)
+
+
+func test_no_global_random() -> void:
+	seed(5)
+	var want := randi()
+	seed(5)
+	_node(load("res://data/vfx/hit/waki_flag.tres") as BossHitData).hit(Vector2.ZERO, 180.0)
+	assert_int(randi()).is_equal(want)

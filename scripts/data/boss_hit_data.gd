@@ -1,0 +1,38 @@
+class_name BossHitData
+extends Resource
+## 대장 기술이 맞는 순간 한 벌 (30, BossHitFx): 멈춘 그림 없이 그물 + 셰이더로. 낙뢰의 겹 구조를 다른 재질로 옮긴 것 —
+## 바닥이 잠깐 어두워지고, 재질 줄기가 포물선으로 솟아 떨어지며 짧아지고, 조각이 튄다. 둥글게 치는 소리·바람은 물결.
+## EnemyFxSet.hits에 기술 이름이나 바꿀 그림을 열쇠로 건다. 판정·피해·때는 건드리지 않는다 (판정 반지름을 읽기만).
+
+@export var palette: FlowPaletteData
+## 사는 초 (3.5 아래, GwStormLayer.WRAP).
+@export var life: float = 0.75
+@export_group("솟는 줄기 (물·진흙·눈·흙)")
+@export var jets: bool = true
+## 솟는 높이 (판정 반지름의 몫), 나는 초, 줄기가 끄는 초, 굵기 (반지름의 몫).
+@export var rise: float = 0.8
+@export var fly: float = 0.42
+@export var trail: float = 0.14
+@export var thick: float = 0.1
+## 솟기 시작하는 자리 (반지름의 몫): 제 몸이 떨어진 자리는 몸 밖에서.
+@export var from: float = 0.1
+## 바닥에 눕는 비율 (떨어지는 자리의 세로).
+@export var squash: float = 0.8
+## 끈적함 0~1: 줄기가 끊기지 않고 방울 끝이 굵다 (침·꿀). 0 = 부서지는 가루.
+@export_range(0.0, 1.0) var sticky: float = 0.0
+@export_group("바닥 그늘")
+@export var shade: bool = true
+@export var shade_life: float = 0.45
+@export_group("튀는 조각 (돌·널·얼음)")
+## 세기 (0 = 없음, 1 = 낙뢰의 큰 벼락).
+@export var chips: float = 0.0
+@export var chip_dark: Color = Color(0.5, 0.33, 0.17)
+@export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("퍼지는 물결 (판정이 고리일 때만)")
+@export var waves: int = 0
+@export var wave_gap: float = 0.09
+@export var wave_time: float = 0.34
+## 물결 굵기 (반지름의 몫).
+@export var wave_thick: float = 0.05
+## 켜면 도넛 판정(ring_inner)의 안쪽 끝에서 시작한다.
+@export var wave_from_inner: bool = true

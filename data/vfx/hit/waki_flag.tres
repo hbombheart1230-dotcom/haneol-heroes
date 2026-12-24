@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 와키 군기 꽂기 (30): 깃대가 갑판을 뚫어 널 조각이 튀고 바닷바람이 낮게 밀려난다 (바람개비 조각 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/waki_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+rise = 0.3
+fly = 0.36
+trail = 0.16
+thick = 0.05
+from = 0.12
+life = 0.6
+chips = 0.75
+chip_dark = Color(0.36, 0.25, 0.16, 1)
+chip_light = Color(0.83, 0.65, 0.42, 1)
