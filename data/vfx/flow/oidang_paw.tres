@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Mud"]
 script = ExtResource("2_p")
-hot = Color(0.93, 0.94, 0.78, 1)
-core = Color(0.74, 0.76, 0.44, 1)
-body = Color(0.52, 0.47, 0.24, 1)
-deep = Color(0.29, 0.23, 0.12, 1)
+hot = Color(0.9, 0.84, 0.6, 1)
+core = Color(0.7, 0.59, 0.34, 1)
+body = Color(0.52, 0.4, 0.21, 1)
+deep = Color(0.33, 0.235, 0.12, 1)
 ash_dark = Color(0.24, 0.2, 0.11, 1)
 ash_light = Color(0.47, 0.42, 0.24, 1)
-ink = Color(0.07, 0.07, 0.035, 1)
+ink = Color(0.1, 0.07, 0.035, 1)
 
 [sub_resource type="Resource" id="Clods"]
 script = ExtResource("3_b")
@@ -36,8 +36,9 @@ trail_time = 0.1
 [resource]
 script = ExtResource("1_f")
 palette = SubResource("Mud")
-glow_k = 0.7
-ink_k = 0.9
+glow_k = 0.45
+ink_k = 0.7
+dark = -0.12
 settle = 0.06
 draw = 0.2
 hold = 0.06
@@ -46,8 +47,8 @@ trace = 0.9
 trace_a = 0.7
 start_k = 0.4
 flow_speed = 0.7
-thick = 0.55
+thick = 0.6
 hair_k = 0.7
-cover = 0.2
-uneven = 0.6
+cover = 0.4
+uneven = 0.35
 debris = SubResource("Clods")

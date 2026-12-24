@@ -103,8 +103,8 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 
 ## 둥근 자리를 후려친 길 (BossElementSet.swipes): 몸 쪽에서 볼 때 판정 원을 옆으로 가로지르는 휜 획. 손이 온 쪽(track.side_px)에서 반대쪽으로.
 const SWIPE_BACK := 1.2  # 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 획 바깥 끝, 벌어진 각 (원 반지름의 몫, 도)
-const SWIPE_OUT := 1.9
-const SWIPE_DEG := 60.0
+const SWIPE_OUT := 2.0
+const SWIPE_DEG := 56.0
 
 
 static func swipe(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
