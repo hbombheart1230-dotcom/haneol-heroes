@@ -37,6 +37,10 @@
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/oidang.tres" id="fz_skill"]
 
+[sub_resource type="Resource" id="Leap_fair_level"]
+script = ExtResource("lvl")
+leap_lock_by_level = PackedFloat32Array(0, 0, 0.55)
+
 [sub_resource type="Resource" id="Track_paw_l"]
 script = ExtResource("track")
 side_px = 45.0
@@ -78,7 +82,7 @@ leap_lock = 0.45
 leap_follow_speed = 340.0
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
-
+level_up = SubResource("Leap_fair_level")
 
 [sub_resource type="Resource" id="Swallow"]
 script = ExtResource("debuff")
@@ -235,6 +239,7 @@ leap_lock = 0.45
 leap_follow_speed = 340.0
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
+level_up = SubResource("Leap_fair_level")
 
 [sub_resource type="Resource" id="Fr_stomp"]
 script = ExtResource("2_attack")

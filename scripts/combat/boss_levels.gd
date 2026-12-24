@@ -98,6 +98,8 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 		c.push_distance = a.push_distance * AttackLevelData.at(u.push_by_level, level)
 		c.charge_time = a.charge_time * AttackLevelData.at(u.charge_time_by_level, level)
 		c.recovery = a.recovery * AttackLevelData.at(u.recovery_by_level, level)
+		c.windup = AttackLevelData.secs(u.windup_by_level, level, a.windup)
+		c.leap_lock = AttackLevelData.secs(u.leap_lock_by_level, level, a.leap_lock)
 		if a.follow_up:
 			c.follow_gap = maxf(a.follow_gap * AttackLevelData.at(u.follow_gap_by_level, level), MIN_FOLLOW_GAP)
 		if not u.wall_pairs_add_by_level.is_empty():
