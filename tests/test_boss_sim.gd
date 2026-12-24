@@ -56,9 +56,7 @@ func test_dodging_and_punishing_wins() -> void:
 		var w: Array = r["struck"]  # 끊긴 예고(경직)는 다시 낼 수 있다: 실제로 친 차례만 본다
 		for i in range(1, w.size()):
 			var prev: EnemyAttackData = w[i - 1]
-			if prev.follow_up == w[i]:
-				continue  # 군령 이어치기 (격노 3연 돌진 포함)
-			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("same attack twice at %d (%s %s → %s %s)" % [i, prev.resource_name, prev.move_name, w[i].resource_name, w[i].move_name]).is_not_equal(int(prev.kind))
+			assert_bool(FightRhythm.same_attack(prev, w[i])).override_failure_message("same attack twice at %d (%s %s → %s %s)" % [i, prev.resource_name, prev.move_name, w[i].resource_name, w[i].move_name]).is_false()  # 군령 이어치기 (격노 3연 돌진 포함)는 아님
 
 
 ## 접촉 피해 없이 예고 공격만 (보고용: 공격 박자가 받는 피해).

@@ -79,6 +79,8 @@ static func _load() -> Dictionary:
 		OVER.append("dash_at=" + t)
 	if ANS_READER:
 		OVER.append("ans_react=reader")
+	if BotHints.MEM != BotHints.PRIOR:
+		OVER.append("mem=%d" % BotHints.MEM)
 	if BotHints.FULL:
 		OVER.append("guide=full")
 	if BotRingLeave.OLD:

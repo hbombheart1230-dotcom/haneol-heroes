@@ -160,7 +160,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
 					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), bd)
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], 9.0, bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -213,8 +213,7 @@ func _check_rhythm(r: Dictionary, label: String, stall: float, bd: EnemyData) ->
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
-		if prev.follow_up != w[i]:
-			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice: %s(%s) → %s(%s) at %d" % [label, prev.move_name, prev.resource_scene_unique_id, (w[i] as EnemyAttackData).move_name, (w[i] as EnemyAttackData).resource_scene_unique_id, i]).is_not_equal(int(prev.kind))
+		assert_bool(FightRhythm.same_attack(prev, w[i])).override_failure_message("%s same attack twice: %s(%s) → %s(%s) at %d" % [label, prev.move_name, prev.resource_scene_unique_id, (w[i] as EnemyAttackData).move_name, (w[i] as EnemyAttackData).resource_scene_unique_id, i]).is_false()
 	assert_array(FightRhythm.problems(r, label, stall)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
 	assert_int(minion_peak(r, bd)).override_failure_message("%s minions %d > cap %d" % [label, minion_peak(r, bd), minion_cap(bd)]).is_less_equal(minion_cap(bd))
 
@@ -229,5 +228,5 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
 		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
-		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, UnframedBoss.stall_limit(bd, 8.0))).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
+		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, 8.0)).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
 
