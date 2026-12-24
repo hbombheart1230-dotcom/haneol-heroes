@@ -162,11 +162,10 @@ func test_edge_mark_for_melee_only_when_it_reaches_the_hero() -> void:
 	cue.size = Vector2(720, 1280)
 	var e := _enemy(SOLDIER, 0)
 	e.global_position = world * Vector2(-300, 200)
+	e.attack.data = SOLDIER.attack  # 내려찍기 (이 적은 버릇으로 돌진을 든다)
 	e.attack.state = EnemyAttack.State.WINDUP
 	e.attack.target_point = p.global_position
-	assert_int(cue.marks().size()).override_failure_message("종류 %s 반지름 %s 피해 %s 닿음 %s 거리 %s 화면 %s 크기 %s 무리 %s" % [e.attack.data.kind, e.attack.data.radius,
-		e.attack.data.damage, e.attack.contains(p.global_position), e.global_position.distance_to(p.global_position), get_viewport().get_canvas_transform(), cue.size,
-		get_tree().get_nodes_in_group(Enemy.GROUP).size()]).is_equal(1)
+	assert_int(cue.marks().size()).is_equal(1)
 	e.attack.target_point = e.global_position
 	assert_int(cue.marks().size()).is_equal(0)
 
