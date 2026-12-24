@@ -11,8 +11,10 @@ extends Resource
 @export var cone_flow: FlowRibbonData
 ## 가로로 쓰는 띠(EnemyAttackData.swept, 12-24)를 따라 지나가는 엔진 획. 비면 지금 그림 (CommanderBasicFx).
 @export var sweep_flow: FlowRibbonData
-## 가로·비스듬한 띠를 벤 자국 한 획 (BladeCutFx, 죽림공 낫 2연, 29). 있으면 sweep_flow보다 먼저, 다른 그림 없이 이것만.
+## 벤 자국 (BladeCutFx, 29): own_cut = 가로·비스듬한 띠와 따라 겨누는 내려베기 띠 모두에 (죽림공 낫 2연). cuts = 이름으로 고른 기술에 {"기술 이름": BladeCutData}
+## (부채꼴도 됨, null을 적으면 그 기술만 뺌). 걸린 기술은 다른 치는 그림 없이 이 획만.
 @export var own_cut: BladeCutData
+@export var cuts: Dictionary = {}
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
@@ -124,6 +126,13 @@ extends Resource
 
 func move_time_k(tag: StringName) -> float:
 	return float(move_time.get(tag, move_time.get(String(tag), 1.0)))
+
+
+## 이 기술의 벤 자국 (없으면 null).
+func cut_for(move: String, d: EnemyAttackData) -> BladeCutData:
+	if cuts.has(move):
+		return cuts[move]
+	return own_cut if d.swept() or (d.kind == EnemyAttackData.Kind.THRUST and d.track != null) else null
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).

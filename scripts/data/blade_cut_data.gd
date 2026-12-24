@@ -1,6 +1,7 @@
 class_name BladeCutData
 extends Resource
-## 낫·칼이 벤 자국 한 획 (29, BladeCutFx + shaders/blade_cut): 그림 없이 엔진이 긋는다. 띠(EnemyAttackData.swept)를 따라 휜 날 하나.
+## 벤 자국 한 획 (29, BladeCutFx + shaders/blade_cut): 그림 없이 엔진이 긋는다. 대장마다 이 자료와 색(FlowPaletteData)만 새로.
+## 색: hot = 날 선, core → body → deep = 안쪽으로 갈수록, ink = 날 바깥 먹 한 올.
 @export var palette: FlowPaletteData
 @export_group("시간 (초)")
 ## 한쪽 끝 → 다른 끝.
@@ -15,9 +16,11 @@ extends Resource
 @export var bow: float = 0.55
 @export var depth: float = 0.62
 @export var edge_px: float = 6.0
-@export_group("잘린 풀잎")
+@export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0
+## 조각의 통통함 (폭 ÷ 길이): 풀잎 0.17, 눈·얼음 조각 0.5쯤.
+@export var leaf_fat: float = 0.17
 @export var leaf_fly: float = 110.0
 @export var leaf_life: float = 0.6
 

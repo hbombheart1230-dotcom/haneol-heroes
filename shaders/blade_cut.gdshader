@@ -15,6 +15,7 @@ uniform float draw_t = 0.08;
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;
 uniform float leaf_fly = 110.0;
+uniform float leaf_fat = 0.17;
 varying float leaf;
 varying vec3 leaf_c;
 
@@ -30,7 +31,7 @@ void vertex() {
 		vec2 p = vec2(cos(a), sin(a)) * leaf_fly * (0.45 + COLOR.g) * go;
 		float spin = a + (COLOR.b - 0.5) * 14.0 * go;
 		float size = leaf_px * (0.7 + 0.6 * COLOR.a) * smoothstep(0.0, 0.02, t) * (1.0 - smoothstep(leaf_life * 0.6, leaf_life, t));
-		vec2 c = k == 0 ? vec2(-1.0, 0.0) : (k == 1 ? vec2(0.1, 0.17) : (k == 2 ? vec2(1.0, 0.0) : vec2(0.1, -0.17)));
+		vec2 c = k == 0 ? vec2(-1.0, 0.0) : (k == 1 ? vec2(0.1, leaf_fat) : (k == 2 ? vec2(1.0, 0.0) : vec2(0.1, -leaf_fat)));
 		c.y *= 0.35 + 0.65 * abs(cos(t * 9.0 + COLOR.b * 6.0));  // 팔랑임
 		VERTEX += p + mat2(vec2(cos(spin), sin(spin)), vec2(-sin(spin), cos(spin))) * c * size;
 		leaf_c = mix(mix(deep_col.rgb, body_col.rgb, COLOR.b), core_col.rgb, k == 3 || k == 0 ? 0.55 : 0.0);
