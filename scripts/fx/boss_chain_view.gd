@@ -36,11 +36,12 @@ static func make(e: Enemy) -> BossChainView:
 	v._serial = e.attack.windup_serial
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 그늘은 같은 층에서 몸보다 먼저 = 몸 뒤 (사슬 몸은 z로 위)
 	v.global_position = Vector2.ZERO
 	v._from = e.global_position + Vector2(0, -LIFT)
 	v._tip = v._from
 	v._ang = e.attack.aim_dir.angle() + PI
-	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LIFT * 0.8))
+	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LIFT * 0.8), true)
 	v._links.begin_fly(v._from, v._from + Vector2(10, 0))
 	return v
 

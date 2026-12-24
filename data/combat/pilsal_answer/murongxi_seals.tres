@@ -20,6 +20,7 @@ stand_still = true
 break_seconds = 0.6
 hit_cap = 0.4
 mark_targets = true
+mark_small = true
 target_z = 6
 payoff_color = Color(0.86, 0.95, 1, 0.95)
 ice_sink = ExtResource("i_sink")

@@ -24,3 +24,5 @@ pool_radius_min = 160.0
 pool_radius_max = 280.0
 hero_light_color = Color(1, 0.95, 0.75, 0.22)
 hero_light_radius = 130.0
+object_light = Color(1.0, 0.868, 0.744, 1)
+object_shade = Color(0.143, 0.097, 0.06, 1)

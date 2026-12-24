@@ -166,7 +166,7 @@ func _draw() -> void:
 		_sketch()
 		_stem(cells, -1.0)
 	_brush.flush(self)
-	_ends()
+	VineSprouts.ends(self)
 	for d in _drops:
 		var k := clampf(float(d["t"]) / float(d["secs"]), 0.0, 1.0)
 		if k < 1.0:
@@ -241,6 +241,8 @@ func _stem(at: PackedVector2Array, side: float) -> void:
 		cs.append(Color(SHEEN.lerp(WITHER, wilt), 0.7 * f))
 	if live:
 		_brush.ribbon(at, edge, ce)
+	else:
+		VineSprouts.shade(_brush, at, body, f)
 	_brush.ribbon(at, body, cb)
 	_brush.ribbon(shine_at, shine, cs)
 	_brush.ribbon(twist, strand, ct)
@@ -340,21 +342,6 @@ func _spring(i: int, to: Vector2, u: float) -> Vector2:
 	return _live[i] + _vel[i] * _dt
 
 
-## 두 끝의 붓끝 자국: 한지빛 번짐 위에 먹 한 점, 아직 안 그은 끝만 숨쉰다 — 어디서 시작할지.
-func _ends() -> void:
-	if _t >= _wake_at or _end >= 0.0 or cells.size() < 2:
-		return
-	for i: int in [0, cells.size() - 1]:
-		if _born[i] < INF:
-			continue
-		var pulse := 0.9 + 0.12 * sin(_t * TAU * 1.6)
-		var pop := _back(_t / 0.25)
-		InkPaint.wash(self, cells[i], 62.0 * pulse * pop, Color(PAPER, 0.8))
-		var way := (cells[i + 1] - cells[i]) if i == 0 else (cells[i - 1] - cells[i])
-		InkPaint.stamp(self, InkPaint.DOT, cells[i], way.angle(), Vector2(50.0, 40.0) * pulse * pop, Color(WET, 0.95))
-		InkPaint.along(self, InkPaint.STROKE, cells[i], cells[i] + way.normalized() * 74.0 * pop, 24.0, Color(WET, 0.85))
-
-
 ## 위 층: 그을 데 화살 · 떨어지는 도토리 · 몸 앞으로 도는 줄기.
 func _draw_top() -> void:
 	if _t >= _wake_at:
@@ -362,29 +349,10 @@ func _draw_top() -> void:
 		_stem(_live, 1.0)
 		_brush.flush(_top)
 		return
-	_arrow()
+	VineSprouts.arrow(self)
 	for d in _drops:
 		var k := clampf(float(d["t"]) / float(d["secs"]), 0.0, 1.0)
 		if k < 1.0:
 			_top.draw_set_transform(PilsalLobView.arc(d["from"], d["at"], 190.0, k), float(d["t"]) * 9.0, Vector2.ONE)
 			_top.draw_texture_rect(ACORN, Rect2(-24, -24, 48, 48), false)
 			_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## 선에서 떨어져 있으면 가장 가까운 안 찬 마디 위에 화살 (처음엔 가까운 끝).
-func _arrow() -> void:
-	var p := _hero()
-	if p == null or cells.is_empty() or _end >= 0.0:
-		return
-	var best := 0 if a.filled == 0 else -1
-	if a.filled > 0:
-		for i in cells.size():
-			if _born[i] == INF and (best < 0 or p.global_position.distance_squared_to(cells[i]) < p.global_position.distance_squared_to(cells[best])):
-				best = i
-	if best < 0 or p.global_position.distance_to(cells[best]) < a.data.vine_width * 1.5:
-		return
-	var m := AnswerMark.DEFAULT
-	var pulse := 0.8 + 0.2 * sin(_t * TAU * 2.6)
-	var at := cells[best] + Vector2(0, -58.0 - 12.0 * pulse)
-	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, PI * 0.5, Vector2.ONE * m.near_arrow * 1.2, Color(0.02, 0.03, 0.02, 0.8))
-	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, PI * 0.5, Vector2.ONE * m.near_arrow, Color(m.color, pulse))

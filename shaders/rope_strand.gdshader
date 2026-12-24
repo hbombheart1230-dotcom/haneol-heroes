@@ -9,6 +9,9 @@ uniform vec4 pale : source_color = vec4(0.97, 0.91, 0.76, 1.0);
 uniform vec4 groove : source_color = vec4(0.27, 0.17, 0.10, 1.0);
 uniform vec4 ink : source_color = vec4(0.07, 0.045, 0.035, 1.0);
 uniform float ply_px = 15.0;
+// 전장 물들임 (StageLook.object_light·object_shade, RopeStrand.material()가 넣는다): 몸에 곱하는 빛 색 · 그늘 쪽 테 색.
+uniform vec4 world_light : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 world_shade : source_color = vec4(0.07, 0.045, 0.035, 1.0);
 
 varying vec4 tint;
 
@@ -36,7 +39,10 @@ void fragment() {
 		float av = abs(v);
 		float rough = texture(noise_tex, vec2(UV.x * 0.021, 0.3 + pv * 0.05)).r - 0.5;
 		float hair = texture(noise_tex, vec2(UV.x * 0.09, pv * 0.4)).r - 0.5;
-		float body = 1.0 - smoothstep(0.62, 0.72, av + hair * 0.10);
+		// 테는 줄 자신의 짙은 갈색: 빛 쪽은 거의 없고 그늘 쪽만 굵다 (12-24: 고르게 두른 먹 테는 스티커처럼 보였다).
+		float shade_side = smoothstep(-0.35, 0.6, v);
+		float rim = mix(0.86, 0.58, shade_side);
+		float body = 1.0 - smoothstep(rim, rim + 0.10, av + hair * 0.10);
 		float edge = 1.0 - smoothstep(0.84, 0.98, av + rough * 0.22 + hair * 0.12);
 		float ply = fract(UV.x / ply_px + pv * 0.62 + pv * abs(pv) * 0.25);  // 가닥이 비스듬히 넘어간다
 		float grain = texture(noise_tex, vec2(UV.x * 0.05 + pv * 0.35, pv * 0.9 + UV.x * 0.012)).r;
@@ -49,7 +55,8 @@ void fragment() {
 		vec3 c = mix(groove.rgb * 1.15, hemp.rgb, smoothstep(0.12, 0.72, lamb));
 		c = mix(c, pale.rgb, smoothstep(0.80, 0.98, lamb) * smoothstep(0.30, 0.55, grain) * 0.85);
 		c = mix(c, groove.rgb, cut * 0.9);
-		c = mix(ink.rgb, c, body);
+		vec3 rim_col = mix(groove.rgb * 0.62, world_shade.rgb, 0.45);
+		c = mix(rim_col, c * world_light.rgb, body);
 		COLOR = vec4(c * tint.rgb, edge * tint.a);
 	}
 }
