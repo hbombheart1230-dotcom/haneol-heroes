@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## 원정: 다른 세 영웅도 한산에서 씨앗 하나씩.
 
 const SEEDS := [11, 23, 37]
-## 받은 피해 (2026-12-24): 판 내내 맞은 피해의 합 ÷ 영웅 체력 (StageSim taken). 전엔 끝났을 때 모자란 체력을 봤는데, 물결을 깰 때마다 10%씩
+## 받은 피해 (2026-12-24): 판 내내 맞은 피해의 합 ÷ 영웅 체력 (StageSim damage = SimCounters.count_hurt). 전엔 끝났을 때 모자란 체력을 봤는데, 물결을 깰 때마다 10%씩
 ## 회복해서 (WaveBreath, 11-29) 우두머리까지 간 판은 도중에 체력만큼 맞아도 거의 늘 0이라 '0.6 밑' 검사가 일하지 않았다.
 ## 기준 = 씨앗 12개(11·23·37·41·53·67·71·83·97·101·113·127, 한 프로세스에 한 판)의 평균 + 3 × 표준편차 ÷ √3 (씨앗 셋 평균의 넉넉한 위끝), 0.05로 올림.
 ## 잰 평균: 순신 비킴 0.15 · 무시 0.39, 세종 0.49, 사임당 0.31, 광개토 만주 0.75 · 요동 0.38 · 신라 0.38. 열둘에서 고른 어느 셋도 기준을 안 넘었다.
@@ -43,11 +43,11 @@ func _run(hero_id: String, s: int, hz: bool, dodge: bool = true, stage_id: Strin
 	var r := sim.run_waves()
 	sim.free_all()
 	var hp := float((load("res://data/heroes/%s.tres" % hero_id) as HeroData).max_hp)
-	r["share"] = r["taken"] / hp
+	r["share"] = r["damage"] / hp
 	r["lane_share"] = float(r["hz_taken"]) / hp / maxi(r["hz_hero_hits"], 1)  # 포격 한 번에
 	print("[hazard-sim] %s %s seed %d %s: %s at %.1fs, taken %d (%.2f of hp), left short %d, strikes %d, enemies hit %d, hero hit %d (%d)" % [
 		stage_id, hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
-		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["taken"], r["share"], r["damage"],
+		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"], r["short"],
 		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"], r["hz_taken"]])
 	assert_float(r["lane_share"]).override_failure_message("%s %s 씨앗 %d: 포격 한 번에 체력의 %.2f" % [stage_id, hero_id, s, r["lane_share"]]).is_less_equal(LANE_HIT_MAX)
 	return r

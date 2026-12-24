@@ -25,6 +25,7 @@ func spawn_horde(n: int, hp_mult: float = 1.0) -> void:
 
 func run_horde(bot: HordeBot, limit: float = 60.0) -> Dictionary:
 	var res := {"time": limit, "cleared": false, "damage": 0, "evades": 0, "invuln": 0.0, "strikes": 0, "by": {}}
+	var on_hurt := SimCounters.count_hurt(player, res)
 	var evades := [0]
 	player.evaded.connect(func() -> void: evades[0] += 1)
 	var tap_t := 0.0
@@ -62,7 +63,7 @@ func run_horde(bot: HordeBot, limit: float = 60.0) -> Dictionary:
 		_tick_world(list, res)
 		if player.skill_invuln_left() > 0.0:
 			inv += DT
-	res["damage"] = player.health.max - player.health.current
+	SimCounters.end_hurt(player, res, on_hurt)
 	res["evades"] = evades[0]
 	res["invuln"] = snappedf(inv / maxf(_t - t0, 0.001), 0.01)
 	return res
