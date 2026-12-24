@@ -142,6 +142,8 @@ func holds() -> bool:
 
 
 func _touch(delta: float) -> void:
+	if not is_instance_valid(boss):  # 지워진 대장은 넘기지 않는다 (바닥은 곧 마름)
+		return
 	_wait = maxf(_wait - delta, 0.0)
 	if not _told and _t > 0.2:
 		_told = true

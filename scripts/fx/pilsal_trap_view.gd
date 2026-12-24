@@ -125,6 +125,9 @@ func finish(won: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _boss.get_ref() == null:  # 답 도중 대장이 지워지면 (지워진 대장의 target을 읽지 않게)
+		queue_free()
+		return
 	_t += delta
 	_flash = maxf(_flash - delta * 4.0, 0.0)
 	var on := a.lit() if _end < 0.0 and _held < 0.0 else -1
@@ -255,7 +258,7 @@ func _fade() -> float:
 
 
 func _draw_guides() -> void:
-	if _end >= 0.0 or _held >= 0.0:
+	if _end >= 0.0 or _held >= 0.0 or not is_instance_valid(a.boss):
 		return
 	_brush.clear()
 	_guide()
