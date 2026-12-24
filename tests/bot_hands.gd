@@ -45,9 +45,11 @@ static func _raw() -> String:
 	return OS.get_environment("HH_BOT")
 
 
-## 순수: 이 씨앗을 맡은 사람 (per개씩, HH_BOT_PER 기본 넷). 목록 밖이면 빈 이름 (allowed가 거절).
+## 순수: 이 씨앗을 맡은 사람 (per개씩, HH_BOT_PER 기본 넷). 목록 밖이면 빈 이름 (allowed가 거절). 목록이 <판 번호>panel이면 기준 여덟 (BotPersona.PANEL).
 static func hand_of(list: String, base: int, per: int = 4) -> String:
 	var a := list.split(".", false)
+	if list.ends_with("panel"):
+		a = PackedStringArray(BotPersona.PANEL.map(func(i: int) -> String: return "%spersona%d" % [list.trim_suffix("panel"), i]))
 	@warning_ignore("integer_division")
 	var k := (base - 11) / (7 * per)
 	return a[k] if base >= 11 and k < a.size() else ""
@@ -125,7 +127,7 @@ static func allowed(tree: SceneTree) -> bool:
 	var where := String((tree.get_script() as Script).resource_path)
 	if not refuses(RAW, where):
 		return true
-	push_error("[bot] HH_BOT=%s: 재기에는 손 이름이 있어야 한다 (정본 = v16persona0~23의 기준 여덟, 옛 봇은 plain)" % RAW)
+	push_error("[bot] HH_BOT=%s: 재기에는 손 이름이 있어야 한다 (정본 = v16persona0~23의 기준 여덟: HH_BOT_LIST=v16panel, 옛 봇은 plain)" % RAW)
 	print("[bot] REFUSED HH_BOT=%s" % RAW)
 	tree.quit(1)
 	return false
