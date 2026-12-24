@@ -26,5 +26,5 @@ chip_rise = 0.8
 chip_from = 0.4
 chip_dark = Color(0.42, 0.29, 0.17, 1)
 chip_light = Color(1, 0.88, 0.64, 1)
-peak = 0.75
-fill = 0.4
+peak = 1.15
+fill = 0.55
