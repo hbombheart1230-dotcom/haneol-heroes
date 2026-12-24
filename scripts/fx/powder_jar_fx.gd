@@ -17,7 +17,8 @@ const STEP := 1.0 / 60.0
 const WIDE := 11.0
 const CORD := Color(0.93, 0.80, 0.66)
 const FALL := 2400.0
-const LEAN := 0.62  ## 돌 때 입이 기우는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
+const LEAN := 0.6  ## 돌 때 입이 휘도는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
+const FACE := 0.5  ## 그 가운데가 화면 앞쪽으로 숙인 각
 const GLOW := 46.0  ## 심지 불의 반 크기
 
 var d: PowderJarData
@@ -193,7 +194,8 @@ func _fly(delta: float = 0.0) -> void:
 static func tumble(k: float, turns: float) -> Basis:
 	var up := Vector3(0, 0, 1)
 	var round := TAU * turns * k
-	return Basis(up, round) * Basis(Vector3(1, 0, 0), -LEAN * smoothstep(0.0, 0.2, k)) * Basis(up, round * 0.7)
+	var on := smoothstep(0.0, 0.2, k)
+	return Basis(Vector3(1, 0, 0), -FACE * on) * Basis(up, round) * Basis(Vector3(1, 0, 0), -LEAN * on) * Basis(up, round * 0.7)
 
 
 ## 순수: 손을 떠난 뒤의 몫 (0 = 아직 손, 1 = 땅).
@@ -267,11 +269,13 @@ func _draw_cord() -> void:
 
 ## 판 시작 예열 (FxWarmupLayer): 네 셰이더와 그물을 아주 작게 한 번.
 static func warm(parent: Node) -> void:
-	var all := Node2D.new()  # 예열 층에서는 셰이더 하나에 노드 하나로 센다
-	all.material = CanvasItemMaterial.new()
-	parent.add_child(all)
+	var first: MeshInstance2D = null  # 예열 층에서는 셰이더 하나에 노드 하나로 센다: 나머지는 첫 옹기의 아이로
 	for x: Array in [[PowderJarMesh.jar(true), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}], [PowderJarMesh.jar(false), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}],
 			[PowderJarMesh.fire(), FIRE, {"age": 0.1}], [PowderJarMesh.smoke(), SMOKE, {"age": 0.3}], [PowderJarMesh.quad(), SPARK, {}]]:
 		var n := _piece(x[0], x[1], x[2])
 		(n.material as ShaderMaterial).set_shader_parameter("noise_tex", InkNoise.texture())
-		all.add_child(n)
+		if first:
+			first.add_child(n)
+		else:
+			first = n
+			parent.add_child(n)

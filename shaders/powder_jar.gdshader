@@ -131,7 +131,7 @@ void fragment() {
 		}
 		float near = exp(-pow(length(at - vec3(0.0, 0.0, 1.05)) * 1.5, 2.0));
 		c = mix(c, fire.rgb, clamp(near * glow, 0.0, 0.8));
-		c = mix(c, fire.rgb * (kind > 2.5 ? 1.15 : 0.95), hot * (kind > 2.5 ? 0.8 : 0.35));
+		c = mix(c, fire.rgb * (kind > 2.5 ? 1.15 : 0.95), hot * (kind > 2.5 ? 0.6 : 0.18));
 		float a = smoothstep(0.0, 0.05, face) * gone;
 		COLOR = vec4(c * a, a);
 	}

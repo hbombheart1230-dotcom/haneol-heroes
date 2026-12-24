@@ -32,7 +32,7 @@ void fragment() {
 	vec2 g = textureLod(puff_tex, q * 0.17 + vec2(c0.r * 5.0, c0.g * 3.0) + seed + vec2(0.0, t * 0.10), 0.0).rg;
 	float r = length(q);
 	float body = 1.0 - r + (g.r - 0.55) * 0.9 - smoothstep(0.25, 1.0, t) * 0.75;
-	float a = smoothstep(0.02, 0.40, body) * thick * smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.35, 1.0, t));
+	float a = smoothstep(0.02, 0.40, body) * thick * smoothstep(0.06, 0.30, t) * (1.0 - smoothstep(0.35, 1.0, t));
 	vec3 c = mix(dark.rgb, light.rgb, clamp(g.g * 0.9 - 0.05 - q.y * 0.28, 0.0, 1.0));
 	c = mix(c, fire.rgb, (1.0 - smoothstep(0.0, 0.38, t)) * smoothstep(0.35, 0.8, g.g + q.y * 0.3) * 0.7);
 	COLOR = vec4(c * a, a);

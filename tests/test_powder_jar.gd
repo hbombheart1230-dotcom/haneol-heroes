@@ -72,7 +72,7 @@ func test_breaks_with_fire_or_as_a_dud() -> void:
 ## 입과 심지가 늘 보인다: 나는 동안 옹기 입이 보는 이 쪽(위)을 향한다.
 func test_mouth_never_turns_away() -> void:
 	for i in 21:
-		assert_float((PowderJarFx.tumble(i / 20.0, 1.4) * Vector3(0, 0, 1)).dot(SteelTrapMesh.EYE)).is_greater(0.0)
+		assert_float((PowderJarFx.tumble(i / 20.0, 1.4) * Vector3(0, 0, 1)).dot(SteelTrapMesh.EYE)).is_greater(0.3)
 
 
 ## 치는 순간 던진 항아리를 찾아 깬다 (메타로 이어짐), 두 번 깨지지 않는다.
