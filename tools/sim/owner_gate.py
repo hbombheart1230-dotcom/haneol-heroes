@@ -3,7 +3,7 @@
 옛 대장 시뮬(tests/test_*_bosses_sim.gd)의 완벽히 피하는 손은 답을 모르고 원거리 영웅을 품으로 내몰아 이김을 판정할 수 없었다.
 여기는 진짜 판(대장 바로) + 봇 16의 기준 여덟 사람(BotPersona.PANEL) × 셋 = 대장마다 24판 → 16승.
 
-돌리기 (Actions gdunit.yml): scripts=res://tools/sim/ap/boss_idle_run.gd, seed_shards=12, sims=none, hh_env=
+돌리기 (Actions gdunit.yml): scripts=res://tools/sim/ap/boss_idle_run.gd, seed_shards=8 (한 작업 = 한 사람이라 작업마다 씨앗 수 = HH_BOT_PER), sims=none, hh_env=
   HH_AP_STAGES=<전장을 점으로>,HH_AP_RUSH=1,HH_BOT_LIST=v16panel,HH_BOT_PER=3,HH_AP_SEED_BASE=11,HH_AP_SEED_N=24,
   HH_AP_MISS=0,HH_AP_PORTRAIT=1,HH_FIXED_FPS=240   (HH_AP_HERO를 비우면 전장 주인)
 판정: python tools/sim/owner_gate.py <받은 폴더>...   기준을 못 넘은 주인 칸, SCRIPT ERROR, 판 수 모자람이 있으면 종료 코드 1.
