@@ -113,7 +113,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		jars.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
 		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
 		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
-		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))  # 게임: arena.rect.grow(-max(prop_inset, 160))
 	if use_zones:
 		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset, 물건은 그 앞에 무대 걸을 곳으로 놓고 첫 구역에서 refit — 게임 순서)
 	if grow:
