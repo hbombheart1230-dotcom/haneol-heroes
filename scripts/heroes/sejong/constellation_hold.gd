@@ -26,7 +26,9 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	left = maxf(hold, 0.0)
 	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
-	if not _done:
+	if not _done and _seam():
+		_seam().open(pts, skill.line_width + skill.line_edge_px * 2.0, skill.thick(), left + skill.hold_fade)
+	elif not _done:
 		_draw_lines(skill.hold_pulse + 0.1, 1.0)
 
 
@@ -74,16 +76,23 @@ func _pulse() -> int:
 			if ctx.hit(en, dmg, false):
 				hits += 1
 	if left > skill.hold_pulse * 0.5:
-		_draw_lines(skill.hold_pulse + 0.1, 1.0)
-		_twinkle()
+		if _seam():
+			_seam().pulse(pts, skill.line_width + skill.line_edge_px * 2.0)
+		else:
+			_draw_lines(skill.hold_pulse + 0.1, 1.0)
+			_twinkle()
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
 
 
+func _seam() -> ConstellationSeam:
+	return ConstellationSeam.of(ctx.fx) if skill.hold_look and skill.hold_look.seam else null
+
+
 ## 선(맞는 폭 띠 + 별빛 선)과 별을 duration초 동안 (FxLayer 붓 획·고리), alpha_k = 진하기 배.
 func _draw_lines(duration: float, alpha_k: float) -> void:
-	if ctx.fx == null or duration <= 0.0:
+	if ctx.fx == null or duration <= 0.0 or _seam():
 		return
 	for i in range(1, pts.size()):
 		var look := skill.hold_look
