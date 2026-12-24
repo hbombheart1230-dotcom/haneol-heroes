@@ -3,7 +3,8 @@ extends Node2D
 ## 불려 온 주인 영웅 (HomeSummonButton, 사용자 2026-11-26 "기술 한 방이 끝이라 짧다. 같이 싸우는 게 좋겠다"):
 ## 원정 온 영웅 옆에 나타나 HomeSummonData.ally_time초 동안 같이 싸우다 물러간다.
 ## 몸은 플레이어와 같은 부품을 그대로 쓴다 (Player·PlayerView(3D 자동)·Health·AutoAttack·SkillCaster — 새 전투 코드 없음),
-## 영웅 자료도 고른 영웅과 같은 길 (RunBuild 사본 + 판 밖 성장 GrowthApply.apply_hero, 기술은 SkillFlow.cast_def — 사용자 12-10 '옛날 판'),
+## 영웅 자료도 고른 영웅과 같은 길 (RunBuild 사본 + 판 밖 성장 GrowthApply.apply_hero, 기술은 SkillFlow.cast_def — 사용자 12-10 '옛날 판').
+## 피해·범위·그림은 그 영웅을 직접 골라 패 없이 막 시작한 것과 같다 (12-24 '실제 쓰는 영웅 그대로 불러, 중간에 건드리지 말고', tests/test_ally_same_hits.gd),
 ## 손 대신 이 노드가 움직임·탭을 넣는다: 가장 가까운 적(우두머리 먼저)에 붙어 탭 연타 (4타 마무리 포함, TapChain 그대로),
 ## ally_skill_times초에 부르기 기술 (HomeSummonCast). 맞지 않고(무적, 접촉 감지 없음) 적의 겨냥 대상도 아니다 (적은 spawner.target만 본다).
 ## 이름 띠는 머리 위에 작게 (이 노드가 그린다).
@@ -91,7 +92,6 @@ func _build(main: Node, me: Player) -> void:
 	body.add_child(attack)
 	caster = SkillCaster.new()
 	caster.name = "SkillCaster"
-	caster.auto_finish_on = false  # 4타 자동은 고른 영웅만
 	caster.player = body
 	caster.projectile_scene = my_caster.projectile_scene if my_caster else null
 	caster.world = main
@@ -100,7 +100,7 @@ func _build(main: Node, me: Player) -> void:
 	if my_caster:
 		caster.enemy_source = my_caster.enemy_source
 	body.add_child(caster)
-	body.hero = scaled_hero(hero, data.ally_hit_scale)  # 능력치·기술 묶음·그림 (Player가 AutoAttack·SkillCaster에 나눠 준다)
+	body.hero = hero  # 능력치·기술 묶음·그림 그대로 (Player가 AutoAttack·SkillCaster에 나눠 준다, 판 사본은 아래 build.begin)
 	body.global_position = me.global_position + data.ally_offset
 	main.add_child(body)
 	build.begin(body, caster, attack, false)  # 고른 영웅과 같은 사본 길 (Main._begin_build)
@@ -127,38 +127,6 @@ func _on_zone_entered(z: Resource) -> void:
 	var entry: Variant = z.get("entry") if z else null
 	body.global_position = (entry as Vector2 if entry is Vector2 else _me.global_position) + data.ally_offset
 	body.velocity = Vector2.ZERO
-
-
-## 평타·기술 묶음의 피해만 mult배 한 사본 (그림·움직임·이름은 그대로). 1이면 원본.
-static func scaled_hero(h: HeroData, mult: float) -> HeroData:
-	if h == null or is_equal_approx(mult, 1.0):
-		return h
-	var c := h.duplicate() as HeroData
-	if h.attack:
-		c.attack = _scaled(h.attack, mult)
-	if h.kit:
-		c.kit = h.kit.duplicate() as SkillKit
-		for slot: StringName in [&"tap", &"dash", &"charge", &"counter"]:
-			var d := c.kit.get(slot) as SkillDef
-			if d:
-				c.kit.set(slot, TapCombo.scaled_def(d, mult))
-	return c
-
-
-## 이름에 damage가 든 수치(배율·비율 제외)만 mult배 (TapCombo.scaled_def와 같은 규칙).
-static func _scaled(r: Resource, mult: float) -> Resource:
-	var c := r.duplicate()
-	for p in c.get_property_list():
-		var n := String(p["name"])
-		if not n.contains("damage") or n.contains("mult") or n.contains("ratio"):
-			continue
-		var v: Variant = c.get(n)
-		if typeof(v) == TYPE_INT:
-			if int(v) > 0:  # 0 = 꺼진 효과는 그대로 (TapCombo.scaled_def와 같은 규칙)
-				c.set(n, maxi(roundi(v * mult), 1))
-		elif typeof(v) == TYPE_FLOAT:
-			c.set(n, v * mult)
-	return c
 
 
 ## 머리 위 이름 띠 위치 (월드).
@@ -258,14 +226,12 @@ func _foe() -> Enemy:
 	return HomeSummonCast.target(caster._context())
 
 
-## 부르기 기술: ally_skill_times초마다 한 번씩 (등장 때 0초 = 지금까지의 한 방).
+## 부르기 기술: ally_skill_times초마다 한 번씩 (등장 때 0초). 이 영웅이 쥔 기술 그대로.
 func _skills(_delta: float) -> void:
 	if _skills_done >= data.ally_skill_times.size() or _age < data.ally_skill_times[_skills_done]:
 		return
 	_skills_done += 1
-	var foe := HomeSummonCast.target(caster._context())
-	var k := rules.damage_scale_for(foe.data if foe else null) * data.ally_skill_scale
-	HomeSummonCast.cast(caster, hero, rules.skill(), data.charge, k, rules.entry.slot)  # 진행은 caster가 굴린다 (고른 영웅과 같게)
+	HomeSummonCast.cast(caster, hero, data.charge, rules.entry.slot)  # 진행은 caster가 굴린다 (고른 영웅과 같게)
 
 
 func _leave() -> void:
@@ -280,8 +246,19 @@ func _leave() -> void:
 	_leaving = true
 	if is_instance_valid(body):
 		_ink(body.global_position)
-		body.queue_free()
+		_put_away()
 	queue_free()
+
+
+## 몸은 감춘 채 ally_linger초 더 둔다: 남은 풀벌레·도는 글자가 그 영웅의 것으로 끝까지 친다
+## (바로 지우면 남은 것이 닿을 때마다 오류로 피해가 0이었다, 12-24). 움직임·기술·부딪힘은 모두 끈다.
+func _put_away() -> void:
+	body.visible = false
+	var view := body.get_node_or_null("PlayerView")
+	if view:
+		view.queue_free()  # 안 보이는 3D 화면이 계속 그려지지 않게
+	body.process_mode = Node.PROCESS_MODE_DISABLED
+	body.get_tree().create_timer(data.ally_linger, false).timeout.connect(body.queue_free)
 
 
 ## 내달려 물러가는 중: 공격 없이 미끄러지며 흐려진다.
@@ -301,7 +278,7 @@ func _ink_then_free() -> void:
 	_leaving = true
 	if is_instance_valid(body):
 		_ink(body.global_position)
-		body.queue_free()
+		_put_away()
 	queue_free()
 
 

@@ -133,7 +133,7 @@ static func exit_px(a: EnemyAttack, marks: Array, hero: Vector2) -> float:
 static func exit_cached(d: EnemyAttackData, dist: float, mobile: bool, lane: BossMarkData) -> float:
 	var key := "%d|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%.2f|%s|%s|%d|%.1f|%.1f|%d|%.1f|%d|%s" % [d.kind, d.radius, d.ring_inner, d.angle_degrees,
 		d.length, d.width, d.trigger_range, d.aim_frac, d.strike_at_self, mobile, d.shot_count, d.shot_spread, d.projectile_radius,
-		d.marks.get_instance_id() if d.marks else 0, dist, lane.get_instance_id() if lane else 0, d.projectile_to_edge]
+		d.marks.get_instance_id() if d.marks else 0, dist, lane.get_instance_id() if lane else 0, d.projectile_to_edge] + "|%.1f" % d.back_px()
 	if _cache.has(key):
 		return float(_cache[key])
 	var hero := Vector2(dist, 0.0)

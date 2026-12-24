@@ -19,16 +19,13 @@ func _run() -> void:
 	var sel: StageSelect = current_scene.stage_select
 	await _shot("walk_1_list", 10)
 	_check("곁 모드 단추가 보인다", StageSelectSide.shown(sel))
-	await _tap(StageSelectSide.rect(sel._vp()).get_center())
-	var panel := StageSelectSide.panel(sel)
-	_check("칸이 펼쳐진다", panel != null and panel.visible)
-	await _shot("walk_2_panel", 10)
 	var at := -1
-	for i in panel.modes.size():
-		if panel.modes[i].id == mode:
+	var list := SideMode.shown()
+	for i in list.size():
+		if list[i].id == mode:
 			at = i
-	_check("%s 패가 있다" % mode, at >= 0)
-	await _tap(panel.card_rect(at).get_center())
+	_check("%s 단추가 있다" % mode, at >= 0)
+	await _tap(StageSelectSide.rect_of(sel._vp(), at).get_center())  # 고르는 창 없이 바로 시작
 	await _wait(30)
 	await _playing(mode, "판이 열린다")
 	await _shot("walk_3_run", 60)

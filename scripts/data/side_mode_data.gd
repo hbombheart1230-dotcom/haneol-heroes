@@ -4,14 +4,10 @@ extends Resource
 ## 화면·기록·결과·잠금은 두 모드가 같이 쓰고(SideMode·SideRecords), 판 안 흐름만 모드마다 따로 만든다.
 
 @export var id: StringName
-## 패 제목 · 설명 한 줄 (화면 글, 외래어 없이).
+## 단추 이름 · 그 아래 작은 한 줄 (기록이 없을 때의 짧은 설명). 화면 글, 외래어 없이.
 @export var title: String = ""
 @export var blurb: String = ""
-## 패 뒤에 어둡게 까는 그림 (있는 그림: 대장 소개 그림·전장 패 그림). 없으면 먹 칸 그대로.
-@export var art: Texture2D
-## 그림에서 보일 자리의 가운데 (0~1, 그림 높이 기준): 얼굴·깃발이 패 띠 안에 오게.
-@export var art_focus: float = 0.4
-## 준비되지 않았으면 false: 들어가는 화면에 패가 안 보이고 시작도 안 된다.
+## 준비되지 않았으면 false: 들어가는 화면에 단추가 안 보이고 시작도 안 된다.
 @export var ready: bool = true
 @export_group("판")
 ## 여는 전장. 영웅마다 다르면 stage_by_hero (영웅 id → 전장 id)에 적는다 (없는 영웅은 stage_id).
@@ -34,6 +30,8 @@ extends Resource
 @export var by_difficulty: bool = false
 ## 결과 화면·기록 줄 글: {값 이름} 자리에 값이 들어간다. 초인 값은 clock_keys에 적으면 "3:52" 꼴.
 @export var line: String = ""
+## 단추 아래 작은 한 줄에 쓰는 짧은 기록 글 (같은 {값 이름}).
+@export var best: String = ""
 @export var clock_keys: PackedStringArray = PackedStringArray()
 ## 결과 화면 제목.
 @export var end_title: String = ""
@@ -65,10 +63,10 @@ func kept(values: Dictionary) -> Dictionary:
 
 
 ## 순수: 기록 한 줄 (빈 기록이면 "").
-func line_for(rec: Dictionary) -> String:
+func line_for(rec: Dictionary, form: String = "") -> String:
 	if rec.is_empty():
 		return ""
-	var out := Loc.t(line)
+	var out := Loc.t(line if form == "" else form)
 	for k in order_keys + keep_keys:
 		var v: Variant = rec.get(k, 0)
 		out = out.replace("{%s}" % k, RunRecords.clock(float(v)) if clock_keys.has(k) else str(int(v)))

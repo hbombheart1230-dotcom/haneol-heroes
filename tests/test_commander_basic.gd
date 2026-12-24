@@ -363,5 +363,5 @@ func test_skill_flow_lands_on_existing_cut() -> void:
 			if p.move_name == "칼 베기":
 				cut = p
 		assert_object(cut).override_failure_message(String(id)).is_not_null()
-		assert_int(cut.kind).is_equal(EnemyAttackData.Kind.CONE)
+		assert_bool(cut.kind == EnemyAttackData.Kind.CONE or cut.swept()).is_true()  # 부채 또는 가로 띠 (오시와케 12-24)
 		assert_float(row.skill_flow.thick).is_greater(row.flow.thick)
