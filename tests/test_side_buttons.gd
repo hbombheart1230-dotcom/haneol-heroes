@@ -85,13 +85,13 @@ func test_small_line_under_the_name() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
 	var e := SideMode.data(SideMode.ENDLESS)
 	var h := SideMode.data(SideMode.HUNT)
-	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("쓰러질 때까지, 약 없음")
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("온 전장의 적이 뒤섞여 몰려온다")
 	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("정예·중장·대장만")
 	var rules := FullUnlockRules.new()
 	rules.enabled = true
 	FullUnlock.rules_override = rules
 	GameSettings.full_unlocked = false
-	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("쓰러질 때까지, 약 없음")
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("온 전장의 적이 뒤섞여 몰려온다")
 	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
 	var steps := h.free_steps
 	h.free_steps = 0

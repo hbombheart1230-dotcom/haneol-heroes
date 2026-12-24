@@ -1611,8 +1611,8 @@ msgstr "Break it!"
 msgid "피하라!"
 msgstr "Dodge!"
 
-msgid "쓰러질 때까지, 약 없음"
-msgstr "Until you fall, no medicine"
+msgid "온 전장의 적이 뒤섞여 몰려온다"
+msgstr "Foes from every field, all at once"
 
 msgid "정예·중장·대장만"
 msgstr "Elites, captains, commanders only"
