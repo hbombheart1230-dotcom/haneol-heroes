@@ -95,7 +95,6 @@ static func slam(ctx: SkillContext) -> int:
 	var dmg := slam_damage(r, pile.size(), per)
 	if dmg <= 0:
 		return 0
-	print("[pile] slam n=%d dmg=%d" % [pile.size(), dmg])
 	var from: Array = []
 	var n := mini(pile.size(), r.pile_cap)
 	for i in n:

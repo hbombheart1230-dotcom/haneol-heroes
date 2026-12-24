@@ -30,7 +30,7 @@ const LAID := &"egg_laid"
 ## 매화가 터뜨리는 문턱 (붙은 벌레 수), 한 방 몫 상한 수, 한 입 피해 대비 배율 (한 방 = 수 × 한 입 × 이 값).
 @export var pile_need: int = 5
 @export var pile_cap: int = 12
-@export var slam_k: float = 3.0
+@export var slam_k: float = 36.0
 
 ## 알: {rule, pos, born, at, ctx, tpl}. 난 차례.
 static var eggs: Array = []
