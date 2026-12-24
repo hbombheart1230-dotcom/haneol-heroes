@@ -256,6 +256,8 @@ func test_old_none_is_not_taken_as_the_answer() -> void:
 	_tap(p[3], PurchasePanel.RESTORE)
 	p[1]._on_query(_none())  # 옛 답
 	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_bought())  # '없음' 바로 뒤의 '가짐'은 환불 전 옛 답일 수 있어 한 번 더 확인한다 (PurchaseLedger 담장)
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
 	p[1]._on_query(_bought())
 	assert_str(p[3].status_line()).is_equal(PurchaseService.FOUND)
 
