@@ -64,7 +64,8 @@ static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_held += delta
+	if _gone < 0.0:
+		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
 	var r := run.get_ref() as RefCounted
 	var e := boss.get_ref() as Enemy
 	var p := hero.get_ref() as Player
