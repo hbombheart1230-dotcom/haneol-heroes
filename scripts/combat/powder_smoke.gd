@@ -6,7 +6,11 @@ extends Whiteout
 
 const SMOKE := preload("res://shaders/powder_smoke.gdshader")
 const FIRE_PX := 250.0
-const CLOSE := 1.1  ## 갈라진 길이 다시 메워지는 초
+const CLOSE := 1.5  ## 갈라진 길이 다시 메워지는 초
+const KEEP := 0.8  ## 내달은 길이 활짝 열려 있는 초 — 그 뒤 메워지기 시작
+const AHEAD := 170.0  ## 길이 내달은 끝 너머로 더 열리는 px (헤치고 나간 바람)
+const WASH := 0.4  ## 터진 연기가 영웅·대장을 스치고 지나가 둘레가 열리기까지의 초
+const SPREAD := 2600.0  ## 터진 데서 퍼지는 빠르기 (px/초, 처음이 빠르다)
 
 const SIDE := 256
 const PAD := Vector2(80, 80)  ## 화면 밖 여유 (흔들림)
@@ -18,6 +22,8 @@ static var _job := -1
 
 var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
 var _cut_k := 0.0
+var _cut_keep := 0.0
+var _from := Vector2.INF  # 터진 데 (없으면 화면 가장자리부터)
 ## 재기용: 0보다 크면 자료 대신 이 해상도 몫 (HH_SMOKE_RES=0.5).
 static var force_res := float(OS.get_environment("HH_SMOKE_RES"))
 
@@ -75,8 +81,20 @@ static func _bake() -> void:
 	_image = Image.create_from_data(SIDE, SIDE, false, Image.FORMAT_RG8, both)
 
 
+## 총구: 대장에게서 겨눈 쪽 앞.
+static func muzzle(e: Enemy, b: BossDebuffData) -> Vector2:
+	return e.global_position + e.attack.aim_dir * b.burst_px + Vector2(0, -50.0)
+
+
+## 순수: 터진 뒤 t초에 연기가 닿은 반지름 (px).
+static func reached(t: float) -> float:
+	return SPREAD * 0.45 * (1.0 - exp(-t / 0.45)) + 60.0 + maxf(t - 0.5, 0.0) * SPREAD
+
+
 func settle(area: PackedVector2Array) -> void:
 	super(area)
+	if data.burst and is_instance_valid(boss):
+		_from = muzzle(boss, data)
 	if material == null:
 		return
 	material = data.palette.material(SMOKE)
@@ -147,12 +165,20 @@ func _look() -> void:
 		return
 	if is_instance_valid(player) and player.is_dashing():
 		var from := player.dash_start_position()
-		_cut = Vector4(from.x, from.y - 40.0, player.global_position.x, player.global_position.y - 40.0)
+		var way := (player.global_position - from).normalized()
+		var to := player.global_position + way * AHEAD
+		_cut = Vector4(from.x, from.y - 40.0, to.x, to.y - 40.0)
 		_cut_k = 1.0
+		_cut_keep = KEEP
+	elif _cut_keep > 0.0:
+		_cut_keep -= get_physics_process_delta_time()
 	else:
 		_cut_k = maxf(_cut_k - get_physics_process_delta_time() / CLOSE, 0.0)
-	_open = move_toward(_open, clampf(_t / data.rise_time, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0), get_physics_process_delta_time() * ROLL)
+	var burst := _from.is_finite()
+	_open = 1.0 if burst and _t < 0.05 else move_toward(_open, (1.0 if burst else clampf(_t / data.rise_time, 0.0, 1.0)) * clampf(left / DRY, 0.0, 1.0), get_physics_process_delta_time() * ROLL)
 	m.set_shader_parameter("open_k", _open)
+	m.set_shader_parameter("burst", Vector3(_from.x, _from.y, reached(_t)) if burst and _t < 1.5 else Vector3.ZERO)
+	m.set_shader_parameter("wash", 1.0 - smoothstep(WASH * 0.4, WASH, _t) if burst else 0.0)
 	m.set_shader_parameter("cut", _cut)
 	m.set_shader_parameter("cut_k", _cut_k)
 	if is_instance_valid(boss):
