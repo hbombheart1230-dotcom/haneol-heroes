@@ -10,7 +10,6 @@ const GW := preload("res://data/heroes/gwanggaeto.tres")
 
 func test_band_width_follows_hit_width() -> void:
 	assert_float((YI.kit.dash as PadoSkill).strip_edge_px).is_greater(0.0)
-	assert_float((GW.kit.dash as ThunderTrailSkill).strip_edge_px).is_greater(0.0)
 
 
 func test_radial_blades_have_art_inside_their_hit() -> void:

@@ -1,0 +1,302 @@
+# 한얼: 영웅들 — English (빠진 화면 글 채움, 빌드 28). msgid = 한국어 원문. 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "비려 벌판의 우두머리"
+msgstr "Warlord of the Biryeo Plains"
+
+msgid "이 벌판은 본디 우리 말발굽 땅이었다."
+msgstr "These plains were always ours to ride."
+
+msgid "창 든 문지기"
+msgstr "Spear Gatekeeper"
+
+msgid "그림 속 뜰은 우리가 지킨다."
+msgstr "We guard the garden in the painting."
+
+msgid "갑옷 칼잡이"
+msgstr "Armored Blade"
+
+msgid "연못의 늙은 장군"
+msgstr "Old General of the Pond"
+
+msgid "개골, 이 연못은 내 것이다."
+msgstr "Ribbit. This pond is mine."
+
+msgid "뜰의 무게"
+msgstr "Weight of the Garden"
+
+msgid "굴리는 북"
+msgstr "Rolling Drum"
+
+msgid "꽃밭 주인은 이제 우리다!"
+msgstr "The flower bed is ours now!"
+
+msgid "오이밭 덩굴의 장군"
+msgstr "General of the Cucumber Vines"
+
+msgid "그림 밖으로 나온 몸, 다시는 안 들어간다!"
+msgstr "Out of the painting for good. We're not going back!"
+
+msgid "풀숲 화살"
+msgstr "Grass Arrow"
+
+msgid "넝쿨 칼잡이"
+msgstr "Vine Blade"
+
+msgid "오죽 숲의 칼잡이"
+msgstr "Blade of the Black Bamboo"
+
+msgid "두 낫이 바람보다 빠르다."
+msgstr "Two scythes, faster than the wind."
+
+msgid "앞장 돌격"
+msgstr "Vanguard Charge"
+
+msgid "부족장께 가려면 우리를 먼저 넘어라."
+msgstr "To reach the chieftain, go through us."
+
+msgid "사냥 활"
+msgstr "Hunting Bow"
+
+msgid "이 숲은 우리 사냥터다."
+msgstr "This forest is our hunting ground."
+
+msgid "건주 여진의 족장"
+msgstr "Jianzhou Jurchen Chieftain"
+
+msgid "이 땅은 우리 사냥터다."
+msgstr "This land is our hunting ground."
+
+msgid "짐승 몰이"
+msgstr "Beast Herder"
+
+msgid "숲 말발굽"
+msgstr "Forest Hooves"
+
+msgid "건주 여진의 추장"
+msgstr "Jianzhou Jurchen Chief"
+
+msgid "두만강 너머는 너희 땅이 아니다."
+msgstr "Beyond the Tumen River is not your land."
+
+msgid "처마 위 화살"
+msgstr "Eaves Archer"
+
+msgid "뿔나팔 소리 들리느냐, 추장이 오신다."
+msgstr "Hear the horn? The chief is coming."
+
+msgid "북쪽 고개를 넘어온 추장"
+msgstr "Chief from the Northern Pass"
+
+msgid "임금의 뜰까지 왔다. 다음은 옥좌다."
+msgstr "We are at the king's courtyard. The throne is next."
+
+msgid "도끼 앞장"
+msgstr "Axe Vanguard"
+
+msgid "무리 부르는 나팔"
+msgstr "Horn That Calls the Pack"
+
+msgid "백 걸음 화살"
+msgstr "Hundred-Pace Arrow"
+
+msgid "망령 부르는 이"
+msgstr "Summoner of Ghosts"
+
+msgid "먹물이 마르기 전에 다 먹어 치워라!"
+msgstr "Devour it all before the ink dries!"
+
+msgid "비 부르는 머구리"
+msgstr "Rain-Calling Frog"
+
+msgid "먹물 덩굴의 주인"
+msgstr "Master of the Ink Vines"
+
+msgid "먹에 물든 칼날을 받아라."
+msgstr "Taste this ink-stained blade."
+
+msgid "넝쿨 도둑"
+msgstr "Vine Thief"
+
+msgid "포도 넝쿨의 도둑"
+msgstr "Thief of the Grape Vines"
+
+msgid "먹 포도알은 한 알도 못 내준다!"
+msgstr "Not a single ink grape will I give up!"
+
+msgid "울돌목 앞장 수군 대장"
+msgstr "Uldolmok Vanguard Admiral"
+
+msgid "고작 배 몇 척으로 이 물목을 막겠다고?"
+msgstr "A few ships won't hold this strait."
+
+msgid "불길의 장수"
+msgstr "General of Flames"
+
+msgid "물살이 너희 배를 삼키리라."
+msgstr "The current will swallow your ships."
+
+msgid "떠돌이 칼"
+msgstr "Wandering Blade"
+
+msgid "두 칼"
+msgstr "Twin Blades"
+
+msgid "구루시마의 부장"
+msgstr "Kurushima's Lieutenant"
+
+msgid "부장의 칼이 먼저 닿으리라."
+msgstr "The lieutenant's blade strikes first."
+
+msgid "무쇠 갑옷"
+msgstr "Iron Armor"
+
+msgid "등불이 꺼지기 전에 끝내라."
+msgstr "Finish it before the lanterns go out."
+
+msgid "등불 칼"
+msgstr "Lantern Blade"
+
+msgid "밤 그림자"
+msgstr "Night Shadow"
+
+msgid "노량 바다 왜 수군 대장"
+msgstr "Wae Naval Commander of Noryang"
+
+msgid "이 물목만 빠져나가면 살아 돌아간다."
+msgstr "Get through this strait and we live."
+
+msgid "서군의 명장"
+msgstr "Western Army Captain"
+
+msgid "물러설 바다는 없다."
+msgstr "There is no sea left to retreat to."
+
+msgid "활 무리 우두머리"
+msgstr "Leader of the Archers"
+
+msgid "대수장의 길을 막지 마라."
+msgstr "Do not block the chief's path."
+
+msgid "바다 건너온 왜의 대수장"
+msgstr "Wae Chief from Across the Sea"
+
+msgid "신라 성은 이미 내 발밑이다."
+msgstr "The Silla fortress is already beneath my feet."
+
+msgid "북 치는 무당"
+msgstr "Drumming Shaman"
+
+msgid "창 무리 우두머리"
+msgstr "Leader of the Spearmen"
+
+msgid "불화살 신호"
+msgstr "Fire-Arrow Signal"
+
+msgid "포구의 불길을 잊지 않았다."
+msgstr "We have not forgotten the burning harbor."
+
+msgid "대마도 소굴의 두목"
+msgstr "Boss of the Tsushima Den"
+
+msgid "우리 포구를 태운 값, 피로 받겠다."
+msgstr "You burned our harbor. We take payment in blood."
+
+msgid "모래 칼"
+msgstr "Sand Blade"
+
+msgid "한산 바다 왜 수군 대장"
+msgstr "Wae Naval Commander of Hansan"
+
+msgid "한산에서 잃은 배, 오늘 되찾으리라."
+msgstr "The ships lost at Hansan, we take back today."
+
+msgid "나아가라는 북"
+msgstr "Drum of Advance"
+
+msgid "북이 울리면 물러설 자는 없다."
+msgstr "When the drum sounds, no one retreats."
+
+msgid "앞장 칼잡이"
+msgstr "Vanguard Swordsman"
+
+msgid "불 뿜는 총잡이"
+msgstr "Fire-Spitting Gunner"
+
+msgid "성가퀴 화살"
+msgstr "Battlement Arrow"
+
+msgid "성문은 우리 말굽이 연다."
+msgstr "Our hooves will open the gates."
+
+msgid "기병 부르는 나팔"
+msgstr "Horn That Calls the Riders"
+
+msgid "후연의 임금"
+msgstr "King of Later Yan"
+
+msgid "요동성은 끝내 내 것이 되리라."
+msgstr "Yodong Fortress will be mine in the end."
+
+msgid "말굽 앞장"
+msgstr "Hoofbeat Vanguard"
+
+msgid "다른 그림에서 기어 나온 두텁"
+msgstr "A toad crawled out of another painting"
+
+msgid "먹 그림에서 굴러 나온 쇠똥벌레"
+msgstr "A dung beetle rolled out of an ink painting"
+
+msgid "먹 그림에서 걸어 나온 비 머구리"
+msgstr "A rain frog walked out of an ink painting"
+
+msgid "먹 그림에서 뛰쳐나온 사자 괴물"
+msgstr "A lion beast leapt out of an ink painting"
+
+msgid "북방 숲을 헤매던 후연 돌격 기병"
+msgstr "A Later Yan charging rider lost in the northern forest"
+
+msgid "잊힌 싸움터에서 길을 잃은 거란 무당"
+msgstr "A Khitan shaman lost on a forgotten battlefield"
+
+msgid "궁문을 두드리는 먼 나라 후연 기병"
+msgstr "A Later Yan rider from afar, pounding on the palace gate"
+
+msgid "바다 건너 끌려온 여진 명궁 대장"
+msgstr "A Jurchen marksman captain dragged across the sea"
+
+msgid "잊힌 싸움터에서 길을 잃은 거란 백인장"
+msgstr "A Khitan centurion lost on a forgotten battlefield"
+
+msgid "바다 건너 끌려온 왜군 사무라이 대장"
+msgstr "A Wae samurai captain dragged across the sea"
+
+msgid "이웃 땅에서 헤매어 온 여진 뿔나팔수"
+msgstr "A Jurchen hornblower wandered in from a neighboring land"
+
+msgid "색칠 그림에서 뛰어 들어온 방아깨비 활 대장"
+msgstr "A grasshopper archer captain leapt in from a colored painting"
+
+msgid "바다 건너 끌려온 여진 족장"
+msgstr "A Jurchen chieftain dragged across the sea"
+
+msgid "불타는 바다로 끌려온 후연 성벽 명궁"
+msgstr "A Later Yan wall marksman dragged into the burning sea"
+
+msgid "북방 숲에서 헤매어 온 여진 몰이 나팔수"
+msgstr "A Jurchen herding hornblower wandered in from the northern forest"
+
+msgid "잊힌 싸움터에서 길을 잃은 거란 명궁"
+msgstr "A Khitan marksman lost on a forgotten battlefield"
+
+msgid "바다 건너 끌려온 거란 부족장"
+msgstr "A Khitan chieftain dragged across the sea"
+
+msgid "바다 건너 끌려온 여진 명궁"
+msgstr "A Jurchen marksman dragged across the sea"
+
+msgid "바다 건너 끌려온 왜 수군 부장"
+msgstr "A Wae naval lieutenant dragged across the sea"

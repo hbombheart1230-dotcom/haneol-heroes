@@ -86,7 +86,7 @@ msgstr "Behind the Tiled Wall"
 
 #: data/stages/chochungdo2_garden.tres:year_label
 msgid "사임당이 자란 오죽헌 뒤뜰"
-msgstr "Ojukheon, where Saimdang grew up"
+msgstr "Her home, Ojukheon"
 
 #: data/stages/chochungdo2_garden.tres:title
 msgid "오죽헌 뜰"

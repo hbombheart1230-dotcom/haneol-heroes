@@ -28,7 +28,7 @@ enum Slot { NONE, TAP, DASH, CHARGE, COUNTER }
 @export var hit_stop_enabled: bool = true
 
 var input := SkillInput.new()
-## 4타 자동(AutoFinishData)을 쓰는지 — 부른 동료 영웅(AllyHero)은 끈다.
+## 4타 자동(AutoFinishData)을 쓰는지 (시험·견줌에서 끈다).
 var auto_finish_on: bool = true
 var _charge_marker: ChargeMarker
 var finisher_cue := FinisherCue.new()  # 다음 탭이 마무리면 발밑 금빛 고리

@@ -128,6 +128,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(sh)
 	if r is BossFrameData and (r as BossFrameData).pilsal_range_kind == PilsalRange.Kind.FOLD:  # 접히는 종이: 셰이더 둘과 그물 (12-23)
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is BossFrameData:  # 필살에 맞은 영웅을 휩싸는 불길 (PilsalResult, 모든 대장)
+		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING and not found["flow"].has(BossFlingView.DUST):  # 눌린 발밑 먼지 (27)
 		found["flow"].append(BossFlingView.DUST)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
@@ -136,6 +138,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(RopeStrand.SHADER)
 	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
 		found["flow"].append(GwStorm.BOLT)
+	if r is PlumBlossomSkill and not found["flow"].has(SaButterflyFx.WING):  # 사임당 큰 나비 (28): 표시만 — 그물째 SaButterflyFx.warm이 데운다
+		found["flow"].append(SaButterflyFx.WING)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():
@@ -171,6 +175,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BeeStream.SHADER
 	if r is PatchLookData:  # 바닥 장판 (27)
 		return PatchFloor.SHADER
+	if r is SjLetterData:  # 세종 붓 글자 (28): 표시만 — 그물째 SjBand가 데운다
+		return SjBand.SHADER
 	if r is FlowFlamesData:
 		return FlowFlames.SHADER
 	return FlowPieceFx.SHADER if r is FlowPieceData else null

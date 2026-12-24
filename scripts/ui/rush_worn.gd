@@ -79,7 +79,7 @@ func open(p_start: bool = false) -> bool:
 	if last.is_empty():
 		return false
 	_age = 0.0
-	if is_inside_tree():
+	if is_inside_tree() and not visible:  # 이미 열려 있을 때 다시 부르면 멈춤 값을 덮어쓰지 않게
 		_was_paused = get_tree().paused
 		get_tree().paused = true
 	show()
@@ -143,7 +143,7 @@ func _draw() -> void:
 		total += int(e["count"])
 		kinds += 1 if not e.has("header") else 0
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, 120), "입은 패", 64, Color(UiStyle.GOLD, k), vp.x)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 176), "길: %s   ·   %d종 %d장" % [last["way"], kinds, total], 32, Color(UiStyle.PAPER, k), vp.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 176), Loc.t("길: %s   ·   %d종 %d장") % [Loc.t(str(last["way"])), kinds, total], 32, Color(UiStyle.PAPER, k), vp.x)
 	var cols := 2 if list.size() > ROWS_PER_COL else 1
 	var col_w := minf((vp.x - 40.0) / cols, 340.0)
 	var left := (vp.x - col_w * cols) * 0.5

@@ -105,7 +105,7 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * CritterPile.bite_k(t)
 	if scale >= 1.0 or t == null:
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
@@ -178,6 +178,17 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
+	var rule := CritterPile.rule()
+	if rule != null and rule.focus:  # 벌레 갈래: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
+		var top := 0
+		var focus_pick: Enemy = null
+		for en in ctx.enemies_in_radius(global_position, seek_radius):
+			var rk := CritterPile.rank(en)
+			if en.health.is_alive() and rk >= 1 and (rk > top or (rk == top and en.global_position.distance_to(global_position) < focus_pick.global_position.distance_to(global_position))):
+				top = rk
+				focus_pick = en
+		if focus_pick != null:
+			pick = focus_pick
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
@@ -222,6 +233,9 @@ func _physics_process(delta: float) -> void:
 	_tick_paint()
 	_cd = maxf(_cd - delta, 0.0)
 	var t := pick_target()
+	if t and owner_node:
+		CritterPile.open_on_stagger(owner_node, t)  # 벌레 갈래: 쌓인 센 적이 휘청이면 매화 창
+		CritterPile.note_stack(owner_node)  # 벌레 갈래: 쌓임 수 소식 (문턱 표식)
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
@@ -235,7 +249,10 @@ func _physics_process(delta: float) -> void:
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
+				var by_was := BossBreak.by
+				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)
 				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
+				BossBreak.by = by_was
 			_bite_area(t)
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)
@@ -306,6 +323,12 @@ static func part_progress(age: float, j: int, step: float = 0.09, stroke: float 
 	return clampf((age - step * j) / maxf(stroke, 0.01), 0.0, 1.0)
 
 
+## 지금 날갯짓·뜀의 눌림 (그림 배율).
+func pose() -> Vector2:
+	var flap := absf(sin(_age * 22.0))
+	return Vector2(0.55 + 0.45 * flap, 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * flap)
+
+
 func _draw() -> void:
 	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
 	var flap := sin(_age * 22.0)
@@ -323,7 +346,7 @@ func _draw() -> void:
 		draw_texture_rect(blot, Rect2(-Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false, Color(0.08, 0.07, 0.06, 0.6 * (1.0 - bk)))
 	if art:
 		var pa := part_progress(_age, 0, 0.0, 0.3)
-		var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
+		var sq := pose()
 		var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
 		if reveal_time > 0.0 and _age < reveal_time:  # 위에서 아래로 그려지는 중: 그려진 만큼만 + 붓 끝 먹 획
 			var k := clampf(_age / reveal_time, 0.0, 1.0)

@@ -129,6 +129,6 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 		c.chain_repeat = c.follow_up.kind == c.kind  # 같은 꼴은 일부러 잇는 다시 겨눔 (리듬 규칙 '종류 다름'에서 뺌, 격노가 또 잇지 않게)
 	if gm != 1.0:  # 보스 틀 몰아치기: 공격 사이 틈만 (이어치기 안 틈은 follow_gap이라 그대로)
 		c.cooldown *= gm
-		if c.follow_up == null or c.follow_if_evaded:
+		if (c.follow_up == null or c.follow_if_evaded) and not a.keeps_opening():
 			c.recovery *= gm
 	return c

@@ -18,10 +18,6 @@
 [ext_resource type="Resource" path="res://data/vfx/element/oshiwake_iron.tres" id="element"]
 [ext_resource type="Resource" path="res://data/vfx/band/oshiwake.tres" id="band_piece"]
 
-[sub_resource type="AtlasTexture" id="A_aura"]
-atlas = ExtResource("3_atlas")
-region = Rect2(0, 0, 512, 512)
-
 [sub_resource type="AtlasTexture" id="A_impact"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 0, 512, 512)
@@ -38,17 +34,14 @@ region = Rect2(0, 512, 512, 512)
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 640, 256, 256)
 
-[sub_resource type="Resource" id="V_aura"]
+[sub_resource type="Resource" id="Quiet"]
 script = ExtResource("2_vfx")
+resource_name = "예고 빈 칸 (12-24: 몸 둘레 칼날 셋을 뺌, 붉은 자리와 몸동작이 예고)"
 count = 0
-decal = SubResource("A_aura")
-decal_size = 215.0
-decal_grow = 0.85
-decal_time = 0.18
-decal_fade_in = 0.04
-decal_spin = -2.2
-art_fill = 0.9
+gather_count = 0
 gold_ring = false
+glow = 0.0
+growth_layers = false
 
 [sub_resource type="Resource" id="V_slash"]
 script = ExtResource("2_vfx")
@@ -135,6 +128,6 @@ art_under_bodies = true
 grade = 2
 hero = ExtResource("h_hero")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_wall"), ExtResource("h_arrows"), ExtResource("h_ripple")])
-windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
+windup = Array[ExtResource("2_vfx")]([SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])

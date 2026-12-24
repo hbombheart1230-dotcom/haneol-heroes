@@ -147,7 +147,7 @@ static func _auto_swing(c: SkillCaster, atk: AutoAttack) -> void:
 		_arm(c)
 
 
-## 4타 자동을 이 영웅에게 쓰는지 (스위치 켬 + 고른 영웅만 — 부른 동료 영웅은 아님, SkillCaster.auto_finish_on).
+## 4타 자동을 이 영웅에게 쓰는지 (스위치 켬, SkillCaster.auto_finish_on).
 static func _auto_on(c: SkillCaster) -> bool:
 	return c.auto_finish_on and AutoFinishData.get_default().on
 
@@ -212,7 +212,7 @@ static func foe_in_reach(c: SkillCaster) -> Enemy:
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
 			continue
-		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position):
+		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position) or AimKeep.skip_hidden(c.player, en):
 			continue
 		var dist := en.global_position.distance_to(at) - en.body_radius * en.size_mult
 		if dist <= reach and en == kept:

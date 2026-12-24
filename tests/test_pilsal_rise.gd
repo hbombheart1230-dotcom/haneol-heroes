@@ -88,3 +88,20 @@ func test_galohan_arms_the_ride_and_its_last_hit_is_long() -> void:
 	b.attack._timer = ride.windup
 	BossPilsalDodge.on_windup(b)
 	assert_float(b.attack._timer).is_equal_approx(GALOHAN.boss_feel.frame.pilsal_final_windup, 0.001)
+
+
+## 둘레 어둠에 네모난 테가 서지 않는다 (12-24): 끝에서 안쪽으로 이음매 없이, 어두움의 양은 예전 띠와 같게.
+func test_rim_has_no_straight_step() -> void:
+	var share := BossPilsalLookData.data().edge_share
+	var last := BossPilsalSky.rim_at(Vector2(0.0, 0.5), share)
+	assert_float(last).is_equal_approx(1.0, 0.001)
+	var sum := 0.0
+	for i in range(1, 501):
+		var a := BossPilsalSky.rim_at(Vector2(i / 1000.0, 0.5), share)
+		assert_float(last - a).is_between(0.0, 0.012)  # 화면의 1000분의 1마다 아주 조금씩만
+		sum += a / 1000.0
+		last = a
+	assert_float(last).is_equal(0.0)
+	assert_float(sum).is_equal_approx(share * 0.75, 0.01)
+	assert_float(BossPilsalSky.rim_at(Vector2(-0.05, 0.5), share)).is_equal(1.0)  # 흔들려도 끝이 안 드러난다
+	assert_int(BossPilsalSky.rim(share).get_width()).is_equal(BossPilsalSky.RIM_PX)

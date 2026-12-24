@@ -12,7 +12,7 @@ const INK_RED := Color(0.66, 0.12, 0.1)
 
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
 		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
-		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0) -> void:
+		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0, closed_note: String = "") -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
@@ -35,13 +35,14 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	var year := st.year_label if st else slot.year_label
 	var title := st.title if st else slot.title
 	var col := UiStyle.GOLD if lit else Color(UiStyle.PAPER, 0.45)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""],
-		20, Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	var room := r.end.x - 150.0 - x  # 오른쪽 이김 도장·칸 앞까지 (영어만 줄인다)
+	var head_line := Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""]
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), head_line, UiStyle.fit_px(UiStyle.BODY_FONT, head_line, 20, room, 14),
+		Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·",
 		UiStyle.fit_px(UiStyle.TITLE_FONT, title, 50, room), col, -1)
-	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
+	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로 (고른 난이도에서 닫힌 패는 그 까닭)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), closed_note if closed_note != "" else "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
 	elif st and st.subtitle != "":
 		var line := st.entry_line(player.display_name if player else owner.display_name).split("\n")[0]
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), line, UiStyle.fit_px(UiStyle.BODY_FONT, line, 19, room),

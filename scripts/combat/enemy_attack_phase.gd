@@ -56,6 +56,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._windup_total = a._timer
 	a.escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	_aim(a, self_pos, player, w, turn_from)
+	AttackTrack.start(a, self_pos, player)
 	a._evaded = false
 	a._was_inside = a.contains(player.global_position)
 	return true
@@ -87,6 +88,7 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 		a.aim_origin = self_pos
 	if not a.is_shoot():
 		a._check_escape(player)
+	AttackTrack.tick(a, delta, self_pos, player)  # 따라 겨눔: 끝 lock초에 굳음
 	a._timer -= delta
 	if a._timer <= 0.0 and a.late_hold > 0.0 and not a._holding and not a._chain_hit and not a.is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
 		a._holding = true

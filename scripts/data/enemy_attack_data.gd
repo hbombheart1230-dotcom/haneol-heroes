@@ -30,6 +30,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 돌진(CHARGE) 직사각형 길이·폭(px).
 @export var length: float = 420.0
 @export var width: float = 100.0
+## 줄 시작을 몸 뒤로 얼마나(px) 물리나. 음수 = 폭의 반 (지금까지). 폭이 길이보다 넓은 '가로로 쓰는 띠'(12-24)는 몸 뒤가 맞지 않게 작게.
+@export var band_back: float = -1.0
+## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
+@export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
 @export var bypass_cap: bool = false
 @export var damage: int = 20
@@ -47,6 +51,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 고르기·필살 시작에서 보는 종류 (Kind 번호, BossPatternPicker.kind_of). -1 = kind 그대로. 부채꼴을 띠·앞발 자리로 바꾼 칼질(12-24)은 3:
+## 이어치기 끝이 내려치기면 필살 첫 수와 같은 종류로 세어 필살·절정이 계속 밀리던 것 (오이당, test_frenzy_climax_once).
+@export var pick_kind: int = -1
 ## 무리 큰 수 (K3, 중장·정예 설계 12-13): 켜면(또는 뽑기 기술이면) 같은 무리 안 다른 큰 수가 예고 중일 때 시작하지 않는다 (BossStaging).
 @export var group_big: bool = false
 
@@ -86,6 +93,16 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
 ## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
 @export var follow_if_evaded: bool = false
+## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
+## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
+@export var fair_link: bool = false
+
+
+## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
+func keeps_opening() -> bool:
+	return fair_link and follow_up == null
+
+
 ## 켜면 이 공격이 맞았을 때만 이어치기를 한다 (피하거나 빗나가면 사슬 끝 — 와키 갈고리 당기기 → 갈고리 끝 베기, 12-14).
 ## 빗나간 뒤 때릴 틈은 miss_recovery로 따로 둔다.
 @export var follow_if_hit: bool = false
@@ -246,3 +263,22 @@ enum LeapStyle { JUMP, BURROW }
 
 ## 친 뒤 빈틈 (거인 발 구르기, 12-17 조사 §6 — GiantOpening): time초 받는 피해 × mult. 비면 없음.
 @export var opening: StompOpeningData
+
+
+## 줄 시작을 몸 뒤로 물리는 px.
+func back_px() -> float:
+	return width * 0.5 if band_back < 0.0 else band_back
+
+
+## 가로로 쓰는 띠인가 (찌르기 꼴, 폭 > 길이).
+func swept() -> bool:
+	return kind == Kind.THRUST and width > length
+
+
+## 띠의 긴 쪽 (그림용): [시작, 끝, 폭]. 보통 줄은 몸 → 끝, 가로 띠는 칼이 가는 쪽으로.
+func long_axis(origin: Vector2, aim: Vector2) -> Array:
+	if not swept():
+		return [origin, origin + aim * length, width]
+	var mid := origin + aim * (length - back_px()) * 0.5
+	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
+	return [mid - half, mid + half, length + back_px()]

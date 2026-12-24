@@ -32,6 +32,7 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var nearest: Node2D = a.keep.choose(a, enemy_list, d.manual_aim_far if a.shot_manual else 0.0) if kept \
 		else RangedAim.pick(enemy_list, from, d.ranged_range, ref, d.aim_back_penalty, true, view)  # 막 죽은 적 빼고 (Codex 88d3160)
 	a.keep.commit(a.player, d, nearest)
+	a.keep.fired()
 	if not kept and nearest == null and a.shot_manual and d.manual_aim_far > d.ranged_range:
 		nearest = RangedAim.pick(enemy_list, from, d.manual_aim_far, ref, 0.0, true, view)  # 손 탭은 먼 적까지 (던질 때 겨눈 manual_aim_far와 같게 — 시험판 6: 던지고 탄 0발)
 	if nearest == null:

@@ -3,7 +3,7 @@ render_mode blend_premul_alpha;
 // 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
-// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬), w = 씨앗
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -14,6 +14,7 @@ uniform vec4 deep : source_color = vec4(1.0, 0.8, 0.16, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.02, 1.0);
 uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 굵기
+uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
@@ -45,7 +46,7 @@ float light_at(float k, float t) {
 	if (k < 0.5) {
 		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
 	}
-	if (k < 1.5) {
+	if (k < 1.5 || k > 3.5) {
 		float f = t < 0.1 ? 1.0 : (t < 0.13 ? 0.35 : (t < 0.2 ? 1.0 : (t < 0.225 ? 0.3 : 0.8 * (1.0 - (t - 0.225) / 0.2))));
 		return max(f, 0.0);
 	}
@@ -65,7 +66,7 @@ void vertex() {
 	if (k > 1.5 && k < 2.5) {
 		lit = 1.0;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : half_px.w);
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * 0.25 : half_px.w));
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}

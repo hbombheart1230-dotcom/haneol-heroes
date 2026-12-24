@@ -42,7 +42,8 @@ func test_normal_untouched() -> void:
 		if not BossLevels._has_gate_above(u, 0):  # 와키 쇠사슬 (12-23): 둘째 베기를 보통에서 뗀 사본
 			assert_object(BossLevels.apply(u, 0)).is_same(u)
 		for a: EnemyAttackData in e.patterns:
-			assert_bool(a.follow_if_evaded).is_false()
+			if a.track == null:  # 따라 겨눔 이어치기(12-24 오이당)는 자료에 있는 보통 수
+				assert_bool(a.follow_if_evaded).is_false()
 
 
 ## 어려움·지옥: 읽는 수 둘이 켜지고, 간판 홑 공격에 '피했을 때만' 이어 치기가 붙는다.
@@ -55,7 +56,7 @@ func test_hard_reads_on() -> void:
 			var hard := BossLevels.apply(e, mode)
 			var found := 0
 			for a: EnemyAttackData in hard.patterns:
-				if a.follow_if_evaded:
+				if a.follow_if_evaded and a.track == null:
 					found += 1
 					assert_object(a.follow_up).is_not_null()
 					assert_object(a.follow_up.follow_up).is_null()  # 한 번만

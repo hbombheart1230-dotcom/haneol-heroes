@@ -213,6 +213,7 @@ func _draw() -> void:
 			draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
 			InkPaint.ring(self, Vector2.ZERO, data.radius * 1.2, Color(Ink.GOLD, glint))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			PropShadow.draw(self, data.texture, StageProps.picture_rect(p, size))  # 구워 둔 바닥 그림자 (12-24)
 			draw_texture_rect(data.texture, StageProps.picture_rect(p, size), false)
 	for pot in potions:
 		_draw_potion(pot.pos, pot.age, data.heal_scale_of(pot.get("tier", 0)))

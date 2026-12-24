@@ -1,0 +1,320 @@
+# 한얼: 영웅들 — English (빠진 화면 글 채움, 빌드 28). msgid = 한국어 원문. 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "속았다 — 피하라"
+msgstr "Tricked: dodge!"
+
+msgid "돌격"
+msgstr "Charge"
+
+msgid "옥빛 나비"
+msgstr "Jade Butterflies"
+
+msgid "파저강 궁수"
+msgstr "Pajeo River Archers"
+
+msgid "주화 일제 발사"
+msgstr "Juhwa Volley"
+
+msgid "학익진"
+msgstr "Crane Wing Formation"
+
+msgid "삼족오"
+msgstr "Three-Legged Crow"
+
+msgid "익은 포도"
+msgstr "Ripe Grapes"
+
+msgid "안위의 배"
+msgstr "An Wi's Ship"
+
+msgid "조명 합공"
+msgstr "Joint Fire of Joseon and Ming"
+
+msgid "꿈속 검은 용"
+msgstr "Black Dragon of the Dream"
+
+msgid "고구려 원군"
+msgstr "Goguryeo Reinforcements"
+
+msgid "기해동정"
+msgstr "Gihae Expedition"
+
+msgid "숙군성 화살 비"
+msgstr "Sukgun Fortress Arrow Rain"
+
+msgid "죽을 때까지 끝없이 밀려오는 망령 졸병"
+msgstr "Endless waves of ghost footsoldiers until you fall"
+
+msgid "오른쪽 아래, 쓸 수 있으면 밝아집니다\n왼쪽 둥근 단추: 아군 지원·함께 싸우기"
+msgstr "Bottom right: lights up when ready\nRound button on the left: ally support, Fight Together"
+
+msgid "왜군 검은 자객 — 그림자 걸음\n검은 잔상만 남기고 사라져 등 뒤에서 찌릅니다"
+msgstr "Wae Black Assassin: Shadow Step\nVanishes in a dark afterimage and stabs from behind"
+
+msgid "왜군 해골 자객 — 표창\n떨어져서 표창 셋을 부채꼴로 던집니다"
+msgstr "Wae Skull Assassin: Shuriken\nKeeps its distance and throws three in a fan"
+
+msgid "왜군 붉은 자객 — 분신\n셋으로 갈라집니다. 비치는 먹빛은 가짜입니다"
+msgstr "Wae Red Assassin: Clones\nSplits into three. The see-through ink ones are fakes"
+
+msgid "왜군 검은 자객 — 내닫기 따라 하기\n내닫으면 따라붙습니다. 내닫고 바로 돌아 치세요"
+msgstr "Wae Black Assassin: Dash Mimic\nFollows when you dash. Dash, then turn and strike at once"
+
+msgid "후연 땅굴 공병 — 땅굴\n땅에 금이 다가오면 발밑에서 솟습니다"
+msgstr "Later Yan Tunneler: Tunnel\nWhen a crack nears you, it bursts up under your feet"
+
+msgid "후연 창병 — 긴 찌르기\n긴 줄로 찌릅니다. 옆으로 비키세요"
+msgstr "Later Yan Spearman: Long Thrust\nStabs in a long line. Step aside"
+
+msgid "왜 뛰어드는 졸병 — 뛰어 덮치기\n높이 뛰어 그림자 자리에 내려찍습니다"
+msgstr "Wae Leaper: Pounce\nLeaps high and lands on the shadow"
+
+msgid "왜구 누더기 졸병 — 무리 뛰어내리기\n여럿이 한꺼번에 뛰어 덮칩니다"
+msgstr "Wokou Ragged Footsoldier: Swarm Drop\nSeveral leap at once"
+
+msgid "왜구 삿갓 졸병 — 불 단지\n불 단지를 던져 바닥을 태웁니다"
+msgstr "Wokou Hatted Footsoldier: Fire Jar\nThrows fire jars that burn the ground"
+
+msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
+msgstr "Dodge the warning with a dash,\nthen press the Counter slot (first slot) at once"
+
+msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 첫째 칸을 누르면 나갑니다"
+msgstr "Flash! That is a Counter\nPress the first slot right after dodging"
+
+msgid "받아치기!"
+msgstr "Deflect!"
+
+msgid "끝 자리 내려치기 (적장 근접)"
+msgstr "End Slam (Commander, Close)"
+
+msgid "끝 자리 달려들기 (적장 돌격)"
+msgstr "End Rush (Commander, Charge)"
+
+msgid "막아라!"
+msgstr "Block!"
+
+msgid "나와라!"
+msgstr "Come out!"
+
+msgid "대숲 뒤에 숨어라"
+msgstr "Hide behind the bamboo"
+
+msgid "사냥개가 돌아섰다!"
+msgstr "The hounds turned!"
+
+msgid "나팔수를 쓰러뜨려라"
+msgstr "Take down the hornblower"
+
+msgid "제 덫에 걸렸다!"
+msgstr "Caught in its own trap!"
+
+msgid "덫 앞으로 꾀어, 뛰어들 때 내달아라"
+msgstr "Lure it to the trap, dash as it lunges"
+
+msgid "맞은 적 받는 피해 +%s"
+msgstr "Hit enemies take +%s damage"
+
+msgid "다시 벰 ×%s"
+msgstr "Re-slash ×%s"
+
+msgid "마지막 한 입 터짐 ×%s"
+msgstr "Final bite burst ×%s"
+
+msgid "띄운 시간 +%s초"
+msgstr "Airborne time +%ss"
+
+msgid "멈춘 적 받는 피해 +%s"
+msgstr "Stopped enemies take +%s damage"
+
+msgid "느려진 적 받는 피해 +%s"
+msgstr "Slowed enemies take +%s damage"
+
+msgid "반격 뒤 이어 베기 ×%s"
+msgstr "Follow-up after Counter ×%s"
+
+msgid "받아쳤다!"
+msgstr "Deflected!"
+
+msgid "지금 쳐라!"
+msgstr "Strike now!"
+
+msgid "일렀다"
+msgstr "Told you"
+
+msgid "내달려라"
+msgstr "Dash!"
+
+msgid "속았다"
+msgstr "Tricked"
+
+msgid "꿀꺽!"
+msgstr "Gulp!"
+
+msgid "일"
+msgstr "1"
+
+msgid "삼"
+msgstr "3"
+
+msgid "이"
+msgstr "2"
+
+msgid "지금!"
+msgstr "Now!"
+
+msgid "%s · 눌러 부르기"
+msgstr "%s · Press to call"
+
+msgid "없음"
+msgstr "None"
+
+msgid "칼 닿는 곳만"
+msgstr "Blade reach only"
+
+msgid "끝까지"
+msgstr "To the end"
+
+msgid "휘청!"
+msgstr "Stagger!"
+
+msgid "규칙대로"
+msgstr "As ruled"
+
+msgid "날아감"
+msgstr "Knocked away"
+
+msgid "뜸"
+msgstr "Hover"
+
+msgid "화면 끝"
+msgstr "Screen edge"
+
+msgid "내려찍힘"
+msgstr "Slammed"
+
+msgid "밀려남"
+msgstr "Pushed"
+
+msgid "쓸기"
+msgstr "Sweep"
+
+msgid "찌르기"
+msgstr "Thrust"
+
+msgid "솟구침"
+msgstr "Launched"
+
+msgid "갈고리 팔을 꺾었다!"
+msgstr "Hook arm broken!"
+
+msgid "빈틈"
+msgstr "Opening"
+
+msgid "%s 끝"
+msgstr "%s cleared"
+
+msgid "평소처럼 (%s 위주)"
+msgstr "As usual (mostly %s)"
+
+msgid "평소처럼"
+msgstr "As usual"
+
+msgid "검기 %d/%d"
+msgstr "Sword Aura %d/%d"
+
+msgid "아군 부르기"
+msgstr "Call Ally"
+
+msgid "피했다"
+msgstr "Dodged"
+
+msgid "무력화"
+msgstr "Broken"
+
+msgid "삼이일"
+msgstr "3 2 1"
+
+msgid "되받아쳐라"
+msgstr "Hit it back"
+
+msgid "일 ·"
+msgstr "1 ·"
+
+msgid "패 길: %s  (눌러 바꾸기)"
+msgstr "Talisman path: %s  (tap to change)"
+
+msgid "공용"
+msgstr "Shared"
+
+msgid "입은 패"
+msgstr "Worn Talismans"
+
+msgid "길: %s   ·   %d종 %d장"
+msgstr "Path: %s   ·   %d kinds %d cards"
+
+msgid "큰 패"
+msgstr "Major Talisman"
+
+msgid "누르면 싸움을 시작한다"
+msgstr "Tap to start the fight"
+
+msgid "누르면 닫힌다"
+msgstr "Tap to close"
+
+msgid "다음은 전체판에서 열림"
+msgstr "Next opens in the full game"
+
+msgid "새 기록!"
+msgstr "New record!"
+
+msgid "%s부터"
+msgstr "From %s"
+
+msgid "%s%s %s부터 열립니다"
+msgstr "%s%s opens from %s"
+
+msgid "%s의 나머지는 전체판에서 열립니다"
+msgstr "The rest of %s opens in the full game"
+
+msgid "두드려라!"
+msgstr "Strike it!"
+
+msgid "활 고리를 조여라!"
+msgstr "Tighten the bow ring!"
+
+msgid "갈고리 사슬"
+msgstr "Hook Chain"
+
+msgid "사냥 나팔수"
+msgstr "Hunt Hornblower"
+
+msgid "얼음 도장"
+msgstr "Ice Seal"
+
+msgid "화약통"
+msgstr "Powder Keg"
+
+msgid "징을 울려라!"
+msgstr "Sound the gong!"
+
+msgid "내달려 끊어라"
+msgstr "Dash and cut it"
+
+msgid "얼음 거인"
+msgstr "Ice Giant"
+
+msgid "먼 데서 맞으면 몸 낮춰 흩어지기"
+msgstr "If hit from afar: duck and scatter"
+
+msgid "먼 데서 맞으면 내닫기"
+msgstr "If hit from afar: dash"
+
+msgid "먼 데서 맞으면 방패 앞세우기"
+msgstr "If hit from afar: raise shield"
+
+msgid "칼을 받아라!"
+msgstr "Take my blade!"

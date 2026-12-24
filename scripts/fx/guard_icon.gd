@@ -82,7 +82,7 @@ static func pulse(e: Enemy) -> void:
 ## 방패 자리 (적 기준): 그림 머리 위. 그림 칸 위 끝(텍스처 높이 × 배율, 빈 둘레 몫 head_trim만큼 깎음) — 3D 대장 그림처럼
 ## 몸 반지름보다 훨씬 큰 그림도 머리 위로 (몸 반지름만 쓰면 큰 대장 어깨에 걸렸다, 12-17 낱장). 그림이 없으면 반지름으로.
 static func head_y(e: Enemy, d: GuardIconData) -> float:
-	return head_top(e, d) - d.gap_px - d.size_px * 0.5
+	return head_top(e, d) - d.gap_px - d.size_px * 0.5 - EnemyNameTag.stack(e)
 
 
 ## 그림 머리 위 끝 (적 기준 y).
@@ -120,6 +120,49 @@ static func hud_nudge(off: Vector2, top: float, half_w: float, screen_top: float
 	if b_top < limit:
 		b.y += (limit - b_top) / zoom
 	return b
+
+
+const HEAD_BONES := &"head_mark_bones"
+
+
+## 머리 위 표식이 설 자리 (적 기준, 방패·HeadMark 공용): 머리 위 → 화면 위로 나가면 (거인) 3D 머리뼈 바로 위 → 그래도 안 되면 머리 옆.
+## 어디든 화면 옆으로는 안 나간다 (12-24: 거인은 그림 칸이 몸보다 훨씬 커서 방패가 폰 화면 오른쪽 밖에 떠 있었다).
+static func spot(e: Enemy, d: GuardIconData) -> Vector2:
+	var off := Vector2(0, head_y(e, d))
+	var vp := e.get_viewport()
+	if vp == null:
+		return off
+	var view := vp.get_visible_rect().size
+	var ct := vp.get_canvas_transform()
+	var zoom := ct.get_scale().y
+	var half := d.size_px * 0.5
+	var top_of := func(o: Vector2) -> float: return (ct * (e.global_position + o)).y - half * zoom
+	if float(top_of.call(off)) < view.y * d.hud_frac:
+		var bone := head_bone(e)
+		if bone != Vector2.INF:
+			bone += Vector2(0, -d.size_px * d.bone_lift)
+		if bone != Vector2.INF and float(top_of.call(bone)) >= view.y * d.hud_frac:
+			off = bone
+		else:
+			off = hud_nudge(off, head_top(e, d), half_width(e, d), top_of.call(off), view.y, zoom, d)
+	var room := half * zoom + d.gap_px
+	var x := (ct * (e.global_position + off)).x
+	return off + Vector2((clampf(x, room, maxf(view.x - room, room)) - x) / maxf(zoom, 0.01), 0)
+
+
+## 3D 몸의 머리 끝 (적 기준). 3D가 아니거나 머리뼈가 없으면 INF.
+static func head_bone(e: Enemy) -> Vector2:
+	var rig := EnemySprite3D.rig_of(e)
+	if rig == null:
+		return Vector2.INF
+	var b: Live3DBonePoints = e.get_meta(HEAD_BONES) if e.has_meta(HEAD_BONES) else null
+	if b == null or b.rig != rig:
+		b = Live3DBonePoints.new(rig, PackedStringArray(["head_end", "Head"]))
+		e.set_meta(HEAD_BONES, b)
+	if not b.ready():
+		return Vector2.INF
+	var i := 0 if b.ids[0] >= 0 else 1
+	return b.to_node(e, e, b.px(i)) * e.global_scale.abs() if b.ids[i] >= 0 else Vector2.INF
 
 
 ## 막힌 타 피해 숫자 (12-17 메인 '파란 숫자가 몸에 쌓임'): 막는 동안엔 몸 대신 방패 옆 한 숫자에 쌓는다 (FxLayer.stack_key).
@@ -173,10 +216,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
-	var off := Vector2(0, head_y(_e, d))
-	var ct := get_viewport().get_canvas_transform() if get_viewport() else Transform2D.IDENTITY
-	var zoom := ct.get_scale().y
-	_off = hud_nudge(off, head_top(_e, d), half_width(_e, d), (ct * (_e.global_position + off)).y - d.size_px * 0.5 * zoom, get_viewport().get_visible_rect().size.y if get_viewport() else 0.0, zoom, d)
+	_off = spot(_e, d)
 	var k := sin(PI * (1.0 - _pulse / maxf(d.pulse_time, 0.01))) if _pulse > 0.0 else 0.0
 	var s := d.size_px / maxf(float(texture.get_width()), 1.0) * (1.0 + (d.pulse_scale - 1.0) * k)
 	scale = Vector2(s, s) * inv

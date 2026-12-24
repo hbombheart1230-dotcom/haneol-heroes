@@ -120,9 +120,11 @@ static func _rect_distance_to_origin(box: Rect2) -> float:
 func _picture(c: CanvasItem, p: Vector2, scale: float, index: int) -> void:
 	var tex := theme.prop_textures[index]
 	var size := tex.get_size() * scale
-	if theme.prop_shadow > 0.0:
+	var rect := picture_rect(p, size)
+	# 구워 둔 바닥 그림자 (12-24, 그리기 수는 예전 번짐 한 번과 같다). 그림자 그림이 없는 것 (누운 것 등)은 예전 먹 번짐
+	if theme.prop_shadow > 0.0 and not PropShadow.draw(c, tex, rect, theme.prop_shadow):
 		InkPaint.stain(c, p + Vector2(0, -4), size.x * 0.42, Color(Ink.INK, 0.18 * theme.prop_shadow), 0.4)  # 먹 번짐 그림자 (12-20)
-	c.draw_texture_rect(tex, picture_rect(p, size), false)
+	c.draw_texture_rect(tex, rect, false)
 
 
 func _grass(c: CanvasItem, p: Vector2, s: float, sd: float) -> void:

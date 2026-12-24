@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 ## 겨눈 적 붙잡기 (AimKeep, 사용자 12-23 "때리고 싶은 목표를 못 잡는 게 좀 들떨어지는 느낌"): 친 적을 끝까지, 옮기는 것은 걸어갈 때만.
+## 27.1 (사용자 12-24 "세종 타겟팅이 더 안 좋아졌어"): 세종·사임당이 끝까지 붙잡는 것은 정예부터, 졸병은 매번 앞쪽 가까운 적.
 ## 숫자는 데이터(aim_keep.tres)에서 읽는다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -121,7 +122,10 @@ func test_walking_toward_another_enemy_moves_the_aim() -> void:
 	_run(a, list, k.intent_sec * 0.5)
 	assert_object(a.keep.target).is_same(first)  # 스치는 걸음은 아님
 	_run(a, list, k.intent_sec + k.intent_every)
-	assert_object(a.keep.target).is_same(other)
+	assert_object(RangedAim.target(a, list)).is_same(other)  # 졸병에게 걸어가면 대장을 저절로 다시 고르지 않는다
+	a.player.move_input = Vector2.ZERO
+	_run(a, list, 0.3)
+	assert_object(RangedAim.target(a, list)).is_same(other)
 
 
 ## 지금 대상도 걷는 쪽이면 옮기지 않는다. 서 있어도 그대로.
@@ -141,7 +145,7 @@ func test_target_dying_mid_throw_goes_to_the_next() -> void:
 	var first := _enemy(Vector2(0, -300))
 	var next := _enemy(Vector2(300, 0))
 	a.manual_strike(1, true, [first, next])
-	assert_object(a.keep.target).is_same(first)
+	assert_object(a.keep.last).is_same(first)
 	assert_array(shots).is_empty()  # 아직 손에 있다
 	first.health.current = 0
 	for i in 60:
@@ -149,7 +153,7 @@ func test_target_dying_mid_throw_goes_to_the_next() -> void:
 			a.tick(DT, [first, next])
 	assert_int(shots.size()).is_equal(1)
 	assert_float(shots[0].x).is_greater(0.9)
-	assert_object(a.keep.target).is_same(next)
+	assert_object(a.keep.last).is_same(next)
 
 
 func test_hidden_leaping_or_gone_target_is_dropped() -> void:
@@ -200,22 +204,103 @@ func test_answer_objects_follow_the_old_rule() -> void:
 	assert_object(RangedAim.target(a, [boss, chain])).is_same(boss)
 
 
-## 끝없는 싸움: 백 마리가 둘러싸고 자리를 바꿔도 서 있는 동안 대상은 그대로, 죽으면 다음.
-func test_crowd_keeps_one_target_until_it_dies() -> void:
+## 무리: 큰 적이 하나 섞이면 그 적은 끝까지, 졸병뿐이면 늘 가까운 쪽 (코앞이 비지 않게).
+func test_crowd_keeps_the_big_one_but_not_the_trash() -> void:
 	var a := _attack("sejong")
 	var list: Array = []
 	for i in 100:
 		list.append(_enemy(Vector2.from_angle(TAU * i / 100.0) * (120.0 + (i * 37) % 300)))
 	_hit(a, list)
-	var held := a.keep.target
-	for i in 100:
-		(list[i] as Enemy).global_position = Vector2.from_angle(TAU * i / 100.0 + 1.0) * (110.0 + (i * 53) % 300)
-	_run(a, list, 1.0)
-	assert_object(a.keep.target).is_same(held)
-	held.health.current = 0
-	_run(a, list, 1.0)
-	assert_object(a.keep.target).is_not_null()
-	assert_object(a.keep.target).is_not_same(held)
+	assert_object(a.keep.target).is_null()
+	var near := _enemy(Vector2(0, 60))
+	assert_object(RangedAim.target(a, list + [near])).is_same(near)
+	var elite := _enemy(Vector2(0, -50), 1)
+	_hit(a, list + [elite])
+	assert_object(a.keep.target).is_same(elite)
+	elite.global_position = Vector2(0, -400)
+	_run(a, list + [near, elite], 1.0)
+	assert_object(RangedAim.target(a, list + [near, elite])).is_same(elite)
+
+
+## 사용자 12-24: 처음 친 먼 졸병을 두고 물러나는데 다른 졸병이 코앞에 붙으면 코앞부터 (등 뒤여도).
+func test_retreating_from_trash_hits_the_one_at_my_feet() -> void:
+	for id in ["sejong", "shin_saimdang"]:
+		var a := _attack(id)
+		var far := _enemy(Vector2(0, -180))
+		_hit(a, [far])
+		var near := _enemy(Vector2(0, -70))
+		var ahead := _enemy(Vector2(0, 210))
+		a.player.move_input = Vector2.DOWN
+		assert_object(RangedAim.target(a, [far, near, ahead])).override_failure_message(id).is_same(near)
+
+
+## 비슷한 거리의 두 졸병 사이에서는 방금 치던 쪽.
+func test_two_trash_at_the_same_distance_do_not_flicker() -> void:
+	var a := _attack("sejong")
+	var one := _enemy(Vector2(-60, -200))
+	_hit(a, [one])
+	var two := _enemy(Vector2(60, -190))
+	assert_object(RangedAim.target(a, [one, two])).is_same(one)
+	two.global_position = Vector2(60, -120)
+	assert_object(RangedAim.target(a, [one, two])).is_same(two)
+
+
+## 큰 적을 치는 중엔 졸병이 코앞에 붙어도 큰 적. 졸병을 치는 중에 큰 적 쪽으로 손을 밀면 큰 적.
+func test_push_toward_the_big_one_takes_it() -> void:
+	var k := AimKeepData.get_default()
+	var a := _attack("sejong")
+	var trash := _enemy(Vector2(0, -150))
+	_hit(a, [trash])
+	var boss := _enemy(Vector2(0, -500), 2)  # 졸병과 같은 쪽
+	var list := [trash, boss]
+	assert_object(RangedAim.target(a, list)).is_same(trash)
+	a.player.move_input = Vector2.UP
+	_run(a, list, k.intent_sec + k.intent_every * 2.0)
+	assert_object(RangedAim.target(a, list)).is_same(boss)
+	a.player.move_input = Vector2.ZERO
+	trash.global_position = Vector2(0, 80)
+	assert_object(RangedAim.target(a, list)).is_same(boss)
+
+
+## 내닫기 뒤 첫 한 발은 내달은 쪽, 그 다음은 다시 붙잡은 대장. 뒤로 빠지기는 그대로.
+func test_first_shot_after_a_dash_goes_that_way() -> void:
+	var a := _attack("sejong")
+	var boss := _enemy(Vector2(0, -300), 2)
+	_hit(a, [boss])
+	var side := _enemy(Vector2(400, 0))
+	var list := [boss, side]
+	a.player._dash_dir = Vector2.RIGHT
+	a.player._dash_time_left = 0.1
+	a.player.dash_kind = DashDirection.Kind.SIDE
+	a.keep.tick(a, DT, list)
+	a.player._dash_time_left = 0.0
+	shots = []
+	_hit(a, list)
+	assert_float(shots[0].x).is_greater(0.9)
+	assert_object(RangedAim.target(a, list)).is_same(boss)
+	a.player._dash_time_left = 0.1
+	a.player.dash_kind = DashDirection.Kind.BACK
+	a.keep.tick(a, DT, list)
+	a.player._dash_time_left = 0.0
+	assert_object(RangedAim.target(a, list)).is_same(boss)
+
+
+## 넷째 기술·기 모으기 자리도 숨은 적에게 가지 않는다.
+func test_skills_skip_hidden_and_dead() -> void:
+	var a := _attack("sejong")
+	var gone := _enemy(Vector2(0, -100))
+	var s := EnemyLeap.new()
+	s.name = String(EnemyLeap.NODE)
+	s.enemy = gone
+	gone.add_child(s)
+	var dead := _enemy(Vector2(0, -150))
+	dead.health.current = 0
+	var live := _enemy(Vector2(0, -300))
+	var ctx := SkillContext.new()
+	ctx.player = a.player
+	ctx.enemy_source = func() -> Array: return [gone, dead, live]
+	assert_object(SkillAim.target(ctx)).is_same(live)
+	assert_object(RangedAim.target(a, [gone, dead, live])).is_same(live)
 
 
 ## 사임당: 대장이 붓 닿는 곳 밖이면 곁의 졸병을 치지만 대장을 잊지 않는다.

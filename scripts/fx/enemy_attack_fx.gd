@@ -82,6 +82,9 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 	if slot == EnemyFxSet.Slot.WINDUP:  # 몸 둘레에 모이는 기운 (body = 몸 반지름, 0이면 데이터 크기)
 		return {"strip": false, "pos": origin, "dir": aim, "fit": body * AURA_BODY_K}
 	if slot == EnemyFxSet.Slot.STRIKE:
+		if d.swept():  # 가로로 쓰는 띠: 칼이 가는 쪽으로 (12-24)
+			var ax := d.long_axis(origin, aim)
+			return {"strip": true, "a": ax[0], "b": ax[1], "w": float(ax[2])}
 		if line:  # 찌르기·돌진·끌기: 판정 길을 따라 펼쳐지는 띠, 영웅 자리(예고 끝 겨눈 곳) 앞에서 멈춤 (영웅을 덮지 않게, 메인 12-10)
 			var reach := d.length
 			var to_target := (target - origin).dot(aim)
@@ -98,10 +101,8 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 	if (kind == K.SLAM or kind == K.SHOCKWAVE) and d.radius <= 0.0:  # 판정 없는 내려찍기 (함께 터질 표시만): 터짐 없음
 		return {}
 	match kind:
-		K.SLAM:
-			return {"strip": false, "pos": target, "dir": aim, "fit": d.radius}
-		K.SHOCKWAVE:
-			return {"strip": false, "pos": origin, "dir": aim, "fit": d.radius}
+		K.SLAM, K.SHOCKWAVE:
+			return {"strip": false, "pos": target if kind == K.SLAM else origin, "dir": aim, "fit": d.radius}
 		K.CONE:
 			return {"strip": false, "pos": origin + aim * d.radius * 0.8, "dir": aim, "fit": 0.0}
 		K.SHOOT:
@@ -219,7 +220,7 @@ static func strike(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
-	CommanderBasicFx.strike(e, d)  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
+	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
 	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 여기까지. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
@@ -298,11 +299,10 @@ static func mark_spots(d: EnemyAttackData, origin: Vector2, target: Vector2, aim
 		K.CONE:
 			return [{"pos": origin + aim * d.radius * 0.5, "r": d.radius * 0.6}]
 		K.CHARGE, K.THRUST:
-			var n := clampi(int(d.length / maxf(d.width * 1.2, 1.0)), 1, MARK_LINE_MAX)
-			var out: Array = []
-			for i in n:
-				out.append({"pos": origin + aim * d.length * (float(i) + 0.5) / float(n), "r": d.width * MARK_BAND_K * 0.5 / BossFxFrame.data().mark_k})
-			return out
+			var ax := d.long_axis(origin, aim)
+			var n := clampi(int((ax[0] as Vector2).distance_to(ax[1]) / maxf(float(ax[2]) * 1.2, 1.0)), 1, MARK_LINE_MAX)
+			return range(n).map(func(i: int) -> Dictionary:
+				return {"pos": (ax[0] as Vector2).lerp(ax[1], (float(i) + 0.5) / float(n)), "r": float(ax[2]) * MARK_BAND_K * 0.5 / BossFxFrame.data().mark_k})
 	return []
 
 

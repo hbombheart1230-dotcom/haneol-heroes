@@ -22,7 +22,7 @@ static func tick(e: Enemy) -> void:
 			return
 		e.set_meta(FROM, {"at": e.global_position, "t0": now, "t1": maxf(end, now + minf(SHORT, f.pilsal_hop_time))})
 		var shout := e.data.boss_feel.phase_anim if e.data and e.data.boss_feel else &""
-		if shout != &"":
+		if shout != &"" and f.pilsal_sweep == null:  # 칼을 휘두르는 대장은 그 공격의 치켜든 자세 그대로 뛴다 (12-24)
 			EnemySprite.show_pose(e, shout, f.pilsal_hop_time)
 	var hop: Dictionary = e.get_meta(FROM)
 	var k := clampf((now - float(hop["t0"])) / maxf(float(hop["t1"]) - float(hop["t0"]), 0.01), 0.0, 1.0)

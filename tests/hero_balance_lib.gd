@@ -82,6 +82,14 @@ static func fight(suite: Node, id: String, row: Dictionary, target: String, sd: 
 		rig.run(TIME)
 		out["dps"] = float(d.health.max - d.health.current) / TIME
 		out["kills"] = 0.0
+	elif target == "clear" or target == "mixed":  # 12-24: 다 쓰러뜨리는 데 걸린 초 (dps 칸 = 초, 30 상한), kills 칸 = 그때까지 쓰러뜨린 수
+		clear_pack(rig, target == "mixed")
+		var t0: float = rig.t
+		var want: int = rig.list.size()
+		rig.stop = func() -> bool: return rig.list.all(func(e: Variant) -> bool: return not is_instance_valid(e) or e.health.is_dead())
+		rig.run(TIME)
+		out["dps"] = minf(rig.t - t0, TIME)
+		out["kills"] = float(rig.list.filter(func(e: Variant) -> bool: return not is_instance_valid(e) or e.health.is_dead()).size()) / float(want)
 	elif target == "spread":
 		spread_pack(rig)
 		rig.run(TIME, func() -> void: spread_refill(rig))
@@ -115,6 +123,22 @@ static func spread_pos(rig, k: int) -> Vector2:
 static func spread_pack(rig) -> void:
 	for k in 12:
 		rig.list.append(rig.enemy(rig._soldier, spread_pos(rig, k)))
+
+
+## 다 쓰러뜨리기 틀 (12-24): 열둘 흩어진 단단한 졸병 (체력 150, 4·5번째 물결쯤). mixed = 거기에 정예급 하나 (체력 2000, 안 움직임)가 가운데.
+static func clear_pack(rig, with_elite: bool) -> void:
+	var tough: EnemyData = rig._soldier.duplicate()
+	tough.max_hp = 150
+	var n := 8 if with_elite else 12
+	for k in n:
+		rig.list.append(rig.enemy(tough, spread_pos(rig, k)))
+	if with_elite:
+		var big: EnemyData = rig._soldier.duplicate()
+		big.max_hp = 2000
+		big.move_speed = 0.0
+		big.attack = null
+		big.knockback_scale = 0.0
+		rig.list.append(rig.enemy(big, Vector2(0, -90)))
 
 
 static func spread_refill(rig) -> void:
@@ -203,7 +227,7 @@ static func builds(suite: Node, id: String) -> void:
 	for name: String in Builds.BUILDS[id]:
 		cases.append(["%s_c12" % name, Builds.row(id, name, 12), 0.3])
 	for c: Array in cases:
-		for target: String in ["boss", "crowd", "spread"]:
+		for target: String in ["boss", "crowd", "spread", "clear", "mixed"]:
 			if c[2] == 0.3 and target != "boss":
 				continue
 			for sd: int in seeds():
