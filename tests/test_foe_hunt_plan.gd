@@ -102,7 +102,10 @@ func test_hunt_bosses_are_small_walking_and_without_pilsal() -> void:
 		assert_bool(src.boss_feel.fixed_giant != null).override_failure_message(why + " 원본").is_equal(fixed)
 		assert_float(src.attack_area).is_equal(1.0)
 	assert_int(shrunk).is_greater_equal(3)  # 소다 · 오이당 · 구루시마
-	assert_float(FoeHuntBody.fit(load("res://data/enemies/myeongnyang_kurushima.tres"), d).move_speed).is_equal(85.0)
+	var kuru := FoeHuntBody.fit(load("res://data/enemies/myeongnyang_kurushima.tres"), d)
+	assert_float(kuru.move_speed).is_equal(85.0)
+	assert_float(kuru.boss_feel.chase_speed).is_equal(170.0)  # 쫓아와야 싸움이 된다 (거인이 되기 전 값)
+	assert_object(kuru.boss_feel.chase_dash).is_not_null()
 
 
 ## 공격 넓이: 줄인 대장의 공격 목록은 같은 비의 사본 (이어치기까지), 같은 원본은 같은 사본. 배율 1이면 원본 그대로.

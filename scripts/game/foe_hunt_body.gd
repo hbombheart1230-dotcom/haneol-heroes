@@ -17,7 +17,11 @@ static func fit(src: EnemyData, d: FoeHuntData) -> EnemyData:
 	if feel.fixed_giant:
 		feel.fixed_giant = null
 		if d.walk_speed.has(src.id):
-			out.move_speed = float(d.walk_speed[src.id])
+			var v: Vector2 = d.walk_speed[src.id]
+			out.move_speed = v.x
+			feel.chase_speed = v.y
+			if feel.chase_dash == null and d.walk_dash != "" and ResourceLoader.exists(d.walk_dash):
+				feel.chase_dash = load(d.walk_dash) as ChaseDashData
 	var k := ratio(src, d)
 	if k < 1.0:
 		out.art_scale = src.art_scale * k

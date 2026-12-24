@@ -14,9 +14,10 @@ extends Resource
 @export var small_over: float = 250.0
 @export var small_look: float = 185.0
 @export var small_body: float = 46.0
-## 제자리에 박힌 대장 (고정 거대형)을 걷게 할 때의 걷는 빠르기 (적 id → px/초). 구루시마 85 = 거인이 되기 전 (2026-12-08 0409d24fb 앞) 값.
-## 여기 없는 고정 거대형은 제 움직임 (오이당 깡충 뛰기) 그대로.
-@export var walk_speed: Dictionary = {&"myeongnyang_kurushima": 85.0}
+## 제자리에 박힌 대장 (고정 거대형)을 걷게 할 때 (적 id → Vector2(걷는 빠르기, 쫓는 빠르기) px/초) + 멀어지면 내달려 따라붙기 (walk_dash).
+## 구루시마 85·170 + 따라붙기 = 거인이 되기 전 (2026-12-08 0409d24fb 앞) 값. 여기 없는 고정 거대형은 제 움직임 (오이당 깡충 뛰기) 그대로.
+@export var walk_speed: Dictionary = {&"myeongnyang_kurushima": Vector2(85.0, 170.0)}
+@export_file("*.tres") var walk_dash: String = "res://data/enemies/feel/boss_chase_dash.tres"
 ## 대장 칸에서 같이 오는 적장이 대장 뒤에 나타나는 틈(초)과 대장에게서 떨어진 거리.
 @export var join_gap: float = 0.5
 @export var join_apart: float = 260.0
