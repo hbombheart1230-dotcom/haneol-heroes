@@ -6,6 +6,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
+##      HH_SHOT_NO_COMBO=1 = 연타 글씨 끔 (잘라 쓸 장면)
 ##      HH_SHOT_PICK=2 (cards·major): 2초 보여 준 뒤 가운데 패를 고르고 싸움까지 이어 찍음
 ## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (StoreMarks). 칸 추리기: python tools/shots/store_pick.py <결과 폴더> <장면>
 
@@ -84,6 +85,8 @@ func _settings(hero_path: String) -> void:
 	GameSettings.intro_seen = true
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.tips_enabled = false  # 처음 안내 띠 (화면을 가림)
+	if OS.get_environment("HH_SHOT_NO_COMBO") == "1":  # 설정에 있는 '연타 글씨' 끄기: 잘라 쓸 그림에서 글씨가 반쯤 잘리지 않게
+		GameSettings.combo_text = false
 	GameSettings.save_settings()
 
 

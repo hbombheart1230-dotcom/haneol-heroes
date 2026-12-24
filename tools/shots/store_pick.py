@@ -12,7 +12,7 @@
   duo        함께 싸우기: 불려 온 영웅과 나란히(가로로 떨어지고 높이는 비슷), 뜬 예고 둘 이하. 둘이 크게 보이게 자름.
   horde      떼: 화면 안 적이 많고 그 순간 처치가 몰림.
 자르기: 진짜 화면의 한 부분을 그대로 (덧그림 없음). 체력 막대·단추가 빠질 수 있다. 두 배까지 자르므로 2160x3840으로 찍는다
-  (-f resolution=2160x3840 -f fixed_fps=30). 1080 아래로 떨어지는 자르기는 하지 않는다.
+  (-f resolution=2160x3840 -f fixed_fps=30, HH_SHOT_NO_COMBO=1 = 연타 글씨가 반쯤 잘리지 않게). 1080 아래로 떨어지는 자르기는 하지 않는다.
 띠 글을 얹을 그림은 머리가 위 15% 아래에 있는 칸을 앞세운다.
 """
 import argparse
@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 
 BAND = 0.15
 OUT = (1080, 1920)
+LIKE_CROP = 0.6  # 이보다 더 다가가면 누가 어디서 싸우는지 안 보인다
 MIN_CROP = 0.5  # 2160x3840에서 1080x1920까지만
 
 
@@ -69,7 +70,7 @@ def box(scene, r, w, h):
     y0 = min(r["hero_y"] - 0.085, r[other + "_y"] - tall)
     y1 = max(r["hero_y"], r[other + "_y"])
     need = max((x1 - x0) + 0.16, (y1 - y0) * 1.6)  # 화면 몫 (가로·세로 같은 배율)
-    k = min(max(need, MIN_CROP), 1.0)
+    k = min(max(need, LIKE_CROP), 1.0)
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 - 0.03 * k
     left = min(max(cx - k / 2, 0), 1 - k)
     top = min(max(cy - k / 2, 0), 1 - k)
