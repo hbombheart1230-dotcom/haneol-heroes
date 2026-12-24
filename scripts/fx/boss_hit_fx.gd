@@ -81,7 +81,9 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return false
 	if a.leap and a.leap_land_vfx and fx.hits.has(a.leap_land_vfx):  # 착지(EnemyLeap.land)가 이미 그렸다
 		return true
-	var h := found(fx, BossElementFx.move_id(a))
+	var h := found(fx, "%s@%s" % [BossElementFx.move_id(a), e.data.id])  # 군대 한 벌을 나눠 쓰는 중장: 같은 이름의 기술을 적마다 따로
+	if h == null:
+		h = found(fx, BossElementFx.move_id(a))
 	if h == null:  # 이름 없는 이어치기는 제 맞닿음 그림으로 찾는다
 		h = found(fx, a.impact_vfx)
 	var f := Feedback.instance

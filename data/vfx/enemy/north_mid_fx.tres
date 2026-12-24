@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/vfx/hit/rain_arrow.tres" id="h_rain_arrow"]
 [ext_resource type="Resource" path="res://data/vfx/hit/rain_arrow_ice.tres" id="h_rain_arrow_ice"]
 [ext_resource type="Resource" path="res://data/vfx/hit/shove_earth.tres" id="h_shove_earth"]
+[ext_resource type="Resource" path="res://data/vfx/hit/push_hoof.tres" id="h_push_hoof"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -120,6 +121,7 @@ windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
 hits = {
+"몰이 발굽": ExtResource("h_push_hoof"),
 "화살 비": ExtResource("h_rain_arrow"),
 "성벽 화살 비": ExtResource("h_rain_arrow_ice"),
 "방패 밀쳐내기": ExtResource("h_shove_earth")
