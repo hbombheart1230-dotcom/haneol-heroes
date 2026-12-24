@@ -62,6 +62,9 @@ func _ready() -> void:
 		n.draw.connect(_draw_set.bind(n))
 		add_child(n)
 	for sh: Shader in flow:
+		if sh == GwStorm.BOLT:  # 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다
+			GwStorm.warm(self)
+			continue
 		var n := Node2D.new()
 		var m := ShaderMaterial.new()
 		m.shader = sh

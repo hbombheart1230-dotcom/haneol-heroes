@@ -5,11 +5,15 @@
 ; 판 끝 값 = 흐름의 result(main): n 이긴 칸 · t 초 · difficulty 0~2 (+ 덤 locked · note). 기록은 영웅 × 난이도마다.
 [ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/boss_intro/noryang_shimazu.png" id="2_art"]
+
 [resource]
 script = ExtResource("1")
 id = &"hunt"
 title = "적장 사냥"
-blurb = "정예, 중장, 대장이 끝없이 차례로 온다."
+art = ExtResource("2_art")
+art_focus = 0.3
+blurb = "정예, 중장, 대장만 끝없이 온다. 졸병은 없다."
 flow_script = "res://scripts/game/foe_hunt.gd"
 ready = true
 free = false

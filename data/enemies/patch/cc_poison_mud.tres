@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="GroundPatchData" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
+[ext_resource type="Resource" path="res://data/vfx/patch/poison_mud.tres" id="look"]
 
 [resource]
 script = ExtResource("1_patch")
@@ -13,3 +14,4 @@ alpha = 0.5
 fade = 0.5
 hurt_frac = 0.02
 hurt_every = 0.5
+look = ExtResource("look")
