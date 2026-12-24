@@ -85,8 +85,8 @@ void fragment() {
 	// 흰 가루: 바깥과 위로 떠가며 흩어진다
 	if (fleck > 0.0) {
 		vec2 q = p - p * age * 0.7 + vec2(0.0, age * 0.55);
-		float n = nz(q * 3.1) * 0.6 + nz(q * 6.7 + 0.3) * 0.4;
-		float bit = smoothstep(0.6, 0.66, n) * (1.0 - smoothstep(0.75 * grown + 0.05, grown + 0.12, d)) * (1.0 - smoothstep(0.35, 1.0, age / life)) * fleck;
+		float n = nz(q * 1.5) * 0.75 + nz(q * 3.4 + 0.3) * 0.25;  // 점이 아니라 눈가루 뭉치
+		float bit = smoothstep(0.6, 0.78, n) * (1.0 - smoothstep(0.75 * grown + 0.05, grown + 0.12, d)) * (1.0 - smoothstep(0.35, 1.0, age / life)) * fleck;
 		c = mix(c, vec3(1.0), bit);
 		a = max(a, bit * 0.95);
 	}

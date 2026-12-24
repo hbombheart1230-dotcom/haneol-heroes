@@ -2,7 +2,7 @@
 
 ; 다라치 말 위 베기 (30): 위에서 내리긋는 크고 깊은 곡도 한 획, 눈가루가 바깥으로.
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
-[ext_resource type="Resource" path="res://data/vfx/flow/snow_burst_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blade_frost_palette.tres" id="pal"]
 
 [resource]
 script = ExtResource("1_c")
