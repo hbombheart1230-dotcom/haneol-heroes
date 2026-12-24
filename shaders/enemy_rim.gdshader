@@ -169,7 +169,7 @@ void fragment() {
 	float ib = ink_band * node_color.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	// 호박 테 바깥에 먹선 한 겹: 밝은 종이·모래 바닥에서도 테가 묻히지 않게 (먹 테두리가 있는 큰 적은 이미 또렷하다).
-	float edge_ink = (ink_px > 0.0 ? 0.0 : strike_on) * clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * 0.8;
+	float edge_ink = (ink_px > 0.0 ? 0.0 : strike_on) * clamp(far * 1.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside * 0.6) * 0.9;
 	rim = vec4(mix(rim.rgb, vec3(0.1, 0.06, 0.03), edge_ink / max(max(rim.a, edge_ink), 1e-4)), max(rim.a, edge_ink));
 	// 몸 위에 테두리를 깔고 (몸이 있는 곳은 몸이 이긴다)
 	COLOR = mix(rim, col, a);
