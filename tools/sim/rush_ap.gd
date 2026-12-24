@@ -168,6 +168,17 @@ static func flush(label: String) -> void:
 	if _tree == null:
 		return
 	print("[hit-share] %s seed %d: %s" % [label, _seed, JSON.stringify({"meet_hp": _meet_hp, "hits": _hits})])
+	_records(label)
+
+
+## 게임이 스스로 적은 맞은 기록 (HitRecordLog — 사용자 폰의 run_*.csv와 같은 코드·같은 칸)을 그대로 [vs-rec] 줄로 (12-24).
+## 사람 기록과 같은 자로 견주기 위한 것: tools/sim/record_compare.py.
+static func _records(label: String) -> void:
+	var log := _tree.current_scene.get_node_or_null("HitRecordLog") as HitRecordLog if _tree.current_scene else null
+	if log == null:
+		return
+	for l in log.header() + log.lines:
+		print("[vs-rec] %s seed %d: %s" % [label.replace(" ", "_"), _seed, l])
 
 
 
