@@ -163,6 +163,29 @@ func test_far_hero_makes_giant_repick() -> void:
 	assert_float(b.attack.data.trigger_range).is_greater_equal(700.0)
 
 
+## 뱃칼 바로 밖(280px)에 선 영웅: 화포는 방금 친 종류, 갈고리는 다시 쓰기 기다림이라 뱃칼만 다시 골라 5~6초 서 있던 것 (진짜 판, 12-25).
+func test_hero_just_beyond_the_blade_does_not_stall_the_giant() -> void:
+	var r := _giant()
+	var b: Enemy = r[0]
+	var g: FixedGiant = r[1]
+	var a := b.attack
+	a.pick_by_range = true
+	var by := {}
+	for x: EnemyAttackData in a.patterns:
+		by[x.kind] = x
+	var cone: EnemyAttackData = by[EnemyAttackData.Kind.CONE]
+	var cannon: EnemyAttackData = by[EnemyAttackData.Kind.SLAM]
+	var hook: EnemyAttackData = by[EnemyAttackData.Kind.PULL]
+	hook.reuse_after = 7.0
+	a.last_kind = BossPatternPicker.shape_of(cannon)
+	a.used_at[BossPatternPicker.key_of(hook)] = a.age
+	a.data = cone
+	a.state = EnemyAttack.State.READY
+	player.global_position = b.global_position + Vector2(0, 280)
+	for i in 70:
+		g.tick(1.0 / 60.0)
+	assert_object(a.data).override_failure_message("아직 닿지 않는 수를 끼고 있다").is_same(hook)
+
 
 ## 모든 패턴 밖이면 다시 고르지 않고 (되풀이 없음), repick_after 0 이하면 끔 (19.0 Codex).
 func test_no_repick_when_nothing_reaches_or_off() -> void:
