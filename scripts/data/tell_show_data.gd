@@ -39,9 +39,9 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## 새 예고 소리 7개 (2026-12-02 사용자 OK, build/plan/tell_sfx: 국악기 가공·직접 합성, 북잡이 박자·영웅 소리와 겹치지 않게).
 @export var kind_sfx: Dictionary = {0: &"tell_slam", 1: &"tell_shoot", 2: &"tell_shockwave", 3: &"tell_cone", 4: &"tell_charge", 5: &"tell_pull", 6: &"tell_thrust"}
 ## 예고 소리의 급 (TellSound, 소리 점검 12-24): 정예·중장, 대장이 낼 때 더할 dB와 높낮이. 대장 큰 한 방은 떼 소리를 boss_focus_db만큼 boss_focus_time초 낮춘다.
-@export var elite_db: float = 6.0
+@export var elite_db: float = 9.0
 @export var elite_pitch: float = 0.92
-@export var boss_db: float = 11.0
+@export var boss_db: float = 13.0
 @export var boss_pitch: float = 0.82
 @export var elite_strike_db: float = 3.0
 @export var boss_strike_db: float = 6.0
