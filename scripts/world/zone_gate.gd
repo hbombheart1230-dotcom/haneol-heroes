@@ -37,6 +37,7 @@ func show_for(z: ZoneData, d: ZoneGateData, has_next: bool) -> void:
 		s.scale = Vector2.ONE * (d.height / maxf(d.intact.get_height(), 1.0))
 		s.position = e + dir * d.ahead
 		add_child(s)
+		PropShadow.fit_sprite(s)  # 구워 둔 바닥 그림자 (12-24)
 		gates.append(s)
 
 
@@ -62,6 +63,7 @@ func smash(at: Vector2, dir: Vector2) -> Sprite2D:
 		best.texture = data.broken
 		best.offset = Vector2(-data.broken.get_width() * 0.5, -data.broken.get_height())
 		best.scale = Vector2.ONE * (data.height / maxf(data.intact.get_height(), 1.0))  # 같은 배율 (부서진 그림은 낮아도 됨)
+		PropShadow.fit_sprite(best)
 	else:
 		best.visible = false
 	if data.break_vfx:
