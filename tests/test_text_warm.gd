@@ -129,6 +129,19 @@ func test_every_boss_answer_text_is_warmed() -> void:
 	assert_int(found).is_greater_equal(8)
 
 
+## 영어 띠 글이 폰 너비에 맞춰 줄면 그 크기도 예열에 있고, 한국어는 안 준다.
+func test_shrunk_english_words_are_warmed_too() -> void:
+	var word := "두 번 내달아 떨쳐라!"
+	assert_int(BigBeatCueView.fit_line(word, 84, 720.0)).is_equal(84)
+	Loc.apply(Loc.EN)
+	var px := BigBeatCueView.fit_line(Loc.t(word), 84, 720.0)
+	assert_int(px).is_between(50, 83)
+	var list: Array = []
+	BossTextWarm._put(list, word, 84)
+	assert_bool(_has(list, Loc.t(word), px, 12)).is_true()
+	Loc.apply(Loc.KO)
+
+
 ## 군기 알림은 톡 커졌다 가라앉는 두 크기 모두 (BossFlagPrompt).
 func test_flag_prompt_sizes_are_warmed() -> void:
 	var list := BossTextWarm.texts(TextWarm.bosses(load(STAGE) as StageTheme))
