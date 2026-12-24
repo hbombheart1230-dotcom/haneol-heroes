@@ -21,11 +21,11 @@ BANK = os.path.join(R, "data/audio/sfx_bank.tres")
 DIR = "assets/audio/sfx_new"
 # 자리: (후보 이름 앞, 갈래 뒤, 목표 크기 LUFS(묶음 dB까지), 우선순위, 동시 수, 떼 소리인가)
 SLOTS = {
-    "skill_drum": ("1_skill_drum_%s", -28, 3, 2, True), "answer_ok": ("2_answer_ok_%s", -11, 4, 1, False),
+    "skill_drum": ("1_skill_drum_%s", -29, 3, 2, True), "answer_ok": ("2_answer_ok_%s", -11, 4, 1, False),
     "answer_fail": ("3_answer_fail_%s", -15, 4, 1, False), "blast": ("4_blast_%s", -17, 4, 2, False),
     "bind": ("5_bind_%s", -20, 4, 1, False), "unbind": ("5_free_%s", -20, 4, 1, False),
     "floor_wet": ("6_wet_%s", -18, 3, 1, False), "floor_snow": ("6_snow_%s", -18, 3, 1, False),
-    "heartbeat": ("7_heart_%s", -17, 4, 1, False), "dial_tick": ("8_tick_%s", -34, 1, 2, True),
+    "heartbeat": ("7_heart_%s", -20, 4, 1, False), "dial_tick": ("8_tick_%s", -34, 1, 2, True),
     "tell_iron": ("9_iron_%s", -18, 3, 1, False), "tell_water": ("9_water_%s", -18, 3, 1, False),
     "tell_fire": ("9_fire_%s", -18, 3, 1, False), "tell_wind": ("9_wind_%s", -18, 3, 1, False),
     "card_seal": ("10_seal_%s", -22, 5, 1, False),

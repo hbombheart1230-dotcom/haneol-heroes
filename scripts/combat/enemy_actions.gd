@@ -96,6 +96,7 @@ static func on_windup(e: Enemy) -> void:
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	if PilsalResult.took(e):  # 필살 마지막 타: 날아감까지 한 곳에서 (12-24)
 		return
+	p.cc_guard.chained = SoundSlots.binds(d)
 	if d.debuff:  # 대장 디버프 (쇠사슬 끌기 등): 한 번에 하나만
 		BossDebuff.land(e, d, p)
 		return

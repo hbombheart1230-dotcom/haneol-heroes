@@ -17,6 +17,20 @@ const CARD_SEAL := &"card_seal"        # 10 패 고름
 ## 9 대장 예고 원소는 TellShowData.element_tell (원소 이름 → 자리).
 
 
+## 묶는 소리(쇠사슬)를 쓰는 디버프: 줄로 끌기 · 끌고 달림 · 방패 우리. 독풀·꿀·눈보라·연기·삼킴·붙잡기는 지금 소리 그대로.
+## 이름으로 견준다 (종류가 늘어도, 아직 없는 종류여도).
+const BIND_DEBUFFS := [&"TETHER", &"DRAG", &"CAGE"]
+
+
+## 이 공격이 쇠사슬·밧줄·방패로 묶는 것인가.
+static func binds(d: EnemyAttackData) -> bool:
+	if d == null:
+		return false
+	if d.debuff:
+		return BIND_DEBUFFS.has(StringName(BossDebuffData.Kind.find_key(d.debuff.kind)))
+	return d.bind_sound
+
+
 static func filled(slot: StringName) -> bool:
 	var fb := Feedback.instance
 	return slot != &"" and fb != null and fb.bank != null and fb.bank.has(slot)

@@ -4,6 +4,9 @@ extends RefCounted
 ## 소리 종류(예고음 하나 규칙·지옥의 종류별 소리)는 그대로 — 급이 높을수록 크고 낮게, 떼 소리에 밀리지 않게만.
 ## 대장의 큰 한 방(BigHit)은 떼 소리도 잠깐 낮춘다. 값은 TellShowData.
 
+## 정예·대장 예고음을 마지막으로 낸 때 (실제 초): 심장 소리가 비켜 준다.
+static var last_tell := -INF
+
 enum Rank { TROOP, ELITE, BOSS }
 
 
@@ -14,6 +17,11 @@ static func rank(e: Enemy) -> Rank:
 		CommanderMoves.Tier.NONE:
 			return Rank.TROOP
 	return Rank.ELITE
+
+
+## 지금 중요한 소리(정예·대장 예고, 필살·크게 맞음 같은 큰 순간)가 나는 중인가.
+static func speaking(within: float) -> bool:
+	return Time.get_ticks_msec() / 1000.0 - last_tell < within or SfxFocus.left > 0.0
 
 
 ## 치는 순간: 졸병은 예전 그대로 (대형은 한 묶음 소리), 정예·대장의 칼과 내려침은 떼 위로.
@@ -38,6 +46,7 @@ static func play(e: Enemy, kind: StringName) -> void:
 		fb.play(kind, 0.06)
 		return
 	var boss := r == Rank.BOSS
+	last_tell = Time.get_ticks_msec() / 1000.0
 	FeedbackAudio.play(fb, kind, 0.06, d.boss_pitch if boss else d.elite_pitch, 0.0, d.boss_db if boss else d.elite_db, true)
 	if boss:
 		var fx := e.data.attack_fx

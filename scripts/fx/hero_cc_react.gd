@@ -26,7 +26,7 @@ var _k := 1.0  # 움찔 곱 (안 밀림 영웅)
 var _posed := false  # 3D 몸짓을 걸어 둔 동안
 var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 그쪽으로 기운 채
 var _net_a := 0.0
-var _was_rooted := false
+var _was_bound := false
 var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 
@@ -78,19 +78,25 @@ func _process(delta: float) -> void:
 			_net_a = 0.0
 			queue_redraw()
 		return
+	_unbind_sound(g)
 	if g.taken != _seen:
 		_seen = g.taken
 		if not _flung:
 			_start(g)
 	_tick_lean(delta)
 	var want := 1.0 if g.rooted() else 0.0
-	if want < 1.0 and _was_rooted:
-		SoundSlots.play_key(SoundSlots.UNBIND)
-	_was_rooted = want > 0.0
 	var a := move_toward(_net_a, want, delta / NET_FADE) if want < _net_a else want
 	if a != _net_a or a > 0.0:
 		_net_a = a
 		queue_redraw()
+
+
+## 쇠사슬·밧줄·방패에서 풀려난 순간 한 번 (묶기가 끝나거나 줄이 끊김).
+func _unbind_sound(g: CcGuard) -> void:
+	var bound := g.chained and (g.rooted() or BossDebuff.held(player))
+	if _was_bound and not bound and not player.is_dead():
+		SoundSlots.play_key(SoundSlots.UNBIND)
+	_was_bound = bound
 
 
 ## 걸린 순간: 끌리는 쪽으로 기울고 (끌림 없으면 보는 쪽 반대 = 뒤로 젖힘) 둔탁한 소리.
@@ -108,7 +114,7 @@ func _start(g: CcGuard) -> void:
 	_dir = dir
 	_drag = g.pulling()  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
-		if SoundSlots.filled(SoundSlots.BIND):
+		if g.chained and SoundSlots.filled(SoundSlots.BIND):
 			Feedback.instance.play(SoundSlots.BIND, 0.08)
 		else:
 			Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)

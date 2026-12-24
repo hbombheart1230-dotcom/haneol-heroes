@@ -45,6 +45,8 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	var crowd := bank != null and not key and bank.crowd.has(kind)
 	if crowd and min_gap > 0.0:
 		min_gap = maxf(min_gap, f._rng.randf_range(bank.crowd_gap.x, bank.crowd_gap.y))
+	if bank != null and not key:
+		min_gap = maxf(min_gap, float(bank.hard_gap.get(kind, 0.0)))
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
 		return null
 	var now := Time.get_ticks_msec() / 1000.0
@@ -69,6 +71,10 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 		p.stream = bank.pick(kind, f._rng)
 		p.volume_db = f.sfx_volume_db + bank.db(kind) + bank.picked_trim(kind)
 		p.pitch_scale = bank.pitch_of(kind, f._rng)
+		var vary: Vector2 = bank.vary.get(kind, Vector2.ZERO)
+		if vary != Vector2.ZERO:
+			p.pitch_scale *= VfxRng.range_f(1.0 - vary.x, 1.0 + vary.x)
+			p.volume_db += VfxRng.range_f(-vary.y, vary.y)
 		if crowd:
 			_spread(p, bank, f._voices.stacked(kind, now, bank.stack_time))
 	else:

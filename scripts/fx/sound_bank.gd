@@ -47,6 +47,11 @@ extends Resource
 @export var stack_pitch: float = 0.07
 @export var stack_db: float = 1.5
 
+## 자주 나는 소리를 더 흔든다: 종류 → Vector2(높낮이 ±몫, 크기 ±dB). pitch_range 위에 더.
+@export var vary: Dictionary = {}
+## 부른 쪽이 간격 0으로 불러도 지키는 간격 (초): 한 번의 기술이 같은 북을 두세 겹 내어 하나로 뭉치지 않게.
+@export var hard_gap: Dictionary = {}
+
 ## 지금 판 곡에 맞춘 국악 옮김 (반음, RunMusic.cue가 StageSong.gugak_semis로 정함).
 static var tune_semis: int = 0
 
