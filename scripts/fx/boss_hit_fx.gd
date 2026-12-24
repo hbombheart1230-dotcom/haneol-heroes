@@ -210,8 +210,8 @@ func _ready() -> void:
 		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky, "cool": d.cool}))
 	if d.chips:
-		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
-			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool})
+		_chips = GwStormLayer.make(self, BossHitMesh.chips(d.chip_soft > 0.0), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool, "soft": d.chip_soft})
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"gold": p.core, "deep": p.body})
 		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill, "span": d.peak_time}))

@@ -213,6 +213,14 @@ func test_drawn_rains_use_the_new_hit() -> void:
 		assert_int(a.kind).override_failure_message(p).is_equal(EnemyAttackData.Kind.SLAM)
 
 
+## 젖은 진흙 조각은 돌과 다른 그물 (둥근 테)이고, 기본은 돌이다.
+func test_soft_chips_use_their_own_mesh() -> void:
+	assert_float(BossHitData.new().chip_soft).is_equal(0.0)
+	assert_object(BossHitMesh.chips(true)).is_not_same(BossHitMesh.chips())
+	assert_object(BossHitMesh.chips(true)).is_same(BossHitMesh.chips(true))
+	assert_object(_node(load("res://data/vfx/hit/oidang_land.tres") as BossHitData)._chips.multimesh.mesh).is_same(BossHitMesh.chips(true))
+
+
 ## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.3초 안에 사라진다.
 func test_peak_is_one_short_beat() -> void:
 	var d := load("res://data/vfx/hit/floor_wood.tres") as BossHitData
