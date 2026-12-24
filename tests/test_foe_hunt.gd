@@ -94,11 +94,14 @@ func test_call_only_skills_are_not_drawn() -> void:
 		for seed_ in 12:
 			for s in BossDraw.pick(pool, 4, seed_, BossDraw.base_attacks(e)):
 				assert_bool(FoeHuntOnly.call_only(s)).override_failure_message(String(e.id)).is_false()
-		if pool.skills.size() > calls.size():  # 다른 기술이 있는 더미는 사냥에서도 뽑힌다
-			var got := 0
-			for seed_ in 12:
-				got += BossDraw.pick(pool, 2, seed_, BossDraw.base_attacks(e)).size()
-			assert_int(got).override_failure_message("%s: 뽑을 기술이 남아야" % e.id).is_greater(0)
+		var got := 0  # 부르기 자리에는 다른 기술: 사냥이 아닐 때 뽑히던 진짜 기술 수보다 줄지 않는다
+		var plain := 0
+		for seed_ in 12:
+			got += BossDraw.pick(pool, 2, seed_, BossDraw.base_attacks(e)).size()
+			FoeHunt._active = false
+			plain += BossDraw.pick(pool, 2, seed_, BossDraw.base_attacks(e)).filter(func(x: EnemyAttackData) -> bool: return not FoeHuntOnly.call_only(x)).size()
+			FoeHunt._active = true
+		assert_int(got).override_failure_message("%s: 진짜 기술이 줄면 안 됨" % e.id).is_greater_equal(plain)
 		FoeHunt._active = false
 	assert_int(seen).is_greater(3)
 
