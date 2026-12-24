@@ -77,7 +77,7 @@ func _pulse() -> int:
 				hits += 1
 	if left > skill.hold_pulse * 0.5:
 		if _seam():
-			_seam().pulse(pts, skill.line_width + skill.line_edge_px * 2.0)
+			_seam().pulse(pts, skill.line_width + skill.line_edge_px * 2.0, 1.0 - float(pulses) / maxf(total, 1.0))
 		else:
 			_draw_lines(skill.hold_pulse + 0.1, 1.0)
 			_twinkle()

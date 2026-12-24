@@ -5,8 +5,8 @@ extends Node2D
 ## 겹마다 그리기 한 번 (GwStormLayer): 맞는 폭의 빛 · 갈라진 길 · 별 자리 빛. 판정은 읽기만, 난수는 VfxRng.
 
 const NAME := ^"ConstellationSeam"
-const LINE_PX := 9.0  ## 갈라진 틈의 반 굵기 (넓게 패 0장)
-const COLORS := {"gold": Color(1.0, 0.88, 0.5), "deep": Color(0.95, 0.68, 0.26), "hot": Color(1.0, 0.98, 0.88), "ink": Color(0.12, 0.09, 0.06), "core": 1.0}
+const LINE_PX := 5.5  ## 갈라진 틈의 반 굵기 (넓게 패 0장)
+const COLORS := {"gold": Color(1.0, 0.84, 0.42), "deep": Color(0.85, 0.52, 0.16), "hot": Color(1.0, 0.95, 0.76), "ink": Color(0.12, 0.09, 0.06), "core": 0.35}
 
 var _now := 0.0
 var _band: GwStormLayer
@@ -47,20 +47,20 @@ func open(pts: PackedVector2Array, width: float, thick: float, life: float) -> v
 		_xf.append(Transform2D(d, d.orthogonal() * (1.0 if VfxRng.f() < 0.5 else -1.0), pts[i - 1]))
 		_set.append(VfxRng.range_i(0, int(GwStormMesh.SETS[&"trail"]) - 1))
 		_cracks.put(_xf[-1], _now, 0.0, _set[-1], 1.0, life, life)
-	pulse(pts, width)
+	pulse(pts, width, 1.0)
 
 
-## 고동 한 번: 같은 틈이 다시 달아오르고, 맞는 폭과 별 자리에 빛이 번쩍.
-func pulse(pts: PackedVector2Array, width: float) -> void:
+## 고동 한 번: 같은 틈이 가늘게 다시 달아오르고, 맞는 폭과 별 자리에 빛이 번쩍. k = 세기 (처음 1 → 끝 0: 고동마다 약해져 식어 가는 것이 보인다).
+func pulse(pts: PackedVector2Array, width: float, k: float) -> void:
 	for i in _xf.size():
-		_cracks.put(_xf[i], _now, 0.08, _set[i], 1.0, 0.55, 0.55)
+		_cracks.put(_xf[i], _now, 0.03, _set[i], 0.0, 0.34, 0.34)
 	for i in range(1, pts.size()):
 		var d := pts[i] - pts[i - 1]
 		if d.length() < 8.0:
 			continue
 		var n := d.normalized()
-		_band.put(Transform2D(d * 0.5 + n * width * 0.4, n.orthogonal() * width * 0.62, (pts[i] + pts[i - 1]) * 0.5), _now, 0.0, 0, 2.0, 0.42, 0.42)
-		_stars.put(Transform2D(Vector2(width * 0.5, 0.0), Vector2(0.0, width * 0.5), pts[i]), _now, 0.0, 0, 2.0, 0.5, 0.5)
+		_band.put(Transform2D(d * 0.5 + n * width * 0.3, n.orthogonal() * width * 0.55 * lerpf(0.6, 1.0, k), (pts[i] + pts[i - 1]) * 0.5), _now, 0.0, 0, 2.0, lerpf(0.16, 0.3, k), 0.3)
+		_stars.put(Transform2D(Vector2(width * 0.4, 0.0), Vector2(0.0, width * 0.4), pts[i]), _now, 0.0, 0, 2.0, lerpf(0.2, 0.4, k), 0.4)
 
 
 func _process(delta: float) -> void:
