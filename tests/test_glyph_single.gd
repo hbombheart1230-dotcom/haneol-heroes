@@ -1,11 +1,9 @@
 extends GdUnitTestSuite
 ## 정음진은 겹치지 않는다 (사용자 12-24 "걸린 애 이중으로 안 걸리게 해"): GlyphSingle.
-## 재기 줄 [sj-single]: 1초에 맞는 수·피해, single 끔(전)/켬(후).
 
 const SEJONG := preload("res://data/heroes/sejong.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
-const Lib := preload("res://tests/hero_balance_lib.gd")
 const DT := 1.0 / 60.0
 
 var enemies: Array = []
@@ -192,41 +190,21 @@ func test_double_ring_card_picked_later_makes_both() -> void:
 	assert_int(_rings().size()).is_equal(2)
 
 
-## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 여섯.
-func test_measure(timeout := 1200000) -> void:
-	for target: String in ["big", "crowd", "spread"]:
-		for n: int in [0, 6, 12]:  # 13 = 12장에서 두 겹 고리만 뺌
-			for kind: String in ["before", "after", "after_pair"]:
-				var row := Lib.Builds.row("sejong", "letter", mini(n, 12))
-				if n == 13:
-					row["stacks"].erase("major_double")
-				var hits := [0]
-				var tap := 0.0
-				var all := 0.0
-				for sd: int in [11, 12, 13, 14, 15, 16]:
-					var rig = await Lib.make(self, "sejong", row, sd, 0.2)
-					var tap_sk := rig.caster.kit.tap as JeongeumSkill
-					tap_sk.single = kind != "before"
-					tap_sk.pair_free = kind == "after_pair"  # 두 겹 고리의 짝끼리는 따로
-					var f := func(c: Node) -> void:
-						if c is OrbitGlyphs:
-							c.tree_exiting.connect(func() -> void: hits[0] += c.hits)
-					child_entered_tree.connect(f)
-					match target:
-						"big":
-							rig.dummy()
-							rig.run(30.0)
-						"crowd":
-							rig.pack()
-							rig.run(30.0, rig.refill_pack)
-						"spread":
-							Lib.spread_pack(rig)
-							rig.run(30.0, func() -> void: Lib.spread_refill(rig))
-					all += float(rig.total()) / 30.0
-					for src: String in rig.tally:
-						if src.contains("jeongeum"):
-							tap += float(rig.tally[src]) / 30.0
-					rig.teardown()
-					child_entered_tree.disconnect(f)
-				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 180.0, tap / 6.0, all / 6.0])
-	assert_bool(true).is_true()
+## 두 겹 고리 패 (메인 12-24): 한 번 쓴 안팎 두 고리는 서로 예외, 가운데 적은 그래도 한 번만.
+func test_double_ring_card_still_pays() -> void:
+	assert_bool((SEJONG.kit.tap as JeongeumSkill).single and (SEJONG.kit.tap as JeongeumSkill).pair_free).is_true()
+	var lost := {}
+	for free: bool in [false, true]:
+		enemies = []
+		var s := _skill()
+		s.outer_radius = 190.0
+		s.pair_free = free
+		var core := _enemy(Vector2(300, 0))
+		s.cast(_ctx(Vector2.ZERO, s), 0.0)
+		var mid := _enemy(Vector2(300, 150))
+		_run(2.0)
+		lost[free] = [core.health.max - core.health.current, mid.health.max - mid.health.current]
+		for o in _rings():
+			o.shatter()
+	assert_int(lost[true][1]).is_greater(lost[false][1])
+	assert_int(lost[true][0]).is_equal(lost[false][0])
