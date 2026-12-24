@@ -181,8 +181,8 @@ func _draw() -> void:
 		Kind.PAIR:  # 마주 기댄 두 획: 둘이 한패
 			for side: float in [-1.0, 1.0]:
 				var at := Vector2(side * px * 0.2, 0)
-				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.ink, 1.45)
-				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.pair_color)
+				b.stroke(at, Vector2(px * 0.95, px * 0.34), -PI * 0.5 + side * 0.42, d.ink, 1.75)
+				b.stroke(at, Vector2(px * 0.95, px * 0.34), -PI * 0.5 + side * 0.42, d.pair_color)
 		_:
 			b.stroke(Vector2.ZERO, Vector2(px, px) * (1.15 if _kind == Kind.BUGS else 1.0), 0.0, Color.WHITE)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array(range(b.pts.size())), b.pts, b.cols, b.uvs,
@@ -191,12 +191,15 @@ func _draw() -> void:
 
 ## 막힘 방패를 금을 따라 두 쪽으로: 왼쪽은 그대로 기울고 오른쪽은 벌어지며 처진다.
 func _cracked(b: Quads, px: float, d: HeadMarkData) -> void:
-	for side: float in [-1.0, 1.0]:
+	for n in 4:  # 먹 테 두 쪽 → 금빛 두 쪽 (모래 바닥에 묻히지 않게)
+		var side := -1.0 if n % 2 == 0 else 1.0
+		var fat := 1.2 if n < 2 else 1.0
+		var col := d.ink if n < 2 else d.hurt_color
 		var rim := 0.0 if side < 0.0 else 1.0
 		var move := Transform2D(side * 0.1, Vector2(side * d.hurt_gap, 0.04 if side > 0.0 else -0.01) * px)
 		for i in CRACK.size() - 1:
 			var q: Array[Vector2] = [Vector2(rim, CRACK[i].y), CRACK[i], CRACK[i + 1], Vector2(rim, CRACK[i + 1].y)]
-			b.quad(q, q.map(func(u: Vector2) -> Vector2: return move * ((u - Vector2(0.5, 0.5)) * px)), d.hurt_color)
+			b.quad(q, q.map(func(u: Vector2) -> Vector2: return move * ((u - Vector2(0.5, 0.5)) * px * fat)), col)
 
 
 ## 네모 묶음 하나 = 그리기 하나.
