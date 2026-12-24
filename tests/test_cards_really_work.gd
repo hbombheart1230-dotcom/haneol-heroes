@@ -125,7 +125,7 @@ func _dead(hero: String) -> Array:
 			for k in ([u.max_stacks] if THIN.has(id) else [1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
 				var same := 0
 				var times := int(TIMES.get(id, 1))
-				var before := 0 if THIN.has(id) else k - 1
+				var before: int = 0 if THIN.has(id) else k - 1
 				for lead: bool in [true, false]:  # 중장이 끼어 있을 때, 졸병뿐일 때
 					var was: Array = await _use(hero, slot, stage, id, before, lead, times) if before > 0 or times > 1 else await _bare(hero, slot, stage, lead)  # 마지막 장도 앞 장보다 달라야 한다
 					var now: Array = await _use(hero, slot, stage, id, k, lead, times)
