@@ -18,6 +18,16 @@ extends Resource
 @export var hit_cooldown: float = 2.0
 ## 사본 먹빛 (영웅 그림을 이 색으로 물들임 — 빨강은 예고 전용이라 먹만).
 @export var color: Color = Color(0.05, 0.04, 0.07, 0.62)
+@export_group("치켜듦")
+## 되풀이 내닫기로 치기 이만큼(초) 전에 사본이 치켜들며 밝아지고 예고 소리가 난다 (12-25: 소리·번쩍임·바닥이 하나도 없던 공격). 0 = 끔.
+@export var cue_lead: float = 0.35
+## 치켜든 키 (배율)와 마지막 순간의 빛 (한지빛 — 빨강 아님).
+@export var cue_rise: float = 1.22
+@export var cue_color: Color = Color(1.0, 0.95, 0.82, 0.95)
+## 예고 소리는 영웅이 칠 자리에서 이만큼(px) 안에 있을 때만 (내닫을 때마다 울리지 않게).
+@export var cue_sound_px: float = 150.0
+
+@export_group("")
 ## 되풀이 평타·내닫기의 먹 획 (Feedback.vfx_stroke): 길이(평타)·굵기·남는 시간.
 @export var stroke_px: float = 90.0
 @export var stroke_width: float = 12.0

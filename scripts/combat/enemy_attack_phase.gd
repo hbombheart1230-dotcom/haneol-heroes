@@ -27,7 +27,7 @@ static func gates_open(a: EnemyAttack, self_pos: Vector2) -> bool:
 static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	if a.state != EnemyAttack.State.READY or player == null or TellUnderUi.banner_holding() or SetPieceHush.holding() or not EnemyLeap.can_start(a.data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
 		return false
-	if a.is_shoot() and a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
+	if a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격·이어치기·맞춰 덤비기 모두 여기를 지난다
 		return false
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := a.aim_dir if a._chained and a.data.chain_turn_max_deg > 0.0 and not a.last_charge_clipped else Vector2.ZERO

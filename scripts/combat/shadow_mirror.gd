@@ -21,6 +21,9 @@ var _snaps: Array = []
 ## 되풀이할 일 [시각, Ev, 자리, 쪽, 시작 자리].
 var _events: Array = []
 var _shown: Array = []
+## 치켜듦 0~1 (0 = 아님)과 지금까지 낸 예고 소리 수.
+var _cue := 0.0
+var cues := 0
 ## 구운 칸 동작 시각 (3D 영웅: 화면 판은 칸이 하나라 동작이 바뀐 뒤 흐른 시간으로 칸을 고른다).
 var _anim := ""
 var _anim_t := 0.0
@@ -53,12 +56,38 @@ func _physics_process(delta: float) -> void:
 	var at := _t - data.delay
 	while not _events.is_empty() and float(_events[0][0]) <= at:
 		_replay(_events.pop_front())
+	_raise(at)
 	_shown = []
 	while _snaps.size() > 1 and float(_snaps[1][0]) <= at:
 		_snaps.pop_front()
 	if not _snaps.is_empty() and float(_snaps[0][0]) <= at:
 		_shown = _snaps[0]
 	queue_redraw()
+
+
+## 치켜듦 (12-25): 곧 칠 내닫기가 cue_lead초 안이면 사본이 치켜들고, 처음 그 순간 정예의 예고 소리. 갓 맞아 이번엔 안 다치면 없음.
+func _raise(at: float) -> void:
+	_cue = 0.0
+	for ev: Array in _events:
+		var left := float(ev[0]) - at
+		if left >= data.cue_lead:
+			return
+		if (int(ev[1]) != Ev.DASH and not data.swing_hits) or _cd > left:
+			continue
+		_cue = maxf(1.0 - left / data.cue_lead, 0.001)
+		if ev.size() < 6:  # 내닫기 하나에 한 번
+			ev.append(true)
+			if hits(ev[2], player.global_position, data.cue_sound_px):
+				cues += 1
+				TellSound.play(enemy, cue_sfx(enemy.difficulty_mode))
+		return
+
+
+## 그 난이도의 내려찍기 예고 소리 (지옥은 종류별 소리).
+static func cue_sfx(mode: int) -> StringName:
+	var ts := TellShowData.get_default()
+	var slam := int(EnemyAttackData.Kind.SLAM)
+	return StringName(ts.kind_sfx.get(slam, &"")) if ts.no_floor(mode) else (Enemy.ai_data().attack_sfx[slam][0] as StringName)
 
 
 ## 그 판 영웅에 한 번 잇는다 (나온 뒤 과녁이 정해지면).
@@ -198,5 +227,12 @@ func _draw() -> void:
 	if _shown.is_empty() or _shown[2] == null:
 		return
 	draw_set_transform_matrix(get_global_transform().affine_inverse() * (_shown[1] as Transform2D))  # 전장 좌표 → 이 노드
-	draw_texture_rect(_shown[2], _shown[3], false, data.color)
+	var r: Rect2 = _shown[3]
+	if _cue > 0.0:  # 발은 제자리, 키만 위로 (치켜듦) + 끝으로 갈수록 한지빛으로
+		var up := r.size.y * (lerpf(1.0, data.cue_rise, sqrt(_cue)) - 1.0)
+		r = Rect2(r.position - Vector2(0.0, up), r.size + Vector2(0.0, up))
+		for i in 2:  # 두 번 겹쳐 밝게
+			draw_texture_rect(_shown[2], r, false, data.color.lerp(data.cue_color * Color(3.0, 3.0, 3.0, 1.0), _cue * _cue))
+	else:
+		draw_texture_rect(_shown[2], r, false, data.color)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
