@@ -104,6 +104,7 @@ func test_pose_only_where_the_floor_is_hidden() -> void:
 	assert_float(BotPose.known(0.2, 0)).is_equal(0.0)
 	assert_float(BotPose.known(0.2, 8)).is_greater(BotPose.known(0.2, 2))
 	assert_str(BotHands.base_of("v15persona7")).is_equal("persona7")
+	assert_str(BotHands.base_of("v16persona7")).is_equal("persona7")
 	assert_float(BotPersona.axis_of(20, "pose_react", BotPose.AXES["pose_react"])).is_less(BotPersona.axis_of(21, "pose_react", BotPose.AXES["pose_react"]))
 
 
@@ -204,3 +205,28 @@ func test_missed_tell_is_mended_by_the_flash_only() -> void:
 	var plain := {"missed": true, "notice": 5.0}
 	BotCue.tick(e, e.attack, plain, 9.0)
 	assert_bool(plain["missed"]).is_true()
+
+
+func test_bot16_dashes_in_only_from_beyond_its_stand() -> void:
+	var base := Vector2(130, 320)
+	assert_vector(BotHands.dash_window(false, base, 280.0)).is_equal(base)  # 봇 15까지: 세종도 130px부터
+	assert_vector(BotHands.dash_window(true, base, 280.0)).is_equal(Vector2(280, 470))
+	for want: float in [90.0, 110.0]:  # 순신·광개토: 봇 15와 같다
+		assert_vector(BotHands.dash_window(true, base, want)).is_equal(base)
+
+
+func test_panel_is_the_balanced_eight() -> void:
+	assert_str(BotHands.hand_of("v16panel", 11, 3)).is_equal("v16persona0")
+	assert_str(BotHands.hand_of("v16panel", 11 + 7 * 3 * 7, 3)).is_equal("v16persona23")
+	assert_str(BotHands.hand_of("v16panel", 11 + 7 * 3 * 8, 3)).is_equal("")
+	var atk := {"spam": 0, "full": 0, "off": 0}
+	var g := 0.0
+	var deaf := 0
+	for i in BotPersona.PANEL:
+		atk[BotPersona.sample(i)["dash_atk"]] += 1
+		g += BotPersona.factors(i).x / BotPersona.PANEL.size()
+		deaf += 0 if BotCue.ears(i) else 1
+	assert_int(BotPersona.PANEL.size()).is_equal(8)
+	assert_dict(atk).is_equal({"spam": 3, "full": 3, "off": 2})  # 한 버릇으로 몰리지 않게
+	assert_float(absf(g)).is_less(0.3)
+	assert_int(deaf).is_equal(2)

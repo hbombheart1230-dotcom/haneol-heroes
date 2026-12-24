@@ -12,12 +12,15 @@ extends RefCounted
 const HIT_PROPS := [&"damage", &"last_bonus_damage", &"beats", &"hit_count", &"cuts", &"extra_cuts", &"extra_waves",
 	&"radial_blades", &"finish_blades", &"counter_follow_ratio", &"follow_after_ratio", &"recut_time", &"path_time", &"leave_path_time"]
 const RATE_PROPS := [&"melee_interval", &"ranged_interval", &"full_charge_time", &"cooldown"]
+## many = 12-25 메인 30: 눈에 보이는 '몇 번 더' 먼저 (2점), 넓이 (1점), 그 밖 0. 기준 표(damage)는 그대로 둔다 (지금까지의 봇 숫자와 이어짐).
+const COUNT_PROPS := [&"bites", &"count", &"max_alive", &"hit_count", &"beats", &"cuts", &"extra_cuts", &"extra_waves", &"radial_blades",
+	&"finish_blades", &"spill_bites", &"echo_ratio"]
 const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
 
 ## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:
 	var m := BotHands.s("cards") if BotHands.ON else OS.get_environment("HH_BOT_CARDS")
-	return m if m in ["damage", "random", "branch"] else "first"
+	return m if m in ["damage", "random", "branch", "many"] else "first"
 
 
 ## HH_BUILD=<갈래 id> (다른 세션의 tests/build_pick.gd BuildPick과 같은 규칙, 12-22): 내놓은 패에 그 갈래가 있으면 그 장이 먼저.
@@ -74,12 +77,12 @@ static func choose(choices: Array, how: String, serial: int) -> int:
 	if how == "branch":  # 봇 12: 한 갈래로 모으는 손 — 지금까지 가장 많이 고른 갈래가 나오면 그 장, 없으면 무작위
 		var bi := branch_index(choices, top_branch())
 		return bi if bi >= 0 else choose(choices, "random", serial)
-	if how != "damage":
+	if how != "damage" and how != "many":
 		return 0
 	var best := 0
 	var best_s := -1
 	for i in choices.size():
-		var s := score(choices[i])
+		var s := score(choices[i], how == "many")
 		if s > best_s:
 			best = i
 			best_s = s
@@ -107,10 +110,10 @@ static func top_branch() -> StringName:
 	return best
 
 
-static func score(u: Resource) -> int:
+static func score(u: Resource, many: bool = false) -> int:
 	var best := 0
 	for md in (u.get("mods") if u.get("mods") != null else []):
-		best = maxi(best, mod_score(md))
+		best = maxi(best, many_score(md) if many else mod_score(md))
 	return best
 
 
@@ -124,5 +127,18 @@ static func mod_score(md: Resource) -> int:
 	if prop in RATE_PROPS and down:
 		return 2
 	if prop in AREA_PROPS and up:
+		return 1
+	return 0
+
+
+## 순수: '몇 번 더' 패 점수 (많이 2 · 넓게 1 · 그 밖 0). 늘리는 쪽일 때만.
+static func many_score(md: Resource) -> int:
+	var prop := StringName(md.get("property"))
+	var base := 1.0 if int(md.get("op")) == StatMod.Op.MUL else 0.0
+	if float(md.get("value")) <= base:
+		return 0
+	if prop in COUNT_PROPS:
+		return 2
+	if prop in AREA_PROPS:
 		return 1
 	return 0

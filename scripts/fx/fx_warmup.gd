@@ -138,6 +138,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.SWALLOW and not found["flow"].has(FrogTongue.SHADER):  # 오이당 혀 (30)
+		found["flow"].append(FrogTongue.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY and not found["flow"].has(HoneyStrands.SHADER):  # 꿀 줄기 (29)
 		found["flow"].append(HoneyStrands.SHADER)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)

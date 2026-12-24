@@ -450,8 +450,8 @@ msgid "파도격 · 연파"
 msgstr "Tide Strike · Rolling Waves"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "연타 +1회"
-msgstr "Combo +1 hit"
+msgid "연타 +1회\n지나간 길을 곧 한 번 더 울린다"
+msgstr "Combo +1 hit\nYour wake echoes once more"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "파도격 · 긴 물길"
