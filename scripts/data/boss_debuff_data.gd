@@ -125,6 +125,11 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var press_shape: Vector2 = Vector2(0.2, 0.3)
 @export var spring_shape: Vector2 = Vector2(0.1, 0.17)
 @export var bump_px: float = 74.0
+## 배가 영웅에게 닿을 때까지 들이받는 가장 먼 거리(px) · 몸 반지름의 몇 배 앞에서 닿나 · 배 부푼 정도 (꽉 눌렸을 때, 치는 순간) · 닿은 곳 김이 남는 초.
+@export var bump_max: float = 250.0
+@export var belly_reach: float = 0.75
+@export var belly: Vector2 = Vector2(0.6, 1.0)
+@export var steam_time: float = 0.42
 @export var spring_time: float = 0.8
 @export var dust_time: float = 0.55
 @export_group("독풀 (GRASS)")

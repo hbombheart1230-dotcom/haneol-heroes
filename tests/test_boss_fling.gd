@@ -129,3 +129,30 @@ func test_the_body_presses_three_times_holds_and_springs() -> void:
 		was = v
 	assert_int(turns).is_greater_equal(3)  # 두 번 출렁
 	assert_float(BossFlingView.shape(-1.0, d).y).is_less(0.75)
+
+
+## 배 (29): 예고 동안 눌린 만큼 불룩해지고, 치는 순간이 가장 크고, 끝나면 제 크기. 틈 없이 이어진다.
+func test_the_belly_swells_then_thrusts_and_goes_back() -> void:
+	var d := BossDebuffData.new()
+	assert_float(BossFlingView.belly(0.0, 1.2, -1.0, d)).is_equal_approx(0.0, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, -1.0, d)).is_equal_approx(d.belly.x, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, 0.0, d)).is_equal_approx(d.belly.x, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, 0.08, d)).is_equal_approx(d.belly.y, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, d.spring_time, d)).is_equal_approx(0.0, 0.01)
+	var was := d.belly.x
+	for i in 60:
+		var v := BossFlingView.belly(1.0, 1.2, i / 60.0, d)
+		assert_float(absf(v - was)).is_less(0.25)
+		was = v
+
+
+## 바람 줄은 지나온 길만 남기고, 내려서면 다 걷힌다.
+func test_the_wind_follows_the_flight_and_fades() -> void:
+	var w := FlingWind.new()
+	for i in 40:
+		w.follow(Vector2(i * 10.0, 0))
+	assert_int(w.path.size()).is_equal(FlingWind.KEEP)
+	assert_float(w.path[w.path.size() - 1].x).is_equal(390.0)
+	for i in 40:
+		w.fade()
+	assert_int(w.path.size()).is_equal(0)
