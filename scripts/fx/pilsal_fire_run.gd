@@ -61,7 +61,7 @@ static func _blow(e: Enemy, d: PilsalAnswerData) -> void:
 		fuse.set_off()
 	at = on_screen(at, BossPilsalAnswer.view_rect())
 	PilsalKegBlast.play_art(e.get_parent(), at, d.blast_art, d.blast_px * 1.9, 0.75, 0.9)
-	if Feedback.instance:
+	if Feedback.instance and not SoundSlots.play_key(SoundSlots.BLAST, 0.9):
 		Feedback.instance.play_db(&"boom_low", 4.0, 0.9)  # 예전 이름 e_explode는 묶음에 없어 소리가 안 났다
 		Feedback.instance.play(&"e_gun", 0.0, 0.55)
 	GameTime.stop(e.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_fire")

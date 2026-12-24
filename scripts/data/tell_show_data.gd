@@ -43,6 +43,9 @@ enum Mode { NOW, NONE, SHORT, LATE }
 @export var elite_pitch: float = 0.92
 @export var boss_db: float = 13.0
 @export var boss_pitch: float = 0.82
+## 대장 원소 이름 (BossElementSet.element) → 예고음 위에 얇게 얹을 소리 자리. 묶음에 그 소리가 없으면 안 난다 (지금은 비어 있음).
+@export var element_tell: Dictionary = {&"iron": &"tell_iron", &"fire": &"tell_fire", &"powder": &"tell_fire", &"typhoon": &"tell_water",
+	&"ice": &"tell_water", &"moss": &"tell_water", &"wind": &"tell_wind", &"leaves": &"tell_wind", &"snow": &"tell_wind", &"blizzard": &"tell_wind"}
 @export var elite_strike_db: float = 3.0
 @export var boss_strike_db: float = 6.0
 @export var boss_focus_db: float = 7.0

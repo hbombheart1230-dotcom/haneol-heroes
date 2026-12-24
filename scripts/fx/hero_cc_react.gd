@@ -26,6 +26,7 @@ var _k := 1.0  # 움찔 곱 (안 밀림 영웅)
 var _posed := false  # 3D 몸짓을 걸어 둔 동안
 var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 그쪽으로 기운 채
 var _net_a := 0.0
+var _was_rooted := false
 var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 
@@ -83,6 +84,9 @@ func _process(delta: float) -> void:
 			_start(g)
 	_tick_lean(delta)
 	var want := 1.0 if g.rooted() else 0.0
+	if want < 1.0 and _was_rooted:
+		SoundSlots.play_key(SoundSlots.UNBIND)
+	_was_rooted = want > 0.0
 	var a := move_toward(_net_a, want, delta / NET_FADE) if want < _net_a else want
 	if a != _net_a or a > 0.0:
 		_net_a = a
@@ -104,7 +108,10 @@ func _start(g: CcGuard) -> void:
 	_dir = dir
 	_drag = g.pulling()  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
+		if SoundSlots.filled(SoundSlots.BIND):
+			Feedback.instance.play(SoundSlots.BIND, 0.08)
+		else:
+			Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 
 
 ## 돌풍 시작: 바람 쪽(dir)으로 lean.x도 기울었다 lean.y초에 돌아온다 (소리 없음 — 돌풍 소리는 PilsalHindranceRun).

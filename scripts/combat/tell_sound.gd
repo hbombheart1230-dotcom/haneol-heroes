@@ -39,5 +39,10 @@ static func play(e: Enemy, kind: StringName) -> void:
 		return
 	var boss := r == Rank.BOSS
 	FeedbackAudio.play(fb, kind, 0.06, d.boss_pitch if boss else d.elite_pitch, 0.0, d.boss_db if boss else d.elite_db, true)
+	if boss:
+		var fx := e.data.attack_fx
+		var el := fx.element_set() if fx else null
+		if el:
+			SoundSlots.play_key(StringName(d.element_tell.get(el.element, &"")))
 	if boss and e.attack and BigHit.is_big(e.attack.data):
 		SfxFocus.hold(d.boss_focus_db, d.boss_focus_time)

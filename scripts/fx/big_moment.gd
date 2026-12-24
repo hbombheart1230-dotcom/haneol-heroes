@@ -17,7 +17,8 @@ static func fire(id: StringName) -> bool:
 	var fb := Feedback.instance
 	if fb == null or GameTime.clock.is_valid():
 		return bool(d.get("replace", false))
-	for s: Array in d.get("snd", []):
+	var slot := StringName(d.get("slot", &""))
+	for s: Array in [] if slot != &"" and SoundSlots.play_key(slot) else d.get("snd", []):
 		fb.play_db(StringName(s[0]), float(s[1]) if s.size() > 1 else 0.0, float(s[2]) if s.size() > 2 else 1.0)
 	var h: Array = d.get("hap", [])
 	if h.size() >= 2 and int(h[0]) > 0:
