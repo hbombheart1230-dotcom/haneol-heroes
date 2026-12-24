@@ -30,9 +30,16 @@ static func start(e: Enemy) -> PilsalMidCam:
 	return n
 
 
-## 순수: 카메라 자리 (영웅 기준) — 둘 사이 가운데로 k만큼 부드럽게.
+const HERO_TALL := 95.0
+const BOSS_TALL := 215.0
+const LOW := 34.0  ## 위쪽 글·체력 막대만큼 두 몸을 화면 아래로 (px)
+
+
+## 순수: 카메라 자리 (영웅 발 기준) — 두 몸(머리까지)을 담는 네모의 가운데로 k만큼 부드럽게 (12-24: 발만 보면 대장 머리가 글에 가렸다).
 static func at(hero: Vector2, boss_at: Vector2, k: float) -> Vector2:
-	return (boss_at - hero) * 0.5 * smoothstep(0.0, 1.0, k)
+	var top := minf(hero.y - HERO_TALL, boss_at.y - BOSS_TALL)
+	var low := maxf(hero.y, boss_at.y)
+	return (Vector2((hero.x + boss_at.x) * 0.5, (top + low) * 0.5 - LOW) - hero) * smoothstep(0.0, 1.0, k)
 
 
 func _process(delta: float) -> void:

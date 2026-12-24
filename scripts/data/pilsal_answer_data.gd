@@ -83,6 +83,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var lasso_at: float = 0.25
 @export var lasso_flight: float = 0.4
 @export var wrap_deg: float = 240.0
+@export var wrap_deg_by_mode: PackedFloat32Array = PackedFloat32Array()  ## 고른 난이도마다 (비면 wrap_deg)
 @export var wrap_min_px: float = 200.0
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
@@ -128,6 +129,10 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 func time_for(level: int, nth: int = 1) -> float:
 	var t := time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
 	return minf(time_again, t) if nth > 1 and time_again > 0.0 else t
+
+
+func wrap_deg_at(mode: int) -> float:
+	return wrap_deg_by_mode[clampi(mode, 0, wrap_deg_by_mode.size() - 1)] if wrap_deg_by_mode.size() > 0 else wrap_deg
 
 
 func vine_length(mode: int) -> float:
