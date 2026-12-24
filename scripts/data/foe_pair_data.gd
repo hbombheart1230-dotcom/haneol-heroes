@@ -28,8 +28,8 @@ extends Resource
 @export var break_text: String = "협공이 깨졌다"
 @export var text_px: int = 44
 @export var break_px: int = 56
-## 글이 이름표보다 얼마나 더 위에 뜨나 (px, 깨짐 글은 1.6배).
-@export var text_lift: float = 62.0
+## 글이 이름표보다 얼마나 더 위에 뜨나 (px).
+@export var text_lift: float = 34.0
 ## 짝 사이 먹 획: 평소 굵기 · 협공 중 굵기, 한지빛 바탕에 먹 속줄 (어두운 바닥·밝은 바닥 모두에서 읽히게).
 @export var link_px: float = 10.0
 @export var link_px_live: float = 22.0

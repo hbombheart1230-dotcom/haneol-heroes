@@ -72,7 +72,7 @@ func _initialize() -> void:
 	var next_clip := 0.0
 	var killed := false
 	t = 0.0
-	while t < (11.0 if clip else 16.0):
+	while t < 16.0:
 		await process_frame
 		_keep(p)
 		t += root.get_process_delta_time()
@@ -89,12 +89,12 @@ func _initialize() -> void:
 			if not clip and pairs.done == 0 and was != FoePairs.Step.REST:
 				shot_at = t + (0.3 if was == FoePairs.Step.CALL else 0.45)
 				shot_name = "pair_%d_%s.png" % [was, String(FoePairs.Step.keys()[was]).to_lower()]
-		if with_pair and not killed and pairs.done >= 1 and pairs.step == (FoePairs.Step.HERD if clip else FoePairs.Step.CALL):  # 둘째 협공 때 하나를 쓰러뜨린다
+		if with_pair and not killed and pairs.done >= 1 and pairs.step == FoePairs.Step.HERD:  # 둘째 협공 때 하나를 쓰러뜨린다
 			killed = true
 			pairs.waiter.health.kill()
 			print("[pair-shot] %.2fs waiter killed" % t)
 			if not clip:
-				shot_at = t + 0.35
+				shot_at = t + 0.45
 				shot_name = "pair_9_broken.png"
 		if not with_pair and not clip and shot_name == "" and t >= 4.0:
 			shot_at = t

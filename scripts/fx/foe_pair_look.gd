@@ -49,4 +49,4 @@ static func broke(p: FoePairs, who: Enemy) -> void:
 	var fx := _fx()
 	if fx == null or who == null or not is_instance_valid(who):
 		return
-	fx.add_label(above(who, p.data.text_lift * 1.6), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)
+	fx.add_label(above(who, p.data.text_lift), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)
