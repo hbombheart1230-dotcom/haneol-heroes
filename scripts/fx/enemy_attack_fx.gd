@@ -361,7 +361,7 @@ static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null, band_len: float = 0.0) -> void:
-	if m == null or BossHitFx.marked(m, pos, dir, band_len):
+	if m == null or BossHitFx.marked(m, pos, dir, band_len, source if is_instance_valid(source) else null):
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
 	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)

@@ -12,7 +12,7 @@ func _hits() -> Array[BossHitData]:
 	var out: Array[BossHitData] = []
 	for id: String in SETS:
 		for v: Variant in _fx(id).hits.values():
-			if v is BossHitData:
+			if v is BossHitData and not (v as BossHitData).surge:
 				out.append(v)
 	return out
 
@@ -125,3 +125,15 @@ func test_band_spots_stay_inside() -> void:
 	assert_object(tide.hit).is_not_null()
 	assert_bool(BossHitFx.marked(tide, Vector2.ZERO, Vector2.RIGHT, 0.0)).is_true()
 	assert_bool(BossHitFx.marked(BossMarkData.new(), Vector2.ZERO, Vector2.RIGHT, 100.0)).is_false()
+
+
+## 물마루: 물은 띠 안에만, 친 적 쪽에서 들어와 스스로 없어진다.
+func test_tide_comes_from_the_striker_and_leaves() -> void:
+	var d := load("res://data/vfx/hit/tide.tres") as BossHitData
+	assert_bool(d.surge).is_true()
+	var n := TideBandFx.make(d, 1500.0, 110.0)
+	add_child(n)
+	assert_vector(n.polygon[2]).is_equal(Vector2(750, 55))
+	for i in 60:
+		n._process(1.0 / 60.0)
+	assert_bool(n.is_queued_for_deletion()).is_true()

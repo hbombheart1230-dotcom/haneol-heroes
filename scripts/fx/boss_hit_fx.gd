@@ -50,13 +50,16 @@ static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float,
 
 
 ## 표시(BossMark)가 터질 때 표시에 걸린 맞는 순간 (BossMarkData.hit)을 그리고 true. 띠는 띠를 따라 차례로 솟는다.
-static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float) -> bool:
+static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float, source: Enemy = null) -> bool:
 	if m == null or m.hit == null:
 		return false
 	if m.shape != BossMarkData.Shape.BAND:
 		play(m.hit, at, m.radius)
 		return true
 	if band_len <= 1.0:  # 가려진 띠 (필살): 그리지 않는다
+		return true
+	if m.hit.surge:
+		TideBandFx.play(m.hit, at, dir, band_len, m.band_width, source.global_position if is_instance_valid(source) else at + Vector2.UP)
 		return true
 	var spots := along(at, dir, band_len, m.band_width)
 	for i in spots.size():

@@ -7,6 +7,8 @@ extends Resource
 @export var palette: FlowPaletteData
 ## 사는 초 (3.5 아래, GwStormLayer.WRAP).
 @export var life: float = 0.75
+## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
+@export var surge: bool = false
 @export_group("솟는 줄기 (물·진흙·눈·흙)")
 @export var jets: bool = true
 ## 솟는 높이 (판정 반지름의 몫), 나는 초, 줄기가 끄는 초, 굵기 (반지름의 몫).
