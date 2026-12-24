@@ -148,20 +148,21 @@ func test_english_descriptions_are_never_cut() -> void:
 						var pick: Array[UpgradeDef] = [u, u, u]
 						c.open(pick, entry[1], {u.id: have} if have > 0 else {})
 						var w := c.card_rect(0).size.x
-						var drawn := UpgradeCardLayout.rows(c, u, c.card_rect(0))
-						var n_desc := drawn.filter(func(it: Dictionary) -> bool: return it["role"] == UpgradeCardLayout.Role.DESC).size()
 						var tag := "%s %s 단계%d %s" % [h, u.id, have, vp]
 						# 값 줄이 있으면 설명은 안 그려지지만(실제 판), 값이 비는 때(0에서 켜지는 패 등)와 촬영(판 없음)엔 보이므로 늘 잰다.
 						var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 99)
 						if full.size() > UpgradeCardLayout.desc_lines():
 							cut.append("%s 설명 %d줄 (허용 %d): %s" % [tag, full.size(), UpgradeCardLayout.desc_lines(), Loc.t(u.description).replace("\n", " ")])
-						var n_hint := drawn.filter(func(it: Dictionary) -> bool: return it["role"] == UpgradeCardLayout.Role.HINT).size()
-						var want := 0
+						var too_many := 0  # 미리 보기 한 줄이 허용 줄 수보다 길면 잘린다
 						for hint in c.hints_of(u):
-							want += UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 99).size()
-						if want > n_hint:
-							cut.append("%s 미리 보기 %d줄 중 %d줄: %s" % [tag, want, n_hint, " | ".join(c.hints_of(u))])
+							too_many = maxi(too_many, UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 99).size())
+						if too_many > UpgradeCardLayout.hint_lines():
+							cut.append("%s 미리 보기 %d줄 (허용 %d): %s" % [tag, too_many, UpgradeCardLayout.hint_lines(), " | ".join(c.hints_of(u))])
 						bad.append_array(_problems(c, "en " + tag))
+						for i in 3:  # 패가 길어져도 화면 안에
+							var cr := c.card_rect(i)
+							if cr.position.y < 0.0 or cr.end.y > vp.y:
+								bad.append("%s 패 %d 화면 밖 %s" % [tag, i, cr])
 	Loc.apply(Loc.KO)
 	assert_array(Array(cut)).override_failure_message("영어 글이 잘림:\n" + "\n".join(cut)).is_empty()
 	assert_array(Array(bad)).is_empty()

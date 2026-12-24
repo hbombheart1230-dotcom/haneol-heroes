@@ -9,6 +9,11 @@ static func desc_lines() -> int:
 	return 4 if Loc.english else 3
 
 
+## 미리 보기 한 줄의 줄 수 상한: 한국어는 2줄 그대로, 영어는 말이 길어 4줄까지.
+static func hint_lines() -> int:
+	return 4 if Loc.english else 2
+
+
 enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL, HINT }
 
 ## 미리 보기 줄 색 (UpgradeCardHints): 값과 갈리게 옅은 옥색.
@@ -60,7 +65,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 			add.call(Role.VALUE, String(v["from"]), UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.row_gap)
 			add.call(Role.VALUE, "→ %s" % v["to"], UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.value_gap)
 	for hint in c.hints_of(u):  # 고르기 전 미리 보기 (12-08 카드 개편 '나')
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 2):
+		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, hint_lines()):
 			add.call(Role.HINT, line, UiStyle.BODY_FONT, c.value_label_px, HINT_COLOR, c.row_gap)
 	var lv := c.level_text(u)
 	if lv != "":
