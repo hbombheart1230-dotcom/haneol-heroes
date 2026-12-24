@@ -67,6 +67,7 @@ caption = "회피"
 hint = "바닥에 붉은 먹이 번지면 곧 칩니다
 번쩍이기 전에 내달려 빠져나가세요"
 event = &"evade"
+max_time = 25.0
 practice_enemy = ExtResource("3_practice")
 general = true
 
@@ -74,23 +75,24 @@ general = true
 script = ExtResource("2_step")
 caption = "반격"
 hint = "예고를 보고 내닫기로 피한 뒤
-곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
+곧바로 아무 데나 톡 치면 반격이 나갑니다"
 button_hint = "예고를 보고 내닫기로 피한 뒤
-곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
+곧바로 기술 단추를 누르면 반격이 나갑니다"
 event = &"skill_counter"
+max_time = 25.0
 practice_enemy = ExtResource("3_practice")
 banner_top = true
 min_show = 2.0
 done_hint = "번쩍! 이것이 반격입니다
-피한 뒤 바로 첫째 칸을 누르면 나갑니다"
+피한 뒤 바로 톡 치면 나갑니다"
 
 [sub_resource type="Resource" id="upgrade"]
 script = ExtResource("2_step")
 caption = "강화 고르기"
-hint = "경지가 오르면 패 한 장이 나옵니다
-셋 중 하나를 눌러 고르세요"
-wave_hint = "공력이 차면 경지가 오르고 패 한 장
-패는 물결 사이 숨 고르기에서 고른다"
+hint = "적을 물리치면 경지가 올라 패를 받습니다
+셋 중 마음에 드는 하나를 누르세요"
+wave_hint = "적을 물리치면 경지가 올라 패를 받습니다
+물결이 끝날 때 셋 중 하나를 고르세요"
 event = &"upgrade"
 enter_delay = 1.5
 general = true

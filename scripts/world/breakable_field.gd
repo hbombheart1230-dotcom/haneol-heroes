@@ -31,6 +31,9 @@ var _t: float = 0.0
 var _version: int = 0
 var _drawn: int = -1
 var _pace := RedrawPace.new()
+## 체력이 이 몫 아래인데 아직 부술 물건이 있으면 처음 안내를 한 번 부른다 (물건을 부순 적이 있으면 안 뜬다).
+const TIP_HP := 0.6
+var _told := false
 
 
 func _ready() -> void:
@@ -132,6 +135,10 @@ func tick(delta: float) -> void:
 	if data == null:
 		return
 	_t += delta
+	if not _told and not jars.is_empty() and player and player.health and player.health.current > 0 \
+			and player.health.current < player.health.max * TIP_HP:
+		_told = true
+		FirstTimeTip.notify(&"low_hp_thing")
 	for i in range(respawns.size() - 1, -1, -1):
 		respawns[i] -= delta
 		if respawns[i] <= 0.0:
@@ -180,6 +187,9 @@ func break_at(i: int) -> void:
 		fx.add_spark(p, Ink.PAPER)
 	if Feedback.instance:
 		Feedback.instance.play(&"hit")
+	if not _told:  # 스스로 부숴 봤다: 안내가 필요 없다
+		_told = true
+		FirstTimeTip.notify(&"thing_broken")
 	broken.emit(p, dropped)
 
 

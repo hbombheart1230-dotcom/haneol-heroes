@@ -47,6 +47,7 @@ func tapped(p: Player, time: float) -> Enemy:
 			e = null
 		else:
 			k.pick(e)
+			FirstTimeTip.notify(&"foe_picked")
 			_taps.clear()  # 고른 뒤엔 그 자리만 앞 자리 (다른 적으로 바로 또 옮길 수 있게)
 	_taps.append([_down, time])
 	if _taps.size() > 4:

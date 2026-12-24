@@ -353,6 +353,7 @@ func _draw() -> void:
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else low if not low.is_empty() \
+		else HeroUnlock.waiting_line(others) if HeroUnlock.waiting_line(others) != "" \
 		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - HINT_UP), hint, StageSelectRush.hint_px(hint, 20, room), Color(UiStyle.PAPER, 0.7), room, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():

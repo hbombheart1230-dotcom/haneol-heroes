@@ -103,6 +103,9 @@ func tick(delta: float) -> void:
 			if _offer_left <= 0.0:
 				_maybe_offer_practice()
 		run.elapse(delta)
+		var s := run.current()
+		if s and s.max_time > 0.0 and run.step_time >= s.max_time and not run.held():
+			run.pass_step()  # 오래 막혔다: 배우다 떠나지 않게 다음으로
 	sparring.tick(delta)
 
 

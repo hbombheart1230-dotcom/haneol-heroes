@@ -106,6 +106,40 @@ text = "왜구 삿갓 졸병 — 불 단지
 불 단지를 던져 바닥을 태웁니다"
 seconds = 5.0
 
+[sub_resource type="Resource" id="dash_empty"]
+script = ExtResource("2_tip")
+id = &"dash_empty"
+event = &"dash_empty"
+text = "왼쪽 아래 노란 칸만큼 내닫습니다
+다 쓰면 잠깐 뒤 다시 찹니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="low_hp_thing"]
+script = ExtResource("2_tip")
+id = &"low_hp_thing"
+event = &"low_hp_thing"
+text = "통·항아리·수박을 치면 부서집니다
+탕약이 나오면 다가가 마시세요"
+seconds = 5.0
+cancel_event = &"thing_broken"
+
+[sub_resource type="Resource" id="boss_break"]
+script = ExtResource("2_tip")
+id = &"boss_break"
+event = &"boss_break"
+text = "체력 아래 푸른 막대도 깎입니다
+다 깎이면 우두머리가 무너집니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="foe_pick"]
+script = ExtResource("2_tip")
+id = &"foe_pick"
+event = &"foe_pick"
+text = "먼저 치고 싶은 적을 콕 찍으세요
+그 적부터 칩니다"
+seconds = 5.0
+cancel_event = &"foe_picked"
+
 [resource]
 script = ExtResource("1_list")
-tips = Array[ExtResource("2_tip")]([SubResource("walk_filled"), SubResource("pair_candidate"), SubResource("summon_ready"), SubResource("boss_wall"), SubResource("meet_myeong_dark_ninja"), SubResource("meet_myeong_skull_ninja"), SubResource("meet_noryang_assassin"), SubResource("meet_noryang_dark_ninja"), SubResource("meet_yodong_sapper"), SubResource("meet_yodong_spear"), SubResource("meet_silla_wae_jumper"), SubResource("meet_tsushima_wako"), SubResource("meet_tsushima_wako_a")])
+tips = Array[ExtResource("2_tip")]([SubResource("walk_filled"), SubResource("pair_candidate"), SubResource("summon_ready"), SubResource("boss_wall"), SubResource("dash_empty"), SubResource("low_hp_thing"), SubResource("boss_break"), SubResource("foe_pick"), SubResource("meet_myeong_dark_ninja"), SubResource("meet_myeong_skull_ninja"), SubResource("meet_noryang_assassin"), SubResource("meet_noryang_dark_ninja"), SubResource("meet_yodong_sapper"), SubResource("meet_yodong_spear"), SubResource("meet_silla_wae_jumper"), SubResource("meet_tsushima_wako"), SubResource("meet_tsushima_wako_a")])

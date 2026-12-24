@@ -20,6 +20,8 @@ var badge := HeroBadge.new()
 var stage: StageTheme
 ## 결과 화면에 띄울 영웅 열림 한 줄 ("한얼이 광개토를 불렀습니다", RunEnd.record가 넣는다). 비면 없음.
 var unlock_line: String = ""
+## 진 판: 다시 하면 먼저 받는 패를 알리는 한 줄 (DefeatHint.lesson_line, RunEnd.record가 넣는다). 비면 없음.
+var lesson_line: String = ""
 ## 쓰러지는 한 박자(DeathBeat) 동안 결과 판을 숨긴다 (판은 이미 끝났다).
 var result_hold := false
 ## 이긴 판에서 기술 모습 단계가 올랐을 때 결과 화면 한 줄 (LookTier.rise_line)과 뜬 때(ms).

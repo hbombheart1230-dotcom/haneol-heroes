@@ -1,6 +1,6 @@
 class_name DefeatHint
 extends RefCounted
-## 쓰러졌을 때 결과 화면 한 줄 안내 (순수 규칙). 지금은 "같이 싸우기를 한 번도 안 불렀다"만:
+## 쓰러졌을 때 결과 화면 안내 줄 (순수 규칙). 무엇에 맞았나, 다시 하면 먼저 받는 패, 그리고 "같이 싸우기를 한 번도 안 불렀다":
 ## 원정에서 주인 영웅을 부를 수 있었는데 안 부르고 쓰러졌으면 다시 데려오는 두 줄.
 
 
@@ -9,6 +9,16 @@ static func summon_lines(offered: bool, used: bool, home_name: String) -> Packed
 	if not offered or used or home_name == "":
 		return PackedStringArray()
 	return PackedStringArray([Loc.t("이번엔 %s%s 부르지 못했습니다") % [Loc.t(home_name), object_particle(home_name)], "오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"])
+
+
+## 진 판 한 줄: 다시 하면 첫 물결 전에 고르는 패 수 (DefeatLesson). 0장이면 빈 글.
+static func lesson_line(cards: int) -> String:
+	return Loc.t("다시 하면 패 %d장을 먼저 받을 수 있습니다") % cards if cards > 0 else ""
+
+
+## 진 판 안내 줄들의 글자 크기와 아랫줄 자리 (결과 판 위 끝부터 px): 단추(370) 위에 넷까지 겹치지 않게 좁힌다.
+static func row_y(i: int, n: int) -> float:
+	return 292.0 + 36.0 * i if n <= 2 else 284.0 + (72.0 / (n - 1)) * i
 
 
 const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",

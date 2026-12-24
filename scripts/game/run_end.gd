@@ -33,6 +33,9 @@ static func record(main: Node, won: bool) -> void:
 	_record_time(main, hero, st.id, difficulty, won)  # 깬 시간·쓰러짐·맞음 (연패를 지우기 전에 센다)
 	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, guiding(main.tutorial_director),
 		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)
+	if not won and main.hud:  # 다시 하면 패를 먼저 받는다는 것을 진 자리에서 알린다 (예전엔 다시 눌러 봐야 알았다)
+		main.hud.lesson_line = DefeatHint.lesson_line(DefeatLesson.cards(DefeatLesson.key(hero.id, st.id, difficulty), false,
+			main.run_config.lesson_cards if main.run_config else PackedInt32Array()))
 	GameSettings.save_settings()
 
 

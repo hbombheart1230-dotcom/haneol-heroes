@@ -79,12 +79,6 @@ msgstr "Wokou Ragged Footsoldier: Swarm Drop\nSeveral leap at once"
 msgid "왜구 삿갓 졸병 — 불 단지\n불 단지를 던져 바닥을 태웁니다"
 msgstr "Wokou Hatted Footsoldier: Fire Jar\nThrows fire jars that burn the ground"
 
-msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
-msgstr "Dodge the warning with a dash,\nthen press the Counter slot (first slot) at once"
-
-msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 첫째 칸을 누르면 나갑니다"
-msgstr "Flash! That is a Counter\nPress the first slot right after dodging"
-
 msgid "받아치기!"
 msgstr "Deflect!"
 
