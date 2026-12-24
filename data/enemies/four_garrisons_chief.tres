@@ -32,7 +32,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_fx.tres" id="fx_limanju"]
 
 ; 12-24 (사용자 "이만주 쉬움", 세종 3장 = 약간 어려움): 걸어 나가면 헛돌던 부채꼴 대신 이어치기. 내려 베기 → 가로 쓸기 → 덮치기. 앞 타를 피했을 때만
-; 이어지고 맞으면 거기서 끝. 내려 베기와 덮치기는 굳은 뒤 걸어서, 쓸기는 내닫기 한 번으로 빠진다. 끝까지 피하면 큰 빈틈.
+; 이어지고 맞으면 거기서 끝. 첫 타에 내닫아도 둘째부터는 굳은 뒤 걸어서 빠진다. 끝까지 피하면 큰 빈틈.
 [sub_resource type="Resource" id="Track_chop"]
 script = ExtResource("track")
 lock = 0.42
@@ -46,7 +46,7 @@ script = ExtResource("track")
 lock = 0.44
 turn_deg = 260.0
 step_speed = 460.0
-step_keep = 95.0
+step_keep = 115.0
 brace_jolt = 0.11
 
 [sub_resource type="Resource" id="F_pounce"]
@@ -76,8 +76,8 @@ anim = &"attack"
 live_anim = &"l_slash"
 trigger_range = 300.0
 windup = 0.8
-length = 180.0
-width = 440.0
+length = 165.0
+width = 430.0
 band_back = 0.0
 no_lane_flanks = true
 damage = 11
