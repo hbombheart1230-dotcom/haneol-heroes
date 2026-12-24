@@ -87,8 +87,8 @@ func _draw_lines(duration: float, alpha_k: float) -> void:
 		return
 	for i in range(1, pts.size()):
 		var look := skill.hold_look
-		if look and look.ink_k > 0.0:  # 먹 테두리 먼저 (금빛 선이 밝은 바닥에 묻히지 않게)
-			ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core * skill.thick() * skill.hold_core_k * look.ink_k, duration,
+		if look and look.ink_k > 0.0:  # 먹 테두리 먼저, 테 두께는 줄이 굵어져도 그대로 (먹 덩어리가 되지 않게; 금빛 선이 밝은 바닥에 묻히지 않게)
+			ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core * skill.hold_core_k * (skill.thick() + look.ink_k - 1.0), duration,
 				Color(look.ink_color, look.ink_color.a * alpha_k))
 		if skill.band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (ConstellationSkill.link와 같게)
 			ctx.fx.add_slash(pts[i - 1], pts[i], (skill.line_width + skill.line_edge_px * 2.0) / 2.4, duration,

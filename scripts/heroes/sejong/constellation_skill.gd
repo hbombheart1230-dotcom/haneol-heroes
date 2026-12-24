@@ -31,7 +31,7 @@ extends SkillDef
 ## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
 ## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
-@export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 같은 배로 굵어진다 (0 = 안 따라감)
+@export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 맞는 띠(적 몸까지)와 같은 배로 굵어진다 (0 = 안 따라감)
 @export var link_light: ConstellationLightData  # 별 사이 빛 선·다 이으면 별마다 번쩍 (12-17 '새로', 비면 없음)
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
 ## 모으기 마디(0 조금·1 반·2 거의·3 다, ChargeScaling.stage_of)마다 부채 각도(도)·별 사이 거리 배율 (비면 spread_degrees·1).
@@ -242,7 +242,7 @@ func hold_for(charge: float) -> float:
 	return _by_stage(hold_by_stage, charge, hold_by_stage[hold_by_stage.size() - 1] if not hold_by_stage.is_empty() else 0.0)
 
 
-func thick() -> float: return line_width / line_ref if line_ref > 0.0 else 1.0
+func thick() -> float: return (line_width + line_edge_px * 2.0) / (line_ref + line_edge_px * 2.0) if line_ref > 0.0 else 1.0
 
 
 func _is_full(charge: float) -> bool:
