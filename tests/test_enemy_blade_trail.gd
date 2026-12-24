@@ -108,3 +108,21 @@ func test_no_trail_on_commander_basics() -> void:
 	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
 	swing.set_meta(CommanderBasic.MARK, true)
 	assert_bool(EnemyBladeTrail.has_art(swing, null)).is_true()
+
+
+## 벤 자국이 걸린 공격 (죽림공 낫·갈다합 도끼·이만주 칼)에는 칼끝 띠가 없다: 획은 하나 (12-25 메인: 두 번 벤 것처럼 보임).
+func test_no_trail_where_a_blade_cut_is_drawn() -> void:
+	var seen := 0
+	for id: String in ARMED:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var s := d.attack_fx.element_set() if d.attack_fx else null
+		if s == null:
+			continue
+		for p: EnemyAttackData in d.patterns:
+			var x := p
+			while x:
+				if s.cut_for(BossElementFx.move_id(x), x):
+					seen += 1
+					assert_bool(EnemyBladeTrail.has_art(x, d.attack_fx)).override_failure_message("%s %s" % [id, x.move_name]).is_true()
+				x = x.follow_up
+	assert_int(seen).is_greater_equal(6)

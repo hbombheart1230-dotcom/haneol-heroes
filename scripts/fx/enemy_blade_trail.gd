@@ -60,6 +60,8 @@ static func has_art(d: EnemyAttackData, fx_set: EnemyFxSet) -> bool:
 		return false
 	if CommanderBasic.is_basic(d):  # 대장 평타는 몸동작만 (12-22 메인: 획은 예고 안에 뜬 칼날 조각처럼 보여 뺌)
 		return true
+	if fx_set and fx_set.element_set() and fx_set.element_set().cut_for(BossElementFx.move_id(d), d):  # 벤 자국 한 획 (BladeCutFx): 허리 높이에 띠가 하나 더 떠 두 번 벤 것처럼 보였다 (12-25)
+		return true
 	if EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.STRIKE) or EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.IMPACT):
 		return true
 	return BossElementFx.on(fx_set) and fx_set.element_set().strike_for(int(d.kind)) != null
