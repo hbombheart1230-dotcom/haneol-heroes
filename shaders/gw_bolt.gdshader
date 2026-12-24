@@ -82,7 +82,7 @@ void vertex() {
 	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
-	if (k > 0.5 && k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
+	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
 		float foot = sm(1.0, 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
 		ext *= mix(0.45, 1.0, foot);

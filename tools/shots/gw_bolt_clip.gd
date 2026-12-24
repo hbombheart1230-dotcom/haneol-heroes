@@ -6,7 +6,7 @@ extends SceneTree
 ## 안 이름은 GwStorm.look (새 그림이 있는 판에서만).
 
 const CHARGE := 48  ## 모으는 틀
-const AFTER := 150  ## 놓은 뒤 틀
+const AFTER := 215  ## 놓은 뒤 틀
 
 
 func _initialize() -> void:
