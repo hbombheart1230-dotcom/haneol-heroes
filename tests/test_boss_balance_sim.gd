@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## "예고를 보고 피하며 틈에 침"이 약 40~50초. 서툰 사람(예고 30% 놓침) 승률은 보고용.
 ## 영웅은 자기 무대 물결을 성장과 함께 거쳐 온 사본 (tests/grown_heroes.gd: 레벨 12~14, 패, 기술 성장 — 사용자: "우두머리 너무 쉬워").
 ## 영웅마다 보스 체력 배율(HeroData.boss_hp_mult)이 화력 차이를 메운다. 난이도 단계(DifficultyCurve)와 곱해도 깨지지 않는지도 본다.
-## 결과는 로그([boss-balance])에 표로 남긴다. 무대 주인 영웅의 조합도 여기서 본다 (test_stage_boss_sim은 가만히 지는 것만).
+## 결과는 로그([boss-balance])에 표로 남긴다. 이김과 판 길이는 보고만 (12-25 메인). 무대 주인 영웅의 조합도 여기서 본다 (test_stage_boss_sim은 가만히 지는 것만).
 ## 보통 실행은 조합마다 피하기 한 판 (약 2.5분). 환경 변수 HH_SLOW=1이면 씨앗 셋 × 피하기·서툰 사람 전체 표 (약 15분, PR 표).
 ## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
@@ -161,7 +161,8 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 						print("[boss-win] %s: 못 이김 (보고만)" % ("%s vs %s seed %d" % [hero, boss, s]))
 					else:
 						assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-						assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
+						if r["time"] < SEED_MIN or r["time"] > seed_max(boss, hero):  # 판 길이도 보고만 (12-25 메인): 진짜 감시는 owner_gate.py의 대장전 가운데값
+							print("[boss-len] %s vs %s seed %d: %.1fs (%.0f~%.0f 밖, 보고만)" % [hero, boss, s, r["time"], SEED_MIN, seed_max(boss, hero)])
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], 9.0, bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
@@ -182,10 +183,8 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			for x in pres:
 				pre += x
 			pre /= pres.size()
-			if SEEDS.size() > 1 and boss != "hansan":  # (한산 피하기 봇은 보고만, 위) 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
-				assert_float(mean).override_failure_message("%s vs %s mean %.1fs" % [hero, boss, mean]).is_between(WIN_MIN, WIN_MAX)
-				assert_float(pre).override_failure_message("%s vs %s pre-frenzy mean %.1fs" % [hero, boss, pre]).is_between(PRE_MIN, PRE_MAX)
-				assert_float(mean - pre).override_failure_message("%s vs %s frenzy mean %.1fs" % [hero, boss, mean - pre]).is_between(FRENZY_MIN, FRENZY_MAX)
+			if SEEDS.size() > 1 and not (mean >= WIN_MIN and mean <= WIN_MAX and pre >= PRE_MIN and pre <= PRE_MAX and mean - pre >= FRENZY_MIN and mean - pre <= FRENZY_MAX):
+				print("[boss-len] %s vs %s 평균 %.1f초 (광폭 앞 %.1f, 뒤 %.1f): 띠 밖, 보고만" % [hero, boss, mean, pre, mean - pre])
 			sloppy_wins += wins
 			sloppy_runs += SEEDS.size() if SLOPPY else 0
 			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f, pre %4.1f, frenzy %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs, chase %d, took %d" % [boss, hero, times.min(), times.max(), mean, pre, mean - pre, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max, chase, took])
@@ -202,7 +201,21 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 ## 부하 폭주 상한: 무리 부르기 데이터가 있는 보스 틀 우두머리(와키자카)는 그 근접 상한 (메인 12-11: 사용자가 큰 무리를 원함), 나머지는 MINION_CAP.
 static func minion_cap(bd: EnemyData) -> int:
 	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
-	return f.calls.melee_cap if f and f.calls else MINION_CAP
+	return f.calls.melee_cap + pilsal_spawns(bd) if f and f.calls else MINION_CAP
+
+
+## 필살 사슬이 직접 세우는 산 것 (움직이는 적, 이만주 '사냥개 풀기' 넷): 무리 부르기의 상한과 따로 선다 — 무리가 선 뒤에 필살이 오면
+## 상한을 넘는 것이 맞다 (대장 1 + 등장 무리 12 + 사냥개 4 = 17/16, 12-25). 줄이면 필살이 빈다.
+static func pilsal_spawns(bd: EnemyData) -> int:
+	var n := 0
+	var a: EnemyAttackData = bd.boss_feel.big_beat.attack if bd.boss_feel and bd.boss_feel.big_beat else null
+	for i in 8:
+		if a == null:
+			break
+		if a.spawn_on_strike and a.spawn_on_strike.move_speed > 0.0:
+			n += a.spawn_count
+		a = a.follow_up
+	return n
 
 
 ## minion_cap과 견줄 수: 무리 부르기 틀이면 게임과 같은 근접 수 (max_melee — 우두머리 포함, 철포 줄 같은 대형 구성원·고정물 빼고, 12-14), 아니면 max_minions.
