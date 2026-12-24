@@ -44,6 +44,7 @@ func bars() -> Array:
 	var out: Array = []
 	_mids.clear()
 	if not GameSettings.enemy_hp_bars or not is_inside_tree():
+		_drop_seats()
 		return out
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
@@ -67,38 +68,42 @@ func bars() -> Array:
 	return out
 
 
-## 중장들의 막대·이름 자리: 그림 머리 위, 화면 위 칸(HUD) 아래. 뭉쳐서 막대가 겹치면 뒤에 정하는 것을 한 칸씩 위로 (겨눈 것을 맨 나중에 = 맨 위,
-## 이름이 남의 막대에 안 가림).
+## 중장들의 막대·이름 자리: 그림 머리 위, 화면 위 칸(HUD) 아래. 뭉쳐서 막대가 겹치면 층층이 — 겨눈 것이 맨 위 (이름이 남의 막대에 안 가림).
+## 위로 쌓을 자리가 없으면 겨눈 것부터 아래로 쌓는다.
 func _seat_all() -> void:
 	var h := InkUiStyle.default().enemy_bar_height * MID.y
 	var w := width * 1.4 * MID.x
+	var vp := get_viewport()
+	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
+	var top := ((vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0) - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM  # 이름까지 위 칸 아래로
 	var order := _mids.duplicate()
 	order.sort_custom(func(x: Enemy, y: Enemy) -> bool:
 		return is_same(y, _aimed) if (is_same(x, _aimed) or is_same(y, _aimed)) else x.global_position.y > y.global_position.y)
-	var vp := get_viewport()
-	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
-	var limit := (vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0)
-	var used: Array[Rect2] = []
-	for e: Enemy in order:
-		var y := GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - h - HEAD_GAP
-		var lowest := (limit - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM - e.global_position.y  # 이름까지 위 칸 아래로
-		y = maxf(y, lowest)
-		var r := Rect2(e.global_position + Vector2(-w * 0.5, y), Vector2(w, h)).grow(STEP * 0.5)
-		for k in used.size():
-			for u in used:
-				if r.intersects(u):
-					r.position.y = u.position.y - r.size.y - 0.5
-		if r.position.y + STEP * 0.5 - e.global_position.y < lowest:  # 위로 밀 자리가 없으면 아래로
-			r.position.y = e.global_position.y + lowest - STEP * 0.5
-			for k in used.size():
-				for u in used:
-					if r.intersects(u):
-						r.position.y = u.end.y + 0.5
-		used.append(r)
-		y = r.position.y + STEP * 0.5 - e.global_position.y
+	var at := _stack(order, Vector2(w, h), top, -1.0)
+	if at.values().min() < top - 0.5:
+		order.reverse()
+		at = _stack(order, Vector2(w, h), top, 1.0)
+	for e: Enemy in at:
+		var y: float = at[e] - e.global_position.y
 		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 5.0:
 			e.set_meta(EnemyNameTag.TAG_Y, y)
 			e.queue_redraw()
+
+
+## order 차례로 놓고, 앞에 놓은 것과 겹치면 dir쪽(-1 위, 1 아래)으로 비킨다. 적 → 막대 윗변 (월드 y).
+static func _stack(order: Array, bar: Vector2, top: float, dir: float) -> Dictionary:
+	var out := {}
+	var used: Array[Rect2] = []
+	for e: Enemy in order:
+		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - bar.y - HEAD_GAP, top)
+		var r := Rect2(Vector2(e.global_position.x - bar.x * 0.5, y), bar).grow(STEP * 0.5)
+		for k in used.size():
+			for u in used:
+				if r.intersects(u):
+					r.position.y = u.position.y - r.size.y - 0.5 if dir < 0.0 else u.end.y + 0.5
+		used.append(r)
+		out[e] = r.position.y + STEP * 0.5
+	return out
 
 
 ## 겨눈 중장과, 이름표가 겹칠 때 누구의 이름을 옅게 할지.
@@ -119,7 +124,6 @@ func _aim() -> void:
 					break
 		if float(e.get_meta(DIM, 1.0)) != dim:
 			e.set_meta(DIM, dim)
-			e.queue_redraw()
 
 
 func _draw() -> void:
@@ -151,6 +155,21 @@ func _draw() -> void:
 			var r := rects[i]
 			_add(Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y)), _faded(st.elite_fill if list[i][2] else st.enemy_fill, _fade(list[i], many)))
 	_batch.flush(self, InkPaint.BAR_FILL)
+	for e in _mids:  # 중장 이름은 여기서 (적 몸 그림 위로): 겨눈 것을 맨 나중에
+		if e != _aimed:
+			EnemyNameTag.draw_name(self, e, e.global_position, float(e.get_meta(DIM, 1.0)))
+	if _aimed and _mids.has(_aimed):
+		EnemyNameTag.draw_name(self, _aimed, _aimed.global_position, 1.0)
+
+
+## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다.
+func _drop_seats() -> void:
+	if not is_inside_tree():
+		return
+	for n in get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		if n is Enemy and n.has_meta(EnemyNameTag.TAG_Y):
+			n.remove_meta(EnemyNameTag.TAG_Y)
+			(n as Enemy).queue_redraw()
 
 
 static func _fade(b: Array, many: bool) -> float:

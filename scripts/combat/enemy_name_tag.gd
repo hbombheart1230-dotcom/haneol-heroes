@@ -37,15 +37,22 @@ static func rect(e: Enemy) -> Rect2:
 	return Rect2(e.global_position + Vector2(-w * 0.5, base_y(e) - 10.0 - px), Vector2(w, px + 22.0))
 
 
+## 이름 한 줄을 at(적 자리, 그리는 곳 기준)에. 반환: 글자 크기.
+static func draw_name(c: CanvasItem, e: Enemy, at: Vector2, a: float = 1.0) -> int:
+	var boss := e.data.is_boss
+	var shown := BossIntroDraw.name_only(e.data.display_name)  # 칭호는 소개 카드에만 (사용자 12-10 안 가)
+	var px := BossBanner.fit_px(shown, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 이름·영어가 360 칸을 넘지 않게
+	UiStyle.text(c, UiStyle.TITLE_FONT, at + Vector2(-180, base_y(e) - 10.0), shown, px,
+		Color(BOSS_COLOR if boss else UiStyle.GOLD, a), 360.0, Color(0, 0, 0, 0.9 * a), 8)
+	return px
+
+
 static func draw(e: Enemy) -> void:
 	var y := base_y(e) - 10.0  # 체력 막대(EnemyBars) 바로 위
 	if shows_name(e):
-		var boss := e.data.is_boss
-		var shown := BossIntroDraw.name_only(e.data.display_name)  # 칭호는 소개 카드에만 (사용자 12-10 안 가)
-		var dim := float(e.get_meta(EnemyBars.DIM, 1.0))  # 중장끼리 이름이 겹치면 겨눈 것만 또렷
-		var px := BossBanner.fit_px(shown, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 이름·영어가 360 칸을 넘지 않게
-		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-180, y), shown, px,
-			Color(BOSS_COLOR if boss else UiStyle.GOLD, dim), 360.0, Color(0, 0, 0, 0.9 * dim), 8)
+		var px := NAME_PX
+		if not e.has_meta(TAG_Y):  # 중장 이름은 EnemyBars가 몸 그림 위에 그린다
+			px = draw_name(e, e, Vector2.ZERO)
 		y -= px + 4.0
 	var traits := String(e.get_meta(&"trait_label", ""))
 	if traits != "":  # 중간 우두머리 성질 (어려움 이상, MidBossTraits)
