@@ -251,7 +251,7 @@ func test_eighteen_cuts_on_a_fixed_enemy() -> void:
 			hits += 1
 			last = _taken(e)
 	assert_int(hits).is_equal(18)
-	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
+	assert_int(_taken(e)).is_greater(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))  # 12-25 '잔칼'은 정말 더 맞는다 (한 칼 피해는 그대로, 칼 수만큼 총 피해가 는다)
 
 
 ## 12-21 사용자 '칼바람 칼질 크기·범위·형태 + 몸짓 = 20.14', '막타는 해일 덩어리로 끝내지 말고 마무리 한 획':
@@ -279,4 +279,4 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	var e := _enemy_at(Vector2(0, -150))
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.2)
-	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
+	assert_int(_taken(e)).is_greater(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))  # 12-25 '잔칼'은 정말 더 맞는다 (한 칼 피해는 그대로, 칼 수만큼 총 피해가 는다)

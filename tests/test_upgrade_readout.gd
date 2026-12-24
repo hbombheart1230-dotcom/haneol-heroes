@@ -38,10 +38,10 @@ func test_values_follow_data_and_current_build() -> void:
 	var l := UpgradeReadout.lines(u, b, 1)  # 범위는 실제로 커지는 비율 (모습 단계 배율 포함)
 	assert_int(l.size()).is_equal(1)
 	assert_str(l[0]["label"]).is_equal("범위")
-	assert_str(l[0]["text"]).is_equal(UpgradeReadout.pct(r0 * g.size_at(lv), (r0 + WIDE_STEP) * g.size_at(lv + 1)))
+	assert_str(l[0]["text"]).is_equal(UpgradeReadout.pct(r0 * g.size_for(b.hero.kit.tap, lv), (r0 + WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 1)))
 	b.apply(u)  # 한 번 고른 뒤에는 지금 값이 오른다
 	var l2 := UpgradeReadout.lines(u, b, 2)  # 두 단계 한 번에
-	assert_str(l2[0]["text"]).is_equal(UpgradeReadout.pct((r0 + WIDE_STEP) * g.size_at(lv + 1), (r0 + 3.0 * WIDE_STEP) * g.size_at(lv + 3)))
+	assert_str(l2[0]["text"]).is_equal(UpgradeReadout.pct((r0 + WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 1), (r0 + 3.0 * WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 3)))
 	var more := UpgradeReadout.lines(_up(b, &"pado_more"), b, 1)  # 정수 더하기
 	assert_str("%s → %s" % [more[0]["from"], more[0]["to"]]).is_equal("%d → %d" % [b.hero.kit.dash.hit_count, b.hero.kit.dash.hit_count + 1])
 	assert_str(more[1]["label"]).is_equal("폭")  # 연타 패도 기술 모습 단계를 올려 폭이 같이 커진다
