@@ -153,6 +153,24 @@ func test_nothing_else_starts_while_the_hero_is_held() -> void:
 	assert_bool(BossDebuff.defers(b)).is_false()
 
 
+## 코앞이라 사슬 대신 다른 수로: 이름 있는 기술과 이름 없는 기술이 섞여도 (열쇠가 글 ↔ 자료) 오류 없이, 방금 친 것이 아닌 쪽으로.
+func test_too_near_swap_mixes_named_and_unnamed_moves() -> void:
+	rig.player.global_position = Vector2(0, 60)
+	var b := rig.boss(WAKI)
+	var a := b.attack
+	var plain := EnemyAttackData.new()
+	var named := EnemyAttackData.new()
+	named.move_name = "딴 수"
+	named.kind = plain.kind
+	for last: EnemyAttackData in [plain, named]:
+		a.patterns = [plain, named, _chain()]
+		a.data = _chain()
+		a.last_struck = last
+		a.last_kind = BossPatternPicker.shape_of(last)
+		assert_bool(BossDebuff._swap_near(b, a)).is_true()
+		assert_object(a.data).is_same(named if last == plain else plain)
+
+
 ## 필살이 걸린 동안 디버프는 시작하지 않고 다른 수로 바뀐다 (대장이 멈춰 서지 않게).
 func test_no_debuff_during_the_finisher() -> void:
 	var b := rig.boss(WAKI)

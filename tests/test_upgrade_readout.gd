@@ -29,6 +29,7 @@ func _up(b: RunBuild, id: StringName) -> UpgradeDef:
 	return null
 
 
+## 왜 size_for인가 (12-25): 화면 글(UpgradeEffect.real)은 기술마다 정한 growth_size를 쓴다 (칼바람 0.88→1.03 …). 공통 size_at로 셈하면 시험 식이 화면 글과 달라진다.
 func test_values_follow_data_and_current_build() -> void:
 	var b := _build("yi_sun_sin")
 	var g := SkillGrowthData.get_default()
@@ -86,6 +87,24 @@ func test_every_normal_card_has_a_korean_kind_word_and_numbers() -> void:
 	for kd in d.kind_colors:  # 순적색(적 위험 전용) 피함: 붉은 띠는 초록·파랑이 있어야
 		var c: Color = d.kind_colors[kd]
 		assert_bool(c.r > 0.75 and c.g < 0.3 and c.b < 0.3).is_false()
+
+
+## 안 바뀌는 값은 줄로 안 보인다: 네 영웅 모든 패, 한 장째부터 일곱 장째까지 "+0%"가 없다. 줄을 뺀 화폭 패도 빈 패가 아니다.
+func test_no_card_shows_plus_zero() -> void:
+	for h in HEROES:
+		for u0 in _build(h).hero.upgrade_pool.upgrades:
+			var b := _build(h)
+			var u := _up(b, u0.id)
+			for i in 7:
+				for l in UpgradeReadout.lines(u, b, 1):
+					assert_str(String(l.get("text", ""))).override_failure_message("%s %s %d장째: %s" % [h, u.id, i + 1, l]).is_not_equal("+0%")
+				b.apply(u)
+	var sa := _build("shin_saimdang")
+	assert_str(UpgradeReadout.lines(_up(sa, &"canvas_dmg"), sa, 1)[0]["label"]).is_equal("조이는 횟수")
+	var c := sa.hero.kit.charge as CanvasSkill
+	var r0 := c.max_radius
+	sa.apply(_up(sa, &"canvas_wide"))
+	assert_float(c.max_radius).is_greater(r0)
 
 
 func test_battle_text_hidden_while_cards_open() -> void:
