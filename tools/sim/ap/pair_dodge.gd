@@ -50,7 +50,6 @@ func _run() -> void:
 		print("[pair] film frames %d" % _frames)
 	print("[pair] done")
 	_pd.from_round = 1
-	_pd.steady = false
 	FoeHunt.stop()
 	FoeHuntRun.reload = Callable()
 	if current_scene:
@@ -77,7 +76,8 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 				break
 	SideMode.active = SideMode.HUNT
 	_pd.from_round = 1 if on else 9999
-	_pd.steady = OS.get_environment("HH_PAIR_STEADY") == "1"
+	if OS.get_environment("HH_PAIR_STEADY") != "":
+		_pd.steady = OS.get_environment("HH_PAIR_STEADY") == "1"
 	FoeHuntRun.reload = func() -> void:
 		_limit = 0.0
 	_hp = -1

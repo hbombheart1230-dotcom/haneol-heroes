@@ -25,6 +25,8 @@ var delayed := 0
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
+## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
+var _called := false
 var _dazed: Enemy
 var _daze_left := 0.0
 
@@ -191,6 +193,7 @@ func pair(a: Enemy, b: Enemy) -> void:
 	var swap := hero != null and b.global_position.distance_squared_to(hero.global_position) < a.global_position.distance_squared_to(hero.global_position)
 	if shot_of(a) != shot_of(b):  # 쏘는 적은 기다리는 쪽, 칼 든 적이 몬다
 		swap = shot_of(a) != null
+	_called = false
 	herder = b if swap else a
 	waiter = a if swap else b
 	_rest(data.first_wait)
@@ -236,8 +239,9 @@ func _break(who: Enemy, apart: bool = false) -> void:
 		who.set_meta(BossPilsalAnswer.STAND, true)
 		_dazed = who
 		_daze_left = data.hesitate
-	broken += 1
-	FoePairLook.broke(self, sp.target as Node2D)
+	if _called:
+		broken += 1
+		FoePairLook.broke(self, sp.target as Node2D)
 	if not apart:
 		_rest(data.every)
 
@@ -245,6 +249,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 func _call(hero: Node2D) -> void:
 	step = Step.CALL
 	left = data.call_time
+	_called = true
 	waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
 	FoePairLook.called(self, hero)
 

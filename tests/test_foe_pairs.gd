@@ -147,6 +147,8 @@ func test_killing_one_breaks_the_pair() -> void:
 
 
 func test_stun_delays_quietly_and_comes_back() -> void:
+	pairs.data = pairs.data.duplicate()
+	pairs.data.steady = false
 	pairs.pair(a, b)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	a._stun_left = 0.5  # 갑옷 깨짐 (EnemyHits.on_poise): 멈칫 + 예고 끊김
@@ -165,7 +167,6 @@ func test_stun_delays_quietly_and_comes_back() -> void:
 
 func test_steady_pair_is_not_stunned_during_the_attack() -> void:
 	pairs.data = pairs.data.duplicate()
-	pairs.data.steady = true
 	pairs.pair(a, b)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	assert_bool(FoePairs.steady(a) and FoePairs.steady(b)).is_true()
@@ -224,3 +225,13 @@ func test_others_hold_while_the_pair_attacks() -> void:
 	_run(0.05)
 	assert_float(other.attack.hold_left).override_failure_message("협공 동안 다른 적은 공격을 미룬다").is_greater(0.0)
 	other.free()
+
+
+## 한 번도 외치지 않은 짝이 쓰러진 것은 깨진 협공이 아니다 (글 없음, 머뭇거림만).
+func test_no_break_text_before_the_first_shout() -> void:
+	pairs.pair(a, b)
+	_run(0.5)
+	b.health.kill()
+	_run(0.1)
+	assert_int(pairs.broken).is_equal(0)
+	assert_bool(pairs.paired(a)).is_false()

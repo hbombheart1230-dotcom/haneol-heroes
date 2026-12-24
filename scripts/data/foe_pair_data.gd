@@ -9,7 +9,7 @@ extends Resource
 @export var from_round: int = 1
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
 @export var first_wait: float = 4.0
-@export var every: float = 7.0
+@export var every: float = 9.0
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
 @export_group("차례")
@@ -26,7 +26,7 @@ extends Resource
 ## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).
 @export var retry: float = 2.0
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
-@export var steady: bool = false
+@export var steady: bool = true
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 0.8
