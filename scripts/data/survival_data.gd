@@ -53,6 +53,13 @@ extends Resource
 @export_file("*.tres") var pool: PackedStringArray = PackedStringArray()
 @export_file("*.tres") var easy_pool: PackedStringArray = PackedStringArray()
 @export_file("*.tres") var formations: PackedStringArray = PackedStringArray()
+## 정예 (사용자 12-24 "열두 전장의 졸병 + 정예를 그냥 무작위로"): 바퀴마다 한 종류를 무작위로 뽑아, 바퀴가 elite_at초 지났을 때
+## 화면 가장자리에서 나온다. 쉬운 앞 바퀴 (easy_rounds)에는 없다. 수는 elite_more_every 바퀴마다 하나씩 늘어 elite_max까지.
+## 행동·난이도별 값은 제 전장 것 그대로, 수치만 바퀴 배율.
+@export_file("*.tres") var elites: PackedStringArray = PackedStringArray()
+@export var elite_at: float = 20.0
+@export var elite_more_every: int = 4
+@export var elite_max: int = 3
 
 @export_group("오름 (바퀴마다 곱)")
 ## 체력은 꾸준히, 공격력은 그보다 천천히, 속도는 가장 천천히. 끝 없음.
@@ -62,6 +69,13 @@ extends Resource
 @export var hp_growth: float = 1.15
 @export var damage_growth: float = 1.1
 @export var speed_growth: float = 1.03
+
+
+## 바퀴 k에 나오는 정예 수 (쉬운 앞 바퀴·정예 목록이 비면 0).
+func elites_at(k: int) -> int:
+	if elites.is_empty() or k < easy_rounds:
+		return 0
+	return clampi(1 + (k - easy_rounds) / maxi(elite_more_every, 1), 1, maxi(elite_max, 1))
 
 
 func events_at(k: int) -> int:

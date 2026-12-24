@@ -109,3 +109,33 @@ func test_round_scale_reaches_group_moves() -> void:
 			n += 1
 	assert_int(n).is_greater(0)
 	assert_int(c.max_hp).is_equal(roundi(e.max_hp * rounds.hp(8)))
+
+
+## 사용자 12-24 "열두 전장의 졸병 + 정예를 그냥 무작위로": 바구니에 열두 전장의 졸병이 다 있고 (적장 급은 없음), 정예는 쉬운 앞 바퀴
+## 뒤부터 바퀴마다 한 종류 무작위 — 수는 천천히 늘어 elite_max까지. 같은 씨앗이면 같은 정예.
+func test_all_grunts_and_random_elites() -> void:
+	var d := _data()
+	assert_int(d.pool.size()).is_greater_equal(49)
+	assert_int(d.elites.size()).is_greater_equal(32)
+	for p in d.pool:
+		var e := load(p) as EnemyData
+		assert_bool(e != null and not e.is_boss and e.boss_feel == null and not e.is_elite).override_failure_message(p).is_true()
+	for p in d.elites:
+		var e := load(p) as EnemyData
+		assert_bool(e != null and e.is_elite and not e.is_boss and e.boss_feel == null).override_failure_message(p).is_true()
+	for id in ["silla_shieldman", "yodong_sapper", "silla_wae_veteran", "noryang_assassin", "silla_wae_jumper"]:
+		assert_bool(d.pool.has("res://data/enemies/%s.tres" % id)).override_failure_message(id).is_true()
+	assert_int(d.elites_at(0)).is_equal(0)
+	assert_int(d.elites_at(d.easy_rounds)).is_equal(1)
+	assert_int(d.elites_at(999)).is_equal(d.elite_max)
+	var a := SurvivalRounds.new(d, 42)
+	var b := SurvivalRounds.new(d, 42)
+	var seen := {}
+	for k in 30:
+		var el: String = a.round_at(k)["elite"]
+		assert_str(el).is_equal(b.round_at(k)["elite"])
+		assert_bool(el == "").override_failure_message("바퀴 %d" % k).is_equal(k < d.easy_rounds)
+		if el != "":
+			assert_bool(d.elites.has(el)).is_true()
+			seen[el] = true
+	assert_int(seen.size()).is_greater(10)
