@@ -277,7 +277,10 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	_press_index = -1
 	if _drag_row != &"":
 		_drag_row = &""
+		Feedback.ui()  # 크기 손잡이를 놓으면 그 크기로 한 번 들려준다
 		return
+	if _confirming or _on_button(pos):
+		Feedback.ui_leaving()
 	if _confirming:
 		if confirm_yes_rect().has_point(pos):
 			_confirming = false
@@ -314,6 +317,15 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	for i in ROWS.size():
 		if not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
 			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if is_cycle(ROWS[i]) else not bool(value_of(ROWS[i])))
+
+
+## 무언가 일어나는 자리인가 (단추 소리): 단추들·줄·닫기 (바깥 누름도 닫기).
+func _on_button(pos: Vector2) -> bool:
+	if [credits_rect(), replay_rect(), exit_rect(), close_rect()].any(func(r: Rect2) -> bool: return r.has_point(pos)):
+		return true
+	if not panel_rect().has_point(pos):
+		return true
+	return range(ROWS.size()).any(func(i: int) -> bool: return not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos))
 
 
 func handle_drag(index: int, pos: Vector2) -> void:

@@ -34,6 +34,24 @@ extends Resource
 @export var tonal: Array[StringName] = []
 @export var tonal_range: Vector2 = Vector2(0.99, 1.01)
 
+@export_group("고름·떼 소리 (소리 점검 12-24)")
+## 종류 → 변형마다 더할 dB (variants 차례). 같은 종류 안에서 어떤 파일은 13dB나 작아 같은 칼질이 들렸다 안 들렸다 했다.
+## tools/audio/level_bank.py가 재서 채운다.
+@export var trim_db: Dictionary = {}
+## 떼 소리: 여럿이 한꺼번에 내는 종류. 'Crowd' 버스(SFX 아래)로 나가고, 중요한 순간(SfxFocus)에 이것만 낮아진다.
+@export var crowd: Array[StringName] = []
+## 떼 소리의 최소 간격 (초, 부탁마다 이 사이 무작위): 딱 맞춰 되풀이되는 기관총 소리를 흩뜨린다.
+@export var crowd_gap: Vector2 = Vector2(0.045, 0.075)
+## 같은 떼 소리가 stack_time초 안에 이어지면 하나마다 높낮이를 위아래로 stack_pitch씩 벌리고 stack_db씩 줄인다 (셋까지).
+@export var stack_time: float = 0.12
+@export var stack_pitch: float = 0.07
+@export var stack_db: float = 1.5
+
+## 자주 나는 소리를 더 흔든다: 종류 → Vector2(높낮이 ±몫, 크기 ±dB). pitch_range 위에 더.
+@export var vary: Dictionary = {}
+## 부른 쪽이 간격 0으로 불러도 지키는 간격 (초): 한 번의 기술이 같은 북을 두세 겹 내어 하나로 뭉치지 않게.
+@export var hard_gap: Dictionary = {}
+
 ## 지금 판 곡에 맞춘 국악 옮김 (반음, RunMusic.cue가 StageSong.gugak_semis로 정함).
 static var tune_semis: int = 0
 
@@ -69,6 +87,13 @@ func pick(kind: StringName, rng: RandomNumberGenerator) -> AudioStream:
 		i = (i + 1 + rng.randi() % (list.size() - 1)) % list.size()
 	_last_pick[kind] = i
 	return list[i]
+
+
+## 방금 pick으로 고른 변형에 더할 dB.
+func picked_trim(kind: StringName) -> float:
+	var list: Array = trim_db.get(kind, [])
+	var i := int(_last_pick.get(kind, -1))
+	return float(list[i]) if i >= 0 and i < list.size() else 0.0
 
 
 func db(kind: StringName) -> float:

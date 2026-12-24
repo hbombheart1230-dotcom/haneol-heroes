@@ -159,7 +159,7 @@ func on_cast(d: SkillDef) -> void:
 	if s < cast_shake.size() and cast_shake[s] > 0.0 and d.shake_once <= 0.0:
 		Feedback.shake(cast_shake[s])
 	if s < cast_sfx.size() and cast_sfx[s] != &"" and Feedback.instance:
-		Feedback.instance.play(cast_sfx[s], 0.0)
+		Feedback.instance.play(SoundSlots.skill(cast_sfx[s]), 0.0)
 
 
 ## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로. 곁 모드면 범위 끝까지만 (free_cap).

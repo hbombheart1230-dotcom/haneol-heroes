@@ -26,6 +26,11 @@ static var _cached: DeathBeatData
 @export_range(0.0, 1.0, 0.01) var heartbeat_below: float = 0.3
 @export var heartbeat_sfx: StringName = &"gugak_buk"
 @export var heartbeat_pitch: float = 0.55
+## 심장 소리에 더할 dB (소리 점검 12-24: 음악보다 작고, 낮은 북은 폰 스피커에서 14dB쯤 더 잃는다).
+## 정예·대장 예고나 큰 순간의 소리와 겹치면 심장은 이만큼(초)까지 기다렸다 뛴다 (예고를 덮지 않게).
+@export var heartbeat_yield: float = 0.35
+@export var heartbeat_wait_max: float = 0.7
+@export var heartbeat_db: float = 9.0
 
 @export_group("가장자리 두 겹")
 ## 맞음·낮은 체력 가장자리를 두 겹으로: 바깥 먹빛 띠(밝은 바닥에서 보임) + 안쪽 금빛 띠(어두운 바닥에서 보임).

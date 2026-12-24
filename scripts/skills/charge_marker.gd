@@ -61,7 +61,7 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 
 func _sfx(kind: StringName, pitch: float) -> void:
 	if kind != &"" and Feedback.instance:
-		Feedback.instance.play(kind, 0.04, pitch)
+		Feedback.instance.play_db(kind, 4.0, pitch)  # 모으기 단계·다 참은 손이 기다리는 신호: 떼에 안 묻히게
 
 
 func stage() -> int:

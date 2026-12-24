@@ -20,7 +20,8 @@ const FEEL_PATH := "res://data/feel/combat_feel.tres"
 ## 녹음된 효과음 (CC0). 없는 종류는 SfxSynth 합성음.
 @export var bank: SoundBank
 ## 동시에 울릴 수 있는 효과음 수 (명중 몸통 + 영웅 재질 겹 + 확인음).
-@export var sfx_voices: int = 12
+## 12 → 16 (소리 점검 12-24): 무리 싸움에서 12칸이 늘 차 한 판에 수백 소리가 빠지거나 중간에 잘렸다.
+@export var sfx_voices: int = 16
 ## 배경 음악 음량(dB).
 @export var music_volume_db: float = -14.0
 ## 타격감 공통 수치 (멈춤·처치 날림·먹물·방향 흔들림).
@@ -80,6 +81,7 @@ func _ready() -> void:
 			play(&"evade")
 			ParryFx.on_evade(self, parry))
 	if skill_caster:
+		skill_caster.skill_started.connect(_on_skill_started)
 		skill_caster.skill_cast.connect(_on_skill_cast)
 
 
@@ -91,11 +93,13 @@ func _exit_tree() -> void:
 	if instance == self:
 		instance = null
 		HitSpread.clear()
+		SfxFocus.reset()
 		GameTime.merge_gap_ms = 0  # 묶기는 이 연출과 함께 (시험·장면이 바뀌어도 남지 않게)
 		GameTime.merge_keep_s = 0.2
 
 
 func _process(delta: float) -> void:
+	SfxFocus.tick(delta / maxf(Engine.time_scale, 0.001))
 	HitSpread.flush(player)  # 이 틀에 맞은 적들의 먹 방울·입자 (여럿이면 가까운 넷만 지금)
 	trauma = maxf(trauma - shake_decay * delta, 0.0)
 	_kick = _kick * maxf(1.0 - feel.kick_return * delta, 0.0)
@@ -148,11 +152,9 @@ func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch
 	FeedbackAudio.play(self, kind, min_gap, pitch, min_pitch)
 
 
-## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로).
+## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로), 떼에 밀리지 않게.
 func play_db(kind: StringName, db_add: float, pitch: float = 1.0) -> void:
-	var p := FeedbackAudio.play(self, kind, 0.0, pitch, 0.0)
-	if p:
-		p.volume_db += db_add
+	FeedbackAudio.play(self, kind, 0.0, pitch, 0.0, db_add, true)
 
 
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
@@ -179,21 +181,30 @@ func music_playing() -> bool:
 	return _music != null and is_instance_valid(_music) and (_music.playing or _music.stream != null)
 
 
+## 시전 소리는 누른 틀에 (12-24 타격감 조사): 예전엔 skill_cast(기술이 끝날 때)에 붙어 뇌진격·유성·화폭·성좌진·파도격·벽력돌파가
+## 누르고 0.1~0.8초 조용했다. 기술마다 정한 소리(세종·사임당 = 마법), 없으면 반격·칼.
+func _on_skill_started(slot: SkillCaster.Slot, _d: SkillDef) -> void:
+	var def := skill_caster.def_of(slot)
+	if def and def.sfx != &"":
+		play(def.sfx, 0.0)
+	else:
+		play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
+
+
+## 기술이 끝난 때 (한 번에 치는 기술은 누른 틀과 같음): 시전 흔들림·결정타 국악·반격 연출. 소리는 맞는 소리만 남긴다.
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		ParryFx.on_counter(self, parry)
 	var def := skill_caster.def_of(slot) if skill_caster else null
 	ImpactFx.skill_accent(self, slot, hits, skill_caster.last_charge if skill_caster else 0.0)
 	if slot == SkillCaster.Slot.COUNTER and hits > 0: HapticPlayer.cue(self, &"counter")  # 반격 성공
-	if def and def.sfx != &"":  # 기술마다 정한 소리 (세종·사임당 = 마법)
-		play(def.sfx, 0.0)
+	if def and def.sfx != &"":  # 기술마다 정한 소리가 있는 영웅 (세종·사임당)
 		if def.shake_once <= 0.0:
 			add_trauma(skill_trauma_for(slot, hits))
 		return
 	var bite := skill_caster.finisher_bite if skill_caster and slot == SkillCaster.Slot.TAP else null
 	if def == null or def.shake_once <= 0.0:
 		add_trauma(bite.finisher_cast_trauma if bite else skill_trauma_for(slot, hits))  # 칼 박힘 마무리는 닿을 때 크게
-	play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
 
 
 ## 기술 시전 흔들림 (CombatFeelData): 반격은 크게, 맞혔으면 보통, 헛치면 작게.
@@ -237,7 +248,7 @@ func hit_layers() -> Array[StringName]:
 static func poise_broken(_pos: Vector2, armor: bool) -> void:
 	if instance == null:
 		return
-	instance.play(&"confirm_big" if armor else &"confirm_kill", 0.0)
+	instance.play(&"confirm_big", 0.0, 1.0 if armor else 0.85)  # 휘청은 낮게. 처치 확인음은 진짜 처치에만 (12-24: 대장 휘청 60번에 처치음이 났다)
 	instance.add_trauma(instance.feel.poise_trauma)
 	instance.haptic(instance.feel.haptic_impact_ms, instance.feel.haptic_impact_amp)
 
@@ -364,6 +375,12 @@ static func ui() -> void:
 		instance.play(&"ui", 0.0)
 
 
+## 단추 소리인데 곧 장면이 바뀐다 (다시 하기·전장 목록·나가기).
+static func ui_leaving() -> void:
+	if instance:
+		FeedbackAudio.play_over_scene(instance, &"ui")
+
+
 ## 가벼운 맞음 (불길·독 늪, PlayerHurt.light): 흔들림 없이 작은 소리·짧은 진동만 (DeathBeatData).
 static func player_light_hurt() -> void:
 	if instance:
@@ -372,8 +389,10 @@ static func player_light_hurt() -> void:
 		HapticPlayer.cue(instance, &"burn", d.light_haptic_ms, d.light_haptic_amp)
 
 
-static func player_hurt() -> void:
+## share = 이번에 잃은 최대 체력 몫 (0~1). 맞으면 떼 소리가 잠깐 비키고, 크게 맞으면 낮은 쿵까지 (작은 맞음과 귀로도 다르게).
+static func player_hurt(share: float = 0.0) -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
+		BigMoment.fire(&"hurt_big" if share >= BigMomentData.get_default().hurt_big_share else &"hurt")
 		instance.add_trauma(instance.feel.hurt_trauma)
 		HapticPlayer.cue(instance, &"hurt", instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)

@@ -15,6 +15,7 @@ damage = 10
 cooldown = 3.0
 recovery = 0.5
 root_time = 0.8
+bind_sound = true
 draw_name = "쇠사슬 올가미"
 draw_tags = PackedStringArray("control", "root")
 move_tag = &"창2"
