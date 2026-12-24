@@ -37,7 +37,7 @@ static func front(data: BossHitData, body: Enemy) -> BossHitDust:
 
 ## 순수: 뭉치 가운데가 멈추는 자리 (반지름의 몫) — 부푼 끝이 판정 끝.
 static func stop_at(data: BossHitData) -> float:
-	return maxf(1.0 - SEEN * data.dust_size, minf(data.from, 0.5))
+	return data.dust_to if data.dust_to > 0.0 else maxf(1.0 - SEEN * data.dust_size, minf(data.from, 0.5))
 
 
 ## 순수: 눈에 보이는 먼지의 끝 (반지름의 몫).

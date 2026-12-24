@@ -29,4 +29,5 @@ step_px = 58.0
 step_r = 72.0
 slots = 40
 cool = 0.0
-dust_size = 1.78
+dust_size = 1.6
+dust_to = 1.0

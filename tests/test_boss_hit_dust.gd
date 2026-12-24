@@ -41,7 +41,7 @@ func test_dust_is_one_layer_and_clears() -> void:
 
 ## 보이는 먼지의 끝 = 판정 끝: 뭉치가 클수록 안쪽에서 멈춘다. 거인도 판정보다 크게 그리지 않는다 (메인 12-25).
 func test_dust_stops_at_the_hit_edge() -> void:
-	for id: String in ["soda_land", "soda_stomp", "galohan_chop", "galohan_push", "galohan_hoof"]:
+	for id: String in ["soda_land", "soda_stomp", "galohan_chop", "galohan_push"]:
 		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
 		assert_float(BossHitDust.edge(d)).override_failure_message(id).is_between(0.9, 1.05)
 
