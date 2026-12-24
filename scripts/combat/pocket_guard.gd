@@ -139,6 +139,11 @@ func can_shoot(p: Vector2) -> bool:
 	var hero := MetaRef.valid(spawner.target if spawner else null) as Node2D
 	if hero and not clear_line(p, hero.global_position):
 		return false
+	return on_view(p)
+
+
+## 보이는 화면 안 (가장자리 밖 shot_screen_margin px까지, 음수 = 끔).
+func on_view(p: Vector2) -> bool:
 	var margin := Enemy.ai_data().shot_screen_margin
 	if margin < 0.0 or spawner == null or not spawner.is_inside_tree():
 		return true
@@ -150,12 +155,24 @@ func can_shoot(p: Vector2) -> bool:
 	return absf(d.x) <= half.x + margin and absf(d.y) <= half.y + margin
 
 
-## EnemyAttack.shot_gate (Enemy가 bind로 건다): 우두머리·중간 우두머리는 따로 (BossStaging이 화면 안을 맞춘다).
+## EnemyAttack.shot_gate (EnemySetup이 bind로 건다): 우두머리·중간 우두머리의 사격은 따로 (BossStaging이 화면 안을 맞춘다).
 static func shot_ok(p: Vector2, e: Enemy) -> bool:
-	if not is_instance_valid(e) or CritterSwat.is_boss_tier(e):
+	if not is_instance_valid(e) or e.attack == null:
 		return true
 	var sp := e.get_parent() as EnemySpawner
-	return sp == null or sp.pockets.can_shoot(p)
+	if sp == null:
+		return true
+	if not e.attack.is_shoot():
+		return free_offscreen(e) or sp.pockets.on_view(p)
+	return CritterSwat.is_boss_tier(e) or sp.pockets.can_shoot(p)
+
+
+## 화면 밖에서도 시작해도 되는 근접 (12-25: 정예의 '피한 자리 이어치기'가 743px 밖에서 영웅 자리를 치던 구멍): 우두머리 (BossStaging이 본다) ·
+## 다치지 않는 몸짓·부르기 · 뛰어내림 (영웅 곁에 그림자가 보인다) · 화면 밖 동작이 의도된 적.
+static func free_offscreen(e: Enemy) -> bool:
+	var d := e.attack.data
+	return e.data == null or e.data.is_boss or e.data.offscreen_exempt or d.damage <= 0 or d.leap or d.land_behind \
+		or (d.marks != null and d.radius <= 0.0)  # 제 몸은 안 치고 바닥 표시만 까는 수 (꽂힌 칼 터짐 등): 표시가 보인다
 
 
 ## a→b 선이 막는 원(반지름 × shot_cover_frac 안)을 지나지 않는지. 원이 없으면 true.

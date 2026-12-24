@@ -19,7 +19,6 @@ static var volley_windups: int = 0
 static var escape_window: float = 0.3
 ## 이 예고가 일제 한 묶음의 한 사람인가 (mark_volley).
 var in_volley: bool = false
-
 ## 이 적의 난이도 (Enemy._melee_context가 넣는다): 예고 보이기(TellShowData)가 본다.
 ## 마지막 돌진이 벽·장애물에 막혀 짧게 끝났나 (EnemyActions가 넣음, 이어 달리는 돌진의 꺾임 제한을 푼다).
 var last_charge_clipped: bool = false
@@ -123,7 +122,7 @@ var late_hold: float = 0.0
 ## 물러나며 쏘기 (성질 KITE): 겨누는 동안 이 배율로 뒷걸음 (데이터 kite_while_aiming이 크면 그쪽).
 var kite_extra: float = 0.0
 var _holding: bool = false
-## 비어 있지 않으면 (쏘는 자리) → 쏴도 되는지. 사격만 본다 (PocketGuard.shot_ok: 주머니·화면 밖 금지, Enemy가 건다).
+## 비어 있지 않으면 (선 자리) → 예고를 시작해도 되는지 (PocketGuard.shot_ok: 사격은 주머니·가림·화면 밖, 그 밖은 화면 밖 금지).
 var shot_gate: Callable
 ## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
 var _chain_hit: bool = false
@@ -219,19 +218,20 @@ func windup_left() -> float:
 	return _timer if state == State.WINDUP else INF
 
 
-## 마지막 번쩍임 구간인지 (공통 예고 규칙: 맞기 flash_time초 전부터).
+## 진짜 칠 때까지 남은 초 (늦게 치기 한 박자 포함, 예고 중이 아니면 INF).
+func strike_left() -> float:
+	return windup_left() + (late_hold if late_hold > 0.0 and not _holding and not _chain_hit and not is_shoot() else 0.0)
+
+
+## 마지막 번쩍임 구간인지 (맞기 flash_time초 전부터). 지옥은 번쩍임이 때를 아는 하나뿐인 신호라, 늦게 치는 공격도 진짜 치기 전에 한 번만 (12-25).
 func is_flashing(flash_time: float) -> bool:
-	return windup_left() <= flash_time
+	return (strike_left() if TellShowData.get_default().no_floor(tell_level) else windup_left()) <= flash_time
 
 
 ## 0~1 실제로 칠 때까지의 진행 (늦게 치기 한 박자 포함): 예고가 다 차도 한 박자 남았으면 1이 아니다 (떨어지는 추, SlamWeight).
 func strike_progress() -> float:
-	if state != State.WINDUP:
-		return 0.0
-	var extra := late_hold if late_hold > 0.0 and not _chain_hit and not is_shoot() else 0.0
-	var total := _windup_total + extra
-	var left := _timer if _holding else _timer + extra
-	return clampf(1.0 - left / maxf(total, 0.001), 0.0, 1.0)
+	var total := _windup_total + (late_hold if late_hold > 0.0 and not _chain_hit and not is_shoot() else 0.0)
+	return clampf(1.0 - strike_left() / maxf(total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
 ## 0~1 예고 진행률 (예고 중이 아니면 0).

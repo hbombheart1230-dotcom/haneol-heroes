@@ -208,7 +208,7 @@ static func windup_shake(e: Enemy) -> float:
 	var ai := Enemy.ai_data()
 	var ts := TellShowData.get_default()  # ③ 가: 더 일찍·세게 (아니면 그대로)
 	var px := ts.shake_px_for(e.difficulty_mode, ai.windup_shake_px)
-	if px <= 0.0 or e.attack == null or not e.attack.is_flashing(ts.flash_time_for(e.difficulty_mode, ai.strike_flash_time)):
+	if px <= 0.0 or e.attack == null or BossCounter.covers_flash(e) or not e.attack.is_flashing(ts.flash_time_for(e.difficulty_mode, ai.strike_flash_time)):
 		return 0.0
 	return sin(Time.get_ticks_msec() * 0.001 * TAU * ai.windup_shake_hz) * px
 
@@ -275,7 +275,8 @@ static func flash_color(e: Enemy) -> Color:
 	var f := e.flash_left()
 	var c := base
 	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
-	if tell_on and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time)):
+	var striking := tell_on and not BossCounter.covers_flash(e) and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time))
+	if striking:
 		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
 	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
 	if f > 0.0 and e.sprite and e.sprite.material:
@@ -296,7 +297,7 @@ static func flash_color(e: Enemy) -> Color:
 	elif f > 0.0:
 		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
-	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
+	elif striking:  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
