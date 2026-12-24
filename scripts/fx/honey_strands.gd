@@ -37,9 +37,10 @@ func _process(delta: float) -> void:
 	_t += delta
 	(material as ShaderMaterial).set_shader_parameter("t", _t)
 	var p := pool.player
+	var on := is_instance_valid(p) and not p.is_dashing() and pool.covers(p.global_position)
 	for i in FEET.size():
 		_wait[i] = maxf(_wait[i] - delta, 0.0)
-		if not is_instance_valid(p) or not pool.covers(p.global_position) or p.is_dashing():
+		if not on:
 			_stuck[i] = Vector2.INF
 			continue
 		var foot := p.global_position + FEET[i]

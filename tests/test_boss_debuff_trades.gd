@@ -122,6 +122,35 @@ func test_honey_slows_only_the_walk_and_only_inside() -> void:
 	f.free()
 
 
+## 꿀의 자리는 몇 번째로 깔리든 시뮬·게임이 같고, 다 마르면 어디서도 안 느려진다.
+func test_honey_shape_is_fixed_and_dries_out() -> void:
+	var b := _open(load(MUK), false, false)
+	var x := _trade(b, 2)
+	for n in 3:
+		b.set_meta(BossDebuff.SERIAL, n)
+		var one := SlipField.lay(b, x.debuff, Vector2.ZERO, Vector2.DOWN, x.radius, x.radius) as HoneyPool
+		var two := SlipField.lay(b, x.debuff, Vector2.ZERO, Vector2.DOWN, x.radius, x.radius) as HoneyPool
+		one._t = 1.5
+		two._t = 1.5
+		for i in 12:
+			var at := Vector2.from_angle(TAU * i / 12.0) * 180.0
+			assert_float(one.depth(at)).is_equal(two.depth(at))
+			assert_bool(one.covers(at * 0.3)).is_true()
+			assert_bool(one.covers(at * 2.2)).is_false()
+		one.left = 0.05
+		assert_bool(one.covers(Vector2.ZERO)).is_false()
+		one.free()
+		two.free()
+
+
+func test_smoke_pattern_is_made_once_by_a_worker() -> void:
+	PowderSmoke.warm()
+	var a := PowderSmoke.pattern()
+	assert_object(a).is_same(PowderSmoke.pattern())
+	assert_vector(Vector2(a.get_size())).is_equal(Vector2(256, 256))
+	assert_int(PowderSmoke._job).is_equal(-1)
+
+
 func test_a_dash_clears_the_smoke_for_a_while() -> void:
 	var b := _open(load(SHI), false, false)
 	var x := _trade(b, 0)

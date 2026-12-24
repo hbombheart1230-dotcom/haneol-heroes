@@ -67,8 +67,10 @@ func _process(delta: float) -> void:
 		elif _flung:  # 날아가다 내달아 섰다: 바로 똑바로
 			_flung = false
 			_stop_lean()
-	elif _wind_on and _flung and wl != _wind_seen:  # 들려 있다가 던져짐 (갈다합 29): 이어진 채 몸짓만 새로
+	elif _wind_on and _flung and wl != _wind_seen:  # 들려 있다가 던져짐 (갈다합 29): 뜬 채로 이어서 떨어진다
 		_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
+		_time *= 2.0  # 꼭대기(가운데)에서 시작해 던져진 시간 끝에 땅에 닿는다 (처음부터면 한 틀에 바닥으로 뚝 떨어졌다)
+		_t = _time * 0.5
 	_wind_seen = wl
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
