@@ -190,3 +190,15 @@ static func mid_pool(sp: EnemySpawner) -> Array[EnemyData]:
 			if m and m.boss_feel and m.id != skip and not out.any(func(o: EnemyData) -> bool: return o.id == m.id):
 				out.append(m)
 	return out
+
+
+## 그 전장 정예의 물결 자료 (배율 전 — _turn이 elite_scaler로 입힌다). 물결 무리에 없으면 null.
+static func stage_elite(sp: EnemySpawner) -> EnemyData:
+	var ws := FrenzySummons.pool_of(sp)
+	if ws == null or sp.elite_data == null:
+		return null
+	for w: WaveData in ws.waves:
+		for m: EnemyData in w.elite_group:
+			if m and m.id == sp.elite_data.id:
+				return m
+	return null
