@@ -126,10 +126,19 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		pile[i].queue_free()
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from)
-	if on_slam.is_valid():
-		on_slam.call(ctx, en, n, dmg)
-	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
-		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
+	var land := func() -> void:  # 큰 나비가 내리꽂는 순간 (날아오른 slam_delay 뒤). 그사이 적이 쓰러졌으면 피해도 on_slam도 없다.
+		if not is_instance_valid(en) or not en.health.is_alive():
+			return
+		_land(ctx, r, en, n, dmg, cap, beats)
+	if r.slam_delay > 0.0:
+		TickDelay.after(ctx.player, r.slam_delay, land)
+	else:
+		land.call()
+	return dmg
+
+
+static func _land(ctx: SkillContext, r: BranchRuleEgg, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
+	_butterfly(ctx, en, n, dmg)
 	ctx.hit(en, dmg)
 	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로
 		en.set_meta(BOOST, true)
@@ -142,9 +151,12 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		var again := mini(maxi(roundi(dmg * r.second_share), 1), cap - dmg)  # 합쳐 상한 안
 		TickDelay.after(ctx.player, r.second_delay, func() -> void:
 			if again > 0 and is_instance_valid(en) and en.health.is_alive():
-				if on_slam.is_valid():
-					on_slam.call(ctx, en, n, again)
-				else:
-					ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
+				_butterfly(ctx, en, n, again)
 				ctx.hit(en, again))
-	return dmg
+
+
+static func _butterfly(ctx: SkillContext, en: Enemy, n: int, damage: int) -> void:
+	if on_slam.is_valid():
+		on_slam.call(ctx, en, n, damage)
+	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
+		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)

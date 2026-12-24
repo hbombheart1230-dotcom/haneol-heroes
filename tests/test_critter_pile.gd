@@ -59,3 +59,8 @@ func test_stagger_open_needs_the_rule() -> void:  # 규칙이 없으면 창을 �
 	SynergyState.active.clear()
 	assert_bool(CritterPile.open_on_stagger(null, null)).is_false()
 	assert_float(_rule().stagger_open).is_greater(0.0)
+
+
+func test_slam_lands_after_the_launch() -> void:  # 매화를 낸 뒤 나비는 slam_delay 뒤에 내리꽂는다 (그림이 날아오를 틈)
+	var r := _rule()
+	assert_float(r.slam_delay).is_between(0.35, 0.45)
