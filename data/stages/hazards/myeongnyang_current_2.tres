@@ -11,5 +11,7 @@ min_rest = 1.0
 rows = PackedVector3Array(-598, -781, 708, -766, -407, 740, -783, -33, 776, -783, 340, 834, -692, 714, 861)
 muzzle_vfx = ExtResource("2_splash")
 splinter_vfx = ExtResource("2_splash")
+sweep_streaks = 7
+flash_color = Color(0.8, 0.95, 1, 0.3)
 strike_sfx = &"mat_water"
 strike_pitch = 0.8

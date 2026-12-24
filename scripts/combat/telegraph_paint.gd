@@ -278,10 +278,11 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠, 한지 밑획 위에 (밑획에 묻히던 것, 12-10 gif) (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
-		var edge := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
+		var rim_w := s.owner_rim_width * (s.elite_rim_width_mult if tier == 1 else 1.0)
+		var edge := -_inward(pts) * ((w + extra) * 0.5 + rim_w + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
 		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_edge_width, Color(Ink.INK, s.owner_rim_alpha), s, seed + 11.0, edge, true)
-		var out := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
-		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_rim_width, oc, s, seed + 9.0, out, true)
+		var out := -_inward(pts) * ((w + extra) * 0.5 + rim_w * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
+		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, rim_w, oc, s, seed + 9.0, out, true)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
 	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0,
