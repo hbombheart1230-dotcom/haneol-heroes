@@ -66,8 +66,7 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 		q.push(func() -> bool: return _spawn_now(sp, ws, caller, state, held))  # 대형은 한 순간 하나, 나머지는 줄 (CallQueue)
 	elif left > 1:
 		sp.formation_counts["retry"] += 1
-		var ref: WeakRef = weakref(sp)  # 다시 하기로 생성기가 먼저 사라질 수 있다
-		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(ref.get_ref() as EnemySpawner, ws, caller, state, left - 1))
+		TickDelay.after(sp, ws.call_retry, func() -> void: _try(sp, ws, caller, state, left - 1))  # 판 틱으로: 시뮬에서도 돌고 (SceneTree 타이머는 안 돎), 생성기와 함께 사라진다 (12-24)
 	else:
 		sp.formation_counts["dropped"] += 1
 
