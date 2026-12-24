@@ -31,6 +31,8 @@ var mood_hold := false
 var _t: float = INF
 ## 처치 띠 ("적장 격파", BossFeelData가 있는 보스만): 이름 띠를 다시 띄우되 붉게 깜박이지 않는다.
 var defeated: bool = false
+## 처치 띠의 높이 (화면 몫, 0 = 늘 자리).
+var _y_at := 0.0
 var _len: float = 3.0
 ## 띠 글자 (보스가 사라진 뒤에도 그리려고 들고 있는다).
 var _sub: String = ""
@@ -98,17 +100,24 @@ func add_name(e: Enemy) -> void:
 
 
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).
-func _on_boss_killed(_e: Enemy, f: BossFeelData) -> void:
+func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
 	defeated = true
 	_card_on = false
 	_t = 0.0
 	_len = maxf(f.finale_time - 0.25, 0.8)
 	_sub = f.finale_subtitle
 	mood = 0.0
+	_y_at = 0.0
+	var fall := BossFall.on(e)
+	if fall:  # 쓰러진 몸을 다 본 뒤에, 몸과 영웅을 가리지 않는 자리에 (12-24)
+		var bd := BossFallData.get_default()
+		_t = -bd.word_at * fall._k
+		_y_at = BossFallData.clear_y(bd.band_ys, BossFinaleFx.spots(e))
+		_len += _t
 
 
 func banner_visible() -> bool:
-	return _t < _len or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
+	return (_t >= 0.0 and _t < _len) or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
 
 
 ## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러
@@ -199,7 +208,7 @@ static func draw_edge_glow(ci: CanvasItem, vp: Vector2, color: Color, a: float, 
 func _draw_banner(vp: Vector2) -> void:
 	var k_in := clampf(_t / 0.3, 0.0, 1.0)
 	var a := minf(k_in, clampf((_len - _t) / 0.5, 0.0, 1.0))
-	var cy := vp.y * 0.34
+	var cy := vp.y * (_y_at if defeated and _y_at > 0.0 else 0.34)
 	var d := WaveBannerData.default()
 	var lines := _names if not defeated and _names.size() > 1 else PackedStringArray([_name])
 	var extra := (lines.size() - 1) * d.group_line_gap

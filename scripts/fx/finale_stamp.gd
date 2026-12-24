@@ -8,6 +8,11 @@ const DATA := preload("res://data/ui/finale_stamp.tres")
 var data: FinaleStampData = DATA
 var ink_at: Vector2 = Vector2(-1, -1)
 var _t0_ms: int = 0
+## 찍힐 높이 (화면 몫, 0 = 자료의 자리)와 늦게 찍히는 초: 쓰러진 대장과 영웅을 가리지 않게 (BossFinaleFx).
+var y_at := 0.0
+var late := 0.0
+## 머무는 시간의 배 (늦게 찍히면 처치 연출 안에 빠지게 짧게).
+var hold_k := 1.0
 var _drummed := false
 
 
@@ -27,16 +32,16 @@ static func play(fb: Feedback, boss_screen: Vector2 = Vector2(-1, -1), d: Finale
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	layer.add_child(s)
 	fb.add_child(layer)
-	s._t0_ms = Time.get_ticks_msec()
+	s._t0_ms = GameTime.now_ms()
 	return s
 
 
 func elapsed() -> float:
-	return float(Time.get_ticks_msec() - _t0_ms) / 1000.0
+	return float(GameTime.now_ms() - _t0_ms) / 1000.0 - late
 
 
 func total_time() -> float:
-	return data.delay + data.stamp_time + data.hold_time + data.fade_time
+	return data.delay + data.stamp_time + data.hold_time * hold_k + data.fade_time
 
 
 ## 글자 진하기·배율 (t = 시작 뒤 초). 시험이 직접 부른다.
@@ -47,7 +52,7 @@ func stamp_state(t: float) -> Vector2:
 	if u < data.stamp_time:
 		var k := u / maxf(data.stamp_time, 0.001)
 		return Vector2(k, lerpf(data.stamp_scale, 1.0, k * k))
-	var v := u - data.stamp_time - data.hold_time
+	var v := u - data.stamp_time - data.hold_time * hold_k
 	return Vector2(1.0 - clampf(v / maxf(data.fade_time, 0.001), 0.0, 1.0), 1.0)
 
 
@@ -77,7 +82,7 @@ func _draw() -> void:
 			InkPaint.stamp(self, InkPaint.SPLAT, ink_at + d, ang, Vector2(rad, rad) * 2.6, Color(0.07, 0.06, 0.07, 0.8 * (1.0 - k)))
 	if st.x <= 0.0:
 		return
-	var c := Vector2(vp.x * 0.5, vp.y * data.y_at)
+	var c := Vector2(vp.x * 0.5, vp.y * (y_at if y_at > 0.0 else data.y_at))
 	draw_set_transform(c, 0.0, Vector2(st.y, st.y))
 	var w := vp.x
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-w * 0.5, data.font_px * 0.35), data.text, data.font_px, Color(data.color, st.x), w, Color(0.05, 0.04, 0.04, 0.85 * st.x), 18)

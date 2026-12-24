@@ -20,16 +20,37 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 		tw.tween_interval(f.finale_zoom_hold)
 		tw.tween_property(fb.camera, "zoom", base, f.finale_zoom_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		fb.camera.set_meta(&"zoom_tween", tw)
+	var b := _boss(fb)
+	var bd := BossFallData.get_default()
+	var falls := BossFall.on(b) != null  # 쓰러지는 몸이 보이는 대장: 하얀 화면은 아주 짧게, 글은 뒤에 (12-24)
 	if f.finale_flash_alpha > 0.0:
-		ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, f.finale_flash_alpha, 0.0, f.finale_flash_time, ImpactFx.FLASH_FINALE)  # 한지색
-	FinaleStamp.play(fb, _boss_screen(fb))  # 큰 북 + 먹 번짐 + 붓글씨 "승리"
+		ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, bd.flash_alpha if falls else f.finale_flash_alpha, 0.0,
+			bd.flash_time if falls else f.finale_flash_time, ImpactFx.FLASH_FINALE)  # 한지색
+	var stamp := FinaleStamp.play(fb, b.get_viewport().get_canvas_transform() * b.global_position if b else Vector2(-1, -1))  # 큰 북 + 먹 번짐 + 붓글씨 "승리"
+	if stamp and falls:
+		var ys := spots(b)
+		stamp.ink_at = Vector2(-1, -1)
+		stamp.late = bd.word_at - stamp.data.delay + 0.35
+		stamp.hold_k = 0.45
+		stamp.y_at = BossFallData.clear_y(bd.stamp_ys, ys + [BossFallData.clear_y(bd.band_ys, ys)])
 	fb.haptic(fb.feel.haptic_finisher_ms * 3, 1.0)  # 길게 한 번 (흔들림 대신 손에)
 
 
-## 쓰러진 우두머리의 화면 좌표 (없으면 (-1, -1)): 먹이 그 자리에서 번진다. 처치 뒤엔 그룹에서 빠지므로 몸이 남은 노드에서 찾는다.
-static func _boss_screen(fb: Feedback) -> Vector2:
+## 글이 피할 높이들 (화면 몫): 대장의 몸 가운데와 영웅.
+static func spots(b: Enemy) -> Array:
+	var out := []
+	var view := b.get_viewport()
+	var h := maxf(view.get_visible_rect().size.y, 1.0)
+	for n: Node2D in [b, MetaRef.valid(b.target) as Node2D]:
+		if n:
+			out.append((view.get_canvas_transform() * (n.global_position + Vector2(0, -50))).y / h)
+	return out
+
+
+## 쓰러진 우두머리 (없으면 null): 먹이 그 자리에서 번진다. 처치 뒤엔 그룹에서 빠지므로 몸이 남은 노드에서 찾는다.
+static func _boss(fb: Feedback) -> Enemy:
 	for n in fb.get_tree().root.find_children("*", "", true, false):
 		var b := n as Enemy  # 형 이름 검색은 class_name을 못 맞추므로 전부 훑어 거른다
 		if b and b.data and b.data.is_boss:
-			return b.get_viewport().get_canvas_transform() * b.global_position
-	return Vector2(-1, -1)
+			return b
+	return null

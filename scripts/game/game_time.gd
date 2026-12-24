@@ -40,7 +40,13 @@ static var merge_keep_s: float = 0.2
 
 
 ## 지금 시각(ms): 멈춤·멈춤 간격을 재는 모든 곳이 이것을 쓴다 (BladeBite·SkillHitStop·SkillMultiHit).
+## 찍는 도구만: 틀 수로 센 시각 (느린 러너에서도 실제 시계로 도는 장면이 제 빠르기로 찍히게). -1 = 안 씀. 시뮬의 clock과 달리 그림은 다 나온다.
+static var film_ms := -1
+
+
 static func now_ms() -> int:
+	if film_ms >= 0:
+		return film_ms
 	return int(clock.call()) if clock.is_valid() else Time.get_ticks_msec()
 
 
