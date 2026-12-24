@@ -80,7 +80,8 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 ## 길 s, 날에서 안쪽으로 px인 자리 (순수, 시험용).
 func at(s: float, px: float) -> Vector2:
 	if _half > 0.0:
-		return Vector2.from_angle(_side * lerpf(-_half, _half, s)) * (_w - px)
+		var rim := _w * (1.0 - data.spiral * pow(1.0 - minf(s / 0.62, 1.0), 1.6))  # 안에서 시작해 6할 자리부터 판정 끝
+		return Vector2.from_angle(_side * lerpf(-_half, _half, s)) * (rim - px)
 	return Vector2(s * _len, edge(data, s, _w) - px)
 
 

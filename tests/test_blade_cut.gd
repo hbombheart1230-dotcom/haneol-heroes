@@ -75,6 +75,13 @@ func test_reap_circles_once_only_for_the_spin() -> void:
 	var c := s.cut_for("대숲 낫질", d)
 	assert_object(c).is_not_null()
 	assert_float(c.draw + c.hold + c.dry).is_less_equal(0.65)
+	assert_float(BladeCutFx.at_time(c, c.draw).y).is_greater(0.3)  # 다 돌았을 땐 꼬리가 이미 마르는 중 (고리로 안 보이게)
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var fx := BladeCutFx.cone(world, c, Vector2.ZERO, Vector2.DOWN, 240.0, 360.0, -1.0)
+	fx.set_process(false)
+	assert_float(fx.at(0.0, 0.0).length()).is_less(200.0)
+	assert_float(fx.at(0.9, 0.0).length()).is_equal_approx(240.0, 0.1)
 	for k: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.THRUST]:
 		d.kind = k
 		assert_object(s.cut_for("대숲 낫질", d)).is_null()

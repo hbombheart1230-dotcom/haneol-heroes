@@ -61,7 +61,7 @@ void fragment() {
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
 		float taper = sqrt(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0));
-		float ew = max(edge_px * taper * (0.7 + 0.6 * st), 0.01);
+		float ew = max(edge_px * taper * mix(0.7, 1.25, s) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게
 		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
 		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
 		vec4 o = vec4(c, al);

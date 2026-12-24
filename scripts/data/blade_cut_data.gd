@@ -6,6 +6,7 @@ extends Resource
 @export_group("시간 (초)")
 ## 한쪽 끝 → 다른 끝.
 @export var draw: float = 0.08
+## 다 그어진 뒤 마르기까지. 음수면 긋는 동안 꼬리가 먼저 마른다 (도는 베기).
 @export var hold: float = 0.05
 ## 꼬리부터 마르는 초.
 @export var dry: float = 0.38
@@ -15,6 +16,8 @@ extends Resource
 ## 날이 휜 정도, 획 깊이 (띠 폭의 몫), 밝은 날 선 굵기 (px).
 @export var bow: float = 0.55
 @export var depth: float = 0.62
+## 부채꼴에서 안쪽에서 시작해 바깥으로 감기는 몫 (반지름의): 한 바퀴 도는 베기가 고리로 읽히지 않게. 0 = 판정 끝만 따라감.
+@export var spiral: float = 0.0
 @export var edge_px: float = 6.0
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
