@@ -42,7 +42,9 @@ func _run() -> void:
 	for c in sp.get_children():
 		if c is Enemy:
 			c.queue_free()
-	for i in 90:  # 판이 자리 잡을 때까지
+	for i in 90:  # 판이 자리 잡을 때까지 (적은 계속 치운다: 먼지·점만 보이게)
+		for e in get_nodes_in_group(Enemy.GROUP):
+			e.queue_free()
 		await process_frame
 	player.dash.charges = 0
 	player.dash._progress = 0.0

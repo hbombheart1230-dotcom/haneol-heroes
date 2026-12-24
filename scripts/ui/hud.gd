@@ -301,6 +301,8 @@ func _draw_dash_pips(cv: CanvasItem) -> void:
 			InkPaint.ring(cv, c, r, st.pip_ring)
 			cv.draw_arc(c, r * 0.9, 0.0, TAU, 24, Color(st.pip_gold, 0.9), 2.0)  # 찼다: 금 테두리가 한 바퀴 닫힘
 		else:
+			if cd:
+				InkPaint.wash(cv, c, r * st.pip_fill_scale, Color(st.pip_gold, cd.pip_glow * cue * 0.55))  # 빈 점이 금빛으로 번쩍
 			InkPaint.ring(cv, c, r, st.pip_empty.lerp(st.pip_gold, cd.pip_glow * cue) if cd else st.pip_empty)
 			if i == d.charges:
 				cv.draw_arc(c, r * 0.9, -PI / 2, -PI / 2 + TAU * d.get_recharge_ratio(), 24, Color(st.pip_gold, 0.85), 4.0)

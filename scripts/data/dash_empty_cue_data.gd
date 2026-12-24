@@ -15,7 +15,7 @@ const PATH := "res://data/feel/dash_empty_cue.tres"
 @export var nudge_px: float = 5.0
 @export var nudge_time: float = 0.14
 ## 있는 붓 먼지(발밑 내닫기·멈춤 먼지)를 이 몫으로 줄여 푸석하게 (알 수·속도·크기·수명).
-@export var dust_scale: float = 0.5
+@export var dust_scale: float = 0.7
 ## 소리 (Feedback.play 종류, 있는 발소리를 낮은 음높이로)와 음높이.
 @export var sfx: StringName = &"step"
 @export var sfx_pitch: float = 0.62
