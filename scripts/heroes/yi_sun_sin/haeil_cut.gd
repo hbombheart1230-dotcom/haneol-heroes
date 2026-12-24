@@ -66,8 +66,10 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 			GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true, 0.0, &"yi_haeil_hold")
 	if big and cut.break_vfx and p and is_instance_valid(p):
 		var when := maxf(p.lifetime * cut.break_at, 0.05)
+		var ref := weakref(p)  # 물결이 먼저 지워질 수 있다
 		TickDelay.after(ctx.player, when, func() -> void:
-			if is_instance_valid(p) and p.is_inside_tree():
-				Feedback.vfx_burst(cut.break_vfx, p.global_position, p.direction, s.vfx_level)
+			var w := ref.get_ref() as Projectile
+			if w and w.is_inside_tree():
+				Feedback.vfx_burst(cut.break_vfx, w.global_position, w.direction, s.vfx_level)
 				if cut.break_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(cut.break_sfx, 0.05))
