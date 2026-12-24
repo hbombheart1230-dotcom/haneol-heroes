@@ -263,19 +263,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 띠 글 뒤 먹 판 (머리 글·본문 같은 자리·같은 비율): 글 크기 px, 줄 수.
+func _plate(vp: Vector2, px: int, rows: int, a: float) -> void:
+	InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - px * 1.25, vp.x * 0.7, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
+
+
 func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "" or head != "":
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
 		var heading := head_left > 0.0
 		if heading:  # 머리 글만 크게 (금빛)
-			InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - head_px * 1.25, vp.x * 0.7, head_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
+			_plate(vp, head_px, 1, sa)
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(head), head_px, Color(UiStyle.GOLD, sa), vp.x, Color(UiStyle.INK, sa), 12)
 			return
 		if stagger_word == "":
 			return
 		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
-		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * (1.8 + 1.15 * (lines.size() - 1))), Color(0.02, 0.02, 0.04, 0.8 * sa))
+		_plate(vp, stagger_px, lines.size(), sa)
 		for i in lines.size():
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
