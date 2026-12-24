@@ -31,7 +31,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_fx.tres" id="fx_limanju"]
 
-; 12-24 (사용자 "이만주 쉬움", 세종 3장 = 약간 어려움): 걸어 나가면 헛돌던 부채꼴 대신 이어치기. 내려 베기 → 가로 쓸기 → 덮치기. 앞 타를 피했을 때만
+; 12-24 (사용자 이만주 쉬움, 세종 3장 = 약간 어려움): 걸어 나가면 헛돌던 부채꼴 대신 이어치기. 내려 베기 → 가로 쓸기 → 덮치기. 앞 타를 피했을 때만
 ; 이어지고 맞으면 거기서 끝. 첫 타에 내닫아도 둘째부터는 굳은 뒤 걸어서 빠진다. 끝까지 피하면 큰 빈틈.
 [sub_resource type="Resource" id="Track_chop"]
 script = ExtResource("track")
