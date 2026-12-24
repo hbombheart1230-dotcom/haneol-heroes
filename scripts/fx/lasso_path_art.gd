@@ -76,7 +76,7 @@ func _draw() -> void:
 func _shade(u: float, soft: float, hard: float) -> Color:
 	if u <= share:
 		return Color(DEEP, hard * fade)
-	var bright := clampf(maxf(glow(u, _t, share), 1.0 - (_t - 0.9) / 0.6), 0.0, 1.0)  # 처음 1초는 온 길이 또렷
+	var bright := 1.0 if share <= 0.02 else clampf(maxf(glow(u, _t, share), 0.35), 0.0, 1.0)  # 돌기 시작할 때까지 온 길이 또렷
 	return Color(PALE, soft * (0.55 + 0.45 * bright) * fade * _clear(u))
 
 
@@ -96,7 +96,7 @@ func _lead_stroke() -> void:
 		for i in 16:
 			var u := i / 15.0
 			at.append(lead_spot(hero, radius, side, u))
-			var w := WIDE * 0.85 * (0.25 + 0.75 * smoothstep(0.0, 0.7, u)) * (1.0 - 0.55 * smoothstep(0.8, 1.0, u))
+			var w := WIDE * 1.15 * (0.3 + 0.7 * smoothstep(0.0, 0.7, u)) * (1.0 - 0.55 * smoothstep(0.8, 1.0, u))
 			wide.append(w + (8.0 if pass_i == 0 else 0.0))
 			c.append(Color(DEEP, 0.55 * a * smoothstep(0.0, 0.15, u)) if pass_i == 0 else Color(col, 0.92 * a * smoothstep(0.0, 0.15, u)))
 		_brush.ribbon(at, wide, c)
@@ -106,7 +106,7 @@ func _lead_stroke() -> void:
 		var dir := (tip - lead_spot(hero, radius, side, u)).normalized()
 		var f := a * sin(PI * u)
 		for w: float in [-1.0, 1.0]:
-			_brush.ribbon(PackedVector2Array([tip - dir.rotated(w * 0.7) * 34.0, tip]), PackedFloat32Array([9.0, 13.0]), PackedColorArray([Color(DEEP, 0.0), Color(DEEP, 0.95 * f)]))
+			_brush.ribbon(PackedVector2Array([tip - dir.rotated(w * 0.75) * 46.0, tip]), PackedFloat32Array([12.0, 19.0]), PackedColorArray([Color(DEEP, 0.0), Color(DEEP, 0.95 * f)]))
 
 
 ## 한 겹(1/3) = 긴 붓 획 하나: 갈라진 털 네 가닥이 꼬리에서 모여 부풀고, 앞은 달리는 쪽으로 뾰족하게 맺힌다. 먹흙 밑획 위에 흙빛.
