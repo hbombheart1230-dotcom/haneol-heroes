@@ -6,7 +6,6 @@ var _old := []
 
 
 func before_test() -> void:
-	get_tree().paused = false  # 앞 스위트가 멈춰 둔 채 끝나면 판이 안 시작된 것처럼 보였다 (순서 의존)
 	_old = [EnemyAttack.clock, GameSettings.settings_path, GameSettings.title_seen, GameSettings.opening_seen,
 		GameSettings.hero_picked, GameSettings.want_stage_list, GameSettings.tutorial_enabled, GameSettings.coach_seen, GameSettings.hero_id]
 	EnemyAttack.clock = Callable()
@@ -45,7 +44,8 @@ func test_five_second_pause_does_not_count_as_fight_time() -> void:
 	var main := _main()
 	for i in 3:
 		await get_tree().process_frame
-	assert_bool(get_tree().paused).override_failure_message("판이 시작되지 않음").is_false()
+	get_tree().paused = false  # 같은 조각의 앞 스위트가 남긴 멈춤 (단독은 안 멈춤). 여기서 재는 것은 아래 5초 멈춤뿐
+	await get_tree().process_frame
 	var before := EnemyAttack.now_sec()
 	get_tree().paused = true  # SealChoice·LessonAsk·SettingsScreen·FrenzyFreeze가 하는 것
 	await get_tree().create_timer(5.0, true).timeout
