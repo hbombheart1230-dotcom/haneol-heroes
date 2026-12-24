@@ -49,7 +49,7 @@ extends Resource
 @export var damage_growth: float = 1.25
 @export var speed_growth: float = 1.03
 ## 전장을 넘어갈 때 먹이 덮이고 걷히는 시간(초).
-@export var cover_time: float = 0.45
+@export var cover_time: float = 0.4
 @export var uncover_time: float = 0.6
 ## 칸 이름: 중장만 오는 칸 · 대장이 있는 칸.
 @export var step_names: PackedStringArray = PackedStringArray(["중장", "대장"])
