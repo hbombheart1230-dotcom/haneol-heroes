@@ -52,6 +52,13 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 			if String(u.id) == "major_tide":  # 짝이 켜는 큰 변형 (물살): 짝 자료를 켠다
 				SynergyState.active.append(load("res://data/upgrades/synergies/yi_sun_sin_tide_form.tres") as SynergyDef)
 	player.facing = Vector2.RIGHT
+	if parts.size() > 8:  # 아홉째 = 멀리서 (배율 k): 카메라를 멈춰 두고 내닫는 길의 처음과 끝이 가운데 오게 (12-25)
+		var cam := root.get_camera_2d()
+		if cam:
+			cam.top_level = true
+			cam.position_smoothing_enabled = false
+			cam.zoom = Vector2.ONE / float(parts[8])
+			cam.global_position = spot + Vector2(250.0, 110.0)
 	var one := parts.size() > 3 and parts[3] != "-"
 	var foe := parts[3] if one else "waegun_soldier"
 	SkillGrowthData.mode = -1
