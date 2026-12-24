@@ -224,6 +224,8 @@ def mix(played, ducks, focus, bank, music, a, b, music_at=20.0):
         cut = int((end - t) * SR)
         if cut < m:
             x = x[:cut].copy()
+            f = min(cut, int(0.005 * SR))
+            x[cut - f:] *= np.linspace(1, 0, f)  # 엔진도 끊을 때 짧게 줄인다 (딱 소리 없음)
         s = int((t - a) * SR)
         i, j = max(s, 0), min(s + len(x), n)
         if j > i:
