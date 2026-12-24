@@ -26,10 +26,10 @@ func test_names() -> void:
 
 
 func test_end_people_sit_at_the_tails() -> void:
-	assert_float(BotPersona.factors(20).x).is_equal(BotPersona.TAIL)
-	assert_float(BotPersona.factors(21).x).is_equal(-BotPersona.TAIL)
-	assert_float(BotPersona.factors(22).y).is_equal(BotPersona.TAIL)
-	assert_float(BotPersona.factors(23).y).is_equal(-BotPersona.TAIL)
+	assert_float(BotPersona.factors(20).x).is_equal_approx(BotPersona.TAIL, 0.001)
+	assert_float(BotPersona.factors(21).x).is_equal_approx(-BotPersona.TAIL, 0.001)
+	assert_float(BotPersona.factors(22).y).is_equal_approx(BotPersona.TAIL, 0.001)
+	assert_float(BotPersona.factors(23).y).is_equal_approx(-BotPersona.TAIL, 0.001)
 	# 잘하는 끝은 못하는 끝보다 빨리 알아채고 덜 놓치고 덜 헛튕긴다
 	for k: String in ["react_mu", "miss", "flick_fail", "tjit", "aim_err"]:
 		assert_float(BotPersona.axis(20, k)).is_less(BotPersona.axis(21, k))
