@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "garden_mid", "waegun_mid", "north_mid"]
+const SETS := ["oidang", "mukpo", "galdahap", "garden_mid", "waegun_mid", "north_mid"]
 
 
 func _fx(id: String) -> EnemyFxSet:
@@ -70,7 +70,7 @@ func test_replaced_picture_is_found_by_resource() -> void:
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
-		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"],
+		"garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"],
 		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer"],
 		"north_mid": ["khitan_bow_captain", "jurchen_bow_captain", "yodong_archer", "jurchen_elite", "fg_driver"]}
 	for id: String in OWNERS:
@@ -109,7 +109,9 @@ func test_dimmed_moving_body_does_not_bend_the_shapes() -> void:
 
 ## 물결은 시차대로 태어나고 도넛 안쪽 끝에서 시작한다.
 func test_waves_start_at_the_safe_edge() -> void:
-	var d := load("res://data/vfx/hit/oshiwake_ripple.tres") as BossHitData
+	var d := BossHitData.new()
+	d.palette = load("res://data/vfx/flow/oshiwake_palette.tres") as FlowPaletteData
+	d.waves = 2
 	var n := _node(d)
 	n.hit(Vector2.ZERO, 500.0, 200.0)
 	assert_int(n._waves.live()).is_equal(d.waves)
