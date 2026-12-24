@@ -43,10 +43,14 @@ static func longest_gap(r: Dictionary) -> float:
 	return 0.0 if g.is_empty() else float(g.max())
 
 
-## 같은 공격을 또 했나: 게임이 고를 때 쓰는 꼴(BossPatternPicker.shape_of)이 같고 이어치기가 아닐 때. 데이터의 kind만 보면
+## 같은 공격을 또 했나 (이어치기 아닐 때): 기술 이름이 둘 다 있으면 이름으로, 아니면 게임이 고를 때 쓰는 꼴(BossPatternPicker.shape_of)로. 데이터의 kind만 보면
 ## 연타 끝의 내려치기(pick_kind로 연타 종류)와 뛰어들기·침이 모두 '내려치기'라 서로 다른 공격을 같다고 했다 (오이당, 12-25).
 static func same_attack(prev: EnemyAttackData, cur: EnemyAttackData) -> bool:
-	return prev.follow_up != cur and BossPatternPicker.shape_of(prev) == BossPatternPicker.shape_of(cur)
+	if prev.follow_up == cur:
+		return false
+	if prev.move_name != "" and cur.move_name != "":
+		return prev.move_name == cur.move_name
+	return BossPatternPicker.shape_of(prev) == BossPatternPicker.shape_of(cur)
 
 
 ## 문제 목록 (비면 통과). free_max = 휘청을 뺀 간격 상한.
