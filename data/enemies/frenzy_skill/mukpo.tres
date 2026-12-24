@@ -4,6 +4,8 @@
 ; 어려움·지옥은 꼬리 뒤 다시 덮침. 뽑기 mukpo_pool에서 가져와 꼬리 가운데를 비운 것 (한 대 체력 14%).
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Resource" path="res://data/vfx/flow/honey_palette.tres" id="honey"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_tail"]
 
@@ -142,9 +144,58 @@ dry = 0.08
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
 dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
+[sub_resource type="Resource" id="Honey_pounce"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 900.0
+windup = 1.2
+radius = 130.0
+damage = 10
+cooldown = 2.4
+recovery = 1.2
+frame_hp_frac = 0.12
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Honey"]
+script = ExtResource("3_debuff")
+kind = 10
+round_floor = true
+seconds = PackedFloat32Array(2.8, 4.0, 4.4)
+spread_time = 0.7
+hell_follow = SubResource("Honey_pounce")
+follow_shown = true
+word = "내달아 건너라!"
+palette = ExtResource("honey")
+
+; 도토리 벼락 자리 (광폭만, 29): 꿀단지가 영웅 자리에 떨어져 번진다. 맞지 않아도 깔린다.
+[sub_resource type="Resource" id="Honey_drop"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "꿀 벼락"
+move_rank = 1
+anim = &"attack2"
+live_anim = &"l_cast"
+trigger_range = 700.0
+windup = 1.1
+radius = 125.0
+damage = 5
+frame_hp_frac = 0.07
+cooldown = 2.4
+recovery = 0.8
+bypass_cap = true
+reuse_after = 14.0
+strike_sfx = &"e_heavy"
+debuff = SubResource("Honey")
+
 [resource]
 script = ExtResource("1_data")
 attack = SubResource("Pounce")
 harder = Array[ExtResource("2_atk")]([SubResource("Pounce_hard")])
 slam = SubResource("Slam_stroke")
 ring = SubResource("Tail_stroke")
+trade_out = "도토리 벼락"
+trade_in = SubResource("Honey_drop")

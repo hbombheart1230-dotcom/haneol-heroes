@@ -86,7 +86,9 @@ func _ready() -> void:
 static func materials() -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	var out: Array = [null, add]
+	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
+	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	var out: Array = [null, add, flat]
 	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, INK_STROKE, SHOCKWAVE, INK_SHADOW]:
 		var m := ShaderMaterial.new()
 		m.shader = sh

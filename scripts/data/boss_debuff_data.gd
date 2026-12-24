@@ -10,7 +10,12 @@ extends Resource
 ## BLIND 앞이 좁아짐 (Whiteout): 화면 가장자리부터 하얘지고 영웅 둘레만 또렷하다. 바람을 등지면 넓어진다. 맞지 않아도 온다.
 ## GRASS 독풀 (VenomGrass): 풀 포기가 번져 설 자리가 준다. 서 있으면 조금씩 닳고, 평타·기술로 베면 사라진다. 맞지 않아도 돋는다.
 ## FLING 튕겨 날림 (BossFling): 대장 반대쪽으로 멀리 날아간다. 날아가는 동안 내달으면 바로 서고 대장이 비틀거린다 (break_reel).
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
+## DRAG 끌고 달림 (BossDragRun): 줄에 걸린 채 달리는 대장에게 끌려간다. 걷기·공격은 되고, 대장 반대로 내달으면 끊기며 대장이 비틀거린다.
+## CAGE 방패 우리 (BossCage): 둘레에 방패가 박힌다. 늘 비어 있는 틈으로 나가거나 방패 하나를 쳐서 넘어뜨린다. 나가면 대장이 비틀거린다.
+## FUSE 몸에 붙는 심지 (BossFuse): 손발은 그대로. 내닫을 때마다 한 겹 풀려 fuse_loops번이면 떨어지고 대장이 비틀거린다. 다 타면 터져 다친다.
+## GRAB 붙잡아 던짐 (BossGrab): 들어 올려 넓은 쪽으로 던진다. 안 다치고, 내닫기 한 번이면 빠져나온다. fling_px·fling_tilt·fling_lift·break_reel도 씀.
+## STICKY 끈끈한 꿀 (HoneyPool): 둥글게 번진 자리에서 걸음만 느려진다. 내닫기로 건넌다. 맞지 않아도 깔린다.
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, STICKY }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -20,6 +25,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var width: PackedFloat32Array = PackedFloat32Array()
 ## 지옥에서만 겹치는 정해진 수 하나 (이어치기 대신 들어감). 비면 원래 이어치기. 예고는 이 공격 자료의 windup 그대로 (0.9초 이상).
 @export var hell_follow: EnemyAttackData
+## 겹치는 수의 바닥 예고는 어려움·지옥에서도 늘 보인다 (메인 12-24 "예고가 안 보이면 디버프가 아니라 억울함", Whiteout.keeps_tell와 같은 까닭).
+@export var follow_shown: bool = false
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
 ## 걸린 순간 위 띠 글 (판마다 처음 word_times번) · 크기.
@@ -32,6 +39,40 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])
 @export var walk_mult: float = 0.5
 @export var break_reel: float = 1.2
+@export_group("끌고 달림 (DRAG, pull_px = 대장이 달리는 거리 · walk_mult · break_reel도 씀)")
+## 줄 길이 · 여기서 더 늘어날 수 있는 길이 (px) · 다 늘어났을 때 대장 빠르기 배.
+@export var rope_px: float = 215.0
+@export var stretch_px: float = 60.0
+@export var strain_slow: float = 0.55
+## 늘어난 px마다 더 당기는 빠르기 (1/초) · 대장이 다 빨라지는 시간(초) · 끌리는 몸 기울기(도, 그림만).
+@export var reel_in: float = 2.5
+@export var ride_rise: float = 0.25
+@export var drag_tilt: float = 30.0
+## 내닫는 쪽과 대장 반대쪽의 내적이 이 이상이면 끊긴다 (0 = 반대쪽 반원).
+@export var break_dot: float = 0.2
+@export_group("방패 우리 (CAGE, break_reel도 씀)")
+## 우리 반지름 (px) · 방패 수 · 늘 비어 있는 틈 (도) · 방패 하나가 버티는 횟수 · 평타가 방패에 닿는 거리 (px).
+@export var cage_px: float = 150.0
+@export var shields: PackedFloat32Array = PackedFloat32Array([6.0, 7.0, 7.0])
+@export var gap_deg: PackedFloat32Array = PackedFloat32Array([110.0, 85.0, 75.0])
+@export var shield_hits: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 3.0])
+@export var shield_reach: float = 210.0
+## 예고의 이 몫 안에 · 이 빠르기(px/초)까지로 뒤로 물러나 min_range를 벌린다.
+@export var back_part: float = 0.5
+@export var back_speed: float = 620.0
+@export_group("몸에 붙는 심지 (FUSE, break_reel도 씀)")
+## 감긴 겹 수 = 떨쳐 낼 내닫기 수 · 다 탔을 때 다치는 최대 체력 몫.
+@export var fuse_loops: int = 2
+@export var blast_frac: PackedFloat32Array = PackedFloat32Array([0.1, 0.14, 0.16])
+@export_group("붙잡아 던짐 (GRAB)")
+## 들고 있는 시간(초, seconds에 든다) · 대장 발에서 손까지 (px) · 들린 높이 (px, 그림만).
+@export var grab_time: float = 0.5
+@export var grab_hand: Vector2 = Vector2(46.0, 10.0)
+@export var grab_lift: float = 96.0
+@export_group("끈끈한 꿀 (STICKY)")
+## 다 번진 지름 (px) · 밟은 동안 걷기 배율.
+@export var pool_px: PackedFloat32Array = PackedFloat32Array([420.0, 540.0, 580.0])
+@export var stick_walk: PackedFloat32Array = PackedFloat32Array([0.55, 0.42, 0.42])
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16
@@ -109,6 +150,11 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var rise_time: float = 0.45
 @export var back_dot: float = 0.35
 @export var clear_ease: float = 5.0
+## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).
+@export var dash_clear_px: float = 0.0
+@export var dash_clear_time: float = 0.9
+## 연기를 그리는 해상도 몫 (1 = 온 해상도, 0.5 = 반: 작은 화면에 그려 늘린다, 폰에서 무거울 때).
+@export_range(0.25, 1.0) var smoke_res: float = 1.0
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:

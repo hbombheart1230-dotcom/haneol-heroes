@@ -28,6 +28,7 @@ var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 �
 var _net_a := 0.0
 var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
+var _wind_seen := Vector2.ZERO  # 지난 틀의 기울기 (각도, 초)
 
 
 func _ready() -> void:
@@ -66,6 +67,11 @@ func _process(delta: float) -> void:
 		elif _flung:  # 날아가다 내달아 섰다: 바로 똑바로
 			_flung = false
 			_stop_lean()
+	elif _wind_on and _flung and wl != _wind_seen:  # 들려 있다가 던져짐 (갈다합 29): 뜬 채로 이어서 떨어진다
+		_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
+		_time *= 2.0  # 꼭대기(가운데)에서 시작해 던져진 시간 끝에 땅에 닿는다 (처음부터면 한 틀에 바닥으로 뚝 떨어졌다)
+		_t = _time * 0.5
+	_wind_seen = wl
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		if not _flung:  # 날아가는 몸짓을 맞은 움찔이 덮지 않게

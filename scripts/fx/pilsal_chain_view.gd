@@ -56,8 +56,9 @@ static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
 	v.z_index = 1
 	v._from = PilsalHookAnswer.mouth(e)
 	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 그늘은 같은 층에서 몸보다 먼저 = 몸 뒤 (사슬 몸은 z로 위)
 	v.global_position = Vector2.ZERO
-	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LINKS.shadow_drop))
+	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LINKS.shadow_drop), true)
 	v._links.begin_fly(v._from, at)
 	return v
 

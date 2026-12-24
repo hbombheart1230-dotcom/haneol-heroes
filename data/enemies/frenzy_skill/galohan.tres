@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 갈로한 (광개토) 광폭 새 기술 "올가미 끌고 달리기" (29, 사용자 12-23 표 "올가미 끌기"): 고리를 돌려 던져 걸고 넓은 쪽으로 내달린다.
+; 대장 반대로 내달으면 끊긴다. 보통 1.3초 짧게 · 어려움 1.8초 · 지옥은 풀리기 직전 도끼 내려찍기 예고 (1.1초) 하나.
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+
+[sub_resource type="Resource" id="Chop"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "도끼 내려찍기"
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 900.0
+windup = 1.1
+radius = 130.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Drag"]
+script = ExtResource("3_debuff")
+kind = 6
+seconds = PackedFloat32Array(1.3, 1.8, 2.0)
+pull_px = PackedFloat32Array(420, 720, 860)
+overlap = PackedFloat32Array(0, 0, 0.4)
+walk_mult = 0.6
+break_reel = 1.4
+hell_follow = SubResource("Chop")
+follow_shown = true
+word = "반대로 내달아라!"
+
+[sub_resource type="Resource" id="Throw"]
+script = ExtResource("2_atk")
+kind = 5
+move_name = "올가미 끌고 달리기"
+move_rank = 1
+anim = &"attack"
+live_anim = &"l1_attack2"
+trigger_range = 440.0
+windup = 1.1
+length = 440.0
+width = 110.0
+damage = 5
+frame_hp_frac = 0.07
+cooldown = 2.4
+recovery = 1.0
+miss_recovery = 1.6
+bypass_cap = true
+no_lane_flanks = true
+strike_sfx = &"e_swing"
+debuff = SubResource("Drag")
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Throw")
+first_range = 700.0
+every = 11.0

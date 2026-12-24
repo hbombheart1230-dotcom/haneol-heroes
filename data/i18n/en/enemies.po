@@ -1588,6 +1588,54 @@ msgstr "Ground freeze"
 msgid "얼음 밖으로!"
 msgstr "Off the ice!"
 
+#: data/enemies/frenzy_skill/galohan.tres
+msgid "올가미 끌고 달리기"
+msgstr "Lasso Drag Run"
+
+#: data/enemies/frenzy_skill/galohan.tres
+msgid "반대로 내달아라!"
+msgstr "Dash the other way!"
+
+#: data/enemies/frenzy_skill/oshiwake.tres
+msgid "방패 우리"
+msgstr "Shield Cage"
+
+#: data/enemies/frenzy_skill/oshiwake.tres
+msgid "틈으로 빠져나가라!"
+msgstr "Get out through the gap!"
+
+#: data/enemies/frenzy_skill/soda.tres
+msgid "심지 붙이기"
+msgstr "Burning Fuse"
+
+#: data/enemies/frenzy_skill/soda.tres
+msgid "두 번 내달아 떨쳐라!"
+msgstr "Dash twice to shake it off!"
+
+#: data/enemies/frenzy_skill/galdahap.tres
+msgid "붙잡아 던지기"
+msgstr "Grab and Hurl"
+
+#: data/enemies/frenzy_skill/galdahap.tres
+msgid "내달아 빠져나와라!"
+msgstr "Dash to break free!"
+
+#: data/enemies/frenzy_skill/mukpo.tres
+msgid "꿀 벼락"
+msgstr "Honey Drop"
+
+#: data/enemies/frenzy_skill/mukpo.tres
+msgid "내달아 건너라!"
+msgstr "Dash across it!"
+
+#: data/enemies/frenzy_skill/shimazu.tres
+msgid "화약 연기"
+msgstr "Powder Smoke"
+
+#: data/enemies/frenzy_skill/shimazu.tres
+msgid "내달아 연기를 헤쳐라!"
+msgstr "Dash to clear the smoke!"
+
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard veil"
