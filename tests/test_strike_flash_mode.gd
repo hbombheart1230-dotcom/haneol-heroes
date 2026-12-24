@@ -95,4 +95,4 @@ func test_same_amber_pop_then_rim_on_every_difficulty() -> void:
 func test_both_enemy_shaders_read_the_strike_light() -> void:
 	for f: String in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
 		var code := FileAccess.get_file_as_string(f)
-		assert_str(code).contains("strike_on = step(3.5, COLOR.a)").contains("vec4(1.0, 0.82, 0.28, 1.0)")
+		assert_str(code).contains("strike_on = step(3.5, COLOR.a)").contains("vec4(1.0, 0.72, 0.2, 1.0)")

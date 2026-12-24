@@ -22,6 +22,9 @@ func _run() -> void:
 	p.grant_invulnerability(999.0)
 	p.process_mode = Node.PROCESS_MODE_DISABLED
 	await _wait(4.5)
+	for c in main.get_children():  # 글 띠·단추는 가림
+		if c is CanvasLayer:
+			(c as CanvasLayer).visible = false
 	var foes: Array[Enemy] = []
 	sp.difficulty_mode = 2
 	for id in Array(args[2].split("+")) + (Array(args[3].split("+")) if args.size() > 3 else []):
@@ -42,7 +45,7 @@ func _run() -> void:
 			await _shot(foes, "%s/%s_%02d.png" % [out, look, roundi(left * 100)], look == "now")
 	foes[1].attack.state = EnemyAttack.State.READY
 	foes[1].reaction.on_hit(5, 40, Vector2.LEFT)
-	foes[1]._flash = Feedback.feel_data().flash_time * 0.6
+	foes[1]._flash = Feedback.feel_data().flash_time
 	await _shot(foes, out + "/hit.png")
 	quit()
 

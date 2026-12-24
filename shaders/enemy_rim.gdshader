@@ -43,8 +43,8 @@ varying float flash_v;
 varying float strike_v;
 varying float strike_on;
 // 치기 직전 호박빛 (12-25, 세 난이도 같은 색): 처음엔 몸 전체가 튀고 (strike_v), 그 뒤엔 실루엣에 붙은 테만 남는다 (strike_on).
-// 맞은 번쩍(몸 전체가 흰빛)과 색으로도, 모양으로도 갈린다. 테는 졸병 1.5배, 먹 테두리가 있는 큰 적은 번지지 않게 반.
-uniform vec4 strike_color : source_color = vec4(1.0, 0.82, 0.28, 1.0);
+// 맞은 번쩍(몸 전체가 흰빛)과 색으로도, 모양으로도 갈린다. 테는 졸병 1.5배, 먹 테두리가 있는 큰 적은 그 테두리만 물든다 (번지지 않게).
+uniform vec4 strike_color : source_color = vec4(1.0, 0.72, 0.2, 1.0);
 // 맞은 순간 몸을 덮는 색 (기본 흰색)과 테두리 색 (알파 0이면 테두리는 그대로). HitReactionData.hit_flash_style.
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
@@ -109,7 +109,7 @@ void fragment() {
 			+ texture(TEXTURE, k7).a * in_cell(k7, lo, hi) + texture(TEXTURE, k8).a * in_cell(k8, lo, hi);
 		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - tex.a) * ink_outline_alpha;
 	}
-	vec2 o = TEXTURE_PIXEL_SIZE * (rim_width * mix(1.0, ink_px > 0.0 ? 0.5 : 1.5, strike_on) + ink_px);  // 망령 빛 테두리는 먹 테두리 바깥
+	vec2 o = TEXTURE_PIXEL_SIZE * (rim_width * mix(1.0, 1.5, strike_on) + ink_px);  // 망령 빛 테두리는 먹 테두리 바깥
 	vec2 p1 = UV + vec2(o.x, 0.0);
 	vec2 p2 = UV - vec2(o.x, 0.0);
 	vec2 p3 = UV + vec2(0.0, o.y);
@@ -122,7 +122,7 @@ void fragment() {
 		+ texture(TEXTURE, p3).a * in_cell(p3, lo, hi) + texture(TEXTURE, p4).a * in_cell(p4, lo, hi)
 		+ texture(TEXTURE, p5).a * in_cell(p5, lo, hi) + texture(TEXTURE, p6).a * in_cell(p6, lo, hi)
 		+ texture(TEXTURE, p7).a * in_cell(p7, lo, hi) + texture(TEXTURE, p8).a * in_cell(p8, lo, hi);
-	float outside = clamp(n * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - tex.a);
+	float outside = (ink_px > 0.0 ? 1.0 - strike_on : 1.0) * clamp(n * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - tex.a);
 	// 바깥 번짐 (두 배 거리 네 점): 어두운 바닥에서 몸이 떠 보이게 테두리 밖으로 옅은 빛.
 	vec2 q1 = UV + vec2(o.x * 2.0, 0.0);
 	vec2 q2 = UV - vec2(o.x * 2.0, 0.0);
@@ -160,7 +160,7 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix * (1.0 - rim_clean));
 	float rim_a = rim_color.a * mix(1.0, wave, g * (1.0 - rim_clean));
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;  // 맞은 순간 테두리 (먹 실루엣 + 인주색 테두리 안)
-	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), min(strike_color.rgb * 1.25, vec3(1.0)), strike_on);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), min(strike_color.rgb * 1.12, vec3(1.0)), strike_on);
 	fr = max(fr, strike_on);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * node_color.a);

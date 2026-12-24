@@ -46,8 +46,8 @@ float lum(vec3 c) {
 }
 
 // 치기 직전 호박빛 (12-25, 세 난이도 같은 색): 처음엔 몸 전체가 튀고 (strike_v), 그 뒤엔 실루엣에 붙은 테만 남는다 (strike_on).
-// 맞은 번쩍(몸 전체가 흰빛)과 색으로도, 모양으로도 갈린다. 테는 졸병 1.5배, 먹 테두리가 있는 큰 적은 번지지 않게 반.
-uniform vec4 strike_color : source_color = vec4(1.0, 0.82, 0.28, 1.0);
+// 맞은 번쩍(몸 전체가 흰빛)과 색으로도, 모양으로도 갈린다. 테는 졸병 1.5배, 먹 테두리가 있는 큰 적은 그 테두리만 물든다 (번지지 않게).
+uniform vec4 strike_color : source_color = vec4(1.0, 0.72, 0.2, 1.0);
 uniform vec4 rim_color : source_color = vec4(0.4, 0.6, 1.0, 0.9);
 uniform float rim_width = 2.0;
 uniform float body_lift = 0.0;
@@ -145,7 +145,7 @@ void fragment() {
 			+ a_in(UV + k7, texture(TEXTURE, UV + k7).a) + a_in(UV - k7, texture(TEXTURE, UV - k7).a);
 		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - inked.a) * ink_outline_alpha;
 	}
-	vec2 ro = px * (rim_width * mix(1.0, ink_px > 0.0 ? 0.5 : 1.5, strike_on) + line_px + ink_px);
+	vec2 ro = px * (rim_width * mix(1.0, 1.5, strike_on) + line_px + ink_px);
 	vec2 rx = vec2(ro.x, 0.0);
 	vec2 ry = vec2(0.0, ro.y);
 	vec2 rd = vec2(ro.x, -ro.y);
@@ -153,7 +153,7 @@ void fragment() {
 		+ a_in(UV + ry, texture(TEXTURE, UV + ry).a) + a_in(UV - ry, texture(TEXTURE, UV - ry).a)
 		+ a_in(UV + ro, texture(TEXTURE, UV + ro).a) + a_in(UV - ro, texture(TEXTURE, UV - ro).a)
 		+ a_in(UV + rd, texture(TEXTURE, UV + rd).a) + a_in(UV - rd, texture(TEXTURE, UV - rd).a);
-	float outside = clamp(rn * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - inked.a);
+	float outside = (ink_px > 0.0 ? 1.0 - strike_on : 1.0) * clamp(rn * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - inked.a);
 	vec2 fx = rx * 2.0;
 	vec2 fy = ry * 2.0;
 	float far = a_in(UV + fx, texture(TEXTURE, UV + fx).a) + a_in(UV - fx, texture(TEXTURE, UV - fx).a)
@@ -186,7 +186,7 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
 	float rim_a = rim_color.a * mix(1.0, wave, g);
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;
-	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), min(strike_color.rgb * 1.25, vec3(1.0)), strike_on);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), min(strike_color.rgb * 1.12, vec3(1.0)), strike_on);
 	fr = max(fr, strike_on);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
