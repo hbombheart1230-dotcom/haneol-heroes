@@ -73,3 +73,16 @@ func test_same_material_shares_one_layer_and_empties() -> void:
 	await await_idle_frame()
 	await await_idle_frame()
 	assert_int(host.get_children().filter(func(n: Node) -> bool: return n is PatchFloor and not n.is_queued_for_deletion()).size()).is_equal(0)
+
+
+func test_lite_patch_keeps_colour_and_edge() -> void:
+	var look := load("res://data/vfx/patch/pond.tres") as PatchLookData
+	var was: Variant = ProjectSettings.get_setting(PatchLookData.LITE, false)
+	ProjectSettings.set_setting(PatchLookData.LITE, true)
+	var m := look.material()
+	ProjectSettings.set_setting(PatchLookData.LITE, was)
+	for k in PatchLookData.LITE_OFF:
+		assert_float(m.get_shader_parameter(k)).override_failure_message(k).is_equal(0.0)
+	assert_float(m.get_shader_parameter("ragged")).is_equal(look.ragged)
+	assert_float(m.get_shader_parameter("cover")).is_equal(look.cover)
+	assert_float(look.material().get_shader_parameter("weeds")).is_equal(look.weeds)

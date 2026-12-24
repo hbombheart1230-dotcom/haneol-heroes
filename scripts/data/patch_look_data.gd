@@ -43,6 +43,15 @@ extends Resource
 @export_range(0.0, 1.0) var dapple: float = 0.0
 
 
+## 프로젝트 설정 hh/art/patch_lite = true면 가벼운 쪽: 바탕 결·스밈·끝선·갈라진 금만 남긴다 (폰에서 느리면. 색과 판정 끝은 그대로).
+const LITE := "hh/art/patch_lite"
+const LITE_OFF: PackedStringArray = ["gloss", "sky", "bubbles", "ripples", "weeds", "specks"]
+
+
+static func lite() -> bool:
+	return bool(ProjectSettings.get_setting(LITE, false))
+
+
 func material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PatchFloor.SHADER
@@ -51,4 +60,7 @@ func material() -> ShaderMaterial:
 	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds",
 			"tide", "stretch", "sky", "cracks", "crack_px", "glow", "specks", "dapple"]:
 		m.set_shader_parameter(k, get(k))
+	if lite():
+		for k in LITE_OFF:
+			m.set_shader_parameter(k, 0.0)
 	return m
