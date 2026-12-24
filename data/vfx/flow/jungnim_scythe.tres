@@ -7,3 +7,7 @@
 [resource]
 script = ExtResource("1_c")
 palette = ExtResource("pal")
+leaves = 6
+leaf_px = 21.0
+leaf_fly = 150.0
+leaf_life = 0.7
