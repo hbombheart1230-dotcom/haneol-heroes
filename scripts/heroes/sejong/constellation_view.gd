@@ -84,13 +84,12 @@ static func draw_aim(sk: ConstellationSkill, canvas: CanvasItem, c: float, dir: 
 	return true
 
 
-## 북두칠성: 다 그은 별자리의 별이 한꺼번에 터진다 (패 v4 — 그을 때마다 터지면 별비에 묻혀 켜도 안 달라 보였다). 맞은 수.
-static func burst_stars(sk: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> int:
+## 북두칠성: 다 그은 별자리의 별이 그은 차례대로 잇달아 터진다 (패 v4 — 그을 때마다 터지면 별비에 묻혀 켜도 안 달라 보였다). 맞은 수.
+static func burst_star(sk: ConstellationSkill, ctx: SkillContext, p: Vector2) -> int:
 	var hits := 0
-	for p in pts:
-		for en in ctx.enemies_in_radius(p, sk.star_burst_radius):
-			if ctx.hit(en, roundi(sk.damage * 0.5), not sk.shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
-				hits += 1
-		if sk.star_burst_vfx:  # 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤)
-			StarRayFx.burst(p, sk.star_burst_radius + sk.star_burst_edge_px)
+	for en in ctx.enemies_in_radius(p, sk.star_burst_radius):
+		if ctx.hit(en, roundi(sk.damage * 0.5), not sk.shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
+			hits += 1
+	if sk.star_burst_vfx:  # 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤)
+		StarRayFx.burst(p, sk.star_burst_radius + sk.star_burst_edge_px, sk.star_burst_life)
 	return hits

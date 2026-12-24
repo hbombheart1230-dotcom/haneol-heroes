@@ -61,12 +61,13 @@ func _props(u: UpgradeDef) -> Dictionary:
 	return out
 
 
-func test_pado_long_card_has_echo_and_shorter_length() -> void:
+func test_pado_long_card_only_thickens() -> void:
 	var u := _card("yi", "yi_sun_sin", &"pado_long")
 	var p := _props(u)
-	assert_float((p["length"] as StatMod).value).is_equal(1.08)  # 패 v4: 길이만 (메아리·폭 뺌)
+	assert_float((p["width"] as StatMod).value).is_equal(1.15)  # 패 v4 (12-24): 두께만 (길이는 단계 곡선 몫, 메아리 뺌)
 	assert_bool(p.has("echo_ratio")).is_false()
-	assert_str(u.description).contains("길이")
+	assert_bool(p.has("length")).is_false()
+	assert_str(u.description).contains("두께")
 
 
 func test_pado_echo_cuts_the_path_again() -> void:
@@ -119,9 +120,9 @@ func test_damage_mark_adds_and_expires() -> void:
 
 
 func test_sundial_cards_have_different_tastes() -> void:
-	var strong := _props(_card("sj", "sejong", &"sundial_dmg"))
+	var strong := _props(_card("sj", "sejong", &"sundial_again"))
 	var long := _props(_card("sj", "sejong", &"sundial_long"))
-	assert_array(strong.keys()).contains_exactly(["freeze_time"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 멈춤, 하나는 오래
+	assert_array(strong.keys()).contains_exactly(["more_sweeps"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 거듭, 하나는 오래
 	assert_array(long.keys()).contains_exactly(["slow_time", "mark_time"])  # 머리 위 시곗바늘도 그만큼 오래
 
 

@@ -281,7 +281,7 @@ msgid "해시계 · 멈춘 시간"
 msgstr "Sundial · Time Stop"
 
 #: data/upgrades/sejong_major.tres:description
-msgid "느려진 적이 잠시 완전히 멈춘다"
+msgid "느려진 적이 0.8초 완전히 멈춘다"
 msgstr "Slowed enemies freeze completely for a moment"
 
 #: data/upgrades/shin_saimdang.tres:title
@@ -1148,3 +1148,9 @@ msgstr "Plum · Petal Bounce"
 
 msgid "맞은 적에게서 꽃잎 둘이 튀어\n옆 적을 친다"
 msgstr "Two petals fly from each enemy hit\nand strike others nearby"
+
+msgid "해시계 · 남는 그늘"
+msgstr "Sundial: Lingering Shade"
+
+msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
+msgstr "The swept shade stays 2.5s\nand slows enemies who enter"
