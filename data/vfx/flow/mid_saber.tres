@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 다라치 말 위 베기 (30): 위에서 내리긋는 크고 깊은 곡도 한 획, 눈가루가 바깥으로.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blade_frost_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.09
+hold = 0.05
+dry = 0.42
+depth = 0.44
+edge_px = 7.0
+spiral = 0.22
+leaves = 7
+leaf_px = 15.0
+leaf_fat = 0.5
+leaf_fly = 140.0
+leaf_out = 0.75

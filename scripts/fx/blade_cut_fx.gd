@@ -38,6 +38,12 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
+	for i in range(1, d.lines):  # 나란한 줄 (발톱): 안쪽일수록 조금 짧다
+		_arc(parent, d, origin, aim, radius * (1.0 - d.line_gap * i), deg * (1.0 - 0.08 * i), side)
+	return _arc(parent, d, origin, aim, radius, deg, side)
+
+
+static func _arc(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	var fx := BladeCutFx.new()
 	fx._half = deg_to_rad(deg) * 0.5
 	fx._side = side
@@ -81,7 +87,11 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 func at(s: float, px: float) -> Vector2:
 	if _half > 0.0:
 		var rim := _w * (1.0 - data.spiral * pow(1.0 - minf(s / 0.62, 1.0), 1.6))  # 안에서 시작해 6할 자리부터 판정 끝
-		return Vector2.from_angle(_side * lerpf(-_half, _half, s)) * (rim - px)
+		var arc := Vector2.from_angle(_side * lerpf(-_half, _half, s)) * (rim - px)
+		if data.straight <= 0.0:
+			return arc
+		var line := Vector2(_w * cos(_half) - px, _side * _w * sin(_half) * (2.0 * s - 1.0))  # 양 끝을 잇는 곧은 줄
+		return arc.lerp(line, data.straight)
 	return Vector2(s * _len, edge(data, s, _w) - px)
 
 

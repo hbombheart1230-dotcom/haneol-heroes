@@ -50,9 +50,10 @@ void fragment() {
 	float cut = edge - max(hair - 0.44, 0.0) * (0.8 + 2.4 * k) - max(n - 0.4, 0.0) * 1.6 * k - max(gap - 0.68 + k * 0.3, 0.0) * 3.0;
 	float cover = sm(0.0, fwidth(edge) + 0.06, cut);
 	float front = side * 0.5 + 0.5;  // 바깥이 밝은 마루
-	vec3 c = mix(deep.rgb, body.rgb, sm(0.1, 0.5, front + (hair - 0.5) * 0.5));
+	vec3 c = mix(mix(ink.rgb, deep.rgb, 0.55), body.rgb, sm(0.22, 0.6, front + (hair - 0.5) * 0.35));  // 안쪽은 짙은 골, 바깥은 번쩍이는 마루
 	c = mix(c, core.rgb, sm(0.45, 0.7, front + (hair - 0.5) * 0.6));
-	c = mix(c, hot.rgb, sm(0.62, 0.86, front + (n - 0.5) * 0.4) * (1.0 - k * 0.6));
+	c = mix(c, hot.rgb, sm(0.66, 0.8, front + (n - 0.5) * 0.25) * (1.0 - k * 0.5));
+	c *= 0.86 + 0.28 * step(0.5, fract(front * 3.0 + hair * 0.4));  // 두드린 쇠의 결 (물결을 따라 가는 줄)
 	c = mix(ink.rgb, c, sm(0.05, 0.22, cut));
 	float a = cover * (1.0 - sm(0.55, 1.0, k));
 	COLOR = vec4(c * a, a);

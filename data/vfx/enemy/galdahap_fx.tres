@@ -2,6 +2,9 @@
 
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(north_deep) + 바닥 먹(갈다합: 먹청록) — 와키·구루시마·시마즈와 같게.
 
+[ext_resource type="Resource" path="res://data/vfx/hit/galdahap_mark.tres" id="hit_mark"]
+[ext_resource type="Resource" path="res://data/vfx/hit/galdahap_ring.tres" id="hit_ring"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_mark_snow.tres" id="v_mark"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -27,3 +30,8 @@ grade = 2
 hero = ExtResource("h_hero")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_ring")])
 element = ExtResource("element")
+hits = {
+"사냥 고리": ExtResource("hit_ring"),
+"beat_ring3": ExtResource("hit_ring"),
+ExtResource("v_mark"): ExtResource("hit_mark")
+}

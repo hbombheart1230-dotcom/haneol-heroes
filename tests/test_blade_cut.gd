@@ -163,3 +163,16 @@ func test_mantis_beat_claws_are_alternating_cuts() -> void:
 		a = a.follow_up
 	assert_object(a).is_null()
 	Feedback.instance = was
+
+
+## 창의 긴 후리기: 양 끝은 판정 끝 그대로, 가운데만 곧게 펴진다 (판정 밖으로 안 나감).
+func test_straight_cone_keeps_its_ends() -> void:
+	var d := load("res://data/vfx/flow/mid_spear.tres") as BladeCutData
+	assert_float(d.straight).is_greater(0.5)
+	var fx: BladeCutFx = auto_free(BladeCutFx.new())
+	fx.data = d
+	fx._w = 240.0
+	fx._half = deg_to_rad(55.0)
+	assert_float(fx.at(0.0, 0.0).length()).is_equal_approx(240.0, 0.5)
+	assert_float(fx.at(1.0, 0.0).length()).is_equal_approx(240.0, 0.5)
+	assert_float(fx.at(0.5, 0.0).x).is_between(240.0 * cos(deg_to_rad(55.0)), 200.0)

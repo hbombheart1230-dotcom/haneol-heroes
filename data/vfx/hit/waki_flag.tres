@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 와키 군기 꽂기 (30): 깃대가 꽂힌 한 점에서 널이 쪼개지는 금이 먼저 번쩍 나고, 널 조각이 튀고, 바람이 그 점에서 곧게 뻗는다 (바람개비 없음).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/waki_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+chips = true
+chip_long = 3.0
+chip_dark = Color(0.5, 0.35, 0.22, 1)
+chip_light = Color(0.96, 0.8, 0.56, 1)
+crack = 0.85
+crack_life = 0.42
+crack_hot = true
+rise = 0.04
+fly = 0.3
+trail = 0.26
+thick = 0.075
+from = 0.04
+reach = 1.15
+squash = 0.85
+life = 0.55
+chip_size = 0.12
+chip_rise = 0.6
+chip_from = 0.06
+shade_life = 0.4

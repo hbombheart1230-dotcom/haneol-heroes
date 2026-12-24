@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
+uniform float cool = 0.35;  // 봉우리가 꺼진 뒤 어두워지는 몫
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.9, 0.9, 1.0);
 uniform vec4 body : source_color = vec4(0.6, 0.6, 0.6, 1.0);
@@ -17,6 +18,7 @@ uniform float from = 0.1;
 uniform float squash = 0.8;
 uniform float reach = 1.0;
 uniform float fingers = 9.0;
+uniform float crown_to = 0.72;
 uniform float crumble = 0.0;
 uniform float sticky = 0.0;  // 클수록 끝이 뭉툭하다 (진흙·침)
 
@@ -53,7 +55,7 @@ void vertex() {
 	float up = pow(k, 0.8);
 	float f = finger(a);
 	float h = rise * (0.75 + 0.6 * fract(seed * 7.13)) * 1.15 * 4.0 * up * (1.0 - up) * v * f;
-	float base = mix(from, 0.72 * reach, go) * (1.0 + 0.13 * sin(a * 2.0 + seed * 17.0) + 0.07 * sin(a * 5.0 + seed * 31.0));
+	float base = mix(from, crown_to * reach, go) * (1.0 + 0.13 * sin(a * 2.0 + seed * 17.0) + 0.07 * sin(a * 5.0 + seed * 31.0));
 	float out_r = base + (0.08 + 0.3 * go) * (1.0 - 0.65 * max(front, 0.0)) * v * sqrt(f);
 	VERTEX = u < 1.0 && age < INSTANCE_CUSTOM.w ? vec2(cos(a) * out_r, sin(a) * out_r * squash - h) : vec2(0.0);
 }
@@ -72,5 +74,6 @@ void fragment() {
 	c = mix(c, hot.rgb, sm(0.7, 1.0, lit + (n - 0.5) * 0.5) * near * (1.0 - 0.5 * u));
 	c = mix(ink.rgb, c, sm(0.03, 0.17, cut));
 	float a = cover * (1.0 - sm(0.75, 1.0, u));
+	c *= 1.0 - cool * sm(0.085, 0.245, age);
 	COLOR = vec4(c * a, a);
 }
