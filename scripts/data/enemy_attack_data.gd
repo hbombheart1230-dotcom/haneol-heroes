@@ -32,6 +32,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var width: float = 100.0
 ## 줄 시작을 몸 뒤로 얼마나(px) 물리나. 음수 = 폭의 반 (지금까지). 폭이 길이보다 넓은 '가로로 쓰는 띠'(12-24)는 몸 뒤가 맞지 않게 작게.
 @export var band_back: float = -1.0
+## 비스듬한 띠 (29, 찌르기 꼴): 0이 아니면 띠가 몸 앞 band_ahead(px) 자리를 비스듬히 가로지른다. 0에 가까우면 가로, 90이면 겨눈 줄과 나란히 —
+## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
+@export var band_tilt_deg: float = 0.0
+@export var band_ahead: float = 110.0
 ## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
 @export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
@@ -274,13 +278,23 @@ func back_px() -> float:
 
 ## 가로로 쓰는 띠인가 (찌르기 꼴, 폭 > 길이).
 func swept() -> bool:
-	return kind == Kind.THRUST and width > length
+	return kind == Kind.THRUST and (width > length or band_tilt_deg != 0.0)
+
+
+## 비스듬한 띠에서 칼이 가는 쪽 (단위 벡터).
+func tilt_dir(aim: Vector2) -> Vector2:
+	var t := deg_to_rad(band_tilt_deg)
+	return HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * cos(t) - aim.normalized() * sin(t)
 
 
 ## 띠의 긴 쪽 (그림용): [시작, 끝, 폭]. 보통 줄은 몸 → 끝, 가로 띠는 칼이 가는 쪽으로.
 func long_axis(origin: Vector2, aim: Vector2) -> Array:
 	if not swept():
 		return [origin, origin + aim * length, width]
+	if band_tilt_deg != 0.0:
+		var c := origin + aim * band_ahead
+		var reach := tilt_dir(aim) * length * 0.5
+		return [c - reach, c + reach, width]
 	var mid := origin + aim * (length - back_px()) * 0.5
 	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
 	return [mid - half, mid + half, length + back_px()]
