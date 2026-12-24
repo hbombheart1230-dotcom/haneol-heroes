@@ -25,7 +25,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var shot_scale: float = 2.2
 ## REFLECT: 되받아 우두머리를 맞혀야 하는 수 (난이도 0 보통·1 어려움·2 지옥, 비었으면 하나).
 @export var reflect_by_level: PackedInt32Array = PackedInt32Array()
-## REFLECT: 탄이 이만큼 날 때까지 높이 떠서 영웅 위로 지나간다 (px, 0 = 처음부터 되받을 수 있음).
+## REFLECT: 대장에게서 이만큼 물러난 자리에서만 되받는다 (px, 내닫기를 시작한 자리로 잰다). 안쪽이면 탄이 높이 떠서 지나간다. 0 = 어디서든.
 @export var reflect_min_px: float = 0.0
 ## HOOK: 창 열고 hook_at초에 영웅 옆으로 갈고리를 던진다 · 날아가는 시간 · 영웅에게서 옆으로 떨어질 거리(px, 걸어가 쳐야 하게) ·
 ## 사슬 칠 자리 (갈고리 → 우두머리 쪽 비율).
@@ -156,6 +156,8 @@ func reflect_need(level: int) -> int:
 @export var missed_text: String = ""
 ## 답을 하다 어긋난 순간의 까닭 (PilsalWhy: 올가미 붙어 돎 · 덩굴 내달음 · 불화살 너무 가까움 · 침 너무 이름).
 @export var why_text: String = ""
+## 어긋남이 두 가지인 답의 다른 까닭 (불화살: 물러났는데 서 있기만 함).
+@export var why_text_2: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
