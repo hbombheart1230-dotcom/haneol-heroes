@@ -398,8 +398,8 @@ msgid "풀벌레 · 화접도"
 msgstr "Swarm · Butterfly Scroll"
 
 #: data/upgrades/shin_saimdang_major.tres:description
-msgid "나비 셋이 더 날아온다"
-msgstr "Three butterflies join the swarm"
+msgid "벌레가 두 입 물면 나비 둘로 번져\n옆 적에게 날아간다"
+msgstr "After two bites, two butterflies\nfly on to nearby foes"
 
 #: data/upgrades/shin_saimdang_major.tres:title
 msgid "발묵 · 먹구름"
@@ -1080,8 +1080,8 @@ msgstr "The slam reaches wider"
 msgid "잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)"
 msgstr "The same spot quakes again\nafter a moment (70% damage)"
 
-msgid "벼락이 친 길에 2.5초 동안\n작은 벼락이 계속 떨어진다"
-msgstr "Small bolts keep falling\non the path for 2.5s"
+msgid "벼락이 친 길에 전기가 남아\n2.5초 동안 계속 친다"
+msgstr "Electricity stays on the path\nand keeps striking for 2.5s"
 
 msgid "벼락이 옆 적 둘에게 튄다"
 msgstr "Bolts jump to two enemies nearby"

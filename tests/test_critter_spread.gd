@@ -180,7 +180,7 @@ func test_quick_card_speeds_critters_not_cooldown() -> void:
 	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
 
 
-## 사용자 2026-11-30 '다': 화접도 나비는 무는 횟수 패 보너스를 받지 않고 (늘 extra_bites번), 빠른 붓은 최대 2장.
+## 화접도(12-24): 부를 때 수는 그대로, 갈라진 나비는 무는 횟수 패 보너스를 받지 않는다 (사용자 2026-11-30 '다'의 규칙 그대로). 빠른 붓은 최대 2장.
 func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 	var b := RunBuild.new()
 	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -191,7 +191,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 			if u.id == &"critter_quick":
 				assert_int(u.max_stacks).is_equal(2)
 	var d := b.hero.kit.tap as CritterSkill
-	assert_int(d.extra_bites).is_equal(4)
+	assert_int(d.spill_bites).is_equal(3)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -210,7 +210,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 		bites.append((c as SummonCritter).bites)
 		c.free()
 	bites.sort()
-	assert_array(bites).is_equal([4, 4, 4, d.bites, d.bites])  # 나비 셋 4번, 부른 둘은 패 보너스 (4 + 1)
+	assert_array(bites).is_equal([d.bites, d.bites])  # 부른 둘은 패 보너스 (4 + 1), 나비는 두 입째에 갈라진다
 
 
 ## 빠른 붓 두 장 + 한 마리 더 (Codex 7743e2a1): 실제로 부른 풀벌레마다 간격 /1.2², 빠르기 ×1.2², 무는 횟수 +2.
