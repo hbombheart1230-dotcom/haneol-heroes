@@ -5,8 +5,7 @@ extends Resource
 
 ## 켜면 풀벌레가 흩어지지 않고 가장 센 적 하나(대장 > 중장 > 정예)에 몰려 붙는다. 졸병뿐이면 예전 그대로.
 @export var focus: bool = true
-## 센 적(중장 이상)에 붙은 벌레의 물기 배율. 1보다 작으면 그만큼 오래 물어(두 번 물어야 한 번으로 셈) 모두 문 피해는 같다:
-## 매화를 안 써도 예전보다 세지지도 약해지지도 않고, 붙어 있는 시간이 길어 모인다.
+## 센 적(중장 이상)에 붙은 벌레의 물기 빠르기. 0.5 = 두 배 천천히 문다: 한 입과 횟수는 그대로라 모두 문 피해는 같고, 붙어 있는 시간이 길어 모인다.
 @export var focus_bite_k: float = 0.5
 ## 매화가 터뜨리는 문턱 (붙은 벌레 수). 패가 없어도 남는 벌레가 넷이라 4.
 @export var pile_need: int = 4
@@ -23,7 +22,7 @@ extends Resource
 ## 한 방 상한 (그 판 적의 실제 최대 체력 몫, 첫·둘째 나비 합쳐): 대장 / 중장·정예.
 @export var cap_boss: float = 0.12
 @export var cap_mid: float = 0.30
-## 터진 뒤 boost_time초 동안 그 적에 붙는 벌레의 물기 배율 (focus_bite_k 대신).
+## 터진 뒤 boost_time초 동안 그 적에 붙는 벌레의 물기 빠르기 (focus_bite_k 대신).
 @export var boost_bite_k: float = 1.0
 @export var boost_time: float = 4.0
 ## 쌓인 센 적이 휘청일 때 매화 창을 이 초만큼 열어 준다 (피하지 않아도).

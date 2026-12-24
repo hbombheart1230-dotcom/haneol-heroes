@@ -56,7 +56,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-			if ctx.hit(en, dmg):
+			if ctx.hit(en, dmg, not again):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 			AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 둘레 잡몹을 높이 (기절 대신 공중)
 		_burst(ctx, center)
@@ -68,6 +68,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 			func(en: Enemy) -> void:
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+		rake.finale = not again  # 멈칫은 한 기술에 한 번
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		_quake(ctx, center, 0.6, 0.25 * sk)

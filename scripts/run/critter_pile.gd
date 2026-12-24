@@ -2,7 +2,7 @@ class_name CritterPile
 extends RefCounted
 ## 사임당 '모아 터뜨리기' (12-24 사용자: 벌레 = 적장 한 방; 패 v4부터 패·갈래와 상관없이 늘 있는 능력): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
 ## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
-## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
+## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 센 적은 focus_bite_k배로 천천히 문다 (횟수·한 입은 그대로).
 ## 값 = CritterPileData (data/heroes/critter_pile), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
 ##   on_stack.call(en: Enemy, n: int, need: int)                   STACK_EVERY틱마다 가장 많이 쌓인 적과 그 수 (문턱 표식: n >= need). 벌레가 없으면 안 부르고, en이 null일 수 있다
 ##   on_launch.call(ctx, en: Enemy, n: int, from: Array, secs: float)  날아오르는 순간 (from = 쌓인 벌레 자리들, secs초 뒤 on_slam)
@@ -16,6 +16,8 @@ static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
 static var on_slam: Callable = SaButterflyFx.slam
 static var on_boost: Callable
 const BOOST := &"pile_boost"
+## 한 놈 물기: 영웅에게서 이보다 멀어지면 놓고 가까운 적으로 (px).
+const ONE_FAR := 700.0
 const ONE := &"critter_one_target"
 
 
@@ -86,7 +88,7 @@ static func rule(player: Node = null) -> CritterPileData:
 	return c.pile if c else null
 
 
-## 붙은 벌레의 물기 배율: 모으는 쪽이라 센 적에게는 약하고 그만큼 오래 문다 (SummonCritter가 셈). 값이 없으면 1.
+## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
 static func bite_k(t: Enemy, player: Node = null) -> float:
 	var r := rule(player)
 	if r == null or not r.focus or rank(t) < 2:
@@ -99,7 +101,7 @@ static func one_target(player: Node2D, pick: Enemy) -> Enemy:
 	if player == null:
 		return pick
 	var held: Variant = player.get_meta(ONE, null)
-	if is_instance_valid(held) and (held as Enemy).health.is_alive() and (pick == null or rank(held) >= rank(pick)):
+	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and (pick == null or rank(held) >= rank(pick)):
 		return held
 	if pick:
 		player.set_meta(ONE, pick)
@@ -183,7 +185,7 @@ static func _land(ctx: SkillContext, r: CritterPileData, en: Enemy, n: int, dmg:
 		TickDelay.after(ctx.player, r.second_delay, func() -> void:
 			if again > 0 and is_instance_valid(en) and en.health.is_alive():
 				_butterfly(ctx, en, n, again)
-				ctx.hit(en, again))
+				ctx.hit(en, again, false))
 
 
 static func _butterfly(ctx: SkillContext, en: Enemy, n: int, damage: int) -> void:

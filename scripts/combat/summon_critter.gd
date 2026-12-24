@@ -72,7 +72,6 @@ var _trail_t: float = 0.0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
 ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
-var _half: bool = false  # 두 번에 한 번 세는 물기의 앞 번을 물었나
 var _carry_id: int = 0
 ## 잡몹·물결 정예에게 남은 소수 (대상과 상관없이 이어 감).
 var _trash_carry: float = 0.0
@@ -106,7 +105,7 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * CritterPile.bite_k(t, owner_node)
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
 	if scale >= 1.0 or t == null:
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
@@ -126,12 +125,12 @@ func bite_damage(t: Enemy) -> int:
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
 func is_last_bite() -> bool:
-	return (bites > 0 and hits + 1 >= bites and _whole()) or _age + hit_interval > lifetime
+	return (bites > 0 and hits + 1 >= bites) or _age + bite_gap(target) > lifetime
 
 
-## 이번 물기를 한 번으로 세나: 모으는 센 적은 약하게 무는 대신 두 번에 한 번만 센다 (CritterPileData.focus_bite_k, 모두 문 피해는 같다).
-func _whole() -> bool:
-	return _half or CritterPile.bite_k(target, owner_node) >= 1.0
+## 다음 물기까지 (초): 모으는 센 적은 같은 세기로 천천히 문다 (CritterPileData.focus_bite_k) — 모두 문 피해는 같고 오래 붙어 쌓인다.
+func bite_gap(t: Enemy) -> float:
+	return hit_interval / maxf(CritterPile.bite_k(t, owner_node), 0.05)
 
 
 func _ready() -> void:
@@ -255,8 +254,7 @@ func _physics_process(delta: float) -> void:
 		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
-			_half = not _whole()
-			hits += 0 if _half else 1
+			hits += 1
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
 				var by_was := BossBreak.by
 				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)
@@ -268,7 +266,7 @@ func _physics_process(delta: float) -> void:
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
-		_cd = hit_interval
+		_cd = bite_gap(t)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()

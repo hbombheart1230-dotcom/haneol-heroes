@@ -15,6 +15,7 @@ var enemies: Array = []
 var ctx: SkillContext
 var _top := false
 var _mode := -1
+var _rules := []
 
 
 func before_test() -> void:
@@ -22,11 +23,16 @@ func before_test() -> void:
 	enemies = []
 	_top = SkillGrowthData.top_open
 	_mode = SkillGrowthData.mode
+	var f := UpgradeFormsData.get_default()
+	_rules = [f.rules_on, f.lock_on]
 
 
 func after_test() -> void:
 	SkillGrowthData.top_open = _top
 	SkillGrowthData.mode = _mode
+	var f := UpgradeFormsData.get_default()
+	f.rules_on = _rules[0]
+	f.lock_on = _rules[1]
 	SynergyState.reset()
 	for c in get_children():
 		if c is DamageZone or c is SummonCritter or c is WaveRake:
@@ -286,7 +292,6 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 
 func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 	var f := UpgradeFormsData.get_default()
-	var was := [f.rules_on, f.lock_on]
 	f.rules_on = false
 	f.lock_on = false
 	var rb := _build(SA)
@@ -310,24 +315,41 @@ func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 	for i in 40:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(1)
-	f.rules_on = was[0]
-	f.lock_on = was[1]
 
 
-## 센 적에게는 반만 세게, 두 배로 오래 문다: 모두 문 피해는 그대로.
+## 센 적은 같은 세기로 두 배 천천히 문다: 한 마리가 무는 횟수·모두 문 피해는 모으기가 없던 때 그대로.
 func test_slow_bites_on_strong_foes_keep_the_total() -> void:
-	_build(SA)
-	assert_float(CritterPile.bite_k(_foe(Vector2.ZERO, HEAVY), player)).is_equal(1.0 if CritterPile.rank(enemies[0]) < 2 else 0.5)
+	var rb := _build(SA)
 	var boss := _foe(Vector2(10, 0), BOSS)
-	assert_float(CritterPile.bite_k(boss, player)).is_equal(0.5)
-	var c: SummonCritter = auto_free(SummonCritter.new())
-	c.owner_node = player
-	c.target = boss
-	c.bites = 1
-	c.lifetime = 99.0
-	assert_bool(c.is_last_bite()).is_false()  # 앞 번
-	c._half = true
-	assert_bool(c.is_last_bite()).is_true()
+	var s := rb.hero.kit.tap as CritterSkill
+	ctx.skill = s
+	var sums := []
+	for pile: CritterPileData in [s.pile, null]:
+		s.pile = pile
+		boss.set_meta(&"n", 0)
+		var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 30.0, s.bites)
+		add_child(c)
+		c.set_physics_process(false)
+		c.global_position = boss.global_position
+		var was := boss.health.current
+		var ticks := 0
+		while not c.is_queued_for_deletion() and ticks < 1200:
+			c._physics_process(1.0 / 60.0)
+			c.global_position = boss.global_position
+			ticks += 1
+		assert_int(int(boss.get_meta(&"n"))).is_equal(s.bites)
+		sums.append([was - boss.health.current, ticks])
+	assert_int(sums[0][0]).is_equal(sums[1][0])
+	assert_float(float(sums[0][1])).is_greater(sums[1][1] * 1.7)
+
+
+func test_one_target_lets_go_when_far() -> void:
+	_build(SA)
+	var a := _foe(Vector2(50, 0))
+	var b := _foe(Vector2(90, 0))
+	CritterPile.one_target(player, a)
+	a.global_position = Vector2(CritterPile.ONE_FAR + 50.0, 0)
+	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
 func test_ally_saimdang_has_no_pile() -> void:
