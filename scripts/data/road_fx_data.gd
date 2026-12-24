@@ -1,0 +1,29 @@
+class_name RoadFxData
+extends Resource
+## 길을 따라 나는 효과 하나 (30, RoadFx): 돌진·당기기·옆 띠처럼 긴 네모가 맞는 기술. 그림 없이 셰이더로, 그리기 한 번.
+## 거는 곳 = BossElementSet.roads {공격 종류: 이 자료} · BandPieceData.road (옆 띠).
+
+enum Kind { CRACK, PULL }
+
+const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), preload("res://shaders/road_pull.gdshader")]
+
+## 금 = 바닥이 길게 갈라진다 (이만주) · 당김 = 줄과 갈고리, 대장 손으로 모이는 바람결 (모용희).
+@export var kind: Kind = Kind.CRACK
+@export var palette: FlowPaletteData
+## 길을 다 달리는 초, 온 수명 초.
+@export var run: float = 0.2
+@export var life: float = 0.62
+@export_group("양옆에서 솟았다 부서지는 조각")
+## 조각 사이 px (0 = 없음), 높이 px (작은 것 ~ 큰 것).
+@export var shard_gap: float = 0.0
+@export var shard_px: Vector2 = Vector2(26, 54)
+@export_group("당김")
+## 눈송이 수.
+@export var flakes: int = 0
+## 줄·쇠의 색.
+@export var rope: Color = Color(0.62, 0.53, 0.4)
+@export var iron: Color = Color(0.55, 0.62, 0.7)
+
+
+func shader() -> Shader:
+	return SHADERS[kind]

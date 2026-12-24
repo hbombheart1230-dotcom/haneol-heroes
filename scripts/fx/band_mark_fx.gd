@@ -89,6 +89,9 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 		play(m, fx, pos, dir, length)
 	elif has_own(m, fx):
 		return false
+	elif piece_of(fx) and piece_of(fx).road:
+		var l := line(pos, dir, length, m.band_width, source.global_position if is_instance_valid(source) else pos)
+		RoadFx.play(piece_of(fx).road, l["a"], l["a"] + (l["aim"] as Vector2) * float(l["len"]), l["w"])
 	else:
 		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
 	return true
