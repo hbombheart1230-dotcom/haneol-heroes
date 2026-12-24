@@ -16,6 +16,8 @@ extends Resource
 @export var thick: float = 0.1
 ## 솟기 시작하는 자리 (반지름의 몫): 제 몸이 떨어진 자리는 몸 밖에서.
 @export var from: float = 0.1
+## 떨어지는 자리의 배율 (1 = 판정 끝). 제 큰 몸이 자리를 가리는 착지만 조금 넘긴다.
+@export var reach: float = 1.0
 ## 바닥에 눕는 비율 (떨어지는 자리의 세로).
 @export var squash: float = 0.8
 ## 끈적함 0~1: 줄기가 끊기지 않고 방울 끝이 굵다 (침·꿀). 0 = 부서지는 가루.

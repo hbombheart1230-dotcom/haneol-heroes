@@ -15,6 +15,7 @@ uniform float rise = 0.5;
 uniform float fly = 0.42;
 uniform float from = 0.1;
 uniform float squash = 0.8;
+uniform float reach = 1.0;
 uniform float fingers = 9.0;
 uniform float crumble = 0.0;
 
@@ -51,7 +52,7 @@ void vertex() {
 	float up = pow(k, 0.8);
 	float f = finger(a);
 	float h = rise * (0.75 + 0.6 * fract(seed * 7.13)) * 1.15 * 4.0 * up * (1.0 - up) * v * f;
-	float base = mix(from, 0.72, go) * (1.0 + 0.13 * sin(a * 2.0 + seed * 17.0) + 0.07 * sin(a * 5.0 + seed * 31.0));
+	float base = mix(from, 0.72 * reach, go) * (1.0 + 0.13 * sin(a * 2.0 + seed * 17.0) + 0.07 * sin(a * 5.0 + seed * 31.0));
 	float out_r = base + (0.08 + 0.3 * go) * v * sqrt(f);
 	VERTEX = u < 1.0 && age < INSTANCE_CUSTOM.w ? vec2(cos(a) * out_r, sin(a) * out_r * squash - h) : vec2(0.0);
 }

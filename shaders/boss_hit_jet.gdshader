@@ -17,6 +17,7 @@ uniform float trail = 0.14;
 uniform float thick = 0.1;
 uniform float from = 0.1;
 uniform float squash = 0.8;
+uniform float reach = 1.0;
 uniform float sticky = 0.0;
 
 varying flat float age;
@@ -34,7 +35,7 @@ float sm(float a, float b, float x) {
 // tau초에 있는 자리.
 vec2 at_time(float tau, vec4 c) {
 	float u = clamp(tau / (fly * (0.65 + 0.55 * c.b)), 0.0, 1.0);
-	float d = mix(from, max(0.45 + 0.52 * c.g, from + 0.12), u);
+	float d = mix(from, max((0.45 + 0.52 * c.g) * reach, from + 0.12), u);
 	float h = rise * (0.3 + 0.7 * c.b) * 4.0 * u * (1.0 - u);
 	return vec2(cos(c.r * TAU), sin(c.r * TAU) * squash) * d - vec2(0.0, h);
 }

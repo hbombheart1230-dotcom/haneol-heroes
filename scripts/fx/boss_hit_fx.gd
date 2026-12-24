@@ -1,7 +1,7 @@
 class_name BossHitFx
 extends Node2D
 ## 대장 기술이 맞는 순간 (30, BossHitData): 같은 그림을 둥글게 찍던 덩어리 대신 그물 + 셰이더 + 던진 물체 셈.
-## 겹마다 그리기 한 번 (GwStormLayer를 그대로 씀) — 표시 여덟이 한꺼번에 터져도 수는 같다. 자료 하나에 노드 하나, FxLayer 아래.
+## 겹마다 그리기 한 번 (GwStormLayer를 그대로 씀) — 표시 여덟이 한꺼번에 터져도 수는 같다. 자료 하나에 노드 하나, 적들과 같은 층의 맨 아래.
 ## 모두 몸 아래 (영웅과 적을 덮지 않게). 난수는 VfxRng, 판정은 읽기만.
 
 const JET := preload("res://shaders/boss_hit_jet.gdshader")
@@ -69,12 +69,24 @@ static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0
 	var f := Feedback.instance
 	if data == null or data.palette == null or f == null or f.fx == null or not f.fx.is_inside_tree() or radius <= 1.0:
 		return null
-	var n := f.fx.get_node_or_null(NodePath(_name_of(data))) as BossHitFx
+	var host := f.fx.get_parent().get_node_or_null(^"EnemySpawner") if f.fx.get_parent() else null
+	var n := (host if host else f.fx).get_node_or_null(NodePath(_name_of(data))) as BossHitFx
 	if n == null:
 		n = make(data)
-		f.fx.add_child(n)
+		(host if host else f.fx).add_child(n)
+	if host:
+		_below_bodies(host, n)
 	n.hit(at, radius, inner)
 	return n
+
+
+## 장판·예고 위, 첫 적 아래로 (장판은 늘 맨 앞에 끼어들어 FxLayer에 두면 늪과 침 웅덩이가 덮었다).
+static func _below_bodies(host: Node, n: BossHitFx) -> void:
+	for c in host.get_children():
+		if c is Enemy:
+			if n.get_index() > c.get_index():
+				host.move_child(n, c.get_index())
+			return
 
 
 ## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 거의 안 보이게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
@@ -92,27 +104,22 @@ static func warm(parent: Node) -> void:
 
 
 func _ready() -> void:
-	var f := Feedback.instance
-	var under := Node2D.new()
-	under.z_as_relative = false
-	under.z_index = f.feel.skill_art_z if f and f.feel else 0
-	add_child(under)
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.shade:
-		_shade = GwStormLayer.make(under, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
+		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
-		_cracks = GwStormLayer.make(under, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
+		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:
-		_waves = GwStormLayer.make(under, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
+		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.crown:
-		_crown = GwStormLayer.make(under, BossHitMesh.crown(), CROWN, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
-			"squash": d.squash, "fingers": d.fingers, "crumble": d.crumble}))
+		_crown = GwStormLayer.make(self, BossHitMesh.crown(), CROWN, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
+			"squash": d.squash, "reach": d.reach, "fingers": d.fingers, "crumble": d.crumble}))
 	if d.jets:
-		_jets = GwStormLayer.make(under, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
-			"thick": d.thick, "from": d.from, "squash": d.squash, "sticky": d.sticky}))
+		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
+			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky}))
 	if d.chips:
-		_chips = GwStormLayer.make(under, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash})
 
 
