@@ -24,7 +24,8 @@ func _run() -> void:
 	GameSettings.hero_cleared = {"yi_sun_sin": PackedStringArray(["hansan_1592", "myeongnyang_1597"])}
 	GameSettings.save_settings()
 	var boot: Node = (load("res://scenes/boot.tscn") as PackedScene).instantiate()
-	root.add_child(boot)
+	await process_frame  # 나무가 돌기 시작한 뒤에 붙인다
+	root.add_child(boot)  # boot는 도구가 첫 장면으로 띄우면 아무것도 안 하므로 (_ready), 붙인 다음에 지금 장면으로
 	current_scene = boot
 	var m: Node = await _main_after(null)
 	_check(m != null, "본 장면이 안 뜸")
