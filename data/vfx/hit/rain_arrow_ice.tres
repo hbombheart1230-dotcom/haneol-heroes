@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 성벽 화살 비 (30): 얼음 바닥에 박히는 살, 얼음 조각이 튄다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 1
+jets = false
+crack = 0.55
+crack_life = 0.45
+life = 0.5
+chips = true
+chip_size = 0.13
+chip_long = 1.6
+chip_rise = 0.36
+chip_dark = Color(0.42, 0.62, 0.74, 1)
+chip_light = Color(0.95, 0.98, 1, 1)
+chip_from = 0.2

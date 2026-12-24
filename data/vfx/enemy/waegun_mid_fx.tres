@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waegun_fx.png" id="3_atlas"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/army_waegun.tres" id="army_ramp"]
 [ext_resource type="Resource" path="res://data/vfx/band/army_waegun.tres" id="band_piece"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_ball.tres" id="h_rain_ball"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_flare.tres" id="h_rain_flare"]
+[ext_resource type="Resource" path="res://data/vfx/hit/shove_wood.tres" id="h_shove_wood"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -106,3 +109,8 @@ grade = 1
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
+hits = {
+"철환 비": ExtResource("h_rain_ball"),
+"조명 화살": ExtResource("h_rain_flare"),
+"북채 밀쳐내기": ExtResource("h_shove_wood")
+}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 다치바나 물마루 (30): 물이 띠를 따라 차례로 솟았다 무너진다 (누런 널판 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sea_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+crown = true
+fingers = 6.0
+rise = 0.95
+fly = 0.5
+from = 0.12
+squash = 0.55
+thick = 0.12
+life = 0.75

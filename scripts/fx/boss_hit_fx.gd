@@ -8,7 +8,10 @@ const JET := preload("res://shaders/boss_hit_jet.gdshader")
 const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
+const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
 const CAP := 12
+const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
+const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
 var d: BossHitData
@@ -19,6 +22,7 @@ var _shade: GwStormLayer
 var _cracks: GwStormLayer
 var _chips: GwStormLayer
 var _waves: GwStormLayer
+var _shots: GwStormLayer
 
 
 static func make(data: BossHitData) -> BossHitFx:
@@ -45,6 +49,32 @@ static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float,
 	return true
 
 
+## 표시(BossMark)가 터질 때 표시에 걸린 맞는 순간 (BossMarkData.hit)을 그리고 true. 띠는 띠를 따라 차례로 솟는다.
+static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float) -> bool:
+	if m == null or m.hit == null:
+		return false
+	if m.shape != BossMarkData.Shape.BAND:
+		play(m.hit, at, m.radius)
+		return true
+	if band_len <= 1.0:  # 가려진 띠 (필살): 그리지 않는다
+		return true
+	var spots := along(at, dir, band_len, m.band_width)
+	for i in spots.size():
+		play(m.hit, spots[i], m.band_width * BAND_R, 0.0, null, BAND_ROLL * i / spots.size())
+	return true
+
+
+## 띠를 채우는 자리들 (순수, 시험용): 띠 밖으로 나가지 않고 CAP보다 하나 적게까지.
+static func along(at: Vector2, dir: Vector2, length: float, width: float) -> PackedVector2Array:
+	var r := width * BAND_R
+	var n := clampi(ceili((length - 2.0 * r) / (r * 1.5)) + 1, 1, CAP - 1)
+	var half := maxf(length * 0.5 - r, 0.0)
+	var out := PackedVector2Array()
+	for i in n:
+		out.append(at + dir.normalized() * lerpf(-half, half, float(i) / maxi(n - 1, 1) if n > 1 else 0.5))
+	return out
+
+
 ## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
 static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if fx == null:
@@ -66,7 +96,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 
 
 ## body = 친 대장: 큰 발밑 그늘·늪 위, 몸 그림 아래에 (거인의 그늘이 넓어 바닥 층에 두면 다 묻혔다). 없으면 적들과 같은 층의 맨 아래.
-static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null) -> BossHitFx:
+static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null, wait: float = 0.0) -> BossHitFx:
 	var f := Feedback.instance
 	if data == null or data.palette == null or f == null or f.fx == null or not f.fx.is_inside_tree() or radius <= 1.0:
 		return null
@@ -81,13 +111,13 @@ static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0
 	if on_boss:
 		host.move_child(n, 0)
 	else:
-		_below_bodies(host, n)
-	n.hit(at, radius, inner)
+		below_bodies(host, n)
+	n.hit(at, radius, inner, wait)
 	return n
 
 
 ## 장판·예고 위, 첫 적 아래로 (장판은 늘 맨 앞에 끼어들어 FxLayer에 두면 늪과 침 웅덩이가 덮었다).
-static func _below_bodies(host: Node, n: BossHitFx) -> void:
+static func below_bodies(host: Node, n: Node) -> void:
 	for c in host.get_children():
 		if c is Enemy:
 			if n.get_index() > c.get_index():
@@ -103,6 +133,7 @@ static func warm(parent: Node) -> void:
 	all.chips = true
 	all.crack = 1.0
 	all.waves = 1
+	all.shots = 1
 	var n := make(all)
 	n.modulate = Color(0.01, 0.01, 0.01, 0.01)
 	parent.add_child(n)
@@ -127,30 +158,36 @@ func _ready() -> void:
 	if d.chips:
 		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash})
+	if d.shots > 0:
+		_shots = GwStormLayer.make(self, BossHitMesh.shots(), SHOT, CAP, {"kind": d.shots, "dark": d.shot_dark, "light": d.shot_light, "feather": p.core,
+			"ink": p.ink, "tall": d.shot_tall, "wide": d.shot_wide, "lean": d.shot_lean, "scatter": d.shot_scatter, "squash": d.squash})
 
 
-func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
+## wait = 이만큼(초) 뒤에 솟는다 (띠를 따라 차례로).
+func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> void:
 	global_transform = Transform2D.IDENTITY  # 자리는 전장 좌표 (움직이는 몸의 자식이어도)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
-		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, 0.0, 0, 3.0, d.shade_life, d.shade_life)
+		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _cracks:
-		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, 0.0,
+		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, -wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
 	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
-		_crown.put(xf, _now, EARLY, 0, VfxRng.f(), d.life, d.life)
+		_crown.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _jets:
-		_jets.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
+		_jets.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
-		_chips.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
+		_chips.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
 	for i in (d.waves if _waves else 0):
-		_waves.put(xf, _now, -d.wave_gap * i, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
+		_waves.put(xf, _now, -wait - d.wave_gap * i, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
 			d.life, d.life)
+	if _shots:
+		_shots.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.shot_life, d.shot_life)
 
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips]:
+	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips, _shots]:
 		if l:
 			out.append(l)
 	return out

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 먹비 장막이 내려앉는 순간 (30): 먹물이 낮게 튄다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+crown = true
+fingers = 13.0
+rise = 0.2
+fly = 0.38
+from = 0.5
+thick = 0.05
+life = 0.55
+shade = false

@@ -45,6 +45,17 @@ extends Resource
 @export var chip_fly: float = 0.42
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("떨어져 꽂히는 것 (살·창·철환의 비)")
+## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 아홉이 차례로 꽂힌다.
+@export_enum("없음", "살", "창", "줄기") var shots: int = 0
+## 길이, 굵기의 반 (반지름의 몫), 기움 (0 = 곧게), 첫 발과 끝 발의 틈(초), 박혀 있는 초.
+@export var shot_tall: float = 0.7
+@export var shot_wide: float = 0.05
+@export var shot_lean: float = 0.35
+@export var shot_scatter: float = 0.12
+@export var shot_life: float = 0.95
+@export var shot_dark: Color = Color(0.3, 0.2, 0.12)
+@export var shot_light: Color = Color(0.95, 0.85, 0.65)
 @export_group("퍼지는 물결 (판정이 고리일 때만)")
 @export var waves: int = 0
 @export var wave_gap: float = 0.09
