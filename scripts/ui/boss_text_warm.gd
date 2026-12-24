@@ -91,4 +91,8 @@ static func _flag(out: Array, d: BossFlagData, text: String) -> void:
 
 static func _put(out: Array, text: String, px: int, edge: int = EDGE) -> void:
 	if text != "" and px > 0:
-		out.append([UiStyle.TITLE_FONT, Loc.t(text), px, edge])
+		var shown := Loc.t(text)
+		out.append([UiStyle.TITLE_FONT, shown, px, edge])
+		var small := BigBeatCueView.fit_line(shown, px, 720.0)  # 좁은 화면의 영어 띠 글은 줄여 그린다
+		if small != px:
+			out.append([UiStyle.TITLE_FONT, shown, small, edge])
