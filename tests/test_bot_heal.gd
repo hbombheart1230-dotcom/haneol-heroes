@@ -52,6 +52,22 @@ func test_hop_keeps_straight_until_stuck_and_finds_a_way_round() -> void:
 	assert_float(at.distance_to(Vector2(800, 700))).is_less(120.0)
 
 
+## 길이 없으면 걷는 중이 아니다 → 다시 내닫는다 (통합 검토 12-25: 못 찾아도 참이라 60초까지 벽만 밀 수 있었다).
+func test_no_way_is_not_walking() -> void:
+	BotHop.reset()
+	var island := func(q: Vector2) -> bool: return q.x > 300.0 and q.x < 500.0  # 가운데가 막혀 두 땅으로 갈림
+	var g := BotHop.grid_of(PackedVector2Array([Vector2(0, 0), Vector2(800, 0), Vector2(800, 400), Vector2(0, 400)]), island)
+	BotHop._grid = g
+	assert_bool(BotHop.walking()).is_false()  # 아직 찾은 길 없음
+	var at := Vector2(100, 200)
+	assert_vector(BotHop._take(BotHop.next_spot(g, at, Vector2(200, 300)), at, Vector2.UP)).is_not_equal(Vector2.UP)
+	assert_bool(BotHop.walking()).is_true()
+	assert_vector(BotHop._take(BotHop.next_spot(g, at, Vector2(700, 200)), at, Vector2.UP)).is_equal(Vector2.UP)
+	assert_bool(BotHop.walking()).is_false()
+	assert_int(BotHop.lost).is_equal(1)
+	BotHop.reset()
+
+
 func test_list_gives_each_person_four_seeds() -> void:
 	assert_str(BotHands.hand_of("persona0.v13persona1", 11)).is_equal("persona0")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
