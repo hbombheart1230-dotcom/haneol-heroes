@@ -20,8 +20,8 @@ static func play(p: Player, side: Vector2) -> PilsalShieldBreak:
 	if p == null or GameTime.clock.is_valid():
 		return null
 	var s := PilsalShieldBreak.new()
-	if p.hero:
-		s.color = Color(p.hero.swing_color.lerp(Color.WHITE, 0.25), 1.0)
+	if p.hero and p.hero.kit and p.hero.kit.charge:
+		s.color = Color(p.hero.kit.charge.fx_color, 1.0)  # 그 영웅 기술의 색
 	var dir := side.normalized() if side.length_squared() > 0.001 else Vector2.UP
 	s.position = Vector2(0, -46) + dir * 40.0
 	s.rotation = dir.angle()

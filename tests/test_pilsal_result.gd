@@ -68,3 +68,14 @@ func test_shield_breaks_toward_the_blow() -> void:
 	for i in PilsalShieldBreak.PIECES:
 		assert_vector(PilsalShieldBreak.piece(i, 0.0)).is_equal(Vector3.ZERO)
 		assert_float(PilsalShieldBreak.piece(i, 1.0).x).is_greater(40.0)  # 받아 낸 쪽으로 튕긴다
+
+
+## 네 영웅 모두 제 색으로 선다 (12-24: 없는 칸을 읽어 방패가 아예 안 나오던 것을 영상에서 찾음).
+func test_every_hero_raises_a_shield_in_its_own_colour() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var p: Player = auto_free(Player.new())
+		p.hero = load("res://data/heroes/%s.tres" % id)
+		var s := PilsalShieldBreak.play(p, Vector2.LEFT)
+		assert_object(s).is_not_null()
+		assert_float(s.position.x).is_less(0.0)  # 맞은 쪽 앞에
+		assert_bool(s.color.r > 0.6 and s.color.g < 0.35 and s.color.b < 0.35).override_failure_message(id).is_false()  # 빨강은 예고만
