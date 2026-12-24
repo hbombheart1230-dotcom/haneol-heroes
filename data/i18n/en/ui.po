@@ -1655,3 +1655,6 @@ msgstr "The purchase wasn't completed"
 
 msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
 msgstr "Can't buy right now. Check that this app came from Google Play"
+
+msgid "시험 기록에는 산 것이 없습니다"
+msgstr "No purchase in the test record"
