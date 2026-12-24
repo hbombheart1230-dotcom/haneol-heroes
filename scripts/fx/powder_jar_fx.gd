@@ -11,14 +11,13 @@ const SPARK := preload("res://shaders/jar_spark.gdshader")
 const META := &"powder_jar"
 const OVER := 7  ## 몸 위 (심지와 같은 층)
 const LAID := 0.42  ## 조각이 눕고 나면 몸 아래로
-const MOUTH := Vector3(0, 0, 1.12)
+const MOUTH := Vector3(0, 0, 1.24)
 const JOINTS := 9
 const STEP := 1.0 / 60.0
 const WIDE := 11.0
 const CORD := Color(0.93, 0.80, 0.66)
 const FALL := 2400.0
-const LEAN := 0.6  ## 돌 때 입이 휘도는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
-const FACE := 0.5  ## 그 가운데가 화면 앞쪽으로 숙인 각
+const LEAN := 0.5  ## 돌 때 입이 휘도는 각 (곤두박질치면 밑동만 보이고, 입이 이쪽을 곧장 보면 공으로 읽힌다: 목과 입술이 옆으로 보이게)
 const GLOW := 46.0  ## 심지 불의 반 크기
 
 var d: PowderJarData
@@ -195,7 +194,7 @@ static func tumble(k: float, turns: float) -> Basis:
 	var up := Vector3(0, 0, 1)
 	var round := TAU * turns * k
 	var on := smoothstep(0.0, 0.2, k)
-	return Basis(Vector3(1, 0, 0), -FACE * on) * Basis(up, round) * Basis(Vector3(1, 0, 0), -LEAN * on) * Basis(up, round * 0.7)
+	return Basis(up, round) * Basis(Vector3(1, 0, 0), -LEAN * on) * Basis(up, round * 0.7)
 
 
 ## 순수: 손을 떠난 뒤의 몫 (0 = 아직 손, 1 = 땅).

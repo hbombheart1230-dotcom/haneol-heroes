@@ -114,7 +114,7 @@ void fragment() {
 			band = max(band, (1.0 - smoothstep(0.012, 0.026, abs(at.z - 0.36))) * 0.8);
 			band = max(band, (1.0 - smoothstep(0.012, 0.026, abs(at.z - 0.44))) * 0.8);
 			c = mix(c, mix(glaze.rgb, clay.rgb, 0.25 + 0.75 * lit), band * 0.75);
-			if (at.z > 0.745 && at.z < 0.905) {  // 목에 감은 새끼줄
+			if (at.z > 0.79 && at.z < 0.97) {  // 목에 감은 새끼줄
 				float twist = sin(ang * 26.0 + at.z * 60.0);
 				c = mix(vec3(0.36, 0.25, 0.14), vec3(0.86, 0.70, 0.46), clamp(0.25 + 0.55 * lit + 0.25 * twist, 0.0, 1.0));
 			} else {  // 유약에 맺힌 빛
@@ -129,7 +129,7 @@ void fragment() {
 		} else {  // 마개: 기름 먹인 삼베
 			c = mix(vec3(0.42, 0.33, 0.22), vec3(0.90, 0.80, 0.60), clamp(0.2 + 0.8 * lit + (fine - 0.5) * 0.6, 0.0, 1.0));
 		}
-		float near = exp(-pow(length(at - vec3(0.0, 0.0, 1.05)) * 1.5, 2.0));
+		float near = exp(-pow(length(at - vec3(0.0, 0.0, 1.15)) * 1.5, 2.0));
 		c = mix(c, fire.rgb, clamp(near * glow, 0.0, 0.8));
 		c = mix(c, fire.rgb * (kind > 2.5 ? 1.15 : 0.95), hot * (kind > 2.5 ? 0.6 : 0.18));
 		float a = smoothstep(0.0, 0.05, face) * gone;

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## 옹기 옆모습 (반지름, 높이): 밑 → 배 → 목 → 입술 → 마개.
 const SIDE: Array[Vector2] = [Vector2(0, -0.92), Vector2(0.50, -0.92), Vector2(0.72, -0.62), Vector2(0.93, -0.20), Vector2(1.0, 0.15), Vector2(0.90, 0.45),
-	Vector2(0.66, 0.68), Vector2(0.50, 0.78), Vector2(0.50, 0.88), Vector2(0.64, 0.95), Vector2(0.60, 1.04), Vector2(0.40, 1.02), Vector2(0.0, 1.12)]
+	Vector2(0.64, 0.70), Vector2(0.45, 0.82), Vector2(0.44, 0.96), Vector2(0.68, 1.05), Vector2(0.66, 1.17), Vector2(0.44, 1.15), Vector2(0.0, 1.25)]
 const PLUG := 11  ## 이 줄부터 마개
 const ROUND := 18
 const PARTS := 13
