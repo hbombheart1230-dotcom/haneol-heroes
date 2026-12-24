@@ -36,10 +36,10 @@ extends Resource
 @export var leap_r: float = 165.0
 @export var leap_frac: float = 0.12
 @export_group("그림")
-@export var jaw_px: float = 60.0
+@export var jaw_px: float = 68.0
+## 덫에서 말뚝까지 사슬 길이.
+@export var chain_px: float = 165.0
 @export var lift: float = 150.0
-@export var iron: Color = Color(0.09, 0.13, 0.16)
-@export var steel: Color = Color(0.36, 0.47, 0.54)
 @export var frost: Color = Color(0.85, 0.94, 0.98)
 @export var path: Color = Color(0.16, 0.3, 0.38)
 

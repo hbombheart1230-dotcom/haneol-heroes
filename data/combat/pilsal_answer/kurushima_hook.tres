@@ -2,6 +2,7 @@
 
 ; 구루시마 필살 답 '사슬 끊기' (12-17 사용자: 피하기만 했는데 기꺾? → 우두머리에게 해야 기꺾, 그림은 제 것만).
 ; 기 모으는 1초에 뱃전 갈고리를 영웅 곁 갑판에 던짐 (0.55초 날아감, 영웅 옆 260px — 걸어가 쳐야) → 사슬이 팽팽.
+; 12-24 "글대로": 사슬 어디를 쳐도 된다 — 칠 자리가 사슬을 따라 영웅 곁으로 온다 (chain_slide_px, 대장 곁 330px 안은 빼고).
 ; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="h_data"]
@@ -51,6 +52,7 @@ near_px = 115.0
 stand_still = true
 land_angle = 30.0
 chain_frac = 0.05
+chain_slide_px = 330.0
 break_seconds = 1.1
 hit_cap = 0.34
 hint = "사슬 곁에 가서 쳐라"

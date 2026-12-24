@@ -89,5 +89,8 @@ static func _lure(a: PilsalLureAnswer, p: Player) -> Vector2:
 	var lateral := rel.dot(side)
 	var gap := best.distance_to(a.home)
 	if rel.dot(way) < gap - 5.0 and absf(lateral) < a.data.lure_px + 17.0:
-		return best + side * (a.data.lure_px + 37.0) * (1.0 if lateral >= 0.0 else -1.0)
+		var by := side * (a.data.lure_px + 37.0) * (1.0 if lateral >= 0.0 else -1.0)
+		for at: Vector2 in [best + by, best - by]:
+			if WalkArea.contains(a.area, at):  # 옆길이 전장 밖이면 거기 걸려 서 있었다 (12-24 영상) → 반대 옆, 둘 다 밖이면 대숲을 질러 곧장
+				return at
 	return best + way * a.data.lure_behind * 0.5

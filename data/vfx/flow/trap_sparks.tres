@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 이만주 쇠덫의 두 턱이 부딪는 쇳불 (12-24). 불꽃 점과 꼬리만.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Pal"]
+script = ExtResource("2_p")
+core = Color(1, 0.93, 0.66, 1)
+body = Color(0.98, 0.62, 0.2, 1)
+
+[resource]
+script = ExtResource("1_b")
+palette = SubResource("Pal")
+fire = false
+shards = 0
+sparks = 16
+spread = 2.0
+reach = Vector2(0.35, 1.0)
+up = Vector2(120, 360)
+bounce = 0.35
+trail_time = 0.07
+shard_life = 0.6

@@ -22,6 +22,8 @@ const VIEW := &"pilsal_range_view"
 const DODGED := &"pilsal_range_dodged"  # 기록 (시험·영상)
 ## 작은 필살 '삼·이·일' (12-17): 이미 띄운 수 (남은 시간은 PilsalTime).
 const COUNTED := &"pilsal_range_counted"
+const COUNT_FROM := &"pilsal_range_count_from"  # 이때부터 셈 ('못 숨었다!' 같은 까닭 글을 먼저 읽게)
+const READ := 0.9
 
 
 static func kind_of(e: Enemy) -> int:
@@ -126,9 +128,9 @@ static func lock_before(e: Enemy, left: float) -> void:
 
 ## 매 틱 (BossPilsalAnswer.tick 밖에서도 — BossFrame.tick): 굳기 전엔 영웅을 따라간다.
 static func tick(e: Enemy) -> void:
+	_countdown(e)  # 셈은 범위가 없는 필살 (못 숨은 죽림공)에도 (12-24 사용자 "예고가 안 보여, 카운트도")
 	if not active(e):
 		return
-	_countdown(e)
 	if e.has_meta(LOCKED):
 		PilsalHop.tick(e)  # 늦은 타: 바로 굳었으면 마저 뛴다
 		_first_fall(e)
@@ -149,6 +151,8 @@ static func tick(e: Enemy) -> void:
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
 		var word := PilsalCounterAnswer.lock_text(e)
+		if int(e.get_meta(COUNTED, 0)) >= 3:  # 굳는 때가 '일'과 겹친다: 셈을 지우지 않고 같이
+			word = "%s · %s" % [Loc.t("일"), Loc.t(word)]
 		BigBeatCueView.stagger(e, word, 0.8, 84 if word.length() < 6 else PilsalCounterAnswer.LONG_PX, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
 
 
@@ -173,7 +177,13 @@ static func lock_now(e: Enemy) -> void:
 		tick(e)
 
 
-## 작은 필살: 치기 3·2·1초 전에 큰 붓 글 '삼'·'이'·'일'.
+## 답을 놓친 큰 필살도 센다 (BossPilsalAnswer.fail). told = 까닭 글이 떠 있음.
+static func count(e: Enemy, told: bool) -> void:
+	e.set_meta(COUNTED, 0)
+	e.set_meta(COUNT_FROM, EnemyAttack.now_sec() + (READ if told else 0.0))
+
+
+## 반드시 맞는 타 3·2·1초 전에 큰 붓 글 '삼'·'이'·'일' (늦게 시작했으면 남은 수부터).
 static func _countdown(e: Enemy) -> void:
 	if not e.has_meta(COUNTED):
 		return
@@ -181,7 +191,8 @@ static func _countdown(e: Enemy) -> void:
 	if n >= 3:
 		return
 	var left := PilsalTime.left(e)
-	if left <= 3.0 - float(n):
+	if left <= 3.0 - float(n) and left > 0.0 and EnemyAttack.now_sec() >= float(e.get_meta(COUNT_FROM, 0.0)):
+		n = clampi(3 - ceili(left), n, 2)
 		e.set_meta(COUNTED, n + 1)
 		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 110, 0.2)  # 위 띠 (영웅을 가리지 않게)
 		if Feedback.instance:
@@ -206,5 +217,5 @@ static func clear(e: Enemy) -> void:
 		v.queue_free()
 	PilsalShapeFx.drop(e)
 	PilsalHop.clear(e)
-	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, COUNTED]:
+	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, COUNTED, COUNT_FROM]:
 		e.remove_meta(k)

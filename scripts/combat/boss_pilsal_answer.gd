@@ -324,7 +324,9 @@ static func fail(e: Enemy, big_missed := false) -> void:
 	BossPilsalSky.rise(e)
 	BigBeatCueView.fail(e)
 	if big_missed and d and d.missed_text != "":  # 왜 못 풀었나 (12-24: 와키·묵포공도)
-		BigBeatCueView.stagger(e, d.missed_text, 1.4, 84, 0.2)
+		BigBeatCueView.stagger(e, d.missed_text, 1.4, 96, 0.2)
+	if big_missed and not PilsalCounterAnswer.on(e):  # 못 푼 필살도 셈은 늘 (12-24)
+		PilsalRange.count(e, d != null and d.missed_text != "")
 
 
 ## 마지막 칼 예고 (BossPilsalDodge.on_windup): 실패했으면 이 타는 반드시 맞는다.
