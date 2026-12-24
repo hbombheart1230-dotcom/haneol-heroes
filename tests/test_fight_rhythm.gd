@@ -110,7 +110,7 @@ func test_same_attack_uses_the_shape_the_game_picks_by() -> void:
 	assert_bool(FightRhythm.same_attack(fan, cut)).override_failure_message("같은 꼴, 다른 기술 (와키)").is_false()
 	cut.kind = EnemyAttackData.Kind.CHARGE
 	cut.move_name = "부채바람"
-	assert_bool(FightRhythm.same_attack(cut, fan)).override_failure_message("같은 기술의 다른 칸").is_true()
+	assert_bool(FightRhythm.same_attack(cut, fan)).override_failure_message("이름은 같아도 꼴이 다름 (갈로한 활 ↔ 도끼)").is_false()
 	var chain := _hit(slam)
 	chain.follow_up = spit
 	assert_bool(FightRhythm.same_attack(chain, spit)).override_failure_message("이어치기").is_false()
