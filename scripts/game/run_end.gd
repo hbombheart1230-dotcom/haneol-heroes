@@ -12,6 +12,10 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
+	if not won and main.hud and RunRecords.recording and main.tutorial_director == null and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
+		var g := TitleBook.goal_text()
+		if g != "":
+			main.hud.run_record = {"goal": g}
 	if SideMode.on_run_end(main):  # 곁 모드 (끝없는 싸움·적장 사냥): 제 기록만, 이긴 전장·연패·으뜸 다섯에는 넣지 않는다
 		return
 	var level: int = main.progress.level if main.progress else 0
@@ -51,9 +55,14 @@ static func _record_time(main: Node, hero: HeroData, stage_id: StringName, diffi
 	if not won or main.tutorial_director != null or main.hud == null or not RunRecords.recording:
 		return
 	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
+	var prev := RunRecords.best(hero.id, stage_id, difficulty)  # 앞 개인 기록 (칭호 '첫 승전'·'한 번 더')
 	var r := RunRecords.submit(hero.id, stage_id, difficulty, main.state.elapsed, falls, main.player.hit_log.total)
 	r["stage"] = stage_id
 	r["level"] = difficulty
+	TitleBook.award(TitleBook.ctx_for(hero, difficulty, r, prev), r)  # 판 끝 칭호 한 줄·다음 목표
+	if r.has("title") and int(r["rank"]) >= 0:
+		RunRecords.tag_entry(stage_id, difficulty, int(r["rank"]), String(r["title"]))
+	r["title_at"] = Time.get_ticks_msec()
 	main.hud.run_record = r
 	if int(r["rank"]) >= 0:
 		main.hud.add_child(InitialsCarve.make(main.hud, r))
