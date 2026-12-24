@@ -192,6 +192,13 @@ property = &"slow_time"
 op = 0
 value = 0.5
 
+[sub_resource type="Resource" id="Mod_sundial_long_1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"mark_time"
+op = 0
+value = 0.5
+
 [sub_resource type="Resource" id="Up_sundial_long"]
 script = ExtResource("2_up")
 id = &"sundial_long"
@@ -201,7 +208,7 @@ icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")

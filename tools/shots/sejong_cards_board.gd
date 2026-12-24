@@ -5,7 +5,7 @@ extends SceneTree
 
 const CARDS := {"tap": ["", "jeong_wide*3", "jeong_dmg*3", "glyph_burst", "jeong_echo"], "dash": ["", "meteor_wide*3", "meteor_dmg*3", "orbit_stars", "major_shower"],
 	"charge": ["", "star_dmg*3", "star_more*3", "major_big_dipper", "star_redraw"], "counter": ["", "sundial_long*3", "sundial_dmg*3", "major_stopped", "sundial_again"]}
-const AT := {"tap": [14, 50, 85, 120, 165], "dash": [18, 24, 32, 42, 80], "charge": [20, 70, 130, 190, 240], "counter": [8, 20, 34, 60, 120]}
+const AT := {"tap": [14, 50, 85, 120, 165], "dash": [18, 24, 32, 42, 80], "charge": [70, 150, 185, 200, 240], "counter": [20, 50, 75, 170, 250]}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 const STAGE := 2
 
@@ -51,7 +51,8 @@ func _run() -> void:
 				d.xp = 0
 				var e := spawner.spawn_at(d, spot + Vector2(0, -150) + Vector2.RIGHT.rotated(TAU * i / 14.0 + 0.2) * r)
 				e.target = null
-				e.attack = null
+				if slot != "counter":
+					e.attack = null
 				e.health.max = 9999999
 				e.health.current = 9999999
 				foes.append(e)
@@ -80,8 +81,14 @@ func _run() -> void:
 			if slot == "counter":
 				caster.on_evade()
 			caster.cast(SLOT[slot], 1.0)
+			if slot == "counter":  # 느려짐과 멈춤은 걸어오는 적이라야 보인다
+				for e in foes:
+					e.target = player
 			var want: Array = AT[slot]
 			for f in int(want[-1]) + 1:
+				for e in foes:
+					if is_instance_valid(e) and e.attack:
+						e.attack.hold_left = 1.0
 				await RenderingServer.frame_post_draw
 				if want.has(f):
 					root.get_texture().get_image().save_png("%s/%s_%s_%03d.png" % [a[0], slot, set_v.replace("*3", "") if set_v != "" else "plain", f])

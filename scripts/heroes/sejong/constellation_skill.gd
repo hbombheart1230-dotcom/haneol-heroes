@@ -51,6 +51,8 @@ extends SkillDef
 @export var twinkle_sfx: StringName = &"mat_glyph"
 ## 거듭 반짝임 (많이 패, v4): 선에 닿은 적을 이만큼 더 친다. 한 타 피해는 그대로라 타마다 선이 다시 반짝인다.
 @export var more_twinkles: int = 0
+## 그 사이(초): 줄이 꺼질 무렵 다시 환해지는 것이 보이게 별빛 두 타(twinkle_interval)보다 넉넉히.
+@export var more_gap: float = 0.22
 ## 큰 변형 "거듭 별자리" (v4): 다 그은 뒤 처음부터 이만큼 더 긋는다 (선 피해만 다시, 별비·큰 별은 한 번). redraw_k = 다시 그을 때 별 사이 시간 배.
 @export var redraws: int = 0
 @export var redraw_k: float = 0.35
@@ -67,8 +69,9 @@ extends SkillDef
 @export var hold_star_px: float = 18.0
 @export var hold_look: ConstellationHoldLook  # 먹 테두리·반짝·흐름 (사용자 12-08 "남는 별자리가 잘 안 보여", 비면 없음)
 @export_group("큰 변형 · 북두칠성")
-## 0보다 크면 별마다 이 반경으로 터진다.
+## 0보다 크면 다 그은 뒤 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0
+@export var star_burst_wait: float = 0.35  # 다 그은 뒤 이 초에 한꺼번에
 ## 별 터짐 그림 (별마다 star_burst_radius + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "북두칠성 터짐 그림 없음".
 @export var star_burst_vfx: SkillVfxData
 @export var star_burst_edge_px: float = 20.0
@@ -246,10 +249,10 @@ func _is_full(charge: float) -> bool:
 ## rake가 있으면 선에 닿은 적은 twinkle_hits타로 (피해 나눔, 멈춤은 별자리가 다 끝난 뒤 한 번).
 func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
 	var hits := 0
-	var n := maxi(twinkle_hits, 1) + more_twinkles
-	var pl := WaveRake.plan(roundi(damage * float(n) / maxi(twinkle_hits, 1)), n, twinkle_last_weight, 0.0, 0.0) if rake else []
-	for i in more_twinkles if rake and ctx.fx else 0:
-		rake.schedule_fx(twinkle_interval * (maxi(twinkle_hits, 1) + i), func() -> void: ctx.fx.add_slash(prev, p, line_core, 0.3, fx_color))
+	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
+	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
+	for i in more_twinkles if rake and link_light else 0:
+		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
@@ -257,17 +260,13 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 		if rake:
 			struck[en.get_instance_id()] = true
 			rake.schedule(en, 0.0, pl[0], pl[1], (p - prev).normalized())
+			for i in more_twinkles:
+				rake.schedule(en, more_gap * (i + 1), each, PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
 		elif ctx.hit(en, damage):
 			struck[en.get_instance_id()] = true
 			hits += 1
 	ctx.blow_flight = Vector2.ZERO
-	if star_burst_radius > 0.0:
-		for en in ctx.enemies_in_radius(p, star_burst_radius):
-			if ctx.hit(en, roundi(damage * 0.5), not shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
-				hits += 1
-		if star_burst_vfx:  # 별마다 터짐: 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤, 12-20 '성좌진 코드 빛살' 새로로 접음)
-			StarRayFx.burst(p, star_burst_radius + star_burst_edge_px)
 	StarRayFx.impact(ctx, p, p - prev)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
@@ -296,6 +295,7 @@ class StarChainRun extends SkillRun:
 	## 별이 다 박힌 뒤 남는 별자리 (ConstellationHold), 영웅 자리(첫 선 시작), 모은 정도.
 	var hold: ConstellationHold = null
 	var again := 0  # 지금 몇 번째 다시 긋는 중인가 (0 = 처음)
+	var boom := -1.0  # 북두칠성: 다 그은 뒤 터지기까지 남은 초 (음수 = 없음)
 	var origin: Vector2
 	var charge := 1.0
 
@@ -310,7 +310,7 @@ class StarChainRun extends SkillRun:
 		charge = p_charge
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx); rake.along = true  # 별 줄이 가는 쪽으로
-			rake.schedule_fx(p_skill.star_step * p_pts.size() * (1.0 + p_skill.redraws * p_skill.redraw_k) + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
+			rake.schedule_fx(p_skill.star_step * p_pts.size() * (1.0 + p_skill.redraws * p_skill.redraw_k) + 0.02 + p_skill.more_gap * p_skill.more_twinkles, Callable())  # 별이 다 박힐 때까지 열어 둔다
 		if p_skill.shower:
 			shower = StarShower.new(p_skill, p_ctx, p_charge)
 			if full and rake:
@@ -332,6 +332,10 @@ class StarChainRun extends SkillRun:
 		if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()  # 영웅이 쓰러지면 남은 별·유성·선 별빛을 모두 버린다 (cancelled라 skill_cast 없음)
 		wait -= delta
+		if boom >= 0.0:
+			boom -= delta
+			if boom < 0.0:
+				hits += ConstellationView.burst_stars(skill, ctx, pts)
 		if shower:
 			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
@@ -348,7 +352,7 @@ class StarChainRun extends SkillRun:
 					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
 				elif hold:
 					hits += hold.tick(delta)
-				finished = hold != null and hold.done()
+				finished = hold != null and hold.done() and boom < 0.0
 				break
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
@@ -363,6 +367,8 @@ class StarChainRun extends SkillRun:
 				skill.link_light.on_done(origin, pts, skill.vfx_level)
 			prev = pts[next]
 			next += 1
+			if next == pts.size() and again == 0 and skill.star_burst_radius > 0.0:
+				boom = skill.star_burst_wait
 			wait += skill.star_step * (skill.redraw_k if again > 0 else 1.0)
 		return finished
 
@@ -370,16 +376,7 @@ class StarChainRun extends SkillRun:
 ## 조준 표시: 끈 방향으로 지금 충전의 별자리 (영웅 → 별들, 선 폭 = 맞는 폭).
 ## 거리를 고르면(steer_*) 끈 세기만큼의 길이로 (놓으면 그대로 박히는 자리, 화면 끝에서 자름).
 func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, power: float = 1.0) -> bool:
-	var pts := PackedVector2Array([Vector2.ZERO])
-	if steers_reach():
-		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
-		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir, aim_view_wide)), -1.0, true, c))
-	else:
-		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), -1.0, -1.0, false, c))
-	ChargeAim.draw_polyline_aim(canvas, pts, line_width, c, d)
-	if canvas is Node2D and aim_view_wide > 1.0:  # 끝이 화면 밖이면 가장자리에 방향 표시
-		ConstellationView.edge_mark(canvas as Node2D, (canvas as Node2D).global_position + pts[pts.size() - 1], aim_view_margin, d, c)
-	return true
+	return ConstellationView.draw_aim(self, canvas, c, dir, d, power)
 
 
 func steers_reach() -> bool:

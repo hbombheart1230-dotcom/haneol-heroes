@@ -101,7 +101,8 @@ value = 70.0
 script = ExtResource("2_up")
 id = &"major_big_dipper"
 title = "성좌진 · 북두칠성"
-description = "별마다 터진다"
+description = "별자리를 다 그으면
+별마다 한꺼번에 터진다"
 icon = ExtResource("icon_major_big_dipper")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1

@@ -68,3 +68,31 @@ static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi:
 			elif v[ax] < -0.001:
 				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
 	return clampf(k, 0.0, 1.0)
+
+
+## 조준 표시 (ConstellationSkill.draw_aim에서 뗌).
+static func draw_aim(sk: ConstellationSkill, canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, power: float) -> bool:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	if sk.steers_reach():
+		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
+		pts.append_array(sk.star_points(Vector2.ZERO, dir, sk.star_count(c), minf(sk.steer_far(power), sk.view_reach(canvas, at, dir, sk.aim_view_wide)), -1.0, true, c))
+	else:
+		pts.append_array(sk.star_points(Vector2.ZERO, dir, sk.star_count(c), -1.0, -1.0, false, c))
+	ChargeAim.draw_polyline_aim(canvas, pts, sk.line_width, c, d)
+	if canvas is Node2D and sk.aim_view_wide > 1.0:  # 끝이 화면 밖이면 가장자리에 방향 표시
+		edge_mark(canvas as Node2D, (canvas as Node2D).global_position + pts[pts.size() - 1], sk.aim_view_margin, d, c)
+	return true
+
+
+## 북두칠성: 다 그은 별자리의 별이 한꺼번에 터진다 (패 v4 — 그을 때마다 터지면 별비에 묻혀 켜도 안 달라 보였다). 맞은 수.
+static func burst_stars(sk: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> int:
+	var hits := 0
+	for p in pts:
+		for en in ctx.enemies_in_radius(p, sk.star_burst_radius):
+			if ctx.hit(en, roundi(sk.damage * 0.5), not sk.shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
+				hits += 1
+		if sk.star_burst_vfx:  # 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤)
+			StarRayFx.burst(p, sk.star_burst_radius + sk.star_burst_edge_px)
+	if sk.link_light:
+		sk.link_light.on_done(pts[0], pts, sk.vfx_level)
+	return hits

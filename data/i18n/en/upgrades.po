@@ -273,8 +273,8 @@ msgid "성좌진 · 북두칠성"
 msgstr "Constellation · Big Dipper"
 
 #: data/upgrades/sejong_major.tres:description
-msgid "별마다 터진다"
-msgstr "Every star bursts"
+msgid "별자리를 다 그으면\n별마다 한꺼번에 터진다"
+msgstr "When the constellation is done,\nevery star bursts at once"
 
 #: data/upgrades/sejong_major.tres:title
 msgid "해시계 · 멈춘 시간"

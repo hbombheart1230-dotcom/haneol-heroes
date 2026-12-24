@@ -70,6 +70,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
+	var v := vfx_impact
+	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
+		var dir := ctx.player.facing
+		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
+			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius))
 	return run
 
 

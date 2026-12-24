@@ -234,6 +234,7 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 		writer.color = glyph_color
 		writer.px = burst_px * w.size_k
 		writer.fly_life = burst_life
+		writer.look = letters
 		hold = w.launch_at(burst_glyphs)
 	var n := 0
 	for i in burst_glyphs:
