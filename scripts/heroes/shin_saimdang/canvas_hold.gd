@@ -24,7 +24,7 @@ static func start(ctx: SkillContext, center: Vector2, p_r: float, trapped: Array
 	n.secs = p_secs
 	n.tint = p_tint
 	for e in trapped:
-		e.set_meta(HELD, true)
+		e.set_meta(HELD, n.get_instance_id())  # 겹친 화폭이면 나중 것이 맡는다
 		n._held.append(e)
 	ctx.add_to_world(n, center)
 	return n
@@ -50,7 +50,7 @@ func _exit_tree() -> void:
 
 func _let_go() -> void:
 	for e: Variant in _held:
-		if is_instance_valid(e):
+		if is_instance_valid(e) and (e as Enemy).get_meta(HELD, 0) == get_instance_id():
 			(e as Enemy).remove_meta(HELD)
 	_held.clear()
 

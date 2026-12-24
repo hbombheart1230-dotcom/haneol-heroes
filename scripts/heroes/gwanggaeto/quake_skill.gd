@@ -232,7 +232,18 @@ class AftershockRun extends SkillRun:
 		dir = p_dir
 		left = p_skill.aftershock_delay
 
+	## 구역 넘기: 옛 자리에 여진이 오지 않는다.
+	func cancel() -> bool:
+		if finished:
+			return false
+		finished = true
+		cancelled = true
+		return true
+
 	func tick(delta: float) -> bool:
+		if not finished and (not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead()):
+			cancel()
+			return true
 		left -= delta
 		if left <= 0.0 and not finished:
 			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir)

@@ -43,6 +43,12 @@ func test_long_hold_keeps_rim_and_foes_until_release() -> void:
 	rim._process(0.15)
 	assert_bool(CanvasHold.stiff(e)).is_false()
 	assert_float(rim.alpha()).is_less(1.0)
+	var first := CanvasHold.start(ctx, Vector2.ZERO, 280.0, [e] as Array[Enemy], 0.5, Color.WHITE)
+	var second := CanvasHold.start(ctx, Vector2.ZERO, 280.0, [e] as Array[Enemy], 2.0, Color.WHITE)
+	first._process(0.6)
+	assert_bool(CanvasHold.stiff(e)).is_true()  # 겹친 화폭: 먼저 것이 끝나도 굳은 채
+	second._process(2.1)
+	assert_bool(CanvasHold.stiff(e)).is_false()
 
 
 func test_petals_bounce_to_neighbours_and_back_on_a_lone_foe() -> void:
