@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://data/enemies/intro/cc_frog.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="debuff"]
@@ -35,6 +36,27 @@
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/oidang.tres" id="fz_skill"]
+
+[sub_resource type="Resource" id="Track_paw_l"]
+script = ExtResource("track")
+side_px = 45.0
+slide_speed = 420.0
+reach_px = 300.0
+brace_jolt = 0.11
+lock = 0.4
+
+[sub_resource type="Resource" id="Track_paw_r"]
+script = ExtResource("track")
+side_px = -45.0
+slide_speed = 420.0
+reach_px = 300.0
+brace_jolt = 0.11
+lock = 0.4
+
+[sub_resource type="Resource" id="Track_spit"]
+script = ExtResource("track")
+lock = 0.45
+slide_speed = 300.0
 
 [sub_resource type="Resource" id="Fr_spit_leap"]
 script = ExtResource("2_attack")
@@ -92,42 +114,72 @@ follow_if_hit = true
 debuff = SubResource("Swallow")
 min_range = 220.0
 
+[sub_resource type="Resource" id="Fr_cone_c"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 280.0
+bypass_cap = true
+resource_name = "giant_leap"
+windup = 1.35
+radius = 140.0
+damage = 20
+recovery = 1.6
+cooldown = 1.6
+strike_sfx = &"e_heavy"
+leap = true
+leap_lock = 0.8
+leap_follow_speed = 340.0
+leap_land_vfx = ExtResource("land_mud")
+leap_shadow_grow = 0.45
+pick_kind = 3
+
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")
-sweep_side = 1
-kind = 3
 move_name = "앞발 후려치기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 280.0
-windup = 1.0
-radius = 300.0
-angle_degrees = 120.0
 damage = 20
 cooldown = 1.6
-recovery = 0.9
 momentum_big = true
 bypass_cap = true
+kind = 0
+hero_knock = 2
+track = SubResource("Track_paw_r")
+radius = 130.0
+recovery = 0.9
+miss_recovery = 0.35
+follow_up = SubResource("Fr_cone_c")
+follow_gap = 0.35
+follow_if_evaded = true
+chain_repeat = true
+windup = 0.8
+pick_kind = 3
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
-sweep_side = 1
-kind = 3
 move_name = "앞발 후려치기"
 counter_cue = true
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 280.0
 windup = 1.0
-radius = 300.0
-angle_degrees = 120.0
 damage = 20
 cooldown = 1.6
-recovery = 0.35
 bypass_cap = true
 chain_repeat = true
 follow_up = SubResource("Fr_cone_b")
 follow_gap = 0.3
+kind = 0
+hero_knock = 2
+track = SubResource("Track_paw_l")
+radius = 130.0
+recovery = 0.9
+miss_recovery = 0.35
+follow_if_evaded = true
+pick_kind = 3
 
 [sub_resource type="Resource" id="Spit_marks"]
 script = ExtResource("mk_script")
@@ -158,6 +210,7 @@ bypass_cap = true
 patch = ExtResource("10_slime")
 level_up = SubResource("Spit_level")
 drop_weight = ExtResource("sw_spit")
+track = SubResource("Track_spit")
 
 [sub_resource type="Resource" id="Fr_big_leap"]
 script = ExtResource("2_attack")
@@ -245,22 +298,23 @@ follow_gap = 0.4
 
 [sub_resource type="Resource" id="Fr_hell_cone"]
 script = ExtResource("2_attack")
-sweep_side = 1
-kind = 3
 move_name = "앞발 후려치기"
 counter_cue = true
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 280.0
 windup = 1.0
-radius = 300.0
-angle_degrees = 120.0
 damage = 20
 cooldown = 1.6
 recovery = 0.35
 bypass_cap = true
 follow_up = SubResource("Fr_hell_slam")
 follow_gap = 0.3
+kind = 0
+hero_knock = 2
+track = SubResource("Track_paw_l")
+radius = 130.0
+pick_kind = 3
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
@@ -404,6 +458,9 @@ phase_anim = &"attack2"
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+intro_hold = 1.5
+transition_hold = 1.1
+summon_cue = 0.35
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("rd_trait")
