@@ -24,6 +24,7 @@ func after_test() -> void:
 	SideMode.stop()
 	FullUnlock.rules_override = null
 	GameSettings.stage_picked = false
+	SynergyState.reset()  # 판을 돌린 뒤 켜진 짝 규칙이 다음 시험 묶음으로 새지 않게
 
 
 func test_every_stage_becomes_three_steps() -> void:
