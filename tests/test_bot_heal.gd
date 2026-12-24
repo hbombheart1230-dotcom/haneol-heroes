@@ -51,6 +51,29 @@ func test_list_gives_each_person_four_seeds() -> void:
 	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
 
 
+## 봇 14: 안내가 보이면 읽고 알고, 없으면 기억·그림, 셋 다 아니면 헤맨다. 화살촉이 먼저 뜨면 그때.
+func test_hints_judge_and_policy_table() -> void:
+	assert_array(BotHints.judge(true, 0.7, 0.0, 0.0, [0.5, 0.5, 0.5], 0.3, 2.0, INF)).is_equal(["word", 0.3])
+	assert_array(BotHints.judge(false, 0.7, 0.0, 0.0, [0.5, 0.5, 0.5], 0.3, 2.0, INF)).is_equal(["lost", 2.0])
+	assert_array(BotHints.judge(false, 0.7, 0.0, 0.0, [0.5, 0.5, 0.5], 0.3, 2.0, 1.1)).is_equal(["arrow", 1.1])
+	assert_array(BotHints.judge(false, 0.7, 0.8, 0.0, [0.5, 0.5, 0.5], 0.3, 2.0, 1.1)).is_equal(["mem", 0.0])
+	assert_float(BotHints.memory(0.5, 0)).is_equal(0.0)
+	assert_float(BotHints.memory(0.5, 2)).is_equal_approx(0.75, 0.0001)
+	assert_bool(BotHints.table_ask(0, "a/TETHER", 5, 0.0)["word"]).is_true()
+	assert_bool(BotHints.table_ask(1, "a/TETHER", 1, 0.0)["word"]).is_false()
+	assert_float(BotHints.table_ask(1, "a/TETHER", 1, 1.2)["arrow"]).is_equal(1.0)
+	assert_bool(BotHints.table_ask(1, "a/PILSAL_FAR", 1, 0.0)["word"]).is_true()
+	assert_bool(BotHints.table_ask(2, "a/PILSAL_FAR", 1, 0.0)["word"]).is_false()
+	assert_float(BotHints.table_ask(2, "a/TETHER", 1, 9.0)["arrow"]).is_equal(0.0)
+	assert_str(BotHands.base_of("v14persona3")).is_equal("persona3")
+	if ResourceLoader.exists(BotHints.POLICY):  # 게임의 정책과 옮긴 표가 같은가
+		for level in 3:
+			for id: String in ["a/TETHER", "a/PILSAL_FAR"]:
+				for met in 2:
+					for held: float in [0.0, 1.2]:
+						assert_dict(BotHints.ask(level, id, met, held)).is_equal(BotHints.table_ask(level, id, met, held))
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")

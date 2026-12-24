@@ -23,6 +23,7 @@ static var _read_now := false
 static var _read_tried := false
 static var _hint_at := INF
 static var _roll := 0.0
+static var _due := INF  # 봇 14: 이 창의 답을 알게 되는 때 (BotHints)
 static var _hints := 0
 static var _ok0 := 0
 static var _bad0 := 0
@@ -121,14 +122,19 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 		_read_now = false
 		_read_tried = false
 		_hint_at = INF
-		_knows_now = knows(mode, failed, _roll)  # 읽는 손도 여는 순간엔 '당한 뒤'만 — 읽어서 아는 것은 아래에서 1초 뒤
+		_due = now + BotHints.meet(boss, "PILSAL_" + String(seen["kind"]).to_upper(), null, BotProfile.READ_SEC) if BotHints.on() and mode in ["read", "after_fail"] else INF
+		_knows_now = not BotHints.on() and knows(mode, failed, _roll)  # 읽는 손도 여는 순간엔 '당한 뒤'만 — 읽어서 아는 것은 아래에서 1초 뒤
 		known += 1 if _knows_now else 0
 		_ok0 = int(seen["ok"]) + int(seen["c_ok"])
 		_bad0 = failed
 	if big:
 		if _hint_at == INF and hints > _hints:
 			_hint_at = now
-		if mode == "read" and not _knows_now and not _read_tried and now - _hint_at >= BotProfile.READ_SEC:
+		if BotHints.on():
+			if not _knows_now and now >= _due and int(seen["ok"]) + int(seen["c_ok"]) == _ok0 and failed == _bad0:
+				_knows_now = true
+				known += 1
+		elif mode == "read" and not _knows_now and not _read_tried and now - _hint_at >= BotProfile.READ_SEC:
 			_read_tried = true
 			var judged := int(seen["ok"]) + int(seen["c_ok"]) > _ok0 or failed > _bad0
 			if read_takes(_roll, BotProfile.read_p(), judged, PilsalCounterAnswer.on(boss)):
