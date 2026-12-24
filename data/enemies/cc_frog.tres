@@ -39,19 +39,19 @@
 
 [sub_resource type="Resource" id="Track_paw_l"]
 script = ExtResource("track")
-lock = 0.45
 side_px = 45.0
 slide_speed = 420.0
 reach_px = 300.0
 breaks_brace = true
+lock = 0.4
 
 [sub_resource type="Resource" id="Track_paw_r"]
 script = ExtResource("track")
-lock = 0.42
 side_px = -45.0
 slide_speed = 420.0
 reach_px = 300.0
 breaks_brace = true
+lock = 0.4
 
 [sub_resource type="Resource" id="Track_spit"]
 script = ExtResource("track")
@@ -114,6 +114,23 @@ follow_if_hit = true
 debuff = SubResource("Swallow")
 min_range = 220.0
 
+[sub_resource type="Resource" id="Fr_cone_c"]
+script = ExtResource("2_attack")
+kind = 0
+move_name = "앞발 후려치기"
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 280.0
+windup = 0.8
+radius = 130.0
+damage = 20
+cooldown = 1.6
+recovery = 0.9
+momentum_big = true
+bypass_cap = true
+hero_knock = 2
+track = SubResource("Track_paw_l")
+
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")
 move_name = "앞발 후려치기"
@@ -122,14 +139,19 @@ live_anim = &"l1_attack2"
 trigger_range = 280.0
 damage = 20
 cooldown = 1.6
-recovery = 0.9
 momentum_big = true
 bypass_cap = true
 kind = 0
-radius = 115.0
 windup = 0.8
 hero_knock = 2
 track = SubResource("Track_paw_r")
+radius = 130.0
+recovery = 0.9
+miss_recovery = 0.35
+follow_up = SubResource("Fr_cone_c")
+follow_gap = 0.35
+follow_if_evaded = true
+chain_repeat = true
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
@@ -141,15 +163,17 @@ trigger_range = 280.0
 windup = 1.0
 damage = 20
 cooldown = 1.6
-recovery = 0.35
 bypass_cap = true
 chain_repeat = true
 follow_up = SubResource("Fr_cone_b")
 follow_gap = 0.3
 kind = 0
-radius = 115.0
 hero_knock = 2
 track = SubResource("Track_paw_l")
+radius = 130.0
+recovery = 0.9
+miss_recovery = 0.35
+follow_if_evaded = true
 
 [sub_resource type="Resource" id="Spit_marks"]
 script = ExtResource("mk_script")
@@ -280,9 +304,9 @@ bypass_cap = true
 follow_up = SubResource("Fr_hell_slam")
 follow_gap = 0.3
 kind = 0
-radius = 115.0
 hero_knock = 2
 track = SubResource("Track_paw_l")
+radius = 130.0
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")

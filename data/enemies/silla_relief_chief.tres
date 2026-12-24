@@ -32,17 +32,17 @@
 script = ExtResource("track")
 lock = 0.42
 turn_deg = 260.0
-step_speed = 260.0
-step_keep = 110.0
 breaks_brace = true
+step_speed = 420.0
+step_keep = 85.0
 
 [sub_resource type="Resource" id="Track_chop"]
 script = ExtResource("track")
 lock = 0.4
 turn_deg = 320.0
-step_speed = 220.0
-step_keep = 120.0
 breaks_brace = true
+step_speed = 420.0
+step_keep = 95.0
 
 [sub_resource type="Resource" id="Track_spear"]
 script = ExtResource("track")
@@ -64,6 +64,28 @@ recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
 
+[sub_resource type="Resource" id="W_cut3"]
+script = ExtResource("2_attack")
+sweep_side = -1
+kind = 6
+move_name = "칼 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 300.0
+windup = 0.8
+length = 235.0
+width = 400.0
+band_back = 30.0
+damage = 19
+cooldown = 1.6
+recovery = 1.1
+bypass_cap = true
+no_lane_flanks = true
+hero_knock = 2
+hurt_style = 1
+track = SubResource("Track_cut")
+strike_sfx = &"e_swing"
+
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
 kind = 6
@@ -84,6 +106,10 @@ chain_repeat = true
 hero_knock = 6
 track = SubResource("Track_chop")
 strike_sfx = &"e_swing"
+follow_up = SubResource("W_cut3")
+follow_gap = 0.35
+miss_recovery = 0.35
+follow_if_evaded = true
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
@@ -99,7 +125,6 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 kind = 6
-length = 215.0
 width = 400.0
 band_back = 30.0
 damage = 19
@@ -111,6 +136,8 @@ follow_up = SubResource("W_cut2")
 follow_gap = 0.35
 miss_recovery = 0.35
 follow_if_evaded = true
+length = 235.0
+chain_repeat = true
 
 [sub_resource type="Resource" id="W_ripple2"]
 script = ExtResource("2_attack")
