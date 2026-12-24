@@ -176,7 +176,8 @@ static func _worn(who: String, sv: Node) -> Control:
 	var stacks := {}
 	for u in h.upgrade_pool.upgrades.slice(0, 11) + h.major_pool.upgrades.slice(0, 3):
 		stacks[u.id] = 2
-	RushWorn.remember(h, h.upgrade_pool.branches[0].title, stacks)
+	var ways := h.upgrade_pool.branches  # 갈래가 없는 영웅(패 v4)은 게임처럼 섞은 길 이름
+	RushWorn.remember(h, ways[0].title if not ways.is_empty() else RushPath.title(h, RushPath.MIXED), stacks)
 	var w := RushWorn.new()
 	add_full(sv, w)
 	_unpaused(sv, func() -> void: w.open())
