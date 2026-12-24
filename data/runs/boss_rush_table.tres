@@ -4,197 +4,237 @@
 script = ExtResource("1_rush")
 rows = {
  "gwanggaeto/manchuria_395": {
-  "level": 17,
-  "seeds": 30,
-  "stacks": {
-   "blade": 2,
-   "bolt_fast": 2,
-   "bolt_more": 3,
-   "bolt_power": 1,
-   "conq_power": 1,
-   "major_aftershock": 1,
-   "major_chain": 1,
-   "major_field": 1,
-   "major_reign": 1,
-   "quake_heavy": 1,
-   "trail_power": 1,
-   "trail_wide": 2,
-   "vitality": 3
-  }
- },
- "gwanggaeto/silla_relief_400": {
-  "level": 15,
-  "seeds": 24,
-  "stacks": {
-   "blade": 1,
-   "conq_power": 2,
-   "dash_breath": 1,
-   "major_aftershock": 1,
-   "major_chain": 1,
-   "major_field": 1,
-   "major_reign": 1,
-   "quake_heavy": 3,
-   "quake_wide": 1,
-   "trail_power": 1,
-   "vitality": 3
-  }
- },
- "gwanggaeto/yodong_402": {
-  "level": 15,
-  "seeds": 28,
-  "stacks": {
-   "blade": 1,
-   "bolt_fast": 3,
-   "bolt_more": 1,
-   "bolt_power": 3,
-   "conq_power": 1,
-   "major_aftershock": 1,
-   "major_chain": 1,
-   "major_field": 1,
-   "major_reign": 1,
-   "quake_heavy": 1,
-   "trail_power": 1,
-   "trail_wide": 1,
-   "vitality": 1
-  }
- },
- "sejong/four_garrisons_1443": {
+  "cards": 21,
   "level": 17,
   "seeds": 18,
   "stacks": {
-   "jeong_dmg": 1,
-   "jeong_wide": 1,
-   "letters": 2,
-   "major_big_dipper": 1,
-   "major_shower": 1,
-   "major_stopped": 1,
-   "star_more": 1,
-   "sundial_again": 2,
-   "vitality": 2
+   "blade": 1,
+   "bolt_fast": 1,
+   "conq_power": 3,
+   "conq_wide": 2,
+   "earth_split": 1,
+   "major_pillar": 1,
+   "major_restamp": 1,
+   "path_bolts": 1,
+   "quake_heavy": 3,
+   "quake_wide": 1,
+   "trail_power": 3,
+   "trail_wide": 2
   }
  },
- "sejong/gyeongbokgung_1433": {
+ "gwanggaeto/silla_relief_400": {
+  "cards": 20,
   "level": 16,
-  "seeds": 19,
+  "seeds": 16,
   "stacks": {
-   "jeong_wide": 1,
-   "letters": 1,
-   "major_big_dipper": 1,
-   "major_shower": 1,
-   "major_stopped": 1,
-   "star_more": 1,
-   "sundial_again": 3,
-   "sundial_long": 2,
+   "bolt_fast": 3,
+   "conq_power": 3,
+   "conq_wide": 1,
+   "major_aftershock": 1,
+   "major_pillar": 1,
+   "major_restamp": 1,
+   "path_bolts": 1,
+   "quake_heavy": 3,
+   "quake_wide": 2,
+   "trail_power": 3,
+   "trail_wide": 1
+  }
+ },
+ "gwanggaeto/yodong_402": {
+  "cards": 19,
+  "level": 16,
+  "seeds": 18,
+  "stacks": {
+   "blade": 1,
+   "bolt_fast": 1,
+   "conq_power": 3,
+   "conq_wide": 1,
+   "earth_split": 1,
+   "major_pillar": 1,
+   "major_restamp": 1,
+   "path_bolts": 1,
+   "quake_heavy": 3,
+   "quake_wide": 1,
+   "trail_power": 3,
+   "trail_wide": 2
+  }
+ },
+ "sejong/four_garrisons_1443": {
+  "cards": 21,
+  "level": 18,
+  "seeds": 11,
+  "stacks": {
+   "jeong_dmg": 1,
+   "jeong_echo": 1,
+   "jeong_wide": 3,
+   "meteor_dmg": 3,
+   "meteor_wide": 2,
+   "orbit_stars": 1,
+   "star_dmg": 1,
+   "star_fast": 3,
+   "star_redraw": 1,
+   "sundial_again": 1,
+   "sundial_long": 1,
+   "sundial_shade": 1,
+   "swift": 1,
    "vitality": 1
   }
  },
- "sejong/tsushima_1419": {
-  "level": 15,
-  "seeds": 23,
+ "sejong/gyeongbokgung_1433": {
+  "cards": 21,
+  "level": 18,
+  "seeds": 10,
   "stacks": {
-   "jeong_dmg": 1,
-   "major_big_dipper": 1,
-   "major_shower": 1,
-   "major_stopped": 1,
+   "jeong_dmg": 2,
+   "jeong_echo": 1,
+   "jeong_wide": 2,
+   "letters": 3,
    "meteor_dmg": 2,
+   "meteor_wide": 3,
+   "orbit_stars": 1,
+   "star_fast": 2,
+   "star_more": 1,
+   "star_redraw": 1,
    "sundial_again": 2,
-   "sundial_long": 2
+   "sundial_long": 1,
+   "sundial_shade": 1
+  }
+ },
+ "sejong/tsushima_1419": {
+  "cards": 20,
+  "level": 17,
+  "seeds": 16,
+  "stacks": {
+   "jeong_dmg": 2,
+   "jeong_echo": 1,
+   "jeong_wide": 2,
+   "letters": 2,
+   "meteor_dmg": 2,
+   "meteor_wide": 3,
+   "orbit_stars": 1,
+   "star_fast": 2,
+   "star_more": 1,
+   "star_redraw": 1,
+   "sundial_again": 1,
+   "sundial_long": 1,
+   "sundial_shade": 1
   }
  },
  "shin_saimdang/chochungdo": {
-  "level": 17,
-  "seeds": 27,
+  "cards": 21,
+  "level": 18,
+  "seeds": 15,
   "stacks": {
-   "brush": 2,
-   "canvas_dmg": 3,
+   "brush": 3,
+   "canvas_wide": 2,
+   "critter_more": 1,
    "ink_dmg": 3,
-   "ink_long": 3,
+   "ink_long": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
-   "vitality": 3
+   "major_twin": 1,
+   "plum_dmg": 3,
+   "plum_wide": 2,
+   "vitality": 1
   }
  },
  "shin_saimdang/chochungdo2_garden": {
-  "level": 18,
-  "seeds": 25,
+  "cards": 22,
+  "level": 19,
+  "seeds": 13,
   "stacks": {
-   "brush": 2,
-   "canvas_dmg": 3,
+   "brush": 3,
+   "canvas_dmg": 1,
    "canvas_wide": 2,
+   "critter_more": 1,
    "ink_dmg": 3,
-   "ink_long": 3,
+   "ink_long": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
+   "major_twin": 1,
+   "plum_dmg": 3,
+   "plum_wide": 2,
    "vitality": 1
   }
  },
  "shin_saimdang/mukpodo_garden": {
-  "level": 18,
-  "seeds": 25,
+  "cards": 22,
+  "level": 19,
+  "seeds": 15,
   "stacks": {
    "brush": 3,
-   "canvas_dmg": 3,
-   "canvas_wide": 1,
+   "canvas_dmg": 1,
+   "canvas_wide": 2,
+   "critter_more": 1,
    "ink_dmg": 3,
-   "ink_long": 3,
+   "ink_long": 2,
    "major_butterflies": 1,
    "major_cloud": 1,
-   "major_petals": 1
+   "major_petals": 1,
+   "major_twin": 1,
+   "plum_dmg": 3,
+   "plum_wide": 2,
+   "vitality": 1
   }
  },
  "yi_sun_sin/hansan_1592": {
-  "level": 16,
-  "seeds": 30,
+  "cards": 20,
+  "level": 17,
+  "seeds": 20,
   "stacks": {
    "blade": 1,
-   "counter_power": 3,
-   "counter_window": 1,
-   "haeil_big": 1,
-   "haeryong_deep": 3,
+   "counter_more": 3,
+   "counter_power": 1,
+   "haeil_big": 2,
+   "haeil_fast": 2,
+   "haeil_more": 3,
+   "haeryong_deep": 2,
+   "major_follow": 1,
+   "major_trail": 1,
+   "major_triple": 1,
+   "pado_more": 3,
+   "sign_storm": 1
+  }
+ },
+ "yi_sun_sin/myeongnyang_1597": {
+  "cards": 21,
+  "level": 18,
+  "seeds": 14,
+  "stacks": {
+   "blade": 2,
+   "counter_more": 3,
+   "counter_power": 1,
+   "haeil_big": 2,
+   "haeil_fast": 1,
+   "haeil_more": 3,
+   "haeryong_deep": 2,
+   "major_radial": 1,
+   "major_trail": 1,
+   "major_triple": 1,
+   "pado_more": 3,
+   "sign_storm": 1
+  }
+ },
+ "yi_sun_sin/noryang_1598": {
+  "cards": 21,
+  "level": 18,
+  "seeds": 16,
+  "stacks": {
+   "blade": 2,
+   "counter_more": 3,
+   "counter_power": 1,
+   "haeil_fast": 1,
+   "haeil_more": 3,
+   "haeryong_deep": 2,
    "haeryong_wide": 2,
    "major_follow": 1,
    "major_trail": 1,
    "major_triple": 1,
-   "sign_storm": 1,
-   "vitality": 1
-  }
- },
- "yi_sun_sin/myeongnyang_1597": {
-  "level": 16,
-  "seeds": 17,
-  "stacks": {
-   "counter_window": 2,
-   "dash_breath": 1,
-   "haeil_fast": 1,
-   "haeryong_deep": 1,
-   "haeryong_wide": 1,
-   "major_tide": 1,
-   "major_radial": 1,
-   "major_triple": 1,
-   "major_whirl": 1,
    "pado_long": 1,
-   "swift": 2,
-   "vitality": 1
-  }
- },
- "yi_sun_sin/noryang_1598": {
-  "level": 17,
-  "seeds": 26,
-  "stacks": {
-   "blade": 1,
-   "counter_power": 2,
-   "counter_window": 1,
-   "haeryong_deep": 3,
-   "haeryong_wide": 2,
-   "major_lance": 1,
-   "major_radial": 1,
-   "major_trail": 1,
-   "major_whirl": 1,
    "pado_more": 2,
-   "swift": 2,
-   "vitality": 1
+   "sign_storm": 1
   }
  }
 }
