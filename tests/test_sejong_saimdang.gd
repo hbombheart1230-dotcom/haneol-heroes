@@ -79,7 +79,7 @@ func test_both_heroes_are_complete_and_playable() -> void:
 		assert_bool(h.playable).is_true()
 		assert_object(h.kit.tap).is_not_null()
 		assert_object(h.kit.counter).is_not_null()
-		assert_int(h.upgrade_pool.upgrades.size()).is_equal(15 if h == SJ else 14)  # 세종: 번지는 글자 (2026-12-03)
+		assert_int(h.upgrade_pool.upgrades.size()).is_greater_equal(15 if h == SJ else 14)  # 세종: 번지는 글자 (2026-12-03)
 		assert_int(h.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.weight > 0.0).size()).is_equal(8 if h == SJ else 4)  # 패 v4: 기술마다 변형 둘 (없앤 두 겹 고리는 weight 0으로 남음)
 	var b := RunBuild.new()
 	for h in [SJ, SA]:

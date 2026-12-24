@@ -159,11 +159,11 @@ func test_card_and_growth_widen_the_reach() -> void:
 		if u.id == &"haeil_big":
 			big = u
 	assert_object(big).is_not_null()
-	assert_str(String(big.mods[0].property)).is_equal("radius")
+	assert_str(String(big.mods[0].property)).is_equal("cone_deg")  # 패 v4: 넓은 바람 = 베는 폭 (닿는 거리는 단계 곡선 몫)
 	var s := HERO.kit.charge.duplicate() as BladeStormSkill
-	s.vfx_level = 6
+	s.vfx_level = 7
 	var g := SkillGrowthData.get_default().scaled_def(s) as BladeStormSkill
-	assert_float(g.radius).is_greater(s.radius)
+	assert_float(g.radius).is_greater(s.radius)  # 4단계 = 바탕 ×1.03 (칼바람 곡선)
 
 
 ## 원정 도움으로 불려 온 순신도 칼바람 (제 모으기 기술 그대로, 12-24).
