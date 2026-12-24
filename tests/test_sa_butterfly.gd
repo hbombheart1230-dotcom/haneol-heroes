@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## 사임당 큰 나비 그림 (28): 그림 자리에 꽂혀 있고, 날아오른 나비가 꽂히고, 적이 사라지면 흩어지고, 스스로 사라진다.
 
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+
 var ctx: SkillContext
 var en: Enemy
 
@@ -11,9 +13,8 @@ func before_test() -> void:
 	ctx.fx = auto_free(FxLayer.new())
 	ctx.hit_stop_enabled = false
 	add_child(ctx.fx)
-	en = auto_free(Enemy.new())
-	en.set_process(false)
-	en.set_physics_process(false)
+	en = ENEMY_SCENE.instantiate()
+	en.data = load("res://data/enemies/waegun_elite.tres")
 
 
 func after_test() -> void:
@@ -21,7 +22,8 @@ func after_test() -> void:
 
 
 func _place(e: Enemy, at: Vector2) -> void:
-	add_child(e)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
 	e.global_position = at
 
 
