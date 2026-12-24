@@ -9,6 +9,20 @@ const AFFIX_PX := 22
 const BOSS_COLOR := Color(1.0, 0.55, 0.35)
 
 
+## 중장의 막대 윗변 높이 (적 기준 y, EnemyBars가 적는다): 그림 머리 위. 예전 자리(몸 반지름 × 3.2)는 큰 그림의 가슴에 걸려 이름이 몸 뒤로 숨었다.
+const TAG_Y := &"name_tag_y"
+## 중장 머리 위 막대 + 이름의 높이 (px): 방패·북 같은 머리 위 표식은 이만큼 더 위로.
+const STACK := 72.0
+
+
+static func base_y(e: Enemy) -> float:
+	return float(e.get_meta(TAG_Y, -e.body_radius * 3.2))
+
+
+static func stack(e: Enemy) -> float:
+	return STACK if e.has_meta(TAG_Y) else 0.0
+
+
 static func shows_name(e: Enemy) -> bool:
 	return e.data != null and (e.data.is_elite or e.data.is_boss) and e.data.display_name != ""
 
@@ -20,11 +34,11 @@ static func rect(e: Enemy) -> Rect2:
 	var shown := BossIntroDraw.name_only(e.data.display_name)
 	var px := BossBanner.fit_px(shown, BOSS_PX if e.data.is_boss else NAME_PX, 360.0)
 	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return Rect2(e.global_position + Vector2(-w * 0.5, -e.body_radius * 3.2 - 10.0 - px), Vector2(w, px + 22.0))
+	return Rect2(e.global_position + Vector2(-w * 0.5, base_y(e) - 10.0 - px), Vector2(w, px + 22.0))
 
 
 static func draw(e: Enemy) -> void:
-	var y := -e.body_radius * 3.2 - 10.0  # 체력 막대(EnemyBars) 바로 위
+	var y := base_y(e) - 10.0  # 체력 막대(EnemyBars) 바로 위
 	if shows_name(e):
 		var boss := e.data.is_boss
 		var shown := BossIntroDraw.name_only(e.data.display_name)  # 칭호는 소개 카드에만 (사용자 12-10 안 가)

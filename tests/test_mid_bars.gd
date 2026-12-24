@@ -54,7 +54,7 @@ func _three() -> Array[Enemy]:
 
 func _bar_of(e: Enemy) -> Array:
 	for b: Array in bars.bars():
-		if (b[0] as Vector2).is_equal_approx(e.global_position + Vector2(0, -e.body_radius * 3.2)):
+		if (b[0] as Vector2).is_equal_approx(e.global_position + Vector2(0, EnemyNameTag.base_y(e))):
 			return b
 	return []
 

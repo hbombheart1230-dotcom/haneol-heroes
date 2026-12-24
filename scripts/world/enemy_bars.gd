@@ -11,9 +11,11 @@ const PAD := 3.0
 ## 중장 막대: 정예 막대의 몇 배 (길이, 굵기).
 const MID := Vector2(1.8, 1.45)
 ## 여럿일 때 겨누지 않은 중장: 막대·겹친 이름의 진하기.
-const FADED := 0.55
+const FADED := 0.7
 const NAME_FADED := 0.3
 const RIM := Color(1.0, 0.86, 0.42)
+## 막대 아랫변과 그림 머리 사이 (px).
+const HEAD_GAP := 6.0
 ## 적에게 다는 표: 이름표 진하기 (없으면 1).
 const DIM := &"name_dim"
 
@@ -52,11 +54,21 @@ func bars() -> Array:
 			continue
 		if mid and EnemyLeap.is_hidden(e):
 			continue
-		out.append([e.global_position + Vector2(0, -e.body_radius * 3.2), r, e.data != null and e.data.is_elite, mid, e])
+		if mid:
+			_seat(e)
+		out.append([e.global_position + Vector2(0, EnemyNameTag.base_y(e)), r, e.data != null and e.data.is_elite, mid, e])
 	_aim()
 	for b: Array in out:
 		b[4] = is_same(b[4], _aimed)
 	return out
+
+
+## 중장의 막대·이름 자리: 그림 머리 위 (그림 칸이 바뀌어 조금 움직이는 것은 따라가지 않는다).
+func _seat(e: Enemy) -> void:
+	var y := GuardIcon.head_top(e, GuardIconData.get_default()) - InkUiStyle.default().enemy_bar_height * MID.y - HEAD_GAP
+	if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 8.0:
+		e.set_meta(EnemyNameTag.TAG_Y, y)
+		e.queue_redraw()
 
 
 ## 겨눈 중장과, 이름표가 겹칠 때 누구의 이름을 옅게 할지.
@@ -91,15 +103,16 @@ func _draw() -> void:
 		rects.append(Rect2(b[0] - Vector2(w * 0.5, 0), Vector2(w, st.enemy_bar_height * (MID.y if b[3] else 1.0))))
 	# InkPaint.bar와 같은 크기·색·차례 (밑칠 → 바탕 → 찬 획)
 	if st.bar_under.a > 0.0:
-		for r in rects:
+		for i in rects.size():
+			var r := rects[i]
 			_add(r.grow_individual(PAD * InkPaint.UNDER_GROW, PAD * 1.6, PAD * InkPaint.UNDER_GROW, PAD * 1.6), st.bar_under)
+			if many and list[i][4]:  # 겨눈 중장: 바탕 획 밖으로 도는 밝은 금빛 (같은 밑칠 묶음, 그리기 수 그대로)
+				for k in 2:
+					_add(r.grow_individual(PAD * 3.6, PAD * 2.8, PAD * 3.6, PAD * 2.8), RIM)
 		_batch.flush(self, InkPaint.WASH_RECT)
 	for i in rects.size():
 		var r := rects[i]
-		if many and list[i][4]:  # 겨눈 중장: 바탕 획 밖으로 도는 금빛 테 (같은 그림 묶음)
-			for k in 2:
-				_add(r.grow_individual(PAD * 4.0, PAD * 2.6, PAD * 4.0, PAD * 2.6), RIM)
-		_add(r.grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), Color(st.bar_back, st.bar_back.a * _fade(list[i], many)))
+		_add(r.grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), Color(st.bar_back, 1.0) if list[i][3] else st.bar_back)
 	_batch.flush(self, InkPaint.BAR_BACK)
 	for i in rects.size():
 		var ratio := clampf(list[i][1], 0.0, 1.0)
