@@ -13,6 +13,10 @@ const FOES := 36  ## 70~450px에 10px쯤 간격: 한 장 넓어진 몫(11px~)도
 const STAGES := [0, 3]  ## 모습 단계
 const STRICT := [&"critter_more"]  ## 센 적 앞에서도 꼭 달라져야 하는 패 (벌레는 센 적에게 몰린다: 물기 전에 털리면 헛패가 된다. 한 입 더는 센 적 앞에선 큰 나비로 돌아온다: test_big_butterfly_real)
 
+const TIMES := {&"sign_storm": 3, &"major_trail": 2}  ## 여러 번 써야 켜지는 패: 셋째 해룡참 · 앞 파도격이 남긴 길 (견주는 판도 같은 번 쓴다)
+const GAP := 90  ## 거듭 쓰는 사이 틀
+const THIN := [&"pado_long", &"jeong_wide"]  ## 한 장 차이가 적 간격(10px)보다 얇은 패: 세 장을 한꺼번에 얹어 견준다
+
 var _base := {}
 var _top := false
 var _mode := -1
@@ -30,7 +34,7 @@ func after_test() -> void:
 
 
 ## [맞은 수, 피해, 기절 틀, 느림 몫, 뜬 틀, 밀린 px, 되찾은 체력, 쿨타임]
-func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stacks: int = 0, lead: bool = true) -> Array:
+func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stacks: int = 0, lead: bool = true, times: int = 1) -> Array:
 	await get_tree().physics_frame
 	seed(5)
 	var rig := Rig.new(self)
@@ -62,6 +66,9 @@ func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stac
 	var slow := 0.0
 	var air := 0
 	for f in roundi(SECS * 60.0):
+		if f > 0 and f % GAP == 0 and f / GAP < times:
+			rig.caster._cd[SLOTS[slot]] = 0.0
+			rig.solo(SLOTS[slot], 0.0)
 		_tick(rig)
 		if f == 40:
 			cd = maxf(cd, float(rig.caster._cd[SLOTS[slot]]))
@@ -115,11 +122,13 @@ func _dead(hero: String) -> Array:
 		if u.weight <= 0.0 or slot == &"":
 			continue
 		for stage: int in STAGES:
-			for k in ([1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
+			for k in ([u.max_stacks] if THIN.has(id) else [1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
 				var same := 0
+				var times := int(TIMES.get(id, 1))
+				var before := 0 if THIN.has(id) else k - 1
 				for lead: bool in [true, false]:  # 중장이 끼어 있을 때, 졸병뿐일 때
-					var was: Array = await _use(hero, slot, stage, id, k - 1, lead) if k > 1 else await _bare(hero, slot, stage, lead)  # 마지막 장도 앞 장보다 달라야 한다
-					var now: Array = await _use(hero, slot, stage, id, k, lead)
+					var was: Array = await _use(hero, slot, stage, id, before, lead, times) if before > 0 or times > 1 else await _bare(hero, slot, stage, lead)  # 마지막 장도 앞 장보다 달라야 한다
+					var now: Array = await _use(hero, slot, stage, id, k, lead, times)
 					print("[works] %s %s %d단계 %d장 %s %s → %s" % [hero, id, stage, k, "중장" if lead else "졸병", was, now])
 					if now == was:
 						same += 1
