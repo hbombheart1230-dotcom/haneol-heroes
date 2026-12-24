@@ -290,6 +290,8 @@ func finale_playing() -> bool:
 
 ## 물결 모드에서 처치 경험치 배율 (아니면 1).
 func xp_mult() -> float:
+	if survival and survival_data:
+		return survival_data.xp_at(survival.at_round)
 	if waves and waves.phase == WaveRunner.Phase.BOSS and waves.data.boss_xp_mult >= 0.0:
 		return waves.data.boss_xp_mult
 	return waves.data.xp_mult if waves else 1.0
