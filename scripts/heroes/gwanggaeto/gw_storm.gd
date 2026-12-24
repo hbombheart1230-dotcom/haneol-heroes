@@ -17,7 +17,7 @@ const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
-static var look := &"ga"
+static var look := &"na"
 
 var _now := 0.0
 var _count := 0
