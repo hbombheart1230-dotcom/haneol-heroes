@@ -162,6 +162,9 @@ static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vect
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
+		if d.under_bodies:  # 돌진이 지나간 흙·불: 바닥 쪽 (몸 앞이면 영웅을 꿰뚫은 말뚝처럼 보였다, 12-24)
+			fx.z_as_relative = false
+			fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 		parent.add_child(fx)
 		fx.global_position = origin
 		fx._attach()

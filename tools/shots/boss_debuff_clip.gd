@@ -73,6 +73,9 @@ func _run() -> void:
 		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
 	elif a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
+	var named := OS.get_environment("HH_CLIP_MOVE")  # 이름으로 고른 공격 (이어치기·변신 뒤 것까지)
+	if named != "":
+		hit = _find(e.data, named, {})
 	for hand in a[4].split("-", false):
 		var landed := int(e.get_meta(BossDebuff.LANDED, 0))
 		var broken := int(e.get_meta(BossDebuff.BROKEN, 0))
@@ -87,6 +90,24 @@ func _run() -> void:
 		print("DCLIP %s mode %d hand %s landed %d broken %d frames %d" % [a[1], mode, hand, int(e.get_meta(BossDebuff.LANDED, 0)) - landed, int(e.get_meta(BossDebuff.BROKEN, 0)) - broken, _n])
 	_times.close()
 	quit()
+
+
+func _find(r: Resource, named: String, seen: Dictionary) -> EnemyAttackData:
+	if r == null or seen.has(r):
+		return null
+	seen[r] = true
+	if r is EnemyAttackData and (r as EnemyAttackData).move_name == named:
+		return r
+	for q in r.get_property_list():
+		if not (int(q["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		var v: Variant = r.get(q["name"])
+		for x: Variant in (v if v is Array else [v]):
+			if x is Resource:
+				var got := _find(x, named, seen)
+				if got:
+					return got
+	return null
 
 
 func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) -> void:
