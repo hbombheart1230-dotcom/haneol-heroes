@@ -21,6 +21,9 @@ const FAR := Vector2(0.2, 0.5)  ## 끝 오차 (±몫): 익음 · 낯섦
 const SEEN_BOSS := 2
 const SEEN_REST := 4
 
+## HH_BOT_POSE0=1: 앞 난이도에서 몸짓은 하나도 안 익었다고 본다 (거기서는 바닥만 보고 피했으니) → 어려움의 위 끝. 기본은 아래 끝 (본 만큼 다 익음, 지옥에서 평균 0.9).
+## 진짜 사람은 둘 사이다. 결과는 늘 둘을 함께 적는다.
+static var ZERO: bool = OS.get_environment("HH_BOT_POSE0") == "1"
 static var _met := {}
 static var c := {}
 
@@ -58,7 +61,7 @@ static func meet(e: Enemy, a: EnemyAttack, info: Dictionary, delay: float) -> fl
 	if c.is_empty():
 		reset()
 	var name: String = info["name"]
-	var before := (SEEN_BOSS if e.data and e.data.is_boss else SEEN_REST) * maxi(e.difficulty_mode, 0) if a.data.draw_name == "" else 0  # 뽑기 기술은 어려움부터 = 처음
+	var before := (SEEN_BOSS if e.data and e.data.is_boss else SEEN_REST) * maxi(e.difficulty_mode, 0) if a.data.draw_name == "" and not ZERO else 0  # 뽑기 기술은 어려움부터 = 처음
 	var seen := int(_met.get(name, before))
 	_met[name] = seen + 1
 	var m := known(BotHands.f("pose_learn"), seen)

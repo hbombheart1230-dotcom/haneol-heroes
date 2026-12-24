@@ -86,6 +86,8 @@ static func _load() -> Dictionary:
 		OVER.append("ans_react=reader")
 	if BotHints.MEM != BotHints.PRIOR:
 		OVER.append("mem=%d" % BotHints.MEM)
+	if BotPose.ZERO:
+		OVER.append("pose0")
 	if BotHints.FULL:
 		OVER.append("guide=full")
 	if BotRingLeave.OLD:
