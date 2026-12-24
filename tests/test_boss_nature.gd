@@ -196,11 +196,11 @@ func test_troop_move_art_takes_element_ramp() -> void:
 	var base := MoveVfxTable.data().vfx(d.move_tag)
 	var v := EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d))
 	assert_object(v.ramp).is_same(st.element.move_ramp)
-	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BossElementFx.timed
+	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BorrowedMoveLook.timed
 	var fr := BossFxFrame.tier_frame(2)
 	var sv := EnemyAttackFx.framed(v, mid, 2, fr)
-	assert_float(BossElementFx.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
-	assert_object(BossElementFx.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
+	assert_float(BorrowedMoveLook.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
+	assert_object(BorrowedMoveLook.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
 	EnemyFxSet.stage_now = null  # 무대 원소 없음 = 군대 색 그대로 (12-22 스위치 없앰)
 	EnemyAttackFx._tinted.clear()
 	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d)).ramp).is_same(mid.move_ramp)
@@ -226,16 +226,16 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 	assert_int(look.strokes_by_tier[0]).is_equal(1)
 	assert_int(look.dust_by_tier[0]).is_equal(0)
 	var r := 130.0
-	assert_int(BossElementFx.SWIPE_DEGS.size()).is_equal(3)
+	assert_int(PawSwipeFx.DEGS.size()).is_equal(3)
 	for n in 3:
-		var mid := Vector2.RIGHT * r * (BossElementFx.SWIPE_BACK + BossElementFx.SWIPE_GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
-		var w := look.width_px * BossElementFx.SWIPE_W[n]
-		assert_float(w).is_less(r * BossElementFx.SWIPE_GAP)  # 줄 사이가 붙지 않는다
+		var mid := Vector2.RIGHT * r * (PawSwipeFx.BACK + PawSwipeFx.GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
+		var w := look.width_px * PawSwipeFx.W[n]
+		assert_float(w).is_less(r * PawSwipeFx.GAP)  # 줄 사이가 붙지 않는다
 		for i in 21:
-			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEGS[n]))
-			for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - w]:
+			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * PawSwipeFx.DEGS[n]))
+			for out: float in [r * PawSwipeFx.OUT, r * PawSwipeFx.OUT - w]:
 				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
-	assert_float(BossElementFx.swipe_head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
+	assert_float(PawSwipeFx.head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
 
 
 ## 획은 대장의 자식이어도 전장 좌표에 머문다 (다음 손이 미끄러져 갈 때 끌려가지 않게).

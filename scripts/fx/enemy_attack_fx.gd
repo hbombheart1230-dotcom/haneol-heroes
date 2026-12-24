@@ -56,7 +56,7 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 		return null
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
-	var ramp := BossElementFx.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
+	var ramp := BorrowedMoveLook.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
 	if v == null or ramp == null:
 		return v
 	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
@@ -232,8 +232,8 @@ static func strike(e: Enemy) -> void:
 	var boost := fx.boost() if fx else 1.0
 	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = BossElementFx.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
-	i = BossElementFx.timed(fx, d, framed(i, fx, t, fr))
+	s = BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
+	i = BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr))
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
@@ -255,7 +255,7 @@ static func strike(e: Enemy) -> void:
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossLateMark.lay(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:

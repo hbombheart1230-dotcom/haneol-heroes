@@ -139,7 +139,7 @@ func test_axe_slam_fills_the_circle_and_clears() -> void:
 			continue
 		n += 1
 		assert_object(ArtTrim.trims(fx, a)).is_not_null()
-		assert_object(BossElementFx.late_stack(s, a)).is_null()
+		assert_object(BossLateMark.stack(s, a)).is_null()
 		assert_bool(s.no_stroke.has(BossElementFx.move_id(a)) and BossElementFx.no_mark(fx, a)).is_true()
 		var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.IMPACT)
 		assert_str(v.resource_name).is_equal("galdahap slam burst")
@@ -149,7 +149,7 @@ func test_axe_slam_fills_the_circle_and_clears() -> void:
 		assert_bool(StrokeReveal.owns(v) or StrokeReveal.owns(v.stack.layers[0])).is_false()  # 첫 칸에 온전히
 		assert_float(maxf(v.decal_time, v.stack.layers[0].decal_time)).is_less(1.0)
 	assert_int(n).is_greater(0)
-	assert_object(BossElementFx.late_stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)
+	assert_object(BossLateMark.stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)
 
 
 ## 부채꼴은 이름이 없어도 (이어 치기·어려움 뽑기) 손질한다. 네 대장 모두.

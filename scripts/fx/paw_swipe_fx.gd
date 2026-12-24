@@ -1,0 +1,39 @@
+class_name PawSwipeFx
+extends RefCounted
+## 둥근 자리를 후려치는 손 (30, 오이당 앞발): BossElementFx에서 뗌. BossHitFx.strike가 부른다. 그림만 — 판정은 읽기만.
+
+## 둥근 자리를 후려친 길 (EnemyFxSet.hits에 ElementStrokeData, 30 오이당 앞발): 판정 원을 옆으로 가로지르는 나란한 세 줄 — 물갈퀴 손가락 셋이 긁고 갔다.
+## 손이 온 쪽(track.side_px)에서 반대쪽으로. 자는 원 반지름: 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 바깥 줄의 바깥 끝, 줄마다 몸 쪽으로 물러남.
+const BACK := 0.9
+const OUT := 1.32
+const GAP := 0.37
+## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
+const DEGS: Array[float] = [108.0, 92.0, 74.0]
+const W: Array[float] = [1.0, 1.0, 0.9]
+const LATE: Array[float] = [0.02, 0.0, 0.035]
+
+
+static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash: BossHitData = null) -> bool:
+	var f := Feedback.instance
+	if f == null or f.fx == null:
+		return false
+	var aim := e.attack.target_point - e.global_position
+	aim = aim.normalized() if aim.length() > 1.0 else Vector2.DOWN
+	var side := signf(d.track.side_px) if d.track and d.track.side_px != 0.0 else BossElementFx.next_side(e)
+	for i in DEGS.size():
+		var from := e.attack.target_point - aim * d.radius * (BACK + GAP * i)
+		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * OUT, DEGS[i], side, 0, W[i]):
+			s.delay = LATE[i]
+	if splash:  # 손 앞머리가 멈출 때
+		var tip := head(e.attack.target_point, aim, d.radius, side)
+		var who: WeakRef = weakref(e)
+		var r := d.radius * 0.55
+		TickDelay.after(f.fx, 0.1, func() -> void:
+			var body := who.get_ref() as Enemy
+			UnderBody.above(body, BossHitFx.play(splash, tip, r, 0.0, body)))
+	return true
+
+
+## 긁는 손의 앞머리가 멈추는 자리 (가운데 줄의 끝 쪽, 순수): 진흙이 여기서 튀어 오른다.
+static func head(at: Vector2, aim: Vector2, r: float, side: float) -> Vector2:
+	return at - aim * r * (BACK + GAP) + aim.rotated(side * deg_to_rad(30.0)) * r * (OUT - 0.12)

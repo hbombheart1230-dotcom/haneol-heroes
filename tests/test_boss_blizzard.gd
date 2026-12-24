@@ -142,17 +142,17 @@ func test_cone_moves_are_trimmed() -> void:
 	d.move_name = "칼 휘두르기"
 	assert_object(ArtTrim.trims(fx, d)).is_not_null()
 	assert_bool(ArtTrim.strokeless(s, d)).is_true()
-	assert_that(BossElementFx.late_pos(s, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
+	assert_that(BossLateMark.spot(s, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
 	d.move_name = ""
 	d.resource_name = "read_push"
 	d.angle_degrees = 360.0
 	assert_object(ArtTrim.trims(fx, d)).is_not_null()
 	assert_bool(ArtTrim.strokeless(s, d)).is_true()
-	assert_that(BossElementFx.late_pos(s, d, Vector2(5, 6), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 6))  # 몸 가운데
-	var st := BossElementFx.late_stack(s, d)
+	assert_that(BossLateMark.spot(s, d, Vector2(5, 6), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 6))  # 몸 가운데
+	var st := BossLateMark.stack(s, d)
 	assert_int(st.layers.size()).is_equal(1)
 	assert_float(st.layers[0].fitted_size(d.radius * s.late_cone_k) * 0.5 * st.layers[0].art_fill).is_equal_approx(210.0, 0.5)  # 그림 끝 = 판정 끝
 	assert_float(st.layers[0].decal_time).is_less(1.0)
 	d.kind = EnemyAttackData.Kind.SLAM
 	d.resource_name = ""
-	assert_object(BossElementFx.late_stack(s, d)).is_same(s.late)
+	assert_object(BossLateMark.stack(s, d)).is_same(s.late)
