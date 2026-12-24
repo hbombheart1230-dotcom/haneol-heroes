@@ -11,7 +11,7 @@ const PX := 84.0
 const OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
 const HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를, 아래는 체력 막대를 비켜 더 멀리
 const BAR_ROOM := 34.0
-const NEXT := 46.0  ## 둘째 화살촉까지
+const NEXT := 70.0  ## 둘째 화살촉까지
 const HZ := 2.6
 const FADE := 0.16
 
@@ -76,7 +76,11 @@ func _process(delta: float) -> void:
 	if _gone < 0.0:
 		_n = count(r)
 		var want := way(r, e.global_position, p.global_position, p.move_input)
-		_way = Vector2.from_angle(lerp_angle(_way.angle(), want.angle(), 1.0 - exp(-14.0 * delta)))
+		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
+			_way = want
+			_t = 0.0
+		else:
+			_way = Vector2.from_angle(lerp_angle(_way.angle(), want.angle(), 1.0 - exp(-14.0 * delta)))
 	queue_redraw()
 
 
