@@ -128,10 +128,10 @@ msgid "먹 포도알은 한 알도 못 내준다!"
 msgstr "Not a single ink grape will I give up!"
 
 msgid "울돌목 앞장 수군 대장"
-msgstr "Vanguard Naval Commander of Uldolmok"
+msgstr "Uldolmok Vanguard Admiral"
 
 msgid "고작 배 몇 척으로 이 물목을 막겠다고?"
-msgstr "You think a few ships can hold this strait?"
+msgstr "A few ships won't hold this strait."
 
 msgid "불길의 장수"
 msgstr "General of Flames"

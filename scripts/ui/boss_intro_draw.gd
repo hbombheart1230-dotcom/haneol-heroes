@@ -111,17 +111,17 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		var px := name_px(e.display_name, vp.x)
 		# 칭호 · 이름 (이름 세션 12-09): 칭호는 이름 위 작게, 별호(intro.title)는 이름 아래로. 칭호가 없으면 별호가 이름 위.
 		var above := parts[0] if parts[0] != "" else c.title_of(e)
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - px * 0.8), above, feel.small_px, gold if parts[0] != "" else paper, vp.x, shade, 6)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - px * 0.8), above, _sm(above, feel.small_px, vp.x), gold if parts[0] != "" else paper, vp.x, shade, 6)
 		c.draw_set_transform(Vector2(vp.x * 0.5, y + px * 0.3), 0.0, Vector2.ONE * grow)
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var below := y + px * 1.05
 		if parts[0] != "" and c.title_of(e) != "":
-			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), feel.small_px, paper, vp.x, shade, 6)
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), _sm(c.title_of(e), feel.small_px, vp.x), paper, vp.x, shade, 6)
 			below += feel.small_px * 1.3
 		if e.intro.line != "":
 			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), BossIntroCard.typed_text(Loc.t(e.intro.line), typed),
-				feel.small_px, paper, vp.x, shade, 6)
+				_sm(e.intro.line, feel.small_px, vp.x), paper, vp.x, shade, 6)
 		return
 	var n := c.entries.size()
 	var cell := vp.x / n
@@ -139,17 +139,22 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		var x := cell * i
 		var yy := y + (0.0 if mid or n < 3 else vp.y * feel.flank_drop)
 		if not mid and n >= 3:  # 셋의 양옆: 이름만 작고 흐리게 (Codex 12-09 "가운데 하나만 강하게, 나머지는 보조")
-			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy), parts[1], feel.small_px, Color(paper, paper.a * late * 0.75), cell, Color(shade, shade.a * late), 6)
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy), parts[1], _sm(parts[1], feel.small_px, cell), Color(paper, paper.a * late * 0.75), cell, Color(shade, shade.a * late), 6)
 			continue
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, yy), parts[1], px, Color(gold, gold.a * late), cell, Color(shade, shade.a * late), 10)
 		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, feel.small_px, Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, _sm(sub, feel.small_px, cell), Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
 	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
 		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
-			feel.small_px, paper, vp.x, shade, 6)
+			_sm(line, feel.small_px, vp.x), paper, vp.x, shade, 6)
+
+
+## 영어 작은 글이 칸을 넘으면 맞춰 줄인다 (한국어는 그대로). 아래 14가 최소.
+static func _sm(s: String, px: int, width: float) -> int:
+	return UiStyle.fit_px(UiStyle.BODY_FONT, s, px, width - 24.0, mini(px, 14))
 
 
 ## "칭호 · 이름" → [칭호, 이름] (번역 뒤에 나눔: en도 같은 " · "). " · "가 없으면 ["", 통째].
