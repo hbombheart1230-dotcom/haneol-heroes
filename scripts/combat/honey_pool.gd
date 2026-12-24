@@ -1,0 +1,57 @@
+class_name HoneyPool
+extends SlipField
+## 디버프 STICKY 끈끈한 꿀 (묵포공 광폭 29): 떨어진 자리에서 꿀이 둥글게 번진다. 밟은 동안 걸음만 느려지고, 내닫기는 그대로라 한 번이면 건넌다.
+## 난이도: 번지는 넓이·남는 시간·느려지는 몫. 필살이 시작되면 걷힘·대장이 쓰러지면 마름은 SlipField와 같은 길.
+## 그림은 셰이더 하나 (honey_pool.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
+
+const SHADER := preload("res://shaders/honey_pool.gdshader")
+const INSIDE := 18.0  ## 보이는 가장자리보다 이만큼 안쪽부터 붙는다
+
+var reach := 260.0
+
+
+func settle(_area: PackedVector2Array) -> void:
+	reach = (BossDebuffData.at(data.pool_px, boss.difficulty_mode) if is_instance_valid(boss) else data.spread_width) * 0.5
+	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
+		return
+	var m := data.palette.material(SHADER)
+	m.set_shader_parameter("hit", length)
+	m.set_shader_parameter("reach", reach)
+	m.set_shader_parameter("grow", data.spread_time)
+	material = m
+
+
+func radius_now() -> float:
+	return lerpf(length * 0.6, reach, 1.0 - pow(1.0 - clampf(_t / data.spread_time, 0.0, 1.0), 3.0)) - INSIDE
+
+
+func covers(at: Vector2) -> bool:
+	return left > DRY * 0.4 and at.distance_to(global_position) <= radius_now()
+
+
+func _touch(_delta: float) -> void:
+	if not covers(player.global_position):
+		return
+	player.slow_for(HOLD, BossDebuffData.at(data.stick_walk, boss.difficulty_mode) if is_instance_valid(boss) else 0.6)
+	if not _told and is_instance_valid(boss):
+		_told = true
+		BossDebuff.say(boss, data, 1.2)
+
+
+func holds() -> bool:
+	return is_instance_valid(player) and covers(player.global_position)
+
+
+func _look() -> void:
+	var m := material as ShaderMaterial
+	if m:
+		m.set_shader_parameter("t", _t)
+		m.set_shader_parameter("dry_k", 1.0 - clampf(left / DRY, 0.0, 1.0))
+
+
+func _draw() -> void:
+	if material == null:
+		return
+	var h := reach + 60.0
+	var quad := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
+	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad, InkNoise.texture())

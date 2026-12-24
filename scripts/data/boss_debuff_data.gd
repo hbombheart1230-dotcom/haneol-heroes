@@ -13,7 +13,9 @@ extends Resource
 ## DRAG 끌고 달림 (BossDragRun): 줄에 걸린 채 달리는 대장에게 끌려간다. 걷기·공격은 되고, 대장 반대로 내달으면 끊기며 대장이 비틀거린다.
 ## CAGE 방패 우리 (BossCage): 둘레에 방패가 박힌다. 늘 비어 있는 틈으로 나가거나 방패 하나를 쳐서 넘어뜨린다. 나가면 대장이 비틀거린다.
 ## FUSE 몸에 붙는 심지 (BossFuse): 손발은 그대로. 내닫을 때마다 한 겹 풀려 fuse_loops번이면 떨어지고 대장이 비틀거린다. 다 타면 터져 다친다.
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE }
+## GRAB 붙잡아 던짐 (BossGrab): 들어 올려 넓은 쪽으로 던진다. 안 다치고, 내닫기 한 번이면 빠져나온다. fling_px·fling_tilt·fling_lift·break_reel도 씀.
+## STICKY 끈끈한 꿀 (HoneyPool): 둥글게 번진 자리에서 걸음만 느려진다. 내닫기로 건넌다. 맞지 않아도 깔린다.
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, STICKY }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -62,6 +64,15 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE }
 ## 감긴 겹 수 = 떨쳐 낼 내닫기 수 · 다 탔을 때 다치는 최대 체력 몫.
 @export var fuse_loops: int = 2
 @export var blast_frac: PackedFloat32Array = PackedFloat32Array([0.1, 0.14, 0.16])
+@export_group("붙잡아 던짐 (GRAB)")
+## 들고 있는 시간(초, seconds에 든다) · 대장 발에서 손까지 (px) · 들린 높이 (px, 그림만).
+@export var grab_time: float = 0.5
+@export var grab_hand: Vector2 = Vector2(46.0, 10.0)
+@export var grab_lift: float = 96.0
+@export_group("끈끈한 꿀 (STICKY)")
+## 다 번진 지름 (px) · 밟은 동안 걷기 배율.
+@export var pool_px: PackedFloat32Array = PackedFloat32Array([420.0, 540.0, 580.0])
+@export var stick_walk: PackedFloat32Array = PackedFloat32Array([0.55, 0.42, 0.42])
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16
@@ -139,6 +150,9 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE }
 @export var rise_time: float = 0.45
 @export var back_dot: float = 0.35
 @export var clear_ease: float = 5.0
+## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).
+@export var dash_clear_px: float = 0.0
+@export var dash_clear_time: float = 0.9
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:

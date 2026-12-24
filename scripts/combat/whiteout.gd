@@ -59,6 +59,8 @@ func backed() -> bool:
 
 func want_clear() -> float:
 	var r := BossDebuffData.at(data.clear_px, boss.difficulty_mode if is_instance_valid(boss) else 0)
+	if data.dash_clear_px > 0.0:  # 연기 (시마즈 29): 내달으면 헤쳐져 잠깐 넓어진다
+		return r + data.dash_clear_px if is_instance_valid(player) and player.dashed_within(data.dash_clear_time) else r
 	return r + data.back_px if backed() else r
 
 

@@ -190,7 +190,7 @@ func test_shimazu_swaps_the_shoulder_charge_for_the_cross() -> void:
 	for l: Array in lists:
 		assert_array(l.map(_name)).contains_exactly_in_any_order(["칼 베기", "어깨 밀어 돌진", "불판자 길"])
 		var t := BossFrenzySkill.swapped(l, d, 0)
-		assert_array(t.map(_name)).contains_exactly_in_any_order(["칼 베기", "십자 베기", "불판자 길"])
+		assert_array(t.map(_name)).contains_exactly_in_any_order(["칼 베기", "십자 베기", "화약 연기"])
 	assert_array(BossFrenzySkill.swapped([lists[0][1]], d, 0)).is_equal([lists[0][1]])  # 버릇 읽기 하나짜리는 그대로
 	var cross := d.boss_feel.frenzy_skill.attack
 	assert_int(cross.damage).is_equal(20)

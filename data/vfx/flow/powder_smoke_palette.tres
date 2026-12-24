@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 시마즈 화약 연기 (29): 따뜻한 잿빛 (시꺼멓지 않게), 눈보라(하양)와 갈린다.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.80, 0.765, 0.72, 1)
+core = Color(0.60, 0.565, 0.53, 1)
+body = Color(0.44, 0.405, 0.375, 1)
+deep = Color(0.33, 0.29, 0.26, 1)
+ink = Color(0.13, 0.09, 0.06, 1)

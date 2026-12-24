@@ -4,6 +4,7 @@
 ; 어려움·지옥은 끝에 내려찍기. 뽑기 far_back을 가져온 것 (한 대 체력 14%).
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
@@ -166,6 +167,56 @@ dust_tex = ExtResource("t_clump")
 dust_size = Vector2(52, 52)
 dust_tint = Color(0.953, 0.973, 0.984, 0.95)
 
+[sub_resource type="Resource" id="Grab_chop"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "도끼 내려찍기"
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 900.0
+windup = 1.1
+radius = 130.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Grab"]
+script = ExtResource("3_debuff")
+kind = 9
+seconds = PackedFloat32Array(1.0, 1.15, 1.2)
+fling_px = PackedFloat32Array(340, 520, 600)
+overlap = PackedFloat32Array(0, 0, 0.4)
+break_reel = 1.0
+hell_follow = SubResource("Grab_chop")
+follow_shown = true
+word = "내달아 빠져나와라!"
+
+; 갈고리 창 자리 (광폭만, 29): 앞으로 손을 뻗어 움켜쥔다. 옆으로 비키면 빗나가고 빈틈이 크다.
+[sub_resource type="Resource" id="Grab_reach"]
+script = ExtResource("2_atk")
+kind = 6
+move_name = "붙잡아 던지기"
+move_rank = 1
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 330.0
+windup = 1.1
+length = 340.0
+width = 120.0
+damage = 6
+frame_hp_frac = 0.06
+cooldown = 2.4
+recovery = 1.0
+miss_recovery = 1.6
+bypass_cap = true
+reuse_after = 14.0
+no_lane_flanks = true
+strike_sfx = &"e_swing"
+debuff = SubResource("Grab")
+
 [resource]
 script = ExtResource("1_data")
 attack = SubResource("Go")
@@ -173,3 +224,5 @@ harder = Array[ExtResource("2_atk")]([SubResource("Go_hard")])
 first_range = 620.0
 line = SubResource("Line")
 slam = SubResource("Slam_stroke")
+trade_out = "갈고리 창"
+trade_in = SubResource("Grab_reach")

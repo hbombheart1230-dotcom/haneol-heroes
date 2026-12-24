@@ -44,7 +44,11 @@ func _run() -> void:
 			hit = d
 	if hit == null:  # 광폭 새 기술에 든 디버프 (29)
 		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
-	if a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
+	if a.size() > 5 and a[5] == "trade":  # 광폭 목록에 바꿔 넣은 디버프 (29)
+		for x: EnemyAttackData in BossFrenzySkill.swapped(e.attack.patterns, e.data, mode):
+			if x.has_meta(BossFrenzySkill.TRADE):
+				hit = x
+	elif a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
 	for hand in a[4].split("-", false):
 		var landed := int(e.get_meta(BossDebuff.LANDED, 0))
@@ -77,7 +81,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.health.current = p.health.max
 		var a := e.attack
 		if began < 0:
-			var want := 110.0 if hand == "near" else 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
+			var want := 110.0 if hand == "near" else 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else d.radius * 0.7 if d.debuff and d.kind == EnemyAttackData.Kind.CONE else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
 			var off := p.global_position - e.global_position
 			p.set_move_input(off.normalized() * signf(want - off.length()) if absf(off.length() - want) > 24.0 else Vector2.ZERO)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and not e.is_stunned() and (absf(off.length() - want) < 60.0 or (f > 200 and off.length() > d.min_range and off.length() < d.trigger_range)):

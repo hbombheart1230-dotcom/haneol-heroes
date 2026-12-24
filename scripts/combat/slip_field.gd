@@ -27,7 +27,7 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	var host := e.get_parent()
 	if host == null:
 		return null
-	var f: SlipField = Whiteout.new() if b.kind == BossDebuffData.Kind.BLIND else VenomGrass.new() if b.kind == BossDebuffData.Kind.GRASS else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
+	var f: SlipField = Whiteout.new() if b.kind == BossDebuffData.Kind.BLIND else VenomGrass.new() if b.kind == BossDebuffData.Kind.GRASS else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor and b.kind != BossDebuffData.Kind.STICKY else HoneyPool.new() if b.kind == BossDebuffData.Kind.STICKY else WetDeck.new()
 	f.boss = e
 	f.data = b
 	f.player = MetaRef.valid(e.target) as Player
