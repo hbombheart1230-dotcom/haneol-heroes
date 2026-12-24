@@ -174,7 +174,8 @@ func test_dash_only_bot_is_not_better_than_melee() -> void:
 				sums[1] += float(r[1]["time"])
 				size_sums[0] += float(r[0]["time"])
 				size_sums[1] += float(r[1]["time"])
-				if r[1]["cleared"] and r[1]["time"] < r[0]["time"] * ONE_BOARD_MARGIN and r[1]["damage"] <= r[0]["damage"]:
+				if r[1]["cleared"] and r[1]["time"] < r[0]["time"] * ONE_BOARD_MARGIN and r[1]["damage"] <= r[0]["damage"] \
+						and await _dash_wins_more_boards(id, n):
 					better.append("%s n%d s%d" % [id, n, s])
 			print("[horde-sim] %s n%d sum: melee %.1fs, dash-only %.1fs" % [id, n, size_sums[0], size_sums[1]])
 			if size_sums[1] < size_sums[0] * SUM_MARGIN:
@@ -183,6 +184,22 @@ func test_dash_only_bot_is_not_better_than_melee() -> void:
 		if sums[1] < sums[0] * SUM_MARGIN:
 			better.append("%s sum" % id)
 	assert_array(better).is_empty()
+
+
+## 한 판이 크게 갈렸을 때 같은 크기의 다른 씨앗 여섯(4~9)으로 다시: 그 합에서도 돌진만이 빨라야 진짜 유리함.
+## 까닭 (2026-12-24 세종 겨눔 27.1): 세종 n10 s1이 8.6초 vs 4.9초로 걸렸지만 평타의 열두 씨앗 평균은 5.5초 — 판 하나의 흔들림.
+func _dash_wins_more_boards(id: String, n: int) -> bool:
+	var t := [0.0, 0.0]
+	for s in range(4, 10):
+		for i in 2:
+			var sim := HordeSim.new(self)
+			sim.hero_path = "res://data/heroes/%s.tres" % id
+			await sim.setup(null, s)
+			sim.spawn_horde(n, 5.0)
+			t[i] += float(sim.run_horde([HordeSim.HordeBot.MELEE, HordeSim.HordeBot.DASH][i])["time"])
+			sim.free_all()
+	print("[horde-sim] %s n%d more seeds 4~9: melee %.1fs, dash-only %.1fs" % [id, n, t[0], t[1]])
+	return t[1] < t[0] * SUM_MARGIN
 
 
 ## 예고 범위 안에서 시작한 대시 = 회피: 적 쪽이어도 돌진 타격·대가 없음 (메인 결정: 회피를 방해하지 않게).
