@@ -9,7 +9,10 @@ const SHADOW := Color(0.0, 0.0, 0.02, 1.0)
 const OUT := 0.06
 const STAY := 0.03
 const BACK := 0.11
-const HAND := 0.75  ## 손 높이 ÷ BossChainView.LIFT (무기 끝 기록은 다 휘두른 발치라 못 씀)
+const HAND := 72.0  ## 손 높이 (px, 발에서). 무기 끝 기록은 다 휘두른 발치라 못 쓴다. 사슬 돌리는 높이(BossChainView.LIFT)의 0.75.
+## 걸린 디버프 표시 (= BossDebuff.META). BossDebuff·BossChainView를 이름으로 부르면 SkillVfxData → 적 공격 그림 → 여기 → 디버프 → FarAnswers의 자료로
+## 도는 읽기 고리가 생겨, 디버프 시험을 혼자 돌리면 스크립트가 안 읽혔다. 값이 같은지는 test_chain_lash가 본다.
+const DEBUFF := &"boss_debuff"
 
 var boss: WeakRef
 var _hand := Vector2.ZERO  # 대장 자리 기준
@@ -23,7 +26,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	var s := e.data.attack_fx.element_set() if e != null and e.data and e.data.attack_fx else null
 	if s == null or d == null or e.attack == null or e.get_parent() == null or not s.lash_moves.has(BossElementFx.move_id(d)):
 		return null
-	if BossDebuff.of(e) != null:  # 걸린 쇠사슬이 아직 팽팽하면 그것이 이미 잇는다 (사슬 두 줄 금지)
+	if e.has_meta(DEBUFF):  # 걸린 쇠사슬이 아직 팽팽하면 그것이 이미 잇는다 (사슬 두 줄 금지)
 		return null
 	var v := ChainLashFx.new()
 	v.boss = weakref(e)
@@ -32,7 +35,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	e.get_parent().move_child(v, 0)  # 그늘은 몸 뒤 바닥에
 	v.global_position = Vector2.ZERO
 	v._at = e.attack.target_point
-	v._hand = Vector2(0, -BossChainView.LIFT * HAND)
+	v._hand = Vector2(0, -HAND)
 	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), -v._hand, true)
 	var from := e.global_position + v._hand
 	v._links.begin_fly(from, v._at)

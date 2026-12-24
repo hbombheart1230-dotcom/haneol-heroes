@@ -57,3 +57,9 @@ func test_the_circle_keeps_up_with_the_drag_on_every_difficulty() -> void:
 		# 억울하게 맞지 않게: 치는 순간까지 사슬이 걸려 있으면 내닫기 한 번이 예고째 끊고 (BossDebuff.broke_free), 먼저 풀리면 0.4초는 보고 비킨다
 		if h.follow_gap + cut.windup > BossDebuffData.at(h.debuff.seconds, mode) + 0.001:
 			assert_float(cut.track.lock).override_failure_message("난이도 %d: 풀린 뒤 볼 틈" % mode).is_greater_equal(0.4)
+
+
+## 읽기 고리를 피하려고 옮겨 적은 두 값이 본래 것과 같다.
+func test_copied_values_match_their_source() -> void:
+	assert_str(String(ChainLashFx.DEBUFF)).is_equal(String(BossDebuff.META))
+	assert_float(ChainLashFx.HAND).is_equal_approx(BossChainView.LIFT * 0.75, 0.01)
