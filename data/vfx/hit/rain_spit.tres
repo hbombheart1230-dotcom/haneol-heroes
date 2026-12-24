@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 덕바위 침 비 (29): 침 줄기가 떨어져 끈적하게 튄다. 막(crown)을 쓰면 작은 원에서 배추처럼 보여서 줄기만.
+; 덕바위 침 비 (29): 침 방울이 떨어지고 젖은 얼룩이 남는다. 막(crown)은 배추, 솟는 줄기(jets)는 풀잎처럼 보여서 안 쓴다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oidang_spit_palette.tres" id="2_pal"]
 
@@ -13,7 +13,7 @@ shot_wide = 0.14
 shot_lean = 0.25
 shot_dark = Color(0.31, 0.45, 0.14, 1)
 shot_light = Color(0.93, 0.96, 0.7, 1)
-jets = true
+jets = false
 sticky = 1.0
 thick = 0.18
 rise = 0.7
@@ -21,3 +21,4 @@ fly = 0.46
 trail = 0.16
 from = 0.08
 life = 0.75
+shade_life = 0.8
