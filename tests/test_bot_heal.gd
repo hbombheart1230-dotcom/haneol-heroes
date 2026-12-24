@@ -1,0 +1,100 @@
+extends GdUnitTestSuite
+## 봇 13 (12-24): 회복 챙기기 (BotHeal)의 순수 판단과, 진짜 항아리 판에서 한 바퀴 — 보고, 가고, 깨고, 마신다.
+## 앞 봇 (11·12)은 이 칸이 없어 예전 그대로인 것도 지킨다.
+
+
+func test_start_sits_between_red_edge_and_no_waste() -> void:
+	assert_float(BotHeal.start_at(0.0, 0.25, 0.25)).is_equal_approx(0.25, 0.0001)
+	assert_float(BotHeal.start_at(1.0, 0.25, 0.25)).is_equal_approx(0.75, 0.0001)
+	assert_float(BotHeal.common_heal(BreakableData.new())).is_equal_approx(0.25, 0.0001)
+
+
+func test_takes_potion_without_waste_or_when_low() -> void:
+	assert_bool(BotHeal.takes(30, 25, 0.7, 0.4)).is_true()
+	assert_bool(BotHeal.takes(10, 25, 0.9, 0.4)).is_false()
+	assert_bool(BotHeal.takes(65, 90, 0.35, 0.4)).is_true()
+	assert_bool(BotHeal.takes(0, 10, 1.0, 1.0)).is_false()
+
+
+func test_only_bot13_has_the_cells() -> void:
+	for h: String in ["human", "newcomer", "good", "persona0", "persona21"]:
+		assert_bool(BotProfile.of(h).has("heal_at")).is_false()
+	assert_float(BotPersona.axis_of(-1, "heal_at", BotHeal.AXES["heal_at"])).is_equal_approx(0.5, 0.0001)
+	assert_float(BotPersona.axis_of(20, "heal_eye", BotHeal.AXES["heal_eye"])).is_greater(BotPersona.axis_of(21, "heal_eye", BotHeal.AXES["heal_eye"]))
+
+
+func test_measuring_needs_a_known_hand() -> void:
+	var ap := "res://tools/sim/ap/stages_run.gd"
+	for raw: String in ["", "humann", "v13", "persona24"]:
+		assert_bool(BotHands.refuses(raw, ap)).is_true()
+	for raw: String in ["plain", "human", "persona0", "v13persona23", "v13human"]:
+		assert_bool(BotHands.refuses(raw, ap)).is_false()
+	assert_bool(BotHands.refuses("", "res://tools/shots/boss_fight_movie.gd")).is_false()
+
+
+func test_hop_turns_only_when_stuck() -> void:
+	BotHop.reset()
+	for i in 120:  # 가까워지는 동안은 받은 방향 그대로
+		assert_vector(BotHop.steer(Vector2.UP, 900.0 - i * 3.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)
+	var turned := false
+	for i in 90:  # 1초 넘게 그 자리
+		turned = turned or BotHop.steer(Vector2.UP, 616.0, 480.0, 1.0 / 60.0) != Vector2.UP
+	assert_bool(turned).is_true()
+	assert_vector(BotHop.steer(Vector2.UP, 300.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)  # 닿는 거리면 난간 쪽
+	BotHop.reset()
+
+
+func test_list_gives_each_person_four_seeds() -> void:
+	assert_str(BotHands.hand_of("persona0.v13persona1", 11)).is_equal("persona0")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 39)).is_equal("v13persona1")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
+
+
+func test_why_order() -> void:
+	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
+	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")
+	assert_str(BotHealLog.why(false, "hold", false, false, false, true, false)).is_equal("hold")
+	assert_str(BotHealLog.why(false, "", false, false, false, false, false)).is_equal("idle")
+
+
+## 진짜 항아리 판: 체력 40%인 영웅이 화면 안 항아리로 가서 깨고 나온 탕약을 마신다. 가득이면 안 간다.
+func test_goes_breaks_and_drinks() -> void:
+	var keep := BotHands.P
+	BotHands.P = BotProfile.of("human")
+	BotHands.P["heal_at"] = 1.0
+	BotHands.P["heal_eye"] = 1.0
+	BotHeal.reset()
+	BotFloorSee.keep_out = false
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	var f: BreakableField = auto_free(BreakableField.new())
+	f.player = p
+	add_child(f)
+	f.set_physics_process(false)
+	f.data = BreakableData.new()
+	f.data.drop_chance = 1.0
+	f.jars = PackedVector2Array([Vector2(300, 0)])
+	var bot := StageSim.new(self)
+	bot.jars = f
+	assert_bool(BotHeal.tick(bot, p, [], null, "", 1.0)).is_false()  # 체력이 가득
+	p.health.current = roundi(p.health.max * 0.4)
+	var before := p.health.current
+	var now := 1.0
+	for i in 600:
+		now += BotDecision.DT
+		if not BotHeal.tick(bot, p, [], null, "", now):
+			p.set_move_input(Vector2.ZERO)
+		p.global_position += p.compute_velocity(BotDecision.DT) * BotDecision.DT
+		f.tick(BotDecision.DT)
+		if p.health.current > before:
+			break
+	assert_int(p.health.current).is_greater(before)
+	assert_bool(BotHeal.tick(bot, p, [], null, "walk", now)).is_false()  # 피하는 틱에는 맡지 않는다
+	BotHands.P = keep
+	BotHeal.reset()
