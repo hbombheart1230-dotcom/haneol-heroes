@@ -121,6 +121,28 @@ func test_break_gauge_uses_the_called_heros_numbers() -> void:
 	sim.free_all()
 
 
+## 물러간 뒤 남은 풀벌레·글자도 계속 문다 (몸이 바로 지워져 닿을 때마다 오류·피해 0이던 것, 12-24).
+func test_leftover_hits_still_count_after_leaving() -> void:
+	var heroes: Array = HEROES.map(func(x: String) -> HeroData: return _load(x))
+	var sim := await _setup(heroes[2])
+	var rules := HomeSummonRules.new()
+	assert_bool(rules.begin(heroes, heroes[2], HOME["shin_saimdang"])).is_true()
+	var ally := AllyHero.spawn_into(self, sim.player, rules, true)
+	var body := ally.body
+	var c := ally.caster.context()
+	ally._leave()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_bool(is_instance_valid(ally)).is_false()
+	assert_bool(is_instance_valid(body)).is_true()
+	assert_bool(body.visible).is_false()
+	assert_bool(body.can_process()).is_false()
+	assert_bool(c.tick_hit(sim.boss, 400)).is_true()
+	assert_int(sim.boss.health.current).is_less(HP)
+	body.free()
+	sim.free_all()
+
+
 ## 대장의 갑옷·막는 상태도 평소 영웅처럼: 부르기 기술이라고 다르게 맞지 않는다.
 func test_boss_armor_applies_to_the_called_hero() -> void:
 	var sim := await _setup(_load("sejong"))
