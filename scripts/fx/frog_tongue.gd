@@ -9,10 +9,10 @@ const PALETTE := preload("res://data/vfx/flow/oidang_tongue_palette.tres")
 const N := 19
 const BASE := 48.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
 const THIN := 24.0  ## 끝으로 가며 가늘어진 굵기
-const PAD := 84.0  ## 붙은 끝의 넓이
+const PAD := 100.0  ## 붙은 끝의 넓이
 const REST := 300.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
-const SNAP := [150.0, 95.0, 190.0, 120.0, 230.0]  ## 실마다 끊기는 길이 (px)
+const SNAP := [210.0, 130.0, 280.0, 170.0, 330.0]  ## 실마다 끊기는 길이 (px)
 
 var mouth := Vector2.ZERO  # 뿌리 (전장 좌표)
 var tip := Vector2.ZERO
@@ -50,7 +50,7 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 	_rope.pin_tail = true
 	_rope.reset(from, from + (toward - from).normalized() * 12.0, N)
 	_hook = 1.0 if VfxRng.f() > 0.5 else -1.0
-	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(5.0, 8.0) * _hook
+	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(11.0, 15.0) * _hook
 	for i in range(2, N - 2):
 		_rope.push(i, side * sin(float(i) / (N - 1) * PI))
 
@@ -63,9 +63,9 @@ func stick(ground: Vector2) -> void:
 	for i in SNAP.size():
 		var u := (i / float(SNAP.size() - 1)) * 2.0 - 1.0
 		_strands.append([ground + Vector2(u * 44.0 + VfxRng.range_f(-8.0, 8.0), VfxRng.range_f(-6.0, 12.0)), u * 0.8, -1.0])
-	for i in 9:
-		var d := Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / 9.0)
-		_drops.append([tip + d * 26.0, Vector2(d.x, d.y * 0.6) * VfxRng.range_f(150.0, 330.0) + Vector2(0, -130.0), VfxRng.range_f(5.0, 11.0)])
+	for i in 13:
+		var d := Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / 13.0)
+		_drops.append([tip + d * 26.0, Vector2(d.x, d.y * 0.6) * VfxRng.range_f(190.0, 460.0) + Vector2(0, -190.0), VfxRng.range_f(8.0, 19.0)])
 
 
 func length() -> float:
@@ -90,7 +90,7 @@ func step(delta: float, from: Vector2, to: Vector2, bulge: float) -> void:
 	for d: Array in _drops:
 		d[1] = (d[1] as Vector2) + Vector2(0, 900.0) * delta
 		d[0] = (d[0] as Vector2) + (d[1] as Vector2) * delta
-		d[2] = float(d[2]) - 16.0 * delta
+		d[2] = float(d[2]) - 26.0 * delta
 	(material as ShaderMaterial).set_shader_parameter("t", _t)
 	queue_redraw()
 
@@ -156,7 +156,7 @@ func _ropes() -> void:
 			for j in 9:
 				var u := lerpf(half[0], half[1], j / 8.0)
 				line.append(a.lerp(b, u) + Vector2(0, 16.0 * (1.0 - k) * sin(u * PI)))
-				wide.append(lerpf(9.0, 2.6, sqrt(maxf(sin(clampf(u, 0.0, 1.0) * PI), 0.0)) * lerpf(0.5, 1.0, k)))
+				wide.append(lerpf(17.0, 4.5, sqrt(maxf(sin(clampf(u, 0.0, 1.0) * PI), 0.0)) * lerpf(0.5, 1.0, k)))
 			_ribbon(line, wide, Color(0, 0.5, 0, 0.95 * (1.0 - clampf(gone / 0.16, 0.0, 1.0))))
 
 
@@ -181,7 +181,7 @@ func _flesh(far: float) -> void:
 		var r := clampf(1.0 - (1.0 - u) * far / end_px, 0.0, 1.0)
 		line.append(_along(pts, walked, u) + curl * r * r)
 		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
-		w = lerpf(w, PAD * (1.0 + 0.62 * hit), smoothstep(0.0, 0.75, r) * wet)
+		w = lerpf(w, PAD * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
 		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
 	_ribbon(line, wide, Color.WHITE, tone)

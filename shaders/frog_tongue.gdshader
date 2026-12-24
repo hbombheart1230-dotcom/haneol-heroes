@@ -38,7 +38,7 @@ void fragment() {
 		float n = sqrt(max(1.0 - rim * rim, 0.0));
 		float hair = texture(noise_tex, vec2(UV.y * 0.006, x * 0.55 + 0.2)).r - 0.5;  // 길이로 흐르는 살결
 		float bump = texture(noise_tex, vec2(UV.y * 0.045, x * 1.7)).r;  // 돌기
-		float lamb = clamp(0.14 + 0.62 * n - 0.42 * x + hair * 0.55, 0.0, 1.0);
+		float lamb = clamp(0.22 + 0.62 * n - 0.42 * x + hair * 0.55, 0.0, 1.0);
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.08, 0.50, lamb));
 		c = mix(c, core_col.rgb, smoothstep(0.50, 0.92, lamb + k.b * 0.22));
 		float mid = x + 0.10 * wob;
@@ -49,7 +49,7 @@ void fragment() {
 		float spot = smoothstep(0.12, 0.03, abs(x - 0.34)) * smoothstep(0.52, 0.60, wet);
 		c = mix(c, hot_col.rgb, clamp(line * 0.95 + spot * 0.6, 0.0, 1.0));
 		float slick = smoothstep(0.56, 0.68, texture(noise_tex, vec2(UV.y * 0.007 + 0.4, x * 0.5 - t * 0.2)).r);  // 군데군데 묻은 침
-		c = mix(c, mix(slime_col.rgb, slime_lit.rgb, n * 0.6), slick * 0.45);
+		c = mix(c, mix(slime_col.rgb, slime_lit.rgb, n * 0.6), slick * 0.32);
 		c = mix(c, ink_col.rgb, smoothstep(0.84 - 0.10 * smoothstep(-0.4, 0.8, x), 0.95, rim));  // 테는 그늘 쪽이 굵다
 		COLOR = vec4(c, k.a * smoothstep(1.02, 0.96, rim));
 	}
