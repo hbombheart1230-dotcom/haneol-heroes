@@ -120,17 +120,24 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 				assert_float(_card(hero, id).weight).override_failure_message("%s → %s" % [s.id, id]).is_greater(0.0)
 
 
-# --- 큰 나비: 늘 있는 능력
+# --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)
 
-func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
+func test_pile_starts_with_the_second_worm_card() -> void:
+	for row: Array in [[{}, false], [{&"critter_more": 1}, false], [{&"critter_more": 2}, true], [{&"critter_more": 1, &"critter_long": 1}, true],
+			[{&"critter_long": 2}, true], [{&"major_focus": 1}, true], [{&"major_butterflies": 1}, false], [{&"plum_wide": 3, &"ink_long": 3}, false]]:
+		_build(SA, row[0])
+		assert_bool(CritterPile.rule(player) != null).override_failure_message(str(row[0])).is_equal(row[1])
+
+
+func test_big_butterfly_needs_no_branch_no_rule() -> void:
 	var f := UpgradeFormsData.get_default()
 	f.rules_on = false
 	f.lock_on = false
-	var rb := _build(SA)
+	var rb := _build(SA, {&"critter_more": 2})
 	assert_object(CritterPile.rule(player)).is_not_null()
 	var boss := _foe(Vector2(120, 0), BOSS)
 	var s := rb.hero.kit.tap as CritterSkill
-	assert_int(s.max_alive).is_greater_equal(CritterPile.rule(player).pile_need)  # 패 없이 남는 벌레로 문턱에 닿는다
+	assert_int(s.max_alive).is_greater_equal(CritterPile.rule(player).pile_need)  # 두 장이면 문턱에 닿는다
 	for i in s.max_alive:
 		var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
 		c.add_to_group(CritterSkill.GROUP)
@@ -151,7 +158,7 @@ func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 
 ## 센 적은 같은 세기로 두 배 천천히 문다: 한 마리가 무는 횟수·모두 문 피해는 모으기가 없던 때 그대로.
 func test_slow_bites_on_strong_foes_keep_the_total() -> void:
-	var rb := _build(SA)
+	var rb := _build(SA, {&"critter_more": 2})
 	var boss := _foe(Vector2(10, 0), MID)
 	assert_int(CritterPile.rank(boss)).is_greater_equal(2)
 	var s := rb.hero.kit.tap as CritterSkill
@@ -201,7 +208,8 @@ func test_critter_outlives_its_hero() -> void:
 
 
 func test_ally_saimdang_has_no_pile() -> void:
-	_build(SA)
+	_build(SA, {&"critter_more": 2})
+	assert_object(CritterPile.rule(player)).is_not_null()
 	player.set_meta(&"ally_hero", true)
 	assert_object(CritterPile.rule(player)).is_null()
 	assert_object(CritterPile.rule(_build(GW).player)).is_null()

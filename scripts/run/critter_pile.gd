@@ -1,6 +1,6 @@
 class_name CritterPile
 extends RefCounted
-## 사임당 '모아 터뜨리기' (12-24 사용자: 벌레 = 적장 한 방; 패 v4부터 패·갈래와 상관없이 늘 있는 능력): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
+## 사임당 '모아 터뜨리기' (12-24 사용자: 벌레 = 적장 한 방; 패 v4부터 갈래와 상관없이, 벌레 패 두 장부터): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
 ## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
 ## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 센 적은 focus_bite_k배로 천천히 문다 (횟수·한 입은 그대로).
 ## 값 = CritterPileData (data/heroes/critter_pile), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
@@ -76,7 +76,8 @@ static func rank(en: Enemy) -> int:
 	return 1 if en.data.is_elite else 0
 
 
-## 이 영웅의 모으기 값 (없으면 null): 풀벌레 기술이 가진 것 (CritterSkill.pile). 패·갈래·짝과 상관없이 늘 있다.
+## 이 영웅의 모으기 값 (없으면 null): 풀벌레 기술이 가진 것 (CritterSkill.pile). 갈래·짝과 상관없이,
+## 벌레 패가 cards_need장 이상일 때 켜진다 (그 아래는 26처럼 흩어져 문다, 메인 12-24).
 ## player를 안 주면 지금 판의 고른 영웅. 같이 싸우러 온 영웅에는 없다.
 static func rule(player: Variant = null) -> CritterPileData:
 	if typeof(player) == TYPE_OBJECT and not is_instance_valid(player):
@@ -87,7 +88,7 @@ static func rule(player: Variant = null) -> CritterPileData:
 	if p == null or p.hero == null or p.hero.kit == null or p.has_meta(&"ally_hero"):
 		return null
 	var c := p.hero.kit.tap as CritterSkill
-	return c.pile if c else null
+	return c.pile if c and c.pile and c.worm_cards() >= c.pile.cards_need else null
 
 
 ## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
@@ -146,8 +147,9 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		return 0
 	var pile := on_body(tree, ctx.player, en)
 	var per := 0.0
+	var base := float((ctx.player.hero.kit.tap as CritterSkill).bites_base)
 	for c in pile:
-		per += float(c.damage) * c.bite_scale
+		per += float(c.damage) * c.bite_scale * float(c.bites) / maxf(base, 1.0)  # 입이 많은 벌레일수록 나비도 세다 (한 입 더: 센 적은 다 물기 전에 털어 낸다)
 	per = per / maxf(float(pile.size()), 1.0)
 	var dmg := slam_damage(r, pile.size(), per)
 	if dmg <= 0:

@@ -11,7 +11,7 @@ const LEAD := "res://data/enemies/waegun_commander.tres"
 const SECS := 7.0
 const FOES := 36  ## 70~450px에 10px쯤 간격: 한 장 넓어진 몫(11px~)도 잡힌다
 const STAGES := [0, 3]  ## 모습 단계
-const STRICT := [&"critter_more", &"critter_long"]  ## 센 적 앞에서도 꼭 달라져야 하는 패 (벌레는 센 적에게 몰린다: 물기 전에 털리면 헛패가 된다)
+const STRICT := [&"critter_more"]  ## 센 적 앞에서도 꼭 달라져야 하는 패 (벌레는 센 적에게 몰린다: 물기 전에 털리면 헛패가 된다. 한 입 더는 센 적 앞에선 큰 나비로 돌아온다: test_big_butterfly_real)
 
 var _base := {}
 var _top := false

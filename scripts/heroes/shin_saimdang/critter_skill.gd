@@ -34,6 +34,9 @@ const GROUP := &"hero_critters"
 @export var one_target: int = 0
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
+## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
+@export var count_base: int = 2
+@export var bites_base: int = 4
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
@@ -116,6 +119,11 @@ func effective(prop: StringName, v: Variant, kit: SkillKit) -> Variant:
 
 func capped_props() -> Array[StringName]:
 	return [&"lifetime"] if cap_lifetime else []
+
+
+## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 두 입이라 둘). 모으기가 켜지는 문턱 (CritterPile.rule).
+func worm_cards() -> int:
+	return maxi(count - count_base, 0) + maxi(bites - bites_base, 0)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
