@@ -1,7 +1,7 @@
 class_name PilsalIceSink
 extends Node2D
 ## 모용희 기꺾의 까닭 (사용자 12-23 '당위성'): 도장이 그의 발밑 얼음을 받치고 있었다. 하나 깰 때마다 발밑에 금이 뻗고, 다 깨면 얼음이 꺼져
-## (기꺾 자세가 이미 웅크림) 허리까지 빠진 채 기꺾 동안 출렁이다, 끝나면 솟구쳐 나온다. 판정·시간은 그대로 (그림만). 모두 붓 획 — 새 그림 없음.
+## 허리띠 아래까지만 빠진 채 (상반신은 다 물 밖, 덜 숙인 자세 pose — 사용자 12-24) 기꺾 동안 출렁이다, 끝나면 솟구쳐 나온다. 판정·시간은 그대로 (그림만). 모두 붓 획 — 새 그림 없음.
 ## 빠짐 = 몸 그림을 내리고(depth, EnemySprite) 물 높이 아래를 안 그린다(enemy_live 셰이더 water_uv). 물은 몸 뒤 칸, 깨진 얼음 가장자리는 몸 앞.
 
 const META := &"pilsal_ice_sink"
@@ -35,6 +35,14 @@ static func depth(e: Enemy) -> float:
 		return 0.0
 	n._given = n.sunk()
 	return n._given
+
+
+## 빠진 동안 기꺾 자세를 숙이는 정도 (BreakSlump, 1 = 그대로).
+static func pose(e: Enemy) -> float:
+	if not e.has_meta(META):
+		return 1.0
+	var n := of(e)
+	return n.data.pose if n and n.fell_at >= 0.0 else 1.0
 
 
 ## 도장 하나가 깨졌다.

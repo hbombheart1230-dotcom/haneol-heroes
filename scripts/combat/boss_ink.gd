@@ -112,17 +112,17 @@ static func ring_alpha(e: Enemy) -> float:
 	return a
 
 
-## 발밑 먹 고리 (EnemyArt.draw, 예고 채움보다 먼저 = 아래). shadow_r는 먹 그림자 반지름. 예고 중엔 옅게.
+## 발밑 붓 그늘 (EnemyArt.draw, 예고 채움보다 먼저 = 아래): 등급을 선 고리 대신 넓게 번진 먹 그늘 한 겹으로 (12-24 '근거 없는 고리',
+## 거인에서는 가는 검은 타원 선으로 보였다). shadow_r는 먹 그림자 반지름. 예고 중엔 옅게 (ring_alpha).
 static func draw_ring(e: Enemy, center: Vector2, shadow_r: float) -> void:
 	var a := ring_alpha(e)
 	if a <= 0.0:
 		return
 	var r := data().ring(tier(e.data))
-	var duel := BossDuelData.of_data(e.data)  # 맞서는 장수: 작은 몸에 넓고 진한 고리
+	var duel := BossDuelData.of_data(e.data)  # 맞서는 장수: 작은 몸에 넓고 진한 그늘, 존재감 동안 더 넓게
 	if duel:
-		r = Vector3(r.x * duel.ring_scale, r.y, r.z * duel.ring_width_mult * lerpf(1.0, duel.presence_ring_width_mult, BossDuelPresence.k_of(e)))  # 존재감 동안 굵게 (먹빛)
+		r.x *= duel.ring_scale * lerpf(1.0, sqrt(duel.presence_ring_width_mult), BossDuelPresence.k_of(e))
 		a = minf(a * duel.ring_alpha_mult, 1.0)
-	var c := data().outline_color
 	e.draw_set_transform(center, 0.0, Vector2(1.0, SQUASH))  # 그림자(Ink.weight_shadow)와 같은 납작한 바닥 원
-	Ink.ring(e, Vector2.ZERO, shadow_r * r.x, r.z, Color(c, a), 1.0, 2.0)  # 붓으로 그은 고리, 굵기 r.z 그대로 (기본 도형 호 대신, 2026-12-03)
+	InkPaint.wash(e, Vector2.ZERO, shadow_r * r.x * data().shade_scale, Color(data().outline_color, a * data().shade_alpha))
 	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

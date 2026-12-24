@@ -29,3 +29,7 @@ static func data() -> BossPilsalLookData:
 	if _cached == null:
 		_cached = load(PATH) as BossPilsalLookData if ResourceLoader.exists(PATH) else BossPilsalLookData.new()
 	return _cached
+## 둘레 어둠 (12-24: 꺾을 수 있는 필살은 하늘과 둘레가 어두워진다): 가장 짙을 때 불투명, 화면에서 차지하는 몫 (0이면 없음).
+@export var edge_a: float = 0.55
+@export var edge_fast: float = 2.5
+@export var edge_share: float = 0.14

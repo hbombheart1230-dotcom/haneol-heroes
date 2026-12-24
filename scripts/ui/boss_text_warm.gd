@@ -34,6 +34,8 @@ static func texts(bosses: Array) -> Array:
 	_put(out, slump.cut_word, slump.cut_word_px)
 	_put(out, "기세를 꺾었다!", BigBeatCueView.DONE_PX, 10)
 	_put(out, "피했다", int(BigBeatCueView.DONE_PX * 0.95), 10)
+	_put(out, PilsalTell.DATA.break_word, PilsalTell.DATA.word_px)
+	_put(out, PilsalTell.DATA.dodge_word, PilsalTell.DATA.word_px)
 	_put(out, "삼이일", 110)  # 범위가 떨어지기까지 (PilsalRange)
 	for px in [56, 84]:
 		_put(out, "123456789", px, 8)  # 남은 초

@@ -46,6 +46,8 @@ extends Resource
 @export var mid_freeze_scale: float = 0.5
 ## 발밑 막대: 두께(px), 갑옷 색, 경직 게이지 색.
 @export var poise_bar_height: float = 4.0
+## 정예 갑옷 막대는 맞은 뒤 이만큼(초)만 보인다 (깨져 다시 차는 동안은 계속). 대장·중장은 발밑 막대 없음 (12-24 '발밑 작대기').
+@export var poise_bar_show: float = 1.0
 @export var armor_bar_color: Color = Color(0.82, 0.88, 0.95, 0.95)
 @export var stagger_bar_color: Color = Color(1.0, 0.78, 0.3, 0.95)
 ## 느려짐 표시 (강화 패 "진한 먹·긴 그림자"가 보이게): 발밑 먹 번짐 짙기 = 느려진 정도 × slow_wash_alpha,
