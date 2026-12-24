@@ -196,10 +196,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.78))
 	var p := panel_rect()
 	UiStyle.panel(self, p, UiStyle.LACQUER, UiStyle.GOLD)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(p.position.x, p.position.y + 80), "전체판 열기", 58, UiStyle.GOLD, p.size.x)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(p.position.x, p.position.y + 80), "전체판 열기", UiStyle.fit_px(UiStyle.TITLE_FONT, "전체판 열기", 58, p.size.x - 24.0, 36), UiStyle.GOLD, p.size.x)
 	UiStyle.gold_rule(self, Vector2(p.get_center().x, p.position.y + 104), p.size.x * 0.3)
 	if reason != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, 24, Color(UiStyle.PAPER, 0.85),
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, UiStyle.fit_px(UiStyle.BODY_FONT, reason, 24, p.size.x - 24.0, 16), Color(UiStyle.PAPER, 0.85),
 			p.size.x, Color(0, 0, 0, 0.6), 3)
 	var top := p.position.y + 214.0
 	if condition != "":
@@ -211,7 +211,7 @@ func _draw() -> void:
 		top += WAIT_H
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28, p.size.x - 96.0, 16),
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	var price := price_rows(p.size.x)  # 사기 단추 바로 위
 	var y := p.end.y - 346.0
@@ -226,7 +226,7 @@ func _draw() -> void:
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), Loc.t(TEST_NOTE), 20, Color(UiStyle.PAPER, 0.85), p.size.x,
 			Color(0, 0, 0, 0.6), 3)
 	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)
-	UiStyle.button(self, button_rect(RESTORE), "구매 복원", 30, _press == RESTORE)
+	UiStyle.button(self, button_rect(RESTORE), "구매 복원", UiStyle.fit_px(UiStyle.TITLE_FONT, "구매 복원", 30, button_rect(RESTORE).size.x - 24.0, 18), _press == RESTORE)
 	UiStyle.button(self, button_rect(CLOSE), "닫기", 34, _press == CLOSE)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 40), status_line(), 22, Color(UiStyle.PAPER, 0.85), p.size.x,
 		Color(0, 0, 0, 0.6), 3)

@@ -137,10 +137,12 @@ func _title_center_y(vp: Vector2) -> float:
 func _draw_title(vp: Vector2) -> void:
 	var k := vp.x / 720.0
 	var cy := _title_center_y(vp)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 46.0 * k), "한얼 영웅들", int(132.0 * k), UiStyle.GOLD, vp.x)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 100.0 * k), "역사의 전장에 선 네 영웅", int(34.0 * k), UiStyle.PAPER, vp.x)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 46.0 * k), "한얼 영웅들", UiStyle.fit_px(UiStyle.TITLE_FONT, "한얼 영웅들", int(132.0 * k), vp.x - 40.0, 40), UiStyle.GOLD, vp.x)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0.0, cy + 100.0 * k), "역사의 전장에 선 네 영웅", UiStyle.fit_px(UiStyle.TITLE_FONT, "역사의 전장에 선 네 영웅", int(34.0 * k), vp.x - 40.0, 16), UiStyle.PAPER, vp.x)
 	var sz := 70.0 * k  # 낙관
 	var seal := Rect2(vp.x * 0.5 + 270.0 * k, cy - 40.0 * k, sz, sz)
+	if Loc.english and vp.x < 640.0:  # 좁은 화면 영어: 글이 낙관 자리까지 와서 제목 오른쪽 위로 올린다
+		seal = Rect2(vp.x - sz - 12.0, cy - 40.0 * k - sz - 10.0, sz, sz)
 	draw_rect(seal, Color(0.69, 0.12, 0.09))
 	for i in 2:
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(seal.position.x, seal.position.y + sz * (0.44 + 0.42 * i)),
