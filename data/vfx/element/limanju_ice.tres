@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png" id="t_ownband"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/limanju.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/limanju_blade.tres" id="own_cut"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -268,6 +269,8 @@ ring_art = SubResource("V_spin_full")
 slam = SubResource("Slam")
 own_band = SubResource("OwnBand")
 sweep_flow = ExtResource("sweep_flow")
+; 29: 칼 베기 = 벤 자국 한 획 (sweep_flow의 푸른 줄 뭉치 대신)
+own_cut = ExtResource("own_cut")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
 mark_cone = false
