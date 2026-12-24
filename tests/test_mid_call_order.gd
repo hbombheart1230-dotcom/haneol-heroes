@@ -28,7 +28,7 @@ func _picks(id: String) -> Array:
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.elite_data = st.elite
 	sp.set_waves(st.waves)
-	var c := st.boss.boss_feel.frame.calls
+	var c := BossModePick.apply(st.boss).boss_feel.frame.calls  # 게임이 쓰는 틀
 	var pool := BossFrenzyRoar.mid_pool(sp)
 	var at_hp := String(BossFrameCalls.entrance_mid(sp, c).id) if c.entrance_hp > 0.0 else ""
 	return [at_hp, String(pool[c.frenzy_mid_slot % pool.size()].id), pool.size(), c]

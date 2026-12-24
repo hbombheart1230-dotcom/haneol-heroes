@@ -57,7 +57,7 @@ func _leftovers(id: String, late: bool) -> PackedStringArray:
 	sp.difficulty_level = 2
 	sp.elite_data = st.elite
 	sp.set_waves(st.waves)
-	sp.boss_data = BossLevels.apply(st.boss, 2)
+	sp.boss_data = BossLevels.apply(BossModePick.apply(st.boss), 2)  # 게임과 같은 틀 (시마즈 돌진 반격 등)
 	sp.boss_point = Vector2(0, -160)
 	var b := sp.spawn_boss()
 	b.set_physics_process(false)
@@ -66,11 +66,15 @@ func _leftovers(id: String, late: bool) -> PackedStringArray:
 	b.attack._cooldown = 0.0
 	b.set_meta(BossFrenzy.META, true)  # 광폭 몫의 큰 필살 (작은 필살만 하는 대장도 큰 것이 나오게)
 	var bb := BossBigBeat.of(b)
+	var flag := BossFlag.plant_attack(b)
+	if flag and BossFrame.of(b).flag_powers_pilsal:  # 와키: 군기가 필살의 힘 — 먼저 꽂아야 답 창이 선다
+		b.attack.target_point = p.global_position
+		EnemyActions.plant(b, flag)
 	bb._arm(b.attack)
 	if BossPilsalAnswer.unjudged(b):
 		opened += 1
 	else:
-		bad.append("큰 필살이 안 열림")
+		bad.append("큰 필살이 안 열림 (상태 %d, 작은 %s)" % [bb.state, b.has_meta(BossPilsalAnswer.SMALL)])
 	_tick(sp, p, 0.5)
 	if late:
 		for i in 60:  # 답 창이 끝나 반드시 맞는 칼이 걸릴 때까지
@@ -89,6 +93,7 @@ func _leftovers(id: String, late: bool) -> PackedStringArray:
 	if not b.health.is_dead():
 		bad.append("안 쓰러짐")
 	p.health.current = p.health.max
+	BossStaging.finish(b, Callable())  # 처치 연출 (게임: RunOffers.on_enemy_killed) — 남은 탄·부하 정리
 	_tick(sp, p, 0.2)
 	for n in get_tree().get_nodes_in_group(BossPilsalAnswer.GROUP):
 		if not n.is_queued_for_deletion():
