@@ -104,7 +104,9 @@ static func _clear(g: AStarGrid2D, a: Vector2, b: Vector2) -> bool:
 	var n := maxi(ceili(a.distance_to(b) / 10.0), 1)
 	for i in range(1, n + 1):
 		var at := a.lerp(b, float(i) / n) / CELL
-		for c: Vector2i in [Vector2i(at.floor()), Vector2i(at.ceil())]:  # 둘레 칸도 비어야 (칸 사이로 모서리를 스치지 않게)
+		var lo := at.floor()
+		var hi := at.ceil()
+		for c: Vector2i in [Vector2i(lo), Vector2i(hi), Vector2i(lo.x, hi.y), Vector2i(hi.x, lo.y)]:  # 둘레 네 칸이 모두 비어야 (칸 사이로 모서리를 스치지 않게)
 			if not g.region.has_point(c) or g.is_point_solid(c):
 				return false
 	return true
