@@ -247,8 +247,7 @@ func test_major_pool_targets_and_changes_behaviour_flags() -> void:
 		assert_int(u.max_stacks).is_equal(1)
 		assert_bool(b.apply(u)).is_true()
 	assert_float(p.hero.kit.tap.recut_time).is_greater(0.0)  # 12-18 '칼질 우선': 소용돌이 → 거듭 베기, 물보라 → 넓은 파도
-	assert_int(p.hero.kit.dash.last_bonus_damage).is_greater(0)
-	assert_float(p.hero.kit.dash.width).is_greater(HERO.kit.dash.width)
+	assert_float(p.hero.kit.dash.leave_path_time).is_greater(0.0)  # 되짚어 베기 (12-24: 물보라·넓은 파도 큰 변형은 없어짐)
 	assert_int(p.hero.kit.charge.extra_waves).is_equal(2)
 	assert_int(p.hero.kit.counter.radial_blades).is_equal(8)
 	assert_float(HERO.kit.tap.recut_time).is_equal(0.0)  # 원본은 그대로

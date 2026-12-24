@@ -41,9 +41,11 @@ func test_sunsin_table_matches_registration() -> void:
 	for id in ["haeryong_finish", "counter_window", "dash_breath", "vitality", "swift"]:
 		assert_int(int(s[id])).override_failure_message(id).is_equal(0)
 	var mj := _pool("res://data/upgrades/yi_sun_sin_major.tres")
-	for id in ["major_whirl", "major_burst", "major_triple", "major_radial", "major_follow", "major_trail", "major_ring"]:
+	for id in ["major_whirl", "major_triple", "major_radial", "major_follow", "major_trail"]:
 		assert_int(int(mj[id])).override_failure_message(id).is_equal(2)
 	assert_int(int(mj["major_lance"])).is_equal(1)
+	for id in ["sign_storm", "major_tide"]:  # 12-24 새 큰 변형: 표에 있어야 한다 (점수는 봇이 정함)
+		assert_bool(mj.has(id)).override_failure_message(id).is_true()
 
 
 func test_choose_modes() -> void:
