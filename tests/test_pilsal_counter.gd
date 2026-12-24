@@ -93,7 +93,7 @@ func test_pure_legs_and_window() -> void:
 	assert_float(PilsalCounterAnswer.open_before(0.55, 0.7, 0.2)).is_equal_approx(0.5, 0.001)  # 짧은 다리: 띠 0.2초는 차게
 	assert_float(PilsalCounterAnswer.fill_k(0.0, 0.0, 1.0, 1.0)).is_equal(0.0)
 	assert_float(PilsalCounterAnswer.fill_k(1.0, 0.0, 1.0, 1.0)).is_equal(1.0)
-	assert_float(PilsalCounterAnswer.fill_k(0.5, 0.0, 1.0, 1.0)).is_equal_approx(0.75, 0.001)  # StrokeReveal 곡선
+	assert_float(PilsalCounterAnswer.fill_k(0.5, 0.0, 1.0, 1.0)).is_equal_approx(0.5, 0.001)  # 고르게 (12-24)
 	assert_float(PilsalCounterAnswer.fill_k(1.0, 0.0, 1.0, 0.55)).is_equal(0.55)  # 가짜: 멎음
 	assert_bool(PilsalCounterAnswer.in_window(1.0, 0.9, 1.0)).is_true()
 	assert_bool(PilsalCounterAnswer.in_window(1.01, 0.9, 1.0)).is_false()
