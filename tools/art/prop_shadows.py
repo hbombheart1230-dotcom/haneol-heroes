@@ -65,7 +65,7 @@ def shadow(im, color, strength):
     wide = layer(foot.filter(ImageFilter.MaxFilter(2 * round(4 * u) + 1)), 3 * u, 3 * u, 6.5 * u, 0.42)  # 넓게 깔림
     mid = layer(span, 2 * u, 2 * u, 5 * u, 0.2)                                           # 다리 사이
     inv = ImageChops.multiply(ImageChops.multiply(ImageChops.invert(tight), ImageChops.invert(wide)), ImageChops.invert(mid))
-    alpha = ImageChops.invert(inv).point(lambda v: int(v * strength))
+    alpha = ImageChops.invert(inv).point(lambda v: min(255, int(v * strength)))
     out = Image.new('RGBA', (cw, ch), color + (0,)); out.putalpha(alpha)
     return out.resize((max(1, cw // 2), max(1, ch // 2)), Image.LANCZOS)
 
@@ -76,9 +76,10 @@ def main():
         rel = f[len(root):-4].replace('\\', '/')
         if any(s in rel for s in SKIP): continue
         folder = rel.split('/')[0]; g = GROUND.get(folder, GROUND['common'])
-        color = tuple(int(c * 0.22 + 10) for c in g)  # 바닥을 어둡게, 새까맣지 않게
+        dark = (g[0] * 0.3 + g[1] * 0.59 + g[2] * 0.11) < 90  # 어두운 바닥 (한산·노량 갑판, 요동 얼음): 같은 세기로는 안 보인다
+        color = tuple(int(c * (0.1 if dark else 0.22) + (4 if dark else 10)) for c in g)  # 바닥을 어둡게, 새까맣지 않게
         im = Image.open(f).convert('RGBA')
-        s = shadow(im, color, 0.55 if any(k in rel for k in SOFT) else 1.0)
+        s = shadow(im, color, (0.55 if any(k in rel for k in SOFT) else 1.0) * (1.35 if dark else 1.0))
         if s is None: continue
         dst = repo + '/assets/props_shadow/' + rel + '.png'; os.makedirs(os.path.dirname(dst), exist_ok=True); s.save(dst)
         made.append((rel, im, s, g))
