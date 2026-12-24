@@ -1596,3 +1596,11 @@ msgstr "Which cards?"
 #: scripts/ui/rush_path_ask.gd
 msgid "전장 고르기의 단추로 바꿀 수 있다"
 msgstr "Change it with the button on the stage list"
+
+#: data/feel/pilsal_tell.tres
+msgid "꺾어라!"
+msgstr "Break it!"
+
+#: data/feel/pilsal_tell.tres
+msgid "피하라!"
+msgstr "Dodge!"

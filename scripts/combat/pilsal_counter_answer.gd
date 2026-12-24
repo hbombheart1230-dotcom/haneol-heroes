@@ -95,7 +95,7 @@ static func _hint(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(BossPilsalAnswer.HINTS, n + 1)
-		BigBeatCueView.stagger(e, d.hint, maxf(e.attack._timer, 1.2), 60, 0.2)
+		PilsalTell.word(e, PackedStringArray([d.hint]), maxf(e.attack._timer, 1.2), 60)
 
 
 static func _leg(e: Enemy) -> int:
