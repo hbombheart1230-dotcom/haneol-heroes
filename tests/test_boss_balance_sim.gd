@@ -201,7 +201,21 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 ## 부하 폭주 상한: 무리 부르기 데이터가 있는 보스 틀 우두머리(와키자카)는 그 근접 상한 (메인 12-11: 사용자가 큰 무리를 원함), 나머지는 MINION_CAP.
 static func minion_cap(bd: EnemyData) -> int:
 	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
-	return f.calls.melee_cap if f and f.calls else MINION_CAP
+	return f.calls.melee_cap + pilsal_spawns(bd) if f and f.calls else MINION_CAP
+
+
+## 필살 사슬이 직접 세우는 산 것 (움직이는 적, 이만주 '사냥개 풀기' 넷): 무리 부르기의 상한과 따로 선다 — 무리가 선 뒤에 필살이 오면
+## 상한을 넘는 것이 맞다 (대장 1 + 등장 무리 12 + 사냥개 4 = 17/16, 12-25). 줄이면 필살이 빈다.
+static func pilsal_spawns(bd: EnemyData) -> int:
+	var n := 0
+	var a: EnemyAttackData = bd.boss_feel.big_beat.attack if bd.boss_feel and bd.boss_feel.big_beat else null
+	for i in 8:
+		if a == null:
+			break
+		if a.spawn_on_strike and a.spawn_on_strike.move_speed > 0.0:
+			n += a.spawn_count
+		a = a.follow_up
+	return n
 
 
 ## minion_cap과 견줄 수: 무리 부르기 틀이면 게임과 같은 근접 수 (max_melee — 우두머리 포함, 철포 줄 같은 대형 구성원·고정물 빼고, 12-14), 아니면 max_minions.
