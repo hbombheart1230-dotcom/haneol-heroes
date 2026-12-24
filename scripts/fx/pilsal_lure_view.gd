@@ -94,7 +94,7 @@ func _draw() -> void:
 			var way := (spots[i] - a.home).normalized()
 			_shade(spots[i], way, a.hid == i, f)
 			if a.hid != i:  # 숨을 땅: 어두운 그늘 가운데 한지빛으로 밝은 자리 (12-24: 작은 화살촉만으로는 어디인지 안 보였다)
-				InkPaint.wash(self, spots[i] + way * data.lure_behind * 0.5, 74.0 + 6.0 * sin(_t * TAU * 1.3), Color(GOLD, 0.6 * f))
+				_ground(spots[i] + way * data.lure_behind * 0.5, f)
 		if i == _bite and _fall_t >= 0.0:
 			_stump(i, f)
 		elif p == null or p.global_position.y >= spots[i].y:
@@ -111,6 +111,15 @@ func _shade(at: Vector2, way: Vector2, on: bool, f: float) -> void:
 		var from := at + out * u * data.lure_px + way * (6.0 + 22.0 * fmod(k * 0.62, 1.0))
 		var to := from + way * data.lure_behind * (1.0 - 0.32 * edge * edge - 0.12 * fmod(k * 0.38, 1.0)) - out * u * 10.0
 		InkPaint.along(self, InkPaint.STROKE, from, to, data.lure_px * (0.5 - 0.16 * edge), Color(0.03, 0.05, 0.04, ((0.62 if on else 0.42) - 0.16 * edge) * f), 0.06)
+
+
+## 숨을 땅: 금빛 마른 붓 획 셋을 가로로 쓸어 놓는다 (동그라미 아님), 천천히 숨 쉰다.
+func _ground(at: Vector2, f: float) -> void:
+	var a0 := (0.62 + 0.16 * sin(_t * TAU * 1.3)) * f
+	for k in 3:
+		var half := Vector2(74.0 - 14.0 * absf(k - 1.0) - 6.0 * k, -5.0 + 3.0 * k)
+		var mid := at + Vector2(8.0 * (k - 1), 22.0 * (k - 1))
+		InkPaint.along(self, InkPaint.STROKE, mid - half, mid + half, 34.0, Color(GOLD, a0), 0.08)
 
 
 ## 숨을 자리: 금빛 큰 붓 화살촉이 아래로 까딱인다 (대숲 그림 위 층, 고리 대신, 숨으면 사라짐).
