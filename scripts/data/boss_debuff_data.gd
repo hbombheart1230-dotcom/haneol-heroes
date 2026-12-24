@@ -36,8 +36,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
 @export var break_reel: float = 1.2
 @export_group("끌고 달림 (DRAG, pull_px = 대장이 달리는 거리 · walk_mult · break_reel도 씀)")
 ## 줄 길이 · 여기서 더 늘어날 수 있는 길이 (px) · 다 늘어났을 때 대장 빠르기 배.
-@export var rope_px: float = 270.0
-@export var stretch_px: float = 90.0
+@export var rope_px: float = 215.0
+@export var stretch_px: float = 60.0
 @export var strain_slow: float = 0.55
 ## 늘어난 px마다 더 당기는 빠르기 (1/초) · 대장이 다 빨라지는 시간(초) · 끌리는 몸 기울기(도, 그림만).
 @export var reel_in: float = 2.5

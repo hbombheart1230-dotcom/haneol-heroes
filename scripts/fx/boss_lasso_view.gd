@@ -14,12 +14,13 @@ const SPIN := Vector2(2.6, 5.4)  ## 한 초에 도는 수 처음 → 끝
 const LOOP := Vector2(58, 22)
 const HELD := Vector2(27, 10)
 const DUST := Color(0.97, 0.90, 0.74, 0.8)
-const FURROW := Color(0.20, 0.12, 0.06, 0.55)  ## 발이 쓸린 자국
-const FURROW_WIDE := 30.0
+const FURROW := Color(0.30, 0.18, 0.08, 0.5)  ## 발이 쓸린 자국
+const FURROW_WIDE := 38.0
+const FURROW_MAX := 15  ## 자국 점 수: 오래된 쪽부터 사라진다
 const FURROW_GAP := 14.0  ## 자국 점 사이 (px)
 const ARROW := Color(0.98, 0.94, 0.82, 0.95)
 const ARROW_INK := Color(0.07, 0.045, 0.035, 0.75)
-const ARROW_PX := 62.0
+const ARROW_PX := 84.0
 const ARROW_OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
 const ARROW_HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를 비켜 이만큼 더 멀리
 
@@ -65,7 +66,14 @@ static func make(e: Enemy) -> BossLassoView:
 	v._ground.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 	v._ground.joint_mode = Line2D.LINE_JOINT_ROUND
 	v._ground.width = FURROW_WIDE
-	v._ground.default_color = FURROW
+	var fade := Gradient.new()  # 오래된 끝은 땅에 스며든다
+	fade.set_color(0, Color(FURROW, 0.0))
+	fade.set_color(1, FURROW)
+	v._ground.gradient = fade
+	var taper := Curve.new()
+	taper.add_point(Vector2(0, 0.35))
+	taper.add_point(Vector2(1, 1))
+	v._ground.width_curve = taper
 	v.add_child(v._ground)
 	v.add_child(v._arrow)
 	e.get_parent().add_child(v)
@@ -107,6 +115,7 @@ func let_go(broken: bool) -> void:
 	_broken = broken
 	if rope:
 		rope.pin_tail = false
+		rope.gravity.y = 2600.0  # 툭 떨어진다
 	if not broken:
 		return
 	var way := (_from - _tip).normalized()
@@ -114,7 +123,7 @@ func let_go(broken: bool) -> void:
 		_puffs.append({"at": _tip + way * i * 9.0, "px": 34.0 + 5.0 * i, "life": 0.4, "t": 0.0})
 	if rope:
 		for i in range(4, rope.points.size()):  # 끊긴 끝이 대장 쪽으로 튀어 감긴다
-			rope.push(i, way * 16.0 + way.orthogonal() * 7.0 * sin(i * 1.4))
+			rope.push(i, way * 7.0 + Vector2(0, 5.0 * absf(sin(i * 1.4))))
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_blunt", 0.0, 1.2)
 		Feedback.instance.add_trauma(0.35, -way)
@@ -200,6 +209,8 @@ func _advance(p: Player) -> void:
 func _dust(p: Player) -> void:
 	if p.velocity.length() > 60.0 and (_trail.is_empty() or _trail[-1].distance_to(p.global_position) > FURROW_GAP):
 		_trail.append(p.global_position)
+		if _trail.size() > FURROW_MAX:
+			_trail.remove_at(0)
 		_ground.points = _trail
 	if _t - _dust_at > 0.045 and p.velocity.length() > 120.0:
 		_dust_at = _t
@@ -230,6 +241,6 @@ func _draw_arrow() -> void:
 	var k := fmod(_t * 2.6, 1.0)
 	var at := _tip + way * (lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4)) + ARROW_HEAD_ROOM * maxf(-way.y, 0.0))
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
-	var a := minf(_t / 0.1, 1.0) * lerpf(1.0, 0.55, k)
+	var a := minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz, Color(ARROW, ARROW.a * a))
