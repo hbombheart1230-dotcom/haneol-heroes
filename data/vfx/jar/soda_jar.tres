@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PowderJarData" format=3]
+
+; 소다 화약 항아리 (30, 12-25 간판 기술): 소다의 화약 색 (주황과 노랑, 붉은색 없음), 짙은 잿빛 연기. 바닥 그늘·그을음 없음 (대마도).
+[ext_resource type="Script" path="res://scripts/data/powder_jar_data.gd" id="1_j"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="2_h"]
+
+[sub_resource type="Resource" id="Flash"]
+script = ExtResource("2_h")
+palette = ExtResource("pal")
+life = 0.4
+peak = 0.8
+fill = 0.45
+peak_time = 0.12
+jets = false
+shade = false
+
+[resource]
+script = ExtResource("1_j")
+palette = ExtResource("pal")
+hit = SubResource("Flash")

@@ -1,0 +1,26 @@
+class_name PowderJarData
+extends Resource
+## 던지는 화약 항아리의 생김새 (PowderJarFx, 30 소다 간판). 그림만 — 예고·피해·판정·때는 공격 자료(EnemyAttackData) 그대로.
+
+@export var palette: FlowPaletteData
+## 터지는 틀의 봉우리 (BossHitFx).
+@export var hit: BossHitData
+@export_group("항아리와 심지")
+@export var px: float = 40.0  ## 배 반지름
+@export_range(0.05, 0.6) var throw_at: float = 0.3  ## 예고의 이 몫에서 손을 떠난다
+@export var lift: float = 170.0  ## 포물선의 가장 높은 곳 (손과 땅을 이은 줄 위로)
+@export var turns: float = 1.15  ## 날아가며 도는 바퀴
+@export var fuse: float = 118.0  ## 다 안 탄 심지. 남은 길이 = 남은 때
+@export_group("깨진 조각")
+@export var shard_life: float = 1.1
+@export var shard_reach: float = 0.8  ## 판정 반지름의 몫
+@export_group("불과 연기")
+@export var fire_life: float = 0.5
+@export var smoke_life: float = 0.95
+@export_range(0.0, 1.0) var smoke_thick: float = 0.8
+@export var smoke_dark: Color = Color(0.13, 0.12, 0.12)
+@export var smoke_light: Color = Color(0.44, 0.42, 0.41)
+
+
+func life() -> float:
+	return maxf(shard_life, maxf(fire_life, smoke_life))

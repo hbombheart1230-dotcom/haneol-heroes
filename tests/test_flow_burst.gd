@@ -41,22 +41,5 @@ func test_who_uses_the_samples() -> void:
 		var s := load("res://data/vfx/element/" + f.trim_suffix(".remap")) as BossElementSet
 		if s:
 			n += s.bursts.size() + int(s.cone_flow != null)
-	assert_int(n).is_equal(4)  # 구루시마 획(29), 소다 쓸기, 섞은 항아리, 연막 낙하 착지 흙먼지 (12-24) (갈다합 도끼는 지금 그림을 손질, test_art_trim)
+	assert_int(n).is_equal(3)  # 구루시마 획(29), 소다 쓸기, 연막 낙하 착지 흙먼지 (12-24) (갈다합 도끼는 지금 그림을 손질, test_art_trim)
 	assert_object((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow).is_null()
-	assert_object((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts["화약 항아리"]).is_same(load("res://data/vfx/flow/soda_jar_mix.tres"))
-
-
-## 섞은 항아리 (12-23): 셰이더 불덩이 없이 이미 있는 폭발 그림의 속 하나를 0.24초, 판정 원 안에서.
-func test_mix_jar_is_one_brief_core() -> void:
-	var mix := load("res://data/vfx/flow/soda_jar_mix.tres") as FlowBurstData
-	assert_bool(mix.fire).is_false()
-	assert_float(mix.piece.time).is_less_equal(0.25)
-	assert_float(mix.piece.size).is_less(2.0)  # 판정 지름보다 작게
-	var parent := auto_free(Node2D.new()) as Node2D
-	add_child(parent)
-	var fx := FlowBurstFx.play(parent, mix, Vector2.ZERO, Vector2.DOWN, 165.0)
-	assert_object(fx.material).is_null()
-	assert_bool((fx.get_child(0) as FlowPieceFx).visible).is_true()  # 터지는 칸에 바로
-	assert_object(fx.get_child(1)).is_instanceof(FlowShards)
-	fx._process(0.1)
-	assert_object(FxWarmup.flow_shader(mix)).is_null()

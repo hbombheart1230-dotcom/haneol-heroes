@@ -73,6 +73,9 @@ func _ready() -> void:
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
 			continue
+		if sh == PowderJarFx.JAR:
+			PowderJarFx.warm(self)
+			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)
 			continue
