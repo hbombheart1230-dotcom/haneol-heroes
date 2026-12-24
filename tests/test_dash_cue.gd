@@ -29,17 +29,9 @@ func test_only_dash_escapes_get_the_arrow() -> void:
 
 
 func test_it_points_away_or_where_the_thumb_pushes() -> void:
-	var r := BossTether.new()
-	assert_vector(DashCue.way(r, Vector2.ZERO, Vector2(0, 200), Vector2.ZERO)).is_equal(Vector2.DOWN)
-	assert_vector(DashCue.way(r, Vector2.ZERO, Vector2(0, 200), Vector2.LEFT)).is_equal(Vector2.LEFT)
-	var f := BossFling.new()
-	f.way = Vector2.RIGHT
-	assert_vector(DashCue.way(f, Vector2.ZERO, Vector2(0, 200), Vector2.ZERO)).is_equal(Vector2.LEFT)
-	var g := BossGrab.new()
-	g.way = Vector2.RIGHT
-	assert_vector(DashCue.way(g, Vector2.ZERO, Vector2(0, 200), Vector2.ZERO)).is_equal(Vector2.DOWN)  # 들려 있을 땐 대장 반대
-	g.thrown = true
-	assert_vector(DashCue.way(g, Vector2.ZERO, Vector2(0, 200), Vector2.ZERO)).is_equal(Vector2.LEFT)
+	assert_vector(DashCue.way(Vector2.ZERO, Vector2(0, 200), Vector2.ZERO)).is_equal(Vector2.DOWN)
+	assert_vector(DashCue.way(Vector2.ZERO, Vector2(0, 200), Vector2.LEFT)).is_equal(Vector2.LEFT)
+	assert_vector(DashCue.way(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)).is_equal(Vector2.DOWN)
 
 
 ## 가리키는 뜻이 참인지: 이 넷은 정말 어느 쪽으로 내달아도 풀린다 (심지는 두 번).

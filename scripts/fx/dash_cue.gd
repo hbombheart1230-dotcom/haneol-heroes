@@ -2,10 +2,11 @@ class_name DashCue
 extends Node2D
 ## "이쪽으로 내달아라" 화살촉 (29, 읽힘 판 12-24): 내닫기로 푸는 디버프에만, 갈로한 올가미의 화살촉과 같은 크기·빛깔로 영웅 곁에.
 ## 사슬(와키)·붙잡힘(갈다합)·튕겨 날아감(오이당)에 하나, 심지(소다)에 둘 — 내달을 때마다 하나씩 사라진다.
-## 이 넷은 어느 쪽으로 내달아도 풀린다: 손가락이 미는 쪽을 가리키고, 가만히 있으면 대장 반대쪽 (날아가는 중이면 나는 쪽 반대 = 멈춤).
+## 이 넷은 어느 쪽으로 내달아도 풀린다: 손가락이 미는 쪽을 가리키고, 가만히 있으면 늘 대장 반대쪽.
+## (날아가는 동안 나는 쪽 반대를 가리켜 봤더니 처음 보는 눈 넷 다 "대장에게 돌아가라는 건가" 하고 헷갈렸다, 12-24)
 ## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다. 그리기 한 번 (같은 그림 한 장).
 
-const INK := Color(0.07, 0.045, 0.035, 0.75)
+const INK := Color(0.07, 0.045, 0.035, 0.9)
 const PALE := Color(0.98, 0.94, 0.82, 0.95)
 const PX := 84.0
 const OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
@@ -37,7 +38,7 @@ static func attach(e: Enemy, p: Player, r: RefCounted) -> DashCue:
 	c.z_as_relative = false
 	c.z_index = 8  # 대장 몸·사슬 위, 맞음 섬광(20) 아래
 	c._n = count(r)
-	c._way = way(r, e.global_position, p.global_position, Vector2.ZERO)
+	c._way = way(e.global_position, p.global_position, Vector2.ZERO)
 	e.get_parent().add_child(c)
 	return c
 
@@ -50,12 +51,9 @@ static func count(r: RefCounted) -> int:
 
 
 ## 순수: 가리킬 쪽. push = 손가락이 미는 쪽.
-static func way(r: RefCounted, from: Vector2, at: Vector2, push: Vector2) -> Vector2:
+static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
 	if push.length_squared() > 0.04:
 		return push.normalized()
-	var f := r as BossFling
-	if f and (not (f is BossGrab) or (f as BossGrab).thrown):
-		return -f.way
 	var off := at - from
 	return off.normalized() if off.length_squared() > 1.0 else Vector2.DOWN
 
@@ -75,7 +73,7 @@ func _process(delta: float) -> void:
 		return
 	if _gone < 0.0:
 		_n = count(r)
-		var want := way(r, e.global_position, p.global_position, p.move_input)
+		var want := way(e.global_position, p.global_position, p.move_input)
 		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
 			_way = want
 			_t = 0.0
@@ -95,5 +93,5 @@ func _draw() -> void:
 	var sz := Vector2(PX, PX * 0.9)
 	for i in _n:
 		var at := from + _way * (far + NEXT * i)
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.25, Color(INK, INK.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(INK, INK.a * a))
 		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(PALE, PALE.a * a))
