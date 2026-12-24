@@ -81,9 +81,9 @@ void fragment() {
 			float k1 = fract(sin((id * 7.3 + floor(seg) + 1.0) * 45.164 + seed * 31.7) * 9341.77);
 			float bend = (mix(k0, k1, fract(seg)) - 0.5) * 0.42;
 			float lx = abs(fract(cell) - 0.5 - (r1 - 0.5) * 0.35 - bend - d * 0.0035 * (r1 > 0.5 ? 1.0 : -1.0)) * 46.0;
-			float w = mix(2.6, 0.5, clamp(d / max(reach, 1.0), 0.0, 1.0)) * step(0.2, r1);
+			float w = mix(6.0, 1.2, clamp(d / max(reach, 1.0), 0.0, 1.0)) * step(0.2, r1);
 			float vein = (1.0 - smoothstep(w * 0.5, w + 0.6, lx)) * step(0.01, w) * step(0.0, d) * (1.0 - smoothstep(reach * 0.8, reach, d));
-			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.08 + 0.62 * (1.0 - smoothstep(0.0, w * 0.55, lx))), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
+			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.0 + 0.8 * (1.0 - smoothstep(w * 0.12, w * 0.34, lx))), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
 		}
 		o = over(o, c, al);
 		o = over(o, ink_col.rgb, rim * 0.8);
