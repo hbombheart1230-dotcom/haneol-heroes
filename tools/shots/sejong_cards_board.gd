@@ -7,7 +7,8 @@ const CARDS := {"tap": ["", "jeong_wide*3", "jeong_dmg*3", "glyph_burst", "jeong
 	"charge": ["", "star_dmg*3", "star_more*3", "major_big_dipper", "star_redraw"], "counter": ["", "sundial_long*3", "sundial_again*3", "major_stopped", "sundial_shade"]}
 const AT := {"tap": [14, 50, 85, 120, 165], "dash": [24, 42, 60, 80, 120], "charge": [150, 186, 194, 202, 214], "counter": [20, 40, 75, 130, 190]}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
-const STAGE := 2
+## 모습 단계는 정말 고른 장 수대로: 패 없음 0, 변형 한 장 1, 세 장 2. plain(26)은 경지만으로 오르던 2단계.
+const STAGE := {"": 0, "form": 1, "three": 2}
 
 
 func _initialize() -> void:
@@ -72,7 +73,8 @@ func _run() -> void:
 						if m.scale_with != &"":
 							sk.set(m.scale_with, StatMod.scaled(sk.get(m.scale_with), float(old), float(sk.get(m.property))))
 			var lv := 0
-			while GrowthStep.stage(lv) < STAGE and lv < 30:
+			var st: int = 2 if a.size() > 2 else STAGE["" if set_v == "" else ("three" if "*" in set_v else "form")]
+			while GrowthStep.stage(lv) < st and lv < 30:
 				lv += 1
 			sk.vfx_level = lv
 			VfxRng.seed_for_test(9)
