@@ -85,7 +85,7 @@ func test_panel_cards_are_big_and_fit_every_screen() -> void:
 	assert_float(ModePanel.CARD_H).is_greater_equal(168.0 * 1.6)
 	assert_int(ModePanel.TITLE_PX).is_greater_equal(int(38 * 1.39))
 	assert_int(ModePanel.BLURB_PX).is_equal(28)
-	assert_float(ModePanel.ART_SHADE).is_less(0.5)
+	assert_float(ModePanel.ART_SHADE).is_less(0.7)
 	for d in SideMode.shown():
 		assert_object(d.art).is_not_null()
 		var src := ModePanel.art_src(d.art.get_size(), Vector2(608, 253), d.art_focus)

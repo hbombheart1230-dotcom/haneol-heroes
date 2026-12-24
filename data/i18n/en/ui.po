@@ -1604,3 +1604,27 @@ msgstr "Break it!"
 #: data/feel/pilsal_tell.tres
 msgid "피하라!"
 msgstr "Dodge!"
+
+msgid "쓰러질 때까지 몰려온다. 숨 돌릴 약은 없다."
+msgstr "They come until you fall. No medicine, no rest."
+
+msgid "정예, 중장, 대장만 끝없이 온다. 졸병은 없다."
+msgstr "Only elites, captains and commanders, without end. No foot soldiers."
+
+msgid "으뜸: %s"
+msgstr "Best: %s"
+
+msgid "아직 기록 없음"
+msgstr "No record yet"
+
+msgid "버틴 시간 {t}   ·   처치 {k}   ·   {r}바퀴"
+msgstr "Survived {t}   ·   Kills {k}   ·   Round {r}"
+
+msgid "이긴 적장 {n}   ·   {t}"
+msgstr "Commanders beaten {n}   ·   {t}"
+
+msgid "%d번째까지 열림 · 그 뒤는 전체판"
+msgstr "Open up to no. %d · the rest in the full game"
+
+msgid "사냥 끝"
+msgstr "Hunt over"

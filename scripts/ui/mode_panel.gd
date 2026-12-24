@@ -21,8 +21,8 @@ const BLURB_PX := 28
 const RECORD_PX := 31
 const LOCK_PX := 25
 ## 패 뒤 그림을 누르는 어둠 (글이 읽히게) · 잠긴 패는 더 어둡게.
-const ART_SHADE := 0.42
-const ART_SHUT := 0.24
+const ART_SHADE := 0.55
+const ART_SHUT := 0.3
 
 var hero: HeroData
 var modes: Array[SideModeData] = []
