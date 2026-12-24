@@ -30,9 +30,9 @@ extends Resource
 @export var text_px: int = 44
 @export var break_px: int = 56
 ## 외침 글이 이름표보다 얼마나 더 위에 뜨나 (px).
-@export var text_lift: float = 34.0
+@export var text_lift: float = 6.0
 ## "협공이 깨졌다" 자리: 영웅 위쪽 빈 자리 (영웅에게서 위로 px — 영웅 몸·적 이름과 안 겹치게).
-@export var break_up: float = 300.0
+@export var break_up: float = 190.0
 ## 외치는 순간 두 적 발밑에 같은 붓 표시 하나 (초 · 몸 너비의 몇 배 · 굵기 · 빛). 늘 떠 있는 표시는 없다 (사용자 12-24).
 @export var mark_time: float = 0.6
 @export var mark_len: float = 3.2

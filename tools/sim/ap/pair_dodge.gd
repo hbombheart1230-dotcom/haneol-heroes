@@ -19,6 +19,7 @@ var _frames := 0
 var _film_from := -1.0
 var _times: PackedStringArray = []
 var _m: Node
+var _pd: FoePairData = load("res://data/pairs/herd_ambush.tres")  # 게임이 쓰는 바로 그 자료 (같은 캐시)
 
 
 func _run() -> void:
@@ -47,7 +48,7 @@ func _run() -> void:
 		FileAccess.open(_film + "/times.txt", FileAccess.WRITE).store_string("\n".join(_times))
 		print("[pair] film frames %d" % _frames)
 	print("[pair] done")
-	FoePairs.DATA.from_round = 1
+	_pd.from_round = 1
 	FoeHunt.stop()
 	FoeHuntRun.reload = Callable()
 	if current_scene:
@@ -68,7 +69,7 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 	FoeHunt.difficulty_id = StringName(plan().get("difficulty", "normal"))
 	FoeHunt.stage_index = FoeHunt._own  # 둘째 바퀴의 첫 전장: 겹쳐 나온 적장이 짝이 된다
 	SideMode.active = SideMode.HUNT
-	FoePairs.DATA.from_round = 1 if on else 9999
+	_pd.from_round = 1 if on else 9999
 	FoeHuntRun.reload = func() -> void:
 		_limit = 0.0
 	_hp = -1
