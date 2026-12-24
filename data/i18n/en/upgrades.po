@@ -1154,3 +1154,33 @@ msgstr "Sundial: Lingering Shade"
 
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "The swept shade stays 2.5s\nand slows enemies who enter"
+
+msgid "칼바람이 세 번 더 벤다"
+msgstr "Gale Slash cuts three more times"
+
+msgid "파도격 · 굵은 물길"
+msgstr "Wave Strike: Thick Wake"
+
+msgid "물길 두께 +15%"
+msgstr "Wake thickness +15%"
+
+msgid "칼바람 베는 폭 +10%"
+msgstr "Gale Slash arc width +10%"
+
+msgid "충전 시간 -16%"
+msgstr "Charge time -16%"
+
+msgid "반격 범위 +8%\n검기가 10% 더 멀리"
+msgstr "Counter range +8%\nBlades fly 10% farther"
+
+msgid "울돌목 · 거듭 칼"
+msgstr "Myeongnyang: Repeat Blade"
+
+msgid "반격이 한 번 더 벤다"
+msgstr "The counter cuts once more"
+
+msgid "파도격 · 물살"
+msgstr "Wave Strike: Tide"
+
+msgid "맞은 졸병이 미끄러져\n다른 적과 부딪힌다"
+msgstr "Struck grunts slide\nand crash into others"
