@@ -5,7 +5,7 @@ extends RefCounted
 ##  셋 다 아니면 헷갈린다: hesitate초 × (1 − 읽힘) 동안은 하던 대로 한다 (= 틀린 것: 걷고 친다). 그 뒤 이것저것 해 보다 알게 되거나, 화살촉이 뜨면 그때 안다.
 ## 안내가 보이나는 게임의 정책(HintRule.ask, 29)을 그대로 묻는다 — 정책이 바뀌면 봇도 따라간다. 없는 빌드(28)는 보통의 규칙 = 늘 보임, 어려움·지옥은 29의 표를 옮긴 것 (TABLE).
 ## 겪은 수: 어려움·지옥은 보통에서 이긴 사람이 온다 → PRIOR번에서 시작 [짐작]. 어려움부터 나오는 뽑기 기술(draw_name)만 0번.
-## 아직 없는 것: 바닥 디버프(WET·BLIND·GRASS·STICKY)는 실행이 없어 헷갈림을 재지 않는다. 값은 모두 [짐작], 읽힘 점수만 잰 것 (그림만 본 agent 넷 — 사람이 아님).
+## 바닥에 까는 디버프는 BotFloorOut. 값은 모두 [짐작], 읽힘 점수만 잰 것 (그림만 본 agent 넷 — 사람이 아님).
 
 const AXES := {
 	"learn": [0.35, 0.8, 0.5, 0.0, 1.0],       # 한 번 겪고 다음에 기억할 몫 [짐작]
@@ -22,6 +22,7 @@ const TABLE := [[true, true, 0.0], [false, true, 0.5], [false, false, -1.0]]
 const WAIT_PART := 0.4  # 짧게 묶는 것은 그 시간의 이 몫까지만 기다림
 const ARROW_IN := 0.1
 
+static var FULL: bool = OS.get_environment("HH_BOT_GUIDE") == "full"
 static var _met := {}
 static var c := {}
 
@@ -36,7 +37,10 @@ static func on() -> bool:
 
 
 ## 게임의 정책에 묻는다 (없으면 표).
+## HH_BOT_GUIDE=full: 어느 난이도에서나 보통의 안내로 (같은 봇·같은 씨앗에서 '안내가 빠지는 것'만 가르는 짝).
 static func ask(level: int, id: String, met: int, held: float, held_for: float = INF) -> Dictionary:
+	if FULL:
+		level = 0
 	if ResourceLoader.exists(POLICY):
 		return (load(POLICY) as GDScript).call(&"ask", level, id, met, held, held_for)
 	return table_ask(level, id, met, held, held_for)

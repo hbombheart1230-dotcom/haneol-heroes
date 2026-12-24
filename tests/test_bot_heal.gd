@@ -49,6 +49,7 @@ func test_list_gives_each_person_four_seeds() -> void:
 	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 39)).is_equal("v13persona1")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 25, 2)).is_equal("v13persona1")
 
 
 ## 봇 14: 안내가 보이면 읽고 알고, 없으면 기억·그림, 셋 다 아니면 헤맨다. 화살촉이 먼저 뜨면 그때.
@@ -74,6 +75,15 @@ func test_hints_judge_and_policy_table() -> void:
 				for met in 2:
 					for held: float in [0.0, 0.2, 0.45, 1.2]:
 						assert_dict(BotHints.ask(level, id, met, held, 0.75)).is_equal(BotHints.table_ask(level, id, met, held, 0.75))
+
+
+func test_floor_way_out_is_the_nearest_dry_walkable_spot() -> void:
+	var pool := func(q: Vector2) -> bool: return q.length() <= 100.0
+	var any := func(_q: Vector2) -> bool: return true
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, any).distance_to(Vector2(70, 0))).is_less_equal(60.0)
+	assert_vector(BotFloorOut.way_out(Vector2.ZERO, func(_q: Vector2) -> bool: return true, any)).is_equal(Vector2.INF)
+	var left := func(q: Vector2) -> bool: return q.x < 0.0
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, left).x).is_less(0.0)
 
 
 func test_why_order() -> void:
