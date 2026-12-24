@@ -65,13 +65,13 @@ func _ready() -> void:
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 	var cols := {"soil": data.soil, "soil_light": data.soil_light, "ink": data.ink, "deep": Color.BLACK}
 	_clods = GwStormLayer.make(self, _clod_mesh(data), DEBRIS, CAP, cols.merged({"stones": true}))
-	_jets = GwStormLayer.make(self, _jet_mesh(data), DEBRIS, CAP, {"gold": data.soil_light, "deep": data.soil, "hot": data.soil_light})
+	_jets = GwStormLayer.make(self, _jet_mesh(data), DEBRIS, CAP, {"gold": data.soil, "deep": data.soil.darkened(0.45), "hot": data.soil_light})
 
 
 func kick(at: Vector2) -> void:
 	var xf := Transform2D(0.0, Vector2(-1.0 if VfxRng.f() < 0.5 else 1.0, 1.0), 0.0, at)
 	_clods.put(xf, _now, 0.0, 0, data.power * VfxRng.range_f(0.85, 1.15), data.life, data.life)
-	_jets.put(xf.scaled_local(Vector2(0.62, 0.62)), _now, 0.0, 0, data.jet_power * VfxRng.range_f(0.85, 1.15), data.jet_life, data.jet_life)
+	_jets.put(xf.scaled_local(Vector2(0.85, 0.85)), _now, 0.0, 0, data.jet_power * VfxRng.range_f(0.85, 1.15), data.jet_life, data.jet_life)
 
 
 func _process(delta: float) -> void:

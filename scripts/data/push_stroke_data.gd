@@ -11,10 +11,10 @@ extends Resource
 ## 맞는 칸에 이미 나간 몫.
 @export var start_k: float = 0.3
 @export_group("꼴")
-## 앞날이 둥글게 나온 정도 (띠 폭의 몫), 꼬리 폭 (띠 폭의 몫), 밝은 앞날 굵기 (px).
-@export var bow: float = 0.34
-@export var tail_k: float = 0.5
-@export var edge_px: float = 9.0
+## 앞날의 두 끝이 뒤로 젖혀진 정도와 붓결의 깊이 (띠 폭의 몫), 밝은 앞날 굵기 (px).
+@export var bow: float = 0.8
+@export var depth: float = 0.5
+@export var edge_px: float = 8.0
 
 
 func life() -> float:

@@ -5,7 +5,7 @@ const BOSS := "res://data/enemies/silla_relief_chief.tres"
 
 
 func _el() -> BossElementSet:
-	return (load(BOSS) as EnemyData).attack_fx.element_el()
+	return (load(BOSS) as EnemyData).attack_fx.element_set()
 
 
 func _shove() -> EnemyAttackData:

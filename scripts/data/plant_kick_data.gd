@@ -13,7 +13,7 @@ extends Resource
 @export var life: float = 0.85
 ## 솟는 흙줄기 수와 세기.
 @export var jets: int = 16
-@export var jet_power: float = 2.6
+@export var jet_power: float = 2.2
 @export var jet_life: float = 0.42
 @export_group("꽂힘")
 ## 이만큼 위(px)에서 이 초 안에 내려와 박힌다 (그림만 — 막는 것은 처음부터).

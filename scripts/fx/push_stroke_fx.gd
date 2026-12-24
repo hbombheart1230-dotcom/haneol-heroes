@@ -37,7 +37,7 @@ static func play(parent: Node, d: PushStrokeData, from: Vector2, to: Vector2, wi
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("len", fx._len)
 	m.set_shader_parameter("band_w", width)
-	for k: String in ["bow", "tail_k", "edge_px"]:
+	for k: String in ["bow", "depth", "edge_px"]:
 		m.set_shader_parameter(k, d.get(k))
 	fx.material = m
 	fx.z_as_relative = false
