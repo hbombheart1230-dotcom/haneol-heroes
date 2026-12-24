@@ -250,7 +250,7 @@ func test_open_all_beats_the_paid_expedition_lock() -> void:
 
 func test_panel_price_line_uses_play_price_and_never_invents_one() -> void:
 	var panel: PurchasePanel = auto_free(PurchasePanel.new())
-	assert_str(panel.price_line()).does_not_contain("3,900").does_not_contain("4,900").does_not_contain("원래")  # Play 응답이 없으면 값 글 없음 (지어낸 출시 기념가 금지)
+	assert_str(panel.price_line()).not_contains("3,900").not_contains("4,900").not_contains("원래")  # Play 응답이 없으면 값 글 없음 (지어낸 출시 기념가 금지)
 	var svc: PurchaseService = auto_free(PurchaseService.new())
 	svc.price_text = "₩4,900"
 	panel.service = svc
