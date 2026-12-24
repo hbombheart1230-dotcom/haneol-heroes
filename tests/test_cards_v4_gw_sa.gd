@@ -147,7 +147,7 @@ func test_each_skill_has_two_cards_and_two_majors() -> void:
 			assert_int(int(big.get(slot, 0))).override_failure_message("%s 큰 변형" % slot).is_equal(2)
 	for id: StringName in [&"quake_daze", &"quake_finish"]:
 		assert_float(_card(GW, id).weight).is_equal(0.0)
-	for id: StringName in [&"critter_dmg", &"critter_quick", &"ink_heavy", &"canvas_hold", &"plum_heal"]:
+	for id: StringName in [&"critter_dmg", &"critter_quick", &"ink_heavy", &"canvas_hold", &"plum_heal", &"flower_bees"]:
 		assert_float(_card(SA, id).weight).is_equal(0.0)
 
 

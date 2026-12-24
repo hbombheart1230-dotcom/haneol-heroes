@@ -1,0 +1,78 @@
+extends SceneTree
+## 패 v4 광개토·사임당: 패를 얹은 기술 한 번을 네 틀마다 (12-24). 패마다 같은 씨·같은 적 자리라 나란히 놓을 수 있다.
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수]> …
+
+const FRAMES := 150
+const EVERY := 4
+const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	GameSettings.settings_path = OS.get_user_data_dir() + "/card_v4_%d.cfg" % OS.get_process_id()
+	GameSettings.hero_stages = {}
+	for i in range(2, a.size()):
+		await _one(a[0], StringName(a[1]), a[i])
+	quit()
+
+
+func _one(out: String, hero: StringName, spec: String) -> void:
+	var parts := spec.split(":")
+	seed(4)
+	var main: Node = await ShotStage.open(self, &"manchuria_395" if hero == &"gwanggaeto" else &"chochungdo", hero)
+	for n in main.find_children("*", "Node", true, false):
+		if n is StageHazards or n is BattleEvent or n is AllyShow:
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			if n is AllyShow:
+				(n as CanvasItem).visible = false
+	var player := main.get_node("Player") as Player
+	player.grant_invulnerability(99999.0)
+	var caster := player.get_node("SkillCaster") as SkillCaster
+	(player.get_node("AutoAttack") as AutoAttack).set_physics_process(false)
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	sp.max_alive = 999
+	sp.waves.phase = WaveRunner.Phase.BOSS
+	for i in 200:
+		await process_frame
+	var spot := ShotStage.brazier_spot(main) + Vector2(0, 220)
+	ShotStage.move_hero(main, spot)
+	var build := main.get("build") as RunBuild
+	for u: UpgradeDef in build.hero.upgrade_pool.upgrades + build.hero.major_pool.upgrades:
+		if String(u.id) == parts[1]:
+			for i in (int(parts[2]) if parts.size() > 2 else 1):
+				build.apply(u)
+	player.facing = Vector2.RIGHT
+	for i in 9:
+		var d := load("res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
+		d.xp = 0
+		var e := sp.spawn_at(d, spot + Vector2.from_angle(TAU * i / 9.0 + 0.3) * (90.0 + 34.0 * (i % 5)))
+		e.target = null
+		e.attack = null
+		e.health.max = 9999999
+		e.health.current = 9999999
+	for i in 40:
+		await process_frame
+	VfxRng.seed_for_test(21)
+	seed(21)
+	var clock := [Time.get_ticks_msec() + 100.0]
+	GameTime.clock = func() -> int: return int(clock[0])
+	var most := 0
+	for f in FRAMES:
+		clock[0] += 1000.0 / 60.0
+		if f == 6:
+			if parts[0] == "dash":
+				player.set("_dash_start_pos", player.global_position + Vector2(-260, 60))
+			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
+		await RenderingServer.frame_post_draw
+		most = maxi(most, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+		if f % EVERY == 0:
+			root.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, spec.replace(":", "-"), f], 0.88)
+	print("[card-v4] %s draws_max=%d" % [spec, most])
+	GameTime.clock = Callable()
+	main.free()
+	await process_frame
