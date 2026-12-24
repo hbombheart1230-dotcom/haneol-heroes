@@ -8,7 +8,8 @@ var _kept: Array
 
 
 func before_test() -> void:
-	_kept = [GameSettings.run_records, GameSettings.hero_cleared, GameSettings.level_cleared]
+	_kept = [GameSettings.run_records, GameSettings.hero_cleared, GameSettings.level_cleared, HitRecordLog.force, GameSettings.settings_path,
+		GameSettings.test_open_all, FullUnlock.rules_override]
 	list = TitleList.get_default()
 	GameSettings.run_records = {}
 	GameSettings.hero_cleared = {}
@@ -19,6 +20,10 @@ func after_test() -> void:
 	GameSettings.run_records = _kept[0]
 	GameSettings.hero_cleared = _kept[1]
 	GameSettings.level_cleared = _kept[2]
+	HitRecordLog.force = _kept[3]
+	GameSettings.settings_path = _kept[4]
+	GameSettings.test_open_all = _kept[5]
+	FullUnlock.rules_override = _kept[6]
 
 
 func _ctx(over := {}) -> Dictionary:
@@ -106,6 +111,11 @@ func test_scroll_entry_gets_the_title_tag() -> void:
 
 ## 무료 판(전체판 전)에서는 닫힌 난이도와 원정이 걸린 칭호를 '다음에 노릴 것'으로 권하지 않는다.
 func test_free_build_does_not_suggest_locked_titles() -> void:
+	HitRecordLog.force = true  # 시험 손잡이가 켜진 판 (test_difficulty_stage_view와 같은 준비)
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.test_open_all = false
+	FullUnlock.rules_override = null
+	PurchaseLockTest.clear()
 	ReleaseLookMode.set_mode(ReleaseLookMode.Mode.LAUNCH_NOT_BOUGHT)
 	for d in list.titles:
 		if d.level > 0 or d.kind == &"stages":
