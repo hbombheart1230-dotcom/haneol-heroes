@@ -1596,6 +1596,14 @@ msgstr "Lasso Drag Run"
 msgid "반대로 내달아라!"
 msgstr "Dash the other way!"
 
+#: data/enemies/frenzy_skill/oshiwake.tres
+msgid "방패 우리"
+msgstr "Shield Cage"
+
+#: data/enemies/frenzy_skill/oshiwake.tres
+msgid "틈으로 빠져나가라!"
+msgstr "Get out through the gap!"
+
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard veil"

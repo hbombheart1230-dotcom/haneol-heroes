@@ -1,0 +1,173 @@
+class_name BossCageView
+extends Node2D
+## 방패 우리 그림 (29, BossCage): 큰 쇠 방패가 위에서 차례로 떨어져 박히고 → 맞으면 번쩍·금 → 넘어지면 바깥으로 눕는다. 풀리면 모두 바깥으로 눕는다.
+## 그림 없이 셰이더 하나 (cage_shield), 그리기 셋: 몸 뒤 방패 · 몸 앞 방패 · 틈을 가리키는 붓 화살촉.
+
+const SHADER := preload("res://shaders/cage_shield.gdshader")
+const TALL := 104.0
+const DROP := 0.13  ## 떨어지는 시간
+const LAG := 0.016  ## 방패마다 늦게
+const FROM := 330.0  ## 떨어지는 높이
+const TOPPLE := 0.34
+const THIN := 0.5  ## 옆을 보는 방패의 가장 좁은 폭 몫
+const ARROW := Color(0.98, 0.98, 0.94, 0.95)
+const ARROW_INK := Color(0.05, 0.06, 0.09, 0.75)
+const ARROW_PX := 64.0
+
+static var _mat: ShaderMaterial
+
+var cage: BossCage
+var hero: WeakRef
+var boss: WeakRef
+var _front: Node2D
+var _arrow: Node2D
+var _t := 0.0
+var _serial := 0
+var _shut := false
+var _fell := PackedFloat32Array()  # 방패마다 넘어지기 시작한 때 (-1 = 서 있음)
+var _hit := PackedFloat32Array()  # 마지막 맞은 때
+var _thud := false
+var _gone := -1.0
+
+
+static func material_of() -> ShaderMaterial:
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+		_mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	return _mat
+
+
+static func make(e: Enemy) -> BossCageView:
+	if e.get_parent() == null:
+		return null
+	var v := BossCageView.new()
+	v.boss = weakref(e)
+	v._serial = e.attack.windup_serial
+	v.material = material_of()
+	v._front = Node2D.new()
+	v._front.material = v.material
+	v._front.z_as_relative = false
+	v._front.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
+	v._front.draw.connect(v._paint.bind(v._front, true))
+	v._arrow = Node2D.new()
+	v._arrow.z_as_relative = false
+	v._arrow.z_index = 7
+	v._arrow.draw.connect(v._draw_arrow)
+	v.add_child(v._front)
+	v.add_child(v._arrow)
+	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 같은 층에서 몸보다 먼저 = 몸 뒤
+	v.global_position = Vector2.ZERO
+	return v
+
+
+## 가뒀다.
+func shut(c: BossCage, p: Player) -> void:
+	cage = c
+	hero = weakref(p)
+	_t = 0.0
+	_shut = true
+	for i in c.angles.size():
+		_fell.append(-1.0)
+		_hit.append(-9.0)
+
+
+## 안 맞았다: 방패는 떨어지지 않는다.
+func miss(_at: Vector2) -> void:
+	if not _shut:
+		queue_free()
+
+
+## 방패 i가 맞았다 (down = 넘어짐).
+func dent(i: int, down: bool) -> void:
+	_hit[i] = _t
+	if down and _fell[i] < 0.0:
+		_fell[i] = _t
+	if Feedback.instance:
+		Feedback.instance.play(&"mat_blade", 0.0, 0.8 if down else 1.25)
+		Feedback.instance.add_trauma(0.3 if down else 0.12, Vector2.from_angle(cage.angles[i]))
+
+
+## 풀렸다: 남은 방패가 차례로 바깥으로 눕는다.
+func open() -> void:
+	if _gone >= 0.0:
+		return
+	_gone = _t
+	for i in _fell.size():
+		if _fell[i] < 0.0:
+			_fell[i] = _t + 0.012 * i
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if not _shut:
+		var e := boss.get_ref() as Enemy
+		if e == null or e.attack == null or (e.attack.state != EnemyAttack.State.WINDUP and _t > 0.1) or e.attack.windup_serial != _serial:
+			queue_free()
+		return
+	if not _thud and _t >= DROP:
+		_thud = true
+		if Feedback.instance:
+			Feedback.instance.play(&"e_heavy", 0.0, 0.8)
+			Feedback.instance.add_trauma(0.45, Vector2.DOWN)
+	if _gone >= 0.0 and _t - _gone > TOPPLE + 0.15:
+		queue_free()
+		return
+	queue_redraw()
+	_front.queue_redraw()
+	_arrow.queue_redraw()
+
+
+func _draw() -> void:
+	_paint(self, false)
+
+
+## 방패들을 삼각형 한 묶음으로. front = 가운데보다 앞(아래)에 선 것.
+func _paint(c: CanvasItem, front: bool) -> void:
+	if not _shut or cage == null:
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var order := range(cage.angles.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return sin(cage.angles[a]) < sin(cage.angles[b]))
+	for i: int in order:
+		var way := Vector2.from_angle(cage.angles[i])
+		if (way.y > 0.0) != front:
+			continue
+		var fall := clampf((_t - _fell[i]) / TOPPLE, 0.0, 1.0) if _fell[i] >= 0.0 else 0.0
+		if fall >= 1.0:
+			continue
+		var k := clampf((_t - LAG * i) / DROP, 0.0, 1.0)
+		var foot := cage.center + way * cage.d.cage_px + Vector2(0, -FROM * (1.0 - k * k))
+		var tan := way.orthogonal()
+		if tan.x < 0.0:
+			tan = -tan
+		var half := Vector2(maxf(tan.x, THIN), tan.y * 0.55) * cage.d.cage_px * cage.step * 0.54
+		var jolt := exp(-(_t - _hit[i]) * 16.0) if _t > _hit[i] else 0.0
+		var lean := ease(fall, 2.2) * PI * 0.47
+		var up := Vector2(0, -TALL * cos(lean)) + way * Vector2(1.0, 0.7) * TALL * sin(lean) + way * (9.0 + 11.0 * jolt)
+		var full := maxf(BossDebuffData.at(cage.d.shield_hits, 1), 1.0)
+		var col := Color(fposmod(i * 0.37 + 0.11, 1.0), clampf(1.0 - cage.hp[i] / full, 0.0, 1.0) if _hit[i] >= 0.0 else 0.0, jolt, minf(k * 4.0, 1.0) * (1.0 - smoothstep(0.6, 1.0, fall)))
+		var n := pts.size()
+		pts.append_array([foot - half + up, foot + half + up, foot + half, foot - half])
+		uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		cols.append_array([col, col, col, col])
+		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), idx, pts, cols, uvs)
+
+
+## 틈으로 나가라는 화살촉: 안에서 틈을 지나 바깥으로 톡톡.
+func _draw_arrow() -> void:
+	if not _shut or cage == null or _gone >= 0.0 or _t < DROP:
+		return
+	var way := cage.way_out()
+	var k := fmod(_t * 2.4, 1.0)
+	var at := cage.center + way * cage.d.cage_px * lerpf(0.78, 1.14, ease(k, 0.4))
+	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
+	var a := minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.5, k)
+	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
+	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz, Color(ARROW, ARROW.a * a))

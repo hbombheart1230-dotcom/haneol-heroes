@@ -11,7 +11,8 @@ extends Resource
 ## GRASS 독풀 (VenomGrass): 풀 포기가 번져 설 자리가 준다. 서 있으면 조금씩 닳고, 평타·기술로 베면 사라진다. 맞지 않아도 돋는다.
 ## FLING 튕겨 날림 (BossFling): 대장 반대쪽으로 멀리 날아간다. 날아가는 동안 내달으면 바로 서고 대장이 비틀거린다 (break_reel).
 ## DRAG 끌고 달림 (BossDragRun): 줄에 걸린 채 달리는 대장에게 끌려간다. 걷기·공격은 되고, 대장 반대로 내달으면 끊기며 대장이 비틀거린다.
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG }
+## CAGE 방패 우리 (BossCage): 둘레에 방패가 박힌다. 늘 비어 있는 틈으로 나가거나 방패 하나를 쳐서 넘어뜨린다. 나가면 대장이 비틀거린다.
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -44,6 +45,13 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG }
 @export var drag_tilt: float = 16.0
 ## 내닫는 쪽과 대장 반대쪽의 내적이 이 이상이면 끊긴다 (0 = 반대쪽 반원).
 @export var break_dot: float = 0.2
+@export_group("방패 우리 (CAGE, break_reel도 씀)")
+## 우리 반지름 (px) · 방패 수 · 늘 비어 있는 틈 (도) · 방패 하나가 버티는 횟수 · 평타가 방패에 닿는 거리 (px).
+@export var cage_px: float = 150.0
+@export var shields: PackedFloat32Array = PackedFloat32Array([6.0, 7.0, 7.0])
+@export var gap_deg: PackedFloat32Array = PackedFloat32Array([110.0, 85.0, 75.0])
+@export var shield_hits: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 3.0])
+@export var shield_reach: float = 210.0
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16
