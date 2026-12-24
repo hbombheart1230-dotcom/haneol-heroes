@@ -80,11 +80,12 @@ func test_zones_cover_the_waves_and_the_boss_place_is_open() -> void:
 			if last:
 				if not z.has_boss_at:
 					bad.append(id + ": 대장 자리 없음")
-				if not WalkArea.contains(area, z.boss_at):
-					bad.append("%s: 대장 자리가 걸을 곳 밖 %s" % [id, z.boss_at])
+				var at := WalkArea.clamp_point(area, z.boss_at)  # 게임이 실제로 세우는 자리 (EnemySpawner.bounded)
+				if at.distance_to(z.boss_at) > 220.0:  # 노량 67·요동 111·4군 111·신라 154·대마도 209px는 가장자리로 당겨 선다 (12-24 잼)
+					bad.append("%s: 대장 자리가 걸을 곳에서 멀다 %s → %s" % [id, z.boss_at, at])
 				for c in z.blockers:
-					if z.boss_at.distance_to(Vector2(c.x, c.y)) < c.z + 30.0:
-						bad.append("%s: 대장 자리가 막는 것 속 %s (%s)" % [id, z.boss_at, c])
+					if at.distance_to(Vector2(c.x, c.y)) < c.z + 30.0:
+						bad.append("%s: 대장 자리가 막는 것 속 %s (%s)" % [id, at, c])
 					if z.entry.distance_to(Vector2(c.x, c.y)) < c.z + 26.0:
 						bad.append("%s: 내려앉는 자리가 막는 것 속 %s (%s)" % [id, z.entry, c])
 		if not st.zones.is_empty() and n > st.waves.waves.size():

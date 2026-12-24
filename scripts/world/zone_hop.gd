@@ -289,7 +289,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		main.spawner.ice = z.ice  # 얼음 바닥 (요동 구역 1): 적만 미끄러짐
 	if clear_shots:
 		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
-			if n is Projectile or n is EnemyArrow:
+			if n is Projectile or n is EnemyArrow or n is GroundPatch or n is TideLinger:  # 남은 바닥(느려짐·독)도 옛 구역 것 (12-24)
 				n.queue_free()
 			elif n is BossMark:  # 늦게 터질 우두머리 표시(빠질 길 막기 띠 등): 옛 구역 자리에 남지 않게 (Codex 9bacc8ea)
 				(n as BossMark).struck = true
