@@ -35,27 +35,112 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_int(h.waves.waves.size()).override_failure_message(why).is_equal(2)
 		var elites := h.waves.waves[0].enemies.filter(func(e: EnemyData) -> bool: return e.is_elite)
 		assert_int(elites.size()).override_failure_message(why).is_between(d.elites_min * d.groups, d.elites_max * d.groups)
-		assert_int(h.waves.waves[0].enemies.size() - elites.size()).override_failure_message(why).is_equal(d.grunts * d.groups)
 		assert_int(h.waves.waves[1].elite_group.size()).override_failure_message(why).is_equal(3)
+		assert_bool(h.waves.waves[1].elite_last).override_failure_message(why).is_true()
 		assert_object(h.boss).override_failure_message(why).is_same(st.boss)  # 대장은 그대로
 		assert_float(h.waves.wave_clear_heal).is_equal(d.heal)
 		assert_float(h.waves.boss_xp_mult).is_equal(st.waves.xp_mult)
-		assert_int(h.zones.size()).override_failure_message(why).is_equal(3)
-		var plan := ZonePlan.new(h.zones)
-		assert_bool(plan.ends_zone(0)).override_failure_message(why).is_true()
-		plan.advance()
-		assert_bool(plan.ends_zone(0)).override_failure_message(why).is_false()
-		assert_bool(plan.ends_zone(1)).override_failure_message(why).is_true()
-		plan.advance()
-		assert_bool(plan.zone().has_boss_at).override_failure_message(why).is_equal(st.zones[st.zones.size() - 1].has_boss_at))
+		assert_int(h.zones.size()).override_failure_message(why).is_equal(0))  # 구역 넘기 없이 한 자리에서
+
+
+## 졸병은 하나도 없다 (사용자 12-24 "적장들만 나오는 거야, 잡몹 빼고"): 두 칸의 물결에 졸병·대형이 없고, 대장이 부르는 대형도 없다.
+func test_no_grunts_in_any_step() -> void:
+	var d := FoeHunt.data()
+	_each(func(st: StageTheme, i: int) -> void:
+		var h := FoeHuntPlan.stage(st, d, i)
+		var why := String(st.id)
+		for w in h.waves.waves:
+			for e in w.enemies + w.elite_group:
+				assert_bool(FoeHuntOnly.grunt(e)).override_failure_message("%s %s" % [why, e.id]).is_false()
+			assert_array(w.formations).override_failure_message(why).is_empty()
+			assert_array(w.smarts_formations).override_failure_message(why).is_empty()
+			assert_array(w.formations_at(2)).override_failure_message(why).is_empty()
+		assert_array(h.waves.waves[1].enemies).override_failure_message(why).is_empty()
+		assert_object(h.waves.call_formation).override_failure_message(why).is_null()
+		var run := WaveRunner.new(h.waves, 0.0)  # 차례 줄에도 정예와 중장 자리(null)뿐
+		run.tick(0.1, 0, false)
+		for q in run._queue:
+			assert_bool(q is EnemyData and q.is_elite).override_failure_message(why).is_true())
+
+
+## 졸병 가림: 걷는 보통 적만 졸병. 정예·중장·대장과 적장이 세우는 물건 (군기·방패·울타리·필살의 사슬·도장·통)은 아니다.
+## 보통 판에서는 아무것도 안 막는다 (사냥 중의 막힘은 test_foe_hunt_field).
+func test_only_walking_plain_foes_are_blocked() -> void:
+	var grunt: EnemyData = load("res://data/enemies/waegun_soldier.tres")
+	assert_bool(FoeHuntOnly.grunt(grunt)).is_true()
+	for id: String in ["waegun_flag", "kurushima_flag", "noryang_burning_plank", "silla_boss_shield", "gyeongbok_palisade", "hansan_bamboo_shield",
+			"cc_vine_post", "pilsal_chain", "pilsal_ice_seal", "pilsal_powder_keg", "pilsal_horn_caller", "my_vice_admiral", "waegun_commander"]:
+		assert_bool(FoeHuntOnly.grunt(load("res://data/enemies/%s.tres" % id))).override_failure_message(id).is_false()
+	assert_bool(FoeHuntOnly.blocked(grunt)).is_false()  # 보통 판
+	assert_array(FoeHuntOnly.kept([grunt])).has_size(1)
+
+
+## 부르기 자리: 졸병을 부르기만 하는 기술 (피해 없음)은 사냥에서 안 뽑히고, 때리면서 부르는 기술은 남는다 (졸병만 안 나옴).
+func test_call_only_skills_are_not_drawn() -> void:
+	var call_only: EnemyAttackData = load("res://data/enemies/draw/noryang_shimazu/gunner_line.tres")
+	assert_bool(FoeHuntOnly.call_only(call_only)).is_true()
+	assert_bool(FoeHuntOnly.call_only(load("res://data/enemies/draw/hansan/bamboo_wall.tres"))).is_false()  # 방패를 세우는 기술
+	var seen := 0
+	for path in DirAccess.get_files_at("res://data/enemies"):
+		var e := load("res://data/enemies/" + path) as EnemyData if path.ends_with(".tres") else null
+		var pool: BossDrawPool = e.boss_feel.draw_pool if e and e.boss_feel else null
+		if pool == null:
+			continue
+		var calls := pool.skills.filter(func(s: Variant) -> bool: return s is EnemyAttackData and FoeHuntOnly.call_only(s))
+		if calls.is_empty():
+			continue
+		seen += 1
+		FoeHunt._active = true
+		for seed_ in 12:
+			for s in BossDraw.pick(pool, 4, seed_, BossDraw.base_attacks(e)):
+				assert_bool(FoeHuntOnly.call_only(s)).override_failure_message(String(e.id)).is_false()
+		assert_int(BossDraw.pick(pool, 1, 3, BossDraw.base_attacks(e)).size()).override_failure_message("%s: 뽑을 기술이 남아야" % e.id).is_equal(1)
+		FoeHunt._active = false
+	assert_int(seen).is_greater(3)
+
+
+## 지도는 공통 벌판 하나 (사용자 12-24 "맵도 바꿔, 공통 맵으로"): 바닥·걷는 터·소품은 벌판 것, 적·대장·이름·음악은 제 전장 것.
+func test_every_stage_fights_on_the_common_field() -> void:
+	var d := FoeHunt.data()
+	var field: StageTheme = load(d.field)
+	assert_str(String(field.id)).is_equal("survival_field")
+	for k in FoeHuntPlan.MAP_KEYS:
+		assert_bool(k in field).override_failure_message(String(k)).is_true()
+	_each(func(st: StageTheme, i: int) -> void:
+		var h := FoeHuntPlan.stage(st, d, i)
+		var why := String(st.id)
+		assert_array(Array(h.walk_area)).override_failure_message(why).is_equal(Array(field.walk_area))
+		assert_object(h.floor_tile).override_failure_message(why).is_same(field.floor_tile)
+		assert_bool(h.background_rect == field.background_rect and h.background_path == field.background_path).override_failure_message(why).is_true()
+		assert_array(h.hazards).override_failure_message(why).is_empty()
+		assert_object(h.breakable).override_failure_message(why).is_null()
+		assert_object(h.survival).override_failure_message(why).is_null()  # 끝없는 싸움의 물결 규칙은 안 따라온다
+		assert_str(String(h.id)).is_equal(String(st.id))
+		assert_str(h.title).is_equal(st.title)
+		assert_object(h.boss).is_same(st.boss)
+		assert_bool(h.song == st.song and h.element == st.element and h.smarts == st.smarts).override_failure_message(why).is_true())
+	assert_object(field.survival).is_not_null()  # 원본 벌판은 그대로
+
+
+## 바퀴가 돌수록 적장이 겹친다: 정예 무리에 하나씩, 중장 무리에 진짜 중장이 하나 더 (한도까지).
+func test_later_rounds_stack_more_commanders() -> void:
+	var d := FoeHunt.data()
+	var st := _stage(&"hansan_1592")
+	var r0 := FoeHuntPlan.stage(st, d, 0, 3)
+	var r1 := FoeHuntPlan.stage(st, d, 3, 3)
+	var r9 := FoeHuntPlan.stage(st, d, 27, 3)
+	assert_int(r1.waves.waves[0].enemies.size()).is_equal(r0.waves.waves[0].enemies.size() + d.groups)
+	assert_int(r1.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + 1)
+	assert_int(r1.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + 1)
+	assert_int(r9.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + d.elite_more)
+	assert_int(r9.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + d.mid_more)
+	assert_int(st.waves.waves[2].elite_group.size()).is_equal(3)  # 원본은 그대로
 
 
 ## 정예 칸: 첫 무리가 거의 남지 않아야 둘째 무리가 나온다.
 func test_second_elite_group_waits_for_the_first() -> void:
 	var d := FoeHunt.data()
 	var h := FoeHuntPlan.stage(_stage(&"manchuria_395"), d, 0)
-	h.waves.waves[0].formations = []
-	h.waves.waves[0].smarts_formations = []
 	var w := WaveRunner.new(h.waves, 0.0)
 	w.tick(0.1, 0, false)
 	var alive := 0

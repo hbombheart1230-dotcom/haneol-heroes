@@ -216,7 +216,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 ## at(월드 좌표)에 생성 (INF면 고리 영역 무작위). configure는 add_child 전에 적을 꾸민다 (변종·떼 배율).
 ## extra = true(무리·분열)면 max_alive + horde_extra_alive까지만.
 func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra: bool = false) -> Enemy:
-	if enemy_scene == null or target == null:
+	if enemy_scene == null or target == null or FoeHuntOnly.blocked(d):  # 적장 사냥: 졸병은 어느 길로도 안 나온다
 		return null
 	if extra and alive_count() >= max_alive + Enemy.ai_data().horde_extra_alive:
 		return null
@@ -322,7 +322,8 @@ var band_scaler: Callable
 
 ## 예고 뒤 등장 (SpawnWaves.warn). extra: 예고를 이만큼(초) 더 길게 (group_spread).
 func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0.0, configure: Callable = Callable()) -> void:
-	SpawnWaves.warn(self, d, at, elite, extra, configure)
+	if not FoeHuntOnly.blocked(d):  # 적장 사냥: 졸병 자리에 예고도 없다
+		SpawnWaves.warn(self, d, at, elite, extra, configure)
 
 
 func tick(delta: float) -> void:

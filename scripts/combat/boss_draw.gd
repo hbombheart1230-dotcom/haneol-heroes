@@ -67,6 +67,8 @@ static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = []) -> Arr
 
 ## chosen에 s를 더해도 되나: 같은 기술 아님, 제어 상한, 금지 짝 (뽑은 것끼리, 그리고 바탕 공격 base와도).
 static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData, base: Array = []) -> bool:
+	if FoeHuntOnly.skips(s):  # 적장 사냥: 졸병을 부르기만 하는 기술은 안 뽑는다 (그 자리에 다른 기술)
+		return false
 	if s in chosen:
 		return false
 	if "control" in s.draw_tags:
