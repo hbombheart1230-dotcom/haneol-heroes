@@ -41,8 +41,9 @@ static func throw(ctx: SkillContext, hit: Array, per: int, dmg: int) -> int:
 	_show(ctx, hops)
 	TickDelay.after(ctx.player, FLY, func() -> void:
 		for h: Array in hops:
-			if is_instance_valid(h[1]) and (h[1] as Enemy).health.is_alive():
-				ctx.hit(h[1], dmg, false))
+			var to: Enemy = h[1] if is_instance_valid(h[1]) else null  # 그사이 지워졌을 수 있다 (풀린 것을 as로 바꾸면 출시 엔진이 죽는다)
+			if to and to.health.is_alive():
+				ctx.hit(to, dmg, false))
 	return hops.size()
 
 
@@ -66,7 +67,10 @@ static func _show(ctx: SkillContext, hops: Array) -> void:
 	var n := PetalHop.new()
 	for i in hops.size():
 		var a: Vector2 = hops[i][0]
-		var b: Vector2 = (hops[i][1] as Enemy).global_position
+		var to: Enemy = hops[i][1] if is_instance_valid(hops[i][1]) else null
+		if to == null:
+			continue
+		var b := to.global_position
 		n._hops.append([a + CHEST, b + CHEST, ARC if a.distance_to(b) > 8.0 else ARC * 1.3 + 14.0 * (i % 2)])
 	ctx.fx.add_child(n)
 

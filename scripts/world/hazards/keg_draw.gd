@@ -16,6 +16,8 @@ static func draw(c: CanvasItem, d: PowderKegData, plan: KegPlan, t: float) -> vo
 		return
 	var h := d.display_height
 	var w := h * d.texture.get_width() / maxf(d.texture.get_height(), 1.0)
+	for i in live:  # 바닥 그림자 (12-24, 통마다 같은 그림 한 장 → 한 묶음)
+		PropShadow.draw(c, d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)))
 	for i in live:  # 통
 		c.draw_texture_rect(d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)), false)
 	for i in live:  # 금빛 띠 둘 (통 높이 비율 d.hoops)

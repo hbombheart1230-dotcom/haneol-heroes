@@ -34,8 +34,6 @@ static var _cached: WaveBannerData
 @export var group_name_px: int = 60
 @export var group_line_gap: float = 72.0
 @export var group_side_margin: float = 60.0
-## 위쪽 체력 띠 이름: 같이 나온 이웃이 더 있으면 붙는 말 ("이름 외 둘" 대신 숫자로).
-@export var more_format: String = "%s 외 %d"
 
 
 static func default() -> WaveBannerData:

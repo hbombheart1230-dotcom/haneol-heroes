@@ -208,11 +208,8 @@ func _draw() -> void:
 	if data.texture:
 		var ts := data.texture.get_size()
 		var size := Vector2(ts.x / ts.y * data.display_height, data.display_height)
-		var glint := 0.75  # 깰 수 있는 물건 고리: 반짝임 없이 그대로 (움직임 최소)
-		for p in jars:  # 발밑 금빛 먹 고리: 깰 수 있는 물건 표시
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
-			InkPaint.ring(self, Vector2.ZERO, data.radius * 1.2, Color(Ink.GOLD, glint))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for p in jars:  # 발밑 금빛 고리는 뺌 (12-24: 뜻 모를 바닥 표시 — 바닥 그림자가 놓인 자리를 말해 준다)
+			PropShadow.draw(self, data.texture, StageProps.picture_rect(p, size))  # 구워 둔 바닥 그림자 (12-24)
 			draw_texture_rect(data.texture, StageProps.picture_rect(p, size), false)
 	for pot in potions:
 		_draw_potion(pot.pos, pot.age, data.heal_scale_of(pot.get("tier", 0)))

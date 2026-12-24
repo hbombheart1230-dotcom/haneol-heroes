@@ -215,7 +215,10 @@ func _leap_room(d: EnemyAttackData, dist: float, speed: float) -> float:
 
 
 func test_later_hits_can_be_walked_out_of() -> void:
-	var cases := [[_named(OSHIWAKE, "칼 베기"), "res://data/heroes/gwanggaeto.tres"], [_named(OIDANG, "앞발 후려치기"), "res://data/heroes/shin_saimdang.tres"]]
+	var cases := [[_named(OSHIWAKE, "칼 베기"), "res://data/heroes/gwanggaeto.tres"], [_named(OIDANG, "앞발 후려치기"), "res://data/heroes/shin_saimdang.tres"],
+		[_named(load("res://data/enemies/yodong_murongxi.tres"), "칼 휘두르기"), "res://data/heroes/gwanggaeto.tres"],
+		[_named(load("res://data/enemies/jurchen_chieftain.tres"), "도끼 휘두르기"), "res://data/heroes/sejong.tres"],
+		[_named(load("res://data/enemies/four_garrisons_chief.tres"), "칼 베기"), "res://data/heroes/sejong.tres"]]
 	for c: Array in cases:
 		var speed: float = (load(c[1]) as HeroData).move_speed
 		var d := (c[0] as EnemyAttackData).follow_up
@@ -235,10 +238,41 @@ func test_later_hits_can_be_walked_out_of() -> void:
 
 ## 필살 첫 수(내려치기)는 이어치기가 어디서 끝나든 바로 시작할 수 있다 (고르기 종류 = 칼질, 오이당 절정이 안 나오던 것).
 func test_pilsal_can_start_after_any_link() -> void:
-	for e: EnemyData in [OSHIWAKE, OIDANG]:
+	for e: EnemyData in [OSHIWAKE, OIDANG, load("res://data/enemies/yodong_murongxi.tres"), load("res://data/enemies/jurchen_chieftain.tres"),
+			load("res://data/enemies/four_garrisons_chief.tres")]:
 		var first := e.boss_feel.big_beat.start_attack()
-		for n: String in ["칼 베기", "앞발 후려치기"]:
+		for n: String in ["칼 베기", "앞발 후려치기", "칼 휘두르기", "도끼 휘두르기"]:
 			var d := _named(e, n)
 			while d:
 				assert_bool(BossPatternPicker.repeats(first, BossPatternPicker.shape_of(d))).override_failure_message("%s %s" % [e.id, d.resource_scene_unique_id]).is_false()
 				d = d.follow_up
+
+
+## 되갚을 기회는 이어치기의 마지막 타에만 (12-24 사용자 승인): 앞의 타를 받아쳐 끊지 못한다. 홑 공격의 신호는 그대로.
+func test_counter_cue_only_on_the_last_link() -> void:
+	for d: EnemyAttackData in [_named(OSHIWAKE, "칼 베기"), _named(OIDANG, "앞발 후려치기")]:
+		while d.follow_up:
+			assert_bool(d.counter_cue).is_false()
+			d = d.follow_up
+			assert_bool(d.fair_link).is_true()
+		assert_bool(d.counter_cue).is_true()
+
+
+## 뛰어 덮치기는 떠 있는 동안 맞지 않으니, 피했을 때 내려앉은 바로 뒤에 신호가 열린다. 땅에서 치는 타는 예고 시작에.
+func test_leap_cue_opens_on_landing_only_when_dodged() -> void:
+	var drop := _named(OIDANG, "앞발 후려치기").follow_up.follow_up
+	var a := EnemyAttack.new(drop, 0.0)
+	a.state = EnemyAttack.State.WINDUP
+	assert_bool(BossCounter.cue_time(a)).is_false()
+	a.state = EnemyAttack.State.RECOVER
+	a._since_strike = 0.05
+	a.last_hit = false
+	assert_bool(BossCounter.cue_time(a)).is_true()
+	a.last_hit = true
+	assert_bool(BossCounter.cue_time(a)).is_false()  # 맞았으면 없음
+	a.last_hit = false
+	a._since_strike = 1.0
+	assert_bool(BossCounter.cue_time(a)).is_false()
+	var stab := EnemyAttack.new(_named(OSHIWAKE, "칼 베기").follow_up.follow_up, 0.0)
+	stab.state = EnemyAttack.State.WINDUP
+	assert_bool(BossCounter.cue_time(stab)).is_true()
