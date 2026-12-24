@@ -14,6 +14,8 @@ var _mute := OS.get_environment("HH_SND_MUTE") == "1"
 func _initialize() -> void:
 	FeedbackAudio.probe = _on_sound
 	physics_frame.connect(_hook)
+	if OS.get_environment("HH_SND_TRAUMA0") == "1":  # 휘청·털기 흔들림을 0으로 (흔들림이 싸움에 새는 길인지 가르기)
+		(load(Feedback.FEEL_PATH) as CombatFeelData).poise_trauma = 0.0
 	super()
 
 
