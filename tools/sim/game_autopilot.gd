@@ -156,6 +156,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			RushAp.flush("%s miss %d" % [lab, roundi(float(m) * 100.0)])  # 맞은 몫 (HH_AP_RUSH·HH_AP_STATE일 때만)
 			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
 				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
 				var r2: Dictionary = await _one(st, hero, int(s), float(m))
@@ -288,14 +289,13 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	r["_tell"] = tell
 	r["_mv"] = BossMoveTally.new(); var cmv := CommanderMovesTally.begin(self, p)  # 대장 기술별 셈 [boss-moves] (메인 12-14) + 적장 행동 지표 [cmd-moves] (12-20)
 	var tap := [0.0]
-	_tr.start()
+	_tr.start(); var hang := ApHang.new()  # 안 끝나는 판 지킴이 (실제 시계, 12-23)
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
-	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
+	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p) and not hang.stuck(m, bot, s, tally.wave):
 		if m.is_choosing():
-			VsTally.note_cards(r, m.seal_choice.choices, 0)
-			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
+			BotCardPick.pick(m.seal_choice, r, tally.wave)  # 패 고르는 손 HH_BOT_CARDS=first(기본, 첫 장)|damage|random (12-22)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
@@ -304,7 +304,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
-	r["result"] = "WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT")
+	r["result"] = RushAp.checked("WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT"), _game_seed)
 	if r["boss_at"] >= 0.0:
 		r["boss"] = snappedf(r["total"] - r["boss_at"], 0.1)
 	r["hp"] = p.health.current
@@ -361,6 +361,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 				bot.player.set_move_input(dir)
 			return
 	r["_await"] = 0.0
+	if BotHands.ON and BotDecision.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
+		return
 	var boss: Enemy = null
 	for e: Enemy in list:
 		if e.data and e.data.is_boss:
