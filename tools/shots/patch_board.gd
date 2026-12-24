@@ -14,7 +14,7 @@ func _run() -> void:
 	for t in TipList.get_default().tips:
 		GameSettings.mark_tip_seen(t.id)
 	var main: Node = await ShotStage.open(self, StringName(a[1]), StringName(a[2]))
-	for i in 150:
+	for i in 330:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.active = false
@@ -32,6 +32,9 @@ func _run() -> void:
 		var at := home + Vector2(-125 if i % 2 == 0 else 125, -215 if i < 2 else 95)
 		GroundPatch.lay(sp, d, at + Vector2(-22, -45), p, self)
 		GroundPatch.lay(sp, d, at + Vector2(28, 45), p, self)
+	for c in main.get_children():
+		if c is CanvasLayer:
+			(c as CanvasLayer).visible = false  # 바닥만 보이게 (물결 제목 띠)
 	for f in 175:
 		p.global_position = home + Vector2(-125.0 + 250.0 * clampf((f - 20) / 90.0, 0.0, 1.0), 95.0)
 		p.velocity = Vector2(120, 0)

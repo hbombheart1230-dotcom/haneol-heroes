@@ -24,7 +24,7 @@ static func draw(e: Enemy, slowed: bool, stunned: bool, slow_amount: float = 0.5
 ## 발밑 막대: 정예 갑옷 (은빛, 깨지면 비었다가 다시 찬다), 보스 경직 게이지 (금빛, 차면 휘청).
 static func _draw_poise(e: Enemy) -> void:
 	var p := e.poise
-	if p == null:
+	if p == null or FixedGiant.of(e):  # 거인: 화면 위 막대가 이미 보인다 — 발밑에서는 화면만 한 가로줄이 된다 (27)
 		return
 	var ratio := p.bar_ratio()
 	if ratio < 0.0:

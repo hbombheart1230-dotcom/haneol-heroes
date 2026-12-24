@@ -13,6 +13,8 @@ extends Resource
 @export_range(0.0, 1.0) var cover: float = 0.85
 @export_range(0.0, 0.1) var ragged: float = 0.08
 @export var bleed: float = 34.0
+## 판정 끝의 가는 젖은 선 진하기.
+@export_range(0.0, 1.0) var line: float = 0.55
 ## 결: 크기(px) · 흐르는 빠르기 · 세기.
 @export var grain_px: float = 120.0
 @export var flow: float = 0.12
@@ -34,6 +36,6 @@ func material() -> ShaderMaterial:
 	m.shader = PatchFloor.SHADER
 	for k: String in ["deep", "body", "light", "shine", "ink"]:
 		m.set_shader_parameter(k + "_col", get(k))
-	for k: String in ["cover", "ragged", "bleed", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:
+	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:
 		m.set_shader_parameter(k, get(k))
 	return m

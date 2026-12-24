@@ -10,6 +10,7 @@ uniform vec4 ink_col : source_color = vec4(0.07, 0.09, 0.05, 1.0);
 uniform float cover = 0.85;
 uniform float ragged = 0.14;
 uniform float bleed = 34.0;
+uniform float line = 0.55;
 uniform float grain_px = 120.0;
 uniform float flow = 0.12;
 uniform float grain = 0.5;
@@ -89,7 +90,7 @@ void fragment() {
 	c = mix(c, deep_col.rgb, smoothstep(0.5, 1.0, pool));
 	// 스밈: 가장자리에서 bleed px에 걸쳐 짙어진다, 번진 폭은 자리마다 다르게
 	float soak = smoothstep(-0.25, 1.0, e / (bleed * (0.55 + 0.9 * g2)));
-	float a = cover * mix(0.72, 1.12, pool) * mix(0.3, 1.0, soak);
+	float a = cover * mix(0.88, 1.1, pool) * mix(0.42, 1.0, soak);
 	float bright = 0.0;
 	// 빛: 흐르는 짧은 붓결 셋
 	for (int i = 0; i < 3; i++) {
@@ -101,7 +102,7 @@ void fragment() {
 		float len = radius * (0.17 + 0.12 * r.y);
 		float s = d.x / len;
 		float y = d.y - 7.0 * s * s + 2.5 * sin(s * 3.0 + t * 1.3 + k);
-		float w = (1.2 + 2.6 * r.x) * (1.0 - s * s);
+		float w = (2.0 + 2.8 * r.x) * (1.0 - s * s);
 		float hair = smoothstep(0.25, 0.6, vn(vec2(d.x * 0.045 - t * 0.5, y * 0.75 + k * 9.0)));
 		bright += step(abs(s), 1.0) * (1.0 - smoothstep(w - 0.6, w + 0.8, abs(y))) * hair * (0.65 + 0.35 * sin(t * 0.9 + k * 2.0));
 	}
@@ -186,8 +187,8 @@ void fragment() {
 	a = max(a, bright * 0.85);
 	// 젖은 끝선: 가는 선 하나, 굵기만 살짝 숨 쉰다 (판정의 끝)
 	float wet = 1.1 + 1.3 * vn(p * 0.035 + seed * 5.0);
-	float line = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 1.6, e));
-	c = mix(c, ink_col.rgb, line * 0.75);
-	a = max(a, line * 0.62);
+	float rim = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 2.2, e)) * mix(0.55, 1.0, vn(p * 0.022 + seed * 9.0));
+	c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), rim * 0.8);
+	a = max(a, rim * line);
 	COLOR = vec4(c, clamp(a, 0.0, 1.0) * smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(0.75, 1.0, dry)));
 }

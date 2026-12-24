@@ -37,15 +37,15 @@ const PATH := "res://data/combat/oidang_fall.tres"
 @export var roll: float = 1.35
 ## 누운 몸이 잘리지 않게 넓히는 3D 칸 배율 · 바라보는 쪽 (영웅 쪽 좌우로 x만 뒤집음).
 @export var wide: float = 1.5
-@export var face: Vector2 = Vector2(0.45, 1.0)
+@export var face: Vector2 = Vector2(0.15, 1.0)
 ## 쿵: 화면 흔들림 · 땅 갈라짐 반지름(px) · 먼지 세기 · 등이 닿는 자리(발에서 px). 둘째 튕김·발걸음은 몫만.
 @export var trauma: float = 0.6
-@export var crack_px: float = 170.0
+@export var crack_px: float = 330.0
 @export var crack_time: float = 2.4
-@export var dust: float = 2.1
+@export var dust: float = 1.0
+@export var dust_time: float = 0.95
 @export var dust_at: Vector2 = Vector2(0, -60)
 @export var small: float = 0.4
-@export var palette: FlowPaletteData
 ## 튀는 흙덩이와 이끼 (그림 없이 입자만).
 @export var clods: SkillVfxData
 
