@@ -9,6 +9,8 @@ const SHADOW := Color(0.0, 0.0, 0.02, 1.0)
 const OUT := 0.06
 const STAY := 0.03
 const BACK := 0.11
+## 이보다 가까우면 안 그린다: 뻗을 자리가 없어 대장 몸 앞에 뭉쳤다 (원소③ 세션 12-24). 원은 바로 앞이라 이을 것도 없다.
+const MIN_PX := 160.0
 const HAND := 72.0  ## 손 높이 (px, 발에서). 무기 끝 기록은 다 휘두른 발치라 못 쓴다. 사슬 돌리는 높이(BossChainView.LIFT)의 0.75.
 ## 걸린 디버프 표시 (= BossDebuff.META). BossDebuff·BossChainView를 이름으로 부르면 SkillVfxData → 적 공격 그림 → 여기 → 디버프 → FarAnswers의 자료로
 ## 도는 읽기 고리가 생겨, 디버프 시험을 혼자 돌리면 스크립트가 안 읽혔다. 값이 같은지는 test_chain_lash가 본다.
@@ -25,6 +27,8 @@ var _links: ChainLinks
 static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	var s := e.data.attack_fx.element_set() if e != null and e.data and e.data.attack_fx else null
 	if s == null or d == null or e.attack == null or e.get_parent() == null or not s.lash_moves.has(BossElementFx.move_id(d)):
+		return null
+	if e.global_position.distance_to(e.attack.target_point) < MIN_PX:
 		return null
 	if e.has_meta(DEBUFF):  # 걸린 쇠사슬이 아직 팽팽하면 그것이 이미 잇는다 (사슬 두 줄 금지)
 		return null
