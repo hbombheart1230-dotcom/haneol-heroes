@@ -23,6 +23,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	var s := e.data.attack_fx.element_set() if e != null and e.data and e.data.attack_fx else null
 	if s == null or d == null or e.attack == null or e.get_parent() == null or not s.lash_moves.has(BossElementFx.move_id(d)):
 		return null
+	if BossDebuff.of(e) != null:  # 걸린 쇠사슬이 아직 팽팽하면 그것이 이미 잇는다 (사슬 두 줄 금지)
+		return null
 	var v := ChainLashFx.new()
 	v.boss = weakref(e)
 	v.z_index = 7  # 몸 위 (BossChainView와 같은 층)

@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 [ext_resource type="Resource" path="res://data/enemies/intro/waegun_commander.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
@@ -190,6 +191,13 @@ lunge_px = 100.0
 lunge_time = 0.1
 extra_count_by_level = PackedInt32Array(0)
 
+[sub_resource type="Resource" id="Track_chain"]
+; 29: 쇠사슬에 끌려가는 동안 원이 영웅을 따라간다 (지옥 끌림 초당 293px). 굳은 뒤 0.3초에 끌리는 거리 88px < 반지름 110.
+script = ExtResource("track")
+lock = 0.3
+slide_speed = 420.0
+reach_px = 480.0
+
 [sub_resource type="Resource" id="Chain_cut2"]
 script = ExtResource("2_attack")
 sweep_side = 1
@@ -237,6 +245,7 @@ solo_recovery = 0.9
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
 hurt_style = 1
+track = SubResource("Track_chain")
 
 [sub_resource type="Resource" id="Chain_cut_hell"]
 script = ExtResource("2_attack")
@@ -261,6 +270,7 @@ follow_gap = 0.6
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
 hurt_style = 1
+track = SubResource("Track_chain")
 
 [sub_resource type="Resource" id="Chain_debuff"]
 script = ExtResource("debuff")

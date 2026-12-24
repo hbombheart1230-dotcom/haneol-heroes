@@ -37,3 +37,20 @@ func test_only_the_chain_cut_lashes_and_it_cleans_up() -> void:
 	assert_bool(v.is_queued_for_deletion()).is_false()
 	v._process(0.2)
 	assert_bool(v.is_queued_for_deletion()).is_true()
+
+
+## 걸린 채 끌려가는 영웅에게 원이 빗나가지 않는다 (29: 원이 처음 자리에 남아 지옥에서 거저 피해지던 것). 풀 길은 내닫기.
+func test_the_circle_keeps_up_with_the_drag_on_every_difficulty() -> void:
+	var src: EnemyData = load("res://data/enemies/waegun_commander.tres")
+	var hook: EnemyAttackData = null
+	for p: EnemyAttackData in src.patterns:
+		if p.move_name == "쇠사슬 끌기":
+			hook = p
+	for mode in 3:
+		var h := BossDebuff.fit_attack(hook, mode)
+		var cut := h.follow_up
+		assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))
+		var speed := BossDebuffData.at(h.debuff.pull_px, mode) / BossDebuffData.at(h.debuff.seconds, mode)
+		assert_object(cut.track).is_not_null()
+		assert_float(cut.track.slide_speed).is_greater(speed)
+		assert_float(cut.track.lock * speed).override_failure_message("난이도 %d" % mode).is_less(cut.radius)
