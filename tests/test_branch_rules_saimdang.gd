@@ -150,7 +150,22 @@ func test_ink_kill_pool_slows_and_roots_once() -> void:
 	assert_bool(walker.is_stunned()).is_false()  # 묶임은 처음 한 번
 	now += float(pool.v(&"life")) + 0.01
 	BranchRulePool.tick(_enemies())
-	assert_int(BranchRulePool.pools.size()).is_equal(0)
+	assert_int(BranchRulePool.pools.size()).is_equal(1)  # 옮겨 번짐 한 번 (12-24 기본): 가까운 졸병 자리로
+	now += float(pool.v(&"life")) + 0.01
+	BranchRulePool.tick(_enemies())
+	assert_int(BranchRulePool.pools.size()).is_equal(0)  # 둘째는 더 안 옮김
+
+
+func test_two_pools_link_into_a_strip() -> void:  # 웅덩이 잇기 (12-24): 둘 사이 띠 위 적도 느려짐
+	var pool := POOL.effect as BranchRulePool
+	BranchRules.refresh(SD.upgrade_pool, {&"ink_heavy": 1, &"ink_dmg": 1, &"ink_long": 1})
+	pool.on_hit(_ctx(_named(&"ink_bleed")), _enemy(Vector2(0, -100), 0), 10)
+	pool.on_hit(_ctx(_named(&"ink_bleed")), _enemy(Vector2(200, -100), 0), 10)
+	var mid := _enemy(Vector2(100, -100))  # 반경 50 밖 (둘 가운데), 띠 안
+	var far := _enemy(Vector2(100, -300))
+	BranchRulePool.tick(_enemies())
+	assert_float(mid.speed_scale()).is_less(1.0)
+	assert_float(far.speed_scale()).is_equal(1.0)
 
 
 func test_canvas_lay_cap_and_hop() -> void:
