@@ -17,7 +17,7 @@ extends Resource
 @export var pack_max: int = 5
 ## 무리 안 흩어짐: 무리 자리에서 이 거리(월드 px) 안.
 @export var pack_spread: float = 30.0
-## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
+## 등장 자리: 몸이 화면에 안 걸리는 끝(SurvivalSpawn.body_view)에서 바깥으로 이 거리(월드 px) 사이. 무리는 여기에 pack_spread의 0~2배가 더해진다.
 @export var edge_min: float = 10.0
 @export var edge_max: float = 30.0
 ## 무리 상황(휩쓸기·포위·떼)이 상한을 잠깐 넘겨도 되는 수 (몇 초: 넘친 동안 새 졸병은 안 섬).
@@ -29,6 +29,7 @@ extends Resource
 @export var recall_beyond: float = 1.0
 @export var recall_per_tick: int = 3
 ## 화면 밖에서 걸어 들어오는 동안의 빠르기 배율 (들어오면 제 빠르기): 같은 수라도 화면 안에 더 많이 (메인 12-24).
+## 0.5초 넘게 밖에 있으면 화면 밖 따라붙기 (OffscreenCatchup)도 곱해진다 — 안 보이는 동안만.
 @export var rush_in: float = 1.5
 
 ## 경지 오를 때 회복 몫 (판 기본 LevelRules.level_heal 대신). 사용자: 끝없는 싸움은 회복 없음 → 0.

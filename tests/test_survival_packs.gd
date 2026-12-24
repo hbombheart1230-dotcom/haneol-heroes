@@ -96,6 +96,7 @@ func test_field_data_climbs_to_the_cap_and_stays() -> void:
 	assert_array(caps).is_equal([9, 11, 13, 14, 14, 14, 14, 14, 14])
 	assert_float(s.edge_min).is_greater(0.0)
 	assert_float(s.edge_max).is_less_equal(30.0)
+	assert_float(s.pack_spread).is_less_equal(30.0)
 	assert_float(s.rush_in).is_greater(1.0)
 
 
@@ -115,8 +116,43 @@ func test_only_grunts_outside_the_view_hurry_in() -> void:
 	assert_float(list[0].speed_scale()).is_equal_approx(1.5, 0.001)
 	assert_float(list[1].speed_scale()).is_equal_approx(1.0, 0.001)
 	assert_float(list[2].speed_scale()).is_equal_approx(1.0, 0.001)
-	list[0]._boost_left = maxf(list[0]._boost_left - SurvivalSpawn.RUSH_HOLD, 0.0)
-	assert_float(list[0].speed_scale()).is_equal_approx(1.0, 0.001)
+	# 북 둘레 (1.3배)가 남은 시간을 늘려도, 화면에 들어오면 1.5배는 풀리고 북의 배율만 남는다
+	list[0].global_position = Vector2.ZERO
+	list[0].boost(1.3, EnemyAura.HOLD)
+	assert_float(list[0].speed_scale()).is_equal_approx(1.5, 0.001)
+	SurvivalSpawn.rush(sp, Rect2(-360, -640, 720, 1280), 1.5)
+	list[0].boost(1.3, EnemyAura.HOLD)
+	assert_float(list[0].speed_scale()).is_equal_approx(1.3, 0.001)
+
+
+## 등장 틱이 자료의 빠르기로 스스로 건다 (훑기 간격 안에).
+func test_tick_applies_the_rush_from_the_data() -> void:
+	var d := _rig(4)
+	d.rush_in = 2.0
+	for i in SurvivalSpawn.RECALL_EVERY + 4:
+		SurvivalSpawn.tick(sp, 1.0 / 60.0)
+		for e in _enemies():
+			e.set_physics_process(false)
+		await get_tree().physics_frame
+	for e in _enemies():
+		assert_float(e.speed_scale()).is_equal_approx(2.0, 0.001)
+
+
+## 나오는 순간 몸 (발에서 위로 선 그림)이 화면에 걸리지 않는다: 어느 쪽에서 나오든, 무리든 하나씩이든.
+func test_no_part_of_the_body_shows_at_the_spawn() -> void:
+	var d := _rig(8)
+	d.edge_min = 10.0
+	d.edge_max = 30.0
+	d.pack_spread = 30.0
+	var view := Rect2(-330, -587, 660, 1174)
+	var out := SurvivalSpawn.body_view(view, SOLDIER)
+	var pad := OffscreenCatchup.sprite_pad(SOLDIER)
+	assert_float(pad.x).is_greater(20.0)
+	for i in 300:
+		if i % 4 == 0:
+			sp.survival.start_pack(4, 4)
+		for p: Vector2 in [SurvivalSpawn.pack_point(sp, sp.survival, out, d), SurvivalSpawn.spawn_point(sp, sp.survival, out, d)]:
+			assert_bool(view.intersects(Rect2(p.x - pad.x, p.y - pad.y, pad.x * 2.0, pad.y))).override_failure_message(str(p)).is_false()
 
 
 ## 띠 끝 옅어짐: 꺼지면 토막 하나 (예전 그리기 그대로), 켜지면 끝 px 안이 계단으로 옅어지고 그 앞은 그대로.
