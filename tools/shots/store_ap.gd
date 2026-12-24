@@ -7,7 +7,9 @@ extends "res://tools/sim/game_autopilot.gd"
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
 ##      HH_SHOT_NO_COMBO=1 = 연타 글씨 끔 (잘라 쓸 장면)
-##      HH_SHOT_PICK=2 (cards·major): 2초 보여 준 뒤 가운데 패를 고르고 싸움까지 이어 찍음
+##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
+##      HH_SHOT_MP4=1: ffmpeg가 있으면 다 찍고 clip.mp4로 묶은 뒤 큰 그림을 지움 (없으면 그대로 둠)
+## 소리: fix/sound-29의 FeedbackAudio.probe가 있으면 난 소리를 snd.txt에 (시각 = 영상 초). 꼴은 tools/audit/sound_trace.gd와 같아 tools/audio/mix_trace.py가 읽는다.
 ## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (StoreMarks). 칸 추리기: python tools/shots/store_pick.py <결과 폴더> <장면>
 
 ## 화면 크기 후보 (HH_SHOT_FIT=1): 창이 화면보다 커서 줄어들면 다음 것으로 (갤럭시북 화면이 낮다). 모두 9:16.
@@ -32,6 +34,7 @@ var _marks := StoreMarks.new()
 var _every := maxi(int(OS.get_environment("HH_SHOT_EVERY")), 1) if OS.get_environment("HH_SHOT_EVERY") != "" else 3
 var _fps := float(OS.get_environment("HH_SHOT_FPS")) if OS.get_environment("HH_SHOT_FPS") != "" else 30.0
 var _pick_at := float(OS.get_environment("HH_SHOT_PICK")) if OS.get_environment("HH_SHOT_PICK") != "" else 0.0
+var _snd := PackedStringArray()
 var _held: Array[UpgradeDef] = []
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
 
@@ -61,10 +64,17 @@ func _initialize() -> void:
 		pc.set("fake", true)
 		pc.set("fps", int(_fps))
 	print("[store] clock %s every %d fps %.0f" % ["frames" if ResourceLoader.exists(CLOCK) else "real", _every, _fps])
+	(load("res://scripts/fx/feedback_audio.gd") as GDScript).set("probe", _on_sound)  # 그 칸이 없는 판이면 아무 일 없음
 	Engine.physics_jitter_fix = 0.0
 	if OS.get_environment("HH_SHOT_FIT") == "1":
 		_fit()
 	super()
+
+
+## 소리 부탁 한 줄 (거르기 전): 멈춤·느린 시간이 있어도 영상과 맞게 칸 수로 센 초를 적는다.
+func _on_sound(kind: StringName, gap: float, pitch: float, db: float, key: bool) -> void:
+	if _rec:
+		_snd.append("[snd] %.3f %d %s %.3f %.3f %.1f - %d" % [_n * _every / _fps, _n, kind, gap, pitch, db, int(key)])
 
 
 ## 테두리 없는 창으로 큰 것부터 (테두리 있는 창은 윈도우가 화면 크기로 줄인다).
@@ -159,17 +169,27 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 
 ## 패 고르기: 봇은 다음 틱에 첫 장을 집으므로, 화면은 연 채 '고르는 중' 표시만 비워 봇이 못 집게 하고 펼쳐지는 모습부터 담는다 (판은 멈춘 그대로).
 func _on_cards(sc: SealChoice) -> void:
-	if not sc.cards.visible or not sc.is_open() or _rec or not _mode in ["cards", "major"]:
+	if not sc.cards.visible or not sc.is_open():
+		return
+	if _rec and sc.major and _pick_at > 0.0:
+		print("[store] major at %.2f" % (_n * _every / _fps))
+		_hold(sc)
+		return
+	if _rec or not _mode in ["cards", "major"]:
 		return
 	if (_mode == "major") != sc.major:
 		return
 	_choices += 1
 	if _choices >= int(_at):
 		_start(current_scene)
-		_held = sc.choices
-		sc.choices = [] as Array[UpgradeDef]
-		if _pick_at > 0.0:
-			_pick_later(sc)
+		_hold(sc)
+
+
+func _hold(sc: SealChoice) -> void:
+	_held = sc.choices
+	sc.choices = [] as Array[UpgradeDef]
+	if _pick_at > 0.0:
+		_pick_later(sc)
 
 
 func _pick_later(sc: SealChoice) -> void:
@@ -241,10 +261,16 @@ func _next() -> void:
 func _finish() -> void:
 	_done = true
 	_rec = false
+	(load("res://scripts/fx/feedback_audio.gd") as GDScript).set("probe", Callable())  # 람다를 남긴 채 끝내면 double free
 	RenderingServer.render_loop_enabled = true
 	var f := FileAccess.open(_out + "/meta.csv", FileAccess.WRITE)
 	f.store_string("\n".join(_csv))
 	f.close()
+	f = FileAccess.open(_out + "/snd.txt", FileAccess.WRITE)
+	f.store_string("\n".join(_snd))
+	f.close()
+	if OS.get_environment("HH_SHOT_MP4") == "1":
+		_encode()
 	print("[store] done %d size %s" % [_n, str(root.get_texture().get_size())])
 	BossSim.reset_globals()
 	if current_scene:
@@ -252,3 +278,14 @@ func _finish() -> void:
 	for i in 5:
 		await process_frame
 	quit(0)
+
+
+## 큰 그림 → clip.mp4 (x264, 눈에 띄는 뭉개짐 없게 crf 14). 묶였을 때만 큰 그림을 지운다.
+func _encode() -> void:
+	var out: Array = []
+	var rc := OS.execute("ffmpeg", ["-v", "error", "-y", "-framerate", "%d" % int(_fps / _every), "-i", _out + "/big/s_%04d.jpg",
+		"-vf", "scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "14", "-preset", "medium", _out + "/clip.mp4"], out, true)
+	print("[store] ffmpeg rc %d %s" % [rc, "".join(out).left(300)])
+	if rc == 0 and FileAccess.file_exists(_out + "/clip.mp4"):
+		for n in DirAccess.get_files_at(_out + "/big"):
+			DirAccess.remove_absolute(_out + "/big/" + n)
