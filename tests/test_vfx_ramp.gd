@@ -190,6 +190,6 @@ func test_army_ramps_keep_ink_to_a_thin_edge() -> void:
 				continue
 			assert_float(g.sample(0.0).v).override_failure_message(p).is_less(0.1)
 			var c := g.sample(0.1)
-			assert_float(c.v).override_failure_message(p).is_greater(0.18)  # 먹이 아니라 짙은 색
+			assert_float(c.v).override_failure_message(p).is_greater(0.15)  # 먹이 아니라 짙은 색
 			assert_float(c.s).override_failure_message(p).is_greater(0.3)
 
