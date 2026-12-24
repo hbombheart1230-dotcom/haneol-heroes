@@ -54,3 +54,17 @@ func test_story_pictures_load_only_for_the_story() -> void:
 	assert_bool(ResourceLoader.has_cached(path)).is_true()
 	view.finish()
 	assert_bool(ResourceLoader.has_cached(path)).is_false()
+
+
+## 다음 구역 그림을 부탁만 하고 판이 끝나도 엔진에 남지 않는다 (한 전장에 18MB씩 쌓이던 것).
+func test_unused_zone_picture_is_dropped_with_the_run() -> void:
+	var path := "res://assets/backgrounds/manchuria_palisade.png"
+	if ResourceLoader.has_cached(path):
+		return  # 다른 시험이 쥐고 있으면 볼 수 없다
+	var pre := ZonePreload.new()
+	pre.request(path)
+	pre = null
+	for i in 3:
+		await get_tree().process_frame
+	assert_bool(ResourceLoader.has_cached(path)).is_false()
+	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)

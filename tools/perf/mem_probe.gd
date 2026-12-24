@@ -23,6 +23,7 @@ func _run() -> void:
 		_scan(top)
 	print("[mem] files img %d other %d" % [_paths["img"].size(), _paths["other"].size()])
 	_line("start", {})
+	await _unit_costs()
 	GameSettings.settings_path = "user://mem_probe_%d.cfg" % OS.get_process_id()
 	var i := 0
 	for job in a.slice(1):
@@ -30,6 +31,27 @@ func _run() -> void:
 		await _stage(job.get_slice(":", 0), job.get_slice(":", 1), "%s_%02d" % [a[0], i])
 	GameSettings.remove_save_files()
 	quit()
+
+
+## 엔진 수치가 무엇을 얼마로 세나: 압축 그림 한 장, 3D 화면 한 칸 (모자란 몫을 풀이하려고).
+func _unit_costs() -> void:
+	var v0 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+	var t: Texture2D = load("res://assets/live3d/waegun_commander/albedo.png")
+	var v1 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+	print("[mem] unit 2048 압축 그림: 파일 셈 %.1f MB, 엔진 %.1f MB" % [_tex(t)["bytes"] / 1048576.0, (v1 - v0) / 1048576.0])
+	var vp := SubViewport.new()
+	vp.size = Vector2i(448, 448)
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var cam := Camera3D.new()
+	vp.add_child(cam)
+	root.add_child(vp)
+	cam.current = true
+	for i in 4:
+		await process_frame
+	print("[mem] unit 448 3D 화면: 엔진 %.1f MB" % ((Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) - v1) / 1048576.0))
+	vp.free()
 
 
 func _stage(stage: String, hero: String, out: String) -> void:
@@ -47,8 +69,12 @@ func _stage(stage: String, hero: String, out: String) -> void:
 	GameSettings.stage_id = StringName(stage)
 	GameSettings.heroes_all_open = true
 	GameSettings.save_settings()
+	var t0 := Time.get_ticks_msec()
+	var st := load("res://data/stages/%s.tres" % stage)
+	print("[mem] stage load %s %d ms" % [stage, Time.get_ticks_msec() - t0])
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
+	st = null
 	for f in 10:
 		await process_frame
 	var player := main.get_node_or_null("Player")
