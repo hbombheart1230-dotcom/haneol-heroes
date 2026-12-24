@@ -11,8 +11,9 @@ extends RefCounted
 ##          "best": {"영웅/전장/단계": {"t": 초, "nofall": bool, "nohit": bool}}, "initials": "ABC"}.
 
 const TOP := 5
-const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-const DEFAULT_INITIALS := "AAA"
+## 이름 새기기 글자 (12-24: 영문 대신 초성). 열아홉 닿소리, 막는 목록 없음 (사용자: 욕처럼 읽혀도 재미). 영어 화면은 예전 영문 그대로.
+const LETTERS_KO := "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+const LETTERS_LATIN := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 ## 시뮬·봇 판이면 false (기록 안 함).
 static var recording := true
@@ -55,17 +56,27 @@ static func inserted(list: Array, entry: Dictionary, at: int) -> Array:
 	return out
 
 
-## 마지막으로 새긴 이니셜 (없으면 AAA).
+## 지금 화면 말에 맞는 글자 줄 (영어면 영문, 아니면 초성).
+static func alphabet() -> String:
+	return LETTERS_LATIN if Loc.english else LETTERS_KO
+
+
+## 처음 이름 (기록이 없거나 깨졌을 때): 첫 글자 세 개.
+static func default_initials() -> String:
+	return alphabet()[0].repeat(3)
+
+
+## 마지막으로 새긴 이니셜 (없으면 첫 글자 세 개).
 static func last_initials() -> String:
-	var s := String(_root().get("initials", DEFAULT_INITIALS))
-	return s if valid_initials(s) else DEFAULT_INITIALS
+	var s := String(_root().get("initials", ""))
+	return s if valid_initials(s) else default_initials()
 
 
 static func valid_initials(s: String) -> bool:
 	if s.length() != 3:
 		return false
 	for ch in s:
-		if not LETTERS.contains(ch):
+		if not (LETTERS_KO.contains(ch) or LETTERS_LATIN.contains(ch)):  # 예전 영문 이름도 그대로 읽힌다
 			return false
 	return true
 

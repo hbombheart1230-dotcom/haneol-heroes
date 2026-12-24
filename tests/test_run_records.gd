@@ -51,7 +51,7 @@ func test_submit_board_and_personal_best() -> void:
 	assert_int(r["rank"]).is_equal(0)
 	assert_bool(r["new_best"]).is_true()
 	assert_bool(r["nofall"]).is_false()
-	assert_str(String(RunRecords.board(&"hansan_1592", 1)[0]["i"])).is_equal("AAA")
+	assert_str(String(RunRecords.board(&"hansan_1592", 1)[0]["i"])).is_equal(RunRecords.default_initials())
 	assert_array(RunRecords.board(&"hansan_1592", 0)).is_empty()  # 난이도마다 따로
 	r = RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 1, 260.0, 0, 0)  # 느리지만 안 맞음 (첫 도전은 이미 지나감)
 	assert_int(r["rank"]).is_equal(1)
@@ -70,13 +70,13 @@ func test_submit_board_and_personal_best() -> void:
 ## 새기기: 그 자리 이니셜을 바꾸고 마지막 이니셜로 기억. 영문 대문자 3자만.
 func test_carve_sets_and_remembers_initials() -> void:
 	RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 0, 200.0, 0, 3)
-	assert_bool(RunRecords.carve(&"hansan_1592", 0, 0, "HHS")).is_true()
-	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("HHS")
-	assert_str(RunRecords.last_initials()).is_equal("HHS")
-	for bad in ["hh", "ABCD", "A1B", "가나다"]:
+	assert_bool(RunRecords.carve(&"hansan_1592", 0, 0, "ㅎㅎㅅ")).is_true()
+	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ㅎㅎㅅ")
+	assert_str(RunRecords.last_initials()).is_equal("ㅎㅎㅅ")
+	for bad in ["ㅎㅎ", "ㄱㄴㄷㄹ", "ㄱ1ㄴ", "가나다"]:
 		assert_bool(RunRecords.carve(&"hansan_1592", 0, 0, bad)).is_false()
 	RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 0, 150.0, 0, 3)
-	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("HHS")  # 다음 기록은 마지막 이니셜로 먼저
+	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ㅎㅎㅅ")  # 다음 기록은 마지막 이니셜로 먼저
 
 
 ## 시뮬·봇 판은 남기지 않는다.
@@ -106,7 +106,7 @@ func test_save_roundtrip_and_old_save() -> void:
 	GameSettings.run_records = {}
 	GameSettings.load_settings()
 	assert_array(RunRecords.board(&"hansan_1592", 2)).is_empty()
-	assert_str(RunRecords.last_initials()).is_equal("AAA")
+	assert_str(RunRecords.last_initials()).is_equal(RunRecords.default_initials())
 
 
 ## 결과 화면 이니셜: 글자 칸을 위로 밀면 다음 글자(46px마다), 아래로 밀면 앞 글자, "새기기"로 확인 → 기록에 새겨짐.
@@ -121,22 +121,22 @@ func test_initials_carve_swipe_and_confirm() -> void:
 	assert_bool(c.handle_touch(0, t1, true)).is_true()
 	c.handle_drag(0, t1 - Vector2(0, 100))  # 위로 두 글자
 	c.handle_touch(0, t1 - Vector2(0, 100), false)
-	assert_str(c.initials()).is_equal("ACA")
+	assert_str(c.initials()).is_equal("ㄱㄴㄱ")
 	var t2 := c.tile_rect(2).get_center()
 	c.handle_touch(0, t2, true)
 	c.handle_drag(0, t2 + Vector2(0, 50))  # 아래로 한 글자: A 앞은 Z
 	c.handle_touch(0, t2 + Vector2(0, 50), false)
-	assert_str(c.initials()).is_equal("ACZ")
+	assert_str(c.initials()).is_equal("ㄱㄴㅎ")
 	var gap := Vector2(c.tile_rect(0).position.x, c.rect().position.y + 20.0)  # 칸 밖(제목)에서 시작한 밀기는 글자를 안 바꾼다
 	c.handle_touch(0, gap, true)
 	c.handle_drag(0, gap - Vector2(0, 300))
 	c.handle_touch(0, gap - Vector2(0, 300), false)
-	assert_str(c.initials()).is_equal("ACZ")
+	assert_str(c.initials()).is_equal("ㄱㄴㅎ")
 	var b := c.button_rect().get_center()
 	c.handle_touch(0, b, true)
 	c.handle_touch(0, b, false)
 	assert_bool(c.carved).is_true()
-	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ACZ")
+	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ㄱㄴㅎ")
 	assert_bool(c.handle_touch(0, t1, true)).is_false()  # 새긴 뒤엔 그대로
 	var panel := ResultDrawer._panel(c.size)
 	assert_bool(c.rect().intersects(ResultRecord.rect(panel))).is_false()  # 기록 띠와 안 겹침
@@ -199,3 +199,61 @@ func test_save_migration_renames_record_keys() -> void:
 	assert_bool(rr["board"].has("new_stage/1")).is_true()
 	assert_bool(rr["best"].has("yi_sun_sin/new_stage/1")).is_true()
 
+
+
+## 예전 영문 이름이 있어도 읽히고, 그 위에 새기기를 열어도 죽지 않는다 (초성으로 바뀐 뒤, 12-24).
+func test_old_latin_initials_stay_readable() -> void:
+	GameSettings.run_records = {"board": {"hansan_1592/0": [{"i": "ABC", "t": 200.0}]}, "best": {}, "initials": "ABC"}
+	assert_str(RunRecords.last_initials()).is_equal("ABC")
+	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ABC")
+	var c: InitialsCarve = auto_free(InitialsCarve.make(null, {"stage": &"hansan_1592", "level": 0, "rank": 0}))
+	assert_str(c.initials()).is_equal("ㄱㄱㄱ")  # 영문 시작 글자는 첫 초성부터
+	GameSettings.run_records = {"initials": 5}
+	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")  # 깨진 값
+	GameSettings.run_records = {}
+	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")
+
+
+func _tap_at(p: Vector2, drag_to := Vector2.INF) -> void:
+	var xf := get_tree().root.get_final_transform()
+	for step in 3:
+		if step == 1 and drag_to == Vector2.INF:
+			continue
+		var e: InputEvent
+		if step == 1:
+			var d := InputEventScreenDrag.new()
+			d.index = 0
+			d.position = xf * drag_to
+			e = d
+		else:
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.pressed = step == 0
+			t.position = xf * (p if step == 0 else (p if drag_to == Vector2.INF else drag_to))
+			e = t
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
+
+
+## 진짜 입력 사건(화면 눌림·끌림)을 뷰포트로 흘려 보내도 글자가 바뀐다: 윗쪽 누름 = 다음, 아랫쪽 누름 = 앞, 끌기 = 넘김.
+func test_initials_change_by_real_events_tap_and_drag() -> void:
+	GameSettings.run_records = {}
+	var hud := Hud.new()
+	hud.state = GameState.new()
+	hud.state.result = GameState.Result.DEFEAT
+	add_child(auto_free(hud))
+	var c: InitialsCarve = InitialsCarve.make(hud, {"stage": &"hansan_1592", "level": 0, "rank": -1})
+	c.size = Vector2(720, 1280)
+	hud.add_child(c)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(c.shown()).is_true()
+	var t0 := c.tile_rect(0)
+	await _tap_at(t0.get_center() - Vector2(0, 30))  # 윗쪽
+	assert_str(c.initials()).is_equal("ㄲㄱㄱ")
+	await _tap_at(t0.get_center() + Vector2(0, 30))  # 아랫쪽
+	assert_str(c.initials()).is_equal("ㄱㄱㄱ")
+	var t1 := c.tile_rect(1).get_center()
+	await _tap_at(t1, t1 - Vector2(0, 92))  # 위로 끌기 두 글자 (누름으로 또 세지 않는다)
+	assert_str(c.initials()).is_equal("ㄱㄴㄱ")
