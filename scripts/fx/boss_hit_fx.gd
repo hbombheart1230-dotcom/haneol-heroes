@@ -61,7 +61,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
 	var on_target := a.kind == EnemyAttackData.Kind.SLAM and not a.leap
-	return play(h, e.attack.target_point if on_target else e.global_position, a.radius, a.ring_inner, e) != null
+	var at := e.attack.target_point if on_target else e.global_position
+	if a.spawn_on_strike and a.spawn_toward_px > 0.0:  # 세운 것이 꽂힌 점에서 (EnemyActions와 같은 자리)
+		at = at.move_toward(e.global_position, a.spawn_toward_px)
+	return play(h, at, a.radius, a.ring_inner, e) != null
 
 
 ## body = 친 대장: 큰 발밑 그늘·늪 위, 몸 그림 아래에 (거인의 그늘이 넓어 바닥 층에 두면 다 묻혔다). 없으면 적들과 같은 층의 맨 아래.
@@ -113,7 +116,8 @@ func _ready() -> void:
 	if d.shade:
 		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
-		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
+		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"big_crack" if d.crack_hot else &"crack"), GwStorm.CRACK, CAP,
+			{"gold": p.core, "deep": p.body, "hot": p.hot, "ink": p.ink, "core": 1.0} if d.crack_hot else {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:
 		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.crown:
@@ -135,7 +139,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, 0.0, 0, 3.0, d.shade_life, d.shade_life)
 	if _cracks:
 		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, 0.0,
-			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
+			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
 	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
 		_crown.put(xf, _now, EARLY, 0, VfxRng.f(), d.life, d.life)
 	if _jets:

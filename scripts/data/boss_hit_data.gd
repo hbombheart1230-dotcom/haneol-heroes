@@ -34,6 +34,8 @@ extends Resource
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
+## 켜면 굵은 금의 틈이 달아올랐다 끝부터 식는다 (낙뢰의 큰 금, 별·불). 끄면 먹 금만.
+@export var crack_hot: bool = false
 @export_group("튀는 조각 (돌·널·얼음)")
 ## 켜면 조각 아홉이 맞은 자리 둘레에서 솟는다 (한가운데 뭉치지 않게 chip_from부터).
 @export var chips: bool = false
