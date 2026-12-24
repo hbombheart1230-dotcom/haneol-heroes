@@ -113,6 +113,8 @@ func _write_line(line: String, center_x: float, baseline: float, progress: float
 	var count := line.length()
 	var total := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, LINE_PX).x
 	var x := center_x - total * 0.5
+	if UiProbe.on:
+		UiProbe.text(self, font, Vector2(x, baseline), line, LINE_PX, -1.0)
 	var reveal := progress * count
 	for j in count:
 		var ch := line.substr(j, 1)

@@ -28,6 +28,8 @@ const SEAL := Color(0.75, 0.14, 0.1)
 
 ## 옻칠 판: 어두운 바탕 + 금박 겹테두리 + 네 모서리 장식.
 static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color = GOLD) -> void:
+	if UiProbe.on:
+		UiProbe.box(c, r)
 	c.draw_rect(r, fill)
 	c.draw_rect(r, border, false, 3.0)
 	c.draw_rect(r.grow(-7.0), Color(border, 0.45), false, 1.5)
@@ -42,6 +44,8 @@ static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color 
 
 ## 금박 단추. pressed면 한지·청자 켬 모양 (빨강은 적 예고 몫, 12-16). 단추 글자는 훈민정음풍 본문 글꼴 (사용자 결정, 제목만 붓글씨).
 static func button(c: CanvasItem, r: Rect2, label: String, px: int = 38, pressed: bool = false) -> void:
+	if UiProbe.on:
+		UiProbe.box(c, r, "button")
 	state_panel(c, r, pressed, GOLD)
 	var size := int(px * 0.85)
 	state_text(c, r.position + Vector2(0, r.size.y * 0.5 + size * 0.36), label, size, pressed, GOLD, r.size.x)
@@ -70,6 +74,8 @@ static func state_text(c: CanvasItem, pos: Vector2, s: String, px: int, on: bool
 static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, col: Color, width: float = -1.0,
 		outline: Color = Color(0, 0, 0, 0.75), outline_px: int = 6) -> void:
 	s = Loc.t(s)
+	if UiProbe.on:
+		UiProbe.text(c, font, pos, s, px, width, col.a)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
 	if outline_px > 0:
 		c.draw_string_outline(font, pos, s, align, width, px, outline_px, Color(outline, outline.a * col.a))
