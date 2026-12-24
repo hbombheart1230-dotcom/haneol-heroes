@@ -35,15 +35,7 @@ func _initialize() -> void:
 	for k in 120:
 		await process_frame
 	var sel: StageSelect = main.stage_select
-	StageSelectSide.last = 1
-	sel.press(StageSelectSide.WHAT)
-	for k in 10:
-		await process_frame
-	var panel := StageSelectSide.panel(sel)
-	for i in panel.modes.size():
-		if panel.modes[i].id == SideMode.HUNT:
-			panel.pick(i)
-			break
+	StageSelectSide.pick(sel, SideMode.HUNT)  # 곁 모드 단추가 바로 시작한다 (28)
 	var p: Player
 	var first: Enemy
 	var t := 0.0
