@@ -237,3 +237,34 @@ func test_brace_lets_go_when_the_windup_is_gone() -> void:
 	n._process(1.0 / 60.0)
 	assert_bool(n._brace.is_empty()).is_true()
 	assert_int(n._shade.live()).is_equal(0)
+
+
+## 그림이 닿는 끝 = 판정 끝 (가로·세로 90~105%): 온전한 원으로 맞는데 그림이 납작하거나 좁으면 빈 곳에서 맞는다 (12-25, 화살 59%였음).
+## 셰이더 식의 상수를 글로 읽어 셈하므로 셰이더만 바뀌어도 잡힌다. 몸이 가리는 착지처럼 일부러 넘기는 것은 reach > 1로 드러낸다.
+func test_picture_reaches_the_hit_edge() -> void:
+	var shot := FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")
+	var jet := FileAccess.get_file_as_string("res://shaders/boss_hit_jet.gdshader")
+	var chip := FileAccess.get_file_as_string("res://shaders/boss_hit_chip.gdshader")
+	assert_str(shot).contains("float far = 0.95 * sqrt(COLOR.g);")
+	assert_str(jet).contains("(0.45 + 0.52 * c.g) * reach")
+	assert_str(chip).contains("0.55 + 0.5 * COLOR.g")
+	for f in DirAccess.get_files_at("res://data/vfx/hit"):
+		var d := load("res://data/vfx/hit/" + f.trim_suffix(".remap")) as BossHitData
+		if d == null:
+			continue
+		var far := {}
+		if d.shots > 0:
+			far["살"] = 0.95
+		if d.jets:
+			far["줄기"] = 0.97 * d.reach
+		if d.chips:
+			far["조각"] = 1.05
+		if d.crack > 0.0:
+			far["금"] = d.crack
+		if far.is_empty():
+			continue
+		var best := 0.0
+		for k: String in far:
+			best = maxf(best, far[k])
+		assert_float(best).override_failure_message("%s 가로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))
+		assert_float(best * d.squash).override_failure_message("%s 세로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))

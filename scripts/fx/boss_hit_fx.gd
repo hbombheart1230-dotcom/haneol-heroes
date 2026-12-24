@@ -14,6 +14,7 @@ const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
 const CAP := 16
 const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
 const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
+const WALL := 0.85  ## 둘러 솟는 막만 조금 누른다: 온전한 원이면 바닥이 아니라 벽처럼 서 보인다 (떨어지는 자리는 온전한 원, 막 끝은 1.1배라 판정의 9할 넘게 닿음)
 const DARK := 0.05  ## 맞기 이만큼(초) 앞서 바닥이 어두워진다 (셰이더의 그늘이 다 드는 시간)
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
@@ -204,7 +205,7 @@ func _ready() -> void:
 		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.crown:
 		_crown = GwStormLayer.make(self, BossHitMesh.crown(), CROWN, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
-			"squash": d.squash, "reach": d.reach, "fingers": d.fingers, "crown_to": d.crown_to, "crumble": d.crumble, "sticky": d.sticky, "cool": d.cool}))
+			"squash": d.squash * WALL, "reach": d.reach, "fingers": d.fingers, "crown_to": d.crown_to, "crumble": d.crumble, "sticky": d.sticky, "cool": d.cool}))
 	if d.jets:
 		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky, "cool": d.cool}))
@@ -235,7 +236,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, 0.22, 0.22)
 		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), 0.15, 0.15)
 	if _cracks:
-		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, -wait,
+		_cracks.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.crack, 0.0, at), _now, -wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
 	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
 		_crown.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)

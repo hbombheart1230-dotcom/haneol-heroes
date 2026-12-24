@@ -27,8 +27,8 @@ extends Resource
 @export var from: float = 0.1
 ## 떨어지는 자리의 배율 (1 = 판정 끝). 제 큰 몸이 자리를 가리는 착지만 조금 넘긴다.
 @export var reach: float = 1.0
-## 바닥에 눕는 비율 (떨어지는 자리의 세로).
-@export var squash: float = 0.8
+## 떨어지는 자리의 세로 비율. 1 = 판정과 같은 온전한 원 — 누르면 원 위아래에 선 사람이 그림 없는 곳에서 맞는다 (12-25).
+@export var squash: float = 1.0
 ## 끈적함 0~1: 줄기가 끊기지 않고 방울 끝이 굵다 (침·꿀). 0 = 부서지는 가루.
 @export_range(0.0, 1.0) var sticky: float = 0.0
 @export_group("밀려 솟는 막 (진흙·물·눈처럼 이어진 것만)")
