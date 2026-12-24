@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/intro/four_garrisons_chief.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/four_garrisons_hound.tres" id="6_hound"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
@@ -30,24 +31,122 @@
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_fx.tres" id="fx_limanju"]
 
+; 12-24 (사용자 "이만주 쉬움", 세종 3장 = 약간 어려움): 걸어 나가면 헛돌던 부채꼴 대신 이어치기. 내려 베기 → 가로 쓸기 → 덮치기. 앞 타를 피했을 때만
+; 이어지고 맞으면 거기서 끝. 첫 타에 내닫아도 둘째부터는 굳은 뒤 걸어서 빠진다. 끝까지 피하면 큰 빈틈.
+[sub_resource type="Resource" id="Track_chop"]
+script = ExtResource("track")
+lock = 0.42
+turn_deg = 240.0
+step_speed = 460.0
+step_keep = 95.0
+brace_jolt = 0.11
+
+[sub_resource type="Resource" id="Track_sweep"]
+script = ExtResource("track")
+lock = 0.44
+turn_deg = 260.0
+step_speed = 460.0
+step_keep = 115.0
+brace_jolt = 0.11
+
+[sub_resource type="Resource" id="F_pounce"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 520.0
+windup = 1.2
+radius = 98.0
+damage = 7
+cooldown = 1.4
+recovery = 1.65
+fair_link = true
+bypass_cap = true
+leap = true
+leap_lock = 0.8
+leap_follow_speed = 360.0
+hero_knock = 2
+strike_sfx = &"e_heavy"
+move_name = "사냥 도약"
+pick_kind = 3
+
+; 덫 뒤의 덮치기는 내려치기 종류 그대로: 칼질 종류로 세면 칼 베기가 밀리고 덫만 되풀이됐다 (12-24 영상)
+[sub_resource type="Resource" id="F_trap_pounce"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 520.0
+windup = 1.2
+radius = 98.0
+damage = 7
+cooldown = 1.4
+recovery = 1.65
+fair_link = true
+bypass_cap = true
+leap = true
+leap_lock = 0.8
+leap_follow_speed = 620.0
+hero_knock = 2
+strike_sfx = &"e_heavy"
+move_name = "사냥 도약"
+
+[sub_resource type="Resource" id="F_cut2"]
+script = ExtResource("2_attack")
+kind = 6
+sweep_side = -1
+anim = &"attack"
+live_anim = &"l_slash"
+trigger_range = 300.0
+windup = 0.8
+length = 165.0
+width = 430.0
+band_back = 0.0
+no_lane_flanks = true
+damage = 7
+cooldown = 1.4
+recovery = 1.0
+miss_recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+move_name = "칼 베기"
+hero_knock = 6
+hurt_style = 1
+chain_repeat = true
+follow_if_evaded = true
+fair_link = true
+follow_up = SubResource("F_pounce")
+follow_gap = 0.35
+track = SubResource("Track_sweep")
+pick_kind = 3
+
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
-sweep_side = 1
-kind = 3
+kind = 6
 counter_cue = true
 anim = &"attack"
 live_anim = &"l_slash"
-trigger_range = 220.0
+trigger_range = 260.0
 windup = 0.85
-radius = 230.0
-angle_degrees = 120.0
-damage = 20
-cooldown = 1.6
+length = 300.0
+width = 104.0
+band_back = 30.0
+no_lane_flanks = true
+damage = 7
+cooldown = 1.4
 recovery = 1.0
+miss_recovery = 0.35
 bypass_cap = true
 strike_sfx = &"e_swing"
 move_name = "칼 베기"
 momentum_big = true
+hero_knock = 6
+chain_repeat = true
+follow_if_evaded = true
+follow_up = SubResource("F_cut2")
+follow_gap = 0.35
+track = SubResource("Track_chop")
+pick_kind = 3
 
 [sub_resource type="Resource" id="F_far"]
 script = ExtResource("2_attack")
@@ -80,16 +179,19 @@ jaws = true
 [sub_resource type="Resource" id="F_trap"]
 script = ExtResource("2_attack")
 hero_knock = 3
-hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_shout"
 trigger_range = 650.0
-windup = 1.3
+windup = 1.1
 radius = 95.0
-damage = 20
-cooldown = 2.4
+damage = 13
+cooldown = 1.8
 recovery = 0.6
+miss_recovery = 0.6
+follow_if_evaded = true
+follow_up = SubResource("F_trap_pounce")
+follow_gap = 0.35
 bypass_cap = true
 marks = SubResource("Trap_marks")
 impact_vfx = ExtResource("hv_trap")
@@ -108,16 +210,19 @@ jaws = true
 [sub_resource type="Resource" id="F_trap4"]
 script = ExtResource("2_attack")
 hero_knock = 3
-hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_shout"
 trigger_range = 650.0
-windup = 1.2
+windup = 1.0
 radius = 95.0
-damage = 20
-cooldown = 2.4
+damage = 13
+cooldown = 1.8
 recovery = 0.6
+miss_recovery = 0.6
+follow_if_evaded = true
+follow_up = SubResource("F_trap_pounce")
+follow_gap = 0.35
 bypass_cap = true
 marks = SubResource("Trap4_marks")
 impact_vfx = ExtResource("hv_trap")
@@ -131,9 +236,9 @@ kind = 2
 anim = &"attack"
 live_anim = &"l_spin"
 trigger_range = 520.0
-windup = 0.5
+windup = 0.85
 radius = 210.0
-damage = 16
+damage = 10
 cooldown = 3.0
 recovery = 1.0
 bypass_cap = true
@@ -149,7 +254,7 @@ live_anim = &"l_leap"
 trigger_range = 520.0
 windup = 1.0
 radius = 130.0
-damage = 22
+damage = 12
 cooldown = 3.0
 recovery = 0.3
 bypass_cap = true
@@ -168,7 +273,7 @@ script = ExtResource("4_phase")
 hp_frac = 0.66
 patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_trap"), SubResource("F_hunt_leap")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("6_hound")])
-invuln_time = 1.8
+invuln_time = 1.2
 seal_label = "몰아라!"
 stagger_gauge_mult = 1.5
 seal_art = ExtResource("art_seal")
@@ -179,7 +284,7 @@ hp_frac = 0.33
 patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_trap4"), SubResource("F_hunt_leap")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("6_hound")])
-invuln_time = 1.8
+invuln_time = 1.2
 seal_label = "치고 빠져라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
@@ -190,7 +295,7 @@ script = ExtResource("4_phase")
 hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_trap4"), SubResource("F_hunt_leap")])
 cooldown_mult = 0.75
-invuln_time = 1.8
+invuln_time = 1.2
 seal_label = "온 부락이 나선다!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
@@ -213,7 +318,7 @@ leap_lock = 0.6
 leap_follow_speed = 340.0
 strike_sfx = &"e_heavy"
 resource_name = "beat_hunt_leap"
-frame_hp_frac = 0.5
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_hounds"]
 script = ExtResource("2_attack")
@@ -259,6 +364,9 @@ finale_zoom_in = 0.35
 finale_zoom_hold = 1.65
 finale_zoom_out = 1.2
 finale_flash_time = 2.1
+intro_hold = 1.5
+transition_hold = 1.1
+summon_cue = 0.35
 summon_every = 20.0
 summon_first = 8.0
 cap_counts_group = false

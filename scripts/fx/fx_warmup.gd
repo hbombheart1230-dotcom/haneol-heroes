@@ -178,6 +178,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BeeStream.SHADER
 	if r is PatchLookData:  # 바닥 장판 (27)
 		return PatchFloor.SHADER
+	if r is SjLetterData:  # 세종 붓 글자 (28): 표시만 — 그물째 SjBand가 데운다
+		return SjBand.SHADER
 	if r is FlowFlamesData:
 		return FlowFlames.SHADER
 	return FlowPieceFx.SHADER if r is FlowPieceData else null

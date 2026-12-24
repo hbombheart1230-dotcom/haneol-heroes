@@ -34,7 +34,8 @@ extends Resource
 @export var walk_max: float = 300.0
 @export_group("도약 맞음")
 @export var leap_r: float = 165.0
-@export var leap_frac: float = 0.12
+## 셋을 다 맞고 마지막 사냥 도약(35%)까지 맞아도 체력의 반 (사용자 12-14 "다 맞으면 50%", 어려움 65·지옥 80은 BossFrame.level_mult).
+@export var leap_frac: float = 0.05
 @export_group("그림")
 @export var jaw_px: float = 68.0
 ## 덫에서 말뚝까지 사슬 길이.

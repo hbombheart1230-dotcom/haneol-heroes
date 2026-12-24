@@ -35,8 +35,11 @@ func test_shapes_and_rules() -> void:
 	var spin: EnemyAttackData = n["칼 휘두르기"]
 	var ring: EnemyAttackData = n["눈보라 고리"]
 	var wall: EnemyAttackData = n["방패 성벽"]
-	assert_int(int(spin.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
-	assert_float(spin.angle_degrees).is_less(360.0)  # 360 회전은 뽑기 '칼 회오리'로
+	assert_bool(spin.swept()).is_true()  # 12-24: 부채꼴 대신 칼이 지나가는 가로 띠, 피하면 내려 찍기
+	assert_bool(spin.follow_if_evaded).is_true()
+	assert_int(int(spin.follow_up.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))
+	assert_float(spin.follow_up.recovery).is_greater_equal(1.5)
+	assert_float(spin.track.lock).is_greater_equal(0.4)
 	assert_bool(spin.counter_cue).is_true()
 	assert_bool(spin.momentum_big).is_true()  # 그로기 경로
 	assert_int(int(ring.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))  # 12-14 '앞으로 달리기 많아': 제자리 고리

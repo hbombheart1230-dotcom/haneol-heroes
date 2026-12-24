@@ -32,7 +32,7 @@
 [ext_resource type="Resource" path="res://data/enemies/yodong_archer.tres" id="e_yodong_archer"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_horn.tres" id="e_yodong_horn"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_murongxi.tres" id="e_murong"]
-[ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/breakables/plain_barrels.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/songs/v05_yodong.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 

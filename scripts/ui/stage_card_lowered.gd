@@ -30,15 +30,23 @@ static func cards(sel: StageSelect) -> Array[int]:
 	var out: Array[int] = []
 	var chosen := chosen_level(sel)
 	for i in sel.slot_count():
-		var st := sel.shown_state(i)
+		var st := sel.state_of(i)  # 기본 상태 (낮춰 뛰는 패는 shown_state가 닫힘으로 바뀌므로 거기서 묻지 않는다)
 		if (st == CampaignProgress.State.OPEN or st == CampaignProgress.State.CLEARED) and lowered(sel.shown_level(i), chosen):
 			out.append(i)
 	return out
 
 
-static func draw_cards(c: CanvasItem, sel: StageSelect) -> void:
-	for i in cards(sel):
-		draw(c, sel.card_rect(i), sel.shown_level(i))
+## 이 패가 고른 난이도에서 닫혀 있나 (12-24 사용자 "보통만 깼는데 명량 어려움이 열려 있다" 되풀이): 닫힌 패는 잠긴 패처럼 그려지고
+## 눌러도 판이 시작되지 않는다 (예전엔 조용히 보통으로 낮춰 시작했다). 난이도 단추가 보통이면 어느 패도 닫히지 않는다.
+static func closed(sel: StageSelect, i: int) -> bool:
+	return cards(sel).has(i)
+
+
+## 닫힌 패의 한 줄 ("명량을 보통으로 이기면 열림").
+static func note(sel: StageSelect, i: int) -> String:
+	var slot: CampaignSlot = sel.view_hero.campaign.slots[i]
+	var st := sel.progress.stage_of(slot.id)
+	return hint(st.title if st and st.title != "" else slot.title, sel.shown_level(i))
 
 
 ## 위쪽 안내 줄 (낮춰 뛰는 패가 있을 때, 없으면 "").
@@ -46,22 +54,13 @@ static func line(sel: StageSelect) -> String:
 	var l := cards(sel)
 	if l.is_empty():
 		return ""
-	var slot: CampaignSlot = sel.view_hero.campaign.slots[l[0]]
-	var st := sel.progress.stage_of(slot.id)
-	return hint(st.title if st and st.title != "" else slot.title, sel.shown_level(l[0]))
+	return note(sel, l[0])
 
 
-## 패 오른쪽 위 작은 자물쇠 + "<단계>부터" (상태 도장·단추 위).
-static func draw(c: CanvasItem, r: Rect2, shown: int) -> void:
-	var line := Loc.t("%s부터") % level_title(shown)
-	var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	var x := r.end.x - 80.0 - (w + 18.0) * 0.5
-	var y := r.position.y + 30.0  # 패 오른쪽 위: 아래 칸 줄·점과 안 겹치고, 이김 도장·출전 단추 위
-	DifficultyPick.lock_icon(c, Vector2(x + 6.0, y - 6.0), Color(UiStyle.PAPER, 0.75))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 18.0, y), line, 18, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.7), 3)
-
-
-## 위쪽 안내 줄: 첫 번째로 낮춰 뛰는 패 기준 "<전장 이름>은 <단계>부터 열립니다" (없으면 "").
+## 한 줄: "<전장 이름>을 <단계>로 이기면 열림" (그 칸에서 지금 뛸 수 있는 단계로 이겨야 위 단계가 열린다).
 static func hint(title: String, shown: int) -> String:
 	var t := Loc.t(title)
-	return Loc.t("%s%s %s부터 열립니다") % [t, "" if Loc.english else Josa.eun(t), level_title(shown)]
+	var lv := level_title(shown)
+	if Loc.english:
+		return Loc.t("Win %s on %s to open") % [t, lv]
+	return "%s%s %s%s 이기면 열림" % [t, Josa.reul(t), lv, Josa.ro(lv)]

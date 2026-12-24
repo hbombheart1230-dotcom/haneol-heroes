@@ -14,6 +14,7 @@ var hud: Hud
 ## 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
 var chip: float = 1.0
 var _chip_wait: float = 0.0
+var _owner_id := 0  # 지금 띠의 주인: 바뀌면 자국은 새 주인의 값에서 시작
 var _pace := RedrawPace.new()
 
 
@@ -34,6 +35,13 @@ func _process(delta: float) -> void:
 
 func _tick_chip(b: Enemy, delta: float) -> void:
 	var pct := b.health.percent() if b else 1.0
+	var id := b.get_instance_id() if b else 0
+	if id != _owner_id:
+		if _owner_id != 0:
+			chip = pct
+			_chip_wait = CHIP_DELAY
+		_owner_id = id
+		queue_redraw()
 	if chip <= pct:
 		chip = pct
 		_chip_wait = CHIP_DELAY
