@@ -17,12 +17,19 @@ const NEW_HAND := "newcomer"
 const ORDINARY_PART := 0.5
 
 static var _met := {}
+## 뽑기 기술 셈 (12-24 메인, 기록만): 대장을 처음 본 때부터 첫 뽑기 기술 예고까지 (초, 없으면 -1) · 한 판에 나온 수 · 그 앞에 대장이 건 공격 수.
+static var draw := {}
+static var _w_serial := -1
+static var _w_t0 := -1.0
 static var c := {}
 
 
 static func reset() -> void:
 	_met = {}
 	c = {"moves": 0, "first": 0, "wrong": 0}
+	draw = {"n": 0, "first_s": -1.0, "before": 0, "attacks": 0, "names": {}}
+	_w_serial = -1
+	_w_t0 = -1.0
 
 
 ## 순수: nth번째 만남(1부터)에 더 붙는 확률.
@@ -81,4 +88,26 @@ static func wrong_ordinary(e: Enemy, name: String, serial: Array) -> bool:
 		return false
 	c["wrong"] += 1
 	return true
+
+
+## 매 틱 (BotDecision, 기록만 — 봇 행동에 안 닿음): 대장의 새 예고를 세고, 뽑기 기술이면 따로 센다.
+static func watch(boss: Enemy, now: float) -> void:
+	if boss == null or not is_instance_valid(boss) or boss.attack == null:
+		return
+	if draw.is_empty():
+		reset()
+	if _w_t0 < 0.0:
+		_w_t0 = now
+	var a := boss.attack
+	if a.state != EnemyAttack.State.WINDUP or a.data == null or a.windup_serial == _w_serial:
+		return
+	_w_serial = a.windup_serial
+	draw["attacks"] += 1
+	if a.data.draw_name == "":
+		return
+	if int(draw["n"]) == 0:
+		draw["first_s"] = snappedf(now - _w_t0, 0.1)
+		draw["before"] = int(draw["attacks"]) - 1
+	draw["n"] += 1
+	draw["names"][a.data.draw_name] = int(draw["names"].get(a.data.draw_name, 0)) + 1
 
