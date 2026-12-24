@@ -34,7 +34,7 @@ static func reset() -> void:
 
 ## 순수: nth번째 만남(1부터)에 더 붙는 확률.
 static func p_of(hand: String, nth: int) -> float:
-	var row: Array = TABLE.get(hand, TABLE["human"])
+	var row: Array = BotHands.P["first"] if BotPersona.index_of(hand) >= 0 and BotHands.P.has("first") else TABLE.get(hand, TABLE["human"])
 	return float(row[nth - 1]) if nth >= 1 and nth <= row.size() else 0.0
 
 
@@ -73,12 +73,14 @@ static func named(e: Enemy, d: EnemyAttackData) -> bool:
 
 ## 순수: 대장의 평소 기술을 nth번째 만났을 때 더 붙는 확률 (처음 온 손의 첫 만남에만).
 static func p_ordinary(hand: String, nth: int) -> float:
+	if BotPersona.index_of(hand) >= 0:
+		return p_of(hand, 1) * float(BotHands.P.get("ordinary", 0.0)) if nth == 1 else 0.0  # 봇 12: 사람마다 0~0.5
 	return p_of(hand, 1) * ORDINARY_PART if hand == NEW_HAND and nth == 1 else 0.0
 
 
 ## 대장의 평소 기술 (named가 아닌 것)을 만났다: 처음 온 손만 첫 만남에 잘못 짚을 수 있다.
 static func wrong_ordinary(e: Enemy, name: String, serial: Array) -> bool:
-	if BotHands.NAME != NEW_HAND or e == null or e.data == null or not e.data.is_boss:
+	if (BotHands.NAME != NEW_HAND and BotPersona.index_of(BotHands.NAME) < 0) or e == null or e.data == null or not e.data.is_boss:
 		return false
 	var p := p_ordinary(BotHands.NAME, meet(name))
 	if p <= 0.0:

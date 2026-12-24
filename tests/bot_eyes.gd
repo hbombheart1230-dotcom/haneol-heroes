@@ -44,21 +44,41 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_count[e.ai_seed] = n + 1
 			var serial := [e.ai_seed, n]
 			var d := BotRng.range_f(&"react", serial, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
+			if BotHands.P.has("react_tail"):  # 봇 12: 느린 꼬리 (엑스가우스) · 컨디션·피로·맞은 직후
+				d = (d - float(BotHands.P["react_tail"]) * log(maxf(1.0 - BotRng.f(&"rtail", serial), 0.001))) * BotMood.react_mult(now)
 			if BotHands.PAD:  # 난수 분리 시험: 봇 주사위만 더 굴림 (값은 안 씀)
 				for k in 5:
 					BotRng.f(&"pad", serial + [k])
 			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
 				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
-				"missed": BotRng.f(&"miss", serial) < miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list))}
+				"missed": BotRng.f(&"miss", serial) < minf(miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list)) * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))}
 			if (BotFirstSight.wrong(_info[a]["name"], serial) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial)):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
+				_info[a]["misread"] = true
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
+		_relook(inf, now)
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as EnemyAttack).windup_left() < (y["a"] as EnemyAttack).windup_left())
 	return out
+
+
+## 봇 12: 놓친 예고를 relook초마다 다시 본다 (잘못 짚은 수는 아님) — 늦게라도 알아채는 사람.
+static func _relook(inf: Dictionary, now: float) -> void:
+	var gap := float(BotHands.P.get("relook", 0.0))
+	if gap <= 0.0 or not bool(inf["missed"]) or bool(inf.get("misread", false)):
+		return
+	var k := int(inf.get("look_k", 1))
+	if now < float(inf["seen"]) + gap * k:
+		return
+	inf["look_k"] = k + 1
+	if BotRng.f(&"relook", (inf["serial"] as Array) + [k]) >= BotHands.f("miss") + BotHands.f("crowd"):
+		inf["missed"] = false
+		inf["late"] = true
+		inf["notice"] = now + float(inf["delay"])
+		BotMetrics.relooked()
 
 
 ## 놓칠 확률 (순수): 바탕 + 함께 보이는 예고 하나마다 crowd, 최대 BotProfile.MISS_CAP (바탕이 1이면 늘 놓침).

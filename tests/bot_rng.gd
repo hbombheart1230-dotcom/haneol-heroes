@@ -16,5 +16,12 @@ static func f(kind: StringName, serial: Array) -> float:
 	return r.randf()
 
 
+## 표준정규 (같은 열쇠 = 같은 값).
+static func n(kind: StringName, serial: Array) -> float:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([game_seed, String(kind)] + serial)
+	return r.randfn(0.0, 1.0)
+
+
 static func range_f(kind: StringName, serial: Array, from: float, to: float) -> float:
 	return from + (to - from) * f(kind, serial)

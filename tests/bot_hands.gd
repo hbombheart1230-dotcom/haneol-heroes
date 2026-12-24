@@ -91,6 +91,8 @@ static func bind(bot: BossSim) -> bool:
 	BotPotion.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
+	BotThumb.reset()
+	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)
 	return true
 
@@ -101,6 +103,9 @@ static func parts() -> String:
 	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
 			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
+	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap"]:
+		if P.has(k):
+			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
 	a.append("ver=%d" % BotFloorSee.VER)
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))

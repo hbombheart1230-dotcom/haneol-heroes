@@ -148,4 +148,4 @@ func test_trap_stands_by_the_trap() -> void:
 
 
 func test_version_is_eleven() -> void:
-	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)
+	assert_int(BotFloorSee.VER).is_equal(111 if BotFloorSee.ON else 11)

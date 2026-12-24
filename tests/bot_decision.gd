@@ -26,6 +26,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotPilsalLog.tick(boss, now)
 	BotGroggyLog.tick(boss, p, now)
 	BotFirstSight.watch(boss, now)
+	BotMood.tick(bot, now)
 	var seen := BotEyes.update(bot, list, now)
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
 	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)
@@ -96,7 +97,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
 	if target and act != "walk" and not busy and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
-		tap[0] = BossSim.TAP_GAP
+		tap[0] = float(BotHands.P.get("tap_gap", BossSim.TAP_GAP))
 		tap_like_player(bot.caster)
 		BotAnswer.solve[2] += 1 if boss and BotAnswer.solving else 0
 	return true
@@ -142,12 +143,12 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 	var stay := false
 	for inf: Dictionary in seen:
 		var a: EnemyAttack = inf["a"]
-		var left := a.windup_left()
+		var left := BotThumb.left_of(inf, a.windup_left())  # 봇 12: 남은 시간은 본 값 (손 표에 tw가 없으면 진짜 값)
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
 		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
-			if inf["plan"] == "" and BotHands.f("panic") > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
+			if inf["plan"] == "" and BotHands.f("panic") + BotMood.panic_add(now) > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
 				inf["plan"] = "calm"
-				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
+				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") + BotMood.panic_add(now) and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
 					BotMetrics.panic()
 					return "dash"
 			stay = stay or (BotHands.b("wait_out") and inf["plan"] in ["walk", "dashed", "now"])  # 피해 나왔다: 맞을 때까지 밖에서 (대장 쪽으로 되돌아 걷지 않음)
@@ -155,8 +156,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if inf["plan"] in ["", "calm"]:
 			BotMetrics.threat(inf["name"])
 			inf["plan"] = "dash"
-			if BotHands.b("walk") and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
-				var c := BotWalkOut.choose(a, pos, left, p.move_speed * p.press_walk_mult, p.move_accel_time, true, others, mk, p._swing_left, p._swing_mult)
+			if BotThumb.walks(inf) and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
+				var c := BotWalkOut.choose(a, pos, left, p.move_speed * p.press_walk_mult * BotThumb.walk_guess(inf), p.move_accel_time, true, others, mk, p._swing_left, p._swing_mult)
 				inf["slack"] = c["slack"]
 				if c["plan"] == "walk":
 					inf["plan"] = "walk"
@@ -172,7 +173,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 			inf["plan"] = "now"  # 못 나갔다: 바로 내닫기
 			inf["fell_back"] = true
 			BotMetrics.walk_fallback(_moved(inf, a))
-		if inf["plan"] == "dash" and left > BossSim.REACT and BotHands.s("dash_at") == "last":
+		if inf["plan"] == "dash" and left > BotThumb.dash_line(inf) and BotHands.s("dash_at") == "last":
 			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
 		if bool(inf.get("no_dash", false)):
 			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
@@ -183,6 +184,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 				p.set_move_input(w2["dir"])
 				return "walk"
 			continue
+		if BotThumb.fumble(inf, now):
+			return "hold"  # 봇 12: 튕기기가 안 먹혔다 — 조금 뒤 다시
 		var dir := SimDodge.side(a.aim_dir, pos - a.aim_origin) if a.is_shoot() else SimDodge.escape_dir(a, pos)
 		if not a.is_shoot() and not a.contains(pos):
 			dir = _mark_escape(mk, pos, dir)
