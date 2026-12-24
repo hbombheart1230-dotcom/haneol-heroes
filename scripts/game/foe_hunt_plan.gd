@@ -42,12 +42,12 @@ static func mids_of(st: StageTheme) -> Array[EnemyData]:
 	return out
 
 
-## 칸의 전장 사본. rung = {"bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료들}. 못 쓰는 전장이면 null.
+## 칸의 전장 사본. rung = {"bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료나 그 경로들}. 못 쓰는 전장이면 null.
 static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 0) -> StageTheme:
 	if not usable(st):
 		return null
 	var bosses: Array = rung.get("bosses", [])
-	var mids: Array = rung.get("mids", [])
+	var captains := mids(rung)
 	var last := st.waves.waves.size() - 1
 	var out := on_field(st, load(d.field) as StageTheme if d.field != "" else null, d.look_keys)
 	var ws := st.waves.duplicate() as WaveSetData
@@ -56,7 +56,7 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 
 		var mi := maxi(mid_wave(st.waves), 0)
 		w = bare(st.waves.waves[mi], mi + 1)
 		var group: Array[EnemyData] = []
-		group.assign(mids)
+		group.assign(captains)
 		w.elite_group = group
 		w.elite_last = true
 		w.elite_when_left = -1
@@ -87,15 +87,32 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 
 	return out
 
 
-## 칸의 적장 모두 (대장들 + 중장들): 다음 칸 미리 읽기 (FoeHuntAhead).
-static func foes(rung: Dictionary) -> Array[EnemyData]:
+## 칸의 중장 자료들 (칸에는 경로로 적혀 있다: 쓸 때만 읽는다. 시험·촬영이 자료를 바로 넣어도 된다).
+static func mids(rung: Dictionary) -> Array[EnemyData]:
 	var out: Array[EnemyData] = []
-	for id in rung.get("bosses", []):
-		var st := theme(id)
-		if st and st.boss:
-			out.append(st.boss)
-	for m: EnemyData in rung.get("mids", []):
-		out.append(m)
+	for m: Variant in rung.get("mids", []):
+		var e := (load(m) if m is String else m) as EnemyData
+		if e:
+			out.append(e)
+	return out
+
+
+## 그 전장의 대장 자료 (전장을 통째로 읽지 않는다).
+static func boss(stage_id: StringName) -> EnemyData:
+	var p := FoeHuntIndex.get_default().boss_path(stage_id)
+	return load(p) as EnemyData if p != "" else null
+
+
+## 칸을 열 때 읽을 것: 주인 전장 + 같이 오는 대장 + 중장 (뒤에서 미리 읽기, FoeHuntAhead).
+static func files(rung: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rung.is_empty():
+		return out
+	out.append("res://data/stages/%s.tres" % rung["host"])
+	for id: StringName in rung.get("bosses", []):
+		out.append(FoeHuntIndex.get_default().boss_path(id))
+	for m: Variant in rung.get("mids", []):
+		out.append(m if m is String else (m as EnemyData).resource_path)
 	return out
 
 
@@ -105,12 +122,11 @@ static func guests(rung: Dictionary) -> Array[EnemyData]:
 	var out: Array[EnemyData] = []
 	var ids: Array = rung.get("bosses", [])
 	for k in range(1, ids.size()):
-		var st := theme(ids[k])
-		if st and st.boss:
-			out.append(st.boss)
+		var b := boss(ids[k])
+		if b:
+			out.append(b)
 	if not ids.is_empty():
-		for m: EnemyData in rung.get("mids", []):
-			out.append(m)
+		out.append_array(mids(rung))
 	return out
 
 
@@ -130,9 +146,9 @@ static func on_field(st: StageTheme, field: StageTheme, own: PackedStringArray =
 static func names(rung: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	for id: StringName in rung.get("bosses", []):
-		out.append(leader(theme(id)))
-	for e: EnemyData in rung.get("mids", []):
-		out.append(tail(e.display_name))
+		out.append(tail(FoeHuntIndex.get_default().boss_name(id)))
+	for m: Variant in rung.get("mids", []):
+		out.append(tail(FoeHuntIndex.get_default().mid_name(m) if m is String else (m as EnemyData).display_name))
 	return out
 
 

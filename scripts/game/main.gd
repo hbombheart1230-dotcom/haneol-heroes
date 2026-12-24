@@ -153,16 +153,17 @@ func _apply_difficulty() -> void:
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.
 func begin_run() -> void:
 	_apply_difficulty()
-	StageApply.stage(self, FoeHunt.stage_for(stage_by_id(run_stage_id())))
+	var here := FoeHunt.stage_for(stage_by_id(run_stage_id()))  # 사냥이면 이 칸의 적장만 남긴 사본: 예열·그림 읽기도 그것만
+	StageApply.stage(self, here)
 	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
 	if hud:
 		hud.look_line = ""
 	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, run_stage_id())  # 불려 올 영웅 (첫 부르기 멈칫)
-	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()), summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
+	FxWarmup.run(self, player.hero if player else null, here, summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	EnemySprite3D.warm_hero(summon_warm[0] if not summon_warm.is_empty() and not FxWarmup.skip.has("extra") else null)  # 3D 몸도 (warm_rigs가 리그를)
-	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
+	SheetPreload.stage(here)  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
 	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
-	ShadowMirror.warm(player.hero if player else null, stage_by_id(run_stage_id()))  # 영웅 그림자 사본 (명량 그림자 중간) 구운 동작
+	ShadowMirror.warm(player.hero if player else null, here)  # 영웅 그림자 사본 (명량 그림자 중간) 구운 동작
 	EnemySprite3D.warm_rigs(self)  # 3D 우두머리 첫 그리기를 판 시작에 (등장 끊김 12-08)
 	_begin_build()
 	levels.begin()

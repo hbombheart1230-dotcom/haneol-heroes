@@ -11,7 +11,22 @@ const AllCards := preload("res://tools/sim/all_cards.gd")
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	SurvivalSpawn.last = null
+	if st.survival and OS.get_environment("HH_SURV_CAPS") != "":  # 변형 재기: 상한 표 (_ 로 나눔) · 체력 오름
+		st.survival.early_cap = PackedFloat32Array(Array(OS.get_environment("HH_SURV_CAPS").split("_")).map(func(x: String) -> float: return float(x)))
+		st.survival.cap_holds = true
+	if st.survival and OS.get_environment("HH_SURV_EDGE") != "":  # 등장 자리 "min_max_흩어짐" · 들어올 때 빠르기
+		var ed := OS.get_environment("HH_SURV_EDGE").split("_")
+		st.survival.edge_min = float(ed[0])
+		st.survival.edge_max = float(ed[1])
+		st.survival.pack_spread = float(ed[2])
+	if st.survival and OS.get_environment("HH_SURV_RUSH") != "":
+		st.survival.rush_in = float(OS.get_environment("HH_SURV_RUSH"))
+	if st.survival and OS.get_environment("HH_SURV_XP") != "":  # 바퀴마다 경험 몫 (_ 로 나눔)
+		st.survival.xp_by_round = PackedFloat32Array(Array(OS.get_environment("HH_SURV_XP").split("_")).map(func(x: String) -> float: return float(x)))
+	if st.survival and OS.get_environment("HH_SURV_HP") != "":
+		st.survival.hp_growth = float(OS.get_environment("HH_SURV_HP"))
 	var probe := SurvProbe.new()
+	probe.immortal = OS.get_environment("HH_SURV_IMMORTAL") == "1"
 	root.add_child(probe)
 	if OS.get_environment("HH_AP_ALLCARDS") == "1" and root.get_node_or_null("AllCards") == null:
 		var ac := AllCards.new()
@@ -29,6 +44,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		probe.level_at_time(360.0), probe.level_at_time(480.0), probe.filler, rk + 1,
 		sd.hp_start * pow(sd.hp_growth, rk) if sd else 0.0, sd.damage_start * pow(sd.damage_growth, rk) if sd else 0.0, pow(sd.speed_growth, rk) if sd else 0.0,
 		int(r.get("healed", 0)), int(r.get("max_hp", 0)), q.cards_done_at if q else -1.0])
+	for line in probe.round_lines(tag):
+		print(line)
 	print("[vs-surv-lv] %s: %s" % [tag, ",".join(Array(probe.level_at).map(func(x: float) -> String: return "%.0f" % x))])
 	print("[vs-surv-diag] %s: aim_miss %d/%d near_dist %.0f crowded %.3f seen %d %d %d" % [tag, probe.aim_miss, probe.near_ticks,
 		probe.dist_sum / maxi(probe.dist_n, 1), float(probe.crowded) / maxi(probe.ticks, 1), probe.seen_at(0.25), probe.seen_at(0.5), probe.seen_at(0.75)])
