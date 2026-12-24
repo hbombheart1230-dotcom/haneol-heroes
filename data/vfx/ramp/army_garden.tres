@@ -6,7 +6,7 @@
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
-colors = PackedColorArray(0.03, 0.04, 0.02, 1, 0.255, 0.51, 0.136, 1, 0.255, 0.51, 0.136, 1, 0.585, 0.975, 0.325, 1, 0.8, 0.94, 0.6, 1, 0.98, 1, 0.92, 1)
+colors = PackedColorArray(0.03, 0.04, 0.02, 1, 0.15, 0.3, 0.08, 1, 0.15, 0.3, 0.08, 1, 0.45, 0.75, 0.25, 1, 0.8, 0.94, 0.6, 1, 0.98, 1, 0.92, 1)
 
 [sub_resource type="Gradient" id="deep"]
 offsets = PackedFloat32Array(0, 0.08, 0.3, 0.6, 0.85, 1)
