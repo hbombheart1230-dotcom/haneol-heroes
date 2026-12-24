@@ -190,6 +190,7 @@ static func load_settings(path: String = "") -> void:
 	var got := SafeConfig.read(path)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
+	var kept := UnsavedProgress.take() if save_blocked and path == settings_path else {}  # 못 읽은 실행에서 그사이 이긴 것 (파일 값에 덮이기 전에)
 	save_blocked = last_load == SafeConfig.Loaded.IO_ERROR  # 못 읽은 진행을 기본값으로 덮어쓰지 않게 이번 실행은 저장 안 함
 	if last_load == SafeConfig.Loaded.CORRUPT or last_load == SafeConfig.Loaded.IO_ERROR:
 		full_unlocked = PurchaseStore.load_state(path, null, full_unlocked)  # 진행은 새로 시작해도 구매는 따로 읽는다
@@ -210,7 +211,7 @@ static func load_settings(path: String = "") -> void:
 	vocals_enabled = bool(cfg.get_value("sound", "vocals", true))
 	story_enabled = bool(cfg.get_value("game", "story_enabled", story_enabled))
 	difficulty_id = StringName(str(cfg.get_value("game", "difficulty_id", String(difficulty_id))))
-	show_stats = bool(cfg.get_value("display", "dev_stats", false))
+	show_stats = dev_stats(bool(cfg.get_value("display", "dev_stats", false)))
 	enemy_hp_bars = bool(cfg.get_value("display", "enemy_hp_bars", enemy_hp_bars))
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
@@ -244,6 +245,14 @@ static func load_settings(path: String = "") -> void:
 	Loc.apply(language if language != "" else Loc.KO)
 	full_unlocked = PurchaseStore.load_state(path, cfg, full_unlocked)  # 구매는 따로 (옛 [store] full_unlocked는 거기서 옮긴다)
 	fake_store = bool(cfg.get_value("store", "fake_store", false))
+	if not kept.is_empty():
+		UnsavedProgress.merge(kept)
+		save_settings(path)
+
+
+## 개발 수치는 시험판에서만: 시험판에서 켜 둔 저장을 출시 판이 읽어도 꺼진다 (설정 줄도 없다, SettingsScreen.rows_for).
+static func dev_stats(saved: bool, debug: bool = OS.is_debug_build()) -> bool:
+	return saved and debug
 
 
 static func tutorial_seen(hero: StringName) -> bool:

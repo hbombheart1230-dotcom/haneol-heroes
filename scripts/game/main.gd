@@ -108,6 +108,8 @@ func _ready() -> void:
 	var saved := hero_by_id(GameSettings.hero_id)
 	if player and saved and saved != player.hero:
 		player.change_hero(saved)
+	if run_config and run_config.stage == null and not stages.is_empty():
+		run_config.stage = StageShelf.first(self, RunPick.card_by_id(self, RunPick.run_stage_id(self)), not flow.ready_to_run())
 	_apply_difficulty()  # 저장된 영웅으로 바꾼 뒤: 난이도 열림은 영웅마다 (DifficultyUnlock)
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times

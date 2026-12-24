@@ -82,7 +82,7 @@ func test_stage_change_releases_previous_stage_sheets() -> void:
 	assert_bool(waegun._loaded.is_empty()).is_false()
 	SheetPreload.stage(manchuria)
 	assert_bool(waegun._loaded.is_empty()).is_true()
-	for s: SpriteSheetSet in SheetPreload.collect(manchuria):
+	for s: SpriteSheetSet in SheetPreload.collect(manchuria, true):  # 구운 그림을 안 쓰는 3D 적은 빼고 (12-24, test_memory_diet)
 		assert_int(s._loaded.size()).is_equal(s.texture_paths.size())
 	SheetPreload.stage(null)  # 다른 시험에 남기지 않게
 

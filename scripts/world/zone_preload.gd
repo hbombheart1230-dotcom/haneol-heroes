@@ -40,6 +40,15 @@ func keep(path: String) -> Resource:
 	return _held[path]
 
 
+## 이 미리 읽기가 사라질 때 (판이 끝남): 부탁만 하고 받지 않은 것을 받아서 놓는다. 안 받으면 엔진이 쥐고 있어, 구역을 다 안 넘기고
+## 나온 전장마다 배 그림 한 장(18MB)이 앱을 끌 때까지 쌓였다 (12-24).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for path: String in _held:
+			if _held[path] == null and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				ResourceLoader.load_threaded_get(path)
+
+
 func pending() -> Array:
 	return _held.keys()
 

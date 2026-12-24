@@ -59,6 +59,9 @@ func finish() -> void:
 	if not visible:
 		return
 	hide()
+	for s in data.slides:  # 다 본 그림은 놓는다 (한 이야기 22MB, 12-24)
+		if s:
+			s.drop()
 	finished.emit()
 
 

@@ -10,7 +10,9 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"dash_sense", &"charge_start", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
+const ALL_ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"dash_sense", &"charge_start", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
+## 이 판에 보이는 줄: 출시 판에는 "개발 수치"가 없다 (12-24).
+static var ROWS: Array[StringName] = rows_for(OS.is_debug_build())
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
 	&"skill_button": "기술 단추", &"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
 const ROW_STEP := 68.0  # 줄 14개가 720×1280 안에 (72면 넘침)
@@ -44,6 +46,10 @@ var credits: CreditsScreen
 var tests: TestSettingsScreen
 ## "기록 보내기" 단추 글 (못 보내면 다음에 열 때까지 까닭을 보인다).
 var _share_text := FrameLogShare.LABEL
+
+
+static func rows_for(debug: bool) -> Array[StringName]:
+	return ALL_ROWS.filter(func(row: StringName) -> bool: return debug or row != &"stats")
 
 
 func _ready() -> void:
