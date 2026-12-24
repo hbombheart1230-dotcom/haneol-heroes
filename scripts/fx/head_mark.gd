@@ -6,7 +6,7 @@ extends Node2D
 ## 마디는 처음 쓸 때 하나 만들고, 보일 것이 없으면 스스로 사라진다.
 
 ## 앞선 것이 이긴다. WET·SLOW는 자리만 (HeadMarkData에 그림이 없으면 안 뜬다).
-enum Kind { PAIR, HURT_MORE, BUGS, CUTS, WET, SLOW }
+enum Kind { PICK, PAIR, HURT_MORE, BUGS, CUTS, WET, SLOW }
 
 const NAME := &"HeadMark"
 ## 방패 그림에 가는 금 (그림 몫, 위 → 아래).
@@ -25,8 +25,12 @@ var _ms := -1
 
 
 static func eligible(e: Enemy) -> bool:
+	return shown(e) and big(e.data)
+
+
+static func shown(e: Enemy) -> bool:
 	return e != null and is_instance_valid(e) and e.data != null and e.is_inside_tree() and e.health != null and not e.health.is_dead() \
-			and not GameTime.clock.is_valid() and big(e.data)
+			and not GameTime.clock.is_valid()
 
 
 ## 정예·중장·중간 우두머리·대장 (졸병 아님).
@@ -62,7 +66,7 @@ static func cuts(e: Enemy, rule: BranchRuleCut) -> bool:
 
 
 static func _add_mark(e: Enemy, kind: Kind, till: float) -> bool:
-	if not eligible(e) or art(kind) == null:
+	if not (eligible(e) or (kind == Kind.PICK and shown(e))) or art(kind) == null:  # 찍어 고름은 졸병에게도
 		return false
 	var m := of(e)
 	if m == null:
@@ -85,7 +89,7 @@ static func art(kind: Kind) -> Texture2D:
 			return d.bug_tex
 		Kind.CUTS:
 			return d.cut_tex
-		Kind.PAIR:
+		Kind.PAIR, Kind.PICK:
 			return d.pair_tex
 		Kind.WET:
 			return d.wet_tex
@@ -121,7 +125,7 @@ func _process(_delta: float) -> void:
 		_pop = HeadMarkData.get_default().pop_time
 		queue_redraw()
 	var shield := GuardIcon.of(_e)
-	var hide_it := k < 0 or EnemyLeap.is_hidden(_e) or (shield != null and shield.visible)
+	var hide_it := k < 0 or EnemyLeap.is_hidden(_e) or (shield != null and shield.visible and k != Kind.PICK)  # 찍어 고름은 방패 옆에
 	_a = move_toward(_a, 0.0 if hide_it else 1.0, dt / maxf(g.fade_time, 0.01))
 	if k < 0:
 		_a = maxf(_a, 0.0)
@@ -155,7 +159,7 @@ func _place(g: GuardIconData) -> void:
 	var zoom := ct.get_scale().y
 	off = GuardIcon.hud_nudge(off, GuardIcon.head_top(_e, g), GuardIcon.half_width(_e, g), (ct * (_e.global_position + off)).y - g.size_px * 0.5 * zoom,
 		vp.get_visible_rect().size.y if vp else 0.0, zoom, g)
-	if BufferMark.of(_e) and BufferMark.of(_e).visible:
+	if (BufferMark.of(_e) and BufferMark.of(_e).visible) or (GuardIcon.of(_e) and GuardIcon.of(_e).visible):
 		off.x += g.size_px * 1.15
 	var s := 1.0 + (d.pop_scale - 1.0) * _pop / maxf(d.pop_time, 0.01)
 	var wave := sin(_t * TAU * d.beat_hz)
@@ -188,6 +192,11 @@ func _draw() -> void:
 				var at := Vector2(side * px * 0.2, 0)
 				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.ink, 1.45)
 				b.stroke(at, Vector2(px * 0.95, px * 0.3), -PI * 0.5 + side * 0.42, d.pair_color)
+		Kind.PICK:  # 아래로 모이는 두 획: 이 적
+			for side: float in [-1.0, 1.0]:
+				var at := Vector2(side * px * 0.24, 0)
+				b.stroke(at, Vector2(px * 0.8, px * 0.32), PI * 0.5 + side * 0.75, d.ink, 1.5)
+				b.stroke(at, Vector2(px * 0.8, px * 0.32), PI * 0.5 + side * 0.75, d.pick_color)
 		_:
 			b.stroke(Vector2.ZERO, Vector2(px, px) * (1.15 if _kind == Kind.BUGS else 1.0), 0.0, Color.WHITE)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array(range(b.pts.size())), b.pts, b.cols, b.uvs,

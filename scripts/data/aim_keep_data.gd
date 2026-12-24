@@ -44,6 +44,16 @@ const PATH := "res://data/feel/aim_keep.tres"
 ## 이 거리(px)보다 멀면 놓는다 (화면을 모를 때의 끝).
 @export var keep_px: float = 1100.0
 
+@export_group("적을 찍어 고르기 (28, TapTarget)")
+## 찍은 자리에서 적의 몸까지 이만큼(손가락 px, 11px = 1mm) 안이면 닿은 것 (0 = 고르기 없음).
+@export var tap_pad_px: float = 65.0
+## 앞 탭 자리에서 이만큼 넘게 옮겨 찍어야 고르기.
+@export var tap_move_px: float = 120.0
+## 바로 앞 말고도 이만큼(초) 안의 탭·손 뗀 자리는 모두 앞 자리로 센다 (두 엄지로 번갈아 두드리기).
+@export var tap_recent_sec: float = 1.5
+## 고른 적 머리 위 표시(초).
+@export var tap_mark_sec: float = 0.4
+
 @export_group("보이는 적이 없을 때")
 ## 앞으로 던진 글자가 날아가는 몫 가운데 이만큼 지나면 먹으로 흐려진다 (판정도 그때 끝, 0~1).
 @export var air_fade_from: float = 0.45
