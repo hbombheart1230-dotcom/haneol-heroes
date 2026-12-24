@@ -37,6 +37,8 @@ var stagger_y := 0.62  # 화면 높이 비율 (12-17: 필살 셈·안내는 위 
 ## 필살 범위 밖으로 피함 (12-17 사용자 '내닫기로 뛰쳐나가면 살려는 드릴게'): 작은 먹빛 '피했다' — 금빛은 기꺾 전용.
 var done_dodge := false
 var stagger_px := 44
+## 첫 줄만 금빛 (PilsalTell '꺾어라!' — 금빛 = 기꺾으로 이어지는 것).
+var gold_first := false
 
 
 static func show_for(b: Enemy, seconds: float, text: String) -> void:
@@ -87,7 +89,7 @@ static func dodged(b: Enemy) -> void:
 
 
 ## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
-static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.62) -> void:
+static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.62, gold: bool = false) -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree() or text == "":
 		return
 	var v := _make(b, 0.0, "")
@@ -95,6 +97,7 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	_word = weakref(v)
 	v.stagger_px = px
 	v.stagger_y = y
+	v.gold_first = gold
 	v._done = secs
 	v._cam_left = true  # 당김 없음
 
@@ -260,7 +263,7 @@ func _draw() -> void:
 		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
 		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * (1.8 + 1.15 * (lines.size() - 1))), Color(0.02, 0.02, 0.04, 0.8 * sa))
 		for i in lines.size():
-			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
+			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.GOLD if gold_first and i == 0 else UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)

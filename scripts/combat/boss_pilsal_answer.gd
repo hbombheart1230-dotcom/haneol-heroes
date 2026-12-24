@@ -65,9 +65,12 @@ static func start(e: Enemy, label: String) -> float:
 		e.set_meta(TARGETS, list)
 		e.set_meta(UNTIL, EnemyAttack.now_sec() + d.small_time)
 		PilsalRange.start(e, true)
-		BigBeatCueView.shout(e, label)
+		PilsalTell.small(e)  # 어두워지지 않고 이름 없이 '피하라!'만 (12-24)
 		return d.small_time
-	return PilsalAnswerStart.begin(e, d, sp, label)  # 답 종류마다 세우기
+	var secs := PilsalAnswerStart.begin(e, d, sp, label)  # 답 종류마다 세우기
+	if unjudged(e):
+		PilsalTell.big(e)  # 시작부터 어두워짐 + 몸 금빛 테 + '꺾어라!' (12-24)
+	return secs
 
 
 ## 이번 필살이 큰 것인가 (COUNT = 이번이 몇 번째, BossBigBeat._arm이 먼저 셈).
@@ -120,8 +123,8 @@ static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> voi
 		parts.append(Loc.t(d.hint))
 	if d.count_text != "" and n > 0:
 		parts.append(Loc.t(d.count_text) % n)
-	if not parts.is_empty() and secs > 0.0:
-		BigBeatCueView.stagger(e, "\n".join(parts), secs, d.hint_px, 0.2)
+	if secs > 0.0:
+		PilsalTell.word(e, parts, secs if not parts.is_empty() else minf(secs, PilsalTell.DATA.word_secs), d.hint_px)  # 첫 줄은 늘 금빛 '꺾어라!' (할 일 글이 다 나온 셋째 큰 것도)
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.
@@ -359,6 +362,7 @@ static func clear(e: Enemy) -> void:
 	e.remove_meta(UNTIL)
 	e.remove_meta(MUST_HIT)
 	e.remove_meta(SURE)
+	PilsalTell.clear(e)
 	if not e.has_meta(PilsalLateBlow.LATE):  # 늦은 타가 굳힌 범위를 쓰는 중
 		PilsalRange.clear(e)
 	PilsalReflectAnswer.clear(e)
