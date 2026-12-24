@@ -330,7 +330,7 @@ msgstr "Raise the Flag!"
 
 #: data/enemies/myeongnyang_kurushima.tres:display_name
 msgid "왜 수군 선봉장 · 구루시마 미치후사"
-msgstr "Wa Navy Vanguard · Kurushima Michifusa"
+msgstr "Wae Navy Vanguard · Kurushima Michifusa"
 
 #: data/enemies/myeong_ashigaru.tres:display_name
 msgid "왜군 창병"
@@ -342,7 +342,7 @@ msgstr "Wae Black Assassin"
 
 #: data/enemies/myeong_inferno.tres:display_name
 msgid "왜 수군 대장 · 도도 다카토라"
-msgstr "Wa Navy Commander · Todo Takatora"
+msgstr "Wae Navy Commander · Todo Takatora"
 
 #: data/enemies/myeong_ronin.tres:display_name
 msgid "왜군 삿갓 낭인 · 니시무라 한베에"
@@ -398,11 +398,11 @@ msgstr "Path Blocked!"
 
 #: data/enemies/noryang_shimazu.tres:display_name
 msgid "왜 수군 총대장 · 시마즈 요시히로"
-msgstr "Wa Navy Supreme Commander · Shimazu Yoshihiro"
+msgstr "Wae Navy Supreme Commander · Shimazu Yoshihiro"
 
 #: data/enemies/silla_archer.tres:display_name
 msgid "왜 궁대장 · 사쓰오"
-msgstr "Wa Archer Captain · Satsuo"
+msgstr "Wae Archer Captain · Satsuo"
 
 #: data/enemies/silla_boss_shield.tres:display_name
 msgid "큰 나무 방패"
@@ -410,7 +410,7 @@ msgstr "Great Wooden Shield"
 
 #: data/enemies/silla_call_archer.tres:display_name
 msgid "왜 궁수"
-msgstr "Wa Archer"
+msgstr "Wae Archer"
 
 #: data/enemies/silla_relief_chief.tres:seal_label
 msgid "물러서라!"
@@ -426,11 +426,11 @@ msgstr "Hold the Line!"
 
 #: data/enemies/silla_relief_chief.tres:display_name
 msgid "왜군 총대장 · 오시와케"
-msgstr "Wa Supreme General · Oshiwake"
+msgstr "Wae Supreme General · Oshiwake"
 
 #: data/enemies/silla_shaman.tres:display_name
 msgid "왜 무당 · 가무나기"
-msgstr "Wa Shaman · Kamunagi"
+msgstr "Wae Shaman · Kamunagi"
 
 #: data/enemies/silla_shieldman.tres:display_name
 msgid "왜군 방패병"
@@ -438,7 +438,7 @@ msgstr "Wae Shieldman"
 
 #: data/enemies/silla_spear.tres:display_name
 msgid "왜 창대장 · 사키노 스쿠네"
-msgstr "Wa Spear Captain · Saki no Sukune"
+msgstr "Wae Spear Captain · Saki no Sukune"
 
 #: data/enemies/silla_wood_shield.tres:
 msgid "허접"
@@ -510,7 +510,7 @@ msgstr "All-Out Attack!"
 
 #: data/enemies/waegun_commander.tres:display_name
 msgid "왜 수군 대장 · 와키자카 야스하루"
-msgstr "Wa Navy Commander · Wakisaka Yasuharu"
+msgstr "Wae Navy Commander · Wakisaka Yasuharu"
 
 #: data/enemies/waegun_drummer.tres:display_name
 msgid "왜군 북잡이 · 와키자카 사헤에"
@@ -1134,15 +1134,15 @@ msgstr "Ink Field Mouse"
 
 #: data/enemies/silla_wae_soldier.tres:display_name
 msgid "왜 졸병"
-msgstr "Wa Soldier"
+msgstr "Wae Soldier"
 
 #: data/enemies/silla_wae_veteran.tres:display_name
 msgid "왜병 고참"
-msgstr "Wa Veteran"
+msgstr "Wae Veteran"
 
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 중장"
-msgstr "Wa Heavy"
+msgstr "Wae Heavy"
 
 #: data/enemies/yodong_sapper.tres:display_name
 msgid "후연 땅굴 공병"
@@ -1150,7 +1150,7 @@ msgstr "Yan Sapper"
 
 #: data/enemies/silla_wae_jumper.tres:display_name
 msgid "왜 뛰어드는 졸병"
-msgstr "Wa Leaper"
+msgstr "Wae Leaper"
 
 #: data/enemies/yodong_bowman.tres:display_name
 msgid "후연 궁수"
@@ -1166,7 +1166,7 @@ msgstr "Yan Rider"
 
 #: data/enemies/silla_elite_captain.tres:display_name
 msgid "왜 정예병 · 이와와케"
-msgstr "Wa Elite · Iwawake"
+msgstr "Wae Elite · Iwawake"
 
 #: data/enemies/tsushima_elite_captain.tres:display_name
 msgid "왜구 정예병 · 사스 겐조"
@@ -1198,27 +1198,27 @@ msgstr "Jurchen Clan Chief · Adarangga"
 
 #: data/enemies/my_raid_warrior.tres:display_name
 msgid "왜 수군 돌격 무사 · 간 마타시로"
-msgstr "Wa Navy Raider · Kan Matashiro"
+msgstr "Wae Navy Raider · Kan Matashiro"
 
 #: data/enemies/my_gun_leader.tres:display_name
 msgid "왜 수군 조총 조장 · 도도 마고하치로"
-msgstr "Wa Navy Musket Sergeant · Todo Magohachiro"
+msgstr "Wae Navy Musket Sergeant · Todo Magohachiro"
 
 #: data/enemies/hs_drum_signal.tres:display_name
 msgid "왜 수군 북 신호수"
-msgstr "Wa Navy Drum Signaller"
+msgstr "Wae Navy Drum Signaller"
 
 #: data/enemies/my_vice_admiral.tres:display_name
 msgid "왜 수군 부장 · 가토 요시아키"
-msgstr "Wa Navy Vice Commander · Kato Yoshiaki"
+msgstr "Wae Navy Vice Commander · Kato Yoshiaki"
 
 #: data/enemies/ny_drum_signal.tres:display_name
 msgid "왜 수군 북 신호수 · 마치다 히사마사"
-msgstr "Wa Navy Drum Signaller · Machida Hisamasa"
+msgstr "Wae Navy Drum Signaller · Machida Hisamasa"
 
 #: data/enemies/ny_fire_warrior.tres:display_name
 msgid "왜 수군 화공병 · 데라자와 마사나리"
-msgstr "Wa Navy Fire Raider · Terazawa Masanari"
+msgstr "Wae Navy Fire Raider · Terazawa Masanari"
 
 #: data/enemies/ny_twin_blade.tres:display_name
 msgid "왜군 쌍칼 조장 · 다카하시 무네마스"
@@ -1226,7 +1226,7 @@ msgstr "Wae Twin-Blade Leader · Takahashi Munemasu"
 
 #: data/enemies/ny_flagship_captain.tres:display_name
 msgid "왜 수군 기함 대장 · 다치바나 무네시게"
-msgstr "Wa Flagship Captain · Tachibana Muneshige"
+msgstr "Wae Flagship Captain · Tachibana Muneshige"
 
 #: data/enemies/cc2_bamboo_mantis.tres:display_name
 msgid "대숲 검객 · 댓잎"
@@ -1310,7 +1310,7 @@ msgstr "Ink Beast Under the Vines"
 
 #: data/stages/guests/yodong_402.tres:name_override
 msgid "객귀 왜 수군 부장"
-msgstr "Wandering Wa Navy Vice Commander"
+msgstr "Wandering Wae Navy Vice Commander"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "칼바람 쓸기"

@@ -768,7 +768,7 @@ msgstr "▶ Next Hero"
 
 #: scripts/ui/stage_select.gd:256
 msgid "내 전장"
-msgstr "My Battlefield"
+msgstr "My Battlefields"
 
 #: scripts/ui/stage_select.gd:256
 msgid "영웅 고르기"
