@@ -48,7 +48,7 @@ func _run() -> void:
 	for at: Vector2 in spots:
 		var first := "waegun_elite"
 		if mode == "giant":
-			first = OS.get_environment("HH_GIANT") if OS.has_environment("HH_GIANT") else "tsushima_pirate_chief"
+			first = OS.get_environment("HH_GIANT") if OS.has_environment("HH_GIANT") else "cc_frog"
 		var d := load("res://data/enemies/%s.tres" % (first if foes.is_empty() else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		var e := sp.spawn_at(d, spot + at)
