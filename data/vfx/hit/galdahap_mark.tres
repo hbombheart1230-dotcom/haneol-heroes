@@ -28,5 +28,6 @@ chips = true
 chip_dark = Color(0.66, 0.7, 0.74, 1)
 chip_light = Color(1, 1, 1, 1)
 chip_long = 1.15
-peak = 0.95
 cool = 0.12
+peak = 1.05
+fill = 0.5

@@ -101,7 +101,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 			return BladeCutFx.cone(f.fx, cut, e.global_position, e.attack.aim_dir, a.radius, a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
 	if h == null or f == null or f.fx == null:
 		return false
-	if h is ElementStrokeData:  # 무기가 지나간 길 한 획 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
+	if h is BladeCutData:  # 무기가 지나간 길 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
+		return BladeCutFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir, a.radius, a.angle_degrees,
+			float(a.sweep_side) if a.sweep_side != 0 else 1.0) != null
+	if h is ElementStrokeData:
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
@@ -202,7 +205,7 @@ func _ready() -> void:
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool})
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"gold": p.core, "deep": p.body})
-		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols)
+		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill}))
 		move_child(_light, _shade.get_index() + 1 if _shade else 0)  # 그늘 → 빛 → 봉우리 → 막·줄기·조각
 		move_child(_peak, _light.get_index() + 1)
 	if d.shots > 0:

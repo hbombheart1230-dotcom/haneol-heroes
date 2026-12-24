@@ -20,4 +20,5 @@ chip_long = 1.5
 chip_size = 0.2
 thick = 0.17
 rise = 0.42
-peak = 0.75
+peak = 0.85
+fill = 0.4
