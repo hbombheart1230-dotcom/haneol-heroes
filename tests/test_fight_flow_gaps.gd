@@ -11,6 +11,8 @@ var now := 100.0
 
 
 class FakeState extends RefCounted:
+	signal ended(result: int)
+
 	func is_playing() -> bool:
 		return true
 
@@ -20,6 +22,9 @@ class FakeMain extends Node:
 	var spawner: EnemySpawner
 	var run_config: RunConfig
 	var progress: RunProgress
+	var seal_choice: SealChoice
+	var settings: SettingsScreen
+	var breakables: BreakableField
 	var state := FakeState.new()
 
 	func is_choosing() -> bool:
