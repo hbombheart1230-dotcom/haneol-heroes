@@ -1637,3 +1637,21 @@ msgstr "First %d open"
 
 msgid "사냥 끝"
 msgstr "Hunt over"
+
+msgid "산 것을 찾는 중입니다…"
+msgstr "Looking for your purchase…"
+
+msgid "되찾았습니다. 전체판이 열려 있습니다"
+msgstr "Restored. The full version is unlocked"
+
+msgid "이 계정에는 산 것이 없습니다"
+msgstr "This account has no purchase to restore"
+
+msgid "Play에 닿지 못했습니다. 다시 눌러 주세요"
+msgstr "Couldn't reach Google Play. Please tap again"
+
+msgid "구매가 끝나지 않았습니다"
+msgstr "The purchase wasn't completed"
+
+msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
+msgstr "Can't buy right now. Check that this app came from Google Play"
