@@ -48,6 +48,38 @@ func test_gold_only_touches_the_outline_and_gives_it_back() -> void:
 	assert_float(float(m.get_shader_parameter(&"ink_outline_alpha"))).is_equal_approx(0.9, 0.001)
 
 
+## 연달아 두 번 걸어도 (앞 빛이 꺼지는 중 · 지워지기를 기다리는 중) 원래 먹 테두리를 잃지 않는다 (통합 검토 12-24).
+func test_gold_twice_in_a_row_still_gives_the_ink_outline_back() -> void:
+	var b := _open(load("res://data/enemies/noryang_shimazu.tres"), false, false)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/enemy_live.gdshader")
+	m.set_shader_parameter(&"ink_outline_px", 3.0)
+	m.set_shader_parameter(&"ink_outline_color", Color(0.07, 0.06, 0.07))
+	b.sprite.material = m
+	var g := PilsalBodyGold.make(b)
+	PilsalBodyGold.paint(m, g._was, g.d, 1.0, 1.0, 0.0)
+	g._won = true
+	g._phase = 3.0
+	g._end = 0.2
+	assert_object(PilsalBodyGold.make(b)).is_same(g)  # 꺼지는 중: 같은 노드로 처음부터
+	assert_bool(g._won).is_false()
+	assert_float(g._phase).is_equal(0.0)
+	assert_float(g._end).is_equal(-1.0)
+	assert_float(float(g._was[&"ink_outline_px"])).is_equal_approx(3.0, 0.001)
+	g.queue_free()  # 지워지기를 기다리는 중에 다음 필살
+	var g2 := PilsalBodyGold.make(b)
+	assert_object(g2).is_not_same(g)
+	assert_float(float(g2._was[&"ink_outline_px"])).is_equal_approx(3.0, 0.001)  # 금빛 값이 아니라 원래 값
+	PilsalBodyGold.paint(m, g2._was, g2.d, 1.0, 1.0, 0.0)
+	await get_tree().process_frame  # 앞 노드가 지워져도 새 빛은 그대로
+	assert_object(MetaRef.live(b, PilsalBodyGold.META)).is_same(g2)
+	assert_float(float(m.get_shader_parameter(&"ink_outline_px"))).is_equal_approx(g2.d.line_px, 0.001)
+	g2.free()
+	assert_float(float(m.get_shader_parameter(&"ink_outline_px"))).is_equal_approx(3.0, 0.001)
+	assert_bool((m.get_shader_parameter(&"ink_outline_color") as Color).is_equal_approx(Color(0.07, 0.06, 0.07))).is_true()
+	_drop()
+
+
 func test_every_boss_marks_only_the_breakable_pilsal() -> void:
 	var bad := PackedStringArray()
 	var bigs := 0
