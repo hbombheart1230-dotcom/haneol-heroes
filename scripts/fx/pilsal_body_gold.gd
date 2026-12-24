@@ -25,10 +25,15 @@ static func make(e: Enemy) -> PilsalBodyGold:
 	if GameTime.clock.is_valid() or e == null or not e.is_inside_tree():
 		return null
 	var g := MetaRef.live(e, META) as PilsalBodyGold
-	if g:  # 앞 필살 빛이 꺼지는 중: 새로
+	if g and not g.is_queued_for_deletion():  # 앞 필살 빛이 꺼지는 중: 같은 노드로 처음부터 (원래 값은 처음 저장한 것 그대로)
 		g._t = 0.0
+		g._phase = 0.0
 		g._end = -1.0
+		g._won = false
 		return g
+	if g:  # 지워지기를 기다리는 앞 노드: 금빛이 남은 값을 '원래 값'으로 읽지 않게 먼저 되돌린다
+		g._restore()
+		e.remove_meta(META)
 	g = PilsalBodyGold.new()
 	g.boss = e
 	g.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -121,9 +126,16 @@ func _scatter() -> void:
 		fb.vfx_stroke(mid + dir * r * 0.8, mid + dir * r * (1.6 + 0.8 * VfxRng.f()), d.shard_px, d.break_time, d.color)
 
 
-func _exit_tree() -> void:
+## 테두리 값을 원래대로 (한 번만: 두 번째부터는 아무것도 안 한다).
+func _restore() -> void:
 	if _mat:
 		for k: StringName in _was:
 			_mat.set_shader_parameter(k, _was[k])
+	_mat = null
+	_was.clear()
+
+
+func _exit_tree() -> void:
+	_restore()
 	if is_instance_valid(boss) and boss.has_meta(META) and boss.get_meta(META) == self:
 		boss.remove_meta(META)

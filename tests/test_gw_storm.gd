@@ -1,0 +1,132 @@
+extends GdUnitTestSuite
+## 광개토 낙뢰 새 그림 (GwStorm, 27): 그물은 한 번만, 칸은 돌려 쓰고 비우며, 판정·피해·박자는 그림과 무관하다.
+
+const GW := "res://data/heroes/gwanggaeto.tres"
+
+
+func _skill() -> LightningSkill:
+	return (load(GW) as HeroData).kit.charge as LightningSkill
+
+
+func _storm() -> GwStorm:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var s := GwStorm.of(host)
+	s.set_process(false)  # 시간은 시험이 돌린다
+	return s
+
+
+func test_one_storm_per_fx_layer_and_meshes_are_shared() -> void:
+	var s := _storm()
+	assert_object(GwStorm.of(s.get_parent())).is_same(s)
+	for kind: StringName in GwStormMesh.SETS:
+		assert_object(GwStormMesh.of(kind)).is_same(GwStormMesh.of(kind))
+		assert_int(GwStormMesh.of(kind).surface_get_array_len(0)).is_greater(0)
+
+
+## 번개 갈래: 꼭대기에서 땅(0,0)까지, 끝점은 그대로이고 가운데만 꺾인다.
+func test_jag_keeps_ends_and_bends_between() -> void:
+	var a := Vector2(40, -900)
+	var p := GwStormMesh.jag(a, Vector2.ZERO, 0.1, 5)
+	assert_int(p.size()).is_equal(33)
+	assert_vector(p[0]).is_equal(a)
+	assert_vector(p[-1]).is_equal(Vector2.ZERO)
+	var off := 0.0
+	for v in p:
+		off = maxf(off, v.distance_to(Geometry2D.get_closest_point_to_segment(v, a, Vector2.ZERO)))
+	assert_float(off).is_between(20.0, 260.0)
+
+
+## 뚜렷한 줄기는 셋에 하나, 나머지는 가늘게. 여운은 늘 가늘다.
+func test_one_in_three_is_a_main_bolt() -> void:
+	var s := _storm()
+	var main := 0
+	for i in 9:
+		s.fall(Vector2(i, 0), GwStorm.FALL, false)
+	for i in 9:
+		main += int(s._bolts.data[i].a >= 1.0)
+	assert_int(main).is_equal(3)
+	s.fall(Vector2.ZERO, GwStorm.FALL, false, true)
+	assert_float(s._bolts.data[9].a).is_less(1.0)
+
+
+## 다 산 칸은 비워지고 겹이 꺼진다 (그리기 0). 짧은 시계가 돌아도 묵은 칸이 되살아나지 않는다.
+func test_layers_empty_themselves() -> void:
+	var s := _storm()
+	s.fall(Vector2.ZERO, 0.0, true)
+	s.land_big(Vector2.ZERO, 100.0)
+	s.land(Vector2.ZERO, 60.0)
+	s.arc(Vector2.ZERO, Vector2(50, 0))
+	assert_int(s._big.live()).is_equal(1)
+	assert_bool(s._stones.visible).is_true()
+	for i in 60 * 5:
+		s._process(1.0 / 60.0)
+	for l: GwStormLayer in [s._glow, s._cracks, s._big_cracks, s._crawl, s._stones, s._bolts, s._arcs, s._big, s._sparks, s._shafts, s._burst]:
+		assert_int(l.live()).is_equal(0)
+		assert_bool(l.visible).is_false()
+
+
+## 큰 기둥의 곁줄기 수·굵기는 자료에서: 셰이더에는 수 + 굵기/8로 싣는다.
+func test_big_pillar_takes_strands_and_width_from_data() -> void:
+	var s := _storm()
+	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 5, 2.0)
+	assert_float(s._big.data[0].a).is_equal_approx(5.25, 0.01)
+	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 99, 1.0)
+	assert_float(s._big.data[1].a).is_equal_approx(GwStormMesh.STRANDS + 0.125, 0.01)
+	assert_int(_skill().big_strands).is_between(1, GwStormMesh.STRANDS)
+
+
+## 칸보다 많이 놓으면 가장 오래된 칸을 다시 쓴다.
+func test_slots_wrap() -> void:
+	var s := _storm()
+	var cap := s._bolts.multimesh.instance_count
+	for i in cap + 5:
+		s.fall(Vector2(i, 0), 0.0, false)
+	assert_int(s._bolts.live()).is_equal(cap)
+
+
+## 맞기까지 틈이 짧으면 앞부분을 건너뛰어, 맞는 순간에는 늘 땅에 닿아 있다.
+func test_bolt_lands_on_the_hit() -> void:
+	var s := _storm()
+	s._now = 1.0
+	s.fall(Vector2.ZERO, 0.0, false)
+	assert_float(1.0 - s._bolts.data[0].r).is_equal_approx(GwStorm.FALL, 0.01)
+	s.fall(Vector2.ZERO, 0.5, false)
+	assert_float(s._bolts.data[1].r).is_equal_approx(1.0, 0.01)
+	var code := GwStorm.BOLT.code
+	assert_str(code).contains("fall = %s" % GwStorm.FALL)  # 셰이더와 같은 값
+
+
+## 기술 자료에서 그림만 뺀 사본: 원본은 그대로, 한 번만 복사.
+func test_quiet_copy_leaves_the_original() -> void:
+	var v := _skill().vfx_impact
+	var q := GwStorm.quiet(v)
+	assert_object(GwStorm.quiet(v)).is_same(q)
+	assert_bool(q.has_decal()).is_false()
+	assert_bool(q.has_bolt()).is_false()
+	assert_int(q.count).is_equal(0)
+	assert_bool(v.has_decal()).is_true()
+
+
+## 그림을 바꿔도 판정 값은 27 전 그대로.
+func test_skill_numbers_untouched() -> void:
+	var s := _skill()
+	assert_int(s.damage).is_equal(40)
+	assert_float(s.splash_radius).is_equal_approx(80.0, 0.001)
+	assert_int(s.max_bolts).is_equal(16)
+	assert_float(s.bolt_beat).is_equal_approx(0.065, 0.0001)
+	assert_float(s.last_radius_mult).is_equal_approx(1.5, 0.001)
+	assert_float(s.last_gap).is_equal_approx(0.1, 0.0001)
+	assert_int(s.linger_pulses).is_equal(3)
+
+
+## 그림 난수는 VfxRng만 (전역 난수를 건드리면 같은 씨앗 판이 갈린다).
+func test_no_global_random() -> void:
+	seed(5)
+	var want := randi()
+	seed(5)
+	var s := _storm()
+	s.fall(Vector2.ZERO, 0.0, true)
+	s.land_big(Vector2.ZERO, 100.0)
+	s.arc(Vector2.ZERO, Vector2(80, 0))
+	assert_int(randi()).is_equal(want)

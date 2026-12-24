@@ -170,6 +170,7 @@ func on_phase(ph: BossPhaseData) -> void:
 func summon(list: Array) -> void:
 	if not is_instance_valid(boss) or boss.health.is_dead():  # 보스 틀도 단계 부르기 (12-11, 60d6b7fa 되돌림)
 		return
+	list = FoeHuntOnly.kept(list)
 	var room := feel.max_minions - minion_count()
 	var n := mini(list.size(), maxi(room, 0))
 	var p := MetaRef.valid(spawner.target) as Node2D
@@ -284,4 +285,4 @@ static func rhythm_list(e: Enemy) -> Array:
 	if e == null or e.data == null or e.data.phases.is_empty():
 		return []
 	var ph: BossPhaseData = e.data.phases[clampi(e.phase_index - 1, 0, e.data.phases.size() - 1)]
-	return ph.summon
+	return FoeHuntOnly.kept(ph.summon)  # 적장 사냥: 부를 졸병이 없으면 외침 박자도 없이 바로 공격

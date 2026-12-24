@@ -29,10 +29,10 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_flood.tres" id="hv_oidang_flood"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_land_mud.tres" id="land_mud"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hop_thud.tres" id="hop_thud"]
+[ext_resource type="Resource" path="res://data/vfx/patch/swamp.tres" id="swamp_look"]
 [ext_resource type="Resource" path="res://data/enemies/patch/oidang_puddle.tres" id="puddle"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/oidang_giant_hop.tres" id="giant_hop"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="mud_ring"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/oidang.tres" id="fz_skill"]
 
@@ -226,6 +226,7 @@ stagger_immune = 8.0
 script = ExtResource("9_aura")
 radius = 220.0
 field_slow_mult = 0.8
+field_look = ExtResource("swamp_look")
 
 [sub_resource type="Resource" id="Fr_hell_slam"]
 script = ExtResource("2_attack")
@@ -372,18 +373,13 @@ flip_on_beat = false
 open_after = PackedStringArray("giant_leap", "beat_leap")
 open_time = 1.6
 closed_mult = 0.7
-sink_px = 54.0
+sink_px = 0.0
 sink_time = 0.12
 repick_after = 0.0
 hop_land_vfx = ExtResource("hop_thud")
 hop_land_shake = 0.12
 hop_land_sfx = &"e_heavy"
 hop_land_patch = ExtResource("puddle")
-deck_low = ExtResource("mud_ring")
-deck_low_front = true
-deck_low_squash = 0.38
-deck_scale = 0.732
-deck_offset = Vector2(0, 116)
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")

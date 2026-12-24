@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="2_patch"]
+[ext_resource type="Resource" path="res://data/vfx/patch/ice.tres" id="patch_look"]
 
 [sub_resource type="Resource" id="Ice"]
 script = ExtResource("2_patch")
+look = ExtResource("patch_look")
 radius = 150.0
 slow_mult = 0.7
 duration = 5.0

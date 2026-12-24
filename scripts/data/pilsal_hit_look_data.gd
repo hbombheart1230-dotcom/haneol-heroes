@@ -20,7 +20,7 @@ const PATH := "res://data/feel/pilsal_hit_look.tres"
 ## 원소가 몸에 남는 시간, 피해 숫자 크기 (평소 글의 두 배), 가장자리 조임 세기, 체력 뭉텅이가 보이는 시간.
 @export var cling: float = 0.5
 @export var number_px: int = 104
-@export var edge_mult: float = 2.0
+@export var edge_mult: float = 1.7
 @export var chunk_time: float = 0.45
 @export var haptic_ms: int = 90
 @export var haptic_amp: float = 1.0

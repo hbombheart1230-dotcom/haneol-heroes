@@ -157,7 +157,7 @@ func _start(i: int) -> void:
 		_queue.insert(clampi(int(forms[k][1]), 0, _queue.size()), forms[k][0])
 	if w.elite_last:
 		_queue.append(null)
-	_budget = mini(maxi(w.first_count, 1), _queue.size())
+	_budget = mini(maxi(w.lead_count if w.lead_count > 0 else w.first_count, 1), _queue.size())
 
 
 ## 차례 앞쪽 RESERVE_LOOKAHEAD칸 안에 (근접을 다 잡은 뒤 나오는 대형 말고) 대형이 있으면 그 몫 (없으면 0).

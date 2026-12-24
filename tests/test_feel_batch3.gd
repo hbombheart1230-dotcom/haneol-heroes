@@ -174,3 +174,19 @@ func test_short_weak_stop_inside_a_long_strong_one_is_ignored() -> void:
 
 func before_test() -> void:
 	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
+
+
+## 정예 갑옷 막대 (12-24): 맞은 뒤 1초만 보인다. 그 안에 또 맞으면 끝이 미뤄지고, 먼저 걸린 다시 그리기가 와서 새 끝에 또 건다 (막대가 남지 않는다).
+func test_armor_bar_hides_after_the_last_hit_even_when_hit_again() -> void:
+	var show := 1.0
+	assert_float(EnemyStatusArt.bar_left(0, 0, show)).is_equal(1.0)
+	assert_bool(EnemyStatusArt.needs_timer(0, 0)).is_true()  # 첫 맞음: 1000에 다시 그리기
+	assert_float(EnemyStatusArt.bar_left(500, 500, show)).is_equal(1.0)  # 0.5초에 또 맞음: 끝이 1500으로
+	assert_bool(EnemyStatusArt.needs_timer(1000, 500)).is_false()  # 걸린 것이 아직 안 왔다
+	assert_float(EnemyStatusArt.bar_left(500, 1050, show)).is_greater(0.0)  # 먼저 건 것이 왔을 때: 아직 보임
+	assert_bool(EnemyStatusArt.needs_timer(1000, 1050)).is_true()  # → 남은 0.45초 뒤로 또 건다
+	assert_float(EnemyStatusArt.bar_left(500, 1550, show)).is_less_equal(0.0)  # 그때는 안 그린다
+	var p := EnemyPoise.new(HitReaction.Tier.ELITE, 100, _ai())
+	var before := p.seen_ms
+	p.on_damage(1)
+	assert_int(p.seen_ms).is_greater(before)

@@ -2,7 +2,7 @@ extends SceneTree
 ## 영웅 하나가 적을 처치한 장면을 시간 순서대로 찍는다 (줄: 전 = 군대별 연기·종이, 후 작은 처치(평타), 후 큰 처치(강타·기술)).
 ## 칸: 0.05 · 0.15 · 0.3 · 0.6 · 1.0초. 칸마다 한 장씩 찍어 이어 붙인다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/death_shot.gd -- <영웅 id> <출력 png> [old]
-## old = 12-17 붓 그림 고침 전 (그을린 자국·번쩍·불똥·꽃잎 그림을 비워 코드 도형으로).
+## fin = 정예·대장 마무리 처치 (첫 줄·셋째 줄에 finisher = true). old = 12-17 붓 그림 고침 전 (그을린 자국·번쩍·불똥·꽃잎 그림을 비워 코드 도형으로).
 
 const STAGE := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433",
 	"shin_saimdang": "chochungdo"}
@@ -36,6 +36,7 @@ func _run() -> void:
 		ds.glyph_color = Color(1.0, 0.82, 0.35, 1.0)
 		ds.flash_color = Color(1.0, 0.97, 0.8, 1.0)
 	var el := ds.element_of(hero.id)
+	var fin := args.size() > 2 and args[2] == "fin"
 	var shots: Array[Image] = []
 	for row in 3:
 		for t in TIMES:
@@ -46,10 +47,10 @@ func _run() -> void:
 			root.add_child(fx)
 			fx.set_process(false)
 			if row == 0:
-				kill.death_burst(AT, foe.death_style)
+				kill.death_burst(AT, foe.death_style, fin)
 			else:
 				var big := row == 2
-				kill.death_burst(AT, &"none")
+				kill.death_burst(AT, &"none", fin and big)
 				fx.burst(AT, el, big)
 				if el == &"ink":
 					kill.drops(AT, Vector2.UP, ds.count(ds.ink_drops, big))

@@ -106,7 +106,8 @@ func burst(pos: Vector2, element: StringName, big: bool) -> void:
 				_bit(Bit.TEX, pos + Vector2(0, -24), v, VfxRng.range_f(0.35, 0.55) * tk, VfxRng.range_f(28.0, 48.0) * k,
 					700.0, Color.WHITE, _pick(d.water_parts), "")
 		&"thunder":
-			_bit(Bit.FLASH, pos + Vector2(0, -30), Vector2.ZERO, d.flash_time, d.flash_radius * k, 0.0, d.flash_color, null, "")
+			if _count_kind(Bit.FLASH) < d.flash_max:  # 무리를 한꺼번에 잡으면 번쩍이 화면을 덮는다: 넘는 몫은 불똥·재만
+				_bit(Bit.FLASH, pos + Vector2(0, -30), Vector2.ZERO, d.flash_time, d.flash_radius * k, 0.0, d.flash_color, null, "")
 			_mark(pos, d.crack_art, d.crack_size * k, 0.1, 0.0, d.crack_time * tk, d.crack_color)
 			if d.spark_art and d.spark_bits > 0:
 				for i in d.count(d.spark_bits, big):
@@ -320,18 +321,23 @@ func _lit() -> bool:
 	return data.flash_art != null
 
 
-## 부드러운 빛 덩이 (평평한 원판이 아니게) + 가는 흰 심.
+## 번쩍: 흰 심 + 몸에서 뻗는 짧은 번개 가지 (flash_forks, 불똥 그림을 눕혀 씀). 둥근 빛 덩이는 flash_glow 몫만 (0 = 없음, 12-24 '크림색 공이 몸을 덮음').
 func _flash_quads(i: int, k: float, c: Color, s: float, lit: bool = false) -> void:
-	var r := s * (0.8 + 0.7 * k)
+	var into := _light_batches if lit else _tex_batches
 	var glow := data.flash_art if data.flash_art else VfxTextures.get_texture(SkillVfxData.Shape.DOT)
 	var core := data.flash_core_art if data.flash_core_art else VfxTextures.get_texture(SkillVfxData.Shape.STAR)
+	var forks := data.flash_forks if data.spark_art else 0
+	var r := s * (0.8 + 0.7 * k) * (data.flash_glow if forks > 0 else 1.0)
 	var rs := s * 0.9 * (1.0 - 0.5 * k)
-	if not lit:
-		_quad(glow, _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25), Color(c, 0.85 * c.a))
-		_quad(core, _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE, Color(1, 1, 1, c.a))
-		return
-	_quad_into(_light_batches, glow, _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25), Color(c, 0.5 * c.a))
-	_quad_into(_light_batches, core, _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE, Color(1, 1, 1, c.a))
+	if r > 0.0:
+		_quad_into(into, glow, _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25), Color(c, (0.5 if lit else 0.85) * c.a))
+	_quad_into(into, core, _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE, Color(1, 1, 1, c.a))
+	var ratio := (data.spark_art.get_height() / maxf(data.spark_art.get_width(), 1.0)) if forks > 0 else 0.0
+	for j in forks:  # 가지마다 길이·쪽이 다르게 (조각 씨 = _b_rot, 틀마다 같다), 빠르게 뻗고 옅어짐
+		var a := _b_rot[i] + TAU * float(j) / float(forks) + 0.5 * sin(_b_rot[i] * 7.0 + float(j) * 2.3)
+		var ln := s * data.flash_fork_len * (0.75 + 0.35 * cos(_b_rot[i] * 5.0 + float(j) * 1.7)) * (0.55 + 0.45 * sqrt(k))
+		var dir := Vector2.from_angle(a) * Vector2(1.0, 0.7)  # 바닥에 누운 쪽으로 살짝 눌러
+		_quad_into(into, data.spark_art, _b_pos[i] + dir * ln * 0.5, Vector2(ln, ln * ratio) * 0.5, dir.angle(), Vector2.ONE, Color(data.spark_color, c.a))
 
 
 ## 빛 층 그리기: 번쩍과 불똥.

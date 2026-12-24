@@ -12,6 +12,18 @@ static func rect(vp: Vector2) -> Rect2:
 	return Rect2(vp.x - 260.0, 220.0, 236.0, 72.0)
 
 
+## 제목 밑줄·안내 줄이 쓸 수 있는 너비: 단추가 그 줄 높이(전장 패 위 top)까지 내려와 있으면 단추 왼쪽까지만, 아니면 화면 너비.
+static func left_of(vp: Vector2, top: float) -> float:
+	var r := rect(vp)
+	return r.position.x - 12.0 if r.end.y > top - 48.0 else vp.x
+
+
+## 순수: 안내 줄 글씨 — 너비에 들어가게 줄인다 (14까지).
+static func hint_px(s: String, px: int, width: float) -> int:
+	var got := UiStyle.BODY_FONT.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return px if got <= width - 16.0 else maxi(int(px * (width - 16.0) / got), 14)
+
+
 static func label() -> String:
 	return "대장 바로: 켬" if BossRush.armed else "대장 바로: 끔"
 
