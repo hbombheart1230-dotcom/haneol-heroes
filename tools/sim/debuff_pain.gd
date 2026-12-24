@@ -30,7 +30,15 @@ func _run() -> void:
 		GameSettings.difficulty_id = MODES[mode]
 		SkillGrowthData.mode = mode
 		seed(7)
-		var main: Node = await ShotStage.open(self, StringName(BOSS[who][0]), StringName(BOSS[who][1]))
+		ShotStage.skip_menus(StringName(BOSS[who][0]), StringName(BOSS[who][1]))
+		var main: Node = load("res://scenes/main.tscn").instantiate()
+		var st := load("res://data/stages/%s.tres" % BOSS[who][0]) as StageTheme
+		if not main.stages.has(st):  # 장면 목록에 없는 전장은 어려움·지옥이 닫힌다 (game_autopilot과 같은 길)
+			main.stages.append(st)
+		root.add_child(main)
+		for i in 10:
+			await process_frame
+		(main.get_node("EnemySpawner") as EnemySpawner).active = false
 		for i in 90:
 			await process_frame
 		var sp := main.get_node("EnemySpawner") as EnemySpawner
