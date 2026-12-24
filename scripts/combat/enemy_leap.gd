@@ -202,8 +202,10 @@ func _restore() -> void:
 		enemy.remove_meta(LEAP_GOAL)
 		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
 			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
-			mark(enemy, enemy.attack.data)
-			if _dig_from != Vector2.INF and enemy.get_parent():
+			var own := BossHitFx.found(enemy.data.attack_fx if enemy.data else null, BossElementFx.move_id(enemy.attack.data)) != null  # 제 맞는 순간 그림이 있으면 솟은 자리·지나온 길의 검은 금은 뺌 (묵포공 착지 30: 나뭇가지처럼 남던 것)
+			if not own:
+				mark(enemy, enemy.attack.data)
+			if not own and _dig_from != Vector2.INF and enemy.get_parent():
 				CrackMark.line(enemy.get_parent(), _dig_from, enemy.global_position)  # 지나간 길 긴 금이 잠깐 남는다
 	for c in _hidden:
 		if is_instance_valid(c):

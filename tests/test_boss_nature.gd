@@ -218,15 +218,21 @@ func test_element_ramps_rows_and_colours() -> void:
 			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()
 
 
-## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획의 바깥·안쪽 끝은 판정 원 안 (양 끝 귀퉁이만 18% 안, 거기서 획은 반으로 가늘다).
-func test_oidang_paw_is_one_mud_stroke() -> void:
+## 오이당 앞발 (30): 풀 터짐 대신 손가락 셋이 긁고 간 나란한 줄. 줄은 모두 판정 원 안 (양 끝 귀퉁이만 8% 안), 튀는 자리도 원 안.
+func test_oidang_paw_is_three_mud_lines() -> void:
 	var look := _fx("oidang").hits.get("앞발 후려치기") as ElementStrokeData
 	assert_object(look).is_not_null()
+	assert_object(_fx("oidang").hits.get("앞발 후려치기+")).is_instanceof(BossHitData)
 	assert_int(look.strokes_by_tier[0]).is_equal(1)
 	assert_int(look.dust_by_tier[0]).is_equal(0)
 	var r := 130.0
-	var mid := Vector2.RIGHT * r * BossElementFx.SWIPE_BACK  # 판정 원 가운데 (겨눈 쪽 = x축)
-	for i in 21:
-		var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEG))
-		for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - look.width_px]:
-			assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.18)
+	assert_int(BossElementFx.SWIPE_DEGS.size()).is_equal(3)
+	for n in 3:
+		var mid := Vector2.RIGHT * r * (BossElementFx.SWIPE_BACK + BossElementFx.SWIPE_GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
+		var w := look.width_px * BossElementFx.SWIPE_W[n]
+		assert_float(w).is_less(r * BossElementFx.SWIPE_GAP + 1.0)  # 줄 사이가 붙지 않는다
+		for i in 21:
+			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEGS[n]))
+			for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - w]:
+				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
+	assert_float(BossElementFx.swipe_head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)

@@ -101,20 +101,37 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	return FlowBurstFx.play(f.fx, fx.element_set().bursts[move_id(d)], at, aim if aim.length() > 1.0 else Vector2.DOWN, d.radius) != null
 
 
-## 둥근 자리를 후려친 길 (EnemyFxSet.hits에 ElementStrokeData, 30 오이당 앞발): 몸 쪽에서 볼 때 판정 원을 옆으로 가로지르는 휜 획. 손이 온 쪽(track.side_px)에서 반대쪽으로.
-const SWIPE_BACK := 0.9  # 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 획 바깥 끝, 벌어진 각 (원 반지름의 몫, 도)
+## 둥근 자리를 후려친 길 (EnemyFxSet.hits에 ElementStrokeData, 30 오이당 앞발): 판정 원을 옆으로 가로지르는 나란한 세 줄 — 물갈퀴 손가락 셋이 긁고 갔다.
+## 손이 온 쪽(track.side_px)에서 반대쪽으로. 자는 원 반지름: 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 바깥 줄의 바깥 끝, 줄마다 몸 쪽으로 물러남.
+const SWIPE_BACK := 0.9
 const SWIPE_OUT := 1.32
-const SWIPE_DEG := 112.0
+const SWIPE_GAP := 0.35
+## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
+const SWIPE_DEGS: Array[float] = [108.0, 92.0, 74.0]
+const SWIPE_W: Array[float] = [0.9, 1.0, 0.8]
+const SWIPE_LATE: Array[float] = [0.02, 0.0, 0.035]
 
 
-static func swipe(e: Enemy, d: EnemyAttackData, look: ElementStrokeData) -> bool:
+static func swipe(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash: BossHitData = null) -> bool:
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return false
 	var aim := e.attack.target_point - e.global_position
 	aim = aim.normalized() if aim.length() > 1.0 else Vector2.DOWN
 	var side := signf(d.track.side_px) if d.track and d.track.side_px != 0.0 else next_side(e)
-	return not ElementStrokeFx.cone(f.fx, look, e.attack.target_point - aim * d.radius * SWIPE_BACK, aim, d.radius * SWIPE_OUT, SWIPE_DEG, side, 0).is_empty()
+	for i in SWIPE_DEGS.size():
+		var from := e.attack.target_point - aim * d.radius * (SWIPE_BACK + SWIPE_GAP * i)
+		for s in ElementStrokeFx.cone(f.fx, look, from, aim, d.radius * SWIPE_OUT, SWIPE_DEGS[i], side, 0, SWIPE_W[i]):
+			s.delay = SWIPE_LATE[i]
+	if splash:  # 손 앞머리가 멈출 때
+		var head := swipe_head(e.attack.target_point, aim, d.radius, side)
+		TickDelay.after(f.fx, 0.1, func() -> void: BossHitFx.play(splash, head, d.radius * 0.55, 0.0, e if is_instance_valid(e) else null))
+	return true
+
+
+## 긁는 손의 앞머리가 멈추는 자리 (가운데 줄의 끝 쪽, 순수): 진흙이 여기서 튀어 오른다.
+static func swipe_head(at: Vector2, aim: Vector2, r: float, side: float) -> Vector2:
+	return at - aim * r * (SWIPE_BACK + SWIPE_GAP) + aim.rotated(side * deg_to_rad(30.0)) * r * (SWIPE_OUT - 0.12)
 
 
 ## 덜어 내기 목록에서 찾는 이름 (move_name, 비었으면 resource_name).
