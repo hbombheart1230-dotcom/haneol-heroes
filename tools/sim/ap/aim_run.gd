@@ -11,6 +11,8 @@ var _hooked := false
 
 func _initialize() -> void:
 	AimKeepData.get_default().on = OS.get_environment("HH_AIM_KEEP_OFF") != "1"
+	if OS.get_environment("HH_AIM_CLOSE") != "" and "close_px" in AimKeepData.get_default():  # 코앞 적은 등 뒤여도 먼저 (px, 0 = 끔)
+		AimKeepData.get_default().set("close_px", float(OS.get_environment("HH_AIM_CLOSE")))
 	super()
 
 
