@@ -5,6 +5,8 @@
   level: 경지 평균 (반올림, Godot roundi와 같게 0.5는 올림)
   stacks: 패 단계 수가 판들 평균에 가장 가까운 판의 한 벌 (같으면 경지가 평균에 가까운 판) — BossRushTable.summarize와 같은 규칙
   seeds: 쓴 판 수
+  cards: 대장 앞에서 가진 패 장 수의 평균 (반올림) — 패가 바뀌어 표에서 지우기만 하면 stacks의 합이 이것보다 모자라 시험이 빨개진다
+    (12-26: 새 패 때 세종만 7~8장이 빈 채로 남았다, test_boss_rush)
 
 쓰기: python tools/sim/rush_table_from_ap.py <자동 조작 결과 txt 또는 폴더>... [--write]
   (클라우드 gdunit.yml scripts 결과: gh run download <id> → gdunit-scripts-s*/1.txt)
@@ -75,7 +77,7 @@ def summarize(runs):
         d = sum(abs(r[1].get(k, 0) - mean[k]) for k in mean)
         if d < best_d - 1e-4 or (abs(d - best_d) <= 1e-4 and abs(r[0] - avg) < abs(best[0] - avg)):
             best, best_d = r, d
-    return {"level": roundi(avg), "seeds": n, "stacks": dict(best[1])}
+    return {"level": roundi(avg), "seeds": n, "cards": roundi(sum(sum(r[1].values()) for r in runs) / n), "stacks": dict(best[1])}
 
 
 def dump(d, ind=0):
@@ -95,7 +97,7 @@ def main(argv):
         keys = sorted(runs)
         rows["%s/%s" % (hero, stage)] = summarize([runs[k] for k in keys])
         r = rows["%s/%s" % (hero, stage)]
-        print("[rush-row-ap] %s/%s runs %d level %d stacks %s" % (hero, stage, len(keys), r["level"], json.dumps(r["stacks"], sort_keys=True)))
+        print("[rush-row-ap] %s/%s runs %d level %d cards %d/%d stacks %s" % (hero, stage, len(keys), r["level"], sum(r["stacks"].values()), r["cards"], json.dumps(r["stacks"], sort_keys=True)))
     if write:
         txt = open(TABLE, encoding="utf-8").read()
         head = txt[: txt.index("rows = {")]

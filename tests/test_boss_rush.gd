@@ -76,6 +76,34 @@ func test_shipped_table_loads() -> void:
 			assert_object(BossRush.find(h, StringName(id))).override_failure_message("%s %s" % [k, id]).is_not_null()
 
 
+## 표의 한 벌이 진짜 판만큼인가 (12-26). 새 패로 바꾸며 없어진 패를 표에서 지우기만 하면 장 수가 비어 그 영웅만 약해진다
+## (세종 19 → 12장). 빨개지면 지운 자리를 손으로 채우지 말고 표를 다시 만든다: tools/sim/rush_table_from_ap.py.
+func test_table_cards_match_real_runs() -> void:
+	var t := BossRush.table()
+	var by_chapter := {}
+	for k: String in t.rows:
+		var row: Dictionary = t.rows[k]
+		var h := load("res://data/heroes/%s.tres" % k.get_slice("/", 0)) as HeroData
+		var stacks: Dictionary = row["stacks"]
+		var n := 0
+		var want := {}  # StringName 열쇠 (갈래 잠금 셈)
+		for id: String in stacks:
+			n += int(stacks[id])
+			want[StringName(id)] = int(stacks[id])
+		for id: String in stacks:
+			var u := BossRush.find(h, StringName(id))
+			assert_object(u).override_failure_message("%s: 없어진 패 %s" % [k, id]).is_not_null()
+			if u:
+				assert_int(int(stacks[id])).override_failure_message("%s: %s %d장 (최대 %d)" % [k, id, stacks[id], BranchLock.top(h.upgrade_pool, want, u)]) \
+					.is_less_equal(BranchLock.top(h.upgrade_pool, want, u))
+		assert_int(absi(n - int(row.get("cards", 0)))).override_failure_message("%s: 표 %d장, 진짜 판 평균 %d장" % [k, n, row.get("cards", 0)]).is_less_equal(2)
+		var chapter := h.campaign.ids().find(StringName(k.get_slice("/", 1)))
+		by_chapter[chapter] = by_chapter.get(chapter, []) + [n]
+	for c: int in by_chapter:  # 같은 장이면 영웅끼리도 비슷하게
+		var list: Array = by_chapter[c]
+		assert_int(int(list.max()) - int(list.min())).override_failure_message("%d장: 영웅마다 장 수 %s" % [c + 1, str(list)]).is_less_equal(5)
+
+
 func test_grow_reaches_level_and_applies_picks() -> void:
 	var p: Player = auto_free(Player.new())
 	p.hero = load("res://data/heroes/yi_sun_sin.tres")

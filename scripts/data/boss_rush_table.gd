@@ -4,7 +4,7 @@ extends Resource
 ## 12-15부터 진짜 게임 자동 조작(tools/sim/game_autopilot.gd, HH_AP_STATE=1)의 우두머리 나오는 순간 상태로 만든다:
 ## tools/sim/rush_table_from_ap.py (요약은 아래 summarize와 같은 규칙). 예전 길(tests/test_boss_rush_table_sim.gd, GrownHeroes)은
 ## 시뮬이 고르는 패가 게임과 달라 (순신 막기 패 평균 1.75장 vs 게임 1.1장) 대장 바로가 실제 판보다 셌다.
-## 열쇠 "영웅 id/전장 id" → {"level": 평균 경지(반올림), "stacks": {패 id: 단계 수}(패가 씨앗 평균에 가장 가까운 씨앗의 한 벌), "seeds": 씨앗 수}.
+## 열쇠 "영웅 id/전장 id" → {"level": 평균 경지(반올림), "stacks": {패 id: 단계 수}(패가 씨앗 평균에 가장 가까운 씨앗의 한 벌), "seeds": 씨앗 수, "cards": 진짜 판의 평균 장 수}.
 
 @export var rows: Dictionary = {}
 
