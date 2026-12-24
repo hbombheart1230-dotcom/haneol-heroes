@@ -7,6 +7,10 @@ extends Resource
 ## 패 제목 · 설명 한 줄 (화면 글, 외래어 없이).
 @export var title: String = ""
 @export var blurb: String = ""
+## 패 뒤에 어둡게 까는 그림 (있는 그림: 대장 소개 그림·전장 패 그림). 없으면 먹 칸 그대로.
+@export var art: Texture2D
+## 그림에서 보일 자리의 가운데 (0~1, 그림 높이 기준): 얼굴·깃발이 패 띠 안에 오게.
+@export var art_focus: float = 0.4
 ## 준비되지 않았으면 false: 들어가는 화면에 패가 안 보이고 시작도 안 된다.
 @export var ready: bool = true
 @export_group("판")
