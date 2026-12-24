@@ -72,7 +72,7 @@ func step(delta: float) -> bool:
 	if not answer and is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
 	if low and target and is_instance_valid(target) and not target.is_dead() \
-			and global_position.distance_to(target.global_position) <= radius + player_radius + _catch():
+			and _gap() <= radius + player_radius + _catch():
 		if _dashing():
 			if not evaded:
 				evaded = true
@@ -129,6 +129,12 @@ func _draw() -> void:
 ## 지금 뜬 높이 (px): 영웅이 물러난 자리에 있으면 낮게 (0 = 지금 되받을 수 있다).
 func lift() -> float:
 	return HIGH_PX * _up if low_from > 0.0 else 0.0
+
+
+## 영웅과의 사이. 답 탄은 내닫는 중이면 내닫기 시작한 자리로도 잰다: 코앞에서 뒤로 내달으면 한 틱에 닿는 거리 밖으로 나가 버린다.
+func _gap() -> float:
+	var g := global_position.distance_to(target.global_position)
+	return minf(g, global_position.distance_to(target.dash_start_position())) if low_from > 0.0 and _dashing() else g
 
 
 ## 내닫는 중인가 (답 탄은 막 끝난 내닫기도).
