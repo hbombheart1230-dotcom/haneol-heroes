@@ -14,6 +14,7 @@ static func put(en: Enemy, bonus: float, secs: float) -> bool:
 	var list := _live(en, now)
 	list.append(Vector2(now + secs, bonus))
 	en.set_meta(META, list)
+	HeadMark.put(en, HeadMark.Kind.HURT_MORE, secs)  # 머리 위 금 간 금빛 방패 (정예·중장·대장만, 12-24)
 	return true
 
 
