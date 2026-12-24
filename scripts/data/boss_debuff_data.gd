@@ -52,6 +52,9 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
 @export var gap_deg: PackedFloat32Array = PackedFloat32Array([110.0, 85.0, 75.0])
 @export var shield_hits: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 3.0])
 @export var shield_reach: float = 210.0
+## 예고의 이 몫 안에 · 이 빠르기(px/초)까지로 뒤로 물러나 min_range를 벌린다.
+@export var back_part: float = 0.5
+@export var back_speed: float = 620.0
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16

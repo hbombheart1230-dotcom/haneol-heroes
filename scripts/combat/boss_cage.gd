@@ -91,6 +91,19 @@ func clear(e: Enemy, _hero: Player) -> void:
 		BossDebuff.broke_free(e, d.break_reel)
 
 
+## 예고 앞쪽(back_part)에서 과녁이 min_range보다 가까우면 뒤로 뛰어 물러나는 속도 (아니면 ZERO).
+static func back_off(e: Enemy) -> Vector2:
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.WINDUP or a.data.debuff == null or a.data.debuff.kind != BossDebuffData.Kind.CAGE:
+		return Vector2.ZERO
+	var off := e.global_position - a.target_point
+	var left := (a.data.debuff.back_part - a.windup_ratio()) * a.data.windup
+	var need := a.data.min_range - off.length()
+	if left <= 0.0 or need <= 1.0:
+		return Vector2.ZERO
+	return (off.normalized() if off.length() > 1.0 else Vector2.UP) * minf(need / maxf(left, 0.05) * 1.6, a.data.debuff.back_speed)
+
+
 # --- 방패 치기 ---
 
 ## 영웅의 평타·기술 신호를 듣는다 (이름 있는 함수로 잇고 끝나면 끊는다).

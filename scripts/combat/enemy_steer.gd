@@ -112,6 +112,9 @@ static func busy(e: Enemy) -> Vector2:
 	var drag := BossDragRun.riding(e)  # 올가미로 영웅을 끌고 달리는 중 (29)
 	if drag:
 		return drag.way * drag.speed()
+	var back := BossCage.back_off(e)  # 방패 우리: 제 우리에 들지 않게 예고 앞머리에 뒤로 물러섬 (29)
+	if back != Vector2.ZERO:
+		return back
 	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
 	if gallop != Vector2.INF:
 		return gallop

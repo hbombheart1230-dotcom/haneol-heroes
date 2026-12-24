@@ -83,6 +83,21 @@ func test_it_falls_by_itself_and_lets_go_of_the_signals() -> void:
 		assert_bool(aa.melee_swung.is_connected(c._on_swung)).is_false()
 
 
+func test_he_springs_back_so_he_is_never_in_his_own_cage() -> void:
+	var b := _open(load(OSHI), false, false)
+	b.attack.data = b.data.boss_feel.frenzy_skill.attack
+	b.attack.target_point = b.global_position + Vector2(0, 90)
+	b.attack.state = EnemyAttack.State.WINDUP
+	b.attack._timer = b.attack.data.windup
+	b.attack._windup_total = b.attack.data.windup
+	for i in int(b.attack.data.windup / DT) - 1:
+		b.global_position += BossCage.back_off(b) * DT
+		b.attack._timer -= DT
+	assert_float(b.global_position.distance_to(b.attack.target_point)).is_greater(b.attack.data.min_range - 12.0)
+	b.attack.state = EnemyAttack.State.RECOVER
+	assert_vector(BossCage.back_off(b)).is_equal(Vector2.ZERO)
+
+
 func test_data_keeps_the_rules() -> void:
 	var s := (load(OSHI) as EnemyData).boss_feel.frenzy_skill
 	var d := s.attack.debuff
