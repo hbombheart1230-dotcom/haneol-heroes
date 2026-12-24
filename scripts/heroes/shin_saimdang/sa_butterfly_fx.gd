@@ -54,7 +54,7 @@ static func launch(ctx: SkillContext, en: Enemy, n: int, from: Array, p_lead: fl
 static func slam(ctx: SkillContext, en: Enemy, n: int, _damage: int) -> void:
 	if en == null or not is_instance_valid(en):
 		return
-	var fx := instance_from_id(int(en.get_meta(META, 0))) as SaButterflyFx if en.has_meta(META) else null
+	var fx := MetaRef.valid(instance_from_id(int(en.get_meta(META, 0)))) as SaButterflyFx if en.has_meta(META) else null
 	en.remove_meta(META)
 	if fx == null or not is_instance_valid(fx) or fx.hit:
 		fx = _spawn(ctx, en, n)
