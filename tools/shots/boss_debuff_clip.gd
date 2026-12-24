@@ -38,6 +38,27 @@ func _run() -> void:
 	for i in 240:
 		p.health.current = p.health.max
 		await process_frame
+	if OS.get_environment("HH_CLIP_OPEN") == "1":  # 소품·불에서 가장 먼 빈 데로 옮겨 찍는다
+		var best := e.global_position
+		var most := -1.0
+		var box := Rect2(p.global_position - Vector2(1100, 1100), Vector2(2200, 2200))
+		for i in 23:
+			for j in 23:
+				var at := box.position + Vector2(i, j) * 100.0
+				if p.walk_area.size() >= 3 and not (WalkArea.contains(p.walk_area, at) and WalkArea.contains(p.walk_area, at + Vector2(0, 420))):
+					continue
+				var near := INF
+				for c in sp.pockets.obstacles.circles if is_instance_valid(sp.pockets.obstacles) else []:
+					near = minf(near, Vector2(c.x, c.y).distance_to(at + Vector2(0, 330)) - c.z)
+				if near > most and near < INF:
+					most = near
+					best = at
+		print("DCLIP 빈 데 %s 소품까지 %.0f" % [best, most])
+		e.global_position = best
+		p.global_position = best + Vector2(0, 330)
+		for i in 60:
+			p.health.current = p.health.max
+			await process_frame
 	var hit: EnemyAttackData = null
 	for d in e.attack.patterns:
 		if d.debuff:

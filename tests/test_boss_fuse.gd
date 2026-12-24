@@ -80,6 +80,32 @@ func test_hands_and_feet_stay_free() -> void:
 	player.move_input = Vector2.ZERO
 
 
+## 걷고 있어도 원 안이면 붙는다. 안 붙는 때는 앞선 제어 뒤의 버팀(CcGuard)이 남았을 때뿐 — 그래도 타는 맞는다 (촬영에서 안 붙던 까닭, 12-24).
+func test_it_sticks_to_a_walking_hero_unless_the_guard_is_up() -> void:
+	for guarded: bool in [false, true]:
+		var b := _open(load(SODA), false, false)
+		player.cc_guard = CcGuard.new()
+		player._hurt_cd = 0.0
+		player.health.current = player.health.max
+		if guarded:
+			assert_bool(player.cc_guard.take(null, 0.1, 3.0)).is_true()
+		var d := b.data.boss_feel.frenzy_skill.attack
+		player.global_position = b.global_position + Vector2(0, 300)
+		player.move_input = Vector2.RIGHT
+		b.attack.data = d
+		b.attack.target_point = player.global_position
+		b.attack.state = EnemyAttack.State.WINDUP
+		for i in 12:  # 원 안에서 걷는 중
+			player.global_position += player.compute_velocity(DT) * DT
+		assert_bool(b.attack.contains(player.global_position)).is_true()
+		var r := b.attack.strike(player)
+		assert_int(r).is_equal(EnemyAttack.Result.HIT)
+		assert_bool(BossDebuff.land(b, d, player)).is_equal(not guarded)
+		assert_int(player.health.current).is_less(player.health.max)
+		player.move_input = Vector2.ZERO
+		_drop()
+
+
 func test_a_dead_boss_takes_the_fuse_with_him() -> void:
 	var b := _hit()
 	var hp := player.health.current
