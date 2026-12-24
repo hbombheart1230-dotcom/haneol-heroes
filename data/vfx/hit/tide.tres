@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 다치바나 물마루 (30): 물 한 장이 띠를 가로질러 밀고 갔다가 거품을 남기고 빠진다 (누런 널판 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sea_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+surge = true
+jets = false
+life = 0.8

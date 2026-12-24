@@ -226,6 +226,7 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly([FlowFlames.SHADER])  # 필살에 맞은 영웅을 휩싸는 것만 (모든 대장)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
+	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
 	layer.flow = soda
 	var before := FxWarmupLayer.materials().size()
 	add_child(layer)
