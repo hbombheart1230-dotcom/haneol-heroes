@@ -158,7 +158,8 @@ static func land(e: Enemy) -> void:
 		var d := e.attack.data if e.attack else null
 		if s.style == EnemyAttackData.LeapStyle.JUMP and d and d.leap_land_vfx:  # 제 착지 그림 (오이당 진흙 튐)
 			var fx: EnemyFxSet = e.data.attack_fx if e.data else null  # 원소 새로면 원소 그림으로 바꿔 붓으로 그어짐
-			Feedback.vfx_burst(BossBrush.adopt(BossElementFx.swap_any(fx, d.leap_land_vfx), fx), e.global_position, Vector2.UP)
+			if not BossHitFx.instead(fx, d.leap_land_vfx, e.global_position, d.radius, e):
+				Feedback.vfx_burst(BossBrush.adopt(BossElementFx.swap_any(fx, d.leap_land_vfx), fx), e.global_position, Vector2.UP)
 		s._restore()
 
 

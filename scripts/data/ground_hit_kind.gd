@@ -3,6 +3,10 @@ extends Resource
 ## 바닥 한 가지가 '맞았을 때' 튀는 것 (GroundHitFx): 조각 (중력·두 번 튐) + 낮게 퍼지는 먼지 + 한 번 번쩍하는 금·들썩임·물기둥.
 ## 색은 전장 물들임 (StageLook.object_light·object_shade) 을 곱해 쓴다. 바닥에 자국은 남기지 않는다.
 
+## 중갑 졸병의 무거운 내려찍기가 이 바닥을 때린 순간 (30, BossHitFx: 눌림·금·먼지·튐). 비면 조각만.
+@export var heavy: BossHitData
+## 켜면 무거운 것(중갑 내려찍기·포격·화차)은 위 heavy만 그린다 — 아래 조각이 바닥색에 묻히는 흙.
+@export var heavy_only: bool = false
 @export_group("조각")
 ## 조각 그림 (비면 조각 없음), 수 (작게 ~ 크게), 크기(px, 긴 쪽 최소~최대), 가로세로 비 (1 = 둥근 알갱이, 0.2 = 길쭉한 널 조각).
 @export var piece_art: Texture2D

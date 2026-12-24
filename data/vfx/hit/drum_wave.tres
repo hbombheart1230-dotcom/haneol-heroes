@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 구르미 북 울림 (30): 바닥이 한 겹 물결치듯 밀려난다 (검푸른 조각 고리 둘 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/silk_floor_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = false
+shade = false
+wave_time = 0.32
+wave_from_inner = false
+life = 0.6
+waves = 2
+wave_gap = 0.1
+wave_thick = 0.16
