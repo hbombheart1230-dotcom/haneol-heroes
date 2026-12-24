@@ -18,15 +18,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters_splash.png" id="icon_letters_splash"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/orbit_stars.png" id="icon_orbit_stars"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/glyph_burst.png" id="icon_glyph_burst"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
-[ext_resource type="Resource" path="res://data/upgrades/branch_rules/sejong_echo.tres" id="rule_echo"]
-[ext_resource type="Resource" path="res://data/upgrades/branch_rules/sejong_stars.tres" id="rule_stars"]
-[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_jeong_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -38,12 +33,11 @@ value = 0.8
 script = ExtResource("2_up")
 id = &"jeong_dmg"
 title = "정음진 · 잦은 획"
-description = "글자가 더 자주 친다"
+description = "글자가 25% 더 자주 친다"
 icon = ExtResource("icon_jeong_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_jeong_wide_0"]
@@ -57,12 +51,11 @@ value = 1.2
 script = ExtResource("2_up")
 id = &"jeong_wide"
 title = "정음진 · 넓은 고리"
-description = "고리 반경 +20%"
+description = "글자 고리가 20% 넓어진다"
 icon = ExtResource("icon_jeong_wide")
 color = Color(0.86, 0.68, 0.32, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
-branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_wide_0")])
 
 [sub_resource type="Resource" id="Mod_jeong_long_0"]
@@ -80,8 +73,7 @@ description = "지속 +1초"
 icon = ExtResource("icon_jeong_long")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 2
-weight = 1.0
-branch = &"letter"
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_long_0")])
 
 [sub_resource type="Resource" id="Mod_jeong_quick_0"]
@@ -99,8 +91,7 @@ description = "재사용 대기 -20% (연타 마무리 포함)"
 icon = ExtResource("icon_jeong_quick")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
-weight = 1.0
-branch = &"letter"
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_quick_0")])
 
 [sub_resource type="Resource" id="Mod_meteor_dmg_v0"]
@@ -115,12 +106,11 @@ scale_with = &"damage"
 script = ExtResource("2_up")
 id = &"meteor_dmg"
 title = "유성 · 거듭 별"
-description = "별이 한 번 더 떨어진다"
+description = "작은 별이 하나 더 떨어져 다시 친다"
 icon = ExtResource("icon_meteor_dmg")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_meteor_wide_0"]
@@ -134,31 +124,29 @@ value = 1.25
 script = ExtResource("2_up")
 id = &"meteor_wide"
 title = "유성 · 큰 별"
-description = "범위 +25%"
+description = "떨어지는 자리가 25% 넓어진다"
 icon = ExtResource("icon_meteor_wide")
 color = Color(0.3, 0.45, 0.8, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
-branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_wide_0")])
 
 [sub_resource type="Resource" id="Mod_star_more_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"max_stars"
+property = &"more_twinkles"
 op = 0
 value = 1.0
 
 [sub_resource type="Resource" id="Up_star_more"]
 script = ExtResource("2_up")
 id = &"star_more"
-title = "성좌진 · 많은 별"
-description = "최대 별 +1"
+title = "성좌진 · 거듭 반짝임"
+description = "별빛 줄이 한 번 더 반짝이며 친다"
 icon = ExtResource("icon_star_more")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_more_0")])
 
 [sub_resource type="Resource" id="Mod_star_dmg_v0"]
@@ -172,12 +160,11 @@ value = 1.3
 script = ExtResource("2_up")
 id = &"star_dmg"
 title = "성좌진 · 굵은 별빛"
-description = "별빛 줄 폭 +30%"
+description = "별빛 줄이 30% 굵어진다"
 icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_star_fast_0"]
@@ -185,18 +172,17 @@ script = ExtResource("3_mod")
 target = &"kit"
 property = &"full_charge_time"
 op = 1
-value = 0.75
+value = 0.843
 
 [sub_resource type="Resource" id="Up_star_fast"]
 script = ExtResource("2_up")
 id = &"star_fast"
-title = "성좌진 · 빠른 관측"
-description = "충전 시간 -25%"
+title = "빠른 충전"
+description = "기 모으는 시간 -16%"
 icon = ExtResource("icon_star_fast")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_fast_0")])
 
 [sub_resource type="Resource" id="Mod_sundial_long_0"]
@@ -209,21 +195,27 @@ value = 0.5
 [sub_resource type="Resource" id="Mod_sundial_long_1"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"expose_steady"
+property = &"mark_time"
 op = 0
-value = 0.1
+value = 0.5
+
+[sub_resource type="Resource" id="Mod_sundial_long_2"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"mark_size"
+op = 1
+value = 1.1
 
 [sub_resource type="Resource" id="Up_sundial_long"]
 script = ExtResource("2_up")
 id = &"sundial_long"
 title = "해시계 · 긴 그림자"
-description = "느려짐 +0.5초\n느려진 내내 받는 피해 +10%"
+description = "적이 0.5초 더 오래 느려진다"
 icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
-branch = &"letter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1"), SubResource("Mod_sundial_long_2")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")
@@ -232,24 +224,34 @@ property = &"freeze_time"
 op = 0
 value = 0.25
 
-[sub_resource type="Resource" id="Mod_sundial_dmg_v1"]
-script = ExtResource("3_mod")
-target = &"counter"
-property = &"expose_bonus"
-op = 0
-value = 0.2
-
 [sub_resource type="Resource" id="Up_sundial_dmg"]
 script = ExtResource("2_up")
 id = &"sundial_dmg"
 title = "해시계 · 짧은 멈춤"
-description = "느려진 적이 잠깐 멈추고\n멈춘 뒤 1.5초간 받는 피해 +20%\n(멈추지 않는 큰 적도 같다)"
+description = "느려진 적이 0.25초 완전히 멈춘다"
+icon = ExtResource("icon_sundial_dmg")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 3
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0")])
+
+[sub_resource type="Resource" id="Mod_sundial_again_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"more_sweeps"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Up_sundial_again"]
+script = ExtResource("2_up")
+id = &"sundial_again"
+title = "해시계 · 거듭 쓸기"
+description = "바늘이 한 바퀴 더 돌며\n작게 또 친다"
 icon = ExtResource("icon_sundial_dmg")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"letter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0"), SubResource("Mod_sundial_dmg_v1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_again_0")])
 
 [sub_resource type="Resource" id="Mod_vitality_v0"]
 script = ExtResource("3_mod")
@@ -275,20 +277,20 @@ script = ExtResource("3_mod")
 target = &"attack"
 property = &"melee_interval"
 op = 1
-value = 0.83
+value = 0.894
 
 [sub_resource type="Resource" id="Mod_letters_v1"]
 script = ExtResource("3_mod")
 target = &"attack"
 property = &"ranged_interval"
 op = 1
-value = 0.83
+value = 0.894
 
 [sub_resource type="Resource" id="Up_letters"]
 script = ExtResource("2_up")
 id = &"letters"
 title = "문자탄 · 빠른 글자"
-description = "기본 공격 속도 +20%"
+description = "기본 공격 속도 +12%"
 icon = ExtResource("icon_letters")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
@@ -328,73 +330,10 @@ description = "기본 공격 번짐 범위 +30%"
 icon = ExtResource("icon_letters_splash")
 color = Color(1, 0.86, 0.42, 1)
 max_stacks = 3
-weight = 1.0
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0")])
-
-[sub_resource type="Resource" id="Mod_orbit_stars_0"]
-script = ExtResource("3_mod")
-target = &"dash"
-property = &"orbit_stars"
-op = 0
-value = 3.0
-
-[sub_resource type="Resource" id="Up_orbit_stars"]
-script = ExtResource("2_up")
-vfx_level_gain = 3
-id = &"orbit_stars"
-title = "유성 · 떠도는 별"
-description = "유성이 떨어지면 작은 별 셋이
-4초간 둘레를 돌며 적을 친다"
-icon = ExtResource("icon_orbit_stars")
-color = Color(0.6, 0.8, 1, 1)
-max_stacks = 1
-weight = 1.0
-branch = &"star"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_orbit_stars_0")])
-
-[sub_resource type="Resource" id="Mod_glyph_burst_0"]
-script = ExtResource("3_mod")
-target = &"tap"
-property = &"burst_glyphs"
-op = 0
-value = 28.0
-
-[sub_resource type="Resource" id="Up_glyph_burst"]
-script = ExtResource("2_up")
-vfx_level_gain = 3
-id = &"glyph_burst"
-title = "정음진 · 스물여덟 자"
-description = "글자 고리가 끝날 때
-스물여덟 자가 사방으로 날아간다"
-icon = ExtResource("icon_glyph_burst")
-color = Color(0.7, 1, 0.92, 1)
-max_stacks = 1
-weight = 1.0
-branch = &"letter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_glyph_burst_0")])
-
-[sub_resource type="Resource" id="Branch_star"]
-script = ExtResource("5_branch")
-id = &"star"
-title = "별"
-color = Color(0.98, 0.88, 0.5, 1)
-frame = Color(0.8, 0.85, 0.98, 1)
-reward = SubResource("Up_orbit_stars")
-reward_at = 6
-rule = ExtResource("rule_stars")
-
-[sub_resource type="Resource" id="Branch_letter"]
-script = ExtResource("5_branch")
-id = &"letter"
-title = "글자"
-color = Color(0.72, 0.92, 0.78, 1)
-frame = Color(0.42, 0.66, 0.5, 1)
-reward = SubResource("Up_glyph_burst")
-reward_at = 6
-rule = ExtResource("rule_echo")
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_splash"), SubResource("Up_swift")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_sundial_again"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_splash"), SubResource("Up_swift")])
 synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
-branches = Array[ExtResource("5_branch")]([SubResource("Branch_star"), SubResource("Branch_letter")])

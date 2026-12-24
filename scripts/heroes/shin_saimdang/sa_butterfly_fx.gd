@@ -22,7 +22,7 @@ const HOLD := 0.09         ## 꽂히기 전 날개를 접고 멈춰 있는 초 (
 const BLOOM := 0.1         ## 꽂힌 나비가 펴지며 부서지는 초 (짧게: 대장 몸과 예고를 가리지 않게)
 const AFTER := 1.05       ## 터진 뒤 사는 초
 const CHEST := Vector2(0, -34)
-const SIZE := Vector2(150.0, 214.0)  ## 날개 폭 px: 문턱(8마리) → 상한(12마리)
+const SIZE := Vector2(104.0, 214.0)  ## 날개 폭 px: 4마리 → 12마리
 
 static var _wing: ArrayMesh
 static var _petal: ArrayMesh
@@ -70,7 +70,7 @@ static func _spawn(ctx: SkillContext, en: Enemy, n: int) -> SaButterflyFx:
 		return null
 	var fx := SaButterflyFx.new()
 	fx.target = en
-	fx.size = lerpf(SIZE.x, SIZE.y, clampf((n - 8) / 4.0, 0.0, 1.0))
+	fx.size = lerpf(SIZE.x, SIZE.y, clampf((n - 4) / 8.0, 0.0, 1.0))
 	var up: float = (en.data.sprite_offset.y if en.data else -24.0) * EnemySprite.look(en)
 	fx._chest = Vector2(0, clampf(up, -120.0, CHEST.y))
 	fx._high = HIGH + (absf(fx._chest.y) - absf(CHEST.y)) * 0.7

@@ -130,7 +130,7 @@ func test_repick_after_target_dies() -> void:
 	assert_object(c1.pick_target()).is_same(b)
 
 
-## 실제 부르기에서: '한 마리 더' 둘 + '화접도'(나비 셋) 패를 고른 사임당은 한 번 부를 때 다 나오고 (상한에 안 막힘),
+## 실제 부르기에서: '한 마리 더' 둘 + '화접도' 패를 고른 사임당은 한 번 부를 때 다 나오고 (상한에 안 막힘),
 ## 거듭 불러도 한꺼번에 남는 수는 상한까지.
 func test_cards_raise_the_cap_in_real_casts() -> void:
 	var b := RunBuild.new()
@@ -143,7 +143,7 @@ func test_cards_raise_the_cap_in_real_casts() -> void:
 					b.apply(u)
 	var d := b.hero.kit.tap as CritterSkill
 	var n := d.count + d.extra_butterflies
-	assert_int(n).is_equal(7)
+	assert_int(n).is_equal(4)  # 화접도는 부를 때가 아니라 둘째 입에 번진다 (12-25)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -180,7 +180,7 @@ func test_quick_card_speeds_critters_not_cooldown() -> void:
 	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
 
 
-## 사용자 2026-11-30 '다': 화접도 나비는 무는 횟수 패 보너스를 받지 않고 (늘 extra_bites번), 빠른 붓은 최대 2장.
+## 화접도(12-24): 부를 때 수는 그대로, 갈라진 나비는 무는 횟수 패 보너스를 받지 않는다 (사용자 2026-11-30 '다'의 규칙 그대로). 빠른 붓은 최대 2장.
 func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 	var b := RunBuild.new()
 	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -191,7 +191,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 			if u.id == &"critter_quick":
 				assert_int(u.max_stacks).is_equal(2)
 	var d := b.hero.kit.tap as CritterSkill
-	assert_int(d.extra_bites).is_equal(4)
+	assert_int(d.spill_bites).is_equal(3)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -210,7 +210,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 		bites.append((c as SummonCritter).bites)
 		c.free()
 	bites.sort()
-	assert_array(bites).is_equal([4, 4, 4, d.bites, d.bites])  # 나비 셋 4번, 부른 둘은 패 보너스 (4 + 1)
+	assert_array(bites).is_equal([d.bites, d.bites])  # 부른 둘은 패 보너스 (4 + 1), 나비는 두 입째에 갈라진다
 
 
 ## 빠른 붓 두 장 + 한 마리 더 (Codex 7743e2a1): 실제로 부른 풀벌레마다 간격 /1.2², 빠르기 ×1.2², 무는 횟수 +2.

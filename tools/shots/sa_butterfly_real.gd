@@ -29,7 +29,7 @@ func _run() -> void:
 	(player.get_node("AutoAttack") as AutoAttack).set_physics_process(false)
 	var stage := StringName(a[1]) if a.size() > 1 else &"chochungdo"
 	RushPath.grow(main.progress, main.build, BossRush.table().row(&"shin_saimdang", stage), way)
-	print("[bf-real] rule=%s" % [CritterPile.rule() != null])
+	print("[bf-real] rule=%s" % [CritterPile.rule(player) != null])
 	var spot := ShotStage.brazier_spot(main) + Vector2(-70, 170)
 	ShotStage.move_hero(main, spot)
 	player.grant_invulnerability(999.0)
@@ -69,7 +69,7 @@ func _run() -> void:
 	var fired := -1
 	for f in 1500:  # 벌레가 쌓일 때까지 풀벌레를 되풀이, 문턱을 넘으면 0.5초 뒤 매화
 		clock[0] += 1000.0 / 60.0
-		var r := CritterPile.rule()
+		var r := CritterPile.rule(player)
 		var n := CritterPile.on_body(self, player, foes[0]).size() if r else 0
 		if fired < 0 and f % 70 == 0:
 			caster.cast(SkillCaster.Slot.TAP, 0.0, 1.0, 0.0)

@@ -86,7 +86,7 @@ func test_upgrades_raise_skill_vfx_level() -> void:
 	assert_int(build.hero.kit.tap.vfx_level).is_equal(1)  # 같은 기술은 한 성장에 한 번만
 	u.vfx_level_gain = 3
 	build.apply(u)
-	assert_int(build.hero.kit.tap.vfx_level).is_equal(4)
+	assert_int(build.hero.kit.tap.vfx_level).is_equal(2)  # 패 v4: 모습은 그 기술 패 문턱(2장 → 1단계 끝)에 막힌다
 	var original: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	assert_int(original.kit.tap.vfx_level).is_equal(0)  # 원본은 그대로
 
@@ -95,7 +95,7 @@ func test_major_upgrades_count_more() -> void:
 	for id in HEROES:
 		var pool: UpgradePool = load("res://data/upgrades/%s_major.tres" % id)
 		for u in pool.upgrades:
-			assert_int(u.vfx_level_gain).override_failure_message("%s %s" % [id, u.id]).is_equal(3)
+			assert_int(u.vfx_level_gain).override_failure_message("%s %s" % [id, u.id]).is_greater_equal(1)  # 패 v4: 큰 변형도 패 한 장
 
 
 func test_every_skill_has_a_painted_effect() -> void:

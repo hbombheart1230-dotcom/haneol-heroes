@@ -113,6 +113,8 @@ top_plus_props = PackedStringArray("beats")
 launch_px = 110.0
 shake_once = 0.66
 shake_on_contact = true
+storm_look_k = 1.9
+storm_trail_px = 170.0
 id = &"haeryong"
 display_name = "해룡참"
 element = &"water"
@@ -141,6 +143,7 @@ fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.08, 1.1667)
 fx_beats = ExtResource("jr_pado")
 counter_tags = PackedStringArray("line")
 growth = true
@@ -154,6 +157,7 @@ color = Color(0.0573, 0.884, 0.931, 1)
 fx_color = Color(0.456, 0.689, 0.715, 1)
 length = 600.0
 width = 45.0
+body_from = 50.0
 strip_edge_px = 10.0
 hit_band_gap = 8.0
 hit_count = 3
@@ -192,6 +196,7 @@ growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.02, 1.03)
 fx_beats = ExtResource("jr_kalbaram")
 counter_tags = PackedStringArray("big")
 growth = true
@@ -229,6 +234,7 @@ final_pause_s = 0.115
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.02, 1.038)
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("cuts")
