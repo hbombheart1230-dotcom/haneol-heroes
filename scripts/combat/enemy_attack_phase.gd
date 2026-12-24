@@ -28,6 +28,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	if a.state != EnemyAttack.State.READY or player == null or TellUnderUi.banner_holding() or SetPieceHush.holding() or not EnemyLeap.can_start(a.data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
 		return false
 	if a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격·이어치기·맞춰 덤비기 모두 여기를 지난다
+		_drop_stale_chain(a)
 		return false
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := a.aim_dir if a._chained and a.data.chain_turn_max_deg > 0.0 and not a.last_charge_clipped else Vector2.ZERO
@@ -60,6 +61,16 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._evaded = false
 	a._was_inside = a.contains(player.global_position)
 	return true
+
+
+## 화면 밖이라 못 낸 근접 이어치기가 STALE_CHAIN초 넘게 묵으면 버리고 처음 공격부터 (이어치기는 거리·숨죽임·상한 문을 건너뛰어서,
+## 몇 초 뒤 화면에 들자마자 불쑥 나가면 안 된다 — 독립 검토 12-25).
+const STALE_CHAIN := 1.0
+
+static func _drop_stale_chain(a: EnemyAttack) -> void:
+	if a._chained and not a.is_shoot() and a.since_strike() > a._recover_total + STALE_CHAIN:
+		a._chained = false
+		a.data = ChainRestart.next(a, a._last_dist)
 
 
 ## 겨눌 자리·방향·걸어 들어갈 거리 (예고 길이 w로 앞질러 조준).

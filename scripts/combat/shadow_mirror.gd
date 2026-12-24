@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## 치켜듦 (12-25): 곧 칠 내닫기가 cue_lead초 안이면 사본이 치켜들고, 처음 그 순간 정예의 예고 소리. 갓 맞아 이번엔 안 다치면 없음.
+## 치켜듦 (12-25): 곧 칠 내닫기가 cue_lead초 안이면 사본이 치켜들고, 내닫기마다 그 순간에 정예의 예고 소리 (잇달아 내달아도 하나하나 0.35초 전). 갓 맞아 이번엔 안 다치면 없음.
 func _raise(at: float) -> void:
 	_cue = 0.0
 	for ev: Array in _events:
@@ -74,13 +74,13 @@ func _raise(at: float) -> void:
 			return
 		if (int(ev[1]) != Ev.DASH and not data.swing_hits) or _cd > left:
 			continue
-		_cue = maxf(1.0 - left / data.cue_lead, 0.001)
+		if _cue <= 0.0:  # 몸짓은 가장 먼저 칠 것으로
+			_cue = maxf(1.0 - left / data.cue_lead, 0.001)
 		if ev.size() < 6:  # 내닫기 하나에 한 번
 			ev.append(true)
 			if hits(ev[2], player.global_position, data.cue_sound_px):
 				cues += 1
 				TellSound.play(enemy, cue_sfx(enemy.difficulty_mode))
-		return
 
 
 ## 그 난이도의 내려찍기 예고 소리 (지옥은 종류별 소리).
