@@ -9,6 +9,7 @@ const SHADOW := Color(0.0, 0.0, 0.02, 1.0)
 const OUT := 0.06
 const STAY := 0.03
 const BACK := 0.11
+const HAND := 0.75  ## 손 높이 ÷ BossChainView.LIFT (무기 끝 기록은 다 휘두른 발치라 못 씀)
 
 var boss: WeakRef
 var _hand := Vector2.ZERO  # 대장 자리 기준
@@ -29,8 +30,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	e.get_parent().move_child(v, 0)  # 그늘은 몸 뒤 바닥에
 	v.global_position = Vector2.ZERO
 	v._at = e.attack.target_point
-	v._hand = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir) - e.global_position
-	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, 40), true)
+	v._hand = Vector2(0, -BossChainView.LIFT * HAND)
+	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), -v._hand, true)
 	var from := e.global_position + v._hand
 	v._links.begin_fly(from, v._at)
 	return v

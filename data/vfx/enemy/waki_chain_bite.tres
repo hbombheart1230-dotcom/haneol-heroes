@@ -12,6 +12,7 @@ decal_size = 220.0
 decal_time = 0.5
 decal_fade_in = 0.03
 decal_layers = 1
+decal_align = true
 paint_sweep = 1.0
 paint_from = 0.3
 paint_out = true
