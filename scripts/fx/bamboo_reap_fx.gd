@@ -99,7 +99,8 @@ static func cut_time(foot: Vector2, aim: float, sweep: float, start_k: float, dr
 static func fall_dir(foot: Vector2, sweep: float) -> Vector2:
 	var out := foot.normalized()
 	var v := (Vector2(-out.y, out.x) * sweep * 0.8 + out * 0.55).normalized()
-	return Vector2(0.5 * (1.0 if v.x >= 0.0 else -1.0), v.y).normalized() if absf(v.x) < 0.5 else v
+	v.y = minf(v.y, 0.4)  # 화면 아래쪽(보는 이 쪽)으로 넘어지면 눈앞에서 짧아져 구부러진 토막으로 보인다
+	return Vector2(0.5 * (1.0 if v.x >= 0.0 else -1.0), v.y).normalized() if absf(v.x) < 0.5 else v.normalized()
 
 
 func _plant(radius: float) -> void:

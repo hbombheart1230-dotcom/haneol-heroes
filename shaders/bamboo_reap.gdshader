@@ -46,7 +46,8 @@ float cut_time(vec2 foot) {
 vec2 fall_dir(vec2 foot) {
 	vec2 o = normalize(foot);
 	vec2 v = normalize(vec2(-o.y, o.x) * side * 0.8 + o * 0.55);
-	return abs(v.x) < 0.5 ? normalize(vec2(v.x >= 0.0 ? 0.5 : -0.5, v.y)) : v;
+	v.y = min(v.y, 0.4);
+	return abs(v.x) < 0.5 ? normalize(vec2(v.x >= 0.0 ? 0.5 : -0.5, v.y)) : normalize(v);
 }
 
 // 벤 뒤 t초의 윗동에서 줄기 안의 자리 q (옆, 높이). 밑동 자리에서 잰 화면 px.
