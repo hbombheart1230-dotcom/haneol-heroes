@@ -4,8 +4,8 @@ extends SceneTree
 ## <기술>_<패>_<틀>.png. plain = 패 없는 모습만 (예전 판 견줌). 줄: SJCARD <기술> <패> 잃은 체력, 맞은 적
 
 const CARDS := {"tap": ["", "jeong_wide*3", "jeong_dmg*3", "glyph_burst", "jeong_echo"], "dash": ["", "meteor_wide*3", "meteor_dmg*3", "orbit_stars", "major_shower"],
-	"charge": ["", "star_dmg*3", "star_more*3", "major_big_dipper", "star_redraw"], "counter": ["", "sundial_long*3", "sundial_dmg*3", "major_stopped", "sundial_again"]}
-const AT := {"tap": [14, 50, 85, 120, 165], "dash": [18, 24, 32, 42, 80], "charge": [70, 150, 185, 192, 200, 208, 240], "counter": [20, 50, 75, 170, 250]}
+	"charge": ["", "star_dmg*3", "star_more*3", "major_big_dipper", "star_redraw"], "counter": ["", "sundial_long*3", "sundial_again*3", "major_stopped", "sundial_shade"]}
+const AT := {"tap": [14, 50, 85, 120, 165], "dash": [24, 42, 60, 80, 120], "charge": [150, 186, 194, 202, 214], "counter": [20, 40, 75, 130, 190]}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 const STAGE := 2
 

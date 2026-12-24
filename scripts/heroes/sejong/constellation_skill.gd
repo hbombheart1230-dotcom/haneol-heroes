@@ -72,6 +72,8 @@ extends SkillDef
 ## 0보다 크면 다 그은 뒤 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0
 @export var star_burst_wait: float = 0.55  # 다 그은 뒤 이 초에 한꺼번에 (마지막 큰 별이 진 다음이라야 따로 보인다)
+@export var star_burst_step: float = 0.04  # 별끼리 이 초씩 늦게, 빛살이 사는 초
+@export var star_burst_life: float = 0.7
 ## 별 터짐 그림 (별마다 star_burst_radius + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "북두칠성 터짐 그림 없음".
 @export var star_burst_vfx: SkillVfxData
 @export var star_burst_edge_px: float = 20.0
@@ -295,7 +297,8 @@ class StarChainRun extends SkillRun:
 	## 별이 다 박힌 뒤 남는 별자리 (ConstellationHold), 영웅 자리(첫 선 시작), 모은 정도.
 	var hold: ConstellationHold = null
 	var again := 0  # 지금 몇 번째 다시 긋는 중인가 (0 = 처음)
-	var boom := -1.0  # 북두칠성: 다 그은 뒤 터지기까지 남은 초 (음수 = 없음)
+	var boom := INF  # 북두칠성: 다음 별이 터지기까지 남은 초, 터진 별 수
+	var boomed := 0
 	var origin: Vector2
 	var charge := 1.0
 
@@ -332,10 +335,11 @@ class StarChainRun extends SkillRun:
 		if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()  # 영웅이 쓰러지면 남은 별·유성·선 별빛을 모두 버린다 (cancelled라 skill_cast 없음)
 		wait -= delta
-		if boom >= 0.0:
-			boom -= delta
-			if boom < 0.0:
-				hits += ConstellationView.burst_stars(skill, ctx, pts)
+		boom -= delta
+		while boomed < pts.size() and boom < 0.0:
+			hits += ConstellationView.burst_star(skill, ctx, pts[boomed])
+			boomed += 1
+			boom += skill.star_burst_step
 		if shower:
 			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
@@ -352,7 +356,7 @@ class StarChainRun extends SkillRun:
 					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
 				elif hold:
 					hits += hold.tick(delta)
-				finished = hold != null and hold.done() and boom < 0.0
+				finished = hold != null and hold.done() and (boom == INF or boomed >= pts.size())
 				break
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null

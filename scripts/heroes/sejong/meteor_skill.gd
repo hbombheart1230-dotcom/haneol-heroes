@@ -38,6 +38,9 @@ extends SkillDef
 @export var orbit_interval: float = 0.5
 @export var orbit_art: Texture2D
 @export var orbit_px: float = 56.0
+## 별 그림 크기(px, 0이면 orbit_px)와 붓 꼬리(라디안): 맞는 넓이는 orbit_px 그대로 (메인 12-24 "유성의 절반쯤 + 꼬리 획").
+@export var orbit_art_px: float = 0.0
+@export var orbit_tail: float = 0.0
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -109,6 +112,8 @@ func orbit(ctx: SkillContext) -> OrbitStars:
 		if n is OrbitStars and (n as OrbitStars).owner_node == ctx.player:
 			n.queue_free()
 	var o := OrbitStars.make(ctx, orbit_stars, orbit_radius, orbit_time, orbit_damage, orbit_interval, orbit_art, orbit_px)
+	o.star_px = orbit_art_px if orbit_art_px > 0.0 else orbit_px
+	o.tail = orbit_tail
 	o.add_to_group(&"hero_orbit_stars")
 	ctx.add_to_world(o, ctx.player.global_position)
 	return o

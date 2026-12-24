@@ -5,6 +5,10 @@ extends OrbitGlyphs
 
 var star_art: Texture2D
 var star_px: float = 56.0
+## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
+var tail: float = 0.0
+var tail_px: float = 30.0
+var tail_color := Color(1.0, 0.86, 0.5, 0.85)
 
 
 ## n개 별 고리 (glyphs는 수만 센다: 글자로 그리지 않는다).
@@ -33,5 +37,33 @@ func _draw() -> void:
 	var fade := clampf((duration - age()) / 0.4, 0.0, 1.0) * clampf(age() / 0.2, 0.0, 1.0)
 	var n := glyphs.length()
 	var s := Vector2.ONE * star_px
+	if tail > 0.0:
+		_draw_tails(n, fade)
 	for i in n:
 		draw_texture_rect(star_art, Rect2(_glyph_at(i, n) - s * 0.5, s), false, Color(1, 1, 1, fade))
+
+
+## 붓 획을 도는 길을 따라 휘어 별마다 뒤에 붙인다: 별 쪽이 굵고 꼬리 끝은 가늘고 옅다. 별이 몇이든 그리기 한 번.
+func _draw_tails(n: int, fade: float) -> void:
+	var stroke: Texture2D = Feedback.feel_data().stroke_art
+	if stroke == null:
+		return
+	const SEG := 8
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for i in n:
+		var head := _glyph_angle(i, n)
+		for k in SEG + 1:
+			var f := float(k) / SEG
+			var d := Vector2.from_angle(head - signf(spin_speed) * tail * f)
+			var w := tail_px * 0.5 * (1.0 - f)
+			var c := Color(tail_color, tail_color.a * fade * (1.0 - f))
+			var at := pts.size()
+			pts.append_array([d * (radius - w), d * (radius + w)])
+			cols.append_array([c, c])
+			uvs.append_array([Vector2(f, 0), Vector2(f, 1)])
+			if k < SEG:
+				idx.append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), stroke.get_rid())

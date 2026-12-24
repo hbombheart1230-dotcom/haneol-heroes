@@ -13,11 +13,16 @@ extends SkillDef
 ## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
 ## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
 @export var sweeps: int = 1
-## 큰 변형 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. sweeps와 달리 피해를 나누지 않는다 — 더 도는 바퀴도 앞 바퀴와 같은 피해.
+## 많이 패 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. sweeps와 달리 피해를 나누지 않는다 — 더 도는 바퀴도 앞 바퀴와 같은 피해.
 @export var more_sweeps: int = 0
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
+@export_group("큰 변형 · 남는 그늘 (패 v4)")
+## 0보다 크면 바늘이 쓸고 간 자리가 이 초 동안 남아 들어온 적도 느리게 한다 (SundialShade). 색 = 판 그림에 곱하는 먹빛.
+@export var shade_time: float = 0.0
+@export var shade_color: Color = Color(0.12, 0.1, 0.14, 0.5)
+@export_group("")
 ## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
 ## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
 @export var expose_bonus: float = 0.0
@@ -70,6 +75,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
+	if shade_time > 0.0:
+		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact
 	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
 		var dir := ctx.player.facing

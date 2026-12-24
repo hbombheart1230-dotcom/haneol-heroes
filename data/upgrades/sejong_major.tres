@@ -140,7 +140,7 @@ value = 0.8
 script = ExtResource("2_up")
 id = &"major_stopped"
 title = "해시계 · 멈춘 시간"
-description = "느려진 적이 잠시 완전히 멈춘다"
+description = "느려진 적이 0.8초 완전히 멈춘다"
 icon = ExtResource("icon_major_stopped")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
@@ -148,24 +148,24 @@ weight = 1.0
 form_of = &"counter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_stopped_0")])
 
-[sub_resource type="Resource" id="Mod_sundial_again_0"]
+[sub_resource type="Resource" id="Mod_sundial_shade_0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"more_sweeps"
+property = &"shade_time"
 op = 0
-value = 1.0
+value = 2.5
 
-[sub_resource type="Resource" id="Up_sundial_again"]
+[sub_resource type="Resource" id="Up_sundial_shade"]
 script = ExtResource("2_up")
-id = &"sundial_again"
-title = "해시계 · 거듭 쓸기"
-description = "바늘이 한 바퀴 더 돌며\n모두 다시 친다"
+id = &"sundial_shade"
+title = "해시계 · 남는 그늘"
+description = "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
 weight = 1.0
 form_of = &"counter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_again_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_shade_0")])
 
 [sub_resource type="Resource" id="Mod_major_double_0"]
 script = ExtResource("3_mod")
@@ -188,4 +188,4 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_double_0")])
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_again"), SubResource("Up_major_double")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double")])

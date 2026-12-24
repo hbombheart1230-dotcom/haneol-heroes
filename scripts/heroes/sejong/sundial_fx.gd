@@ -6,6 +6,7 @@ extends Node2D
 
 var skill: SundialSkill
 var _marks: Array[WeakRef] = []
+var _turn := PackedFloat32Array()  # 표마다 바늘이 돈 각: 멈춘 적의 바늘은 서 있다가 풀리면 다시 돈다 (멈춘 시간)
 var _age: float = 0.0
 var _life: float = 1.0
 var _ticked: bool = false
@@ -36,6 +37,7 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: 
 	n.skill = s
 	for en in targets:
 		n._marks.append(weakref(en))
+		n._turn.append(0.0)
 	n._life = maxf(s.mark_time, s.edge_time)
 	ctx.add_to_world(n, center)
 	n.z_as_relative = false
@@ -45,6 +47,10 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: 
 
 func _process(delta: float) -> void:
 	_age += delta
+	for i in _marks.size():
+		var e: Enemy = MetaRef.valid(_marks[i].get_ref()) as Enemy
+		if e and not (skill.freeze_time > 0.0 and e.is_stunned()):
+			_turn[i] += skill.mark_spin * delta
 	if not _ticked and _age >= skill.mark_time and skill.mark_time > 0.0:
 		_ticked = true
 		if skill.release_sfx != &"" and Feedback.instance:
@@ -64,12 +70,12 @@ func _draw() -> void:
 	var boost := 1.0 + minf(0.5, (skill.expose_bonus + skill.expose_steady) * 1.5)  # 받는 피해가 늘어난 표는 더 크고 또렷하게 (12-23)
 	var w := skill.mark_size * boost
 	var h := w * art.get_height() / maxf(art.get_width(), 1.0)
-	for wr in _marks:
-		var en: Enemy = MetaRef.valid(wr.get_ref()) as Enemy
+	for i in _marks.size():
+		var en: Enemy = MetaRef.valid(_marks[i].get_ref()) as Enemy
 		if en == null or not en.health or not en.health.is_alive():
 			continue
 		var p := to_local(en.global_position) + Vector2(0, -skill.mark_lift)
-		draw_set_transform(p, _age * skill.mark_spin, Vector2.ONE)  # 시계 바늘이 천천히 돈다
+		draw_set_transform(p, _turn[i], Vector2.ONE)  # 시계 바늘이 천천히 돈다
 		draw_texture_rect(art, Rect2(0.0, -h * 0.5, w, h), false, Color(skill.mark_color, minf(skill.mark_color.a * boost, 1.0) * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

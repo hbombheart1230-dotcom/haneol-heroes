@@ -119,9 +119,9 @@ func test_damage_mark_adds_and_expires() -> void:
 
 
 func test_sundial_cards_have_different_tastes() -> void:
-	var strong := _props(_card("sj", "sejong", &"sundial_dmg"))
+	var strong := _props(_card("sj", "sejong", &"sundial_again"))
 	var long := _props(_card("sj", "sejong", &"sundial_long"))
-	assert_array(strong.keys()).contains_exactly(["freeze_time"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 멈춤, 하나는 오래
+	assert_array(strong.keys()).contains_exactly(["more_sweeps"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 거듭, 하나는 오래
 	assert_array(long.keys()).contains_exactly(["slow_time", "mark_time"])  # 머리 위 시곗바늘도 그만큼 오래
 
 

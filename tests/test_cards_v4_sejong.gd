@@ -6,10 +6,10 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const DT := 1.0 / 60.0
 const WIDE := {&"tap": &"jeong_wide", &"dash": &"meteor_wide", &"charge": &"star_dmg", &"counter": &"sundial_long"}
-const MANY := {&"tap": &"jeong_dmg", &"dash": &"meteor_dmg", &"charge": &"star_more", &"counter": &"sundial_dmg"}
+const MANY := {&"tap": &"jeong_dmg", &"dash": &"meteor_dmg", &"charge": &"star_more", &"counter": &"sundial_again"}
 const FORMS := {&"tap": [&"glyph_burst", &"jeong_echo"], &"dash": [&"orbit_stars", &"major_shower"],
-	&"charge": [&"major_big_dipper", &"star_redraw"], &"counter": [&"major_stopped", &"sundial_again"]}
-const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"letters_splash", &"major_double"]
+	&"charge": [&"major_big_dipper", &"star_redraw"], &"counter": [&"major_stopped", &"sundial_shade"]}
+const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"letters_splash", &"major_double", &"sundial_dmg"]
 
 var _now := 100.0
 
@@ -155,7 +155,7 @@ func test_wide_cards_reach_further_each_time() -> void:
 
 func test_many_cards_hit_more_each_time() -> void:
 	var near := [Vector2(150, 0)]
-	for slot: StringName in [&"tap", &"dash", &"charge"]:
+	for slot: StringName in MANY:
 		var last := _sum(_lost(slot, [], near))
 		assert_int(last).override_failure_message(slot).is_greater(0)
 		for n in range(1, 4):
@@ -169,7 +169,7 @@ func test_many_cards_hit_more_each_time() -> void:
 
 func test_forms_do_what_the_text_says() -> void:
 	var near := [Vector2(150, 0), Vector2(190, 40)]
-	for id: StringName in [&"jeong_echo", &"star_redraw", &"major_big_dipper", &"sundial_again"]:
+	for id: StringName in [&"jeong_echo", &"star_redraw", &"major_big_dipper"]:
 		var slot := _card(id).form_of
 		var plain := _sum(_lost(slot, [], near))
 		var with := _sum(_lost(slot, [id], near))
@@ -185,6 +185,81 @@ func test_second_sweep_deals_a_full_turn() -> void:
 	var near := [Vector2(80, 0)]
 	var one := _sum(_lost(&"counter", [], near))
 	assert_int(_sum(_lost(&"counter", [&"sundial_again"], near))).is_equal(one * 2)
+	assert_int(_sum(_lost(&"counter", [&"sundial_again", &"sundial_again", &"sundial_again"], near))).is_equal(one * 4)
+
+
+func _ctx(list: Array) -> SkillContext:
+	var p: Player = auto_free(Player.new())
+	p.hero = load(HERO)
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.RIGHT
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = auto_free(Node2D.new())
+	add_child(ctx.world)
+	ctx.enemy_source = func() -> Array: return list
+	return ctx
+
+
+func _foe(at: Vector2) -> Enemy:
+	var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
+	e.data = load(SOLDIER)
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
+
+
+## 남는 그늘: 바늘이 지난 자리만, 마지막으로 지난 뒤 2.5초, 늦게 들어온 적도 느려진다. 피해 없음.
+func test_shade_slows_whoever_enters_the_swept_part() -> void:
+	var late := _foe(Vector2(900, 0))
+	var ctx := _ctx([late])
+	var s := _skill(&"counter", [&"sundial_shade"]) as SundialSkill
+	ctx.skill = s
+	var z := SundialShade.lay(ctx, s, Vector2.ZERO, 1)
+	z.set_physics_process(false)
+	z._physics_process(DT)
+	late.global_position = Vector2(-150, 0)  # 반 바퀴 쪽: 아직 안 지났다
+	for i in 12:
+		z._physics_process(DT)
+	assert_float(late.speed_scale()).is_equal(1.0)
+	for i in 60:
+		z._physics_process(DT)
+	assert_float(late.speed_scale()).is_equal_approx(s.slow_factor, 0.001)
+	assert_int(late.health.current).is_equal(late.health.max)
+	for i in 200:
+		z._physics_process(DT)
+	assert_bool(z.is_queued_for_deletion()).is_true()
+
+
+## 멈춘 시간: 멈춘 적의 바늘은 서 있고, 풀리면 다시 돈다.
+func test_hand_stops_with_the_frozen_enemy() -> void:
+	var e := _foe(Vector2(100, 0))
+	var ctx := _ctx([e])
+	var s := _skill(&"counter", [&"major_stopped"]) as SundialSkill
+	ctx.skill = s
+	e.stun(s.freeze_time)
+	var list: Array[Enemy] = [e]
+	var fx := SundialFx.start(ctx, s, Vector2.ZERO, list, null)
+	fx.set_process(false)
+	fx._process(0.2)
+	assert_float(fx._turn[0]).is_equal(0.0)
+	e._stun_left = 0.0
+	fx._process(0.2)
+	assert_float(fx._turn[0]).is_greater(0.0)
+
+
+## 떠도는 별은 그림만 커지고 맞는 넓이는 그대로.
+func test_orbit_stars_look_bigger_but_hit_the_same() -> void:
+	var s := _skill(&"dash", [&"orbit_stars"]) as MeteorSkill
+	var o := s.orbit(_ctx([]))
+	assert_float(o.star_px).is_equal_approx(s.fall_size * 0.5, 1.0)
+	assert_float(o.glyph_radius).is_equal(28.0)
+	assert_float(o.tail).is_greater(0.0)
 
 
 func test_pairs_need_cards_that_still_come_up() -> void:
