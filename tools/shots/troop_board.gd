@@ -121,6 +121,7 @@ func _one(id: String, out: String, mode: int) -> void:
 		var wind: Array = []  # [비율, 그림]
 		var after: Array[Image] = []
 		var n_after := 0
+		var hit_at := -1
 		for i in 320:
 			p.global_position = home
 			p.health.current = p.health.max
@@ -132,9 +133,15 @@ func _one(id: String, out: String, mode: int) -> void:
 					wind.append([e.attack.windup_ratio(), await _cell(mid)])
 			else:
 				n_after += 1
-				if n_after in [1, 6, 14, 32]:
+				var shoot := q.kind == EnemyAttackData.Kind.SHOOT
+				if hit_at < 0 and p.health.current < p.health.max:
+					hit_at = n_after
+				if shoot:  # 쏘기: 쏜 순간 둘 + 닿은 순간 둘 (닿는 때는 거리마다 달라 맞은 틀에서 센다)
+					if n_after in [1, 6] or (hit_at >= 0 and n_after - hit_at in [1, 5]):
+						after.append(await _cell(mid))
+				elif n_after in [1, 6, 14, 32]:
 					after.append(await _cell(mid))
-				if n_after > 34:
+				if after.size() >= 4 or n_after > (90 if shoot else 34):
 					break
 		var row: Array[Image] = []
 		for want: float in [0.25, 0.6, 0.95]:
