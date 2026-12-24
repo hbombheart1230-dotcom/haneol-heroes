@@ -168,6 +168,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 static func flow_shader(r: Resource) -> Shader:
 	if r is FlowRibbonData:
 		return FlowRibbonFx.SHADER
+	if r is BambooReapData:
+		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
 	if r is FlowBurstData:

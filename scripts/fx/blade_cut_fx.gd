@@ -29,6 +29,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	var aim := e.attack.aim_dir
 	if d.kind == EnemyAttackData.Kind.CONE:
+		BambooReapFx.cut(e, c, at, aim)
 		return cone(f.fx, c, at, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else (BossElementFx.next_side(e) if c.alternate else -1.0)) != null
 	var ax := d.long_axis(at, aim)
 	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim) != null

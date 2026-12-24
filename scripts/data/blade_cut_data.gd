@@ -37,6 +37,8 @@ extends Resource
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2
+## 이 날이 베는 둘레의 가는 대 (BambooReapFx): 예고 때 서고, 날이 지난 차례대로 잘려 넘어간다. 온 둘레를 도는 부채꼴만. 없으면 안 선다.
+@export var grove: BambooReapData
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0

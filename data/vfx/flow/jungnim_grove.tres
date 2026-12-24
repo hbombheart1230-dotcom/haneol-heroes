@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BambooReapData" format=3]
+
+; 죽림공 대숲 낫질 (30 간판): 둘레에 선 가는 대가 낫에 잘려 넘어간다. 줄기는 필살 답의 대숲 그림(bamboo_stand)의 앞 가운데 한 대를 가늘게, 조금 누렇게 (숨는 굵은 대와 헷갈리지 않게).
+[ext_resource type="Script" path="res://scripts/data/bamboo_reap_data.gd" id="1_d"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/bamboo_stand.png" id="t_stand"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_d")
+stem_tex = ExtResource("t_stand")
+palette = ExtResource("pal")

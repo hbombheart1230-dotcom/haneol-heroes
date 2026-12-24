@@ -12,6 +12,7 @@ static var _marks := {}
 static func windup(e: Enemy) -> void:
 	EnemyBladeTrail.ensure(e)
 	BossHitFx.brace(e)
+	BambooReapFx.stand(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 
