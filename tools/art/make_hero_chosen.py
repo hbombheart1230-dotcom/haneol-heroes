@@ -49,7 +49,11 @@ SOLID_POLY = {
     "yi_sun_sin": [[(704, 283), (741, 234), (781, 191), (834, 134), (929, 60),
         (922, 99), (859, 171), (832, 198), (807, 216), (773, 244), (740, 278), (714, 305)]],
     "gwanggaeto": [[(846, 27), (1017, 11), (888, 128), (880, 114), (860, 104), (846, 60)],
-        [(252, 333), (332, 333), (330, 370), (300, 395), (255, 385)]],
+        [(252, 333), (332, 333), (330, 370), (300, 395), (255, 385)],
+        [(308, 235), (316, 218), (323, 215), (340, 208), (348, 204), (356, 206), (363, 202), (369, 205), (376, 213),
+            (376, 228), (386, 238), (376, 257), (340, 252)],  # 왼 주먹
+        [(92, 334), (133, 302), (145, 327)],  # 창 밑동
+        [(520, 166), (580, 148), (610, 140), (610, 165), (566, 180), (547, 187), (520, 194)]],  # 번개 비친 창대
 }
 # 손바닥 위 별빛 (세종): 둘러싸여 흰 덩어리로 남던 심을 흰색을 뺀 빛으로.
 GLOW_BOX = {"sejong": [(740, 180, 860, 246)]}
@@ -64,6 +68,9 @@ POCKET_BOX = {
 POCKET_FROM = 238  # 이보다 밝고
 POCKET_SAT = 14  # 색이 이보다 옅은 점
 POCKET_MIN = {"shin_saimdang": 300}  # 이보다 작은 덩어리는 그대로 (띠의 흰 무늬)
+# 둘레가 이보다 밝은 초록 값이면 번개의 흰 심이라 그대로 (술·머리카락 둘레는 붉거나 어둡다)
+POCKET_GLOW = {"gwanggaeto": 165}
+POCKET_SEED = {"gwanggaeto": [(380, 270), (237, 339), (459, 368), (179, 423)]}  # 번개에 둘러싸였지만 바탕인 곳 (주먹 아래, 머리카락·손목 옆): 이 점이 든 덩어리는 뺀다
 POCKET_REACH = 4  # 갇힌 흰 바탕 둘레를 반투명으로 빼는 깊이
 
 
@@ -81,15 +88,20 @@ def in_boxes(shape: tuple, boxes: list) -> np.ndarray:
     return m
 
 
-def pockets(cand: np.ndarray, boxes: list, least: int) -> np.ndarray:
+def pockets(cand: np.ndarray, boxes: list, least: int, green: np.ndarray, glow: float, seeds: list) -> np.ndarray:
     hit = np.zeros(cand.shape, bool)
     lab, n = ndimage.label(cand, np.ones((3, 3)))
     if n == 0 or not boxes:
         return hit
     size = np.bincount(lab.ravel())
+    sure = {lab[y, x] for x, y in seeds} - {0}
     for i, (sy, sx) in enumerate(ndimage.find_objects(lab), 1):
         if size[i] >= least and any(x0 <= sx.start and sx.stop <= x1 and y0 <= sy.start and sy.stop <= y1 for x0, y0, x1, y1 in boxes):
-            hit[sy, sx] |= lab[sy, sx] == i
+            area = (slice(max(sy.start - 6, 0), sy.stop + 6), slice(max(sx.start - 6, 0), sx.stop + 6))
+            m = lab[area] == i
+            ring = ndimage.binary_dilation(m, iterations=5) & ~ndimage.binary_dilation(m, iterations=2)
+            if i in sure or green[area][ring].mean() < glow:
+                hit[area] |= m
     return hit
 
 
@@ -124,7 +136,8 @@ def cut_soft(img: Image.Image, reach: int, light_from: int, ink_box: tuple = Non
     keep_in = in_boxes(lo.shape, KEEP_BOX.get(hero, []))
     bg &= ~(keep_in & ~np.isin(lab, list(edge)))  # 몸 안에 둘러싸인 순백은 구멍이 아니다
     white = (lo >= POCKET_FROM) & (a.max(axis=2) - lo < POCKET_SAT) & ~bg & ~keep_in
-    pocket = pockets(white, POCKET_BOX.get(hero, []), POCKET_MIN.get(hero, 3))
+    pocket = pockets(white, POCKET_BOX.get(hero, []), POCKET_MIN.get(hero, 3), a[..., 1], POCKET_GLOW.get(hero, 256),
+        POCKET_SEED.get(hero, []))
     # 배경에서 밝은 점을 따라 reach 걸음 안쪽 (어두운 윤곽선을 넘지 않는다)
     soft = bg.copy()
     lightish = lo >= light_from
