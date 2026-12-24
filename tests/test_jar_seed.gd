@@ -2,7 +2,6 @@ extends GdUnitTestSuite
 ## 항아리 난수는 판마다 다르다 (12-24): 전장마다 고정된 씨앗이라 첫 항아리에서 탕약이 나오는지가 어느 판이나 같았다
 ## (봇 128판에서 항아리를 하나만 깬 14판 모두 0개). 고정한 시뮬·시험은 그대로 되풀이된다. 나올 확률·양은 안 바뀐다.
 
-const MAIN := "res://scenes/main.tscn"
 const RUNS := 400
 
 
@@ -41,16 +40,20 @@ func test_fork_repeats_and_does_not_move_the_fight_line() -> void:
 	assert_int(FightRng.fork(1)).is_not_equal(a)
 
 
-## 진짜 게임의 무대 입히기: 씨앗이 같으면 같은 자리, 다르면 다른 자리.
-func test_real_stage_jars_follow_the_run() -> void:
-	var main: Node = load(MAIN).instantiate()
-	get_tree().root.add_child(main)
-	await get_tree().process_frame
-	var spots: Array = []
+## 게임이 쓰는 길 (StageApply.jars)과 진짜 전장 자료: 씨앗이 같으면 같은 자리·같은 탕약, 다르면 다르다. 전장의 고정 씨앗은 안 쓴다.
+func test_stage_jars_follow_the_run() -> void:
+	var f: BreakableField = auto_free(BreakableField.new())
+	add_child(f)
+	f.set_physics_process(false)
+	var st: StageTheme = load("res://data/stages/hansan_1592.tres")
+	var seen: Array = []
 	for s: int in [11, 11, 18]:
 		FightRng.seed_run(s)
-		StageApply.stage(main, main.run_config.stage)
-		spots.append(str(main.breakables.jars))
-	assert_str(spots[0]).is_equal(spots[1])
-	assert_str(spots[0]).is_not_equal(spots[2])
-	main.queue_free()
+		StageApply.jars(f, st, Rect2(-1000, -1400, 2000, 2800))
+		var spots := str(f.jars)
+		for k in 3:
+			f.break_at(0)
+		seen.append(spots + str(f.potions))
+	assert_str(seen[0]).is_equal(seen[1])
+	assert_str(seen[0]).is_not_equal(seen[2])
+	assert_bool(FileAccess.get_file_as_string("res://scripts/game/stage_apply.gd").contains("jars(m.breakables, st, arena.rect)")).is_true()

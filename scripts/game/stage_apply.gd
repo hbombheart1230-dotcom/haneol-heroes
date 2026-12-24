@@ -4,6 +4,11 @@ extends RefCounted
 ## (main.gd에는 class_name이 없어 m은 타입 없이 받는다).
 
 
+## 부서지는 물건 놓기: 자리와 탕약 뽑기는 판마다 다르다 (12-24, 고정한 시뮬·시험은 그대로).
+static func jars(field: BreakableField, st: StageTheme, rect: Rect2) -> void:
+	field.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))
+
+
 ## 무대 바꾸기: 바닥·소품, 적 구성. 고르기 화면과 시작 때 부른다.
 static func stage(m, st: StageTheme) -> void:
 	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult if st else 1.0  # 밝은 바닥은 조준선 그림자 진하게 (없으면 되돌림)
@@ -40,7 +45,7 @@ static func stage(m, st: StageTheme) -> void:
 			_wire_hazards(m, arena.hazards)
 		if m.breakables:
 			m.breakables.obstacles = arena.obstacles
-			m.breakables.setup(st.breakable, arena.rect.grow(-maxf(st.prop_inset, 160.0)), FightRng.fork(BreakableField.SEED_SALT))
+			jars(m.breakables, st, arena.rect)
 	if m.spawner and not st.spawn_table.is_empty():
 		m.spawner.spawn_table = st.spawn_table
 		m.spawner.spawn_weights = st.spawn_weights
