@@ -83,6 +83,11 @@ func test_gwanggaeto_hazards_on_own_stages(timeout := 1800000) -> void:
 
 ## 씨앗 하나로는 판 길이가 ±20% 흔들린다 (세종 씨앗 11: 장치 없음 100.4초 ↔ 비킴 124.0초 +23.5%, 씨앗 23은 141.5 ↔ 111.3초 −21%,
 ## 세 씨앗 평균은 120.4 ↔ 120.1초) — 영웅마다 세 씨앗 평균으로 견준다.
+## 기준 (메인 2026-12-24): 이 시험은 장치가 판을 망치는지를 본다. "세 씨앗 모두 도착"은 장치와 상관없이 진 판에도 걸렸다 —
+## 세종 씨앗 23이 77초에 중장 셋에게 쓰러짐 (포격엔 0번). 씨앗 12개로 재니 진 판 27.1 0 · 겨눔 1 (씨앗 23) · 28 1 (씨앗 127), 28의 씨앗 23은 도착.
+## 한 판 질 확률이 1/12이면 셋 중 하나라도 질 확률은 약 23%, 둘 이상은 약 2%. 그래서:
+##   ① 셋 가운데 둘 이상 도착  ② 진 판은 포격에 맞은 수 0 (장치 탓이면 한 판이라도 빨강)
+##   ③ 시간은 켠 판·끈 판이 둘 다 도착한 씨앗만 (일찍 진 판은 짧아서 평균을 속인다). 받은 피해 0.6은 세 판 모두로 그대로.
 func test_other_heroes_on_hansan_with_the_cannon_line() -> void:
 	for hero_id in ["sejong", "shin_saimdang"]:  # 광개토는 위 OWN_STAGES 시험으로 (메인 12-10)
 		var off := []
@@ -90,9 +95,23 @@ func test_other_heroes_on_hansan_with_the_cannon_line() -> void:
 		for s in SEEDS:
 			off.append(await _run(hero_id, s, false))
 			on.append(await _run(hero_id, s, true))
-		var msg := "%s 평균 장치 없음 %.1f초 ↔ 비킴 %.1f초" % [hero_id, _mean(off, "time"), _mean(on, "time")]
+		var won := 0
+		var off_both := []  # 시간은 켠 판·끈 판이 둘 다 도착한 씨앗만
+		var on_both := []
+		for i in SEEDS.size():
+			var r: Dictionary = on[i]
+			if r["boss"]:
+				won += 1
+				if off[i]["boss"]:
+					off_both.append(off[i])
+					on_both.append(r)
+			else:
+				assert_int(r["hz_hero_hits"]).override_failure_message("%s 씨앗 %d: 진 판인데 포격에 맞음" % [hero_id, SEEDS[i]]).is_equal(0)
+		assert_int(won).override_failure_message("%s 대장까지 간 판" % hero_id).is_greater_equal(2)
+		assert_array(on_both).override_failure_message("%s 시간을 견줄 판이 없음" % hero_id).is_not_empty()
+		if on_both.is_empty():
+			continue
+		var msg := "%s 평균 (둘 다 도착 %d판) 장치 없음 %.1f초 ↔ 비킴 %.1f초" % [hero_id, on_both.size(), _mean(off_both, "time"), _mean(on_both, "time")]
 		print("[hazard-sim] " + msg)
-		for r: Dictionary in on:
-			assert_bool(r["boss"]).override_failure_message(hero_id).is_true()
 		assert_float(_mean(on, "share")).override_failure_message(msg).is_less(0.6)
-		assert_float(_mean(on, "time")).override_failure_message(msg).is_less_equal(_mean(off, "time") * 1.2)
+		assert_float(_mean(on_both, "time")).override_failure_message(msg).is_less_equal(_mean(off_both, "time") * 1.2)
