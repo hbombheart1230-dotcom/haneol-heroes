@@ -58,8 +58,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 @export var slam_mark_radius: float = 14.0
 ## [안, 기본 끔 — 사용자가 전후를 보고 정함] ⑤ 가: 바닥도 점도 없는 찌르기·돌진·부채 베기는 번쩍이는 동안만 무기 끝에서 치는 쪽으로 짧은 붓빛 한 줄.
 @export var tip_stroke: bool = false
-@export var tip_length: float = 92.0
-@export var tip_width: float = 20.0
+@export var tip_length: float = 110.0
+@export var tip_width: float = 15.0
 @export var tip_color: Color = Color(1.0, 0.94, 0.78)
 ## [안, 기본 흰빛 = 지금] ⑥ 가: 치기 직전 번쩍의 색. 맞은 번쩍(흰빛)과 갈라 보이게 하려면 호박빛 (1.0, 0.68, 0.28).
 @export var strike_tint: Color = Color.WHITE

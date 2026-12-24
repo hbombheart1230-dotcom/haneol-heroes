@@ -58,7 +58,7 @@ func _run() -> void:
 func _shot(foes: Array[Enemy], path: String, hit := false) -> void:
 	for e in foes:
 		if hit and e == foes[0]:
-			e._flash = 0.2
+			e._flash = Feedback.feel_data().flash_time * 0.95
 		EnemySprite.tick(e, true)
 		EnemySprite.pose(e, 0.0)
 		e.queue_redraw()

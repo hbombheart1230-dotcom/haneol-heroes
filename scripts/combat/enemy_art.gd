@@ -180,14 +180,15 @@ static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
 	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))
 
 
-## ⑤ 가: 무기 끝에서 치는 쪽으로 뻗는 짧은 붓빛 — 먹 밑획 위에 한지빛 한 줄, 끝으로 갈수록 가늘다 (빨강 아님). 치는 순간까지 뻗는다.
+## ⑤ 가: 무기 든 손에서 치는 쪽으로 뻗는 짧은 붓빛 — 먹 밑획 위에 한지빛 한 줄, 끝으로 갈수록 가늘다 (빨강 아님). 치는 순간까지 뻗는다.
 static func _tip_stroke(e: Enemy, c: CanvasItem, a: EnemyAttack, ts: TellShowData) -> void:
 	var dir := a.data.tilt_dir(a.aim_dir) if a.data.band_tilt_deg != 0.0 else a.aim_dir.normalized()
 	var k := 1.0 - clampf(a.strike_left() / ts.flash_time, 0.0, 1.0)
-	var from := e.to_local(EnemySprite.weapon_tip(e, String(a.data.anim), dir))
+	var r := e.body_radius * EnemySprite.look(e)
+	var from := Vector2(0.0, -r * 0.8) + dir * r * 1.15  # 손 높이, 몸 가장자리 (예고 동안 무기 끝은 뒤로 빠져 있어 치는 쪽과 어긋난다)
 	var reach := ts.tip_length * lerpf(0.35, 1.0, sqrt(k))
-	InkPaint.tail(c, from - dir * 6.0, dir, reach * 1.08, ts.tip_width * 1.7, Color(Ink.INK, 0.7))
-	InkPaint.tail(c, from, dir, reach, ts.tip_width, Color(ts.tip_color, 0.75 + 0.25 * k))
+	InkPaint.tail(c, from + dir * reach * 1.06, -dir, reach * 1.1, ts.tip_width * 1.8, Color(Ink.INK, 0.75))  # 꼬리 그림은 뒤쪽이 굵다: 끝에서 거꾸로 깔아 몸 쪽이 굵고 끝이 뾰족하게
+	InkPaint.tail(c, from + dir * reach, -dir, reach, ts.tip_width, Color(ts.tip_color, 0.8 + 0.2 * k))
 
 
 ## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).
