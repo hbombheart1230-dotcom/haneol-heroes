@@ -167,7 +167,10 @@ static func flow_shader(r: Resource) -> Shader:
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:
-		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
+		if (r as BossDebuffData).dash_clear_px > 0.0:
+			PowderSmoke.pattern()  # 무늬를 싸움 중에 처음 만들지 않게
+			return PowderSmoke.SMOKE
+		return Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY:

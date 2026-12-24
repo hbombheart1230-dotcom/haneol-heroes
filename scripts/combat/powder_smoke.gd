@@ -8,9 +8,31 @@ const SMOKE := preload("res://shaders/powder_smoke.gdshader")
 const FIRE_PX := 250.0
 const CLOSE := 1.1  ## 갈라진 길이 다시 메워지는 초
 
+static var _pattern: ImageTexture
+
 var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
 var _cut_k := 0.0
 var _lamp := Vector3.ZERO  # 가장 가까운 불빛 웅덩이 (자리, 반지름)
+
+
+## 뭉게구름 무늬 한 칸 (이어지는 256²): 엔진 잡음의 둥근 칸을 세 겹 겹치고 살짝 비튼 것. 그림 파일이 아니라 한 번 만들어 쥐고 있는다 (FxWarmup이 판 시작에).
+static func pattern() -> ImageTexture:
+	if _pattern == null:
+		var n := FastNoiseLite.new()
+		n.seed = 5
+		n.noise_type = FastNoiseLite.TYPE_CELLULAR
+		n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN_SQUARED
+		n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
+		n.frequency = 4.0 / 256.0
+		n.fractal_type = FastNoiseLite.FRACTAL_FBM
+		n.fractal_octaves = 3
+		n.fractal_gain = 0.5
+		n.domain_warp_enabled = true
+		n.domain_warp_type = FastNoiseLite.DOMAIN_WARP_SIMPLEX
+		n.domain_warp_frequency = 5.0 / 256.0
+		n.domain_warp_amplitude = 16.0
+		_pattern = ImageTexture.create_from_image(n.get_seamless_image(256, 256, true))
+	return _pattern
 
 
 func settle(area: PackedVector2Array) -> void:
@@ -18,6 +40,7 @@ func settle(area: PackedVector2Array) -> void:
 	if material == null:
 		return
 	material = data.palette.material(SMOKE)
+	(material as ShaderMaterial).set_shader_parameter("puff_tex", pattern())
 	var host := get_parent().get_parent() if get_parent() else null
 	var arena := host.get_node_or_null(^"Arena") as Arena if host else null
 	if arena and arena.lights and is_instance_valid(player):
