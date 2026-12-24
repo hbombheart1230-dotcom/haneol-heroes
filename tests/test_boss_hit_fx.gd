@@ -214,7 +214,15 @@ func test_drawn_rains_use_the_new_hit() -> void:
 		assert_int(a.kind).override_failure_message(p).is_equal(EnemyAttackData.Kind.SLAM)
 
 
-## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.15초 안에 사라진다.
+## 젖은 진흙 조각은 돌과 다른 그물 (둥근 테)이고, 기본은 돌이다.
+func test_soft_chips_use_their_own_mesh() -> void:
+	assert_float(BossHitData.new().chip_soft).is_equal(0.0)
+	assert_object(BossHitMesh.chips(true)).is_not_same(BossHitMesh.chips())
+	assert_object(BossHitMesh.chips(true)).is_same(BossHitMesh.chips(true))
+	assert_object(_node(load("res://data/vfx/hit/oidang_land.tres") as BossHitData)._chips.multimesh.mesh).is_same(BossHitMesh.chips(true))
+
+
+## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.3초 안에 사라진다.
 func test_peak_is_one_short_beat() -> void:
 	var d := load("res://data/vfx/hit/floor_wood.tres") as BossHitData
 	assert_float(d.peak).is_greater(0.0)
@@ -223,7 +231,8 @@ func test_peak_is_one_short_beat() -> void:
 	n.hit(Vector2.ZERO, 100.0)
 	assert_int(n._shade.live()).is_equal(0)
 	assert_int(n._peak.live()).is_equal(1)
-	for i in 10:
+	assert_float(d.peak_time).is_less(0.3)
+	for i in 14:
 		n._process(1.0 / 60.0)
 	assert_int(n._peak.live()).is_equal(0)
 	assert_int(n._chips.live()).is_equal(1)
@@ -272,3 +281,28 @@ func test_picture_reaches_the_hit_edge() -> void:
 			best = maxf(best, far[k])
 		assert_float(best).override_failure_message("%s 가로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))
 		assert_float(best * d.squash).override_failure_message("%s 세로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))
+
+
+## 세우는 기술: "꽂힌 점"이면 세운 쪽으로, "맞는 원"이면 맞는 자리 그대로. 세운 것이 원 밖에 서는 기술은 "맞는 원"이어야 한다 (안 보이는 것에 맞지 않게).
+func test_planting_moves_draw_where_they_hit() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	e.attack.target_point = Vector2(300, 0)
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.SLAM
+	a.radius = 70.0
+	a.spawn_on_strike = e.data
+	a.spawn_toward_px = 90.0
+	var h := BossHitData.new()
+	assert_vector(BossHitFx.spot(e, a, h)).is_equal_approx(Vector2(210, 0), Vector2(0.1, 0.1))
+	h.at = 1
+	assert_vector(BossHitFx.spot(e, a, h)).is_equal_approx(Vector2(300, 0), Vector2(0.1, 0.1))
+	for id: String in ["waegun_commander", "yodong_murongxi"]:  # spawn_toward_px를 쓰는 대장 모두
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		for p: EnemyAttackData in d.phases[0].patterns + ([d.attack] if d.attack else []):
+			if p and p.spawn_on_strike and p.spawn_toward_px > p.radius:
+				var hit := BossHitFx.found(d.attack_fx, BossElementFx.move_id(p)) as BossHitData
+				assert_bool(hit == null or hit.at == 1).override_failure_message("%s %s" % [id, p.move_name]).is_true()

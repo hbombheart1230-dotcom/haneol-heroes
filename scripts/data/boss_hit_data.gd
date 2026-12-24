@@ -9,11 +9,16 @@ extends Resource
 @export var life: float = 0.75
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
+## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
+@export_enum("꽂힌 점", "맞는 원") var at: int = 0
 @export_group("봉우리와 식음 (30)")
 ## 맞는 틀에 가운데가 한 번 가장 밝고 크다 (반지름의 몫, 0 = 없음). 대장 1 안팎, 거인 1.3~1.5 (몸 밖으로), 중장 0.7, 졸병은 0.
 @export var peak: float = 0.0
 ## 밝은 심이 차지하는 몫. 큰 몸이 가운데를 가리는 거인만 크게.
 @export_range(0.1, 0.8) var fill: float = 0.35
+## 봉우리가 떠 있는 초. 영웅의 흰 번쩍(약 0.1초)에 가리는 작은 판정만 조금 길게.
+@export_range(0.1, 0.3) var peak_time: float = 0.14
 ## 봉우리 뒤 조각·막이 어두워지는 몫 — 밝은 것은 가운데 심 하나만 남게.
 @export_range(0.0, 0.8) var cool: float = 0.35
 @export_group("솟는 줄기 (물·진흙·눈·흙)")
@@ -58,6 +63,8 @@ extends Resource
 @export var chip_rise: float = 0.55
 @export var chip_from: float = 0.28
 @export var chip_fly: float = 0.42
+## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
+@export_range(0.0, 1.0) var chip_soft: float = 0.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("바닥 전체가 맞음 (원 안이 다 맞는 것)")

@@ -24,3 +24,4 @@ from = 0.15
 reach = 1.0
 peak = 1.2
 fill = 0.58
+peak_time = 0.2

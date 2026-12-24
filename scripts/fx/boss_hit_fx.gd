@@ -114,7 +114,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
-	return play(h, _spot(e, a), a.radius, a.ring_inner, e) != null
+	return play(h, spot(e, a, h as BossHitData), a.radius, a.ring_inner, e) != null
 
 
 ## 중장 무기의 벤 자국 (순수, 시험용): 한 바퀴 도는 베기는 도는 획으로.
@@ -123,10 +123,10 @@ static func blade(fx: EnemyFxSet, id: StringName, deg: float) -> BladeCutData:
 	return cut.spin if cut and cut.spin and deg >= 360.0 else cut
 
 
-## 이 공격이 맞는 자리.
-static func _spot(e: Enemy, a: EnemyAttackData) -> Vector2:
+## 이 공격의 그림이 터지는 자리: 맞는 자리, 또는 자료가 고르면 (BossHitData.at) 세운 것이 꽂힌 점.
+static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 	var at := e.attack.target_point if a.kind == EnemyAttackData.Kind.SLAM and not a.leap else e.global_position
-	if a.spawn_on_strike and a.spawn_toward_px > 0.0:  # 세운 것이 꽂힌 점에서 (EnemyActions와 같은 자리)
+	if h != null and h.at == 0 and a.spawn_on_strike and a.spawn_toward_px > 0.0:  # EnemyActions와 같은 자리
 		at = at.move_toward(e.global_position, a.spawn_toward_px)
 	return at
 
@@ -217,11 +217,11 @@ func _ready() -> void:
 		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky, "cool": d.cool}))
 	if d.chips:
-		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
-			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool})
+		_chips = GwStormLayer.make(self, BossHitMesh.chips(d.chip_soft > 0.0), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool, "soft": d.chip_soft})
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"gold": p.core, "deep": p.body})
-		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill}))
+		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill, "span": d.peak_time}))
 		move_child(_light, _shade.get_index() + 1 if _shade else (_press.get_index() + 1 if _press else 0))  # 그늘 → 빛 → 봉우리 → 막·줄기·조각
 		move_child(_peak, _light.get_index() + 1)
 	if d.shots > 0:
@@ -240,8 +240,8 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:
 		var r := radius * d.peak
-		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, 0.22, 0.22)
-		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), 0.15, 0.15)
+		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, d.peak_time + 0.08, d.peak_time + 0.08)
+		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), d.peak_time + 0.01, d.peak_time + 0.01)
 	if _cracks:
 		_cracks.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.crack, 0.0, at), _now, -wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
@@ -287,7 +287,7 @@ func _darken() -> void:
 		return
 	if e.attack.windup_left() <= DARK:
 		var r := float(_brace["r"])
-		_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, _spot(e, e.attack.data)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
+		_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, spot(e, e.attack.data, d)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
 		_braced = _now
 		_brace = {}
 

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_p")
 hot = Color(1, 1, 0.96, 1)
-core = Color(0.93, 0.95, 0.8, 1)
-body = Color(0.76, 0.82, 0.56, 1)
-deep = Color(0.42, 0.52, 0.27, 1)
+core = Color(0.93, 0.97, 0.72, 1)
+body = Color(0.72, 0.85, 0.42, 1)
+deep = Color(0.3, 0.46, 0.14, 1)
 ink = Color(0.13, 0.18, 0.08, 1)
