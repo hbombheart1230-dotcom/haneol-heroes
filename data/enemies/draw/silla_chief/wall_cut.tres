@@ -20,6 +20,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+pick_kind = 3
 
 [sub_resource type="Resource" id="Spear"]
 script = ExtResource("1_atk")

@@ -214,3 +214,14 @@ func test_later_hits_can_be_walked_out_of() -> void:
 			else:  # 배로 덮치기: 그림자가 굳은 뒤 (leap_lock) 가운데서 가장자리까지 — 걷던 채로
 				assert_float(speed * d.leap_lock).is_greater_equal(d.radius)
 			d = d.follow_up
+
+
+## 필살 첫 수(내려치기)는 이어치기가 어디서 끝나든 바로 시작할 수 있다 (고르기 종류 = 칼질, 오이당 절정이 안 나오던 것).
+func test_pilsal_can_start_after_any_link() -> void:
+	for e: EnemyData in [OSHIWAKE, OIDANG]:
+		var first := e.boss_feel.big_beat.start_attack()
+		for n: String in ["칼 베기", "앞발 후려치기"]:
+			var d := _named(e, n)
+			while d:
+				assert_bool(BossPatternPicker.repeats(first, BossPatternPicker.shape_of(d))).override_failure_message("%s %s" % [e.id, d.resource_scene_unique_id]).is_false()
+				d = d.follow_up
