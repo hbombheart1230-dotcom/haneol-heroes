@@ -19,6 +19,7 @@ var waiter: Enemy
 var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
+static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
 ## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
 var broken := 0
