@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 길게 달리며 갈라지는 얼음 금 (RoadFx, 이만주 먼 돌진 30): 이만주 칼 베기의 금과 같은 말. 가운데 금이 앞으로 달리고 마디마다 가지가 띠 끝까지 뻗는다.
+// 길이 조각난 얼음판이 되어 앞으로 달려 나간다 (RoadFx, 이만주 먼 돌진 30). 넓은 옆 띠는 가운데에서 깨져 퍼지는 판 하나.
 // 양옆 조각은 금이 지나간 뒤 차례로 솟았다가 면마다 갈라져 부서진다.
 // 네모: UV = px 자리 (y = 0이 띠 가운데). 조각: UV.x <= -10 (RoadFx._shard).
 
@@ -17,7 +17,8 @@ uniform vec4 body : source_color = vec4(0.5, 0.8, 0.9, 1.0);
 uniform vec4 deep : source_color = vec4(0.2, 0.5, 0.6, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 
-const float CELL = 58.0;
+const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
+const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
 
 varying vec2 px;
 varying flat float face;
@@ -49,13 +50,9 @@ void vertex() {
 	}
 }
 
-float node(float i, float s, float half_w) {
-	return (h1(i * 12.99 + s * 78.2) - 0.5) * 0.42 * half_w;
-}
-
-// 금 한 줄을 세 겹 (먹·깊은 빛·흰 심)의 진하기로.
-vec3 vein(float off, float w) {
-	return w < 0.5 ? vec3(0.0) : vec3(1.0 - smoothstep(w * 0.5, w * 0.62 + 0.8, off), 1.0 - smoothstep(w * 0.38, w * 0.5 + 0.8, off), 1.0 - smoothstep(w * 0.1, w * 0.24 + 0.8, off));
+// 판 (i, j)의 제멋대로인 가운데 자리.
+vec2 spot(vec2 c) {
+	return 0.08 + 0.84 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
 }
 
 void fragment() {
@@ -64,45 +61,66 @@ void fragment() {
 		float a = 1.0 - gone * gone;
 		COLOR = vec4(c * a, a);
 	} else {
-		float lanes = max(floor(size_px.y / 150.0 + 0.5), 1.0);  // 넓은 띠는 금 두 줄로
-		float lane_w = size_px.y / lanes;
-		float li = clamp(floor((px.y + size_px.y * 0.5) / lane_w), 0.0, lanes - 1.0);
-		float y = px.y + size_px.y * 0.5 - (li + 0.5) * lane_w;
-		float half_w = lane_w * 0.5;
-		float sd = seed + li * 3.7;
-		float s = px.x / size_px.x;
-		float head = 1.05 * (1.0 - pow(1.0 - min(age / run, 1.0), 1.6));
-		float k = floor(px.x / CELL);
-		float dead = smoothstep(life * 0.5, life * 0.96, age - s * 0.1 + 0.05);  // 지나온 쪽부터 아문다
-		bool bare = dead >= 1.0 || px.x > head * size_px.x + CELL * 3.0;  // 아직 안 왔거나 다 아문 자리는 셈하지 않는다 (폰)
-		float y0 = node(k, sd, half_w);
-		float y1 = node(k + 1.0, sd, half_w);
-		float tilt = (y1 - y0) / CELL;
-		float w = 11.0 * (0.65 + 0.5 * h1(k * 3.1 + sd)) * clamp((head - s) * 9.0, 0.0, 1.0) * smoothstep(0.0, 0.03, 1.0 - s);
-		vec3 best = vein(abs(y - y0 - tilt * (px.x - k * CELL)) / sqrt(1.0 + tilt * tilt), w);
-		for (int q = 0; q < 4 && !bare; q++) {
-			float j = k - float(q);
-			if (j < 0.0 || j * CELL > head * size_px.x) {
-				continue;
-			}
-			float yy = node(j, sd, half_w);
-			float side = y > yy ? 1.0 : -1.0;
-			float r1 = h1(j * 12.99 + side * 5.0 + sd * 11.1);
-			float r2 = h1(j * 39.3 + side * 3.0 + sd * 7.7);
-			float r3 = h1(j * 73.1 + side + sd * 3.3);
-			float d = (y - yy) * side;
-			float born = clamp((head - j * CELL / size_px.x) * 7.0, 0.0, 1.0);  // 가지는 마디에서 자란다
-			float reach = (half_w - side * yy) * (0.62 + 0.38 * r1) * step(0.22, r3) * born;
-			float knee = reach * (0.35 + 0.25 * r2);
-			float k1 = 0.35 + 0.7 * r2;
-			float k2 = k1 * 1.7 + 0.7;
-			float off = d < knee ? k1 * d : k1 * knee + k2 * (d - knee);
-			float now = d < knee ? k1 : k2;
-			float bw = 6.5 * (1.0 - clamp(d / max(reach, 1.0), 0.0, 1.0)) + 0.8;
-			best = max(best, vein(abs(px.x - j * CELL - off) / sqrt(1.0 + now * now), bw) * step(d, reach) * step(1.0, reach));
+		// 바닥이 조각난 얼음판이 된다: 판은 옅은 서리, 보이는 금은 판과 판 사이의 어두운 틈 (등뼈에 가지를 단 꼴은 나무뼈로 보였다, 메인 12-25).
+		bool spread = size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
+		vec2 half_px = size_px * 0.5;
+		vec2 p = px + (vec2(texture(noise_tex, px / 210.0 + seed).r, texture(noise_tex, px.yx / 190.0 - seed).r) - 0.5) * 16.0;
+		vec2 u;
+		vec2 scale;
+		if (spread) {
+			vec2 q = p - vec2(half_px.x, 0.0);
+			float r = max(length(q), 1.0);
+			u = vec2(sqrt(r / length(half_px)) * 3.6, atan(q.y, q.x) / TAU * RAYS);
+			scale = max(vec2(1.1 * r / max(u.x, 0.01), r * TAU / RAYS), vec2(8.0));
+		} else {
+			u = (p + vec2(0.0, 10.0 * sin(p.x / 70.0 + seed * 6.0))) / PLATE;
+			scale = PLATE;
 		}
-		vec3 c = mix(mix(ink.rgb, deep.rgb, best.y), hot.rgb, best.z);
-		float a = best.x * (1.0 - dead);
-		COLOR = vec4(c * a, a);
+		vec2 g = floor(u);
+		float f1 = 1e9;
+		float f2 = 1e9;
+		vec4 a = vec4(0.0);  // 가까운 판: 여기서 그 가운데까지 px, 판 번호
+		vec4 b = vec4(0.0);
+		for (int n = 0; n < 9; n++) {
+			vec2 c = g + vec2(float(n % 3) - 1.0, float(n / 3) - 1.0);
+			vec2 id = spread ? vec2(c.x, mod(c.y, RAYS)) : c;
+			vec2 v = (c + spot(id) - u) * scale;
+			float d = dot(v, v);
+			if (d < f1) {
+				f2 = f1;
+				b = a;
+				f1 = d;
+				a = vec4(v, id);
+			} else if (d < f2) {
+				f2 = d;
+				b = vec4(v, id);
+			}
+		}
+		float edge = abs(dot(a.xy + b.xy, b.xy - a.xy)) * 0.5 / max(length(b.xy - a.xy), 0.01);  // 틈까지 px
+		vec2 ca = px + a.xy - vec2(half_px.x, 0.0);
+		vec2 cb = px + b.xy - vec2(half_px.x, 0.0);
+		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
+		float rb = h1(b.z * 7.13 + b.w * 3.71 + seed * 91.0);
+		vec2 out_a = abs(ca) / half_px;
+		vec2 out_b = abs(cb) / half_px;
+		float far = spread ? max(out_a.x, out_a.y) : out_a.y;
+		float far_b = spread ? max(out_b.x, out_b.y) : out_b.y;
+		float limit = spread ? 0.78 : 0.7;
+		bool on = far < limit + 0.2 * ra && out_a.x < 1.0;   // 가장자리는 판 모양대로 들쭉날쭉
+		bool next = far_b < limit + 0.2 * rb && out_b.x < 1.0;
+		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
+		float gone = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
+		float keep = on && age > born ? 1.0 - gone : 0.0;
+		float fresh = 1.0 - smoothstep(0.0, 0.09, age - born);
+		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
+		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
+		float w = next ? (6.2 * (1.0 - smoothstep(0.0, 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
+		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
+		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh, 0.0, 0.62);
+		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5);
+		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
+		float gap = (1.0 - smoothstep(w * 0.5 - 0.5, w * 0.5 + 0.6, edge)) * smoothstep(1.1, 2.0, w) * 0.95;
+		o = vec4(mix(ink.rgb, deep.rgb, 0.45) * gap, gap) + o * (1.0 - gap);
+		COLOR = o * keep;
 	}
 }

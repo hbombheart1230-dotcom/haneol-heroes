@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RoadFxData" format=3]
 
-; 이만주 먼 돌진과 그 양옆 띠 (30): 지나간 길이 칼 베기와 같은 얼음 금으로 길게 갈라지고, 양옆에서 낮은 얼음 조각이 차례로 솟았다 부서진다 (푸른 갈기 대신).
+; 이만주 먼 돌진과 그 양옆 띠 (30): 지나간 길이 조각난 얼음판이 되고 (판 사이의 어두운 틈이 금), 양옆에서 낮은 얼음 조각이 차례로 솟았다 부서진다 (푸른 갈기 대신).
 [ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
 [ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
 

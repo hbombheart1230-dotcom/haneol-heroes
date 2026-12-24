@@ -7,7 +7,7 @@ enum Kind { CRACK, PULL }
 
 const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), preload("res://shaders/road_pull.gdshader")]
 
-## 금 = 바닥이 길게 갈라진다 (이만주) · 당김 = 줄과 갈고리, 대장 손으로 모이는 바람결 (모용희).
+## 금 = 바닥이 조각난 얼음판이 된다 (이만주) · 당김 = 줄과 갈고리, 대장 손으로 모이는 바람결 (모용희).
 @export var kind: Kind = Kind.CRACK
 @export var palette: FlowPaletteData
 ## 길을 다 달리는 초, 온 수명 초.
