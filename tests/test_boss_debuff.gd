@@ -228,6 +228,29 @@ func test_swallow_locks_the_hands_but_never_hurts_and_taps_shorten_it() -> void:
 	assert_float(fast[1]).is_equal_approx(0.4, 0.05)  # 아무리 두드려도 가장 짧게
 
 
+## 혀에 말려 드는 시간(gulp)을 늘려도 (30) 갇히는 시간은 그대로이고, 두드림은 걸린 바로 그 순간부터 먹는다.
+func test_longer_gulp_keeps_the_answer_window() -> void:
+	assert_float(BossDebuffData.new().gulp).is_less(BossDebuffData.new().least)  # 가장 빨리 뱉어도 입에는 들어간 뒤
+	for g: float in [0.16, 0.25]:
+		rig.player.global_position = Vector2(0, 300)
+		var b := rig.boss(WAKI)
+		b.attack.data = _swallow()
+		b.attack.data.debuff.gulp = g
+		b.attack.state = EnemyAttack.State.RECOVER
+		b.attack._timer = 1.0
+		EnemyActions.control(b, b.attack.data, rig.player)
+		assert_bool(rig.player.hinder.struggle()).is_true()  # 걸린 틀의 첫 두드림
+		var run := BossDebuff.of(b) as BossSwallow
+		var left := run.until - EnemyAttack.now_sec()
+		assert_float(left).is_equal_approx(0.8, 0.02)
+		_step(b)
+		assert_float(run.until - EnemyAttack.now_sec()).is_less(left - run.d.tap_cut + 0.01)
+		BossDebuff.clear(b)
+		_free(b)
+		rig.player.hinder.reset()
+		rig.player.cc_guard = CcGuard.new()
+
+
 func test_wet_floor_slides_but_does_not_slow() -> void:
 	var p := rig.player
 	p.global_position = Vector2(0, 100)
