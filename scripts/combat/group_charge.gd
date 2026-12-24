@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		host.set_meta(NEXT, now + data.every)
 	_shout = data.shout_time
 	_wait = data.every
-	enemy.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + data.shout_time])  # 외치는 몸짓 (EnemySprite.pose_anim, 칸이 없으면 그대로)
+	EnemySprite.show_pose(enemy, &"shout", data.shout_time)  # 외치는 몸짓 (칸이 없는 적은 그대로 — 대마도 왜구가 없는 동작을 부르던 것, 12-24)
 
 
 ## 공유 박자를 곧 다시 열어 둔다 (맡았는데 아무도 못 뛰었을 때).

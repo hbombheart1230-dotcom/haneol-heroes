@@ -11,6 +11,8 @@ extends Resource
 @export var cone_flow: FlowRibbonData
 ## 가로로 쓰는 띠(EnemyAttackData.swept, 12-24)를 따라 지나가는 엔진 획. 비면 지금 그림 (CommanderBasicFx).
 @export var sweep_flow: FlowRibbonData
+## 가로·비스듬한 띠를 벤 자국 한 획 (BladeCutFx, 죽림공 낫 2연, 29). 있으면 sweep_flow보다 먼저, 다른 그림 없이 이것만.
+@export var own_cut: BladeCutData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
@@ -57,6 +59,8 @@ extends Resource
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
 ## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
 @export var no_stroke: PackedStringArray = PackedStringArray()
+## 칠 때 손에서 맞는 자리까지 쇠사슬이 스치고 거두는 기술 (ChainLashFx, 와키 사슬 끝 베기 29).
+@export var lash_moves: PackedStringArray = PackedStringArray()
 ## 잔향(BossFxFrame echo_at에 한 번 더 나오는 같은 그림)을 뺄 기술.
 @export var no_echo: PackedStringArray = PackedStringArray()
 ## 끄면 당기기 뒤 길을 따라 같은 자국을 찍지 않는다.

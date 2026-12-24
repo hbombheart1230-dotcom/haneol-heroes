@@ -78,8 +78,8 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_str(String(c.groggy_melee.id)).is_equal("jurchen_soldier")
 	assert_str(String(c.melee_mix.id)).is_equal("jurchen_heavy")
 	assert_float(c.entrance_hp).is_equal(0.7)
-	assert_int(c.entrance_mid_slot).is_equal(0)  # elite_group 0째 = 용사
-	assert_int(c.frenzy_mid_slot).is_equal(1)  # 1째 = 명궁
+	assert_bool(c.entrance_elite).is_true()  # 용사 (실제로 오는 중장은 test_mid_call_order, 12-24)
+	assert_int(c.frenzy_mid_slot).is_equal(0)  # 정예를 뺀 무리 0째 = 명궁
 	# 큰 한 방은 ③(과 뽑기 돌진)만: ① 휘두르기·② 사냥 고리는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()

@@ -41,6 +41,8 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	f.global_position = from
 	var sp := host as EnemySpawner
 	f.settle(sp.walk_area if sp else PackedVector2Array())
+	if b.kind != BossDebuffData.Kind.GRASS and not GameTime.clock.is_valid():
+		SoundSlots.play_key(SoundSlots.FLOOR_SNOW if b.kind == BossDebuffData.Kind.BLIND else SoundSlots.FLOOR_WET)
 	return f
 
 

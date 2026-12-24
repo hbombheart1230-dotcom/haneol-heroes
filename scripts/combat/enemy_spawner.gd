@@ -74,6 +74,8 @@ var survival_scale: SurvivalScale
 var survival_load: SurvivalLoad
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
 var _warnings: int = 0
+## 갈라지는 정예가 쓰러짐: 조각은 한 틀 뒤에 나오니 다음 물결 틱 한 번은 적이 남은 것으로 센다 (SpawnWaves, 12-24).
+var split_wait := false
 ## 살아 있는 대형 머리들 (FormationSpawn).
 var formations: Array[FormationBrain] = []
 ## 중간 우두머리 처치 연출이 끝나는 시각 (GameTime.now_ms, BossStaging.play_finale). 그때까지 물결이 끝나지 않아
@@ -166,7 +168,10 @@ func spawn_one() -> Enemy:
 func spawn_boss() -> Enemy:
 	if boss_data == null or boss_spawned_once:
 		return null
-	var e := spawn_at(boss_data, boss_point)
+	var at := boss_point
+	if at == Vector2.INF and target:  # 정한 자리가 없는 전장 (적장 사냥 벌판): 멀찍이, 그러나 화면 안·장애물 밖 (12-24)
+		at = near_point(target.global_position, ring_min, ring_max)
+	var e := spawn_at(boss_data, at)
 	if e:
 		boss_spawned_once = true
 		BossStaging.attach(self, e)  # 박자·연출 (boss_feel이 있는 보스만)
@@ -246,6 +251,7 @@ func _on_killed(en: Enemy) -> void:
 	var over := not active or (hero != null and hero.is_dead())
 	if en.affix and en.affix.split_count > 0 and not over:
 		var af := en.affix
+		split_wait = true
 		for i in af.split_count:
 			var off := Vector2.from_angle(TAU * i / af.split_count) * en.body_radius * 2.0
 			_split_later.call_deferred(en.data, en.global_position + off, af)
@@ -284,6 +290,8 @@ func finale_playing() -> bool:
 
 ## 물결 모드에서 처치 경험치 배율 (아니면 1).
 func xp_mult() -> float:
+	if survival and survival_data:
+		return survival_data.xp_at(survival.at_round)
 	if waves and waves.phase == WaveRunner.Phase.BOSS and waves.data.boss_xp_mult >= 0.0:
 		return waves.data.boss_xp_mult
 	return waves.data.xp_mult if waves else 1.0

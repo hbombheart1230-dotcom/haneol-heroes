@@ -34,6 +34,7 @@ var _played_video := false
 var _switched := false
 ## 입장 화면을 띄운 뒤 넘어가기까지 남은 틀 (그 틀이 화면에 나간 뒤 넘어간다).
 var _title_frames := -1
+var _stage_path := ""  # 뒤에서 읽는 전장 (없으면 "")
 
 
 func _ready() -> void:
@@ -43,10 +44,23 @@ func _ready() -> void:
 		return
 	GameSettings.load_settings()  # 소리 크기(apply_audio)·저장 — 본 장면도 예전처럼 다시 읽는다 (같은 값)
 	ResourceLoader.load_threaded_request(main_scene)
+	_ask_stage()
 	if ask_language and GameSettings.language == "":
 		_ask_language()
 		return
 	_begin()
+
+
+## 본 장면이 깔아 둘 전장 하나도 뒤에서 읽는다 (본 장면은 전장 이름만 물고 있다, StageShelf). 마지막에 한 전장, 없으면 첫 전장.
+## 여기서는 StageShelf를 부르지 않는다: 큰 스크립트 묶음이 첫 틀 전에 딸려 온다.
+func _ask_stage() -> void:
+	if not change_scene or DisplayServer.get_name() == "headless":
+		return
+	_stage_path = "res://data/stages/%s.tres" % GameSettings.stage_id
+	if GameSettings.stage_id == &"" or not ResourceLoader.exists(_stage_path):
+		_stage_path = "res://data/stages/hansan_1592.tres"
+	if ResourceLoader.load_threaded_request(_stage_path) != OK:
+		_stage_path = ""
 
 
 ## 처음 켤 때 한 번: 언어를 고른 뒤 저장하고 평소 흐름으로 (영상 → 입장 화면).
@@ -83,6 +97,11 @@ func _process(_delta: float) -> void:
 		return
 	match ResourceLoader.load_threaded_get_status(main_scene):
 		ResourceLoader.THREAD_LOAD_LOADED:
+			if _stage_path != "" and ResourceLoader.load_threaded_get_status(_stage_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				return
+			if _stage_path != "":
+				get_tree().root.set_meta(&"hh_boot_stage", ResourceLoader.load_threaded_get(_stage_path))
+				_stage_path = ""
 			_switch(ResourceLoader.load_threaded_get(main_scene) as PackedScene)
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_switch(load(main_scene) as PackedScene)  # 뒤 읽기가 안 되면 예전처럼 그 자리에서

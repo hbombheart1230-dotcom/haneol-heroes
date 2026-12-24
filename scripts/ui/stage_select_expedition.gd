@@ -17,3 +17,7 @@ static func draw(s: StageSelect) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, StageSelect.SUB_PX, 2, 3, Color(0, 0, 0, 0.6))
 	s.draw_multiline_string(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, StageSelect.SUB_PX, 2, col)
+	if UiProbe.on:
+		var lines := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, sub, StageSelect.SUB_PX, r.size.x - 16.0, 9)
+		for i in lines.size():
+			UiProbe.text(s, UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60 + i * StageSelect.SUB_PX), lines[i], StageSelect.SUB_PX, r.size.x - 16.0)

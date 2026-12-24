@@ -21,7 +21,7 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 		elif ctx.skill.shake_on_contact:
 			ctx.skill.shake_land()
 		if b.finisher_contact_sfx != &"":
-			fb.play(b.finisher_contact_sfx, 0.0)
+			fb.play(SoundSlots.skill(b.finisher_contact_sfx), 0.0)
 		fb.haptic(b.finisher_haptic_ms, b.finisher_haptic_amp)
 	var now := GameTime.now_ms()  # 멈춤 간격은 GameTime 시각 (시뮬레이션 판 시각과 같게)
 	if not ctx.hit_stop_enabled or not ctx.player.is_inside_tree() or not gap_ok(now, _last_ms, b.finisher_min_gap):

@@ -1,6 +1,21 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" load_steps=2 format=3]
+
+; Master 끝의 한도(-1 dB): 큰 순간 소리가 여럿 겹쳐도 찢어지지 않게. Crowd = 떼 소리 (SFX로 보냄, 중요한 순간에 SfxFocus가 낮춤).
+[sub_resource type="AudioEffectHardLimiter" id="limiter"]
+resource_name = "HardLimiter"
+ceiling_db = -1.0
+pre_gain_db = 0.0
+release = 0.1
 
 [resource]
+bus/0/name = &"Master"
+bus/0/solo = false
+bus/0/mute = false
+bus/0/bypass_fx = false
+bus/0/volume_db = 0.0
+bus/0/send = &""
+bus/0/effect/0/effect = SubResource("limiter")
+bus/0/effect/0/enabled = true
 bus/1/name = &"Music"
 bus/1/solo = false
 bus/1/mute = false
@@ -13,3 +28,9 @@ bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
 bus/2/send = &"Master"
+bus/3/name = &"Crowd"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"SFX"

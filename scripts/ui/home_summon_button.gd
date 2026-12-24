@@ -42,7 +42,7 @@ func _ready() -> void:
 	data = rules.data
 	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	if main and main.spawner:
 		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void: on_boss())
 	var badge: Variant = main.hud.get(&"badge") if main and main.hud else null  # 영웅 피가 판마다 처음 25% 아래로 (LowHpCue; 시험의 가짜 HUD엔 없음)
@@ -66,7 +66,7 @@ func fill_now() -> bool:
 	if not shown():
 		return refilled
 	_flash = 0.35
-	if refilled and Feedback.instance:
+	if refilled and Feedback.instance and not BigMoment.fire(&"ally_ready"):  # 처치 확인음과 구별
 		Feedback.instance.play(&"confirm_kill", 0.1)
 	return refilled
 
@@ -107,7 +107,7 @@ func _tick_refill(delta: float) -> void:
 		return  # 기다리는 사이 써 버림
 	_flash = 0.35
 	_say_hint(AllyCallData.get_default().refill_text)
-	if Feedback.instance and not GameTime.clock.is_valid():
+	if Feedback.instance and not GameTime.clock.is_valid() and not BigMoment.fire(&"ally_ready"):
 		Feedback.instance.play(AllyCallData.get_default().ready_sfx, 0.1)
 
 
@@ -278,7 +278,7 @@ func _physics_process(delta: float) -> void:
 		_flash = 0.35
 		_say_hint(data.hint_more_text)
 		FirstTimeTip.notify(&"summon_ready")  # 처음 찼을 때 두 줄 안내 (한 번만)
-		if Feedback.instance:
+		if Feedback.instance and not BigMoment.fire(&"ally_ready"):
 			Feedback.instance.play(&"confirm_kill", 0.1)
 
 

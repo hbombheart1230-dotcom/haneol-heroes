@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://c86juiiftsrd"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/watermelon.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "청머구리 장수 · 오이당"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/chochungdo.tres"
+song_path = "res://data/songs/chochungdo.tres"
+id = &"chochungdo"
+year_label = "그림 속"
+title = "초충도"
+subtitle = "신사임당이 그린 풀과 벌레의 그림"
+hero_hint = "사임당"
+card_art = ExtResource("art")
+boss = SubResource("boss")

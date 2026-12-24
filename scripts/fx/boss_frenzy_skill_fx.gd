@@ -26,6 +26,11 @@ static func strike(e: Enemy) -> bool:
 	if d.debuff and d.debuff.spread_width > 0.0:  # 바닥이 제 모습을 그린다 (WetDeck 물마루 · IceSheet 얼음 송곳)
 		Feedback.shake(6.0)
 		return true
+	if d.debuff and d.debuff.burst:  # 시마즈 화약 연기 (29): 칼 획이 아니라 총구에서 터짐, 연기는 거기서 퍼진다
+		if Feedback.instance and Feedback.instance.fx:
+			FlowBurstFx.play(Feedback.instance.fx, d.debuff.burst, PowderSmoke.muzzle(e, d.debuff), e.attack.aim_dir, d.debuff.burst_r)
+		Feedback.shake(7.0)
+		return true
 	var data := BossFrenzySkill.data_of(e)
 	var s := data.stroke_for(int(d.kind)) if data else null
 	var f := Feedback.instance

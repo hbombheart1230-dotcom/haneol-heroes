@@ -60,6 +60,35 @@ func test_boss_shakes_off_ring_and_gauge_chips() -> void:
 	assert_float(BossBreak.ratio(b)).is_less(1.0)
 
 
+## 흔들림·소리는 대장마다 2초에 한 번, 고리 부서짐과 게이지는 매번 (12-24).
+func test_shake_feel_is_grouped_but_rules_are_not() -> void:
+	var t := [10.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.bank = load("res://data/audio/sfx_bank.tres")
+	add_child(fb)
+	var heard := []
+	FeedbackAudio.probe = func(kind: StringName, _g: float, _p: float, _d: float, _k: bool) -> void: heard.append(kind)
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	var felt := []
+	var left := []
+	for at: float in [10.0, 11.0, 11.9, 12.1]:
+		t[0] = at
+		heard.clear()
+		var o := _ring(b, 1.0)
+		BossShake.tick(b)
+		assert_bool(o.is_queued_for_deletion()).is_true()
+		felt.append(heard.has(&"confirm_big"))
+		left.append(BossBreak.ratio(b))
+	FeedbackAudio.probe = Callable()
+	assert_array(felt).is_equal([true, false, false, true])
+	assert_int(int(b.get_meta(BossShake.COUNT, 0))).is_equal(4)
+	for i in 3:
+		assert_float(left[i + 1]).is_less(left[i])
+
+
 func test_trash_ring_stays_and_broken_boss_keeps_it() -> void:
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)

@@ -25,7 +25,7 @@ var _dragged := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 
@@ -177,6 +177,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	_press_index = -1
 	if _dragged < 20.0 and close_rect().has_point(pos):
 		close()
+		Feedback.ui()
 
 
 func handle_drag(index: int, rel: Vector2) -> void:

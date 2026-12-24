@@ -66,8 +66,9 @@ static func stood(a: EnemyArrow) -> void:
 
 static func _say(a: EnemyArrow, stood_there: bool) -> void:
 	a.set_meta(OVER, true)
-	var d := BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy)
-	PilsalWhy.say(d, a.target.global_position + PilsalWhy.BELOW, d.why_text_2 if d and stood_there else "")
+	var e := MetaRef.valid(a.shooter) as Enemy
+	var d := BossPilsalAnswer.data_of(e)
+	PilsalWhy.say(e, d, a.target.global_position + PilsalWhy.BELOW, d.why_text_2 if d and stood_there else "")
 
 
 ## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
@@ -99,8 +100,8 @@ static func _show(e: Enemy, d: PilsalAnswerData) -> void:
 	e.remove_meta(COUNT_AT)
 	var secs := float(e.get_meta(BossPilsalAnswer.UNTIL, 0.0)) - EnemyAttack.now_sec()
 	if d and secs > 0.0:
-		var word := Loc.t("되받아쳐라 %d/%d") % [int(e.get_meta(HITS, 0)), d.reflect_need(e.difficulty_mode)]
-		var teach := e.has_meta(BossPilsalAnswer.HINT_NOW)  # 처음 몇 번은 푸는 법을 창 끝까지 같이 (12-24: 1.8초 뒤 수만 남아 어떻게인지 사라짐)
+		var word := (Loc.t("되받아쳐라 %d/%d") if HintRule.tells(e) else "%d/%d") % [int(e.get_meta(HITS, 0)), d.reflect_need(e.difficulty_mode)]
+		var teach := e.has_meta(BossPilsalAnswer.HINT_NOW)  # 푸는 법을 보이는 판이면 창 끝까지 같이 (12-24: 1.8초 뒤 수만 남아 어떻게인지 사라짐)
 		if int(e.get_meta(HITS, 0)) > 0:  # 하나 되받았으면 푸는 법은 안다: 수만 크게
 			BigBeatCueView.stagger(e, word, secs, COUNT_PX, 0.2)
 			return

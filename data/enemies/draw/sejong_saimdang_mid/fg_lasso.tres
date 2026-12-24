@@ -14,6 +14,7 @@ damage = 10
 cooldown = 3.0
 recovery = 0.5
 pull_distance = 160.0
+bind_sound = true
 bypass_cap = true
 draw_name = "올가미 끌기"
 draw_tags = PackedStringArray("control", "pull")

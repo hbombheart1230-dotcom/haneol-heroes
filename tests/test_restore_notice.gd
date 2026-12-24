@@ -211,3 +211,115 @@ func test_english_and_width() -> void:
 			if lang == "en":
 				assert_object(RegEx.create_from_string("[가-힣]").search(s)).override_failure_message(s).is_null()
 			assert_float(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, p[3].status_px(w)).x).override_failure_message(s).is_less_equal(w)
+
+
+# --- 상품(값) 조회와 구매 조회는 따로 · '없다'고 잘못 말하지 않는다 (12-24 검토) ---
+
+func _none() -> Dictionary:
+	return {"response_code": 0, "purchases": []}
+
+
+## 값을 못 받은 상태에서 복원: 구매 조회만 하나 나가고, 그 답을 곧바로 말한다. 값이 없는 채여도.
+func test_details_failure_does_not_touch_restore() -> void:
+	for bad: Dictionary in [{"response_code": 4}, {"response_code": 0, "product_details": []},
+			{"response_code": 0, "product_details": [{"product_id": PRODUCT}]}]:
+		var p := _ready_panel()
+		p[1]._on_details(bad)
+		assert_int(p[0].status).is_equal(PurchaseService.Status.UNAVAILABLE)
+		assert_str(p[0].price_text).is_empty()
+		_tap(p[3], PurchasePanel.RESTORE)
+		assert_int(p[2].queried).is_equal(1)
+		p[1]._on_details(bad)  # 기다리는 중에 또 실패해도
+		assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+		p[1]._on_query(_bought())
+		assert_str(p[3].status_line()).is_equal(PurchaseService.FOUND)
+		assert_bool(GameSettings.full_unlocked).is_true()
+		GameSettings.full_unlocked = false
+		PurchaseStore.source = ""
+
+
+## 값의 답이 아예 안 와도 구매 조회의 답으로 끝난다.
+func test_missing_details_answer_does_not_delay_restore() -> void:
+	var p := _ready_panel()
+	p[1]._on_disconnected()
+	_tap(p[3], PurchasePanel.RESTORE)
+	p[1]._on_connected()
+	assert_int(p[2].queried).is_equal(1)
+	p[1]._on_query(_bought())  # 상품 조회는 답 없음
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FOUND)
+
+
+## 누르기 전에 나간 옛 조회의 '없음'은 믿지 않고 다시 묻는다: 그사이 산 사람에게 없다고 하지 않게.
+func test_old_none_is_not_taken_as_the_answer() -> void:
+	var p := _ready_panel()
+	p[0].on_resumed()  # 옛 조회 하나가 날고 있다
+	_tap(p[3], PurchasePanel.RESTORE)
+	p[1]._on_query(_none())  # 옛 답
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_bought())  # '없음' 바로 뒤의 '가짐'은 환불 전 옛 답일 수 있어 한 번 더 확인한다 (PurchaseLedger 담장)
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_bought())
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FOUND)
+
+
+## 옛 조회의 실패도 마찬가지, 그리고 실패가 섞이면 '없음'을 서둘러 말하지 않는다.
+func test_old_error_and_mixed_answers() -> void:
+	var p := _ready_panel()
+	p[0].on_resumed()
+	_tap(p[3], PurchasePanel.RESTORE)
+	p[1]._on_query({"response_code": 12})
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_none())  # 이것이 옛 답일 수 있다
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_none())
+	assert_str(p[3].status_line()).is_equal(PurchaseService.NOT_FOUND)
+
+
+## 잃은 옛 답이 있어도 진짜 '없음'은 한 번 더 묻고 끝난다 (시간 끝까지 기다리지 않는다).
+func test_lost_old_answer_still_ends() -> void:
+	var p := _ready_panel()
+	p[0].on_resumed()  # 이 답은 끝내 안 온다
+	_tap(p[3], PurchasePanel.RESTORE)
+	p[1]._on_query(_none())
+	p[1]._on_query(_none())
+	assert_str(p[3].status_line()).is_equal(PurchaseService.NOT_FOUND)
+	assert_int(p[2].queried).is_equal(3)  # 옛것 · 누른 것 · 한 번 더
+
+
+## '없다'가 아니라 '모른다'인 답: 오류·모양 틀림·모르는 상태·찾는 상품을 모름 → 닿지 못함.
+func test_unclear_answers_never_say_not_found() -> void:
+	var item := {"product_ids": [PRODUCT], "purchase_state": 0, "purchase_token": "tok"}
+	for r: Dictionary in [{}, {"response_code": -1, "purchases": []}, {"response_code": 2}, {"response_code": 0},
+			{"response_code": 0, "purchases": ["x"]}, {"response_code": 0, "purchases": [{"purchase_state": 1}]},
+			{"response_code": 0, "purchases": [item]}, {"response_code": 0, "purchases": [{"product_ids": [PRODUCT], "purchase_state": 1}]}]:
+		var p := _ready_panel()
+		_tap(p[3], PurchasePanel.RESTORE)
+		p[1]._on_query(r)
+		assert_str(p[3].status_line()).override_failure_message(str(r)).is_equal(PurchaseService.UNREACHED)
+	var q := _ready_panel()
+	q[1].ledger.product = ""
+	_tap(q[3], PurchasePanel.RESTORE)
+	q[1]._on_query(_bought())
+	assert_str(q[3].status_line()).is_equal(PurchaseService.UNREACHED)
+
+
+## 산 것을 알고 있는데 바로 앞 조회의 '없음'이 늦게 옴: 다시 물어 되찾음.
+func test_stale_none_after_buying_during_restore() -> void:
+	var p := _ready_panel()
+	_tap(p[3], PurchasePanel.RESTORE)
+	p[1]._on_update(_bought())  # 기다리는 중 결제가 끝남
+	p[1]._on_query(_none())  # 결제 전에 보낸 조회의 답
+	assert_bool(GameSettings.full_unlocked).is_true()
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FINDING)
+	p[1]._on_query(_bought())
+	assert_str(p[3].status_line()).is_equal(PurchaseService.FOUND)
+
+
+## 시험 구매 창은 시험 기록만 본다: '이 계정에는 없다'고 하지 않는다.
+func test_trial_window_does_not_speak_for_the_account() -> void:
+	var t: TrialPurchaseService = auto_free(TrialPurchaseService.new())
+	add_child(t)
+	t.start()
+	PurchaseLockTest.set_bought(false)
+	t.restore()
+	assert_str(t.notice).is_equal("시험 기록에는 산 것이 없습니다")

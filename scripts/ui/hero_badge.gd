@@ -33,7 +33,7 @@ var _circle_uvs := PackedVector2Array()
 func on_scored(kind: StringName, amount: int) -> void:
 	glint = 0.35
 	if LABELS.has(kind):
-		pops.append(["%s +%d" % [LABELS[kind], amount], POP_TIME])
+		pops.append(["%s +%d" % [Loc.t(LABELS[kind]), amount], POP_TIME])
 		if pops.size() > 3:
 			pops.pop_front()
 
@@ -231,6 +231,8 @@ static func _stepped(base: int, top: float) -> Array:
 
 ## 묶음 아래 붓글씨 "경지 오름" + "패 +1 · 다음 숨 고르기에서 고른다" (싸움 한가운데를 가리지 않게 구석 가까이).
 func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
+	if FoePairLook.loud():  # 협공 외침·깨짐 글이 뜬 동안은 비킨다
+		return
 	var t := LEVEL_TIME - level_t
 	var a := clampf(t / 0.12, 0.0, 1.0) * clampf(level_t / 0.35, 0.0, 1.0)
 	a *= TellUnderUi.alpha_for(c, Rect2(at + Vector2(0, -50), Vector2(400, 90)))  # 밑에 적 예고가 있으면 옅게 (12-07, 맞는 순간을 덮지 않게)

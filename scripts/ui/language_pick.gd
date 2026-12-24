@@ -18,7 +18,7 @@ var _press := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 
@@ -61,10 +61,12 @@ func handle_touch(pos: Vector2, pressed: bool) -> void:
 	for i in CHOICES.size():
 		if choice_rect(i).has_point(pos):
 			choice = CHOICES[i]
+			Feedback.ui()
 			queue_redraw()
 			return
 	if ok_rect().has_point(pos):
 		hide()
+		Feedback.ui()
 		picked.emit(choice)
 
 

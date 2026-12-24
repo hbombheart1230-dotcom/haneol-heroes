@@ -9,7 +9,7 @@
 script = ExtResource("1")
 id = &"hunt"
 title = "적장 사냥"
-blurb = "정예·중장·대장만"
+blurb = "중장과 대장만, 갈수록 여럿이"
 flow_script = "res://scripts/game/foe_hunt.gd"
 ready = true
 free = false

@@ -69,6 +69,8 @@ func entry_line(hero_name: String) -> String:
 @export var unlock_times: PackedFloat32Array = PackedFloat32Array()
 @export var elite: EnemyData
 @export var boss: EnemyData
+## 이 판에 같이 나올 다른 전장의 적 (적장 사냥의 같이 오는 대장·중장): 물결에는 없고, 판 시작 미리 읽기 (그림·3D 몸·효과)만 같이 한다.
+@export var also_warm: Array[EnemyData] = []
 ## 원거리 조준선 먹 그림자 배율 (밝은 바닥 전장만 1보다 크게, RangedTelegraphData.floor_shadow_mult).
 @export var ranged_shadow_mult: float = 1.0
 ## 이 전장에서만 졸병에 더 붙이는 성질 (EnemyTraitData.for_ids로 적을 고름): 1장 졸병을 빌려 쓰는 전장의 물결 3 정예 수 (뒤잡기·장치 피하기 등).

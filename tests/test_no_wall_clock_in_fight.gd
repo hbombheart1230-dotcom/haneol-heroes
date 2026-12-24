@@ -11,7 +11,6 @@ const FREE_DIRS := ["res://scripts/fx/", "res://scripts/ui/"]
 const ALLOWED := {
 	"res://scripts/input/touch_log.gd": "시험판 손가락 기록의 프레임 시간·파일 이름 (읽기만, 판 결과에 안 닿음, 12-23)",
 	"res://scripts/combat/boss_flag.gd": "막는 상태 맞음 먹 획 간격 (그림만, 시뮬 시계가 있으면 안 탐)",
-	"res://scripts/combat/boss_calls.gd": "대형 부르기 다시 시도 (#9, 드묾 — 알고 둠)",
 	"res://scripts/combat/survival_spawn.gd": "끝없는 싸움 졸병 하나 세우는 데 든 시간 재기 (재기 기록 SurvivalQueue.spawn_us만, 판 결과에 안 닿음, 12-22)",
 	"res://scripts/combat/boss_staging.gd": "처치 연출 끝 (연출, 시뮬은 판이 끝남)",
 	"res://scripts/combat/stop_shake.gd": "큰 순간 멈춤 떨림 — 몸 그림 offset만 (판정·자리 그대로), 시뮬 시계가 있으면 안 탐 (12-17)",
@@ -25,6 +24,8 @@ const ALLOWED := {
 	"res://scripts/game/frame_log.gd": "기록",
 	"res://scripts/data/frame_cap.gd": "그리기 상한 걸림·풀림 기록 줄의 시각 (판정·시뮬 안 닿음, 12-23)",
 	"res://scripts/data/frame_cap_watch.gd": "화면 주사율을 실제 시간 간격으로 다시 보는 것 (그리기 상한만, 판 결과 안 닿음, 12-23)",
+	"res://scripts/game/earphone_watch.gd": "이어폰이 빠졌나 실제 1초마다 보기 (소리·멈춤만, 안드로이드에서만 붙음, 12-24)",
+	"res://scripts/game/screen_awake.gd": "화면 꺼짐 막기를 멈춘 뒤 5초 더 두는 실제 시간 (폰 화면만, 판 결과에 안 닿음, 12-24)",
 	"res://scripts/game/hit_record_log.gd": "맞은 기록 파일 이름 (시험판만, 판 결과에 안 닿음)",
 	"res://scripts/game/run_end.gd": "결과 화면 기술 모습 줄이 떠오르는 그림 시각 (look_at_ms, 판이 끝난 뒤)",
 	"res://scripts/game/game_time.gd": "시계 자체 (clock이 비면 실제 시각)",

@@ -42,7 +42,7 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	p._hurt_cd = p._hurt_total
 	if p.is_inside_tree() and not p.is_dead():
 		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), react)
-	Feedback.player_hurt()
+	Feedback.player_hurt(float(amount) / maxf(p.health.max, 1.0))
 	if not p.is_dead():  # 맞는 순간 멈춤·밀림·움찔 (죽는 타는 쓰러짐 연출이 맡음)
 		p.hurt_beat.fire(p, p.hit_log.src, GameTime.now_ms())
 	p.hurt.emit(amount)

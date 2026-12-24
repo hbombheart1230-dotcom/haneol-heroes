@@ -6,6 +6,8 @@ extends RefCounted
 ## 앱을 다시 켜면 입장 뒤 마지막 영웅(GameSettings.hero_id)의 전장 목록부터. 판이 끝나거나 "전장 나가기"면 전장 목록으로.
 ## 여는 영상·공통 이야기는 설치 뒤 처음 한 번 (사용자 12-07, 설정 "이야기 다시 보기"로 다시). 영웅 이야기는 매번
 ## (GameSettings.story_once를 켜면 한 번 본 것은 건너뜀). 다시 시작(같은 영웅)은 건너뜀.
+## 처음 하는 사람 (12-24, 첫 싸움까지 덜 기다리게): 첫 영웅을 고르면 전장 목록 없이 바로 첫 전장 (열린 칸이 그 하나뿐이다),
+## 공통 이야기를 "건너뛰기"로 넘긴 사람에게는 바로 이어지는 영웅 이야기도 한 번 건너뛴다 (다음에 영웅을 고르면 나온다).
 ## 화면이 떠 있는 동안 게임은 멈춘다 (Main.waiting_pick).
 
 var main: Node
@@ -14,6 +16,8 @@ var prologue: IntroData
 ## 입장 직후 공통 이야기, 영웅을 고른 직후 그 영웅 이야기를 보여 줄 차례인지.
 var prologue_pending := false
 var hero_story_pending := false
+## 처음 하는 사람이 공통 이야기를 건너뛰었다: 첫 영웅 이야기 한 번을 건너뛴다.
+var _skip_first_story := false
 
 
 func _init(m: Node) -> void:
@@ -30,7 +34,7 @@ func next() -> void:
 		main.opening_video.finished.connect(_on_opening_finished, CONNECT_ONE_SHOT)
 		main.opening_video.open()
 		return
-	if not _ready_to_run():
+	if not ready_to_run():
 		# 영웅 이야기·전장 목록 차례면 그 영웅 무대의 노래 (판이 시작돼도 끊기지 않고 이어진다), 아니면 입장 음악
 		if (pending_hero_story() or wants_stage_list()) and not (main.title_screen and not GameSettings.title_seen) 				and not hero_select_next():  # 영웅 고르기 화면은 입장 곡 (고르기 전 영웅의 무대 노래가 아니라)
 			main.hero_music(player.hero)
@@ -65,9 +69,28 @@ func next() -> void:
 		var sel: StageSelect = main.stage_select
 		sel.stage_picked.connect(_on_stage_picked, CONNECT_ONE_SHOT)
 		sel.change_hero.connect(_on_change_hero, CONNECT_ONE_SHOT)
-		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
+		var progress := CampaignProgress.new(main.stages, GameSettings.hero_cleared)
+		sel.open(player.hero, progress, HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
+		StageShelf.request(RunPick.card_by_id(main, progress.current(player.hero)))  # 이어 갈 전장을 뒤에서 미리
 	else:
+		_run_or_list()
+
+
+## 판을 연다. 전장 자료를 끝내 못 읽으면 (StageShelf.full이 null) 빈 전장 대신 전장 목록으로 돌아가 까닭을 알린다.
+## 고른 전장·원정·다시 하기·적장 사냥 칸이 모두 여기를 지난다.
+func _run_or_list() -> void:
+	var card := RunPick.card_by_id(main, main.run_stage_id())
+	if card == null or StageShelf.full(card) != null:
 		main.begin_run()
+		return
+	push_warning("[HH] 전장을 못 읽음: %s" % card.id)
+	FoeHunt.keep_won(main)  # 사냥 도중이면 이긴 칸까지는 기록에
+	GameSettings.back_to_stage_list()
+	if not wants_stage_list():  # 목록이 없는 판 (시험): 예전 그대로
+		main.begin_run()
+		return
+	next()
+	main.stage_select._say("전장을 열지 못했습니다. 다시 골라 주세요", 5.0)
 
 
 ## 다음에 띄울 화면이 영웅 고르기인지 (next()의 순서와 같게: 입장·공통 이야기 뒤).
@@ -80,7 +103,7 @@ func hero_select_next() -> bool:
 
 
 ## 이번 호출에서 바로 판이 시작되는지 (띄울 화면이 하나도 없으면).
-func _ready_to_run() -> bool:
+func ready_to_run() -> bool:
 	if not GameSettings.title_seen or (prologue_pending and prologue):
 		return false
 	if main.playable_heroes().size() > 1 and not GameSettings.hero_picked:
@@ -128,6 +151,7 @@ func _on_title_entered() -> void:
 
 
 func _on_prologue_finished() -> void:
+	_skip_first_story = main.story_intro.skipped and GameSettings.hero_id == &""  # 아직 영웅을 고른 적 없는 사람만
 	GameSettings.intro_seen = true
 	GameSettings.save_settings()
 	next()
@@ -139,13 +163,20 @@ func _on_hero_picked(h: HeroData) -> void:
 	GameSettings.hero_picked = true
 	GameSettings.hero_stages.erase(String(h.id))
 	GameSettings.stage_picked = false
-	GameSettings.want_stage_list = true  # 영웅을 고르면 그 영웅의 전장 목록
-	hero_story_pending = GameSettings.story_enabled
+	GameSettings.want_stage_list = not first_fight()  # 영웅을 고르면 그 영웅의 전장 목록 (맨 처음 한 번은 바로 첫 전장)
+	hero_story_pending = GameSettings.story_enabled and not _skip_first_story
+	_skip_first_story = false
 	GameSettings.save_settings()
 	var player: Player = main.player
 	if player and h != player.hero:
 		player.change_hero(h)
 	next()
+
+
+## 맨 처음 싸움인지: 조작 안내를 아직 아무 영웅으로도 안 봤고, 이긴 전장도 없고, 이번 판에 안내가 뜬다.
+func first_fight() -> bool:
+	return main.tutorial != null and GameSettings.tutorial_enabled and not GameSettings.tutorial_done \
+		and GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.hero_cleared.is_empty()
 
 
 func _on_stage_picked(id: StringName) -> void:
@@ -155,7 +186,22 @@ func _on_stage_picked(id: StringName) -> void:
 	GameSettings.stage_picked = true
 	GameSettings.want_stage_list = false
 	GameSettings.save_settings()
+	await _wait_for_stage(id)
 	next()
+
+
+## 고른 전장이 아직 안 읽혔으면 목록을 띄운 채 기다린다 (멈춘 화면 대신). 그동안의 누름·뒤로 가기는 StageWait가 모두 막는다. 다 읽혔거나 시험이면 바로 돌아온다.
+func _wait_for_stage(id: StringName) -> void:
+	var card := RunPick.card_by_id(main, id)
+	StageShelf.request(card)
+	if not StageShelf.busy():
+		return
+	var sel: StageSelect = main.stage_select
+	sel.show()
+	var wait := StageWait.begin(main)
+	await StageShelf.arrive(main.get_tree(), card)
+	wait.finish()
+	sel.hide()
 
 
 ## 전장 목록의 "영웅 고르기": 영웅 고르기로 (고르면 그 영웅 이야기 → 전장 목록).

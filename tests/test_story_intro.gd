@@ -69,6 +69,7 @@ func test_enter_prologue_hero_hero_story_then_run() -> void:
 	GameSettings.seen_stories = PackedStringArray()
 	GameSettings.hero_picked = false
 	GameSettings.hero_id = &""  # 처음 하는 사람 (마지막 영웅 없음 → 영웅 고르기)
+	GameSettings.tutorial_seen_heroes = PackedStringArray(["yi_sun_sin"])  # 조작 안내를 본 사람 (맨 처음 싸움은 목록 없이 바로: test_first_ten)
 	GameSettings.hero_cleared = {}  # 아직 이긴 전장 없음
 	GameSettings.cleared_stages = PackedStringArray()
 	GameSettings.stage_picked = false
@@ -111,6 +112,7 @@ func test_enter_prologue_hero_hero_story_then_run() -> void:
 	GameSettings.stage_picked = true
 	GameSettings.stage_id = &"manchuria_395"
 	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.save_settings()
 
