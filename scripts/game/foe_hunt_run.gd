@@ -67,17 +67,17 @@ func _join(host: Enemy) -> void:
 	var at := host.global_position
 	var ids: Array = rung.get("bosses", [])
 	for k in range(1, ids.size()):
-		var st := FoeHuntPlan.theme(ids[k])
-		if st == null or st.boss == null:
+		var src := FoeHuntPlan.boss(ids[k])
+		if src == null:
 			continue
-		var kit: EnemyData = StageApply.boss_kit(main, st.boss)
+		var kit: EnemyData = StageApply.boss_kit(main, src)
 		var e := sp.spawn_at(sp.data_scaler.call(kit) if sp.data_scaler.is_valid() else kit, sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2))
 		if e:
 			BossStaging.attach(sp, e)
 			var banner := main.get_node_or_null("HUD/BossBanner") as BossBanner
 			if banner:
 				banner.join(e)  # 둘째 대장 이름도 등장 띠에 (메인 12-24)
-	var mids: Array = rung.get("mids", [])
+	var mids := FoeHuntPlan.mids(rung)
 	for k in mids.size():
 		SpawnWaves.warn(sp, mids[k], sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2), true, d.join_gap * (k + 1))
 
@@ -159,7 +159,7 @@ func _ahead(delta: float) -> void:
 	_fetch_in += delta
 	if _fetch_in >= d.ahead_after:
 		_fetch_in = -1.0
-		FoeHuntAhead.fetch(FoeHuntPlan.foes(FoeHunt.rung(FoeHunt.stage_index + 1)))
+		FoeHuntAhead.fetch(FoeHuntPlan.files(FoeHunt.rung(FoeHunt.stage_index + 1)))
 
 
 func _leave() -> void:

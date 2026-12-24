@@ -9,9 +9,12 @@ const KEEP := [&"settings_path", &"full_unlocked", &"cleared_stages", &"hero_cle
 const HERO := "yi_sun_sin"
 
 var _old := {}
+var _recording := true
 
 
 func before_test() -> void:
+	_recording = RunRecords.recording
+	RunRecords.recording = true  # 앞의 시뮬 시험이 꺼 두었을 수 있다 (순서 의존)
 	for k: StringName in KEEP:
 		_old[k] = (GameSettings as Script).get(k)
 	GameSettings.settings_path = GameSettings.test_path()
@@ -22,6 +25,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	RunRecords.recording = _recording
 	_unblock(GameSettings.settings_path)
 	GameSettings.remove_save_files()
 	for k: StringName in KEEP:

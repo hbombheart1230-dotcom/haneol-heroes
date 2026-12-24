@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
 [ext_resource type="Resource" path="res://data/vfx/flow/powder_smoke_palette.tres" id="smoke"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_powder.tres" id="powder"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_fire"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
@@ -193,6 +194,7 @@ hell_follow = SubResource("Smoke_thrust")
 follow_shown = true
 word = "내달아 연기를 헤쳐라!"
 palette = ExtResource("smoke")
+burst = ExtResource("powder")
 
 ; 불판자 길 자리 (광폭만, 29): 조총 화약을 부채로 터뜨려 연기가 깔린다. 예고·대장·영웅 둘레는 늘 또렷 (Whiteout).
 [sub_resource type="Resource" id="Smoke_volley"]

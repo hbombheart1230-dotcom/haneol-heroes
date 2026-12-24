@@ -7,7 +7,6 @@ const PULL_IN := 0.12  ## 손으로 끌려 들어가는 시간
 
 var throw_at := 0.0
 var thrown := false
-var _side := 1.0
 
 
 func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
@@ -15,7 +14,6 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 	secs = maxf(time - d.grab_time, 0.1)
 	throw_at = EnemyAttack.now_sec() + d.grab_time
 	_last = EnemyAttack.now_sec()
-	_side = 1.0 if p.global_position.x >= e.global_position.x else -1.0
 	PlayerDash.cut(p)
 	if p.dash.charges < 1:
 		p.dash.charges = 1
@@ -25,13 +23,14 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 		v.grab(p)
 
 
-## 손에 든 자리 (발밑 기준).
+## 손에 매달린 자리 (발밑 기준): 그림의 치켜든 손(BossGrabView.drive, 늘 화면 왼쪽)에 맞춘 값이라 대장 몸을 안 가린다.
 func hand(e: Enemy) -> Vector2:
-	return e.global_position + Vector2(_side * d.grab_hand.x * EnemySprite.look(e), d.grab_hand.y)
+	return e.global_position + d.grab_hand
 
 
 func _hold(e: Enemy, p: Player) -> void:
-	p.hinder.fling((hand(e) - p.global_position) / PULL_IN, HOLD, Vector2(d.fling_tilt * 0.5, d.grab_time * 2.0), d.grab_lift)
+	p.hinder.fling((hand(e) - p.global_position) / PULL_IN, HOLD, Vector2(d.fling_tilt * 0.3, d.grab_time * 2.0), d.grab_lift)
+	p.hinder.wriggle = d.grab_wriggle
 	p.grant_invulnerability(HOLD * 2.0)
 
 
@@ -52,9 +51,8 @@ func tick(e: Enemy, p: Player) -> bool:
 	var s := PilsalPushPlan.space_of(e, p)
 	s.boss_r = 0.0
 	s.boss = Vector2.INF
-	way = PilsalPushPlan.best_dir(p.global_position, Vector2(_side, 0.35).normalized(), px, s)["dir"]
+	way = PilsalPushPlan.best_dir(p.global_position, Vector2(signf(d.grab_hand.x), 0.35).normalized(), px, s)["dir"]
 	_push(p)
-	EnemySprite.show_pose(e, &"attack", 0.45)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:
 		v.throw(way)

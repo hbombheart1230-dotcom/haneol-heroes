@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## 성장은 초충도 무대 물결 (사임당 1장 초충도 — 2·3장 물결은 아직 임시 적). 결과는 [sa23-sim] 줄 (보고용).
 ## 지켜야 하는 것만 단언: 피하는 봇이 이기고, 두 번 전환하고, 막힘·같은 공격 연속·부하 폭주가 없다 (test_boss_balance_sim 규칙).
 ## HH_SEEDS=n이면 씨앗 n개 (기본 1), HH_SLOW=1이면 서툰 봇(예고 30% 놓침)도.
+## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
 const BAL := preload("res://tests/test_boss_balance_sim.gd")
 const BOSSES := {"mantis": "res://data/enemies/chochungdo2_mantis.tres", "squirrel": "res://data/enemies/mukpodo_squirrel.tres", "frog": "res://data/enemies/cc_frog.tres"}

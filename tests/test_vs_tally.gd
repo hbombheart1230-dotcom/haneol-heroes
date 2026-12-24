@@ -36,6 +36,25 @@ func test_line_carries_conditions_and_new_fields() -> void:
 		assert_str(l).contains(part)
 
 
+## build는 시험한 커밋 (12-24): 떼어 낸 HEAD, 가지, 작업 폴더 따로.
+func test_build_reads_the_checked_out_commit() -> void:
+	var d := "user://git_head_test"
+	for sub: String in ["/a", "/b/refs/heads/x", "/c", "/b/worktrees/w"]:
+		DirAccess.make_dir_recursive_absolute(d + sub)
+	var put := func(p: String, s: String) -> void: FileAccess.open(d + p, FileAccess.WRITE).store_string(s + "\n")
+	put.call("/a/HEAD", "aaaa1111")
+	assert_str(VsTally.read_head(d + "/a")).is_equal("aaaa1111")
+	put.call("/b/HEAD", "ref: refs/heads/x/y")
+	put.call("/b/refs/heads/x/y", "bbbb2222")
+	assert_str(VsTally.read_head(d + "/b")).is_equal("bbbb2222")
+	put.call("/b/worktrees/w/HEAD", "ref: refs/heads/x/z")
+	put.call("/b/worktrees/w/commondir", "../..")
+	put.call("/b/packed-refs", "# pack\ncccc3333 refs/heads/x/z")
+	put.call("/c/.git", "gitdir: " + ProjectSettings.globalize_path(d + "/b/worktrees/w"))
+	assert_str(VsTally.read_head(d + "/c/.git")).is_equal("cccc3333")
+	assert_str(VsTally.read_head(d + "/none")).is_equal("")
+
+
 func test_cards_keep_offer_and_pick() -> void:
 	var a := UpgradeDef.new()
 	a.id = &"a"

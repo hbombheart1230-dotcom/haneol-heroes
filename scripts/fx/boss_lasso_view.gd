@@ -33,6 +33,7 @@ var boss: WeakRef
 var hero: WeakRef
 var phase := Phase.SPIN
 var legs: LassoLegs
+var hint: HintRule
 var rope: DragRope
 var _strand := RopeStrand.new()
 var _arrow: Node2D
@@ -81,6 +82,7 @@ static func make(e: Enemy) -> BossLassoView:
 
 func catch_hero(p: Player) -> void:
 	hero = weakref(p)
+	hint = BossDebuff.hint(boss.get_ref() as Enemy)
 	_throw(p.global_position)
 
 
@@ -257,6 +259,6 @@ func _draw_arrow() -> void:
 	var k := fmod(_t * 2.6, 1.0)
 	var at := _tip + way * (lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4)) + ARROW_HEAD_ROOM * maxf(-way.y, 0.0))
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
-	var a := minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k)
+	var a := hint.arrow(THROW + _t) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz, Color(ARROW, ARROW.a * a))

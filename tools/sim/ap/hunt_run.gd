@@ -5,6 +5,9 @@ extends "res://tools/sim/game_autopilot.gd"
 ## (HH_HUNT_BOSSES=전장-전장 이면 그 칸의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
 ## 줄: [hunt] 영웅 diff 난이도 miss % seed s steps n secs t end WIN|LOSE|TIMEOUT died 자리 | 칸마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
 
+## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
+const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
+var _kept: FoeHuntData  # 쥐고 있어야 바꾼 값이 남는다 (load는 아무도 안 쥐면 새로 읽는다)
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 var _marks: Array = []
@@ -19,12 +22,24 @@ var _times := PackedStringArray()
 var _film_m: Node
 
 
+const NEAR := 110.0  # 붙어 있다고 보는 거리 (대장 몸 반지름 밖으로)
+var _f := {}
+var _f_at := 0.0
+var _f_boss := 0
+var _f_hp := 0.0
+var _f_stag := false
+
 func _run() -> void:
 	if plan().has("learned"):
 		SimDodge.LEARNED = bool(plan()["learned"])
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.2]))
 	var picks := OS.get_environment("HH_AP_HERO").split("-", false)
+	_kept = FoeHunt.data()
+	for k: String in SETS:
+		if OS.get_environment(k) != "":
+			FoeHunt.data().set(SETS[k], float(OS.get_environment(k)))
+	print("[hunt-set] hand %s armor %s start %s rung %s dmg %s" % [BotHands.RAW, FoeHunt.data().armor, FoeHunt.data().start_picks, FoeHunt.data().rung_cards, FoeHunt.data().damage_growth])
 	if OS.get_environment("HH_HUNT_FILM") == "1":
 		var args := OS.get_cmdline_user_args()
 		_film = (args[0] if args.size() > 0 else "user://") + "/film"
@@ -53,6 +68,7 @@ func _run() -> void:
 func _hunt(hero_path: String, s: int, miss: float) -> void:
 	var hero := load(hero_path) as HeroData
 	_marks = []
+	_f = {"secs": 0.0, "near": 0.0, "stag": 0.0, "stag_n": 0, "dealt": 0.0}
 	var r := {}
 	var heroes: Array = HEROES.map(func(h: String) -> HeroData: return load("res://data/heroes/%s.tres" % h))
 	var have: Array = []
@@ -69,7 +85,7 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 		if not want.is_empty():
 			g = {"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}
 			FoeHunt.rungs[FoeHunt.stage_index] = g
-		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)])
+		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], FoeHuntPlan.mids(g).map(func(e: EnemyData) -> StringName: return e.id)])
 	FoeHuntRun.reload = func() -> void:  # 장면 새로 열기 대신: 이 판을 닫고 다음 _one이 연다
 		_go_next = true
 		current_scene.state.boss_defeated()
@@ -85,6 +101,9 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 	print("[hunt] %s diff %s miss %d seed %d steps %d secs %.0f end %s died %s | %s" % [hero.id, FoeHunt.difficulty_id, roundi(miss * 100.0), s,
 		_marks.size(), float(r["total"]), r["result"], "%s/%s" % [_stage, r["died"]] if r["result"] != "WIN" else "-", " ".join(_marks)])
 	print("[hunt-dmg] %s seed %d %s/%s %s" % [hero.id, s, _stage, r["died"], _dmg_line()])
+	var t := maxf(_f["secs"], 0.001)  # 대장이 살아 있던 동안: 붙어 있던 몫 · 휘청 수와 시간 · 깎은 양
+	print("[hunt-fight] %s seed %d boss_secs %.0f near %d%% stag_n %d stag_secs %.1f dealt %d per_sec %.1f per_near_sec %.1f" % [hero.id, s, _f["secs"],
+		roundi(100.0 * _f["near"] / t), _f["stag_n"], _f["stag"], roundi(_f["dealt"]), _f["dealt"] / t, _f["dealt"] / maxf(_f["near"], 0.001)])
 
 
 ## 진 전장에서 가장 많이 잃은 까닭 셋: 몫%·번 수·평균 거리, 그리고 마지막 한 방.
@@ -114,6 +133,35 @@ func _note_damage(p: Player) -> void:
 	_hp = h
 
 
+## 대장 (칸의 첫 대장)과의 싸움: 시간 · NEAR 안에 붙어 있던 시간 · 휘청 수와 시간 · 깎은 체력.
+func _note_fight(m: Node, p: Player) -> void:
+	var dt: float = m.state.elapsed - _f_at
+	_f_at = m.state.elapsed
+	var boss: Enemy = null
+	for n in m.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		var e := n as Enemy
+		if e and e.data and e.data.is_boss and e.health and not e.health.is_dead():
+			boss = e
+			break
+	if boss == null or dt <= 0.0 or dt > 1.0:
+		_f_boss = 0
+		return
+	var hp := float(boss.health.current)
+	if _f_boss == boss.get_instance_id():
+		_f["dealt"] += maxf(_f_hp - hp, 0.0)
+	_f_boss = boss.get_instance_id()
+	_f_hp = hp
+	_f["secs"] += dt
+	if p.global_position.distance_to(boss.global_position) <= NEAR + boss.data.body_radius:
+		_f["near"] += dt
+	var st: bool = boss.reaction != null and boss.reaction.is_staggered()
+	if st:
+		_f["stag"] += dt
+		if not _f_stag:
+			_f["stag_n"] += 1
+	_f_stag = st
+
+
 func _cards(m: Node) -> int:
 	var n := 0
 	for k in m.progress.stacks:
@@ -125,6 +173,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _go_next:  # 이미 다음 전장으로 넘긴 뒤: 이 판으로 칸을 세지 않는다
 		return
 	_note_damage(bot.player)
+	_note_fight(m, bot.player)
 	if _film != "":
 		_film_m = m
 		bot.player.health.current = bot.player.health.max

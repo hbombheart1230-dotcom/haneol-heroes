@@ -9,10 +9,10 @@ const SIDE := 150.0
 const COLOR := Color(0.98, 0.95, 0.86)
 
 
-## text가 비면 why_text.
-static func say(d: PilsalAnswerData, at: Vector2, text: String = "") -> void:
+## text가 비면 why_text. 푸는 법을 말하지 않는 창(지옥, HintRule)에선 까닭도 없다.
+static func say(e: Enemy, d: PilsalAnswerData, at: Vector2, text: String = "") -> void:
 	var fb := Feedback.instance
-	if d == null or (d.why_text == "" and text == "") or fb == null or fb.fx == null or GameTime.clock.is_valid():
+	if d == null or (d.why_text == "" and text == "") or fb == null or fb.fx == null or GameTime.clock.is_valid() or (is_instance_valid(e) and not HintRule.tells(e)):
 		return
 	var view := AnswerView.rect()
 	if view.size.x > SIDE * 2.0:

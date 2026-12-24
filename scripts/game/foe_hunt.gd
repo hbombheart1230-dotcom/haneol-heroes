@@ -16,7 +16,7 @@ const PATH := "res://data/runs/foe_hunt.tres"
 static var _active := false
 static var hero_id: StringName = &""
 static var difficulty_id: StringName = &""
-## 지나온·지나갈 칸: {"host": 주인 전장 id, "bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료들}. 모자라면 지어서 덧붙인다.
+## 지나온·지나갈 칸: {"host": 주인 전장 id, "bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료의 경로들 (FoeHuntPlan.mids가 읽는다)}. 모자라면 지어서 덧붙인다.
 static var rungs: Array[Dictionary] = []
 ## 지금 칸 (0부터).
 static var stage_index := 0
@@ -24,8 +24,8 @@ static var carry := {}
 ## 섞을 전장 모두.
 static var _pool: Array[StringName] = []
 static var _boss_bag: Array[StringName] = []
-static var _mid_bag: Array[EnemyData] = []
-## 중장 → 제 전장 id.
+static var _mid_bag: Array[String] = []
+## 중장 경로 → 제 전장 id.
 static var _mid_home := {}
 static var _rng := RandomNumberGenerator.new()
 
@@ -53,13 +53,14 @@ static func setup(hero: HeroData, heroes: Array, have: Array, seed_: int) -> boo
 	stop()
 	if hero == null:
 		return false
+	var index := FoeHuntIndex.get_default()
 	for h: HeroData in heroes:
 		if h and h.campaign:
 			for s in h.campaign.slots:
-				if have.has(s.id) and not _pool.has(s.id) and FoeHuntPlan.usable(FoeHuntPlan.theme(s.id)):
+				if have.has(s.id) and not _pool.has(s.id) and index.has(s.id):
 					_pool.append(s.id)
 	for id in _pool:
-		for e in FoeHuntPlan.mids_of(FoeHuntPlan.theme(id)):
+		for e in index.mids(id):
 			_mid_home[e] = id
 	_rng.seed = seed_
 	hero_id = hero.id
@@ -117,19 +118,13 @@ static func _make(step: int) -> Dictionary:
 		if id == &"":
 			break
 		bosses.append(id)
-	var mids: Array[EnemyData] = []
+	var mids: Array[String] = []
 	for k in sh.y:
 		var e := _draw_mid(bosses, mids)
-		if e:
+		if e != "":
 			mids.append(e)
 	var host: StringName = bosses[0] if not bosses.is_empty() else StringName(_mid_home.get(mids[0], _pool[0]) if not mids.is_empty() else _pool[0])
 	return {"host": host, "bosses": bosses, "mids": mids}
-
-
-## 그 전장의 대장 id.
-static func boss_of(stage: StringName) -> StringName:
-	var st := FoeHuntPlan.theme(stage)
-	return st.boss.id if st and st.boss else &""
 
 
 ## 바구니에서 대장 하나 (전장 id): 그냥 무작위, 이 칸에 이미 있는 것만 건너뛴다. 없으면 빈 이름.
@@ -148,7 +143,7 @@ static func _draw_boss(taken: Array[StringName]) -> StringName:
 
 
 ## 바구니에서 중장 하나: 이 칸에 이미 있는 것은 건너뛰고, 될 수 있으면 이 칸 대장과 다른 전장에서.
-static func _draw_mid(boss_stages: Array[StringName], taken: Array[EnemyData]) -> EnemyData:
+static func _draw_mid(boss_stages: Array[StringName], taken: Array[String]) -> String:
 	for again in 3:
 		if _mid_bag.is_empty():
 			_mid_bag.assign(_shuffled(_mid_home.keys()))
@@ -159,7 +154,7 @@ static func _draw_mid(boss_stages: Array[StringName], taken: Array[EnemyData]) -
 			_mid_bag.remove_at(i)
 			return e
 		_mid_bag = []
-	return null
+	return ""
 
 
 static func _shuffled(list: Array) -> Array:
@@ -236,3 +231,14 @@ static func result(m: Node) -> Dictionary:
 	var next := step_name(n, m.stages)
 	return {"mode": SideMode.HUNT, "hero": hero_id, "difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
 		"n": n, "t": snappedf(m.state.elapsed, 0.01), "locked": shut, "next": next, "note": "" if shut else Loc.t(data().fell_format) % next}
+
+
+## 다음 칸을 못 읽어 판을 열지 못할 때 (StartFlow._run_or_list): 넘어오기 전까지 이긴 칸을 기록에 남긴다 (더 좋을 때만).
+## 새 장면은 아직 넘겨받은 것을 입지 않아 (판 시각 0) 담아 온 시간(carry)으로 적는다.
+static func keep_won(m: Node) -> void:
+	if not on() or stage_index <= 0 or carry.is_empty():
+		return
+	var values := {"difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
+		"n": stage_index, "t": snappedf(float(carry["elapsed"]), 0.01)}
+	if bool(SideRecords.submit(SideMode.data(SideMode.HUNT), hero_id, values)["new"]):
+		GameSettings.save_settings()

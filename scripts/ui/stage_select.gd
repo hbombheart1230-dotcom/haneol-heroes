@@ -317,9 +317,9 @@ func _ask_to_buy(why: String, waiting: String = "", after: String = "") -> void:
 	purchase_panel.open(why, waiting, after)
 
 
-func _say(text: String) -> void:
+func _say(text: String, secs: float = 1.6) -> void:
 	notice = Loc.t(text)  # 화면 글 언어로 (그릴 때도 옮기지만 원문에서 옮겨 둔다, Codex 18.3)
-	_notice_left = 1.6
+	_notice_left = secs
 
 
 func _input(event: InputEvent) -> void:
