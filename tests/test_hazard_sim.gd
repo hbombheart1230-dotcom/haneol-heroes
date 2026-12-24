@@ -45,11 +45,11 @@ func _run(hero_id: String, s: int, hz: bool, dodge: bool = true, stage_id: Strin
 	sim.free_all()
 	var hp := float((load("res://data/heroes/%s.tres" % hero_id) as HeroData).max_hp)
 	r["share"] = r["damage"] / hp
-	r["lane_share"] = float(r["hz_taken"]) / hp / maxi(r["hz_hero_hits"], 1)  # 포격 한 번에
+	r["lane_share"] = float(r["lane_taken"]) / hp / maxi(r["hz_hero_hits"], 1)  # 포격 한 번에
 	print("[hazard-sim] %s %s seed %d %s: %s at %.1fs, taken %d (%.2f of hp), left short %d, strikes %d, enemies hit %d, hero hit %d (%d)" % [
 		stage_id, hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
 		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"], r["short"],
-		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"], r["hz_taken"]])
+		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"], r["lane_taken"]])
 	assert_float(r["lane_share"]).override_failure_message("%s %s 씨앗 %d: 포격 한 번에 체력의 %.2f" % [stage_id, hero_id, s, r["lane_share"]]).is_less_equal(LANE_HIT_MAX)
 	return r
 

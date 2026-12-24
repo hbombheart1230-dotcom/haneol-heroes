@@ -149,7 +149,7 @@ const LIMIT := 420.0
 func run_waves(limit: float = LIMIT) -> Dictionary:
 	var res := {"time": 0.0, "boss": false, "lost": false, "damage": 0, "by": {}, "cleared": [], "spawned": 0,
 		"max_alive": 0, "stall": 0.0, "blocked": 0, "mid_at": -1.0, "mid_time": -1.0, "hz_strikes": 0, "hz_enemy_hits": 0,
-		"hz_hero_hits": 0, "hz_taken": 0, "hz_ticks": 0}
+		"hz_hero_hits": 0, "hz_taken": 0, "hz_ticks": 0, "lane_taken": 0}
 	var t0 := _t
 	var on_hurt := SimCounters.count_hurt(player, res)
 	spawner.breather.connect(func(_slow: bool) -> void: res["cleared"].append(snappedf(_t - t0, 0.1)))
@@ -263,6 +263,7 @@ func _tick_hazards(res: Dictionary) -> void:
 		var before := lane.strikes
 		lane._physics_process(DT)
 		_count_hazard_hurt(res, hp)
+		res["lane_taken"] = int(res.get("lane_taken", 0)) + maxi(hp - player.health.current, 0)  # 포격만 (다른 전장 사건 빼고)
 		if lane.strikes != before:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
