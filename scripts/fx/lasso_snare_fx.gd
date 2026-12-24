@@ -234,6 +234,9 @@ func _advance() -> void:
 			tip = tip.move_toward(Vector2(tip.x, maxf(tip.y, _foot.y)), 9.0)
 		_:
 			rope.set_length(far * (1.14 if phase == Phase.FLY else 1.06))
+	if phase == Phase.HOLD:  # 당기는 줄은 손이 크게 움직여도 늘어지지 않는다
+		for i in range(1, JOINTS - 1):
+			rope.points[i] = rope.points[i].lerp(_from.lerp(end, float(i) / (JOINTS - 1)), 0.3)
 	rope.drag(STEP, _from, end, _foot, Vector2(end.x, maxf(_land.y, _foot.y) if phase != Phase.SPIN else _foot.y) + Vector2(0, 2), 0.35)
 
 
@@ -290,13 +293,8 @@ func _draw_ground() -> void:
 	var a := _fade()
 	if phase == Phase.HOLD or (phase == Phase.DROP and _hero):
 		var grow := ease(clampf(_t / 0.22, 0.0, 1.0), 0.4) if phase == Phase.HOLD else 1.0
-		var way := (_foot - _land).limit_length(_radius * 1.25)
-		var line := PackedVector2Array()
-		for i in 7:  # 팽팽해진 줄이 땅을 긁고 간 골: 영웅 발밑에서 대장 쪽으로
-			var u := grow * i / 6.0
-			line.append(_land + way * u + way.orthogonal().normalized() * sin(u * 5.0) * 5.0)
-		line.reverse()  # 발밑이 가장 넓고 진하다
-		_under.smear(line, data.furrow_px, Color(data.furrow, data.furrow.a * a))
+		for side: float in [-1.0, 1.0]:  # 낚아채인 두 발꿈치가 버티며 긁은 골
+			_under.smear(heel(_land, _foot, data.furrow_long * grow, side * data.furrow_px * 0.55), data.furrow_px, Color(data.furrow, data.furrow.a * a))
 	if phase == Phase.CINCH or (phase == Phase.HOLD and _t < 0.4) or (phase == Phase.REEL):  # 고리가 누웠던 자국
 		var gone := clampf(_t / 0.4, 0.0, 1.0) if phase != Phase.CINCH else 0.0
 		var mark := ring(_land, Vector2(_radius, _radius) * 0.97, 0.0, 0.0, TAU, 0.0, 0.0)
@@ -311,6 +309,16 @@ func _draw_ground() -> void:
 	elif tight:
 		_under.line(ring(tip, loop, _turn, PI, PI, 0.0, _t), _loop_wide(), Color(0.74, 0.7, 0.66, a))
 	_under.flush(_ground)
+
+
+## 순수: 한 발꿈치가 끌린 길. 대장 반대쪽 → 영웅 발밑 (발밑이 가장 넓고 진하다).
+static func heel(at: Vector2, boss: Vector2, long: float, side: float) -> PackedVector2Array:
+	var away := (at - boss).normalized() if at.distance_to(boss) > 1.0 else Vector2.DOWN
+	var out := PackedVector2Array()
+	for i in 6:
+		var u := 1.0 - i / 5.0
+		out.append(at + away * long * u + away.orthogonal() * (side + sin(u * 4.0 + side) * 4.0))
+	return out
 
 
 static func _flat(n: int) -> PackedFloat32Array:

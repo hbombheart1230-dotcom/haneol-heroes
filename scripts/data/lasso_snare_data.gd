@@ -30,5 +30,6 @@ extends Resource
 @export_group("줄과 흙")
 @export var wide: float = 20.0
 @export var dust := Color(0.93, 0.85, 0.66, 0.8)
-@export var furrow := Color(0.26, 0.16, 0.08, 0.6)
-@export var furrow_px: float = 30.0
+@export var furrow := Color(0.24, 0.14, 0.07, 0.75)
+@export var furrow_px: float = 20.0
+@export var furrow_long: float = 92.0
