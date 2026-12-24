@@ -50,7 +50,7 @@ func test_path_is_walkable_and_long_enough() -> void:
 			var p := PilsalVinePath.make(at[1], at[0], d.vine_length(mode), d.vine_boss_gap, VIEW, _space(at[0]))
 			slow = maxi(slow, Time.get_ticks_usec() - t0)
 			var why := "%d %s" % [mode, at]
-			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_less_equal(2)  # 한두 마디가 대장에게 조금 가까운 것은 괜찮다 (폭 75 안이라 채워진다)
+			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_less_equal(2)  # 한두 마디가 대장에게 조금 가까운 것은 괜찮다 (폭 60 안이라 채워진다)
 			assert_float((p.size() - 1) * PilsalVinePath.STEP).override_failure_message(why).is_between(d.vine_length(mode) * 0.8, d.vine_length(mode) + 1.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less(340.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less_equal(p[-1].distance_to(at[1]) + 0.1)
@@ -154,13 +154,6 @@ func test_wandering_does_not_solve_it() -> void:
 	var most := _wander_most(_data())
 	print("[vine] 떠도는 손이 가장 많이 채운 몫 %.2f" % most)
 	assert_float(most).is_less(_data().vine_enough)  # 대장 둘레만 도는 가장 나쁜 자리에서도 (진짜 판에서 패는 손·떠도는 손 48번은 0번 풀림, tools/sim/pilsal_accident 12-23)
-
-
-func test_probe_widths() -> void:
-	for w in [50.0, 60.0, 65.0, 70.0, 75.0]:
-		var d := _data().duplicate() as PilsalAnswerData
-		d.vine_width = w
-		print("[probe] width %.0f time %.1f most %.3f" % [w, d.time, _wander_most(d)])
 
 
 func _wander_most(d: PilsalAnswerData) -> float:
