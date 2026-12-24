@@ -84,19 +84,19 @@ void fragment() {
 			o = over(o, mix(mix(deep.rgb, body.rgb, 0.7), hot.rgb, (1.0 - along) * (1.0 - smoothstep(0.0, w * 0.7 + 0.01, y))), a * 0.92);
 		}
 		// 줄과 쇠갈고리: 걸린 것과 함께 끌려온다
-		float kx = hook_x + 26.0 - go * (caught > 0.5 ? drag_px : hook_x - 40.0);
-		float keep = 1.0 - smoothstep(run + 0.08, run + 0.22, age);
-		float line = step(px.x, kx - 9.0) * keep;
-		o = over(o, ink.rgb, (1.0 - smoothstep(4.0, 5.2, abs(px.y))) * line);
-		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(2.6, 3.6, abs(px.y))) * line);
-		vec2 q = vec2(px.x - kx + 4.0, px.y - 9.0);
+		float kx = hook_x + 34.0 - go * (caught > 0.5 ? drag_px : hook_x - 40.0);
+		float keep = 1.0 - smoothstep(run + 0.14, run + 0.3, age);
+		float line = step(px.x, kx - 13.0) * keep;
+		o = over(o, ink.rgb, (1.0 - smoothstep(5.0, 6.2, abs(px.y))) * line);
+		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4, 4.4, abs(px.y))) * line);
+		vec2 q = vec2(px.x - kx + 5.0, px.y - 12.0);
 		float r = length(q);
 		float turn = atan(q.y, q.x);
 		float arc = step(-1.75, turn) * keep;
-		float thick = 5.2 * clamp((3.3 - turn) / 3.2, 0.12, 1.0);  // 끝으로 갈수록 뾰족
-		o = over(o, ink.rgb, (1.0 - smoothstep(thick + 1.6, thick + 2.8, abs(r - 13.0))) * arc);
-		o = over(o, iron.rgb, (1.0 - smoothstep(thick - 1.0, thick, abs(r - 13.0))) * arc);
-		o = over(o, hot.rgb, (1.0 - smoothstep(0.8, 1.8, abs(r - 14.5))) * arc * step(turn, 0.8));
+		float thick = 6.6 * clamp((3.3 - turn) / 3.2, 0.12, 1.0);  // 끝으로 갈수록 뾰족
+		o = over(o, ink.rgb, (1.0 - smoothstep(thick + 1.6, thick + 2.8, abs(r - 17.0))) * arc);
+		o = over(o, iron.rgb, (1.0 - smoothstep(thick - 1.0, thick, abs(r - 17.0))) * arc);
+		o = over(o, hot.rgb, (1.0 - smoothstep(0.8, 1.8, abs(r - 19.0))) * arc * step(turn, 0.8));
 		COLOR = o;
 	}
 }

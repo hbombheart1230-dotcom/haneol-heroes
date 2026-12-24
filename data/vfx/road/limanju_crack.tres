@@ -10,4 +10,4 @@ palette = ExtResource("pal")
 run = 0.2
 life = 0.72
 shard_gap = 34.0
-shard_px = Vector2(24, 52)
+shard_px = Vector2(32, 66)
