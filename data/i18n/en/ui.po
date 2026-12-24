@@ -1719,3 +1719,6 @@ msgstr "Master of the Heavens"
 
 msgid "수묵의 술사"
 msgstr "Sorceress of Ink"
+
+msgid "%s 외 %d"
+msgstr "%s and %d more"
