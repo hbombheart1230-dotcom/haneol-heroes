@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 			player.hit_log.note(&"poison")
 			PlayerHurt.light(player, maxi(roundi(player.health.max * data.hurt_frac), 1), &"poison")  # 풀불 화상처럼 무적·밀쳐내기 없이 알림만 (16.1)
 	if floor_art:
-		PatchFloor.tick(floor_art, global_position, _age, data.duration - _age, data.fade, player)
+		PatchFloor.tick(floor_art, global_position, _age, data.duration - _age, data.fade, MetaRef.valid(player) as Player)  # 지워진 영웅은 null로 (형 검사에서 오류)
 	else:
 		queue_redraw()
 
