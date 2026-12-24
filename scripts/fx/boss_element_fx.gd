@@ -47,7 +47,7 @@ static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)) or ArtTrim.strokeless(fx.element_set(), d):
+	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)) or fx.element_set().no_stroke.has("%s#%d" % [move_id(d), d.kind]) or ArtTrim.strokeless(fx.element_set(), d):
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance

@@ -58,6 +58,7 @@ extends Resource
 @export var spike_leaps: PackedStringArray = PackedStringArray()
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
 ## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
+## "이름#종류"(예: 앞발 할퀴기#0)로 쓰면 그 이름 가운데 그 종류의 타만 (29).
 @export var no_stroke: PackedStringArray = PackedStringArray()
 ## 잔향(BossFxFrame echo_at에 한 번 더 나오는 같은 그림)을 뺄 기술.
 @export var no_echo: PackedStringArray = PackedStringArray()

@@ -154,6 +154,7 @@ frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 stream = ExtResource("bee_stream")
 slam = SubResource("Spread")
+no_stroke = PackedStringArray("앞발 할퀴기#0")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
