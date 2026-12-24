@@ -145,7 +145,8 @@ func renew(p_duration: float) -> void:
 	for o in [self] + echoes:
 		if is_instance_valid(o):
 			o._lit = o._age
-			o.duration = o._age + p_duration
+			o.duration = maxf(o.duration, o._age + p_duration)
+			o.hit_interval = hit_interval
 
 
 ## t초 안에 스러진다 (더 치지 않는다). 끝마무리는 지금 나간다.
@@ -201,7 +202,7 @@ func _physics_process(delta: float) -> void:
 	_write_sounds()
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position
-	if single:
+	if single and not fading:
 		GlyphSingle.settle(self)
 	if ctx and not show_only and not fading:
 		var now := _age

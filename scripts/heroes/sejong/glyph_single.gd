@@ -46,12 +46,14 @@ static func renew(o: OrbitGlyphs, s: JeongeumSkill, ctx: SkillContext) -> void:
 	if is_instance_valid(o.partner):
 		both.append(o.partner)
 	for r in both:
-		if s.damage >= r.damage:
+		if s.damage >= r.damage or not is_instance_valid(r.ctx.player):
 			r.damage = s.damage
 			r.ctx = ctx
 			r.owner_node = ctx.player
 		r.hit_interval = minf(r.hit_interval, s.hit_interval)
 		r.renew(s.duration)
+	if s.burst_glyphs > 0:  # 고리가 도는 동안 고른 패도 이번부터
+		o.finale = func(at: Vector2) -> void: s.burst(ctx, at)
 	o.fire_finale(false)  # 스물여덟 자는 쓸 때마다 나간다 (예전에는 앞 고리가 지워지며 나갔다)
 
 
@@ -60,9 +62,17 @@ static func settle(o: OrbitGlyphs) -> void:
 	for x in live(o.get_tree()):
 		if x == o or x.born >= o.born or x == o.partner or not near(x, o):
 			continue
-		for id: int in x._last_hit:
-			o._last_hit[id] = maxf(float(o._last_hit.get(id, -INF)), float(x._last_hit[id]) - x._age + o._age)
+		inherit(o, x)
 		x.fade_out(FADE)
+		if is_instance_valid(x.partner) and not x.partner.fading:  # 두 겹 고리는 짝도 같이
+			inherit(o, x.partner)
+			x.partner.fade_out(FADE)
+
+
+## 스러지는 고리 x가 방금 친 때를 o가 이어서 센다.
+static func inherit(o: OrbitGlyphs, x: OrbitGlyphs) -> void:
+	for id: int in x._last_hit:
+		o._last_hit[id] = maxf(float(o._last_hit.get(id, -INF)), float(x._last_hit[id]) - x._age + o._age)
 
 
 static func near(a: OrbitGlyphs, b: OrbitGlyphs) -> bool:

@@ -111,8 +111,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		if old:
 			GlyphSingle.renew(old, self, ctx)
 			return _opened(ctx, center)
+	var gone: Array[OrbitGlyphs] = []
 	if max_rings > 0:
-		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
+		gone = _trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	var inner := _ring(ctx, radius, spin, center, follow)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
@@ -124,6 +125,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		inner.partner = wide
 	echo_rings(ctx, inner, center, follow)
 	if single:
+		for x in gone:
+			GlyphSingle.inherit(inner, x)
 		GlyphSingle.settle(inner)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
@@ -280,17 +283,23 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 
 
 ## 이 영웅의 글자 고리를 keep개만 남기고 오래된 것부터 지운다 (4타마다 고리가 겹쳐 쌓이지 않게).
-func _trim(ctx: SkillContext, keep: int) -> void:
-	if ctx.player == null or not ctx.player.is_inside_tree():
-		return
+## single이면 스러지게 하고, 지운 고리를 돌려준다 (친 때를 새 고리가 잇게).
+func _trim(ctx: SkillContext, keep: int) -> Array[OrbitGlyphs]:
 	var mine: Array[OrbitGlyphs] = []
+	if ctx.player == null or not ctx.player.is_inside_tree():
+		return mine
 	for n in ctx.player.get_tree().get_nodes_in_group(OrbitGlyphs.GROUP):
 		var o := MetaRef.valid(n) as OrbitGlyphs
-		if o and o.owner_node == ctx.player and not o.is_queued_for_deletion():
+		if o and o.owner_node == ctx.player and not o.fading and not o.is_queued_for_deletion():
 			mine.append(o)
 	mine.sort_custom(func(x: OrbitGlyphs, y: OrbitGlyphs) -> bool: return x.age() > y.age())
-	for i in maxi(mine.size() - maxi(keep, 0), 0):
-		mine[i].end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)
+	mine.resize(maxi(mine.size() - maxi(keep, 0), 0))
+	for o in mine:
+		if single:
+			o.fade_out(GlyphSingle.FADE)
+			continue
+		o.end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)
+	return mine
 
 
 ## 띠 줄 자리 (판정 고리 = 0을 뺀 나머지 줄의 반경 차이 px, rows-1개까지): 바깥 1, 안 1, 바깥 2, 안 2 … 차례로

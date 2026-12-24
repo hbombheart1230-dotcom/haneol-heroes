@@ -208,3 +208,35 @@ func test_double_ring_card_still_pays() -> void:
 			o.shatter()
 	assert_int(lost[true][1]).is_greater(lost[false][1])
 	assert_int(lost[true][0]).is_equal(lost[false][0])
+
+
+## 고리가 도는 동안 스물여덟 자를 골라도 다음 쓰기부터 나간다 (독립 검토 12-24).
+func test_burst_card_picked_while_the_ring_turns() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	c.projectile_scene = load("res://scenes/projectile.tscn")
+	s.cast(c, 0.0)
+	s.burst_glyphs = 28
+	s.cast(c, 0.0)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is Projectile).size()).is_equal(28)
+
+
+## 겹침 상한으로 물러나는 고리도 0.15초 안에 스러지고, 그 고리가 방금 친 적을 새 고리가 곧바로 또 치지 않는다 (독립 검토 12-24).
+func test_trimmed_ring_hands_over_its_hits() -> void:
+	var s := _skill()
+	s.max_rings = 1
+	var a := _enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(DT)
+	var hurt := a.health.max - a.health.current
+	assert_int(hurt).is_greater(0)
+	var old := _rings()[0]
+	_enemy(Vector2(250, 0))
+	s.cast(c, 0.0)
+	assert_bool(old.fading).is_true()
+	_run(0.3)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(a.health.max - a.health.current).is_equal(hurt)
