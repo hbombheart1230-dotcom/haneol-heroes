@@ -1,0 +1,167 @@
+extends GdUnitTestSuite
+## 적장의 협공 '몰고 기다렸다 치기' (사용자 12-24, FoePairs): 차례 (외침 → 몰이의 쓸기 → 떨어진 뒤 짝의 찌르기), 큰 예고 둘이 겹치지 않음,
+## 내닫기 한 칸으로 피함, 하나를 쓰러뜨리거나 휘청이게 하면 깨짐 + 남은 쪽 머뭇거림, 사냥 둘째 바퀴부터만.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const CAPTAIN := preload("res://data/enemies/waegun_captain.tres")
+const DT := 1.0 / 60.0
+
+var player: Player
+var sp: EnemySpawner
+var pairs: FoePairs
+var a: Enemy
+var b: Enemy
+
+
+func before_test() -> void:
+	BossSim.reset_globals()
+	FoeHunt.stop()
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	pairs = FoePairs.attach(sp)
+	pairs.set_physics_process(false)
+	a = _foe(Vector2(0, -320))
+	b = _foe(Vector2(420, 60))
+
+
+func after_test() -> void:
+	FoeHunt.stop()
+	BossSim.reset_globals()
+
+
+func _foe(at: Vector2) -> Enemy:
+	var e := sp.spawn_at(CAPTAIN, at)
+	e.set_physics_process(false)
+	return e
+
+
+## secs 동안 돌린다. stop이 참을 돌려주면 거기서 멈춘다. 돌린 초를 돌려준다.
+func _run(secs: float, stop: Callable = Callable()) -> float:
+	var t := 0.0
+	while t < secs:
+		pairs.tick(DT)
+		for e: Enemy in [a, b]:
+			if is_instance_valid(e) and not e.health.is_dead():
+				e.attack.tick(DT, e.global_position, player)
+		t += DT
+		if stop.is_valid() and stop.call():
+			break
+	return t
+
+
+func _winding(e: Enemy, d: EnemyAttackData) -> bool:
+	return e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == d
+
+
+func test_who_can_pair() -> void:
+	assert_bool(FoePairs.fits(CAPTAIN)).is_true()
+	assert_bool(FoePairs.fits(load("res://data/enemies/hs_drum_signal.tres"))).override_failure_message("북으로 돕는 정예는 짝이 아니다").is_false()
+	assert_bool(FoePairs.fits(load("res://data/enemies/waegun_soldier.tres"))).is_false()
+	assert_bool(FoePairs.fits(load("res://data/enemies/waegun_commander.tres"))).override_failure_message("대장은 짝이 아니다").is_false()
+	assert_bool(FoePairs.fits(load("res://data/enemies/waegun_elite.tres"))).is_true()
+
+
+func test_only_from_the_second_hunt_round() -> void:
+	_run(1.0)
+	assert_bool(pairs.paired(a)).override_failure_message("사냥이 아니면 짝이 없다").is_false()
+	FoeHunt._active = true
+	FoeHunt._own = 12
+	FoeHunt.stage_index = 3
+	_run(1.0)
+	assert_bool(pairs.paired(a)).override_failure_message("첫 바퀴에는 짝이 없다").is_false()
+	FoeHunt.stage_index = 12
+	_run(0.2)
+	assert_bool(pairs.paired(a) and pairs.paired(b)).override_failure_message("둘째 바퀴부터 겹쳐 나온 적장 둘이 짝").is_true()
+	assert_object(pairs.herder).override_failure_message("영웅에게 가까운 쪽이 몰이").is_same(a)
+
+
+func test_herder_strikes_first_then_the_waiter() -> void:
+	var d := pairs.data
+	pairs.pair(a, b)
+	_run(d.first_wait - 0.2)
+	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
+	_run(1.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).override_failure_message("쉼이 끝나면 외침").is_equal(FoePairs.Step.CALL)
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).override_failure_message("기다리는 쪽은 제자리에서 겨눈다").is_true()
+	assert_int(a.attack.state).override_failure_message("외치는 동안은 예고가 없다 (짝을 읽을 틈)").is_equal(EnemyAttack.State.READY)
+	_run(d.call_time + 0.2, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_bool(_winding(a, d.herd)).override_failure_message("몰이가 넓은 쓸기 예고").is_true()
+	var both := false
+	var t := _run(3.0, func() -> bool:
+		both = both or (a.attack.state == EnemyAttack.State.WINDUP and b.attack.state == EnemyAttack.State.WINDUP)
+		return pairs.step == FoePairs.Step.AMBUSH)
+	assert_int(pairs.step).override_failure_message("몰이의 공격이 떨어지면 짝의 차례").is_equal(FoePairs.Step.AMBUSH)
+	assert_bool(_winding(b, d.ambush)).is_true()
+	assert_bool(both).override_failure_message("큰 예고 둘이 겹치면 안 된다 (차례로)").is_false()
+	assert_float(t).override_failure_message("쓸기 예고는 읽을 만큼 길다 (%.2f초)" % t).is_greater(0.6)
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_false()
+	_run(3.0, func() -> bool: return pairs.step == FoePairs.Step.REST)
+	assert_int(pairs.done).override_failure_message("협공 한 번이 끝났다").is_equal(1)
+	assert_object(a.attack.data).override_failure_message("몰이는 제 공격으로 돌아온다").is_not_same(d.herd)
+	_run(1.0)
+	assert_object(b.attack.data).override_failure_message("짝도 제 공격으로 돌아온다").is_not_same(d.ambush)
+
+
+## 피하는 길: 쓸기 띠도 찌르기 띠도 옆으로 내닫기 한 칸 (가장 짧은 광개토 200)이면 밖이다. 둘이 차례로 와서 두 칸이면 넉넉하다.
+func test_one_dash_sideways_clears_each_band() -> void:
+	var d := pairs.data
+	var dash := (load("res://data/heroes/gwanggaeto.tres") as HeroData).dash_distance
+	pairs.pair(a, b)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_bool(a.attack.contains(player.global_position)).override_failure_message("쓸기는 영웅을 겨눈다").is_true()
+	for side: float in [-1.0, 1.0]:
+		var out: Vector2 = player.global_position + a.attack.aim_dir.orthogonal() * side * dash
+		assert_bool(a.attack.contains(out)).override_failure_message("쓸기 띠는 옆으로 한 칸 (%d)이면 밖" % int(dash)).is_false()
+	_run(4.0, func() -> bool: return pairs.step == FoePairs.Step.AMBUSH)
+	for side: float in [-1.0, 1.0]:
+		var out: Vector2 = player.global_position + b.attack.aim_dir.orthogonal() * side * dash
+		assert_bool(b.attack.contains(out)).override_failure_message("찌르기 띠도 옆으로 한 칸이면 밖").is_false()
+	var show := TellShowData.get_default().windup_for(d.ambush, b.attack.tell_level)
+	assert_float(show).override_failure_message("찌르기 예고가 내닫기 한 번 (0.14초)보다 훨씬 길다").is_greater(0.5)
+
+
+func test_killing_one_breaks_the_pair() -> void:
+	pairs.pair(a, b)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	b.health.kill()
+	_run(0.1)
+	assert_int(pairs.broken).override_failure_message("하나를 쓰러뜨리면 협공이 깨졌다").is_equal(1)
+	assert_bool(pairs.paired(a)).is_false()
+	assert_int(a.attack.state).override_failure_message("몰이의 예고도 거둔다").is_equal(EnemyAttack.State.READY)
+	assert_object(a.attack.data).is_not_same(pairs.data.herd)
+	assert_float(a.attack.hold_left).override_failure_message("남은 쪽이 머뭇거린다").is_greater(pairs.data.hesitate - 0.3)
+	assert_bool(a.has_meta(BossPilsalAnswer.STAND)).is_true()
+	_run(pairs.data.hesitate + 0.1)
+	assert_bool(a.has_meta(BossPilsalAnswer.STAND)).override_failure_message("머뭇거림이 끝나면 다시 걷는다").is_false()
+	assert_int(pairs.broken).override_failure_message("한 번만 알린다").is_equal(1)
+
+
+func test_staggering_one_cuts_the_attack_but_keeps_the_pair() -> void:
+	pairs.pair(a, b)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	a.stun(1.0)
+	_run(0.05)
+	assert_int(pairs.broken).is_equal(1)
+	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
+	assert_int(b.attack.state).override_failure_message("기다리던 짝은 치지 않는다").is_equal(EnemyAttack.State.READY)
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).override_failure_message("남은 쪽 (짝)이 머뭇거린다").is_true()
+	assert_bool(pairs.paired(a)).override_failure_message("둘 다 살아 있으면 짝은 그대로 (쉰 뒤 다시)").is_true()
+
+
+func test_extra_hunt_elites_are_fighters() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var w := FoeHuntPlan.elite_wave(st.waves, FoeHunt.data(), 1, false)
+	var fighters := 0
+	for e: EnemyData in w.enemies.slice(0, w.first_count):
+		fighters += 1 if FoePairs.fits(e) else 0
+	assert_int(fighters).override_failure_message("둘째 바퀴 한 무리에 싸울 줄 아는 정예가 둘 (짝이 된다)").is_greater_equal(2)

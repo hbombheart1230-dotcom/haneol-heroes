@@ -63,9 +63,11 @@ static func elite_wave(ws: WaveSetData, d: FoeHuntData, round_i: int = 0, lead_a
 	var last: WaveData = ws.waves[ws.waves.size() - 1]
 	var w := bare(last, ws.waves.size())
 	var one := elites_of(ws, d)
-	var base := one.size()
-	for k in mini(maxi(round_i, 0), d.elite_more) if base > 0 else 0:
-		one.append(one[k % base])
+	var more: Array[EnemyData] = one.filter(func(e: EnemyData) -> bool: return e and not helper(e))  # 겹칠 것은 혼자 싸울 줄 아는 쪽 먼저 (짝이 되어 협공)
+	if more.is_empty():
+		more = one.duplicate()
+	for k in mini(maxi(round_i, 0), d.elite_more) if not more.is_empty() else 0:
+		one.append(more[k % more.size()])
 	var list: Array[EnemyData] = []
 	for i in maxi(d.groups, 1):
 		list.append_array(one)

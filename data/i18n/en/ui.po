@@ -1631,3 +1631,9 @@ msgstr "Open up to no. %d · the rest in the full game"
 
 msgid "사냥 끝"
 msgstr "Hunt over"
+
+msgid "몰아라!"
+msgstr "Drive them!"
+
+msgid "협공이 깨졌다"
+msgstr "Pincer broken"

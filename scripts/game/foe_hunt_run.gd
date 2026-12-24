@@ -24,6 +24,7 @@ static func attach(m: Node) -> FoeHuntRun:
 	if m.run_config and m.run_config.levels:  # 이 판 몫 사본 (Main이 run_config를 판마다 복사한다)
 		m.run_config.levels = levels_for(m.run_config.levels, FoeHunt.data())
 	FoeHuntCarry.give(m, FoeHunt.carry)
+	FoePairs.attach(m.spawner)  # 둘째 바퀴부터 겹쳐 나온 적장이 짝이 되어 협공한다
 	if m.spawner and m.spawner.waves:
 		r._elites = m.spawner.waves.data.waves[0].enemies.filter(func(e: EnemyData) -> bool: return e.is_elite).size() / maxi(FoeHunt.data().groups, 1)
 	r._arrive()

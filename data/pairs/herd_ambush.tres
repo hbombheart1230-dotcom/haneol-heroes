@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FoePairData" format=3]
+
+; 몰고 기다렸다 치기 (협공 '가', 12-24 시안): 몰이의 넓은 쓸기 → 떨어진 순간 짝의 좁은 찌르기 예고.
+; 피하는 길: 쓸기 띠 (너비 200)는 옆으로 내닫기 한 칸 (260), 찌르기 띠 (너비 90)는 걷거나 한 칸 더. 둘은 겹치지 않고 차례로.
+[ext_resource type="Script" path="res://scripts/data/foe_pair_data.gd" id="1_pair"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Herd"]
+script = ExtResource("2_atk")
+kind = 4
+trigger_range = 9999.0
+windup = 1.0
+length = 460.0
+width = 200.0
+damage = 20
+cooldown = 2.0
+recovery = 0.7
+
+[sub_resource type="Resource" id="Ambush"]
+script = ExtResource("2_atk")
+kind = 4
+trigger_range = 9999.0
+windup = 0.7
+length = 520.0
+width = 90.0
+damage = 22
+cooldown = 2.0
+recovery = 0.9
+
+[resource]
+script = ExtResource("1_pair")
+herd = SubResource("Herd")
+ambush = SubResource("Ambush")
