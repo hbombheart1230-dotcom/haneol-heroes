@@ -27,12 +27,14 @@ extends Resource
 @export var call_text: String = "몰아라!"
 @export var break_text: String = "협공이 깨졌다"
 @export var text_px: int = 44
-@export var break_px: int = 52
+@export var break_px: int = 56
+## 글이 이름표보다 얼마나 더 위에 뜨나 (px, 깨짐 글은 1.6배).
+@export var text_lift: float = 62.0
 ## 짝 사이 먹 획: 평소 굵기 · 협공 중 굵기, 한지빛 바탕에 먹 속줄 (어두운 바닥·밝은 바닥 모두에서 읽히게).
-@export var link_px: float = 7.0
-@export var link_px_live: float = 16.0
-@export var link_paper: Color = Color(0.93, 0.89, 0.78, 0.7)
+@export var link_px: float = 10.0
+@export var link_px_live: float = 22.0
+@export var link_paper: Color = Color(0.93, 0.89, 0.78, 0.85)
 @export var link_ink: Color = Color(0.06, 0.06, 0.09, 0.9)
 ## 기다리는 짝의 가는 조준선 (짝 → 영웅).
-@export var aim_px: float = 4.0
-@export var aim_color: Color = Color(0.06, 0.06, 0.09, 0.75)
+@export var aim_px: float = 5.0
+@export var aim_color: Color = Color(0.93, 0.89, 0.78, 0.8)

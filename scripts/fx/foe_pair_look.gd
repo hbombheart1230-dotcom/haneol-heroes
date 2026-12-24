@@ -14,8 +14,9 @@ static func _fx() -> FxLayer:
 	return fb.fx if fb else null
 
 
-static func above(e: Enemy) -> Vector2:
-	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4)
+## 적 머리 위 글 자리: 이름표 (몸의 2.4배 위)보다 lift만큼 더 위 (이름과 안 겹치게).
+static func above(e: Enemy, lift: float) -> Vector2:
+	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4 - lift)
 
 
 ## 프레임마다: 짝 사이 획을 0.3초마다 다시 긋는다 (둘이 움직여도 따라간다).
@@ -40,7 +41,7 @@ static func called(p: FoePairs, _hero: Node2D) -> void:
 	if fx == null:
 		return
 	p.set_meta(NEXT, 0.0)  # 굵은 획을 바로
-	fx.add_label(above(p.herder), p.data.call_text, Ink.SEAL, p.data.text_px)
+	fx.add_label(above(p.herder, p.data.text_lift), p.data.call_text, Ink.SEAL, p.data.text_px)
 	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])
 
 
@@ -48,4 +49,4 @@ static func broke(p: FoePairs, who: Enemy) -> void:
 	var fx := _fx()
 	if fx == null or who == null or not is_instance_valid(who):
 		return
-	fx.add_label(above(who), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)
+	fx.add_label(above(who, p.data.text_lift * 1.6), p.data.break_text, UiStyle.GOLD, p.data.break_px, 1.4)

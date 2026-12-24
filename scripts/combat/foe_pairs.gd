@@ -44,7 +44,7 @@ static func of(spawner: Node) -> FoePairs:
 
 ## 이 적이 지금 짝인가 (FoePairLook·시험).
 func paired(e: Enemy) -> bool:
-	return e != null and (e == herder or e == waiter) and _both()
+	return e != null and _both() and (e == herder or e == waiter)
 
 
 func live() -> bool:
@@ -120,7 +120,8 @@ func _both() -> bool:
 	return _alive(herder) and _alive(waiter)
 
 
-static func _alive(e: Enemy) -> bool:
+## e는 이미 지워진 적일 수 있어 형을 적지 않는다 (지워진 것을 Enemy 칸에 넘기면 오류).
+static func _alive(e) -> bool:
 	return e != null and is_instance_valid(e) and e.health != null and not e.health.is_dead() and not e.is_queued_for_deletion()
 
 
@@ -159,7 +160,7 @@ func pair(a: Enemy, b: Enemy) -> void:
 func _lost() -> void:
 	if herder == null and waiter == null:
 		return
-	var alone := herder if _alive(herder) else waiter if _alive(waiter) else null
+	var alone: Enemy = herder if _alive(herder) else waiter if _alive(waiter) else null
 	if alone:
 		_break(alone, true)
 	herder = null
@@ -169,8 +170,9 @@ func _lost() -> void:
 
 ## 협공이 깨졌다: 예고를 거두고, 남은 쪽 who가 머뭇거린다. apart = 짝이 풀림 (하나가 쓰러짐).
 func _break(who: Enemy, apart: bool = false) -> void:
-	for e: Enemy in [herder, waiter]:
-		if _alive(e):
+	for one in [herder, waiter]:
+		if _alive(one):
+			var e: Enemy = one
 			e.remove_meta(BossPilsalAnswer.STAND)
 			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and (e.attack.data == data.herd or e.attack.data == data.ambush):
 				e.attack.cancel()
@@ -217,6 +219,6 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D) -> bool:
 	return false
 
 
-static func _restore(e: Enemy, was: EnemyAttackData) -> void:
+static func _restore(e, was: EnemyAttackData) -> void:
 	if was and _alive(e) and e.attack and e.attack.state != EnemyAttack.State.WINDUP:
 		AttackSwap.restore(e.attack, was)
