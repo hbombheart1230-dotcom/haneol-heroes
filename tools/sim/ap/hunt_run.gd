@@ -2,7 +2,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 적장 사냥 자동 진행 (메인 12-23): 진짜 게임 판으로 적장 사냥을 쓰러질 때까지, 몇 칸까지 가는지와 칸마다 걸린 시간을 적는다.
 ## 영웅 HH_AP_HERO (- 로 여럿, 비면 넷), 씨앗 HH_AP_SEED_BASE·HH_AP_SEED_N, HH_AP_MISS, HH_AP_DIFFICULTY. 세로 HH_AP_PORTRAIT=1.
 ## 촬영: HH_HUNT_FILM=1 + 인자 <출력 폴더> — HH_HUNT_AT째 칸 (0부터)에서 시작해 HH_HUNT_FILM_SECS초 (기본 30)를 그리기 두 프레임마다 한 장
-## <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
+## (HH_HUNT_BOSSES=전장-전장 이면 그 칸의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
 ## 줄: [hunt] 영웅 diff 난이도 miss % seed s steps n secs t end WIN|LOSE|TIMEOUT died 자리 | 칸마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
@@ -65,6 +65,10 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 	if _film != "":
 		FoeHunt.stage_index = int(OS.get_environment("HH_HUNT_AT"))
 		var g := FoeHunt.rung(FoeHunt.stage_index)
+		var want := OS.get_environment("HH_HUNT_BOSSES").split("-", false)  # 찍을 대장을 정한다 (전장 id, - 로 여럿)
+		if not want.is_empty():
+			g = {"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}
+			FoeHunt.rungs[FoeHunt.stage_index] = g
 		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)])
 	FoeHuntRun.reload = func() -> void:  # 장면 새로 열기 대신: 이 판을 닫고 다음 _one이 연다
 		_go_next = true
