@@ -114,6 +114,7 @@ func _ready() -> void:
 	_apply_difficulty()  # 저장된 영웅으로 바꾼 뒤: 난이도 열림은 영웅마다 (DifficultyUnlock)
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times
+	FightRng.new_run()  # 항아리처럼 판마다 다른 것의 씨앗 (다시 하기 = 장면을 새로 엶)
 	StageApply.stage(self, run_config.stage if run_config else null)
 	MainWiring.connect_run(self)  # 판 상태(GameState)를 만들고 강화·판 끝·쓰러짐·생성기·HUD 신호를 잇는다
 	_start_flow()

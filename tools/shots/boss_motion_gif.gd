@@ -32,6 +32,7 @@ func _run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = false
 	seed(5)
+	FightRng._rng.seed = 5  # 항아리 자리가 실행마다 같게
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:

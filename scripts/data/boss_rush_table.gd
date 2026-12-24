@@ -4,7 +4,7 @@ extends Resource
 ## 12-15부터 진짜 게임 자동 조작(tools/sim/game_autopilot.gd, HH_AP_STATE=1)의 우두머리 나오는 순간 상태로 만든다:
 ## tools/sim/rush_table_from_ap.py (요약은 아래 summarize와 같은 규칙). 예전 길(tests/test_boss_rush_table_sim.gd, GrownHeroes)은
 ## 시뮬이 고르는 패가 게임과 달라 (순신 막기 패 평균 1.75장 vs 게임 1.1장) 대장 바로가 실제 판보다 셌다.
-## 열쇠 "영웅 id/전장 id" → {"level": 평균 경지(반올림), "stacks": {패 id: 단계 수}(패가 씨앗 평균에 가장 가까운 씨앗의 한 벌), "seeds": 씨앗 수}.
+## 열쇠 "영웅 id/전장 id" → {"level": 평균 경지(반올림), "stacks": {패 id: 단계 수}(패가 씨앗 평균에 가장 가까운 씨앗의 한 벌), "seeds": 씨앗 수, "cards": 진짜 판의 평균 장 수}.
 
 @export var rows: Dictionary = {}
 
@@ -41,15 +41,29 @@ static func summarize(got: Array) -> Dictionary:
 	return {"level": roundi(avg), "stacks": stacks, "seeds": got.size()}
 
 
-## 그 영웅·전장 줄. 없으면 (원정 조합) 그 전장의 다른 영웅 줄의 경지만 (패는 영웅마다 달라 뺀다), 그것도 없으면 빈 사전.
+## 그 영웅·전장 줄. 없으면 (원정 조합) 그 전장 주인 줄의 경지에, 패는 그 영웅의 자기 전장 줄 가운데 경지가 가장 가까운 것을 빌린다
+## (패는 영웅마다 다르다. 전엔 패 없이 경지만 올라 원정이 모두 턱없이 약했다, 12-26). 그 전장 줄도 없으면 빈 사전.
 func row(hero_id: StringName, stage_id: StringName) -> Dictionary:
 	var k := key(hero_id, stage_id)
 	if rows.has(k):
 		return rows[k]
 	for other in rows:
 		if String(other).ends_with("/" + String(stage_id)):
-			return {"level": int((rows[other] as Dictionary).get("level", 1)), "stacks": {}}
+			var level := int((rows[other] as Dictionary).get("level", 1))
+			return {"level": level, "stacks": _own_stacks(hero_id, level)}
 	return {}
+
+
+## 그 영웅의 자기 전장 줄 가운데 경지가 가장 가까운 것의 패 한 벌 (같으면 앞 줄). 줄이 하나도 없으면 빈 벌.
+func _own_stacks(hero_id: StringName, level: int) -> Dictionary:
+	var best := {}
+	var gap := INF
+	for k in rows:
+		var d := absf(float((rows[k] as Dictionary).get("level", 1)) - level)
+		if String(k).begins_with(String(hero_id) + "/") and d < gap:
+			gap = d
+			best = rows[k]
+	return (best.get("stacks", {}) as Dictionary).duplicate()
 
 
 ## 패 사전에서 id (String·StringName 열쇠 둘 다).

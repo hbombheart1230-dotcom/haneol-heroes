@@ -57,6 +57,65 @@ func _stories() -> Array[String]:
 	return out
 
 
+## 대장 싸움의 띠 글(군기 알림·기꺾·필살의 답·디버프 한마디)도 화면 안: 한·영 × 네 크기 + S20 비율(20:9).
+func test_boss_words_stay_on_every_screen() -> void:
+	var sizes: Array = State.SIZES.values() + [Vector2i(720, 1600)]
+	var words := {}  # 글 → 크기
+	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
+		var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData if f.ends_with(".tres") else null
+		if d and d.hint != "":
+			words[d.hint] = d.hint_px
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var e := load("res://data/enemies/" + f) as EnemyData if f.ends_with(".tres") else null
+		if e == null or e.boss_feel == null:
+			continue
+		var list: Array = e.patterns.duplicate()
+		var s := e.boss_feel.frenzy_skill
+		list.append_array([e.boss_feel.frenzy_pull, s.attack if s else null, s.trade_in if s else null])
+		for a: EnemyAttackData in list:
+			if a and a.debuff and a.debuff.word != "":
+				words[a.debuff.word] = a.debuff.word_px
+	assert_int(words.size()).is_greater(20)
+	for lang: String in [Loc.KO, Loc.EN]:
+		Loc.apply(lang)
+		for size: Vector2i in sizes:
+			var sv := SubViewport.new()
+			sv.size = size
+			sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			add_child(sv)
+			for big: bool in [true, false]:
+				var p := BossFlagPrompt.new()
+				p.data = BossFlagData.new()
+				p.full = big
+				p._t = p.life() * 0.0625  # 톡 커진 때 (가장 큰 글씨)
+				_put(sv, p)
+			_put(sv, _cue("", 0))
+			for w: String in words:
+				_put(sv, _cue(w, words[w]))
+			var log: Array[Dictionary] = await Check.capture(sv)
+			assert_int(log.size()).is_greater(words.size() + 2)
+			var bad := Check.run(log, Vector2(size), false).filter(func(f: Dictionary) -> bool: return f["hard"])
+			for f in bad:
+				print("[menu-fit] %s 싸움 글 %s %s | %s | %s" % [lang, size, f["kind"], f["text"], f["detail"]])
+			assert_array(bad).is_empty()
+			sv.free()
+
+
+func _cue(word: String, px: int) -> BigBeatCueView:
+	var v := BigBeatCueView.new()
+	v.stagger_word = word
+	v.stagger_px = px
+	v.stagger_y = 0.2
+	v._t = 1.0
+	v._done = 1.0
+	return v
+
+
+func _put(sv: SubViewport, v: Node) -> void:
+	sv.add_child(v)
+	v.set_process(false)
+
+
 func test_menus_korean(timeout := 240000) -> void:
 	assert_array(await _problems(Scenes.IDS, Loc.KO)).is_empty()
 

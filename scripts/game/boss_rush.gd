@@ -27,7 +27,7 @@ static func begin(m: Node) -> bool:
 	var t := table()
 	var row := t.row(m.player.hero.id, m.run_config.stage.id) if t else {}
 	var way := RushPath.way_for(m.player.hero)
-	if (row.get("stacks", {}) as Dictionary).is_empty():  # 원정 조합: 표에 패가 없어 고를 길도 없다
+	if (row.get("stacks", {}) as Dictionary).is_empty():  # 표에 그 영웅 줄이 하나도 없음: 고를 길도 없다
 		dress(m, row, RushPath.MIXED)
 	elif way != &"" and way != RushPath.HAND or not RushPath.ask:
 		dress(m, row, way)

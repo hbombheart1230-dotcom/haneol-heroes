@@ -19,9 +19,12 @@ static func skip_menus(stage: StringName = &"hansan_1592", hero: StringName = &"
 	GameSettings.story_enabled = false
 
 
-## main 장면을 붙이고 적 생성을 멈춘다 (몇 프레임 기다린 뒤 돌려준다).
-static func open(tree: SceneTree, stage: StringName = &"hansan_1592", hero: StringName = &"yi_sun_sin") -> Node:
+## main 장면을 붙이고 적 생성을 멈춘다 (몇 프레임 기다린 뒤 돌려준다). fight_seed = 싸움 줄 (항아리 자리·대장 기술 고르기)의 씨앗:
+## 부르는 쪽이 정한 전역 seed()는 건드리지 않는다. 장면마다 다른 씨앗으로 재는 도구는 그 씨앗을 넘긴다.
+static func open(tree: SceneTree, stage: StringName = &"hansan_1592", hero: StringName = &"yi_sun_sin", fight_seed: int = 5) -> Node:
 	skip_menus(stage, hero)
+	FightRng._rng.seed = fight_seed
+	FightRng._run = 0
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(main)
 	for i in 10:

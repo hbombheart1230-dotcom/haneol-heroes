@@ -182,12 +182,14 @@ func test_heal_source_names() -> void:
 
 
 func test_real_run_logs_heal_and_guard() -> void:
+	var run := FightRng._run
 	HitRecordLog.force = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await get_tree().process_frame
 	var log := main.get_node_or_null("HitRecordLog") as HitRecordLog
 	assert_object(log).is_not_null()
+	assert_int(FightRng._run).is_equal(run + 1)  # 장면이 열리면 새 판 (판마다 다른 항아리, test_jar_seed)
 	if main.waiting_pick:
 		main.begin_run()
 	for i in 5:
