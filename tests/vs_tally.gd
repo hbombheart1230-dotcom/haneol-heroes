@@ -211,13 +211,47 @@ static func line(kind: String, stage: String, miss: float, s: int, r: Dictionary
 		meta(kind, miss, r)]
 
 
+static var _build := ""
+
+
+## 지금 받아 둔 코드의 커밋 (12-24): Actions의 GITHUB_SHA는 시험한 커밋이 아니라 워크플로를 돌린 main의 커밋이라, 전후가 같은 build로 적혔다.
+## .git을 바로 읽는다 (떼어 낸 HEAD · 가지 이름 · 작업 폴더 따로). 못 읽으면 "?"를 붙여 GITHUB_SHA.
+static func build_of(git: String) -> String:
+	if _build == "":
+		_build = read_head(git)
+		if _build == "":
+			_build = "?" + OS.get_environment("GITHUB_SHA")
+	return _build
+
+
+static func _text(path: String) -> String:
+	return FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+
+
+static func read_head(git: String) -> String:
+	var link := _text(git)
+	var dir := link.trim_prefix("gitdir:").strip_edges() if link.begins_with("gitdir:") else git
+	var head := _text(dir + "/HEAD")
+	if not head.begins_with("ref:"):
+		return head
+	var ref := head.trim_prefix("ref:").strip_edges()
+	var common := _text(dir + "/commondir")
+	var root := dir if common == "" else dir.path_join(common).simplify_path()
+	var sha := _text(root + "/" + ref)
+	if sha != "":
+		return sha
+	for l in _text(root + "/packed-refs").split("\n"):
+		if l.ends_with(" " + ref):
+			return l.get_slice(" ", 0)
+	return ""
+
+
 ## 줄 끝 조건 꼬리 (12-20 측정 수정): 같은 조건끼리만 묶도록 빌드·런·모드·난이도·원래 miss·사람 모델·화면·속도·시간 제한·카드 전략.
 ## 값이 없으면 '-' (vs_compare.py가 키로 쓴다). r["_meta"]가 있으면 그 값을 먼저.
 static func meta(kind: String, miss: float, r: Dictionary) -> String:
 	var m: Dictionary = r.get("_meta", {})
 	var env := func(k: String) -> String: return OS.get_environment(k) if OS.get_environment(k) != "" else "-"
-	var build: String = OS.get_environment("GITHUB_SHA") if OS.get_environment("GITHUB_SHA") != "" else env.call("HH_BUILD")
-	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s hand=%s" % [String(build).left(12),
+	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s hand=%s" % [build_of("res://.git").left(12),
 		env.call("GITHUB_RUN_ID"), m.get("mode", kind), m.get("diff", env.call("HH_AP_DIFFICULTY")), str(miss), m.get("human", env.call("HH_HUMAN")),
 		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first"), env.call("HH_BOT")]
 
