@@ -12,6 +12,7 @@ const THIN := 24.0  ## 끝으로 가며 가늘어진 굵기
 const PAD := 100.0  ## 붙은 끝의 넓이
 const REST := 300.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
+const HOLD := 0.16  ## 짧게 당겨도 이만큼 지나면 끊긴다 (초)
 const SNAP := [210.0, 130.0, 280.0, 170.0, 330.0]  ## 실마다 끊기는 길이 (px)
 
 var mouth := Vector2.ZERO  # 뿌리 (전장 좌표)
@@ -82,10 +83,11 @@ func step(delta: float, from: Vector2, to: Vector2, bulge: float) -> void:
 		_stuck += delta
 	_rope.set_length(from.distance_to(to) * 1.02)
 	_rope.step(clampf(delta, 0.001, 0.034), from, to)
-	for s: Array in _strands:
+	for i in _strands.size():
+		var s: Array = _strands[i]
 		if float(s[2]) >= 0.0:
 			s[2] = float(s[2]) + delta
-		elif (s[0] as Vector2).distance_to(tip) > SNAP[_strands.find(s)]:
+		elif (s[0] as Vector2).distance_to(tip) > SNAP[i] or _stuck > HOLD + 0.025 * i:
 			s[2] = 0.0
 	for d: Array in _drops:
 		d[1] = (d[1] as Vector2) + Vector2(0, 900.0) * delta

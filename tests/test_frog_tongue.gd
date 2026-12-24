@@ -36,8 +36,8 @@ func test_strands_break_and_everything_clears() -> void:
 	n.step(DT, Vector2.ZERO, Vector2(0, 400), 0.5)
 	n.stick(Vector2(0, 440))
 	assert_bool(n.bare()).is_false()
-	for i in 60:
-		n.step(DT, Vector2.ZERO, Vector2(0, maxf(400.0 - 40.0 * i, 10.0)), 0.5)
+	for i in 60:  # 가까이서 당겨 줄이 안 늘어나도 (실이 남지 않는다)
+		n.step(DT, Vector2.ZERO, Vector2(0, maxf(400.0 - 5.0 * i, 380.0)), 0.5)
 	assert_bool(n.bare()).is_true()
 	assert_bool(n._rope.points[9].is_finite()).is_true()
 
