@@ -150,8 +150,10 @@ func _on_area_entered(area: Area2D) -> void:
 					ImpactFx.hit_label(Feedback.instance, en.global_position, HitBonus.GUARD)
 			queue_free()
 			return
-	var en2 := MetaRef.valid(area.get_parent()) as Enemy if area is HurtBox2D and has_meta(BossSkillBreak.KIND) else null
+	var en2 := MetaRef.valid(area.get_parent()) as Enemy if area is HurtBox2D and (has_meta(BossSkillBreak.KIND) or has_meta(BossFrame.SUMMON)) else null
 	BossSkillBreak.mark(en2, int(get_meta(BossSkillBreak.KIND, 0)))  # 기술 탄: 피해 동안 기술 종류를 붙인다 (풀린·풀릴 적은 안 붙임)
+	if has_meta(BossFrame.SUMMON):
+		BossFrame.summon_begin(en2)  # 깬 벌레 쪽 탄: 갑옷 없이
 	if basic:
 		CastFreeze.basic_begin()  # 평타 탄의 멈춤은 그대로
 	var prev_from := HeroRally.from
@@ -163,6 +165,7 @@ func _on_area_entered(area: Area2D) -> void:
 	HeroRally.from = prev_from
 	if basic:
 		CastFreeze.basic_end()
+	BossFrame.summon_end(en2)
 	BossSkillBreak.clear(en2)
 
 
