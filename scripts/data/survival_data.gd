@@ -30,6 +30,8 @@ extends Resource
 @export var recall: bool = true
 @export var recall_beyond: float = 1.0
 @export var recall_per_tick: int = 3
+## 화면 밖에서 걸어 들어오는 동안의 빠르기 배율 (들어오면 제 빠르기). 1.0이면 끔. 화면 안 몫 높이기 (메인 12-24).
+@export var rush_in: float = 1.0
 
 ## 경지 오를 때 회복 몫 (판 기본 LevelRules.level_heal 대신). 사용자: 끝없는 싸움은 회복 없음 → 0.
 ## 약초 꾸러미(기본 보상 패)도 이 모드엔 없다 (RunOffers). 영웅 고유 회복(사임당 매화 반격·광개토 되찾기)은 그대로.
