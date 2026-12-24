@@ -40,3 +40,47 @@ func test_node_lets_the_screen_sleep_on_menus() -> void:
 	m.state = GameState.new(60.0)
 	w._process(0.0)
 	assert_bool(ScreenAwake.is_on()).is_true()
+
+
+class FakeFlow extends RefCounted:
+	var paused := 0
+
+	func app_paused() -> void:
+		paused += 1
+
+
+class FakeHost extends Node:
+	var flow := FakeFlow.new()
+
+
+## 이어폰이 빠지는 순간 한 번만 멈추고 소리를 끈다. 누르거나 다시 꽂으면 소리가 돌아온다.
+func test_unplugged_earphones_hush_and_pause_once() -> void:
+	var host: FakeHost = auto_free(FakeHost.new())
+	add_child(host)
+	var w := EarphoneWatch.new()
+	w.set_process(false)
+	w.main = host
+	host.add_child(w)
+	var speaker := [2, 1]  # 폰 스피커·귀 수화기
+	w.on_types(speaker)
+	assert_int(host.flow.paused).is_equal(0)  # 처음부터 스피커: 아무 일 없음
+	w.on_types(speaker + [8])
+	w.on_types(speaker)
+	w.on_types(speaker)
+	assert_int(host.flow.paused).is_equal(1)
+	assert_bool(AudioServer.is_bus_mute(0)).is_true()
+	var t := InputEventScreenTouch.new()
+	t.pressed = true
+	w._input(t)
+	assert_bool(AudioServer.is_bus_mute(0)).is_false()
+	w.on_types(speaker + [4])
+	w.on_types(speaker)
+	w.on_types(speaker + [4])
+	assert_bool(w.is_hushed()).is_false()
+	w.on_types(speaker)
+	w.free()  # 장면이 바뀌면 소리를 돌려준다
+	assert_bool(AudioServer.is_bus_mute(0)).is_false()
+
+
+func test_earphone_watch_is_android_only() -> void:
+	assert_object(EarphoneWatch.attach(self)).is_null()
