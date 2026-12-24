@@ -77,7 +77,7 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 		if not want.is_empty():
 			g = {"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}
 			FoeHunt.rungs[FoeHunt.stage_index] = g
-		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)])
+		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], FoeHuntPlan.mids(g).map(func(e: EnemyData) -> StringName: return e.id)])
 	FoeHuntRun.reload = func() -> void:  # 장면 새로 열기 대신: 이 판을 닫고 다음 _one이 연다
 		_go_next = true
 		current_scene.state.boss_defeated()
