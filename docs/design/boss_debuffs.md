@@ -25,7 +25,7 @@ BLIND 동안에는 어려움·지옥의 예고 숨기기(`TellShowData`)를 풀�
 5. 보통의 `seconds`는 1초 안팎 (WET은 바닥이 남는 3초쯤). 빗나갔을 때 때릴 틈은 공격의 `miss_recovery`.
 6. 걸린 뒤 이어질 수가 있으면 `follow_up` + `follow_if_hit = true`. 보통은 하나까지, 더 있으면 `follow_min_level = 1`.
 7. 지옥에서 겹칠 수 하나는 `hell_follow` (예고 0.9초 이상), 풀리기 몇 초 앞에 열지는 `overlap`의 셋째 칸.
-8. 이름을 바꿨으면 `data/i18n/en/enemies.po`, 그 대장의 원소 자료 `late_moves`, 이름을 보는 시험도 같이. `word`에 빠져나오는 법을 한마디로.
+8. 이름을 바꿨으면 `data/i18n/en/enemies.po`, 그 대장의 원소 자료 `late_moves`, 이름을 보는 시험도 같이. `word`에 빠져나오는 법을 한마디로. 글과 화살촉이 언제 뜨는지는 `HintRule` 한 곳 (`data/feel/hint_rule.tres`: 보통 늘 · 어려움 글은 처음만, 화살촉은 1초 뒤 · 지옥 처음 한 번만).
 9. 새 움직임이 꼭 필요하면 `start · tick(끝나면 true) · clear` 셋을 가진 실행 하나를 만들고 `BossDebuff.land`와 `Kind`에 한 줄. 규칙은 거기서 다시 만들지 않는다.
 10. `tests/test_boss_debuff.gd`에 그 대장 자료를 더하고, 영상은 `tools/shots/boss_debuff_clip.gd <out> <전장> <영웅> <난이도> stand-walk-free-miss`.
 

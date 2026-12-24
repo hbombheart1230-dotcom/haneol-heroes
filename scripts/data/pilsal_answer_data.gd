@@ -185,7 +185,6 @@ func reflect_need(level: int) -> int:
 @export var fight_gap_mult: float = 1.0
 ## 남은 답 물체 수 글 (위 띠, %d = 남은 수, 빈 글 = 안 씀). 안내 글과 한 줄로 (12-18 Codex '남은 군기 수').
 @export var count_text: String = ""
-## 처음 hint_times번 크게 붓 글 (판마다).
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 난이도 단계별로 답 물체를 깨는 데 드는 타 수 (0 보통·1 어려움·2 지옥, 0 = 체력대로). 소다 화약통 지옥 2 (12-17 메인 '두 번').
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
@@ -332,10 +331,12 @@ func reflect_need(level: int) -> int:
 @export var lure_snag: Texture2D
 @export var lure_art_px: float = 165.0
 @export_group("")
+## 푸는 법 한마디 (언제 뜨는지는 HintRule).
 @export var hint: String = ""
 ## 이 답으로 기꺾이 열리면 "막아라!" 외침과 졸병 부르기를 이 초만큼 늦춘다: 무너지는 장면(깃대·얼음·대나무·덩굴·불)을 먼저 보고 북적임 (메인 12-23).
 ## 부르는 수·기꺾 길이는 그대로. 0 = 바로 (예전). 값 = 기꺾이 열린 뒤 남은 장면: 와키 1.2 (깃대 0.32 날아와 떪) · 모용희 0.9 (꺼짐·물 튐 0.81) ·
 ## 소다 0.9 (터짐 0.75) · 죽림공 0.8 (밀림 0.28 + 줄기 떪) · 묵포공 0.4 (덩굴은 기꺾 앞에 감기고 0.35에 걷힘).
 @export var call_delay: float = 0.0
+## 답 창을 센 수(HINTS)의 위 끝: 되풀이 창의 길이 (time_for)만 읽는다. 글이 뜨는 횟수가 아니다 (HintRule).
 @export var hint_times: int = 2
 @export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)

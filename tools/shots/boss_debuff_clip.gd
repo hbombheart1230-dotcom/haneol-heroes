@@ -94,7 +94,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 	BossDebuff.clear(e)
 	p.cc_guard = CcGuard.new()
 	if hand == "mute":  # 글을 가리고 가만히 (12-24 읽히는지 판): 벗어나는 법 한마디를 안 띄운다
-		e.set_meta(BossDebuff.TIMES, 99)
+		if d.debuff:
+			d.debuff.word = ""
 	var began := -1
 	for f in 1500:
 		if main.call("is_choosing"):

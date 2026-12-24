@@ -22,6 +22,7 @@ static var _mat: ShaderMaterial
 var cage: BossCage
 var hero: WeakRef
 var boss: WeakRef
+var hint: HintRule
 var _front: Node2D
 var _arrow: Node2D
 var _t := 0.0
@@ -69,6 +70,7 @@ static func make(e: Enemy) -> BossCageView:
 func shut(c: BossCage, p: Player) -> void:
 	cage = c
 	hero = weakref(p)
+	hint = BossDebuff.hint(boss.get_ref() as Enemy)
 	_t = 0.0
 	_shut = true
 	for i in c.angles.size():
@@ -198,6 +200,6 @@ func _draw_arrow() -> void:
 	var k := fmod(_t * 2.4, 1.0)
 	var at := cage.center + way * cage.d.cage_px * lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4)) + way * ARROW_HEAD_ROOM * maxf(-way.y, 0.0)
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
-	var a := minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.75, k)
+	var a := hint.arrow(_t) * minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.75, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz, Color(ARROW, ARROW.a * a))

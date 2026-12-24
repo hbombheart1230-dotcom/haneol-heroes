@@ -20,17 +20,21 @@ var run: WeakRef
 var boss: WeakRef
 var hero: WeakRef
 var legs: LassoLegs
+var hint: HintRule
+var _held := 0.0  # 걸린 뒤 흐른 초
 var _t := 0.0
 var _n := 0
 var _way := Vector2.DOWN
 var _gone := -1.0
 
 
-## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프면 null.
+## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
 static func attach(e: Enemy, p: Player, r: RefCounted) -> DashCue:
-	if GameTime.clock.is_valid() or e.get_parent() == null or count(r) <= 0:
+	var rule := BossDebuff.hint(e)
+	if GameTime.clock.is_valid() or e.get_parent() == null or count(r) <= 0 or rule.arrow(INF) <= 0.0:
 		return null
 	var c := DashCue.new()
+	c.hint = rule
 	c.run = weakref(r)
 	c.boss = weakref(e)
 	c.hero = weakref(p)
@@ -60,6 +64,7 @@ static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_held += delta
 	var r := run.get_ref() as RefCounted
 	var e := boss.get_ref() as Enemy
 	var p := hero.get_ref() as Player
@@ -87,7 +92,7 @@ func _draw() -> void:
 	if p == null or _n <= 0:
 		return
 	var k := fmod(_t * HZ, 1.0)
-	var a := minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
+	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
 	var far := lerpf(OUT.x, OUT.y, ease(k, 0.4)) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
 	var sz := Vector2(PX, PX * 0.9)

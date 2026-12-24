@@ -29,9 +29,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var follow_shown: bool = false
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
-## 걸린 순간 위 띠 글 (판마다 처음 word_times번) · 크기.
+## 걸린 순간 위 띠 글 (언제 뜨는지는 HintRule) · 크기.
 @export var word: String = ""
-@export var word_times: int = 2
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
 @export_group("계속 끌기 (TETHER)")
