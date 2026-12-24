@@ -28,3 +28,19 @@ func test_lying_prop_and_other_art_have_no_shadow() -> void:
 func test_bake_script_uses_same_growth() -> void:
 	var src := FileAccess.get_file_as_string("res://tools/art/prop_shadows.py")
 	assert_bool(src.contains("SIDE, BELOW = %s, %s" % [PropShadow.SIDE, PropShadow.BELOW])).is_true()
+
+
+func test_sprite_gets_shadow_child_under_its_feet() -> void:
+	var host: Sprite2D = auto_free(Sprite2D.new())
+	host.texture = load("res://assets/props/manchuria/gate_intact.png")
+	host.centered = false
+	host.offset = Vector2(-host.texture.get_width() * 0.5, -host.texture.get_height())
+	PropShadow.fit_sprite(host)
+	var sh := host.get_node(^"PropShadow") as Sprite2D
+	assert_bool(sh.show_behind_parent).is_true()
+	var w := float(host.texture.get_width())
+	assert_float(sh.position.x).is_equal_approx(-w * 0.5 - w * PropShadow.SIDE, 0.01)
+	assert_float(sh.texture.get_width() * sh.scale.x).is_equal_approx(w * (1.0 + PropShadow.SIDE * 2.0), 0.01)
+	host.texture = load("res://assets/props/hansan/rope.png")
+	PropShadow.fit_sprite(host)
+	assert_bool(sh.visible).is_false()

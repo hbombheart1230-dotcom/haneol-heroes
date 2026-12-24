@@ -41,3 +41,24 @@ static func draw(c: CanvasItem, tex: Texture2D, rect: Rect2, alpha: float = 1.0)
 		return false
 	c.draw_texture_rect(s, rect_of(rect), false, Color(1, 1, 1, minf(alpha, 1.0)))
 	return true
+
+
+## Sprite2D로 선 소품 (구역 문: 아래 가운데가 발, centered = false)에 그림자를 자식으로 붙이거나 그림에 맞춰 바꾼다. 그림자가 없으면 감춘다.
+static func fit_sprite(host: Sprite2D) -> void:
+	var sh := host.get_node_or_null(^"PropShadow") as Sprite2D
+	var tex := of(host.texture)
+	if tex == null:
+		if sh:
+			sh.visible = false
+		return
+	if sh == null:
+		sh = Sprite2D.new()
+		sh.name = "PropShadow"
+		sh.centered = false
+		sh.show_behind_parent = true
+		host.add_child(sh)
+	var r := rect_of(Rect2(host.offset, host.texture.get_size()))
+	sh.texture = tex
+	sh.visible = true
+	sh.position = r.position
+	sh.scale = r.size / Vector2(tex.get_size())
