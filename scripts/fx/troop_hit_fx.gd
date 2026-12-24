@@ -68,7 +68,7 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
 	var plain := not (e.data.is_elite or e.data.boss_feel != null)  # 정예·중장은 제 기술 그림이 있다
 	if plain and a.kind == EnemyAttackData.Kind.SLAM and d.slam_streaks > 0:
-		_slam(l, d, at - lift, maxf(a.radius, r))
+		ground_burst(l, at - lift, maxf(a.radius, r))
 	elif plain and _is_line(a) and d.thrust_k > 0.0:
 		_thrust(l, d, origin + lift, at, aim, r)
 	elif a.kind != EnemyAttackData.Kind.SHOOT:
@@ -95,7 +95,12 @@ static func _is_line(a: EnemyAttackData) -> bool:
 
 ## 내려찍기 (12-24 troops-29, 때리는 순간 땅이 받게): 찍힌 자리에서 바깥으로 그어지는 짧은 붓 획 몇 줄 + 밀려 나가는 흙먼지.
 ## 고리·검은 얼룩 없이 획만 — 예고 원(세로 눌림 squash)의 둘레까지. 획마다 길이·때가 달라 도장으로 안 보이게 (VfxRng).
-static func _slam(l: PaintFlashLayer, d: TroopHitData, at: Vector2, reach: float) -> void:
+## 전장 장치 (포격 줄·포탄 떨어짐)도 같은 것을 쓴다 — l이 비면 전투 화면의 층.
+static func ground_burst(l: PaintFlashLayer, at: Vector2, reach: float) -> void:
+	var d := TroopHitData.get_default()
+	l = l if l else PaintFlashLayer.shared()
+	if l == null or d == null or d.slam_streaks <= 0:
+		return
 	var sq := TelegraphStyleData.default().circle_squash
 	var turn := VfxRng.f() * TAU
 	for i in d.slam_streaks:

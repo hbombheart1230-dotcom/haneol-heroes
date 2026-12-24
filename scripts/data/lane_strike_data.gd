@@ -37,6 +37,8 @@ extends StageHazardData
 ## 양 끝 포구 불꽃, 줄을 따라 튀는 나무 조각 (hit_spacing px마다, 화면 안만).
 @export var muzzle_vfx: SkillVfxData
 @export var splinter_vfx: SkillVfxData
+## 나무 조각 자리마다 땅이 받는 붓 획 크기 (TroopHitFx.ground_burst, px; 0 = 없음, 12-24 troops-29).
+@export var ground_burst: float = 0.0
 @export var hit_spacing: float = 140.0
 
 

@@ -112,6 +112,8 @@ func _strike_fx(r: Vector3) -> void:
 			var at := Vector2(x, r.x)
 			if view.has_point(at):
 				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
+				if data.ground_burst > 0.0:
+					TroopHitFx.ground_burst(null, at, data.ground_burst)
 			x += data.hit_spacing
 
 
