@@ -4,6 +4,7 @@ extends Node2D
 ## 파도격을 쓰면 남은 물길마다 그 길을 따라 물이 다시 친다 (strike_all).
 ## 해일 몸통 구조와 떼어 둔다 (메인 12-08: 해일검기를 해룡참식으로 다시 짤 수 있음) — 남기는 쪽은 시작·끝·폭·시간만 넘긴다.
 
+const RETRACE_EDGE_PX := 20.0
 const GROUP := &"yi_water_path"
 
 var a := Vector2.ZERO
@@ -49,6 +50,7 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D, fla
 				hits += 1
 		if flash_tex:  # 되짚어 베기 (12-18 '칼질 우선'): 그 길을 띠 한 줄(폭 × flash_w_k)이 다시 벤다
 			YiSwingStroke.strip(ctx, flash_tex, w.a, w.b, w.width * flash_w_k, 0.35, 0.08)
+			YiSwingStroke.strip(ctx, flash_tex, w.b, w.a, w.width + 2.0 * RETRACE_EDGE_PX, 0.45, 0.08, 1.4)  # 돌아오는 방향(끝→처음)으로 맞는 폭 가득 한 번 더 (12-25)
 	return hits
 
 

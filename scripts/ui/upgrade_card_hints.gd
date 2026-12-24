@@ -92,6 +92,7 @@ static func _stage_text(g: SkillGrowthData, stage: int) -> String:
 
 ## 갈래 몇 장째 (갈래 변형이 있는 갈래만). 이 패가 갈래 변형이면 그렇다고.
 static func branch_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary, steps: int) -> String:
+	return ""  # 갈래 글은 안 쓴다 (패 v4, 갈래 코드는 넣은 뒤 따로 지움)
 	var br := pool.branch_of(u) if pool else null
 	if br == null or br.reward == null:
 		return ""

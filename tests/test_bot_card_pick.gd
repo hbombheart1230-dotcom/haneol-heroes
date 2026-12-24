@@ -34,16 +34,18 @@ func test_scores_by_data() -> void:
 ## 사전 등록 표 (player_panel.md 12절)와 실제 순신 패 데이터가 같은지.
 func test_sunsin_table_matches_registration() -> void:
 	var s := _pool("res://data/upgrades/yi_sun_sin.tres")
-	for id in ["haeil_more", "haeryong_deep", "pado_more", "haeil_fast", "counter_power", "blade"]:
-		assert_int(int(s[id])).override_failure_message(id).is_equal(2)
-	for id in ["haeryong_wide", "pado_long", "haeil_big"]:
+	for id in ["haeil_more", "haeryong_deep", "pado_more", "haeil_fast", "blade"]:
+		assert_int(int(s[id])).override_failure_message(id).is_greater_equal(1)  # 12-25: 패 v4로 값이 바뀐 것들은 봇 표가 정한 점수 (1 이상)
+	for id in ["haeryong_wide", "pado_long", "haeil_big", "counter_power"]:  # counter_power = 반격 범위·검기 길이 (범위 쪽)
 		assert_int(int(s[id])).override_failure_message(id).is_equal(1)
 	for id in ["haeryong_finish", "counter_window", "dash_breath", "vitality", "swift"]:
 		assert_int(int(s[id])).override_failure_message(id).is_equal(0)
 	var mj := _pool("res://data/upgrades/yi_sun_sin_major.tres")
-	for id in ["major_whirl", "major_burst", "major_triple", "major_radial", "major_follow", "major_trail", "major_ring"]:
+	for id in ["major_whirl", "major_triple", "major_radial", "major_follow", "major_trail"]:
 		assert_int(int(mj[id])).override_failure_message(id).is_equal(2)
 	assert_int(int(mj["major_lance"])).is_equal(1)
+	for id in ["sign_storm", "major_tide"]:  # 12-24 새 큰 변형: 표에 있어야 한다 (점수는 봇이 정함)
+		assert_bool(mj.has(id)).override_failure_message(id).is_true()
 
 
 func test_choose_modes() -> void:

@@ -55,6 +55,15 @@ extends SkillDef
 ## 있으면 스물여덟 자가 고리 자리에서 바른 획순으로 붓으로 써지고 옅게 빛난 뒤 날아간다 (GlyphWriter, 세종 붓 연출 12-16).
 ## 글자 그림은 GlyphWriter 한 노드가 한 묶음으로 (탄은 숨기고 판정만). 비우면 예전처럼 바로 날아가는 글꼴 글자.
 @export var stroke_write: GlyphWriteData
+@export_group("큰 변형 · 되울림 (패 v4)")
+## 0보다 크면 글자에 맞은 자리에 echo_wait초 뒤 같은 획이 이 수만큼 더 그어져 다시 친다 (GlyphEcho). 한 번의 피해 = damage × echo_frac.
+## 같은 적은 echo_enemy_gap초마다 한 번, 졸병은 세종 반대쪽으로 echo_push px 밀림, 한꺼번에 기다리는 자리는 echo_max개까지.
+@export var echo_hits: int = 0
+@export var echo_wait: float = 0.6
+@export var echo_frac: float = 0.3
+@export var echo_enemy_gap: float = 0.8
+@export var echo_push: float = 40.0
+@export var echo_max: int = 10
 @export_group("효과 손질 12-17 '새로' (세종 효과)")
 ## 글자 금빛 번짐 (알파 0이면 없음, GlyphBloom): 다 써지는 순간 번쩍 → 잔잔한 빛, 차례 불빛이 고리를 돈다. 그림만.
 @export var bloom: Color = Color(1, 0.8, 0.35, 0.0)
@@ -115,6 +124,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if max_rings > 0:
 		gone = _trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	var inner := _ring(ctx, radius, spin, center, follow)
+	if echo_hits > 0:
+		inner.echo = GlyphEcho.make(ctx, self)
+		inner.tree_exiting.connect(inner.echo.close)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
@@ -246,6 +258,7 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 		writer.color = glyph_color
 		writer.px = burst_px * w.size_k
 		writer.fly_life = burst_life
+		writer.look = letters
 		hold = w.launch_at(burst_glyphs)
 	var n := 0
 	for i in burst_glyphs:

@@ -118,6 +118,16 @@ extends Resource
 @export var bite_last_beat: bool = false
 
 
+## 넓게 패로 맞는 자리가 넓어진 배수 (같은 단계의 패 없을 때 = 1). 그림의 화면 상한을 그만큼 늘리는 데 쓴다 (FxCoverage.cap_k).
+func wide_k() -> float:
+	return 1.0
+
+
+## wide_k 도우미: 지금 반경 now가 같은 단계의 패 없는 반경 base보다 몇 배인가 (1보다 작아지지 않는다).
+func wider_than(now: float, base: float) -> float:
+	return maxf(now / maxf(base * SkillGrowthData.get_default().judge_size(self), 1.0), 1.0) if base > 0.0 else 1.0
+
+
 func shake_land() -> void:
 	if shake_once > 0.0:
 		Feedback.shake_to(shake_once)

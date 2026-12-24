@@ -55,9 +55,9 @@ band_hollow = true
 tick_sfx = &"gugak_pyeon"
 growth = true
 gold_ring = false
-; 12-17 효과 손질 '새로' (세종 효과): 단계 = 모양 — 0·1 반쪽 판(조각 하나 건너), 2 판 + 바늘, 3 + 눈금 번쩍, 4 + 바깥 고리·판 번쩍 (stage_look)
-piece_share_by_stage = PackedFloat32Array(0.5, 0.5, 1, 1, 1)
-hand_from_stage = 2
+; 12-17 효과 손질 '새로' (세종 효과): 단계 = 모양 — 0~2 판 + 바늘 (패 v4 12-24: 패 0장도 26에서 보던 온 판, 맞는 자리가 온 둥근 자리라 반쪽이면 어긋남), 3 + 눈금 번쩍, 4 + 바깥 고리·판 번쩍 (stage_look)
+piece_share_by_stage = PackedFloat32Array(1, 1, 1, 1, 1)
+hand_from_stage = 0
 tick_from_stage = 3
 stage_look = ExtResource("look_new")
 ; 12-17 Codex·Gemini(4단계 판이 적 가림): 판 빛 0.3→0.15, 다 모인 번쩍 0.9→0.45 — 판 가운데가 하얗게 덮여 적 몸이 묻히지 않게.

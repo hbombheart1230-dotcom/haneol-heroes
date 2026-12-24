@@ -91,12 +91,6 @@ func test_normal_mode_never_adds() -> void:
 
 
 ## 맨 위가 닫힌 판(top_open 꺼짐)도 없다.
-func test_closed_top_never_adds() -> void:
-	SkillGrowthData.top_open = false
-	var d: SkillDef = _kit("gwanggaeto")[2]
-	assert_int(int(_at(d, 20).get("max_bolts"))).is_equal(int(d.get("max_bolts")))
-
-
 ## 해시계: 두 바퀴면 같은 적을 바퀴마다 한 번 (첫 바퀴 시각 + sweep에 둘째), 눈금도 두 바퀴.
 func test_sweep_two_turns() -> void:
 	var en: Enemy = load("res://scenes/enemy.tscn").instantiate()

@@ -1,10 +1,10 @@
 class_name CritterPile
 extends RefCounted
-## 사임당 벌레 갈래 '모아 터뜨리기' (12-24 메인·사용자: 벌레 = 적장 한 방): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
+## 사임당 '모아 터뜨리기' (12-24 사용자: 벌레 = 적장 한 방; 패 v4부터 갈래와 상관없이, 벌레 패 두 장부터): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
 ## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
-## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
-## 판정·값 = BranchRuleEgg (자료), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
-##   on_stack.call(en: Enemy, n: int)                        STACK_EVERY틱마다 가장 많이 쌓인 적과 그 수 (문턱 표식: n >= pile_need). 벌레가 없으면 안 부르고, en이 null일 수 있다
+## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 센 적은 focus_bite_k배로 천천히 문다 (횟수·한 입은 그대로).
+## 값 = CritterPileData (data/heroes/critter_pile), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
+##   on_stack.call(en: Enemy, n: int, need: int)                   STACK_EVERY틱마다 가장 많이 쌓인 적과 그 수 (문턱 표식: n >= need). 벌레가 없으면 안 부르고, en이 null일 수 있다
 ##   on_launch.call(ctx, en: Enemy, n: int, from: Array, secs: float)  날아오르는 순간 (from = 쌓인 벌레 자리들, secs초 뒤 on_slam)
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
@@ -16,6 +16,9 @@ static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
 static var on_slam: Callable = SaButterflyFx.slam
 static var on_boost: Callable
 const BOOST := &"pile_boost"
+## 한 놈 물기: 영웅에게서 이보다 멀어지면 놓고 가까운 적으로 (px).
+const ONE_FAR := 700.0
+const ONE := &"critter_one_target"
 
 
 ## 이 영웅의 풀벌레 중 en에 붙어 있는(닿는 거리) 것들.
@@ -42,6 +45,8 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 	var best: Enemy = null
 	var best_n := 0
 	for en: Enemy in by:
+		if rank(en) < 1:
+			continue  # 졸병에 붙은 것은 세지 않는다 (큰 나비는 정예부터)
 		var k := on_body(tree, player, en).size()
 		if k > best_n:
 			best_n = k
@@ -52,12 +57,12 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 ## 쌓임 수 알림 (붙은 벌레가 부름, STACK_EVERY틱마다 한 번만 센다): 가장 많이 쌓인 적과 그 수를 on_stack에. 규칙이 없으면 아무것도 안 함.
 static func note_stack(player: Node2D) -> void:
 	var now := Engine.get_physics_frames()
-	if absi(now - _stack_at) < STACK_EVERY or not on_stack.is_valid() or rule() == null or player == null or not player.is_inside_tree():
+	if absi(now - _stack_at) < STACK_EVERY or not on_stack.is_valid() or player == null or not player.is_inside_tree() or rule(player) == null:
 		return
 	_stack_at = now
 	var tree := player.get_tree()
 	var en := fullest(tree, player)
-	on_stack.call(en, on_body(tree, player, en).size() if en else 0)
+	on_stack.call(en, floori(strength(on_body(tree, player, en), player)) if en else 0, rule(player).pile_need)
 
 
 ## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).
@@ -71,52 +76,80 @@ static func rank(en: Enemy) -> int:
 	return 1 if en.data.is_elite else 0
 
 
-## 갈래 규칙이 켜졌나 (없으면 null).
-static func rule() -> BranchRuleEgg:
-	if not UpgradeFormsData.get_default().rules_on:
+## 이 영웅의 모으기 값 (없으면 null): 풀벌레 기술이 가진 것 (CritterSkill.pile). 갈래·짝과 상관없이,
+## 벌레 패가 cards_need장 이상일 때 켜진다 (그 아래는 26처럼 흩어져 문다, 메인 12-24).
+## player를 안 주면 지금 판의 고른 영웅. 같이 싸우러 온 영웅에는 없다.
+static func rule(player: Variant = null) -> CritterPileData:
+	if typeof(player) == TYPE_OBJECT and not is_instance_valid(player):
+		return null  # 영웅이 먼저 지워지고 벌레만 남은 틀
+	var p := player as Player
+	if player == null and Feedback.instance:
+		p = Feedback.instance.player
+	if p == null or p.hero == null or p.hero.kit == null or p.has_meta(&"ally_hero"):
 		return null
-	for s in SynergyState.active:
-		if s.effect is BranchRuleEgg:
-			return s.effect as BranchRuleEgg
-	return null
+	var c := p.hero.kit.tap as CritterSkill
+	return c.pile if c and c.pile and c.worm_cards() >= c.pile.cards_need else null
 
 
-## 붙은 벌레의 물기 배율: 모으는 쪽이라 (매화 없이는 지금보다 세지면 안 됨) 센 적에게는 약하다. 규칙 없으면 1.
-static func bite_k(t: Enemy) -> float:
-	var r := rule()
+## 모인 힘 = 붙은 벌레들의 입을 모두 더해 패 없는 벌레 몇 마리 몫인지 (한 입 더 고른 벌레는 1마리보다 크게 센다). 문턱·나비 세기·크기가 이것으로.
+## 센 적은 벌레가 다 물기 전에 털어 내므로, 늘어난 입이 나비로 돌아온다.
+static func strength(pile: Array[SummonCritter], player: Node2D) -> float:
+	var c := (player as Player).hero.kit.tap as CritterSkill if player is Player and (player as Player).hero else null
+	var bites := 0
+	for s in pile:
+		bites += s.bites
+	return float(bites) / maxf(c.bites_base if c else 4, 1.0)
+
+
+## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
+static func bite_k(t: Enemy, player: Variant = null) -> float:
+	var r := rule(player)
 	if r == null or not r.focus or rank(t) < 2:
 		return 1.0
 	return r.boost_bite_k if t.has_meta(BOOST) else r.focus_bite_k
 
 
+## '한 놈 물기' (패 v4 변형, CritterSkill.one_target): 영웅의 벌레가 모두 무는 적 하나. 살아 있는 동안 그 적, 쓰러지면 pick으로 바꾼다.
+static func one_target(player: Variant, pick: Enemy) -> Enemy:
+	if not is_instance_valid(player):
+		return pick
+	var held: Variant = player.get_meta(ONE) if player.has_meta(ONE) else null  # get_meta의 기본값이 null이면 오류를 적는다
+	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and (pick == null or rank(held) >= rank(pick)):
+		return held
+	if pick:
+		player.set_meta(ONE, pick)
+	return pick
+
+
 ## 쌓인 적이 휘청(경직)이면 매화 창을 잠깐 연다 (12-24: 피하지 않아도 그 틈에 큰 나비를 낼 수 있게). 쌓임이 문턱 아래거나 규칙이 없으면 아무것도 안 함. 반환: 열었나 (시험).
 static func open_on_stagger(player: Node, en: Enemy) -> bool:
-	var r := rule()
+	var r := rule(player)
 	if r == null or player == null or en == null or not is_instance_valid(en) or en.reaction == null or not en.reaction.is_staggered() or rank(en) < 2:
 		return false
 	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
-	if caster == null or caster.is_counter_open() or on_body(player.get_tree(), player, en).size() < r.pile_need:
+	if caster == null or caster.is_counter_open() or strength(on_body(player.get_tree(), player, en), player) < r.pile_need:
 		return false
 	caster.open_counter(r.stagger_open)
 	return true
 
 
 ## 한 방 상한 (순수, 시험용): 그 적의 실제 최대 체력 × 대장 cap_boss / 그 밖 cap_mid.
-static func cap_of(r: BranchRuleEgg, max_hp: int, boss: bool) -> int:
+static func cap_of(r: CritterPileData, max_hp: int, boss: bool) -> int:
 	return maxi(roundi(float(max_hp) * (r.cap_boss if boss else r.cap_mid)), 1)
 
 
-## 한 방 피해 (순수, 시험용): 모은 수(상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0.
-static func slam_damage(r: BranchRuleEgg, n: int, per_bite: float) -> int:
+## 한 방 피해 (순수, 시험용): 모인 힘(strength, 상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0, pile_full보다 적게 모았으면 모자란 만큼 더 약하다
+## (넷 = 여덟의 ¼: 패 없이도 나오되 모을수록 훨씬 크게).
+static func slam_damage(r: CritterPileData, n: float, per_bite: float) -> int:
 	if r == null or n < r.pile_need:
 		return 0
-	return roundi(float(mini(n, r.pile_cap)) * per_bite * r.slam_k)
+	return roundi(minf(n, r.pile_cap) * per_bite * r.slam_k * minf(n / maxf(r.pile_full, 1.0), 1.0))
 
 
 ## 매화를 낼 때: 문턱을 넘은 쌓임이 있으면 터뜨린다. 반환: 준 피해 (0 = 터지지 않음, 매화는 지금 그대로).
 static func slam(ctx: SkillContext, beats: int = 0) -> int:
-	var r := rule()
-	if r == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+	var r := rule(ctx.player) if ctx and ctx.player else null
+	if r == null or not ctx.player.is_inside_tree():
 		return 0
 	var tree := ctx.player.get_tree()
 	var en := fullest(tree, ctx.player)
@@ -124,17 +157,18 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		return 0
 	var pile := on_body(tree, ctx.player, en)
 	var per := 0.0
+	var full := strength(pile, ctx.player)
+	var n := mini(floori(full), r.pile_cap)  # 그림 크기
 	for c in pile:
 		per += float(c.damage) * c.bite_scale
 	per = per / maxf(float(pile.size()), 1.0)
-	var dmg := slam_damage(r, pile.size(), per)
+	var dmg := slam_damage(r, full, per)
 	if dmg <= 0:
 		return 0
 	var cap := cap_of(r, en.health.max, rank(en) >= 3)
 	dmg = mini(dmg, cap)
 	var from: Array = []
-	var n := mini(pile.size(), r.pile_cap)
-	for i in n:
+	for i in mini(pile.size(), r.pile_cap):
 		from.append(pile[i].global_position)
 		pile[i].queue_free()
 	if on_launch.is_valid():
@@ -152,7 +186,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	return dmg
 
 
-static func _land(ctx: SkillContext, r: BranchRuleEgg, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
+static func _land(ctx: SkillContext, r: CritterPileData, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
 	var ref: WeakRef = weakref(en)
 	_butterfly(ctx, en, n, dmg)
 	ctx.hit(en, dmg)
@@ -170,7 +204,7 @@ static func _land(ctx: SkillContext, r: BranchRuleEgg, en: Enemy, n: int, dmg: i
 			var to := ref.get_ref() as Enemy
 			if again > 0 and to and to.health.is_alive():
 				_butterfly(ctx, to, n, again)
-				ctx.hit(to, again))
+				ctx.hit(to, again, false))
 
 
 static func _butterfly(ctx: SkillContext, en: Enemy, n: int, damage: int) -> void:

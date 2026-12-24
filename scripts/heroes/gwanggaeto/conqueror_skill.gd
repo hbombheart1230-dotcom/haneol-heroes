@@ -13,6 +13,8 @@ extends SkillDef
 ## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 250.0
 @export var ring_edge_px: float = 20.0
 ## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
 @export var stamp_vfx: SkillVfxData
@@ -35,43 +37,63 @@ extends SkillDef
 ## 0보다 크면 내리찍은 자리에 이 시간(초) 천둥 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_damage: int = 10
+@export_group("큰 변형 · 되찍기 (패 v4)")
+## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤 같은 자리를 같은 그림으로 한 번 더 내리찍는다 (피해 restamp_ratio배, 뇌진격 여진과 같은 길).
+@export var restamp_delay: float = 0.0
+@export var restamp_ratio: float = 0.7
+
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
+	var n := strike(ctx, center, damage)
+	if restamp_delay > 0.0:
+		return RestampRun.new(self, ctx, center, n)
+	return SkillRun.instant(n)  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
+
+
+## 내리찍기 한 번 (쿵-쿵-쾅). again = 되찍기: 흔들림은 절반, 가운데 멈춤·천둥 지대는 첫 번만. 반환: 맞을 적 수.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -> int:
+	var sk := 0.5 if again else 1.0
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-			if ctx.hit(en, damage):
+			if ctx.hit(en, dmg, not again):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 			AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 둘레 잡몹을 높이 (기절 대신 공중)
 		_burst(ctx, center)
-		ctx.shake(0.5)
-		_core_stop(ctx, center, targets)
+		ctx.shake(0.5 * sk)
+		if not again:
+			_core_stop(ctx, center, targets)
 	else:
-		var rake := BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
+		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void:
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+		rake.finale = not again  # 멈칫은 한 기술에 한 번
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
-		_quake(ctx, center, 0.6, 0.25)
+		_quake(ctx, center, 0.6, 0.25 * sk)
 		for b in range(1, beats):
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
 					_burst(ctx, center)
-					ctx.shake(0.5)
-					_core_stop(ctx, center, targets))
+					ctx.shake(0.5 * sk)
+					if not again:
+						_core_stop(ctx, center, targets))
 			else:
-				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3))
+				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3 * sk))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if fx_beats:  # 맞은 적은 마지막 쾅 시각에
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
 		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
 			func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring,
 			FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
-	if field_time > 0.0:
+	if field_time > 0.0 and not again:
 		var z := DamageZone.new()
 		z.ctx = ctx
 		z.radius = radius * 0.8
@@ -80,7 +102,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.damage = field_damage
 		z.color = fx_color
 		ctx.add_to_world(z, center)
-	return SkillRun.instant(targets.size())  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
+	return targets.size()
 
 
 ## 가운데 적 날림 배율 (core_radius 안이면 core_launch_mult).
@@ -124,3 +146,38 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 	for i in 6:
 		var d := Vector2.from_angle(TAU * i / 6.0) * (radius + ring_edge_px)  # 사방 획 끝 = 닿는 끝
 		ctx.fx.add_slash(center, center + d, 8.0, 0.3, fx_color)
+
+
+class RestampRun extends SkillRun:
+	var skill: ConquerorSkill
+	var ctx: SkillContext
+	var center: Vector2
+	var left: float
+
+	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
+		skill = p_skill
+		ctx = p_ctx
+		center = p_center
+		hits = first
+		announce_hits = first  # 반격 성공 알림은 첫 내리찍기에 바로
+		left = p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay
+
+	## 구역 넘기: 옛 자리에 되찍지 않는다.
+	func cancel() -> bool:
+		if finished:
+			return false
+		finished = true
+		cancelled = true
+		return true
+
+	func tick(delta: float) -> bool:
+		if finished:
+			return true
+		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+			cancel()
+			return true
+		left -= delta
+		if left <= 0.0:
+			hits += skill.strike(ctx, center, roundi(skill.damage * skill.restamp_ratio), true)
+			finished = true
+		return finished
