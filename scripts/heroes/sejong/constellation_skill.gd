@@ -71,7 +71,7 @@ extends SkillDef
 @export_group("큰 변형 · 북두칠성")
 ## 0보다 크면 다 그은 뒤 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0
-@export var star_burst_wait: float = 0.35  # 다 그은 뒤 이 초에 한꺼번에
+@export var star_burst_wait: float = 0.55  # 다 그은 뒤 이 초에 한꺼번에 (마지막 큰 별이 진 다음이라야 따로 보인다)
 ## 별 터짐 그림 (별마다 star_burst_radius + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "북두칠성 터짐 그림 없음".
 @export var star_burst_vfx: SkillVfxData
 @export var star_burst_edge_px: float = 20.0
