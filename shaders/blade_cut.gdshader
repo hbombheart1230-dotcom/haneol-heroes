@@ -13,6 +13,7 @@ uniform float depth = 0.62; // 획 깊이 (띠 폭의 몫)
 uniform float edge_px = 6.0;
 uniform float blunt = 0.0;  // 양 끝의 뭉툭함
 uniform float crack = 0.0;  // 남는 가는 금의 진하기
+uniform float crack_reach = 0.6; // 금이 안쪽으로 뻗는 길이 (띠 폭의 몫)
 uniform float cracked = 0.0; // 금이 사라진 몫
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
@@ -74,12 +75,12 @@ void fragment() {
 			float cell = s * len / 46.0;
 			float id = floor(cell);
 			float r1 = fract(sin(id * 12.9898 + seed * 78.233) * 43758.5453);
-			float reach = band_w * depth * (0.35 + 0.65 * r1) * hump;
+			float reach = band_w * crack_reach * (0.35 + 0.65 * r1) * hump;
 			float bend = (abs(fract(d / 22.0 + r1) - 0.5) - 0.25) * 0.34;
 			float lx = abs(fract(cell) - 0.5 - (r1 - 0.5) * 0.5 - bend - d * 0.006 * (r1 > 0.5 ? 1.0 : -1.0)) * 46.0;
-			float w = mix(1.7, 0.4, clamp(d / max(reach, 1.0), 0.0, 1.0));
+			float w = mix(3.2, 0.7, clamp(d / max(reach, 1.0), 0.0, 1.0));
 			float vein = (1.0 - smoothstep(w * 0.5, w + 0.6, lx)) * step(0.0, d) * (1.0 - smoothstep(reach * 0.8, reach, d));
-			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.45 + 0.4 * r1), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
+			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.08 + 0.62 * (1.0 - smoothstep(0.0, w * 0.55, lx))), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
 		}
 		o = over(o, c, al);
 		o = over(o, ink_col.rgb, rim * 0.8);

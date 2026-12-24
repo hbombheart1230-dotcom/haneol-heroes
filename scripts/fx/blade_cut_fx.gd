@@ -66,7 +66,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -127,6 +127,8 @@ func _draw() -> void:
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
 		var deep := thickness(data, s, _w)
+		if data.crack > 0.0:  # 금이 획보다 안쪽으로 더 뻗는다
+			deep = maxf(deep, _w * data.crack_reach * maxf(sin(PI * pow(s, 1.25)), 0.0) + 1.0)
 		for px: float in [-OUT_PX, deep]:
 			pts.append(at(s, px))
 			uvs.append(Vector2(s, px))

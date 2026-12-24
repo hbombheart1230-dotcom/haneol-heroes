@@ -26,6 +26,8 @@ extends Resource
 ## 날이 지나간 자리에 잠깐 남는 가는 금: 진하기 (0 = 없음)와 남는 초 (자국이 마르기 시작한 때부터).
 @export var crack: float = 0.0
 @export var crack_time: float = 0.35
+## 금이 안쪽으로 뻗는 길이 (띠 폭의 몫).
+@export var crack_reach: float = 0.6
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
 @export_group("튀는 조각 (풀잎·눈·얼음)")
