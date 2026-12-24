@@ -76,6 +76,11 @@ func tick(delta: float) -> void:
 		_break(waiter if _shaken(herder) else herder)
 		return
 	left -= delta
+	if step != Step.REST:  # 협공 동안 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
+		for c in sp.get_children():
+			var o := c as Enemy
+			if o and o != herder and o != waiter and o.attack and not (o.data and o.data.is_boss):
+				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
 			if left <= 0.0 and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range:

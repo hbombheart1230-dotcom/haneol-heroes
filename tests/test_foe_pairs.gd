@@ -194,3 +194,14 @@ func test_pairs_prefer_different_kinds() -> void:
 	assert_bool(pairs.paired(gun)).override_failure_message("검객 둘 + 조총이면 검객과 조총이 짝").is_true()
 	assert_object(pairs.waiter).is_same(gun)
 	gun.free()
+
+
+## 협공 동안 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 차례로). 쉬는 동안은 그대로.
+func test_others_hold_while_the_pair_attacks() -> void:
+	var other := _foe(Vector2(-400, 200))
+	pairs.pair(a, b)
+	_run(1.0)
+	assert_float(other.attack.hold_left).override_failure_message("쉬는 동안은 다른 적을 막지 않는다").is_equal(0.0)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_float(other.attack.hold_left).override_failure_message("협공 동안 다른 적은 공격을 미룬다").is_greater(0.0)
+	other.free()

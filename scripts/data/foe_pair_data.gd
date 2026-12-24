@@ -8,7 +8,7 @@ extends Resource
 ## 적장 사냥 몇째 바퀴부터 (0 = 첫 바퀴). 겹쳐 나오는 적장이 짝이 되는 바퀴.
 @export var from_round: int = 1
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
-@export var first_wait: float = 2.5
+@export var first_wait: float = 4.0
 @export var every: float = 7.0
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
@@ -21,6 +21,8 @@ extends Resource
 @export var ambush: EnemyAttackData
 ## 외침이 막혀 (알림 띠 등) 시작 못 하면 이 초 뒤 그만둔다.
 @export var give_up: float = 2.0
+## 협공 동안 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다 — 협공이 끝나면 이만큼 뒤에 풀림).
+@export var hush: float = 0.4
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 1.5
