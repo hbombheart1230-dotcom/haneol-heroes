@@ -132,6 +132,11 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
 		if OS.get_environment("HH_BOARD_FAR") == "1":  # 기다리는 동안 다가온 대장을 HH_BOARD_SPOT 거리로 되돌림 (줄·탄처럼 사이가 보여야 하는 기술)
+			for i in 400:  # 안내 띠 동안은 예고가 안 시작돼 그새 걸어온다
+				if not TellUnderUi.banner_holding():
+					break
+				player.global_position = at
+				await process_frame
 			e.global_position = at - spot
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
