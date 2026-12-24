@@ -213,6 +213,11 @@ func test_finale_is_the_biggest_ice_and_leaves_the_way_out() -> void:
 	assert_float(r.snap).is_between(0.12, 0.3)
 	assert_float(r.life).is_greater(r.snap + 0.5)
 	assert_float(160.0 * 1.1 * 2.0).is_greater(LeapTrail.WIDTH * 3.0)
+	assert_float(LeapTrail.LAND.snap).is_equal(0.0)
+	assert_int(int(LeapTrail.LAND.shard_gap)).is_equal(0)
+	for x: EnemyAttackData in (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).phases[0].patterns:
+		if x.move_name == "사냥 도약":
+			assert_float(x.radius * 1.3).is_less(160.0 * 1.1)  # 평소 착지 판보다 확실히 크게
 	for exit: float in [160.0, 70.0]:
 		for out in PilsalShape.outs(PilsalRange.Kind.RAYS, Vector2.DOWN, exit):  # 살 곳으로 나가는 길
 			assert_float(out.length()).is_greater(exit * 1.1)

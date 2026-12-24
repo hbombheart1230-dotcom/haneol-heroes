@@ -21,6 +21,7 @@ uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 
 const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
 const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
+const float CORNERS = 13.0;            // 둥근 판의 꼭짓점 수
 
 varying vec2 px;
 varying flat float face;
@@ -112,10 +113,20 @@ void fragment() {
 		bool next = far_b < limit + 0.2 * rb && (out_b.x < 1.0 || disc > 0.5);
 		// 띠의 긴 가장자리는 곧게 잘리지 않고 모난 이빨로 (띠 안쪽으로만)
 		vec2 mid = px - vec2(half_px.x, 0.0);
-		float tooth = disc > 0.5 ? (atan(mid.y, mid.x) / TAU + 0.5) * 22.0 : px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
-		float next_tooth = disc > 0.5 ? mod(floor(tooth) + 1.0, 22.0) : floor(tooth) + 1.0;
-		float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1(next_tooth * 4.17 + seed * 23.0), fract(tooth));
-		float rim = disc > 0.5 ? half_px.y * (1.0 - 0.24 * bite) - length(mid) : half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
+		float rim;
+		if (disc > 0.5) {  // 모난 판: 둘레의 꼭짓점 CORNERS개를 곧은 변으로 잇는다 (각마다 반지름만 섞으면 꽃잎처럼 둥글다)
+			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * CORNERS;
+			float k = min(floor(turn), CORNERS - 1.0);
+			float r0 = 1.0 - 0.26 * h1(k * 4.17 + seed * 23.0);
+			float r1 = 1.0 - 0.26 * h1(mod(k + 1.0, CORNERS) * 4.17 + seed * 23.0);
+			float wedge = TAU / CORNERS;
+			float part = (turn - k) * wedge;
+			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(wedge - part) + r1 * sin(part), 0.01) - length(mid);
+		} else {
+			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
+			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
+			rim = half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
+		}
 		on = on && rim > 0.0;
 		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
 		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
