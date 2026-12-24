@@ -41,3 +41,13 @@ func test_spark_is_never_lite() -> void:
 	for i in layer.data.max_active:
 		if layer._step[i] == HitImpactLayer.SPARK:
 			assert_bool(layer._is_crowded(i)).is_false()
+
+
+## 12-24: 번개 맞음은 둥근 밝은 심 없이 줄기만 (정복자의 일격에서 적마다 흰 점). 다른 모양은 그대로, 줄기 뿌리 자리 (심 크기)도 그대로.
+func test_thunder_hit_has_no_core_dot() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	assert_float(HitImpactData.style_k(d.style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(0.0)
+	for s: int in [HitImpactLayer.Style.INK, HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(HitImpactData.style_k(d.style_core_alpha, s)).is_equal(1.0)
+	assert_float(HitImpactData.style_k(d.style_core_scale, HitImpactLayer.Style.THUNDER)).is_greater(0.0)
+	assert_float(HitImpactData.style_k(HitImpactData.new().style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(1.0)
