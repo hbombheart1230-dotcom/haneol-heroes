@@ -12,6 +12,8 @@ static func fire(id: StringName) -> bool:
 	var d := BigMomentData.get_default().entry(id)
 	if d.is_empty():
 		return false
+	if FeedbackAudio.probe.is_valid():
+		FeedbackAudio.probe.call(StringName("moment:" + String(id)), 0.0, 1.0, 0.0)  # 시뮬에서도 (소리는 안 나도 자리는 보이게)
 	var fb := Feedback.instance
 	if fb == null or GameTime.clock.is_valid():
 		return bool(d.get("replace", false))

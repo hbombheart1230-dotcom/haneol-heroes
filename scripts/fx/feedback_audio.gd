@@ -5,6 +5,11 @@ extends RefCounted
 ## feedback.gd에서 나눔 (400줄, 동작 같음).
 
 
+## 소리 부탁을 엿보는 곳 (tools/audit/sound_trace.gd·시험만 채운다, 게임에선 늘 비어 있음): (종류, 최소 간격, 음높이, 더한 dB).
+## 거르기(간격·한 틀 상한·목소리 수) 전에 불러, 묻히거나 잘린 부탁도 보인다. 큰 순간은 종류 앞에 "moment:"가 붙는다.
+static var probe: Callable
+
+
 ## Feedback._ready: 합성 소리, 목소리 수만큼 재생기 (일시정지 중에도), 음악 재생기 (트리 루트에 하나).
 static func setup(f: Feedback) -> void:
 	for kind in SfxSynth.DURATIONS.keys():
@@ -30,7 +35,9 @@ static func setup(f: Feedback) -> void:
 
 
 ## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
-static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> AudioStreamPlayer:
+static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float, db_add: float = 0.0) -> AudioStreamPlayer:
+	if probe.is_valid():
+		probe.call(kind, min_gap, pitch, db_add)
 	var bank := f.bank
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
 		return null
@@ -57,6 +64,7 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 		p.stream = f._sounds[kind]
 		p.volume_db = f.sfx_volume_db
 		p.pitch_scale = 1.0
+	p.volume_db += db_add
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
 	p.play()
 	if bank:

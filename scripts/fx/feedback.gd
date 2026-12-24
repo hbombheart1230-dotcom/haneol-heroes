@@ -150,9 +150,7 @@ func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch
 
 ## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로).
 func play_db(kind: StringName, db_add: float, pitch: float = 1.0) -> void:
-	var p := FeedbackAudio.play(self, kind, 0.0, pitch, 0.0)
-	if p:
-		p.volume_db += db_add
+	FeedbackAudio.play(self, kind, 0.0, pitch, 0.0, db_add)
 
 
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
