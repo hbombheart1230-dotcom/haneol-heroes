@@ -60,7 +60,7 @@ func _list(d: EnemyData, phase: String, list: Array, giant: bool) -> void:
 	for last: int in lasts:
 		var from := -1
 		var got := ""
-		for r in range(0, FAR + STEP, STEP):
+		for r in range(0, FAR + STEP * 2, STEP):  # 끝을 하나 넘겨 열린 빈 거리를 닫는다
 			var p := BossPatternPicker.pick(list, last, r, 0.5, used, 0.0) if r <= FAR else null
 			var miss := p != null and r > p.trigger_range
 			var g := "%s(%.0f)" % [_name(p), p.trigger_range] if miss else ""
