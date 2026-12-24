@@ -95,12 +95,37 @@ func _stage(stage: String, hero: String, out: String) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	_report("%s:%s" % [stage, hero], main, out, warm)
+	if OS.get_environment("HH_MEM_APART") != "":
+		await _take_apart(main)
 	main.queue_free()
 	for f in 4:
 		await process_frame
 	_line("after_free %s" % stage, {})
 	if OS.get_environment("HH_MEM_AFTER") != "":
 		_statics()
+
+
+## 노드를 하나씩 지우며 그림 메모리가 얼마나 주는지 (파일 그림으로 풀이 안 되는 몫을 누가 쥐나).
+func _take_apart(main: Node) -> void:
+	paused = true
+	var list: Array = []
+	for n in main.get_children():
+		for c in n.get_children():
+			list.append(c)
+		list.append(n)
+	for n: Node in list:
+		if not is_instance_valid(n):
+			continue
+		var v0 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+		var what := "%s/%s (%s)" % [n.get_parent().name, n.name, n.get_class()]
+		n.set_script(null)
+		n.free()
+		for f in 2:
+			await process_frame
+		var d := (v0 - Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)) / 1048576.0
+		if absf(d) > 1.5:
+			print("[mem] apart %7.1f MB %s" % [d, what])
+	paused = false
 
 
 func _warming(main: Node) -> bool:
