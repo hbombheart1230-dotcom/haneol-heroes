@@ -17,9 +17,13 @@ const ROOTED := &"pool_rooted"
 @export var root: float = 0.0
 @export var canvas_lay: int = 0
 @export var max_pools: int = 4
-@export var hops: int = 0
+@export var hops: int = 1
 @export var hop_reach: float = 220.0
 @export var look: BranchPoolLook
+@export_group("웅덩이 잇기 (12-24 메인: 먹 = 범위)")
+## 살아 있는 웅덩이 둘이 link_reach(px) 안이면 둘 사이 길쭉한 띠(폭 link_width의 양쪽)도 웅덩이다 — 졸병이 무리 지어 쓰러지면 먹이 이어져 길이 된다. 0 = 없음.
+@export var link_reach: float = 220.0
+@export var link_width: float = 28.0
 
 ## 웅덩이: {rule, pos, born, end, left (옮길 횟수)}.
 static var pools: Array = []
@@ -80,12 +84,33 @@ static func tick(enemies: Array) -> void:
 				inside = rule
 				break
 		if inside == null:
+			inside = _linked(en)
+		if inside == null:
 			continue
 		en.slow(inside.slow_factor, inside.slow_time)
 		var r := float(inside.v(&"root"))
 		if r > 0.0 and not en.has_meta(ROOTED) and not commander(en) and not boss(en):  # 처음 든 졸병만 한 번
 			en.set_meta(ROOTED, true)
 			en.stun(r)
+
+
+## 이어진 띠 안이면 그 규칙 (없으면 null): 웅덩이 둘이 link_reach 안이면 선분 위 link_width 안.
+static func _linked(en: Enemy) -> BranchRulePool:
+	var pos := en.global_position
+	for i in pools.size():
+		var pa: Dictionary = pools[i]
+		var r: BranchRulePool = pa["rule"]
+		if r.link_reach <= 0.0:
+			continue
+		for j in range(i + 1, pools.size()):
+			var pb: Dictionary = pools[j]
+			var a: Vector2 = pa["pos"]
+			var b: Vector2 = pb["pos"]
+			if a.distance_to(b) > r.link_reach:
+				continue
+			if Geometry2D.get_closest_point_to_segment(pos, a, b).distance_to(pos) <= r.link_width + en.body_radius * en.size_mult * 0.5:
+				return r
+	return null
 
 
 ## 끝난 웅덩이를 가장 가까운 졸병 자리로 옮겨 다시 번지게 (꼬임 '조임', 1번).
