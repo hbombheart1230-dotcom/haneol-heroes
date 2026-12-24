@@ -34,9 +34,10 @@ static func make(parent: Node, radius: float, snow_r: float = 0.0, salt: int = 0
 	t._back.draw.connect(func() -> void: SteelTrapMesh.draw(t._back, SteelTrapMesh.Part.BACK, t.open, t.r, t._snowy))
 	t._front.draw.connect(func() -> void: SteelTrapMesh.draw(t._front, SteelTrapMesh.Part.FRONT, t.open, t.r, t._snowy))
 	if t._snowy:
-		t._over = Node2D.new()
-		t._over.draw.connect(func() -> void: SnowPatch.over(t._over, radius, salt))
-		t.add_child(t._over)
+		var heap := Node2D.new()
+		heap.draw.connect(func() -> void: SnowPatch.over(heap, radius, salt))
+		t.add_child(heap)
+		t._over = heap
 	parent.add_child(t)
 	return t
 
