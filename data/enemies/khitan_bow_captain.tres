@@ -11,9 +11,11 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/bow_fan.tres" id="g_bow_fan"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_arrow.tres" id="h_rain_arrow"]
 
 [sub_resource type="Resource" id="Rain"]
 script = ExtResource("mark")
+hit = ExtResource("h_rain_arrow")
 shape = 0
 place = 0
 count = 2

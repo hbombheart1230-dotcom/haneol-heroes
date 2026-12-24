@@ -8,6 +8,7 @@ const SETS := 4
 const JETS := 9
 const DROPS := 10
 const CHIPS := 9
+const SHOTS := 7
 const SEGS := 9
 const RIM := 96
 const FAR := AABB(Vector3(-900, -1200, -1), Vector3(1800, 2100, 2))
@@ -16,6 +17,7 @@ static var _jets: ArrayMesh
 static var _wave: ArrayMesh
 static var _crown: ArrayMesh
 static var _chips: ArrayMesh
+static var _shots: ArrayMesh
 
 
 static func jets() -> ArrayMesh:
@@ -49,6 +51,22 @@ static func chips() -> ArrayMesh:
 				b.chip(s, rim, size, c)
 		_chips = b.commit()
 	return _chips
+
+
+## 꽂히는 것: 점 = (옆 -1·1, 땅 끝 0 → 뒤끝 1), 뒤(위쪽)부터 앞으로.
+static func shots() -> ArrayMesh:
+	if _shots == null:
+		var b := _Strip.new()
+		for s in SETS:
+			var turn := VfxRng.f()
+			var all: Array[Color] = []
+			for i in SHOTS:
+				all.append(Color(fposmod(turn + i * 0.382, 1.0), (i + 0.5) / SHOTS, VfxRng.f(), VfxRng.f()))
+			all.sort_custom(func(x: Color, y: Color) -> bool: return sin(x.r * TAU) * sqrt(x.g) < sin(y.r * TAU) * sqrt(y.g))
+			for c in all:
+				b.quad(s, c)
+		_shots = b.commit()
+	return _shots
 
 
 ## 왕관: 점 = (각, 밑 0 → 끝 1). 뒤(위쪽)부터 앞으로 놓아 앞면이 뒷면을 덮는다.
@@ -97,6 +115,14 @@ class _Strip:
 			_p.append(at)
 			_u.append(Vector2.ZERO)
 			_c.append(Color.WHITE)
+		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))
+
+	func quad(set_no: int, c: Color) -> void:
+		var v := _p.size()
+		for at: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+			_p.append(at)
+			_u.append(Vector2(4.0 * set_no, 0.0))
+			_c.append(c)
 		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))
 
 	func chip(set_no: int, rim: PackedVector2Array, size: float, c: Color) -> void:
