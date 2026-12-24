@@ -35,7 +35,16 @@ func test_shapes_and_rules() -> void:
 	var cut: EnemyAttackData = n["칼 베기"]
 	var trap: EnemyAttackData = n["사냥 덫"]
 	var leap: EnemyAttackData = n["사냥 도약"]
-	assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	# 12-24: 부채꼴 대신 칼이 지나가는 띠, 피하면 가로 쓸기 → 덮치기 (맞으면 거기서 끝), 끝에 큰 빈틈
+	assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.THRUST))
+	assert_bool(cut.swept()).is_false()
+	assert_bool(cut.follow_up.swept()).is_true()
+	assert_bool(cut.follow_up.follow_up.leap).is_true()
+	for c: EnemyAttackData in [cut, cut.follow_up, trap]:
+		assert_bool(c.follow_if_evaded).is_true()
+		assert_float(c.follow_up.windup).is_greater_equal(0.8)
+	assert_float(cut.follow_up.follow_up.recovery).is_greater_equal(1.5)
+	assert_float(cut.track.lock).is_greater_equal(0.4)
 	assert_bool(cut.counter_cue).is_true()
 	assert_bool(cut.momentum_big).is_true()  # 그로기 경로
 	assert_int(int(trap.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))  # 12-14 '앞으로 달리기 많아': 몸은 제자리, 영웅 둘레에 덫
