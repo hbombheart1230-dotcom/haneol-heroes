@@ -167,7 +167,7 @@ func _process(delta: float) -> void:
 				if p == null:
 					let_go(false)
 		Phase.HOLD:
-			if p == null:
+			if p == null or e == null:
 				let_go(false)
 			else:
 				_tip = legs.waist(p)

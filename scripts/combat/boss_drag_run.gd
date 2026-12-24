@@ -14,13 +14,15 @@ var strain := 0.0  # 줄이 길이보다 늘어난 몫 (0~1): 대장이 느려�
 var broken := false
 var _stuck := 0
 var _at := Vector2.ZERO
-var _seen := 0.0
+var _boss: WeakRef
+var _p: Player
 
 
 func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 	d = data
 	began = EnemyAttack.now_sec()
-	_seen = began
+	_boss = weakref(e)
+	_p = p
 	_at = e.global_position
 	until = began + secs
 	fast = BossDebuffData.at(d.pull_px, e.difficulty_mode) / maxf(secs, 0.1)
@@ -29,7 +31,8 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 	PlayerDash.cut(p)  # 걸리는 순간 내닫던 것은 여기서 끝: 걸린 뒤에 누른 것만 끊기로
 	if p.dash.charges < 1:
 		p.dash.charges = 1
-	EnemySprite.show_pose(e, &"run", secs)
+	p.dash_started.connect(_on_dash)
+	EnemySprite.show_pose(e, &"run", secs - BossDebuffData.at(d.overlap, e.difficulty_mode))  # 이어지는 수의 치켜듦을 달리기가 덮지 않게
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossLassoView
 	if v:
 		v.catch_hero(p)
@@ -49,20 +52,24 @@ func speed() -> float:
 	return fast * clampf((EnemyAttack.now_sec() - began) / maxf(d.ride_rise, 0.01), 0.15, 1.0) * lerpf(1.0, d.strain_slow, strain)
 
 
+## 내닫기 한 번에 한 번만, 떠나는 순간의 자리로 본다 (내닫는 동안 다시 보면 대장을 뚫고 지나가는 순간 반대쪽이 되어 끊겼다, 독립 검토 12-24).
+func _on_dash(dir: Vector2) -> void:
+	var e := _boss.get_ref() as Enemy
+	if e and is_instance_valid(_p) and cuts(dir, _p.global_position - e.global_position):
+		broken = true
+
+
 ## 끝났으면 true.
 func tick(e: Enemy, p: Player) -> bool:
 	var off := p.global_position - e.global_position
-	if p.is_dashing() and cuts(p.get_dash_direction(), off):
-		broken = true
+	if broken:
 		return true
 	if EnemyAttack.now_sec() >= until or p.knock.active():
 		return true
 	var over := off.length() - d.rope_px
 	strain = clampf(over / maxf(d.stretch_px, 1.0), 0.0, 1.0)
-	var now := EnemyAttack.now_sec()
 	var ride := riding(e) != null  # 이어지는 수를 겨누는 동안은 서 있다
-	_stuck = _stuck + 1 if ride and (e.global_position - _at).dot(way) < speed() * (now - _seen) * 0.3 else 0
-	_seen = now
+	_stuck = _stuck + 1 if ride and (e.global_position - _at).dot(way) < speed() * e.get_physics_process_delta_time() * 0.3 else 0  # 싸움 시계는 그리기 틀마다만 가서 (30fps면 두 틱에 한 번) 물리 틱 길이로
 	_at = e.global_position
 	if _stuck > 8:  # 벽·바위에 막혔다: 넓은 쪽으로 돌아 달린다
 		_stuck = 0
@@ -81,6 +88,8 @@ func cuts(dash: Vector2, off: Vector2) -> bool:
 
 
 func clear(e: Enemy, p: Player) -> void:
+	if is_instance_valid(_p) and _p.dash_started.is_connected(_on_dash):
+		_p.dash_started.disconnect(_on_dash)
 	if p:
 		p.hinder.hold(Vector2.ZERO, false, 1.0, 0.0)
 	if e.has_meta(&"pose") and (e.get_meta(&"pose") as Array)[0] == "run":

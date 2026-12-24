@@ -44,9 +44,12 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 func _pick_gap(e: Enemy, p: Player) -> float:
 	var away := (center - e.global_position).angle() if center.distance_to(e.global_position) > 1.0 else PI * 0.5
 	var side := 1.0 if int(e.get_meta(BossDebuff.SERIAL, 0)) % 2 == 0 else -1.0
+	var s := PilsalPushPlan.space_of(e, p)  # 걸을 곳 + 바위·소품
+	s.boss_r = 0.0
+	s.boss = Vector2.INF
+	s.inner = Rect2()
 	for turn: float in [side * 0.9, -side * 0.9, 0.0, side * 1.6, -side * 1.6, PI]:
-		var at := center + Vector2.from_angle(away + turn) * (d.cage_px + 90.0)
-		if p.walk_area.size() < 3 or WalkArea.contains(p.walk_area, at):
+		if PilsalPushPlan.room(center, Vector2.from_angle(away + turn), d.cage_px + 90.0, s) >= d.cage_px + 90.0:
 			return away + turn
 	return away
 

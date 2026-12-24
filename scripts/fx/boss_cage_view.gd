@@ -114,6 +114,8 @@ func _process(delta: float) -> void:
 		if Feedback.instance:
 			Feedback.instance.play(&"e_heavy", 0.0, 0.8)
 			Feedback.instance.add_trauma(0.45, Vector2.DOWN)
+	if boss.get_ref() == null:
+		open()
 	if _gone >= 0.0 and _t - _gone > TOPPLE + 0.15:
 		queue_free()
 		return

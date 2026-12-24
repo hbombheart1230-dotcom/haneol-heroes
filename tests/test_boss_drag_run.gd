@@ -51,7 +51,8 @@ func test_only_a_dash_away_from_the_boss_cuts_the_rope() -> void:
 		_ride(b)
 	var away := (player.global_position - b.global_position).normalized()
 	assert_bool(player.request_dash(-away)).is_true()
-	_ride(b)
+	for i in 30:  # 대장을 뚫고 반대쪽으로 나가도 안 끊긴다 (한 번에 한 번만 본다)
+		_ride(b)
 	assert_object(BossDebuff.of(b)).is_not_null()  # 대장 쪽으로는 안 끊긴다
 	PlayerDash.cut(player)
 	player.dash.charges = 1
@@ -90,6 +91,16 @@ func test_a_blocked_boss_turns_and_nothing_hangs() -> void:
 		_ride(b, true)
 	assert_object(BossDebuff.of(b)).is_null()
 	assert_vector(player.hinder.drift()).is_equal(Vector2.ZERO)
+
+
+## 바로 앞에서 대장 쪽으로 내달아 뚫고 지나가도 안 끊긴다.
+func test_dashing_through_the_boss_does_not_cut_it() -> void:
+	var b := _hit()
+	player.global_position = b.global_position + Vector2(0, 110)
+	assert_bool(player.request_dash(Vector2.UP)).is_true()
+	for i in 20:
+		_ride(b)
+	assert_object(BossDebuff.of(b)).is_not_null()
 
 
 func test_data_keeps_the_rules() -> void:
