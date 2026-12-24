@@ -60,6 +60,9 @@ func fill_now() -> bool:
 	if not rules.active():
 		return false
 	var refilled := LowHpRefill.apply(rules, null)["summon"] as bool
+	if refilled and not rules.by_clock() and ally_here():  # 아직 같이 싸우는 중: 물러간 뒤 알린다
+		_refill_wait = 0.0
+		return refilled
 	if not shown():
 		return refilled
 	_flash = 0.35
@@ -97,7 +100,7 @@ func on_boss() -> void:
 func _tick_refill(delta: float) -> void:
 	if _refill_wait > 0.0:
 		_refill_wait = maxf(_refill_wait - delta, 0.0)
-	if _refill_wait != 0.0 or not shown():
+	if _refill_wait != 0.0 or not shown() or ally_here():
 		return
 	_refill_wait = -1.0
 	if not rules.can_use():
@@ -114,7 +117,7 @@ func saying_refill() -> bool:
 
 
 func _say_hint(fmt: String) -> void:
-	hint = Loc.t(fmt) % Loc.t(rules.home.display_name) if fmt.contains("%s") else fmt
+	hint = Loc.t(fmt) % Loc.t(rules.home.display_name) if fmt.contains("%s") else Loc.t(fmt)
 	_hint_left = data.hint_time
 
 
@@ -126,7 +129,12 @@ func shown() -> bool:
 
 ## 다 써서 흐린 모습인가 (아군 지원 단추와 같은 모습: 고리·횟수 없이 흐리게 기다린다). 시계 규칙이면 예전처럼 고리가 찬다.
 func spent() -> bool:
-	return not rules.by_clock() and not rules.can_use()
+	return not rules.by_clock() and (not rules.can_use() or ally_here())
+
+
+## 부른 영웅이 아직 싸우는 중인가: 그 사이 다시 차도 겹쳐 부를 수 없으니 흐리게 두고, 물러간 뒤에 찬 모습과 알림.
+func ally_here() -> bool:
+	return ally != null and is_instance_valid(ally) and ally.active()
 
 
 func center() -> Vector2:
@@ -292,7 +300,7 @@ func _draw() -> void:
 		return
 	var c := center()
 	var r := data.button_radius
-	var ok := rules.can_use()
+	var ok := rules.can_use() and not spent()
 	var pressed := _press_index != -1
 	var s := 0.92 if pressed else 1.0 + 0.15 * _flash / 0.35
 	var mod := Color(1, 1, 1, AllyCallData.get_default().spent_alpha) if spent() else Color.WHITE  # 아군 지원 단추와 같은 흐림

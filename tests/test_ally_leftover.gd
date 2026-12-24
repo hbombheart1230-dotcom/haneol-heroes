@@ -25,6 +25,7 @@ func test_leftover_hits_still_count_after_leaving() -> void:
 	assert_bool(is_instance_valid(body)).is_true()
 	assert_bool(body.visible).is_false()
 	assert_bool(body.can_process()).is_false()
+	assert_object(body.get_node_or_null("PlayerView")).is_null()  # 안 보이는 3D 화면을 그리지 않는다
 	assert_bool(c.tick_hit(sim.boss, 400)).is_true()
 	assert_int(sim.boss.health.current).is_less(before)
 	body.free()

@@ -168,9 +168,19 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_int(b.rules.charges).is_equal(1)
 	assert_float(b._refill_wait).is_equal(AllyCallData.get_default().refill_delay)
 	b._tick_refill(AllyCallData.get_default().refill_delay + 0.1)
+	assert_bool(b.spent()).is_true()  # 부른 영웅이 아직 싸우는 중: 찼어도 흐리게, 알림은 물러간 뒤
+	assert_bool(b.saying_refill()).is_false()
+	b.ally.body.free()
+	b.ally.free()
+	b._tick_refill(0.1)
 	assert_bool(b.saying_refill()).is_true()
 	assert_bool(b.spent()).is_false()
 	assert_float(b._flash).is_greater(0.0)
+	Loc.apply("en")  # 영어에서도 두 단추의 같은 줄이 두 번 뜨지 않게
+	b._say_hint(AllyCallData.get_default().refill_text)
+	assert_str(b.hint).is_equal("Your allies are ready again")
+	assert_bool(b.saying_refill()).is_true()
+	Loc.apply("ko")
 
 
 func test_button_hidden_on_own_stage_and_during_tutorial_or_pick() -> void:

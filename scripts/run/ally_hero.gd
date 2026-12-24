@@ -254,6 +254,9 @@ func _leave() -> void:
 ## (바로 지우면 남은 것이 닿을 때마다 오류로 피해가 0이었다, 12-24). 움직임·기술·부딪힘은 모두 끈다.
 func _put_away() -> void:
 	body.visible = false
+	var view := body.get_node_or_null("PlayerView")
+	if view:
+		view.queue_free()  # 안 보이는 3D 화면이 계속 그려지지 않게
 	body.process_mode = Node.PROCESS_MODE_DISABLED
 	body.get_tree().create_timer(data.ally_linger, false).timeout.connect(body.queue_free)
 
