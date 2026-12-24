@@ -17,7 +17,9 @@ static var _jets: ArrayMesh
 static var _wave: ArrayMesh
 static var _crown: ArrayMesh
 static var _chips: ArrayMesh
+static var _clods: ArrayMesh
 static var _shots: ArrayMesh
+static var _disc: ArrayMesh
 
 
 static func jets() -> ArrayMesh:
@@ -35,9 +37,10 @@ static func jets() -> ArrayMesh:
 	return _jets
 
 
-## 조각: 땅 그늘 → 먹 테 → 면마다 밝기가 다른 몸 (벌마다 CHIPS개).
-static func chips() -> ArrayMesh:
-	if _chips == null:
+## 조각: 땅 그늘 → 먹 테 → 면마다 밝기가 다른 몸 (벌마다 CHIPS개). soft = 진흙 덩이 (둥근 테, 셰이더가 늘이고 눕힌다).
+static func chips(soft: bool = false) -> ArrayMesh:
+	var made := _clods if soft else _chips
+	if made == null:
 		var b := _Strip.new()
 		for s in SETS:
 			var turn := VfxRng.f()
@@ -45,12 +48,26 @@ static func chips() -> ArrayMesh:
 				var c := Color(fposmod(turn + (i + VfxRng.range_f(-0.35, 0.35)) / CHIPS, 1.0), VfxRng.f(), VfxRng.range_f(0.1, 1.0), VfxRng.f())
 				var size := VfxRng.range_f(0.8, 1.25) if i % 3 == 0 else VfxRng.range_f(0.35, 0.7)
 				var rim := PackedVector2Array()
-				var n := VfxRng.range_i(5, 6)
+				var n := 12 if soft else VfxRng.range_i(5, 6)
 				for k in n:
-					rim.append(Vector2.from_angle(TAU * (k + VfxRng.range_f(-0.28, 0.28)) / n) * VfxRng.range_f(0.68, 1.0) * 0.5)
+					rim.append(Vector2.from_angle(TAU * (k + (0.0 if soft else VfxRng.range_f(-0.28, 0.28))) / n) * VfxRng.range_f(0.88 if soft else 0.68, 1.0) * 0.5)
 				b.chip(s, rim, size, c)
-		_chips = b.commit()
-	return _chips
+		made = b.commit()
+		if soft:
+			_clods = made
+		else:
+			_chips = made
+	return made
+
+
+## 바닥 한 겹: 네모 하나 (1 = 판정 끝, 고르지 않은 앞머리 몫으로 조금 넓게).
+static func disc() -> ArrayMesh:
+	if _disc == null:
+		const R := 1.25
+		var b := _Strip.new()
+		b.patch(-R, R, -R, R)
+		_disc = b.commit()
+	return _disc
 
 
 ## 꽂히는 것: 점 = (옆 -1·1, 땅 끝 0 → 뒤끝 1), 뒤(위쪽)부터 앞으로.

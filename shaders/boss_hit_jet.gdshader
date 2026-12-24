@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
+uniform float cool = 0.35;  // 봉우리가 꺼진 뒤 어두워지는 몫
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.9, 0.9, 1.0);
 uniform vec4 body : source_color = vec4(0.6, 0.6, 0.6, 1.0);
@@ -74,5 +75,6 @@ void fragment() {
 	c = mix(c, hot.rgb, sm(0.45, 0.75, lit + (grain - 0.5) * 0.7) * sm(0.3, 1.0, s) * mix(1.0, 0.55, k));
 	c = mix(ink.rgb, c, sm(0.06, 0.24, cut));  // 가는 먹 테
 	float a = cover * (1.0 - sm(0.72, 1.0, k));
+	c *= 1.0 - cool * sm(0.085, 0.245, age);
 	COLOR = vec4(c * a, a);
 }

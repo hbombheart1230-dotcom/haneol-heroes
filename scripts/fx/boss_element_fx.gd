@@ -11,6 +11,7 @@ static var _marks := {}
 ## 예고 시작 (EnemyAttackFx.windup): 칼끝 붓 띠를 붙여 둔다 (휘두르는 구간에만 그림).
 static func windup(e: Enemy) -> void:
 	EnemyBladeTrail.ensure(e)
+	BossHitFx.brace(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 

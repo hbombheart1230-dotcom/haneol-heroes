@@ -9,6 +9,18 @@ extends Resource
 @export var life: float = 0.75
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
+## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
+@export_enum("꽂힌 점", "맞는 원") var at: int = 0
+@export_group("봉우리와 식음 (30)")
+## 맞는 틀에 가운데가 한 번 가장 밝고 크다 (반지름의 몫, 0 = 없음). 대장 1 안팎, 거인 1.3~1.5 (몸 밖으로), 중장 0.7, 졸병은 0.
+@export var peak: float = 0.0
+## 밝은 심이 차지하는 몫. 큰 몸이 가운데를 가리는 거인만 크게.
+@export_range(0.1, 0.7) var fill: float = 0.35
+## 봉우리가 떠 있는 초. 영웅의 흰 번쩍(약 0.1초)에 가리는 작은 판정만 조금 길게.
+@export_range(0.1, 0.3) var peak_time: float = 0.14
+## 봉우리 뒤 조각·막이 어두워지는 몫 — 밝은 것은 가운데 심 하나만 남게.
+@export_range(0.0, 0.8) var cool: float = 0.35
 @export_group("솟는 줄기 (물·진흙·눈·흙)")
 @export var jets: bool = true
 ## 솟는 높이 (판정 반지름의 몫), 나는 초, 줄기가 끄는 초, 굵기 (반지름의 몫).
@@ -20,13 +32,15 @@ extends Resource
 @export var from: float = 0.1
 ## 떨어지는 자리의 배율 (1 = 판정 끝). 제 큰 몸이 자리를 가리는 착지만 조금 넘긴다.
 @export var reach: float = 1.0
-## 바닥에 눕는 비율 (떨어지는 자리의 세로).
-@export var squash: float = 0.8
+## 떨어지는 자리의 세로 비율. 1 = 판정과 같은 온전한 원 — 누르면 원 위아래에 선 사람이 그림 없는 곳에서 맞는다 (12-25).
+@export var squash: float = 1.0
 ## 끈적함 0~1: 줄기가 끊기지 않고 방울 끝이 굵다 (침·꿀). 0 = 부서지는 가루.
 @export_range(0.0, 1.0) var sticky: float = 0.0
 @export_group("밀려 솟는 막 (진흙·물·눈처럼 이어진 것만)")
 ## 둘러 솟는 왕관 하나. 높이·때·시작 자리·눕힘은 줄기와 같은 값. 단단한 바닥(널·흙·얼음)은 끄고 조각으로.
 @export var crown: bool = false
+## 막의 밑이 밀려 나가는 자리 (반지름 × reach의 몫).
+@export var crown_to: float = 0.72
 ## 끝이 갈라지는 수, 부서짐 (0 = 매끈한 물, 1 = 푸석한 가루).
 @export var fingers: float = 9.0
 @export_range(0.0, 1.0) var crumble: float = 0.0
@@ -38,6 +52,8 @@ extends Resource
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
+## 켜면 굵은 금의 틈이 달아올랐다 끝부터 식는다 (낙뢰의 큰 금, 별·불). 끄면 먹 금만.
+@export var crack_hot: bool = false
 @export_group("튀는 조각 (돌·널·얼음)")
 ## 켜면 조각 아홉이 맞은 자리 둘레에서 솟는다 (한가운데 뭉치지 않게 chip_from부터).
 @export var chips: bool = false
@@ -47,8 +63,20 @@ extends Resource
 @export var chip_rise: float = 0.55
 @export var chip_from: float = 0.28
 @export var chip_fly: float = 0.42
+## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
+@export_range(0.0, 1.0) var chip_soft: float = 0.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("바닥 전체가 맞음 (원 안이 다 맞는 것)")
+## 켜면 가운데에서 맞는 넓이 끝까지 굵은 금 일곱 줄이 뻗는다 (면으로 채우지 않고 테두리도 없음). 사이로 솟는 먼지는 jets. 그늘(shade)은 끈다.
+@export var press: bool = false
+@export var press_run: float = 0.17
+## 가운데에서의 금 굵기의 반 (반지름의 몫), 진하기.
+@export var press_wide: float = 0.07
+@export var press_cracks: float = 0.9
+## 무른 골 0~1 (모래·진흙: 넓고 풀어진 가장자리), 떠서 흩어지는 흰 가루 0~1 (눈).
+@export_range(0.0, 1.0) var press_soft: float = 0.0
+@export_range(0.0, 1.0) var press_fleck: float = 0.0
 @export_group("떨어져 꽂히는 것 (살·창·철환의 비)")
 ## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 일곱이 차례로 꽂힌다.
 @export_enum("없음", "살", "창", "줄기") var shots: int = 0
