@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 오이당 앞발 (30): 손바닥이 쓴 자리의 눌린 그늘과 튀는 진흙 덩이 (획은 oidang_paw).
+; 오이당 앞발 (30): 손바닥이 쓴 자리에서 튀는 진흙 덩이 (획은 oidang_paw; 그늘은 획 위에 덮여 끔).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
 
@@ -9,7 +9,7 @@ script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 jets = false
 life = 0.7
-shade_life = 0.6
+shade = false
 chips = true
 chip_long = 1.2
 chip_size = 0.15
