@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkmwvu827jd01"
-path.s3tc="res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.s3tc.ctex"
-path.etc2="res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.etc2.ctex"
+path="res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/live3d/props/katana_albedo.jpg"
-dest_files=["res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.s3tc.ctex", "res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.etc2.ctex"]
+dest_files=["res://.godot/imported/katana_albedo.jpg-f174512fc77b187679395572ed02216b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

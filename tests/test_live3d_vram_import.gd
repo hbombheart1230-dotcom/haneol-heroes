@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 3D 적 텍스처 VRAM 압축 지킴이 (12-15, docs/research/apk_size.md "3D 적 텍스처 VRAM 압축").
 ## 적·대장·정예·중장 모델 텍스처(assets/live3d/<적>/albedo.png)는 VRAM 압축(휴대폰 ETC2) + 밉맵.
 ## ASTC 4x4(high_quality)는 APK가 55MiB만 줄어(무손실과 크기 비슷) ETC2로 (APK −223MiB, 근접 비교 차이 안 보임).
-## 무기·나팔 소품(props)도 12-24부터 같다 (메모리 272MB → 약 45MB, 4GB 폰). 영웅 모델은 건드리지 않는다. 압축 차이가 눈에 보인 모델만 KEEP_LOSSLESS에 적어 무손실로 남긴다.
+## 창·나팔 소품(props)도 12-24부터 같다 (메모리 256MB → 약 41MB, 4GB 폰). 칼은 확대하면 날에 옅은 분홍이 비쳐 무손실로 남긴다. 영웅 모델은 건드리지 않는다. 압축 차이가 눈에 보인 모델만 KEEP_LOSSLESS에 적어 무손실로 남긴다.
 
 const LIVE3D := "res://assets/live3d"
 const HEROES := ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]
@@ -66,6 +66,9 @@ func test_prop_textures_use_etc2_with_mipmaps() -> void:
 			continue
 		n += 1
 		var p := _params(LIVE3D.path_join("props").path_join(f))
+		if f == "katana_albedo.jpg.import":
+			assert_int(p["mode"]).is_equal(0)
+			continue
 		assert_int(p["mode"]).override_failure_message("%s: VRAM 압축 아님" % f).is_equal(MODE_VRAM)
 		assert_bool(p["mips"]).override_failure_message("%s: 밉맵 꺼짐" % f).is_true()
 		assert_bool(p["hq"]).override_failure_message("%s: 휴대폰 ETC2 아님" % f).is_false()
