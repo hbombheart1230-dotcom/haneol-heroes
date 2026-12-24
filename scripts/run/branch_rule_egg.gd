@@ -43,6 +43,8 @@ const LAID := &"egg_laid"
 @export var boost_time: float = 4.0
 ## 마무리 타(평타 끝 타)로 대장·중장 몸에 알: 이 초마다 한 번 (알이 깨면 그 적에 몰려 쌓인다).
 @export var finisher_egg_gap: float = 2.5
+## 쌓인 센 적이 휘청일 때 매화 창을 이 초만큼 열어 준다 (피하지 않아도).
+@export var stagger_open: float = 0.8
 
 ## 알: {rule, pos, born, at, ctx, tpl}. 난 차례.
 static var eggs: Array = []

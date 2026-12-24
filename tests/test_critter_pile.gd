@@ -53,3 +53,9 @@ func test_slam_is_capped_by_the_real_max_hp() -> void:  # 첫·둘째 나비 합
 	assert_int(CritterPile.cap_of(r, 1000, true)).is_equal(120)
 	assert_int(CritterPile.cap_of(r, 1000, false)).is_equal(300)
 	assert_float(r.boost_bite_k).is_greater(r.focus_bite_k)
+
+
+func test_stagger_open_needs_the_rule() -> void:  # 규칙이 없으면 창을 열지 않는다 (지금 그대로)
+	SynergyState.active.clear()
+	assert_bool(CritterPile.open_on_stagger(null, null)).is_false()
+	assert_float(_rule().stagger_open).is_greater(0.0)

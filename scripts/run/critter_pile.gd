@@ -76,6 +76,18 @@ static func bite_k(t: Enemy) -> float:
 	return r.boost_bite_k if t.has_meta(BOOST) else r.focus_bite_k
 
 
+## 쌓인 적이 휘청(경직)이면 매화 창을 잠깐 연다 (12-24: 피하지 않아도 그 틈에 큰 나비를 낼 수 있게). 쌓임이 문턱 아래거나 규칙이 없으면 아무것도 안 함. 반환: 열었나 (시험).
+static func open_on_stagger(player: Node, en: Enemy) -> bool:
+	var r := rule()
+	if r == null or player == null or en == null or not is_instance_valid(en) or en.reaction == null or not en.reaction.is_staggered() or rank(en) < 2:
+		return false
+	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
+	if caster == null or caster.is_counter_open() or on_body(player.get_tree(), player, en).size() < r.pile_need:
+		return false
+	caster.open_counter(r.stagger_open)
+	return true
+
+
 ## 한 방 상한 (순수, 시험용): 그 적의 실제 최대 체력 × 대장 cap_boss / 그 밖 cap_mid.
 static func cap_of(r: BranchRuleEgg, max_hp: int, boss: bool) -> int:
 	return maxi(roundi(float(max_hp) * (r.cap_boss if boss else r.cap_mid)), 1)

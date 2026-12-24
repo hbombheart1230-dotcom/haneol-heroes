@@ -233,6 +233,8 @@ func _physics_process(delta: float) -> void:
 	_tick_paint()
 	_cd = maxf(_cd - delta, 0.0)
 	var t := pick_target()
+	if t and owner_node:
+		CritterPile.open_on_stagger(owner_node, t)  # 벌레 갈래: 쌓인 센 적이 휘청이면 매화 창
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
