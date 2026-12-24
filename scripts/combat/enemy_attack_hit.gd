@@ -69,5 +69,5 @@ static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 			var off := pos - a.aim_origin
 			var along := off.dot(a.aim_dir)
 			var side := absf(off.dot(a.aim_dir.orthogonal()))
-			return along >= -data.width * 0.5 and along <= data.length and side <= data.width * 0.5
+			return along >= -data.back_px() and along <= data.length and side <= data.width * 0.5
 	return pos.distance_to(a.target_point) <= data.radius

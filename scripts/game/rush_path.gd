@@ -39,7 +39,7 @@ static func title(h: HeroData, way: StringName, row: Dictionary = {}) -> String:
 	match way:
 		MIXED:
 			var lean := lean_branch(h, row)
-			return "평소처럼 (%s 위주)" % lean.title if lean else "평소처럼"
+			return Loc.t("평소처럼 (%s 위주)") % Loc.t(lean.title) if lean else "평소처럼"
 		HAND:
 			return "직접 고르기"
 	var br := branch(h, way)

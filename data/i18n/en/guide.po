@@ -65,8 +65,8 @@ msgid "금실 테두리 패는 짝이 있습니다\n이으면 더 센 힘이 깨
 msgstr "Gold-trimmed Talismans have a Pair\nLink them to awaken greater power"
 
 #: data/tips/tips.tres:text
-msgid "전장 주인이 부름을 기다립니다\n초상을 누르면 같이 싸웁니다"
-msgstr "This Battlefield's hero awaits your Call\nTap the portrait to Fight Together"
+msgid "전장 주인이 부름을 기다립니다\n오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
+msgstr "This Battlefield's hero awaits your Call\nTap the round button at the bottom right to Fight Together"
 
 #: data/tips/tips.tres:text
 msgid "벽 사이 빈틈으로\n빠져나가세요"

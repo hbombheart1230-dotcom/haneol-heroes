@@ -234,6 +234,24 @@ func test_finale_delays_victory_clears_minions_and_protects_hero() -> void:
 	assert_bool(won[0]).is_true()
 
 
+## 쓰러지는 장면 내내 영웅은 안 맞고, 멈춤이 풀려 있고, 승리가 제때 한 번 온다 (12-24).
+func test_fall_scene_is_safe_and_hands_over() -> void:
+	var b := _boss()
+	var wins := [0]
+	b.health.kill()
+	BossStaging.finish(b, func() -> void: wins[0] += 1)
+	var bd := BossFallData.get_default()
+	var full: float = COMMANDER.boss_feel.finale_time
+	assert_float(bd.end()).is_less(full)
+	for t: float in [0.2, 1.0, 2.0, full - 0.1]:
+		await get_tree().create_timer(t - (0.0 if t == 0.2 else [0.2, 1.0, 2.0][[1.0, 2.0, full - 0.1].find(t)]), true, false, true).timeout
+		assert_bool(player.apply_hit(10)).override_failure_message("%.1f초" % t).is_false()
+		if t >= 1.0:
+			assert_float(Engine.time_scale).is_equal(1.0)  # 숨 멈춤은 처음뿐: 누르는 것이 바로 듣는다
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	assert_int(wins[0]).is_equal(1)
+
+
 func test_finish_without_staging_wins_at_once() -> void:
 	var won := [false]
 	BossStaging.finish(_boss(LEGACY), func() -> void: won[0] = true)

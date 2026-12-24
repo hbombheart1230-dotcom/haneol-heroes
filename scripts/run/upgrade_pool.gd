@@ -39,9 +39,22 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 			if r <= 0.0:
 				idx = i
 				break
-		picked.append(pool[idx])
+		var took := pool[idx]
+		picked.append(took)
 		pool.remove_at(idx)
+		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
+			pool = pool.filter(func(o: UpgradeDef) -> bool: return not is_basic(o))
 	return BranchReward.inject(self, picked, stacks, count, useful)  # 갈래 3장째 뒤에는 갈래 변형이 반드시 한 자리
+
+
+## 기본 패 = 기술 칸(탭·내닫기·충전·반격)을 건드리지 않는 패 (공격 속도·충전 시간·걸음·막기 등). 큰 변형은 해당 없음.
+static func is_basic(u: UpgradeDef) -> bool:
+	if u == null or u.form_of != &"" or u.mods.is_empty():
+		return false
+	for m in u.mods:
+		if m and m.target in [&"tap", &"dash", &"charge", &"counter"]:
+			return false
+	return true
 
 
 ## 뽑기 가중치: 짝 상대를 이미 가졌으면 SynergyDef.partner_weight배 (짝이 맞기 쉽게).

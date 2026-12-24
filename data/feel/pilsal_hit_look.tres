@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PilsalHitLookData" format=3]
+
+; 필살에 맞은 순간 (12-24): 불(소다·시마즈) · 바람(와키) · 물(구루시마·오이당) · 눈(갈다합) · 얼음(모용희·이만주) · 흙과 쇠(갈로한·오시와케) · 잎(죽림공·묵포공).
+[ext_resource type="Script" path="res://scripts/data/pilsal_hit_look_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")
+bosses = {
+"tsushima_pirate_chief": {"flame": 118.0, "n": 6, "px": Vector2(5, 11), "drop": 700.0, "up": Vector2(160, 320), "reach": Vector2(0.30, 0.80)},
+"noryang_shimazu": {"flame": 118.0, "n": 6, "px": Vector2(5, 11), "drop": 700.0, "up": Vector2(160, 320), "reach": Vector2(0.30, 0.80)},
+"waegun_commander": {"flame": 70.0, "n": 7, "px": Vector2(4, 9), "drop": 120.0, "up": Vector2(60, 160), "reach": Vector2(0.70, 1.30)},
+"myeongnyang_kurushima": {"flame": 0.0, "n": 14, "px": Vector2(5, 12), "drop": 1300.0, "up": Vector2(240, 420), "reach": Vector2(0.30, 0.90)},
+"jurchen_chieftain": {"flame": 0.0, "n": 14, "px": Vector2(4, 10), "drop": 160.0, "up": Vector2(50, 150), "reach": Vector2(0.30, 0.90)},
+"yodong_murongxi": {"flame": 0.0, "n": 11, "px": Vector2(8, 20), "drop": 1100.0, "up": Vector2(200, 360), "reach": Vector2(0.40, 1.00)},
+"four_garrisons_chief": {"flame": 0.0, "n": 11, "px": Vector2(8, 20), "drop": 1100.0, "up": Vector2(200, 360), "reach": Vector2(0.40, 1.00)},
+"boss_general": {"flame": 0.0, "n": 11, "px": Vector2(8, 19), "drop": 1200.0, "up": Vector2(200, 340), "reach": Vector2(0.30, 0.90)},
+"silla_relief_chief": {"flame": 0.0, "n": 11, "px": Vector2(8, 19), "drop": 1200.0, "up": Vector2(200, 340), "reach": Vector2(0.30, 0.90)},
+"chochungdo2_mantis": {"flame": 0.0, "n": 12, "px": Vector2(7, 15), "drop": 200.0, "up": Vector2(70, 190), "reach": Vector2(0.40, 1.10)},
+"mukpodo_squirrel": {"flame": 0.0, "n": 12, "px": Vector2(7, 15), "drop": 200.0, "up": Vector2(70, 190), "reach": Vector2(0.40, 1.10)},
+"cc_frog": {"flame": 0.0, "n": 14, "px": Vector2(5, 12), "drop": 1300.0, "up": Vector2(240, 420), "reach": Vector2(0.30, 0.90)}
+}

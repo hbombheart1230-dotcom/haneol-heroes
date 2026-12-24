@@ -40,6 +40,8 @@ static func fx_of(player: Player) -> Node:
 
 ## 칼자국이 하나 늘었다. after초 뒤부터 그린다 (옮겨붙음은 터짐이 60% 지난 뒤 — 한 순간 겹 수 ≤3, 효과 쪽 12-14).
 static func note(fx: Node, en: Enemy, rule: BranchRuleCut, after: float = 0.0) -> void:
+	if HeadMark.cuts(en, rule):  # 정예·중장·대장은 머리 위 표식으로 (12-24): 거인도 머리 위 제자리
+		return
 	var l := ensure(fx)
 	if l == null or rule.look == null:
 		return

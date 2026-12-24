@@ -130,3 +130,31 @@ func test_no_global_random() -> void:
 	s.land_big(Vector2.ZERO, 100.0)
 	s.arc(Vector2.ZERO, Vector2(80, 0))
 	assert_int(randi()).is_equal(want)
+
+
+## 벽력돌파 (28): 길을 따라 벼락 한 줄, 다 살면 비워진다. 하늘 기둥 겹은 쓰지 않는다 (낙뢰와 갈리게).
+func test_dash_path_uses_its_own_layers_and_empties() -> void:
+	var s := _storm()
+	s.path_open(Vector2.ZERO, Vector2(200, 0), 110.0)
+	s.path_run(Vector2.ZERO, Vector2(200, 0))
+	s.path_burn(Vector2.ZERO, Vector2(200, 0), 110.0)
+	assert_int(s._runs.live()).is_equal(1)
+	assert_int(s._trails.live()).is_equal(2)
+	assert_int(s._big.live() + s._bolts.live()).is_equal(0)
+	assert_vector(s._along(Vector2(10, 0), Vector2(200, 40)) * Vector2.RIGHT).is_equal_approx(Vector2(200, 40), Vector2(0.1, 0.1))
+	s.field_tick(Vector2.ZERO, 200.0)
+	assert_int(s._bolts.live()).is_equal(1)
+	s._process(GwStormLayer.WRAP)
+	for l: GwStormLayer in [s._runs, s._trails, s._glow, s._sparks, s._crawl, s._bolts, s._cracks]:
+		assert_int(l.live()).is_equal(0)
+		assert_bool(l.visible).is_false()
+
+
+## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
+func test_dash_numbers_are_unchanged() -> void:
+	var t := (load(GW) as HeroData).kit.dash as ThunderTrailSkill
+	assert_int(t.damage).is_equal(35)
+	assert_float(t.width).is_equal(110.0)
+	assert_int(t.beats).is_equal(2)
+	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
+	assert_float(t.gather_radius).is_equal(200.0)

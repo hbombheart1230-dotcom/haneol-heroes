@@ -19,7 +19,7 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	UiStyle.panel(cv, panel, UiStyle.LACQUER, UiStyle.GOLD)
 	var cx := panel.position.x
 	var w := panel.size.x
-	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
+	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 96, w - 24.0, 44),
 		UiStyle.GOLD if victory or side else Color(0.9, 0.3, 0.25), w)  # 곁 모드는 이김·짐이 없다: 금빛
 	UiStyle.gold_rule(cv, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
 	var stats := Loc.t("처치 %d   ·   %d:%02d") % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]

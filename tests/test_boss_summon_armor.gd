@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## 부르기 (HomeSummonCast → SkillFlow.cast_def summon, 메인 12-13 (a)): 같이 싸우는 영웅의 기술은 틀 우두머리 갑옷(×armor·check_armor) 없이
-## 제 몫으로 맞는다. 영웅 자신의 기술은 갑옷 그대로. 그로기 동안은 groggy_mult, 한 대가 커도 그로기 상한(groggy_cap) 안에서 일찍 끝난다.
+## 사임당 알에서 깬 벌레 (BranchRuleEgg, SkillContext.summon): 틀 우두머리 갑옷(×armor·check_armor) 없이 제 몫으로 문다 (26 그대로 — 12-24).
+## 함께 싸우기로 불려 온 영웅은 이 길을 쓰지 않는다 (test_ally_same_hits). 영웅 자신의 기술은 갑옷 그대로. 그로기 동안은 groggy_mult, 한 대가 커도 그로기 상한(groggy_cap) 안에서 일찍 끝난다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
@@ -65,6 +65,16 @@ func test_summon_hit_ignores_armor_hero_hit_keeps_it() -> void:
 	assert_float(float(hero) / summon).is_equal_approx(f.armor, 0.03)
 	assert_bool(b.has_meta(BossFrame.SUMMON)).is_false()  # 표시는 그 피해 동안만
 	assert_int(_lost(b, _ctx(false), 400)).is_equal(hero)  # 영웅 자신의 다음 타는 다시 갑옷
+
+
+## 진짜 알 길: 고른 사임당의 알에서 깬 벌레가 대장을 무는 피해가 26과 같다 (갑옷 없는 몫). 부르기를 고치다 바뀌면 여기서 걸린다.
+func test_hatched_critter_bites_bosses_without_armor_like_build_26() -> void:
+	var b := _boss()
+	var f := BossFrame.of(b)
+	var c := BranchRuleEgg.hatch_ctx(_ctx(false), CritterSkill.new())
+	c.skill = null  # 물기 피해만 (그림·짝 없이)
+	assert_bool(c.summon).is_true()
+	assert_int(_lost(b, c, 400)).is_equal(roundi(400 * BossFrame.guard(b, f)))
 
 
 func test_summon_projectile_marks_only_during_hit() -> void:

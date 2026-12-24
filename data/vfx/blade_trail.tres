@@ -190,6 +190,7 @@ heroes = {
 "step_fps": 12.0
 }
 },
+"life": 0.34,
 "slots": {
 "CHARGE": 0.7,
 "DASH": 0.45,

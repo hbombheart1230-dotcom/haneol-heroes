@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 주인 영웅 부르기 규칙 (HomeSummonRules)과 단추 (HomeSummonButton): 누가 주인인지, 횟수, 피해 배율, 누름.
+## 주인 영웅 부르기 규칙 (HomeSummonRules)과 단추 (HomeSummonButton): 누가 주인인지, 횟수, 누름. 피해는 고른 영웅과 같음 (test_ally_same_hits).
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 const STAGES := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433",
@@ -61,10 +61,12 @@ func test_each_home_hero_uses_its_full_charge_skill() -> void:
 	assert_float(HomeSummonData.get_default().charge).is_equal(1.0)
 
 
-## 충전은 시간으로 (사용자 2026-11-26 "시간에 따라 충전되는 형태로"): 판 시작 때 한 번 차 있고, 쓰면 recharge_time초에 다시 한 번,
+## 시계 규칙 (recharge_rule clock, 12-24까지의 값 — 지금 값은 test_summon_recharge_rule): 판 시작 때 한 번 차 있고, 쓰면 recharge_time초에 다시 한 번,
 ## 최대 한 번 보관. 우두머리 덤은 없다 (charges_boss 0).
 func test_charges_refill_by_time() -> void:
-	var r := HomeSummonRules.new()
+	var d := HomeSummonData.get_default().duplicate() as HomeSummonData
+	d.recharge_rule = &"clock"
+	var r := HomeSummonRules.new(d)
 	var hs := _heroes()
 	var t := r.data.recharge_time
 	assert_float(t).is_equal(60.0)
@@ -89,20 +91,6 @@ func test_own_stage_has_no_summon() -> void:
 	assert_int(r.charges).is_equal(0)
 	assert_bool(r.on_boss()).is_false()
 	assert_bool(r.use()).is_false()
-
-
-func test_damage_follows_the_boss_hp_scale() -> void:
-	var base := EnemyData.new()
-	base.max_hp = 1000
-	var big := EnemyData.new()
-	big.max_hp = 1900
-	assert_float(HomeSummonRules.boss_factor(big, base)).is_equal_approx(1.9, 0.0001)
-	assert_float(HomeSummonRules.boss_factor(null, base)).is_equal(1.0)
-	var r := HomeSummonRules.new()
-	var hs := _heroes()
-	r.begin(hs, _by_id(hs, "gwanggaeto"), &"hansan_1592")
-	assert_float(r.damage_scale(big, base, 1.0)).is_equal_approx(r.entry.damage_scale * 1.9, 0.0001)
-	assert_float(r.damage_scale(big, base, 1.5)).is_equal_approx(r.entry.damage_scale * 1.9 / 1.5, 0.0001)  # 성장은 빼고
 
 
 func test_screen_text_has_no_loanwords() -> void:
@@ -168,14 +156,31 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_bool(b.handle_touch(0, c, false)).is_true()
 	assert_int(got[0]).is_equal(1)
 	assert_int(b.rules.charges).is_equal(0)
-	assert_bool(b.handle_touch(0, c, true)).is_true()  # 다 써도 단추 위 누름은 먹는다 (영웅이 엉뚱하게 움직이지 않게)
-	b.handle_touch(0, c, false)
+	assert_bool(b.spent()).is_true()
+	assert_bool(b.handle_touch(0, c, true)).is_false()  # 다 쓴 흐린 단추는 누름을 안 먹는다 (아군 지원 단추와 같게)
 	assert_int(got[0]).is_equal(1)
 	assert_object(b.ally).is_not_null()  # 같이 싸우는 주인 영웅 (AllyHero)
 	assert_bool(b.ally.body.is_invulnerable()).is_true()  # 불려 온 영웅은 맞지 않는다
 	assert_object(b.ally.body.walk_area).is_equal(b.main.player.walk_area)  # 걸을 수 있는 곳 (#216) 그대로
-	b.rules.tick(b.data.recharge_time + 0.1)  # 시간이 지나면 다시 찬다
+	b.rules.tick(b.data.recharge_time + 0.1)  # 시간으로는 안 찬다
+	assert_int(b.rules.charges).is_equal(0)
+	b.on_boss()  # 대장이 나타나면 다시 찬다. 알림은 아군 지원 단추와 같은 때·같은 줄
 	assert_int(b.rules.charges).is_equal(1)
+	assert_float(b._refill_wait).is_equal(AllyCallData.get_default().refill_delay)
+	b._tick_refill(AllyCallData.get_default().refill_delay + 0.1)
+	assert_bool(b.spent()).is_true()  # 부른 영웅이 아직 싸우는 중: 찼어도 흐리게, 알림은 물러간 뒤
+	assert_bool(b.saying_refill()).is_false()
+	b.ally.body.free()
+	b.ally.free()
+	b._tick_refill(0.1)
+	assert_bool(b.saying_refill()).is_true()
+	assert_bool(b.spent()).is_false()
+	assert_float(b._flash).is_greater(0.0)
+	Loc.apply("en")  # 영어에서도 두 단추의 같은 줄이 두 번 뜨지 않게
+	b._say_hint(AllyCallData.get_default().refill_text)
+	assert_str(b.hint).is_equal("Your allies are ready again")
+	assert_bool(b.saying_refill()).is_true()
+	Loc.apply("ko")
 
 
 func test_button_hidden_on_own_stage_and_during_tutorial_or_pick() -> void:
@@ -235,42 +240,6 @@ func test_drag_from_the_button_moves_and_holding_does_not_summon() -> void:
 	assert_int(b.rules.charges).is_equal(0)
 
 
-## 피해 배율은 겨눈 적의 체력 배율 (독립 검토 ②): 최종 우두머리·중간 우두머리 배율이 달라도, 졸병이면 1.
-func test_summon_scale_follows_the_targeted_enemy() -> void:
-	var base := EnemyData.new()
-	base.max_hp = 1000
-	base.is_boss = true
-	var hero := HeroData.new()
-	hero.boss_hp_mult = 1.5
-	var scaled := BossHpScale.for_hero(base, hero)
-	assert_float(HomeSummonRules.hp_factor(scaled)).is_equal_approx(1.5, 0.001)
-	var curve := load("res://data/difficulty/curve.tres") as DifficultyCurve
-	var tiered := curve.scaled(scaled, 1)
-	assert_float(HomeSummonRules.hp_factor(tiered)).is_equal_approx(1.5 * curve.hp(1), 0.01)  # 배율 전 체력은 원본 그대로
-	var trash := EnemyData.new()
-	trash.max_hp = 26
-	assert_float(HomeSummonRules.hp_factor(trash)).is_equal(1.0)
-	assert_float(HomeSummonRules.hp_factor(null)).is_equal(1.0)
-	var r := HomeSummonRules.new()
-	r.begin(_heroes(), _by_id(_heroes(), "sejong"), &"hansan_1592")
-	assert_float(r.damage_scale_for(scaled, 1.0)).is_equal_approx(r.entry.damage_scale * 1.5, 0.001)
-
-
-## 부르기 기술은 늘 최종 강화 모습 (사용자 "기술 최종 단계만 붙여서"): 모습 단계 6 + 대표 큰 변형 (판정 성장 배율은 쓰는 길 SkillFlow가).
-func test_summon_skill_is_the_final_stage() -> void:
-	var hs := _heroes()
-	for owner: String in STAGES:
-		var me := "sejong" if owner != "sejong" else "yi_sun_sin"
-		var r := HomeSummonRules.new()
-		r.begin(hs, _by_id(hs, me), StringName(STAGES[owner]))
-		var d := r.skill()
-		assert_int(d.vfx_level).is_equal(r.entry.final_level)
-		if r.entry.major_property != &"":
-			assert_float(float(d.get(r.entry.major_property))).is_greater(float(r.base_skill().get(r.entry.major_property)))
-		assert_object(r.base_skill()).is_not_same(d)  # 주인 영웅 원본 데이터는 그대로
-		assert_int(r.base_skill().vfx_level).is_equal(0)
-
-
 ## 전투 화면 도장에는 붉은 인주를 쓰지 않는다 (붉은색은 적 위험 전용).
 func test_battle_seals_are_ink_not_red() -> void:
 	assert_float(UiStyle.SEAL_INK.r).is_less(0.2)
@@ -280,19 +249,18 @@ func test_battle_seals_are_ink_not_red() -> void:
 			assert_bool(src.contains(red)).override_failure_message("%s에 붉은색: %s" % [path, red]).is_false()
 
 
-## 부르기 기술 = 그 영웅이 지금 쓰는 기술 (사용자 12-10 '불려 온 영웅이 옛날 판'): 따로 둔 예전 기술(skill_override)·
-## 예전 값(props) 없이, 최종 단계·대표 변형만 다르다.
+## 부르기 기술 = 그 영웅이 쥔 기술 바로 그것 (12-10 '불려 온 영웅이 옛날 판', 12-24 '실제 쓰는 영웅 그대로'): 사본도, 부르기만의 칸도 없다.
 func test_summon_skill_is_the_heros_current_skill() -> void:
-	var d := HomeSummonData.get_default()
-	for e: HomeSummonEntry in d.entries:
-		assert_object(e.skill_override).override_failure_message(String(e.hero_id)).is_null()
-		assert_bool(e.props.is_empty()).override_failure_message(String(e.hero_id)).is_true()
-		var hero := load("res://data/heroes/%s.tres" % e.hero_id) as HeroData
-		var own := hero.kit.charge
-		var c := e.final_def(own)
-		assert_str(c.get_script().resource_path).is_equal(own.get_script().resource_path)
-		for p in own.get_property_list():
-			var n := String(p["name"])
-			if not (int(p["usage"]) & PROPERTY_USAGE_STORAGE) or n in ["vfx_level", String(e.major_property), "resource_path", "resource_name"]:
-				continue
-			assert_that(c.get(n)).override_failure_message("%s.%s" % [e.hero_id, n]).is_equal(own.get(n))
+	var hs := _heroes()
+	for owner: String in STAGES:
+		var r := HomeSummonRules.new()
+		r.begin(hs, _by_id(hs, "sejong" if owner != "sejong" else "yi_sun_sin"), StringName(STAGES[owner]))
+		assert_object(r.skill()).override_failure_message(owner).is_same(_by_id(hs, owner).kit.charge)
+	var own: Array = []
+	for p in HomeSummonEntry.new().get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			own.append(String(p["name"]))
+	assert_array(own).contains_exactly_in_any_order(["hero_id", "slot"])
+	for p in HomeSummonData.new().get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			assert_bool(String(p["name"]).contains("scale") or String(p["name"]).contains("damage") or String(p["name"]).contains("share")).override_failure_message("부르기만의 피해 값: %s" % p["name"]).is_false()

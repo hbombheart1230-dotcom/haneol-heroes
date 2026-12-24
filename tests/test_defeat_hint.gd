@@ -6,7 +6,7 @@ func test_lines_only_when_offered_and_never_used() -> void:
 	var l := DefeatHint.summon_lines(true, false, "순신")
 	assert_int(l.size()).is_equal(2)
 	assert_str(l[0]).is_equal("이번엔 순신을 부르지 못했습니다")  # 받침 있음 → 을
-	assert_str(l[1]).contains("초상")
+	assert_str(l[1]).contains("둥근 단추")  # 다시 차는 규칙이 바뀌어 "충전" 말을 뺌 (12-24)
 	assert_int(DefeatHint.summon_lines(true, true, "순신").size()).is_equal(0)  # 불렀으면 없음
 	assert_int(DefeatHint.summon_lines(false, false, "순신").size()).is_equal(0)  # 원정이 아니면 없음
 	assert_int(DefeatHint.summon_lines(true, false, "").size()).is_equal(0)  # 이름을 모르면 없음

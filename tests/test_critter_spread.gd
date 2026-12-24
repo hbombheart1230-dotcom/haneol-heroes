@@ -8,6 +8,10 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HEAVY := preload("res://data/enemies/heavy.tres")
 
 
+func before_test() -> void:
+	SynergyState.active.clear()  # 앞 시험의 갈래 규칙이 남아 있으면 벌레가 한 적에 몰린다 (CritterPile)
+
+
 func _hero() -> HeroData:
 	return ResourceLoader.load(HERO_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
 

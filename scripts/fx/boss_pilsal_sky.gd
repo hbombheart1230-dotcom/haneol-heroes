@@ -121,9 +121,37 @@ func _draw() -> void:
 	draw_set_transform_matrix(global_transform.affine_inverse() * get_viewport().get_canvas_transform().affine_inverse())
 	var vp := get_viewport_rect().size
 	draw_texture_rect(data.sky_art, Rect2(-vp * 0.15, vp * 1.3), false, Color(data.sky_color, sky_a))
-	if data.edge_a > 0.0:  # 둘레는 더 어둡게 (같은 그림 네 번, 바닥 층이라 적·영웅은 안 덮는다)
-		var ec := Color(data.sky_color, minf(sky_a / maxf(data.sky_max, 0.001) * data.edge_fast, 1.0) * data.edge_a)  # 둘레가 하늘보다 먼저 찬다 (시작부터 읽히게)
-		var w := vp * data.edge_share
-		# 위·아래는 온 너비, 옆은 그 사이만: 모서리에서 두 겹이 겹쳐 네모로 끊겨 보이지 않게
-		for r: Rect2 in [Rect2(-w.x, -w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, vp.y - w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, w.y, w.x * 2.0, vp.y - w.y * 2.0), Rect2(vp.x - w.x, w.y, w.x * 2.0, vp.y - w.y * 2.0)]:
-			draw_texture_rect(data.sky_art, r, false, ec)
+	if data.edge_a > 0.0:  # 둘레는 더 어둡게 (바닥 층이라 적·영웅은 안 덮는다). 하늘보다 먼저 찬다 (시작부터 읽히게)
+		var ec := Color(data.sky_color, minf(sky_a / maxf(data.sky_max, 0.001) * data.edge_fast, 1.0) * data.edge_a)
+		draw_texture_rect(rim(data.edge_share), Rect2(-vp * BLEED, vp * (1.0 + BLEED * 2.0)), false, ec)
+
+
+## 화면 밖으로 넘치는 몫: 흔들림·당김이 한 틀 늦어도 끝이 안 드러나게.
+const BLEED := 0.08
+const RIM_PX := 48
+## 부드러운 띠의 폭 = edge_share × 이 배: 예전 띠(끝에서 뚝 끊기던 붓 그림, 평균 진하기 0.75)와 어두움의 양이 같게.
+const REACH := 1.5
+
+static var _rim: ImageTexture
+static var _rim_share := -1.0
+
+
+## 화면 자리 (0~1, 밖은 음수·1 넘음) → 둘레 진하기 (순수): 끝에서 1, 안쪽으로 이음매 없이 0. 두 옆이 만나는 모서리도 겹쳐 끊기지 않는다.
+static func rim_at(uv: Vector2, share: float) -> float:
+	var reach := maxf(share * REACH, 0.001)
+	var x := 1.0 - smoothstep(0.0, reach, minf(uv.x, 1.0 - uv.x))
+	var y := 1.0 - smoothstep(0.0, reach, minf(uv.y, 1.0 - uv.y))
+	return 1.0 - (1.0 - x) * (1.0 - y)
+
+
+## 둘레 그림 한 장 (처음 한 번 만든다). 12-24: 붓 씻김 그림 네 장을 두르면 그림의 안쪽 끝이 곧은 선이라 화면에 네모난 테가 섰다.
+static func rim(share: float) -> ImageTexture:
+	if _rim == null or not is_equal_approx(_rim_share, share):
+		var img := Image.create(RIM_PX, RIM_PX, false, Image.FORMAT_RGBA8)
+		for y in RIM_PX:
+			for x in RIM_PX:
+				var uv := Vector2((x + 0.5) / RIM_PX, (y + 0.5) / RIM_PX) * (1.0 + BLEED * 2.0) - Vector2(BLEED, BLEED)
+				img.set_pixel(x, y, Color(1, 1, 1, rim_at(uv, share)))
+		_rim = ImageTexture.create_from_image(img)
+		_rim_share = share
+	return _rim

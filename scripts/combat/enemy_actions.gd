@@ -97,6 +97,8 @@ static func on_windup(e: Enemy) -> void:
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if PilsalResult.took(e):  # 필살 마지막 타: 날아감까지 한 곳에서 (12-24)
+		return
 	if d.debuff:  # 대장 디버프 (쇠사슬 끌기 등): 한 번에 하나만
 		BossDebuff.land(e, d, p)
 		return

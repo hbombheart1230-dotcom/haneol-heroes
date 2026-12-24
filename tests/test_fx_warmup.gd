@@ -221,9 +221,9 @@ func test_summoned_hero_joins_the_warmup() -> void:
 func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var soda: Array = FxWarmup.collect([_stage("tsushima_1419")])["flow"]
 	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER, FlowPieceFx.SHADER])  # 쓸기와 불길 바닥
-	assert_array(soda).not_contains([FlowBurstFx.SHADER])  # 항아리는 그림 조각만 (12-23)
+	assert_array(soda).contains([FlowBurstFx.SHADER])  # 착지 흙먼지 (12-24)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
-	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).is_empty()
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly([FlowFlames.SHADER])  # 필살에 맞은 영웅을 휩싸는 것만 (모든 대장)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.flow = soda

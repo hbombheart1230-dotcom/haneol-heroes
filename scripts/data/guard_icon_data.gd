@@ -14,6 +14,8 @@ const PATH := "res://data/feel/guard_icon.tres"
 @export var hud_frac: float = 0.13
 ## 머리 옆으로 옮길 때 몸 그림 반 너비 = 몸 반지름 × 그림 배율 × 이 값.
 @export var hud_side_k: float = 1.3
+## 거인: 머리뼈 끝에서 이만큼 (방패 크기의 몫) 위 — 투구 뿔을 넘게.
+@export var bone_lift: float = 2.7
 ## 그림 칸 높이 중 머리까지 쓰는 몫 (구운 칸 위쪽 빈 둘레를 깎음).
 @export var head_trim: float = 0.9
 @export var alpha: float = 0.95

@@ -126,3 +126,43 @@ func test_melee_and_ranged_interval_lines() -> void:
 			assert_array(names).override_failure_message(pair[0]).contains_exactly(["평타 간격"])
 		for l in lines:
 			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다
+
+
+const EN_SCREENS := [Vector2(720, 1680), Vector2(720, 1280), Vector2(1229, 1280)]  # 커버 · 폰 · 안쪽
+
+
+## 영어: 모든 영웅·모든 패(처음·큰 변형)·모든 단계에서 패가 실제로 그리는 설명 줄과 미리 보기 줄이 잘리지 않는다.
+## 그리는 줄 수(UpgradeCardLayout.rows)를 줄 수 제한 없이 나눈 줄 수와 맞대어 본다 (번역한 뒤 나눔: 그리기와 같은 순서).
+func test_english_descriptions_are_never_cut() -> void:
+	Loc.apply(Loc.EN)
+	var cut := PackedStringArray()
+	var bad := PackedStringArray()
+	for h in HEROES:
+		var b := _build(h)
+		var lists: Array = [[b.hero.upgrade_pool.upgrades, false], [b.hero.major_pool.upgrades, true]]
+		for entry in lists:
+			for u: UpgradeDef in entry[0]:
+				for have in maxi(u.max_stacks, 1):
+					for vp in EN_SCREENS:
+						var c := _cards(b, vp)
+						var pick: Array[UpgradeDef] = [u, u, u]
+						c.open(pick, entry[1], {u.id: have} if have > 0 else {})
+						var w := c.card_rect(0).size.x
+						var tag := "%s %s 단계%d %s" % [h, u.id, have, vp]
+						# 값 줄이 있으면 설명은 안 그려지지만(실제 판), 값이 비는 때(0에서 켜지는 패 등)와 촬영(판 없음)엔 보이므로 늘 잰다.
+						var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 99)
+						if full.size() > UpgradeCardLayout.desc_lines():
+							cut.append("%s 설명 %d줄 (허용 %d): %s" % [tag, full.size(), UpgradeCardLayout.desc_lines(), Loc.t(u.description).replace("\n", " ")])
+						var too_many := 0  # 미리 보기 한 줄이 허용 줄 수보다 길면 잘린다
+						for hint in c.hints_of(u):
+							too_many = maxi(too_many, UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 99).size())
+						if too_many > UpgradeCardLayout.hint_lines():
+							cut.append("%s 미리 보기 %d줄 (허용 %d): %s" % [tag, too_many, UpgradeCardLayout.hint_lines(), " | ".join(c.hints_of(u))])
+						bad.append_array(_problems(c, "en " + tag))
+						for i in 3:  # 패가 길어져도 화면 안에
+							var cr := c.card_rect(i)
+							if cr.position.y < 0.0 or cr.end.y > vp.y:
+								bad.append("%s 패 %d 화면 밖 %s" % [tag, i, cr])
+	Loc.apply(Loc.KO)
+	assert_array(Array(cut)).override_failure_message("영어 글이 잘림:\n" + "\n".join(cut)).is_empty()
+	assert_array(Array(bad)).is_empty()

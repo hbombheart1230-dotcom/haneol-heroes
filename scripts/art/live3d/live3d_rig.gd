@@ -15,6 +15,7 @@ var tree: AnimationTree
 var _yaw: float = 0.0
 var _body: String = ""
 var _upper: String = ""
+var _blends: Dictionary = {}  # 동작마다 섞어 드는 초 (clip "blend", 없으면 data.blend_time)
 var _upper_w: float = 0.0
 ## 마지막 요청 (테스트·확인용): 몸 재생 속도, 마지막 seek 시각(-1 = 없음).
 var _speed: float = 1.0
@@ -69,6 +70,9 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 	if ap:
 		ap.active = false
 	tree = TreeBuilder.build(model, d, lib)
+	for c in d.clips:
+		if c.has("blend"):
+			_blends[String(c["key"])] = float(c["blend"])
 	play_body("idle", true, 0.0, 1.0)
 
 
@@ -267,7 +271,7 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 		anim = "idle"
 	if anim != _body or restart:
 		# 멈춘 채(speed 0) 바꾸면 섞기 시간도 멈춰 앞 동작에 갇힌다 → 그때는 바로 바꾼다
-		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = data.blend_time if speed > 0.0 else 0.0
+		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = float(_blends.get(anim, data.blend_time)) if speed > 0.0 else 0.0
 		tree.set("parameters/body/transition_request", anim)
 		_body = anim
 		seek = maxf(seek, 0.0)  # 입력을 되돌리지 않으므로 시작 시각을 늘 준다
@@ -279,10 +283,10 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 
 
 ## 윗몸 겹치기: on이면 윗몸 뼈만 anim을 따른다 (달리며 공격). 무게는 upper_blend_time에 걸쳐 바뀐다.
-func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float) -> void:
+func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float, from: float = 0.0) -> void:
 	if on and has_anim(anim) and (anim != _upper or restart):
 		tree.set("parameters/upper/transition_request", anim)
-		tree.set(TreeBuilder.seek_param("upper", anim), 0.0)
+		tree.set(TreeBuilder.seek_param("upper", anim), from)
 		_upper = anim
 	var step := delta / maxf(data.upper_blend_time, 0.001)
 	_upper_w = move_toward(_upper_w, 1.0 if on else 0.0, step)
