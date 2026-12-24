@@ -187,13 +187,13 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.4
+value = 1.25
 
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")
 id = &"ink_dmg"
 title = "발묵 · 넓은 먹"
-description = "번짐 폭 +40%"
+description = "번짐 폭 +25%"
 style_tag = "범위"
 style_tag = "범위"
 icon = ExtResource("icon_ink_dmg")
@@ -208,13 +208,13 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_radius"
 op = 1
-value = 1.35
+value = 1.2
 
 [sub_resource type="Resource" id="Up_canvas_wide"]
 script = ExtResource("2_up")
 id = &"canvas_wide"
 title = "화폭 · 넓은 화폭"
-description = "최대 반경 +35%"
+description = "최대 반경 +20%"
 style_tag = "범위"
 style_tag = "범위"
 icon = ExtResource("icon_canvas_wide")
