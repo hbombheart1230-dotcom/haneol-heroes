@@ -11,6 +11,7 @@ extends RefCounted
 static var on_stack: Callable
 static var on_launch: Callable
 static var on_slam: Callable
+const BOOST := &"pile_boost"
 
 
 ## 이 영웅의 풀벌레 중 en에 붙어 있는(닿는 거리) 것들.
@@ -68,7 +69,14 @@ static func rule() -> BranchRuleEgg:
 ## 붙은 벌레의 물기 배율: 모으는 쪽이라 (매화 없이는 지금보다 세지면 안 됨) 센 적에게는 약하다. 규칙 없으면 1.
 static func bite_k(t: Enemy) -> float:
 	var r := rule()
-	return r.focus_bite_k if r != null and r.focus and rank(t) >= 2 else 1.0
+	if r == null or not r.focus or rank(t) < 2:
+		return 1.0
+	return r.boost_bite_k if t.has_meta(BOOST) else r.focus_bite_k
+
+
+## 한 방 상한 (순수, 시험용): 그 적의 실제 최대 체력 × 대장 cap_boss / 그 밖 cap_mid.
+static func cap_of(r: BranchRuleEgg, max_hp: int, boss: bool) -> int:
+	return maxi(roundi(float(max_hp) * (r.cap_boss if boss else r.cap_mid)), 1)
 
 
 ## 한 방 피해 (순수, 시험용): 모은 수(상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0.
@@ -95,6 +103,8 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	var dmg := slam_damage(r, pile.size(), per)
 	if dmg <= 0:
 		return 0
+	var cap := cap_of(r, en.health.max, rank(en) >= 3)
+	dmg = mini(dmg, cap)
 	var from: Array = []
 	var n := mini(pile.size(), r.pile_cap)
 	for i in n:
@@ -107,10 +117,15 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
 		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
 	ctx.hit(en, dmg)
+	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로
+		en.set_meta(BOOST, true)
+		TickDelay.after(ctx.player, r.boost_time, func() -> void:
+			if is_instance_valid(en):
+				en.remove_meta(BOOST))
 	if r.second_beats > 0 and beats >= r.second_beats:  # 거듭 꽃잎: 큰 나비 한 번 더 (절반)
-		var again := maxi(roundi(dmg * r.second_share), 1)
+		var again := mini(maxi(roundi(dmg * r.second_share), 1), cap - dmg)  # 합쳐 상한 안
 		TickDelay.after(ctx.player, r.second_delay, func() -> void:
-			if is_instance_valid(en) and en.health.is_alive():
+			if again > 0 and is_instance_valid(en) and en.health.is_alive():
 				if on_slam.is_valid():
 					on_slam.call(ctx, en, n, again)
 				else:

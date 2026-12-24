@@ -46,3 +46,10 @@ func test_second_butterfly_needs_extra_petals() -> void:  # 거듭 꽃잎(매화
 	assert_int(r.second_beats).is_greater(5)
 	assert_float(r.second_share).is_less(1.0)
 	assert_int(r.pile_need).is_greater_equal(8)  # 귀하게: 12~15초에 한 번쯤
+
+
+func test_slam_is_capped_by_the_real_max_hp() -> void:  # 첫·둘째 나비 합쳐 대장 12%·중장 30%
+	var r := _rule()
+	assert_int(CritterPile.cap_of(r, 1000, true)).is_equal(120)
+	assert_int(CritterPile.cap_of(r, 1000, false)).is_equal(300)
+	assert_float(r.boost_bite_k).is_greater(r.focus_bite_k)
