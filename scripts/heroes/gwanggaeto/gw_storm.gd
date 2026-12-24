@@ -82,7 +82,7 @@ func _ready() -> void:
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
-	_runs = _layer(_over, &"run", BOLT, 3, hot)
+	_runs = _layer(_over, &"run", BOLT, 9, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
@@ -153,8 +153,18 @@ func path_open(a: Vector2, b: Vector2, width: float) -> void:
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 넓은 길은 벼락도 굵다 (1.25배까지: 더 굵으면 빛 덩어리로 적과 영웅을 덮는다).
+## 그보다 넓어진 몫(넓은 벼락 패)은 같은 벼락이 양옆으로 한 줄씩 더 달려 채운다: 판정이 넓어진 만큼 벌어진다 (패 v4).
 func path_run(a: Vector2, b: Vector2, width: float = 110.0) -> void:
 	_runs.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0) + VfxRng.f() * 0.99, 0.5)
+	for off in run_lanes(width):
+		var side := (b - a).normalized().orthogonal() * off
+		_runs.put(_along(a + side, b + side), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.5)
+
+
+## 넓은 길에 더 달리는 옆 줄 자리 (순수, 시험): 판정 폭 140부터, 가운데에서 px.
+static func run_lanes(width: float) -> PackedFloat32Array:
+	var off := (width - 110.0) * 0.36
+	return PackedFloat32Array([-off, off]) if width >= 140.0 else PackedFloat32Array()
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
