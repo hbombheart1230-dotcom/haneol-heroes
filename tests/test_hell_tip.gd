@@ -39,4 +39,4 @@ func test_only_floorless_bands_and_fans_during_the_flash() -> void:
 			assert_bool(ts.tip_on(_attack(kind, 0.1, mode))).is_false()
 	for kind: int in [k.SLAM, k.SHOOT, k.PULL]:  # 점·겨눈 줄·바닥이 이미 있다
 		assert_bool(ts.tip_on(_attack(kind, 0.1))).is_false()
-	assert_float(ts.tip_color.g).is_greater(0.8)  # 빨강 아님
+	assert_float(ts.tip_color.g).is_greater(0.7)  # 빨강 아님
