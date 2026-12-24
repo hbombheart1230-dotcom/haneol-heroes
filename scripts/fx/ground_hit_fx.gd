@@ -38,8 +38,22 @@ var _aux := PackedFloat32Array()  # 한 번: 들썩 px (눕힘) 또는 -1 (세�
 func _init(data: GroundHitData = null) -> void:
 	_d = data if data else GroundHitData.get_default()
 	_n = maxi(_d.cap, 1)
-	for a: Variant in [_tex, _mode, _pos, _vel, _h, _vh, _hits, _size, _rot, _spin, _t, _life, _color, _g, _bounce, _aux]:
-		a.resize(_n)
+	_tex.resize(_n)
+	_mode.resize(_n)
+	_pos.resize(_n)
+	_vel.resize(_n)
+	_h.resize(_n)
+	_vh.resize(_n)
+	_hits.resize(_n)
+	_size.resize(_n)
+	_rot.resize(_n)
+	_spin.resize(_n)
+	_t.resize(_n)
+	_life.resize(_n)
+	_color.resize(_n)
+	_g.resize(_n)
+	_bounce.resize(_n)
+	_aux.resize(_n)
 	_t.fill(-1.0)
 
 
