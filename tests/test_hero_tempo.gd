@@ -72,3 +72,9 @@ func test_yi_third_hop_lands_on_the_hit() -> void:
 func test_only_sejong_walks_through_casts() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
 		assert_bool(_live(id).walk_casts).override_failure_message(id).is_equal(id == "sejong")
+
+
+## 순신 3D 칸은 넓어도 몸 크기(1m당 px)는 다른 때와 같다.
+func test_yi_wide_view_keeps_body_size() -> void:
+	var d := _live("yi_sun_sin")
+	assert_float(d.frame / d.ortho_size).is_equal_approx(256.0 / 2.0, 0.001)
