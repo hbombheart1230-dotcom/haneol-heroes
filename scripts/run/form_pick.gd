@@ -61,12 +61,12 @@ static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictiona
 	if not slots.is_empty():
 		var slot := busiest(slots, lock_pool, stacks, rng)
 		for u in pool.upgrades:
-			if u and u.form_of == slot and not shut(lock_pool, u, stacks) and (not CardFree.on or int(stacks.get(u.id, 0)) <= 0):
+			if u and u.weight > 0.0 and u.form_of == slot and not shut(lock_pool, u, stacks) and (not CardFree.on or int(stacks.get(u.id, 0)) <= 0):
 				out.insert(rng.randi_range(0, out.size()), u)  # 형 순서도 굴린다 (늘 예전 형이 왼쪽이지 않게, 첫 장 고르는 시뮬도 둘 다)
 	for u in pool.upgrades:  # 형이 아닌 큰 변형 (있으면)
 		if out.size() >= count:
 			break
-		if u and u.form_of == &"" and int(stacks.get(u.id, 0)) < u.max_stacks and not shut(lock_pool, u, stacks):
+		if u and u.weight > 0.0 and u.form_of == &"" and int(stacks.get(u.id, 0)) < u.max_stacks and not shut(lock_pool, u, stacks):
 			out.append(u)
 	return out
 
