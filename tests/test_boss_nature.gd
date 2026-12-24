@@ -218,14 +218,15 @@ func test_element_ramps_rows_and_colours() -> void:
 			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()
 
 
-## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획은 판정 원 안 (끝 귀퉁이만 10% 안), 침은 그대로.
+## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획의 바깥·안쪽 끝은 판정 원 안 (양 끝 귀퉁이만 10% 안).
 func test_oidang_paw_is_one_mud_stroke() -> void:
-	var hits := _fx("oidang").hits
-	assert_object(hits.get("앞발 후려치기")).is_instanceof(FlowRibbonData)
-	var fx: FlowRibbonFx = FlowRibbonFx.cone(get_tree().root, hits["앞발 후려치기"], Vector2.ZERO, Vector2.DOWN,
-		130.0 * BossElementFx.SWIPE_OUT, BossElementFx.SWIPE_DEG, 1.0)
-	var mid := Vector2.RIGHT * 130.0 * BossElementFx.SWIPE_BACK  # 판정 원 가운데 (겨눈 쪽 = 제 x축)
+	var look := _fx("oidang").hits.get("앞발 후려치기") as ElementStrokeData
+	assert_object(look).is_not_null()
+	assert_int(look.strokes_by_tier[0]).is_equal(1)
+	assert_int(look.dust_by_tier[0]).is_equal(0)
+	var r := 130.0
+	var mid := Vector2.RIGHT * r * BossElementFx.SWIPE_BACK  # 판정 원 가운데 (겨눈 쪽 = x축)
 	for i in 21:
-		for v: float in [0.0, 1.0]:
-			assert_float(fx.at(i / 20.0, v).distance_to(mid)).is_less_equal(130.0 * 1.1)
-	fx.free()
+		var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEG))
+		for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - look.width_px]:
+			assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.1)

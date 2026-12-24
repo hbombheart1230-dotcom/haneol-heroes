@@ -8,8 +8,8 @@
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 crown = true
-fingers = 10.0
-crumble = 0.2
+fingers = 14.0
+crumble = 0.5
 fly = 0.48
 trail = 0.13
 thick = 0.09
