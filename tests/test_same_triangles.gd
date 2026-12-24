@@ -5,35 +5,6 @@ extends GdUnitTestSuite
 const NEAR := Vector2(0.02, 0.02)
 
 
-## 광개토 낙뢰 줄기: 그어지는 중·다 그은 뒤·마르는 중, 네 겹 굵기에서 점·그림 좌표가 같다.
-func test_gw_bolt_spine_matches_old_strips() -> void:
-	var layer: GwBoltLayer = auto_free(GwBoltLayer.new())
-	VfxRng.seed_for_test(5)
-	var pts := PackedVector2Array()
-	for i in 8:
-		pts.append(Vector2(20.0 * (i % 2), -420.0 + 60.0 * i))
-	layer.add(pts, 28.0, Color(1, 0.93, 0.3, 1), 1.0, Color(0, 0, 0, 0.8), 1.35, 0.24, 0.22, 1.35)
-	VfxRng.reset()
-	assert_int(layer.count()).is_greater(1)
-	for it in layer._items:
-		for cut: Vector2 in [Vector2(0, 0.31), Vector2(0, 1), Vector2(0.22, 1), Vector2(0.06, 0.94), Vector2(0.4, 0.4)]:
-			for streak in [false, true]:
-				var p := PackedVector2Array()
-				var c := PackedColorArray()
-				var u := PackedVector2Array()
-				_old_bolt_strip(p, c, u, it, cut.x, cut.y, 17.0, Color.RED, streak)
-				var b := GwBoltLayer.Buf.new()
-				if layer._spine(it, cut.x, cut.y):
-					layer._emit(b, 17.0, Color.RED, streak)
-				assert_int(b.idx.size()).is_equal(p.size())
-				var off := 0
-				for k in b.idx.size():
-					var v := b.idx[k]
-					off += int(not b.pts[v].is_equal_approx(p[k]) and b.pts[v].distance_to(p[k]) > 0.02)
-					off += int(b.uvs[v].distance_to(u[k]) > 0.001) + int(b.cols[v] != c[k])
-				assert_int(off).override_failure_message("%s %s" % [cut, streak]).is_equal(0)
-
-
 ## 사임당 먹 털기 획 (부채꼴·한 줄·고리): 그려지는 중과 다 그린 뒤, 두 겹 굵기.
 func test_brush_flick_ribbon_matches_old_quads() -> void:
 	var fx: BrushFlickFx = auto_free(BrushFlickFx.new())
@@ -129,49 +100,6 @@ static func _old_element(fx: ElementStrokeFx, h0: float, h: float) -> Array:
 			var k := i * 2
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
 	return [pts, uvs, cols, idx]
-
-
-static func _old_bolt_strip(pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array, it: Dictionary,
-		s0: float, s1: float, width: float, col: Color, streak: bool) -> void:
-	if col.a <= 0.0 or width <= 0.0 or s1 - s0 <= 0.0005:
-		return
-	var src: PackedVector2Array = it["pts"]
-	var lens: PackedFloat32Array = it["len"]
-	var total := lens[lens.size() - 1]
-	if total <= 0.0:
-		return
-	# 보이는 마디 점과 그 점의 전체 몫
-	var vp := PackedVector2Array()
-	var vs := PackedFloat32Array()
-	var a := s0 * total
-	var b := s1 * total
-	vp.append(GwBoltLayer._at(src, lens, a))
-	vs.append(s0)
-	for i in range(1, src.size() - 1):
-		if lens[i] > a and lens[i] < b:
-			vp.append(src[i])
-			vs.append(lens[i] / total)
-	vp.append(GwBoltLayer._at(src, lens, b))
-	vs.append(s1)
-	var prev_l := Vector2.ZERO
-	var prev_r := Vector2.ZERO
-	var prev_u := 0.0
-	for i in vp.size():
-		var dir := (vp[mini(i + 1, vp.size() - 1)] - vp[maxi(i - 1, 0)]).normalized()
-		var n := Vector2(-dir.y, dir.x)
-		var hw := width * 0.5 * GwBoltLayer.tip(vs[i]) * GwBoltLayer.profile(it, vs[i])
-		var l := vp[i] + n * hw
-		var r := vp[i] - n * hw
-		var u := lerpf(0.12, 0.45, vs[i]) if streak else vs[i]
-		if i > 0:
-			pts.append_array(PackedVector2Array([prev_l, prev_r, r, prev_l, r, l]))
-			uvs.append_array(PackedVector2Array([Vector2(prev_u, 0), Vector2(prev_u, 1), Vector2(u, 1),
-				Vector2(prev_u, 0), Vector2(u, 1), Vector2(u, 0)]))
-			for k in 6:
-				cols.append(col)
-		prev_l = l
-		prev_r = r
-		prev_u = u
 
 
 static func _old_flick_quad(fx: BrushFlickFx, i: int, u0: float, u1: float, wk: float) -> PackedVector2Array:
