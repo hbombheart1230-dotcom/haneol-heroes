@@ -6,7 +6,7 @@ extends RefCounted
 const UP := &"plant_up"  ## 아직 떠 있는 높이 (px, EnemyArt가 읽음)
 const HEIGHT := 64.0
 const TIME := 0.06
-const WIDE := 1.7  ## 튀는 넓이 = 세운 것의 몸 반지름 × 이 값
+const WIDE := 2.4  ## 튀는 넓이 = 세운 것의 몸 반지름 × 이 값
 
 
 ## 하나 세웠다 (EnemyActions.plant).
