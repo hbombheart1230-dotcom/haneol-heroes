@@ -88,6 +88,9 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			var want := 110.0 if hand == "near" else 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else d.radius * 0.7 if d.debuff and d.kind == EnemyAttackData.Kind.CONE else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
 			var off := p.global_position - e.global_position
 			p.set_move_input(off.normalized() * signf(want - off.length()) if absf(off.length() - want) > 24.0 else Vector2.ZERO)
+			if hand == "mute" and a.state == EnemyAttack.State.READY and off.length() < want - 40.0:  # 대장이 먼저 붙어 버리면 (와키) 거는 거리로 되돌린다
+				p.global_position = e.global_position + (off.normalized() if off.length() > 1.0 else Vector2.DOWN) * want
+				off = p.global_position - e.global_position
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and not e.is_stunned() and (absf(off.length() - want) < 60.0 or (f > 200 and off.length() > d.min_range and off.length() < d.trigger_range)):
 				a.last_kind = -1
 				AttackSwap.to(a, d)
