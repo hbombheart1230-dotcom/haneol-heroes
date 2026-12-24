@@ -12,6 +12,9 @@ const AXES := {
 	"hesitate": [0.8, 2.5, -0.5, 0.0, 1.0],    # 모를 때 헤매는 초 [짐작]
 }
 const PRIOR := 2
+## HH_BOT_MEM=<수>: 어려움·지옥에 올 때 '몸에 밴' 횟수 (기억 셈만, 안내 정책의 '처음인가'는 PRIOR 그대로 = 이 기기에서 이미 봤다). 기본 PRIOR.
+## 0 = 보통에서는 글을 보고 따라 했을 뿐 하나도 기억 못 함 → 안내가 빠지는 몫의 위 끝. 2면 거의 다 기억해 안내가 빠져도 판이 같다 (12-25 명량 지옥 16판 중 15).
+static var MEM: int = int(OS.get_environment("HH_BOT_MEM")) if OS.get_environment("HH_BOT_MEM") != "" else PRIOR
 ## 디버프 종류 → 그림만으로 알아차릴 몫 (노트 boss_debuffs_29/readability_12.md의 두 점수 평균 ÷ 10). DRAG·CAGE는 제 화살촉 그림이 있는 채로 잰 점수.
 const READ := {"GRAB": 0.1, "FLING": 0.1, "BLIND": 0.42, "FUSE": 0.4, "SWALLOW": 0.45, "GRASS": 0.5, "TETHER": 0.45, "WET": 0.62, "STICKY": 0.75, "DRAG": 0.85, "CAGE": 0.9}
 const READ_PILSAL := 0.2  ## 필살의 답을 그림만 보고 [짐작 — 잰 것이 없음]
@@ -83,6 +86,7 @@ static func meet(e: Enemy, what: String, d: EnemyAttackData, read_s: float, held
 	var id := (String(e.data.id) if e.data else "") + "/" + what
 	var met := int(_met.get(id, prior(e, d)))
 	_met[id] = met + 1
+	var known := met - prior(e, d) + (MEM if prior(e, d) > 0 else 0)
 	c["n"] += 1
 	var serial := [hash(id), met]
 	var pic := READ_PILSAL if what.begins_with("PILSAL_") else float(READ.get(what, 0.4))
@@ -92,7 +96,7 @@ static func meet(e: Enemy, what: String, d: EnemyAttackData, read_s: float, held
 			var held := i / 15.0
 			if at == INF and float(ask(e.difficulty_mode, id, met, held, held_for)["arrow"]) > 0.5:
 				at = held
-	var out := judge(bool(ask(e.difficulty_mode, id, met, 0.0)["word"]), BotProfile.read_p(), memory(BotHands.f("learn"), met), pic,
+	var out := judge(bool(ask(e.difficulty_mode, id, met, 0.0)["word"]), BotProfile.read_p(), memory(BotHands.f("learn"), known), pic,
 		[BotRng.f(&"hint_word", serial), BotRng.f(&"hint_mem", serial), BotRng.f(&"hint_pic", serial)], read_s, BotHands.f("hesitate") * (1.0 - pic) if not what.begins_with("PILSAL_") else INF, at)  # 필살의 답은 해 보다 알 수 있는 것이 아니라 그 창에서는 끝까지 모른다
 	c[out[0]] += 1
 	c["lost_s"] += float(out[1]) if out[0] in ["lost", "arrow"] and is_finite(out[1]) else 0.0
