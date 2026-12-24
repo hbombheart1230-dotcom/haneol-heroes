@@ -25,7 +25,6 @@ static func spawn(parent: Node, at: Vector2, p_radius: float, p_life: float) -> 
 	c.life = p_life
 	parent.add_child(c)
 	c.global_position = at
-	BossHitFx.below_bodies(parent, c)  # 바닥 위, 적들 아래 (z -1이면 바닥 밑이라 안 보였다)
 	c._dress()
 	return c
 
@@ -48,6 +47,8 @@ func _on_added(n: Node) -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	if not (get_parent().get_child(0) is RainCurtain):  # 바닥 위, 예고와 적들 아래 (z -1이면 바닥 밑이라 안 보였다). 예고도 나올 때 맨 앞으로 오니 그 아래로 다시
+		get_parent().move_child(self, 0)
 	for i in range(_shots.size() - 1, -1, -1):
 		if not is_instance_valid(_shots[i]) or (MetaRef.valid(_shots[i]) as Node).is_queued_for_deletion():
 			_shots.remove_at(i)

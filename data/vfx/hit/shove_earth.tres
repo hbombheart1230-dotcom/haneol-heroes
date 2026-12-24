@@ -1,26 +1,24 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 파사보 방패 밀쳐내기 (30): 흙먼지와 돌이 몸에서 밖으로 낮게 쓸려 나간다.
+; 파사보 방패 밀쳐내기 (30): 언 흙이 끝까지 갈라지고 눈가루가 떠서 흩어진다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
+press = true
+shade = false
+squash = 1.0
+press_run = 0.15
+press_wide = 0.05
+press_fleck = 1.0
+life = 0.95
 jets = true
-thick = 0.24
-rise = 0.15
-fly = 0.36
-trail = 0.2
-from = 0.22
-life = 0.62
-shade_life = 0.35
-chips = true
-chip_size = 0.14
-chip_long = 1.2
-chip_rise = 0.18
-chip_dark = Color(0.42, 0.29, 0.17, 1)
-chip_light = Color(1, 0.9, 0.68, 1)
-chip_from = 0.3
-reach = 1.1
-peak = 0.7
+thick = 0.15
+rise = 0.3
+fly = 0.42
+from = 0.25
+reach = 1.05
+peak = 0.75
+fill = 0.4

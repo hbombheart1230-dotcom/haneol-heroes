@@ -60,6 +60,16 @@ extends Resource
 @export var chip_fly: float = 0.42
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("바닥 전체가 맞음 (원 안이 다 맞는 것)")
+## 켜면 가운데에서 맞는 넓이 끝까지 굵은 금 일곱 줄이 뻗는다 (면으로 채우지 않고 테두리도 없음). 사이로 솟는 먼지는 jets. 그늘(shade)은 끈다.
+@export var press: bool = false
+@export var press_run: float = 0.17
+## 가운데에서의 금 굵기의 반 (반지름의 몫), 진하기.
+@export var press_wide: float = 0.07
+@export var press_cracks: float = 0.9
+## 무른 골 0~1 (모래·진흙: 넓고 풀어진 가장자리), 떠서 흩어지는 흰 가루 0~1 (눈).
+@export_range(0.0, 1.0) var press_soft: float = 0.0
+@export_range(0.0, 1.0) var press_fleck: float = 0.0
 @export_group("떨어져 꽂히는 것 (살·창·철환의 비)")
 ## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 일곱이 차례로 꽂힌다.
 @export_enum("없음", "살", "창", "줄기") var shots: int = 0

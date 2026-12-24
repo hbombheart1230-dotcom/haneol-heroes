@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 7)  # 겹 = 그리기 수
+		assert_int(n.layers().size()).is_between(1, 8)  # 겹 = 그리기 수
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -70,12 +70,19 @@ func test_replaced_picture_is_found_by_resource() -> void:
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
-		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"]}
+		"oshiwake": ["silla_relief_chief"], "garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"],
+		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer"],
+		"north_mid": ["khitan_bow_captain", "jurchen_bow_captain", "yodong_archer", "jurchen_elite", "fg_driver"]}
 	for id: String in OWNERS:
 		var text := ""
 		for o: String in OWNERS[id]:
 			text += FileAccess.get_file_as_string("res://data/enemies/%s.tres" % o)
 		for key: Variant in _fx(id).hits:
+			if key is String and (key as String).contains("@"):  # "기술 이름@적": 그 적의 자료에 (cone = 이름 없는 부채꼴)
+				var own := FileAccess.get_file_as_string("res://data/enemies/%s.tres" % (key as String).get_slice("@", 1))
+				var move := (key as String).get_slice("@", 0)
+				assert_str(own).contains("kind = 3" if move == "cone" else "\"%s\"" % move)
+				continue
 			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % key
 			if key is String and (key as String).begins_with("cone@"):  # 그 적의 베기 (30 중장)
 				want = "&\"%s\"" % (key as String).trim_prefix("cone@")
@@ -115,7 +122,7 @@ func test_warmup_collects_hits() -> void:
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	BossHitFx.warm(host)
-	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(9)
+	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(10)
 
 
 func test_no_global_random() -> void:
@@ -185,9 +192,25 @@ func test_mid_blades_differ_by_shape() -> void:
 		assert_object(all[i].palette).is_not_null()
 		for j in i:
 			var n := 0
-			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
+			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "straight", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
 				n += 1 if absf(float(all[i].get(f)) - float(all[j].get(f))) > 0.001 else 0
 			assert_int(n).override_failure_message("%s ~ %s" % [all[i].resource_path, all[j].resource_path]).is_greater_equal(3)
+
+
+## 새 셰이더 둘도 판 시작에 데운다 (첫 물마루·첫 먹비에 멈칫하지 않게).
+func test_tide_and_ink_rain_are_warmed() -> void:
+	assert_array(FxWarmup.collect([load("res://data/enemies/ny_flagship_captain.tres")])["flow"]).contains([TideBandFx.SHADER])
+	assert_array(FxWarmup.collect([load("res://data/enemies/mk_frog.tres")])["flow"]).contains([RainCurtain.RAIN])
+
+
+## 어려움부터 뽑기로 나오는 비도 같은 부품: 표시에 걸려 있으면 한가운데도 그것으로 (군대 벌에 이름이 없어도).
+func test_drawn_rains_use_the_new_hit() -> void:
+	for p: String in ["gwanggaeto_mid/arrow_rain", "gwanggaeto_mid/gong_arrow_rain", "gwanggaeto_mid/horn_arrow_rain", "gyeongbok_mid/horn_rain",
+			"manchuria/arrow_rain", "sejong_saimdang_mid/fg_rain", "sejong_saimdang_mid/ts_bolt_rain", "sejong_saimdang_mid/c2_spear_rain",
+			"sejong_saimdang_mid/mk_ink_rain", "sejong_saimdang_mid/c2_toad_rain"]:
+		var a := load("res://data/enemies/draw/%s.tres" % p) as EnemyAttackData
+		assert_object(a.marks.hit).override_failure_message(p).is_not_null()
+		assert_int(a.kind).override_failure_message(p).is_equal(EnemyAttackData.Kind.SLAM)
 
 
 ## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.15초 안에 사라진다.

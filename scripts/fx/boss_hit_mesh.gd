@@ -18,6 +18,7 @@ static var _wave: ArrayMesh
 static var _crown: ArrayMesh
 static var _chips: ArrayMesh
 static var _shots: ArrayMesh
+static var _disc: ArrayMesh
 
 
 static func jets() -> ArrayMesh:
@@ -51,6 +52,16 @@ static func chips() -> ArrayMesh:
 				b.chip(s, rim, size, c)
 		_chips = b.commit()
 	return _chips
+
+
+## 바닥 한 겹: 네모 하나 (1 = 판정 끝, 고르지 않은 앞머리 몫으로 조금 넓게).
+static func disc() -> ArrayMesh:
+	if _disc == null:
+		const R := 1.25
+		var b := _Strip.new()
+		b.patch(-R, R, -R, R)
+		_disc = b.commit()
+	return _disc
 
 
 ## 꽂히는 것: 점 = (옆 -1·1, 땅 끝 0 → 뒤끝 1), 뒤(위쪽)부터 앞으로.

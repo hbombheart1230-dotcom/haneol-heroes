@@ -18,6 +18,7 @@ uniform float scatter = 0.12;  // 첫 발과 끝 발의 틈 (초)
 
 varying flat float life;
 varying flat float t;
+varying flat float k;
 varying float side;
 varying float s;
 
@@ -27,6 +28,7 @@ void vertex() {
 	float age = mod(now - INSTANCE_CUSTOM.x + 8.0, 4.0);
 	life = INSTANCE_CUSTOM.w;
 	t = age - COLOR.b * scatter;
+	k = age / max(life, 0.01);
 	side = VERTEX.x;
 	s = VERTEX.y;
 	float far = 0.86 * sqrt(COLOR.g);
@@ -51,7 +53,7 @@ void fragment() {
 		float shaft = kind == 2 ? 0.5 : 0.26;
 		float vane = kind == 1 ? smoothstep(0.62, 0.72, s) * (1.0 - smoothstep(0.93, 1.0, s)) : 0.0;
 		w = mix(shaft, 0.95 - 0.25 * smoothstep(0.72, 0.95, s), vane);
-		c = mix(dark.rgb, light.rgb, smoothstep(0.35, -0.25, side / max(shaft, 0.01)));
+		c = mix(dark.rgb, light.rgb, 1.0 - smoothstep(-0.25, 0.35, side / max(shaft, 0.01)));
 		c = mix(c, feather.rgb * (0.82 + 0.18 * step(side, 0.0)), vane * step(shaft * 0.8, x));
 	}
 	float aa = fwidth(side) + 0.04;
@@ -59,6 +61,6 @@ void fragment() {
 	if (kind != 3) {
 		c = mix(c, ink.rgb, smoothstep(w - aa - 0.2, w - aa, x));
 	}
-	float a = cover * (1.0 - smoothstep(0.6, 1.0, t / max(life, 0.01)));
+	float a = cover * (1.0 - smoothstep(0.62, 0.98, k));
 	COLOR = vec4(c * a, a);
 }

@@ -9,8 +9,9 @@ const PEAK := preload("res://shaders/boss_hit_peak.gdshader")
 const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
+const PRESS := preload("res://shaders/boss_hit_press.gdshader")
 const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
-const CAP := 24
+const CAP := 16
 const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
 const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
 const DARK := 0.05  ## 맞기 이만큼(초) 앞서 바닥이 어두워진다 (셰이더의 그늘이 다 드는 시간)
@@ -29,6 +30,7 @@ var _peak: GwStormLayer
 var _light: GwStormLayer
 var _brace: Dictionary = {}  # 곧 맞을 자리: {who 약한 참조, at, r}
 var _braced := -1.0  # 미리 어둡게 한 때 (그 맞음에 그늘을 또 깔지 않게)
+var _press: GwStormLayer
 
 
 static func make(data: BossHitData) -> BossHitFx:
@@ -94,6 +96,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		h = found(fx, BossElementFx.move_id(a))
 	if h == null:  # 이름 없는 이어치기는 제 맞닿음 그림으로 찾는다
 		h = found(fx, a.impact_vfx)
+	if h == null and a.kind == EnemyAttackData.Kind.SLAM and a.marks and a.marks.hit and not a.marks.hit.surge:  # 한가운데도 양옆 표시와 같은 것으로 (뽑기로 나오는 비)
+		h = a.marks.hit
 	var f := Feedback.instance
 	if a.kind == EnemyAttackData.Kind.CONE:  # 중장의 베기: 무기마다 다른 벤 자국 (이름 없는 부채꼴도), 휘두를 때마다 반대쪽으로
 		var cut := found(fx, "cone@%s" % e.data.id) as BladeCutData
@@ -179,6 +183,7 @@ static func warm(parent: Node) -> void:
 	all.waves = 1
 	all.shots = 1
 	all.peak = 1.0
+	all.press = true
 	var n := make(all)
 	parent.add_child(n)
 	n.hit(Vector2.ZERO, 1.5, 0.0)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
@@ -187,6 +192,9 @@ static func warm(parent: Node) -> void:
 func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
+	if d.press:
+		_press = GwStormLayer.make(self, BossHitMesh.disc(), PRESS, CAP, cols.merged({"run": d.press_run, "wide": d.press_wide, "cracks": d.press_cracks,
+			"soft": d.press_soft, "fleck": d.press_fleck}))
 	if d.shade:
 		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
@@ -206,7 +214,7 @@ func _ready() -> void:
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"gold": p.core, "deep": p.body})
 		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill}))
-		move_child(_light, _shade.get_index() + 1 if _shade else 0)  # 그늘 → 빛 → 봉우리 → 막·줄기·조각
+		move_child(_light, _shade.get_index() + 1 if _shade else (_press.get_index() + 1 if _press else 0))  # 그늘 → 빛 → 봉우리 → 막·줄기·조각
 		move_child(_peak, _light.get_index() + 1)
 	if d.shots > 0:
 		_shots = GwStormLayer.make(self, BossHitMesh.shots(), SHOT, CAP, {"kind": d.shots, "dark": d.shot_dark, "light": d.shot_light, "feather": p.core,
@@ -218,6 +226,8 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 	_steady()
 	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
+	if _press:
+		_press.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _shade and (_braced < 0.0 or _now - _braced > 0.12):
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:
@@ -242,7 +252,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _light, _peak, _cracks, _waves, _crown, _jets, _chips, _shots]:
+	for l: GwStormLayer in [_press, _shade, _light, _peak, _cracks, _waves, _crown, _jets, _chips, _shots]:
 		if l:
 			out.append(l)
 	return out
