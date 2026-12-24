@@ -1439,6 +1439,9 @@ msgstr "Walk, do not dash"
 msgid "더 물러나라"
 msgstr "Step farther back"
 
+msgid "지금 반격!"
+msgstr "Counter now!"
+
 msgid "불화살로 내달아라"
 msgstr "Dash into the arrow"
 
@@ -1460,8 +1463,8 @@ msgstr "Spotted!"
 msgid "손을 떼고 가만히 있어라"
 msgstr "Let go and stay still"
 
-msgid "빙 돌아 다리를 묶어라"
-msgstr "Circle him to bind his legs"
+msgid "밖으로 크게 돌아\n다리를 묶어라"
+msgstr "Run a wide circle\nto bind his legs"
 
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"

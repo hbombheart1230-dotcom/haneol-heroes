@@ -1,7 +1,7 @@
 class_name PilsalLassoAnswer
 extends RefCounted
 ## 필살 답 LASSO (갈로한 '올가미 감기', 12-22 사용자): 갈로한이 올가미를 영웅에게 걸고 끌어당길 힘을 모은다. 영웅은 밧줄을 끌고 갈로한 둘레를
-## 크게 돌아 (어느 쪽이든) 다리에 감아 넘어뜨린다. 때리는 것은 아무 도움이 안 된다 — 붙어 패는 손(200px 안)은 감기지 않는다.
+## 크게 돌아 (어느 쪽이든) 다리에 감아 넘어뜨린다. 때리는 것은 아무 도움이 안 된다 — 붙어 패는 손(wrap_min_px 안)은 감기지 않는다.
 ## 감긴 정도는 막대 없이 1/3마다 다리에 조이는 고리 한 겹 + 휘청(PilsalLassoBody)과 땅의 달릴 길로 보인다 (PilsalLassoView). 난수 없음.
 
 const META := &"pilsal_lasso"
@@ -10,7 +10,8 @@ var rule: PilsalAnswerData
 var open_at := 0.0
 var latched := false
 var turned := 0.0  # 감긴 각 (라디안, 부호 = 도는 쪽)
-var start_angle := 0.0
+var start_angle := 0.0  # 감기기 시작한 각: 늘 지금 각 − 감긴 각 (안쪽에서 헛돈 만큼 따라 옮겨, 밧줄과 길이 영웅에게서 이어진다)
+var need := TAU * 2.0 / 3.0  # 다 감는 각 (라디안, 난이도마다)
 var open_side := 1.0  # 달릴 길을 그어 보일 쪽 (더 멀리 돌 수 있는 쪽, 답은 어느 쪽이든)
 var _last := 0.0
 var _view: PilsalLassoView
@@ -27,6 +28,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	var a := PilsalLassoAnswer.new()
 	a.rule = d
 	a.open_at = EnemyAttack.now_sec()
+	a.need = deg_to_rad(maxf(d.wrap_deg_at(e.difficulty_mode), 1.0))
 	e.set_meta(META, a)
 	PilsalLassoBody.start(e)
 	var p := MetaRef.valid(e.target) as Player
@@ -103,7 +105,7 @@ static func wind(now: float, a0: float, a1: float, dist: float, min_px: float) -
 
 ## 감긴 몫 0~1.
 func share() -> float:
-	return clampf(absf(turned) / deg_to_rad(maxf(rule.wrap_deg, 1.0)), 0.0, 1.0)
+	return clampf(absf(turned) / need, 0.0, 1.0)
 
 
 func done() -> bool:
@@ -130,6 +132,7 @@ func tick(e: Enemy) -> void:
 	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
 	_too_close(p, off.length(), absf(wrapf(a - _last, -PI, PI)))
 	_last = a
+	start_angle = a - turned
 	var b := PilsalLassoBody.of(e)
 	if b and b.wrap(layers(share()), off.x) and is_instance_valid(_view):
 		_view.tug(b.tugs)

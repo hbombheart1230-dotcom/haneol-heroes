@@ -53,9 +53,13 @@ static func spot(from: Vector2, hero: Vector2, n: int, r: Rect2, d: PilsalAnswer
 	return best
 
 
-## 순수: 지금 내닫기가 되받기인가 (자리 · 때 · 방향).
+## 금빛이 되는 자리 = 받아지는 자리 (lob_radius 배수). 재는 것은 내닫기를 시작한 자리 (12-24: 금빛 112px · 받기는 내닫는 중에 90px라, 대장 쪽에서 다가와 금빛에 서도 못 받았다).
+const LIT := 1.25
+
+
+## 순수: 지금 내닫기가 되받기인가 (자리 · 때 · 방향). hero = 내닫기를 시작한 자리.
 static func catches(hero: Vector2, dash: Vector2, at: Vector2, to_boss: Vector2, left: float, d: PilsalAnswerData) -> bool:
-	return left <= d.lob_early and left >= -d.lob_late and hero.distance_to(at) <= d.lob_radius \
+	return left <= d.lob_early and left >= -d.lob_late and hero.distance_to(at) <= d.lob_radius * LIT \
 		and dash.normalized().dot(to_boss.normalized()) >= d.lob_dot
 
 
@@ -85,12 +89,12 @@ func tick() -> void:
 			continue
 		var left := float(g["land"]) - now
 		if not p.is_dashing():  # 떨어질 자리에 먼저 가 있던 시간
-			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * 1.25 else 0.0
+			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * LIT else 0.0
 		if _view(g):
 			_view(g).guide(lead, float(g["near"]) > 0.0)
 		lead = false
 		_note_soon(g, p, left)
-		if float(g["near"]) >= data.lob_ready and p.is_dashing() and catches(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
+		if float(g["near"]) >= data.lob_ready and p.is_dashing() and catches(p.dash_start_position(), p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
 			_catch(g, now)
 			return
 		if left < -data.lob_late:
@@ -107,7 +111,7 @@ func _note_soon(g: Dictionary, p: Player, left: float) -> void:
 	if g["told"]:
 		return
 	if p.is_dashing():
-		if float(g["near"]) >= data.lob_ready and too_soon(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
+		if float(g["near"]) >= data.lob_ready and too_soon(p.dash_start_position(), p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
 			g["soon"] = true
 	elif g["soon"]:
 		g["told"] = true

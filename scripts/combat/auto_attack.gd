@@ -53,7 +53,6 @@ var aimless: bool = false  # 겨눈 적 없이 나가는 손 탭 한 발 (Ranged
 ## 연타 대상 고정 (HeroData.combo_lock): 1타가 맞힌 몹을 연타 동안 겨냥.
 var lock := ComboLock.new()
 var keep := AimKeep.new()  # 겨눈 적 붙잡기 (BasicAttackData.aim_keep)
-var mark: AimMark  # 맞는 적 발밑 표시
 ## 연타 흐름: 마지막으로 칼이 닿은 뒤 흐른 시간 (캔슬 구간), 이번 원거리 연타 번호와 손에 든 탄의 번호·동작.
 var _since_strike: float = INF
 var ranged_step: int = 0
@@ -109,7 +108,6 @@ func tick(delta: float, enemy_list: Array) -> void:
 		_release_data = null
 		return
 	keep.tick(self, delta, enemy_list)
-	AimMark.tick(self, delta, enemy_list)
 	if _stepin_left >= 0.0:
 		_stepin_left -= delta
 		if _stepin_left < 0.0 and not player.is_dashing() and player.hurt_time_left() <= 0.0:

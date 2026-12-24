@@ -202,3 +202,25 @@ func test_skill_trap_snaps_or_fades() -> void:
 	b._process(0.01)
 	b._process(0.3)
 	assert_bool(b.is_queued_for_deletion()).is_true()
+
+
+## 쇠덫 몸: 벌어지면 낮고 넓고, 다물리면 두 턱이 솟는다. 한 번 만든 묶음을 다시 쓴다. 눈밭은 덫이 알아채는 자리를 넘지 않는다.
+func test_steel_trap_shape() -> void:
+	var tall := func(open: float) -> float:
+		var up := 0.0
+		for p: Vector2 in SteelTrapMesh.part(SteelTrapMesh.Part.BACK, open)["pts"]:
+			up = minf(up, p.y)
+		return -up
+	assert_float(tall.call(0.0)).is_greater(0.7)
+	for w in 2:
+		var m := SteelTrapMesh.part(w, 1.0, true)
+		assert_int(m["pts"].size()).is_equal(m["cols"].size())
+		assert_int(m["pts"].size() % 3).is_equal(0)
+		assert_int(m["pts"].size()).is_between(100, 3000)
+		assert_bool(is_same(m, SteelTrapMesh.part(w, 1.0, true))).is_true()
+	assert_float(SteelTrap.snap(0.0)).is_equal(1.0)
+	assert_float(SteelTrap.snap(0.05)).is_less(0.05)
+	var s := SnowPatch.new()
+	s._heap(Vector2.ZERO, 100.0, 68.0, Color.WHITE, 3)
+	for p in s._pts:
+		assert_float(p.length()).is_less_equal(104.0)

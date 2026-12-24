@@ -27,6 +27,7 @@ const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
 const RUSHES := &"pilsal_counter_rushes"  # 서두른 수
 const REACT := 0.12  # 진짜 다리가 보인 뒤 이만큼은 봐준다 (페인트 뒤 짧은 띠)
+const OPEN_PX := 100
 const LONG_PX := 68  # 두 마디 글 크기 (화면 너비 안)
 const HAND_FRESH := 0.1  # 이 안에 나간 손놀림이 '막 나간 것'
 const PAD := 0.5
@@ -66,11 +67,11 @@ static func open_before(win: float, leg_left: float, fill_min: float) -> float:
 	return clampf(minf(win, leg_left - fill_min), 0.0, win)
 
 
-## 순수: 띠 차오름 몫 (StrokeReveal 곡선: 빨리 오르고 끝에서 느려짐). 가짜 다리는 같은 빠르기로 오르다 stop에서 멎는다.
+## 순수: 띠 차오름 몫 (고르게 — 12-24: 끝에서 느려지는 곡선은 창이 열리기 0.2초 앞에 벌써 97%라 다 찬 줄 알고 서둘렀다). 가짜 다리는 같은 빠르기로 오르다 stop에서 멎는다.
 static func fill_k(now: float, from: float, to: float, stop: float) -> float:
 	if to <= from:
 		return stop if now >= from else 0.0
-	return minf(StrokeReveal.ease_out(clampf((now - from) / (to - from), 0.0, 1.0)), stop)
+	return minf(clampf((now - from) / (to - from), 0.0, 1.0), stop)
 
 
 ## 순수: 반격을 낸 때 t가 창 [from, to] 안인가.
@@ -221,7 +222,16 @@ static func _open(e: Enemy, secs: float) -> void:
 		caster.combo.buffer(0.0)  # 기억해 둔 앞 탭이 창이 열리자마자 저절로 받아치지 않게 (12-23 검토)
 		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
 			caster.counter_beat_until_ms = GameTime.now_ms() + GLOW_MS  # 판 시계 (시뮬 시계가 있으면 그것, 단추 불빛과 같은 시계)
+	if _leg(e) == Leg.REAL:
+		_say_now(e, secs)
 	BossCounter.flash(e, secs)
+
+
+## 창이 열린 순간의 글 (12-24: 그때 '참거나 내달려라'가 떠 있어 치라는 뜻과 어긋났다).
+static func _say_now(e: Enemy, secs: float) -> void:
+	var d := BossPilsalAnswer.data_of(e)
+	if d and d.open_text != "":
+		BigBeatCueView.stagger(e, d.open_text, secs, OPEN_PX, 0.2)
 
 
 ## 가짜 다리: 페인트는 조금 내딛다 멈춤, 꺾임은 영웅까지 bend_frac 달림. 움직임이 끝나면 다시 겨눔 (_next_leg).
