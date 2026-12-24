@@ -161,10 +161,15 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 	if max_alive > 0:
 		room = mini(spill, max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
 			return n is SummonCritter and (n as SummonCritter).owner_node == ctx.player and not n.is_queued_for_deletion()).size())
+	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
+		var to := c.pick_target()
+		if to:
+			hops.append([from.global_position, to])
+	PetalHop.show_hops(ctx, hops)  # 물린 적에게서 옆 적으로 꽃잎 줄기: 번지는 것이 보이게
 	if room > 0 and swarm_petal_vfx:
 		Feedback.vfx_burst(swarm_petal_vfx, from.global_position)  # 갈라지는 자리에 꽃잎 (물 때 그림 그대로)
 	return maxi(room, 0)

@@ -38,7 +38,7 @@ static func throw(ctx: SkillContext, hit: Array, per: int, dmg: int) -> int:
 			hops.append([(en as Enemy).global_position, to])
 	if hops.is_empty():
 		return 0
-	_show(ctx, hops)
+	show_hops(ctx, hops)
 	TickDelay.after(ctx.player, FLY, func() -> void:
 		for h: Array in hops:
 			var to: Enemy = h[1] if is_instance_valid(h[1]) else null  # 그사이 지워졌을 수 있다 (풀린 것을 as로 바꾸면 출시 엔진이 죽는다)
@@ -61,8 +61,9 @@ static func targets_of(ctx: SkillContext, en: Enemy, per: int) -> Array[Enemy]:
 	return out
 
 
-static func _show(ctx: SkillContext, hops: Array) -> void:
-	if not is_instance_valid(ctx.fx):
+## 그림만: [[어디서, 갈 적], ...]마다 꽃잎 줄기 하나 (화접도의 번짐도 쓴다).
+static func show_hops(ctx: SkillContext, hops: Array) -> void:
+	if hops.is_empty() or not is_instance_valid(ctx.fx):
 		return
 	var n := PetalHop.new()
 	for i in hops.size():
