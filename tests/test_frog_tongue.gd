@@ -27,7 +27,7 @@ func _tongue_move() -> EnemyAttackData:
 func test_flesh_keeps_its_volume() -> void:
 	assert_float(FrogTongue.thick(500.0)).is_less(FrogTongue.thick(250.0))
 	assert_float(FrogTongue.thick(250.0)).is_less(FrogTongue.thick(90.0))
-	assert_float(FrogTongue.thick(0.0)).is_less_equal(1.5)
+	assert_float(FrogTongue.thick(0.0)).is_less_equal(1.25)
 
 
 func test_strands_break_and_everything_clears() -> void:

@@ -10,7 +10,7 @@ const N := 19
 const BASE := 36.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
 const NECK := 40.0
 const PAD := 88.0  ## 끝의 넓이
-const REST := 250.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
+const REST := 300.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
 const PAD_PART := 0.2  ## 끝이 차지하는 길이의 몫 (px로 PAD 둘레)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
 const SNAP := [150.0, 95.0, 190.0, 120.0, 230.0]  ## 실마다 끊기는 길이 (px)
@@ -101,7 +101,7 @@ func bare() -> bool:
 
 ## 늘어난 만큼 가늘고 줄어든 만큼 굵다 (순수, 시험용).
 static func thick(length_px: float) -> float:
-	return clampf(sqrt(REST / maxf(length_px, 1.0)), 0.62, 1.5)
+	return clampf(sqrt(REST / maxf(length_px, 1.0)), 0.74, 1.22)
 
 
 func _draw() -> void:
@@ -162,7 +162,8 @@ func _ropes() -> void:
 func _flesh(far: float) -> void:
 	var fat := thick(far)
 	var flat := exp(-_stuck / SPLAT * 1.6) if _stuck >= 0.0 else 0.0  # 붙은 순간 옆으로 퍼지고 앞뒤로 눌림
-	var pad_px := minf(PAD * lerpf(1.0, 0.62, flat) * lerpf(0.85, 1.0, minf(fat, 1.0)), far * 0.6)
+	var pad_px := minf(PAD * lerpf(1.0, 0.62, flat) * lerpf(0.85, 1.0, minf(fat, 1.0)), far * 0.5)
+	var small := lerpf(0.5, 1.0, smoothstep(40.0, 200.0, far))  # 짧게 나온 혀는 전체가 작다 (덩어리로 뭉치지 않게)
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var tone := PackedColorArray()
@@ -178,7 +179,7 @@ func _flesh(far: float) -> void:
 		var w := lerpf(BASE, NECK, smoothstep(0.0, 0.55, u)) * fat
 		w += 12.0 * exp(-pow((u - _bulge) / 0.13, 2.0))
 		w = lerpf(w, PAD * lerpf(0.9, 1.12, minf(fat, 1.2) - 0.2) * (1.0 + 0.62 * flat), smoothstep(0.0, 0.7, r))
-		wide.append(w * lerpf(0.55, 1.0, smoothstep(0.0, 0.08, u)))
+		wide.append(w * small * lerpf(0.55, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
 	_ribbon(line, wide, Color.WHITE, tone)
 
