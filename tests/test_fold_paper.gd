@@ -67,8 +67,7 @@ func test_pages_meet_on_the_strike_frame() -> void:
 	var f := _paper()
 	f.mark = auto_free(BossMark.new())
 	f.mark.source = auto_free(Enemy.new())
-	f.mark.source.attack = EnemyAttack.new()
-	f.mark.source.attack.data = SQUIRREL.patterns[1]
+	f.mark.source.attack = EnemyAttack.new(SQUIRREL.patterns[1])
 	f.mark.source.attack.state = EnemyAttack.State.WINDUP
 	f._wind = 0.9
 	add_child(f)
