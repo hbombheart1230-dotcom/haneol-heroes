@@ -10,3 +10,4 @@ water_thick = 1.9
 ; 물 (순신만, 사용자 12-15 '순신도 너무 쨍한 파랑'): 하늘빛 줄기 → 짙은 쪽빛 먹물빛, 흰 심·빛 작게
 water_color = Color(0.42, 0.56, 0.62, 1)
 water_drop_color = Color(0.6, 0.7, 0.74, 1)
+glow_alpha = 0.0
