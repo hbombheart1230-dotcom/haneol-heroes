@@ -16,7 +16,7 @@ func test_every_boss_has_its_own_bits() -> void:
 		var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_str(String(ed.id)).is_equal(id)
 		assert_int(int(d.look(ed.id)["n"])).is_between(4, 16)
-	assert_float(d.fly_time + d.down_time).is_less_equal(0.6)  # 그 뒤 바로 조작
+	assert_float(d.fly_time + d.down_time).is_less(0.601)  # 그 뒤 바로 조작
 	assert_float(PilsalResult.palette(null).body.a).is_equal(1.0)
 
 

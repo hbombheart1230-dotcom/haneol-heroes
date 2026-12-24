@@ -145,7 +145,7 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 		var fire := FlowTongue.make(p, pal, d.cling + d.stop, 0.03)
 		fire.lay(Vector2(-58, 8), Vector2(58, 8), tall)
 		fire.z_index = 7
-	HurtVignette.tint_all(p.get_tree(), Color(pal.body.lerp(pal.core, 0.5), 1.0), d.edge_mult)  # 4
+	HurtVignette.tint_all(p.get_tree(), Color(pal.body, 0.5), d.edge_mult)  # 먹이 짙게 조이고 원소색은 맨 끝만  # 4
 	fb.fx.add_label(p.global_position + Vector2(0, -120), "-%d" % lost, pal.core.lerp(Color.WHITE, 0.4), d.number_px, 1.5)
 	HpViewState.hold_chunk(d.chunk_time)
 	fb.play(&"thud", 0.0, 0.55)

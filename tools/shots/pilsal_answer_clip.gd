@@ -25,6 +25,10 @@ func _shot() -> void:
 	HeroHitFlash.fake_ms = roundi(_n * 1000.0 / 60.0)  # 흰 실루엣은 찍힌 틀의 시각으로 (러너가 느려도)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_folder, _n])
+	var locked := is_instance_valid(_boss) and _boss.has_meta(PilsalRange.LOCKED)
+	if _was_locked and not locked:
+		print("ACLIP-STRIKE %d" % _n)
+	_was_locked = locked
 	_times.store_line("%d f %d" % [roundi(_n * 1000.0 / 60.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	_n += 1
 
@@ -77,4 +81,5 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 
 var _boss: Enemy
 var _hero: Player
+var _was_locked := false
 var _given := false

@@ -83,7 +83,10 @@ func step(real_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	step(minf(delta / maxf(Engine.time_scale, 0.001), 1.0 / 30.0))  # 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.8초로 셈해져 물듦이 나오자마자 꺼졌다 (12-24)
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	if _tint.a > 0.0:  # 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.8초로 셈해져 물듦이 나오자마자 꺼진다 (평소 맞음도 그렇다: 세기를 새로 정할 때 같이)
+		real = minf(real, 1.0 / 30.0)
+	step(real)
 
 
 func _draw() -> void:
@@ -93,4 +96,4 @@ func _draw() -> void:
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
 	var db := DeathBeatData.get_default()  # 두 겹: 바깥 먹빛(밝은 바닥) + 안쪽 금빛(어두운 바닥)
 	BossBanner.draw_edge_glow(self, vp, db.edge_dark, a * db.edge_dark_mult, db.hurt_dark_depth)
-	BossBanner.draw_edge_glow(self, vp, _tint if _tint.a > 0.0 else Feedback.feel_data().reaction_data().edge_color(), a, db.hurt_gold_depth)
+	BossBanner.draw_edge_glow(self, vp, _tint if _tint.a > 0.0 else Feedback.feel_data().reaction_data().edge_color(), a * (_tint.a if _tint.a > 0.0 else 1.0), db.hurt_gold_depth)
