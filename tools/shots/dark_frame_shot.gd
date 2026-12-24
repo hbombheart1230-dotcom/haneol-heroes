@@ -26,6 +26,8 @@ func _run() -> void:
 		await process_frame
 	for shake in [false, true]:
 		for i in 90:
+			e.health.current = e.health.max  # 졸병·영웅에게 쓰러져 하늘이 걷히지 않게
+			e.remove_meta(PilsalTell.PLAIN)
 			BossPilsalSky.rise(e)
 			if shake and Feedback.instance:
 				Feedback.instance.trauma = 1.0
