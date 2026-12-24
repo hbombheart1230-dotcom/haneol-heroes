@@ -20,9 +20,10 @@ static func _fx() -> FxLayer:
 	return fb.fx if fb else null
 
 
-## 적 머리 위 글 자리: 이름표 (몸의 2.4배 위)보다 lift만큼 더 위.
+## 적 머리 위 글 자리: 머리 위 표식 (HeadMark, 이름표 바로 위)보다 lift만큼 더 위 — 몸 크기가 달라도 표식과 안 겹친다.
 static func above(e: Enemy, lift: float) -> Vector2:
-	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4 - lift)
+	var g := GuardIconData.get_default()
+	return e.global_position + GuardIcon.spot(e, g) + Vector2(0, -g.size_px * 0.5 - lift)
 
 
 static func called(p: FoePairs, _hero: Node2D) -> void:
@@ -33,9 +34,8 @@ static func called(p: FoePairs, _hero: Node2D) -> void:
 	var d := p.data
 	fx.add_label(above(p.herder, d.text_lift), d.call_text, Ink.SEAL, d.text_px)
 	loud_until = Time.get_ticks_msec() + int((d.call_time + d.clear_time) * 1000.0)
-	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 표시: 둘이 한패라는 것
-		var wide := e.body_radius * EnemySprite.look(e) * d.mark_len
-		fx.add_brush(InkPaint.STROKE, e.global_position + Vector2(0, e.body_radius * 0.5), Vector2.RIGHT, wide, d.mark_px, d.mark_time, d.mark_color, 1.5)
+	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
+		HeadMark.put(e, HeadMark.Kind.PAIR, d.mark_time)
 
 
 static func broke(p: FoePairs, hero: Node2D) -> void:

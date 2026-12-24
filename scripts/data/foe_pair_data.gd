@@ -41,8 +41,5 @@ extends Resource
 @export var text_lift: float = 6.0
 ## "협공이 깨졌다" 자리: 영웅 위쪽 빈 자리 (영웅에게서 위로 px — 영웅 몸·적 이름과 안 겹치게).
 @export var break_up: float = 132.0
-## 외치는 순간 두 적 발밑에 같은 붓 표시 하나 (초 · 몸 너비의 몇 배 · 굵기 · 빛). 늘 떠 있는 표시는 없다 (사용자 12-24).
+## 외치는 순간 두 적 머리 위에 같은 표식 (HeadMark PAIR)이 떠 있는 시간 (초). 늘 떠 있는 표시는 없다 (사용자 12-24).
 @export var mark_time: float = 0.6
-@export var mark_len: float = 3.2
-@export var mark_px: float = 26.0
-@export var mark_color: Color = Color(0.95, 0.78, 0.32, 0.95)
