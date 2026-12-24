@@ -7,7 +7,14 @@ extends Resource
 @export_range(0.1, 1.0) var open_k: float = 0.5
 @export var held: float = 0.6
 @export var roll: float = 0.34
-@export var spread: float = 0.16
+@export var spread: float = 0.06
+## 치기 taut초 앞부터 팽팽해지고 (출렁임이 멎고 두 축이 당겨진다), 마지막 snap초에 두 쪽이 일어서 **치는 바로 그 틀에** 맞부딪친다 (30).
+@export var taut: float = 0.3
+@export var snap: float = 0.1
+@export var clap_angle: float = 1.52
+## 팽팽할 때 축이 밖으로 당겨지는 몫 · 맞부딪친 뒤 구겨져 남는 각 (라디안).
+@export var stretch: float = 0.012
+@export var crumple: float = 0.24
 ## 앞쪽 종이가 맞부딪친 채 있는 시간 (그 뒤 누워 안의 영웅이 보인다).
 @export var clap: float = 0.17
 ## 앞쪽 종이가 영웅을 덮는 시간: 끼인 순간만, 그 뒤로 영웅은 종이 위에 (메인 12-23).
@@ -38,6 +45,9 @@ extends Resource
 @export var crease: float = 0.5
 @export var back_lit: float = 0.62
 @export var paper: Color = Color(0.94, 0.9, 0.79)
+## 바닥 그림이 종이에 비치는 몫 (전장 그림이 있을 때, 0 = 빈 종이) · 종이가 들린 자리에 드러나는 어두운 바닥.
+@export_range(0.0, 1.0) var floor_mix: float = 0.72
+@export var bare: float = 0.5
 @export var ink: Color = Color(0.08, 0.08, 0.075)
 @export var wood: Color = Color(0.33, 0.2, 0.09)
 @export var knob: Color = Color(0.88, 0.63, 0.16)
