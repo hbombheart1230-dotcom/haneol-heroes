@@ -152,10 +152,9 @@ func test_enemy_between_two_rings_is_hit_by_one() -> void:
 	assert_int(_rings().size()).is_equal(2)
 	assert_float(_rings()[0].global_position.distance_to(_rings()[1].global_position)).is_greater(s.radius)
 	var mid := _enemy((_rings()[0].global_position + _rings()[1].global_position) * 0.5)
-	var n := [0]
-	mid.health.damaged.connect(func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void: n[0] += 1)
 	_run(2.0)
-	assert_int(n[0]).is_between(1, 5)
+	var lost := mid.health.max - mid.health.current
+	assert_int(lost).is_between(s.damage, s.damage * 5)  # 2초 / 0.5초
 	assert_bool(is_instance_valid(far)).is_true()
 
 
@@ -196,17 +195,23 @@ func test_double_ring_card_picked_later_makes_both() -> void:
 	assert_int(_rings().size()).is_equal(2)
 
 
-## 30초 재기: 큰 몸 하나(big) · 0.25초에 고리를 떨치는 대장(commander, BossShake 규칙) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 셋.
+## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 셋.
 func test_measure(timeout := 1200000) -> void:
-	for target: String in ["big", "commander", "crowd", "spread"]:
-		for n: int in [0, 6, 12]:
-			for on: bool in [false, true]:
+	for target: String in ["big", "crowd", "spread"]:
+		for n: int in [0, 6, 12, 13]:  # 13 = 12장에서 두 겹 고리만 뺌
+			for kind: String in ["before", "after", "after_0.43"]:
+				var row := Lib.Builds.row("sejong", "letter", mini(n, 12))
+				if n == 13:
+					row["stacks"].erase("major_double")
 				var hits := [0]
 				var tap := 0.0
 				var all := 0.0
 				for sd: int in [11, 12, 13]:
-					var rig = await Lib.make(self, "sejong", Lib.Builds.row("sejong", "letter", n), sd, 0.2)
-					(rig.caster.kit.tap as JeongeumSkill).single = on
+					var rig = await Lib.make(self, "sejong", row, sd, 0.2)
+					var tap_sk := rig.caster.kit.tap as JeongeumSkill
+					tap_sk.single = kind != "before"
+					if kind == "after_0.43":  # 갚을 안: 맞는 간격 0.5 → 0.43초 (패 배율은 그대로)
+						tap_sk.hit_interval *= 0.86
 					var f := func(c: Node) -> void:
 						if c is OrbitGlyphs:
 							c.tree_exiting.connect(func() -> void: hits[0] += c.hits)
@@ -215,12 +220,6 @@ func test_measure(timeout := 1200000) -> void:
 						"big":
 							rig.dummy()
 							rig.run(30.0)
-						"commander":
-							var d: Enemy = rig.dummy()
-							rig.run(30.0, func() -> void:
-								for o in get_tree().get_nodes_in_group(OrbitGlyphs.GROUP):
-									if not o.is_queued_for_deletion() and o.follow == d and o.age() >= 0.25:
-										o.shatter())
 						"crowd":
 							rig.pack()
 							rig.run(30.0, rig.refill_pack)
@@ -233,5 +232,5 @@ func test_measure(timeout := 1200000) -> void:
 							tap += float(rig.tally[src]) / 30.0
 					rig.teardown()
 					child_entered_tree.disconnect(f)
-				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, "after" if on else "before", hits[0] / 90.0, tap / 3.0, all / 3.0])
+				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 90.0, tap / 3.0, all / 3.0])
 	assert_bool(true).is_true()
