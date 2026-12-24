@@ -1,7 +1,7 @@
 class_name BossFallData
 extends Resource
 ## 대장이 쓰러지는 순간의 박자 (BossFall, 12-24): 숨 멈춤 → 무릎 꿇음·쓰러짐 → 원소가 몸에서 크게 빠져나감 → 원소에 싸여 사라짐 → 글 띠.
-## 처치부터의 실제 초. 처치 연출(finale_time)이 짧은 중간 우두머리는 같은 비율로 줄인다. 조각·불길 꼴은 PilsalHitLookData의 대장 표, 색은 광폭 기운.
+## 처치부터의 실제 초. 처치 연출(finale_time)이 짧은 중간 우두머리는 같은 비율로 줄인다.
 
 const PATH := "res://data/feel/boss_fall.tres"
 
@@ -12,12 +12,9 @@ const PATH := "res://data/feel/boss_fall.tres"
 ## 쓰러진 몸이 또렷이 보이는 시간, 사라지는 시간.
 @export var rest: float = 0.45
 @export var gone: float = 0.85
-## 빠져나가는 원소: 광폭 기운의 솟는 거리 배, 조각 수 배, 퍼지는 거리(몸 키의 몫), 피어 있는 초. 기꺾은 small만큼만.
+## 빠져나가는 원소: 광폭 기운의 솟는 거리 배, 피어 있는 초 (물러나는 넷만).
 @export var tall: float = 1.45
-@export var bits_mult: float = 1.8
-@export var bits_reach: float = 1.1
 @export var element_time: float = 1.35
-@export var small: float = 0.55
 ## 화면이 영웅에서 대장 쪽으로 기우는 몫.
 @export var look: float = 0.6
 ## 숨 멈춤 뒤 제 빠르기로 돌아오는 초, 멈춘 빠르기.

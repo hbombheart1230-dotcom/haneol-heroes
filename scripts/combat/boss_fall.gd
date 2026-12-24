@@ -1,7 +1,7 @@
 class_name BossFall
 extends EnemyDeathPose
 ## 대장이 쓰러지는 순간 (BossFallData, 12-24 점수표 '몸이 사라지고 글 띠만'): 3D 몸이 있는 우두머리는 이 길로.
-## 기록상 살아남은 장수(defeat_retreat, '적장 퇴각')는 무릎을 꿇고 원소에 싸여 사라지고, 나머지는 쓰러져 원소에 싸여 사라진다.
+## 기록상 살아남은 장수(defeat_retreat, '적장 퇴각')는 무릎을 꿇고 원소에 싸여 사라지고, 나머지 여덟은 지금 있는 쓰러짐과 흩어짐 그대로 — 하얀 화면과 글 띠만 치워 몸이 보이게.
 ## 죽는 순간의 일(killed 신호·처치 연출·승리)은 EnemyDeathPose처럼 그대로 그 순간에 — 몸만 남는다.
 
 var _k := 1.0
@@ -47,7 +47,10 @@ func _process(_delta: float) -> void:
 	var s := BossFallData.get_default().at((GameTime.now_ms() - _start_ms) / 1000.0, _k)
 	if s.z > 0.0 and not _let_go:
 		_let_go = true
-		BossRelease.play(enemy, 1.0, (_rig.data as Live3DHeroData).wide_view)
+		if _kneel.x >= 0.0:
+			BossRelease.play(enemy, (_rig.data as Live3DHeroData).wide_view)
+		else:
+			Feedback.enemy_dissolved(enemy)  # 쓰러진 대장은 지금 게임의 흩어짐 그대로
 	_apply(s.x, s.y)
 	if (GameTime.now_ms() - _start_ms) / 1000.0 >= BossFallData.get_default().end() * _k:  # 몸이 사라진 뒤 남은 기운까지
 		enemy.queue_free()
@@ -60,4 +63,3 @@ func _apply(fall: float, fade: float) -> void:
 		_rig.play_body(BreakSlump.KEY, false, lerpf(_kneel.x, _kneel.y, ease(fall, 0.6)), 0.0)
 	if enemy.sprite:
 		enemy.sprite.modulate.a = 1.0 - fade * fade
-	BossFrenzyAura.glow(enemy, Color(BossRelease.colour(enemy), maxf(fade, 0.001) * 0.95), 0.0)  # 사라지는 몸이 원소색으로 물든다
