@@ -6,7 +6,8 @@ extends SceneTree
 const CARDS := {"tap": ["", "haeryong_wide*3", "haeryong_deep*3", "major_whirl", "sign_storm"], "dash": ["", "pado_long*3", "pado_more*3", "major_trail", "major_tide"],
 	"charge": ["", "haeil_big*3", "haeil_more*3", "major_lance", "major_triple"], "counter": ["", "counter_power*3", "counter_more*3", "major_follow", "major_radial"]}
 const TIDE := "res://data/upgrades/synergies/yi_sun_sin_tide_form.tres"
-const AT := {"tap": [14, 50, 85, 120, 165], "dash": [24, 42, 60, 80, 120], "charge": [150, 186, 194, 202, 214], "counter": [20, 40, 75, 130, 190]}
+const STEP := {"tap": 5, "dash": 5, "charge": 10, "counter": 5}
+const LAST := {"tap": 100, "dash": 100, "charge": 240, "counter": 120}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 const STAGE := 2
 
@@ -47,10 +48,10 @@ func _run() -> void:
 			player.facing = Vector2.UP
 			var foes: Array[Enemy] = []
 			for i in 14:
-				var r: float = [70.0, 120.0, 170.0, 215.0, 265.0][i % 5]
+				var r: float = [60.0, 110.0, 160.0, 210.0, 260.0][i % 5]
 				var d := load("res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
 				d.xp = 0
-				var e := spawner.spawn_at(d, spot + Vector2(0, -150) + Vector2.RIGHT.rotated(TAU * i / 14.0 + 0.2) * r)
+				var e := spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(TAU * i / 14.0 + 0.2) * r)
 				e.target = null
 				if slot != "counter":
 					e.attack = null
@@ -87,13 +88,12 @@ func _run() -> void:
 			if slot == "counter":  # 느려짐과 멈춤은 걸어오는 적이라야 보인다
 				for e in foes:
 					e.target = player
-			var want: Array = AT[slot]
-			for f in int(want[-1]) + 1:
+			for f in int(LAST[slot]) + 1:
 				for e in foes:
 					if is_instance_valid(e) and e.attack:
 						e.attack.hold_left = 1.0
 				await RenderingServer.frame_post_draw
-				if want.has(f):
+				if f % int(STEP[slot]) == 0:
 					root.get_texture().get_image().save_png("%s/%s_%s_%03d.png" % [a[0], slot, set_v.replace("*3", "") if set_v != "" else "plain", f])
 			var lost := 0
 			var hit := 0
