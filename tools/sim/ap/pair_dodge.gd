@@ -68,6 +68,11 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 	FoeHunt.setup(hero, heroes, have, s)
 	FoeHunt.difficulty_id = StringName(plan().get("difficulty", "normal"))
 	FoeHunt.stage_index = FoeHunt._own  # 둘째 바퀴의 첫 전장: 겹쳐 나온 적장이 짝이 된다
+	if _film != "":  # 촬영은 한산 (둘째 바퀴 안에서 한산이 나오는 칸으로)
+		for i in range(FoeHunt._own, FoeHunt._own + 24):
+			if FoeHunt.stage_id_at(i) == &"hansan_1592":
+				FoeHunt.stage_index = i
+				break
 	SideMode.active = SideMode.HUNT
 	_pd.from_round = 1 if on else 9999
 	FoeHuntRun.reload = func() -> void:
@@ -96,7 +101,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			_herd_until = now + AFTER
 		elif pairs.step == FoePairs.Step.AMBUSH:
 			_amb_until = now + AFTER
-		if _film != "" and _film_from < 0.0 and herder:
+		if _film != "" and _film_from < 0.0 and herder and pairs.step == FoePairs.Step.REST and pairs.left < 1.0:  # 첫 외침 1초 전부터
 			_film_from = now
 	var hp := p.health.current
 	if _hp > hp:
