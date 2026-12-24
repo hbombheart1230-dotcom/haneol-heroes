@@ -15,7 +15,8 @@ func test_every_stage_look_has_object_tint() -> void:
 		if not f.ends_with(".tres"):
 			continue
 		var l := load(LOOKS + f) as StageLook
-		assert_object(l).is_not_null()
+		if l == null:  # 같은 폴더의 다른 자료 (얼음 바닥)
+			continue
 		n += 1
 		assert_bool(l.object_light.is_equal_approx(Color.WHITE)).override_failure_message("%s: 빛 색이 비었다" % f).is_false()
 		assert_float(l.object_light.get_luminance()).override_failure_message("%s: 빛 색이 너무 어둡다" % f).is_greater(0.6)
