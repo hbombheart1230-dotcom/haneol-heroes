@@ -1,0 +1,148 @@
+shader_type canvas_item;
+render_mode blend_premul_alpha;
+// 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
+// 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
+// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬), w = 씨앗
+// (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
+
+uniform sampler2D noise_tex : repeat_enable, filter_linear;
+uniform float now = 0.0;
+uniform float core = 0.0;  // 0 = 가 (금빛 몸에 먹 결), 1 = 나 (뜨거운 심)
+uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
+uniform vec4 deep : source_color = vec4(1.0, 0.8, 0.16, 1.0);
+uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
+uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.02, 1.0);
+uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 굵기
+uniform float fall = 0.06;  // 하늘에서 땅까지
+uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
+uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
+
+// 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
+float sm(float a, float b, float x) {
+	float t = clamp((x - a) / (abs(b - a) < 0.00001 ? 0.00001 : b - a), 0.0, 1.0);
+	return t * t * (3.0 - 2.0 * t);
+}
+
+varying flat vec4 inst;
+varying flat float age;
+varying float u;
+varying float s;
+varying float body;
+varying float ext;
+varying float trunk;
+varying vec2 world;
+
+float kind_of(float z) {
+	return floor(z + 0.5);
+}
+
+// 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
+float light_at(float k, float t) {
+	if (t < 0.0) {
+		return 1.0;
+	}
+	if (k < 0.5) {
+		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
+	}
+	if (k < 1.5) {
+		float f = t < 0.1 ? 1.0 : (t < 0.13 ? 0.35 : (t < 0.2 ? 1.0 : (t < 0.225 ? 0.3 : 0.8 * (1.0 - (t - 0.225) / 0.2))));
+		return max(f, 0.0);
+	}
+	return max(1.0 - t / 0.2, 0.0);
+}
+
+void vertex() {
+	inst = INSTANCE_CUSTOM;
+	age = mod(now - inst.x + 8.0, 4.0);
+	float k = kind_of(inst.z);
+	float set = floor((UV.x + 2.0) / 4.0);
+	u = UV.x - set * 4.0;
+	s = UV.y;
+	trunk = COLOR.a;
+	float on = step(abs(set - inst.y), 0.5);
+	float lit = light_at(k, age - fall);
+	if (k > 1.5 && k < 2.5) {
+		lit = 1.0;
+	}
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : half_px.w);
+	if (k < 0.5) {
+		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
+	}
+	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
+	float pull = 0.0;
+	if (k > 0.5 && k < 1.5) {
+		base *= fract(inst.w) * 8.0;
+		if (strand >= 0.0) {
+			pull = sm(0.0, gather, age - fall);
+			on *= step(strand + 0.5, floor(inst.w)) * step(pull, 0.999);  // 수만큼만, 다 끌려들면 기둥의 것
+			base /= max(fract(inst.w) * 8.0, 0.1);
+		}
+	}
+	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
+	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
+	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
+	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
+		float foot = sm(1.0, 0.955, s);
+		body *= mix(0.12, 1.0, sqrt(foot));
+		ext *= mix(0.45, 1.0, foot);
+	}
+	if (k > 1.5) {
+		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
+	}
+	VERTEX.x *= 1.0 - pull;
+	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.0), pull);
+	VERTEX = on > 0.5 && lit > 0.0 ? VERTEX + n * u * ext : vec2(0.0);
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+void fragment() {
+	float k = kind_of(inst.z);
+	float seed = fract(inst.w) * 7.13 + inst.y * 0.37;
+	float t = age - fall;
+	float lit = light_at(k, t);
+	float head = clamp(age / fall, 0.0, 1.0);
+	float show = sm(head + 0.004, head - 0.004, s);
+	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
+	if (k > 1.5 && k < 2.5) {  // 땅을 기는 전기: 짧은 토막이 밖으로 달려가며 지직인다
+		float run = age * 1.9 - fract(inst.w * 5.3) * 0.35;
+		show = sm(run, run - 0.06, s) * sm(run - 0.55, run - 0.35, s);
+		float beat = fract(sin(dot(vec2(floor(age * 24.0), inst.w * 91.7), vec2(12.99, 78.23))) * 43758.5);
+		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
+		tip = 0.0;
+	}
+	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
+	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
+	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
+	float d = abs(u) * ext;
+	float b = body * (0.55 + 0.5 * n1 + 0.35 * n2);  // 붓 가장자리: 굵기가 결대로 들쭉날쭉
+	float fill = sm(b + 0.9, b - 0.9, d);
+	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
+	float rim = sm(b + line + 0.9, b + line - 0.9, d) * sm(0.12, 0.3, n2 + 0.25);
+	vec3 col = mix(deep.rgb, gold.rgb, sm(b, b * 0.35, d));
+	float at = u * ext;
+	float flash = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	if (core < 0.5) {  // 가: 금빛 몸 안에 길게 흐르는 먹 결 둘 (붓이 갈라진 자국, 굵은 줄기만)
+		float n3 = texture(noise_tex, vec2(along * 0.45 + seed * 1.7, 0.83)).r;
+		float a1 = (n3 - 0.5) * b * 2.4 + b * 0.32;
+		float a2 = (n1 - 0.5) * b * 1.2 - b * 0.42;
+		float vein = sm(b * 0.13 + 0.4, b * 0.03, abs(at - a1)) * sm(0.36, 0.5, n3)
+			+ sm(b * 0.09 + 0.4, b * 0.02, abs(at - a2)) * sm(0.52, 0.62, n1);
+		col = mix(col, hot.rgb, max(tip * 0.7, flash * 0.75) * sm(b, b * 0.3, d));
+		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * sm(3.0, 6.0, body) * (1.0 - flash * 0.7));
+	} else {  // 나: 가운데만 뜨겁게
+		float c = sm(b * mix(0.6, 0.95, flash), b * 0.16, d);
+		col = mix(col, hot.rgb, max(c, tip * 0.8));
+	}
+	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d));
+	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
+	vec3 paint = mix(ink.rgb, col, fill) * cover;
+	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
+	paint += gold.rgb * tip * fill * show * 0.5;
+	if (k > 0.5 && k < 1.5) {
+		float near = sm(105.0, 48.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
+		paint *= 1.0 - near * 0.88;
+		cover *= 1.0 - near * 0.88;
+	}
+	COLOR = vec4(paint, cover);
+}

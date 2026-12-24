@@ -23,7 +23,6 @@
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="vfx_hit"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_lightning_hit.tres" id="vfx_hit_bolt"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_impact.tres" id="vfx_impact"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_earth/quake_earth_impact.tres" id="vs_quake_land"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_earth/quake_earth.tres" id="quake_earth"]
@@ -205,23 +204,21 @@ cast_lead = 0.06
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
 blow = 2
-fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("auto", "big")
 growth = true
 top_plus_props = PackedStringArray("max_bolts")
 icon = ExtResource("i_lightning")
 id = &"lightning"
+hit_style = 6
 display_name = "낙뢰"
 air_hold = true
 last_radius_mult = 1.5
 last_gap = 0.1
 last_shake = 0.35
 last_sfx = &"gugak_big"
-last_vfx_gain = 1
 bolt_beat = 0.065
 spread_bolts = true
 last_stop = 0.1
-last_ground_vfx = ExtResource("vs_quake")
 last_ground_sfx = &"gugak_buk"
 linger_pulses = 3
 linger_delay = 0.2
