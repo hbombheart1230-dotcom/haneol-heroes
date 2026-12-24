@@ -17,8 +17,10 @@ const READ := {"GRAB": 0.1, "FLING": 0.1, "BLIND": 0.42, "FUSE": 0.4, "SWALLOW":
 const READ_PILSAL := 0.2  ## 필살의 답을 그림만 보고 [짐작 — 잰 것이 없음]
 const ARROWS: Array[String] = ["TETHER", "FLING", "GRAB", "FUSE", "DRAG", "CAGE"]
 const POLICY := "res://scripts/combat/hint_rule.gd"
-## 29 정책을 옮긴 것: 난이도 → [글이 늘 뜨나, 필살 글이 늘 뜨나, 화살촉이 다 뜨는 초 (−1 = 처음만)].
-const TABLE := [[true, true, 0.0], [false, true, 1.1], [false, false, -1.0]]
+## 29 정책을 옮긴 것: 난이도 → [글이 늘 뜨나, 필살 글이 늘 뜨나, 겪은 기술의 화살촉을 기다리는 초 (−1 = 안 뜸, 처음이면 어디서나 바로)].
+const TABLE := [[true, true, 0.0], [false, true, 0.5], [false, false, -1.0]]
+const WAIT_PART := 0.4  # 짧게 묶는 것은 그 시간의 이 몫까지만 기다림
+const ARROW_IN := 0.1
 
 static var _met := {}
 static var c := {}
@@ -34,17 +36,18 @@ static func on() -> bool:
 
 
 ## 게임의 정책에 묻는다 (없으면 표).
-static func ask(level: int, id: String, met: int, held: float) -> Dictionary:
+static func ask(level: int, id: String, met: int, held: float, held_for: float = INF) -> Dictionary:
 	if ResourceLoader.exists(POLICY):
-		return (load(POLICY) as GDScript).call(&"ask", level, id, met, held)
-	return table_ask(level, id, met, held)
+		return (load(POLICY) as GDScript).call(&"ask", level, id, met, held, held_for)
+	return table_ask(level, id, met, held, held_for)
 
 
-static func table_ask(level: int, id: String, met: int, held: float) -> Dictionary:
+static func table_ask(level: int, id: String, met: int, held: float, held_for: float = INF) -> Dictionary:
 	var r: Array = TABLE[clampi(level, 0, 2)]
 	if id.get_slice("/", 1).begins_with("PILSAL_"):
 		return {"word": met <= 0 or bool(r[1]), "arrow": 0.0}
-	var arrow := (1.0 if met <= 0 else 0.0) if float(r[2]) < 0.0 else (1.0 if held >= float(r[2]) else 0.0)
+	var wait := minf(float(r[2]), held_for * WAIT_PART)
+	var arrow := 1.0 if met <= 0 or wait == 0.0 else (0.0 if wait < 0.0 else clampf((held - wait) / ARROW_IN, 0.0, 1.0))
 	return {"word": met <= 0 or bool(r[0]), "arrow": arrow}
 
 
@@ -69,8 +72,8 @@ static func judge(word: bool, read_p: float, mem: float, pic: float, rolls: Arra
 	return ["arrow", arrow_at] if arrow_at < lost_s else ["lost", lost_s]
 
 
-## 이 기술을 만났다: 알게 되기까지 (초, react는 부르는 쪽이 더한다). what = 디버프 종류 이름 또는 "PILSAL_…", read_s = 글을 읽는 시간.
-static func meet(e: Enemy, what: String, d: EnemyAttackData, read_s: float) -> float:
+## 이 기술을 만났다: 알게 되기까지 (초, react는 부르는 쪽이 더한다). what = 디버프 종류 이름 또는 "PILSAL_…", read_s = 글을 읽는 시간, held_for = 디버프가 묶는 시간.
+static func meet(e: Enemy, what: String, d: EnemyAttackData, read_s: float, held_for: float = INF) -> float:
 	if c.is_empty():
 		reset()
 	var id := (String(e.data.id) if e.data else "") + "/" + what
@@ -81,8 +84,9 @@ static func meet(e: Enemy, what: String, d: EnemyAttackData, read_s: float) -> f
 	var pic := READ_PILSAL if what.begins_with("PILSAL_") else float(READ.get(what, 0.4))
 	var at := INF
 	if ARROWS.has(what):
-		for held: float in [0.0, 1.1]:
-			if at == INF and float(ask(e.difficulty_mode, id, met, held)["arrow"]) > 0.5:
+		for i in 31:  # 2초 안에서 화살촉이 절반 넘게 뜨는 첫 때
+			var held := i / 15.0
+			if at == INF and float(ask(e.difficulty_mode, id, met, held, held_for)["arrow"]) > 0.5:
 				at = held
 	var out := judge(bool(ask(e.difficulty_mode, id, met, 0.0)["word"]), BotProfile.read_p(), memory(BotHands.f("learn"), met), pic,
 		[BotRng.f(&"hint_word", serial), BotRng.f(&"hint_mem", serial), BotRng.f(&"hint_pic", serial)], read_s, BotHands.f("hesitate") * (1.0 - pic) if not what.begins_with("PILSAL_") else INF, at)  # 필살의 답은 해 보다 알 수 있는 것이 아니라 그 창에서는 끝까지 모른다

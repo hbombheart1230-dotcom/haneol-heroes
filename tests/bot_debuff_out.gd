@@ -54,7 +54,8 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 		var re: Array = BotHands.P["react"]
 		var react := BotRng.range_f(&"debuff_react", [_n], float(re[0]), float(re[1]))
 		var data := run.get(&"d") as BossDebuffData
-		_see_at = now + (react + BotHints.meet(boss, str(BossDebuffData.Kind.find_key(data.kind)), null, BotProfile.ANSWER_READ) if BotHints.on() and data
+		_see_at = now + (react + BotHints.meet(boss, str(BossDebuffData.Kind.find_key(data.kind)), null, BotProfile.ANSWER_READ,
+			BossDebuffData.at(data.seconds, boss.difficulty_mode)) if BotHints.on() and data
 			else notice(react, _n, BotProfile.ANSWER_READ))
 		_tap = 0.0
 	if now < _see_at:
