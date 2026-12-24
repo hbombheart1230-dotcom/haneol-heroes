@@ -4,6 +4,7 @@ extends Node2D
 ## 대장에게서 영웅까지 붉은 겨눔 획 (적 예고색). 대숲이 막으면 획이 대숲에서 끊기고 그 끝을 한지빛 획이 가로막는다 — 숨은 것이 바로 읽히게.
 
 const AIM := Color(0.78, 0.13, 0.1)
+const GOLD := Color(0.98, 0.80, 0.34)  # 여기 서라 (오시와케 물러날 자리와 같은 말)
 
 var _ink := InkBatch.new()  # 밑동 그림 조각
 var a: PilsalLureAnswer
@@ -92,8 +93,8 @@ func _draw() -> void:
 		if _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
 			var way := (spots[i] - a.home).normalized()
 			_shade(spots[i], way, a.hid == i, f)
-			if a.hid != i:
-				_point(spots[i] + way * data.lure_behind * 0.5, f)
+			if a.hid != i:  # 숨을 땅: 어두운 그늘 가운데 한지빛으로 밝은 자리 (12-24: 작은 화살촉만으로는 어디인지 안 보였다)
+				_ground(spots[i] + way * data.lure_behind * 0.5, f)
 		if i == _bite and _fall_t >= 0.0:
 			_stump(i, f)
 		elif p == null or p.global_position.y >= spots[i].y:
@@ -112,11 +113,20 @@ func _shade(at: Vector2, way: Vector2, on: bool, f: float) -> void:
 		InkPaint.along(self, InkPaint.STROKE, from, to, data.lure_px * (0.5 - 0.16 * edge), Color(0.03, 0.05, 0.04, ((0.62 if on else 0.42) - 0.16 * edge) * f), 0.06)
 
 
-## 숨을 자리: 한지빛 붓 화살촉이 아래로 까딱인다 (고리 대신, 숨으면 사라짐).
+## 숨을 땅: 금빛 마른 붓 획 셋을 가로로 쓸어 놓는다 (동그라미 아님), 천천히 숨 쉰다.
+func _ground(at: Vector2, f: float) -> void:
+	var a0 := (0.62 + 0.16 * sin(_t * TAU * 1.3)) * f
+	for k in 3:
+		var half := Vector2(74.0 - 14.0 * absf(k - 1.0) - 6.0 * k, -5.0 + 3.0 * k)
+		var mid := at + Vector2(8.0 * (k - 1), 22.0 * (k - 1))
+		InkPaint.along(self, InkPaint.STROKE, mid - half, mid + half, 34.0, Color(GOLD, a0), 0.08)
+
+
+## 숨을 자리: 금빛 큰 붓 화살촉이 아래로 까딱인다 (대숲 그림 위 층, 고리 대신, 숨으면 사라짐).
 func _point(at: Vector2, f: float) -> void:
-	var y := -58.0 + 9.0 * sin(_t * TAU * 1.3)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + Vector2(0, y + 3.0), PI * 0.5, Vector2(50, 46), Color(0.02, 0.03, 0.02, 0.7 * f))
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + Vector2(0, y), PI * 0.5, Vector2(40, 36), Color(AnswerMark.DEFAULT.color, 0.95 * f))
+	var y := -52.0 + 14.0 * sin(_t * TAU * 1.3)
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y + 4.0), PI * 0.5, Vector2(108, 100), Color(0.02, 0.03, 0.02, 0.85 * f))
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y), PI * 0.5, Vector2(86, 78), Color(GOLD, f))
 
 
 ## 몸 위: 겨눔 획 · 영웅을 가려 주는 앞쪽 대숲 (옅게) · 박힌 대숲 (대장 몸 위, 물린 것이 보이게).
@@ -133,6 +143,10 @@ func _draw_top() -> void:
 				_cut_here(i, f)
 		elif p and p.global_position.y < spots[i].y:
 			_bamboo(_top, i, f * (0.6 if p.global_position.distance_to(spots[i]) < data.lure_art_px * 0.8 else 1.0))
+	if _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
+		for i in spots.size():
+			if a.hid != i:
+				_point(spots[i] + (spots[i] - a.home).normalized() * data.lure_behind * 0.5, f)
 	if p and _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
 		var from := a.home + Vector2(0, -20)
 		var to := p.global_position
@@ -140,6 +154,11 @@ func _draw_top() -> void:
 		if hid:
 			to = spots[a.hid] - (spots[a.hid] - from).normalized() * data.lure_px * 0.9
 		InkPaint.along(_top, InkPaint.STROKE, from, to, 30.0, Color(AIM, 0.75 * f), 0.15)
+		var k := a.turning()
+		if k > 0.0:  # 돌아설 쪽으로 발밑 붉은 획이 그어진다 (lure_shift_warn초, 다 그어지면 돈다)
+			var foot := Vector2(0, 14)
+			InkPaint.along(_top, InkPaint.STROKE, a.home + foot, (a.home + foot).lerp(a.shift_to + foot, ease(k, 0.6)), 46.0, Color(0.02, 0.03, 0.02, 0.7 * f), 0.1)
+			InkPaint.along(_top, InkPaint.STROKE, a.home + foot, (a.home + foot).lerp(a.shift_to + foot, ease(k, 0.6)), 32.0, Color(AIM, 0.95 * f), 0.1)
 		if hid:  # 대숲이 막음: 획이 대숲 앞에서 끊기고 그 끝을 가로막는 한지빛 붓 획
 			var bar := (to - from).normalized().orthogonal() * data.lure_px
 			InkPaint.along(_top, InkPaint.STROKE, to - bar * 1.1, to + bar * 1.1, 40.0, Color(0.02, 0.03, 0.02, 0.9 * f))

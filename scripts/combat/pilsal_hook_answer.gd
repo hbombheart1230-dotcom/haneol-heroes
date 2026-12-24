@@ -13,6 +13,8 @@ const LAND_AT := &"pilsal_hook_land_at"
 const AIM := &"pilsal_hook_aim"
 const VIEW := &"pilsal_hook_view"
 const PUSH := &"pilsal_hook_push"  # 던질 때 본 밀 쪽 (큰 밀기가 있을 때, PilsalPushPlan)
+const SPOT := &"pilsal_hook_spot"  # 지금 칠 자리 (끊긴 자리)
+const SLIDE := 1600.0  # 칠 자리가 사슬을 따라 미끄러지는 빠르기 (px/초)
 const BITTEN := 1
 
 
@@ -48,6 +50,25 @@ static func strike_point(boss: Vector2, aim: Vector2, frac: float) -> Vector2:
 	return aim.lerp(boss, frac)
 
 
+## 순수: 사슬에서 영웅에게 가장 가까운 칠 자리 — 갈고리 쪽 frac부터 대장에게서 keep px 떨어진 데까지.
+static func nearest(boss: Vector2, aim: Vector2, frac: float, keep: float, hero: Vector2) -> Vector2:
+	var a := strike_point(boss, aim, frac)
+	var far := boss.distance_to(aim)
+	if keep <= 0.0 or boss.distance_to(a) <= keep:
+		return a
+	return Geometry2D.get_closest_point_to_segment(hero, a, boss + (aim - boss) / far * keep)
+
+
+## 칠 자리를 영웅 곁으로 (매 틱, 사슬이 박힌 동안).
+static func _slide(e: Enemy, d: PilsalAnswerData, p: Player) -> void:
+	for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
+		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
+			if d.chain_slide_px > 0.0:
+				var to := nearest(mouth(e), e.get_meta(AIM), d.chain_frac, d.chain_slide_px, p.global_position)
+				(w as Enemy).global_position = (w as Enemy).global_position.move_toward(to, SLIDE * e.get_physics_process_delta_time())
+			e.set_meta(SPOT, (w as Enemy).global_position)
+
+
 ## 남은 답: 사슬이 서 있으면 산 사슬 수, 아니면 1 (아직 안 물었음).
 static func left(e: Enemy, alive: int) -> int:
 	return alive if int(e.get_meta(STATE, 0)) == BITTEN else 1
@@ -66,6 +87,8 @@ static func tick(e: Enemy) -> void:
 	if d == null or p == null:
 		return
 	var now := EnemyAttack.now_sec()
+	if bitten(e):
+		_slide(e, d, p)
 	if not e.has_meta(AIM) and now >= float(e.get_meta(HOOK_AT, INF)):  # 던짐
 		var n := int(e.get_meta(BossPilsalAnswer.OK, 0)) + int(e.get_meta(BossPilsalAnswer.FAIL, 0))
 		var aim := _aim_point(e, p, d, 1.0 if n % 2 == 0 else -1.0)
@@ -111,7 +134,7 @@ static func snapped(e: Enemy) -> void:
 	var v := _view(e)
 	var at := e.get_meta(AIM, e.global_position) as Vector2
 	if v:
-		v.snap(strike_point(mouth(e), at, BossPilsalAnswer.data_of(e).chain_frac if BossPilsalAnswer.data_of(e) else 0.3))
+		v.snap(e.get_meta(SPOT) if e.has_meta(SPOT) else strike_point(mouth(e), at, BossPilsalAnswer.data_of(e).chain_frac if BossPilsalAnswer.data_of(e) else 0.3))
 		e.remove_meta(VIEW)  # 그림은 제 손으로 걷힌다
 	if Feedback.instance:
 		Feedback.instance.play(&"e_heavy", 0.0, 0.7)
@@ -127,5 +150,5 @@ static func clear(e: Enemy) -> void:
 	var v := _view(e)
 	if v:
 		v.release()
-	for k in [STATE, HOOK_AT, LAND_AT, AIM, VIEW, PUSH]:
+	for k in [STATE, HOOK_AT, LAND_AT, AIM, VIEW, PUSH, SPOT]:
 		e.remove_meta(k)
