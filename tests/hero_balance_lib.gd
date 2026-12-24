@@ -85,7 +85,7 @@ static func fight(suite: Node, id: String, row: Dictionary, target: String, sd: 
 	elif target == "clear" or target == "mixed":  # 12-24: 다 쓰러뜨리는 데 걸린 초 (dps 칸 = 초, 30 상한), kills 칸 = 그때까지 쓰러뜨린 수
 		clear_pack(rig, target == "mixed")
 		var t0: float = rig.t
-		var want := rig.list.size()
+		var want: int = rig.list.size()
 		rig.stop = func() -> bool: return rig.list.all(func(e: Variant) -> bool: return not is_instance_valid(e) or e.health.is_dead())
 		rig.run(TIME)
 		out["dps"] = minf(rig.t - t0, TIME)
