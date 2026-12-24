@@ -179,7 +179,7 @@ func test_sweep_stroke_stays_inside_the_band() -> void:
 
 ## 공정함 (메인 12-24): 이어치기 하나 = 내닫기 1번 + 걸음. 첫 타를 내달아 피한 뒤, 둘째·셋째는 내닫지 않고 걷기만으로 벗어난다.
 ## 예고가 뜬 뒤 REACT초에 걷기 시작해 한 방향으로 계속 걷는다. 대장은 그동안 영웅 쪽으로 내딛는다 (AttackTrack.step_velocity와 같은 규칙).
-const REACT := 0.3
+const REACT := 0.35
 
 
 func _walks_out(d: EnemyAttackData, dist: float, speed: float, way: float) -> bool:
