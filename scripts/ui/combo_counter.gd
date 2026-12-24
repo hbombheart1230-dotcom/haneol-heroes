@@ -166,7 +166,7 @@ func _under_boss_banner() -> bool:
 
 
 func _draw() -> void:
-	if _n == 0 or data == null or _under_boss_banner():
+	if _n == 0 or data == null or _under_boss_banner() or FoePairLook.loud():  # 협공 외침이 뜬 동안은 비킨다
 		return
 	var fin := finishing()
 	var px := size_for(_n, fin, data)

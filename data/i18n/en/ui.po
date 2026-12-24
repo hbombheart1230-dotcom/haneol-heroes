@@ -1629,3 +1629,9 @@ msgstr "First %d open"
 
 msgid "사냥 끝"
 msgstr "Hunt over"
+
+msgid "몰아넣어라!"
+msgstr "Herd them in!"
+
+msgid "협공이 깨졌다"
+msgstr "Pincer broken"
