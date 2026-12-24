@@ -203,7 +203,8 @@ func _walks_out(d: EnemyAttackData, dist: float, speed: float, way: float) -> bo
 func test_later_hits_can_be_walked_out_of() -> void:
 	var cases := [[_named(OSHIWAKE, "칼 베기"), "res://data/heroes/gwanggaeto.tres"], [_named(OIDANG, "앞발 후려치기"), "res://data/heroes/shin_saimdang.tres"],
 		[_named(load("res://data/enemies/yodong_murongxi.tres"), "칼 휘두르기"), "res://data/heroes/gwanggaeto.tres"],
-		[_named(load("res://data/enemies/jurchen_chieftain.tres"), "도끼 휘두르기"), "res://data/heroes/sejong.tres"]]
+		[_named(load("res://data/enemies/jurchen_chieftain.tres"), "도끼 휘두르기"), "res://data/heroes/sejong.tres"],
+		[_named(load("res://data/enemies/four_garrisons_chief.tres"), "칼 베기"), "res://data/heroes/sejong.tres"]]
 	for c: Array in cases:
 		var speed: float = (load(c[1]) as HeroData).move_speed
 		var d := (c[0] as EnemyAttackData).follow_up
