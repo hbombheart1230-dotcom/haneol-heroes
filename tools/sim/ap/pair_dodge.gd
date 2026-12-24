@@ -19,6 +19,7 @@ var _frames := 0
 var _film_from := -1.0
 var _times: PackedStringArray = []
 var _m: Node
+var _boost := 0
 var _pd: FoePairData = load("res://data/pairs/herd_ambush.tres")  # 게임이 쓰는 바로 그 자료 (같은 캐시)
 
 
@@ -49,6 +50,7 @@ func _run() -> void:
 		print("[pair] film frames %d" % _frames)
 	print("[pair] done")
 	_pd.from_round = 1
+	_pd.steady = false
 	FoeHunt.stop()
 	FoeHuntRun.reload = Callable()
 	if current_scene:
@@ -75,21 +77,30 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 				break
 	SideMode.active = SideMode.HUNT
 	_pd.from_round = 1 if on else 9999
+	_pd.steady = OS.get_environment("HH_PAIR_STEADY") == "1"
+	_boost = 0
 	FoeHuntRun.reload = func() -> void:
 		_limit = 0.0
 	_hp = -1
-	_n = {"herd": 0, "ambush": 0, "hits": 0, "dmg": 0, "cycles": 0, "broken": 0}
+	_n = {"herd": 0, "ambush": 0, "hits": 0, "dmg": 0, "cycles": 0, "broken": 0, "delayed": 0}
 	_herd_until = -1.0
 	_amb_until = -1.0
 	_stage = String(FoeHunt.stage_id())
 	var r: Dictionary = await _one(load("res://data/stages/%s.tres" % _stage) as StageTheme, hero_path, s, miss)
-	print("[pair] %s %s seed %d miss %d pair %s secs %.0f end %s cycles %d broken %d herd %d ambush %d hits %d dmg %d" % [hero.id, _stage, s,
-		roundi(miss * 100.0), "on" if on else "off", float(r["total"]), r["result"], _n["cycles"], _n["broken"], _n["herd"], _n["ambush"], _n["hits"], _n["dmg"]])
+	print("[pair] %s %s seed %d miss %d pair %s secs %.0f end %s cycles %d broken %d herd %d ambush %d hits %d dmg %d delayed %d" % [hero.id, _stage, s,
+		roundi(miss * 100.0), "on" if on else "off", float(r["total"]), r["result"], _n["cycles"], _n["broken"], _n["herd"], _n["ambush"], _n["hits"], _n["dmg"], _n["delayed"]])
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
 	_m = m
 	var p := bot.player
+	if _boost == 0:  # 안 피하는 손: 첫 협공까지 살아 있게 재는 판에서만 체력을 늘린다 (HH_PAIR_HP 배, 기본 20)
+		_boost = 1
+		if miss >= 1.0:
+			var k := int(OS.get_environment("HH_PAIR_HP")) if OS.get_environment("HH_PAIR_HP") != "" else 20
+			p.health.max *= k
+			p.health.current = p.health.max
+			_hp = p.health.current
 	var now: float = m.state.elapsed
 	var pairs := FoePairs.of(m.spawner)
 	var both: bool = pairs != null and is_instance_valid(pairs.herder) and is_instance_valid(pairs.waiter) and pairs.paired(pairs.herder)
@@ -98,6 +109,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if pairs:
 		_n["cycles"] = pairs.done
 		_n["broken"] = pairs.broken
+		_n["delayed"] = pairs.delayed
 		if pairs.step == FoePairs.Step.HERD:
 			_herd_until = now + AFTER
 		elif pairs.step == FoePairs.Step.AMBUSH:

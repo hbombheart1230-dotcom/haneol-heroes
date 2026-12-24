@@ -146,17 +146,35 @@ func test_killing_one_breaks_the_pair() -> void:
 	assert_int(pairs.broken).override_failure_message("한 번만 알린다").is_equal(1)
 
 
-func test_staggering_one_cuts_the_attack_but_keeps_the_pair() -> void:
+func test_stun_delays_quietly_and_comes_back() -> void:
 	pairs.pair(a, b)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
-	a._stun_left = 1.0  # 갑옷 깨짐 (EnemyHits.on_poise): 멈칫 + 예고 끊김
+	a._stun_left = 0.5  # 갑옷 깨짐 (EnemyHits.on_poise): 멈칫 + 예고 끊김
 	a.attack.cancel()
 	_run(0.05)
-	assert_int(pairs.broken).is_equal(1)
+	assert_int(pairs.broken).override_failure_message("묶인 것은 깨짐이 아니다 (글 없음)").is_equal(0)
+	assert_int(pairs.delayed).is_equal(1)
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_int(b.attack.state).override_failure_message("기다리던 짝은 치지 않는다").is_equal(EnemyAttack.State.READY)
-	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).override_failure_message("남은 쪽 (짝)이 머뭇거린다").is_true()
-	assert_bool(pairs.paired(a)).override_failure_message("둘 다 살아 있으면 짝은 그대로 (쉰 뒤 다시)").is_true()
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).override_failure_message("머뭇거림도 없다").is_false()
+	assert_bool(pairs.paired(a)).is_true()
+	a._stun_left = 0.0
+	_run(pairs.data.retry + 1.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).override_failure_message("풀린 뒤 다시 온다").is_equal(FoePairs.Step.CALL)
+
+
+func test_steady_pair_is_not_stunned_during_the_attack() -> void:
+	pairs.data = pairs.data.duplicate()
+	pairs.data.steady = true
+	pairs.pair(a, b)
+	a.stun(1.0)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_bool(FoePairs.steady(a) and FoePairs.steady(b)).is_true()
+	a._stun_left = 0.0
+	a.stun(1.0)
+	assert_bool(a.is_stunned()).override_failure_message("협공 중엔 묶이지 않는다").is_false()
+	pairs.data.steady = false
+	assert_bool(FoePairs.steady(a)).is_false()
 
 
 func test_extra_hunt_elites_are_fighters() -> void:
@@ -202,6 +220,8 @@ func test_others_hold_while_the_pair_attacks() -> void:
 	pairs.pair(a, b)
 	_run(1.0)
 	assert_float(other.attack.hold_left).override_failure_message("쉬는 동안은 다른 적을 막지 않는다").is_equal(0.0)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_float(other.attack.hold_left).override_failure_message("외치는 동안도 막지 않는다 (예고가 떠 있을 때만)").is_equal(0.0)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	assert_float(other.attack.hold_left).override_failure_message("협공 동안 다른 적은 공격을 미룬다").is_greater(0.0)
 	other.free()

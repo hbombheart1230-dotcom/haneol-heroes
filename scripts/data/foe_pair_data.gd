@@ -21,11 +21,15 @@ extends Resource
 @export var ambush: EnemyAttackData
 ## 외침이 막혀 (알림 띠 등) 시작 못 하면 이 초 뒤 그만둔다.
 @export var give_up: float = 2.0
-## 협공 동안 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다 — 협공이 끝나면 이만큼 뒤에 풀림).
-@export var hush: float = 0.4
+## 두 예고가 떠 있는 동안 (쓸기·짝의 공격) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 외침·쉬는 동안은 평소대로.
+@export var hush: float = 0.2
+## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).
+@export var retry: float = 2.0
+## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
+@export var steady: bool = false
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
-@export var hesitate: float = 1.5
+@export var hesitate: float = 0.8
 @export_group("보이기")
 @export var call_text: String = "몰아넣어라!"
 @export var break_text: String = "협공이 깨졌다"
@@ -34,7 +38,7 @@ extends Resource
 ## 외침 글이 이름표보다 얼마나 더 위에 뜨나 (px).
 @export var text_lift: float = 6.0
 ## "협공이 깨졌다" 자리: 영웅 위쪽 빈 자리 (영웅에게서 위로 px — 영웅 몸·적 이름과 안 겹치게).
-@export var break_up: float = 190.0
+@export var break_up: float = 132.0
 ## 외치는 순간 두 적 발밑에 같은 붓 표시 하나 (초 · 몸 너비의 몇 배 · 굵기 · 빛). 늘 떠 있는 표시는 없다 (사용자 12-24).
 @export var mark_time: float = 0.6
 @export var mark_len: float = 3.2

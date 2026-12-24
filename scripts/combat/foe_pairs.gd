@@ -20,6 +20,8 @@ var left := 0.0
 ## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
 var broken := 0
 var done := 0
+## 묶임·예고 끊김으로 조용히 미뤄진 수.
+var delayed := 0
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
@@ -72,11 +74,11 @@ func tick(delta: float) -> void:
 	var hero := sp.target as Node2D
 	if hero == null:
 		return
-	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 휘청임: 끊긴다
-		_break(waiter if _shaken(herder) else herder)
+	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
+		_delay()
 		return
 	left -= delta
-	if step != Step.REST:  # 협공 동안 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
+	if step == Step.HERD or step == Step.AMBUSH:  # 두 예고가 떠 있는 동안만 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
 		for c in sp.get_children():
 			var o := c as Enemy
 			if o and o != herder and o != waiter and o.attack and not (o.data and o.data.is_boss):
@@ -107,15 +109,15 @@ func tick(delta: float) -> void:
 					step = Step.AMBUSH
 				else:
 					_rest(data.every)
-			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (갑옷이 깨져 풀림 등): 협공이 깨졌다
-				_break(waiter)
+			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
+				_delay()
 		Step.AMBUSH:
 			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.RECOVER:  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
 				_rest(data.every)
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
-				_break(herder)
+				_delay()
 
 
 ## 이 적이 가진 쏘기 (없으면 null).
@@ -132,6 +134,12 @@ static func shot_of(e: Enemy) -> EnemyAttackData:
 func ambush_for(e: Enemy) -> EnemyAttackData:
 	var shot := shot_of(e)
 	return shot if shot else data.ambush
+
+
+## 협공 외침부터 짝의 공격까지 이 적이 묶이지 않는가 (맞기는 함 — FoePairData.steady, EnemyStatus.stun·갑옷 깨짐이 묻는다).
+static func steady(e: Enemy) -> bool:
+	var p := of(e.get_parent()) if e else null
+	return p != null and p.data.steady and p.step != Step.REST and (e == p.herder or e == p.waiter)
 
 
 ## 순수: 짝이 될 수 있는 적장 — 정예·중장 (대장 아님), 혼자 싸울 줄 아는 쪽 (북·깃발로 돕는 정예는 아님).
@@ -200,8 +208,15 @@ func _lost() -> void:
 	step = Step.REST
 
 
-## 협공이 깨졌다: 예고를 거두고, 남은 쪽 who가 머뭇거린다. apart = 짝이 풀림 (하나가 쓰러짐).
-func _break(who: Enemy, apart: bool = false) -> void:
+## 협공이 이번엔 못 나갔다 (묶임·예고 끊김): 글도 머뭇거림도 없이 예고만 거두고, retry초 뒤 둘 다 풀려 있으면 다시 온다.
+func _delay() -> void:
+	_drop()
+	delayed += 1
+	_rest(data.retry)
+
+
+## 걸어 둔 협공 예고·멈춤을 거두고 제 공격으로 되돌린다.
+func _drop() -> void:
 	for one in [herder, waiter]:
 		if _alive(one):
 			var e: Enemy = one
@@ -211,6 +226,11 @@ func _break(who: Enemy, apart: bool = false) -> void:
 			_restore(e, _was_herd if e == herder else _was_wait)
 	_was_herd = null
 	_was_wait = null
+
+
+## 협공이 깨졌다 (짝 하나가 쓰러짐 — 글은 이때만, 메인 12-24 "글은 귀해야"): 예고를 거두고, 남은 쪽 who가 머뭇거린다.
+func _break(who: Enemy, apart: bool = false) -> void:
+	_drop()
 	if _alive(who):
 		who.attack.hold(data.hesitate)
 		who.set_meta(BossPilsalAnswer.STAND, true)
