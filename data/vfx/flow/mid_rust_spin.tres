@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 아비루 녹슨 칼 (30): 날이 무뎌 거칠게 긁고 녹 부스러기가 떨어진다. 한 바퀴 도는 베기 (고리로 안 보이게 꼬리가 먼저 마른다).
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blade_rust_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.2
+hold = -0.18
+dry = 0.28
+depth = 0.32
+edge_px = 3.0
+cover = 0.3
+blunt = 0.6
+leaves = 12
+leaf_px = 9.0
+leaf_fat = 0.65
+leaf_fly = 80.0
+leaf_life = 0.7
+start_k = 0.22
+span = 0.8
+spiral = 0.32

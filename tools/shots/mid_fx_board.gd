@@ -33,6 +33,13 @@ const DRAWS := {
 	"mukpodo_garden": ["shin_saimdang", ["mk_frog", "sejong_saimdang_mid/mk_ink_rain", "d10_mk_ink"]],
 }
 
+## 뽑기로 나오는 한 바퀴 베기 (둘째 칸이 spins): 같은 꼴.
+const SPINS := {
+	"hansan_1592": ["yi_sun_sin", ["waegun_elite", "hansan_mid/elite_spin", "s1_katana"]],
+	"tsushima_1419": ["sejong", ["tsushima_ronin", "sejong_saimdang_mid/ts_spin", "s2_rust"]],
+	"chochungdo": ["shin_saimdang", ["cc_mantis", "chochung_mid/mantis_spin", "s3_sickle"]],
+}
+
 var _side := SIDE
 var _out := ""
 var _list := PackedStringArray()
@@ -51,11 +58,12 @@ func _run() -> void:
 	for t in TipList.get_default().tips:
 		GameSettings.mark_tip_seen(t.id)
 	var only := a[2].split("+") if a.size() > 2 else PackedStringArray()  # 중장 id만 (고친 것 다시 찍기)
-	if a.size() > 1 and a[1] == "draws":
+	if a.size() > 1 and a[1] in ["draws", "spins"]:
+		var book: Dictionary = DRAWS if a[1] == "draws" else SPINS
 		_side = 700
 		SkillGrowthData.mode = 1
-		for id: String in DRAWS:
-			await _stage(id, PackedStringArray(), DRAWS[id])
+		for id: String in book:
+			await _stage(id, PackedStringArray(), book[id])
 		FileAccess.open(_out + "/list.txt", FileAccess.WRITE).store_string("\n".join(_list))
 		print("[mid-board] done %d" % _list.size())
 		quit()

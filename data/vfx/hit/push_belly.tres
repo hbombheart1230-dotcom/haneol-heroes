@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 덕바위 배 울림 (30): 젖은 진흙이 패이고, 끈끈한 진흙 줄기가 솟았다 떨어진다.
+; 덕바위 배 울림 (30): 젖은 진흙이 패이고, 진흙 덩이가 튀었다 떨어진다. 솟는 줄기(jets)는 통나무처럼 보여서 안 쓴다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
 
@@ -16,13 +16,7 @@ press_cracks = 1.0
 press_soft = 0.55
 life = 0.9
 jets = false
-sticky = 0.6
-thick = 0.26
-rise = 0.75
 fly = 0.44
-trail = 0.12
-from = 0.15
-reach = 1.0
 peak = 1.15
 fill = 0.55
 chips = true

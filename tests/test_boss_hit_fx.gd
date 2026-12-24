@@ -245,6 +245,7 @@ func test_picture_reaches_the_hit_edge() -> void:
 	var shot := FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")
 	var jet := FileAccess.get_file_as_string("res://shaders/boss_hit_jet.gdshader")
 	var chip := FileAccess.get_file_as_string("res://shaders/boss_hit_chip.gdshader")
+	var press := FileAccess.get_file_as_string("res://shaders/boss_hit_press.gdshader")
 	assert_str(shot).contains("float far = 0.95 * sqrt(COLOR.g);")
 	assert_str(jet).contains("(0.45 + 0.52 * c.g) * reach")
 	assert_str(chip).contains("0.55 + 0.5 * COLOR.g")
@@ -261,6 +262,8 @@ func test_picture_reaches_the_hit_edge() -> void:
 			far["조각"] = 1.05
 		if d.crack > 0.0:
 			far["금"] = d.crack
+		if d.press:
+			assert_str(press).contains("float full = 0.8 + 0.2 * rnd(id + 20.0);")
 		if far.is_empty():
 			continue
 		var best := 0.0

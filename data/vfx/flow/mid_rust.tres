@@ -3,6 +3,7 @@
 ; 아비루 녹슨 칼 (30): 날이 무뎌 거칠게 긁고 녹 부스러기가 떨어진다.
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/blade_rust_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_rust_spin.tres" id="spin"]
 
 [resource]
 script = ExtResource("1_c")
@@ -19,3 +20,4 @@ leaf_px = 9.0
 leaf_fat = 0.65
 leaf_fly = 80.0
 leaf_life = 0.7
+spin = ExtResource("spin")
