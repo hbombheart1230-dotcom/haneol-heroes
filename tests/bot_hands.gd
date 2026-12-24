@@ -9,7 +9,8 @@ extends RefCounted
 ## 덮어쓴 칸은 [bot] 줄 parts의 over= 에 적힌다 (표 그대로인 판과 섞이지 않게).
 
 ## 봇 13 (12-24): HH_BOT=v13<손> (v13human, v13persona7) = 그 손 그대로 + 회복 챙기기(BotHeal)만 다름. RAW = 적은 이름, NAME = 손 이름.
-static var RAW: String = OS.get_environment("HH_BOT")
+## HH_BOT_LIST=persona0.persona1… (점으로): 씨앗 조각마다 (HH_AP_SEED_BASE = 11 + 7k) 넷씩 한 사람 — 한 런에 여럿, 그래도 한 프로세스에 한 판.
+static var RAW: String = _raw()
 static var V13: bool = RAW.begins_with("v13")
 static var NAME: String = RAW.trim_prefix("v13")
 static var ON: bool = NAME != "" and NAME != "plain"
@@ -23,6 +24,21 @@ static var ANS_READER: bool = OS.get_environment("HH_BOT_ANS_REACT") == "reader"
 static var P: Dictionary = _load()
 
 static var _bound := 0
+
+
+static func _raw() -> String:
+	var list := OS.get_environment("HH_BOT_LIST")
+	if list != "":
+		OS.set_environment("HH_BOT", hand_of(list, int(OS.get_environment("HH_AP_SEED_BASE"))))
+	return OS.get_environment("HH_BOT")
+
+
+## 순수: 이 씨앗을 맡은 사람 (넷씩). 목록 밖이면 빈 이름 (allowed가 거절).
+static func hand_of(list: String, base: int) -> String:
+	var a := list.split(".", false)
+	@warning_ignore("integer_division")
+	var k := (base - 11) / 28
+	return a[k] if base >= 11 and k < a.size() else ""
 
 
 static func _load() -> Dictionary:
@@ -132,7 +148,7 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % (BotFloorSee.VER if not V13 else 13))
+	a.append("ver=%d" % ((13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

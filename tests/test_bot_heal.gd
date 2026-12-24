@@ -44,6 +44,13 @@ func test_hop_turns_only_when_stuck() -> void:
 	BotHop.reset()
 
 
+func test_list_gives_each_person_four_seeds() -> void:
+	assert_str(BotHands.hand_of("persona0.v13persona1", 11)).is_equal("persona0")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 39)).is_equal("v13persona1")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")
