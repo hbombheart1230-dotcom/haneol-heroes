@@ -6,7 +6,8 @@ const GW := preload("res://data/heroes/gwanggaeto.tres")
 const SA := preload("res://data/heroes/shin_saimdang.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HEAVY := preload("res://data/enemies/heavy.tres")
-const ELITE := preload("res://data/enemies/waegun_elite.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const MID := preload("res://data/enemies/waegun_commander.tres")
 const BOSS := preload("res://data/enemies/boss_general.tres")
 const EDGE := 340.0  ## 화면 끝 (넓게 3장 + 맨 위 단계)
 
@@ -146,7 +147,7 @@ func test_each_skill_has_two_cards_and_two_majors() -> void:
 			assert_int(int(big.get(slot, 0))).override_failure_message("%s 큰 변형" % slot).is_equal(2)
 	for id: StringName in [&"quake_daze", &"quake_finish"]:
 		assert_float(_card(GW, id).weight).is_equal(0.0)
-	for id: StringName in [&"critter_dmg", &"critter_quick", &"ink_heavy", &"canvas_hold", &"plum_heal", &"flower_bees"]:
+	for id: StringName in [&"critter_dmg", &"critter_quick", &"ink_heavy", &"canvas_hold", &"plum_heal"]:
 		assert_float(_card(SA, id).weight).is_equal(0.0)
 
 
@@ -251,7 +252,7 @@ func test_one_target_puts_every_critter_on_one_foe() -> void:
 		enemies.clear()
 		var rb := _build(SA, {&"major_focus": 1} if on else {})
 		for i in 4:
-			_foe(Vector2(70 + 40 * i, 60 * (i % 2)))
+			_foe(Vector2(70 + 40 * i, 60 * (i % 2)), SOLDIER)  # 졸병: 센 적은 이 패 없이도 모인다
 		var s := rb.hero.kit.tap as CritterSkill
 		ctx.skill = s
 		var picked := {}
@@ -320,7 +321,8 @@ func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 ## 센 적은 같은 세기로 두 배 천천히 문다: 한 마리가 무는 횟수·모두 문 피해는 모으기가 없던 때 그대로.
 func test_slow_bites_on_strong_foes_keep_the_total() -> void:
 	var rb := _build(SA)
-	var boss := _foe(Vector2(10, 0), BOSS)
+	var boss := _foe(Vector2(10, 0), MID)
+	assert_int(CritterPile.rank(boss)).is_greater_equal(2)
 	var s := rb.hero.kit.tap as CritterSkill
 	ctx.skill = s
 	var sums := []

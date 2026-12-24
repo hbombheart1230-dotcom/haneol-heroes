@@ -100,7 +100,7 @@ static func bite_k(t: Enemy, player: Node = null) -> float:
 static func one_target(player: Node2D, pick: Enemy) -> Enemy:
 	if player == null:
 		return pick
-	var held: Variant = player.get_meta(ONE, null)
+	var held: Variant = player.get_meta(ONE) if player.has_meta(ONE) else null  # get_meta의 기본값이 null이면 오류를 적는다
 	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and (pick == null or rank(held) >= rank(pick)):
 		return held
 	if pick:
