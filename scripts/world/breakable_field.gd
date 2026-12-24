@@ -187,9 +187,7 @@ func break_at(i: int) -> void:
 		fx.add_spark(p, Ink.PAPER)
 	if Feedback.instance:
 		Feedback.instance.play(&"hit")
-	if not _told:  # 스스로 부숴 봤다: 안내가 필요 없다
-		_told = true
-		FirstTimeTip.notify(&"thing_broken")
+	FirstTimeTip.notify(&"thing_broken")  # 스스로 부숴 봤다: 안내가 필요 없다 (줄 서 있던 것도 빠진다)
 	broken.emit(p, dropped)
 
 

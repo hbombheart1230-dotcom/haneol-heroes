@@ -118,7 +118,7 @@ seconds = 5.0
 script = ExtResource("2_tip")
 id = &"low_hp_thing"
 event = &"low_hp_thing"
-text = "통·항아리·수박을 치면 부서집니다
+text = "통·항아리·수박에 내달으면 깨집니다
 탕약이 나오면 다가가 마시세요"
 seconds = 5.0
 cancel_event = &"thing_broken"

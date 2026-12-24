@@ -161,8 +161,8 @@ msgid "왼쪽 아래 노란 칸만큼 내닫습니다\n다 쓰면 잠깐 뒤 다
 msgstr "Yellow dots at the bottom left are your Dashes\nSpent ones refill in a moment"
 
 #: data/tips/tips.tres:text
-msgid "통·항아리·수박을 치면 부서집니다\n탕약이 나오면 다가가 마시세요"
-msgstr "Hit barrels, jars or melons to break them\nWalk over a Tonic to drink it"
+msgid "통·항아리·수박에 내달으면 깨집니다\n탕약이 나오면 다가가 마시세요"
+msgstr "Dash into barrels, jars or melons to break them\nWalk over a Tonic to drink it"
 
 #: data/tips/tips.tres:text
 msgid "체력 아래 푸른 막대도 깎입니다\n다 깎이면 우두머리가 무너집니다"
@@ -178,7 +178,7 @@ msgstr "Play again: %d Talisman(s) before the fight"
 
 #: scripts/ui/result_drawer.gd
 msgid "다음 전장은 전체판에서 이어집니다"
-msgstr "The next Battlefield is in the Full Game"
+msgstr "The next Battlefield is in the full version"
 
 #: scripts/progression/hero_unlock.gd
 msgid "새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요"
