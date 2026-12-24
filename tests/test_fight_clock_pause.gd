@@ -6,6 +6,7 @@ var _old := []
 
 
 func before_test() -> void:
+	get_tree().paused = false  # 앞 스위트가 멈춰 둔 채 끝나면 판이 안 시작된 것처럼 보였다 (순서 의존)
 	_old = [EnemyAttack.clock, GameSettings.settings_path, GameSettings.title_seen, GameSettings.opening_seen,
 		GameSettings.hero_picked, GameSettings.want_stage_list, GameSettings.tutorial_enabled, GameSettings.coach_seen, GameSettings.hero_id]
 	EnemyAttack.clock = Callable()
