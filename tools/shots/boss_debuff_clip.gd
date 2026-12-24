@@ -77,7 +77,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.health.current = p.health.max
 		var a := e.attack
 		if began < 0:
-			var want := minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
+			var want := 330.0 if d.debuff and d.kind == EnemyAttackData.Kind.SLAM else minf(d.length * 0.8, 380.0) if d.debuff else clampf(d.min_range + 40.0, 200.0, 380.0)
 			var off := p.global_position - e.global_position
 			p.set_move_input(off.normalized() * signf(want - off.length()) if absf(off.length() - want) > 24.0 else Vector2.ZERO)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and not e.is_stunned() and (absf(off.length() - want) < 60.0 or (f > 200 and off.length() > d.min_range and off.length() < d.trigger_range)):
@@ -87,6 +87,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 				a._cooldown = 0.0
 			if a.state == EnemyAttack.State.WINDUP and a.data == d:
 				began = f
+				_from = p.global_position
 			elif f % 200 == 199:
 				print("DCLIP 기다림 f %d 거리 %d 상태 %d 지금 %s 화면안 %s 미룸 %s 멈춤 %.1f" % [f, off.length(), a.state, a.data.move_name, not a.start_check.is_valid() or bool(a.start_check.call(e.global_position)), a.big_defer.is_valid() and bool(a.big_defer.call()), a.hold_left])
 			await process_frame
@@ -101,12 +102,15 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			_held += 1
 			if _held > 21 and not p.is_dashing():
 				if _held == 22:
-					p.request_dash(away)
+					p.request_dash((run as BossCage).way_out() if run is BossCage else away)
 				elif _held % 6 == 0:
 					c.combo_tap()
 		else:
 			_held = 0
 		await _shot()
+		if a.state == EnemyAttack.State.RECOVER and _from != Vector2.INF:
+			print("DCLIP 친 순간: 예고 뒤 %.0fpx 옮김, 과녁까지 %.0f (반지름 %.0f), %.2f초" % [p.global_position.distance_to(_from), p.global_position.distance_to(a.target_point), a.data.radius, t])
+			_from = Vector2.INF
 		if t > 4.2:
 			return
 
@@ -127,6 +131,7 @@ func _skate(e: Enemy, p: Player, _d: EnemyAttackData) -> void:
 
 var _wet := 0.0
 var _held := 0
+var _from := Vector2.INF
 
 
 var _draws := PackedInt32Array()

@@ -39,6 +39,7 @@ move_rank = 1
 anim = &"shout"
 live_anim = &"l_shout"
 trigger_range = 460.0
+min_range = 230.0
 windup = 1.2
 radius = 105.0
 damage = 10

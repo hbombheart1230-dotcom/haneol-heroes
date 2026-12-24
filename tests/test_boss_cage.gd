@@ -91,6 +91,7 @@ func test_data_keeps_the_rules() -> void:
 	assert_float(s.attack.windup).is_greater_equal(0.9)
 	assert_float(d.hell_follow.windup).is_greater_equal(0.9)
 	assert_float(s.attack.radius).is_less(d.cage_px)
+	assert_float(s.attack.min_range).is_greater(d.cage_px)  # 대장까지 우리에 들지 않게
 	for g in d.gap_deg:  # 틈은 영웅 몸 둘이 지나갈 만큼
 		assert_float(2.0 * d.cage_px * sin(deg_to_rad(g) * 0.5)).is_greater(120.0)
 	assert_str(d.word).is_not_empty()
