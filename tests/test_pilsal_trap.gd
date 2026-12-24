@@ -257,4 +257,21 @@ func test_frost_climbs_the_jaw_from_both_hinges() -> void:
 	assert_float(TrapFrost.grown(0.5, 0.03)).is_equal(0.0)
 	for u: float in [0.0, 0.25, 0.5, 1.0]:
 		assert_float(TrapFrost.grown(u, TrapFrost.RUN + TrapFrost.GROW)).is_equal_approx(1.0, 0.001)
-	assert_float(TrapFrost.RUN + TrapFrost.GROW).is_less(TrapSnapFx.HOLD * 0.5)  # 다 자란 모습을 볼 틈이 있다
+	assert_float(TrapFrost.SHUTTING + TrapFrost.RUN + TrapFrost.GROW).is_less(TrapSnapFx.HOLD * 0.5)  # 다 자란 모습을 볼 틈이 있다
+
+
+## 다리는 정말 물렸을 때만 언다: 빈 덫과 빠져나간 영웅에게는 턱에만 낀다 (독립 검토 12-25).
+func test_legs_freeze_only_when_the_trap_bites() -> void:
+	for bit: bool in [false, true]:
+		var host: Node2D = auto_free(Node2D.new())
+		add_child(host)
+		var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+		e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+		add_child(e)
+		e.set_physics_process(false)
+		var f := TrapSnapFx.lay(host, Vector2.ZERO, 95.0, func() -> bool: return true)
+		e.set_meta(TrapSnapFx.CENTER, weakref(f))
+		e.attack.last_hit = bit
+		assert_bool(TrapSnapFx.hit(e)).is_true()
+		assert_object(f._frost).is_not_null()
+		assert_bool(f._frost.legs).is_equal(bit)

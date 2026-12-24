@@ -279,6 +279,8 @@ func _strike() -> void:
 	player.hurt_beat.from_above = false
 	if hit:
 		_end_chain()
+		if is_instance_valid(jaws):
+			jaws.held()  # 다리가 언다 (그림만)
 	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
 

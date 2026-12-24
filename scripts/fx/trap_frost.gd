@@ -5,6 +5,7 @@ extends Node2D
 
 const RUN := 0.09  # 경첩 → 꼭대기
 const GROW := 0.05
+const SHUTTING := 0.035  # 턱이 거의 다물린 뒤부터
 const TEETH := 9  # 턱에 돋는 결정 (홀수: 꼭대기에 하나)
 const RISE := Vector2(0.2, 0.46)  # 결정 키 (턱 반지름의 몫): 경첩 쪽 ~ 꼭대기
 const HUG := 0.5  # 다리(가운데) 쪽으로 기우는 몫
@@ -18,7 +19,8 @@ const BODY := Color(0.33, 0.73, 0.88)
 const LIGHT := Color(0.93, 0.98, 1.0)
 
 var r := 70.0
-var _t := 0.0
+var legs := false  # 정말 물었나: 빈 덫·빠져나간 영웅이면 턱에만 낀다 (맞은 것처럼 보이지 않게, 독립 검토 12-25)
+var _t := -SHUTTING
 var _rand := PackedFloat32Array()
 var _brush := BrushRibbons.new()
 
@@ -57,6 +59,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_brush.clear()
+	if _t < 0.0:
+		return
 	var crust := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	for side: float in [0.0, 1.0]:  # 쇠에 붙은 서리: 두 경첩에서 꼭대기로
@@ -75,12 +79,12 @@ func _draw() -> void:
 		var root := on_jaw(u, r)
 		var k := grown(u, _t)
 		var tall := r * lerpf(RISE.x, RISE.y, 1.0 - absf(u - 0.5) * 2.0) * big * k
-		_crystal(root, Vector2(root.x * 0.25 - root.x * HUG * _rand[i], -tall), r * 0.2 * big * minf(k, 1.0))
-	for i in LEGS.size():
+		_crystal(root, Vector2(-root.x * HUG * _rand[i] * k, -tall), r * 0.2 * big * minf(k, 1.0))
+	for i in (LEGS.size() if legs else 0):
 		var g: Vector3 = LEGS[i] * r
 		var k := clampf((_t - LEG_AT - 0.006 * i) / GROW, 0.0, 1.0)
 		var tall := g.z * (0.85 + 0.35 * _rand[TEETH * 2 + i]) * k * (1.0 + 0.22 * sin(k * PI))
-		_crystal(Vector2(g.x, g.y + r * FOOT), Vector2(-g.x * 0.45, -tall - r * FOOT * 0.6 * k), r * 0.27 * k)
+		_crystal(Vector2(g.x, g.y + r * FOOT), Vector2(-g.x * 0.45 * k, -tall - r * FOOT * 0.6 * k), r * 0.27 * k)
 	_brush.flush(self)
 
 

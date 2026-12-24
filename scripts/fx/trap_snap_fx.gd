@@ -16,6 +16,7 @@ var _t := 0.0
 var _snap := INF
 var _gone := -1.0
 var _trap: SteelTrap
+var _frost: TrapFrost
 
 
 static func lay(parent: Node, at: Vector2, radius: float, still: Callable) -> TrapSnapFx:
@@ -46,13 +47,21 @@ static func hit(e: Enemy) -> bool:
 	if f == null or f._snap < INF:
 		return false
 	f.snap()
+	if e.attack.last_hit:
+		f.held()
 	return true
 
 
 func snap() -> void:
 	_snap = _t
 	_trap.snap_burst(Vector2.DOWN, true)
-	TrapFrost.bite(self, r)
+	_frost = TrapFrost.bite(self, r)
+
+
+## 정말 물었다 (피해가 들어감): 다리가 언다. 다물린 바로 그 틀에 부른다.
+func held() -> void:
+	if is_instance_valid(_frost):
+		_frost.legs = true
 
 
 func _ready() -> void:
