@@ -5,7 +5,7 @@ extends RefCounted
 ##   · 영웅에게는 한 번에 하나만 (HELD), 끝나면 제어 버팀(CcGuard)이라 다른 묶기·끌기가 이어 안 걸린다.
 ##   · 필살·디버프 동안 대장은 다른 큰 수·디버프를 시작하지 않는다 (defers). 지옥만 자료가 정한 하나(hell_follow)가 겹친다.
 ##   · 디버프 동안 부하는 새로 덤비지 않고 쏘지 않는다 (quiet → BossHush·BossFairGate, QUIET_MAX초까지).
-## 종류마다 실행 하나 (start · tick → 끝났으면 true · clear): BossTether · BossSwallow · BossFling · BossDragRun · BossCage. WET은 바닥(SlipField)이라 실행이 없다.
+## 종류마다 실행 하나 (start · tick → 끝났으면 true · clear): BossTether · BossSwallow · BossFling · BossDragRun · BossCage · BossFuse. WET은 바닥(SlipField)이라 실행이 없다.
 
 const META := &"boss_debuff"  # 우두머리 meta: 지금 도는 실행
 const VIEW := &"boss_debuff_view"
@@ -164,6 +164,8 @@ static func on_windup(e: Enemy) -> void:
 			e.set_meta(VIEW, BossLassoView.make(e))
 		BossDebuffData.Kind.CAGE:
 			e.set_meta(VIEW, BossCageView.make(e))
+		BossDebuffData.Kind.FUSE:
+			e.set_meta(VIEW, BossFuseView.make(e))
 
 
 ## 치는 그림을 제가 그리는 디버프인가 (사슬·혀). 바닥은 대장의 치는 그림 그대로.
@@ -222,6 +224,8 @@ static func _runner(k: BossDebuffData.Kind) -> RefCounted:
 			return BossDragRun.new()
 		BossDebuffData.Kind.CAGE:
 			return BossCage.new()
+		BossDebuffData.Kind.FUSE:
+			return BossFuse.new()
 	return BossTether.new()
 
 

@@ -1604,6 +1604,14 @@ msgstr "Shield Cage"
 msgid "틈으로 빠져나가라!"
 msgstr "Get out through the gap!"
 
+#: data/enemies/frenzy_skill/soda.tres
+msgid "심지 붙이기"
+msgstr "Burning Fuse"
+
+#: data/enemies/frenzy_skill/soda.tres
+msgid "두 번 내달아 떨쳐라!"
+msgstr "Dash twice to shake it off!"
+
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard veil"

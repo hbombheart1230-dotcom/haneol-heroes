@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 디버프 기술 영상 (12-23): 그 전장 대장이 디버프 공격(EnemyAttackData.debuff)을 정한 거리에서 쓰는 장면을 이어서 찍는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_debuff_clip.gd -- <out 폴더> <전장 id> <영웅 id> <난이도 0~2> <손 이름들 - 로> [공격 차례]
-## 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
+## break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
 ## f_000.png + times.txt. 줄: DCLIP
 
 var _out := ""
@@ -98,10 +98,20 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		p.set_move_input(away if hand == "walk" and run else (away.orthogonal() if hand == "miss" and t > 0.35 and t < 1.1 else Vector2.ZERO))
 		if hand == "skate":
 			_skate(e, p, d)
-		if hand == "free" and run:
+		if hand == "break" and run is BossCage:
+			var c2 := run as BossCage
+			var i := c2.angles.size() / 2
+			_held += 1
+			if c2.standing(i):
+				p.facing = Vector2.from_angle(c2.angles[i])
+				if _held % 24 == 0:
+					c2.strike(p.facing)
+			else:
+				p.set_move_input(Vector2.from_angle(c2.angles[i]))
+		elif hand == "free" and run:
 			_held += 1
 			if _held > 21 and not p.is_dashing():
-				if _held == 22:
+				if _held == 22 or (_held > 40 and run is BossFuse and (run as BossFuse).loops == 1):
 					p.request_dash((run as BossCage).way_out() if run is BossCage else away)
 				elif _held % 6 == 0:
 					c.combo_tap()

@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/soda.tres" id="fz_skill"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://assets/sprites/tsushima_chief/tsushima_chief.tres" id="3_sheet"]
@@ -288,6 +289,7 @@ script = ExtResource("7_feel")
 break_gauge_mult = 1.0
 big_beat = SubResource("BigBeat")
 frenzy = ExtResource("frenzy")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

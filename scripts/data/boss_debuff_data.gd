@@ -12,7 +12,8 @@ extends Resource
 ## FLING 튕겨 날림 (BossFling): 대장 반대쪽으로 멀리 날아간다. 날아가는 동안 내달으면 바로 서고 대장이 비틀거린다 (break_reel).
 ## DRAG 끌고 달림 (BossDragRun): 줄에 걸린 채 달리는 대장에게 끌려간다. 걷기·공격은 되고, 대장 반대로 내달으면 끊기며 대장이 비틀거린다.
 ## CAGE 방패 우리 (BossCage): 둘레에 방패가 박힌다. 늘 비어 있는 틈으로 나가거나 방패 하나를 쳐서 넘어뜨린다. 나가면 대장이 비틀거린다.
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
+## FUSE 몸에 붙는 심지 (BossFuse): 손발은 그대로. 내닫을 때마다 한 겹 풀려 fuse_loops번이면 떨어지고 대장이 비틀거린다. 다 타면 터져 다친다.
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -57,6 +58,10 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
 ## 예고의 이 몫 안에 · 이 빠르기(px/초)까지로 뒤로 물러나 min_range를 벌린다.
 @export var back_part: float = 0.5
 @export var back_speed: float = 620.0
+@export_group("몸에 붙는 심지 (FUSE, break_reel도 씀)")
+## 감긴 겹 수 = 떨쳐 낼 내닫기 수 · 다 탔을 때 다치는 최대 체력 몫.
+@export var fuse_loops: int = 2
+@export var blast_frac: PackedFloat32Array = PackedFloat32Array([0.1, 0.14, 0.16])
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
 @export var gulp: float = 0.16
