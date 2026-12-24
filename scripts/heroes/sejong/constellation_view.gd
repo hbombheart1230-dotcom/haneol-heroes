@@ -93,6 +93,4 @@ static func burst_stars(sk: ConstellationSkill, ctx: SkillContext, pts: PackedVe
 				hits += 1
 		if sk.star_burst_vfx:  # 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤)
 			StarRayFx.burst(p, sk.star_burst_radius + sk.star_burst_edge_px)
-	if sk.link_light:
-		sk.link_light.on_done(pts[0], pts, sk.vfx_level)
 	return hits
