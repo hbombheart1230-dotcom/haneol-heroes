@@ -23,7 +23,8 @@ void fragment() {
 	float open = 1.0 - k * k * k;
 	// 둥근 혀처럼 늘어진 가장자리
 	float lobes = 0.55 * sin(a * 5.0 + seed * 11.0) + 0.30 * sin(a * 9.0 + seed * 23.0) + 0.15 * sin(a * 14.0 + seed * 5.0);
-	float w = mix(hit * 0.6, reach, open) + lobes * 22.0 * open + (m - 0.5) * 50.0 - dry_k * dry_k * 130.0 - r; // 가장자리에서 안쪽 px
+	float soft = textureLod(noise_tex, fract(p / 620.0 + seed), 4.0).r; // 뭉근한 굽이 (잘게 뜯긴 가장자리가 아니라 흘러 늘어진 가장자리)
+	float w = mix(hit * 0.6, reach, open) + lobes * 22.0 * open + (soft - 0.5) * 50.0 - dry_k * dry_k * 130.0 - r; // 가장자리에서 안쪽 px
 	float left_k = 1.0 - smoothstep(0.35, 1.0, dry_k);
 	float on = smoothstep(0.0, 4.0, w) * left_k;
 	// 바닥 그늘: 두께가 있어 보이게 아래쪽으로 조금 비어져 나온다
@@ -34,7 +35,7 @@ void fragment() {
 	o = over(o, mix(body_col.rgb, deep_col.rgb, deep_k), on * mix(0.72, 0.84, deep_k));
 	// 느린 결: 엉겨 흐르는 줄
 	float fold = abs(fract(g * 3.2 + m * 1.4) - 0.5) * 2.0;
-	o = over(o, core_col.rgb, on * smoothstep(0.80, 0.98, fold) * 0.42);
+	o = over(o, core_col.rgb, on * smoothstep(0.86, 0.99, fold) * 0.26);
 	// 도톰한 턱: 안쪽 밝은 띠 + 위에서 받는 빛
 	float lip = smoothstep(1.0, 5.0, w) * (1.0 - smoothstep(9.0, 20.0, w));
 	o = over(o, core_col.rgb, lip * left_k * 0.7);
@@ -42,7 +43,7 @@ void fragment() {
 	o = over(o, hot_col.rgb, smoothstep(3.0, 6.0, w) * (1.0 - smoothstep(7.0, 12.0, w)) * lit * left_k * 0.9);
 	// 번들거리는 빛 몇 점
 	float gloss = smoothstep(0.70, 0.76, g) * smoothstep(26.0, 60.0, w);
-	o = over(o, hot_col.rgb, gloss * on * 0.6);
+	o = over(o, hot_col.rgb, gloss * on * 0.35);
 	o = over(o, ink_col.rgb, smoothstep(-2.5, 0.0, w) * (1.0 - smoothstep(0.5, 3.0, w)) * left_k * 0.55);
 	COLOR = o;
 }
