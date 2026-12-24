@@ -11,7 +11,6 @@ var _t := 100.0
 
 
 func before_test() -> void:
-	BossSim.reset_globals()  # 같은 조각의 앞 스위트가 남긴 멈춤·예고 상태에 걸려 되받기가 0이던 것 (28)
 	_t = 100.0
 	EnemyAttack.clock = func() -> float: return _t
 
@@ -50,6 +49,8 @@ func _hero(id: String, at: Vector2) -> Player:
 
 ## 답 창 하나를 hand로 끝까지: {hits 되받아 맞힌 수, left 남은 것 (0 = 풀림), hurt 불화살에 맞은 수}.
 func _window(id: String, hand: Callable, from_px: float = 110.0) -> Dictionary:
+	BossSim.reset_globals()  # 앞 창의 느린 화면(time_scale 0.05)이 남으면 영웅이 거의 안 걷는다 (28)
+	EnemyAttack.clock = func() -> float: return _t
 	await get_tree().physics_frame  # 물리 프레임 안에서 굴린다: 밖이면 move_and_slide가 앞 그리기 틀 길이를 써 영웅이 거의 안 움직였다 (28)
 	var p := _hero(id, Vector2(0, from_px))
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
