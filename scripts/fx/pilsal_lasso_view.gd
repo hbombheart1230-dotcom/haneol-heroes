@@ -228,11 +228,7 @@ func _ropes(s: RopeStrand, front: bool) -> void:
 			_flying(s, p)
 		return
 	if not front and rope and _end < 0.0:  # 그림자는 두 끝 발밑을 잇는 땅에
-		var under := PackedVector2Array()
-		for i in rope.points.size():
-			var u := float(i) / (rope.points.size() - 1)
-			under.append(Vector2(rope.points[i].x + 5.0, maxf(rope.points[i].y, lerpf(legs.feet().y, p.global_position.y, u)) + 5.0))
-		s.line(under, WIDE * 0.8, Color(0, 0, 0, 0.3))
+		s.cast(rope.points, rope.floors, WIDE, 0.5)  # 뜬 만큼 떨어져 옅어지는 그림자 띠 (RopeStrand, 12-24)
 	if rope and gone < 1.0 and front == (p.global_position.y >= boss.global_position.y):
 		s.line(rope.points, WIDE, tint)
 	_wraps(s, front)

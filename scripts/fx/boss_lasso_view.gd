@@ -2,7 +2,7 @@ class_name BossLassoView
 extends Node2D
 ## 갈로한 올가미로 끌고 달림 (29, BossDragRun): 예고 동안 머리 위에서 고리를 휘돌리다 (갈수록 빠르고 크게) → 던져 허리에 걸고 → 팽팽히 끈다.
 ## 줄은 필살 답 올가미와 같은 줄 물리(DragRope)·삼줄 셰이더(RopeStrand). 끊으면 줄이 튀며 떨어진다. 빗나가면 뻗었다 떨어짐.
-## 벗어나는 법: 걸린 동안 영웅 곁에 대장 반대쪽을 가리키는 붓 화살촉. 그리기 셋 (땅에 쓸린 자국 · 줄 · 화살촉).
+## 벗어나는 법: 걸린 동안 영웅 곁에 대장 반대쪽을 가리키는 붓 화살촉. 그리기 셋 (바닥 층: 줄 그림자와 쓸린 자국 · 줄 · 화살촉).
 
 const WIDE := 21.0
 const JOINTS := 13
@@ -18,6 +18,7 @@ const FURROW := Color(0.30, 0.18, 0.08, 0.5)  ## 발이 쓸린 자국
 const FURROW_WIDE := 38.0
 const FURROW_MAX := 15  ## 자국 점 수: 오래된 쪽부터 사라진다
 const FURROW_GAP := 14.0  ## 자국 점 사이 (px)
+const SHADOW := 0.5  ## 줄 그림자 진하기 (땅에 닿은 곳)
 const ARROW := Color(0.98, 0.94, 0.82, 0.95)
 const ARROW_INK := Color(0.07, 0.045, 0.035, 0.75)
 const ARROW_PX := 84.0
@@ -33,7 +34,8 @@ var legs: LassoLegs
 var rope: DragRope
 var _strand := RopeStrand.new()
 var _arrow: Node2D
-var _ground: Line2D
+var _ground: Node2D
+var _under := RopeStrand.new()
 var _trail := PackedVector2Array()
 var _t := 0.0
 var _debt := 0.0
@@ -60,20 +62,10 @@ static func make(e: Enemy) -> BossLassoView:
 	v.material = RopeStrand.material()
 	v._arrow = Node2D.new()
 	v._arrow.draw.connect(v._draw_arrow)
-	v._ground = Line2D.new()
+	v._ground = Node2D.new()  # 몸 뒤 바닥 층: 줄 그림자 + 발이 쓸린 자국 (같은 셰이더, 그리기 한 번)
 	v._ground.z_as_relative = false
-	v._ground.texture = InkPaint.STROKE
-	v._ground.texture_mode = Line2D.LINE_TEXTURE_STRETCH
-	v._ground.joint_mode = Line2D.LINE_JOINT_ROUND
-	v._ground.width = FURROW_WIDE
-	var fade := Gradient.new()  # 오래된 끝은 땅에 스며든다
-	fade.set_color(0, Color(FURROW, 0.0))
-	fade.set_color(1, FURROW)
-	v._ground.gradient = fade
-	var taper := Curve.new()
-	taper.add_point(Vector2(0, 0.35))
-	taper.add_point(Vector2(1, 1))
-	v._ground.width_curve = taper
+	v._ground.material = RopeStrand.material()
+	v._ground.draw.connect(v._draw_ground)
 	v.add_child(v._ground)
 	v.add_child(v._arrow)
 	e.get_parent().add_child(v)
@@ -186,8 +178,7 @@ func _process(delta: float) -> void:
 			_puffs.erase(x)
 	queue_redraw()
 	_arrow.queue_redraw()
-	if phase == Phase.GONE:
-		_ground.modulate.a = 1.0 - clampf(_t / FADE, 0.0, 1.0)
+	_ground.queue_redraw()
 
 
 func _advance(p: Player) -> void:
@@ -211,7 +202,6 @@ func _dust(p: Player) -> void:
 		_trail.append(p.global_position)
 		if _trail.size() > FURROW_MAX:
 			_trail.remove_at(0)
-		_ground.points = _trail
 	if _t - _dust_at > 0.045 and p.velocity.length() > 120.0:
 		_dust_at = _t
 		_puffs.append({"at": p.global_position + Vector2(VfxRng.range_f(-24, 24), 2), "px": VfxRng.range_f(52, 80), "life": 0.55, "t": 0.0})
@@ -225,11 +215,27 @@ func _draw() -> void:
 	var a := 1.0 - pow(clampf(_t / FADE, 0.0, 1.0), 2.0) if phase == Phase.GONE else 1.0
 	var tint := Color(1, 1, 1, a)
 	if rope and (phase != Phase.SPIN or _t > 0.05):
-		_strand.line(rope.points, WIDE, tint)
+		_strand.line(rope.points, WIDE, tint, 0.0, Vector2.ZERO, true)  # 꼬임은 걸린 끝에 붙고 손에서 풀려 나간다
 	if phase != Phase.GONE:
 		var held := phase == Phase.HOLD
 		_strand.line(PilsalLassoView._ring(_tip, HELD if held else LOOP, 0.0 if held else _ang * 0.2, 0.0, TAU), WIDE * 0.85, tint)
 	_strand.flush(self)
+
+
+## 바닥 층 (몸 뒤): 쓸린 자국 → 줄 그림자 (뜬 만큼 떨어져 옅게) → 고리 그림자.
+func _draw_ground() -> void:
+	_under.clear()
+	var a := 1.0 - clampf(_t / FADE, 0.0, 1.0) if phase == Phase.GONE else 1.0
+	if _trail.size() >= 2:
+		_under.smear(_trail, FURROW_WIDE, Color(FURROW, FURROW.a * a))
+	if rope and (phase != Phase.SPIN or _t > 0.05):
+		_under.cast(rope.points, rope.floors, WIDE, SHADOW * a)
+	if phase != Phase.GONE:
+		var held := phase == Phase.HOLD
+		var p := _hero()
+		var floor_y := p.global_position.y if held and p else (_land.y if phase == Phase.THROWN and p == null else _foot.y)
+		_under.cast_lifted(PilsalLassoView._ring(_tip, HELD if held else LOOP, 0.0 if held else _ang * 0.2, 0.0, TAU), maxf(floor_y - _tip.y, 0.0), WIDE * 0.85, SHADOW * a)
+	_under.flush(_ground)
 
 
 ## 대장 반대쪽 화살촉: 영웅 곁에서 바깥으로 두 번씩 톡톡.
