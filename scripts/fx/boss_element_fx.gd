@@ -125,7 +125,7 @@ static func swipe(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash:
 			s.delay = SWIPE_LATE[i]
 	if splash:  # 손 앞머리가 멈출 때
 		var head := swipe_head(e.attack.target_point, aim, d.radius, side)
-		var who := weakref(e)
+		var who: WeakRef = weakref(e)
 		var r := d.radius * 0.55
 		TickDelay.after(f.fx, 0.1, func() -> void:
 			var body := who.get_ref() as Enemy
