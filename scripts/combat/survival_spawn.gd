@@ -66,7 +66,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	var view := _view(sp, hero)
 	if recall_on(d) and Engine.get_physics_frames() % RECALL_EVERY == 0:  # 뒤처짐 훑기는 0.25초마다 (매 틱 훑을 까닭 없음)
 		recall_far(sp, q, view, d)
-	if d.rush_in > 1.0 and Engine.get_physics_frames() % RECALL_EVERY == 0:
+	if Engine.get_physics_frames() % RECALL_EVERY == 0:
 		rush(sp, view, d.rush_in)
 	var cap := cap_of(d)
 	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 바퀴 없이 무대 표로
@@ -98,7 +98,8 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		var item := q.next(sp.spawn_table, sp.spawn_weights)
 		if item.is_empty():
 			return
-		var at := pack_point(sp, q, view, d) if packs else spawn_point(sp, q, view, d)
+		var out := body_view(view, item[0])
+		var at := pack_point(sp, q, out, d) if packs else spawn_point(sp, q, out, d)
 		q.pack_left -= 1
 		var t0 := Time.get_ticks_usec()
 		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void: x.set_meta(META, true))
@@ -147,12 +148,20 @@ static func _elites(sp: EnemySpawner, run: SurvivalRounds, k: int, view: Rect2) 
 		return
 	var kit := sp.survival_scale.enemy(e, k, run)
 	for i in sp.survival_data.elites_at(k):
-		SpawnWaves.warn(sp, kit, spawn_point(sp, sp.survival, view, sp.survival_data), true, 0.4 * i)
+		SpawnWaves.warn(sp, kit, spawn_point(sp, sp.survival, body_view(view, e), sp.survival_data), true, 0.4 * i)
 
 
 static func _view(sp: EnemySpawner, hero: Node2D) -> Rect2:
 	var v := CameraView.settled_rect(sp.get_viewport()) if sp.is_inside_tree() else Rect2()
+	if v.has_area():
+		v = v.merge(CameraView.rect(sp.get_viewport()))  # 카메라는 뛰는 영웅을 늦게 따라온다: 아직 비추는 곳도 화면
 	return v if v.has_area() else Rect2(hero.global_position - Vector2(360, 640), Vector2(720, 1280))
+
+
+## 순수 (시험): 발이 이 밖에 있으면 몸도 화면 밖 (그림은 발에서 위로 선다 — 옆은 반폭, 아래 가장자리는 키만큼 더, OffscreenCatchup.sprite_pad).
+static func body_view(view: Rect2, d: EnemyData) -> Rect2:
+	var pad := OffscreenCatchup.sprite_pad(d)
+	return view.grow_individual(pad.x, 0.0, pad.x, pad.y)
 
 
 ## 가장자리 밖 자리: 화면 가운데에서 무작위 방향으로 나가 (화면 + edge) 테두리에 닿는 곳. 걸을 곳 안으로 당긴 뒤
@@ -194,12 +203,17 @@ static func too_far(view: Rect2, p: Vector2, beyond: float) -> bool:
 	return not view.grow_individual(view.size.x * beyond, view.size.y * beyond, view.size.x * beyond, view.size.y * beyond).has_point(p)
 
 
-## 화면 밖의 졸병은 들어올 때까지 조금 빨리 걷는다 (Enemy.boost, 다음 훑기까지만 — 들어오면 저절로 풀린다).
+## 화면 밖의 졸병은 들어올 때까지 빨리 걷는다 (Enemy.boost). 들어오면 여기서 바로 푼다: 북·깃발 둘레 (EnemyAura)가 같은 남은 시간을
+## 늘려 주어, 두면 그 둘레에 있는 내내 이 빠르기가 남는다. 둘레의 제 배율은 다음 틱에 다시 걸린다.
 static func rush(sp: EnemySpawner, view: Rect2, mult: float) -> void:
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e and e.has_meta(META) and not e.is_queued_for_deletion() and not view.has_point(e.global_position):
+		if e == null or not e.has_meta(META) or e.is_queued_for_deletion():
+			continue
+		if not view.has_point(e.global_position):
 			e.boost(mult, RUSH_HOLD)
+		elif is_equal_approx(e._boost, mult):
+			e._boost_left = 0.0
 
 
 ## 뒤처진 졸병을 지우고 줄에 (체력째). 이 길로 나온 졸병(META)만, 한 틱 recall_per_tick까지.

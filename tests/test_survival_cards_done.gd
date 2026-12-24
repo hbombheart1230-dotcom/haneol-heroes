@@ -92,6 +92,17 @@ func test_shin_saimdang_goes_on_without_cards() -> void:
 	await _learn_all(&"shin_saimdang")
 
 
+## 벌판의 경험 몫: 첫 세 바퀴는 다 받고, 그 뒤로는 줄기만 하며 0이 되지 않는다.
+func test_field_xp_share_only_goes_down() -> void:
+	var d: SurvivalData = (load(FIELD) as StageTheme).survival
+	for k in 3:
+		assert_float(d.xp_at(k)).is_equal(1.0)
+	for k in range(3, 12):
+		assert_float(d.xp_at(k)).is_between(0.1, d.xp_at(k - 1))
+	assert_float(d.xp_at(3)).is_less(1.0)
+	assert_float(d.xp_at(7)).is_less(d.xp_at(3))
+
+
 ## 바퀴마다 경험 몫: 비면 그대로, 표가 끝나면 마지막 값. 소수는 버리지 않고 쌓는다.
 func test_xp_share_by_round_keeps_fractions() -> void:
 	var d := SurvivalData.new()
