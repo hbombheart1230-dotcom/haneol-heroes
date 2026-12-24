@@ -1,6 +1,6 @@
 extends SceneTree
 ## 굳는 순간의 과녁 점 (LockCue, 12-25): 지옥에서 따라오던 공격이 굳기 전 · 굳는 순간 · 굳은 뒤.
-## godot --path . --resolution 720x1280 -s res://tools/shots/lock_dot_board.gd -- <출력 폴더> <판 id> <적> <공격 이름 일부> [영웅까지 x,y는 0,-150]
+## godot --path . --resolution 720x1280 -s res://tools/shots/lock_dot_board.gd -- <출력 폴더> <판 id> <적> [꼴 이름 THRUST·SLAM]
 ## 결과: <적>_<n>.png (n = 0 따라오는 중 · 1 굳은 지 0.06초 · 2 굳은 지 0.2초 · 3 치기 직전)
 
 
@@ -30,10 +30,10 @@ func _run() -> void:
 	e.global_position = p.global_position + Vector2(0, -150)
 	var d: EnemyAttackData = null
 	for x: EnemyAttackData in _all(data):
-		if d == null and LockCue.lock_of(x) > 0.0 and String(x.move_name).contains(args[3]):
+		if d == null and LockCue.lock_of(x) > 0.0 and (args.size() < 4 or args[3] == EnemyAttackData.Kind.find_key(x.kind)):
 			d = x
 	if d == null:
-		print("[lock-dot] 없음 %s" % args[3])
+		print("[lock-dot] 없음")
 		quit(1)
 		return
 	var a := e.attack
