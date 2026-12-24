@@ -36,7 +36,7 @@ void vertex() {
 	vec2 p = spot(s, 1.0);
 	vec2 v = spot(s + 0.03, 1.0) - spot(max(s - 0.03, 0.0), 1.0);
 	vec2 n = length(v) > 0.0001 ? normalize(vec2(-v.y, v.x)) : vec2(0.0);
-	float w = c0.a * 0.20 * pow(max(1.0 - s, 0.0), 0.55) * smoothstep(-0.12, 0.3, s) * (1.0 + 0.5 * smoothstep(0.0, 0.2, age));
+	float w = c0.a * 0.20 * pow(max(1.0 - s, 0.0), 0.42) * smoothstep(-0.12, 0.3, s) * (1.0 + 0.5 * smoothstep(0.0, 0.2, age));
 	VERTEX = p + n * side * w;
 }
 
@@ -46,7 +46,7 @@ void fragment() {
 	float big = texture(noise_tex, vec2(s * 0.42 - age * 1.5 + lane, side * 0.20 + lane * 1.3)).r;
 	float fine = texture(noise_tex, vec2(s * 1.1 - age * 2.6 + lane, side * 0.55 + lane)).r;
 	float edge = 1.0 - abs(side);
-	float eat = smoothstep(0.18, 1.0, k) * 0.95 + s * s * 0.42;  // 끝과 나이 든 불부터 뜯긴다
+	float eat = smoothstep(0.18, 1.0, k) * 0.95 + s * s * 0.20;  // 끝과 나이 든 불부터 뜯긴다
 	float body = edge + 0.35 - eat - (big - 0.42) * 1.5 - (fine - 0.5) * 0.55;
 	float cover = smoothstep(0.0, 0.10, body);
 	float heat = body * 1.15 + 0.30 - k * 0.55 - s * 0.25;
