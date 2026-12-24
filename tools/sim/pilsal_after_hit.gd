@@ -45,7 +45,7 @@ func _on_hurt(amount: int) -> void:
 		_wall0 = _p.knock.walls
 		return
 	var since := EnemyAttack.now_sec() - _up_at
-	if since < 1.0:
+	if since >= 0.0 and since < 1.0:  # 아직 한 번도 안 맞았으면 음수 (필살 앞의 평소 타)
 		_late += 1
 		_soon += int(since <= 0.35)
 		print("[after] boss %s 일어나고 %.2f초에 또 맞음 %d 까닭 %s" % [_stage, since, amount, _p.hit_log.last])
