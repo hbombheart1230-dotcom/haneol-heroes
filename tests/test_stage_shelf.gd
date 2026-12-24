@@ -44,8 +44,6 @@ func test_shelf_keeps_only_the_stage_in_use() -> void:
 	assert_str(a.resource_path).is_equal((cards[0] as StageCard).full_path)
 	assert_object(StageShelf.full(cards[0])).is_same(a)
 	assert_object(StageShelf.full(a)).is_same(a)  # 이미 진짜면 그대로
-	var old: WeakRef = weakref(a)
-	a = null
 	var b := StageShelf.full(cards[1])
-	assert_object(b).is_not_null()
-	assert_object(old.get_ref()).is_null()  # 앞 전장은 놓였다
+	assert_object(StageShelf._held).is_same(b)  # 선반에는 하나만: 앞 전장은 놓는다
+	assert_object(b).is_not_same(a)

@@ -39,19 +39,26 @@ func _unit_costs() -> void:
 	var t: Texture2D = load("res://assets/live3d/waegun_commander/albedo.png")
 	var v1 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
 	print("[mem] unit 2048 압축 그림: 파일 셈 %.1f MB, 엔진 %.1f MB" % [_tex(t)["bytes"] / 1048576.0, (v1 - v0) / 1048576.0])
-	var vp := SubViewport.new()
-	vp.size = Vector2i(448, 448)
-	vp.own_world_3d = true
-	vp.transparent_bg = true
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var cam := Camera3D.new()
-	vp.add_child(cam)
-	root.add_child(vp)
-	cam.current = true
-	for i in 4:
+	print("[mem] unit msaa %s shadow %s" % [ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d"), SubViewport.new().positional_shadow_atlas_size])
+	for v: Array in [[448, true, 0], [448, true, 1], [224, true, 0], [448, false, 0]]:  # [크기, 3D, 1 = 빛 하나 더]
+		v0 = Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+		var vp := SubViewport.new()
+		vp.size = Vector2i(v[0], v[0])
+		vp.own_world_3d = true
+		vp.disable_3d = not v[1]
+		vp.transparent_bg = true
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		if v[1]:
+			var cam := Camera3D.new()
+			vp.add_child(cam)
+			if v[2] == 1:
+				vp.add_child(DirectionalLight3D.new())
+		root.add_child(vp)
+		for i in 4:
+			await process_frame
+		print("[mem] unit 화면 %s: 엔진 %.2f MB" % [v, (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) - v0) / 1048576.0])
+		vp.free()
 		await process_frame
-	print("[mem] unit 448 3D 화면: 엔진 %.1f MB" % ((Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) - v1) / 1048576.0))
-	vp.free()
 
 
 func _stage(stage: String, hero: String, out: String) -> void:
