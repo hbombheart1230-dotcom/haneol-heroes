@@ -52,6 +52,13 @@ const PATH := "res://data/feel/death_styles.tres"
 @export var ash_bits: int = 8
 @export var flash_radius: float = 46.0
 @export var flash_time: float = 0.09
+## 번쩍에서 뻗는 번개 가지 수 (불똥 그림을 눕혀 씀, 0 = 없음)와 길이 (flash_radius의 몫).
+@export var flash_forks: int = 4
+@export var flash_fork_len: float = 1.9
+## 가지가 있을 때 둥근 빛 덩이의 크기 몫 (0 = 없음). 1이면 예전 크기 — 무리에서 크림색 공이 몸을 덮었다 (12-24).
+@export var flash_glow: float = 0.0
+## 한꺼번에 떠 있는 번쩍 상한 (넘는 처치는 불똥·재만).
+@export var flash_max: int = 5
 @export var crack_size: float = 110.0
 @export var crack_time: float = 1.5
 

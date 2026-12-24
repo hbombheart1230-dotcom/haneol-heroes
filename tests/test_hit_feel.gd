@@ -83,7 +83,7 @@ func test_corpse_lands_into_mark_and_army_style() -> void:
 	for b in k._bits:
 		kinds[b["kind"]] = true
 	assert_bool(kinds.has("smoke")).is_true()
-	assert_bool(kinds.has("ring")).is_true()  # 정예·보스 금빛 고리
+	assert_bool(kinds.has("ring")).is_false()  # 정예·보스 금빛 고리는 뺌 (12-24: 맞는 것이 고리일 때만 고리) — 큰 먹 자국·먹 방울 배수가 마무리를 말한다
 	k.step(5.0)
 	assert_int(k.bit_count()).is_equal(0)
 	assert_int(k.drop_count()).is_equal(0)

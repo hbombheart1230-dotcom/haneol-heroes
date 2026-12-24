@@ -80,6 +80,9 @@ extends Resource
 @export_group("예고 중")
 ## 그 적이 공격 예고 중일 때 고리 진하기 배율 (예고 채움·테두리를 가리지 않게).
 @export var ring_windup_mult: float = 0.4
+## 발밑 붓 그늘 (선 고리 대신, 12-24): 고리 반지름에 곱하는 넓이와 고리 진하기에 곱하는 진하기.
+@export var shade_scale: float = 1.25
+@export var shade_alpha: float = 0.6
 
 
 ## tier: 2 우두머리, 1 중간 우두머리, 0 나머지 → [테두리 px, 진하기]. 0이면 [0, 0].
