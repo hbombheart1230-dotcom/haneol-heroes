@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## 곁 모드 화면 (12-23): 전장 고르기의 단추 한 줄 (준비된 모드 이름이 다 읽힘), 그 위에 펼치는 칸 (모드 패·이 영웅의 으뜸 기록),
-## 결과 화면 줄 (버틴 시간·처치·바퀴, 새 기록, 잠긴 칸이면 "전체판 열기"). 새 화면 층 없이 전장 고르기 위의 칸.
+## 곁 모드 화면 (12-23): 전장 고르기의 단추 한 줄 (준비된 모드 이름이 다 읽힘 · 이름 아래 기록이나 짧은 설명 한 줄 · 누르면 바로 시작, 12-24),
+## 결과 화면 줄 (버틴 시간·처치·바퀴, 새 기록, 잠긴 칸이면 "전체판 열기"). 고르는 창은 없다 (사용자 "굳이 선택을 두 번…").
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const VIEW := Vector2(720, 1280)
@@ -71,7 +71,7 @@ func test_one_big_button_for_every_ready_mode() -> void:
 			assert_int(px).is_greater_equal(34)
 			assert_float(UiStyle.TITLE_FONT.get_string_size(Loc.t(d.title), HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.85)).x).is_less_equal(a.size.x - 28.0)
 	Loc.english = false
-	assert_bool(StageSelectSide.hit(VIEW, b.get_center())).is_true()  # 짚은 단추를 기억: 창이 그 모드에 빛을 둔다
+	assert_bool(StageSelectSide.hit(VIEW, b.get_center())).is_true()  # 짚은 단추를 기억: 그 모드가 시작한다
 	assert_int(StageSelectSide.last).is_equal(1)
 	assert_bool(StageSelectSide.hit(VIEW, a.get_center())).is_true()
 	assert_int(StageSelectSide.last).is_equal(0)
@@ -79,38 +79,39 @@ func test_one_big_button_for_every_ready_mode() -> void:
 	SideMode.data(SideMode.HUNT).ready = was
 
 
-## 창의 패: 앞의 1.6배 높이·1.4배 글씨, 있는 그림을 어둡게 깔고, 세 화면 (보통·폴드 바깥·안쪽)에서 화면 안에 들어간다.
-func test_panel_cards_are_big_and_fit_every_screen() -> void:
+## 이름 아래 작은 한 줄: 기록이 없으면 짧은 설명, 있으면 으뜸 기록, 맛보기만 열렸으면 몇 칸까지, 통째로 잠겼으면 왜.
+## 긴 기록·영어도 세 화면 (보통·폴드 바깥·안쪽)의 단추 안에 들어간다.
+func test_small_line_under_the_name() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
-	assert_float(ModePanel.CARD_H).is_greater_equal(168.0 * 1.6)
-	assert_int(ModePanel.TITLE_PX).is_greater_equal(int(38 * 1.39))
-	assert_int(ModePanel.BLURB_PX).is_equal(28)
-	assert_float(ModePanel.ART_SHADE).is_less(0.7)
-	for d in SideMode.shown():
-		assert_object(d.art).is_not_null()
-		var src := ModePanel.art_src(d.art.get_size(), Vector2(608, 253), d.art_focus)
-		assert_bool(Rect2(Vector2.ZERO, d.art.get_size()).encloses(src)).is_true()
-		assert_float(src.size.x / src.size.y).is_equal_approx(608.0 / 253.0, 0.01)  # 찌그러지지 않는다
+	var e := SideMode.data(SideMode.ENDLESS)
+	var h := SideMode.data(SideMode.HUNT)
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("쓰러질 때까지, 약 없음")
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("정예·중장·대장만")
+	var rules := FullUnlockRules.new()
+	rules.enabled = true
+	FullUnlock.rules_override = rules
+	GameSettings.full_unlocked = false
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("쓰러질 때까지, 약 없음")
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
+	var steps := h.free_steps
+	h.free_steps = 0
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("전체판에서 열림")
+	h.free_steps = steps
+	SideRecords.submit(e, YI.id, {"t": 754.0, "k": 1140, "r": 12})
+	SideRecords.submit(h, YI.id, {"n": 9, "t": 512.0, "difficulty": DifficultyList.get_default().level_of(GameSettings.difficulty_id)})
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("최고 12:34 · 처치 1140")
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("최고 적장 9 · 8:32")
 	for vp: Vector2 in [VIEW, Vector2(720, 1680), Vector2(1152, 1280)]:
-		var p: ModePanel = auto_free(ModePanel.new())
-		add_child(p)
-		p.size = vp
-		p.open(YI, 1)
-		assert_int(p.focus).is_equal(1)
-		assert_bool(Rect2(Vector2.ZERO, vp).encloses(p.paper_rect())).is_true()
-		assert_bool(p.paper_rect().encloses(p.card_rect(0)) and p.paper_rect().encloses(p.card_rect(1))).is_true()
-		assert_bool(p.card_rect(0).intersects(p.card_rect(1))).is_false()
+		var r := StageSelectSide.rect_of(vp, 0)
+		assert_bool(Rect2(Vector2.ZERO, vp).encloses(r)).is_true()
 		for en: bool in [false, true]:
 			Loc.english = en
-			for d in p.modes:
-				var w := p.card_rect(0).size.x - 32.0
-				for line: Array in [[d.blurb, ModePanel.BLURB_PX, 18]]:
-					var px := UiStyle.fit_px(UiStyle.BODY_FONT, line[0], line[1], w, line[2])
-					assert_float(UiStyle.BODY_FONT.get_string_size(Loc.t(line[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(w)
+			for d: SideModeData in [e, h]:
+				for s: String in [StageSelectSide.sub_line(d, YI), Loc.t(d.blurb), Loc.t("앞 %d칸까지 열림") % 3, Loc.t(FullUnlock.LOCK_LABEL)]:
+					var px := StageSelectSide.sub_px(s, r.size.x - 28.0)
+					assert_int(px).override_failure_message(s).is_greater_equal(StageSelectSide.SUB_MIN)
+					assert_float(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).override_failure_message(s).is_less_equal(r.size.x - 27.0)
 		Loc.english = false
-		p.queue_free()
-	var long := "으뜸: 버틴 시간 13:52   ·   처치 1140   ·   12바퀴"
-	assert_float(UiStyle.BODY_FONT.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, ModePanel._fit(long, ModePanel.RECORD_PX, 608.0)).x).is_less_equal(609.0)
 
 
 ## 단추 줄은 전장 패와 아래 줄 사이에 있고 서로 겹치지 않는다. 패는 그만큼 위로, 위쪽 이름·성장 줄을 덮지 않는다.
@@ -128,47 +129,48 @@ func test_button_row_sits_between_cards_and_bottom_row() -> void:
 	assert_int(sel.what_at(r.get_center())).is_not_equal(StageSelectSide.WHAT)
 
 
-## 단추 → 칸이 펼쳐지고 → 끝없는 싸움 패를 누르면 그 전장으로 판이 시작된다 (모드가 켜짐). 칸 밖을 누르면 닫힌다.
-func test_panel_opens_and_starts_endless() -> void:
+## 단추를 누르면 고르는 창 없이 그 모드가 지금 영웅으로 바로 시작한다 (사용자 12-24).
+func test_button_starts_the_mode_at_once() -> void:
+	SideMode.data(SideMode.HUNT).ready = false
 	var sel := _select()
 	_tap(sel, StageSelectSide.rect(VIEW).get_center())
-	var p := StageSelectSide.panel(sel)
-	assert_object(p).is_not_null()
-	assert_bool(p.visible).is_true()
-	assert_int(p.modes.size()).is_equal(1)  # 적장 사냥은 준비되기 전엔 안 보인다
-	assert_str(p.record_line(p.modes[0])).is_equal("아직 기록 없음")
-	_tap(sel, Vector2(10, 10))  # 칸 밖
-	assert_bool(p.visible).is_false()
-	assert_bool(sel.visible).is_true()
-	assert_array(_picked).is_empty()
-	SideRecords.submit(SideMode.data(SideMode.ENDLESS), YI.id, {"t": 232.4, "k": 140, "r": 3})
-	_tap(sel, StageSelectSide.rect(VIEW).get_center())
-	assert_str(p.record_line(p.modes[0])).is_equal("으뜸: 버틴 시간 3:52   ·   처치 140   ·   3바퀴")
-	_tap(sel, sel.card_rect(0).get_center() if not p.card_rect(0).has_point(sel.card_rect(0).get_center()) else Vector2(10, 10))
-	assert_array(_picked).is_empty()  # 칸이 떠 있는 동안 밑의 전장 패는 안 눌린다
-	_tap(sel, StageSelectSide.rect(VIEW).get_center()) if not p.visible else null
-	_tap(sel, p.card_rect(0).get_center())
 	assert_array(_picked).is_equal([&"survival_field"])
 	assert_str(String(SideMode.active)).is_equal("endless")
 	assert_bool(sel.visible).is_false()
+	assert_object(sel.get_node_or_null("ModePanel")).is_null()
+	assert_bool(ClassDB.class_exists(&"ModePanel") or ResourceLoader.exists("res://scripts/ui/mode_panel.gd")).is_false()
 
 
-## 전체판이 없으면: 끝없는 싸움은 그대로 열리고, 적장 사냥은 앞 몇 칸만 열렸다고 적는다.
-func test_lock_lines() -> void:
+## 둘 다 보일 때: 누른 쪽 모드가 시작한다 (왼쪽 = 끝없는 싸움).
+func test_each_button_starts_its_own_mode() -> void:
+	SideMode.data(SideMode.HUNT).ready = true
+	var sel := _select()
+	_tap(sel, StageSelectSide.rect_of(VIEW, 0).get_center())
+	assert_array(_picked).is_equal([&"survival_field"])
+	assert_str(String(SideMode.active)).is_equal("endless")
+	SideMode.stop()
+	assert_bool(StageSelectSide.pick(sel, &"none")).is_false()
+
+
+## 전체판에서 열리는 모드: 구매 창이 바로 뜨고, 전장 고르기는 같은 영웅으로 그대로 (닫으면 그 자리).
+func test_locked_mode_opens_the_purchase_panel_at_once() -> void:
 	var rules := FullUnlockRules.new()
 	rules.enabled = true
 	FullUnlock.rules_override = rules
 	GameSettings.full_unlocked = false
-	SideMode.data(SideMode.HUNT).ready = true
-	var p: ModePanel = auto_free(ModePanel.new())
-	p.size = VIEW
-	add_child(p)
-	p.open(YI)
-	assert_int(p.modes.size()).is_equal(2)
-	assert_str(p.lock_line(p.modes[0])).is_equal("")
-	assert_str(p.lock_line(p.modes[1])).is_equal("3번째까지 열림 · 그 뒤는 전체판")
-	assert_bool(p.card_rect(0).intersects(p.card_rect(1))).is_false()
-	assert_bool(p.paper_rect().encloses(p.card_rect(1))).is_true()
+	var h := SideMode.data(SideMode.HUNT)
+	h.ready = true
+	var steps := h.free_steps
+	h.free_steps = 0
+	var sel := _select()
+	_tap(sel, StageSelectSide.rect_of(VIEW, 1).get_center())
+	h.free_steps = steps
+	assert_bool(sel.purchase_panel.visible).is_true()
+	assert_str(sel.purchase_panel.reason).is_equal("적장 사냥은 전체판에서 열립니다")
+	assert_bool(sel.visible).is_true()
+	assert_object(sel.hero).is_same(YI)
+	assert_array(_picked).is_empty()
+	assert_str(String(SideMode.active)).is_equal("")
 
 
 ## 결과 화면 줄: 값 한 줄, 새 기록이면 "새 기록!", 아니면 으뜸 기록. 잠긴 칸에서 멈췄으면 "전체판 열기" 단추가 생긴다.
