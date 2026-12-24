@@ -46,6 +46,8 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var ally_exit: StringName = &"ink"
 @export var ally_exit_time: float = 0.35
 @export var ally_exit_px: float = 260.0
+## 물러간 뒤 감춘 몸을 두는 시간(초): 남은 벌레·글자·장판이 다 끝날 때까지 (가장 긴 것 = 사임당 풀벌레 6초).
+@export var ally_linger: float = 12.0
 @export_group("단추")
 ## 단추 자리 (사용자 12-18 "우리편 지원 버튼 … 원래 같이싸우기 자리에 넣고 크기를 좀 줄이자 둘다, 같이싸우기 버튼을 왼쪽에"):
 ## 오른쪽 아래 줄 = [함께 싸우기][아군 부르기][기술 표시 원 셋]. 가운데 = 화면 오른쪽 아래 끝 - button_from_corner.
