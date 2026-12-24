@@ -178,12 +178,17 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
-	if CritterPile.rule() != null and CritterPile.rule().focus:  # 벌레 갈래: 가장 센 적 하나에 몰림 (대장 > 중장 > 정예 > 가까운 적)
-		var top := -1
+	var rule := CritterPile.rule()
+	if rule != null and rule.focus:  # 벌레 갈래: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
+		var top := 0
+		var focus_pick: Enemy = null
 		for en in ctx.enemies_in_radius(global_position, seek_radius):
-			if en.health.is_alive() and (CritterPile.rank(en) > top or (CritterPile.rank(en) == top and pick != null and en.global_position.distance_to(global_position) < pick.global_position.distance_to(global_position))):
-				top = CritterPile.rank(en)
-				pick = en
+			var rk := CritterPile.rank(en)
+			if en.health.is_alive() and rk >= 1 and (rk > top or (rk == top and en.global_position.distance_to(global_position) < focus_pick.global_position.distance_to(global_position))):
+				top = rk
+				focus_pick = en
+		if focus_pick != null:
+			pick = focus_pick
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
