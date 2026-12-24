@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 [ext_resource type="Resource" path="res://data/enemies/intro/waegun_commander.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -193,14 +194,13 @@ extra_count_by_level = PackedInt32Array(0)
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut2"
-kind = 3
+kind = 0
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.6
-radius = 190.0
-angle_degrees = 100.0
+radius = 110.0
 damage = 12
 cooldown = 1.8
 recovery = 0.9
@@ -208,19 +208,20 @@ frame_hp_frac = 0.1
 bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_cut_step")
+pick_kind = 3
+strike_vfx = ExtResource("chain_bite")
 
 [sub_resource type="Resource" id="Chain_cut1"]
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut1"
-kind = 3
+kind = 0
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.6
-radius = 190.0
-angle_degrees = 100.0
+radius = 110.0
 damage = 12
 cooldown = 1.8
 recovery = 0.3
@@ -232,19 +233,20 @@ follow_up = SubResource("Chain_cut2")
 follow_gap = 0.6
 follow_min_level = 1
 solo_recovery = 0.9
+pick_kind = 3
+strike_vfx = ExtResource("chain_bite")
 
 [sub_resource type="Resource" id="Chain_cut_hell"]
 script = ExtResource("2_attack")
 sweep_side = 1
 resource_name = "chain_cut_hell"
-kind = 3
+kind = 0
 move_name = "사슬 끝 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 2000.0
 windup = 0.9
-radius = 190.0
-angle_degrees = 100.0
+radius = 110.0
 damage = 12
 cooldown = 1.8
 recovery = 0.3
@@ -254,6 +256,8 @@ chain_repeat = true
 commit = SubResource("Commit_cut_step")
 follow_up = SubResource("Chain_cut2")
 follow_gap = 0.6
+pick_kind = 3
+strike_vfx = ExtResource("chain_bite")
 
 [sub_resource type="Resource" id="Chain_debuff"]
 script = ExtResource("debuff")

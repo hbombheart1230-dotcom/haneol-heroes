@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 와키 사슬 끝 베기 (29): 사슬이 닿은 끝자리를 세 갈래로 무는 바람 결 (있던 그림 wind_hookbite). 그림 끝 = 판정 원 끝.
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_v"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_hookbite.png" id="t"]
+
+[resource]
+script = ExtResource("1_v")
+count = 0
+decal = ExtResource("t")
+decal_size = 220.0
+decal_time = 0.5
+decal_fade_in = 0.03
+decal_layers = 1
+paint_sweep = 1.0
+paint_from = 0.3
+paint_out = true
+fit_exact = true
+art_fill = 0.9
+gold_ring = false
+glow = 0.1
+glow_color = Color(0.71, 0.75, 0.79, 1)

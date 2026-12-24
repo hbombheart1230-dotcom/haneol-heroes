@@ -63,7 +63,8 @@ func test_chain_catch_leads_to_cuts_flag_dash_from_hard() -> void:
 	for i in range(1, 3):
 		var x: EnemyAttackData = hc[i]
 		assert_str(x.move_name).is_equal("사슬 끝 베기")
-		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CONE)
+		assert_int(x.kind).is_equal(EnemyAttackData.Kind.SLAM)  # 29: 부채꼴 대신 사슬이 닿은 끝자리 하나
+		assert_object(x.strike_vfx).is_not_null()
 		assert_float(x.commit.lunge_px).is_equal_approx(100.0, 0.01)  # 짧게 치고 들어감 (12-15 반쯤 되돌림 180 → 100)
 		assert_float(x.commit.lunge_time).is_less_equal(0.1)
 		assert_float(x.windup).is_greater_equal(0.6)
