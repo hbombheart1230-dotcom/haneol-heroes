@@ -37,7 +37,7 @@ func _run() -> void:
 				if one:
 					img.save_png(out.path_join("%s_%s_%s.png" % [lang, _file(id), size_name]))
 				shots.append(img)
-			_board(shots).save_jpg(out.path_join("%s_%s.jpg" % [lang, _file(id)]), 0.88)
+			board(shots).save_jpg(out.path_join("%s_%s.jpg" % [lang, _file(id)]), 0.88)
 	Loc.apply(Loc.KO)
 	State.end()
 	FileAccess.open(out.path_join("findings.txt"), FileAccess.WRITE).store_string("\n".join(_lines) + "\n")
@@ -66,7 +66,7 @@ func _shoot(lang: String, id: String, size_name: String) -> Image:
 	return img
 
 
-func _board(shots: Array[Image]) -> Image:
+static func board(shots: Array[Image]) -> Image:
 	var w := GAP
 	for s in shots:
 		s.resize(roundi(s.get_width() * float(H) / s.get_height()), H, Image.INTERPOLATE_LANCZOS)
