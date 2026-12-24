@@ -3,10 +3,16 @@ extends GdUnitTestSuite
 ## 일찍 내달아 빠져나간 것은 그대로 피한 것. 오시와케·오이당은 부채꼴 대신 띠·앞발 자리. track이 비면 지금까지와 같다.
 
 const DT := 1.0 / 60.0
-const OSHIWAKE := preload("res://data/enemies/silla_relief_chief.tres")
-const OIDANG := preload("res://data/enemies/cc_frog.tres")
 
 var player: Player
+## preload 대신 여기서 (이 묶음이 맨 먼저 열리면 자료 → 스크립트가 돌고 돌아 못 읽는다).
+var OSHIWAKE: EnemyData
+var OIDANG: EnemyData
+
+
+func before() -> void:
+	OSHIWAKE = load("res://data/enemies/silla_relief_chief.tres")
+	OIDANG = load("res://data/enemies/cc_frog.tres")
 
 
 func before_test() -> void:
