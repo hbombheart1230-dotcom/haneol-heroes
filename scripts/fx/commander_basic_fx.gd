@@ -14,6 +14,10 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if row:
 		flow = row.flow if CommanderBasic.is_basic(d) else (row.skill_flow if d.swept() or row.skill_moves.has(StringName(d.move_name)) else null)
 	var el: BossElementSet = e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
+	if el and el.own_sweep and d.swept() and f and f.fx and e.attack:
+		var sx := d.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
+		var sw := (sx[1] as Vector2) - (sx[0] as Vector2)
+		return ElementStrokeFx.band(f.fx, el.own_sweep, sx[0], sw, sw.length(), float(sx[2])) != null
 	if flow == null and el and (d.swept() or (d.kind == EnemyAttackData.Kind.THRUST and d.track and el.own_band == null)):
 		flow = el.sweep_flow  # 평타 표에 줄이 없는 대장. 내려 찍는 띠도 제 띠 획이 없으면 같은 획 (갈다합 도끼, 12-24)
 	if flow == null or f == null or f.fx == null or e.attack == null:
