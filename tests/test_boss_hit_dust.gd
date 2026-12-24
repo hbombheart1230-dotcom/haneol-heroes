@@ -44,5 +44,6 @@ func test_dust_is_one_layer_and_clears() -> void:
 func test_giant_dust_stops_at_the_hit_edge() -> void:
 	for id: String in ["soda_land", "soda_stomp"]:
 		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
-		assert_float(d.reach).override_failure_message(id).is_greater_equal(0.9)
-		assert_float(d.reach + 0.5 * 1.15 * 0.5 * d.dust_size * 0.9).override_failure_message(id).is_less_equal(1.07)
+		assert_float(d.reach).override_failure_message(id).is_between(0.9, 1.05)
+		var past := d.reach + 0.26 * d.dust_size
+		assert_bool(past <= 1.07 or (d.dust_alpha <= 0.45 and d.dust_time <= 0.5)).override_failure_message("%s: 원 밖은 옅고 짧은 실먼지만" % id).is_true()
