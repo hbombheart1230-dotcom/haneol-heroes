@@ -29,8 +29,9 @@ void fragment() {
 	float h = 0.2 * (1.0 - 0.55 * smoothstep(run, life, age));  // 물마루 두께
 	float in_water = smoothstep(0.0, 0.02, d) * smoothstep(0.0, 0.14, UV.y - back + (nz(p * vec2(0.5, 1.6)) - 0.5) * 0.35);
 	// 물 면: 띠를 따라 길게 끌린 결
-	float drag = nz(vec2(x * 0.3 + 0.4, p.y * 1.5 - age * 1.6));
-	float fine = nz(vec2(x * 0.95, p.y * 3.2 - age * 2.4));
+	float bend = (nz(vec2(x * 0.5 + 0.7, p.y * 0.6)) - 0.5) * 0.9 + (nz(vec2(x * 1.7, p.y * 1.1 + 0.3)) - 0.5) * 0.3;  // 결이 곧은 줄로 안 서게 흐트러뜨린다
+	float drag = nz(vec2(x * 0.42 + bend * 0.25, p.y * 0.95 + bend - age * 1.1));
+	float fine = nz(vec2(x * 1.4 + bend * 0.3, p.y * 1.9 + bend * 1.3 - age * 1.7));
 	vec3 c = mix(deep.rgb, body.rgb, smoothstep(0.32, 0.56, drag));
 	c = mix(c, core.rgb, smoothstep(0.5, 0.62, drag * 0.55 + fine * 0.45) * 0.85);
 	// 물마루: 솟은 앞면은 짙고, 꼭대기는 희다
