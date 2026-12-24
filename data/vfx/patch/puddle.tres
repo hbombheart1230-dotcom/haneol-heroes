@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 물웅덩이: 얕아 바닥이 비치고 파문이 잦다.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.16, 0.22, 0.24, 1)
+body = Color(0.3, 0.4, 0.42, 1)
+light = Color(0.62, 0.72, 0.72, 1)
+shine = Color(1, 1, 1, 1)
+ink = Color(0.07, 0.1, 0.11, 1)
+cover = 0.6
+ragged = 0.22
+thick = 10.0
+grain_px = 140.0
+flow = 0.14
+grain = 0.28
+gloss = 1.0
+sharp = 36.0
+ripples = 1.0
+weeds = 0.08

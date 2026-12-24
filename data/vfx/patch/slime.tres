@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 끈적한 점액 (침·끈끈이): 두껍고 윤나고 큰 방울이 천천히 올라온다. 독풀의 맑은 초록과 갈리게 누른 올리브.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.2, 0.21, 0.06, 1)
+body = Color(0.43, 0.43, 0.14, 1)
+light = Color(0.7, 0.68, 0.3, 1)
+shine = Color(1, 0.98, 0.82, 1)
+ink = Color(0.09, 0.09, 0.03, 1)
+cover = 0.88
+ragged = 0.2
+thick = 30.0
+grain_px = 150.0
+flow = 0.08
+grain = 0.45
+gloss = 1.0
+sharp = 34.0
+bubbles = 0.42
+bubble_px = 15.0
