@@ -154,3 +154,22 @@ func test_quad_never_looks_like_a_flake_or_shard() -> void:
 			assert_float(v.x).is_greater(float(c[1]))
 	assert_str(FileAccess.get_file_as_string("res://shaders/road_pull.gdshader")).contains("UV.x < -999.5")
 	assert_str(FileAccess.get_file_as_string("res://shaders/road_crack.gdshader")).contains("UV.x < -9.5")
+
+
+## 필살 마지막 도약의 얼음 기둥은 굳은 범위 가운데(맞는 자리)에, 평소 도약은 내려선 자리에. 살 곳(가장 가까운 끝 밖)은 덮지 않는다.
+func test_special_spikes_rise_where_it_hits() -> void:
+	var e := _puller(true)
+	var land := Vector2(10, 20)
+	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)
+	e.set_meta(PilsalRange.CENTER, Vector2(200, 300))
+	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)  # 아직 안 굳었다
+	e.set_meta(PilsalRange.LOCKED, true)
+	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(Vector2(200, 300))
+	var leap := (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
+	var frame := load("res://data/combat/boss_frame_limanju.tres") as BossFrameData
+	assert_float(BossElementFx.spike_radius(leap.radius)).is_less(frame.pilsal_range_exit)
+
+
+func test_leap_trail_is_the_same_ice() -> void:
+	assert_object(LeapTrail.ROAD.shader()).is_same((load(CRACK) as RoadFxData).shader())
+	assert_float(LeapTrail.ROAD.shard_gap).is_equal(0.0)

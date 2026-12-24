@@ -62,7 +62,7 @@ void fragment() {
 		COLOR = vec4(c * a, a);
 	} else {
 		// 바닥이 조각난 얼음판이 된다: 판은 옅은 서리, 보이는 금은 판과 판 사이의 어두운 틈 (등뼈에 가지를 단 꼴은 나무뼈로 보였다, 메인 12-25).
-		bool spread = size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
+		bool spread = size_px.y > 150.0 && size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
 		vec2 half_px = size_px * 0.5;
 		vec2 p = px + (vec2(texture(noise_tex, px / 210.0 + seed).r, texture(noise_tex, px.yx / 190.0 - seed).r) - 0.5) * 7.0;
 		vec2 u;
