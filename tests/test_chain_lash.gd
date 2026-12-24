@@ -66,3 +66,15 @@ func test_the_circle_keeps_up_with_the_drag_on_every_difficulty() -> void:
 func test_copied_values_match_their_source() -> void:
 	assert_str(String(ChainLashFx.DEBUFF)).is_equal(String(BossDebuff.META))
 	assert_float(ChainLashFx.HAND).is_equal_approx(BossChainView.LIFT * 0.75, 0.01)
+
+
+## 쇠사슬에 걸린 채 겹쳐 오는 원은 지옥에서도 바닥에 보인다 (안 보이는 원에 맞던 것, 12-25 화면으로 찾음).
+func test_the_overlapping_circle_is_shown_on_every_difficulty() -> void:
+	for p: EnemyAttackData in (load("res://data/enemies/waegun_commander.tres") as EnemyData).patterns:
+		if p.move_name != "쇠사슬 끌기":
+			continue
+		for mode in 3:
+			var h := BossDebuff.fit_attack(p, mode)
+			var a := EnemyAttack.new(h.follow_up, 0.0)
+			a.last_struck = h
+			assert_bool(BossDebuff.keeps_tell(a)).override_failure_message("난이도 %d" % mode).is_true()

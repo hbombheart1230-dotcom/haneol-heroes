@@ -67,7 +67,7 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
 	if a.kind == EnemyAttackData.Kind.SLAM and not (e.data.is_elite or e.data.boss_feel != null):
-		GroundHitFx.burst(at - lift, maxf(a.radius, r))  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
+		GroundHitFx.burst(at - lift, maxf(a.radius, r), false, e.data.super_armor)  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
 	elif a.kind != EnemyAttackData.Kind.SHOOT:
 		l.put(L.TOP, d.arc_art, at + aim * r * 0.4, Vector2.ZERO, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), 0.35,
 			d.arc_time, d.arc_color)

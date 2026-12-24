@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="GroundHitData" format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_wood.tres" id="h_wood"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_earth.tres" id="h_earth"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_ice.tres" id="h_ice"]
+[ext_resource type="Resource" path="res://data/vfx/hit/floor_paper.tres" id="h_paper"]
 [ext_resource type="Script" path="res://scripts/data/ground_hit_data.gd" id="1_d"]
 [ext_resource type="Script" path="res://scripts/data/ground_hit_kind.gd" id="2_k"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_line"]
@@ -9,6 +13,7 @@
 
 [sub_resource type="Resource" id="K_wood"]
 script = ExtResource("2_k")
+heavy = ExtResource("h_wood")
 piece_art = ExtResource("t_line")
 pieces = Vector2i(6, 10)
 piece_size = Vector2(14, 30)
@@ -18,6 +23,8 @@ piece_shade = Color(0.36, 0.23, 0.13, 1)
 
 [sub_resource type="Resource" id="K_earth"]
 script = ExtResource("2_k")
+heavy = ExtResource("h_earth")
+heavy_only = true
 piece_art = ExtResource("t_dot")
 pieces = Vector2i(4, 5)
 piece_size = Vector2(13, 22)
@@ -36,6 +43,7 @@ dust_color = Color(0.9, 0.8, 0.62, 0.34)
 
 [sub_resource type="Resource" id="K_ice"]
 script = ExtResource("2_k")
+heavy = ExtResource("h_ice")
 piece_art = ExtResource("t_line")
 pieces = Vector2i(6, 10)
 piece_size = Vector2(9, 20)
@@ -65,6 +73,7 @@ once_upright = true
 
 [sub_resource type="Resource" id="K_paper"]
 script = ExtResource("2_k")
+heavy = ExtResource("h_paper")
 piece_art = ExtResource("t_dot")
 pieces = Vector2i(3, 5)
 piece_size = Vector2(8, 16)
