@@ -111,7 +111,7 @@ func test_a_run_steps_along_the_lane_in_turn() -> void:
 		assert_int(s.size() * 3).is_less_equal(BossHitFx.CAP)
 		for i in s.size():
 			assert_float(s[i].x).is_between(0.0, long)
-			assert_float(absf(s[i].y)).is_less(50.0)
+			assert_float(absf(s[i].y)).is_less(50.0)  # 발 디딘 가운데가 띠 안
 			assert_float(s[i].z).is_between(0.0, d.run_time)
 			if i > 0:
 				assert_float(s[i].x).is_greater(s[i - 1].x)

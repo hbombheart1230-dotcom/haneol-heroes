@@ -229,6 +229,8 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	layer.flow = soda
 	var before := FxWarmupLayer.materials().size()
 	add_child(layer)
-	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size() - 1)  # 맞는 순간(30)은 제 겹째 따로
+	assert_array(soda).contains([BossHitFx.JET])
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is BossHitFx).size()).is_equal(1)
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
 	layer.free()

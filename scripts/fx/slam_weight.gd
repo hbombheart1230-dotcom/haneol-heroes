@@ -79,6 +79,8 @@ static func land(e: Enemy) -> void:
 	e.remove_meta(META)
 	if w != null and w.landed < 0.0:
 		w._land()
+		if BossHitFx.owns_floor(e, w.attack_data):
+			w.queue_free()
 
 
 func _ready() -> void:

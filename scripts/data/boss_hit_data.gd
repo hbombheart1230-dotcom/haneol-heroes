@@ -7,6 +7,10 @@ extends Resource
 @export var palette: FlowPaletteData
 ## 사는 초 (3.5 아래, GwStormLayer.WRAP).
 @export var life: float = 0.75
+## 이보다 작게는 안 그린다 (px, 0 = 판정 그대로): 판정보다 몸이 훨씬 큰 거인의 착지·발 구르기가 제 몸에 다 가리지 않게.
+@export var min_r: float = 0.0
+## 켜면 같은 기술에 떨어지는 추(SlamWeight)의 바닥 얼룩·튐을 이것이 대신한다 (흔들림은 그대로).
+@export var own_floor: bool = false
 @export_group("솟는 줄기 (물·진흙·눈·흙)")
 @export var jets: bool = true
 ## 솟는 높이 (판정 반지름의 몫), 나는 초, 줄기가 끄는 초, 굵기 (반지름의 몫).

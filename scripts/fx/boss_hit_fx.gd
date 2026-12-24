@@ -48,6 +48,12 @@ static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float,
 	return true
 
 
+## 이 기술의 맞는 순간이 떨어지는 추의 바닥 자국까지 대신하나 (SlamWeight.land).
+static func owns_floor(e: Enemy, a: EnemyAttackData) -> bool:
+	var h := found(e.data.attack_fx if e.data else null, BossElementFx.move_id(a)) as BossHitData
+	return h != null and h.own_floor
+
+
 ## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
 static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if fx == null:
@@ -75,7 +81,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null) -> BossHitFx:
 	var n := _place(data, radius, body)
 	if n:
-		n.hit(at, radius, inner)
+		n.hit(at, maxf(radius, data.min_r), inner)
 	return n
 
 
