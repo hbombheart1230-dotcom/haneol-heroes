@@ -167,10 +167,8 @@ func test_steady_pair_is_not_stunned_during_the_attack() -> void:
 	pairs.data = pairs.data.duplicate()
 	pairs.data.steady = true
 	pairs.pair(a, b)
-	a.stun(1.0)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	assert_bool(FoePairs.steady(a) and FoePairs.steady(b)).is_true()
-	a._stun_left = 0.0
 	a.stun(1.0)
 	assert_bool(a.is_stunned()).override_failure_message("협공 중엔 묶이지 않는다").is_false()
 	pairs.data.steady = false
@@ -223,5 +221,6 @@ func test_others_hold_while_the_pair_attacks() -> void:
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
 	assert_float(other.attack.hold_left).override_failure_message("외치는 동안도 막지 않는다 (예고가 떠 있을 때만)").is_equal(0.0)
 	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	_run(0.05)
 	assert_float(other.attack.hold_left).override_failure_message("협공 동안 다른 적은 공격을 미룬다").is_greater(0.0)
 	other.free()

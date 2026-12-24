@@ -1,6 +1,7 @@
 extends "res://tools/sim/game_autopilot.gd"
 ## 협공을 봇이 실제로 피하나 (메인 12-24): 진짜 게임의 적장 사냥 둘째 바퀴 (정예 칸 → 중장 칸)를 봇으로.
 ## 피하는 손 (miss 0) / 안 피하는 손 (miss 1) × 협공 켬/끔 × 영웅 HH_AP_HERO (- 로 여럿, 비면 넷) × 씨앗 HH_AP_SEED_BASE·HH_AP_SEED_N.
+## 안 피하는 손은 맞은 수만 세고 체력을 되채운다 (HH_PAIR_KEEP=0이면 그대로). HH_PAIR_HANDS=1 이면 안 피하는 손만.
 ## 끔은 이 도구 안에서만 (FoePairData.from_round를 이 프로세스에서 높임 — 게임에 스위치 없음).
 ## 줄: [pair] 영웅 전장 seed s miss % pair on|off secs t end .. cycles 끝난 협공 broken 깨진 수 herd 쓸기에 맞은 수 ambush 짝에게 맞은 수 hits 모든 맞은 수 dmg 잃은 체력
 ## 촬영: HH_PAIR_FILM=1 + 인자 <출력 폴더> — 한 판 (첫 영웅·첫 씨앗·피하는 손·켬)을 짝이 생긴 때부터 HH_PAIR_FILM_SECS초 f_NNN.png + times.txt
@@ -19,7 +20,6 @@ var _frames := 0
 var _film_from := -1.0
 var _times: PackedStringArray = []
 var _m: Node
-var _boost := 0
 var _pd: FoePairData = load("res://data/pairs/herd_ambush.tres")  # 게임이 쓰는 바로 그 자료 (같은 캐시)
 
 
@@ -38,7 +38,7 @@ func _run() -> void:
 	for h in (Array(picks) if not picks.is_empty() else HEROES):
 		for s in seeds:
 			for on: bool in ([true] if filming else [true, false]):
-				for ms: float in ([0.0] if filming else [0.0, 1.0]):
+				for ms: float in ([0.0] if filming else _list("HH_PAIR_HANDS", [0.0, 1.0])):
 					_limit = limit
 					await _game("res://data/heroes/%s.tres" % h, int(s), ms, on)
 			if filming:
@@ -78,7 +78,6 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 	SideMode.active = SideMode.HUNT
 	_pd.from_round = 1 if on else 9999
 	_pd.steady = OS.get_environment("HH_PAIR_STEADY") == "1"
-	_boost = 0
 	FoeHuntRun.reload = func() -> void:
 		_limit = 0.0
 	_hp = -1
@@ -94,13 +93,6 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
 	_m = m
 	var p := bot.player
-	if _boost == 0:  # 안 피하는 손: 첫 협공까지 살아 있게 재는 판에서만 체력을 늘린다 (HH_PAIR_HP 배, 기본 20)
-		_boost = 1
-		if miss >= 1.0:
-			var k := int(OS.get_environment("HH_PAIR_HP")) if OS.get_environment("HH_PAIR_HP") != "" else 20
-			p.health.max *= k
-			p.health.current = p.health.max
-			_hp = p.health.current
 	var now: float = m.state.elapsed
 	var pairs := FoePairs.of(m.spawner)
 	var both: bool = pairs != null and is_instance_valid(pairs.herder) and is_instance_valid(pairs.waiter) and pairs.paired(pairs.herder)
@@ -126,6 +118,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		elif src and src == waiter and now <= _amb_until:
 			_n["ambush"] += 1
 	_hp = hp
+	if miss >= 1.0 and OS.get_environment("HH_PAIR_KEEP") != "0":  # 안 피하는 손: 맞은 수만 세고 체력을 되채운다 (첫 협공 전에 쓰러지지 않게 — 재는 판에서만)
+		p.health.current = p.health.max
+		_hp = p.health.current
 	var run := FoeHuntRun.of(m)
 	if FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage) - FoeHunt.stage_index * FoeHuntPlan.STEPS >= _stop_at:  # 정예 칸·중장 칸까지만 (대장은 협공과 무관)
 		_limit = 0.0
