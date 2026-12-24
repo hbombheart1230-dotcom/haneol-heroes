@@ -17,7 +17,7 @@ func _run() -> void:
 	bg.scale = Vector2.ONE * 1.5
 	bg.position = Vector2(750, 620)
 	root.add_child(bg)
-	InkNoise.texture()
+	await InkNoise.texture().changed  # 잡음 그림이 다 만들어진 뒤에
 	var all: Array[PatchFloor] = []
 	var kinds := a[1].split("+")
 	for y in kinds.size():

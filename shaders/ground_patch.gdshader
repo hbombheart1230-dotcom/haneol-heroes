@@ -28,8 +28,13 @@ uniform float dry = 0.0;
 uniform vec2 foot = vec2(0.0);
 uniform float step_age = 9.0;
 
+// 잔 알갱이를 거른 부드러운 잡음 (밉맵): 물·점액은 모래 결이 아니라 덩이진 흐름이어야 한다.
 float n(vec2 p) {
-	return textureLod(noise_tex, p * 1.8, 0.0).r;
+	return clamp((textureLod(noise_tex, p, 4.2).r - 0.5) * 2.1 + 0.5, 0.0, 1.0);
+}
+
+float fine(vec2 p) {
+	return clamp((textureLod(noise_tex, p, 2.6).r - 0.5) * 1.5 + 0.5, 0.0, 1.0);
 }
 
 vec2 hash2(vec2 p) {
@@ -40,13 +45,13 @@ vec2 hash2(vec2 p) {
 float inside(vec2 p) {
 	float a = atan(p.y, p.x);
 	vec2 c = vec2(cos(a), sin(a));
-	float lobes = n(c * 0.21 + seed) * 0.62 + n(c * 0.62 + seed * 2.0) * 0.38;  // 굵은 혀 + 잔 털
+	float lobes = n(c * 0.3 + seed) * 0.7 + n(c * 0.75 + seed * 2.0) * 0.3;  // 굵은 혀 + 잔 털
 	float cut = clamp((lobes - 0.3) * 2.2, 0.0, 1.0) * ragged;
 	float finger = n(c * 0.9 + seed * 3.0);
 	float g = 1.0 - pow(1.0 - grow, 3.0);
 	float size = radius * (1.0 - cut) * mix(0.3 + 0.7 * finger * step(0.001, grow), 1.0, g);
 	// 마를 때: 가장자리가 고르지 않게 물러난다
-	size -= radius * dry * (0.55 + 0.9 * n(p / 260.0 + seed));
+	size -= radius * dry * (0.55 + 0.9 * n(p / 210.0 + seed));
 	return size - length(p);
 }
 
@@ -59,10 +64,10 @@ void fragment() {
 	vec2 q = p / grain_px + seed * 3.0;
 	vec2 warp = vec2(n(q * 0.6 + vec2(t * flow * 0.3, 0.0)), n(q * 0.6 + vec2(0.37, -t * flow * 0.25))) - 0.5;
 	float g1 = n(q * vec2(0.8, 1.25) + warp * 0.55 + vec2(t * flow * 0.12, 0.0));
-	float g2 = n(q * 2.3 - warp * 0.4);
+	float g2 = fine(q * 1.7 - warp * 0.4);
 	// 높이: 볼록한 턱 + 결
 	float lip = smoothstep(0.0, thick, e);
-	float h = lip * thick * 0.8 + (g1 * 0.75 + g2 * 0.25) * grain * 22.0;
+	float h = lip * thick * 0.8 + (g1 * 0.75 + g2 * 0.25) * grain * 30.0;
 	// 밟은 자리: 움푹 + 밀려난 테 (끈적한 것은 천천히)
 	float fd = length((p - foot) * vec2(1.0, 1.35));
 	float press = exp(-step_age * 3.2);
@@ -118,13 +123,16 @@ void fragment() {
 	// 개구리밥: 둥근 잎에 쐐기 하나, 물결에 살짝 떠다닌다
 	if (weeds > 0.0) {
 		vec2 drift = vec2(sin(t * 0.7 + p.y * 0.02), cos(t * 0.6 + p.x * 0.02)) * 2.0;
-		vec2 w = (p + drift) / 21.0;
-		vec2 id = floor(w);
-		vec2 r = hash2(id + floor(seed * 37.0));
-		float crowd = weeds * (0.35 + 1.1 * n(id * 0.07 + seed));
-		if (r.x < crowd) {
-			vec2 d = (fract(w) - 0.5 - (r.yx - 0.5) * 0.3) * 21.0;
-			float size = 5.0 + 4.0 * r.y;
+		vec2 w = mat2(vec2(0.82, 0.57), vec2(-0.57, 0.82)) * (p + drift) / 19.0;
+		vec2 base = floor(w);
+		for (int i = 0; i < 4; i++) {
+			vec2 id = base + vec2(float(i & 1), float(i >> 1)) - step(fract(w), vec2(0.5));
+			vec2 r = hash2(id + floor(seed * 37.0));
+			if (r.x > weeds * smoothstep(0.35, 0.7, n(id * 0.045 + seed)) * 1.6) {  // 끼리끼리 모여 뜬다
+				continue;
+			}
+			vec2 d = (w - id - 0.5 - (hash2(id + 7.0) - 0.5) * 0.9) * 19.0;
+			float size = 3.5 + 5.5 * r.y * r.y;
 			float rr = length(d);
 			float ang = abs(mod(atan(d.y, d.x) - r.x * 40.0 + 3.14159, 6.28318) - 3.14159);
 			float leaf = (1.0 - smoothstep(size - 1.0, size, rr)) * smoothstep(0.22, 0.34, ang + step(rr, 1.2)) * smoothstep(2.0, 8.0, e);
@@ -138,7 +146,7 @@ void fragment() {
 	c = mix(c, shine_col.rgb, clamp(spec, 0.0, 1.0));
 	// 붓이 멎은 가장자리: 한쪽만 짙고 군데군데 끊긴 먹 (고리가 아니다)
 	float side = 0.5 + 0.5 * dot(normalize(p + 0.001), vec2(0.55, 0.83));
-	float broken = smoothstep(0.4, 0.62, n(p / 95.0 + seed * 5.0));
+	float broken = smoothstep(0.4, 0.62, n(p / 150.0 + seed * 5.0));
 	float edge = (1.0 - smoothstep(1.0, 3.0 + 6.0 * side * broken, e)) * broken * mix(0.25, 0.9, side);
 	c = mix(c, ink_col.rgb, edge);
 	a = max(a, edge * 0.85 * smoothstep(-1.0, 1.0, e));
