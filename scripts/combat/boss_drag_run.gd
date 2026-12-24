@@ -4,7 +4,6 @@ extends RefCounted
 ## 걷기·공격은 되고, 버티며 걸으면 대장도 느려진다. 대장 반대쪽으로 내달으면 줄이 끊기며 대장이 비틀거린다 (다른 쪽 내닫기로는 안 끊김).
 
 const HOLD := 0.06  ## 매 틱 다시 거는 값이 남는 시간
-const LEAN_TIME := 0.5
 
 var d: BossDebuffData
 var way := Vector2.UP  # 달리는 쪽
@@ -71,7 +70,7 @@ func tick(e: Enemy, p: Player) -> bool:
 	var pull := Vector2.ZERO
 	if over > 0.0:
 		pull = -off.normalized() * ((speed() if ride else 0.0) + over * d.reel_in) * p.cc_taken_scale()
-	p.hinder.hold(pull, false, 1.0, HOLD, Vector2(d.drag_tilt, LEAN_TIME) if over > 0.0 else Vector2.ZERO)
+	p.hinder.hold(pull, false, 1.0, HOLD, Vector2(d.drag_tilt, until - began) if over > 0.0 else Vector2.ZERO)
 	p.slow_for(HOLD, d.walk_mult)
 	return false
 

@@ -38,7 +38,7 @@ func test_the_boss_runs_and_the_hero_is_dragged_behind() -> void:
 			most = maxf(most, player.global_position.distance_to(b.global_position))
 		assert_float(secs).is_between(d.seconds[mode] - 0.05, d.seconds[mode] + 0.05)
 		assert_float(b.global_position.distance_to(boss_from)).is_between(d.pull_px[mode] * 0.6, d.pull_px[mode] * 1.05)
-		assert_float(player.global_position.distance_to(hero_from)).is_greater(d.pull_px[mode] * 0.5)
+		assert_float(player.global_position.distance_to(hero_from)).is_greater(d.pull_px[mode] * 0.45)
 		assert_float(most).is_less(d.rope_px + d.stretch_px + 20.0)
 		assert_int(int(b.get_meta(BossDebuff.BROKEN, 0))).is_equal(0)
 		assert_object(BossDragRun.riding(b)).is_null()

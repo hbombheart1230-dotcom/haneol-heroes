@@ -2,7 +2,7 @@ class_name BossLassoView
 extends Node2D
 ## 갈로한 올가미로 끌고 달림 (29, BossDragRun): 예고 동안 머리 위에서 고리를 휘돌리다 (갈수록 빠르고 크게) → 던져 허리에 걸고 → 팽팽히 끈다.
 ## 줄은 필살 답 올가미와 같은 줄 물리(DragRope)·삼줄 셰이더(RopeStrand). 끊으면 줄이 튀며 떨어진다. 빗나가면 뻗었다 떨어짐.
-## 벗어나는 법: 걸린 동안 영웅 곁에 대장 반대쪽을 가리키는 붓 화살촉. 그리기 둘 (줄 · 화살촉).
+## 벗어나는 법: 걸린 동안 영웅 곁에 대장 반대쪽을 가리키는 붓 화살촉. 그리기 셋 (땅에 쓸린 자국 · 줄 · 화살촉).
 
 const WIDE := 21.0
 const JOINTS := 13
@@ -13,11 +13,15 @@ const LIFT := 1.9  ## 돌리는 높이 (몸 키의 배)
 const SPIN := Vector2(2.6, 5.4)  ## 한 초에 도는 수 처음 → 끝
 const LOOP := Vector2(58, 22)
 const HELD := Vector2(27, 10)
-const DUST := Color(0.88, 0.77, 0.57, 0.6)
+const DUST := Color(0.97, 0.90, 0.74, 0.8)
+const FURROW := Color(0.20, 0.12, 0.06, 0.55)  ## 발이 쓸린 자국
+const FURROW_WIDE := 30.0
+const FURROW_GAP := 14.0  ## 자국 점 사이 (px)
 const ARROW := Color(0.98, 0.94, 0.82, 0.95)
 const ARROW_INK := Color(0.07, 0.045, 0.035, 0.75)
 const ARROW_PX := 62.0
-const ARROW_OUT := Vector2(74.0, 96.0)  ## 화살촉이 오가는 거리 (허리에서)
+const ARROW_OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
+const ARROW_HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를 비켜 이만큼 더 멀리
 
 enum Phase { SPIN, THROWN, HOLD, GONE }
 
@@ -28,6 +32,8 @@ var legs: LassoLegs
 var rope: DragRope
 var _strand := RopeStrand.new()
 var _arrow: Node2D
+var _ground: Line2D
+var _trail := PackedVector2Array()
 var _t := 0.0
 var _debt := 0.0
 var _ang := 0.0
@@ -53,8 +59,17 @@ static func make(e: Enemy) -> BossLassoView:
 	v.material = RopeStrand.material()
 	v._arrow = Node2D.new()
 	v._arrow.draw.connect(v._draw_arrow)
+	v._ground = Line2D.new()
+	v._ground.z_as_relative = false
+	v._ground.texture = InkPaint.STROKE
+	v._ground.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	v._ground.joint_mode = Line2D.LINE_JOINT_ROUND
+	v._ground.width = FURROW_WIDE
+	v._ground.default_color = FURROW
+	v.add_child(v._ground)
 	v.add_child(v._arrow)
 	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 자국은 같은 층에서 몸보다 먼저 = 몸 뒤
 	v.global_position = Vector2.ZERO
 	v._ang = e.attack.aim_dir.angle() + PI
 	v._see(e)
@@ -162,6 +177,8 @@ func _process(delta: float) -> void:
 			_puffs.erase(x)
 	queue_redraw()
 	_arrow.queue_redraw()
+	if phase == Phase.GONE:
+		_ground.modulate.a = 1.0 - clampf(_t / FADE, 0.0, 1.0)
 
 
 func _advance(p: Player) -> void:
@@ -181,9 +198,12 @@ func _advance(p: Player) -> void:
 
 ## 끌리는 발밑 흙먼지.
 func _dust(p: Player) -> void:
-	if _t - _dust_at > 0.06 and p.velocity.length() > 120.0:
+	if p.velocity.length() > 60.0 and (_trail.is_empty() or _trail[-1].distance_to(p.global_position) > FURROW_GAP):
+		_trail.append(p.global_position)
+		_ground.points = _trail
+	if _t - _dust_at > 0.045 and p.velocity.length() > 120.0:
 		_dust_at = _t
-		_puffs.append({"at": p.global_position + Vector2(VfxRng.range_f(-16, 16), 2), "px": 50.0, "life": 0.5, "t": 0.0})
+		_puffs.append({"at": p.global_position + Vector2(VfxRng.range_f(-24, 24), 2), "px": VfxRng.range_f(52, 80), "life": 0.55, "t": 0.0})
 
 
 func _draw() -> void:
@@ -208,7 +228,7 @@ func _draw_arrow() -> void:
 		return
 	var way := (p.global_position - _foot).normalized()
 	var k := fmod(_t * 2.6, 1.0)
-	var at := _tip + way * lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4))
+	var at := _tip + way * (lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4)) + ARROW_HEAD_ROOM * maxf(-way.y, 0.0))
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
 	var a := minf(_t / 0.1, 1.0) * lerpf(1.0, 0.55, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
