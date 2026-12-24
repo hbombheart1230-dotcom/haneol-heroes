@@ -249,7 +249,10 @@ func _physics_process(delta: float) -> void:
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
+				var by_was := BossBreak.by
+				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)
 				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
+				BossBreak.by = by_was
 			_bite_area(t)
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)

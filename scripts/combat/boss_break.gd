@@ -61,16 +61,29 @@ static func on_slow(e: Enemy, factor: float, seconds: float, d: BossBreakData = 
 	chip(e, BossCcCover.fresh(e, BossCcCover.SLOW_UNTIL, seconds) * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d, true)
 
 
-## 이 우두머리를 상대하는 영웅의 피해·받아치기 몫 배율 (HeroData.break_hit_mult, 없으면 1).
+## 지금 기술을 굴리는 영웅 (SkillFlow가 시전·진행 동안 넣는다). 묶임처럼 피해 표시(HeroRally.from)가 없는 몫도 쓴 영웅을 안다.
+static var by: Player = null
+
+
+## 이 우두머리의 게이지를 지금 깎는 영웅: 피해를 준 영웅 > 기술을 쓰는 영웅 > 적이 노리는(고른) 영웅. 부른 영웅은 자기 배율로 깎는다 (12-24).
+static func hero_of(e: Enemy) -> HeroData:
+	for who: Variant in [HeroRally.from, by, e.target if e else null]:
+		var p := MetaRef.valid(who) as Player
+		if p and p.hero:
+			return p.hero
+	return null
+
+
+## 이 우두머리를 때리는 영웅의 피해·받아치기 몫 배율 (HeroData.break_hit_mult, 없으면 1).
 static func hit_mult(e: Enemy) -> float:
-	var p := MetaRef.valid(e.target) as Player if e else null
-	return p.hero.break_hit_mult if p and p.hero else 1.0
+	var h := hero_of(e)
+	return h.break_hit_mult if h else 1.0
 
 
-## 이 우두머리를 상대하는 영웅의 묶음 몫 배율 (HeroData.break_cc_mult, 없으면 1).
+## 이 우두머리를 묶는 영웅의 묶음 몫 배율 (HeroData.break_cc_mult, 없으면 1).
 static func cc_mult(e: Enemy) -> float:
-	var p := MetaRef.valid(e.target) as Player if e else null
-	return p.hero.break_cc_mult if p and p.hero else 1.0
+	var h := hero_of(e)
+	return h.break_cc_mult if h else 1.0
 
 
 ## 받은 피해 applied (heavy = 4타·기술).

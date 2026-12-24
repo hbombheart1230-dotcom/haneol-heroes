@@ -106,7 +106,7 @@ static func hatch_ctx(ctx: SkillContext, tpl: CritterSkill) -> SkillContext:
 	c.fx = ctx.fx
 	c.enemy_source = ctx.enemy_source
 	c.hit_stop_enabled = ctx.hit_stop_enabled
-	c.summon = true
+	c.summon = true  # 깬 벌레는 틀 우두머리 갑옷 없이 문다 (26 그대로, tests/test_boss_summon_armor)
 	c.skill = tpl
 	return c
 
