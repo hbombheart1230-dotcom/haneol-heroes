@@ -18,6 +18,8 @@ static func material() -> ShaderMaterial:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
 		_mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	_mat.set_shader_parameter("world_light", StageLook.light_now())  # 전장 물들임 (줄을 만들 때마다 지금 바닥 값으로)
+	_mat.set_shader_parameter("world_shade", StageLook.shade_now())
 	return _mat
 
 
@@ -35,7 +37,6 @@ const CAST_SLIDE := 0.45
 const CAST_SPREAD := 220.0
 const CAST_FADE := 150.0
 const CAST_PEEK := 0.5
-const SHADE := Color(0.07, 0.045, 0.035)  ## 그림자 색 (먹빛 갈색)
 const TAIL_U := 4096.0  ## from_tail 줄의 끝 점 UV (음수 UV는 흙먼지 표시라 양수로 민다)
 
 
@@ -87,7 +88,7 @@ func cast(at: PackedVector2Array, floor_y: PackedFloat32Array, wide: float, alph
 		var h := maxf(floor_y[i] - at[i].y, 0.0)
 		on.append(Vector2(at[i].x + h * CAST_SLIDE, at[i].y + h) + Vector2(-LIGHT.x, -LIGHT.y) * wide * CAST_PEEK)
 		high.append(h)
-	_soft(on, high, wide, Color(SHADE, alpha))
+	_soft(on, high, wide, Color(StageLook.shade_now(), alpha))
 
 
 ## 높이가 같은 줄 (머리 위에서 도는 고리, 허리에 걸린 고리)의 바닥 그림자: lift = 뜬 높이.
@@ -97,7 +98,7 @@ func cast_lifted(at: PackedVector2Array, lift: float, wide: float, alpha: float)
 	for p in at:
 		on.append(p + Vector2(lift * CAST_SLIDE, lift) + Vector2(-LIGHT.x, -LIGHT.y) * wide * CAST_PEEK)
 		high.append(lift)
-	_soft(on, high, wide, Color(SHADE, alpha))
+	_soft(on, high, wide, Color(StageLook.shade_now(), alpha))
 
 
 ## 가장자리가 번지는 띠 (눌린 자국·쓸린 자국): 색 그대로. 첫 점 쪽 (오래된 쪽)이 가늘고 옅다.

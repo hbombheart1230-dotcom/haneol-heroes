@@ -18,3 +18,5 @@ shadow_tint = Color(0.1, 0.1, 0.1, 1)
 light_tint = Color(0.97, 0.96, 0.93, 1)
 tint_mix = 0.25
 tint_split = 0.3
+object_light = Color(0.946, 0.926, 0.911, 1)
+object_shade = Color(0.114, 0.098, 0.09, 1)

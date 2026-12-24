@@ -18,6 +18,8 @@ const FURROW := Color(0.30, 0.18, 0.08, 0.5)  ## 발이 쓸린 자국
 const FURROW_WIDE := 38.0
 const FURROW_MAX := 15  ## 자국 점 수: 오래된 쪽부터 사라진다
 const FURROW_GAP := 14.0  ## 자국 점 사이 (px)
+const TAUT := 0.86  ## 팽팽히 끌 때 줄 굵기 (늘어나 가늘어진다)
+const CINCH := 0.1  ## 걸리는 순간 고리가 조여드는 시간
 const SHADOW := 0.62  ## 줄 그림자 진하기 (땅에 닿은 곳)
 const ARROW := Color(0.98, 0.94, 0.82, 0.95)
 const ARROW_INK := Color(0.07, 0.045, 0.035, 0.75)
@@ -215,11 +217,19 @@ func _draw() -> void:
 	var a := 1.0 - pow(clampf(_t / FADE, 0.0, 1.0), 2.0) if phase == Phase.GONE else 1.0
 	var tint := Color(1, 1, 1, a)
 	if rope and (phase != Phase.SPIN or _t > 0.05):
-		_strand.line(rope.points, WIDE, tint, 0.0, Vector2.ZERO, true)  # 꼬임은 걸린 끝에 붙고 손에서 풀려 나간다
+		_strand.line(rope.points, WIDE * (TAUT if phase == Phase.HOLD else 1.0), tint, 0.0, Vector2.ZERO, true)  # 꼬임은 걸린 끝에 붙고 손에서 풀려 나간다
 	if phase != Phase.GONE:
 		var held := phase == Phase.HOLD
-		_strand.line(PilsalLassoView._ring(_tip, HELD if held else LOOP, 0.0 if held else _ang * 0.2, 0.0, TAU), WIDE * 0.85, tint)
+		_strand.line(PilsalLassoView._ring(_tip, _loop(), 0.0 if held else _ang * 0.2, 0.0, TAU), WIDE * 0.85, tint)
 	_strand.flush(self)
+
+
+## 고리 크기: 걸리는 순간 CINCH초에 걸쳐 조여든다 (살짝 더 조였다 풀림).
+func _loop() -> Vector2:
+	if phase != Phase.HOLD:
+		return LOOP
+	var k := clampf(_t / CINCH, 0.0, 1.0)
+	return LOOP.lerp(HELD, ease(k, 0.35)) * (1.0 - 0.12 * sin(PI * clampf(_t / (CINCH * 2.5), 0.0, 1.0)))
 
 
 ## 바닥 층 (몸 뒤): 쓸린 자국 → 줄 그림자 (뜬 만큼 떨어져 옅게) → 고리 그림자.
@@ -234,7 +244,7 @@ func _draw_ground() -> void:
 		var held := phase == Phase.HOLD
 		var p := _hero()
 		var floor_y := p.global_position.y if held and p else (_land.y if phase == Phase.THROWN and p == null else _foot.y)
-		_under.cast_lifted(PilsalLassoView._ring(_tip, HELD if held else LOOP, 0.0 if held else _ang * 0.2, 0.0, TAU), maxf(floor_y - _tip.y, 0.0), WIDE * 0.85, SHADOW * a)
+		_under.cast_lifted(PilsalLassoView._ring(_tip, _loop(), 0.0 if held else _ang * 0.2, 0.0, TAU), maxf(floor_y - _tip.y, 0.0), WIDE * 0.85, SHADOW * a)
 	_under.flush(_ground)
 
 

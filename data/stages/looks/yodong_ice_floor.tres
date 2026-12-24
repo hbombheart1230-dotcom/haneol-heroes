@@ -7,3 +7,5 @@
 
 [resource]
 script = ExtResource("1_ice")
+object_light = Color(0.687, 0.805, 0.903, 1)
+object_shade = Color(0.06, 0.066, 0.076, 1)
