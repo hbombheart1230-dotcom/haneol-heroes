@@ -8,7 +8,7 @@ const JET := preload("res://shaders/boss_hit_jet.gdshader")
 const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
-const CAP := 24  ## 돌진 길 하나 + 양옆 띠 둘의 발굽이 함께 살 만큼
+const CAP := 40  ## 돌진 길 하나(8) + 양옆 띠 둘(12씩)의 발굽이 함께 살 만큼
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
 var d: BossHitData
@@ -72,7 +72,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 			a.radius, a.angle_degrees, side, 0).is_empty()
 	if a.length > 1.0 and (a.kind == EnemyAttackData.Kind.CHARGE or a.kind == EnemyAttackData.Kind.THRUST):  # 길을 따라 잇달아
 		var ax := a.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
-		return run(h, ax[0], ax[1], float(ax[2]), e) != null
+		return run(h, ax[0], ax[1], float(ax[2])) != null
 	var on_target := a.kind == EnemyAttackData.Kind.SLAM and not a.leap
 	return play(h, e.attack.target_point if on_target else e.global_position, a.radius, a.ring_inner, e) != null
 
@@ -85,25 +85,39 @@ static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0
 	return n
 
 
-## 길 a → b를 폭 wide로 달림: 발굽이 번갈아 디디며 잇달아 튄다 (BossHitData.step_px).
-static func run(data: BossHitData, a: Vector2, b: Vector2, wide: float, body: Enemy = null) -> BossHitFx:
-	var n := _place(data, wide, body)
+## 길 a → b를 폭 wide로 달림: 발굽이 잇달아 디디며 튄다 (BossHitData.step_px). 달리는 몸에 붙이지 않는다 — 붙이면 디딘 자리가 몸을 따라 미끄러진다.
+static func run(data: BossHitData, a: Vector2, b: Vector2, wide: float) -> BossHitFx:
+	var n := _place(data, wide, null)
 	if n:
+		var r := step_radius(data, wide)
 		for s in steps(data, a, b, wide):
-			n.hit(Vector2(s.x, s.y), wide * data.step_r, 0.0, s.z)
+			n.hit(Vector2(s.x, s.y), r, 0.0, s.z)
 	return n
 
 
-## 순수: 디디는 자리와 늦음 [x, y, 초]. 띠 밖으로 안 나간다.
+static func rows(wide: float) -> int:
+	return clampi(roundi(wide / 110.0), 1, 3)
+
+
+static func step_radius(data: BossHitData, wide: float) -> float:
+	return minf(data.step_r, wide / rows(wide) * 0.55)
+
+
+## 순수: 디디는 자리와 늦음 [x, y, 초]. 한 번의 튐까지 길고 짧은 두 쪽 모두 띠 안에 든다 (반지름만큼 안으로).
 static func steps(data: BossHitData, a: Vector2, b: Vector2, wide: float) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var long := a.distance_to(b)
-	var n := clampi(roundi(long / maxf(data.step_px, 1.0)), 1, 8)
-	var side := (b - a).normalized().orthogonal() * wide * maxf(0.5 - data.step_r, 0.0) * 0.9 if data.step_r < 0.5 else (b - a).normalized().orthogonal() * wide * 0.12
-	for i in n:
-		var u := (i + 0.5) / n
-		var p := a.lerp(b, u) + side * (1.0 if i % 2 == 0 else -1.0)
-		out.append(Vector3(p.x, p.y, data.run_time * u))
+	var lanes := rows(wide)
+	var r := step_radius(data, wide)
+	var n := clampi(roundi(long / maxf(data.step_px, 1.0)), 2, 8 if lanes == 1 else 4)
+	var side := (b - a).normalized().orthogonal()
+	var inset := minf(r / maxf(long, 1.0), 0.4)
+	for l in lanes:
+		for i in n:
+			var u := lerpf(inset, 1.0 - inset, (i + (0.5 if l % 2 == 1 else 0.0)) / (n - 0.5))
+			var off := (wide / lanes) * (l - (lanes - 1) * 0.5) + (maxf(wide * 0.5 - r, 0.0) * 0.5 * (1.0 if i % 2 == 0 else -1.0) if lanes == 1 else 0.0)
+			var p := a.lerp(b, u) + side * off
+			out.append(Vector3(p.x, p.y, data.run_time * u))
 	return out
 
 
@@ -219,10 +233,10 @@ func _draw_dust() -> void:
 				var at := Vector2(h.x, h.y) + Vector2(cos(a), sin(a) * d.squash) * far * h.z
 				var px := h.z * d.dust_size * lerpf(0.75, 1.15, out) * (0.8 + 0.2 * sin(i * 3.7))
 				if low:
-					_strand.puff(at + Vector2(0, px * 0.16), px * 1.18, Color(p.deep.lerp(p.ink, 0.35), fade * 0.75))
+					_strand.puff(at + Vector2(0, px * 0.16), px * 1.18, Color(p.deep.lerp(p.ink, 0.35), fade * 0.5))
 				else:
-					var warm := p.hot.lerp(p.core, smoothstep(0.0, 0.2, k)).lerp(p.body, smoothstep(0.2, 0.8, k))
-					_strand.puff(at - Vector2(0, h.z * up + px * 0.1), px * 0.86, Color(warm, fade))
+					var warm := p.core.lerp(p.hot, 0.45 * (1.0 - smoothstep(0.0, 0.2, k))).lerp(p.body, smoothstep(0.2, 0.8, k))
+					_strand.puff(at - Vector2(0, h.z * up + px * 0.1), px, Color(warm, fade * 0.62))  # 겹쳐서 한 구름으로 (진하면 낱낱의 솜뭉치로 보였다)
 	_strand.flush(_dust)
 
 

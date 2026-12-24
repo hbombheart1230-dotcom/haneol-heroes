@@ -90,8 +90,8 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 	elif has_own(m, fx):
 		return false
 	elif piece_of(fx).hit:
-		var l := line(pos, dir, length, m.band_width, source.global_position if is_instance_valid(source) else pos)
-		BossHitFx.run(piece_of(fx).hit, l["a"], (l["a"] as Vector2) + (l["aim"] as Vector2) * float(l["len"]), float(l["w"]))
+		var way := dir.normalized()  # 늘 달린 쪽으로 (띠가 길이보다 넓어도 가로지르지 않는다)
+		BossHitFx.run(piece_of(fx).hit, pos - way * length * 0.5, pos + way * length * 0.5, m.band_width)
 	else:
 		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
 	return true

@@ -78,9 +78,12 @@ static func land(e: Enemy) -> void:
 	var w := _held(e)
 	e.remove_meta(META)
 	if w != null and w.landed < 0.0:
-		w._land()
-		if BossHitFx.owns_floor(e, w.attack_data):
+		if BossHitFx.owns_floor(e, w.attack_data):  # 바닥 얼룩·튐·돌먼지는 제 맞는 순간이 대신, 흔들림만
+			if Feedback.instance and w.data.trauma > 0.0:
+				Feedback.instance.add_trauma(w.data.trauma)
 			w.queue_free()
+			return
+		w._land()
 
 
 func _ready() -> void:

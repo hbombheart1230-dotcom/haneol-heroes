@@ -102,21 +102,19 @@ func test_heavy_slam_has_a_floor() -> void:
 		assert_int(_node(h).layers().size()).is_between(2, 6)
 
 
-## 돌진 길 (갈로한 말발굽): 발이 번갈아 디디며 차례로, 띠 안에서만. 길 하나와 양옆 띠 둘이 함께여도 칸이 모자라지 않는다.
+## 돌진 길 (갈로한 말발굽): 달린 쪽으로 차례로, 한 번의 튐까지 띠 안에. 옆 띠(길이보다 넓음)도 가로지르지 않는다 (독립 검토 12-25).
 func test_a_run_steps_along_the_lane_in_turn() -> void:
 	var d := load("res://data/vfx/hit/galohan_hoof.tres") as BossHitData
-	for long: float in [300.0, 560.0]:
-		var s := BossHitFx.steps(d, Vector2.ZERO, Vector2(long, 0), 100.0)
-		assert_int(s.size()).is_between(3, 8)
-		assert_int(s.size() * 3).is_less_equal(BossHitFx.CAP)
-		for i in s.size():
-			assert_float(s[i].x).is_between(0.0, long)
-			assert_float(absf(s[i].y)).is_less(50.0)  # 발 디딘 가운데가 띠 안
-			assert_float(s[i].z).is_between(0.0, d.run_time)
-			if i > 0:
-				assert_float(s[i].x).is_greater(s[i - 1].x)
-				assert_float(s[i].z).is_greater(s[i - 1].z)
-				assert_float(s[i].y * s[i - 1].y).is_less(0.0)
+	var most := 0
+	for c: Vector2 in [Vector2(300, 100), Vector2(560, 110), Vector2(165, 320), Vector2(308, 320)]:
+		var s := BossHitFx.steps(d, Vector2.ZERO, Vector2(c.x, 0), c.y)
+		var r := BossHitFx.step_radius(d, c.y)
+		most = maxi(most, s.size())
+		for v in s:
+			assert_float(v.x).is_between(r * 0.99, c.x - r * 0.99)
+			assert_float(absf(v.y) + r).is_less_equal(c.y * 0.5 + 8.0)
+			assert_float(v.z).is_equal_approx(d.run_time * v.x / c.x, 0.001)  # 늦음 = 달린 만큼
+	assert_int(8 + 2 * most).is_less_equal(BossHitFx.CAP)
 
 
 ## 먼지도 겹 하나: 몇 자리가 터져도 노드 하나, 다 옅어지면 숨는다.

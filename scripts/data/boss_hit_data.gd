@@ -59,10 +59,11 @@ extends Resource
 @export var dust_rise: float = 0.16
 @export var dust_alpha: float = 0.8
 @export_group("길을 따라 잇달아 (돌진)")
-## 돌진·띠에 걸면: 이 간격(px)마다 왼발·오른발로 번갈아 디디며 run_time초에 끝까지 간다. 한 번의 반지름은 띠 폭의 몫.
+## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
+## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).
 @export var step_px: float = 74.0
 @export var run_time: float = 0.26
-@export var step_r: float = 0.55
+@export var step_r: float = 58.0
 @export_group("퍼지는 물결 (판정이 고리일 때만)")
 @export var waves: int = 0
 @export var wave_gap: float = 0.09

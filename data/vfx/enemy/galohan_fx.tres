@@ -35,5 +35,8 @@ hits = {
 "도끼 내려찍기": ExtResource("hit_chop"),
 "read_push": ExtResource("hit_push"),
 "말 돌진": ExtResource("hit_hoof"),
-"beat_ride1": ExtResource("hit_hoof")
+"beat_ride1": ExtResource("hit_hoof"),
+"ride_spin": ExtResource("hit_hoof"),
+"chop_follow": ExtResource("hit_chop"),
+"push_spin": ExtResource("hit_push")
 }
