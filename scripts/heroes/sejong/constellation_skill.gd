@@ -369,7 +369,7 @@ class StarChainRun extends SkillRun:
 					shower.add_core(pts[next])  # 다 모았으면 겨눈 별에 큰 별
 				elif near and next == pts.size() - 1:
 					shower.add_core_visual(pts[next], skill.near_core_scale)  # 거의: 작은 큰 별 (피해 없음)
-			if skill.link_light and next == pts.size() - 1:
+			if skill.link_light and again == 0 and next == pts.size() - 1:  # 번쩍은 처음 다 그었을 때 한 번 (거듭 별자리: 선이 겹친 위에 또 번쩍이면 화면이 하얘진다)
 				skill.link_light.on_done(origin, pts, skill.vfx_level)
 			prev = pts[next]
 			next += 1
