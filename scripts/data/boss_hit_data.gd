@@ -35,6 +35,8 @@ extends Resource
 @export_group("바닥 그늘")
 @export var shade: bool = true
 @export var shade_life: float = 0.45
+## 그늘 크기 (반지름의 배).
+@export var shade_k: float = 1.0
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5

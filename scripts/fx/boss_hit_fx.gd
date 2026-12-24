@@ -182,7 +182,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, late: float = 0.0) -> v
 	global_transform = Transform2D.IDENTITY  # 자리는 전장 좌표 (움직이는 몸의 자식이어도)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
-		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, -late, 0, 3.0, d.shade_life, d.shade_life)
+		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.shade_k, 0.0, at), _now, -late, 0, 3.0, d.shade_life, d.shade_life)
 	if _cracks:
 		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, -late,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
@@ -200,20 +200,29 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, late: float = 0.0) -> v
 			d.life, d.life)
 
 
-## 먼지: 둘레로 밀려나며 솟고 옅어진다. 몇 자리가 함께 터져도 그리기 하나 (RopeStrand의 부드러운 뭉치).
+## 먼지: 맞는 순간 가장 밝고 빽빽하게 확 밀려나고, 식으며 넓게 옅어진다. 뭉치마다 밑에 짙은 그늘을 먼저 깔아 밝은 바닥에서도 덩이로 읽힌다
+## (밝은 먼지만 두면 모래 바닥에 묻히고 센 순간이 없었다, 이름 모르는 눈 12-25). 몇 자리가 함께 터져도 그리기 하나 (RopeStrand의 부드러운 뭉치).
 func _draw_dust() -> void:
 	_strand.clear()
-	for h in _puffs:
-		var k := (_now - h.w) / d.dust_time
-		if k <= 0.0 or k >= 1.0:
-			continue
-		var out := ease(k, 0.3)
-		for i in d.dust:
-			var a := TAU * i / d.dust + fposmod(h.x * 0.37 + h.y * 0.21, TAU)
-			var far := lerpf(d.from, d.reach, out) * (0.86 + 0.14 * sin(i * 2.4))
-			var at := Vector2(h.x, h.y) + Vector2(cos(a), sin(a) * d.squash) * far * h.z - Vector2(0, h.z * d.dust_rise * out * (0.7 + 0.3 * cos(i * 1.7)))
-			var col := d.palette.core.lerp(d.palette.body, 0.5 + 0.5 * sin(a))  # 아래쪽(앞)이 짙다
-			_strand.puff(at, h.z * d.dust_size * lerpf(0.6, 1.15, out), Color(col, d.dust_alpha * (1.0 - k * k)))
+	var p := d.palette
+	for low: bool in [true, false]:  # 그늘을 다 깐 뒤 밝은 것
+		for h in _puffs:
+			var k := (_now - h.w) / d.dust_time
+			if k <= 0.0 or k >= 1.0:
+				continue
+			var out := ease(k, 0.22)
+			var fade := d.dust_alpha * (1.0 - smoothstep(0.25, 1.0, k))
+			for i in d.dust:
+				var a := TAU * i / d.dust + fposmod(h.x * 0.37 + h.y * 0.21, TAU)
+				var far := lerpf(d.from, d.reach, out) * (0.86 + 0.14 * sin(i * 2.4))
+				var up := d.dust_rise * out * (0.7 + 0.3 * cos(i * 1.7))
+				var at := Vector2(h.x, h.y) + Vector2(cos(a), sin(a) * d.squash) * far * h.z
+				var px := h.z * d.dust_size * lerpf(0.75, 1.15, out) * (0.8 + 0.2 * sin(i * 3.7))
+				if low:
+					_strand.puff(at + Vector2(0, px * 0.16), px * 1.18, Color(p.deep.lerp(p.ink, 0.35), fade * 0.75))
+				else:
+					var warm := p.hot.lerp(p.core, smoothstep(0.0, 0.2, k)).lerp(p.body, smoothstep(0.2, 0.8, k))
+					_strand.puff(at - Vector2(0, h.z * up + px * 0.1), px * 0.86, Color(warm, fade))
 	_strand.flush(_dust)
 
 
