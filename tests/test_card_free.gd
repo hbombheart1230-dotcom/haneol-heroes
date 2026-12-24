@@ -152,7 +152,7 @@ func test_normal_stage_reach_is_not_capped() -> void:
 	var sk := HEROES[0].kit.charge.duplicate() as SkillDef
 	sk.set("radius", 5000.0)
 	sk.vfx_level = 0
-	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.size_at(0))
+	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.judge_size(sk))
 
 
 ## 범위만 넓히는 패는 끝에 닿으면 헛패 → 뽑기에서 빠진다 (UpgradeEffect.useful). 다른 몫도 있는 패는 남고 글에 "가장 넓음".
