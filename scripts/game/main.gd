@@ -124,6 +124,8 @@ func _notification(what: int) -> void:
 		coach_screen.close()  # 조작 안내 화면이 열린 동안 뒤로 가기는 그것만 닫는다 (설정이 아래에 열려 멈춤이 안 풀리는 것을 막는다)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and settings:
 		settings.back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and flow:
+		flow.app_paused()
 	elif what == NOTIFICATION_EXIT_TREE:
 		GrowthApply.reset()
 		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
@@ -269,6 +271,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if tutorial_director and tutorial_director.running():
 		tutorial_director.tick(delta)
+		return
+	if get_tree().paused:  # Main은 멈춤 중에도 돈다: 설정·패 고르기 동안 깬 시간·버틴 시간이 늘지 않게
 		return
 	state.tick(delta)
 

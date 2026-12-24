@@ -234,7 +234,7 @@ static func load_settings(path: String = "") -> void:
 	lesson_skip_wins = PackedStringArray(cfg.get_value("game", "lesson_skip_wins", lesson_skip_wins))
 	hero_cleared = cfg.get_value("game", "hero_cleared", hero_cleared)
 	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
-	DifficultyUnlock.mark_legacy(level_cleared, hero_cleared)  # 연 기록 전의 옛 저장: 1장만 만들어졌을 때 연 난이도를 그대로 (다시 잠그지 않음)
+	DifficultyUnlock.clean_loaded(level_cleared)  # 옛 '전장 통째' 열림은 지우고 이긴 기록에서 칸마다 다시 연다 (12-24)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
 	run_records = cfg.get_value("records", "run_records", run_records)
 	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
