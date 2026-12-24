@@ -90,10 +90,24 @@ static func next_spot(g: AStarGrid2D, from: Vector2, to: Vector2) -> Vector2:
 	if a == Vector2i.MAX or b == Vector2i.MAX:
 		return Vector2.INF
 	var path := g.get_point_path(a, b)
-	for q in path:
-		if q.distance_to(from) >= AHEAD:
-			return q
-	return path[-1] if path.size() > 1 else Vector2.INF
+	if path.size() < 2:
+		return Vector2.INF
+	var out := path[0] if from.distance_to(path[0]) > 8.0 else path[1]
+	for q in path.slice(1):  # 곧장 가도 땅을 안 벗어나는 만큼만 앞을 본다 (모서리를 가로지르지 않게)
+		if q.distance_to(from) > AHEAD * 1.6 or not _clear(g, from, q):
+			break
+		out = q
+	return out
+
+
+static func _clear(g: AStarGrid2D, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(ceili(a.distance_to(b) / 10.0), 1)
+	for i in range(1, n + 1):
+		var at := a.lerp(b, float(i) / n) / CELL
+		for c: Vector2i in [Vector2i(at.floor()), Vector2i(at.ceil())]:  # 둘레 칸도 비어야 (칸 사이로 모서리를 스치지 않게)
+			if not g.region.has_point(c) or g.is_point_solid(c):
+				return false
+	return true
 
 
 static var _tick := -10

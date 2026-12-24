@@ -46,7 +46,9 @@ func test_hop_keeps_straight_until_stuck_and_finds_a_way_round() -> void:
 		if to == Vector2.INF:
 			break
 		at += (to - at).limit_length(7.0)
-		assert_bool(WalkArea.contains(poly, at)).is_true()
+		if not WalkArea.contains(poly, at):
+			fail("땅 밖 %s" % at)
+			break
 	assert_float(at.distance_to(Vector2(800, 700))).is_less(120.0)
 
 
