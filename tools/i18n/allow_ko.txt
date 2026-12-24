@@ -86,3 +86,8 @@
 "살"
 "창"
 "줄기"
+"꽂힌 점"
+"맞는 원"
+"북 박자@tsushima_sand"
+"북 박자@noryang_lantern"
+"몰이 발굽"
