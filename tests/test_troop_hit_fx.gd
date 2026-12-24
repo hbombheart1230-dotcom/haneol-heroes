@@ -26,7 +26,7 @@ func _layer() -> PaintFlashLayer:
 
 func test_data_default_with_painted_art() -> void:
 	var d := TroopHitData.get_default()
-	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art]:
+	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art, d.stroke_art]:
 		assert_object(t).is_not_null()
 	assert_bool(TroopHitData.enabled()).is_true()
 

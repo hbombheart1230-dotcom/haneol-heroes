@@ -114,7 +114,7 @@ func _strike_fx(r: Vector3) -> void:
 			if view.has_point(at):
 				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
-					TroopHitFx.ground_burst(null, at, data.ground_burst)
+					TroopHitFx.ground_burst(null, at, data.ground_burst, PaintFlashLayer.Layer.TOP)
 			x += data.hit_spacing
 
 
@@ -163,7 +163,7 @@ func _draw_rim() -> void:
 ## 물살이 줄을 쓸고 감: 띠 안 높이마다 긴 붓 획이 한쪽으로 흘러간다 (판 번쩍 대신 움직임, 12-24 troops-29).
 func _sweep(r: Vector3) -> void:
 	var l := PaintFlashLayer.shared() if data.sweep_streaks > 0 else null
-	var art := TroopHitData.get_default().spark_art if l else null
+	var art := TroopHitData.get_default().stroke_art if l else null
 	if art == null:
 		return
 	var view := host.view_rect()
@@ -173,7 +173,7 @@ func _sweep(r: Vector3) -> void:
 		var y := r.x + data.half_width * lerpf(-0.8, 0.8, (i + 0.5) / data.sweep_streaks)
 		var span := data.sweep_len * VfxRng.range_f(0.6, 1.0)
 		var at := Vector2(lerpf(x0, x1, VfxRng.f()) - span * 0.3, y)
-		l.put(PaintFlashLayer.Layer.FLOOR, art, at, Vector2(data.sweep_speed * VfxRng.range_f(0.7, 1.1), 0.0),
+		l.put(PaintFlashLayer.Layer.TOP, art, at, Vector2(data.sweep_speed * VfxRng.range_f(0.7, 1.1), 0.0),
 			Vector2(span, span * 0.09), 0.0, 0.4, data.sweep_time * VfxRng.range_f(0.7, 1.0), data.sweep_color)
 
 

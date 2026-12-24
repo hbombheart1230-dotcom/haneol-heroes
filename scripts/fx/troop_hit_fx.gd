@@ -95,11 +95,11 @@ static func _is_line(a: EnemyAttackData) -> bool:
 
 ## 내려찍기 (12-24 troops-29, 때리는 순간 땅이 받게): 찍힌 자리에서 바깥으로 그어지는 짧은 붓 획 몇 줄 + 밀려 나가는 흙먼지.
 ## 고리·검은 얼룩 없이 획만 — 예고 원(세로 눌림 squash)의 둘레까지. 획마다 길이·때가 달라 도장으로 안 보이게 (VfxRng).
-## 전장 장치 (포격 줄·포탄 떨어짐)도 같은 것을 쓴다 — l이 비면 전투 화면의 층.
-static func ground_burst(l: PaintFlashLayer, at: Vector2, reach: float) -> void:
+## 전장 장치 (포격 줄·포탄 떨어짐)도 같은 것을 쓴다 — l이 비면 전투 화면의 층. 장치는 제 예고 판이 바닥 층을 덮어 위 층(lay = TOP)에.
+static func ground_burst(l: PaintFlashLayer, at: Vector2, reach: float, lay: PaintFlashLayer.Layer = L.FLOOR) -> void:
 	var d := TroopHitData.get_default()
 	l = l if l else PaintFlashLayer.shared()
-	if l == null or d == null or d.slam_streaks <= 0:
+	if l == null or d == null or d.slam_streaks <= 0 or d.stroke_art == null:
 		return
 	var sq := TelegraphStyleData.default().circle_squash
 	var turn := VfxRng.f() * TAU
@@ -107,21 +107,21 @@ static func ground_burst(l: PaintFlashLayer, at: Vector2, reach: float) -> void:
 		var ang := turn + TAU * float(i) / d.slam_streaks + VfxRng.range_f(-0.25, 0.25)
 		var dir := Vector2(cos(ang), sin(ang) * sq)
 		var span := reach * VfxRng.range_f(0.55, 1.0) * d.slam_len_k
-		l.put(L.FLOOR, d.spark_art, at + dir * (reach * 0.3 + span * 0.5), dir * reach * 0.6, Vector2(span, span * d.slam_thick),
+		l.put(lay, d.stroke_art, at + dir * (reach * 0.3 + span * 0.5), dir * reach * 0.6, Vector2(span, span * d.slam_thick),
 			dir.angle(), 0.35, d.slam_time * VfxRng.range_f(0.7, 1.0), d.slam_color)
 	for i in d.slam_dust:
 		var ang := turn + TAU * (float(i) + 0.5) / d.slam_dust
 		var dir := Vector2(cos(ang), sin(ang) * sq)
-		l.put(L.FLOOR, d.splat_art, at + dir * reach * 0.55, dir * reach * 0.9 + Vector2(0, -14.0),
+		l.put(lay, d.splat_art, at + dir * reach * 0.55, dir * reach * 0.9 + Vector2(0, -14.0),
 			Vector2(1.0, 0.55) * reach * d.slam_dust_k, VfxRng.f() * TAU, 0.6, d.slam_dust_time, d.slam_dust_color)
 
 
 ## 찌르기·돌진: 초승달 대신 몸에서 맞닿는 자리까지 곧은 붓 한 획 (끝에서 짧게 튐).
 static func _thrust(l: PaintFlashLayer, d: TroopHitData, from: Vector2, to: Vector2, aim: Vector2, r: float) -> void:
 	var span := maxf(from.distance_to(to), r) + r * d.thrust_k
-	l.put(L.TOP, d.spark_art, from + aim * span * 0.5, aim * 90.0, Vector2(span, r * d.thrust_thick), aim.angle(), 0.15,
+	l.put(L.TOP, d.stroke_art, from + aim * span * 0.5, aim * 90.0, Vector2(span, r * d.thrust_thick), aim.angle(), 0.15,
 		d.thrust_time, d.thrust_color)
 	for s: float in [-1.0, 1.0]:
 		var side := aim.rotated(s * 0.9)
-		l.put(L.TOP, d.spark_art, to + side * r * 0.35, side * 140.0, Vector2(r * 0.9, r * 0.2), side.angle(), 0.2,
+		l.put(L.TOP, d.stroke_art, to + side * r * 0.35, side * 140.0, Vector2(r * 0.9, r * 0.2), side.angle(), 0.2,
 			d.thrust_time * 0.8, d.thrust_color)

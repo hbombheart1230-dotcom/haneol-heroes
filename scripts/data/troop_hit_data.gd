@@ -65,20 +65,22 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var mark_color: Color = Color(0.06, 0.05, 0.07, 0.5)
 
 @export_group("내려찍기 · 찌르기 (12-24 troops-29)")
+## 곧은 붓 한 획 그림 (왼쪽 갈라진 털 → 오른쪽 붓끝): 내려찍기 획·찌르기·물살 띠.
+@export var stroke_art: Texture2D
 ## 내려찍기: 찍힌 자리에서 바깥으로 그어지는 붓 획 수 (0 = 예전 초승달), 길이(예고 반지름 몫), 굵기(길이 몫), 시간, 색.
 @export var slam_streaks: int = 6
 @export var slam_len_k: float = 0.75
-@export var slam_thick: float = 0.24
-@export var slam_time: float = 0.3
-@export var slam_color: Color = Color(0.96, 0.93, 0.86, 0.9)
+@export var slam_thick: float = 0.3
+@export var slam_time: float = 0.42
+@export var slam_color: Color = Color(0.98, 0.97, 0.93, 0.95)
 ## 밀려 나가는 흙먼지: 수, 크기(반지름 몫), 시간, 색 (옅은 잿빛 — 검지 않게).
 @export var slam_dust: int = 3
 @export var slam_dust_k: float = 0.7
 @export var slam_dust_time: float = 0.5
 @export var slam_dust_color: Color = Color(0.74, 0.7, 0.62, 0.5)
 ## 찌르기·돌진: 곧은 한 획이 맞닿는 자리 너머로 나가는 길이(몸 반지름 몫, 0 = 예전 초승달), 굵기(몸 반지름 몫), 시간, 색.
-@export var thrust_k: float = 1.2
-@export var thrust_thick: float = 0.5
+@export var thrust_k: float = 1.6
+@export var thrust_thick: float = 0.85
 @export var thrust_time: float = 0.22
 @export var thrust_color: Color = Color(0.97, 0.95, 0.9, 0.95)
 
