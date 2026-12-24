@@ -7,9 +7,9 @@ const TEX := preload("res://assets/vfx/plum_petal.png")
 const RANGE := 170.0    ## 옆 적을 찾는 거리 px
 const FLY := 0.28       ## 날아가는 초
 const MAX_PETALS := 24  ## 한 번에 날리는 꽃잎 (떼에서 그리기·숫자가 넘치지 않게)
-const SIZE := 58.0
-const TRAIL := 7         ## 날아온 길에 이어지는 꽃잎 잔상 (작아지고 옅어짐)
-const TRAIL_GAP := 0.07
+const SIZE := 50.0
+const TRAIL := 4         ## 날아온 길에 이어지는 꽃잎 잔상 (작아지고 옅어짐)
+const TRAIL_GAP := 0.12
 const ARC := 72.0        ## 머리 위로 휘어 난다 (몸에 묻히지 않게)
 const BRIGHT := Color(2.1, 1.9, 2.0)  ## 짙은 꽃잎 그림을 밝은 매화빛으로 (어두운 갑옷 위에서도 읽히게)
 const CHEST := Vector2(0, -28)
@@ -87,7 +87,7 @@ func _draw() -> void:
 			if k < 0.0:
 				continue
 			var at: Vector2 = (h[0] as Vector2).lerp(h[1], k) + Vector2(0, -float(h[2]) * sin(PI * k))
-			var s := SIZE * (1.0 - 0.1 * j)
+			var s := SIZE * (1.0 - 0.15 * j)
 			draw_set_transform(to_local(at), k * 9.0 + i, Vector2(1.0, 0.55 + 0.45 * absf(cos(k * 8.0 + i))))
-			draw_texture_rect(TEX, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(BRIGHT, 1.0 - 0.12 * j))
+			draw_texture_rect(TEX, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(BRIGHT, 1.0 - 0.2 * j))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
