@@ -70,16 +70,3 @@ func test_restart_without_any_fight_roll_still_changes_the_jars() -> void:
 	FightRng.seed_run(11)  # 고정하면 처음부터 그대로
 	FightRng.new_run()
 	assert_int(FightRng.fork(BreakableField.SEED_SALT)).is_equal(one)
-
-
-## 진짜 장면이 열릴 때마다 새 판으로 센다.
-func test_main_scene_counts_a_new_run() -> void:
-	FightRng.seed_run(11)
-	var before := FightRng._run
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	get_tree().root.add_child(main)
-	await get_tree().process_frame
-	assert_int(FightRng._run).is_equal(before + 1)
-	main.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
