@@ -54,6 +54,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 @export var free_tip_fade: float = 60.0
 ## 켜면 곁 모드가 아닌 보통 전장에도 위 범위 끝이 걸린다 (CardFree.cap_all, 사용자 12-23 '화면 밖은 안 맞게'). 패 규칙은 그대로.
 @export var cap_normal: bool = true
+## 부채가 이 각 이하로 좁아진 기술(칼바람 외줄기 = 곧게 뻗는 한 줄)은 둥근 끝(free_radius_cap) 대신 긴 것의 끝(free_length_cap)까지 (12-24: 둥근 끝에 걸려 '두 배 멀리'가 하나도 안 멀어졌음). 0이면 끔.
+@export var narrow_cone_deg: float = 60.0
 
 @export_group("발동 연출")
 ## 발동 순간 화면 흔들림 (단계별, 0이면 없음).
@@ -187,6 +189,8 @@ func free_cap(d: Object, prop: StringName) -> float:
 	if free_length_cap > 0.0 and String(prop) in free_length_props:
 		return free_length_cap
 	if free_radius_cap > 0.0 and String(prop) in free_radius_props:
+		if free_length_cap > 0.0 and narrow_cone_deg > 0.0 and d != null and "cone_deg" in d and float(d.get("cone_deg")) <= narrow_cone_deg:
+			return free_length_cap / maxf(float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0, 0.01)  # 곧게 뻗는 좁은 부채: 긴 것의 끝
 		return free_radius_cap / maxf(float(d.call(&"reach_scale")) if d and d.has_method(&"reach_scale") else 1.0, 0.01)
 	return INF
 
