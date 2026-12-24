@@ -272,7 +272,8 @@ sweep_flow = ExtResource("sweep_flow")
 ; 29: 칼 베기 = 벤 자국 한 획 (sweep_flow의 푸른 줄 뭉치 대신)
 own_cut = ExtResource("own_cut")
 gather = SubResource("Gather")
-gather_r = Vector2(140, 44)
+gather_lift = 130.0
+gather_r = Vector2(95, 16)
 mark_cone = false
 ; 12-23 덩어리 손질: 부채꼴은 얼음 칼날 한 장만 (limanju_hero_fx V_cut), 영웅 뒤, 판정 밖은 옅게.
 trim = SubResource("Trim")
