@@ -212,3 +212,36 @@ func test_real_run_logs_heal_and_guard() -> void:
 		else:
 			assert_str(_col(l, "tag")).starts_with("left_")
 	main.queue_free()
+
+
+## 경지가 오르며 찬 것은 네 영웅 모두 level (12-24): 친 타에 적이 쓰러져 오르면 HeroRally.from이 서 있어 되찾기로 적히던 것.
+## 되찾기는 그 규칙을 쥔 광개토가 때려서 찬 것만 rally.
+func test_level_heal_is_level_for_all_heroes() -> void:
+	HitRecordLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("HitRecordLog") as HitRecordLog
+	if main.waiting_pick:
+		main.begin_run()
+	for i in 5:
+		await get_tree().physics_frame
+	var p: Player = main.player
+	for id: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		p.hero = load("res://data/heroes/%s.tres" % id)
+		p.health.current = 10
+		var tags: Array = []
+		for rally: bool in [false, true]:  # 경지 오름, 그다음 그냥 때려서 찬 것
+			var n0 := log.lines.size()
+			HeroRally.from = p
+			if rally:
+				p.health.heal(3)
+			else:
+				main.progress.add_xp(main.progress.xp_to_next() - main.progress.xp)
+			HeroRally.from = null
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for l: String in Array(log.lines.slice(n0)).filter(func(x: String) -> bool: return _col(x, "row") == "heal"):
+				tags.append(_col(l, "tag"))
+		assert_array(tags).override_failure_message("%s %s" % [id, tags]).is_equal(["level", "rally" if id == "gwanggaeto" else "other"])
+	main.queue_free()
