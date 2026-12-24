@@ -35,8 +35,9 @@ func test_scores_by_data() -> void:
 func test_sunsin_table_matches_registration() -> void:
 	var s := _pool("res://data/upgrades/yi_sun_sin.tres")
 	for id in ["haeil_more", "haeryong_deep", "pado_more", "haeil_fast", "blade"]:
-		assert_int(int(s[id])).override_failure_message(id).is_greater_equal(1)  # 12-25: 패 v4로 값이 바뀐 것들은 봇 표가 정한 점수 (1 이상)
-	for id in ["haeryong_wide", "pado_long", "haeil_big", "counter_power"]:  # counter_power = 반격 범위·검기 길이 (범위 쪽)
+		assert_int(int(s[id])).override_failure_message(id).is_equal(2)
+	# 왜 counter_power가 1점인가 (12-25): 패 v4에서 이 패는 피해가 아니라 반격 범위·검기 길이(범위 쪽)를 늘린다 → 넓이 1점. 나머지 둘은 그대로.
+	for id in ["haeryong_wide", "pado_long", "haeil_big", "counter_power"]:
 		assert_int(int(s[id])).override_failure_message(id).is_equal(1)
 	for id in ["haeryong_finish", "counter_window", "dash_breath", "vitality", "swift"]:
 		assert_int(int(s[id])).override_failure_message(id).is_equal(0)
@@ -44,8 +45,9 @@ func test_sunsin_table_matches_registration() -> void:
 	for id in ["major_whirl", "major_triple", "major_radial", "major_follow", "major_trail"]:
 		assert_int(int(mj[id])).override_failure_message(id).is_equal(2)
 	assert_int(int(mj["major_lance"])).is_equal(1)
-	for id in ["sign_storm", "major_tide"]:  # 12-24 새 큰 변형: 표에 있어야 한다 (점수는 봇이 정함)
-		assert_bool(mj.has(id)).override_failure_message(id).is_true()
+	# 12-24 새 큰 변형: 검기 폭풍(sign_storm)은 타수를 늘려 2점, 물길 큰 변형(major_tide)은 시너지만 켜고 값을 안 건드려 0점
+	assert_int(int(mj["sign_storm"])).is_equal(2)
+	assert_int(int(mj["major_tide"])).is_equal(0)
 
 
 func test_choose_modes() -> void:
