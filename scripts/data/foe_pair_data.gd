@@ -8,6 +8,8 @@ extends Resource
 ## 짝이 서는 판 (메인 12-24 "본편과 사냥 둘 다"): 적장 사냥 · 본편. 정예·중장 둘이 함께 살아 있으면 짝이 된다.
 @export var in_hunt: bool = true
 @export var in_story: bool = true
+## 대장이 살아 있는 동안에도 협공을 시작하나. 끔 = 대장의 큰 예고 (필살)와 겹치지 않는다 (검토 12-24: 협공 시작은 예고 문을 안 거친다).
+@export var with_boss: bool = false
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
 @export var first_wait: float = 4.0
 @export var every: float = 9.0

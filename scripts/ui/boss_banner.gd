@@ -102,6 +102,8 @@ func add_name(e: Enemy) -> void:
 ## 같이 나온 대장 (적장 사냥의 둘째 대장): 떠 있는 띠·소개 카드에 이름을 나란히.
 func join(e: Enemy) -> void:
 	add_name(e)
+	if e.data and e.data.boss_feel:  # 마지막에 쓰러지는 쪽이 처치 띠를 띄운다
+		e.killed.connect(_on_boss_killed.bind(e.data.boss_feel), CONNECT_ONE_SHOT)
 	if _card_on and card:
 		card.offer(e, true)
 	queue_redraw()
@@ -109,6 +111,8 @@ func join(e: Enemy) -> void:
 
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).
 func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
+	if not BossTurns.others(e).is_empty():  # 같이 온 대장이 남았다 (적장 사냥): 싸움 중에 '격파' 띠를 띄우지 않는다
+		return
 	defeated = true
 	_card_on = false
 	_t = 0.0

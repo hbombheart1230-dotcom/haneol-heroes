@@ -91,7 +91,7 @@ func tick(delta: float) -> void:
 				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
-			if left <= 0.0 and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+			if left <= 0.0 and (data.with_boss or BossTurns.others(herder).is_empty()) and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
 					and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
 				_call(hero)
 		Step.CALL:
@@ -215,7 +215,7 @@ func _find() -> void:
 func pair(a: Enemy, b: Enemy) -> void:
 	var hero := sp.target as Node2D
 	var swap := hero != null and b.global_position.distance_squared_to(hero.global_position) < a.global_position.distance_squared_to(hero.global_position)
-	if shot_of(a) != shot_of(b):  # 쏘는 적은 기다리는 쪽, 칼 든 적이 몬다
+	if (shot_of(a) != null) != (shot_of(b) != null):  # 쏘는 적은 기다리는 쪽, 칼 든 적이 몬다 (둘 다 쏘면 가까운 쪽이 몬다)
 		swap = shot_of(a) != null
 	_called = false
 	herder = b if swap else a
