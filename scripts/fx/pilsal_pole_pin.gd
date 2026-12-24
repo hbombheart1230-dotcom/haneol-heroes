@@ -138,7 +138,7 @@ func _draw() -> void:
 		_ink.along(InkPaint.STROKE, foot, Vector2(tip.x, foot.y) + Vector2(high * CAST.x, high * CAST.y), 20.0, Color(StageLook.shade_now(), 0.5 * f))
 	if _landed and _freed < 0.0:
 		_robe()
-	_ribbon(_pole.points, 28.0, 19.0, WOOD * StageLook.light_now(), f)
+	_ribbon(_pole.points, 28.0, 19.0, WOOD.lerp(WOOD * StageLook.light_now(), 0.5), f)  # 반만 물들임: 갑판 위에서 밝은 나무로 읽혀야 한다
 	if _landed:  # 박힌 자리: 갑판에 갈라진 짧은 획 둘
 		var open := clampf((_t - FLY) / 0.08, 0.0, 1.0)
 		for a: float in [0.25, PI - 0.4]:
