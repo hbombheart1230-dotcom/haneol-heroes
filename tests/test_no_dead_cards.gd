@@ -21,6 +21,10 @@ func _set_stage(b: RunBuild, u: UpgradeDef, stage: int) -> void:
 	for m in u.mods:
 		var sk := b.target_of(m.target) as SkillDef
 		if sk:
+			# 그 단계에 맞는 장수까지 (4단계 = 7장): 모습만 올리면 다음 한 장에 문턱으로 잘려 단계가 내려간다 — 게임에 없는 상태라
+			# 정복자·매화 넓게가 "커진 몫 = 내려간 배율"로 +0%가 됐다 (12-25). 진짜 4단계에서는 +8%쯤.
+			sk.set_meta(&"cards", g.card_gate[stage])
+			sk.set_meta(&"raw_vfx", g.stage_from[stage])
 			sk.vfx_level = g.stage_from[stage]
 			return
 
