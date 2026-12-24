@@ -79,10 +79,10 @@ void fragment() {
 	float ang = atan(p.y, p.x);
 	vec2 rim_dir = vec2(cos(ang), sin(ang));
 	// 마른 붓털: 가장자리 몇 px가 가는 결로 갈라져 번진다 (안쪽으로만)
-	float hair = vn(rim_dir * 34.0 + seed * 50.0) * 0.6 + vn(rim_dir * 71.0 + length(p) * 0.03) * 0.4;
-	float feather = 3.0 + 9.0 * vn(rim_dir * 3.0 + seed * 70.0);
-	e -= hair * feather;
-	if (e < -1.5) {
+	float hair = vn(rim_dir * 15.0 + seed * 50.0) * 0.55 + vn(rim_dir * 41.0 + length(p) * 0.05) * 0.45;
+	float feather = 13.0 * smoothstep(0.52, 0.85, vn(rim_dir * 2.6 + seed * 70.0));  // 둘레의 몇 군데만 붓털이 갈라진다 (톱니처럼 고르지 않게)
+	float cut_e = e - smoothstep(0.25, 0.75, hair) * feather;
+	if (cut_e < -1.5) {
 		discard;
 	}
 	vec2 q = p / grain_px + seed * 13.0;
@@ -142,7 +142,7 @@ void fragment() {
 	vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.1, 0.5, tone));
 	c = mix(c, light_col.rgb, smoothstep(0.52, 0.95, tone));
 	c = mix(c, light_col.rgb, dome * 0.35 + pop * 0.8);
-	float a = cover * mix(0.92, 1.0, g1) * smoothstep(-1.0, 2.0, e);
+	float a = cover * mix(0.92, 1.0, g1) * smoothstep(-1.0, 1.5, cut_e);
 	a = mix(a, min(a * 1.2, 1.0), 1.0 - lip);
 	// 개구리밥: 둥근 잎에 쐐기 하나, 물결에 살짝 떠다닌다
 	if (weeds > 0.0) {
@@ -173,6 +173,6 @@ void fragment() {
 	float broken = smoothstep(0.4, 0.62, n(p / 150.0 + seed * 5.0));
 	float edge = (1.0 - smoothstep(1.0, 3.0 + 6.0 * side * broken, e)) * broken * mix(0.25, 0.9, side);
 	c = mix(c, ink_col.rgb, edge);
-	a = max(a, edge * 0.85 * smoothstep(-1.0, 1.0, e));
+	a = max(a, edge * 0.85 * smoothstep(-1.0, 1.0, cut_e));
 	COLOR = vec4(c, a * (1.0 - smoothstep(0.75, 1.0, dry)));
 }
