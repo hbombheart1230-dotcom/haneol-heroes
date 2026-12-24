@@ -89,7 +89,7 @@ void fragment() {
 	float d = abs(u) * ext;
 	float b = body * (0.55 + 0.5 * n1 + 0.35 * n2);  // 붓 가장자리: 굵기가 결대로 들쭉날쭉
 	float fill = smoothstep(b + 0.9, b - 0.9, d);
-	float line = (k > 0.5 && k < 1.5 ? 6.0 : 3.2) * smoothstep(0.0, 0.5, body / half_px.x + 0.2);
+	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	float rim = smoothstep(b + line + 0.9, b + line - 0.9, d) * smoothstep(0.12, 0.3, n2 + 0.25);
 	vec3 col = mix(deep.rgb, gold.rgb, smoothstep(b, b * 0.35, d));
 	float at = u * ext;

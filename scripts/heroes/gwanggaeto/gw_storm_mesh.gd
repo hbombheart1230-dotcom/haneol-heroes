@@ -87,9 +87,9 @@ static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float =
 		b.ribbon(jag(limb[mid], limb[mid] + twig * length * 0.45, 0.18, 3), thick * 0.26, 0.0, s0 + length * 0.5 / height, minf(s0 + length / height, 1.0), 0.0)
 
 
-## 큰 기둥: 굵은 줄기 + 휘감기는 곁줄기 둘 + 잔가지.
+## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 곁에 떨어지는 가는 줄기 둘.
 static func _big(b: Ribbons) -> void:
-	var trunk := jag(Vector2(VfxRng.range_f(-60.0, 60.0), -1300.0), Vector2.ZERO, 0.045, 5)
+	var trunk := jag(Vector2(VfxRng.range_f(-60.0, 60.0), -1300.0), Vector2.ZERO, 0.06, 5)
 	b.ribbon(trunk, 1.0, 1.0, 0.0, 1.0, 1.0)
 	for i in 7:  # 옆으로 뻗는 가는 가지: 기둥에서 확실히 떨어져 나간다
 		var at := int(trunk.size() * (0.42 + 0.08 * i))
@@ -103,20 +103,9 @@ static func _big(b: Ribbons) -> void:
 		b.ribbon(limb, 0.2, 0.0, s0, minf(s0 + length / 1300.0, 1.0), 0.0)
 		var mid := limb.size() / 2
 		b.ribbon(jag(limb[mid], limb[mid] + dir.rotated(way * 0.7) * length * 0.5, 0.18, 3), 0.11, 0.0, s0 + 0.08, minf(s0 + 0.2, 1.0), 0.0)
-	for w in [-1.0, 1.0]:
-		var pts := PackedVector2Array()
-		var n := 9
-		for i in n + 1:
-			var k := float(i) / n
-			var off: float = sin(k * PI * 3.0 + (0.0 if w < 0.0 else PI)) * 96.0 * (1.0 - k * 0.6) + VfxRng.range_f(-14.0, 14.0)
-			pts.append(Vector2(off * (0.0 if i == n else 1.0), -1300.0 * (1.0 - k)))
-		var fine := PackedVector2Array()
-		for i in n:
-			var seg := jag(pts[i], pts[i + 1], 0.12, 2)
-			seg.remove_at(seg.size() - 1)
-			fine.append_array(seg)
-		fine.append(pts[n])
-		b.ribbon(fine, 0.13, 0.13, 0.0, 1.0, 0.0)
+	for w: float in [-1.0, 1.0]:  # 곁에 따로 떨어지는 가는 줄기 둘 (기둥을 감지 않는다: 감으면 나무뿌리로 읽혔다)
+		var foot := Vector2(w * VfxRng.range_f(70.0, 115.0), VfxRng.range_f(-18.0, 26.0))
+		b.ribbon(jag(Vector2(w * VfxRng.range_f(150.0, 260.0), -1300.0), foot, 0.08, 5), 0.13, 0.15, 0.0, 1.0, 0.0)
 
 
 ## 땅 갈라짐: 반경 1 안에 n갈래, 갈래마다 곁가지. reach_min = 짧은 갈래의 몫.

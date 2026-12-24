@@ -95,8 +95,9 @@ func land(at: Vector2, reach: float, faint: bool = false) -> void:
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 func land_big(at: Vector2, reach: float) -> void:
+	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.7, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
 	_light(at, reach * 3.2, 0.75)
-	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.35, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
+	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.5, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
