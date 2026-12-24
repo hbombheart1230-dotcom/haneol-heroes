@@ -149,6 +149,22 @@ func test_a_catch_holds_until_the_root_ends() -> void:
 	p.cc_guard.free_root()  # 내닫기로 풀림
 	v._process(0.01)
 	assert_int(v.phase).is_equal(LassoSnareFx.Phase.DROP)
+	var w := _caught(e, 16, e)  # 영웅의 시계가 멈춰 묶임이 안 끝나도 줄은 놓는다
+	w._process(e.attack.data.root_time + 0.2)
+	assert_int(w.phase).is_equal(LassoSnareFx.Phase.DROP)
+
+
+## 대장이 화면 위쪽이면 줄 끝은 영웅의 머리 뒤로, 아래쪽이면 앞으로.
+func test_the_rope_passes_behind_the_head_when_the_boss_is_farther() -> void:
+	var e := _boss()
+	_hero(e, Vector2(0, 260))
+	var v := _caught(e, 17, e)
+	v._process(0.05)
+	var last := v.rope.points.size() - 1
+	assert_int(LassoSnarePaint.behind_from(v)).is_less(last)
+	e.global_position = Vector2(0, 520)
+	v._process(0.05)
+	assert_int(LassoSnarePaint.behind_from(v)).is_equal(last)
 
 
 ## 쓰러진 영웅, 남이 건 묶기, 사라진 영웅에게는 줄이 남지 않는다.

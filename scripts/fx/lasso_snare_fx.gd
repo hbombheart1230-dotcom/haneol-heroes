@@ -34,6 +34,7 @@ var stood := Vector2.ZERO  # 묶인 순간 영웅의 발 (원의 가운데가 �
 var floor_y := 0.0  # 고리 밑 땅의 높이 (그림자)
 var radius := 100.0
 var _flown := 0.0  # 날아간 몫
+var _hold_max := 1.0  # 묶는 시간 + 조금: 영웅의 시계가 멈춰 있어도 줄이 끝없이 남지 않게
 var _low := false  # 날아가던 고리가 땅에 가까워졌다
 var _ground: Node2D
 var puffs: Array[Dictionary] = []
@@ -50,6 +51,7 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	v._legs = LassoLegs.new(e)
 	v._serial = e.attack.windup_serial
 	v.radius = e.attack.data.radius
+	v._hold_max = e.attack.data.root_time + 0.15
 	v._ang = e.attack.aim_dir.angle() + PI
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	v.material = RopeStrand.material()
@@ -144,7 +146,7 @@ func _process(delta: float) -> void:
 				_snap(p)
 		Phase.HOLD:
 			var p := held()
-			if p == null or e == null:
+			if p == null or e == null or _t > _hold_max:
 				_let_go(Phase.DROP)
 			else:
 				tip = _legs.waist(p)

@@ -29,6 +29,24 @@ static func heel(at: Vector2, boss: Vector2, long: float, side: float) -> Packed
 	return out
 
 
+## 줄의 몇째 점부터 영웅의 몸 뒤인가: 대장이 화면 위쪽(더 먼 쪽)이면 허리에 닿는 끝 도막은 머리와 등 뒤로 지난다. 아니면 끝 점 (뒤 도막 없음).
+static func behind_from(v: LassoSnareFx) -> int:
+	var last := v.rope.points.size() - 1
+	if v.phase != LassoSnareFx.Phase.HOLD or v._foot.y > v.floor_y - 20.0:
+		return last
+	var i := last
+	while i > 1 and v.rope.points[i].distance_to(v.rope.points[last]) < v.data.behind_px:
+		i -= 1
+	return i
+
+
+static func _length(pts: PackedVector2Array) -> float:
+	var out := 0.0
+	for i in range(1, pts.size()):
+		out += pts[i].distance_to(pts[i - 1])
+	return out
+
+
 static func over(v: LassoSnareFx) -> void:
 	var d := v.data
 	_strand.clear()
@@ -39,7 +57,9 @@ static func over(v: LassoSnareFx) -> void:
 	var lit := 1.0 + 0.55 * (1.0 - clampf(v._t / 0.09, 0.0, 1.0)) if hold else 1.0  # 팽팽해지는 틀: 줄이 번쩍 밝다
 	var tint := Color(lit, lit, lit, v.fade())
 	if v.rope:
-		_strand.line(v.rope.points, d.wide * (TAUT if hold else 1.0), tint, 0.0, Vector2.ZERO, true)
+		var cut := behind_from(v)
+		var far_part := v.rope.points.slice(cut)
+		_strand.line(v.rope.points.slice(0, cut + 1), d.wide * (TAUT if hold else 1.0), tint, -_length(far_part), Vector2.ZERO, true)  # 꼬임이 뒤 도막과 이어지게
 	if not v.lying():
 		var tight := hold or (v.phase == LassoSnareFx.Phase.CINCH and v.held() != null)
 		_strand.line(ring(v.tip, v.loop, v.turn, 0.0, PI if tight else TAU, _wave(v), v._t), _wide(v), tint)
@@ -55,12 +75,12 @@ static func under(v: LassoSnareFx, canvas: Node2D) -> void:
 	if v.caught:
 		var grow := ease(clampf(v._t / 0.22, 0.0, 1.0), 0.4) if hold else 1.0
 		for side: float in [-1.0, 1.0]:  # 낚아채인 두 발꿈치가 버티며 긁은 골
-			_strand.smear(heel(v.stood, v._foot, d.furrow_long * grow, side * d.furrow_px * 0.55), d.furrow_px, Color(d.furrow, d.furrow.a * a))
+			_strand.smear(heel(v.stood, v._foot, d.furrow_long * grow, side * d.furrow_px * 0.7), d.furrow_px, Color(d.furrow, d.furrow.a * a))
 	if cinch or ((hold or v.phase == LassoSnareFx.Phase.REEL) and v._t < RIM_STAY):  # 고리가 누웠던 자국
 		var mark := ring(v.land, Vector2(v.radius, v.radius) * 0.97, 0.0, 0.0, TAU, 0.0, 0.0)
 		var flat := PackedFloat32Array()
 		flat.resize(mark.size())
-		_strand._soft(mark, flat, d.wide * 0.8, Color(d.furrow, d.furrow.a * 0.8 * (1.0 if cinch else 1.0 - v._t / RIM_STAY)))
+		_strand._soft(mark, flat, d.wide * 0.8, Color(d.furrow, d.furrow.a * 0.55 * (1.0 if cinch else 1.0 - v._t / RIM_STAY)))
 	if v.rope:
 		_strand.cast(v.rope.points, v.rope.floors, d.wide, SHADOW * a)
 	var whole := ring(v.tip, v.loop, v.turn, 0.0, TAU, _wave(v), v._t)
@@ -69,6 +89,8 @@ static func under(v: LassoSnareFx, canvas: Node2D) -> void:
 		_strand.line(whole, _wide(v), Color(1, 1, 1, a))
 	elif hold or (cinch and v.held() != null):
 		_strand.line(ring(v.tip, v.loop, v.turn, PI, PI, 0.0, v._t), _wide(v), Color(0.74, 0.7, 0.66, a))
+	if v.rope and behind_from(v) < v.rope.points.size() - 1:
+		_strand.line(v.rope.points.slice(behind_from(v)), d.wide * TAUT, Color(1, 1, 1, a), 0.0, Vector2.ZERO, true)
 	_strand.flush(canvas)
 
 

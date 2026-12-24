@@ -29,7 +29,9 @@ extends Resource
 @export var drop: float = 0.4
 @export_group("줄과 흙")
 @export var wide: float = 20.0
+## 대장이 영웅보다 화면 위에 있을 때 줄이 몸 뒤로 지나는 길이 (허리에서 머리 위까지 px).
+@export var behind_px: float = 84.0
 @export var dust := Color(0.93, 0.85, 0.66, 0.8)
-@export var furrow := Color(0.24, 0.14, 0.07, 0.75)
-@export var furrow_px: float = 20.0
+@export var furrow := Color(0.15, 0.085, 0.04, 1.0)
+@export var furrow_px: float = 24.0
 @export var furrow_long: float = 92.0
