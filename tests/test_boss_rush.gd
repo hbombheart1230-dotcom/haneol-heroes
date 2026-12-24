@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대장 바로 (시험판, BossRush): 표 요약·원정 대체 줄, 경지·패 입히기, 물결 건너 우두머리 기다림, 릴리스 숨김.
+## 대장 바로 (시험판, BossRush): 표 요약·원정이 빌려 입는 줄, 경지·패 입히기, 물결 건너 우두머리 기다림, 릴리스 숨김.
 
 
 func after_test() -> void:
@@ -25,8 +25,46 @@ func test_row_falls_back_to_stage_level_for_expedition() -> void:
 	assert_int(t.row(&"yi_sun_sin", &"hansan_1592")["level"]).is_equal(7)
 	var other := t.row(&"sejong", &"hansan_1592")
 	assert_int(other["level"]).is_equal(7)
-	assert_dict(other["stacks"]).is_empty()  # 패는 영웅마다 달라 뺀다
+	assert_dict(other["stacks"]).is_empty()  # 그 영웅 줄이 하나도 없으면 빌릴 패도 없다
 	assert_dict(t.row(&"sejong", &"tsushima_1419")).is_empty()
+	t.rows["sejong/gyeongbokgung_1433"] = {"level": 12, "stacks": {"far": 1}}
+	t.rows["sejong/tsushima_1419"] = {"level": 8, "stacks": {"near": 2}}
+	other = t.row(&"sejong", &"hansan_1592")
+	assert_int(other["level"]).is_equal(7)  # 경지는 그 전장
+	assert_dict(other["stacks"]).is_equal({"near": 2})  # 패는 제 줄 가운데 경지가 가장 가까운 것
+	(other["stacks"] as Dictionary).clear()
+	assert_dict(t.row(&"sejong", &"tsushima_1419")["stacks"]).is_equal({"near": 2})  # 빌린 벌을 바꿔도 표는 그대로
+
+
+## 네 영웅 × 열두 대장: 게임이 입히는 길(BossRush.dress) 그대로, 모두 표의 패를 다 입고 시작한다 (원정이 빈 패였던 것, 12-26).
+func test_every_hero_meets_every_boss_with_cards() -> void:
+	var stages := {}
+	for k: String in BossRush.table().rows:
+		stages[k.get_slice("/", 1)] = true
+	assert_int(stages.size()).is_equal(12)
+	RushPath.ask = false
+	for hero in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		for stage: String in stages:
+			var label := "%s/%s" % [hero, stage]
+			var row := BossRush.table().row(StringName(hero), StringName(stage))
+			var want := 0
+			for id in row["stacks"]:
+				want += int(row["stacks"][id])
+			assert_int(want).override_failure_message("%s: 표의 패 %d장" % [label, want]).is_greater_equal(9)
+			SynergyState.reset()
+			var p: Player = auto_free(Player.new())
+			p.hero = load("res://data/heroes/%s.tres" % hero)
+			add_child(p)
+			var build := RunBuild.new()
+			build.begin(p, null, null)
+			var progress := RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
+			BossRush.grow(progress, build, row)
+			var worn := 0
+			for id in progress.stacks:
+				worn += int(progress.stacks[id])
+			assert_int(progress.level).override_failure_message(label).is_equal(int(row["level"]))
+			assert_int(worn).override_failure_message("%s: %d장 가운데 %d장만 입음" % [label, want, worn]).is_equal(want)
+	SynergyState.reset()
 
 
 func test_shipped_table_loads() -> void:
