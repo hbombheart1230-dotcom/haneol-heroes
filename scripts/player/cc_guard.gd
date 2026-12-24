@@ -17,6 +17,8 @@ var _pull_left := 0.0
 var _pull_breakable := false
 ## 걸린 제어 수 (그림 HeroCcReact가 늘어난 것을 보고 움찔 — 판정과 무관).
 var taken := 0
+## 지금 걸린 제어가 쇠사슬·밧줄·방패인가 (걸림·풀려남 소리만, EnemyActions.control이 적는다 — 판정과 무관).
+var chained := false
 
 
 ## src가 seconds초 동안 영웅을 제어하려 한다. 걸리면 true (그리고 버팀 시작), 버팀 중 다른 적이면 false.

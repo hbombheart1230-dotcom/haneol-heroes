@@ -49,6 +49,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	if not pats.is_empty():
 		var shoots := pats[0].kind == EnemyAttackData.Kind.SHOOT  # 원거리 대장: 나오자마자 (값 EnemyAIData.ranged_first_wait_*)
 		e.attack = EnemyAttack.new(pats[0], FirstWait.of(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
+		e.attack.area_mult = data.attack_area
 		e.attack.set_patterns(pats)
 	elif atk:
 		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.

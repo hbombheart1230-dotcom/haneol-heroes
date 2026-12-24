@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 11 이하: 구글 백업에 넣을 것 (여기 적은 것만). 진행 기록·설정과 그 백업만. 구매(settings_store.cfg)·기록 로그·셰이더 저장은 넣지 않는다. -->
+<full-backup-content>
+    <include domain="file" path="settings.cfg" />
+    <include domain="file" path="settings.cfg.bak" />
+    <include domain="file" path="settings.cfg.old" />
+</full-backup-content>

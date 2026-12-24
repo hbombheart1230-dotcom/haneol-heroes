@@ -43,6 +43,12 @@ func test_long_hold_keeps_rim_and_foes_until_release() -> void:
 	rim._process(0.15)
 	assert_bool(CanvasHold.stiff(e)).is_false()
 	assert_float(rim.alpha()).is_less(1.0)
+	var first := CanvasHold.start(ctx, Vector2.ZERO, 280.0, [e] as Array[Enemy], 0.5, Color.WHITE)
+	var second := CanvasHold.start(ctx, Vector2.ZERO, 280.0, [e] as Array[Enemy], 2.0, Color.WHITE)
+	first._process(0.6)
+	assert_bool(CanvasHold.stiff(e)).is_true()  # 겹친 화폭: 먼저 것이 끝나도 굳은 채
+	second._process(2.1)
+	assert_bool(CanvasHold.stiff(e)).is_false()
 
 
 func test_petals_bounce_to_neighbours_and_back_on_a_lone_foe() -> void:
@@ -76,12 +82,29 @@ func test_long_hold_traps_one_second_more_at_any_charge() -> void:
 		assert_float(b.hold_for(c) - a.hold_for(c)).is_equal_approx(1.0, 0.001)
 
 
-func test_folding_screen_squeezes_three_more_times() -> void:
-	var a := _build(SA).hero.kit.charge as CanvasSkill
-	var b := _build(SA, {&"major_screen": 1}).hero.kit.charge as CanvasSkill
-	assert_int(b.hits_for(1.0) - a.hits_for(1.0)).is_equal(3)
-	assert_float(float(b.damage) / b.hits_for(1.0)).is_equal_approx(float(a.damage) / a.hits_for(1.0), 0.8)  # 한 번의 세기는 그대로
-	assert_float(b.damage_mult).is_equal(1.0)
+## 겹화폭: 큰 화폭 밖 옆 무리에 작은 화폭이 하나 더. 옆이 비었으면 같은 자리에 겹쳐 헛패가 아니다.
+func test_twin_canvas_opens_on_the_crowd_beside() -> void:
+	var rb := _build(SA)
+	_foe(Vector2(60, 0), SOLDIER)
+	var bare := await _use(rb, &"charge", 2.4)
+	enemies.clear()
+	rb = _build(SA, {&"major_twin": 1})
+	_foe(Vector2(60, 0), SOLDIER)
+	assert_int(await _use(rb, &"charge", 2.4)).is_greater(bare)  # 혼자뿐이면 겹친다
+	enemies.clear()
+	rb = _build(SA, {&"major_twin": 1})
+	_foe(Vector2(60, 0), SOLDIER)
+	var beside := _foe(Vector2(0, -400), SOLDIER)
+	_foe(Vector2(60, -400), SOLDIER)
+	_foe(Vector2(0, 420), SOLDIER)
+	for i in 4:
+		_foe(Vector2(440, 30 * i), SOLDIER)  # 화면 옆 밖: 더 많아도 안 고른다
+	var s := rb.hero.kit.charge as CanvasSkill
+	assert_vector(s.twin_spot(ctx, Vector2.ZERO, 300.0, 180.0)).is_equal_approx(beside.global_position + Vector2(30, 0), Vector2.ONE * 0.1)
+	assert_float(s.small_one(1.0).max_radius).is_equal_approx(s.radius_for(1.0) * 0.6, 0.01)
+	await _use(rb, &"charge", 2.4)
+	assert_int(int(beside.get_meta(&"n"))).is_greater(0)
+	assert_int(int(enemies[3].get_meta(&"n"))).is_equal(0)  # 하나만, 더 많이 모인 쪽
 
 
 func test_one_target_puts_every_critter_on_one_foe() -> void:

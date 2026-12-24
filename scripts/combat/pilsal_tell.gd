@@ -17,6 +17,7 @@ static func plain(e: Enemy) -> bool:
 static func small(e: Enemy) -> void:
 	e.set_meta(PLAIN, true)
 	e.remove_meta(HEAD_AT)
+	BigMoment.fire(&"pilsal_small")  # '피하라!' 북 한 번 (예전엔 글만)
 	BigBeatCueView.stagger(e, DATA.dodge_word, DATA.dodge_secs, DATA.word_px, 0.2)
 
 

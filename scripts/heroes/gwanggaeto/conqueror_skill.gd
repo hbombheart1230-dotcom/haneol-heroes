@@ -13,6 +13,8 @@ extends SkillDef
 ## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 250.0
 @export var ring_edge_px: float = 20.0
 ## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
 @export var stamp_vfx: SkillVfxData
@@ -39,6 +41,10 @@ extends SkillDef
 ## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤 같은 자리를 같은 그림으로 한 번 더 내리찍는다 (피해 restamp_ratio배, 뇌진격 여진과 같은 길).
 @export var restamp_delay: float = 0.0
 @export var restamp_ratio: float = 0.7
+
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:

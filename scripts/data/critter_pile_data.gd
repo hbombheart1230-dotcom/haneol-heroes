@@ -1,14 +1,16 @@
 class_name CritterPileData
 extends Resource
-## 사임당의 늘 있는 능력 '모아 터뜨리기' 값 (CritterPile). 패·갈래와 상관없이 풀벌레 기술(CritterSkill.pile)이 가진다 (패 v4, 메인 12-24).
+## 사임당 풀벌레의 능력 '모아 터뜨리기' 값 (CritterPile). 갈래와 상관없이 풀벌레 기술(CritterSkill.pile)이 가진다 (패 v4, 메인 12-24).
 ## 풀벌레가 센 적 하나에 모이고, 매화를 내면 모인 만큼 큰 나비 한 방.
 
+## 벌레 패가 이만큼 있어야 모으기·큰 나비가 켜진다 (CritterSkill.worm_cards). 패 없는 벌레까지 센 적에게 몰리면 다 물기 전에 털려 기술이 약해진다 (12-24 재기).
+@export var cards_need: int = 2
 ## 켜면 풀벌레가 흩어지지 않고 가장 센 적 하나(대장 > 중장 > 정예)에 몰려 붙는다. 졸병뿐이면 예전 그대로.
 @export var focus: bool = true
 ## 센 적(중장 이상)에 붙은 벌레의 물기 빠르기. 0.5 = 두 배 천천히 문다: 한 입과 횟수는 그대로라 모두 문 피해는 같고, 붙어 있는 시간이 길어 모인다.
 @export var focus_bite_k: float = 0.5
-## 매화가 터뜨리는 문턱 (붙은 벌레 수). 패가 없어도 남는 벌레가 넷이라 4.
-@export var pile_need: int = 4
+## 매화가 터뜨리는 문턱 (모인 힘 CritterPile.strength: 패 없는 벌레 몇 마리 몫). 3이면 한 입 더 세 장·한 놈 물기처럼 두 마리뿐이어도 닿는다.
+@export var pile_need: int = 3
 ## 이만큼 모이면 제 세기 (그 아래는 모자란 만큼 더 약하게), 한 방 몫 상한 수, 한 입 피해 대비 배율 (한 방 = 수 × 한 입 × slam_k).
 @export var pile_full: int = 8
 @export var pile_cap: int = 12

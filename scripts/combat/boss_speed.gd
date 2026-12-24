@@ -75,7 +75,7 @@ static func tune_of(e: EnemyData) -> BossSpeedData:
 static func apply(e: EnemyData) -> EnemyData:
 	if e == null or not e.is_boss:
 		return e
-	var t := with_speed(e, tune_of(e))
+	var t := with_speed(e, tune_of(e), {}, false, true)
 	var pre := chosen()
 	var post := chosen_after()
 	if post == null or post == pre:
@@ -89,7 +89,8 @@ static func apply(e: EnemyData) -> EnemyData:
 
 
 ## 순수 로직: e에 단계 v를 건 사본 (보통이면 e 그대로, force면 보통도 사본). done = 원본 공격 → 사본.
-static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, force := false) -> EnemyData:
+## open = 대장 맞추기 곱에서만: 공정한 이어치기의 끝 빈틈(EnemyAttackData.keeps_opening)은 안 곱한다. 빠르기 단계(빠르게·광폭 몰아침)는 그대로 줄인다.
+static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, force := false, open := false) -> EnemyData:
 	if e == null or v == null or (v.plain() and not force):
 		return e
 	var c := e.duplicate() as EnemyData
@@ -105,7 +106,7 @@ static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, fo
 	var lo := Vector2(fr.read_min_windup, fr.chain_min_tell) if fr else Vector2(v.read_floor, v.chain_floor)
 	var pats: Array[EnemyAttackData] = []
 	for p in e.patterns:
-		pats.append(_attack(p, v, lo, done))
+		pats.append(_attack(p, v, lo, done, open))
 	c.patterns = pats
 	var phases: Array[BossPhaseData] = []
 	for ph in e.phases:
@@ -115,7 +116,7 @@ static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, fo
 		var pc := ph.duplicate() as BossPhaseData
 		var pp: Array[EnemyAttackData] = []
 		for p in ph.patterns:
-			pp.append(_attack(p, v, lo, done))
+			pp.append(_attack(p, v, lo, done, open))
 		pc.patterns = pp
 		phases.append(pc)
 	c.phases = phases
@@ -130,7 +131,7 @@ static func attack_at(a: EnemyAttackData, v: BossSpeedData, lo: Vector2) -> Enem
 	return _attack(a, v, lo, {})
 
 
-static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary) -> EnemyAttackData:
+static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary, open := false) -> EnemyAttackData:
 	if a == null:
 		return null
 	if done.has(a):
@@ -139,7 +140,10 @@ static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dic
 	done[a] = c
 	c.windup = windup(a.windup, v.windup_mult, lo.y if a.frame_hp_frac > 0.0 else lo.x)
 	AttackWaits.scale_into(c, a, v.recovery_mult, v.gap_mult, v.miss_mult)  # 회복·빗나간 회복·쿨·이어치기 틈 (12-22: 쿨만으론 간격에 안 닿음)
-	c.follow_up = _attack(a.follow_up, v, lo, done)
+	if open and a.keeps_opening():
+		c.recovery = a.recovery
+		c.miss_recovery = a.miss_recovery
+	c.follow_up = _attack(a.follow_up, v, lo, done, open)
 	return c
 
 

@@ -85,6 +85,16 @@ var hit_core: bool = true
 
 ## 큰 변형 되울림 (GlyphEcho): 맞힌 자리와 그 글자를 알려 준다. 비면 없음.
 var echo: GlyphEcho
+## 겹치지 않는 고리 (GlyphSingle, 세종 정음진): 켜면 다른 고리와 적을 나눠 치고, 새 고리와 가까워지면 스러진다.
+var single: bool = false
+## 두 겹 고리의 짝과, 이것이 바깥 고리인가. 짝끼리는 서로 지우지 않는다.
+var partner: OrbitGlyphs
+var outer: bool = false
+## 켜면 두 겹 고리의 짝끼리는 적을 따로 친다 (한 번 쓴 패의 두 고리, 메인 12-24). 끄면 짝도 한 고리로 센다.
+var pair_free: bool = false
+var born := 0
+var fading := false
+var _lit := -INF  # 다시 이어진 나이 (글자가 한 번 또렷해진다)
 
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
@@ -126,11 +136,42 @@ func _show_band() -> void:
 		pts.append(_glyph_at(i, n))
 		if tangent:
 			rot.append(_glyph_angle(i, n) + PI * 0.5)
-	_band.show_at(pts, rot, _age, SjBand.since(_age + row_late, hit_interval, row, rows), duration - _age)
+	var beat := SjBand.since(_age + row_late, hit_interval, row, rows)
+	var lit := _age - _lit  # 이어진 순간엔 모든 줄이 같이 진해진다
+	_band.show_at(pts, rot, _age, lit if beat < 0.0 and lit < hit_interval else minf(beat, lit), duration - _age)
 
 
+## 마지막으로 쓴 뒤 지난 초 (이어 주면 다시 0부터 — 대장이 떨쳐 내는 때도 여기서 센다).
 func age() -> float:
-	return _age
+	return _age - maxf(_lit, 0.0)
+
+
+## 다시 이어 준다: 도는 자리·친 때는 그대로, 지속만 지금부터 p_duration초.
+func renew(p_duration: float) -> void:
+	born = GlyphSingle.next_born()
+	for o in [self] + echoes:
+		if is_instance_valid(o):
+			o._lit = o._age
+			o.duration = maxf(o.duration, o._age + p_duration)
+			o.hit_interval = hit_interval
+
+
+## t초 안에 스러진다 (더 치지 않는다). 끝마무리는 지금 나간다.
+func fade_out(t: float) -> void:
+	fading = true
+	for o in [self] + echoes:
+		if is_instance_valid(o):
+			o.duration = minf(o.duration, o._age + t)
+	fire_finale()
+
+
+func fire_finale(once: bool = true) -> void:
+	if not finale.is_valid():
+		return
+	var f := finale
+	if once:
+		finale = Callable()
+	f.call(global_position)
 
 
 ## 글자 i가 써진 정도 (0 = 아직, 1 = 다 씀). 순수 계산.
@@ -168,7 +209,9 @@ func _physics_process(delta: float) -> void:
 	_write_sounds()
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position
-	if ctx and not show_only:
+	if single and not fading:
+		GlyphSingle.settle(self)
+	if ctx and not show_only and not fading:
 		var now := _age
 		var spots := glyph_positions()
 		for gi in spots.size():
@@ -176,7 +219,7 @@ func _physics_process(delta: float) -> void:
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
-				if now - float(_last_hit.get(id, -INF)) < hit_interval:
+				if now - float(_last_hit.get(id, -INF)) < hit_interval or (single and GlyphSingle.busy(self, id)):
 					continue
 				_last_hit[id] = now
 				if _hit(en, now):
@@ -185,7 +228,7 @@ func _physics_process(delta: float) -> void:
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
 		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
-			if now - float(_last_hit.get(cid, -INF)) >= hit_interval:
+			if now - float(_last_hit.get(cid, -INF)) >= hit_interval and not (single and GlyphSingle.busy(self, cid)):
 				_last_hit[cid] = now
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
@@ -346,8 +389,5 @@ func end_now() -> void:
 		if is_instance_valid(e):
 			e.queue_free()
 	echoes.clear()
-	if finale.is_valid():
-		var f := finale
-		finale = Callable()
-		f.call(global_position)
+	fire_finale()
 	queue_free()

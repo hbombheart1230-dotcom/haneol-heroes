@@ -12,6 +12,8 @@ extends SkillDef
 @export var heal_big_only: bool = false
 @export var heal_cooldown: float = 0.0
 ## 매화 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 260.0
 @export var ring_edge_px: float = 20.0
 @export_group("박자 (BeatHits, 꽃잎)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중, 가장자리 적까지 꽃잎이 닿는 시간(초).
@@ -65,6 +67,11 @@ func _may_heal(p: Player) -> bool:
 @export var bee_bites: int = 3
 @export var bee_life: float = 4.0
 @export var bee_art: Texture2D
+
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
+
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position

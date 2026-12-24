@@ -178,7 +178,7 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_float(b._flash).is_greater(0.0)
 	Loc.apply("en")  # 영어에서도 두 단추의 같은 줄이 두 번 뜨지 않게
 	b._say_hint(AllyCallData.get_default().refill_text)
-	assert_str(b.hint).is_equal("Your allies are ready again")
+	assert_str(b.hint).is_equal(Loc.t(AllyCallData.get_default().refill_text))
 	assert_bool(b.saying_refill()).is_true()
 	Loc.apply("ko")
 

@@ -19,7 +19,12 @@ func test_three_skills_plus_pilsal_with_distinct_shapes() -> void:
 	var d := _d()
 	assert_array(_ids(d.patterns)).contains_exactly(["Ju_swing", "Ju_ring", "Ju_slam"])
 	var kinds := d.patterns.map(func(a: EnemyAttackData) -> int: return int(a.kind))
-	assert_array(kinds).contains_exactly([int(EnemyAttackData.Kind.CONE), int(EnemyAttackData.Kind.SLAM), int(EnemyAttackData.Kind.SLAM)])
+	assert_array(kinds).contains_exactly([int(EnemyAttackData.Kind.THRUST), int(EnemyAttackData.Kind.SLAM), int(EnemyAttackData.Kind.SLAM)])
+	var swing: EnemyAttackData = d.patterns[0]  # 12-24: 내려 찍는 띠 → 피하면 가로 띠, 끝에 큰 빈틈
+	assert_bool(swing.follow_if_evaded).is_true()
+	assert_bool(swing.follow_up.swept()).is_true()
+	assert_float(swing.follow_up.recovery).is_greater_equal(1.5)
+	assert_float(swing.track.lock).is_greater_equal(0.45)
 	var beat := d.boss_feel.big_beat
 	assert_str(beat.label).is_equal("활 고리를 조여라!")
 	assert_object(beat.attack.marks).is_not_null()  # 영웅 둘레 고리 (BossMark AROUND)
@@ -73,8 +78,8 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_str(String(c.groggy_melee.id)).is_equal("jurchen_soldier")
 	assert_str(String(c.melee_mix.id)).is_equal("jurchen_heavy")
 	assert_float(c.entrance_hp).is_equal(0.7)
-	assert_int(c.entrance_mid_slot).is_equal(0)  # elite_group 0째 = 용사
-	assert_int(c.frenzy_mid_slot).is_equal(1)  # 1째 = 명궁
+	assert_bool(c.entrance_elite).is_true()  # 용사 (실제로 오는 중장은 test_mid_call_order, 12-24)
+	assert_int(c.frenzy_mid_slot).is_equal(0)  # 정예를 뺀 무리 0째 = 명궁
 	# 큰 한 방은 ③(과 뽑기 돌진)만: ① 휘두르기·② 사냥 고리는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()

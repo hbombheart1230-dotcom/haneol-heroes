@@ -46,12 +46,18 @@ extends SkillDef
 @export var steer_offset: float = 200.0
 ## 조준 원에 더하는 적 몸(px): 화폭은 반경 + 적 몸 안의 적을 가둔다 (SkillContext.enemies_in_radius).
 @export var aim_edge_px: float = 20.0
-@export_group("큰 변형 · 병풍")
-## 피해 배율 (큰 변형으로 커진다).
+## 피해 배율.
 @export var damage_mult: float = 1.0
 @export_group("큰 변형 · 긴 가둠 (패 v4)")
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
+@export_group("큰 변형 · 겹화폭 (패 v4)")
+## 0보다 크면 옆 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
+@export var twin: int = 0
+@export var twin_k: float = 0.6
+@export var twin_gap: float = 0.35
+## 패 없을 때의 가장 큰 반경 (wide_k).
+@export var radius_base: float = 320.0
 
 
 ## 모은 만큼 화폭 반경·가두는 시간 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max).
@@ -67,13 +73,27 @@ func _between(lo: float, hi: float, charge: float) -> float:
 	return charge_scaling.between(lo, hi, charge) if charge_scaling else lerpf(lo, hi, clampf(charge, 0.0, 1.0))
 
 
+const SCREEN_HALF_W := 330.0  ## 세로 폰 화면의 반 너비 (세계 px)
+
+
+func wide_k() -> float:
+	return wider_than(max_radius, radius_base)
+
+
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
 	var center := ctx.player.global_position
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_offset
-	var r := radius_for(c)
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
+	if twin > 0:
+		_twin_after(ctx, c, center)
+	return open(ctx, c, center)
+
+
+## center에 화폭 하나를 펼친다 (가두고 조인다).
+func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
+	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
@@ -94,6 +114,51 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	run.squeezed = squeezed
 	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
 	return run
+
+
+## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
+func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
+	TickDelay.after(ctx.player, twin_gap, func() -> void:
+		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			return
+		var t := small_one(c)
+		var run := t.open(ctx, c, twin_spot(ctx, center, radius_for(c), t.max_radius))
+		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
+
+
+## 작은 화폭 (사본).
+func small_one(c: float) -> CanvasSkill:
+	var t := duplicate() as CanvasSkill
+	t.twin = 0
+	t.max_radius = radius_for(c) * twin_k
+	t.min_radius = t.max_radius
+	t.max_hold = hold_for(c) * twin_k
+	t.min_hold = t.max_hold
+	t.damage = maxi(roundi(damage * twin_k), 1)
+	t.beat_stop = 0.0
+	t.final_stop = 0.0
+	t.beat_shake *= 0.5
+	t.final_shake *= 0.5
+	t.mark_by_stage = PackedFloat32Array()
+	return t
+
+
+## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 곳 (맞닿는 거리까지, 화면 끝 안). 밖에 아무도 없으면 같은 자리에 겹친다.
+func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Vector2:
+	var best := center
+	var most := 0
+	for en in ctx.enemies_in_radius(center, r + small):
+		if not en.health.is_alive() or en.global_position.distance_to(center) <= r:
+			continue
+		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
+			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
+		var crowd := ctx.enemies_in_radius(en.global_position, small * 0.8)
+		if crowd.size() > most:
+			most = crowd.size()
+			best = Vector2.ZERO
+			for o in crowd:
+				best += o.global_position / float(most)  # 무리의 가운데
+	return best
 
 
 ## 이번 모으기의 조이는 박자 수.
@@ -148,7 +213,9 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
+	FxCoverage.cap_k = wide_k()
 	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r)
+	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
 	if last and Feedback.instance:

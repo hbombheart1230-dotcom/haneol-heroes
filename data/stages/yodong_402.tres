@@ -32,7 +32,7 @@
 [ext_resource type="Resource" path="res://data/enemies/yodong_archer.tres" id="e_yodong_archer"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_horn.tres" id="e_yodong_horn"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_murongxi.tres" id="e_murong"]
-[ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/breakables/plain_barrels.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/songs/v05_yodong.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
@@ -102,6 +102,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(4, 20)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)
@@ -112,6 +114,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(10, 13, 16)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(8)
@@ -149,6 +153,7 @@ walk_area = PackedVector2Array(-292, -1047, 281, -1047, 590, -1003, 766, -871, 8
 entry = Vector2(-1, 1179)
 prompt = "성벽 위로 내닫기"
 background_path = "res://assets/backgrounds/yodong_under_wall.png"
+floor_kind = &"earth"
 props = false
 look = ExtResource("look_seki")
 exits = PackedVector2Array(-1, -1091)
@@ -161,6 +166,7 @@ waves = 2
 walk_area = PackedVector2Array(-182, -1091, 193, -1091, 215, -915, 590, -893, 744, -695, 833, -298, 899, 143, 921, 584, 810, 848, 414, 1025, 347, 1223, 347, 1466, -358, 1466, -358, 1223, -402, 1025, -711, 870, -821, 584, -843, 143, -799, -298, -711, -695, -579, -893, -204, -915)
 entry = Vector2(-1, 1355)
 background_path = "res://assets/backgrounds/yodong_wall_top.png"
+floor_kind = &"earth"
 props = false
 look = ExtResource("look_atak")
 has_boss_at = true
@@ -168,6 +174,7 @@ boss_at = Vector2(6, -1202)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"ice"
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])

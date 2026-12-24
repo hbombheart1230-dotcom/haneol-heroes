@@ -22,11 +22,12 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		FxBeatPlay.play(f.clean_beats, s.vfx_level, center, dir, r, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	var bite := ctx.finisher_bite
 	var last := last_target(targets, delays)
+	var last_id := last.get_instance_id() if last else 0  # 번호로 쥔다: 판정 사이에 그 적이 지워지면 노드를 쥔 람다가 오류 줄을 낸다
 	if f.bite_at_apex and bite:
 		ctx.finisher_bite = null  # 칼 박힘은 마지막 판정(정점)에서 한 번
 	var shared := AnswerSplit.shares(targets, center, dir)  # 답 물건은 겨눈 하나만 온 피해 (12-23)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
-		if en == last:
+		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
 		ComboSteps.push_out(en, center, s.launch_px, s.knockback)

@@ -6,10 +6,16 @@ extends RefCounted
 
 
 static func on_enemy_killed(m: Node, e: Enemy) -> void:
+	if TutorialSparring.is_practice(e):
+		return  # 연습 허수아비는 처치 수에 넣지 않는다
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat
-		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, FoeHunt.after_boss(m)))  # 처치 연출 → 영웅 승리 동작 → 승리
+		var hunt := FoeHuntRun.of(m) if FoeHunt.on() else null
+		if hunt:  # 적장 사냥: 칸의 적장이 모두 쓰러져야 끝난다 (대장이 둘일 수 있다)
+			hunt.commander_down(e)
+		else:
+			BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return
 	var in_boss := BossNoCards.fighting(m)  # 대장 싸움 중엔 창을 안 연다 (12-23)
@@ -167,7 +173,8 @@ static func on_lesson_answer(m: Node, k: int, extra: int) -> void:
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
-	Feedback.ui()
+	if not SoundSlots.play_key(SoundSlots.CARD_SEAL):
+		Feedback.ui()
 	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
 	build.apply(u)
 	if u is FillerCard:

@@ -46,6 +46,8 @@ func test_each_skill_has_two_cards_and_two_majors() -> void:
 				small[u.mods[0].target] = int(small.get(u.mods[0].target, 0)) + 1
 		var big := {}
 		for u: UpgradeDef in hero.major_pool.upgrades:
+			if u.weight <= 0.0:
+				continue
 			assert_str(String(u.form_of)).override_failure_message(String(u.id)).is_equal(String(u.mods[0].target))
 			assert_int(u.vfx_level_gain).override_failure_message(String(u.id)).is_equal(1)
 			big[u.form_of] = int(big.get(u.form_of, 0)) + 1
@@ -72,6 +74,49 @@ func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
 		var r3 := float(g.scaled_def(full).get(row[3]))
 		assert_float(r3).override_failure_message("%s 끝 %s" % [row[1], r3]).is_between(EDGE - 8.0, EDGE + 2.0)
 		assert_float(r0).override_failure_message("%s 없이 %s" % [row[1], r0]).is_less(EDGE - 30.0)
+
+
+## 넓게는 눈에 보여야 한다 (메인 12-24): 같은 단계에서 3장이면 맞는 지름도 그림 지름도 25% 넘게 커진다.
+## 화폭만 19%: 패 0장(26 첫 물결 282px)과 화면 끝(340px) 사이가 그만큼뿐이다 (덜 모은 화폭은 60% 넘게 커진다).
+func test_three_wide_cards_grow_hit_and_picture() -> void:
+	SkillGrowthData.top_open = true
+	SkillGrowthData.mode = -1
+	var g := SkillGrowthData.get_default()
+	for row: Array in [[GW, &"quake_wide", &"tap", "radius", 20.0, 1.25], [GW, &"trail_wide", &"dash", "width", 0.0, 1.25], [GW, &"conq_wide", &"counter", "radius", 20.0, 1.25],
+			[SA, &"ink_dmg", &"dash", "width", 0.0, 1.25], [SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.19], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
+			[SA, &"plum_wide", &"counter", "radius", 20.0, 1.25]]:
+		var hit := []
+		var pic := []
+		for k: int in [0, 1, 3]:
+			var d := _build(row[0], {row[1]: k} if k > 0 else {}).hero.kit.get(row[2]) as SkillDef
+			d.vfx_level = 3
+			d = g.scaled_def(d)
+			var r := float(d.get(row[3]))
+			hit.append(roundi(r * (1.0 if row[3] == "width" else 2.0)))
+			pic.append(roundi(_picture(d, r, float(row[4]))))
+		print("[wide] %s %s 맞는 지름 0·1·3장 %s (×%.2f), 그림 %s (×%.2f)" % [row[1], row[3], hit, float(hit[2]) / hit[0], pic, float(pic[2]) / pic[0]])
+		assert_float(float(hit[2]) / hit[0]).override_failure_message("%s 맞는 자리 %s" % [row[1], hit]).is_greater_equal(row[5])
+		assert_float(float(pic[2]) / pic[0]).override_failure_message("%s 그림 %s" % [row[1], pic]).is_greater_equal(minf(row[5], 1.19) if row[1] == &"canvas_wide" else 1.24)
+
+
+## 이 기술의 가장 넓은 그림 지름 (폰 화면 세계 너비 660px, 화면 상한까지 셈).
+func _picture(d: SkillDef, r: float, edge: float) -> float:
+	if d is QuakeSkill:  # 갈라짐이 가장 멀리 간 끝
+		var far := 0.0
+		for p: Dictionary in QuakeEarthFx.plan((d as QuakeSkill).earth, 2, r + edge, 7, d.wide_k()):
+			for q: Vector2 in p["pts"]:
+				far = maxf(far, q.length())
+		return far * 2.0
+	if d is ThunderTrailSkill:  # 벼락 줄기 셋의 폭
+		return 40.0 + (GwStorm.run_lanes(r)[1] * 2.0 if not GwStorm.run_lanes(r).is_empty() else 0.0)
+	if d is InkBleedSkill:  # 웅덩이 끝 지름
+		return r * (d as InkBleedSkill).grow_to * 2.0
+	if d is CanvasSkill:  # 두르는 먹 테 = 맞는 끝
+		return r * 2.0
+	FxCoverage.cap_k = d.wide_k()
+	var size := float(FxCoverage.plan(d.vfx_impact, d.vfx_level, r + edge, SkillStageFeel.new(), 660.0)["size"])
+	FxCoverage.cap_k = 1.0
+	return size
 
 
 ## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다.
@@ -120,17 +165,24 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 				assert_float(_card(hero, id).weight).override_failure_message("%s → %s" % [s.id, id]).is_greater(0.0)
 
 
-# --- 큰 나비: 늘 있는 능력
+# --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)
 
-func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
+func test_pile_starts_with_the_second_worm_card() -> void:
+	for row: Array in [[{}, false], [{&"critter_more": 1}, false], [{&"critter_more": 2}, true], [{&"critter_more": 1, &"critter_long": 1}, true],
+			[{&"critter_long": 2}, true], [{&"major_focus": 1}, true], [{&"major_butterflies": 1}, false], [{&"plum_wide": 3, &"ink_long": 3}, false]]:
+		_build(SA, row[0])
+		assert_bool(CritterPile.rule(player) != null).override_failure_message(str(row[0])).is_equal(row[1])
+
+
+func test_big_butterfly_needs_no_branch_no_rule() -> void:
 	var f := UpgradeFormsData.get_default()
 	f.rules_on = false
 	f.lock_on = false
-	var rb := _build(SA)
+	var rb := _build(SA, {&"critter_more": 2})
 	assert_object(CritterPile.rule(player)).is_not_null()
 	var boss := _foe(Vector2(120, 0), BOSS)
 	var s := rb.hero.kit.tap as CritterSkill
-	assert_int(s.max_alive).is_greater_equal(CritterPile.rule(player).pile_need)  # 패 없이 남는 벌레로 문턱에 닿는다
+	assert_int(s.max_alive).is_greater_equal(CritterPile.rule(player).pile_need)  # 두 장이면 문턱에 닿는다
 	for i in s.max_alive:
 		var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
 		c.add_to_group(CritterSkill.GROUP)
@@ -151,7 +203,7 @@ func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
 
 ## 센 적은 같은 세기로 두 배 천천히 문다: 한 마리가 무는 횟수·모두 문 피해는 모으기가 없던 때 그대로.
 func test_slow_bites_on_strong_foes_keep_the_total() -> void:
-	var rb := _build(SA)
+	var rb := _build(SA, {&"critter_more": 2})
 	var boss := _foe(Vector2(10, 0), MID)
 	assert_int(CritterPile.rank(boss)).is_greater_equal(2)
 	var s := rb.hero.kit.tap as CritterSkill
@@ -201,7 +253,8 @@ func test_critter_outlives_its_hero() -> void:
 
 
 func test_ally_saimdang_has_no_pile() -> void:
-	_build(SA)
+	_build(SA, {&"critter_more": 2})
+	assert_object(CritterPile.rule(player)).is_not_null()
 	player.set_meta(&"ally_hero", true)
 	assert_object(CritterPile.rule(player)).is_null()
 	assert_object(CritterPile.rule(_build(GW).player)).is_null()

@@ -26,3 +26,19 @@ static func build(s: StageSelect) -> void:
 		var d := Vector2.from_angle(TAU * i / 40.0)
 		s._head_pts.append(StageSelect.HEAD + d * StageSelect.HEAD_R)
 		s._head_uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+
+
+## 제목 아래 안내 한 줄: 원정 설명 > 고른 난이도가 닫힌 패 > 새로 열린 영웅 (금빛) > 인장 뜻 (처음 한 번) > 앞 전장부터 (잠긴 칸이 있을 때만).
+static func draw_hint(s: StageSelect, at: Vector2, room: float, view_w: float) -> void:
+	var gold := false
+	var line := StageCardLowered.line(s)  # 고른 난이도가 닫힌 패는 까닭을 말해 준다 (12-23)
+	if s.expedition:
+		line = Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(s.hero.display_name)
+	elif line.is_empty():
+		line = HeroUnlock.waiting_line(s.others)  # 새로 열린 영웅을 아직 안 만났다 (12-24)
+		gold = line != ""
+		if line == "" and s._seal_hint:
+			line = StageCardSeal.hint_line(s._seal_hint, LookTier.of(s.hero.id))
+		elif line == "" and range(s.slot_count()).any(func(i: int) -> bool: return s.state_of(i) == CampaignProgress.State.LOCKED):
+			line = "앞 전장을 이기면 다음 전장이 열린다"
+	StageSelectRush.draw_hint(s, at, line, room, view_w, gold)

@@ -28,7 +28,7 @@ var _was_paused := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 
@@ -169,5 +169,6 @@ func _draw_button(r: Rect2, label: String, down: bool, k: float) -> void:
 	InkPaint.wash_rect(self, r.grow(10.0), Color(0.05, 0.05, 0.07, 0.88 * k))
 	var ly := r.end.y - 12.0
 	InkPaint.along(self, InkPaint.STROKE, Vector2(r.position.x + 14.0, ly), Vector2(r.end.x - 10.0, ly), 16.0, Color(UiStyle.GOLD, (0.95 if down else 0.7) * k))
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + label_px * 0.36), label, label_px,
+	var px := UiStyle.fit_px(UiStyle.BODY_FONT, label, label_px, r.size.x - 16.0, 20)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + px * 0.36), label, px,
 		Color(UiStyle.GOLD if down else UiStyle.PAPER, k), r.size.x, Color(0, 0, 0, 0.9 * k), 6)

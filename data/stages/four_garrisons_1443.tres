@@ -108,6 +108,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_pr_bow"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(18)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -118,6 +120,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtRes
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(12, 16)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -181,6 +185,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

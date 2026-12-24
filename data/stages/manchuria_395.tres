@@ -107,7 +107,7 @@ first_count = 14
 max_alive = 14
 elite_last = false
 formations = Array[ExtResource("f_script")]([ExtResource("f_wide"), ExtResource("f_wide")])
-formation_after = PackedInt32Array(8, 22)
+formation_after = PackedInt32Array(14, 18)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
 smarts_formation_after = PackedInt32Array(12)
@@ -166,6 +166,7 @@ wash = Color(0.28, 0.1, 0.42, 0.2)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 element = ExtResource("stage_el")
 hazards = Array[ExtResource("h_script")]([ExtResource("h_fire"), ExtResource("ev_manchuria_blizzard"), ExtResource("sp_setpiece")])
 id = &"manchuria_395"

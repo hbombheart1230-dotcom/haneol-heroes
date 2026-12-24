@@ -3,6 +3,19 @@ extends Resource
 ## 무대 "조명" 한 벌: 바닥 색 보정(shaders/floor_grade.gdshader) + 빛 웅덩이(LightPools).
 ## StageTheme.look에 넣으면 floor_value·floor_saturation 대신 쓴다. 비우면 예전 방식 그대로.
 
+const SHADE := Color(0.07, 0.045, 0.035)  ## 물들임 값이 없는 전장의 그늘 색 (먹빛 갈색)
+## 지금 바닥에 입힌 조명 (Arena.MapLayer.grade가 둔다, 없으면 null).
+static var now: StageLook
+
+
+static func light_now() -> Color:
+	return now.object_light if now else Color.WHITE
+
+
+static func shade_now() -> Color:
+	return now.object_shade if now else SHADE
+
+
 @export_group("바닥 색 보정")
 @export var value_mult: float = 1.0
 @export var saturation: float = 1.0
@@ -46,6 +59,11 @@ extends Resource
 @export var pool_squash: float = 0.6
 ## 웅덩이끼리 이 거리보다 붙지 않게.
 @export var pool_spacing: float = 360.0
+
+@export_group("물건 물들임 (밧줄·통·덫 등 싸움에 나오는 물건)")
+## 바닥에서 뽑은 빛 색 (물건 몸에 곱한다, 흰색 = 그대로)과 그늘 색 (물건의 짙은 테·바닥 그림자). 12-24.
+@export var object_light: Color = Color.WHITE
+@export var object_shade: Color = SHADE
 
 @export_group("영웅 발밑 빛")
 ## 알파 0이면 없음.

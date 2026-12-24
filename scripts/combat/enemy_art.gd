@@ -47,12 +47,10 @@ static func draw(e: Enemy) -> void:
 			if not e.has_meta(PalisadeArt.NAME):
 				e.set_meta(PalisadeArt.NAME, true)
 				PalisadeArt.ensure.call_deferred(e)  # 그리는 중엔 자식을 달지 않는다
-		&"silla_boss_shield":  # 왜 장수 큰 나무 방패 (보스 앞 방패벽): 키 큰 널 셋 + 가로대, 붓 그림만. 궁수 장 방패(작음)와 크기·높이로 구분
-			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.3)
-			for k in 3:
-				var x := (k - 1) * r * 0.5
-				_brush(e, InkPaint.STREAK, Vector2(x, r * 0.6), Vector2(x, -r * 2.3), r * 0.55, wood)
-			_brush(e, InkPaint.STREAK, Vector2(-r * 0.95, -r * 1.1), Vector2(r * 0.95, -r * 1.25), r * 0.3, wood.lerp(Ink.INK, 0.4))
+		&"silla_boss_shield":  # 왜 장수 큰 나무 방패 (보스 앞 방패벽): 그림은 BossShieldArt (땅에서 솟아 선다, 12-24)
+			if not e.has_meta(BossShieldArt.NAME):
+				e.set_meta(BossShieldArt.NAME, true)
+				BossShieldArt.ensure.call_deferred(e)  # 그리는 중엔 자식을 달지 않는다
 		&"noryang_burning_plank":  # 불붙은 널판 (노량 시마즈 막기): 붓 획 그림 둘 + 번진 불씨 둘 (빨강 아님 — 붉은 인주는 예고 전용)
 			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.35)
 			_brush(e, InkPaint.STREAK, Vector2(-r * 1.0, -r * 0.1), Vector2(r * 1.0, -r * 0.95), r * 0.55, wood)
@@ -133,7 +131,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
-	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
 			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return
@@ -156,6 +154,10 @@ static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2
 		EnemyAttackData.Kind.CONE:
 			TelegraphPaint.cone(c, origin, a.aim_dir.angle(), deg_to_rad(a.data.angle_degrees * 0.5), a.data.radius, k, flash, do_fill, do_rim)
 		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
+			if a.data.kind == EnemyAttackData.Kind.THRUST and a.data.band_tilt_deg != 0.0:  # 비스듬한 띠 (29)
+				var ax := a.data.long_axis(origin, a.aim_dir)
+				TelegraphPaint.band(c, ax[0], ax[1], a.data.tilt_dir(a.aim_dir).orthogonal() * float(ax[2]) * 0.5, k, flash, do_fill, do_rim)
+				return
 			var d := a.aim_dir
 			TelegraphPaint.band(c, origin - d * a.data.back_px(), origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim, true, not flash and TelegraphOverlap.quiet(e))  # 겹친 졸병 띠는 하나만 채움

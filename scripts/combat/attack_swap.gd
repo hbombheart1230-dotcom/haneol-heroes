@@ -29,6 +29,14 @@ static func counter(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	return true
 
 
+## 협공 (FoePairs, 12-24): 짝의 차례에 매인 수라 이어치기처럼 같은 공격 연속 문 밖. 큰 박자를 끼운 동안은 안 함.
+static func pair(a: EnemyAttack, d: EnemyAttackData) -> bool:
+	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):
+		return false
+	a.data = d
+	return true
+
+
 ## 대장 평타 차례 (CommanderBasic, 12-22): 기술 사이 칼질을 끼우거나 그만두고 기술로 되돌린다. 칼질은 바로 전 기술의 종류를 이어받아
 ## (last_kind 되돌림) 같은 공격 연속 문 밖. 큰 박자를 끼운 동안은 안 함.
 static func basic(a: EnemyAttack, d: EnemyAttackData) -> bool:

@@ -128,7 +128,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)
-	if finisher_bite and player and (stop or (not bite_done and BigMomentData.get_default().flag(&"soft_finisher_bite"))):  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
+	if finisher_bite and player and skill and skill.bite_last_beat:
+		pass  # 박자 마지막 타가 건다 (WaveRake._strike)
+	elif finisher_bite and player and (stop or (not bite_done and BigMomentData.get_default().flag(&"soft_finisher_bite"))):  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
 		FinisherBite.on_contact(self, en)
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
 		SkillHitStop.request(player.get_tree(), dmg)
@@ -212,9 +214,11 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	if skill.impact_art:
+		FxCoverage.cap_k = skill.wide_k()
 		Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
 			radius if fit_radius >= 0.0 else 0.0)
 		SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
+		FxCoverage.cap_k = 1.0
 	Feedback.impact_haptic()
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 

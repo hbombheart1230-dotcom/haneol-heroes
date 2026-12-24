@@ -46,6 +46,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	queue_redraw()
 	if is_on(pos):
 		screen.open()
+		Feedback.ui()
 	return true
 
 

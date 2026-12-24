@@ -42,12 +42,12 @@ static func play_all(kinds: Array[StringName]) -> void:
 	if Feedback.instance == null:
 		return
 	for k in kinds:
-		Feedback.instance.play(k, 0.0)
+		Feedback.instance.play(SoundSlots.skill(k), 0.0)
 
 
 static func play(kind: StringName, gap: float = 0.0) -> void:
 	if Feedback.instance and kind != &"":
-		Feedback.instance.play(kind, gap)
+		Feedback.instance.play(SoundSlots.skill(kind), gap)
 
 
 ## 지연 기술의 예고: 기운이 가운데로 모인다.
@@ -63,4 +63,4 @@ static func tick(d: SkillVfxData, center: Vector2, start: float, i: int, level: 
 	if p:
 		p.tick_glint(d, center, start, i, level)
 	if Feedback.instance and d.tick_sfx != &"":
-		Feedback.instance.play(d.tick_sfx, 0.03)
+		Feedback.instance.play(SoundSlots.pick(SoundSlots.DIAL_TICK, d.tick_sfx), 0.03)

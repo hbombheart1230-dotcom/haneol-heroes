@@ -109,6 +109,8 @@ func _open_window(d: EnemyData) -> Enemy:
 
 ## 창이 열리자마자 풀고, 그로기와 끝 밀쳐내기 뒤 평소 쉬는 시간을 넘겨 멍하니 있은 초 (-1 = 답 창이 안 열림, 99 = 10초 안에 안 침).
 func _gap(d: EnemyData) -> float:
+	BossSim.reset_globals()  # 대장마다: 앞 대장이 남긴 멈춤·느린 화면이 다음 대장의 멍한 시간으로 재지던 것 (28, 되치기 시험과 같은 뿌리)
+	EnemyAttack.clock = func() -> float: return now
 	var b := _open_window(d)
 	var bb := BossBigBeat.of(b)
 	if not BossPilsalAnswer.answering(b):

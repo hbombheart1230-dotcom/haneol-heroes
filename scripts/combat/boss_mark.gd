@@ -277,8 +277,19 @@ func _strike() -> void:
 	player.hurt_beat.from_above = data.shape == BossMarkData.Shape.CIRCLE  # 떨어진 포탄·돌: 무릎이 꺾인다 (그림만)
 	hit = player.apply_hit(damage, &"mark")
 	player.hurt_beat.from_above = false
+	if hit:
+		_end_chain()
 	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
+
+
+## 늦게 닫힌 표시에 맞았다: 피했을 때만 잇는 수면 여기서 끝 (이만주 둘레 덫 → 덮치기, 12-24).
+func _end_chain() -> void:
+	var a := source.attack if is_instance_valid(source) else null
+	if a and a.state == EnemyAttack.State.RECOVER and a.data and a.data.marks == data and a.data.follow_if_evaded:
+		a._skip_follow = true
+		a.last_hit = true
+		a._cooldown = maxf(a._cooldown, a.data.cooldown)
 
 
 func _ready() -> void:

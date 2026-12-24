@@ -10,6 +10,7 @@
 
 ; art_own_colour (misc 12-21): 회청 사본·새 그림은 제 색 그대로 (북방 틀 띠로 다시 칠하지 않음).
 
+[ext_resource type="Resource" path="res://data/vfx/flow/limanju_cut.tres" id="sweep_flow"]
 [ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="5_trim"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -266,6 +267,7 @@ ring = SubResource("Ring")
 ring_art = SubResource("V_spin_full")
 slam = SubResource("Slam")
 own_band = SubResource("OwnBand")
+sweep_flow = ExtResource("sweep_flow")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
 mark_cone = false

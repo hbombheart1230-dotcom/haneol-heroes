@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageCard" format=3 uid="uid://cld0d5mtupy0"]
+
+[ext_resource type="Script" path="res://scripts/world/stage_card.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/flags.png" id="art"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2")
+display_name = "거란 부족장 · 갈로한"
+
+[resource]
+script = ExtResource("1")
+full_path = "res://data/stages/manchuria_395.tres"
+song_path = "res://data/songs/manchuria_395.tres"
+id = &"manchuria_395"
+year_label = "395년"
+title = "만주 벌판"
+subtitle = "광개토대왕릉비에 새겨진 비려 정벌의 전장"
+hero_hint = "광개토"
+card_art = ExtResource("art")
+boss = SubResource("boss")

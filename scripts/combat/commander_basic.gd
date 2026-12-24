@@ -55,7 +55,7 @@ static func attach(e: Enemy) -> void:
 	b.enemy = e
 	b.data = d
 	for s in d.swings:
-		var c := s.duplicate() as EnemyAttackData
+		var c := (AttackArea.fit(s, e.attack.area_mult, {}) if not is_equal_approx(e.attack.area_mult, 1.0) else s.duplicate()) as EnemyAttackData  # 줄인 대장은 칼질도 같은 비 (적장 사냥)
 		c.damage = d.damage_at(e.difficulty_mode)
 		c.set_meta(MARK, true)
 		b._swings.append(c)

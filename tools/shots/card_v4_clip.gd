@@ -1,6 +1,6 @@
 extends SceneTree
 ## 패 v4 광개토·사임당: 패를 얹은 기술 한 번을 네 틀마다 (12-24). 패마다 같은 씨·같은 적 자리라 나란히 놓을 수 있다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때. 여섯째 = 몇 틀마다, 일곱째 = 몇 틀까지)
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때. 여섯째 = 몇 틀마다, 일곱째 = 몇 틀까지, 여덟째 = side면 위쪽에 옆 무리 다섯)
 
 const FRAMES := 150
 const EVERY := 4
@@ -61,6 +61,14 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 		e.attack = null
 		e.health.max = 9999999
 		e.health.current = 9999999
+	for i in (5 if parts.size() > 7 and parts[7] == "side" else 0):
+		var g := load("res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
+		g.xp = 0
+		var o := sp.spawn_at(g, spot + Vector2(-90 + 45 * i, -385 - 50 * (i % 2)))
+		o.target = null
+		o.attack = null
+		o.health.max = 9999999
+		o.health.current = 9999999
 	for i in 40:
 		await process_frame
 	VfxRng.seed_for_test(21)

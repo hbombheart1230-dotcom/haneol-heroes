@@ -27,7 +27,8 @@ static func draw(e: Enemy, r: float) -> void:
 	var t := EnemyAttack.now_sec()
 	var k := 1.0 + sin(t * 8.0) * PULSE
 	var side := r * SIZE * k
-	var c := Color(1.6, 1.6, 1.6) if e.flash_left() > 0.0 else Color.WHITE
+	var c := Color(1.6, 1.6, 1.6) if e.flash_left() > 0.0 else StageLook.light_now()  # 전장 빛으로 물들임 (12-24)
+	PropShadow.blot(e, Vector2(side * 0.02, r * 0.12), side * 0.36)  # 발밑 그림자
 	var tilt := 0.12 * sin(t * 30.0) if e.flash_left() > 0.0 else 0.0
 	e.draw_set_transform(Vector2(0, -r * 0.6), tilt, Vector2.ONE)
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)

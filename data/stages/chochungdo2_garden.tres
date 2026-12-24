@@ -106,6 +106,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_insect"), ExtResourc
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(6, 32)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
 smarts_formation_after = PackedInt32Array(14)
@@ -116,8 +118,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_stalker"), ExtResour
 first_count = 14
 max_alive = 14
 elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
-formation_after = PackedInt32Array(8, 22)
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(16, 20, 24)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
 smarts_formation_after = PackedInt32Array(28)
@@ -183,6 +185,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"paper"
 tier_look = ExtResource("tier_look")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_bamboo_fall"), ExtResource("sp_setpiece")])
 id = &"chochungdo2_garden"

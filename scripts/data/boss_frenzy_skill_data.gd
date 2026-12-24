@@ -10,6 +10,10 @@ extends Resource
 @export var harder: Array[EnemyAttackData] = []
 ## 비어 있지 않으면 광폭 목록에서 이 이름(move_name)의 기술을 빼고 그 자리에 넣는다. 그때 every 시계는 쓰지 않는다 (고르기가 낸다).
 @export var swap_out: String = ""
+## 광폭 목록에서 이 이름의 기술 하나를 trade_in으로 바꿔 넣는다 (29, 디버프: 갈다합·묵포공·시마즈). swap_out과 따로 — 간판 기술은 그대로 남는다.
+## 난이도 차이는 디버프 자료의 배열로, 지옥의 겹치는 수는 hell_follow로.
+@export var trade_out: String = ""
+@export var trade_in: EnemyAttackData
 @export_group("언제")
 ## 포효 뒤 맨 첫 번째만 예고를 이만큼(초) 더 길게.
 @export var first_extra: float = 0.3

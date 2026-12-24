@@ -1,6 +1,8 @@
 extends "res://tools/sim/game_autopilot.gd"
 ## 적장 사냥 자동 진행 (메인 12-23): 진짜 게임 판으로 적장 사냥을 쓰러질 때까지, 몇 칸까지 가는지와 칸마다 걸린 시간을 적는다.
 ## 영웅 HH_AP_HERO (- 로 여럿, 비면 넷), 씨앗 HH_AP_SEED_BASE·HH_AP_SEED_N, HH_AP_MISS, HH_AP_DIFFICULTY. 세로 HH_AP_PORTRAIT=1.
+## 촬영: HH_HUNT_FILM=1 + 인자 <출력 폴더> — HH_HUNT_AT째 칸 (0부터)에서 시작해 HH_HUNT_FILM_SECS초 (기본 30)를 그리기 두 프레임마다 한 장
+## (HH_HUNT_BOSSES=전장-전장 이면 그 칸의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
 ## 줄: [hunt] 영웅 diff 난이도 miss % seed s steps n secs t end WIN|LOSE|TIMEOUT died 자리 | 칸마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
@@ -11,6 +13,10 @@ var _go_next := false
 var _dmg := {}
 var _hp := -1
 var _last := ""
+var _film := ""
+var _frames := 0
+var _times := PackedStringArray()
+var _film_m: Node
 
 
 func _run() -> void:
@@ -19,10 +25,21 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.2]))
 	var picks := OS.get_environment("HH_AP_HERO").split("-", false)
+	if OS.get_environment("HH_HUNT_FILM") == "1":
+		var args := OS.get_cmdline_user_args()
+		_film = (args[0] if args.size() > 0 else "user://") + "/film"
+		DirAccess.make_dir_recursive_absolute(_film)
+		process_frame.connect(_grab)
+		seeds = seeds.slice(0, 1)
+		picks = picks.slice(0, 1) if not picks.is_empty() else PackedStringArray([HEROES[0]])
+		misses = misses.slice(0, 1)
 	for s in seeds:
 		for h in (Array(picks) if not picks.is_empty() else HEROES):
 			for ms in misses:
 				await _hunt("res://data/heroes/%s.tres" % h, int(s), float(ms))
+	if _film != "":
+		FileAccess.open(_film + "/times.txt", FileAccess.WRITE).store_string("\n".join(_times))
+		print("[hunt] film frames %d" % _frames)
 	print("[hunt] done")
 	FoeHunt.stop()
 	FoeHuntRun.reload = Callable()
@@ -45,6 +62,14 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 	FoeHunt.setup(hero, heroes, have, s)
 	FoeHunt.difficulty_id = StringName(plan().get("difficulty", "normal"))
 	SideMode.active = SideMode.HUNT
+	if _film != "":
+		FoeHunt.stage_index = int(OS.get_environment("HH_HUNT_AT"))
+		var g := FoeHunt.rung(FoeHunt.stage_index)
+		var want := OS.get_environment("HH_HUNT_BOSSES").split("-", false)  # 찍을 대장을 정한다 (전장 id, - 로 여럿)
+		if not want.is_empty():
+			g = {"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}
+			FoeHunt.rungs[FoeHunt.stage_index] = g
+		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)])
 	FoeHuntRun.reload = func() -> void:  # 장면 새로 열기 대신: 이 판을 닫고 다음 _one이 연다
 		_go_next = true
 		current_scene.state.boss_defeated()
@@ -100,6 +125,14 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _go_next:  # 이미 다음 전장으로 넘긴 뒤: 이 판으로 칸을 세지 않는다
 		return
 	_note_damage(bot.player)
+	if _film != "":
+		_film_m = m
+		bot.player.health.current = bot.player.health.max
+		var secs := float(OS.get_environment("HH_HUNT_FILM_SECS")) if OS.get_environment("HH_HUNT_FILM_SECS") != "" else 30.0
+		if m.state.elapsed > secs or _frames >= 999:
+			r["result"] = "FILM"
+			m.state.player_died()
+			return
 	var run := FoeHuntRun.of(m)
 	var n := FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage)
 	while _marks.size() < n:
@@ -107,3 +140,17 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if run and run.won_stage:  # 떠나는 중: 봇은 쉰다 (패는 _one이 고른다)
 		return
 	super(m, bot, zh, tally, tap, miss, r)
+
+
+## 촬영: 그리기 두 프레임마다 한 장 (세로 반 크기).
+func _grab() -> void:
+	if _film_m == null or not is_instance_valid(_film_m) or _film_m.state == null or not _film_m.state.is_playing() or _frames >= 999:
+		return
+	if Engine.get_process_frames() % 2 != 0:
+		return
+	var im := root.get_texture().get_image()
+	im.resize(360, 640, Image.INTERPOLATE_BILINEAR)
+	im.save_png("%s/f_%03d.png" % [_film, _frames])
+	_times.append("%d" % roundi(_film_m.state.elapsed * 1000.0))
+	_frames += 1
+

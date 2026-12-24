@@ -77,6 +77,9 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 			sp.max_alive = cap_of(d) + d.burst_extra - Enemy.ai_data().horde_extra_alive  # 무리는 상한을 burst_extra만큼만 잠깐 넘김
 			SurvivalEvents.run(sp, ev[0], sp.survival_scale.formation(form, ev[1], run))
 			sp.max_alive = keep
+		if q.elite_round != k and d.elites_at(k) > 0 and sp.elapsed - k * d.round_time >= d.elite_at:
+			q.elite_round = k
+			_elites(sp, run, k, view)
 		if run.breathing(sp.elapsed):
 			return
 		cap = maxi(ceili(cap * d.cap_scale(k)), 1)
@@ -114,8 +117,8 @@ static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 	sp.survival.at_round = k
 	var cur: Dictionary = run.round_at(k)
 	var nxt: Dictionary = run.round_at(k + 1)
-	sp.survival_load.hold(Array(cur["kinds"]) + [cur["formation"]])
-	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"]])
+	sp.survival_load.hold(Array(cur["kinds"]) + [cur["formation"], cur["elite"]])
+	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"], nxt["elite"]])
 	var table: Array[EnemyData] = []
 	var w := PackedFloat32Array()
 	var got: Array[EnemyData] = []
@@ -134,6 +137,16 @@ static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 
 
 ## 보이는 화면 (카메라가 없으면 영웅 둘레 세로 화면 한 장).
+## 이 바퀴의 정예: 화면 가장자리에서 예고 뒤에 (있는 정예 길 SpawnWaves.warn — 정예 배율·이름표·등장 연출 그대로), 수치는 바퀴 배율.
+static func _elites(sp: EnemySpawner, run: SurvivalRounds, k: int, view: Rect2) -> void:
+	var e := sp.survival_load.get_res(run.round_at(k)["elite"]) as EnemyData
+	if e == null:
+		return
+	var kit := sp.survival_scale.enemy(e, k, run)
+	for i in sp.survival_data.elites_at(k):
+		SpawnWaves.warn(sp, kit, spawn_point(sp, sp.survival, view, sp.survival_data), true, 0.4 * i)
+
+
 static func _view(sp: EnemySpawner, hero: Node2D) -> Rect2:
 	var v := CameraView.settled_rect(sp.get_viewport()) if sp.is_inside_tree() else Rect2()
 	return v if v.has_area() else Rect2(hero.global_position - Vector2(360, 640), Vector2(720, 1280))

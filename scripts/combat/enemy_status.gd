@@ -7,6 +7,8 @@ extends RefCounted
 
 ## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
 static func stun(e: Enemy, seconds: float) -> void:
+	if FoePairs.steady(e):  # 협공 외침부터 짝의 공격까지 (자료가 켰을 때만)
+		return
 	if BossFrenzyRoar.roaring(e):  # 광폭 외침 중엔 기절이 걸리지 않는다 (무적·채우기)
 		return
 	if BossBreak.immune(e):  # 우두머리: 묶임 면역 — 그 몫이 무력화 게이지를 깎는다 (무력화 동안만 걸림)

@@ -121,7 +121,7 @@ func test_warm_draws_all_three_shaders() -> void:
 	assert_bool(fx._strokes.visible).is_true()
 
 
-## 쌓임 소식은 사임당일 때만, STACK_EVERY틱에 한 번만 센다.
+## 쌓임 소식은 벌레 패 두 장인 사임당일 때만, STACK_EVERY틱에 한 번만 센다.
 func test_stack_news_needs_saimdang() -> void:
 	var was := CritterPile.on_stack
 	var heard := []
@@ -131,7 +131,9 @@ func test_stack_news_needs_saimdang() -> void:
 		var h := Health.new()
 		h.name = "Health"
 		p.add_child(h)
-		p.hero = load("res://data/heroes/%s.tres" % id)
+		p.hero = (load("res://data/heroes/%s.tres" % id) as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		if p.hero.kit.tap is CritterSkill:
+			(p.hero.kit.tap as CritterSkill).count += 2  # 벌레 패 두 장
 		add_child(p)
 		p.set_physics_process(false)
 		CritterPile._stack_at = -1000

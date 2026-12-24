@@ -110,6 +110,6 @@ body_contrast = 1.2
 color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.6
-fire_color = Color(1, 0.3, 0.75, 0.6)
+fire_color = Color(0.45, 0.7, 1, 0.6)
 sat_override = 1.4
 look_size = 128.0

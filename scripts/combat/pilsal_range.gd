@@ -149,7 +149,7 @@ static func tick(e: Enemy) -> void:
 			v.lock()
 		PilsalShapeFx.creep(e)
 		if Feedback.instance:
-			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
+			Feedback.instance.play_db(&"gugak_buk", 9.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
 		var word := PilsalCounterAnswer.lock_text(e)
 		if int(e.get_meta(COUNTED, 0)) >= 3:  # 굳는 때가 '일'과 겹친다: 셈을 지우지 않고 같이
 			word = "%s · %s" % [Loc.t("일"), Loc.t(word)]
@@ -196,7 +196,7 @@ static func _countdown(e: Enemy) -> void:
 		e.set_meta(COUNTED, n + 1)
 		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 110, 0.2)  # 위 띠 (영웅을 가리지 않게)
 		if Feedback.instance:
-			Feedback.instance.play(&"gugak_buk", 0.0, 0.9 + 0.1 * float(n))
+			Feedback.instance.play_db(&"gugak_buk", 9.0, 0.9 + 0.1 * float(n))
 
 
 ## 반드시 맞는 타가 칠 때 (BossPilsalAnswer.forced): 영웅이 범위 안이면 true. 범위가 없으면 늘 true.

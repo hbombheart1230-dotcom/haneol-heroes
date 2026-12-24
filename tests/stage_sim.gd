@@ -20,6 +20,8 @@ var obstacles: Obstacles
 var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
+## 손 봇 3판: 광폭 고리는 BotFloorSee가 맡는다 (여기서는 건너뜀). 기본 꺼짐 = 다른 시뮬은 그대로.
+var ring_by_bot: bool = false
 var hazards: StageHazards
 ## 장치마다 마지막으로 센 것 (장치 id → report). 구역을 넘으면 장치가 새로 깔려 앞 구역 것도 합에 남게.
 var _hz_reports := {}
@@ -296,6 +298,8 @@ func _dodge_hazard() -> bool:
 				if LanePlan.in_lane(r, ls.data.half_width + 30.0, player.global_position, player.body_radius):
 					player.set_move_input(LanePlan.push_dir(r.x, player.global_position))
 					return true
+			if ring_by_bot and lane is FrenzyRing:
+				continue
 			if lane.has_method(&"flee_dir"):  # 전장 사건·화약통: 예고 안이면 바깥으로 (BattleEvent·PowderKegs)
 				var fd: Vector2 = lane.call(&"flee_dir", player.global_position, player.body_radius)
 				if fd != Vector2.ZERO:

@@ -28,7 +28,7 @@ static func attach(e: Enemy) -> GiantFrame:
 	var fb := Feedback.instance
 	if d == null or GameTime.clock.is_valid() or fb == null or fb.camera == null:
 		return null
-	if not d.ids.has(e.data.id) and GiantForm.data_of(e) == null:
+	if (not d.ids.has(e.data.id) and GiantForm.data_of(e) == null) or FoeHunt.on():  # 적장 사냥은 큰 대장을 줄여 섞는다: 화면 넓히기 없음
 		return null
 	var old := fb.camera.get_node_or_null(NODE) as GiantFrame
 	if old:

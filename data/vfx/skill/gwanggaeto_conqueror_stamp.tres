@@ -19,6 +19,9 @@ decal_time = 0.9
 decal_fade_in = 0.03
 decal_spin = 0.0
 decal_layers = 1
+; 바로 선 한 장 (사용자 12-24, 전후를 보고 고름): 2단계부터 같은 도장이 돌아가며 겹쳐 글자가 안 읽혔다. 그림·색·크기는 그대로.
+growth_layers = false
+decal_upright = true
 ink_shadow = Color(0.06, 0.05, 0.04, 0.85)
 ink_shadow_width = 1.35
 ink_shadow_size = 1.05

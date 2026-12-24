@@ -15,6 +15,9 @@ const PURCHASED := PurchaseLedger.PURCHASED  # PurchaseState.PURCHASED
 const PENDING := PurchaseLedger.PENDING  # PurchaseState.PENDING
 const ALREADY_OWNED := 7  # BillingResponseCode.ITEM_ALREADY_OWNED
 
+const ANSWER_LOST: Array[int] = [2, 12, -1, -3]  # SERVICE_UNAVAILABLE · NETWORK_ERROR · SERVICE_DISCONNECTED · SERVICE_TIMEOUT
+const CANNOT_BUY: Array[int] = [3, 4, 5, -2]  # BILLING_UNAVAILABLE · ITEM_UNAVAILABLE · DEVELOPER_ERROR · FEATURE_NOT_SUPPORTED (Play 밖에서 깐 앱 등)
+
 var _client: Object
 var _product: String = ""
 var _inapp: int = 0
@@ -73,7 +76,8 @@ func _on_connected() -> void:
 
 func _on_connect_error(code: int, msg: String) -> void:
 	_connected = false
-	connect_failed.emit(Loc.t("연결 실패 %d %s") % [code, msg])
+	print("[HH billing] connect_error %d %s" % [code, msg])  # 까닭은 로그에만 (Play의 영어 글을 화면에 내지 않는다)
+	connect_failed.emit(PurchaseService.UNREACHED)
 
 
 func _on_disconnected() -> void:
@@ -81,9 +85,18 @@ func _on_disconnected() -> void:
 	connect_failed.emit("연결이 끊겼습니다")
 
 
+func reachable() -> bool:
+	return _connected
+
+
+func flying() -> int:
+	return ledger.in_flight
+
+
+## 구매 조회를 먼저: 산 기록은 상품(값) 조회의 답을 기다리지 않는다.
 func _query_all() -> void:
-	_client.call("query_product_details", PackedStringArray([_product]), _inapp)
 	restore()
+	_client.call("query_product_details", PackedStringArray([_product]), _inapp)
 
 
 ## 구매 조회. 연결이 끊겨 있으면 다시 연결한다 (연결되면 조회까지 한다). 여러 개가 날아도 된다 (PurchaseLedger가 가린다).
@@ -103,21 +116,30 @@ func buy() -> void:
 		if int(r["response_code"]) == ALREADY_OWNED:
 			restore()
 		else:
-			buy_failed.emit("구매를 시작하지 못했습니다")
+			buy_failed.emit(fail_text(int(r["response_code"]), "구매를 시작하지 못했습니다"))
+
+
+## 사기 실패를 쉬운 말로 (Play 응답 번호, 모르는 까닭이면 other).
+static func fail_text(code: int, other: String) -> String:
+	if ANSWER_LOST.has(code):
+		return PurchaseService.UNREACHED
+	if CANNOT_BUY.has(code):
+		return "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
+	return other
 
 
 ## 상품 조회 응답: 성공이어도 우리 상품 id가 목록에 있고 가격 글이 있어야 살 수 있다.
 func _on_details(r: Dictionary) -> void:
 	if int(r.get("response_code", -1)) != OK:
-		connect_failed.emit("상품 정보를 받지 못했습니다")
+		details_failed.emit("상품 정보를 받지 못했습니다")
 		return
 	var d := _detail_of(r.get("product_details", []), _product)
 	if d.is_empty():
-		connect_failed.emit("상품을 찾지 못했습니다")
+		details_failed.emit("상품을 찾지 못했습니다")
 		return
 	var price := _find_price(d)
 	if price == "":
-		connect_failed.emit("가격을 받지 못했습니다")
+		details_failed.emit("가격을 받지 못했습니다")
 		return
 	connected.emit(price)
 
@@ -155,7 +177,7 @@ func _on_query(r: Dictionary) -> void:
 	var res := ledger.on_query(r)
 	match res["kind"]:
 		"error":
-			buy_failed.emit("구매 정보를 확인하지 못했습니다")
+			query_failed.emit("구매 정보를 확인하지 못했습니다")
 		"stale":
 			restore()
 		_:
@@ -189,7 +211,7 @@ func _on_update(r: Dictionary) -> void:
 		"pending":
 			buy_failed.emit("결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요")
 		_:
-			buy_failed.emit("구매하지 못했습니다")
+			buy_failed.emit(fail_text(code, "구매하지 못했습니다"))
 
 
 ## 확인을 보내고, 답이 없거나 실패해도 정해 둔 간격으로 다시 한다 (확인될 때까지, PurchaseLedger.ACK_DELAYS).

@@ -21,7 +21,7 @@ static func shift(view: Rect2, body: Rect2, limit: float) -> Vector2:
 
 ## 돌던 카메라를 멈추고 쉬는 자리로.
 static func drop(cam: Camera2D) -> void:
-	var old: Variant = cam.get_meta(TWEEN, null)
+	var old: Variant = cam.get_meta(TWEEN) if cam.has_meta(TWEEN) else null  # 기본값 null이면 없을 때 오류를 찍는다
 	if old is Tween and (old as Tween).is_valid():
 		(old as Tween).kill()
 		cam.position = cam.get_meta(BASE, cam.position)

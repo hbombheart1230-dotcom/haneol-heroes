@@ -12,6 +12,7 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_sweep.tres" id="sweep_flow"]
 [ext_resource type="Resource" path="res://data/vfx/motion/push.tres" id="mo_push"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -252,6 +253,7 @@ motions = {
 
 [resource]
 script = ExtResource("1_set")
+sweep_flow = ExtResource("sweep_flow")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.86, 1.0, 1)
 element = &"blizzard"

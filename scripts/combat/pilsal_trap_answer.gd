@@ -234,7 +234,7 @@ func _land(p: Player) -> void:
 		_bite(p)
 		return
 	if hit:
-		p.apply_hit(maxi(roundi(p.health.max * d.leap_frac), 1), &"pilsal_leap")
+		p.apply_hit(maxi(roundi(p.health.max * d.leap_frac * BossFrame.level_mult(BossFrame.of(boss), mode())), 1), &"pilsal_leap")
 	armed = -1
 	tries += 1
 	_begin(Step.REST, d.rest)

@@ -95,6 +95,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtRes
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(18)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -105,6 +107,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtRes
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(12, 16)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -157,6 +161,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"wood"
 hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon"), ExtResource("h_teppo"), ExtResource("sp_setpiece")])
 id = &"hansan_1592"
 year_label = "1592년"

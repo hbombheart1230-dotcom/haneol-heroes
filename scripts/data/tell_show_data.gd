@@ -38,6 +38,18 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## 5 PULL 편경(줄), 6 THRUST 창.
 ## 새 예고 소리 7개 (2026-12-02 사용자 OK, build/plan/tell_sfx: 국악기 가공·직접 합성, 북잡이 박자·영웅 소리와 겹치지 않게).
 @export var kind_sfx: Dictionary = {0: &"tell_slam", 1: &"tell_shoot", 2: &"tell_shockwave", 3: &"tell_cone", 4: &"tell_charge", 5: &"tell_pull", 6: &"tell_thrust"}
+## 예고 소리의 급 (TellSound, 소리 점검 12-24): 정예·중장, 대장이 낼 때 더할 dB와 높낮이. 대장 큰 한 방은 떼 소리를 boss_focus_db만큼 boss_focus_time초 낮춘다.
+@export var elite_db: float = 9.0
+@export var elite_pitch: float = 0.92
+@export var boss_db: float = 13.0
+@export var boss_pitch: float = 0.82
+## 대장 원소 이름 (BossElementSet.element) → 예고음 위에 얇게 얹을 소리 자리. 묶음에 그 소리가 없으면 안 난다 (지금은 비어 있음).
+@export var element_tell: Dictionary = {&"iron": &"tell_iron", &"fire": &"tell_fire", &"powder": &"tell_fire", &"typhoon": &"tell_water",
+	&"ice": &"tell_water", &"moss": &"tell_water", &"wind": &"tell_wind", &"leaves": &"tell_wind", &"snow": &"tell_wind", &"blizzard": &"tell_wind"}
+@export var elite_strike_db: float = 3.0
+@export var boss_strike_db: float = 6.0
+@export var boss_focus_db: float = 7.0
+@export var boss_focus_time: float = 0.35
 ## ③ 맞기 직전 번쩍·떨림을 더 일찍(초)·세게(px) — 지금은 0.15초·3px.
 @export var flash_time: float = 0.32
 @export var shake_px: float = 5.5

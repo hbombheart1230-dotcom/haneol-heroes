@@ -32,6 +32,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var width: float = 100.0
 ## 줄 시작을 몸 뒤로 얼마나(px) 물리나. 음수 = 폭의 반 (지금까지). 폭이 길이보다 넓은 '가로로 쓰는 띠'(12-24)는 몸 뒤가 맞지 않게 작게.
 @export var band_back: float = -1.0
+## 비스듬한 띠 (29, 찌르기 꼴): 0이 아니면 띠가 몸 앞 band_ahead(px) 자리를 비스듬히 가로지른다. 0에 가까우면 가로, 90이면 겨눈 줄과 나란히 —
+## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
+@export var band_tilt_deg: float = 0.0
+@export var band_ahead: float = 110.0
 ## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
 @export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
@@ -93,6 +97,16 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
 ## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
 @export var follow_if_evaded: bool = false
+## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
+## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
+@export var fair_link: bool = false
+
+
+## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
+func keeps_opening() -> bool:
+	return fair_link and follow_up == null
+
+
 ## 켜면 이 공격이 맞았을 때만 이어치기를 한다 (피하거나 빗나가면 사슬 끝 — 와키 갈고리 당기기 → 갈고리 끝 베기, 12-14).
 ## 빗나간 뒤 때릴 틈은 miss_recovery로 따로 둔다.
 @export var follow_if_hit: bool = false
@@ -106,6 +120,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.
 @export var windup_sfx: StringName = &""
 @export var strike_sfx: StringName = &""
+## 쇠사슬·밧줄로 묶거나 낚는 공격: 걸릴 때·풀릴 때 쇠사슬 소리 (SoundSlots.BIND·UNBIND). 덩굴·혀·낫·갈고리 창은 끔 = 예전 둔탁한 소리.
+@export var bind_sound: bool = false
 ## 내려찍기(SLAM)를 하늘에서 떨어지는 쇳덩이 추로 보인다 (SlamWeight, 시험판 12 "보스 무게추"). 비면 예전처럼 원 + 낙관.
 @export var drop_weight: SlamWeightData
 ## 발사 순간 무기 끝에서 터지는 이펙트 (조총 불꽃·연기). 비우면 없음.
@@ -262,13 +278,23 @@ func back_px() -> float:
 
 ## 가로로 쓰는 띠인가 (찌르기 꼴, 폭 > 길이).
 func swept() -> bool:
-	return kind == Kind.THRUST and width > length
+	return kind == Kind.THRUST and (width > length or band_tilt_deg != 0.0)
+
+
+## 비스듬한 띠에서 칼이 가는 쪽 (단위 벡터).
+func tilt_dir(aim: Vector2) -> Vector2:
+	var t := deg_to_rad(band_tilt_deg)
+	return HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * cos(t) - aim.normalized() * sin(t)
 
 
 ## 띠의 긴 쪽 (그림용): [시작, 끝, 폭]. 보통 줄은 몸 → 끝, 가로 띠는 칼이 가는 쪽으로.
 func long_axis(origin: Vector2, aim: Vector2) -> Array:
 	if not swept():
 		return [origin, origin + aim * length, width]
+	if band_tilt_deg != 0.0:
+		var c := origin + aim * band_ahead
+		var reach := tilt_dir(aim) * length * 0.5
+		return [c - reach, c + reach, width]
 	var mid := origin + aim * (length - back_px()) * 0.5
 	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
 	return [mid - half, mid + half, length + back_px()]

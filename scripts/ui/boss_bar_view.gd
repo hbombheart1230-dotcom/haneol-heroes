@@ -14,6 +14,7 @@ var hud: Hud
 ## 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
 var chip: float = 1.0
 var _chip_wait: float = 0.0
+var _owner_id := 0  # 지금 띠의 주인: 바뀌면 자국은 새 주인의 값에서 시작
 var _pace := RedrawPace.new()
 
 
@@ -27,13 +28,21 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var b := hud.boss() if hud else null
 	_tick_chip(b, delta)
-	var key := [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
+	var many := BossBarRows.bosses(get_tree()) if b else ([] as Array[Enemy])
+	var key := BossBarRows.key(many) if many.size() > 1 else [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
 	if _pace.due(delta, key, hud != null and hud.animating()):
 		queue_redraw()
 
 
 func _tick_chip(b: Enemy, delta: float) -> void:
 	var pct := b.health.percent() if b else 1.0
+	var id := b.get_instance_id() if b else 0
+	if id != _owner_id:
+		if _owner_id != 0:
+			chip = pct
+			_chip_wait = CHIP_DELAY
+		_owner_id = id
+		queue_redraw()
 	if chip <= pct:
 		chip = pct
 		_chip_wait = CHIP_DELAY
@@ -47,5 +56,8 @@ func _draw() -> void:
 	if hud == null or hud.state == null:
 		return
 	var b := hud.boss()
-	if b:
+	var many := BossBarRows.bosses(get_tree()) if b else ([] as Array[Enemy])
+	if many.size() > 1:  # 대장 둘: 대장마다 얇은 줄 하나씩
+		BossBarRows.draw(self, many, hud.size.x, BossBarDrawer.TOP_FREE.x, hud.boss_bar_right)
+	elif b:
 		BossBarDrawer.draw(self, b, chip, hud.size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, hud.boss_bar_right)  # 단계 눈금·자국·전환 무적
