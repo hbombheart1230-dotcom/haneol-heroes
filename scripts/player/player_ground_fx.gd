@@ -47,6 +47,10 @@ func _ready() -> void:
 	var knock := HeroKnockFx.new()  # 날아감·뜸: 먹 자취·벽 먹 튐·착지 먼지·눕기 (HeroKnockData)
 	knock.player = player
 	add_child(knock)
+	var cue := DashEmptyCue.new()  # 내닫기 칸이 비어 튕긴 신호 (먼지·움찔·마른 소리, 실제 판에서만)
+	cue.player = player
+	cue.ground = self
+	add_child(cue)
 	var voice := HeroVoice.new()  # 영웅 기합 (HeroData.voice, 실제 판에서만)
 	voice.player = player
 	add_child(voice)
@@ -83,6 +87,11 @@ func _on_dash_ended() -> void:
 func _dust(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:
 	if v and player:
 		_burst(v, at + Vector2(0, player.body_radius * (step.foot_down if step else 0.8)), dir)
+
+
+## 영웅 발밑에서 dir 쪽으로 먼지 한 번 (DashEmptyCue: 칸이 비어 튕긴 때).
+func puff(v: SkillVfxData, dir: Vector2) -> void:
+	_dust(v, player.global_position, dir)
 
 
 ## 모으기 박힘 먼지 (ChargePlant): 멈춤 먼지를 걷던 쪽으로 + 무거운 발소리. 걷지 않았으면 제자리 먼지.
