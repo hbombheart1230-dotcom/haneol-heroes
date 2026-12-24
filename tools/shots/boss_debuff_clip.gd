@@ -87,6 +87,11 @@ func _run() -> void:
 			most = maxi(most, n)
 			sum += n
 		print("DCLIP 그리기 %s 평균 %.1f 최대 %d (%d칸)" % [hand, float(sum) / maxi(_draws.size(), 1), most, _draws.size()])
+		var tri := 0
+		for n in _prims:
+			tri += n
+		print("DCLIP 세모 %s 평균 %d 최대 %d 틀마다 %s" % [hand, tri / maxi(_prims.size(), 1), Array(_prims).max(), Array(_prims).slice(0, 140)])
+		_prims.clear()
 		_draws.clear()
 		print("DCLIP %s mode %d hand %s landed %d broken %d frames %d" % [a[1], mode, hand, int(e.get_meta(BossDebuff.LANDED, 0)) - landed, int(e.get_meta(BossDebuff.BROKEN, 0)) - broken, _n])
 	_times.close()
@@ -217,11 +222,13 @@ var _line := ""
 
 
 var _draws := PackedInt32Array()
+var _prims := PackedInt32Array()
 
 
 func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	_draws.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	_prims.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n])
 	_times.store_line("%d f" % roundi(_n * 1000.0 / 60.0))
 	_n += 1

@@ -7,7 +7,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float age = 0.0;
 uniform float life = 0.5;
 uniform float seed = 0.0;
-uniform float squash = 0.86;
+uniform float squash = 1.0;  // 맞는 원 그대로 (눌리면 원 아래쪽이 빈다)
 uniform vec4 hot_col : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 uniform vec4 core_col : source_color = vec4(1.0, 0.68, 0.26, 1.0);
 uniform vec4 body_col : source_color = vec4(0.89, 0.33, 0.10, 1.0);
@@ -20,9 +20,9 @@ varying flat vec4 c0;
 vec2 spot(float q, float k) {
 	float run = 1.0 - exp(-age * 15.0);
 	float back = clamp((age - 0.05) / (life * 0.9), 0.0, 1.0);
-	float far = mix(0.45, 0.97, c0.g);
+	float far = mix(0.55, 1.0, c0.g);
 	float d = mix(far * back * 0.82, far * run, q);
-	float h = c0.b * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run;
+	float h = c0.b * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run * (1.0 - 0.75 * max(sin(c0.r * TAU), 0.0));  // 앞쪽으로 뻗는 혀는 낮게 (솟으면 화면에서 짧아진다)
 	float sway = sin(q * 5.0 - age * 17.0 + c0.r * 40.0) * 0.045 * q * (0.4 + 2.0 * back);
 	vec2 dir = vec2(cos(c0.r * TAU), sin(c0.r * TAU));
 	vec2 p = dir * d * vec2(1.0, squash);
