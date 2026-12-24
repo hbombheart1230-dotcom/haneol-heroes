@@ -5,7 +5,8 @@ extends Node2D
 ## 새 그림 없음. 그리기 셋 (땅 그림자 · 획 · 먼지).
 
 const SNOW := Color(0.90, 0.95, 0.98, 0.85)
-const SHADE := Color(0.20, 0.28, 0.33, 0.35)
+## 바람 줄: [길에서 옆으로 비킨 px, 길이 몫, 굵기]. 한 덩이 흰 획은 칼로 읽혀서 가는 줄 여럿 (12-24).
+const WIND := [[-26.0, 0.70, 13.0], [-9.0, 1.0, 17.0], [8.0, 0.82, 12.0], [25.0, 0.58, 15.0]]
 const DUST := Color(0.90, 0.83, 0.72, 0.85)
 const KEEP := 15
 const FADE := 0.55
@@ -24,6 +25,9 @@ var _legs: LassoLegs
 var _held := false
 var _thrown_at := -1.0
 var _way := Vector2.LEFT
+var _feet: Live3DBonePoints
+var _rig: WeakRef
+var _sunk := 0.0
 var _t := 0.0
 var _flying := false
 var _landed := -1.0
@@ -61,10 +65,39 @@ static func drive(e: Enemy, rig: Node) -> bool:
 		return false
 	var since := v._t - v._thrown_at if v._thrown_at >= 0.0 else -1.0
 	if since > SWING + 0.18:
+		v._rise()
 		return false
 	rig.set_facing(FACE if since < 0.0 else v._way + Vector2(0, 0.3), e.get_physics_process_delta_time())
 	rig.play_body(POSE, false, RAISED if since < 0.0 else lerpf(RAISED, SWUNG, smoothstep(0.0, 1.0, minf(since / SWING, 1.0))), 0.0)
+	v._plant(rig)
 	return true
+
+
+## 이 동작은 뛰어오르며 치켜들어 몸이 땅에서 뜬다: 두 발 뼈가 선 높이에 오도록 그만큼 내린다.
+func _plant(rig: Live3DRig) -> void:
+	if _feet == null or _feet.rig != rig:
+		_feet = Live3DBonePoints.new(rig, PackedStringArray(["LeftFoot", "RightFoot"]))
+		_rig = weakref(rig)
+	if not _feet.ready() or _feet.ids[0] < 0 or _feet.ids[1] < 0:
+		return
+	var sk := _feet._skel
+	var to := rig.pivot.global_transform.affine_inverse() * sk.global_transform
+	var up := INF
+	for i in _feet.ids:
+		up = minf(up, (to * sk.get_bone_global_pose(i).origin).y - (to * sk.get_bone_global_rest(i).origin).y)
+	_sunk = lerpf(_sunk, maxf(up, 0.0), 0.5)
+	rig.set_fall(0.0, 0.0, -_sunk)
+
+
+func _rise() -> void:
+	var rig := _rig.get_ref() as Live3DRig if _rig else null
+	if rig and _sunk > 0.0 and rig._fall == Vector4(0.0, 0.0, -_sunk, 0.0):  # 그새 쓰러짐이 맡았으면 두고
+		rig.set_fall(0.0, 0.0)
+	_sunk = 0.0
+
+
+func _exit_tree() -> void:
+	_rise()
 
 
 func miss(_at_pos: Vector2) -> void:
@@ -126,7 +159,7 @@ func _process(delta: float) -> void:
 	_ground.queue_redraw()
 
 
-## 던져진 길: 영웅 쪽이 굵고 뒤로 가늘어지는 바람 획.
+## 던져진 길: 영웅 쪽이 굵고 뒤로 가늘어지는 바람 줄 넷 (같은 그림, 그리기 하나).
 func _draw() -> void:
 	if _trail.size() < 3:
 		return
@@ -134,8 +167,10 @@ func _draw() -> void:
 	var b := _trail[0]
 	if a.distance_to(b) < 30.0:
 		return
-	InkPaint.along(self, InkPaint.STROKE, a, b, 74.0, SHADE)
-	InkPaint.along(self, InkPaint.STROKE, a, b, 54.0, SNOW)
+	var side := (b - a).normalized().orthogonal()
+	for w: Array in WIND:
+		var from := a + side * float(w[0]) + (b - a) * 0.12
+		InkPaint.along(self, InkPaint.STREAK, from, from + (b - a) * float(w[1]), w[2], SNOW)
 
 
 ## 들린·날아가는 몸의 땅 그림자: 발과 떨어져 있어야 떠 있는 것이 보인다.
