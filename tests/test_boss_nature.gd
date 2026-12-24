@@ -235,6 +235,9 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * PawSwipeFx.DEGS[n]))
 			for out: float in [r * PawSwipeFx.OUT, r * PawSwipeFx.OUT - w]:
 				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
+	var far := PawSwipeFx.OUT - PawSwipeFx.BACK  # 가장 바깥 줄이 닿는 끝 (원 반지름의 몫)
+	assert_float(far).is_between(0.88, 1.0)
+	assert_float(far - PawSwipeFx.GAP * 2.0 - look.width_px / r).is_less(-0.4)  # 몸 쪽 줄은 원 가운데를 넘어 안쪽까지
 	assert_float(PawSwipeFx.head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
 
 

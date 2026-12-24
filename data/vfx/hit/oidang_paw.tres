@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1_stroke")
 body_tex = ExtResource("t_earth")
-width_px = 46.0
+width_px = 52.0
 tint = Color(1, 0.8, 0.54, 1)
 radius_k = 1.0
 fit_edge = true
