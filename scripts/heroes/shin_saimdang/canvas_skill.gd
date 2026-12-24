@@ -49,6 +49,9 @@ extends SkillDef
 @export_group("큰 변형 · 병풍")
 ## 피해 배율 (큰 변형으로 커진다).
 @export var damage_mult: float = 1.0
+@export_group("큰 변형 · 긴 가둠 (패 v4)")
+## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
+@export var hold_rim: int = 0
 
 
 ## 모은 만큼 화폭 반경·가두는 시간 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max).
@@ -81,6 +84,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
+	if hold_rim > 0:
+		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
@@ -128,7 +133,7 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(damage * damage_mult)
 	for en in trapped:
-		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push, 0.0)  # 밀침은 마지막 타에만
+		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push if hold_rim <= 0 else 0.0, 0.0)  # 밀침은 마지막 타에만
 		var out := en.global_position - center
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:

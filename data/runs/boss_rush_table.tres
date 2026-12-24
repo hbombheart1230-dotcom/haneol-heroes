@@ -1,7 +1,5 @@
 [gd_resource type="Resource" script_class="BossRushTable" format=3]
-
 [ext_resource type="Script" path="res://scripts/data/boss_rush_table.gd" id="1_rush"]
-
 [resource]
 script = ExtResource("1_rush")
 rows = {
@@ -18,7 +16,7 @@ rows = {
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_daze": 1,
+   "quake_heavy": 1,
    "trail_power": 1,
    "trail_wide": 2,
    "vitality": 3
@@ -35,9 +33,7 @@ rows = {
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_daze": 2,
-   "quake_finish": 2,
-   "quake_heavy": 1,
+   "quake_heavy": 3,
    "quake_wide": 1,
    "trail_power": 1,
    "vitality": 3
@@ -56,7 +52,7 @@ rows = {
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_daze": 1,
+   "quake_heavy": 1,
    "trail_power": 1,
    "trail_wide": 1,
    "vitality": 1
@@ -77,7 +73,7 @@ rows = {
    "major_shower": 1,
    "major_stopped": 1,
    "star_more": 1,
-   "sundial_dmg": 2,
+   "sundial_again": 2,
    "vitality": 2
   }
  },
@@ -95,7 +91,7 @@ rows = {
    "major_shower": 1,
    "major_stopped": 1,
    "star_more": 1,
-   "sundial_dmg": 3,
+   "sundial_again": 3,
    "sundial_long": 2,
    "vitality": 1
   }
@@ -113,7 +109,7 @@ rows = {
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 2,
-   "sundial_dmg": 2,
+   "sundial_again": 2,
    "sundial_long": 2
   }
  },
@@ -122,11 +118,9 @@ rows = {
   "seeds": 27,
   "stacks": {
    "brush": 2,
-   "canvas_dmg": 1,
-   "canvas_hold": 2,
+   "canvas_dmg": 3,
    "ink_dmg": 3,
-   "ink_heavy": 2,
-   "ink_long": 1,
+   "ink_long": 3,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
@@ -140,11 +134,9 @@ rows = {
   "stacks": {
    "brush": 2,
    "canvas_dmg": 3,
-   "canvas_hold": 2,
    "canvas_wide": 2,
    "ink_dmg": 3,
-   "ink_heavy": 1,
-   "ink_long": 2,
+   "ink_long": 3,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
@@ -157,12 +149,10 @@ rows = {
   "seeds": 25,
   "stacks": {
    "brush": 3,
-   "canvas_dmg": 2,
-   "canvas_hold": 2,
+   "canvas_dmg": 3,
    "canvas_wide": 1,
    "ink_dmg": 3,
-   "ink_heavy": 2,
-   "ink_long": 1,
+   "ink_long": 3,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,

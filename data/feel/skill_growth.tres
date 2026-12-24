@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_growth")
-stage_from = PackedInt32Array(0, 1, 3, 6, 7)
-card_gate = PackedInt32Array(0, 1, 3, 6, 7)
+stage_from = PackedInt32Array(0, 1, 3, 5, 7)
+card_gate = PackedInt32Array(0, 1, 3, 5, 7)
 max_stage_by_mode = PackedInt32Array(3, 4, 4)
 count_major_cards = true
 gated_stages = 0

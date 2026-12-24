@@ -14,7 +14,7 @@ func test_stage_thresholds() -> void:
 	assert_int(g.stage_of(1)).is_equal(1)
 	assert_int(g.stage_of(2)).is_equal(1)
 	assert_int(g.stage_of(3)).is_equal(2)
-	assert_int(g.stage_of(6)).is_equal(3)
+	assert_int(g.stage_of(5)).is_equal(3)
 	assert_int(g.stage_of(7)).is_equal(4)  # 패 v4: 문턱 1·3·6·7
 	assert_int(g.stage_of(20)).is_equal(4)
 	assert_float(g.size_at(0)).is_less(1.0)  # 기본은 작게

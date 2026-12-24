@@ -141,7 +141,7 @@ fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
-growth_size = PackedFloat32Array(0.88, 0.93, 1, 1.08, 1.1667)
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.08, 1.1667)
 fx_beats = ExtResource("jr_pado")
 counter_tags = PackedStringArray("line")
 growth = true
@@ -193,7 +193,7 @@ growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
-growth_size = PackedFloat32Array(0.88, 0.9, 0.94, 0.98, 1.03)
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.02, 1.03)
 fx_beats = ExtResource("jr_kalbaram")
 counter_tags = PackedStringArray("big")
 growth = true
@@ -231,7 +231,7 @@ final_pause_s = 0.115
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
-growth_size = PackedFloat32Array(0.88, 0.92, 0.96, 1, 1.038)
+growth_size = PackedFloat32Array(0.88, 1, 1, 1.02, 1.038)
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("cuts")
