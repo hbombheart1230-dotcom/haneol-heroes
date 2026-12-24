@@ -160,10 +160,11 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 func test_butterflies_spill_to_the_next_foe() -> void:
 	var rb := _build(SA, {&"major_butterflies": 1})
 	for i in 6:
-		_foe(Vector2(80 + 60 * i, 20 * (i % 2)), SOLDIER)
+		_foe(Vector2(70 + 130 * (i % 3), -80 + 160 * int(i / 3)), SOLDIER)
 	var s := rb.hero.kit.tap as CritterSkill
 	assert_int(s.spill).is_equal(2)
 	assert_int(s.extra_butterflies).is_equal(0)
 	var n := await _use(rb, &"tap", 5.0)
-	assert_int(n).is_equal(s.count * s.bites + s.count * s.spill * s.spill_bites)  # 둘 × 네 입 + 넷 × 세 입
+	assert_int(n).is_greater_equal(s.count * s.bites + s.count * s.spill * s.spill_bites)  # 둘 × 네 입 + 넷 × 세 입 (물기 둘레 튐은 그 위에)
+	assert_int(get_tree().get_nodes_in_group(CritterSkill.GROUP).size()).is_equal(0)  # 끝없이 번지지 않는다
 	assert_int(enemies.filter(func(e: Enemy) -> bool: return int(e.get_meta(&"n")) > 0).size()).is_greater_equal(4)  # 패 없이는 둘만 물린다

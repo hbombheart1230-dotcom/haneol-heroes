@@ -130,7 +130,7 @@ func test_repick_after_target_dies() -> void:
 	assert_object(c1.pick_target()).is_same(b)
 
 
-## 실제 부르기에서: '한 마리 더' 둘 + '화접도'(나비 셋) 패를 고른 사임당은 한 번 부를 때 다 나오고 (상한에 안 막힘),
+## 실제 부르기에서: '한 마리 더' 둘 + '화접도' 패를 고른 사임당은 한 번 부를 때 다 나오고 (상한에 안 막힘),
 ## 거듭 불러도 한꺼번에 남는 수는 상한까지.
 func test_cards_raise_the_cap_in_real_casts() -> void:
 	var b := RunBuild.new()
@@ -143,7 +143,7 @@ func test_cards_raise_the_cap_in_real_casts() -> void:
 					b.apply(u)
 	var d := b.hero.kit.tap as CritterSkill
 	var n := d.count + d.extra_butterflies
-	assert_int(n).is_equal(7)
+	assert_int(n).is_equal(4)  # 화접도는 부를 때가 아니라 둘째 입에 번진다 (12-25)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
