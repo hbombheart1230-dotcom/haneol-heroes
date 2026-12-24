@@ -27,5 +27,5 @@ life = 0.95
 fly = 0.5
 chip_rise = 0.8
 chip_size = 0.14
-peak = 1.45
-fill = 0.62
+peak = 1.6
+fill = 0.68
