@@ -27,4 +27,4 @@ dust_time = 0.6
 dust_rise = 0.14
 dust_alpha = 1.0
 cool = 0.0
-reach = 1.0
+reach = 1.08

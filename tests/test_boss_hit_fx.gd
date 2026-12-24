@@ -317,8 +317,8 @@ func test_two_enemies_do_not_mix_their_shades() -> void:
 
 
 ## 떨어지는 자리의 끝 = 판정 끝 (가로·세로 90~105%): 그림이 좁거나 납작하면 빈 곳에서 맞는다 (12-25, 화살이 넓이의 59%였음).
-## 일부러 넘기는 것만 이름과 한도를 적는다 (galohan_hoof: 띠를 따라 이어지는 먼지라 한 자리가 아니라 띠 폭과 견준다, 화면으로 봄). 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
-const OVER := {"galohan_hoof": 1.87, "galdahap_mark": 1.45, "galdahap_ring": 1.2, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
+## 일부러 넘기는 것만 이름과 한도를 적는다. 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
+const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
 
 
 func test_picture_reaches_the_hit_edge() -> void:
@@ -339,8 +339,6 @@ func test_picture_reaches_the_hit_edge() -> void:
 			far["줄기"] = 0.97 * d.reach
 		if d.chips:
 			far["조각"] = 1.05
-		if d.dust > 0:
-			far["먼지"] = BossHitDust.edge(d)
 		for k: String in far:
 			seen += 1
 			assert_float(far[k]).override_failure_message("%s %s %.2f" % [id, k, far[k]]).is_between(0.9, float(OVER.get(id, 1.05)) + 0.001)

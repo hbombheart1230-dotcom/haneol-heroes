@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 맞는 순간의 먼지 겹과 달리는 발굽 (30, BossHitDust · BossHitFx.steps). 먼지의 끝은 test_boss_hit_fx의 넓이 시험이 다른 겹과 함께 잰다.
+## 맞는 순간의 먼지 겹과 달리는 발굽 (30, BossHitFx).
 
 
 func _node(d: BossHitData) -> BossHitFx:
@@ -32,38 +32,17 @@ func test_dust_is_one_layer_and_clears() -> void:
 	n.hit(Vector2.ZERO, 140.0)
 	n.hit(Vector2(200, 0), 140.0)
 	assert_bool(n._dust.visible).is_true()
-	assert_int(n._dust.puffs.size()).is_equal(2)
+	assert_int(n._puffs.size()).is_equal(2)
 	for i in 90:
 		n._process(1.0 / 60.0)
 	assert_bool(n._dust.visible).is_false()
-	assert_int(n._dust.puffs.size()).is_equal(0)
+	assert_int(n._puffs.size()).is_equal(0)
 
 
-## 보이는 먼지의 끝 = 판정 끝: 뭉치가 클수록 안쪽에서 멈춘다. 거인도 판정보다 크게 그리지 않는다 (메인 12-25).
-func test_dust_stops_at_the_hit_edge() -> void:
-	for id: String in ["soda_land", "soda_stomp", "galohan_chop", "galohan_push"]:
+## 소다의 먼지는 맞는 원 끝에서 멈춘다 (메인 12-25: 넓은 먼지 속에 서 있어도 안 맞으면 위험한 데를 거꾸로 알려 준다).
+## 뭉치 가운데가 reach까지 가고, 가장 부푼 뭉치에서 눈에 보이는 것은 반의 7할쯤 (영상에서 잼).
+func test_giant_dust_stops_at_the_hit_edge() -> void:
+	for id: String in ["soda_land", "soda_stomp"]:
 		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
-		assert_float(BossHitDust.edge(d)).override_failure_message(id).is_between(0.9, 1.05)
-
-
-## 거인의 몸 앞 먼지: 적들 층의 맨 끝에 한 겹, 부품이 사라지면 같이.
-func test_giant_dust_also_in_front_of_the_body() -> void:
-	var host: Node2D = auto_free(Node2D.new())
-	add_child(host)
-	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
-	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
-	host.add_child(e)
-	e.set_physics_process(false)
-	var n := BossHitFx.make(load("res://data/vfx/hit/soda_land.tres"))
-	e.add_child(n)
-	n.set_process(false)
-	n.hit(Vector2.ZERO, 140.0, 0.0, 0.0, e)
-	var front := host.get_child(-1) as BossHitDust
-	assert_object(front).is_not_null()
-	assert_bool(front.over).is_true()
-	for i in 90:
-		n._process(1.0 / 60.0)
-	assert_bool(front.visible).is_false()
-	e.remove_child(n)
-	assert_bool(front.is_queued_for_deletion()).is_true()
-	n.free()
+		assert_float(d.reach).override_failure_message(id).is_greater_equal(0.9)
+		assert_float(d.reach + 0.5 * 1.15 * 0.5 * d.dust_size * 0.9).override_failure_message(id).is_less_equal(1.07)

@@ -72,16 +72,12 @@ extends Resource
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("밀려나는 먼지·연기")
-## 부드러운 먼지 뭉치 수 (0 = 없음): from에서 판정 끝까지 낮게 밀려나며 옅어진다 (끝을 넘지 않는다, BossHitDust.edge). 크기는 반지름의 몫.
+## 부드러운 먼지 뭉치 수 (0 = 없음): from에서 reach까지 낮게 밀려나며 옅어진다. 크기는 반지름의 몫.
 @export var dust: int = 0
 @export var dust_size: float = 0.5
-## 뭉치 가운데가 멈추는 자리 (0 = 부푼 끝이 판정 끝에 오게 셈). 길을 따라 이어지는 발굽만 1: 자리마다 끊으면 낱낱의 공으로 보인다.
-@export var dust_to: float = 0.0
 @export var dust_time: float = 0.6
 @export var dust_rise: float = 0.16
 @export var dust_alpha: float = 0.8
-## 거인: 제 몸이 맞는 원을 다 가리므로 앞쪽 반의 먼지는 몸 앞에도 (원을 넘기는 대신, 12-25).
-@export var dust_over: bool = false
 @export_group("길을 따라 잇달아 (돌진)")
 ## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
 ## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).
