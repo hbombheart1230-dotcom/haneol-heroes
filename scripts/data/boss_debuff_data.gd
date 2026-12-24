@@ -13,6 +13,8 @@ extends Resource
 enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 
 @export var kind: Kind = Kind.TETHER
+## 다른 대장과 같이 싸울 때는 쓰지 않는다 (적장 사냥의 대장 둘 칸: 모용희 눈보라 — 화면을 가리는 수는 둘의 예고를 못 읽게 한다, 메인 12-24).
+@export var alone_only: bool = false
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
 @export var seconds: PackedFloat32Array = PackedFloat32Array([0.9, 1.3, 1.5])
 ## 공격 띠 길이·폭 (px, 예고·판정·바닥이 함께). 비면 공격 자료 그대로.

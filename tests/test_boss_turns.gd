@@ -41,3 +41,21 @@ func test_second_boss_waits_while_the_first_is_in_its_pilsal() -> void:
 	a.health.kill()  # 필살 중인 대장이 쓰러지면 풀린다
 	assert_bool(BossTurns.pilsal_elsewhere(b)).is_false()
 	_drop()
+
+
+## 모용희 눈보라 (화면을 가리는 수)는 혼자일 때만: 다른 대장이 같이 있으면 그 수를 미루고 다른 수로 바꾼다.
+func test_whiteout_only_when_alone() -> void:
+	var gust: EnemyAttackData = load("res://data/enemies/frenzy_skill/murongxi.tres").attack
+	assert_bool(gust.debuff != null and gust.debuff.alone_only).is_true()
+	var a := _open(load("res://data/enemies/yodong_murongxi.tres"), false, false)
+	a.attack.data = gust
+	assert_bool(BossDebuff.defers(a)).override_failure_message("혼자면 그대로 쓴다").is_false()
+	assert_object(a.attack.data).is_same(gust)
+	var b := _second("res://data/enemies/silla_relief_chief.tres")
+	a.attack.data = gust
+	assert_bool(BossDebuff.defers(a)).override_failure_message("둘이면 눈보라 없음").is_true()
+	assert_object(a.attack.data.debuff).is_null()
+	b.health.kill()
+	a.attack.data = gust
+	assert_bool(BossDebuff.defers(a)).override_failure_message("다른 대장이 쓰러지면 다시 쓴다").is_false()
+	_drop()
