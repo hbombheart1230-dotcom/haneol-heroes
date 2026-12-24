@@ -42,7 +42,7 @@ func note(t: float, wave: String, applied: int) -> void:
 		return
 	if _wait.is_empty():
 		_flush.call_deferred()
-	_wait.append([snappedf(t, 0.1), wave, applied, MetaRef.valid(HeroRally.from) != null, _p.health.current, _p.health.max])
+	_wait.append([snappedf(t, 0.1), wave, applied, _p.hero != null and _p.hero.rally != null and MetaRef.valid(HeroRally.from) != null, _p.health.current, _p.health.max])
 
 
 func _flush() -> void:
@@ -50,11 +50,20 @@ func _flush() -> void:
 		_wait.clear()
 		return
 	var plum := _p.has_meta(PlumBlossomSkill.HEALED_AT) and absf(EnemyAttack.now_sec() - float(_p.get_meta(PlumBlossomSkill.HEALED_AT))) < 0.05
-	for w: Array in _wait:
+	for w: Array in _wait:  # 영웅이 친 순간(from이 섬)에 적을 잡아 경지가 오르면 그 회복이 '되찾기'로 적혔다 (12-24) — 되찾기가 없는 영웅은 위에서, 광개토는 경지 몫과 같은 양이면 여기서 가른다
+		if w[3] and _level() > _lv and w[2] == level_share(_p.health.max):
+			w[3] = false
 		rows.append(row(w, HitRecordHeal.source(w[3], _potion, plum, _level() > _lv)))
 	_lv = _level()
 	_potion = false
 	_wait.clear()
+
+
+## 경지 하나가 채우는 양 (RunLevels._heal과 같은 식).
+func level_share(top: int) -> int:
+	var pr: Variant = _main.get("progress") if is_instance_valid(_main) else null
+	var r: LevelRules = pr.rules() if pr else null
+	return maxi(roundi(top * r.level_heal), 1) if r else 0
 
 
 ## 기다리던 한 건 + 출처 → 내보낼 줄 (순수).

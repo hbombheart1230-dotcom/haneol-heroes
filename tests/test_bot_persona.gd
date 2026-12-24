@@ -96,7 +96,7 @@ func test_branch_hand_sticks_to_its_branch() -> void:
 
 
 func test_version() -> void:
-	assert_int(BotFloorSee.VER % 100).is_equal(12 if OS.get_environment("HH_BOT").begins_with("persona") else 11)
+	assert_int(BotFloorSee.VER % 100).is_equal(12 if OS.get_environment("HH_BOT").trim_prefix("v13").begins_with("persona") else 11)
 
 
 func test_heal_by_wave() -> void:

@@ -81,12 +81,16 @@ static func factors(i: int) -> Vector2:
 
 ## 순수: i번째 사람의 축 값 (0~1 분위를 주변분포로).
 static func axis(i: int, key: String) -> float:
-	var a: Array = AXES[key]
-	var f := factors(i)
+	return axis_of(i, key, AXES[key])
+
+
+## 같은 뽑기를 다른 표(BotHeal.AXES)에도. i < 0 (이름 붙은 손) = 인자 0·잡음 0 = 가운데 사람.
+static func axis_of(i: int, key: String, a: Array) -> float:
+	var f := factors(i) if i >= 0 else Vector2.ZERO
 	var lg := float(a[2])
 	var ls := float(a[3])
 	var e := 0.0
-	if i < 20:
+	if i >= 0 and i < 20:
 		var r := RandomNumberGenerator.new()
 		r.seed = hash(["persona", i, key])
 		e = probit(r.randf())

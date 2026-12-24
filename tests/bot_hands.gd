@@ -8,7 +8,10 @@ extends RefCounted
 ##   HH_BOT_ANSWER=always|after_fail|rare|never, HH_BOT_CARDS=first|damage|random, HH_BOT_PAD=1 (봇 주사위만 더 굴림 — 난수 분리 시험).
 ## 덮어쓴 칸은 [bot] 줄 parts의 over= 에 적힌다 (표 그대로인 판과 섞이지 않게).
 
-static var NAME: String = OS.get_environment("HH_BOT")
+## 봇 13 (12-24): HH_BOT=v13<손> (v13human, v13persona7) = 그 손 그대로 + 회복 챙기기(BotHeal)만 다름. RAW = 적은 이름, NAME = 손 이름.
+static var RAW: String = OS.get_environment("HH_BOT")
+static var V13: bool = RAW.begins_with("v13")
+static var NAME: String = RAW.trim_prefix("v13")
 static var ON: bool = NAME != "" and NAME != "plain"
 static var PAD: bool = OS.get_environment("HH_BOT_PAD") == "1"
 ## 4번을 대장에게도 (12-22 고침): 봇 aim을 대장으로 두어 SimCharge의 우두머리 규칙(칼끝 안이면 다 모음)이 돈다. HH_BOT_CHARGE_BOSS=0이면 예전(aim 없음 → 붙어 있으면 안 씀).
@@ -27,6 +30,9 @@ static func _load() -> Dictionary:
 		push_error("[bot] HH_BOT=%s: 손 표에 없는 이름 (human 값으로 돈다 — 이 판은 표에 쓰지 말 것)" % NAME)
 		OVER.append("UNKNOWN-HAND")
 	var p := BotProfile.of(NAME)
+	if V13:
+		for k: String in BotHeal.AXES:
+			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotHeal.AXES[k]), 0.001)
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -89,6 +95,8 @@ static func bind(bot: BossSim) -> bool:
 	BotFloorSee.reset()
 	BotFirstSight.reset()
 	BotPotion.reset()
+	BotHeal.reset()
+	BotHealLog.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()
@@ -103,11 +111,11 @@ static func parts() -> String:
 	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
 			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
-	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap"]:
+	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye"]:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % BotFloorSee.VER)
+	a.append("ver=%d" % (BotFloorSee.VER if not V13 else 13))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

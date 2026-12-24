@@ -349,6 +349,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
 			# 난간 자리가 걸을 곳 밖(경계 너머)일 수 있다 → 넘기 판정 거리(exit_reach)의 80% 안이면 내닫고, 3초 넘게 못 넘었으면 그냥 그쪽으로 내닫는다
 			# (첫 판: 160px 안까지 걸어가려다 경계에 막혀 600초 끊김 — 초충도 9판·경복궁 2판, 46819044602).
+			if BotHands.ON and BotHeal.between(bot, bot.player, EnemyAttack.now_sec()): return  # 봇 13: 넘기 전에 보이는 탕약부터
 			r["_await"] = float(r.get("_await", 0.0)) + dt
 			var p := bot.player.global_position
 			var ex: Vector2 = zh.plan.nearest_exit(p)

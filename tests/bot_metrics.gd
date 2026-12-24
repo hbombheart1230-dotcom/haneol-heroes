@@ -272,7 +272,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["pilsal_out"] = BotPilsalOut.c
 	d["vine"] = BotVineTrace.c
 	d["first_sight"] = BotFirstSight.c
-	d["potion"] = BotPotion.c
+	d["potion"] = BotHeal.c if BotHeal.on() else BotPotion.c
+	d["heal_log"] = BotHealLog.report()
 	d["mood"] = BotMood.stats()
 	d["thumb"] = BotThumb.c
 	d["relook"] = _relook
@@ -282,7 +283,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["counter_hold"] = BotCounterHold.c
 	d["by_attack"] = _att
 	d["seq"] = _seq
-	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]
+	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.RAW, BotHands.parts(), start, build, JSON.stringify(d)]
 
 
 ## 그 적이 놓은 표시(BossMark, 이미 터진 것 포함) 안인지.

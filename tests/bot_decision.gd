@@ -56,8 +56,13 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			BotFloorSee.moving = true
 	if act == "" and not hz and not p.is_dashing():
 		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
-	if act == "" and not hz and BotHands.b("dodge") and not BotAnswer.solving and not BotFloorSee.keep_out and BotPotion.tick(bot, p, now):
-		hz = true  # 탕약·항아리로 가는 중 (12-24)
+	var heal := false
+	if not hz and BotHands.b("dodge") and not BotAnswer.solving:  # 탕약·항아리로 가기: 봇 13은 BotHeal, 앞 봇은 BotPotion 그대로 (12-24)
+		heal = BotHeal.tick(bot, p, seen, boss, act, now) if BotHeal.on() else (act == "" and not BotFloorSee.keep_out and BotPotion.tick(bot, p, now))
+	BotHealLog.tick(bot, p, boss, act, hz, heal, now)
+	if heal:
+		act = ""
+		hz = true
 		BotFloorSee.moving = true
 	var target: Enemy = boss if boss else bot._nearest(list)
 	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
