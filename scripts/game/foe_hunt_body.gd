@@ -1,7 +1,7 @@
 class_name FoeHuntBody
 extends RefCounted
 ## 적장 사냥의 대장 차림 (사용자 12-24 "큰 대장들은 줄이고 필살 답은 없애고 싸움만", "태생이 거인형은 없어"): 대장 자료의 사본에
-## 값만 켜고 끈다 — 필살 (큰 박자) 끔, 거인 변신 끔, 고정 거대형 (물살·뱃전·박힌 동안만 맞음) 끔 + 걷기, 큰 몸은 사람 대장보다 조금 크게.
+## 값만 켜고 끈다 — 필살 (큰 박자) 끔, 세운 것의 막기 끔, 거인 변신 끔, 고정 거대형 (물살·뱃전·박힌 동안만 맞음) 끔 + 걷기, 큰 몸은 사람 대장보다 조금 크게.
 ## 본편의 자료는 안 건드린다. StageApply.boss_kit이 기술 뽑기·난이도판 뒤에 부른다.
 
 
@@ -13,6 +13,9 @@ static func fit(src: EnemyData, d: FoeHuntData) -> EnemyData:
 	out.boss_feel = feel
 	if not d.pilsal:
 		feel.big_beat = null
+	if not d.guard and feel.frame and feel.frame.guard_mult < 1.0:
+		feel.frame = feel.frame.duplicate() as BossFrameData
+		feel.frame.guard_mult = 1.0
 	feel.giant_form = null
 	if feel.fixed_giant:
 		feel.fixed_giant = null

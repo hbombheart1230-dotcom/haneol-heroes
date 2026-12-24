@@ -17,6 +17,7 @@ var _joined := false
 var _base := 0
 var _leaving := false
 var _waiting := false
+var _started := false
 ## 장면을 새로 여는 일 (시뮬·시험은 바꿔 끼운다).
 static var reload: Callable
 
@@ -72,6 +73,9 @@ func _join(host: Enemy) -> void:
 		var e := sp.spawn_at(sp.data_scaler.call(kit) if sp.data_scaler.is_valid() else kit, sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2))
 		if e:
 			BossStaging.attach(sp, e)
+			var banner := main.get_node_or_null("HUD/BossBanner") as BossBanner
+			if banner:
+				banner.join(e)  # 둘째 대장 이름도 등장 띠에 (메인 12-24)
 	var mids: Array = rung.get("mids", [])
 	for k in mids.size():
 		SpawnWaves.warn(sp, mids[k], sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2), true, d.join_gap * (k + 1))
@@ -123,6 +127,7 @@ func boss_down() -> void:
 	p.grant_invulnerability(3600.0)  # 떠날 때까지: 남은 졸개·탄에 쓰러지지 않게 (다음 전장은 새 영웅 노드)
 	RunLevels.heal_by(p, roundi(p.health.max * FoeHunt.data().heal), true)
 	main.major_pending = mini(main.major_pending + 1, 2)  # 칸을 깨면 큰 변형 하나 (중장 몫까지 한 칸에 둘까지)
+	main.progress.pending += maxi(FoeHunt.data().rung_cards, 0)  # 칸마다 더 고르기 (힘, 메인 12-24)
 	main.break_picks = main.levels.plan_break(true) + main.major_pending
 	_waiting = true
 	RunOffers.offer_after_beat(main)
@@ -130,6 +135,10 @@ func boss_down() -> void:
 
 func _process(_delta: float) -> void:
 	_one_text_at_a_time()
+	if not _started and main.state.is_playing() and not main.is_choosing():  # 첫 칸: 싸우기 전에 패 몇 장 (장면이 다 선 뒤)
+		_started = true
+		if FoeHunt.stage_index == 0:
+			RunOffers.offer_lesson(main, 0, FoeHunt.data().start_picks)
 	_watch()
 	if _waiting and not _leaving and not main.is_choosing():
 		_leave()

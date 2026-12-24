@@ -26,6 +26,11 @@ extends Resource
 ## 전장 차례마다 처치 경험치에 곱하는 값: 물결이 여섯에서 둘로 줄고 졸병이 없는 만큼 (모자라면 마지막 값). 졸병을 뺀 뒤 값은 어림 (재지 않음, 12-24).
 @export var xp_scale: PackedFloat32Array = PackedFloat32Array([6.0, 3.0, 1.8])  # 칸마다 (어림, 재지 않음 12-24: 칸 하나에 적장 한둘뿐)
 ## 숨 고르기의 패 고르기 (LevelRules와 같은 뜻): 숨 고르기가 여섯에서 둘로 줄어, 전장 규칙 그대로면 적립한 패를 거의 버린다.
+## 힘 (메인 12-24 "칸 사이에 패를 더", 체력은 안 깎는다): 첫 칸을 싸우기 전에 고르는 패 수 · 칸을 깰 때마다 더 주는 패 수. 어림값 (새 패가 들어오면 다시 잼).
+@export var start_picks: int = 4
+@export var rung_cards: int = 2
+## 세운 것 (와키자카 군기)이 대장을 막아 주나. 끔 = 필살이 없으니 군기의 뜻도 없다, 안 끝나는 싸움이 없게 (메인 12-24).
+@export var guard: bool = false
 @export var picks_per_break: int = 3
 @export var cards_per_break: int = 6
 @export var last_break_picks: int = 5

@@ -102,6 +102,8 @@ func test_hunt_bosses_are_small_walking_and_without_pilsal() -> void:
 		assert_bool(src.boss_feel.fixed_giant != null).override_failure_message(why + " 원본").is_equal(fixed)
 		assert_float(src.attack_area).is_equal(1.0)
 	assert_int(shrunk).is_greater_equal(3)  # 소다 · 오이당 · 구루시마
+	var waki := FoeHuntBody.fit(load("res://data/enemies/waegun_commander.tres"), d)
+	assert_float(BossFrame.guard_for(3, waki.boss_feel.frame)).is_equal(1.0)  # 군기가 막아 주지 않는다 (안 끝나는 싸움 없게)
 	var kuru := FoeHuntBody.fit(load("res://data/enemies/myeongnyang_kurushima.tres"), d)
 	assert_float(kuru.move_speed).is_equal(85.0)
 	assert_float(kuru.boss_feel.chase_speed).is_equal(170.0)  # 쫓아와야 싸움이 된다 (거인이 되기 전 값)
@@ -123,6 +125,18 @@ func test_attack_area_scales_pattern_lists() -> void:
 		assert_float(a.patterns[i].windup).is_equal(src.patterns[i].windup)
 		if src.patterns[i].follow_up:
 			assert_float(a.patterns[i].follow_up.length).is_equal_approx(src.patterns[i].follow_up.length * 0.5, 0.01)
+	var frog: EnemyData = load("res://data/enemies/cc_frog.tres")
+	var seen := 0
+	for src_a: EnemyAttackData in frog.patterns:  # 바닥 표식·장판도 같은 비로
+		var c := AttackArea.fit(src_a, 0.5, {})
+		if src_a.patch:
+			assert_float(c.patch.radius).is_equal_approx(src_a.patch.radius * 0.5, 0.01)
+			seen += 1
+		if src_a.marks:
+			assert_float(c.marks.radius).is_equal_approx(src_a.marks.radius * 0.5, 0.01)
+			assert_float(src_a.marks.radius).is_greater(c.marks.radius)  # 원본은 그대로
+			seen += 1
+	assert_int(seen).is_greater(0)
 	var first: EnemyAttackData = a.patterns[0]
 	a.set_patterns(src.patterns)
 	assert_object(a.patterns[0]).is_same(first)

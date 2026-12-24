@@ -99,6 +99,14 @@ func add_name(e: Enemy) -> void:
 		_names.append(e.data.display_name)
 
 
+## 같이 나온 대장 (적장 사냥의 둘째 대장): 떠 있는 띠·소개 카드에 이름을 나란히.
+func join(e: Enemy) -> void:
+	add_name(e)
+	if _card_on and card:
+		card.offer(e, true)
+	queue_redraw()
+
+
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).
 func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
 	defeated = true
