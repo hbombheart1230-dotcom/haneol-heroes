@@ -150,9 +150,25 @@ func _bare(hero: String, slot: StringName, stage: int, lead: bool) -> Array:
 	return _base[key]
 
 
-@warning_ignore("unused_parameter")
-func test_every_skill_card_changes_a_real_cast(hero: String, test_parameters := [["yi_sun_sin"], ["gwanggaeto"], ["sejong"], ["shin_saimdang"]]) -> void:
+func _check(hero: String) -> void:
 	var bad := await _dead(hero)
 	for line: String in bad:
 		print("[헛패] ", line)
 	assert_array(bad).override_failure_message("써도 아무것도 안 달라지는 패: %s" % [bad]).is_empty()
+
+
+## 영웅마다 하나씩 (시험 돌리는 도구가 test_parameters를 못 센다).
+func test_yi_sun_sin_cards_change_a_real_cast() -> void:
+	await _check("yi_sun_sin")
+
+
+func test_gwanggaeto_cards_change_a_real_cast() -> void:
+	await _check("gwanggaeto")
+
+
+func test_sejong_cards_change_a_real_cast() -> void:
+	await _check("sejong")
+
+
+func test_shin_saimdang_cards_change_a_real_cast() -> void:
+	await _check("shin_saimdang")
