@@ -21,6 +21,7 @@ draw_name = "칼 내려찍기"
 
 [sub_resource type="Resource" id="M_chop_f"]
 script = ExtResource("2_attack")
+resource_name = "hook_chop"
 kind = 0
 anim = &"attack"
 live_anim = &"l_chop"

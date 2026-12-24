@@ -69,3 +69,70 @@ func test_warmed_before_the_fight() -> void:
 	for c: Array in [["limanju", CRACK], ["murongxi", PULL]]:
 		var found := FxWarmup.collect([load("res://data/vfx/enemy/%s_fx.tres" % c[0])])
 		assert_bool((found["flow"] as Array).has((load(c[1]) as RoadFxData).shader())).is_true()
+
+
+## 옆 띠의 금은 돌진과 같은 쪽으로 달린다 (0.15초 늦게 터져 그때 대장은 저쪽 끝: 가까운 끝에서 그으면 거꾸로였다, 독립 검토 12-25).
+func test_side_cracks_run_with_the_charge() -> void:
+	for dir: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2(0.6, 0.8)]:
+		var l := BandMarkFx.road_line(Vector2(50, 60), dir, 460.0, 320.0)
+		assert_float((l["aim"] as Vector2).dot(dir)).is_equal_approx(1.0, 0.001)
+		assert_vector(l["a"]).is_equal_approx(Vector2(50, 60) - dir * 230.0, Vector2(0.1, 0.1))
+		assert_float(l["w"]).is_equal(320.0)
+
+
+func _puller(hit: bool) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 330)
+	e.target = p
+	e.attack.last_hit = hit
+	return e
+
+
+## 끌린 자국은 정말 맞아 끌릴 때만: 막음·무적이면 갈고리는 길 끝까지 갔다 되감기고, 버팀 중이면 걸려도 안 끌린다.
+func test_hook_drags_only_when_the_pull_lands() -> void:
+	var d := _far("yodong_murongxi")[1] as EnemyAttackData
+	assert_vector(RoadFx.grab(_puller(false), d, Vector2.ZERO, Vector2.DOWN)).is_equal(Vector2(d.length, d.length))
+	var e := _puller(true)
+	var got := RoadFx.grab(e, d, Vector2.ZERO, Vector2.DOWN)
+	assert_float(got.x).is_equal_approx(330.0, 0.1)
+	assert_float(got.y).is_between(100.0, d.pull_distance)
+	(e.target as Player).cc_guard.take(self, 0.5, 1.0)
+	assert_float(RoadFx.grab(e, d, Vector2.ZERO, Vector2.DOWN).y).is_equal(0.0)
+
+
+## 셈이 읽는 끌리는 초와 길 자료의 끌리는 초가 같다 (갈고리와 영웅이 함께 온다).
+func test_hook_and_hero_come_together() -> void:
+	assert_float((load(PULL) as RoadFxData).run).is_equal_approx((_far("yodong_murongxi")[1] as EnemyAttackData).pull_time, 0.001)
+
+
+## 치는 순간 정말 길이 놓이고 (부르는 쪽은 옛 그림을 안 그린다), 옆 띠가 터질 때도 붓 획 대신 길이 놓인다.
+func test_strike_and_side_bands_lay_a_road() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var roads := func() -> int: return fb.fx.get_children().filter(func(n: Node) -> bool: return n is RoadFx).size()
+	for id: String in ["four_garrisons_chief", "yodong_murongxi"]:
+		var got := _far(id)
+		var e := _puller(true)
+		e.attack.data = got[1]
+		e.attack.aim_dir = Vector2.DOWN
+		var had: int = roads.call()
+		assert_bool(BossElementFx.burst(e, got[1], got[0])).override_failure_message(id).is_true()
+		assert_int(roads.call()).is_equal(had + 1)
+	var before: int = roads.call()
+	assert_bool(BandMarkFx.fill(load("res://data/combat/lane_flanks.tres"), load("res://data/vfx/enemy/limanju_fx.tres"), null, Vector2.ZERO, Vector2.DOWN, 341.0)).is_true()
+	assert_int(roads.call()).is_equal(before + 1)
+	Feedback.instance = was

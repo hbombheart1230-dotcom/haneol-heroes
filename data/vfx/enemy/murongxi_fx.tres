@@ -143,5 +143,6 @@ hits = {
 "방패 성벽": ExtResource("hit_wall"),
 "방패 성벽+세우기": ExtResource("hit_plant"),
 "칼 휘두르기": ExtResource("hit_chop"),
-"hook_chop": ExtResource("hit_chop")
+"hook_chop": ExtResource("hit_chop"),
+"draw_chop": ExtResource("hit_chop")
 }

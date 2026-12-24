@@ -162,12 +162,24 @@ func test_straight_cone_keeps_its_ends() -> void:
 func test_murong_chops_burst_snow() -> void:
 	var chop := load("res://data/vfx/hit/murongxi_chop.tres")
 	var e := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
-	var seen := 0
+	var chops: Array[EnemyAttackData] = []  # 칼 휘두르기 둘째 · 멀리 서 있기 벌 갈고리의 끝 · 뽑힌 갈고리의 끝 · 뽑힌 내려찍기
 	for p: EnemyAttackData in e.patterns:
-		if p.follow_up and p.follow_up.kind == EnemyAttackData.Kind.SLAM and p.move_name in ["칼 휘두르기", "갈고리 당기기"]:
-			seen += 1
-			assert_object(BossHitFx.found(e.attack_fx, BossElementFx.move_id(p.follow_up))).is_same(chop)
-	assert_int(seen).is_greater_equal(1)
+		if p.move_name == "칼 휘두르기":
+			chops.append(p.follow_up)
+	for tr: EnemyTraitData in e.traits:
+		if tr.habit_far_attack:
+			chops.append(tr.habit_far_attack.follow_up)
+	var drawn: Resource = load("res://data/enemies/draw/murongxi_four_pool.tres")
+	for list: Variant in drawn.get_property_list().map(func(q: Dictionary) -> Variant: return drawn.get(q["name"])):
+		if list is Array:
+			for x: Variant in list:
+				if x is EnemyAttackData and (x as EnemyAttackData).kind == EnemyAttackData.Kind.PULL:
+					chops.append((x as EnemyAttackData).follow_up)
+				elif x is EnemyAttackData and (x as EnemyAttackData).resource_name == "draw_chop":
+					chops.append(x)
+	assert_int(chops.size()).is_equal(4)
+	for c in chops:
+		assert_object(BossHitFx.found(e.attack_fx, BossElementFx.move_id(c))).is_same(chop)
 	var spin: EnemyAttackData = e.patterns.filter(func(x: EnemyAttackData) -> bool: return x.move_name == "칼 휘두르기")[0]
 	assert_object(e.attack_fx.element_set().cut_for(BossElementFx.move_id(spin), spin)).is_not_null()
 

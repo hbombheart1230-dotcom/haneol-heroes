@@ -73,12 +73,14 @@ void fragment() {
 		float s = px.x / size_px.x;
 		float head = 1.05 * (1.0 - pow(1.0 - min(age / run, 1.0), 1.6));
 		float k = floor(px.x / CELL);
+		float dead = smoothstep(life * 0.5, life * 0.96, age - s * 0.1 + 0.05);  // 지나온 쪽부터 아문다
+		bool bare = dead >= 1.0 || px.x > head * size_px.x + CELL * 3.0;  // 아직 안 왔거나 다 아문 자리는 셈하지 않는다 (폰)
 		float y0 = node(k, sd, half_w);
 		float y1 = node(k + 1.0, sd, half_w);
 		float tilt = (y1 - y0) / CELL;
 		float w = 11.0 * (0.65 + 0.5 * h1(k * 3.1 + sd)) * clamp((head - s) * 9.0, 0.0, 1.0) * smoothstep(0.0, 0.03, 1.0 - s);
 		vec3 best = vein(abs(y - y0 - tilt * (px.x - k * CELL)) / sqrt(1.0 + tilt * tilt), w);
-		for (int q = 0; q < 4; q++) {
+		for (int q = 0; q < 4 && !bare; q++) {
 			float j = k - float(q);
 			if (j < 0.0 || j * CELL > head * size_px.x) {
 				continue;
@@ -99,7 +101,6 @@ void fragment() {
 			float bw = 6.5 * (1.0 - clamp(d / max(reach, 1.0), 0.0, 1.0)) + 0.8;
 			best = max(best, vein(abs(px.x - j * CELL - off) / sqrt(1.0 + now * now), bw) * step(d, reach) * step(1.0, reach));
 		}
-		float dead = smoothstep(life * 0.5, life * 0.96, age - s * 0.1 + 0.05);  // 지나온 쪽부터 아문다
 		vec3 c = mix(mix(ink.rgb, deep.rgb, best.y), hot.rgb, best.z);
 		float a = best.x * (1.0 - dead);
 		COLOR = vec4(c * a, a);

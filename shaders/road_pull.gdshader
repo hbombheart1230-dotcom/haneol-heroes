@@ -58,7 +58,7 @@ void fragment() {
 		COLOR = vec4(mix(core.rgb, hot.rgb, lit) * a, a);
 	} else {
 		float s = px.x / size_px.x;
-		float go = 1.0 - pow(1.0 - clamp(age / run, 0.0, 1.0), 2.0);
+		float go = clamp(age / run, 0.0, 1.0);  // 영웅은 고른 빠르기로 끌린다 (CcGuard.pull)
 		vec4 o = vec4(0.0);
 		// 끌린 자국: 걸린 자리에서 대장 쪽으로 파인 두 줄과 밀린 눈
 		float end = hook_x - go * drag_px;
