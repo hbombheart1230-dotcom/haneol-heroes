@@ -12,6 +12,8 @@ static var _best := INF
 static var _still := 0.0
 static var _wait := 0.0
 static var _grid: AStarGrid2D
+static var _found := false  ## 지난 틱에 길을 찾았나
+static var lost := 0  ## 길을 못 찾은 틱 수
 
 
 static func reset() -> void:
@@ -20,6 +22,8 @@ static func reset() -> void:
 	_still = 0.0
 	_wait = 0.0
 	_grid = null
+	_found = false
+	lost = 0
 
 
 ## dir = 난간 쪽, dist = 난간까지, reach = 넘기 거리. 매 틱.
@@ -44,13 +48,20 @@ static func steer(dir: Vector2, dist: float, reach: float, dt: float) -> Vector2
 		var arena := m.get_node_or_null("Arena") as Arena
 		_grid = grid_of(p.walk_area, func(q: Vector2) -> bool: return arena != null and arena.obstacles != null and arena.obstacles.blocks(q, p.body_radius))
 	turns += 1
-	var to := next_spot(_grid, p.global_position, p.global_position + dir * dist)
-	return dir if to == Vector2.INF else (to - p.global_position).normalized()
+	return _take(next_spot(_grid, p.global_position, p.global_position + dir * dist), p.global_position, dir)
+
+
+## 찾은 자리 쪽으로, 못 찾았으면(INF) 받은 방향 그대로 (walking이 거짓이 되어 다시 내닫는다).
+static func _take(to: Vector2, from: Vector2, dir: Vector2) -> Vector2:
+	_found = to != Vector2.INF
+	lost += 0 if _found else 1
+	return (to - from).normalized() if _found else dir
 
 
 ## 찾은 길로 걷는 중인가 (한 구역에서 60초까지): 내닫기는 길 모서리를 넘어 옆 구석으로 튀어 600초를 맴돌았다 (4군 지옥 씨앗 11, 내닫기 500번).
+## 길을 못 찾았으면 거짓: 곧장 미는 것뿐이라 예전처럼 내닫는다 (통합 검토 12-25: 60초 동안 안 내닫고 벽만 밀 수 있었다).
 static func walking() -> bool:
-	return _grid != null and turns < 3600
+	return _grid != null and _found and turns < 3600
 
 
 static func _player() -> Player:
@@ -135,5 +146,5 @@ static func _told(dir: Vector2, dist: float, reach: float, dt: float) -> void:
 	for c in m.get_children():
 		if c is ZoneHop:
 			zh = c
-	print("[bot-hop] %.0f초 영웅 %s 거리 %.0f/%.0f 쪽 %s 내닫는 중 %s 칸 %d 걷기 잠금 %s 묶임 %s 바닥 안 %s 넘을 뜻 %s 허락 %s 돌기 %d" % [_wait, p.global_position.round(), dist, reach, dir.snapped(Vector2(0.01, 0.01)),
-		p.is_dashing(), p.dash.charges, p.walk_locked, p.cc_guard.rooted(), WalkArea.contains(p.walk_area, p.global_position), zh._wants_hop if zh else "-", zh._hop_allowed(p) if zh else "-", turns])
+	print("[bot-hop] %.0f초 영웅 %s 거리 %.0f/%.0f 쪽 %s 내닫는 중 %s 칸 %d 걷기 잠금 %s 묶임 %s 바닥 안 %s 넘을 뜻 %s 허락 %s 돌기 %d 길 못 찾음 %d" % [_wait, p.global_position.round(), dist, reach, dir.snapped(Vector2(0.01, 0.01)),
+		p.is_dashing(), p.dash.charges, p.walk_locked, p.cc_guard.rooted(), WalkArea.contains(p.walk_area, p.global_position), zh._wants_hop if zh else "-", zh._hop_allowed(p) if zh else "-", turns, lost])
