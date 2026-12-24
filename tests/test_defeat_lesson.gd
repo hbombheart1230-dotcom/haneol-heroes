@@ -284,3 +284,17 @@ func test_result_buttons_set_and_clear_replay_start() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/game/run_end.gd")
 	assert_bool(src.contains("GameSettings.replay_start = true")).is_true()
 	assert_bool(src.contains("GameSettings.replay_start = false")).is_true()
+
+
+## 안내가 끝난 뒤 진 첫 판은 진 판으로 센다 (사용자 12-24: 죽고 다시 시작해도 패 물음이 안 뜸). 안내 도중이면 그대로 안 센다.
+func test_death_after_the_guide_finished_counts_as_a_loss() -> void:
+	assert_bool(RunEnd.guiding(null)).is_false()
+	var d := TutorialDirector.new(null)
+	assert_bool(RunEnd.guiding(d)).is_false()  # 시작 전
+	var data := TutorialData.new()
+	d.run = TutorialProgress.new(data)
+	assert_bool(RunEnd.guiding(d)).is_false()  # 단계 없음 = 끝남
+	data.steps.append(TutorialStep.new())
+	assert_bool(RunEnd.guiding(d)).is_true()  # 안내 도중
+	DefeatLesson.record(YI_K, false, RunEnd.guiding(null))
+	assert_int(DefeatLesson.streak(YI_K)).is_equal(1)
