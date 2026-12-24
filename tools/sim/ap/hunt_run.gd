@@ -7,6 +7,7 @@ extends "res://tools/sim/game_autopilot.gd"
 
 ## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
 const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
+var _kept: FoeHuntData  # 쥐고 있어야 바꾼 값이 남는다 (load는 아무도 안 쥐면 새로 읽는다)
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 var _marks: Array = []
@@ -34,6 +35,7 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.2]))
 	var picks := OS.get_environment("HH_AP_HERO").split("-", false)
+	_kept = FoeHunt.data()
 	for k: String in SETS:
 		if OS.get_environment(k) != "":
 			FoeHunt.data().set(SETS[k], float(OS.get_environment(k)))
