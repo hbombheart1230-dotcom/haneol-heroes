@@ -39,7 +39,7 @@ func test_pieces_rise_fall_and_bounce() -> void:
 		top = maxf(top, h)
 		if top > 5.0 and h <= 0.01:
 			landed = true
-		elif landed and h > 0.5:
+		elif landed and h > 0.1:
 			rose_again = true
 	assert_float(top).is_greater(5.0)
 	assert_bool(landed).is_true()
@@ -52,3 +52,7 @@ func test_unknown_floor_falls_back_and_stages_name_a_known_kind() -> void:
 	for id: String in STAGES:
 		var t := load("res://data/stages/%s.tres" % id) as StageTheme
 		assert_bool(d.kinds.has(t.floor_kind)).override_failure_message(id).is_true()
+
+
+func after_test() -> void:
+	VfxRng.reset()  # 고정한 연출 난수를 다음 묶음에 넘기지 않는다

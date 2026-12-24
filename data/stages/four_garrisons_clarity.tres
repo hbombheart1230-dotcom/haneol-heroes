@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_clarity")
-floor_kind = &"earth"
 ghost_scale = 0.6
 halo_scale = 0.4
 lift_add = -0.07
