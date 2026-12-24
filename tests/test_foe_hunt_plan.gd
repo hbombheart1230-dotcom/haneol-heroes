@@ -23,7 +23,7 @@ func test_every_stage_fights_on_the_common_field() -> void:
 	for k in FoeHuntPlan.MAP_KEYS:
 		assert_bool(k in field).override_failure_message(String(k)).is_true()
 	_each(func(st: StageTheme, i: int) -> void:
-		var h := FoeHuntPlan.stage(st, d, i)
+		var h := FoeHuntPlan.stage(st, {"host": st.id, "bosses": [st.id], "mids": []}, d, i)
 		var why := String(st.id)
 		assert_array(Array(h.walk_area)).override_failure_message(why).is_equal(Array(field.walk_area))
 		assert_object(h.floor_tile).override_failure_message(why).is_same(field.floor_tile)
@@ -40,16 +40,13 @@ func test_every_stage_fights_on_the_common_field() -> void:
 	assert_object(field.survival).is_not_null()  # 원본 벌판은 그대로
 
 
-## 바퀴가 돌수록 적장이 겹친다: 정예 무리에 하나씩, 중장 무리에 진짜 중장이 하나 더 (한도까지).
-func test_later_rounds_stack_more_commanders() -> void:
+## 같이 오는 다른 전장의 대장도 제 전장 대장과 같은 차림 (영웅 배율·기술 뽑기·난이도판·빠르기)을 입는 길이 하나다.
+func test_shapes_and_format() -> void:
 	var d := FoeHunt.data()
-	var st := _stage(&"hansan_1592")
-	var r0 := FoeHuntPlan.stage(st, d, 0, 3)
-	var r1 := FoeHuntPlan.stage(st, d, 3, 3)
-	var r9 := FoeHuntPlan.stage(st, d, 27, 3)
-	assert_int(r1.waves.waves[0].enemies.size()).is_equal(r0.waves.waves[0].first_count * d.groups + d.groups)
-	assert_int(r1.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + 1)
-	assert_int(r1.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + 1)
-	assert_int(r9.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + d.elite_more)
-	assert_int(r9.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + d.mid_more)
-	assert_int(st.waves.waves[2].elite_group.size()).is_equal(3)  # 원본은 그대로
+	assert_vector(Vector2(d.shape(0))).is_equal(Vector2(0, 1))
+	assert_vector(Vector2(d.shape(3))).is_equal(Vector2(1, 1))
+	assert_vector(Vector2(d.shape(99))).is_equal(Vector2(2, 1))
+	assert_float(d.xp_of(0)).is_greater(d.xp_of(2))  # 적장이 적은 앞 칸일수록 경험치를 더 쳐 준다
+	assert_bool(d.more_format.contains("%s") and d.more_format.contains("%d")).is_true()
+	for id in d.solo_bosses + d.giants:
+		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).override_failure_message(String(id)).is_true()
