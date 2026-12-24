@@ -7,6 +7,7 @@ extends RefCounted
 
 ## 평타 칼질 d가 닿았다: 줄에 flow가 있으면 판정 모양대로 그리고 true.
 static func strike(e: Enemy, d: EnemyAttackData) -> bool:
+	ChainLashFx.strike(e, d)
 	var f := Feedback.instance
 	var t := CommanderBasic.table()
 	var row := t.raw(e.data.id) if t and e.data else null

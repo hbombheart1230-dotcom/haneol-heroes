@@ -258,6 +258,7 @@ late_k = 0.6
 trim = SubResource("Trim")
 no_stroke = PackedStringArray("사슬 끝 베기")
 no_echo = PackedStringArray("사슬 끝 베기")
+lash_moves = PackedStringArray("사슬 끝 베기")
 late_moves = PackedStringArray("군기 꽂기", "쇠사슬 끌기")
 art_size_mul = {
 ExtResource("o_flag"): 1.3,
