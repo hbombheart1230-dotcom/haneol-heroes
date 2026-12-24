@@ -220,7 +220,7 @@ static func strike(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
-	CommanderBasicFx.strike(e, d)  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
+	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
 	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 여기까지. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
