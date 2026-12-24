@@ -270,3 +270,17 @@ func test_gw_quake_189_circle() -> void:
 	assert_int(_lost(back)).is_greater(0)
 	assert_int(_lost(side)).is_greater(0)
 	assert_int(_lost(out)).is_equal(0)
+
+
+## 게임 그대로 뛰어 내리찍어도 '여진' 큰 변형이 정말 한 번 더 친다 (12-24: LandRun이 여진 시계를 늘 0초씩 돌려 한 번도 안 왔다).
+func test_aftershock_comes_after_the_leap() -> void:
+	var q := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.tap.duplicate() as QuakeSkill
+	q.aftershock_delay = 0.5
+	var run := QuakeSkill.LandRun.new(q, ctx)
+	run.after = QuakeSkill.AftershockRun.new(q, ctx, Vector2.ZERO, Vector2.RIGHT)
+	for i in 20:
+		run.tick(1.0 / 60.0)
+	assert_bool(run.finished).is_false()
+	for i in 14:
+		run.tick(1.0 / 60.0)
+	assert_bool(run.finished).is_true()
