@@ -1,6 +1,4 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
-[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 [ext_resource type="Resource" path="res://data/enemies/intro/waegun_commander.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -28,6 +26,8 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="fx_waki"]
 [ext_resource type="Script" path="res://scripts/data/strike_commit_data.gd" id="sc_commit"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/waki.tres" id="fz_skill"]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 
 [sub_resource type="Resource" id="Commit_lunge"]
 script = ExtResource("sc_commit")
