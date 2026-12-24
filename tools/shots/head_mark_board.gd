@@ -20,10 +20,13 @@ func _run() -> void:
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var p := main.get_node("Player") as Player
 	p.grant_invulnerability(9999.0)
+	(p.get_node("AutoAttack") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	create_timer(240.0, true, false, true).timeout.connect(quit)  # 어디서 멈춰도 끝나게
 	var at := {"tsushima_pirate_chief": Vector2(150, -190), "waegun_commander": Vector2(-170, -120), "waegun_elite": Vector2(-150, 130), "waegun_soldier": Vector2(140, 150)}
 	var es: Array[Enemy] = []
 	for id: String in at:
 		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), p.global_position + at[id])
+		e.health.damageable = false
 		es.append(e)
 	for i in 30:
 		await process_frame
@@ -34,13 +37,14 @@ func _run() -> void:
 	for kind: String in KINDS:
 		for f in 60:
 			for e in es:
-				_mark(e, kind, rule)
+				if is_instance_valid(e):
+					_mark(e, kind, rule)
 			await process_frame
 			if f >= 24 and f % 6 == 0:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("%s/%s_%d.png" % [out, kind, (f - 24) / 6])
 		print("[marks] %s 그리기 %d" % [kind, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-		for e in es:
+		for e in es.filter(func(x: Variant) -> bool: return is_instance_valid(x)):
 			e.phase_invuln = 0.0
 			e.remove_meta(BranchRuleCut.N)
 			if HeadMark.of(e):
