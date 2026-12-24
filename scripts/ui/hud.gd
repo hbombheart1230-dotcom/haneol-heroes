@@ -42,6 +42,7 @@ var _wave_banner := WaveBanner.new()
 const STAGE_TITLE_TIME := 2.6
 ## 우두머리 체력 띠는 따로 그리는 층 (체력이 바뀔 때 Hud 전체를 다시 그리지 않게).
 var boss_bar: BossBarView
+var _bar_owner: Enemy
 
 
 ## Hud 그림을 다시 그리는 까닭별로 나눈 층 (HudLayer). 그리는 차례는 전과 같다: 영웅 묶음 → 내닫기·기술 단추 → 처치·시간 글 → 물결 줄·무대 이름·알림 띠 → 결과.
@@ -180,11 +181,12 @@ func _draw_wave_track(c: CanvasItem) -> void:
 		cx, _wave_flash, _wave_flash_at, _wave_clock)
 
 
-## 살아 있는 첫 우두머리 (없으면 null).
+## 위쪽 띠의 주인 (BossBarOwner: 대장, 없으면 겨눈 중장). 없으면 null.
 func boss() -> Enemy:
-	var bosses: Array = get_tree().get_nodes_in_group(Enemy.BOSS_GROUP) if is_inside_tree() else []
-	var b := bosses[0] as Enemy if not bosses.is_empty() else null
-	return b if b and is_instance_valid(b) and not b.health.is_dead() else null
+	var list: Array = get_tree().get_nodes_in_group(Enemy.BOSS_GROUP) if is_inside_tree() else []
+	_bar_owner = BossBarOwner.pick(list, BossBarOwner.struck_by(player), _bar_owner if is_instance_valid(_bar_owner) else null,
+		player.global_position if player else Vector2.ZERO)
+	return _bar_owner
 
 
 func _paint_badge(c: CanvasItem) -> void:

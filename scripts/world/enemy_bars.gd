@@ -1,11 +1,24 @@
 class_name EnemyBars
 extends Node2D
 ## 적 머리 위 체력 막대 (설정 "적 체력"). 다친 적만, 보스는 빼고 (보스는 HUD 위쪽 막대).
+## 중장은 다치기 전부터 저마다 길고 굵은 막대 (사용자 12-24 "중장 셋이 뭉뚱그려져 타게팅이 어렵네"): 여럿이면 겨눈 것만 밝은 금빛 테,
+## 나머지는 옅게. 이름표가 서로 겹치면 겨눈 것의 이름만 또렷하게 (EnemyNameTag가 읽는 DIM).
 ## 적 스크립트를 건드리지 않고 한 노드에서 모두 그린다.
 
 @export var width: float = 64.0
 
 const PAD := 3.0
+## 중장 막대: 정예 막대의 몇 배 (길이, 굵기).
+const MID := Vector2(1.8, 1.45)
+## 여럿일 때 겨누지 않은 중장: 막대·겹친 이름의 진하기.
+const FADED := 0.55
+const NAME_FADED := 0.3
+const RIM := Color(1.0, 0.86, 0.42)
+## 적에게 다는 표: 이름표 진하기 (없으면 1).
+const DIM := &"name_dim"
+
+var _aimed: Enemy
+var _mids: Array[Enemy] = []
 
 ## 겹(밑칠·바탕·찬 획)마다 그림 한 장이라 모아서 한 번씩: 막대마다 세 번이던 그리기 호출이 통틀어 세 번 (적이 많을 때 끊김).
 var _batch := InkBatch.new()
@@ -19,22 +32,51 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-## 그릴 막대들: [위치, 비율, 정예인지].
+## 그릴 막대들: [위치, 비율, 정예인지, 중장인지, 겨눈 중장인지].
 func bars() -> Array:
 	var out: Array = []
+	_mids.clear()
 	if not GameSettings.enemy_hp_bars or not is_inside_tree():
 		return out
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
 		if e == null or not is_instance_valid(e) or e.health == null or e.health.is_dead():
 			continue
-		if e.data and (e.data.is_boss or e.data.boss_feel or e.data.hide_hp_bar):  # 화면 위 띠가 있다 / 지형처럼 읽히는 것 (목책)
+		if e.data and (e.data.is_boss or e.data.hide_hp_bar):  # 화면 위 띠가 있다 / 지형처럼 읽히는 것 (목책)
 			continue
 		var r := float(e.health.current) / maxf(float(e.health.max), 1.0)
-		if r >= 1.0:
+		var mid := BossBarOwner.is_mid(e)
+		if mid and not EnemyLeap.is_hidden(e):
+			_mids.append(e)
+		if r >= 1.0 and not mid:
 			continue
-		out.append([e.global_position + Vector2(0, -e.body_radius * 3.2), r, e.data != null and e.data.is_elite])
+		if mid and EnemyLeap.is_hidden(e):
+			continue
+		out.append([e.global_position + Vector2(0, -e.body_radius * 3.2), r, e.data != null and e.data.is_elite, mid, e])
+	_aim()
+	for b: Array in out:
+		b[4] = is_same(b[4], _aimed)
 	return out
+
+
+## 겨눈 중장과, 이름표가 겹칠 때 누구의 이름을 옅게 할지.
+func _aim() -> void:
+	if _mids.is_empty():
+		_aimed = null
+		return
+	var p := MetaRef.valid(_mids[0].target) as Player
+	_aimed = BossBarOwner.mid(_mids, BossBarOwner.struck_by(p) if p else null, _aimed if is_instance_valid(_aimed) else null,
+		p.global_position if p else Vector2.ZERO)
+	for e in _mids:
+		var dim := 1.0
+		if e != _aimed:
+			for o in _mids:
+				if o != e and EnemyNameTag.rect(e).grow(6.0).intersects(EnemyNameTag.rect(o)):
+					dim = NAME_FADED
+					break
+		if float(e.get_meta(DIM, 1.0)) != dim:
+			e.set_meta(DIM, dim)
+			e.queue_redraw()
 
 
 func _draw() -> void:
@@ -43,23 +85,36 @@ func _draw() -> void:
 	if list.is_empty():
 		return
 	var rects: Array[Rect2] = []
+	var many := _mids.size() > 1
 	for b in list:
-		var w := width * (1.4 if b[2] else 1.0)
-		rects.append(Rect2(b[0] - Vector2(w * 0.5, 0), Vector2(w, st.enemy_bar_height)))
+		var w := width * (1.4 if b[2] else 1.0) * (MID.x if b[3] else 1.0)
+		rects.append(Rect2(b[0] - Vector2(w * 0.5, 0), Vector2(w, st.enemy_bar_height * (MID.y if b[3] else 1.0))))
 	# InkPaint.bar와 같은 크기·색·차례 (밑칠 → 바탕 → 찬 획)
 	if st.bar_under.a > 0.0:
 		for r in rects:
 			_add(r.grow_individual(PAD * InkPaint.UNDER_GROW, PAD * 1.6, PAD * InkPaint.UNDER_GROW, PAD * 1.6), st.bar_under)
 		_batch.flush(self, InkPaint.WASH_RECT)
-	for r in rects:
-		_add(r.grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), st.bar_back)
+	for i in rects.size():
+		var r := rects[i]
+		if many and list[i][4]:  # 겨눈 중장: 바탕 획 밖으로 도는 금빛 테 (같은 그림 묶음)
+			for k in 2:
+				_add(r.grow_individual(PAD * 4.0, PAD * 2.6, PAD * 4.0, PAD * 2.6), RIM)
+		_add(r.grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), Color(st.bar_back, st.bar_back.a * _fade(list[i], many)))
 	_batch.flush(self, InkPaint.BAR_BACK)
 	for i in rects.size():
 		var ratio := clampf(list[i][1], 0.0, 1.0)
 		if ratio > 0.0:
 			var r := rects[i]
-			_add(Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y)), st.elite_fill if list[i][2] else st.enemy_fill)
+			_add(Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y)), _faded(st.elite_fill if list[i][2] else st.enemy_fill, _fade(list[i], many)))
 	_batch.flush(self, InkPaint.BAR_FILL)
+
+
+static func _fade(b: Array, many: bool) -> float:
+	return FADED if many and b[3] and not b[4] else 1.0
+
+
+static func _faded(c: Color, a: float) -> Color:
+	return Color(c, c.a * a)
 
 
 func _add(r: Rect2, color: Color) -> void:
