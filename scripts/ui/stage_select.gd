@@ -357,13 +357,7 @@ func _draw() -> void:
 	var head_px := UiStyle.fit_px(UiStyle.TITLE_FONT, head, 60 if not expedition else 48, (minf(room, vp.x) - vp.x * 0.5) * 2.0 - 24.0, 30)  # 영어 제목이 옆 단추에 닿지 않게
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, head_px, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 44), minf(vp.x * 0.3, room - vp.x * 0.5))
-	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
-	var wait := HeroUnlock.waiting_line(others)  # 새로 열린 영웅을 아직 안 만났다 (12-24)
-	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
-		else low if not low.is_empty() \
-		else wait if wait != "" \
-		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다" if _some_locked() else ""
-	StageSelectRush.draw_hint(self, Vector2(0, top - HINT_UP), hint, room, vp.x, wait != "" and hint == wait)
+	StageSelectHead.draw_hint(self, Vector2(0, top - HINT_UP), room, vp.x)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
@@ -376,10 +370,6 @@ func _draw() -> void:
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
-
-
-func _some_locked() -> bool:
-	return range(slot_count()).any(func(i: int) -> bool: return state_of(i) == CampaignProgress.State.LOCKED)
 
 
 ## 아래 줄 왼쪽 단추 글: 영웅 고르기 화면으로 (원정 보기에서는 내 전장으로).

@@ -142,5 +142,8 @@ func test_stage_overlay_is_off_in_zones_that_turn_it_off() -> void:
 	for z in st.zones:
 		ZoneLook.apply(arena, z, st)
 		seen[z.title] = arena.edge.visible
-	assert_bool(seen["월대"]).is_false()
-	assert_int(seen.values().count(true)).is_equal(1)  # 무대 지도를 쓰는 마당만
+	assert_int(seen.values().count(true)).is_equal(0)
+	st = load("res://data/stages/manchuria_395.tres")  # 겹침이 있는 무대는 켜 둔 구역에서 보인다
+	arena.apply_theme(st)
+	ZoneLook.apply(arena, st.zones[0], st)
+	assert_bool(arena.edge.visible).is_true()

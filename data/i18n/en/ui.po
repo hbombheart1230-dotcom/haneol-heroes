@@ -1655,3 +1655,61 @@ msgstr "The purchase wasn't completed"
 
 msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
 msgstr "Can't buy right now. Check that this app came from Google Play"
+
+#: data/titles/titles.tres
+msgid "다음에 노릴 것: %s"
+msgstr "Next goal: %s"
+
+msgid "첫 새김"
+msgstr "First Carving"
+
+msgid "첫 승전"
+msgstr "First Victory"
+
+msgid "일어선 자"
+msgstr "One Who Rose"
+
+msgid "두 영웅의 손"
+msgstr "Hands of Two Heroes"
+
+msgid "세 번 넘어져도"
+msgstr "Fell Thrice, Still Won"
+
+msgid "단번에"
+msgstr "In One Go"
+
+msgid "털끝 하나"
+msgstr "Not a Hair"
+
+msgid "으뜸"
+msgstr "Foremost"
+
+msgid "한 번 더"
+msgstr "Once More"
+
+msgid "넷이 한 뜻"
+msgstr "Four, One Will"
+
+msgid "서슬 퍼런"
+msgstr "Keen Edge"
+
+msgid "한 영웅 열두 전장"
+msgstr "Twelve Fields, One Hero"
+
+msgid "지옥을 건넌 자"
+msgstr "Crosser of Hell"
+
+msgid "불길 속 한 걸음"
+msgstr "Step in the Flames"
+
+msgid "푸른 해류의 검"
+msgstr "Blade of the Blue Current"
+
+msgid "천둥의 정복자"
+msgstr "Conqueror of Thunder"
+
+msgid "천문의 지배자"
+msgstr "Master of the Heavens"
+
+msgid "수묵의 술사"
+msgstr "Ink Sorcerer"

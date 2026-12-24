@@ -19,7 +19,7 @@ static func ids() -> Array[String]:
 		out.append("tutorial_yi_sun_sin:%d" % i)
 	out.append_array(["tutorial_shin_saimdang:1", "tutorial_sejong:2", "coach", "lesson_1", "lesson_3", "rushask_sejong", "worn_yi_sun_sin",
 		"result_win", "result_carve", "result_carved", "result_look", "result_retreat", "result_lose", "result_endless_new", "result_endless",
-		"result_hunt_locked", "result_hunt", "result_rush"])
+		"result_hunt_locked", "result_hunt", "result_rush", "result_title", "result_title_rows", "result_lose_goal"])
 	var foes := intro_foes()
 	for i in [0, foes.size() / 2, foes.size() - 1]:
 		out.append("intro:" + foes[i])
@@ -218,8 +218,16 @@ static func _result(which: String, sv: Node) -> Control:
 		"retreat":
 			st.boss_retreated = true
 			hud.stage = load("res://data/stages/noryang_1598.tres")
-		"lose":
+		"title", "title_rows":
+			hud.run_record = {"title": "지옥을 건넌 자", "goal": "한 영웅 열두 전장", "level": 2, "t": 700.0, "f": 0, "x": 0, "nofall": true, "nohit": true, "new_best": true}
+			if which == "title_rows":
+				hud.unlock_line = HeroUnlock.call_line(State.hero("shin_saimdang"))
+				hud.look_line = Loc.t("%s의 기술 모습 %d단계 — %s") % [Loc.t(h.display_name), 3, Loc.t(LookTier.NAMES[3])]
+		"lose", "lose_goal":
 			st.result = GameState.Result.DEFEAT
+			hud.lesson_line = DefeatHint.lesson_line(3)
+			if which == "lose_goal":
+				hud.run_record = {"goal": "한 영웅 열두 전장"}
 		"endless_new", "endless":
 			var v := {"t": 1754.0, "k": 11140, "r": 12}
 			hud.side_result = {"mode": SideMode.ENDLESS, "values": v, "new": which == "endless_new", "best": {"t": 2402.0, "k": 21140, "r": 16}, "before": {}}
