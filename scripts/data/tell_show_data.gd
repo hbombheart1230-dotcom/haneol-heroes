@@ -56,16 +56,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
-## [안, 기본 끔 — 사용자가 전후를 보고 정함] ⑤ 가: 바닥도 점도 없는 찌르기·돌진·부채 베기는 번쩍이는 동안 무기 끝 (없으면 어깨)에서 칠 자리로 가늘고 긴 붓 선 하나가 뻗는다.
-@export var tip_stroke: bool = false
-## 닿는 거리의 이 몫까지, 뿌리 굵기 (px, 끝은 1px로 빠진다), 색 (번쩍과 같은 호박빛 — 빨강 아님).
-@export var tip_reach: float = 0.6
-@export var tip_width: float = 8.0
-@export var tip_color: Color = Color(1.0, 0.76, 0.32)
-## [안, 기본 끔] ⑥ 가: 치기 직전 빛을 흰빛 대신 호박빛으로 (맞은 번쩍과 갈림). 옷 색이 남게 60%만 물들이고 테두리를 밝힌다 (셰이더 strike_*).
-## 처음이 가장 세고 strike_settle까지 바로 가라앉는다.
-@export var strike_amber: bool = false
-@export var strike_settle: float = 0.4
+## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
+@export var strike_pop: float = 0.08
 
 static var _cached: TellShowData
 
@@ -75,22 +67,12 @@ static func get_default() -> TellShowData:
 		_cached = load(PATH) as TellShowData
 		if _cached == null:
 			_cached = TellShowData.new()
-		if OS.get_environment("HH_TIP") == "1":  # 짝 재기용
-			_cached.tip_stroke = true
-			_cached.strike_amber = true
 	return _cached
 
 
-## ⑥ 호박빛의 세기: 번쩍임이 시작된 순간 1 → 0.12초쯤에 strike_settle.
-func amber_at(left: float) -> float:
-	return lerpf(strike_settle, 1.0, exp(-(flash_time - left) / 0.05))
-
-
-## ⑤ 이 공격에 무기 끝 붓빛을 그리나 (바닥이 안 보이는 띠·부채만, 다치지 않는 몸짓은 빼고).
-func tip_on(a: EnemyAttack) -> bool:
-	return tip_stroke and no_floor(a.tell_level) and a.data.damage > 0 and not a.data.leap \
-		and a.data.kind in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.CONE] \
-		and not floor_visible(a, a.tell_level) and a.is_flashing(flash_time)
+## 번쩍임이 시작된 지 since초일 때 몸빛의 세기 (1 = 흰 번쩍만큼, 0 = 테만).
+func strike_body(since: float) -> float:
+	return clampf(1.0 - (since - strike_pop) / 0.05, 0.0, 1.0)
 
 
 func mode_for(level: int) -> Mode:
