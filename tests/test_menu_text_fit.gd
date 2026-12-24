@@ -19,11 +19,11 @@ func after_test() -> void:
 	get_tree().paused = false
 
 
-## 화면들을 모든 크기로 세워 문제를 모은다 (같은 문제는 한 줄로).
-func _problems(ids: Array[String], lang: String) -> Array:
+## 화면들을 모든 크기로 (sizes를 주면 그 크기만) 세워 문제를 모은다 (같은 문제는 한 줄로).
+func _problems(ids: Array[String], lang: String, sizes: Array = State.SIZES.keys()) -> Array:
 	Loc.apply(lang)
 	var bad := {}
-	for size_name: String in State.SIZES:
+	for size_name: String in sizes:
 		for id in ids:
 			var sv := SubViewport.new()
 			sv.size = State.SIZES[size_name]
@@ -66,13 +66,21 @@ func test_menus_english(timeout := 240000) -> void:
 
 
 func test_stories_both_languages(timeout := 240000) -> void:
-	assert_array(await _problems(_stories(), Loc.KO)).is_empty()
-	assert_array(await _problems(_stories(), Loc.EN)).is_empty()
+	assert_array(await _problems(_stories(), Loc.KO, ["phone"])).is_empty()  # 글 폭은 좁은 화면이 가장 빡빡하다
+	assert_array(await _problems(_stories(), Loc.EN, ["phone"])).is_empty()
 
 
 func test_play_screens_korean(timeout := 400000) -> void:
-	assert_array(await _problems(Play.all_ids(), Loc.KO)).is_empty()
+	assert_array(await _problems(Play.ids(), Loc.KO)).is_empty()
+	assert_array(await _problems(_rest(), Loc.KO, ["phone"])).is_empty()
 
 
 func test_play_screens_english(timeout := 400000) -> void:
-	assert_array(await _problems(Play.all_ids(), Loc.EN)).is_empty()
+	assert_array(await _problems(Play.ids(), Loc.EN)).is_empty()
+	assert_array(await _problems(_rest(), Loc.EN, ["phone"])).is_empty()
+
+
+## 대표가 아닌 나머지 (모든 패 쪽·영웅마다 모든 안내 단계·모든 등장 소개): 폰 크기만.
+func _rest() -> Array[String]:
+	var seen := Play.ids()
+	return Play.all_ids().filter(func(id: String) -> bool: return not seen.has(id))
