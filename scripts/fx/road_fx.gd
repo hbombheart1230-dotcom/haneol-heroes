@@ -67,6 +67,11 @@ static func play(r: RoadFxData, from: Vector2, to: Vector2, band_w: float, grab:
 	return n
 
 
+## 둥근 판 (RoadFxData.disc): 가운데 at, 반지름 radius.
+static func burst(r: RoadFxData, at: Vector2, radius: float) -> RoadFx:
+	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
+
+
 static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: Vector2 = Vector2.ZERO, held: bool = false) -> RoadFx:
 	var n := RoadFx.new()
 	n.data = r
@@ -84,6 +89,9 @@ static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: V
 	m.set_shader_parameter("up", Vector2.UP.rotated(-turn))  # 화면 위쪽 (조각이 서는 쪽)
 	for k: String in ["hot", "core", "body", "deep", "ink"]:
 		m.set_shader_parameter(k, r.palette.get(k))
+	if r.kind == RoadFxData.Kind.CRACK:
+		m.set_shader_parameter("disc", 1.0 if r.disc else 0.0)
+		m.set_shader_parameter("snap", r.snap)
 	if r.kind == RoadFxData.Kind.PULL:
 		m.set_shader_parameter("hook_x", grab.x)
 		m.set_shader_parameter("drag_px", grab.y)
@@ -159,7 +167,10 @@ func shards() -> Array[Dictionary]:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var x := length * (i + 0.5 + VfxRng.range_f(-0.3, 0.3)) / n
 		var tall := lerpf(data.shard_px.x, data.shard_px.y, VfxRng.f())
-		out.append({"at": Vector2(x, side * width * VfxRng.range_f(0.3, 0.42)), "h": tall, "lean": Vector2(0.25, side * 0.3) * tall * VfxRng.range_f(0.5, 1.0)})
+		var at := Vector2(x, side * width * VfxRng.range_f(0.3, 0.42))
+		if data.disc:  # 둥근 판: 둘레를 돌아가며
+			at = Vector2(length * 0.5, 0) + Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * width * VfxRng.range_f(0.24, 0.42)
+		out.append({"at": at, "h": tall, "lean": Vector2(0.25, side * 0.3) * tall * VfxRng.range_f(0.5, 1.0)})
 	return out
 
 

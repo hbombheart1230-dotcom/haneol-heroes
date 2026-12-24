@@ -204,3 +204,19 @@ func test_shards_follow_the_breaking_ice() -> void:
 func test_leap_trail_is_the_same_ice() -> void:
 	assert_object(LeapTrail.ROAD.shader()).is_same((load(CRACK) as RoadFxData).shader())
 	assert_float(LeapTrail.ROAD.shard_gap).is_equal(0.0)
+
+
+## 필살의 끝: 도약 길보다 확실히 크고, 한 박자 온전하다가 깨지고, 살 곳은 덮지 않는다 (좁아져서 끝이 가까울 때도).
+func test_finale_is_the_biggest_ice_and_leaves_the_way_out() -> void:
+	var r := LeapTrail.FINALE
+	assert_bool(r.disc).is_true()
+	assert_float(r.snap).is_between(0.12, 0.3)
+	assert_float(r.life).is_greater(r.snap + 0.5)
+	assert_float(160.0 * 1.1 * 2.0).is_greater(LeapTrail.WIDTH * 3.0)
+	for exit: float in [160.0, 70.0]:
+		for out in PilsalShape.outs(PilsalRange.Kind.RAYS, Vector2.DOWN, exit):  # 살 곳으로 나가는 길
+			assert_float(out.length()).is_greater(exit * 1.1)
+	var n: RoadFx = auto_free(RoadFx.make(r, 352.0, 352.0, 0.0))
+	assert_int(n.shards().size()).is_between(10, RoadFx.SHARD_MAX)
+	for s in n.shards():
+		assert_float((s["at"] as Vector2).distance_to(Vector2(176, 0))).is_less_equal(176.0)

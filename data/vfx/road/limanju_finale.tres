@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 이만주 필살의 끝 (30, 메인): 맞는 자리가 통째로 얼었다가 한 박자 뒤 한꺼번에 깨진다. 먼 돌진·도약과 같은 얼음판, 가장 크게.
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+disc = true
+snap = 0.2
+run = 0.05
+life = 1.15
+shard_gap = 20.0
+shard_px = Vector2(44, 92)

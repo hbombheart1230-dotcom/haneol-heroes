@@ -10,6 +10,8 @@ uniform float age = 0.0;
 uniform float run = 0.2;
 uniform float life = 0.62;
 uniform float seed = 0.0;
+uniform float disc = 0.0;  // 1 = 둥근 판 하나
+uniform float snap = 0.0;  // 이때까지는 금 없는 온전한 얼음, 그 뒤 한꺼번에 깨진다 (초)
 uniform vec2 up = vec2(0.0, -1.0);
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.95, 1.0, 1.0);
@@ -36,7 +38,7 @@ void vertex() {
 	tone = COLOR;
 	if (UV.x < -9.5) {
 		face = floor(-UV.x - 10.0 + 0.5) + 1.0;
-		float t = age - 0.02 - UV.y * run;             // 금이 이 자리를 지난 뒤
+		float t = age - 0.02 - snap - UV.y * run;             // 금이 이 자리를 지난 뒤
 		float stay = 0.12 + 0.05 * COLOR.g;
 		float grow = t <= 0.0 ? 0.0 : min(t / 0.05, 1.0) * (1.0 + 0.2 * sin(clamp((t - 0.05) / 0.09, 0.0, 1.0) * PI));
 		float b = max(t - stay, 0.0);                  // 부서진 뒤
@@ -62,7 +64,7 @@ void fragment() {
 		COLOR = vec4(c * a, a);
 	} else {
 		// 바닥이 조각난 얼음판이 된다: 판은 옅은 서리, 보이는 금은 판과 판 사이의 어두운 틈 (등뼈에 가지를 단 꼴은 나무뼈로 보였다, 메인 12-25).
-		bool spread = size_px.y > 150.0 && size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
+		bool spread = disc > 0.5 || size_px.y > 150.0 && size_px.y > size_px.x * 0.5;  // 넓은 띠: 가운데에서 깨져 퍼지는 판 하나
 		vec2 half_px = size_px * 0.5;
 		vec2 p = px + (vec2(texture(noise_tex, px / 210.0 + seed).r, texture(noise_tex, px.yx / 190.0 - seed).r) - 0.5) * 7.0;
 		vec2 u;
@@ -103,21 +105,29 @@ void fragment() {
 		float rb = h1(b.z * 7.13 + b.w * 3.71 + seed * 91.0);
 		vec2 out_a = abs(ca) / half_px;
 		vec2 out_b = abs(cb) / half_px;
-		float far = spread ? max(out_a.x, out_a.y) : out_a.y;
-		float far_b = spread ? max(out_b.x, out_b.y) : out_b.y;
+		float far = disc > 0.5 ? length(out_a) : (spread ? max(out_a.x, out_a.y) : out_a.y);
+		float far_b = disc > 0.5 ? length(out_b) : (spread ? max(out_b.x, out_b.y) : out_b.y);
 		float limit = spread ? 0.78 : 0.7;
 		bool on = far < limit + 0.2 * ra && out_a.x < 1.0;   // 가장자리는 판 모양대로 들쭉날쭉
 		bool next = far_b < limit + 0.2 * rb && out_b.x < 1.0;
+		// 띠의 긴 가장자리는 곧게 잘리지 않고 모난 이빨로 (띠 안쪽으로만)
+		float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
+		float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
+		float rim = disc > 0.5 ? half_px.y - length(px - vec2(half_px.x, 0.0)) : half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
+		on = on && rim > 0.0;
 		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
 		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
 		float keep = on && age > born ? 1.0 - melt : 0.0;
-		float fresh = 1.0 - smoothstep(0.0, 0.09, age - born);
+		float broken = snap > 0.0 ? smoothstep(snap, snap + 0.035, age) : 1.0;
+		float fresh = max(1.0 - smoothstep(0.0, 0.09, age - born), snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.02, snap + 0.13, age)) : 0.0);  // 생길 때, 깨질 때 번쩍
 		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
+		w *= broken * (disc > 0.5 ? 1.5 : 1.0);
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
 		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh, 0.0, 0.62);
-		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5);
+		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
+		lip = max(lip, (1.0 - smoothstep(0.6, 2.6, rim)) * 0.7);
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
 		float gap = (1.0 - smoothstep(w * 0.5 - 0.5, w * 0.5 + 0.6, edge)) * smoothstep(1.1, 2.0, w) * 0.95;
 		o = vec4(mix(ink.rgb, deep.rgb, 0.45) * gap, gap) + o * (1.0 - gap);

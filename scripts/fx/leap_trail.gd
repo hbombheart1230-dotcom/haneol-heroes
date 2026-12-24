@@ -3,6 +3,7 @@ extends RefCounted
 ## 이만주 도약이 지나온 길: 뛴 자리 → 내린 자리로 바닥이 얼음판이 되어 갈라진다 (12-23 얼음 붓 획 → 30: 푸른 불꽃으로 보여 먼 돌진과 같은 말로).
 
 const ROAD := preload("res://data/vfx/road/limanju_leap.tres")
+const FINALE := preload("res://data/vfx/road/limanju_finale.tres")  # 필살의 끝 (BossElementFx.burst)
 const WIDTH := 74.0
 
 

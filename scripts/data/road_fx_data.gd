@@ -13,6 +13,10 @@ const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), pr
 ## 길을 다 달리는 초, 온 수명 초.
 @export var run: float = 0.2
 @export var life: float = 0.62
+## 둥근 판 하나 (필살의 끝, RoadFx.burst): 길이 아니라 맞는 자리를 덮는다.
+@export var disc: bool = false
+## 이만큼(초)은 금 없는 온전한 얼음이다가 한꺼번에 깨진다 (0 = 생기며 깨짐).
+@export var snap: float = 0.0
 @export_group("양옆에서 솟았다 부서지는 조각")
 ## 조각 사이 px (0 = 없음), 높이 px (작은 것 ~ 큰 것).
 @export var shard_gap: float = 0.0
