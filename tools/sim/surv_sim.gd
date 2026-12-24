@@ -11,6 +11,11 @@ const AllCards := preload("res://tools/sim/all_cards.gd")
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	SurvivalSpawn.last = null
+	if st.survival and OS.get_environment("HH_SURV_CAPS") != "":  # 변형 재기: 상한 표 (_ 로 나눔) · 체력 오름
+		st.survival.early_cap = PackedFloat32Array(Array(OS.get_environment("HH_SURV_CAPS").split("_")).map(func(x: String) -> float: return float(x)))
+		st.survival.cap_holds = true
+	if st.survival and OS.get_environment("HH_SURV_HP") != "":
+		st.survival.hp_growth = float(OS.get_environment("HH_SURV_HP"))
 	var probe := SurvProbe.new()
 	probe.immortal = OS.get_environment("HH_SURV_IMMORTAL") == "1"
 	root.add_child(probe)

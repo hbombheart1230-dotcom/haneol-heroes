@@ -41,7 +41,7 @@ func _physics_process(_delta: float) -> void:
 	var q := SurvivalSpawn.last
 	var rk := q.at_round if q else 0
 	if rows.is_empty() or rows[-1][0] != rk:
-		rows.append([rk, m.state.elapsed, m.state.elapsed, 0, 0, 0, 0, 0, 0, {}, 0, 1])
+		rows.append([rk, m.state.elapsed, m.state.elapsed, 0, 0, 0, 0, 0, 0, {}, 0, 1, 0, 0, 0])
 	var row: Array = rows[-1]
 	row[2] = m.state.elapsed
 	row[3] += (q.killed - _kills) if q else 0
@@ -79,6 +79,9 @@ func _physics_process(_delta: float) -> void:
 	if ticks % 15 == 0:
 		seen.append(inside)
 		row[5] += inside
+		row[12] += list.size()
+		row[13] = maxi(row[13], int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+		row[14] = maxi(row[14], inside)
 		row[6] += 1
 		var el := 0
 		for e in list:
@@ -121,6 +124,6 @@ func round_lines(tag: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	for r: Array in rows:
 		var secs := maxf(r[2] - r[1], 0.001)
-		out.append("[vs-surv-round] %s round %d at %.0f secs %.0f kills %d per_min %.0f lost %d seen_avg %.1f idle %d%% kinds %d elites %d level %d" % [tag, r[0] + 1, r[1],
-			secs, r[3], 60.0 * r[3] / secs, r[4], float(r[5]) / maxi(r[6], 1), roundi(100.0 * r[7] / maxi(r[8], 1)), (r[9] as Dictionary).size(), r[10], r[11]])
+		out.append("[vs-surv-round] %s round %d at %.0f secs %.0f kills %d per_min %.0f lost %d seen_avg %.1f idle %d%% kinds %d elites %d level %d alive_avg %.1f seen_max %d draws_max %d" % [tag, r[0] + 1, r[1],
+			secs, r[3], 60.0 * r[3] / secs, r[4], float(r[5]) / maxi(r[6], 1), roundi(100.0 * r[7] / maxi(r[8], 1)), (r[9] as Dictionary).size(), r[10], r[11], float(r[12]) / maxi(r[6], 1), r[14], r[13]])
 	return out

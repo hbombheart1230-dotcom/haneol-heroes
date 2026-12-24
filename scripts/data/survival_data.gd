@@ -13,6 +13,8 @@ extends Resource
 @export var early_cap: PackedFloat32Array = PackedFloat32Array([0.7, 0.8, 0.9, 1.0])
 ## 무리 (메인 12-23): 졸병은 하나씩 사방에서가 아니라 한 무리씩 같은 쪽에서 붙어 나온다. 무리 크기 (이 사이에서 판 씨앗으로).
 ## 빈자리가 무리 크기만큼 나면 (죽으면 바로) 다음 무리가 다른 쪽에서. pack_max 0이면 끔 (예전처럼 하나씩).
+## 표가 끝난 뒤의 바퀴: 켜면 표의 마지막 값에 머문다 (1.0을 넘는 표 = 뒤로 갈수록 여럿, 메인 12-24 "초반엔 적게, 나중엔 다수로"). 끄면 1.0.
+@export var cap_holds: bool = false
 @export var pack_min: int = 3
 @export var pack_max: int = 5
 ## 무리 안 흩어짐: 무리 자리에서 이 거리(월드 px) 안.
@@ -85,7 +87,9 @@ func events_at(k: int) -> int:
 
 
 func cap_scale(k: int) -> float:
-	return early_cap[k] if k < early_cap.size() else 1.0
+	if k < early_cap.size():
+		return early_cap[k]
+	return early_cap[-1] if cap_holds and not early_cap.is_empty() else 1.0
 
 
 ## 판 시작에 미리 읽을 적: 없음 (바퀴마다 SurvivalLoad가 이번·다음 바퀴 것만 뒤에서 읽는다).
