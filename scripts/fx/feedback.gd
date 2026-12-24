@@ -81,6 +81,7 @@ func _ready() -> void:
 			play(&"evade")
 			ParryFx.on_evade(self, parry))
 	if skill_caster:
+		skill_caster.skill_started.connect(_on_skill_started)
 		skill_caster.skill_cast.connect(_on_skill_cast)
 
 
@@ -180,21 +181,30 @@ func music_playing() -> bool:
 	return _music != null and is_instance_valid(_music) and (_music.playing or _music.stream != null)
 
 
+## 시전 소리는 누른 틀에 (12-24 타격감 조사): 예전엔 skill_cast(기술이 끝날 때)에 붙어 뇌진격·유성·화폭·성좌진·파도격·벽력돌파가
+## 누르고 0.1~0.8초 조용했다. 기술마다 정한 소리(세종·사임당 = 마법), 없으면 반격·칼.
+func _on_skill_started(slot: SkillCaster.Slot, _d: SkillDef) -> void:
+	var def := skill_caster.def_of(slot)
+	if def and def.sfx != &"":
+		play(def.sfx, 0.0)
+	else:
+		play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
+
+
+## 기술이 끝난 때 (한 번에 치는 기술은 누른 틀과 같음): 시전 흔들림·결정타 국악·반격 연출. 소리는 맞는 소리만 남긴다.
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		ParryFx.on_counter(self, parry)
 	var def := skill_caster.def_of(slot) if skill_caster else null
 	ImpactFx.skill_accent(self, slot, hits, skill_caster.last_charge if skill_caster else 0.0)
 	if slot == SkillCaster.Slot.COUNTER and hits > 0: HapticPlayer.cue(self, &"counter")  # 반격 성공
-	if def and def.sfx != &"":  # 기술마다 정한 소리 (세종·사임당 = 마법)
-		play(def.sfx, 0.0)
+	if def and def.sfx != &"":  # 기술마다 정한 소리가 있는 영웅 (세종·사임당)
 		if def.shake_once <= 0.0:
 			add_trauma(skill_trauma_for(slot, hits))
 		return
 	var bite := skill_caster.finisher_bite if skill_caster and slot == SkillCaster.Slot.TAP else null
 	if def == null or def.shake_once <= 0.0:
 		add_trauma(bite.finisher_cast_trauma if bite else skill_trauma_for(slot, hits))  # 칼 박힘 마무리는 닿을 때 크게
-	play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
 
 
 ## 기술 시전 흔들림 (CombatFeelData): 반격은 크게, 맞혔으면 보통, 헛치면 작게.

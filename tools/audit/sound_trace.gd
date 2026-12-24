@@ -68,4 +68,5 @@ func _hook() -> void:
 		fb.player.evaded.connect(func() -> void: _ev("evade"))
 		fb.player.hurt.connect(func(a: int) -> void: _ev("hurt %d" % a))
 	if fb.skill_caster:
+		fb.skill_caster.skill_started.connect(func(slot: int, d: SkillDef) -> void: _ev("press slot=%d %s" % [slot, d.display_name]))
 		fb.skill_caster.skill_cast.connect(func(slot: int, hits: int) -> void: _ev("cast slot=%d hits=%d" % [slot, hits]))

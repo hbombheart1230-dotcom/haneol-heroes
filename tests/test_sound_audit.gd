@@ -178,3 +178,24 @@ func test_moments_are_wired() -> void:
 			["fx/death_beat", "hero_down"], ["ui/ally_call_button", "ally_call"], ["ui/ally_call_button", "ally_ready"],
 			["ui/home_summon_button", "ally_ready"], ["combat/boss_break", "groggy"], ["combat/boss_frenzy_roar", "frenzy"]]:
 		assert_bool(FileAccess.get_file_as_string("res://scripts/%s.gd" % w[0]).contains("BigMoment.fire(&\"%s\")" % w[1])).override_failure_message(str(w)).is_true()
+
+
+## 시전 소리는 누른 틀(skill_started)에 한 번, 끝난 때(skill_cast)엔 흔들림만 (12-24: 여섯 기술이 누르고 0.1~0.8초 조용했다).
+func test_cast_sound_comes_with_the_press_and_shake_stays_at_the_end() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var c: SkillCaster = auto_free(SkillCaster.new())
+		c.kit = (load("res://data/heroes/%s.tres" % id) as HeroData).kit
+		fb.skill_caster = c
+		for slot: SkillCaster.Slot in [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.COUNTER, SkillCaster.Slot.CHARGE]:
+			var d := c.def_of(slot)
+			var want := d.sfx if d.sfx != &"" else (&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash")
+			heard = []
+			fb.trauma = 0.0
+			fb._on_skill_started(slot, d)
+			assert_array(_names()).override_failure_message("%s %d" % [id, slot]).is_equal([want])
+			assert_float(fb.trauma).is_equal(0.0)
+			heard = []
+			fb._on_skill_cast(slot, 0)
+			assert_array(_names()).override_failure_message("%s %d" % [id, slot]).not_contains([want])
+			assert_bool(fb.trauma > 0.0 or d.shake_once > 0.0).override_failure_message("%s %d" % [id, slot]).is_true()
+	fb.skill_caster = null
