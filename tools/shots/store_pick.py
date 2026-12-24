@@ -22,6 +22,7 @@ import os
 from PIL import Image, ImageDraw
 
 BAND = 0.15
+CARD_LIGHT = 60
 OUT = (1080, 1920)
 LIKE_CROP = 0.6  # 이보다 더 다가가면 누가 어디서 싸우는지 안 보인다
 MIN_CROP = 0.5  # 2160x3840에서 1080x1920까지만
@@ -81,6 +82,16 @@ def picture(d, kind, i):
     return os.path.join(d, kind, ("s" if kind == "big" else "t") + "_%04d.jpg" % i)
 
 
+def card_light(d, i):
+    """패 자리(가운데 가로 띠)의 밝기 0~255."""
+    p = picture(d, "small", i)
+    if not os.path.exists(p):
+        return -1.0
+    im = Image.open(p).convert("L")
+    im = im.crop((int(im.width * 0.03), int(im.height * 0.28), int(im.width * 0.97), int(im.height * 0.72)))
+    return sum(k * n for k, n in enumerate(im.histogram())) / (im.width * im.height)
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("dir"), a.add_argument("scene", choices=["dodge_cut", "giant", "cards", "duo", "horde"])
@@ -94,9 +105,14 @@ def main():
         assert im.width >= OUT[0] / MIN_CROP, "2160x3840으로 찍은 칸만 자른다 (지금 %d)" % im.width
         im.crop(box(o.scene, r, *im.size)).resize(OUT, Image.LANCZOS).save(o.crop[1], quality=95, subsampling=0)
         return
-    got = []
+    got, dark = [], []
     for k, r in enumerate(rs):
         s = score(o.scene, r, rs[max(k - 3, 0)])
+        if o.scene == "cards":
+            light = card_light(o.dir, int(r["i"]))
+            if light < CARD_LIGHT:
+                dark.append(light)
+                s = None
         if s is not None:
             got.append((s, r))
     got.sort(key=lambda x: -x[0])
@@ -107,6 +123,8 @@ def main():
         if len(best) == o.n:
             break
     print("%d칸 가운데 맞는 것 %d" % (len(rs), len(got)))
+    if dark and max(dark) >= 0:
+        print("어두워서 뺀 칸 %d (가장 밝은 것도 %.0f, 바라는 밝기 %d)" % (sum(v >= 0 for v in dark), max(dark), CARD_LIGHT))
     if not best:
         return
     W = Image.new("RGB", (6 * 274, -(-len(best) // 6) * 486))
