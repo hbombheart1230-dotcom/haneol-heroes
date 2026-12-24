@@ -219,7 +219,7 @@ func test_step_count_and_flow() -> void:
 	GameSettings.stage_id = &"hansan_1592"  # 장면을 새로 열면 저장된 전장이 되돌아온다: 그래도 둘째 칸의 주인 전장
 	assert_str(String(RunPick.run_stage_id(null_main()))).is_equal(String(FoeHunt.rung(1)["host"]))
 	assert_int(FoeHunt.steps_won(null, false)).is_equal(1)
-	assert_str(FoeHunt.step_name(0)).is_equal("%s · 중장" % FoeHuntPlan.tail((first["mids"][0] as EnemyData).display_name))
+	assert_str(FoeHunt.step_name(0)).is_equal("%s · 중장" % FoeHuntPlan.tail(FoeHuntPlan.mids(first)[0].display_name))
 	assert_bool(FoeHunt.step_name(2).ends_with(" · 대장")).is_true()
 	FoeHunt.stop()
 	assert_bool(FoeHunt.on()).is_false()
@@ -260,10 +260,10 @@ func test_ladder_grows_and_mixes_all_twelve() -> void:
 		assert_int(bosses_seen.size()).override_failure_message("seed %d 대장 %d" % [seed_, bosses_seen.size()]).is_equal(12)  # 빼는 대장 없이 열둘 다
 		assert_int(mids_seen.size()).is_greater_equal(30)
 		assert_int(homes.size()).is_equal(12)
-		var again := JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)]))
+		var again := JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], g["mids"]]))
 		FoeHunt.setup(_hero("sejong"), m.heroes, have, seed_)
 		FoeHunt.rung(39)
-		assert_str(JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)]))).is_equal(again)
+		assert_str(JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], g["mids"]]))).is_equal(again)
 
 
 ## 칸 배율: 늘어나는 차례 안은 그대로, 넘은 칸마다 곱으로. 우두머리가 쫓는 속도와 필살에도 닿고, 예고 시간은 안 바뀐다.

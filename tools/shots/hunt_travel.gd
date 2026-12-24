@@ -27,7 +27,7 @@ func _run() -> void:
 	var run := FoeHuntRun.of(m)
 	var g := FoeHunt.rung(from)
 	var want: int = (g["bosses"] as Array).size() + (g["mids"] as Array).size()
-	print("[hunt-travel] 칸 %d 주인 %s 대장 %s 중장 %s" % [from, g["host"], g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)])
+	print("[hunt-travel] 칸 %d 주인 %s 대장 %s 중장 %s" % [from, g["host"], g["bosses"], FoeHuntPlan.mids(g).map(func(e: EnemyData) -> StringName: return e.id)])
 	_check("칸 하나 = 물결 하나", FoeHunt.on() and m.run_config.stage.waves.waves.size() == 1 and run != null)
 	m.player.grant_invulnerability(600.0)
 	await _until(func() -> bool: return FoeHunt.commanders_left(m.spawner) >= want and m.spawner._warnings == 0, 1800)

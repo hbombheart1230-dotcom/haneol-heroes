@@ -11,8 +11,10 @@ extends RefCounted
 ## 봇 13 (12-24): HH_BOT=v13<손> (v13human, v13persona7) = 그 손 그대로 + 회복 챙기기(BotHeal)만 다름. RAW = 적은 이름, NAME = 손 이름.
 ## HH_BOT_LIST=persona0.persona1… (점으로): 씨앗 조각마다 (HH_AP_SEED_BASE = 11 + 7k) 넷씩 한 사람 — 한 런에 여럿, 그래도 한 프로세스에 한 판.
 static var RAW: String = _raw()
-static var V13: bool = RAW.begins_with("v13")
-static var NAME: String = RAW.trim_prefix("v13")
+## 봇 14 = v14<손>: 봇 13 + 안내가 보이나·겪은 수에 따라 아는 것이 달라짐 (BotHints).
+static var V14: bool = RAW.begins_with("v14")
+static var V13: bool = RAW.begins_with("v13") or V14
+static var NAME: String = base_of(RAW)
 static var ON: bool = NAME != "" and NAME != "plain"
 static var PAD: bool = OS.get_environment("HH_BOT_PAD") == "1"
 ## 4번을 대장에게도 (12-22 고침): 봇 aim을 대장으로 두어 SimCharge의 우두머리 규칙(칼끝 안이면 다 모음)이 돈다. HH_BOT_CHARGE_BOSS=0이면 예전(aim 없음 → 붙어 있으면 안 씀).
@@ -24,6 +26,11 @@ static var ANS_READER: bool = OS.get_environment("HH_BOT_ANS_REACT") == "reader"
 static var P: Dictionary = _load()
 
 static var _bound := 0
+
+
+## 순수: 판 번호를 뗀 손 이름.
+static func base_of(raw: String) -> String:
+	return raw.trim_prefix("v13").trim_prefix("v14")
 
 
 static func _raw() -> String:
@@ -49,6 +56,9 @@ static func _load() -> Dictionary:
 	if V13:
 		for k: String in BotHeal.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotHeal.AXES[k]), 0.001)
+	if V14:
+		for k: String in BotHints.AXES:
+			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotHints.AXES[k]), 0.001)
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -108,7 +118,7 @@ static func allowed(tree: SceneTree) -> bool:
 
 ## 순수: 이 이름·이 도구면 돌리지 않는가.
 static func refuses(raw: String, where: String) -> bool:
-	return where.begins_with("res://tools/sim/") and raw != "plain" and not BotProfile.has(raw.trim_prefix("v13"))
+	return where.begins_with("res://tools/sim/") and raw != "plain" and not BotProfile.has(base_of(raw))
 
 
 ## 판마다 한 번 (봇 인스턴스가 바뀌면): 판 상태를 비운다.
@@ -130,6 +140,7 @@ static func bind(bot: BossSim) -> bool:
 	BotPotion.reset()
 	BotHeal.reset()
 	BotHealLog.reset()
+	BotHints.reset()
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()
@@ -144,11 +155,11 @@ static func parts() -> String:
 	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
 			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
-	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye"]:
+	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye", "learn", "hesitate"]:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

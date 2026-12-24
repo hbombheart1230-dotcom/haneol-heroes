@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="FoeHuntIndex" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/foe_hunt_index.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stages = {
+"hansan_1592": {
+"boss": "res://data/enemies/waegun_commander.tres",
+"boss_name": "왜 수군 대장 · 와키자카 야스하루",
+"mid_names": PackedStringArray("왜군 무사 대장 · 와타나베 시치에몬", "왜군 조총 명수 · 마나베 사마노조", "왜군 북잡이 · 와키자카 사헤에"),
+"mids": PackedStringArray("res://data/enemies/waegun_elite.tres", "res://data/enemies/waegun_gunner_captain.tres", "res://data/enemies/waegun_drummer.tres")
+},
+"myeongnyang_1597": {
+"boss": "res://data/enemies/myeongnyang_kurushima.tres",
+"boss_name": "왜 수군 선봉장 · 구루시마 미치후사",
+"mid_names": PackedStringArray("왜 수군 대장 · 도도 다카토라", "왜군 쌍칼 검객 · 모리 다카마사", "왜 수군 부장 · 가토 요시아키"),
+"mids": PackedStringArray("res://data/enemies/myeong_inferno.tres", "res://data/enemies/myeong_shadow.tres", "res://data/enemies/my_vice_admiral.tres")
+},
+"noryang_1598": {
+"boss": "res://data/enemies/noryang_shimazu.tres",
+"boss_name": "왜 수군 총대장 · 시마즈 요시히로",
+"mid_names": PackedStringArray("왜 수군 기함 대장 · 다치바나 무네시게", "왜군 그림자 자객 · 쓰지 겐파치", "왜군 등불 무사 · 소 요시토시"),
+"mids": PackedStringArray("res://data/enemies/ny_flagship_captain.tres", "res://data/enemies/noryang_ninja.tres", "res://data/enemies/noryang_lantern.tres")
+},
+"manchuria_395": {
+"boss": "res://data/enemies/boss_general.tres",
+"boss_name": "거란 부족장 · 갈로한",
+"mid_names": PackedStringArray("거란 백인장 · 사발로", "거란 명궁 · 우니", "거란 무당 · 아쇼"),
+"mids": PackedStringArray("res://data/enemies/elite_warrior.tres", "res://data/enemies/khitan_bow_captain.tres", "res://data/enemies/khitan_shaman.tres")
+},
+"silla_relief_400": {
+"boss": "res://data/enemies/silla_relief_chief.tres",
+"boss_name": "왜군 총대장 · 오시와케",
+"mid_names": PackedStringArray("왜 창대장 · 사키노 스쿠네", "왜 궁대장 · 사쓰오", "왜 무당 · 가무나기"),
+"mids": PackedStringArray("res://data/enemies/silla_spear.tres", "res://data/enemies/silla_archer.tres", "res://data/enemies/silla_shaman.tres")
+},
+"yodong_402": {
+"boss": "res://data/enemies/yodong_murongxi.tres",
+"boss_name": "후연 천왕 · 모용희",
+"mid_names": PackedStringArray("후연 돌격 기병 · 단구진", "후연 성벽 명궁 · 모용귀", "후연 뿔나팔수 · 흘간사"),
+"mids": PackedStringArray("res://data/enemies/yodong_rider.tres", "res://data/enemies/yodong_archer.tres", "res://data/enemies/yodong_horn.tres")
+},
+"four_garrisons_1443": {
+"boss": "res://data/enemies/four_garrisons_chief.tres",
+"boss_name": "건주 추장 · 이만주",
+"mid_names": PackedStringArray("여진 기마 · 다라치", "여진 털가죽 궁수 · 보을가", "여진 족장 · 아다랑가"),
+"mids": PackedStringArray("res://data/enemies/fg_rider.tres", "res://data/enemies/fg_archer.tres", "res://data/enemies/fg_clan_chief.tres")
+},
+"gyeongbokgung_1433": {
+"boss": "res://data/enemies/jurchen_chieftain.tres",
+"boss_name": "여진 추장 · 갈다합",
+"mid_names": PackedStringArray("여진 용사 · 파사보", "여진 명궁 · 아라손", "여진 뿔나팔수 · 투랑거"),
+"mids": PackedStringArray("res://data/enemies/jurchen_elite.tres", "res://data/enemies/jurchen_bow_captain.tres", "res://data/enemies/jurchen_horn.tres")
+},
+"tsushima_1419": {
+"boss": "res://data/enemies/tsushima_pirate_chief.tres",
+"boss_name": "왜구 두목 · 소다 사에몬타로",
+"mid_names": PackedStringArray("왜구 녹슨 낭인 · 아비루 마고지로", "왜구 쇠뇌수 · 니이 야타로", "왜구 모래바람 무사 · 소 사다모리"),
+"mids": PackedStringArray("res://data/enemies/tsushima_ronin.tres", "res://data/enemies/tsushima_crossbow.tres", "res://data/enemies/tsushima_sand.tres")
+},
+"chochungdo": {
+"boss": "res://data/enemies/cc_frog.tres",
+"boss_name": "청머구리 장수 · 오이당",
+"mid_names": PackedStringArray("버마재비 검객 · 쌍낫", "방아깨비 명궁 · 콩닥이", "쇠똥벌레 북잡이 · 구르미"),
+"mids": PackedStringArray("res://data/enemies/cc_mantis.tres", "res://data/enemies/cc_hopper_captain.tres", "res://data/enemies/cc_beetle_drummer.tres")
+},
+"chochungdo2_garden": {
+"boss": "res://data/enemies/chochungdo2_mantis.tres",
+"boss_name": "당랑 대왕 · 죽림공",
+"mid_names": PackedStringArray("갑옷 버마재비 · 철갑동", "머구리 장군 · 개골옹", "큰 두텁 · 덕바위"),
+"mids": PackedStringArray("res://data/enemies/cc2_mantis.tres", "res://data/enemies/cc2_old_frog.tres", "res://data/enemies/cc2_toad.tres")
+},
+"mukpodo_garden": {
+"boss": "res://data/enemies/mukpodo_squirrel.tres",
+"boss_name": "다라미 대왕 · 묵포공",
+"mid_names": PackedStringArray("먹 사자 · 흑산이", "비 머구리 · 빗방울", "먹 버마재비 · 묵암"),
+"mids": PackedStringArray("res://data/enemies/mk_beast.tres", "res://data/enemies/mk_frog.tres", "res://data/enemies/mk_mantis_chief.tres")
+}
+}
