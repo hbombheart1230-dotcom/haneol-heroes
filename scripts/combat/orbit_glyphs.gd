@@ -83,6 +83,8 @@ var tangent: bool = false
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
+## 큰 변형 되울림 (GlyphEcho): 맞힌 자리와 그 글자를 알려 준다. 비면 없음.
+var echo: GlyphEcho
 ## 겹치지 않는 고리 (GlyphSingle, 세종 정음진): 켜면 다른 고리와 적을 나눠 치고, 새 고리와 가까워지면 스러진다.
 var single: bool = false
 ## 두 겹 고리의 짝과, 이것이 바깥 고리인가. 짝끼리는 서로 지우지 않는다.
@@ -110,6 +112,11 @@ func _hit(en: Enemy, now: float) -> bool:
 		en.soft_hit = false
 		return ok
 	return ctx.tick_hit(en, damage, last)
+
+
+func _note_echo(en: Enemy, i: int) -> void:
+	if echo and is_instance_valid(echo) and glyphs != "":
+		echo.note(en, glyphs[i % glyphs.length()])
 
 
 ## 작은 글자 줄을 붓 그물로 그리나 (SjBand): 자리·크기·빠르기는 이 고리의 것 그대로.
@@ -206,8 +213,9 @@ func _physics_process(delta: float) -> void:
 		GlyphSingle.settle(self)
 	if ctx and not show_only and not fading:
 		var now := _age
-		for p in glyph_positions():
-			for en in ctx.enemies_in_radius(p, glyph_radius):
+		var spots := glyph_positions()
+		for gi in spots.size():
+			for en in ctx.enemies_in_radius(spots[gi], glyph_radius):
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
@@ -216,6 +224,7 @@ func _physics_process(delta: float) -> void:
 				_last_hit[id] = now
 				if _hit(en, now):
 					hits += 1
+					_note_echo(en, gi)
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
 		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
@@ -223,6 +232,7 @@ func _physics_process(delta: float) -> void:
 				_last_hit[cid] = now
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
+					_note_echo(core, _last_hit.size())
 	if _age >= duration:
 		end_now()
 	if band_on():

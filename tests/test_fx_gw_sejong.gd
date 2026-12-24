@@ -110,16 +110,14 @@ func test_band_keeps_hit_points() -> void:
 		assert_float(p.length()).is_equal_approx(j.radius, 0.01)  # 판정 반경 그대로 (그림만 draw_offset)
 
 
-## 해시계: 낮은 단계는 판 조각 반쪽·바늘 없음, 2단계부터 바늘, 3단계부터 눈금 번쩍.
+## 해시계: 어느 단계든 온 판과 바늘 (패 v4: 패 0장도 26에서 보던 모습, 맞는 자리가 온 원), 3단계부터 눈금 번쩍.
 func test_sundial_stage_shapes() -> void:
 	var d: SkillVfxData = (load(SJ) as HeroData).kit.counter.vfx_impact
-	var pc: VfxPieces = auto_free(VfxPieces.new())
-	pc.pieces(d, Vector2.ZERO, Vector2.UP, 1, 400.0)
-	assert_float(float(pc._sets[-1]["share"])).is_equal(0.5)
-	assert_int(pc._hands.size()).is_equal(0)
-	pc.pieces(d, Vector2.ZERO, Vector2.UP, 3, 400.0)
-	assert_float(float(pc._sets[-1]["share"])).is_equal(1.0)
-	assert_int(pc._hands.size()).is_equal(1)
+	for level: int in [0, 1, 3]:
+		var pc: VfxPieces = auto_free(VfxPieces.new())
+		pc.pieces(d, Vector2.ZERO, Vector2.UP, level, 400.0)
+		assert_float(float(pc._sets[-1]["share"])).is_equal(1.0)
+		assert_int(pc._hands.size()).is_equal(1)
 	assert_bool(GrowthStep.on(d.tick_from_stage, 3)).is_false()
 	assert_bool(GrowthStep.on(d.tick_from_stage, 6)).is_true()
 	assert_object(d.stage_look).is_not_null()

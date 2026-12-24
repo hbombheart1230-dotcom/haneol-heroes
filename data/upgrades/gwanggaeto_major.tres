@@ -7,6 +7,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/major_field.png" id="icon_major_field"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/major_chain.png" id="icon_major_chain"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/major_reign.png" id="icon_major_reign"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/path_bolts.png" id="icon_path_bolts"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/earth_split.png" id="icon_earth_split"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/major_pillar.png" id="icon_major_pillar"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/major_restamp.png" id="icon_major_restamp"]
 
 [sub_resource type="Resource" id="Mod_major_aftershock_0"]
 script = ExtResource("3_mod")
@@ -17,17 +21,18 @@ value = 0.5
 
 [sub_resource type="Resource" id="Up_major_aftershock"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_aftershock"
 title = "뇌진격 · 여진"
-description = "0.5초 뒤 같은 자리에
-두 번째 충격파 (피해 70%)"
+description = "잠시 뒤 같은 자리가
+한 번 더 울린다 (피해 70%)"
 icon = ExtResource("icon_major_aftershock")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_aftershock_0")])
 branch = &"earth"
+form_of = &"tap"
 
 [sub_resource type="Resource" id="Mod_major_field_0"]
 script = ExtResource("3_mod")
@@ -38,17 +43,18 @@ value = 2.5
 
 [sub_resource type="Resource" id="Up_major_field"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_field"
 title = "벽력돌파 · 감전 지대"
-description = "내리친 길 가운데에 2.5초
-감전 지대"
+description = "벼락이 친 길에 전기가 남아
+2.5초 동안 계속 친다"
 icon = ExtResource("icon_major_field")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_field_0")])
 branch = &"thunder"
+form_of = &"dash"
 
 [sub_resource type="Resource" id="Mod_major_chain_0"]
 script = ExtResource("3_mod")
@@ -59,17 +65,17 @@ value = 2.0
 
 [sub_resource type="Resource" id="Up_major_chain"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_chain"
 title = "낙뢰 · 연쇄"
-description = "벼락마다 근처 적
-두 명에게 튄다"
+description = "벼락이 옆 적 둘에게 튄다"
 icon = ExtResource("icon_major_chain")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_chain_0")])
 branch = &"thunder"
+form_of = &"charge"
 
 [sub_resource type="Resource" id="Mod_major_reign_0"]
 script = ExtResource("3_mod")
@@ -80,18 +86,103 @@ value = 3.0
 
 [sub_resource type="Resource" id="Up_major_reign"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_reign"
 title = "정복자의 일격 · 천둥 군림"
-description = "내리찍은 자리에 3초
-천둥 지대"
+description = "내리찍은 자리에 3초 동안
+천둥이 친다"
 icon = ExtResource("icon_major_reign")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_reign_0")])
 branch = &"earth"
+form_of = &"counter"
+
+[sub_resource type="Resource" id="Mod_path_bolts_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"path_bolts"
+op = 0
+value = 5.0
+
+[sub_resource type="Resource" id="Up_path_bolts"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"path_bolts"
+title = "벽력돌파 · 벼락 길"
+description = "길을 따라 벼락 다섯이
+차례로 떨어진다"
+icon = ExtResource("icon_path_bolts")
+color = Color(0.78, 0.72, 1, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"thunder"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_path_bolts_0")])
+form_of = &"dash"
+
+[sub_resource type="Resource" id="Mod_earth_split_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"split_lines"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Up_earth_split"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"earth_split"
+title = "뇌진격 · 땅 가르기"
+description = "땅이 네 갈래로 길게 갈라져
+그 위의 적을 친다"
+icon = ExtResource("icon_earth_split")
+color = Color(0.88, 0.7, 0.42, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"earth"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_earth_split_0")])
+form_of = &"tap"
+
+[sub_resource type="Resource" id="Mod_major_pillar_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_strikes"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Up_major_pillar"]
+script = ExtResource("2_up")
+id = &"major_pillar"
+form_of = &"charge"
+title = "낙뢰 · 한 기둥"
+description = "다 모으면 벼락이 한 적에게 모여
+굵은 기둥이 네 번 내리꽂힌다"
+icon = ExtResource("icon_major_pillar")
+color = Color(0.55, 0.45, 0.9, 1)
+max_stacks = 1
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_pillar_0")])
+
+[sub_resource type="Resource" id="Mod_major_restamp_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"restamp_delay"
+op = 0
+value = 0.5
+
+[sub_resource type="Resource" id="Up_major_restamp"]
+script = ExtResource("2_up")
+id = &"major_restamp"
+form_of = &"counter"
+title = "정복자의 일격 · 되찍기"
+description = "잠시 뒤 같은 자리를
+한 번 더 내리찍는다 (피해 70%)"
+icon = ExtResource("icon_major_restamp")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_restamp_0")])
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp")])

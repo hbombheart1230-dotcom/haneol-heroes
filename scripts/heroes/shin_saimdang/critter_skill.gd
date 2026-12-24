@@ -24,12 +24,23 @@ const GROUP := &"hero_critters"
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
 @export var extra_butterflies: int = 0
+## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입을 무는 순간 그 적에게서 나비 이만큼이 갈라져
+## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다. 둘째 입인 까닭: 대장은 1.5초마다 털어 낸다.
+@export var spill: int = 0
+@export var spill_bites: int = 3
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
 @export var extra_bites: int = 0
 ## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
 ## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
 @export var spread_targets: bool = false
+## 0보다 크면 부른 벌레가 모두 한 적만 문다 (패 v4 변형 한 놈 물기, 쓰러지면 다음 적). spread_targets보다 앞선다.
+@export var one_target: int = 0
+## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
+@export var pile: CritterPileData
+## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
+@export var count_base: int = 2
+@export var bites_base: int = 4
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
@@ -114,6 +125,11 @@ func capped_props() -> Array[StringName]:
 	return [&"lifetime"] if cap_lifetime else []
 
 
+## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 두 입이라 둘). 모으기가 켜지는 문턱 (CritterPile.rule).
+func worm_cards() -> int:
+	return maxi(count - count_base, 0) + maxi(bites - bites_base, 0)
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var kit: SkillKit = ctx.player.hero.kit if ctx.player and ctx.player.hero else null
 	var life := float(effective(&"lifetime", lifetime, kit))
@@ -126,6 +142,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
 			extra_bites if extra_bites > 0 and i >= count else bites)
 		c.add_to_group(GROUP)
+		if spill > 0:
+			c.on_second = _spill.bind(ctx, life)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
@@ -133,6 +151,28 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
 			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
+
+
+## 화접도: 물린 적 from에게서 나비 spill마리가 옆 적으로 (남는 수 상한 안에서). 옆이 비면 같은 적을 문다. 반환: 갈라진 수 (시험).
+func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
+	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+		return 0
+	var room := spill
+	if max_alive > 0:
+		room = mini(spill, max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
+			return n is SummonCritter and (n as SummonCritter).owner_node == ctx.player and not n.is_queued_for_deletion()).size())
+	var hops: Array = []
+	for i in room:
+		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		c.add_to_group(GROUP)
+		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
+		var to := c.pick_target()
+		if to:
+			hops.append([from.global_position, to])
+	PetalHop.show_hops(ctx, hops)  # 물린 적에게서 옆 적으로 꽃잎 줄기: 번지는 것이 보이게
+	if room > 0 and swarm_petal_vfx:
+		Feedback.vfx_burst(swarm_petal_vfx, from.global_position)  # 갈라지는 자리에 꽃잎 (물 때 그림 그대로)
+	return maxi(room, 0)
 
 
 ## 풀벌레 하나 (설정만, 무대에 붙이지 않음). 매화 벌레 갈래 간판 '꽃벌'도 부른다 (PlumBlossomSkill.bees).
@@ -144,7 +184,8 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.lifetime = life
 	c.bites = p_bites
 	c.flinch = flinch
-	c.spread = spread_targets
+	c.spread = spread_targets and one_target <= 0
+	c.one = one_target > 0
 	c.boss_scale = boss_bite_scale
 	c.bite_scale = bite_scale
 	c.swat_max = boss_swat_max

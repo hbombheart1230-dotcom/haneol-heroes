@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BladeCutData" format=3]
 
-; 모용희 칼 휘두르기 (30): 눈보라의 칼 — 성기고 가는 날 뒤로 눈발이 따라붙어 흩날린다 (낫·도끼·얼음 칼과 다르게, 메인 12-25).
+; 모용희 칼 휘두르기 (30): 눈보라의 칼 — 성기고 가는 날의 뒤쪽에서 세 줄기 바람결이 휘몰아치고 크고 작은 눈송이가 천천히 떠간다 (낫·도끼·얼음 칼과 다르게, 메인 12-25).
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="pal"]
 
@@ -17,4 +17,5 @@ cover = -0.22
 leaves = 0
 drift = 1.0
 drift_reach = 0.95
-drift_time = 0.5
+drift_time = 0.85
+flakes = 34

@@ -84,7 +84,7 @@ func test_apply_raises_hp_skill_start_and_damage() -> void:
 	var vfx0 := b.hero.kit.tap.vfx_level
 	GrowthApply.apply(b, 6, _old())
 	assert_int(b.hero.max_hp).is_equal(roundi(yi.max_hp * 1.48))
-	assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0 + SkillGrowthData.get_default().stage_from[2])
+	assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0)  # 패 v4: 판 밖 시작 단계도 그 기술 패 문턱 앞에서는 0 (모습은 패로만)
 	assert_float(HeroGrowth.run_damage_mult).is_equal_approx(1.48, 0.0001)
 	assert_bool(SkillGrowthData.top_open).is_true()
 	assert_int(yi.kit.tap.vfx_level).is_equal(vfx0)  # 원본 그대로
@@ -98,13 +98,11 @@ func test_top_skill_stage_only_when_open() -> void:
 	var s := SkillGrowthData.get_default()
 	SkillGrowthData.mode = -1  # 난이도 상한 없이 (보통 3단계 상한은 test_normal_skill_cap)
 	SkillGrowthData.top_open = false
-	assert_int(s.stage_of(20)).is_equal(3)
-	assert_float(s.size_at(20)).is_equal_approx(1.3, 0.0001)
-	SkillGrowthData.top_open = true
-	assert_int(s.stage_of(8)).is_equal(3)
-	assert_int(s.stage_of(9)).is_equal(4)
-	assert_float(s.size_at(9)).is_equal_approx(1.45, 0.0001)
-	assert_float(s.cap_at(9)).is_equal_approx(0.75, 0.0001)  # 화면 폭 상한 그대로
+	assert_int(s.stage_of(20)).is_equal(4)  # 패 v4: 맨 위 단계는 경지 열쇠 없이 패 7장 (gated_stages 0)
+	assert_float(s.size_at(20)).is_equal_approx(1.45, 0.0001)
+	assert_int(s.stage_of(6)).is_equal(3)
+	assert_int(s.stage_of(7)).is_equal(4)
+	assert_float(s.cap_at(7)).is_equal_approx(0.75, 0.0001)  # 화면 폭 상한 그대로
 
 
 ## 전장 고르기 위 한 줄: 12전장을 다 깨도 폭 안 (720 폭, 22px, x 188부터 오른쪽 16px 여백).

@@ -8,9 +8,7 @@ const SA := preload("res://data/heroes/shin_saimdang.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const WANT := {
-	"gwanggaeto": {&"thunder": &"path_bolts", &"earth": &"earth_split"},
 	"sejong": {&"star": &"orbit_stars", &"letter": &"glyph_burst"},
-	"shin_saimdang": {&"ink": &"ink_splash", &"critter": &"flower_bees"},
 }
 
 var enemies: Array = []
@@ -58,7 +56,7 @@ func _enemy_at(pos: Vector2) -> Enemy:
 
 
 func test_each_branch_has_its_sixth_card_reward() -> void:
-	for hero: HeroData in [GW, SJ, SA]:
+	for hero: HeroData in [SJ]:  # 광개토·사임당 것은 큰 변형 더미로 옮김 (패 v4, test_cards_v4_gw_sa)
 		var want: Dictionary = WANT[String(hero.id)]
 		for br in hero.upgrade_pool.branches:
 			assert_object(br.reward).override_failure_message("%s %s 간판 없음" % [hero.id, br.id]).is_not_null()
@@ -74,12 +72,12 @@ func test_each_branch_has_its_sixth_card_reward() -> void:
 				assert_float(float(obj.get(m.property))).is_equal(0.0)  # 간판 전에는 꺼짐
 
 
-func test_reward_comes_at_six_branch_cards() -> void:
-	var pool := GW.upgrade_pool
-	var stacks := {&"quake_wide": 3, &"quake_heavy": 2}
-	assert_object(BranchReward.due(pool, stacks)).is_null()
-	stacks[&"quake_daze"] = 1
-	assert_str(String(BranchReward.due(pool, stacks).id)).is_equal("earth_split")
+## 옮긴 간판 셋은 큰 변형 더미에 있고, 갈래 여섯째 장으로는 더 안 나온다 (패 v4 12-24).
+func test_moved_rewards_are_majors_now() -> void:
+	for row: Array in [[GW, &"path_bolts"], [GW, &"earth_split"], [SA, &"ink_splash"]]:
+		var hero: HeroData = row[0]
+		assert_bool(hero.major_pool.upgrades.any(func(u: UpgradeDef) -> bool: return u.id == row[1])).override_failure_message(String(row[1])).is_true()
+	assert_object(BranchReward.due(GW.upgrade_pool, {&"quake_wide": 3, &"quake_heavy": 3})).is_null()
 
 
 func test_path_bolts_strike_along_the_dash_path() -> void:

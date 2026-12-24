@@ -254,6 +254,9 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
+	if CanvasHold.stiff(e):  # 화폭 긴 가둠: 동작이 멎고 먹빛이 든다
+		e.sprite.speed_scale = 0.0
+		col = col.lerp(Color(Ink.INK, col.a), CanvasHold.INK_K)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
 	if e.sprite.scale != size:
 		e.sprite.scale = size

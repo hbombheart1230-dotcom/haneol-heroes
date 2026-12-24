@@ -82,7 +82,7 @@ func test_both_branches_carry_rules_and_every_card_a_line() -> void:
 		var rule := br.rule.effect as BranchRule
 		assert_object(rule).is_not_null()
 		for u in SD.upgrade_pool.upgrades:
-			if u.branch == br.id and u != br.reward:
+			if u.branch == br.id and u != br.reward and u.id != &"flower_bees":  # 꽃벌은 없앤 간판 (id만)
 				assert_object(rule.twist_of(u.id)).override_failure_message("%s has no twist" % u.id).is_not_null()
 	assert_object(_critter_skill()).is_not_null()
 

@@ -7,16 +7,18 @@ const SHADER := preload("res://shaders/sj_band.gdshader")
 
 var data: SjLetterData
 var _px := 24.0
+var _letters := ""
 
 
-static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stagger: float, write: float, strength: float) -> SjBand:
+static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stagger: float, write: float, strength: float, use := "") -> SjBand:
 	var b := SjBand.new()
 	b.data = d
 	b._px = px
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_custom_data = true
-	var letters := SjLetterMesh.letters_of(chars)
+	var letters := SjLetterMesh.letters_of(use if use != "" else chars)  # use = 나중에 바꿔 쓸 글자까지 (되울림)
+	b._letters = letters
 	mm.mesh = SjLetterMesh.mesh(letters)
 	mm.instance_count = chars.length()
 	for i in chars.length():
@@ -42,6 +44,12 @@ func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float,
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("heat", exp(-since_beat * data.band_cool) if since_beat >= 0.0 else 0.0)
 	m.set_shader_parameter("dry", 1.0 - clampf(left / maxf(data.band_dry, 0.01), 0.0, 1.0))
+
+
+## 되울림(GlyphEcho): 칸 slot에 글자 하나를 지금(age) 쓰기 시작한다. 마르는 것은 셰이더 life가.
+func put(slot: int, ch: String, at: Vector2, age: float) -> void:
+	multimesh.set_instance_custom_data(slot, Color(age, SjLetterMesh.index(ch, _letters), 0.0, 0.0))
+	multimesh.set_instance_transform_2d(slot, Transform2D(0.0, Vector2.ONE * _px, 0.0, at))
 
 
 ## 순수: 나이 age일 때 이 줄(row / rows)이 마지막으로 진해진 뒤 지난 초. 박자마다 한 줄씩 차례로 (가운데 줄부터). 아직이면 -1.

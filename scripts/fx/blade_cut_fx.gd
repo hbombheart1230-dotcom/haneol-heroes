@@ -66,7 +66,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "drift", "drift_reach", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "drift", "drift_time", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -128,8 +128,7 @@ func _draw() -> void:
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
 		var deep := thickness(data, s, _w)
-		var far := maxf(data.crack_reach if data.crack > 0.0 else 0.0, data.drift_reach if data.drift > 0.0 else 0.0)  # 금·눈발은 획보다 안쪽으로 더 뻗는다
-		deep = maxf(deep, _w * far * maxf(sin(PI * pow(s, 1.25)), 0.0) + 1.0)
+		deep = maxf(deep, _w * maxf(data.crack_reach if data.crack > 0.0 else 0.0, data.drift_reach if data.drift > 0.0 else 0.0))  # 금·바람결은 획보다 안쪽으로 더 뻗는다
 		for px: float in [-OUT_PX, deep]:
 			pts.append(at(s, px))
 			uvs.append(Vector2(s, px))
@@ -146,6 +145,16 @@ func _draw() -> void:
 		for j in 4:
 			pts.append(from)
 			uvs.append(Vector2(2.0 + j, s))
+			cols.append(c)
+		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	for i in data.flakes:  # 눈송이: 날의 뒤쪽 절반에서 일어난다. 큰 것 몇, 잔 것 많이
+		var s := lerpf(0.06, 0.58, VfxRng.f())
+		var from := at(s, VfxRng.range_f(0.0, 14.0))
+		var c := Color(VfxRng.f(), VfxRng.f(), VfxRng.f(), VfxRng.f())
+		var n := pts.size()
+		for j in 4:
+			pts.append(from)
+			uvs.append(Vector2(10.0 + j, s))
 			cols.append(c)
 		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs)
