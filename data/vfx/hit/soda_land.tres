@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 소다 연막 낙하 착지 (30): 거인의 무게에 모래와 연기가 발밖으로 크게 밀려 솟는다. 불·그을음 없음.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sand_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.55
+trail = 0.14
+life = 0.9
+crown = true
+crumble = 0.8
+fingers = 15.0
+thick = 0.12
+reach = 1.35
+from = 0.55
+rise = 0.62
+shade_life = 0.6
+chips = true
+chip_size = 0.12
+chip_from = 0.7
+chip_rise = 0.6
+chip_long = 1.2
+chip_dark = Color(0.36, 0.28, 0.2, 1)
+chip_light = Color(1, 0.86, 0.62, 1)
+dust = 16
+dust_size = 0.7
+dust_time = 0.85
+dust_rise = 0.22
+dust_alpha = 0.85

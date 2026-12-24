@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 소다 발 구르기 (30): 낮고 넓게 퍼지는 모래, 불씨 조각 (화약 냄새). 떠 있던 불꽃 조각 대신.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sand_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.4
+trail = 0.12
+life = 0.75
+crown = true
+crumble = 0.8
+fingers = 21.0
+thick = 0.08
+reach = 1.05
+from = 0.4
+rise = 0.3
+chips = true
+chip_size = 0.08
+chip_from = 0.45
+chip_rise = 0.42
+chip_long = 1.4
+chip_dark = Color(0.75, 0.25, 0.06, 1)
+chip_light = Color(1, 0.72, 0.28, 1)
+dust = 12
+dust_size = 0.4
+dust_time = 0.55
+dust_rise = 0.1
+dust_alpha = 0.7

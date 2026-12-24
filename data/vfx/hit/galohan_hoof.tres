@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 갈로한 말 돌진 (30): 달린 길을 따라 말발굽이 디딘 자리마다 흙이 튄다 (길에 놓인 갈색 털 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.34
+trail = 0.12
+life = 0.55
+from = 0.08
+shade_life = 0.4
+thick = 0.2
+rise = 0.75
+chips = true
+chip_size = 0.24
+chip_from = 0.2
+chip_rise = 0.8
+chip_long = 1.15
+chip_dark = Color(0.42, 0.29, 0.17, 1)
+chip_light = Color(1, 0.86, 0.6, 1)
+dust = 5
+dust_size = 0.75
+dust_time = 0.5
+dust_rise = 0.35
+dust_alpha = 0.7

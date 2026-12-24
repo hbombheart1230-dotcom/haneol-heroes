@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/ground.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/element/galohan_earth.tres" id="element"]
 [ext_resource type="Resource" path="res://data/vfx/band/galohan.tres" id="band_piece"]
+[ext_resource type="Resource" path="res://data/vfx/hit/galohan_chop.tres" id="hit_chop"]
+[ext_resource type="Resource" path="res://data/vfx/hit/galohan_push.tres" id="hit_push"]
+[ext_resource type="Resource" path="res://data/vfx/hit/galohan_hoof.tres" id="hit_hoof"]
 
 [resource]
 script = ExtResource("1_set")
@@ -28,3 +31,9 @@ art_under_bodies = true
 grade = 2
 hero = ExtResource("h_hero")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_lasso"), ExtResource("h_hoof")])
+hits = {
+"도끼 내려찍기": ExtResource("hit_chop"),
+"read_push": ExtResource("hit_push"),
+"말 돌진": ExtResource("hit_hoof"),
+"beat_ride1": ExtResource("hit_hoof")
+}

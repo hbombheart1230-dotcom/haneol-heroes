@@ -45,6 +45,18 @@ extends Resource
 @export var chip_fly: float = 0.42
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("밀려나는 먼지·연기")
+## 부드러운 먼지 뭉치 수 (0 = 없음): from에서 reach까지 낮게 밀려나며 옅어진다. 크기는 반지름의 몫.
+@export var dust: int = 0
+@export var dust_size: float = 0.5
+@export var dust_time: float = 0.6
+@export var dust_rise: float = 0.16
+@export var dust_alpha: float = 0.8
+@export_group("길을 따라 잇달아 (돌진)")
+## 돌진·띠에 걸면: 이 간격(px)마다 왼발·오른발로 번갈아 디디며 run_time초에 끝까지 간다. 한 번의 반지름은 띠 폭의 몫.
+@export var step_px: float = 74.0
+@export var run_time: float = 0.26
+@export var step_r: float = 0.55
 @export_group("퍼지는 물결 (판정이 고리일 때만)")
 @export var waves: int = 0
 @export var wave_gap: float = 0.09
