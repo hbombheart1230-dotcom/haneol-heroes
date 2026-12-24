@@ -235,7 +235,7 @@ func _physics_process(delta: float) -> void:
 	var t := pick_target()
 	if t and owner_node:
 		CritterPile.open_on_stagger(owner_node, t)  # 벌레 갈래: 쌓인 센 적이 휘청이면 매화 창
-		CritterPile.note_stack(owner_node)  # 벌레 갈래: 문턱을 넘으면 붙은 벌레가 은은히 빛남
+		CritterPile.note_stack(owner_node)  # 벌레 갈래: 쌓임 수 소식 (문턱 표식)
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
@@ -320,7 +320,7 @@ static func part_progress(age: float, j: int, step: float = 0.09, stroke: float 
 	return clampf((age - step * j) / maxf(stroke, 0.01), 0.0, 1.0)
 
 
-## 지금 날갯짓·뜀의 눌림 (그림 배율, SaPileGlow도 같은 모양으로 따라 그린다).
+## 지금 날갯짓·뜀의 눌림 (그림 배율).
 func pose() -> Vector2:
 	var flap := absf(sin(_age * 22.0))
 	return Vector2(0.55 + 0.45 * flap, 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * flap)

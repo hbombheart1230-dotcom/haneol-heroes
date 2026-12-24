@@ -121,17 +121,23 @@ func test_warm_draws_all_three_shaders() -> void:
 	assert_bool(fx._strokes.visible).is_true()
 
 
-## 문턱 빛은 소식이 있을 때만 켜지고, 끊기면 꺼진다.
-func test_pile_glow_follows_the_news() -> void:
-	var g: SaPileGlow = auto_free(SaPileGlow.new())
-	add_child(g)
-	_place(Vector2.ZERO)
-	assert_bool(g.visible).is_false()
-	g.target = en
-	g._keep = SaPileGlow.KEEP
-	g._process(0.1)
-	assert_bool(g.visible).is_true()
-	g._process(SaPileGlow.KEEP)
-	g._process(SaPileGlow.FADE)
-	assert_bool(g.visible).is_false()
-	assert_float(SaPileGlow.KEEP).is_greater(float(CritterPile.STACK_EVERY) / 60.0 * 2.0)
+## 쌓임 소식은 규칙이 켜졌을 때만, STACK_EVERY틱에 한 번만 센다.
+func test_stack_news_needs_the_rule() -> void:
+	var was := CritterPile.on_stack
+	var heard := []
+	CritterPile.on_stack = func(e: Enemy, n: int) -> void: heard.append([e, n])
+	var p: Node2D = auto_free(Node2D.new())
+	add_child(p)
+	SynergyState.reset()
+	CritterPile._stack_at = -1000
+	CritterPile.note_stack(p)
+	assert_array(heard).is_empty()
+	var tag := SynergyDef.new()
+	tag.effect = BranchRuleEgg.new()
+	SynergyState.active.append(tag)
+	CritterPile.note_stack(p)
+	CritterPile.note_stack(p)
+	assert_int(heard.size()).is_equal(1)
+	assert_int(heard[0][1]).is_equal(0)
+	SynergyState.reset()
+	CritterPile.on_stack = was

@@ -4,12 +4,12 @@ extends RefCounted
 ## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
 ## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
 ## 판정·값 = BranchRuleEgg (자료), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
-##   on_stack.call(en: Enemy, n: int)                        쌓임 수가 바뀔 때 (몸에 쌓인 벌레, 문턱이면 은은히 빛남: n >= need)
+##   on_stack.call(en: Enemy, n: int)                        STACK_EVERY틱마다 가장 많이 쌓인 적과 그 수 (문턱 표식: n >= pile_need). 벌레가 없으면 안 부르고, en이 null일 수 있다
 ##   on_launch.call(ctx, en: Enemy, n: int, from: Array, secs: float)  날아오르는 순간 (from = 쌓인 벌레 자리들, secs초 뒤 on_slam)
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
-static var on_stack: Callable = SaPileGlow.on_stack  # 문턱 빛 (28)
+static var on_stack: Callable  # 문턱 표식 (머리 위 표식 HeadMark가 채움, 28)
 const STACK_EVERY := 6  ## 쌓임을 세어 알리는 간격 (물리 틱)
 static var _stack_at: int = -1000
 static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
