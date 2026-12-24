@@ -32,7 +32,7 @@ func test_each_seal_cracks_the_ice_and_the_last_one_drops_him() -> void:
 	n._t = n.fell_at + 0.5
 	_rig(b)
 	var deep := PilsalIceSink.depth(b)
-	assert_float(deep).is_greater(25.0)
+	assert_float(deep).is_greater(12.0)
 	b.art_mult *= 1.5
 	assert_float(PilsalIceSink.depth(b)).is_equal_approx(deep * 1.5, 0.5)  # 거대해져도 허리까지
 	b.art_mult /= 1.5
@@ -78,4 +78,24 @@ func test_dying_in_the_water_puts_the_body_back() -> void:
 	n._process(0.016)
 	assert_float(b.sprite.position.y).is_equal_approx(100.0, 0.01)
 	assert_bool(n.is_queued_for_deletion()).is_true()
+	_drop()
+
+
+## 빠진 동안만 덜 숙인다 (상반신이 다 물 밖, 사용자 12-24). 얼음이 꺼지기 전·다른 기꺾은 그대로고, 기꺾 길이도 그대로.
+func test_he_stoops_less_only_while_in_the_ice() -> void:
+	var b := _murong()
+	var clip := {"from": 1.0, "hold": 2.0}
+	_break_seal(b)
+	assert_float(PilsalIceSink.pose(b)).is_equal(1.0)
+	_step(b, 3)
+	_break_seal(b)
+	_step(b, 2)
+	assert_float(PilsalIceSink.pose(b)).is_equal(ICE.pose)
+	assert_float(ICE.pose).is_between(0.3, 0.7)
+	var secs := float(b.get_meta(BreakSlump.SECS))
+	now = float(b.get_meta(BreakSlump.FROM)) + secs * 0.5
+	assert_float(BreakSlump.time(b, clip)).is_less_equal(1.0 + ICE.pose + 0.001)
+	PilsalIceSink.of(b).free()
+	assert_float(BreakSlump.time(b, clip)).is_greater(1.0 + ICE.pose)
+	assert_float(float(b.get_meta(BreakSlump.SECS))).is_equal(secs)
 	_drop()
