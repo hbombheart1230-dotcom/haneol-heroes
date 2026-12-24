@@ -16,6 +16,7 @@ var _cols := PackedColorArray()
 
 static func under(on: CanvasItem, r: float, salt: int) -> void:
 	var s := SnowPatch.new()
+	s._heap(Vector2.ZERO, r * 1.16, r * LOW * 1.18, Color(LIT, 0.28), salt + 2)  # 얇게 흩날린 눈
 	s._heap(Vector2(2, 7), r * 1.0, r * LOW * 1.02, SHADE, salt)
 	s._heap(Vector2(0, 0), r * 0.98, r * LOW * 0.98, DIM, salt)
 	s._heap(Vector2(-2, -5), r * 0.92, r * LOW * 0.88, LIT, salt)
@@ -36,7 +37,7 @@ static func over(on: CanvasItem, r: float, salt: int) -> void:
 		var u := (i - 2.5) / 2.5
 		if i == salt % 4 + 1:
 			continue  # 여기로 톱니와 쇠가 드러난다
-		s._lump(Vector2(u * r * 0.98 + 6.0 * (_n(i, salt) - 0.5), r * (0.66 - 0.42 * u * u)), r * (0.24 + 0.1 * _n(i, salt + 1)), salt + i)
+		s._lump(Vector2(u * r * 0.98 + 6.0 * (_n(i, salt) - 0.5), r * (0.56 - 0.44 * u * u)), r * (0.3 + 0.12 * _n(i, salt + 1)), salt + i)
 	s._flush(on)
 
 

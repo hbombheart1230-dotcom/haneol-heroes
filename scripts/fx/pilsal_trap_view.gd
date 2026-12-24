@@ -10,6 +10,7 @@ const LOOK := 0.65  # 기울이는 몫 · 가장 많이(px)
 const LOOK_MAX := Vector2(120, 230)
 const LINKS := preload("res://data/fx/trap_chain_links.tres")
 const STAKE := Vector2(1.0, -0.5)  # 말뚝 자리 (덫에서, chain_px의 몫)
+const SOLE := 17.0  # 발목 뼈에서 발바닥까지 (px)
 const JERK := 0.62  # 버둥대는 사이 (초)
 
 var a: PilsalTrapAnswer
@@ -210,12 +211,14 @@ func _struggle(e: Enemy) -> void:
 		Feedback.instance.play(&"mat_blunt", -8.0, 1.5)
 
 
-## 물린 다리: 화면 앞쪽 발목 (진짜 뼈). 일어선 뒤에는 놓은 자리.
+## 물린 다리의 발바닥: 화면 앞쪽 발목 (진짜 뼈), 무릎을 꿇어도 덫은 땅에 붙어 있다. 일어선 뒤에는 놓은 자리.
 func _leg_at() -> Vector2:
 	if _legs and MetaRef.valid(_legs.boss) and _end < 0.0:
 		_legs.refresh()
 		var s := _legs.shins()
-		_foot = s[0] if s[0].y >= s[2].y else s[2]
+		var to := (s[0] if s[0].y >= s[2].y else s[2]) + Vector2(0, SOLE)
+		to.y = maxf(to.y, _legs.boss.global_position.y - SOLE)
+		_foot = _foot.lerp(to, 0.35) if _t - _snap[_bit] > 0.0 else to
 	return _foot
 
 
