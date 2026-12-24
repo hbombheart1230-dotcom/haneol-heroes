@@ -34,6 +34,47 @@ INK_GAP_MAX = 2500  # 이보다 큰 밝은 덩어리(치마 천)는 그대로
 INK_RING_DARK = 140  # 둘레 평균 밝기(가장 밝은 채널)가 이보다 어두우면 먹
 BBOX_ALPHA = 10  # 이보다 옅은 번짐은 크기 맞출 때 무시
 
+# 밝은 살·붓털·흰 치마는 흰 바탕과 색이 가까워 함께 뚫렸다 (12-24: 세종 코·입·턱과 두루마리, 사임당 붓털·치마): 이 칸(원본 좌표)에서는
+# 바탕에서 KEEP_REACH px까지만 빼고, 둘러싸인 순백도 몸으로 둔다.
+KEEP_BOX = {
+    "yi_sun_sin": [(600, 230, 730, 330)],  # 주먹
+    "sejong": [(320, 160, 560, 480), (60, 350, 410, 750), (770, 250, 990, 440)],  # 얼굴, 두루마리, 손
+    # 얼굴, 붓털 둘, 치마 접힌 흰 단 (비스듬해서 나눔), 치마 왼쪽 자락
+    "shin_saimdang": [(373, 107, 610, 440), (560, 410, 730, 520), (620, 520, 730, 560),
+        (176, 675, 300, 720), (205, 671, 300, 675), (232, 667, 300, 671), (256, 655, 300, 667), (30, 950, 300, 1250)],
+}
+KEEP_REACH = 2
+# 깃털·머리카락·술 사이에 갇힌 흰 바탕 (구멍 기준 HOLE_MIN보다 작아 남던 흰 점): 이 칸에 통째로 든
+# 무채색 흰 덩어리는 바탕으로 본다 (칸 밖으로 이어진 번개 심·옷은 그대로).
+POCKET_BOX = {
+    "yi_sun_sin": [(0, 80, 460, 400), (80, 333, 300, 533), (300, 413, 367, 500), (597, 400, 640, 523)],
+    "gwanggaeto": [(173, 133, 460, 587), (704, 113, 1024, 467), (440, 133, 627, 287)],
+    "shin_saimdang": [(60, 530, 380, 900), (300, 440, 390, 530)],  # 왼쪽 띠와 치마 사이
+}
+POCKET_FROM = 238  # 이보다 밝고
+POCKET_SAT = 14  # 색이 이보다 옅은 점
+POCKET_MIN = {"shin_saimdang": 300}  # 이보다 작은 덩어리는 그대로 (띠의 흰 무늬)
+POCKET_REACH = 4  # 갇힌 흰 바탕 둘레를 반투명으로 빼는 깊이
+
+
+def in_boxes(shape: tuple, boxes: list) -> np.ndarray:
+    m = np.zeros(shape, bool)
+    for x0, y0, x1, y1 in boxes:
+        m[y0:y1, x0:x1] = True
+    return m
+
+
+def pockets(cand: np.ndarray, boxes: list, least: int) -> np.ndarray:
+    hit = np.zeros(cand.shape, bool)
+    lab, n = ndimage.label(cand, np.ones((3, 3)))
+    if n == 0 or not boxes:
+        return hit
+    size = np.bincount(lab.ravel())
+    for i, (sy, sx) in enumerate(ndimage.find_objects(lab), 1):
+        if size[i] >= least and any(x0 <= sx.start and sx.stop <= x1 and y0 <= sy.start and sy.stop <= y1 for x0, y0, x1, y1 in boxes):
+            hit[sy, sx] |= lab[sy, sx] == i
+    return hit
+
 
 def ink_gaps(rgb: np.ndarray, cand: np.ndarray, box: tuple) -> np.ndarray:
     x0, y0, x1, y1 = box
@@ -50,7 +91,7 @@ def ink_gaps(rgb: np.ndarray, cand: np.ndarray, box: tuple) -> np.ndarray:
     return hit
 
 
-def cut_soft(img: Image.Image, reach: int, light_from: int, ink_box: tuple = None) -> Image.Image:
+def cut_soft(img: Image.Image, reach: int, light_from: int, ink_box: tuple = None, hero: str = "") -> Image.Image:
     a = np.asarray(img.convert("RGB")).astype(np.float32)
     lo = a.min(axis=2)
     light = lo >= WHITE
@@ -63,16 +104,26 @@ def cut_soft(img: Image.Image, reach: int, light_from: int, ink_box: tuple = Non
         big = [i + 1 for i, sl in enumerate(ndimage.find_objects(plab))
                if (plab[sl] == i + 1).sum() >= HOLE_MIN and (plab[sl] == i + 1).mean() >= HOLE_FILL]
         bg |= np.isin(plab, big)
+    keep_in = in_boxes(lo.shape, KEEP_BOX.get(hero, []))
+    bg &= ~(keep_in & ~np.isin(lab, list(edge)))  # 몸 안에 둘러싸인 순백은 구멍이 아니다
+    white = (lo >= POCKET_FROM) & (a.max(axis=2) - lo < POCKET_SAT) & ~bg & ~keep_in
+    pocket = pockets(white, POCKET_BOX.get(hero, []), POCKET_MIN.get(hero, 3))
     # 배경에서 밝은 점을 따라 reach 걸음 안쪽 (어두운 윤곽선을 넘지 않는다)
     soft = bg.copy()
     lightish = lo >= light_from
     step = ndimage.generate_binary_structure(2, 2)
-    for _ in range(reach):
-        soft = ndimage.binary_dilation(soft, step) & (lightish | bg)
+    for i in range(reach):
+        grown = ndimage.binary_dilation(soft, step) & (lightish | bg)
+        soft = grown if i < KEEP_REACH else np.where(keep_in, soft, grown)
     soft &= ~(light & ~bg)  # 둘러싸인 순백 심은 그대로
+    if pocket.any():
+        near = pocket.copy()
+        for _ in range(POCKET_REACH):
+            near = ndimage.binary_dilation(near, step) & lightish
+        soft |= near
     if ink_box:
-        gaps = ink_gaps(a, lightish & ~bg, ink_box)
-        soft |= ndimage.binary_dilation(gaps) & lightish
+        gaps = ink_gaps(a, lightish & ~bg & ~keep_in, ink_box)
+        soft |= ndimage.binary_dilation(gaps) & lightish & ~keep_in
     # 흰색 빼기 (color to alpha): alpha = 가장 어두운 채널이 흰색에서 떨어진 정도
     al = np.where(soft, (255.0 - lo) / 255.0, 1.0)
     al = np.where(bg, np.minimum(al, (255.0 - lo) / 255.0), al)
@@ -104,7 +155,7 @@ def main() -> None:
     for h in a.only:
         name, reach, light_from = HEROES[h]
         card = Image.open(os.path.join(ROOT, f"assets/ui/heroes/{h}.png"))
-        img = cut_soft(Image.open(os.path.join(a.src, name)), reach, light_from, INK_GAP_BOX.get(h))
+        img = cut_soft(Image.open(os.path.join(a.src, name)), reach, light_from, INK_GAP_BOX.get(h), h)
         img = fit(img, card.size)
         img.save(os.path.join(a.out, f"{h}_chosen.png"), optimize=True)
         print(h, img.size)
