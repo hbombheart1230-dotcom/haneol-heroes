@@ -106,7 +106,7 @@ func test_foe_is_hit_once_per_interval_however_often_cast() -> void:
 	assert_int(total).is_between(3, 5)  # 2초 / 0.5초
 
 
-func test_close_ring_fades_and_far_ring_stays() -> void:
+func test_rings_that_would_overlap_become_one() -> void:
 	var s := _skill()
 	var a := _enemy(Vector2(300, 0))
 	var c := _ctx(Vector2.ZERO, s)
@@ -114,12 +114,13 @@ func test_close_ring_fades_and_far_ring_stays() -> void:
 	_run(0.3)
 	var first := _rings()[0]
 	a.global_position = Vector2(400, 0)
-	_enemy(Vector2(340, 0))  # 사이 60 < 110
+	_enemy(Vector2(150, 0))  # 사이 250: 가운데 고리는 안 닿지만 바깥 글자 줄이 겹쳐 보인다
 	s.cast(c, 0.0)
 	assert_bool(first.fading).is_true()
 	_run(0.2)
 	assert_int(_rings().size()).is_equal(1)
-	_enemy(Vector2(0, 200))  # 멀리
+	c.player.global_position = Vector2(-300, 0)
+	_enemy(Vector2(-300, 60))  # 멀리 (사이 450쯤)
 	s.cast(c, 0.0)
 	_run(0.2)
 	assert_int(_rings().size()).is_equal(2)
@@ -142,20 +143,16 @@ func test_rings_that_meet_later_become_one() -> void:
 	assert_bool(is_instance_valid(a)).is_true()
 
 
-func test_enemy_between_two_rings_is_hit_by_one() -> void:
+## 겹 고리의 안팎이 닿는 자리의 적도 한 고리에만 (pair_free 끔).
+func test_enemy_between_the_pair_is_hit_by_one() -> void:
 	var s := _skill()
+	s.outer_radius = 190.0
+	s.pair_free = false
 	_enemy(Vector2(300, 0))
-	var c := _ctx(Vector2.ZERO, s)
-	s.cast(c, 0.0)
-	var far := _enemy(Vector2(100, 200))
-	s.cast(c, 0.0)
-	assert_int(_rings().size()).is_equal(2)
-	assert_float(_rings()[0].global_position.distance_to(_rings()[1].global_position)).is_greater(s.radius)
-	var mid := _enemy((_rings()[0].global_position + _rings()[1].global_position) * 0.5)
+	s.cast(_ctx(Vector2.ZERO, s), 0.0)
+	var mid := _enemy(Vector2(300, 150))
 	_run(2.0)
-	var lost := mid.health.max - mid.health.current
-	assert_int(lost).is_between(s.damage, s.damage * 5)  # 2초 / 0.5초
-	assert_bool(is_instance_valid(far)).is_true()
+	assert_int(mid.health.max - mid.health.current).is_between(s.damage, s.damage * 5)  # 2초 / 0.5초
 
 
 ## 함께 싸우는 세종과 고른 세종 사이도 같다. 약한 쪽이 이어도 피해는 센 쪽 그대로.
@@ -195,10 +192,10 @@ func test_double_ring_card_picked_later_makes_both() -> void:
 	assert_int(_rings().size()).is_equal(2)
 
 
-## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 열둘.
+## 30초 재기: 큰 몸 하나(big) · 졸병 여섯(crowd) · 흩어진 열둘(spread). 패 0·6·12장, 씨 여섯.
 func test_measure(timeout := 1200000) -> void:
 	for target: String in ["big", "crowd", "spread"]:
-		for n: int in [12]:  # 13 = 12장에서 두 겹 고리만 뺌
+		for n: int in [0, 6, 12]:  # 13 = 12장에서 두 겹 고리만 뺌
 			for kind: String in ["before", "after", "after_pair"]:
 				var row := Lib.Builds.row("sejong", "letter", mini(n, 12))
 				if n == 13:
@@ -206,7 +203,7 @@ func test_measure(timeout := 1200000) -> void:
 				var hits := [0]
 				var tap := 0.0
 				var all := 0.0
-				for sd: int in [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]:
+				for sd: int in [11, 12, 13, 14, 15, 16]:
 					var rig = await Lib.make(self, "sejong", row, sd, 0.2)
 					var tap_sk := rig.caster.kit.tap as JeongeumSkill
 					tap_sk.single = kind != "before"
@@ -231,5 +228,5 @@ func test_measure(timeout := 1200000) -> void:
 							tap += float(rig.tally[src]) / 30.0
 					rig.teardown()
 					child_entered_tree.disconnect(f)
-				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 360.0, tap / 12.0, all / 12.0])
+				print("[sj-single] %s p%d %s hits/s=%.2f tap_dps=%.1f all_dps=%.1f" % [target, n, kind, hits[0] / 180.0, tap / 6.0, all / 6.0])
 	assert_bool(true).is_true()

@@ -2,7 +2,7 @@ class_name GlyphSingle
 extends RefCounted
 ## 정음진은 겹치지 않는다 (사용자 12-24 "걸린 애 이중으로 안 걸리게 해. 정신없고 너무 과해"). 고른 세종과 함께 싸우는 세종의 고리를 같이 본다.
 ##  - 이미 걸린 적에게 또 쓰면: 새로 그리지 않고 있던 고리를 이어 준다 (renew: 지속만 새로, 글자가 한 번 또렷해짐).
-##  - 가운데 사이가 고리 반지름보다 가까워지면: 앞 고리가 FADE초 안에 스러진다 (고리가 적을 따라가다 만나도).
+##  - 보이는 글자 고리끼리 겹치면 (바깥 줄까지, drawn_edge): 앞 고리가 FADE초 안에 스러진다 (고리가 적을 따라가다 만나도).
 ##  - 고리 둘이 닿는 자리의 적: 어느 고리든 hit_interval에 한 번만 맞는다 (busy).
 
 const FADE := 0.15
@@ -66,7 +66,16 @@ static func settle(o: OrbitGlyphs) -> void:
 
 
 static func near(a: OrbitGlyphs, b: OrbitGlyphs) -> bool:
-	return a.global_position.distance_to(b.global_position) < maxf(a.radius, b.radius)
+	return a.global_position.distance_to(b.global_position) < drawn_edge(a) + drawn_edge(b)
+
+
+## 화면에 보이는 고리의 끝(px): 가장 바깥 줄 + 글자 반. 가운데 판정 고리만 보면 바깥 줄끼리 겹쳐 보인다 (전후 화면 12-24).
+static func drawn_edge(o: OrbitGlyphs) -> float:
+	var r := o.radius + o.draw_offset
+	for e in o.echoes:
+		if is_instance_valid(e):
+			r = maxf(r, e.radius + e.draw_offset)
+	return r + OrbitGlyphs.GLYPH_PX * o.glyph_scale * 0.5
 
 
 ## 다른 고리가 이 적을 방금(hit_interval 안에) 쳤나.

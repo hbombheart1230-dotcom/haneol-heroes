@@ -1,6 +1,6 @@
 extends SceneTree
 ## 정음진 겹침 전후 (사용자 12-24): 0.7초마다 네 번 쓰고 0.5초마다 찍는다. single 끔 = 전, 켬 = 후.
-## 판: boss = 대장 하나에 연달아 / pair = 가까운 적 둘(사이 90px)에 번갈아 / wide = 둘(사이 170px)에 번갈아.
+## 판: boss = 대장 하나에 연달아 / pair = 가까운 적 둘(사이 90px)에 번갈아 / wide = 사이 170px, far = 사이 350px (고리 둘이 따로 서도 되는 거리).
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/jeongeum_single_board.gd -- <out 폴더>
 ## <판>_<before|after>_<칸>.png, 줄: SJSINGLE <판> <전후> rings <최대> lost <피해>
 
@@ -27,10 +27,10 @@ func _run() -> void:
 	for i in 200:
 		await process_frame
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 200)
-	for kind: String in ["boss", "pair", "wide"]:
+	for kind: String in ["boss", "pair", "wide", "far"]:
 		for on: bool in [false, true]:
 			ShotStage.move_hero(main, spot)
-			var half := 45.0 if kind == "pair" else 85.0
+			var half: float = {"pair": 45.0, "far": 175.0}.get(kind, 85.0)
 			var at: Array[Vector2] = []
 			if kind == "boss":
 				at.append(Vector2(0, -230))
