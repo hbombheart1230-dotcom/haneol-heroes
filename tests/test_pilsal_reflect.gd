@@ -99,6 +99,21 @@ func test_where_the_dash_starts_decides() -> void:
 		a.free()
 
 
+## 곁에서 바깥으로 튀어 나간 내닫기는 (물러난 자리에서 불화살을 만나도) 되받기가 아니다 — 아무 쪽으로나 내닫는 손이 저절로 풀지 않게.
+func test_dashing_out_from_beside_him_does_not_count() -> void:
+	var r := _boss_with_hero()
+	var p: Player = r[0]
+	var e: Enemy = r[2]
+	e.global_position = Vector2.ZERO
+	p.global_position = Vector2(0, 120)
+	p.dash = DashCharges.new(2, 1.0)
+	p.request_dash(Vector2.DOWN)
+	p.global_position = Vector2(0, 300)
+	assert_bool(PilsalReflectAnswer.in_place(e, p, _d().reflect_min_px)).is_false()
+	p.request_dash(Vector2.DOWN)  # 이어서 한 번 더: 이번엔 물러난 자리에서 시작
+	assert_bool(PilsalReflectAnswer.in_place(e, p, _d().reflect_min_px)).is_true()
+
+
 ## 바닥 금빛과 판정은 같은 식: 금빛이면 되받아지고, 아니면 안 된다.
 func test_gold_means_it_can_be_returned() -> void:
 	var r := _boss_with_hero()

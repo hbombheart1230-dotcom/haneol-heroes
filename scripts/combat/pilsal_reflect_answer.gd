@@ -38,12 +38,13 @@ static func tick(e: Enemy) -> void:
 	_shoot_due(e)
 
 
-## 지금 이 영웅이 불화살을 되받을 자리인가: 대장에게서 px 물러나 있거나, 거기서 내닫기 시작했다. 바닥 금빛(PilsalReflectView)·불화살 높이·판정이 다 이것을 본다.
+## 지금 이 영웅이 불화살을 되받을 자리인가: 대장에게서 px 물러나 있다 (내닫는 중이면 내닫기를 시작한 자리가). 바닥 금빛(PilsalReflectView)·불화살 높이·판정이 다 이것을 본다.
 static func in_place(boss: Variant, p: Player, px: float) -> bool:
 	var e := MetaRef.valid(boss) as Enemy
-	if e == null or p.global_position.distance_to(e.global_position) >= px:
+	if e == null:
 		return true
-	return p.in_dash_link(AFTER_DASH) and p.dash_start_position().distance_to(e.global_position) >= px
+	var at := p.dash_start_position() if p.in_dash_link(AFTER_DASH) else p.global_position  # 내닫는 중엔 시작한 자리만: 곁에서 아무 쪽으로나 튀어 나간 내닫기는 아님
+	return at.distance_to(e.global_position) >= px
 
 
 ## 못 받은 까닭 (발마다 한 번, EnemyArrow.step): 높이 뜬 채 머리 위로 = 너무 가까움 · 낮은데 곁을 지나감 = 불화살로 내달아야.
