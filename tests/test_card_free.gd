@@ -90,7 +90,7 @@ func test_side_mode_learns_every_card() -> void:
 				st[hand[0].id] = int(st.get(hand[0].id, 0)) + 1
 			var majors := mp.upgrades.filter(func(u: UpgradeDef) -> bool: return u and int(st.get(u.id, 0)) > 0)
 			if free:
-				assert_int(majors.size()).override_failure_message("%s 큰 변형" % h.id).is_equal(mp.upgrades.size())
+				assert_int(majors.size()).override_failure_message("%s 큰 변형" % h.id).is_equal(mp.upgrades.filter(func(u: UpgradeDef) -> bool: return u and u.weight > 0.0).size())  # 무게 0은 뺀 패
 
 
 ## 판을 차릴 때 정한다: 보통 전장 = 끔 (앞 판이 곁 모드였어도), 끝없는 싸움 전장 = 켬.
