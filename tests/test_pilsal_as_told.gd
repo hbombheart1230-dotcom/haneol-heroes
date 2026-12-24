@@ -30,6 +30,7 @@ func test_oidang_gold_means_it_is_caught() -> void:
 				while float(g["land"]) - now > 0.3:
 					_step(b)
 				var gold := float(g["near"]) > 0.0
+				way = (b.global_position - spot).normalized()  # 기다리는 동안 오이당이 움직였을 수 있다: 지금 있는 쪽으로
 				player.request_dash(way)
 				for i in 10:
 					player._physics_process(DT)
@@ -37,7 +38,7 @@ func test_oidang_gold_means_it_is_caught() -> void:
 					if a.gulp_at < INF:
 						break
 				assert_bool(gold).override_failure_message("%s %dpx" % [id, px]).is_equal(px < 113.0)
-				assert_bool(a.gulp_at < INF).override_failure_message("%s %.0f도 %dpx: 금빛 %s" % [id, rad_to_deg(turn), px, gold]).is_equal(gold)
+				assert_bool(a.gulp_at < INF).override_failure_message("%s %.0f도 %dpx: 금빛 %s 대장 %s 자리 %s" % [id, rad_to_deg(turn), px, gold, b.global_position, spot]).is_equal(gold)
 				_drop()
 
 
