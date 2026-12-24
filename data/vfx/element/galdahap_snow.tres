@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/galdahap.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/galdahap_cut.tres" id="own_cut"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -240,6 +241,8 @@ sizes = PackedFloat32Array(1.0, 0.9)
 [resource]
 script = ExtResource("1_set")
 sweep_flow = ExtResource("sweep_flow")
+; 29: 도끼 휘두르기 = 벤 자국 한 획 (sweep_flow의 널빤지 결 대신)
+own_cut = ExtResource("own_cut")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.95, 0.97, 1.0, 1)
 element = &"snow"
