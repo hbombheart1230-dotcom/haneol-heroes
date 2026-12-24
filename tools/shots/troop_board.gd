@@ -69,7 +69,8 @@ func _one(id: String, out: String, mode: int) -> void:
 	if d == null:
 		print("TROOP %s none" % id)
 		return
-	d = BossDraw.apply(d, 7, -1, mode, mode)
+	d = BossDraw.apply(d, 7, -1, mode, mode).duplicate()
+	d.xp = 0  # 경지가 올라 영웅 그림이 바뀌지 않게
 	var e := sp.spawn_at(d, home + Vector2(-250, -70), Callable(), true)
 	if e == null:
 		print("TROOP %s spawn failed" % id)
