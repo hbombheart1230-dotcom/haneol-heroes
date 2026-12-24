@@ -70,12 +70,15 @@ func _ring() -> int:  # 걸린 것을 모두 지금 부른다. 반환: 부른 �
 	return ds.size()
 
 
-func _egg() -> BranchRuleEgg:
-	for br in (load("res://data/heroes/shin_saimdang.tres") as HeroData).upgrade_pool.branches:
-		if br and br.rule and br.rule.effect is BranchRuleEgg:
-			SynergyState.active.append(br.rule)
-			return br.rule.effect as BranchRuleEgg
-	return null
+## 벌레 패 두 장을 든 사임당 (모아 터뜨리기는 패 v4부터 갈래가 아니라 풀벌레 기술이 가진다, CritterPile.rule).
+func _pile() -> CritterPileData:
+	var h := (load("res://data/heroes/shin_saimdang.tres") as HeroData).duplicate() as HeroData
+	h.kit = h.kit.duplicate() as SkillKit
+	var s := h.kit.tap.duplicate() as CritterSkill
+	s.count = s.count_base + s.pile.cards_need
+	h.kit.tap = s
+	player.hero = h
+	return CritterPile.rule(player)
 
 
 func test_logger_sees_the_line() -> void:  # 자가 살아 있나: 일부러 쥐고 지우면 센다
@@ -87,7 +90,7 @@ func test_logger_sees_the_line() -> void:  # 자가 살아 있나: 일부러 쥐
 
 
 func test_butterfly_target_gone_before_it_lands() -> void:
-	var r := _egg()
+	var r := _pile()
 	assert_object(r).is_not_null()
 	var en := _mob(Vector2(100, 0))
 	var c := _ctx([en])
@@ -96,6 +99,7 @@ func test_butterfly_target_gone_before_it_lands() -> void:
 		b.ctx = c
 		b.owner_node = player
 		b.target = en
+		b.bites = (player.hero.kit.tap as CritterSkill).bites_base  # 모인 힘은 마릿수가 아니라 입으로 센다 (CritterPile.strength)
 		b.add_to_group(CritterSkill.GROUP)
 		sp.add_child(b)
 		b.set_physics_process(false)
@@ -107,7 +111,7 @@ func test_butterfly_target_gone_before_it_lands() -> void:
 
 
 func test_butterfly_target_gone_after_it_lands() -> void:  # 빨리 물기 끝내기 + 둘째 나비
-	var r := _egg()
+	var r := _pile()
 	var en := _mob(Vector2(100, 0))
 	en.health.max = 100000
 	en.health.current = 100000
