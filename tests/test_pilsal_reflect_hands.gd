@@ -90,6 +90,7 @@ func _window(id: String, hand: Callable, from_px: float = 110.0) -> Dictionary:
 	for n in sp.get_children():
 		if n is EnemyArrow or n is ArrowDeflect or n is PilsalReflectView:
 			n.free()
+	e.free()  # 남기면 다음 창의 영웅이 겹친 몸들에 끼어 못 걷는다 (한 틱 5.7px가 0.3px, 28)
 	p.free()
 	return out
 
