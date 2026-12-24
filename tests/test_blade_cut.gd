@@ -80,22 +80,12 @@ func test_reap_circles_once_only_for_the_spin() -> void:
 	add_child(world)
 	var fx := BladeCutFx.cone(world, c, Vector2.ZERO, Vector2.DOWN, 240.0, 360.0, -1.0)
 	fx.set_process(false)
+	assert_float(c.span * 360.0).is_less_equal(300.0)  # 가장 많이 보일 때도 온 고리가 아니다 (메인 12-24)
 	assert_float(fx.at(0.0, 0.0).length()).is_less(200.0)
 	assert_float(fx.at(0.9, 0.0).length()).is_equal_approx(240.0, 0.1)
 	for k: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.THRUST]:
 		d.kind = k
 		assert_object(s.cut_for("대숲 낫질", d)).is_null()
-
-
-## 덮치기 양옆 띠: 두 날이 서로 거울 (날은 바깥쪽).
-func test_wing_cuts_face_outward() -> void:
-	var c: BladeCutData = load("res://data/vfx/flow/jungnim_wing_cut.tres")
-	var world: Node2D = auto_free(Node2D.new())
-	add_child(world)
-	for side: float in [-1.0, 1.0]:
-		var fx := BladeCutFx.play(world, c, Vector2(side * 200.0, 0), Vector2(side * 200.0, 460), 240.0, Vector2(side, 0))
-		fx.set_process(false)
-		assert_float(absf(fx.to_global(fx.at(0.5, 0.0)).x)).is_greater(300.0)
 
 
 ## 갈다합 도끼: 내려베기와 이어 치는 가로 타 둘 다 벤 자국, 다음 예고(이어치기 틈) 언저리에서 다 마른다. 붓 그림은 안 나온다.

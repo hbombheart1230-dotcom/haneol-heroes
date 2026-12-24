@@ -10,6 +10,8 @@ extends Resource
 @export var hold: float = 0.05
 ## 꼬리부터 마르는 초.
 @export var dry: float = 0.38
+## 한 번에 보이는 길이의 한도 (길의 몫): 끝이 더 가면 꼬리가 그만큼 뒤쫓는다. 한 바퀴 도는 베기가 고리로 안 보이게 0.83 = 300도. 2 = 한도 없음.
+@export var span: float = 2.0
 ## 맞는 칸에 이미 그어진 몫.
 @export var start_k: float = 0.35
 @export_group("꼴")

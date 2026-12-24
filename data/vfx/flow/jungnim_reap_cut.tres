@@ -11,6 +11,7 @@ draw = 0.2
 hold = -0.18
 dry = 0.28
 start_k = 0.22
+span = 0.8
 depth = 0.46
 spiral = 0.4
 cover = 0.2

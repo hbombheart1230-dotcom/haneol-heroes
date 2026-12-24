@@ -83,9 +83,7 @@ static func has_own(m: BossMarkData, fx: EnemyFxSet) -> bool:
 
 ## 띠가 맞는 순간 (EnemyAttackFx.mark): 표시의 조각 → 표시의 띠 획 → 표시 제 그림(false = 부르는 쪽이 그림) → 벌의 띠 획 하나 (없으면 예비 획).
 static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, dir: Vector2, length: float) -> bool:
-	if m.cut:
-		cut(m, source, pos, dir, length)
-	elif m.scatter_tex:
+	if m.scatter_tex:
 		BandScatterFx.play(m, pos, dir, length)
 	elif m.band_fx:
 		play(m, fx, pos, dir, length)
@@ -94,19 +92,6 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 	else:
 		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
 	return true
-
-
-## 양옆 띠를 벤 자국으로: 쏜 적 쪽 끝 → 먼 끝, 날 = 적이 지나간 줄의 바깥쪽 (양옆이 서로 거울).
-static func cut(m: BossMarkData, source: Enemy, pos: Vector2, dir: Vector2, length: float) -> BladeCutFx:
-	var f := Feedback.instance
-	if f == null or f.fx == null:
-		return null
-	var d := dir.normalized()
-	var from := source.global_position if is_instance_valid(source) else pos - d
-	if (pos - from).dot(d) < 0.0:  # 이미 지나쳤으면 온 쪽에서
-		d = -d
-	var out := (pos - from) - d * (pos - from).dot(d)
-	return BladeCutFx.play(f.fx, m.cut, pos - d * length * 0.5, pos + d * length * 0.5, m.band_width, out)
 
 
 static func piece_of(fx: EnemyFxSet) -> BandPieceData:

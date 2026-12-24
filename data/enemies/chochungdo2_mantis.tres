@@ -24,7 +24,6 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/jungnim.tres" id="fz_skill"]
-[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_wing_cut.tres" id="wing_cut"]
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")
@@ -109,7 +108,6 @@ flank_from = 0.2
 flank_to = 1.0
 flank_gap = 0.0
 strike_delay = 0.3
-cut = ExtResource("wing_cut")
 ; 12-23: 흩날리는 잎(같은 낱장을 줄 맞춰 찍은 무늬로 보임) → 벌의 대나무 초록 획 하나 (BandMarkFx.stroke)
 
 [sub_resource type="Resource" id="T_pounce"]
