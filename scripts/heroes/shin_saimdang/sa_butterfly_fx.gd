@@ -18,6 +18,7 @@ const PAINT := 0.24
 const FALL := 0.07        ## 내리꽂히는 초
 const HOLD := 0.1         ## 꽂히기 전 날개를 접고 멈춰 있는 초
 const STILL := 0.07       ## 그 끝의 숨 멈춤 (실제 초)
+const BLOOM := 0.2         ## 꽂힌 나비가 펴지며 부서지는 초
 const AFTER := 1.05       ## 터진 뒤 사는 초
 const CHEST := Vector2(0, -34)
 const SIZE := Vector2(150.0, 214.0)  ## 날개 폭 px: 문턱(8마리) → 상한(12마리)
@@ -141,8 +142,11 @@ func _process(delta: float) -> void:
 	if _since >= AFTER:
 		queue_free()
 		return
-	_body.visible = _since < 0.12
-	_set_on(_body, "gone", _since / 0.12)
+	var open := clampf(_since / BLOOM, 0.0, 1.0)  # 날개가 활짝 펴지며 꽃잎으로 부서진다
+	_body.visible = open < 1.0
+	_set_on(_body, "size", size * lerpf(0.9, 1.4, 1.0 - (1.0 - open) * (1.0 - open)))
+	_set_on(_body, "flash", 1.0 - open)
+	_set_on(_body, "gone", open * open)
 	_set_on(_mark, "gone", clampf((_since - 0.25) / (AFTER - 0.35), 0.0, 1.0))
 	_set_on(_burst, "age", _since)
 
@@ -214,7 +218,7 @@ static func petal_mesh() -> ArrayMesh:
 		var p := PackedVector2Array()
 		var c := PackedColorArray()
 		var idx := PackedInt32Array()
-		for i in 34:
+		for i in 58:
 			var col := Color(VfxRng.f(), VfxRng.range_f(0.05, 1.0), VfxRng.f(), VfxRng.f())
 			for at: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
 				p.append(at)

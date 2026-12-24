@@ -10,8 +10,8 @@ extends RefCounted
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
 static var on_stack: Callable
-static var on_launch: Callable
-static var on_slam: Callable
+static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
+static var on_slam: Callable = SaButterflyFx.slam
 static var on_boost: Callable
 const BOOST := &"pile_boost"
 

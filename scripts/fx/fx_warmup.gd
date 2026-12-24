@@ -136,6 +136,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(RopeStrand.SHADER)
 	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
 		found["flow"].append(GwStorm.BOLT)
+	if r is PlumBlossomSkill and not found["flow"].has(SaButterflyFx.WING):  # 사임당 큰 나비 (28): 표시만 — 그물째 SaButterflyFx.warm이 데운다
+		found["flow"].append(SaButterflyFx.WING)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():

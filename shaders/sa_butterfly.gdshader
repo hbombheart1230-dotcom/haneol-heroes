@@ -35,7 +35,13 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(tex, UV);
+	vec2 px = vec2(length(dFdx(UV)), length(dFdy(UV))) * 0.27;   // 그림을 줄여 그릴 때 거칠지 않게 네 점을 고른다 (그림에 작은 판이 없다)
+	vec4 a0 = texture(tex, UV + px);
+	vec4 a1 = texture(tex, UV - px);
+	vec4 a2 = texture(tex, UV + vec2(px.x, -px.y));
+	vec4 a3 = texture(tex, UV + vec2(-px.x, px.y));
+	float cover = (a0.a + a1.a + a2.a + a3.a) * 0.25;
+	vec4 t = vec4((a0.rgb * a0.a + a1.rgb * a1.a + a2.rgb * a2.a + a3.rgb * a3.a) / max(cover * 4.0, 0.001), cover);
 	vec2 p = UV - vec2(0.5, 0.5);
 	float n = texture(noise_tex, UV * 0.5 + seed).r;
 	float hair = texture(noise_tex, vec2(atan(p.y, p.x) * 0.9 + seed, length(p) * 0.35)).r;   // 몸통에서 뻗는 붓결

@@ -1,0 +1,68 @@
+extends GdUnitTestSuite
+## 사임당 큰 나비 그림 (28): 그림 자리에 꽂혀 있고, 날아오른 나비가 꽂히고, 적이 사라지면 흩어지고, 스스로 사라진다.
+
+var ctx: SkillContext
+var en: Enemy
+
+
+func before_test() -> void:
+	GameTime.reset()
+	ctx = SkillContext.new()
+	ctx.fx = auto_free(FxLayer.new())
+	ctx.hit_stop_enabled = false
+	add_child(ctx.fx)
+	en = auto_free(Enemy.new())
+	en.set_process(false)
+	en.set_physics_process(false)
+
+
+func after_test() -> void:
+	GameTime.reset()
+
+
+func _place(e: Enemy, at: Vector2) -> void:
+	add_child(e)
+	e.global_position = at
+
+
+func test_picture_slots_are_filled() -> void:
+	assert_bool(CritterPile.on_launch.is_valid()).is_true()
+	assert_bool(CritterPile.on_slam.is_valid()).is_true()
+
+
+func test_more_critters_make_a_bigger_butterfly() -> void:
+	_place(en, Vector2(50, 60))
+	var small := SaButterflyFx.launch(ctx, en, 8, [Vector2(50, 60)])
+	var big := SaButterflyFx.launch(ctx, en, 12, [Vector2(50, 60)])
+	assert_float(big.size).is_greater(small.size)
+	assert_float(SaButterflyFx.launch(ctx, en, 99, []).size).is_equal(big.size)
+
+
+func test_launched_butterfly_is_the_one_that_slams() -> void:
+	_place(en, Vector2(50, 60))
+	var fx := SaButterflyFx.launch(ctx, en, 10, [Vector2(20, 60), Vector2(80, 60)])
+	fx._process(0.5)
+	SaButterflyFx.slam(ctx, en, 10, 500)
+	assert_bool(fx.hit).is_true()
+	assert_bool(en.has_meta(SaButterflyFx.META)).is_false()
+	SaButterflyFx.slam(ctx, en, 10, 250)  # 거듭 꽃잎: 둘째는 작은 새 나비
+	var all := ctx.fx.get_children().filter(func(c: Node) -> bool: return c is SaButterflyFx)
+	assert_int(all.size()).is_equal(2)
+	assert_float((all[1] as SaButterflyFx).size).is_less(fx.size)
+	fx._process(SaButterflyFx.AFTER + 0.01)
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+
+
+func test_scatters_when_no_slam_comes() -> void:
+	_place(en, Vector2.ZERO)
+	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.5)
+	fx._process(1.0)
+	fx._process(0.35)
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+	assert_bool(fx.hit).is_false()
+
+
+func test_rise_mesh_has_one_stroke_per_critter() -> void:
+	assert_object(SaButterflyFx.rise_mesh([], Vector2.ZERO, Vector2(0, -200))).is_null()
+	var one := SaButterflyFx.rise_mesh([Vector2.ZERO], Vector2.ZERO, Vector2(0, -200)).surface_get_array_len(0)
+	assert_int(SaButterflyFx.rise_mesh([Vector2.ZERO, Vector2(30, 0), Vector2(-30, 0)], Vector2.ZERO, Vector2(0, -200)).surface_get_array_len(0)).is_equal(one * 3)
