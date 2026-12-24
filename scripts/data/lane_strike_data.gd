@@ -41,7 +41,7 @@ extends StageHazardData
 @export var ground_burst: float = 0.0
 ## 줄을 따라 쓸고 가는 긴 붓 획 수 (물살 띠, 0 = 없음)·색·길이(px)·빠르기(px/초)·시간.
 @export var sweep_streaks: int = 0
-@export var sweep_color: Color = Color(0.86, 0.97, 1.0, 0.85)
+@export var sweep_color: Color = Color(0.86, 0.97, 1.0, 0.6)
 @export var sweep_len: float = 300.0
 @export var sweep_speed: float = 700.0
 @export var sweep_time: float = 0.45

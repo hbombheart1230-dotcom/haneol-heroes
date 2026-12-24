@@ -70,7 +70,7 @@ const PATH := "res://data/feel/troop_hit.tres"
 ## 내려찍기: 찍힌 자리에서 바깥으로 그어지는 붓 획 수 (0 = 예전 초승달), 길이(예고 반지름 몫), 굵기(길이 몫), 시간, 색.
 @export var slam_streaks: int = 6
 @export var slam_len_k: float = 0.75
-@export var slam_thick: float = 0.3
+@export var slam_thick: float = 0.18
 @export var slam_time: float = 0.42
 @export var slam_color: Color = Color(0.98, 0.97, 0.93, 0.95)
 ## 밀려 나가는 흙먼지: 수, 크기(반지름 몫), 시간, 색 (옅은 잿빛 — 검지 않게).

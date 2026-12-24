@@ -114,7 +114,7 @@ func _strike_fx(r: Vector3) -> void:
 			if view.has_point(at):
 				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
-					TroopHitFx.ground_burst(null, at, data.ground_burst, PaintFlashLayer.Layer.TOP)
+					TroopHitFx.ground_burst(null, at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst * VfxRng.range_f(0.65, 1.2), PaintFlashLayer.Layer.TOP)
 			x += data.hit_spacing
 
 
@@ -174,7 +174,7 @@ func _sweep(r: Vector3) -> void:
 		var span := data.sweep_len * VfxRng.range_f(0.6, 1.0)
 		var at := Vector2(lerpf(x0, x1, VfxRng.f()) - span * 0.3, y)
 		l.put(PaintFlashLayer.Layer.TOP, art, at, Vector2(data.sweep_speed * VfxRng.range_f(0.7, 1.1), 0.0),
-			Vector2(span, span * 0.09), 0.0, 0.4, data.sweep_time * VfxRng.range_f(0.7, 1.0), data.sweep_color)
+			Vector2(span, span * 0.06), 0.0, 0.4, data.sweep_time * VfxRng.range_f(0.7, 1.0), data.sweep_color)
 
 
 func _draw_lobs(r: Vector3) -> void:
