@@ -159,7 +159,7 @@ func strike() -> void:
 	for s in spots:
 		Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
 		if data.ground_burst > 0.0 and data.shape == BattleEventData.Shape.CIRCLE:
-			TroopHitFx.ground_burst(null, s, data.radius * data.ground_burst, PaintFlashLayer.Layer.TOP)
+			GroundHitFx.burst(s, data.radius * data.ground_burst, true)
 	_play(data.strike_sfx, data.strike_pitch)
 	if Feedback.instance:
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)

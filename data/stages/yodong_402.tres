@@ -168,6 +168,7 @@ boss_at = Vector2(6, -1202)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"ice"
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])

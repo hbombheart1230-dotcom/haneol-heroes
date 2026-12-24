@@ -177,6 +177,7 @@ boss_at = Vector2(78, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"wood"
 element = ExtResource("stage_el")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

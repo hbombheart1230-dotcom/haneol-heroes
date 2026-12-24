@@ -6,6 +6,7 @@
 ; 12-15 사용자 안 2: 12-10 다시 굽기 뒤에도 남은 밝힘이 까만 바닥 위에서 적을 허옇게 → 0.26→0.10 (color_fix로 실제 +0.05).
 [resource]
 script = ExtResource("1_clarity")
+floor_kind = &"ice"
 ghost_scale = 0.6
 halo_scale = 0.3
 lift_add = 0.1

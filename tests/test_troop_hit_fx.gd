@@ -61,29 +61,21 @@ func test_contact_stays_inside_reach() -> void:
 
 func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	var l := _layer()
-	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.CONE))
+	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST))
 	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 번짐 (별 심 없음)
 	assert_int(l.live_on(L.TOP)).is_equal(2)  # 먹 심 + 붓 호
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
 
 
-## 12-24 troops-29: 졸병 찌르기 = 초승달 대신 곧은 한 획 + 끝의 튐 둘, 내려찍기 = 바닥에서 바깥으로 그어지는 획 + 흙먼지.
-func test_grunt_thrust_is_a_straight_stroke() -> void:
-	var l := _layer()
-	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST))
-	assert_int(l.live_on(L.TOP)).is_equal(1 + 3)  # 먹 심 + 한 획 + 튐 둘
-	assert_int(l.live_on(L.FLOOR)).is_equal(1)
-
-
-func test_grunt_slam_lands_on_the_floor() -> void:
-	var d := TroopHitData.get_default()
+## 12-24 troops-29: 졸병 내려찍기는 초승달 없이 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만), 찌르기는 예전 초승달 그대로.
+func test_grunt_slam_has_no_arc() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SLAM))
-	assert_int(l.live_on(L.TOP)).is_equal(1)  # 먹 심만 (초승달 없음)
-	assert_int(l.live_on(L.FLOOR)).is_equal(d.slam_streaks + d.slam_dust + 1)
+	assert_int(l.live_on(L.TOP)).is_equal(1)  # 먹 심만
+	assert_int(l.live_on(L.FLOOR)).is_equal(1)
 	var l2 := _layer()  # 정예는 제 기술 그림이 있어 예전 그대로
 	TroopHitFx.play(l2, _enemy(EnemyAttackData.Kind.SLAM, func(e: Enemy) -> void: e.data.is_elite = true))
-	assert_int(l2.live_on(L.FLOOR)).is_equal(1)
+	assert_int(l2.live_on(L.TOP)).is_equal(2)
 
 
 func test_heavy_sparks_and_commander_mark() -> void:

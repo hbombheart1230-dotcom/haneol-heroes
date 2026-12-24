@@ -114,7 +114,7 @@ func _strike_fx(r: Vector3) -> void:
 			if view.has_point(at):
 				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
-					TroopHitFx.ground_burst(null, at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst * VfxRng.range_f(0.65, 1.2), PaintFlashLayer.Layer.TOP, false)  # 흙먼지 없이 (자리 여럿: 조각 상한 PaintFlashLayer.CAP 안)
+					GroundHitFx.burst(at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst, true)
 			x += data.hit_spacing
 
 

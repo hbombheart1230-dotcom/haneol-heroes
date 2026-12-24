@@ -164,6 +164,7 @@ boss_at = Vector2(30, -1330)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 hazards = Array[ExtResource("h_script")]([ExtResource("h_cover"), ExtResource("ev_gyeongbok_jurchen_fire"), ExtResource("sp_setpiece")])
 id = &"gyeongbokgung_1433"

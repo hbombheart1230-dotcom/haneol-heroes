@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_clarity")
+floor_kind = &"wood"
 ghost_scale = 0.3
 halo_scale = 2.0
 fire_scale = 0.4
