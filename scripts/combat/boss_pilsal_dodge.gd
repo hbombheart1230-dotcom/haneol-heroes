@@ -196,7 +196,7 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 			e.set_meta(ANSWER_BY, EnemyAttack.now_sec() + f.pilsal_answer_time)
 			BigBeatCueView.stagger(e, "지금 쳐라!", f.pilsal_answer_time, 56)  # 창 길이만큼만 크게 (Codex 12-17 '0.6초 제한이 안 읽힘')
 			if Feedback.instance:
-				Feedback.instance.play_db(&"gugak_buk", 5.0, 1.25)  # 창 열림 북 한 번 (귀로 박자)
+				Feedback.instance.play_db(&"gugak_buk", 9.0, 1.25)  # 창 열림 북 한 번 (귀로 박자)
 			return
 		-1:  # 나: 일찍 피함 — 살기만
 			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)

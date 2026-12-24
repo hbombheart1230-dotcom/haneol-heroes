@@ -4,6 +4,7 @@
 ; 평소 칼 slash −8, 명중 hit −15 → 큰 순간 북·징을 −5 안팎으로 (예전 −12 ~ −18). gugak_kill 하나가 일곱 자리에 쓰이던 것을 나눔:
 ; 국면 = 낮은 북+징, 부르기 = 방울(gugak_bang), 큰 박자 = 큰북, 그로기 = 확인음+북, 필살 예고 = 징+큰북 (처치는 gugak_kill 그대로).
 ; 12-24 소리 점검: duck이 음수(-6)라 음악이 한 번도 안 낮아졌다 (duck_music은 0 밑을 무시) → 양수로. focus = 떼 소리만 낮춤 (SfxFocus).
+; 폰 스피커(300Hz 위)에서 낮은 북은 12~14dB, 쿵(boom)은 19~25dB를 잃는다 → 큰 순간에는 가운데 소리(gugak_big·gugak_pyeon·gugak_bang)를 하나는 넣는다.
 ; 진동은 한 번짜리만 (진동 무늬 HapticBook은 사용자가 12-09에 고르지 않아 꺼 둔 그대로). 잡몹 처치는 진동 없음.
 
 [ext_resource type="Script" path="res://scripts/data/big_moment_data.gd" id="1_bm"]
@@ -68,7 +69,7 @@ moments = {
 &"hurt_big": {
 "duck": [5.0, 0.25],
 "focus": [9.0, 0.45],
-"snd": [["boom_sub", 2.0, 1.0]]
+"snd": [["boom_sub", 2.0, 1.0], ["gugak_big", 7.0, 0.7]]
 },
 &"phase": {
 "duck": [6.0, 0.5],
