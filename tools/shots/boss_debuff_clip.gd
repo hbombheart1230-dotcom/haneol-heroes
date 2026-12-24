@@ -73,9 +73,9 @@ func _run() -> void:
 		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
 	elif a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
-	var named := OS.get_environment("HH_CLIP_MOVE")  # 이름으로 고른 공격 (이어치기·변신 뒤 것까지)
+	var named := OS.get_environment("HH_CLIP_KIND")  # 종류 번호로 고른 공격 (이어치기·변신 뒤 것까지)
 	if named != "":
-		hit = _find(e.data, named, {})
+		hit = _find(e.data, int(named), {})
 	for hand in a[4].split("-", false):
 		var landed := int(e.get_meta(BossDebuff.LANDED, 0))
 		var broken := int(e.get_meta(BossDebuff.BROKEN, 0))
@@ -92,11 +92,11 @@ func _run() -> void:
 	quit()
 
 
-func _find(r: Resource, named: String, seen: Dictionary) -> EnemyAttackData:
+func _find(r: Resource, named: int, seen: Dictionary) -> EnemyAttackData:
 	if r == null or seen.has(r):
 		return null
 	seen[r] = true
-	if r is EnemyAttackData and (r as EnemyAttackData).move_name == named:
+	if r is EnemyAttackData and int((r as EnemyAttackData).kind) == named:
 		return r
 	for q in r.get_property_list():
 		if not (int(q["usage"]) & PROPERTY_USAGE_STORAGE):

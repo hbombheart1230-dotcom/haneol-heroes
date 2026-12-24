@@ -137,19 +137,27 @@ static func defers(e: Enemy) -> bool:
 			if d.debuff == null and AttackSwap.to(a, d):
 				break
 		return true
-	if too_near(e, a.data):  # 멀 때 고른 사슬을 걸어와 코앞에서 던지면 대장 몸이 영웅과 사슬을 가린다 → 다른 수로
-		return _swap_near(e, a)
+	if too_near(e, a.data) and _swap_near(e, a):  # 멀 때 고른 사슬을 걸어와 코앞에서 던지면 대장 몸이 영웅과 사슬을 가린다 → 다른 수로
+		return true
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
 
 
 ## 이 거리에서 쓸 수 있는 디버프 아닌 수로 바꾼다. 바꿨으면 true = 이 틱은 쉬고 다음 틱에 모든 문을 새 수로 다시 지난다.
-## 모두 바로 전과 같은 종류면 그래도 하나를 쓴다 (서서 멈추지 않게). 잠긴 수(필살 등)는 그대로 둔다 (false).
+## 다시 쓰기를 기다리는 수(군기 40초)는 안 고른다.
+## 남은 것이 모두 바로 전과 같은 종류면 사슬에 딸린
+## 이어치기(사슬 끝 베기)까지 넣어 방금 친 것이 아닌 쪽을 쓴다 — 같은 기술이 잇달아 나오지도, 서서 멈추지도 않게. 잠긴 수(필살 등)는 그대로 둔다 (false).
 static func _swap_near(e: Enemy, a: EnemyAttack) -> bool:
 	var dist := e.global_position.distance_to((MetaRef.valid(e.target) as Node2D).global_position)
-	var fits := a.patterns.filter(func(d: EnemyAttackData) -> bool: return d.debuff == null and dist >= d.min_range)
+	var fits := a.patterns.filter(func(d: EnemyAttackData) -> bool: return d.debuff == null and dist >= d.min_range and BossPatternPicker._ready(d, a.used_at, a.age))
 	for d: EnemyAttackData in fits:
 		if AttackSwap.to(a, d):
 			return true
+	if a.has_meta(BossBigBeat.LOCK):
+		return false
+	if a.data.follow_up and a.data.follow_up.debuff == null:
+		fits.append(a.data.follow_up)
+	var was: Variant = BossPatternPicker.key_of(a.last_struck) if a.last_struck else null
+	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return BossPatternPicker.key_of(x) != was and BossPatternPicker.key_of(y) == was)
 	return not fits.is_empty() and AttackSwap.basic(a, fits[0])
 
 

@@ -58,7 +58,10 @@ static func make(e: Enemy) -> BossGrabView:
 ## 대장 몸 (EnemySprite3D.sync): 들고 있는 동안 팔을 치켜든 채, 던진 뒤 SWING초 동안 휘두른다. 맡았으면 true.
 static func drive(e: Enemy, rig: Node) -> bool:
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
-	if v == null or not v._held or e.is_stunned():
+	if v == null:
+		return false
+	if not v._held or e.is_stunned():  # 빠져나갔거나 비틀거림: 내려 둔 몸을 곧바로 되돌린다
+		v._rise()
 		return false
 	var since := v._t - v._thrown_at if v._thrown_at >= 0.0 else -1.0
 	if since > SWING + 0.18:

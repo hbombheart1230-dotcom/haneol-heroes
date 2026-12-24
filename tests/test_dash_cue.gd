@@ -81,6 +81,31 @@ func test_no_chain_in_the_face() -> void:
 		_drop()
 
 
+## 군기는 40초에 한 번: 가까워서 사슬을 접을 때도 기다림을 지킨다 (안 그러면 부순 군기가 곧바로 다시 선다 — 독립 검토 12-24).
+func test_the_swap_waits_for_the_flag_too() -> void:
+	for ready: bool in [false, true]:
+		var b := _open(load(WAKI), false, false)
+		var a := b.attack
+		var chain := _chain(b)
+		var flag: EnemyAttackData = a.patterns.filter(func(x: EnemyAttackData) -> bool: return x.reuse_after > 0.0)[0]
+		var combo: EnemyAttackData = a.patterns.filter(func(x: EnemyAttackData) -> bool: return x.debuff == null and x.reuse_after <= 0.0)[0]
+		a.last_kind = BossPatternPicker.shape_of(combo)
+		a.used_at[BossPatternPicker.key_of(flag)] = a.age - (flag.reuse_after + 1.0 if ready else 1.0)
+		a.data = chain
+		player.global_position = b.global_position + Vector2(0, 110)
+		assert_bool(BossDebuff.defers(b)).is_true()
+		if ready:
+			assert_object(a.data).is_same(flag)
+		else:  # 군기를 당겨 쓰지 않고, 부채바람과 사슬 끝 베기 가운데 방금 친 것이 아닌 쪽으로 메운다
+			for last: EnemyAttackData in [combo, chain.follow_up]:
+				a.data = chain
+				a.last_struck = last
+				assert_bool(BossDebuff.defers(b)).is_true()
+				assert_object(a.data).is_same(chain.follow_up if last == combo else combo)
+				assert_bool(BossDebuff.defers(b)).is_false()
+		_drop()
+
+
 func test_a_locked_chain_is_left_alone() -> void:
 	var b := _open(load(WAKI), false, false)
 	var chain := _chain(b)

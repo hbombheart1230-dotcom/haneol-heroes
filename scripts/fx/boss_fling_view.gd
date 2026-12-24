@@ -113,7 +113,7 @@ func _process(delta: float) -> void:
 	var a := e.attack if e else null
 	var mine := a != null and a.windup_serial == _serial
 	var since := _t - _hit if _hit >= 0.0 else -1.0
-	var over := a == null or (_hit < 0.0 and _t > 0.05 and not (mine and a.state == EnemyAttack.State.WINDUP)) \
+	var over := a == null or e.health.is_dead() or (_hit < 0.0 and _t > 0.05 and not (mine and a.state == EnemyAttack.State.WINDUP)) \
 		or (since > look.spring_time and (not mine or a.state != EnemyAttack.State.RECOVER or since > 3.0))
 	if over:
 		queue_free()
@@ -190,6 +190,8 @@ func _exit_tree() -> void:
 	var e := boss.get_ref() as Enemy if boss else null
 	if e and (MetaRef.live(e, BossDebuff.VIEW) == self or MetaRef.live(e, BossDebuff.VIEW) == null):  # 새 예고가 이미 제 그림을 걸었으면 그대로
 		e.remove_meta(BODY)
+		if e.health.is_dead() and e.sprite and _hit >= 0.0:  # 쓰러지면 그림 자리를 더는 안 고치니 들이받은 만큼 되돌린다
+			e.sprite.position -= _lunge * back(_t - _hit)
 		_let_go(e)
 
 
