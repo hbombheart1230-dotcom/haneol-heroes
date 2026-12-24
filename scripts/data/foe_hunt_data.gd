@@ -31,6 +31,14 @@ extends Resource
 @export var rung_cards: int = 2
 ## 세운 것 (와키자카 군기)이 대장을 막아 주나. 끔 = 필살이 없으니 군기의 뜻도 없다, 안 끝나는 싸움이 없게 (메인 12-24).
 @export var guard: bool = false
+## 평소 받는 피해 몫 (BossFrameData.armor)의 바닥: 필살 답·그로기가 없는 모드라 틀이 다르다 (메인 12-24, ×0.25 → ×0.35부터 잼). 더 높은 대장은 제 값.
+@export var armor: float = 0.35
+## 두 대장의 평소 공격 예고가 같은 순간에 시작하지 않게 엇갈리는 초.
+@export var tell_gap: float = 0.4
+## 칸을 시작하고 이 초 뒤부터 다음 칸의 적 그림·모델을 뒤에서 미리 읽는다 (폰 끊김).
+@export var ahead_after: float = 4.0
+## 벌판에서 안 가져오고 칸 주인 전장 것을 쓰는 바닥 빛·소품 (칸마다 바닥이 조금씩 달라 보이게, 메인 12-24).
+@export var look_keys: PackedStringArray = PackedStringArray(["floor_base", "floor_stain", "floor_value", "floor_saturation", "grass_color", "rock_color", "prop_textures"])
 @export var picks_per_break: int = 3
 @export var cards_per_break: int = 6
 @export var last_break_picks: int = 5

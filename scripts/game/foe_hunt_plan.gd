@@ -49,7 +49,7 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 
 	var bosses: Array = rung.get("bosses", [])
 	var mids: Array = rung.get("mids", [])
 	var last := st.waves.waves.size() - 1
-	var out := on_field(st, load(d.field) as StageTheme if d.field != "" else null)
+	var out := on_field(st, load(d.field) as StageTheme if d.field != "" else null, d.look_keys)
 	var ws := st.waves.duplicate() as WaveSetData
 	var w: WaveData
 	if bosses.is_empty():
@@ -87,6 +87,18 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 
 	return out
 
 
+## 칸의 적장 모두 (대장들 + 중장들): 다음 칸 미리 읽기 (FoeHuntAhead).
+static func foes(rung: Dictionary) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for id in rung.get("bosses", []):
+		var st := theme(id)
+		if st and st.boss:
+			out.append(st.boss)
+	for m: EnemyData in rung.get("mids", []):
+		out.append(m)
+	return out
+
+
 ## 주인 전장 밖에서 같이 오는 적장 (둘째 대장 + 대장 칸의 중장): 판 시작에 주인 것과 같이 미리 읽는다 (StageTheme.also_warm).
 ## 칸이 바뀌면 SheetPreload가 지난 칸 것을 놓는다 = 한꺼번에 쥐는 것은 이 칸의 적장뿐.
 static func guests(rung: Dictionary) -> Array[EnemyData]:
@@ -103,11 +115,13 @@ static func guests(rung: Dictionary) -> Array[EnemyData]:
 
 
 ## 지도만 벌판 것으로 바꾼 사본 (벌판이 없으면 제 전장 지도 그대로). 끝없는 싸움의 물결 규칙(survival)은 뺀다.
-static func on_field(st: StageTheme, field: StageTheme) -> StageTheme:
+## own: 벌판 것 대신 제 전장 것을 두는 칸 (바닥 빛·소품 그림 — 칸마다 바닥이 달라 보인다).
+static func on_field(st: StageTheme, field: StageTheme, own: PackedStringArray = PackedStringArray()) -> StageTheme:
 	var out := st.duplicate() as StageTheme
 	if field:
 		for k in MAP_KEYS:
-			out.set(k, field.get(k))
+			if not own.has(String(k)):
+				out.set(k, field.get(k))
 	out.survival = null
 	return out
 

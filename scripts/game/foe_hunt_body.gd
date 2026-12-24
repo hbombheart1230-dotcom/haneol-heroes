@@ -13,9 +13,11 @@ static func fit(src: EnemyData, d: FoeHuntData) -> EnemyData:
 	out.boss_feel = feel
 	if not d.pilsal:
 		feel.big_beat = null
-	if not d.guard and feel.frame and feel.frame.guard_mult < 1.0:
+	if feel.frame:
 		feel.frame = feel.frame.duplicate() as BossFrameData
-		feel.frame.guard_mult = 1.0
+		feel.frame.armor = maxf(feel.frame.armor, d.armor)
+		if not d.guard:
+			feel.frame.guard_mult = 1.0
 	feel.giant_form = null
 	if feel.fixed_giant:
 		feel.fixed_giant = null

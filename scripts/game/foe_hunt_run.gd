@@ -18,6 +18,7 @@ var _base := 0
 var _leaving := false
 var _waiting := false
 var _started := false
+var _fetch_in := 0.0
 ## 장면을 새로 여는 일 (시뮬·시험은 바꿔 끼운다).
 static var reload: Callable
 
@@ -135,6 +136,7 @@ func boss_down() -> void:
 
 func _process(_delta: float) -> void:
 	_one_text_at_a_time()
+	_ahead(_delta)
 	if not _started and main.state.is_playing() and not main.is_choosing():  # 첫 칸: 싸우기 전에 패 몇 장 (장면이 다 선 뒤)
 		_started = true
 		if FoeHunt.stage_index == 0:
@@ -142,6 +144,22 @@ func _process(_delta: float) -> void:
 	_watch()
 	if _waiting and not _leaving and not main.is_choosing():
 		_leave()
+
+
+## 두 대장의 예고 엇갈림 + 다음 칸 미리 읽기 (싸우는 동안 뒤에서).
+func _ahead(delta: float) -> void:
+	var d := FoeHunt.data()
+	if (rung.get("bosses", []) as Array).size() > 1:
+		BossTurns.stagger(get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).filter(func(e: Enemy) -> bool: return e.data and e.data.is_boss), d.tell_gap)
+	if _fetch_in < 0.0:
+		FoeHuntAhead.poll()
+		return
+	if not main.state.is_playing() or main.is_choosing():
+		return
+	_fetch_in += delta
+	if _fetch_in >= d.ahead_after:
+		_fetch_in = -1.0
+		FoeHuntAhead.fetch(FoeHuntPlan.foes(FoeHunt.rung(FoeHunt.stage_index + 1)))
 
 
 func _leave() -> void:

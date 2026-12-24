@@ -48,3 +48,20 @@ func test_thin_health_rows_for_two_bosses() -> void:
 	a.health.kill()
 	assert_array(BossBarRows.bosses(get_tree())).is_equal([b])
 	_drop()
+
+
+## 두 대장의 예고는 같은 순간에 시작하지 않는다: 막 예고를 시작한 쪽이 있으면 다른 쪽이 남은 초만큼 기다린다.
+func test_two_bosses_do_not_start_telling_together() -> void:
+	var a := _open(load("res://data/enemies/boss_general.tres"), false, false)
+	var b := _second("res://data/enemies/silla_relief_chief.tres")
+	a.attack.state = EnemyAttack.State.WINDUP
+	a.attack._windup_total = 1.0
+	a.attack._timer = 0.9
+	BossTurns.stagger([a, b], 0.4)
+	assert_float(b.attack.hold_left).is_equal_approx(0.3, 0.01)
+	b.attack.hold_left = 0.0
+	a.attack._timer = 0.5  # 예고가 0.5초 지났다: 더 안 미룬다
+	BossTurns.stagger([a, b], 0.4)
+	assert_float(b.attack.hold_left).is_equal(0.0)
+	a.attack.state = EnemyAttack.State.READY
+	_drop()

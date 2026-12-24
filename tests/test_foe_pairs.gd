@@ -60,7 +60,8 @@ func _run(secs: float, stop: Callable = Callable()) -> float:
 
 
 func _winding(e: Enemy, d: EnemyAttackData) -> bool:
-	return e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == d
+	var now := e.attack.data  # 협공 공격은 그 적의 피해 배율을 입힌 사본 (FoePairs.MINE)
+	return e.attack.state == EnemyAttack.State.WINDUP and (now == d or (now.has_meta(FoePairs.MINE) and now.kind == d.kind and is_equal_approx(now.length, d.length)))
 
 
 func test_who_can_pair() -> void:
@@ -250,3 +251,20 @@ func test_break_text_once_per_step() -> void:
 	c.health.kill()
 	_run(0.1)
 	assert_int(pairs.broken).override_failure_message("같은 칸에서 두 번째는 글 없음").is_equal(1)
+
+
+## 협공 피해는 그 적의 배율을 따른다 (난이도·사냥 칸: StatBands가 적어 둔 배율). 대장은 사냥에서만 짝이 된다.
+func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -> void:
+	var d := pairs.data
+	assert_object(pairs._sized(d.herd, a)).is_not_same(d.herd)
+	assert_int(pairs._sized(d.herd, a).damage).is_equal(d.herd.damage)
+	a.attack.patterns[0].set_meta(StatBands.BAND, 1.5)
+	assert_int(pairs._sized(d.herd, a).damage).is_equal(roundi(d.herd.damage * 1.5))
+	assert_object(pairs._sized(d.herd, a)).is_same(pairs._sized(d.herd, a))
+	a.attack.patterns[0].remove_meta(StatBands.BAND)
+	var boss: EnemyData = load("res://data/enemies/waegun_commander.tres")
+	assert_bool(FoePairs.fits(boss)).is_false()
+	assert_bool(FoePairs.fits(boss, true)).is_true()
+	assert_bool(pairs._bosses()).is_false()
+	FoeHunt._active = true
+	assert_bool(pairs._bosses()).is_true()

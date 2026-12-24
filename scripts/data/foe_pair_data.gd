@@ -10,6 +10,8 @@ extends Resource
 @export var in_story: bool = true
 ## 대장이 살아 있는 동안에도 협공을 시작하나. 끔 = 대장의 큰 예고 (필살)와 겹치지 않는다 (검토 12-24: 협공 시작은 예고 문을 안 거친다).
 @export var with_boss: bool = false
+## 적장 사냥에서는 대장도 짝이 되고 (대장 + 중장, 대장 둘), 대장이 살아 있어도 협공한다 (필살이 없는 모드, 메인 12-24).
+@export var hunt_bosses: bool = true
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
 @export var first_wait: float = 4.0
 @export var every: float = 9.0

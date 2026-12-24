@@ -80,6 +80,7 @@ static func stop() -> void:
 	_boss_bag = []
 	_mid_bag = []
 	_mid_home = {}
+	FoeHuntAhead.clear()
 
 
 ## 다음 칸으로: 담은 것을 들고.

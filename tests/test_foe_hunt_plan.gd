@@ -104,6 +104,8 @@ func test_hunt_bosses_are_small_walking_and_without_pilsal() -> void:
 	assert_int(shrunk).is_greater_equal(3)  # 소다 · 오이당 · 구루시마
 	var waki := FoeHuntBody.fit(load("res://data/enemies/waegun_commander.tres"), d)
 	assert_float(BossFrame.guard_for(3, waki.boss_feel.frame)).is_equal(1.0)  # 군기가 막아 주지 않는다 (안 끝나는 싸움 없게)
+	assert_float(waki.boss_feel.frame.armor).is_equal(d.armor)  # 필살 답·그로기가 없는 모드: 평소 받는 몫을 높인다
+	assert_float((load("res://data/enemies/waegun_commander.tres") as EnemyData).boss_feel.frame.armor).is_less(d.armor)  # 본편은 그대로
 	var kuru := FoeHuntBody.fit(load("res://data/enemies/myeongnyang_kurushima.tres"), d)
 	assert_float(kuru.move_speed).is_equal(85.0)
 	assert_float(kuru.boss_feel.chase_speed).is_equal(170.0)  # 쫓아와야 싸움이 된다 (거인이 되기 전 값)
@@ -143,3 +145,23 @@ func test_attack_area_scales_pattern_lists() -> void:
 	a.set_patterns(a.patterns)  # 이미 줄인 목록을 다시 넣어도 두 번 줄지 않는다
 	assert_object(a.patterns[0]).is_same(first)
 
+
+
+## 바닥 빛·소품은 칸 주인 전장 것 (칸마다 달라 보인다), 지도는 벌판 것. 다음 칸의 적 그림은 싸우는 동안 미리 읽는다.
+func test_floor_look_follows_the_host_and_next_rung_is_read_ahead() -> void:
+	var d := FoeHunt.data()
+	var field := load(d.field) as StageTheme
+	var a := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var b := load("res://data/stages/chochungdo.tres") as StageTheme
+	var fa := FoeHuntPlan.on_field(a, field, d.look_keys)
+	var fb := FoeHuntPlan.on_field(b, field, d.look_keys)
+	assert_bool(fa.floor_base == a.floor_base and fb.floor_base == b.floor_base).is_true()
+	assert_bool(fa.floor_base != fb.floor_base or fa.floor_stain != fb.floor_stain or fa.floor_value != fb.floor_value).override_failure_message("두 전장의 바닥 빛이 같다").is_true()
+	assert_str(fa.background_path).is_equal(field.background_path)
+	assert_object(fa.floor_tile).is_same(field.floor_tile)
+	var foes := FoeHuntPlan.foes({"bosses": [&"hansan_1592", &"chochungdo"], "mids": [load("res://data/enemies/waegun_captain.tres")]})
+	assert_int(foes.size()).is_equal(3)
+	var paths := FoeHuntAhead.paths(foes)
+	assert_int(paths.size()).is_greater(0)
+	for p in paths:
+		assert_bool(ResourceLoader.exists(p)).override_failure_message(p).is_true()

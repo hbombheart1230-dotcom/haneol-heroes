@@ -9,6 +9,7 @@ extends Node
 enum Step { REST, CALL, HERD, AMBUSH }
 
 const NODE_NAME := "FoePairs"
+const MINE := &"foe_pair_attack"  # 협공 공격의 사본 (피해를 그 적의 배율로)
 const DATA: FoePairData = preload("res://data/pairs/herd_ambush.tres")
 
 var data: FoePairData = DATA
@@ -32,6 +33,7 @@ var _called := false
 ## 깨짐 글을 띄운 칸 (물결 차례).
 var _text_wave := -99
 var _dazed: Enemy
+var _made := {}
 var _daze_left := 0.0
 
 
@@ -91,7 +93,7 @@ func tick(delta: float) -> void:
 				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
-			if left <= 0.0 and (data.with_boss or BossTurns.others(herder).is_empty()) and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+			if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
 					and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
 				_call(hero)
 		Step.CALL:
@@ -99,7 +101,7 @@ func tick(delta: float) -> void:
 			herder.attack.hold(0.1)
 			if left <= 0.0:
 				_was_herd = herder.attack.data
-				if _start(herder, data.herd, hero):
+				if _start(herder, _sized(data.herd, herder), hero):
 					_strikes = herder.attack.strikes
 					step = Step.HERD
 				elif left <= -data.give_up:
@@ -111,7 +113,7 @@ func tick(delta: float) -> void:
 				var hit := ambush_for(waiter)
 				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
 				waiter.remove_meta(BossPilsalAnswer.STAND)
-				if _start(waiter, hit, hero):
+				if _start(waiter, _sized(hit, waiter) if hit == data.ambush else hit, hero):
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
@@ -150,8 +152,9 @@ static func steady(e: Enemy) -> bool:
 
 
 ## 순수: 짝이 될 수 있는 적장 — 정예·중장 (대장 아님), 혼자 싸울 줄 아는 쪽 (북·깃발로 돕는 정예는 아님).
-static func fits(d: EnemyData) -> bool:
-	return d != null and not d.is_boss and (d.is_elite or d.boss_feel != null) and not helper(d) and d.move_speed > 0.0
+## bosses: 대장도 짝이 되는 판 (적장 사냥, 필살이 없어 겹칠 큰 예고가 없다).
+static func fits(d: EnemyData, bosses: bool = false) -> bool:
+	return d != null and (bosses or not d.is_boss) and (d.is_elite or d.boss_feel != null) and not helper(d) and d.move_speed > 0.0
 
 
 ## 북·깃발로 돕기만 하는 정예 (제 손으로는 안 싸운다).
@@ -171,6 +174,29 @@ func open() -> bool:
 	if FoeHunt.on():
 		return data.in_hunt
 	return data.in_story and not side and sp.survival == null
+
+
+## 대장도 짝이 되나 (적장 사냥에서만).
+func _bosses() -> bool:
+	return FoeHunt.on() and data.hunt_bosses
+
+
+## 대장이 살아 있어도 협공을 시작하나: 사냥은 됨 (필살이 없다), 본편은 with_boss.
+func _boss_ok() -> bool:
+	return data.with_boss or _bosses() or BossTurns.others(herder).is_empty()
+
+
+## 협공 공격을 그 적의 피해 배율로 (난이도·사냥 칸: StatBands가 그 적의 공격에 적어 둔 배율 — 다른 공격과 같은 길).
+func _sized(src: EnemyAttackData, e: Enemy) -> EnemyAttackData:
+	var own: EnemyAttackData = e.attack.patterns[0] if not e.attack.patterns.is_empty() else e.attack.data
+	var k := float(own.get_meta(StatBands.BAND, 1.0)) if own else 1.0
+	var key := [src, k]
+	if not _made.has(key):
+		var c := src.duplicate() as EnemyAttackData
+		c.damage = roundi(src.damage * k)
+		c.set_meta(MINE, true)
+		_made[key] = c
+	return _made[key]
 
 
 func _both() -> bool:
@@ -199,7 +225,7 @@ func _find() -> void:
 	var free: Array[Enemy] = []
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e and _alive(e) and fits(e.data) and not e.has_meta(EnemyDeathPose.META) and not SpawnEntry.rising(e):
+		if e and _alive(e) and fits(e.data, _bosses()) and not e.has_meta(EnemyDeathPose.META) and not SpawnEntry.rising(e):
 			free.append(e)
 	if free.size() < 2:
 		return
@@ -248,7 +274,7 @@ func _drop() -> void:
 		if _alive(one):
 			var e: Enemy = one
 			e.remove_meta(BossPilsalAnswer.STAND)
-			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data == data.herd or e == waiter):
+			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data.has_meta(MINE) or e == waiter):
 				e.attack.cancel()
 			_restore(e, _was_herd if e == herder else _was_wait)
 	_was_herd = null
