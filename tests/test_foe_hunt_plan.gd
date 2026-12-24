@@ -120,7 +120,7 @@ func test_attack_area_scales_pattern_lists() -> void:
 		assert_float(a.patterns[i].windup).is_equal(src.patterns[i].windup)
 		if src.patterns[i].follow_up:
 			assert_float(a.patterns[i].follow_up.length).is_equal_approx(src.patterns[i].follow_up.length * 0.5, 0.01)
-	var first := a.patterns[0]
+	var first: EnemyAttackData = a.patterns[0]
 	a.set_patterns(src.patterns)
 	assert_object(a.patterns[0]).is_same(first)
 	a.set_patterns(a.patterns)  # 이미 줄인 목록을 다시 넣어도 두 번 줄지 않는다
