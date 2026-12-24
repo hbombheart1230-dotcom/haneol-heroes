@@ -49,6 +49,16 @@ extends Resource
 @export var chip_fly: float = 0.42
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("바닥 전체가 밀림 (원 안이 다 맞는 것)")
+## 켜면 눌린 자국이 가운데에서 맞는 넓이 끝까지 번지고, 안쪽은 먼지와 갈라진 자국으로 차 있다. 그늘(shade)은 끈다.
+@export var press: bool = false
+@export var press_run: float = 0.17
+@export var press_lift: float = 0.2
+@export var press_cracks: float = 0.7
+@export var press_dust: float = 0.6
+## 젖은 진흙 0~1, 흰 알갱이(눈) 0~1.
+@export_range(0.0, 1.0) var press_wet: float = 0.0
+@export_range(0.0, 1.0) var press_fleck: float = 0.0
 @export_group("떨어져 꽂히는 것 (살·창·철환의 비)")
 ## 없음 / 살 (깃이 있고 박힘) / 창 (굵은 자루, 박힘) / 줄기 (철환·먹비: 박히지 않고 땅에서 끝남). 겹 하나, 일곱이 차례로 꽂힌다.
 @export_enum("없음", "살", "창", "줄기") var shots: int = 0

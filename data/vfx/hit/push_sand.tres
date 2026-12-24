@@ -1,21 +1,17 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 사다모리 북 박자 (30): 모래가 한 겹 낮게 밀려나며 무너진다. 돌은 없다 (소용돌이 고리 대신).
+; 사다모리 북 박자 (30): 모래바닥이 부드럽게 끝까지 밀린다. 금도 돌도 없이 먼지가 많다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/silk_floor_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sand_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-crown = true
-fingers = 13.0
-crumble = 0.6
-rise = 0.42
-fly = 0.46
-from = 0.4
-reach = 1.15
-jets = true
-thick = 0.2
-trail = 0.18
-shade_life = 0.6
-life = 0.75
+press = true
+shade = false
+press_run = 0.22
+press_lift = 0.34
+press_cracks = 0.0
+press_dust = 1.0
+life = 0.95
+jets = false

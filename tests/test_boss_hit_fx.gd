@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 7)  # 겹 = 그리기 수
+		assert_int(n.layers().size()).is_between(1, 8)  # 겹 = 그리기 수
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -113,7 +113,7 @@ func test_warmup_collects_hits() -> void:
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	BossHitFx.warm(host)
-	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(7)
+	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(8)
 
 
 func test_no_global_random() -> void:

@@ -8,6 +8,7 @@ const JET := preload("res://shaders/boss_hit_jet.gdshader")
 const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
+const PRESS := preload("res://shaders/boss_hit_press.gdshader")
 const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
 const CAP := 24
 const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
@@ -23,6 +24,7 @@ var _cracks: GwStormLayer
 var _chips: GwStormLayer
 var _waves: GwStormLayer
 var _shots: GwStormLayer
+var _press: GwStormLayer
 
 
 static func make(data: BossHitData) -> BossHitFx:
@@ -142,6 +144,7 @@ static func warm(parent: Node) -> void:
 	all.crack = 1.0
 	all.waves = 1
 	all.shots = 1
+	all.press = true
 	var n := make(all)
 	parent.add_child(n)
 	n.hit(Vector2.ZERO, 1.5, 0.0)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
@@ -150,6 +153,9 @@ static func warm(parent: Node) -> void:
 func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
+	if d.press:
+		_press = GwStormLayer.make(self, BossHitMesh.disc(), PRESS, CAP, cols.merged({"run": d.press_run, "lift": d.press_lift, "cracks": d.press_cracks,
+			"dust": d.press_dust, "wet": d.press_wet, "fleck": d.press_fleck, "squash": d.squash}))
 	if d.shade:
 		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
@@ -175,6 +181,8 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 	_steady()
 	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
+	if _press:
+		_press.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _shade:
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _cracks:
@@ -195,7 +203,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips, _shots]:
+	for l: GwStormLayer in [_press, _shade, _cracks, _waves, _crown, _jets, _chips, _shots]:
 		if l:
 			out.append(l)
 	return out
