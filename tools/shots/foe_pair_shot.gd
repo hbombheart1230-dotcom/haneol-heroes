@@ -72,7 +72,7 @@ func _initialize() -> void:
 	var next_clip := 0.0
 	var killed := false
 	t = 0.0
-	while t < 16.0:
+	while t < 24.0:
 		await process_frame
 		_keep(p)
 		t += root.get_process_delta_time()

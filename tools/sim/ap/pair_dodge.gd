@@ -20,6 +20,11 @@ var _frames := 0
 var _film_from := -1.0
 var _times: PackedStringArray = []
 var _m: Node
+var _was_step := -1
+var _was_broken := 0
+var _shot_at := -1.0
+var _shot_name := ""
+var _shots := 0
 var _pd: FoePairData = load("res://data/pairs/herd_ambush.tres")  # 게임이 쓰는 바로 그 자료 (같은 캐시)
 
 
@@ -102,6 +107,15 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		_n["cycles"] = pairs.done
 		_n["broken"] = pairs.broken
 		_n["delayed"] = pairs.delayed
+		if _film != "" and _film_from >= 0.0 and _shots < 7:  # 촬영: 고비마다 큰 장면 하나 (그림 검사용)
+			if pairs.step != _was_step and pairs.step != FoePairs.Step.REST:
+				_shot_at = now + (0.3 if pairs.step == FoePairs.Step.CALL else 0.45)
+				_shot_name = "scene_%d_%s.png" % [_shots, String(FoePairs.Step.keys()[pairs.step]).to_lower()]
+			elif pairs.broken != _was_broken:
+				_shot_at = now + 0.4
+				_shot_name = "scene_%d_broken.png" % _shots
+			_was_step = pairs.step
+			_was_broken = pairs.broken
 		if pairs.step == FoePairs.Step.HERD:
 			_herd_until = now + AFTER
 		elif pairs.step == FoePairs.Step.AMBUSH:
@@ -135,6 +149,10 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 func _grab() -> void:
 	if _film_from < 0.0 or _limit <= 0.0 or _m == null or not is_instance_valid(_m):
 		return
+	if _shot_at >= 0.0 and _m.state.elapsed >= _shot_at:
+		_shot_at = -1.0
+		_shots += 1
+		root.get_texture().get_image().save_png(_film.get_base_dir().path_join(_shot_name))
 	if Engine.get_process_frames() % 2 != 0:
 		return
 	var im := root.get_texture().get_image()
