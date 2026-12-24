@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 갈고리 당기기 (RoadFx, 모용희 30): 먼저 읽히는 것은 줄과 쇠갈고리. 눈바람 네 줄기가 길 끝에서 대장 손으로 모여들고, 끌린 자리에는 발자국 두 줄이 대장 쪽으로 난다.
-// x = 0이 대장. 네모: UV = px 자리. 눈송이: UV.x <= -20 (RoadFx._draw).
+// x = 0이 대장. 네모: UV = px 자리. 눈송이: UV.x <= -1000 (RoadFx._draw).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 size_px = vec2(480.0, 90.0);
@@ -33,9 +33,9 @@ void vertex() {
 	spot = vec2(0.0);
 	flake = 0.0;
 	lit = 0.0;
-	if (UV.x < -19.5) {
+	if (UV.x < -999.5) {
 		flake = 1.0;
-		int k = int(floor(-UV.x - 20.0 + 0.5));
+		int k = int(floor(-UV.x - 1000.0 + 0.5));
 		float t = clamp((age - 0.16 * COLOR.r) / (0.3 + 0.16 * COLOR.g), 0.0, 1.0);
 		float go = t * t;                               // 점점 빨리 빨려 든다
 		spot = vec2(k == 0 || k == 3 ? -1.0 : 1.0, k < 2 ? -1.0 : 1.0);

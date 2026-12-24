@@ -144,3 +144,13 @@ func test_rope_starts_at_the_hand() -> void:
 	assert_vector(RoadFx.hold(Vector2(900, -900))).is_equal(Vector2(RoadFx.HAND.x, -RoadFx.HAND.y))
 	assert_bool(EnemyBladeTrail.hand(null).is_finite()).is_false()
 	assert_bool(EnemyBladeTrail.hand(_puller(true)).is_finite()).is_false()
+
+
+## 네모의 자리 값이 조각·눈송이 표시와 겹치면 모서리가 눈송이로 읽혀 흰 세모가 화면에 떴다 (12-25 영상에서 잡음).
+func test_quad_never_looks_like_a_flake_or_shard() -> void:
+	for c: Array in [[PULL, -RoadFx.FLAKE + 0.5], [CRACK, -9.5]]:  # 셰이더가 표시로 읽기 시작하는 값
+		var n: RoadFx = auto_free(RoadFx.make(load(c[0]), 480.0, 90.0, 0.0))
+		for v in n.quad():
+			assert_float(v.x).is_greater(float(c[1]))
+	assert_str(FileAccess.get_file_as_string("res://shaders/road_pull.gdshader")).contains("UV.x < -999.5")
+	assert_str(FileAccess.get_file_as_string("res://shaders/road_crack.gdshader")).contains("UV.x < -9.5")

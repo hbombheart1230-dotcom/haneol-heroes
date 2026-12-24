@@ -5,6 +5,7 @@ extends Node2D
 
 const START := 0.03  # 맞는 칸에 이미 달리기 시작
 const SHARD_MAX := 28
+const FLAKE := 1000.0  # 눈송이 꼭짓점의 표시 (UV.x = -(이 값 + 귀)): 네모의 px 자리와 절대 안 겹치게 멀리 (road_pull.gdshader와 같은 값)
 const HAND := Vector2(120, 130)  # 손이 길 가운데 줄에서 벗어나는 한도 px (길 쪽, 옆). 당김의 네모는 이만큼 넓다
 
 var data: RoadFxData
@@ -121,9 +122,7 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
 	var h := width * 0.5
-	var side := maxf(h, HAND.y + 16.0) if data.kind == RoadFxData.Kind.PULL else h
-	var back := -HAND.x * 0.5 - 8.0 if data.kind == RoadFxData.Kind.PULL else 0.0
-	for c: Vector2 in [Vector2(back, -side), Vector2(length, -side), Vector2(length, side), Vector2(back, side)]:
+	for c in quad():
 		pts.append(c)
 		uvs.append(c)  # 셰이더는 px 자리로 읽는다 (폭 가운데 = 0)
 		cols.append(Color.WHITE)
@@ -136,10 +135,18 @@ func _draw() -> void:
 		var n := pts.size()
 		for j in 4:
 			pts.append(at)
-			uvs.append(Vector2(-20.0 - j, 0))
+			uvs.append(Vector2(-FLAKE - j, 0))
 			cols.append(c)
 		idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs)
+
+
+## 길의 네모 (px, 셰이더가 읽는 자리 그대로). 당김은 손이 움직일 만큼 넓다.
+func quad() -> PackedVector2Array:
+	var pull := data.kind == RoadFxData.Kind.PULL
+	var side := maxf(width * 0.5, HAND.y + 16.0) if pull else width * 0.5
+	var back := -HAND.x * 0.5 - 8.0 if pull else 0.0
+	return [Vector2(back, -side), Vector2(length, -side), Vector2(length, side), Vector2(back, side)]
 
 
 ## 조각 자리 (띠 안쪽 양 가장자리를 번갈아): [{at, h, lean}]. 앞에서 뒤로 차례.
