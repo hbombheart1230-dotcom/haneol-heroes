@@ -5,6 +5,8 @@ extends "res://tools/sim/game_autopilot.gd"
 ## (HH_HUNT_BOSSES=전장-전장 이면 그 칸의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
 ## 줄: [hunt] 영웅 diff 난이도 miss % seed s steps n secs t end WIN|LOSE|TIMEOUT died 자리 | 칸마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
 
+## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
+const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 var _marks: Array = []
@@ -32,6 +34,10 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.2]))
 	var picks := OS.get_environment("HH_AP_HERO").split("-", false)
+	for k: String in SETS:
+		if OS.get_environment(k) != "":
+			FoeHunt.data().set(SETS[k], float(OS.get_environment(k)))
+	print("[hunt-set] hand %s armor %s start %s rung %s dmg %s" % [BotHands.RAW, FoeHunt.data().armor, FoeHunt.data().start_picks, FoeHunt.data().rung_cards, FoeHunt.data().damage_growth])
 	if OS.get_environment("HH_HUNT_FILM") == "1":
 		var args := OS.get_cmdline_user_args()
 		_film = (args[0] if args.size() > 0 else "user://") + "/film"

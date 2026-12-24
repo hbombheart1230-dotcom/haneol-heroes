@@ -55,7 +55,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 		return false
 	var data := f.get(&"data") as BossDebuffData
 	var at := p.global_position
-	if data == null or not bool(f.call(&"covers", at)):
+	if data == null or not (data.kind == BossDebuffData.Kind.BLIND or bool(f.call(&"covers", at))):  # 눈보라는 온 화면이라 covers가 늘 거짓
 		return false
 	c["in_s"] += BotDecision.DT
 	if f.get_instance_id() != _id:
