@@ -96,6 +96,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_skull"), ExtResource("e_
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(6, 30)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -106,6 +108,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource(
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(16, 20, 24)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
