@@ -11,12 +11,19 @@ extends SceneTree
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_FXVOL=1 = 기술마다 효과 볼륨·영웅 단계 대비 % 줄 (FXVOL, docs/fx_volume.md). HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
 ## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
+##
+## 주의 (12-25): 이 도구는 시계(GameTime.clock)를 묶어 같은 칸 = 같은 순간으로 만든다. 그런데 GameTime.clock이 묶이면 안 그리는 그림이 많아
+## (시뮬에서 그림을 빼는 문), 그 기술은 옛 그림이 나온다. 여기서 점수를 매기거나 전후를 견주면 틀린다:
+##   묵포공 그림 폭 접기(FoldPaper)·도토리 벼락(AcornFall) · 이만주 사냥 덫(쇠덫 TrapSnapFx)·도약의 얼음 송곳(IceSpikes) · 오이당 뛰어 덮치기의 벌·잎 줄(BeeStream) ·
+##   디버프 기술 모두 (BossDebuff: 사슬·혀·올가미·젖은 바닥·눈보라·꿀·독풀·잡아 던지기) · 필살의 하늘과 답 그림.
+## 이런 기술은 건너뛰고 "BOSSFX_OLD_PICTURE <기술> <까닭>"을 찍는다. HH_BOARD_ONLY로 그것만 부르면 실패(3)로 끝난다.
+## 제대로 찍으려면 HH_BOARD_FREE=1 (시계를 안 묶음: 그림은 게임 그대로, 칸의 때는 실행마다 조금 다름) 또는 boss_debuff_clip.gd.
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
 var _vol_keep: Node = null  # HH_FXVOL: 이 대장 말고 다른 적(졸병·소환)은 몸·예고 띠 모두 숨김
 var times: Array = TIMES
-const MAX_MOVES := 5
+const MAX_MOVES := 14
 ## 영웅 자리 (우두머리 기준): 대부분 기술이 닿는 앞.
 const SPOT := Vector2(0, 200)
 
@@ -44,7 +51,13 @@ func _run() -> void:
 	if OS.get_environment("HH_BOARD_LATE") == "1":
 		times = [0.05, 0.3, 0.6, 1.0, 1.5, 2.1]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]  # 처음 보는 이름: 같은 번호로 남은 옛 설정이 무대·영웅을 덮지 않게 (12-15)
+	for t in TipList.get_default().tips:
+		GameSettings.mark_tip_seen(t.id)
 	ShotFixed.pin(self, 5)  # 같은 칸 = 같은 순간 (지금/새로 짝, 12-21: seed(5)만으로는 실행마다 갈림)
+	var free_clock := OS.get_environment("HH_BOARD_FREE") == "1"
+	if free_clock:
+		GameTime.clock = Callable()
+	var refused := 0
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -105,6 +118,11 @@ func _run() -> void:
 		if m[1] == null:
 			print("SKIP ", m[0])
 			continue
+		var old := "" if free_clock else hidden_art(m[1], d.attack_fx)
+		if old != "":
+			print("BOSSFX_OLD_PICTURE %s %s: 시계를 묶으면 옛 그림이 나온다. HH_BOARD_FREE=1로 다시" % [m[0], old])
+			refused += 1
+			continue
 		for i in 60:
 			player.global_position = at
 			await process_frame
@@ -131,7 +149,14 @@ func _run() -> void:
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
-		e.attack.begin_windup(e.global_position, player)
+		for again in 900:  # 아군 장면의 고요(29) 동안은 예고가 안 선다: 설 때까지 다시
+			if e.attack.begin_windup(e.global_position, player):
+				break
+			player.global_position = at
+			await process_frame
+			e.attack.hold_left = 0.0
+			e.attack.data = m[1]
+			e.attack.state = EnemyAttack.State.READY
 		EnemyActions.on_windup(e)
 		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
 			FxVolumeMeter.show_tell(e, false)
@@ -179,7 +204,26 @@ func _run() -> void:
 			await process_frame
 		e.global_position = at - spot  # 갈고리·돌진으로 밀린 자리 되돌림
 	ShotFixed.unpin()
-	quit()
+	quit(3 if refused == moves.size() else 0)
+
+
+## 시계를 묶으면 안 그려지는 이 기술의 그림 이름 (없으면 빈 글, 시험 test_shot_board_guard).
+static func hidden_art(a: EnemyAttackData, fx: EnemyFxSet) -> String:
+	var out := PackedStringArray()
+	if a.debuff:
+		out.append("BossDebuff")
+	if a.marks:
+		if a.marks.fold_paper:
+			out.append("FoldPaper")
+		if a.marks.fall:
+			out.append("AcornFall")
+		if a.marks.jaws:
+			out.append("TrapSnapFx")
+	if fx and fx.element_set() and fx.element_set().spike_leaps.has(BossElementFx.move_id(a)):
+		out.append("IceSpikes")
+	if a.leap and fx and fx.element and fx.element.stream:
+		out.append("BeeStream")
+	return "+".join(out)
 
 
 ## 효과 볼륨 한 칸 (2칸마다 = 33ms).
@@ -243,6 +287,11 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 						out.append([qn, q])
 	if d.boss_feel and d.boss_feel.big_beat and d.boss_feel.big_beat.attack:
 		out.append([d.boss_feel.big_beat.label if d.boss_feel.big_beat.label != "" else "큰 박자", d.boss_feel.big_beat.attack])
+	if OS.get_environment("HH_BOARD_DRAWS") == "1" and d.boss_feel and d.boss_feel.draw_pool:  # 뽑기 기술도 (보통 판에서 모습만)
+		for p: EnemyAttackData in d.boss_feel.draw_pool.skills:
+			if _label(p) != "" and not seen.has(_label(p)):
+				seen[_label(p)] = true
+				out.append([_label(p), p])
 	var only := OS.get_environment("HH_BOARD_ONLY")
 	if only != "":  # 고른 기술은 MAX_MOVES 밖이어도 찍음 (이름·resource_name·sub_resource id 어느 것으로든, 12-21)
 		for m in out:

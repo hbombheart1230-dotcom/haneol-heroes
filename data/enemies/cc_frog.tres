@@ -86,6 +86,7 @@ kind = 1
 seconds = PackedFloat32Array(0.8, 1.2, 1.4)
 hell_follow = SubResource("Fr_spit_leap")
 word = "두드려라!"
+word_delay = 0.3
 word_px = 110
 mouth = Vector2(0, -320)
 spit_patch = ExtResource("pmud")
