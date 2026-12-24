@@ -64,9 +64,11 @@ func _run() -> void:
 	run.pass_step()
 	await _frames(30)
 	await _shot("4b_crowd_0")
+	Engine.time_scale = 0.12  # 소프트웨어 그리기는 한 틀이 길다: 날아가는 사이를 찍게 느리게
 	(main.player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.TAP)
-	for i in range(1, 6):
-		await _shot("4b_crowd_%d" % i, 4)
+	for i in range(1, 9):
+		await _shot("4b_crowd_%d" % i, 1)
+	Engine.time_scale = 1.0
 	while not run.is_done() and run.current().event != &"skill_counter":
 		run.pass_step()
 	await _frames(20)
@@ -109,6 +111,13 @@ func _wins() -> void:
 	r.enabled = true
 	FullUnlock.rules_override = r
 	GameSettings.full_unlocked = false
+	var layer := CanvasLayer.new()  # 뒤의 진 판을 덮는다
+	layer.layer = 90
+	sv.add_child(layer)
+	var back := ColorRect.new()
+	back.color = Color(0.1, 0.14, 0.17)
+	back.size = Vector2(720, 1280)
+	layer.add_child(back)
 	for row: Array in [["10_win_new_hero", "yi_sun_sin", "hansan_1592", true, false], ["11_win_next_open", "yi_sun_sin", "hansan_1592", false, false],
 			["12_win_next_paid", "gwanggaeto", "manchuria_395", false, false], ["13_win_next_paid_title", "gwanggaeto", "manchuria_395", false, true],
 			["14_win_next_open_title", "yi_sun_sin", "hansan_1592", false, true]]:
@@ -130,11 +139,12 @@ func _wins() -> void:
 		if row[4]:
 			rec.merge({"title": "첫 승전", "title_new": true, "goal": "일어선 자", "title_at": 0})
 		hud.run_record = rec
-		sv.add_child(hud)
+		layer.add_child(hud)
 		hud.add_child(InitialsCarve.make(hud, rec))
 		await _shot(row[0], 8)
 		hud.free()
 		p.free()
+	layer.free()
 
 
 func _lists(main: Node) -> void:
