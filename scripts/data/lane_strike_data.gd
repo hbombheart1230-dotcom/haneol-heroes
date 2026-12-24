@@ -39,6 +39,12 @@ extends StageHazardData
 @export var splinter_vfx: SkillVfxData
 ## 나무 조각 자리마다 땅이 받는 붓 획 크기 (TroopHitFx.ground_burst, px; 0 = 없음, 12-24 troops-29).
 @export var ground_burst: float = 0.0
+## 줄을 따라 쓸고 가는 긴 붓 획 수 (물살 띠, 0 = 없음)·색·길이(px)·빠르기(px/초)·시간.
+@export var sweep_streaks: int = 0
+@export var sweep_color: Color = Color(0.86, 0.97, 1.0, 0.85)
+@export var sweep_len: float = 300.0
+@export var sweep_speed: float = 700.0
+@export var sweep_time: float = 0.45
 @export var hit_spacing: float = 140.0
 
 

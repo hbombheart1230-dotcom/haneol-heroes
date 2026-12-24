@@ -105,6 +105,7 @@ func _strike_fx(r: Vector3) -> void:
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)
 	Feedback.vfx_burst(data.muzzle_vfx, a, Vector2.RIGHT, 1)
 	Feedback.vfx_burst(data.muzzle_vfx, b, Vector2.LEFT, 1)
+	_sweep(r)
 	if data.splinter_vfx and data.hit_spacing > 0.0:
 		var view := host.view_rect().grow(60.0)
 		var x := a.x + data.hit_spacing * 0.5
@@ -159,6 +160,23 @@ func _draw_rim() -> void:
 
 
 ## 포탄: 양 끝 대포에서 번갈아 줄 위 고른 자리로 (CannonLob, 붓 그림 셋 ShotInk = 그리기 호출 많아야 셋).
+## 물살이 줄을 쓸고 감: 띠 안 높이마다 긴 붓 획이 한쪽으로 흘러간다 (판 번쩍 대신 움직임, 12-24 troops-29).
+func _sweep(r: Vector3) -> void:
+	var l := PaintFlashLayer.shared() if data.sweep_streaks > 0 else null
+	var art := TroopHitData.get_default().spark_art if l else null
+	if art == null:
+		return
+	var view := host.view_rect()
+	var x0 := maxf(r.y, view.position.x)
+	var x1 := minf(r.z, view.end.x)
+	for i in data.sweep_streaks:
+		var y := r.x + data.half_width * lerpf(-0.8, 0.8, (i + 0.5) / data.sweep_streaks)
+		var span := data.sweep_len * VfxRng.range_f(0.6, 1.0)
+		var at := Vector2(lerpf(x0, x1, VfxRng.f()) - span * 0.3, y)
+		l.put(PaintFlashLayer.Layer.FLOOR, art, at, Vector2(data.sweep_speed * VfxRng.range_f(0.7, 1.1), 0.0),
+			Vector2(span, span * 0.09), 0.0, 0.4, data.sweep_time * VfxRng.range_f(0.7, 1.0), data.sweep_color)
+
+
 func _draw_lobs(r: Vector3) -> void:
 	var t := CannonLob.progress(clock.warn, data.lob)
 	if t < 0.0:
