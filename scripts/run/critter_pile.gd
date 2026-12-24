@@ -9,7 +9,7 @@ extends RefCounted
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
-static var on_stack: Callable  # 문턱 표식 (머리 위 표식 HeadMark가 채움, 28)
+static var on_stack: Callable = HeadMark.on_pile  # 문턱 표식: 머리 위 보라 나비 (28)
 const STACK_EVERY := 6  ## 쌓임을 세어 알리는 간격 (물리 틱)
 static var _stack_at: int = -1000
 static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
