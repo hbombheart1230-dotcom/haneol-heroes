@@ -1,6 +1,6 @@
 class_name BotPersona
 extends RefCounted
-## 봇 12 (12-24, docs/research/bot12_design.md 2절·6절 F5): 손 하나가 아니라 '사람들'. HH_BOT=persona:<0..23>.
+## 봇 12 (12-24, docs/research/bot12_design.md 2절·6절 F5): 손 하나가 아니라 '사람들'. HH_BOT=persona<0..23>.
 ## 축마다 분포에서 한 사람의 값을 뽑는다 — 사용자의 기록에 맞춘 값이 아니다 (그 기록은 '이 집단 안에 그런 사람이 있나'만 보는 한 경우).
 ## 근거 표시: [연구] 공개 연구 범위, [약함] 근거가 약하거나 없음 (설계 검토 2절 그대로). 27일 astra 비판 뒤 바뀔 수 있다.
 ## 실력 인자 g (클수록 잘함)와 버릇 인자 s (클수록 욕심·내닫기 먼저) 둘로 묶는다. 0~19 = 고르게 퍼진 스무 명 (Halton 2·3),
@@ -41,9 +41,9 @@ const RELOOK := 0.3
 
 
 static func index_of(hand: String) -> int:
-	if not hand.begins_with("persona:"):
+	if not hand.begins_with("persona"):  # persona7 또는 persona:7 (Actions의 환경 변수 검사는 ':'을 거절한다)
 		return -1
-	var t := hand.trim_prefix("persona:")
+	var t := hand.trim_prefix("persona").trim_prefix(":")
 	return int(t) if t.is_valid_int() and int(t) >= 0 and int(t) < N else -1
 
 
