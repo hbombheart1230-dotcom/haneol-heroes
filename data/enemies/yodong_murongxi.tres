@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_shock.tres" id="hv_giant_shock"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="6_gunner"]
@@ -49,24 +50,66 @@ recovery = 1.1
 bypass_cap = true
 strike_sfx = &"e_heavy"
 
+; 12-24 (사용자 "모용희 쉬움", 광개토 2장 = 보통~약간 어려움): 부채꼴 대신 칼이 지나가는 가로 띠, 피하면 도망간 자리를 내려 찍기. 맞으면 거기서 끝.
+; 쓸기는 내닫기 한 번, 찍기는 굳은 뒤 걸어서 빠진다. 끝까지 피하면 큰 빈틈.
+[sub_resource type="Resource" id="Track_sweep"]
+script = ExtResource("track")
+lock = 0.46
+brace_jolt = 0.11
+turn_deg = 240.0
+step_speed = 380.0
+step_keep = 105.0
+
+[sub_resource type="Resource" id="Track_chop"]
+script = ExtResource("track")
+lock = 0.55
+brace_jolt = 0.11
+slide_speed = 380.0
+
+[sub_resource type="Resource" id="M_spin_chop"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l_chop"
+trigger_range = 420.0
+windup = 1.0
+radius = 105.0
+damage = 20
+cooldown = 1.6
+recovery = 1.6
+bypass_cap = true
+strike_sfx = &"e_heavy"
+move_name = "칼 휘두르기"
+hero_knock = 2
+track = SubResource("Track_chop")
+
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
 sweep_side = 1
-kind = 3
+kind = 6
 counter_cue = true
 anim = &"attack2"
 live_anim = &"l_spin"
-trigger_range = 210.0
-windup = 0.8
-radius = 210.0
-angle_degrees = 160.0
+trigger_range = 230.0
+windup = 0.9
+length = 190.0
+width = 460.0
+band_back = 0.0
+no_lane_flanks = true
 damage = 20
-cooldown = 2.0
-recovery = 1.4
+cooldown = 1.6
+recovery = 1.2
+miss_recovery = 0.4
 bypass_cap = true
 strike_sfx = &"e_swing"
 move_name = "칼 휘두르기"
 momentum_big = true
+hero_knock = 2
+hurt_style = 1
+follow_if_evaded = true
+follow_up = SubResource("M_spin_chop")
+follow_gap = 0.4
+track = SubResource("Track_sweep")
 
 [sub_resource type="Resource" id="M_snow_c"]
 script = ExtResource("2_attack")
@@ -367,6 +410,9 @@ finale_zoom_in = 0.35
 finale_zoom_hold = 1.65
 finale_zoom_out = 1.2
 finale_flash_time = 2.1
+intro_hold = 1.5
+transition_hold = 1.1
+summon_cue = 0.35
 summon_every = 20.0
 summon_first = 8.0
 cap_counts_group = false
