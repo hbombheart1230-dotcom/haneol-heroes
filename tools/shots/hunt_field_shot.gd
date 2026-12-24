@@ -38,7 +38,7 @@ func _initialize() -> void:
 			at = i
 	panel.pick(at)
 	var t := 0.0
-	var shots := {3.0: "hunt_field_03s.png", 7.0: "hunt_field_07s.png"}
+	var shots := {0.8: "hunt_field_title.png", 3.0: "hunt_field_03s.png", 7.0: "hunt_field_07s.png"}
 	while not shots.is_empty() and t < 60.0:
 		await process_frame
 		main = current_scene if current_scene else main

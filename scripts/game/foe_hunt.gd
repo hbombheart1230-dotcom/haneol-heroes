@@ -153,13 +153,13 @@ static func steps_won(runner: WaveRunner, boss_down: bool) -> int:
 	return stage_index * FoeHuntPlan.STEPS + (FoeHuntPlan.STEPS if boss_down else mini(WaveTrack.cleared_count(runner), FoeHuntPlan.STEPS - 1))
 
 
-## step번째 칸(0부터) 이름: "명량 · 중장".
+## step번째 칸(0부터) 이름: "구루시마 미치후사 · 중장" (벌판이라 전장 이름 대신 대장 이름).
 static func step_name(step: int, all_stages: Array) -> String:
 	var id := stage_id_at(step / FoeHuntPlan.STEPS)
 	var kind := Loc.t(data().step_names[step % FoeHuntPlan.STEPS])
 	for st in all_stages:
 		if st and st.id == id:
-			return "%s · %s" % [Loc.t(st.title), kind]
+			return "%s · %s" % [FoeHuntPlan.leader(st), kind]
 	return kind
 
 

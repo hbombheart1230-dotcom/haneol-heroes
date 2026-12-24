@@ -25,7 +25,7 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_roun
 	var r := stage_index / maxi(per_round, 1)
 	var out := on_field(st, load(d.field) as StageTheme if d.field != "" else null)
 	var ws := st.waves.duplicate() as WaveSetData
-	var list: Array[WaveData] = [elite_wave(st.waves, d, r), mid_step(st, mid, d, r)]
+	var list: Array[WaveData] = [elite_wave(st.waves, d, r, stage_index == 0), mid_step(st, mid, d, r)]
 	for k in list.size():
 		list[k].title = Loc.t(d.step_names[k])
 		var nth := FoeHuntData.nth(stage_index * STEPS + k)
@@ -41,6 +41,9 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_roun
 	ws.call_formation = null  # 대장이 체력 문턱에서 부르는 대형 (졸병)
 	ws.guests = guests(st.waves.guests)
 	out.waves = ws
+	out.title = leader(st)  # 이름 띠: 작은 줄에 "왜 수군 대장", 큰 줄에 대장 이름 (벌판이라 전장 이름·연도 대신, 메인 12-24)
+	out.year_label = rank(st)
+	out.subtitle = ""  # 제 전장을 말하는 한 줄은 벌판에 안 맞는다
 	out.zones = zones(out.zones, d)
 	return out
 
@@ -56,7 +59,7 @@ static func on_field(st: StageTheme, field: StageTheme) -> StageTheme:
 
 
 ## 정예 칸: 그 전장 물결에 나오는 정예들 (+ 바퀴마다 하나 더) — 이 무리가 groups번. 졸병·대형 없음.
-static func elite_wave(ws: WaveSetData, d: FoeHuntData, round_i: int = 0) -> WaveData:
+static func elite_wave(ws: WaveSetData, d: FoeHuntData, round_i: int = 0, lead_alone: bool = false) -> WaveData:
 	var last: WaveData = ws.waves[ws.waves.size() - 1]
 	var w := bare(last, ws.waves.size())
 	var one := elites_of(ws, d)
@@ -66,10 +69,42 @@ static func elite_wave(ws: WaveSetData, d: FoeHuntData, round_i: int = 0) -> Wav
 	var list: Array[EnemyData] = []
 	for i in maxi(d.groups, 1):
 		list.append_array(one)
+	var first := lead(one) if lead_alone and d.groups > 1 else null
+	if first:  # 맨 첫 무리는 혼자 싸울 줄 아는 정예 하나 (경지 1에 둘이 바로 붙으면 배우기 전에 끝난다), 둘째 무리부터 그대로
+		list = [first] as Array[EnemyData]
+		for i in d.groups - 1:
+			list.append_array(one)
+		w.lead_count = 1
 	w.enemies = list
 	w.first_count = maxi(one.size(), 1)
 	w.max_alive = maxi(w.max_alive, one.size() + d.next_left)
 	return w
+
+
+## 혼자서도 싸움이 되는 정예 (없으면 null): 뒤에서 북·깃발로 돕는 정예 (몸빛 aura를 두르고 거리를 두는 것)는 빼고, 뒤쪽 (센 쪽)부터.
+static func lead(one: Array[EnemyData]) -> EnemyData:
+	for i in range(one.size() - 1, -1, -1):
+		if one[i] and not helper(one[i]):
+			return one[i]
+	return null
+
+
+static func helper(e: EnemyData) -> bool:
+	return e.aura != null and e.contact_damage <= 0
+
+
+## 띠·칸 이름에 쓰는 적장 이름 ("왜 수군 대장 · 와키자카 야스하루" → "와키자카 야스하루"): 벌판이라 전장 이름 대신 (메인 12-24).
+static func leader(st: StageTheme) -> String:
+	if st == null or st.boss == null:
+		return Loc.t(st.title) if st else ""
+	var parts := Loc.t(st.boss.display_name).split(" · ")
+	return parts[parts.size() - 1]
+
+
+## 대장 이름 앞의 군대·자리 ("왜 수군 대장"). 없으면 빈 글.
+static func rank(st: StageTheme) -> String:
+	var parts := Loc.t(st.boss.display_name).split(" · ") if st and st.boss else PackedStringArray()
+	return parts[0] if parts.size() > 1 else ""
 
 
 ## 중장 칸: 그 전장의 중장 무리만 (+ 바퀴마다 하나 더), 한꺼번에. 졸병·대형 없음.

@@ -342,12 +342,13 @@ func _draw() -> void:
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
-	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
+	var room := StageSelectRush.left_of(vp, top) if StageSelectRush.shown() and not expedition else vp.x  # 시험판 '대장 바로' 단추 옆까지만
+	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), minf(vp.x * 0.3, room - vp.x * 0.5))
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else low if not low.is_empty() \
 		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, StageSelectRush.hint_px(hint, 20, room), Color(UiStyle.PAPER, 0.7), room, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,

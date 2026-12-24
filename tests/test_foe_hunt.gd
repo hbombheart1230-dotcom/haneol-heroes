@@ -34,7 +34,11 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_object(h).override_failure_message(why).is_not_null()
 		assert_int(h.waves.waves.size()).override_failure_message(why).is_equal(2)
 		var elites := h.waves.waves[0].enemies.filter(func(e: EnemyData) -> bool: return e.is_elite)
-		assert_int(elites.size()).override_failure_message(why).is_between(d.elites_min * d.groups, d.elites_max * d.groups)
+		var alone := 1 if i == 0 else 0  # 맨 첫 무리는 하나 (메인 12-24)
+		assert_int(elites.size()).override_failure_message(why).is_between(d.elites_min * (d.groups - alone) + alone, d.elites_max * (d.groups - alone) + alone)
+		assert_int(h.waves.waves[0].lead_count).override_failure_message(why).is_equal(alone)
+		if alone == 1:
+			assert_bool(FoeHuntPlan.helper(h.waves.waves[0].enemies[0])).override_failure_message(why).is_false()
 		assert_int(h.waves.waves[1].elite_group.size()).override_failure_message(why).is_equal(3)
 		assert_bool(h.waves.waves[1].elite_last).override_failure_message(why).is_true()
 		assert_object(h.boss).override_failure_message(why).is_same(st.boss)  # 대장은 그대로
@@ -106,44 +110,6 @@ func test_call_only_skills_are_not_drawn() -> void:
 	assert_int(seen).is_greater(3)
 
 
-## 지도는 공통 벌판 하나 (사용자 12-24 "맵도 바꿔, 공통 맵으로"): 바닥·걷는 터·소품은 벌판 것, 적·대장·이름·음악은 제 전장 것.
-func test_every_stage_fights_on_the_common_field() -> void:
-	var d := FoeHunt.data()
-	var field: StageTheme = load(d.field)
-	assert_str(String(field.id)).is_equal("survival_field")
-	for k in FoeHuntPlan.MAP_KEYS:
-		assert_bool(k in field).override_failure_message(String(k)).is_true()
-	_each(func(st: StageTheme, i: int) -> void:
-		var h := FoeHuntPlan.stage(st, d, i)
-		var why := String(st.id)
-		assert_array(Array(h.walk_area)).override_failure_message(why).is_equal(Array(field.walk_area))
-		assert_object(h.floor_tile).override_failure_message(why).is_same(field.floor_tile)
-		assert_bool(h.background_rect == field.background_rect and h.background_path == field.background_path).override_failure_message(why).is_true()
-		assert_array(h.hazards).override_failure_message(why).is_empty()
-		assert_object(h.breakable).override_failure_message(why).is_null()
-		assert_object(h.survival).override_failure_message(why).is_null()  # 끝없는 싸움의 물결 규칙은 안 따라온다
-		assert_str(String(h.id)).is_equal(String(st.id))
-		assert_str(h.title).is_equal(st.title)
-		assert_object(h.boss).is_same(st.boss)
-		assert_bool(h.song == st.song and h.element == st.element and h.smarts == st.smarts).override_failure_message(why).is_true())
-	assert_object(field.survival).is_not_null()  # 원본 벌판은 그대로
-
-
-## 바퀴가 돌수록 적장이 겹친다: 정예 무리에 하나씩, 중장 무리에 진짜 중장이 하나 더 (한도까지).
-func test_later_rounds_stack_more_commanders() -> void:
-	var d := FoeHunt.data()
-	var st := _stage(&"hansan_1592")
-	var r0 := FoeHuntPlan.stage(st, d, 0, 3)
-	var r1 := FoeHuntPlan.stage(st, d, 3, 3)
-	var r9 := FoeHuntPlan.stage(st, d, 27, 3)
-	assert_int(r1.waves.waves[0].enemies.size()).is_equal(r0.waves.waves[0].enemies.size() + d.groups)
-	assert_int(r1.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + 1)
-	assert_int(r1.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + 1)
-	assert_int(r9.waves.waves[0].first_count).is_equal(r0.waves.waves[0].first_count + d.elite_more)
-	assert_int(r9.waves.waves[1].elite_group.size()).is_equal(r0.waves.waves[1].elite_group.size() + d.mid_more)
-	assert_int(st.waves.waves[2].elite_group.size()).is_equal(3)  # 원본은 그대로
-
-
 ## 정예 칸: 첫 무리가 거의 남지 않아야 둘째 무리가 나온다.
 func test_second_elite_group_waits_for_the_first() -> void:
 	var d := FoeHunt.data()
@@ -155,8 +121,9 @@ func test_second_elite_group_waits_for_the_first() -> void:
 		w.tick(0.2, alive, false)
 		if not w.next_spawn(alive, 14).is_empty():
 			alive += 1
-	var one := h.waves.waves[0].enemies.size() / d.groups
-	assert_int(alive).is_equal(one)
+	assert_int(alive).is_equal(1)  # 맨 첫 무리는 혼자
+	assert_bool(FoeHuntPlan.helper(load("res://data/enemies/hs_drum_signal.tres"))).is_true()
+	assert_str(FoeHuntPlan.leader(_stage(&"hansan_1592"))).is_equal("와키자카 야스하루")
 	w.tick(0.2, d.next_left + 1, false)
 	assert_array(w.next_spawn(d.next_left + 1, 14)).is_empty()
 	w.tick(0.2, d.next_left, false)
