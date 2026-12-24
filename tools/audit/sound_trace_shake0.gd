@@ -3,5 +3,6 @@ extends "res://tools/audit/sound_trace.gd"
 
 
 func _initialize() -> void:
-	BossShake.DATA.shake_feel_gap = 0.0
+	var d := load("res://data/combat/boss_break.tres") as BossBreakData  # BossShake가 쥔 것과 같은 자원
+	d.shake_feel_gap = 0.0
 	super()
