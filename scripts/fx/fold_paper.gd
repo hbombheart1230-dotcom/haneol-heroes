@@ -36,6 +36,7 @@ var _ground: Node2D
 var _faces: Array[Node2D] = []  # 쪽마다 면 (종이 셰이더)
 var _brush := BrushRibbons.new()
 var _picture: PaperPicture  # 종이에 비친 소품과 풀 (전장이 있을 때)
+var tones: Array[PackedColorArray] = [PackedColorArray(), PackedColorArray()]  # 쪽마다 정점 밝기 (틀마다 한 번)
 var _left := INF  # 치기까지 남은 초
 var _crump: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]  # 마디마다 구겨진 각
 var _pull := 0.0  # 팽팽함 0~1
@@ -61,9 +62,9 @@ static func attach(m: BossMark) -> FoldPaper:
 		f._grid[side].resize(STATIONS * (CROSS + 1))
 		for i in STATIONS:
 			f._crump[side].append(VfxRng.range_f(-1.0, 1.0))
+	f.position = m.position  # 붙기 전에: _ready가 이 자리의 바닥을 읽는다
 	host.add_child(f)
 	host.move_child(f, 0)  # 예고 띠와 몸 아래
-	f.global_position = m.global_position
 	return f
 
 
@@ -105,7 +106,7 @@ func _lay_floor() -> void:
 			var n := Node2D.new()
 			n.material = ShaderMaterial.new()
 			(n.material as ShaderMaterial).shader = PaperPicture.SHADER
-			n.draw.connect(_print.bind(n, side, p))
+			n.draw.connect(_picture.print_on.bind(self, n, side, p, _picture.sheet(side, p[1])))
 			_faces[side].add_child(n)
 			_faces[side].draw.connect(n.queue_redraw)
 
@@ -121,7 +122,7 @@ func _lay_map(m: ShaderMaterial, side: int, arena: Arena) -> void:
 	m.set_shader_parameter("half_px", half)
 	var g := arena.map.material as ShaderMaterial
 	if g:
-		for k: String in ["value_mult", "saturation", "contrast", "pivot"]:
+		for k: String in ["value_mult", "saturation", "contrast", "pivot", "shadow_tint", "light_tint", "tint_mix", "tint_split"]:
 			var v: Variant = g.get_shader_parameter(k)
 			if v != null:
 				m.set_shader_parameter(k, v)
@@ -142,7 +143,7 @@ func fold() -> void:
 			_angle[side][i] = d.clap_angle
 			_spin[side][i] = 0.0
 			_bend[side][i] = 0.0
-	PaperBurst.play(self, dir, length, (hero_s - 0.5) * length)
+	PaperBurst.play(self, dir, length, (hero_s - 0.5) * length, half)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"w_scroll", 0.0, 0.8)
@@ -161,7 +162,7 @@ func _process(delta: float) -> void:
 			else:
 				var k := clampf(_t / (_wind * d.open_k), 0.0, 1.0)
 				_u = 1.0 - pow(1.0 - k, 2.4)
-				_left = EnemyAttackPhase.strike_left(mark.source.attack) if is_instance_valid(mark.source) and mark.source.attack else INF
+				_left = mark._fire_left if mark._fire_left >= 0.0 else EnemyAttackPhase.strike_left(mark.source.attack) if is_instance_valid(mark.source) and mark.source.attack else INF
 				_pull = 1.0 - clampf(_left / d.taut, 0.0, 1.0) if _left < INF else 0.0
 		Phase.FOLD:
 			if _t >= d.cover:
@@ -182,11 +183,12 @@ func _process(delta: float) -> void:
 				_angle[side][i] = maxf(_angle[side][i], d.clap_angle * 0.94 * k * k)
 				_bend[side][i] = -0.5 * k * (1.0 - k)
 	_shape()
+	tones = [_tone(0), _tone(1)]
 	_ground.queue_redraw()
 	for side in 2:
 		(_faces[side].material as ShaderMaterial).set_shader_parameter("crumple", smoothstep(-0.02, 0.03, _t) if phase == Phase.FOLD else 0.0)
 		(_faces[side].material as ShaderMaterial).set_shader_parameter("flash", exp(-_t / 0.05) if phase == Phase.FOLD else 0.0)
-		(_faces[side].material as ShaderMaterial).set_shader_parameter("fold", clampf(_angle[side][int(hero_s * (STATIONS - 1))] / 1.3, 0.0, 1.0))
+		(_faces[side].material as ShaderMaterial).set_shader_parameter("fold", clampf(angle_at_hero(side) / 1.3, 0.0, 1.0))
 		_faces[side].queue_redraw()
 	queue_redraw()
 	_front.queue_redraw()
@@ -251,6 +253,10 @@ func on(side: int, s: float, r: float) -> Vector2:
 	return g[i * n + j].lerp(g[(i + 1) * n + j], x - i).lerp(g[i * n + j + 1].lerp(g[(i + 1) * n + j + 1], x - i), y - j)
 
 
+func angle_at_hero(side: int) -> float:
+	return _angle[side][int(hero_s * (STATIONS - 1))]
+
+
 func _draw() -> void:
 	_paint(self, 0)
 	_rods()
@@ -286,38 +292,16 @@ func _shadow() -> void:
 	_brush.flush(_ground)
 
 
-## 종이 면에 찍힌 소품 하나: 누웠을 때의 자리로 그림을 읽는다 (종이와 함께 선다).
-func _print(n: Node2D, side: int, p: Array) -> void:
-	if side == 1 and _angle[1][int(hero_s * (STATIONS - 1))] > 0.8:  # 앞쪽이 서면 뒷면만 보인다
-		return
-	var box: Rect2 = p[1]
-	var uvs := PackedVector2Array()
-	for i in STATIONS:
-		for j in CROSS + 1:
-			uvs.append((_picture.ground(side, float(i) / (STATIONS - 1), float(j) / CROSS) - box.position) / box.size)
-	RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), _tris(), _grid[side], _tones(side), uvs, PackedInt32Array(), PackedFloat32Array(), (p[0] as Texture2D).get_rid())
-
-
 ## 종이 면 하나 (side): 칸마다 면의 기울기로 밝기를 잰다. 보는 쪽에서 등을 돌리면 뒷면.
 func _face(side: int) -> void:
 	var uvs := PackedVector2Array()
 	for i in STATIONS:
 		for j in CROSS + 1:
 			uvs.append(Vector2(i * length / (STATIONS - 1) / half / 2.0, float(j) / CROSS))
-	RenderingServer.canvas_item_add_triangle_array(_faces[side].get_canvas_item(), _tris(), _grid[side], _tones(side), uvs)
+	RenderingServer.canvas_item_add_triangle_array(_faces[side].get_canvas_item(), PaperPicture.tris(), _grid[side], tones[side], uvs)
 
 
-static func _tris() -> PackedInt32Array:
-	var idx := PackedInt32Array()
-	var n := CROSS + 1
-	for i in range(1, STATIONS):
-		for j in range(1, n):
-			var k := i * n + j
-			idx.append_array([k - n - 1, k - n, k, k - n - 1, k, k - 1])
-	return idx
-
-
-func _tones(side: int) -> PackedColorArray:
+func _tone(side: int) -> PackedColorArray:
 	var cols := PackedColorArray()
 	var out := -1.0 if side == 0 else 1.0
 	for i in STATIONS:
@@ -334,9 +318,10 @@ func _tones(side: int) -> PackedColorArray:
 ## 면 위의 먹 그림과 가장자리 테. 등을 돌린 앞쪽엔 그림이 안 보인다.
 func _paint(c: CanvasItem, side: int) -> void:
 	_brush.clear()
-	var back := side == 1 and _angle[1][int(hero_s * (STATIONS - 1))] >= 0.8  # 선 앞쪽은 뒷면: 먹이 옅게 배어 보인다
+	var back := side == 1 and angle_at_hero(1) >= 0.8  # 선 앞쪽은 뒷면: 먹이 옅게 배어 보인다
 	_vine(side, 0.4 if back else 1.0)
-	_grass(side, 0.4 if back else 1.0)
+	if _picture:
+		_picture.grow_on(self, _brush, side, 0.4 if back else 1.0)
 	for line: Array in [[1.0, 5.0, d.ink], [0.9, 2.2, d.wood]]:
 		var at := PackedVector2Array()
 		var wide := PackedFloat32Array()
@@ -369,17 +354,6 @@ func _vine(side: int, dim: float = 1.0) -> void:
 			var dr := turn * (0.34 - 0.1 * absf(blade - 1))
 			_brush.ribbon(PackedVector2Array([on(side, s, r), on(side, s + ds * 0.6, r + dr * 0.55), on(side, s + ds, r + dr)]),
 				PackedFloat32Array([3.0, 15.0, 0.0]), PackedColorArray([Color(d.ink, 0.8 * dim), Color(d.ink, 0.72 * dim), Color(d.ink, 0.6 * dim)]))
-
-
-## 띠 자리의 풀숲이 종이에 비쳐 함께 접힌다.
-func _grass(side: int, dim: float = 1.0) -> void:
-	if _picture == null:
-		return
-	for b: Array in _picture.blades[side]:
-		var a := on(side, b[0], b[1])
-		var e := on(side, b[2], b[3])
-		var c := Color(b[4], (b[4] as Color).a * dim)
-		_brush.ribbon(PackedVector2Array([a, a.lerp(e, 0.5), e]), PackedFloat32Array([6.0, 5.0, 0.0]), PackedColorArray([c, c, c]))
 
 
 ## 두 끝의 축: 구르며 벌어지고, 끝날 때 도로 말아 온다.

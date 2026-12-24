@@ -107,8 +107,41 @@ func test_floor_lands_on_the_paper_where_it_stands() -> void:
 	assert_float(pic.overlap(Rect2(0, 400, 80, 80))).is_equal(0.0)
 
 
-## 먹 줄기는 맞는 띠(반폭)를 넘지 않는다: 안전한 자리에 그림이 닿으면 맞은 것으로 보인다. 방울만 조금 더 튄다.
+## 먹 줄기와 그 끝에 뭉친 먹은 맞는 띠(반폭)를 넘지 않는다: 안전한 자리에 그림이 닿으면 맞은 것으로 보인다. 셰이더와 같은 식을 셈해 본다.
 func test_ink_stays_in_the_band() -> void:
-	assert_float(PaperBurst.REACH).is_between(110.0 * 0.9, 110.0 * 1.05)
-	assert_float(PaperBurst.HALF).is_less(110.0 * 1.7)
-	assert_str(FileAccess.get_file_as_string("res://shaders/paper_burst.gdshader")).contains("float reach = reach_px * power * (0.30 + 0.70 * big * sqrt(big));")
+	var code := FileAccess.get_file_as_string("res://shaders/paper_burst.gdshader")
+	assert_str(code).contains("float fat = mix(4.0, 21.0, big * big) * power * 1.25;")
+	assert_str(code).contains("reach = min(reach, reach_px - fat / 0.72);")
+	assert_str(code).contains("float ball = fat * (0.6 + 0.4 * tear);")
+	assert_bool(code.contains("pow(id") or code.contains("pow(p.x")).is_false()  # 음수의 pow는 폰에서 NaN
+	var f := _paper()
+	add_child(f)
+	f.set_process(false)
+	f.fold()
+	var b := f.find_children("*", "PaperBurst", true, false)[0] as PaperBurst
+	assert_float((b.material as ShaderMaterial).get_shader_parameter("reach_px")).is_equal(f.half)
+
+
+## 종이가 읽는 바닥은 띠가 놓인 자리다 (판 한가운데가 아니라).
+func test_paper_reads_the_floor_under_the_band() -> void:
+	var main: Node2D = auto_free(Node2D.new())
+	add_child(main)
+	var arena := Arena.new()
+	arena.name = "Arena"
+	main.add_child(arena)
+	var host := Node2D.new()
+	main.add_child(host)
+	var m := BossMark.new()
+	m.data = SQUIRREL.patterns.filter(func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.fold_paper)[0].marks
+	m.source = auto_free(Enemy.new())
+	m.source.attack = EnemyAttack.new(SQUIRREL.patterns[1])
+	m.length = 1500.0
+	m.dir = Vector2.RIGHT
+	m.position = Vector2(700, -300)
+	m.set_process(false)
+	m.set_physics_process(false)
+	host.add_child(m)
+	var f := FoldPaper.attach(m)
+	f.set_process(false)
+	assert_vector(f.global_position).is_equal(Vector2(700, -300))
+	assert_vector(f._picture.ground(0, 0.5, 0.0)).is_equal_approx(Vector2(700, -300), Vector2(0.1, 0.1))

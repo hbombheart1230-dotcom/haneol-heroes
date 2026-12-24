@@ -5,7 +5,7 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/paper_sprite.gdshader")
 const MOST := 3  ## 비추는 소품 그림 수 (쪽마다 그리기 하나씩 더)
-const BLADES := 150
+const BLADES := 90
 
 var pictures: Array = []  # [그림, 전장 칸 Rect2]
 ## 풀잎: 쪽마다 [s, r, 끝 s, 끝 r, 색]
@@ -39,11 +39,11 @@ func ground(side: int, s: float, r: float) -> Vector2:
 
 func read(arena: Arena) -> void:
 	var found: Array = []
-	if arena.landmarks:
+	if arena.landmarks and arena.landmarks.visible:
 		for l in arena.landmarks.items:
 			if l and l.texture:
 				found.append([l.texture, l.rect()])
-	if arena.props and arena.props.theme:
+	if arena.props and arena.props.visible and arena.props.theme:  # 숨긴 구역의 소품은 비치지 않는다
 		for it: Array in arena.props.items:
 			if int(it[1]) == 2:
 				var tex: Texture2D = arena.props.theme.prop_textures[int(it[3])]
@@ -79,3 +79,41 @@ func _read_grass(g: GrassHide) -> void:
 			continue
 		var tip_r := e.z if e.x == a.x else -e.z  # 접힌 선을 넘는 끝은 제 쪽에서 선까지만
 		blades[int(a.x)].append([a.y, a.z, e.y, clampf(tip_r, 0.0, 1.0), b[2]])
+
+
+## 종이 그물의 삼각형 (늘 같다: 한 번만 만든다).
+static var _idx := PackedInt32Array()
+
+
+static func tris() -> PackedInt32Array:
+	if _idx.is_empty():
+		var n := FoldPaper.CROSS + 1
+		for i in range(1, FoldPaper.STATIONS):
+			for j in range(1, n):
+				var k := i * n + j
+				_idx.append_array([k - n - 1, k - n, k, k - n - 1, k, k - 1])
+	return _idx
+
+
+## 이 쪽의 그물 점마다 소품 그림의 어디인가 (누웠을 때 자리로 한 번만).
+func sheet(side: int, box: Rect2) -> PackedVector2Array:
+	var uvs := PackedVector2Array()
+	for i in FoldPaper.STATIONS:
+		for j in FoldPaper.CROSS + 1:
+			uvs.append((ground(side, float(i) / (FoldPaper.STATIONS - 1), float(j) / FoldPaper.CROSS) - box.position) / box.size)
+	return uvs
+
+
+## 종이 면에 찍힌 소품 하나를 그린다 (종이와 함께 선다). 앞쪽이 서면 뒷면이라 안 보인다.
+func print_on(f: FoldPaper, n: Node2D, side: int, p: Array, uvs: PackedVector2Array) -> void:
+	if (side == 1 and f.angle_at_hero(1) > 0.8) or f.tones[side].is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), tris(), f._grid[side], f.tones[side], uvs, PackedInt32Array(), PackedFloat32Array(), (p[0] as Texture2D).get_rid())
+
+
+## 띠 자리의 풀숲이 종이에 비쳐 함께 접힌다 (덩굴과 한 붓 묶음).
+func grow_on(f: FoldPaper, brush: BrushRibbons, side: int, dim: float) -> void:
+	var wide := PackedFloat32Array([6.5, 0.0])
+	for b: Array in blades[side]:
+		var c := Color(b[4], (b[4] as Color).a * dim)
+		brush.ribbon(PackedVector2Array([f.on(side, b[0], b[1]), f.on(side, b[2], b[3])]), wide, PackedColorArray([c, c]))

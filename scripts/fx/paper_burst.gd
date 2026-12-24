@@ -5,7 +5,6 @@ extends Node2D
 const SHADER := preload("res://shaders/paper_burst.gdshader")
 const LIFE := 0.62
 const HALF := 175.0  ## 그리는 네모의 반폭 (px, 방울까지)
-const REACH := 114.0  ## 먹 줄기가 닿는 거리 = 맞는 띠의 반폭
 
 var _t := 0.0
 var _length := 1500.0
@@ -14,7 +13,8 @@ var _hero := 0.0
 
 
 ## at0 = 접힌 선 위 영웅 자리까지의 거리 (선 가운데에서, px).
-static func play(parent: Node2D, dir: Vector2, length: float, hero: float) -> PaperBurst:
+## band = 맞는 띠의 반폭: 줄기와 그 끝에 뭉친 먹까지 여기를 넘지 않는다 (방울만 옅게 넘는다).
+static func play(parent: Node2D, dir: Vector2, length: float, hero: float, band: float) -> PaperBurst:
 	var n := PaperBurst.new()
 	n._dir = dir
 	n._length = length
@@ -25,7 +25,7 @@ static func play(parent: Node2D, dir: Vector2, length: float, hero: float) -> Pa
 	m.set_shader_parameter("seed", VfxRng.f())
 	m.set_shader_parameter("life", LIFE)
 	m.set_shader_parameter("half_px", HALF)
-	m.set_shader_parameter("reach_px", REACH)
+	m.set_shader_parameter("reach_px", band)
 	n.material = m
 	parent.add_child(n)
 	return n

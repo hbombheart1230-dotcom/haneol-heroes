@@ -21,6 +21,10 @@ uniform float value_mult = 1.0;
 uniform float saturation = 1.0;
 uniform float contrast = 1.0;
 uniform float pivot = 0.3;
+uniform vec4 shadow_tint : source_color = vec4(1.0);
+uniform vec4 light_tint : source_color = vec4(1.0);
+uniform float tint_mix = 0.0;
+uniform float tint_split = 0.3;
 
 void fragment() {
 	float fine = texture(noise_tex, UV * vec2(5.0, 1.6)).r;
@@ -31,6 +35,9 @@ void fragment() {
 		vec3 f = texture(map_tex, (at - map_rect.xy) / map_rect.zw).rgb;
 		f = mix(vec3(dot(f, vec3(0.2126, 0.7152, 0.0722))), f, saturation) * value_mult;
 		f = max((f - pivot) * contrast + pivot, vec3(0.0));
+		float y = dot(f, vec3(0.2126, 0.7152, 0.0722));  // 바닥(floor_grade)과 같은 물들임
+		vec3 tint = mix(shadow_tint.rgb, light_tint.rgb, smoothstep(tint_split * 0.4, tint_split * 1.8, y));
+		f = mix(f, tint * (y / max(dot(tint, vec3(0.2126, 0.7152, 0.0722)), 0.02)), tint_mix);
 		page = mix(vec3(1.0), clamp(f * 1.12, 0.0, 1.0), floor_mix);
 	}
 	vec3 c = COLOR.rgb * page * (0.93 + 0.12 * fine) * (0.9 + 0.16 * stain);
