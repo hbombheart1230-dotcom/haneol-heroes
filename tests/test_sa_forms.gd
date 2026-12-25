@@ -66,7 +66,7 @@ func test_each_side_wins_its_own_ground() -> void:
 				var k := float(got) / maxf(full, 1.0)
 				print("[form-dmg] %s %s 완성 %d → %d (%.2f배)" % [FORMS[slot][i], ground, full, got, k])
 				if slot == &"tap" and ground == "대장":  # 진짜 싸움에서 잰다. 여기서는 한 부름이 대장 체력의 몇 입 몫을 넘지 않는지만
-					assert_int(got).is_less_equal(full + 8)
+					assert_int(got).is_less_equal(27)  # 31b 전의 완성이 한 부름에 준 만큼
 					continue
 				if ground == "정예" or slot == &"tap":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					continue

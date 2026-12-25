@@ -7,7 +7,7 @@ const LEG := 0.15   ## 한 적에서 다음 적까지 (초)
 const WIPE := 0.3
 const DRY := 0.22   ## 나비가 날아올라 사라지는 데
 const STEPS := 8    ## 한 다리의 점 수
-const WIDE := 64.0
+const WIDE := 34.0
 
 var threads: Array[PackedVector2Array] = []  ## 나비마다: 떠난 곳, 지나는 적들
 var size := 150.0
@@ -60,20 +60,15 @@ func _process(delta: float) -> void:
 	_low.queue_redraw()
 
 
-## 다리마다 획 하나씩: 나비가 지나는 만큼 그어지고, 다 건넌 뒤 앞에서부터 걷힌다.
+## 나비마다 끊기지 않는 먹 줄 하나 (보라가 몸, 먹은 가장자리): 나비가 지나는 만큼 그어지고, 다 건넌 뒤 앞에서부터 걷힌다.
 func _draw_low() -> void:
 	var b := SaBrushBatch.new()
 	for layer in 2:
 		for w in threads:
-			var n := legs(w)
-			var head := _t / LEG
-			var tail := clampf((_t - n * LEG) / WIPE, 0.0, 1.0) * n
-			for i in n:
-				var from := clampf(tail - i, 0.0, 1.0)
-				var to := clampf(head - i, 0.0, 1.0)
-				if to > from:
-					b.ribbon(w.slice(i * STEPS, (i + 1) * STEPS + 1), WIDE * (1.0 if layer == 0 else 0.62), SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, from, to)
-	b.flush(_low, SaBrushBatch.STROKE)
+			var took := legs(w) * LEG
+			b.ribbon(w, WIDE if layer == 0 else WIDE * 0.68, SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET,
+				clampf((_t - took) / WIPE, 0.0, 1.0), clampf(_t / took, 0.0, 1.0))
+	b.flush(_low, SaBrushBatch.LINE)
 
 
 func _draw() -> void:

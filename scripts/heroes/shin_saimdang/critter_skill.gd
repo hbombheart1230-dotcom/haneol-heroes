@@ -181,24 +181,28 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		n = mini(n, max_alive)
 		if finished():
 			n = mini(n, seat_max - 1 if _only_bosses(ctx) else shown_max)  # 대장뿐이면 한 자리는 갈라질 나비 몫
-			_trim(ctx, shown_max - n - long_cards * LITTLES)
+			_trim(ctx, 0 if flutter_ratio > 0.0 else shown_max - n - long_cards * LITTLES)
 		else:
 			_trim(ctx, max_alive - n)
+	var share := 1.0
+	if flutter_ratio > 0.0:  # 번지는 나비: 앉는 벌레는 셋뿐이고 입은 그만큼 나눠 갖는다 (꿰는 줄이 보이게)
+		share = maxf(float(n) / CritterForms.THREADS, 1.0)
+		n = mini(n, CritterForms.THREADS)
 	var once := [true]  # 이번 부름의 첫 갈라짐은 자리가 차 있어도 나온다
 	var on_two := CritterForms.start(self, ctx)
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
-			extra_bites if extra_bites > 0 and i >= count else bites - long_cards * long_bites)
+			extra_bites if extra_bites > 0 and i >= count else roundi((bites - long_cards * long_bites) * share))
 		if i < count:
-			c.pile_bites = bites
+			c.pile_bites = roundi(bites * share)
 		c.add_to_group(GROUP)
 		if CritterForms.on(self):
 			c.on_second = on_two
 		elif spill > 0:
 			c.on_second = _spill.bind(ctx, life, once)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
-	if prey_ratio <= 0.0:  # 한 놈 물기: 작은 나비는 물결로 온다 (CritterForms)
+	if not CritterForms.on(self):  # 변형의 작은 나비는 물결과 줄로 온다 (CritterForms)
 		_littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
