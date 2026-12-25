@@ -90,7 +90,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 				s["cut"] = a.windup_serial
 				s["rested"] = false
 				_count("overlap")
-	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
+	elif idle and gap and not BossReentry.active(boss):  # 물러났다 뛰어드는 것을 쉼으로 막지 않는다
 		if _go(sp, d, s, null):
 			a.hold(cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
 			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
