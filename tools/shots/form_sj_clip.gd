@@ -70,6 +70,8 @@ func _run() -> void:
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
+		if slot == "charge":
+			boss.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP

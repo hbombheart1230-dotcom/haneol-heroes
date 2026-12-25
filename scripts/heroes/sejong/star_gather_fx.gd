@@ -1,7 +1,7 @@
 class_name StarGatherFx
 extends Node2D
 ## 성좌진 몰아치기 '모이는 별빛' (32): 별마다 빛줄기가 흘러나와 가장 센 적 하나에 모이고, 다 모이면 하늘에서 빛 한 줄기가 그 적에게 내리꽂힌다.
-## 모두 바닥 층 (적의 등 뒤) — 몸을 덮지 않는다. 그 적만 한 번 맞는다. 그리기 둘 (빛줄기, 별).
+## 흐르는 가는 빛줄기만 몸 위 (예고 테 아래), 내리꽂는 빛과 별은 바닥 층 (적의 등 뒤). 그 적만 한 번 맞는다. 그리기 둘 (빛줄기, 별).
 
 const SEG := 9
 
@@ -26,8 +26,9 @@ static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_foe: Enemy, 
 	fx.d = StarFormData.get_default()
 	for p in p_pts:
 		fx._far = maxf(fx._far, p.distance_to(p_foe.global_position))
+	fx.z_as_relative = false
+	fx.z_index = 5
 	p_ctx.add_to_world(fx, p_foe.global_position)
-	SjBrushMesh.under(fx)
 	return fx
 
 
@@ -41,6 +42,7 @@ func _physics_process(delta: float) -> void:
 		_track()
 		if _t >= strike_at():
 			struck = true
+			SjBrushMesh.under(self)
 			_strike()
 	queue_redraw()
 	if _t >= strike_at() + d.gather_glow:

@@ -354,7 +354,7 @@ class StarChainRun extends SkillRun:
 				if hold == null and (shower == null or shower.done()):
 					var chain := PackedVector2Array([origin])
 					chain.append_array(pts)
-					hold = ConstellationHold.new(skill, ctx, chain, skill.hold_for(charge))
+					hold = ConstellationHold.new(skill, ctx, chain, 0.0 if StarForms.picked(skill) else skill.hold_for(charge))  # 변형은 별자리가 남지 않고 끝마무리에 쓰인다
 					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
 				elif hold:
 					hits += hold.tick(delta)

@@ -1,7 +1,7 @@
 class_name StarPopFx
 extends Node2D
 ## 성좌진 쓸어버리기 '터지는 별' (32): 다 그은 별자리의 별이 한꺼번에 부풀었다가 같은 순간에 모두 터진다.
-## 별은 바닥 층 (몸을 덮지 않음), 터지는 빛살은 StarRayFx. 적마다 한 번, 졸병은 가까운 별 바깥으로 튕긴다. 그리기 하나.
+## 별은 바닥 층 (몸을 덮지 않음), 조각은 붓 획. 적마다 한 번, 졸병은 가까운 별 바깥으로 튕긴다. 그리기 둘 (조각, 별).
 
 var ctx: SkillContext
 var pts := PackedVector2Array()  # 세계 자리
@@ -10,17 +10,31 @@ var d: StarFormData
 var hits := 0
 var popped := false
 var _t := 0.0
+var _turn := 0.0
 
 
 static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_damage: int) -> StarPopFx:
 	var fx := StarPopFx.new()
 	fx.ctx = p_ctx
-	fx.pts = p_pts
+	fx.pts = apart(p_pts, StarFormData.get_default().pop_apart)
+	fx._turn = VfxRng.f() * TAU
 	fx.damage = p_damage
 	fx.d = StarFormData.get_default()
 	p_ctx.add_to_world(fx, p_pts[-1])
 	SjBrushMesh.under(fx)
 	return fx
+
+
+## 서로 gap보다 먼 별만 (순수): 마지막 별(겨눈 적)부터 거꾸로.
+static func apart(p: PackedVector2Array, gap: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(p.size() - 1, -1, -1):
+		var ok := true
+		for q in out:
+			ok = ok and q.distance_to(p[i]) >= gap
+		if ok:
+			out.append(p[i])
+	return out
 
 
 func pop_at() -> float:
@@ -42,7 +56,6 @@ func _pop() -> void:
 		return
 	var done := {}
 	for p in pts:
-		StarRayFx.burst(p, d.pop_radius, d.pop_glow)
 		for en in ctx.enemies_in_radius(p, d.pop_radius):
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
@@ -70,5 +83,19 @@ func _draw() -> void:
 		var k := clampf((_t - pop_at()) / d.pop_glow, 0.0, 1.0)
 		size = lerpf(d.pop_px.y, d.pop_px.z, 1.0 - pow(1.0 - k, 4.0))
 		a = 1.0 - k * k
+		_shards(k, a)
 	for p in pts:
 		StarTail.star(self, StarForms.STAR, p - global_position, Vector2(1.0, d.pop_flat) * size, Color(1, 1, 1, a))
+
+
+## 별마다 사방으로 튀는 붓 획 조각 (머리는 빠르게, 꼬리는 뒤따라 짧아진다).
+func _shards(k: float, a: float) -> void:
+	var lines := StarTail.new()
+	var head := 1.0 - pow(1.0 - k, 3.0)
+	var tail := maxf(k * 1.1 - 0.1, 0.1)
+	for i in pts.size():
+		for n in d.pop_shards:
+			var way := Vector2.from_angle(_turn + i * 1.3 + TAU * n / d.pop_shards) * Vector2(1.0, d.pop_flat) * d.pop_fly * (1.0 if n % 2 == 0 else 0.68)
+			var at := pts[i] - global_position
+			lines.add(PackedVector2Array([at + way * head, at + way * lerpf(head, tail, 0.5), at + way * minf(tail, head)]), d.pop_shard_px, a)
+	lines.flush(self)
