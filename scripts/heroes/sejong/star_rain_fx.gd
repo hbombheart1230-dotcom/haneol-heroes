@@ -1,10 +1,13 @@
 class_name StarRainFx
 extends Node2D
-## 유성 쓸어버리기 '쏟아지는 별' (32): 유성이 떨어진 자리에서 바깥으로, 작은 별들이 물결처럼 번지며 쏟아진다.
-## 떨어지는 별은 몸 위 (짧게), 떨어진 별빛은 바닥 층. 적마다 한 번만 맞고 졸병은 바깥으로 밀린다. 그리기 셋 (꼬리, 별, 바닥 별빛).
+## 유성 쓸어버리기 '쏟아지는 별' (32, 메인 12-26 다시): 큰 유성이 떨어진 자리에서 바깥으로 세 물결, 작은 유성이 비스듬히 떨어지며 붓 꼬리를 남긴다.
+## 유성은 몸 위 (짧게), 닿은 자리의 터짐은 바닥 층. 적마다 한 번만 맞고 졸병은 바깥으로 넘어진다. 그리기 셋 (꼬리, 유성, 바닥 터짐).
+
+const BURST := preload("res://assets/vfx/explosion.png")  ## 0장 유성이 터지는 그림 그대로
 
 var ctx: SkillContext
 var art: Texture2D
+var tilt := 0.0  # 유성 그림이 떨어지는 쪽을 보게 돌리는 각
 var radius := 130.0
 var damage := 0
 var d: MeteorFormData
@@ -20,10 +23,11 @@ var _ground := Node2D.new()
 static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: int) -> StarRainFx:
 	var fx := StarRainFx.new()
 	fx.ctx = p_ctx
-	fx.art = s.orbit_art
+	fx.art = s.fall_art
 	fx.radius = s.radius
 	fx.damage = p_damage
 	fx.d = MeteorFormData.get_default()
+	fx.tilt = (-fx.d.rain_from).angle() - deg_to_rad(s.fall_angle_deg)
 	fx.stars = plan(fx.radius, fx.d, VfxRng.f() * TAU)
 	fx._end = fx.stars[-1].z + fx.d.rain_glow
 	fx.z_as_relative = false
@@ -35,14 +39,14 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 	return fx
 
 
-## 별 자리와 닿는 때 (순수): 물결마다 둘레에 고르게, 물결은 안에서 밖으로. 닿는 차례대로.
+## 떨어질 자리와 닿는 때 (순수): 물결마다 둘레에 고르게, 물결은 안에서 밖으로. 닿는 차례대로.
 static func plan(r: float, f: MeteorFormData, turn: float) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for w in f.rain_waves.size():
 		var n := f.rain_waves[w]
 		for i in n:
-			var p := Vector2.from_angle(turn + w * 0.7 + TAU * i / n) * r * f.rain_rings[w] * (1.0 if i % 2 == 0 else 0.88)
-			out.append(Vector3(p.x, p.y, f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0)))
+			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * (1.0 if i % 2 == 0 else 0.88)
+			out.append(Vector3(p.x, p.y, f.rain_wait + f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0)))
 	out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z < b.z)
 	return out
 
@@ -66,6 +70,7 @@ func _physics_process(delta: float) -> void:
 func _land(at: Vector2) -> void:
 	if ctx.player == null or not is_instance_valid(ctx.player):
 		return
+	ctx.shake(d.rain_shake)
 	for en in ctx.enemies_in_radius(at, d.rain_radius):
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
@@ -77,25 +82,45 @@ func _land(at: Vector2) -> void:
 				ComboSteps.launch(en, way.normalized() if way.length_squared() > 0.01 else Vector2.UP, d.rain_push)
 
 
+## 유성 하나의 자리 (떨어진 몫 k 0~1): 갈수록 빨라진다.
+func _fall(s: Vector3, k: float) -> Vector2:
+	return Vector2(s.x, s.y) + d.rain_from * (1.0 - k * k)
+
+
 func _draw() -> void:
 	var tails := StarTail.new()
 	var heads: Array[Vector3] = []
 	for s in stars:
 		var k := 1.0 - (s.z - _t) / d.rain_fall
-		if k <= 0.0 or k >= 1.0:
+		if k <= 0.0 or k >= 1.0 + d.rain_trail / d.rain_fall:
 			continue
-		var to := Vector2(s.x, s.y)
-		var at := to + d.rain_from * (1.0 - k)
-		tails.add(PackedVector2Array([at, at + d.rain_from * 0.16, at + d.rain_from * 0.32, at + d.rain_from * 0.48]), d.rain_tail_px, minf(k * 4.0, 1.0))
-		heads.append(Vector3(at.x, at.y, minf(k * 4.0, 1.0)))
+		var lag := d.rain_trail / d.rain_fall
+		var way := PackedVector2Array()
+		for q in 6:  # 닿은 뒤에는 꼬리가 머리까지 따라붙으며 사라진다
+			way.append(_fall(s, clampf(k - lag * q / 5.0, 0.0, 1.0)))
+		if way[0].distance_squared_to(way[5]) > 4.0:
+			tails.add(way, d.rain_tail_px, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), true)
+		if k < 1.0:
+			var at := _fall(s, k)
+			heads.append(Vector3(at.x, at.y, minf(k * 4.0, 1.0)))
 	tails.flush(self)
 	for h in heads:
-		StarTail.star(self, art, Vector2(h.x, h.y), Vector2.ONE * d.rain_px, Color(1, 1, 1, h.z))
+		ball(self, art, Vector2(h.x, h.y), tilt, d.rain_px, h.z)
+	draw_set_transform(Vector2.ZERO)
+
+
+## 유성 그림 하나: 불덩이가 at에 오게 (그림의 불덩이는 왼쪽 아래 구석께).
+static func ball(c: CanvasItem, tex: Texture2D, at: Vector2, turn: float, px: float, a: float) -> void:
+	if tex and a > 0.0:
+		c.draw_set_transform(at, turn)
+		c.draw_texture_rect(tex, Rect2(Vector2(-0.24, -0.76) * px, Vector2.ONE * px), false, Color(1, 1, 1, a))
 
 
 func _draw_ground() -> void:
 	for i in _landed:
 		var k := (_t - stars[i].z) / d.rain_glow
 		if k < 1.0:
-			var e := 1.0 - pow(1.0 - k, 3.0)
-			StarTail.star(_ground, art, Vector2(stars[i].x, stars[i].y), Vector2(1.0, 0.62) * d.rain_land_px * lerpf(0.45, 1.0, e), Color(1, 1, 1, 1.0 - k * k))
+			var px := d.rain_land_px * lerpf(0.5, 1.0, 1.0 - pow(1.0 - k, 3.0))
+			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), i * 2.4, Vector2(1.0, 0.8))
+			_ground.draw_texture_rect(BURST, Rect2(-Vector2.ONE * px * 0.5, Vector2.ONE * px), false, Color(1, 1, 1, 1.0 - k * k * k))
+	_ground.draw_set_transform(Vector2.ZERO)

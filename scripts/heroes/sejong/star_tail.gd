@@ -4,6 +4,7 @@ extends RefCounted
 
 const ART := preload("res://assets/vfx/brush_line.png")  # 머리가 굵고 끝이 가늘게 빠지는 한 획
 const HOT := Color(1.0, 0.98, 0.9, 1.0)  # 별 가까이는 흰빛, 뒤로 갈수록 주황 금빛
+const GOLD := Color(1.0, 0.86, 0.36, 1.0)
 const EMBER := Color(1.0, 0.55, 0.12, 1.0)
 const INK := Color(0.16, 0.07, 0.02, 0.75)
 
@@ -13,17 +14,17 @@ var _uvs := PackedVector2Array()
 var _idx := PackedInt32Array()
 
 
-## 길 하나 (머리 → 끝). 밑 먹 그림자와 빛 두 겹.
-func add(way: PackedVector2Array, px: float, fade: float) -> void:
+## 길 하나 (머리 → 끝). 밑 먹 그림자와 빛 두 겹. both = 양 끝이 뾰족한 빛줄기 (별 머리 없이 혼자 다니는 것, 끝까지 금빛).
+func add(way: PackedVector2Array, px: float, fade: float, both := false) -> void:
 	if way.size() < 2 or fade <= 0.0:
 		return
 	for ink: bool in [true, false]:
 		var w := px * 0.5 * (1.4 if ink else 1.0)
 		for k in way.size():
 			var f := float(k) / (way.size() - 1)
-			var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * w * lerpf(1.0, 0.12, f)  # 끝은 가늘게
-			var base := INK if ink else HOT.lerp(EMBER, minf(f * 1.8, 1.0))
-			var c := Color(base, base.a * fade * (1.0 - f * f))
+			var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * w * (maxf(sin(PI * pow(f, 0.6)), 0.04) if both else lerpf(1.0, 0.12, f))  # 끝은 가늘게
+			var base := INK if ink else HOT.lerp(GOLD if both else EMBER, minf(f * 1.8, 1.0))
+			var c := Color(base, base.a * fade * (1.0 - f * f * (0.4 if both else 1.0)))
 			var at := _pts.size()
 			_pts.append_array([way[k] - side, way[k] + side])
 			_cols.append_array([c, c])

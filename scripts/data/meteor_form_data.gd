@@ -5,35 +5,40 @@ extends Resource
 const PATH := "res://data/vfx/meteor_forms.tres"
 
 @export_group("쏟아지는 별 (쓸어버리기)")
-## 떨어진 자리에서 바깥으로 번지는 물결마다 별 수, 물결의 반지름 (유성 반경의 배).
-@export var rain_waves: PackedInt32Array = PackedInt32Array([5, 8, 11])
-@export var rain_rings: PackedFloat32Array = PackedFloat32Array([0.75, 1.5, 2.25])
-## 물결 사이, 물결 안의 흩어짐, 별 하나가 떨어지는 시간, 떨어진 별빛이 남는 시간 (초).
+## 떨어진 자리에서 바깥으로 번지는 물결마다 유성 수, 물결의 반지름 (유성 반경의 배).
+@export var rain_waves: PackedInt32Array = PackedInt32Array([5, 6, 7])
+@export var rain_rings: PackedFloat32Array = PackedFloat32Array([0.7, 1.4, 2.1])
+## 처음 유성과 겹치지 않게 늦춤, 물결 사이, 물결 안의 흩어짐, 하나가 떨어지는 시간, 터짐이 남는 시간 (초).
+@export var rain_wait: float = 0.15
 @export var rain_wave_gap: float = 0.17
-@export var rain_scatter: float = 0.09
+@export var rain_scatter: float = 0.07
 @export var rain_fall: float = 0.24
-@export var rain_glow: float = 0.42
-## 떨어지기 시작하는 자리 (목표 기준 px), 별 크기, 떨어진 별빛 크기, 꼬리 굵기 (px).
-@export var rain_from: Vector2 = Vector2(120, -300)
-@export var rain_px: float = 96.0
-@export var rain_land_px: float = 210.0
-@export var rain_tail_px: float = 30.0
-## 별 하나가 맞는 반경, 졸병이 바깥으로 밀리는 거리 (px).
-@export var rain_radius: float = 74.0
-@export var rain_push: float = 50.0
+@export var rain_glow: float = 0.34
+## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기, 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
+@export var rain_from: Vector2 = Vector2(170, -330)
+@export var rain_px: float = 120.0
+@export var rain_land_px: float = 200.0
+@export var rain_tail_px: float = 34.0
+@export var rain_trail: float = 0.13
+## 하나가 맞는 반경, 졸병이 바깥으로 넘어지는 거리 (px), 하나마다 흔들림.
+@export var rain_radius: float = 95.0
+@export var rain_push: float = 90.0
+@export var rain_shake: float = 0.05
 @export_group("꽂히는 별 (몰아치기)")
-@export var dive_stars: int = 3
-## 도는 시간 (첫 별이 떠나기까지), 별 사이, 날아가 꽂히는 시간, 꽂힌 채 빛나는 시간 (초).
-@export var dive_wait: float = 0.3
-@export var dive_gap: float = 0.24
-@export var dive_time: float = 0.22
-@export var dive_stay: float = 0.45
-## 별 크기 (첫 별 → 마지막 별), 꼬리 굵기 (px), 길이 옆으로 휘는 몫, 꽂힌 별 크기 (적 키의 배).
-@export var dive_px: Vector2 = Vector2(130, 200)
-@export var dive_tail_px: float = 60.0
-@export var dive_bow: float = 0.45
-@export var dive_stick: float = 2.3
-@export var dive_shake: float = 0.25
+## 별이 하늘로 모이는 시간, 짧은 숨, 큰 유성이 떨어지는 시간, 꼬리가 끌리는 시간, 닿기 이만큼 전에 자리를 정함 (초).
+@export var dive_gather: float = 0.25
+@export var dive_breath: float = 0.1
+@export var dive_fall: float = 0.15
+@export var dive_trail: float = 0.12
+@export var dive_lock: float = 0.1
+## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 꼬리 굵기 (px), 터지는 넓이 (유성 반경의 배).
+@export var dive_from: Vector2 = Vector2(200, -390)
+@export var dive_star_px: float = 90.0
+@export var dive_px: float = 300.0
+@export var dive_tail_px: float = 130.0
+@export var dive_reach: float = 0.75
+@export var dive_shake: float = 0.45
+@export var dive_stop: float = 0.05
 
 static var _d: MeteorFormData
 

@@ -1,121 +1,128 @@
 class_name StarDiveFx
 extends Node2D
-## 유성 몰아치기 '꽂히는 별' (32): 영웅 둘레를 돌던 별이 하나씩 떨어져 나와 가장 센 적에게 휘어 날아가 꽂힌다. 마지막 별이 가장 크다.
-## 나는 별은 몸 위 (예고 테 아래), 꽂힌 별은 적의 등 뒤 바닥 층에서 빛난다. 피해는 별마다 그 적에게만 한 번. 그리기 셋 (꼬리, 별, 꽂힌 별).
+## 유성 몰아치기 '꽂히는 별' (32, 메인 12-26 다시): 영웅 둘레를 돌던 별 셋이 하늘로 솟아 하나로 뭉치고, 큰 유성 하나가 가장 센 적에게 내리꽂힌다.
+## 박자: 모임 0.25 → 짧은 숨 0.1 → 떨어짐 0.15 → 쾅. 쾅은 땅에서 (MeteorSkill.burst_at: 금·먹 터짐, 갈라짐, 돌), 몸을 덮는 그림은 없다.
+## 떨어지기 dive_lock초 전에 자리를 정한다 (뛰어 피하면 빗나간다). 피해는 그 적에게만 한 번. 그리기 셋 (꼬리, 별, 유성).
 
-const SPIN := 5.0  ## 떠나기 전 도는 빠르기 (라디안/초)
+const STARS := 3
+const SPIN := 5.0  ## 솟으며 도는 빠르기 (라디안/초)
 
 var ctx: SkillContext
-var art: Texture2D
+var skill: MeteorSkill
 var foe: Enemy
 var damage := 0
-var orbit := 120.0
 var d: MeteorFormData
 var hits := 0
-var stuck := 0
+var landed := false
 var _t := 0.0
 var _turn := 0.0
-var _aim := Vector2.ZERO  # 꽂힐 자리 (세계)
-var _tall := 90.0
-var _ground := Node2D.new()
+var _center := Vector2.ZERO  # 큰 유성이 떨어진 자리 (여기서 StrongestFoe.PICK 안에서만)
+var _aim := Vector2.ZERO     # 꽂힐 땅 (세계)
+var _home := Vector2.ZERO    # 별이 떠난 자리 (영웅)
 
 
-static func spawn(p_ctx: SkillContext, s: MeteorSkill, p_foe: Enemy, p_damage: int) -> StarDiveFx:
+static func spawn(p_ctx: SkillContext, s: MeteorSkill, p_foe: Enemy, p_damage: int, at: Vector2) -> StarDiveFx:
 	var fx := StarDiveFx.new()
 	fx.ctx = p_ctx
-	fx.art = s.orbit_art
+	fx.skill = s
 	fx.foe = p_foe
 	fx.damage = p_damage
-	fx.orbit = s.orbit_radius
 	fx.d = MeteorFormData.get_default()
 	fx._turn = VfxRng.f() * TAU
+	fx._center = at
+	fx._home = p_ctx.player.global_position + Vector2(0, -40)
 	fx._track()
 	fx.z_as_relative = false
 	fx.z_index = 5
-	p_ctx.add_to_world(fx, p_ctx.player.global_position)
-	p_ctx.add_to_world(fx._ground, fx._aim)
-	SjBrushMesh.under(fx._ground)
-	fx._ground.draw.connect(fx._draw_ground)
+	p_ctx.add_to_world(fx, Vector2.ZERO)
 	return fx
 
 
-func leaves(i: int) -> float:
-	return d.dive_wait + d.dive_gap * i
+## 유성이 떨어지기 시작하는 때, 닿는 때.
+func drop_at() -> float:
+	return d.dive_gather + d.dive_breath
 
 
-func life() -> float:
-	return leaves(d.dive_stars - 1) + d.dive_time + d.dive_stay
+func land_at() -> float:
+	return drop_at() + d.dive_fall
 
 
-## 꽂힐 자리: 적의 가슴께. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
+func reach() -> float:
+	return skill.radius * d.dive_reach
+
+
+## 꽂힐 자리: 그 적의 발밑. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
 func _track() -> void:
 	if not (is_instance_valid(foe) and foe.health.is_alive()):
-		var next: Enemy = StrongestFoe.of(ctx.enemies_in_radius(_aim, 260.0)) if is_instance_valid(ctx.player) else null
+		var next: Enemy = StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(_aim, 260.0), _center)) if is_instance_valid(ctx.player) else null
 		if next == null:
 			return
 		foe = next
-	_tall = clampf(-GuardIcon.head_top(foe, GuardIconData.get_default()), 45.0, 170.0)
-	_aim = foe.global_position + Vector2(0, -_tall * 0.45)
-
-
-func _exit_tree() -> void:
-	if is_instance_valid(_ground):
-		_ground.queue_free()
+	_aim = _center + (foe.global_position - _center).limit_length(StrongestFoe.PICK)
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(ctx.player):
-		global_position = ctx.player.global_position
-	if stuck < d.dive_stars:
+	if _t < land_at() - d.dive_lock:
 		_track()
-	_ground.global_position = _aim
-	while stuck < d.dive_stars and _t >= leaves(stuck) + d.dive_time:
-		stuck += 1
-		if is_instance_valid(ctx.player) and is_instance_valid(foe) and JeongForms.strike(ctx, foe, damage, stuck == d.dive_stars):
-			hits += 1
-			ctx.shake(d.dive_shake * (1.0 if stuck == d.dive_stars else 0.5))
+	if not landed and _t >= land_at():
+		landed = true
+		_land()
 	queue_redraw()
-	_ground.queue_redraw()
-	if _t >= life():
+	if _t >= land_at() + d.dive_trail:
 		queue_free()
 
 
-## 별 i가 나이 t에 있는 자리 (노드 기준). 돌다가, 도는 쪽으로 휘어 나가 적에게 꽂힌다.
+func _land() -> void:
+	if not is_instance_valid(ctx.player):
+		return
+	skill.burst_at(ctx, _aim, reach())
+	ctx.shake(d.dive_shake)
+	if is_instance_valid(foe) and foe.global_position.distance_to(_aim) <= reach() + foe.body_radius * foe.size_mult and JeongForms.strike(ctx, foe, damage, true):
+		hits += 1
+		ctx.hit_stop(d.dive_stop)
+
+
+## 별들이 뭉치는 하늘 자리.
+func sky() -> Vector2:
+	return _aim + d.dive_from
+
+
+## 별 i가 나이 t에 있는 자리: 영웅 둘레에서 돌며 솟아 하늘 한 점으로.
 func spot(i: int, t: float) -> Vector2:
-	var go := leaves(i)
-	var a := _turn + TAU * i / d.dive_stars + SPIN * minf(t, go)
-	var from := Vector2.from_angle(a) * orbit
-	if t <= go:
-		return from
-	var k := pow(clampf((t - go) / d.dive_time, 0.0, 1.0), 1.5)
-	var to := _aim - global_position
-	var mid := from + Vector2.from_angle(a + PI * 0.5) * (to - from).length() * d.dive_bow
-	return from.lerp(mid, k).lerp(mid.lerp(to, k), k)
+	var k := clampf(t / d.dive_gather, 0.0, 1.0)
+	var e := k * k * (3.0 - 2.0 * k)
+	return _home.lerp(sky(), e) + Vector2.from_angle(_turn + TAU * i / STARS + SPIN * t) * skill.orbit_radius * (1.0 - e)
+
+
+func _fall(t: float) -> Vector2:
+	var k := clampf((t - drop_at()) / d.dive_fall, 0.0, 1.0)
+	return sky().lerp(_aim, k * k)
 
 
 func _draw() -> void:
 	var tails := StarTail.new()
-	var fade := clampf(_t / 0.12, 0.0, 1.0)
-	for i in range(stuck, d.dive_stars):
+	if _t < drop_at():
+		var out := clampf((_t - d.dive_gather) / d.dive_breath, 0.0, 1.0)
+		for i in STARS:
+			var way := PackedVector2Array()
+			for q in 8:
+				way.append(spot(i, maxf(_t - q * 0.014, 0.0)))
+			if way[0].distance_squared_to(way[7]) > 4.0:
+				tails.add(way, d.dive_tail_px * 0.4, 1.0 - out, true)
+		tails.flush(self)
+		if out < 1.0:
+			for i in STARS:
+				StarTail.star(self, skill.orbit_art, spot(i, _t), Vector2.ONE * d.dive_star_px, Color(1, 1, 1, 1.0 - out))
+	else:
 		var way := PackedVector2Array()
-		for q in 12:
-			way.append(spot(i, maxf(_t - q * 0.014, 0.0)))
-		tails.add(way, d.dive_tail_px, fade)
-	tails.flush(self)
-	for i in range(stuck, d.dive_stars):
-		StarTail.star(self, art, spot(i, _t), Vector2.ONE * _px(i), Color(1, 1, 1, fade))
-
-
-func _px(i: int) -> float:
-	return lerpf(d.dive_px.x, d.dive_px.y, float(i) / maxi(d.dive_stars - 1, 1))
-
-
-## 꽂힌 별: 적의 등 뒤에서 꽂힐 때마다 더 크게 빛난다.
-func _draw_ground() -> void:
-	if stuck == 0:
-		return
-	var since := _t - leaves(stuck - 1) - d.dive_time
-	var size := _tall * d.dive_stick * (0.7 + 0.3 * stuck) * (1.0 + 0.35 * exp(-since * 16.0))
-	var k := clampf(since / d.dive_stay, 0.0, 1.0)
-	StarTail.star(_ground, art, Vector2.ZERO, Vector2.ONE * size, Color(1, 1, 1, 1.0 - k * k))
+		for q in 8:
+			way.append(_fall(_t - d.dive_trail * q / 7.0))
+		if way[0].distance_squared_to(way[7]) > 4.0:
+			tails.add(way, d.dive_tail_px, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0), true)
+		tails.flush(self)
+	if _t >= d.dive_gather and not landed:  # 별빛 속에서 유성이 부풀었다가 떨어진다
+		var grow := smoothstep(0.0, 1.0, (_t - d.dive_gather) / d.dive_breath)
+		var tilt := (-d.dive_from).angle() - deg_to_rad(skill.fall_angle_deg)
+		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0))
+		draw_set_transform(Vector2.ZERO)

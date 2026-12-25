@@ -10,8 +10,8 @@ static func finish(s: MeteorSkill, ctx: SkillContext, at: Vector2) -> void:
 	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 		return
 	if s.dive_ratio > 0.0:
-		var foe := StrongestFoe.of(ctx.enemies_in_radius(at, s.radius * 1.5))
+		var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(at, StrongestFoe.PICK), at))
 		if foe:
-			StarDiveFx.spawn(ctx, s, foe, roundi(s.damage * s.dive_ratio))
+			StarDiveFx.spawn(ctx, s, foe, roundi(s.damage * s.dive_ratio), at)
 	else:
 		StarRainFx.spawn(ctx, s, at, roundi(s.damage * s.rain_ratio))

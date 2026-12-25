@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 유성 변형 둘 (32): 쓸어버리기 '쏟아지는 별' · 몰아치기 '꽂히는 별'. 떠도는 별을 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적에게 별마다 한 번.
+## 유성 변형 둘 (32): 쓸어버리기 '쏟아지는 별' · 몰아치기 '꽂히는 별'. 떠도는 별을 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
@@ -75,23 +75,35 @@ func test_rain_spreads_outward() -> void:
 	assert_float(Vector2(stars[0].x, stars[0].y).length()).is_less(Vector2(stars[-1].x, stars[-1].y).length())
 
 
-func test_dive_hits_only_the_strongest_once_a_star() -> void:
+func test_dive_hits_only_the_strongest_once() -> void:
 	var r := _finish(&"meteor_dive", [[Vector2(20, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, 80), MID]])
 	assert_int(_orbits()).is_equal(0)
-	var n := MeteorFormData.get_default().dive_stars
 	_run(r.fx[0], 3.0)
-	assert_array(_hits(r)).is_equal([0, n, 0])
-	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.dive_ratio) * n)
+	assert_array(_hits(r)).is_equal([0, 1, 0])
+	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.dive_ratio))
 	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
 
 
-## 별은 도는 자리에서 떠나 적에게 닿는다. 층은 적 예고 테와 그 밑 채움보다 아래.
-func test_dive_flies_from_the_orbit_to_the_foe() -> void:
+## 별 셋은 도는 자리에서 떠나 하늘 한 점에 모이고, 유성은 그 점에서 적의 발밑으로. 층은 적 예고 테와 그 밑 채움보다 아래.
+func test_dive_gathers_in_the_sky_and_lands_at_the_feet() -> void:
 	var r := _finish(&"meteor_dive", [[Vector2(-90, 0), BOSS]])
 	var fx: StarDiveFx = r.fx[0]
-	assert_float(fx.spot(0, 0.0).length()).is_equal_approx(r.s.orbit_radius, 0.5)
-	assert_float(fx.spot(0, fx.leaves(0) + fx.d.dive_time).distance_to(fx._aim - fx.global_position)).is_less(1.0)
+	for i in StarDiveFx.STARS:
+		assert_float(fx.spot(i, 0.0).distance_to(fx._home)).is_equal_approx(r.s.orbit_radius, 0.5)
+		assert_float(fx.spot(i, fx.d.dive_gather).distance_to(fx.sky())).is_less(1.0)
+	assert_float(fx._fall(fx.land_at()).distance_to(r.foes[0].global_position)).is_less(1.0)
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+
+
+## 닿기 0.1초 전에 자리를 정한다: 그 뒤에 크게 뛰어 피하면 빗나간다.
+func test_dive_misses_a_foe_that_leaps_after_the_lock() -> void:
+	var r := _finish(&"meteor_dive", [[Vector2(40, 0), BOSS]])
+	var fx: StarDiveFx = r.fx[0]
+	_run(fx, fx.land_at() - fx.d.dive_lock * 0.5)
+	r.foes[0].global_position += Vector2(400, 0)
+	_run(fx, 3.0)
+	assert_bool(fx.landed).is_true()
+	assert_array(_hits(r)).is_equal([0])
 
 
 ## 고른 적이 쓰러지면 남은 별은 다음 센 적에게.
