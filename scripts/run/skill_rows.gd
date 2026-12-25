@@ -1,0 +1,88 @@
+class_name SkillRows
+extends RefCounted
+## 두 줄 셈 (30 시제품, 사용자 12-25 "넓게도 많이도 스킬이 바뀔 텐데 단계는 어떻게 계산해?"): 기술마다 넓게 셋 · 많이 셋. 단계는 없다.
+## 모습 값 하나(SkillDef.vfx_level)에 셋을 담아 그림 쪽 코드는 그대로 둔다:
+##   크기·굵기 (GrowthStep.k, SkillGrowthData의 크기) = 넓게 장 수 · 획 수 (GrowthStep.n, 입자 수) = 많이 장 수 · 나머지 화려함 (stage_of) = 다 채운 줄 수.
+## 패 0장은 0 그대로 = 지금의 0장 모습. 담지 않은 값(다른 영웅)은 예전처럼 읽는다.
+
+const FLAG := 1 << 20
+const FULL := 3  ## 한 줄의 장 수
+const TOP := 4   ## 어려움·지옥의 완성 모습 칸
+
+
+static func packed(level: int) -> bool:
+	return level >= FLAG
+
+
+static func pack(flair: int, wide: int, many: int) -> int:
+	return FLAG | (many << 16) | (wide << 8) | flair
+
+
+static func flair_of(level: int) -> int:
+	return level & 0xff
+
+
+static func wide_of(level: int) -> int:
+	return (level >> 8) & 0xff
+
+
+static func many_of(level: int) -> int:
+	return (level >> 16) & 0xf
+
+
+static func count(sk: SkillDef, row: StringName) -> int:
+	return int(sk.get_meta(row, 0)) if sk else 0
+
+
+static func done(sk: SkillDef) -> bool:
+	return count(sk, &"wide") >= FULL and count(sk, &"many") >= FULL
+
+
+## 이 기술의 모습 값. 완성이면 셋 다 이 난이도의 끝 칸 (보통 3, 어려움·지옥 4).
+static func level_for(wide: int, many: int) -> int:
+	if wide + many <= 0:
+		return 0
+	if wide >= FULL and many >= FULL:
+		var end := mini(TOP, SkillGrowthData.get_default().mode_cap())
+		return pack(end, end, end)
+	return pack(2 if wide >= FULL or many >= FULL else 1, mini(wide, FULL), mini(many, FULL))
+
+
+## 패가 건드리는 기술 (두 줄 패만, 아니면 null).
+static func skill_of(b: RunBuild, u: UpgradeDef) -> SkillDef:
+	return b.target_of(u.mods[0].target) as SkillDef if b and u and u.row != &"" and not u.mods.is_empty() else null
+
+
+## 한 장 올린다. 둘 다 차는 순간이면 저절로 붙을 큰 변형을 돌려준다 (없으면 null).
+static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
+	var sk := skill_of(b, u)
+	if sk == null:
+		return null
+	var was := done(sk)
+	sk.set_meta(u.row, count(sk, u.row) + 1)
+	sk.vfx_level = level_for(count(sk, &"wide"), count(sk, &"many"))
+	return finish_of(b, u) if done(sk) and not was else null
+
+
+## 이 기술의 완성 (큰 변형 하나, UpgradeDef.auto).
+static func finish_of(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
+	if b == null or b.hero == null or b.hero.major_pool == null or u.mods.is_empty():
+		return null
+	for m in b.hero.major_pool.upgrades:
+		if m and m.auto and m.form_of == u.mods[0].target:
+			return m
+	return null
+
+
+## steps장 고르면 완성되는 패인가 (금테).
+static func completes(b: RunBuild, u: UpgradeDef, steps: int) -> bool:
+	var sk := skill_of(b, u)
+	if sk == null or done(sk):
+		return false
+	var other := &"many" if u.row == &"wide" else &"wide"
+	return count(sk, other) >= FULL and count(sk, u.row) + steps >= FULL
+
+
+## 이 영웅이 두 줄 셈인가 (저절로 붙는 큰 변형이 있으면).
+static func on(h: HeroData) -> bool:
+	return h != null and h.major_pool != null and h.major_pool.upgrades.any(func(m: UpgradeDef) -> bool: return m and m.auto)

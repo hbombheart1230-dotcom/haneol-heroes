@@ -54,6 +54,9 @@ extends SkillDef
 @export var pillar_sfx: StringName = &""
 
 
+const HOLD_PUSH := &"hold_push"
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var dir := ctx.player.get_dash_direction()
 	if dir.length_squared() < 0.0001:
@@ -78,6 +81,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
 			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_interval * (hit_count - 1)))
+	ctx.set_meta(HOLD_PUSH, true)  # 물살: 이 물길의 마지막 벰(메아리가 있으면 메아리)에만 민다 — 먼저 밀려나면 남은 벰을 다 헛친다
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
 		vfx_impact.strip if vfx_impact else null, hit_band_k)
@@ -101,6 +105,7 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		if tex:
 			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
 		var first := true
+		ctx.remove_meta(HOLD_PUSH)
 		for en in ctx.enemies_near_segment(a, b, w * 0.5):
 			if ctx.hit(en, dmg, first):
 				first = false)
@@ -143,6 +148,11 @@ func brush_end(a: Vector2, b: Vector2) -> Vector2:
 	return a + d * clampf(t, 0.0, 1.0)
 
 
+## 연타 띠 사이: 물길이 굵어진 만큼 벌어져 맞는 폭을 채운다 (굵은 물길, 12-25: 한 장이 눈에 안 보였다).
+func band_gap() -> float:
+	return hit_band_gap * pow(maxf(width / maxf(body_from - 5.0, 1.0), 1.0), 2.0) if body_from > 5.0 else hit_band_gap
+
+
 class PadoRun extends SkillRun:
 	var skill: PadoSkill
 	var ctx: SkillContext
@@ -164,6 +174,8 @@ class PadoRun extends SkillRun:
 	func strike() -> void:
 		var last := left <= 1  # 마지막 연타는 크게 한 번 멈춤
 		var struck := false
+		if last and skill.echo_ratio <= 0.0:
+			ctx.remove_meta(PadoSkill.HOLD_PUSH)
 		var dmg := skill.damage_per_hit + (skill.last_bonus_damage if last else 0)  # 넓은 파도: 마지막 타가 더 세다
 		for en in ctx.enemies_near_segment(a, b, skill.width * 0.5):
 			if ctx.hit(en, dmg):
@@ -182,7 +194,7 @@ class PadoRun extends SkillRun:
 
 	## n째 타의 물결 띠 (가운데를 기준으로 번갈아 옆으로), hit_in초 뒤 판정.
 	func band(n: int, hit_in: float) -> void:
-		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
+		var side := (b - a).orthogonal().normalized() * skill.band_gap() * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
 		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
 		if tex and YiSwingStroke.on() and skill.brush_swing:  # 가는 칼 띠 (12-20 메인, brush_swing 있을 때만): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)

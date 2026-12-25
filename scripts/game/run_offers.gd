@@ -94,7 +94,7 @@ static func offer_next(m: Node) -> void:
 		if not majors.is_empty():
 			seal.open(majors, player.global_position, true, progress.stacks)
 			return
-		if one:  # 큰 강화가 다 찼다: 그 몫으로 센 고르기를 빼야 패가 한 장 더 나오지 않는다
+		if one and not SkillRows.on(build.hero):  # 큰 강화가 다 찼다: 그 몫으로 센 고르기를 빼야 패가 한 장 더 나오지 않는다
 			m.break_picks = maxi(m.break_picks - m.major_pending, 0)
 		m.major_pending = 0
 		if one and m.break_picks <= 0:

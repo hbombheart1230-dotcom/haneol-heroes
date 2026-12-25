@@ -38,8 +38,12 @@ static func icon_rect(c: UpgradeCards, r: Rect2) -> Rect2:
 static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var y := icon_rect(c, r).end.y + c.icon_gap
-	var parts := [[Role.NAME, Loc.t(u.title).split(" · ")[-1], UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 1],
-		[Role.DESC, Loc.t(u.line if u.line != "" else u.description).replace("\n", " "), UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, 2]]
+	var sk := c.build.target_of(u.mods[0].target) as SkillDef if c.build and not u.mods.is_empty() else null
+	var who: String = u.who if u.who != "" else (sk.display_name if sk else u.title.split(" · ")[-1])
+	var end := SkillRows.finish_of(c.build, u) if SkillRows.completes(c.build, u, c.steps_of(u)) else null
+	var word: String = end.word if end else (u.word if u.word != "" else (u.line if u.line != "" else u.description))
+	var parts := [[Role.SKILL, Loc.t(who), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1],
+		[Role.NAME, Loc.t(word).replace("\n", " "), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2]]
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
 		var even := r.size.x - 20.0  # 두 줄이면 고르게 나눈다 ("칼바람이 세 번 더 / 벤다"처럼 한 낱말만 떨어지지 않게)

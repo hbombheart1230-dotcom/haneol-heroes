@@ -1271,3 +1271,39 @@ msgstr "Cut soaked foes harder"
 
 msgid "울돌목 뒤 해룡참 두 번"
 msgstr "Counter, then Cleave twice"
+
+msgid "더 멀리"
+msgstr "Farther"
+
+msgid "더 굵게"
+msgstr "Thicker"
+
+msgid "더 넓게"
+msgstr "Wider"
+
+msgid "세 번 더"
+msgstr "3 more"
+
+msgid "더 빨리"
+msgstr "Faster"
+
+msgid "하나 더"
+msgstr "One more"
+
+msgid "모으기"
+msgstr "Charge"
+
+msgid "치기"
+msgstr "Attack"
+
+msgid "검기가 쏟아진다"
+msgstr "Sword waves pour out"
+
+msgid "지난 길도 벤다"
+msgstr "Cuts your last path"
+
+msgid "양옆도 벤다"
+msgstr "Cuts both sides"
+
+msgid "세 번 더 벤다"
+msgstr "3 more cuts"

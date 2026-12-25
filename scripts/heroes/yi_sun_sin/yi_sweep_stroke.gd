@@ -24,6 +24,7 @@ var trail_from := 0.15
 ## 자국 바깥 반경 (칼끝 r1 × 이 배): 칼끝까지 그리면 세로 화면(330px 폭)에선 자국이 거의 화면 밖이었다 (12-21 촬영).
 var trail_to := 0.7
 var t := 0.0
+var side := 1.0  ## -1 = 반대로 훑기 (거듭 훑기)
 
 
 ## 막타 판정까지 hit_in초 남았을 때 부름: 훑기 가운데가 판정 순간이 되게 그만큼 늦춰 띄운다. 반환: 띄울 노드 (시험).
@@ -84,8 +85,8 @@ func _draw() -> void:
 		return
 	var p := pose(t)
 	var base := dir.angle()
-	_trail(base + float(p["tail"]), base + float(p["ang"]), float(p["a"]))
-	var a := base + float(p["ang"])
+	_trail(base + side * float(p["tail"]), base + side * float(p["ang"]), float(p["a"]))
+	var a := base + side * float(p["ang"])
 	var len := (r1 - r0) * float(p["len"])
 	var bw := w * float(p["w"])
 	draw_set_transform(center, a, Vector2.ONE)
@@ -95,7 +96,7 @@ func _draw() -> void:
 
 ## 훑은 자리 붓 자국: 꼬리 각 → 칼 각 부채꼴 (반경 r1×trail_from ~ r1×trail_to), 그림 가운데 줄(u 0.2 → 0.6) 명도를 반경 방향으로, 꼬리 쪽이 옅다.
 func _trail(a0: float, a1: float, fade: float) -> void:
-	if a1 - a0 < 0.02 or trail_a <= 0.0:
+	if absf(a1 - a0) < 0.02 or trail_a <= 0.0:
 		return
 	var ri := maxf(r1 * trail_from, r0)
 	var pts := PackedVector2Array()

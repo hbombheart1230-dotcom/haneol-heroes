@@ -32,7 +32,7 @@ description = "벤 자리를 2초 동안
 icon = ExtResource("icon_major_whirl")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0")])
 
 [sub_resource type="Resource" id="Mod_major_burst_0"]
@@ -66,9 +66,9 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_burst_0"), SubResourc
 [sub_resource type="Resource" id="Mod_major_triple_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"extra_waves"
+property = &"side_cuts"
 op = 0
-value = 2.0
+value = 8.0
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
@@ -81,7 +81,9 @@ description = "물결이 세 갈래로 퍼진다"
 icon = ExtResource("icon_major_triple")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
+auto = true
+word = "양옆도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_0")])
 
 [sub_resource type="Resource" id="Mod_major_radial_0"]
@@ -103,7 +105,7 @@ description = "반격 때 앞 부채로
 icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0")])
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
@@ -125,7 +127,9 @@ description = "반격에 성공하면
 icon = ExtResource("icon_major_follow")
 color = Color(0.92, 0.86, 0.6, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
+auto = true
+word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
@@ -147,7 +151,9 @@ description = "4초 안에 다시 쓰면
 icon = ExtResource("icon_major_trail")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
+auto = true
+word = "지난 길도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
@@ -176,7 +182,7 @@ description = "바람을 한 줄로 모아
 icon = ExtResource("icon_major_lance")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_lance_0"), SubResource("Mod_major_lance_1")])
 
 [sub_resource type="Resource" id="Mod_major_ring_0"]
@@ -226,7 +232,9 @@ description = "세 번째 해룡참마다
 icon = ExtResource("icon_sign_storm")
 color = Color(0.92, 0.86, 0.6, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
+auto = true
+word = "검기가 쏟아진다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
 
 [sub_resource type="Resource" id="Up_major_tide"]
@@ -241,7 +249,7 @@ description = "맞은 졸병이 미끄러져
 icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 
 [resource]
 script = ExtResource("1_pool")

@@ -80,6 +80,8 @@ static func get_default() -> SkillGrowthData:
 
 ## vfx_level → 단계 번호 (0 ~ stage_from.size() - 1).
 func stage_of(level: int) -> int:
+	if SkillRows.packed(level):
+		return mini(SkillRows.flair_of(level), stage_from.size() - 1)
 	var s := 0
 	var last := mini(stage_from.size() - 1 - (0 if top_open else maxi(gated_stages, 0)), mode_cap())
 	for i in mini(stage_from.size(), last + 1):
@@ -106,25 +108,25 @@ func card_blocked(cards: int, steps: int) -> bool:
 
 
 func size_at(level: int) -> float:
-	return _f(size, level, 1.0)
+	return size[mini(_wide(level), size.size() - 1)]
 
 
 ## 판정 크기 배율: 기술이 growth_size를 가지면 그 단계 값, 아니면 공통 size.
 func judge_size(d: SkillDef) -> float:
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(stage_of(d.vfx_level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(_wide(d.vfx_level), d.growth_size.size() - 1)]
 	return size_at(d.vfx_level)
 
 
 ## 그 기술의 그 경지(level)에서의 크기 배율: growth_size가 있으면 그 단계 값 (judge_size와 같은 셈), 없으면 공통 size_at. 읽는 글·조준 길 폭용.
 func size_for(d: SkillDef, level: int) -> float:
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(stage_of(level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(_wide(level), d.growth_size.size() - 1)]
 	return size_at(level)
 
 
 func count_at(level: int) -> float:
-	return _f(count, level, 1.0)
+	return _f(count, level, 1.0) if not SkillRows.packed(level) else count[mini(SkillRows.many_of(level), count.size() - 1)]
 
 
 func glow_at(level: int) -> float:
@@ -146,6 +148,11 @@ func layers_at(level: int) -> int:
 
 func ring_at(level: int) -> bool:
 	return stage_of(level) >= ring_stage
+
+
+## 크기를 정하는 칸: 두 줄 셈이면 넓게 장 수, 아니면 단계.
+func _wide(level: int) -> int:
+	return SkillRows.wide_of(level) if SkillRows.packed(level) else stage_of(level)
 
 
 func _f(arr: PackedFloat32Array, level: int, fallback: float) -> float:

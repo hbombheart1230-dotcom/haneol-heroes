@@ -19,8 +19,8 @@ const MAJOR_W := 1.42  ## 큰 변형은 두 장을 나란히, 더 크게
 ## 종류 띠 높이, 글자 크기 (화면 px, 720 폭 기준).
 @export var band_height: float = 50.0
 @export var band_px: int = 30
-@export var skill_px: int = 24
-@export var name_px: int = 34
+@export var skill_px: int = 28
+@export var name_px: int = 46
 @export var value_label_px: int = 22
 @export var value_px: int = 32
 @export var desc_px: int = 28
@@ -213,7 +213,7 @@ func _draw() -> void:
 	for i in choices.size():
 		var fr := _card_box(i, k)
 		var t := tier_of(choices[i])
-		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR]  # 금빛 테 = 큰 변형과 짝이 맞는 패뿐
+		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR] or SkillRows.completes(build, choices[i], steps_of(choices[i]))  # 금빛 테 = 다 모으는 여섯째 장
 		if gold:
 			CardTier.draw_glow(self, fr, t, k, UiStyle.GOLD)
 			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD, k))
@@ -267,8 +267,9 @@ func _draw_card(i: int, k: float) -> void:
 	var r := card_rect(i)
 	r.position.y += (1.0 - k) * 60.0 * (1.0 + i * 0.3)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
-	if u.icon:
-		draw_texture_rect(u.icon, ir, false, Color(1, 1, 1, k))
+	var pic := icon_of(u)
+	if pic:
+		draw_texture_rect(pic, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
 		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))
 		UiStyle.text(self, UiStyle.TITLE_FONT, ir.get_center() + Vector2(-ir.size.x * 0.5, ir.size.x * 0.17), Loc.t(u.title).split(" · ")[-1].left(1),
@@ -282,16 +283,33 @@ func _draw_card(i: int, k: float) -> void:
 		_draw_pair(r, pair, k)
 
 
-## 몇 장째인지: 고르면 차는 점 (●●○).
+## 기술 패는 기술 단추와 같은 그림, 나머지는 제 그림.
+func icon_of(u: UpgradeDef) -> Texture2D:
+	var sk := SkillRows.skill_of(build, u)
+	return sk.icon if sk and sk.icon else u.icon
+
+
+## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
 func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
-	var n := _top(u)
-	var on := mini(int(stacks.get(u.id, 0)) + steps_of(u), n)
+	var y := r.end.y - bottom_pad - DOT_R
+	var sk := SkillRows.skill_of(build, u)
+	if sk == null:
+		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
+		return
+	var half := DOT_R * 3.0 * SkillRows.FULL * 0.5 + 8.0
+	for row: StringName in [&"wide", &"many"]:
+		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.FULL, k)
+
+
+func _dots(mid: Vector2, have: int, add: int, n: int, k: float) -> void:
 	for j in n:
-		var at := Vector2(r.get_center().x + (j - (n - 1) * 0.5) * DOT_R * 3.4, r.end.y - bottom_pad - DOT_R)
-		if j < on:
-			InkPaint.wash(self, at, DOT_R * 1.25, Color(UiStyle.GOLD, k))
+		var at := mid + Vector2((j - (n - 1) * 0.5) * DOT_R * 3.0, 0.0)
+		if j < have:
+			InkPaint.wash(self, at, DOT_R * 1.2, Color(UiStyle.PAPER, k))
+		elif j < have + add:
+			InkPaint.wash(self, at, DOT_R * 1.35, Color(UiStyle.GOLD, k * (0.65 + 0.35 * sin(_age * 5.0))))
 		else:
-			InkPaint.ring(self, at, DOT_R, Color(UiStyle.PAPER, 0.55 * k))
+			InkPaint.ring(self, at, DOT_R, Color(UiStyle.PAPER, 0.5 * k))
 
 
 ## 고르면 짝이 맞는 순간에만: 이어진 두 기술의 그림과 한 줄 (패 바로 아래).

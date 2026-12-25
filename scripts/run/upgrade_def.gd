@@ -7,6 +7,14 @@ extends Resource
 @export_multiline var description: String = ""
 ## 패 화면의 한 줄 (30, 사용자 12-25 "너무 빽빽해. 이걸 언제 다 읽어"): 공백 빼고 12자 안, 무엇이 달라지는지만. 자세한 글은 description.
 @export var line: String = ""
+## 패의 큰 말 한마디 ("더 넓게", "세 번 더"). 완성(auto)이면 여섯째 장에 적히는 말.
+@export var word: String = ""
+## 큰 말 위에 작게 적는 이름 (비면 그 패가 건드리는 기술의 이름).
+@export var who: String = ""
+## 두 줄 셈 (SkillRows): wide = 넓게, many = 많이. 비면 기술 패가 아님.
+@export var row: StringName = &""
+## 켜면 고르지 않는다: 그 기술의 넓게 셋 + 많이 셋이 차는 순간 저절로 붙는다.
+@export var auto: bool = false
 ## 인장에 그릴 아이콘 (없으면 color 원 + 제목 첫 글자).
 @export var icon: Texture2D
 @export var color: Color = Color(0.3, 0.5, 0.8)

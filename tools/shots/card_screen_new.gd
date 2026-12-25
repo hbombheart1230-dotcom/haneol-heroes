@@ -14,9 +14,9 @@ func _run() -> void:
 	(m.player as Player).grant_invulnerability(99999.0)
 	for i in 320:
 		await process_frame
-	await _shot(m, a, "1_normal", [&"haeryong_wide", &"haeil_more", &"counter_more"], false, {})
-	await _shot(m, a, "2_form", [&"major_triple", &"major_lance"], true, {&"haeil_more": 1})
-	await _shot(m, a, "3_pair", [&"haeil_big", &"haeryong_deep", &"pado_long"], false, {&"pado_more": 1, &"counter_power": 1})
+	await _shot(m, a, "1_first", [&"haeryong_wide", &"haeil_more", &"swift"], false, {})
+	await _shot(m, a, "2_middle", [&"haeryong_deep", &"haeil_big", &"vitality"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 1})
+	await _shot(m, a, "3_finish", [&"counter_more", &"haeil_big", &"pado_long"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 2, &"pado_more": 1})
 	quit()
 
 
@@ -46,8 +46,6 @@ func _shot(m: Node, a: PackedStringArray, name: String, ids: Array, major: bool,
 		var t := PackedStringArray()
 		for r in UpgradeCardLayout.rows(c, u, c.card_rect(i)):
 			t.append(String(r["text"]))
-		if c.pair_of(u):
-			t.append(c.pair_of(u).line)
 		print("[글] %s|%s|%s" % [name, u.id, " / ".join(t)])
 	m.seal_choice.close()
 	for i in 4:
