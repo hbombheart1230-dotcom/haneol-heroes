@@ -177,6 +177,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var casts := 0
 	var slow_top := 0
 	var slow_sum := 0
+	var full := 0  # 첫 매화 뒤 4~9초에 대장의 쌓임이 문턱을 넘어 있던 틀 (매화를 언제 눌러도 큰 나비가 나올 몫, 누르는 때와 상관없이)
 	for f in roundi(SECS * 60.0):
 		log["f"] = f
 		for i in plan.size():
@@ -192,7 +193,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		player.global_position = spot
 		if is_instance_valid(boss):
 			boss.health.current = boss.health.max
+			if f >= 240 and f < 540 and hero == &"shin_saimdang" and CritterPile.strength(CritterPile.on_body(self, player, boss), player) >= 3.0:
+				full += 1
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
-	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"])]
+	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]
