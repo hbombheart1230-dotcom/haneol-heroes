@@ -44,7 +44,7 @@ const GROUP := &"hero_critters"
 ## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
 @export var long_cards: int = 0
 @export var long_bites: int = 2
-## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
+## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 작은 나비가 따라오고 (CritterOrbit.kin_for) 도는 뒤의 붓 호가 길어진다 (ARC).
 @export var art_max: float = 78.0
 ## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
 @export var perch_px: float = 36.0
@@ -148,6 +148,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
 			extra_bites if extra_bites > 0 and i >= count else bites)
+		if i < count:  # 많이 패: 늘어난 입 수만큼 작은 나비가 따라와 보인다 (무는 수·때·피해는 그대로)
+			c.kin = CritterOrbit.kin_for(long_cards, mini(count, n), i)
+			c.kin_art = butterfly_art
+			c.kin_bites = long_cards * long_bites
 		c.add_to_group(GROUP)
 		if spill > 0:
 			c.on_second = _spill.bind(ctx, life)
