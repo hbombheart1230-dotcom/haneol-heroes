@@ -1,7 +1,7 @@
 class_name SynergyScrollBloom
 extends SynergyCall
 ## 사임당 짝패 '피어난 그림' (32, 메인 12-26): 화폭(charge)이 다 조여 닫히는 순간, 가둔 적마다 그 몸에서 매화(counter)가 터져 핀다 (ScrollBloomFx).
-## 가운데에는 0장 크기의 매화 그림이 한 번. 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 꽃이 핀 적 = 맞은 적이다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
+## 가운데의 매화 그림은 없다 (닫히는 화폭의 먹에 묻혀 얼룩만 됐다). 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 꽃이 핀 적 = 맞은 적이다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
 ## 갇힌 적이 없으면 안 부르고 잠기지도 않는다. delay = 화폭의 마지막 조임 뒤로 늦는 초.
 
 @export_group("꽃 (ScrollBloomFx)")
@@ -25,7 +25,7 @@ func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 	return BloomRun.new(self, SynergyEcho.fresh(ctx, plain(plum, call_mult)), center, r, held, canvas.delay + delay)
 
 
-## 패 없는 매화 (0장의 그림과 크기), 피해 × mult.
+## 패 없는 매화 (0장의 크기), 피해 × mult.
 static func plain(s: PlumBlossomSkill, mult: float) -> PlumBlossomSkill:
 	var c := s.duplicate() as PlumBlossomSkill
 	c.vfx_level = 0
@@ -82,6 +82,5 @@ class BloomRun extends SkillRun:
 		var late := func(en: Enemy) -> float: return eff.spread * clampf(en.global_position.distance_to(center) / maxf(radius, 1.0), 0.0, 1.0)
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
-		ctx.impact(center, Vector2.ZERO, plum.radius, plum.radius + plum.ring_edge_px)
 		ScrollBloomFx.start(ctx, center, foes, late)
 		BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late)

@@ -8,11 +8,12 @@ const STAY := 0.1    ## 다 핀 채 머무는 초
 const BURST := 0.34  ## 꽃잎이 터져 나가는 초
 const PETALS := 7    ## 꽃 하나에서 날리는 꽃잎
 const SIZES: Array[float] = [1.15, 0.7, 0.95, 0.6, 0.85]  ## 가까운 적부터 돌아가며
-const FLOWER := 128.0
-const BIG := 1.5     ## 대장·중장의 꽃
+const FLOWER := 150.0
+const BIG := 2.0     ## 대장·중장의 꽃
 
 var _blooms: Array[Dictionary] = []  ## {ref 적, at 자리, late, size, turn, squash, lean, fling 꽃잎마다 [각, 거리]}
 var _t := 0.0
+var _low: Node2D
 
 
 static func start(ctx: SkillContext, center: Vector2, foes: Array[Enemy], late: Callable) -> ScrollBloomFx:
@@ -31,7 +32,10 @@ static func start(ctx: SkillContext, center: Vector2, foes: Array[Enemy], late: 
 			"size": FLOWER * (BIG if StrongestFoe.rank(en) >= 2 else SIZES[i % SIZES.size()] * VfxRng.range_f(0.92, 1.08)),
 			"turn": VfxRng.range_f(0.0, TAU), "squash": 0.5 if side else VfxRng.range_f(0.8, 1.0), "lean": VfxRng.range_f(0.2, PI), "fling": fling})
 	ctx.add_to_world(n, center)
-	SaBrushBatch.under(n)
+	n._low = Node2D.new()
+	n.add_child(n._low)
+	SaBrushBatch.under(n._low)
+	n._low.draw.connect(n._paint)
 	return n
 
 
@@ -50,10 +54,10 @@ func _process(delta: float) -> void:
 			f["at"] = en.global_position + Vector2(0, -26) - global_position
 	if _t >= life():
 		queue_free()
-	queue_redraw()
+	_low.queue_redraw()
 
 
-func _draw() -> void:
+func _paint() -> void:
 	var b := SaBrushBatch.new()
 	for f in _blooms:
 		var age := _t - float(f["late"])
@@ -67,4 +71,4 @@ func _draw() -> void:
 			var out := 1.0 - (1.0 - gone) * (1.0 - gone)
 			for p: Array in f["fling"]:
 				b.piece(at + Vector2.from_angle(p[0]) * size * (0.3 + 0.95 * float(p[1]) * out), Vector2(0.42, 0.3) * size * float(p[2]), float(p[0]) + gone * 3.0, Color(SaPlumBrush.PINK, 1.0 - gone * gone))
-	b.flush(self, SaPlumBrush.PETAL)
+	b.flush(_low, SaPlumBrush.PETAL)
