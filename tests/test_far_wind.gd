@@ -105,10 +105,51 @@ func test_never_with_the_pilsal() -> void:
 	BossBigBeat.of(b).clock.pending = true
 	_run(b, 5.0)
 	assert_bool(BossFarWind.blowing(b)).is_false()
+	assert_bool(BossBigBeat.of(b)._can_start(b.attack)).is_true()  # 바람이 없으면 필살이 열린다
 	BossBigBeat.of(b).clock.pending = false
 	_run(b, 6.0, _blowing(b))
 	assert_bool(BossFarWind.blowing(b)).is_true()
 	assert_bool(BossBigBeat.of(b)._can_start(b.attack)).is_false()
+	_drop()
+
+
+## 필살이 기다려도 대장이 화면 밖이라 못 열리면 바람이 데려온다 (12-25 검토: 둘이 서로 기다려 멍했다).
+func test_a_pilsal_stuck_offscreen_does_not_stop_the_wind() -> void:
+	var b := _far()
+	BossBigBeat.of(b).clock.pending = true
+	b.attack.start_check = func(_at: Vector2) -> bool: return false
+	_run(b, 6.0, _blowing(b))
+	assert_bool(BossFarWind.blowing(b)).is_true()
+	_drop()
+
+
+## 갈고리 뒤 3초: 이어치기(찌르기)가 마지막 공격 기록을 덮어도 센다.
+func test_it_waits_after_the_hook_chain() -> void:
+	var b := _far()
+	var other: EnemyAttackData
+	for d: EnemyAttackData in b.attack.patterns:
+		if d.kind == EnemyAttackData.Kind.PULL:
+			b.attack.last_struck = d
+		else:
+			other = d
+	assert_object(b.attack.last_struck).is_not_null()
+	_run(b, 2.5)
+	b.attack._since_strike = 0.0
+	_run(b, DT)
+	b.attack.last_struck = other
+	assert_float(_run(b, 6.0, _blowing(b))).is_between(2.8, 3.2)
+	_drop()
+
+
+## 영웅이 쓰러지면 바람도 끌림도 걷힌다.
+func test_a_dead_hero_ends_it() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	_run(b, 1.0)
+	player.health.current = 0
+	_run(b, DT)
+	assert_bool(BossFarWind.blowing(b)).is_false()
+	assert_bool(b.has_meta(BossHeldPose.META)).is_false()
 	_drop()
 
 
@@ -118,7 +159,8 @@ func test_a_stun_ends_it() -> void:
 	_run(b, 6.0, _blowing(b))
 	_run(b, 1.0)
 	assert_vector(player.hinder.drift()).is_not_equal(Vector2.ZERO)
-	b.phase_invuln = 1.0
+	b._stun_left = 1.0  # 우두머리는 stun()이 무력화 몫으로 바뀌어 직접
+	assert_bool(b.is_stunned()).is_true()
 	_run(b, DT)
 	assert_bool(BossFarWind.blowing(b)).is_false()
 	assert_vector(player.hinder.drift()).is_equal(Vector2.ZERO)
@@ -130,6 +172,11 @@ func test_a_stun_ends_it() -> void:
 func test_hard_follows_up() -> void:
 	var b := _far(1)
 	_run(b, 5.0, _blowing(b))
+	for d: EnemyAttackData in b.attack.patterns:  # 바람 전에 골라 둔 것이 화포라 저절로 맞지 않게
+		if not (String(d.resource_name) in ["cannon", "hook"]):
+			b.attack.data = d
+			break
+	assert_array(["cannon", "hook"]).not_contains([String(b.attack.data.resource_name)])
 	_run(b, 2.0)
 	assert_array(["cannon", "hook"]).contains([String(b.attack.data.resource_name)])
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)

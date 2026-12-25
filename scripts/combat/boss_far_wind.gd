@@ -20,6 +20,7 @@ var cool := 0.0
 var left := 0.0
 var from := Vector2.ZERO  # 길: 예고가 시작될 때의 영웅 자리에서
 var dir := Vector2.UP  # 대장 쪽으로
+var _hook_ago := INF  # 마지막 갈고리(끌기)를 친 뒤. 이어치기(찌르기)가 last_struck을 덮어도 센다
 var _dist := 0.0
 var _view: WeakRef
 
@@ -48,10 +49,13 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 	if p == null or p.is_dead() or e.health == null or e.health.is_dead():
 		_stop(e, p)
 		return
+	_hook_ago += delta
+	if e.attack.last_struck and e.attack.last_struck.kind == EnemyAttackData.Kind.PULL:
+		_hook_ago = minf(_hook_ago, e.attack.since_strike())
 	if state == State.WAIT:
 		cool = maxf(cool - delta, 0.0)
 		far = far + delta if p.global_position.distance_to(e.global_position) >= d.far_px else 0.0
-		if cool <= 0.0 and far >= BossFarWindData.at(d.far_time, e.difficulty_mode) and may_start(e, d):
+		if cool <= 0.0 and far >= BossFarWindData.at(d.far_time, e.difficulty_mode) and _hook_ago >= d.after_hook and may_start(e):
 			_begin(e, d, p)
 		return
 	if broken_off(e):
@@ -72,16 +76,14 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 
 
 ## 지금 시작해도 되는 틈인가: 쉬는 중이고, 더 큰 것이 돌거나 곧 열리지 않는다.
-static func may_start(e: Enemy, d: BossFarWindData) -> bool:
+static func may_start(e: Enemy) -> bool:
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.has_meta(BossBigBeat.LOCK) or a.hold_left > 0.0 or broken_off(e):
 		return false
 	var b := BossBigBeat.of(e)
-	if b and b.clock and b.clock.ready():
-		return false
-	if BossFrenzySkill.alone(e) or BossFrenzySkill.running(e) or e.has_meta(BossFrenzySkill.DEBUFF) or BossFairGate.resting(e) or e.has_meta(Brace.BEFORE):
-		return false
-	return a.last_struck == null or a.last_struck.kind != EnemyAttackData.Kind.PULL or a.since_strike() >= d.after_hook
+	if b and b.clock and b.clock.ready() and (not a.start_check.is_valid() or bool(a.start_check.call(e.global_position))):
+		return false  # 곧 열릴 필살이 먼저. 대장이 화면 밖이면 필살도 못 열리니 바람이 데려온다 (안 그러면 둘 다 서로 기다려 멍했다)
+	return not (BossFrenzySkill.alone(e) or BossFrenzySkill.running(e) or e.has_meta(BossFrenzySkill.DEBUFF) or BossFairGate.resting(e) or e.has_meta(Brace.BEFORE))
 
 
 ## 도는 바람도 그쳐야 하나 (기절·휘청·단계 넘김·외침·필살).
@@ -120,7 +122,7 @@ func _blow(e: Enemy, d: BossFarWindData) -> void:
 	for n in e.get_parent().get_children() if e.get_parent() else []:
 		var o := n as Enemy
 		if o and o != e and o.data and not o.data.is_boss and not o.data.is_elite and o.data.boss_feel == null and o.health and not o.health.is_dead() \
-				and in_way(o.global_position, from, dir, d.half_width) and o.global_position.distance_to(e.global_position) > d.stop_px \
+				and (o.global_position - e.global_position).dot(dir) < 0.0 and in_way(o.global_position, from, dir, d.half_width) and o.global_position.distance_to(e.global_position) > d.stop_px \
 				and o.attack and o.attack.state == EnemyAttack.State.READY:  # 예고 중인 졸병은 그대로 (예고 자리가 어긋나지 않게)
 			o.apply_knockback(dir * d.mob_shove)
 
