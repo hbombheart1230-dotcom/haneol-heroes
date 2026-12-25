@@ -1,0 +1,53 @@
+extends CardsV4Rig
+## 광개토 변형의 자리 (메인 12-25): 센 적 하나에서는 몰아치기가, 떼에서는 완성과 쓸어버리기가 낫다. 진짜로 쳐서 총 피해를 견준다 (방어·받아치기 배율 없음).
+
+const DT := 1.0 / 60.0
+const QUAKE := {&"quake_heavy": 3, &"quake_wide": 3}
+const CONQ := {&"conq_power": 3, &"conq_wide": 3}
+
+var _dealt := 0
+
+
+func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) -> int:
+	enemies.clear()
+	var all := cards.duplicate()
+	if form != &"":
+		all[form] = 1
+	var rb := _build(GW, all)
+	if slot == &"tap" and (rb.hero.kit.tap as QuakeSkill).aftershock_delay <= 0.0:
+		rb.apply(_card(rb.hero, &"major_aftershock"))
+	_dealt = 0
+	for f in foes:
+		var e := _foe(f[0], f[1])
+		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void: _dealt += applied)
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var d := rb.hero.kit.get(slot) as SkillDef
+	ctx.skill = d
+	VfxRng.seed_for_test(3)
+	seed(3)
+	var run := d.cast(ctx, 1.0)
+	for i in 130:
+		await get_tree().physics_frame
+		if run and not run.finished:
+			run.tick(DT)
+	VfxRng.reset()
+	return _dealt
+
+
+func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
+	SkillGrowthData.mode = 0
+	var one := [[Vector2(90, 0), UnframedBoss.of(BOSS)]]
+	var few := one + [[Vector2(-70, 40), SOLDIER], [Vector2(40, 90), SOLDIER]]
+	var many := []
+	for i in 10:
+		many.append([Vector2.from_angle(TAU * i / 10.0) * (80.0 + 25.0 * (i % 3)), SOLDIER])
+	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"]]:
+		var got := {}
+		for name: String in {"하나": one, "하나와 졸병 둘": few, "떼 열": many}:
+			var foes: Array = {"하나": one, "하나와 졸병 둘": few, "떼 열": many}[name]
+			got[name] = [await _total(row[0], row[1], &"", foes), await _total(row[0], row[1], row[2], foes)]
+			print("[form-dmg] %s %s 완성 %d 몰아치기 %d (%.2f배)" % [row[2], name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
+		assert_int(got["하나"][0]).is_greater(0)
+		assert_int(got["하나"][1]).is_greater(got["하나"][0])
+		assert_int(got["떼 열"][0]).is_greater(got["떼 열"][1])
