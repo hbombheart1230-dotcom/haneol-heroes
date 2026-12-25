@@ -79,8 +79,8 @@ func test_a_rushing_one_leaves_the_line_until_it_has_struck() -> void:
 	assert_object(GruntSquads.squad_of(e.brain.id)).is_not_null()
 
 
-## 무리 밖에서 내달아 온 졸병이 치거나 큰 사건으로 모두 멈춘 동안은 조용한 것으로 세지 않는다 (GruntTurns.wake).
-func test_the_quiet_clock_hears_rushers_and_set_pieces() -> void:
+## 무리 밖에서 내달아 온 졸병이 치면 조용한 것으로 세지 않는다 (GruntTurns.wake).
+func test_the_quiet_clock_hears_rushers() -> void:
 	var e := _spawn("fg_soldier", Vector2(0, -500), "sejong_far_rush")
 	var now := EnemyAttack.now_sec()
 	e.brain.ready_in = 0.0
@@ -91,13 +91,28 @@ func test_the_quiet_clock_hears_rushers_and_set_pieces() -> void:
 	e.attack.state = EnemyAttack.State.WINDUP
 	EnemySteer.sense(e)
 	assert_float(GruntSquads.quiet_for(now)).is_less(0.5)
-	e.attack.state = EnemyAttack.State.READY
-	e.brain.ready_in = 1.8  # 줄로 돌아간 졸병
-	GruntSquads.hush(now - 5.0)
-	SetPieceHush.until_sec = now + 5.0
-	EnemySteer.sense(e)
+
+
+## 멈춤은 지금 멈춰야 하는지로만 본다: 대장 큰 기술이 남긴 옛 표시(HUSHED)로는 안전장치의 시계가 서지 않는다 (독립 검토 12-26).
+func test_the_quiet_clock_ignores_a_stale_hush_mark() -> void:
+	var sd: GruntSquadData = GruntSquadData.get_default().duplicate()
+	sd.quiet = 99.0  # 시계만 본다 (들이지는 않게)
+	var men: Array[Enemy] = []
+	for i in 3:  # 셋이 곁에 있어야 시계가 간다
+		var e := _spawn("fg_soldier", Vector2(60.0 * i, -250), "sejong_far_rush")
+		e.brain.squads = sd
+		e.brain.ready_in = 1.8
+		men.append(e)
+		EnemySteer.sense(e)
+	men[0].set_meta(BossHush.HUSHED, true)
+	GruntSquads.hush(EnemyAttack.now_sec() - 5.0)
+	for e in men:
+		EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(EnemyAttack.now_sec())).is_greater(4.0)
+	SetPieceHush.until_sec = EnemyAttack.now_sec() + 5.0
+	EnemySteer.sense(men[1])
 	SetPieceHush.reset()
-	assert_float(GruntSquads.quiet_for(now)).is_less(0.5)
+	assert_float(GruntSquads.quiet_for(EnemyAttack.now_sec())).is_less(0.5)
 
 
 ## 줄에서 쏘이는 졸병도 칠 준비가 된 것으로 센다. 들어와 맞고 있는 졸병은 아니다 (차례가 그 졸병을 기다리지 않게).
