@@ -24,6 +24,8 @@ var _born := Vector3(-1, -1, -1)  # 박자마다 처음 울린 뒤
 var _clods := 3
 var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음수
 var _heave_time := 0.0
+var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
+var _lean_time := 0.0
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
@@ -73,6 +75,15 @@ func heave(time: float) -> void:
 	_show()
 
 
+## 둘레의 판이 at(옥새가 박힌 자리)으로 time초에 걸쳐 기운다 (깊은 옥새).
+func lean_to(at: Vector2, time: float) -> void:
+	_lean_at = _since
+	_lean_time = maxf(time, 0.01)
+	_stay = maxf(time + 0.35, _stay)
+	(material as ShaderMaterial).set_shader_parameter("sink_at", at - center)
+	_show()
+
+
 ## 솟다가 그만둔다 (구역 넘기).
 func calm() -> void:
 	_heave_at = -1.0
@@ -106,6 +117,7 @@ func _dress(stage: int) -> void:
 
 
 func beat(k: float) -> void:
+	_lean_at = -1.0
 	_heave_at = -1.0  # 같은 자리에 새로 내리찍으면 앞의 솟음은 끝
 	_stay = 0.0
 	_from = front
@@ -142,6 +154,7 @@ func _show() -> void:
 	m.set_shader_parameter("born", _born)
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
+	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
 	m.set_shader_parameter("hold", HOLD + _stay)
 
 

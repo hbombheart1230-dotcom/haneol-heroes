@@ -1,0 +1,81 @@
+extends CardsV4Rig
+## 정복자 몰아치기 '깊은 옥새' (32): 옥새는 가장 센 적의 발밑에 한 번. 그 적만 한 번 더 맞고, 바깥으로 솟는 땅과 가운데 도장은 같이 나오지 않는다.
+
+const DT := 1.0 / 60.0
+const CARDS := {&"conq_power": 3, &"conq_wide": 3, &"conq_seal": 1}
+
+
+func _open(foes: Array) -> ConquerorSkill:
+	SkillGrowthData.mode = 0
+	enemies.clear()
+	var rb := _build(GW, CARDS)
+	for f in foes:
+		_foe(f[0], f[1])
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = rb.hero.kit.counter
+	return rb.hero.kit.counter as ConquerorSkill
+
+
+func _seals() -> Array:
+	return get_children().filter(func(c: Node) -> bool: return c is DeepSealFx and not c.is_queued_for_deletion())
+
+
+func test_cast_uses_one_seal_under_the_strongest() -> void:
+	var c := _open([[Vector2(60, 0), SOLDIER], [Vector2(-120, 20), BOSS]])
+	var run := c.cast(ctx, 1.0)
+	assert_object(run).is_instanceof(DeepSealRun)
+	assert_int(_seals().size()).is_equal(1)
+	assert_object((run as DeepSealRun).foe).is_same(enemies[1])
+	for s: Node in _seals():
+		s.free()
+
+
+func test_only_the_strongest_is_hit_once_more() -> void:
+	var c := _open([[Vector2(60, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, -80), HEAVY]])
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[1], 0)
+	var t := 0.0
+	var landed := -1.0
+	while not run.finished and t < 3.0:
+		t += DT
+		run.tick(DT)
+		if landed < 0.0 and run.fx.landed:
+			landed = t
+	assert_float(landed).is_equal_approx(c.beat_interval * (c.beats - 1), 0.04)  # 마지막 쾅에
+	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
+	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(c.damage * c.seal_ratio))
+	run.fx.free()
+	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_false()  # 그림이 사라지면 몸은 땅 위로
+
+
+## 졸병뿐이면 고른 졸병이 박혀 못 움직인다.
+func test_a_soldier_is_held() -> void:
+	var c := _open([[Vector2(60, 0), SOLDIER]])
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+	for i in 90:
+		run.tick(DT)
+	assert_bool(run.finished).is_true()
+	assert_bool(enemies[0].is_stunned()).is_true()
+	run.fx.free()
+
+
+func test_nobody_and_cancel() -> void:
+	var c := _open([])
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, null, 0)
+	for i in 90:
+		run.tick(DT)
+	assert_bool(run.finished).is_true()
+	assert_bool(run.fx.landed).is_true()  # 아무도 없으면 가운데
+	run.fx.free()
+	c = _open([[Vector2(60, 0), BOSS]])
+	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+	run.tick(DT)
+	run.cancel()
+	assert_bool(run.fx.is_queued_for_deletion()).is_true()
+	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
+
+
+func test_depth() -> void:
+	assert_float(DeepSealFx.pit(0.0, -1.0, 0.14)).is_equal(0.0)
+	assert_float(DeepSealFx.pit(0.3, -1.0, 0.14)).is_equal(DeepSealFx.DENT)
+	assert_float(DeepSealFx.pit(0.9, 0.5, 0.14)).is_equal_approx(DeepSealFx.PIT, 0.01)

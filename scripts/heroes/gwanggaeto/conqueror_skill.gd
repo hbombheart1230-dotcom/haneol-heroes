@@ -48,6 +48,14 @@ extends SkillDef
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
+@export_group("몰아치기 · 깊은 옥새 (32)")
+## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
+@export var seal_ratio: float = 0.0
+@export var seal_size: float = 200.0
+@export var seal_time: float = 0.14
+## 졸병·정예가 박혀 못 움직이는 시간 (초).
+@export var seal_hold: float = 0.8
+@export var seal_shake: float = 0.35
 
 const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
 
@@ -58,14 +66,18 @@ func wide_k() -> float:
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
+	if restamp_delay > 0.0 and seal_ratio > 0.0:
+		var foe := StrongestFoe.of(BeatHits.alive(ctx.enemies_in_radius(center, radius)))
+		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, foe))
 	var n := strike(ctx, center, damage)
 	if restamp_delay > 0.0:
 		return HeaveRun.new(self, ctx, center, n)
 	return SkillRun.instant(n)  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
 
 
-## 내리찍기 한 번 (쿵-쿵-쾅). 반환: 맞을 적 수.
-func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
+## 내리찍기 한 번 (쿵-쿵-쾅). stay = 날리거나 띄우지 않을 적 (옥새에 박힌다). 반환: 맞을 적 수.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, stay: Enemy = null) -> int:
+	var pinned := stay.get_instance_id() if stay else 0
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
@@ -79,6 +91,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void:
+				if en.get_instance_id() == pinned:
+					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
 		rake.finale = true
@@ -154,7 +168,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
 	if stamp_vfx:
-		if SkillFxGate.open(self, stamp_from_stage):
+		if seal_ratio <= 0.0 and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
 			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
 		return
 	for i in 6:

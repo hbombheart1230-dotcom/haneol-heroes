@@ -13,6 +13,8 @@ uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로
 uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
+uniform vec2 sink_at = vec2(0.0);            // 판이 기우는 곳 (깊은 옥새, 가운데에서의 px)
+uniform float sink = 0.0;                  // 기운 몫
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
@@ -130,10 +132,13 @@ void fragment() {
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
-				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open * power * (1.0 + 0.5 * jolt) : 2.0;
+				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
-				float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / cell * (0.7 + 0.9 * jolt) * power;
+				vec2 off = px + a.xy - sink_at;
+				float near = sink * exp(-max(length(off) - 90.0, 0.0) / 70.0);  // 옥새 가까운 판일수록 그쪽 끝이 내려앉는다
+				vec2 way = normalize(mix(vec2(cos(lean), sin(lean)), off / max(length(off), 1.0), min(near * 1.4, 1.0)));
+				float tilt = dot(-a.xy, way) / cell * (0.7 + 0.9 * jolt + 1.1 * near) * power;
 				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
 				float dark = clamp((0.12 * (1.0 - far) + 0.035 + 0.03 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.3 + grain * 0.08, 0.0, 0.34);
 				float lit = clamp(max(tilt, 0.0) * 0.34 + grain * 0.1, 0.0, 0.3);

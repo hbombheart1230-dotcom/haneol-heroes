@@ -22,6 +22,15 @@ msgstr "Thunderquake · Rising Rock"
 msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
 msgstr "Cracks close on the strongest foe\nand a great rock erupts"
 
+msgid "정복자의 일격 · 깊은 옥새"
+msgstr "Conqueror's Blow · Deep Seal"
+
+msgid "옥새가 깊이 박힌다"
+msgstr "The seal sinks deep"
+
+msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
+msgstr "The seal strikes narrow and deep,\npinning the strongest foe"
+
 msgid "뇌진격 · 솟는 돌"
 msgstr "Thunderquake · Bursting Rocks"
 

@@ -210,6 +210,27 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_rock_0")])
 
+[sub_resource type="Resource" id="Mod_conq_seal_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"seal_ratio"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Up_conq_seal"]
+script = ExtResource("2_up")
+id = &"conq_seal"
+form_of = &"counter"
+line = "옥새가 깊이 박힌다"
+title = "정복자의 일격 · 깊은 옥새"
+description = "옥새가 좁고 깊게 찍혀
+가장 센 적이 땅에 박힌다"
+icon = ExtResource("icon_major_restamp")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_seal_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal")])
