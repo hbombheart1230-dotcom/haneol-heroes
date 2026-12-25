@@ -1,21 +1,19 @@
 class_name GroundSlabs
 extends Node2D
-## 솟는 땅 조각 (12-26 메인: 똑같은 갈색 돌 수십 개가 적과 체력 줄을 덮던 것을 대신한다): 갈라진 틈 가에서 큰 판 몇 장이 LIFE초 동안 확 들렸다 도로 떨어진다. 바깥 변은 땅에 붙은 채 틈 쪽 변만 들린다 (떠오르는 덩이는 떼어 붙인 그림으로 보였다).
-## 작은 부스러기 대신 조각마다 흙먼지 한 번이 바깥으로 쓸린다. 땅 그림(QuakeEarthFx)의 자식이라 모두 적·영웅 몸 아래. 그리기 둘 (먼지 한 묶음, 조각 한 묶음).
+## 들리는 땅 (12-26 메인: 똑같은 갈색 돌 수십 개가 적과 체력 줄을 덮던 것을 대신한다): 갈라진 틈 가의 땅이 큰 판 몇 장으로 LIFE초 동안 그 자리에서 들렸다 도로 앉는다.
+## 판은 제 색을 칠하지 않는다 (칠한 판은 바닥에 얹은 떡 덩이로 보였다): 바닥이 그대로 보이고, 들린 앞변 밑의 어둠 · 깨진 옆면 · 턱의 빛만 그린다 (번지는 땅과 같은 말).
+## 작은 부스러기 대신 판마다 흙먼지 한 번이 바깥으로 쓸린다. 땅 그림(QuakeEarthFx)의 자식이라 모두 적·영웅 몸 아래. 그리기 둘 (먼지 한 묶음, 판 한 묶음).
 
 const LIFE := 0.25   ## 솟았다 떨어지는 시간 (초)
 const DUST := 0.42   ## 흙먼지가 쓸리는 시간
 const MOST := 6      ## 한 번 쓰는 동안 나오는 조각 수의 끝
 const FLAT := 0.56   ## 땅에 누운 판: 세로를 이만큼
-const TILT := 1.25   ## 틈 쪽 변이 들리는 높이 (반지름의 몫)
-const THICK := 0.24  ## 판 두께 (반지름의 몫)
-const ROCK := preload("res://assets/props/manchuria/rock_sharp.png")  ## 결만 떠 온다 (속이 꽉 찬 자리)
-const GRAIN := Vector2(96, 72)
+const TALL := 0.72   ## 앞변이 들리는 높이 (반지름의 몫)
 const DUST_ART := preload("res://assets/vfx/enemy/element/earth_dust.png")
-const HOLE := Color(0.09, 0.055, 0.035, 0.9)
-const RIM := Color(0.2, 0.13, 0.08)     ## 결에 곱하는 색: 먹 테
-const WALL := Color(0.5, 0.35, 0.21)   ## 깨진 옆면
-const FACE := Color(1.32, 0.98, 0.52)   ## 땅빛 윗면 (땅보다 조금 어둡다)
+const PIT := Color(0.075, 0.045, 0.028)   ## 틈과 들린 판 밑
+const SOIL := Color(0.36, 0.215, 0.12)    ## 깨진 옆면의 위쪽
+const LIP := Color(0.86, 0.68, 0.42)      ## 턱이 받는 빛
+const SHINE := Color(1.0, 0.86, 0.56, 0.2)  ## 들린 윗면이 받는 빛 (바닥 위에 엷게)
 const PUFF := Color(1.0, 0.93, 0.8, 0.75)
 
 var made := 0
@@ -57,12 +55,12 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_draw_dust()
-	var b := {"p": PackedVector2Array(), "c": PackedColorArray(), "u": PackedVector2Array(), "i": PackedInt32Array()}
+	var b := {"p": PackedVector2Array(), "c": PackedColorArray(), "i": PackedInt32Array()}
 	for s in _list:
 		if float(s["t"]) < LIFE:
 			_slab(b, s)
 	if not b.i.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), b.i, b.p, b.c, b.u, PackedInt32Array(), PackedFloat32Array(), ROCK.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), b.i, b.p, b.c)
 
 
 func _draw_dust() -> void:
@@ -87,40 +85,37 @@ func _draw_dust() -> void:
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, p, c, u, PackedInt32Array(), PackedFloat32Array(), DUST_ART.get_rid())
 
 
-## 조각 하나: 들린 판 밑의 어둠 → 먹 테 → 깨진 옆면 → 윗면. 가운데(틈) 쪽만 들려 바깥으로 젖혀진다.
+## 판 하나: 뒷변은 땅에 붙고 앞변(아래)이 들린다. 둘레의 틈 → 엷은 빛 → 앞변 밑의 옆면 → 턱.
 func _slab(b: Dictionary, s: Dictionary) -> void:
 	var up := lift(float(s["t"]))
 	var r: float = s["r"]
-	var at: Vector2 = s["at"]
+	var lie := PackedVector2Array()
 	var top := PackedVector2Array()
-	var low := PackedVector2Array()
-	var hole := PackedVector2Array()
-	var rim := PackedVector2Array()
 	for q: Vector2 in s["pts"]:
-		var lie := at + Vector2(q.x, q.y * FLAT) * r
-		var high := up * r * TILT * clampf(0.5 - 0.5 * q.dot(s["out"]), 0.0, 1.0)
-		hole.append(lie)
-		top.append(lie - Vector2(0, high))
-		low.append(lie - Vector2(0, maxf(high - r * THICK, 0.0)))
-	hole.append_array(low)
-	rim.append_array(top)
-	rim.append_array(low)
-	var mid := at - Vector2(0, up * r * TILT * 0.4)
-	for i in rim.size():
-		rim[i] += (rim[i] - mid).normalized() * 1.8
-	_fan(b, Geometry2D.convex_hull(hole), HOLE, at)
-	_fan(b, Geometry2D.convex_hull(rim), RIM, at)
-	for i in top.size():
-		var j := (i + 1) % top.size()
-		_fan(b, PackedVector2Array([top[i], top[j], low[j], low[i]]), WALL, at)
-	_fan(b, top, FACE, at)
+		var at: Vector2 = s["at"] + Vector2(q.x, q.y * FLAT) * r
+		lie.append(at)
+		top.append(at - Vector2(0, up * r * TALL * clampf(0.5 + 0.5 * q.y, 0.0, 1.0)))
+	var gap := Color(PIT, 0.85 * minf(up * 3.0, 1.0))
+	var shine := Color(SHINE, SHINE.a * up)
+	var n := lie.size()
+	for i in n:  # 둘레의 틈
+		var j := (i + 1) % n
+		var o := (lie[j] - lie[i]).orthogonal().normalized() * 2.4
+		_quad(b, lie[i] - o, lie[j] - o, lie[j] + o, lie[i] + o, gap, gap)
+	for i in range(1, n - 1):
+		_quad(b, top[0], top[i], top[i + 1], top[0], shine, shine)
+	for i in n:
+		var j := (i + 1) % n
+		if lie[i].x <= lie[j].x:  # 점은 시계 방향 (화면): 왼쪽으로 가는 변만 앞(아래)을 본다
+			continue
+		_quad(b, top[i], top[j], lie[j], lie[i], SOIL, PIT)
+		var edge := Vector2(0, 2.6 * minf(up * 2.0, 1.0))
+		_quad(b, top[i] - edge, top[j] - edge, top[j], top[i], LIP, LIP)
 
 
-func _fan(b: Dictionary, pts: PackedVector2Array, col: Color, at: Vector2) -> void:
+## 네모 하나 (앞 둘은 near 색, 뒤 둘은 far 색).
+func _quad(b: Dictionary, p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, near: Color, far: Color) -> void:
 	var n: int = b.p.size()
-	for q in pts:
-		b.p.append(q)
-		b.c.append(col)
-		b.u.append((GRAIN + ((q - at) * 0.32).clampf(-22.0, 22.0)) / ROCK.get_size())
-	for i in range(1, pts.size() - 1):
-		b.i.append_array([n, n + i, n + i + 1])
+	b.p.append_array([p0, p1, p2, p3])
+	b.c.append_array([near, near, far, far])
+	b.i.append_array([n, n + 1, n + 2, n, n + 2, n + 3])

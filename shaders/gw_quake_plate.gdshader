@@ -13,6 +13,7 @@ uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로
 uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
+uniform float core = 1.7;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
@@ -52,6 +53,12 @@ float swell(float at) {
 	}
 	float d = (at - wave * 1.15) / 0.17;
 	return exp(-d * d) * min(wave / 0.14, 1.0) + (d < 0.0 ? 0.3 * min(-d, 1.0) : 0.0);
+}
+
+// 쿵에 가운데 판이 확 들렸다 앉는다 (첫 쿵이 가장 크다)
+float buck(float at) {
+	float h = max(leap(beat_age.x, 0.24), 0.55 * leap(beat_age.y, 0.18));
+	return h * (1.0 - smoothstep(0.3, 0.55, at));
 }
 
 void vertex() {
@@ -125,12 +132,14 @@ void fragment() {
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
 				float up = swell(far);
+				float lift = buck(far);
+				float open_at = mix(open, core, 1.0 - smoothstep(0.12, 0.5, far));  // 이 판의 틈: 가운데가 굵다
 				float jolt = heave_at(beat_age) + 1.3 * up;
 				float left = 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, rest);
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
-				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open * power * (1.0 + 0.5 * jolt) : 2.0;
+				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt) : 2.0;
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
 				float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / cell * (0.7 + 0.9 * jolt) * power;
@@ -144,6 +153,14 @@ void fragment() {
 				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
+				// 들린 판: 이쪽(아래)을 보는 옆면이 드러나고 윗면이 조금 밝다
+				float tall = 24.0 * lift * power;
+				float near = smoothstep(0.15, 0.3, n.y);
+				float face = near * (1.0 - smoothstep(tall - 1.0, tall + 1.0, edge)) * step(0.03, lift);
+				float brink = near * smoothstep(tall - 1.0, tall + 0.5, edge) * (1.0 - smoothstep(tall + 2.0, tall + 4.5, edge)) * min(lift * 2.0, 1.0);
+				o.rgb += vec3(0.22, 0.15, 0.06) * lift * (1.0 - face);
+				o = vec4(mix(pit.rgb, soil.rgb * 1.25, clamp(edge / max(tall, 1.0), 0.0, 1.0)) * face, face) + o * (1.0 - face);
+				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
 				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5);
 				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));

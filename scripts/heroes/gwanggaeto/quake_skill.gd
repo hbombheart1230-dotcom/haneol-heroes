@@ -61,7 +61,7 @@ extends SkillDef
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금 가에서 땅 조각이 둘씩 들린다 (갈수록 바깥, 모두 GroundSlabs.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
-@export var slab_px: float = 27.0
+@export var slab_px: float = 38.0
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
 ## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).

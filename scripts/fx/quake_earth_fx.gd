@@ -4,7 +4,7 @@ extends Node2D
 ## 노드 하나 = 그림 둘 (자국 한 장 + 갈라짐 띠들, 같은 그림이라 한 묶음) → 그리기 호출 2. 적 밑 바닥 층 (SkillArtLayer).
 
 ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 땅 조각 하나씩 [거리 몫, 반지름 px]: 바깥일수록 크다 (12-26: 금마다 돌 서른 남짓이 적을 덮었다).
-const HEAVE_SLABS := [[0.4, 28.0], [0.5, 31.0], [0.6, 34.0], [0.7, 37.0], [0.8, 40.0], [0.9, 43.0]]
+const HEAVE_SLABS := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.78, 56.0], [0.9, 60.0]]
 
 var data: EarthCrackData
 var reach := 180.0
@@ -125,7 +125,7 @@ func _draw() -> void:
 	var g := clampf(_t / data.draw, 0.0, 1.0)  # 그어진 몫 (밖으로)
 	if data.slam_tex:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
-		var s := reach * data.slam_k * pop
+		var s := reach * data.slam_k * pop * (1.0 + 0.16 * burst(front()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
@@ -145,11 +145,16 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
 		var up := swell(at.length() / reach, front())
-		at.y -= up * 9.0
-		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + up)
+		at.y -= up * 13.0
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.5 * up)
 		s.pair(at - n, at + n, f / segs, data.tint, data.tint)
 		if float(i) >= shown:
 			break
+
+
+## 솟기 시작한 순간 가운데가 부푼 몫 (앞이 닿는 끝의 0.4배까지 가는 동안).
+static func burst(at: float) -> float:
+	return sin(PI * at / 0.4) if at > 0.0 and at < 0.4 else 0.0
 
 
 ## 가운데에서 r만큼 떨어진 금이 얼마나 부풀었나 (앞이 지나는 자리가 가장 크고, 지나간 자리는 벌어진 채).
