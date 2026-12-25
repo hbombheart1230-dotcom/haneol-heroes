@@ -18,6 +18,9 @@ extends Resource
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
 @export var first_wait: float = 4.0
 @export var every: float = 9.0
+## 본편의 첫 협공을 난이도대로 앞당기나 (메인 12-25 — 만들어만 둠, 켤지와 값은 졸병 교통정리와 함께 재서 정한다) · 보통·어려움·지옥의 초.
+@export var quick_first: bool = false
+@export var first_waits: PackedFloat32Array = PackedFloat32Array([4.0, 3.0, 2.0])
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
 @export_group("차례")
@@ -57,3 +60,8 @@ extends Resource
 ## 이 전장·난이도의 본편에서 협공을 쉬나.
 func calm(stage_id: StringName, level: int) -> bool:
 	return level < calm_below and calm_stages.has(String(stage_id))
+
+
+## 본편에서 짝이 된 뒤 첫 협공까지 (초). quick = 자료가 꺼져 있어도 켠 것으로 (재기).
+func first_for(level: int, quick: bool = false) -> float:
+	return first_waits[level] if (quick or quick_first) and level >= 0 and level < first_waits.size() else first_wait

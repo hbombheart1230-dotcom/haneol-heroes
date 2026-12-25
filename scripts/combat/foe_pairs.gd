@@ -22,10 +22,11 @@ var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
 var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
+var level := 0  # 난이도 (0 보통 · 1 어려움 · 2 지옥)
+static var quick := false  # 봇 전후 재기용 (HH_AP_PAIR_QUICK): 첫 외침 앞당김을 켬 (FoePairData.quick_first)
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
-## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
-var broken := 0
+var broken := 0  # 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다)
 var done := 0
 var kinds := {}  # 차례 번호 → 끝난 수 (재기용)
 var delayed := 0  # 묶임·예고 끊김으로 조용히 미뤄진 수
@@ -36,8 +37,7 @@ var _was_wait: EnemyAttackData
 var _strikes := 0
 ## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
 var _called := false
-## 깨짐 글을 띄운 칸 (물결 차례).
-var _text_wave := -99
+var _text_wave := -99  # 깨짐 글을 띄운 칸 (물결 차례)
 var _dazed: Enemy
 var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)
 ## 이번 협공의 종류 (null = 몰고 기다렸다 치기) · 지난 차례 번호 · 시험·촬영용으로 하나만 (-1 = 모두) · 앞뒤 축 · 겨눈 자리나 방패가 선 자리.
@@ -151,7 +151,7 @@ static func begin(m: Node) -> FoePairs:
 	var p := attach(m.spawner)
 	var rc: Object = m.get("run_config")
 	var st := (rc.get("stage") if rc else null) as StageTheme
-	p.calm = p.data.calm(st.id if st else &"", BossDraw.level_of(m))
+	p.level = BossDraw.level_of(m); p.calm = p.data.calm(st.id if st else &"", p.level)
 	return p
 
 
@@ -290,7 +290,7 @@ func pair(a: Enemy, b: Enemy) -> void:
 	_called = false
 	herder = b if swap else a
 	waiter = a if swap else b
-	rest(data.first_wait)
+	rest(data.first_for(level, quick) if not FoeHunt.on() else data.first_wait)
 
 
 ## 짝 하나가 쓰러졌다: 남은 쪽이 있으면 깨졌다고 알리고 머뭇거린다.
