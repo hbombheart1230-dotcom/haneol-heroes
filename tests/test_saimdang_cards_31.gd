@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 사임당 패 그림 (31): 화폭 넓게 = 매화 가지, 풀벌레 = 모인 벌레가 둘레를 돎, 발묵 거듭 번짐 = 앞 먹을 걷는다. 그림만 바뀌고 0장은 그대로.
+## 사임당 패 그림 (31): 풀벌레 = 모인 벌레가 둘레를 돎, 발묵 거듭 번짐 = 앞 먹을 걷는다. 그림만 바뀌고 0장은 그대로.
 
 const SA := preload("res://data/heroes/shin_saimdang.tres")
 
@@ -20,18 +20,6 @@ func _ctx() -> SkillContext:
 	add_child(auto_free(fx))
 	c.fx = fx
 	return c
-
-
-func test_canvas_grows_two_branches_per_wide_card() -> void:
-	var c := _ctx()
-	assert_object(CanvasBranches.start(c, Vector2.ZERO, 300.0, 0.8, 0)).is_null()
-	for cards in [1, 4]:
-		var n: CanvasBranches = auto_free(CanvasBranches.start(c, Vector2.ZERO, 300.0, 0.8, cards))
-		assert_int(n.count).is_equal(cards * 2)
-		n._t = 0.6
-		assert_float(n.bloom(n.count - 1).y).is_equal_approx(1.0, 0.01)
-		n._t = 0.8 + CanvasBranches.DRY
-		assert_float(n.bloom(0).y).is_equal_approx(0.0, 0.01)
 
 
 func test_worm_cards_never_make_the_worm_bigger_than_a_body() -> void:
@@ -81,10 +69,8 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 		z.free()
 
 
-## 가지는 적·영웅 아래 층, 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
-func test_branches_sit_under_enemies_and_ink_stays_visible_while_it_hits() -> void:
-	var n: CanvasBranches = auto_free(CanvasBranches.new())
-	assert_bool(SkillArtLayer.lowers(n)).is_true()
+## 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
+func test_ink_stays_visible_while_it_hits() -> void:
 	var z: DamageZone = auto_free(DamageZone.new())
 	assert_float(z.art_shade(0.5)).is_equal_approx(0.4, 0.001)  # 패가 없으면 예전 그대로
 	z.art_alpha = 0.7

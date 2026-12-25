@@ -15,9 +15,18 @@ SEGS = ["w1", "w2", "w3", "w4", "w5", "w6", "boss"]
 REC = re.compile(r"\[vs-rec\] (\S+) seed (\d+): (.*)$")
 
 
+def old_sound(head, rows):
+    """옛 기록 (머리줄 rec 없음)의 sfx 0은 '소리 없음'이 아니라 '없음이거나 공통 예고음' → 빈칸(모름)으로 (12-25). rec=2부터 0 없음 · 1 제 소리 · 2 공통음."""
+    if int(head.get("rec", 1)) < 2:
+        for r in rows:
+            if r.get("sfx") == "0":
+                r["sfx"] = ""
+    return rows
+
+
 def game(lines):
     head = dict(kv.split("=", 1) for kv in lines[0].lstrip("# ").split(" ") if "=" in kv)
-    return {"head": head, "rows": list(csv.DictReader(lines[1:]))}
+    return {"head": head, "rows": old_sound(head, list(csv.DictReader(lines[1:])))}
 
 
 def humans(paths):

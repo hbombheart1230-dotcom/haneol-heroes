@@ -294,8 +294,9 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 
 
 ## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
-## look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
-func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0) -> int:
+## art: 있으면 곧은 획 대신 이 그림 (해룡참 완성의 초승달 검기). look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
+func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0,
+		art: Texture2D = null, art_size: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> int:
 	var count := radial_blades if n < 0 else n
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
 	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
@@ -318,7 +319,15 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 				pr.art = blade_art
 				pr.art_size = blade_art_size * Vector2(1.0, look_k * (0.85 if count > 2 and (i == 0 or i == count - 1) else 1.0))  # 양 끝은 가늘게 (가운데 전진 강조)
 				pr.wave_style = true
-				pr.flicker = blade_flicker)
+				pr.flicker = blade_flicker
+			if art:
+				pr.art = art
+				pr.art_size = art_size
+				pr.modulate = tint
+				pr.ghosts = 2
+			elif tint != Color.WHITE:  # 곧은 획 머리에만 물빛 (순백 쐐기로 안 보이게). 자취는 modulate에 곱해지니 나눠 두어 29 색 그대로
+				pr.modulate = tint
+				pr.trail_color = Color(blade_trail_color.r / maxf(tint.r, 0.01), blade_trail_color.g / maxf(tint.g, 0.01), blade_trail_color.b / maxf(tint.b, 0.01), blade_trail_color.a))
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
 			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
 				blade_rake_interval, 24)

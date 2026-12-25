@@ -43,6 +43,12 @@ const PATH := "res://data/feel/skill_growth.tres"
 
 ## 두 줄 셈 (SkillRows): 난이도(보통·어려움·지옥)마다 한 줄의 장 수. 셋이나 넷.
 @export var row_full_by_mode: PackedInt32Array = PackedInt32Array([3, 3, 3])
+## 모으던 기술이 조금 더 잘 뜨게 (31, 메인 12-25): 그 기술의 찬 점이 row_pull_from 이상이면 그 기술 패의 뽑기 가중치 × 난이도별 이 값.
+## 1이면 끔. 새 기술·속도·생존 패의 가중치는 그대로라 계속 뜨고, 한 기술의 패는 넓게·많이 둘뿐이라 세 장이 한 기술로 차지 않는다.
+@export var row_pull_by_mode: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
+@export var row_pull_from: int = 2
+## 켜면 아직 안 끝난 기술 가운데 가장 많이 모은 하나에만 (같으면 먼저 모으기 시작한 쪽). 끝나면 다음 기술로 넘어간다.
+@export var row_pull_top: bool = false
 
 @export_group("곁 모드 범위 끝 (사용자 12-23)")
 ## 곁 모드(끝없는 싸움·적장 사냥, CardFree.on)에서만: 모든 패를 끝까지 익혀도 맞는 범위의 끝은 보이는 화면까지.
@@ -99,6 +105,14 @@ func row_full() -> int:
 		return 3
 	var i := row_full_by_mode.size() - 1
 	return row_full_by_mode[i if mode < 0 or CardFree.on else mini(mode, i)]
+
+
+## 모으던 기술의 뽑기 배율 (이번 난이도, 난이도 없음·곁 모드는 끝 값).
+func row_pull() -> float:
+	if row_pull_by_mode.is_empty():
+		return 1.0
+	var i := row_pull_by_mode.size() - 1
+	return row_pull_by_mode[i if mode < 0 or CardFree.on else mini(mode, i)]
 
 
 ## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).

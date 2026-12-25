@@ -19,6 +19,9 @@ streak = 1.6
 [resource]
 script = ExtResource("1_fe")
 aura = SubResource("Aura")
+body_rim = 1.0
+body_gap = 0.6
+body_main = Color(0.98, 0.84, 0.42, 1)
 under_alpha = 0.0
 burst_tex = ExtResource("t_burst")
 burst_tint = Color(0.902, 0.663, 0.184, 1)

@@ -136,11 +136,11 @@ func test_quake_hits_and_stuns_and_aftershock() -> void:
 	var after_first: int = near.health.current
 	assert_int(after_first).is_less(hp)
 	assert_bool(run.finished).is_false()
-	for i in 40:
+	for i in 70:  # 0.5초 뒤 솟기 시작, 0.5초 동안 끝까지
 		run.tick(DT)
 	assert_bool(run.finished).is_true()
 	_rake_out()
-	assert_int(near.health.current).is_less(after_first)
+	assert_int(near.health.current).is_equal(after_first - roundi(s.damage * s.aftershock_ratio))
 
 
 ## 12-15: 뇌진격은 맞은 적을 당기고, '끌어모음' 폭 안 바깥 적은 피해 없이 끌어온다 (폭 0이면 그대로).

@@ -23,6 +23,12 @@ var speed_k: float = 1.0
 var level: int = 0
 var ready_in: float = 0.0
 var hero_vel: Vector2 = Vector2.ZERO
+var hit_age: float = INF  # 마지막으로 맞은 뒤 지난 초
+## 작은 대형 (GruntSquads, EnemySteer.sense가 매 틱 알려 준다): 졸병인가 (정예·중장은 제 규칙), 내 자리.
+var squads: GruntSquadData = GruntSquadData.get_default()
+var grunt: bool = true
+var me: Vector2 = Vector2.ZERO
+var on_ring: bool = false  # 내 무리가 둘레에서 차례를 기다리는 중 (스스로 예고를 시작하지 않는다, EnemySetup)
 
 
 func _init(p_ai: EnemyAIData, p_beh: EnemyBehaviourData, p_id: int, p_melee: bool) -> void:
@@ -45,6 +51,7 @@ func style() -> EnemyBehaviourData.Style:
 ## 반환: 방향(길이 ≤ 1). 속도 배율은 speed_k에.
 func steer(dir: Vector2, dist: float) -> Vector2:
 	speed_k = 1.0
+	on_ring = false
 	if sweep_left > 0.0:
 		speed_k = ai.wall_speed_mult
 		return sweep_dir
@@ -56,6 +63,8 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 			return dir
 	if not melee:
 		return dir
+	if in_squad() and GruntSquads.squad_of(id):
+		return _squad_steer(dir)
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
 	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
@@ -74,6 +83,26 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 		if absf(along) > ai.flank_side_min:
 			side = dir.orthogonal() * signf(along) * ai.flank_strafe_ratio
 	return (radial + side).limit_length(1.0)
+
+
+## 작은 대형으로 다니는 적인지: 곧장 쫓는 근접 졸병만 (매복·뛰기·정예·중장은 제 움직임 그대로).
+func in_squad() -> bool:
+	return grunt and melee and EnemyAIData.on(squads.level, level) and style() == EnemyBehaviourData.Style.CHASE
+
+
+## 무리의 졸병이 지금 예고를 미뤄야 하나: 줄에서 기다리는 중이거나, 다른 졸병이 막 치기 시작했다 (EnemySetup hush_hold).
+func squad_holds() -> bool:
+	return on_ring or (in_squad() and GruntTurns.holds(id, squads, EnemyAttack.now_sec()))
+
+
+## 무리의 제 자리로. 차례가 온 무리만 공격권을 쥔다. 막 맞은 적은 예전처럼 다가선다 (연타가 이어지는 맛).
+func _squad_steer(dir: Vector2) -> Vector2:
+	on_ring = not GruntSquads.is_inside(id)
+	if on_ring or ready_in > squads.lead:  # 쉬는 졸병은 공격권을 쥐지 않는다
+		AttackTokens.release(id)
+	else:
+		AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens))
+	return dir if hit_age < squads.hit_stay else GruntSquads.walk(id, squads, me)
 
 
 ## 거리 유지 고리 (C1): 대상 쪽으로 파고드는 성분을 stop_dist 앞 band부터 줄여 stop_dist에서 0으로,
@@ -184,4 +213,5 @@ static func volley_open(ai_data: EnemyAIData, now_sec: float) -> bool:
 
 
 func forget() -> void:
+	GruntSquads.forget(id)
 	AttackTokens.release(id)

@@ -153,3 +153,66 @@ func test_tips_trail_behind_and_settle() -> void:
 		a._follow(1.0 / 60.0)
 	assert_float(absf(a._trail.x)).is_less(2.0)
 	GameTime.clock = was
+
+
+## 몸빛 (12-25): 켜면 셰이더 값이 차오르고, 꺼지면 0. 자료가 0인 대장은 값도 안 넣는다.
+func test_body_light_follows_the_level() -> void:
+	var e := _enemy()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/enemy_live.gdshader")
+	e.sprite.material = m
+	var el := _el("shimazu")
+	assert_bool(FrenzyBodyLight.on(el)).is_true()
+	FrenzyBodyLight.step(e, el, 0.5, 5.0)
+	var v: Vector3 = m.get_shader_parameter("fz_light")
+	assert_float(v.x).is_equal_approx(el.body_rim * 0.5, 0.001)
+	assert_float(v.y).is_equal_approx(el.body_gap * 0.5, 0.001)
+	assert_float(v.z).is_equal(0.0)
+	FrenzyBodyLight.step(e, el, 0.0, 5.0)
+	assert_object(m.get_shader_parameter("fz_light")).is_equal(Vector3.ZERO)
+	var none := FrenzyElementData.new()
+	none.aura = el.aura
+	var clean := ShaderMaterial.new()
+	clean.shader = m.shader
+	e.sprite.material = clean
+	FrenzyBodyLight.step(e, none, 1.0, 0.0)
+	assert_object(clean.get_shader_parameter("fz_light")).is_null()
+	assert_float(FrenzyBodyLight.flare(0.0)).is_equal(1.0)
+	assert_float(FrenzyBodyLight.flare(2.0)).is_equal(0.0)
+
+
+## 기운과 이어진 길: 차오르고, 필살 금빛 동안 낮아지고, 쓰러지거나 기운이 걷히면 꺼진다.
+func test_body_light_yields_to_gold_and_goes_out() -> void:
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	var e := _enemy()
+	e.set_physics_process(false)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/enemy_live.gdshader")
+	e.sprite.material = m
+	var a := FrenzyAuraFx.attach(e, _el("shimazu").aura)
+	a._el = _el("shimazu")
+	a._process(3.0)
+	assert_float((m.get_shader_parameter("fz_light") as Vector3).x).is_equal_approx(a._el.body_rim, 0.01)
+	var gold: Node = auto_free(Node.new())
+	add_child(gold)
+	e.set_meta(PilsalBodyGold.META, gold)
+	a._process(1.0)
+	assert_float((m.get_shader_parameter("fz_light") as Vector3).x).is_equal_approx(a._el.body_rim * a._el.body_quiet, 0.01)
+	e.remove_meta(PilsalBodyGold.META)
+	a._process(1.0)
+	assert_float((m.get_shader_parameter("fz_light") as Vector3).x).is_equal_approx(a._el.body_rim, 0.01)
+	a.get_parent().remove_child(a)
+	assert_float((m.get_shader_parameter("fz_light") as Vector3).x).is_equal(0.0)
+	a.free()
+	GameTime.clock = was
+
+
+## 열두 대장 모두 몸빛이 켜져 있고, 그 색도 빨강·보라가 아니다.
+func test_every_boss_has_a_body_light() -> void:
+	for n: String in SETS:
+		var el := _el(n)
+		assert_bool(FrenzyBodyLight.on(el)).override_failure_message(n).is_true()
+		var c := el.body_main if el.body_main.a > 0.0 else el.aura.main
+		assert_bool(c.g > c.r * 0.4).override_failure_message("%s 빨강 %s" % [n, c]).is_true()
+		assert_bool(c.b > c.g + 0.1 and c.r > c.g).override_failure_message("%s 보라 %s" % [n, c]).is_false()

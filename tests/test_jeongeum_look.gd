@@ -113,3 +113,28 @@ func test_wave_leaves_the_middle_and_fades_at_the_hit_ring() -> void:
 	assert_float(far.x).is_less_equal(100.0)
 	assert_float(far.y).is_less(0.2)
 	assert_float(GlyphRows.wave_at(0.2, 0.5, 100.0).y).is_greater(0.9)
+
+
+func test_echo_rows_start_in_beat_with_the_inner_ring() -> void:
+	# 도는 중에 패를 골라 줄을 다시 만들어도 박자(줄 나이 + row_late)가 안쪽 고리 나이와 같다.
+	for inner_age: float in [0.0, 0.7, 2.3]:
+		for late: float in [0.18, 0.36]:
+			assert_float(JeongeumSkill.echo_age(inner_age, late) + late).is_equal_approx(inner_age, 0.0001)
+	assert_float(JeongeumSkill.echo_age(0.0, 0.18)).is_equal_approx(-0.18, 0.0001)  # 처음 펼칠 때는 예전과 같다
+
+
+## 많이만 고른 물결은 판정 고리 글자 바깥에서 태어나 포개지지 않는다 (메인 12-26).
+func test_many_wave_is_born_outside_the_inner_letters() -> void:
+	var inner := _row(20)
+	var wave := _row(24)
+	GlyphRows.dress(wave, inner, SkillRows.pack(1, 0, 3), 0)
+	var span: Vector2 = wave.get_meta(&"wave_span")
+	var gap := inner.radius * (span.x - 1.0)
+	assert_float(gap).is_greater_equal(OrbitGlyphs.GLYPH_PX * (inner.glyph_scale + wave.glyph_scale) * 0.5 - 0.01)
+	assert_float(GlyphRows.wave_at(0.0, 0.5, inner.radius, span).x).is_greater(inner.radius)
+
+
+## 유성 터짐 그림: 패 없을 땐 그대로, 커진 몫만 덜 커진다.
+func test_meteor_art_grows_less_than_the_hit() -> void:
+	assert_float(MeteorSkill.art_r(130.0, 130.0)).is_equal(130.0)
+	assert_float(MeteorSkill.art_r(230.0, 130.0)).is_between(150.0, 200.0)

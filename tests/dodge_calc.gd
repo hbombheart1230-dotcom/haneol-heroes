@@ -40,7 +40,8 @@ static func cycle(links: Array, diff: int) -> float:
 	return s
 
 
-## 고르기 몫 {공격: 몫} (BossPatternPicker, 고르지 않는 적은 차례대로 = 고르게).
+## 고르기 몫 {공격: 몫} (BossPatternPicker, 고르지 않는 적은 차례대로 = 고르게). 중장은 게임처럼 pick_fresh (BossStaging의 FRESH_HEAD),
+## 우두머리는 pick — 12-25까지 중장도 pick으로 세어 몫이 틀렸다.
 static func weights(e: EnemyData, list: Array, dist: float, diff: int) -> Dictionary:
 	var out := {}
 	if list.is_empty():
@@ -54,8 +55,12 @@ static func weights(e: EnemyData, list: Array, dist: float, diff: int) -> Dictio
 	var last := -1
 	var used := {}
 	var now := 0.0
+	var head: EnemyAttackData = null
+	var stop := e.preferred_range + EnemySteer.RANGE_BAND if e.preferred_range > 0.0 else 0.0
 	for i in PICKS:
-		var a := BossPatternPicker.pick(list, last, dist, rng.randf(), used, now)
+		var a := BossPatternPicker.pick(list, last, dist, rng.randf(), used, now) if e.is_boss or head == null \
+				else BossPatternPicker.pick_fresh(list, last, head, dist, rng.randf(), stop, used, now)
+		head = a
 		if a == null:
 			break
 		out[a] = float(out.get(a, 0.0)) + 1.0 / PICKS

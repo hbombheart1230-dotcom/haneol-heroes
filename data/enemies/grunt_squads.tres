@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GruntSquadData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/grunt_squad_data.gd" id="1_squads"]
+[ext_resource type="Resource" path="res://data/formations/grunt_squad_wait.tres" id="2_wait"]
+[ext_resource type="Resource" path="res://data/formations/grunt_squad_in.tres" id="3_in"]
+
+[resource]
+script = ExtResource("1_squads")
+level = 0
+wait = ExtResource("2_wait")
+inside = ExtResource("3_in")
