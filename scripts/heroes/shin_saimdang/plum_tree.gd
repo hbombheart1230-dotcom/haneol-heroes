@@ -55,13 +55,13 @@ func _ready() -> void:
 	_bark.draw.connect(_paint_bark)
 
 
-## 가지 묶음 하나의 모양: 뿌리에서 고리를 따라 꺾이며 뻗고, 꺾인 자리마다 안팎으로 잔가지. 넓게가 많을수록 길고 꽃이 많다. 순수 셈.
+## 가지 묶음 하나의 모양: 뿌리에서 고리를 따라 굽이치며 뻗고, 굽은 자리마다 안팎으로 잔가지. 넓게가 많을수록 길고 꽃이 많다. 순수 셈.
 func _clump(c: Vector3, late: float) -> Dictionary:
 	var knots := PackedVector2Array()
 	var span := (1.05 + 0.12 * cards) * pow(c.z, 0.6) * c.y
 	for i in KNOTS + 1:
 		var u := float(i) / KNOTS
-		knots.append(Vector2.from_angle(c.x + span * u) * reach * (0.88 + 0.08 * sin(u * 2.6) + 0.032 * WAVE[i]))
+		knots.append(Vector2.from_angle(c.x + span * u) * reach * (0.88 + 0.08 * sin(u * 2.6) + 0.022 * WAVE[i]))
 	var twigs := []
 	var spots := []
 	for i in range(1, KNOTS):
@@ -74,8 +74,8 @@ func _clump(c: Vector3, late: float) -> Dictionary:
 	spots.append(knots[2])
 	var flowers := []
 	for j in mini(3 + cards, ORDER.size()):
-		flowers.append([spots[ORDER[j]], (128.0 if j % 3 == 0 else 104.0) * pow(c.z, 0.4) * VfxRng.range_f(0.8, 1.1), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.75, 1.0), 0.03 * j])
-	return {"knots": knots, "twigs": twigs, "thick": (30.0 + 2.0 * cards) * pow(c.z, 0.7), "late": late, "flowers": flowers}
+		flowers.append([spots[ORDER[j]], (108.0 if j % 3 == 0 else 90.0) * pow(c.z, 0.4) * VfxRng.range_f(0.8, 1.1), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.75, 1.0), 0.03 * j])
+	return {"knots": knots, "twigs": twigs, "thick": (46.0 + 3.0 * cards) * pow(c.z, 0.7), "late": late, "flowers": flowers, "size": c.z}
 
 
 ## 꽃잎 바람의 앞이 간 거리 (누르고 t초). 안에서 빨리 나가 끝에서 느려진다.
@@ -144,11 +144,11 @@ func _paint_bark() -> void:
 		var knots: PackedVector2Array = c["knots"]
 		var thick: float = c["thick"]
 		SaPlumBrush.branch(b, knots, thick, a, _dry() * 0.7, k)
-		b.ribbon(PackedVector2Array([knots[0].lerp(knots[1], 0.1), knots[0] + (knots[0] - knots[1]) * 0.7]), thick, Color(SaPlumBrush.BARK, a))  # 뾰족하게 빠지는 밑동
+		SaPlumBrush.branch(b, PackedVector2Array([knots[0].lerp(knots[1], 0.25), knots[0], knots[0].rotated(-0.16 * float(c["size"])) * 1.03, knots[0].rotated(-0.32 * float(c["size"])) * 1.06]), thick, a, _dry() * 0.7, minf(k * 3.0, 1.0))  # 고리를 따라 빠지는 밑동
 		var twigs: Array = c["twigs"]
 		for i in twigs.size():
-			SaPlumBrush.twig(b, twigs[i][0], twigs[i][1], thick * 0.5, a, _dry() * 0.7, clampf((k - float(i + 1) / KNOTS) * 3.0, 0.0, 1.0))
-	b.flush(_bark, SaBrushBatch.LINE)
+			SaPlumBrush.twig(b, twigs[i][0], twigs[i][1], 1.0 if i % 2 == 0 else -1.0, thick * 0.55, a, _dry() * 0.7, clampf((k - float(i + 1) / KNOTS) * 3.0, 0.0, 1.0))
+	b.flush(_bark, SaBrushBatch.STREAK)
 
 
 ## 꽃과 바람에 날리는 꽃잎 (한 묶음).

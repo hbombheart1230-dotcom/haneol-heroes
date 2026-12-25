@@ -74,6 +74,10 @@ func _paint() -> void:
 	else:
 		_paint_arms(b)
 	b.flush(_low, SaBrushBatch.STROKE)
+	if half > 0.0:  # 다 조인 순간 발밑에서 먹이 한 번 크게 튄다
+		var ink := SaBrushBatch.new()
+		ink.splat(Vector2(0.0, half * 0.3), Vector2(3.1, 2.2) * half, _spin, _t - CanvasForms.BEATS[-1], SaBrushBatch.INK)
+		ink.flush(_low, SaBrushBatch.SPLAT)
 
 
 ## 풀리는 가닥: 뾰족한 끝이 앞장서 바깥으로 돌아 나가고, 다 나가면 꼬리부터 마른다.

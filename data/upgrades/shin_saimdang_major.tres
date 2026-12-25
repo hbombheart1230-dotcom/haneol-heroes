@@ -314,7 +314,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"clamp_ratio"
 op = 0
-value = 1.2
+value = 1.15
 
 [sub_resource type="Resource" id="Up_canvas_clamp"]
 script = ExtResource("2_up")
