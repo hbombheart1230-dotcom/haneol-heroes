@@ -38,7 +38,7 @@ func test_only_the_strongest_is_hit_once() -> void:
 func test_rank_order() -> void:
 	_build(GW)
 	var soldier := _foe(Vector2.ZERO, SOLDIER)
-	var elite := _foe(Vector2.ZERO, HEAVY)
+	var elite := _foe(Vector2.ZERO, preload("res://data/enemies/elite_warrior.tres"))
 	var boss := _foe(Vector2.ZERO, BOSS)
 	assert_object(StrongestFoe.of([soldier, boss, elite] as Array[Enemy])).is_same(boss)
 	assert_object(StrongestFoe.of([soldier, elite] as Array[Enemy])).is_same(elite)
@@ -77,7 +77,7 @@ func test_shape() -> void:
 		assert_vector(p[p.size() - 1]).is_equal_approx(Vector2.ZERO, Vector2(0.1, 0.1))
 		assert_float(p[0].length()).is_greater(180.0 * 0.4)
 	var box := RisingRockFx.mesh(130.0).get_aabb()
-	assert_float(-box.position.y).is_between(125.0, 140.0)
-	assert_float(box.size.x).is_less(190.0)
+	assert_float(-box.position.y).is_between(129.0, 131.0)
+	assert_float(box.size.x).is_less(220.0)
 	assert_float(RisingRockFx.risen(0.0)).is_equal(0.0)
 	assert_float(RisingRockFx.risen(1.0)).is_equal_approx(1.0, 0.001)

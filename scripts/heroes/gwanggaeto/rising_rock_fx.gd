@@ -11,18 +11,16 @@ const SINK := 0.3    ## 다시 가라앉는 시간
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 30.0
-const TALL := 1.3    ## 바위 높이 = 적 키의 이 배
-const STOUT := 0.62  ## 바위 반 너비 = 적 키의 이 배
-
-## 바위 조각: 윤곽 (x 반 너비 몫, y 높이 몫)과 가르는 등줄기. 왼쪽 면이 빛을 받는다. 첫째가 큰 바위, 뒤 둘은 곁에 비스듬히.
-const SHARDS := [
-	{"left": [Vector2(-0.52, 0.0), Vector2(-0.6, 0.3), Vector2(-0.36, 0.62), Vector2(-0.3, 0.86)], "tip": Vector2(0.06, 1.0),
-		"right": [Vector2(0.34, 0.74), Vector2(0.44, 0.42), Vector2(0.62, 0.22), Vector2(0.55, 0.0)], "ridge": [Vector2(-0.02, 0.6), Vector2(0.14, 0.28), Vector2(0.04, 0.0)], "late": 0.0},
-	{"left": [Vector2(-0.98, 0.0), Vector2(-1.12, 0.26)], "tip": Vector2(-1.02, 0.56),
-		"right": [Vector2(-0.7, 0.34), Vector2(-0.44, 0.0)], "ridge": [Vector2(-0.88, 0.26), Vector2(-0.74, 0.0)], "late": 0.35},
-	{"left": [Vector2(0.4, 0.0), Vector2(0.6, 0.3)], "tip": Vector2(0.94, 0.46),
-		"right": [Vector2(1.06, 0.2), Vector2(1.0, 0.0)], "ridge": [Vector2(0.84, 0.22), Vector2(0.72, 0.0)], "late": 0.5},
-]
+const TALL := 1.35   ## 바위 높이 = 적 키의 이 배
+const ROCK := preload("res://assets/props/manchuria/rock_sharp.png")  ## 만주 무대의 뾰족한 바위 그림 (풀은 도려 쓴다)
+## 그림에서 바위만 도린 윤곽 (그림 px)과 땅 높이·가운데·옆으로 줄이는 몫 (더 곧추선 모습).
+const CUT := [Vector2(40, 114), Vector2(56, 96), Vector2(70, 66), Vector2(82, 44), Vector2(98, 26), Vector2(114, 9), Vector2(137, 0), Vector2(143, 10), Vector2(147, 26),
+	Vector2(148, 42), Vector2(163, 34), Vector2(171, 52), Vector2(173, 68), Vector2(152, 66), Vector2(137, 70), Vector2(122, 86), Vector2(104, 96), Vector2(86, 106), Vector2(70, 114)]
+const FOOT := 96.0
+const MID := 116.0
+const LEAN := 0.86
+## 바위 셋 [옆 자리 (높이의 몫, 음수 = 왼쪽), 크기, 뒤집기, 늦게 솟는 몫]: 뒤의 둘이 먼저 그려지고 큰 바위가 그 앞.
+const SHARDS := [[0.42, 0.56, -1.0, 0.4], [-0.44, 0.42, 1.0, 0.55], [0.0, 1.0, 1.0, 0.0]]
 
 var foe: Enemy
 var gather := 0.35  ## 금이 다 모여드는 시간
@@ -32,7 +30,7 @@ var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = �
 var _t := 0.0
 var _storm: GwStorm
 var _stopped := false
-var _rock: Node2D
+var _rock: MeshInstance2D
 var _mat: ShaderMaterial
 
 
@@ -47,9 +45,6 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	fx.tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), 60.0, 210.0) * TALL
 	var at := p_foe.global_position
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
-	var f := Feedback.instance
-	fx.z_as_relative = false
-	fx.z_index = f.feel.skill_art_z if f and f.feel else 0
 	fx._storm = GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 	ctx.add_to_world(fx, at)
 	return fx
@@ -135,7 +130,8 @@ func _burst() -> void:
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	_mat.set_shader_parameter("tall", tall)
 	_rock = MeshInstance2D.new()
-	(_rock as MeshInstance2D).mesh = mesh(tall)
+	_rock.mesh = mesh(tall)
+	_rock.texture = ROCK
 	_rock.material = _mat
 	_rock.position = Vector2(0, -6)  # 발보다 조금 뒤
 	add_child(_rock)
@@ -174,74 +170,30 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> vo
 			break
 
 
-## 바위 그물: 조각마다 먹 테 → 빛 면 → 그늘 면. COLOR.r = 밝기 (0 = 먹 테), g = 늦게 솟는 몫. UV = 땅에서 잰 px.
+## 바위 그물: 도린 그림 셋을 한 그물로 (그리기 하나). COLOR.r = 늦게 솟는 몫, UV = 그림 자리.
 static func mesh(h: float) -> ArrayMesh:
-	var w := h * STOUT / TALL
-	var pts := PackedVector2Array()
+	var cut := PackedVector2Array(CUT)
+	var tris := Geometry2D.triangulate_polygon(cut)
+	var pts := PackedVector3Array()
+	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
-	for n in [1, 2, 0]:  # 곁 조각이 먼저, 큰 바위가 그 앞
-		var sh: Dictionary = SHARDS[n]
-		var late: float = sh["late"]
-		var left := PackedVector2Array(sh["left"])
-		var right := PackedVector2Array(sh["right"])
-		var tip: Vector2 = sh["tip"]
-		var ridge := PackedVector2Array([tip])
-		ridge.append_array(PackedVector2Array(sh["ridge"]))
-		var rim := left.duplicate()
-		rim.append(tip)
-		rim.append_array(right)
-		var mid := Vector2.ZERO
-		for p in rim:
-			mid += p / rim.size()
-		for i in rim.size() - 1:  # 먹 테: 윤곽을 바깥으로 3.5px 민 부채
-			var a := _px(rim[i], w, h)
-			var b := _px(rim[i + 1], w, h)
-			var c := _px(mid, w, h)
-			_tri(pts, cols, c, a + (a - c).normalized() * 3.5, b + (b - c).normalized() * 3.5, 0.0, late)
-		left.append(tip)
-		var lit := [0.62, 0.8, 0.95, 0.86]
-		for i in left.size() - 1:
-			_face(pts, cols, left[i], left[i + 1], ridge, w, h, lit[i % lit.size()], late)
-		var dark := [0.46, 0.34, 0.42, 0.28]
-		right.insert(0, tip)
-		for i in right.size() - 1:
-			_face(pts, cols, right[i], right[i + 1], ridge, w, h, dark[i % dark.size()], late)
+	var idx := PackedInt32Array()
+	var size := ROCK.get_size()
+	for sh: Array in SHARDS:
+		var from := pts.size()
+		var k: float = h / FOOT * float(sh[1])
+		for p in cut:
+			pts.append(Vector3(h * float(sh[0]) + (p.x - MID) * k * LEAN * float(sh[2]), (p.y - FOOT) * k, 0.0))
+			uvs.append(p / size)
+			cols.append(Color(float(sh[3]), 0.0, 0.0, 1.0))
+		for t in tris:
+			idx.append(from + t)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
-	var v := PackedVector3Array()
-	for p in pts:
-		v.append(Vector3(p.x, p.y, 0.0))
-	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_VERTEX] = pts
+	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_TEX_UV] = pts
+	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
-
-
-static func _px(p: Vector2, w: float, h: float) -> Vector2:
-	return Vector2(p.x * w, -p.y * h)
-
-
-## 윤곽 한 마디(a→b)에서 등줄기까지의 면: 사각 하나 (삼각형 둘).
-static func _face(pts: PackedVector2Array, cols: PackedColorArray, a: Vector2, b: Vector2, ridge: PackedVector2Array, w: float, h: float, shade: float, late: float) -> void:
-	var ra := _px(_on(ridge, a.y), w, h)
-	var rb := _px(_on(ridge, b.y), w, h)
-	var pa := _px(a, w, h)
-	var pb := _px(b, w, h)
-	_tri(pts, cols, pa, pb, ra, shade, late)
-	_tri(pts, cols, pb, rb, ra, shade * 0.92, late)
-
-
-## 등줄기에서 높이 y인 자리 (ridge는 위 → 아래).
-static func _on(ridge: PackedVector2Array, y: float) -> Vector2:
-	for i in ridge.size() - 1:
-		if y <= ridge[i].y and y >= ridge[i + 1].y:
-			return ridge[i].lerp(ridge[i + 1], inverse_lerp(ridge[i].y, ridge[i + 1].y, y))
-	return ridge[ridge.size() - 1]
-
-
-static func _tri(pts: PackedVector2Array, cols: PackedColorArray, a: Vector2, b: Vector2, c: Vector2, shade: float, late: float) -> void:
-	for p: Vector2 in [a, b, c]:
-		pts.append(p)
-		cols.append(Color(shade, late, 0.0, 1.0))
