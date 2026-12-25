@@ -245,7 +245,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"rain_ratio"
 op = 0
-value = 0.7
+value = 0.82
 
 [sub_resource type="Resource" id="Up_meteor_rain"]
 script = ExtResource("2_up")
