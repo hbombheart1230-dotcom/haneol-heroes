@@ -1,0 +1,56 @@
+class_name FocusWatch
+extends Node
+## 알림창을 내리거나, 화면을 나눠 옆 앱을 만지면 싸움을 멈춘다 (안드로이드, 출시 검토 12-25).
+## 엔진은 이때 아무 신호도 주지 않는다: 4.7.2 안드로이드 라이브러리에 onWindowFocusChanged가 없고, APPLICATION_FOCUS_OUT은
+## 앱이 뒤로 갈 때(onPause)만 PAUSED와 함께 온다. 그래서 창 초점(Activity.hasWindowFocus)을 CHECK_MS마다 직접 본다 (EarphoneWatch와 같은 방식).
+## 초점을 잃는 순간 한 번만 멈춘다: 폴드에서 화면을 나눠도 이쪽을 만지는 동안은 그대로 논다.
+
+const CHECK_MS := 200
+## 이만큼 이어서 없어야 잃은 것으로 친다 (접고 펴기처럼 잠깐 비는 것은 넘긴다).
+const LOST_CHECKS := 2
+
+var main: Node
+var _activity: Variant = null
+var _next := 0
+var _had := false
+var _missing := 0
+
+
+## 안드로이드에서만 붙는다 (그 밖엔 null).
+static func attach(host: Node) -> FocusWatch:
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
+		return null
+	var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+	if activity == null:
+		return null
+	var w := FocusWatch.new()
+	w.name = "FocusWatch"
+	w.main = host
+	w._activity = activity
+	w.process_mode = Node.PROCESS_MODE_ALWAYS
+	host.add_child(w)
+	return w
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _next:
+		return
+	_next = now + CHECK_MS
+	on_focus(bool(_activity.hasWindowFocus()))
+
+
+## 지금 창에 초점이 있나를 봤다 (시험에서 바로 부른다).
+func on_focus(has: bool) -> void:
+	if has:
+		_had = true
+		_missing = 0
+		return
+	if not _had:
+		return
+	_missing += 1
+	if _missing < LOST_CHECKS:
+		return
+	_had = false
+	if main and main.flow:
+		main.flow.app_paused()  # 싸우는 중이면 설정을 열어 멈춘다 (전화·홈과 같은 길)

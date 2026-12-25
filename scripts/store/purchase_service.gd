@@ -103,11 +103,12 @@ func start() -> void:
 
 
 ## 연결이 끊겼거나 실패했으면 다시 연결한다 (구매 창을 열 때, 사기·복원을 누를 때).
-func reconnect() -> void:
+## keep = 저절로 다시 잇는 것: 앞 실패의 까닭을 답이 올 때까지 남긴다.
+func reconnect(keep: bool = false) -> void:
 	if backend == null:
 		start()
 	elif status == Status.UNAVAILABLE:
-		_become(Status.CONNECTING, "")
+		_become(Status.CONNECTING, message if keep else "")
 		backend.start(FullUnlock.rules().product_id)
 
 
@@ -120,6 +121,8 @@ func buy() -> void:
 	if status == Status.UNAVAILABLE:
 		reconnect()
 		return
+	if status == Status.CONNECTING and message != "":  # 까닭을 남긴 채 저절로 다시 잇던 중: 눌렸음을 보인다
+		_become(status, "")
 	if status != Status.READY or backend == null:
 		return
 	if FullUnlock.owned():  # 이미 가짐: 다시 사지 않는다 (조회로 맞춘다)
@@ -222,6 +225,7 @@ func _hook() -> void:
 	backend.bought.connect(_on_bought)
 	backend.buy_failed.connect(_on_buy_failed)
 	backend.query_failed.connect(_on_query_failed)
+	ConnectWatch.attach(self)
 
 
 func _on_connected(price: String) -> void:
@@ -244,6 +248,11 @@ func _on_details_failed(reason: String) -> void:
 	_schedule_retry()
 
 
+## 연결·상품 조회에 답이 없다 (ConnectWatch): 닿지 못한 것으로 두고 다시 잇는다. 구매 복원에는 손대지 않는다.
+func connect_timed_out() -> void:
+	_on_details_failed(UNREACHED)
+
+
 func _schedule_retry() -> void:
 	if not is_inside_tree():
 		return
@@ -264,7 +273,7 @@ static func retry_delay(n: int) -> float:
 
 func _on_retry() -> void:
 	if status == Status.UNAVAILABLE:
-		reconnect()
+		reconnect(true)
 
 
 ## 앱이 앞으로 돌아옴: 그사이 끝난 보류 결제·환불·확인 안 된 구매를 맞춘다.
@@ -279,7 +288,7 @@ func on_resumed() -> void:
 	if _save_failed:
 		_write()
 	if status == Status.UNAVAILABLE:
-		reconnect()
+		reconnect(true)
 	else:  # 사는 중이어도 조회: 구매 창이 답 없이 닫혔으면 조회 답이 사기 단추를 다시 살린다 (_on_ownership)
 		backend.restore()
 
