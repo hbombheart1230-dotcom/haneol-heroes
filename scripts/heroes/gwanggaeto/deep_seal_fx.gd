@@ -159,6 +159,9 @@ func _uv() -> float:
 func _line(uv: float) -> void:
 	if not foe.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 가린다
 		PilsalIceSink._water_line(foe, uv)
+		var m := foe.sprite.material as ShaderMaterial if is_instance_valid(foe.sprite) else null
+		if m:
+			m.set_shader_parameter(&"soil_cut", held() if uv < 1.5 else 0.0)
 
 
 func _draw() -> void:

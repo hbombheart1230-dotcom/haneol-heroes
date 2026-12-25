@@ -77,6 +77,9 @@ uniform vec4 glow_color : source_color = vec4(0.0);
 uniform float glow_from = 0.45;
 // 얼음에 빠짐 (PilsalIceSink, 모용희 기꺾 12-23): 이 높이(UV.y) 아래는 물속이라 안 그린다. 1보다 크면 없음.
 uniform float water_uv = 2.0;
+// 땅에 박힘 (DeepSealFx): 1이면 잘리는 선이 곧은 물 높이가 아니라 고르지 않은 흙 가장자리이고, 끝으로 갈수록 구덩이 어둠에 잠긴다. 0 = 물 그대로.
+uniform float soil_cut = 0.0;
+uniform vec4 soil_dark : source_color = vec4(0.045, 0.027, 0.017, 1.0);
 #include "res://shaders/enemy_tone.gdshaderinc"
 
 // 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
@@ -197,5 +200,13 @@ void fragment() {
 	float edge_ink = (ink_px > 0.0 ? 0.0 : strike_on) * clamp(far * 1.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * 0.85;
 	rim = vec4(mix(rim.rgb, vec3(0.1, 0.06, 0.03), edge_ink / max(max(rim.a, edge_ink), 1e-4)), max(rim.a, edge_ink));
 	COLOR = mix(rim, rcol, ra);
-	COLOR.a = max(rcol.a, rim.a) * step(UV.y + (vnoise(cell * 0.12) - 0.5) * 0.02, water_uv);
+	float whole = max(rcol.a, rim.a);
+	if (soil_cut > 0.0) {
+		float lump = (vnoise(vec2(cell.x * 0.055, 3.7)) - 0.3) * 0.085 + (vnoise(vec2(cell.x * 0.21, 9.1)) - 0.5) * 0.022;
+		float up = water_uv - UV.y - lump * soil_cut;
+		COLOR.rgb = mix(COLOR.rgb, soil_dark.rgb, (1.0 - smoothstep(0.004, 0.085, up)) * soil_cut);  // 박힌 만큼씩
+		COLOR.a = whole * smoothstep(0.0, 0.012, up);
+	} else {
+		COLOR.a = whole * step(UV.y + (vnoise(cell * 0.12) - 0.5) * 0.02, water_uv);
+	}
 }
