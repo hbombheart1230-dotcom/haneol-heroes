@@ -249,7 +249,7 @@ func _draw() -> void:
 				_stain(p, c * 0.62, Color(data.dry_color, 0.16), 0.6)
 				if grid.burning > 0 and grid.smoking(i):
 					next.append(i)
-					_art.ground(FireArt.Kind.CATCH, grid.at[i], c, burnt, 15, i * 0.37)
+					_art.ground(FireArt.Kind.CATCH, grid.at[i], c, burnt, grid.open_sides(i), i * 0.37)
 				_draw_dry(p, c, i, burnt)
 			FireGrid.State.BURNING:
 				hot.append(i)

@@ -146,13 +146,14 @@ func smoke_part(i: int) -> float:
 	return most
 
 
-## 칸 i의 네 이웃 가운데 같은 땅이 아닌 쪽 (FireArt.LEFT·RIGHT·UP·DOWN의 합): 불은 불끼리, 재는 불·재와 이어진다.
+## 칸 i의 네 이웃 가운데 같은 땅이 아닌 쪽 (FireArt.LEFT·RIGHT·UP·DOWN의 합): 불은 불끼리, 재는 불·재와, 곧 붙을 칸은 불·곧 붙을 칸과 이어진다.
 func open_sides(i: int) -> int:
 	var out := 0
 	var k := _key(at[i])
 	for s: Array in [[Vector2i(-1, 0), 1], [Vector2i(1, 0), 2], [Vector2i(0, -1), 4], [Vector2i(0, 1), 8]]:
 		var j: int = _index.get(k + (s[0] as Vector2i), -1)
-		if j < 0 or state[j] == State.DRY or (state[i] == State.BURNING and state[j] != State.BURNING):
+		var joined := j >= 0 and (state[j] == State.BURNING or (state[i] == State.ASH and state[j] == State.ASH) or (state[i] == State.DRY and smoke_part(j) >= 0.0))
+		if not joined:
 			out += int(s[1])
 	return out
 
