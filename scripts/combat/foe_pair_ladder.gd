@@ -7,6 +7,7 @@ extends RefCounted
 ## 예고는 늘 하나씩. 다시 겨눈 것·세 번째는 난이도의 숨은 예고를 안 쓰고 바닥 예고를 처음부터 끝까지 보인다. 수치는 FoePairMoveData·FoePairData.
 
 const LANE := &"foe_pair_lane"  # 줄에 선 졸병
+const CUT := &"foe_pair_cut"  # 예고가 뜬 뒤 깨진 수 (첫 전장의 한 번을 보인 것으로 셈)
 
 
 static func level(p: FoePairs) -> int:
@@ -21,9 +22,14 @@ static func has_third(p: FoePairs) -> bool:
 	return p.move != null and p.move.third != null and level(p) >= p.move.third_from
 
 
-## 첫 전장의 보통: 이 판의 몫을 다 보였나 (끝났거나 깨진 것만 센다).
+## 첫 전장의 보통인가 (적장 사냥은 전장을 빌려 쓸 뿐이라 아님).
+static func gentle(p: FoePairs) -> bool:
+	return p.calm and not FoeHunt.on()
+
+
+## 첫 전장의 보통: 이 판의 몫을 다 보였나 (끝났거나, 예고가 뜬 뒤 깨진 것만 센다).
 static func spent(p: FoePairs) -> bool:
-	return p.calm and p.done + p.broken >= p.data.calm_times
+	return gentle(p) and p.done + int(p.get_meta(CUT, 0)) >= p.data.calm_times
 
 
 ## 박자 사이 (Step.TURN): beat 2 = 뒤에 치는 쪽이 내린 자리를 본다, 3 = 먼저 친 쪽이 다가선다.
@@ -36,14 +42,12 @@ static func turn(p: FoePairs, beat: int) -> void:
 static func tick(p: FoePairs, hero: Node2D) -> void:
 	FoePairMoves._hold(p)
 	if p.step == FoePairs.Step.THIRD:
-		if p.struck(p.herder):
+		if p.struck(p.herder) or p.herder.attack.state == EnemyAttack.State.READY:  # 떨어졌거나 끊겼다: 어느 쪽이든 때릴 틈 (끊은 것이 손해가 되지 않게)
 			p.restore_first()
 			var open := p.move.third_open
 			p.finish()
 			for e: Enemy in [p.herder, p.waiter]:  # 세 박자 뒤는 때릴 틈: 제 공격이 네 번째 박자처럼 이어지지 않게 (촬영 12-25)
 				e.attack.hold(open)
-		elif p.herder.attack.state == EnemyAttack.State.READY:
-			p.delay()
 		return
 	var body := hero as Player
 	var ready: bool = p.left <= 0.0 and not (body and body.is_dashing()) and FoePairMoves.quiet(p)
@@ -62,9 +66,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 		FoePairMoves.clear(p.herder)
 		if p.start_first(p.sized(m.third, p.herder), hero):
 			p.step = FoePairs.Step.THIRD
-			tell_whole(p.herder)
-		else:
-			p.finish()
+			tell_whole(p.herder)  # 못 냈으면 (안내 띠 등) third_max까지 다시 해 본다
 	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
 		p.finish()
 
@@ -143,13 +145,16 @@ static func release(p: FoePairs) -> void:
 			c.remove_meta(FoePairMoves.GOAL)
 
 
-## 깨졌다: who가 머뭇거린다. 지옥에서는 남은 둘 다, 더 오래 (깨는 보람도 난이도만큼).
+## 깨졌다: who가 머뭇거린다. 지옥에서 협공 중에 깨면 남은 둘 다, 더 오래 (깨는 보람도 난이도만큼).
 static func daze(p: FoePairs, who: Enemy) -> void:
 	var d := p.data
 	var lv := level(p) if FoePairs._alive(p.herder) else (maxi(who.difficulty_mode, 0) if FoePairs._alive(who) else 0)
-	var secs := d.hesitate if lv < d.daze_both_from else d.daze_long
+	var paid := lv >= d.daze_both_from and p.step != FoePairs.Step.REST  # 쉬는 동안 하나를 쓰러뜨린 것은 예전 그대로
+	var secs := d.daze_long if paid else d.hesitate
+	if not p.step in [FoePairs.Step.REST, FoePairs.Step.CALL, FoePairs.Step.PLACE]:
+		p.set_meta(CUT, int(p.get_meta(CUT, 0)) + 1)
 	p.dazed = [who]
-	if lv >= d.daze_both_from:
+	if paid:
 		p.dazed = [p.herder, p.waiter]
 	for one in p.dazed:
 		if FoePairs._alive(one):

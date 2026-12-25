@@ -68,6 +68,7 @@ func _play(duo: Array, mode: int, dodges: int, grunts: int = 0) -> Array:
 	var hits := 0
 	var both := false
 	var clear := true
+	var lined := false
 	var hidden := false
 	var serial := {}
 	var strikes := {}
@@ -105,6 +106,7 @@ func _play(duo: Array, mode: int, dodges: int, grunts: int = 0) -> Array:
 				hits += int(mine and e.attack.contains(player.global_position))  # 무적·체력과 상관없이 친 순간 그 안에 있었나
 		both = both or tells > 1
 		if pairs.step == FoePairs.Step.AMBUSH and pairs.open_side != Vector2.ZERO:
+			lined = true
 			for c in sp.get_children():
 				var o := c as Enemy
 				if o and o != a and o != b:
@@ -113,7 +115,7 @@ func _play(duo: Array, mode: int, dodges: int, grunts: int = 0) -> Array:
 		if pairs.done > 0 or pairs.delayed > 0:
 			break
 	assert_int(pairs.done).override_failure_message("%s 난이도 %d: 협공이 끝난다 (미룸 %d, 차례 %s)" % [str(duo), mode, pairs.delayed, FoePairs.Step.keys()[pairs.step]]).is_equal(1)
-	return [kinds.size(), hits, kinds, both, clear, hidden]
+	return [kinds.size(), hits, kinds, both, clear, hidden, lined]
 
 
 ## 예고 가장자리에서 한 걸음 더 (몸 반지름만큼) 나갈 때까지 걷는다.
@@ -174,6 +176,7 @@ func test_the_grunt_lane_shuts_one_side_and_leaves_the_other_open() -> void:
 	_play(DUOS[0], 1, 9, 8)
 	assert_vector(pairs.open_side).is_equal(Vector2.ZERO)
 	var r := _play(DUOS[0], 2, 9, 8)
+	assert_bool(r[6]).override_failure_message("협공 중에 줄이 섰다").is_true()
 	assert_bool(r[4]).override_failure_message("비운 쪽에 졸병이 없다").is_true()
 	var n := 0
 	for c in sp.get_children():
@@ -244,6 +247,7 @@ func test_breaking_pays_more_in_hell() -> void:
 		var guard := _foe("jurchen_elite", Vector2(0, -200), mode)
 		var bow := _foe("jurchen_bow_captain", Vector2(0, -380), mode)
 		pairs.pair(guard, bow)
+		pairs.step = FoePairs.Step.AMBUSH
 		pairs.break_by_hero()
 		assert_float(guard.attack.hold_left + bow.attack.hold_left).override_failure_message("난이도 %d" % mode) \
 			.is_equal_approx(pairs.data.hesitate if mode == 0 else pairs.data.daze_long * 2.0, 0.25)
@@ -251,6 +255,29 @@ func test_breaking_pays_more_in_hell() -> void:
 		for i in 120:
 			pairs.tick(DT)
 		assert_bool(guard.has_meta(BossPilsalAnswer.STAND) or bow.has_meta(BossPilsalAnswer.STAND)).is_false()
+
+
+## 협공 중이 아닐 때 하나를 쓰러뜨린 것은 지옥에서도 예전만큼만 머뭇거린다.
+func test_a_kill_between_combos_is_not_a_break() -> void:
+	var a := _foe("waegun_captain", Vector2(0, -200), 2)
+	var b := _foe("silla_spear", Vector2(200, -200), 2)
+	pairs.pair(a, b)
+	a.health.current = 0
+	pairs.tick(DT)
+	assert_float(b.attack.hold_left).is_between(pairs.data.hesitate - 0.1, pairs.data.hesitate + 0.1)
+
+
+## 셋째가 끊겨도 (받아치기 등) 때릴 틈은 그대로이고 협공은 끝난 것으로 센다.
+func test_cutting_the_third_still_opens_them() -> void:
+	var a := _foe("waegun_captain", Vector2(0, -300), 2)
+	var b := _foe("silla_spear", Vector2(260, -180), 2)
+	pairs.pair(a, b)
+	_until(FoePairs.Step.THIRD, a, b)
+	pairs.herder.attack.cancel()
+	pairs.tick(DT)
+	assert_int(pairs.done).is_equal(1)
+	assert_float(pairs.herder.attack.hold_left).is_greater(pairs.data.moves[PINCER].third_open - 0.1)
+	assert_bool(pairs.herder.attack.data.has_meta(FoePairs.MINE)).is_false()
 
 
 ## 첫 전장의 보통: 한 판에 한 번, 가장 쉬운 앞뒤 가위로.
@@ -264,9 +291,17 @@ func test_the_first_stage_on_normal_sees_the_easy_one_once() -> void:
 		assert_int(FoePairMoves.pick(pairs)[2]).is_equal(PINCER)
 	pairs.done = 1
 	assert_bool(pairs.open()).is_false()
+	FoeHunt._active = true
+	assert_bool(FoePairLadder.spent(pairs)).override_failure_message("적장 사냥은 전장만 빌린다").is_false()
+	FoeHunt._active = false
 	pairs.done = 0
 	pairs.broken = 1
-	assert_bool(pairs.open()).is_false()
+	assert_bool(pairs.open()).override_failure_message("예고도 못 보고 깨진 것은 보인 것이 아니다").is_true()
+	var a := pairs.herder
+	var b := pairs.waiter
+	for i in 60 * 40:  # 같은 짝이 살아 있어도 한 번뿐
+		_step(a, b)
+	assert_int(pairs.done).is_equal(1)
 	pairs.calm = false
 	assert_bool(pairs.open()).is_true()
 

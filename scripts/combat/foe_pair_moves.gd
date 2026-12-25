@@ -19,7 +19,7 @@ static func pick(p: FoePairs) -> Array:
 	var fresh := wave != p.pick_wave
 	p.pick_wave = wave
 	var best: Array = []
-	if p.calm and p.only < 0:  # 첫 전장의 보통: 가장 쉬운 것 (맞는 첫 종류, 없으면 몰이)
+	if FoePairLadder.gentle(p) and p.only < 0:  # 첫 전장의 보통: 가장 쉬운 것 (맞는 첫 종류, 없으면 몰이)
 		for k: int in p.data.calm_kinds:
 			var easy := _option(p, k)
 			if not easy.is_empty():
