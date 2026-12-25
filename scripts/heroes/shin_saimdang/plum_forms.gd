@@ -2,16 +2,17 @@ class_name PlumForms
 extends RefCounted
 ## 매화 변형 (32): 완성의 튀는 꽃잎(PetalHop) 대신, 매화가 다 닿은 뒤
 ## 튀는 꽃잎 (branch_ratio): 맞은 적에게서 매화 가지가 뻗어 옆 적에게 꽃을 피우고, 그 꽃잎이 또 다음 적으로 건너뛴다. 적마다 한 번.
-## 꽃비 (rain_ratio): 가장 센 적 위로 꽃잎이 모여들어 비처럼 쏟아지며 거듭 친다. 비킨 적은 안 맞는다.
+## 꽃비 (rain_ratio): 가장 센 적 머리 위로 꽃잎이 모여들어 한 덩이로 돌다가 기둥 하나로 쏟아져 크게 친다. 비킨 적은 안 맞는다.
 
 const CHAINS := 5
 const HOPS := 5
 const HOP := 0.13          ## 한 번 건너는 초
 const LEAP := 190.0        ## 한 번에 건너는 끝 px
 const TO_BOSS := 0.3
-const RAIN: Array[float] = [0.34, 0.54, 0.72, 0.88, 1.02, 1.3]  ## 꽃비가 치는 때 (모이기 시작하고부터)
-const RAIN_SHARE: Array[float] = [0.12, 0.12, 0.13, 0.14, 0.14, 0.35]
-const ROOM := 60.0         ## 비가 쏟아지는 폭: 적 몸에서 이만큼 더 (맞는 곳과 같다)
+const RAIN: Array[float] = [0.18, 0.35, 0.55]  ## 꽃비: 모이며 두 번 스치고, 기둥으로 쏟아져 크게 한 번 (모이기 시작하고부터)
+const RAIN_SHARE: Array[float] = [0.15, 0.15, 0.7]
+const POUR := 0.35         ## 쏟아지기 시작하는 때
+const ROOM := 40.0         ## 맞는 폭: 적 몸에서 이만큼 더
 const BESIDE := 0.15
 
 
@@ -82,3 +83,4 @@ static func _rain(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> vo
 	SaPlumFormFx.rain(ctx, spot, center)
 	for i in RAIN.size():
 		spot.strike(ctx, RAIN[i], maxi(roundi(s.damage * s.rain_ratio * RAIN_SHARE[i]), 1), BESIDE, i == RAIN.size() - 1)
+	TickDelay.after(ctx.player.get_parent(), RAIN[-1], func() -> void: ctx.shake(0.25))

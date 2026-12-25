@@ -58,7 +58,7 @@ func _run() -> void:
 				n.queue_free()
 		for i in 20:
 			await process_frame
-		var mid := spot + Vector2(0, -170)
+		var mid := spot + (Vector2(190, -40) if mode == "chase" else Vector2(0, -170))  # 움직이는 대장은 영웅 옆에 (낱장 위로 잘리지 않게)
 		var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), mid)
 		var foes: Array[Enemy] = [boss]
 		for i in crowd:

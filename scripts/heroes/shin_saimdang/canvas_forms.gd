@@ -26,7 +26,7 @@ static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) 
 		return
 	var host := ctx.player.get_parent()
 	if s.clamp_ratio > 0.0:
-		TickDelay.after(host, s.delay + s.curl_secs * 0.5, func() -> void: _clamp(s, ctx, center, r))
+		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r))
 	else:
 		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, FoeSpot.SEEK)))
 

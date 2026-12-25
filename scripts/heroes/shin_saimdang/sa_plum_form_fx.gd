@@ -1,23 +1,24 @@
 class_name SaPlumFormFx
 extends Node2D
 ## 매화 변형 그림 (32). 있는 붓 획(가지)과 꽃잎 한 장으로 그때그때 그려 낸다.
-## 튐(leap): 가지가 적에서 적으로 그어지고, 닿은 적 뒤에서 다섯 꽃잎이 벌어진다. 꽃잎은 다음 적으로 떠난다. 모두 적 아래 층.
-## 꽃비(rain): 둘레의 꽃잎이 가장 센 적 위로 모여 비스듬히 쏟아지고, 발치에 쌓인 꽃잎이 마지막에 회오리로 솟는다. 몸 앞으로 지나는 꽃잎은 아래 층, 옆으로 지나는 것만 위층.
+## 튐(leap): 마디마다 꺾인 먹 가지가 적에서 적으로 그어지고, 닿은 적 뒤에서 다섯 꽃잎이 벌어진다. 모두 적 아래 층.
+## 꽃비(rain): 흩어진 꽃잎이 가장 센 적 머리 위로 빨려 올라가 한 덩이로 돌고, 기둥 하나로 쏟아져 바닥을 따라 사방으로 튄다. 몸 앞을 지나는 것은 쏟아지는 0.1초뿐.
 
 const PETAL := preload("res://assets/vfx/plum_petal.png")
 const PINK := Color(1.9, 1.45, 1.65)
 const PALE := Color(2.3, 2.0, 2.1)
-const BARK := Color(0.33, 0.14, 0.3)
+const BARK := Color(0.17, 0.08, 0.2)
 const FLOWER := 160.0
 const DRY := 0.45
-const FALL := 0.34         ## 꽃잎 하나가 떨어지는 초
-const TALL := 330.0
-const LEAN := 150.0        ## 비가 비껴 드는 px
-const DROPS := 120
+const KNOTS := 4           ## 가지 하나의 마디
+const PETALS := 130
+const BALL := 45.0         ## 머리 위 덩이의 반지름
+const COLUMN := 34.0       ## 기둥 폭의 절반
+const DROP := 0.12         ## 꽃잎 하나가 쏟아지는 초
+const SPLASH := 210.0      ## 바닥에서 튀는 끝
 
-var _hops: Array[Dictionary] = []  ## {ref 갈 적, back 앞 꽃의 번호 (-1 = 매화 가운데), hop 몇 번째, turn, bend, at 꽃이 필 자리, from}
-var _drops: Array = []     ## [떨어지기 시작, 옆 자리, 멈추는 높이, 도는 각, 크기]
-var _from := PackedVector2Array()
+var _hops: Array[Dictionary] = []  ## {ref 갈 적, back 앞 꽃의 번호 (-1 = 매화 가운데), hop 몇 번째, turn, size, squash, kinks 마디의 꺾임, at 꽃이 필 자리, from}
+var _drops: Array[Dictionary] = []  ## 꽃비의 꽃잎 {from 흩어져 있던 자리, ball 덩이 속 자리 (단위 원), late 쏟아지는 차례 0~1, side 기둥 속 옆자리, far 튀는 자리, turn, size}
 var spot: FoeSpot
 var _t := 0.0
 var _bark: Node2D
@@ -29,8 +30,11 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormF
 	if n == null:
 		return null
 	for h: Array in hops:
-		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "bend": VfxRng.range_f(0.22, 0.36) * (1.0 if n._hops.size() % 2 == 0 else -1.0),
-			"at": (h[1] as Enemy).global_position - center, "from": Vector2.ZERO})
+		var kinks := PackedFloat32Array()
+		for i in KNOTS - 1:
+			kinks.append(VfxRng.range_f(0.1, 0.22) * (1.0 if (i + n._hops.size()) % 2 == 0 else -1.0))
+		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(0.7, 1.2), "squash": VfxRng.range_f(0.72, 1.0),
+			"kinks": kinks, "at": (h[1] as Enemy).global_position - center, "from": Vector2.ZERO})
 	return n
 
 
@@ -39,11 +43,11 @@ static func rain(ctx: SkillContext, p_spot: FoeSpot, center: Vector2) -> SaPlumF
 	if n == null:
 		return null
 	n.spot = p_spot
-	for i in DROPS:
+	for i in PETALS:
+		var way := TAU * i / PETALS
 		var side := VfxRng.range_f(-1.0, 1.0)
-		n._drops.append([PlumForms.RAIN[0] - FALL + (PlumForms.RAIN[-1] - PlumForms.RAIN[0]) * i / float(DROPS), side * p_spot.half, 46.0 + VfxRng.range_f(-52.0, 52.0) * sqrt(1.0 - side * side), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.75, 1.2)])
-	for i in 40:
-		n._from.append(center - n.global_position + Vector2.from_angle(TAU * i / 40.0) * VfxRng.range_f(170.0, 320.0))
+		n._drops.append({"from": center - n.global_position + Vector2.from_angle(way * 7.0) * VfxRng.range_f(90.0, 300.0), "ball": Vector2.from_angle(VfxRng.range_f(0.0, TAU)) * sqrt(VfxRng.f()),
+			"late": float(i) / PETALS, "side": side * absf(side), "far": Vector2.from_angle(way * 11.0) * VfxRng.range_f(0.45, 1.0), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(30.0, 48.0)})
 	return n
 
 
@@ -81,7 +85,7 @@ func _process(delta: float) -> void:
 
 
 func life() -> float:
-	return (PlumForms.RAIN[-1] if spot else PlumForms.HOP * (PlumForms.HOPS + 1)) + DRY + 0.15
+	return (PlumForms.RAIN[-1] if spot else PlumForms.HOP * (PlumForms.HOPS + 1) + 0.25) + DRY + 0.15
 
 
 func _dry() -> float:
@@ -94,81 +98,101 @@ func _paint_bark() -> void:
 	for h in _hops:
 		var k := clampf((_t - PlumForms.HOP * float(h["hop"])) / PlumForms.HOP, 0.0, 1.0)
 		if k > 0.0:
-			b.ribbon(SaBrushBatch.arc(h["from"], h["at"], h["bend"]), 34.0 - 3.0 * float(h["hop"]), Color(BARK, a), _dry() * 0.6, k)
+			_branch(b, h, k, Color(BARK, a))
 	b.flush(_bark, SaBrushBatch.LINE)
 
 
 func _paint_low() -> void:
 	var b := SaBrushBatch.new()
 	for h in _hops:
-		_bloom(b, h["at"], _t - PlumForms.HOP * (float(h["hop"]) + 1.0), h["turn"], FLOWER)
+		_bloom(b, h, _t - PlumForms.HOP * (float(h["hop"]) + 1.0))
 	if spot:
-		_gather(b)
-		_fall(b, true)
+		_pour(b, true)
 	b.flush(_low, PETAL)
 
 
-## 꽃 하나: 꽃잎 다섯이 벌어지고(age 0~0.12), 끝에서 바깥으로 흩어진다.
-func _bloom(b: SaBrushBatch, at: Vector2, age: float, turn: float, size: float) -> void:
+## 마디마다 꺾인 가지 하나: 마디마다 붓 획 한 번 (갈라진 뿌리에서 뾰족한 끝으로), 뒤로 갈수록 가늘다. 꺾인 자리에서 잔가지가 난다.
+func _branch(b: SaBrushBatch, h: Dictionary, k: float, c: Color) -> void:
+	var a: Vector2 = h["from"]
+	var go: Vector2 = (h["at"] as Vector2) - a
+	var kinks: PackedFloat32Array = h["kinks"]
+	var from := a
+	for i in KNOTS:
+		var grown := clampf(k * KNOTS - i, 0.0, 1.0)
+		if grown <= 0.0:
+			return
+		var to := a + go * (float(i + 1) / KNOTS)
+		if i < KNOTS - 1:
+			to += go.orthogonal() * kinks[i]
+		var thick := lerpf(46.0, 17.0, float(i) / (KNOTS - 1)) * pow(0.78, float(h["hop"]))
+		var way := PackedVector2Array([from - (to - from) * 0.08, from.lerp(to, 0.5), to + (to - from) * 0.16])
+		b.ribbon(way, thick, c, _dry() * 0.7, grown)
+		if i > 0 and grown >= 1.0:
+			var twig := (to - from).rotated(-0.8 * signf(kinks[i - 1])) * 0.5
+			b.ribbon(PackedVector2Array([from, from + twig * 0.5, from + twig]), thick * 0.5, c, _dry() * 0.7, 1.0)
+		from = to
+
+
+## 꽃 하나: 꽃잎 다섯이 벌어지고 (뿌리에서 먼 꽃일수록 천천히), 끝에서 바깥으로 흩어진다. 크기·돌림·기울기는 저마다.
+func _bloom(b: SaBrushBatch, h: Dictionary, age: float) -> void:
 	if age <= 0.0:
 		return
-	var open := clampf(age / 0.12, 0.0, 1.0)
-	open = 1.0 + 0.25 * sin(open * PI) if open < 1.0 else 1.0
-	var pop := minf(age / 0.1, 1.0)
+	var slow := 0.12 + 0.07 * float(h["hop"])
+	var open := clampf(age / slow, 0.0, 1.0)
+	var pop := sqrt(open)
+	open = open + 0.25 * sin(open * PI)
+	var size: float = FLOWER * float(h["size"])
+	var turn: float = h["turn"]
+	var flat := Vector2(1.0, float(h["squash"]))
 	var gone := _dry()
 	for i in 5:
 		var way := turn + TAU * i / 5.0
-		var d := Vector2.from_angle(way)
-		b.piece(at + d * size * (0.27 * open * pop + 0.7 * gone), Vector2(0.62, 0.52) * size * pop * open, way + gone * 2.0, Color(PINK if i % 2 == 0 else PALE, 1.0 - gone))
+		var spread := Vector2.from_angle(way) * flat
+		b.piece((h["at"] as Vector2) + spread * size * (0.27 * open + 0.7 * gone), Vector2(0.62, 0.3 + 0.22 * open) * size * pop * lerpf(0.8, 1.0, spread.length()), way + gone * 2.0, Color(PINK if i % 2 == 0 else PALE, 1.0 - gone))
 
 
-## 둘레의 꽃잎이 가지 위로 모여든다.
-func _gather(b: SaBrushBatch) -> void:
-	for i in _from.size():
-		var k := (_t - 0.004 * i) / 0.34
-		if k <= 0.0 or k >= 1.0:
-			continue
-		var top := Vector2(LEAN * 0.6, -TALL)
-		var way := SaBrushBatch.arc(_from[i], top, 0.25)
-		b.piece(SaBrushBatch.along(way, k * k), Vector2(1.0, 0.7) * 72.0, k * 7.0 + i, Color(PINK, 1.0))
+## 머리 위 덩이의 가운데 (적 몸 크기대로).
+func ball_at() -> Vector2:
+	return Vector2(0.0, -4.0 * (spot.half - PlumForms.ROOM) - 70.0)
 
 
-## 쏟아지는 꽃잎. behind = 몸 앞을 지날 것 (아래 층에 그려 몸을 덮지 않는다), 아니면 옆으로 지나는 것.
-func _fall(b: SaBrushBatch, behind: bool) -> void:
-	var tilt := Vector2(-LEAN, TALL).angle()
-	for d: Array in _drops:
-		var k := (_t - float(d[0])) / FALL
-		var side: float = d[1]
-		if k <= 0.0:
-			continue
-		var land := Vector2(side, float(d[2]))
-		if k < 1.0 and _over_body(side) != behind:
-			continue
-		var size := 70.0 * float(d[4])
-		if k < 1.0:  # 떨어지는 동안은 비낀 쪽으로 길쭉하다
-			b.piece(land + Vector2(LEAN, -TALL) * (1.0 - k), Vector2(1.6, 0.6) * size, tilt, Color(PALE, minf(k * 5.0, 1.0)))
-		else:  # 발치에 쌓였다가 마지막에 몸 둘레를 돌며 솟구친다
-			var off := clampf((_t - PlumForms.RAIN[-1] + 0.06) / (DRY + 0.1), 0.0, 1.0)
-			var lift := sqrt(off) * (120.0 + 230.0 * fposmod(float(d[3]), 1.0))
-			var spin := float(d[3]) + off * 4.0
-			var at := land.lerp(Vector2(cos(spin) * spot.half * 0.9, 46.0 + sin(spin) * 30.0), minf(off * 5.0, 1.0)) - Vector2(0, lift)
-			if _over_body(at.x) != behind:
-				continue
-			b.piece(at, Vector2(1.0 + 0.5 * minf(off * 4.0, 1.0), 0.65) * size * 0.8, float(d[3]) if off <= 0.0 else spin * 1.5, Color(PINK if i_of(d) else PALE, 1.0 - off * off))
-
-
-## 몸 앞을 지나는 자리인가 (그런 꽃잎은 적 아래 층에 그려 몸을 덮지 않는다).
-func _over_body(x: float) -> bool:
-	return absf(x) < spot.half - PlumForms.ROOM + 26.0
-
-
-static func i_of(d: Array) -> bool:
-	return fposmod(float(d[3]) * 3.0, 1.0) < 0.6
+## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. low = 적 아래 층의 몫.
+func _pour(b: SaBrushBatch, low: bool) -> void:
+	var top := ball_at()
+	var hit := PlumForms.RAIN[-1]
+	var feet := Vector2(0.0, spot.half * 0.45)
+	for i in _drops.size():
+		var d := _drops[i]
+		var leave := PlumForms.POUR + (hit - PlumForms.POUR - DROP) * float(d["late"])
+		var turn: float = d["turn"]
+		var size: float = d["size"]
+		var at: Vector2
+		var a := 1.0
+		var over := false
+		if _t < leave:  # 저마다 휘어 올라가 덩이로 돈다
+			var k := clampf((_t - 0.08 * float(d["late"])) / 0.27, 0.0, 1.0)
+			var swirl := (d["ball"] as Vector2).rotated(_t * 13.0) * Vector2(BALL, BALL * 0.8)
+			at = SaBrushBatch.along(SaBrushBatch.arc(d["from"], top + swirl, 0.3, 8), k * k)
+			turn += _t * 9.0
+			over = k > 0.85  # 덩이는 머리 위라 몸을 덮지 않는다
+		elif _t < leave + DROP:
+			var k := (_t - leave) / DROP
+			at = top.lerp(feet, k * k) + Vector2(float(d["side"]) * COLUMN * (0.7 + 0.5 * k), 0.0)
+			turn += k * 2.0
+			over = at.y < top.y * 0.75 or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
+		else:
+			var k := clampf((_t - maxf(leave + DROP, hit - 0.04)) / 0.3, 0.0, 1.0)
+			at = feet + (d["far"] as Vector2) * Vector2(SPLASH, SPLASH * 0.6) * (1.0 - (1.0 - k) * (1.0 - k)) - Vector2(0.0, 34.0 * sin(k * PI))
+			turn += k * 5.0
+			size *= 1.15
+			a = 1.0 - _dry()
+		if over != low:
+			b.piece(at, Vector2(1.0, 0.85) * size, turn, Color(PINK if i % 3 != 0 else PALE, a))
 
 
 func _draw() -> void:
 	if spot == null:
 		return
 	var b := SaBrushBatch.new()
-	_fall(b, false)
+	_pour(b, false)
 	b.flush(self, PETAL)
