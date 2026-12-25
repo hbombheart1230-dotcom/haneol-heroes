@@ -172,11 +172,11 @@ func _draw() -> void:
 		if k <= 0.0 or fade <= 0.0:
 			continue
 		var b := _branches[i]
-		PlumBranch.stroke(wood, b.line, k, 24.0, 8.0, fade)
+		PlumBranch.stroke(wood, b.line, k, 28.0, 9.0, fade)
 		for j in b.twigs.size():
 			var s0 := PlumBranch.TWIGS[j].x
 			var tk := clampf((k - s0) / (1.0 - s0), 0.0, 1.0)
-			PlumBranch.stroke(wood, b.twigs[j], tk, 9.0, 4.0, fade)
+			PlumBranch.stroke(wood, b.twigs[j], tk, 11.0, 5.0, fade)
 			PlumBranch.flower(bloom, PlumBranch.SMALL, b.twigs[j][-1], sk.bud_radius * 0.42 * grown(t - 0.04 * (j + 1)), j + i, Color(sk.bud_tint, sk.bud_tint.a * fade))
 		PlumBranch.flower(bloom, PlumBranch.BIG, spots[i], sk.bud_radius * 0.95 * grown(t), 0.7 * i, Color(sk.bud_tint, sk.bud_tint.a * fade))
 	PlumBranch.put(wood, get_canvas_item(), PlumBranch.STROKE)
