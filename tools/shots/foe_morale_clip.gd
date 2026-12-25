@@ -42,12 +42,12 @@ func _run() -> void:
 			crowd.append(sp.spawn_at(soldier, home + Vector2.from_angle(ang) * r))
 	else:
 		var drummer: EnemyData = load("res://data/enemies/waegun_drummer.tres")
-		old_lead = sp.spawn_at(drummer, home + Vector2(-230, -330))
-		lead = sp.spawn_at(drummer, home + Vector2(230, -330))
+		old_lead = sp.spawn_at(drummer, home + Vector2(-125, -330))
+		lead = sp.spawn_at(drummer, home + Vector2(125, -330))
 		for i in 6:
 			var y := -120.0 - 60.0 * i
-			old_crowd.append(sp.spawn_at(soldier, home + Vector2(-210 - 30.0 * (i % 2), y)))
-			crowd.append(sp.spawn_at(soldier, home + Vector2(210 + 30.0 * (i % 2), y)))
+			old_crowd.append(sp.spawn_at(soldier, home + Vector2(-100 - 30.0 * (i % 2), y)))
+			crowd.append(sp.spawn_at(soldier, home + Vector2(100 + 30.0 * (i % 2), y)))
 	player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅의 자동 공격이 버퍼를 치지 않게
 	if lead:
 		lead.health.max = 99999999  # 영웅의 자동 공격에 먼저 쓰러지지 않게 (쓰러지는 순간은 아래에서 kill)
