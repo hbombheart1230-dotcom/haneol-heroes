@@ -92,7 +92,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 				_count("overlap")
 	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
 		if _go(sp, d, s, null):
-			a._cooldown = maxf(a._cooldown, cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩
+			a.hold(cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
 			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
 			s["open"] = -INF
 			_count("cover")
@@ -107,9 +107,14 @@ static func quiet(boss: Enemy) -> bool:
 ## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 연속기면 둘째 타부터 (첫 타만 보고 끊기지 않게).
 ## 남은 이어치기는 건너뛴다 (_yield_follow: 호위의 타가 그 자리를 대신한다). any = 정해진 기술이 오래 안 나왔다: 아무 기술에나.
 static func fits(a: EnemyAttack, d: BossEscortData, any: bool = false) -> bool:
-	if a.data == null or a.data.damage <= 0 or controls(a.data) or not (named(a, d) or (any and a.data.marks == null)):  # 늦게 터지는 표시는 피하는 쪽을 못 본다
+	if a.data == null or a.data.damage <= 0 or controls(a.data) or not (named(a, d) or (any and plain(a.data))):
 		return false
 	return a._chain_hit or a.data.follow_up == null or a.data.follow_if_evaded or StringName(a.data.follow_up.move_name) != StringName(a.data.move_name)
+
+
+## 순수: 바닥 표시도 양옆 띠도 없는 공격인가 (늦게 터지는 것은 same_way가 피하는 쪽을 못 본다).
+static func plain(d: EnemyAttackData) -> bool:
+	return d.marks == null and (d.no_lane_flanks or not d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST])
 
 
 ## 겹친 대장의 타가 떨어지면 이어치기를 건너뛰고 잠깐 쉰다 (호위의 타와 대장의 다음 타가 한 순간에 오지 않게).
@@ -120,7 +125,7 @@ static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> v
 		a._skip_follow = true
 		if not bool(s.get("rested", false)):
 			s["rested"] = true
-			a._cooldown = maxf(a._cooldown, d.rest)
+			a.hold(d.rest)
 
 
 ## 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만). wait_max초를 기다리고도 못 끼어들었으면 풀어서 제 공격을 한 번 하게 한다.
@@ -129,8 +134,9 @@ static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: floa
 	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
 		s.erase("held")
 		return
-	if not s.has("held"):
+	if not s.has("held") or now - float(s.get("held_seen", now)) > 0.3:  # 한동안 안 기다렸으면 새로 센다
 		s["held"] = now
+	s["held_seen"] = now
 	if now - float(s["held"]) <= d.wait_max:
 		e.attack._cooldown = maxf(e.attack._cooldown, 0.2)
 

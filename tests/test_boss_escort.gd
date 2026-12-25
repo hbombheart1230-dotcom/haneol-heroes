@@ -197,7 +197,7 @@ func test_the_boss_yields_its_follow_up() -> void:
 	b.attack._cooldown = 0.2
 	BossEscort.tick(b, sp)
 	assert_bool(b.attack._skip_follow).is_true()
-	assert_float(b.attack._cooldown).is_equal_approx(0.9, 0.001)
+	assert_float(b.attack.cooldown_left()).is_equal_approx(0.9, 0.001)
 
 
 func test_normal_and_hard_never_overlap() -> void:
@@ -326,7 +326,8 @@ func test_a_missed_gap_is_kept() -> void:
 	now += 4.0
 	BossEscort.tick(b, sp)
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	assert_float(b.attack._cooldown).is_greater_equal(1.1 + e.attack.data.charge_time)  # 메우는 동안 대장은 새 예고도 돌진도 안 한다
+	b.attack.hurry(0.25)  # 내닫기 직후 노리기도 못 깎는다
+	assert_float(b.attack.cooldown_left()).is_greater_equal(1.1 + e.attack.data.charge_time)  # 메우는 동안 대장은 새 예고도 돌진도 안 한다
 
 
 ## 끼어들 때를 3초까지만 기다리고, 그 뒤에는 제 공격을 하게 둔다. 한 번 공격하면 다시 기다릴 수 있다.
@@ -335,11 +336,11 @@ func test_the_escort_does_not_wait_forever() -> void:
 	var b: Enemy = r[0]
 	var e: Enemy = r[1]
 	_wind(b, r[2], 9.0)
-	for step: Array in [[0.0, true], [2.9, true], [0.2, false]]:
-		now += float(step[0])
+	for i in 14:  # 0.25초마다 3.25초
 		e.attack._cooldown = 0.0
 		BossEscort.tick(b, sp)
-		assert_bool(e.attack._cooldown > 0.0).override_failure_message(str(step)).is_equal(bool(step[1]))
+		assert_bool(e.attack._cooldown > 0.0).override_failure_message("%.2f초" % (i * 0.25)).is_equal(i <= 12)
+		now += 0.25
 	e.attack.state = EnemyAttack.State.RECOVER
 	BossEscort.tick(b, sp)
 	e.attack.state = EnemyAttack.State.READY
