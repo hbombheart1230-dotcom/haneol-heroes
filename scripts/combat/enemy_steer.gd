@@ -79,7 +79,7 @@ static func sense(e: Enemy) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if e.attack and t and b.in_squad():
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, (t as Player).walk_area if t is Player else PackedVector2Array(),
-			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [])
+			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode)
 	else:
 		b.on_ring = false
 

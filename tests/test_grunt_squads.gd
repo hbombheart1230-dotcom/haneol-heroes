@@ -9,6 +9,7 @@ var men: Array[EnemyBrain] = []
 var strikes := {}  # 적 → 친 횟수
 var cool := {}
 var ground := PackedVector2Array()
+var mode := 0
 var _swing := {}
 
 
@@ -20,6 +21,7 @@ func before_test() -> void:
 	cool.clear()
 	_swing.clear()
 	ground = PackedVector2Array()
+	mode = 0
 
 
 func after_test() -> void:
@@ -46,7 +48,7 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 	for b in men:
 		cool[b.id] = maxf(cool[b.id] - DT, 0.0)
 		b.ready_in = cool[b.id]
-		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id])
+		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id], [], mode)
 	for b in men:
 		if _swing.get(b.id, 0.0) > 0.0:
 			_swing[b.id] -= DT
@@ -82,19 +84,99 @@ func test_strays_gather_in_small_groups() -> void:
 		assert_int(s.ids.size()).is_between(2, sd.wait.count)
 
 
-func test_only_one_group_is_ever_inside() -> void:
+func _inside() -> Array:
+	return _squads().filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
+
+
+func _twelve() -> void:
 	for i in 12:
 		_add(i, HERO + Vector2(520, 0).rotated(0.4 * i))
+
+
+## 보통: 앞 무리에 안 친 졸병이 하나 이하로 남았거나 next_after가 지났을 때만 다음 무리가 들어온다. 많아야 두 무리.
+func test_the_next_group_comes_as_the_last_one_strikes() -> void:
+	_twelve()
 	var seen := {}
+	var handed := 0
+	var empty := 0
 	for t in 900:
+		var before := _inside() if t > 0 else []
 		_tick(t * DT)
-		var inside := _squads().filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
-		assert_int(inside.size()).is_less_equal(1)
-		for s: GruntSquads.Squad in inside:
+		var now := _inside()
+		assert_int(now.size()).is_less_equal(2)
+		for s: GruntSquads.Squad in now:
 			seen[s] = true
+		empty += int(t > 180 and now.is_empty())
+		if before.size() == 1 and now.size() == 2:
+			handed += 1
+			assert_bool(GruntTurns.left(before[0]) <= 1 or t * DT - before[0].since >= sd.next_after[0]).is_true()
+	assert_int(handed).is_greater(0)
 	assert_int(seen.size()).is_equal(3)  # 15초 안에 세 무리 모두 차례가 온다
+	assert_int(empty).is_less(180)  # 12초 가운데 아무도 안 들어온 때가 3초 아래
 	for id: int in strikes:
 		assert_int(strikes[id]).is_greater_equal(1)
+
+
+## 어려움은 보통보다 더 자주 친다. 지옥은 두 무리가 90도 넘게 다른 쪽에서 함께 들어온다.
+func test_harder_modes_press_more_and_from_two_sides() -> void:
+	var sums := []
+	var pairs := 0
+	for m in 3:
+		before_test()
+		mode = m
+		_twelve()
+		for t in 1200:
+			var was := _inside().size() if t > 0 else 0
+			_tick(t * DT)
+			var now := _inside()
+			if m == 2 and was == 0 and now.size() == 2:
+				pairs += 1
+				assert_float(absf(angle_difference(now[0].theta, now[1].theta))).is_greater(PI * 0.5)
+		sums.append(strikes.values().reduce(func(a: int, b: int) -> int: return a + b))
+	assert_int(pairs).is_greater(0)
+	assert_int(sums[1]).is_greater_equal(sums[0])
+	assert_int(sums[2]).is_greater_equal(sums[0])
+
+
+## 구석: 앞 무리가 자리를 다 쓰고 있으면 새 무리는 줄에서 기다리고, 앞 무리는 그대로 남는다. 넓은 데서는 들어온다.
+func test_in_a_corner_a_new_group_waits_for_room() -> void:
+	for corner: bool in [true, false]:
+		before_test()
+		if corner:
+			ground = PackedVector2Array([Vector2(970, 970), Vector2(2000, 970), Vector2(2000, 2000), Vector2(970, 2000)])
+		for i in 8:
+			_add(i, HERO + Vector2(260, 0).rotated((0.2 if i < 4 else 1.4) + 0.05 * i))
+		_tick(0.0)
+		var a := GruntSquads.squad_of(0)
+		var b := GruntSquads.squad_of(7)
+		assert_object(a).is_not_same(b)
+		for i in 4:
+			men[i].me = HERO + Vector2(95, 0).rotated(0.4 * i + 0.1)
+			GruntSquads._men[i].at = men[i].me
+		GruntTurns.enter(a, true, sd, 0.0)
+		if not corner:
+			b.anchor = HERO + Vector2(-265, 0)
+		assert_bool(GruntTurns.has_room(b, sd)).is_equal(not corner)
+		assert_bool(a.inside).is_true()
+
+
+## 밖의 적(호위 …)이 부탁한 자리: 줄 끝, 다른 졸병과 몸 하나 넘게. 부르지 않으면 놓는다.
+func test_a_guest_gets_a_place_at_the_end_of_the_line() -> void:
+	assert_vector(GruntSquads.ask_place(99, HERO)).is_equal(Vector2.INF)  # 줄이 없다
+	for i in 3:
+		_add(i, HERO + Vector2(265, 60 * i - 60))
+		cool[i] = 99.0
+	_tick(0.0)
+	var at := Vector2.ZERO
+	for t in 120:
+		_tick(0.02 + t * DT)
+		at = GruntSquads.ask_place(99, HERO + Vector2(300, 100))
+	for b in men:
+		assert_float(b.me.distance_to(at)).is_greater(48.0)
+	assert_float(at.distance_to(HERO)).is_between(sd.near - 20.0, sd.far + 40.0)
+	assert_int(GruntSquads.squad_of(0).ids.size()).is_equal(3)
+	_run(2.1, 1.0)
+	assert_int(GruntSquads.squad_of(0).guests.size()).is_equal(0)
 
 
 ## 기다리는 무리는 활꼴로: 때리지 못할 거리에서, 이웃과 몸 하나 넘게, 멈춰 서지 않는다.
@@ -131,21 +213,24 @@ func test_lines_hold_their_ground_and_stand_apart() -> void:
 	assert_float(a.anchor.distance_to(from)).is_less(30.0)
 
 
+## 다 친 무리는 이어받을 무리가 있으면 물러나고, 혼자면 남아서 싸운다.
 func test_a_group_leaves_once_all_have_struck() -> void:
-	for i in 4:
-		_add(i, HERO + Vector2(400, 40 * i - 60))
-	var left := -1.0
-	var was := false
-	for t in 600:
-		_tick(t * DT)
-		var inside := GruntSquads.is_inside(0)
-		if was and not inside:
-			left = t * DT
-			break
-		was = inside
-	assert_float(left).is_greater(0.0)
-	assert_int(strikes.values().min()).is_equal(1)
-	assert_int(strikes.values().max()).is_equal(1)
+	for two: bool in [true, false]:
+		before_test()
+		for i in (8 if two else 4):
+			_add(i, HERO + Vector2(400, 0).rotated(0.12 * i + (2.5 if i > 3 else 0.0)))
+		var left := false
+		var was := false
+		for t in 600:
+			_tick(t * DT)
+			var inside := GruntSquads.is_inside(0)
+			if was and not inside and not left:
+				left = true
+				assert_int(strikes[0] + strikes[1] + strikes[2] + strikes[3]).is_greater_equal(3)
+			was = inside
+		assert_bool(left).is_equal(two)
+		if not two:
+			assert_int(strikes.values().min()).is_greater_equal(2)
 
 
 ## 영웅이 구석이면 열린 쪽에만 선다.

@@ -1,0 +1,108 @@
+class_name GruntTurns
+extends RefCounted
+## 떠돌이 졸병 무리(GruntSquads)의 차례: 앞 무리의 마지막 하나가 칠 즈음 다음 무리가 들어오기 시작한다 (쉬는 틈 없이 이어지게).
+## 어려움은 더 일찍 이어지고, 지옥은 서로 다른 쪽의 두 무리가 함께 들어온다. 난이도별 값은 GruntSquadData.
+## 새 무리는 설 자리가 있을 때만 들어온다 (구석): 이미 들어온 무리는 그대로 두고 줄에서 기다린다.
+
+
+static func run(sd: GruntSquadData, now: float) -> void:
+	var all := GruntSquads._squads
+	for s in all:  # 다 친 무리는 물러난다. 이어받을 무리가 없으면 남아서 싸운다
+		var age := now - s.since
+		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and all.size() > 1:
+			enter(s, false, sd, now)
+			GruntSquads._out_at = now
+	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
+	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
+		return
+	for f: GruntSquads.Squad in fronts:
+		if left(f) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after):
+			return
+	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now) and (fronts.is_empty() or has_room(s, sd)))
+	if ready.is_empty():
+		return
+	ready.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return GruntSquads._near(a) < GruntSquads._near(b))
+	var first: GruntSquads.Squad = ready[0]
+	var split := sd.at(sd.split)
+	if split > 0.0:  # 두 무리가 함께: 짝이 될 무리가 줄에 있으면 조금 기다린다
+		for s: GruntSquads.Squad in ready:
+			if absf(angle_difference(first.theta, s.theta)) >= split:
+				enter(s, true, sd, now)
+				enter(first, true, sd, now)
+				return
+		if all.size() - fronts.size() > 1 and now - maxf(GruntSquads._out_at, first.since) < sd.pair_wait:
+			return
+	enter(first, true, sd, now)
+
+
+## 들어온 뒤 아직 안 친 졸병 수.
+static func left(s: GruntSquads.Squad) -> int:
+	return s.ids.filter(func(id: int) -> bool: return not s.struck.has(id)).size()
+
+
+## 영웅이 기다리는 무리로 파고들면 그 무리가 맞선다: 자리가 있으면 더 들어오고, 없으면 멀어진 앞 무리와 바꾼다. 둘 다 아니면 줄에서 물러나며 기다린다.
+static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
+	var p: GruntSquads.Squad = null
+	for s in GruntSquads._squads:
+		if not s.inside and GruntSquads._near(s) < sd.pressed and (p == null or GruntSquads._near(s) < GruntSquads._near(p)):
+			p = s
+	if p == null:
+		return false
+	for f: GruntSquads.Squad in fronts:
+		if now - f.since >= sd.in_min and GruntSquads._near(f) > GruntSquads._near(p) + 60.0:
+			enter(f, false, sd, now)
+			enter(p, true, sd, now)
+			return true
+	if fronts.is_empty() or (fronts.size() < sd.at(sd.most) and has_room(p, sd)):
+		enter(p, true, sd, now)
+		return true
+	return false
+
+
+static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float) -> bool:
+	if s.inside:
+		return false
+	var ok := 0
+	var off := 0.0
+	for i in s.ids.size():
+		var m: GruntSquads.Man = GruntSquads._men[s.ids[i]]
+		ok += int(m.ready_in <= sd.lead)
+		off += m.at.distance_to(GruntSquads._spot(s, i, sd, s.theta))
+	return ok * 2 >= s.ids.size() and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max) \
+			and GruntSquads._near(s) < sd.reach
+
+
+## 들어가 설 자리의 room 몫 이상이 걸을 수 있는 땅이고, 아직 안 친 앞 무리 졸병과 몸 하나 넘게 떨어졌나.
+static func has_room(s: GruntSquads.Squad, sd: GruntSquadData) -> bool:
+	var ok := 0
+	for p in _in_spots(s, sd, (s.anchor - GruntSquads._hero).angle()):
+		ok += int(WalkArea.clamp_point(GruntSquads._ground, p).distance_to(p) < sd.body_gap * 0.5 and _clear(p, sd))
+	return ok >= ceili(s.ids.size() * sd.room)
+
+
+static func _clear(p: Vector2, sd: GruntSquadData) -> bool:
+	for f in GruntSquads._squads:
+		if f.inside:
+			for id in f.ids:
+				if not f.struck.has(id) and (GruntSquads._men[id] as GruntSquads.Man).at.distance_to(p) < sd.body_gap:
+					return false
+	return true
+
+
+static func _in_spots(s: GruntSquads.Squad, sd: GruntSquadData, theta: float) -> Array[Vector2]:
+	var out := Vector2.from_angle(theta)
+	var spots: Array[Vector2] = []
+	for o in FormationLayout.offsets(sd.inside, s.ids.size(), -out):
+		spots.append(GruntSquads._hero + out * sd.inside.radius + o)
+	return spots
+
+
+static func enter(s: GruntSquads.Squad, on: bool, sd: GruntSquadData, now: float) -> void:
+	s.inside = on
+	s.anchor = GruntSquads._mid(s)
+	GruntSquads._face(s, sd)
+	if on:
+		s.center = GruntSquads._hero
+	s.since = now
+	s.struck.clear()
+	GruntSquads._line_up(s)

@@ -23,7 +23,18 @@ extends Resource
 ## 다 섰다고 보는 자리 오차 평균(px), 못 서도 이만큼(초) 지나면 들어간다.
 @export var formed: float = 80.0
 @export var wait_max: float = 2.5
-## 들어온 무리: 모두 한 번씩 치면 물러난다. 적어도·길어도 이만큼(초). 다음 무리까지 사이(초).
+## 난이도별 [보통, 어려움, 지옥]: 앞 무리에 안 친 졸병이 next_left 이하로 남거나 들어온 지 next_after(초)가 지나면 다음 무리가 들어온다.
+## most = 한 번에 들어와 있는 무리 수, split = 함께 들어오는 두 무리 사이의 가장 작은 각(라디안, 0 = 한 무리씩).
+@export var next_left: PackedFloat32Array = [1.0, 2.0, 2.0]
+@export var next_after: PackedFloat32Array = [1.4, 0.9, 0.9]
+@export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
+@export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
+## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
+@export var pair_wait: float = 0.8
+@export var spread: float = 90.0
+## 앞 무리가 있을 때 새 무리는 들어가 설 자리의 이 몫이 비어야 들어온다 (구석에서 뒤엉키지 않게).
+@export var room: float = 0.6
+## 들어온 무리: 모두 한 번씩 치면 물러난다. 적어도·길어도 이만큼(초). 아무도 없을 때 다음 무리까지 사이(초).
 @export var in_min: float = 0.6
 @export var in_max: float = 2.6
 @export var gap: float = 0.15
@@ -42,6 +53,9 @@ extends Resource
 @export var lead: float = 0.5
 @export var reach: float = 420.0
 
+## 지금 판의 고른 난이도 (0 보통, 1 어려움, 2 지옥). GruntSquads.report가 넣는다.
+var mode := 0
+
 const DEFAULT_PATH := "res://data/enemies/grunt_squads.tres"
 static var _default: GruntSquadData
 
@@ -50,3 +64,8 @@ static func get_default() -> GruntSquadData:
 	if _default == null:
 		_default = load(DEFAULT_PATH)
 	return _default
+
+
+## 난이도별 값 하나 (표보다 높은 난이도는 마지막 값).
+func at(by_mode: PackedFloat32Array) -> float:
+	return by_mode[clampi(mode, 0, by_mode.size() - 1)]
