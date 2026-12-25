@@ -28,8 +28,8 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var reel: float = 1.8
 @export var push_px: float = 36.0
 ## 별이 떨어지는 동안 그 둘레 (맞는 넓이의 배) 적의 바늘 타격 그림을 내지 않는다 (피해·숫자는 그대로), 닿은 뒤 이만큼 더 (초).
-@export var hush_reach: float = 1.3
-@export var hush_after: float = 0.08
+@export var hush_reach: float = 1.6
+@export var hush_after: float = 0.2
 @export_group("소리")
 @export var rise_sfx: StringName = &"gugak_pyeon"
 @export var rise_db: float = 0.0
@@ -46,7 +46,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return NoonRun.new(self, ctx, dial, plain(star, call_mult, size))
 
 
-## 패 없는 유성 하나 (0장의 타수·그림, 크기 × k), 피해 × mult. 소리는 NoonStarFx가 낸다.
+## 패 없는 유성 하나 (0장의 그림, 크기 × k, 한 번에 치는 한 방), 피해 × mult. 소리는 NoonStarFx가 낸다.
 static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	var c := s.duplicate() as MeteorSkill
 	c.vfx_level = 0
@@ -56,7 +56,7 @@ static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	c.vfx_hit = null  # 맞은 적마다의 금빛 부채는 바늘 타격과 같은 그림이라 발밑의 터짐을 덮었다
 	c.impact_sfx = &""
 	c.impact_sfx_early = &""
-	c.beats = mini(c.beats, c.tremor_beats)
+	c.beats = 1  # 여진 없이 한 번에 쾅: 짝패의 한 방이 바늘의 잔 타격과 갈린다 (숫자·튐도 셋에서 하나로)
 	c.extra_stars = 0
 	c.orbit_stars = 0
 	c.rain_ratio = 0.0
