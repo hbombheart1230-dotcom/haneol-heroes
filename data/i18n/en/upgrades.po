@@ -1188,6 +1188,9 @@ msgstr "Grunts you hit slide\nand crash into other foes"
 msgid "화폭 · 겹화폭"
 msgstr "Scroll · Twin Scroll"
 
+msgid "화폭 · 풀리는 화폭"
+msgstr "Scroll · Unrolling Scroll"
+
 msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
 msgstr "A smaller canvas also opens\non the crowd beside it"
 

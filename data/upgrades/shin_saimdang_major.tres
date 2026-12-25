@@ -300,7 +300,7 @@ id = &"canvas_unroll"
 form_of = &"charge"
 side = &"sweep"
 line = "감긴 먹이 휘몰아쳐 풀린다"
-title = "화폭 · 겹화폭"
+title = "화폭 · 풀리는 화폭"
 description = "감겼던 먹이 도로 풀리며
 바깥까지 휩쓴다"
 icon = ExtResource("icon_major_twin")
