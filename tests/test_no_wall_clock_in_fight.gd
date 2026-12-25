@@ -47,6 +47,7 @@ const WALL := "Time.get_"
 ## 알고 두는 것: [실제 시각을 쓰는 줄 수, 까닭]. 줄이 늘거나 줄면 다시 보고 고친다.
 const SPEED_OK := {
 	"res://scripts/fx/skill_cutin.gd": [3, "폰에서는 실제 8초가 맞음. 시뮬은 ApCutinClock이 간격을 판 시계로 바꿔 줌, 나머지 두 줄은 그림 진행"],
+	"res://scripts/fx/impact_fx.gd": [1, "반격·뒤치기 글자 사이만 (hit_label). 느려짐(heavy_slow)은 다른 함수이고 간격을 안 봄"],
 	"res://scripts/ui/boss_intro_card.gd": [1, "카드 그림 진행만 (느려짐은 카드가 뜰 때 늘 한 번)"],
 }
 
