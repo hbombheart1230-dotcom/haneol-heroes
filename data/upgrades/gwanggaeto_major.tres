@@ -231,6 +231,27 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_seal_0")])
 
+[sub_resource type="Resource" id="Mod_conq_spread_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"heave_spread"
+op = 0
+value = 0.25
+
+[sub_resource type="Resource" id="Up_conq_spread"]
+script = ExtResource("2_up")
+id = &"conq_spread"
+form_of = &"counter"
+line = "솟는 땅이 더 번진다"
+title = "정복자의 일격 · 번지는 땅"
+description = "솟는 땅이 판에서 판으로
+더 멀리 번진다"
+icon = ExtResource("icon_major_restamp")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_spread_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread")])

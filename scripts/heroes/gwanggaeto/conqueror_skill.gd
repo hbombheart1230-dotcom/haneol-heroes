@@ -48,6 +48,10 @@ extends SkillDef
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
+@export_group("쓸어버리기 · 번지는 땅 (32)")
+## 솟는 땅이 맞는 끝의 이 배까지 판에서 판으로 더 번진다 (1 = 완성 그대로). 지나가는 졸병을 바깥으로 spread_push px 민다.
+@export var heave_spread: float = 1.0
+@export var spread_push: float = 70.0
 @export_group("몰아치기 · 깊은 옥새 (32)")
 ## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
@@ -58,6 +62,7 @@ extends SkillDef
 @export var seal_shake: float = 0.35
 
 const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
+const SPREAD_RINGS := [1.0, 1.15]  ## 번지는 땅: 끝 너머에서 더
 
 
 func wide_k() -> float:
@@ -186,26 +191,31 @@ class HeaveRun extends GroundHeaveRun:
 		skill = p_skill
 		hits = first
 		announce_hits = first  # 반격 성공 알림은 첫 내리찍기에 바로
-		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.heave_time,
+		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.heave_time * p_skill.heave_spread,
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func _targets() -> Array[Enemy]:
-		return ctx.enemies_in_radius(center, skill.radius)
+		return ctx.enemies_in_radius(center, _reach())
 
 	func _reach() -> float:
-		return skill.radius
+		return skill.radius * skill.heave_spread
+
+	func _struck(en: Enemy) -> void:
+		if skill.heave_spread > 1.0 and is_instance_valid(en) and en.health.is_alive() and StrongestFoe.rank(en) == 0:
+			ComboSteps.push_out(en, center, skill.spread_push, 0.0)
 
 	func _begin() -> void:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
-			ground.heave(time)
+			ground.heave(time, skill.heave_spread)
 
 	## 솟는 앞이 지나는 자리마다 흙과 돌 (옥새 도장 밖).
 	func _passed(k: float) -> void:
-		while _thrown < ROCK_RINGS.size() and k >= ROCK_RINGS[_thrown]:
+		var rings: Array = ROCK_RINGS + SPREAD_RINGS if skill.heave_spread > 1.0 else ROCK_RINGS
+		while _thrown < rings.size() and k * skill.heave_spread >= rings[_thrown]:
 			var storm := GwStorm.of(ctx.fx) if skill.restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
 			if storm:
-				storm.rocks(center, skill.radius, 5, skill.restamp_rocks, ROCK_RINGS[_thrown])
+				storm.rocks(center, skill.radius, 5 if _thrown < ROCK_RINGS.size() else 8, skill.restamp_rocks, rings[_thrown])
 			_thrown += 1
 
 	func _calm() -> void:

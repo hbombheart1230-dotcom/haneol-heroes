@@ -24,6 +24,7 @@ var _born := Vector3(-1, -1, -1)  # 박자마다 처음 울린 뒤
 var _clods := 3
 var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음수
 var _heave_time := 0.0
+var _spread := 1.0  # 솟음이 번지는 끝 (맞는 끝의 배)
 var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
@@ -68,7 +69,8 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 
 
 ## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
-func heave(time: float) -> void:
+func heave(time: float, spread: float = 1.0) -> void:
+	_spread = spread
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
 	_stay = maxf(_heave_at + _heave_time - 0.3, 0.0)
@@ -92,7 +94,7 @@ func calm() -> void:
 
 ## 솟는 앞이 나간 데까지 (맞는 끝 = 1, 아직이면 음수).
 func wave() -> float:
-	return (_since - _heave_at) / _heave_time if _heave_at >= 0.0 else -1.0
+	return (_since - _heave_at) / _heave_time * _spread if _heave_at >= 0.0 else -1.0
 
 
 ## 판 시작 예열: 작게 한 번 그려 셰이더를 미리 짠다 (GwStorm.warm과 같은 자리).
@@ -118,6 +120,7 @@ func _dress(stage: int) -> void:
 
 func beat(k: float) -> void:
 	_lean_at = -1.0
+	_spread = 1.0
 	_heave_at = -1.0  # 같은 자리에 새로 내리찍으면 앞의 솟음은 끝
 	_stay = 0.0
 	_from = front
@@ -154,6 +157,7 @@ func _show() -> void:
 	m.set_shader_parameter("born", _born)
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
+	m.set_shader_parameter("spread", _spread)
 	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
 	m.set_shader_parameter("hold", HOLD + _stay)
 

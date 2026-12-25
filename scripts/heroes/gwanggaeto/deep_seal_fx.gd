@@ -16,8 +16,9 @@ const FADE := 0.35
 const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
 const KNELT := 0.35   ## 무력화로 이미 무릎 꿇은 대장은 이만큼만 (가슴까지 묻히던 것)
 const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
-## 발목을 문 돌 [옆 자리, 크기, 뒤집기, 늦게] (RisingRockFx.mesh, 높이의 몫).
-const RUBBLE := [[-1.5, 0.8, 1.0, 0.0], [1.55, 0.9, -1.0, 0.1], [-0.75, 0.55, -1.0, 0.3], [0.8, 0.5, 1.0, 0.25], [0.05, 0.42, 1.0, 0.4]]
+## 발목을 문 흙덩이 [옆 자리 (몸 반지름의 몫), 크기 몫]: 가장자리가 크고 가운데가 작다. 갈라진 땅의 흙덩이(GwQuakeGround)와 같은 모난 덩이.
+const RUBBLE := [[-1.05, 1.0], [1.1, 1.1], [-0.55, 0.72], [0.62, 0.66], [0.06, 0.55]]
+const CLOD := [Color(0.075, 0.045, 0.028), Color(0.27, 0.165, 0.09), Color(0.6, 0.42, 0.23)]  ## 먹 테 · 그늘진 옆면 · 윗면
 
 var foe: Enemy
 var size := 200.0
@@ -26,8 +27,8 @@ var _t := 0.0       # 찍힌 뒤
 var _sink_at := -1.0
 var _sink_time := 0.2
 var _mat: ShaderMaterial
-var _rocks: MeshInstance2D
-var _rock_mat: ShaderMaterial
+var _rocks: Node2D
+var _wide := 40.0
 var _given := 0.0
 
 
@@ -108,21 +109,9 @@ func sink(time: float) -> void:
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
-	_rock_mat = ShaderMaterial.new()
-	_rock_mat.shader = RisingRockFx.SHADER
-	_rock_mat.set_shader_parameter("noise_tex", InkNoise.texture())
-	_rock_mat.set_shader_parameter("seed", VfxRng.f())
-	var h := clampf(foe.body_radius * EnemySprite.look(foe) * 1.1, 30.0, 58.0)
-	_rock_mat.set_shader_parameter("tall", h)
-	_rock_mat.set_shader_parameter("foot", 7.0)
-	_rock_mat.set_shader_parameter("stroke", 0.05)  # 작은 돌에 결이 촘촘하면 깃털로 보인다
-	_rock_mat.set_shader_parameter("soil", Color(0.36, 0.21, 0.1))
-	_rock_mat.set_shader_parameter("sand", Color(0.66, 0.45, 0.24))
-	_rock_mat.set_shader_parameter("light", Color(0.74, 0.55, 0.32))
-	_rocks = MeshInstance2D.new()
-	_rocks.mesh = RisingRockFx.mesh(h, RUBBLE)
-	_rocks.texture = RisingRockFx.ROCK
-	_rocks.material = _rock_mat
+	_wide = clampf(foe.body_radius * EnemySprite.look(foe), 26.0, 70.0)
+	_rocks = Node2D.new()
+	_rocks.draw.connect(_draw_rubble)
 	_rocks.position = Vector2(0, 14)
 	_rocks.z_as_relative = false
 	_rocks.z_index = PilsalPayoff.layer_of(foe) + 1  # 발목 높이만
@@ -150,10 +139,9 @@ func _show() -> void:
 	_mat.set_shader_parameter("press", clampf(_t / PRESS, 0.0, 1.0))
 	_mat.set_shader_parameter("depth", pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time))
 	_mat.set_shader_parameter("fade", _gone())
-	if _rock_mat:
-		var k := held()
-		_rock_mat.set_shader_parameter("up", minf(k * 1.2, 1.0))
-		_rock_mat.set_shader_parameter("sink", _gone())
+	if _rocks:
+		_rocks.scale = Vector2(1.0, held())
+		_rocks.modulate.a = 1.0 - _gone()
 
 
 ## 박힌 채 쓰러지거나 그림이 먼저 사라지면 몸을 땅 위로 되돌린다.
@@ -185,3 +173,32 @@ func _draw() -> void:
 		return
 	var half := (Vector2(size, size * FLAT) * 0.5 + Vector2.ONE * EDGE) * 1.35
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
+
+
+## 발목을 문 흙덩이 (그리기 하나).
+func _draw_rubble() -> void:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for r: Array in RUBBLE:
+		var half := clampf(_wide * 0.36, 11.0, 21.0) * float(r[1]) * VfxRng.range_f(0.9, 1.1)
+		var at := Vector2(_wide * float(r[0]), -half * 0.45 - absf(float(r[0])) * 5.0)
+		var top := PackedVector2Array()
+		for j in 6:
+			var a := TAU * (j + VfxRng.range_f(-0.25, 0.25)) / 6.0
+			top.append(at + Vector2(cos(a), sin(a) * 0.62) * half * VfxRng.range_f(0.8, 1.1))
+		var body := PackedVector2Array(top)
+		for j in 6:
+			if top[j].y > at.y:
+				body[j] = top[j] + Vector2(0.0, half * 0.6)
+		var rim := PackedVector2Array()
+		for p in body:
+			rim.append(p + (p - at).normalized() * 2.6)
+		for part: Array in [[rim, 0], [body, 1], [top, 2]]:
+			var from := pts.size()
+			for p: Vector2 in part[0]:
+				pts.append(p)
+				cols.append(CLOD[part[1]])
+			for j in range(1, 5):
+				idx.append_array([from, from + j, from + j + 1])
+	RenderingServer.canvas_item_add_triangle_array(_rocks.get_canvas_item(), idx, pts, cols)

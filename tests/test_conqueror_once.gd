@@ -85,6 +85,26 @@ func test_heave_spreads_outward_once() -> void:
 		assert_int(int(e.get_meta(&"raw"))).is_equal(roundi(c.damage * c.restamp_ratio))
 
 
+## 번지는 땅 (32): 끝 너머의 적도 한 번 맞고 졸병만 바깥으로 밀린다. 끝까지 가는 빠르기는 완성과 같다.
+func test_spread_reaches_past_the_edge() -> void:
+	SkillGrowthData.mode = 0
+	var rb := _build(GW, {&"conq_power": 3, &"conq_wide": 3, &"conq_spread": 1})
+	var c := rb.hero.kit.counter as ConquerorSkill
+	assert_float(c.heave_spread).is_equal_approx(1.25, 0.001)
+	var past := _foe(Vector2(c.radius * 1.15, 0))
+	var out := _foe(Vector2(0, c.radius * 1.6))
+	var boss := _foe(Vector2(-80, 0), BOSS)
+	_layer()
+	ctx.skill = c
+	var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
+	assert_float(run.time).is_equal_approx(c.heave_time * 1.25, 0.001)
+	for i in 120:
+		run.tick(DT)
+	assert_array([past, out, boss].map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 0, 1])
+	assert_bool(past.launch.active()).is_true()
+	assert_bool(boss.launch.active()).is_false()
+
+
 ## 구역을 넘으면 솟다가 그만둔다.
 func test_cancel_stops_the_heave() -> void:
 	SkillGrowthData.mode = 0

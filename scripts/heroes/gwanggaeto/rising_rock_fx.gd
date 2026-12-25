@@ -171,7 +171,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> vo
 
 
 ## 바위 그물: 도린 그림 셋을 한 그물로 (그리기 하나). COLOR.r = 늦게 솟는 몫, UV = 그림 자리.
-static func mesh(h: float, shards: Array = SHARDS) -> ArrayMesh:
+static func mesh(h: float) -> ArrayMesh:
 	var cut := PackedVector2Array(CUT)
 	var tris := Geometry2D.triangulate_polygon(cut)
 	var pts := PackedVector3Array()
@@ -179,7 +179,7 @@ static func mesh(h: float, shards: Array = SHARDS) -> ArrayMesh:
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
 	var size := ROCK.get_size()
-	for sh: Array in shards:
+	for sh: Array in SHARDS:
 		var from := pts.size()
 		var k: float = h / FOOT * float(sh[1])
 		for p in cut:

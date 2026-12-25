@@ -22,6 +22,15 @@ msgstr "Thunderquake · Rising Rock"
 msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
 msgstr "Cracks close on the strongest foe\nand a great rock erupts"
 
+msgid "정복자의 일격 · 번지는 땅"
+msgstr "Conqueror's Blow · Spreading Ground"
+
+msgid "솟는 땅이 더 번진다"
+msgstr "The upheaval spreads"
+
+msgid "솟는 땅이 판에서 판으로\n더 멀리 번진다"
+msgstr "The upheaval spreads farther,\nplate by plate"
+
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"
 

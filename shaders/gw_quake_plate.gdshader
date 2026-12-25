@@ -13,6 +13,7 @@ uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로
 uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
+uniform float spread = 1.0;                // 솟음이 끝 너머로 번지는 배 (번지는 땅): 앞이 닿은 판부터 갈라진다
 uniform vec2 sink_at = vec2(0.0);            // 판이 기우는 곳 (깊은 옥새, 가운데에서의 px)
 uniform float sink = 0.0;                  // 기운 몫
 uniform float power = 1.0;                 // 단계
@@ -64,6 +65,10 @@ void vertex() {
 	float slot = floor(COLOR.b * 2.0 + 0.5);
 	float t = slot < 0.5 ? beat_age.x : (slot < 1.5 ? beat_age.y : beat_age.z);
 	vec2 mid = VERTEX - UV;
+	if (kind == 0.0) {
+		VERTEX *= spread;
+		px *= spread;
+	}
 	if (kind == 1.0) {  // 흙먼지: 바깥으로 낮게 밀려나며 퍼진다
 		float k = t / (0.5 + 0.25 * rnd);
 		if (k <= 0.0 || k >= 1.0) {
@@ -97,7 +102,8 @@ void fragment() {
 	} else {
 		float r = length(px) / reach;
 		vec4 o = vec4(0.0);
-		if (r < 1.03 && r < front + 0.25) {
+		float go = spread > 1.0 ? max(front, min(wave * 1.1, spread)) : front;  // 갈라짐이 간 데까지
+		if (r < 1.03 * spread && r < go + 0.25) {
 			vec2 p = px + (vec2(texture(noise_tex, px / 230.0 + seed).r, texture(noise_tex, px.yx / 210.0 - seed).r) - 0.5) * 9.0;
 			vec2 u = p / vec2(cell, cell * 0.8) + seed * 19.0;
 			vec2 g = floor(u);
@@ -123,8 +129,8 @@ void fragment() {
 			float rb = h1(b.z * 7.13 + b.w * 3.71 + seed * 91.0);
 			float far = length(px + a.xy) / reach;
 			float far_b = length(px + b.xy) / reach;
-			bool on = far < min(0.86 + 0.1 * ra, front);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
-			bool next = far_b < min(0.86 + 0.1 * rb, front);
+			bool on = far < min((0.86 + 0.1 * ra) * spread, go);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
+			bool next = far_b < min((0.86 + 0.1 * rb) * spread, go);
 			if (on) {
 				float up = swell(far);
 				float jolt = heave_at(beat_age) + 1.3 * up;
@@ -140,7 +146,7 @@ void fragment() {
 				vec2 way = normalize(mix(vec2(cos(lean), sin(lean)), off / max(length(off), 1.0), min(near * 1.4, 1.0)));
 				float tilt = dot(-a.xy, way) / cell * (0.7 + 0.9 * jolt + 1.1 * near) * power;
 				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
-				float dark = clamp((0.12 * (1.0 - far) + 0.035 + 0.03 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.3 + grain * 0.08, 0.0, 0.34);
+				float dark = clamp((0.12 * max(1.0 - far, 0.0) + 0.035 + 0.03 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.3 + grain * 0.08, 0.0, 0.34);
 				float lit = clamp(max(tilt, 0.0) * 0.34 + grain * 0.1, 0.0, 0.3);
 				// 판은 제 색을 칠하지 않고 바닥을 그대로 어둡게만 한다 (흙빛을 섞으면 밝은 불빛 바닥에서 누런 풀빛으로 떴다, 12-25). 밝은 쪽은 덜 어두운 것으로.
 				dark = max(dark - lit * 0.8, 0.0);
@@ -151,7 +157,7 @@ void fragment() {
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
 				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5);
 				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
-				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
+				o *= left * (1.0 - smoothstep(1.0, 1.03, r / spread));
 			}
 		}
 		COLOR = o;

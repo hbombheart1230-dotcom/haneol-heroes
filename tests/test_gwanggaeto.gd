@@ -78,7 +78,7 @@ func test_pools_target_real_properties() -> void:
 				var obj := b.target_of(m.target)
 				assert_object(obj).is_not_null()
 				assert_bool(m.property in obj).override_failure_message("%s %s.%s" % [u.id, m.target, m.property]).is_true()
-	assert_int(GW.major_pool.upgrades.size()).is_equal(10)  # 기술마다 둘 (패 v4) + 치솟는 바위 · 깊은 옥새 (32)
+	assert_int(GW.major_pool.upgrades.size()).is_equal(11)  # 기술마다 둘 (패 v4) + 치솟는 바위 · 깊은 옥새 · 번지는 땅 (32)
 
 
 # --- 기절 ---
