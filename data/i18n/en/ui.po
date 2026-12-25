@@ -1381,6 +1381,10 @@ msgstr "High"
 msgid "아주 민감"
 msgstr "Very High"
 
+#: data/input/sensitivity.tres
+msgid "가장 민감"
+msgstr "Max"
+
 msgid "칼줄 길이"
 msgstr "Slash length"
 

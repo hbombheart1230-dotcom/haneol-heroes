@@ -1,5 +1,5 @@
 extends SceneTree
-## 설정 화면 사진 (내닫기 감도·기 모으기 시작 줄, 12-16): 720×1280 아주 민감 두 줄, 1080×2400 폰(720×1600)에 둔감·아주 민감, 영어 아주 민감·민감.
+## 설정 화면 사진 (감도 다섯 단추, 12-25): S20(1080×2400 → 720×1600), 폴드 7 안쪽(1968×2184 → 1154×1280), 바깥(1080×2520 → 720×1680), 영어.
 ## godot --path . -s res://tools/shots/settings_sense_shot.gd -- <출력 폴더>
 
 
@@ -10,9 +10,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "user://"
 	GameSettings.settings_path = GameSettings.test_path()
-	await _shot(out.path_join("settings_1280.png"), Vector2i(720, 1280), Vector2i(720, 1280), 3, 3, false)
-	await _shot(out.path_join("settings_2400.png"), Vector2i(1080, 2400), Vector2i(720, 1600), 0, 3, false)
-	await _shot(out.path_join("settings_en.png"), Vector2i(720, 1280), Vector2i(720, 1280), 3, 2, true)
+	await _shot(out.path_join("settings_s20.png"), Vector2i(1080, 2400), Vector2i(720, 1600), 1, 4, false)
+	await _shot(out.path_join("settings_fold_inner.png"), Vector2i(1968, 2184), Vector2i(1154, 1280), 4, 2, false)
+	await _shot(out.path_join("settings_fold_cover.png"), Vector2i(1080, 2520), Vector2i(720, 1680), 0, 3, false)
+	await _shot(out.path_join("settings_en.png"), Vector2i(720, 1280), Vector2i(720, 1280), 4, 0, true)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.settings_path))
 	print("settings shots saved to ", out)
 	quit()

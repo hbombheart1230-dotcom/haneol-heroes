@@ -16,7 +16,7 @@ const SECTION := "controls"
 
 ## 스킬 버튼 표시·사용. 기본은 끔 (한 손 제스처가 기본 조작).
 static var skill_button_enabled: bool = false
-## 내닫기 감도·기 모으기 시작 단계 (0 둔감, 1 보통, 2 민감 — 값은 InputSensitivity, 저장, 처음엔 보통).
+## 내닫기 감도·기 모으기 시작 단계 (0 둔감, 1 보통 … 4 가장 민감 = 설정의 1~5번 단추 — 값은 InputSensitivity, 저장, 처음엔 보통).
 static var dash_sense: int = 1
 static var charge_start: int = 1
 ## 설정 화면: 효과음·음악 크기 (0~1), 타격 진동, 이야기 보기.

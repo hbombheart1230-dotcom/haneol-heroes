@@ -57,11 +57,11 @@ func test_exit_asks_first_and_cancel_keeps_settings_open() -> void:
 	_tap(screen.exit_rect().get_center())
 	assert_bool(screen.is_confirming()).is_true()
 	assert_array(got).is_empty()
-	var story := GameSettings.story_enabled
-	var at := screen.toggle_rect(SettingsScreen.ROWS.find(&"story")).get_center()  # 확인 상자 안에 든 그 줄 켬·끔 (줄 14개로 줄 가운데는 상자 밖일 수 있다)
+	var at := screen.sense_rect(&"dash_sense", 4).get_center()  # 확인 상자 안에 든 감도 단추
 	assert_bool(screen.confirm_rect().has_point(at)).is_true()
+	var sense := GameSettings.dash_sense
 	_tap(at)  # 확인 중엔 줄을 바꾸지 않는다
-	assert_bool(GameSettings.story_enabled).is_equal(story)
+	assert_int(GameSettings.dash_sense).is_equal(sense)
 	assert_bool(screen.is_confirming()).is_true()
 	_tap(screen.confirm_no_rect().get_center())
 	assert_bool(screen.is_confirming()).is_false()
