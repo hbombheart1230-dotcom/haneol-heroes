@@ -40,6 +40,9 @@ extends SkillDef
 @export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("넓게 바깥 띠 (31, 메인 12-25)")
+## 넓게 패가 쌓는 바깥 띠 폭(px). 고리는 밖으로 옮기지 않고 안쪽 자리는 그대로, 이만큼 바깥으로 맞는 띠가 두꺼워진다 (GlyphWideBand).
+@export var wide_px: float = 0.0
 @export_group("붓 글자 줄 (28)")
 ## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
 @export var letters: SjLetterData
@@ -121,6 +124,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var old := GlyphSingle.same(GlyphSingle.live(ctx.player.get_tree()), self, follow, center)
 		if old:
 			GlyphSingle.renew(old, self, ctx)
+			GlyphWideBand.attach(old, wide_px)
 			return _opened(ctx, center)
 	var gone: Array[OrbitGlyphs] = []
 	if max_rings > 0:
@@ -138,6 +142,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		wide.partner = inner
 		inner.partner = wide
 	echo_rings(ctx, inner, center, follow)
+	GlyphWideBand.attach(inner, wide_px)
 	if single:
 		for x in gone:
 			GlyphSingle.inherit(inner, x)

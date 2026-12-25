@@ -1,0 +1,166 @@
+extends SceneTree
+## 패를 받았는데 약해지는 칸 찾기 (31, 메인 12-25): 기술마다 0장, 넓게 1~4장, 많이 1~4장을 SECS초 동안 되풀이해 쓴 피해.
+## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 체력만 끝없이. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
+## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
+## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
+## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
+## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
+
+const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
+## 되풀이 간격 (초): 4타 마무리·내닫기·기 모으기·반격이 실제로 나오는 간격쯤 (card_real_probe의 DUELS와 같은 값).
+const EVERY := {&"tap": 1.7, &"dash": 3.0, &"charge": 5.0, &"counter": 6.0}
+const SECS := 10.0
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const BOSS := "res://data/enemies/boss_general.tres"
+
+var hero := &""
+var main: Node
+var player: Player
+var caster: SkillCaster
+var spot := Vector2.ZERO
+var _clock := 0.0
+var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _env(k: String, d: String) -> String:
+	return OS.get_environment(k) if OS.get_environment(k) != "" else d
+
+
+func _run() -> void:
+	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
+	GameTime.clock = func() -> int: return int(_clock)
+	EnemyAttack.clock = func() -> float: return _clock / 1000.0
+	node_added.connect(func(n: Node) -> void:  # 씨앗 없는 적은 첫 공격 대기와 버릇을 돌릴 때마다 새로 뽑아, 같은 씨앗인데 값이 달랐다 (12-25)
+		if n is Enemy and (n as Enemy).ai_seed < 0:
+			_born += 1
+			(n as Enemy).ai_seed = _born)
+	hero = StringName(_env("HH_LOSS_HERO", "shin_saimdang"))
+	var h := load("res://data/heroes/%s.tres" % hero) as HeroData
+	var seeds := Array(_env("HH_AP_SEEDS", "11").split("_")).map(func(s: String) -> int: return int(s))
+	var counts := Array(_env("HH_LOSS_CARDS", "0-1-2-3-4").split("-")).map(func(s: String) -> int: return int(s))
+	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
+		var slot := StringName(s)
+		var decks: Array = [[&"", 0]] if 0 in counts else []
+		for u: UpgradeDef in h.upgrade_pool.upgrades:
+			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
+				for n: int in counts:
+					if n > 0:
+						decks.append([u.id, n])
+		var plans := {s: [slot]}
+		if hero == &"shin_saimdang" and slot == &"tap":
+			plans["tap+counter"] = [slot, &"counter"]
+		for deck: Array in decks:
+			await _open(deck[0], deck[1])
+			for plan: String in plans:
+				for boss: bool in [false, true]:
+					for sd: int in seeds:
+						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, "섞임" if boss else "떼", deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], boss, sd)])
+			main.free()
+			await _frame(2)
+	print("[card-loss-done] ", hero)
+	quit()
+
+
+func _frame(n: int = 1) -> void:
+	for i in n:
+		_clock += 1000.0 / 60.0
+		await process_frame
+
+
+func _open(id: StringName, n: int) -> void:
+	seed(4)
+	GameSettings.hero_stages = {}
+	SkillGrowthData.mode = 1
+	SkillGrowthData.top_open = true
+	main = await ShotStage.open(self, (load("res://data/heroes/%s.tres" % hero) as HeroData).home_stage, hero)
+	for m in main.find_children("*", "Node", true, false):
+		if m is StageHazards or m is BattleEvent or m is AllyShow:
+			m.process_mode = Node.PROCESS_MODE_DISABLED
+	player = main.get_node("Player") as Player
+	player.grant_invulnerability(99999.0)
+	caster = player.get_node("SkillCaster") as SkillCaster
+	caster.hit_stop_enabled = false
+	caster.auto_finish_on = false
+	(player.get_node("AutoAttack") as AutoAttack).set_physics_process(false)
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	sp.max_alive = 999
+	sp.waves.phase = WaveRunner.Phase.BOSS
+	await _frame(60)
+	SkillGrowthData.mode = 1
+	spot = ShotStage.brazier_spot(main) + Vector2(0, 220)
+	var b := main.build as RunBuild
+	for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+		if u.id == id:
+			for i in n:
+				b.apply(u)
+	SynergyState.announce.clear()
+
+
+func _clear() -> void:
+	for e in get_nodes_in_group(Enemy.GROUP):
+		e.free()
+	for n in main.find_children("*", "Node2D", true, false):
+		if is_instance_valid(n) and (n is DamageZone or n is SummonCritter or n is WaveRake or n is OrbitGlyphs or n is Projectile):
+			n.queue_free()
+
+
+func _fight(plan: Array, with_boss: bool, sd: int) -> String:
+	_clear()
+	await _frame(90)
+	ShotStage.move_hero(main, spot)
+	player.facing = Vector2.RIGHT
+	seed(sd)
+	VfxRng.seed_for_test(sd)
+	FightRng.seed_run(sd)
+	CritterSwat.reset()
+	BossShake.reset()
+	_clock = 1000000.0  # 싸움마다 같은 때에서 (불러오는 데 걸린 프레임 수와 상관없이)
+	_born = sd * 1000
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	sp.rng.seed = sd
+	if Feedback.instance:  # 흔들린 화면 중심을 적 자리가 쓴다 (game_autopilot과 같게)
+		Feedback.instance._rng.seed = sd + 31
+		Feedback.instance._shake_rng.seed = sd + 37
+	var log := {"crowd": 0, "boss": 0, "n": 0}
+	var turn := randf() * TAU
+	var foes := int(_env("HH_LOSS_FOES", "14"))
+	var body: Array[Enemy] = []
+	for i in foes + (1 if with_boss else 0):
+		var is_boss := with_boss and i == foes
+		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
+		d.xp = 0
+		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))
+		if e == null:
+			continue
+		body.append(e)
+		e.health.max = 99999999
+		e.health.current = 99999999
+		var side := "boss" if is_boss else "crowd"
+		e.health.damaged.connect(func(_e: Node, _k: int, a: int, _i: int, _m: float, _p: int) -> void:
+			log["n"] += 1
+			log[side] += a)
+	await _frame(20)
+	for s in caster._cd:
+		caster._cd[s] = 0.0
+	var next := plan.map(func(p: StringName) -> float: return 0.0 if p == plan[0] else 3.0)  # 매화는 벌레가 모인 뒤부터
+	var casts := 0
+	var slow_top := 0
+	var slow_sum := 0
+	for f in roundi(SECS * 60.0):
+		for i in plan.size():
+			if f / 60.0 >= next[i]:
+				next[i] += float(EVERY[plan[i]])
+				casts += 1
+				if plan[i] == &"dash":
+					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60))
+				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
+		await _frame()
+		player.global_position = spot
+		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
+		slow_top = maxi(slow_top, slowed)
+		slow_sum += slowed
+	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0]
