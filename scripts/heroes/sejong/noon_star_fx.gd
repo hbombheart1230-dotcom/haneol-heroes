@@ -1,8 +1,9 @@
 class_name NoonStarFx
 extends Node2D
 ## 짝패 '정오의 별'의 그림과 한 방 (32): 바늘 끝에 붙은 빛이 판의 눈금을 따라 돌다가, '오'에 서는 순간 판을 떠나 휘어 솟고, 그 빛이 유성이 되어 가장 센 적의 머리 위로 떨어진다.
-## 새 그림 없음: 붓 꼬리(StarTail)와 0장 유성의 그림·터짐·타수 그대로 (MeteorSkill.strike). 닿기 lock_before초 전에 자리를 못박아, 비키면 빗나간다.
-## 닿는 때(정오 + 0.32초)는 바늘이 '자' 쪽 적을 다시 훑기 전의 조용한 틈: 한 바퀴 끝에 두면 바늘 타격 그림에 묻혔다.
+## 새 그림 없음: 붓 꼬리(StarTail)와 유성의 그림·터짐·타수 그대로 (MeteorSkill.strike, 크기만 eff.size배). 닿기 lock_before초 전에 자리를 못박아, 비키면 빗나간다.
+## 닿는 순간 적의 발밑에서 흙과 먹이 옆으로 퍼지고 (BossHitFx, 적 아래 층), 맞은 센 적은 크게 휘청이며, 둘레 졸병은 바깥으로 반 걸음 밀린다.
+## 닿는 때(정오 + 0.36초)는 바늘이 '자' 쪽 적을 다시 훑기 전의 조용한 틈: 한 바퀴 끝에 두면 바늘 타격 그림에 묻혔다.
 
 var ctx: SkillContext
 var star: MeteorSkill
@@ -31,6 +32,7 @@ func launch(p_foe: Enemy) -> void:
 	foe = p_foe
 	_go = _t
 	_track()
+	_sound(eff.rise_sfx, eff.rise_db, eff.rise_pitch)
 
 
 func fade_out() -> void:
@@ -58,10 +60,34 @@ func _physics_process(delta: float) -> void:
 	if not landed and _t >= land_at():
 		landed = true
 		if is_instance_valid(ctx.player) and not ctx.player.is_dead():
-			hits = star.strike(ctx, aim, star.damage, star.radius)
+			_land()
 	queue_redraw()
 	if _t >= land_at() + eff.trail_time or _t >= _out + eff.trail_time:
 		queue_free()
+
+
+func _land() -> void:
+	var near := BeatHits.alive(ctx.enemies_in_radius(aim, star.radius))
+	if foe in near:
+		foe.health.damaged.connect(_reel, CONNECT_ONE_SHOT)
+	BossHitFx.play(eff.land_hit, aim, star.radius)
+	hits = star.strike(ctx, aim, star.damage, star.radius)
+	_sound(eff.land_sfx, eff.land_db, 1.0)
+	for en in near:
+		if en != foe and not CritterSwat.is_boss_tier(en) and en.launch and not en.launch.active():
+			var out := en.global_position - aim
+			ComboSteps.launch(en, out.normalized() if out.length_squared() > 0.01 else Vector2.UP, eff.push_px)
+
+
+## 맞은 센 적: 젖혀지는 크기만 크게 (그림만, 경직·자리는 유성 그대로).
+func _reel(_e: Node, _k: int, _a: int, _i: int, _m: float, _p: int) -> void:
+	if is_instance_valid(foe) and foe.reaction:
+		foe.reaction.swell.call_deferred(eff.reel, foe.global_position - sky())
+
+
+static func _sound(kind: StringName, db: float, pitch: float) -> void:
+	if kind != &"" and Feedback.instance:
+		Feedback.instance.play_db(kind, db, pitch)
 
 
 ## 빛이 도는 자리 (t초).
@@ -100,13 +126,14 @@ func _draw() -> void:
 	var up := clampf((_t - _go) / eff.rise_time, 0.0, 1.0)  # 오를수록 짧고 옅게: 길게 두면 곧은 막대로 보였다
 	var gone := clampf((_t - _out) / eff.trail_time, 0.0, 1.0)
 	if _t < drop_at() + eff.trail_time and gone < 1.0 and not landed:
-		_add(tails, light, 0.0, eff.light_px, minf(_t / 0.1, 1.0) * (1.0 - gone) * (1.0 - 0.7 * up), true, 1.0 - 0.65 * up)
+		_add(tails, light, 0.0, eff.light_px, minf(_t / 0.1, 1.0) * (1.0 - gone) * (1.0 - 0.45 * up), true, 1.0 - 0.6 * up)
 	if _t > drop_at() and not landed:  # 닿은 뒤에는 터짐만: 남은 꼬리는 막대로 보였다
 		_add(tails, fall, drop_at(), eff.tail_px, 1.0, false)
 	tails.flush(self)
-	if _t >= drop_at() and not landed:
-		var grow := minf((_t - drop_at()) / 0.05, 1.0)
-		StarRainFx.ball(self, star.fall_art, fall(_t), (aim - sky()).angle() - deg_to_rad(star.fall_angle_deg), star.fall_size * lerpf(0.6, 1.0, grow), grow)
+	var born := drop_at() - eff.bud_time  # 솟는 획의 끝에서 별이 맺힌다: 빛이 스러지고 별이 나기까지 비던 틈을 잇는다
+	if _t >= born and not landed:
+		var grow := minf((_t - born) / eff.bud_time, 1.0)
+		StarRainFx.ball(self, star.fall_art, fall(_t) if _t >= drop_at() else light(_t), (aim - sky()).angle() - deg_to_rad(star.fall_angle_deg), star.fall_size * lerpf(0.35, 1.0, grow), grow)
 		draw_set_transform(Vector2.ZERO)
 
 

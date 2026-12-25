@@ -1,7 +1,7 @@
 extends SceneTree
 ## 세종 짝패 '정오의 별' (32): 완성한 해시계 + 유성 1장. 짝 없음 / 짝 있음을 같은 자리·같은 적으로. 화면 너비 4:5 jpg.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/noon_star_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [센 적=boss_general]
-## 파일 <off|on>_<해시계를 쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 정오 = 450 ms, 닿음 = 770 ms.
+## 파일 <off|on>_<해시계를 쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 정오 = 450 ms, 닿음 = 810 ms.
 
 
 func _initialize() -> void:

@@ -1,6 +1,6 @@
 class_name SynergyNoonStar
 extends SynergyCall
-## 세종 짝패 '정오의 별' (32, 메인 12-26): 해시계(counter)를 쓰면 바늘이 '오' 눈금에 서는 순간, 판 안의 가장 센 적 하나에게 0장 크기의 유성(dash) 하나가 떨어진다 (NoonStarFx).
+## 세종 짝패 '정오의 별' (32, 메인 12-26): 해시계(counter)를 쓰면 바늘이 '오' 눈금에 서는 순간, 판 안의 가장 센 적 하나에게 0장의 size배 유성(dash) 하나가 떨어진다 (NoonStarFx).
 ## 판에 적이 없으면 안 떨어지고 (다음 바퀴의 정오에 다시 본다), 떨어진 뒤 lock초는 다시 안 부른다. 유성의 쉬는 시간과 따로 (캐스터를 거치지 않는다).
 ## 해시계·유성 파일은 그대로 둔다: 해시계의 자리와 바퀴는 발동 직전 같은 셈으로 읽는다.
 
@@ -9,14 +9,33 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export_group("그림 (NoonStarFx)")
 ## 빛이 판을 떠나 하늘로 휘어 솟는 시간, 유성이 떨어지는 시간 (초).
 @export var rise_time: float = 0.14
-@export var fall_time: float = 0.18
+@export var fall_time: float = 0.22
 ## 닿기 이만큼 전에 자리를 못박는다 (초), 꼬리가 끌리는 시간 (초).
 @export var lock_before: float = 0.1
 @export var trail_time: float = 0.09
 ## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px, 좌우는 빛이 올라온 쪽), 빛줄기와 유성 꼬리의 굵기 (px).
 @export var sky: Vector2 = Vector2(150, -300)
 @export var light_px: float = 22.0
-@export var tail_px: float = 44.0
+@export var tail_px: float = 58.0
+## 별이 솟는 획의 끝에서 맺히는 시간 (초, 떨어지기 전).
+@export var bud_time: float = 0.06
+@export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
+## 0장 유성보다 이만큼 크게: 별 그림·터짐·맞는 넓이 함께.
+@export var size: float = 1.4
+## 적의 발밑에서 옆으로 퍼지는 흙과 먹 (BossHitFx, 적 아래 층).
+@export var land_hit: BossHitData
+## 맞은 센 적이 젖혀지는 크기 (여느 타의 배, 그림만), 둘레 졸병이 밀리는 거리 (px, 반 걸음).
+@export var reel: float = 1.8
+@export var push_px: float = 36.0
+## 별이 떨어지는 동안 그 둘레 (맞는 넓이의 배) 적의 바늘 타격 그림을 내지 않는다 (피해·숫자는 그대로), 닿은 뒤 이만큼 더 (초).
+@export var hush_reach: float = 1.3
+@export var hush_after: float = 0.08
+@export_group("소리")
+@export var rise_sfx: StringName = &"gugak_pyeon"
+@export var rise_db: float = 0.0
+@export var rise_pitch: float = 1.5
+@export var land_sfx: StringName = &"gugak_jing"
+@export var land_db: float = 6.0
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -24,14 +43,18 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var dial := (ctx.skill if ctx else null) as SundialSkill
 	if star == null or dial == null or float(ctx.player.get_meta(_key(), -INF)) > SynergyMark.now():
 		return null
-	return NoonRun.new(self, ctx, dial, plain(star, call_mult))
+	return NoonRun.new(self, ctx, dial, plain(star, call_mult, size))
 
 
-## 패 없는 유성 하나 (0장 크기·타수·그림), 피해 × mult.
-static func plain(s: MeteorSkill, mult: float) -> MeteorSkill:
+## 패 없는 유성 하나 (0장의 타수·그림, 크기 × k), 피해 × mult. 소리는 NoonStarFx가 낸다.
+static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	var c := s.duplicate() as MeteorSkill
 	c.vfx_level = 0
+	c.radius_base *= k
 	c.radius = c.radius_base
+	c.fall_size *= k
+	c.impact_sfx = &""
+	c.impact_sfx_early = &""
 	c.beats = mini(c.beats, c.tremor_beats)
 	c.extra_stars = 0
 	c.orbit_stars = 0
@@ -55,12 +78,18 @@ class NoonRun extends SkillRun:
 	var sweep: float
 	var turns: int
 	var fx: NoonStarFx
+	var dial_ctx: SkillContext  # 바늘이 치는 시전 (그림만 잠깐 재운다)
+	var loud: SkillDef
 	var _t := 0.0
 	var _turn := 0
+	var foe_found := false
+	var _until := INF
 
 	func _init(p_eff: SynergyNoonStar, c: SkillContext, dial: SundialSkill, p_star: MeteorSkill) -> void:
 		eff = p_eff
 		star = p_star
+		dial_ctx = c
+		loud = dial
 		ctx.player = c.player
 		ctx.world = c.world
 		ctx.fx = c.fx
@@ -91,9 +120,12 @@ class NoonRun extends SkillRun:
 			return true
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			_fade()
+			_wake()
 			finished = true
 			return true
 		_t += delta
+		if foe_found:
+			return _hush()
 		if _t < sweep * (_turn + float(NOON) / 12.0):
 			return false
 		_turn += 1
@@ -104,10 +136,33 @@ class NoonRun extends SkillRun:
 				ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
 			if is_instance_valid(fx):
 				fx.launch(foe)
-		elif _turn >= turns:
+			foe_found = true
+			return false
+		if _turn >= turns:
 			_fade()
-		finished = foe != null or _turn >= turns
+			finished = true
 		return finished
+
+	## 별이 떨어지는 동안: 떨어질 자리 둘레 적의 바늘 타격 그림만 건너뛴다 (한 적에 한 번 그림이라는 있는 규칙으로).
+	func _hush() -> bool:
+		if is_instance_valid(fx) and not fx.landed:
+			if fx._t >= fx.drop_at():
+				_until = _t + eff.hush_after
+				if dial_ctx.skill == loud:
+					dial_ctx.skill = loud.duplicate() as SkillDef
+					dial_ctx.skill.hit_vfx_once = true
+				for en in ctx.enemies_in_radius(fx.aim, star.radius * eff.hush_reach):
+					dial_ctx._vfx_hit_done[en.get_instance_id()] = true
+			return false
+		if _t >= _until or dial_ctx.skill == loud:
+			_wake()
+			finished = true
+		return finished
+
+	func _wake() -> void:
+		if dial_ctx.skill != loud:
+			dial_ctx.skill = loud
+			dial_ctx._vfx_hit_done.clear()
 
 	func _fade() -> void:
 		if is_instance_valid(fx):
@@ -115,5 +170,6 @@ class NoonRun extends SkillRun:
 
 	func cancel() -> bool:
 		_fade()
+		_wake()
 		finished = true
 		return true
