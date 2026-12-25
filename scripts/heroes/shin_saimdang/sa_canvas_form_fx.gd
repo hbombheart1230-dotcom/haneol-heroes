@@ -9,12 +9,12 @@ const ARMS: Array[Vector2] = [Vector2(0.1, 1.0), Vector2(1.45, 0.86), Vector2(2.
 const TURN := 2.2       ## 가닥이 바깥까지 도는 각
 const DRY := 0.4
 const COILS := 3
-const WIDE: Array[float] = [110.0, 24.0, -12.0]  ## 감는 반지름: 적 몸 끝에서 (나타날 때, 둘째로 맞을 때, 다 조였을 때)
+const WIDE: Array[float] = [95.0, 10.0, -32.0]  ## 감는 반지름: 맞는 반경에서 (나타날 때, 둘째로 맞을 때, 다 조였을 때)
 const ROUND := 4.2      ## 조이는 동안 도는 각 (한 바퀴의 3분의 2)
 const TWIST := 0.9      ## 다 조인 순간 마저 비틀리는 각
-const SPAN := 1.5       ## 획 하나가 덮는 각 (셋 사이가 뜬다)
+const SPAN := 1.8       ## 획 하나가 덮는 각 (셋 사이가 뜬다)
 const FLAT := Vector2(1.0, 0.72)
-const FOOT := 0.75      ## 감는 가운데는 발치 쪽 (맞는 반경의 몫만큼 아래)
+const FOOT := 0.45      ## 감는 가운데는 발치 쪽 (맞는 반경의 몫만큼 아래)
 
 var reach := 0.0
 var half := 0.0
@@ -142,6 +142,6 @@ func _stroke(b: SaBrushBatch, i: int, layer: int, thin: float = 1.0) -> void:
 	for j in 15:
 		var u := j / 14.0
 		way.append(Vector2.from_angle(head - SPAN * (1.0 - u)) * FLAT * r * (1.0 + 0.55 * (1.0 - u)) + Vector2(0, half * FOOT + 55.0 * dry * (0.5 + 0.5 * u)))
-	var thick: float = minf(130.0, r * 1.15) * (1.0 + 0.4 * pinch) * [1.0, 0.72, 0.25][layer] * thin
+	var thick: float = minf(230.0, r * 1.3) * (1.0 + 0.35 * pinch) * [1.0, 0.76, 0.26][layer] * thin
 	var a: float = (1.0 - dry) * [1.0, 0.92, 0.8][layer]
 	b.ribbon(way, thick, Color(INKS[layer], a), dry * 0.5, clampf(_t / 0.16, 0.0, 1.0))
