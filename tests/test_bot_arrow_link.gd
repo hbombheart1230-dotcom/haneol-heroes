@@ -5,6 +5,7 @@ const STAGE := "res://data/stages/hansan_1592.tres"
 
 var _keep: Dictionary
 var _on: bool
+var _skilled: Array
 var _sim: StageSim
 
 
@@ -12,18 +13,24 @@ func before_test() -> void:
 	BossSim.reset_globals()
 	_keep = BotHands.P
 	_on = BotArrow.ON
+	_skilled = [SimSkilled.on, SimSkilled.prob, SimSkilled.delay]
 	BotHands.P = BotProfile.of("human")
 	BotHands.P["react"] = [0.0, 0.0]
 	BotHands.P["miss"] = 0.0
 	BotHands.P["crowd"] = 0.0
 	BotHands.P["walk_err"] = 0.0
 	BotHands.P["walk_p"] = 1.0
+	BotHands.P["charge"] = false  # 끔 틱에 쥔 4번이 켬 틱을 막지 않게
 	_sim = StageSim.new(self)
 	await _sim.setup_stage(ResourceLoader.load(STAGE, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme, 11)
 
 
 func after_test() -> void:
 	_sim.free_all()
+	SimSkilled.on = _skilled[0]  # BotHands.bind가 바꾼다
+	SimSkilled.prob = _skilled[1]
+	SimSkilled.delay = _skilled[2]
+	SimSkilled.reset()
 	BotHands.P = _keep
 	BotArrow.ON = _on
 	BotArrow.reset()

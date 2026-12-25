@@ -65,6 +65,20 @@ func test_non_walker_waits_then_flicks() -> void:
 	assert_str(_tick(w, [], 0.0)).is_equal("dash")
 
 
+## 알아채자마자 튕기는 버릇 (dash_at notice)은 화살에도 그대로다. 내닫아 설 자리가 화살 길이면 반대로 간다.
+func test_notice_hand_flicks_at_once_to_the_clear_side() -> void:
+	var w := _world(700.0, 0.0, 0.0)
+	var p: Player = w["p"]
+	BotHands.P["walk"] = false
+	BotHands.P.erase("walk_p")
+	BotHands.P["dash_at"] = "notice"
+	BotHands.P["aim_err"] = 0.0
+	var out := SimDodge.side(Vector2.RIGHT, Vector2(700.0, 0.0))
+	_arrow(p.get_parent(), Vector2(-700.0, 0.0) + out * p.dash_distance)
+	assert_str(_tick(w, [], 0.0)).is_equal("dash")
+	assert_float(p.get_dash_direction().dot(out)).is_less(0.0)
+
+
 ## 화살은 적이 하나도 안 남아도 보인다. 보는 것은 움직일 수 없을 때도 한다 (반응 시계가 그때 시작).
 func test_looks_while_busy() -> void:
 	var w := _world(500.0, 0.3, 0.0)
