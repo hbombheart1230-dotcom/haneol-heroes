@@ -1,0 +1,83 @@
+extends CardsV4Rig
+## 뇌진격 몰아치기 '치솟는 바위' (32): 금이 가장 센 적에게 모여 바위가 한 번 솟는다. 그 적만 한 번 더 맞고, 완성의 바깥으로 솟는 땅은 같이 나오지 않는다.
+
+const DT := 1.0 / 60.0
+const CARDS := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"quake_rock": 1}
+
+
+func _run(foes: Array, cancel_at: float = INF) -> Dictionary:
+	var rb := _build(GW, CARDS)
+	var q := rb.hero.kit.tap as QuakeSkill
+	var made: Array[Enemy] = []
+	for f in foes:
+		made.append(_foe(f[0], f[1]))
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = q
+	var run := RisingRockRun.new(q, ctx, Vector2.ZERO)
+	var t := 0.0
+	var first := -1.0
+	while not run.finished and t < 3.0:
+		t += DT
+		if t >= cancel_at:
+			run.cancel()
+		run.tick(DT)
+		if first < 0.0 and made.any(func(e: Enemy) -> bool: return int(e.get_meta(&"n")) > 0):
+			first = t
+	return {"q": q, "foes": made, "run": run, "first": first}
+
+
+func test_only_the_strongest_is_hit_once() -> void:
+	var r := _run([[Vector2(60, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, 80), MID], [Vector2(0, -80), HEAVY]])
+	var q: QuakeSkill = r.q
+	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0, 0])
+	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(q.damage * q.rock_ratio))
+	assert_float(r.first).is_equal_approx(q.aftershock_delay + q.gather_time, 0.05)  # 금이 다 모인 때
+
+
+func test_rank_order() -> void:
+	_build(GW)
+	var soldier := _foe(Vector2.ZERO, SOLDIER)
+	var elite := _foe(Vector2.ZERO, HEAVY)
+	var boss := _foe(Vector2.ZERO, BOSS)
+	assert_object(StrongestFoe.of([soldier, boss, elite] as Array[Enemy])).is_same(boss)
+	assert_object(StrongestFoe.of([soldier, elite] as Array[Enemy])).is_same(elite)
+	var worn := _foe(Vector2.ZERO, SOLDIER)
+	worn.health.current = 10
+	assert_object(StrongestFoe.of([worn, soldier] as Array[Enemy])).is_same(soldier)
+	assert_object(StrongestFoe.of([] as Array[Enemy])).is_null()
+
+
+func test_cast_uses_the_rock_instead_of_the_heave() -> void:
+	var rb := _build(GW, CARDS)
+	_foe(Vector2(80, 0), BOSS)
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = rb.hero.kit.tap
+	assert_object((rb.hero.kit.tap as QuakeSkill)._strike_now(ctx)).is_instanceof(RisingRockRun)
+
+
+func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
+	var r := _run([])
+	assert_object(r.run.fx).is_null()
+	assert_bool(r.run.finished).is_true()
+	enemies.clear()
+	r = _run([[Vector2(60, 0), BOSS]], 0.35)
+	assert_int(int(r.foes[0].get_meta(&"n"))).is_equal(0)
+	assert_bool(r.run.cancelled).is_true()
+
+
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 바위는 땅 위로만 서고 큰 바위가 가장 높다.
+func test_shape() -> void:
+	var at := Vector2(90, 30)
+	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
+	var paths := RisingRockFx.plan(at, Vector2.ZERO, 180.0, tips, 7)
+	assert_int(paths.size()).is_greater_equal(4)
+	for p in paths:
+		assert_vector(p[p.size() - 1]).is_equal_approx(Vector2.ZERO, Vector2(0.1, 0.1))
+		assert_float(p[0].length()).is_greater(180.0 * 0.4)
+	var box := RisingRockFx.mesh(130.0).get_aabb()
+	assert_float(-box.position.y).is_between(125.0, 140.0)
+	assert_float(box.size.x).is_less(190.0)
+	assert_float(RisingRockFx.risen(0.0)).is_equal(0.0)
+	assert_float(RisingRockFx.risen(1.0)).is_equal_approx(1.0, 0.001)

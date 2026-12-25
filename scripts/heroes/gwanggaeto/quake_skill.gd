@@ -58,6 +58,12 @@ extends SkillDef
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
+@export_group("몰아치기 · 치솟는 바위 (32)")
+## 0보다 크면 완성의 바깥으로 이어 솟는 땅 대신, 금이 가장 센 적에게 모여들어 그 밑에서 바위가 한 번 솟는다 (RisingRockRun).
+## 피해는 그 적에게만 damage × 이 비율.
+@export var rock_ratio: float = 0.0
+@export var gather_time: float = 0.34
+@export var rock_shake: float = 0.3
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금 위에서 돌이 더 솟는다 (갈수록 바깥, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
@@ -105,7 +111,8 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 			(func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * 0.6 * p - PI * 0.5) * r * lerpf(1.0, 0.35, p)),
 			FxBeatPlay.hits_of(targets_at(ctx, center, dir), land))
 	if aftershock_delay > 0.0:
-		var run := AftershockRun.new(self, ctx, center, dir, made[0] if made else null)
+		var quake: QuakeEarthFx = made[0] if made else null
+		var run: GroundHeaveRun = RisingRockRun.new(self, ctx, center, dir, quake) if rock_ratio > 0.0 else AftershockRun.new(self, ctx, center, dir, quake)
 		run.hits = hits
 		return run
 	return SkillRun.instant(hits)

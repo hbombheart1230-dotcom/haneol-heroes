@@ -13,6 +13,15 @@ msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
 #: data/upgrades/gwanggaeto.tres:title
+msgid "금이 모여 바위가 솟는다"
+msgstr "Cracks meet, a rock erupts"
+
+msgid "뇌진격 · 치솟는 바위"
+msgstr "Thunderquake · Rising Rock"
+
+msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
+msgstr "Cracks close on the strongest foe\nand a great rock erupts"
+
 msgid "뇌진격 · 솟는 돌"
 msgstr "Thunderquake · Bursting Rocks"
 

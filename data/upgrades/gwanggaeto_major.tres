@@ -189,6 +189,27 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_restamp_0")])
 
+[sub_resource type="Resource" id="Mod_quake_rock_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"rock_ratio"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Up_quake_rock"]
+script = ExtResource("2_up")
+id = &"quake_rock"
+form_of = &"tap"
+line = "금이 모여 바위가 솟는다"
+title = "뇌진격 · 치솟는 바위"
+description = "금이 가장 센 적에게 모여
+큰 바위가 솟는다"
+icon = ExtResource("icon_major_aftershock")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_rock_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock")])

@@ -105,6 +105,16 @@ func throw_at(k: float, power: float) -> void:
 				break
 
 
+## 큰 금들의 바깥 끝 (세계 좌표, 곁가지 빼고): 몰아치기의 금이 여기서 이어 돌아온다 (RisingRockFx).
+func tips() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in _paths:
+		if float(p["at"]) <= 0.0:
+			var pts: PackedVector2Array = p["pts"]
+			out.append(global_position + pts[pts.size() - 1])
+	return out
+
+
 ## 지금 솟는 앞이 가운데에서 얼마나 나갔나 (닿는 끝 = 1, 아직이면 0보다 작다).
 func front() -> float:
 	return (_t - _heave_at) / _heave_time if _t >= _heave_at else -1.0

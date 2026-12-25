@@ -68,6 +68,7 @@ static func warm(parent: Node) -> void:
 	s.field_tick(Vector2.ZERO, 40.0)
 	s.rocks(Vector2.ZERO, 40.0, 1, 0.5, 0.7)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
+	RisingRockFx.warm(parent)
 
 
 func _ready() -> void:
