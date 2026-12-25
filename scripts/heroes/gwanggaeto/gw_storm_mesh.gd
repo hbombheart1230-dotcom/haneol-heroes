@@ -22,7 +22,7 @@ static func of(kind: StringName) -> ArrayMesh:
 const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"rock": 6}
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
-static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물)
+static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물, 부호 = 어느 쪽)
 static var _ways: Dictionary = {}  # 큰 갈라짐 벌 → 갈래 길들 (틈에서 솟는 빛이 같은 길을 탄다)
 
 
@@ -68,7 +68,13 @@ static func _make(kind: StringName) -> ArrayMesh:
 ## 길이 1인 길 그물(run·trail)의 set_no번 벌이 옆으로 얼마나 뻗었나.
 static func half(kind: StringName, set_no: int) -> float:
 	of(kind)
-	return _half[kind][set_no]
+	return absf(_half[kind][set_no])
+
+
+## 가장 먼 가지가 난 쪽 (+1 / -1).
+static func long_side(kind: StringName, set_no: int) -> float:
+	of(kind)
+	return 1.0 if _half[kind][set_no] >= 0.0 else -1.0
 
 
 ## 들쭉날쭉한 길: a → b를 가운데 밀기로 deep번 쪼갠다. amp = 첫 밀기 (길이 몫), 쪼갤 때마다 절반 남짓. 끝점은 그대로.
@@ -204,7 +210,7 @@ class Ribbons:
 		var far := 0.0
 		for i in _p.size():
 			if floorf((_u[i].x + 2.0) / 4.0) == n:
-				far = maxf(far, absf(_p[i].y))
+				far = _p[i].y if absf(_p[i].y) > absf(far) else far
 		return far
 
 	## 길 pts에 띠: 굵기 몫 w0 → w1 (끝 0 = 뾰족), 길 몫 s0 → s1.

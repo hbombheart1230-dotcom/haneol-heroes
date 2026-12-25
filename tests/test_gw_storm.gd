@@ -153,17 +153,26 @@ func test_dash_path_uses_its_own_layers_and_empties() -> void:
 
 ## 감전 지대는 둥글게 맞는다: 넓은 벼락이면 튀는 자리도 원 안에 고르게 (길 위에만 있었다, 31).
 func test_wide_field_sparks_cover_the_circle() -> void:
+	var quarters := {}
+	for n in 4:  # 네 번 치는 동안 (그림 없는 시험 기계에서는 놓인 자리를 되읽을 수 없어 셈을 본다)
+		for i in 3:
+			var at := GwStorm.field_spot(n * 2.4, i, float(i) * 0.5)
+			assert_float(at.length()).is_between(0.49, 0.86)
+			quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
+	assert_int(quarters.size()).is_equal(4)
+
+
+## 넓은 벼락 길: 굵은 벼락과 가는 벼락의 먼 가지가 길 양옆 맞는 끝에 다 닿는다 (한쪽만 닿았다, 31).
+func test_wide_path_reaches_both_edges() -> void:
 	var s: GwStorm = auto_free(GwStorm.new())
 	add_child(s)
-	for i in 4:
-		s.field_tick(Vector2.ZERO, 160.0, Vector2.RIGHT, 180.0)
-	var mm: MultiMesh = s._cracks.multimesh
-	var quarters := {}
-	for i in 12:
-		var at := mm.get_instance_transform_2d(i).origin
-		assert_float(at.length()).is_less(160.0)
-		quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
-	assert_int(quarters.size()).is_equal(4)
+	for i in int(GwStormMesh.SETS[&"run"]):
+		var k := GwStorm.side_k(&"run", i, 200.0, 170.0)
+		var tip := Vector2(0.5, GwStormMesh.half(&"run", i) * GwStormMesh.long_side(&"run", i))
+		for side: float in [1.0, -1.0]:
+			var y := (s._along(Vector2.ZERO, Vector2(200, 0), k, side * GwStormMesh.long_side(&"run", i)) * tip).y * side
+			assert_float(absf(y)).is_between(76.0, 105.0)
+			assert_bool(y * (s._along(Vector2.ZERO, Vector2(200, 0), k, GwStormMesh.long_side(&"run", i)) * tip).y > 0.0).is_true()
 
 
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
