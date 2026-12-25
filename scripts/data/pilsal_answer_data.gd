@@ -98,7 +98,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 떨어지는 시간 (그 뒤 기꺾, 그동안은 움직여도 됨) · 화면 위 눈 더미의 획 (비면 그림 없음).
 @export var still_shouts: PackedFloat32Array = PackedFloat32Array()
 @export var still_fall: float = 0.0
-@export var still_snow: ElementStrokeData
+@export var still_snow: SnowSlideData
 @export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
