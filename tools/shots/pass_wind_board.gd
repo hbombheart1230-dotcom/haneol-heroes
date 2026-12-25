@@ -30,6 +30,7 @@ func _run() -> void:
 
 
 func _stage(id: String, out: String) -> void:
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%s.cfg" % [OS.get_process_id(), id]  # 전장마다 새 파일: 두 번째부터 저장된 첫 전장으로 되돌아갔다
 	var main: Node = await ShotStage.open(self, StringName(id), StringName(PLAN[id]))
 	current_scene = main
 	for i in 200:
