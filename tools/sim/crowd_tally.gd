@@ -6,6 +6,8 @@ extends RefCounted
 ##   seen = 화면 안 졸병 수, ring = 고리에서 기다리는 졸병 수, still = 그 가운데 멈춰 선 몫 (초당 20px 아래)
 ##   nn = 400 안 졸병이 가장 가까운 이웃 졸병과 떨어진 거리 평균 · pairs = 몸이 겹친 쌍 수
 ##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당), starts 졸병 예고 수, ov1 = 앞 1초 안에 시작한 다른 졸병 예고 수 평균, ov3 셋 이상 겹친 몫, ovq 0.25초 안에 이어진 몫
+##   nears = 330 안에 큰 대형 밖 근접 졸병이 셋 이상 있던 초, gap2 = 그동안 졸병 예고가 2초 넘게 없던 초의 합 (넘은 몫만), gapmax = 가장 긴 빈 시간
+##   [crowd-foe] 졸병 종류마다: n 330 안에 온 수, hit 한 번이라도 예고한 수, st 예고 수, first 온 뒤 첫 예고까지 초 평균, sec 330 안에 있던 초
 ##   n150/n250 = 영웅 둘레 그 거리 안의 수 (tr 졸병 · el 정예 · mi 중장 · bo 대장), n250max 졸병 가장 많을 때
 ##   act = 화면 안 예고 중이거나 돌진 중인 적 수 평균, act3 = 셋 이상인 몫 · body = 250 안 졸병 가운데 몸이 다른 적과 겹친 몫
 ##   dirs = 250 안 적이 선 방향 수 (45도 여덟 칸) · free = 가장 넓은 빈 각(도)
@@ -34,6 +36,9 @@ var _strike_frame := -1
 var _began := {}
 var _start_at: Array[float] = []
 var _strikes := 0
+var _idle := {"nears": 0.0, "gap2": 0.0, "gapmax": 0.0, "run": 0.0}
+var _foe := {}
+var _came := {}
 var _struck := 0
 
 
@@ -81,14 +86,52 @@ func _watch(e: Variant) -> void:
 func _starts() -> void:
 	if not is_instance_valid(_p) or _tree.paused:
 		return
+	var close := 0
+	var began := false
 	for x in EnemySteer.peers(_tree):
 		var e := x as Enemy
 		if not is_instance_valid(e) or e.attack == null or e.brain == null or not e.brain.melee or tier(e) != "tr" or e.formation:
 			continue
 		var id := e.get_instance_id()
-		if e.attack.windup_serial > int(_began.get(id, 0)):
+		var on := e.attack.windup_serial > int(_began.get(id, 0))
+		if on:
 			_start_at.append(_t / 60.0)
 		_began[id] = e.attack.windup_serial
+		began = began or on
+		var here := e.global_position.distance_to(_p.global_position) <= 330.0
+		close += int(here)
+		_note(e, id, on, here)
+	_quiet(close, began)
+
+
+## 졸병 종류마다 온 수, 예고, 첫 예고까지 걸린 초.
+func _note(e: Enemy, id: int, on: bool, here: bool) -> void:
+	var k := String(e.data.id)
+	if here and not _came.has(id):
+		_came[id] = _t
+		if not _foe.has(k):
+			_foe[k] = {"n": 0, "hit": 0, "st": 0, "first": 0.0, "sec": 0.0}
+		_foe[k]["n"] += 1
+	if not _came.has(id) or not _foe.has(k):
+		return
+	_foe[k]["sec"] += float(here) / 60.0
+	_foe[k]["st"] += int(on)
+	if on and int(_came[id]) >= 0:
+		_foe[k]["hit"] += 1
+		_foe[k]["first"] += (_t - int(_came[id])) / 60.0
+		_came[id] = -1
+
+
+## 곁에 졸병이 셋 이상인데 아무도 치지 않는 시간.
+func _quiet(close: int, began: bool) -> void:
+	if began:
+		_idle["run"] = 0.0
+	if close < 3:
+		return
+	_idle["nears"] += 1.0 / 60.0
+	_idle["run"] += 1.0 / 60.0
+	_idle["gap2"] += 1.0 / 60.0 if _idle["run"] > 2.0 else 0.0
+	_idle["gapmax"] = maxf(_idle["gapmax"], _idle["run"])
 
 
 ## [1초 안에 (앞뒤) 함께 시작한 다른 졸병 수 평균, 셋 이상 겹친 시작의 몫, 0.25초 안에 이어진 몫]
@@ -336,5 +379,10 @@ func finish(label: String, sd: int, secs: float, kills: int) -> void:
 			o[k] = snappedf(float(o[k]), 0.001)
 		print("[crowd] %s %s seed %d %s" % [label, key, sd, JSON.stringify(o)])
 	var ov := overlap(_start_at)
+	for k: String in _foe:
+		var w: Dictionary = _foe[k]
+		w["first"] = snappedf(float(w["first"]) / maxf(w["hit"], 1.0), 0.01)
+		w["sec"] = snappedf(w["sec"], 0.1)
+		print("[crowd-foe] %s %s seed %d %s" % [label, k, sd, JSON.stringify(w)])
 	print("[crowd-hit] %s seed %d %s" % [label, sd, JSON.stringify({"secs": snappedf(secs, 0.1), "kills": kills, "kps": snappedf(kills / maxf(secs, 1.0), 0.001),
-		"multi": snappedf(float(_struck) / maxf(_strikes, 1.0), 0.001), "strikes": _strikes, "starts": _start_at.size(), "ov1": snappedf(ov[0], 0.001), "ov3": snappedf(ov[1], 0.001), "ovq": snappedf(ov[2], 0.001), "taken": snappedf(_hits / maxf(secs / 60.0, 0.01), 0.01)})])
+		"multi": snappedf(float(_struck) / maxf(_strikes, 1.0), 0.001), "strikes": _strikes, "starts": _start_at.size(), "ov1": snappedf(ov[0], 0.001), "ov3": snappedf(ov[1], 0.001), "ovq": snappedf(ov[2], 0.001), "nears": snappedf(_idle["nears"], 0.1), "gap2": snappedf(_idle["gap2"], 0.1), "gapmax": snappedf(_idle["gapmax"], 0.1), "taken": snappedf(_hits / maxf(secs / 60.0, 0.01), 0.01)})])
