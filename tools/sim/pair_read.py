@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """pair_run.gd의 줄을 갈래끼리 짝지어 견준다.  python pair_read.py <gdunit-scripts.txt> [바탕 갈래=base]
+만주는 맞은 수 말고 받은 피해로 견준다: 들불이 0.5초마다 2씩 데어 수의 46%, 피해의 11%다 (봇 20 보통 24판, 12-26).
 같은 씨앗끼리의 차이(갈래 - 바탕)와 그 95% 어림(씨앗을 다시 뽑기 4000번). 사람 여덟 x 씨앗 셋이라 씨앗은 서로 완전히 따로는 아니다."""
 import json, random, re, sys
 from collections import defaultdict
