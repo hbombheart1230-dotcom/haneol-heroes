@@ -116,6 +116,7 @@ class LettersRun extends SkillRun:
 		ctx.enemy_source = c.enemy_source
 		ctx.hit_stop_enabled = c.hit_stop_enabled
 		ctx.skill = glyph
+		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병은 반 걸음만 밀린다 (멀리 날아가지 않게)
 		_before = _chains()
 		cancelled = true  # 성좌진의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
 
