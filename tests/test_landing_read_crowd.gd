@@ -98,6 +98,8 @@ func _play() -> Array:
 	player.global_position = LAND
 	a.attack._evaded = true
 	player.register_evade()
+	held = 0  # 피한 뒤의 줄만 센다
+	freed = 0
 	var before := _strikes()
 	var from := now
 	var tell_at := -1.0
