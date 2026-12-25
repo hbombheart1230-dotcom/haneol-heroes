@@ -33,11 +33,17 @@ func _run() -> void:
 	for e in sp.get_children():
 		if e is Enemy:
 			e.queue_free()
-	var list: Array[StageHazardData] = [load("res://data/stages/hazards/%s.tres" % a[3])]
+	var list: Array[StageHazardData] = []
+	var fire := a[3].ends_with("+fire")  # 들불도 함께: 불과 불씨 예고가 위에 보이는지
+	if fire:
+		list.append(load("res://data/stages/hazards/manchuria_fire.tres"))
+	list.append(load("res://data/stages/hazards/%s.tres" % a[3].trim_suffix("+fire")))
 	host.setup(list)
 	for i in 4:
 		await process_frame
 	var ev := host.get_child(host.get_child_count() - 1) as BattleEvent
+	if fire:
+		p.global_position = Vector2(-300, -600)
 	for k in range(4, a.size()):
 		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % a[k]), p.global_position + [Vector2(-90, -120), Vector2(150, -170), Vector2(-200, -40), Vector2(60, -260)][(k - 4) % 4])
 		if e:
@@ -50,6 +56,11 @@ func _run() -> void:
 		await process_frame
 	for f in 330:
 		p.grant_invulnerability(9999.0)
+		if fire and f == 60:
+			var g := host.get_child(0) as GrassFire
+			g.grid.ignite(Vector2(-450, -700), 60.0)
+			g.ember = g.grid.cell_at(Vector2(-330, -620))
+			g.clock.warn = 1.5
 		if f == 30:
 			if ev.data.aim == BattleEventData.Aim.VIEW:
 				ev.data.aim = BattleEventData.Aim.HERO

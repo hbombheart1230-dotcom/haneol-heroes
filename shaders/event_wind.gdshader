@@ -15,19 +15,19 @@ float at_px(vec2 p, float l) {
 	return n(p * 0.107 / l);
 }
 
-// 맞는 네모의 둘레까지 (px, 안이 +): 모서리를 둥글리고 들쭉날쭉하게. 바깥 8, 안 14를 넘지 않는다.
+// 맞는 네모의 둘레까지 (px, 안이 +): 모서리를 크게 둥글리고 들쭉날쭉하게. 바깥 8, 안 14 (모서리만 34)를 넘지 않는다.
 float ragged(vec2 p) {
 	vec2 q = abs(p) - half_px;
 	float hard = -(length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0));
-	vec2 c = q + vec2(40.0);
-	float soft = 40.0 - length(max(c, vec2(0.0))) - min(max(c.x, c.y), 0.0);
+	vec2 c = q + vec2(110.0);
+	float soft = 110.0 - length(max(c, vec2(0.0))) - min(max(c.x, c.y), 0.0);
 	float rag = (at_px(p + seed * 900.0, 70.0) - 0.5) * 60.0 + (at_px(p + seed * 500.0, 18.0) - 0.5) * 26.0;
 	rag = rag > 0.0 ? 8.0 * tanh(rag / 8.0) : 14.0 * tanh(rag / 14.0);
-	return clamp(soft + rag, hard - 14.0, hard + 8.0);
+	return clamp(soft + rag, hard - mix(14.0, 34.0, smoothstep(-110.0, -20.0, min(q.x, q.y))), hard + 8.0);
 }
 
 // 바람 줄기 한 겹: 길 len px, 골 lane px. 줄기마다 머리(가는 쪽)는 뭉툭하고 꼬리는 가늘다. go = 흐른 px, few = 드문 정도.
-float gusts(float a, float b, float len, float lane, float go, float few, float salt) {
+float gusts(float a, float b, float len, float lane, float go, float few, float salt, float d) {
 	float row = floor(b / lane);
 	float hr = fract(sin(row * 41.37 + salt + seed * 17.0) * 43758.5453);
 	float g = (a - go * (0.85 + 0.3 * hr)) / len + hr * 9.0;
@@ -38,6 +38,7 @@ float gusts(float a, float b, float len, float lane, float go, float few, float 
 	float y = abs((b / lane - row - 0.5) * lane + (h.z - 0.5) * lane * 0.1);
 	float dry = at_px(vec2(a * 0.06 + salt * 50.0, b * 1.4), 7.0);  // 마른 붓: 꼬리로 갈수록 갈라진다
 	float body = 1.0 - smoothstep(w * 0.55, w + 0.6, y);
+	body *= smoothstep(0.0, 12.0, d - 52.0 * hr * hr);  // 둘레에서 줄기마다 끝나는 데가 다르다
 	return body * step(few, h.x) * smoothstep(0.30, 0.52, dry + f * 0.32) * step(0.8, w);
 }
 
@@ -51,16 +52,18 @@ void fragment() {
 	float e = (a + reach) / (2.0 * reach);  // 0 = 바람이 오는 끝 → 1 = 가는 끝
 	float b = sd + 20.0 * sin(a * 0.0105 - run * 0.004 + seed * 6.0) + 9.0 * sin(a * 0.021 + sd * 0.008 - run * 0.007);  // 줄기가 함께 너울진다
 	float lag = (at_px(vec2(b * 0.4, seed * 700.0), 30.0) - 0.5) * 0.7;  // 줄기마다 앞서거나 뒤처진다
-	float on = smoothstep(-2.0, 6.0, d) * smoothstep(0.0, 0.15, grow * 1.7 - e - lag * 0.8) * smoothstep(0.0, 0.15, e + lag * 0.6 + 0.3 - gone * 1.6);
+	float left = smoothstep(-2.0, 6.0, d) * smoothstep(0.0, 0.15, e + lag * 0.6 + 0.3 - gone * 1.6);
+	float here = left * smoothstep(0.0, 0.14, grow);  // 맞는 넓이 전체의 옅은 그늘: 예고 처음부터 (1초 전에 "여기"가 읽힘)
+	float on = left * smoothstep(0.0, 0.15, grow * 2.0 - e - lag * 0.8);
 	float power = mix(0.8, 1.0, hit);
 	float few = mix(0.45, 0.22, hit);
-	float wide = gusts(a, b, 330.0, 46.0, run, few + 0.12, 3.0);
-	float under = gusts(a, b - 7.0, 330.0, 46.0, run, few + 0.12, 3.0);  // 줄기 아래 그늘
-	float mid = gusts(a, b + 13.0, 230.0, 27.0, run * 1.25, few + 0.1, 11.0);
-	float fine = gusts(a, b + 5.0, 150.0, 12.0, run * 1.5, few + 0.3, 23.0);
+	float wide = gusts(a, b, 330.0, 46.0, run, few + 0.12, 3.0, d);
+	float under = gusts(a, b - 7.0, 330.0, 46.0, run, few + 0.12, 3.0, d);  // 줄기 아래 그늘
+	float mid = gusts(a, b + 13.0, 230.0, 27.0, run * 1.25, few + 0.1, 11.0, d);
+	float fine = gusts(a, b + 5.0, 150.0, 12.0, run * 1.5, few + 0.3, 23.0, d);
 	float film = smoothstep(0.42, 0.62, at_px(vec2(a * 0.45, b), 46.0));  // 바람 쪽으로 쓸린 땅의 눈
-	vec4 o = over(vec4(0.0), deep_col.rgb, (0.20 + 0.42 * under) * on);
-	o = over(o, core_col.rgb, (0.08 + 0.34 * film) * on * power);
+	vec4 o = over(vec4(0.0), deep_col.rgb, 0.24 * here + 0.40 * under * on);
+	o = over(o, core_col.rgb, (0.08 + 0.34 * film) * mix(here * 0.5, on, on) * power);
 	o = over(o, mix(body_col.rgb, core_col.rgb, 0.75), wide * 0.88 * on * power);
 	o = over(o, hot_col.rgb, max(mid * 0.95, fine * 0.85) * on * power);
 	COLOR = o;

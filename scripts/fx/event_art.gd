@@ -36,6 +36,7 @@ func begin() -> void:
 	after = 0.0
 	_run = VfxRng.range_f(0.0, 40.0)
 	visible = true
+	RenderingServer.canvas_item_set_draw_index(ev.get_canvas_item(), -1)  # 다른 장치(들불·불씨 예고) 아래에 (노드 차례는 그대로)
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("half_px", half())
 	m.set_shader_parameter("way", ev.data.linger_wind.rotated(ev.angle).normalized() if ev.data.linger_wind != Vector2.ZERO else Vector2.DOWN)
@@ -61,7 +62,7 @@ func half() -> Vector2:
 	return half_of(ev.data)
 
 
-## 맞는 넓이의 절반 (순수): 원은 반지름, 영역은 크기의 절반.
+## 맞는 넓이의 절반 (순수): 원은 반지름, 영역은 크기의 절반. 줄 사건(LINE)의 그림은 없다.
 static func half_of(b: BattleEventData) -> Vector2:
 	return Vector2(b.radius, b.radius) if b.shape == BattleEventData.Shape.CIRCLE else b.area_size * 0.5
 

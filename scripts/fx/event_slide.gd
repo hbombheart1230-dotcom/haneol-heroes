@@ -22,7 +22,7 @@ static func make(a: EventArtData, at: Vector2, half: Vector2) -> EventSlide:
 	v.material = a.slide.material(SnowBalls.SHADER)
 	v._mass.show_behind_parent = true
 	v._mass.material = a.slide.material(SnowBalls.MASS)
-	(v._mass.material as ShaderMaterial).set_shader_parameter("cell", Vector2(58, 44))  # 필살보다 낮은 눈
+	(v._mass.material as ShaderMaterial).set_shader_parameter("cell", Vector2(72, 56))  # 필살보다 낮은 눈
 	v._mass.draw.connect(v._draw_mass)
 	v.add_child(v._mass)
 	for i in a.balls:
@@ -65,6 +65,9 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_balls.step(delta)
+	for b in _balls.bits:  # 튄 조각도 맞는 띠 안에
+		b.at.x = clampf(b.at.x, b.r - _half.x, _half.x - b.r)
+		b.at.y = minf(b.at.y, _half.y - b.r)
 	var m := _mass.material as ShaderMaterial
 	_mass.position = Vector2(0, _front - _half.y)
 	m.set_shader_parameter("half_w", _half.x + 4.0)

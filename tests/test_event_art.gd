@@ -5,6 +5,7 @@ const NAMES := ["manchuria_blizzard", "four_avalanche", "myeongnyang_whirlpool"]
 
 
 func after_test() -> void:
+	GameTime.clock = Callable()
 	for n in get_children():
 		if n is StageHazards:
 			n.free()
@@ -29,10 +30,12 @@ func test_each_event_has_its_own_picture_and_warms_it() -> void:
 		var d := _data(id)
 		assert_object(d.art).is_not_null()
 		assert_object(d.art.palette).is_not_null()
+		assert_int(d.shape).is_not_equal(BattleEventData.Shape.LINE)  # 줄의 그림은 없다
 		seen[d.art.shader()] = true
 		assert_array(FxWarmup.collect([d])["flow"]).contains([d.art.shader()])
 	assert_int(seen.size()).is_equal(3)
 	assert_object(_data("four_avalanche").art.slide).is_not_null()
+	assert_array(FxWarmup.collect([_data("four_avalanche")])["flow"]).contains([SnowBalls.SHADER, SnowBalls.MASS])
 
 
 func test_picture_covers_the_hit_area() -> void:
@@ -94,4 +97,17 @@ func test_no_picture_in_sims() -> void:
 	ev.begin_warn()
 	ev.strike()
 	assert_int(ev.strikes).is_equal(1)
-	GameTime.clock = Callable()
+
+
+## 튄 눈 조각도 옆과 아래로 맞는 띠를 넘지 않는다.
+func test_smashed_snow_stays_inside_the_band() -> void:
+	var s := EventSlide.make(_data("four_avalanche").art, Vector2.ZERO, Vector2(320, 100))
+	add_child(auto_free(s))
+	s.set_process(false)
+	s.strike()
+	assert_int(s._balls.bits.size()).is_greater(10)
+	for i in 30:
+		s._process(1.0 / 60.0)
+		for b in s._balls.bits:
+			assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
+			assert_float(b.at.y + b.r).is_less_equal(100.01)

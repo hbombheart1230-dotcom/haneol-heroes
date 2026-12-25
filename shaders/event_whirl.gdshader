@@ -25,7 +25,7 @@ void fragment() {
 	lim = mix(lim, 0.05, smoothstep(0.0, 1.0, gone + 0.12 * arm * gone * (1.0 - gone) * 4.0));  // 바깥 물살부터 빨려 든다
 	float cover = 1.0 - smoothstep(lim - 0.05, lim, r);
 	float power = mix(0.55 + 0.45 * grow, 1.0, hit);
-	float deepen = smoothstep(0.95, 0.12, r + 0.10 * arm) * mix(0.35, 1.0, max(grow, hit));
+	float deepen = (1.0 - smoothstep(0.12, 0.95, r + 0.10 * arm)) * mix(0.35, 1.0, max(grow, hit));
 	vec3 c = mix(body_col.rgb, deep_col.rgb, deepen);
 	float eye = 1.0 - smoothstep(0.08, 0.30, r + 0.05 * arm);
 	c = mix(c, ink_col.rgb, eye * mix(0.3, 0.92, max(grow, hit)));
