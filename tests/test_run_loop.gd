@@ -248,7 +248,7 @@ func test_major_pool_targets_and_changes_behaviour_flags() -> void:
 		assert_bool(b.apply(u)).is_true()
 	assert_float(p.hero.kit.tap.recut_time).is_greater(0.0)  # 12-18 '칼질 우선': 소용돌이 → 거듭 베기, 물보라 → 넓은 파도
 	assert_float(p.hero.kit.dash.leave_path_time).is_greater(0.0)  # 되짚어 베기 (12-24: 물보라·넓은 파도 큰 변형은 없어짐)
-	assert_int(p.hero.kit.charge.extra_waves).is_equal(2)
+	assert_int(p.hero.kit.charge.side_cuts).is_equal(8)
 	assert_int(p.hero.kit.counter.radial_blades).is_equal(8)
 	assert_float(HERO.kit.tap.recut_time).is_equal(0.0)  # 원본은 그대로
 
@@ -312,14 +312,14 @@ func test_main_scene_level_up_shows_cards_and_pauses() -> void:
 	assert_bool(get_tree().paused).is_false()
 	assert_int(main.progress.stacks.get(u.id, 0)).is_equal(1)  # 적립 카드 1장 = 1단계 (LevelRules.plan)
 	assert_int(main.progress.pending).is_equal(0)
-	# 정예 처치 → 금빛 큰 변형 인장 (이것도 숨 고르기에)
+	# 정예 처치 → 고르기 한 번 더 (이것도 숨 고르기에)
 	var elite: Enemy = spawner.spawn_elite()
 	elite.health.kill()
 	await get_tree().physics_frame
 	assert_bool(sc.is_open()).is_false()
 	main._on_breather(false)
 	assert_bool(sc.is_open()).is_true()
-	assert_bool(sc.major).is_true()
+	assert_bool(sc.major).is_false()  # 두 줄 셈 (30): 정예 몫은 보통 패 고르기 한 번
 	main.state.player_died()
 	await get_tree().physics_frame
 	assert_bool(sc.is_open()).is_false()

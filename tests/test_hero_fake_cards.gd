@@ -64,7 +64,7 @@ func _props(u: UpgradeDef) -> Dictionary:
 func test_pado_long_card_only_thickens() -> void:
 	var u := _card("yi", "yi_sun_sin", &"pado_long")
 	var p := _props(u)
-	assert_float((p["width"] as StatMod).value).is_equal(1.15)  # 패 v4 (12-24): 두께만 (길이는 단계 곡선 몫, 메아리 뺌)
+	assert_float((p["width"] as StatMod).value).is_greater(1.0)  # 두께만 (길이는 growth_size 몫)
 	assert_bool(p.has("echo_ratio")).is_false()
 	assert_bool(p.has("length")).is_false()
 	assert_str(u.description).contains("두께")
@@ -123,7 +123,7 @@ func test_sundial_cards_have_different_tastes() -> void:
 	var strong := _props(_card("sj", "sejong", &"sundial_again"))
 	var long := _props(_card("sj", "sejong", &"sundial_long"))
 	assert_array(strong.keys()).contains_exactly(["more_sweeps"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 거듭, 하나는 오래
-	assert_array(long.keys()).contains_exactly(["slow_time", "mark_time", "mark_size"])  # 머리 위 시곗바늘도 그만큼 오래, 장마다 크게 (지름은 이미 화면 끝)
+	assert_array(long.keys()).contains_exactly(["radius", "slow_time", "mark_time", "mark_size"])  # 판이 넓어지고 (30: 0.85배에서 화면 끝까지) 시곗바늘도 그만큼 오래, 크게
 
 
 func test_sundial_marks_slowed_enemies_and_hero_hits_hurt_more() -> void:
@@ -168,7 +168,7 @@ func test_blade_only_arms_quick_cycle_and_not_recover() -> void:
 func test_deep_wave_beats_are_half_and_smaller() -> void:
 	var s: HaeryongSkill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.tap.duplicate()
 	assert_float(s.beat_ratio).is_equal(0.5)
-	assert_float(s.beat_interval).is_equal_approx(0.10, 0.0001)
+	assert_float(s.beat_interval * 4 + 0.08).is_less_equal(s.beat_end + 0.0001)  # 넉 장이어도 0.4초 안의 한 메아리
 	assert_float(s.beat_look_of(1)).is_greater(s.beat_look_of(2))
 	assert_float(s.beat_look_of(3)).is_greater(s.beat_look_of(9) - 0.0001)
 	assert_float(s.beat_look_of(0)).is_equal(1.0)

@@ -67,6 +67,9 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		var mid := center + a * s.radius * 0.55
 		var cross := a.orthogonal().rotated(0.55 if k % 2 == 0 else -0.55)
 		var len := s.radius * l.streak_len_k.y
+		if s.is_line():  # 외줄기: 영웅 앞에서 닿는 끝까지 길게 (가로 획은 화면 밖에 걸리고 맞는 줄보다 넓었다, 12-25)
+			mid = center + a * s.radius * 0.5
+			cross = a.rotated(0.05 if k % 2 == 0 else -0.05)
 		var along := cross.orthogonal()
 		for j in per:
 			var o := along * w * l.streak_bundle * (j - (per - 1) * 0.5)

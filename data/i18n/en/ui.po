@@ -1772,3 +1772,6 @@ msgstr "%s and %d more"
 
 msgid "나비 %s마리로 번짐"
 msgstr "Splits into %s butterflies"
+
+msgid "번짐 범위 +%s"
+msgstr "Blast reach +%s"

@@ -19,7 +19,7 @@ static func spawn(ctx: SkillContext, d: FanWaveData, center: Vector2, p_dir: Vec
 	fx.data = d
 	fx.dir = p_dir.normalized()
 	fx.reach = p_reach
-	fx.count = maxi(d.crests + maxi(level, 0), 1)
+	fx.count = maxi(d.crests + (SkillRows.many_of(level) if SkillRows.packed(level) else maxi(level, 0)), 1)
 	if d.crack_max > 0:
 		fx.count = mini(fx.count, d.crack_max)
 	if d.radial:

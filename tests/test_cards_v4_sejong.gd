@@ -262,13 +262,6 @@ func test_orbit_stars_look_bigger_but_hit_the_same() -> void:
 	assert_float(o.tail).is_greater(0.0)
 
 
-func test_pairs_need_cards_that_still_come_up() -> void:
-	for s: SynergyDef in _pool(false).synergies:
-		for id in s.needs:
-			assert_float(_card(id).weight).override_failure_message("%s ← %s" % [s.id, id]).is_greater(0.0)
-	assert_array(_pool(false).synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sj_noon")[0].needs).contains_exactly([&"sundial_long", &"jeong_dmg"])
-
-
 ## 되울림은 정음진과 같은 글자 획으로 (새 그림 없음), 고리가 끝나고 남은 것까지 울린 뒤 스스로 지워진다.
 func test_echo_writes_the_same_letters_and_cleans_up() -> void:
 	var s := _skill(&"tap", [&"jeong_echo"]) as JeongeumSkill

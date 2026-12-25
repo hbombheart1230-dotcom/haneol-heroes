@@ -69,7 +69,7 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 				_seen.erase(id)  # 벗어나면 다시 들어올 때 0.25초부터
 			elif _dwelt(id, now, d.shake_delay):
 				c.swatted()
-				n += 1
+				n += 0 if c.spilled else 1  # 화접도에서 갈라진 나비는 게이지 몫이 없다 (한 번 부름에 세 배로 깎이던 것, 검토 30)
 	if n <= 0:
 		return
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + n)

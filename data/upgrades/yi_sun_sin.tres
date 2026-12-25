@@ -30,15 +30,18 @@
 [sub_resource type="Resource" id="Mod_haeryong_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"radius"
+property = &"cone_deg"
 op = 0
-value = 20.4
+value = 22.5
 
 [sub_resource type="Resource" id="Up_haeryong_wide"]
 script = ExtResource("2_up")
 id = &"haeryong_wide"
+word = "더 넓게"
+row = &"wide"
+line = "해룡참이 더 넓게 휘감는다"
 title = "해룡참 · 넓은 물결"
-description = "베기 범위 +12%"
+description = "해룡참이 더 넓게 휘감는다"
 icon = ExtResource("icon_haeryong_wide")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -62,6 +65,9 @@ value = 1.1
 [sub_resource type="Resource" id="Up_haeil_more"]
 script = ExtResource("2_up")
 id = &"haeil_more"
+word = "세 번 더"
+row = &"many"
+line = "칼바람이 세 번 더 벤다"
 title = "칼바람 · 잔칼"
 description = "칼바람이 세 번 더 벤다"
 icon = ExtResource("icon_haeil_more")
@@ -80,9 +86,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_haeryong_deep"]
 script = ExtResource("2_up")
 id = &"haeryong_deep"
+word = "용 한 마리 더"
+row = &"many"
+line = "용이 한 마리 더 나간다"
 title = "해룡참 · 겹물결"
-description = "뒤따르는 물결이 한 번 더 벤다
-(피해 절반)"
+description = "용이 한 마리 더 나간다"
 icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -124,6 +132,9 @@ value = 0.25
 [sub_resource type="Resource" id="Up_pado_more"]
 script = ExtResource("2_up")
 id = &"pado_more"
+word = "한 번 더"
+row = &"many"
+line = "파도격이 한 번 더 벤다"
 title = "파도격 · 연파"
 description = "연타 +1회
 지나간 길을 곧 한 번 더 울린다"
@@ -145,7 +156,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.15
+value = 1.0163
 
 [sub_resource type="Resource" id="Mod_pado_long_2"]
 script = ExtResource("3_mod")
@@ -157,6 +168,9 @@ value = 1.3
 [sub_resource type="Resource" id="Up_pado_long"]
 script = ExtResource("2_up")
 id = &"pado_long"
+word = "더 굵게"
+row = &"wide"
+line = "파도격이 더 굵어진다"
 title = "파도격 · 굵은 물길"
 description = "물길 두께 +15%"
 icon = ExtResource("icon_pado_long")
@@ -165,23 +179,33 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_1")])
 
-[sub_resource type="Resource" id="Mod_haeil_big_v0"]
+[sub_resource type="Resource" id="Mod_haeil_big_v1"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_deg"
+op = 0
+value = 10.0
+
+[sub_resource type="Resource" id="Mod_haeil_big_v0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"radius"
 op = 1
-value = 1.1
+value = 1.034
 
 [sub_resource type="Resource" id="Up_haeil_big"]
 script = ExtResource("2_up")
 id = &"haeil_big"
+word = "더 크게"
+row = &"wide"
+line = "칼바람이 더 커진다"
 title = "칼바람 · 넓은 바람"
 description = "칼바람 베는 폭 +10%"
 icon = ExtResource("icon_haeil_big")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_big_v0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_big_v0"), SubResource("Mod_haeil_big_v1")])
 
 [sub_resource type="Resource" id="Mod_haeil_fast_0"]
 script = ExtResource("3_mod")
@@ -193,6 +217,9 @@ value = 0.843
 [sub_resource type="Resource" id="Up_haeil_fast"]
 script = ExtResource("2_up")
 id = &"haeil_fast"
+word = "더 빨리"
+who = "모으기"
+line = "기를 더 빨리 모은다"
 title = "빠른 충전"
 description = "충전 시간 -16%"
 icon = ExtResource("icon_haeil_fast")
@@ -225,6 +252,9 @@ value = 1.1
 [sub_resource type="Resource" id="Up_counter_power"]
 script = ExtResource("2_up")
 id = &"counter_power"
+word = "더 멀리"
+row = &"wide"
+line = "울돌목이 더 멀리 닿는다"
 title = "울돌목 · 칼물결"
 description = "반격 범위 +8%
 검기가 10% 더 멀리"
@@ -244,12 +274,13 @@ value = 0.35
 [sub_resource type="Resource" id="Up_counter_window"]
 script = ExtResource("2_up")
 id = &"counter_window"
+line = "반격할 틈이 길어진다"
 title = "반격 기회"
 description = "반격 가능 시간 +0.35초"
 icon = ExtResource("icon_counter_window")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 2
-weight = 0.8
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_window_0")])
 
 [sub_resource type="Resource" id="Mod_dash_breath_0"]
@@ -262,6 +293,9 @@ value = 0.8
 [sub_resource type="Resource" id="Up_dash_breath"]
 script = ExtResource("2_up")
 id = &"dash_breath"
+word = "더 빨리"
+who = "내닫기"
+line = "내닫기가 더 빨리 찬다"
 title = "무영보 · 고른 숨"
 description = "내닫기 충전 시간 -20%"
 icon = ExtResource("icon_dash_breath")
@@ -280,6 +314,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
+word = "하나 더"
+who = "막기"
+line = "공격을 한 번 막는다"
 title = "막기"
 description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
@@ -314,6 +351,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")
 id = &"blade"
+word = "더 빨리"
+who = "치기"
+line = "평타가 더 빨라진다"
 title = "기본 검 · 빠른 칼"
 description = "기본 공격 속도 +12%"
 icon = ExtResource("icon_blade")
@@ -332,6 +372,9 @@ value = 1.1
 [sub_resource type="Resource" id="Up_swift"]
 script = ExtResource("2_up")
 id = &"swift"
+word = "더 빨리"
+who = "걸음"
+line = "걸음이 더 빨라진다"
 title = "발놀림"
 description = "이동 속도 +10%"
 icon = ExtResource("icon_swift")
@@ -393,6 +436,7 @@ rule = ExtResource("rule_tide")
 [sub_resource type="Resource" id="Branch_blade"]
 script = ExtResource("5_branch")
 id = &"blade"
+line = "평타가 더 빨라진다"
 title = "칼"
 color = Color(0.92, 0.86, 0.6, 1)
 frame = Color(0.8, 0.82, 0.86, 1)
@@ -411,6 +455,9 @@ scale_with = &"damage"
 [sub_resource type="Resource" id="Up_counter_more"]
 script = ExtResource("2_up")
 id = &"counter_more"
+word = "한 번 더"
+row = &"many"
+line = "울돌목이 한 번 더 벤다"
 title = "울돌목 · 거듭 칼"
 description = "반격이 한 번 더 벤다"
 icon = ExtResource("icon_haeryong_finish")
@@ -422,5 +469,6 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_more_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_haeryong_wide"), SubResource("Up_haeil_more"), SubResource("Up_haeryong_deep"), SubResource("Up_haeryong_finish"), SubResource("Up_pado_more"), SubResource("Up_pado_long"), SubResource("Up_haeil_big"), SubResource("Up_haeil_fast"), SubResource("Up_counter_power"), SubResource("Up_counter_more"), SubResource("Up_counter_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade"), SubResource("Up_swift")])
-synergies = Array[ExtResource("4_syn")]([ExtResource("syn_wet"), ExtResource("syn_surge"), ExtResource("syn_tide_form")])
+; 짝 셋은 꺼 둠 (30 시제품): syn_wet, syn_surge, syn_tide_form
+synergies = Array[ExtResource("4_syn")]([])
 branches = Array[ExtResource("5_branch")]([])

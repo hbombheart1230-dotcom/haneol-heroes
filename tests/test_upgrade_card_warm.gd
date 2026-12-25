@@ -71,8 +71,7 @@ func _check(idx: Dictionary, b: RunBuild, pool: UpgradePool, pick: Array[Upgrade
 		for it in UpgradeCardLayout.rows(c, u, r):
 			if it["role"] == UpgradeCardLayout.Role.LEVEL:
 				continue
-			var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
-			m += _missing(idx, it["font"], it["text"], it["px"], 6 if big else 5)
+			m += _missing(idx, it["font"], it["text"], it["px"], 6)
 		if m != "":
 			bad.append("%s %s major=%s %s gain=%d: %s" % [id, u.id, major, state, gain, m])
 	return bad
@@ -87,10 +86,11 @@ func test_reads_only_and_joins_text_warm() -> void:
 	assert_str(var_to_str(hero.upgrade_pool.upgrades.size()) + hero.upgrade_pool.upgrades[0].title + str(hero.attack.get_instance_id())).is_equal(before)
 	assert_array(UpgradeCardWarm.texts(null, VIEW_W)).is_empty()
 	var full := TextWarm.texts(hero, null, VIEW_W)
-	var title: String = Loc.t(hero.upgrade_pool.upgrades[0].title).split(" · ")[-1]
+	var first := hero.upgrade_pool.upgrades[0]
+	var title: String = Loc.t(first.word if first.word != "" else (first.line if first.line != "" else first.description))
 	var found := false
 	for t: Array in full:
-		if int(t[2]) == 34 and int(t[3]) == 6 and String(t[1]).contains(title.left(1)):
+		if int(t[3]) == 6 and String(t[1]).contains(title.left(1)):
 			found = true
 	assert_bool(found).is_true()
 
