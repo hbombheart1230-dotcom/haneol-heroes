@@ -219,7 +219,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	# 앞 판 끝에 걸린 늦은 멈춤 타이머(마무리·강타 감속·처치 연출, create_timer 무시-배율)가 다음 판 첫 틱에 터지지 않게
 	# 판 사이에 5초어치 기다린 뒤 비운다 (같은 프로세스 둘째 판이 느린 시간으로 시작해 갈림, 난이도 세션 12-08)
 	await _ticks(300)
-	_clocks(); await _ticks(posmod(_g0 - Engine.get_physics_frames(), 120) if BotDashHabit.SAME else 0)  # HH_BOT_SAME=1: 둘째 판부터도 첫 판과 같은 박자에서: 밀리초 버림(3틱)·몇 틱마다 하는 일이 판 차례에 따라 달랐다 (12-26)
+	_clocks()
 	FightRng.seed_run(s)
 	_spawned = 0
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로

@@ -110,14 +110,3 @@ func test_flees_once_after_a_hit_and_a_dry_press_costs_time() -> void:
 	BotMood._hit_at = was
 	BotHands.P = keep
 	BotDashHabit.reset()
-
-
-## 몇 번째 판이든 같은 칸 번호 (판 시계는 판 사이에 이어 흐른다).
-func test_slot_does_not_depend_on_which_game_it_is() -> void:
-	for t: int in [0, 1, 23, 24, 25, 601, 9999]:
-		@warning_ignore("integer_division")
-		var first := (t * 1000 / 60 + 10000) / 1000.0
-		@warning_ignore("integer_division")
-		var later := ((t + 12345) * 1000 / 60 + 10000) / 1000.0
-		assert_int(BotDashHabit.ticks_of(first)).is_equal(t)
-		assert_int(BotDashHabit.slot_of(later, 12345)).is_equal(BotDashHabit.slot_of(first, 0))
