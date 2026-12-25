@@ -12,6 +12,9 @@ func _initialize() -> void:
 	_run()
 
 
+var _full := false
+
+
 func _spawn(spawner: EnemySpawner, player: Player, d: EnemyData, n: int, r: float, first: float) -> void:
 	for i in n:
 		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(first + TAU * i / float(n)) * (r + 40.0 * (i % 2)))
@@ -19,7 +22,8 @@ func _spawn(spawner: EnemySpawner, player: Player, d: EnemyData, n: int, r: floa
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
-			e.process_mode = Node.PROCESS_MODE_DISABLED
+			if d.is_boss or not _full:
+				e.process_mode = Node.PROCESS_MODE_DISABLED  # 졸병은 (세로 전체 촬영) 밀리는 것이 보이게 둔다
 
 
 func _clear() -> void:
@@ -47,6 +51,7 @@ func _run() -> void:
 	var id := StringName(a[1])
 	var stage: StringName = StringName(a[2]) if a.size() > 2 else &"hansan_1592"
 	var full := a.size() > 3 and a[3] == "full"
+	_full = full
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -89,7 +94,7 @@ func _run() -> void:
 			if f == 0:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
-				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 2.0)
+				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 4.0 if full else -PI / 2.0)
 				_spawn(spawner, player, soldier, 5, 170.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:
