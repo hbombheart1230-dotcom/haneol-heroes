@@ -269,6 +269,10 @@ func test_wide_ink_keeps_the_number_of_pools() -> void:
 		c.player.set("_dash_start_pos", Vector2.ZERO)
 		d.cast(c, 0.0)
 		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
+		var zones: Array = get_children().filter(func(z: Node) -> bool: return z is DamageZone)
+		# 그림: 0장은 그대로, 크게 겹치는 2장부터 가운데만 옅게
+		assert_array(zones.map(func(z: DamageZone) -> float: return z.art_share)).is_equal([1.0, d.wide_mid_ink if n >= 2 else 1.0, 1.0])
+		assert_bool((zones[0] as DamageZone).color.is_equal_approx(ink.fx_color)).is_equal(n == 0)
 	assert_array(many).is_equal([3, 3, 3, 3, 3])
 	for z in get_children():
 		if z is DamageZone:
