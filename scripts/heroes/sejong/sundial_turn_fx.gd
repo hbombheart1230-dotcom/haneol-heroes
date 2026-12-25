@@ -82,7 +82,10 @@ func _draw() -> void:
 			continue
 		var k := float(i) / (d.turn_trails + 1)
 		brush.add(_way(back, grow, 1.0 - 0.1 * i), d.turn_px * (1.0 - 0.45 * k), Color(d.shade_color, d.shade_color.a * a * pow(1.0 - k, 2.0)))
-	brush.add(_way(now + 0.05, grow, 0.99), d.turn_px * 0.2, Color(d.edge_color, d.edge_color.a * a))  # 앞날의 가는 금빛
+	var rim := _way(now, grow, 0.99)  # 앞날의 가는 금빛: 그늘의 도는 쪽 가장자리
+	for q in rim.size():
+		rim[q] -= rim[q].orthogonal().normalized() * dir_sign * d.turn_px * 0.3 * minf(q / 4.0, 1.0)
+	brush.add(rim, d.turn_px * 0.11, Color(d.edge_color, d.edge_color.a * a))
 	brush.flush(self)
 
 

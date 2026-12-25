@@ -78,6 +78,8 @@ func _land() -> void:
 			en.stun(d.stop_time)
 			stopped += 1
 	ctx.shake(d.stab_shake)
+	if hits > 0:
+		ctx.hit_stop(d.stab_stop)
 	BossHitFx.play(LAND, global_position, d.stab_land)
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_jing", 0.0)

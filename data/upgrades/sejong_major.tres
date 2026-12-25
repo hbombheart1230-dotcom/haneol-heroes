@@ -329,7 +329,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"turn_ratio"
 op = 0
-value = 3.0
+value = 0.65
 
 [sub_resource type="Resource" id="Up_sundial_turn"]
 script = ExtResource("2_up")
@@ -350,7 +350,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"stab_ratio"
 op = 0
-value = 6.0
+value = 0.55
 
 [sub_resource type="Resource" id="Up_sundial_stab"]
 script = ExtResource("2_up")

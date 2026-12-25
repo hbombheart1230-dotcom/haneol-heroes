@@ -10,7 +10,7 @@ const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "cha
 const CAST := {"tap": 0, "dash": 55}
 const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars", "charge": &"star_redraw", "counter": &"sundial_shade"}
 const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"], "charge": [&"pop_ratio", &"gather_ratio"], "counter": [&"turn_ratio", &"stab_ratio"]}
-const RATIO := {"tap": [1.5, 4.0], "dash": [0.82, 1.8], "charge": [6.1, 7.2], "counter": [3.0, 6.0]}
+const RATIO := {"tap": [1.5, 4.0], "dash": [0.82, 1.8], "charge": [6.1, 7.2], "counter": [0.65, 0.55]}
 
 
 func _initialize() -> void:
