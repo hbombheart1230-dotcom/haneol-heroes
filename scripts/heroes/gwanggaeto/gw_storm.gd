@@ -84,7 +84,7 @@ func _ready() -> void:
 	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
-	_low = _layer(_under, &"run", BOLT, 3, hot)
+	_low = _layer(_under, &"run", BOLT, 14, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
@@ -225,6 +225,20 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_cracks.put(Transform2D(0.0, Vector2(70.0, 70.0 * SQUASH), 0.0, spot), _now, 0.0, _pick(&"crack"), 0.0, 0.8, 0.45)
 		_light(spot, 110.0, 0.3)
 		_crawl.put(Transform2D(dir * r * 0.5, dir.orthogonal() * r * 0.16, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
+
+
+## 벼락 밴 길 (벽력돌파 변형): 길에서 far만큼 떨어진 나란한 줄로 전기가 옮아간다. 앞서 있던 줄(from)에서 새 줄로 건너가는 가지가
+## 둘을 잇는다 (줄만 따로 놓으면 길과 상관없는 벼락으로 읽힌다, 메인 12-25). 모두 몸 아래, 줄마다 한 번씩만.
+func spread_tick(a: Vector2, b: Vector2, from: float, far: float) -> void:
+	var side := (b - a).normalized().orthogonal()
+	if far <= 0.0:
+		_low.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, 4.0 + VfxRng.f() * 0.99, 0.5)
+		return
+	for s: float in [1.0, -1.0]:
+		_low.put(_along(a + side * s * far, b + side * s * far), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.5)
+		for i in 2:
+			var k := 0.12 + 0.42 * i + VfxRng.range_f(0.0, 0.14)
+			_low.put(_along(a.lerp(b, k) + side * s * from, a.lerp(b, k + 0.26) + side * s * far), _now, 0.0, _pick(&"run"), 4.0, 1.0 + VfxRng.f() * 0.99, 0.4)
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).
