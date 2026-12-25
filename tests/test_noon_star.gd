@@ -1,0 +1,156 @@
+extends CardsV4Rig
+## 세종 짝패 '정오의 별' (32): 해시계 바늘이 정오에 서면 판 안의 가장 센 적 하나에게 유성 하나. 비키면 빗나가고, 3초에 한 번, 해시계의 피해는 그대로.
+
+const SJ := preload("res://data/heroes/sejong.tres")
+const DT := 1.0 / 60.0
+
+var _clock := 0.0
+
+
+func before_test() -> void:
+	super.before_test()
+	_clock = 100.0
+	EnemyAttack.clock = func() -> float: return _clock
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	super.after_test()
+	for n in get_children():
+		if n is NoonStarFx:
+			n.free()
+
+
+func _eff() -> SynergyNoonStar:
+	return player.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sj_pair_noon")[0].effect
+
+
+## 해시계를 쓴 셈: 정오의 별이 기다리기 시작한다. 반환: 진행 (안 부르면 null).
+func _cast(foes: Array, cards := {}) -> SynergyNoonStar.NoonRun:
+	var rb := _build(SJ, cards)
+	enemies.clear()
+	for f in foes:
+		_foe(f[0], f[1])
+	ctx.skill = rb.hero.kit.counter
+	return _eff().on_cast(ctx, 0.0) as SynergyNoonStar.NoonRun
+
+
+## 진행과 별을 secs초 돌린다 (타격은 BeatHits가 물리 틀에서 넣으므로 뒤에 틀을 기다린다).
+func _spin(run: SynergyNoonStar.NoonRun, secs: float) -> void:
+	for i in ceili(secs / DT):
+		run.tick(DT)
+		if is_instance_valid(run.fx) and not run.fx.is_queued_for_deletion():
+			run.fx.set_physics_process(false)
+			run.fx._physics_process(DT)
+
+
+func _settle() -> void:
+	for i in 40:
+		await get_tree().physics_frame
+
+
+func _n(i: int) -> int:
+	return int(enemies[i].get_meta(&"n"))
+
+
+func test_the_star_goes_to_the_strongest_at_noon_only() -> void:
+	var run := _cast([[Vector2(40, 0), SOLDIER], [Vector2(-250, 0), UnframedBoss.of(BOSS)], [Vector2(200, 40), MID]])
+	_spin(run, run.sweep * 0.5 - 0.05)
+	assert_object(run.fx.foe).is_null()  # 정오 전에는 안 떠난다
+	_spin(run, 0.1)
+	assert_object(run.fx.foe).is_same(enemies[1])
+	_spin(run, 1.0)
+	assert_bool(run.finished).is_true()
+	await _settle()
+	assert_int(_n(1)).is_equal(run.star.beats)
+	assert_int(_n(0)).is_equal(0)
+	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(run.star.damage)
+
+
+func test_no_foe_no_star() -> void:
+	var run := _cast([])
+	_spin(run, run.sweep * run.turns + 0.5)
+	assert_bool(run.finished).is_true()
+	assert_bool(is_instance_valid(run.fx) and run.fx.landed).is_false()
+	assert_object(_eff().on_cast(ctx, 0.0)).is_not_null()  # 안 떨어졌으면 잠기지도 않는다
+
+
+func test_a_foe_that_leaps_after_the_lock_is_missed() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	_spin(run, run.sweep * 0.5 + 0.02)
+	var fx := run.fx
+	_spin(run, fx.land_at() - run.eff.lock_before * 0.5 - fx._t)
+	enemies[0].global_position += Vector2(450, 0)
+	_spin(run, 0.5)
+	await _settle()
+	assert_int(_n(0)).is_equal(0)
+
+
+func test_a_foe_that_walks_before_the_lock_is_followed() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	_spin(run, run.sweep * 0.5 + 0.02)
+	enemies[0].global_position = Vector2(-150, 60)
+	_spin(run, 1.0)
+	await _settle()
+	assert_int(_n(0)).is_equal(run.star.beats)
+
+
+func test_three_seconds_between_stars() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	_spin(run, 1.5)
+	assert_object(_eff().on_cast(ctx, 0.0)).is_null()
+	_clock += _eff().lock + 0.05
+	assert_object(_eff().on_cast(ctx, 0.0)).is_not_null()
+
+
+func test_only_the_sundial_calls_it() -> void:
+	_cast([[Vector2(100, 0), BOSS]])
+	ctx.skill = player.hero.kit.dash
+	assert_object(_eff().on_cast(ctx, 0.0)).is_null()
+
+
+## 유성 패를 가득 골라도 0장의 별 하나: 크기만 size배, 맞는 넓이 = 보이는 터짐 (둘이 같은 배).
+func test_the_star_is_a_plain_one_however_grown() -> void:
+	var base := (SJ.kit.dash as MeteorSkill).duplicate() as MeteorSkill
+	var run := _cast([], {&"meteor_wide": 3, &"meteor_dmg": 3, &"orbit_stars": 1})
+	var s := run.star
+	assert_int(s.extra_stars + s.orbit_stars).is_equal(0)
+	assert_float(s.rain_ratio + s.dive_ratio).is_equal(0.0)
+	assert_int(s.beats).is_less_equal(s.tremor_beats)
+	assert_float(s.radius).is_equal_approx(base.radius_base * run.eff.size, 0.5)
+	assert_float(MeteorSkill.art_r(s.radius, s.radius_base)).is_equal_approx(s.radius, 0.01)
+	assert_float(s.fall_size).is_equal_approx(base.fall_size * run.eff.size, 0.5)
+	assert_float(s.radius).is_less(EDGE)
+
+
+## 떨어지는 동안만, 떨어질 자리 둘레의 적만 바늘 타격 그림을 쉰다. 끝나면 해시계는 제 것 그대로.
+func test_needle_art_rests_only_near_the_falling_star() -> void:
+	var run := _cast([[Vector2(-60, 0), UnframedBoss.of(BOSS)], [Vector2(265, 0), SOLDIER]])
+	var dial := ctx.skill
+	_spin(run, run.sweep * 0.5 + run.eff.rise_time + 0.06)
+	assert_object(ctx.skill).is_not_same(dial)
+	assert_int((ctx.skill as SundialSkill).damage).is_equal((dial as SundialSkill).damage)
+	assert_bool(ctx._vfx_hit_done.has(enemies[0].get_instance_id())).is_true()
+	assert_bool(ctx._vfx_hit_done.has(enemies[1].get_instance_id())).is_false()
+	_spin(run, 1.0)
+	assert_object(ctx.skill).is_same(dial)
+	assert_bool(ctx._vfx_hit_done.is_empty()).is_true()
+
+
+func test_soldiers_around_are_pushed_out_but_not_the_boss() -> void:
+	var run := _cast([[Vector2(100, 0), UnframedBoss.of(BOSS)], [Vector2(190, 0), SOLDIER]])
+	_spin(run, 1.2)
+	assert_bool(run.fx.landed if is_instance_valid(run.fx) else true).is_true()
+	assert_bool(enemies[1].launch.active()).is_true()
+	assert_bool(enemies[0].launch.active()).is_false()
+
+
+## 별은 솟는 획의 끝에서 맺혀 그대로 떨어진다 (빈 틈 없음), 적 예고보다 아래 층.
+func test_the_light_hands_over_to_the_star() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	_spin(run, run.sweep * 0.5 + 0.03)
+	var fx := run.fx
+	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(fx.drop_at()))).is_less(1.0)
+	assert_float(run.eff.bud_time).is_greater(0.0)
+	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	run.cancel()
