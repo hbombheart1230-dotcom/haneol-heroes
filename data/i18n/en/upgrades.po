@@ -1212,7 +1212,7 @@ msgstr "Tide Strike grows wider"
 msgid "파도격이 한 번 더 벤다"
 msgstr "Tide Strike cuts again"
 
-msgid "칼바람이 더 넓어진다"
+msgid "칼바람이 더 커진다"
 msgstr "Blade Gale spreads wider"
 
 msgid "칼바람이 세 번 더 벤다"
@@ -1278,8 +1278,8 @@ msgstr "Farther"
 msgid "더 굵게"
 msgstr "Thicker"
 
-msgid "더 넓게"
-msgstr "Wider"
+msgid "더 크게"
+msgstr "Bigger"
 
 msgid "세 번 더"
 msgstr "3 more"

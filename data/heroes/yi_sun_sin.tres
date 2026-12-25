@@ -108,11 +108,9 @@ heavy_hit_sfx = &"w_heavy"
 script = ExtResource("4_haeryong")
 counter_tags = PackedStringArray("linger", "gather")
 growth = true
-growth_size = PackedFloat32Array(0.9, 0.94, 0.988, 1.052, 1.125)
+growth_size = PackedFloat32Array(0.9, 0.922, 0.956, 1.002, 1.055)
 top_plus_props = PackedStringArray("last_sweep")
 launch_px = 110.0
-beat_interval = 0.17
-beat_look = PackedFloat32Array(1)
 shake_once = 0.66
 shake_on_contact = true
 storm_look_k = 1.9
@@ -145,7 +143,7 @@ fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
-growth_size = PackedFloat32Array(0.88, 0.95, 1.02, 1.09, 1.1667)
+growth_size = PackedFloat32Array(0.88, 0.945, 1.013, 1.087, 1.1667)
 fx_beats = ExtResource("jr_pado")
 counter_tags = PackedStringArray("line")
 growth = true
@@ -200,7 +198,7 @@ growth_damage = PackedFloat32Array(1.2, 1.25, 1.3, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
-growth_size = PackedFloat32Array(0.88, 0.915, 0.955, 0.99, 1.03)
+growth_size = PackedFloat32Array(0.88, 0.885, 0.89, 0.895, 0.9)
 fx_beats = ExtResource("jr_kalbaram")
 counter_tags = PackedStringArray("big")
 growth = true

@@ -157,7 +157,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.24
+value = 1.09
 
 [sub_resource type="Resource" id="Mod_pado_long_2"]
 script = ExtResource("3_mod")
@@ -183,16 +183,16 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_1")])
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"cone_deg"
+property = &"radius"
 op = 1
-value = 1.07
+value = 1.034
 
 [sub_resource type="Resource" id="Up_haeil_big"]
 script = ExtResource("2_up")
 id = &"haeil_big"
-word = "더 넓게"
+word = "더 크게"
 row = &"wide"
-line = "칼바람이 더 넓어진다"
+line = "칼바람이 더 커진다"
 title = "칼바람 · 넓은 바람"
 description = "칼바람 베는 폭 +10%"
 icon = ExtResource("icon_haeil_big")

@@ -30,7 +30,7 @@ extends SkillDef
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 켜면 이어 베기(완성)의 세 벰이 영웅을 지나 앞뒤로 뻗는 긴 줄 셋 (60도씩, 별 꼴): 보이는 줄 위의 적을 벤다. star_w = 칼줄 굵기 배율.
 @export var follow_star: bool = false
-@export var star_w: float = 1.5
+@export var star_w: float = 0.8
 ## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
 @export var last_sweep: int = 0
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
@@ -170,9 +170,9 @@ func _follow_after(ctx: SkillContext) -> void:
 		YiLastSweep.line(self, fc, cut_at(cuts - 1) + cut_gap + 0.2 + d.cut_at(d.cuts - 1))
 
 
-## 별 꼴 줄의 굵기 (넓게 장 수만큼 굵어진다).
+## 별 꼴 줄의 굵기: 패로 안 굵어진다 (길고 가는 칼날 셋, 가운데가 덩어리로 뭉치지 않게).
 func star_line_w() -> float:
-	return cut_w * star_w * GrowthStep.k(cut_w_by_stage, vfx_level)
+	return cut_w * star_w
 
 
 ## k번째 벰의 시각 (첫 벰 0).
@@ -221,7 +221,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 	ctx.blow_side = 1 if k % 2 == 0 else -1  # 칼자국과 같은 쪽 (번갈아 좌우)
 	for en in ctx.enemies_in_radius(center, radius):
 		if light_follow and follow_star:
-			if absf((en.global_position - center).cross(dir.rotated(PI / 3.0 * k))) > cut_w * star_w * 1.2 + en.body_radius:
+			if absf((en.global_position - center).cross(dir.rotated(PI / 3.0 * k))) > star_line_w() * 1.2 + en.body_radius:
 				continue
 		elif absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue

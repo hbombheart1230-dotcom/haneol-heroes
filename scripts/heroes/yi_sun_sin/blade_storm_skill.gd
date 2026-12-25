@@ -37,10 +37,13 @@ extends SkillDef
 @export var leave_input: float = 0.1
 ## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
 @export var last_sweep: int = 0
-## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 부채 바깥 양옆으로 작은 칼질이 더 나간다. 앞 부채는 그대로, 뒤는 비운다.
-## 옆 부채 폭(도), 한 칼 피해 배율, 칼줄 굵기 배율.
+## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
+## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 자리(반경 비율)·길이·굵기 배율, 한 칼 피해 배율.
 @export var side_cuts: int = 0
-@export var side_deg: float = 60.0
+@export var side_at: float = 60.0
+@export var side_deg: float = 40.0
+@export var side_at_k: Vector2 = Vector2(0.55, 0.75)
+@export var side_len_k: float = 0.6
 @export var side_ratio: float = 0.8
 @export var side_look_k: float = 0.75
 ## 갈래 변형 · 물길 (카드 개편 4a): 0보다 크면 끝 해일이 간 길에 물길이 이 시간(초) 남아 파도격이 따라 친다 (YiWaterPath).
@@ -221,9 +224,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
 
 
-## 세 갈래의 옆 칼질이 향하는 쪽: 앞 부채 바로 바깥 (번갈아 왼·오른, 뒤 60도는 비운다).
+## 세 갈래의 옆 칼질이 향하는 쪽: 앞쪽 왼·오른 번갈아.
 func side_dir(dir: Vector2, k: int) -> Vector2:
-	return dir.rotated(deg_to_rad(minf(cone_deg * 0.5 + side_deg * 0.25, 150.0)) * (1.0 if k % 2 == 0 else -1.0))
+	return dir.rotated(deg_to_rad(side_at) * (1.0 if k % 2 == 0 else -1.0))
 
 
 ## 옆 칼질 k번째: 옆 부채 안 적을 묶고 작게 벤다.
@@ -244,9 +247,13 @@ func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int,
 func _side_look() -> BladeStormSkill:
 	var d := duplicate() as BladeStormSkill
 	d.cone_deg = side_deg
+	d.cut_len_k *= side_len_k
 	if look:
 		d.look = look.duplicate() as BladeStormLook
-		d.look.streak_w *= side_look_k
+		d.look.flurry_w *= side_look_k
+		d.look.flurry_spread_deg = side_deg * 0.25
+		d.look.flurry_side_every = 0
+		d.look.flurry_at_k = side_at_k
 	return d
 
 

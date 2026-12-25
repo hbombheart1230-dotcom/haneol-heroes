@@ -8,7 +8,8 @@ var _keep: Array
 
 
 func before_test() -> void:
-	_keep = [SkillGrowthData.mode, SkillGrowthData.top_open]
+	_keep = [SkillGrowthData.mode, SkillGrowthData.top_open, SkillGrowthData.get_default().row_full_by_mode]
+	SkillGrowthData.get_default().row_full_by_mode = PackedInt32Array([3, 3, 3])
 	SkillGrowthData.mode = 1
 	SkillGrowthData.top_open = true
 
@@ -16,6 +17,7 @@ func before_test() -> void:
 func after_test() -> void:
 	SkillGrowthData.mode = _keep[0]
 	SkillGrowthData.top_open = _keep[1]
+	SkillGrowthData.get_default().row_full_by_mode = _keep[2]
 	SynergyState.reset()
 
 
@@ -131,7 +133,7 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			_put(b, WIDE[slot], 1)
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
-			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.09, 1.4)
+			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.07, 1.2)
 			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
 			last = now
 		_put(b, MANY[slot], 3)
@@ -150,3 +152,26 @@ func _wide_of(d: SkillDef) -> Vector2:
 		return Vector2(d.cone_deg * d.radius * d.radius / 100000.0, d.radius)
 	var reach: float = d.fan_reach() if d is HaeryongSkill else float(d.get("radius"))
 	return Vector2(reach, reach)
+
+
+## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319)를 안 넘고, 파도격 굵기도 29(74 / 80)를 안 넘고,
+## 칼바람 부채는 안 넓어지고 완성의 옆 칼질은 앞으로만 나간다.
+func test_rules_yi_reach_and_forward_only() -> void:
+	var g := SkillGrowthData.get_default()
+	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
+	for mode: int in [0, 1]:
+		SkillGrowthData.mode = mode
+		var n := SkillRows.full()
+		var b := _build()
+		for slot: StringName in WIDE:
+			_put(b, WIDE[slot], n)
+			_put(b, MANY[slot], n)
+		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
+		assert_float(tap.fan_reach()).is_less_equal([305.5, 319.5][mode])
+		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
+		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.0, 80.0][mode])
+		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
+		assert_float(storm.cone_deg).is_equal((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge.get("cone_deg"))
+		assert_int(storm.side_cuts).is_greater(0)
+		for k in [1, 2]:
+			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)

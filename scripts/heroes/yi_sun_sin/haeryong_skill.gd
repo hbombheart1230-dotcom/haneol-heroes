@@ -23,7 +23,7 @@ extends SkillDef
 ## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var beat_ratio: float = 0.5
 ## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
-@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.85, 0.7, 0.55])
+@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.85, 0.7, 0.55, 0.45])
 ## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
 @export var recut_trace_alpha: float = 0.4
 ## 덧타 그림이 모두 끝나는 때(초, 해룡참 시작부터).
@@ -210,7 +210,7 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
 func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, nth: int = 1) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, true, -1, beat_look_of(nth), nth % 2 == 1)  # 번갈아 반대로 휘감아 하나씩 세어지게
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, false, -1, beat_look_of(nth))  # 한 번 휘두름의 메아리: 같은 길, 갈수록 작고 옅게, 멈칫은 첫 칼만
 
 
 ## nth번째 덧타 그림의 크기·투명도 (beat_look 비면 1).
@@ -245,7 +245,7 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 
 
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, flip: bool = false) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -263,8 +263,6 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 				dd.sweep_time *= kk
 				dd.fade_time *= kk
 			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
-			if dr and flip:
-				dr.side = -dr.side
 			YiSwingStroke.brush_node(dr)
 			if dr and look < 1.0:
 				dr.size_k *= look
