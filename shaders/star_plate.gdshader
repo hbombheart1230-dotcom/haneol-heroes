@@ -15,7 +15,7 @@ uniform float beat = 9.0;       // 지난 고동부터의 초
 uniform float beat_k = 1.0;
 uniform float shut = 0.0;       // 0 → 1 아무는 정도
 uniform float dust_age = -1.0;  // 별가루가 난 뒤의 초 (0보다 작으면 없음)
-uniform float dust_life = 0.6;
+uniform float dust_life = 0.85;
 uniform float seed = 0.0;
 uniform vec2 way = vec2(1.0, 0.0);  // 별자리가 뻗은 쪽: 판은 이쪽으로 길다
 uniform vec2 span = vec2(0.0, 500.0);  // 그쪽으로 잰 처음과 끝 px
@@ -144,10 +144,10 @@ void fragment() {
 		if (h > 0.45 && reach(at) < half_px * 0.7) {
 			vec2 v = abs(p - at);
 			float dl = clamp(dust_age / (dust_life * (0.6 + 0.4 * h)), 0.0, 1.0);
-			float size = (6.0 + 6.0 * h1(n * 1.9)) * (1.0 - 0.5 * dl);
+			float size = (11.0 + 9.0 * h1(n * 1.9)) * (1.0 - 0.4 * dl);
 			float s = 1.0 - (sqrt(v.x / size) + sqrt(v.y / size));
 			float m = smoothstep(0.0, 0.25, s) + 0.35 * exp(-dot(v, v) / (size * size * 0.2));
-			m *= smoothstep(0.0, 0.15, dl) * (1.0 - dl) * (0.7 + 0.3 * sin(dust_age * 24.0 + h * 40.0));
+			m *= smoothstep(0.0, 0.1, dl) * (1.0 - dl * dl) * (0.7 + 0.3 * sin(dust_age * 24.0 + h * 40.0));
 			o += vec4(hot.rgb, 0.6) * min(m, 1.0) * (1.0 - o.a * 0.5);
 		}
 	}

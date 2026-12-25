@@ -7,7 +7,7 @@ extends Node2D
 const SHADER := preload("res://shaders/star_plate.gdshader")
 const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
 const MARGIN := 8.0
-const DUST := 0.65  ## 별가루가 사는 초 (아물기 시작할 때부터)
+const DUST := 0.85  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
 var width := 0.0  ## 맞는 폭 (적 몸까지)
 var shutting := false
