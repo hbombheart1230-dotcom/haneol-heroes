@@ -1631,11 +1631,17 @@ msgstr "No healing. Fight till you fall"
 
 msgid "정예·중장·대장만"
 msgstr "Elites, Captains, Warlords"
-msgid "온 전장의 적이 뒤섞여 몰려온다"
-msgstr "Foes from every field, all at once"
+msgid "무한"
+msgstr "Endless"
 
-msgid "중장과 대장만, 갈수록 여럿이"
-msgstr "Captains and commanders only, more each round"
+msgid "쓰러질 때까지 몰려온다"
+msgstr "They come until you fall"
+
+msgid "중장과 대장만 끝없이 온다"
+msgstr "Captains and commanders, no end"
+
+msgid "아직 기록 없음"
+msgstr "No record yet"
 
 msgid "최고 {t} · 처치 {k}"
 msgstr "Best {t} · Kills {k}"
