@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Script" path="res://scripts/heroes/yi_sun_sin/haeryong_skill.gd" id="4_haeryong"]
 [ext_resource type="Script" path="res://scripts/heroes/yi_sun_sin/pado_skill.gd" id="5_pado"]
+[ext_resource type="Resource" path="res://data/fx/hero_shade.tres" id="shade_data"]
 [ext_resource type="Script" path="res://scripts/heroes/yi_sun_sin/blade_storm_skill.gd" id="6_storm"]
 [ext_resource type="Resource" path="res://data/heroes/blade_storm/yi_sun_sin.tres" id="storm_look"]
 [ext_resource type="Script" path="res://scripts/heroes/yi_sun_sin/counter_skill.gd" id="7_counter"]
@@ -162,6 +163,7 @@ icon = ExtResource("i_pado")
 cooldown = 2.5
 color = Color(0.0573, 0.884, 0.931, 1)
 fx_color = Color(0.456, 0.689, 0.715, 1)
+shade_data = ExtResource("shade_data")
 length = 600.0
 width = 45.0
 body_from = 50.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_call.gd" id="2_call"]
+
+; 짝패 물결 탄 칼바람: 파도격 뒤 칼바람이 물결을 타고 한 번 더 나간다 (피해 50%, 3초에 한 번).
+[sub_resource type="Resource" id="Call_wave"]
+script = ExtResource("2_call")
+trigger_slot = &"dash"
+call_slot = &"charge"
+delay = 0.45
+call_mult = 0.5
+lock = 3.0
+label = "물결 탄 칼바람"
+color = Color(0.55, 0.85, 1, 1)
+call_charge = 1.0
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"yi_pair_wave"
+line = "파도 끝에 칼바람 한 번 더"
+title = "물결 탄 칼바람"
+description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다 (피해 50%)"
+needs = Array[StringName]([&"pair_wave"])
+partner_weight = 1.0
+effect = SubResource("Call_wave")
