@@ -20,7 +20,7 @@ static func attach(ring: OrbitGlyphs, w: float) -> void:
 	if ring == null or not is_instance_valid(ring):
 		return
 	w = capped(ring.radius, ring.glyph_radius, w)
-	var old := MetaRef.valid(ring.get_meta(&"wide_band", null)) as GlyphWideBand
+	var old: GlyphWideBand = MetaRef.valid(ring.get_meta(&"wide_band", null))
 	if w <= 0.0:
 		if old:
 			old.queue_free()
