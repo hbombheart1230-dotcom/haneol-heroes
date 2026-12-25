@@ -62,6 +62,7 @@ func _set_up(kind: int, duo: Array, mode: int) -> Array:
 	pairs.broken = 0
 	pairs.delayed = 0
 	pairs.dazed = []
+	pairs._text_wave = -99  # 깨짐은 한 물결에 한 번만 알린다
 	pairs.only = kind
 	player.global_position = Vector2.ZERO
 	var a := _foe(duo[0], Vector2(140, -300), mode)
@@ -128,6 +129,9 @@ func _play(kind: int, duo: Array, mode: int) -> Array:
 	var dash_left := 0.0
 	var way := Vector2.ZERO
 	for i in 60 * 20:
+		if pairs.step == FoePairs.Step.REST:  # 외치기 전 제 공격은 여기서 안 본다
+			for e: Enemy in [pairs.herder, pairs.waiter]:
+				e.attack.hold(0.1)
 		_step()
 		var up: Array[EnemyAttack] = []
 		for e: Enemy in [pairs.herder, pairs.waiter]:
