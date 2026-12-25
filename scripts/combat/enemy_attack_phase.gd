@@ -58,6 +58,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 			a.on_first_use.call(a.data)
 	a._windup_total = a._timer
 	a.escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
+	a.remove_meta(LandingReadAuthor.DONE)  # 앞 예고가 끊겨 남은 표시
 	if a.has_meta(TellShowData.RINGED):
 		a.remove_meta(TellShowData.RINGED)
 	_aim(a, self_pos, player, w, turn_from)
@@ -138,6 +139,9 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._skip_follow = true
 		a._timer = maxf(a._timer, a.data.miss_recovery)  # 이어치지 않으면 원래 때릴 틈
 		a._recover_total = a._timer
+	if a.has_meta(LandingReadAuthor.DONE):  # 피한 뒤 다른 적장이 이미 쳤다: 이어서 셋 없음
+		a.remove_meta(LandingReadAuthor.DONE)
+		a._skip_follow = true
 	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
 		a._skip_follow = true
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown

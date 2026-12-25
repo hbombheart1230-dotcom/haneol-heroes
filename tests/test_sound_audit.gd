@@ -160,6 +160,8 @@ func test_stacked_crowd_sounds_spread() -> void:
 	assert_float(FeedbackAudio.stack_pitch(0, 0.07)).is_equal(1.0)
 	assert_float(FeedbackAudio.stack_pitch(1, 0.07)).is_equal_approx(0.93, 0.001)
 	assert_float(FeedbackAudio.stack_pitch(2, 0.07)).is_equal_approx(1.07, 0.001)
+	for n in 41:  # 오래 이어지는 떼 소리도 음높이가 한도 안 (31)
+		assert_float(FeedbackAudio.stack_pitch(n, 0.07)).is_between(0.859, 1.071)
 
 
 func test_menu_buttons_click() -> void:
