@@ -2,7 +2,7 @@ class_name PilsalShapeFx
 extends Node2D
 ## 새 모양 필살의 치는 순간 (12-23 사용자 "그림 붙이는 거 어색해", "너무 다 덩어리들이잖아"): 모양마다 큰 붓 획 하나(PilsalStroke)가 길을 따라
 ## 그어지고 → 머물고 → 꼬리부터 마른다. 기준 = 시마즈 사지 돌파의 가운데 획. 길은 PilsalShape의 위험한 곳 안에만 — 먹의 바깥 끝이 판정 끝.
-##   HALF  물살·눈사태: 뒤에서 밀려와 살 곳 줄을 따라 휘어 쓸고 간다.
+##   HALF  물살: 뒤에서 밀려와 살 곳 줄을 따라 휘어 쓸고 간다.
 ##   LANE  말 떼: 화면을 가로지른다. 대장도 그 띠를 따라 달린다 (RIDE).
 ##   CROSS 엇갈린 낫: 두 획, 둘째는 한 박자 뒤.
 ##   POCKET 넘친 못물: 개구리 곁에서 바깥으로 감아 나간다. · FAN 불길: 등 뒤만 빼고 둥글게 쓸어 간다.
@@ -11,7 +11,7 @@ extends Node2D
 const TOOK := &"pilsal_shape_took"
 const RIDE := &"pilsal_shape_ride"  # 우두머리 meta: 돌진이 끝날 자리 (LANE, EnemyActions)
 const CREEP := &"pilsal_shape_creep"
-const SWEEP := &"pilsal_shape_sweep"  # 불붙은 칼 휘두름 (PilsalFireSweep)
+const SWEEP := &"pilsal_shape_sweep"  # 불붙은 칼 휘두름 (PilsalFireSweep) · 눈사태 (SnowSlide)
 const PAPER := &"pilsal_shape_paper"  # FOLD: 접혀 넘어오는 종이 (PilsalPaper)
 const RIDE_PX := 460.0
 const NEXT := 0.13  # 둘째 낫이 늦는 시간
@@ -19,12 +19,10 @@ const SCYTHE_W := 0.8  # 낫 먹 폭 (줄 너비의 몫)
 const HALF_W := 360.0  # 물살의 먹 폭
 const LANE_FAR := 860.0  # 가로지르는 띠의 끝 (화면 밖)
 const EDGE := 26.0  # 줄 앞에 남기는 틈: 갈라진 획 가장자리가 살 곳에 안 닿게
-const SLOW := 0.3  # 이보다 일찍 긋기 시작하면 고른 빠르기로 느리게 (눈사태)
+const SLOW := 0.3  # 이보다 일찍 긋기 시작하면 고른 빠르기로 느리게
 ## 획 그림에서 먹이 찬 폭의 몫과 그 가운데 (그림 높이 몫): 먹을 판정 폭에 맞추고 가운데에 놓으려고 잰 값.
 const INK_K := 0.6
 const INK_MID := 0.36
-## 그림의 굵은 가운데 (갈다합의 매달린 눈 더미, PilsalSnowView).
-const WALL_UV := Rect2(0.13, 0.0, 0.58, 1.0)
 
 var _boss: WeakRef  # 치기 전에만: 필살이 접히면 거둔다
 
@@ -38,9 +36,9 @@ static func creep(e: Enemy) -> void:
 		if paper:
 			e.set_meta(PAPER, paper)
 		return
-	if f and f.pilsal_sweep:
+	if f and (f.pilsal_sweep or f.pilsal_slide):
 		drop(e)
-		e.set_meta(SWEEP, PilsalFireSweep.make(e, f.pilsal_sweep, f.pilsal_range_lock))
+		e.set_meta(SWEEP, _sweeper(e, f, f.pilsal_range_lock))
 		return
 	if f == null or f.pilsal_blow_early <= 0.0 or not PilsalShape.made(f.pilsal_range_kind):
 		return
@@ -73,12 +71,12 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		if e.attack:
 			e.set_meta(TOOK, e.attack.windup_serial)
 		return
-	if f.pilsal_sweep:
-		var sweep := MetaRef.live(e, SWEEP) as PilsalFireSweep
+	if f.pilsal_sweep or f.pilsal_slide:
+		var sweep := MetaRef.live(e, SWEEP)
 		if sweep == null:
-			sweep = PilsalFireSweep.make(e, f.pilsal_sweep, 0.0)
+			sweep = _sweeper(e, f, 0.0)
 		if sweep:
-			sweep.strike()
+			sweep.call(&"strike")
 		if e.attack:
 			e.set_meta(TOOK, e.attack.windup_serial)
 		return
@@ -106,6 +104,13 @@ static func took(e: Enemy) -> bool:
 ## 띠를 어느 쪽으로 달리나: 대장이 선 쪽에서 반대쪽으로 (1 = DIR 쪽).
 static func ride_side(e: Enemy) -> float:
 	return 1.0 if (e.global_position - (e.get_meta(PilsalRange.CENTER) as Vector2)).dot(e.get_meta(PilsalRange.DIR)) <= 0.0 else -1.0
+
+
+## 제 손으로 움직이는 것: 불붙은 칼 휘두름이나 눈사태. 굳을 때 만들고 칠 때 strike.
+static func _sweeper(e: Enemy, f: BossFrameData, to_strike: float) -> Node2D:
+	if f.pilsal_slide:
+		return SnowSlide.make(e, f.pilsal_slide, to_strike)
+	return PilsalFireSweep.make(e, f.pilsal_sweep, to_strike)
 
 
 static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:

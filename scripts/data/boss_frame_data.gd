@@ -129,10 +129,12 @@ extends Resource
 @export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
 ## 새 모양의 치는 획 (PilsalShapeFx): 큰 붓 획 하나가 길을 따라 그어지고 머물다 마른다. 비면 획 없음.
 @export var pilsal_blow_stroke: ElementStrokeData
-## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게 (갈다합 눈사태).
+## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게.
 @export var pilsal_blow_early: float = 0.0
 ## 8 (등 뒤만 삶): 불붙은 칼을 한 번 크게 휘두름 (PilsalFireSweep, 12-24 소다). 있으면 위의 획 대신.
 @export var pilsal_sweep: PilsalSweepData
+## 4 (반쪽): 뒤에서 눈사태가 밀려와 칠 때 줄까지 덮는다 (SnowSlide, 30 갈다합). 있으면 위의 획 대신.
+@export var pilsal_slide: SnowSlideData
 ## 6 (가로지르는 띠): 획 앞을 달리는 떼의 몸 (PilsalHerd, 그 적의 걸음 그림). 비면 획만.
 @export var pilsal_herd: EnemyData
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
