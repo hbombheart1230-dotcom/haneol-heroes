@@ -206,10 +206,18 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
 ## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
+## 맞는 곳은 둥근데 그림은 길 위에만 있었다: 넓은 벼락부터는 칠 때마다 가로지르는 쪽을 돌리고, 튀는 자리를 원 안에 고르게 흩는다 (31).
 func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 110.0) -> void:
+	var fill := width >= FILL_FROM
+	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
+	if fill:
+		dir = dir.rotated(TAU / 6.0 * _count)
+		_count += 1
 	_run(at - dir * r, at + dir * r, width, _pick(&"run"), 3.0, 0.4)  # 길 전체에 낮은 전기가 한 번 달린다
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
+		if fill:
+			spot = at + Vector2.from_angle(turn + TAU * i / 3.0) * r * VfxRng.range_f(0.5, 0.85)
 		_cracks.put(Transform2D(0.0, Vector2(70.0, 70.0 * SQUASH), 0.0, spot), _now, 0.0, _pick(&"crack"), 0.0, 0.8, 0.45)
 		_light(spot, 110.0, 0.3)
 		_sparks.put(_at(spot), _now, 0.0, _pick(&"spark"), 0.8, 0.3, 0.3)

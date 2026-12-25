@@ -151,6 +151,21 @@ func test_dash_path_uses_its_own_layers_and_empties() -> void:
 		assert_bool(l.visible).is_false()
 
 
+## 감전 지대는 둥글게 맞는다: 넓은 벼락이면 튀는 자리도 원 안에 고르게 (길 위에만 있었다, 31).
+func test_wide_field_sparks_cover_the_circle() -> void:
+	var s: GwStorm = auto_free(GwStorm.new())
+	add_child(s)
+	for i in 4:
+		s.field_tick(Vector2.ZERO, 160.0, Vector2.RIGHT, 180.0)
+	var mm: MultiMesh = s._cracks.multimesh
+	var quarters := {}
+	for i in 12:
+		var at := mm.get_instance_transform_2d(i).origin
+		assert_float(at.length()).is_less(160.0)
+		quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
+	assert_int(quarters.size()).is_equal(4)
+
+
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
 func test_dash_numbers_are_unchanged() -> void:
 	var t := (load(GW) as HeroData).kit.dash as ThunderTrailSkill
