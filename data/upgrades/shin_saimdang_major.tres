@@ -287,6 +287,50 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_spatter_0")])
 
+[sub_resource type="Resource" id="Mod_canvas_unroll_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"unroll_ratio"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Up_canvas_unroll"]
+script = ExtResource("2_up")
+id = &"canvas_unroll"
+form_of = &"charge"
+side = &"sweep"
+line = "감긴 먹이 또 펼쳐진다"
+title = "화폭 · 겹화폭"
+description = "감겼던 먹이 도로 풀리며
+바깥까지 휩쓴다"
+icon = ExtResource("icon_major_twin")
+color = Color(0.55, 0.3, 0.62, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_unroll_0")])
+
+[sub_resource type="Resource" id="Mod_canvas_clamp_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"clamp_ratio"
+op = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Up_canvas_clamp"]
+script = ExtResource("2_up")
+id = &"canvas_clamp"
+form_of = &"charge"
+side = &"focus"
+line = "가둔 적을 더 조인다"
+title = "화폭 · 조이는 병풍"
+description = "먹 병풍이 가장 센 적 곁에 서서
+세 번 더 조인다"
+icon = ExtResource("icon_major_screen")
+color = Color(0.55, 0.3, 0.62, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_clamp_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp")])

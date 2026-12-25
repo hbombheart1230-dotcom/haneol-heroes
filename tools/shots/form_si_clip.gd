@@ -1,12 +1,12 @@
 extends SceneTree
 ## 사임당 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash> [무대=chochungdo] [졸병 수=14] [fight = 대장이 실제로 공격한다 (예고가 보이나, 셋째 몰아치기만 길게)]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash|charge|counter> [무대=chochungdo] [졸병 수=14] [fight = 대장이 실제로 공격한다 (예고가 보이나, 셋째 몰아치기만 길게)]
 ## 파일 <모드>_<쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 변형은 패의 값을 넣어 게임과 같은 길로 나간다.
 
 const MODES := ["full", "sweep", "focus"]
-const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH}
+const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
 const DASH := [Vector2(-170, -60), Vector2(110, -60)]  ## 내달린 길 (떼 앞을 가로질러)
-const LEN := {&"tap": 130, &"dash": 170}
+const LEN := {&"tap": 130, &"dash": 170, &"charge": 170, &"counter": 170}
 
 
 func _initialize() -> void:
@@ -76,7 +76,8 @@ func _run() -> void:
 			await process_frame
 		player.facing = Vector2.UP
 		var def := caster.def_of(SLOTS[slot])
-		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"]]:
+		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"],
+				[&"unroll_ratio", &"canvas_unroll", "sweep"], [&"clamp_ratio", &"canvas_clamp", "focus"], [&"branch_ratio", &"plum_branch", "sweep"], [&"rain_ratio", &"plum_rain", "focus"]]:
 			if row[0] in def:  # 패의 값 그대로 (게임과 같은 길)
 				def.set(row[0], _ratio(b, row[0], row[1]) if mode == row[2] else 0.0)
 		if &"one_target" in def:
@@ -90,7 +91,7 @@ func _run() -> void:
 				if slot == &"dash":
 					player.set("_dash_start_pos", spot + DASH[0])
 					player.global_position = spot + DASH[1]
-				caster.cast(SLOTS[slot], 0.0)
+				caster.cast(SLOTS[slot], 1.0 if slot == &"charge" else 0.0)
 			await RenderingServer.frame_post_draw
 			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)

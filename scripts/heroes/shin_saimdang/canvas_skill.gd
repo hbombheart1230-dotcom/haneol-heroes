@@ -56,6 +56,10 @@ extends SkillDef
 @export var twin: int = 0
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
+@export_group("변형 (32, CanvasForms)")
+## 겹화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 병풍: 가장 센 적을 세 번 더 조이는 피해 모두. 둘 다 0이면 완성 그대로.
+@export var unroll_ratio: float = 0.0
+@export var clamp_ratio: float = 0.0
 @export_group("넓게 · 먹이 안으로 감긴다 (CanvasSwirl, 32)")
 ## 넓게 1·2·3·4장에서 먹이 닿는 끝 (반경의 몫). 비면 안 감긴다.
 @export var curl_land: PackedFloat32Array = PackedFloat32Array([0.89, 0.77, 0.65, 0.56])
@@ -101,7 +105,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	if SkillRows.packed(vfx_level):
 		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
-	if twin > 0:
+	if CanvasForms.on(self):  # 고른 변형이 완성의 작은 화폭을 대신한다
+		CanvasForms.after(self, ctx, center, radius_for(c))
+	elif twin > 0:
 		_twin_after(ctx, c, center)
 	return open(ctx, c, center)
 
