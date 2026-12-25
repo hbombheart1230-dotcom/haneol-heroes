@@ -60,6 +60,7 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 		return
 	if broken_off(e):
 		_stop(e, p)
+		_let_act(e, d)
 		return
 	left -= delta
 	if state == State.TELL:
@@ -103,7 +104,7 @@ func _begin(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	from = p.global_position
 	dir = (e.global_position - from).normalized()
 	e.set_meta(NOW, true)
-	e.attack.hold(d.tell + d.blow + BossFarWindData.at(d.settle, e.difficulty_mode))
+	e.attack.hold_cue(d.tell + d.blow + BossFarWindData.at(d.settle, e.difficulty_mode))  # 제 몫만 따로: 끊기면 이것만 푼다
 	if d.pose != "":
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.tell * 0.8, d.tell + d.blow)
 	BigMoment.fire(d.tell_moment)
@@ -129,6 +130,8 @@ func _blow(e: Enemy, d: BossFarWindData) -> void:
 
 func _end(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	e.attack.release_cue()
+	e.attack.hold(BossFarWindData.at(d.settle, e.difficulty_mode))
 	e.set_meta(MOVED, _dist - p.global_position.distance_to(e.global_position))
 	if e.difficulty_mode >= d.follow_from:
 		var dist := p.global_position.distance_to(e.global_position)
@@ -158,6 +161,14 @@ func _stop(e: Enemy, p: Player) -> void:
 	_view = null
 	if p and blew:
 		p.hinder.hold(Vector2.ZERO, false, 1.0, 0.0)
+
+
+## 끊겼다: 바람 몫의 멈춤을 풀고 남은 쉬는 시간도 cut_rest까지만 (기절에서 깨어 남은 2.6초를 또 쉬던 것, 12-25). 다른 까닭의 멈춤은 그대로.
+static func _let_act(e: Enemy, d: BossFarWindData) -> void:
+	if BossBigBeat.active(e):  # 필살이 같은 자리에 제 멈춤을 걸었다: 그쪽이 푼다
+		return
+	e.attack.release_cue()
+	e.attack.hurry(d.cut_rest)
 
 
 func _feed(e: Enemy, p: Player, strong: bool) -> void:

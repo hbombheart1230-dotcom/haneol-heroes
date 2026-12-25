@@ -26,6 +26,7 @@ func _run(b: Enemy, secs: float, stop := Callable()) -> float:
 			return t
 		BossFarWind.tick(b, DT)
 		b.attack.hold_left = maxf(b.attack.hold_left - DT, 0.0)
+		b.attack._rest_hold = maxf(b.attack._rest_hold - DT, 0.0)
 		player.global_position += player.hinder.drift() * DT
 		player.hinder.tick(DT)
 		now += DT
@@ -165,6 +166,48 @@ func test_a_stun_ends_it() -> void:
 	assert_bool(BossFarWind.blowing(b)).is_false()
 	assert_vector(player.hinder.drift()).is_equal(Vector2.ZERO)
 	assert_bool(b.has_meta(BossHeldPose.META)).is_false()
+	_drop()
+
+
+## 끊긴 뒤에는 바람 몫의 멈춤 (남은 2.6초)을 안 쉰다: 몸이 풀리면 1초 안에 다음 예고. 다른 까닭의 멈춤은 남는다.
+func test_a_cut_wind_acts_within_a_second() -> void:
+	for blown: float in [0.3, 1.2]:  # 예고 때 · 부는 때
+		var b := _far()
+		_run(b, 6.0, _blowing(b))
+		_run(b, blown)
+		assert_float(b.attack.hold_left).is_greater(1.0)
+		b.attack._cooldown = 2.0
+		b._stun_left = 1.0
+		_run(b, DT)
+		b._stun_left = 0.0
+		assert_float(b.attack.cooldown_left()).is_less_equal(0.61)
+		player.global_position = Vector2(0, 250)
+		var t := 0.0
+		while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		assert_float(t).is_less(1.0)
+		_drop()
+
+
+func test_a_cut_wind_keeps_other_holds() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	b.attack.hold(1.8)
+	b._stun_left = 1.0
+	_run(b, DT)
+	assert_float(b.attack.hold_left).is_between(1.7, 1.81)
+	_drop()
+
+
+## 끝까지 분 바람은 예전처럼 settle초를 쉰다.
+func test_a_whole_wind_still_settles() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	_run(b, 3.0, func() -> bool: return not BossFarWind.blowing(b))
+	assert_float(b.attack.hold_left).is_between(0.7, 0.81)
 	_drop()
 
 

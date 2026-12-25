@@ -157,3 +157,23 @@ func test_the_wind_follows_the_flight_and_fades() -> void:
 	for i in 40:
 		w.fade()
 	assert_int(w.path.size()).is_equal(0)
+
+
+## 날아가는 몸 뒤 바람 (32): 곧은 막대가 아니라 휘고, 몸을 덮지 않고, 내려서면 걷힌다.
+func test_the_wind_behind_a_flung_body_bends() -> void:
+	var w := FlingWind.new()
+	assert_array(Array(w.line(FlingWind.LANES[0]))).is_empty()
+	for i in 20:
+		w.follow(Vector2(20.0 * i, 0.0))
+	var body := w.path[w.path.size() - 1]
+	for lane: Array in FlingWind.LANES:
+		var at := w.line(lane)
+		assert_int(at.size()).is_equal(WindHairs.POINTS)
+		var a := at[0]
+		var b := at[at.size() - 1]
+		assert_float(absf((at[at.size() / 2] - (a + b) * 0.5).dot((b - a).normalized().orthogonal()))).is_greater(12.0)
+		for p in at:
+			assert_float(p.distance_to(body)).is_greater(25.0)
+	for i in FlingWind.KEEP:
+		w.fade()
+	assert_array(Array(w.line(FlingWind.LANES[0]))).is_empty()

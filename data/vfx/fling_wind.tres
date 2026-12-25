@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossWindLookData" format=3]
+
+; 던져져 날아가는 몸 뒤의 바람 (FlingWind): 구루시마 바람보다 가늘고 짧게. 색은 부르는 그림이 준다 (갈다합 눈빛, 오이당 김빛).
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+hairs = 5
+hair_gap = 7.0
+width = 7.0
+alpha = 1.0
+bend = 26.0
