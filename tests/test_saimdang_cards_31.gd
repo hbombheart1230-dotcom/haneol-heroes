@@ -31,7 +31,10 @@ func test_worm_cards_never_make_the_worm_bigger_than_a_body() -> void:
 	var fed: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
 	assert_float(bare.perch).is_equal(0.0)
 	assert_bool(bare.vary).is_false()
-	assert_float(fed.art_size).is_less_equal(s.art_max)
+	assert_float(fed.art_size).is_less_equal(CritterSkill.ART_MAX)
+	s.spill = 2
+	var full: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
+	assert_float(full.art_size).is_greater_equal(CritterSkill.FULL_SIZE)  # 완성은 29만큼 큰 나비
 	assert_bool(fed.vary).is_true()
 	assert_float(fed.touch_radius).is_equal(bare.touch_radius)
 

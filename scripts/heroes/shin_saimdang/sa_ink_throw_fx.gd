@@ -7,6 +7,9 @@ extends Node2D
 
 const FLY := 0.32
 const PULL := 0.34
+const BOOM := 0.4   ## 솟구쳐 터지는 때
+const LOCK := 0.24  ## 터질 자리가 정해지는 때 (터지기 0.16초 전). 그 뒤로 적이 떠나면 빗나간다
+const ROOT := 1.8   ## 흩뿌린 획의 뿌리 굵기 배율
 const HOLD := 0.55
 const DRY := 0.45
 
@@ -75,7 +78,7 @@ func _add(way: PackedVector2Array, start: float, size: float, took: float) -> vo
 
 func _process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(foe) and _t <= PULL:  # 모이는 동안만 적을 따라가고, 솟는 순간의 자리에 남는다
+	if is_instance_valid(foe) and _t <= LOCK:  # 자리가 정해질 때까지만 적을 따라간다
 		global_position = InkForms.leash(home, foe.global_position)
 	if _t >= _end + HOLD + DRY:
 		queue_free()
@@ -104,13 +107,13 @@ func _draw_low() -> void:
 ## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹만).
 func _draw_flow() -> void:
 	var b := SaBrushBatch.new()
-	if not focus:  # 뿌리는 가늘고 끝에서 튀는 획 (그림을 뒤집음: 튀는 쪽이 바깥)
+	if not focus:  # 뿌리에서 뻗어 끝에서 튀는 획 (그림을 뒤집음: 튀는 쪽이 바깥)
 		for layer in 2:
 			for i in ways.size():
 				var k := clampf((_t - starts[i]) / FLY, 0.0, 1.0)
 				if k > 0.0:
 					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.1 if i % 2 == 0 else -0.1)
-					b.ribbon(way, sizes[i] * (1.0 if layer == 0 else 0.5), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade() * (1.0 if layer == 0 else 0.7)), (1.0 - _fade()) * 0.6, sqrt(k), true)
+					b.ribbon(way, sizes[i] * (1.0 if layer == 0 else 0.5), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade() * (1.0 if layer == 0 else 0.7)), (1.0 - _fade()) * 0.6, sqrt(k), true, ROOT)
 		b.flush(_flow, SaBrushBatch.STROKE)
 		return
 	if _t < _end + 0.2:

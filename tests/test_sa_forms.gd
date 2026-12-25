@@ -190,7 +190,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	assert_float(CritterPile.held(player, boss)).is_equal(0.0)
 
 
-## 혼자 남은 대장에게 번지는 나비가 세지지 않는다. 터지는 먹은 솟는 순간의 자리에서 터져, 떠난 적은 안 맞는다.
+## 혼자 남은 대장에게 번지는 나비가 세지지 않는다. 터지는 먹은 0.16초 전에 정한 자리에서 터져, 그 뒤 뛰어 피한 적은 안 맞는다.
 func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 	var rb := _build(SA, {&"critter_flutter": 1, &"major_cloud": 1})
 	var boss := _foe(Vector2(120, 0), BOSS)
@@ -206,6 +206,6 @@ func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 	InkForms.cast(ink, ctx, Vector2(-100, 0), Vector2(100, 0))
 	for i in 60:
 		await get_tree().physics_frame
-		if i == 31:  # 솟기 시작한 바로 뒤
+		if i == 27:  # 터질 자리가 정해진 바로 뒤, 터지기 앞
 			boss.global_position = Vector2(900, 0)
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(was)

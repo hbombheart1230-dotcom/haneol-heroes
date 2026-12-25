@@ -28,4 +28,5 @@ static func count() -> int:
 
 
 static func clear() -> void:
+	GruntSquads.clear()
 	_holders.clear()

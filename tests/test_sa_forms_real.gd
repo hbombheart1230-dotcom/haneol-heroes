@@ -5,10 +5,10 @@ extends GdUnitTestSuite
 const Rig := preload("res://tests/hero_dps_rig.gd")
 const SECS := 45.0
 const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, &"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}
-const FOES := {"대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
+const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
 
 
-func _fight(foe: String, form: StringName, plum: bool, run_seed: int, tune: Dictionary) -> Dictionary:
+func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed: int, tune: Dictionary) -> Dictionary:
 	await get_tree().physics_frame
 	var rig := Rig.new(self)
 	rig.setup(load("res://data/heroes/shin_saimdang.tres"))
@@ -29,9 +29,18 @@ func _fight(foe: String, form: StringName, plum: bool, run_seed: int, tune: Dict
 			on.set(k, tune[k])
 	var d := (load("res://data/enemies/%s.tres" % foe) as EnemyData).duplicate() as EnemyData
 	d.max_hp = 10000000
-	var e := rig.enemy(d, Vector2(0, -120))
-	rig.list.append(e)
-	rig.run(SECS, func() -> void: BossShake.tick(e))
+	if ground in ["떼", "섞임"]:
+		var troop := (load("res://data/enemies/waegun_soldier.tres") as EnemyData).duplicate() as EnemyData
+		troop.max_hp = 10000000
+		for i in 10 if ground == "떼" else 5:
+			rig.list.append(rig.enemy(troop, Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
+	var e: Enemy = null
+	if ground != "떼":
+		e = rig.enemy(d, Vector2(0, -120))
+		rig.list.append(e)
+	rig.run(SECS, func() -> void:
+		if e:
+			BossShake.tick(e))
 	var bugs := 0
 	var ink := 0
 	for k: String in rig.tally:
@@ -51,7 +60,7 @@ func test_forms_in_a_real_fight() -> void:
 				var sum := {"벌레": 0, "먹": 0}
 				for foe: String in FOES[ground]:
 					for s in [5, 6, 7, 8]:
-						var got: Dictionary = await _fight(foe, form, plum, s, tune)
+						var got: Dictionary = await _fight(ground, foe, form, plum, s, tune)
 						for k: String in sum:
 							sum[k] += got[k]
 				if tune.is_empty():

@@ -89,11 +89,11 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	var spot := [foe.global_position]
 	var dmg := maxi(roundi(s.damage * s.burst_ratio), 1)
 	var ref: WeakRef = weakref(foe)
-	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL, func() -> void:  # 솟는 자리는 여기서 정해진다 (그 뒤로 떠나면 안 맞는다)
+	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.LOCK, func() -> void:  # 터질 자리는 여기서 정해진다 (그 뒤로 떠나면 안 맞는다)
 		var f := ref.get_ref() as Enemy
 		if f:
 			spot[0] = leash(home, f.global_position))
-	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL + 0.06, func() -> void:
+	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.BOOM, func() -> void:
 		if not is_instance_valid(ctx.player):
 			return
 		var f := ref.get_ref() as Enemy
