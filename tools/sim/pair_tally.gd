@@ -21,7 +21,6 @@ var _at := ""
 static func begin(tree: SceneTree, m: Node) -> void:
 	FoePairs.sim_off = OS.get_environment("HH_AP_NO_PAIR") == "1"
 	FoePairHerd.no_wait = OS.get_environment("HH_AP_PAIR_NOWAIT") == "1"
-	FoePairs.quick = OS.get_environment("HH_AP_PAIR_QUICK") == "1"  # 첫 외침을 난이도대로 앞당김 (FoePairData.first_waits)
 	stop()
 	_now = PairTally.new()
 	_now._tree = tree

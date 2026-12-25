@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 첫 협공을 난이도대로 앞당기는 안 (FoePairData.first_waits, 메인 12-25: 꺼 둠)과 왜 안 외쳤나 세는 도구 (PairTally).
+## 물결마다 왜 협공을 안 외쳤나 세는 도구 (PairTally [pair-why], 메인 12-25).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const CAPTAIN := preload("res://data/enemies/waegun_captain.tres")
@@ -14,7 +14,6 @@ var tally: PairTally
 func before_test() -> void:
 	BossSim.reset_globals()
 	FoeHunt.stop()
-	FoePairs.quick = false
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -33,7 +32,6 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	FoePairs.quick = false
 	FoeHunt.stop()
 	BossSim.reset_globals()
 
@@ -48,30 +46,6 @@ func _run(secs: float, wave: String = "w1") -> void:
 	for i in roundi(secs / DT):
 		tally.tick(pairs, wave, DT)
 		pairs.tick(DT)
-
-
-func test_off_by_default_every_level_waits_the_same() -> void:
-	var d := FoePairs.table()
-	assert_bool(d.quick_first).is_false()
-	for level in 3:
-		assert_float(d.first_for(level)).is_equal(d.first_wait)
-	assert_float(d.first_for(0, true)).override_failure_message("보통은 켜도 그대로").is_equal(d.first_wait)
-	assert_float(d.first_for(1, true)).is_equal(3.0)
-	assert_float(d.first_for(2, true)).is_equal(2.0)
-
-
-func test_a_quick_first_shout_only_in_the_story() -> void:
-	pairs.level = 2
-	var a := _foe(Vector2(0, -300))
-	var b := _foe(Vector2(300, 60))
-	pairs.pair(a, b)
-	assert_float(pairs.left).is_equal(pairs.data.first_wait)
-	FoePairs.quick = true
-	pairs.pair(a, b)
-	assert_float(pairs.left).is_equal(2.0)
-	FoeHunt._active = true
-	pairs.pair(a, b)
-	assert_float(pairs.left).override_failure_message("적장 사냥은 그대로").is_equal(pairs.data.first_wait)
 
 
 func test_the_tally_tells_why_a_wave_had_no_shout() -> void:
