@@ -210,7 +210,7 @@ func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
 	assert_int(n).is_greater(0)
 
 
-## 30: 그림의 자리 = 데는 칸. 땅 그림은 칸을 5% 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
+## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(8px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
 func test_fire_picture_sits_on_the_burning_cells() -> void:
 	var f := _setup(_line_fire())
 	var h := f.host
@@ -218,25 +218,54 @@ func test_fire_picture_sits_on_the_burning_cells() -> void:
 	f.grid.ignite(f.grid.at[0], 10.0)
 	_steps(f.grid, f.data.spread_delay + 0.3)
 	assert_int(f.grid.burning).is_equal(2)
-	var art := FireArt.new()
-	art.ground(FireArt.Kind.SCORCH, f.grid.at[0], f.data.cell, 1.0, f.grid.open_sides(0), 0.0)
-	var box := Rect2(art.points[0], art.points[2] - art.points[0])
-	assert_vector(box.get_center()).is_equal_approx(f.grid.at[0], Vector2(0.01, 0.01))
-	assert_float(box.size.x / f.data.cell).is_between(1.0, 1.1)
-	assert_int(f.grid.open_sides(0)).is_equal(FireArt.LEFT | FireArt.UP | FireArt.DOWN)  # 오른쪽 이웃도 타므로 이어진다
-	assert_int(f.grid.open_sides(1)).is_equal(FireArt.RIGHT | FireArt.UP | FireArt.DOWN)
-	for k: float in GrassFire.ROWS:
-		assert_float(k).is_between(0.05, 0.95)
+	assert_float(f.grid.edge(0, Vector2i.RIGHT)).is_equal(0.0)  # 오른쪽 이웃도 탄다: 이어진 안쪽
+	assert_float(f.grid.edge(1, Vector2i.RIGHT)).is_equal(1.0)  # 아직 안 탄 풀: 번지는 앞쪽
 	f._draw()
-	assert_int(f._art.shown).is_equal(2 + 2 * GrassFire.ROWS.size())  # 탄 땅 둘 + 불길: 모두 한 묶음
-	assert_int(f._art.points.size()).is_equal(0)
+	assert_int(f.view.art.shown).is_between(12 + 2, 12 + 2 * FireView.TUFTS)  # 땅 = 타는 두 칸과 둘레 (4×3) + 불길: 모두 한 묶음
+	assert_int(f.view.art.points.size()).is_equal(0)
 	f.grid.douse(f.grid.at[0], 999.0)
 	f._draw()
-	assert_int(f._art.shown).is_equal(3)  # 끈 자리는 재 (불길 없음)
+	assert_int(f.view.art.shown).is_equal(15)  # 끈 자리는 재 (세 칸과 둘레의 땅만, 불길 없음)
 	_steps(f.grid, f.data.ash_fade + 0.1)
 	f._draw()
-	assert_int(f._art.shown).is_equal(0)  # 재도 사라지면 남는 그림이 없다
+	assert_int(f.view.art.shown).is_equal(0)  # 재도 사라지면 남는 그림이 없다
 	f.host = h
+
+
+## 불길은 가장자리가 크고 안쪽은 낮다. 밑동의 높이는 칸 안에서 흩어진다 (가로줄로 안 선다).
+func test_flames_are_tall_at_the_edge_and_scattered() -> void:
+	var inner := FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 0.0, 0.0, 0.0], 0)
+	assert_float(inner).is_between(0.2, 0.5)  # 안쪽도 불이 보인다 (밟으면 덴다)
+	assert_float(FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0)).is_greater(inner * 1.6)
+	assert_float(FireView.tuft_size(Vector2(-0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0)).is_equal(inner)  # 먼 쪽 가장자리는 상관없다
+	var rows := {}
+	for i in 8:
+		for j in FireView.TUFTS:
+			var s := FireView.spot(i, j, 80.0)
+			assert_float(absf(s.x)).is_less(40.0)
+			assert_float(s.y).is_between(-30.0, 38.0)
+			rows[roundi(s.y / 6.0)] = true
+	assert_int(rows.size()).is_greater(8)
+
+
+## 예고가 덮은 칸은 불이 낮아진다.
+func test_fire_sinks_under_a_warning() -> void:
+	var circle := func(p: Vector2) -> bool: return p.distance_to(Vector2(440, 40)) < 30.0
+	assert_bool(FireView.covered([circle] as Array[Callable], Vector2(440, 40))).is_true()
+	assert_bool(FireView.covered([circle] as Array[Callable], Vector2(600, 40))).is_false()
+	var f := _setup(_line_fire())
+	f.host = null
+	f.grid.ignite(f.grid.at[0], 10.0)
+	f._draw()
+	var before := f.view.heat[0]
+	f.view.quiet[0] = 1.0
+	f.view._hush[0] = 1
+	f.view._next_look = f.view._clock + 0.1  # 다시 살피지 않게
+	for i in 10:
+		f.view._clock += 0.05
+		f.view._next_look = f.view._clock + 0.1
+		f._draw()
+	assert_float(f.view.heat[0]).is_less(before * 0.5)
 
 
 ## 번지기 전 연기의 정도: 1초 동안 0 → 1, 붙으면 -1. 자료는 읽기만 한다.
@@ -257,9 +286,9 @@ func test_smoke_part_climbs_until_the_cell_catches() -> void:
 func test_front_flames_stay_low_and_inside() -> void:
 	var f := _setup(_line_fire())
 	f.grid.ignite(f.grid.at[1], 10.0)  # 가운데 칸만 (480~560)
-	assert_float(GrassFire.FRONT_TALL).is_less(35.0)
+	assert_float(FireView.FRONT_TALL).is_less(35.0)
 	for x: float in [482.0, 520.0, 558.0]:
-		var r := f.front_row(Vector2(x, 78.0))
+		var r := f.view.front_row(Vector2(x, 78.0))
 		assert_float((r[0] as Vector2).x - float(r[1]) * 0.5).is_greater_equal(479.9)
 		assert_float((r[0] as Vector2).x + float(r[1]) * 0.5).is_less_equal(560.1)
 		assert_float((r[0] as Vector2).y).is_less_equal(80.0)

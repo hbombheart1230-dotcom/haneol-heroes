@@ -1,7 +1,7 @@
 class_name GrassFire
 extends Node2D
-## 들불 (만주 벌판): 마른 풀 칸을 금빛 풀포기로 그려 두고, 불이 붙으면 탄 땅 위에 이어진 붓 불길이 일렁이며 이웃으로 번진다
-## (번지기 1초 전: 풀이 오그라들고 칸 테에 불씨, 먹 연기 한 가닥). 그림은 FireArt — 맞는 칸과 자리가 같다 (30). 불 위의 적·영웅은 tick마다 피해. 붙이기: 번개·유성 기술이 떨어진 자리 (ElementEvents),
+## 들불 (만주 벌판): 마른 풀 칸을 금빛 풀포기로 그려 두고, 불이 붙으면 탄 땅 위에 붓 불길이 가장자리를 태우며 이웃으로 번진다
+## (번지기 1초 전: 풀이 오그라들고 칸 테에 불씨, 먹 연기 한 가닥). 불·재·연기의 그림은 FireView (30). 불 위의 적·영웅은 tick마다 피해. 붙이기: 번개·유성 기술이 떨어진 자리 (ElementEvents),
 ## 박자마다 하늘에서 떨어지는 불씨 (예고 원 → 불). 끄기: 물결 기술의 자리와 날아가는 물결 탄의 길.
 ## 수치·그림·소리는 FireData, 칸 상태는 FireGrid, 불씨 박자는 HazardClock (숨 고르기·강화 고르기 중엔 멈춤).
 
@@ -23,13 +23,12 @@ var _wet: Array[Node2D] = []
 var _pace := RedrawPace.new()
 var _still_key := Vector3i(1 << 30, 0, -1)
 var _was_active := true
-var _fire: Node2D  # 땅과 불길 한 묶음 (FireArt)
-var _front: Node2D
-var _warn: Node2D
-var _art := FireArt.new()
-var _low := FireArt.new()
-var _seed := VfxRng.f()
-var _front_on := false
+## 불·재·연기·불씨 그림 (마른 풀만 여기서 그린다).
+var view: FireView
+## 지난 그리기에서 재 자국을 그린 칸 수 (시험: 옅어진 뒤 0).
+var ash_drawn: int:
+	get:
+		return view.ash_drawn if view else 0
 
 
 func _init(d: FireData) -> void:
@@ -50,15 +49,8 @@ func armed_danger_at(p: Vector2, r: float) -> bool:
 
 
 func _ready() -> void:
-	_fire = Node2D.new()
-	_fire.material = FireArt.material(data.cell)
-	add_child(_fire)
-	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
-	add_child(_warn)
-	_front = Node2D.new()
-	_front.material = _fire.material
-	_front.z_index = 1  # 영웅 발밑 앞쪽 불길만 (낮게)
-	add_child(_front)
+	view = FireView.new(self)
+	add_child(view)
 	ElementEvents.listen(_on_element)
 	get_tree().node_added.connect(_on_node_added)
 
@@ -138,46 +130,6 @@ func _physics_process(delta: float) -> void:
 	_was_active = active
 
 
-func _process(delta: float) -> void:
-	if grid.burning <= 0 and not _front_on and ember < 0:
-		return
-	_clock += delta
-	(_fire.material as ShaderMaterial).set_shader_parameter("t", _clock)
-	_lick_feet()
-
-
-var _clock := 0.0
-
-
-## 영웅이 타는 칸에 섰으면 발밑 앞쪽에 낮은 불길 한 줄 (발목까지: 몸은 안 가린다).
-func _lick_feet() -> void:
-	var p := host.player if host else null
-	var on := p != null and is_instance_valid(p) and not p.is_dead() and grid.burning_at(p.global_position)
-	if not on and not _front_on:
-		return
-	_front_on = on
-	RenderingServer.canvas_item_clear(_front.get_canvas_item())
-	if on:
-		var f := front_row(p.global_position)
-		_low.flame(f[0], f[1], FRONT_TALL, 1.0, FireArt.LEFT | FireArt.RIGHT, _seed)
-		_low.flush(_front)
-
-
-## 발 자리 앞 불길 [밑동 가운데, 너비]: 타는 칸 밖으로 나가지 않는다 (순수, 시험용).
-func front_row(foot: Vector2) -> Array:
-	var c := data.cell
-	var left := foot.x - FRONT_WIDE * 0.5
-	var right := foot.x + FRONT_WIDE * 0.5
-	if not grid.burning_at(Vector2(left, foot.y)):
-		left = floorf(foot.x / c) * c
-	if not grid.burning_at(Vector2(right, foot.y)):
-		right = floorf(foot.x / c) * c + c
-	var y := foot.y + 12.0
-	if not grid.burning_at(Vector2(foot.x, y)):
-		y = floorf(foot.y / c) * c + c - 2.0
-	return [Vector2((left + right) * 0.5, y), right - left]
-
-
 func _pick_ember() -> int:
 	var pts := PackedVector2Array()
 	for e in host.enemies():
@@ -221,80 +173,28 @@ func _play(kind: StringName) -> void:
 		Feedback.instance.play(kind, 0.08)
 
 
-const FRONT_WIDE := 92.0
-const FRONT_TALL := 27.0
-const ROWS := [0.48, 0.95]  ## 칸 안 불길 두 줄의 밑동 (칸 높이의 몫)
-const ROW_TALL := [0.68, 1.0]  ## 뒷줄은 낮게: 탄 땅과 그 위의 적이 보이게
 ## 마른 풀잎을 모아 한 번에 그린다 (모양·색은 Ink.stroke 그대로).
 var _batch := InkBatch.new()
 ## 마른 풀 바탕은 먹 번짐 그림 한 장으로 모아 그린다 (단색 다각형 덩어리 대신: 사용자 20.16 '전장 효과 얼룩', 12-20).
 var _wash := InkBatch.new()
 ## 먹 번짐 그림은 가장자리가 옅게 빠져서, 예전 덩어리와 같은 크기로 보이게 반지름에 곱한다.
 const WASH_K := 1.3
-## 지난 그리기에서 재 자국을 그린 칸 수 (시험: 옅어진 뒤 0).
-var ash_drawn := 0
 
 
 func _draw() -> void:
-	var view := host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
+	var seen := host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var c := data.cell
 	if _jit.size() != grid.size():
 		_cache_cells(c)
-	ash_drawn = 0
-	var hot := PackedInt32Array()
-	var next := PackedInt32Array()
 	for i in grid.size():
-		if not view.has_point(grid.at[i]):
-			continue
-		match grid.state[i]:
-			FireGrid.State.DRY:
-				var p := grid.at[i] + _jit[i]  # 마른 풀만 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
-				var burnt := maxf(grid.smoke_part(i), 0.0) if grid.burning > 0 else 0.0
-				_stain(p, c * 0.62, Color(data.dry_color, 0.16), 0.6)
-				if grid.burning > 0 and grid.smoking(i):
-					next.append(i)
-					_art.ground(FireArt.Kind.CATCH, grid.at[i], c, burnt, grid.open_sides(i), i * 0.37)
-				_draw_dry(p, c, i, burnt)
-			FireGrid.State.BURNING:
-				hot.append(i)
-				_art.ground(FireArt.Kind.SCORCH, grid.at[i], c, clampf(0.6 + grid.age[i] * 2.0, 0.0, 1.0), grid.open_sides(i), 0.0)
-			FireGrid.State.ASH:
-				var k := ash_alpha(grid.age[i], data.ash_fade)
-				if k > 0.0:
-					ash_drawn += 1
-					_art.ground(FireArt.Kind.ASH, grid.at[i], c, k, grid.open_sides(i), 0.0)
-	_raise(hot, next, c)
+		if grid.state[i] == FireGrid.State.DRY and seen.has_point(grid.at[i]):
+			var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
+			_stain(p, c * 0.62, Color(data.dry_color, 0.16), 0.6)
+			_draw_dry(p, c, i, maxf(grid.smoke_part(i), 0.0) if grid.burning > 0 else 0.0)
 	_wash.flush(self, InkPaint.WASH)  # 바탕 먼저 (그림 한 장, 그리기 1회)
 	_batch.flush(self)
-	if _warn:
-		RenderingServer.canvas_item_clear(_warn.get_canvas_item())
-		if ember >= 0:
-			_draw_ember(_warn, grid.at[ember])
-	if _fire:
-		RenderingServer.canvas_item_clear(_fire.get_canvas_item())
-		_art.flush(_fire)
-	else:
-		_art.clear()
-
-
-## 불길과 연기는 땅 다음에, 위 줄부터 (앞 불길이 뒤 불길을 덮게).
-func _raise(hot: PackedInt32Array, next: PackedInt32Array, c: float) -> void:
-	var rows: Array = []
-	for i in hot:
-		var left := data.burn_time - grid.age[i]
-		var on := clampf(0.6 + grid.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
-		var ends := grid.open_sides(i) & (FireArt.LEFT | FireArt.RIGHT)
-		for k in ROWS.size():
-			var base := grid.at[i] + Vector2(0.0, c * (float(ROWS[k]) - 0.5))
-			rows.append([base, on * float(ROW_TALL[k]), ends, _seed + base.y * 0.0137])  # 씨앗은 줄마다: 옆 칸과는 이어지고 위아래 줄과는 다르다
-	rows.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).y < (b[0] as Vector2).y)
-	for r: Array in rows:
-		_art.flame(r[0], c, FireArt.TALL, r[1], r[2], r[3])
-	for i in next:
-		_art.wisp(grid.at[i] + _jit[i] * 0.5 + Vector2(0.0, c * 0.12), grid.smoke_part(i), i * 0.37)
-	if ember >= 0:  # 떨어지는 불씨: 꼬리를 끄는 불덩이
-		var drop := grid.at[ember] + Vector2(0, -520.0 * (1.0 - clock.warn_ratio()))
-		_art.flame(drop + Vector2(0, 14.0), 40.0, 96.0, 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL, _seed)
+	if view:
+		view.show_fire(seen)
 
 
 ## 칸 바탕 한 자리: 납작한 먹 번짐 (가운데 p, 반지름 r, 세로 squash).
@@ -348,13 +248,3 @@ func _cache_cells(c: float) -> void:
 		for k in 4:
 			_dry_base[i * 4 + k] = Vector2((k - 1.5) * c * 0.24 + sin(i * 2.1 + k) * 8.0, cos(i * 1.3 + k) * c * 0.22)
 			_dry_tip[i * 4 + k] = Vector2(-8.0 + k * 5.0, -c * (0.34 + 0.08 * sin(i + k)))
-
-
-## 불씨 예고: 떨어질 자리에 줄어드는 고리.
-func _draw_ember(on: CanvasItem, p: Vector2) -> void:
-	var t := clock.warn_ratio()
-	var r := data.ember_radius * (1.25 - 0.25 * t)
-	var st := InkUiStyle.default()  # 반지름 r은 그대로: 붓 고리의 바깥이 r, 안쪽은 먹 번짐
-	InkPaint.wash(on, p, r, Color(data.ember_color, (0.08 + 0.12 * t) * st.wash_alpha_mult))
-	InkPaint.ring(on, p, r, Color(data.ember_color, (0.45 + 0.5 * t) * st.ring_alpha_mult))
-	# 떨어지는 불덩이는 _raise가 불길과 한 묶음으로

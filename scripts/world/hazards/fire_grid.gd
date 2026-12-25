@@ -146,16 +146,12 @@ func smoke_part(i: int) -> float:
 	return most
 
 
-## 칸 i의 네 이웃 가운데 같은 땅이 아닌 쪽 (FireArt.LEFT·RIGHT·UP·DOWN의 합): 불은 불끼리, 재는 불·재와, 곧 붙을 칸은 불·곧 붙을 칸과 이어진다.
-func open_sides(i: int) -> int:
-	var out := 0
-	var k := _key(at[i])
-	for s: Array in [[Vector2i(-1, 0), 1], [Vector2i(1, 0), 2], [Vector2i(0, -1), 4], [Vector2i(0, 1), 8]]:
-		var j: int = _index.get(k + (s[0] as Vector2i), -1)
-		var joined := j >= 0 and (state[j] == State.BURNING or (state[i] == State.ASH and state[j] == State.ASH) or (state[i] == State.DRY and smoke_part(j) >= 0.0))
-		if not joined:
-			out += int(s[1])
-	return out
+## 타는 칸 i의 dir 쪽이 불의 가장자리인가: 1 = 아직 안 탄 풀이나 풀밭 밖 (번지는 앞쪽), 0.55 = 이미 탄 재, 0 = 거기도 탄다.
+func edge(i: int, dir: Vector2i) -> float:
+	var j: int = _index.get(_key(at[i]) + dir, -1)
+	if j < 0 or state[j] == State.DRY:
+		return 1.0
+	return 0.0 if state[j] == State.BURNING else 0.55
 
 
 ## 불씨 자리: 화면 안 마른 칸 중 반경 안 적이 가장 많은 칸 (같으면 영웅에게 가까운 칸). 화면 안에 없으면 -1.

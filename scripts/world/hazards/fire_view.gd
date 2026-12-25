@@ -1,0 +1,291 @@
+class_name FireView
+extends Node2D
+## 들불·불붙은 갑판의 불 그림 (GrassFire가 다시 그릴 때 함께, 30): 칸 상태를 작은 표로 넘겨 불난 자리를 한 덩어리로 그리고 (ground_fire.gdshader),
+## 그 위에 불길을 흩어 세운다 — 번지는 가장자리는 크게, 안쪽은 숯불과 낮은 불. 땅·불길·연기 모두 그리기 한 번. 그림만, 판정은 FireGrid.
+
+const TUFTS := 5  ## 칸마다 불길 자리 수
+const INNER := 0.40  ## 안쪽 낮은 불의 크기 (가장자리 = 1)
+const FRONT_WIDE := 92.0
+const FRONT_TALL := 27.0
+const LOOK := 0.15  ## 예고를 다시 살피는 간격 (초)
+const LOOK_MAX := 6  ## 한 번에 살피는 예고 수
+const LOOK_AT := [Vector2.ZERO, Vector2(-26, -26), Vector2(26, -26), Vector2(-26, 26), Vector2(26, 26)]
+
+var fire: GrassFire
+## 지난 그리기에서 재 자국을 그린 칸 수.
+var ash_drawn := 0
+var art := FireArt.new()
+## 칸마다 예고에 비켜 주는 정도 0~1, 불길마다 지금 크기 (-1 = 아직 안 붙음).
+var quiet := PackedFloat32Array()
+var heat := PackedFloat32Array()
+var _low := FireArt.new()
+var _front: Node2D
+var _warn: Node2D
+var _seed := VfxRng.f()
+var _front_on := false
+var _clock := 0.0
+var _last := 0.0
+var _next_look := 0.0
+var _hush := PackedByteArray()
+var _spot := PackedVector2Array()
+var _from := Vector2i.ZERO
+var _size := Vector2i.ONE
+var _cell := PackedInt32Array()  # 칸 번호 → 표 자리
+var _img: Image
+var _tex: ImageTexture
+
+
+func _init(f: GrassFire) -> void:
+	fire = f
+
+
+func _ready() -> void:
+	material = FireArt.material(fire.data.cell)
+	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
+	add_child(_warn)
+	_front = Node2D.new()
+	_front.material = material
+	_front.z_index = 1  # 영웅 발밑 앞쪽 불길만 (낮게)
+	add_child(_front)
+	_build()
+
+
+## 표의 크기와 불길 자리 (칸 번호로만 정해져 판마다 같다).
+func _build() -> void:
+	var g := fire.grid
+	var n := g.size()
+	var c := fire.data.cell
+	quiet.resize(n)
+	_hush.resize(n)
+	heat.resize(n * TUFTS)
+	heat.fill(-1.0)
+	_spot.resize(n * TUFTS)
+	_cell.resize(n)
+	if n == 0:
+		return
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for p in g.at:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	_from = Vector2i((lo / c).floor()) - Vector2i.ONE  # 둘레 한 칸은 넘친 가장자리 몫
+	_size = Vector2i((hi / c).floor()) + Vector2i(2, 2) - _from
+	for i in n:
+		var k := Vector2i((g.at[i] / c).floor()) - _from
+		_cell[i] = k.y * _size.x + k.x
+		for j in TUFTS:
+			_spot[i * TUFTS + j] = spot(i, j, c)
+	_img = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBA8)
+	_tex = ImageTexture.create_from_image(_img)
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("state_map", _tex)
+	m.set_shader_parameter("map_from", Vector2(_from))
+
+
+## 칸 i의 j번째 불길 밑동 (칸 가운데에서, 순수): 가로는 고루, 높이는 칸 안에서 제각각 — 옆 칸과 줄 서지 않는다.
+static func spot(i: int, j: int, c: float) -> Vector2:
+	var u := Vector2(sin(i * 12.9898 + j * 4.1) * 43758.5453, sin(i * 78.233 + j * 9.7) * 12543.123).posmod(1.0)
+	var row := posmod(j * 2 + i * 3, TUFTS)  # 높이도 다섯 층을 하나씩 나눠 쓰되 칸마다 차례가 다르다
+	return Vector2((j + 0.15 + 0.7 * u.x) / TUFTS - 0.5, (row + u.y) / TUFTS * 0.80 - 0.36) * c
+
+
+func _process(delta: float) -> void:
+	if fire.grid.burning <= 0 and not _front_on and fire.ember < 0:
+		return
+	_clock += delta
+	(material as ShaderMaterial).set_shader_parameter("t", _clock)
+	_lick_feet()
+
+
+## GrassFire가 다시 그릴 때 (seen = 보이는 곳): 표를 새로 쓰고 땅·불길·연기를 다시 모은다.
+func show_fire(seen: Rect2) -> void:
+	var g := fire.grid
+	var dt := clampf(_clock - _last, 0.0, 0.2)
+	_last = _clock
+	if g.burning > 0:
+		_look(seen)
+	ash_drawn = 0
+	var data := PackedByteArray()
+	data.resize(_size.x * _size.y * 4)
+	var touched := PackedByteArray()
+	touched.resize(_size.x * _size.y)
+	var tufts: Array = []
+	var next := PackedInt32Array()
+	for i in g.size():
+		var on := g.state[i] == FireGrid.State.BURNING
+		if not on and heat[i * TUFTS] >= 0.0:
+			for j in TUFTS:
+				heat[i * TUFTS + j] = -1.0
+			quiet[i] = 0.0
+		var px := _cell[i] * 4
+		if on:
+			data[px] = 255
+			quiet[i] = move_toward(quiet[i], float(_hush[i]), dt * 5.0)
+			data[px + 3] = int(quiet[i] * 255.0)
+		elif g.state[i] == FireGrid.State.ASH:
+			var k := GrassFire.ash_alpha(g.age[i], fire.data.ash_fade)
+			if k <= 0.0:
+				continue
+			data[px + 2] = maxi(int(k * 255.0), 1)
+		else:
+			var part := g.smoke_part(i) if g.burning > 0 else -1.0
+			if part < 0.0:
+				continue
+			data[px + 1] = maxi(int(part * 255.0), 1)
+		if not seen.has_point(g.at[i]):
+			continue
+		_touch(touched, _cell[i])
+		if on:
+			_grow(i, dt, tufts)
+		elif g.state[i] == FireGrid.State.ASH:
+			ash_drawn += 1
+		else:
+			next.append(i)
+	if _tex:
+		_img.set_data(_size.x, _size.y, false, Image.FORMAT_RGBA8, data)
+		_tex.update(_img)
+	for y in _size.y:
+		for x in _size.x:
+			if touched[y * _size.x + x]:
+				art.ground((Vector2(_from + Vector2i(x, y)) + Vector2(0.5, 0.5)) * fire.data.cell, fire.data.cell)
+	_raise(tufts, next)
+	RenderingServer.canvas_item_clear(get_canvas_item())
+	art.flush(self)
+	RenderingServer.canvas_item_clear(_warn.get_canvas_item())
+	if fire.ember >= 0:
+		_draw_ember(g.at[fire.ember])
+
+
+## 그 칸과 둘레 여덟 칸에 땅을 그린다 (가장자리가 칸을 조금 넘으므로).
+func _touch(mask: PackedByteArray, at: int) -> void:
+	for y in [-_size.x, 0, _size.x]:
+		mask[at + y - 1] = 1
+		mask[at + y] = 1
+		mask[at + y + 1] = 1
+
+
+## 칸 i의 불길들: 가장자리에 가까운 자리는 크게, 안쪽은 하나 걸러 낮게. 크기는 천천히 바뀐다 (이웃이 붙을 때 툭 바뀌지 않게).
+func _grow(i: int, dt: float, out: Array) -> void:
+	var g := fire.grid
+	var c := fire.data.cell
+	var side := [g.edge(i, Vector2i.LEFT), g.edge(i, Vector2i.RIGHT), g.edge(i, Vector2i.UP), g.edge(i, Vector2i.DOWN)]
+	var left := fire.data.burn_time - g.age[i]
+	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
+	for j in TUFTS:
+		var s := _spot[i * TUFTS + j]
+		var want := tuft_size(s / c, side, j) * lerpf(1.0, 0.3, quiet[i])
+		var k := i * TUFTS + j
+		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
+		if heat[k] > 0.08:
+			var size := heat[k] * on
+			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
+			s.x = clampf(s.x, -half if float(side[0]) > 0.0 else -c, half if float(side[1]) > 0.0 else c)
+			out.append([g.at[i] + s, size, _seed + k * 0.37])
+
+
+static func wide(size: float) -> float:
+	return lerpf(26.0, 62.0, size)
+
+
+## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge).
+static func tuft_size(u: Vector2, side: Array, j: int) -> float:
+	var near := 0.0
+	near = maxf(near, float(side[0]) * smoothstep(0.05, -0.2, u.x))
+	near = maxf(near, float(side[1]) * smoothstep(-0.05, 0.2, u.x))
+	near = maxf(near, float(side[2]) * smoothstep(0.1, -0.15, u.y))
+	near = maxf(near, float(side[3]) * smoothstep(-0.05, 0.2, u.y))
+	return maxf(near * (0.78 + 0.22 * float(j % 2)), INNER if j % 2 == 0 else 0.0)
+
+
+## 불길과 연기는 땅 다음에, 위쪽부터 (앞 불길이 뒤 불길을 덮게).
+func _raise(tufts: Array, next: PackedInt32Array) -> void:
+	tufts.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).y < (b[0] as Vector2).y)
+	for f: Array in tufts:
+		var k: float = f[1]
+		var small := FireArt.SMALL if k < 0.6 else 0
+		art.flame(f[0], wide(k), FireArt.TALL * lerpf(0.12, 1.0, k), 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | small, f[2])
+	for i in next:
+		art.wisp(fire.grid.at[i] + _spot[i * TUFTS + 2] * 0.4 + Vector2(0.0, fire.data.cell * 0.12), fire.grid.smoke_part(i), i * 0.37)
+	if fire.ember >= 0:  # 떨어지는 불씨: 꼬리를 끄는 불덩이
+		var drop := fire.grid.at[fire.ember] + Vector2(0, -520.0 * (1.0 - fire.clock.warn_ratio()))
+		art.flame(drop + Vector2(0, 14.0), 40.0, 96.0, 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL, _seed)
+
+
+## 적의 예고가 덮은 칸은 불이 낮아지고 숯불도 어두워진다: 예고의 붉은 모양이 먼저 읽히게.
+func _look(seen: Rect2) -> void:
+	if _clock < _next_look and _next_look - _clock <= LOOK:
+		return
+	_next_look = _clock + LOOK
+	_hush.fill(0)
+	var shapes := warnings()
+	if shapes.is_empty():
+		return
+	var g := fire.grid
+	for i in g.size():
+		if g.state[i] == FireGrid.State.BURNING and seen.has_point(g.at[i]):
+			_hush[i] = int(covered(shapes, g.at[i]))
+
+
+## 지금 예고 중인 적 공격과 표시의 모양들 (자리 → 안인가).
+func warnings() -> Array[Callable]:
+	var out: Array[Callable] = []
+	var sp := fire.host.spawner if fire.host else null
+	if sp == null or not is_instance_valid(sp):
+		return out
+	for n in sp.get_children():
+		var e := n as Enemy
+		var m := n as BossMark
+		if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+			out.append(e.attack.contains)
+		elif m and m.owner_ok():
+			out.append(m.contains)
+		if out.size() >= LOOK_MAX:
+			break
+	return out
+
+
+static func covered(shapes: Array[Callable], at: Vector2) -> bool:
+	for s in shapes:
+		for o: Vector2 in LOOK_AT:
+			if s.call(at + o):
+				return true
+	return false
+
+
+## 영웅이 타는 칸에 섰으면 발밑 앞쪽에 낮은 불길 한 줄 (발목까지: 몸은 안 가린다).
+func _lick_feet() -> void:
+	var p := fire.host.player if fire.host else null
+	var on := p != null and is_instance_valid(p) and not p.is_dead() and fire.grid.burning_at(p.global_position)
+	if not on and not _front_on:
+		return
+	_front_on = on
+	RenderingServer.canvas_item_clear(_front.get_canvas_item())
+	if on:
+		var f := front_row(p.global_position)
+		_low.flame(f[0], f[1], FRONT_TALL, 1.0, FireArt.LEFT | FireArt.RIGHT, _seed)
+		_low.flush(_front)
+
+
+## 발 자리 앞 불길 [밑동 가운데, 너비]: 타는 칸 밖으로 나가지 않는다 (순수, 시험용).
+func front_row(foot: Vector2) -> Array:
+	var c := fire.data.cell
+	var g := fire.grid
+	var left := foot.x - FRONT_WIDE * 0.5
+	var right := foot.x + FRONT_WIDE * 0.5
+	if not g.burning_at(Vector2(left, foot.y)):
+		left = floorf(foot.x / c) * c
+	if not g.burning_at(Vector2(right, foot.y)):
+		right = floorf(foot.x / c) * c + c
+	var y := foot.y + 12.0
+	if not g.burning_at(Vector2(foot.x, y)):
+		y = floorf(foot.y / c) * c + c - 2.0
+	return [Vector2((left + right) * 0.5, y), right - left]
+
+
+## 불씨 예고: 떨어질 자리에 줄어드는 고리 (떨어지는 불덩이는 _raise가 불길과 한 묶음으로).
+func _draw_ember(p: Vector2) -> void:
+	var t := fire.clock.warn_ratio()
+	var r := fire.data.ember_radius * (1.25 - 0.25 * t)
+	var st := InkUiStyle.default()  # 반지름 r은 그대로: 붓 고리의 바깥이 r, 안쪽은 먹 번짐
+	InkPaint.wash(_warn, p, r, Color(fire.data.ember_color, (0.08 + 0.12 * t) * st.wash_alpha_mult))
+	InkPaint.ring(_warn, p, r, Color(fire.data.ember_color, (0.45 + 0.5 * t) * st.ring_alpha_mult))
