@@ -99,3 +99,24 @@ func test_place_moves_old_cards_into_open_rows() -> void:
 		var wide := _card(b, &"tap", &"wide")
 		stacks[wide.id] = SkillRows.full()
 		assert_object(SkillRows.place(b, wide, stacks)).is_same(_card(b, &"tap", &"many"))
+
+
+## 모으던 기술의 덤 (31): 찬 점이 기준에 닿은 기술의 두 패에만 걸리고, 1이면 아무것도 안 바뀐다. 나머지 패의 가중치는 그대로.
+func test_pull_only_lifts_the_started_skill() -> void:
+	var g := SkillGrowthData.get_default()
+	var keep := [g.row_pull_by_mode, g.row_pull_from]
+	for b in _builds():
+		var pool := b.hero.upgrade_pool
+		var wide := _card(b, &"tap", &"wide")
+		var many := _card(b, &"tap", &"many")
+		g.row_pull_from = 2
+		g.row_pull_by_mode = PackedFloat32Array([1.0, 3.0, 3.0])
+		assert_float(pool.weight_of(many, {wide.id: 1})).is_equal(many.weight)
+		assert_float(pool.weight_of(many, {wide.id: 2})).is_equal_approx(many.weight * 3.0, 0.001)
+		for u in pool.upgrades:
+			if u.weight > 0.0 and u != wide and u != many:
+				assert_float(pool.weight_of(u, {wide.id: 2})).override_failure_message(String(u.id)).is_equal(u.weight)
+		g.row_pull_by_mode = PackedFloat32Array([1.0, 1.0, 1.0])
+		assert_float(pool.weight_of(many, {wide.id: 2})).is_equal(many.weight)
+	g.row_pull_by_mode = keep[0]
+	g.row_pull_from = keep[1]

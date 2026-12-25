@@ -106,3 +106,16 @@ static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
 	var room: Array = b.hero.upgrade_pool.upgrades.filter(open)
 	var same := room.filter(func(c: UpgradeDef) -> bool: return c.mods[0].target == slot)
 	return same[0] if not same.is_empty() else (room[0] if not room.is_empty() else null)
+
+
+## 이 패의 뽑기 배율: 그 기술에 찬 점(두 줄 합)이 row_pull_from 이상이면 row_pull, 아니면 1.
+static func pull_of(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> float:
+	var g := SkillGrowthData.get_default()
+	var k := g.row_pull()
+	if u.row == &"" or u.mods.is_empty() or is_equal_approx(k, 1.0):
+		return 1.0
+	var n := 0
+	for c in pool.upgrades:
+		if c and c.row != &"" and not c.mods.is_empty() and c.mods[0].target == u.mods[0].target:
+			n += int(stacks.get(c.id, 0))
+	return k if n >= g.row_pull_from else 1.0

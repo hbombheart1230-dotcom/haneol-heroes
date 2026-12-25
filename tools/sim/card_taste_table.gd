@@ -6,18 +6,30 @@ extends SceneTree
 ##            [taste-card] 봇 영웅 난이도 패 | 뜬 횟수 고른 횟수 고른 % (여덟 사람 모두)
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
-## 숨 고르기 여섯 × [1, 2] + 대장 앞 [1, 1, 1] + 정예 몫 넷 [1] = 22칸 (노트 셈: 21~22).
-const GAINS: Array[int] = [1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1]
+## 물결이 끝날 때마다의 고르기 (진짜 판의 기록에 맞춤, 12-25 런 여섯 144판: 셋째 물결 들어갈 때 고르기 4~5번, 넷째 9~10, 다섯째 13~14, 대장 앞 18~21).
+## 셋째 물결 끝에는 정예 몫 셋, 넷째 끝에 하나. 모두 22칸.
+const BY_WAVE: Array = [[1, 2], [1, 2], [1, 2, 1, 1, 1], [1, 2, 1], [1, 2], [1, 1, 1]]
+## 모으던 기술 덤 (31): HH_OR_PULL=<배율x10>_<몇 점부터>를 점으로 (예: 10_2.20_2.30_2). 비면 자료 그대로.
+var _tag := ""
+var _when := [0.0, 0, 0.0, 0]  # 첫 완성의 물결 합·수, 둘째 완성의 물결 합·수
+var _hands := [0, 0, 0, 0]  # 손 수, 아직 안 모은 기술이 있는 손, 공통 패가 있는 손, 새 기술이 남은 손
 
 
 func _init() -> void:
 	var runs := int(_env("HH_OR_RUNS", "60"))
 	SkillGrowthData.top_open = true
-	for mode in _env("HH_OR_MODE", "0.1").split(".", false):
-		SkillGrowthData.mode = int(mode)
-		for h in _env("HH_OR_HEROES", ".".join(HEROES)).split(".", false):
-			for ver: int in [16, 17]:
-				_hero(h, ver, runs)
+	var g := SkillGrowthData.get_default()
+	for pull in _env("HH_OR_PULL", "자료").split(".", false):
+		if pull != "자료":
+			var k := float(pull.get_slice("_", 0)) / 10.0
+			g.row_pull_by_mode = PackedFloat32Array([k, k, k])
+			g.row_pull_from = int(pull.get_slice("_", 1))
+		_tag = pull
+		for mode in _env("HH_OR_MODE", "0.1").split(".", false):
+			SkillGrowthData.mode = int(mode)
+			for h in _env("HH_OR_HEROES", ".".join(HEROES)).split(".", false):
+				for ver: int in [16, 17]:
+					_hero(h, ver, runs)
 	SkillGrowthData.mode = -1
 	print("[taste-done]")
 	quit()
@@ -32,6 +44,11 @@ func _hero(hero_id: String, ver: int, runs: int) -> void:
 	var seen := {}
 	var took := {}
 	var all := [0, 0, 0, 0, 0]
+	_when = [0.0, 0, 0.0, 0]
+	_hands = [0, 0, 0, 0]
+	var some := [0, 0]  # 하나라도 완성한 판, 둘 넘게 완성한 판
+	var sum := 0
+	var skills := 0
 	for who: int in BotPersona.PANEL:
 		var kinds := [0, 0, 0, 0, 0]
 		var done := 0
@@ -40,10 +57,18 @@ func _hero(hero_id: String, ver: int, runs: int) -> void:
 			var d := _run(hero_id, ver, who, r, kinds, seen, took)
 			done += d
 			many_done += 1 if d >= 3 else 0
+			some[0] += 1 if d >= 1 else 0
+			some[1] += 1 if d >= 2 else 0
+			sum += d
+			skills += _touched
 		for k in 5:
 			all[k] += kinds[k]
 		_line(hero_id, ver, "p%d" % who, kinds, float(done) / runs, 100.0 * many_done / runs)
 	_line(hero_id, ver, "모두", all, -1.0, -1.0)
+	var n_run := float(runs * BotPersona.PANEL.size())
+	print("[pity] 덤 %s v%d %s m%d | 완성 %.2f | 하나 이상 %.0f%% 둘 이상 %.0f%% | 첫 완성 물결 %.1f 둘째 %.1f | 손댄 기술 %.2f | 새 기술이 보인 손 %.0f%% 공통 패 %.0f%%" % [_tag, ver, hero_id, SkillGrowthData.mode,
+		sum / n_run, 100.0 * some[0] / n_run, 100.0 * some[1] / n_run, _when[0] / maxf(_when[1], 1.0), _when[2] / maxf(_when[3], 1.0), skills / n_run,
+		100.0 * _hands[1] / maxf(_hands[3], 1.0), 100.0 * _hands[2] / maxf(_hands[0], 1.0)])
 	var ids := seen.keys()
 	ids.sort()
 	for id in ids:
@@ -68,7 +93,13 @@ func _run(hero_id: String, ver: int, who: int, seed_no: int, kinds: Array, seen:
 	var pool := b.hero.upgrade_pool
 	var taste := BotCardTaste.sample(who)
 	var old := String(BotPersona.sample(who)["cards"])
-	var gains := GAINS.duplicate()
+	var gains: Array[int] = []
+	var wave: Array[int] = []
+	for w in BY_WAVE.size():
+		for x: int in BY_WAVE[w]:
+			gains.append(x)
+			wave.append(w + 1)
+	var had := 0
 	var n := 0
 	while n < gains.size():
 		var gain: int = gains[n]
@@ -81,6 +112,7 @@ func _run(hero_id: String, ver: int, who: int, seed_no: int, kinds: Array, seen:
 		var u := hand[i]
 		if ver < 17:
 			BotCardPick.note_branch(u, n)
+		_note_hand(b, hand)
 		for h in hand:
 			seen[h.id] = int(seen.get(h.id, 0)) + 1
 		took[u.id] = int(took.get(u.id, 0)) + 1
@@ -93,9 +125,42 @@ func _run(hero_id: String, ver: int, who: int, seed_no: int, kinds: Array, seen:
 				b.apply(u)
 			kinds[BotCardTaste.kind(u)] += 1
 		if u.row != &"" and gain > steps:
-			gains.append(gain - steps)  # 남는 칸은 고르기 하나로 (RunOffers)
+			gains.insert(n + 1, gain - steps)  # 남는 칸은 바로 고르기 하나로 (RunOffers)
+			wave.insert(n + 1, wave[n])
+		var now := _done(b)
+		for k in range(had, now):
+			if k < 2:
+				_when[k * 2] += wave[n]
+				_when[k * 2 + 1] += 1
+		had = now
 		n += 1
+	_touched = 0
+	for slot in BotCardTaste.SLOTS:
+		_touched += 1 if _filled(b, slot) > 0 else 0
+	return _done(b)
+
+
+var _touched := 0
+
+
+func _done(b: RunBuild) -> int:
 	var done := 0
 	for slot in BotCardTaste.SLOTS:
 		done += 1 if SkillRows.done(b.hero.kit.get(slot) as SkillDef) else 0
 	return done
+
+
+func _filled(b: RunBuild, slot: StringName) -> int:
+	var sk := b.hero.kit.get(slot) as SkillDef
+	return SkillRows.count(sk, &"wide") + SkillRows.count(sk, &"many")
+
+
+## 손에 새 기술(아직 한 점도 없는 기술)과 공통 패가 계속 보이는지.
+func _note_hand(b: RunBuild, hand: Array[UpgradeDef]) -> void:
+	_hands[0] += 1
+	if BotCardTaste.SLOTS.any(func(s: StringName) -> bool: return _filled(b, s) == 0):
+		_hands[3] += 1
+		if hand.any(func(u: UpgradeDef) -> bool: return u.row != &"" and _filled(b, BotCardTaste.slot_of(u)) == 0):
+			_hands[1] += 1
+	if hand.any(func(u: UpgradeDef) -> bool: return u.row == &""):
+		_hands[2] += 1
