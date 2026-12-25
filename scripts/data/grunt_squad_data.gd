@@ -29,6 +29,8 @@ extends Resource
 @export var next_after: PackedFloat32Array = [1.4, 0.9, 0.9]
 @export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
 @export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
+## 졸병 하나가 예고를 시작하면 다른 졸병은 이만큼(초) 뒤에 시작한다 (한순간에 겹치지 않고 차례로).
+@export var beat: PackedFloat32Array = [0.4, 0.3, 0.2]
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
 @export var pair_wait: float = 1.2
 @export var spread: float = 90.0

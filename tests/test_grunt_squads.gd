@@ -11,6 +11,7 @@ var cool := {}
 var ground := PackedVector2Array()
 var mode := 0
 var _swing := {}
+var swings: Array[float] = []
 
 
 func before_test() -> void:
@@ -20,6 +21,7 @@ func before_test() -> void:
 	strikes.clear()
 	cool.clear()
 	_swing.clear()
+	swings.clear()
 	ground = PackedVector2Array()
 	mode = 0
 
@@ -55,7 +57,8 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 			continue
 		var to := hero - b.me
 		b.me += b.steer(to.normalized(), to.length()) * 221.0 * DT
-		if not b.on_ring and cool[b.id] <= 0.0 and b.me.distance_to(hero) <= 170.0:
+		if cool[b.id] <= 0.0 and b.me.distance_to(hero) <= 170.0 and not b.on_ring and not GruntTurns.holds(b.id, sd, now):
+			swings.append(now)
 			strikes[b.id] += 1
 			cool[b.id] = 1.8 + 0.9
 			_swing[b.id] = 0.9
@@ -161,6 +164,18 @@ func test_in_a_corner_a_new_group_waits_for_room() -> void:
 			b.anchor = HERO + Vector2(-265, 0)
 		assert_bool(GruntTurns.has_room(b, sd)).is_equal(not corner)
 		assert_bool(a.inside).is_true()
+
+
+## 졸병끼리 같은 순간에 치지 않는다: 예고와 예고 사이가 beat 넘게. 차례를 얻고 안 친 졸병은 막지 않는다.
+func test_strikes_come_one_after_another() -> void:
+	_twelve()
+	_run(0.0, 12.0)
+	assert_int(swings.size()).is_greater(8)
+	for i in range(1, swings.size()):
+		assert_float(swings[i] - swings[i - 1]).is_greater(sd.beat[0] - 0.02)
+	assert_bool(GruntTurns.holds(0, sd, 20.0)).is_false()
+	assert_bool(GruntTurns.holds(1, sd, 20.0)).is_true()
+	assert_bool(GruntTurns.holds(1, sd, 20.1)).is_false()
 
 
 ## 밖의 적(호위 …)이 부탁한 자리: 줄 끝, 다른 졸병과 몸 하나 넘게. 부르지 않으면 놓는다.

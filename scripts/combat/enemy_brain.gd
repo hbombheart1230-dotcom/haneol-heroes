@@ -90,6 +90,11 @@ func in_squad() -> bool:
 	return grunt and melee and EnemyAIData.on(squads.level, level) and style() == EnemyBehaviourData.Style.CHASE
 
 
+## 무리의 졸병이 지금 예고를 미뤄야 하나: 줄에서 기다리는 중이거나, 다른 졸병이 막 치기 시작했다 (EnemySetup hush_hold).
+func squad_holds() -> bool:
+	return on_ring or (in_squad() and GruntTurns.holds(id, squads, EnemyAttack.now_sec()))
+
+
 ## 무리의 제 자리로. 차례가 온 무리만 공격권을 쥔다. 막 맞은 적은 예전처럼 다가선다 (연타가 이어지는 맛).
 func _squad_steer(dir: Vector2) -> Vector2:
 	on_ring = not GruntSquads.is_inside(id)

@@ -40,6 +40,22 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	_let_in([first], sd, now)
 
 
+## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
+## 거리·쿨다운을 지나 곧 칠 졸병만 부른다 (EnemyAttack.hush_hold). 거짓이면 제 차례로 적어 둔다. 적어 놓고 안 쳤으면 막지 않는다.
+static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
+	var m: GruntSquads.Man = GruntSquads._men.get(id)
+	if m == null:
+		return false
+	var last: GruntSquads.Man = GruntSquads._striker
+	var age := now - GruntSquads._strike_at
+	if last and last != m and age >= 0.0 and age < sd.at(sd.beat) and (last.serial > GruntSquads._strike_serial or age < 0.05):
+		return true
+	GruntSquads._striker = m
+	GruntSquads._strike_serial = m.serial
+	GruntSquads._strike_at = now
+	return false
+
+
 static func _apart(a: GruntSquads.Squad, b: GruntSquads.Squad) -> float:
 	return absf(angle_difference(a.theta, b.theta))
 
