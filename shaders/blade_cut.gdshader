@@ -23,7 +23,7 @@ uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
 uniform float inner_fade = 0.7; // 안쪽으로 갈수록 비치는 몫
 uniform float bristle = 0.0;    // 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)
-uniform float bristle_n = 6.5;  // 그 결의 촘촘함
+uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;

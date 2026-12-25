@@ -57,23 +57,45 @@ func test_strokes_are_fast_and_ease_out() -> void:
 func test_places_stay_inside_the_reach_and_in_front() -> void:
 	var s := _storm()
 	var l := s.look.crescent
-	for dir: Vector2 in [Vector2.RIGHT, Vector2.UP]:
-		var far := 0.0
-		var before: Array = []
-		for k in 27:
-			var p := YiCrescentFx.place(s, Vector2.ZERO, dir, k)
-			assert_float((p[3] as Vector2).dot(dir)).is_greater(0.25)
-			var fx := BladeCutFx.play(world, l.cut, p[0], p[1], p[2], p[3])
-			for i in 21:
-				var at := fx.to_global(fx.at(i / 20.0, 0.0))
-				far = maxf(far, at.length())
-				assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05)
-				assert_float(at.dot(dir)).override_failure_message("k=%d" % k).is_greater(-s.radius * 0.1)
-			fx.free()
-			if not before.is_empty():
-				assert_float((p[0] as Vector2).distance_to(before[0])).is_greater(20.0)
-			before = p
-		assert_float(far).is_greater(s.radius * 0.9)
+	for lv in [0, SkillRows.pack(4, 4, 4)]:
+		s.vfx_level = lv
+		_check_places(s, l, Vector2.RIGHT)
+		_check_places(s, l, Vector2.UP)
+
+
+## 외줄기 (좁고 긴 부채): 획이 맞는 줄을 벗어나지 않는다. 완성의 옆 칼도 맞는 거리 안.
+func test_line_and_side_strokes_stay_on_their_lane() -> void:
+	var s := _storm()
+	for k in 12:
+		var p := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, k, true)
+		for q: Vector2 in [p[0], p[1]]:
+			assert_float(q.length()).is_less_equal(s.radius)
+			assert_float(absf(q.angle())).is_less(deg_to_rad(45.0))
+	s.cone_deg = 40.0
+	s.radius = 594.0
+	for k in 18:
+		var p := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, k)
+		for q: Vector2 in [p[0], p[1]]:
+			assert_bool(s.in_cone(Vector2.ZERO, Vector2.RIGHT, q)).override_failure_message("k=%d %s" % [k, q]).is_true()
+
+
+func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
+	var far := 0.0
+	var before: Array = []
+	for k in 27:
+		var p := YiCrescentFx.place(s, Vector2.ZERO, dir, k)
+		assert_float((p[3] as Vector2).dot(dir)).is_greater(0.25)
+		var fx := BladeCutFx.play(world, l.cut, p[0], p[1], p[2], p[3])
+		for i in 21:
+			var at := fx.to_global(fx.at(i / 20.0, 0.0))
+			far = maxf(far, at.length())
+			assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05)
+			assert_float(at.dot(dir)).override_failure_message("k=%d" % k).is_greater(-s.radius * 0.1)
+		fx.free()
+		if not before.is_empty():
+			assert_float((p[0] as Vector2).distance_to(before[0])).is_greater(20.0)
+		before = p
+	assert_float(far).is_greater(s.radius * 0.9)
 
 
 ## 다 모은 칼바람: 잔 칼마다 획 하나, 판정 순간에 다 그어져 있고, 또렷한 획(긋는 중 ~ 반쯤 마른)은 한 번에 셋까지.
@@ -116,7 +138,17 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 	var fx := _cuts()[0] as BladeCutFx
 	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius, 0.5)
 	fx.free()
-	YiCrescentFx.grand_last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.1)
+	YiCrescentFx.grand_last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.5)
+	for i in 23:  # 0.38초: 작은 획만 나와 있다
+		for n in player.get_children():
+			if n is TickDelay:
+				(n as TickDelay).tick(FRAME)
+	assert_int(_cuts().size()).is_equal(1)
+	assert_float((_cuts()[0] as BladeCutFx)._w).is_less(s.radius * 0.8)
+	for i in 5:
+		for n in player.get_children():
+			if n is TickDelay:
+				(n as TickDelay).tick(FRAME)
 	assert_int(_cuts().size()).is_equal(2)
 	var small := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
 	s.radius *= 1.2

@@ -23,6 +23,8 @@ extends Resource
 ## 두 획이 함께 나가니 그만큼 빨리 마른다 (간격 배율, 가장 짧은 초).
 @export var pair_gap_k: float = 0.7
 @export var pair_dry: float = 0.05
+## 외줄기 (좁고 긴 부채)의 획 길이 (반경의 몫): 맞는 줄 폭 안.
+@export var line_len_k: float = 0.26
 @export_group("막타")
 @export var last: BladeCutData
 ## 훑는 각 = 판정 부채 × 이 배, 많아야 last_max_deg (고리로 안 보이게).
