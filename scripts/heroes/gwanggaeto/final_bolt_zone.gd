@@ -1,8 +1,8 @@
 class_name FinalBoltZone
 extends DamageZone
-## 벽력돌파 · 꽂히는 벼락 (32, 몰아치기): 천둥이 꺼진 뒤 길에 남은 가는 불씨가 뒤에서부터 걷히며 앞으로 몰려와 굵어지고,
-## 길 끝 둘레에서 가장 센 적 하나에게 한 번 굵게 꽂힌다. 완성의 감전 지대 대신이다 (하늘 벼락 없음: 그것은 짝 '벼락 길').
-## 그림은 GwStorm.path_live (불씨) · path_gather (몰려옴) · path_plant (꽂힘).
+## 벽력돌파 · 꽂히는 벼락 (32, 몰아치기): 천둥이 꺼진 뒤 길에 남은 가는 불씨가 뒤에서 앞으로 한꺼번에 달려와,
+## 길 끝 둘레에서 가장 센 적 하나의 몸에 창처럼 한 번 박힌다. 완성의 감전 지대 대신이다 (하늘 벼락 없음: 그것은 짝 '벼락 길').
+## 그림은 GwStorm.path_ember (불씨) · path_lance (달려와 박힘) · path_plant (땅).
 
 const EMBER := 0.3   ## 불씨로 남아 있는 시간 (초)
 const NEAR := 60.0   ## 꽂히는 자리에서 이 둘레(px)의 적도 조금 맞는다 (땅이 갈라지는 만큼)
@@ -13,6 +13,7 @@ var reach: float = 240.0  ## 길 끝에서 이 안의 적에게 꽂힌다 (px)
 var share: float = 0.35  ## 둘레 적이 받는 몫
 var wait: float = 0.5  ## 달려간 벼락이 꺼질 때까지 (초)
 var storm: GwStorm
+var spot := Vector2.ZERO  ## 창이 박히는 자리 (겨눈 순간의 발밑)
 var _step := 0
 
 
@@ -42,24 +43,29 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(storm):
 				storm.path_ember(a, b, EMBER)
 		2:
+			var foe := aim()
+			if foe == null:  # 꽂을 적이 없으면 불씨가 그냥 꺼진다
+				queue_free()
+				return
 			_next += GwStorm.GATHER
+			spot = foe.global_position
 			if is_instance_valid(storm):
-				storm.path_gather(a, b)
+				storm.path_lance(a, spot + Vector2(0, -24))
 		3:
 			_plant()
 			queue_free()
 
 
+## 창이 박힌 자리(spot)의 적만 맞는다: 달려오는 사이 비킨 적은 빗나간다. 가장 센 적 하나에게 큰 것, 둘레에는 조금.
 func _plant() -> void:
 	ticks = 1
-	var foe := aim()
-	var at := foe.global_position if foe else b
 	if is_instance_valid(storm):
-		storm.path_plant(b, at)
-	if foe == null:
-		return
-	for en in _fair(ctx.enemies_in_radius(at, NEAR)):
+		storm.path_plant(spot)
+	ctx.shake(0.35)
+	var here := _fair(ctx.enemies_in_radius(spot, NEAR))
+	var foe := StrongestFoe.of(here)
+	for en in here:
 		if en != foe:
 			ctx.tick_hit(en, maxi(roundi(damage * share), 1))
-	ctx.tick_hit(foe, damage, true)
-	ctx.shake(0.3)
+	if foe:
+		ctx.tick_hit(foe, damage, true)

@@ -21,6 +21,7 @@ extends SkillDef
 ## 0보다 크면 (변형 벼락 밴 길) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
 @export var field_spread: float = 0.0
 @export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
+@export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 1.2])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
 @export var field_final_hits: float = 6.0
@@ -253,6 +254,7 @@ class TrailRun extends SkillRun:
 			elif z is ShockTrailZone:
 				z.no_art = true
 				z.counts = skill.field_limbs
+				z.shares = skill.field_shares
 				z.wait = calm
 				z.a = a
 				z.b = b

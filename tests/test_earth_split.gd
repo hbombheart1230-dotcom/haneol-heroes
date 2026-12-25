@@ -5,8 +5,13 @@ const DT := 1.0 / 60.0
 const CARDS := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"earth_split": 1}
 
 
-func _q() -> QuakeSkill:
-	var q := _build(GW, CARDS).hero.kit.tap as QuakeSkill
+## 싸움에서 쓰는 그대로 (경지 배율까지). 어려움은 넓게 넷.
+func _q(hard: bool = false) -> QuakeSkill:
+	SkillGrowthData.mode = 1 if hard else 0
+	var cards := CARDS.duplicate()
+	if hard:
+		cards[&"quake_wide"] = 4
+	var q := SkillGrowthData.get_default().scaled_def(_build(GW, cards).hero.kit.tap) as QuakeSkill
 	player.facing = Vector2.RIGHT
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
@@ -29,7 +34,7 @@ func _play(run: EarthSplitRun, stop_at: float = INF) -> void:
 
 func test_only_foes_on_the_three_lines_are_hit_outside() -> void:
 	var q := _q()
-	assert_float(q.rift_len).is_between(q.reach() + 60.0, 340.0)
+	assert_float(q.rift_len).is_between(q.reach() + 50.0, 340.0)
 	var on := [_foe(Vector2(310, 0), SOLDIER)]
 	for s: float in [1.0, -1.0]:
 		on.append(_foe(Vector2.from_angle(deg_to_rad(q.rift_fan * s)) * 310.0, SOLDIER))
@@ -87,12 +92,66 @@ func test_the_same_cracks_grow() -> void:
 	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 	var count := fx._paths.size()
 	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
-	_play(run)
+	var seen := _watch(run, fx)
+	assert_int(seen.filter(func(v: float) -> bool: return v > 0.05 and v < 0.95).size()).is_greater_equal(5)  # 여러 틀에 걸쳐 자란다
+	assert_float(seen[-1]).is_equal_approx(1.0, 0.01)
 	assert_int(fx._paths.size()).is_equal(count)
 	var grown := fx._paths.filter(func(p: Dictionary) -> bool: return p.has("from"))
 	assert_int(grown.size()).is_equal(3)
 	for w in run.ways:
 		assert_bool(grown.any(func(p: Dictionary) -> bool: return QuakeEarthFx._tip(p).distance_to(w * q.rift_len) < 1.0)).is_true()
+	fx.free()
+
+
+## 그림 시계를 판정과 같이 돌리며 틀마다 자란 몫을 적는다.
+func _watch(run: EarthSplitRun, fx: QuakeEarthFx) -> Array:
+	var seen := []
+	fx.set_process(false)
+	var t := 0.0
+	while t < q_end(run):
+		t += DT
+		run.tick(DT)
+		fx._t += DT
+		for p: Dictionary in fx._paths:
+			if p.has("from"):
+				seen.append(fx._share(p))
+				break
+	return seen
+
+
+func q_end(run: EarthSplitRun) -> float:
+	return run.skill.aftershock_delay + run.time + 0.05
+
+
+## 어려움에서 넓게를 다 모으면 원이 벌써 340이다: 줄이 340을 넘지 않고, 한순간에 바뀌지 않고 차츰 굵어진다 (검토 12-26).
+func test_full_width_on_hard_still_grows_smoothly() -> void:
+	var q := _q(true)
+	assert_float(q.reach()).is_between(330.0, 341.0)
+	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
+	var inside := _foe(Vector2(200, 0), SOLDIER)
+	var past := _foe(Vector2(430, 0), SOLDIER)
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
+	var seen := _watch(run, fx)
+	assert_int(seen.filter(func(v: float) -> bool: return v > 0.05 and v < 0.95).size()).is_greater_equal(5)
+	assert_int(_n(inside)).is_equal(1)
+	assert_int(_n(past)).is_equal(0)
+	fx.free()
+
+
+## 자라다 그만두면 거기서 멈춘 채 마른다 (한순간에 줄지 않는다).
+func test_calm_keeps_what_has_grown() -> void:
+	var q := _q()
+	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
+	fx.set_process(false)
+	fx.heave(0.0, 0.25)
+	fx.rift(PackedVector2Array([Vector2.RIGHT]), 340.0)
+	fx._t += 0.22
+	var p: Dictionary = fx._paths.filter(func(d: Dictionary) -> bool: return d.has("from"))[0]
+	var before := fx._share(p)
+	assert_float(before).is_greater(0.1)
+	fx.calm()
+	fx._t += 0.1
+	assert_float(fx._share(p)).is_equal_approx(before, 0.001)
 	fx.free()
 
 

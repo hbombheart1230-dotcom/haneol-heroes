@@ -6,7 +6,7 @@ render_mode blend_premul_alpha;
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
 // 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게).
 // 종류 6 = 그 줄기에서 적에게 뻗는 가지: w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
-// 가지의 w에 + 8이면 한 번에 굵게 꽂히는 것. 종류 7 = 길의 불씨가 뒤에서부터 걷히며 앞으로 몰려와 굵어지는 줄기 (꽂히는 벼락).
+// 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -51,10 +51,11 @@ float ember_at(float q, bool last) {
 // x = 밝기, y = 마지막 번쩍임인가.
 vec2 live_at(float k, float t, float w) {
 	if (k > 6.5) {
-		return vec2(1.0, 0.0);
+		float in_foe = t + 0.03 - gather_time;  // 박힌 뒤 지난 초
+		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe, true), 0.0);
 	}
 	if (k > 5.5) {
-		bool top = mod(floor(w), 8.0) >= 4.0;
+		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}
 	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, floor(w) - 1.0);
@@ -104,7 +105,7 @@ void vertex() {
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * mix(0.4, 1.7, come * come) : run_px * (k > 5.5 && inst.w >= 8.0 ? 2.2 : 1.0) * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.6, 1.5, come) : 2.5) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -179,10 +180,14 @@ void fragment() {
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
 	float ends = 1.0;
-	if (k > 6.5) {  // 지나온 쪽은 비고 앞은 굵다
-		float tail = pow(clamp(age / gather_time, 0.0, 1.0), 1.5) * 0.92;
-		show = step(tail, s) * step(0.5, trunk);
-		ends = sqrt(sm(tail, tail + 0.3 * (1.0 - tail) + 0.05, s) * sm(1.0, 0.96, s));
+	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
+		float come = clamp(age / gather_time, 0.0, 1.0);
+		float in_foe = age - gather_time;
+		float tipp = come * come;  // 갈수록 빠르게
+		float tail = in_foe < 0.0 ? max(tipp - 0.6, 0.0) : mix(0.25, 0.8, sm(0.1, 0.24, in_foe));
+		show = step(tail, s) * step(s, tipp) * step(0.5, trunk);
+		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
+		ends = pow(q, 0.8) * sqrt(sm(1.0, 0.8, q));
 		b *= ends;
 		line *= ends;
 	} else if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
