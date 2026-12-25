@@ -162,7 +162,7 @@ func _draw() -> void:
 	if sk == null:
 		return
 	if _branches.is_empty():
-		_branches = PlumBranch.grow(spots, PlumBranch.tree_of(global_position, sk.radius * 1.2), sk.bud_radius)
+		_branches = PlumBranch.grow(spots, sk.radius * sk.field_k * DamageZone.ART_SIZE, sk.bud_radius)
 	var wood := PlumBranch.Tris.new()
 	var bloom := PlumBranch.Tris.new()
 	for i in _branches.size():
@@ -172,13 +172,13 @@ func _draw() -> void:
 		if k <= 0.0 or fade <= 0.0:
 			continue
 		var b := _branches[i]
-		PlumBranch.stroke(wood, b.line, k, 20.0, 7.0, fade)
+		PlumBranch.stroke(wood, b.line, k, 24.0, 8.0, fade)
 		for j in b.twigs.size():
 			var s0 := PlumBranch.TWIGS[j].x
 			var tk := clampf((k - s0) / (1.0 - s0), 0.0, 1.0)
 			PlumBranch.stroke(wood, b.twigs[j], tk, 9.0, 4.0, fade)
-			PlumBranch.flower(bloom, PlumBranch.SMALL, b.twigs[j][-1], sk.bud_radius * 0.42 * grown(t - 0.04 * (j + 1)), j + i, Color(sk.bud_tint, fade))
-		PlumBranch.flower(bloom, PlumBranch.BIG, spots[i], sk.bud_radius * 0.95 * grown(t), 0.7 * i, Color(sk.bud_tint, fade))
+			PlumBranch.flower(bloom, PlumBranch.SMALL, b.twigs[j][-1], sk.bud_radius * 0.42 * grown(t - 0.04 * (j + 1)), j + i, Color(sk.bud_tint, sk.bud_tint.a * fade))
+		PlumBranch.flower(bloom, PlumBranch.BIG, spots[i], sk.bud_radius * 0.95 * grown(t), 0.7 * i, Color(sk.bud_tint, sk.bud_tint.a * fade))
 	PlumBranch.put(wood, get_canvas_item(), PlumBranch.STROKE)
 	PlumBranch.put(bloom, get_canvas_item(), PlumBranch.FLOWER)
 	for i in _open:  # 안으로 부는 꽃잎: 머리는 치는 자리를 따라가고 뒤로 흩어진다

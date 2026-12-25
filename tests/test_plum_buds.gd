@@ -82,12 +82,12 @@ func test_first_bud_opens_on_the_crowd_and_hits_each_foe_once() -> void:
 ## 가지는 꽃 자리마다 하나씩, 서로 다른 마디에서 시작해 꽃 자리에서 끝나고, 그어진 만큼만 그린다.
 func test_branches_grow_from_the_big_tree_to_the_flowers() -> void:
 	var spots: Array[Vector2] = [Vector2(280, -300), Vector2(-280, 300), Vector2(280, 300), Vector2(-280, -300)]
-	var bs := PlumBranch.grow(spots, Vector2(0.4, 300.0), 110.0)
+	var bs := PlumBranch.grow(spots, 600.0, 110.0)
 	assert_int(bs.size()).is_equal(4)
 	var roots := {}
 	for i in 4:
 		roots[bs[i].line[0]] = true
-		assert_float(bs[i].line[0].length()).is_less(200.0)
+		assert_float(bs[i].line[0].length()).is_less(300.0)
 		assert_float(bs[i].line[-1].distance_to(spots[i])).is_less(1.0)
 	assert_int(roots.size()).is_equal(4)
 	var m := PlumBranch.Tris.new()

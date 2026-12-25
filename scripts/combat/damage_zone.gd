@@ -29,6 +29,7 @@ var no_art: bool = false
 ## 웅덩이 그림의 진하기와 마르는 빠르기 (1 = 고르게, 크면 처음에 짙고 빨리 옅어진다. 끝까지 옅게 남아 자리를 알린다).
 var art_alpha: float = 0.8
 var art_dry: float = 1.0
+var art_spin: float = 0.8   ## 웅덩이 그림이 도는 빠르기 (0 = 서 있음: 가지가 자라는 매화)
 var art_share: float = 1.0  ## 겹치는 웅덩이의 그림 몫 (1 = 그대로, 작을수록 옅다. 판정과 상관없다)
 
 var ticks: int = 0
@@ -54,6 +55,7 @@ func cur_slow() -> float:
 ## 영웅이 남긴 머무는 영역 무리 (기술 counter_tags "linger"만, 노량 무쇠 무사 '소용돌이 밟기'가 읽는다).
 const GROUP := &"hero_linger_zones"
 const ART_FLOOR := 0.24
+const ART_SIZE := 2.2  ## 웅덩이 그림의 한 변 (반경의 배)
 
 
 func _ready() -> void:
@@ -95,8 +97,8 @@ func _draw() -> void:
 	var k := clampf(1.0 - _age / maxf(duration, 0.001), 0.0, 1.0)
 	var tex: Texture2D = art if art else Feedback.feel_data().pool_art
 	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
-		var s := cur_radius() * 2.2
-		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
+		var s := cur_radius() * ART_SIZE
+		draw_set_transform(Vector2.ZERO, _age * art_spin, Vector2.ONE)
 		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, art_shade(k) * art_share))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return

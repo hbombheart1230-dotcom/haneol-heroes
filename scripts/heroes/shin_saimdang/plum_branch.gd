@@ -10,7 +10,7 @@ const WOOD: Array[Vector2] = [Vector2(32, 162), Vector2(45, 109), Vector2(64, 17
 const BIG := Vector3(73, 68, 32)    ## 그림에서 큰 꽃 (가운데, 반지름)
 const SMALL := Vector3(144, 101, 18)
 const STEPS := 16
-const INK := Color(0.17, 0.12, 0.12, 0.95)
+const INK := Color(0.27, 0.18, 0.18, 0.9)
 const TWIGS: Array[Vector2] = [Vector2(0.55, 1.0), Vector2(0.76, -1.0)]  ## 잔가지 (가지의 몫, 옆)
 
 ## 한 번에 그릴 삼각형 모음.
@@ -26,18 +26,8 @@ var twigs: Array[PackedVector2Array] = []
 var side := 1.0
 
 
-## 큰 매화의 지금 모습 (돌린 각, 그림 한 변 px): 무대에 아직 없으면 반경에 맞춘 어림.
-static func tree_of(at: Vector2, fallback: float) -> Vector2:
-	var f := Feedback.instance
-	if f and is_instance_valid(f.decals) and f.decals.pieces:
-		var st: Dictionary = f.decals.pieces.set_at(at, FLOWER)
-		if not st.is_empty():
-			return Vector2(float(st["rot"]), float(st["size"]) * lerpf(1.0, float(st["grow"]), 0.5))
-	return Vector2(0.0, fallback)
-
-
-## 꽃 자리마다 가지 하나: 가장 가까운 마디에서 (한 마디에 하나씩) 휘어 나간다.
-static func grow(spots: Array[Vector2], tree: Vector2, reach: float) -> Array[PlumBranch]:
+## tree = 큰 매화 그림의 한 변 px (꽃자리, DamageZone). 꽃 자리마다 가지 하나: 가장 가까운 마디에서 (한 마디에 하나씩) 휘어 나간다.
+static func grow(spots: Array[Vector2], tree: float, reach: float) -> Array[PlumBranch]:
 	var out: Array[PlumBranch] = []
 	var left := WOOD.duplicate()
 	for i in spots.size():
@@ -45,7 +35,7 @@ static func grow(spots: Array[Vector2], tree: Vector2, reach: float) -> Array[Pl
 		var from := Vector2.ZERO
 		var pick := -1
 		for j in left.size():
-			var p := ((left[j] as Vector2) / 256.0 - Vector2.ONE * 0.5).rotated(tree.x) * tree.y
+			var p := ((left[j] as Vector2) / 256.0 - Vector2.ONE * 0.5) * tree
 			if pick < 0 or p.distance_squared_to(end) < from.distance_squared_to(end):
 				from = p
 				pick = j
@@ -54,6 +44,8 @@ static func grow(spots: Array[Vector2], tree: Vector2, reach: float) -> Array[Pl
 		var b := PlumBranch.new()
 		b.side = 1.0 if i % 2 == 0 else -1.0
 		var way := end - from
+		if absf((from + way * 0.5 + way.orthogonal() * 0.2 * b.side).x) > absf((from + way * 0.5).x):
+			b.side = -b.side  # 화면 밖이 아니라 안쪽으로 휜다
 		var mid := from + way * 0.5 + way.orthogonal() * 0.2 * b.side
 		for s in STEPS:
 			var k := float(s) / (STEPS - 1)
@@ -86,8 +78,8 @@ static func stroke(m: Tris, pts: PackedVector2Array, k: float, w0: float, w1: fl
 		var side_v := (pts[i + 1] - pts[i]).normalized().orthogonal() * lerpf(w0, w1, at / n) * 0.5
 		for q: float in [0.0, 1.0]:
 			m.pts.append(p + side_v * (q * 2.0 - 1.0))
-			m.uvs.append(Vector2(at / n, q))
-			m.cols.append(Color(INK, INK.a * alpha))
+			m.uvs.append(Vector2(lerpf(0.12, 1.0, at / n), q))  # 붓이 닿는 갈라진 첫머리는 건너뛴다
+			m.cols.append(Color(INK, INK.a * alpha * minf(0.35 + at / n * 6.0, 1.0)))  # 뿌리는 줄기에 스민다
 		if s > 0:
 			var b := base + s * 2
 			m.idx.append_array([b - 2, b - 1, b, b, b - 1, b + 1])

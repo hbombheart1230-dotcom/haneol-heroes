@@ -48,7 +48,7 @@ extends SkillDef
 @export var bud_blow_secs: float = 0.3   ## 핀 꽃에서 꽃잎이 안으로 부는 초
 @export var bud_blow_width: float = 65.0 ## 부는 길의 반폭 px
 @export var bud_blow_to: float = 0.25    ## 길이 끝나는 자리 (큰 매화 반경의 몫)
-@export var bud_tint: Color = Color(1.45, 1.2, 1.3)
+@export var bud_tint: Color = Color(1.2, 1.02, 1.08, 0.95)
 
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
@@ -116,9 +116,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.damage = 6
 		z.color = fx_color
 		ctx.add_to_world(z, center)
-	_field(ctx, center)
+	var wide := SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
+	var tree := _field(ctx, center)
+	if tree and wide > 0:
+		tree.art_spin = 0.0  # 가지가 뻗은 매화는 돌지 않는다
 	bees(ctx, center)
-	PlumBuds.start(ctx, self, center, SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0)
+	PlumBuds.start(ctx, self, center, wide)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
