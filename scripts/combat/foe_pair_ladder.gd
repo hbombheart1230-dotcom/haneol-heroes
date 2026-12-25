@@ -52,8 +52,8 @@ static func went_around(p: FoePairs, hero: Node2D) -> bool:
 ## 치기 직전의 몸 전체 번쩍 (때를 아는 신호)은 그대로.
 static func body_light(p: FoePairs) -> void:
 	for e: Enemy in [p.herder, p.waiter]:
-		light(e, e.attack.state == EnemyAttack.State.WINDUP and e.attack.data.has_meta(FoePairs.MINE) \
-			and not TellShowData.get_default().floor_visible(e.attack, e.difficulty_mode) and TellShowData.get_default().no_floor(e.difficulty_mode))
+		light(e, e.attack.state == EnemyAttack.State.WINDUP and e.attack.data.has_meta(FoePairs.MINE) and (e.attack.data.has_meta(EnemySprite.CUT_ME) \
+			or not TellShowData.get_default().floor_visible(e.attack, e.difficulty_mode) and TellShowData.get_default().no_floor(e.difficulty_mode)))
 
 
 static func light(e: Enemy, on: bool) -> void:
@@ -122,7 +122,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			p.cuts = 0
 			p.cut_hp = p.herder.health.current
 			if m.third_cut > 0:
-				BossCounter.flash(p.herder, m.third.windup - m.cut_glow_off)  # 금빛 = 지금 때려라. 치기 직전 번쩍은 가리지 않게 먼저 끈다
+				p.herder.attack.data.set_meta(EnemySprite.CUT_ME, true)  # 깜빡이는 몸 둘레 = 지금 때려라 (몸빛 곱하기는 흰 털옷에서 안 보였다, 촬영 12-25)
 			tell_whole(p.herder)  # 못 냈으면 (안내 띠 등) third_max까지 다시 해 본다
 	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
 		p.finish()
@@ -203,8 +203,6 @@ static func room(p: FoePairs, at: Vector2, dir: Vector2) -> float:
 ## 줄을 푼다 (협공이 끝나거나 깨지거나 미뤄질 때).
 static func release(p: FoePairs) -> void:
 	p.open_side = Vector2.ZERO
-	if p.move and p.move.third_cut > 0 and FoePairs._alive(p.herder):
-		p.herder.remove_meta(BossCounter.GLOW_UNTIL)  # 끊겼으면 금빛도 바로 끈다
 	for one in [p.herder, p.waiter]:
 		if one != null and is_instance_valid(one):
 			light(one, false)

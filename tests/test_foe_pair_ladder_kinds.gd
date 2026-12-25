@@ -212,7 +212,8 @@ func test_hitting_the_shove_cuts_it() -> void:
 	_set_up(SHIELD, DUOS[SHIELD][0], 2)
 	_until(FoePairs.Step.THIRD)
 	var guard := pairs.herder
-	assert_bool(BossCounter.other_glow(guard)).is_true()
+	_step()
+	assert_bool(guard.has_meta(EnemySprite.TOLD) and guard.attack.data.has_meta(EnemySprite.CUT_ME)).is_true()
 	for i in 4:
 		guard.health.current -= 1
 		_step()
@@ -222,7 +223,8 @@ func test_hitting_the_shove_cuts_it() -> void:
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_int(pairs.broken).is_equal(1)
 	assert_int(guard.attack.state).is_equal(EnemyAttack.State.READY)
-	assert_bool(BossCounter.other_glow(guard)).override_failure_message("끊기면 금빛도 꺼진다").is_false()
+	assert_bool(guard.has_meta(EnemySprite.TOLD)).override_failure_message("끊기면 몸 둘레 빛도 꺼진다").is_false()
+	assert_int(guard.z_index).is_equal(0)
 	assert_bool(guard.attack.data.has_meta(FoePairs.MINE)).is_false()
 	for e: Enemy in [pairs.herder, pairs.waiter]:
 		assert_float(e.attack.hold_left).is_greater(pairs.data.daze_long - 0.2)

@@ -6,6 +6,8 @@ extends RefCounted
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
 const TOLD := &"told_body"  ## 바닥 예고 없는 협공 예고: 몸 둘레만 호박빛 (FoePairLadder.body_light, 값 = 원래 z)
+const CUT_ME := &"told_cut_me"  ## 때려서 끊는 협공 예고 (공격 자료에): 몸 둘레 빛이 깜빡이고 맞은 번쩍은 그대로 보인다
+const CUT_BLINK := 0.28  ## 그 깜빡임 한 번 (초)
 const TOLD_Z := 6  ## 졸병·기술 그림 (5) 위, 맞음 섬광 (20) 아래
 const STRIKE_BASE := 4.0  ## 치기 직전 호박빛의 양도 알파에 (셰이더 strike_v)
 ## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
@@ -280,6 +282,8 @@ static func flash_color(e: Enemy) -> Color:
 	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
 	var striking := tell_on and not BossCounter.covers_flash(e) and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time))
 	var told := tell_on and e.has_meta(TOLD)
+	if told and e.attack.data.has_meta(CUT_ME):
+		told = f <= 0.0 and fmod(EnemyAttack.now_sec(), CUT_BLINK) < CUT_BLINK * 0.6
 	if striking or told:
 		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
 	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
