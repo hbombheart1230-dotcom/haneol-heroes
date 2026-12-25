@@ -42,6 +42,8 @@ extends SkillDef
 @export var line_k: int = 0
 ## 대장(우두머리)에게 주는 피해 배율 (32 변형: 번지는 바람은 떼에 강하고 대장에 약하게). 1 = 그대로.
 @export var boss_k: float = 1.0
+## 외줄기 막타가 맞는 폭 (px): 보이는 먹 획과 같게. 줄 위 적은 닿는 끝까지 모두 꿴다.
+@export var line_w: float = 66.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 @export var side_at: float = 50.0
@@ -168,6 +170,12 @@ func is_line() -> bool:
 	return line_k > 0 or cone_deg < 60.0
 
 
+## 외줄기 막타의 줄 안인가: 영웅 앞 닿는 끝까지, 폭 line_w (+몸 반쪽).
+func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
+	var off := p - center
+	return off.dot(dir) >= 0.0 and off.dot(dir) <= radius and absf(off.dot(dir.orthogonal())) <= line_w * 0.5 + 14.0
+
+
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
 	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
@@ -241,7 +249,7 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float, pre := {}) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
-		if not in_cone(center, dir, en.global_position):
+		if not (on_line(center, dir, en.global_position) if is_line() else in_cone(center, dir, en.global_position)):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)

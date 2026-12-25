@@ -23,7 +23,7 @@ static func body_dirs(s: BladeStormSkill, m: BodyMotionData, dir: Vector2, total
 	var half := deg_to_rad(s.cone_deg) * 0.35
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
-		dirs.append(dir if s.look and s.look.flurry else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
+		dirs.append(dir if (s.look and s.look.flurry) or s.is_line() else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
 	return dirs
 
 
@@ -96,9 +96,33 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
-## 외줄기 (32, 메인 12-26 "한 줄로 모은 길고 검은 칼"): 막타 순간 영웅 앞에서 닿는 끝까지 굵은 먹빛 한 획 (잔 칼 획 위에). 그림만.
-const LINE_INK := Color(0.03, 0.05, 0.12, 0.95)
-const LINE_W := 44.0
+## 외줄기 (32, 메인 12-26): 막타 한 획 = 칼끝에서 시작해 0.08초에 끝까지 뻗는 붓 획. 짙은 쪽빛 몸 + 밝은 날 한 줄, 앞(영웅 쪽)은 굵고
+## 끝은 갈라지며, 판정 순간(hit_in) 뒤 먹이 뒤에서부터 마른다. 맞는 폭(LINE_W)과 보이는 폭이 같다. 그림만.
+const LINE_INK := Color(0.02, 0.05, 0.16, 0.95)
+const LINE_W := 66.0
+const LINE_FROM := 70.0
+static var _line_sw: SwingStripData = null
+
+
+static func line_swing() -> SwingStripData:
+	if _line_sw == null:
+		var f := YiFinisherFrame.get_default()
+		if f.swing_hit == null:
+			return null
+		_line_sw = f.swing_hit.duplicate() as SwingStripData
+		_line_sw.draw = 0.08  # 칼끝에서 끝까지 순식간에
+		_line_sw.peak_at = 0.95
+		_line_sw.hold = 0.12
+		_line_sw.dry = 0.4
+		_line_sw.swell = Vector2(1.0, 0.5)
+		_line_sw.taper_in = 0.0
+		_line_sw.taper_out = 0.55  # 끝이 가늘어지며
+		_line_sw.tail_min = 0.1
+		_line_sw.along = Vector2(1.2, 0.6)  # 앞(영웅 쪽) 굵고 끝은 가늘게
+		_line_sw.chew = 0.7  # 끝은 갈라져 마른다
+		_line_sw.chew_edge = 0.25
+		_line_sw.ink_peak = 0.0
+	return _line_sw
 
 
 static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
@@ -106,9 +130,13 @@ static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, d
 	if l == null or ctx == null:
 		return
 	var tex: Texture2D = l.final_stroke_tex if l.final_stroke_tex != null else l.streak_tex
-	if tex == null:
+	var sw := line_swing()
+	if tex == null or sw == null:
 		return
-	YiSwingStroke.strip(ctx, tex, center + dir * 48.0, center + dir * s.radius, LINE_W, 0.5, 0.0, 1.0, hit_in, LINE_INK, 1.6)
+	var a := center + dir * LINE_FROM
+	var b := center + dir * s.radius
+	YiSwingStroke.paint(ctx, sw, tex, a, b, LINE_W, 0.45, hit_in, LINE_INK, 1.25)  # 짙은 쪽빛 몸 (밑 먹 윤곽 위에)
+	YiSwingStroke.paint(ctx, sw, tex, a, b, LINE_W * 0.14, 2.2, hit_in)  # 밝은 날 한 줄
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
