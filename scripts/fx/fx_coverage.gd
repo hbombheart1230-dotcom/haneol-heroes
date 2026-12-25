@@ -10,7 +10,7 @@ const DEFAULT_VIEW_W := 720.0
 
 ## 지금 화면에 보이는 세계 너비 (px). 카메라 줌이 크면 (영웅이 크게 보이면) 좁아진다.
 ## 맨 위 강화 단계 (상한 표의 마지막 값을 고르는 데 쓴다).
-const TOP_LEVEL := 1 << 20
+const TOP_LEVEL := 1 << 16
 
 
 ## 넓게 패를 고른 기술의 그림을 터뜨리는 동안만: 화면 상한도 맞는 자리가 넓어진 만큼 늘린다 (SkillDef.wide_k, SkillContext.impact가 넣고 되돌림).

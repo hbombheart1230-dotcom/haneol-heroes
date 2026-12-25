@@ -165,3 +165,9 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:
 			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)
+
+
+## 담은 값(FLAG)과 "맨 위 단계" 표시가 같은 수면 그림 상한이 0단계로 읽혀 그림이 맞는 끝보다 작아진다 (12-25, 세종·사임당 창이 찾음).
+func test_top_level_mark_is_not_a_packed_value() -> void:
+	assert_bool(SkillRows.packed(FxCoverage.TOP_LEVEL)).is_false()
+	assert_int(SkillGrowthData.get_default().stage_of(FxCoverage.TOP_LEVEL)).is_equal(4)
