@@ -10,6 +10,7 @@ var star: MeteorSkill
 var eff: SynergyNoonStar
 var foe: Enemy
 var center := Vector2.ZERO
+var plate := INF      # 해시계 판의 반지름 (밀린 졸병이 이 밖으로 나가지 않는다)
 var reach := 280.0   # 빛이 도는 반지름 (십이지 글자 자리)
 var start := 0.0     # 바늘이 떠나는 각
 var way := 1.0       # 도는 쪽
@@ -79,7 +80,19 @@ func _land() -> void:
 	for en in near:
 		if en != foe and not CritterSwat.is_boss_tier(en) and en.launch and not en.launch.active():
 			var out := en.global_position - aim
-			ComboSteps.launch(en, out.normalized() if out.length_squared() > 0.01 else Vector2.UP, eff.push_px)
+			out = out.normalized() if out.length_squared() > 0.01 else Vector2.UP
+			var px := push_in(en.global_position, out, eff.push_px, center, plate)
+			if px > 1.0:
+				ComboSteps.launch(en, out, px)
+
+
+## 순수: at에서 dir로 px만큼 밀 때, 가운데가 판(center, r) 밖으로 나가지 않는 만큼만 (판이 깨지는 피해를 벗어나지 않게).
+static func push_in(at: Vector2, dir: Vector2, px: float, mid: Vector2, r: float) -> float:
+	if not is_finite(r) or (at + dir * px).distance_to(mid) <= r:
+		return px
+	var off := at - mid
+	var b := off.dot(dir)
+	return clampf(-b + sqrt(maxf(b * b - off.length_squared() + r * r, 0.0)), 0.0, px) if off.length() < r else 0.0
 
 
 ## 맞은 센 적: 젖혀지는 크기만 크게 (그림만, 경직·자리는 유성 그대로).

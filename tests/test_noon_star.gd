@@ -201,3 +201,31 @@ func test_the_light_hands_over_to_the_star() -> void:
 	assert_float(run.eff.bud_time).is_greater(0.0)
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 	run.cancel()
+
+
+## 판 가장자리의 졸병이 별에 밀려도 판이 깨지는 피해를 벗어나지 않는다 (진짜로 밀리게 두고, 깨지는 순간을 친다).
+func test_pushed_soldiers_still_take_the_plate_break() -> void:
+	var run := _cast([[Vector2(0, 0), UnframedBoss.of(BOSS)], [Vector2(0, 0), SOLDIER], [Vector2(0, 0), SOLDIER]], {&"sundial_wide": 1})
+	var dial := ctx.skill as SundialSkill
+	enemies[0].global_position = run.center + Vector2(run.radius - 110.0, 0)
+	enemies[1].global_position = run.center + Vector2(run.radius - 4.0, 0)  # 가장자리
+	enemies[2].global_position = run.center + Vector2(run.radius - 190.0, 0)  # 안쪽
+	_spin(run, 1.2)
+	assert_bool(enemies[2].launch.active()).is_true()
+	for e: Enemy in enemies:
+		e.speed_mult = 0.0
+		e.set_physics_process(true)
+	await _settle()
+	var was := _n(1)
+	var was2 := _n(2)
+	ctx.skill = dial
+	SundialBreak.strike(ctx, dial, run.center, {}, 1)
+	assert_int(_n(1)).is_equal(was + 1)
+	assert_int(_n(2)).is_equal(was2 + 1)
+
+
+func test_push_stops_at_the_plate_rim() -> void:
+	assert_float(NoonStarFx.push_in(Vector2(50, 0), Vector2.RIGHT, 36.0, Vector2.ZERO, 200.0)).is_equal(36.0)
+	assert_float(NoonStarFx.push_in(Vector2(190, 0), Vector2.RIGHT, 36.0, Vector2.ZERO, 200.0)).is_equal_approx(10.0, 0.01)
+	assert_float(NoonStarFx.push_in(Vector2(190, 0), Vector2.LEFT, 36.0, Vector2.ZERO, 200.0)).is_equal(36.0)
+	assert_float(NoonStarFx.push_in(Vector2(205, 0), Vector2.RIGHT, 36.0, Vector2.ZERO, 200.0)).is_equal(0.0)
