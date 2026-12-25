@@ -24,7 +24,7 @@ static func base_y(e: Enemy) -> float:
 
 
 static func stack(e: Enemy) -> float:
-	return STACK if e.has_meta(TAG_Y) else 0.0
+	return STACK + InkUiStyle.default().heavy_bar_lift if e.has_meta(TAG_Y) else 0.0
 
 
 ## 이름 글자 크기: 보스 크게, 중장(EnemyBars가 자리를 적은 것) 작게, 그 밖의 네임드 보통.

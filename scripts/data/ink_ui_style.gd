@@ -18,6 +18,8 @@ static var _cached: InkUiStyle
 @export var heavy_back: Color = Color(1, 1, 1, 0.9)
 @export var heavy_rim: Color = Color(0.97, 0.93, 0.82, 0.92)
 @export var heavy_rim_aimed: Color = Color(1.0, 0.82, 0.3, 1.0)
+## 정예·중장 막대를 머리에서 이만큼 더 위로 (px): 짙은 막대가 투구·얼굴을 덮지 않게. 이름과 머리 위 표식도 함께 올라간다.
+@export var heavy_bar_lift: float = 14.0
 @export_group("영웅 체력 막대")
 ## 빨강은 적 예고에만 (2026-12-02 사용자: 맞을 때 빨강을 다른 색으로) — 옥빛, 맞은 직후엔 밝은 옥빛.
 @export var hero_fill: Color = Color(0.27, 0.66, 0.55)
