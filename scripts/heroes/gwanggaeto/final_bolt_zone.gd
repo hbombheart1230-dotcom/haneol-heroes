@@ -6,12 +6,13 @@ extends DamageZone
 
 const SFX := &"mat_lightning"
 const EMBER := 0.2   ## 불씨로 남아 있는 시간 (초)
+const PASS := 34.0   ## 창이 뚫고 지나가는 길의 반 폭 (px): 스친 적도 조금 맞는다
 const NEAR := 60.0   ## 꽂히는 자리에서 이 둘레(px)의 적도 조금 맞는다 (땅이 갈라지는 만큼)
 
 var a: Vector2  # 길 (세계 좌표)
 var b: Vector2
 var reach: float = 240.0  ## 길 끝에서 이 안의 적에게 꽂힌다 (px)
-var share: float = 0.35  ## 둘레 적이 받는 몫
+var share: float = 0.35  ## 둘레 적과 스친 적이 받는 몫
 var wait: float = 0.5  ## 달려간 벼락이 꺼질 때까지 (초)
 var storm: GwStorm
 var spot := Vector2.ZERO  ## 창이 박히는 자리 (겨눈 순간의 발밑)
@@ -59,7 +60,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 
 
-## 창이 박힌 자리(spot)의 적만 맞는다: 달려오는 사이 비킨 적은 빗나간다. 가장 센 적 하나에게 큰 것, 둘레에는 조금.
+## 창이 박힌 자리(spot)의 가장 센 적 하나에게 큰 것, 그 둘레와 창이 뚫고 지나간 적에게는 조금. 달려오는 사이 비킨 적은 빗나간다.
 func _plant() -> void:
 	ticks = 1
 	if Feedback.instance:
@@ -69,6 +70,9 @@ func _plant() -> void:
 	ctx.shake(0.35)
 	var here := _fair(ctx.enemies_in_radius(spot, NEAR))
 	var foe := StrongestFoe.of(here)
+	for en in _fair(ctx.enemies_near_segment(a, spot, PASS)):
+		if not here.has(en):
+			here.append(en)
 	for en in here:
 		if en != foe:
 			ctx.tick_hit(en, maxi(roundi(damage * share), 1))

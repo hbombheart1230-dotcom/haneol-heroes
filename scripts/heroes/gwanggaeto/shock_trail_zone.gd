@@ -7,6 +7,8 @@ extends DamageZone
 const ROOT := 110.0  ## 길 위의 적에게도 가지가 보이게, 길을 따라 이만큼(px) 떨어진 줄기에서 뻗는다 (먼 적일수록 바로 옆에서)
 const SFX := &"mat_lightning"
 const TRUNK := 34.0  ## 마지막에 굵게 터지는 줄기의 반 폭 (px)
+const NEAR := 60.0   ## 여기까지는 길 위의 적 (천둥도 맞는다), 여기서 FAR까지 갈수록 가지가 세다
+const FAR := 100.0
 const OVER := 2      ## 한 번에 떼 위로 지나가는 가지 수 (환한 0.1초만)
 
 var a: Vector2  # 길 (세계 좌표)
@@ -14,6 +16,7 @@ var b: Vector2
 var spread: float = 250.0  ## 가지가 길에서 닿는 거리 (px)
 var counts := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 뻗는 가지 수
 var shares := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])  ## 졸병 · 정예 · 중장 · 대장이 받는 배율
+var far_k: float = 1.0  ## 길에서 먼 적(대장 빼고)이 받는 배율: 흩어진 적을 찾아가 치는 쪽
 var wait := 0.5  ## 달려간 벼락이 꺼질 때까지 기다리는 시간 (초): 그 뒤에 같은 획이 다시 번쩍인다
 var storm: GwStorm
 var _times := {}  # 적마다 맞은 수 (덜 맞은 적부터 고른다: 번쩍일 때마다 다른 데로 뻗는다)
@@ -124,4 +127,6 @@ func _sound(last: bool) -> void:
 
 ## 그 적이 한 번에 받는 피해 (계급마다 몫이 다르다: 떼를 쓸어버리는 쪽, 대장 하나에게는 완성보다 약하다).
 func amount(en: Enemy) -> int:
-	return maxi(roundi(damage * shares[clampi(StrongestFoe.rank(en), 0, shares.size() - 1)]), 1)
+	var rank := clampi(StrongestFoe.rank(en), 0, shares.size() - 1)
+	var k := 1.0 if rank >= 3 else lerpf(1.0, far_k, clampf((_off(en) - NEAR) / (FAR - NEAR), 0.0, 1.0))
+	return maxi(roundi(damage * shares[rank] * k), 1)

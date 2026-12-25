@@ -33,10 +33,12 @@ func test_the_strongest_near_the_end_takes_the_one_big_hit() -> void:
 	var boss := _foe(Vector2(150, 0), BOSS)
 	var by := _foe(Vector2(170, 20), SOLDIER)
 	var near := _foe(Vector2(-60, 0), SOLDIER)
+	var off := _foe(Vector2(-60, 90), SOLDIER)
 	_run(_zone())
 	assert_int(_raw(boss)).is_equal(100)
 	assert_int(_raw(by)).is_equal(35)
-	assert_int(_raw(near)).is_equal(0)  # 창이 지나간 자리는 안 맞는다: 박힌 자리만
+	assert_int(_raw(near)).is_equal(35)  # 창이 뚫고 지나간 적은 조금
+	assert_int(_raw(off)).is_equal(0)
 
 
 func test_a_foe_that_steps_aside_is_missed() -> void:
@@ -62,19 +64,12 @@ func test_wins_on_a_boss_and_loses_on_a_crowd() -> void:
 	for i in 10:
 		crowd.append([Vector2(-240.0 + 24.0 * i, (60.0 + 35.0 * (i % 4)) * (1.0 if i % 2 == 0 else -1.0)), SOLDIER])
 	var k := {}
-	var missed := 0
-	var sum := [0, 0]
-	for i in 6:  # 영웅은 옆으로 걷고 대장은 쫓아온다
-		var foes := [[Vector2.from_angle(TAU * i / 6.0 + 0.3) * (90.0 + 25.0 * (i % 3)), BOSS]]
-		var walk := Vector2.from_angle(TAU * i / 6.0 + 1.9) * 190.0
-		sum[0] += await _total(&"", foes, walk)
-		var got := await _total(&"trail_final", foes, walk)
-		sum[1] += got
-		missed += 1 if got - _thunder <= 0 else 0
-		print("[form-dmg] trail_final 대장 %d째 천둥 %d 창 %d" % [i, _thunder, got - _thunder])
-	k["대장 하나"] = float(sum[1]) / maxi(sum[0], 1)
-	print("[form-dmg] trail_final 대장 하나 (움직임) 완성 %d 변형 %d %.2f배 · 빗나감 %d/6" % [sum[0], sum[1], k["대장 하나"], missed])
-	for row: Array in [["떼 열", crowd], ["대장과 떼", [[Vector2(60, 30), BOSS]] + crowd]]:
+	var full_rows := await _on_boss(&"")
+	var rows := await _on_boss(&"trail_final")
+	var missed := rows.filter(func(r: Array) -> bool: return r[0] <= r[1]).size()
+	k["대장 하나"] = float(_sum(rows)) / maxi(_sum(full_rows), 1)
+	print("[form-dmg] trail_final 대장 하나 %.2f배 · 빗나감 %d/6" % [k["대장 하나"], missed])
+	for row: Array in [["떼 열", crowd], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + crowd]]:
 		var full := await _total(&"", row[1])
 		var form := await _total(&"trail_final", row[1])
 		k[row[0]] = float(form) / maxi(full, 1)

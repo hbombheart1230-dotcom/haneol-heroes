@@ -10,6 +10,21 @@ var _dealt := 0
 var _thunder := 0
 
 
+## 길 옆 여섯 자리에 선 대장 하나 (내달려 지나친 대장). 영웅은 자리마다 다른 쪽으로 걷고 대장은 쫓아온다. 반환: 자리마다 [총 피해, 천둥 몫].
+func _on_boss(form: StringName) -> Array:
+	var out := []
+	for i in 6:
+		var at := Vector2(-220.0 + 40.0 * i, (40.0 + 12.0 * (i % 3)) * (1.0 if i % 2 == 0 else -1.0))
+		var got := await _total(form, [[at, BOSS]], Vector2.from_angle(TAU * i / 6.0 + 1.9) * 190.0)
+		out.append([got, _thunder])
+	print("[form-dmg] %s 대장 자리마다 %s" % [form if form != &"" else &"완성", out])
+	return out
+
+
+static func _sum(rows: Array) -> int:
+	return rows.reduce(func(n: int, r: Array) -> int: return n + int(r[0]), 0)
+
+
 ## form = 변형 패 (빈 이름이면 완성). walk = 영웅이 걷는 속도 (대장이 쫓아온다).
 func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	enemies.clear()
