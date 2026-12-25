@@ -65,7 +65,7 @@ func _run() -> void:
 		var boss := spawner.spawn_at(load("res://data/enemies/%s.tres" % (a[4] if a.size() > 4 else "boss_general")), player.global_position + Vector2(0, -150))
 		var foes: Array[Enemy] = [boss]
 		for i in crowd:
-			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2))))
+			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + (Vector2.from_angle(i * 2.4 + 0.3) * lerpf(95.0, 300.0, sqrt(i / maxf(crowd - 1, 1))) if slot == "charge" else Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2)))))
 		for e in foes:
 			e.speed_mult = 0.0
 			e.health.max = 9999999

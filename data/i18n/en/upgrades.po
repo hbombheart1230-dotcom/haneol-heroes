@@ -1543,12 +1543,12 @@ msgid "성좌진 · 터지는 별"
 msgstr "Constellation · Bursting Stars"
 
 #: data/upgrades/sejong_major.tres
-msgid "별이 한꺼번에 터진다"
-msgstr "All stars burst at once"
+msgid "별자리가 떼를 꿰고 터진다"
+msgstr "Star lines burst the crowd"
 
 #: data/upgrades/sejong_major.tres
-msgid "다 그은 별자리의 별이 한꺼번에 터져\n졸병을 바깥으로 튕겨 낸다"
-msgstr "Every star of the drawing bursts at once\nand throws grunts outward"
+msgid "별빛이 적들을 줄줄이 이은 뒤 한꺼번에 터져\n졸병을 바깥으로 튕겨 낸다"
+msgstr "Starlight links foe to foe, then bursts\nand throws grunts outward"
 
 #: data/upgrades/sejong_major.tres
 msgid "성좌진 · 모이는 별빛"
