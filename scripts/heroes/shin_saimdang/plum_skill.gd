@@ -124,7 +124,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if field:
 		field.no_art = tree != null
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
-	if ctx.fx and range_rings:
+	if ctx.fx and range_rings and tree == null:  # 크게 핀 매화는 그림이 곧 맞는 자리 (고리·바퀴살을 얹지 않는다)
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		for i in spoke_count:
 			var d := Vector2.from_angle(TAU * i / spoke_count + deg_to_rad(VfxRng.range_f(-spoke_jitter_deg, spoke_jitter_deg)))
