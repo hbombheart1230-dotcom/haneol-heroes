@@ -113,10 +113,10 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		cam.zoom *= 0.62
 		cam.global_position = spot + Vector2(0, 200)
 	var tell := OS.get_cmdline_user_args().has("tell")
-	var shape := -1  # tell=0,3: 상태마다 대장 혼자 이 꼴로 겨눈다 (EnemyAttackData.Kind, 0 둥글게 · 3 부채꼴)
+	var shape := -1  # tell=0_3: 상태마다 대장 혼자 이 꼴로 겨눈다 (EnemyAttackData.Kind, 0 둥글게 · 3 부채꼴)
 	for w in OS.get_cmdline_user_args():
 		if w.begins_with("tell="):
-			var kinds := w.substr(5).split(",")
+			var kinds := w.substr(5).split("_")
 			shape = int(kinds[_told % kinds.size()])
 			_told += 1
 	for i in (6 if close or far else 15):

@@ -149,7 +149,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
 			extra_bites if extra_bites > 0 and i >= count else bites)
 		if i < count:  # 많이 패: 늘어난 입 수만큼 작은 나비가 따라와 보인다 (무는 수·때·피해는 그대로)
-			c.kin = CritterOrbit.kin_for(long_cards, mini(count, n))
+			c.kin = CritterOrbit.kin_for(long_cards, mini(count, n), i)
+			c.kin_art = butterfly_art
 			c.kin_bites = long_cards * long_bites
 		c.add_to_group(GROUP)
 		if spill > 0:

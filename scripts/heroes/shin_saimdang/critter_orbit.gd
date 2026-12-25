@@ -7,8 +7,8 @@ const GAP := 0.95    ## 이웃 나비 사이 (나비 크기의 몫, 날갯짓에
 const SPIN := 0.9    ## 도는 빠르기 (rad/초), 줄마다 반대로
 const ARC := 0.22    ## 많이 한 장마다 뒤에 끌리는 붓 호의 길이 (rad)
 
-const KIN_MAX := 8   ## 한 번 부를 때 작은 나비를 모두 합쳐 이 수쯤까지
-const KIN_SIZE := 0.62
+const KIN_PER_CARD := 2  ## 많이 한 장 = 한 번 부를 때 작은 나비 둘 더 (벌레 수와 상관없이, 넷이면 여덟)
+const KIN_SIZE := 0.8
 
 static var _at := -1
 static var _by: Dictionary = {}  ## 이 물리 틱의 적 id → 그 적을 노리는 풀벌레 (한 틱에 한 번만 센다)
@@ -40,20 +40,23 @@ static func kin_left(c: SummonCritter) -> int:
 	return ceili(c.kin * clampf(float(c.kin_bites - c.hits) / c.kin_bites, 0.0, 1.0)) if c.kin > 0 and c.kin_bites > 0 else 0
 
 
-## 한 번 부를 때 벌레마다 따르는 작은 나비 수: 많이 한 장에 하나씩, 벌레가 많으면 화면이 덮이지 않게 줄인다 (벌레 둘 = 4, 여섯 = 1).
-static func kin_for(cards: int, worms: int) -> int:
-	return mini(cards, maxi(roundi(float(KIN_MAX) / maxi(worms, 1)), 1)) if cards > 0 else 0
+## i번째 벌레를 따르는 작은 나비 수: 많이 패가 부른 나비를 벌레들이 차례로 고르게 나눠 거느린다.
+static func kin_for(cards: int, worms: int, i: int) -> int:
+	return maxi(cards * KIN_PER_CARD + worms - 1 - i, 0) / maxi(worms, 1)
 
 
-## 작은 나비들 (벌레와 같은 그림이라 그리기는 묶인다).
+## 작은 나비들 (방아깨비를 따라도 나비다). 제 몫을 다 문 나비는 적에게 다가갈수록 옅어진다.
 static func draw_kin(c: SummonCritter, a: float) -> void:
-	if c.art == null or c._kin.is_empty():
+	if c.kin_art == null or c._kin.is_empty():
 		return
 	var w := c.art_size * KIN_SIZE
-	var h := w * c.art.get_height() / maxf(c.art.get_width(), 1.0)
+	var h := w * c.kin_art.get_height() / maxf(c.kin_art.get_width(), 1.0)
+	var live := kin_left(c)
+	var home := c.target.global_position - c.global_position if is_instance_valid(c.target) else Vector2.ZERO
 	for j in c._kin.size():
+		var fade := clampf(c._kin[j].distance_to(home) / 60.0, 0.0, 1.0) if j >= live else 1.0
 		c.draw_set_transform(c._kin[j], 0.25 * sin(c._age * 3.0 + j * 1.9), Vector2(0.55 + 0.45 * absf(sin(c._age * 24.0 + j * 1.7)), 1.0))
-		c.draw_texture_rect(c.art, Rect2(-w * 0.5, -h * 0.5, w, h), false, Color(1, 1, 1, a * clampf(c._age / 0.3, 0.0, 1.0)))
+		c.draw_texture_rect(c.kin_art, Rect2(-w * 0.5, -h * 0.5, w, h), false, Color(1, 1, 1, a * fade * clampf(c._age / 0.3, 0.0, 1.0)))
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

@@ -29,6 +29,7 @@ var arc := 0.0
 ## 그림만: 많이 패의 작은 나비 수와 그 몫의 입 (CritterOrbit.kin_left), 지금 자리들.
 var kin := 0
 var kin_bites := 0
+var kin_art: Texture2D
 var _kin := PackedVector2Array()
 var _sit := Vector2.ZERO
 var _seat := Vector3.ZERO
@@ -271,7 +272,7 @@ func _physics_process(delta: float) -> void:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = bite_gap(t)
 	if perch > 0.0:
-		CritterOrbit.tick(self, delta, to, t != null and to.length() <= touch_radius + 40.0)
+		CritterOrbit.tick(self, delta, to, to.length() <= touch_radius + 40.0)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
