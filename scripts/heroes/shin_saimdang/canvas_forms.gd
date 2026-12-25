@@ -11,7 +11,7 @@ const PUSH := 90.0
 const TO_BOSS := 0.15                     ## 겹화폭이 대장급에게 주는 몫 (쓸어버리기의 자리는 떼)
 const BEATS: Array[float] = [0.3, 0.52, 0.7]  ## 맞는 때 (감기 시작하고부터)
 const SHARE: Array[float] = [0.15, 0.2, 0.65]
-const ROOM := 60.0                       ## 죄는 폭: 적 몸에서 이만큼 더 (맞는 곳 = 다 감긴 획의 바깥 끝)
+const ROOM := 120.0                      ## 죄는 폭: 적 몸에서 이만큼 더 (맞는 곳 = 다 감긴 획의 바깥 끝)
 const CLEAR := 80.0                      ## 감기 시작할 때 곁의 졸병을 이만큼 밀어낸다 (센 적만 남는다, 피해 없음)
 const BESIDE := 0.2
 
@@ -72,7 +72,7 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float)
 	if spot == null:
 		return
 	SaCanvasFormFx.clamp_on(ctx, spot)
-	for en in ctx.enemies_in_radius(spot.at, spot.half + 60.0):
+	for en in ctx.enemies_in_radius(spot.at, spot.half):
 		if en != spot.foe() and en.health.is_alive() and StrongestFoe.rank(en) == 0 and CanvasSwirl.draggable(en):
 			ComboSteps.push_out(en, spot.at, CLEAR, 0.0)
 	for i in BEATS.size():
