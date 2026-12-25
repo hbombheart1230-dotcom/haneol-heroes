@@ -49,6 +49,7 @@ func _ready() -> void:
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance and Feedback.instance.feel else 0
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	var all := _pts.duplicate()
 	all.resize(CAP)
 	m.set_shader_parameter("pts", all)

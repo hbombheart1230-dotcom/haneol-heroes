@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 // 네모: 마디마다 하나. UV = 첫 점에서의 px, COLOR.r = 마디 번호 / 32. 겹친 자리는 가장 가까운 마디만 그린다 (두 겹으로 밝아지지 않게).
 
 const int CAP = 24;  // ConstellationSeam.CAP과 같게
+uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 pts[CAP];
 uniform int count = 2;
 uniform float half_px = 51.0;   // 맞는 반 폭 (적 몸까지)
@@ -100,14 +101,17 @@ void fragment() {
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
 		float far_a = reach(ca.x * way + ca.y * side) / half_px;
 		float far = near / half_px;
-		// 가장자리는 판 모양대로, 모난 이빨로 (판정 폭 안팎 조금)
-		float tooth = q.x / (half_px * 0.62);
+		// 가장자리: 선 없이 바닥으로 스러진다. 판마다 부서진 데가 다르고 잔 이빨이 있어 고르지 않다 (둘러진 금빛 선이 벌집 같았다, 메인 12-25)
+		float tooth = q.x / (half_px * 0.34) + (q.y > 0.0 ? 40.0 : 0.0);
 		float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
-		float rim = half_px * (1.04 - 0.2 * bite) - near;
+		float worn = texture(noise_tex, px / 150.0 + seed).r - 0.5;
+		float rim = half_px * (1.08 - 0.14 * bite - 0.2 * h1(ra * 91.7) + 0.5 * worn) - near;
+		float fade = smoothstep(0.0, half_px * 0.42, rim);          // 판과 틈
+		float reach_k = smoothstep(-half_px * 0.08, half_px * 0.1, rim);  // 고동의 빛은 맞는 폭 끝까지
 		float born = run * clamp((ca.x - span.x) / max(span.y - span.x, 1.0), 0.0, 1.0);
 		float t = age - born;
 		float heal = clamp(shut * 1.35 - (1.0 - min(far_a, 1.0)) * 0.35, 0.0, 1.0);  // 바깥 판부터 스러진다
-		float on = far_a < 1.0 && t > 0.0 ? smoothstep(0.0, 1.5, rim) * (1.0 - smoothstep(0.3, 1.0, heal)) : 0.0;
+		float on = t > 0.0 ? 1.0 - smoothstep(0.3, 1.0, heal) : 0.0;
 		float fresh = exp(-max(t, 0.0) * 9.0);
 		// 고동: 빛이 가운데에서 가장자리까지 번지고, 닿은 자리부터 잦아든다
 		float front = 1.15 * (1.0 - pow(1.0 - min(beat / 0.13, 1.0), 2.0));
@@ -124,13 +128,12 @@ void fragment() {
 		float slab = 0.13 + 0.09 * ra + 0.07 * light + 0.12 * fresh;
 		o = vec4(body.rgb, 1.0) * clamp(slab, 0.0, 0.5);
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.4, w * 0.5 + 2.2, edge)) * max(light, 0.0) * 0.5;
-		lip = max(lip, (1.0 - smoothstep(0.8, 3.0, rim)) * (0.22 + 0.6 * lit));
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
-		o.rgb += mix(gold.rgb, hot.rgb, 0.35) * lit * 0.2;                // 가장자리까지 번진 빛
 		o.rgb += gold.rgb * leak * (0.1 + 0.4 * heat);
 		vec3 core = mix(gold.rgb, hot.rgb, smoothstep(w * 0.42, w * 0.1, edge) * heat);
 		o = mix(o, vec4(core, 0.9), gap * (0.55 + 0.45 * heat));
-		o *= on;
+		o *= on * fade;
+		o.rgb += mix(gold.rgb, hot.rgb, 0.35) * lit * 0.22 * on * reach_k;  // 가장자리까지 번진 빛
 		float glow = exp(-star * star / (half_px * half_px * 0.07));
 		o.rgb += hot.rgb * glow * (0.05 + 0.3 * max(lit, fresh * 0.6)) * on;
 	}

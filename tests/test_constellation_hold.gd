@@ -223,3 +223,11 @@ func _seam_in(fx: Node) -> ConstellationSeam:
 		if n is ConstellationSeam and not n.is_queued_for_deletion():
 			return n
 	return null
+
+
+## 켜면 판 시작에 미리 데운다 (첫 성좌진에 셰이더를 짜느라 멈칫하지 않게).
+func test_seam_shader_is_warmed_only_when_on() -> void:
+	var look := ConstellationHoldLook.new()
+	assert_object(FxWarmup.flow_shader(look)).is_null()
+	look.seam = true
+	assert_object(FxWarmup.flow_shader(look)).is_same(ConstellationSeam.SHADER)
