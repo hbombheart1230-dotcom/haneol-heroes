@@ -1,7 +1,7 @@
 class_name PlumTree
 extends Node2D
 ## 매화 '더 넓게' (32): 첫 타는 29의 붓 고리와 휘도는 먹이 패만큼 커진 것 그대로 (PlumBlossomSkill). 그 고리가 지나간 자리에서 가지 묶음 셋이 붓으로 그어지고 꽃이 핀 뒤,
-## 꽃잎이 안에서 바깥으로 한 번 불며 닿는 적을 치고 졸병을 바깥으로 날린다. 0장은 예전 그림 그대로라 만들지 않는다.
+## 꽃잎이 안에서 바깥으로 한 번 불며 닿는 적을 치고 졸병을 바깥으로 날린다. 가지와 꽃은 바로 지고, 꽃잎 몇 장만 느려지는 자리에 내려앉는다. 0장은 예전 그림 그대로라 만들지 않는다.
 ## 가지와 꽃은 그 자리에서 그린다 (SaPlumBrush, 그리기 두 번). 적 아래 층 (SkillArtLayer). 수치는 PlumBlossomSkill의 tree_*와 wind_*.
 
 enum { BARE, BIG, SIDE, BUD }  ## 잔가지 끝에 핀 것: 없음, 큰 꽃, 옆을 보는 작은 꽃, 봉오리
@@ -112,14 +112,14 @@ func _physics_process(delta: float) -> void:
 		ctx.origin = was
 	if _t >= life():
 		queue_free()
-	if _t < sk.wind_at + sk.wind_secs + 0.5 or _dry() > 0.0:  # 가라앉은 꽃자리는 마르기 전까지 그대로라 다시 그리지 않는다
+	if _t < sk.wind_at + sk.wind_secs + 0.5 or _dry() > 0.0:  # 내려앉은 꽃잎은 마르기 전까지 그대로라 다시 그리지 않는다
 		_bark.queue_redraw()
 		queue_redraw()
 
 
 ## 꽃잎이 적 하나를 한 번 치고 (대장·중장은 빼고: 넓게는 떼의 몫, 대장에게는 큰 나비가 한 방이다) 졸병은 바깥으로 날린다 (갑옷·우두머리는 ComboSteps.launch의 배율대로). 지금 무적이면 몫을 쓰지 않는다.
 func _strike(en: Enemy) -> void:
-	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0 or en.data.is_boss or en.data.boss_feel != null:
+	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable or en.data.is_boss or en.data.boss_feel != null:
 		return
 	var id := en.get_instance_id()
 	if _hit.has(id):
@@ -139,29 +139,29 @@ func _strike(en: Enemy) -> void:
 		HitImpact.on_enemy(en, ctx.from_pos(), SkillMultiHit.data().tick_step, ctx.spark_color(), ctx.hit_style())
 
 
-## 끝에서 마르는 몫 (0~1).
+## 가지와 꽃이 함께 지는 몫 (0~1): 꽃잎이 다 떠나면 바로 (누르고 55틀 안).
+func _gone() -> float:
+	return clampf((_t - sk.wind_at - sk.wind_secs) / 0.3, 0.0, 1.0)
+
+
+## 내려앉은 꽃잎이 마르는 몫 (0~1).
 func _dry() -> float:
 	return clampf((_t - life() + 0.4) / 0.4, 0.0, 1.0)
-
-
-## 진하기: 꽃잎이 떠난 뒤 옅게 가라앉아 꽃자리로 남는다.
-func _calm() -> float:
-	return lerpf(1.0, sk.tree_rest, clampf((_t - sk.wind_at - sk.wind_secs) / 0.4, 0.0, 1.0))
 
 
 ## 가지: 묶음마다 조금씩 늦게, 뿌리에서 끝으로 그어지고 붓이 지나간 마디에서 잔가지가 난다.
 func _paint_bark() -> void:
 	var b := SaBrushBatch.new()
-	var a := _calm() * (1.0 - _dry())
+	var a := 1.0 - _gone()
 	for c in _clumps:
 		var k := (_t - sk.tree_at - float(c["late"])) / GROW  # 1을 넘어서도 간다: 끝 쪽 잔가지까지 다 뻗게
 		if k <= 0.0:
 			continue
 		var thick: float = c["thick"]
 		for t: Array in c["twigs"]:
-			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, _dry() * 0.7, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
-		SaPlumBrush.branch(b, c["knots"], thick, a, _dry() * 0.7, minf(k, 1.0))
-		SaPlumBrush.branch(b, c["root"], thick, a, _dry() * 0.7, minf(k * 3.0, 1.0))
+			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, _gone() * 0.7, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
+		SaPlumBrush.branch(b, c["knots"], thick, a, _gone() * 0.7, minf(k, 1.0))
+		SaPlumBrush.branch(b, c["root"], thick, a, _gone() * 0.7, minf(k * 3.0, 1.0))
 	b.flush(_bark, SaBrushBatch.STREAK)
 
 
@@ -174,14 +174,20 @@ func _draw() -> void:
 		for f: Array in c["flowers"]:
 			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.07 - float(f[5])) / 0.16, 0.0, 1.0)
 			if int(f[1]) == BUD:
-				SaPlumBrush.bud(b, f[0], f[2], f[4], open, _dry(), _calm())
+				SaPlumBrush.bud(b, f[0], f[2], f[4], open, _gone())
 			else:
 				var side := int(f[1]) == SIDE
-				SaPlumBrush.bloom(b, f[0], f[2], f[3], 0.45 if side else 0.88, open, _dry(), _calm(), float(f[4]) + PI * 0.5)
-	for s in _seeds:
+				SaPlumBrush.bloom(b, f[0], f[2], f[3], 0.45 if side else 0.88, open, _gone(), 1.0, float(f[4]) + PI * 0.5)
+	for i in _seeds.size():
+		var s := _seeds[i]
 		var k := (_t - sk.wind_at) / maxf(sk.wind_secs, 0.01) - s.y
-		if k <= 0.0 or k >= 1.4:
+		var lands := i % 2 == 0  # 절반은 느려지는 자리 안에 내려앉아 그 자리를 알린다
+		if k <= 0.0 or (k >= 1.4 and not lands):
 			continue
-		var far := reach * lerpf(0.12, s.w * 1.05, StrokeReveal.ease_out(minf(k, 1.0))) + 30.0 * maxf(k - 1.0, 0.0)
-		b.piece(Vector2.from_angle(s.x + 0.5 * k) * far, Vector2(1.0, 0.5 + 0.5 * absf(cos(k * 6.0 + s.z))) * PETAL_SIZE, s.z + k * 5.0, Color(PETAL_LIT, clampf((1.4 - k) / 0.5, 0.0, 1.0)))
+		k = minf(k, 1.4)
+		var far := reach * lerpf(0.12, s.w * (sk.field_k if lands else 1.05), StrokeReveal.ease_out(minf(k, 1.0))) + 30.0 * maxf(k - 1.0, 0.0)
+		var a := clampf((1.4 - k) / 0.5, 0.0, 1.0)
+		if lands:
+			a = lerpf(sk.tree_rest, 1.0, a) * (1.0 - _dry())
+		b.piece(Vector2.from_angle(s.x + 0.5 * k) * far, Vector2(1.0, 0.5 + 0.5 * absf(cos(k * 6.0 + s.z))) * PETAL_SIZE * (s.w if lands else 1.0), s.z + k * 5.0, Color(PETAL_LIT, a))
 	b.flush(self, SaPlumBrush.PETAL)

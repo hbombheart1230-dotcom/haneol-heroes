@@ -40,7 +40,7 @@ extends SkillDef
 @export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
 @export var tree_impact: SkillVfxData     ## 넓게의 첫 타 그림: 0장과 같은 값, 그림만 끝이 잘리지 않은 매화 (비면 0장 것)
 @export var tree_at: float = 0.05         ## 고리가 지나간 뒤 가지가 뻗기 시작하는 때
-@export var tree_rest: float = 0.6        ## 꽃자리로 가라앉은 뒤의 진하기
+@export var tree_rest: float = 0.5        ## 느려지는 자리에 내려앉은 꽃잎의 진하기
 @export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)
 @export var wind_at: float = 0.3          ## 꽃잎이 떠나는 때
 @export var wind_secs: float = 0.26
@@ -126,7 +126,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	bees(ctx, center)
 	var tree := PlumTree.start(ctx, self, center, wide)
 	if field:
-		field.no_art = tree != null  # 넓게의 꽃자리는 둘레의 가지와 꽃이 그대로 가라앉은 것 (늘린 그림 한 장을 깔지 않는다)
+		field.no_art = tree != null  # 넓게의 꽃자리는 바람에 날린 꽃잎이 내려앉은 것 (늘린 그림 한 장을 깔지 않는다)
 	var plain := vfx_impact
 	if tree and tree_impact:
 		vfx_impact = tree_impact
