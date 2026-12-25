@@ -196,6 +196,7 @@ func test_pincer_forms_on_a_running_hero() -> void:
 	pairs.only = PINCER
 	pairs.pair(_foe("waegun_captain", Vector2(0, -300)), _foe("silla_spear", Vector2(260, -180)))
 	_until(FoePairs.Step.CALL)
+	player.velocity = Vector2(393.0, 0)
 	_run(3.0, func() -> bool:
 		player.global_position += Vector2(393.0 * DT, 0)
 		return pairs.step == FoePairs.Step.HERD or pairs.delayed > 0)
@@ -309,6 +310,15 @@ func test_path_goes_around_the_hero() -> void:
 		near = minf(near, me.length())
 	assert_float(near).override_failure_message("영웅을 뚫고 가지 않는다").is_greater(110.0)
 	assert_float(me.distance_to(at)).is_less(12.0)
+
+
+func test_chase_keeps_up_but_never_over_the_top_speed() -> void:
+	for v: Vector2 in [Vector2.ZERO, Vector2(393, 0), Vector2(1200, 0)]:
+		for i in 12:
+			var way := Vector2.from_angle(TAU * i / 12.0)
+			var out := FoePairMoves.chase(way, v, 440.0)
+			assert_float(out.length()).is_equal_approx(440.0, 0.5)
+			assert_float((out - v.limit_length(418.0)).dot(way)).is_greater(0.0)
 
 
 func test_passed_the_shield() -> void:

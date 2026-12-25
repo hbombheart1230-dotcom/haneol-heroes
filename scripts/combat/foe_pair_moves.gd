@@ -278,7 +278,16 @@ static func walk(e: Enemy) -> Vector2:
 	var g: Array = e.get_meta(GOAL)
 	var hero := MetaRef.valid(e.target) as Node2D
 	var from := hero.global_position if hero else e.global_position + Vector2(9999, 0)
-	return path(e.global_position - from, (g[0] as Vector2) - from, float(g[2])) * float(g[1]) * e.speed_scale()
+	var p := hero as Player
+	return chase(path(e.global_position - from, (g[0] as Vector2) - from, float(g[2])), p.velocity if p else Vector2.ZERO, float(g[1])) * e.speed_scale()
+
+
+## 순수: 영웅이 v로 뛰는 동안 영웅에서 볼 때 way 쪽으로 가는 걸음 (빠르기 top 안에서) — 뛰는 영웅의 앞뒤에도 선다.
+static func chase(way: Vector2, v: Vector2, top: float) -> Vector2:
+	v = v.limit_length(top * 0.95)
+	var d := way.normalized()
+	var on := v.dot(d)
+	return v + way * (sqrt(on * on - v.length_squared() + top * top) - on)
 
 
 ## 순수: me에서 at으로 가는 쪽 (둘 다 영웅에서, 길이 0~1). 곧은 길이 영웅 keep 안을 지나면 둘레로 돈다.
