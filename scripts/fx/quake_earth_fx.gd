@@ -203,7 +203,8 @@ func _draw() -> void:
 				var shown := _grown(p)
 				_strip(s, p["pts"], float(p["w"]) * lerpf(1.0, 2.1, run), shown, shown)  # 자랄수록 밑동도 벌어진다
 			else:
-				_strip(s, p["pts"], float(p["w"]) * (1.0 - 0.6 * run), k * _segs(p), _segs(p))  # 땅 가르기면 나머지 금은 오므라든다
+				var back := 1.0 - 0.6 * run  # 땅 가르기면 나머지 금은 짧게 물러난다
+				_strip(s, p["pts"], float(p["w"]) * back, k * back * _segs(p), back * _segs(p))
 	s.flush(self, data.crack_tex)
 
 

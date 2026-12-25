@@ -127,7 +127,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"rift_len"
 op = 0
-value = 430.0
+value = 340.0
 
 [sub_resource type="Resource" id="Up_earth_split"]
 script = ExtResource("2_up")
@@ -136,7 +136,7 @@ id = &"earth_split"
 line = "땅이 길게 갈라진다"
 title = "뇌진격 · 땅 가르기"
 description = "솟던 땅이 멈추지 않고
-네 갈래로 길게 갈라진다"
+앞과 옆으로 길게 갈라진다"
 icon = ExtResource("icon_earth_split")
 color = Color(0.88, 0.7, 0.42, 1)
 max_stacks = 1

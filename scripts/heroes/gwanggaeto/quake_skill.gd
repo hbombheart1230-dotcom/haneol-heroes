@@ -68,7 +68,8 @@ extends SkillDef
 @export_group("쓸어버리기 · 땅 가르기 (32)")
 ## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위(폭 rift_width)의 적도 한 번 맞는다.
 @export var rift_len: float = 0.0
-@export var rift_lines: int = 4
+@export var rift_lines: int = 3
+@export var rift_fan: float = 78.0  ## 줄 사이 (도)
 @export var rift_width: float = 56.0
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
