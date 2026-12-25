@@ -23,14 +23,15 @@ extends Resource
 ## 그로기가 끝난 뒤·큰 공격이 지나간 뒤 이 초 안에 대장이 쉬는 때 끼어들고 (호위가 맞아 비틀거리는 동안 놓치지 않게 길다), 한 번 끼어들면 이 초 동안 쉰다.
 @export var cover_time: float = 5.0
 @export var cover_every: float = 6.0
+@export var cover_every_hell: float = 4.5
 ## 끼어들 때를 이만큼(초)까지만 기다린다 (제 공격을 미루는 동안). 넘으면 제 공격을 한 번 한다.
 @export var wait_max: float = 3.0
 
 @export_group("지옥: 정해진 겹침")
 ## 대장이 치기 이만큼(초) 전에 호위가 예고를 시작한다.
 @export var lead: float = 0.3
-@export var overlap_every: float = 6.0
+@export var overlap_every: float = 4.5
 ## 정해진 기술이 이만큼(초) 더 안 나오면 묶지 않는 다른 기술에도 붙는다 (판마다 고르는 기술이 달라 한 번도 못 보는 일이 없게).
-@export var any_after: float = 3.0
+@export var any_after: float = 1.5
 ## 겹친 타가 떨어진 뒤 대장이 쉬는 초 (이어치기는 건너뛴다): 다음 예고가 아무리 짧아도(0.45초) 호위의 타 뒤에 온다.
 @export var rest: float = 0.9

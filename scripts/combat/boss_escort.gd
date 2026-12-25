@@ -93,7 +93,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
 		if _go(sp, d, s, null):
 			a._cooldown = maxf(a._cooldown, cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩
-			s["cover_at"] = now + d.cover_every
+			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
 			s["open"] = -INF
 			_count("cover")
 
