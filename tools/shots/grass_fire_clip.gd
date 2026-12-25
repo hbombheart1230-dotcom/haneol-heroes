@@ -1,6 +1,6 @@
 extends SceneTree
 ## 바닥 불(들불·불붙은 갑판) 영상: 그 전장의 풀밭 하나에 불을 놓고 6초. 영웅은 불 가장자리 → 불 속에 선다.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/grass_fire_clip.gd -- <out 폴더> <전장 id> <영웅 id> <풀밭 번호> [all = 풀밭 모두 태움]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/grass_fire_clip.gd -- <out 폴더> <전장 id> <영웅 id> <풀밭 번호> [all = 풀밭 모두 태움 | ash = 재가 되는 때]
 ## f_000.png. 줄: FIRE <칸> burning <칸 수> draws <n> prims <n>
 
 
@@ -43,7 +43,10 @@ func _run() -> void:
 	fire.clock.wait = 9999.0
 	for i in 90:
 		await process_frame
-	if a.size() > 4:
+	if a.size() > 4 and a[4] == "ash":  # 거의 다 탄 불밭: 재가 되어 사라지는 때까지
+		fire.grid.ignite(mid, 9999.0)
+		fire.grid.step(fire.data.burn_time - 1.0)
+	elif a.size() > 4:
 		fire.grid.ignite(mid, 9999.0)
 	else:
 		fire.grid.ignite(mid + Vector2(-90, 0), 60.0)

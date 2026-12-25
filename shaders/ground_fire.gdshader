@@ -43,6 +43,12 @@ float inside(vec2 uv) {
 	return d + (big(wp * 0.0085) - 0.5) * 12.0 + (big(wp * 0.03) - 0.5) * 6.0;
 }
 
+// 이어진 쪽은 칸 끝에서 딱 멈춘다 (넘긴 여유가 이웃과 겹치면 격자 줄이 비친다).
+float own(vec2 uv) {
+	vec4 past = vec4(step(uv.x, 0.0), step(1.0, uv.x), step(uv.y, 0.0), step(1.0, uv.y)) * (1.0 - open);
+	return 1.0 - max(max(past.x, past.y), max(past.z, past.w));
+}
+
 vec4 scorched(vec2 uv) {
 	float cover = smoothstep(-1.0, 6.0, inside(uv));
 	float hair = big(vec2(wp.x * 0.0035, wp.y * 0.03));  // 가로로 쓸린 붓 결
@@ -69,7 +75,7 @@ vec4 catching(vec2 uv) {  // 번지기 직전: 풀이 안쪽부터 짙게 그을
 	float bit = big(wp * 0.024 + 0.2);
 	float spark = smoothstep(0.66 - 0.14 * grow, 0.72 - 0.14 * grow, bit) * rim * smoothstep(0.0, 0.2, amount);
 	float beat = 0.55 + 0.45 * sin(t * 8.0 + bit * 40.0);
-	vec3 c = mix(ink_col.rgb, mix(body_col.rgb, hot_col.rgb, beat * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);
+	vec3 c = mix(ink_col.rgb, mix(body_col.rgb, core_col.rgb, beat * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);
 	return vec4(c, max(burnt * 0.66, spark));
 }
 
@@ -100,6 +106,8 @@ vec4 flames(vec2 uv) {
 	if (w < 0.0) {
 		v = min(v, 0.45) * smoothstep(-0.10, -0.01, w + (big(wp * 0.03) - 0.5) * 0.10);
 	}
+	float side = min(mix(9.0, uv.x, open.x), mix(9.0, 1.0 - uv.x, open.y)) - 0.02 - 0.10 * big(vec2(up * 0.7 - t * 0.8, sd * 7.0 + step(0.5, uv.x)));
+	v = min(v, side * 5.0);  // 트인 옆은 불 모양으로 오므라든다 (칸 끝에서 잘리지 않게)
 	float dry = big(vec2(x * 1.1, up * 0.7 - t * 1.1));  // 마른 붓 결: 끝에서만 비친다
 	float a = smoothstep(0.02, 0.12, v) * (1.0 - smoothstep(0.35, 0.95, up) * smoothstep(0.42, 0.62, dry) * 0.8);
 	float heat = 0.17 + v * 0.80 - up * 0.30 + (dry - 0.5) * 0.35;
@@ -117,15 +125,14 @@ vec4 wisp(vec2 uv) {  // 가늘게 오르는 먹 연기 한 가닥
 }
 
 void fragment() {
-	if (kind < 0.12) {
-		COLOR = scorched(UV);
-	} else if (kind < 0.37) {
-		COLOR = ashes(UV);
-	} else if (kind < 0.62) {
-		COLOR = catching(UV);
-	} else if (kind < 0.87) {
-		COLOR = flames(UV);
+	vec4 o;
+	if (kind > 0.87) {
+		o = wisp(UV);
+	} else if (kind > 0.62) {
+		o = flames(UV);
 	} else {
-		COLOR = wisp(UV);
+		o = kind < 0.12 ? scorched(UV) : (kind < 0.37 ? ashes(UV) : catching(UV));
+		o.a *= own(UV);
 	}
+	COLOR = o;
 }

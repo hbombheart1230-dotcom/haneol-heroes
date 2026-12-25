@@ -221,6 +221,7 @@ func _play(kind: StringName) -> void:
 const FRONT_WIDE := 92.0
 const FRONT_TALL := 27.0
 const ROWS := [0.48, 0.95]  ## 칸 안 불길 두 줄의 밑동 (칸 높이의 몫)
+const ROW_TALL := [0.68, 1.0]  ## 뒷줄은 낮게: 탄 땅과 그 위의 적이 보이게
 ## 마른 풀잎을 모아 한 번에 그린다 (모양·색은 Ink.stroke 그대로).
 var _batch := InkBatch.new()
 ## 마른 풀 바탕은 먹 번짐 그림 한 장으로 모아 그린다 (단색 다각형 덩어리 대신: 사용자 20.16 '전장 효과 얼룩', 12-20).
@@ -280,7 +281,7 @@ func _raise(hot: PackedInt32Array, next: PackedInt32Array, c: float) -> void:
 		var ends := grid.open_sides(i) & (FireArt.LEFT | FireArt.RIGHT)
 		for k in ROWS.size():
 			var base := grid.at[i] + Vector2(0.0, c * (float(ROWS[k]) - 0.5))
-			rows.append([base, on, ends, _seed + base.y * 0.0137])  # 씨앗은 줄마다: 옆 칸과는 이어지고 위아래 줄과는 다르다
+			rows.append([base, on * float(ROW_TALL[k]), ends, _seed + base.y * 0.0137])  # 씨앗은 줄마다: 옆 칸과는 이어지고 위아래 줄과는 다르다
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).y < (b[0] as Vector2).y)
 	for r: Array in rows:
 		_art.flame(r[0], c, FireArt.TALL, r[1], r[2], r[3])
