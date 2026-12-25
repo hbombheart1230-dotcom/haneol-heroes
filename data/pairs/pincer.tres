@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="FoePairMoveData" format=3]
 
 ; 앞뒤 가위 (12-25): 앞을 막은 쪽이 짧게 (길이 200) → 떨어진 순간 뒤로 돈 쪽이 처음 겨눈 그 줄로 좁고 길게.
-; 피하는 길: 옆으로 한 번 걸으면 둘 다 빗나간다. 뒤로 물러나면 짧은 것은 피하지만 뒤의 찌르기에 걸린다. 쏘는 적은 뒤에서 제 쏘기 한 발.
+; 어려움: 뒤쪽이 내린 자리로 겨눈다 (한 번 더 옆으로). 지옥: 그 뒤 앞쪽이 다가와 넓게 가로 쓸기 (물러서기), 졸병 줄이 한쪽을 막는다.
+; 보통에서 피하는 길: 옆으로 한 번 걸으면 둘 다 빗나간다. 뒤로 물러나면 짧은 것은 피하지만 뒤의 찌르기에 걸린다. 쏘는 적은 뒤에서 제 쏘기 한 발.
 [ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 
@@ -27,9 +28,24 @@ damage = 22
 cooldown = 2.0
 recovery = 0.9
 
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("2_atk")
+kind = 3
+trigger_range = 9999.0
+windup = 1.05
+radius = 195.0
+angle_degrees = 160.0
+damage = 14
+cooldown = 2.0
+recovery = 0.9
+
 [resource]
 script = ExtResource("1_move")
 kind = 0
 call_text = "앞뒤에서 온다"
 first = SubResource("Front")
 second = SubResource("Back")
+reaim_from = 1
+third_from = 2
+third = SubResource("Sweep")
+lane_from = 2

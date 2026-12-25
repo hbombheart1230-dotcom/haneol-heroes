@@ -84,8 +84,10 @@ func test_where_pairs_stand() -> void:
 	assert_bool(pairs.paired(a)).override_failure_message("끝없는 싸움에는 짝이 없다").is_false()
 	pairs.side = false
 	pairs.calm = true
+	pairs.done = pairs.data.calm_times
 	_run(1.0)
-	assert_bool(pairs.paired(a)).override_failure_message("첫 전장의 보통에는 짝이 없다").is_false()
+	assert_bool(pairs.paired(a)).override_failure_message("첫 전장의 보통: 한 번 보였으면 더는 없다").is_false()
+	pairs.done = 0
 	pairs.calm = false
 	var d := FoePairs.table()
 	for id in ["hansan_1592", "manchuria_395", "four_garrisons_1443", "chochungdo"]:

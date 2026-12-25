@@ -1,0 +1,158 @@
+class_name FoePairLadder
+extends RefCounted
+## 협공의 난이도 사다리 (사용자 12-25 "협공도 보통 어려움 지옥에 따라 다르고 어렵게"). 피해·예고 시간은 그대로, 박자 수와 읽을 거리로 어려워진다.
+## 보통 = 두 박자 (처음 겨눈 줄 그대로, 옆으로 한 번이면 둘 다 빗나감). 첫 전장 넷에서는 한 판에 한 번, 가장 쉬운 것 하나.
+## 어려움 = 뒤에 치는 쪽이 영웅이 내린 자리를 보고 겨눈다 (한 번 더 움직여야 함). 내닫는 중이면 내린 뒤에 겨눈다.
+## 지옥 = 그 뒤 먼저 친 쪽이 다가와 다른 꼴로 세 번째 (옆으로 걷기가 아니라 물러서기). 졸병 줄이 한쪽을 막고 다른 쪽은 비운다. 끊으면 둘 다 더 오래 휘청인다.
+## 예고는 늘 하나씩. 다시 겨눈 것·세 번째는 난이도의 숨은 예고를 안 쓰고 바닥 예고를 처음부터 끝까지 보인다. 수치는 FoePairMoveData·FoePairData.
+
+const LANE := &"foe_pair_lane"  # 줄에 선 졸병
+
+
+static func level(p: FoePairs) -> int:
+	return maxi(p.herder.difficulty_mode, 0) if FoePairs._alive(p.herder) else 0
+
+
+static func reaims(p: FoePairs) -> bool:
+	return p.move != null and p.move.reaim_from >= 0 and level(p) >= p.move.reaim_from
+
+
+static func has_third(p: FoePairs) -> bool:
+	return p.move != null and p.move.third != null and level(p) >= p.move.third_from
+
+
+## 첫 전장의 보통: 이 판의 몫을 다 보였나 (끝났거나 깨진 것만 센다).
+static func spent(p: FoePairs) -> bool:
+	return p.calm and p.done + p.broken >= p.data.calm_times
+
+
+## 박자 사이 (Step.TURN): beat 2 = 뒤에 치는 쪽이 내린 자리를 본다, 3 = 먼저 친 쪽이 다가선다.
+static func turn(p: FoePairs, beat: int) -> void:
+	p.step = FoePairs.Step.TURN
+	p.beat = beat
+	p.left = p.move.look_time
+
+
+static func tick(p: FoePairs, hero: Node2D) -> void:
+	FoePairMoves._hold(p)
+	if p.step == FoePairs.Step.THIRD:
+		if p.struck(p.herder):
+			p.restore_first()
+			p.finish()
+		elif p.herder.attack.state == EnemyAttack.State.READY:
+			p.delay()
+		return
+	var body := hero as Player
+	var ready: bool = p.left <= 0.0 and not (body and body.is_dashing()) and FoePairMoves.quiet(p)
+	if p.beat == 2:
+		if ready:
+			FoePairMoves._second(p, hero, hero.global_position)
+			tell_whole(p.waiter)
+		elif p.left <= -p.move.look_max:
+			p.delay()
+		return
+	var m := p.move
+	var off := p.herder.global_position - hero.global_position
+	FoePairMoves._to(p, p.herder, FoePairMoves._in_view(p, hero.global_position + off.normalized() * m.third_dist))
+	if ready and off.length() <= m.third.radius - m.third_reach and FoePairs._ready_for(p.herder) and FoePairMoves._seen(p, p.herder):
+		FoePairMoves.clear(p.herder)
+		if p.start_first(p.sized(m.third, p.herder), hero):
+			p.step = FoePairs.Step.THIRD
+			tell_whole(p.herder)
+		else:
+			p.finish()
+	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
+		p.finish()
+
+
+## 바닥 예고를 처음부터 끝까지 (어려움의 늦은 예고·지옥의 숨은 예고를 안 씀). 지금 예고 중일 때만.
+static func tell_whole(e: Enemy) -> void:
+	if FoePairs._alive(e) and e.attack.state == EnemyAttack.State.WINDUP:
+		e.attack.set_meta(TellShowData.RINGED, e.attack.data)
+
+
+## 지옥: 졸병이 영웅 옆 한쪽에 줄을 선다 (앞뒤 축과 나란히). 넓은 쪽은 비우고 거기 있던 졸병부터 줄로. 양쪽 다 좁거나 졸병이 적으면 없음.
+static func line_up(p: FoePairs, hero: Node2D) -> void:
+	var kept := p.open_side  # 예고 직전에 영웅 자리로 다시 세울 때도 비운 쪽은 그대로
+	release(p)
+	var m := p.move
+	if m == null or m.lane_from < 0 or level(p) < m.lane_from:
+		return
+	var at := hero.global_position
+	var side := p.axis.orthogonal()
+	var open := side if room(p, at, side) >= room(p, at, -side) else -side
+	if kept != Vector2.ZERO and room(p, at, kept) >= m.open_px:
+		open = kept
+	if room(p, at, open) < m.open_px:
+		return
+	var near: Array[Enemy] = []
+	for c in p.sp.get_children():
+		var e := c as Enemy
+		if e and grunt(p, e) and e.global_position.distance_to(at) <= m.lane_find:
+			near.append(e)
+	if near.size() < m.lane_min:
+		return
+	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return (a.global_position - at).dot(open) > (b.global_position - at).dot(open))
+	for i in mini(near.size(), m.lane_max):
+		var row := i / m.lane_row
+		var col := i % m.lane_row
+		var wide: int = mini(m.lane_row, mini(near.size(), m.lane_max) - row * m.lane_row)
+		var spot := at - open * (m.lane_dist + row * m.lane_gap) + p.axis * (col - (wide - 1) * 0.5) * m.lane_gap
+		near[i].set_meta(LANE, true)
+		near[i].set_meta(FoePairMoves.GOAL, [p.sp.bounded(spot), m.lane_speed, m.keep_px, false])
+	p.open_side = open
+
+
+## 줄에 설 수 있는 졸병인가: 짝·적장·대장이 아니고, 혼자 걷고, 예고 중이 아니다.
+static func grunt(p: FoePairs, e: Enemy) -> bool:
+	return e != p.herder and e != p.waiter and FoePairs._alive(e) and e.data and not e.data.is_elite and not e.data.is_boss and e.data.boss_feel == null \
+		and e.data.move_speed > 0.0 and e.formation == null and not SpawnEntry.rising(e) and not e.has_meta(EnemyDeathPose.META) \
+		and e.attack != null and e.attack.state != EnemyAttack.State.WINDUP and not e.is_charging()
+
+
+## at에서 dir 쪽으로 걸을 수 있는 거리 (px, open_px까지만 본다).
+static func room(p: FoePairs, at: Vector2, dir: Vector2) -> float:
+	var px := 0.0
+	while px < p.move.open_px:
+		var to := at + dir * (px + 20.0)
+		if p.sp.bounded(to).distance_to(to) > 2.0:
+			break
+		px += 20.0
+	return px
+
+
+## 줄을 푼다 (협공이 끝나거나 깨지거나 미뤄질 때).
+static func release(p: FoePairs) -> void:
+	p.open_side = Vector2.ZERO
+	if not is_instance_valid(p.sp):
+		return
+	for c in p.sp.get_children():
+		if c.has_meta(LANE):
+			c.remove_meta(LANE)
+			c.remove_meta(FoePairMoves.GOAL)
+
+
+## 깨졌다: who가 머뭇거린다. 지옥에서는 남은 둘 다, 더 오래 (깨는 보람도 난이도만큼).
+static func daze(p: FoePairs, who: Enemy) -> void:
+	var d := p.data
+	var lv := level(p) if FoePairs._alive(p.herder) else (maxi(who.difficulty_mode, 0) if FoePairs._alive(who) else 0)
+	var secs := d.hesitate if lv < d.daze_both_from else d.daze_long
+	p.dazed = [who]
+	if lv >= d.daze_both_from:
+		p.dazed = [p.herder, p.waiter]
+	for one in p.dazed:
+		if FoePairs._alive(one):
+			one.attack.hold(secs)
+			one.set_meta(BossPilsalAnswer.STAND, true)
+	p.daze_left = secs
+
+
+static func daze_tick(p: FoePairs, delta: float) -> void:
+	if p.dazed.is_empty():
+		return
+	p.daze_left -= delta
+	if p.daze_left <= 0.0:
+		for one in p.dazed:
+			if FoePairs._alive(one):
+				one.remove_meta(BossPilsalAnswer.STAND)
+		p.dazed = []

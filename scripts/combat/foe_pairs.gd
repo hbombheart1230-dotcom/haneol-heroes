@@ -7,8 +7,8 @@ extends Node
 ## 종류 (12-25): 앞뒤 가위·방패와 활·번갈아 돌진은 FoePairData.moves, 자리와 차례는 FoePairMoves — 두 적의 종류로 고르고 잇달아 같은 것을 안 한다.
 ## 생성기의 자식 노드 하나가 한 번에 한 짝만 돌린다. 보이기는 FoePairLook (시뮬에서는 안 그림). 수치는 FoePairData.
 
-## HERD = 먼저 치는 쪽의 예고, AMBUSH = 뒤에 치는 쪽의 예고. PLACE (자리로 뜀)·GAP (두 돌진 사이)은 FoePairMoves만.
-enum Step { REST, CALL, HERD, AMBUSH, PLACE, GAP }
+## HERD = 먼저 치는 쪽의 예고, AMBUSH = 뒤에 치는 쪽의 예고. PLACE (자리로 뜀)·GAP (두 돌진 사이)은 FoePairMoves만, TURN (내린 자리 보기·다가서기)·THIRD (지옥의 세 번째)은 FoePairLadder만.
+enum Step { REST, CALL, HERD, AMBUSH, PLACE, GAP, TURN, THIRD }
 
 const NODE_NAME := "FoePairs"
 const MINE := &"foe_pair_attack"  # 협공 공격의 사본 (피해를 그 적의 배율로)
@@ -21,7 +21,7 @@ var waiter: Enemy
 var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
-var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
+var calm := false  # 첫 전장의 보통 (FoePairData.calm): 한 판에 calm_times번, 가장 쉬운 것만
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
 var broken := 0  # 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다)
@@ -36,7 +36,9 @@ var _strikes := 0
 ## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
 var _called := false
 var _text_wave := -99  # 깨짐 글을 띄운 칸 (물결 차례)
-var _dazed: Enemy
+var dazed: Array = []  # 깨진 뒤 머뭇거리는 적 (FoePairLadder.daze)
+var beat := 0
+var open_side := Vector2.ZERO  # 지옥의 졸병 줄이 비워 둔 쪽 (없으면 0)
 var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)
 ## 이번 협공의 종류 (null = 몰고 기다렸다 치기) · 지난 차례 번호 · 시험·촬영용으로 하나만 (-1 = 모두) · 앞뒤 축 · 겨눈 자리나 방패가 선 자리.
 var move: FoePairMoveData
@@ -45,7 +47,7 @@ var pick_wave := -99  # 지난 외침의 물결 (새 물결의 첫 협공은 덜
 var only := -1
 var axis := Vector2.UP
 var spot := Vector2.ZERO
-var _daze_left := 0.0
+var daze_left := 0.0
 
 
 static func attach(spawner: EnemySpawner) -> FoePairs:
@@ -76,12 +78,7 @@ func _physics_process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if sp == null or not is_instance_valid(sp):
 		return
-	if _dazed:  # 깨진 뒤 머뭇거림이 끝나면 다시 걷는다
-		_daze_left -= delta
-		if _daze_left <= 0.0:
-			if _alive(_dazed):
-				_dazed.remove_meta(BossPilsalAnswer.STAND)
-			_dazed = null
+	FoePairLadder.daze_tick(self, delta)  # 깨진 뒤 머뭇거림이 끝나면 다시 걷는다
 	if not _both():
 		_lost()
 		_find()
@@ -99,7 +96,7 @@ func tick(delta: float) -> void:
 	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
 		FoePairHerd.hush(self)
 	if step == Step.REST:
-		if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+		if left <= 0.0 and not FoePairLadder.spent(self) and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
 				and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0 \
 				and FoePairHerd.clear_to_call(self, delta):  # 둘 다 화면 안일 때만 (외침이 보이게), 다른 적장의 예고가 끝난 뒤
 			_choose()
@@ -158,7 +155,7 @@ static func begin(m: Node) -> FoePairs:
 func open() -> bool:
 	if FoeHunt.on():
 		return data.in_hunt
-	return data.in_story and not side and not calm and not sim_off and sp.survival == null
+	return data.in_story and not side and not FoePairLadder.spent(self) and not sim_off and sp.survival == null
 
 
 ## 대장도 짝이 되나 (적장 사냥에서만).
@@ -217,8 +214,13 @@ func start_second(d: EnemyAttackData, hero: Node2D, at: Vector2 = Vector2.INF, p
 	return true
 
 
-func finish() -> void:
+func restore_second() -> void:
 	_restore(waiter, _was_wait)
+	_was_wait = null
+
+
+func finish() -> void:
+	restore_second()
 	done += 1
 	kinds[last] = int(kinds.get(last, 0)) + 1
 	rest(data.every)
@@ -299,6 +301,7 @@ func _lost() -> void:
 	var alone: Enemy = herder if _alive(herder) else waiter if _alive(waiter) else null
 	if alone:
 		_break(alone, true)
+	FoePairLadder.release(self)
 	herder = null
 	waiter = null
 	step = Step.REST
@@ -327,11 +330,7 @@ func _drop() -> void:
 ## 협공이 깨졌다 (짝 하나가 쓰러짐 — 글은 이때만, 메인 12-24 "글은 귀해야"): 예고를 거두고, 남은 쪽 who가 머뭇거린다.
 func _break(who: Enemy, apart: bool = false) -> void:
 	_drop()
-	if _alive(who):
-		who.attack.hold(data.hesitate)
-		who.set_meta(BossPilsalAnswer.STAND, true)
-		_dazed = who
-		_daze_left = data.hesitate
+	FoePairLadder.daze(self, who)
 	var wave := sp.waves.index if sp.waves else -1
 	if _called and wave != _text_wave:  # 글은 한 칸에 한 번만
 		_text_wave = wave
@@ -354,13 +353,14 @@ func _call(hero: Node2D) -> void:
 
 
 func rest(secs: float) -> void:
+	FoePairLadder.release(self)
 	step = Step.REST
 	left = secs
 	move = null
 	_was_herd = null
 	_was_wait = null
 	for one in [herder, waiter]:
-		if _alive(one) and one != _dazed:
+		if _alive(one) and not dazed.has(one):
 			FoePairMoves.clear(one)
 
 

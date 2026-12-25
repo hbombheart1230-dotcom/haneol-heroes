@@ -359,7 +359,7 @@ func _pairs_busy() -> bool:
 ## 협공이 e를 세워 두었나 (기다리는 짝, 깨진 뒤의 머뭇거림).
 func _pair_stands(e: Enemy) -> bool:
 	var p := FoePairs.of(sp)
-	return p != null and (p._dazed == e or (p.step != FoePairs.Step.REST and p.waiter == e))
+	return p != null and (p.dazed.has(e) or (p.step != FoePairs.Step.REST and p.waiter == e))
 
 
 func _restore() -> void:

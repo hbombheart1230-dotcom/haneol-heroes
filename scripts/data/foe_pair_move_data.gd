@@ -52,3 +52,28 @@ enum Kind { PINCER, SHIELD, RUSH }
 @export var gap: float = 0.8
 ## 말 탄 적 (id).
 @export var mounts: PackedStringArray = PackedStringArray()
+
+@export_group("난이도 사다리 (FoePairLadder, 사용자 12-25)")
+## 이 난이도 (1 어려움)부터 뒤에 치는 쪽이 영웅이 내린 자리로 겨눈다 · 이 난이도 (2 지옥)부터 세 번째 (third). -1 = 없음.
+@export var reaim_from: int = -1
+@export var third_from: int = 2
+## 치고 나서 다음 예고까지 내린 자리를 보는 초 · 그 뒤 내닫기·다른 예고를 더 기다리는 초.
+@export var look_time: float = 0.15
+@export var look_max: float = 1.0
+## 세 번째 (먼저 친 쪽, 첫 것과 다른 꼴): 영웅에게 다가서는 거리 (px) · 닿는 끝에서 이만큼 안이어야 침 (px) · 이 초 안에 못 다가서면 없이 끝.
+@export var third: EnemyAttackData
+@export var third_dist: float = 120.0
+@export var third_reach: float = 45.0
+@export var third_max: float = 0.9
+@export_subgroup("졸병 줄")
+## 이 난이도부터 (-1 = 없음) · 영웅에서 이 안의 졸병을 · 이만큼 있어야 · 많아야 이만큼 · 한 줄에 몇 · 영웅에서 줄까지 · 사이 · 걷는 빠르기.
+@export var lane_from: int = -1
+@export var lane_find: float = 360.0
+@export var lane_min: int = 3
+@export var lane_max: int = 10
+@export var lane_row: int = 5
+@export var lane_dist: float = 150.0
+@export var lane_gap: float = 52.0
+@export var lane_speed: float = 300.0
+## 비운 쪽으로 적어도 이만큼 (px) 걸을 수 있어야 줄을 세운다.
+@export var open_px: float = 260.0

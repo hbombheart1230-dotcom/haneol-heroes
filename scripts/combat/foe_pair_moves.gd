@@ -19,6 +19,12 @@ static func pick(p: FoePairs) -> Array:
 	var fresh := wave != p.pick_wave
 	p.pick_wave = wave
 	var best: Array = []
+	if p.calm and p.only < 0:  # 첫 전장의 보통: 가장 쉬운 것 (맞는 첫 종류, 없으면 몰이)
+		for k: int in p.data.calm_kinds:
+			var easy := _option(p, k)
+			if not easy.is_empty():
+				return easy
+		return [null, false, n]
 	for i in range(1, n + 2):
 		var k := (p.last + i) % (n + 1)
 		if p.only >= 0 and k != p.only:
@@ -106,6 +112,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			if p.left <= 0.0:
 				p.step = FoePairs.Step.PLACE
 				p.left = m.place_max
+				FoePairLadder.line_up(p, hero)
 		FoePairs.Step.PLACE:
 			_hold(p)
 			_place(p, hero)
@@ -119,7 +126,9 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			p.waiter.attack.hold(0.3)
 			if p.struck(p.herder):
 				p.restore_first()
-				if m.kind == FoePairMoveData.Kind.RUSH:
+				if FoePairLadder.reaims(p):
+					FoePairLadder.turn(p, 2)  # 어려움부터: 처음 줄이 아니라 내린 자리로
+				elif m.kind == FoePairMoveData.Kind.RUSH:
 					p.step = FoePairs.Step.GAP
 					p.left = m.gap
 				else:
@@ -135,9 +144,14 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 				_second(p, hero, Vector2.INF)
 			elif p.left <= -m.place_max:
 				p.delay()
+		FoePairs.Step.TURN, FoePairs.Step.THIRD:
+			FoePairLadder.tick(p, hero)
 		FoePairs.Step.AMBUSH:
 			p.herder.attack.hold(0.1)  # 막는 적·먼저 친 적은 이 예고가 끝날 때까지 새로 치지 않는다 (촬영에서 막는 적이 돌진해 겨눔이 제풀에 끊겼다)
-			if p.struck(p.waiter):
+			if p.struck(p.waiter) and FoePairLadder.has_third(p):
+				p.restore_second()
+				FoePairLadder.turn(p, 3)
+			elif p.struck(p.waiter):
 				p.finish()
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
@@ -254,6 +268,7 @@ static func _first(p: FoePairs, hero: Node2D) -> void:
 		_second(p, hero, Vector2.INF)
 		return
 	p.spot = hero.global_position
+	FoePairLadder.line_up(p, hero)
 	if p.move.kind == FoePairMoveData.Kind.RUSH:
 		p.axis = hero.global_position.direction_to(p.herder.global_position)
 	if not p.start_first(p.sized(p.move.first, p.herder), hero):
