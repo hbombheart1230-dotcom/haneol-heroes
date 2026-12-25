@@ -282,9 +282,7 @@ func _physics_process(delta: float) -> void:
 			_bite_area(t)
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)
-			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
-			if bite_vfx:
-				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
+			CritterBiteFx.play(self, t)
 		_cd = bite_gap(t)
 	if perch > 0.0:
 		var near := to.length() <= touch_radius + 40.0
@@ -370,7 +368,7 @@ func _draw() -> void:
 		pts.append(_sit)
 		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
 	CritterOrbit.ribbon(self, _seat, arc, a)
-	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
+	if blot and not little and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)
 		draw_texture_rect(blot, Rect2(-Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false, Color(0.08, 0.07, 0.06, 0.6 * (1.0 - bk)))

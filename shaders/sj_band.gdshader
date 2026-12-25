@@ -60,9 +60,9 @@ void fragment() {
 	float rim = 1.0 - sm(1.5 + 0.35 * k, 1.85 + 0.35 * k, u);
 	float glow = (1.0 - sm(1.2, EXT, u)) * (0.08 + 0.5 * k);
 	vec3 c = mix(gold.rgb * 0.88, gold.rgb, k);
-	c = mix(c, deep.rgb, sm(0.0, 0.5, gone));
+	c = mix(c, deep.rgb, 0.3 * sm(0.0, 0.5, gone));  // 마를 때 어두워지지 않고 제 빛깔로 옅어진다 (끝의 갈색 덩어리 31)
 	c = mix(c, hot.rgb, k * (1.0 - sm(0.15, 0.7, u)));
-	c = mix(ink.rgb, c, core * (1.0 - 0.8 * sm(0.25, 0.6, gone)));
+	c = mix(ink.rgb, c, mix(core, 1.0, sm(0.15, 0.5, gone)));  // 먹 가장자리도 마르며 사라진다 (속까지 먹빛이 되지 않게)
 	float show = mix(strength, 1.0, k);
 	float a = rim * 0.94 * show * drawn;
 	COLOR = vec4(c * a + paper.rgb * glow * drawn * (1.0 - a), a);

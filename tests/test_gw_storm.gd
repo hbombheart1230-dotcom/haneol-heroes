@@ -77,6 +77,14 @@ func test_big_pillar_takes_strands_and_width_from_data() -> void:
 
 
 ## 칸보다 많이 놓으면 가장 오래된 칸을 다시 쓴다.
+## 한 기둥: 첫 기둥만 오래 서고, 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다 (12-26: 첫 기둥이 0.1초라 29보다 약했다).
+func test_first_pillar_stands_and_the_rest_flash() -> void:
+	var l := _skill()
+	assert_float(l.pillar_stay(false)).is_between(0.25, 0.35)
+	assert_float(l.pillar_stay(true)).is_less(l.pillar_gap)
+	assert_float(l.pillar_stay(true)).is_less_equal(0.1)
+
+
 func test_slots_wrap() -> void:
 	var s := _storm()
 	var cap := s._bolts.multimesh.instance_count
