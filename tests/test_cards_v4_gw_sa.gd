@@ -153,7 +153,8 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 	for hero: HeroData in [GW, SA]:
 		for s: SynergyDef in hero.upgrade_pool.synergies:
 			for id in s.needs:
-				assert_float(_card(hero, id).weight).override_failure_message("%s → %s" % [s.id, id]).is_greater(0.0)
+				var u := _card(hero, id)
+				assert_bool(u.weight > 0.0 or u.pair.size() == 2).override_failure_message("%s → %s" % [s.id, id]).is_true()  # 32 짝패는 가중치 0, 완성하면 손에 뜬다 (PairCards)
 
 
 # --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)
