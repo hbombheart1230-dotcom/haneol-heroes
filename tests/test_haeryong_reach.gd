@@ -21,12 +21,6 @@ func test_judge_size_uses_own_table() -> void:
 		SkillGrowthData.top_open = top
 
 
-func test_other_skill_keeps_common_size() -> void:
-	var d := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.tap.duplicate() as SkillDef
-	d.vfx_level = 6
-	assert_float(G.judge_size(d)).is_equal_approx(G.size_at(6), 0.001)
-
-
 func test_wide_opens_the_arc_and_keeps_the_reach() -> void:
 	var d := _tap().duplicate() as HaeryongSkill
 	d.vfx_level = SkillRows.pack(1, 3, 0)

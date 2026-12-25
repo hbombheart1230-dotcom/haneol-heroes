@@ -165,7 +165,7 @@ func path_run(a: Vector2, b: Vector2, width: float = 110.0) -> void:
 ## 넓은 길에 더 달리는 옆 줄 자리 (순수, 시험): 판정 폭 140부터, 가운데에서 px.
 static func run_lanes(width: float) -> PackedFloat32Array:
 	var off := (width - 110.0) * 0.36
-	return PackedFloat32Array([-off, off]) if width >= 140.0 else PackedFloat32Array()
+	return PackedFloat32Array([-off, off]) if width >= 120.0 else PackedFloat32Array()
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.

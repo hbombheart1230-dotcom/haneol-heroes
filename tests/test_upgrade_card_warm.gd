@@ -71,8 +71,7 @@ func _check(idx: Dictionary, b: RunBuild, pool: UpgradePool, pick: Array[Upgrade
 		for it in UpgradeCardLayout.rows(c, u, r):
 			if it["role"] == UpgradeCardLayout.Role.LEVEL:
 				continue
-			var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
-			m += _missing(idx, it["font"], it["text"], it["px"], 6 if big else 5)
+			m += _missing(idx, it["font"], it["text"], it["px"], 6)
 		if m != "":
 			bad.append("%s %s major=%s %s gain=%d: %s" % [id, u.id, major, state, gain, m])
 	return bad
