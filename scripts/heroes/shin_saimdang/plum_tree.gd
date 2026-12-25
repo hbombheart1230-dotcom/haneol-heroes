@@ -51,7 +51,7 @@ func _ready() -> void:
 	if m:
 		m.set_shader_parameter("root", Vector3(ROOT.x, ROOT.y, FAR))
 		m.set_shader_parameter("bloom_to", sk.tree_bloom[mini(cards, sk.tree_bloom.size()) - 1])
-		m.set_shader_parameter("paint", 0.45)  # 가지 먼저, 꽃 나중
+		m.set_shader_parameter("paint", 0.3)  # 가지 먼저, 꽃 나중
 	_shade()
 
 
@@ -106,7 +106,7 @@ func _strike(en: Enemy) -> void:
 func _shade() -> void:
 	if art == null:
 		return
-	StrokeReveal.update(art, _t, life(), sk.tree_draw)
+	StrokeReveal.update(art, _t + sk.tree_draw * 0.25, life(), sk.tree_draw)
 	var calm := clampf((_t - sk.wind_at - sk.wind_secs) / 0.4, 0.0, 1.0)
 	art.modulate = Color(sk.tree_tint, lerpf(sk.tree_tint.a, sk.tree_rest, calm))
 
