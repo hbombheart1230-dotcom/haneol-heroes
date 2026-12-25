@@ -37,6 +37,6 @@ func test_inner_row_grows_only_with_three_wide_cards() -> void:
 
 
 func test_fourth_wide_card_hits_again_sooner() -> void:
-	assert_float(GlyphWideBand.gap_k(SkillRows.level_for(3, 0))).is_equal(1.0)
-	assert_float(GlyphWideBand.gap_k(SkillRows.level_for(4, 0))).is_less(1.0)
+	assert_float(GlyphWideBand.gap_k(SkillRows.pack(1, 3, 0))).is_equal(1.0)
+	assert_float(GlyphWideBand.gap_k(SkillRows.pack(1, 4, 0))).is_less(1.0)
 	assert_float(GlyphWideBand.gap_k(0)).is_equal(1.0)
