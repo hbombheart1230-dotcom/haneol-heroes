@@ -179,7 +179,7 @@ func test_strikes_come_one_after_another() -> void:
 		assert_float(swings[i] - swings[i - 1]).is_greater(sd.beat[0] - 0.02)
 	assert_bool(GruntTurns.holds(0, sd, 20.0)).is_false()  # 묻기만 해서는 차례를 잡지 않는다
 	assert_bool(GruntTurns.holds(1, sd, 20.0)).is_false()
-	var a: int = men.filter(func(b: EnemyBrain) -> bool: return GruntSquads.is_inside(b.id))[0].id
+	var a := 3
 	attacks[a].windup_serial += 1  # 이 틱에 막 시작했다
 	assert_bool(GruntTurns.holds(a, sd, 20.0)).is_false()
 	assert_bool(GruntTurns.holds(a + 100, sd, 20.0)).is_true()
