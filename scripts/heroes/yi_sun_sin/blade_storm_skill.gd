@@ -143,9 +143,13 @@ func aim(ctx: SkillContext) -> Vector2:
 	var from := ctx.player.global_position
 	var best: Node2D = null
 	for en in ctx.enemies_in_radius(from, radius):
-		if en is Enemy and (en as Enemy).health != null and (best == null or (en as Enemy).health.max > (best as Enemy).health.max):
+		if en is Enemy and (en as Enemy).health != null and (best == null or _rank(en as Enemy) > _rank(best as Enemy)):
 			best = en
 	return (best.global_position - from).normalized() if best != null and best.global_position.distance_squared_to(from) > 1.0 else dir
+
+
+static func _rank(e: Enemy) -> float:
+	return float(e.health.max) + (1.0e12 if e.data != null and e.data.is_boss else 0.0)
 
 
 ## 곧게 뻗는 한 줄(외줄기)인가: 칼줄을 가로 대신 줄을 따라 긋는다 (보이는 획 = 맞는 줄).
