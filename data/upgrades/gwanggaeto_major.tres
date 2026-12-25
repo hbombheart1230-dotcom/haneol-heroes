@@ -127,7 +127,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"rift_len"
 op = 0
-value = 340.0
+value = 430.0
 
 [sub_resource type="Resource" id="Up_earth_split"]
 script = ExtResource("2_up")
