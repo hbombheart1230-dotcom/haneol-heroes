@@ -21,6 +21,8 @@ const ARMS := {
 	"noally": {"HH_BOT_ALLY": "none"},
 	"pull60": {"HH_PULL_FLOOR": "0.60"},  # 당겨진 뒤 타의 바닥 (재기 가지 전용)
 	"pull50": {"HH_PULL_FLOOR": "0.50"},
+	"waki60": {"HH_PULL_FLOOR": "0.60", "HH_PULL_ONLY": "부채바람 세 자락"},  # 와키자카의 세 자락만
+	"waki50": {"HH_PULL_FLOOR": "0.50", "HH_PULL_ONLY": "부채바람 세 자락"},
 	"spear60": {"HH_SPEAR_TELL": "0.60"},  # 사키노 3단 찌르기 2·3타 (재기 가지 전용)
 	"spear50": {"HH_SPEAR_TELL": "0.50"},
 	"storm": {"HH_BOT_STORM": "1"},  # 물결 정예에게 칼바람 (BotEliteStorm)

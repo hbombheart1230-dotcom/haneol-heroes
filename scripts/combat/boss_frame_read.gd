@@ -11,6 +11,12 @@ extends RefCounted
 ## 재기 가지 전용 (합치지 않음, 12-26): 당김의 바닥 (초, HH_PULL_FLOOR, 0 = 끔). 적힌 예고보다 길게는 안 한다.
 const PULLED := &"probe_pulled"  # 공격 meta: [예고 번호, 당기기 전 예고]
 static var PULL_FLOOR: float = float(OS.get_environment("HH_PULL_FLOOR"))
+static var PULL_ONLY: String = OS.get_environment("HH_PULL_ONLY")  # 이 이름의 기술에만 (비우면 모두)
+
+
+## 순수: 이 기술에 올릴 바닥 (0 = 그대로).
+static func floor_for(move: String, only: String, floor_s: float) -> float:
+	return floor_s if only == "" or move == only else 0.0
 
 
 ## 순수: 올린 바닥.
@@ -30,7 +36,7 @@ static func aim(e: Enemy) -> void:
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
-	lo = raised(lo, a._timer, PULL_FLOOR)
+	lo = raised(lo, a._timer, floor_for(a.data.move_name, PULL_ONLY, PULL_FLOOR))
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
 		w = land_windup(invuln_left(p), f, lo)  # 몫 피해 수는 착지 맞춤에서도 chain_min_tell 바닥 (12-16 메인 승인: 3연 베기 2타 0.18초)

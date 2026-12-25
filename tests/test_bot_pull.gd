@@ -14,6 +14,12 @@ func test_floor_never_passes_the_written_tell() -> void:
 	assert_float(BossFrameRead.raised(0.45, 0.9, 0.0)).is_equal_approx(0.45, 0.001)  # 끔
 
 
+func test_one_move_only() -> void:
+	assert_float(BossFrameRead.floor_for("가", "가", 0.6)).is_equal(0.6)
+	assert_float(BossFrameRead.floor_for("나", "가", 0.6)).is_equal(0.0)
+	assert_float(BossFrameRead.floor_for("나", "", 0.6)).is_equal(0.6)
+
+
 func test_hit_lands_on_the_right_blow() -> void:
 	BotPull.reset()
 	var e: Enemy = auto_free(Enemy.new())
