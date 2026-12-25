@@ -167,6 +167,7 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		c.roam = i > 0 or not CritterSwat.is_boss_tier(from)  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		if CritterSwat.is_boss_tier(from):  # 대장급에게서 갈라진 나비는 곧 털려 한 입뿐: 그 한 입은 줄이지 않는다 (줄이면 1이라 0으로 깎여 안 먹던 것, 30)
 			c.boss_scale = 1.0
 			c.bite_scale = 1.0

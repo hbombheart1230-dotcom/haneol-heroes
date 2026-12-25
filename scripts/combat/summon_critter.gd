@@ -25,8 +25,8 @@ var art: Texture2D
 var art_size: float = 64.0
 
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
-## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target).
-var one: bool = false
+var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
+var roam: bool = false  ## 켜면 센 적에 몰리지 않고 남는 옆 적을 문다 (화접도에서 갈라진 나비)
 ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
 var target: Enemy
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
@@ -184,7 +184,7 @@ func pick_target() -> Enemy:
 				best = en
 	var pick := best if best else any
 	var rule := CritterPile.rule(owner_node)
-	if rule != null and rule.focus:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
+	if rule != null and rule.focus and not roam:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
 		var top := 0
 		var focus_pick: Enemy = null
 		for en in ctx.enemies_in_radius(global_position, seek_radius):
