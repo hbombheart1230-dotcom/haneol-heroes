@@ -4,7 +4,7 @@ extends SceneTree
 ## 카드 id: 변형(sign_storm major_whirl major_tide major_trail major_triple major_lance major_radial major_follow) 또는 짝패(pair_wave pair_dragon).
 ## 줄: times.txt ("<ms> ms draws N"), 프레임 f_000.png…
 
-const CROP := 560
+const CROP := 720
 const SECS := 5.0
 const CROP_PX := 720
 
@@ -64,7 +64,7 @@ func _run() -> void:
 	if tc:
 		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	var st: StageTheme = load("res://data/stages/%s.tres" % stage)
-	var soldier: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	var soldier: EnemyData = load("res://data/enemies/waegun_soldier.tres")
 	var shade: EnemyData = load("res://data/enemies/myeong_shadow.tres")
 	for i in 240:
 		await process_frame
@@ -89,7 +89,7 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
-		var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
+		var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -170)) * (img.get_width() / root.get_visible_rect().size.x)  # 앞쪽(위)을 가운데로: 분신이 달려가는 쪽
 		var side := int(CROP * vk)
 		var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y) - side / 2, 0, img.get_height() - side))
 		shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
