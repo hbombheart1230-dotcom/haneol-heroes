@@ -144,7 +144,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	if Feedback.instance:  # 흔들린 화면 중심을 적 자리가 쓴다 (game_autopilot과 같게)
 		Feedback.instance._rng.seed = sd + 31
 		Feedback.instance._shake_rng.seed = sd + 37
-	var log := {"crowd": 0, "boss": 0, "n": 0}
+	var log := {"crowd": 0, "boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
 	var turn := randf() * TAU
 	var foes := int(_env("HH_LOSS_FOES", "14"))
 	var body: Array[Enemy] = []
@@ -165,7 +165,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var side := "boss" if is_boss else "crowd"
 		e.health.damaged.connect(func(_e: Node, _k: int, a: int, _i: int, _m: float, _p: int) -> void:
 			log["n"] += 1
-			log[side] += a)
+			log[side] += a
+			if is_boss and a >= 100:
+				log["big"].append("%.2f" % (log["f"] / 60.0)))
 	await _frame(20)
 	for s in caster._cd:
 		caster._cd[s] = 0.0
@@ -176,10 +178,13 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var slow_top := 0
 	var slow_sum := 0
 	for f in roundi(SECS * 60.0):
+		log["f"] = f
 		for i in plan.size():
 			if f / 60.0 >= next[i]:
 				next[i] += float(EVERY[plan[i]])
 				casts += 1
+				if plan[i] == &"counter" and is_instance_valid(boss):
+					log["pile"].append("%.1f" % CritterPile.strength(CritterPile.on_body(self, player, boss), player))
 				if plan[i] == &"dash":
 					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60).normalized() * player.hero.dash_distance)
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
@@ -190,4 +195,4 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
-	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0]
+	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"])]
