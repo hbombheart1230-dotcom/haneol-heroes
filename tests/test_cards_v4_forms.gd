@@ -169,6 +169,21 @@ func test_butterflies_spill_to_the_next_foe() -> void:
 	assert_int(enemies.filter(func(e: Enemy) -> bool: return int(e.get_meta(&"n")) > 0).size()).is_greater_equal(4)  # 패 없이는 둘만 물린다
 
 
+## 대장은 벌레를 0.25초 만에 털어 낸다: 화접도는 대장에게는 첫 입에 갈라지고, 갈라진 나비의 한 입은 줄지 않는다 (30).
+func test_butterflies_spill_from_a_boss_at_the_first_bite() -> void:
+	var got := []
+	for cards: Dictionary in [{}, {&"major_butterflies": 1}]:
+		enemies.clear()
+		var rb := _build(SA, cards)
+		var boss := _foe(Vector2(130, 0), BOSS)
+		await _use(rb, &"tap", 0.7)
+		got.append(int(boss.get_meta(&"raw")))
+		for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+			n.free()
+		boss.free()
+	assert_int(got[1]).override_failure_message("대장 첫 0.7초 %s" % [got]).is_greater(got[0] + 5)
+
+
 ## 정복자의 땅 (GwQuakeGround): 진짜로 쳐서, 맞는 끝까지의 땅 하나가 쿵마다 넓어진다. 되찍기는 남은 땅이 다시 울리거나 같은 자리에 새로 갈라진다. 다 살면 사라진다.
 func test_conqueror_ground_reaches_the_hit_edge_and_leaves() -> void:
 	for cards: Dictionary in [{}, {&"conq_power": 1}, {&"major_restamp": 1}, {&"conq_wide": 3}]:

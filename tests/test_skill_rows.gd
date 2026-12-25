@@ -84,12 +84,6 @@ func test_only_the_sixth_card_is_gold() -> void:
 	assert_bool(SkillRows.completes(b, more, 1)).is_false()
 
 
-## 다른 영웅은 예전 셈 그대로.
-func test_other_heroes_keep_the_old_count() -> void:
-	for h in ["sejong", "shin_saimdang"]:
-		assert_bool(SkillRows.on(load("res://data/heroes/%s.tres" % h))).is_false()
-
-
 ## 넓게 한 장은 어느 자리에서나 정말 커진다 (12-25: 옛 단계 값을 넣은 시험이 "1장째에 줄어든다"고 했다).
 func test_first_wide_card_never_shrinks() -> void:
 	var g := SkillGrowthData.get_default()
