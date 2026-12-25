@@ -33,6 +33,7 @@ static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, p_foe: Enem
 	fx.z_index = 5  # 적 예고 테와 그 밑 채움보다 아래
 	p_ctx.add_to_world(fx, p_foe.global_position)
 	fx._light = StarThread.light(fx, fx._draw_light)
+	fx._light.show_behind_parent = true  # 바늘이 앞에
 	fx._aim()
 	return fx
 
@@ -112,7 +113,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## 떨어지는 순간부터 바늘이 지나온 길이 하얗게 번쩍하고, 바늘을 삼키며 걷힌다 (그림이 몸 위에 서 있지 않게).
+## 떨어지는 바늘 뒤로 금빛 붓 자취가 끌리고 곧 걷힌다.
 func _draw_light(c: Node2D) -> void:
 	var from := d.stab_rise + d.stab_hold
 	if _t < from:
@@ -123,5 +124,5 @@ func _draw_light(c: Node2D) -> void:
 	var out := StarThread.new()
 	var high := Vector2(0, top.y - d.stab_px * 0.8)
 	var foot := Vector2(tip.x, tip.y)
-	out.line(PackedVector2Array([foot, foot.lerp(high, 0.5), high]), d.stab_light_px * (1.0 - 0.75 * gone), Color(StarThread.WHITE, 1.0 - gone * gone))
+	out.line(PackedVector2Array([foot, foot.lerp(high, 0.5), high]), d.stab_light_px * (1.0 - 0.75 * gone), Color(StarThread.HALO, 1.0 - gone))
 	out.flush(c, StarThread.LINE)

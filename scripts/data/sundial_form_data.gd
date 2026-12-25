@@ -39,8 +39,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_lift: float = 25.0
 @export var stab_land: float = 200.0
 @export var stab_shake: float = 0.5
-## 떨어지는 바늘 뒤로 끌리는 흰 붓빛의 굵기 (px).
-@export var stab_light_px: float = 90.0
+## 떨어지는 바늘 뒤로 끌리는 금빛 붓 자취의 굵기 (px). 성좌진의 흰 붓빛과 갈리게 가늘고 금빛으로, 바늘 뒤에.
+@export var stab_light_px: float = 46.0
 @export var stab_stop: float = 0.05  ## 꽂히는 순간의 짧은 멎음 (초)
 ## 꽂히는 순간 둘레 졸병이 멎는 반경 (px)과 시간 (초). 대장·중장은 멎지 않는다.
 @export var stop_reach: float = 340.0
