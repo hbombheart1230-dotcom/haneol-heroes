@@ -3,17 +3,15 @@ extends Node2D
 ## 정음진 쓸어버리기 '흩날리는 글자' (32): 큰 글자 여덟이 바람에 날리듯 휘며 바깥으로 쓸려 나가고, 저마다 긴 붓 꼬리를 끈다.
 ## 지나가는 끝에 닿은 적은 한 번씩 맞고 졸병은 바깥으로 밀린다. 몸 아래 층, 그리기 둘 (꼬리 한 그물, 글자 한 묶음).
 
-const SHADER := preload("res://shaders/sj_brush.gdshader")
 const LETTERS := "ㄱㄴㅁㅅㅈㅎㅍㄹ"
 const FLY := 0.7
 const DRY := 0.25
 const SWIRL := 1.15    ## 나가며 도는 각
-const PX := 92.0       ## 글자 크기
-const TRAIL := 24.0    ## 꼬리 반 굵기
+const PX := 100.0       ## 글자 크기
+const TRAIL := 34.0    ## 꼬리 반 굵기
 const STEPS := 26
 
 var ctx: SkillContext
-var look: SjLetterData
 var near := 60.0
 var reach := 350.0
 var damage := 0
@@ -23,13 +21,12 @@ var _t := 0.0
 var _turn := 0.0
 var _done := {}
 var _mat: ShaderMaterial
-var _band: SjBand
+var _ink: ShaderMaterial
 
 
-static func spawn(p_ctx: SkillContext, p_look: SjLetterData, at: Vector2, p_reach: float, p_damage: int) -> GaleLettersFx:
+static func spawn(p_ctx: SkillContext, at: Vector2, p_reach: float, p_damage: int) -> GaleLettersFx:
 	var fx := GaleLettersFx.new()
 	fx.ctx = p_ctx
-	fx.look = p_look
 	fx.reach = p_reach
 	fx.damage = p_damage
 	p_ctx.add_to_world(fx, at)
@@ -56,32 +53,32 @@ func _ready() -> void:
 		for j in STEPS + 1:
 			w.append(at_path(i, float(j) / STEPS, _turn, near, reach))
 		ways.append(w)
-	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
-	for p: Array in [["kind", 1], ["thick", TRAIL], ["fly", FLY], ["seed", VfxRng.f() * 50.0]]:
-		_mat.set_shader_parameter(p[0], p[1])
+	_mat = SjBrushMesh.material({"kind": 1, "thick": TRAIL, "fly": FLY})
+	_ink = SjBrushMesh.material({"kind": 2, "size": PX, "thick": PX * 0.17})
+	_add(SjBrushMesh.ribbons(ways), _mat)
+	_add(SjBrushMesh.letters(LETTERS), _ink)
+
+
+func _add(mesh: ArrayMesh, mat: ShaderMaterial) -> void:
 	var m := MeshInstance2D.new()
-	m.mesh = SjBrushMesh.ribbons(ways, 100.0)
-	m.material = _mat
+	m.mesh = mesh
+	m.material = mat
 	add_child(m)
-	if look:
-		_band = SjBand.make(self, look, LETTERS, PX, 0.0, 0.08, 1.0)
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
 	var h := head(_t)
 	_mat.set_shader_parameter("age", _t)
-	_mat.set_shader_parameter("heat", 0.5 * (1.0 - h))
-	_mat.set_shader_parameter("gone", clampf((_t - FLY + 0.1) / DRY, 0.0, 1.0))
-	if _band:
-		var pts := PackedVector2Array()
-		var rot := PackedFloat32Array()
-		for i in LETTERS.length():
-			pts.append(at_path(i, h, _turn, near, reach))
-			rot.append(0.5 * sin(_t * 9.0 + i * 1.7) * (1.0 - h * 0.5))  # 바람에 뒤척인다
-		_band.show_at(pts, rot, _t + 0.1, _t, 9.0)
-		(_band.material as ShaderMaterial).set_shader_parameter("dry", clampf((_t - FLY) / DRY, 0.0, 1.0))
+	var gone := clampf((_t - FLY + 0.1) / DRY, 0.0, 1.0)
+	for m: ShaderMaterial in [_mat, _ink]:
+		m.set_shader_parameter("heat", 0.5 * (1.0 - h))
+		m.set_shader_parameter("gone", gone)
+	var at := PackedVector4Array()
+	for i in LETTERS.length():
+		var p := at_path(i, h, _turn, near, reach)
+		at.append(Vector4(p.x, p.y, 0.5 * sin(_t * 9.0 + i * 1.7) * (1.0 - h * 0.5), 0.0))  # 바람에 뒤척인다
+	_ink.set_shader_parameter("at", at)
 	_sweep(lerpf(near, reach, h) + PX * 0.4)
 	if _t >= FLY + DRY:
 		queue_free()

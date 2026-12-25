@@ -3,7 +3,6 @@ extends Node2D
 ## 정음진 몰아치기 '찍히는 글자' (32): 고리가 있던 둘레에서 흩어진 획이 가장 센 적에게 날아와 그 발밑에 큰 글자 하나로 한 번 찍힌다.
 ## 날아오는 획과 찍히는 0.1초만 몸 위, 그 뒤로는 바닥 층: ㅂ의 두 세로획이 몸 양옆에 선다. 그리기 하나. 피해는 찍히는 순간 그 적에게만 한 번.
 
-const SHADER := preload("res://shaders/sj_brush.gdshader")
 const COPIES := 2      ## 획마다 날아오는 조각 수 (닿으며 하나로 스민다)
 const FLY := 0.3
 const STEP := 0.05     ## 획 사이 늦춤 (획순대로)
@@ -11,6 +10,7 @@ const STAY := 0.5      ## 찍힌 채 머무는 시간
 const DRY := 0.35
 const PRESS := 0.12     ## 찍힌 뒤 이만큼은 몸 위에 있다가 바닥으로 스민다
 const TALL := 2.3     ## 글자 크기 = 적 키의 이 배
+const THICK := 0.15    ## 획 그림의 반 높이 (글자 크기의 몫; 먹이 닿는 폭은 그 6할쯤)
 const FEET := -0.42     ## 글자 가운데 = 발밑에서 적 키의 이만큼 위
 
 var ctx: SkillContext
@@ -45,8 +45,6 @@ func stamp_at() -> float:
 func _ready() -> void:
 	var n: int = JamoStrokes.STROKES[letter].size()
 	var px := _tall * TALL
-	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
 	var from := PackedVector4Array()
 	var mid := SjBrushMesh.mids(letter)
 	var mids := PackedVector2Array()
@@ -59,9 +57,7 @@ func _ready() -> void:
 	for i in range(from.size(), 12):
 		from.append(Vector4.ZERO)
 		mids.append(Vector2.ZERO)
-	for p: Array in [["kind", 0], ["size", px], ["thick", px * 0.078], ["fly", FLY], ["stamp_at", stamp_at()], ["strokes", n],
-			["from", from], ["mids", mids], ["seed", VfxRng.f() * 50.0]]:
-		_mat.set_shader_parameter(p[0], p[1])
+	_mat = SjBrushMesh.material({"kind": 0, "size": px, "thick": px * THICK, "fly": FLY, "stamp_at": stamp_at(), "strokes": n, "from": from, "mids": mids})
 	var m := MeshInstance2D.new()
 	m.mesh = SjBrushMesh.letter(letter, COPIES)
 	m.material = _mat

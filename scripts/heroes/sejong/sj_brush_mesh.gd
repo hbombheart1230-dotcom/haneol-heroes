@@ -5,13 +5,39 @@ extends RefCounted
 const FAR := AABB(Vector3(-900, -900, -1), Vector3(1800, 1800, 2))
 
 
-## 글자 ch의 획들을 copies겹으로. 칸 좌표 (−0.5~0.5).
+## 붓 획 그림 (이름 패의 붓과 같은 것): 결·마른 끝·가는 먹 테.
+const STROKE := preload("res://assets/vfx/enemy/element/iron_stroke.png")
+const SHADER := preload("res://shaders/sj_brush.gdshader")
+
+
+static func material(params: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter("stroke_tex", STROKE)
+	m.set_shader_parameter("seed", VfxRng.f() * 50.0)
+	for k: String in params:
+		m.set_shader_parameter(k, params[k])
+	return m
+
+
+## 글자 ch의 획들을 copies겹으로 (획마다 번호 하나). 칸 좌표 (−0.5~0.5).
 static func letter(ch: String, copies: int) -> ArrayMesh:
 	var ways: Array[PackedVector2Array] = []
 	for c in copies:
 		for s: Array in JamoStrokes.STROKES[ch]:
 			ways.append(SjLetterMesh.path(s))
-	return ribbons(ways, 1.0)
+	return ribbons(ways)
+
+
+## 글자 여럿 (글자마다 번호 하나).
+static func letters(chars: String) -> ArrayMesh:
+	var ways: Array[PackedVector2Array] = []
+	var ids := PackedInt32Array()
+	for i in chars.length():
+		for s: Array in JamoStrokes.STROKES[chars[i]]:
+			ways.append(SjLetterMesh.path(s))
+			ids.append(i)
+	return ribbons(ways, ids)
 
 
 ## 획마다 가운데 (칸).
@@ -23,14 +49,15 @@ static func mids(ch: String) -> PackedVector2Array:
 	return out
 
 
-## 길 여럿 → 띠 그물. unit = 길이 단위 (칸이면 1, px면 100).
-static func ribbons(ways: Array[PackedVector2Array], unit: float) -> ArrayMesh:
+## 길 여럿 → 띠 그물. ids = 길마다의 번호 (비면 차례대로).
+static func ribbons(ways: Array[PackedVector2Array], ids := PackedInt32Array()) -> ArrayMesh:
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
 	var tri := PackedInt32Array()
 	for k in ways.size():
 		var w := ways[k]
+		var id := ids[k] if k < ids.size() else k
 		var total := 0.0
 		for i in range(1, w.size()):
 			total += w[i].distance_to(w[i - 1])
@@ -39,12 +66,11 @@ static func ribbons(ways: Array[PackedVector2Array], unit: float) -> ArrayMesh:
 		for i in w.size():
 			if i > 0:
 				gone += w[i].distance_to(w[i - 1])
-			var t := gone / maxf(total, 0.001)
 			var side := (w[mini(i + 1, w.size() - 1)] - w[maxi(i - 1, 0)]).orthogonal().normalized()
 			for u: float in [-1.0, 1.0]:
 				v.append(w[i])
-				uv.append(Vector2(u + 4.0 * k, total / unit * (4.0 if unit == 1.0 else 1.0)))
-				col.append(Color(side.x * 0.5 + 0.5, side.y * 0.5 + 0.5, minf(press(t), 2.0) * 0.5, t))
+				uv.append(Vector2(u + 4.0 * id, 0.0))
+				col.append(Color(side.x * 0.5 + 0.5, side.y * 0.5 + 0.5, 0.0, gone / maxf(total, 0.001)))
 			if i > 0:
 				var a := base + i * 2
 				tri.append_array([a - 2, a - 1, a, a - 1, a + 1, a])
@@ -58,11 +84,6 @@ static func ribbons(ways: Array[PackedVector2Array], unit: float) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	m.custom_aabb = FAR
 	return m
-
-
-## 붓 눌림: 처음에 꾹 눌러 대고 가며 가늘어진다 (양 끝이 같이 굵으면 뼈다귀처럼 보인다).
-static func press(t: float) -> float:
-	return 1.4 - 0.55 * smoothstep(0.0, 0.3, t) - 0.25 * smoothstep(0.6, 1.0, t)
 
 
 ## 몸 아래 층에 놓는다 (SkillArtLayer.place와 같은 자리: 바닥 위, 적과 영웅 아래).

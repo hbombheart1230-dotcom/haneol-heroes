@@ -62,7 +62,7 @@ func _run() -> void:
 				print("[글] %s 고리 %d" % [mode, rings.size()])
 				var ring := rings[0] as OrbitGlyphs
 				if mode == "sweep":
-					ring.finale = func(at: Vector2) -> void: GaleLettersFx.spawn(ring.ctx, ring.band_look, at, 360.0, 24)
+					ring.finale = func(at: Vector2) -> void: GaleLettersFx.spawn(ring.ctx, at, 360.0, 24)
 				elif mode == "focus":
 					ring.finale = func(_at: Vector2) -> void: StampLetterFx.spawn(ring.ctx, boss, 230.0, 120)
 				ring.end_now()
