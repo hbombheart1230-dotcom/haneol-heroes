@@ -7,6 +7,25 @@ const STATES := {"0장": {}, "많이1": {&"quake_heavy": 1}, "많이3": {&"quake
 	"완성": {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1}}
 
 
+var _free := false
+
+
+## 앞 묶음이 남긴 난이도·끝 단계·곁 모드·그림 난수를 읽지 않게 제 것을 놓고 시작한다 (돌 수가 24 = 24로 실패했다, 12-25).
+func before_test() -> void:
+	super.before_test()
+	_free = CardFree.on
+	CardFree.on = false
+	SkillGrowthData.mode = 0
+	SkillGrowthData.top_open = false
+	VfxRng.seed_for_test(7)
+
+
+func after_test() -> void:
+	super.after_test()
+	CardFree.on = _free
+	VfxRng.reset()
+
+
 ## secs초 동안 연타. 반환: {casts: 시전 시각들, draws: 지진 그림 수, swings: 평타 수}.
 func _loop(cards: Dictionary, hand: bool, secs: float) -> Dictionary:
 	enemies.clear()
@@ -95,30 +114,45 @@ func test_completion_is_one_quake_that_spreads() -> void:
 
 
 ## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금 위에서 돌이 솟는다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
+## 완성의 돌은 난이도와 그림 난수가 무엇이든 많이보다 많다 (곁가지 수에 따라 같아지는 때가 있었다).
 func test_stones_tell_the_cards_apart() -> void:
-	var most := {}
-	for name: String in STATES:
-		enemies.clear()
-		var rb := _build(GW, STATES[name])
-		_foe(Vector2(90, 0))
-		ctx.fx = auto_free(FxLayer.new())
-		add_child(ctx.fx)
-		var d := rb.hero.kit.tap
-		ctx.skill = d
-		var run := d.cast(ctx, 1.0)
-		most[name] = 0
-		for i in 100:
-			await get_tree().physics_frame
-			if run and not run.finished:
-				run.tick(DT)
-			var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
-			most[name] = maxi(most[name], storm._rocks.live() if storm else 0)
-	print("[quake-once] 돌 %s" % [most])
-	assert_int(most["0장"]).is_equal(0)
-	assert_int(most["넓게3"]).is_equal(0)
-	assert_int(most["많이3"]).is_greater(most["많이1"])
-	assert_int(most["완성"]).is_greater(most["많이3"])
-	assert_int(most["완성"]).is_less(64)  # 자리(64)가 넘쳐 서로 덮지 않는다
+	for mode in [0, 2]:
+		SkillGrowthData.mode = mode
+		var full := SkillRows.full()
+		for seed in 4:
+			var most := {}
+			most["0장"] = await _stones({}, seed)
+			most["넓게"] = await _stones({&"quake_wide": full}, seed)
+			most["많이1"] = await _stones({&"quake_heavy": 1}, seed)
+			most["많이"] = await _stones({&"quake_heavy": full}, seed)
+			most["완성"] = await _stones({&"quake_heavy": full, &"quake_wide": full, &"major_aftershock": 1}, seed)
+			print("[quake-once] 난이도 %d 난수 %d 돌 %s" % [mode, seed, most])
+			assert_int(most["0장"]).is_equal(0)
+			assert_int(most["넓게"]).is_equal(0)
+			assert_int(most["많이"]).is_greater(most["많이1"])
+			assert_int(most["완성"]).is_greater(most["많이"])
+			assert_int(most["완성"]).is_less(64)  # 자리(64)가 넘쳐 서로 덮지 않는다
+
+
+## 이 패로 한 번 낸 뇌진격에서 한때 가장 많이 떠 있던 돌 수.
+func _stones(cards: Dictionary, seed: int) -> int:
+	enemies.clear()
+	var rb := _build(GW, cards)
+	_foe(Vector2(90, 0))
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var d := rb.hero.kit.tap
+	ctx.skill = d
+	VfxRng.seed_for_test(seed)
+	var run := d.cast(ctx, 1.0)
+	var most := 0
+	for i in 100:
+		await get_tree().physics_frame
+		if run and not run.finished:
+			run.tick(DT)
+		var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
+		most = maxi(most, storm._rocks.live() if storm else 0)
+	return most
 
 
 ## 우두머리는 기절 대신 무력화가 깎인다: 솟음도 예전 여진만큼 기절 몫을 깎는다 (몸은 안 묶인다).

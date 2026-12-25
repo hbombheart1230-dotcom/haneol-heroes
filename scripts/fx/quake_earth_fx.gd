@@ -93,14 +93,16 @@ func calm() -> void:
 	_heave_at = INF
 
 
-## 금마다 닿는 끝의 k배 거리에서 돌 하나씩.
-func throw_at(k: float, power: float) -> void:
+## 금마다 닿는 끝의 k배 거리에서 돌 하나씩. forks = 곁가지에서도 (완성의 솟음만: 곁가지는 제멋대로라 많이의 돌이 완성만큼 나오는 때가 있었다, 12-25).
+func throw_at(k: float, power: float, forks: bool = false) -> void:
 	if not throw_rock.is_valid():
 		return
 	for p in _paths:
+		if float(p["at"]) > 0.0 and not forks:
+			continue
 		var pts: PackedVector2Array = p["pts"]
 		for i in pts.size() - 1:
-			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k > 0.9 and pts[i + 1].length() > reach * 0.8):
+			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k >= 0.9 and pts[i + 1].length() > reach * 0.8):
 				throw_rock.call(global_position + _at(pts, clampf(inverse_lerp(pts[i].length(), pts[i + 1].length(), reach * k), 0.0, 1.0) + i), power)
 				break
 
@@ -113,7 +115,7 @@ func front() -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	while _thrown < HEAVE_ROCKS.size() and front() >= HEAVE_ROCKS[_thrown]:  # 솟는 앞이 지나는 자리마다 돌, 바깥일수록 크게
-		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]))
+		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]), true)
 		_thrown += 1
 	StrokeReveal.dry(self, _t - data.draw - _hold, data.dry)
 	if _t >= life():
