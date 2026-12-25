@@ -78,6 +78,8 @@ extends Resource
 @export var burst_thick: float = 34.0
 @export var burst_spread_deg: float = 120.0
 @export var burst_edges: PackedColorArray = PackedColorArray()
+## 3타·기술 명중에서 가운데 붓 불꽃을 안 그리는 모양 (줄기만). 순신: 뾰족한 푸른 조각도, 예전의 뜬 공도 없이 물결 줄기만 (12-26).
+@export var heavy_no_flame: PackedInt32Array = PackedInt32Array()
 @export var water_thick: float = 2.6
 
 @export_group("3타·큰 기술 줄기 색")

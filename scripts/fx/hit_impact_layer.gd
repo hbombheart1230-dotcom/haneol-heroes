@@ -213,7 +213,7 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r + 1.0), Color(data.ink_color, data.ring_ink_alpha * fade * core_a))  # 붓 고리: 먹 테 위에 영웅색 (마른 붓 끊김이 보이게 진하게, 12-03)
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, data.ring_color_alpha * fade * core_a))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
-	if ck < 1.0 and core_a > 0.0:
+	if ck < 1.0 and core_a > 0.0 and not (s >= 3 and style in data.heavy_no_flame):
 		var fa := (1.0 - ck) * m * core_a
 		_flame(p, d, core * lite_k, ck, Color(data.flame_colors[style] if style < data.flame_colors.size() else _color[i], fa),
 			Color(data.core_color.lerp(_color[i], data.core_tint), fa), _seed[i])
