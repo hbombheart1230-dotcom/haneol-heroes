@@ -255,7 +255,9 @@ func test_hard_escort_covers_the_gap() -> void:
 		_wind(b, r[2], 0.2)
 		assert_bool(BigHit.is_big(b.attack.data)).is_true()
 		BossEscort.tick(b, sp)
-		b.attack.state = EnemyAttack.State.RECOVER  # 막 떨어졌다: 아직 빈틈이 아니다
+		b.attack.state = EnemyAttack.State.RECOVER  # 이어질 타가 있는 회복은 빈틈이 아니다
+		b.attack.data = b.attack.data.duplicate()
+		b.attack.data.follow_up = EnemyAttackData.new()
 		BossEscort.tick(b, sp)
 		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 		b.attack.state = EnemyAttack.State.READY
@@ -263,12 +265,12 @@ func test_hard_escort_covers_the_gap() -> void:
 		BossEscort.tick(b, sp)
 		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 		b.attack._chained = false
-		now += 0.5
+		b.attack.data.follow_up = null
+		b.attack.state = EnemyAttack.State.RECOVER  # 끝 타의 회복
 		BossEscort.tick(b, sp)
 		assert_int(e.attack.state).override_failure_message("난이도 %d" % mode).is_equal(EnemyAttack.State.WINDUP if mode == 1 else EnemyAttack.State.READY)
 		if mode == 1:
 			e.attack.cancel()
-			now += 0.2
 			BossEscort.tick(b, sp)
 			assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 		for x: Enemy in [b, e]:
@@ -279,12 +281,11 @@ func test_hard_escort_covers_the_gap() -> void:
 ## 어려움부터의 부채 성질이 켜져 있어도 호위의 한 발은 한 줄이고, 예고한 때에 쏜다.
 func test_the_single_shot_is_one_line() -> void:
 	var r := _pair("gyeongbokgung_1433", 2, Vector2(150, 100))
-	var e: Enemy = r[1]
-	e.attack.fan_count = 3
-	e.attack.fan_deg = 15.0
-	e.attack.data = BossEscort.strike_of(e, r[2])
-	assert_int(SmartMoves.shot_dirs(e.attack).size()).is_equal(1)
-	assert_bool(BossFairGate.fire_held(e)).is_false()
+	var a := (r[1] as Enemy).attack
+	a.fan_count = 3
+	a.data = BossEscort.strike_of(r[1], r[2])
+	assert_int(SmartMoves.shot_dirs(a).size()).is_equal(1)
+	assert_bool(BossFairGate.fire_held(r[1])).is_false()
 
 
 ## 등장 뒤 쉼은 지우지 않는다.
@@ -352,7 +353,6 @@ func test_the_escort_does_not_wait_forever() -> void:
 func test_any_move_but_never_late_marks() -> void:
 	var a := EnemyAttack.new(EnemyAttackData.new())
 	a.data.move_name = "딴 기술"
-	a.data.damage = 10
 	var d := BossEscortData.new()
 	d.move = &"정한 기술"
 	assert_bool(BossEscort.fits(a, d)).is_false()

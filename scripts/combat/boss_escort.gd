@@ -66,7 +66,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	_yield_follow(a, d, s)
 	var winding := a.state == EnemyAttack.State.WINDUP
 	var broken := BossBreak.broken(boss)
-	var idle := a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())  # 평타를 끼우려는 참도 빈틈이 아니다
+	var idle := resting(a)
 	if winding and (BigHit.is_big(a.data) or named(a, d) or now >= float(s["cover_at"]) + d.any_after):  # 큰 공격이 오래 안 나왔으면 아무 공격 뒤나
 		s["big"] = true  # 사슬이 끝나 쉴 때까지 들고 있는다 (연속기 한가운데가 빈틈으로 보이지 않게)
 	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and idle and not broken):
@@ -102,6 +102,13 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 static func quiet(boss: Enemy) -> bool:
 	return BossFairGate.resting(boss) or BossDebuff.quiet(boss) or BossBigBeat.active(boss) or BossFrenzySkill.running(boss) or BossFrenzySkill.quiet(boss) \
 			or BossFrenzyRoar.roaring(boss) or boss.phase_invuln > 0.0
+
+
+## 순수: 대장이 쉬는 때인가 — 이어질 타가 없는 회복 중이거나, 다음 공격을 기다리는 중 (평타를 끼우려는 참은 아님).
+static func resting(a: EnemyAttack) -> bool:
+	if a.state == EnemyAttack.State.RECOVER:
+		return a.data.follow_up == null or a._skip_follow
+	return a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())
 
 
 ## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 연속기면 둘째 타부터 (첫 타만 보고 끊기지 않게).
