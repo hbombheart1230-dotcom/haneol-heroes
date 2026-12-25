@@ -76,14 +76,14 @@ func test_wind_and_petal_hop_do_not_pile_on_one_tick() -> void:
 		assert_int(total[1]).is_greater(int(total[0]))  # 꽃잎 바람이 정말 쳤다
 
 
-## 넓게를 쓰면 매화 그림은 하나 (터짐 그림과 꽃자리 그림 없음), 졸병은 바람에 한 번 더 맞고 대장은 안 맞는다. 다시 0장이면 예전 그림.
-func test_one_tree_replaces_the_old_pictures_and_spares_the_boss() -> void:
+## 넓게를 쓰면 매화 그림은 하나 (터짐 그림과 꽃자리 그림 없음), 졸병은 바람에 한 번 더 맞고 대장과 중장은 안 맞는다. 다시 0장이면 예전 그림.
+func test_one_tree_replaces_the_old_pictures_and_spares_the_commanders() -> void:
 	for cards: int in [1, 4, 0]:
 		enemies.clear()
 		var s := _build(SA).hero.kit.counter as PlumBlossomSkill
 		s.vfx_level = SkillRows.pack(cards, cards, 0)
 		var e := _foe(Vector2(0, 20))
-		var boss := _foe(Vector2(20, 0), BOSS)
+		var big := [_foe(Vector2(20, 0), BOSS), _foe(Vector2(-20, 0), MID)]
 		var tree := _cast(s)
 		var fields := get_children().filter(func(n: Node) -> bool: return n is DamageZone and not n.is_queued_for_deletion())
 		assert_bool((fields.back() as DamageZone).no_art).is_equal(cards > 0)
@@ -91,7 +91,7 @@ func test_one_tree_replaces_the_old_pictures_and_spares_the_boss() -> void:
 		assert_bool(tree != null).is_equal(cards > 0)
 		await _wait(100)
 		assert_int(e.get_meta(&"n")).is_equal(5 + mini(cards, 1))
-		assert_int(boss.get_meta(&"n")).is_equal(5)
+		assert_array(big.map(func(b: Enemy) -> int: return b.get_meta(&"n"))).is_equal([5, 5])
 		_clear_trees()
 
 
