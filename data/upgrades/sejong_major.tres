@@ -282,6 +282,19 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dive_0")])
 
+[sub_resource type="Resource" id="Up_pair_noon"]
+script = ExtResource("2_up")
+id = &"pair_noon"
+line = "그늘에 별이 떨어진다"
+title = "정오의 별"
+description = "해시계 바늘이 정오에 서면
+그늘에 든 가장 센 적에게 유성이 떨어진다"
+pair = Array[StringName]([&"counter", &"dash"])
+icon = ExtResource("icon_major_shower")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_pair_noon")])

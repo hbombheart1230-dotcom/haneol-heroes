@@ -1,0 +1,103 @@
+class_name SynergyNoonStar
+extends SynergyCall
+## 세종 짝패 '정오의 별' (32, 메인 12-26): 해시계(counter)를 쓰면 바늘이 '오' 눈금에 서는 순간, 판 안의 가장 센 적 하나에게 0장 크기의 유성(dash) 하나가 떨어진다 (NoonStarFx).
+## 판에 적이 없으면 안 떨어지고 (다음 바퀴의 정오에 다시 본다), 떨어진 뒤 lock초는 다시 안 부른다. 유성의 쉬는 시간과 따로 (캐스터를 거치지 않는다).
+## 해시계·유성 파일은 그대로 둔다: 해시계의 자리와 바퀴는 발동 직전 같은 셈으로 읽는다.
+
+const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
+
+@export_group("그림 (NoonStarFx)")
+## 빛이 바늘을 타고 '오'까지 가는 시간, 하늘로 솟는 시간, 유성이 떨어지는 시간 (초). 합 0.45 = 첫 바퀴가 다 도는 순간에 닿는다.
+@export var run_time: float = 0.1
+@export var rise_time: float = 0.17
+@export var fall_time: float = 0.18
+## 닿기 이만큼 전에 자리를 못박는다 (초), 꼬리가 끌리는 시간 (초).
+@export var lock_before: float = 0.1
+@export var trail_time: float = 0.13
+## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px), 빛줄기와 유성 꼬리의 굵기 (px).
+@export var sky: Vector2 = Vector2(190, -400)
+@export var light_px: float = 30.0
+@export var tail_px: float = 60.0
+
+
+func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
+	var star := call_def(ctx) as MeteorSkill
+	var dial := (ctx.skill if ctx else null) as SundialSkill
+	if star == null or dial == null or float(ctx.player.get_meta(_key(), -INF)) > SynergyMark.now():
+		return null
+	return NoonRun.new(self, ctx, dial, plain(star, call_mult))
+
+
+## 패 없는 유성 하나 (0장 크기·타수·그림), 피해 × mult.
+static func plain(s: MeteorSkill, mult: float) -> MeteorSkill:
+	var c := s.duplicate() as MeteorSkill
+	c.vfx_level = 0
+	c.radius = c.radius_base
+	c.beats = mini(c.beats, c.tremor_beats)
+	c.extra_stars = 0
+	c.orbit_stars = 0
+	c.rain_ratio = 0.0
+	c.dive_ratio = 0.0
+	return TapCombo.scaled_def(c, mult) as MeteorSkill
+
+
+## 판(center, r) 안의 가장 센 적. 화면 밖과 340 밖은 안 고른다.
+static func pick(ctx: SkillContext, center: Vector2, r: float) -> Enemy:
+	return StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(center, r), center))
+
+
+## 정오를 기다린다: 바퀴마다 '오'에 바늘이 서는 때 한 번씩 보고, 적이 있으면 그 하나만.
+class NoonRun extends SkillRun:
+	var eff: SynergyNoonStar
+	var star: MeteorSkill
+	var ctx := SkillContext.new()  # 해시계의 시전 상태와 나누지 않는다
+	var center: Vector2
+	var tip: Vector2  # '오' 글자 자리
+	var radius: float
+	var sweep: float
+	var turns: int
+	var fx: NoonStarFx
+	var _t := 0.0
+	var _turn := 0
+
+	func _init(p_eff: SynergyNoonStar, c: SkillContext, dial: SundialSkill, p_star: MeteorSkill) -> void:
+		eff = p_eff
+		star = p_star
+		ctx.player = c.player
+		ctx.world = c.world
+		ctx.fx = c.fx
+		ctx.projectile_scene = c.projectile_scene
+		ctx.enemy_source = c.enemy_source
+		ctx.hit_stop_enabled = c.hit_stop_enabled
+		ctx.skill = star
+		center = SkillAim.point(c, true) if SkillAim.enabled(c) else c.player.global_position
+		radius = dial.radius
+		turns = maxi(dial.sweeps, 1) + dial.more_sweeps
+		var v := dial.vfx_impact
+		sweep = v.piece_sweep if v else 0.9
+		var facing := c.player.facing.angle() if c.player.facing.length_squared() > 0.0001 else -PI * 0.5
+		tip = center + Vector2.from_angle(facing + (v.piece_dir if v else 1.0) * TAU * NOON / 12.0) * radius * dial.zodiac_reach
+		cancelled = true  # 해시계의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
+
+	func tick(delta: float) -> bool:
+		if finished:
+			return true
+		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			finished = true
+			return true
+		_t += delta
+		if _t < sweep * (_turn + float(NOON) / 12.0):
+			return false
+		_turn += 1
+		var foe := SynergyNoonStar.pick(ctx, center, radius)
+		if foe:
+			ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
+			if ctx.fx and eff.label != "":
+				ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
+			fx = NoonStarFx.spawn(ctx, star, eff, foe, center, tip)
+		finished = foe != null or _turn >= turns
+		return finished
+
+	func cancel() -> bool:
+		finished = true
+		return true

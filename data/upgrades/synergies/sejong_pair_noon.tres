@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_noon_star.gd" id="2_call"]
+
+; 짝패 정오의 별: 해시계 바늘이 정오에 서면 판 안의 가장 센 적에게 0장 크기의 유성 하나 (피해 50%, 3초에 한 번).
+[sub_resource type="Resource" id="Call_noon"]
+script = ExtResource("2_call")
+trigger_slot = &"counter"
+call_slot = &"dash"
+call_mult = 0.5
+lock = 3.0
+label = "정오의 별"
+color = Color(1, 0.84, 0.4, 1)
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"sj_pair_noon"
+line = "그늘에 별이 떨어진다"
+title = "정오의 별"
+description = "해시계 바늘이 정오에 서면
+그늘에 든 가장 센 적에게 유성이 떨어진다"
+needs = Array[StringName]([&"pair_noon"])
+partner_weight = 1.0
+effect = SubResource("Call_noon")

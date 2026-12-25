@@ -1537,3 +1537,15 @@ msgstr "Stars dive at one foe"
 #: data/upgrades/sejong_major.tres
 msgid "둘레를 돌던 별이 가장 센 적에게\n차례로 날아가 꽂힌다"
 msgstr "Circling stars break off one by one\nand dive into the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "정오의 별"
+msgstr "Noon Star"
+
+#: data/upgrades/sejong_major.tres
+msgid "그늘에 별이 떨어진다"
+msgstr "Stars fall in shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 바늘이 정오에 서면\n그늘에 든 가장 센 적에게 유성이 떨어진다"
+msgstr "When the sundial strikes noon,\na meteor falls on the strongest foe in its shade"
