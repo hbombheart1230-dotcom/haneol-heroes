@@ -204,7 +204,6 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	for c in pile:
 		per += float(c.damage) * c.bite_scale
 	var tap := ctx.player.hero.kit.tap as CritterSkill
-	var tap := ctx.player.hero.kit.tap as CritterSkill
 	per = per / pile.size() if not pile.is_empty() else tap.damage * tap.bite_scale  # 다 털리고 남은 힘만으로도
 	if tap.finished() and CritterSwat.is_boss_tier(en):
 		per *= tap.full_slam_k
