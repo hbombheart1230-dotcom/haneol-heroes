@@ -236,7 +236,7 @@ static func field_spot(turn: float, i: int, roll: float) -> Vector2:
 
 ## n번째로 칠 때 길과 나란한 줄 (반경 1 원 안): x = 반 길이, y = 옆으로 비킨 거리. 끝은 원 안 (시험).
 static func field_lane(n: int) -> Vector2:
-	var off: float = [0.0, 0.6, -0.6, 0.3, -0.3][n % 5]
+	var off: float = [0.0, 0.3, -0.3, 0.15, -0.15][n % 5]  # 이보다 멀면 길에서 떨어져 따로 노는 벼락으로 읽혔다 (메인 12-25)
 	return Vector2(sqrt(1.0 - off * off), off)
 
 

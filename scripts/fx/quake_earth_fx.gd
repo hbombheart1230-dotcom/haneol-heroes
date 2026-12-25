@@ -3,7 +3,7 @@ extends Node2D
 ## 뇌진격 '지진' 한 번 (EarthCrackData): 가운데 쾅 자국 + 사방 갈라짐이 draw초 동안 밖으로 그어지고 → 머묾 → 마름(ink_stroke).
 ## 노드 하나 = 그림 둘 (자국 한 장 + 갈라짐 띠들, 같은 그림이라 한 묶음) → 그리기 호출 2. 적 밑 바닥 층 (SkillArtLayer).
 
-const HEAVE_ROCKS := [0.3, 0.5, 0.7, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌
+const HEAVE_ROCKS := [0.3, 0.45, 0.6, 0.75, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌 (다섯 줄: 넷이면 지옥의 많이 네 장과 24 = 24로 같아졌다)
 
 var data: EarthCrackData
 var reach := 180.0
@@ -93,14 +93,16 @@ func calm() -> void:
 	_heave_at = INF
 
 
-## 금마다 닿는 끝의 k배 거리에서 돌 하나씩.
-func throw_at(k: float, power: float) -> void:
+## 금마다 닿는 끝의 k배 거리에서 돌 하나씩. forks = 곁가지에서도 (완성의 솟음만: 곁가지는 제멋대로라 많이의 돌이 완성만큼 나오는 때가 있었다, 12-25).
+func throw_at(k: float, power: float, forks: bool = false) -> void:
 	if not throw_rock.is_valid():
 		return
 	for p in _paths:
+		if float(p["at"]) > 0.0 and not forks:
+			continue
 		var pts: PackedVector2Array = p["pts"]
 		for i in pts.size() - 1:
-			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k > 0.9 and pts[i + 1].length() > reach * 0.8):
+			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k >= 0.9 and pts[i + 1].length() > reach * 0.8):
 				throw_rock.call(global_position + _at(pts, clampf(inverse_lerp(pts[i].length(), pts[i + 1].length(), reach * k), 0.0, 1.0) + i), power)
 				break
 
@@ -123,7 +125,7 @@ func front() -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	while _thrown < HEAVE_ROCKS.size() and front() >= HEAVE_ROCKS[_thrown]:  # 솟는 앞이 지나는 자리마다 돌, 바깥일수록 크게
-		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]))
+		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]), true)
 		_thrown += 1
 	StrokeReveal.dry(self, _t - data.draw - _hold, data.dry)
 	if _t >= life():
