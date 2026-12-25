@@ -141,11 +141,11 @@ static func _live(b: Ribbons, trunk: PackedVector2Array) -> void:
 		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(52.0, 76.0)))
 		var length := VfxRng.range_f(0.52, 0.66)
 		var limb := jag(trunk[at], trunk[at] + dir * length, 0.13, 4)
-		b.ribbon(limb, 0.55, 0.3, 0.0, 1.0, 0.0)
+		b.ribbon(limb, 0.85, 0.55, 0.0, 1.0, 0.0)
 		for k: float in [0.35, 0.65]:  # 가지에서 앞뒤로 갈라지는 잔가지
 			var j := int(limb.size() * k)
 			var twig := dir.rotated(way * deg_to_rad(VfxRng.range_f(-55.0, -30.0) if k < 0.5 else VfxRng.range_f(25.0, 50.0)))
-			b.ribbon(jag(limb[j], limb[j] + twig * length * 0.3, 0.16, 3), 0.3, 0.1, k, minf(k + 0.35, 1.0), 0.0)
+			b.ribbon(jag(limb[j], limb[j] + twig * length * 0.3, 0.16, 3), 0.42, 0.15, k, minf(k + 0.35, 1.0), 0.0)
 
 
 ## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 맞는 순간 끌려드는 곁줄기 + 땅에 부딪혀 옆으로 터지는 갈래.

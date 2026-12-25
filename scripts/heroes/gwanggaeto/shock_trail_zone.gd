@@ -16,9 +16,9 @@ func beats() -> int:
 	return maxi(ceili(duration / interval), 2)
 
 
-## n번째(1부터)에 길에서 닿는 거리.
+## n번째(1부터)에 길에서 닿는 거리: 처음에 성큼, 뒤로 갈수록 조금씩 (gw_bolt live_at과 같은 셈).
 func half_at(n: int) -> float:
-	return maxf(spread * float(n) / beats(), NEAR)
+	return maxf(spread * sqrt(float(n) / beats()), NEAR)
 
 
 ## n번째에 맞는 적 (시험).

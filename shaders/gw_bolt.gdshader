@@ -41,9 +41,9 @@ vec2 live_at(float t, float w) {
 	float beats = floor(w);
 	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
 	float q = max(t, 0.0) - n * pulse;
-	float on = q < 0.05 ? 1.0 : (q < 0.075 ? 0.45 : 0.24 + 0.7 * exp(-(q - 0.075) * 9.0));
+	float on = q < 0.05 ? 1.0 : (q < 0.075 ? 0.45 : 0.5 + 0.5 * exp(-(q - 0.075) * 9.0));
 	on *= clamp((beats * pulse + 0.2 - t) / 0.25, 0.0, 1.0);
-	return vec2(on, fract(w) * (n + sm(0.0, 0.09, q)) / beats);
+	return vec2(on, fract(w) * mix(sqrt(n / beats), sqrt((n + 1.0) / beats), sm(0.0, 0.09, q)));
 }
 
 float kind_of(float z) {
@@ -86,7 +86,7 @@ void vertex() {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
-		base = run_px * 0.8;
+		base = run_px;
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
