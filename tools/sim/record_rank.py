@@ -23,6 +23,9 @@ def num(v):
 
 
 def game(head, rows):
+    if int(head.get("rec", 1)) < 2:  # 옛 기록의 sfx 0 = 없음이거나 공통 예고음 → 모름 (record_compare.old_sound와 같은 규칙, 12-25)
+        for r in rows:
+            r["sfx"] = "" if r.get("sfx") == "0" else r.get("sfx", "")
     rows.sort(key=lambda r: num(r["t"]))
     last = max([int(r["wave"][1:]) for r in rows if re.fullmatch(r"w\d+", r["wave"])], default=0)
     now, later = 0, [0] * len(rows)
