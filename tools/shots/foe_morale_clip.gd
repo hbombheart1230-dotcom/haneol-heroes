@@ -49,6 +49,9 @@ func _run() -> void:
 			old_crowd.append(sp.spawn_at(soldier, home + Vector2(-210 - 30.0 * (i % 2), y)))
 			crowd.append(sp.spawn_at(soldier, home + Vector2(210 + 30.0 * (i % 2), y)))
 	player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅의 자동 공격이 버퍼를 치지 않게
+	if lead:
+		lead.health.max = 99999999  # 영웅의 자동 공격에 먼저 쓰러지지 않게 (쓰러지는 순간은 아래에서 kill)
+		lead.health.current = lead.health.max
 	var all: Array[Enemy] = crowd + old_crowd
 	for c in all:
 		c.speed_mult = 0.0  # 띠가 끝날 때까지 (중장이 쓰러질 때까지) 서 있게: 솟는 동작은 그대로 끝남
@@ -85,7 +88,11 @@ func _run() -> void:
 			for c in crowd:
 				if is_instance_valid(c) and c.speed_scale() > 1.0:
 					rush += 1
-			lines.append("%d ms rush %d beat %s" % [ms, rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false])
+			var dist := 0.0
+			for c in crowd:
+				if is_instance_valid(c):
+					dist += c.global_position.distance_to(player.global_position) / maxf(crowd.size(), 1)
+			lines.append("%d ms rush %d beat %s crowd_dist %.0f hero %s" % [ms, rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false, dist, player.global_position.distance_to(home)])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
