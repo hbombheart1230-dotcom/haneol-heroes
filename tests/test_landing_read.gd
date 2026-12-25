@@ -109,6 +109,17 @@ func test_other_commander_reads_the_landing() -> void:
 	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_false()
 
 
+## 빗나가면 다른 적장은 빈틈 동안 새 공격을 미룬다 (되받아칠 틈).
+func test_miss_keeps_others_off_the_opening() -> void:
+	_dodge(Vector2(-60, 160))
+	_run(2.0, func() -> bool: return reads.step == LandingRead.Step.TELL)
+	player.global_position += b.attack.aim_dir.orthogonal() * 80.0
+	_run(2.0, func() -> bool: return reads.step == LandingRead.Step.AFTER)
+	_run(0.9)
+	assert_float(a.attack.hold_left).is_greater(0.0)
+	assert_int(b.attack.state).is_equal(EnemyAttack.State.RECOVER)
+
+
 func test_stay_and_be_hit() -> void:
 	_dodge(Vector2(-60, 160))
 	_run(4.0, func() -> bool: return reads.step == LandingRead.Step.AFTER)

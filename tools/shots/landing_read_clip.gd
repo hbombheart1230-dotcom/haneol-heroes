@@ -5,7 +5,7 @@ extends SceneTree
 ## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/landing_read_clip.gd -- <출력 폴더> <hit|read>
 
 const FOES := ["myeong_inferno", "myeong_shadow", "my_vice_admiral"]
-const SPOTS := [Vector2(-10, -170), Vector2(240, 130), Vector2(-190, -210)]  # 둘째는 내닫는 쪽 옆 (둘러싸인 판)
+const SPOTS := [Vector2(-10, -170), Vector2(200, 170), Vector2(-190, -210)]  # 둘째는 내닫는 쪽 옆 (둘러싸인 판)
 
 
 func _initialize() -> void:

@@ -188,7 +188,7 @@ func reaches(e: Enemy, d: EnemyAttackData, at: Vector2) -> bool:
 		return false
 	var a := EnemyAttack.new(d)
 	_nail(a, e.global_position, at)
-	return a.contains(at)
+	return a.contains(at) and (not line or a.contains(at + a.aim_dir * data.reach_spare))  # 줄 끝에 발끝만 걸리는 자리는 안 노린다
 
 
 ## 반응하고 걸어 나가고도 남는 초 (못 나가면 아주 작은 수). 영웅은 at에 서 있다.
@@ -289,7 +289,7 @@ func _tell() -> void:
 		counts["hit"] += int(a.last_hit)
 		rest = data.every
 		step = Step.AFTER
-		left = data.hush_after
+		left = data.hush_after if a.last_hit else data.hush_missed
 	elif a.state != EnemyAttack.State.WINDUP:  # 끊겼다 (기절 등)
 		drop()
 

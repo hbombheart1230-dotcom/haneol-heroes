@@ -21,3 +21,8 @@ extends Resource
 @export var open_time: float = 1.3
 ## 치고 난 뒤 다른 적장이 새 공격을 미루는 초 (이어서 셋이 없게, 되받아칠 틈).
 @export var hush_after: float = 0.6
+## 빗나갔을 때는 이만큼 (빈틈의 대부분: 되받아치는 상이 다른 적장의 공격에 묻히지 않게).
+@export var hush_missed: float = 1.1
+@export_group("겨눔")
+## 줄 꼴은 영웅을 이만큼 (px) 더 지나 닿을 때만 노린다.
+@export var reach_spare: float = 30.0
