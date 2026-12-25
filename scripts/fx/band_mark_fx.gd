@@ -89,6 +89,9 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 		play(m, fx, pos, dir, length)
 	elif has_own(m, fx):
 		return false
+	elif piece_of(fx) and piece_of(fx).hit:
+		var way := dir.normalized()  # 늘 달린 쪽으로 (띠가 길이보다 넓어도 가로지르지 않는다)
+		BossHitFx.run(piece_of(fx).hit, pos - way * length * 0.5, pos + way * length * 0.5, m.band_width)
 	elif piece_of(fx) and piece_of(fx).road:
 		var l := road_line(pos, dir, length, m.band_width)
 		RoadFx.play(piece_of(fx).road, l["a"], l["a"] + (l["aim"] as Vector2) * float(l["len"]), l["w"])
