@@ -12,10 +12,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/kalbaram_final_b.png" id="11_final"]
+[ext_resource type="Resource" path="res://data/heroes/blade_storm/yi_crescent.tres" id="12_cres"]
 
+; 12-25 사용자 "검기 초승달 모양으로 하고 그려지는 속도를 높혀줘": 잔 칼·막타 모두 crescent (YiCrescentFx). 아래 streak_*·final_stroke_*·sweep_*는 crescent를 비웠을 때의 앞 모습.
 ; 12-21 사용자 '부채꼴로 한 번 훑기' (메인: 지금 '나' vs 훑기 판으로 고름): final_sweep — 같은 한 획 그림이 찌르기 0.08 → 부채 훑기 0.14 (판정 순간 = 가운데) → 꼬리부터 빠짐 0.25.
 [resource]
 script = ExtResource("1_look")
+crescent = ExtResource("12_cres")
 streak_tex = ExtResource("6_wave")
 streak_w = 20.0
 streaks_per_cut = 2

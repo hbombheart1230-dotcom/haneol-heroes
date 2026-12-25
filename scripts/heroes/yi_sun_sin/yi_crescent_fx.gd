@@ -1,0 +1,82 @@
+class_name YiCrescentFx
+extends RefCounted
+## 순신 칼바람의 초승달 검기 (12-25): 칼 한 번 = 휜 칼날 한 획. 한 끝에서 다른 끝으로 확 그어져 판정 순간에 다 그어지고, 꼬리부터 마른다.
+## 불룩한 쪽 = 겨눈 쪽. 긋는 것은 벤 자국 부품(BladeCutFx) 그대로, 여기는 자리·기울기·길이만 정한다. 그림만 (판정·시각은 BladeStormSkill).
+
+static var _fit: Dictionary = {}
+
+
+## 잔 칼 k번째 (hit_in초 뒤 판정, gap = 다음 칼까지 초). 반환: 그 획의 자리 (시험).
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false) -> Array:
+	var l := s.look.crescent
+	var p := place(s, center, dir, k, side)
+	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
+		_aged(BladeCutFx.play(parent, dried(l.cut, clampf(gap * l.dry_gaps, l.dry.x, l.dry.y)), p[0], p[1], p[2], p[3]), age))
+	return p
+
+
+## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
+static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
+	var l := s.look.crescent
+	var turn: float = 0.0 if side else deg_to_rad(l.spread_deg) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
+	var a := dir.rotated(turn)
+	var out := a.rotated(deg_to_rad(l.lean_deg) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
+	var length := s.radius * (l.side_len_k if side else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var tip := center + a * s.radius * (1.0 if side else l.reach_k[k % l.reach_k.size()])
+	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞
+	var along := out.orthogonal() * length * 0.5 * (1.0 if k % 2 == 0 else -1.0)  # 오가는 칼
+	return [mid - along, mid + along, bend, out]
+
+
+## 막타: 가장 큰 초승달 한 획이 맞는 끝을 따라 부채를 훑는다 (판정 순간 = 다 그어진 때).
+static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float, size := 1.0, side := 1.0) -> void:
+	var l := s.look.crescent
+	_at(ctx, l.last.draw, hit_in, func(parent: Node, age: float) -> void:
+		_aged(BladeCutFx.cone(parent, l.last, center, dir, s.radius * size, last_deg(s), side), age))
+
+
+## 막타가 훑는 각 (도).
+static func last_deg(s: BladeStormSkill) -> float:
+	return minf(s.cone_deg * s.look.crescent.last_arc_k, s.look.crescent.last_max_deg)
+
+
+## 완성의 막타: 작은 획이 반대쪽에서 먼저 스치고, 큰 획 하나.
+static func grand_last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
+	var l := s.look.crescent
+	last(ctx, s, center, dir, hit_in - l.pre_lead, l.pre_k, -1.0)
+	last(ctx, s, center, dir, hit_in)
+
+
+## 마르는 초만 바꾼 자료 (0.01초마다 하나만 만들어 다시 쓴다).
+static func dried(d: BladeCutData, sec: float) -> BladeCutData:
+	var key := "%d:%d" % [d.get_instance_id(), roundi(sec * 100.0)]
+	if not _fit.has(key):
+		var c := d.duplicate() as BladeCutData
+		c.dry = roundf(sec * 100.0) / 100.0
+		_fit[key] = c
+	return _fit[key]
+
+
+static func _seq(k: int, step: float) -> float:
+	return fposmod(k * step + 0.3, 1.0)
+
+
+## 판정 hit_in초 전, 긋는 초만큼 앞서 띄운다. 이미 늦었으면 (첫 칼) 반쯤 그어진 채로 바로.
+static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> void:
+	if ctx == null or ctx.fx == null:
+		return
+	var fx := ctx.fx
+	var wait := hit_in - draw
+	if wait <= 0.0:
+		fn.call(fx, minf(-wait, draw * 0.5))
+	elif is_instance_valid(ctx.player):
+		TickDelay.after(ctx.player, wait, func() -> void:
+			if is_instance_valid(fx) and not ctx.stopped:
+				fn.call(fx, 0.0))
+
+
+static func _aged(fx: BladeCutFx, age: float) -> void:
+	if fx and age > 0.0:
+		fx._t = age
+		fx._step()

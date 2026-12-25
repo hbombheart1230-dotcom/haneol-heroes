@@ -84,11 +84,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		for k in n - 1:
-			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
+			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
 		if side_cuts > 0:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
-				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k])
+				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
 	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
@@ -248,7 +248,8 @@ func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int,
 func _side_look() -> BladeStormSkill:
 	var d := duplicate() as BladeStormSkill
 	d.cone_deg = side_deg
-	d.radius *= side_out
+	if look == null or look.crescent == null:  # 초승달은 맞는 끝에 그대로 놓인다
+		d.radius *= side_out
 	if look:
 		d.look = look.duplicate() as BladeStormLook
 		d.look.streak_w *= side_look_k

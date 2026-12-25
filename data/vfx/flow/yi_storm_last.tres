@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 순신 칼바람 막타 (12-25): 같은 말투의 가장 큰 초승달이 부채를 한 번 훑는다. 안쪽에서 시작해 맞는 끝으로 감긴다.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/yi_storm_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.1
+hold = 0.04
+dry = 0.26
+start_k = 0.12
+spiral = 0.25
+depth = 0.5
+edge_px = 6.0
+cover = 0.6
+inner_fade = 0.5
+leaves = 0

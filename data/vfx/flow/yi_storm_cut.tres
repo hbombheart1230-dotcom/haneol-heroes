@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 순신 칼바람 잔 칼 (12-25): 많이 휜 초승달 한 획. 0.055초에 그어지고 짧게 마른다 (마르는 초는 칼 간격에 맞춰 YiCrescentFx가 줄인다). 튀는 조각 없음.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/yi_storm_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.055
+hold = 0.01
+dry = 0.12
+start_k = 0.25
+bow = 0.8
+depth = 0.62
+edge_px = 3.0
+cover = 0.75
+inner_fade = 0.2
+leaves = 0
