@@ -9,6 +9,7 @@ const ARMS := {
 	"again": {},  # base와 같은 설정: 같은 씨앗이면 같은 판인지 보는 갈래
 	"focus": {"HH_BOT_FOCUS": "1"},
 	"focus56": {"HH_BOT_FOCUS": "1", "HH_BOT_FOCUS_MAX": "0.56"},
+	"each": {"HH_BOT_FOCUS": "1", "HH_BOT_FOCUS_ONE": "0"},
 	"crowd": {"HH_BOT_TARGET": "crowd"},
 	"strong": {"HH_BOT_TARGET": "strong"},
 }
@@ -78,7 +79,7 @@ func _done(x: Array) -> void:
 		for t: String in TAGS:
 			if l.begins_with(t):
 				print("%s %s%s" % [t, x[1], l.trim_prefix(t)])
-				games += 1 if t == "[vs-game]" and l.contains(" seed ") else 0
+				games += 1 if t == "[vs-game]" and l.contains(": WIN ") or t == "[vs-game]" and l.contains(": LOSE ") else 0
 		if l.contains("SCRIPT ERROR") or l.contains("Parse Error"):
 			errs += 1
 			print("[pair-err] %s seed %d: %s" % [x[1], x[2], l])

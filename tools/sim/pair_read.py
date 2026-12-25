@@ -35,12 +35,11 @@ def boot(v):
 
 
 def same_until(a, b):
-    """두 판의 기록이 처음 갈라지는 때 (초), 끝까지 같으면 None."""
-    for x, y in zip(a, b):
+    """두 판의 기록이 처음 갈라지는 줄 번호, 끝까지 같으면 None."""
+    for i, (x, y) in enumerate(zip(a, b)):
         if x != y:
-            t = [float(z.split(",")[0]) for z in (x, y) if re.match(r"[\d.]+,", z)]
-            return min(t) if t else 0.0
-    return None if len(a) == len(b) else 0.0
+            return i
+    return None if len(a) == len(b) else min(len(a), len(b))
 
 
 def main():
@@ -53,7 +52,7 @@ def main():
         s = lambda f: sum(f(r) for r in ok)
         t = s(lambda r: r["total"])
         print("%s: %d판, 이김 %d, 맞음 %d (분마다 %.2f), 피해 분마다 %.1f" % (arm, len(ok), s(lambda r: r["win"]), s(lambda r: r["hits"]), s(lambda r: r["hits"]) / t * 60, s(lambda r: r["taken"]) / t * 60))
-        print("  맞을 예고 %d, 겹쳐 뜸 %d, 한 판단 %d, 밀림 %d, 밀린 시간 %.1f초" % tuple(s(lambda r, k=k: r["focus"][k]) for k in ("threat", "over", "one", "queued", "wait_s")))
+        print("  맞을 예고 %d, 겹쳐 뜸 %d, 앞 판단이 안 끝남 %d, 한 판단 %d, 밀림 %d, 밀린 시간 %.1f초" % tuple(s(lambda r, k=k: r["focus"][k]) for k in ("threat", "over", "open", "one", "queued", "wait_s")))
         print("  알아채기 전 맞음 [모두, 겹쳐 뜸, 한 판단, 밀린 것, 안 밀렸으면 알아챘을 것]:", [s(lambda r, i=i: late(r, i)) for i in range(5)], "피해", [s(lambda r, i=i: r["focus"]["late_dmg"][i]) for i in range(5)])
     for arm in g:
         if arm == base:
@@ -67,9 +66,9 @@ def main():
             print("  %s: %s, 늘어난 짝 %d · 준 짝 %d" % (name, boot(v), sum(x > 0 for x in v), sum(x < 0 for x in v)))
         early, same = [], 0
         for k, (a, b) in zip(ks, p):
-            t, first = same_until(a.get("rec", []), b.get("rec", [])), b["focus"]["first_s"]
+            t, first = same_until(a.get("rec", []), b.get("rec", [])), b["focus"]["first_n"]
             same += t is None
-            if t is not None and (first < 0 or t < first - 0.5):
+            if t is not None and (first < 0 or t < first):
                 early.append((k, t, first))
         print("  끝까지 같은 판 %d, 첫 밀림보다 먼저 갈라진 판 %s" % (same, early))
 

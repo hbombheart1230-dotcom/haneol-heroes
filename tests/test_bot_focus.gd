@@ -12,6 +12,7 @@ var _top: float
 func before_test() -> void:
 	_on = BotFocus.ON
 	_top = BotFocus.TOP
+	BotFocus.ONE = true
 	BotFocus.ON = true
 	BotFocus.reset()
 	BotFocus._k = 0.3
@@ -66,6 +67,9 @@ func test_one_dash_out_of_both_is_one_decision() -> void:
 	assert_float(_meet(_circle(Vector2(10, 0), 150.0), 1.05)).is_equal(0.0)
 	assert_int(int(BotFocus.c["one"])).is_equal(1)
 	assert_int(int(BotFocus.c["queued"])).is_equal(0)
+	BotFocus.ONE = false
+	assert_float(_meet(_circle(Vector2(20, 0), 150.0), 1.05)).is_equal_approx(0.25, 0.001)
+	BotFocus.ONE = true
 
 
 func test_missed_or_harmless_does_not_queue() -> void:
