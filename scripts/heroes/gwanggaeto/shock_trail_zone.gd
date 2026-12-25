@@ -4,7 +4,7 @@ extends DamageZone
 ## 가까운 적에게 뻗어 닿고, 닿은 적만 맞는다 (화면 안만, 갈수록 많이). 마지막은 줄기가 굵게 터져 길 위의 적도 맞고 끝난다.
 ## 그림은 GwStorm.path_live (줄기) · path_limb (가지) — 가지 하나 = 맞는 적 하나.
 
-const ROOT := 110.0  ## 가지는 적의 바로 옆이 아니라 길을 따라 이만큼(px) 떨어진 줄기에서 뻗는다 (길 위의 적에게도 가지가 보이게)
+const ROOT := 110.0  ## (길 위의 적, 멀수록 1/4까지 준다) 가지는 적의 바로 옆이 아니라 길을 따라 이만큼(px) 떨어진 줄기에서 뻗는다 (길 위의 적에게도 가지가 보이게)
 const TRUNK := 34.0  ## 마지막에 굵게 터지는 줄기의 반 폭 (px)
 const OVER := 2      ## 한 번에 떼 위로 지나가는 가지 수 (환한 0.1초만)
 
@@ -92,7 +92,7 @@ func _draw_limbs(foes: Array[Enemy], last: bool) -> void:
 	for i in foes.size():
 		var foot := foes[i].global_position
 		var k := clampf((foot - a).dot(b - a) / (long * long), 0.0, 1.0)
-		var back := ROOT / long * (1.0 if i % 2 == 0 else -1.0)
+		var back := ROOT * clampf(1.0 - _off(foes[i]) / 130.0, 0.25, 1.0) / long * (1.0 if i % 2 == 0 else -1.0)
 		if k + back < 0.0 or k + back > 1.0:
 			back = -back
 		storm.path_limb(clampf(k + back, 0.0, 1.0), foot + (Vector2(0, -34) if i < OVER else Vector2.ZERO), i < OVER, last)
