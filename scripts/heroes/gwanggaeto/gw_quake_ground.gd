@@ -24,6 +24,7 @@ var _born := Vector3(-1, -1, -1)  # 박자마다 처음 울린 뒤
 var _clods := 3
 var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음수
 var _heave_time := 0.0
+var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
 ## 이 자리의 땅에 쿵 하나 (아직 남아 있으면 그 땅이 다시 울린다: 거듭 쿵·되찍기가 같은 금). fx가 없으면 아무 일도 안 한다.
@@ -68,7 +69,7 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 func heave(time: float) -> void:
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
-	(material as ShaderMaterial).set_shader_parameter("hold", HOLD + maxf(_stay(), 0.0))
+	_stay = maxf(_heave_at + _heave_time - 0.3, 0.0)
 	_show()
 
 
@@ -76,11 +77,6 @@ func heave(time: float) -> void:
 func calm() -> void:
 	_heave_at = -1.0
 	_show()
-
-
-## 솟는 동안 더 버티는 시간.
-func _stay() -> float:
-	return _heave_at + _heave_time - 0.3 if _heave_at >= 0.0 else 0.0
 
 
 ## 솟는 앞이 나간 데까지 (맞는 끝 = 1, 아직이면 음수).
@@ -110,6 +106,8 @@ func _dress(stage: int) -> void:
 
 
 func beat(k: float) -> void:
+	_heave_at = -1.0  # 같은 자리에 새로 내리찍으면 앞의 솟음은 끝
+	_stay = 0.0
 	_from = front
 	_to = maxf(front, lerpf(0.55, 1.0, clampf(k, 0.0, 1.0)))
 	_open = maxf(_open, lerpf(0.4, 1.0, clampf(k, 0.0, 1.0)))
@@ -129,7 +127,7 @@ func _process(delta: float) -> void:
 			_ages[i] += delta
 		if _born[i] >= 0.0:
 			_born[i] += delta
-	if _since >= LIFE + maxf(_stay(), 0.0):  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
+	if _since >= LIFE + _stay:  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
 		queue_free()
 		return
 	_show()
@@ -144,6 +142,7 @@ func _show() -> void:
 	m.set_shader_parameter("born", _born)
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
+	m.set_shader_parameter("hold", HOLD + _stay)
 
 
 func _draw() -> void:

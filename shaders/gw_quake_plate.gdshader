@@ -51,7 +51,7 @@ float swell(float at) {
 		return 0.0;
 	}
 	float d = (at - wave * 1.15) / 0.17;
-	return exp(-d * d) + (d < 0.0 ? 0.3 * min(-d, 1.0) : 0.0);
+	return exp(-d * d) * min(wave / 0.14, 1.0) + (d < 0.0 ? 0.3 * min(-d, 1.0) : 0.0);
 }
 
 void vertex() {

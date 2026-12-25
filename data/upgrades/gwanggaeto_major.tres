@@ -180,7 +180,7 @@ auto = true
 word = "깨진 땅이 솟는다"
 line = "깨진 땅이 끝까지 솟는다"
 form_of = &"counter"
-title = "정복자의 일격 · 되찍기"
+title = "정복자의 일격 · 솟는 땅"
 description = "깨진 땅이 바깥으로
 이어 솟는다 (피해 70%)"
 icon = ExtResource("icon_major_restamp")

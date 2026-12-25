@@ -58,15 +58,13 @@ func test_one_stamp_and_one_ground_for_each_strike() -> void:
 			assert_float(far).is_less(0.0)
 
 
-## 이어 솟음: 가까운 적부터 저마다 한 번, 더해지는 피해는 예전 되찍기와 같고, 다시 띄우거나 기절시키지 않는다. 우두머리 무력화 몫은 남는다.
+## 이어 솟음: 가까운 적부터 저마다 한 번, 더해지는 피해는 예전 되찍기와 같고, 다시 띄우거나 기절시키지 않는다.
 func test_heave_spreads_outward_once() -> void:
 	SkillGrowthData.mode = 0
 	var rb := _build(GW, MODES["완성"])
 	var c := rb.hero.kit.counter as ConquerorSkill
 	var near := _foe(Vector2(70, 0))
 	var far := _foe(Vector2(-c.radius * 0.9, 0))
-	var b := _foe(Vector2(0, 100), UnframedBoss.of(MID))
-	b.phase_invuln = 0.0
 	_layer()
 	ctx.skill = c
 	var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
@@ -84,9 +82,7 @@ func test_heave_spreads_outward_once() -> void:
 		assert_int(int(e.get_meta(&"n"))).is_equal(1)
 		assert_bool(e.is_stunned()).is_false()
 		assert_bool(e.launch.active()).is_false()
-	for e: Enemy in [near, far]:
 		assert_int(int(e.get_meta(&"raw"))).is_equal(roundi(c.damage * c.restamp_ratio))
-	assert_float(BossBreak.ratio(b)).is_less(1.0)
 
 
 ## 구역을 넘으면 솟다가 그만둔다.
@@ -104,6 +100,50 @@ func test_cancel_stops_the_heave() -> void:
 	assert_object(run.ground).is_not_null()
 	assert_bool(run.cancel()).is_true()
 	assert_float(run.ground.wave()).is_less(0.0)
+	assert_float(run.ground._stay).is_greater(0.0)  # 금은 한 번에 사라지지 않고 버티던 만큼 버티다 걷힌다
 	for i in 60:
 		run.tick(DT)
 	assert_int(int(far.get_meta(&"n"))).is_equal(0)
+
+
+## 우두머리는 기절 대신 무력화가 깎인다 (피해 몫 말고도). 솟음에 죽은 우두머리는 무력화되지 않는다.
+func test_heave_chips_a_living_boss_only() -> void:
+	SkillGrowthData.mode = 0
+	var rb := _build(GW, MODES["완성"])
+	var left := []
+	for row: Array in [[0.0, 9999999], [1.2, 9999999], [1.2, 1]]:
+		enemies.clear()
+		var b := _foe(Vector2(80, 0), UnframedBoss.of(MID))
+		b.phase_invuln = 0.0
+		b.health.current = row[1]
+		var c := rb.hero.kit.counter.duplicate() as ConquerorSkill
+		c.stun_time = row[0]
+		ctx.skill = c
+		if row[1] == 1:
+			b.poise.gauge = b.poise.gauge_max - 0.001
+			c.damage = 2
+		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
+		for i in 90:
+			run.tick(DT)
+		if row[1] == 1:
+			assert_bool(b.health.is_dead()).is_true()
+			assert_bool(BossBreak.broken(b)).is_false()
+		else:
+			assert_bool(b.is_stunned()).is_false()
+			left.append(BossBreak.ratio(b))
+	assert_float(left[1]).override_failure_message("남은 게이지 %s" % [left]).is_less(left[0])
+
+
+## 땅이 남아 있는 자리에 새로 내리찍으면 앞의 솟음은 끝나고 처음부터.
+func test_new_strike_on_the_same_ground_ends_the_old_heave() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 1.0, 2)
+	g._process(0.2)
+	g.heave(0.5)
+	g._process(0.2)
+	assert_float(g.wave()).is_between(0.3, 0.5)
+	assert_object(GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)).is_same(g)
+	g._process(0.3)
+	assert_float(g.wave()).is_less(0.0)
+	assert_float(g._stay).is_equal(0.0)
