@@ -87,7 +87,7 @@ func light(t: float) -> Vector2:
 	var k := clampf((t - _go) / eff.rise_time, 0.0, 1.0)
 	var a := rim(_go)
 	var top := sky()
-	return a.bezier_interpolate(a + _leave() * reach * 0.8, center + _leave() * reach * 1.15 + (top - center) * 0.4, top, k)
+	return a.bezier_interpolate(a + _leave() * reach * 0.6, center + _leave() * reach * 0.95, top, k)
 
 
 func fall(t: float) -> Vector2:
@@ -98,10 +98,10 @@ func fall(t: float) -> Vector2:
 func _draw() -> void:
 	var tails := StarTail.new()
 	var gone := clampf((_t - _out) / eff.trail_time, 0.0, 1.0)
-	if _t < drop_at() + eff.trail_time and gone < 1.0:
+	if _t < drop_at() + eff.trail_time and gone < 1.0 and not landed:
 		_add(tails, light, 0.0, eff.light_px, minf(_t / 0.1, 1.0) * (1.0 - gone), true)
-	if _t > drop_at():
-		_add(tails, fall, drop_at(), eff.tail_px, clampf(1.0 - (_t - land_at()) / eff.trail_time, 0.0, 1.0), false)
+	if _t > drop_at() and not landed:  # 닿은 뒤에는 터짐만: 남은 꼬리는 막대로 보였다
+		_add(tails, fall, drop_at(), eff.tail_px, 1.0, false)
 	tails.flush(self)
 	if _t >= drop_at() and not landed:
 		var grow := minf((_t - drop_at()) / 0.05, 1.0)

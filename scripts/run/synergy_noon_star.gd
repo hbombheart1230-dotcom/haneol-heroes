@@ -14,7 +14,7 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var lock_before: float = 0.1
 @export var trail_time: float = 0.09
 ## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px, 좌우는 빛이 올라온 쪽), 빛줄기와 유성 꼬리의 굵기 (px).
-@export var sky: Vector2 = Vector2(250, -300)
+@export var sky: Vector2 = Vector2(150, -300)
 @export var light_px: float = 22.0
 @export var tail_px: float = 44.0
 
