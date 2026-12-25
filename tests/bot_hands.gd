@@ -109,6 +109,8 @@ static func _load() -> Dictionary:
 		OVER.append("ans_react=reader")
 	if BotFocus.ON:
 		OVER.append("focus=%.2f" % BotFocus.TOP)
+	if BotTarget.on():
+		OVER.append("target=" + BotTarget.STYLE)
 	if BotHints.MEM != BotHints.PRIOR:
 		OVER.append("mem=%d" % BotHints.MEM)
 	if BotPose.ZERO:
@@ -192,6 +194,7 @@ static func bind(bot: BossSim) -> bool:
 	BotDashHabit.reset()
 	BotShadow.reset()
 	BotFocus.reset()
+	BotTarget.reset()
 	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)

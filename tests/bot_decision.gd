@@ -70,7 +70,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		act = ""
 		hz = true
 		BotFloorSee.moving = true
-	var target: Enemy = boss if boss else bot._nearest(list)
+	var target: Enemy = BotTarget.pick(bot, list, boss, boss if boss else bot._nearest(list), now)  # 봇 22-사람: 누구에게 가나 (방식이 없으면 앞 봇 그대로)
 	var hop := ""
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
 		hop = BotDashHabit.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
@@ -90,7 +90,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			elif not BotAnswer.solving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
 				p.set_move_input(Vector2.ZERO)
 				p.facing = (boss.global_position - p.global_position).normalized()
-		elif boss:
+		elif boss and target == boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
@@ -110,14 +110,15 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var countered := false if busy or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
-		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
+		bot.aim = null if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
 	var may := (SimHuman.may_hit(boss, now) if boss else true) and not hush
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
+	var reach: Enemy = bot._nearest(list) if BotTarget.on() and ans == null else target  # 가는 길에 닿는 적도 친다
 	if target and act != "walk" and not busy and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
-			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
+			and p.global_position.distance_to(reach.global_position) <= bot.tap_range:
 		tap[0] = float(BotHands.P.get("tap_gap", BossSim.TAP_GAP))
 		tap_like_player(bot.caster)
 		BotAnswer.solve[2] += 1 if boss and BotAnswer.solving else 0

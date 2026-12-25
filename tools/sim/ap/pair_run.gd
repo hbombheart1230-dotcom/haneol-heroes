@@ -9,6 +9,8 @@ const ARMS := {
 	"again": {},  # base와 같은 설정: 같은 씨앗이면 같은 판인지 보는 갈래
 	"focus": {"HH_BOT_FOCUS": "1"},
 	"focus56": {"HH_BOT_FOCUS": "1", "HH_BOT_FOCUS_MAX": "0.56"},
+	"crowd": {"HH_BOT_TARGET": "crowd"},
+	"strong": {"HH_BOT_TARGET": "strong"},
 }
 const TAGS := ["[vs-game]", "[bot]", "[hit-share]", "[vs-rec]"]
 
