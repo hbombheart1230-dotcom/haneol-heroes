@@ -55,21 +55,24 @@ vec4 ashes(vec2 uv) {
 	return vec4(mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * hair), a * 0.55);
 }
 
-vec4 catching(vec2 uv) {  // 번지기 직전: 풀이 그을리고 칸 가장자리에 불씨가 붙는다
-	vec2 px = uv * cell;
-	float rim = min(min(px.x, cell - px.x), min(px.y, cell - px.y)) + (n(wp * 0.02) - 0.5) * 7.0;
-	float hair = n(vec2(wp.x * 0.004, wp.y * 0.022));
-	float burnt = smoothstep(26.0, 2.0, rim) * smoothstep(-2.0, 3.0, rim) * (0.45 + 0.55 * hair) * smoothstep(0.0, 0.5, amount);
-	float spark = smoothstep(0.60 - 0.16 * amount, 0.70 - 0.16 * amount, n(wp * 0.034 + sd)) * smoothstep(8.0, 1.5, abs(rim - 6.0)) * smoothstep(0.0, 0.25, amount);
-	float beat = 0.6 + 0.4 * sin(t * 9.0 + wp.x * 0.13 + wp.y * 0.09);
-	vec3 c = mix(ink_col.rgb, mix(body_col.rgb, hot_col.rgb, beat * 0.8), spark);
-	return vec4(c, max(burnt * 0.62, spark));
+vec4 catching(vec2 uv) {  // 번지기 직전: 풀이 안쪽부터 짙게 그을리고, 고르지 않은 가장자리에 불씨가 띄엄띄엄 붙는다
+	float d = inside(uv) + (n(wp * 0.005 + 0.6) - 0.5) * 16.0;
+	float hair = n(vec2(wp.x * 0.0035, wp.y * 0.018));
+	float grow = smoothstep(0.0, 1.0, amount);
+	float burnt = smoothstep(0.0, 14.0, d) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + n(wp * 0.006) * 0.3 + 0.15);
+	float rim = smoothstep(11.0, 2.0, abs(d - 7.0));
+	float bit = n(wp * 0.0125 + sd);
+	float spark = smoothstep(0.66 - 0.14 * grow, 0.72 - 0.14 * grow, bit) * rim * smoothstep(0.0, 0.2, amount);
+	float beat = 0.55 + 0.45 * sin(t * 8.0 + bit * 40.0);
+	vec3 c = mix(ink_col.rgb, mix(body_col.rgb, hot_col.rgb, beat * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);
+	return vec4(c, max(burnt * 0.66, spark));
 }
 
 vec4 flames(vec2 uv) {
-	float w = (1.0 - uv.y) * 1.08 - 0.08;  // 0 = 밑동
+	float w = (1.0 - uv.y) * 1.08 - 0.08 - 0.34 * n(vec2(wp.x * 0.0052 + sd * 5.0, sd));  // 0 = 밑동: 줄로 서지 않게 자리마다 오르내린다
 	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(1.0, 0.80, uv.x), open.y);
-	float power = amount * (0.35 + 0.65 * ends);
+	float fuel = smoothstep(0.34, 0.62, n(vec2(wp.x * 0.0042 + sd * 7.0, sd * 3.0 + t * 0.045)));  // 잘 타는 데와 숨죽은 데
+	float power = amount * (0.35 + 0.65 * ends) * mix(0.42, 1.0, fuel);
 	float up = max(w, 0.0);
 	float x = wp.x / TONGUE + sd * 13.0;
 	x -= up * (wind + 0.30 * sin(t * 1.7 + wp.x * 0.012 + sd * 6.0));  // 바람에 눕고
@@ -87,14 +90,14 @@ vec4 flames(vec2 uv) {
 			v = max(v, one * (1.0 - 0.25 * y));
 		}
 	}
-	float bed = (0.20 + 0.16 * n(vec2(wp.x * 0.009 + sd, t * 0.35))) * power - up;  // 밑동은 이어진 불
-	v = max(v, bed * 5.0);
+	float bed = (0.03 + 0.17 * n(vec2(wp.x * 0.012 + sd, t * 0.35))) * power - up;  // 밑동은 이어진 낮은 불
+	v = max(v, min(bed * 4.0, 0.36));
 	if (w < 0.0) {
-		v = min(v, 0.6) * smoothstep(-0.08, -0.01, w + (n(wp * 0.02) - 0.5) * 0.05);
+		v = min(v, 0.45) * smoothstep(-0.10, -0.01, w + (n(wp * 0.016) - 0.5) * 0.08);
 	}
 	float dry = n(vec2(x * 0.42, up * 0.35 - t * 0.7));  // 마른 붓 결: 끝에서만 비친다
 	float a = smoothstep(0.02, 0.12, v) * (1.0 - smoothstep(0.35, 0.95, up) * smoothstep(0.42, 0.62, dry) * 0.8);
-	float heat = 0.26 + v * 0.62 - up * 0.42 + (dry - 0.5) * 0.35;
+	float heat = 0.16 + v * 0.74 - up * 0.36 + (dry - 0.5) * 0.35;
 	vec3 c = mix(heat_col(heat), ink_col.rgb, (1.0 - smoothstep(0.05, 0.20, v)) * 0.72);
 	return vec4(c, a * smoothstep(0.0, 0.12, amount));
 }
