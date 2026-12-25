@@ -99,7 +99,8 @@ func _run() -> void:
 		if f == 30 or f == int(SECS * 60.0) + 30:
 			if full:
 				for c in get_nodes_in_group(Enemy.GROUP):
-					c.process_mode = Node.PROCESS_MODE_INHERIT  # 졸병은 치는 순간부터 밀려 날 수 있게 (전엔 영웅에 모여들었음)
+					if c is Enemy and not c.data.is_boss:
+						c.process_mode = Node.PROCESS_MODE_INHERIT  # 졸병은 치는 순간부터 밀려 날 수 있게 (전엔 영웅에 모여들었음)
 			if slot == &"counter":
 				caster.open_counter(1.0)
 			caster.cast(slots[slot], 1.0 if slot == &"charge" else 0.0)
