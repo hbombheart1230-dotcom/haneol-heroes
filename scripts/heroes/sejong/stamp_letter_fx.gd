@@ -4,7 +4,7 @@ extends Node2D
 ## 날아오는 획과 찍히는 0.1초만 몸 위, 그 뒤로는 바닥 층: ㅂ의 두 세로획이 몸 양옆에 선다. 그리기 하나. 피해는 찍히는 순간 그 적에게만 한 번.
 
 const SHADER := preload("res://shaders/sj_brush.gdshader")
-const COPIES := 3      ## 획마다 날아오는 조각 수 (닿으며 하나로 스민다)
+const COPIES := 2      ## 획마다 날아오는 조각 수 (닿으며 하나로 스민다)
 const FLY := 0.3
 const STEP := 0.05     ## 획 사이 늦춤 (획순대로)
 const STAY := 0.5      ## 찍힌 채 머무는 시간
@@ -59,7 +59,7 @@ func _ready() -> void:
 	for i in range(from.size(), 12):
 		from.append(Vector4.ZERO)
 		mids.append(Vector2.ZERO)
-	for p: Array in [["kind", 0], ["size", px], ["thick", px * 0.07], ["fly", FLY], ["stamp_at", stamp_at()], ["strokes", n],
+	for p: Array in [["kind", 0], ["size", px], ["thick", px * 0.078], ["fly", FLY], ["stamp_at", stamp_at()], ["strokes", n],
 			["from", from], ["mids", mids], ["seed", VfxRng.f() * 50.0]]:
 		_mat.set_shader_parameter(p[0], p[1])
 	var m := MeshInstance2D.new()
@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 		_sunk = true
 		SjBrushMesh.under(self)
 	_mat.set_shader_parameter("age", _t)
-	_mat.set_shader_parameter("heat", exp(-(_t - hit) * 7.0) if _t >= hit else 0.25)
+	_mat.set_shader_parameter("heat", exp(-(_t - hit) * 7.0) if _t >= hit else 0.0)
 	_mat.set_shader_parameter("gone", clampf((_t - hit - STAY) / DRY, 0.0, 1.0))
 	if _t >= hit + STAY + DRY:
 		queue_free()

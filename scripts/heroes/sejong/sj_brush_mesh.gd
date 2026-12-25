@@ -60,9 +60,9 @@ static func ribbons(ways: Array[PackedVector2Array], unit: float) -> ArrayMesh:
 	return m
 
 
-## 붓 눌림: 처음에 눌러 대고, 가운데서 조금 가늘고, 끝에서 다시 누른다.
+## 붓 눌림: 처음에 꾹 눌러 대고 가며 가늘어진다 (양 끝이 같이 굵으면 뼈다귀처럼 보인다).
 static func press(t: float) -> float:
-	return 1.25 - 0.45 * sin(PI * clampf(t * 1.15, 0.0, 1.0)) + 0.1 * t
+	return 1.4 - 0.55 * smoothstep(0.0, 0.3, t) - 0.25 * smoothstep(0.6, 1.0, t)
 
 
 ## 몸 아래 층에 놓는다 (SkillArtLayer.place와 같은 자리: 바닥 위, 적과 영웅 아래).

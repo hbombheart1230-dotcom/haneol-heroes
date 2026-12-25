@@ -10,7 +10,7 @@ uniform float thick = 16.0;      // 획 반 굵기 (px)
 uniform float fly = 0.3;         // 획 하나가 날아오는 시간 / 꼬리가 길을 다 가는 시간
 uniform float stamp_at = 0.4;    // 찍히는 순간 (kind 0)
 uniform float lift = 0.28;       // 찍히기 전에 떠 있는 만큼 더 크게
-uniform float tail = 0.42;       // 꼬리 길이 (길의 몫, kind 1)
+uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
 uniform float seed = 0.0;
@@ -47,8 +47,8 @@ void vertex() {
 	vec2 side = COLOR.rg * 2.0 - 1.0;
 	float w = thick * COLOR.b * 2.0;
 	show = 1.0;
-	wet = 1.0 - smoothstep(0.55, 1.0, t) * 0.6;
-	float cap = sqrt(clamp(min(t / 0.07, (1.0 - t) / 0.12), 0.0, 1.0));  // 둥근 붓 끝
+	wet = 1.0 - smoothstep(0.4, 1.0, t) * 0.85;
+	float cap = sqrt(clamp(min(t / 0.07, (1.0 - t) / 0.05), 0.0, 1.0));  // 둥근 붓 끝
 	if (kind == 0) {
 		int i = int(idx + 0.5);
 		vec4 f = from[i];
@@ -58,7 +58,7 @@ void vertex() {
 		float big = 1.0 + lift * (1.0 - down * down);
 		w *= mix(0.25, 1.0, cap) * mix(0.35 + 0.9 * (1.0 - t), 1.0, e);  // 날아올 때는 꼬리가 가는 붓 자국
 		vec2 c = mids[i] * size * big;
-		vec2 p = VERTEX * size * big + side * w * u * big;
+		vec2 p = c + (VERTEX * size * big - c) * mix(0.45, 1.0, e) + side * w * u * big;  // 날아올 때는 짧은 조각, 닿으며 제 길이로
 		float a = f.w * (1.0 - e);
 		mat2 r = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 		VERTEX = r * (p - c) + c + f.xy * (1.0 - e);
@@ -86,8 +86,8 @@ void fragment() {
 	}
 	float s = idx * 7.3 + seed;
 	float run = t * len;
-	float hair = noise(vec2(u * 7.0 + s, run * 0.9 + s));          // 털 결: 옆으로 잘고 길로 아주 길다
-	float edge = 0.94 - 0.16 * noise(vec2(run * 2.2 + s, sign(u) * 3.0 + s));
+	float hair = noise(vec2(u * 11.0 + s, run * 0.8 + s)) * 0.65 + noise(vec2(u * 23.0 - s, run * 1.3)) * 0.35;          // 털 결: 옆으로 잘고 길로 아주 길다
+	float edge = 0.95 - 0.22 * noise(vec2(run * 2.2 + s, sign(u) * 3.0 + s));
 	float a = 1.0 - smoothstep(edge - 0.06, edge, abs(u));
 	float dry = (1.0 - wet) * 0.9 + gone * 1.3;                     // 마른 끝에서만 털 사이가 벌어진다
 	a *= smoothstep(dry - 0.42, dry - 0.2, hair * 0.75 + 0.25 * (1.0 - abs(u)));
@@ -96,9 +96,9 @@ void fragment() {
 		discard;
 	}
 	float body = 1.0 - smoothstep(0.1, 0.75, abs(u + 0.18));        // 붓이 눌린 한쪽이 밝다
-	vec3 c = mix(gold.rgb * 0.92, mix(gold.rgb, hot.rgb, 0.7), body);
-	c = mix(c, deep.rgb, 0.35 * smoothstep(0.62, 0.8, hair) * (1.0 - wet * 0.6));
-	c = mix(c, hot.rgb, heat * (0.35 + 0.65 * body));
-	c = mix(c, ink.rgb, smoothstep(edge - 0.3, edge - 0.2, abs(u)) * 0.92 * (1.0 - gone * 0.7));
+	vec3 c = mix(gold.rgb * 0.86, mix(gold.rgb, hot.rgb, 0.35), body);
+	c = mix(c, deep.rgb, 0.5 * smoothstep(0.5, 0.72, hair));
+	c = mix(c, hot.rgb, heat * (0.2 + 0.6 * body));
+	c = mix(c, ink.rgb, smoothstep(edge - 0.24, edge - 0.14, abs(u)) * 0.92 * (1.0 - gone * 0.7));
 	COLOR = vec4(c * a, a);
 }
