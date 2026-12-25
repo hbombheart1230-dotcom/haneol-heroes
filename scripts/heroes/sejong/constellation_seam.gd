@@ -5,6 +5,7 @@ extends Node2D
 ## 별자리 하나 = 노드 하나 = 그리기 한 번, 꼭짓점은 처음 한 번. 판정은 읽기만, 난수는 VfxRng.
 
 const SHADER := preload("res://shaders/star_plate.gdshader")
+const BRUSH := preload("res://assets/vfx/brush_line.png")  ## 먹선의 붓 획 (있는 그림)
 const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
 const MARGIN := 0.55  ## 네모가 맞는 반 폭보다 넓은 몫 (뜨는 별가루까지)
 const HEAL := 0.2  ## 먹선이 아무는 초: 남아 있으면 나뭇가지로 보인다 (사용자 12-25)
@@ -53,6 +54,7 @@ func _ready() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("brush_tex", BRUSH)
 	var all := _pts.duplicate()
 	all.resize(CAP)
 	m.set_shader_parameter("pts", all)
