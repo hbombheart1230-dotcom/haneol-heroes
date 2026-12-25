@@ -1513,3 +1513,27 @@ msgstr "Single Line"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성 · 쏟아지는 별"
+msgstr "Meteor · Star Shower"
+
+#: data/upgrades/sejong_major.tres
+msgid "작은 별이 더 떨어진다"
+msgstr "More small stars fall"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성이 떨어진 자리에서 바깥으로\n작은 별이 쏟아져 졸병을 쓸어 낸다"
+msgstr "Small stars pour outward from the impact\nand sweep grunts away"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성 · 꽂히는 별"
+msgstr "Meteor · Homing Stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "돌던 별이 센 적을 친다"
+msgstr "Stars dive at one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "둘레를 돌던 별이 가장 센 적에게\n차례로 날아가 꽂힌다"
+msgstr "Circling stars break off one by one\nand dive into the strongest foe"
