@@ -42,21 +42,28 @@ func test_the_blossoms_grow_with_each_card_along_the_ring() -> void:
 	var c := _ctx()
 	var s := _p.hero.kit.counter as PlumBlossomSkill
 	assert_object(PlumTree.start(c, s, Vector2.ZERO, 0)).is_null()
-	var before := 0
+	var before := 0.0
 	for cards in [1, 2, 3, 4]:
 		s.radius = 260.0 + 22.0 * cards
 		var n: PlumTree = auto_free(PlumTree.start(c, s, Vector2.ZERO, cards))
 		n.set_physics_process(false)
 		assert_float(n.reach).is_less_equal(340.0)
 		assert_int(n._clumps.size()).is_equal(3)
-		var flowers := 0
+		var long := 0.0
 		var far := 0.0
 		for clump in n._clumps:
+			var knots: PackedVector2Array = clump["knots"]
+			for i in range(1, knots.size()):
+				long += knots[i].distance_to(knots[i - 1])
+			var kinds := [0, 0, 0, 0]
 			for f: Array in clump["flowers"]:
-				flowers += 1
+				kinds[f[1]] += 1
 				far = maxf(far, (f[0] as Vector2).length())
-		assert_int(flowers).is_greater(before)  # 장마다 눈에 보이게
-		before = flowers
+			assert_int(kinds[PlumTree.BIG]).is_equal(1)  # 묶음마다 큰 꽃 하나 (같은 꽃을 늘어놓지 않는다)
+			assert_int(kinds[PlumTree.SIDE]).is_equal(1)
+			assert_int(kinds[PlumTree.BUD]).is_between(1, 2)
+		assert_float(long).is_greater(before * 1.1)  # 장마다 꽃이 아니라 가지가 길어진다
+		before = long
 		assert_float(far / n.reach).is_between(0.85, 1.1)  # 꽃이 맞는 끝에
 		assert_bool(SkillArtLayer.lowers(n)).is_true()
 

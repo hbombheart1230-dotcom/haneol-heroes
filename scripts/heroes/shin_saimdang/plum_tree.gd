@@ -4,12 +4,18 @@ extends Node2D
 ## 꽃잎이 안에서 바깥으로 한 번 불며 닿는 적을 치고 졸병을 바깥으로 날린다. 0장은 예전 그림 그대로라 만들지 않는다.
 ## 가지와 꽃은 그 자리에서 그린다 (SaPlumBrush, 그리기 두 번). 적 아래 층 (SkillArtLayer). 수치는 PlumBlossomSkill의 tree_*와 wind_*.
 
-## 묶음 셋 [고리 위의 뿌리 각, 뻗는 쪽, 크기]: 크기와 각도를 달리해 고리 둘레에 (오른쪽도 비지 않게, 세로 화면의 옆으로 잘리지 않게 위아래 쪽으로).
-const CLUMPS: Array[Vector3] = [Vector3(3.35, 1.0, 1.0), Vector3(5.25, 1.0, 0.72), Vector3(1.1, 1.0, 0.54)]
-const KNOTS := 6
-const WAVE: Array[float] = [0.0, -1.0, 1.1, -0.5, 1.2, -1.0, 0.3]    ## 꺾이는 자리가 고리에서 드나드는 몫
-const TWIGS: Array[float] = [0.0, 1.7, 1.15, 1.5, 0.9, 1.1]          ## 꺾인 자리마다 잔가지 길이 (마디의 몫)
-const ORDER: Array[int] = [0, 2, 5, 3, 1, 4, 6]                      ## 꽃이 피는 자리의 차례 (잔가지 끝 다섯, 가지 끝, 가운데 마디)
+enum { BARE, BIG, SIDE, BUD }  ## 잔가지 끝에 핀 것: 없음, 큰 꽃, 옆을 보는 작은 꽃, 봉오리
+## 묶음 셋: 뿌리 각, 뻗는 쪽, 크기, 길이 (라디안), 고리에서 드나드는 몫들 (저마다 휜 모양이 다르다), 잔가지 [마디, 길이, 각, 핀 것], 가지 끝에 핀 것.
+## 한 묶음에 큰 꽃 하나, 옆을 보는 작은 꽃 하나, 봉오리 한둘. 넓게가 많을수록 꽃이 느는 것이 아니라 고리와 가지가 길어진다. 세로 화면의 옆으로 잘리지 않게 위아래 쪽으로.
+const CLUMPS: Array[Dictionary] = [
+	{"at": 3.35, "dir": 1.0, "size": 1.0, "span": 1.0, "rings": [0.88, 0.86, 0.93, 0.98, 0.94, 0.97, 0.91], "tip": SIDE,
+		"twigs": [[1, 0.6, -0.9, BARE], [2, 0.75, 0.85, BUD], [3, 0.5, -0.75, BIG], [4, 0.95, 0.8, BARE], [5, 0.7, -0.7, BUD]]},
+	{"at": 6.05, "dir": -1.0, "size": 0.8, "span": 0.8, "rings": [1.0, 0.94, 0.88, 0.87, 0.92, 0.99, 1.0], "tip": BUD,
+		"twigs": [[1, 0.7, 0.8, BUD], [2, 0.8, -0.7, SIDE], [4, 0.55, 0.9, BIG], [5, 0.6, -0.8, BARE]]},
+	{"at": 1.0, "dir": 1.0, "size": 0.66, "span": 0.7, "rings": [0.84, 0.93, 0.99, 0.98, 0.91, 0.82, 0.74], "tip": BUD,
+		"twigs": [[2, 0.9, -0.7, SIDE], [3, 0.45, 0.8, BIG], [4, 0.9, -0.6, BUD]]},
+]
+const FLOWER: Array[float] = [0.0, 140.0, 96.0, 68.0]  ## 핀 것마다 크기
 const GROW := 0.2
 const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
@@ -18,7 +24,7 @@ var ctx: SkillContext
 var sk: PlumBlossomSkill
 var cards := 0
 var reach := 0.0  ## 꽃잎이 치는 끝 (큰 매화의 맞는 반경, 화면 안)
-var _clumps: Array[Dictionary] = []  ## {knots, twigs [[자리, 뻗음]], thick, late, flowers [[자리, 크기, 돌림, 기울기, 늦음]]}
+var _clumps: Array[Dictionary] = []  ## {knots, root, twigs [[자리, 뻗음, 휘는 쪽, 굵기 몫, 마디 몫]], thick, late, flowers [[자리, 핀 것, 크기, 돌림, 향한 각, 늦음]]}
 var _bark: Node2D
 var _mults := {}  ## 누른 순간의 받는 피해 배율 (반격·처벌 배율이 큰 꽃에서 끊겨도 그대로 받게, BeatHits keep_cast_mult와 같다)
 var _hit := {}    ## 꽃잎에 이미 맞은 적의 id
@@ -55,27 +61,34 @@ func _ready() -> void:
 	_bark.draw.connect(_paint_bark)
 
 
-## 가지 묶음 하나의 모양: 뿌리에서 고리를 따라 굽이치며 뻗고, 굽은 자리마다 안팎으로 잔가지. 넓게가 많을수록 길고 꽃이 많다. 순수 셈.
-func _clump(c: Vector3, late: float) -> Dictionary:
+## 가지 묶음 하나의 모양: 뿌리에서 고리를 따라 굽이치며 뻗고, 굽은 자리에서 잔가지. 꽃은 잔가지 끝에 붙는다. 넓게가 많을수록 길다.
+func _clump(c: Dictionary, late: float) -> Dictionary:
+	var rings: Array = c["rings"]
+	var last := rings.size() - 1
+	var dir: float = c["dir"]
+	var size: float = c["size"]
+	var at: float = c["at"]
+	var span := float(c["span"]) * (0.8 + 0.25 * cards)
 	var knots := PackedVector2Array()
-	var span := (1.05 + 0.12 * cards) * pow(c.z, 0.6) * c.y
-	for i in KNOTS + 1:
-		var u := float(i) / KNOTS
-		knots.append(Vector2.from_angle(c.x + span * u) * reach * (0.88 + 0.08 * sin(u * 2.6) + 0.022 * WAVE[i]))
+	for i in last + 1:
+		knots.append(Vector2.from_angle(at + dir * span * i / last) * reach * float(rings[i]))
+	var root := PackedVector2Array([knots[0].lerp(knots[1], 0.45), knots[0]])  # 고리를 따라 가늘게 빠지는 밑동
+	for back: float in [0.17, 0.36, 0.55]:
+		root.append(Vector2.from_angle(at - dir * back * sqrt(size)) * reach * (float(rings[0]) + 0.02 - 0.06 * back))
+	var big := pow(size, 0.35)
 	var twigs := []
-	var spots := []
-	for i in range(1, KNOTS):
-		var go := (knots[i] - knots[i - 1]).rotated((0.85 if i % 2 == 1 else -0.85) * c.y) * TWIGS[i] * (1.0 + 0.08 * cards)
-		if (knots[i] + go).length() > reach:  # 고리 밖으로 길게 삐져나가지 않게
-			go *= 0.55
-		twigs.append([knots[i], go])
-		spots.append(knots[i] + go)
-	spots.append(knots[KNOTS])
-	spots.append(knots[2])
 	var flowers := []
-	for j in mini(3 + cards, ORDER.size()):
-		flowers.append([spots[ORDER[j]], (108.0 if j % 3 == 0 else 90.0) * pow(c.z, 0.4) * VfxRng.range_f(0.8, 1.1), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.75, 1.0), 0.03 * j])
-	return {"knots": knots, "twigs": twigs, "thick": (46.0 + 3.0 * cards) * pow(c.z, 0.7), "late": late, "flowers": flowers, "size": c.z}
+	for t: Array in c["twigs"]:
+		var q: int = t[0]
+		var u := float(q) / last
+		var go := (knots[q] - knots[q - 1]).normalized().rotated(float(t[2]) * dir) * (93.0 + 10.0 * cards) * pow(size, 0.4) * float(t[1])
+		var bend := 1.0 if float(t[2]) * dir < 0.0 else -1.0
+		twigs.append([knots[q], go, bend, 0.55 - 0.3 * u, u])
+		if int(t[3]) != BARE:  # 획이 끝에서 옅어지므로 꽃은 보이는 끝 (8할)에
+			flowers.append([knots[q] + go * 0.8, t[3], FLOWER[t[3]] * big * VfxRng.range_f(0.92, 1.08), VfxRng.range_f(0.0, TAU), go.angle(), 0.2 * u])
+	var end := SaBrushBatch.along(SaBrushBatch.curve(knots), 0.86)
+	flowers.append([end, c["tip"], FLOWER[c["tip"]] * big, VfxRng.range_f(0.0, TAU), (knots[last] - knots[last - 1]).angle(), 0.2])
+	return {"knots": knots, "root": root, "twigs": twigs, "thick": (44.0 + 4.0 * cards) * pow(size, 0.7), "late": late, "flowers": flowers}
 
 
 ## 꽃잎 바람의 앞이 간 거리 (누르고 t초). 안에서 빨리 나가 끝에서 느려진다.
@@ -138,16 +151,14 @@ func _paint_bark() -> void:
 	var b := SaBrushBatch.new()
 	var a := _calm() * (1.0 - _dry())
 	for c in _clumps:
-		var k := clampf((_t - sk.tree_at - float(c["late"])) / GROW, 0.0, 1.0)
+		var k := (_t - sk.tree_at - float(c["late"])) / GROW  # 1을 넘어서도 간다: 끝 쪽 잔가지까지 다 뻗게
 		if k <= 0.0:
 			continue
-		var knots: PackedVector2Array = c["knots"]
 		var thick: float = c["thick"]
-		SaPlumBrush.branch(b, knots, thick, a, _dry() * 0.7, k)
-		SaPlumBrush.branch(b, PackedVector2Array([knots[0].lerp(knots[1], 0.25), knots[0], knots[0].rotated(-0.16 * float(c["size"])) * 1.03, knots[0].rotated(-0.32 * float(c["size"])) * 1.06]), thick, a, _dry() * 0.7, minf(k * 3.0, 1.0))  # 고리를 따라 빠지는 밑동
-		var twigs: Array = c["twigs"]
-		for i in twigs.size():
-			SaPlumBrush.twig(b, twigs[i][0], twigs[i][1], 1.0 if i % 2 == 0 else -1.0, thick * lerpf(0.55, 0.2, float(i + 1) / KNOTS), a, _dry() * 0.7, clampf((k - float(i + 1) / KNOTS) * 3.0, 0.0, 1.0))
+		for t: Array in c["twigs"]:
+			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, _dry() * 0.7, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
+		SaPlumBrush.branch(b, c["knots"], thick, a, _dry() * 0.7, minf(k, 1.0))
+		SaPlumBrush.branch(b, c["root"], thick, a, _dry() * 0.7, minf(k * 3.0, 1.0))
 	b.flush(_bark, SaBrushBatch.STREAK)
 
 
@@ -158,8 +169,12 @@ func _draw() -> void:
 	var b := SaBrushBatch.new()
 	for c in _clumps:
 		for f: Array in c["flowers"]:
-			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.06 - float(f[4])) / 0.16, 0.0, 1.0)
-			SaPlumBrush.bloom(b, f[0], f[1], f[2], f[3], open, _dry(), _calm())
+			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.07 - float(f[5])) / 0.16, 0.0, 1.0)
+			if int(f[1]) == BUD:
+				SaPlumBrush.bud(b, f[0], f[2], f[4], open, _dry(), _calm())
+			else:
+				var side := int(f[1]) == SIDE
+				SaPlumBrush.bloom(b, f[0], f[2], f[3], 0.45 if side else 0.88, open, _dry(), _calm(), float(f[4]) + PI * 0.5)
 	for s in _seeds:
 		var k := (_t - sk.wind_at) / maxf(sk.wind_secs, 0.01) - s.y
 		if k <= 0.0 or k >= 1.4:
