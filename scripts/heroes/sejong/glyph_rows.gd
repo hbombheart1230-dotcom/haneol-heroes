@@ -10,6 +10,8 @@ const EDGE_IN := 32.0    ## 큰 글자 줄을 안으로 당기는 px (4장 기�
 const THIN := 1.6        ## 작은 글자의 성긴 정도
 const WAVE_SIZE := 2.0
 const WAVE_FROM := 0.42   ## 물결이 태어나는 자리 (판정 반지름의 몫)
+const ZIG := 0.22         ## 넓게 두 줄 지그재그: 띠 가운데에서 안·바깥으로 벌어지는 띠 폭의 몫
+const ZIG_SIZE := 0.67    ## 지그재그 줄의 글자 크기 (한 줄일 때의 몫)
 const WAVE_GAP := 84.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
 
 
@@ -51,10 +53,13 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		var band := MetaRef.valid(inner.get_meta(&"wide_band", null)) as GlyphWideBand
 		if band != null and band.width > 0.0:  # 31: 글자 줄이 맞는 띠의 한가운데에서 띠 폭(95%)만큼 크게 — 그림 = 판정 폭
 			size = clampf(band.width * 0.95 / (OrbitGlyphs.GLYPH_PX * o.glyph_scale), 1.0, 3.2)
+			var zig := o.rows >= 3 and many == 0  # 둘째 줄이 있으면 안·바깥에 번갈아 서서 띠를 채운다 (줄 수는 그대로)
+			if zig:
+				size *= ZIG_SIZE
 			o.glyph_scale *= size
 			o.glyph_color.a = 1.0
 			consonants(o, inner)
-			o.draw_offset = GlyphWideBand.layout_r(inner.radius, inner.glyph_radius, band.width) - o.radius
+			o.draw_offset = GlyphWideBand.layout_r(inner.radius, inner.glyph_radius, band.width) + (band.width * ZIG if zig else 0.0) - o.radius
 			thin(o, size)
 		else:
 			o.glyph_scale *= size
@@ -62,6 +67,15 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 			consonants(o, inner)
 			o.draw_offset = -EDGE_IN * minf(wide / 4.0, 1.0)
 			thin(o, size)
+	elif wide > 0 and many == 0 and k == 1 and o.rows >= 3 and MetaRef.valid(inner.get_meta(&"wide_band", null)) != null:
+		var band2 := MetaRef.valid(inner.get_meta(&"wide_band", null)) as GlyphWideBand
+		var sz := clampf(band2.width * 0.95 / (OrbitGlyphs.GLYPH_PX * o.glyph_scale), 1.0, 3.2) * ZIG_SIZE
+		o.glyph_scale *= sz
+		o.glyph_color.a = 1.0
+		consonants(o, inner)
+		o.glyphs = o.glyphs.substr(1) + o.glyphs.substr(0, 1)  # 바깥 줄과 글자가 어긋나게
+		o.draw_offset = GlyphWideBand.layout_r(inner.radius, inner.glyph_radius, band2.width) - band2.width * ZIG - o.radius
+		thin(o, sz * 1.15)
 	elif many > 0 and k == (1 if wide > 0 else 0):
 		o.wave_r = inner.radius
 		o.draw_offset = o.wave_r * WAVE_FROM - o.radius
