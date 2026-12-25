@@ -34,6 +34,8 @@ extends Resource
 @export var release_speed: float = 1.6
 ## 그 시간의 상한(초).
 @export var release_max: float = 0.2
+## 되찾기를 그 타 안에서 끝낸다: 새 동작이 시작되면 끊어 다음 타 앞머리가 빨라지지 않게 (순신 12-25, 끄면 예전 그대로).
+@export var release_own_swing: bool = false
 ## 클립별 접점 시각(초) 덮어쓰기 (2D 구운 그림: 비면 시트 strike_frames ÷ fps). {&"attack": 0.19, ...}
 @export var clip_contact: Dictionary = {}
 ## 접점 시각 안전 범위(초): 모르는 클립·이상한 값은 이 안으로.

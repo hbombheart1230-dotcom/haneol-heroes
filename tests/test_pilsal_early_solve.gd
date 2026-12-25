@@ -134,9 +134,17 @@ func _gap(d: EnemyData) -> float:
 		t += DT
 	var cool := b.attack._cooldown  # 평소 쉬는 시간은 그대로 (그것까지는 멍한 것이 아님)
 	var gap := 0.0
+	var trail := PackedStringArray()  # 늦을 때만 찍는다: 가끔 묶음 실행에서 boss_general이 1.57초 (12-25, 다시 안 나옴)
+	var last := ""
 	while gap < 10.0 and b.attack.state != EnemyAttack.State.WINDUP:
 		_step(b, bb)
 		gap += DT
+		var now_is := "상태%d 멈춤%d 굳음%d 예고중%d" % [b.attack.state, int(b.attack.hold_left > 0.0), int(b.is_stunned()), EnemyAttack.active_windups]
+		if now_is != last:
+			trail.append("%.2f %s" % [gap, now_is])
+			last = now_is
+	if gap - cool > SOON:
+		print("[early-solve] 늦음 %s 쉼 %.2f: %s" % [d.id, cool, " / ".join(trail)])
 	_drop(b)
 	return maxf(gap - cool, 0.0) if gap < 10.0 else 99.0
 
