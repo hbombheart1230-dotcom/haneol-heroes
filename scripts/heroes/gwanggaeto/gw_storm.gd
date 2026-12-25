@@ -14,6 +14,7 @@ const DEBRIS := preload("res://shaders/gw_debris.gdshader")
 const FALL := 0.06
 const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
 const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지 뻗나 (기둥 폭의 두세 배, 끝은 가늘다)
+const FILL_FROM := 115.0  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장) 번개가 맞는 폭을 채운다
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
@@ -34,6 +35,7 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
+var _rocks: GwStormLayer
 var _trails: GwStormLayer
 var _runs: GwStormLayer
 
@@ -62,6 +64,7 @@ static func warm(parent: Node) -> void:
 	s.arc(Vector2.ZERO, Vector2(40, 0))
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
+	s.rocks(Vector2.ZERO, 40.0, 1, 0.5)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 
 
@@ -80,6 +83,7 @@ func _ready() -> void:
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
+	_rocks = _layer(_over, &"rock", DEBRIS, 24, {"stones": true, "glint": 0.0})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
@@ -95,7 +99,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _runs, _shafts, _stones, _rocks, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
 		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
@@ -154,31 +158,43 @@ func arc(a: Vector2, b: Vector2) -> void:
 	_arcs.put(_along(a, b), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
 
 
-## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 어두워지며 가늘게 쩍 갈라진다 (밝은 바닥에서도 뒤에 달릴 벼락이 살게). width = 판정 폭.
+## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭. (길 둘레 그을음은 검은 연기 덩어리로 보여 뺐다, 31)
 func path_open(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 0.8, 1.1)
-	_trails.put(_along(a, b), _now, 0.0, _pick(&"trail"), 0.0, 1.3, 1.3)
+	var set_no := _pick(&"trail")
+	_trails.put(_along(a, b, side_k(&"trail", set_no, a.distance_to(b), width)), _now, 0.0, set_no, 0.0, 1.3, 1.3)
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 넓은 길은 벼락도 굵다 (1.25배까지: 더 굵으면 빛 덩어리로 적과 영웅을 덮는다).
-## 그보다 넓어진 몫(넓은 벼락 패)은 같은 벼락이 양옆으로 한 줄씩 더 달려 채운다: 판정이 넓어진 만큼 벌어진다 (패 v4).
+## 그보다 넓어진 몫(넓은 벼락 패)은 같은 길에 가는 벼락 둘이 꼬이며 가지가 맞는 끝까지 뻗어 채운다 (31: 나란한 줄 셋은 따로 노는 줄로 읽혔다).
 func path_run(a: Vector2, b: Vector2, width: float = 110.0) -> void:
-	_runs.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0) + VfxRng.f() * 0.99, 0.5)
-	for off in run_lanes(width):
-		var side := (b - a).normalized().orthogonal() * off
-		_runs.put(_along(a + side, b + side), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.5)
+	var first := _pick(&"run")
+	_run(a, b, width, first, clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0), 0.5)
+	if width >= FILL_FROM:
+		for i in 2:
+			_run(a, b, width, (first + 1 + i) % int(GwStormMesh.SETS[&"run"]), 2.0, 0.5)
 
 
-## 넓은 길에 더 달리는 옆 줄 자리 (순수, 시험): 판정 폭 140부터, 가운데에서 px.
-static func run_lanes(width: float) -> PackedFloat32Array:
-	var off := (width - 110.0) * 0.36
-	return PackedFloat32Array([-off, off]) if width >= 120.0 else PackedFloat32Array()
+## 거듭 치는 벼락 (많은 벼락 패): 쾅에 앞서 박자마다 가는 벼락 한 줄이 길을 달린다 — 는 만큼 세어진다.
+func path_beat(a: Vector2, b: Vector2, width: float) -> void:
+	_run(a, b, width, _count % int(GwStormMesh.SETS[&"run"]), 2.0, 0.26)
+	_count += 1
+
+
+func _run(a: Vector2, b: Vector2, width: float, set_no: int, thick: float, life: float) -> void:
+	_runs.put(_along(a, b, side_k(&"run", set_no, a.distance_to(b), width)), _now, 0.0, set_no, 4.0, thick + VfxRng.f() * 0.99, life)
+
+
+## 길 그물을 옆으로 얼마나 벌리나 (시험): 넓은 벼락 패부터 가지 끝이 맞는 끝(폭의 절반 + 적 몸 조금)에 닿게. 그 전은 1 = 예전 그대로.
+static func side_k(kind: StringName, set_no: int, length: float, width: float) -> float:
+	if width < FILL_FROM or length < 1.0:
+		return 1.0
+	return clampf((width * 0.5 + 10.0) / (GwStormMesh.half(kind, set_no) * length), 1.0, 4.0)
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
 func path_burn(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 1.15, 1.7)
-	_trails.put(_along(a, b), _now, 0.0, _pick(&"trail"), 1.0, 1.5, 1.5)
+	var set_no := _pick(&"trail")
+	_trails.put(_along(a, b, side_k(&"trail", set_no, a.distance_to(b), width)), _now, 0.0, set_no, 1.0, 1.5, 1.5)
 	for k: float in [0.3, 0.65, 1.0]:
 		_sparks.put(_at(a.lerp(b, k)), _now, 0.0, _pick(&"spark"), 0.8 + 0.7 * k, 0.36, 0.36)
 	_light(b, width * 1.1, 0.35)
@@ -188,26 +204,28 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
 ## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
-func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT) -> void:
-	_runs.put(_along(at - dir * r, at + dir * r), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)  # 길 전체에 낮은 전기가 한 번 달린다
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 110.0) -> void:
+	_run(at - dir * r, at + dir * r, width, _pick(&"run"), 3.0, 0.4)  # 길 전체에 낮은 전기가 한 번 달린다
 	for i in 3:
-		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * VfxRng.range_f(-26.0, 26.0)
+		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
 		_cracks.put(Transform2D(0.0, Vector2(70.0, 70.0 * SQUASH), 0.0, spot), _now, 0.0, _pick(&"crack"), 0.0, 0.8, 0.45)
 		_light(spot, 110.0, 0.3)
 		_sparks.put(_at(spot), _now, 0.0, _pick(&"spark"), 0.8, 0.3, 0.3)
 		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.5, 0.0, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
-## 길 a→b를 따라 길쭉한 그을음 (반 폭 half).
-func _scorch(a: Vector2, b: Vector2, half: float, life: float) -> void:
-	var d := b - a
-	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
+## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 가운데 하나 + 둘레 n곳에서 (뇌진격 거듭 울림·여진, 정복자 되찍기). reach = 맞는 끝.
+func rocks(at: Vector2, reach: float, n: int, power: float) -> void:
+	var turn := VfxRng.f() * TAU
+	for i in n:
+		var off := Vector2.from_angle(turn + TAU * i / n) * reach * VfxRng.range_f(0.5, 0.72)
+		_rocks.put(_at(at + off * Vector2(1.0, 0.85)), _now, VfxRng.range_f(0.0, 0.03), _pick(&"rock"), power, 0.8, 0.8)
 
 
-## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다).
-func _along(a: Vector2, b: Vector2) -> Transform2D:
+## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다). wide = 옆으로만 더 벌리는 배율 (굵기는 셰이더가 px로 지킨다).
+func _along(a: Vector2, b: Vector2, wide: float = 1.0) -> Transform2D:
 	var d := b - a
-	return Transform2D(d, d.orthogonal() * (1.0 if VfxRng.f() < 0.5 else -1.0), a)
+	return Transform2D(d, d.orthogonal() * wide * (1.0 if VfxRng.f() < 0.5 else -1.0), a)
 
 
 ## 벼락 소리·떨림·무대 장치만 남긴 기술 그림 자료 (SkillContext.impact에 줄 것): 그림은 GwStorm이 맡는다.

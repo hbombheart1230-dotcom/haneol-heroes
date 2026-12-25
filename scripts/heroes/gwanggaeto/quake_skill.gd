@@ -54,6 +54,12 @@ extends SkillDef
 ## 0보다 크면 이 시간(초) 뒤 같은 자리에 한 번 더 충격파 (피해 aftershock_ratio배).
 @export var aftershock_delay: float = 0.0
 @export var aftershock_ratio: float = 0.7
+@export_group("거듭 울림 (31: 많은 진동·여진이 0장과 똑같아 보였다)")
+## 이 타수까지는 예전 그림 그대로. 그 위(많은 진동) 타마다 땅이 다른 쪽으로 한 벌 더 갈라지고 돌이 튄다.
+@export var shown_beats: int = 2
+## 돌이 튀는 세기: 거듭 울림 · 여진(완성).
+@export var rock_power: float = 0.45
+@export var aftershock_rock_power: float = 0.9
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
 ## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
@@ -104,7 +110,7 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 
 ## 충격파 한 번 (적마다 beats타). 맞을 적 수.
 ## dir = 앞 금 가르기 쪽 (여진은 첫 내리찍기 쪽 그대로 — 그사이 내닫아도 뒤로 갈라지지 않게, 검토 12-09). 비면 지금 겨눈 쪽.
-func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2.ZERO) -> int:
+func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2.ZERO, again: bool = false) -> int:
 	if fan and dir.length_squared() < 0.0001:
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
@@ -122,7 +128,10 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
 			var last := b == beats - 1
-			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+			rake.schedule_fx(beat_interval * b, func() -> void:
+				if b >= shown_beats:
+					_more(ctx, center, false)
+				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
 			DamageMark.put(en, daze_expose, daze_time)  # 표시는 머리 위 표식 (HeadMark) — 발밑 돌무더기는 몸을 덮어 뺌 (메인 12-24)
@@ -136,6 +145,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
 		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
+		if again:
+			_more(ctx, center, true)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
@@ -216,6 +227,18 @@ func reach_scale() -> float:
 	return fan.reach_mult if fan else 1.0
 
 
+## 거듭 울림 그림: 갈라짐 한 벌 더 (가운데 자국 없이) + 튀는 돌. after = 여진: 돌이 둘레 여러 곳에서 크게 솟는다.
+func _more(ctx: SkillContext, center: Vector2, after: bool) -> void:
+	if fan or earth == null or not is_instance_valid(ctx.fx):
+		return
+	var fx := QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
+	if fx:
+		fx.slam = false
+	var storm := GwStorm.of(ctx.fx)
+	if storm:
+		storm.rocks(center, radius, 7 if after else 3, aftershock_rock_power if after else rock_power)
+
+
 ## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).
 func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> void:
 	if ctx.fx and range_rings and fan == null:
@@ -253,7 +276,7 @@ class AftershockRun extends SkillRun:
 			return true
 		left -= delta
 		if left <= 0.0 and not finished:
-			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir)
+			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir, true)
 			finished = true
 		return finished
 

@@ -9,6 +9,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
 uniform bool stones = false;
 uniform float core = 0.0;
+uniform float glint = 1.0;  // 막 튀어나온 돌이 받는 벼락 빛 (땅만 울리는 돌은 0)
 uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
 uniform vec4 deep : source_color = vec4(1.0, 0.78, 0.14, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
@@ -66,7 +67,7 @@ void fragment() {
 	if (stones) {
 		float n = texture(noise_tex, at * 0.23 + 0.4).r;
 		vec3 c = shade < 0.05 ? ink.rgb : mix(soil.rgb * 0.7, soil_light.rgb, clamp(shade + (n - 0.5) * 0.5, 0.0, 1.0));
-		c += deep.rgb * (1.0 - sm(0.05, 0.45, age)) * step(0.05, shade) * 0.55;  // 막 튀어나온 돌은 벼락 빛을 받는다
+		c += deep.rgb * (1.0 - sm(0.05, 0.45, age)) * step(0.05, shade) * 0.55 * glint;  // 막 튀어나온 돌은 벼락 빛을 받는다
 		float a = 1.0 - sm(0.72, 1.0, k);
 		COLOR = vec4(c * a, a);
 	} else {

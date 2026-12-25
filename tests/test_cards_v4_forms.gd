@@ -140,19 +140,37 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 장마다 옆 줄이 더 벌어지고, 맞는 폭 밖으로는 안 나간다.
+## 넓은 벼락: 장마다 벼락 가지가 맞는 끝까지 더 뻗고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
 func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
+	var bare := float(g.scaled_def(_build(GW).hero.kit.dash as SkillDef).get("width"))
+	assert_float(GwStorm.side_k(&"run", 0, 300.0, bare)).is_equal(1.0)
 	var was := 0.0
 	for k in [1, 2, 3]:
-		var d := _build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef
-		var w := float(g.scaled_def(d).get("width"))
-		var lanes := GwStorm.run_lanes(w)
-		assert_int(lanes.size()).is_equal(2)
-		assert_float(lanes[1]).is_between(was + 5.0, w * 0.5)
-		was = lanes[1]
+		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
+		var reach := GwStorm.side_k(&"run", 0, 300.0, w) * GwStormMesh.half(&"run", 0) * 300.0
+		assert_float(reach).is_between(maxf(was + 5.0, w * 0.4), w * 0.5 + 20.0)
+		was = reach
+
+
+## 많은 진동·여진: 는 타마다 갈라짐이 한 벌 더 (0장은 예전 그대로 하나), 여진에는 돌이 솟는다 (31).
+func test_quake_draws_each_added_beat_and_the_aftershock() -> void:
+	var made := {}
+	for cards: Dictionary in [{}, {&"quake_heavy": 2}]:
+		var rb := _build(GW, cards)
+		_foe(Vector2(90, 0))
+		var seen := {}
+		var on_add := func(n: Node) -> void:
+			if n is QuakeEarthFx:
+				seen[n.get_instance_id()] = true
+		get_tree().node_added.connect(on_add)
+		await _use(rb, &"tap", 1.2)
+		get_tree().node_added.disconnect(on_add)
+		made[cards.size()] = seen.size()
+		enemies.clear()
+	assert_int(made[1] - made[0]).is_equal(2)
 
 
 ## 화접도: 두 번째 입에 물린 적에게서 나비 둘이 옆 적으로 번진다 (갈라진 나비는 또 갈라지지 않는다).

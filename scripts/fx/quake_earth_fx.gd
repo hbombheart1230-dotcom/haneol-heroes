@@ -6,6 +6,7 @@ extends Node2D
 var data: EarthCrackData
 var reach := 180.0
 var stage := 0
+var slam := true  ## 가운데 자국도 (거듭 울림은 갈라짐만)
 var _paths: Array = []  # [{pts: PackedVector2Array, w: float, at: float}] at = 그어지기 시작 몫 (곁가지는 늦게)
 var _t := 0.0
 
@@ -72,7 +73,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var g := clampf(_t / data.draw, 0.0, 1.0)  # 그어진 몫 (밖으로)
-	if data.slam_tex:
+	if slam and data.slam_tex:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)

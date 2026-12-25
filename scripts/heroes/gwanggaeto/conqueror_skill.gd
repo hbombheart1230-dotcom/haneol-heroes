@@ -43,6 +43,8 @@ extends SkillDef
 ## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤 같은 자리를 같은 그림으로 한 번 더 내리찍는다 (피해 restamp_ratio배, 뇌진격 여진과 같은 길).
 @export var restamp_delay: float = 0.0
 @export var restamp_ratio: float = 0.7
+## 되찍는 쾅에 갈라진 판 사이로 솟는 돌의 세기 (0 = 없음, 31).
+@export var restamp_rocks: float = 1.1
 
 
 func wide_k() -> float:
@@ -68,6 +70,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 			AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 둘레 잡몹을 높이 (기절 대신 공중)
 		_burst(ctx, center)
+		if again:
+			_erupt(ctx, center)
 		ctx.shake(0.5 * sk)
 		if not again:
 			_core_stop(ctx, center, targets)
@@ -84,6 +88,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
 					_burst(ctx, center)
+					if again:
+						_erupt(ctx, center)
 					ctx.shake(0.5 * sk)
 					if not again:
 						_core_stop(ctx, center, targets))
@@ -131,6 +137,13 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if quake_ground and is_instance_valid(ctx.fx):
 		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
+
+
+## 되찍는 쾅: 갈라진 판 사이로 흙과 돌이 솟는다 (옥새 도장은 그대로).
+func _erupt(ctx: SkillContext, center: Vector2) -> void:
+	var storm := GwStorm.of(ctx.fx) if restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
+	if storm:
+		storm.rocks(center, radius, 9, restamp_rocks)
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.

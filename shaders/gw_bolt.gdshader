@@ -90,6 +90,9 @@ void vertex() {
 	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
+		if (k > 3.5) {
+			n.y *= length(MODEL_MATRIX[0].xy) / max(length(MODEL_MATRIX[1].xy), 0.001);  // 옆으로 벌린 길도 굵기는 그대로
+		}
 	}
 	VERTEX.x *= 1.0 - pull;
 	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.0), pull);
