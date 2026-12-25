@@ -32,7 +32,7 @@ func after_test() -> void:
 	GameSettings.full_unlocked = _old[6]
 	GameSettings.replay_start = _old[7]
 	FullUnlock.rules_override = null
-	SideMode.data(SideMode.HUNT).ready = false
+	SideMode.data(SideMode.HUNT).ready = true  # 파일 값 그대로 (다음 묶음에 꺼진 채 남지 않게)
 	SideMode.active = &""
 	SideMode.ask_buy = &""
 
@@ -215,3 +215,35 @@ func test_buy_from_result_opens_the_purchase_panel_once() -> void:
 	var sel := _select()
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(String(SideMode.ask_buy)).is_equal("")
+
+
+## 곁 모드 판 도중에 환불되면 "다시 하기"로도 못 들어간다: 전장 목록으로 가서 구매 창. 산 사람과 잠금이 꺼진 시험판은 그대로 다시 한다.
+func test_replay_after_a_refund_goes_to_the_list_and_asks_to_buy() -> void:
+	var rules := FullUnlockRules.new()
+	for it: Array in [[true, false, false], [true, true, true], [false, false, true]]:  # [규칙 켬, 삼, 다시 한다]
+		rules.enabled = it[0]
+		FullUnlock.rules_override = rules
+		GameSettings.full_unlocked = it[1]
+		var m: ReplayMain = auto_free(ReplayMain.new())
+		m.spawner = auto_free(EnemySpawner.new())
+		m.spawner.survival = SurvivalQueue.new()
+		assert_bool(RunEnd.press(m, &"replay")).is_true()
+		assert_int(m.restarts).is_equal(1)
+		assert_str(String(SideMode.active)).is_equal("endless" if it[2] else "")
+		assert_bool(GameSettings.want_stage_list).is_equal(not it[2])
+		assert_bool(GameSettings.stage_picked).is_false()
+		if not it[2]:
+			var sel := _select()
+			assert_str(sel.purchase_panel.reason).is_equal("끝없는 싸움은 전체판에서 열립니다")
+		SideMode.stop()
+
+
+class ReplayMain extends Node:
+	var spawner: EnemySpawner
+	var player: Player = null
+	var run_config: RunConfig = null
+	var hud: Hud = null
+	var restarts := 0
+
+	func restart() -> void:
+		restarts += 1

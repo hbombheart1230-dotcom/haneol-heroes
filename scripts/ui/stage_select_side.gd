@@ -136,4 +136,4 @@ static func on_open(sel: Control) -> void:
 	var d := SideMode.data(SideMode.ask_buy)
 	SideMode.ask_buy = &""
 	if d:
-		sel._ask_to_buy(Loc.t("%s의 나머지는 전체판에서 열립니다") % Loc.t(d.title))
+		sel._ask_to_buy(Loc.t("%s은 전체판에서 열립니다" if SideMode.locked(d.id) else "%s의 나머지는 전체판에서 열립니다") % Loc.t(d.title))
