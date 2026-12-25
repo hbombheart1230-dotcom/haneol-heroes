@@ -1531,12 +1531,60 @@ msgid "유성 · 꽂히는 별"
 msgstr "Meteor · Homing Stars"
 
 #: data/upgrades/sejong_major.tres
-msgid "돌던 별이 센 적을 친다"
-msgstr "Stars dive at one foe"
+msgid "별 셋이 큰 유성이 된다"
+msgstr "Three stars become one"
 
 #: data/upgrades/sejong_major.tres
-msgid "둘레를 돌던 별이 가장 센 적에게\n차례로 날아가 꽂힌다"
-msgstr "Circling stars break off one by one\nand dive into the strongest foe"
+msgid "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
+msgstr "Circling stars merge into one meteor\nand crash on the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "성좌진 · 터지는 별"
+msgstr "Constellation · Bursting Stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "별자리가 떼를 꿰고 터진다"
+msgstr "Star lines burst the crowd"
+
+#: data/upgrades/sejong_major.tres
+msgid "별빛이 적들을 줄줄이 이은 뒤 한꺼번에 터져\n졸병을 바깥으로 튕겨 낸다"
+msgstr "Starlight links foe to foe, then bursts\nand throws grunts outward"
+
+#: data/upgrades/sejong_major.tres
+msgid "성좌진 · 모이는 별빛"
+msgstr "Constellation · Gathered Light"
+
+#: data/upgrades/sejong_major.tres
+msgid "별빛이 센 적에게 모인다"
+msgstr "Starlight hits one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "별마다 빛이 가장 센 적에게 모여\n한 줄기로 내리꽂힌다"
+msgstr "Light from each star gathers\nand strikes the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 도는 그늘"
+msgstr "Sundial · Sweeping Shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "긴 그늘이 한 바퀴 쓴다"
+msgstr "A long shade sweeps round"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+msgstr "The hand casts a long shade that sweeps round,\nhitting and slowing grunts"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 멎은 바늘"
+msgstr "Sundial · Stopped Hand"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 센 적에게 꽂힌다"
+msgstr "The hand stabs one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
+msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
 
 #: data/upgrades/sejong_major.tres
 msgid "정오의 별"
@@ -1549,3 +1597,15 @@ msgstr "Stars fall in shade"
 #: data/upgrades/sejong_major.tres
 msgid "해시계 바늘이 정오에 서면\n그늘에 든 가장 센 적에게 유성이 떨어진다"
 msgstr "When the sundial strikes noon,\na meteor falls on the strongest foe in its shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "별이 된 글자"
+msgstr "Star Letters"
+
+#: data/upgrades/sejong_major.tres
+msgid "글자가 떠올라 별이 된다"
+msgstr "Letters rise into stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "별자리가 다 이어지면 큰 글자 셋이 차례로 찍히고\n떠올라 새 별자리가 된다"
+msgstr "When the constellation is complete, three great\nletters strike in turn and rise as new stars"

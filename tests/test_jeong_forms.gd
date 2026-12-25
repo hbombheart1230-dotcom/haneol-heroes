@@ -195,6 +195,30 @@ func test_stamp_stays_in_reach() -> void:
 	assert_int(int(r.foes[0].get_meta(&"n"))).is_equal(0)
 
 
+## 대장이 고리를 떨쳐 깨도 (BossShake) 찍히는 글자는 그 대장에게 절반 피해로 한 번. 완성과 흩날리는 글자는 그대로 없다.
+func test_shaken_ring_still_stamps_for_half() -> void:
+	for form: StringName in [&"", &"jeong_gale", &"jeong_stamp"]:
+		var cards := FULL.duplicate()
+		if form != &"":
+			cards[form] = 1
+		var s := _build(SJ, cards).hero.kit.tap as JeongeumSkill
+		enemies.clear()
+		var foe := _foe(Vector2(120, 0), BOSS)
+		ctx.skill = s
+		ctx.projectile_scene = preload("res://scenes/projectile.tscn")
+		s.cast(ctx, 0.0)
+		for n in get_children():
+			if n is OrbitGlyphs and not (n as OrbitGlyphs).show_only:
+				(n as OrbitGlyphs).shatter(foe)
+		assert_int(_letters()).is_equal(0)
+		assert_int(_fx().size()).override_failure_message(String(form)).is_equal(1 if form == &"jeong_stamp" else 0)
+		if form == &"jeong_stamp":
+			foe.set_meta(&"n", 0)
+			_run(_fx()[0], 3.0)
+			assert_int(int(foe.get_meta(&"n"))).is_equal(1)
+			assert_int(int(foe.get_meta(&"raw"))).is_equal(roundi(s.damage * s.stamp_ratio * 0.5))
+
+
 func test_cards_open_both_sides() -> void:
 	var two := FormSides.cards(SJ, &"tap")
 	assert_array(two.map(func(u: UpgradeDef) -> String: return String(u.id))).is_equal(["jeong_gale", "jeong_stamp"])

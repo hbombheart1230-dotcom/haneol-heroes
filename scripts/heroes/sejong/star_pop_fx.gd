@@ -1,0 +1,176 @@
+class_name StarPopFx
+extends Node2D
+## 성좌진 쓸어버리기 '터지는 별' (32, 메인 12-26 다시): 별자리가 넓게 펼쳐진다. 흰 빛점이 적들 자리로 튀어 나가고,
+## 먹 선이 점에서 점으로 이어져 새 별자리를 그린 뒤, 선이 한꺼번에 하얗게 번쩍하고 끊어진다. 그 선에 닿은 적이 한 번 맞는다.
+## 가는 선과 점뿐이라 몸 위에 그린다 (예고 테 아래). 그리기 셋 (먹 선, 흰 선, 빛점).
+
+var ctx: SkillContext
+var pts := PackedVector2Array()    # 다 그은 별자리 (세계)
+var nodes := PackedVector2Array()  # 튀어 나가 앉을 자리, 잇는 차례대로 (세계)
+var damage := 0
+var d: StarFormData
+var hits := 0
+var popped := false
+var _t := 0.0
+var _light: Node2D
+var _dots: Node2D
+
+
+static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_damage: int) -> StarPopFx:
+	var fx := StarPopFx.new()
+	fx.ctx = p_ctx
+	fx.pts = p_pts
+	fx.damage = p_damage
+	fx.d = StarFormData.get_default()
+	fx.z_as_relative = false
+	fx.z_index = 5
+	p_ctx.add_to_world(fx, p_pts[-1])
+	fx._light = StarThread.light(fx, fx._draw_light)
+	fx._dots = StarThread.light(fx, fx._draw_dots)
+	return fx
+
+
+## 순수: 서로 gap보다 먼 자리만, 멀리 흩어진 것부터 most개까지.
+static func spread(all: PackedVector2Array, gap: float, most: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if all.is_empty():
+		return out
+	var mid := Vector2.ZERO
+	for p in all:
+		mid += p / all.size()
+	while out.size() < most:
+		var best := -1
+		var far := gap
+		for i in all.size():
+			var near := mid.distance_to(all[i]) + gap if out.is_empty() else INF
+			for q in out:
+				near = minf(near, q.distance_to(all[i]))
+			if near >= far:
+				far = near
+				best = i
+		if best < 0:
+			break
+		out.append(all[best])
+	return out
+
+
+## 순수: 가장 왼쪽부터 가까운 것끼리 잇는 차례 (선이 엉키지 않게).
+static func chain(all: PackedVector2Array) -> PackedVector2Array:
+	var left := Array(all)
+	left.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var out := PackedVector2Array()
+	while not left.is_empty():
+		var best := 0
+		for i in left.size():
+			if not out.is_empty() and out[-1].distance_squared_to(left[i]) < out[-1].distance_squared_to(left[best]):
+				best = i
+		out.append(left.pop_at(best))
+	return out
+
+
+func pop_at() -> float:
+	return d.wait + d.pop_swell
+
+
+func _open() -> void:
+	var feet := PackedVector2Array()
+	for p in pts:
+		for en in ctx.enemies_in_radius(p, d.pop_radius):
+			if en.health.is_alive() and not feet.has(en.global_position):
+				feet.append(en.global_position)
+	nodes = spread(feet, d.pop_apart, d.pop_dots)
+	for p in spread(pts, d.pop_apart, d.pop_dots):  # 적이 적으면 별자리의 별로 채운다
+		if nodes.size() < d.pop_least and spread(PackedVector2Array([p]) + nodes, d.pop_apart, 99).size() > nodes.size():
+			nodes.append(p)
+	nodes = chain(nodes)
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+		queue_free()
+		return
+	if nodes.is_empty() and _t >= d.wait:
+		_open()
+	if not popped and _t >= pop_at():
+		popped = true
+		_pop()
+	queue_redraw()
+	_light.queue_redraw()
+	_dots.queue_redraw()
+	if _t >= pop_at() + d.pop_glow:
+		queue_free()
+
+
+func _pop() -> void:
+	var done := {}
+	for i in nodes.size():
+		var a := nodes[maxi(i - 1, 0)]
+		for en in ctx.enemies_near_segment(a, nodes[i], d.pop_line):
+			if done.has(en.get_instance_id()) or not en.health.is_alive():
+				continue
+			done[en.get_instance_id()] = true
+			var big := CritterSwat.is_boss_tier(en)
+			if JeongForms.strike(ctx, en, roundi(damage * (d.pop_boss if big else 1.0)), false):
+				hits += 1
+				if not big and en.health.is_alive() and en.launch and not en.launch.active():
+					var way := en.global_position - Geometry2D.get_closest_point_to_segment(en.global_position, a, nodes[i])
+					ComboSteps.launch(en, way.normalized() if way.length_squared() > 1.0 else (nodes[i] - a).orthogonal().normalized(), d.pop_push)
+	ctx.shake(d.pop_shake)
+	if Feedback.instance:
+		Feedback.instance.play(&"gugak_big", 0.0)
+
+
+## 빛점 i의 지금 자리 (노드 기준): 가장 가까운 별에서 튀어 나간다. 몸 가운데 높이.
+func spot(i: int) -> Vector2:
+	var from := pts[0]
+	for p in pts:
+		if p.distance_squared_to(nodes[i]) < from.distance_squared_to(nodes[i]):
+			from = p
+	var k := clampf((_t - d.wait) / maxf(d.pop_swell - d.pop_link, 0.01), 0.0, 1.0)
+	k = 1.0 - pow(1.0 - k, 3.0)
+	return from.lerp(nodes[i], k) - global_position + Vector2(0, -d.pop_lift - 60.0 * sin(PI * k))
+
+
+## 선들: 이어지는 동안은 차례로 뻗고, 번쩍한 뒤에는 가운데가 끊어져 양쪽 점으로 말려 든다.
+func _threads(px: float, c: Color) -> StarThread:
+	var out := StarThread.new()
+	var n := nodes.size() - 1
+	var drawn := clampf((_t - (pop_at() - d.pop_link)) / d.pop_link, 0.0, 1.0) * n
+	var snap := clampf((_t - pop_at() - d.pop_flash) / maxf(d.pop_glow - d.pop_flash, 0.01), 0.0, 1.0)
+	for i in n:
+		var k := clampf(drawn - i, 0.0, 1.0)
+		if k <= 0.0:
+			break
+		var a := spot(i)
+		var b := spot(i + 1)
+		if snap <= 0.0:
+			out.line(PackedVector2Array([a, a.lerp(b, k * 0.5), a.lerp(b, k)]), px, c)
+			continue
+		var part := 0.5 * (1.0 - snap * snap)
+		var curl := (b - a).orthogonal().normalized() * 26.0 * snap * (1.0 if i % 2 == 0 else -1.0)
+		out.line(PackedVector2Array([a, a.lerp(b, part * 0.6), a.lerp(b, part) + curl]), px, Color(c, c.a * (1.0 - snap)))
+		out.line(PackedVector2Array([b, b.lerp(a, part * 0.6), b.lerp(a, part) - curl]), px, Color(c, c.a * (1.0 - snap)))
+	return out
+
+
+func _draw() -> void:
+	if nodes.size() > 1:
+		_threads(d.pop_ink_px, StarThread.INK).flush(self, StarThread.LINE)
+
+
+func _draw_light(c: Node2D) -> void:
+	if not popped or nodes.size() < 2:
+		return
+	var k := clampf((_t - pop_at()) / (d.pop_flash * 2.5), 0.0, 1.0)
+	_threads(d.pop_flash_px * (1.0 - 0.7 * k), Color(StarThread.WHITE, 1.0 - k * k)).flush(c, StarThread.LINE)
+
+
+func _draw_dots(c: Node2D) -> void:
+	if nodes.is_empty():
+		return
+	var out := StarThread.new()
+	var after := clampf((_t - pop_at()) / d.pop_glow, 0.0, 1.0)
+	for i in nodes.size():
+		out.dot(spot(i), lerpf(d.pop_dot.x, d.pop_dot.y, float(i * 5 % 7) / 6.0) * (1.0 + (1.6 * exp(-after * 9.0) if popped else 0.0)), 1.0 - after * after)
+	out.flush(c, StarThread.glow())

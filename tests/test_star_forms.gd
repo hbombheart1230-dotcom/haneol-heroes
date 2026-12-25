@@ -1,0 +1,115 @@
+extends CardsV4Rig
+## 성좌진 변형 둘 (32): 쓸어버리기 '터지는 별' · 몰아치기 '모이는 별빛'. 거듭 긋기를 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
+
+const SJ := preload("res://data/heroes/sejong.tres")
+const DT := 1.0 / 60.0
+const FULL := {&"star_dmg": 3, &"star_more": 3, &"star_redraw": 1}
+const PTS: Array[Vector2] = [Vector2(-150, 0), Vector2(0, -60), Vector2(150, 0)]
+
+
+func _finish(form: StringName, foes: Array) -> Dictionary:
+	var cards := FULL.duplicate()
+	if form != &"":
+		cards[form] = 1
+	var s := _build(SJ, cards).hero.kit.charge as ConstellationSkill
+	enemies.clear()
+	var made: Array[Enemy] = []
+	for f in foes:
+		made.append(_foe(f[0], f[1]))
+	ctx.skill = s
+	return {"s": s, "foes": made, "fx": StarForms.finish(s, ctx, PackedVector2Array(PTS))}
+
+
+func _hits(r: Dictionary) -> Array:
+	return r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))
+
+
+func _run(fx: Node, secs: float) -> void:
+	fx.set_physics_process(false)
+	for i in ceili(secs / DT):
+		if not fx.is_queued_for_deletion():
+			fx._physics_process(DT)
+
+
+func after_test() -> void:
+	super.after_test()
+	for n in get_children():
+		if n is StarPopFx or n is StarGatherFx:
+			n.free()
+
+
+func test_completion_without_a_form_still_redraws() -> void:
+	var r := _finish(&"", [[Vector2(40, 0), BOSS]])
+	assert_object(r.fx).is_null()
+	assert_int(r.s.redraws).is_greater(0)
+	assert_bool(StarForms.picked(r.s)).is_false()
+
+
+func test_pop_hits_many_once_each() -> void:
+	var foes := []
+	for p in PTS:
+		for i in 4:
+			foes.append([p + Vector2.from_angle(TAU * i / 4.0) * 60.0, SOLDIER])
+	var r := _finish(&"star_pop", foes)
+	_run(r.fx, 4.0)
+	assert_int(_hits(r).max()).is_equal(1)
+	assert_int(_hits(r).min()).is_equal(1)
+	assert_bool(r.fx.is_queued_for_deletion()).is_true()
+
+
+func test_gather_hits_only_the_strongest_once() -> void:
+	var r := _finish(&"star_gather", [[Vector2(20, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, 80), MID]])
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([0, 1, 0])
+	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gather_ratio))
+	assert_bool(r.fx.is_queued_for_deletion()).is_true()
+
+
+## 닿기 0.1초 전에 자리를 정한다: 그 전에는 따라가고, 그 뒤에 크게 뛰어 피하면 빗나간다.
+func test_gather_misses_a_foe_that_leaps_after_the_lock() -> void:
+	for late: bool in [false, true]:
+		var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
+		var fx: StarGatherFx = r.fx
+		_run(fx, fx.strike_at() - fx.d.gather_lock * (0.5 if late else 2.0))
+		r.foes[0].global_position += Vector2(-250, 0)
+		_run(fx, 4.0)
+		assert_bool(fx.struck).is_true()
+		assert_array(_hits(r)).override_failure_message("late %s" % late).is_equal([0 if late else 1])
+
+
+func test_gather_moves_on_when_the_foe_falls() -> void:
+	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])
+	r.foes[0].health.current = 0
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([0, 1])
+
+
+func test_no_foe_no_gather() -> void:
+	assert_object(_finish(&"star_gather", []).fx).is_null()
+
+
+## 빛점은 서로 떨어져 앉고, 선은 가까운 것끼리 잇는다. 적이 적어도 별자리 꼴은 남는다.
+func test_dots_sit_on_foes_and_link_the_near_ones() -> void:
+	var all := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(300, 0), Vector2(100, 0), Vector2(200, 0)])
+	var few := StarPopFx.spread(all, 85.0, 9)
+	assert_int(few.size()).is_equal(4)
+	var way := StarPopFx.chain(few)
+	assert_bool(way[0].x < way[1].x and way[1].x < way[2].x and way[2].x < way[3].x).is_true()
+	assert_int(StarPopFx.spread(all, 85.0, 2).size()).is_equal(2)
+	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS]])
+	_run(r.fx, r.fx.pop_at())
+	assert_int(r.fx.nodes.size()).is_greater(1)
+
+
+## 선에서 먼 적은 맞지 않는다.
+func test_pop_misses_foes_off_the_line() -> void:
+	var r := _finish(&"star_pop", [[Vector2(-150, 0), SOLDIER], [Vector2(150, 0), SOLDIER], [Vector2(0, 420), SOLDIER]])
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([1, 1, 0])
+
+
+## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.
+func test_pop_is_weaker_on_bosses() -> void:
+	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(150, 0), SOLDIER]])
+	_run(r.fx, 4.0)
+	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)

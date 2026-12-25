@@ -141,7 +141,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		inner.echo = GlyphEcho.make(ctx, self)
 		inner.tree_exiting.connect(inner.echo.close)
 	if JeongForms.has_finish(self):
-		inner.finale = func(at: Vector2) -> void: JeongForms.finish(self, ctx, at)
+		JeongForms.arm(inner, self, ctx)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
 		var wide := _ring(ctx, outer_radius, -spin * 0.75, center, follow)
 		wide.hit_core = false

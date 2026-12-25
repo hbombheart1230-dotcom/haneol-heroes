@@ -30,6 +30,10 @@ extends SkillDef
 @export var shade_time: float = 0.0
 @export var shade_color: Color = Color(0.5, 0.42, 0.3, 0.5)
 @export var shade_rim: Color = Color(0.42, 0.37, 0.32, 0.55)  ## 남는 그늘의 구름무늬 테: 29의 밝기 (금빛 테는 해시계가 둘로 보였다, 메인 12-26)
+@export_group("변형 (32, SundialForms·SundialFormData)")
+## 0보다 크면 남는 그늘 대신: 긴 그늘이 한 바퀴 쓺 / 바늘이 가장 센 적에게 꽂힘. 피해 = damage × 이 비율.
+@export var turn_ratio: float = 0.0
+@export var stab_ratio: float = 0.0
 @export_group("")
 ## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
 ## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
@@ -93,7 +97,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	SundialFx.start(ctx, self, center, targets, run)
 	if SkillRows.packed(vfx_level):
 		SundialBreak.start(ctx, self, center, mults, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
-	if shade_time > 0.0:
+	if SundialForms.picked(self):
+		SundialForms.start(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
+	elif shade_time > 0.0:
 		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact
 	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번

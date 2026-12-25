@@ -224,7 +224,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"stamp_ratio"
 op = 0
-value = 4.0
+value = 2.2
 
 [sub_resource type="Resource" id="Up_jeong_stamp"]
 script = ExtResource("2_up")
@@ -273,14 +273,98 @@ script = ExtResource("2_up")
 id = &"meteor_dive"
 form_of = &"dash"
 side = &"focus"
-line = "돌던 별이 센 적을 친다"
+line = "별 셋이 큰 유성이 된다"
 title = "유성 · 꽂히는 별"
-description = "둘레를 돌던 별이 가장 센 적에게\n차례로 날아가 꽂힌다"
+description = "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
 icon = ExtResource("icon_orbit_stars")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dive_0")])
+
+[sub_resource type="Resource" id="Mod_star_pop_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pop_ratio"
+op = 0
+value = 5.2
+
+[sub_resource type="Resource" id="Up_star_pop"]
+script = ExtResource("2_up")
+id = &"star_pop"
+form_of = &"charge"
+side = &"sweep"
+line = "별자리가 떼를 꿰고 터진다"
+title = "성좌진 · 터지는 별"
+description = "별빛이 적들을 줄줄이 이은 뒤 한꺼번에 터져\n졸병을 바깥으로 튕겨 낸다"
+icon = ExtResource("icon_major_big_dipper")
+color = Color(0.86, 0.68, 0.32, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_pop_0")])
+
+[sub_resource type="Resource" id="Mod_star_gather_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"gather_ratio"
+op = 0
+value = 7.2
+
+[sub_resource type="Resource" id="Up_star_gather"]
+script = ExtResource("2_up")
+id = &"star_gather"
+form_of = &"charge"
+side = &"focus"
+line = "별빛이 센 적에게 모인다"
+title = "성좌진 · 모이는 별빛"
+description = "별마다 빛이 가장 센 적에게 모여\n한 줄기로 내리꽂힌다"
+icon = ExtResource("icon_jeong_quick")
+color = Color(0.86, 0.68, 0.32, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_gather_0")])
+
+[sub_resource type="Resource" id="Mod_sundial_turn_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"turn_ratio"
+op = 0
+value = 0.6
+
+[sub_resource type="Resource" id="Up_sundial_turn"]
+script = ExtResource("2_up")
+id = &"sundial_turn"
+form_of = &"counter"
+side = &"sweep"
+line = "긴 그늘이 한 바퀴 쓴다"
+title = "해시계 · 도는 그늘"
+description = "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+icon = ExtResource("icon_major_double")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_turn_0")])
+
+[sub_resource type="Resource" id="Mod_sundial_stab_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"stab_ratio"
+op = 0
+value = 0.55
+
+[sub_resource type="Resource" id="Up_sundial_stab"]
+script = ExtResource("2_up")
+id = &"sundial_stab"
+form_of = &"counter"
+side = &"focus"
+line = "바늘이 센 적에게 꽂힌다"
+title = "해시계 · 멎은 바늘"
+description = "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
+icon = ExtResource("icon_major_stopped")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_stab_0")])
 
 [sub_resource type="Resource" id="Up_pair_noon"]
 script = ExtResource("2_up")
@@ -295,6 +379,19 @@ color = Color(0.9, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
 
+[sub_resource type="Resource" id="Up_pair_letters"]
+script = ExtResource("2_up")
+id = &"pair_letters"
+line = "글자가 떠올라 별이 된다"
+title = "별이 된 글자"
+description = "별자리가 다 이어지면 큰 글자 셋이 차례로 찍히고
+떠올라 새 별자리가 된다"
+pair = Array[StringName]([&"charge", &"tap"])
+icon = ExtResource("icon_major_big_dipper")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_pair_noon")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_star_pop"), SubResource("Up_star_gather"), SubResource("Up_sundial_turn"), SubResource("Up_sundial_stab"), SubResource("Up_pair_noon"), SubResource("Up_pair_letters")])
