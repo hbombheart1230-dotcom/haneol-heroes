@@ -381,7 +381,7 @@ id = &"pair_bloom"
 line = "가둔 적에 꽃이 터진다"
 title = "피어난 그림"
 description = "화폭이 닫히는 순간
-가둔 적마다 매화가 터져 핀다"
+큰 매화가 피어 가둔 적을 친다"
 pair = Array[StringName]([&"charge", &"counter"])
 icon = ExtResource("icon_major_petals")
 color = Color(0.9, 0.75, 0.3, 1)

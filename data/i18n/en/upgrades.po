@@ -1550,5 +1550,5 @@ msgstr "Scroll Bloom"
 msgid "가둔 적에 꽃이 터진다"
 msgstr "Plum bursts on captives"
 
-msgid "화폭이 닫히는 순간\n가둔 적마다 매화가 터져 핀다"
-msgstr "When the scroll closes,\nplum blossoms burst\non every foe it caught"
+msgid "화폭이 닫히는 순간\n큰 매화가 피어 가둔 적을 친다"
+msgstr "When the scroll closes,\na great plum blooms\nand strikes the captives"

@@ -1,5 +1,5 @@
 extends FormGroundRig
-## 사임당 짝패 '피어난 그림' (32): 화폭이 닫히면 가둔 적마다 0장의 매화가 한 번. 안 갇힌 적은 안 맞고, 3초에 한 번, 화폭의 피해는 그대로.
+## 사임당 짝패 '피어난 그림' (32): 화폭이 닫히면 남은 먹이 꽃으로 피어 가둔 적을 한 번씩 훑는다. 안 갇힌 적은 안 맞고, 3초에 한 번, 화폭의 피해는 그대로.
 
 const PAIR := &"pair_bloom"
 const DT := 1.0 / 60.0
@@ -78,6 +78,27 @@ func test_a_captive_that_dies_first_is_skipped() -> void:
 	await _spin(run, 1.6)
 	assert_int(run.hits).is_equal(1)
 	assert_int(_n(0)).is_equal((run.ctx.skill as PlumBlossomSkill).beats)
+
+
+func test_a_captive_that_hid_meanwhile_is_not_struck() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-90, 0), SOLDIER]])
+	enemies[0].health.damageable = false
+	await _spin(run, 1.6)
+	assert_int(run.hits).is_equal(1)
+	assert_int(_n(0)).is_equal(0)
+
+
+func test_the_ink_clears_without_a_jump() -> void:
+	var to := VfxClear.rushed(0.3, 1.1, 0.1)
+	assert_float(to.y - to.x).is_equal_approx(0.1, 0.0001)
+	assert_float(to.x / to.y).is_equal_approx(0.3 / 1.1, 0.0001)  # 진하기 = 남은 몫
+	assert_vector(VfxClear.rushed(0.5, 0.55, 0.1)).is_equal(Vector2(0.5, 0.55))  # 곧 끝날 것은 그대로
+
+
+func test_the_petals_are_round_and_stay_inside_the_flower() -> void:
+	for w: float in [-1.0, 0.0, 1.0]:
+		assert_float(ScrollBloomFx.petal_at(100.0, Vector3(0, 1, 0), 1.0, w).length()).is_between(70.0, 101.0)
+	assert_float(ScrollBloomFx.petal_at(100.0, Vector3(0, 1, 0), 0.0, 1.0).length()).is_less(20.0)
 
 
 func test_the_plum_is_a_plain_one_however_grown() -> void:

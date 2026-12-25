@@ -85,6 +85,11 @@ func _run() -> void:
 			def.set(&"one_target", 1 if mode == "focus" else 0)
 		if mode == "pair":
 			b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_bloom")[0])
+		if pair:  # 고른 알림 띠가 걷히고 나서, 대장은 휘청하지 않게
+			for i in 150:
+				await process_frame
+			if boss.poise:
+				boss.poise.immune_left = 999.0
 		VfxRng.seed_for_test(5)
 		seed(5)
 		var clock := 0.0
@@ -99,10 +104,10 @@ func _run() -> void:
 			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f % 5 == 0:
+			if f % (2 if pair else 5) == 0:
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
-				var at := root.get_canvas_transform() * (mid.lerp(spot, 0.6) + Vector2(0, -110.0 if slot == &"counter" and mode in ["focus", "chase"] else 0.0) if slot in [&"charge", &"counter"] else mid) * k
+				var at := root.get_canvas_transform() * (mid.lerp(spot, 0.45 if pair else 0.6) + Vector2(0, -110.0 if slot == &"counter" and mode in ["focus", "chase"] else 0.0) if slot in [&"charge", &"counter"] else mid) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%04d.jpg" % [out, mode, ms], 0.9)
 		print("[박자] %s 틀 %d = %.2f초" % [mode, int(LEN[slot]), clock])
