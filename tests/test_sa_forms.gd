@@ -1,8 +1,11 @@
 extends CardsV4Rig
-## 사임당 풀벌레·발묵 변형 (32). 진짜로 쳐서: 쓸어버리기는 떼에서, 몰아치기는 대장 하나에서 완성보다 1.2~1.3배, 반대쪽 자리는 0.7~0.85배 (메인 12-26).
+## 사임당 풀벌레·발묵 변형 (32). 진짜로 쳐서: 쓸어버리기는 떼에서 완성보다 1.2~1.3배. 터지는 먹은 대장 하나에서 1.2~1.3배, 반대쪽은 0.7~0.85배 (메인 12-26).
+## 풀벌레는 대장에게 붙어 물어서는 완성보다 세지 않다 (너프 역사): 한 놈 물기의 자리는 정예 하나, 대장 몫은 매화로 돌려받는다 (test_sa_forms_real).
+## 대장은 진짜처럼 턴다 (CritterSwat·BossShake).
 
 const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1}, &"dash": {&"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}}
 const FORMS := {&"tap": [&"critter_flutter", &"major_focus"], &"dash": [&"ink_spatter", &"major_cloud"]}
+const ELITE := preload("res://data/enemies/elite_warrior_captain.tres")
 const SECS := {&"tap": 6.0, &"dash": 6.0}
 
 
@@ -32,6 +35,7 @@ func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	for i in ceili(SECS[slot] * 60.0):
 		await get_tree().physics_frame
 		CritterSwat.tick(enemies[0])
+		BossShake.tick(enemies[0])
 		if run and not run.finished:
 			run.tick(1.0 / 60.0)
 	VfxRng.reset()
@@ -52,13 +56,18 @@ func test_each_side_wins_its_own_ground() -> void:
 	SkillGrowthData.mode = 0
 	var one := [[Vector2(110, 0), UnframedBoss.of(BOSS)]]
 	for slot: StringName in CARDS:
-		for ground: String in ["떼", "대장"]:
-			var foes: Array = _crowd() if ground == "떼" else one
+		for ground: String in ["떼", "정예", "대장"]:
+			var foes: Array = _crowd() if ground == "떼" else one if ground == "대장" else [[Vector2(110, 0), ELITE]]
 			var full := await _total(slot, &"", foes)
 			for i in 2:
 				var got := await _total(slot, FORMS[slot][i], foes)
 				var k := float(got) / maxf(full, 1.0)
 				print("[form-dmg] %s %s 완성 %d → %d (%.2f배)" % [FORMS[slot][i], ground, full, got, k])
+				if slot == &"tap" and ground == "대장":
+					assert_float(k).override_failure_message("%s 대장 %.2f" % [FORMS[slot][i], k]).is_less_equal(1.02)
+					continue
+				if ground == "정예" and (i == 0 or slot == &"dash"):
+					continue
 				var own: bool = (i == 0) == (ground == "떼")
 				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.9)
 
@@ -150,3 +159,49 @@ func test_burst_hits_the_strongest_hardest() -> void:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(roundi(ink.damage * ink.burst_ratio))
 	assert_int(int(near.get_meta(&"raw"))).is_less(int(boss.get_meta(&"raw")))
+
+
+## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 문 입은 모인 힘으로 남아 매화가 큰 나비로 돌려준다.
+func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
+	var rb := _build(SA, {&"critter_long": 2, &"major_focus": 1})
+	var boss := _foe(Vector2(120, 0), BOSS)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	CritterForms.start(tap, ctx)
+	for i in 120:
+		await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)  # 둘째 입 전에 떨쳐 낸다
+	assert_float(CritterPile.held(player, boss)).is_equal(float(CritterForms.PREY))
+	CritterForms.start(tap, ctx)
+	for i in 10:
+		await get_tree().physics_frame
+	CritterSwat.shake(boss)  # 날아오는 사이 털면 한 입도 못 문다
+	for i in 110:
+		await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)
+	CritterPile.keep(player, boss, 40)
+	var got := CritterPile.slam(ctx)
+	assert_int(got).is_greater(0)
+	assert_int(got).is_less_equal(CritterPile.cap_of(tap.pile, boss.health.max, true))
+	assert_float(CritterPile.held(player, boss)).is_equal(0.0)
+
+
+## 혼자 남은 대장에게 번지는 나비가 세지지 않는다. 터지는 먹은 솟는 순간의 자리에서 터져, 떠난 적은 안 맞는다.
+func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
+	var rb := _build(SA, {&"critter_flutter": 1, &"major_cloud": 1})
+	var boss := _foe(Vector2(120, 0), BOSS)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	CritterForms.spread(tap, ctx, boss)
+	for i in 60:
+		await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"raw"))).is_less_equal(CritterForms.BACK * maxi(roundi(tap.damage * tap.bite_scale * tap.flutter_ratio * CritterForms.TO_BOSS * tap.boss_bite_scale), 1))
+	var was := int(boss.get_meta(&"raw"))
+	var ink := rb.hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	InkForms.cast(ink, ctx, Vector2(-100, 0), Vector2(100, 0))
+	for i in 60:
+		await get_tree().physics_frame
+		if i == 31:  # 솟기 시작한 바로 뒤
+			boss.global_position = Vector2(900, 0)
+	assert_int(int(boss.get_meta(&"raw"))).is_equal(was)

@@ -25,6 +25,7 @@ var fly := FLY
 var focus := false
 var foe: Node2D
 var _t := 0.0
+var _off := -1.0  ## 떨쳐 낸 때: 그 뒤로는 사방으로 흩어지며 사라진다
 var _low: Node2D
 var _end := 0.0
 var _ring := Vector2.ZERO  ## 도는 타원 (반지름 둘)
@@ -95,6 +96,13 @@ static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size
 		n._add(way, 0.045 * i, size)
 	n._ready_fx()
 	return n
+
+
+## 대장급이 떨쳐 냄: 있던 자리에서 바깥으로 흩어진다.
+func scatter() -> void:
+	if _off < 0.0:
+		_off = _t
+		_end = minf(_end, _t - _stay())
 
 
 ## 닿은 뒤 s초의 자리: 다리 둘레 타원을 돌고, 무는 순간 (닿을 때와 그 뒤 BITE초마다) 안으로 들어갔다 나온다.
@@ -181,5 +189,9 @@ func _draw() -> void:
 		if focus and k >= 1.0:  # 닿은 뒤: 도는 쪽을 보고 돈다
 			at = _orbit(i, s - fly)
 			turn = (_orbit(i, s - fly + 0.05) - at).angle() + PI * 0.5
+		if _off >= 0.0:
+			var out := at.normalized() if at.length() > 1.0 else Vector2.from_angle(_seats[i])
+			at += out * 150.0 * sqrt(clampf((_t - _off) / DRY, 0.0, 1.0))
+			turn = out.angle() + PI * 0.5
 		b.piece(at + (Vector2.ZERO if focus else Vector2(0, -26.0 * k)), Vector2(flap, 1.0) * sizes[i] * bite * (1.0 if k >= 1.0 else 0.8 + 0.2 * k), turn, Color(1, 1, 1, _fade()))
 	b.flush(self, SaBrushBatch.WING)

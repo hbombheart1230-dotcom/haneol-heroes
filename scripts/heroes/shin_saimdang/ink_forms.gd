@@ -80,15 +80,24 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	for i in 7:
 		path.append(a.lerp(b, i / 6.0) + Vector2(0, 45.0 if i % 2 == 0 else -45.0))
 	var body := foe.body_radius * foe.size_mult + 20.0
-	SaInkThrowFx.burst(ctx, foe, path, body, TALL)
+	var home := ctx.player.global_position
+	SaInkThrowFx.burst(ctx, foe, path, body, TALL, home)
+	var spot := [foe.global_position]
 	var dmg := maxi(roundi(s.damage * s.burst_ratio), 1)
 	var ref: WeakRef = weakref(foe)
-	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL + 0.06, func() -> void:
+	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL, func() -> void:  # 솟는 자리는 여기서 정해진다 (그 뒤로 떠나면 안 맞는다)
 		var f := ref.get_ref() as Enemy
-		if f == null or not is_instance_valid(ctx.player):
+		if f:
+			spot[0] = leash(home, f.global_position))
+	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL + 0.06, func() -> void:
+		if not is_instance_valid(ctx.player):
 			return
-		for en in ctx.enemies_in_radius(f.global_position, body + 30.0):
-			if en != f and en.health.is_alive():
-				ctx.hit(en, maxi(roundi(dmg * BESIDE), 1), false)
-		if f.health.is_alive():
-			ctx.hit(f, dmg))
+		var f := ref.get_ref() as Enemy
+		for en in ctx.enemies_in_radius(spot[0], body + 30.0):
+			if en.health.is_alive():
+				ctx.hit(en, dmg if en == f else maxi(roundi(dmg * BESIDE), 1), en == f))
+
+
+## 먹이 따라가는 끝: 기술을 낸 자리에서 SEEK 안.
+static func leash(home: Vector2, at: Vector2) -> Vector2:
+	return home + (at - home).limit_length(SEEK)

@@ -3,12 +3,15 @@ extends RefCounted
 ## 풀벌레 변형 (32): 완성의 갈라지는 나비 대신
 ## 번지는 나비 (flutter_ratio): 한 번 부를 때 한 번, 처음 두 입 문 적(대장급은 첫 입)에게서 나비들이 옆 적으로 날아가 앉으며 물고, 거기서 다음 적으로 또 번진다.
 ## 한 놈 물기 (prey_ratio): 작은 나비들이 한 물결로 가장 센 적 하나에게 쏟아져 문다. 큰 벌레도 그 적만 문다 (one_target).
+## 대장·중장에게 (메인 12-26, 풀벌레 너프 역사): 한 입마다 boss_bite_scale을 받고, 털기와 지우기에 끊겨 흩어진다 (BossShake·CritterSwat과 같은 때).
+## 대신 문 입이 큰 나비의 모인 힘으로 쌓여 매화를 낼 때 돌려받는다 (CritterPile.keep, 체력 12% 상한 그대로).
 ## 피해는 물리 틱(TickDelay)으로, 때는 그림(SaFlutterFx)과 같은 셈. 그림이 없는 시뮬에서도 같다.
 
 const FIRST := 4         ## 첫 나비 수 (앉은 뒤 저마다 하나씩 더)
 const JUMP := 380.0
 const BACK := 4          ## 옆 적이 이보다 적으면 모자란 만큼은 물린 적에게 되돌아와 문다 (대장 곁에 졸병 하나뿐이어도 헛되지 않게)
 const ALONE := 1.3       ## 되돌아온 한 입의 몫
+const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
 const TO_BOSS := 0.45    ## 대장급에게는 이 몫만 (쓸어버리기의 자리는 떼)
 const SIZE := 112.0
 const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
@@ -44,7 +47,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	for i in range(hops.size(), BACK):
 		hops.append([from.global_position + Vector2.from_angle(TAU * i / BACK + 0.5) * 120.0, from.global_position, 0.06 * i, from])
 	for h: Array in hops:
-		var k := ALONE if h[3] == from else TO_BOSS if StrongestFoe.rank(h[3]) >= 2 else 1.0
+		var k := TO_BOSS * s.boss_bite_scale if CritterSwat.is_boss_tier(h[3]) else ALONE if h[3] == from else 1.0  # 혼자 남은 대장도
 		TickDelay.after(host, float(h[2]) + SaFlutterFx.FLY, _bite.bind(ctx, weakref(h[3]), _dmg(s, s.flutter_ratio * k)))
 	SaFlutterFx.spread(ctx, from.global_position, hops, SIZE)
 	return hops.size()
@@ -63,14 +66,41 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 		return
 	ctx.player.set_meta(CritterPile.ONE, foe)  # 큰 벌레도 이 적부터
 	var dmg := _dmg(s, s.prey_ratio * (1.0 if CritterPile.rank(foe) > 0 else TO_TROOP))
+	var tier := CritterSwat.is_boss_tier(foe)
+	if tier:
+		dmg = _dmg(s, s.prey_ratio * s.boss_bite_scale)
 	var ref: WeakRef = weakref(foe)
+	var wave := {"off": false, "fx": null, "from": EnemyAttack.now_sec()}
 	for i in PREY:
 		for k in PREY_BITES:
-			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, _bite.bind(ctx, ref, dmg))
+			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
+				if tier and _shaken(ref, wave):
+					return
+				if _bite(ctx, ref, dmg) and tier:
+					CritterPile.keep(ctx.player, ref.get_ref(), 1))
 	TickDelay.after(host, PREY_AT, func() -> void:
 		var f := ref.get_ref() as Enemy
 		if f and is_instance_valid(ctx.player):
-			SaFlutterFx.prey(ctx, f, f.body_radius * f.size_mult + 26.0, PREY, PREY_SIZE))
+			wave["fx"] = SaFlutterFx.prey(ctx, f, f.body_radius * f.size_mult + 26.0, PREY, PREY_SIZE))
+	if tier:
+		TickDelay.after(host, PREY_AT + 0.045 * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
+			var f := ref.get_ref() as Enemy
+			if f and not BossBreak.broken(f):
+				_scatter(wave))
+
+
+## 대장급이 이 물결을 떨쳐 냈나: 물결이 떠난 뒤 털거나 한 방을 쳤으면 (CritterSwat.SHOOK) 그 자리에서 흩어진다.
+static func _shaken(ref: WeakRef, wave: Dictionary) -> bool:
+	var f := ref.get_ref() as Enemy
+	if f and not wave["off"] and float(f.get_meta(CritterSwat.SHOOK, -INF)) > float(wave["from"]):
+		_scatter(wave)
+	return wave["off"]
+
+
+static func _scatter(wave: Dictionary) -> void:
+	wave["off"] = true
+	if is_instance_valid(wave["fx"]):
+		(wave["fx"] as SaFlutterFx).scatter()
 
 
 static func _dmg(s: CritterSkill, ratio: float) -> int:
@@ -78,13 +108,14 @@ static func _dmg(s: CritterSkill, ratio: float) -> int:
 
 
 ## 나비 한 입: 졸병만 움찔 (정예 이상은 벌레의 사이 입처럼 피해만).
-static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int) -> void:
+static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int) -> bool:
 	var t := ref.get_ref() as Enemy
 	if t == null or not is_instance_valid(ctx.player) or not t.health.is_alive():
-		return
+		return false
 	t.soft_hit = StrongestFoe.rank(t) > 0
-	ctx.tick_hit(t, dmg, false)
+	var ok := ctx.tick_hit(t, dmg, false)
 	t.soft_hit = false
+	return ok
 
 
 static func _alive(e: Enemy) -> bool:

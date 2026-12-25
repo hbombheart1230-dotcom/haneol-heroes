@@ -15,6 +15,7 @@ var starts := PackedFloat32Array()
 var sizes := PackedFloat32Array()
 var focus := false
 var foe: Node2D
+var home := Vector2.ZERO
 var tall := 210.0
 var _t := 0.0
 var _end := 0.0
@@ -34,13 +35,14 @@ static func spatter(ctx: SkillContext, at: Vector2, drops: Array) -> SaInkThrowF
 
 
 ## path = 먹이 번져 있던 자리들 (세계 좌표), half = 적 몸 반지름.
-static func burst(ctx: SkillContext, p_foe: Node2D, path: PackedVector2Array, half: float, p_tall: float) -> SaInkThrowFx:
+static func burst(ctx: SkillContext, p_foe: Node2D, path: PackedVector2Array, half: float, p_tall: float, p_home: Vector2) -> SaInkThrowFx:
 	var at := p_foe.global_position
 	var n := _make(ctx, at)
 	if n == null:
 		return null
 	n.focus = true
 	n.foe = p_foe
+	n.home = p_home
 	n.tall = p_tall
 	for i in path.size():
 		n._add(SaBrushBatch.arc(path[i] - at, (path[i] - at).normalized() * half * 0.6, 0.22 if i % 2 == 0 else -0.22), 0.03 * (i % 3), half * 1.9, PULL)
@@ -73,8 +75,8 @@ func _add(way: PackedVector2Array, start: float, size: float, took: float) -> vo
 
 func _process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(foe) and _t < _end + 0.1:  # 모이는 동안은 적을 따라간다
-		global_position = foe.global_position
+	if is_instance_valid(foe) and _t <= PULL:  # 모이는 동안만 적을 따라가고, 솟는 순간의 자리에 남는다
+		global_position = InkForms.leash(home, foe.global_position)
 	if _t >= _end + HOLD + DRY:
 		queue_free()
 		return
