@@ -6,7 +6,8 @@ extends DamageZone
 ## 도는 그늘은 바늘과 함께 끝난다: 변형 '남는 그늘'(SundialShade)은 판에 남아 늦추기만 한다. 새 그림 없음 (마른 붓 획).
 
 const ART := preload("res://assets/vfx/brush_line.png")
-const PIECES := 14
+const PIECES := 18
+const TIP := 0.55    ## 바늘 끝 (반경의 몫)
 const INNER := 0.08  ## 축 (반경의 몫)
 
 var skill: SundialSkill
@@ -101,8 +102,9 @@ func _draw() -> void:
 		var u := clampf(1.0 - (p - at) / width(), 0.0, 1.0)  # 1 = 바늘, 0 = 꼬리
 		var c := Color(skill.fan_color, skill.fan_color.a * pow(minf(u * 1.8, 1.0), 0.8))
 		var dir := Vector2.from_angle(start_ang + dir_sign * at)
+		var out := lerpf(TIP, 1.0, smoothstep(0.0, 0.35, (p - at) / width()))  # 바늘 끝에서 시작해 닿는 끝까지 붓처럼 퍼진다 (네모난 머리 없이)
 		for side in 2:
-			pts.append(dir * r * (INNER if side == 0 else 1.0))
+			pts.append(dir * r * (INNER if side == 0 else out))
 			uvs.append(Vector2(u * 0.6, float(side)))
 			cols.append(c)
 		if i > 0:
