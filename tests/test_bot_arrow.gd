@@ -97,10 +97,10 @@ func test_respects_other_dangers() -> void:
 	assert_str(_tick(w, [], 0.0)).is_equal("walk")
 	var free := p.move_input
 	assert_float(free.length()).is_equal_approx(1.0, 0.001)
-	var danger := EnemyAttack.new()
-	danger.data = EnemyAttackData.new()
-	danger.data.kind = EnemyAttackData.Kind.SLAM
-	danger.data.radius = 40.0
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.radius = 40.0
+	var danger := EnemyAttack.new(d)
 	danger.target_point = p.global_position + free * 60.0
 	assert_bool(danger.contains(p.global_position + free * 46.0)).is_true()
 	assert_str(_tick(w, [{"a": danger}], 0.0)).is_equal("walk")
