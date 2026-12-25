@@ -152,7 +152,7 @@ func test_only_the_owner_gets_the_dirt_and_the_shove() -> void:
 			wall.spawn_cap = 4
 		e.attack.target_point = p.global_position
 		EnemyActions.plant(e, wall)
-		assert_int(_count(world, func(n: Node) -> bool: return n is BossHitFx and (n as BossHitFx).data == _el().plant)).override_failure_message("흙 %s" % own).is_equal(1 if own else 0)
+		assert_int(_count(world, func(n: Node) -> bool: return n is BossHitFx and (n as BossHitFx).d == _el().plant)).override_failure_message("흙 %s" % own).is_equal(1 if own else 0)
 		e.attack.data = _shove()
 		e.attack.aim_dir = Vector2.DOWN
 		EnemyAttackFx.strike(e)
