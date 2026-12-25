@@ -65,8 +65,8 @@ extends SkillDef
 @export var curl_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
 @export var curl_secs: float = 0.34
 @export var curl_turn: float = 0.4    ## 끌려오며 비껴 도는 각 (라디안, 적마다 0.3~1배)
-@export var curl_width: float = 0.5   ## 먹 가닥의 폭 (반경의 몫)
-@export var curl_tint: Color = Color(1, 1, 1)
+@export var curl_width: float = 0.66   ## 먹 가닥의 폭 (반경의 몫)
+@export var curl_tint: Color = Color(0.7, 0.6, 0.85)  ## 가운데 먹 소용돌이만큼 짙게
 @export_group("")
 ## 패 없을 때의 가장 큰 반경 (wide_k).
 @export var radius_base: float = 320.0
