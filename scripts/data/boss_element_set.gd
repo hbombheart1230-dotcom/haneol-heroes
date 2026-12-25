@@ -132,6 +132,10 @@ func move_time_k(tag: StringName) -> float:
 	return float(move_time.get(tag, move_time.get(String(tag), 1.0)))
 
 
+## 기술 이름 → 올가미 (LassoSnareData, 30 갈로한 올가미 낚기): 예고에 돌리고 치는 순간 조인다. 그 기술의 다른 치는 그림은 안 나온다.
+@export var snares: Dictionary = {}
+
+
 ## 이 기술의 벤 자국 (없으면 null).
 func cut_for(move: String, d: EnemyAttackData) -> BladeCutData:
 	for key: String in ["%s#%d" % [move, d.kind], move]:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 잘리는 대숲 (30 간판): 뒤편 대숲과 같은 식구의 짙고 바랜 초록. 밝은 것은 벤 낯(hot) 하나뿐이라 잘리는 순간이 튄다.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.98, 0.97, 0.84, 1)
+core = Color(0.44, 0.48, 0.31, 1)
+body = Color(0.23, 0.3, 0.19, 1)
+deep = Color(0.11, 0.15, 0.1, 1)
+ink = Color(0.045, 0.06, 0.045, 1)

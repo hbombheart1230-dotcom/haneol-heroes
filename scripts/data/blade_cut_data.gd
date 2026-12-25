@@ -39,6 +39,8 @@ extends Resource
 @export var line_gap: float = 0.2
 ## 한 바퀴(360°) 도는 베기에 대신 긋는 것: 꼬리가 먼저 마르고 안에서 바깥으로 감겨 고리로 안 보인다. 없으면 이 획 그대로.
 @export var spin: BladeCutData
+## 이 날이 베는 둘레의 가는 대 (BambooReapFx): 예고 때 서고, 날이 지난 차례대로 잘려 넘어간다. 온 둘레를 도는 부채꼴만. 없으면 안 선다.
+@export var grove: BambooReapData
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0

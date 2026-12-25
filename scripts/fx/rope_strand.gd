@@ -43,7 +43,9 @@ const TAIL_U := 4096.0  ## from_tail 줄의 끝 점 UV (음수 UV는 흙먼지 �
 ## 줄 하나: 굵기 고르게. walked = 앞 도막까지의 길이 (꼬임이 이어지게). 반환 = 끝까지의 길이.
 ## from_tail = 꼬임을 끝 점에 붙인다 (손에서 풀려 나가는 줄: 길이가 바뀌어도 걸린 쪽 꼬임이 안 미끄러진다).
 ## 밝은 면은 늘 빛 쪽 (LIGHT): 가로 UV 0 = 빛 쪽. 줄이 돌아 빛 쪽이 바뀌는 점에서 띠를 끊어 잇는다 (UV.y + 4 = 뒤집힘, 꼬임 방향은 그대로).
-func line(at: PackedVector2Array, wide: float, col: Color, walked: float = 0.0, shift: Vector2 = Vector2.ZERO, from_tail: bool = false) -> float:
+## vary = 점마다 (굵기 배, 밝기 배): 비면 고르다.
+func line(at: PackedVector2Array, wide: float, col: Color, walked: float = 0.0, shift: Vector2 = Vector2.ZERO, from_tail: bool = false,
+		vary: PackedVector2Array = PackedVector2Array()) -> float:
 	var n := at.size()
 	if n < 2:
 		return walked
@@ -52,8 +54,12 @@ func line(at: PackedVector2Array, wide: float, col: Color, walked: float = 0.0, 
 		for i in range(1, n):
 			walked -= at[i].distance_to(at[i - 1])
 	var was := false
+	var plain := col
 	for i in n:
 		var side := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)]).orthogonal().normalized() * wide * 0.5
+		if i < vary.size():
+			side *= vary[i].x
+			col = Color(plain.r * vary[i].y, plain.g * vary[i].y, plain.b * vary[i].y, plain.a)
 		if i > 0:
 			walked += at[i].distance_to(at[i - 1])
 		var flip := side.dot(LIGHT) < 0.0
