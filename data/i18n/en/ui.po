@@ -898,6 +898,10 @@ msgstr "Pair"
 msgid "연타"
 msgstr "Combo"
 
+#: data/ui/upgrade_readout.tres
+msgid "번짐"
+msgstr "Spreads"
+
 #: data/ui/upgrade_readout.tres:
 msgid "기절"
 msgstr "Stun"

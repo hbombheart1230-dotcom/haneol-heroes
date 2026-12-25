@@ -65,9 +65,9 @@ func test_long_breath_adds_a_bite() -> void:
 	var l := UpgradeReadout.lines(long_up, b, 1)
 	assert_str(String(l[0]["label"])).is_equal("무는 횟수")
 	assert_str(String(l[0]["from"])).is_equal(str(n))
-	assert_str(String(l[0]["to"])).is_equal(str(n + 1))
+	assert_str(String(l[0]["to"])).is_equal(str(n + 2))  # 12-25 대장 한 몸에 닿는 타 수: 한 입 더 = 두 입 (옛 critter_dmg·quick이 준 입 수를 이어받음)
 	b.apply(long_up)
-	assert_int(d.bites).is_equal(n + 1)
+	assert_int(d.bites).is_equal(n + 2)
 	assert_bool(UpgradeEffect.useful(b, long_up)).is_true()
 
 
