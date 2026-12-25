@@ -65,7 +65,7 @@ func skip() -> void:
 
 
 func _process(delta: float) -> void:
-	if busy():
+	if busy() and visible:  # 설정이 덮은 동안 (SettingsCover)은 기다린다: 밑에서 끝나면 멈춤이 엉킨다
 		step(delta / maxf(Engine.time_scale, 0.001))  # 늘 실제 시간으로 (UpgradeCards와 같음)
 
 
@@ -83,7 +83,7 @@ func step(real_delta: float) -> void:
 
 ## 쓰는 동안 모든 누름을 먹고, 누르면 넘어간다.
 func _input(event: InputEvent) -> void:
-	if not busy() or not (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton):
+	if not busy() or not visible or not (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton):
 		return
 	get_viewport().set_input_as_handled()
 	if not event is InputEventScreenDrag and event.is_pressed():
