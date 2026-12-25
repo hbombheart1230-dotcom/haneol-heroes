@@ -21,6 +21,12 @@ msgstr "Thunderquake · Rising Rock"
 msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
 msgstr "Cracks close on the strongest foe\nand a great rock erupts"
 
+msgid "땅이 길게 갈라진다"
+msgstr "Long cracks strike foes"
+
+msgid "솟던 땅이 멈추지 않고\n네 갈래로 길게 갈라진다"
+msgstr "The heave runs on,\nsplitting four long cracks"
+
 msgid "정복자의 일격 · 번지는 땅"
 msgstr "Conqueror's Blow · Rolling Earth"
 

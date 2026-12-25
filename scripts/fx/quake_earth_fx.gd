@@ -87,6 +87,47 @@ func heave(delay: float, time: float) -> void:
 	stay(delay + time)
 
 
+## 땅 가르기 (32): ways 쪽에 가장 가까운 큰 금들이 원 끝에서 far까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
+func rift(ways: PackedVector2Array, far: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = VfxRng.i()
+	var left := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
+	for w in ways:
+		if left.is_empty():
+			return
+		var best: Dictionary = left[0]
+		for p: Dictionary in left:
+			if absf(_tip(p).angle_to(w)) < absf(_tip(best).angle_to(w)):
+				best = p
+		left.erase(best)
+		var pts: PackedVector2Array = best["pts"].duplicate()
+		var tip := _tip(best)
+		var n := maxi(roundi((far - tip.length()) / (reach / data.joints)), 3)
+		best["from"] = pts.size() - 1
+		best["tip"] = tip.length()
+		best["far"] = far
+		for i in range(1, n + 1):
+			var k := float(i) / n
+			var way := tip.lerp(w * far, k)  # 제 끝에서 갈 쪽으로 천천히 돌아선다
+			pts.append(way + way.normalized().orthogonal() * (rng.randf_range(-13.0, 13.0) if i < n else 0.0))
+		best["pts"] = pts
+
+
+static func _tip(p: Dictionary) -> Vector2:
+	var pts: PackedVector2Array = p["pts"]
+	return pts[pts.size() - 1]
+
+
+## 자라는 금이 지금 몇 마디까지 갔나 (앞이 원 끝을 지난 만큼).
+func _grown(p: Dictionary) -> float:
+	var from := float(p["from"])
+	return lerpf(from, _segs(p), clampf((front() * reach * 1.1 - float(p["tip"])) / maxf(float(p["far"]) - float(p["tip"]), 1.0), 0.0, 1.0))
+
+
+static func _segs(p: Dictionary) -> int:
+	return (p["pts"] as PackedVector2Array).size() - 1
+
+
 ## 솟음을 그만둔다 (구역 넘기).
 func calm() -> void:
 	_heave_at = INF
@@ -154,14 +195,17 @@ func _draw() -> void:
 	for p in _paths:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
 		if k > 0.0:
-			_strip(s, p["pts"], float(p["w"]), k)
+			if p.has("from"):
+				var shown := _grown(p)
+				_strip(s, p["pts"], float(p["w"]) * lerpf(1.0, 1.5, (shown - float(p["from"])) / (_segs(p) - float(p["from"]))), shown, shown)  # 자랄수록 밑동도 벌어진다
+			else:
+				_strip(s, p["pts"], float(p["w"]), k * _segs(p), _segs(p))
 	s.flush(self, data.crack_tex)
 
 
-## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → 끝 1), k까지만. s에 새 띠로 보탠다.
-func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
+## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. s에 새 띠로 보탠다.
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float) -> void:
 	var segs := pts.size() - 1
-	var shown := k * segs
 	s.cut()
 	for i in segs + 1:
 		var f := minf(float(i), shown)
@@ -170,7 +214,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
 		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up)
-		s.pair(at - n, at + n, f / segs, data.tint, data.tint)
+		s.pair(at - n, at + n, f / whole, data.tint, data.tint)
 		if float(i) >= shown:
 			break
 
