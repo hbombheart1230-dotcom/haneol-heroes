@@ -7,14 +7,16 @@ var _records := {}
 
 
 func before_test() -> void:
+	var gs: Script = GameSettings
 	for k in WinHold.KEYS:  # 대장이 쓰러지는 순간 이김이 적힌다
-		var v: Variant = (GameSettings as Script).get(k)
+		var v: Variant = gs.get(k)
 		_records[k] = v.duplicate(true) if v is Dictionary else v
 
 
 func after_test() -> void:
+	var gs: Script = GameSettings
 	for k: StringName in _records:
-		(GameSettings as Script).set(k, _records[k])
+		gs.set(k, _records[k])
 	FoeHunt.stop()
 	get_tree().paused = false
 	GameTime.reset()
