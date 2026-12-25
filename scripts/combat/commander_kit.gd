@@ -127,7 +127,7 @@ static func _strongest(src: Array, chained: bool) -> int:
 
 ## 순수 로직: 피해만 주는 맨 공격인가 (방패 세우기·장판·당기기·밀기·장막·깨우기 같은 독자 기술은 건드리지 않는다).
 static func plain(a: EnemyAttackData) -> bool:
-	return a != null and a.damage > 0 and a.spawn_on_strike == null and a.patch == null and a.pull_distance <= 0.0 			and a.push_distance <= 0.0 and a.curtain_px <= 0.0 and a.wake_stun_mult >= 1.0 and a.path_walls == null
+	return a != null and not a.kit_keep and a.damage > 0 and a.spawn_on_strike == null and a.patch == null and a.pull_distance <= 0.0 			and a.push_distance <= 0.0 and a.curtain_px <= 0.0 and a.wake_stun_mult >= 1.0 and a.path_walls == null
 
 
 ## 순수 로직: 목록에 짜 둔 사슬(이어치기·사슬 처음으로)이 있나.

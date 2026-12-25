@@ -233,6 +233,8 @@ enum LeapStyle { JUMP, BURROW }
 @export var root_time: float = 0.0
 ## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
 @export var marks: BossMarkData
+## 적장 꾸러미(CommanderKit)가 큰·작은 공격으로 바꾸지 않는다: 예고·피해를 자료 그대로 (4군 궁수 화살 비 — 안 그러면 최대 체력의 40·55·80%).
+@export var kit_keep: bool = false
 ## true면 줄 공격(돌진·찌르기)이어도 우두머리의 빠질 길 막기(BossFeelData.lane_flanks)를 안 깐다 — 좁은 띠 그대로 (12-22 부채 몫 줄이기로 바꾼 띠).
 @export var no_lane_flanks: bool = false
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
