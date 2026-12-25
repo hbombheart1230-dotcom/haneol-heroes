@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 
 ## 꽃잎이 적 하나를 한 번 치고 (대장·중장은 빼고: 넓게는 떼의 몫, 대장에게는 큰 나비가 한 방이다) 졸병은 바깥으로 날린다 (갑옷·우두머리는 ComboSteps.launch의 배율대로). 지금 무적이면 몫을 쓰지 않는다.
 func _strike(en: Enemy) -> void:
-	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0 or CritterPile.rank(en) >= 2:
+	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0 or en.data.is_boss or en.data.boss_feel != null:
 		return
 	var id := en.get_instance_id()
 	if _hit.has(id):
