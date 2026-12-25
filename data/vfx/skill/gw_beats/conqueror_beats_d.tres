@@ -4,14 +4,13 @@
 ; 본 그림은 낮은 단계에서 줄이고 (빛 0.5→0.2, 겹 2→1, 하늘 번개 3단계부터, 조각 10→6, 바닥 2.2→1.4초 · gw_new/conqueror_new.tres),
 ; 그 대신 쿵-쿵-쾅 박자를 작은 그림으로: 예비(몸으로 모이는 먹 먼지) → 쿵·쿵(둘레 땅 갈라짐, 0·0.13초)
 ; → 쾅(맞은 적마다 몸 위 0.1초 보랏빛 먹 호, 몸 밖으로 ~15%) → 잇기·흩어짐(둘레로 퍼지는 먹 먼지, 바닥 자국 1.4초).
-; 0·1단계는 본 그림 대신 쾅에 판정 끝 얇은 먹 고리 (gwanggaeto_conqueror decal_from_stage 2). 단계는 수가 는다 (갈라짐 2→4, 먼지 2→6, 호 3→6). 도장 2단계·컷인 3단계(SkillFxGate)는 그대로.
+; (판정 끝 얇은 고리는 12-25에 걷어 냄.) 단계는 수가 는다 (갈라짐 2→4, 먼지 2→6, 호 3→6). 도장 2단계·컷인 3단계(SkillFxGate)는 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
 [ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/conq_gather.tres" id="v_gather"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/conq_thud.tres" id="v_thud"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/conq_dust.tres" id="v_dust"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/conq_ring.tres" id="v_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
 
 [sub_resource type="Resource" id="b_gather"]
@@ -56,14 +55,6 @@ over_color = Color(0.86, 0.834, 0.74, 1)
 over_rim = 1.3
 over_px = 84.0
 
-[sub_resource type="Resource" id="b_ring"]
-script = ExtResource("2_beat")
-phase = 1
-vfx = ExtResource("v_ring")
-to_stage = 1
-at = 0.26
-size_k = 1.0
-
 [sub_resource type="Resource" id="b_dust"]
 script = ExtResource("2_beat")
 phase = 2
@@ -78,4 +69,4 @@ dir_mode = 1
 
 [resource]
 script = ExtResource("1_seq")
-beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_thud1"), SubResource("b_thud2"), SubResource("b_arc"), SubResource("b_ring"), SubResource("b_dust")])
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_thud1"), SubResource("b_thud2"), SubResource("b_arc"), SubResource("b_dust")])

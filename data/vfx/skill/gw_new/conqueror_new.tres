@@ -2,13 +2,13 @@
 
 [ext_resource type="Resource" path="res://data/feel/stage_look/gwanggaeto_conq_new.tres" id="look_new"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
-[ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="edge_hit"]
-[ext_resource type="Texture2D" path="res://assets/vfx/royal_shock.png" id="2_tex"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_crown.tres" id="ramp_crown"]
 
 ; 안 D (12-15 사용자 20.6 "정복자의 일격은 아직 심하다"): 빛 0.5→0.2, 겹 2→1, 하늘 번개 3단계부터, 조각 10→6, 바닥 2.2→1.4초·옅게, 깜빡임 0.6→0.3, 본 그림이 판정 밖으로 35% 커지던 것 1.1배로·0.55→0.42초, 0·1단계는 본 그림(보랏빛 소용돌이 조각) 대신 얇은 먹 고리 (Codex D 1차 "보랏빛 덩어리가 0단계부터 덮음").
 ; 12-15 보라 → 낙뢰 번개 푸른빛 (와키·적장과 헷갈림), 조각 번쩍 1.0→0.4 (Codex 조각 불투명).
 ; 줄인 몫은 짜인 연출 박자(gw_beats/conqueror_beats_d.tres)가 쿵-쿵-쾅으로 채운다.
+
+; 12-25 (30, 사용자 "노이즈만 제거하든지"): 옥쇄와 적을 덮던 검은 원판·검은 부스러기(본 그림 조각과 그을린 바닥)를 걷어 냄 (판정 끝 불똥 표시도: 본 그림이 없으면 둘레에 새로 켜져 고리가 된다). 옥쇄·박자·소리·떨림은 그대로.
 
 [resource]
 script = ExtResource("1_vfx")
@@ -35,34 +35,13 @@ bolt_time = 0.22
 bolt_height = 420.0
 bolt_color = Color(1, 0.97, 0.86, 1)
 bolt_from_stage = 3
-decal = ExtResource("2_tex")
-decal_size = 480.0
-decal_grow = 1.1
-decal_time = 0.42
-decal_spin = 1.0
-decal_layers = 1
-decal_from_stage = 2
 glow = 0.2
 glow_color = Color(0.95, 0.921, 0.817, 1)
-piece_count = 6
-piece_sweep = 0.12
-piece_spin_in = 0.6
-piece_pop = 0.0
-piece_push = 0.0
-piece_scatter = 70.0
-piece_flash = 0.4
-ground_time = 1.4
-ground_size = 440.0
-ground_color = Color(0.1, 0.08, 0.06, 0.45)
 flicker = 0.3
 twist = 0.6
 art_fill = 0.87
 fit_exact = true
-edge_mark_vfx = ExtResource("edge_hit")
 growth = true
 gold_ring = false
-ink_shadow = Color(0.06, 0.05, 0.04, 0.85)
-ink_shadow_width = 1.35
-ink_shadow_size = 1.05
 ; 12-17 효과 손질 '새로' (광개토 효과): 단계마다 모양 (stage_look). 나머지는 지금과 같음.
 stage_look = ExtResource("look_new")
