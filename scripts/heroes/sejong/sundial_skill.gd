@@ -21,9 +21,10 @@ extends SkillDef
 @export_group("넓게 · 바늘 그늘 (SundialFan, 32)")
 ## 바늘 뒤로 끌리는 먹 부채: 너비(도) = fan_deg + 장마다 fan_deg_per_card. 지나는 적에게 damage × fan_share × 장 수를 한 번 더 (0이면 끔).
 @export var fan_share: float = 0.1
-@export var fan_deg: float = 35.0
-@export var fan_deg_per_card: float = 25.0
+@export var fan_deg: float = 40.0
+@export var fan_deg_per_card: float = 30.0
 @export var fan_color: Color = Color(0.06, 0.05, 0.09, 0.95)
+@export var fan_rim: Color = Color(1.35, 1.05, 0.5, 1.0)  ## 닿는 끝의 금빛 붓 테 (검은 판과 어두운 땅에서도 너비가 보이게)
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
