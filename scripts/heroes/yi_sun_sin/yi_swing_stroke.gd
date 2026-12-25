@@ -108,6 +108,11 @@ static func wave(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
 	Feedback.vfx_swing(f.swing_wave_tex, center, b, w, 1.0, sw)
 
 
+## (외부 호출용)
+static func later(ctx: SkillContext, delay: float, fn: Callable) -> void:
+	_later(ctx, delay, fn)
+
+
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
 	if delay <= 0.0:
 		fn.call()

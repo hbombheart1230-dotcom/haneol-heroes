@@ -98,45 +98,21 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 
 ## 외줄기 (32, 메인 12-26): 막타 한 획 = 칼끝에서 시작해 0.08초에 끝까지 뻗는 붓 획. 짙은 쪽빛 몸 + 밝은 날 한 줄, 앞(영웅 쪽)은 굵고
 ## 끝은 갈라지며, 판정 순간(hit_in) 뒤 먹이 뒤에서부터 마른다. 맞는 폭(LINE_W)과 보이는 폭이 같다. 그림만.
-const LINE_INK := Color(0.02, 0.05, 0.16, 0.95)
 const LINE_W := 66.0
-const LINE_FROM := 70.0
-static var _line_sw: SwingStripData = null
+const LINE_FROM := 60.0
 
 
-static func line_swing() -> SwingStripData:
-	if _line_sw == null:
-		var f := YiFinisherFrame.get_default()
-		if f.swing_hit == null:
-			return null
-		_line_sw = f.swing_hit.duplicate() as SwingStripData
-		_line_sw.draw = 0.08  # 칼끝에서 끝까지 순식간에
-		_line_sw.peak_at = 0.95
-		_line_sw.hold = 0.12
-		_line_sw.dry = 0.4
-		_line_sw.swell = Vector2(1.0, 0.5)
-		_line_sw.taper_in = 0.0
-		_line_sw.taper_out = 0.55  # 끝이 가늘어지며
-		_line_sw.tail_min = 0.1
-		_line_sw.along = Vector2(1.2, 0.6)  # 앞(영웅 쪽) 굵고 끝은 가늘게
-		_line_sw.chew = 0.7  # 끝은 갈라져 마른다
-		_line_sw.chew_edge = 0.25
-		_line_sw.ink_peak = 0.0
-	return _line_sw
-
-
-static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
-	var l := s.look
-	if l == null or ctx == null:
-		return
-	var tex: Texture2D = l.final_stroke_tex if l.final_stroke_tex != null else l.streak_tex
-	var sw := line_swing()
-	if tex == null or sw == null:
+## 29 완성의 막타 붓 획(끝 해일 띠: 뿌리 까맣고 굵게, 끝은 푸른 결로 갈라짐)을 곧은 한 줄로: 칼끝에서 시작해 닿는 끝(line_len)까지.
+## 굵은 곳 폭 = 맞는 폭(LINE_W). 같은 그림·같은 붓 값(swing_wave), 길이만 늘려 쓴다 (판정 순간 머리가 끝에 닿음).
+static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, total: float) -> void:
+	var f := YiFinisherFrame.get_default()
+	if ctx == null or f.swing_wave == null or f.swing_wave_tex == null:
 		return
 	var a := center + dir * LINE_FROM
-	var b := center + dir * s.radius
-	YiSwingStroke.paint(ctx, sw, tex, a, b, LINE_W, 0.45, hit_in, LINE_INK, 1.25)  # 짙은 쪽빛 몸 (밑 먹 윤곽 위에)
-	YiSwingStroke.paint(ctx, sw, tex, a, b, LINE_W * 0.14, 2.2, hit_in)  # 밝은 날 한 줄
+	var b := center + dir * s.line_len
+	YiSwingStroke.later(ctx, total - f.swing_wave.peak_t(), func() -> void:
+		Feedback.vfx_swing(f.swing_wave_tex, a, b + dir * LINE_W * 0.05, LINE_W * f.swing_wave_rim_k, f.swing_wave_rim_bright, f.swing_wave)
+		Feedback.vfx_swing(f.swing_wave_tex, a, b, LINE_W, 1.0, f.swing_wave))
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.

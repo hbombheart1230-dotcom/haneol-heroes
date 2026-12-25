@@ -25,9 +25,10 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 	var a := dir.rotated(turn)
 	var out := a.rotated(deg_to_rad(l.lean_deg) * (0.4 if narrow else 1.0) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
 	var prog := clampf(k / 12.0, 0.0, 1.0) if s.is_line() and not side else -1.0  # 외줄기: 같은 줄 위로 초승달이 하나씩 앞으로 나아가며 길어진다
-	var length := s.radius * (l.side_len_k if side else l.line_len_k * lerpf(0.55, 1.5, prog) if prog >= 0.0 else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	var rr := minf(s.radius, s.line_len) if prog >= 0.0 else s.radius  # 외줄기는 닿는 끝(line_len)까지만 그린다
+	var length := rr * (lerpf(0.35, 0.85, prog) if prog >= 0.0 else l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
-	var tip := center + a * s.radius * (1.0 if side else lerpf(0.3, 0.95, prog) if prog >= 0.0 else l.reach_k[k % l.reach_k.size()])
+	var tip := center + a * (rr if prog >= 0.0 else s.radius) * (1.0 if side else lerpf(0.3, 0.95, prog) if prog >= 0.0 else l.reach_k[k % l.reach_k.size()])
 	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞
 	var over := 0.0  # 기운 획의 어깨가 맞는 거리를 넘으면 그만큼 안으로
 	for i in 9:

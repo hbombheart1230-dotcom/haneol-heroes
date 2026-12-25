@@ -44,6 +44,8 @@ extends SkillDef
 @export var boss_k: float = 1.0
 ## 외줄기 막타가 맞는 폭 (px): 보이는 먹 획과 같게. 줄 위 적은 닿는 끝까지 모두 꿴다.
 @export var line_w: float = 66.0
+## 외줄기 막타가 닿는 길이 (px, 보이는 획 길이와 같게).
+@export var line_len: float = 340.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 @export var side_at: float = 50.0
@@ -69,6 +71,7 @@ extends SkillDef
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 ## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만).
+const LINE_BREATH := 0.12  ## 외줄기: 마지막 초승달 뒤 숨 한 번(초)
 var _swing := false
 
 
@@ -89,15 +92,19 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var at := cut_times(n, total)
 	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
-		for k in n - 1:
-			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
+		if is_line():  # 외줄기: 앞으로 나가는 큰 초승달 셋 → 숨 한 번 → 막타 (보이는 칼만 줄임, 때리는 수·피해는 그대로)
+			for j in 3:
+				BladeStormFx.cut(ctx, self, center, dir, j * 6, n, maxf(total - LINE_BREATH - (2 - j) * 0.16, 0.0), 0.12)
+		else:
+			for k in n - 1:
+				BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
 		if side_cuts > 0:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
 	if _swing and is_line():
-		BladeStormFx.line_blade(ctx, self, center, dir, total)
-	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+		BladeStormFx.line_blade(ctx, self, center, dir, total)  # 29 완성 막타 붓 획 그대로 곧은 한 줄로
+	elif _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
@@ -173,7 +180,7 @@ func is_line() -> bool:
 ## 외줄기 막타의 줄 안인가: 영웅 앞 닿는 끝까지, 폭 line_w (+몸 반쪽).
 func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
-	return off.dot(dir) >= 0.0 and off.dot(dir) <= radius and absf(off.dot(dir.orthogonal())) <= line_w * 0.5 + 14.0
+	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= line_w * 0.5 + 14.0
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
