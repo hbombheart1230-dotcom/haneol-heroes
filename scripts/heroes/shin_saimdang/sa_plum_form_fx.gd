@@ -13,9 +13,9 @@ const DRY := 0.45
 const KNOTS := 4           ## 가지 하나의 마디
 const PETALS := 130
 const BALL := 45.0         ## 머리 위 덩이의 반지름
-const COLUMN := 34.0       ## 기둥 폭의 절반
+const COLUMN := 36.0       ## 기둥 폭의 절반
 const DROP := 0.12         ## 꽃잎 하나가 쏟아지는 초
-const SPLASH := 210.0      ## 바닥에서 튀는 끝
+const SPLASH := 270.0      ## 바닥에서 튀는 끝
 
 var _hops: Array[Dictionary] = []  ## {ref 갈 적, back 앞 꽃의 번호 (-1 = 매화 가운데), hop 몇 번째, turn, size, squash, kinks 마디의 꺾임, at 꽃이 필 자리, from}
 var _drops: Array[Dictionary] = []  ## 꽃비의 꽃잎 {from 흩어져 있던 자리, ball 덩이 속 자리 (단위 원), late 쏟아지는 차례 0~1, side 기둥 속 옆자리, far 튀는 자리, turn, size}
@@ -32,7 +32,7 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormF
 	for h: Array in hops:
 		var kinks := PackedFloat32Array()
 		for i in KNOTS - 1:
-			kinks.append(VfxRng.range_f(0.1, 0.22) * (1.0 if (i + n._hops.size()) % 2 == 0 else -1.0))
+			kinks.append(VfxRng.range_f(0.07, 0.15) * (1.0 if (i + n._hops.size()) % 2 == 0 else -1.0))
 		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(0.7, 1.2), "squash": VfxRng.range_f(0.72, 1.0),
 			"kinks": kinks, "at": (h[1] as Enemy).global_position - center, "from": Vector2.ZERO})
 	return n
@@ -47,7 +47,7 @@ static func rain(ctx: SkillContext, p_spot: FoeSpot, center: Vector2) -> SaPlumF
 		var way := TAU * i / PETALS
 		var side := VfxRng.range_f(-1.0, 1.0)
 		n._drops.append({"from": center - n.global_position + Vector2.from_angle(way * 7.0) * VfxRng.range_f(90.0, 300.0), "ball": Vector2.from_angle(VfxRng.range_f(0.0, TAU)) * sqrt(VfxRng.f()),
-			"late": float(i) / PETALS, "side": side * absf(side), "far": Vector2.from_angle(way * 11.0) * VfxRng.range_f(0.45, 1.0), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(30.0, 48.0)})
+			"late": float(i) / PETALS, "side": side * absf(side), "far": Vector2.from_angle(way * 11.0) * VfxRng.range_f(0.5, 1.0), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(42.0, 64.0)})
 	return n
 
 
@@ -111,26 +111,29 @@ func _paint_low() -> void:
 	b.flush(_low, PETAL)
 
 
-## 마디마다 꺾인 가지 하나: 마디마다 붓 획 한 번 (갈라진 뿌리에서 뾰족한 끝으로), 뒤로 갈수록 가늘다. 꺾인 자리에서 잔가지가 난다.
+## 마디마다 꺾인 가지 하나: 갈라진 뿌리에서 뾰족한 끝까지 붓 획 한 번 (뒤로 갈수록 가늘다). 꺾인 자리에서 잔가지가 난다.
 func _branch(b: SaBrushBatch, h: Dictionary, k: float, c: Color) -> void:
 	var a: Vector2 = h["from"]
 	var go: Vector2 = (h["at"] as Vector2) - a
 	var kinks: PackedFloat32Array = h["kinks"]
-	var from := a
-	for i in KNOTS:
-		var grown := clampf(k * KNOTS - i, 0.0, 1.0)
-		if grown <= 0.0:
-			return
-		var to := a + go * (float(i + 1) / KNOTS)
-		if i < KNOTS - 1:
-			to += go.orthogonal() * kinks[i]
-		var thick := lerpf(46.0, 17.0, float(i) / (KNOTS - 1)) * pow(0.78, float(h["hop"]))
-		var way := PackedVector2Array([from - (to - from) * 0.08, from.lerp(to, 0.5), to + (to - from) * 0.16])
-		b.ribbon(way, thick, c, _dry() * 0.7, grown)
-		if i > 0 and grown >= 1.0:
-			var twig := (to - from).rotated(-0.8 * signf(kinks[i - 1])) * 0.5
-			b.ribbon(PackedVector2Array([from, from + twig * 0.5, from + twig]), thick * 0.5, c, _dry() * 0.7, 1.0)
-		from = to
+	var thick := 46.0 * pow(0.8, float(h["hop"]))
+	var way := PackedVector2Array([a])
+	var knots := PackedVector2Array([a])
+	for i in range(1, KNOTS + 1):
+		var to := a + go * (float(i) / KNOTS)
+		if i < KNOTS:
+			to += go.orthogonal() * kinks[i - 1]
+		var was := knots[-1]
+		way.append(was.lerp(to, 0.12))  # 꺾이는 자리 앞뒤로 점을 두어 먹이 찢기지 않게
+		way.append(was.lerp(to, 0.88))
+		knots.append(to)
+	way.append(knots[-1])
+	b.ribbon(way, thick, c, _dry() * 0.7, k)
+	for i in range(1, KNOTS):
+		var out := clampf((k - float(i) / KNOTS) * 3.0, 0.0, 1.0)
+		if out > 0.0:
+			var twig := (knots[i] - knots[i - 1]).rotated(0.75 * signf(kinks[i - 1])) * 0.55
+			b.ribbon(PackedVector2Array([knots[i], knots[i] + twig * 0.5, knots[i] + twig]), thick * 0.4, c, _dry() * 0.7, out)
 
 
 ## 꽃 하나: 꽃잎 다섯이 벌어지고 (뿌리에서 먼 꽃일수록 천천히), 끝에서 바깥으로 흩어진다. 크기·돌림·기울기는 저마다.
@@ -181,7 +184,7 @@ func _pour(b: SaBrushBatch, low: bool) -> void:
 			turn += k * 2.0
 			over = at.y < top.y * 0.75 or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
 		else:
-			var k := clampf((_t - maxf(leave + DROP, hit - 0.04)) / 0.3, 0.0, 1.0)
+			var k := clampf((_t - leave - DROP) / 0.34, 0.0, 1.0)
 			at = feet + (d["far"] as Vector2) * Vector2(SPLASH, SPLASH * 0.6) * (1.0 - (1.0 - k) * (1.0 - k)) - Vector2(0.0, 34.0 * sin(k * PI))
 			turn += k * 5.0
 			size *= 1.15

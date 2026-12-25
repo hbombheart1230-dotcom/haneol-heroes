@@ -8,7 +8,7 @@ extends RefCounted
 const SPREAD := 0.36                      ## 먹이 끝까지 풀리는 초
 const WAVES := 12                         ## 풀리는 동안 맞는지 보는 횟수
 const PUSH := 90.0
-const TO_BOSS := 0.3                      ## 겹화폭이 대장급에게 주는 몫 (쓸어버리기의 자리는 떼)
+const TO_BOSS := 0.15                     ## 겹화폭이 대장급에게 주는 몫 (쓸어버리기의 자리는 떼)
 const BEATS: Array[float] = [0.3, 0.52, 0.7]  ## 맞는 때 (감기 시작하고부터)
 const SHARE: Array[float] = [0.15, 0.2, 0.65]
 const ROOM := 60.0                       ## 죄는 폭: 적 몸에서 이만큼 더 (맞는 곳 = 다 감긴 획의 바깥 끝)

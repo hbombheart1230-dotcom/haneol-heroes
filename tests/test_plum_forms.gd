@@ -1,0 +1,56 @@
+extends FormGroundRig
+## 사임당 매화 변형 (32). 변형을 안 고른 완성과 견줘 튀는 꽃잎은 떼에서, 꽃비는 대장에서 1.2~1.3배, 반대쪽은 0.7~0.85배 (메인 12-26). [form-ground] 줄에 수를 남긴다.
+
+const SWEEP := &"plum_branch"
+const FOCUS := &"plum_rain"
+
+
+func test_each_side_wins_its_own_ground() -> void:
+	await _compare(&"counter", SWEEP, FOCUS)
+
+
+## 큰 나비까지 합해도 '완성 + 큰 나비'의 1.3배를 넘지 않고, 큰 나비 몫은 변형이 바꾸지 않는다.
+func test_the_rain_does_not_go_around_the_butterfly_cap() -> void:
+	var boss := [[Vector2(110, 0), UnframedBoss.of(BOSS)]]
+	var full := await _dealt(&"counter", &"", boss)
+	var rain := await _dealt(&"counter", FOCUS, boss)
+	var full_fly := await _dealt(&"counter", &"", boss, 0.0, 40.0)
+	var rain_fly := await _dealt(&"counter", FOCUS, boss, 0.0, 40.0)
+	var k := float(rain_fly["대장"]) / float(full_fly["대장"])
+	print("[form-ground] 큰 나비까지: 완성 %s, 완성+나비 %s, 꽃비 %s, 꽃비+나비 %s (%.2f배)" % [full, full_fly, rain, rain_fly, k])
+	assert_int(int(full_fly["대장"])).is_greater(int(full["대장"]))
+	assert_int(int(rain_fly["대장"]) - int(rain["대장"])).is_equal(int(full_fly["대장"]) - int(full["대장"]))
+	assert_float(k).is_less_equal(1.3)
+
+
+## 가지는 한 적에 한 번만, 340 안까지만 핀다.
+func test_the_branch_blooms_once_on_each_foe() -> void:
+	var rb := _full(&"counter", SWEEP)
+	var s := rb.hero.kit.counter as PlumBlossomSkill
+	_foe(Vector2(120, 0), SOLDIER)
+	_foe(Vector2(250, 40), SOLDIER)
+	_foe(Vector2(-420, 0), SOLDIER)
+	ctx.skill = s
+	PlumForms._leap(s, ctx, Vector2.ZERO)
+	for i in 70:
+		await get_tree().physics_frame
+	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
+
+
+## 쏟아지기 0.1초 전에 못박은 자리를 떠난 대장은 큰 한 방을 피한다.
+func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
+	for leaves in [false, true]:
+		enemies.clear()
+		var rb := _full(&"counter", FOCUS)
+		var s := rb.hero.kit.counter as PlumBlossomSkill
+		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		ctx.skill = s
+		PlumForms._rain(s, ctx, Vector2.ZERO)
+		var t := 0.0
+		for i in 60:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if leaves and t > PlumForms.RAIN[-1] - 0.06:
+				boss.global_position = Vector2(-300, 0)
+		assert_int(int(boss.get_meta(&"n"))).is_equal(2 if leaves else 3)
+		player.free()

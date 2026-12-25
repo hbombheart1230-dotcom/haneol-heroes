@@ -1535,8 +1535,8 @@ msgstr "Plum · Leaping Petals"
 msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
 msgstr "Plum branches leap foe to foe\nand bloom on each"
 
-msgid "꽃잎이 가장 센 적 위로 모여\n비처럼 쏟아진다"
+msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
 msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
-msgid "꽃잎이 남아 계속 친다"
-msgstr "Petals linger and strike"
+msgid "꽃잎이 센 적에게 쏟아진다"
+msgstr "Petals pour on the strongest"
