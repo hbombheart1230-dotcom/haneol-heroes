@@ -25,9 +25,9 @@ func test_only_bot13_has_the_cells() -> void:
 
 func test_measuring_needs_a_known_hand() -> void:
 	var ap := "res://tools/sim/ap/stages_run.gd"
-	for raw: String in ["", "humann", "v13", "persona24"]:
+	for raw: String in ["", "humann", "v13", "persona25"]:
 		assert_bool(BotHands.refuses(raw, ap)).is_true()
-	for raw: String in ["plain", "human", "persona0", "v13persona23", "v13human"]:
+	for raw: String in ["plain", "human", "persona0", "persona24", "v13persona23", "v13human"]:
 		assert_bool(BotHands.refuses(raw, ap)).is_false()
 	assert_bool(BotHands.refuses("", "res://tools/shots/boss_fight_movie.gd")).is_false()
 
