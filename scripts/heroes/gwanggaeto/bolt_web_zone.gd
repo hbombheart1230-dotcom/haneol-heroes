@@ -2,7 +2,7 @@ class_name BoltWebZone
 extends DamageZone
 ## 낙뢰 · 튀는 벼락 (32, 쓸어버리기): 큰 벼락이 꽂힌 적에게서 번갯줄이 옆 적으로, 또 그 옆으로 이어져 그물이 되고,
 ## 다 이어지면 그물 전체가 한 번 번쩍이며 끝난다. 완성의 거듭 꽂히는 기둥 대신이다.
-## 줄 하나 = 이어진 적 하나: 이어질 때 한 번, 그물이 번쩍일 때 한 번 맞는다. 그림은 GwStorm.web_link · web_flash.
+## 줄 하나 = 이어진 적 하나: 이어질 때 한 번, 그물이 번쩍일 때 한 번 맞는다 (번쩍일 때는 뿌리의 적도). 그림은 GwStorm.web_link · web_flash.
 
 const AFTER := 0.16  ## 큰 벼락이 걷히고 첫 줄이 튀기까지 (초)
 const STEP := 0.1    ## 한 번 튀는 간격 (초)
@@ -13,6 +13,7 @@ const SFX := &"mat_lightning"
 var wait: float = 0.0   ## 큰 벼락이 꽂힐 때까지 (초)
 var first: Enemy        # 큰 벼락이 꽂히는 적
 var at: Vector2         # 그 자리 (먼저 쓰러져도 거기서 잇는다)
+var root_damage: int = 0  ## 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 피해
 var count: int = 11     ## 이어지는 적의 상한
 var link: float = 190.0  ## 한 칸의 길이 (px)
 var reach: float = 340.0  ## 큰 벼락 자리에서 이 안까지만
@@ -70,14 +71,20 @@ func _spread(n: int) -> bool:
 
 ## 그물 전체가 한 번 번쩍이고, 이어진 적이 모두 한 번 더 맞는다.
 func _flash() -> void:
-	if links.is_empty():
+	if links.is_empty() and not _here(first):
 		return
 	if is_instance_valid(storm):
+		if links.is_empty():  # 튈 데가 없으면 줄 셋이 그 적에게 되돌아온다
+			for i in 3:
+				var out := Vector2.from_angle(TAU * (i + 0.2) / 3.0) * Vector2(110.0, 70.0)
+				storm.web_flash(first.global_position + out, first.global_position, GwStormMesh.LINKS.x + i)
 		for i in links.size():
 			storm.web_flash(_root(links[i].from), _foot(i), links[i].set)
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 5.0, 0.8)
 	ctx.shake(0.25)
+	if root_damage > 0 and _here(first):
+		ctx.tick_hit(first, root_damage)
 	for l: Dictionary in links:
 		if _here(l.to):
 			ctx.tick_hit(l.to, damage)

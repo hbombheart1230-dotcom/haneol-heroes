@@ -56,7 +56,9 @@ extends SkillDef
 @export var pillar_grow: float = 1.0
 ## 변형 튀는 벼락: 0보다 크면 기둥은 한 번만 꽂히고, 거기서 이만큼의 적에게 번갯줄이 이어진다 (BoltWebZone). 한 번 = damage × leap_ratio.
 @export var leap_count: int = 0
-@export var leap_ratio: float = 1.0
+@export var leap_ratio: float = 1.5
+@export var leap_big: float = 8.0  ## 거듭 꽂히던 것을 한 방에: 큰 벼락 하나의 피해 배율
+@export var leap_root: float = 3.0  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
@@ -129,7 +131,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var post: StandBoltFx = null
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
 			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
-		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big, null, false, false, post)
+		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
+		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, null, false, false, post)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			if leap_count > 0 and pillar > 1:
@@ -328,6 +331,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.at = foe.global_position
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
+	z.root_damage = roundi(damage * leap_root)
 	z.storm = GwStorm.of(ctx.fx) if vfx_impact else null
 	ctx.add_to_world(z, z.at)
 
