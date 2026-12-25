@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 맞은 순간만 쓰는 신호 (HurtCue·HurtCueData·HapticPlayer.hurt, 12-25 "언제 맞았는지를 잘 모르겠어"):
-## 어두워짐 시간표·층·간격, 때린 쪽 획, 두 박자 진동과 내 진동 쉼, 시뮬에서는 아무것도 안 함.
+## 어두워짐 시간표·층·간격, 두 박자 진동과 내 진동 쉼, 시뮬에서는 아무것도 안 함.
 
 var _was_on := true
 
@@ -52,14 +52,12 @@ func test_veil_is_instant_short_and_two_sizes() -> void:
 	assert_float(d.veil.get_luminance()).is_less(0.1)
 
 
-## 막은 내 기술 그림 위, 날아오는 탄·예고 아래. 영웅·획은 막 위.
+## 막은 내 기술 그림 위, 날아오는 탄·예고 아래. 영웅은 막 위.
 func test_layers_keep_warnings_bright() -> void:
 	var d := HurtCueData.get_default()
 	assert_int(d.veil_z).is_greater(HurtFeelData.get_default().over_fx_z)
 	assert_int(d.veil_z).is_less(ShotTrailData.default().shot_z)
 	assert_int(d.hero_z).is_greater(d.veil_z)
-	assert_int(d.stroke_z).is_greater_equal(d.veil_z)  # 막 위 (막의 아이라 뒤에 그림)
-	assert_int(d.stroke_z).is_less(d.hero_z)  # 영웅 뒤: 몸을 안 가린다
 	assert_int(d.hero_z).is_less(21)  # 예고 채움(21)·테(22) 아래
 
 
@@ -85,7 +83,7 @@ func test_chained_hits_stay_dim_without_flicker() -> void:
 		var was := 0.0
 		for t in range(0, 4000, 10):
 			if t % step_ms == 0:
-				c.show_hit(t % (step_ms * 3) == 0, Vector2.LEFT)
+				c.show_hit(t % (step_ms * 3) == 0)
 			else:
 				c._step()
 			var k := c.veil_now()
@@ -101,7 +99,7 @@ func test_chained_hits_stay_dim_without_flicker() -> void:
 		GameTime.film_ms += int((c.data.gap + c.data.fade) * 1000.0) + 10
 		c._step()
 		assert_float(c.veil_now()).is_equal(0.0)
-		c.show_hit(false, Vector2.LEFT)
+		c.show_hit(false)
 		assert_float(c.veil_now()).is_equal(1.0)  # 쉬었다 맞으면 다시 제대로
 
 
@@ -117,18 +115,19 @@ func test_haptic_and_sound_end_before_the_next_hit_can_land() -> void:
 			assert_float((load("res://assets/audio/%s.wav" % n) as AudioStream).get_length()).is_less(gap)
 
 
-## 휜 획: 때린 쪽에서 들어와 몸 가운데를 비켜 반대쪽으로 빠지고 0.12초 안에 사라진다. 발밑으로는 안 휜다.
-func test_stroke_bends_past_the_body_and_is_gone_fast() -> void:
-	var d := HurtCueData.get_default()
-	assert_object(d.stroke_tex).is_not_null()
-	assert_float(d.stroke_end).is_less_equal(0.12)
-	assert_vector(d.stroke_at(d.stroke_end)).is_equal(Vector2.ZERO)
-	for from: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2(-1, 1).normalized()]:
-		var pts := d.stroke_points(from, false, 14)
-		assert_float(pts[0].dot(from)).is_greater(100.0)
-		assert_float(pts[14].dot(from)).is_less(-100.0)
-		assert_float(pts[7].length()).is_greater(d.stroke_thick * 0.75)
-		assert_float((pts[7] - (pts[0] + pts[14]) * 0.5).y).is_less_equal(0.01)
+## 걷힌 뒤 이어 맞아도 그림이 살아 있다 (0에서 스며 오르는 첫 틀에 꺼지지 않게).
+func test_chained_hit_after_the_veil_cleared_still_shows() -> void:
+	var c := _cue(_player())
+	c.show_hit(false)
+	GameTime.film_ms += 500
+	c._step()
+	assert_bool(c.visible).is_false()
+	c.show_hit(false)
+	assert_bool(c.visible).is_true()
+	assert_bool(c.is_processing()).is_true()
+	GameTime.film_ms += 150
+	c._step()
+	assert_float(c.self_modulate.a).is_equal_approx(c.data.chain_level, 0.001)
 
 
 func test_sim_guard_and_light_hits_show_nothing() -> void:
@@ -144,7 +143,7 @@ func test_sim_guard_and_light_hits_show_nothing() -> void:
 ## 필살 맞음은 제 연출이 맡는다.
 func test_cancel_clears_and_dim_returns() -> void:
 	var c := _cue(_player())
-	c.show_hit(true, Vector2.LEFT)
+	c.show_hit(true)
 	HurtCue.cancel()
 	assert_bool(c.visible).is_false()
 	assert_int(HurtCue.lift_z).is_equal(0)
@@ -154,22 +153,8 @@ func test_cancel_clears_and_dim_returns() -> void:
 func test_covered_hero_gets_a_thinner_veil() -> void:
 	var c := _cue(_player())
 	HeroOcclusion.hero_covered = true
-	c.show_hit(false, Vector2.LEFT)
+	c.show_hit(false)
 	assert_float(c.self_modulate.a).is_equal_approx(c.data.covered_mult, 0.001)
-
-
-func test_stroke_side_follows_the_attacker() -> void:
-	var c := _cue(_player())
-	var foe: Node2D = auto_free(Node2D.new())
-	add_child(foe)
-	foe.global_position = c.player.global_position + Vector2(80, 0)
-	c.player.hit_log.src = foe
-	assert_vector(c._side().normalized()).is_equal_approx(Vector2.RIGHT, Vector2(0.001, 0.001))
-	c.player.hurt_beat.from_above = true
-	assert_vector(c._side()).is_equal(Vector2.UP)
-	c.player.hurt_beat.from_above = false
-	c.player.hit_log.src = null
-	assert_vector(c._side()).is_equal(Vector2.ZERO)  # 모르면 획 없음
 
 
 ## 맞음 진동은 더 센 내 진동 바로 뒤에도 나가고, 그 뒤 잠깐 내 진동은 쉰다. 알림 진동은 나간다.
@@ -232,10 +217,13 @@ func test_pilsal_warnings_keep_the_veil_thin() -> void:
 	var warn: Node2D = auto_free(Node2D.new())
 	add_child(warn)
 	warn.add_to_group(HurtCue.LIT)
-	c.show_hit(true, Vector2.LEFT)
+	c.show_hit(true)
 	assert_float(c.self_modulate.a).is_equal_approx(c.data.lit_mult, 0.001)
 	warn.visible = false
 	c._step()
+	assert_float(c.self_modulate.a).is_equal_approx(c.data.lit_mult, 0.001)  # 도중에 확 어두워지지 않는다
+	GameTime.film_ms += 2000
+	c.show_hit(true)
 	assert_float(c.self_modulate.a).is_equal(1.0)
 
 
