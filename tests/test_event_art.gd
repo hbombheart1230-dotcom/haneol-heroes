@@ -111,10 +111,12 @@ func test_smashed_snow_stays_inside_the_band() -> void:
 			assert_float(b.at.y + b.r).is_less_equal(100.01)
 
 
-## 눈덩이는 큰 것 서넛과 잔 것이 섞인다 (줄지어 선 솜뭉치가 아니게).
+## 눈덩이는 큰 것 서넛과 중간, 잔 것이 섞인다 (줄지어 선 솜뭉치가 아니게). 걷힘은 위부터.
 func test_snow_lumps_mix_big_and_small() -> void:
 	var a := _data("four_avalanche").art
 	assert_int(a.big).is_between(3, 4)
-	assert_float(a.big_px.x).is_greater(a.small_px.y * 2.0)
+	assert_float(a.big_px.x).is_greater(a.small_px.y * 2.5)
 	var s: EventSlide = auto_free(EventSlide.make(a, Vector2.ZERO, Vector2(320, 100)))
 	assert_int(s._big.filter(func(b: Vector4) -> bool: return b.z >= a.big_px.x).size()).is_equal(a.big)
+	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time)).is_equal(0.0)
+	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time + a.clear_time)).is_greater(200.0)

@@ -29,7 +29,7 @@ float ragged(vec2 p) {
 
 // 눈 더미의 높낮이: 큰 굽이와 잔 덩이.
 float heap(vec2 q) {
-	return at_px(q, 58.0) * 0.62 + at_px(q + vec2(77.0, 31.0), 19.0) * 0.38;
+	return at_px(q, 150.0) * 0.75 + at_px(q + vec2(77.0, 31.0), 60.0) * 0.25;
 }
 
 void fragment() {
@@ -64,10 +64,10 @@ void fragment() {
 		vec2 q = p - vec2(0.0, fall * half_px.y * 0.9);
 		float rise = 0.34 * smoothstep(0.0, 34.0, min(f, d + 14.0));  // 가장자리가 도톰하다
 		float h0 = heap(q) + rise;
-		float h1 = heap(q + vec2(-5.0, -8.0)) + 0.34 * smoothstep(0.0, 34.0, min(f + 8.0, d + 14.0));
-		float lit = 0.52 + (h0 - h1) * 2.6 + (h0 - 0.75) * 0.5 + (hair - 0.5) * 0.7;
-		vec3 c = mix(mix(body_col.rgb, core_col.rgb, 0.25), core_col.rgb, smoothstep(0.18, 0.44, lit));
-		c = mix(c, hot_col.rgb, smoothstep(0.46, 0.66, lit));
+		float h1 = heap(q + vec2(-14.0, -22.0)) + 0.34 * smoothstep(0.0, 34.0, min(f + 22.0, d + 14.0));
+		float lit = 0.50 + (h0 - h1) * 1.3 + (hair - 0.5) * 0.30;
+		vec3 c = mix(mix(body_col.rgb, core_col.rgb, 0.55), core_col.rgb, smoothstep(0.10, 0.42, lit));
+		c = mix(c, hot_col.rgb, smoothstep(0.44, 0.74, lit));
 		c = mix(c, hot_col.rgb, 0.6 * clamp(1.0 - abs(hit * 2.0 - 1.0), 0.0, 1.0));
 		o = over(o, c, pile * 0.97);
 	}
