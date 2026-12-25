@@ -26,6 +26,9 @@ var quiet_end: bool = false
 var art: Texture2D
 ## 켜면 웅덩이 그림을 그리지 않는다 (그림은 따로, 예: 순신 소용돌이 = 둥근 붓획 BrushArcFx, 12-18).
 var no_art: bool = false
+## 웅덩이 그림의 진하기와 마르는 빠르기 (1 = 고르게, 크면 처음에 짙고 빨리 옅어진다. 끝까지 옅게 남아 자리를 알린다).
+var art_alpha: float = 0.8
+var art_dry: float = 1.0
 
 var ticks: int = 0
 var _age: float = 0.0
@@ -85,7 +88,7 @@ func _draw() -> void:
 	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
 		var s := cur_radius() * 2.2
 		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
-		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
+		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, art_alpha * pow(k, art_dry)))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var spin := _age * 6.0
