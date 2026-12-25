@@ -10,6 +10,9 @@ const PATH := "res://data/feel/commander_size.tres"
 @export var mid_look_mult: float = 1.08
 ## 등급 배율로 올린 3D render_scale의 상한 (크기 기준표와 같은 3.5).
 @export var hires_cap: float = 3.5
+## 중장을 정예처럼 세운 가벼운 사본 (WavePartner)의 그림 배율: 중장의 art_scale은 우두머리 배율 1.3을 받는 것으로 맞춰져 있어,
+## 그것 없이 정예 키 (117)로 서려면 0.9 × 1.3 × 1.08 ÷ 1.07.
+@export var light_mid_look: float = 1.18
 
 static var _data: CommanderSize
 
@@ -31,6 +34,14 @@ static func tier(d: EnemyData) -> float:
 	if EliteArt.is_plain_elite(d):
 		return _data.elite_look_mult
 	return 1.0
+
+
+## 중장 d의 가벼운 사본 c의 그림: 정예 키로 키우고, 화면 배율은 중장과 같게 (판 시작에 만든 몸·3물결이 두고 간 몸을 그대로 다시 쓴다).
+static func as_light(c: EnemyData, d: EnemyData) -> void:
+	var elite := tier(c)
+	c.art_scale = d.art_scale * _data.light_mid_look
+	if d.hires_render_scale > 0.0:
+		c.hires_render_scale = hires(d) / elite
 
 
 ## 고해상 render_scale (0 = 3D 설정 그대로): 적 자료 hires_render_scale.

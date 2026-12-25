@@ -33,4 +33,5 @@ static func kit(w: WaveData) -> EnemyData:
 	c.phases = none
 	c.boss_hp_by_hero = {}
 	c.display_name = ""
+	CommanderSize.as_light(c, w.partner)
 	return c

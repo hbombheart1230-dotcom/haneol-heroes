@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 물결의 둘째 적장 (WavePartner, 메인 12-25): 어려움·지옥만, 그 전장에 이미 나오는 적장만, 앞의 적장 뒤 2~3초, 졸병 수 그대로,
+## 물결의 둘째 적장 (WavePartner, 메인 12-25): 어려움·지옥만, 그 전장에 이미 나오는 적장만, 앞의 적장 뒤 2~3초, 졸병 수 그대로 (진짜 물결을 끝까지),
 ## 새로 읽는 그림 없음, 새 물결의 첫 협공은 덜 나온 종류.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -85,6 +85,60 @@ func test_a_light_copy_of_a_mid_boss() -> void:
 	assert_object(w.partner.boss_feel).override_failure_message("원래 자료는 그대로").is_not_null()
 	w = _partnered("noryang_1598")[0]
 	assert_object(WavePartner.kit(w)).is_same(w.partner)
+
+
+## 가벼운 사본은 정예 키로 서고, 3D 화면 배율이 중장과 같아 미리 만든 몸을 그대로 쓴다 (독립 검토: 0.76배로 작고, 다섯 전장에서 몸을 새로 만들던 것).
+func test_a_light_copy_stands_as_tall_as_an_elite_and_reuses_the_warm_body() -> void:
+	for id: String in STAGES:
+		var w: WaveData = _partnered(id)[0]
+		if w.partner_hp <= 0:
+			continue
+		var mid := Enemy.ai_data().mid_boss_size_mult * CommanderSize.look(w.partner)
+		assert_float(CommanderSize.look(WavePartner.kit(w)) / mid).override_failure_message(id).is_between(0.87, 0.93)
+		assert_float(w.partner.hires_render_scale).is_greater(0.0)
+		assert_float(CommanderSize.hires(WavePartner.kit(w))).override_failure_message(id).is_equal_approx(CommanderSize.hires(w.partner), 0.0001)
+
+
+## 진짜 물결 하나를 SpawnWaves로 끝까지 (나온 적은 곧 치운다). [나온 적 {id: 수}, 둘째를 기다리는 사이 물결이 끝났나].
+func _play(stage: String, mode: int) -> Array:
+	for c in sp.get_children():
+		c.free()
+	sp.set_waves(_st(stage).waves)
+	sp.difficulty_mode = mode
+	sp.set_meta(StageGuests.ROLLED, [])  # 떠도는 적장은 빼고 센다
+	sp._warnings = 0
+	var w: WaveData = _partnered(stage)[0]
+	var i := sp.waves.data.waves.find(w)
+	sp.waves._start(i)
+	var out := {}
+	var early := false
+	for t in 60 * 90:
+		SpawnWaves.tick(sp, DT)
+		for c in sp.get_children():
+			if c is SpawnWarning or c is SpawnEntry.RiseDelay:
+				if not c.is_queued_for_deletion():
+					c._physics_process(DT)
+		for c in sp.get_children():
+			if c is Enemy:
+				out[(c as Enemy).data.id] = int(out.get((c as Enemy).data.id, 0)) + 1
+				c.free()
+		if sp.waves.phase != WaveRunner.Phase.RUN:
+			early = mode > 0 and not out.has(w.partner.id)
+			break
+	assert_int(sp.waves.phase).override_failure_message("%s 물결이 끝난다" % stage).is_not_equal(WaveRunner.Phase.RUN)
+	return [out, early]
+
+
+func test_the_whole_wave_adds_only_the_partner() -> void:
+	for stage: String in ["manchuria_395", "hansan_1592", "noryang_1598"]:
+		var w: WaveData = _partnered(stage)[0]
+		var plain: Dictionary = _play(stage, 0)[0]
+		var hard := _play(stage, 1)
+		assert_bool(plain.has(w.partner.id)).override_failure_message("%s 보통에는 없다" % stage).is_false()
+		assert_bool(hard[1]).override_failure_message("%s 둘째가 오기 전에 물결이 끝났다" % stage).is_false()
+		assert_int(int(hard[0].get(w.partner.id, 0))).is_equal(1)
+		hard[0].erase(w.partner.id)
+		assert_dict(hard[0]).override_failure_message("%s 졸병 수 그대로" % stage).is_equal(plain)
 
 
 func _foes(id: StringName) -> int:
