@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 이만주 도약이 지나온 길 (30): 먼 돌진과 같은 조각난 얼음판, 짧게. 솟는 조각은 없음 — 주인공은 착지의 얼음 기둥.
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+run = 0.12
+life = 0.56

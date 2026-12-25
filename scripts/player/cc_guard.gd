@@ -33,6 +33,11 @@ func take(src: Object, seconds: float, guard_time: float, root: bool = false) ->
 	return true
 
 
+## src의 제어가 버팀에 막힐 것인가 (읽기만, 그림이 끌림을 미리 그릴지 고른다).
+func blocks(src: Object) -> bool:
+	return _left > 0.0 and (src.get_instance_id() if src else 0) != _source
+
+
 ## 묶기 (쇠사슬 올가미): 걸리면 seconds초 걷기가 멈춘다. 버팀 중엔 누구에게서든 안 걸린다 (take root).
 func root(src: Object, seconds: float, guard_time: float) -> bool:
 	if seconds <= 0.0 or not take(src, seconds, guard_time, true):
@@ -56,6 +61,11 @@ func finish_root(src: Object, seconds: float, guard_time: float) -> bool:
 
 func rooted() -> bool:
 	return _root_left > 0.0
+
+
+## 이 적이 건 묶기인가 (그림이 제 줄인지 가를 때. 읽기만).
+func rooted_by(src: Object) -> bool:
+	return rooted() and src != null and src.get_instance_id() == _source
 
 
 ## 내닫기로 풀기 (버팀 시간은 그대로 흐른다).

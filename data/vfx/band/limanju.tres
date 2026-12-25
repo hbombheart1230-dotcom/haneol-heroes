@@ -3,9 +3,11 @@
 ; 띠를 따라 긋는 획: 얼음 붓 획 (있는 그림, 12-23)
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t"]
+[ext_resource type="Resource" path="res://data/vfx/road/limanju_crack.tres" id="road"]
 
 [resource]
 script = ExtResource("1_p")
+road = ExtResource("road")
 tex = ExtResource("t")
 crop = Rect2(0.08, 0.04, 0.91, 0.93)
 body = Color(0.525, 0.796, 0.839, 1)

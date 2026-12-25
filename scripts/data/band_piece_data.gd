@@ -14,6 +14,8 @@ extends Resource
 @export var light: Color = Color(1, 1, 1, 1)
 ## 네모 띠를 벨 때의 굵기 px: 그림의 길이·굵기 비율에 맞춘다 (가는 붓을 굵게 누르면 털벌레처럼 보였다).
 @export var slash_width: float = 110.0
+## 있으면 붓 획 대신 길 효과 (RoadFx, 30): 돌진 양옆 띠를 가운데 길과 같은 말로 (이만주 얼음 금).
+@export var road: RoadFxData
 
 ## 있으면 획 대신 띠를 따라 잇달아 맞는 순간 (갈로한 말발굽, BossHitFx.run).
 @export var hit: BossHitData

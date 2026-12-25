@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 모용희 갈고리 당기기 (30): 줄과 쇠갈고리가 먼저 읽히고, 눈바람 네 줄기가 대장 손으로 모여든다 (물줄기 대신).
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_snow_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+kind = 1
+run = 0.3
+life = 0.8
+flakes = 26

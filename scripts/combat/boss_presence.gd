@@ -23,7 +23,8 @@ static func on_control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		fb.add_trauma(f.control_shake, p.global_position - e.global_position)
 	if f.control_hit_stop > 0.0:
 		GameTime.stop_world(e.get_tree(), f.control_hit_stop, 0.05, 0.0, false, 0.0, &"boss_control_hit")
-	if d.kind == EnemyAttackData.Kind.PULL and f.drag_ink_width > 0.0 and p.get_parent():
+	if d.kind == EnemyAttackData.Kind.PULL and f.drag_ink_width > 0.0 and p.get_parent() \
+			and RoadFx.of(e.data.attack_fx if e.data else null, d) == null:  # 길 효과가 끌린 자국을 제 원소로 그린다 (모용희 30): 먹 얼룩을 겹치지 않게
 		var t := DragInk.new()
 		t.player = p
 		t.f = f
@@ -42,13 +43,22 @@ static func on_windup(e: Enemy) -> void:
 		GameTime.stop_world(e.get_tree(), f.tell_slow_time, f.tell_slow, 0.0, false, 0.0, &"boss_tell_slow")
 
 
-## 세운 것 w (EnemyActions 세우기 뒤): 크기 + 먹 튐.
+## EnemyFxSet.hits에서 세우는 자리의 터짐을 찾는 열쇠: "기술 이름+세우기".
+const PLANT := "+세우기"
+
+
+## 세운 것 w (EnemyActions 세우기 뒤): 크기 + 먹 튐 (또는 제 원소 터짐).
 static func on_plant(e: Enemy, w: Enemy) -> void:
 	var f := BossFrame.of(e)
 	if f == null or w == null:
 		return
 	w.size_mult *= f.plant_scale
 	if GameTime.clock.is_valid():
+		return
+	var set_fx := e.data.attack_fx if e.data else null
+	var burst := BossHitFx.found(set_fx, BossElementFx.move_id(e.attack.data) + PLANT) as BossHitData if set_fx and e.attack and e.attack.data else null
+	if burst:  # 제 원소로 바닥이 터지며 선다: 먹 별 대신 (모용희 방패 성벽, 30)
+		BossHitFx.play(burst, w.global_position, w.body_radius * w.size_mult * 1.5, 0.0, e)
 		return
 	var n := maxi(f.plant_splash_strokes, 0)
 	for i in n:

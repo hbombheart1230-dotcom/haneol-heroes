@@ -27,13 +27,17 @@ float vnoise(vec2 p) {
 
 varying vec4 v_mod;
 varying vec2 hs_local;  // 맞은 데만 번쩍 (BossHitSpot): 스프라이트 안 자리
+varying float strike_v;
+varying float strike_on;
 varying float flash_v;  // vertex()에서 쓰기 전에 선언 (뒤에 두면 'Unknown identifier' 컴파일 실패)
 
 void vertex() {
 	v_mod = COLOR;
 	hs_local = VERTEX;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
-	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	flash_v = fl * (1.0 - step(3.5, COLOR.a)) * clamp(COLOR.a - 2.0, 0.0, 1.0);
+	strike_on = step(3.5, COLOR.a);
+	strike_v = clamp(COLOR.a - 4.0, 0.0, 1.0);  // 치기 직전 빛은 4 + 양 (EnemySprite.STRIKE_BASE)
 	v_mod = vec4(COLOR.rgb, mix(COLOR.a, 1.0, fl));
 }
 
@@ -41,6 +45,9 @@ float lum(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+// 치기 직전 호박빛 (12-25, 세 난이도 같은 색): 처음엔 몸 전체가 튀고 (strike_v), 그 뒤엔 실루엣에 붙은 테만 남는다 (strike_on).
+// 맞은 번쩍(몸 전체가 흰빛)과 색으로도, 모양으로도 갈린다. 테는 졸병 1.5배, 먹 테두리가 있는 큰 적은 그 테두리만 물든다 (번지지 않게).
+uniform vec4 strike_color : source_color = vec4(1.0, 0.72, 0.2, 1.0);
 uniform vec4 rim_color : source_color = vec4(0.4, 0.6, 1.0, 0.9);
 uniform float rim_width = 2.0;
 uniform float body_lift = 0.0;
@@ -138,7 +145,7 @@ void fragment() {
 			+ a_in(UV + k7, texture(TEXTURE, UV + k7).a) + a_in(UV - k7, texture(TEXTURE, UV - k7).a);
 		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - inked.a) * ink_outline_alpha;
 	}
-	vec2 ro = px * (rim_width + line_px + ink_px);
+	vec2 ro = px * (rim_width * mix(1.0, 1.5, strike_on) + line_px + ink_px);
 	vec2 rx = vec2(ro.x, 0.0);
 	vec2 ry = vec2(0.0, ro.y);
 	vec2 rd = vec2(ro.x, -ro.y);
@@ -146,12 +153,12 @@ void fragment() {
 		+ a_in(UV + ry, texture(TEXTURE, UV + ry).a) + a_in(UV - ry, texture(TEXTURE, UV - ry).a)
 		+ a_in(UV + ro, texture(TEXTURE, UV + ro).a) + a_in(UV - ro, texture(TEXTURE, UV - ro).a)
 		+ a_in(UV + rd, texture(TEXTURE, UV + rd).a) + a_in(UV - rd, texture(TEXTURE, UV - rd).a);
-	float outside = clamp(rn * 0.25, 0.0, 1.0) * (1.0 - inked.a);
+	float outside = (ink_px > 0.0 ? 1.0 - strike_on : 1.0) * clamp(rn * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - inked.a);
 	vec2 fx = rx * 2.0;
 	vec2 fy = ry * 2.0;
 	float far = a_in(UV + fx, texture(TEXTURE, UV + fx).a) + a_in(UV - fx, texture(TEXTURE, UV - fx).a)
 		+ a_in(UV + fy, texture(TEXTURE, UV + fy).a) + a_in(UV - fy, texture(TEXTURE, UV - fy).a);
-	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * halo_alpha;
+	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * halo_alpha * (1.0 - strike_on);
 	vec3 rbody = (inked.rgb - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		rbody = mix(vec3(dot(rbody, vec3(0.299, 0.587, 0.114))), rbody, body_sat);
@@ -168,6 +175,7 @@ void fragment() {
 		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
 	}
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
+	rbody = mix(rbody, strike_color.rgb * (0.75 + 0.9 * lum(rbody)), strike_v * 0.85);
 	rbody = mix(rbody, hit_color.rgb, hit_spot_amount(hs_local));
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;
@@ -178,12 +186,16 @@ void fragment() {
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
 	float rim_a = rim_color.a * mix(1.0, wave, g);
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;
-	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
+	rim_rgb = mix(mix(rim_rgb, flash_rim.rgb, fr), min(strike_color.rgb * 1.12, vec3(1.0)), strike_on);
+	fr = max(fr, strike_on);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
-	vec3 ink_rgb = mix(ink_outline_color.rgb, flash_rim.rgb, fr);
+	vec3 ink_rgb = mix(ink_outline_color.rgb, mix(flash_rim.rgb, strike_color.rgb, strike_on), fr);
 	float ib = ink_band * v_mod.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
+	// 호박 테 바깥에 먹선 한 겹: 밝은 종이·모래 바닥에서도 테가 묻히지 않게 (먹 테두리가 있는 큰 적은 이미 또렷하다).
+	float edge_ink = (ink_px > 0.0 ? 0.0 : strike_on) * clamp(far * 1.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * 0.85;
+	rim = vec4(mix(rim.rgb, vec3(0.1, 0.06, 0.03), edge_ink / max(max(rim.a, edge_ink), 1e-4)), max(rim.a, edge_ink));
 	COLOR = mix(rim, rcol, ra);
 	COLOR.a = max(rcol.a, rim.a) * step(UV.y + (vnoise(cell * 0.12) - 0.5) * 0.02, water_uv);
 }
