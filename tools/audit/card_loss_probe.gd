@@ -66,7 +66,7 @@ func _run() -> void:
 						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, "섞임" if boss else "떼", deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], boss, sd)])
 			main.free()
 			await _frame(2)
-	print("[card-loss-done] ", hero)
+	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
 	quit()
 
 
@@ -169,7 +169,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	await _frame(20)
 	for s in caster._cd:
 		caster._cd[s] = 0.0
-	var next := plan.map(func(p: StringName) -> float: return plan.find(p) * float(_env("HH_LOSS_GAP", "3")))  # 매화는 벌레가 모인 뒤부터
+	var next := plan.map(func(_p: StringName) -> float: return 0.0)
+	for i in next.size():
+		next[i] = i * float(_env("HH_LOSS_GAP", "3"))  # 매화는 벌레가 모인 뒤부터
 	var casts := 0
 	var slow_top := 0
 	var slow_sum := 0

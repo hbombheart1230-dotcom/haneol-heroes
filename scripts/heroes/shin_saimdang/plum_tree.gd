@@ -75,8 +75,11 @@ func life() -> float:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if _t >= sk.wind_at and _t - delta < sk.wind_at + sk.wind_secs:
+		var was := ctx.origin
+		ctx.origin = global_position  # 튐과 밀림도 매화에서 바깥으로 (그사이 영웅이 내달렸어도)
 		for en in ctx.enemies_in_radius(global_position, front(_t)):
 			_strike(en)
+		ctx.origin = was
 	if _t >= life():
 		queue_free()
 	_shade()

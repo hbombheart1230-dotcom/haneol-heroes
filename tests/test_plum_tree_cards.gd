@@ -78,10 +78,13 @@ func test_wind_and_petal_hop_do_not_pile_on_one_tick() -> void:
 
 ## 넓게를 쓰면 매화 그림은 하나 (터짐 그림과 꽃자리 그림 없음), 졸병은 바람에 한 번 더 맞고 대장과 중장은 안 맞는다. 다시 0장이면 예전 그림.
 func test_one_tree_replaces_the_old_pictures_and_spares_the_commanders() -> void:
-	for cards: int in [1, 4, 0]:
+	for row: Array in [[1, 0], [4, 0], [0, 0], [0, 4]]:
+		var cards: int = row[0]
 		enemies.clear()
 		var s := _build(SA).hero.kit.counter as PlumBlossomSkill
-		s.vfx_level = SkillRows.pack(cards, cards, 0)
+		s.vfx_level = SkillRows.pack(maxi(cards, row[1]), cards, row[1])
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
 		var e := _foe(Vector2(0, 20))
 		var big := [_foe(Vector2(20, 0), BOSS), _foe(Vector2(-20, 0), MID)]
 		var tree := _cast(s)
@@ -89,6 +92,7 @@ func test_one_tree_replaces_the_old_pictures_and_spares_the_commanders() -> void
 		assert_bool((fields.back() as DamageZone).no_art).is_equal(cards > 0)
 		assert_bool(s.impact_art).is_equal(cards == 0)
 		assert_bool(tree != null).is_equal(cards > 0)
+		assert_bool(ctx.fx._fx.any(func(f: Dictionary) -> bool: return f["kind"] == "ring")).is_equal(cards == 0)
 		await _wait(100)
 		assert_int(e.get_meta(&"n")).is_equal(5 + mini(cards, 1))
 		assert_array(big.map(func(b: Enemy) -> int: return b.get_meta(&"n"))).is_equal([5, 5])
