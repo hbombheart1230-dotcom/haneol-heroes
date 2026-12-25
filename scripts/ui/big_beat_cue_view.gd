@@ -147,7 +147,7 @@ static func succeed(b: Enemy) -> void:
 		if not BigMoment.fire(&"pilsal_ok"):
 			fb.play(&"gugak_big", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma * 1.5)
-		fb.haptic(fb.feel.haptic_impact_ms * 2, 1.0)
+		HapticPlayer.request(fb, fb.feel.haptic_impact_ms * 2, 1.0, true)
 
 
 ## 체크 실패: 필살이 그대로 나간다 — 화면 크게 흔들림·북.

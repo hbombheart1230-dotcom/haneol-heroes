@@ -23,6 +23,7 @@ static func make(e: Enemy) -> PilsalRangeView:
 	var v := PilsalRangeView.new()
 	v.boss = weakref(e)
 	v.z_index = 2
+	v.add_to_group(HurtCue.LIT)
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
 	return v
