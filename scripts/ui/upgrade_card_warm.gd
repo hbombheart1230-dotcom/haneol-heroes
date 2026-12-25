@@ -81,8 +81,7 @@ static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionar
 	for it in UpgradeCardLayout.rows(c, u, r):
 		if it["role"] == UpgradeCardLayout.Role.LEVEL:
 			continue  # 단계 글은 이름 띠 안에 (위)
-		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
-		_add(sets, it["font"], it["text"], it["px"], 6 if big else 5)
+		_add(sets, it["font"], it["text"], it["px"], 6)  # 그리는 테두리와 같게 (_draw_card)
 
 
 ## 이름 띠 글 (등급 이름 · 단계 글)은 등급(짝 포함)·가진 단계·한 번에 오르는 단계(gain, 물결 모드 합친 고르기)마다 글이 달라

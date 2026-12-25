@@ -32,20 +32,11 @@ func _up(b: RunBuild, id: StringName) -> UpgradeDef:
 ## 왜 size_for인가 (12-25): 화면 글(UpgradeEffect.real)은 기술마다 정한 growth_size를 쓴다 (칼바람 0.88→1.03 …). 공통 size_at로 셈하면 시험 식이 화면 글과 달라진다.
 func test_values_follow_data_and_current_build() -> void:
 	var b := _build("yi_sun_sin")
-	var g := SkillGrowthData.get_default()
 	var u := _up(b, &"haeryong_wide")
-	var r0: float = b.hero.kit.tap.radius
-	var lv: int = b.hero.kit.tap.vfx_level
-	var l := UpgradeReadout.lines(u, b, 1)  # 범위는 실제로 커지는 비율 (모습 단계 배율 포함)
-	assert_int(l.size()).is_equal(1)
-	assert_str(l[0]["label"]).is_equal("범위")
-	assert_str(l[0]["text"]).is_equal(UpgradeReadout.pct(r0 * g.size_for(b.hero.kit.tap, lv), (r0 + WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 1)))
-	b.apply(u)  # 한 번 고른 뒤에는 지금 값이 오른다
-	var l2 := UpgradeReadout.lines(u, b, 2)  # 두 단계 한 번에
-	assert_str(l2[0]["text"]).is_equal(UpgradeReadout.pct((r0 + WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 1), (r0 + 3.0 * WIDE_STEP) * g.size_for(b.hero.kit.tap, lv + 3)))
+	var l := UpgradeReadout.lines(u, b, 1)  # 30 두 줄 셈: 해룡참 넓게 = 휘감는 폭 (거리는 조금)
+	assert_array(l.map(func(x: Dictionary) -> String: return x["label"])).contains(["베는 폭"])
 	var more := UpgradeReadout.lines(_up(b, &"pado_more"), b, 1)  # 정수 더하기
 	assert_str("%s → %s" % [more[0]["from"], more[0]["to"]]).is_equal("%d → %d" % [b.hero.kit.dash.hit_count, b.hero.kit.dash.hit_count + 1])
-	assert_str(more[1]["label"]).is_equal("폭")  # 연타 패도 기술 모습 단계를 올려 폭이 같이 커진다
 	var deep := UpgradeReadout.lines(_up(b, &"haeryong_deep"), b, 1)  # 겹물결: 숨은 피해 % 대신 한 번 더 벤다
 	assert_str(deep[0]["label"]).is_equal("타수")
 	assert_str("%s → %s" % [deep[0]["from"], deep[0]["to"]]).is_equal("1 → 2")

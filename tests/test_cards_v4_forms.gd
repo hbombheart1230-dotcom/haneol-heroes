@@ -148,7 +148,6 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 	var was := 0.0
 	for k in [1, 2, 3]:
 		var d := _build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef
-		d.vfx_level = 3
 		var w := float(g.scaled_def(d).get("width"))
 		var lanes := GwStorm.run_lanes(w)
 		assert_int(lanes.size()).is_equal(2)

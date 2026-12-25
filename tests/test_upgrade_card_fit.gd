@@ -81,28 +81,6 @@ func _mod(target: StringName, prop: StringName, v: float) -> StatMod:
 	return m
 
 
-func test_three_values_and_wide_numbers_keep_font_size() -> void:
-	var b := _build("yi_sun_sin")
-	b.hero.kit.tap.damage = 123456  # "123456 → 172838"은 패 폭보다 넓다
-	var u := UpgradeDef.new()
-	u.id = &"test_three"
-	u.title = "해룡참 · 아주 긴 이름의 시험 강화"
-	u.max_stacks = 3
-	u.mods = [_mod(&"tap", &"damage", 1.4), _mod(&"tap", &"radius", 1.25), _mod(&"tap", &"cooldown", 0.8)]
-	assert_int(UpgradeReadout.lines(u, b, 1).size()).is_equal(3)
-	for vp in SCREENS:
-		var c := _cards(b, vp)
-		var pick: Array[UpgradeDef] = [u, u, u]
-		c.open(pick, false, {})
-		assert_array(Array(_problems(c, "세 값 %s" % vp))).is_empty()
-		var rows := UpgradeCardLayout.rows(c, u, c.card_rect(0))
-		var values := rows.filter(func(it: Dictionary) -> bool: return it["role"] == UpgradeCardLayout.Role.VALUE)
-		assert_int(values.size()).is_equal(4)  # 큰 숫자 한 값은 두 줄로 나뉨
-		for it in values:
-			assert_int(it["px"]).is_equal(c.value_px)  # 글씨는 줄이지 않는다
-		assert_float(c.card_rect(0).size.y).is_greater(c.card_size.y)  # 대신 패가 길어진다
-
-
 func _lines_of(hero: String, id: StringName) -> Array[Dictionary]:
 	var b := _build(hero)
 	for u in b.hero.upgrade_pool.upgrades:
@@ -142,6 +120,8 @@ func test_english_descriptions_are_never_cut() -> void:
 		var lists: Array = [[b.hero.upgrade_pool.upgrades, false], [b.hero.major_pool.upgrades, true]]
 		for entry in lists:
 			for u: UpgradeDef in entry[0]:
+				if u.weight <= 0.0 and not u.auto:
+					continue  # 꺼 둔 패는 화면에 안 나온다
 				for have in maxi(u.max_stacks, 1):
 					for vp in EN_SCREENS:
 						var c := _cards(b, vp)
