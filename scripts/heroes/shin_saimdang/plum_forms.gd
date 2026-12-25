@@ -8,12 +8,12 @@ const CHAINS := 5
 const HOPS := 5
 const HOP := 0.13          ## 한 번 건너는 초
 const LEAP := 190.0        ## 한 번에 건너는 끝 px
-const TO_BOSS := 0.3
+const TO_BOSS := 0.08
 const RAIN: Array[float] = [0.18, 0.35, 0.55]  ## 꽃비: 모이며 두 번 스치고, 기둥으로 쏟아져 크게 한 번 (모이기 시작하고부터)
 const RAIN_SHARE: Array[float] = [0.15, 0.15, 0.7]
 const POUR := 0.35         ## 쏟아지기 시작하는 때
 const ROOM := 40.0         ## 맞는 폭: 적 몸에서 이만큼 더
-const BESIDE := 0.15
+const BESIDE := 0.1
 
 
 static func on(s: PlumBlossomSkill) -> bool:
