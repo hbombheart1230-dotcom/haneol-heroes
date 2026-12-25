@@ -12,7 +12,6 @@ msgstr "Thunderquake · Wide Quake"
 msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
-#: data/upgrades/gwanggaeto.tres:title
 msgid "금이 모여 바위가 솟는다"
 msgstr "Cracks meet, a rock erupts"
 
@@ -40,6 +39,7 @@ msgstr "The seal sinks deep"
 msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
 msgstr "The seal strikes narrow and deep,\npinning the strongest foe"
 
+#: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 솟는 돌"
 msgstr "Thunderquake · Bursting Rocks"
 

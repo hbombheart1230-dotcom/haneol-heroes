@@ -161,7 +161,7 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 
 ## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
 func test_second_strikes_raise_low_dust() -> void:
-	for row: Array in [[{}, 0], [{&"major_restamp": 1}, GroundDust.MOST]]:
+	for row: Array in [[{}, 0, GwQuakeGround.CLODS[0]], [{&"major_restamp": 1}, GroundDust.MOST, 0]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())
@@ -170,14 +170,18 @@ func test_second_strikes_raise_low_dust() -> void:
 		var skill := rb.hero.kit.counter as SkillDef
 		ctx.skill = skill
 		var r := skill.cast(ctx, 1.0)
+		var clods := -1
 		for i in 90:
 			await get_tree().physics_frame
 			if r and not r.finished:
 				r.tick(1.0 / 60.0)
+			var g := GwQuakeGround.find(ctx.fx, player.global_position, skill.get(&"radius") + skill.get(&"ring_edge_px"))
+			clods = g._clods if g else clods
 			var heave := r as ConquerorSkill.HeaveRun
 			if heave and is_instance_valid(heave._dust):
 				most = maxi(most, heave._dust.made)
 		assert_int(most).override_failure_message("%s 흙먼지 %d" % [row[0], most]).is_equal(row[1])
+		assert_int(clods).override_failure_message("%s 갈색 덩이 %d" % [row[0], clods]).is_equal(row[2])
 		enemies.clear()
 
 

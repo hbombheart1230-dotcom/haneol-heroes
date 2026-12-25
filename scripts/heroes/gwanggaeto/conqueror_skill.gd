@@ -160,7 +160,7 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 ## 땅에 쿵 하나 (k 0 = 첫 쿵 → 1 = 쾅).
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if quake_ground and is_instance_valid(ctx.fx):
-		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
+		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), restamp_delay <= 0.0)
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.
@@ -180,7 +180,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
 	if stamp_vfx:
-		if seal_ratio <= 0.0 and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
+		if (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
 			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
 		return
 	for i in 6:

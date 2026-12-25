@@ -94,7 +94,7 @@ func _begin() -> void:
 ## 묶고, 정말 묶인 시간(초)을 돌려준다 (0 = 안 묶임: 예고 중 · 외침 중에는 기절이 안 걸린다). 다른 기절이 이미 더 길면 그것에 맡긴다.
 func _hold() -> float:
 	mine = false
-	if not _standing() or BossBreak.immune(foe):
+	if not _standing() or StrongestFoe.rank(foe) == 3 or BossBreak.immune(foe):  # 대장은 무력화 중에도 안 묶인다
 		return 0.0
 	var mid := StrongestFoe.rank(foe) == 2
 	var most := skill.seal_hold_mid if mid else time + skill.seal_hold

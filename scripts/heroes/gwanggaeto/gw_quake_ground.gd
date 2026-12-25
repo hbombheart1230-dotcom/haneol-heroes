@@ -31,7 +31,7 @@ var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 �
 
 
 ## 이 자리의 땅에 쿵 하나 (아직 남아 있으면 그 땅이 다시 울린다: 거듭 쿵·되찍기가 같은 금). fx가 없으면 아무 일도 안 한다.
-static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int) -> GwQuakeGround:
+static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int, clods: bool = true) -> GwQuakeGround:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var decals := _decals()
@@ -42,6 +42,8 @@ static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int)
 		g.center = at
 		g.reach = hit_reach
 		g._dress(clampi(stage, 0, CLODS.size() - 1))
+		if not clods:  # 정복자 완성: 땅이 스스로 솟으니 갈색 덩이는 없다 (12-26)
+			g._clods = 0
 		host.add_child(g)
 		if decals:  # 도장보다 먼저 그린다
 			g.z_as_relative = decals.z_as_relative

@@ -183,9 +183,9 @@ static func _sparks(b: Ribbons, n: int) -> void:
 
 
 ## 흙덩이·돌: 모난 조각, 먹 테 → 그늘진 몸 → 빛 받은 윗면.
-static func _stones(b: Ribbons, n: int, bigs: int = 7) -> void:
+static func _stones(b: Ribbons, n: int) -> void:
 	for i in n:
-		var big := i < bigs
+		var big := i < 7
 		var size := VfxRng.range_f(12.0, 21.0) if big else VfxRng.range_f(4.0, 9.0)
 		var c := Color(VfxRng.f(), VfxRng.range_f(0.1, 1.0), VfxRng.range_f(0.15, 0.7) if big else VfxRng.range_f(0.2, 1.0), VfxRng.f())
 		var m := VfxRng.range_i(5, 7)

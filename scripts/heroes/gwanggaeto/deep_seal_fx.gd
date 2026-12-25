@@ -186,6 +186,10 @@ func _show() -> void:
 
 ## 박힌 채 쓰러지거나 그림이 먼저 사라지면 몸을 땅 위로 되돌린다.
 func _free_body() -> void:
+	if _cut and not (is_instance_valid(foe) and is_instance_valid(foe.sprite) and foe.sprite.material == _cut):  # 갈아 끼워진 사이 새 옥새가 맡았어도 제가 가린 재질은 제가 되돌린다
+		_cut.set_shader_parameter(&"water_uv", 2.0)
+		_cut.set_shader_parameter(&"soil_cut", 0.0)
+		_cut = null
 	if not is_instance_valid(foe) or not foe.has_meta(META) or MetaRef.live(foe, META) != self:
 		return
 	if foe.health.is_dead() and is_instance_valid(foe.sprite):  # 쓰러진 몸은 자세를 더 안 고친다
