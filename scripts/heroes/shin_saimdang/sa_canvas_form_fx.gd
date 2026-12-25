@@ -142,6 +142,6 @@ func _stroke(b: SaBrushBatch, i: int, layer: int, thin: float = 1.0) -> void:
 	for j in 15:
 		var u := j / 14.0
 		way.append(Vector2.from_angle(head - SPAN * (1.0 - u)) * FLAT * r * (1.0 + 0.55 * (1.0 - u)) + Vector2(0, half * FOOT + 55.0 * dry * (0.5 + 0.5 * u)))
-	var thick := minf(130.0, r * 1.15) * (1.0 + 0.4 * pinch) * [1.0, 0.72, 0.25][layer] * thin
-	var a := (1.0 - dry) * [1.0, 0.92, 0.8][layer]
+	var thick: float = minf(130.0, r * 1.15) * (1.0 + 0.4 * pinch) * [1.0, 0.72, 0.25][layer] * thin
+	var a: float = (1.0 - dry) * [1.0, 0.92, 0.8][layer]
 	b.ribbon(way, thick, Color(INKS[layer], a), dry * 0.5, clampf(_t / 0.16, 0.0, 1.0))
