@@ -13,7 +13,6 @@ const ARMS := {
 	"each": {"HH_BOT_FOCUS": "1", "HH_BOT_FOCUS_ONE": "0"},
 	"crowd": {"HH_BOT_TARGET": "crowd"},
 	"strong": {"HH_BOT_TARGET": "strong"},
-	"pack": {"HH_BOT_CROWD": "1"},  # 무리에 4번 (BotCrowd, 봇 넓히기)
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
