@@ -141,9 +141,9 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"leave_path_time"
+property = &"shade_ratio"
 op = 0
-value = 4.0
+value = 0.9
 
 [sub_resource type="Resource" id="Up_major_trail"]
 script = ExtResource("2_up")
