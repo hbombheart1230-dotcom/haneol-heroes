@@ -17,18 +17,18 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"aftershock_delay"
 op = 0
-value = 0.5
+value = 0.2
 
 [sub_resource type="Resource" id="Up_major_aftershock"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_aftershock"
 auto = true
-word = "한 번 더 울린다"
-line = "뇌진격 뒤 땅이 또 울린다"
+word = "땅이 끝까지 솟는다"
+line = "갈라진 땅이 끝까지 솟는다"
 title = "뇌진격 · 여진"
-description = "잠시 뒤 같은 자리가
-한 번 더 울린다 (피해 70%)"
+description = "갈라진 금을 따라 땅이
+끝까지 솟는다 (피해 70%)"
 icon = ExtResource("icon_major_aftershock")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1
@@ -171,18 +171,18 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"restamp_delay"
 op = 0
-value = 0.5
+value = 0.2
 
 [sub_resource type="Resource" id="Up_major_restamp"]
 script = ExtResource("2_up")
 id = &"major_restamp"
 auto = true
-word = "또 내리찍는다"
-line = "정복자의 일격이 또 내리찍는다"
+word = "깨진 땅이 솟는다"
+line = "깨진 땅이 끝까지 솟는다"
 form_of = &"counter"
-title = "정복자의 일격 · 되찍기"
-description = "잠시 뒤 같은 자리를
-한 번 더 내리찍는다 (피해 70%)"
+title = "정복자의 일격 · 솟는 땅"
+description = "깨진 땅이 바깥으로
+이어 솟는다 (피해 70%)"
 icon = ExtResource("icon_major_restamp")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1

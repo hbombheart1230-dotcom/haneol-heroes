@@ -226,8 +226,8 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 	q.aftershock_delay = 0.1
 	var back := _enemy(Vector2(-q.radius * 0.5, 0))
 	var run := QuakeSkill.AftershockRun.new(q, ctx, player.global_position, Vector2.RIGHT)
-	await _run(run, 0.2)
-	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
+	await _run(run, 0.8)
+	assert_bool(run.finished).is_true()
 	assert_int(_lost(back)).is_equal(0)
 
 
@@ -281,6 +281,6 @@ func test_aftershock_comes_after_the_leap() -> void:
 	for i in 20:
 		run.tick(1.0 / 60.0)
 	assert_bool(run.finished).is_false()
-	for i in 14:
+	for i in 44:  # 0.5초에 솟기 시작해 0.5초 동안 끝까지
 		run.tick(1.0 / 60.0)
 	assert_bool(run.finished).is_true()
