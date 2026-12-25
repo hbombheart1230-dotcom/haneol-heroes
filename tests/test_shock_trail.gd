@@ -92,3 +92,43 @@ func test_flashes_start_after_the_thunder_and_end() -> void:
 	assert_float(at[0]).is_between(0.48, 0.55)
 	assert_float(at[1] - at[0]).is_equal_approx(GwStorm.LIVE_BEAT, 0.03)
 	assert_float(t).is_less(2.6)
+
+
+class CountStorm extends GwStorm:
+	var limbs: Array[Vector2] = []
+
+	func path_live(_a: Vector2, _b: Vector2, _beats: int) -> void:
+		pass
+
+	func path_limb(_k: float, to: Vector2, _over: bool, _last: bool) -> void:
+		limbs.append(to)
+
+
+## 그려진 가지마다 그 끝에 맞은 적이 있고, 맞은 적마다 가지가 하나다.
+func test_drawn_limbs_end_at_the_foes_that_are_hit() -> void:
+	var z := _zone([Vector2(-200, 90), Vector2(-120, -120), Vector2(-60, 150)])
+	var storm := CountStorm.new()
+	add_child(auto_free(storm))
+	z.storm = storm
+	for n in 3:
+		storm.limbs.clear()
+		var was := enemies.map(_n)
+		z._flash(n)
+		var hit := range(enemies.size()).filter(func(i: int) -> bool: return _n(enemies[i]) > was[i])
+		assert_int(storm.limbs.size()).is_equal(hit.size())
+		for i: int in hit:
+			var foot := (enemies[i] as Enemy).global_position
+			assert_bool(storm.limbs.any(func(p: Vector2) -> bool: return p.distance_to(foot) < 40.0)).is_true()
+
+
+## 땅굴 파는 적 (안 맞는 동안)에게는 가지가 뻗지 않는다.
+func test_a_burrowed_foe_is_not_reached() -> void:
+	var z := _zone([Vector2(-200, 90)])
+	var frog := _foe(Vector2(-60, 60), preload("res://data/enemies/cc_frog.tres"))
+	frog.target = player
+	var burrow := (frog.data.patterns as Array).filter(func(p: EnemyAttackData) -> bool: return p.leap)
+	assert_array(burrow).is_not_empty()
+	frog.attack.data = burrow[0]
+	assert_bool(frog.attack.begin_windup(frog.global_position, player)).is_true()
+	assert_bool(EnemyLeap.is_hidden(frog)).is_true()
+	assert_array(z.reached(3)).contains_exactly([enemies[0]])

@@ -55,6 +55,9 @@ vec2 live_at(float k, float t, float w) {
 		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe, true), 0.0);
 	}
 	if (k > 5.5) {
+		if (w >= 8.0) {  // 튀는 벼락의 줄: 그물이 번쩍일 때까지 남는다
+			return vec2(t < 0.1 ? 1.0 : mix(0.7, 0.0, sm(0.38, 0.5, t)), 0.0);
+		}
 		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}

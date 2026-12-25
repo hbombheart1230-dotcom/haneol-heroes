@@ -286,7 +286,7 @@ func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
 func web_link(a: Vector2, b: Vector2) -> int:
 	var set_no := VfxRng.range_i(GwStormMesh.LINKS.x, GwStormMesh.LINKS.y)
-	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 1.0, 0.5)
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 8.0, 0.55)
 	return set_no
 
 

@@ -25,7 +25,7 @@ func aim() -> Enemy:
 
 
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(foes), b)
+	return StrongestFoe.fair(BeatHits.alive(foes), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:
