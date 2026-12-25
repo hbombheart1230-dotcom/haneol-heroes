@@ -13,8 +13,8 @@ msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
 #: data/upgrades/gwanggaeto.tres:title
-msgid "뇌진격 · 거듭 울림"
-msgstr "Thunderquake · Second Tremor"
+msgid "뇌진격 · 솟는 돌"
+msgstr "Thunderquake · Bursting Rocks"
 
 #: data/upgrades/gwanggaeto.tres:description
 msgid "충격이 한 번 더 울린다"
@@ -1038,9 +1038,6 @@ msgstr "Sweeps +%s"
 msgid "땅이 더 넓게 울린다"
 msgstr "The quake spreads wider"
 
-msgid "한 번 더 울린다"
-msgstr "The ground shakes twice"
-
 msgid "벼락이 한 번 더 친다"
 msgstr "Lightning strikes twice"
 
@@ -1323,8 +1320,11 @@ msgstr "One more dragon flies out"
 msgid "뇌진격이 더 넓어진다"
 msgstr "Quake Strike grows wider"
 
-msgid "뇌진격이 한 번 더 울린다"
-msgstr "Quake Strike shakes once more"
+msgid "금을 따라 돌이 더 솟는다"
+msgstr "More rocks burst along the cracks"
+
+msgid "돌이 더 솟는다"
+msgstr "More rocks burst up"
 
 msgid "벽력돌파가 더 넓어진다"
 msgstr "Thunder Rush grows wider"
