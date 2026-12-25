@@ -43,7 +43,7 @@ extends SkillDef
 ## 대장(우두머리)에게 주는 피해 배율 (32 변형: 번지는 바람은 떼에 강하고 대장에 약하게). 1 = 그대로.
 @export var boss_k: float = 1.0
 ## 외줄기 막타가 맞는 폭 (px) = 마지막 초승달의 보이는 폭 (line_crescent × 1.05의 약 95%). 날아가는 초승달이 지나는 순간 줄 위 적을 꿴다.
-@export var line_crescent: float = 140.0
+@export var line_crescent: float = 140.0  ## 앞 칼 초승달 기본 길이 (px); 막타는 1.05 × 1.5배
 @export var line_w: float = 132.0
 ## 외줄기 막타가 닿는 길이 (px, 보이는 획 길이와 같게).
 @export var line_len: float = 340.0
@@ -72,7 +72,6 @@ extends SkillDef
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 ## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만).
-const LINE_BREATH := 0.12  ## 외줄기: 마지막 초승달 뒤 숨 한 번(초)
 var _swing := false
 
 
@@ -93,9 +92,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var at := cut_times(n, total)
 	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
-		if is_line():  # 외줄기: 앞으로 나가는 큰 초승달 셋 → 숨 한 번 → 막타 (보이는 칼만 줄임, 때리는 수·피해는 그대로)
-			for j in 3:
-				BladeStormFx.cut(ctx, self, center, dir, j * 6, n, maxf(total - LINE_BREATH - (2 - j) * 0.1, 0.0), 0.1)
+		if is_line():  # 외줄기 (32): 초승달 넷이 한 줄로 날아간다 (BladeLineFly) — 판정은 _final, 그림은 막타 순간 쪽에서 미리 띄운다
+			BladeLineFly.fire(self, ctx, center, dir, total, func(en: Enemy) -> void:
+				ComboSteps.push_out(en, center, final_launch, final_knockback)
+				ctx.hit(en, _vs(en, last), true))
 		else:
 			for k in n - 1:
 				BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
@@ -254,8 +254,7 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일.
 func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float, pre := {}) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
-	if is_line():
-		BladeLineShot.fire(self, ctx, center, dir, dmg)
+	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
