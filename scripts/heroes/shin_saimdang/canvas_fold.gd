@@ -14,6 +14,7 @@ const KEEP_ROWS := 0.3   ## 쓸려 온 적이 한 줄로 겹치지 않게 남기
 const HALF := 0.72       ## 종이 귀 길이의 끝 (반경의 몫): 네 귀가 만나는 대각선까지
 const REST := 0.4        ## 다 접힌 뒤 머무는 초
 const DRY := 0.3
+const SHEET := 0.2       ## 바닥 종이의 진하기 (화폭의 먹 소용돌이가 그 밑에 그대로 보이게)
 const SHEET_IN := 0.16  ## 접히기 전에 종이가 깔리는 초
 
 var ctx: SkillContext
@@ -159,7 +160,7 @@ func _draw() -> void:
 	var crease := r * (1.0 + land) * 0.5
 	for turn in 2:  # 바닥 종이 (가로세로 한 번씩: 십자로 펴진 종이)
 		draw_set_transform(Vector2.ZERO, PI * 0.5 * turn, Vector2.ONE)
-		_band(PAPER, crease, -crease, half, Color(sk.fold_paper, 0.5 * seen))
+		_band(PAPER, crease, -crease, half, Color(sk.fold_paper, SHEET * seen))
 	for pass_i in 3:  # 그림자, 종이 귀, 먹 선 (같은 그림끼리 모아 그리기를 묶는다)
 		for i in SIDES.size():
 			var k := folded(i)
@@ -171,7 +172,8 @@ func _draw() -> void:
 			elif pass_i == 1:
 				_band(PAPER, crease, s, half, Color((sk.fold_paper if k < 0.5 else sk.fold_back).lerp(sk.fold_ink, 0.3 * lift), seen))
 			elif pass_i == 2 and k > 0.0:
-				_band(EDGE, s - 4.0, s + 4.0, half * 1.02, Color(sk.fold_ink, 0.9 * seen))
+				var reach := lerpf(half, minf(half, r * land), k)  # 다 접히면 이웃 귀의 선과 만나는 데서 멈춘다 (창틀처럼 엇갈리지 않게)
+				_band(EDGE, s - 4.0, s + 4.0, reach * 1.02, Color(sk.fold_ink, 0.9 * seen))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
