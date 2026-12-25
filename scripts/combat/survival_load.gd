@@ -9,7 +9,8 @@ var _asked := {}  # 경로 → true (뒤에서 읽는 중)
 var _ready := {}  # 경로 → Resource (다 읽혀 다음 바퀴를 기다리는 졸병 데이터: 그림 읽기를 뒤에서 시작한 것)
 var _warmed := {}  # 경로 → true (그 졸병의 시트 그림 읽기를 이미 부탁함)
 var _tex_asked := {}  # 그림 경로 → true (뒤에서 읽는 중: 다 읽히면 reap이 거둔다)
-var _tex_held := {}  # 그림 경로 → Texture (거둔 것: 다음 hold()가 놓는다. 시트가 쓰면 시트가 따로 쥔다)
+var _tex_held := {}  # 그림 경로 → Texture (다음 바퀴용으로 거둔 것: 그 바퀴가 열려도 쥐고 있어야 첫 등장이 받는다)
+var _tex_prev := {}  # 지난 바퀴가 거두어 이번 바퀴가 쓰는 것 (다음 hold()가 놓는다. 쓴 것은 시트가 따로 쥔다)
 
 
 ## 다음 바퀴 것을 뒤에서 읽기 시작.
@@ -64,7 +65,8 @@ func hold(paths: Array) -> void:
 			keep[s] = get_res(s)
 	_held = keep
 	_ready.clear()
-	_tex_held.clear()  # 지난 바퀴에 거둔 그림은 놓는다 (쓰인 것은 시트가 쥐고 있다)
+	_tex_prev = _tex_held  # 한 바퀴 더 쥔다 (바로 놓으면 첫 등장이 다시 읽는다 — 12-25 S20 재기), 그 앞 것은 놓는다
+	_tex_held = {}
 	_warmed.clear()  # 지난 바퀴 표시는 버린다 (다음 prefetch가 새로 부탁)
 
 
