@@ -38,7 +38,7 @@ func test_line_goes_up_once_and_yields_to_another_tip() -> void:
 	add_child(hud)
 	var tip := FirstTimeTip.attach(hud)
 	var d := FoePairs.table()
-	assert_bool(FoePairNote.show_line("방패를 돌아가라", UiStyle.PAPER, d)).is_true()
+	assert_bool(FoePairNote.show_line("방패를 휘청이게 하라", UiStyle.PAPER, d)).is_true()
 	assert_bool(FoePairNote.show_line("앞뒤에서 온다", UiStyle.PAPER, d)).is_true()
 	assert_int(hud.get_children().filter(func(c: Node) -> bool: return c is FoePairNote).size()).is_equal(1)
 	tip.current = TipData.new()
@@ -55,6 +55,14 @@ func test_place_steps_aside_for_heads() -> void:
 
 
 func test_lines_are_short() -> void:
+	# 9자 넘지 않기 대신 실제 띠 너비로 (메인 12-26: "방패를 휘청이게 하라" 11자): 한국어·영어 모두 화면(720) 반을 안 넘는다.
 	var d := FoePairs.table()
-	for m in d.moves:
-		assert_int(m.call_text.length()).is_less_equal(9)
+	for lang: String in [Loc.KO, Loc.EN]:
+		Loc.apply(lang)
+		for m in d.moves:
+			var s := Loc.t(m.call_text)
+			var w := UiStyle.TITLE_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.text_px).x + d.text_px * 1.6
+			assert_float(w).override_failure_message("%s: %.0fpx" % [s, w]).is_less_equal(360.0)
+			if lang == Loc.EN:
+				assert_str(s).override_failure_message("영어가 없다: " + s).is_not_equal(m.call_text)
+	Loc.apply(Loc.KO)

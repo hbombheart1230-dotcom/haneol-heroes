@@ -24,7 +24,9 @@ func _run() -> void:
 	var c: Array = CASES[kind]
 	var level := args[2] if args.size() > 2 else "normal"
 	var grunts := int(args[3]) if args.size() > 3 else 0
-	var split_on := args.size() > 4  # 그리기 가르기 (영상은 못 쓴다)
+	if args.has("en"):
+		Loc.apply(Loc.EN)
+	var split_on := args.has("split")  # 그리기 가르기 (영상은 못 쓴다)
 	var film := dir.path_join("film")
 	DirAccess.make_dir_recursive_absolute(film)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()

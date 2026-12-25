@@ -1670,8 +1670,8 @@ msgstr "Herd them in!"
 msgid "앞뒤에서 온다"
 msgstr "Front and back!"
 
-msgid "방패를 돌아가라"
-msgstr "Go around the shield"
+msgid "방패를 휘청이게 하라"
+msgstr "Stagger the shield!"
 
 msgid "차례로 달려든다"
 msgstr "One after another"

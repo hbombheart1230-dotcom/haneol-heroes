@@ -33,7 +33,7 @@ anim = &"run"
 [resource]
 script = ExtResource("1_move")
 kind = 1
-call_text = "방패를 돌아가라"
+call_text = "방패를 휘청이게 하라"
 back_dist = 360.0
 aim_time = 1.9
 shot_mult = 1.5
