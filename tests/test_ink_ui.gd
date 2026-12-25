@@ -21,6 +21,15 @@ func test_style_loads_with_sane_multipliers() -> void:
 	assert_float(st.enemy_bar_height).is_greater(6.0)
 
 
+
+## 정예·중장 막대는 어떤 바닥에서도 읽히게: 짙은 먹 위의 빨강, 밝은 테 (사용자 12-25).
+func test_heavy_bars_contrast() -> void:
+	var st := InkUiStyle.default()
+	assert_float(st.heavy_ink.a).is_greater(0.85)
+	assert_float(st.enemy_fill.get_luminance() - st.heavy_ink.get_luminance()).is_greater(0.2)
+	assert_float(st.heavy_rim.get_luminance() - st.heavy_ink.get_luminance()).is_greater(0.6)
+
+
 func test_ring_and_wash_stay_inside_their_radius() -> void:
 	# 판정 범위 = 그림 사각형의 반 (반지름). 그림이 사각형 모서리까지 칠하면 범위 밖이 보인다.
 	for tex in [InkPaint.RING, InkPaint.WASH]:

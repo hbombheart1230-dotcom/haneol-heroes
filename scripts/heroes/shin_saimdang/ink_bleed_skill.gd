@@ -4,6 +4,7 @@ extends SkillDef
 
 @export var duration: float = 3.0
 @export var width: float = 120.0
+@export var width_base: float = 120.0  ## 패 없을 때의 폭: 웅덩이 수를 정한다 (_lay_width)
 @export var damage: int = 5
 @export var interval: float = 0.4
 @export var slow_factor: float = 0.5
@@ -26,6 +27,15 @@ extends SkillDef
 @export var rebloom_delay: float = 0.6
 @export var rebloom_share: float = 0.6
 @export var rebloom_fade: float = 0.85
+## 거듭 번질 때 앞 번짐의 먹은 걷힌다 (31: 겹쳐서 까만 덩어리로 오래 남았다): 새 먹이 짙게 번졌다 빨리 마르는 것이 번짐 수만큼 보인다.
+## 진하기와 마르는 빠르기 (DamageZone.art_alpha·art_dry). 거듭 번짐이 없으면 쓰지 않는다.
+@export var rebloom_ink: float = 0.7
+@export var rebloom_dry: float = 2.2
+@export_group("넓은 먹의 그림 (31: 웅덩이 수를 지키니 넓게 4장이 평평한 남색 덩어리가 됐다)")
+## 폭이 넓어 크게 겹치는 길에서는 양 끝 사이 웅덩이의 그림만 이만큼 옅게 (붓 결의 밝은 틈이 보이게). 판정은 그대로.
+@export var wide_mid_ink: float = 0.35
+## 넓어질수록 이 남보라로 물든다 (0장 = fx_color 그대로).
+@export var wide_color: Color = Color(0.33, 0.22, 0.46)
 @export_group("큰 변형 · 먹구름")
 ## 0보다 크면 번진 먹이 끝날 때 한 번 터진다 (피해).
 @export var burst_damage: int = 0
@@ -48,6 +58,20 @@ extends SkillDef
 @export var splash_delay: float = 0.15
 
 
+## 웅덩이를 놓는 간격 = 패 0장의 폭. 폭이 넓어져도 웅덩이 수가 줄지 않게
+## (31: 넓게를 받을수록 웅덩이가 셋에서 둘로 줄어, 두 장이 한 장보다 약하던 것).
+func _lay_width() -> float:
+	var k := growth_size[0] if SkillGrowthData.applies(self) and not growth_size.is_empty() else 1.0
+	return maxf(minf(width, width_base * k), 1.0)
+
+
+## 웅덩이 그림만: 넓을수록 남보라로, 크게 겹치면 양 끝 사이는 옅게 (i = 길에서 몇 번째, steps = 마지막 번호).
+func _wide_look(z: DamageZone, i: int, steps: int, path: float) -> void:
+	z.color = fx_color.lerp(wide_color, clampf(width / _lay_width() - 1.0, 0.0, 1.0))
+	if i > 0 and i < steps and maxi(roundi(path / maxf(width, 1.0)), 1) < steps:
+		z.art_share = wide_mid_ink
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
@@ -58,8 +82,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	elif a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
 	ctx.strip(a, b)  # 길을 따라 먹 번짐 띠
-	var steps := maxi(roundi(a.distance_to(b) / width), 1)
+	var steps := maxi(roundi(a.distance_to(b) / _lay_width()), 1)
 	var fin := {"stopped": false, "shook": false, "hit": {}}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
+	var wet: Array[DamageZone] = []  # 지금 짙은 번짐 (거듭 번지면 걷는다)
 	for i in steps + 1:  # 길을 따라 먹 웅덩이 여러 개
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -72,13 +97,16 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
 		if slow_start >= 0.0:
 			z.slow_end = slow_factor
-		z.color = fx_color
+		_wide_look(z, i, steps, a.distance_to(b))
 		if finale_damage > 0 or finale_vfx:
 			z.on_end = _finale.bind(ctx, fin)
+		if rebloom > 0:
+			z.art_dry = rebloom_dry
+			wet.append(z)
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
 	splash(ctx, a, b)
-	rebloom_waves(ctx, a, b, steps)
+	rebloom_waves(ctx, a, b, steps, wet)
 	if burst_damage > 0:
 		return BurstRun.new(self, ctx, a, b)
 	return SkillRun.instant(0)
@@ -114,7 +142,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 
 
 ## 거듭 번짐: 같은 길에 웅덩이를 rebloom_delay초 간격으로 rebloom번 더 (그림은 처음의 먹 띠를 다시). 반환: 예약한 번짐 수 (시험).
-func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> int:
+func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: Array[DamageZone] = []) -> int:
 	if rebloom <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()
@@ -123,6 +151,10 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> int
 		TickDelay.after(host, rebloom_delay * k, func() -> void:
 			if not is_instance_valid(ctx.player):
 				return
+			for w: Variant in wet:  # 앞 번짐의 먹을 걷는다 (판정은 그대로)
+				if is_instance_valid(w):
+					(w as DamageZone).no_art = true
+			wet.clear()
 			ctx.strip(a, b)
 			for i in steps + 1:
 				var z := DamageZone.new()
@@ -136,7 +168,10 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> int
 				z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
 				if slow_start >= 0.0:
 					z.slow_end = slow_factor
-				z.color = fx_color
+				_wide_look(z, i, steps, a.distance_to(b))
+				z.art_alpha = rebloom_ink
+				z.art_dry = rebloom_dry
+				wet.append(z)
 				ctx.add_to_world(z, a.lerp(b, float(i) / steps)))
 	return rebloom
 

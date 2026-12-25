@@ -30,3 +30,39 @@ func test_each_stack_adds_a_hit_and_an_echo() -> void:
 func test_card_text_shows_the_echo() -> void:
 	assert_str(_card().description).contains("한 번 더 울린다")
 	assert_int(_card().max_stacks).is_equal(3)
+
+
+## 넓은 물길 (31): 장마다 바깥 띠가 더 벌어져 맞는 끝(적 몸까지)에 닿고, 넘지 않는다. 0장은 예전 그대로.
+func test_wide_cards_spread_the_bands_to_the_hit_edge() -> void:
+	var g := SkillGrowthData.get_default()
+	var was := 0.0
+	for k in 4:
+		var h := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate(true) as HeroData
+		var d := h.kit.dash as PadoSkill
+		var card: UpgradeDef = h.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pado_long")[0]
+		for i in k:
+			d.width *= card.mods[0].value
+		d.vfx_level = SkillRows.level_for(k, 0)
+		var s := g.scaled_def(d) as PadoSkill
+		var far := 0.0
+		for n in 6:
+			far = maxf(far, absf(s.band_off(n)) + s.band_w(n) * 0.5 if n < 3 or k == 3 else 0.0)
+		print("[pado] 넓게 %d장 폭 %.1f 바깥 띠 끝 %.1f / 맞는 끝 %.1f" % [k, s.width, far, s.width * 0.5 + 20.0])
+		assert_float(far).is_greater(was + 2.0)
+		if k < 3:
+			assert_float(far).is_less_equal(s.width * 0.5 + 20.5)
+		was = far
+	assert_float(was).is_greater(40.0)
+
+
+## 넓게 0장이면 많이를 몇 장 모아도 띠 자리·굵기가 예전 셈 그대로.
+func test_bands_stay_as_they_were_without_wide_cards() -> void:
+	var g := SkillGrowthData.get_default()
+	for many in 5:
+		var d := (YI.kit.dash as PadoSkill).duplicate() as PadoSkill
+		d.vfx_level = SkillRows.level_for(0, many)
+		var s := g.scaled_def(d) as PadoSkill
+		assert_float(s.spread()).is_equal(0.0)
+		for n in 6:
+			assert_float(absf(s.band_off(n))).is_equal_approx(s.band_gap() * ceilf(n * 0.5), 0.01)
+			assert_float(s.band_w(n)).is_equal_approx(s.width * s.hit_band_k * (1.0 + s.hit_band_grow * n), 0.01)

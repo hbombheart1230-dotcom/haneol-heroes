@@ -101,6 +101,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var cone := ctx.enemies_in_radius(center, radius * 1.1).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
+	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
+	if grand and side_cuts > 0 and look and look.crescent:
+		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
+			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
+				run.hits += _pre_cut(ctx, center, dir, last, pre))
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
 	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
@@ -109,7 +114,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if kk == n - 1:
-				_final(ctx, center, dir, last, c)
+				_final(ctx, center, dir, last, c, pre)
 				run.done()
 			else:
 				run.hits += _cut(ctx, center, dir, kk, n, gap, small)
@@ -205,13 +210,13 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 
 
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일.
-func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float) -> void:
+func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float, pre := {}) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
 		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, dmg, true)
+		ctx.hit(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1), true)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
@@ -223,6 +228,25 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	_finish_wave(ctx, center, dir, 0)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
+
+
+## 완성의 먼저 스치는 획: 보이는 자리(반경 × pre_k, 막타가 훑는 각) 안 적을 막타 몫의 pre_share만큼 벤다.
+func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: Dictionary) -> int:
+	var l := look.crescent
+	var part := maxi(roundi(dmg * l.pre_share), 1)
+	var half := deg_to_rad(YiCrescentFx.last_deg(self)) * 0.5
+	var hits := 0
+	ctx.blow_side = 1  # 막타와 반대쪽에서
+	for en in ctx.enemies_in_radius(center, radius * l.pre_k):
+		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
+			continue
+		var was: int = en.health.current
+		var power := HitReaction.Power.BIG if BossBreak.applies(en) else HitReaction.Power.LIGHT  # 대장: 막타에서 옮긴 몫이라 무력화도 막타와 같은 세기로
+		if ctx.hit(en, part, false, power):
+			hits += 1
+			if is_instance_valid(en) and en.health.current < was:  # 무적·막힘으로 안 들어갔으면 막타가 온전히 친다
+				pre[en.get_instance_id()] = part
+	return hits
 
 
 ## 세 갈래의 옆 칼질이 향하는 쪽: 앞쪽 왼·오른 번갈아.

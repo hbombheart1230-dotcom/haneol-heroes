@@ -1056,9 +1056,6 @@ msgstr "Every strike sparks once more"
 msgid "빠른 기 모으기"
 msgstr "Quick Charge"
 
-msgid "기를 더 빨리 모은다"
-msgstr "Charge up faster"
-
 msgid "한 번 더 내리찍는다"
 msgstr "Slam down once more"
 
@@ -1077,8 +1074,8 @@ msgstr "Conqueror's Blow · Wide Slam"
 msgid "더 넓게 내리찍는다"
 msgstr "The slam hits a wider area"
 
-msgid "잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)"
-msgstr "The same ground quakes again\na moment later (70% damage)"
+msgid "갈라진 금을 따라 땅이\n끝까지 솟는다 (피해 70%)"
+msgstr "The ground heaves outward\nalong the cracks (70% damage)"
 
 msgid "벼락이 친 길에 전기가 남아\n2.5초 동안 계속 친다"
 msgstr "Electricity stays on the path\nand keeps striking for 2.5s"
@@ -1101,17 +1098,17 @@ msgstr "Thunderfall · One Pillar"
 msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 거듭 내리꽂힌다"
 msgstr "At full charge, every bolt joins into\none pillar on the strongest foe"
 
-msgid "정복자의 일격 · 되찍기"
-msgstr "Conqueror's Blow · Second Slam"
+msgid "정복자의 일격 · 솟는 땅"
+msgstr "Conqueror's Blow · Rising Ground"
 
-msgid "잠시 뒤 같은 자리를\n한 번 더 내리찍는다 (피해 70%)"
-msgstr "Slams the same spot again\na moment later (70% damage)"
+msgid "깨진 땅이 바깥으로\n이어 솟는다 (피해 70%)"
+msgstr "The broken ground heaves\noutward (70% damage)"
 
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "벌레가 두 입 더 문다"
-msgstr "Insects bite twice more"
+msgid "작은 나비가 따라와 두 입 더 문다"
+msgstr "Small butterflies join: 2 extra bites"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
@@ -1163,9 +1160,6 @@ msgstr "Sundial · Lingering Shade"
 
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
-
-msgid "칼바람이 세 번 더 벤다"
-msgstr "Blade Gale cuts 3 more times"
 
 msgid "파도격 · 굵은 물길"
 msgstr "Tide Strike · Broad Wake"
@@ -1350,8 +1344,11 @@ msgstr "Bolts burst wider"
 msgid "낙뢰 · 넓은 벼락"
 msgstr "Lightning · Wide Bolts"
 
-msgid "뇌진격 뒤 땅이 또 울린다"
-msgstr "The ground shakes again"
+msgid "갈라진 땅이 끝까지 솟는다"
+msgstr "The cracked ground heaves outward"
+
+msgid "땅이 끝까지 솟는다"
+msgstr "The ground heaves outward"
 
 msgid "길에 전기가 남는다"
 msgstr "Leaves a shock trail"
@@ -1365,11 +1362,11 @@ msgstr "One great pillar"
 msgid "낙뢰가 한 기둥으로 모인다"
 msgstr "Bolts gather into one pillar"
 
-msgid "또 내리찍는다"
-msgstr "Slams again"
+msgid "깨진 땅이 솟는다"
+msgstr "Broken ground heaves"
 
-msgid "정복자의 일격이 또 내리찍는다"
-msgstr "Conqueror's Blow slams again"
+msgid "깨진 땅이 끝까지 솟는다"
+msgstr "The broken ground heaves outward"
 
 msgid "정음진이 더 자주 친다"
 msgstr "True Sounds strikes faster"
@@ -1475,3 +1472,8 @@ msgstr "Petals hop to others"
 
 msgid "꽃잎이 튄다"
 msgstr "Petals hop"
+
+#: 패의 큰 말 (칭호 "한 번 더"와 다름, Loc.CARD)
+msgctxt "card"
+msgid "한 번 더"
+msgstr "Once more"

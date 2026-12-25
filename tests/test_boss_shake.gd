@@ -152,15 +152,17 @@ func test_critter_biting_a_minion_on_the_boss_is_swatted() -> void:
 
 
 ## 화접도에서 갈라진 나비는 털리되 무력화 게이지 몫이 없다 (30: 한 번 부름에 게이지가 세 배로 깎이던 것).
+## 많이 패의 작은 나비와 이미 흩어진 벌레도 몫이 없다 (31).
 func test_spilled_butterfly_is_swatted_without_gauge() -> void:
-	for spilled: bool in [false, true]:
+	for kind: String in ["", "spilled", "little", "scattered"]:
 		var now := [10.0]
 		EnemyAttack.clock = func() -> float: return now[0]
 		var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 		b.set_physics_process(false)
 		b.phase_invuln = 0.0
 		var c := SummonCritter.new()
-		c.spilled = spilled
+		if kind != "":
+			c.set(kind, true)
 		c.add_to_group(CritterSkill.GROUP)
 		sp.add_child(c)
 		c.set_physics_process(false)
@@ -170,7 +172,7 @@ func test_spilled_butterfly_is_swatted_without_gauge() -> void:
 		now[0] += 0.3
 		BossShake.tick(b)
 		assert_bool(c.is_queued_for_deletion()).is_true()
-		assert_int(int(b.get_meta(BossShake.COUNT, 0))).is_equal(0 if spilled else 1)
+		assert_int(int(b.get_meta(BossShake.COUNT, 0))).override_failure_message(kind).is_equal(1 if kind == "" else 0)
 		b.free()
 
 

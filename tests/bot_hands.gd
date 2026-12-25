@@ -15,7 +15,13 @@ static var RAW: String = _raw()
 ## 봇 15 = v15<손>: 봇 14 + 안 보이는 바닥 예고는 몸짓으로 (BotPose).
 ## 봇 16 = v16<손>: 봇 15 + 대장·적 쪽으로 내닫아 치기는 제가 서는 거리보다 멀 때만 (dash_window). 앞 봇은 130~320px이면 내달아, 280px에 서는
 ## 세종이 내닫기를 차는 대로 다 써 피할 몫이 없었다 (원정 46/108 → 84/108, 12-25). 서는 거리가 130px 아래인 순신·광개토는 봇 15와 같다.
-static var V16: bool = RAW.begins_with("v16")
+## 봇 17 = v17<손>: 봇 16 + 패를 사람마다 다른 취향으로 고름 (BotCardTaste: 모으던 기술 채우기·넓게/많이·속도·생존). 이름 붙은 손의 점수도 줄(row)로.
+## 봇 18 = v18<손>: 봇 17 + 내닫기 버릇 (BotDashHabit: 남기는 칸·빈칸 누르기, 빠지기·먼 데서 들어가기, 맞고 빠지기). 패·눈·피하기는 봇 17과 같은 주사위.
+## 봇 20 = v20<손>: 봇 18 + 그림자 사본을 몇 번 맞아 보고 배워 내닫고 비킴 (BotShadow). 사본이 없는 전장은 봇 18과 똑같다. (19는 넣지 않은 시험 판)
+static var V20: bool = RAW.begins_with("v20")
+static var V18: bool = RAW.begins_with("v18") or V20
+static var V17: bool = RAW.begins_with("v17") or V18
+static var V16: bool = RAW.begins_with("v16") or V17
 static var V15: bool = RAW.begins_with("v15") or V16
 static var V14: bool = RAW.begins_with("v14") or V15
 static var V13: bool = RAW.begins_with("v13") or V14
@@ -35,7 +41,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20")
 
 
 static func _raw() -> String:
@@ -70,6 +76,17 @@ static func _load() -> Dictionary:
 		for k: String in BotPose.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotPose.AXES[k]), 0.001)
 		p["ear"] = 1.0 if BotCue.ears(BotPersona.index_of(NAME)) else 0.0
+	if V17 and BotPersona.index_of(NAME) >= 0:
+		p.merge(BotCardTaste.sample(BotPersona.index_of(NAME)), true)
+		p["cards"] = "taste"
+	if V18:
+		for k: String in BotDashHabit.AXES:
+			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotDashHabit.AXES[k]), 0.001)
+		if OS.get_environment("HH_BOT_DASH") != "":
+			OVER.append("dash=" + OS.get_environment("HH_BOT_DASH"))
+	if V20:
+		for k: String in BotShadow.AXES:
+			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotShadow.AXES[k]), 0.001)
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -170,6 +187,9 @@ static func bind(bot: BossSim) -> bool:
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()
+	BotDashHabit.reset()
+	BotShadow.reset()
+	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)
 	return true
@@ -184,8 +204,17 @@ static func parts() -> String:
 	for k: String in ["g", "s", "react_tail", "tw", "tjit", "flick_fail", "walk_p", "walk_err", "first", "ordinary", "read_p", "mood_t", "potion_low", "fatigue", "tap_gap", "heal_at", "heal_eye", "learn", "hesitate", "pose_react", "pose_learn"]:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
+	for k: String in BotCardTaste.AXES:
+		if P.has(k):
+			a.append("%s=%s" % [k, str(P[k])])
+	for k: String in BotDashHabit.AXES:
+		if P.has(k):
+			a.append("%s=%s" % [k, str(P[k])])
+	for k: String in BotShadow.AXES:
+		if P.has(k):
+			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

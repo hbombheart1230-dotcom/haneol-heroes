@@ -8,8 +8,10 @@ extends RefCounted
 
 ## 고리 o의 한 틱. 반환: 친 수 (시험).
 static func tick(o: OrbitGlyphs) -> int:
-	if o.open_time <= 0.0 or o.open_at < 0.0:
+	if o.open_time <= 0.0:
 		return 0
+	if o.open_at < 0.0:
+		return _inside_boss(o)
 	var k := clampf((o._age - o.open_at) / o.open_time, 0.0, 1.0)
 	if o.opened.is_empty() and not o.open_paid:
 		_pay(o)
@@ -30,6 +32,28 @@ static func tick(o: OrbitGlyphs) -> int:
 		o.open_at = -1.0
 		o.opened.clear()
 		o.open_paid = false
+	return n
+
+
+## 펼친 뒤: 고리가 옆 졸병에 걸려도 안쪽에 갇힌 대장급은 씌운 적(hit_core)처럼 hit_interval마다 맞는다. 0장은 좁아서 글자가 곧바로 대장에 닿지만
+## 4장은 빈 속에 대장이 들어 쓸 때마다 한 번뿐이었다 (대장이 쓰러져 고리가 옆에 걸릴 때 26 → 6, 31). 졸병은 그대로라 떼 피해는 안 는다. 반환: 친 수.
+static func _inside_boss(o: OrbitGlyphs) -> int:
+	if o.outer or not o.hit_core:
+		return 0
+	var n := 0
+	for en in o.ctx.enemies_in_radius(o.global_position, o.radius):
+		var id := en.get_instance_id()
+		if en == o.follow or not en.health.is_alive() or not CritterSwat.is_boss_tier(en):
+			continue
+		if o._age - float(o._last_hit.get(id, -INF)) < o.hit_interval or (o.single and GlyphSingle.busy(o, id)):
+			continue
+		if is_instance_valid(o.partner) and o.partner._age - float(o.partner._last_hit.get(id, -INF)) < o.hit_interval:
+			continue  # 두 겹 고리: 짝이 방금 쳤으면 쉰다 (안쪽 몫이 두 배가 되지 않게)
+		o._last_hit[id] = o._age
+		if o._hit(en, o._age):
+			o.hits += 1
+			n += 1
+			o._note_echo(en, id)
 	return n
 
 

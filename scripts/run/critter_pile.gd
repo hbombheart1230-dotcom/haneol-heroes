@@ -28,7 +28,7 @@ static func on_body(tree: SceneTree, player: Node2D, en: Enemy) -> Array[SummonC
 		return out
 	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
 		var c := n as SummonCritter
-		if c == null or c.owner_node != player or c.is_queued_for_deletion() or c.target != en:
+		if c == null or c.little or c.owner_node != player or c.is_queued_for_deletion() or c.target != en:
 			continue
 		if en.global_position.distance_to(c.global_position) <= c.touch_radius + en.body_radius + 12.0:
 			out.append(c)
@@ -40,7 +40,7 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 	var by: Dictionary = {}
 	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
 		var c := n as SummonCritter
-		if c != null and c.owner_node == player and not c.is_queued_for_deletion() and is_instance_valid(c.target):
+		if c != null and not c.little and c.owner_node == player and not c.is_queued_for_deletion() and is_instance_valid(c.target):
 			by[c.target] = int(by.get(c.target, 0)) + 1
 	var best: Enemy = null
 	var best_n := 0
@@ -97,7 +97,7 @@ static func strength(pile: Array[SummonCritter], player: Node2D) -> float:
 	var c := (player as Player).hero.kit.tap as CritterSkill if player is Player and (player as Player).hero else null
 	var bites := 0
 	for s in pile:
-		bites += s.bites
+		bites += s.pile_bites if s.pile_bites > 0 else s.bites
 	return float(bites) / maxf(c.bites_base if c else 4, 1.0)
 
 
@@ -169,7 +169,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	dmg = mini(dmg, cap)
 	var from: Array = []
 	for i in mini(pile.size(), r.pile_cap):
-		from.append(pile[i].global_position)
+		from.append(pile[i].global_position + pile[i]._sit)  # 보이는 자리에서 날아오른다
 		pile[i].queue_free()
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from, r.slam_delay)

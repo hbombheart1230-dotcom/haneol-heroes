@@ -2,7 +2,7 @@ class_name HitRecordLog
 extends Node
 ## 맞은 기록 (18.1, 시험판만; 18.3 내닫기 줄 HitRecordDash·22.1 반격·패 줄 HitRecordEvent도 같은 파일, row 칸): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
 ## 화면 안·가림·뒤쪽·영웅 상태·동시·경지 (칸은 HitRecord.COLUMNS). 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때
-## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
+## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 40개·폴더 10MB, LogPrune). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
 ## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
 ## 폰에서 꺼내기: adb exec-out run-as com.haneol.heroes ls files/hitlog  →  adb exec-out run-as com.haneol.heroes cat files/hitlog/<파일> > <파일>
 ## 설정 '기록 보내기'(FrameLogShare)에도 함께 묶인다. 맞은 순간 화면 표시(HitCue)는 12-15에 뺐다 (사용자 "맞은 거 표시하는 것도 이제 빼자").
@@ -10,7 +10,6 @@ extends Node
 signal recorded(h: Dictionary)
 
 const DIR := "user://hitlog"
-const KEEP := 10
 
 ## 시험·도구용: 디버그 빌드·화면 조건과 상관없이 켠다.
 static var force := false
@@ -26,7 +25,7 @@ var _dirty := false
 ## 이번 프레임 깎인 체력과 그 순간 남은 내닫기 [applied, ch] (맞기 처리는 체력을 깎은 다음에 원인을 적으므로 프레임 끝에
 ## 한꺼번에 기록 — 남은 내닫기는 그 사이 다시 찰 수 있어 맞은 순간 값을 담아 둔다).
 var _pending: Array = []
-## 이번 판 맞음 줄 수 (내닫기 줄만 있는 판은 파일을 안 쓴다: 최근 KEEP개 자리를 짧은 판이 밀어내지 않게).
+## 이번 판 맞음 줄 수 (내닫기 줄만 있는 판은 파일을 안 쓴다: 최근 40개 자리를 짧은 판이 밀어내지 않게).
 var _hits := 0
 ## 우두머리마다 필살 답 기억 (HitRecordAnswer.step).
 var _answer_st := {}
@@ -175,8 +174,8 @@ func header() -> PackedStringArray:
 	var hero: HeroData = _main.player.hero if _main.player else null
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
-		"# hero=%s stage=%s difficulty=%d result=%s device=%s toggles=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), TestToggles.applied_summary],
+		"# hero=%s stage=%s difficulty=%d result=%s device=%s rec=%d toggles=%s" % [hero.id if hero else &"-",
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary],
 		HitRecord.header(),
 	])
 
@@ -199,13 +198,9 @@ func write() -> void:
 	prune()
 
 
-## 오래된 파일부터 지워 KEEP개만 남긴다 (이름이 날짜시각 차례).
+## 오래된 파일부터 지워 KEEP개만 남기되 크기 상한도 (LogPrune).
 static func prune() -> void:
-	var files: Array = Array(DirAccess.get_files_at(dir)).filter(
-		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
-	files.sort()
-	for i in maxi(files.size() - KEEP, 0):
-		DirAccess.remove_absolute(dir.path_join(files[i]))
+	LogPrune.prune(dir)  # 최근 40개·폴더 10MB 안 (12-25: 열 판 한도가 사용자의 판을 지웠다)
 
 
 func _on_ended(r: GameState.Result) -> void:
