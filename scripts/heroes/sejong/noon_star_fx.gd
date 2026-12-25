@@ -97,9 +97,10 @@ func fall(t: float) -> Vector2:
 
 func _draw() -> void:
 	var tails := StarTail.new()
+	var up := clampf((_t - _go) / eff.rise_time, 0.0, 1.0)  # 오를수록 짧고 옅게: 길게 두면 곧은 막대로 보였다
 	var gone := clampf((_t - _out) / eff.trail_time, 0.0, 1.0)
 	if _t < drop_at() + eff.trail_time and gone < 1.0 and not landed:
-		_add(tails, light, 0.0, eff.light_px, minf(_t / 0.1, 1.0) * (1.0 - gone), true)
+		_add(tails, light, 0.0, eff.light_px, minf(_t / 0.1, 1.0) * (1.0 - gone) * (1.0 - 0.7 * up), true, 1.0 - 0.65 * up)
 	if _t > drop_at() and not landed:  # 닿은 뒤에는 터짐만: 남은 꼬리는 막대로 보였다
 		_add(tails, fall, drop_at(), eff.tail_px, 1.0, false)
 	tails.flush(self)
@@ -109,9 +110,9 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
-func _add(tails: StarTail, path: Callable, from: float, px: float, fade: float, both: bool) -> void:
+func _add(tails: StarTail, path: Callable, from: float, px: float, fade: float, both: bool, long := 1.0) -> void:
 	var line := PackedVector2Array()
 	for q in 12:
-		line.append(path.call(maxf(_t - eff.trail_time * q / 11.0, from)))
+		line.append(path.call(maxf(_t - eff.trail_time * long * q / 11.0, from)))
 	if line[0].distance_squared_to(line[11]) > 4.0:
 		tails.add(line, px, fade, both)
