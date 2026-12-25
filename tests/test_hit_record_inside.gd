@@ -60,6 +60,58 @@ func test_landing_inside_and_overlap() -> void:
 	assert_array(_cells([slam, charge])).is_equal([["charge", "1", "0", "200"], ["slam", "0", "1", "400"]])
 
 
+## 내린 자리는 실제로 간 거리와 같다: 보통 내닫기, 그리고 파란 칸을 쓴 긴 내닫기 (기록이 DashAutoSkill보다 먼저 불려도 뒤에 불려도).
+func test_reach_matches_the_real_dash() -> void:
+	for full: bool in [false, true]:
+		for first: bool in [true, false]:
+			var p: Player = auto_free(Player.new())
+			p.hero = _p.hero
+			var c := SkillCaster.new()
+			c.name = "SkillCaster"
+			p.add_child(c)
+			add_child(p)
+			p.set_physics_process(false)
+			c.set_physics_process(false)
+			c.set_process(false)
+			p.global_position = Vector2(0, 3000)
+			var got: Array[float] = []
+			var note := func(_d: Vector2) -> void: got.append(HitRecordInside.reach(p))
+			if first:
+				p.dash_started.connect(note)
+			c.dash_auto.attach(p)
+			if not first:
+				p.dash_started.connect(note)
+			if full:
+				for i in 50:
+					c.dash_auto.walk.tick(1.0 / 60.0, Vector2(380, 0), 380.0, false, p.dash.charges)
+			assert_bool(c.dash_auto.walk.full()).is_equal(full)
+			assert_bool(p.request_dash(Vector2.RIGHT)).is_true()
+			assert_bool(c.dash_auto.walk.long_dash).is_equal(full)
+			for i in 90:
+				p.global_position += p.compute_velocity(1.0 / 60.0) / 60.0
+			assert_array(got).has_size(1)
+			assert_float(got[0]).override_failure_message("긴 %s 먼저 %s: 셈 %.0f 실제 %.0f" % [full, first, got[0], p.global_position.x]).is_equal_approx(p.global_position.x, 12.0)
+
+
+## 함께 터지는 표시와 필살의 굳는 범위도 적고, 감춘 표시는 안 적는다.
+func test_marks_and_pilsal() -> void:
+	var e := _foe(Vector2(0, -200), EnemyAttackData.Kind.CHARGE, Vector2.UP)
+	var m: BossMark = auto_free(BossMark.new())
+	m.data = BossMarkData.new()
+	m.data.radius = 50.0
+	m.source = e
+	add_child(m)
+	m.set_physics_process(false)
+	m.global_position = Vector2(_reach, 0)
+	assert_array(_cells([e])).contains([["mark", "0", "1", str(roundi(_reach))]]).has_size(2)
+	m._must_hidden = true
+	assert_array(_cells([e])).has_size(1)
+	e.set_meta(PilsalRange.CENTER, Vector2.ZERO)
+	e.set_meta(PilsalRange.DIR, Vector2.DOWN)
+	assert_array(_cells([e])).has_size(2)
+	assert_bool(e.has_meta(PilsalRange.DODGED)).is_false()
+
+
 ## 쏘기는 바닥 범위가 없다.
 func test_shot_has_no_area() -> void:
 	assert_array(_cells([_foe(Vector2(0, -300), EnemyAttackData.Kind.SHOOT, Vector2.DOWN)])).is_equal([["shoot", "-", "-", "300"]])
