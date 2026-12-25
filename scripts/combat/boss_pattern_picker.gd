@@ -5,7 +5,7 @@ extends RefCounted
 ## 닿는 것이 없으면 가장 멀리 닿는 것 (돌진처럼 거리를 좁히는 공격). min_range가 있는 공격은 영웅이 그보다 멀 때만.
 
 
-## 바로 앞 공격의 첫 타 (EnemyAttackPhase.begin). 되풀이하지 않는 적 (중장, BossStaging)의 표시 — 값 = 거리를 두고 싸워 걸어 들어가지 않는가.
+## 바로 앞 공격의 첫 타 (EnemyAttackPhase.begin). 되풀이하지 않는 적 (중장, BossStaging)의 표시 — 값 = 거리를 두고 싸우는 자리 (preferred_range, 0이면 걸어 들어간다).
 const HEAD := &"attack_head"
 const FRESH_HEAD := &"attack_fresh_head"
 
@@ -49,7 +49,9 @@ static func key_of(a: EnemyAttackData) -> Variant:
 ## 이 적의 다음 공격 (EnemyAttack.pick_next).
 static func next_of(a: EnemyAttack, dist: float, roll: float) -> EnemyAttackData:
 	if a.has_meta(FRESH_HEAD) and a.has_meta(HEAD):
-		return pick_fresh(a.patterns, a.last_kind, a.get_meta(HEAD), dist, roll, bool(a.get_meta(FRESH_HEAD)), a.used_at, a.age)
+		var keep := float(a.get_meta(FRESH_HEAD))
+		var stop := keep + StageSmarts.ranged_keep_add() + EnemySteer.RANGE_BAND if keep > 0.0 else 0.0  # 이만큼까지는 걸어 들어온다 (EnemySteer)
+		return pick_fresh(a.patterns, a.last_kind, a.get_meta(HEAD), dist, roll, stop, a.used_at, a.age)
 	return pick(a.patterns, a.last_kind, dist, roll, a.used_at, a.age)
 
 
@@ -67,11 +69,14 @@ static func is_head(a: EnemyAttack, d: EnemyAttackData) -> bool:
 
 ## 중장의 고르기 (12-25): 바로 앞 '타'의 종류만 보면 연발·이어치기의 끝 타가 첫 타와 달라서, 같은 연발이 잇달아 나오거나 (모리 칼 던지기 88%)
 ## 오히려 그것밖에 안 남았다 (4군 기마: 베고 돌진 뒤엔 돌진이 빠져 또 베기). pick과 같은 차례에서 바로 앞 공격의 첫 타 head를 먼저 뺀다.
-## 안 닿으면 pick처럼 골라 두고 걸어 들어간다. stays(거리를 두는 중장)는 걸어 들어가지 않으니, 닿는 것이 head뿐이면 head를 또 쓴다.
-static func pick_fresh(list: Array, last_kind: int, head: EnemyAttackData, dist: float, roll: float, stays: bool = false, used_at: Dictionary = {},
+## 안 닿으면 pick처럼 골라 두고 걸어 들어간다. stop > 0 (거리를 두는 중장이 멈추는 거리)에서 다른 공격이 하나도 안 닿으면 기다려도 소용없으니,
+## 닿는 것이 head뿐이라도 head를 또 쓴다.
+static func pick_fresh(list: Array, last_kind: int, head: EnemyAttackData, dist: float, roll: float, stop: float = 0.0, used_at: Dictionary = {},
 		now: float = 0.0) -> EnemyAttackData:
 	var ok: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range and _ready(a, used_at, now))
 	var other: Array = ok.filter(func(a: EnemyAttackData) -> bool: return a != head)
+	if other.is_empty() and not ok.is_empty():
+		return head  # 쓸 수 있는 것이 이것뿐
 	if other.is_empty():
 		return pick(list, last_kind, dist, roll, used_at, now)
 	var last_k := last_kind % 100 if last_kind >= 0 else -1
@@ -79,7 +84,7 @@ static func pick_fresh(list: Array, last_kind: int, head: EnemyAttackData, dist:
 	if pool.is_empty():
 		pool = other  # 종류가 같아도 다른 공격 (모두 내려치기인 중장, 사슬 끝 타와 같은 종류)
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
-	if near.is_empty() and stays:
+	if near.is_empty() and stop > 0.0 and not other.any(func(a: EnemyAttackData) -> bool: return a.trigger_range >= stop):
 		near = other.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
 		if near.is_empty():
 			near = ok.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)

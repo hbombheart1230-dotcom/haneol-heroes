@@ -14,10 +14,10 @@ func _atk(kind: int, reach: float, tail: EnemyAttackData = null) -> EnemyAttackD
 	return d
 
 
-func _pick(list: Array, last: int, head: EnemyAttackData, dist: float, stays := false) -> Array:
+func _pick(list: Array, last: int, head: EnemyAttackData, dist: float, stop := 0.0) -> Array:
 	var out: Array = []
 	for i in 20:
-		var got := BossPatternPicker.pick_fresh(list, last, head, dist, i / 20.0, stays)
+		var got := BossPatternPicker.pick_fresh(list, last, head, dist, i / 20.0, stop)
 		if not out.has(got):
 			out.append(got)
 	return out
@@ -45,12 +45,14 @@ func test_same_kind_lists_take_turns() -> void:
 	assert_array(_pick([sand, drum], K.SLAM, sand, 200.0)).is_equal([drum])
 
 
-## 안 닿으면 다른 공격을 골라 두고 걸어 들어간다 (가운데 거리에서 같은 공격으로 굳지 않는다 — 독립 검토). 거리를 두는 중장만 닿는 것을 또 쓴다.
+## 안 닿으면 다른 공격을 골라 두고 걸어 들어간다 (가운데 거리에서 같은 공격으로 굳지 않는다 — 독립 검토).
+## 거리를 두는 중장은, 멈추는 자리에서도 다른 것이 안 닿을 때만 닿는 것을 또 쓴다.
 func test_walkers_step_in_and_only_standoff_mids_repeat_what_reaches() -> void:
 	var throw := _atk(K.SHOOT, 480.0)
 	var cut := _atk(K.THRUST, 300.0)
 	assert_array(_pick([cut, throw], K.SHOOT, throw, 420.0)).is_equal([cut])
-	assert_array(_pick([cut, throw], K.SHOOT, throw, 420.0, true)).is_equal([throw])
+	assert_array(_pick([cut, throw], K.SHOOT, throw, 420.0, 340.0)).is_equal([throw])
+	assert_array(_pick([cut, throw], K.SHOOT, throw, 420.0, 280.0)).is_equal([cut])  # 280까지 들어오면 닿는다
 	assert_array(_pick([throw], K.SHOOT, throw, 100.0)).is_equal([throw])
 
 
@@ -70,8 +72,8 @@ func test_min_range_and_reuse_still_hold() -> void:
 	var slow := _atk(K.SLAM, 300.0)
 	slow.reuse_after = 20.0
 	assert_array(_pick([a, far], K.CONE, a, 100.0)).is_equal([a])
-	assert_object(BossPatternPicker.pick_fresh([a, slow], K.CONE, a, 100.0, 0.0, false, {BossPatternPicker.key_of(slow): 5.0}, 10.0)).is_same(a)
-	assert_object(BossPatternPicker.pick_fresh([a, slow], K.CONE, a, 100.0, 0.0, false, {BossPatternPicker.key_of(slow): 5.0}, 30.0)).is_same(slow)
+	assert_object(BossPatternPicker.pick_fresh([a, slow], K.CONE, a, 100.0, 0.0, 0.0, {BossPatternPicker.key_of(slow): 5.0}, 10.0)).is_same(a)
+	assert_object(BossPatternPicker.pick_fresh([a, slow], K.CONE, a, 100.0, 0.0, 0.0, {BossPatternPicker.key_of(slow): 5.0}, 30.0)).is_same(slow)
 
 
 ## 첫 타만 적는다 (이어치기 다음 타는 아님). 표시가 없는 적(대장)은 예전 고르기와 똑같다.
@@ -84,7 +86,7 @@ func test_bosses_pick_exactly_as_before() -> void:
 	a.set_meta(BossPatternPicker.HEAD, throw)
 	for i in 20:
 		assert_object(BossPatternPicker.next_of(a, 200.0, i / 20.0)).is_same(BossPatternPicker.pick([cut, throw], K.SLAM, 200.0, i / 20.0))
-	a.set_meta(BossPatternPicker.FRESH_HEAD, false)
+	a.set_meta(BossPatternPicker.FRESH_HEAD, 0.0)
 	for i in 20:
 		assert_object(BossPatternPicker.next_of(a, 200.0, i / 20.0)).is_same(cut)
 
@@ -133,22 +135,24 @@ func test_restore_does_not_throw_a_fair_pick_away() -> void:
 	a.set_patterns([cut, ride])
 	a.last_kind = K.CHARGE
 	a.set_meta(BossPatternPicker.HEAD, cut)
-	a.set_meta(BossPatternPicker.FRESH_HEAD, false)
+	a.set_meta(BossPatternPicker.FRESH_HEAD, 0.0)
 	AttackSwap.restore(a, ride)
 	assert_object(a.data).is_same(ride)
 
 
 ## 진짜 자료의 중장: 어느 거리에서도 다른 공격이 있으면 첫 타가 이어지지 않는다 (거리를 두는 중장이 하나만 닿는 때만 빼고).
 func test_real_mids_never_repeat_at_any_distance() -> void:
-	for id: String in ["myeong_shadow", "fg_rider", "my_vice_admiral", "elite_warrior", "jurchen_elite", "waegun_elite", "cc_mantis", "myeong_inferno"]:
-		var list := (load("res://data/enemies/%s.tres" % id) as EnemyData).patterns
+	for id: String in ["myeong_shadow", "fg_rider", "my_vice_admiral", "elite_warrior", "jurchen_elite", "waegun_elite", "cc_mantis", "myeong_inferno", "jurchen_horn", "silla_shaman", "yodong_horn"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var stop := d.preferred_range + EnemySteer.RANGE_BAND if d.preferred_range > 0.0 else 0.0
+		var list := d.patterns
 		for head: EnemyAttackData in list:
 			var tail := head
 			while tail.follow_up:
 				tail = tail.follow_up
 			for dist: float in [80.0, 150.0, 250.0, 350.0, 450.0]:
 				if list.any(func(x: EnemyAttackData) -> bool: return x != head and dist >= x.min_range and x.reuse_after <= 0.0):
-					assert_bool(_pick(list, BossPatternPicker.shape_of(tail), head, dist).has(head)).override_failure_message("%s %.0f" % [id, dist]).is_false()
+					assert_bool(_pick(list, BossPatternPicker.shape_of(tail), head, dist, stop).has(head)).override_failure_message("%s %.0f" % [id, dist]).is_false()
 
 
 ## 무대에 붙는 중장에만 켜진다.
