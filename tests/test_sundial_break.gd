@@ -47,7 +47,7 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 		var c := _ctx()
 		var s := c.player.hero.kit.counter as SundialSkill
 		c.skill = s
-		var on: Array[Enemy] = [_soldier(Vector2(150, 0)), _soldier(Vector2(-150, 60))]
+		var on: Array[Enemy] = [_soldier(Vector2(150, 0)), _soldier(Vector2(-150, 60), "heavy")]
 		var out := _soldier(Vector2(s.radius + 200.0, 0))
 		var big: Array[Enemy] = [_soldier(Vector2(60, 60), "boss_general"), _soldier(Vector2(-60, 60), "waegun_commander")]
 		on[0]._damage_mult = 2.0

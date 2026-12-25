@@ -17,7 +17,7 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 	var first := true
 	for en in ctx.enemies_in_radius(center, s.radius):
 		var now: float = en._damage_mult
-		if not en.health.is_alive() or now <= 0.0 or CritterPile.rank(en) >= 2:
+		if not en.health.is_alive() or now <= 0.0 or en.data.is_boss or en.data.boss_feel != null:
 			continue
 		var k: float = mults.get(en.get_instance_id(), now)
 		if k <= 0.0:  # 누를 때 무적이던 적은 지금 배율 그대로
