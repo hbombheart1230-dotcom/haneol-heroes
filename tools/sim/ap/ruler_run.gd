@@ -24,14 +24,15 @@ func _initialize() -> void:
 		@warning_ignore("integer_division")
 		var who: Array = ["persona%d" % BotPersona.PANEL[posmod((s - int(_env("HH_RR_BASE", "11"))) / 21, 8)]] if hands == "panel" else Array(hands.split(".", false))
 		for st in OS.get_environment("HH_AP_STAGES").split(".", false):
-			for arm in _env("HH_RR_ARMS", "base").split(".", false):  # 22-로 시작하면 봇 22 (v22)
-				var key := arm.trim_prefix("22-")
-				if not RULER.has(key):
+			for arm in _env("HH_RR_ARMS", "base").split(".", false):  # 앞에 손: 221- 봇 22.1 · 22- 봇 22 · 20s- 봇 20 + 바닥 고침(HH_BOT_SHOWN) · 없으면 봇 20
+				var who_is := (arm + "-").get_slice("-", 0) if arm.contains("-") else "20"
+				var key := arm.trim_prefix(who_is + "-")
+				if not RULER.has(key) or not who_is in ["20", "20s", "22", "221"]:
 					push_error("[rr] 모르는 갈래: " + arm)
 					quit(1)
 					return
 				for h: String in who:
-					_wait.append([arm if hands == "panel" else "%s-%s" % [arm, h], st, s, h, RULER[key], arm.begins_with("22-")])
+					_wait.append([arm if hands == "panel" else "%s-%s" % [arm, h], st, s, h, RULER[key], who_is])
 
 
 func _process(_dt: float) -> bool:
@@ -52,7 +53,7 @@ func _process(_dt: float) -> bool:
 func _start(g: Array) -> Array:
 	var name := "%s_%s_%d" % [g[0], g[1], g[2]]
 	var file := OS.get_user_data_dir().path_join("rr_%s.txt" % name)
-	var env := {"HH_BOT_LIST": "", "HH_BOT": ("v22" if g[5] else "v20") + g[3], "HH_AP_STAGE": g[1], "HH_AP_SEED_BASE": str(g[2]), "HH_AP_SEED_N": "1",
+	var env := {"HH_BOT_LIST": "", "HH_BOT": "v" + String(g[5]).trim_suffix("s") + g[3], "HH_BOT_SHOWN": "1" if g[5] == "20s" else "", "HH_AP_STAGE": g[1], "HH_AP_SEED_BASE": str(g[2]), "HH_AP_SEED_N": "1",
 		"XDG_DATA_HOME": OS.get_user_data_dir().path_join("home_" + name)}
 	env.merge(g[4], true)
 	var head := ""
