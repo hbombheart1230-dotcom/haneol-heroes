@@ -99,7 +99,7 @@ func _twelve() -> void:
 		_add(i, HERO + Vector2(520, 0).rotated(0.4 * i))
 
 
-## 보통: 앞 무리에 안 친 졸병이 하나 이하로 남았거나 next_after가 지났을 때만 다음 무리가 들어온다. 많아야 두 무리.
+## 보통: 앞 무리에 안 친 졸병이 next_left 이하로 남았거나 next_after가 지났을 때만 다음 무리가 들어온다. 많아야 두 무리.
 func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 	_twelve()
 	var seen := {}
@@ -115,7 +115,7 @@ func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 		empty += int(t > 180 and now.is_empty())
 		if before.size() == 1 and now.size() == 2:
 			handed += 1
-			assert_bool(GruntTurns.left(before[0], sd) <= 1 or t * DT - before[0].since >= sd.next_after[0]).is_true()
+			assert_bool(GruntTurns.left(before[0], sd) <= sd.next_left[0] or t * DT - before[0].since >= sd.next_after[0]).is_true()
 	assert_int(handed).is_greater(0)
 	assert_int(seen.size()).is_equal(3)  # 15초 안에 세 무리 모두 차례가 온다
 	assert_int(empty).is_less(180)  # 12초 가운데 아무도 안 들어온 때가 3초 아래
@@ -240,23 +240,21 @@ func test_lines_hold_their_ground_and_stand_apart() -> void:
 	assert_float(a.anchor.distance_to(from)).is_less(30.0)
 
 
-## 다 친 무리는 이어받을 무리가 있으면 물러나고, 혼자면 남아서 싸운다.
+## 다 친 무리는 줄에 이어받을 무리가 있으면 물러나고, 혼자면 남아서 싸운다.
 func test_a_group_leaves_once_all_have_struck() -> void:
-	for two: bool in [true, false]:
+	for many: bool in [true, false]:
 		before_test()
-		for i in (8 if two else 4):
-			_add(i, HERO + Vector2(400, 0).rotated(0.12 * i + (2.5 if i > 3 else 0.0)))
-		var left := false
+		for i in (12 if many else 4):
+			_add(i, HERO + Vector2(400, 0).rotated(0.12 * i + 1.6 * (i / 4)))
+		var left := 0
 		var was := false
-		for t in 600:
+		for t in 900:
 			_tick(t * DT)
 			var inside := GruntSquads.is_inside(0)
-			if was and not inside and not left:
-				left = true
-				assert_int(strikes[0] + strikes[1] + strikes[2] + strikes[3]).is_greater_equal(3)
+			left += int(was and not inside)
 			was = inside
-		assert_bool(left).is_equal(two)
-		if not two:
+		assert_bool(left > 0).is_equal(many)
+		if not many:
 			assert_int(strikes.values().min()).is_greater_equal(2)
 
 

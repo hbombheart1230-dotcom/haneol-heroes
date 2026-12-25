@@ -7,13 +7,13 @@ extends RefCounted
 
 static func run(sd: GruntSquadData, now: float) -> void:
 	var all := GruntSquads._squads
-	var next := all.filter(func(s: GruntSquads.Squad) -> bool: return (left(s, sd) > 0 if s.inside else _can_go(s, sd, now, false)))
-	for s in all:  # 다 친 무리는 물러난다. 지금 이어받을 무리(들어와서 아직 칠 무리, 줄에서 준비된 무리)가 없으면 남아서 싸운다
+	var next := all.any(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now, false))
+	for s in all:  # 다 친 무리는 물러난다. 줄에서 이어받을 무리가 없으면 남아서 싸운다 (둘뿐이면 둘 다 붙는다)
 		var age := now - s.since
-		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next.any(func(o: GruntSquads.Squad) -> bool: return o != s):
+		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next:
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
-			break  # 한 틱에 한 무리만: 서로를 이어받을 무리로 보고 함께 빠지지 않게
+			break  # 한 틱에 한 무리만: 하나가 이어받는데 둘이 함께 빠지지 않게
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
 	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
 		return
