@@ -131,8 +131,7 @@ func test_reads_only() -> void:
 
 
 ## 옛 파일 (칸 30개)의 줄도 이름으로 읽힌다: 새 칸은 맨 뒤.
-func test_column_is_last_and_line_stays_whole() -> void:
-	assert_str(HitRecord.COLUMNS[-1]).is_equal("insides")
+func test_line_stays_whole() -> void:
 	var l := HitRecord.line({"row": "dash", "insides": HitRecordInside.cell(_p, [_foe(Vector2(0, -200), EnemyAttackData.Kind.CHARGE, Vector2.DOWN)])})
 	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
-	assert_bool(l.ends_with("jurchen_soldier:charge:1:0:200")).is_true()
+	assert_bool(l.ends_with(",jurchen_soldier:charge:1:0:200,")).is_true()

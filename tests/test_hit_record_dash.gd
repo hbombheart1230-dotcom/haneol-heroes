@@ -49,6 +49,14 @@ func test_old_columns_keep_their_order() -> void:
 	assert_int(HitRecord.COLUMNS.find("row")).is_equal(old.size())
 
 
+func test_angle() -> void:
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(80, 0))).is_equal(0)
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(0, 80))).is_equal(90)
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(0, -80))).is_equal(90)
+	assert_int(HitRecordDash.angle(Vector2.LEFT, Vector2(80, 0))).is_equal(180)
+	assert_str(str(HitRecordDash.angle(Vector2.RIGHT, Vector2.ZERO))).is_equal("")  # 적이 없거나 겹침
+
+
 func test_real_run_logs_dash_rows() -> void:
 	HitRecordLog.force = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -85,6 +93,7 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "ch")).is_equal(str(p.dash.max_charges - 1))
 	assert_str(_col(l, "ch_max")).is_equal(str(p.dash.max_charges))
 	assert_str(_col(l, "dist")).is_equal("")
+	assert_str(_col(l, "ang")).is_equal("")
 	assert_str(_col(l, "tell_s")).is_equal("")
 	assert_str(_col(l, "tell_rank")).is_equal("-")
 	assert_str(_col(l, "dmg")).is_equal("")  # 맞음 칸은 빈칸
@@ -111,6 +120,7 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "ch_before")).is_equal("1")
 	assert_str(_col(l, "ch")).is_equal("0")
 	assert_str(_col(l, "dist")).is_equal(str(g_d))
+	assert_float(float(_col(l, "ang"))).is_equal_approx(180.0, 2.0)  # 가까운 졸병은 오른쪽, 내닫기는 왼쪽 (먼 정예 쪽이 아님)
 	assert_str(_col(l, "tell_s")).is_equal("0.40")
 	assert_str(_col(l, "tell_rank")).is_equal("elite")
 	assert_str(_col(l, "tell_dist")).is_equal(str(e_d))
