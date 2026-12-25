@@ -108,6 +108,7 @@ class NoonRun extends SkillRun:
 		ctx.enemy_source = c.enemy_source
 		ctx.hit_stop_enabled = c.hit_stop_enabled
 		ctx.skill = star
+		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병이 멀리 날아가지 않는다: 반 걸음만 밀려 판 위에 남는다
 		center = SkillAim.point(c, true) if SkillAim.enabled(c) else c.player.global_position
 		radius = dial.radius
 		turns = maxi(dial.sweeps, 1) + dial.more_sweeps

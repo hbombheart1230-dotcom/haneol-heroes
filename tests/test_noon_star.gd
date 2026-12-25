@@ -153,6 +153,7 @@ func test_a_cancelled_star_does_not_land() -> void:
 func test_the_run_ends_even_if_the_picture_stalls() -> void:
 	var run := _cast([[Vector2(100, 0), BOSS]])
 	run.fx.set_physics_process(false)
+	assert_bool(run.ctx.has_meta(EnemyFling.META_CAST)).is_true()  # 별에 맞은 졸병은 날림 주사위를 굴리지 않는다
 	for i in 180:
 		run.tick(DT)
 	assert_bool(run.finished).is_true()
