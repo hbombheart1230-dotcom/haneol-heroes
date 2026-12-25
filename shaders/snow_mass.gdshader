@@ -15,8 +15,6 @@ uniform float seed = 0.0;
 uniform float scroll = 0.0;  // 뭉치가 앞 끝에서 뒤로 처진 px
 uniform float depth = 400.0; // 꼬리까지 px
 uniform float keep = 1.0;    // 0 = 다 흩어짐
-uniform float half_w = 100000.0;  // 옆 끝까지 px (전장 눈사태: 맞는 넓이 안에서만)
-uniform float back = 100000.0;    // 앞 끝에서 이만큼 뒤에서 딱 끝난다 (뭉치가 거기서 작아진다)
 uniform float flash = 0.0;
 uniform float under = 0.0;   // 1 = 매달린 처마: 밑단이 그늘진다
 uniform vec3 crack_x = vec3(0.0);  // 금 셋의 옆 자리 px
@@ -67,7 +65,6 @@ void fragment() {
 		r = min(r, at.y);                                                       // 앞 끝을 넘지 않는다: 막 태어난 뭉치는 작다
 		r *= 1.0 - smoothstep(depth * 0.45, depth, at.y + (h.x - 0.5) * 110.0);  // 꼬리부터 작아진다
 		r *= smoothstep(h.y * 0.55, h.y * 0.55 + 0.45, keep);
-		r = min(r, min(half_w - abs(at.x), back - at.y));
 		if (r < 4.0) {
 			continue;
 		}
@@ -83,7 +80,6 @@ void fragment() {
 	}
 	bool on = best > -8.0;
 	float hold = smoothstep(26.0, 60.0, p.y) * (1.0 - smoothstep(depth * 0.4, depth * 0.62, p.y)) * smoothstep(0.75, 0.95, keep);  // 뭉치 사이의 눈
-	hold *= smoothstep(18.0, 44.0, half_w - abs(p.x)) * smoothstep(18.0, 44.0, back - p.y);
 	float rr = length(bd);
 	float lam = on ? dot(vec3(bd, sqrt(max(1.0 - rr * rr, 0.0))), light) : 0.05;
 	float grain = (texture(noise_tex, p / 150.0 + 0.3).r - 0.5) * 0.55 + (texture(noise_tex, vec2(p.x / 70.0, p.y / 300.0)).r - 0.5) * 0.3;
