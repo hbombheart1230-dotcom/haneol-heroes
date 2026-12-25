@@ -162,7 +162,7 @@ func _draw() -> void:
 				continue
 			var s := edge(i)
 			var lift := sin(PI * k)  # 종이가 서 있는 정도
-			draw_set_transform(Vector2.ZERO, SIDES[i].angle() + TILT[i], Vector2.ONE)
+			draw_set_transform(Vector2.ZERO, SIDES[i].angle() + PI * 0.5 + TILT[i], Vector2.ONE)
 			var a := fade * minf(k * 5.0, 1.0)
 			if pass_i == 0:
 				_band(PAPER, crease - 14.0, minf(s, crease) - 10.0 - 26.0 * lift, half, Color(sk.fold_ink, 0.38 * a))
@@ -174,6 +174,6 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 가운데에서 a~b 거리에 가로로 누운 띠 (지금 변환의 +x가 바깥). 그림의 긴 쪽을 귀의 길이에 맞춘다.
+## 가운데에서 a~b 거리에 가로로 누운 띠 (지금 변환의 -y가 바깥, 그림의 긴 쪽 = 귀의 길이).
 func _band(tex: Texture2D, a: float, b: float, half: float, c: Color) -> void:
-	draw_texture_rect(tex, Rect2(minf(a, b), -half, absf(b - a), half * 2.0), false, c, true)
+	draw_texture_rect(tex, Rect2(-half, -maxf(a, b), half * 2.0, absf(b - a)), false, c)
