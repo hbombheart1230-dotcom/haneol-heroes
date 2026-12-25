@@ -47,3 +47,15 @@ func test_hit_lands_on_the_right_blow() -> void:
 	assert_array(BotPull.c["boss"]).is_equal([2, 15])
 	assert_array(BotPull.c["fight"]).is_equal([3, 18])
 	BotPull.reset()
+
+
+func test_only_the_second_and_third_thrust_get_longer() -> void:
+	var d := (load(BotPull.SPEAR) as EnemyData).duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as EnemyData
+	BotPull.lengthen(d, 0.6)
+	var one: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.draw_name == "3단 찌르기")[0]
+	assert_float(one.windup).is_equal_approx(0.8, 0.001)
+	assert_float(one.follow_up.windup).is_equal_approx(0.6, 0.001)
+	assert_float(one.follow_up.follow_up.windup).is_equal_approx(0.6, 0.001)
+	assert_object(one.follow_up.follow_up.follow_up).is_null()
+	assert_int(one.follow_up.damage).is_equal(20)
+	assert_float((load(BotPull.SPEAR) as EnemyData).patterns[1].follow_up.windup).is_equal_approx(0.45, 0.001)  # 게임 데이터는 그대로

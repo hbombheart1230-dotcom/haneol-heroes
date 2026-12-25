@@ -21,6 +21,8 @@ const ARMS := {
 	"noally": {"HH_BOT_ALLY": "none"},
 	"pull60": {"HH_PULL_FLOOR": "0.60"},  # 당겨진 뒤 타의 바닥 (재기 가지 전용)
 	"pull50": {"HH_PULL_FLOOR": "0.50"},
+	"spear60": {"HH_SPEAR_TELL": "0.60"},  # 사키노 3단 찌르기 2·3타 (재기 가지 전용)
+	"spear50": {"HH_SPEAR_TELL": "0.50"},
 	"storm": {"HH_BOT_STORM": "1"},  # 물결 정예에게 칼바람 (BotEliteStorm)
 	"keg": {"HH_BOT_KEG": "1"},  # 붙은 통을 알아챈 뒤 비킴 (BotKegSee)
 }

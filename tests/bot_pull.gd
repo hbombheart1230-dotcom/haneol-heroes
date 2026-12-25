@@ -7,6 +7,13 @@ extends RefCounted
 
 const EARLY := 0.05  ## 예고가 이만큼 넘게 남았으면 앞 타에 맞은 것이다 (초)
 
+const SPEAR := "res://data/enemies/silla_spear.tres"  ## 사키노 (신라 구원 정예)
+const WATCH := [&"silla_spear"]  ## 대장이 아니어도 뒤 타를 세는 적
+
+## 재기 갈래 전용: 사키노 3단 찌르기 2·3타의 예고 (초, HH_SPEAR_TELL, 0 = 그대로). 피해·타 수·첫 타는 그대로.
+static var SPEAR_S: float = float(OS.get_environment("HH_SPEAR_TELL"))
+static var _spear: EnemyData = null  # 붙들고 있어야 게임도 바꾼 것을 쓴다
+
 static var c := {}
 static var _cur := {}  # 적 번호 → [예고 번호, 열쇠 또는 "", 맞았나]
 static var _old := {}  # 적 번호 → 앞 예고의 것
@@ -18,6 +25,19 @@ static func reset() -> void:
 	_cur = {}
 	_old = {}
 	_alive = false
+	if SPEAR_S > 0.0 and _spear == null:
+		_spear = load(SPEAR)
+		lengthen(_spear, SPEAR_S)
+
+
+## 3단 찌르기의 둘째·셋째 타만 sec초로 (이미 더 길면 그대로).
+static func lengthen(d: EnemyData, sec: float) -> void:
+	for a in d.patterns:
+		if a.draw_name == "3단 찌르기":
+			var n := a.follow_up
+			while n:
+				n.windup = maxf(n.windup, sec)
+				n = n.follow_up
 
 
 ## 순수: 셈 칸 이름.
@@ -31,9 +51,9 @@ static func watch(list: Array) -> void:
 		reset()
 	_alive = false
 	for e: Enemy in list:
-		if e.data == null or not e.data.is_boss:
+		if e.data == null or not (e.data.is_boss or e.data.id in WATCH):
 			continue
-		_alive = true
+		_alive = _alive or e.data.is_boss
 		var a := e.attack
 		if a == null or a.data == null or a.state != EnemyAttack.State.WINDUP:
 			continue
@@ -60,9 +80,10 @@ static func on_hit(src: Variant, cause: String, amount: int) -> void:
 		reset()
 	if _alive:
 		_add(c["fight"], amount)
-	if not is_instance_valid(src) or not src is Enemy or (src as Enemy).data == null or not (src as Enemy).data.is_boss:
+	if not is_instance_valid(src) or not src is Enemy or (src as Enemy).data == null:
 		return
-	_add(c["boss"], amount)
+	if (src as Enemy).data.is_boss:
+		_add(c["boss"], amount)
 	if not cause in ["attack", "mark"]:
 		return
 	var a := (src as Enemy).attack
