@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 정복자가 찍은 땅 (GwQuakeGround, 30): 바닥이 판으로 갈라져 눌려 꺼지고, 낮은 흙먼지가 밀려나고, 흙덩이 몇이 들썩인다.
+// 정복자가 찍은 땅 (GwQuakeGround, 30): 바닥이 판으로 갈라져 눌려 꺼지고, 낮은 흙먼지가 밀려난다.
 // 금은 가지 뻗는 줄이 아니라 판과 판 사이의 틈 (이만주 얼음판 road_crack과 같은 방법). 흙의 어두운 갈색과 바닥 색만.
 // 정점: UV = 제 가운데에서의 px (그래서 가운데 = VERTEX - UV), COLOR = (갈래, 제멋대로 값, 나오는 박자, 1).
 
@@ -10,7 +10,6 @@ uniform float seed = 0.0;
 uniform float front = 0.0;                 // 갈라짐이 간 데까지 (몫)
 uniform float open = 0.0;                  // 틈이 벌어진 정도 0~1
 uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로 흐른 시간 (아직이면 음수)
-uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
 uniform float ripple = -1.0;               // 판이 한 줄씩 밀려 나가는 물결이 간 데까지 (몫, 번지는 땅). 음수 = 없음
@@ -87,14 +86,6 @@ void vertex() {
 			VERTEX = mid + normalize(mid) * reach * 0.24 * go + UV * (0.55 + 0.75 * go) - vec2(0.0, 10.0 * go);
 			ghost = min(k / 0.08, 1.0) * (1.0 - k) * (1.0 - k * 0.4);
 		}
-	} else if (kind >= 2.0) {  // 흙덩이: 솟아 나와 쿵마다 튀고 다시 묻힌다
-		float up = 5.0 * leap(beat_age.y - 0.01, 0.12) + (13.0 + 12.0 * rnd) * power * leap(beat_age.z - 0.01, 0.2 + 0.08 * rnd) + 5.0 * leap(beat_age.z - 0.23 - 0.08 * rnd, 0.12);
-		up += (34.0 * swell(length(mid) / reach) + 26.0 * roll(length(mid) / reach)) * power;
-		float down = clamp((rest - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
-		float b = slot < 0.5 ? born.x : (slot < 1.5 ? born.y : born.z);
-		float s = b <= 0.0 ? 0.0 : min(b / 0.05, 1.0) * (1.0 - 0.35 * down);
-		VERTEX = mid + UV * s - vec2(0.0, up);
-		ghost = 1.0 - down;
 	}
 }
 
@@ -104,10 +95,6 @@ void fragment() {
 		float n = texture(noise_tex, px / 150.0 + rnd * 7.0).r * 0.65 + texture(noise_tex, px / 60.0 - rnd * 3.0).r * 0.35;
 		float a = smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5) * 0.75 * ghost;
 		COLOR = vec4(mix(soil.rgb, sand.rgb, 0.7 + 0.3 * (n - 0.5) - 0.3 * q.y) * a, a);
-	} else if (kind >= 2.0) {
-		float n = texture(noise_tex, px / 70.0 + rnd).r - 0.5;
-		vec3 c = kind < 2.5 ? mix(soil.rgb, sand.rgb, 0.5 + 0.16 * rnd + n * 0.5) : mix(pit.rgb, soil.rgb, 0.75 + n * 0.6);
-		COLOR = vec4(c * ghost, ghost);
 	} else {
 		float r = length(px) / reach;
 		vec4 o = vec4(0.0);

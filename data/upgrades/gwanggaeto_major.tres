@@ -200,8 +200,8 @@ value = 1.2
 script = ExtResource("2_up")
 id = &"quake_rock"
 form_of = &"tap"
-line = "금이 모여 바위가 솟는다"
-title = "뇌진격 · 치솟는 바위"
+line = "센 적 밑에서 땅이 솟는다"
+title = "뇌진격 · 솟는 바위"
 description = "금이 가장 센 적에게 모여
 큰 바위가 솟는다"
 icon = ExtResource("icon_major_aftershock")
@@ -215,13 +215,13 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"seal_ratio"
 op = 0
-value = 1.2
+value = 1.6
 
 [sub_resource type="Resource" id="Up_conq_seal"]
 script = ExtResource("2_up")
 id = &"conq_seal"
 form_of = &"counter"
-line = "옥새가 깊이 박힌다"
+line = "센 적이 땅에 박힌다"
 title = "정복자의 일격 · 깊은 옥새"
 description = "옥새가 좁고 깊게 찍혀
 가장 센 적이 땅에 박힌다"
@@ -242,7 +242,7 @@ value = 130.0
 script = ExtResource("2_up")
 id = &"conq_spread"
 form_of = &"counter"
-line = "땅이 밖으로 밀려 나간다"
+line = "솟는 땅이 멀리 번진다"
 title = "정복자의 일격 · 번지는 땅"
 description = "깨진 땅이 물결처럼 번지며
 졸병을 바깥으로 밀어낸다"

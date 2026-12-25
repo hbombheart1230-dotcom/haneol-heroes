@@ -161,7 +161,7 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 
 ## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
 func test_second_strikes_raise_low_dust() -> void:
-	for row: Array in [[{}, 0, GwQuakeGround.CLODS[0]], [{&"major_restamp": 1}, GroundDust.MOST, 0]]:
+	for row: Array in [[{}, 0], [{&"major_restamp": 1}, GroundDust.MOST]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())
@@ -170,18 +170,14 @@ func test_second_strikes_raise_low_dust() -> void:
 		var skill := rb.hero.kit.counter as SkillDef
 		ctx.skill = skill
 		var r := skill.cast(ctx, 1.0)
-		var clods := -1
 		for i in 90:
 			await get_tree().physics_frame
 			if r and not r.finished:
 				r.tick(1.0 / 60.0)
-			var g := GwQuakeGround.find(ctx.fx, player.global_position, skill.get(&"radius") + skill.get(&"ring_edge_px"))
-			clods = g._clods if g else clods
 			var heave := r as ConquerorSkill.HeaveRun
 			if heave and is_instance_valid(heave._dust):
 				most = maxi(most, heave._dust.made)
 		assert_int(most).override_failure_message("%s 흙먼지 %d" % [row[0], most]).is_equal(row[1])
-		assert_int(clods).override_failure_message("%s 갈색 덩이 %d" % [row[0], clods]).is_equal(row[2])
 		enemies.clear()
 
 
@@ -251,11 +247,7 @@ func test_quake_ground_beats_widen() -> void:
 		last = g.front
 	assert_float(last).is_equal(1.0)
 	first._process(0.4)
-	var born := first._born
-	GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)  # 되찍기: 같은 땅이 다시 울려도 흙덩이는 사라졌다 나오지 않는다
-	assert_vector(first._born).is_equal(born)
+	GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)  # 되찍기: 같은 땅이 다시 울린다
 	assert_float(first._ages.x).is_equal(0.0)
 	assert_float(first.front).is_equal(1.0)
-	var one := GwQuakeGround.stamp(fx, Vector2(900, 0), 270.0, 1.0, 0)  # 한 번에 치면 (타가 하나) 모든 흙덩이가 그때
-	assert_vector(one._born).is_equal(Vector3.ZERO)
 	assert_object(GwQuakeGround.stamp(null, Vector2.ZERO, 270.0, 0.0, 0)).is_null()

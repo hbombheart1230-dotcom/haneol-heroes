@@ -58,11 +58,13 @@ extends SkillDef
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
-@export_group("몰아치기 · 치솟는 바위 (32)")
+@export_group("몰아치기 · 솟는 바위 (32)")
 ## 0보다 크면 완성의 바깥으로 이어 솟는 땅 대신, 금이 가장 센 적에게 모여들어 그 밑에서 바위가 한 번 솟는다 (RisingRockRun).
 ## 피해는 그 적에게만 damage × 이 비율.
 @export var rock_ratio: float = 0.0
 @export var gather_time: float = 0.34
+## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
+@export var rock_crowd_strike: float = 1.1
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
@@ -132,7 +134,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: _move(en, center))
+			func(en: Enemy) -> void: _move(en, center), Callable(),
+			func(en: Enemy) -> float: return rock_crowd_strike if rock_ratio > 0.0 and aftershock_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0)
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):

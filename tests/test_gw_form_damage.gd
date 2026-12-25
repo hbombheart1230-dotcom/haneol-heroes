@@ -63,5 +63,5 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.2, 1.3)
 			assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(0.7, 0.85)
 			continue
-		assert_int(got["하나"][1]).is_greater(got["하나"][0])
-		assert_int(got["떼 열"][0]).is_greater(got["떼 열"][1])
+		assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(1.17, 1.45)  # 대장에게 확실히 낫게 (메인 12-26: 1.2배)
+		assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(0.7, 0.85)

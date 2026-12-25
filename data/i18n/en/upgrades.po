@@ -12,20 +12,20 @@ msgstr "Thunderquake · Wide Quake"
 msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
-msgid "금이 모여 바위가 솟는다"
-msgstr "Cracks meet, a rock erupts"
+msgid "센 적 밑에서 땅이 솟는다"
+msgstr "Earth erupts under one"
 
-msgid "뇌진격 · 치솟는 바위"
+msgid "뇌진격 · 솟는 바위"
 msgstr "Thunderquake · Rising Rock"
 
 msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
 msgstr "Cracks close on the strongest foe\nand a great rock erupts"
 
 msgid "정복자의 일격 · 번지는 땅"
-msgstr "Conqueror's Blow · Spreading Ground"
+msgstr "Conqueror's Blow · Rolling Earth"
 
-msgid "땅이 밖으로 밀려 나간다"
-msgstr "The ground surges outward"
+msgid "솟는 땅이 멀리 번진다"
+msgstr "Earth erupts far out"
 
 msgid "깨진 땅이 물결처럼 번지며\n졸병을 바깥으로 밀어낸다"
 msgstr "Broken ground rolls outward,\nsweeping soldiers away"
@@ -33,8 +33,8 @@ msgstr "Broken ground rolls outward,\nsweeping soldiers away"
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"
 
-msgid "옥새가 깊이 박힌다"
-msgstr "The seal sinks deep"
+msgid "센 적이 땅에 박힌다"
+msgstr "Pins the strongest foe"
 
 msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
 msgstr "The seal strikes narrow and deep,\npinning the strongest foe"

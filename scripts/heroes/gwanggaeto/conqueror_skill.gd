@@ -59,6 +59,8 @@ extends SkillDef
 @export_group("몰아치기 · 깊은 옥새 (32)")
 ## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
+## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
+@export var seal_crowd_strike: float = 1.1
 @export var seal_size: float = 200.0
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).
@@ -69,6 +71,13 @@ extends SkillDef
 @export var seal_shake: float = 0.35
 
 const DUST_RINGS := [0.5, 0.68, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 양쪽에서 흙먼지 한 번씩
+
+
+## 변형마다 내리찍기에서 이 적이 받는 몫 (1 = 완성 그대로).
+func _share(en: Enemy, ground_foot: bool) -> float:
+	if ground_foot:
+		return wave_boss_strike if StrongestFoe.rank(en) == 3 else 1.0
+	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
 func wide_k() -> float:
@@ -106,7 +115,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px),  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
-			Callable(), func(en: Enemy) -> float: return wave_boss_strike if ground_foot and StrongestFoe.rank(en) == 3 else 1.0)
+			Callable(), func(en: Enemy) -> float: return _share(en, ground_foot))
 		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
@@ -160,7 +169,7 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 ## 땅에 쿵 하나 (k 0 = 첫 쿵 → 1 = 쾅).
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if quake_ground and is_instance_valid(ctx.fx):
-		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), restamp_delay <= 0.0)
+		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.
