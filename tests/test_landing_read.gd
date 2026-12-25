@@ -154,7 +154,7 @@ func test_never_without_a_way_to_walk() -> void:
 	b.attack.patterns.assign([wide])
 	b.attack.data = wide
 	_dodge(Vector2(-60, 160))
-	_run(1.2)
+	_run(reads.data.pick_wait + 0.3)
 	assert_int(int(reads.counts["look"])).is_equal(0)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 
@@ -225,7 +225,7 @@ func test_reader_freed_while_looking() -> void:
 func test_never_on_a_bound_or_slowed_hero() -> void:
 	player.slow_for(5.0, 0.1)
 	_dodge(Vector2(-60, 160))
-	_run(1.2)
+	_run(reads.data.pick_wait + 0.3)
 	assert_int(int(reads.counts["look"])).is_equal(0)
 
 
