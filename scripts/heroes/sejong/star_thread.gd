@@ -50,7 +50,7 @@ func line(way: PackedVector2Array, px: float, c: Color, tail := false) -> void:
 		return
 	for k in way.size():
 		var f := float(k) / (way.size() - 1)
-		var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5 * (1.0 - f if tail else 1.0)
+		var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5 * ((1.0 - f) * minf(0.2 + f * 5.0, 1.0) if tail else 1.0)  # 뿌리도 둥글게
 		var n := _pts.size()
 		_pts.append_array([way[k] - side, way[k] + side])
 		var shade := Color(c, c.a * (1.0 - f * f)) if tail else c
