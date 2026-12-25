@@ -57,10 +57,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	if not boss.has_meta(CAME) and boss.health.percent() <= d.arrive_hp and boss.phase_invuln <= 0.0:
 		boss.set_meta(CAME, true)
 		BossFrenzyRoar.queue_mid(boss, enemy_of(sp, d), 1)
+	var now := EnemyAttack.now_sec()
 	if not boss.has_meta(STATE):
 		boss.set_meta(STATE, {"broken": false, "big": false, "open": -INF, "cover_at": -INF, "over_at": now, "serial": -1})
 	var s: Dictionary = boss.get_meta(STATE)
-	var now := EnemyAttack.now_sec()
 	var a := boss.attack
 	_tidy(s)
 	_yield_follow(a, d, s)
