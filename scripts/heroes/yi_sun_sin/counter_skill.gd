@@ -25,6 +25,8 @@ extends SkillDef
 @export var straight_deg: float = 0.0
 ## 휜 획 안쪽 물빛 (넓게를 고를수록 짙어진다, 앞날은 흰 물빛).
 @export var bow_ink: Color = Color.WHITE
+## 휜 획 바깥 가장자리 = 맞는 반경 × (x: 곧은 획에 가까울 때 → y: 180도). 0장 곧은 획의 1.3배에서 이어진다.
+@export var bow_edge_k: Vector2 = Vector2(1.3, 1.05)
 @export var cut_gap: float = 0.08
 ## 이 벰 수까지는 cut_gap, 그 위 (한 번 더 패)는 more_gap초씩 벌려 more_tilt(도)씩 번갈아 기울인다: 하나씩 세어지게 (30).
 @export var base_cuts: int = 3
@@ -276,8 +278,9 @@ func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: 
 	var hit := YiFinisherFrame.get_default().swing_hit
 	if not YiSwingStroke.on() or art == null or hit == null:
 		return false
+	var bow := YiBowStroke.bow_of(cone_deg, straight_deg)
 	return YiBowStroke.spawn(ctx, art, YiSwingStroke.fit_life(hit, cut_time), center, dir, side, radius + ring_edge_px,
-		YiBowStroke.bow_of(cone_deg, straight_deg), w * 2.4, tilt, bow_ink) != null
+		bow, w * 2.4, tilt, bow_ink, radius * lerpf(bow_edge_k.x, bow_edge_k.y, bow)) != null
 
 
 ## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).

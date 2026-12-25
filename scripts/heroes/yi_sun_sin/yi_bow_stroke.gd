@@ -19,6 +19,7 @@ var side := 1.0  ## 긋는 쪽 (번갈아 왼쪽부터 · 오른쪽부터)
 var reach := 260.0
 var bow := 0.0
 var tilt := 0.0
+var fit := 1.0  ## 바깥 가장자리를 맞는 크기 안에 두는 길 배율 (fit_to)
 var ink := Color.WHITE  ## 획 안쪽 물빛 (흰색 = 예전 회색 붓)
 var _t := 0.0
 var _seed := 0
@@ -30,7 +31,7 @@ static func bow_of(cone_deg: float, straight_deg: float) -> float:
 
 
 static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, center: Vector2, p_dir: Vector2, p_side: float,
-		p_reach: float, p_bow: float, w: float, p_tilt: float = 0.0, p_ink: Color = Color.WHITE) -> YiBowStroke:
+		p_reach: float, p_bow: float, w: float, p_tilt: float = 0.0, p_ink: Color = Color.WHITE, edge: float = 0.0) -> YiBowStroke:
 	if p_tex == null or p_sw == null or ctx == null or ctx.world == null or not ctx.world.is_inside_tree():
 		return null
 	var decals := Feedback.instance.decals if Feedback.instance else null
@@ -45,6 +46,8 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 	n.bow = p_bow
 	n.width = w
 	n.tilt = p_tilt
+	if edge > 0.0:
+		n.fit_to(edge)
 	n.ink = Color.WHITE.lerp(p_ink, lerpf(0.4, 1.0, p_bow))  # 장마다 짙어진다
 	n._seed = int(absf(center.x) * 7.0 + absf(center.y) * 13.0) + int(n.side) * 5 + roundi(rad_to_deg(p_tilt)) * 3  # 벰마다 다르게 마른다
 	n.material = _tint_of(decals.material)  # 곧은 칼 띠와 같은 층·같은 붓 재질
@@ -54,6 +57,20 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 	decals.get_parent().move_child(n, decals.get_index() + 1)
 	n.global_position = center
 	return n
+
+
+## 획의 바깥 가장자리(가장 굵을 때)가 몸에서 edge px를 안 넘게 길을 줄인다 (그림 = 맞는 크기). 굵기는 그대로.
+func fit_to(edge: float) -> void:
+	fit = 1.0
+	var k := 1.0
+	for i in SEGS + 1:
+		var p := float(i) / SEGS
+		k = minf(k, (edge - _half(p)) / maxf(point(p).length(), 1.0))
+	fit = maxf(k, 0.1)
+
+
+func _half(p: float) -> float:
+	return width * (sw.width_k * sw.profile(p) if sw else 1.0) * 0.5
 
 
 static func _tint_of(m: Material) -> Material:
@@ -75,7 +92,7 @@ func point(p: float) -> Vector2:
 	var half := reach * lerpf(1.27, 1.0, bow)
 	var across := half * sin(u * PI * 0.5 * maxf(bow, 0.01)) / sin(PI * 0.5 * maxf(bow, 0.01))
 	var back := maxf(half * sin(absf(tilt)) - ends * cos(tilt), 0.0)
-	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) + dir * back
+	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) * fit + dir * back * fit
 
 
 func _process(delta: float) -> void:

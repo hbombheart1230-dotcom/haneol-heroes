@@ -201,6 +201,19 @@ func test_yi_wide_cards_open_the_fan_with_a_bowed_stroke() -> void:
 				n.tilt = deg_to_rad(tilt)
 				for k in 21:
 					assert_float(n.point(k / 20.0).x).is_greater_equal(-0.5)  # 등 뒤로 안 감
+	var full: YiBowStroke = auto_free(YiBowStroke.new())  # 180도: 그림 = 맞는 크기 (기운 벰도)
+	full.sw = YiFinisherFrame.get_default().swing_hit
+	full.reach = 360.0
+	full.bow = 1.0
+	full.width = 36.0 * 2.0 * 2.4
+	for tilt: float in [0.0, s.more_tilt, -s.more_tilt]:
+		full.tilt = deg_to_rad(tilt)
+		full.fit_to(340.0 * s.bow_edge_k.y)
+		var far := 0.0
+		for k in 101:
+			far = maxf(far, full.point(k / 100.0).length() + full._half(k / 100.0))
+			assert_float(full.point(k / 100.0).x).is_greater_equal(-0.5)
+		assert_float(far).is_between(340.0 * 0.9, 340.0 * 1.06)
 	var flat: YiBowStroke = auto_free(YiBowStroke.new())
 	flat.reach = 300.0
 	assert_float(flat.point(0.5).x).is_equal_approx(flat.point(0.0).x, 0.01)
