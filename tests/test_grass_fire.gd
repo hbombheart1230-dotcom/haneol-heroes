@@ -232,7 +232,10 @@ func test_fire_picture_sits_on_the_burning_cells() -> void:
 	assert_int(f._art.points.size()).is_equal(0)
 	f.grid.douse(f.grid.at[0], 999.0)
 	f._draw()
-	assert_int(f._art.shown).is_equal(0)  # 꺼지면 남는 그림이 없다
+	assert_int(f._art.shown).is_equal(3)  # 끈 자리는 재 (불길 없음)
+	_steps(f.grid, f.data.ash_fade + 0.1)
+	f._draw()
+	assert_int(f._art.shown).is_equal(0)  # 재도 사라지면 남는 그림이 없다
 	f.host = h
 
 
