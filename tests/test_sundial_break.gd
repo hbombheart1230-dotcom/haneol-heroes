@@ -104,3 +104,14 @@ func test_plate_scatters_farther_per_wide_card_only_on_the_last_plate() -> void:
 	pc.pieces(d, Vector2.ZERO, Vector2.UP, SkillRows.pack(4, 4, 0), 400.0)
 	VfxPieces.wide_k = 1.0
 	assert_float(float(pc._sets[-1]["scatter"])).is_equal(0.0)
+
+
+## 더 튀는 몫은 깨지는 한 방과 함께 시작한다 (먼저 흩어지면 빈 판이 때리는 것처럼 보인다).
+func test_plate_bursts_together_with_the_strike() -> void:
+	var s := (SJ as HeroData).kit.counter as SundialSkill
+	var d := s.vfx_impact
+	assert_float(d.wide_scatter_after).is_equal(s.break_after)
+	var at := d.piece_sweep + s.break_after
+	assert_float(VfxPiecesDraw.wide_push(d, 100.0, at - DT)).is_equal(0.0)
+	assert_float(VfxPiecesDraw.wide_push(d, 100.0, at + DT * 2)).is_greater(40.0)
+	assert_float(VfxPiecesDraw.wide_push(d, 100.0, at + VfxPiecesDraw.WIDE_PUSH)).is_equal_approx(100.0, 0.001)
