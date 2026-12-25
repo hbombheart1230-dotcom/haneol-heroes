@@ -13,7 +13,7 @@ const ARMS := {
 	"crowd": {"HH_BOT_TARGET": "crowd"},
 	"strong": {"HH_BOT_TARGET": "strong"},
 }
-const TAGS := ["[vs-game]", "[bot]", "[hit-share]", "[vs-rec]"]
+const TAGS := ["[vs-game]", "[bot]", "[hit-share]", "[vs-rec]", "[vs-surv]", "[vs-surv-lv]"]
 
 var _wait: Array = []  # [갈래, 씨앗, 손]
 var _run: Array = []  # [pid, 갈래, 씨앗, 기록 파일, 시작]
@@ -67,8 +67,9 @@ func _start(g: Array) -> Array:
 	for k: String in env:
 		head += "%s='%s' " % [k, env[k]]
 	var fps := OS.get_environment("HH_FIXED_FPS")
-	var cmd := "%s timeout -k 30s 15m '%s' --headless --path '%s' %s -s res://tools/sim/game_autopilot.gd > '%s' 2>&1" % [head, OS.get_executable_path(),
-		ProjectSettings.globalize_path("res://"), "--fixed-fps " + fps if fps != "" else "", file]
+	var cmd := "%s timeout -k 30s %sm '%s' --headless --path '%s' %s -s res://tools/sim/%s.gd > '%s' 2>&1" % [head, _env("HH_PAIR_MIN", "15"), OS.get_executable_path(),
+		ProjectSettings.globalize_path("res://"), "--fixed-fps " + fps if fps != "" else "",
+		"surv_sim" if OS.get_environment("HH_AP_STAGE") == "survival_field" else "game_autopilot", file]  # 끝없는 싸움은 버틴 시간 줄까지
 	return [OS.create_process("bash", ["-c", cmd]), g[0], g[1], file, Time.get_ticks_msec()]
 
 

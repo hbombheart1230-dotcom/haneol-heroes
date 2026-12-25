@@ -167,6 +167,7 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	var picked: int = _m.build.picked.size() if _m.build else -1
 	var e0: float = _m.state.elapsed
 	var step := func() -> void:
+		ApCutinClock.tick()
 		spy.ensure()
 		if _echo_def and not SynergyState.active.has(_echo_def):
 			SynergyState.active.append(_echo_def)

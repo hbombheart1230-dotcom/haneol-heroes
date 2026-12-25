@@ -109,8 +109,6 @@ static func _load() -> Dictionary:
 		OVER.append("ans_react=reader")
 	if BotFocus.ON:
 		OVER.append("focus=%.2f%s" % [BotFocus.TOP, "" if BotFocus.ONE else "each"])
-	if ApCutinClock.ON:
-		OVER.append("same")
 	if BotTarget.on():
 		OVER.append("target=" + BotTarget.STYLE)
 	if BotHints.MEM != BotHints.PRIOR:
