@@ -1,0 +1,85 @@
+extends GdUnitTestSuite
+## 풀벌레 나비 수와 피해 (31): 진짜 연타 · 털기 속에서 잰다. [critter-full] 줄: 판|손|패|떼 피해|대장 피해|가장 많을 때|평균 마릿수.
+## 완성에서 서른이 화면을 덮던 것을 열 안팎으로. 많이는 장마다 는 것이 보이고, 줄인 몫은 옆 적 물기(대장급 제외)로 채워 대장에게는 안 세진다.
+
+const Rig := preload("res://tests/hero_dps_rig.gd")
+const SECS := 30.0
+const HANDS := {
+	"0장": {},
+	"많이1": {&"critter_long": 1},
+	"많이3": {&"critter_long": 3},
+	"완성": {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1},
+}
+
+
+func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dictionary:
+	await get_tree().physics_frame
+	var rig := Rig.new(self)
+	rig.setup(load("res://data/heroes/shin_saimdang.tres"))
+	seed(run_seed)
+	FightRng.seed_run(run_seed)
+	var b := RunBuild.new()
+	b.begin(rig.p, rig.caster, rig.atk)
+	rig.all_skills = plum
+	for u: UpgradeDef in b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades:
+		for i in int(cards.get(u.id, 0)):
+			b.apply(u)
+	if ground != "대장":
+		for i in 10 if ground == "떼" else 5:
+			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
+	var boss: Enemy = null
+	var big := [0]
+	if ground != "떼":
+		boss = rig.enemy(_tough("waegun_commander"), Vector2(0, -120))
+		rig.list.append(boss)
+		boss.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
+			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
+	var got := {"most": 0, "sum": 0, "n": 0}
+	rig.run(SECS, func() -> void:
+		if boss:
+			BossShake.tick(boss)
+		var n := get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()).size()
+		got["most"] = maxi(got["most"], n)
+		got["sum"] += n
+		got["n"] += 1)
+	var dmg := 0
+	for k: String in rig.tally:
+		dmg += int(rig.tally[k]) if k.begins_with("1번") or k.begins_with("3번") else 0
+	rig.teardown()
+	return {"dmg": dmg - big[0], "boss": big[0], "most": got["most"], "mean": float(got["sum"]) / got["n"]}
+
+
+func _tough(id: String) -> EnemyData:
+	var d := (load("res://data/enemies/%s.tres" % id) as EnemyData).duplicate() as EnemyData
+	d.max_hp = 10000000
+	return d
+
+
+func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
+	for ground: String in ["떼", "섞임", "대장"]:
+		for plum: bool in [false, true]:
+			var last := {"dmg": 0, "mean": 0.0}
+			for hand: String in HANDS:
+				var sum := {"dmg": 0, "boss": 0, "most": 0, "mean": 0.0}
+				for s in [5, 6, 7, 8]:
+					var r: Dictionary = await _fight(ground, HANDS[hand], plum, s)
+					sum["dmg"] += int(r["dmg"]) / 4
+					sum["boss"] += int(r["boss"]) / 4
+					sum["most"] = maxi(sum["most"], r["most"])
+					sum["mean"] += r["mean"] / 4.0
+				print("[critter-full] %s|%s|%s|%d|%d|%d|%.1f" % [ground, "매화" if plum else "벌레만", hand, sum["dmg"], sum["boss"], sum["most"], sum["mean"]])
+				assert_int(sum["most"]).override_failure_message(hand).is_less_equal(13)
+				assert_float(sum["mean"]).override_failure_message(hand).is_less_equal(11.0)
+				if ground == "떼" and not plum:
+					assert_float(sum["mean"]).override_failure_message(hand).is_greater(last["mean"])
+					assert_int(sum["dmg"]).override_failure_message(hand).is_greater(last["dmg"])
+				last = sum
+
+
+## 0장의 벌레는 넓이도 그림도 그대로다. 패가 있을 때의 그림은 사임당 몸을 비킨다.
+func test_bare_worms_stay_and_carded_worms_leave_her_body() -> void:
+	var c: SummonCritter = auto_free((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap.duplicate().make_critter(SkillContext.new(), SummonCritter.Kind.BUTTERFLY, null, 5.0, 4))
+	assert_float(c.reach).is_equal(1.0)
+	assert_bool(c.vary).is_false()  # 0장은 29 그대로
+	assert_vector(CritterLook.clear_of(Vector2(0, -50), Vector2.ZERO, 40.0)).is_not_equal(Vector2(0, -50))
+	assert_vector(CritterLook.clear_of(Vector2(300, 0), Vector2.ZERO, 40.0)).is_equal(Vector2(300, 0))

@@ -10,9 +10,10 @@ extends RefCounted
 const FIRST := 4         ## 첫 나비 수 (앉은 뒤 저마다 하나씩 더)
 const JUMP := 380.0
 const BACK := 4          ## 옆 적이 이보다 적으면 모자란 만큼은 물린 적에게 되돌아와 문다 (대장 곁에 졸병 하나뿐이어도 헛되지 않게)
-const ALONE := 1.3       ## 되돌아온 한 입의 몫
+const ALONE := 1.3       ## 되돌아온 한 입의 몫 (졸병)
 const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
 const TO_BOSS := 0.45    ## 대장급에게는 이 몫만 (쓸어버리기의 자리는 떼)
+const TO_ELITE := 0.5    ## 정예에게는 이 몫만
 const SIZE := 112.0
 const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
 const PREY := 8          ## 물결의 나비 수, 저마다 PREY_BITES번 문다 (SaFlutterFx.BITE초마다)
@@ -47,7 +48,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	for i in range(hops.size(), BACK):
 		hops.append([from.global_position + Vector2.from_angle(TAU * i / BACK + 0.5) * 120.0, from.global_position, 0.06 * i, from])
 	for h: Array in hops:
-		var k := TO_BOSS * s.boss_bite_scale if CritterSwat.is_boss_tier(h[3]) else ALONE if h[3] == from else 1.0  # 혼자 남은 대장도
+		var k := TO_BOSS * s.boss_bite_scale if CritterSwat.is_boss_tier(h[3]) else TO_ELITE if StrongestFoe.rank(h[3]) > 0 else ALONE if h[3] == from else 1.0  # 혼자 남은 대장도
 		TickDelay.after(host, float(h[2]) + SaFlutterFx.FLY, _bite.bind(ctx, weakref(h[3]), _dmg(s, s.flutter_ratio * k)))
 	SaFlutterFx.spread(ctx, from.global_position, hops, SIZE)
 	return hops.size()
@@ -68,7 +69,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 	var dmg := _dmg(s, s.prey_ratio * (1.0 if CritterPile.rank(foe) > 0 else TO_TROOP))
 	var tier := CritterSwat.is_boss_tier(foe)
 	if tier:
-		dmg = _dmg(s, s.prey_ratio * s.boss_bite_scale)
+		dmg = _dmg(s, s.prey_ratio * s.boss_bite_scale * s.prey_to_boss)
 	var ref: WeakRef = weakref(foe)
 	var wave := {"off": false, "fx": null, "from": EnemyAttack.now_sec()}
 	for i in PREY:
@@ -77,7 +78,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 				if tier and _shaken(ref, wave):
 					return
 				if _bite(ctx, ref, dmg) and tier:
-					CritterPile.keep(ctx.player, ref.get_ref(), 1))
+					CritterPile.keep(ctx.player, ref.get_ref(), s.prey_hold))
 	TickDelay.after(host, PREY_AT, func() -> void:
 		var f := ref.get_ref() as Enemy
 		if f and is_instance_valid(ctx.player):

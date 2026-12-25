@@ -5,7 +5,6 @@ extends RefCounted
 
 const GAP := 0.95    ## 이웃 나비 사이 (나비 크기의 몫, 날갯짓에 폭이 0.55~1배라 이만큼이면 안 겹친다)
 const SPIN := 0.9    ## 도는 빠르기 (rad/초), 줄마다 반대로
-const ARC := 0.22    ## 많이 한 장마다 뒤에 끌리는 붓 호의 길이 (rad)
 
 static var _at := -1
 static var _by: Dictionary = {}  ## 이 물리 틱의 적 id → 그 적을 노리는 풀벌레 (한 틱에 한 번만 센다)
@@ -47,19 +46,9 @@ static func offset(s: Vector3) -> Vector2:
 	return Vector2.from_angle(s.y) * s.x
 
 
-## 도는 뒤로 끌리는 옅은 붓 호 (많이 패가 길게 한다). 벌레 노드의 _draw에서 부른다.
-static func ribbon(c: SummonCritter, s: Vector3, arc: float, a: float) -> void:
-	if s.x <= 0.0 or arc <= 0.0 or not is_instance_valid(c.target):
-		return
-	var out := c.global_position + c._sit - c.target.global_position  # 지금 보이는 자리에서 (자리가 바뀌는 동안 호가 나비와 떨어지지 않게)
-	var on := 1.0 - clampf(absf(out.length() - s.x) / (s.x * 0.5), 0.0, 1.0)  # 줄에 다 오를수록 진하게
-	if on <= 0.0:
-		return
-	var pts := PackedVector2Array()
-	for j in 7:
-		var back := arc * (1.0 - j / 6.0)
-		pts.append(c.to_local(c.target.global_position + Vector2.from_angle(out.angle() - s.z * back) * out.length()))
-	InkPaint.path(c, InkPaint.STREAK, pts, c.trail_width, Color(c.trail_color, c.trail_color.a * a * on))
+## 보이는 자리: 고른 고리로 줄 서지 않게 마리마다 가깝고 먼 만큼이 다르고 천천히 드나든다 (고리 모양 금지, 31).
+static func loose(c: SummonCritter, s: Vector3) -> Vector2:
+	return offset(s) * Vector2(1.05, 0.85) * (1.0 + 0.2 * sin(c._wobble * 7.0) + 0.08 * sin(c.age() * 1.7 + c._wobble))
 
 
 static func _count(tree: SceneTree) -> void:

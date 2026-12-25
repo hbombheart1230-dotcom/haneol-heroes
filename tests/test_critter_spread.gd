@@ -191,7 +191,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 			if u.id == &"critter_quick":
 				assert_int(u.max_stacks).is_equal(2)
 	var d := b.hero.kit.tap as CritterSkill
-	assert_int(d.spill_bites).is_equal(3)
+	assert_int(d.spill_bites).is_equal(5)  # 31: 셋 → 다섯 (갈라진 나비 수가 열다섯에서 서넛으로 준 몫)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"

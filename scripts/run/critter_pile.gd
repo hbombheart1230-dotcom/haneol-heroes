@@ -26,7 +26,7 @@ const HELD := &"critter_held"
 const HELD_FOR := 6.0
 
 
-static func keep(player: Node, en: Enemy, bites: int) -> void:
+static func keep(player: Node, en: Enemy, bites: float) -> void:
 	if player and is_instance_valid(en):
 		player.set_meta(HELD, {"ref": weakref(en), "n": held(player, en) + bites, "at": EnemyAttack.now_sec()})
 
