@@ -1242,7 +1242,7 @@ msgstr "Attack faster"
 msgid "걸음이 더 빨라진다"
 msgstr "Move faster"
 
-msgid "해룡참 자리가 계속 벤다"
+msgid "벤 자리가 또 벤다"
 msgstr "The cut keeps cutting"
 
 msgid "세 번째마다 검기 여덟 줄"

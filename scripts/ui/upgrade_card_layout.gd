@@ -42,6 +42,13 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 		[Role.DESC, Loc.t(u.line if u.line != "" else u.description).replace("\n", " "), UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, 2]]
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
+		var even := r.size.x - 20.0  # 두 줄이면 고르게 나눈다 ("칼바람이 세 번 더 / 벤다"처럼 한 낱말만 떨어지지 않게)
+		while fit[0].size() == 2 and even > r.size.x * 0.4:
+			even -= 6.0
+			var got := UpgradeCards.wrap_lines(p[2], p[1], fit[1], even, 99)
+			if got.size() > 2:
+				break
+			fit[0] = got
 		for line: String in fit[0]:
 			var base: float = y + (p[2] as Font).get_ascent(fit[1])
 			out.append(row(p[0], line, p[2], fit[1], p[4], r.position.x, r.size.x, base))
