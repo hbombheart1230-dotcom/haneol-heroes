@@ -135,6 +135,25 @@ func test_wrong_difficulty_fails_the_game() -> void:
 	assert_str(RushAp.verdict("TIMEOUT", -1, 1)).is_equal("TIMEOUT")  # 대장을 못 만난 판
 
 
+func test_wrong_difficulty_is_counted_without_a_boss() -> void:
+	var keep := [RushAp.wrong_diff, RushAp._diff_got, RushAp.last_ran]
+	RushAp.wrong_diff = 0
+	RushAp._diff_got = -1  # 대장을 못 만난 판도 생성기 난이도로 잡는다
+	var want := RushAp.diff_want()
+	assert_str(RushAp.checked("LOSE", 1, want)).is_equal("LOSE")
+	assert_int(RushAp.wrong_diff).is_equal(0)
+	assert_str(RushAp.checked("LOSE", 1, want + 1)).is_equal("WRONGDIFF")
+	assert_int(RushAp.wrong_diff).is_equal(1)
+	assert_int(RushAp.last_ran).is_equal(want + 1)
+	var id := GameSettings.difficulty_id
+	GameSettings.difficulty_id = &"hrad"  # 잘못 쓴 이름은 조용히 보통이 되지 않는다
+	assert_str(RushAp.checked("WIN", 1, 0)).is_equal("WRONGDIFF")
+	GameSettings.difficulty_id = id
+	RushAp.wrong_diff = keep[0]
+	RushAp._diff_got = keep[1]
+	RushAp.last_ran = keep[2]
+
+
 func test_potion_picks_the_nearest_in_sight() -> void:
 	assert_vector(BotPotion.nearest(Vector2.ZERO, [Vector2(300, 0), Vector2(100, 0)], 420.0)).is_equal(Vector2(100, 0))
 	assert_vector(BotPotion.nearest(Vector2.ZERO, [Vector2(900, 0)], 420.0)).is_equal(Vector2.INF)

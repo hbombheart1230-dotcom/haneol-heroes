@@ -44,6 +44,9 @@ void vertex() {
 		ext = body * 3.4;
 	}
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
+	if (line_px > 0.0) {
+		n.y *= length(MODEL_MATRIX[0].xy) / max(length(MODEL_MATRIX[1].xy), 0.001);  // 옆으로 벌린 길도 굵기는 그대로
+	}
 	if (inst.z > 1.5) {
 		n = vec2(0.0);
 	}

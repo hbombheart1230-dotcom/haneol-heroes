@@ -29,6 +29,34 @@ static func pulse(ms: int, amplitude: float) -> bool:
 	return true
 
 
+## 이어진 무늬를 한 번에 (createWaveform). 못 쓰는 기기·실패면 false → 부르는 쪽이 하나씩 낸다.
+static func wave(steps: Array) -> bool:
+	if not _prepare():
+		return false
+	var w := waveform(steps)
+	var effect = _effects.createWaveform(w[0], w[1], -1)
+	if effect == null:
+		return false
+	_vibrator.vibrate(effect, _attrs)
+	return true
+
+
+## 무늬 → [길이들(ms), 세기들(0~255, 쉼은 0)]. 순수: 시험용.
+static func waveform(steps: Array) -> Array:
+	var ms: Array = []
+	var amp: Array = []
+	var t := 0
+	for s: Array in steps:
+		var at := roundi(float(s[0]) * 1000.0)
+		if at > t:
+			ms.append(at - t)
+			amp.append(0)
+		ms.append(int(s[1]))
+		amp.append(maxi(amplitude_byte(float(s[2])), 1))
+		t = maxi(at, t) + int(s[1])
+	return [ms, amp]
+
+
 ## 세기 0~1 → 안드로이드 1~255 (엔진과 같은 반올림 내림; 0이면 기기 기본 세기 -1).
 static func amplitude_byte(amplitude: float) -> int:
 	var a := clampf(amplitude, 0.0, 1.0)

@@ -12,6 +12,7 @@ uniform float open = 0.0;                  // 틈이 벌어진 정도 0~1
 uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로 흐른 시간 (아직이면 음수)
 uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
+uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
@@ -44,6 +45,15 @@ float heave_at(vec3 a) {  // 쿵마다 들썩: 짧게 떨고 멎는다. 단계�
 	return max(h, a.z < 0.0 ? 0.0 : exp(-slow * a.z) * (0.6 + 0.4 * cos(30.0 * a.z)));
 }
 
+// 이어 솟음: 앞이 지나는 판이 가장 크게 들리고, 지나간 자리는 조금 벌어진 채 남는다
+float swell(float at) {
+	if (wave < 0.0) {
+		return 0.0;
+	}
+	float d = (at - wave * 1.15) / 0.17;
+	return exp(-d * d) * min(wave / 0.14, 1.0) + (d < 0.0 ? 0.3 * min(-d, 1.0) : 0.0);
+}
+
 void vertex() {
 	kind = floor(COLOR.r * 4.0 + 0.5);
 	rnd = COLOR.g;
@@ -63,6 +73,7 @@ void vertex() {
 		}
 	} else if (kind >= 2.0) {  // 흙덩이: 솟아 나와 쿵마다 튀고 다시 묻힌다
 		float up = 5.0 * leap(beat_age.y - 0.01, 0.12) + (13.0 + 12.0 * rnd) * power * leap(beat_age.z - 0.01, 0.2 + 0.08 * rnd) + 5.0 * leap(beat_age.z - 0.23 - 0.08 * rnd, 0.12);
+		up += 34.0 * swell(length(mid) / reach) * power;
 		float down = clamp((rest - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
 		float b = slot < 0.5 ? born.x : (slot < 1.5 ? born.y : born.z);
 		float s = b <= 0.0 ? 0.0 : min(b / 0.05, 1.0) * (1.0 - 0.35 * down);
@@ -113,7 +124,8 @@ void fragment() {
 			bool on = far < min(0.86 + 0.1 * ra, front);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
-				float jolt = heave_at(beat_age);
+				float up = swell(far);
+				float jolt = heave_at(beat_age) + 1.3 * up;
 				float left = 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, rest);
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
@@ -128,7 +140,7 @@ void fragment() {
 				// 판은 제 색을 칠하지 않고 바닥을 그대로 어둡게만 한다 (흙빛을 섞으면 밝은 불빛 바닥에서 누런 풀빛으로 떴다, 12-25). 밝은 쪽은 덜 어두운 것으로.
 				dark = max(dark - lit * 0.8, 0.0);
 				o = vec4(vec3(0.34, 0.13, 0.02) * dark, dark);  // 노란 불빛 바닥을 그냥 어둡게 하면 풀빛이 된다: 붉은 기를 조금 남긴다
-				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * 0.55 * open;  // 틈 위쪽 턱이 빛을 받는다
+				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * (0.55 + 0.35 * min(up, 1.0)) * open;  // 틈 위쪽 턱이 빛을 받는다
 				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);

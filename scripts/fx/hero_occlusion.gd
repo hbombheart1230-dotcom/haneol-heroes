@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 		var hr := _rect(hero)
 		var feet := player.global_position.y
 		var view := player.get_node_or_null("PlayerView") as Node2D
-		var over := view != null and view.z_index > data.front_z  # 기술 그림 위로 그려지는 시전 동작: 영웅이 이긴다
+		var over := view != null and (HurtCue.own_z if HurtCue.lift_z > 0 else view.z_index) > data.front_z  # 맞은 순간 올린 층은 빼고: 기술 그림 위로 그려지는 시전 동작: 영웅이 이긴다
 		for n in foes:
 			var e := n as Enemy
 			if over or not _big(e) or e.sprite == null or not e.sprite.visible:
