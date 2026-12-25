@@ -1,6 +1,6 @@
 extends SceneTree
 ## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14]
 ## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
 
 const MODES := ["full", "sweep", "focus"]
@@ -15,6 +15,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var stage: StringName = StringName(a[1]) if a.size() > 1 else &"manchuria_395"
+	var crowd := int(a[2]) if a.size() > 2 else 14
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/form_sj_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -44,8 +45,8 @@ func _run() -> void:
 		await process_frame
 		var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(0, -150))
 		var foes: Array[Enemy] = [boss]
-		for i in 14:
-			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / 14.0 + 0.3) * (130.0 + 75.0 * (i % 2))))
+		for i in crowd:
+			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2))))
 		for e in foes:
 			e.speed_mult = 0.0
 			e.health.max = 9999999

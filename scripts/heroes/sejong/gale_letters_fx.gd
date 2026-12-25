@@ -9,7 +9,7 @@ const FLY := 0.7
 const DRY := 0.25
 const SWIRL := 1.15    ## 나가며 도는 각
 const PX := 92.0       ## 글자 크기
-const TRAIL := 17.0    ## 꼬리 반 굵기
+const TRAIL := 24.0    ## 꼬리 반 굵기
 const STEPS := 26
 
 var ctx: SkillContext

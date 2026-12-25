@@ -26,6 +26,7 @@ varying float t;
 varying float len;
 varying float idx;
 varying float show;
+varying float wet;   // 0 = 마른 끝, 1 = 젖은 머리
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,6 +47,8 @@ void vertex() {
 	vec2 side = COLOR.rg * 2.0 - 1.0;
 	float w = thick * COLOR.b * 2.0;
 	show = 1.0;
+	wet = 1.0 - smoothstep(0.55, 1.0, t) * 0.6;
+	float cap = sqrt(clamp(min(t / 0.07, (1.0 - t) / 0.12), 0.0, 1.0));  // 둥근 붓 끝
 	if (kind == 0) {
 		int i = int(idx + 0.5);
 		vec4 f = from[i];
@@ -53,6 +56,7 @@ void vertex() {
 		float e = k * k * (3.0 - 2.0 * k);
 		float down = clamp((age - stamp_at + 0.07) / 0.07, 0.0, 1.0);
 		float big = 1.0 + lift * (1.0 - down * down);
+		w *= mix(0.25, 1.0, cap) * mix(0.35 + 0.9 * (1.0 - t), 1.0, e);  // 날아올 때는 꼬리가 가는 붓 자국
 		vec2 c = mids[i] * size * big;
 		vec2 p = VERTEX * size * big + side * w * u * big;
 		float a = f.w * (1.0 - e);
@@ -66,7 +70,8 @@ void vertex() {
 		float x = clamp(age / fly, 0.0, 1.0);
 		float head = 1.0 - (1.0 - x) * (1.0 - x);
 		float back = (head - t) / tail;  // 0 = 머리, 1 = 꼬리 끝
-		w *= clamp(1.0 - back, 0.0, 1.0) * smoothstep(-0.02, 0.1, back);
+		w *= pow(clamp(1.0 - back, 0.0, 1.0), 0.7) * smoothstep(-0.01, 0.06, back);
+		wet = 1.0 - clamp(back, 0.0, 1.0) * 0.75;
 		VERTEX += side * w * u;
 	}
 }
@@ -80,18 +85,20 @@ void fragment() {
 		}
 	}
 	float s = idx * 7.3 + seed;
-	float hair = noise(vec2(u * 9.0 + s, t * len * 1.6 + s));      // 털 결: 옆으로 잘고 길로 길다
-	float fine = noise(vec2(u * 24.0 - s, t * len * 3.0));
-	float edge = 1.0 - 0.3 * noise(vec2(t * len * 9.0 + s, sign(u) * 3.0 + s));
-	float a = 1.0 - smoothstep(edge - 0.07, edge, abs(u));
-	float dry = smoothstep(0.45, 1.0, t) * 0.55 + gone * 1.25;      // 획 끝으로 갈수록 마른 붓
-	a *= smoothstep(dry - 0.32, dry - 0.12, hair * 0.7 + fine * 0.3 + 0.08);
+	float run = t * len;
+	float hair = noise(vec2(u * 7.0 + s, run * 0.9 + s));          // 털 결: 옆으로 잘고 길로 아주 길다
+	float edge = 0.94 - 0.16 * noise(vec2(run * 2.2 + s, sign(u) * 3.0 + s));
+	float a = 1.0 - smoothstep(edge - 0.06, edge, abs(u));
+	float dry = (1.0 - wet) * 0.9 + gone * 1.3;                     // 마른 끝에서만 털 사이가 벌어진다
+	a *= smoothstep(dry - 0.42, dry - 0.2, hair * 0.75 + 0.25 * (1.0 - abs(u)));
 	a *= show;
 	if (a < 0.01) {
 		discard;
 	}
-	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.12, 0.5, hair * 0.6 + fine * 0.4));
-	c = mix(c, hot.rgb, heat * (0.45 + 0.55 * hair));
-	c = mix(c, ink.rgb, smoothstep(edge - 0.24, edge - 0.1, abs(u)) * 0.85 * (1.0 - heat * 0.6));
+	float body = 1.0 - smoothstep(0.1, 0.75, abs(u + 0.18));        // 붓이 눌린 한쪽이 밝다
+	vec3 c = mix(gold.rgb * 0.92, mix(gold.rgb, hot.rgb, 0.7), body);
+	c = mix(c, deep.rgb, 0.35 * smoothstep(0.62, 0.8, hair) * (1.0 - wet * 0.6));
+	c = mix(c, hot.rgb, heat * (0.35 + 0.65 * body));
+	c = mix(c, ink.rgb, smoothstep(edge - 0.3, edge - 0.2, abs(u)) * 0.92 * (1.0 - gone * 0.7));
 	COLOR = vec4(c * a, a);
 }
