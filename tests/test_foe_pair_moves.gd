@@ -182,14 +182,15 @@ func test_guard_turns_with_the_hero_but_a_run_gets_around() -> void:
 		var guard: Enemy = g[0]
 		var bow: Enemy = g[1]
 		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(190.0)
+		assert_float(absf(bow.global_position.x)).override_failure_message("곧장 위 (체력 막대 밑)로 물러나지 않는다").is_greater(150.0)
 		var from := guard.global_position
 		_run(3.0, func() -> bool:
 			var off := player.global_position - bow.global_position
 			player.global_position += off.orthogonal().normalized() * speed * DT
 			return pairs.step == FoePairs.Step.REST)
-		assert_int(pairs.done).override_failure_message("빠르기 %d" % int(speed)).is_equal(1 if speed < 200.0 else 0)
-		assert_int(pairs.broken).is_equal(0 if speed < 200.0 else 1)
-		if speed < 200.0:
+		assert_int(pairs.done).override_failure_message("빠르기 %d" % int(speed)).is_equal(1 if speed < 300.0 else 0)
+		assert_int(pairs.broken).is_equal(0 if speed < 300.0 else 1)
+		if speed < 300.0:
 			assert_float(guard.global_position.distance_to(from)).override_failure_message("방패가 따라 돈다").is_greater(60.0)
 		before_test()
 
