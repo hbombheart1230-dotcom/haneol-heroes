@@ -122,7 +122,7 @@ func _run() -> void:
 
 ## 물린 적(떼 옆쪽) → 옆 다섯 → 그 바깥 하나씩.
 func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
-	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 5, 330.0), 104.0)
+	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 6, 380.0), 104.0)
 
 
 func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
