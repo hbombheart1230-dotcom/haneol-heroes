@@ -23,6 +23,7 @@ var speed_k: float = 1.0
 var level: int = 0
 var ready_in: float = 0.0
 var hero_vel: Vector2 = Vector2.ZERO
+var hit_age: float = INF  # 마지막으로 맞은 뒤 지난 초
 ## 이번 걸음에 둘레 고리에 서 있나 (EnemySteer가 고리 간격을 벌린다).
 var on_ring: bool = false
 
@@ -62,7 +63,7 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
 	if not can_take:  # 쉬는 적은 공격권을 놓고, 둘레 고리로 비스듬히 빠져 돈다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
-		if not rests_on_ring() or dist > (ai.release_radius if ai.wait_speed_k < 1.0 else ai.engage_radius):
+		if not rests_on_ring() or hit_age < ai.rest_hit_stay or dist > (ai.release_radius if ai.wait_speed_k < 1.0 else ai.engage_radius):
 			return dir
 		speed_k = ai.wait_speed_k
 		return _ring(dir, dist, ai.hold_radius + (ai.rest_row if id % 4 >= 2 else 0.0), ai.rest_back_k)

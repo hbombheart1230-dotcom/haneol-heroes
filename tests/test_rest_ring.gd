@@ -36,6 +36,15 @@ func test_resting_melee_drifts_out_slowly_and_sideways() -> void:
 	assert_bool(b.on_ring).is_true()
 
 
+func test_just_hit_one_stays_in_the_combo() -> void:
+	var ai := _ai()
+	var b := _resting(ai)
+	b.hit_age = 0.2
+	assert_vector(b.steer(Vector2.RIGHT, 80.0)).is_equal(Vector2.RIGHT)
+	b.hit_age = ai.rest_hit_stay + 0.1
+	assert_float(b.steer(Vector2.RIGHT, 80.0).x).is_less(0.0)
+
+
 func test_ring_has_two_rows() -> void:
 	var ai := _ai()
 	var front := _resting(ai, 1).steer(Vector2.RIGHT, 200.0)

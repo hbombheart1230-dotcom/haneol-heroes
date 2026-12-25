@@ -5,8 +5,8 @@ extends "res://tools/sim/game_autopilot.gd"
 var _crowd: CrowdTally
 
 
-## 글자 → 값: h 고리 거리 · r 뒷줄 · b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 고리 간격 · w 기다리는 걸음 · s 졸병 예고 사이.
-const KEYS := {"h": &"hold_radius", "r": &"rest_row", "b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap", "w": &"wait_speed_k", "s": &"grunt_start_gap"}
+## 글자 → 값: h 고리 거리 · r 뒷줄 · b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 고리 간격 · w 기다리는 걸음 · s 졸병 예고 사이 · k 맞은 뒤 머무는 초.
+const KEYS := {"h": &"hold_radius", "r": &"rest_row", "b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap", "w": &"wait_speed_k", "s": &"grunt_start_gap", "k": &"rest_hit_stay"}
 
 
 func _initialize() -> void:

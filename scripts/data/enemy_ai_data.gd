@@ -131,6 +131,8 @@ extends Resource
 @export var rest_row: float = 45.0
 ## 뒤로 빠지는 빠르기 몫 (갑자기 뒷걸음쳐 겁먹은 듯 보이지 않게).
 @export var rest_back_k: float = 0.45
+## 맞은 지 이만큼(초) 안인 적은 고리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).
+@export var rest_hit_stay: float = 0.8
 ## 고리에 선 적끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
 @export var ring_gap: float = 60.0
 ## 공격권 없는 근접 적은 release_radius 안에서 뛰지 않고 이 빠르기 몫으로 걸어, 고리로 비스듬히 온다 (1 = 예전처럼 곧장 달려듦). 달려드는 것은 앞자리뿐.

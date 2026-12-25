@@ -136,7 +136,6 @@ func test_trash_stagger_lets_knockback_show() -> void:
 		e._physics_process(DT)
 	assert_bool(e.reaction.is_staggered()).is_false()
 	e.knockback = Vector2.ZERO
-	e.attack._cooldown = 0.0  # 쉬는 동안은 둘레 고리에 선다 (test_rest_ring) → 칠 때가 되면
 	e._physics_process(DT)
 	assert_float(e.velocity.x).is_less(0.0)  # 다시 쫓아옴
 

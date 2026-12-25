@@ -180,6 +180,7 @@ func _melee_context() -> void:
 		brain.level = difficulty_level
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p else Vector2.ZERO
+		brain.hit_age = reaction.hit_age if reaction else INF
 	if attack:
 		attack.tell_level = difficulty_mode
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
