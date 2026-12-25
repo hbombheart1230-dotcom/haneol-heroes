@@ -116,8 +116,10 @@ func _process(delta: float) -> void:
 	_now += delta
 	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
-	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
-		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
+	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
+		for l: GwStormLayer in [_big, _live_top]:
+			if l.live() > 0:
+				(l.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
@@ -258,7 +260,7 @@ func path_ember(a: Vector2, b: Vector2, time: float) -> void:
 func path_lance(a: Vector2, to: Vector2) -> void:
 	var way := (to - a).normalized() if a.distance_to(to) > 1.0 else Vector2.RIGHT
 	var from := to - way * maxf(a.distance_to(to), LANCE_MIN)
-	_live_top.put(_along(from, to + way * 46.0), _now, 0.0, _last_run[1] if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
+	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
 
 
 ## 3: 박히는 순간 그 발밑이 크게 갈라지고 전기가 땅을 기며 흩어진다.

@@ -105,7 +105,7 @@ void vertex() {
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.6, 1.5, come) : 2.5) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.6, 1.5, come) : 2.0) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -187,7 +187,7 @@ void fragment() {
 		float tail = in_foe < 0.0 ? max(tipp - 0.6, 0.0) : mix(0.25, 0.8, sm(0.1, 0.24, in_foe));
 		show = step(tail, s) * step(s, tipp) * step(0.5, trunk);
 		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
-		ends = pow(q, 0.8) * sqrt(sm(1.0, 0.8, q));
+		ends = pow(q, 0.7) * min((1.0 - q) / 0.3, 1.0);
 		b *= ends;
 		line *= ends;
 	} else if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
@@ -221,6 +221,11 @@ void fragment() {
 		float near = sm(105.0, 48.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
 		paint *= 1.0 - near * 0.88;
 		cover *= 1.0 - near * 0.88;
+	}
+	if (k > 6.5) {  // 창이 영웅을 지나갈 때 영웅 몸만 비친다
+		float body_near = sm(62.0, 30.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
+		paint *= 1.0 - body_near * 0.7;
+		cover *= 1.0 - body_near * 0.7;
 	}
 	COLOR = vec4(paint, cover);
 }
