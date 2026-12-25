@@ -28,7 +28,7 @@ class Man:
 	var seen_at := 0.0
 
 
-const STILL := 0.1
+const STILL := 0.25  # 협공이 거는 멈춤 (FoePairData.hush 0.2초)이 다 풀린 뒤에 다시 돈다
 
 static var _squads: Array[Squad] = []
 static var _men: Dictionary = {}
@@ -73,7 +73,7 @@ static func hush(now: float) -> void:
 
 
 ## 차례를 멈춘다 (협공 동안 매 틱, FoePairHerd.hush): 모두 새 공격을 쉬는 때라, 조용하다고 앞당겨 들이거나 (GruntTurns.wake) 못 칠 무리를 바꿔 들이지 않는다.
-## 줄은 그대로 서서 옮기고, 들어와 있던 무리도 그대로. 부름이 STILL초 끊기면 이어서 돈다.
+## 줄은 그대로 서서 옮기고, 들어와 있던 무리도 그대로 — 무리의 나이도 멈춰서 (_tick), 끝나자마자 못 쳐 본 무리가 오래됐다고 나가지 않는다. 부름이 STILL초 끊기면 이어서 돈다.
 static func stand_by(now: float) -> void:
 	_still_at = now
 	_heard_at = now
@@ -220,6 +220,12 @@ static func _tick(sd: GruntSquadData, now: float) -> void:
 			_hold_line(s, sd, dt)
 	_merge(sd)
 	if standing(now):
+		for s in _squads:
+			s.since += dt
+		_out_at += dt
+		_owed_at += dt
+		if _pair_at >= 0.0:
+			_pair_at += dt
 		return
 	if not GruntTurns.wake(sd, now):
 		GruntTurns.run(sd, now)

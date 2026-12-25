@@ -346,10 +346,10 @@ func _pairs_busy() -> bool:
 	return p != null and p.step != FoePairs.Step.REST
 
 
-## 협공이 e를 세워 두었나 (기다리는 짝, 깨진 뒤의 머뭇거림).
+## 협공이 e를 세워 두었나 (외친 두 적장, 깨진 뒤의 머뭇거림).
 func _pair_stands(e: Enemy) -> bool:
 	var p := FoePairs.of(sp)
-	return p != null and (p.dazed.has(e) or (p.step != FoePairs.Step.REST and p.waiter == e))
+	return p != null and (p.dazed.has(e) or (p.step != FoePairs.Step.REST and (p.waiter == e or p.herder == e)))
 
 
 func _restore() -> void:

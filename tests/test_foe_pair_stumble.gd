@@ -9,6 +9,7 @@ const SHIELD := 1
 var player: Player
 var sp: EnemySpawner
 var pairs: FoePairs
+var _at := 100.0
 
 
 func before_test() -> void:
@@ -60,6 +61,7 @@ func _set_up(mode: int) -> void:
 
 
 func _step() -> void:
+	_at += DT
 	pairs.tick(DT)
 	for c in sp.get_children():
 		var e := c as Enemy
@@ -164,7 +166,21 @@ func test_a_real_push_breaks_the_second_aim() -> void:
 func test_grunt_turns_stand_by_through_the_combo() -> void:
 	_set_up(2)
 	GruntSquads.clear()
+	EnemyAttack.clock = func() -> float: return _at  # 벽시계 대신 한 걸음씩: 한 틱이라도 빠지면 드러난다
 	assert_bool(GruntSquads.standing(EnemyAttack.now_sec())).is_false()
 	for step: FoePairs.Step in [FoePairs.Step.PLACE, FoePairs.Step.AMBUSH, FoePairs.Step.TURN, FoePairs.Step.THIRD]:
 		_until(step)
 		assert_bool(GruntSquads.standing(EnemyAttack.now_sec())).override_failure_message(str(step)).is_true()
+
+
+## 영웅 등 뒤가 벽이면 앞뒤 가위를 고르지 않는다 (뒤로 돌 자리가 없어 외치고 미루기를 되풀이하던 것). 자리가 있으면 고른다.
+func test_no_pincer_with_a_wall_behind_the_hero() -> void:
+	_set_up(0)
+	pairs.only = 0
+	var was := sp.arena_rect
+	sp.arena_rect = Rect2(-600, -600, 1200, 660)  # 아래 벽이 영웅 바로 뒤
+	assert_object(FoePairMoves.pick(pairs)[0]).is_not_same(pairs.data.moves[0])
+	sp.arena_rect = Rect2(-600, -600, 1200, 1200)
+	pairs.pick_wave = -99
+	assert_object(FoePairMoves.pick(pairs)[0]).is_same(pairs.data.moves[0])
+	sp.arena_rect = was

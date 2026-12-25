@@ -63,9 +63,14 @@ static func fits(m: FoePairMoveData, a: Enemy, b: Enemy) -> bool:
 	return false
 
 
-## 지금 자리에서 할 수 있나: 영웅이 이미 쏘는 적 곁이면 방패를 세울 틈이 없다.
+## 지금 자리에서 할 수 있나: 영웅이 이미 쏘는 적 곁이면 방패를 세울 틈이 없고, 등 뒤가 벽이면 앞뒤로 못 선다.
 static func _room(p: FoePairs, m: FoePairMoveData, b: Enemy) -> bool:
 	var hero := MetaRef.valid(p.sp.target) as Node2D
+	if hero and m.kind == FoePairMoveData.Kind.PINCER:  # 영웅 등 뒤가 벽이면 뒤로 돌 자리가 없다: 외치고 못 하는 일이 되풀이되지 않게 다른 협공으로 (독립 검토 12-26)
+		var off := (p.waiter if b == p.herder else p.herder).global_position - hero.global_position
+		off.x *= m.axis_x
+		var spot := hero.global_position - off.normalized() * m.back_dist
+		return p.sp.bounded(spot).distance_to(spot) <= m.near_px
 	return m.kind != FoePairMoveData.Kind.SHIELD or hero == null or b.global_position.distance_to(hero.global_position) >= m.room_px
 
 

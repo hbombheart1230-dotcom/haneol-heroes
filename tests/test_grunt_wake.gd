@@ -58,3 +58,18 @@ func test_no_squad_goes_in_while_standing_by() -> void:
 			went[part] = went[part] or a.inside or b.inside
 	assert_bool(went[0]).is_false()
 	assert_bool(went[1]).override_failure_message("끝난 뒤에는 들어온다").is_true()
+
+
+## 협공 전에 막 들어와 못 쳐 본 무리는 협공이 끝나도 곧장 내보내지 않는다 (멈춘 동안은 나이를 안 먹는다, 독립 검토 12-26).
+func test_a_squad_already_inside_keeps_its_turn() -> void:
+	GruntTurns.enter(a, true, sd, 0.5)
+	var out_at := 0.0
+	for i in 600:
+		var now := 0.5 + i / 60.0
+		if i < 300:
+			GruntSquads.stand_by(now)
+		for k in 8:
+			GruntSquads.report(k, sd, now, HERO, PackedVector2Array(), (GruntSquads._men[k] as GruntSquads.Man).at, 0.0, 0)
+		if out_at == 0.0 and not a.inside:
+			out_at = now
+	assert_float(out_at if out_at > 0.0 else INF).override_failure_message("멈춤이 끝난 5.5초 뒤 제 차례를 거의 다 쓴다: %.2f" % out_at).is_greater(5.5 + sd.in_max * 0.8)

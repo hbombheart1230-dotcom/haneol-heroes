@@ -56,7 +56,10 @@ static func _say(text: String, col: Color, p: FoePairs, hero: Node2D = null) -> 
 				avoid.append(_head(e, (e.get_meta(FoePairMoves.GOAL) as Array)[0]))
 	if hero and FoePairs._alive(p.herder):
 		var ct := p.herder.get_viewport().get_canvas_transform()
-		avoid.append_array(lane(ct * p.herder.global_position, ct * hero.global_position))
+		var from := p.herder.global_position
+		if p.move and p.move.kind == FoePairMoveData.Kind.SHIELD and p.waiter.has_meta(FoePairMoves.GOAL):  # 방패와 활의 첫 예고는 물러난 활에서 온다
+			from = (p.waiter.get_meta(FoePairMoves.GOAL) as Array)[0]
+		avoid.append_array(lane(ct * from, ct * hero.global_position))
 	if not FoePairNote.show_line(text, col, p.data, avoid):
 		return false
 	loud_until = Time.get_ticks_msec() + int(p.data.note_time * 1000.0)

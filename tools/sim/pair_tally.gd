@@ -5,7 +5,7 @@ extends RefCounted
 ## [pair-why] 전장/영웅 seed 씨앗 {물결: 칸} — 물결마다 왜 안 외쳤나 (메인 12-25): why 까닭 (아래 why()) · calls 외친 수 · seen 나온 적장 수 · most 함께 산 적장 수
 ##   lives 외치지 못하고 끝난 짝이 산 초들 · firsts 짝이 선 뒤 첫 외침까지 초들 · gate 쉼이 끝났는데 못 외친 초 (문마다) · open 물결이 끝나기 전에 판이 끝남
 ## [pair-end] 전장/영웅 seed 씨앗 난이도 [외침 하나하나가 어떻게 끝났나] (메인 12-26):
-##   k 종류 번호 (kinds와 같음) · beat 시작한 박자 수 · at 끝난 칸 · hits 그 협공에 맞은 수 · dmg 그 피해 · stum 첫 겨눔의 휘청임을 넘겼나 · 협공 동안 다른 적 [ent 들어온 졸병 무리 수, gin 외칠 때 NEAR 밖이다가 안으로 들어온 적 수, gst 새로 시작한 예고 수, gup 외칠 때 이미 떠 있던 예고 수] · end 까닭 (end_of) · slot 끝나기 1초 안에 낸 기술 (0 없음) · near 끝날 때 영웅에게 가장 가까운 적이 그 적장인가
+##   k 종류 번호 (kinds와 같음) · beat 시작한 박자 수 · at 끝난 칸 · hits 그 협공에 맞은 수 · dmg 그 피해 · stum 첫 겨눔의 휘청임을 넘겼나 · 협공 동안 다른 적 [ent 들어온 졸병 무리 수, gin 외칠 때 NEAR 밖이다가 안으로 들어온 적 수 (지옥에서 협공이 부른 졸병 줄·대장은 뺌), gst 새로 시작한 예고 수 (대장은 뺌), gsf 그중 대형 (활 줄 등), gup 외칠 때 이미 떠 있던 예고 수] · end 까닭 (end_of) · slot 끝나기 1초 안에 낸 기술 (0 없음) · near 끝날 때 영웅에게 가장 가까운 적이 그 적장인가
 ##   near가 false인 stun·cut = 노리지 않고 광역 기술에 휩쓸려 깨진 것 (자동 봇에는 '노림'이 없어 가장 가까운 적으로 가른다)
 
 static var _now: PairTally
@@ -117,7 +117,7 @@ func _follow(p: FoePairs) -> void:
 	_watch_hero(MetaRef.valid(p.sp.target) as Node2D)
 	if p.step != FoePairs.Step.REST:
 		if _run.is_empty() or p.step == FoePairs.Step.CALL and int(_run.at) != FoePairs.Step.CALL:
-			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "dmg": 0, "stum": false, "move": p.move, "done": p.done, "delayed": p.delayed, "ent": 0, "gin": 0, "gst": 0, "gup": 0, "duo": [p.herder, p.waiter], "near": -1}
+			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "dmg": 0, "stum": false, "move": p.move, "done": p.done, "delayed": p.delayed, "ent": 0, "gin": 0, "gst": 0, "gsf": 0, "gup": 0, "duo": [p.herder, p.waiter], "near": -1}
 			ends.append(_run)
 			_crowd(p, true)
 		if p.step != _run.at and p.step in [FoePairs.Step.HERD, FoePairs.Step.AMBUSH, FoePairs.Step.THIRD]:
@@ -170,7 +170,7 @@ func _crowd(p: FoePairs, first: bool) -> void:
 	_in = GruntSquads._squads.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
 	for c in p.sp.get_children():
 		var e := c as Enemy
-		if e == null or e in _run.duo or not FoePairs._alive(e) or e.attack == null or _hero == null:
+		if e == null or e in _run.duo or not FoePairs._alive(e) or e.attack == null or _hero == null or (e.data and e.data.is_boss):
 			continue
 		var id := e.get_instance_id()
 		var far := e.global_position.distance_to(_hero.global_position) > NEAR
@@ -178,10 +178,11 @@ func _crowd(p: FoePairs, first: bool) -> void:
 			_out[id] = far
 			_run.gup += int(e.attack.state == EnemyAttack.State.WINDUP)
 		elif _out.get(id, true) and not far:
-			_run.gin += 1
+			_run.gin += int(not e.has_meta(FoePairLadder.LANE))
 			_out[id] = false
 		if not first and e.attack.windup_serial > int(_ups.get(id, e.attack.windup_serial)):
 			_run.gst += 1
+			_run.gsf += int(e.formation != null)
 		_ups[id] = e.attack.windup_serial
 
 
@@ -222,7 +223,7 @@ func _on_hurt(_e: Node, _type: int, _amount: int, _inc: int, _mult: float, appli
 func ended() -> Array:
 	var out: Array = []
 	for r: Dictionary in ends:
-		out.append({"k": r.k, "beat": r.beat, "at": r.at if r.has("end") else FoePairs.Step.keys()[r.at], "hits": r.hits, "dmg": r.dmg, "stum": r.stum, "ent": r.ent, "gin": r.gin, "gst": r.gst, "gup": r.gup, "end": r.get("end", "open"), "slot": r.get("slot", 0), "near": r.near if r.has("end") else false})
+		out.append({"k": r.k, "beat": r.beat, "at": r.at if r.has("end") else FoePairs.Step.keys()[r.at], "hits": r.hits, "dmg": r.dmg, "stum": r.stum, "ent": r.ent, "gin": r.gin, "gst": r.gst, "gsf": r.gsf, "gup": r.gup, "end": r.get("end", "open"), "slot": r.get("slot", 0), "near": r.near if r.has("end") else false})
 	return out
 
 
