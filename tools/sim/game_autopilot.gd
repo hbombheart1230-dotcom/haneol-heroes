@@ -219,7 +219,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	# 앞 판 끝에 걸린 늦은 멈춤 타이머(마무리·강타 감속·처치 연출, create_timer 무시-배율)가 다음 판 첫 틱에 터지지 않게
 	# 판 사이에 5초어치 기다린 뒤 비운다 (같은 프로세스 둘째 판이 느린 시간으로 시작해 갈림, 난이도 세션 12-08)
 	await _ticks(300)
-	_clocks()
+	_clocks(); TideTally.off_if_asked(st)
 	FightRng.seed_run(s)
 	_spawned = 0
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
@@ -285,7 +285,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tally := VsTally.new()
 	tally.attach_game(m, r, {"mode": "game", "diff": plan().get("difficulty", "normal"), "view": "%dx%d" % [root.size.x, root.size.y], "speed": "x%d" % K, "limit": "%.0f" % _limit})
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
-	tell.start(self); var reach := ReachTally.begin(self, p)  # HH_AP_REACH=1: 친 적이 화면 안이었나 [vs-reach] (세종 12-16)
+	var tide := TideTally.begin(m, "%s seed %d" % [_stage, s]); tell.start(self); var reach := ReachTally.begin(self, p)  # HH_AP_REACH=1: 친 적이 화면 안이었나 [vs-reach] (세종 12-16)
 	r["_tell"] = tell
 	r["_mv"] = BossMoveTally.new(); var cmv := CommanderMovesTally.begin(self, p)  # 대장 기술별 셈 [boss-moves] (메인 12-14) + 적장 행동 지표 [cmd-moves] (12-20)
 	var tap := [0.0]
@@ -317,7 +317,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn, p)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
-	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); cmv.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)
+	tide.finish(); tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); cmv.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)
 	if tell.on:
 		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
 	GameTime.set_base(1.0)

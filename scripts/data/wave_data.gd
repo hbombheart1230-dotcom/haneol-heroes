@@ -22,6 +22,9 @@ extends Resource
 @export var elite_when_left: int = -1
 ## 비어 있지 않으면 정예 자리에 이 적들이 한꺼번에 나온다 (중간 우두머리 무리: 돌격·원거리·지원). 비면 무대의 정예 하나.
 @export var elite_group: Array[EnemyData] = []
+## 물결의 숨 (WaveTide, 12-25): 0보다 크면 졸병이 한 방향에서 이만큼까지 한꺼번에 밀려오고, 거의 쓸어버리면 다음 밀물이 온다
+## (수는 그대로, 값은 WaveSetData의 '물결의 숨'). 0 = 예전처럼 죽는 대로 한 마리씩 채움.
+@export var tide: int = 0
 ## 끄면 이 물결은 근접 잡몹 수 배율(WaveSetData.melee_count_mult)을 받지 않는다 (첫 물결을 가볍게 여는 무대).
 @export var swarm: bool = true
 ## 대형 묶음 (FormationData): formation_after[i]마리가 나온 뒤 formations[i]가 한꺼번에 선다 (없으면 0, 물결 처음).

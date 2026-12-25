@@ -87,22 +87,37 @@ static func tick_rise(e: Enemy, delta: float) -> bool:
 ## 화면 바로 밖 자리 (영웅에게서 아무 방향). 카메라가 없으면(시뮬) walk_in_dist. 전장 안으로 줄인다.
 ## 원거리(OffscreenCatchup.ranged_data)는 화면 가장자리 바로 밖 (ranged_walk_in_margin, 걸어 들어오는 시간 줄이기, 12-10).
 static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: WaveSetData, d: EnemyData = null) -> Vector2:
-	var half := sp.view_half()
 	var ang := sp.rng.randf_range(0.0, TAU)
-	var cam := sp.get_viewport().get_camera_2d() if sp.is_inside_tree() else null
-	var eye := CameraView.center(cam) if cam else center  # 카메라가 전장 끝에 걸리면 영웅과 화면 가운데가 다르다
 	for i in WALK_IN_TRIES:  # 벽 가까이면 전장 안으로 당겨져 화면 안에 떨어질 수 있다 → 다른 방향 (검토)
-		var v := Vector2.from_angle(ang + TAU * i / WALK_IN_TRIES)
-		var k := w.walk_in_dist
-		if half.x < INF:
-			var mg := OffscreenCatchup.walk_in_margin(d, w.walk_in_margin)
-			var pad := OffscreenCatchup.sprite_pad(d) if mg < w.walk_in_margin else Vector2.ZERO  # 가까이 낼 때만 그림 높이만큼 더 (발 기준이라 아래 가장자리에서 몸이 보이지 않게)
-			k = minf((half.x + mg + pad.x) / maxf(absf(v.x), 0.001), (half.y + mg + (pad.y if v.y > 0.0 else 0.0)) / maxf(absf(v.y), 0.001))
-		var p := SpawnPlace.safe_point(sp, eye + v * k, center, ws.spawn_min, ws.spawn_max)
-		var off := p - eye
-		if half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y:
+		var p := SpawnPlace.safe_point(sp, edge_point(sp, center, ang + TAU * i / WALK_IN_TRIES, w, d), center, ws.spawn_min, ws.spawn_max)
+		if outside(sp, center, p):
 			return p
 	return Vector2.INF  # 어디도 화면 밖이 아님: 부르는 쪽이 예고 뒤 등장으로
+
+
+## 화면 바로 밖, ang 방향의 자리 하나 (전장 안인지·막힌 자리인지는 부르는 쪽이 본다). 카메라가 없으면 walk_in_dist.
+static func edge_point(sp: EnemySpawner, center: Vector2, ang: float, w: WaveData, d: EnemyData = null) -> Vector2:
+	var half := sp.view_half()
+	var v := Vector2.from_angle(ang)
+	var k := w.walk_in_dist
+	if half.x < INF:
+		var mg := OffscreenCatchup.walk_in_margin(d, w.walk_in_margin)
+		var pad := OffscreenCatchup.sprite_pad(d) if mg < w.walk_in_margin else Vector2.ZERO  # 가까이 낼 때만 그림 높이만큼 더 (발 기준이라 아래 가장자리에서 몸이 보이지 않게)
+		k = minf((half.x + mg + pad.x) / maxf(absf(v.x), 0.001), (half.y + mg + (pad.y if v.y > 0.0 else 0.0)) / maxf(absf(v.y), 0.001))
+	return _eye(sp, center) + v * k
+
+
+## p가 화면 밖인지 (카메라가 없으면 늘 그렇다).
+static func outside(sp: EnemySpawner, center: Vector2, p: Vector2) -> bool:
+	var half := sp.view_half()
+	var off := p - _eye(sp, center)
+	return half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y
+
+
+## 화면 가운데: 카메라가 전장 끝에 걸리면 영웅과 다르다.
+static func _eye(sp: EnemySpawner, center: Vector2) -> Vector2:
+	var cam := sp.get_viewport().get_camera_2d() if sp.is_inside_tree() else null
+	return CameraView.center(cam) if cam else center
 
 
 ## rise_later의 기다림: time초 뒤 done 한 번 (그림 없음). 생성기 아래 노드라 생성기가 사라지면 함께 사라진다.

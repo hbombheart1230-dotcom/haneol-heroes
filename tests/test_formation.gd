@@ -78,6 +78,8 @@ func test_every_stage_queues_formations_1_2_0_3() -> void:
 					at.append(k)
 			per.append(at.size())
 			var after: PackedInt32Array = st.waves.waves[i].formation_after
+			if r.tide:  # 물결의 숨: 대형은 제 밀물 뒤로 묶인다 (자리는 test_wave_tide)
+				continue
 			for k in at.size():  # 앞 대형만큼 밀린다, 차례 끝을 넘는 자리는 맨 끝
 				assert_int(at[k]).override_failure_message("%s w%d" % [id, i + 1]).is_equal(mini(after[k], r._queue.size() - at.size()) + k)
 		# 1물결 대형은 근접을 다 잡았거나 하나 남았을 때 (차례 맨 끝, when_left 1): 처음 보는 사람이 대형만 상대한다

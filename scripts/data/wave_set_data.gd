@@ -38,6 +38,15 @@ extends Resource
 ## 물결을 깰 때마다 최대 체력의 이 비율만큼 회복 (테스터 의견 0.4.3, 난이도와 무관하게 같은 값): 0 = 꺼짐. 중간 우두머리 물결이면 elite_clear_heal이 더해진다.
 @export_range(0.0, 1.0, 0.01) var wave_clear_heal: float = 0.1
 
+@export_group("물결의 숨 (WaveData.tide가 0보다 큰 물결만)")
+## 남은 적이 이 수 이하면 다음 밀물이 걸어 들어오기 시작한다. 들어오는 동안이 숨 (비어 보이지 않게 몇은 남아 있다).
+@export var tide_next_left: int = 6
+## 정점: 밀물이 시작되고 이만큼(초) 지나고 남은 적이 tide_crest_left 이하면 그 밀물의 대형이 선다.
+@export var tide_crest_time: float = 3.0
+@export var tide_crest_left: int = 8
+## 한 밀물이 오는 부채의 크기(도).
+@export var tide_fan: float = 90.0
+
 @export_group("솟아오르기 그림")
 ## 첫 무리 솟는 자리 먹 번짐 밑에 까는 밝은 테 색 (SpawnEntry.RiseBloom). 알파 0 = 없음 (먹이 바닥에 잘 보이는 전장).
 ## 경복궁처럼 바닥이 어두운 갈색이면 검은 먹이 묻힌다 (시험판 13 사용자 "경복궁에서 솟아오르는 게 안 보였다").

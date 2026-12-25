@@ -15,6 +15,8 @@ var _queue: Array = []
 ## 똑똑함 단계 (EnemySpawner.difficulty_level = SmartsLadder): WaveData.smarts_formations를 켠다.
 var smarts: int = 0
 var _budget: int = 0
+## 물결의 숨 (WaveData.tide): 밀물로 나눠 내는 물결만, 없으면 null.
+var tide: WaveTide
 var _timer: float = 0.0
 var _stagger: float = 0.0
 
@@ -44,6 +46,8 @@ func is_last() -> bool:
 ## alive = 살아 있는 적 + 예고 중인 자리. hold = 강화 고르는 중.
 func tick(delta: float, alive: int, hold: bool) -> Event:
 	_stagger = maxf(_stagger - delta, 0.0)
+	if tide:
+		tide.tick(delta)
 	match phase:
 		Phase.GAP:
 			if not hold:
@@ -77,15 +81,19 @@ func next_spawn(alive: int, cap: int) -> Array:
 	var w: WaveData = data.waves[index]
 	if _queue[0] == null and w.elite_when_left >= 0 and alive > w.elite_when_left:
 		return []  # 중간 보스는 잡몹이 줄어든 뒤
+	if tide and not tide.may(_queue[0], alive):
+		return []  # 물결의 숨: 다음 밀물·정점의 대형은 때가 되면
 	if _queue[0] is FormationData:
 		var f := _queue[0] as FormationData
 		if f.when_left >= 0 and alive > f.when_left:
 			return []  # 이 대형은 물결 잡몹이 줄어든 뒤 (1물결 첫 대형)
 		if alive + mini(f.count, wave_cap(cap)) > wave_cap(cap):
 			return []  # 대형은 한꺼번에 count명: 동시 상한 안에 다 들어갈 자리가 날 때까지 기다린다
-	elif alive > 0 and alive + 1 + _reserve_ahead(wave_cap(cap)) > wave_cap(cap):
+	elif tide == null and alive > 0 and alive + 1 + _reserve_ahead(wave_cap(cap)) > wave_cap(cap):
 		return []  # 곧 나올 대형 몫을 남겨 둔다 (차례가 오면 기다림 없이 바로 서게)
-	if not data.refill_each:
+	if tide:
+		tide.take(_queue[0])
+	elif not data.refill_each:
 		if _budget <= 0:
 			return []
 		_budget -= 1
@@ -102,6 +110,8 @@ var spawned_in_wave: int = 0
 func in_first_group() -> bool:
 	if index < 0 or index >= data.waves.size():
 		return true
+	if tide:
+		return tide.index <= 0  # 첫 밀물
 	return spawned_in_wave <= maxi(data.waves[index].first_count, 1)
 
 
@@ -132,6 +142,7 @@ func wave_cap(cap: int) -> int:
 ## 대장 바로 (시험판, BossRush): 물결을 건너 우두머리 기다림으로.
 func jump_to_boss() -> void:
 	_queue = []
+	tide = null
 	_budget = 0
 	index = data.waves.size() - 1
 	phase = Phase.BOSS_WAIT
@@ -157,6 +168,12 @@ func _start(i: int) -> void:
 		_queue.insert(clampi(int(forms[k][1]), 0, _queue.size()), forms[k][0])
 	if w.elite_last:
 		_queue.append(null)
+	tide = null
+	if w.tide > 0:
+		var laid := WaveTide.arrange(_queue, w.tide)
+		if not (laid[1] as PackedInt32Array).is_empty():  # 졸병이 없는 물결(적장 사냥)은 그대로
+			_queue = laid[0]
+			tide = WaveTide.new(data, laid[1])
 	_budget = mini(maxi(w.lead_count if w.lead_count > 0 else w.first_count, 1), _queue.size())
 
 
