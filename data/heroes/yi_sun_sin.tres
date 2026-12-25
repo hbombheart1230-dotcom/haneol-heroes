@@ -59,6 +59,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/kalbaram.tres" id="jr_kalbaram"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="brush_stroke"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="storm_crescent"]
 
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
@@ -118,7 +119,8 @@ grand = true
 shake_once = 0.66
 shake_on_contact = true
 storm_look_k = 1.9
-storm_trail_px = 170.0
+storm_trail_px = 0.0
+storm_art = ExtResource("storm_crescent")
 id = &"haeryong"
 display_name = "해룡참"
 element = &"water"

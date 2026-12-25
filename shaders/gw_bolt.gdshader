@@ -107,6 +107,9 @@ void fragment() {
 	float lit = light_at(k, t);
 	float head = clamp(age / fall, 0.0, 1.0);
 	float show = sm(head + 0.004, head - 0.004, s);
+	if (k > 0.5 && k < 1.5) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
+		show *= 1.0 - (1.0 - step(1.0, head)) * sm(head - abs(u) * 0.16 - 0.01, head - abs(u) * 0.16 + 0.01, s);
+	}
 	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
 	if (k > 1.5 && k < 2.5) {  // 땅을 기는 전기: 짧은 토막이 밖으로 달려가며 지직인다
 		float run = age * 1.9 - fract(inst.w * 5.3) * 0.35;
