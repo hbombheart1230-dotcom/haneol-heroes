@@ -77,7 +77,7 @@ func test_short_drag_before_first_stage_keeps_charge() -> void:
 	for i in 6:
 		p += Vector2(0, 12)  # 72px
 		r.frame(p)
-	assert_int(_stage()).is_equal(0)
+	assert_float(r.caster.input.charged_time(r.t)).is_less(SkillGesture.drag_cancel_time(r.caster))
 	assert_bool(r.caster.is_gesture_charging()).is_true()
 	assert_int(r.caster.scatter.count).is_equal(0)
 
