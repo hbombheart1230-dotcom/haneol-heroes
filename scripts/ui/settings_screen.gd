@@ -15,12 +15,12 @@ const ALL_ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"
 static var ROWS: Array[StringName] = rows_for(OS.is_debug_build())
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
 	&"skill_button": "기술 단추", &"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
-const ROW_STEP := 68.0  # 줄 14개가 720×1280 안에 (72면 넘침)
+const ROW_STEP := 68.0  # 한 줄짜리 줄의 가장 큰 높이 (낮은 화면은 row_step이 줄인다)
 const SIDE_W := 126.0  # "만든 이들" 양옆 작은 단추 (기록 보내기·시험) 폭
 const CREDITS_MIN_W := 180.0  # "만든 이들" 글자가 들어가는 가장 좁은 폭
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자.
 const CYCLES := {&"language": ["한국어", "English"]}
-## 둔감·보통·민감 세 단계를 도는 줄 (글·값은 InputSensitivity, 사용자 12-16).
+## 나란한 다섯 단추 줄 (SettingsSense, 값은 InputSensitivity, 사용자 12-25). 다른 줄보다 높다.
 const SENSE_ROWS: Array[StringName] = [&"dash_sense", &"charge_start"]
 const SLIDERS: Array[StringName] = [&"sfx", &"music"]
 ## 나가기 방식별 [단추 글, 확인 물음 두 줄].
@@ -117,24 +117,46 @@ func _vp() -> Vector2:
 func panel_rect() -> Rect2:
 	var vp := _vp()
 	var w := minf(vp.x - 48.0, 620.0)
-	var h := 150.0 + ROWS.size() * ROW_STEP + 146.0
+	var h := 150.0 + row_y(ROWS.size()) + 146.0
 	return Rect2((vp.x - w) * 0.5, (vp.y - h) * 0.5, w, h)
+
+
+## 한 줄짜리 줄의 높이: 감도 두 줄이 커진 만큼 화면이 낮으면 줄여 720×1280에 다 들어가게.
+func row_step() -> float:
+	var room := _vp().y - 24.0 - 150.0 - 146.0 - SENSE_ROWS.size() * SettingsSense.ROW_H
+	return clampf(floorf(room / (ROWS.size() - SENSE_ROWS.size())), 52.0, ROW_STEP)
+
+
+## i번째 줄이 첫 줄에서 내려온 거리.
+func row_y(i: int) -> float:
+	var step := row_step()
+	var y := 0.0
+	for k in i:
+		y += SettingsSense.ROW_H if SENSE_ROWS.has(ROWS[k]) else step
+	return y
 
 
 func row_rect(i: int) -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + i * ROW_STEP, p.size.x - 64.0, ROW_STEP - 6.0)
+	var h := SettingsSense.ROW_H if SENSE_ROWS.has(ROWS[i]) else row_step()
+	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + row_y(i), p.size.x - 64.0, h - 6.0)
+
+
+## 감도 줄의 k번째 (0~4 = 저장 값) 단추.
+func sense_rect(row: StringName, k: int) -> Rect2:
+	return SettingsSense.slot(row_rect(ROWS.find(row)), k)
 
 
 ## 밀대가 놓인 줄 영역 (줄 오른쪽 60%).
 func slider_rect(i: int) -> Rect2:
 	var r := row_rect(i)
-	return Rect2(r.position.x + r.size.x * 0.36, r.position.y + 24.0, r.size.x * 0.6, 28.0)
+	return Rect2(r.position.x + r.size.x * 0.36, r.get_center().y - 7.0, r.size.x * 0.6, 28.0)
 
 
 func toggle_rect(i: int) -> Rect2:
 	var r := row_rect(i)
-	return Rect2(r.end.x - 170.0, r.position.y + 5.0, 170.0, 58.0)
+	var h := minf(58.0, r.size.y)
+	return Rect2(r.end.x - 170.0, r.get_center().y - h * 0.5, 170.0, h)
 
 
 func close_rect() -> Rect2:
@@ -229,8 +251,8 @@ func set_value(row: StringName, v: Variant) -> void:
 			Haptics.pulse(60, 0.7)  # 켜면 바로 한 번 떨려서 알려 준다
 		&"story": GameSettings.story_enabled = bool(v)
 		&"skill_button": GameSettings.skill_button_enabled = bool(v)
-		&"dash_sense": GameSettings.dash_sense = posmod(int(v), InputSensitivity.steps())  # 다음 누름부터 (TouchController)
-		&"charge_start": GameSettings.charge_start = posmod(int(v), InputSensitivity.steps())  # 다음 누름부터 (SkillGesture)
+		&"dash_sense": GameSettings.dash_sense = clampi(int(v), 0, InputSensitivity.steps() - 1)  # 다음 누름부터 (TouchController)
+		&"charge_start": GameSettings.charge_start = clampi(int(v), 0, InputSensitivity.steps() - 1)  # 다음 누름부터 (SkillGesture)
 		&"enemy_hp": GameSettings.enemy_hp_bars = bool(v)
 		&"combo_text": GameSettings.combo_text = bool(v)
 		&"stats": GameSettings.show_stats = bool(v)
@@ -248,13 +270,13 @@ func set_value(row: StringName, v: Variant) -> void:
 	queue_redraw()
 
 
-## 켬/끔 대신 여러 값을 도는 줄 (언어, 둔감·보통·민감).
+## 켬/끔 대신 여러 값을 도는 줄 (언어).
 func is_cycle(row: StringName) -> bool:
-	return CYCLES.has(row) or SENSE_ROWS.has(row)
+	return CYCLES.has(row)
 
 
 func cycle_word(row: StringName) -> String:
-	return InputSensitivity.label(int(value_of(row))) if SENSE_ROWS.has(row) else CYCLES[row][int(value_of(row))]
+	return CYCLES[row][int(value_of(row))]
 
 
 ## 누름 처리 (테스트에서 직접 부른다).
@@ -268,9 +290,13 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		if _confirming:
 			return
 		for i in ROWS.size():
-			if SLIDERS.has(ROWS[i]) and slider_rect(i).grow_individual(20, 30, 20, 30).has_point(pos):
+			# 누르는 자리: 옆은 손잡이만큼 넓게, 위아래는 제 줄까지만 (낮은 화면은 줄이 좁아 옆 줄 단추를 덮었다)
+			var r := row_rect(i).grow_individual(0, 3, 0, 3)
+			var s := slider_rect(i)
+			if SLIDERS.has(ROWS[i]) and Rect2(s.position.x - 20.0, r.position.y, s.size.x + 40.0, r.size.y).has_point(pos):
 				_drag_row = ROWS[i]
 				_slide(i, pos)
+				break
 		return
 	if index != _press_index:
 		return
@@ -315,7 +341,11 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		close()
 		return
 	for i in ROWS.size():
-		if not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
+		if SENSE_ROWS.has(ROWS[i]):
+			var k := SettingsSense.hit(row_rect(i), pos)  # 한 번 누르면 바로 그 단계 (단추 밖은 아무 일 없음)
+			if k >= 0:
+				set_value(ROWS[i], k)
+		elif not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
 			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if is_cycle(ROWS[i]) else not bool(value_of(ROWS[i])))
 
 
@@ -325,7 +355,14 @@ func _on_button(pos: Vector2) -> bool:
 		return true
 	if not panel_rect().has_point(pos):
 		return true
-	return range(ROWS.size()).any(func(i: int) -> bool: return not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos))
+	return range(ROWS.size()).any(_row_takes.bind(pos))
+
+
+## i번째 줄의 그 자리가 눌리는 자리인가.
+func _row_takes(i: int, pos: Vector2) -> bool:
+	if SENSE_ROWS.has(ROWS[i]):
+		return SettingsSense.hit(row_rect(i), pos) >= 0
+	return not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos)
 
 
 func handle_drag(index: int, pos: Vector2) -> void:
