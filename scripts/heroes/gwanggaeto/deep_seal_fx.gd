@@ -13,7 +13,8 @@ const DENT := 9.0     ## 찍힌 순간의 깊이 (px)
 const PIT := 36.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
-const KNEE := 0.2     ## 몸이 박히는 몫 (키의)
+const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
+const KNELT := 0.35   ## 무력화로 이미 무릎 꿇은 대장은 이만큼만 (가슴까지 묻히던 것)
 const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
 ## 발목을 문 돌 [옆 자리, 크기, 뒤집기, 늦게] (RisingRockFx.mesh, 높이의 몫).
 const RUBBLE := [[-1.5, 0.8, 1.0, 0.0], [1.55, 0.9, -1.0, 0.1], [-0.75, 0.55, -1.0, 0.3], [0.8, 0.5, 1.0, 0.25], [0.05, 0.42, 1.0, 0.4]]
@@ -54,7 +55,7 @@ static func depth(e: Enemy) -> float:
 	var n := MetaRef.live(e, META) as DeepSealFx
 	if n == null or EnemySprite3D.rig_of(e) == null:
 		return 0.0
-	n._given = PilsalIceSink._tall(e) * KNEE * n.held()
+	n._given = PilsalIceSink._tall(e) * KNEE * (KNELT if BossBreak.broken(e) else 1.0) * n.held()
 	return n._given
 
 
@@ -111,13 +112,14 @@ func sink(time: float) -> void:
 	_rock_mat.shader = RisingRockFx.SHADER
 	_rock_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	_rock_mat.set_shader_parameter("seed", VfxRng.f())
-	var h := clampf(foe.body_radius * EnemySprite.look(foe) * 0.8, 20.0, 44.0)
+	var h := clampf(foe.body_radius * EnemySprite.look(foe) * 1.1, 30.0, 58.0)
 	_rock_mat.set_shader_parameter("tall", h)
+	_rock_mat.set_shader_parameter("foot", 7.0)
 	_rocks = MeshInstance2D.new()
 	_rocks.mesh = RisingRockFx.mesh(h, RUBBLE)
 	_rocks.texture = RisingRockFx.ROCK
 	_rocks.material = _rock_mat
-	_rocks.position = Vector2(0, 11)
+	_rocks.position = Vector2(0, 14)
 	_rocks.z_as_relative = false
 	_rocks.z_index = PilsalPayoff.layer_of(foe) + 1  # 발목 높이만
 	add_child(_rocks)

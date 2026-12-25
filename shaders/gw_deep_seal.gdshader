@@ -11,8 +11,8 @@ uniform float fade = 0.0;    // 걷힌 몫
 uniform float seed = 0.0;
 uniform vec4 crop = vec4(0.158, 0.135, 0.7, 0.685);  // 그림에서 옥새 네모만 (둘레 번개 금은 뺀다)
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
-uniform vec4 soil : source_color = vec4(0.27, 0.17, 0.1, 1.0);
-uniform vec4 sand : source_color = vec4(0.66, 0.5, 0.32, 1.0);
+uniform vec4 soil : source_color = vec4(0.36, 0.21, 0.1, 1.0);
+uniform vec4 sand : source_color = vec4(0.72, 0.52, 0.28, 1.0);
 
 varying vec2 px;
 
@@ -27,8 +27,8 @@ vec4 over(vec4 top, vec4 under) {
 void fragment() {
 	vec2 p = px / mix(1.35, 1.0, press);
 	float n = texture(noise_tex, p / 74.0 + seed).r - 0.5;
-	float m = texture(noise_tex, p.yx / 23.0 - seed).r - 0.5;
-	float jag = n * 16.0 + m * 7.0;
+	float m = texture(noise_tex, p.yx / 52.0 - seed).r - 0.5;
+	float jag = n * 22.0 + m * 12.0;
 	vec2 away = abs(p) - half_px;
 	float d = max(away.x, away.y) + jag * min(depth / 14.0, 1.0);  // 꺼질수록 가장자리가 뜯긴다
 	vec4 o = vec4(0.0);
@@ -44,7 +44,7 @@ void fragment() {
 			o = vec4(c, 1.0);
 		} else if (p.y < top) {  // 드러난 흙벽: 위에서 아래로 쓸린 붓결, 아래로 갈수록 어둡다
 			float k = clamp((p.y + half_px.y) / max(depth, 1.0), 0.0, 1.0);
-			float dry = texture(noise_tex, vec2(p.x / 15.0, p.y / 100.0) + seed).r;
+			float dry = texture(noise_tex, vec2(p.x / 38.0, p.y / 170.0) + seed).r;
 			vec3 c = mix(soil.rgb, sand.rgb, smoothstep(0.5, 0.62, dry) * 0.75 * (1.0 - k));
 			c = mix(c, pit.rgb, smoothstep(0.25, 1.0, k + (dry - 0.5) * 0.5));
 			o = vec4(c, 1.0);
