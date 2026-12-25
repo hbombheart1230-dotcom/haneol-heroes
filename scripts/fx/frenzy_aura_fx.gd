@@ -35,6 +35,7 @@ const SWITCH := "hh/fx/frenzy_aura"
 var enemy: Enemy
 var data: FrenzyAuraData
 var _el: FrenzyElementData  # 몸빛 (FrenzyBodyLight)
+var _hush := 1.0  # 몸빛 몫 (필살 금빛 동안 낮춤)
 var shell := 0.0
 var burst := 0.0
 var _clock := 0.0
@@ -220,7 +221,9 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("level", level)
 		m.set_shader_parameter("shell", shell)
 		m.set_shader_parameter("burst", burst)
-	FrenzyBodyLight.step(enemy, _el, level, _clock)
+	if _el:
+		_hush = move_toward(_hush, _el.body_quiet if PilsalBodyGold.on(enemy) else 1.0, delta * 5.0)
+	FrenzyBodyLight.step(enemy, _el, level * _hush, _clock)
 	visible = enemy.sprite.visible
 	_front.visible = visible
 
