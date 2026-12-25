@@ -52,6 +52,14 @@ func test_closes_the_top_window_first() -> void:
 	BackKey.press(m)
 	assert_bool(sel.expedition).is_false()
 	assert_bool(sel.visible).is_true()
+	sel.press(StageSelectTabs.WHAT_SIDE)
+	sel._ask_to_buy("적장 사냥은 전체판에서 열립니다")
+	BackKey.press(m)  # 무한 갈래: 구매 창 먼저, 그다음 전장 갈래로
+	assert_bool(sel.purchase_panel.visible).is_false()
+	assert_bool(StageSelectTabs.side_on(sel)).is_true()
+	BackKey.press(m)
+	assert_bool(StageSelectTabs.side_on(sel)).is_false()
+	assert_bool(m.settings.is_open()).is_false()
 	BackKey.press(m)  # 닫을 것이 없다: 설정
 	assert_bool(m.settings.is_open()).is_true()
 	BackKey.press(m)

@@ -45,6 +45,7 @@ func end() -> void:
 	FullUnlock.rules_override = null
 	SideMode.stop()
 	SideMode.ask_buy = &""
+	StageSelectTabs.choose(false)
 	FoeHunt.stop()
 	GameTime.reset()
 
@@ -66,6 +67,7 @@ static func fresh_memory() -> void:
 	GameSettings.language = "ko"
 	GameSettings.tutorial_enabled = true
 	GameSettings.story_enabled = true
+	StageSelectTabs.choose(false)  # 껐다 켜면 전장 갈래
 	SideMode.stop()
 	SideMode.ask_buy = &""
 

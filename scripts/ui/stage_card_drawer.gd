@@ -10,23 +10,35 @@ extends RefCounted
 const INK_RED := Color(0.66, 0.12, 0.1)
 
 
+## 순수: 패 안에서 글·도장·단추가 쓰는 자리 — 폭은 그대로, 높이는 CARD_H, 세로 가운데. 두 번 불러도 같다.
+static func core(card: Rect2) -> Rect2:
+	var h := minf(card.size.y, StageSelect.CARD_H)
+	return Rect2(card.position.x, roundf(card.get_center().y - h * 0.5), card.size.x, h)
+
+
+## 순수: 크기 ts의 그림에서 칸 box를 꽉 채우게 잘라 쓸 자리 (비율 그대로, focus = 가운데로 둘 곳 0~1).
+static func cover(ts: Vector2, box: Vector2, focus: Vector2 = Vector2(0.5, 0.5)) -> Rect2:
+	var s := box * minf(ts.x / maxf(box.x, 1.0), ts.y / maxf(box.y, 1.0))
+	return Rect2((ts * focus - s * 0.5).clamp(Vector2.ZERO, ts - s), s)
+
+
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
 		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
 		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0, closed_note: String = "", shut: bool = false) -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
+	var card := r
+	r = core(card)  # 커진 패에서도 글·도장·점은 예전 높이의 줄 사이를 지키고 가운데에 (그림과 테두리만 커진다)
 	if glow >= 0.0:
 		for k in 3:
-			c.draw_rect(r.grow(4.0 + k * 4.0), Color(UiStyle.GOLD, (0.35 - k * 0.1) * (0.4 + 0.6 * glow)), false, 4.0)
-	UiStyle.press_panel(c, r, pressed and lit, UiStyle.GOLD if lit else UiStyle.GOLD_DIM)
-	var art := Rect2(r.position + Vector2(14, 14), Vector2(r.size.y - 28, r.size.y - 28))
+			c.draw_rect(card.grow(4.0 + k * 4.0), Color(UiStyle.GOLD, (0.35 - k * 0.1) * (0.4 + 0.6 * glow)), false, 4.0)
+	UiStyle.press_panel(c, card, pressed and lit, UiStyle.GOLD if lit else UiStyle.GOLD_DIM)
+	var art := Rect2(card.position + Vector2(14, 14), Vector2(r.size.y - 28, card.size.y - 28))
 	if st and st.card_art:
 		var tex := st.card_art
 		var ts := tex.get_size()
-		var side := minf(ts.x, ts.y)
-		var src := Rect2((ts.x - side) * 0.5, (ts.y - side) * 0.5, side, side)
-		c.draw_texture_rect_region(tex, art, src, Color(1, 1, 1) if lit else Color(0.32, 0.3, 0.3))
+		c.draw_texture_rect_region(tex, art, cover(ts, art.size), Color(1, 1, 1) if lit else Color(0.32, 0.3, 0.3))
 	else:  # 아직 그림 없는 전장: 먹 동그라미
 		c.draw_rect(art, Color(0.12, 0.1, 0.09))
 		c.draw_arc(art.get_center(), art.size.x * 0.32, 0.0, TAU, 40, Color(Ink.PAPER, 0.18), 10.0)

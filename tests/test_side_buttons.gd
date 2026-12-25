@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 곁 모드 화면 (12-23): 전장 고르기의 단추 한 줄 (준비된 모드 이름이 다 읽힘 · 이름 아래 기록이나 짧은 설명 한 줄 · 누르면 바로 시작, 12-24),
+## 곁 모드 화면 (12-23): 전장 고르기 무한 갈래의 큰 그림 패 (준비된 모드 이름이 다 읽힘 · 설명과 으뜸 기록 한 줄 · 누르면 바로 시작, 12-25),
 ## 결과 화면 줄 (버틴 시간·처치·바퀴, 새 기록, 잠긴 칸이면 "전체판 열기"). 고르는 창은 없다 (사용자 "굳이 선택을 두 번…").
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
@@ -18,6 +18,7 @@ func before_test() -> void:
 	RunRecords.recording = true
 	SideMode.active = &""
 	SideMode.ask_buy = &""
+	StageSelectTabs.choose(true)  # 무한 갈래
 	_picked = []
 
 
@@ -35,6 +36,7 @@ func after_test() -> void:
 	SideMode.data(SideMode.HUNT).ready = true  # 파일 값 그대로 (다음 묶음에 꺼진 채 남지 않게)
 	SideMode.active = &""
 	SideMode.ask_buy = &""
+	StageSelectTabs.choose(false)
 
 
 func _select() -> StageSelect:
@@ -51,42 +53,46 @@ func _tap(sel: StageSelect, pos: Vector2) -> void:
 	sel.handle_touch(0, pos, false)
 
 
-## 단추: 준비된 모드마다 큰 단추 하나 (하나면 줄 전체, 둘이면 나란히 · 겹치지 않음 · 높이 96 · 글씨가 다 들어감, 사용자 12-24).
-func test_one_big_button_for_every_ready_mode() -> void:
+## 준비된 모드마다 큰 그림 패 하나 (하나면 자리 전체, 둘이면 위아래, 넓은 화면은 나란히 · 겹치지 않음 · 글이 다 들어감).
+func test_one_big_card_for_every_ready_mode() -> void:
 	var was: bool = SideMode.data(SideMode.HUNT).ready
 	SideMode.data(SideMode.HUNT).ready = false
-	var row := StageSelectSide.rect(VIEW)
-	assert_bool(StageSelectSide.rect_of(VIEW, 0).is_equal_approx(row)).is_true()
+	assert_bool(StageSelectSide.rect_of(VIEW, 0).is_equal_approx(StageSelectSide.rect(VIEW))).is_true()
 	SideMode.data(SideMode.HUNT).ready = true
+	for vp: Vector2 in [VIEW, Vector2(720, 1600), Vector2(720, 1680), Vector2(1153, 1280)]:
+		var row := StageSelectSide.rect(vp)
+		var a := StageSelectSide.rect_of(vp, 0)
+		var b := StageSelectSide.rect_of(vp, 1)
+		assert_bool(a.intersects(b)).is_false()
+		assert_bool(row.encloses(a) and row.encloses(b)).is_true()
+		assert_vector(a.size).is_equal_approx(b.size, Vector2(0.5, 0.5))
+		assert_bool(is_equal_approx(a.position.y, b.position.y)).is_equal(vp.x > vp.y * 0.8)
+		assert_float(minf(a.size.x, a.size.y)).is_greater_equal(360.0)  # 큰 그림 패
+		for r: Rect2 in [a, b]:
+			var btn := StageSelectSide.button_rect(r)
+			var at := StageSelectSide.text_at(r)
+			assert_bool(r.encloses(btn)).is_true()
+			assert_bool(Rect2(at[0], at[2] - 60.0, at[1], at[4] - at[2] + 66.0).intersects(btn)).override_failure_message(str(vp)).is_false()
+	for d in SideMode.shown():
+		assert_bool(ResourceLoader.exists(d.art_path)).override_failure_message(d.art_path).is_true()
 	var a := StageSelectSide.rect_of(VIEW, 0)
 	var b := StageSelectSide.rect_of(VIEW, 1)
-	assert_bool(a.intersects(b)).is_false()
-	assert_bool(row.encloses(a) and row.encloses(b)).is_true()
-	assert_float(a.size.y).is_greater_equal(96.0)
-	assert_float(a.size.x).is_equal_approx(b.size.x, 0.5)
-	for en: bool in [false, true]:
-		Loc.english = en
-		for d in SideMode.shown():
-			var px := UiStyle.fit_px(UiStyle.TITLE_FONT, Loc.t(d.title), StageSelectSide.PX, a.size.x - 28.0, 20)
-			assert_int(px).is_greater_equal(34)
-			assert_float(UiStyle.TITLE_FONT.get_string_size(Loc.t(d.title), HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.85)).x).is_less_equal(a.size.x - 28.0)
-	Loc.english = false
 	assert_bool(StageSelectSide.hit(VIEW, b.get_center())).is_true()  # 짚은 단추를 기억: 그 모드가 시작한다
 	assert_int(StageSelectSide.last).is_equal(1)
 	assert_bool(StageSelectSide.hit(VIEW, a.get_center())).is_true()
 	assert_int(StageSelectSide.last).is_equal(0)
-	assert_bool(StageSelectSide.hit(VIEW, Vector2(a.end.x + StageSelectSide.GAP * 0.5, a.get_center().y))).is_false()  # 틈
+	assert_bool(StageSelectSide.hit(VIEW, Vector2(a.get_center().x, a.end.y + StageSelect.GAP * 0.5))).is_false()  # 틈
 	SideMode.data(SideMode.HUNT).ready = was
 
 
-## 이름 아래 작은 한 줄: 기록이 없으면 짧은 설명, 있으면 으뜸 기록, 맛보기만 열렸으면 몇 칸까지, 통째로 잠겼으면 왜.
-## 긴 기록·영어도 세 화면 (보통·폴드 바깥·안쪽)의 단추 안에 들어간다.
+## 설명 아래 한 줄: 기록이 없으면 "아직 기록 없음", 있으면 으뜸 기록, 맛보기만 열렸으면 몇 칸까지, 통째로 잠겼으면 왜.
+## 긴 기록·영어도 세 화면 (보통·폴드 바깥·안쪽)의 패 안에 들어간다.
 func test_small_line_under_the_name() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
 	var e := SideMode.data(SideMode.ENDLESS)
 	var h := SideMode.data(SideMode.HUNT)
-	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("온 전장의 적이 뒤섞여 몰려온다")
-	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("중장과 대장만, 갈수록 여럿이")
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("아직 기록 없음")
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("아직 기록 없음")
 	var rules := FullUnlockRules.new()
 	rules.enabled = true
 	FullUnlock.rules_override = rules
@@ -103,34 +109,20 @@ func test_small_line_under_the_name() -> void:
 	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("최고 적장 9 · 8:32")
 	for vp: Vector2 in [VIEW, Vector2(720, 1680), Vector2(1152, 1280)]:
 		var r := StageSelectSide.rect_of(vp, 0)
+		var room := StageSelectSide.text_at(r)[1]
 		assert_bool(Rect2(Vector2.ZERO, vp).encloses(r)).is_true()
 		for en: bool in [false, true]:
 			Loc.english = en
 			for d: SideModeData in [e, h]:
 				for s: String in [StageSelectSide.sub_line(d, YI), Loc.t(d.blurb), Loc.t("앞 %d칸까지 열림") % 3, Loc.t(FullUnlock.LOCK_LABEL)]:
-					var px := StageSelectSide.sub_px(s, r.size.x - 28.0)
+					var px := StageSelectSide.sub_px(s, room)
 					assert_int(px).override_failure_message(s).is_greater_equal(StageSelectSide.SUB_MIN)
-					assert_float(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).override_failure_message(s).is_less_equal(r.size.x - 27.0)
+					assert_float(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).override_failure_message(s).is_less_equal(room + 1.0)
 		Loc.english = false
 
 
-## 단추 줄은 전장 패와 아래 줄 사이에 있고 서로 겹치지 않는다. 패는 그만큼 위로, 위쪽 이름·성장 줄을 덮지 않는다.
-func test_button_row_sits_between_cards_and_bottom_row() -> void:
-	var sel := _select()
-	var r := StageSelectSide.rect(VIEW)
-	var last := sel.card_rect(sel.slot_count() - 1)
-	assert_float(last.end.y).is_less_equal(r.position.y)
-	assert_float(r.end.y).is_less_equal(sel.change_rect().position.y)
-	assert_float(r.size.y).is_greater_equal(96.0)  # 큰 단추 (사용자 12-24)
-	assert_float(sel.card_rect(0).position.y - 62.0 - 60.0).is_greater_equal(178.0)  # 제목 글자 위 끝이 성장 줄 아래
-	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_equal(StageSelectSide.WHAT)
-	sel.set_expedition(true)  # 원정 보기: 다른 영웅의 전장 목록이라 단추 없음
-	assert_bool(StageSelectSide.shown(sel)).is_false()
-	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_not_equal(StageSelectSide.WHAT)
-
-
-## 단추를 누르면 고르는 창 없이 그 모드가 지금 영웅으로 바로 시작한다 (사용자 12-24).
-func test_button_starts_the_mode_at_once() -> void:
+## 패를 한 번 누르면 고르는 창 없이 그 모드가 지금 영웅으로 바로 시작한다 (사용자 12-24).
+func test_card_starts_the_mode_at_once() -> void:
 	SideMode.data(SideMode.HUNT).ready = false
 	var sel := _select()
 	_tap(sel, StageSelectSide.rect(VIEW).get_center())
@@ -141,8 +133,8 @@ func test_button_starts_the_mode_at_once() -> void:
 	assert_bool(ClassDB.class_exists(&"ModePanel") or ResourceLoader.exists("res://scripts/ui/mode_panel.gd")).is_false()
 
 
-## 둘 다 보일 때: 누른 쪽 모드가 시작한다 (왼쪽 = 끝없는 싸움).
-func test_each_button_starts_its_own_mode() -> void:
+## 둘 다 보일 때: 누른 쪽 모드가 시작한다 (위 = 끝없는 싸움).
+func test_each_card_starts_its_own_mode() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
 	var sel := _select()
 	_tap(sel, StageSelectSide.rect_of(VIEW, 0).get_center())
