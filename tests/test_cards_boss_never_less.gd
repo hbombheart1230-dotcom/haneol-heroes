@@ -10,11 +10,14 @@ const SECS := {&"tap": 3.0, &"dash": 3.6, &"charge": 3.0, &"counter": 3.0}
 const FAST := 12
 
 var _now := 100.0
+var _fling := 0.0
 
 
 func before_test() -> void:
 	super()
 	EnemyAttack.clock = func() -> float: return _now
+	_fling = EnemyFlingData.get_default().chance
+	EnemyFlingData.get_default().chance = 0.0  # 졸병이 우연히 날아가 대장을 치는 몫 (다섯에 한 번)은 패의 몫이 아니다
 	SkillGrowthData.mode = 1
 	SkillGrowthData.top_open = true
 	Engine.physics_ticks_per_second = 60 * FAST
@@ -23,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	EnemyFlingData.get_default().chance = _fling
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
 	Engine.max_physics_steps_per_frame = ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8)
