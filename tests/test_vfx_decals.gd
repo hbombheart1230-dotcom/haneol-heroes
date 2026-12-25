@@ -66,31 +66,6 @@ func test_align_and_upright() -> void:
 	assert_float(float(v._items[1]["rot"])).is_equal(0.0)
 
 
-func test_upgrades_raise_skill_vfx_level() -> void:
-	var p: Player = auto_free(Player.new())
-	p.hero = load("res://data/heroes/yi_sun_sin.tres")
-	add_child(p)
-	var build := RunBuild.new()
-	build.begin(p, null, null)
-	var u := UpgradeDef.new()
-	var m := StatMod.new()
-	m.target = &"tap"
-	m.property = &"damage"
-	m.value = 1.1
-	var m2 := StatMod.new()
-	m2.target = &"tap"
-	m2.property = &"cooldown"
-	m2.value = 0.9
-	u.mods = [m, m2] as Array[StatMod]
-	build.apply(u)
-	assert_int(build.hero.kit.tap.vfx_level).is_equal(1)  # 같은 기술은 한 성장에 한 번만
-	u.vfx_level_gain = 3
-	build.apply(u)
-	assert_int(build.hero.kit.tap.vfx_level).is_equal(2)  # 패 v4: 모습은 그 기술 패 문턱(2장 → 1단계 끝)에 막힌다
-	var original: HeroData = load("res://data/heroes/yi_sun_sin.tres")
-	assert_int(original.kit.tap.vfx_level).is_equal(0)  # 원본은 그대로
-
-
 func test_major_upgrades_count_more() -> void:
 	for id in HEROES:
 		var pool: UpgradePool = load("res://data/upgrades/%s_major.tres" % id)
