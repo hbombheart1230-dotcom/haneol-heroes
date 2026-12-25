@@ -40,10 +40,15 @@ func test_dust_is_one_layer_and_clears() -> void:
 
 
 ## 소다의 먼지는 맞는 원 끝에서 멈춘다 (메인 12-25: 넓은 먼지 속에 서 있어도 안 맞으면 위험한 데를 거꾸로 알려 준다).
+## 예외 하나 — 낙하(soda_land): 거인의 몸이 맞는 원을 거의 다 덮어 원 안의 먼지는 안 보인다. 그래서 옅은 먼지만 200px까지, 반 초 (메인 결정 12-25).
 ## 뭉치 가운데가 reach까지 가고, 가장 부푼 뭉치에서 눈에 보이는 것은 반의 7할쯤 (영상에서 잼).
 func test_giant_dust_stops_at_the_hit_edge() -> void:
-	for id: String in ["soda_land", "soda_stomp"]:
-		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
-		assert_float(d.reach).override_failure_message(id).is_between(0.9, 1.05)
-		var past := d.reach + 0.26 * d.dust_size
-		assert_bool(past <= 1.07 or (d.dust_alpha <= 0.45 and d.dust_time <= 0.5)).override_failure_message("%s: 원 밖은 옅고 짧은 실먼지만" % id).is_true()
+	var stomp := load("res://data/vfx/hit/soda_stomp.tres") as BossHitData
+	assert_float(stomp.reach + 0.26 * stomp.dust_size).is_between(0.9, 1.07)
+	var land := load("res://data/vfx/hit/soda_land.tres") as BossHitData
+	assert_float((land.reach + 0.26 * land.dust_size) * 140.0).is_between(185.0, 203.0)
+	assert_float(land.dust_time).is_less_equal(0.5)
+	assert_float(land.dust_alpha).is_less(0.8)
+	assert_float(land.reach * land.crown_to).is_less_equal(1.0)  # 진한 것은 원 안: 막, 금 (흙알은 늘 1.05 안), 줄기는 끔
+	assert_float(land.crack).is_less_equal(1.0)
+	assert_bool(land.jets).is_false()

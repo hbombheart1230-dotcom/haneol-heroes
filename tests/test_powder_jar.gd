@@ -41,6 +41,18 @@ func test_colours_and_short_smoke() -> void:
 	assert_float(d.hit.crack).is_equal(0.0)  # 대마도 바닥 그을음 없음
 
 
+## 불의 가장 긴 혀와 가장 먼 조각이 맞는 원 끝까지 (메인 12-25: 70%에서 끝나면 원 가장자리에서 그림 없이 맞는다), 멀리 넘지는 않는다.
+func test_fire_and_shards_reach_the_edge() -> void:
+	var d := load(DATA) as PowderJarData
+	assert_float(d.shard_reach).is_between(0.9, 1.05)
+	assert_float(d.fire_reach).is_between(1.0, 1.2)  # 그물 끝 — 뜯겨 보이는 끝은 이보다 안쪽
+	assert_bool(d.hit.chips).is_true()  # 튀는 불씨 (0.55~1.05)
+	var longest := 0.0
+	for c: Color in PowderJarMesh.fire().surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+		longest = maxf(longest, lerpf(0.55, d.fire_reach, c.g))
+	assert_float(longest).is_between(1.0, 1.2)
+
+
 func test_mesh_is_one_pot_made_of_pieces() -> void:
 	var m := PowderJarMesh.jar()
 	assert_int(m.get_surface_count()).is_equal(1)
