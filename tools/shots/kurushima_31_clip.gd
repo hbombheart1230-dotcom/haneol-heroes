@@ -62,10 +62,14 @@ func _run() -> void:
 	var s := 0.0
 	var m := 0
 	var dashed := false
+	var begun := false
 	for f in int(secs * 60.0):
 		await RenderingServer.frame_post_draw
 		player.move_input = Vector2.ZERO
 		var wind := e.has_meta(&"far_wind_now")
+		if pilsal and not begun:  # 필살이 열릴 때까지 자리를 지킨다 (조류에 밀려 화면 밖이 되면 안 걸린다)
+			begun = BossBigBeat.active(e)
+			player.global_position = at
 		if what == "aside" and wind and absf(player.global_position.x - at.x) < 190.0:
 			player.move_input = Vector2.RIGHT
 		elif what == "chain" and e.has_meta(PilsalHookAnswer.AIM):
