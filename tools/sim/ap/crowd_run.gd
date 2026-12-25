@@ -5,8 +5,8 @@ extends "res://tools/sim/game_autopilot.gd"
 var _crowd: CrowdTally
 
 
-## 글자 → 값: b 물러나는 몫 · l 준비로 보는 초 · g 몸 간격 · w 도는 걸음 · i 들어와 있는 가장 긴 초 · f 다 섰다고 보는 오차 · k 맞은 뒤 머무는 초 · n 안 친 졸병이 이만큼 남으면 다음 무리 · a 이만큼(초) 지나면 다음 무리 · m 함께 들어와 있는 무리 수 · r 빈자리 몫 · t 졸병끼리 예고 사이 초 (n·a·m·t는 모든 난이도에).
-const KEYS := {"b": &"back_k", "l": &"lead", "g": &"body_gap", "w": &"drift", "i": &"in_max", "f": &"formed", "k": &"hit_stay", "n": &"next_left", "a": &"next_after", "m": &"most", "r": &"room", "t": &"beat"}
+## 글자 → 값: b 물러나는 몫 · l 준비로 보는 초 · g 몸 간격 · w 도는 걸음 · i 들어와 있는 가장 긴 초 · f 다 섰다고 보는 오차 · k 맞은 뒤 머무는 초 · n 안 친 졸병이 이만큼 남으면 다음 무리 · a 이만큼(초) 지나면 다음 무리 · m 함께 들어와 있는 무리 수 · r 빈자리 몫 · t 졸병끼리 예고 사이 초 · q 준비된 몫 (n·a·m·t는 모든 난이도에).
+const KEYS := {"b": &"back_k", "l": &"lead", "g": &"body_gap", "w": &"drift", "i": &"in_max", "f": &"formed", "k": &"hit_stay", "n": &"next_left", "a": &"next_after", "m": &"most", "r": &"room", "t": &"beat", "q": &"ready_part"}
 
 
 func _initialize() -> void:

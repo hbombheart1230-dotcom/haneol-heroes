@@ -30,7 +30,7 @@ extends Resource
 @export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
 @export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
 ## 졸병 하나가 예고를 시작하면 다른 졸병은 이만큼(초) 뒤에 시작한다 (한순간에 겹치지 않고 차례로).
-@export var beat: PackedFloat32Array = [0.12, 0.1, 0.05]
+@export var beat: PackedFloat32Array = [0.05, 0.05, 0.05]
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
 @export var pair_wait: float = 1.2
 @export var spread: float = 90.0
@@ -60,8 +60,9 @@ extends Resource
 @export var body_push: float = 2.0
 ## 영웅 둘레를 돌 때 바깥·안쪽으로 고쳐 가는 폭(px).
 @export var band: float = 60.0
-## 이만큼(초) 안에 칠 수 있으면 준비된 것으로 보고, 무리의 절반이 준비되면 들어간다. 가장 가까운 졸병이 이 거리(px) 안일 때만.
+## 이만큼(초) 안에 칠 수 있으면 준비된 것으로 보고, 무리의 ready_part 몫이 준비되면 들어간다 (쿨다운이 긴 전장에서도 차례가 끊기지 않게). 가장 가까운 졸병이 이 거리(px) 안일 때만.
 @export var lead: float = 0.5
+@export var ready_part: float = 0.25
 @export var reach: float = 420.0
 
 ## 지금 판의 고른 난이도 (0 보통, 1 어려움, 2 지옥). GruntSquads.report가 넣는다.

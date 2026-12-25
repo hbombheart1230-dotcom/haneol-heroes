@@ -98,7 +98,7 @@ static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float, empty:
 		off += m.at.distance_to(GruntSquads._spot(s, i, sd, s.theta))
 	if GruntSquads._near(s) >= sd.reach:
 		return false
-	return ok > 0 if empty else ok * 2 >= s.ids.size() and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max)
+	return ok > 0 if empty else ok >= s.ids.size() * sd.ready_part and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max)
 
 
 ## 들어가 설 자리의 room 몫 이상이 걸을 수 있는 땅이고, 아직 안 친 앞 무리 졸병과 몸 하나 넘게 떨어졌나.
