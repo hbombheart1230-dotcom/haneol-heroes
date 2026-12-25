@@ -50,7 +50,7 @@ func test_off_by_default_and_on_for_late_waves_of_two_stages() -> void:
 	assert_object(_runner(10, 0).tide).is_null()
 
 
-## 다시 묶어도 나올 적과 대형이 하나도 빠지거나 늘지 않고 (경험치·패 수), 밀물은 12~14 (고르게 나눠 11도).
+## 다시 묶어도 나올 적과 대형이 하나도 빠지거나 늘지 않고 (경험치·패 수), 밀물은 한산 14·초충도 20까지 고르게 나눔 (초충도는 14면 봇 이김 +6/24라 키움, 20이면 27 대 28/40).
 func test_same_enemies_and_formations_in_every_difficulty() -> void:
 	for id in ON:
 		var ws := _st(id).waves
@@ -67,7 +67,7 @@ func test_same_enemies_and_formations_in_every_difficulty() -> void:
 				assert_array(units).override_failure_message(msg).is_equal(want)  # 졸병 차례도 그대로
 				assert_int(r._queue.size() - units.size()).override_failure_message(msg).is_equal(forms.size())
 				for n in r.tide.sizes:
-					assert_int(n).override_failure_message(msg).is_between(11, 14)
+					assert_int(n).override_failure_message(msg).is_between(w.tide - 6, w.tide)
 				var row := 0
 				for x: Variant in r._queue:  # 한 밀물에 대형 하나 (대형이 밀물보다 많지 않은 동안)
 					row = row + 1 if x is FormationData else 0
