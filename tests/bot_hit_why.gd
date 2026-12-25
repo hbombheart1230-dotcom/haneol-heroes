@@ -64,6 +64,7 @@ static func calm(inside: bool, dash: float, moved: float) -> String:
 
 
 static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: float) -> void:
+	BotPull.on_hit(src, cause, amount)
 	var inf := {}
 	var at := now
 	if cause in ["attack", "arrow", "mark"] and is_instance_valid(src) and src is Enemy:

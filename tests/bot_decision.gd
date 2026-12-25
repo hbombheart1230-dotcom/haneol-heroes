@@ -33,6 +33,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotMood.tick(bot, now)
 	BotHitWhy.wave = wave
 	BotHitWhy.watch(p, list, DT)
+	BotPull.watch(list)
 	BotShadow.watch(p, list, now)
 	var seen := BotEyes.update(bot, list, now)
 	var arrows := BotArrow.look(bot, list, seen.size(), now) if BotArrow.ON and BotHands.b("dodge") else []  # 봇 22: 다른 일을 하는 동안에도 화살은 본다

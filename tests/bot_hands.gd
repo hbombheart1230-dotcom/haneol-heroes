@@ -213,6 +213,7 @@ static func bind(bot: BossSim) -> bool:
 	BotEliteStorm.reset()
 	BotKegSee.reset()
 	BotHitWhy.reset()
+	BotPull.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)
 	return true

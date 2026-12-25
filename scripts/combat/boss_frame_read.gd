@@ -8,6 +8,16 @@ extends RefCounted
 ## 틀이 없으면 아무것도 안 함 — 다른 우두머리는 그대로. EnemyActions.on_windup이 예고를 여는 모든 길에서 부른다.
 
 
+## 재기 가지 전용 (합치지 않음, 12-26): 당김의 바닥 (초, HH_PULL_FLOOR, 0 = 끔). 적힌 예고보다 길게는 안 한다.
+const PULLED := &"probe_pulled"  # 공격 meta: [예고 번호, 당기기 전 예고]
+static var PULL_FLOOR: float = float(OS.get_environment("HH_PULL_FLOOR"))
+
+
+## 순수: 올린 바닥.
+static func raised(lo: float, windup: float, floor_s: float) -> float:
+	return maxf(lo, minf(floor_s, windup))
+
+
 ## 예고 시작 (표시·함께 터질 띠를 깔기 전에): 내닫기 읽기.
 static func aim(e: Enemy) -> void:
 	var f := BossFrame.of(e)
@@ -20,9 +30,11 @@ static func aim(e: Enemy) -> void:
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
+	lo = raised(lo, a._timer, PULL_FLOOR)
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
 		w = land_windup(invuln_left(p), f, lo)  # 몫 피해 수는 착지 맞춤에서도 chain_min_tell 바닥 (12-16 메인 승인: 3연 베기 2타 0.18초)
+	a.set_meta(PULLED, [a.windup_serial, a._timer])  # 재기용: 당기기 전 예고 (BotPull)
 	a._timer = w
 	a._windup_total = w
 	var end := dash_end(p)
