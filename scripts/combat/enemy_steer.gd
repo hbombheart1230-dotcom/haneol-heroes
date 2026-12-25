@@ -51,7 +51,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
 	var push := Vector2.ZERO
 	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
-	var r := e.separation_radius
+	var r := maxf(e.separation_radius, e.brain.squads.body_gap) if e.brain and e.brain.in_squad() else e.separation_radius  # 떠돌이 졸병끼리 몸 하나 넘게 벌린다 (12-25)
 	var gate := r * r * 1.0001  # 거름은 넉넉히 — 아래 원래 판정(d < r)이 그대로 정한다 (값 그대로, 끊김 12-07)
 	for n in neighbors:
 		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
@@ -65,8 +65,29 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		var d := off.length()
 		if d > 0.001 and d < r:
 			push += off / d * (1.0 - d / r)
-	push = push * e.separation_strength + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
+	push = push * (e.brain.squads.body_push if e.brain and e.brain.on_ring else e.separation_strength) + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
 	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k * catchup
+
+
+## 떠돌이 졸병을 작은 대형에 알린다 (Enemy._melee_context가 매 틱).
+static func sense(e: Enemy) -> void:
+	var b := e.brain
+	b.hit_age = e.reaction._age if e.reaction else INF
+	b.grunt = e.formation == null and (e.data == null or (not e.data.is_elite and e.data.boss_feel == null))
+	b.me = e.global_position
+	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)
+	var sp := e.get_parent() as EnemySpawner
+	# 막 맞아서 못 치는 것으로 치는 것은 들어온 졸병만: 줄에서 쏘이는 무리는 도리어 들어온다 (먼 데서 쏘는 세종, 4군)
+	if e.attack and t and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
+		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
+			GruntSquads.hush(EnemyAttack.now_sec())
+		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
+			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+	else:
+		if b.grunt and b.melee and e.attack and e.attack.state == EnemyAttack.State.WINDUP:  # 무리 밖의 졸병이 치는 것도 조용하지 않은 것
+			GruntSquads.hush(EnemyAttack.now_sec())
+		GruntSquads.forget(b.id)
+		b.on_ring = false
 
 
 ## 거리 두는 우두머리가 지금 고른 공격이 그 거리에서 안 닿으면 칠 때만 다가선다 (참이면 거리 유지를 건너뜀).
