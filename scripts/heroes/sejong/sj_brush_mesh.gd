@@ -29,17 +29,6 @@ static func letter(ch: String, copies: int) -> ArrayMesh:
 	return ribbons(ways)
 
 
-## 글자 여럿 (글자마다 번호 하나).
-static func letters(chars: String) -> ArrayMesh:
-	var ways: Array[PackedVector2Array] = []
-	var ids := PackedInt32Array()
-	for i in chars.length():
-		for s: Array in JamoStrokes.STROKES[chars[i]]:
-			ways.append(SjLetterMesh.path(s))
-			ids.append(i)
-	return ribbons(ways, ids)
-
-
 ## 획마다 가운데 (칸).
 static func mids(ch: String) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -49,15 +38,14 @@ static func mids(ch: String) -> PackedVector2Array:
 	return out
 
 
-## 길 여럿 → 띠 그물. ids = 길마다의 번호 (비면 차례대로).
-static func ribbons(ways: Array[PackedVector2Array], ids := PackedInt32Array()) -> ArrayMesh:
+## 길 여럿 → 띠 그물 (획 번호 = 차례).
+static func ribbons(ways: Array[PackedVector2Array]) -> ArrayMesh:
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
 	var tri := PackedInt32Array()
 	for k in ways.size():
 		var w := ways[k]
-		var id := ids[k] if k < ids.size() else k
 		var total := 0.0
 		for i in range(1, w.size()):
 			total += w[i].distance_to(w[i - 1])
@@ -69,7 +57,7 @@ static func ribbons(ways: Array[PackedVector2Array], ids := PackedInt32Array()) 
 			var side := (w[mini(i + 1, w.size() - 1)] - w[maxi(i - 1, 0)]).orthogonal().normalized()
 			for u: float in [-1.0, 1.0]:
 				v.append(w[i])
-				uv.append(Vector2(u + 4.0 * id, 0.0))
+				uv.append(Vector2(u + 4.0 * k, 0.0))
 				col.append(Color(side.x * 0.5 + 0.5, side.y * 0.5 + 0.5, 0.0, gone / maxf(total, 0.001)))
 			if i > 0:
 				var a := base + i * 2

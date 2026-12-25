@@ -9,8 +9,8 @@ const STEP := 0.05     ## 획 사이 늦춤 (획순대로)
 const STAY := 0.5      ## 찍힌 채 머무는 시간
 const DRY := 0.35
 const PRESS := 0.12     ## 찍힌 뒤 이만큼은 몸 위에 있다가 바닥으로 스민다
-const TALL := 2.3     ## 글자 크기 = 적 키의 이 배
-const THICK := 0.15    ## 획 그림의 반 높이 (글자 크기의 몫; 먹이 닿는 폭은 그 6할쯤)
+const TALL := 2.1     ## 글자 크기 = 적 키의 이 배
+const THICK := 0.1     ## 획의 반 폭 (글자 크기의 몫)
 const FEET := -0.42     ## 글자 가운데 = 발밑에서 적 키의 이만큼 위
 
 var ctx: SkillContext

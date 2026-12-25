@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 세종 변형의 큰 붓 획 (32): 찍히는 글자(kind 0 = 획들이 날아와 한 글자로) · 흩날리는 글자의 꼬리(kind 1 = 길을 따라 지나가는 획)와 글자(kind 2 = 글자마다 제 자리·기울기).
+// 세종 변형의 큰 붓 획 (32): 찍히는 글자(kind 0 = 획들이 날아와 한 글자로) · 흩날리는 글자의 꼬리(kind 1 = 길을 따라 지나가는 획).
 // 결과 마른 끝은 손으로 그린 붓 획 그림(iron_stroke)에서: 밝은 몸 → 금빛, 어두운 테 → 가는 먹. 획이 몇이든 그리기 한 번. 그물은 SjBrushMesh.
 // UV.x = 옆(−1~1) + 4 × 획 번호, COLOR.rg = 옆 방향, a = 획 안의 몫.
 uniform sampler2D stroke_tex : filter_linear;
@@ -18,7 +18,6 @@ uniform float seed = 0.0;
 uniform int strokes = 4;
 uniform vec4 from[12];           // xy = 떠나는 자리(px), z = 떠나는 때(초), w = 도는 각
 uniform vec2 mids[12];           // 획 가운데 (칸)
-uniform vec4 at[8];              // 글자 자리 xy, 기울기 z (kind 2)
 uniform vec4 hot : source_color = vec4(1.0, 0.96, 0.78, 1.0);
 uniform vec4 gold : source_color = vec4(0.98, 0.78, 0.27, 1.0);
 uniform vec4 deep : source_color = vec4(0.62, 0.38, 0.09, 1.0);
@@ -27,6 +26,16 @@ varying float u;
 varying float t;
 varying float idx;
 varying float show;
+
+// 그림 속 획은 물결처럼 휘어 있다: 자리마다 가운데와 반폭을 재어 곧게 편다 (글자 획). x = 0.16~0.86을 여덟로.
+const float MID[8] = {0.61, 0.497, 0.448, 0.324, 0.306, 0.364, 0.413, 0.431};
+const float HALF[8] = {0.269, 0.283, 0.263, 0.26, 0.22, 0.191, 0.118, 0.06};
+
+float straight(float x, float v) {
+	float k = clamp((x - 0.16) / 0.1, 0.0, 6.999);
+	int i = int(k);
+	return mix(MID[i], MID[i + 1], fract(k)) + v * mix(HALF[i], HALF[i + 1], fract(k));
+}
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,7 +55,7 @@ void vertex() {
 		float e = k * k * (3.0 - 2.0 * k);
 		float down = clamp((age - stamp_at + 0.07) / 0.07, 0.0, 1.0);
 		float big = 1.0 + lift * (1.0 - down * down);
-		w *= mix(0.6, 1.0, e);
+		w *= mix(0.6, 1.0, e) * (1.22 - 0.42 * smoothstep(0.0, 0.28, t) - 0.14 * smoothstep(0.7, 1.0, t));  // 눌러 대고 빠진다
 		vec2 c = mids[i] * size * big;
 		vec2 p = c + (VERTEX * size * big - c) * mix(0.6, 1.0, e) + side * w * u * big;  // 날아올 때는 짧은 조각, 닿으며 제 길이로
 		float a = f.w * (1.0 - e);
@@ -56,17 +65,17 @@ void vertex() {
 		if (i >= strokes) {  // 겹으로 날아온 조각은 닿으며 제 획에 스민다
 			show *= 1.0 - smoothstep(0.7, 0.95, k);
 		}
-	} else if (kind == 1) {
-		VERTEX += side * w * u;
 	} else {
-		vec4 f = at[int(idx + 0.5)];
-		mat2 r = mat2(vec2(cos(f.z), sin(f.z)), vec2(-sin(f.z), cos(f.z)));
-		VERTEX = r * (VERTEX * size + side * w * u) + f.xy;
+		VERTEX += side * w * u;
 	}
 }
 
 void fragment() {
-	float x = mix(0.13, 0.9, t);  // 그림에서 획의 몸 (왼쪽 = 눌러 댄 머리, 오른쪽 = 빠지는 끝)
+	float flip = mod(idx, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
+	float hair = hash(vec2(floor(u * 26.0) + idx * 7.0, floor(seed)));
+	vec2 p;
+	float inner = 0.0;
+	float ends = 1.0;
 	if (kind == 1) {
 		float k = clamp(age / fly, 0.0, 1.0);
 		float head = 1.0 - (1.0 - k) * (1.0 - k);
@@ -74,19 +83,22 @@ void fragment() {
 		if (back < 0.0 || back > 1.0) {
 			discard;
 		}
-		x = mix(0.16, 0.99, back);
+		p = vec2(mix(0.16, 0.99, back), 0.5 + 0.5 * u * flip);
+	} else {
+		float x = mix(0.18, 0.8, t);
+		p = vec2(x, straight(x, u * 1.2 * flip));
+		inner = 1.0 - smoothstep(0.5, 0.75, abs(u));  // 몸 안쪽의 결은 먹빛까지 가지 않는다
+		ends = smoothstep(hair * 0.05, hair * 0.05 + 0.02, t) * (1.0 - smoothstep(0.98 - hair * 0.14, 1.0 - hair * 0.14, t));
 	}
-	float flip = mod(idx, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 휜 쪽이 다르게
-	vec4 b = texture(stroke_tex, vec2(x, 0.5 + 0.5 * u * flip));
+	vec4 b = texture(stroke_tex, p);
 	float light = dot(b.rgb, vec3(0.333));
-	float hair = hash(vec2(floor(u * 26.0) + idx * 7.0, floor(seed)));
-	float a = b.a * show * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
+	float a = b.a * show * ends * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
 	if (a < 0.01) {
 		discard;
 	}
 	float body = smoothstep(0.16, 0.6, light);
-	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.3, 0.68, light));
-	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.35 + heat * 0.6 * body);
-	c = mix(ink.rgb, c, body);
+	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
+	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
+	c = mix(c, ink.rgb, (1.0 - body) * (1.0 - inner * 0.85));
 	COLOR = vec4(c * a, a);
 }
