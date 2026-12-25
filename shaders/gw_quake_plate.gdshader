@@ -122,8 +122,9 @@ void fragment() {
 				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
 				float dark = clamp((0.2 * (1.0 - far) + 0.12 + 0.05 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.5 + grain * 0.14, 0.0, 0.5);
 				float lit = clamp(max(tilt, 0.0) * 0.34 + grain * 0.1, 0.0, 0.3);
-				o = vec4(soil.rgb * dark, dark);
-				o = vec4(sand.rgb * lit, lit) + o * (1.0 - lit);
+				// 판은 제 색을 칠하지 않고 바닥을 그대로 어둡게만 한다 (흙빛을 섞으면 밝은 불빛 바닥에서 누런 풀빛으로 떴다, 12-25). 밝은 쪽은 덜 어두운 것으로.
+				dark = max(dark - lit * 0.8, 0.0);
+				o = vec4(soil.rgb * dark * 0.12, dark);
 				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * 0.55 * open;  // 틈 위쪽 턱이 빛을 받는다
 				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
