@@ -46,6 +46,8 @@ extends Resource
 @export var quiet: float = 1.6
 @export var quiet_men: int = 3
 @export var quiet_step: float = 0.6
+## 설 자리가 없으면 (구석) 자리를 기다리는 것이 먼저다: 이만큼(초) 조용할 때까지는 줄에 두고, 그 뒤에는 더 들이지 않고 앞 무리와 바꾼다.
+@export var quiet_swap: float = 2.4
 ## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다. 기다리기 시작한 지 settle초 뒤부터 (막 물러난 무리가 곧장 되돌아오지 않게).
 @export var pressed: float = 125.0
 @export var settle: float = 1.5

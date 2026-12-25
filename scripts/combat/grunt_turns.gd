@@ -46,7 +46,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	_let_in([first], sd, now)
 
 
-## 안전장치: 곁에 졸병이 여럿인데 quiet초 동안 아무도 안 치면 칠 수 있는 가장 가까운 무리를 줄을 다 서지 않았어도 들인다. 들였으면 참.
+## 안전장치: 곁에 졸병이 여럿인데 quiet초 동안 아무도 안 치면 칠 수 있는 가장 가까운 무리를 줄을 다 서지 않았어도 들인다. 들였으면 참. 구석이라 설 자리가 없으면 quiet_swap초까지 기다렸다가 앞 무리와 바꾼다.
 static func wake(sd: GruntSquadData, now: float) -> bool:
 	var close := 0
 	for id: int in GruntSquads._men:
@@ -57,13 +57,24 @@ static func wake(sd: GruntSquadData, now: float) -> bool:
 	if now - GruntSquads._heard_at < sd.quiet:
 		return false
 	var best: GruntSquads.Squad = null
+	var front: GruntSquads.Squad = null  # 가장 먼저 들어온 무리
 	var fronts := 0
+	var roomy := false
 	for s in GruntSquads._squads:
-		fronts += int(s.inside)
-		if _can_go(s, sd, now, true) and (best == null or GruntSquads._near(s) < GruntSquads._near(best)):
-			best = s
-	if best == null or fronts > sd.at(sd.most):
+		if s.inside:
+			fronts += 1
+			front = s if front == null or s.since < front.since else front
+		elif _can_go(s, sd, now, true):
+			var fits := has_room(s, sd)
+			if best == null or (fits and not roomy) or (fits == roomy and GruntSquads._near(s) < GruntSquads._near(best)):
+				best = s
+				roomy = fits
+	if best == null:
 		return false
+	if front and (not roomy or fronts > sd.at(sd.most)):  # 자리가 없으면 겹쳐 들이지 않고, 더 기다렸다가 바꾼다
+		if now - GruntSquads._heard_at < sd.quiet_swap:
+			return false
+		enter(front, false, sd, now)
 	enter(best, true, sd, now)
 	GruntSquads._heard_at = now - sd.quiet + sd.quiet_step
 	return true
