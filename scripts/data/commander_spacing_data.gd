@@ -10,6 +10,10 @@ extends Resource
 @export var stagger_on: bool = true  ## 같은 순간 치지 않게 차례 엇갈림
 
 @export_group("몸 간격")
+## 화면에 그려진 몸 (id → 몸통 너비·높이·발 자리(중심 아래)·잰 때의 size_mult, px). tools/shots/commander_width.gd로 잰 값 (12-25).
+## 판정 반지름은 26~60인데 그림은 키가 200쯤이라, 앞뒤로 서면 원 간격으로는 겹쳐 보인다. 없는 적은 body_default.
+@export var bodies: Dictionary = {}
+@export var body_default: Vector4 = Vector4(90, 205, 40, 1.3)
 ## 두 적장 사이 최소 간격 = 몸 반지름 합 + 이만큼 (px).
 @export var body_margin: float = 24.0
 ## 간격 안이면 밀어내는 세기 (이동 방향 1 기준).

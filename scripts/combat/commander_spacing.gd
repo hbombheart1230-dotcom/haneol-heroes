@@ -41,6 +41,13 @@ static func commanders(tree: SceneTree) -> Array[Enemy]:
 	return out
 
 
+## 화면에 그려진 몸: 너비·높이·발 자리 (중심 아래, px). 잰 값 (bodies) × 지금 크기.
+static func drawn(e: Enemy) -> Vector3:
+	var d := data()
+	var b: Vector4 = d.bodies.get(e.data.id, d.body_default)
+	return Vector3(b.x, b.y, b.z) * (e.size_mult / maxf(b.w, 0.01))
+
+
 ## EnemySteer.chase: 이동 방향(길이 1 기준)에 더할 밀어내기. 우두머리 아닌 적장만, 꺼져 있으면 ZERO.
 static func push(e: Enemy) -> Vector2:
 	var d := data()
