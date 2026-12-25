@@ -202,6 +202,11 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 
 ## 단계 겹 고리 (보이기만, echo_rings_by_stage): 가운데 고리 바깥으로 번갈아 반대로 돌고, 가운데 고리가 끝나면 같이 지워진다.
 ## 겹침 상한(GROUP)에 들지 않는다. 반환: 만든 수 (시험).
+## 순수: 겹 줄의 시작 나이 = 안쪽 고리 나이 - 늦춤. 처음 펼칠 때(안쪽 0)는 -늦춤, 도는 중에 패를 골라 줄을 다시 만들 때는 안쪽 박자와 같게 (줄 박자 = 나이 + row_late = 안쪽 나이).
+static func echo_age(inner_age: float, late: float) -> float:
+	return inner_age - late
+
+
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
 	inner.set_meta(&"level", vfx_level)
@@ -222,7 +227,7 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 			o.radius = radius + offs[k]
 			_band_row(o, o.glyphs, 0.0, k + 1)
 			o.row_line = band_line
-		o.duration = duration
+		o.duration = inner.duration  # 안쪽 고리가 이어져 늘었으면 같이 (처음 펼칠 땐 duration 그대로)
 		o.spin_speed = -spin * 0.75 if k % 2 == 0 else spin * 0.6
 		o.glyph_color = glyph_color
 		if band_gap > 0.0:  # 띠: 한 덩어리로 같이 돌고, 바깥 줄은 옅게
@@ -240,7 +245,7 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
 		o.bloom_boost = bloom_boost
 		var late := echo_delay * (k + 1) * (letters.band_quick if letters else 1.0)
-		o.set("_age", -late)  # 가운데 고리 뒤에 차례로 써진다
+		o.set("_age", echo_age(float(inner.get("_age")), late))  # 가운데 고리 뒤에 차례로 써진다 (도는 중에 다시 만들어도 안쪽 나이에 맞춤)
 		ctx.add_to_world(o, at)
 		o.band_look = letters
 		o.hit_interval = hit_interval
