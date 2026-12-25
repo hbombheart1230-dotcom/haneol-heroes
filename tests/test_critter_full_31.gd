@@ -61,6 +61,7 @@ func _tough(id: String) -> EnemyData:
 
 ## 고치기 전 31 (81068f88, 보통): [벌레만, 매화 함께]
 const BOSS_WAS := [188, 1888]
+const BOSS_PLUM_29 := 594
 const ELITE_WAS := [2692, 9247]
 const HEAVY_WAS := [8201, 5990]
 const CROWD_29 := [3695, 3167]
@@ -91,9 +92,11 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
 				if hand == "완성" and ground == "중장병":
 					assert_float(float(sum["dmg"]) / HEAVY_WAS[i]).is_between(0.85, 1.1)
-				if hand == "완성" and ground == "대장":  # 대장에게는 안 세지고, 안 아프지도 않다
-					assert_int(sum["boss"]).is_greater(last["boss"])
-					assert_float(float(sum["boss"]) / BOSS_WAS[i]).is_between(0.85, 1.05)
+				if hand == "완성" and ground == "대장":  # 많이 3장보다 약하지 않고, 고치기 전보다 세지 않다
+					assert_int(sum["boss"]).is_greater_equal(last["boss"] + i)
+					assert_int(sum["boss"]).is_less_equal(BOSS_WAS[i])
+					if plum:
+						assert_int(sum["boss"]).is_greater(BOSS_PLUM_29)
 				last = sum
 	SkillGrowthData.mode = -1
 

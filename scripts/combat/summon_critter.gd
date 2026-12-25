@@ -110,7 +110,7 @@ func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
 	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * (boss_k if boss else heavy_k if CritterPile.rank(t) == 2 else elite_k if CritterPile.rank(t) == 1 else 1.0)
 	if is_equal_approx(scale, 1.0) or t == null or (spilled and not back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
-		return damage
+		return damage  # 갈라진 나비는 안 무너진 대장에게 반값을 안 거친다 (29·30부터: 갑옷 뒤 한 입 1)
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
 		var id := t.get_instance_id()
 		if id != _carry_id:
