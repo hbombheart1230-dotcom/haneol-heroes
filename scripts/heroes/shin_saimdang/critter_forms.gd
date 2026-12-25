@@ -12,13 +12,13 @@ const JUMP := 380.0
 const BACK := 4          ## 옆 적이 이보다 적으면 모자란 만큼은 물린 적에게 되돌아와 문다 (대장 곁에 졸병 하나뿐이어도 헛되지 않게)
 const ALONE := 1.3       ## 되돌아온 한 입의 몫 (졸병)
 const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
-const TO_ELITE := 0.3    ## 정예에게는 이 몫만
+const TO_ELITE := 0.5    ## 정예에게는 이 몫만
 const SIZE := 112.0
 const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
 const PREY := 8          ## 물결의 나비 수, 저마다 PREY_BITES번 문다 (SaFlutterFx.BITE초마다)
 const PREY_BITES := 2
 const PREY_SIZE := 62.0
-const TO_TROOP := 1.6    ## 가장 센 적이 졸병뿐일 때 (물결이 하나에만 쏟아져, 떼에서 완성의 0.7~0.85배가 되게)
+const TO_TROOP := 0.95    ## 가장 센 적이 졸병뿐일 때 (물결이 하나에만 쏟아져, 떼에서 완성의 0.7~0.85배가 되게)
 
 
 static func on(s: CritterSkill) -> bool:
@@ -77,8 +77,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 				if tier and _shaken(ref, wave):
 					return
 				var at := ref.get_ref() as Enemy
-				var hp := at.health.current if at else 0
-				if _bite(ctx, ref, dmg) and tier and at.health.current < hp:  # 안 다친 입(뛰어오른 대장 따위)은 안 쌓인다
+				if _bite(ctx, ref, dmg) and tier and at.health.damageable:  # 맞지 않는 동안(뛰어오른 대장 따위)의 입은 안 쌓인다. 갑옷에 막혀 0이 된 입은 쌓인다
 					CritterPile.keep(ctx.player, ref.get_ref(), s.prey_hold))
 	TickDelay.after(host, PREY_AT, func() -> void:
 		wave["from"] = EnemyAttack.now_sec()
