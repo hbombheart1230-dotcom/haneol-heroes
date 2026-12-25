@@ -54,7 +54,7 @@ extends SkillDef
 
 
 ## 웅덩이를 놓는 간격 = 패 0장의 폭. 폭이 넓어져도 웅덩이 수가 줄지 않게
-## (31: 넓게를 받을수록 웅덩이가 넷에서 둘로 줄어, 두 장이 한 장보다 약하던 것).
+## (31: 넓게를 받을수록 웅덩이가 셋에서 둘로 줄어, 두 장이 한 장보다 약하던 것).
 func _lay_width() -> float:
 	var k := growth_size[0] if SkillGrowthData.applies(self) and not growth_size.is_empty() else 1.0
 	return maxf(minf(width, width_base * k), 1.0)

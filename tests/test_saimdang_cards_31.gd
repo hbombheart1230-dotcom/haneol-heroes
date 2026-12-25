@@ -253,7 +253,7 @@ func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 		w.free()
 
 
-## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 넷에서 둘로 줄어 두 장이 한 장보다 약하던 것).
+## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 셋에서 둘로 줄어 두 장이 한 장보다 약하던 것).
 func test_wide_ink_keeps_the_number_of_pools() -> void:
 	var c := _ctx()
 	var ink := c.player.hero.kit.dash as InkBleedSkill
@@ -265,11 +265,11 @@ func test_wide_ink_keeps_the_number_of_pools() -> void:
 				before.free()
 		var d := ink.duplicate() as InkBleedSkill
 		d.width = ink.width * pow(1.2, n) * ink.growth_size[n]
-		c.player.global_position = Vector2(267, 0)
+		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)  # 실제 내닫기 길이
 		c.player.set("_dash_start_pos", Vector2.ZERO)
 		d.cast(c, 0.0)
 		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
-	assert_array(many).is_equal([4, 4, 4, 4, 4])
+	assert_array(many).is_equal([3, 3, 3, 3, 3])
 	for z in get_children():
 		if z is DamageZone:
 			z.free()
