@@ -87,6 +87,9 @@ static func _load() -> Dictionary:
 	if V20:
 		for k: String in BotShadow.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotShadow.AXES[k]), 0.001)
+	BotAlly.add_axes(p, BotPersona.index_of(NAME))
+	if BotAlly.MODE != "":
+		OVER.append("ally=" + BotAlly.MODE)
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -189,6 +192,7 @@ static func bind(bot: BossSim) -> bool:
 	BotThumb.reset()
 	BotDashHabit.reset()
 	BotShadow.reset()
+	BotAlly.reset()
 	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)
@@ -211,6 +215,9 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	for k: String in BotShadow.AXES:
+		if P.has(k):
+			a.append("%s=%s" % [k, str(P[k])])
+	for k: String in BotAlly.AXES:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
