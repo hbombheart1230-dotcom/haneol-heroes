@@ -208,3 +208,137 @@ func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
 			assert_float((r as FireData).ash_fade).is_greater(0.0)
 			assert_float((r as FireData).ash_fade).is_less((r as FireData).regrow_time)
 	assert_int(n).is_greater(0)
+
+
+## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(8px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
+func test_fire_picture_sits_on_the_burning_cells() -> void:
+	var f := _setup(_line_fire())
+	var h := f.host
+	f.host = null
+	f.grid.ignite(f.grid.at[0], 10.0)
+	_steps(f.grid, f.data.spread_delay + 0.3)
+	assert_int(f.grid.burning).is_equal(2)
+	assert_float(f.grid.edge(0, Vector2i.RIGHT)).is_equal(0.0)  # 오른쪽 이웃도 탄다: 이어진 안쪽
+	assert_float(f.grid.edge(1, Vector2i.RIGHT)).is_equal(1.0)  # 아직 안 탄 풀: 번지는 앞쪽
+	f._draw()
+	assert_int(f.view.art.shown).is_between(12 + 2, 12 + 2 * FireView.TUFTS)  # 땅 = 타는 두 칸과 둘레 (4×3) + 불길: 모두 한 묶음
+	assert_int(f.view.art.points.size()).is_equal(0)
+	f.grid.douse(f.grid.at[0], 999.0)
+	f._draw()
+	assert_int(f.view.art.shown).is_equal(15)  # 끈 자리는 재 (세 칸과 둘레의 땅만, 불길 없음)
+	_steps(f.grid, f.data.ash_fade + 0.1)
+	f._draw()
+	assert_int(f.view.art.shown).is_equal(0)  # 재도 사라지면 남는 그림이 없다
+	f.host = h
+
+
+## 불길은 가장자리가 크고 안쪽은 낮다. 밑동의 높이는 칸 안에서 흩어진다 (가로줄로 안 선다).
+func test_flames_are_tall_at_the_edge_and_scattered() -> void:
+	var inner := FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 0.0, 0.0, 0.0], 0.9)
+	assert_float(inner).is_between(0.2, 0.5)  # 안쪽도 불이 보인다 (밟으면 덴다)
+	assert_float(FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0.9)).is_greater(inner * 1.6)
+	assert_float(FireView.tuft_size(Vector2(-0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0.9)).is_equal(inner)  # 먼 쪽 가장자리는 상관없다
+	var rows := {}
+	for i in 8:
+		for j in FireView.TUFTS:
+			var s := FireView.spot(i, j, 80.0)
+			assert_float(absf(s.x)).is_less(40.0)
+			assert_float(s.y).is_between(-30.0, 38.0)
+			rows[roundi(s.y / 6.0)] = true
+	assert_int(rows.size()).is_greater(8)
+
+
+## 예고가 덮은 칸은 불이 낮아진다.
+func test_fire_sinks_under_a_warning() -> void:
+	var circle := func(p: Vector2) -> bool: return p.distance_to(Vector2(440, 40)) < 30.0
+	assert_bool(FireView.covered([circle] as Array[Callable], Vector2(440, 40))).is_true()
+	assert_bool(FireView.covered([circle] as Array[Callable], Vector2(600, 40))).is_false()
+	var f := _setup(_line_fire())
+	f.host = null
+	f.grid.ignite(f.grid.at[0], 10.0)
+	f._draw()
+	var before := Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float
+	f.view.quiet[0] = 1.0
+	f.view._hush[0] = 1
+	f.view._next_look = f.view._clock + 0.1  # 다시 살피지 않게
+	for i in 10:
+		f.view._clock += 0.05
+		f.view._next_look = f.view._clock + 0.1
+		f._draw()
+	assert_float(Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float).is_less(before * 0.5)
+
+
+## 진짜 적의 예고: 바닥 범위를 그리는 공격만 불을 낮춘다. 겨눔 줄뿐인 사격은 영웅 발밑 불을 흐리지 않는다 (검토).
+func test_only_drawn_floor_warnings_calm_the_fire() -> void:
+	var made: Array[Enemy] = []
+	for path: String in ["res://data/enemies/heavy.tres", "res://data/enemies/archer.tres"]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load(path)
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		made.append(e)
+	assert_bool(FireView.tells(made[0])).is_false()  # 아직 예고 아님
+	for e in made:
+		e.attack.state = EnemyAttack.State.WINDUP
+	assert_bool(made[1].attack.is_shoot()).is_true()
+	assert_bool(FireView.tells(made[0])).is_true()
+	assert_bool(FireView.tells(made[1])).is_false()
+
+
+## 칸 상태 표: 음수 자리의 풀밭에서도 타는 칸의 점이 제자리에 적힌다. 안쪽 칸에도 불이 하나는 선다.
+func test_state_table_marks_burning_cells_at_negative_places() -> void:
+	var d: FireData = FIRE.duplicate()
+	d.patches = PackedVector3Array([Vector3(-450, -700, 200)])
+	var f := _setup(d)
+	f.host = null
+	f.grid.ignite(Vector2(-450, -700), 10.0)
+	f._draw()
+	var from: Vector2 = (f.view.material as ShaderMaterial).get_shader_parameter("map_from")
+	var hit := 0
+	for i in f.grid.size():
+		var k := Vector2i((f.grid.at[i] / d.cell).floor() - from)
+		var on := f.grid.state[i] == FireGrid.State.BURNING
+		hit += int(on)
+		assert_bool(f.view._img.get_pixelv(k).r > 0.5).is_equal(on)
+		var tall := 0.0
+		for j in FireView.TUFTS:
+			tall = maxf(tall, FireView.tuft_size(Vector2.ZERO, [0.0, 0.0, 0.0, 0.0], FireView.lot(i, j), j == f.view._first[i]))
+		assert_float(tall).is_greater(0.15)
+	assert_int(hit).is_greater(0)
+
+
+## 번지기 전 연기의 정도: 1초 동안 0 → 1, 붙으면 -1. 자료는 읽기만 한다.
+func test_smoke_part_climbs_until_the_cell_catches() -> void:
+	var g := FireGrid.new(_line_fire())
+	g.ignite(g.at[0], 10.0)
+	_steps(g, g.data.spread_delay - g.data.smoke_time + 0.1)
+	var early := g.smoke_part(1)
+	assert_float(early).is_between(0.0, 0.25)
+	_steps(g, g.data.smoke_time - 0.2)
+	assert_float(g.smoke_part(1)).is_between(0.8, 1.0)
+	_steps(g, 0.2)
+	assert_float(g.smoke_part(1)).is_equal(-1.0)
+	assert_int(g.state[1]).is_equal(FireGrid.State.BURNING)
+
+
+## 영웅 앞 불길은 발목까지이고 타는 칸 밖으로 나가지 않는다.
+func test_front_flames_stay_low_and_inside() -> void:
+	var f := _setup(_line_fire())
+	f.grid.ignite(f.grid.at[1], 10.0)  # 가운데 칸만 (480~560)
+	assert_float(FireView.FRONT_TALL).is_less(35.0)
+	for x: float in [482.0, 520.0, 558.0]:
+		var r := f.view.front_row(Vector2(x, 78.0))
+		assert_float((r[0] as Vector2).x - float(r[1]) * 0.5).is_greater_equal(479.9)
+		assert_float((r[0] as Vector2).x + float(r[1]) * 0.5).is_less_equal(560.1)
+		assert_float((r[0] as Vector2).y).is_less_equal(80.0)
+
+
+func test_fire_is_warmed_and_ring_flames_stand_on_the_hit_circle() -> void:
+	assert_array(FxWarmup.collect([FIRE])["flow"]).contains([FireArt.SHADER])
+	for r: float in [20.0, 80.0, 150.0]:
+		var all := PilsalFireRing.tongues(r, 1.0, 0.0, 150.0)
+		assert_int(all.size()).is_equal(20)  # 커지는 동안 수가 같다 (자리가 안 튄다)
+		for t: Array in all:
+			assert_float(absf((t[0] as Vector2).x) + float(t[1]) * 0.5).is_less_equal(maxf(r * 1.05, float(t[1]) * 0.5 + 0.01))
+			if (t[0] as Vector2).y > r * 0.7:
+				assert_float(float(t[3])).is_less(40.0)  # 앞쪽은 발목까지

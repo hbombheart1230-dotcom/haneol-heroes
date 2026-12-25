@@ -29,14 +29,15 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	assert_object(c.stamp_vfx).is_not_null()  # '王' 도장은 남김
 	# 색 규칙 예외 (사용자 12-16 "옥쇄 색깔 이전으로"): 도장 그림만 20.8 금테·붉은 속. 다른 광개토 그림은 노랑·주황
 	assert_str(c.stamp_vfx.decal.resource_path).is_equal("res://assets/vfx/gw_seal.png")
-	assert_str(c.vfx_impact.decal.resource_path).is_not_equal("res://assets/vfx/gw_seal.png")
 	var v := c.vfx_impact
-	assert_str(v.decal.resource_path).is_equal("res://assets/vfx/royal_shock.png")
-	assert_float(v.decal_spin).is_equal(1.0)
-	assert_int(v.decal_layers).is_equal(1)  # 안 D 12-15 '아직 심하다': 겹 2→1, 조각 10→6, 0·1단계는 얇은 먹 고리 (본 그림 2단계부터)
-	assert_int(v.piece_count).is_equal(6)
-	assert_int(v.decal_from_stage).is_equal(2)
-	assert_int(v.bolt_from_stage).is_equal(3)
+	assert_object(v.decal).is_null()  # 옥쇄와 적을 덮던 검은 원판·부스러기는 없다 (사용자 12-25 "노이즈만 제거")
+	assert_int(v.piece_count).is_equal(0)
+	assert_float(v.ground_time).is_equal(0.0)
+	assert_object(v.edge_mark_vfx).is_null()
+	assert_bool(v.has_bolt()).is_false()  # 하늘 번개·금빛 알갱이 없이 지진만 (사용자 12-25 "번개가 너무 많아서 일부러 지진만")
+	assert_int(v.count).is_equal(0)
+	assert_bool(c.quake_ground).is_true()
+	assert_int(c.hit_style).is_equal(_kit().tap.hit_style)  # 맞은 자리도 번개 줄기 대신 뇌진격과 같은 흙빛
 	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)
