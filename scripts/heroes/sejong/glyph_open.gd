@@ -47,6 +47,8 @@ static func _inside_boss(o: OrbitGlyphs) -> int:
 			continue
 		if o._age - float(o._last_hit.get(id, -INF)) < o.hit_interval or (o.single and GlyphSingle.busy(o, id)):
 			continue
+		if is_instance_valid(o.partner) and o.partner._age - float(o.partner._last_hit.get(id, -INF)) < o.hit_interval:
+			continue  # 두 겹 고리: 짝이 방금 쳤으면 쉰다 (안쪽 몫이 두 배가 되지 않게)
 		o._last_hit[id] = o._age
 		if o._hit(en, o._age):
 			o.hits += 1

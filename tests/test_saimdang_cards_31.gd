@@ -64,3 +64,15 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 		assert_bool(z.no_art).is_false()
 	for z in wet:
 		z.free()
+
+
+## 가지는 적·영웅 아래 층, 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
+func test_branches_sit_under_enemies_and_ink_stays_visible_while_it_hits() -> void:
+	var n: CanvasBranches = auto_free(CanvasBranches.new())
+	assert_bool(SkillArtLayer.lowers(n)).is_true()
+	var z: DamageZone = auto_free(DamageZone.new())
+	assert_float(z.art_shade(0.5)).is_equal_approx(0.4, 0.001)  # 패가 없으면 예전 그대로
+	z.art_alpha = 0.7
+	z.art_dry = 2.2
+	assert_float(z.art_shade(0.2)).is_greater_equal(DamageZone.ART_FLOOR - 0.001)
+	assert_float(z.art_shade(0.0)).is_equal_approx(0.0, 0.001)
