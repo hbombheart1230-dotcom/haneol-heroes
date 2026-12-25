@@ -1779,3 +1779,7 @@ msgstr "Splits into %s butterflies"
 
 msgid "번짐 범위 +%s"
 msgstr "Blast reach +%s"
+
+#: data/ui/upgrade_readout.tres:
+msgid "띠 폭"
+msgstr "Band Width"

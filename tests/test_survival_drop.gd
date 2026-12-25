@@ -63,6 +63,10 @@ func test_sheet_of_a_requeued_enemy_is_not_dropped() -> void:
 	assert_array(q.back_data()).contains([a])
 	ld.drop_step(q.back_data())
 	assert_bool(SpriteSheetSet._cache.has(_sheet_key(a))).is_true()
+	q.next([b], PackedFloat32Array([1.0]))  # 줄이 빈다 (되돌아간 졸병이 나옴)
+	assert_int(q.waiting_back()).is_equal(0)
+	ld.drop_step(q.back_data())  # 놓을 차례가 남아 있었다 (영영 빠지지 않는다)
+	assert_bool(SpriteSheetSet._cache.has(_sheet_key(a))).is_false()
 
 
 ## 대형은 구성원 시트의 그림을 미리 읽을 길이 있다 (대형 구성원도 놓은 뒤 다시 나올 때 첫 등장 멈춤이 없게).

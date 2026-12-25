@@ -85,11 +85,14 @@ func drop_step(extra_live: Array = []) -> void:
 	if _drop.is_empty():
 		return
 	var old: Resource = _drop.pop_front()
-	var live := {}  # 이번·다음 바퀴 + 줄에 되돌아간 졸병(extra_live)이 쓰는 시트
-	for r in _held.values() + _ready.values() + extra_live:
+	var live := {}  # 이번·다음 바퀴가 쓰는 시트: 놓지 않고 줄에서도 뺀다 (그 바퀴가 끝나면 hold가 다시 줄에 올린다)
+	for r in _held.values() + _ready.values():
 		for s: SpriteSheetSet in _sheets_of(r):
 			live[s] = true
-	var alive := {}  # 살아 있는 적이 닿는 시트 전부 (정예의 부르기 단계 시트도: 66%·33%에 나온다)
+	var alive := {}  # 살아 있는 적 + 줄에 되돌아간 졸병(extra_live)이 닿는 시트 전부: 놓지 않고 기다린다 (줄이 빈 뒤 다시)
+	for r in extra_live:
+		for s: SpriteSheetSet in _sheets_of(r):
+			alive[s] = true
 	var seen := {}
 	var tree := Engine.get_main_loop() as SceneTree
 	for n in (tree.get_nodes_in_group(Enemy.GROUP) if tree else []):
