@@ -1,6 +1,6 @@
 extends "res://tools/shots/hero_motion_clip.gd"
 ## 순신 칼질 리듬 재기 + 나란히 영상 (12-25 "빨리감기 작업하면서 리듬이 망가졌어"): 동작 자료를 바꿔 끼우며 같은 손 입력을 한 번에 —
-## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람. 자료마다 <출력>/<판>/f_NNN.jpg + [beat] 줄
+## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람 → 1-2-3-넷째 → 걸으며 1-2-3. 자료마다 <출력>/<판>/f_NNN.jpg + [beat] 줄
 ## (판 틀 구간 동작 | 몸 기준 칼끝 자리 cm | 가슴·엉덩이 돌기 | 멈칫 중 | 사건). 판 이름 dump = 영상 없이 원본 동작만 sources.json으로 (박자표를 밖에서 셈해 보려고).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> 26 now ...
 ## 판 이름 = tools/shots/motion_old/yi_sun_sin_<판>.tres (26 = 판 23~27과 같은 자료), now = 지금 자료.
@@ -8,7 +8,7 @@ extends "res://tools/shots/hero_motion_clip.gd"
 const HERO := &"yi_sun_sin"
 const SHOT := Vector2i(330, 440)
 const SOURCES := ["doublecomboattack", "web_weaponcombo1", "righthandswordslash", "chargedupwardslash", "doublebladespin", "triplecomboattack", "web_weaponcombo", "idle"]
-const END := 420
+const END := 590
 
 var _ev := ""
 
@@ -44,7 +44,7 @@ func _run() -> void:
 	var atk := caster.auto_attack()
 	atk.melee_windup.connect(func(_d: Vector2) -> void: _hits += 1; _ev += "start%d " % atk.chain_step)
 	atk.melee_swung.connect(func(_d: Vector2, _h: int) -> void: _ev += "CONTACT ")
-	caster.skill_started.connect(func(_s: int, d: SkillDef) -> void: _ev += "skill:%s " % d.id)
+	caster.skill_started.connect(func(_s: int, d: SkillDef) -> void: _hits += 1; _ev += "skill:%s " % d.id)
 	var view: Node = player.get_node("PlayerView")
 	var bite := player.hero.blade_bite
 	var stops := bite.stop_times.duplicate()
@@ -91,7 +91,7 @@ func _copy(from: Live3DHeroData, to: Live3DHeroData) -> void:
 ## 틀 번호 → 손 입력. 손 평타는 여섯(1-2-3 두 바퀴)만, 넷째 기술은 안 나가게 연타 수를 비운다.
 func _beat(f: int, player: Player, caster: SkillCaster, atk: AutoAttack, foe: Enemy, spot: Vector2) -> void:
 	player.move_input = Vector2.ZERO
-	var part := "tap" if f < 150 else "auto" if f < 290 else "pado" if f < 345 else "kal"
+	var part := "tap" if f < 150 else "auto" if f < 290 else "pado" if f < 345 else "kal" if f < 420 else "four" if f < 520 else "walk"
 	if part != _part:
 		_part = part
 		_hits = 0
@@ -103,10 +103,14 @@ func _beat(f: int, player: Player, caster: SkillCaster, atk: AutoAttack, foe: En
 			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
 	player.global_position = spot
 	foe.global_position = spot + Vector2(95, 10)
-	caster.combo.streak = mini(caster.combo.streak, 2)
+	if part != "four":
+		caster.combo.streak = mini(caster.combo.streak, 2)
+	if part == "walk":
+		player.move_input = Vector2.RIGHT
 	if part != "auto":
 		atk.hold_auto(0.2)
-	if part == "tap" and f >= 8 and _hits < 6 and atk.can_manual(caster.tap_gap()):
+	var want := 6 if part == "tap" and f >= 8 else 4 if part == "four" and f >= 428 else 3 if part == "walk" and f >= 530 else 0
+	if _hits < want and atk.can_manual(caster.tap_gap()):
 		caster.combo_tap()
 
 
