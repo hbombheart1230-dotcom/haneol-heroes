@@ -97,5 +97,5 @@ func _shards(k: float, a: float) -> void:
 		for n in d.pop_shards:
 			var way := Vector2.from_angle(_turn + i * 1.3 + TAU * n / d.pop_shards) * Vector2(1.0, d.pop_flat) * d.pop_fly * (1.0 if n % 2 == 0 else 0.68)
 			var at := pts[i] - global_position
-			lines.add(PackedVector2Array([at + way * head, at + way * lerpf(head, tail, 0.5), at + way * minf(tail, head)]), d.pop_shard_px, a)
+			lines.add(PackedVector2Array([at + way * head, at + way * lerpf(head, tail, 0.5), at + way * minf(tail, head)]), d.pop_shard_px, a, true)
 	lines.flush(self)

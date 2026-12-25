@@ -11,12 +11,12 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_swell: float = 0.32
 @export var pop_glow: float = 0.5
 ## 별 크기 (부풀기 전 → 다 부풀었을 때 → 터졌을 때, px), 납작한 몫 (바닥 원근).
-@export var pop_px: Vector3 = Vector3(60, 130, 300)
+@export var pop_px: Vector3 = Vector3(60, 140, 330)
 ## 크게 터지는 별끼리의 가장 가까운 거리 (몰린 별은 한 덩어리로 뭉치지 않게 하나만), 별마다 튀는 조각 수·날아가는 거리·굵기 (px).
-@export var pop_apart: float = 130.0
+@export var pop_apart: float = 100.0
 @export var pop_shards: int = 7
 @export var pop_fly: float = 210.0
-@export var pop_shard_px: float = 34.0
+@export var pop_shard_px: float = 30.0
 @export var pop_flat: float = 0.7
 ## 별 하나가 맞는 반경, 졸병이 튕겨 나가는 거리 (px), 흔들림.
 @export var pop_radius: float = 140.0
@@ -28,12 +28,12 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var gather_late: float = 0.18
 @export var gather_glow: float = 0.55
 ## 별빛 줄 굵기 (px), 한 줄의 길이 (가는 길의 몫), 옆으로 휘는 몫.
-@export var gather_px: float = 64.0
-@export var gather_len: float = 0.55
+@export var gather_px: float = 40.0
+@export var gather_len: float = 0.7
 @export var gather_bow: float = 0.16
 ## 내리꽂는 빛: 높이, 굵기 (px), 적 등 뒤 별 크기 (적 키의 배), 흔들림.
 @export var gather_fall: float = 520.0
-@export var gather_fall_px: float = 170.0
+@export var gather_fall_px: float = 130.0
 @export var gather_star: float = 3.0
 @export var gather_shake: float = 0.55
 ## 센 적을 찾는 반경 (별마다, px).

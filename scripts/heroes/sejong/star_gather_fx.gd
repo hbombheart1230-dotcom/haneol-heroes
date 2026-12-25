@@ -100,14 +100,22 @@ func _draw() -> void:
 			var way := PackedVector2Array()
 			for q in SEG:
 				way.append(_way(pts[i], 1.0 if i % 2 == 0 else -1.0, lerpf(head, tail, float(q) / (SEG - 1))))
-			lines.add(way, d.gather_px, 1.0)
+			lines.add(way, d.gather_px, 1.0, true)
 		lines.flush(self)
 		if came > 0:
 			StarTail.star(self, StarForms.STAR, heart, Vector2.ONE * _tall * d.gather_star * 0.5 * came / pts.size(), Color.WHITE)
 		return
 	var k := clampf((_t - strike_at()) / d.gather_glow, 0.0, 1.0)
 	var a := 1.0 - k * k
-	lines.add(PackedVector2Array([Vector2(0, 8), Vector2(0, -d.gather_fall * 0.3), Vector2(0, -d.gather_fall * 0.65), Vector2(0, -d.gather_fall)]),
-		d.gather_fall_px * lerpf(1.0, 0.35, k), a)
+	lines.add(_fall(),
+		d.gather_fall_px * lerpf(1.0, 0.35, k), a, true)
 	lines.flush(self)
 	StarTail.star(self, StarForms.STAR, heart, Vector2.ONE * _tall * d.gather_star * lerpf(0.75, 1.0, 1.0 - pow(1.0 - k, 4.0)), Color(1, 1, 1, a))
+
+
+## 하늘에서 발밑까지 곧은 길.
+func _fall() -> PackedVector2Array:
+	var way := PackedVector2Array()
+	for q in SEG:
+		way.append(Vector2(0, lerpf(10.0, -d.gather_fall, float(q) / (SEG - 1))))
+	return way
