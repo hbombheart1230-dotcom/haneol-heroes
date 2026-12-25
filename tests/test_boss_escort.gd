@@ -74,6 +74,9 @@ func test_the_escort_comes_first_from_hard_on() -> void:
 			if mode >= 1:
 				assert_str(String(BossEscort.enemy_of(sp, c.escort).id)).is_equal(String(c.escort.id))
 				assert_object(BossFrameCalls.entrance_mid(sp, c)).is_null()
+				var early := BossEscort.find(sp, c.escort)  # 부르는 줄이 비어 있으면 바로 온다
+				if early:
+					early.free()
 				var mid := pool.any(func(m: EnemyData) -> bool: return m.id == c.escort.id)
 				var pick := func() -> String: return String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)
 				assert_bool(pick.call() == String(c.escort.id)).override_failure_message(note).is_equal(mid)  # 쓰러졌으면 광폭에 다시
@@ -307,7 +310,43 @@ func test_a_rushing_escort_waits_its_turn() -> void:
 	CommanderTurn.reset()
 
 
-## 다른 적장이 예고 중이면 끼어들지 않는다 (큰 예고는 하나씩).
+## 빈틈은 호위가 쉬는 중이라 놓쳐도 5초 안의 다음 쉬는 때에 메운다.
+func test_a_missed_gap_is_kept() -> void:
+	var r := _pair("manchuria_395", 1, Vector2(180, 100))
+	var b: Enemy = r[0]
+	var e: Enemy = r[1]
+	_wind(b, r[2], 0.2)
+	BossEscort.tick(b, sp)
+	b.attack.state = EnemyAttack.State.READY
+	e.attack.hold_left = 1.0
+	BossEscort.tick(b, sp)
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+	e.attack.hold_left = 0.0
+	now += 4.0
+	BossEscort.tick(b, sp)
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+
+
+## 빈틈: 다른 적장의 예고와 치는 때가 어긋나고 도형이 안 겹치면 되고, 겹치면 안 된다. 대장과 겹칠 때는 언제나 안 된다.
+func test_cover_follows_the_commander_turn() -> void:
+	var r := _pair("myeongnyang_1597", 1, Vector2(150, 100))
+	var e: Enemy = r[1]
+	e.attack.data = BossEscort.strike_of(e, r[2])
+	var o := sp.spawn_at(load("res://data/enemies/my_vice_admiral.tres"), Vector2(-400, 100))
+	o.set_physics_process(false)
+	o.attack.hold_left = 0.0
+	assert_bool(BossEscort.turn_free(e, player, false)).is_true()
+	assert_bool(o.attack.begin_windup(o.global_position, player)).is_true()
+	o.attack.late_hold = 0.0
+	o.attack._timer = 1.0
+	assert_bool(BossEscort.turn_free(e, player, false)).is_false()
+	o.attack._timer = 0.2
+	assert_bool(BossEscort.turn_free(e, player, false)).is_equal(not CommanderTurn.overlaps(e, player, o.attack))
+	assert_bool(BossEscort.turn_free(e, player, true)).is_false()
+	o.attack.cancel()
+
+
+## 다른 적장이 예고 중이면 겹치지 않는다 (예고 셋은 없다).
 func test_waits_for_another_commander() -> void:
 	var r := _pair("myeongnyang_1597", 2, Vector2(150, 100))
 	var o := sp.spawn_at(load("res://data/enemies/my_vice_admiral.tres"), Vector2(-200, 100))

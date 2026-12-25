@@ -20,8 +20,8 @@ extends Resource
 @export var max_width: float = 100.0
 
 @export_group("어려움: 빈틈 메우기")
-## 그로기가 끝난 뒤·큰 공격이 지나간 뒤 이 초 안에 끼어들고, 한 번 끼어들면 이 초 동안 쉰다.
-@export var cover_time: float = 2.5
+## 그로기가 끝난 뒤·큰 공격이 지나간 뒤 이 초 안에 대장이 쉬는 때 끼어들고 (호위가 맞아 비틀거리는 동안 놓치지 않게 길다), 한 번 끼어들면 이 초 동안 쉰다.
+@export var cover_time: float = 5.0
 @export var cover_every: float = 6.0
 
 @export_group("지옥: 정해진 겹침")

@@ -4,7 +4,7 @@ extends RefCounted
 ##   보통: 끼어들지 않는다. 대장이 큰 공격을 할 때는 광폭 중에도 비켜선다 (BossHush.keep_dist).
 ##   어려움: 대장의 빈틈 — 그로기가 끝난 직후, 큰 공격이 지나간 뒤 — 에 제 줄 공격 한 타.
 ##   지옥: 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
-## 묶기·끌기·디버프·필살 동안과 뒤에는 안 하고, 다른 적장이 예고 중이면 안 한다 (큰 예고는 하나씩). 바닥 줄은 어느 난이도든 보인다.
+## 묶기·끌기·디버프·필살 동안과 뒤에는 안 하고, 다른 적장의 예고와는 적장 차례대로 (turn_free). 바닥 줄은 어느 난이도든 보인다.
 
 const STATE := &"boss_escort"
 const MINE := &"boss_escort_attack"
@@ -67,7 +67,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var winding := a.state == EnemyAttack.State.WINDUP
 	var broken := BossBreak.broken(boss)
 	var idle := a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())  # 평타를 끼우려는 참도 빈틈이 아니다
-	if winding and (BigHit.is_big(a.data) or named(a, d)):
+	if winding and (BigHit.is_big(a.data) or named(a, d) or now >= float(s["cover_at"]) + d.any_after):  # 큰 공격이 오래 안 나왔으면 아무 공격 뒤나
 		s["big"] = true  # 사슬이 끝나 쉴 때까지 들고 있는다 (연속기 한가운데가 빈틈으로 보이지 않게)
 	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and idle and not broken):
 		s["open"] = now + d.cover_time
@@ -76,15 +76,15 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	s["broken"] = broken
 	if broken or quiet(boss):
 		return
-	if bool(s["big"]) and now >= float(s["cover_at"]):
+	if (bool(s["big"]) or now < float(s["open"])) and not idle and now >= float(s["cover_at"]):
 		_ready(sp, d, 0.1)  # 빈틈이 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
 		if not DifficultyGate.hell(boss.difficulty_mode) or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
 		_ready(sp, d, CommanderSpacing.strike_in(a))
 		if CommanderSpacing.strike_in(a) <= d.lead:
-			s["serial"] = a.windup_serial  # 이 예고에는 한 번만 본다
-			if _go(sp, d, s, a):
+			if _go(sp, d, s, a):  # 못 했으면 대장이 칠 때까지 다시 본다 (호위의 타는 늘 0.7초 넘게 뒤)
+				s["serial"] = a.windup_serial  # 한 예고에는 한 번만
 				s["over_at"] = now + d.overlap_every
 				s["cut"] = a.windup_serial
 				s["rested"] = false
@@ -154,7 +154,8 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	var was := a.data
 	if not AttackSwap.pair(a, shot):
 		return false
-	if CommanderTurn.is_rush(e) and CommanderTurn.rush_busy(e, FightSense.now()):  # 돌진은 화면에 한 번에 하나 (적장 차례와 같은 문)
+	# 돌진은 화면에 한 번에 하나, 다른 적장의 예고와는 적장 차례와 같은 규칙으로 (CommanderTurn)
+	if (CommanderTurn.is_rush(e) and CommanderTurn.rush_busy(e, FightSense.now())) or not turn_free(e, p, over != null):
 		AttackSwap.restore(a, was)
 		return false
 	a._cooldown = 0.0
@@ -197,8 +198,19 @@ static func _free(e: Enemy, sp: EnemySpawner) -> bool:
 	var pairs := FoePairs.of(sp)
 	if pairs and pairs.live():  # 협공 외침부터 짝의 공격까지는 다른 적 모두 새 공격 없음
 		return false
-	for o in CommanderSpacing.commanders(e.get_tree()):  # 다른 적장이 예고 중이면 안 한다 (대장은 따로 본다)
-		if o != e and not o.data.is_boss and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
+	return true
+
+
+## 다른 적장(대장은 따로 본다)이 예고 중일 때: 겹침이면 안 한다 (예고 셋은 없다). 빈틈이면 치는 때가 strike_gap 넘게 어긋나고,
+## 둘 다 근접이면 도형도 안 겹칠 때만.
+static func turn_free(e: Enemy, p: Player, over: bool) -> bool:
+	var mine := CommanderSpacing.strike_in_new(e.attack)
+	for o in CommanderSpacing.commanders(e.get_tree()):
+		if o == e or o.data.is_boss or o.attack == null or o.attack.state != EnemyAttack.State.WINDUP:
+			continue
+		if over or CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(o.attack), CommanderSpacing.data().strike_gap):
+			return false
+		if not e.attack.is_shoot() and not o.attack.is_shoot() and CommanderTurn.overlaps(e, p, o.attack):
 			return false
 	return true
 
