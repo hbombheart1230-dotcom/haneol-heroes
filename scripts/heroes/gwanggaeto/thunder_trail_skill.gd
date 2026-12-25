@@ -18,6 +18,10 @@ extends SkillDef
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_damage: int = 6
+## 0보다 크면 (변형 벼락 밴 길) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
+@export var field_spread: float = 0.0
+@export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
+@export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 1.2])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0
@@ -223,7 +227,7 @@ class TrailRun extends SkillRun:
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b)
 		if skill.field_time > 0.0:
-			var z := DamageZone.new()
+			var z: DamageZone = ShockTrailZone.new() if skill.field_spread > 0.0 else DamageZone.new()
 			z.ctx = ctx
 			z.radius = maxf(a.distance_to(b) * 0.5, skill.width)
 			z.duration = skill.field_time
@@ -231,7 +235,16 @@ class TrailRun extends SkillRun:
 			z.damage = skill.field_damage
 			z.color = skill.fx_color
 			var at := (a + b) * 0.5
-			if storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
+			if z is ShockTrailZone:
+				z.no_art = true
+				z.counts = skill.field_limbs
+				z.shares = skill.field_shares
+				z.wait = skill.beat_interval * maxi(skill.beats - 1, 0) + 0.42
+				z.a = a
+				z.b = b
+				z.spread = skill.field_spread
+				z.storm = storm
+			elif storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
 				z.no_art = true
 				var r := z.radius
 				var along := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT

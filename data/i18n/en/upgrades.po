@@ -1507,3 +1507,12 @@ msgstr "Once more"
 
 msgid "글자가 더 멀리까지 돈다"
 msgstr "Letters spin farther out"
+
+msgid "길에 벼락이 남아 친다"
+msgstr "Lightning lingers"
+
+msgid "벽력돌파 · 벼락 밴 길"
+msgstr "Bolt Rush · Shock Trail"
+
+msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
+msgstr "The lingering bolt flashes\nand reaches for foes"
