@@ -5,6 +5,7 @@ extends Node2D
 ## 영웅 몸 가까이(curl_clear)로는 끌지 않는다. 그림은 사임당의 먹 획(dash_ink)을 휘어 만든 가닥 3~5, 그리기 한 번, 적 아래 층 (SkillArtLayer). 수치는 CanvasSkill의 curl_*.
 
 const INK := preload("res://assets/vfx/dash_ink.png")
+const PETAL_INK := preload("res://shaders/petal_ink.gdshader")  ## 먹은 짙게, 꽃잎만 분홍 (FxWarmupLayer가 미리 데운다)
 const LEAD := 0.03       ## 마지막 타 직전에 쓸릴 적을 정한다 (마지막 타에 밖으로 밀린 적을 도로 끌지 않게)
 const KEEP_ROWS := 0.3   ## 쓸려 온 적이 한 줄로 겹치지 않게 남기는 앞뒤 간격의 몫
 const LATE := 0.06       ## 다 감긴 뒤에도 마저 끌어 주는 초
@@ -37,6 +38,8 @@ static func start(p_ctx: SkillContext, p_sk: CanvasSkill, center: Vector2, p_r: 
 	n.land = to
 	n.arms = clampi(cards + 2, 3, ARMS.size())
 	n.wait = p_sk.delay
+	n.material = ShaderMaterial.new()
+	(n.material as ShaderMaterial).shader = PETAL_INK
 	n._spin = VfxRng.range_f(0.0, TAU)
 	p_ctx.add_to_world(n, center)
 	return n
