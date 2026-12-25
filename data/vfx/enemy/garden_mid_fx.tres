@@ -2,11 +2,17 @@
 
 ; 중장 효과 '강하게' (메인 12-13, 사용자 승인): garden_fx 군대 공용 색 그대로, 맞는 순간 세기만 (구루시마와 같은 hit_boost). 정예는 garden_fx 그대로.
 
+[ext_resource type="Resource" path="res://data/vfx/hit/drum_wave.tres" id="hit_drum"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/garden_fx.png" id="3_atlas"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/army_garden.tres" id="army_ramp"]
 [ext_resource type="Resource" path="res://data/vfx/band/army_garden.tres" id="band_piece"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_spear.tres" id="h_rain_spear"]
+[ext_resource type="Resource" path="res://data/vfx/hit/push_belly.tres" id="h_push_belly"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_twin_sickle.tres" id="c_twin_sickle"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_shell.tres" id="c_shell"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_claw.tres" id="c_claw"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -136,3 +142,11 @@ windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
 stage_element = true
+hits = {
+"cone@cc_mantis": ExtResource("c_twin_sickle"),
+"cone@cc2_mantis": ExtResource("c_shell"),
+"cone@mk_mantis_chief": ExtResource("c_claw"),
+"배 울림": ExtResource("h_push_belly"),
+"몸 밀치기": ExtResource("hit_drum"),
+"창 비": ExtResource("h_rain_spear")
+}

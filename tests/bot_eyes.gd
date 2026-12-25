@@ -52,12 +52,14 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
 				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
 				"missed": BotRng.f(&"miss", serial) < minf(miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list)) * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))}
+			_info[a]["notice"] = now + BotPose.meet(e, a, _info[a], d, _visible_tells(sim, list))  # 봇 15: 바닥이 안 보이면 몸짓으로 늦게 (늦게 뜬 바닥은 원래 반응 delay로)
 			if (BotFirstSight.wrong(_info[a]["name"], serial, BotHints.prior(e, a.data)) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial, BotHints.prior(e, a.data))):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
 				_info[a]["misread"] = true
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
 		_relook(inf, now)
+		BotCue.tick(e, a, inf, now)  # 봇 15: 소리·번쩍을 먼저 알아챘으면 그때로
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)
@@ -99,6 +101,10 @@ static func believes_hit(inf: Dictionary, p: Vector2, now: float) -> bool:
 	var a: EnemyAttack = inf["a"]
 	if a.is_shoot() or floor_known(inf, now):
 		return SimDodge.sees(a, p)
+	if BotPose.guessing(inf, now):
+		var guess := BotPose.covers(inf, p)
+		BotPose.tally(inf, guess, p)
+		return guess
 	var c := a.target_point if a.data.kind == EnemyAttackData.Kind.SLAM else a.aim_origin
 	var off := p - c
 	if off.length_squared() < 1.0:
@@ -111,6 +117,8 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 	var a: EnemyAttack = inf["a"]
 	if BotHands.f("edge_err") <= 0.0:
 		return true  # 끝을 틀리지 않는 손 (기계)
+	if BotPose.on() and not inf.has("pose"):
+		return true  # 봇 15: 어림할 것이 아니다 = 바닥이 보인다 (눈보라 속·남기는 규칙까지)
 	var ts := TellShowData.get_default()
 	match ts.mode_for(a.tell_level):
 		TellShowData.Mode.NONE:
@@ -122,4 +130,6 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 
 ## 내닫기 방향 + 오차 (예고마다 하나).
 static func aim(inf: Dictionary, dir: Vector2) -> Vector2:
+	if BotPose.guessing(inf, EnemyAttack.now_sec()):
+		dir = dir.rotated(float(inf["pose"]["turn"]))  # 어림한 방향을 기준으로 피한다
 	return dir.rotated(deg_to_rad(BotRng.range_f(&"aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))

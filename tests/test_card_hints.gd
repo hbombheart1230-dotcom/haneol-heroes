@@ -43,7 +43,7 @@ func test_one_card_short_says_one_more() -> void:
 
 func test_no_line_when_far_or_not_a_skill() -> void:
 	var b := _build()
-	_set_skill(b, &"tap", 1, 1)  # 1장(1단계) → 문턱 3장까지 둘 더라 아직 멀다 (문턱 1·3·5·7)
+	_set_skill(b, &"tap", 7, 99)  # 7장(끝 단계): 더 열릴 단계가 없다. 문턱이 1·3·5·7이라 그 아래에서는 늘 이 패나 다음 한 장이 문턱이다
 	assert_str(UpgradeCardHints.growth_line(_card(b.hero.upgrade_pool, &"haeryong_wide"), b, 1)).is_empty()
 	assert_str(UpgradeCardHints.growth_line(_card(b.hero.upgrade_pool, &"swift"), b, 1)).is_empty()
 

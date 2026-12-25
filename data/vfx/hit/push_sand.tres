@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 사다모리 북 박자 (30): 모래에 무른 골이 끝까지 패이고 모래 먼지가 높이 솟았다 흩어진다. 돌은 없다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sand_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+press = true
+shade = false
+squash = 1.0
+press_run = 0.2
+press_wide = 0.13
+press_cracks = 1.0
+press_soft = 0.6
+life = 0.95
+jets = true
+thick = 0.34
+rise = 0.4
+fly = 0.46
+trail = 0.1
+from = 0.15
+reach = 1.0
+peak = 1.2
+fill = 0.58
+peak_time = 0.2

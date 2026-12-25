@@ -31,6 +31,7 @@ func _run() -> void:
 	for tip in TipList.get_default().tips:  # 첫 안내 띠가 그림자를 가리지 않게
 		GameSettings.tips_seen.append(String(tip.id))
 	GameSettings.save_settings()
+	FightRng._rng.seed = 5  # 항아리 자리가 실행마다 같게
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

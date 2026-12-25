@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 먹비 화살 비 (30): 먹 묻은 살이 꽂히고 먹 방울이 튄다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 1
+shot_dark = Color(0.08, 0.08, 0.1, 1)
+shot_light = Color(0.35, 0.37, 0.42, 1)
+jets = true
+sticky = 0.4
+thick = 0.09
+rise = 0.34
+fly = 0.34
+life = 0.55

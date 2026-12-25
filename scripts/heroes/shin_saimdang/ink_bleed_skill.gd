@@ -19,6 +19,13 @@ extends SkillDef
 @export var finale_stop: float = 0.0
 @export var finale_shake: float = 0.0
 @export var finale_sfx: StringName = &""
+@export_group("거듭 번짐 (메인 12-25 30: 옛 '먹 길게'가 앉았던 '많이' 자리, 패 한 장 = +1번)")
+## 처음 번짐 뒤 rebloom_delay초마다 같은 길에 먹이 한 번 더 번져 한 번 더 친다 (피해 = 처음의 rebloom_share, 뒤 번짐일수록 rebloom_fade배씩 옅게).
+## 마무리 꽃·먹구름·먹 튀김·꽃 그림은 처음 한 번만 (번짐마다 새로 생기지 않는다). 숨은 피해 %가 아니라 눈에 보이는 번짐 횟수.
+@export var rebloom: int = 0
+@export var rebloom_delay: float = 0.6
+@export var rebloom_share: float = 0.6
+@export var rebloom_fade: float = 0.85
 @export_group("큰 변형 · 먹구름")
 ## 0보다 크면 번진 먹이 끝날 때 한 번 터진다 (피해).
 @export var burst_damage: int = 0
@@ -71,6 +78,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
 	splash(ctx, a, b)
+	rebloom_waves(ctx, a, b, steps)
 	if burst_damage > 0:
 		return BurstRun.new(self, ctx, a, b)
 	return SkillRun.instant(0)
@@ -103,6 +111,34 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 		if finale_sfx != &"" and Feedback.instance:
 			Feedback.instance.play(finale_sfx, 0.0)
 	return n
+
+
+## 거듭 번짐: 같은 길에 웅덩이를 rebloom_delay초 간격으로 rebloom번 더 (그림은 처음의 먹 띠를 다시). 반환: 예약한 번짐 수 (시험).
+func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> int:
+	if rebloom <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var host: Node = ctx.player.get_parent()
+	for k in range(1, rebloom + 1):
+		var dmg := maxi(roundi(damage * rebloom_share * pow(rebloom_fade, k - 1)), 1)
+		TickDelay.after(host, rebloom_delay * k, func() -> void:
+			if not is_instance_valid(ctx.player):
+				return
+			ctx.strip(a, b)
+			for i in steps + 1:
+				var z := DamageZone.new()
+				z.ctx = ctx
+				z.radius = width * grow_from
+				if not is_equal_approx(grow_to, grow_from):
+					z.radius_end = width * grow_to
+				z.duration = duration
+				z.interval = interval
+				z.damage = dmg
+				z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
+				if slow_start >= 0.0:
+					z.slow_end = slow_factor
+				z.color = fx_color
+				ctx.add_to_world(z, a.lerp(b, float(i) / steps)))
+	return rebloom
 
 
 ## 먹 갈래 간판: 길 끝 b에서 방울 splash_drops개가 사방으로 튀어 splash_delay초 뒤 작은 번짐 (길 방향부터 고르게). 반환: 예약한 수 (시험).
@@ -178,7 +214,8 @@ class BurstRun extends SkillRun:
 			for en in ctx.enemies_near_segment(a, b, skill.width * 0.6):
 				if ctx.hit(en, skill.burst_damage):
 					hits += 1
-			ctx.strip(a, b)
+			for k in 3:  # 길을 따라 속이 찬 먹 얼룩 셋이 한꺼번에 크게 터진다 (맞는 폭 끝까지). 흰 조각 하나만 튀던 것 (12-25)
+				InkSplat.spawn(ctx, a.lerp(b, k * 0.5), skill.width * 0.6 + 20.0)
 			ctx.impact(b, b - a)
 			finished = true
 		return finished

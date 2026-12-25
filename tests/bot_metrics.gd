@@ -274,6 +274,9 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["first_sight"] = BotFirstSight.c
 	d["potion"] = BotHeal.c if BotHeal.on() else BotPotion.c
 	d["hints"] = BotHints.c
+	d["pose"] = BotPose.c
+	d["cue"] = BotCue.c
+	d["floor_out"] = BotFloorOut.c
 	d["heal_log"] = BotHealLog.report()
 	d["mood"] = BotMood.stats()
 	d["thumb"] = BotThumb.c

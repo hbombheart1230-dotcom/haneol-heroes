@@ -326,8 +326,8 @@ msgid "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
 msgstr "Insects fly and bite 20% faster, with +1 bite"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 깊은 먹"
-msgstr "Ink Bloom · Deep Ink"
+msgid "발묵 · 거듭 번짐"
+msgstr "Ink Bloom · Rebloom"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번짐 지속 +1초"
@@ -398,8 +398,8 @@ msgid "풀벌레 · 화접도"
 msgstr "Swarm · Butterfly Scroll"
 
 #: data/upgrades/shin_saimdang_major.tres:description
-msgid "나비 셋이 더 날아온다"
-msgstr "Three butterflies join the swarm"
+msgid "벌레가 두 입 물면 나비 둘로 번져\n옆 적에게 날아간다"
+msgstr "After two bites, two butterflies\nfly on to nearby foes"
 
 #: data/upgrades/shin_saimdang_major.tres:title
 msgid "발묵 · 먹구름"
@@ -450,8 +450,8 @@ msgid "파도격 · 연파"
 msgstr "Tide Strike · Rolling Waves"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "연타 +1회"
-msgstr "Combo +1 hit"
+msgid "연타 +1회\n지나간 길을 곧 한 번 더 울린다"
+msgstr "Combo +1 hit\nYour wake echoes once more"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "파도격 · 긴 물길"
@@ -1080,8 +1080,8 @@ msgstr "The slam hits a wider area"
 msgid "잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)"
 msgstr "The same ground quakes again\na moment later (70% damage)"
 
-msgid "벼락이 친 길에 2.5초 동안\n작은 벼락이 계속 떨어진다"
-msgstr "Small bolts keep raining\non your path for 2.5s"
+msgid "벼락이 친 길에 전기가 남아\n2.5초 동안 계속 친다"
+msgstr "Electricity stays on the path\nand keeps striking for 2.5s"
 
 msgid "벼락이 옆 적 둘에게 튄다"
 msgstr "Bolts leap to two nearby foes"
@@ -1110,11 +1110,11 @@ msgstr "Slams the same spot again\na moment later (70% damage)"
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "벌레가 한 입 더 문다"
-msgstr "Insects bite once more"
+msgid "벌레가 두 입 더 문다"
+msgstr "Insects bite twice more"
 
-msgid "먹이 1초 더 남는다"
-msgstr "Ink lasts 1s longer"
+msgid "먹이 한 번 더 번진다"
+msgstr "Ink spreads once more"
 
 msgid "먹이 더 넓게 번진다"
 msgstr "Ink spreads wider"

@@ -7,14 +7,16 @@
 [resource]
 script = ExtResource("1_c")
 palette = ExtResource("pal")
-draw = 0.12
+draw = 0.14
 hold = 0.06
 dry = 0.3
-cover = 0.35
-bow = 0.42
-depth = 0.85
-edge_px = 10.0
-leaves = 8
+cover = 0.75
+leaf_out = 0.75
+blunt = 0.8
+bow = 0.38
+depth = 0.98
+edge_px = 14.0
+leaves = 10
 leaf_px = 15.0
 leaf_fat = 0.55
-leaf_fly = 140.0
+leaf_fly = 170.0

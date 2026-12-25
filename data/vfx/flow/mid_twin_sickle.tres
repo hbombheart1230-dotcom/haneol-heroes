@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 쌍낫 (30): 두 낫이 나란히 두 획.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mid_twin_sickle_spin.tres" id="spin"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.06
+hold = 0.04
+dry = 0.34
+depth = 0.24
+edge_px = 5.0
+lines = 2
+line_gap = 0.32
+leaves = 4
+leaf_px = 20.0
+leaf_fat = 0.17
+leaf_fly = 150.0
+spin = ExtResource("spin")

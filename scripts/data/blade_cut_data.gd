@@ -21,8 +21,24 @@ extends Resource
 ## 부채꼴에서 안쪽에서 시작해 바깥으로 감기는 몫 (반지름의): 한 바퀴 도는 베기가 고리로 읽히지 않게. 0 = 판정 끝만 따라감.
 @export var spiral: float = 0.0
 @export var edge_px: float = 6.0
+## 쓸고 가는 쪽이 안 정해진(sweep_side 0) 부채꼴 연타를 한 번씩 반대로 (당랑거철: 두 앞발이 번갈아).
+@export var alternate: bool = false
+## 부채꼴의 획을 곧게 펴는 몫 (0 = 판정 끝을 따라 둥글게, 1 = 양 끝을 잇는 곧은 줄): 창의 긴 후리기. 판정은 그대로.
+@export_range(0.0, 1.0) var straight: float = 0.0
+## 양 끝의 뭉툭함 (0 = 뾰족한 낫·칼, 1 = 뭉툭한 도끼).
+@export var blunt: float = 0.0
+## 날이 지나간 자리에 잠깐 남는 가는 금: 진하기 (0 = 없음)와 남는 초 (자국이 마르기 시작한 때부터).
+@export var crack: float = 0.0
+@export var crack_time: float = 0.35
+## 금이 안쪽으로 뻗는 길이 (띠 폭의 몫).
+@export var crack_reach: float = 0.6
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
+## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
+@export var lines: int = 1
+@export var line_gap: float = 0.2
+## 한 바퀴(360°) 도는 베기에 대신 긋는 것: 꼬리가 먼저 마르고 안에서 바깥으로 감겨 고리로 안 보인다. 없으면 이 획 그대로.
+@export var spin: BladeCutData
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0
@@ -30,7 +46,9 @@ extends Resource
 @export var leaf_fat: float = 0.17
 @export var leaf_fly: float = 110.0
 @export var leaf_life: float = 0.6
+## 조각이 밀려나는 쪽: 0 = 칼이 가는 쪽, 1 = 날 앞쪽 (무거운 도끼가 앞으로 밀어냄).
+@export var leaf_out: float = 0.0
 
 
 func life() -> float:
-	return maxf(draw + hold + dry, leaf_life + draw if leaves > 0 else 0.0)
+	return maxf(draw + hold + maxf(dry, crack_time if crack > 0.0 else 0.0), leaf_life + draw if leaves > 0 else 0.0)

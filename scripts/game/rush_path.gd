@@ -121,7 +121,7 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary, way: S
 		_wear(progress, build, u)
 
 
-## 실제 판이 대장 직전에 더 받는 장 수 (안 켠 봇·시험 판, 표에 패가 없는 원정 조합은 0 = 표 그대로).
+## 실제 판이 대장 직전에 더 받는 장 수 (안 켠 봇·시험 판, 표에 패가 없으면 0 = 표 그대로).
 static func extra_cards(progress: RunProgress, row: Dictionary) -> int:
 	var r := progress.rules()
 	return maxi(r.boss_extra_cards, 0) if r and (ask or extra) and not (row.get("stacks", {}) as Dictionary).is_empty() else 0

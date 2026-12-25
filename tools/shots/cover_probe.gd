@@ -53,6 +53,7 @@ func _run() -> void:
 		cf.fx_ring_art = null
 		cf.fx_ring_size = 2.3
 		cf.fx_ring_grow = 0.0
+	FightRng._rng.seed = 5  # 항아리 자리가 실행마다 같게
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:

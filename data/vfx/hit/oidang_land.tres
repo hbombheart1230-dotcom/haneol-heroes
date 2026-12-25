@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오이당 뛰어 덮치기 착지 (30): 제 몸무게에 밀려난 연못 진흙이 몸 밖으로 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+trail = 0.13
+crown = true
+from = 0.6
+shade_life = 0.5
+sticky = 0.7
+crumble = 0.3
+fingers = 17.0
+chips = true
+chip_long = 1.2
+life = 0.95
+fly = 0.5
+chip_rise = 0.8
+cool = 0.05
+crown_to = 1.0
+rise = 0.95
+thick = 0.16
+chip_size = 0.17
+chip_from = 0.8
+peak = 1.75
+peak_time = 0.18
+chip_soft = 1.0
+chip_dark = Color(0.27, 0.18, 0.09, 1)
+chip_light = Color(0.8, 0.64, 0.4, 1)
+fill = 0.32
+reach = 1.42

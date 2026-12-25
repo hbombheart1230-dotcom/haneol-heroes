@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 죽림공 당랑거철 (30, 게임에서 보이는 것은 앞 세 번 — 네 번째는 필살의 큰 낫 두 획 PilsalShapeFx가 대신 그린다): 낫 2연과 같은 결의 날 하나가 판정 부채 끝을 따라 번갈아 스친다 (풀 덩어리 그림 대신, 다음 타 전에 마름).
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.09
+dry = 0.32
+depth = 0.36
+edge_px = 7.0
+alternate = true
+leaves = 5
+leaf_px = 21.0
+leaf_fly = 140.0
+leaf_life = 0.5

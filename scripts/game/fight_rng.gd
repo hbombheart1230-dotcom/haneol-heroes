@@ -7,6 +7,8 @@ extends RefCounted
 ## 게임은 판마다 섞이고(randomize), 시뮬·시험은 seed_run(씨앗)으로 이 줄과 전역 줄을 함께 고정한다.
 
 static var _rng := _make()
+## 이 앱에서 몇째 판인가 (fork에만 섞는다). 보통의 앞 물결은 싸움 난수를 한 번도 안 뽑아, 일찍 지고 다시 하면 줄의 자리가 그대로다 (독립 검토 12-25).
+static var _run := 0
 
 
 static func _make() -> RandomNumberGenerator:
@@ -27,7 +29,19 @@ static func i() -> int:
 	return _rng.randi()
 
 
+## 이 판의 다른 난수 줄에 줄 씨앗 (12-24): 줄을 뽑지 않고 지금 자리에서 갈라 낸다 — 싸움 난수의 차례는 그대로다.
+## 게임은 판마다 다르고, seed_run으로 고정한 시뮬·시험·촬영은 늘 같다. salt = 쓰는 곳마다 다른 수.
+static func fork(salt: int) -> int:
+	return hash([_rng.seed, _rng.state, _run, salt])
+
+
+## 새 판 (Main이 장면을 열 때마다). 싸움 난수는 뽑지 않는다.
+static func new_run() -> void:
+	_run += 1
+
+
 ## 시뮬·시험: 싸움 줄과 전역 줄을 같은 씨앗으로 (전역 줄을 쓰는 남은 곳도 예전처럼 고정).
 static func seed_run(value: int) -> void:
 	seed(value)
+	_run = 0
 	_rng.seed = value

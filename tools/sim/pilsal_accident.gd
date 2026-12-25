@@ -80,7 +80,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(seed_value)
 	_rng.seed = seed_value
-	var main: Node = await ShotStage.open(self, stage, hero)
+	var main: Node = await ShotStage.open(self, stage, hero, seed_value)
 	for i in 120:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner

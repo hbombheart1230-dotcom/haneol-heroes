@@ -27,7 +27,8 @@ static func gates_open(a: EnemyAttack, self_pos: Vector2) -> bool:
 static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	if a.state != EnemyAttack.State.READY or player == null or TellUnderUi.banner_holding() or SetPieceHush.holding() or not EnemyLeap.can_start(a.data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
 		return false
-	if a.is_shoot() and a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
+	if a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격·이어치기·맞춰 덤비기 모두 여기를 지난다
+		_drop_stale_chain(a)
 		return false
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := a.aim_dir if a._chained and a.data.chain_turn_max_deg > 0.0 and not a.last_charge_clipped else Vector2.ZERO
@@ -60,6 +61,16 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._evaded = false
 	a._was_inside = a.contains(player.global_position)
 	return true
+
+
+## 화면 밖이라 못 낸 근접 이어치기가 STALE_CHAIN초 넘게 묵으면 버리고 처음 공격부터 (이어치기는 거리·숨죽임·상한 문을 건너뛰어서,
+## 몇 초 뒤 화면에 들자마자 불쑥 나가면 안 된다 — 독립 검토 12-25).
+const STALE_CHAIN := 1.0
+
+static func _drop_stale_chain(a: EnemyAttack) -> void:
+	if a._chained and not a.is_shoot() and a.since_strike() > a._recover_total + STALE_CHAIN:
+		a._chained = false
+		AttackSwap.restore(a, ChainRestart.next(a, a._last_dist))
 
 
 ## 겨눌 자리·방향·걸어 들어갈 거리 (예고 길이 w로 앞질러 조준).
@@ -102,6 +113,12 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 	return EnemyAttack.Result.NONE
 
 
+## 실제로 칠 때까지 남은 초: 다 찬 뒤 쥐고 있는 한 박자(late_hold)까지. 예고 중이 아니면 INF (맞기 직전의 그림이 일찍 나오지 않게).
+static func strike_left(a: EnemyAttack) -> float:
+	var waits := a.late_hold > 0.0 and not a._holding and not a._chain_hit and not a.is_shoot()
+	return a.windup_left() + (a.late_hold if waits else 0.0)
+
+
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
@@ -117,6 +134,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._skip_follow = true
 		a._timer = maxf(a._timer, a.data.miss_recovery)  # 이어치지 않으면 원래 때릴 틈
 		a._recover_total = a._timer
+	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
+		a._skip_follow = true
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
 	if a.basic:

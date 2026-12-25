@@ -20,6 +20,7 @@ ally_speed_mult = 1.3
 spread_px = 70.0
 
 [sub_resource type="Resource" id="Drum_slam"]
+resource_name = "몰이 발굽"
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack"

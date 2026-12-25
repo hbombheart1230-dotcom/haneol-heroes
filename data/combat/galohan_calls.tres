@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="BossFrameCallsData" format=3]
+; fall_back_time 4 → 2.5 (12-25): 답에 당한 그로기 뒤에 단계 넘김과 이어져 제자리에 5.1초까지 서 있었다 (진짜 판 12씨앗, boss_idle_run). 이만주·모용희·갈다합과 같은 값.
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="2_chaser"]
@@ -21,7 +22,7 @@ entrance_gunners = ExtResource("4_ea")
 entrance_mid_slot = 0
 frenzy_mid_slot = 1
 fall_back_px = 270.0
-fall_back_time = 4.0
+fall_back_time = 2.5
 fall_back_speed_mult = 1.6
 harass_damage_mult = 0.5
 melee_cap = 16

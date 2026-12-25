@@ -158,7 +158,7 @@ static func _swap_near(e: Enemy, a: EnemyAttack) -> bool:
 	if a.data.follow_up and a.data.follow_up.debuff == null:
 		fits.append(a.data.follow_up)
 	var was: Variant = BossPatternPicker.key_of(a.last_struck) if a.last_struck else null
-	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return BossPatternPicker.key_of(x) != was and BossPatternPicker.key_of(y) == was)
+	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return not is_same(BossPatternPicker.key_of(x), was) and is_same(BossPatternPicker.key_of(y), was))  # 열쇠는 이름(글) 또는 자료: 형이 달라 ==로 견주면 오류
 	return not fits.is_empty() and AttackSwap.basic(a, fits[0])
 
 
@@ -271,7 +271,15 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 	rule.secs = secs
 	e.set_meta(HINT, rule)
 	if b.word != "" and rule.word():
-		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, b.word_y)
+		if b.word_delay <= 0.0 or not e.is_inside_tree():
+			BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, b.word_y)
+			return
+		var run := of(e)
+		var ref: WeakRef = weakref(e)
+		TickDelay.after(e, b.word_delay, func() -> void:  # 판 틱으로. 그 사이 풀렸으면 안 뜬다. 늦게 떠도 읽을 만큼은 (0.7초)
+			var o := ref.get_ref() as Enemy
+			if o and run != null and of(o) == run:
+				BigBeatCueView.stagger(o, b.word, maxf(maxf(secs, 0.8) - b.word_delay, 0.7), b.word_px, b.word_y))
 
 
 ## 지금 걸린 것의 안내 정도 (화살촉을 그리는 쪽이 읽는다). 모르면 다 보인다.

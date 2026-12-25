@@ -65,10 +65,13 @@ func _ready() -> void:
 		if sh == SjBand.SHADER:  # MultiMesh 길
 			var look: SjLetterData = load("res://data/vfx/sj_letters.tres")
 			for row in look.warm_rows:
-				SjBand.make(self, look, row, 1.0, 0.0, 0.1, 0.02).show_at(PackedVector2Array([Vector2.ZERO]), PackedFloat32Array(), 1.0, -1.0, 9.0)
+				SjBand.make(self, look, row, 1.0, 0.0, 0.1, 1.0)  # 세기 1.0: 옅음은 이 층의 0.012만 (0.02를 또 곱하면 0.007 아래라 안 그려진다).show_at(PackedVector2Array([Vector2.ZERO]), PackedFloat32Array(), 1.0, -1.0, 9.0)
 			continue
 		if sh == GwStorm.BOLT:  # 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다
 			GwStorm.warm(self)
+			continue
+		if sh == BossHitFx.JET:
+			BossHitFx.warm(self)
 			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)

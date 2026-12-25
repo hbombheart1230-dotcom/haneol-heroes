@@ -56,7 +56,7 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 		return null
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
-	var ramp := BossElementFx.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
+	var ramp := BorrowedMoveLook.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
 	if v == null or ramp == null:
 		return v
 	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
@@ -232,8 +232,8 @@ static func strike(e: Enemy) -> void:
 	var boost := fx.boost() if fx else 1.0
 	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = BossElementFx.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
-	i = BossElementFx.timed(fx, d, framed(i, fx, t, fr))
+	s = BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
+	i = BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr))
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
@@ -255,7 +255,7 @@ static func strike(e: Enemy) -> void:
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossLateMark.lay(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
@@ -361,13 +361,13 @@ static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null, band_len: float = 0.0) -> void:
-	if m == null:
+	if m == null or BossHitFx.marked(m, pos, dir, band_len, source if is_instance_valid(source) else null):
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
 	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)
 		return
 	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
-	if v == null:
+	if v == null or BossHitFx.instead(fx, fx.mark_vfx(m.top_vfx, m.hero_top_vfx) if fx else null, pos, m.radius):
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
 	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, m.top_floor, fx.boost() if fx else 1.0)

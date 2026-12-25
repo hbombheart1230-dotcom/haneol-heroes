@@ -32,15 +32,39 @@ func test_measuring_needs_a_known_hand() -> void:
 	assert_bool(BotHands.refuses("", "res://tools/shots/boss_fight_movie.gd")).is_false()
 
 
-func test_hop_turns_only_when_stuck() -> void:
+func test_hop_keeps_straight_until_stuck_and_finds_a_way_round() -> void:
 	BotHop.reset()
 	for i in 120:  # 가까워지는 동안은 받은 방향 그대로
 		assert_vector(BotHop.steer(Vector2.UP, 900.0 - i * 3.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)
-	var turned := false
-	for i in 90:  # 1초 넘게 그 자리
-		turned = turned or BotHop.steer(Vector2.UP, 616.0, 480.0, 1.0 / 60.0) != Vector2.UP
-	assert_bool(turned).is_true()
-	assert_vector(BotHop.steer(Vector2.UP, 300.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)  # 닿는 거리면 난간 쪽
+	BotHop.reset()
+	# ㄷ자 땅: 곧장 위는 막혔고 옆으로 돌아야 난간 쪽에 닿는다
+	var poly := PackedVector2Array([Vector2(0, 0), Vector2(1000, 0), Vector2(1000, 800), Vector2(600, 800), Vector2(600, 300), Vector2(400, 300), Vector2(400, 800), Vector2(0, 800)])
+	var g := BotHop.grid_of(poly, func(_q: Vector2) -> bool: return false)
+	var at := Vector2(200, 700)
+	for i in 400:
+		var to := BotHop.next_spot(g, at, Vector2(800, 700))
+		if to == Vector2.INF:
+			break
+		at += (to - at).limit_length(7.0)
+		if not WalkArea.contains(poly, at):
+			fail("땅 밖 %s" % at)
+			break
+	assert_float(at.distance_to(Vector2(800, 700))).is_less(120.0)
+
+
+## 길이 없으면 걷는 중이 아니다 → 다시 내닫는다 (통합 검토 12-25: 못 찾아도 참이라 60초까지 벽만 밀 수 있었다).
+func test_no_way_is_not_walking() -> void:
+	BotHop.reset()
+	var island := func(q: Vector2) -> bool: return q.x > 300.0 and q.x < 500.0  # 가운데가 막혀 두 땅으로 갈림
+	var g := BotHop.grid_of(PackedVector2Array([Vector2(0, 0), Vector2(800, 0), Vector2(800, 400), Vector2(0, 400)]), island)
+	BotHop._grid = g
+	assert_bool(BotHop.walking()).is_false()  # 아직 찾은 길 없음
+	var at := Vector2(100, 200)
+	assert_vector(BotHop._take(BotHop.next_spot(g, at, Vector2(200, 300)), at, Vector2.UP)).is_not_equal(Vector2.UP)
+	assert_bool(BotHop.walking()).is_true()
+	assert_vector(BotHop._take(BotHop.next_spot(g, at, Vector2(700, 200)), at, Vector2.UP)).is_equal(Vector2.UP)
+	assert_bool(BotHop.walking()).is_false()
+	assert_int(BotHop.lost).is_equal(1)
 	BotHop.reset()
 
 
@@ -49,6 +73,7 @@ func test_list_gives_each_person_four_seeds() -> void:
 	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 39)).is_equal("v13persona1")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 25, 2)).is_equal("v13persona1")
 
 
 ## 봇 14: 안내가 보이면 읽고 알고, 없으면 기억·그림, 셋 다 아니면 헤맨다. 화살촉이 먼저 뜨면 그때.
@@ -74,6 +99,29 @@ func test_hints_judge_and_policy_table() -> void:
 				for met in 2:
 					for held: float in [0.0, 0.2, 0.45, 1.2]:
 						assert_dict(BotHints.ask(level, id, met, held, 0.75)).is_equal(BotHints.table_ask(level, id, met, held, 0.75))
+
+
+func test_floor_way_out_is_the_nearest_dry_walkable_spot() -> void:
+	var pool := func(q: Vector2) -> bool: return q.length() <= 100.0
+	var any := func(_q: Vector2) -> bool: return true
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, any).distance_to(Vector2(70, 0))).is_less_equal(60.0)
+	assert_vector(BotFloorOut.way_out(Vector2.ZERO, func(_q: Vector2) -> bool: return true, any)).is_equal(Vector2.INF)
+	var left := func(q: Vector2) -> bool: return q.x < 0.0
+	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, left).x).is_less(0.0)
+
+
+## 봇 15: 보통은 어림이 없고 (봇 14와 같음), 어려움·지옥은 남기는 규칙이 아닌 것만 어림. 볼수록 익는다.
+func test_pose_only_where_the_floor_is_hidden() -> void:
+	var m := TellShowData.Mode
+	assert_bool(BotPose.hidden_of(m.NOW, false)).is_false()
+	assert_bool(BotPose.hidden_of(m.LATE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, true)).is_false()
+	assert_float(BotPose.known(0.2, 0)).is_equal(0.0)
+	assert_float(BotPose.known(0.2, 8)).is_greater(BotPose.known(0.2, 2))
+	assert_str(BotHands.base_of("v15persona7")).is_equal("persona7")
+	assert_str(BotHands.base_of("v16persona7")).is_equal("persona7")
+	assert_float(BotPersona.axis_of(20, "pose_react", BotPose.AXES["pose_react"])).is_less(BotPersona.axis_of(21, "pose_react", BotPose.AXES["pose_react"]))
 
 
 func test_why_order() -> void:
@@ -123,3 +171,78 @@ func test_goes_breaks_and_drinks() -> void:
 	assert_bool(BotHeal.tick(bot, p, [], null, "walk", now)).is_false()  # 피하는 틱에는 맡지 않는다
 	BotHands.P = keep
 	BotHeal.reset()
+
+
+## 봇 15의 귀와 번쩍 (BotCue).
+func test_who_hears_which_tell() -> void:
+	var r := TellSound.Rank
+	assert_bool(BotCue.hears(true, false, r.BOSS, false, 5)).is_true()  # 대장 소리는 떼 위로
+	assert_bool(BotCue.hears(true, false, r.TROOP, true, 1)).is_true()
+	assert_bool(BotCue.hears(true, false, r.TROOP, true, 2)).is_false()  # 여럿이면 누구 것인지 모름
+	assert_bool(BotCue.hears(true, false, r.TROOP, false, 1)).is_false()  # 종류 없는 소리
+	assert_bool(BotCue.hears(false, false, r.BOSS, true, 1)).is_false()  # 귀 없는 사람
+	assert_bool(BotCue.hears(true, true, r.BOSS, true, 1)).is_false()  # 소리가 없는 공격
+
+
+func test_two_of_the_eight_play_without_sound_and_their_skill_cancels() -> void:
+	var deaf := [0, 1, 2, 3, 20, 21, 22, 23].filter(func(i: int) -> bool: return not BotCue.ears(i))
+	assert_array(deaf).is_equal([1, 2])
+	assert_int(range(24).filter(func(i: int) -> bool: return not BotCue.ears(i)).size()).is_equal(6)
+
+
+func test_the_earliest_cue_wins_and_flash_fixes_the_timing() -> void:
+	assert_array(BotCue.first(1.2, 1.5)).is_equal(["sound", 1.2])
+	assert_array(BotCue.first(INF, 1.5)).is_equal(["flash", 1.5])
+	var inf := {"pose": {"late": 0.2}, "flash_at": 2.0}
+	assert_float(BotPose.left_of(inf, 0.3, 1.9)).is_equal_approx(0.5, 0.001)
+	assert_float(BotPose.left_of(inf, 0.3, 2.0)).is_equal_approx(0.3, 0.001)
+	assert_float(BotPose.left_of({"pose": {"late": 0.2}}, 0.3, 9.0)).is_equal_approx(0.5, 0.001)
+
+
+## 진짜 적·지옥: 소리도 놓친 예고를 치기 0.32초 전 번쩍으로 뒤늦게 안다. 보통이면 아무 일도 없다 (소리·번쩍 표가 없음).
+func test_missed_tell_is_mended_by_the_flash_only() -> void:
+	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/jurchen_soldier.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	e.difficulty_mode = 2
+	e.attack.state = EnemyAttack.State.WINDUP
+	BotCue.reset()
+	var inf := {"missed": true, "notice": 5.0, "sound_at": INF, "flash_react": 0.1}
+	e.attack._timer = 0.5
+	BotCue.tick(e, e.attack, inf, 1.0)
+	assert_bool(inf.has("flash_at")).is_false()
+	e.attack._timer = 0.3
+	BotCue.tick(e, e.attack, inf, 1.2)
+	assert_bool(inf["missed"]).is_true()
+	BotCue.tick(e, e.attack, inf, 1.31)
+	assert_bool(inf["missed"]).is_false()
+	assert_str(inf["cue"]).is_equal("flash")
+	var plain := {"missed": true, "notice": 5.0}
+	BotCue.tick(e, e.attack, plain, 9.0)
+	assert_bool(plain["missed"]).is_true()
+
+
+func test_bot16_dashes_in_only_from_beyond_its_stand() -> void:
+	var base := Vector2(130, 320)
+	assert_vector(BotHands.dash_window(false, base, 280.0)).is_equal(base)  # 봇 15까지: 세종도 130px부터
+	assert_vector(BotHands.dash_window(true, base, 280.0)).is_equal(Vector2(280, 470))
+	for want: float in [90.0, 110.0]:  # 순신·광개토: 봇 15와 같다
+		assert_vector(BotHands.dash_window(true, base, want)).is_equal(base)
+
+
+func test_panel_is_the_balanced_eight() -> void:
+	assert_str(BotHands.hand_of("v16panel", 11, 3)).is_equal("v16persona0")
+	assert_str(BotHands.hand_of("v16panel", 11 + 7 * 3 * 7, 3)).is_equal("v16persona23")
+	assert_str(BotHands.hand_of("v16panel", 11 + 7 * 3 * 8, 3)).is_equal("")
+	var atk := {"spam": 0, "full": 0, "off": 0}
+	var g := 0.0
+	var deaf := 0
+	for i in BotPersona.PANEL:
+		atk[BotPersona.sample(i)["dash_atk"]] += 1
+		g += BotPersona.factors(i).x / BotPersona.PANEL.size()
+		deaf += 0 if BotCue.ears(i) else 1
+	assert_int(BotPersona.PANEL.size()).is_equal(8)
+	assert_dict(atk).is_equal({"spam": 3, "full": 3, "off": 2})  # 한 버릇으로 몰리지 않게
+	assert_float(absf(g)).is_less(0.3)
+	assert_int(deaf).is_equal(2)

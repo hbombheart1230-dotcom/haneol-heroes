@@ -16,6 +16,8 @@ const ARMED := &"boss_counter_armed"
 const ARM_TIME := 1.0
 ## 덮치기가 내려앉은 뒤 이 안에(초) 신호를 연다 (같은 덮치기에 한 번).
 const LAND_WINDOW := 0.2
+## 지옥: 받아치기 몸빛이 꺼지고 치기 직전 번쩍임까지의 틈 (초).
+const FLASH_GAP := 0.08
 ## 성공한 반격 수 (시험·시뮬 기록), 열린 창 수.
 const HITS := &"boss_counters"
 const CUES := &"boss_counter_cues"
@@ -85,4 +87,20 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 
 ## 몸 번쩍 배율 (EnemySprite.flash_color, 창 동안만). 아니면 흰색(그대로).
 static func glow(e: Enemy, d: BossCounterData = DATA) -> Color:
-	return d.body_glow if open_now(e) or (e != null and is_instance_valid(e) and EnemyAttack.now_sec() < float(e.get_meta(GLOW_UNTIL, -INF))) else Color.WHITE
+	return d.body_glow if (open_now(e) and not flash_near(e)) or other_glow(e) else Color.WHITE
+
+
+## 다른 반격 창(필살 답·기꺾 창)의 몸 번쩍 중인가.
+static func other_glow(e: Enemy) -> bool:
+	return e != null and is_instance_valid(e) and EnemyAttack.now_sec() < float(e.get_meta(GLOW_UNTIL, -INF))
+
+
+## 지옥 (12-25): 받아치기 신호와 치기 직전 번쩍임이 붙으면 창이 아직 열린 것으로 읽힌다 → 번쩍임 FLASH_GAP초 전에 몸빛을 먼저 끈다 (받아침 판정·단추 테는 그대로).
+static func flash_near(e: Enemy) -> bool:
+	var ts := TellShowData.get_default()
+	return e.attack != null and ts.no_floor(e.difficulty_mode) and e.attack.is_flashing(ts.flash_time + FLASH_GAP)
+
+
+## 지옥: 필살 답·기꺾 창의 몸빛은 그 창이 곧 답이라 그쪽이 이긴다 (치기 직전 번쩍임·떨림을 가린다 — 진짜와 헛돌진이 번쩍임으로 갈리지 않게).
+static func covers_flash(e: Enemy) -> bool:
+	return TellShowData.get_default().no_floor(e.difficulty_mode) and other_glow(e)

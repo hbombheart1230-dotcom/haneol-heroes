@@ -279,4 +279,8 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	var e := _enemy_at(Vector2(0, -150))
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.2)
-	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
+	# 왜 이 값이 맞나 (12-25): '잔칼'(extra_cuts) 카드는 한 번 더 베는 패다. 한 칼 피해(small)는 칼 수가 늘어도 그대로,
+	# 큰 칼은 원래 몫 → 총 피해 = 기본 피해 + 잔칼 수 × 한 칼 피해. (예전 시험은 '총 피해 그대로'였고 그러면 패를 골라도 한 번 더 맞지 않았다)
+	var dmg := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)
+	var small := maxi(roundi(dmg * (1.0 - s.final_share) / float(maxi(s.cut_count(1.0) - 1 - s.extra_cuts, 1))), 1)
+	assert_int(_taken(e)).is_equal(dmg + small * s.extra_cuts)

@@ -1,5 +1,5 @@
 extends "res://tools/sim/game_autopilot.gd"
-## 여러 전장을 한 작업에서 (전장 주인 영웅, 짝 견주기): HH_AP_STAGES=hansan_1592.manchuria_395 (점으로 잇는다). 나머지 환경은 game_autopilot 그대로.
+## 여러 전장을 한 작업에서 (전장 주인 영웅, 또는 HH_AP_HERO로 고른 영웅, 짝 견주기): HH_AP_STAGES=hansan_1592.manchuria_395 (점으로 잇는다). 나머지 환경은 game_autopilot 그대로.
 ## Actions: scripts=res://tools/sim/ap/stages_run.gd, seed_shards=12, hh_env HH_AP_STAGES=…,HH_AP_SEED_BASE=2000,HH_AP_SEED_N=12,HH_AP_MISS=0,
 ##   HH_HUMAN=1,HH_AP_LEARNED=1,HH_AP_PORTRAIT=1,HH_FIXED_FPS=240 → 전장마다 씨앗 12판 (물결 → 구역 넘기 → 대장, 진짜 게임).
 
@@ -11,7 +11,9 @@ func _run() -> void:
 	for id in OS.get_environment("HH_AP_STAGES").split(".", false):
 		_stage = id
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
-		await _hero_runs(st, StageSim.hero_of(st), seeds, _list("HH_AP_MISS", [0.0]))
+		var picks := OS.get_environment("HH_AP_HERO").split("-", false)  # 영웅 여럿이면 - 로 (빈 칸 = 전장 주인)
+		for pick in (picks if not picks.is_empty() else PackedStringArray([""])):
+			await _hero_runs(st, StageSim.hero_of(st, pick), seeds, _list("HH_AP_MISS", [0.0]))
 	print("[vs-game] done")
 	if current_scene:
 		current_scene.queue_free()

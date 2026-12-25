@@ -9,7 +9,7 @@ extends RefCounted
 ##     중간 우두머리는 이어치기 없는 큰 근접 공격 모두, 정예는 큰 공격 하나만.
 ## 우두머리는 건드리지 않는다 (우두머리 세션 몫). 값은 CommanderThreatData.
 
-const DATA := preload("res://data/combat/commander_threat.tres")
+const DATA_PATH := "res://data/combat/commander_threat.tres"
 ## 공격 사본 표시: 영웅 최대 체력 대비 피해 (난이도별 배열). BigHit.damage가 본다.
 const FRAC := &"threat_frac"
 ## 큰 공격 표시 (늦게 치기·졸병 함께 치기가 본다).
@@ -21,12 +21,12 @@ const SMALL := &"threat_small"
 
 enum Tier { NONE, ELITE, MID }
 
-## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA).
+## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA_PATH의 자료).
 static var override: CommanderThreatData = null
 
 
 static func data() -> CommanderThreatData:
-	return override if override else DATA
+	return override if override else _table()
 
 
 static func tier_of(e: Enemy) -> Tier:
@@ -56,10 +56,11 @@ static func apply(e: Enemy) -> void:
 static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 	if src.is_empty() or t == Tier.NONE:
 		return src
+	src = src.map(untrait)
 	var chained := has_chain(src)
 	var big_i := _strongest(src, chained)
 	if big_i < 0:
-		return src
+		return src.map(retrait)
 	var out: Array = src.duplicate()
 	var big := out[big_i] as EnemyAttackData
 	if d.two_speed_on:
@@ -80,7 +81,31 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
 			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
 				out[i] = with_read(a, d)
-	return out
+	return out.map(retrait)
+
+
+## 성질이 끝에 붙인 고리를 뗀 사본 (홑공격일 때만): 큰 공격을 고르고 다시 치기를 다는 셈이 성질 때문에 막히지 않게. 끝에서 도로 단다.
+static func untrait(a: Variant) -> Variant:
+	var x := a as EnemyAttackData
+	if x == null or x.follow_up == null or not x.follow_up.has_meta(TraitLink.META):
+		return a
+	var c := x.duplicate() as EnemyAttackData
+	c.set_meta(TraitLink.KEPT, [x.follow_up, x.follow_gap])
+	c.follow_up = null
+	return c
+
+
+## 큰 공격에는 다시 치기가 달렸으니 그대로 두고, 거기서 나온 작은 공격이 고리를 이어받는다.
+static func retrait(a: Variant) -> Variant:
+	var x := a as EnemyAttackData
+	if x == null or not x.has_meta(TraitLink.KEPT):
+		return a
+	var kept: Array = x.get_meta(TraitLink.KEPT)
+	x.remove_meta(TraitLink.KEPT)
+	if x.follow_up == null:
+		x.follow_up = kept[0]
+		x.follow_gap = kept[1]
+	return x
 
 
 ## 큰 공격 자리: 맨 공격(plain) 가운데 사격이 아니고 피해가 가장 큰 것, 그런 것이 없고 사슬도 없으면 첫 맨 사격. 없으면 -1.
@@ -203,3 +228,13 @@ static func with_read(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttack
 	c.follow_gap = d.read_gap
 	c.recovery = minf(a.recovery, d.read_base_recovery)
 	return c
+
+
+## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
+static var _kept: CommanderThreatData
+
+
+static func _table() -> CommanderThreatData:
+	if _kept == null:
+		_kept = load(DATA_PATH)
+	return _kept

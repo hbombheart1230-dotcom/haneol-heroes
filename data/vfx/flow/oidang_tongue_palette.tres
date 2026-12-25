@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 오이당 혀 (30): 원화의 입은 다물려 있어 입안 색이 없다 — 머리 위 연꽃 봉오리의 살빛(#d69380 둘레)에서 가져옴. 예고의 붉은색보다 옅고 탁하게.
+
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 0.95, 0.88, 1)
+core = Color(0.98, 0.72, 0.63, 1)
+body = Color(0.84, 0.42, 0.42, 1)
+deep = Color(0.4, 0.13, 0.19, 1)
+ink = Color(0.13, 0.06, 0.06, 1)

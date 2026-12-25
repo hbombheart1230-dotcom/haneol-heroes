@@ -7,7 +7,7 @@ extends SceneTree
 
 const KEYS := {"trap": "사냥 덫", "cross": "십자 베기", "snow": "눈보라 고리", "gong": "징 울림 물결", "bow": "말 위 활 세 발",
 	"ring": "사냥 고리", "charge": "먼 돌진", "ride": "말 돌진", "shoulder": "어깨 밀어 돌진", "iron": "철기 돌진", "gongrun": "징 울려 돌진", "hook": "갈고리 창",
-	"leap": "사냥 도약", "pounce": "뛰어 덮치기"}
+	"leap": "사냥 도약", "pounce": "뛰어 덮치기", "paw": "앞발 후려치기", "vine": "덩굴 숨기"}
 
 var main: Node
 
@@ -43,6 +43,7 @@ func _run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = false
 	seed(5)
+	FightRng._rng.seed = 5  # 항아리 자리가 실행마다 같게
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:

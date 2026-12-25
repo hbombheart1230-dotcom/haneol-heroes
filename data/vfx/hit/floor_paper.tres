@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 초충도 비단 바닥이 무거운 무기에 맞음 (30): 누런 가루가 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/garden_dust_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.4
+trail = 0.12
+from = 0.06
+life = 0.65
+chips = true
+chip_dark = Color(0.42, 0.45, 0.2, 1)
+chip_light = Color(0.93, 0.9, 0.62, 1)
+chip_size = 0.13
+thick = 0.24
+rise = 0.42
+fill = 0.4
+peak = 1.0
+peak_time = 0.18
+cool = 0.2

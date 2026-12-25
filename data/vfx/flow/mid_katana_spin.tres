@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 와타나베 칼 (30): 얇고 곧게 빠른 한 획, 쇠 조각 몇. 한 바퀴 도는 베기 (고리로 안 보이게 꼬리가 먼저 마른다).
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blade_steel_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.22
+hold = -0.18
+dry = 0.28
+depth = 0.42
+edge_px = 6.5
+leaves = 4
+leaf_px = 16.0
+leaf_fat = 0.12
+leaf_fly = 150.0
+start_k = 0.3
+span = 0.5
+spiral = 0.3

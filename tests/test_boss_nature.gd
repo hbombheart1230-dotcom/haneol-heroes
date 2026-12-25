@@ -196,11 +196,11 @@ func test_troop_move_art_takes_element_ramp() -> void:
 	var base := MoveVfxTable.data().vfx(d.move_tag)
 	var v := EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d))
 	assert_object(v.ramp).is_same(st.element.move_ramp)
-	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BossElementFx.timed
+	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BorrowedMoveLook.timed
 	var fr := BossFxFrame.tier_frame(2)
 	var sv := EnemyAttackFx.framed(v, mid, 2, fr)
-	assert_float(BossElementFx.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
-	assert_object(BossElementFx.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
+	assert_float(BorrowedMoveLook.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
+	assert_object(BorrowedMoveLook.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
 	EnemyFxSet.stage_now = null  # 무대 원소 없음 = 군대 색 그대로 (12-22 스위치 없앰)
 	EnemyAttackFx._tinted.clear()
 	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d)).ramp).is_same(mid.move_ramp)
@@ -216,3 +216,124 @@ func test_element_ramps_rows_and_colours() -> void:
 		for c in r.gradient.colors:
 			var warm := c.s > 0.3 and c.v > 0.25 and (c.h < 70.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()
+
+
+## 오이당 앞발 (30): 풀 터짐 대신 손가락 셋이 긁고 간 나란한 줄. 줄은 모두 판정 원 안 (양 끝 귀퉁이만 8% 안), 튀는 자리도 원 안.
+func test_oidang_paw_is_three_mud_lines() -> void:
+	var look := _fx("oidang").hits.get("앞발 후려치기") as ElementStrokeData
+	assert_object(look).is_not_null()
+	assert_object(_fx("oidang").hits.get("앞발 후려치기+")).is_instanceof(BossHitData)
+	assert_int(look.strokes_by_tier[0]).is_equal(1)
+	assert_int(look.dust_by_tier[0]).is_equal(0)
+	var r := 130.0
+	assert_int(PawSwipeFx.DEGS.size()).is_equal(3)
+	for n in 3:
+		var mid := Vector2.RIGHT * r * (PawSwipeFx.BACK + PawSwipeFx.GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
+		var w := look.width_px * PawSwipeFx.W[n]
+		assert_float(w).is_less(r * PawSwipeFx.GAP)  # 줄 사이가 붙지 않는다
+		for i in 21:
+			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * PawSwipeFx.DEGS[n]))
+			for out: float in [r * PawSwipeFx.OUT, r * PawSwipeFx.OUT - w]:
+				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
+	var far := PawSwipeFx.OUT - PawSwipeFx.BACK  # 가장 바깥 줄이 닿는 끝 (원 반지름의 몫)
+	assert_float(far).is_between(0.88, 1.0)
+	assert_float(far - PawSwipeFx.GAP * 2.0 - look.width_px / r).is_less(-0.4)  # 몸 쪽 줄은 원 가운데를 넘어 안쪽까지
+	assert_float(PawSwipeFx.head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
+
+
+## 획은 대장의 자식이어도 전장 좌표에 머문다 (다음 손이 미끄러져 갈 때 끌려가지 않게).
+func test_under_body_stays_put() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.position = Vector2(300, 80)
+	e.modulate = Color(0.5, 0.5, 0.5, 1.0)
+	var n := UnderBody.of(e)
+	assert_object(UnderBody.of(e)).is_same(n)
+	assert_int(n.get_index()).is_equal(0)
+	e.position = Vector2(500, 90)
+	n._process(0.0)
+	assert_vector(n.global_position).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
+	assert_float(n.modulate.r * e.modulate.r).is_equal_approx(1.0, 0.001)
+
+
+func _boss(path: String) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load(path) as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	return e
+
+
+## 진짜 치는 길(BossHitFx.strike)로: 줄 셋이 대장 자식 칸(UnderBody)에, 왼손과 오른손은 서로 반대로. 튀는 덩이는 줄보다 위.
+func test_paw_strike_draws_three_lines_from_the_hand_side() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var e := _boss("res://data/enemies/cc_frog.tres")
+	var paw: EnemyAttackData = null
+	for a: EnemyAttackData in e.data.patterns:
+		if a and a.move_name == "앞발 후려치기":
+			paw = a
+	assert_object(paw).is_not_null()
+	var sides: Array[float] = []
+	for a: EnemyAttackData in [paw, paw.follow_up]:
+		e.attack.data = a
+		e.attack.target_point = Vector2(0, 260)
+		for c in UnderBody.of(e).get_children():
+			c.free()
+		assert_bool(BossHitFx.strike(e, a, e.data.attack_fx)).is_true()
+		var lines := UnderBody.of(e).get_children().filter(func(c: Node) -> bool: return c is ElementStrokeFx)
+		assert_int(lines.size()).is_equal(3)
+		sides.append((lines[0] as ElementStrokeFx).side)
+		assert_float(sides[-1]).is_equal(signf(a.track.side_px))
+	assert_float(sides[0] * sides[1]).is_equal(-1.0)
+	var clods := BossHitFx.play(e.data.attack_fx.hits["앞발 후려치기+"], Vector2(0, 260), 70.0, 0.0, e)
+	UnderBody.above(e, clods)
+	assert_int(clods.get_index()).is_equal(UnderBody.of(e).get_index() + 1)
+	Feedback.instance = was
+
+
+## 묵포공이 솟아 내려치면 검은 금이 없고 (먹이 대신), 예고가 끊겨 나타나면 금이 남는다. 제 그림이 없는 땅굴 적은 늘 금.
+func test_vine_landing_leaves_no_black_cracks() -> void:
+	var count := func() -> int: return get_children().filter(func(c: Node) -> bool: return c is CrackMark).size()
+	var hide: EnemyAttackData = (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).boss_feel.big_beat.attack
+	assert_str(BossElementFx.move_id(hide)).is_equal("beat_hide")
+	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", true, false], ["res://data/enemies/mukpodo_squirrel.tres", false, true], ["res://data/enemies/waegun_soldier.tres", true, true]]:
+		var e := _boss(row[0])
+		e.attack.data = hide
+		EnemyLeap.start(e)
+		var s := EnemyLeap.of(e)
+		assert_object(s).is_not_null()
+		var before: int = count.call()
+		s._restore(row[1])
+		assert_bool(int(count.call()) > before).override_failure_message(str(row)).is_equal(row[2])
+	EnemyLeap.live = 0
+
+
+## 앞발 뒤 바로 뛰어도 진흙 줄은 숨지 않고 마저 마른다.
+func test_mud_lines_survive_the_next_leap() -> void:
+	var e := _boss("res://data/enemies/cc_frog.tres")
+	var under := UnderBody.of(e)
+	var leap := EnemyAttackData.new()
+	leap.leap = true
+	e.attack.data = leap
+	EnemyLeap.start(e)
+	assert_bool(under.visible).is_true()
+	EnemyLeap.of(e)._restore()
+	EnemyLeap.live = 0
+
+
+## 오이당은 예고 때 초록 끈을 안 긋는다 (30) — 이끼를 빌리는 정예·중장은 그대로.
+func test_oidang_windup_is_quiet() -> void:
+	assert_bool(_fx("oidang").element.quiet_windup).is_true()
+	assert_object(_fx("oidang").element.gather).is_not_null()
+	for boss in ["jungnim", "mukpo"]:
+		assert_bool(_fx(boss).element.quiet_windup).is_false()
+	assert_bool(BossElementFx.gather(null, _fx("oidang"), 0, 1.0)).is_true()  # 획 없이 바로 끝
+	var elite := load("res://data/vfx/enemy/garden_fx.tres") as EnemyFxSet  # 이끼를 빌리는 쪽은 제 원소가 비어 있어 이 스위치에 안 걸린다
+	assert_object(elite.element).is_null()

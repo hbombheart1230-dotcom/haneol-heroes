@@ -2,6 +2,8 @@
 
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(garden_deep) + 바닥 먹(묵포공: 먹 (보라 아님)) — 와키·구루시마·시마즈와 같게.
 
+[ext_resource type="Resource" path="res://data/vfx/hit/mukpo_tail.tres" id="hit_tail"]
+[ext_resource type="Resource" path="res://data/vfx/hit/mukpo_land.tres" id="hit_hide"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -36,3 +38,7 @@ grade = 2
 hero = ExtResource("h_hero")
 element = ExtResource("element")
 windup = Array[ExtResource("2_vfx")]([SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet")])
+hits = {
+"beat_hide": ExtResource("hit_hide"),
+"tail_swipe": ExtResource("hit_tail")
+}

@@ -80,14 +80,19 @@ func test_apply_changes_only_the_copy() -> void:
 	assert_float(_d("waegun_gunner_captain").patterns[0].hit_slow).is_equal(1.0)
 
 
-## 이어치기 성질 둘(발 걸기 + 한 발 더): 사슬 끝에 차례로 붙고, 성질 자원 자체는 그대로.
-func test_two_follow_up_traits_chain_without_touching_trait_data() -> void:
-	var nd := MidBossTraits.apply(_d("waegun_captain"), [_trait("trip"), _trait("one_more_step")] as Array[MidBossTraitData])
-	var links := MidBossTraits._links(nd.attack)
-	assert_int(links.size()).is_equal(3)
-	assert_int(links[1].kind).is_equal(EnemyAttackData.Kind.PULL)
-	assert_int(links[2].kind).is_equal(EnemyAttackData.Kind.CHARGE)
+## 이어치기 성질 둘(발 걸기 + 한 발 더): 공격 하나에 고리 하나, 여러 공격에 돌아가며. 성질 자원 자체는 그대로 (12-25).
+func test_two_follow_up_traits_take_turns_without_touching_trait_data() -> void:
+	var nd := MidBossTraits.apply(_d("myeong_inferno"), [_trait("trip"), _trait("one_more_step")] as Array[MidBossTraitData])
+	var kinds := {}
+	for a in nd.patterns:
+		var links := MidBossTraits._links(a)
+		assert_int(links.filter(func(x: EnemyAttackData) -> bool: return TraitLink.is_link(x)).size()).is_less_equal(1)
+		if TraitLink.is_link(links.back()):
+			kinds[int(links.back().kind)] = true
+	assert_array(kinds.keys()).contains([int(EnemyAttackData.Kind.PULL), int(EnemyAttackData.Kind.CHARGE)])
 	assert_object(_trait("trip").follow_up.follow_up).is_null()
+	assert_bool(_trait("trip").follow_up.has_meta(TraitLink.META)).is_false()
+	assert_bool(_trait("trip").follow_up.chain_restart).is_false()
 
 
 func test_summoner_calls_twice_as_often_and_drum_keeps_numbers() -> void:

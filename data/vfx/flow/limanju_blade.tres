@@ -1,19 +1,22 @@
 [gd_resource type="Resource" script_class="BladeCutData" format=3]
 
-; 이만주 칼 베기 (29 견줌): 얇고 많이 휜 얼음 날. 얼음 조각 몇.
+; 이만주 칼 베기 (29): 거의 곧고 얇은 칼 한 획, 지나간 자리에 가는 얼음 금이 잠깐 남는다 (낫·도끼와 갈라지게, 메인 12-24).
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
 
 [resource]
 script = ExtResource("1_c")
 palette = ExtResource("pal")
-draw = 0.07
+draw = 0.06
 hold = 0.04
 dry = 0.3
-bow = 0.6
-depth = 0.6
-edge_px = 6.0
+bow = 0.16
+depth = 0.36
+edge_px = 5.0
 leaves = 5
 leaf_px = 18.0
 leaf_fat = 0.35
 leaf_fly = 130.0
+crack = 1.0
+crack_time = 0.42
+crack_reach = 0.9

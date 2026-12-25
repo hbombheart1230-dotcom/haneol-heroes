@@ -223,12 +223,20 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER, FlowPieceFx.SHADER])  # 쓸기와 불길 바닥
 	assert_array(soda).contains([FlowBurstFx.SHADER])  # 착지 흙먼지 (12-24)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
-	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly([FlowFlames.SHADER])  # 필살에 맞은 영웅을 휩싸는 것만 (모든 대장)
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly_in_any_order([FlowFlames.SHADER, BossHitFx.JET, BladeCutFx.SHADER])  # 필살에 맞은 영웅을 휩싸는 것 (모든 대장), 중장의 맞는 순간과 벤 자국 (30)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
+	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
 	layer.flow = soda
 	var before := FxWarmupLayer.materials().size()
 	add_child(layer)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
 	layer.free()
+
+
+## 읽기 고리를 끊으려고 처음 쓸 때 읽게 바꾼 넷 (30)도 판 시작에 읽어 둔다: 싸우는 중 처음 읽지 않게.
+func test_cycle_breaking_loads_are_warmed_at_start() -> void:
+	var paths := FxWarmup.lazy_paths()
+	for p: String in [FarAnswers.DUST_PATH, CommanderKit.DATA_PATH, FoePairs.DATA_PATH, ZoneHop.DEFAULT_FEEL_PATH]:
+		assert_bool(paths.has(p)).override_failure_message(p).is_true()

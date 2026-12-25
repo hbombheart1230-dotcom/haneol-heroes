@@ -1,7 +1,7 @@
 class_name OffscreenShotCue
 extends Control
 ## 화면 밖 쏘기 예고 (사용자 12-07 "1·2물결에 저 위에서 뜬금없이 죽는 것" — 졸병 조사: 화면 밖 궁수가 모르게 맞은 피해 1위 까닭 중 하나):
-## 화면 밖 적이 화살·탄을 겨누는 동안 그쪽 화면 가장자리에 붓 쐐기 하나. 예고라서 예고 색(인주)을 쓰고 먹 테를 두른다.
+## 화면 밖 적이 화살·탄을 겨누거나 근접 예고가 영웅에 닿는 동안 그쪽 화면 가장자리에 붓 쐐기 하나. 예고라서 예고 색(인주)을 쓰고 먹 테를 두른다.
 ## 차오름(windup_ratio)에 따라 짙어지고 커진다. 그림만 (판정·시간 그대로). 쏘는 적이 없으면 다시 그리지 않는다.
 
 ## 가장자리에서 안쪽으로 들인 거리 (화면 px).
@@ -49,8 +49,8 @@ func marks() -> Array:
 		if e == null or not is_instance_valid(e) or e.attack == null or e.attack.data == null:
 			continue
 		var a := e.attack
-		if a.state != EnemyAttack.State.WINDUP or not a.is_shoot():
-			continue
+		if a.state != EnemyAttack.State.WINDUP or not (a.is_shoot() or (a.data.damage > 0 and a.contains(player.global_position))):
+			continue  # 근접은 지금 영웅이 맞을 자리에 서 있을 때만 (예고를 연 뒤 화면이 비켜난 돌진 등, 12-25)
 		if e.global_position.distance_to(player.global_position) > REACH:
 			continue
 		var at := xf * e.global_position

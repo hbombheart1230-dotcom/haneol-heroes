@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 사헤에 북채 밀쳐내기 (30): 널 가루와 조각이 몸에서 밖으로 낮게 쓸려 나간다 (가시 별 테두리 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/deck_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = true
+thick = 0.2
+rise = 0.12
+fly = 0.34
+trail = 0.2
+from = 0.22
+life = 0.6
+shade_life = 0.35
+chips = true
+chip_size = 0.1
+chip_long = 3.0
+chip_rise = 0.16
+chip_dark = Color(0.36, 0.24, 0.14, 1)
+chip_light = Color(0.95, 0.78, 0.52, 1)
+chip_from = 0.3
+reach = 1.0
+peak = 0.7

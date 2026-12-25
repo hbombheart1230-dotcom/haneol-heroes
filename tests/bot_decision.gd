@@ -56,6 +56,9 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			BotFloorSee.moving = true
 	if act == "" and not hz and not p.is_dashing():
 		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
+	if act == "" and not hz and BotHints.on() and BotFloorOut.tick(boss, p, now):  # 봇 14: 밟고 선 대장 바닥 디버프에서 나온다 (알게 된 뒤)
+		hz = true
+		BotFloorSee.moving = true
 	var heal := false
 	if not hz and BotHands.b("dodge") and not BotAnswer.solving:  # 탕약·항아리로 가기: 봇 13은 BotHeal, 앞 봇은 BotPotion 그대로 (12-24)
 		heal = BotHeal.tick(bot, p, seen, boss, act, now) if BotHeal.on() else (act == "" and not BotFloorSee.keep_out and BotPotion.tick(bot, p, now))
@@ -144,11 +147,14 @@ static func _close_in(bot: StageSim, boss: Enemy) -> void:
 static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 	var p := bot.player
 	var pos := p.global_position
-	var others: Array = seen.map(func(x: Dictionary) -> EnemyAttack: return x["a"])
+	var others: Array = seen.filter(func(x: Dictionary) -> bool: return not BotPose.guessing(x, now)).map(func(x: Dictionary) -> EnemyAttack: return x["a"])
 	var stay := false
 	for inf: Dictionary in seen:
 		var a: EnemyAttack = inf["a"]
 		var left := BotThumb.left_of(inf, a.windup_left())  # 봇 12: 남은 시간은 본 값 (손 표에 tw가 없으면 진짜 값)
+		var guess := BotPose.guessing(inf, now)
+		if guess:
+			left = BotPose.left_of(inf, a.windup_left(), now)  # 봇 15: 떨어질 때도 어림
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
 		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
 			if inf["plan"] == "" and BotHands.f("panic") + BotMood.panic_add(now) > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
@@ -181,7 +187,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if inf["plan"] == "dash" and left > BotThumb.dash_line(inf) and BotHands.s("dash_at") == "last":
 			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
 		if bool(inf.get("no_dash", false)):
-			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
+			var w2 := BotWalkOut.find(a, pos, others, mk) if not guess else {"ok": true, "dir": BotEyes.aim(inf, SimDodge.escape_dir(a, pos))}  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
 			if bool(w2["ok"]):
 				if not bool(inf.get("nd_counted", false)):
 					inf["nd_counted"] = true

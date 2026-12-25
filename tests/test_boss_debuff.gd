@@ -153,6 +153,24 @@ func test_nothing_else_starts_while_the_hero_is_held() -> void:
 	assert_bool(BossDebuff.defers(b)).is_false()
 
 
+## 코앞이라 사슬 대신 다른 수로: 이름 있는 기술과 이름 없는 기술이 섞여도 (열쇠가 글 ↔ 자료) 오류 없이, 방금 친 것이 아닌 쪽으로.
+func test_too_near_swap_mixes_named_and_unnamed_moves() -> void:
+	rig.player.global_position = Vector2(0, 60)
+	var b := rig.boss(WAKI)
+	var a := b.attack
+	var plain := EnemyAttackData.new()
+	var named := EnemyAttackData.new()
+	named.move_name = "딴 수"
+	named.kind = plain.kind
+	for last: EnemyAttackData in [plain, named]:
+		a.patterns = [plain, named, _chain()]
+		a.data = _chain()
+		a.last_struck = last
+		a.last_kind = BossPatternPicker.shape_of(last)
+		assert_bool(BossDebuff._swap_near(b, a)).is_true()
+		assert_object(a.data).is_same(named if last == plain else plain)
+
+
 ## 필살이 걸린 동안 디버프는 시작하지 않고 다른 수로 바뀐다 (대장이 멈춰 서지 않게).
 func test_no_debuff_during_the_finisher() -> void:
 	var b := rig.boss(WAKI)
@@ -208,6 +226,29 @@ func test_swallow_locks_the_hands_but_never_hurts_and_taps_shorten_it() -> void:
 	rig.player.hinder.reset()
 	var fast := _swallowed(20)
 	assert_float(fast[1]).is_equal_approx(0.4, 0.05)  # 아무리 두드려도 가장 짧게
+
+
+## 혀에 말려 드는 시간(gulp)을 늘려도 (30) 갇히는 시간은 그대로이고, 두드림은 걸린 바로 그 순간부터 먹는다.
+func test_longer_gulp_keeps_the_answer_window() -> void:
+	assert_float(BossDebuffData.new().gulp).is_less(BossDebuffData.new().least)  # 가장 빨리 뱉어도 입에는 들어간 뒤
+	for g: float in [0.16, 0.25]:
+		rig.player.global_position = Vector2(0, 300)
+		var b := rig.boss(WAKI)
+		b.attack.data = _swallow()
+		b.attack.data.debuff.gulp = g
+		b.attack.state = EnemyAttack.State.RECOVER
+		b.attack._timer = 1.0
+		EnemyActions.control(b, b.attack.data, rig.player)
+		assert_bool(rig.player.hinder.struggle()).is_true()  # 걸린 틀의 첫 두드림
+		var run := BossDebuff.of(b) as BossSwallow
+		var left := run.until - EnemyAttack.now_sec()
+		assert_float(left).is_equal_approx(0.8, 0.02)
+		_step(b)
+		assert_float(run.until - EnemyAttack.now_sec()).is_less(left - run.d.tap_cut + 0.01)
+		BossDebuff.clear(b)
+		_free(b)
+		rig.player.hinder.reset()
+		rig.player.cc_guard = CcGuard.new()
 
 
 func test_wet_floor_slides_but_does_not_slow() -> void:

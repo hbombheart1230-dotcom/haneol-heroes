@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 조명 화살 (30): 불붙은 살이 박히며 불씨가 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/flare_amber_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 1
+shot_light = Color(1, 0.86, 0.55, 1)
+shot_dark = Color(0.5, 0.2, 0.06, 1)
+jets = true
+thick = 0.18
+rise = 0.7
+fly = 0.4
+life = 0.65
+chips = true
+chip_size = 0.07
+chip_long = 1.0
+chip_rise = 0.6
+chip_dark = Color(0.8, 0.5, 0.14, 1)
+chip_light = Color(1, 0.85, 0.45, 1)
+chip_from = 0.2
+shade_lit = true
+shade_life = 0.5

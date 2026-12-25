@@ -355,7 +355,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			var ex: Vector2 = zh.plan.nearest_exit(p)
 			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
 			var dir: Vector2 = BotHop.steer(zh._exit_dir(p), p.distance_to(ex), reach, dt)
-			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or float(r["_await"]) > 3.0:
+			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or (float(r["_await"]) > 3.0 and not BotHop.walking()):  # 길을 찾아 돌아가는 동안은 걷는다
 				if not bot.player.is_dashing():
 					bot.player.request_dash(dir)
 			else:

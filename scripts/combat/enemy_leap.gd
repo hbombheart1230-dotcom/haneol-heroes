@@ -63,6 +63,8 @@ static func start(e: Enemy) -> void:
 	for c in e.get_children():
 		if show_body and c == e.sprite:
 			continue
+		if c is UnderBody or c is BossHitFx:  # 자리가 전장 좌표인 그림 (앞 기술의 획·튀는 조각)은 몸이 숨어도 마저 산다
+			continue
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
@@ -158,8 +160,9 @@ static func land(e: Enemy) -> void:
 		var d := e.attack.data if e.attack else null
 		if s.style == EnemyAttackData.LeapStyle.JUMP and d and d.leap_land_vfx:  # 제 착지 그림 (오이당 진흙 튐)
 			var fx: EnemyFxSet = e.data.attack_fx if e.data else null  # 원소 새로면 원소 그림으로 바꿔 붓으로 그어짐
-			Feedback.vfx_burst(BossBrush.adopt(BossElementFx.swap_any(fx, d.leap_land_vfx), fx), e.global_position, Vector2.UP)
-		s._restore()
+			if not BossHitFx.instead(fx, d.leap_land_vfx, e.global_position, d.radius, e):
+				Feedback.vfx_burst(BossBrush.adopt(BossElementFx.swap_any(fx, d.leap_land_vfx), fx), e.global_position, Vector2.UP)
+		s._restore(true)
 
 
 func _uncount() -> void:
@@ -195,14 +198,17 @@ static func puff(e: Enemy) -> void:
 		Feedback.vfx_burst(d.smoke_vfx, e.global_position, Vector2.UP)
 
 
-func _restore() -> void:
+## landed = 내려쳤다 (아니면 예고가 끊김).
+func _restore(landed: bool = false) -> void:
 	_uncount()
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
 		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
 			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
-			mark(enemy, enemy.attack.data)
-			if _dig_from != Vector2.INF and enemy.get_parent():
+			var own := landed and BossHitFx.found(enemy.data.attack_fx if enemy.data else null, BossElementFx.move_id(enemy.attack.data)) != null  # 제 맞는 순간 그림이 있으면 솟은 자리·지나온 길의 검은 금은 뺌 (묵포공 착지 30: 나뭇가지처럼 남던 것)
+			if not own:
+				mark(enemy, enemy.attack.data)
+			if not own and _dig_from != Vector2.INF and enemy.get_parent():
 				CrackMark.line(enemy.get_parent(), _dig_from, enemy.global_position)  # 지나간 길 긴 금이 잠깐 남는다
 	for c in _hidden:
 		if is_instance_valid(c):

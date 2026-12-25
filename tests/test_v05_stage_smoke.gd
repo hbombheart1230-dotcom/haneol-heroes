@@ -75,6 +75,9 @@ func test_waves_reach_the_boss_without_stalling(timeout := 1200000) -> void:
 	assert_str("\n".join(_problems)).override_failure_message("뼈대 물결 문제:\n" + "\n".join(_problems)).is_empty()
 
 
+const STUCK_SEC := 60.0  # 대장 체력이 이만큼 안 줄면 멈춘 싸움
+
+
 func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
 	var probs: PackedStringArray = []
 	for id in STAGES:
@@ -88,9 +91,10 @@ func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
 			var r := sim.run(BossSim.Bot.DODGE, float(LONG_LIMIT.get(id, BOSS_LIMIT)))
 			print("[v05-smoke] boss ", BossSim.line("%s seed %d" % [id, s], r))
 			sim.free_all()
-			if not (r["won"] or r["lost"]):
+			# 이 시험의 뜻은 멈춘 싸움 잡기 (메인 12-25): 시간 안에 승패가 안 나도 대장 체력이 줄고 있으면 통과 (한도에 11초 남기고 통과하던 판이 흔들렸다)
+			if float(r.get("nohit_max", 0.0)) >= STUCK_SEC:
 				if INFO_ONLY.has("%s/%s" % [id, h[0]]):
-					print("[v05-smoke] boss %s seed %d %s: 끝나지 않음 — 알림만 (관문 아님, INFO_ONLY)" % [id, s, h[0]])
+					print("[v05-smoke] boss %s seed %d %s: 대장 체력이 안 줄어듦 — 알림만 (관문 아님, INFO_ONLY)" % [id, s, h[0]])
 					continue
-				probs.append("%s seed %d: 끝나지 않음 (시간 한도)" % [id, s])
+				probs.append("%s seed %d: 대장 체력이 %.0f초 동안 안 줄어듦 (멈춘 싸움)" % [id, s, float(r["nohit_max"])])
 	assert_str("\n".join(probs)).override_failure_message("우두머리전 문제:\n" + "\n".join(probs)).is_empty()

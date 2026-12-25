@@ -898,6 +898,10 @@ msgstr "Pair"
 msgid "연타"
 msgstr "Combo"
 
+#: data/ui/upgrade_readout.tres
+msgid "번짐"
+msgstr "Spreads"
+
 #: data/ui/upgrade_readout.tres:
 msgid "기절"
 msgstr "Stun"
@@ -1744,3 +1748,6 @@ msgstr "Straight blades: %s"
 
 msgid "%s 외 %d"
 msgstr "%s and %d more"
+
+msgid "나비 %s마리로 번짐"
+msgstr "Splits into %s butterflies"

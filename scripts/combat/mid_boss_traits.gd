@@ -96,11 +96,19 @@ static func apply(d: EnemyData, traits: Array[MidBossTraitData]) -> EnemyData:
 	for a in nd.patterns:
 		pats.append(_dup_chain(a))
 	nd.patterns = pats
+	var links: Array[MidBossTraitData] = []
 	for t in traits:
+		if t.follow_up:
+			links.append(t)
 		if nd.attack:
 			_apply_attack(nd.attack, t)
 		for a in nd.patterns:
 			_apply_attack(a, t)
+	if nd.attack:
+		_link(nd.attack, links, 0)
+	for i in nd.patterns.size():  # 고리는 공격 하나에 하나, 여럿이면 돌아가며 (둘을 한 사슬에 잇지 않는다 — TraitLink)
+		_link(nd.patterns[i], links, i)
+	for t in traits:
 		if t.summon_every_mult != 1.0 and nd.boss_feel and nd.boss_feel.summon_every > 0.0:
 			nd.boss_feel = nd.boss_feel.duplicate()
 			nd.boss_feel.summon_every *= t.summon_every_mult
@@ -125,12 +133,22 @@ static func after_spawn(e: Enemy, traits: Array[MidBossTraitData]) -> void:
 	e.set_meta(&"trait_label", " · ".join(names))
 
 
+## 성질의 이어치기를 사슬 끝에 (낼지는 그때그때 TraitLink가 정한다).
+static func _link(first: EnemyAttackData, list: Array[MidBossTraitData], i: int) -> void:
+	if first == null or list.is_empty():
+		return
+	var last: EnemyAttackData = _links(first).back()
+	if last.follow_up != null:
+		return
+	var t := list[i % list.size()]
+	last.follow_up = t.follow_up.duplicate()  # 사본: 성질 자원 자체는 그대로
+	last.follow_up.set_meta(TraitLink.META, true)
+	last.follow_up.chain_restart = true  # 끝나면 제 기술로 (공격이 하나뿐인 적이 고리를 계속 되풀이하지 않게)
+	last.follow_gap = t.follow_gap
+
+
 static func _apply_attack(first: EnemyAttackData, t: MidBossTraitData) -> void:
 	var links := _links(first)
-	var last: EnemyAttackData = links.back()
-	if t.follow_up and last.follow_up == null:
-		last.follow_up = t.follow_up.duplicate()  # 사본: 다음 성질의 이어치기가 성질 자원 자체에 붙지 않게
-		last.follow_gap = t.follow_gap
 	var last_shot: EnemyAttackData = null
 	for a in links:
 		if a.kind == EnemyAttackData.Kind.SHOOT:

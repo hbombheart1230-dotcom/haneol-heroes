@@ -105,3 +105,74 @@ func test_galdahap_axe_cuts_dry_before_the_next_tell() -> void:
 			n += 1
 			x = x.follow_up
 	assert_int(n).is_greater_equal(2)
+
+
+## 도끼 (갈다합): 날이 띠 밖으로 안 나가면서 낫보다 깊고 굵다.
+func test_axe_is_heavier_than_the_scythe_and_stays_in_band() -> void:
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var scythe: BladeCutData = load(CUT)
+	assert_float(axe.depth * (1.0 + axe.cover)).is_greater(scythe.depth * 1.4)
+	assert_float(axe.edge_px).is_greater(scythe.edge_px)
+	for i in 21:
+		var s := i / 20.0
+		assert_float(BladeCutFx.edge(axe, s, 175.0)).is_less_equal(87.5)
+
+
+## 셋이 색만 다른 같은 획이 아니게 (메인 12-24): 낫 = 휘고 뾰족, 도끼 = 두껍고 느리고 뭉툭, 칼 = 거의 곧고 얇고 금이 남음.
+func test_three_bosses_cut_differently() -> void:
+	var scythe: BladeCutData = load(CUT)
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var blade: BladeCutData = load("res://data/vfx/flow/limanju_blade.tres")
+	assert_float(blade.bow).is_less(scythe.bow * 0.4)
+	assert_float(blade.depth).is_less(scythe.depth)
+	assert_float(blade.crack).is_greater(0.0)
+	assert_float(axe.blunt).is_greater(0.5)
+	assert_float(axe.draw).is_greater(scythe.draw * 1.4)
+	assert_float(scythe.blunt + scythe.crack + axe.crack).is_equal(0.0)
+	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
+
+
+## 당랑거철 (30): 풀 덩어리 대신 벤 자국, 다음 타가 들어오기 전에 다 마르고, 진짜 치는 길에서 한 번씩 반대쪽으로. 획의 가운데 = 판정의 가운데.
+func test_mantis_beat_claws_are_alternating_cuts() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.attack.aim_origin = Vector2(12, 34)
+	e.attack.aim_dir = Vector2.DOWN
+	var a := e.data.boss_feel.big_beat.attack.follow_up
+	var last := 0.0
+	for i in 4:
+		assert_int(a.kind).is_equal(EnemyAttackData.Kind.CONE)
+		assert_int(a.sweep_side).is_equal(0)
+		assert_bool(BladeCutFx.strike(e, a)).is_true()
+		var fx := fb.fx.get_children().filter(func(c: Node) -> bool: return c is BladeCutFx)[-1] as BladeCutFx
+		assert_float(absf(fx._side)).is_equal(1.0)
+		if i > 0:
+			assert_float(fx._side).is_equal(-last)
+		last = fx._side
+		assert_vector(fx.global_position).is_equal_approx(Vector2(12, 34), Vector2(0.01, 0.01))
+		if a.follow_up:
+			assert_float(fx.data.life()).is_less(a.follow_gap + a.follow_up.windup)
+		a = a.follow_up
+	assert_object(a).is_null()
+	Feedback.instance = was
+
+
+## 창의 긴 후리기: 양 끝은 판정 끝 그대로, 가운데만 곧게 펴진다 (판정 밖으로 안 나감).
+func test_straight_cone_keeps_its_ends() -> void:
+	var d := load("res://data/vfx/flow/mid_spear.tres") as BladeCutData
+	assert_float(d.straight).is_greater(0.5)
+	var fx: BladeCutFx = auto_free(BladeCutFx.new())
+	fx.data = d
+	fx._w = 240.0
+	fx._half = deg_to_rad(55.0)
+	assert_float(fx.at(0.0, 0.0).length()).is_equal_approx(240.0, 0.5)
+	assert_float(fx.at(1.0, 0.0).length()).is_equal_approx(240.0, 0.5)
+	assert_float(fx.at(0.5, 0.0).x).is_between(240.0 * cos(deg_to_rad(55.0)), 200.0)

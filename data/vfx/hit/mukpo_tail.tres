@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 묵포공 꼬리 휘두르기 (30): 등 뒤에서 시작해 꼬리 끝이 지나간 길 한 바퀴. 앞끝에 밝은 줄 하나, 안쪽은 굵은 꼬리털 결로 채움. 꼬리가 뒤쫓아 고리로 서지 않는다.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_cut"]
+[ext_resource type="Resource" path="res://data/vfx/flow/honey_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_cut")
+palette = ExtResource("2_pal")
+draw = 0.26
+start_k = 0.3
+hold = -0.06
+dry = 0.34
+span = 0.62
+spiral = 0.4
+depth = 0.5
+edge_px = 11.0
+cover = 0.5
+blunt = 0.35
+leaves = 7
+leaf_px = 19.0
+leaf_fat = 0.3
+leaf_fly = 130.0
+leaf_life = 0.55
