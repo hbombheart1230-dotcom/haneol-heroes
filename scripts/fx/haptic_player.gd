@@ -62,11 +62,33 @@ static func _later(ms: int, amp: float) -> void:
 	Haptics.pulse(ms, amp)
 
 
+## 맞음 (HurtCueData, 12-25): 간격 규칙과 상관없이 늘 나가는 두 박자 무늬, 그 뒤 rest초는 내 공격 진동이 쉰다.
+## 예전엔 짧은 한 번(30ms×0.6)이라 마무리·반격과 구별되지 않고, 더 센 내 진동 0.12초 안이면 아예 안 나갔다.
+static func hurt(fb: Feedback, big: bool) -> bool:
+	var d := HurtCueData.get_default()
+	var p := d.haptic_big if big else d.haptic
+	var s := p.steps() if p else []
+	if fb == null or s.is_empty():
+		return false
+	if Haptics.probe.is_valid():
+		Haptics.probe.call(int(s[0][1]), float(s[0][2]))
+	if not Haptics.wave(s):
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	fb._last_haptic = now
+	fb._last_haptic_power = int(s[0][1]) * float(s[0][2])
+	fb._haptic_rest = now + (d.rest_big if big else d.rest)
+	return true
+
+
 ## 진동 하나 부탁 (Feedback.haptic): haptic_min_gap 안에 다시 오면 무시 (더 센 진동만 덮어씀, Haptics.passes_gap). 진동했으면 true.
-static func request(fb: Feedback, ms: int, amplitude: float) -> bool:
+## notice = 알림(필살 예고·우두머리 등장…): 맞은 뒤 쉼(hurt)에도 나간다. 그 밖(내 공격·내닫기·처치)은 쉰다.
+static func request(fb: Feedback, ms: int, amplitude: float, notice: bool = false) -> bool:
 	if Haptics.probe.is_valid():
 		Haptics.probe.call(ms, amplitude)
 	var now := Time.get_ticks_msec() / 1000.0
+	if now < fb._haptic_rest and not notice:
+		return false
 	if not Haptics.passes_gap(now - fb._last_haptic, fb.feel.haptic_min_gap, ms * amplitude, fb._last_haptic_power):
 		return false
 	if not Haptics.pulse(ms, amplitude):

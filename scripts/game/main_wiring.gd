@@ -23,6 +23,7 @@ static func connect_run(m: Node) -> void:
 	TouchLog.attach(m)  # 손가락 기록 (디버그 빌드만, 12-23)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if player:
+		HurtCue.attach(m, player)  # 맞은 순간: 세상이 먹빛으로 가라앉고 때린 쪽에서 획 (12-25)
 		HeroOcclusion.attach(m, player)  # 큰 적 뒤로 들어간 영웅: 적이 덮고 영웅 자리를 보인다 (스위치 '가림 처리', 12-17)
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사

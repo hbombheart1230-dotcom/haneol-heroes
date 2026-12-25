@@ -1,0 +1,147 @@
+class_name HurtCue
+extends Node2D
+## 영웅이 맞은 순간 (HurtCueData, 12-25): 화면 가득 먹빛 막을 한 장 깔아 바닥·적·내 효과를 잠깐 가라앉히고 (영웅·예고·탄은 막 위라 그대로),
+## 때린 적 쪽에서 영웅으로 붓 획 하나를 꽂는다. 화면을 읽는 셰이더 없이 네모 한 장 + 획 두 장 (그리기 +3, 맞은 0.3초만).
+## 그림만: 시뮬(GameTime.clock)에서는 아무것도 안 한다. 막기로 막은 것·가벼운 맞음(불·독)·쓰러지는 타·필살 맞음(PilsalResult가 맡음)은 안 뜬다.
+
+## 막이 떠 있어 영웅을 올려 그릴 층 (0 = 안 올림). PlayerSpriteLook·HeroHpBar가 읽는다.
+static var lift_z := 0
+static var _live: HurtCue
+
+var player: Player
+var data: HurtCueData
+var _veil_ms := -1000000
+var _veil_big := false
+var _hit_ms := -1000000
+var _big := false
+var _from := Vector2.ZERO  # 영웅에서 때린 쪽 (모르면 0 = 획 없음)
+var _mark: Node2D
+var _dimmed := false
+
+
+static func attach(m: Node, p: Player) -> HurtCue:
+	var n := HurtCue.new()
+	n.name = "HurtCue"
+	n.player = p
+	m.add_child(n)
+	return n
+
+
+## 이 맞음은 다른 연출이 맡는다 (필살).
+static func cancel() -> void:
+	if is_instance_valid(_live):
+		_live._clear()
+
+
+func _enter_tree() -> void:
+	_live = self
+
+
+func _exit_tree() -> void:
+	_clear()
+	if _live == self:
+		_live = null
+
+
+func _ready() -> void:
+	data = data if data else HurtCueData.get_default()
+	process_priority = 90  # 영웅·카메라가 움직인 뒤
+	z_as_relative = false
+	z_index = data.veil_z
+	visible = false
+	_mark = Node2D.new()
+	_mark.z_as_relative = false
+	_mark.z_index = data.stroke_z
+	_mark.draw.connect(_draw_mark)
+	add_child(_mark)
+	set_process(false)
+	if player:
+		player.hurt.connect(_on_hurt)
+
+
+func _on_hurt(amount: int) -> void:
+	if GameTime.clock.is_valid() or player.is_dead():
+		return
+	show_hit(float(amount) / maxf(player.health.max, 1.0) >= BigMomentData.get_default().hurt_big_share, _side())
+
+
+## 맞음 하나 (from = 영웅에서 때린 쪽, 모르면 0).
+func show_hit(big: bool, from: Vector2) -> void:
+	var now := GameTime.now_ms()
+	_hit_ms = now
+	_big = big
+	_from = from.normalized()
+	if now - _veil_ms >= int(data.gap * 1000.0):
+		_veil_ms = now
+		_veil_big = big
+	visible = true
+	set_process(true)
+	_step()
+
+
+func _side() -> Vector2:
+	if player.hurt_beat.from_above:
+		return Vector2.UP
+	var by := player.hit_log.src as Node2D if is_instance_valid(player.hit_log.src) else null
+	return by.global_position - player.global_position if by else Vector2.ZERO
+
+
+## 지금 막 진하기 (0~1).
+func veil_now() -> float:
+	return data.veil_at((GameTime.now_ms() - _veil_ms) / 1000.0, _veil_big)
+
+
+func _process(_delta: float) -> void:
+	_step()
+
+
+func _step() -> void:
+	var s := data.stroke_at((GameTime.now_ms() - _hit_ms) / 1000.0)
+	var k := veil_now()
+	if (s.y <= 0.0 and k <= 0.0) or not is_instance_valid(player) or player.is_dead():
+		_clear()
+		return
+	lift_z = data.hero_z if k > 0.0 else 0
+	var cam := get_viewport().get_camera_2d()
+	global_position = cam.get_screen_center_position() if cam else player.global_position
+	self_modulate.a = k * (data.covered_mult if HeroOcclusion.hero_covered else 1.0)
+	_dim(k)
+	_mark.global_position = player.global_position - Vector2(0, data.body_up)
+	queue_redraw()
+	_mark.queue_redraw()
+
+
+func _clear() -> void:
+	lift_z = 0
+	visible = false
+	_hit_ms = -1000000
+	set_process(false)
+	_dim(0.0)
+
+
+## 막보다 위 층인 내 접점 섬광도 같이 가라앉힌다.
+func _dim(k: float) -> void:
+	if k <= 0.0 and not _dimmed:
+		return
+	_dimmed = k > 0.0
+	HitImpact.dim(1.0 - k * data.flash_dim)
+
+
+func _draw() -> void:
+	if self_modulate.a <= 0.0:
+		return
+	var cam := get_viewport().get_camera_2d()
+	var half := CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	draw_rect(Rect2(-half, half * 2.0), data.veil)  # 화면 밖까지 덮는 막 (모양이 보이는 도형이 아님)
+
+
+func _draw_mark() -> void:
+	var s := data.stroke_at((GameTime.now_ms() - _hit_ms) / 1000.0)
+	if s.y <= 0.0 or _from == Vector2.ZERO:
+		return
+	var size := data.stroke_size_big if _big else data.stroke_size
+	var tip := _from * player.body_radius * data.stop_short
+	var far := tip + _from * size.x
+	var to := far.lerp(tip, s.x)
+	InkPaint.along(_mark, InkPaint.STROKE, far + _from * 8.0, to, size.y * 1.35, Color(data.stroke_ink, data.stroke_ink.a * s.y))
+	InkPaint.along(_mark, InkPaint.STROKE, far, to, size.y, Color(data.stroke_color, data.stroke_color.a * s.y))

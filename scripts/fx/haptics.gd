@@ -17,6 +17,21 @@ static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
 	return true
 
 
+## 이어진 무늬 하나 (HapticPattern.steps: [시작 초, 밀리초, 세기]…). 안드로이드 13부터는 한 번의 부름으로 (박자가 틀에 안 흔들림),
+## 그 밖은 첫 진동 + 실제 시간 타이머. 냈으면 true.
+static func wave(steps: Array) -> bool:
+	if not GameSettings.haptics_enabled or steps.is_empty():
+		return false
+	last = [int(steps[0][1]), float(steps[0][2])]
+	if AndroidVibrator.wave(steps):
+		return true
+	pulse(int(steps[0][1]), float(steps[0][2]))
+	var tree := Engine.get_main_loop() as SceneTree
+	for i in range(1, steps.size() if tree else 1):
+		tree.create_timer(float(steps[i][0]), true, false, true).timeout.connect(pulse.bind(int(steps[i][1]), float(steps[i][2])))
+	return true
+
+
 ## 더 센 진동이 간격을 뚫어도, 앞 진동에서 이만큼(초)은 지나야 한다 (한 프레임·몰아 처치에 진동이
 ## 겹겹이 나가던 것: S20 만주 판 진동 사이 50번 중 7번이 50ms 안, 가장 짧은 2ms, 12-18).
 const OVERRIDE_MIN := 0.05

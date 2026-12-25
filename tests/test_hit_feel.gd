@@ -295,8 +295,8 @@ func test_haptics_fire_on_hurt_and_finisher_with_gap_and_setting() -> void:
 	var was := GameSettings.haptics_enabled
 	GameSettings.haptics_enabled = true
 	Haptics.last = []
-	assert_bool(f.haptic(f.feel.haptic_hurt_ms, f.feel.haptic_hurt_amp)).is_true()
-	assert_array(Haptics.last).is_equal([f.feel.haptic_hurt_ms, f.feel.haptic_hurt_amp])
+	assert_bool(f.haptic(30, 0.6)).is_true()
+	assert_array(Haptics.last).is_equal([30, 0.6])
 	assert_bool(f.haptic(10, 0.1)).is_false()  # 간격 제한
 	f._last_haptic = -INF
 	GameSettings.haptics_enabled = false
