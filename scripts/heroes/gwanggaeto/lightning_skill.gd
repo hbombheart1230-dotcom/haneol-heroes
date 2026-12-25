@@ -136,14 +136,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
 			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
 		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
-		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, null, false, false, post, mark)
+		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, false, false, post, mark)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			if leap_count > 0 and pillar > 1:
 				_leap(ctx, tg, t + last_gap)
 				pillar = 0
 			for k in range(1, pillar):  # 한 기둥: 같은 자리에 거듭
-				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true, k < pillar - 1, post, mark)
+				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, true, k < pillar - 1, post, mark)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
 			if pillar > 0 and pillar_grow <= 1.0:
 				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1), mark)
@@ -213,8 +213,8 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
-## again = 한 기둥의 둘째부터 (멈칫·흔들림 없이). thin = 그 가운데 것은 가는 벼락 그림 (굵은 기둥은 처음과 끝만: 맞는 적이 보이게, 판정은 같다). struck: 비지 않은 사전을 주면 이미 든 적은 건너뛰고 맞은 적을 넣는다 (벼락 길: 한 적은 한 줄기만, 독립 검토 12-16).
-func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, struck = null, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null) -> int:
+## again = 한 기둥의 둘째부터 (멈칫·흔들림 없이). thin = 그 가운데 것은 가는 벼락 그림 (굵은 기둥은 처음과 끝만: 맞는 적이 보이게, 판정은 같다).
+func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
@@ -253,10 +253,6 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(spot, sr):
-		if struck is Dictionary:
-			if struck.has(en.get_instance_id()):
-				continue
-			struck[en.get_instance_id()] = true
 		n += 1
 		if mark == null:
 			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
@@ -280,20 +276,6 @@ func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg:
 ## 한 기둥이 꽂힌 뒤 서 있는 시간 (again = 둘째부터).
 func pillar_stay(again: bool) -> float:
 	return minf(pillar_gap - 0.02, 0.1) if again or leap_count > 0 else pillar_first_stay
-
-
-## 벼락 갈래 간판 (벽력돌파 · 벼락 길, ThunderTrailSkill.path_strike): 길 a→b를 n칸으로 나눈 가운데마다 벼락 하나씩 beat초 간격.
-## 낙뢰 피해·번짐·그림 그대로 (큰 벼락·사슬 없음). 한 적은 한 줄기만 맞는다 (줄기 번짐이 겹쳐 4~5번 쌓이지 않게). 반환: 맞을 적 수.
-func bolts_along(ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float) -> int:
-	if n <= 0 or ctx == null or ctx.player == null:
-		return 0
-	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), crackle_interval)
-	rake.sfx = &"mat_lightning"
-	var hits := 0
-	var struck := {}
-	for i in n:
-		hits += _bolt(ctx, rake, a.lerp(b, (i + 0.5) / n), damage, beat * i, false, struck)
-	return hits
 
 
 ## 끝 큰 벼락의 무게: 멈칫 + 땅울림 소리 (데이터가 비면 없음. 땅 그림은 GwStorm.land_big).

@@ -1,0 +1,54 @@
+class_name ThunderRoad
+extends RefCounted
+## 짝패 '벼락 길' (벽력돌파 + 낙뢰, 32): 내달린 길의 처음부터 끝까지 하늘 벼락이 한 걸음씩 뒤따라 떨어진다.
+## 한 자리에 한 번, 갈수록 굵고 마지막이 가장 크다. 천둥이 길을 태우고 난 뒤에 시작해 따로 읽힌다.
+## 맞는 것은 떨어지는 그 순간 그 자리에 있는 적 (맞는 곳 = 보이는 곳), 한 적은 한 줄기만.
+
+const THIN := 0.4   ## 첫 벼락의 굵기 (끝 큰 벼락에 대한 몫)
+const THICK := 0.75  ## 마지막 벼락의 굵기
+const STAY := 0.16  ## 꽂힌 뒤 서 있는 시간 (초)
+const SFX := &"mat_lightning"
+
+
+## i번째 벼락이 떨어지는 자리: 길 a→b를 n칸으로 나눈 가운데.
+static func spot(a: Vector2, b: Vector2, i: int, n: int) -> Vector2:
+	return a.lerp(b, (i + 0.5) / n)
+
+
+## l = 낙뢰 (피해·번짐의 자료), start = 첫 벼락까지 초. 반환: 지금 길 위에 선 적 수.
+static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float, start: float) -> int:
+	if n <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), l.crackle_interval)
+	rake.sfx = SFX
+	var storm := GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
+	var struck := {}
+	var near := {}
+	for i in n:
+		var at := spot(a, b, i, n)
+		var k := float(i) / maxi(n - 1, 1)
+		if storm:
+			rake.schedule_fx(maxf(start + beat * i - GwStorm.FALL, 0.0), func() -> void:
+				if is_instance_valid(storm):
+					storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY))
+		rake.schedule_fx(start + beat * i, func() -> void: _land(l, ctx, rake, storm, at, k, struck))
+		for en in ctx.enemies_in_radius(at, l.splash_radius):
+			near[en.get_instance_id()] = true
+	return near.size()
+
+
+static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: GwStorm, at: Vector2, k: float, struck: Dictionary) -> void:
+	if not is_instance_valid(ctx.player):
+		return
+	var reach := l.splash_radius + l.splash_edge_px
+	if is_instance_valid(storm):
+		storm.land_again(at, reach * lerpf(1.0, 1.25, k))
+	ElementEvents.emit(l.element, at, l.splash_radius)
+	ctx.shake(lerpf(0.08, 0.25, k))
+	if Feedback.instance:
+		Feedback.instance.play_db(SFX, 4.0 * k, lerpf(1.2, 0.8, k))
+	for en in ctx.enemies_in_radius(at, l.splash_radius):
+		if struck.has(en.get_instance_id()) or not FoeMark.here(en):
+			continue
+		struck[en.get_instance_id()] = true
+		rake.schedule(en, 0.0, l._crackle(l.damage), l._no_push(), Vector2.DOWN)

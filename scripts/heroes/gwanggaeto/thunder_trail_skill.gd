@@ -64,7 +64,8 @@ extends SkillDef
 @export_group("갈래 간판 · 벼락 길 (벼락 갈래 6장, 메인 12-16)")
 ## 0보다 크면 천둥이 칠 때 길 위에 낙뢰(차지 기술 LightningSkill)의 벼락을 이 수만큼 차례로 떨군다 (피해·그림은 낙뢰 데이터).
 @export var path_bolts: int = 0
-@export var path_bolt_beat: float = 0.08
+@export var path_bolt_beat: float = 0.1
+@export var path_bolt_wait: float = 0.22  ## 천둥이 길을 태운 뒤 첫 벼락까지 (초)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -142,7 +143,7 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 	if path_bolts <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
 		return 0
 	var l := ctx.player.hero.kit.charge as LightningSkill
-	return l.bolts_along(ctx, a, b, path_bolts, path_bolt_beat) if l else 0
+	return ThunderRoad.strike(l, ctx, a, b, path_bolts, path_bolt_beat, beat_interval * maxi(beats - 1, 0) + path_bolt_wait) if l else 0
 
 
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
