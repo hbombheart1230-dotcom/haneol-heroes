@@ -5,9 +5,6 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_morale_clip.gd -- <out 폴더> <flinch|beat> <old|new> [찍는 초=6] [띠 기다림 초=12]
 ## 프레임 f_000.png… (30틀 간격) + times.txt. 전/후는 따로 찍어 나란히 붙인다 (capture.yml raw=true).
 
-const ZOOM := 0.62
-
-
 func _initialize() -> void:
 	_run()
 
@@ -22,18 +19,20 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(11)
+	GameSettings.tips_enabled = false  # 안내 띠 끔
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	player.health.max = 99999
 	player.health.current = 99999
 	var home := player.global_position
-	var cam := player.get_node_or_null("Camera2D") as Camera2D
-	if cam:
-		cam.zoom = Vector2(ZOOM, ZOOM)
-	for c in player.get_children():
-		if c is AutoAttack:
-			c.queue_free()  # 영웅은 치지 못한다 (화면이 어수선하지 않게)
+	for n in ["AutoAttack", "SkillCaster"]:  # 영웅은 서 있되 아무것도 치지 않는다 (지우면 다른 노드가 잃은 길을 찾아 헤맨다)
+		var nd := player.get_node_or_null(n)
+		if nd:
+			nd.process_mode = Node.PROCESS_MODE_DISABLED
+	var tc := main.get_node_or_null("TouchController")
+	if tc:
+		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	for c in sp.get_children():
 		if c is Enemy:
 			c.queue_free()
