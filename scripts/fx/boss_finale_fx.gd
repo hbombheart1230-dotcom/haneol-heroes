@@ -37,7 +37,7 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 		stamp.late = bd.word_at - stamp.data.delay + 0.35
 		stamp.hold_k = 0.45
 		stamp.y_at = bd.words(spots(b)).y
-	fb.haptic(fb.feel.haptic_finisher_ms * 3, 1.0)  # 길게 한 번 (흔들림 대신 손에)
+	HapticPlayer.request(fb, fb.feel.haptic_finisher_ms * 3, 1.0, true)  # 길게 한 번 (흔들림 대신 손에)
 
 
 ## 화면을 기울이는 만큼 (world px): 쓰러진 대장과 영웅이 함께 가운데에 오게.

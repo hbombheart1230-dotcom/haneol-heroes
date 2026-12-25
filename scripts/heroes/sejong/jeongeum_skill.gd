@@ -40,6 +40,12 @@ extends SkillDef
 @export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("넓게 바깥 띠 (31, 메인 12-25)")
+## 넓게 패가 쌓는 바깥 띠 폭(px). 고리는 밖으로 옮기지 않고 안쪽 자리는 그대로, 이만큼 바깥으로 맞는 띠가 두꺼워진다 (GlyphWideBand).
+@export var wide_px: float = 0.0
+@export_group("완성 (정음진, 메인 12-25)")
+## 0보다 크면 이 경지(flair) 이상 완성에서 곧은 노란 부챗살을 뺀다: 시전 별 터짐(vfx_cast)과 맞는 자리 줄기(HitImpact 3줄). 판정·피해는 그대로. 0이면 끔.
+@export var no_fans_from_flair: int = 0
 @export_group("붓 글자 줄 (28)")
 ## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
 @export var letters: SjLetterData
@@ -121,6 +127,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var old := GlyphSingle.same(GlyphSingle.live(ctx.player.get_tree()), self, follow, center)
 		if old:
 			GlyphSingle.renew(old, self, ctx)
+			GlyphWideBand.attach(old, wide_px)
 			return _opened(ctx, center)
 	var gone: Array[OrbitGlyphs] = []
 	if max_rings > 0:
@@ -145,6 +152,19 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
 	return _opened(ctx, center)
+
+
+func no_fans() -> bool:
+	return no_fans_from_flair > 0 and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= no_fans_from_flair
+
+
+## 완성: 맞는 자리의 곧은 노란 줄기(HitImpact 3줄)를 뺀다 (판정·피해는 그대로).
+func effective_hit_style() -> int:
+	return 6 if no_fans() else hit_style
+
+
+func skips_cast_burst() -> bool:
+	return no_fans()
 
 
 func _opened(ctx: SkillContext, center: Vector2) -> SkillRun:
@@ -202,7 +222,13 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 
 ## 단계 겹 고리 (보이기만, echo_rings_by_stage): 가운데 고리 바깥으로 번갈아 반대로 돌고, 가운데 고리가 끝나면 같이 지워진다.
 ## 겹침 상한(GROUP)에 들지 않는다. 반환: 만든 수 (시험).
+## 순수: 겹 줄의 시작 나이 = 안쪽 고리 나이 - 늦춤. 처음 펼칠 때(안쪽 0)는 -늦춤, 도는 중에 패를 골라 줄을 다시 만들 때는 안쪽 박자와 같게 (줄 박자 = 나이 + row_late = 안쪽 나이).
+static func echo_age(inner_age: float, late: float) -> float:
+	return inner_age - late
+
+
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
+	GlyphWideBand.attach(inner, wide_px)  # 줄 그림이 띠 폭을 읽는다 (GlyphRows.dress)
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
 	inner.set_meta(&"level", vfx_level)
 	if band_gap > 0.0 and GlyphRows.picked(vfx_level):
@@ -211,6 +237,8 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 	if band_gap > 0.0:
 		offs = GlyphRows.seats(offs, vfx_level)
 		n = offs.size()
+		if not inner.has_meta(&"boosted") and GlyphRows.boost_inner(inner, vfx_level, n + 1):  # 31: 안쪽 줄 글자도 키워 두 줄이 한 기술로 보이게
+			inner.set_meta(&"boosted", true)
 	for k in n:
 		var o := OrbitGlyphs.new()
 		o.ctx = ctx
@@ -222,7 +250,7 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 			o.radius = radius + offs[k]
 			_band_row(o, o.glyphs, 0.0, k + 1)
 			o.row_line = band_line
-		o.duration = duration
+		o.duration = inner.duration  # 안쪽 고리가 이어져 늘었으면 같이 (처음 펼칠 땐 duration 그대로)
 		o.spin_speed = -spin * 0.75 if k % 2 == 0 else spin * 0.6
 		o.glyph_color = glyph_color
 		if band_gap > 0.0:  # 띠: 한 덩어리로 같이 돌고, 바깥 줄은 옅게
@@ -240,7 +268,7 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
 		o.bloom_boost = bloom_boost
 		var late := echo_delay * (k + 1) * (letters.band_quick if letters else 1.0)
-		o.set("_age", -late)  # 가운데 고리 뒤에 차례로 써진다
+		o.set("_age", echo_age(float(inner.get("_age")), late))  # 가운데 고리 뒤에 차례로 써진다 (도는 중에 다시 만들어도 안쪽 나이에 맞춤)
 		ctx.add_to_world(o, at)
 		o.band_look = letters
 		o.hit_interval = hit_interval

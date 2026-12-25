@@ -14,7 +14,7 @@ extends SkillDef
 @export var fall_size: float = 220.0
 @export var fall_from: Vector2 = Vector2(320, -620)
 @export var fall_angle_deg: float = 135.0
-## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 흰 금 심이 터지고 주황 불길이 치솟았다 부서진다. 0장은 예전 터짐 그림 그대로 (기본 모습, 메인 12-25).
+## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 0장의 금·먹 터짐 그림이 그대로 커지고, 그 위로 가는 금빛 줄기와 돌이 솟는다 (메인 12-26).
 @export var land_hit: BossHitData
 @export_group("박자 (BeatHits, 본 충격 + 여진)")
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
@@ -51,6 +51,11 @@ func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
 
+## 순수: 터짐 그림의 반지름. 넓어진 몫의 0.6만 커진다 (완성에서 맞는 끝의 8할: 바깥 연기 덩어리가 화면을 덮던 것, 메인 12-26). 맞는 끝은 돌·금이 닿는 자리.
+static func art_r(r: float, base: float) -> float:
+	return minf(r, base) + maxf(r - base, 0.0) * 0.6
+
+
 ## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
 func grown() -> bool:
 	return GlyphRows.picked(vfx_level)
@@ -85,8 +90,8 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 				n += 1
 	var keep := vfx_impact
 	var drawn := grown() and BossHitFx.play(land_hit, at, r + ring_edge_px) != null
-	vfx_impact = GwStorm.quiet(vfx_impact) if drawn else SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
-	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
+	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
+	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
 	vfx_impact = keep
 	if ctx.fx:
 		if fall_art == null:

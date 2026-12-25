@@ -103,7 +103,7 @@ func _run() -> void:
 				var vv: Variant = e.get_meta(&"pilsal_hinder_view")
 				if is_instance_valid(vv):
 					var n2 := vv as Node2D
-					print("TYPH_VIEW vis %s z %d top %s pos %s a %.2f tex %s parent %s ci %s" % [n2.is_visible_in_tree(), n2.z_index, n2.top_level, n2.global_position, float(n2.get("_a")), n2.get("_h").streak != null if n2.get("_h") else "nul", n2.get_parent().get_path(), n2.get_canvas()])
+					print("TYPH_VIEW vis %s z %d top %s pos %s a %.2f tex %s parent %s ci %s" % [n2.is_visible_in_tree(), n2.z_index, n2.top_level, n2.global_position, float(n2.get("_a")), n2.get("_h").look != null if n2.get("_h") else "nul", n2.get_parent().get_path(), n2.get_canvas()])
 			elif f - opened == 120:
 				print("TYPH_VIEW none")
 			if do_dash and not dashed and t >= 2.95:

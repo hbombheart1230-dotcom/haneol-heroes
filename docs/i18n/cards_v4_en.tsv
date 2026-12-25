@@ -28,7 +28,7 @@
 별자리 +%s	Constellations +%s
 한 바퀴 +%s	Sweeps +%s
 땅이 더 넓게 울린다	The quake spreads wider
-한 번 더 울린다	The ground shakes twice
+금을 따라 돌이 더 솟는다	More rocks burst along the cracks
 벼락이 한 번 더 친다	Lightning strikes twice
 벼락 길이 더 넓어진다	A wider lightning path
 벼락이 셋 더 떨어진다	Three more bolts fall
@@ -41,7 +41,7 @@
 기본 공격이 더 빨라진다	Faster basic attacks
 정복자의 일격 · 넓은 내리찍기	Conqueror's Blow · Wide Slam
 더 넓게 내리찍는다	The slam hits a wider area
-잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)	The same ground quakes again\na moment later (70% damage)
+갈라진 금을 따라 땅이\n끝까지 솟는다 (피해 70%)	The ground heaves outward\nalong the cracks (70% damage)
 벼락이 친 길에 2.5초 동안\n작은 벼락이 계속 떨어진다	Small bolts keep raining\non your path for 2.5s
 벼락이 옆 적 둘에게 튄다	Bolts leap to two nearby foes
 내리찍은 자리에 3초 동안\n천둥이 친다	Thunder hammers the slam spot\nfor 3s
@@ -49,8 +49,8 @@
 땅이 네 갈래로 길게 갈라져\n그 위의 적을 친다	The earth cracks four ways,\nhitting foes along the cracks
 낙뢰 · 한 기둥	Thunderfall · One Pillar
 다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다	At full charge, every bolt joins into\none pillar that strikes a foe 4 times
-정복자의 일격 · 되찍기	Conqueror's Blow · Second Slam
-잠시 뒤 같은 자리를\n한 번 더 내리찍는다 (피해 70%)	Slams the same spot again\na moment later (70% damage)
+정복자의 일격 · 솟는 땅	Conqueror's Blow · Rising Ground
+깨진 땅이 바깥으로\n이어 솟는다 (피해 70%)	The broken ground heaves\noutward (70% damage)
 벌레가 한 마리 더 나온다	+1 insect joins the swarm
 작은 나비가 따라와 두 입 더 문다	Small butterflies join: 2 extra bites
 먹이 한 번 더 번진다	Ink spreads once more

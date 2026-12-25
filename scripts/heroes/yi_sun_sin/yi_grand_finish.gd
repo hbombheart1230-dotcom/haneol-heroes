@@ -10,14 +10,24 @@ const LINE_DEG: Array[float] = [62.0, -58.0, 0.0]
 const LINE_W: Array[float] = [0.7, 0.8, 1.7]
 const LINE_LEN: Array[float] = [0.8, 0.8, 1.0]
 const LINE_SHARE: Array[float] = [0.25, 0.25, 0.5]
+const SMOOTH_SLICES := 36
 
 
 ## 붓획 하나: hit_in초 뒤 맞는 순간이 정점, 그 뒤 꼬리부터 마른다.
-static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, hit_in: float) -> void:
+## smooth: 마를 때 조각으로 끊겨 모서리 각진 회색 조각이 남지 않게 (울돌목 완성 12-26) — 잘게 나눠 갉지 않고 꼬리부터 고르게 마른다.
+static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, hit_in: float, smooth := false) -> void:
 	if tex == null:
 		return
 	if YiSwingStroke.on():
-		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, tex, a, b, w, 1.0, hit_in)
+		var sw := YiFinisherFrame.get_default().swing_hit
+		if smooth:
+			sw = sw.duplicate() as SwingStripData
+			sw.slices = SMOOTH_SLICES
+			sw.chew = 0.0
+			sw.chew_edge = 0.0
+			sw.tail_min = 0.0  # 끝이 세로로 뚝 잘리지 않고 뾰족하게 가늘어져 마른다
+			sw.taper_out = maxf(sw.taper_out, 0.6)
+		YiSwingStroke.paint(ctx, sw, tex, a, b, w, 1.0, hit_in)
 	else:
 		Feedback.vfx_strip(tex, a, b, w, 0.35, 0.05, 1.0)
 
@@ -35,7 +45,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 		var share := maxi(roundi(dmg * LINE_SHARE[i]), 1)
 		var mid := cross if i < 2 else c
 		var a := mid - ray if i != 1 else mid + ray  # 둘째는 되돌아오는 칼
-		stroke(ctx, Feedback.feel_data().stroke_art, a, mid * 2.0 - a, w * 2.4, lead + LINE_AT[i])
+		stroke(ctx, Feedback.feel_data().stroke_art, a, mid * 2.0 - a, w * 2.4, lead + LINE_AT[i], true)
 		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
@@ -62,7 +72,7 @@ static func wave_back(s: PadoSkill, ctx: SkillContext, a: Vector2, b: Vector2, h
 	stroke(ctx, s.vfx_impact.strip if s.vfx_impact else null, b, a, s.width + 2.0 * s.strip_edge_px, hit_in)
 
 
-## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만.
+## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만 (먼저 스치는 초승달의 피해는 BladeStormSkill._pre_cut).
 static func storm(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, hit_in: float) -> void:
 	if s.look.crescent:
 		YiCrescentFx.grand_last(ctx, s, center, dir, hit_in)

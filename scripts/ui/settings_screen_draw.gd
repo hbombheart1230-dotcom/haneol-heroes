@@ -32,11 +32,7 @@ static func draw(s: SettingsScreen) -> void:
 	UiStyle.button(s, rp, "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, rp.size.x - 16.0))
 	UiStyle.button(s, s.close_rect(), "닫기", 40)
 	UiStyle.button(s, s.exit_rect(), SettingsScreen.EXIT_TEXT.get(s.exit_mode, SettingsScreen.EXIT_TEXT[&"title"])[0], 40)  # 확인 중이어도 나가기 글 그대로
-	UiStyle.button(s, s.credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
-	if FrameLogShare.available():
-		UiStyle.button(s, s.share_rect(), s._share_text, 20)
-	if TestToggles.enabled():
-		UiStyle.button(s, s.test_rect(), "시험", 20)
+	SettingsFoot.draw(s)
 	if s.is_confirming():
 		_confirm(s)
 

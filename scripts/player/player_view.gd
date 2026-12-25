@@ -237,6 +237,8 @@ func play_oneshot(anim: String, seconds: float, from_frame: int = 0, speed: floa
 	_over_hurt = player != null and player.hurt_time_left() > 0.0
 	_over_fx = false
 	_restart = true  # 같은 이름 동작이 연달아 와도 처음부터
+	if player and player.bite:
+		player.bite.end_release()
 
 
 ## 지금 보여줄 애니메이션 이름 (상태 우선순위: 사망 > 대시 > 피격 > 공격 > 달리기 > 대기).

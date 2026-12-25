@@ -22,7 +22,7 @@ static func fire(id: StringName) -> bool:
 		fb.play_db(StringName(s[0]), float(s[1]) if s.size() > 1 else 0.0, float(s[2]) if s.size() > 2 else 1.0)
 	var h: Array = d.get("hap", [])
 	if h.size() >= 2 and int(h[0]) > 0:
-		fb.haptic(int(h[0]), float(h[1]))
+		HapticPlayer.request(fb, int(h[0]), float(h[1]), true)
 		_quiet_until = Time.get_ticks_msec() / 1000.0 + BigMomentData.get_default().quiet_after
 	var k: Array = d.get("duck", [])
 	if k.size() >= 2:

@@ -143,6 +143,9 @@ static func _hurt(amount: int) -> void:
 	if name == "stage:frenzy_ring":
 		BotFloorSee.on_ring_hit()
 	BotFloorLog.on_hit(_player, name, amount, _boss if is_instance_valid(_boss) else null, _frenzy, _bot != null and _bot.floor_bot.target != null)
+	if _player.hit_log:
+		BotHitWhy.on_hit(_player, _player.hit_log.src, String(_player.hit_log.final_cause), amount, EnemyAttack.now_sec())
+		BotShadow.on_hit(_player.hit_log.src, amount)
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 
@@ -280,6 +283,10 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["heal_log"] = BotHealLog.report()
 	d["mood"] = BotMood.stats()
 	d["thumb"] = BotThumb.c
+	d["dash_habit"] = BotDashHabit.c
+	d["why"] = BotHitWhy.c
+	d["shadow"] = BotShadow.c
+	d["crowd"] = BotHitWhy.crowd
 	d["relook"] = _relook
 	d["draw"] = BotFirstSight.draw
 	d["trap"] = BotTrapLure.c

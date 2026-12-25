@@ -99,3 +99,56 @@ func test_place_moves_old_cards_into_open_rows() -> void:
 		var wide := _card(b, &"tap", &"wide")
 		stacks[wide.id] = SkillRows.full()
 		assert_object(SkillRows.place(b, wide, stacks)).is_same(_card(b, &"tap", &"many"))
+
+
+## 모으던 기술의 덤 (31): 찬 점이 기준에 닿은 기술의 두 패에만 걸리고, 1이면 아무것도 안 바뀐다. 나머지 패의 가중치는 그대로.
+func test_pull_only_lifts_the_started_skill() -> void:
+	var g := SkillGrowthData.get_default()
+	var keep := [g.row_pull_by_mode, g.row_pull_from, g.row_pull_top]
+	g.row_pull_top = false
+	for b in _builds():
+		var pool := b.hero.upgrade_pool
+		var wide := _card(b, &"tap", &"wide")
+		var many := _card(b, &"tap", &"many")
+		g.row_pull_from = 2
+		g.row_pull_by_mode = PackedFloat32Array([1.0, 3.0, 3.0])
+		assert_float(pool.weight_of(many, {wide.id: 1})).is_equal(many.weight)
+		assert_float(pool.weight_of(many, {wide.id: 2})).is_equal_approx(many.weight * 3.0, 0.001)
+		for u in pool.upgrades:
+			if u.weight > 0.0 and u != wide and u != many:
+				assert_float(pool.weight_of(u, {wide.id: 2})).override_failure_message(String(u.id)).is_equal(u.weight)
+		g.row_pull_top = true  # 가장 많이 모은 기술에만, 다 채운 기술은 빼고 셈
+		var other := _card(b, &"dash", &"wide")
+		assert_float(pool.weight_of(many, {wide.id: 2, other.id: 3})).is_equal(many.weight)
+		assert_float(pool.weight_of(many, {wide.id: 2, other.id: 4, _card(b, &"dash", &"many").id: 4})).is_equal_approx(many.weight * 3.0, 0.001)
+		g.row_pull_top = false
+		g.row_pull_by_mode = PackedFloat32Array([1.0, 1.0, 1.0])
+		assert_float(pool.weight_of(many, {wide.id: 2})).is_equal(many.weight)
+	g.row_pull_by_mode = keep[0]
+	g.row_pull_from = keep[1]
+	g.row_pull_top = keep[2]
+
+
+## 실제 자료 (메인 12-25): 보통은 덤 없음, 어려움·지옥은 가장 많이 모은 하나에. 같으면 먼저 모으기 시작한 쪽, 완성되면 곧바로 다음 기술로.
+func test_shipped_pull_follows_one_skill_then_the_next() -> void:
+	for b in _builds():
+		var pool := b.hero.upgrade_pool
+		var tw := _card(b, &"tap", &"wide").id
+		var tm := _card(b, &"tap", &"many").id
+		var dw := _card(b, &"dash", &"wide").id
+		var dm := _card(b, &"dash", &"many").id
+		var cw := _card(b, &"charge", &"wide").id
+		SkillGrowthData.mode = 0
+		assert_float(pool.weight_of(_card(b, &"tap", &"wide"), {tw: 3})).is_equal(_card(b, &"tap", &"wide").weight)
+		for mode in [1, 2]:
+			SkillGrowthData.mode = mode
+			assert_array(SkillRows.pulled(pool, {tw: 1, dw: 1})).is_empty()
+			assert_array(SkillRows.pulled(pool, {dw: 1, tw: 2})).is_equal([&"tap"])
+			assert_array(SkillRows.pulled(pool, {dw: 2, tw: 2})).is_equal([&"dash"])  # 같으면 먼저 모은 쪽
+			assert_array(SkillRows.pulled(pool, {tw: 2, dw: 2})).is_equal([&"tap"])
+			assert_array(SkillRows.pulled(pool, {tw: 2, dw: 2, dm: 1})).is_equal([&"dash"])  # 앞지르면 그쪽
+			assert_array(SkillRows.pulled(pool, {tw: 4, tm: 3, dw: 3})).is_equal([&"tap"])
+			assert_array(SkillRows.pulled(pool, {tw: 4, tm: 4, cw: 2, dw: 3})).is_equal([&"dash"])  # 완성되면 다음으로
+			assert_array(SkillRows.pulled(pool, {tw: 4, tm: 4, dw: 1})).is_empty()
+			assert_float(pool.weight_of(_card(b, &"dash", &"many"), {tw: 4, tm: 4, dw: 3})).is_equal_approx(_card(b, &"dash", &"many").weight * 5.0, 0.001)
+	SkillGrowthData.mode = 1

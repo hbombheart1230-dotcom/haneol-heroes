@@ -59,7 +59,7 @@ static func is_basic(u: UpgradeDef) -> bool:
 
 ## 뽑기 가중치: 짝 상대를 이미 가졌으면 SynergyDef.partner_weight배 (짝이 맞기 쉽게).
 func weight_of(u: UpgradeDef, stacks: Dictionary) -> float:
-	var w := u.weight * BranchLock.weight(self, u, stacks)  # 잠긴 갈래 패는 더 잘 뜬다 (갈래 잠금)
+	var w := u.weight * BranchLock.weight(self, u, stacks) * SkillRows.pull_of(self, u, stacks)  # 잠긴 갈래 패·모으던 기술은 더 잘 뜬다
 	for syn in synergies:
 		if syn and syn.open() and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_other(u.id, stacks):
 			w *= syn.partner_weight

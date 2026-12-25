@@ -68,7 +68,7 @@ func test_wide_three_looks_bigger() -> void:
 		var v: Array[float] = []
 		for c: Array in [[0, 0], [1, 1], [2, 3]]:
 			var d := await _def(slot, c[0], c[1])
-			v.append((d as ConstellationSkill).thick() if slot == "charge" else float(d.get("mark_size" if slot == "counter" else "radius")))
+			v.append((d as ConstellationSkill).thick() if slot == "charge" else (float(d.get("radius")) + float(d.get("wide_px")) if slot == "tap" else float(d.get("mark_size" if slot == "counter" else "radius"))))
 		print("[sj-look] %s 0장 %.2f 1장 %.2f 3장 %.2f = %.2f배" % [slot, v[0], v[1], v[2], v[2] / v[0]])
 		assert_float(v[2] / v[0]).override_failure_message(slot).is_greater_equal(1.25)
 		assert_float(v[1]).is_greater(v[0])
@@ -82,8 +82,10 @@ func test_no_cards_charge_power_as_26() -> void:
 
 
 func test_top_with_wide_reaches_the_edge() -> void:
-	var tap := await _def("tap", 4, 4)
-	assert_float(float(tap.get("radius")) + float(tap.get("glyph_hit_radius"))).is_between(335.0, 340.5)
+	var tap := await _def("tap", 4, 4)  # 정음진 넓게는 고리를 옮기지 않고 바깥 띠(wide_px)가 두꺼워진다 (31): 끝 = 반지름 + 글자 + 띠
+	var r := float(tap.get("radius"))
+	var g := float(tap.get("glyph_hit_radius"))
+	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_between(335.0, 340.5)
 	assert_float(float((await _def("dash", 4, 4)).get("radius"))).is_between(335.0, 340.5)
 	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_between(335.0, 340.5)
 
