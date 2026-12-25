@@ -6,7 +6,9 @@
 script = ExtResource("1_enlf0")
 model_path = "res://assets/live3d/shin_saimdang/model.scn"
 sheets_frozen = true
+head_keep = 0.4
 clips = Array[Dictionary]([{
+"beats": [[0.0, 0.0], [4.0, 4.0]],
 "file": "res://assets/live3d/shin_saimdang/anims/idle.res",
 "key": "idle",
 "loop": true

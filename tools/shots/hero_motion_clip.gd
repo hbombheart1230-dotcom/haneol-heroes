@@ -1,12 +1,12 @@
 extends SceneTree
 ## 영웅 머리·윗몸 흔들림 재기 + 가까운 영상 (12-25 "세종 평타나 모션이 이상, 머리 건들거림"):
-## 서서 평타 셋 → 걸으며 평타 → 달리기만 → 평타 셋·마무리 → 마무리 뒤 걷기 → 쉬기를 프레임마다 png로 + [head] 줄
+## 서서 평타 셋 → 걸으며 평타 → 달리기만 → 평타 셋·마무리 → 마무리 뒤 걷기 → 쉬기 → 자동 평타를 프레임마다 png로 + [head] 줄
 ## (칸 구간 동작 | 머리 돌기·숙임·기움, 자리 | 가슴 | 엉덩이, 도·cm, 몸이 보는 쪽 기준).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/hero_motion_clip.gd -- <출력 폴더> <영웅> [now|28|26] [칸 크기=260]
 ## 28 = 12-24 동작 자료 (tools/shots/motion_old/), 26 = 그 앞. 머리 잡기는 꺼진다. 같은 씨·같은 틀 수.
 
 const FPS := 60.0
-const FRAMES := 520
+const FRAMES := 640
 const STAGES := {&"yi_sun_sin": &"hansan_1592", &"sejong": &"gyeongbokgung_1433", &"gwanggaeto": &"manchuria_395"}
 const BONES: Array[StringName] = [&"Head", &"Spine", &"Hips"]
 
@@ -92,9 +92,10 @@ func _old_data(hero: StringName, build: String) -> Live3DHeroData:
 
 ## 틀 번호 → 손 입력. 구간마다 손 수를 세어 셋(또는 마무리까지 넷)에서 멈춘다.
 func _step(f: int, player: Player, caster: SkillCaster, atk: AutoAttack, foe: Enemy, far: float) -> void:
-	atk.hold_auto(0.2)
+	if f < 520:
+		atk.hold_auto(0.2)  # 520부터는 자동 평타 (같은 던지기가 이어질 때 튀는지)
 	player.move_input = Vector2.ZERO
-	var part := "stand" if f < 95 else "walk_hit" if f < 200 else "run" if f < 310 else "finish" if f < 460 else "idle"
+	var part := "stand" if f < 95 else "walk_hit" if f < 200 else "run" if f < 310 else "finish" if f < 460 else "idle" if f < 520 else "auto"
 	if part != _part:
 		_part = part
 		_hits = 0

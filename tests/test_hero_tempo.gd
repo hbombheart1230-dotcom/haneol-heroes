@@ -78,3 +78,60 @@ func test_only_sejong_walks_through_casts() -> void:
 func test_yi_wide_view_keeps_body_size() -> void:
 	var d := _live("yi_sun_sin")
 	assert_float(d.frame / d.ortho_size).is_equal_approx(256.0 / 2.0, 0.001)
+
+
+## 쉬는 동작은 원본 빠르기 (12-25 "머리 건들거림": 4초짜리를 1초에 눌러 담아 머리가 좌우로 홱홱 돌았다).
+func test_idle_plays_at_source_speed() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
+		var c := _live(id).clip("idle")
+		var src := load(c["file"]) as Animation
+		var beats: Array = c.get("beats", [])
+		assert_int(beats.size()).override_failure_message(id).is_equal(2)
+		assert_float(float(beats[1][0])).override_failure_message(id).is_equal_approx(src.length, 0.02)
+		assert_float(float(beats[1][1])).override_failure_message(id).is_equal_approx(src.length, 0.02)
+
+
+const HeadSteady := preload("res://scripts/art/live3d/live3d_head_steady.gd")
+
+
+## 머리 잡기: 돌아감을 줄이고, 한 틀에 튀지 않고, 몸이 크게 도는 동작에서는 끈다.
+func test_head_steady_reduces_and_smooths() -> void:
+	var now := Quaternion(Vector3.UP, deg_to_rad(80.0))
+	var q := HeadSteady.steady(Quaternion.IDENTITY, now, 0.4, 0.08, FRAME)
+	assert_float(rad_to_deg(q.get_angle())).is_between(1.0, 10.0)
+	for i in 120:
+		q = HeadSteady.steady(q, now, 0.4, 0.08, FRAME)
+	assert_float(rad_to_deg(q.get_angle())).is_equal_approx(32.0, 0.5)
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
+		var d := _live(id)
+		assert_float(d.head_keep).override_failure_message(id).is_between(0.2, 0.6)
+		for k in ["idle", "run"]:
+			assert_bool(HeadSteady.holds(k, d.head_on)).override_failure_message(id).is_true()
+		for k in ["dash", "hit", "death", "knock_fly", "victory"]:
+			assert_bool(HeadSteady.holds(k, d.head_on)).override_failure_message(id + k).is_false()
+		assert_bool(HeadSteady.holds("throw", d.head_on)).override_failure_message(id).is_equal(id == "sejong")
+
+
+## 뼈대에서 실제로 머리만 앞쪽으로 돌고 목·머리 말고는 그대로, 같은 던지기가 이어지면 쌍둥이 입력으로 번갈아 섞는다.
+func test_sejong_rig_steadies_head_and_alternates_repeated_throw() -> void:
+	var d := _live("sejong")
+	var rig: Node = auto_free((load("res://scripts/art/live3d/live3d_rig.gd") as GDScript).new())
+	add_child(rig)
+	rig.setup(d, _sejong_seconds())
+	var sk := rig.pivot.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	assert_object(sk.get_node_or_null("HeadSteady")).is_not_null()
+	rig.play_body("throw", true, 0.0, 1.0)
+	assert_str(String(rig.tree.get("parameters/body/transition_request"))).is_equal("throw")
+	rig.play_body("throw", true, 0.0, 1.0)
+	assert_str(rig.get("_body_in")).is_equal("throw_again")
+	assert_str(rig.body_anim()).is_equal("throw")
+	rig.play_body("throw", true, 0.0, 1.0)
+	assert_str(rig.get("_body_in")).is_equal("throw")
+	rig.play_body("throw2", true, 0.0, 1.0)
+	rig.play_body("throw2", true, 0.0, 1.0)
+	assert_str(rig.get("_body_in")).is_equal("throw2")
+
+
+func _sejong_seconds() -> Dictionary:
+	var h: HeroData = load("res://data/heroes/sejong.tres")
+	return (load("res://scripts/player/player_view_3d.gd") as GDScript).call("durations", h.sprite_sheet)

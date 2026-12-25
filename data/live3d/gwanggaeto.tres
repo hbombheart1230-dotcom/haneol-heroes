@@ -8,7 +8,9 @@ script = ExtResource("1_cld5m")
 ; times: 구운 칸마다 원본 시각, 맞닿는 칸 3 = 칼이 닿는 순간 (2타 0.6 올려 벰, 3타 1.6 창끝 땅, 뇌진격 1.75 창 박음 — 1·2칸 1.6/1.65 숙인 채, 12-16 Codex). 2타 끝 0.72 → 3타 처음 0.65 = 이음새 가장 작은 자리.
 model_path = "res://assets/live3d/gwanggaeto/model.scn"
 sheets_frozen = true
+head_keep = 0.4
 clips = Array[Dictionary]([{
+"beats": [[0.0, 0.0], [4.0, 4.0]],
 "file": "res://assets/live3d/gwanggaeto/anims/idle.res",
 "key": "idle",
 "loop": true
