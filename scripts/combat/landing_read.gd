@@ -70,7 +70,7 @@ func tick(delta: float) -> void:
 	if step == Step.IDLE:
 		return
 	if _hero == null or _hero.is_dead() or (_pairs_busy() and step < Step.TELL):  # 이미 뜬 예고는 끝까지 친다 (떴다 사라지면 못 읽음)
-		drop()
+		drop("pair" if _pairs_busy() else "")
 		return
 	left -= delta
 	_age += delta
@@ -366,7 +366,7 @@ func drop(why: String = "") -> void:
 	if step != Step.IDLE:
 		counts["drop"] += 1
 	if step == Step.WATCH or step == Step.LOOK:
-		LandingReadAuthor.release(author, why.ends_with("struck"))
+		LandingReadAuthor.release(author, why.ends_with("struck") or why == "pair")
 	if _alive(reader):
 		if reader.attack.state == EnemyAttack.State.WINDUP and reader.attack.data.has_meta(MINE):
 			reader.attack.cancel()

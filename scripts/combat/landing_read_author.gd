@@ -51,7 +51,8 @@ static func rest(a: EnemyAttack) -> void:
 		a._cooldown = a.data.cooldown
 
 
-## 접었다: 주인이 다시 친다. 그 사이 다른 적장이 쳤거나 (second: 그것이 둘째다) 너무 묵었으면 (EnemyAttackPhase.STALE_CHAIN) 다시 치기를 버린다.
+## 접었다: 주인이 다시 친다. 그 사이 다른 적장이 쳤거나 협공이 시작했거나 (second: 그것이 둘째다) 너무 묵었으면 (EnemyAttackPhase.STALE_CHAIN) 다시 치기를 버린다.
+## 쉬는 것은 '피한 자리 다시 치기'뿐이다: 이어 노리기가 안 나온 때 제 이어치기 (한 걸음 더)와 이미 떠 있던 다른 적장의 예고는 원래 게임 그대로 둔다.
 static func release(author, second: bool) -> void:
 	if not LandingRead._alive(author):
 		return

@@ -58,6 +58,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 			a.on_first_use.call(a.data)
 	a._windup_total = a._timer
 	a.escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
+	a.remove_meta(LandingReadAuthor.DONE)  # 앞 예고가 끊겨 남은 표시
 	if a.has_meta(TellShowData.RINGED):
 		a.remove_meta(TellShowData.RINGED)
 	_aim(a, self_pos, player, w, turn_from)

@@ -155,6 +155,38 @@ func test_no_second_strike_when_the_other_struck_first() -> void:
 	assert_bool(a.attack.has_meta(LandingReadAuthor.DONE)).is_false()
 
 
+## 쉬기로 한 예고가 끊기면 표시도 사라진다: 다음에 피한 공격은 다시 친다.
+func test_the_mark_ends_with_the_cancelled_tell() -> void:
+	var a := _foe(INFERNO, Vector2(0, -150))
+	_dodge(a, a.attack.patterns[0])
+	LandingReadAuthor.release(a, true)
+	assert_bool(a.attack.has_meta(LandingReadAuthor.DONE)).is_true()
+	a.attack.cancel()
+	reads.drop()
+	reads.rest = 9.0
+	player.global_position = Vector2.ZERO
+	_dodge(a, a.attack.patterns[0])
+	assert_bool(a.attack.has_meta(LandingReadAuthor.DONE)).is_false()
+	_run(0.5, func() -> bool: return a.attack.state == EnemyAttack.State.RECOVER)
+	assert_bool(_strikes_again(a, 3.0)).is_true()
+
+
+## 협공이 시작해 접으면 주인의 다시 치기는 없다 (붙잡혀 있다가 협공 뒤에 불쑥 나오지 않게).
+func test_a_pair_call_ends_the_authors_strike() -> void:
+	var a := _foe(INFERNO, Vector2(0, -150))
+	_foe(SHADOW, Vector2(200, 60))
+	var pairs := FoePairs.attach(sp)
+	pairs.set_physics_process(false)
+	_dodge(a, a.attack.patterns[0])
+	_run(0.35, func() -> bool: return LandingReadAuthor.waits(a.attack))
+	assert_bool(LandingReadAuthor.waits(a.attack)).is_true()
+	pairs.step = FoePairs.Step.CALL
+	_tick()
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+	assert_bool(a.attack.is_chaining()).is_false()
+	assert_bool(_strikes_again(a, 3.0)).is_false()
+
+
 ## 이어 노리는 동안 다른 정예는 털어내지 않는다. 노리는 적장과 평소의 정예는 그대로.
 func test_elites_do_not_shove_meanwhile() -> void:
 	var a := _foe(INFERNO, Vector2(0, -150))
