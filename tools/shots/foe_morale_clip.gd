@@ -36,8 +36,7 @@ func _run() -> void:
 	for i in 8:
 		var ang := TAU * i / 8.0
 		crowd.append(sp.spawn_at(soldier, center + Vector2.from_angle(ang) * (150.0 + 20.0 * (i % 2))))
-	player.set_process(false)
-	player.set_physics_process(false)
+	player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅의 자동 공격이 버퍼를 치지 않게
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()

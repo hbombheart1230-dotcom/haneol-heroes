@@ -81,13 +81,13 @@ func test_rage_triple_charge_reaims_each_time() -> void:
 func test_flag_slows_hero_inside_and_speeds_allies() -> void:
 	var f := sp.spawn_at(FLAG, Vector2(0, -50))
 	var ally := sp.spawn_at(SOLDIER, Vector2(60, -50))
-	var now := 100.0
-	EnemyAttack.clock = func() -> float: return now
+	var clk := [100.0]  # 람다는 지역 변수를 값으로 잡으니 배열로
+	EnemyAttack.clock = func() -> float: return clk[0]
 	f._physics_process(DT)
 	assert_float(ally.speed_scale()).is_equal(1.0)  # 걸음 힘은 늘 켜져 있지 않고 박자로 (BeatBuff)
 	var d := TroopFlinch.data()
 	for i in 80:
-		now += 0.05
+		clk[0] += 0.05
 		BeatBuff.tick(f, FLAG.aura)
 		if ally.speed_scale() > 1.0:
 			break

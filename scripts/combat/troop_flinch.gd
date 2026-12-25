@@ -54,7 +54,8 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 		o.attack.hold(d.flinch_lock)
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
-		o.reaction.add_stagger(d.flinch_anim)
+		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
+			o.reaction.add_stagger(d.flinch_anim)
 		o.reaction.jolt(away)
 	o.apply_knockback(away * d.flinch_push)
 	o.queue_redraw()
