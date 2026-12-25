@@ -21,6 +21,14 @@ extends Resource
 ## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
 @export var first_wait: float = 4.0
 @export var every: float = 9.0
+## 외칠 채비 (FoePairHerd.get_ready): 쉼이 끝나기 이 초 전부터 새 공격을 안 함 · 끝난 뒤 이만큼까지만 (초) · 한 번에 벌리는 각·다 벌어진 각 (도)·빠르기·영웅과의 거리 (px).
+@export var ready_time: float = 1.0
+@export var ready_max: float = 2.0
+@export var ready_turn: float = 40.0
+@export var ready_wide: float = 140.0
+@export var ready_speed: float = 230.0
+@export var ready_near: float = 160.0
+@export var ready_far: float = 320.0
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
 @export_group("차례")

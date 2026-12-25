@@ -267,3 +267,48 @@ func test_the_first_stage_on_normal_sees_the_easy_one_once() -> void:
 	assert_bool(pairs.open()).is_false()
 	pairs.calm = false
 	assert_bool(pairs.open()).is_true()
+
+
+## 외칠 채비: 쉼이 끝나기 직전 1초는 준비된 제 공격을 시작하지 않고, 멍하니 서지 않고 서로 벌어지며 걷는다. 외침은 제때 (첫 4초 그대로).
+func test_both_get_ready_while_moving_apart() -> void:
+	pairs.only = -1
+	var a := _foe("waegun_captain", Vector2(0, -110), 2)
+	var b := _foe("waegun_captain", Vector2(90, -90), 2)
+	pairs.pair(a, b)
+	var t := 0.0
+	while pairs.left > pairs.data.ready_time + 0.05:
+		for e: Enemy in [a, b]:
+			e.attack.hold(0.1)
+		_step(a, b)
+		t += DT
+		assert_bool(a.has_meta(FoePairMoves.GOAL)).is_false()
+	for e: Enemy in [a, b]:
+		e.attack._cooldown = 0.0
+	var was := absf(a.global_position.angle_to(b.global_position))
+	var from := [a.global_position, b.global_position]
+	while pairs.step == FoePairs.Step.REST and t < 6.0:
+		_step(a, b)
+		t += DT
+		assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_float(t).override_failure_message("외침은 제때").is_equal_approx(pairs.data.first_wait, 0.1)
+	assert_float(absf(a.global_position.angle_to(b.global_position))).override_failure_message("서로 벌어진다").is_greater(was + 0.5)
+	for i in 2:
+		assert_float(([a, b][i] as Enemy).global_position.distance_to(from[i])).override_failure_message("서 있지 않는다").is_greater(60.0)
+
+
+## 채비는 오래 붙잡지 않는다: 못 외치면 풀리고, 영웅이 멀면 시작도 안 한다.
+func test_getting_ready_lets_go() -> void:
+	var a := _foe("waegun_captain", Vector2(0, -200), 2)
+	var b := _foe("waegun_captain", Vector2(90, -200), 2)
+	pairs.pair(a, b)
+	pairs.left = 0.5
+	FoePairHerd.get_ready(pairs, player)
+	assert_bool(a.has_meta(FoePairMoves.GOAL)).is_true()
+	pairs.left = -pairs.data.ready_max - 0.1
+	FoePairHerd.get_ready(pairs, player)
+	assert_bool(a.has_meta(FoePairMoves.GOAL) or b.has_meta(FoePairMoves.GOAL)).is_false()
+	pairs.left = 0.5
+	player.global_position = Vector2(0, 900)
+	FoePairHerd.get_ready(pairs, player)
+	assert_bool(a.has_meta(FoePairMoves.GOAL)).is_false()

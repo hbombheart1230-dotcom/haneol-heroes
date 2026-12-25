@@ -11,6 +11,7 @@ static var no_wait := false  # 봇 전후 재기용 (HH_AP_PAIR_NOWAIT): 외침�
 static func clear_to_call(p: FoePairs, delta: float) -> bool:
 	if no_wait or FoePairMoves.quiet(p):
 		p.waited = 0.0
+		stop_ready(p)
 		return true
 	p.waited += delta
 	if p.waited > p.data.quiet_wait + p.data.give_up:
@@ -20,6 +21,34 @@ static func clear_to_call(p: FoePairs, delta: float) -> bool:
 		for e: Enemy in [p.herder, p.waiter]:
 			e.attack.hold(p.data.hush)
 	return false
+
+
+## 외칠 채비 (메인 12-25): 쉼이 끝나기 직전 ready_time초부터 둘은 제 공격을 새로 시작하지 않고, 영웅 둘레로 서로 벌어지며 걷는다
+## — 외칠 차례에 하나가 제 공격 중이라 협공이 거의 안 서던 것 (지옥 4물결 20판에 4판). 이미 시작한 공격·이어치기는 끝까지. ready_max초가 지나도 못 외치면 푼다.
+static func get_ready(p: FoePairs, hero: Node2D) -> void:
+	var d := p.data
+	var land := LandingRead.of(p.sp)
+	if p.left > d.ready_time or p.left < -d.ready_max or FoePairLadder.spent(p) or not p._boss_ok() \
+			or p.herder.global_position.distance_to(hero.global_position) > d.start_range or (land and land.step != LandingRead.Step.IDLE):
+		stop_ready(p)
+		return
+	var a := p.herder.global_position - hero.global_position
+	var b := p.waiter.global_position - hero.global_position
+	var turn := deg_to_rad(d.ready_turn) * (1.0 if a.angle_to(b) >= 0.0 else -1.0)
+	var wide := absf(a.angle_to(b)) > deg_to_rad(d.ready_wide)  # 다 벌어졌으면 함께 같은 쪽으로 돈다 (제자리에서 떨지 않게)
+	for e: Enemy in [p.herder, p.waiter]:
+		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or p.dazed.has(e):
+			e.remove_meta(FoePairMoves.GOAL)
+			continue
+		e.attack.hold(0.1)
+		var off := a.rotated(turn if wide else -turn) if e == p.herder else b.rotated(turn)
+		var at := hero.global_position + off.normalized() * clampf(off.length(), d.ready_near, d.ready_far)
+		e.set_meta(FoePairMoves.GOAL, [p.sp.bounded(at), d.ready_speed, d.ready_near * 0.8, false])
+
+
+static func stop_ready(p: FoePairs) -> void:
+	p.herder.remove_meta(FoePairMoves.GOAL)
+	p.waiter.remove_meta(FoePairMoves.GOAL)
 
 
 ## 짝이 아닌 적 (대장 빼고)은 새 공격을 미룬다. 이미 뜬 예고는 그대로 친다.
