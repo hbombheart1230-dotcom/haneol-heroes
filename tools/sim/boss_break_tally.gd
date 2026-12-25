@@ -31,6 +31,7 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	r["pil"] = "%d/%d/%d/%d" % [int(r.get("big_pre", 0)), int(r.get("big_frz", 0)), int(e.get_meta(BossPilsalAnswer.SMALLS, 0)), int(e.get_meta(BossBigBeat.COUNT, 0))]
 	PilsalWaitTally.tick(e, r, dt)  # 걸린 필살이 왜 안 열리나 [vs-pilwait]
 	FlagCountTally.tick(e, r, p)  # 와키 군기 수 [flags]
+	FarIdleTally.tick(e, r, dt, p)  # 제자리 대장이 먼 영웅에게 한 일 [vs-far]
 	r["ans"] = "%d/%d" % [int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0))]  # 필살 답 성공/실패 (12-22 태풍 막이 견주기)
 	var run := float(r.get("_cc_run", 0.0)) + dt if e.is_stunned() else 0.0
 	r["_cc_run"] = run
@@ -93,4 +94,4 @@ static func line(hero: String, r: Dictionary) -> String:
 		gmin, gsum / gaps.size() if not gaps.is_empty() else -1.0, int(sb[0]), float(sb[1]), int(sb[2]), float(sb[3]),
 		int(r.get("check_ok", 0)), int(r.get("check_fail", 0)), String(r.get("flags", "0/0")), int(r.get("hurt", 0)), int(r.get("maxhp", 0)),
 		int(r.get("d_groggy", 0)) / bm, int(r.get("d_check", 0)) / bm, int(r.get("d_other", 0)) / bm, float(r.get("gt", 0.0)),
-		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0)), String(r.get("ans", "0/0")), int(r.get("mom", 0)), String(r.get("pil", "0/0/0/0"))] + "\n" + PilsalWaitTally.line(hero, r) + "\n" + BossPressureTally.line(hero, r)
+		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0)), String(r.get("ans", "0/0")), int(r.get("mom", 0)), String(r.get("pil", "0/0/0/0"))] + "\n" + PilsalWaitTally.line(hero, r) + "\n" + BossPressureTally.line(hero, r) + FarIdleTally.line(hero, r)

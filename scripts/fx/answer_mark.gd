@@ -26,6 +26,7 @@ static func ensure(e: Enemy) -> AnswerMark:
 		m.boss = e
 		m.z_as_relative = false
 		m.z_index = m.d.ground_z
+		m.add_to_group(HurtCue.LIT)
 		m._top = Node2D.new()
 		m._top.z_as_relative = false
 		m._top.z_index = m.d.top_z

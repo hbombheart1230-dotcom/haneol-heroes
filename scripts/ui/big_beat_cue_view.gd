@@ -37,6 +37,10 @@ static var _word: WeakRef  # 마지막 띠 글
 var stagger_y := 0.62  # 화면 높이 비율 (12-17: 필살 셈·안내는 위 띠 0.2 — 영웅을 가리지 않게)
 ## 필살 범위 밖으로 피함 (12-17 사용자 '내닫기로 뛰쳐나가면 살려는 드릴게'): 작은 먹빛 '피했다' — 금빛은 기꺾 전용.
 var done_dodge := false
+var dodge_tip := ""  # 그 아래 잠깐 뒤따르는 한마디 (시마즈: 기꺾은 반격)
+const TIP_PX := 46
+const TIP_AT := 0.35  # "피했다"를 먼저 읽고
+const TIP_SECS := 1.7
 var stagger_px := 44
 var _fit := ["", 0.0, 0, 0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px]
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
@@ -80,12 +84,13 @@ static func dodge_success(b: Enemy) -> void:
 
 
 ## 필살 범위 밖으로 피함 (PilsalRange, 12-17): 작은 먹빛 '피했다' — 당김·큰 북 없이, 그로기 아님.
-static func dodged(b: Enemy) -> void:
+static func dodged(b: Enemy, tip: String = "") -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
 		return
 	var v := _make(b, 0.0, "")
 	v.done_dodge = true
-	v._done = 0.9
+	v.dodge_tip = tip
+	v._done = TIP_SECS if tip != "" else 0.9
 	v._cam_left = true
 	_fx_dim(false)
 	# 소리는 부르는 쪽(PilsalResult.dodged)이 낸다: BigMoment "pilsal_dodge"의 낮은 북 (기꺾의 큰 북과 구별)
@@ -142,7 +147,7 @@ static func succeed(b: Enemy) -> void:
 		if not BigMoment.fire(&"pilsal_ok"):
 			fb.play(&"gugak_big", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma * 1.5)
-		fb.haptic(fb.feel.haptic_impact_ms * 2, 1.0)
+		HapticPlayer.request(fb, fb.feel.haptic_impact_ms * 2, 1.0, true)
 
 
 ## 체크 실패: 필살이 그대로 나간다 — 화면 크게 흔들림·북.
@@ -312,7 +317,11 @@ func _draw() -> void:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
 		if done_dodge:  # 먹빛 글 + 짙은 한지빛 판 (금빛은 기꺾 전용). 12-17 검토: 작고 흐림 → 크게·진하게, 위 띠 (영웅 안 가림)
 			var px := int(DONE_PX * 0.95)
-			InkPaint.wash_rect(self, Rect2(vp.x * 0.18, vp.y * 0.22 - px * 1.3, vp.x * 0.64, px * 1.9), Color(UiStyle.PAPER, 0.95 * a))
+			var tip := clampf((_t - TIP_AT) / 0.12, 0.0, 1.0) if dodge_tip != "" else 0.0
+			InkPaint.wash_rect(self, Rect2(vp.x * 0.18, vp.y * 0.22 - px * 1.3, vp.x * 0.64, px * 1.9 + TIP_PX * 1.4 * tip), Color(UiStyle.PAPER, 0.95 * a))
+			if tip > 0.0:
+				var shown := Loc.t(dodge_tip)
+				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, fit_line(shown, TIP_PX, vp.x * 0.64), Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
 			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
 			return
 		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")

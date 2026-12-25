@@ -12,13 +12,13 @@ static func stage(level: int) -> int:
 static func k(arr: PackedFloat32Array, level: int, def: float = 1.0) -> float:
 	if arr.is_empty():
 		return def
-	return arr[mini(stage(level), arr.size() - 1)]
+	return arr[mini(SkillRows.wide_of(level) if SkillRows.packed(level) else stage(level), arr.size() - 1)]
 
 
 static func n(arr: PackedInt32Array, level: int, def: int) -> int:
 	if arr.is_empty():
 		return def
-	return arr[mini(stage(level), arr.size() - 1)]
+	return arr[mini(SkillRows.many_of(level) if SkillRows.packed(level) else stage(level), arr.size() - 1)]
 
 
 ## 이 단계부터 켬 (from < 0이면 끔).

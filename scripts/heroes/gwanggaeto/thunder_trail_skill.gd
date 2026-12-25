@@ -213,6 +213,10 @@ class TrailRun extends SkillRun:
 			var pa := a
 			var pb := b
 			var boom := skill.beat_interval * (skill.beats - 1)
+			for i in range(1, skill.beats - 1):  # 많은 벼락: 는 박자마다 가는 벼락 한 줄 (두 타면 예전 그대로)
+				rake.schedule_fx(skill.beat_interval * i, func() -> void:
+					if is_instance_valid(storm):
+						storm.path_beat(pa, pb, s.width))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
 					storm.path_run(pa, pb, s.width))
@@ -231,9 +235,10 @@ class TrailRun extends SkillRun:
 				z.no_art = true
 				var r := z.radius
 				var along := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
+				var wide := skill.width
 				z.on_tick = func(_n: int) -> void:
 					if is_instance_valid(storm):
-						storm.field_tick(at, r, along)
+						storm.field_tick(at, r, along, wide)
 			ctx.add_to_world(z, at)
 		finished = true
 		return finished

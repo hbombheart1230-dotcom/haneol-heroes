@@ -44,9 +44,9 @@ extends Resource
 
 
 ## 부채 안 적 (닿는 끝 reach + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음). 해룡참·뇌진격이 같이 쓴다.
-func targets(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float) -> Array[Enemy]:
+func targets(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, wide_deg: float = 0.0) -> Array[Enemy]:
 	var out: Array[Enemy] = []
-	var half := deg_to_rad(deg) * 0.5
+	var half := deg_to_rad(wide_deg if wide_deg > 0.0 else deg) * 0.5
 	for en in ctx.enemies_in_radius(center, reach):
 		if absf(dir.angle_to(en.global_position - center)) <= half + 0.15:
 			out.append(en)

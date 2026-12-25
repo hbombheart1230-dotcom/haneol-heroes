@@ -352,6 +352,25 @@ func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
 	assert_str(String(FoeHunt.difficulty_id)).is_equal("normal")
 
 
+## 끝없는 싸움도 단추에 보이는 난이도로 (전엔 그 전장이 누구의 칸도 아니라 늘 말없이 보통).
+func test_endless_runs_at_the_difficulty_on_the_button() -> void:
+	var yi := LockRig.hero("yi_sun_sin")
+	_save(yi, 2, 0)
+	GameSettings.full_unlocked = true
+	var stub: FakeMain = auto_free(FakeMain.new())
+	stub.stages = _stages.duplicate()
+	stub.heroes = LockRig.heroes()
+	stub.player = auto_free(Player.new())
+	stub.player.hero = yi
+	for id: StringName in [&"normal", &"hard"]:
+		GameSettings.difficulty_id = id
+		assert_bool(SideMode.start(SideMode.ENDLESS, yi)).is_true()
+		assert_str(String(RunPick.run_stage_id(stub))).is_equal("survival_field")
+		assert_str(String(RunPick.open_difficulty_id(stub))).is_equal(String(id))
+	GameSettings.difficulty_id = &"hell"  # 아직 안 열린 난이도면 단추처럼 열린 것 중 가장 높은 것
+	assert_str(String(RunPick.open_difficulty_id(stub))).is_equal(String(DifficultyUnlock.effective_id(&"hell", yi, yi, CampaignProgress.new(_stages, GameSettings.hero_cleared))))
+
+
 class FakeMain extends Node:
 	var stages: Array[StageTheme] = []
 	var heroes: Array[HeroData] = []

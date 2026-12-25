@@ -323,6 +323,7 @@ func spark_color() -> Color:
 
 ## 맞은 적 충격 줄기 (HitImpactLayer.Style, -1 = 영웅 것, HitImpact.NO_FLASH = 줄기 없음): 기술이 정했으면 그것 (SkillDef.hit_style).
 func hit_style() -> int:
-	if skill == null or skill.hit_style == 0:
+	var hs := skill.effective_hit_style() if skill else 0
+	if hs == 0:
 		return -1
-	return HitImpact.NO_FLASH if skill.hit_style == 6 else skill.hit_style - 1
+	return HitImpact.NO_FLASH if hs == 6 else hs - 1

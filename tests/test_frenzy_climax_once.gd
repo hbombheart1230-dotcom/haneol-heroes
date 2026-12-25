@@ -1,11 +1,12 @@
 extends PilsalWindowRig
 ## 광폭마다 절정은 꼭 한 번 (메인 12-23): 24%에서 광폭에 들면 외침 뒤 평소 공격 하나를 치고, 30%에서 들면 25%에서 (12-23 절정 줄 15 → 25%).
+## 대장마다 제 절정 줄(clock.frenzy_line, 소다 40%)에서 5%p 위·1%p 아래로 잰다.
 ## 둘은 같은 종류 (그 난이도의 평소 절정, 보통 = 내닫기로 피하는 작은 필살).
 
 
 func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 	var kind := {}  # 대장 → 평소 절정(20%에서 듦)이 작은 필살이었나
-	for from: float in [0.3, 0.24]:
+	for off: float in [0.05, -0.01]:
 		var bad := PackedStringArray()
 		var seen := 0
 		for d in _bosses():
@@ -16,7 +17,8 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 			bb.clock.owed = 0
 			bb.clock.frenzy_repeat = 0.0  # 절정만 본다 (27초 되풀이는 test_frenzy_onslaught)
 			seen += 1
-			_hurt_to(b, from)
+			var line := bb.clock.frenzy_line
+			_hurt_to(b, line + off)
 			for i in 1200:  # 외침이 켜졌다 끝날 때까지
 				_step(b)
 				if BossFrenzy.on(b) and not b.has_meta(BossFrenzy.PENDING) and not BossFrenzyRoar.roaring(b) and b.phase_invuln <= 0.0:
@@ -31,10 +33,10 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 			for i in 60 * 45:
 				player.health.current = player.health.max
 				b.health.current = maxi(b.health.current, 1)
-				if from > 0.25 and i == 60 * 6:
+				if off > 0.0 and i == 60 * 6:
 					if int(b.get_meta(BossBigBeat.COUNT, 0)) != was:
-						bad.append("%s 25%% 전에 필살" % d.id)
-					_hurt_to(b, 0.24)
+						bad.append("%s %.0f%% 전에 필살" % [d.id, line * 100.0])
+					_hurt_to(b, line - 0.01)
 				_step(b)
 				var n := int(b.get_meta(BossBigBeat.COUNT, 0))
 				if n > was:
@@ -45,11 +47,11 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 						small = b.has_meta(BossPilsalAnswer.SMALL)
 			if arms != 1:
 				bad.append("%s 절정 %d번" % [d.id, arms])
-			elif from > 0.25:
+			elif off > 0.0:
 				kind[d.id] = small
 			elif first_after < 1 or small != kind.get(d.id):
 				bad.append("%s 친 수 %d 작은 필살 %s (평소 %s)" % [d.id, first_after, small, kind.get(d.id)])
 			_drop()
-		print("[window-climax] %.2f: %d 대장, 작은 필살 %d" % [from, seen, kind.values().count(true)])
+		print("[window-climax] %.2f: %d 대장, 작은 필살 %d" % [off, seen, kind.values().count(true)])
 		assert_int(seen).is_greater_equal(10)
-		assert_array(bad).override_failure_message("%.2f: %s" % [from, ", ".join(bad)]).is_empty()
+		assert_array(bad).override_failure_message("%.2f: %s" % [off, ", ".join(bad)]).is_empty()

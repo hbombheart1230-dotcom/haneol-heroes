@@ -132,6 +132,30 @@ func test_melee_does_not_start_off_the_screen() -> void:
 		e.attack.cancel()
 
 
+## 적장의 돌진·찌르기는 가장자리에 걸친 자리(24px 밖~안쪽 20px)에서도 시작하지 않는다: 몸이 보인 뒤에. 다른 근접·졸병은 전처럼.
+func test_commander_rush_waits_until_the_body_shows() -> void:
+	var f := _field()
+	var p: Player = f[0]
+	var sp: EnemySpawner = f[1]
+	var edge := CameraView.center(sp.get_viewport().get_camera_2d()) + Vector2(sp.view_half().x, 0.0) if sp.get_viewport().get_camera_2d() else p.global_position + Vector2(sp.view_half().x, 0.0)
+	var inset := Enemy.ai_data().rush_screen_inset
+	for mode in 3:
+		for kind: int in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.SLAM]:
+			for who: EnemyData in [load("res://data/enemies/fg_rider.tres"), SOLDIER]:
+				var e := _enemy(who, mode, sp)
+				var d := e.attack.data.duplicate() as EnemyAttackData
+				d.kind = kind
+				d.damage = 10
+				d.leap = false
+				d.marks = null
+				e.attack.data = d
+				var rush := who != SOLDIER and kind != EnemyAttackData.Kind.SLAM
+				var why := "%s %d %d" % [who.id, mode, kind]
+				assert_bool(PocketGuard.shot_ok(edge + Vector2(10, 0), e)).override_failure_message(why).is_equal(not rush)
+				assert_bool(PocketGuard.shot_ok(edge - Vector2(inset - 5.0, 0), e)).override_failure_message(why).is_equal(not rush)
+				assert_bool(PocketGuard.shot_ok(edge - Vector2(inset + 5.0, 0), e)).override_failure_message(why).is_true()
+
+
 func test_who_may_still_start_off_the_screen() -> void:
 	var e := _enemy(SOLDIER, 0)
 	assert_bool(PocketGuard.free_offscreen(e)).is_false()

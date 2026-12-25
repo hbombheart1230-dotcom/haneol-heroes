@@ -47,8 +47,8 @@ func _moving(c: SkillCaster, pos: Vector2, time: float) -> bool:
 	return c.kit.gesture_still_speed > 0.0 and v > c.kit.gesture_still_speed
 
 
-## M1: 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 gesture_charge_cancel_drag 넘게 끌었는지.
-## 첫 마디가 찬 뒤(다 모은 조준 포함)엔 늘 false: 그때 끌기는 조준만. 날거나 쓰러진 동안도 false (걸을 수 없고, 쥔 모으기는 살아 있음).
+## M1: 모으기 첫 1/stages 동안(drag_cancel_time) 누른 곳에서 gesture_charge_cancel_drag 넘게 끌었는지.
+## 첫 칸은 더 일찍 차지만(first_stage_time: 떼면 나감) 이동하려던 손을 거르는 이 시간은 그대로다. 그 뒤(다 모은 조준 포함)엔 늘 false: 그때 끌기는 조준만. 날거나 쓰러진 동안도 false (걸을 수 없고, 쥔 모으기는 살아 있음).
 func far_before_stage(c: SkillCaster, pos: Vector2, time: float) -> bool:
 	if c.player.knock.active():
 		return false
@@ -57,7 +57,14 @@ func far_before_stage(c: SkillCaster, pos: Vector2, time: float) -> bool:
 	var sc := d.charge_scaling if d else null
 	if lim <= 0.0 or sc == null or pos.distance_to(origin) <= lim:
 		return false
-	return sc.stage_of(c.input.charge_ratio(time)) < 1
+	return c.input.charged_time(time) < drag_cancel_time(c)
+
+
+## 멀리 끌면 모으기를 버리는 동안 (모으기 시작 뒤 초). 봇·시험이 쓴다.
+static func drag_cancel_time(c: SkillCaster) -> float:
+	var d := c.def_of(SkillCaster.Slot.CHARGE)
+	var sc := d.charge_scaling if d else null
+	return c.input.full_charge_time / float(maxi(sc.stages, 1)) if sc else 0.0
 
 
 ## 이동으로 바뀌는 거리: 누른 직후(gesture_slop_grace)는 gesture_tap_slop (빠른 끌기 = 이동), 그 뒤 판정 중은 gesture_hold_slop.
@@ -78,14 +85,18 @@ func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED:
 		last_tap = time
-	elif c.input.state == SkillInput.State.CHARGING and too_short(c, time):
-		c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
-		var linked := link_slot(c)  # 내닫기 연계 안이면 예전처럼 파도격·반격 (시작 0.35 < 연계 0.45, 검토 12-08)
+	elif c.input.state == SkillInput.State.CHARGING:
+		# 모으기 첫 1/stages 안에 뗐고 내닫기 연계 안이면 예전처럼 파도격·반격 (첫 칸이 일찍 차도 연계를 빼앗지 않는다)
+		var early := c.kit.gesture_min_stage > 0 and c.input.charged_time(time) < drag_cancel_time(c)
+		var linked := link_slot(c) if early else SkillCaster.Slot.NONE
 		if linked != SkillCaster.Slot.NONE:
+			c.input.reset()
 			c.cast(linked)
-		else:
+			return linked
+		if too_short(c, time):
+			c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
 			c.scatter.burst(c)  # 안 나감이 보이게 (12-13)
-		return linked
+			return SkillCaster.Slot.NONE
 	return c.on_release(index, time)
 
 
@@ -95,7 +106,7 @@ func threshold(c: SkillCaster, time: float) -> float:
 	var t := c.kit.gesture_hold_threshold + off
 	if time - last_tap <= c.kit.gesture_mash_window:
 		t = maxf(t, c.kit.gesture_mash_hold_threshold + off)
-	return maxf(t, 0.05)
+	return maxf(t, InputSensitivity.hold_floor())
 
 
 ## 제스처 모으기가 아직 gesture_min_stage 마디 전인지 (그때 떼면 아무것도 안 나감). 마디 정보가 없는 기술은 예전대로.
@@ -114,7 +125,9 @@ static func min_charge_time(c: SkillCaster) -> float:
 	var sc := d.charge_scaling if d else null
 	if c.kit.gesture_min_stage <= 0 or sc == null:
 		return 0.0
-	return c.input.full_charge_time * float(mini(c.kit.gesture_min_stage, maxi(sc.stages, 1))) / float(maxi(sc.stages, 1))
+	var n := mini(c.kit.gesture_min_stage, maxi(sc.stages, 1))
+	var t := c.input.full_charge_time * float(n) / float(maxi(sc.stages, 1))
+	return minf(t, sc.first_stage_time) if n == 1 and sc.stages > 1 and sc.first_stage_time > 0.0 else t
 
 
 ## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격

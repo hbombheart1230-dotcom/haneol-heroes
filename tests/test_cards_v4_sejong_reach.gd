@@ -6,7 +6,7 @@ const Lib := preload("res://tests/hero_balance_lib.gd")
 const WIDE := {"tap": "jeong_wide", "dash": "meteor_wide", "charge": "star_dmg", "counter": "sundial_long"}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 ## 26에서 패 없이 경지만으로 오르던 크기 (바탕 × 1.0, 끝 340).
-const FIRST := {"tap": 110.0, "dash": 130.0, "charge": 62.0, "counter": 340.0}
+const FIRST := {"tap": 110.0, "dash": 130.0, "charge": 62.0, "counter": 289.0}  # 해시계만 0.85배로 시작 (30: 처음부터 화면 끝이라 넓게가 안 보였음)
 
 
 func after_test() -> void:
@@ -21,7 +21,7 @@ func _def(slot: String, stage: int, n: int) -> SkillDef:
 	SkillGrowthData.mode = 2
 	CardFree.cap_all = true
 	var d: SkillDef = (rig.caster.kit.get(slot) as SkillDef).duplicate()
-	d.vfx_level = g.stage_from[stage]
+	d.vfx_level = SkillRows.level_for(n, stage)  # 두 줄 셈 (30): 넓게 n장, 많이 stage장
 	var out := g.scaled_def(d)
 	rig.teardown()
 	return out
@@ -68,7 +68,7 @@ func test_wide_three_looks_bigger() -> void:
 		var v: Array[float] = []
 		for c: Array in [[0, 0], [1, 1], [2, 3]]:
 			var d := await _def(slot, c[0], c[1])
-			v.append((d as ConstellationSkill).thick() if slot == "charge" else float(d.get("mark_size" if slot == "counter" else "radius")))
+			v.append((d as ConstellationSkill).thick() if slot == "charge" else (float(d.get("radius")) + float(d.get("wide_px")) if slot == "tap" else float(d.get("mark_size" if slot == "counter" else "radius"))))
 		print("[sj-look] %s 0장 %.2f 1장 %.2f 3장 %.2f = %.2f배" % [slot, v[0], v[1], v[2], v[2] / v[0]])
 		assert_float(v[2] / v[0]).override_failure_message(slot).is_greater_equal(1.25)
 		assert_float(v[1]).is_greater(v[0])
@@ -82,17 +82,19 @@ func test_no_cards_charge_power_as_26() -> void:
 
 
 func test_top_with_wide_reaches_the_edge() -> void:
-	var tap := await _def("tap", 4, 3)
-	assert_float(float(tap.get("radius")) + float(tap.get("glyph_hit_radius"))).is_between(335.0, 340.5)
-	assert_float(float((await _def("dash", 4, 3)).get("radius"))).is_between(335.0, 340.5)
-	assert_float(float((await _def("counter", 4, 0)).get("radius"))).is_between(335.0, 340.5)
+	var tap := await _def("tap", 4, 4)  # 정음진 넓게는 고리를 옮기지 않고 바깥 띠(wide_px)가 두꺼워진다 (31): 끝 = 반지름 + 글자 + 띠
+	var r := float(tap.get("radius"))
+	var g := float(tap.get("glyph_hit_radius"))
+	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_between(335.0, 340.5)
+	assert_float(float((await _def("dash", 4, 4)).get("radius"))).is_between(335.0, 340.5)
+	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_between(335.0, 340.5)
 
 
 func test_wide_card_never_wasted() -> void:
 	for slot: String in WIDE:
 		for stage: int in [0, 1, 2, 3, 4]:
 			var last := 0.0
-			for n in 4:
+			for n in 5:
 				var v := _main(slot, await _def(slot, stage, n))
 				assert_float(v).override_failure_message("%s 단계%d 넓게%d %.1f" % [slot, stage, n, v]).is_greater(last * 1.02)
 				last = v

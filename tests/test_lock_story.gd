@@ -27,10 +27,12 @@ func test_story_1_free_buy_restart_refund_buy_again() -> void:
 	assert_bool(GameSettings.heroes_all_open).is_true()
 	assert_str(String(main.player.hero.id)).is_equal("sejong")
 	assert_int(_sel().state_of(1)).is_equal(CampaignProgress.State.PAID)
+	_tap(_sel(), StageSelectTabs.rect(_sel()._vp(), 1).get_center())
 	_tap(_sel(), StageSelectSide.rect_of(_sel()._vp(), 0).get_center())  # 끝없는 싸움도 전체판
 	assert_bool(_panel().visible).is_true()
 	_press_panel(PurchasePanel.CLOSE)
 	assert_bool(main.waiting_pick).is_true()
+	_tap(_sel(), StageSelectTabs.rect(_sel()._vp(), 0).get_center())
 	await _card(1)
 	assert_bool(_panel().visible).is_true()
 	_press_panel(PurchasePanel.BUY)

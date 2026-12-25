@@ -13,8 +13,8 @@ msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
 #: data/upgrades/gwanggaeto.tres:title
-msgid "뇌진격 · 거듭 울림"
-msgstr "Thunderquake · Second Tremor"
+msgid "뇌진격 · 솟는 돌"
+msgstr "Thunderquake · Bursting Rocks"
 
 #: data/upgrades/gwanggaeto.tres:description
 msgid "충격이 한 번 더 울린다"
@@ -141,8 +141,8 @@ msgid "벼락마다 근처 적\n두 명에게 튄다"
 msgstr "Each bolt leaps to\ntwo nearby foes"
 
 #: data/upgrades/gwanggaeto_major.tres:title
-msgid "정복자의 일격 · 천둥 군림"
-msgstr "Conqueror's Blow · Thunder's Reign"
+msgid "정복자의 일격 · 울리는 땅"
+msgstr "Conqueror's Blow · Quaking Ground"
 
 #: data/upgrades/gwanggaeto_major.tres:description
 msgid "내리찍은 자리에 3초\n천둥 지대"
@@ -310,8 +310,8 @@ msgid "풀벌레가 두 입 더 물고, 마지막에 톡 터진다\n(마지막 �
 msgstr "+2 bites, and the last one bursts in ink\n(insects stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "풀벌레 · 한 입 더"
-msgstr "Swarm · One More Bite"
+msgid "풀벌레 · 두 입 더"
+msgstr "Swarm · Two More Bites"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "무는 횟수 +1"
@@ -1038,9 +1038,6 @@ msgstr "Sweeps +%s"
 msgid "땅이 더 넓게 울린다"
 msgstr "The quake spreads wider"
 
-msgid "한 번 더 울린다"
-msgstr "The ground shakes twice"
-
 msgid "벼락이 한 번 더 친다"
 msgstr "Lightning strikes twice"
 
@@ -1055,9 +1052,6 @@ msgstr "Every strike sparks once more"
 
 msgid "빠른 기 모으기"
 msgstr "Quick Charge"
-
-msgid "기를 더 빨리 모은다"
-msgstr "Charge up faster"
 
 msgid "한 번 더 내리찍는다"
 msgstr "Slam down once more"
@@ -1077,8 +1071,8 @@ msgstr "Conqueror's Blow · Wide Slam"
 msgid "더 넓게 내리찍는다"
 msgstr "The slam hits a wider area"
 
-msgid "잠시 뒤 같은 자리가\n한 번 더 울린다 (피해 70%)"
-msgstr "The same ground quakes again\na moment later (70% damage)"
+msgid "갈라진 금을 따라 땅이\n끝까지 솟는다 (피해 70%)"
+msgstr "The ground heaves outward\nalong the cracks (70% damage)"
 
 msgid "벼락이 친 길에 전기가 남아\n2.5초 동안 계속 친다"
 msgstr "Electricity stays on the path\nand keeps striking for 2.5s"
@@ -1086,8 +1080,8 @@ msgstr "Electricity stays on the path\nand keeps striking for 2.5s"
 msgid "벼락이 옆 적 둘에게 튄다"
 msgstr "Bolts leap to two nearby foes"
 
-msgid "내리찍은 자리에 3초 동안\n천둥이 친다"
-msgstr "Thunder hammers the slam spot\nfor 3s"
+msgid "내리찍은 자리가 3초 동안\n계속 울려 적을 친다"
+msgstr "The slam spot keeps quaking for 3s,\nstriking foes on it"
 
 msgid "길을 따라 벼락 다섯이\n차례로 떨어진다"
 msgstr "Five bolts crash down in turn\nalong your path"
@@ -1098,20 +1092,20 @@ msgstr "The earth cracks four ways,\nhitting foes along the cracks"
 msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
-msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다"
-msgstr "At full charge, every bolt joins into\none pillar that strikes a foe 4 times"
+msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 거듭 내리꽂힌다"
+msgstr "At full charge, every bolt joins into\none pillar on the strongest foe"
 
-msgid "정복자의 일격 · 되찍기"
-msgstr "Conqueror's Blow · Second Slam"
+msgid "정복자의 일격 · 솟는 땅"
+msgstr "Conqueror's Blow · Rising Ground"
 
-msgid "잠시 뒤 같은 자리를\n한 번 더 내리찍는다 (피해 70%)"
-msgstr "Slams the same spot again\na moment later (70% damage)"
+msgid "깨진 땅이 바깥으로\n이어 솟는다 (피해 70%)"
+msgstr "The broken ground heaves\noutward (70% damage)"
 
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "벌레가 두 입 더 문다"
-msgstr "Insects bite twice more"
+msgid "작은 나비가 따라와 두 입 더 문다"
+msgstr "Small butterflies join: 2 extra bites"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
@@ -1164,9 +1158,6 @@ msgstr "Sundial · Lingering Shade"
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
 
-msgid "칼바람이 세 번 더 벤다"
-msgstr "Blade Gale cuts 3 more times"
-
 msgid "파도격 · 굵은 물길"
 msgstr "Tide Strike · Broad Wake"
 
@@ -1195,7 +1186,297 @@ msgid "맞은 졸병이 미끄러져\n다른 적과 부딪힌다"
 msgstr "Grunts you hit slide\nand crash into other foes"
 
 msgid "화폭 · 겹화폭"
-msgstr "Canvas · Twin Canvas"
+msgstr "Scroll · Twin Scroll"
 
 msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
 msgstr "A smaller canvas also opens\non the crowd beside it"
+
+msgid "해룡참이 더 멀리 닿는다"
+msgstr "Dragon Cleave reaches farther"
+
+msgid "해룡참이 한 번 더 벤다"
+msgstr "Dragon Cleave cuts again"
+
+msgid "파도격이 더 굵어진다"
+msgstr "Tide Strike grows wider"
+
+msgid "파도격이 한 번 더 벤다"
+msgstr "Tide Strike cuts again"
+
+msgid "칼바람이 더 커진다"
+msgstr "Blade Gale grows bigger"
+
+msgid "칼바람이 세 번 더 벤다"
+msgstr "Blade Gale: 3 more cuts"
+
+msgid "기를 더 빨리 모은다"
+msgstr "Charge faster"
+
+msgid "울돌목이 더 멀리 닿는다"
+msgstr "Roaring Strait reaches farther"
+
+msgid "울돌목이 한 번 더 벤다"
+msgstr "Roaring Strait cuts again"
+
+msgid "반격할 틈이 길어진다"
+msgstr "Longer counter window"
+
+msgid "내닫기가 더 빨리 찬다"
+msgstr "Dash refills faster"
+
+msgid "공격을 한 번 막는다"
+msgstr "Blocks one hit"
+
+msgid "평타가 더 빨라진다"
+msgstr "Attack faster"
+
+msgid "걸음이 더 빨라진다"
+msgstr "Move faster"
+
+msgid "벤 자리가 또 벤다"
+msgstr "The cut keeps cutting"
+
+msgid "세 번째마다 검기 여덟 줄"
+msgstr "Every third: 8 sword waves"
+
+msgid "파도격이 지난 길도 벤다"
+msgstr "Your last path cuts again"
+
+msgid "졸병이 미끄러져 부딪힌다"
+msgstr "Grunts slide and crash"
+
+msgid "칼바람이 양옆도 벤다"
+msgstr "Blade Gale cuts both sides"
+
+msgid "칼바람이 한 줄로 멀리"
+msgstr "One long line of blades"
+
+msgid "울돌목 뒤 세 번 더 벤다"
+msgstr "3 more cuts after a Counter"
+
+msgid "울돌목에 검기 여덟 줄"
+msgstr "Counter fires 8 sword waves"
+
+msgid "젖은 적을 더 세게 벤다"
+msgstr "Cut soaked foes harder"
+
+msgid "울돌목 뒤 해룡참 두 번"
+msgstr "Counter, then Cleave twice"
+
+msgid "더 멀리"
+msgstr "Farther"
+
+msgid "더 굵게"
+msgstr "Thicker"
+
+msgid "더 크게"
+msgstr "Bigger"
+
+msgid "세 번 더"
+msgstr "3 more"
+
+msgid "더 빨리"
+msgstr "Faster"
+
+msgid "하나 더"
+msgstr "One more"
+
+msgid "모으기"
+msgstr "Charge"
+
+msgid "치기"
+msgstr "Attack"
+
+msgid "검기가 쏟아진다"
+msgstr "Sword waves pour out"
+
+msgid "지난 길도 벤다"
+msgstr "Cuts your last path"
+
+msgid "양옆도 벤다"
+msgstr "Cuts both sides"
+
+msgid "세 번 더 벤다"
+msgstr "3 more cuts"
+
+msgid "더 넓게"
+msgstr "Wider"
+
+msgid "용 한 마리 더"
+msgstr "1 more dragon"
+
+msgid "해룡참이 더 넓게 휘감는다"
+msgstr "Dragon Cleave sweeps wider"
+
+msgid "용이 한 마리 더 나간다"
+msgstr "One more dragon flies out"
+
+msgid "뇌진격이 더 넓어진다"
+msgstr "Quake Strike grows wider"
+
+msgid "금을 따라 돌이 더 솟는다"
+msgstr "More rocks burst along the cracks"
+
+msgid "돌이 더 솟는다"
+msgstr "More rocks burst up"
+
+msgid "벽력돌파가 더 넓어진다"
+msgstr "Thunder Rush grows wider"
+
+msgid "벽력돌파가 한 번 더 친다"
+msgstr "Thunder Rush strikes once more"
+
+msgid "벼락 셋 더"
+msgstr "3 more bolts"
+
+msgid "낙뢰가 셋 더 떨어진다"
+msgstr "3 more bolts fall"
+
+msgid "정복자의 일격이 더 넓어진다"
+msgstr "Conqueror's Blow grows wider"
+
+msgid "정복자의 일격이 한 번 더 친다"
+msgstr "Conqueror's Blow hits once more"
+
+msgid "낙뢰가 더 넓게 터진다"
+msgstr "Bolts burst wider"
+
+msgid "낙뢰 · 넓은 벼락"
+msgstr "Lightning · Wide Bolts"
+
+msgid "갈라진 땅이 끝까지 솟는다"
+msgstr "The cracked ground heaves outward"
+
+msgid "땅이 끝까지 솟는다"
+msgstr "The ground heaves outward"
+
+msgid "길에 전기가 남는다"
+msgstr "Leaves a shock trail"
+
+msgid "벽력돌파 길에 전기가 남는다"
+msgstr "Thunder Rush leaves a shock trail"
+
+msgid "한 기둥이 내리꽂힌다"
+msgstr "One great pillar"
+
+msgid "낙뢰가 한 기둥으로 모인다"
+msgstr "Bolts gather into one pillar"
+
+msgid "깨진 땅이 솟는다"
+msgstr "Broken ground heaves"
+
+msgid "깨진 땅이 끝까지 솟는다"
+msgstr "The broken ground heaves outward"
+
+msgid "정음진이 더 자주 친다"
+msgstr "True Sounds strikes faster"
+
+msgid "더 자주"
+msgstr "More often"
+
+msgid "정음진 고리가 넓어진다"
+msgstr "True Sounds ring grows"
+
+msgid "유성에 작은 별 하나 더"
+msgstr "One more small meteor"
+
+msgid "별 하나 더"
+msgstr "1 more star"
+
+msgid "유성이 더 넓게 터진다"
+msgstr "Meteor blasts wider"
+
+msgid "성좌진이 한 번 더 친다"
+msgstr "Constellation strikes again"
+
+msgid "성좌진이 더 넓게 친다"
+msgstr "Constellation hits wider"
+
+msgid "해시계가 한 바퀴 더 친다"
+msgstr "Sundial sweeps once more"
+
+msgid "한 바퀴 더"
+msgstr "1 more turn"
+
+msgid "해시계가 더 넓게 늦춘다"
+msgstr "Sundial slows a wider area"
+
+msgid "별빛 줄과 별이 더 넓게 친다"
+msgstr "Star lines and stars hit wider"
+
+msgid "해시계가 더 넓어지고 더 오래 늦춘다"
+msgstr "Sundial grows wider and slows longer"
+
+msgid "정음진 끝에 글자가 튄다"
+msgstr "28 letters burst out"
+
+msgid "글자가 쏟아진다"
+msgstr "Letters pour out"
+
+msgid "유성 뒤 별 셋이 돈다"
+msgstr "3 stars circle you"
+
+msgid "별 셋이 돈다"
+msgstr "3 circling stars"
+
+msgid "성좌진을 두 번 긋는다"
+msgstr "Constellation drawn twice"
+
+msgid "한 번 더 긋는다"
+msgstr "Drawn once more"
+
+msgid "해시계 그늘이 남는다"
+msgstr "Sundial shade lingers"
+
+msgid "그늘이 남는다"
+msgstr "The shade lingers"
+
+msgid "한 마리 더"
+msgstr "1 more critter"
+
+msgid "두 입 더"
+msgstr "2 more bites"
+
+msgid "화폭이 더 넓어진다"
+msgstr "Scroll grows wider"
+
+msgid "화폭이 한 번 더 조인다"
+msgstr "Scroll squeezes again"
+
+msgid "매화가 더 넓게 핀다"
+msgstr "Plum blooms wider"
+
+msgid "매화가 한 번 더 친다"
+msgstr "Petals strike again"
+
+msgid "나비가 옆 적에게 번진다"
+msgstr "Butterflies spread to others"
+
+msgid "나비가 번진다"
+msgstr "Butterflies spread"
+
+msgid "먹 방울이 튀어 번진다"
+msgstr "Ink drops splash out"
+
+msgid "먹 방울이 튄다"
+msgstr "Ink splashes out"
+
+msgid "작은 화폭이 하나 더"
+msgstr "A second small scroll"
+
+msgid "화폭이 하나 더"
+msgstr "1 more scroll"
+
+msgid "꽃잎이 옆 적에게 튄다"
+msgstr "Petals hop to others"
+
+msgid "꽃잎이 튄다"
+msgstr "Petals hop"
+
+#: 패의 큰 말 (칭호 "한 번 더"와 다름, Loc.CARD)
+msgctxt "card"
+msgid "한 번 더"
+msgstr "Once more"
+
+msgid "글자가 더 멀리까지 돈다"
+msgstr "Letters spin farther out"

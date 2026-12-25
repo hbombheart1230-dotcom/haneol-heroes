@@ -76,7 +76,7 @@ func test_kurushima_target_follows_the_hero_along_the_chain() -> void:
 	_drop()
 
 
-## 시마즈: 창이 열리기 0.2초 앞에는 띠가 눈에 띄게 덜 찼고, 열리는 순간 글은 '지금 반격!'.
+## 시마즈: 창이 열리기 0.2초 앞에는 띠가 눈에 띄게 덜 찼고, 열리는 순간 글은 '지금 반격하거나 내달려라'.
 func test_shimazu_full_means_now() -> void:
 	assert_float(PilsalCounterAnswer.fill_k(1.0, 0.0, 1.2, 1.0)).is_less(0.85)
 	assert_float(PilsalCounterAnswer.fill_k(1.2, 0.0, 1.2, 1.0)).is_equal(1.0)
@@ -89,7 +89,7 @@ func test_shimazu_full_means_now() -> void:
 			break
 	assert_float(now - float(b.get_meta(PilsalCounterAnswer.FILL_TO, 0.0))).is_between(-0.02, 0.05)
 	assert_str(word).is_equal(BossPilsalAnswer.data_of(b).open_text)
-	assert_str(word).is_equal("지금 반격!")
+	assert_str(word).is_equal("지금 반격하거나 내달려라")
 	_drop()
 
 

@@ -32,4 +32,4 @@ func test_rings_spread_fast_but_countdown_rings_stay_slow() -> void:
 	assert_float(feel.fx_ring_grow).is_between(0.05, 0.2)
 	assert_float(feel.fx_ring_outline_scale).is_less(1.06)  # 가는 고리 바깥에 두 번째 먹 고리가 생기지 않게
 	var src := FileAccess.get_file_as_string("res://scripts/heroes/sejong/meteor_skill.gd")
-	assert_bool(src.contains("Color(fx_color, 0.4), true)")).is_true()  # 유성 떨어질 자리 예고는 떨어질 때까지 퍼짐
+	assert_bool(src.contains("Color(fx_color, 0.4), true)")).is_false()  # 유성 떨어질 자리의 흰 고리는 31에서 뺌 (내려오는 별이 알린다)

@@ -15,6 +15,7 @@ const LOOK_AT := [Vector2.ZERO, Vector2(-26, -26), Vector2(26, -26), Vector2(-26
 var fire: GrassFire
 ## 지난 그리기에서 재 자국을 그린 칸 수.
 var ash_drawn := 0
+var rings := 0  ## 불씨 예고 고리를 그린 수 (시험)
 var art := FireArt.new()
 ## 칸마다 예고에 비켜 주는 정도 0~1, 불길마다 지금 크기 (-1 = 아직 안 붙음).
 var quiet := PackedFloat32Array()
@@ -45,6 +46,7 @@ func _init(f: GrassFire) -> void:
 func _ready() -> void:
 	material = FireArt.material(fire.data.cell)
 	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
+	_warn.draw.connect(_draw_ember)  # 그리기는 제 draw 때만 된다 (밖에서 부르면 엔진이 막아 고리가 안 보였다)
 	add_child(_warn)
 	_front = Node2D.new()
 	_front.material = material
@@ -165,9 +167,7 @@ func show_fire(seen: Rect2) -> void:
 	_raise(tufts, next)
 	RenderingServer.canvas_item_clear(get_canvas_item())
 	art.flush(self)
-	RenderingServer.canvas_item_clear(_warn.get_canvas_item())
-	if fire.ember >= 0:
-		_draw_ember(g.at[fire.ember])
+	_warn.queue_redraw()
 
 
 ## 그 칸과 둘레 여덟 칸에 땅을 그린다 (가장자리가 칸을 조금 넘으므로).
@@ -307,7 +307,11 @@ func front_row(foot: Vector2) -> Array:
 
 
 ## 불씨 예고: 떨어질 자리에 줄어드는 고리 (떨어지는 불덩이는 _raise가 불길과 한 묶음으로).
-func _draw_ember(p: Vector2) -> void:
+func _draw_ember() -> void:
+	if fire.ember < 0:
+		return
+	rings += 1
+	var p := fire.grid.at[fire.ember]
 	var t := fire.clock.warn_ratio()
 	var r := fire.data.ember_radius * (1.25 - 0.25 * t)
 	var st := InkUiStyle.default()  # 반지름 r은 그대로: 붓 고리의 바깥이 r, 안쪽은 먹 번짐

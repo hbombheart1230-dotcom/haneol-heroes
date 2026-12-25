@@ -143,6 +143,8 @@ func _growth() -> SkillGrowthData:
 
 
 func level_of(level: int) -> int:
+	if SkillRows.packed(level):  # 두 줄 셈 (SkillRows): 화려함 칸을 예전 값으로
+		level = SkillGrowthData.get_default().stage_from[mini(SkillRows.flair_of(level), SkillGrowthData.get_default().stage_from.size() - 1)]
 	return clampi(level, 0, max_level)
 
 

@@ -77,11 +77,16 @@ func apply(u: UpgradeDef) -> bool:
 			var sk := obj as SkillDef
 			if u.max_stacks > 1 or SkillGrowthData.get_default().count_major_cards:  # 큰 변형(한 번뿐)은 세지 않음 (메인 결정)
 				sk.set_meta(&"cards", cards_of(sk) + 1)
-			_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
+			if not SkillRows.on(hero):
+				_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
+	var finish := SkillRows.add(self, u)
+	if finish:  # 넓게 셋 + 많이 셋: 큰 변형이 저절로
+		apply(finish)
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
-	order.append(u.id)
+	if not u.auto:  # 저절로 붙는 큰 변형은 여섯째 장을 다시 입힐 때 또 붙는다 (적장 사냥의 다음 전장)
+		order.append(u.id)
 	SynergyState.refresh(hero.upgrade_pool, picked)
 	if own:
 		BranchRules.refresh(hero.upgrade_pool, picked)  # 갈래 고유 규칙 (잠긴 갈래, 12-14 '다')
@@ -97,7 +102,7 @@ var level_vfx: int = 0
 ## 레벨 보너스를 bonus로 맞춘다: 모든 기술의 모습 단계(SkillDef.vfx_level)에 차이만큼 더한다.
 func set_level_vfx(bonus: int) -> void:
 	var d := bonus - level_vfx
-	if d == 0 or hero == null or hero.kit == null:
+	if d == 0 or hero == null or hero.kit == null or SkillRows.on(hero):
 		return
 	level_vfx = bonus
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
@@ -120,7 +125,7 @@ static func cards_of(sk: SkillDef) -> int:
 ## 세지 않는 큰 변형은 해당 없음.
 func card_capped(u: UpgradeDef, steps: int) -> bool:
 	var g := SkillGrowthData.get_default()
-	if u == null or CardFree.on or not (u.max_stacks > 1 or g.count_major_cards):  # 곁 모드: 기술당 패 상한 없음
+	if u == null or CardFree.on or u.row != &"" or not (u.max_stacks > 1 or g.count_major_cards):  # 곁 모드: 기술당 패 상한 없음
 		return false
 	if hero and BranchLock.lifts_cap(hero.upgrade_pool, u, picked):  # 잠긴 갈래로 몰면 기술당 패 상한을 넘는다
 		return false

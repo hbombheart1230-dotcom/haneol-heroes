@@ -175,11 +175,41 @@ func test_shove_restores_pending_attack() -> void:
 	assert_bool(e.has_meta(Brace.BEFORE)).is_false()
 
 
+## 이어치기 예고는 보통만 길다 (걸어서 나갈 틈), 어려움·지옥은 그대로.
+func test_read_tell_is_longer_on_normal_only() -> void:
+	var src := EnemyAttackData.new()
+	src.damage = 20
+	var want := [0.65, 0.45, 0.45]
+	for lv in 3:
+		var out := CommanderKit.shape([src], CommanderKit.Tier.ELITE, _d(), lv)
+		var f := (out[0] as EnemyAttackData).follow_up
+		assert_object(f).is_not_null()
+		assert_float(f.windup).is_equal_approx(want[lv], 0.001)
+		assert_float(f.radius).is_equal(_d().read_attack.radius)
+	assert_float(_d().read_attack.windup).is_equal_approx(0.45, 0.001)  # 원본은 그대로
+
+
+## 게임의 길(apply)로도 적의 난이도가 이어치기 예고까지 닿는다 (난이도를 안 넘기면 조용히 0.45로 돌아간다).
+func test_apply_passes_the_enemy_difficulty_to_the_read_tell() -> void:
+	var want := [0.65, 0.45, 0.45]
+	for lv in 3:
+		var e: Enemy = auto_free(Enemy.new())
+		e.data = EnemyData.new()
+		e.data.is_elite = true
+		e.difficulty_mode = lv
+		e.attack = EnemyAttack.new(_atk(EnemyAttackData.Kind.SLAM, 1.1, 20))
+		CommanderKit.apply(e)
+		var reads := e.attack.patterns.filter(func(a: EnemyAttackData) -> bool: return a.follow_up != null and a.follow_up.has_meta(CommanderKit.READ))
+		assert_int(reads.size()).is_greater(0)
+		for a: EnemyAttackData in reads:
+			assert_float(a.follow_up.windup).is_equal_approx(want[lv], 0.001)
+
+
 ## 피한 자리 이어치기: 피하기 무적(1.0초)이 끝나고 조금 뒤 떨어지게 기다린다. 무적이 없으면 원래 틈.
 func test_read_waits_for_invuln() -> void:
 	assert_float(CommanderBeat.read_wait(0.1, 1.0, 0.45, 0.05)).is_equal_approx(0.6, 0.001)
 	assert_float(CommanderBeat.read_wait(0.1, 0.0, 0.45, 0.05)).is_equal(0.1)
-	assert_float(_d().read_attack.windup).is_between(0.45, 0.6)  # 읽으면 피할 수 있는 길이 (작은 공격 띠)
+	assert_float(_d().read_attack.windup).is_between(0.45, 0.6)  # 읽으면 피할 수 있는 길이 (작은 공격 띠, 보통은 read_windup_by_level이 더 길게)
 
 
 ## 예고 그림 (메인 12-10): 큰 공격은 굵고 덜 끊긴 획, 주인 테는 같은 묶음에 등급 색 띠 하나 더 (그리기 호출 그대로). 색은 빨강 계열 아님.

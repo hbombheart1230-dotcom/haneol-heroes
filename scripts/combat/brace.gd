@@ -99,6 +99,8 @@ static func allowed(e: Enemy, p: Player, d: BraceData) -> bool:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or p.is_dead() or (a.hold_left > 0.0 and not d.unfreeze):
 		return false
+	if LandingReadAuthor.quiet(e):
+		return false
 	if BossBreak.broken(e) or e.is_stunned() or BossBreakCheck.checking(e) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or BossBigBeat.active(e):
 		return false

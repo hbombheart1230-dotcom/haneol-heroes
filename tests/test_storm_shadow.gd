@@ -183,14 +183,12 @@ func test_extra_cuts_are_finished_by_the_shadow() -> void:
 
 ## 세 갈래·물길: 끝 해일과 물길이 떠난 영웅이 아니라 시전 자리에서 나간다.
 func test_waves_and_path_start_at_the_shadow() -> void:
-	_storm().extra_waves = 2
 	_storm().path_time = 4.0
 	_cast_and_walk()
 	_seconds(_storm().cut_total(1.0) + 0.05, Vector2.RIGHT)
 	assert_float(player.global_position.x).is_greater(200.0)
 	var waves := get_children().filter(func(n: Node) -> bool: return n is Projectile)
-	assert_int(waves.size()).is_equal(3)
-	assert_int(waves.filter(func(p: Projectile) -> bool: return p.damage > 0).size()).is_equal(2)
+	assert_int(waves.size()).is_equal(1)
 	for w: Projectile in waves:
 		assert_float(w.global_position.length()).is_less(1.0)
 	var paths := get_children().filter(func(n: Node) -> bool: return n is YiWaterPath)

@@ -125,6 +125,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SkillVfxData:
 		found["vfx"].append(r)
+	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
+		found["flow"].append_array([SnowBalls.SHADER, SnowBalls.MASS])
 	if r is BossMarkData and (r as BossMarkData).fold_paper and not found["flow"].has(PaperBurst.SHADER):  # 접히는 그림 폭 (30)
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
@@ -178,6 +180,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is EventArtData:  # 전장 사건 바닥 (31)
+		return (r as EventArtData).shader()
 	if r is PushStrokeData:
 		return PushStrokeFx.SHADER
 	if r is FireData or (r is PilsalAnswerData and (r as PilsalAnswerData).fire_from_level < 3):  # 들불·화약통 둘레 불 (30)

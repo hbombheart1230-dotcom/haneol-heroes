@@ -6,9 +6,8 @@
 ; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="h_data"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="h_wind"]
-[ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="h_rain"]
-[ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="h_spray"]
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="h_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="h_spray"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
 
 ; 큰 밀기 (12-22 사용자 22판 "사슬 반대로 크게 밀어 피해 없이", "사슬 에너지도 높이고"): 던지는 0.55초 바람이 사슬 쪽으로 모이고, 박히는 순간
@@ -16,9 +15,24 @@
 ; 사슬은 체력 40 대신 붙어서 치는 시간 1.1초 (break_seconds, 한 대 상한 0.34 = 적어도 3대).
 ; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 달려가는 길에 사슬 → 영웅 쪽 돌풍 둘 (2.35~2.75, 3.5~3.9), 돌풍 동안 걷기 0 ·
 ; 280px/s 밀림 (160에선 내닫기로 돌아온 순신이 그대로 쳐 끊음: 박힘 → 끊음 1.80초, 예전 1.64초) · 내닫기 0.5배, 틈 0.55초 이상. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
-; 그림 (12-22 2차, 메인: 녹갈색 가닥은 해초로 읽힘·돌풍/틈 차이 약함): 돌풍엔 짙은 청회 먹 바람 획 6 + 굵은 빗줄기 16 + 흰 물보라 4가
-; 바람 쪽으로 몰아치고, 틈엔 진하기 0.04로 거의 빔. 예고는 먹 획만 0.3. 돌풍 시작에 영웅 몸이 바람 쪽으로 9도 기울었다 0.8초에 돌아옴.
-; 줄 자리 옆 100~170px (빗줄기 195): 덮는 폭 최대 406px = 보이는 너비 720의 56% (영웅 기술 큰 이펙트 상한 58% 안), 가운데 134px 이상 비움.
+; 그림 (12-25, 사용자 "파란 칼날 모양 넣지 마"): 곧은 빗줄기 막대·곧은 초록 획을 빼고 바람 끌기와 같은 붓털 다발 (WindHairs)과 휜 길을 타는 물보라로.
+; 사슬이 주인공이라 옅게. 예고·모임은 네 다발, 돌풍에 아홉 + 물보라. 틈엔 진하기 0.04로 거의 빔. 돌풍 시작에 영웅 몸이 바람 쪽으로 9도 기울었다 0.8초에 돌아옴.
+; 다발 자리 옆 100~160px + 바깥 휨 40px: 덮는 폭 최대 400px쯤 = 보이는 너비 720의 56%, 가운데 200px쯤 비움.
+[sub_resource type="Resource" id="wind"]
+script = ExtResource("h_look")
+streams = 9
+hairs = 5
+hair_gap = 7.0
+width = 7.0
+length = 0.45
+alpha = 0.6
+bend = 40.0
+tint_a = Color(0.8, 0.88, 0.88, 1)
+tint_b = Color(0.4, 0.62, 0.52, 1)
+sprays = 4
+spray = ExtResource("h_spray")
+spray_size = Vector2(200, 42)
+
 [sub_resource type="Resource" id="hinder"]
 script = ExtResource("h_data")
 gust_at = PackedFloat32Array(2.35, 3.5)
@@ -26,15 +40,10 @@ gust_len = PackedFloat32Array(0.4, 0.4)
 hold = 0.06
 push_px = 280.0
 blast_px = 380.0
-streak = ExtResource("h_wind")
-streak_size = Vector2(330, 56)
-streak_alpha = 0.85
+look = SubResource("wind")
 flow_px = 620.0
-tint = Color(0.6, 0.7, 0.8, 1)
 lane_min = 100.0
-lane_max = 170.0
-rain = ExtResource("h_rain")
-spray = ExtResource("h_spray")
+lane_max = 160.0
 
 [resource]
 script = ExtResource("1_pa")

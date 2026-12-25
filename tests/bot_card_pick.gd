@@ -20,7 +20,7 @@ const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
 ## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:
 	var m := BotHands.s("cards") if BotHands.ON else OS.get_environment("HH_BOT_CARDS")
-	return m if m in ["damage", "random", "branch", "many"] else "first"
+	return m if m in ["damage", "random", "branch", "many", "taste"] else "first"
 
 
 ## HH_BUILD=<갈래 id> (다른 세션의 tests/build_pick.gd BuildPick과 같은 규칙, 12-22): 내놓은 패에 그 갈래가 있으면 그 장이 먼저.
@@ -43,7 +43,12 @@ static func pick(sc: SealChoice, r: Dictionary, wave: String = "") -> void:
 		r["_card_n"] = 0
 		(r.get("_meta", {}) as Dictionary)["cards"] = mode() + ("+" + OS.get_environment("HH_BUILD") if OS.get_environment("HH_BUILD") != "" else "")
 	var i := branch_index(sc.choices, StringName(OS.get_environment("HH_BUILD")))
-	if i < 0:
+	if i < 0 and mode() == "taste":  # 봇 17: 화면의 점(지금 찬 칸)을 보고 사람마다 다르게
+		var n := int(r["_card_n"])
+		var cards: UpgradeCards = sc.cards
+		i = BotCardTaste.choose(BotHands.P, BotPersona.index_of(BotHands.NAME), sc.choices, cards.build if cards else null, cards.gain if cards else 1,
+			func(k: int) -> float: return BotRng.f(&"card_taste", [n, k]))
+	elif i < 0:
 		i = choose(sc.choices, mode(), int(r["_card_n"]))
 	note_branch(sc.choices[i] if i < sc.choices.size() else null, int(r["_card_n"]))
 	r["_card_n"] = int(r["_card_n"]) + 1
@@ -110,7 +115,9 @@ static func top_branch() -> StringName:
 	return best
 
 
-static func score(u: Resource, many: bool = false) -> int:
+static func score(u: Resource, many: bool = false, by_row: bool = BotHands.V17) -> int:
+	if by_row and u.get("row") != null and u.get("row") != &"":
+		return 2 if u.get("row") == &"many" else 1  # 봇 17: 속성 이름 표에 없는 패(낙뢰의 max_bolts 등)가 0점이 되지 않게
 	var best := 0
 	for md in (u.get("mods") if u.get("mods") != null else []):
 		best = maxi(best, many_score(md) if many else mod_score(md))

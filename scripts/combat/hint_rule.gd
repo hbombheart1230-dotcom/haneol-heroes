@@ -7,10 +7,14 @@ extends RefCounted
 const DATA: HintRuleData = preload("res://data/feel/hint_rule.tres")
 const SEP := "/"
 const PILSAL := "PILSAL_"
+const DODGE := "PILSAL_DODGE"  # 문제 없는 필살 (PilsalMix)의 '피하라!'
+const DONE := "/DONE"  # 풀었다는 표 (id 뒤에)
 
 var mode := 0
 var first := true
 var secs := INF  # 묶이는 시간 (초)
+var until := false  # 풀 때까지만 (HintRuleData.until_solved)
+var done := false  # 이미 풀었다
 
 
 func _init(level: int = 0, first_time: bool = true, held_for: float = INF) -> void:
@@ -23,9 +27,22 @@ func _init(level: int = 0, first_time: bool = true, held_for: float = INF) -> vo
 static func meet(e: Enemy, what: String, teaches: bool = true) -> HintRule:
 	var id := id_of(e, what)
 	var rule := HintRule.new(e.difficulty_mode, not GameSettings.hints_seen.has(id))
+	rule.until = is_until(e)
+	rule.done = GameSettings.hints_seen.has(id + DONE)
 	if rule.first and teaches and not GameTime.clock.is_valid():
 		GameSettings.mark_hint_seen(id)
 	return rule
+
+
+## 이 대장의 필살 글은 풀 때까지만인가.
+static func is_until(e: Enemy) -> bool:
+	return e.data != null and DATA.until_solved.has(String(e.data.id))
+
+
+## 이 필살을 풀었다 (㉮ 답을 함 · ㉯ 피함): 그 글을 거둔다. 시뮬은 적지 않는다.
+static func solve(e: Enemy, what: String) -> void:
+	if is_until(e) and not GameTime.clock.is_valid():
+		GameSettings.mark_hint_seen(id_of(e, what) + DONE)
 
 
 static func id_of(e: Enemy, what: String) -> String:
@@ -47,6 +64,8 @@ func word() -> bool:
 
 ## 필살의 답 글을 띄우나 (아니면 남은 수 같은 상태만).
 func answer() -> bool:
+	if until and mode < DATA.answer_first_from:
+		return not done
 	return first or mode < DATA.answer_first_from
 
 
@@ -63,6 +82,7 @@ func arrow(held: float) -> float:
 
 ## 순수 (봇·시뮬이 화면 없이 묻는 길, 아무것도 적지 않는다): 난이도, id_of의 id, 전에 만난 수(0 = 처음), 걸린 뒤 초, 묶이는 시간(초)
 ## → {"word": 글이 뜨나 (필살 id면 푸는 법), "arrow": 화살촉 진하기 0~1}. 필살에는 화살촉이 없다. 화살촉이 있는 디버프인지는 DashCue.count 등 부르는 쪽이 안다.
+## 풀 때까지만인 대장(until_solved)도 여기서는 예전 답 그대로: 한 번 푼 사람은 글이 없어도 아는 것으로 본다.
 static func ask(level: int, id: String, met: int, held: float, held_for: float = INF) -> Dictionary:
 	var r := HintRule.new(level, met <= 0, held_for)
 	if id.get_slice(SEP, 1).begins_with(PILSAL):
@@ -72,6 +92,8 @@ static func ask(level: int, id: String, met: int, held: float, held_for: float =
 
 ## 지금 도는 필살 답 창에서 푸는 법을 말해도 되나 (창을 열 때 meet로 정한 것을 이어 쓴다).
 static func tells(e: Enemy) -> bool:
+	if is_until(e):
+		return e.has_meta(BossPilsalAnswer.HINT_NOW)
 	return HintRule.new(e.difficulty_mode, e.has_meta(BossPilsalAnswer.HINT_NOW)).answer()
 
 

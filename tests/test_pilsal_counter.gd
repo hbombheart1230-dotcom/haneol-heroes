@@ -252,13 +252,13 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
 
 
-## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참거나 내달려라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 글 없음 (창이 열릴 때 open_text, 12-25), 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
 func test_lock_text_matches_the_answer() -> void:
 	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
 	e.set_physics_process(false)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
 	e.set_meta(PilsalCounterAnswer.ON, true)
-	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참거나 내달려라")
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("")
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
 
@@ -272,3 +272,63 @@ func test_hint_waits_for_the_last_blade() -> void:
 	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)
 	PilsalCounterAnswer.tick(e)
 	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)
+
+
+## 피하기만 하면 "피했다" 아래 한마디 (사용자 12-25 "피해도 기꺾이 안 걸려"): 한 판에 두 번, 지옥은 없음, 답이 걸리지 않은 돌진은 없음.
+func test_dodged_word_twice_and_never_on_hell() -> void:
+	_hero("yi_sun_sin")
+	var e := _boss()
+	assert_bool(PilsalCounterAnswer.on(e)).is_true()
+	e.difficulty_mode = 2
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+	e.difficulty_mode = 1
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	e.difficulty_mode = 0
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+	e.remove_meta(PilsalCounterAnswer.TOLD)
+	e.remove_meta(PilsalCounterAnswer.ON)
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+
+
+## 돌진 예고 동안 반격은 창이 열릴 때까지 잠긴다 (12-25: 앞서 피해 열린 반격을 예고 중에 써 버려 창을 잃던 것). 잠긴 탭은 창을 안 없앤다.
+func test_counter_is_shut_until_the_window() -> void:
+	_hero("yi_sun_sin")
+	caster.open_counter(3.0)
+	assert_bool(caster.is_counter_open()).is_true()
+	var b := _boss()
+	_run(b, 0.8)
+	assert_bool(caster.is_counter_shut()).is_true()
+	assert_int(caster.preview_slot()).is_not_equal(SkillCaster.Slot.COUNTER)
+	caster.on_evade()  # 예고 중에 다른 적을 피해도
+	assert_bool(caster.is_counter_open()).is_false()
+	_run(b, 0.45)
+	assert_bool(caster.is_counter_open()).is_true()  # 창
+	assert_bool(b.has_meta(PilsalCounterAnswer.SPENT)).is_false()
+
+
+## 필살이 접히거나, 돌진이 끝나거나, 부르던 대장이 갑자기 사라져도 잠금은 풀린다.
+func test_shut_always_lets_go() -> void:
+	_hero("yi_sun_sin")
+	for how: String in ["clear", "strike", "gone"]:
+		var b := _boss()
+		_run(b, 0.5)
+		assert_bool(caster.is_counter_shut()).override_failure_message(how).is_true()
+		match how:
+			"clear":
+				PilsalCounterAnswer.clear(b)
+			"strike":
+				b.attack.state = EnemyAttack.State.RECOVER
+				PilsalCounterAnswer.tick(b)
+			"gone":
+				t += PilsalCounterAnswer.SHUT_KEEP + 0.01
+		assert_bool(caster.is_counter_shut()).override_failure_message(how).is_false()
+		b.free()
+
+
+## 이 답의 글들은 720 너비 화면에 잘리지 않고 들어간다 (12-25 사진: "지금 반격하거나 내달"에서 잘림).
+func test_words_fit_the_screen() -> void:
+	var d := load("res://data/combat/pilsal_answer/shimazu_counter.tres") as PilsalAnswerData
+	for row: Array in [[d.hint, PilsalCounterAnswer.LONG_PX], [d.open_text, PilsalCounterAnswer.open_px(d.open_text)], [d.hasty_text, PilsalCounterAnswer.LONG_PX], [d.dodged_text, BigBeatCueView.TIP_PX]]:
+		var w := UiStyle.TITLE_FONT.get_string_size(row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row[1]).x
+		assert_float(w).override_failure_message("%s %.0f" % [row[0], w]).is_less(720.0 * BigBeatCueView.FIT)
