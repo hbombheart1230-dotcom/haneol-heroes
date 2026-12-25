@@ -5,6 +5,8 @@ extends Resource
 @export var id: StringName = &""
 @export var title: String = ""
 @export_multiline var description: String = ""
+## 패 화면의 한 줄 (30, 사용자 12-25 "너무 빽빽해. 이걸 언제 다 읽어"): 공백 빼고 12자 안, 무엇이 달라지는지만. 자세한 글은 description.
+@export var line: String = ""
 ## 인장에 그릴 아이콘 (없으면 color 원 + 제목 첫 글자).
 @export var icon: Texture2D
 @export var color: Color = Color(0.3, 0.5, 0.8)
