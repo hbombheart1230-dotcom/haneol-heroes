@@ -79,6 +79,8 @@ static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: flo
 		var e := inf["e"] as Enemy
 		var live := not inf.has("end_pos")  # 예고가 막 끝난 틱에 맞음: 지금 자리로 본다
 		k = calm((not e.attack.is_shoot() and e.attack.contains(p.global_position)) if live else bool(inf["end_in"]), p._since_dash_start, 0.0 if live else p.global_position.distance_to(inf["end_pos"]))
+	elif k == "late":
+		BotFocus.on_late(inf, amount, at)
 	elif k == "none" and cause != "attack":
 		k = "none_" + cause
 	var w: Dictionary = c.get_or_add(wave, {})

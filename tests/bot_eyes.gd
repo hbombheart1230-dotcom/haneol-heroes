@@ -57,9 +57,13 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			if (BotFirstSight.wrong(_info[a]["name"], serial, BotHints.prior(e, a.data)) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial, BotHints.prior(e, a.data))):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
 				_info[a]["misread"] = true
+			_info[a]["notice"] += BotFocus.meet(_info[a], a, p, sim.player.dash_distance, now)  # 봇 22-사람: 앞 판단이 안 끝났으면 밀린다
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
+		var blind := bool(inf["missed"])
 		_relook(inf, now)
+		if blind and not bool(inf["missed"]):
+			inf["notice"] += BotFocus.meet(inf, a, p, sim.player.dash_distance, now)
 		BotCue.tick(e, a, inf, now)  # 봇 15: 소리·번쩍을 먼저 알아챘으면 그때로
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a

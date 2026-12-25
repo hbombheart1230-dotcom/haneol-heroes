@@ -286,6 +286,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["dash_habit"] = BotDashHabit.c
 	d["why"] = BotHitWhy.c
 	d["shadow"] = BotShadow.c
+	d["focus"] = BotFocus.c
 	d["crowd"] = BotHitWhy.crowd
 	d["relook"] = _relook
 	d["draw"] = BotFirstSight.draw
