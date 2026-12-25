@@ -46,18 +46,22 @@ func marks() -> Array:
 	var hero := xf * player.global_position
 	for o in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := o as Enemy
-		if e == null or not is_instance_valid(e) or e.attack == null or e.attack.data == null:
-			continue
-		var a := e.attack
-		if a.state != EnemyAttack.State.WINDUP or not (a.is_shoot() or (a.data.damage > 0 and a.contains(player.global_position))):
-			continue  # 근접은 지금 영웅이 맞을 자리에 서 있을 때만 (예고를 연 뒤 화면이 비켜난 돌진 등, 12-25)
-		if e.global_position.distance_to(player.global_position) > REACH:
+		if not due(e, player.global_position):
 			continue
 		var at := xf * e.global_position
 		if screen.has_point(at):
 			continue
 		out.append([edge_point(hero, at, screen.grow(-INSET)), (at - hero).angle(), a.windup_ratio()])
 	return out
+
+
+## 화면 밖이면 알려야 하는 적인가 (화면 안팎은 부르는 쪽이 본다). 근접은 지금 영웅이 맞을 자리에 서 있을 때만 (예고를 연 뒤 화면이 비켜난 돌진 등, 12-25).
+static func due(e: Enemy, hero: Vector2) -> bool:
+	if e == null or not is_instance_valid(e) or e.attack == null or e.attack.data == null:
+		return false
+	var a := e.attack
+	return a.state == EnemyAttack.State.WINDUP and (a.is_shoot() or (a.data.damage > 0 and a.contains(hero))) \
+			and e.global_position.distance_to(hero) <= REACH
 
 
 ## hero에서 to 쪽으로 가다 r 가장자리에 닿는 자리.
