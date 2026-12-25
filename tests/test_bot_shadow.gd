@@ -124,6 +124,8 @@ func _rounds(need: float, n: int, plan := 1.0, react := 0.3) -> Array:
 	var out: Array = []
 	m._physics_process(DT)
 	for k in n:
+		p._hurt_cd = 0.0  # 영웅의 틱을 멈춰 두어 맞은 뒤 무적이 저절로 안 풀린다
+		p.health.current = p.health.max
 		var hp := p.health.current
 		p._dash_time_left = 0.1
 		BotShadow.watch(p, [w["e"]], now)
