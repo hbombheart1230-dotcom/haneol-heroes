@@ -20,6 +20,7 @@ extends SkillDef
 @export var field_damage: int = 6
 ## 0보다 크면 (변형 벼락 밴 길) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
 @export var field_spread: float = 0.0
+@export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0
@@ -235,7 +236,7 @@ class TrailRun extends SkillRun:
 			var at := (a + b) * 0.5
 			if z is ShockTrailZone:
 				z.no_art = true
-				z.interval = GwStorm.LIVE_BEAT
+				z.counts = skill.field_limbs
 				z.a = a
 				z.b = b
 				z.spread = skill.field_spread

@@ -1517,5 +1517,5 @@ msgstr "Lightning lingers"
 msgid "벽력돌파 · 벼락 밴 길"
 msgstr "Bolt Rush · Shock Trail"
 
-msgid "길에 남은 벼락이 번쩍일\n때마다 옆으로 자란다"
-msgstr "The lingering bolt grows\nsideways with each flash"
+msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
+msgstr "The lingering bolt flashes\nand reaches for foes"
