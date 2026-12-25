@@ -71,7 +71,7 @@ func test_each_side_wins_its_own_ground() -> void:
 				if ground == "정예":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					continue
 				if slot == &"dash" and ground == "대장":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
-					assert_float(k).is_less_equal(1.35)
+					assert_float(k).is_less_equal(0.9 if i == 0 else 1.35)
 					continue
 				var own: bool = (i == 0) == (ground == "떼")
 				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.9)
