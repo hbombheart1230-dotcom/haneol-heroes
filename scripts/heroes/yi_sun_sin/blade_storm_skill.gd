@@ -240,9 +240,12 @@ func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: D
 	for en in ctx.enemies_in_radius(center, radius * l.pre_k):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
-		if ctx.hit(en, part, false, HitReaction.Power.LIGHT):
-			pre[en.get_instance_id()] = part
+		var was: int = en.health.current
+		var power := HitReaction.Power.BIG if BossBreak.applies(en) else HitReaction.Power.LIGHT  # 대장: 막타에서 옮긴 몫이라 무력화도 막타와 같은 세기로
+		if ctx.hit(en, part, false, power):
 			hits += 1
+			if is_instance_valid(en) and en.health.current < was:  # 무적·막힘으로 안 들어갔으면 막타가 온전히 친다
+				pre[en.get_instance_id()] = part
 	return hits
 
 

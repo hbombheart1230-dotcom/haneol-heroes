@@ -155,10 +155,39 @@ func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	_run(s.cut_total(1.0) - l.pre_lead - 0.02)
 	var before := [_taken(near), _taken(far)]
 	_run(0.05)
-	assert_int(_taken(near)).is_greater(before[0])
+	var part := roundi(_last_of(s) * l.pre_share)
+	assert_int(part).is_greater(1)
+	assert_int((_taken(near) - before[0]) - (_taken(far) - before[1])).is_equal(part)  # 잔 칼은 둘 다 맞으니 차이 = 스치는 획 하나
 	_run(l.pre_lead + 0.1)
 	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
 	assert_int(_taken(far)).is_equal(sum[1])
+
+
+## 다 모은 막타의 몫 (BladeStormSkill.cast와 같은 셈).
+func _last_of(s: BladeStormSkill) -> int:
+	var dmg := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)
+	var n := s.cut_count(1.0) - s.extra_cuts
+	return dmg - maxi(roundi(dmg * (1.0 - s.final_share) / float(n - 1)), 1) * (n - 1)
+
+
+## 스치는 획 때 피해가 안 들어가는 적(무적·막힘)에게는 막타에서 빼지 않는다.
+func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	s.side_cuts = 4
+	var e := _enemy_at(Vector2(0, -120))
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - s.look.crescent.pre_lead - 0.02)
+	var keep := e.health.modifiers.duplicate()
+	for k in [HealthActionType.Enum.NONE, HealthActionType.Enum.KINETIC]:
+		e.health.modifiers[k] = HealthModifier.new(0, 0.0)
+	_run(0.05)
+	e.health.modifiers = keep
+	_run(s.look.crescent.pre_lead - 0.03 - 0.02)
+	var before := _taken(e)
+	_run(0.1)
+	assert_int(_taken(e) - before).is_greater_equal(_last_of(s))
 
 
 ## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
