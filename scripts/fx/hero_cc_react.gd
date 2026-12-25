@@ -135,6 +135,10 @@ func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
 	_unpose()
 	_style = HeroBlow.Style.PLAIN
 	_drag = false
+	if player.hinder.braced:  # 끌려가는 바람: 무릎을 굽히고 반대로 버틴다
+		_style = HeroBlow.Style.SLAM
+		_dir = -dir
+		_k = 1.0
 	_kick_px = Vector2(0.0, -lift)  # 큰 밀기: 날리듯 떠올랐다 내려옴
 
 

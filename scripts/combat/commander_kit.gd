@@ -46,14 +46,15 @@ static func apply(e: Enemy) -> void:
 	var src: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
 	if src.any(func(a: Variant) -> bool: return a is EnemyAttackData and (a as EnemyAttackData).has_meta(BIG)):
 		return  # 이미 짰다 (단계·성질이 목록을 갈아 끼운 뒤 다시 부를 때만 새로 짠다)
-	var out := shape(src, t, d)
+	var out := shape(src, t, d, e.difficulty_mode)
 	if out != src:
 		e.attack.set_patterns(out)
 		e.attack.root_data = out[0]
 
 
 ## 순수 로직: 공격 목록 src를 두 속도·피한 자리 이어치기로 다시 짠 새 목록 (바꿀 것이 없으면 src 그대로).
-static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
+## level = 난이도 (이어치기 예고 길이, -1 = read_attack 그대로).
+static func shape(src: Array, t: Tier, d: CommanderThreatData, level: int = -1) -> Array:
 	if src.is_empty() or t == Tier.NONE:
 		return src
 	src = src.map(untrait)
@@ -80,7 +81,7 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 			var a := out[i] as EnemyAttackData
 			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
 			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
-				out[i] = with_read(a, d)
+				out[i] = with_read(a, d, level)
 	return out.map(retrait)
 
 
@@ -216,10 +217,12 @@ static func make_small(big: EnemyAttackData, d: CommanderThreatData) -> EnemyAtt
 
 
 ## 피한 자리 이어치기를 붙인 사본: 큰 공격을 피하면 read_gap 뒤 read_attack (내닫기 끝을 겨눈 작은 원).
-static func with_read(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+static func with_read(a: EnemyAttackData, d: CommanderThreatData, level: int = -1) -> EnemyAttackData:
 	var c := a.duplicate() as EnemyAttackData
 	var r := d.read_attack.duplicate() as EnemyAttackData
 	r.anim = a.anim
+	if level >= 0 and not d.read_windup_by_level.is_empty():
+		r.windup = CommanderThreatData.frac_at(d.read_windup_by_level, level)
 	r.cooldown = a.cooldown
 	r.set_meta(FRAC, d.small_frac_by_level)
 	r.set_meta(READ, true)

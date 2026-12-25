@@ -18,7 +18,8 @@ static func small(e: Enemy) -> void:
 	e.set_meta(PLAIN, true)
 	e.remove_meta(HEAD_AT)
 	BigMoment.fire(&"pilsal_small")  # '피하라!' 북 한 번 (예전엔 글만)
-	BigBeatCueView.stagger(e, DATA.dodge_word, DATA.dodge_secs, DATA.word_px, 0.2)
+	if not PilsalMix.on(e) or HintRule.meet(e, HintRule.DODGE).answer():  # 섞은 필살은 풀 때까지만 (12-25)
+		BigBeatCueView.stagger(e, DATA.dodge_word, DATA.dodge_secs, DATA.word_px, 0.2)
 
 
 ## 이미 '꺾어라!' 띠가 떠 있으면 (창을 열며 할 일 글과 같이) 그대로 둔다.

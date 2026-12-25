@@ -146,7 +146,7 @@ func _may_arm(a: EnemyAttack) -> bool:
 		return false
 	if BossFrenzyRoar.roaring(boss):
 		return first
-	if boss.has_meta(DEBUFF) or EnemyAttack.now_sec() < float(boss.get_meta(BossFairGate.GRACE, -INF)):  # 디버프·끌기·묶기가 영웅을 붙든 동안
+	if BossFarWind.blowing(boss) or boss.has_meta(DEBUFF) or EnemyAttack.now_sec() < float(boss.get_meta(BossFairGate.GRACE, -INF)):  # 디버프·끌기·묶기가 영웅을 붙든 동안
 		return false
 	return not BossBreak.broken(boss) and not boss.is_stunned() and not boss.has_meta(Brace.BEFORE) and (first or not mate_telling(boss))
 

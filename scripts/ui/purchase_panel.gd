@@ -198,7 +198,7 @@ func _status_key() -> String:
 		return "스토어에 연결하는 중입니다"
 	match service.status:
 		PurchaseService.Status.CONNECTING:
-			return "구매 정보를 불러오는 중입니다…"
+			return service.message if service.message != "" else "구매 정보를 불러오는 중입니다…"
 		PurchaseService.Status.BUYING:
 			return "구매를 처리하는 중입니다…"
 		PurchaseService.Status.UNAVAILABLE:
