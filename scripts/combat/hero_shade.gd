@@ -25,6 +25,7 @@ var _dir := Vector2.UP
 var _foe: Enemy
 var _pos := Vector2.ZERO
 var _cut := false
+var _cut_t := 0.0
 var _tex: Texture2D
 var _rect := Rect2()
 var _xf := Transform2D.IDENTITY
@@ -103,6 +104,7 @@ func _physics_process(delta: float) -> void:
 ## 초승달 한 획 (영웅 것과 같은 모양) + 크게 한 번. 가장 센 적에게 STRONG_K배, 길 위 나머지는 한 번씩.
 func _slash() -> void:
 	_cut = true
+	_cut_t = _t
 	var c := _pos + _dir * 50.0
 	var side := _dir.orthogonal() * 80.0
 	Feedback.vfx_stroke(c - side + _dir * 18.0, c + side + _dir * 18.0, 22.0, 0.3, Color(0.85, 0.96, 1.0, 0.95))
@@ -112,7 +114,30 @@ func _slash() -> void:
 			ctx.hit(en, roundi(dmg * (STRONG_K if en == _foe else 1.0)))
 
 
+## 베는 초승달 한 획: 가운데가 굵고 끝이 가는 호 (붓결), 0.3초 동안 앞으로 쓸리며 옅어진다.
+func _crescent() -> void:
+	var age := (_t - _cut_t) / 0.3
+	if age >= 1.0:
+		return
+	var centre := to_local(_pos - _dir * 10.0)
+	var base := _dir.angle()
+	var span := deg_to_rad(150.0)
+	var reach := lerpf(70.0, 118.0, 1.0 - (1.0 - age) * (1.0 - age))
+	var steps := 18
+	var fade := 1.0 - age * age
+	for i in steps:
+		var u0 := float(i) / steps
+		var u1 := float(i + 1) / steps
+		var a0 := base - span * 0.5 + span * u0
+		var a1 := base - span * 0.5 + span * u1
+		var wdt := 4.0 + 30.0 * sin(PI * (u0 + u1) * 0.5)
+		draw_line(centre + Vector2.from_angle(a0) * reach, centre + Vector2.from_angle(a1) * reach, Color(EDGE.r, EDGE.g, EDGE.b, 0.45 * fade), wdt + 8.0)
+		draw_line(centre + Vector2.from_angle(a0) * reach, centre + Vector2.from_angle(a1) * reach, Color(0.92, 0.98, 1.0, 0.95 * fade), wdt)
+
+
 func _draw() -> void:
+	if _cut:
+		_crescent()
 	if _tex == null or _alpha <= 0.0:
 		return
 	var xf := _xf
