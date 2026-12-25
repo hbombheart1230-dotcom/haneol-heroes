@@ -5,9 +5,10 @@ extends RefCounted
 
 const KEEP := 24  ## 남기는 자리 수 (틀)
 const LOOK := preload("res://data/vfx/fling_wind.tres")
-const LANES := [[-22.0, 0.80, -1.0], [2.0, 1.0, 0.55], [24.0, 0.66, 1.0]]  ## 다발: [옆으로 비킨 px, 길이 몫, 휘는 쪽과 몫 (LOOK.bend의 배)]
+const LANES := [[-15.0, 0.80, 0.55], [1.0, 1.0, 0.8], [16.0, 0.66, 1.0]]  ## 다발: [옆으로 비킨 px, 길이 몫, 휘는 몫 (LOOK.bend의 배)]. 모두 한쪽으로: 양옆으로 벌리면 날개로 보였다
 const GAP := 0.12  ## 몸과 다발 머리 사이 (길의 몫): 몸을 안 덮게
-const FULL := 150.0  ## 길이 이만큼(px) 되어야 다 휘고 다 진하다
+const FULL := 150.0  ## 길이 이만큼(px) 되어야 다 진하다
+const BENT := 320.0  ## 이만큼 되어야 다 휜다 (짧은 길에서 말려 올라가지 않게)
 const DARK := 0.7  ## 가운데 다발은 같은 빛의 먹색: 모래·눈 위에서도 보이게
 
 var path := PackedVector2Array()
@@ -35,7 +36,7 @@ func line(lane: Array) -> PackedVector2Array:
 	if run.length() < 30.0:
 		return out
 	var side := run.normalized().orthogonal()
-	var k := minf(run.length() / FULL, 1.0)
+	var k := minf(run.length() / BENT, 1.0)
 	for n in WindHairs.POINTS:
 		var u := float(n) / float(WindHairs.POINTS - 1)
 		var f := lerpf((1.0 - GAP) * (1.0 - float(lane[1])), 1.0 - GAP, u) * float(path.size() - 1)
