@@ -11,17 +11,16 @@ extends Node2D
 const PAD := 3.0
 ## 중장 막대 (px): 길이·굵기·둘레 여백. 여럿일 때 겨누지 않은 중장 · 서로 겹친 막대 · 영웅이 서 있는 자리의 진하기.
 @export var mid_length: float = 60.0
-@export var mid_thick: float = 4.5
+@export var mid_thick: float = 6.0
 @export var mid_pad: float = 1.2
-const FADED := 0.7
+const FADED := 0.9
 const OVERLAP_FADED := 0.3
 const HERO_FADED := 0.35
+const MID_INK := Color(0.07, 0.05, 0.04, 0.55)
 ## 겨누지 않은 중장 이름: 처음 나온 뒤 이만큼 (ms) 보이고 마지막 NAME_OUT에 걸쳐 사라진다.
 const NAME_SHOW_MS := 1500
 const NAME_OUT_MS := 400
 const SEEN := &"mid_seen_ms"
-## 시안 (사용자가 고른 뒤 하나만 남긴다): 0 = 가 (머리 위 가는 막대), 1 = 나 (발밑 그림자 가장자리의 얇은 호).
-static var style := 0
 const RIM := Color(1.0, 0.86, 0.42)
 ## 막대 아랫변과 그림 머리 사이 (px), 그림 칸 위 끝 → 진짜 머리 (3D 그림 칸은 머리 위가 비어 있다).
 const HEAD_GAP := 4.0
@@ -144,13 +143,9 @@ func _draw() -> void:
 		else:
 			rects.append(Rect2(b[0] - Vector2(width * (1.4 if b[2] else 1.0) * 0.5, 0), Vector2(width * (1.4 if b[2] else 1.0), st.enemy_bar_height)))
 	var alpha := _alphas(list, rects, many)
-	if style == 1:
-		_draw_arcs(list, st, alpha)
 	# InkPaint.bar와 같은 크기·색·차례 (밑칠 → 바탕 → 찬 획)
 	if st.bar_under.a > 0.0:
 		for i in rects.size():
-			if style == 1 and list[i][3]:
-				continue
 			var pad := mid_pad if list[i][3] else PAD
 			var r := rects[i]
 			_add(r.grow_individual(pad * InkPaint.UNDER_GROW, pad * 1.6, pad * InkPaint.UNDER_GROW, pad * 1.6), _faded(st.bar_under, alpha[i]))
@@ -158,14 +153,12 @@ func _draw() -> void:
 				_add(r.grow_individual(pad * 3.0, pad * 2.4, pad * 3.0, pad * 2.4), RIM)
 		_batch.flush(self, InkPaint.WASH_RECT)
 	for i in rects.size():
-		if style == 1 and list[i][3]:
-			continue
 		var pad := mid_pad if list[i][3] else PAD
+		if list[i][3]:  # 중장: 바탕 아래 옅은 먹 테 한 겹 (밝은 바닥에서도 읽히게)
+			_add(rects[i].grow_individual(pad * 3.4, pad * 2.2, pad * 3.4, pad * 2.2), _faded(MID_INK, alpha[i]))
 		_add(rects[i].grow_individual(pad * 2.0, pad, pad * 2.0, pad), _faded(Color(st.bar_back, 1.0) if list[i][3] else st.bar_back, alpha[i]))
 	_batch.flush(self, InkPaint.BAR_BACK)
 	for i in rects.size():
-		if style == 1 and list[i][3]:
-			continue
 		var ratio := clampf(list[i][1], 0.0, 1.0)
 		if ratio > 0.0:
 			var r := rects[i]
@@ -184,51 +177,6 @@ func _draw() -> void:
 func _hero_name_alpha(e: Enemy) -> float:
 	var hero := MetaRef.valid(e.target) as Player
 	return HERO_FADED if hero and EnemyNameTag.rect(e).grow(10.0).has_point(hero.global_position) else 1.0
-
-
-## 시안 나: 막대를 머리 위가 아니라 발밑 그림자 가장자리의 얇은 호로 (몸을 안 가림). 바탕 호 위에 찬 만큼 채움, 겨눈 것은 금빛 테.
-func _draw_arcs(list: Array, st: InkUiStyle, alpha: Array[float]) -> void:
-	for pass_i in 3:  # 0 바탕(+금빛 테) · 1 찬 획
-		for i in list.size():
-			var b: Array = list[i]
-			if not b[3]:
-				continue
-			var e: Enemy = b[5]
-			var rx := maxf(e.body_radius * EnemySprite.look(e) * 1.3, 30.0)
-			var c := e.global_position + Vector2(0, rx * 0.12)
-			var ratio := clampf(b[1], 0.0, 1.0)
-			var color := Color(st.bar_back, 1.0)
-			var thick := mid_thick * 1.6  # 발밑 호는 바닥 위라 막대보다 조금 굵게
-			var frac := 1.0
-			if pass_i == 0:
-				if not (_mids.size() > 1 and b[4]):
-					continue
-				color = RIM
-				thick = mid_thick * 1.6 + mid_pad * 3.5
-			elif pass_i == 2:
-				color = st.elite_fill if b[2] else st.enemy_fill
-				frac = ratio
-			_arc_strip(c, rx, rx * 0.4, frac, thick, _faded(color, alpha[i]))
-		_batch.flush(self, InkPaint.BAR_BACK if pass_i < 2 else InkPaint.BAR_FILL)
-
-
-func _arc_strip(c: Vector2, rx: float, ry: float, frac: float, thick: float, color: Color) -> void:
-	var n := 14
-	var a0 := PI * 0.12
-	var a1 := PI * 0.88
-	var end := lerpf(a0, a1, frac)
-	var steps := maxi(ceili(n * frac), 1)
-	for k in steps:
-		var t0 := lerpf(a0, end, float(k) / steps)
-		var t1 := lerpf(a0, end, float(k + 1) / steps)
-		var p0 := c + Vector2(cos(t0) * rx, sin(t0) * ry)
-		var p1 := c + Vector2(cos(t1) * rx, sin(t1) * ry)
-		var n0 := Vector2(cos(t0) * ry, sin(t0) * rx).normalized() * thick * 0.5
-		var n1 := Vector2(cos(t1) * ry, sin(t1) * rx).normalized() * thick * 0.5
-		var u0 := float(k) / steps  # 그림은 호 전체에 한 번 (조각마다 되풀이하면 끊겨 보인다)
-		var u1 := float(k + 1) / steps
-		_batch.tex_quad(PackedVector2Array([p0 - n0, p1 - n1, p1 + n1, p0 + n0]), PackedColorArray([color, color, color, color]),
-			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
 
 
 ## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다.

@@ -5,7 +5,9 @@ extends RefCounted
 
 const NAME_PX := 28
 ## 중장 이름 (사용자 12-25 '체력 게이지가 너무 커, 가리지 않게'): 위쪽 띠에도 이름이 있어 작게.
-const MID_NAME_PX := 18
+const MID_NAME_PX := 21
+## 중장 이름 글자색 (한지빛, 밝은 바닥에서도 읽히게 먹 테와 함께).
+const MID_NAME_COLOR := Color(0.96, 0.92, 0.8)
 const BOSS_PX := 34
 const AFFIX_PX := 22
 const BOSS_COLOR := Color(1.0, 0.55, 0.35)
@@ -54,7 +56,7 @@ static func draw_name(c: CanvasItem, e: Enemy, at: Vector2, a: float = 1.0) -> i
 	var shown := BossIntroDraw.name_only(e.data.display_name)  # 칭호는 소개 카드에만 (사용자 12-10 안 가)
 	var px := BossBanner.fit_px(shown, name_px(e), 360.0)  # 긴 이름·영어가 360 칸을 넘지 않게
 	UiStyle.text(c, UiStyle.TITLE_FONT, at + Vector2(-180, base_y(e) - 10.0), shown, px,
-		Color(BOSS_COLOR if boss else UiStyle.GOLD, a), 360.0, Color(0, 0, 0, 0.9 * a), 8)
+		Color(BOSS_COLOR if boss else (MID_NAME_COLOR if e.has_meta(TAG_Y) else UiStyle.GOLD), a), 360.0, Color(0, 0, 0, 0.9 * a), 8)
 	return px
 
 
