@@ -78,6 +78,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 			var nr: Dictionary = run.round_at(k + 1)
 			sp.survival_load.warm_step(Array(nr["kinds"]) + [nr["elite"]])
 			sp.survival_load.reap()
+			sp.survival_load.drop_step()
 		for ev in run.due(sp.elapsed):
 			var form := sp.survival_load.get_res(run.round_at(ev[1])["formation"]) as FormationData
 			var keep := sp.max_alive

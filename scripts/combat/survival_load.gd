@@ -10,6 +10,7 @@ var _ready := {}  # 경로 → Resource (다 읽혀 다음 바퀴를 기다리�
 var _warmed := {}  # 경로 → true (그 졸병의 시트 그림 읽기를 이미 부탁함)
 var _tex_asked := {}  # 그림 경로 → true (뒤에서 읽는 중: 다 읽히면 reap이 거둔다)
 var _tex_held := {}  # 그림 경로 → Texture (다음 바퀴용으로 거둔 것: 그 바퀴가 열려도 쥐고 있어야 첫 등장이 받는다)
+var _drop: Array = []  # 놓을 차례의 지난 바퀴 졸병·대형 데이터 (한 번에 하나씩: 그림 놓기가 한 틀에 몰리지 않게)
 var _tex_prev := {}  # 지난 바퀴가 거두어 이번 바퀴가 쓰는 것 (다음 hold()가 놓는다. 쓴 것은 시트가 따로 쥔다)
 
 
@@ -56,6 +57,36 @@ func reap() -> void:
 			_tex_held[tp] = ResourceLoader.load_threaded_get(tp)
 
 
+## 지난 바퀴 데이터 하나의 시트를 놓는다 (SpriteSheetSet.release: 정적 SpriteFrames 캐시·읽어 둔 그림). 이번 바퀴나 다음 바퀴가 같이
+## 쓰는 시트는 남긴다. 살아 있는 졸병은 제 SpriteFrames를 쥐고 있어 그림이 남는다. 다시 나올 종류는 warm_step이 미리 다시 읽는다.
+## 한 번에 하나만: 끝없는 모드는 시간이 갈수록 33종 시트가 쌓여 메모리가 오르던 것을 막는다 (S20 12-25, 9분 1426MB·꼭대기 1.6GB).
+func drop_step() -> void:
+	if _drop.is_empty():
+		return
+	var old: Resource = _drop.pop_front()
+	var live := {}
+	var keepers: Array = _held.values() + _ready.values()
+	for r in keepers:
+		for s: SpriteSheetSet in SheetPreload.collect(r, true):
+			live[s] = true
+	var alive := {}  # 아직 살아 있는 졸병이 쓰는 시트는 놓지 않는다 (그리는 쪽이 칸 크기를 다시 읽는다)
+	var tree := Engine.get_main_loop() as SceneTree
+	for n in (tree.get_nodes_in_group(Enemy.GROUP) if tree else []):
+		var e := n as Enemy
+		if e and e.data and e.data.sprite_sheet:
+			alive[e.data.sprite_sheet] = true
+	var wait := false
+	for s: SpriteSheetSet in SheetPreload.collect(old, true):
+		if live.has(s):
+			continue
+		if alive.has(s):
+			wait = true
+		else:
+			s.release()
+	if wait and not _drop.has(old):
+		_drop.append(old)  # 살아 있던 것이 쓰러진 뒤 다시
+
+
 ## 이번 바퀴 것을 쥔다 (미리 읽었으면 그것, 아니면 지금 읽기). 목록에 없는 지난 것은 놓는다.
 func hold(paths: Array) -> void:
 	var keep := {}
@@ -63,6 +94,9 @@ func hold(paths: Array) -> void:
 		var s := String(p)
 		if s != "":
 			keep[s] = get_res(s)
+	for old: Resource in _held.values():  # 이번 바퀴에 없는 지난 것의 시트는 곧 놓는다 (정적 캐시가 쥔 SpriteFrames·그림)
+		if old and not keep.values().has(old) and not _drop.has(old):
+			_drop.append(old)
 	_held = keep
 	_ready.clear()
 	_tex_prev = _tex_held  # 한 바퀴 더 쥔다 (바로 놓으면 첫 등장이 다시 읽는다 — 12-25 S20 재기), 그 앞 것은 놓는다
