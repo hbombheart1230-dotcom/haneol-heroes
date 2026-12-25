@@ -29,6 +29,8 @@ const DIM := &"name_dim"
 
 var _aimed: Enemy
 var _mids: Array[Enemy] = []
+## 이름이 있는 정예 (중장이 아닌 것): 이름은 중장과 같은 규칙 (처음 잠깐, 그 뒤엔 겨눴을 때만).
+var _elites: Array[Enemy] = []
 
 ## 겹(밑칠·바탕·찬 획)마다 그림 한 장이라 모아서 한 번씩: 막대마다 세 번이던 그리기 호출이 통틀어 세 번 (적이 많을 때 끊김).
 var _batch := InkBatch.new()
@@ -46,6 +48,7 @@ func _process(_delta: float) -> void:
 func bars() -> Array:
 	var out: Array = []
 	_mids.clear()
+	_elites.clear()
 	if not GameSettings.enemy_hp_bars or not is_inside_tree():
 		_drop_seats()
 		return out
@@ -59,6 +62,10 @@ func bars() -> Array:
 		var mid := BossBarOwner.is_mid(e)
 		if mid and not EnemyLeap.is_hidden(e):
 			_mids.append(e)
+			if not e.has_meta(SEEN):
+				e.set_meta(SEEN, GameTime.now_ms())
+		if not mid and not EnemyLeap.is_hidden(e) and EnemyNameTag.shows_name(e) and e.data != null and e.data.is_elite:
+			_elites.append(e)
 			if not e.has_meta(SEEN):
 				e.set_meta(SEEN, GameTime.now_ms())
 		if r >= 1.0:  # 졸병과 같은 규칙: 다치기 전에는 막대 없음 (중장은 이름만)
@@ -80,7 +87,7 @@ func _seat_all() -> void:
 	var vp := get_viewport()
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var top := ((vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0) - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM
-	for e: Enemy in _mids:
+	for e: Enemy in _mids + _elites:
 		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - InkUiStyle.default().enemy_bar_height - HEAD_GAP, top) - e.global_position.y
 		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 2.0:
 			e.set_meta(EnemyNameTag.TAG_Y, y)
@@ -91,6 +98,7 @@ func _seat_all() -> void:
 func _aim() -> void:
 	if _mids.is_empty():
 		_aimed = null
+		_seat_all()
 		return
 	var p := MetaRef.valid(_mids[0].target) as Player
 	_aimed = BossBarOwner.mid(_mids, BossBarOwner.struck_by(p) if p else null, _aimed if is_instance_valid(_aimed) else null,
@@ -159,6 +167,12 @@ func _draw() -> void:
 
 
 func _draw_names() -> void:
+	var hero := MetaRef.valid(_elites[0].target) as Player if not _elites.is_empty() else null
+	var struck := BossBarOwner.struck_by(hero) if hero else null
+	for e in _elites:
+		var a := name_alpha(e, is_same(e, struck))
+		if a > 0.0:
+			EnemyNameTag.draw_name(self, e, e.global_position, a * _hero_name_alpha(e))
 	for e in _mids:  # 중장 이름은 여기서 (적 몸 그림 위로): 겨눈 것만 또렷, 나머지는 처음 나올 때 잠깐
 		if e != _aimed:
 			var a := name_alpha(e, false)
@@ -174,11 +188,11 @@ func _hero_name_alpha(e: Enemy) -> float:
 	return HERO_FADED if hero and EnemyNameTag.rect(e).grow(10.0).has_point(hero.global_position) else 1.0
 
 
-## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다.
+## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다 (그때는 정예·중장 이름이 늘 뜬다).
 func _drop_seats() -> void:
 	if not is_inside_tree():
 		return
-	for n in get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		if n is Enemy and n.has_meta(EnemyNameTag.TAG_Y):
 			n.remove_meta(EnemyNameTag.TAG_Y)
 			(n as Enemy).queue_redraw()

@@ -159,3 +159,18 @@ func test_overlapping_unaimed_bars_are_fainter() -> void:
 			assert_float(a[i]).is_equal(1.0)
 		else:
 			assert_float(a[i]).is_equal(EnemyBars.OVERLAP_FADED)
+
+
+## 정예 이름도 중장과 같은 규칙: 처음 잠깐, 그 뒤엔 겨눴을 때만 (옆 적 얼굴을 덮지 않게). 막대를 끄면 적이 스스로 늘 그린다.
+func test_elite_name_follows_the_same_rule() -> void:
+	var el := _foe("waegun_captain", Vector2(0, -150))
+	bars.bars()
+	assert_bool(el.has_meta(EnemyBars.SEEN)).is_true()
+	assert_bool(el.has_meta(EnemyNameTag.TAG_Y)).is_true()
+	assert_float(EnemyBars.name_alpha(el, false)).is_equal(1.0)
+	el.set_meta(EnemyBars.SEEN, GameTime.now_ms() - EnemyBars.NAME_SHOW_MS - EnemyBars.NAME_OUT_MS - 10)
+	assert_float(EnemyBars.name_alpha(el, false)).is_equal(0.0)
+	assert_float(EnemyBars.name_alpha(el, true)).is_equal(1.0)
+	GameSettings.enemy_hp_bars = false
+	bars.bars()
+	assert_bool(el.has_meta(EnemyNameTag.TAG_Y)).is_false()
