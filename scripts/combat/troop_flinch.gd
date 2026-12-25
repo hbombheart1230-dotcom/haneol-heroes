@@ -49,9 +49,8 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 	var away := (o.global_position - from).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.DOWN
-	if o.attack:
-		if o.formation == null:  # 대형 줄은 일제를 깨지 않고 새 예고만 미룬다
-			o.attack.cancel()
+	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
+		o.attack.cancel()
 		o.attack.hold(d.flinch_lock)
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)

@@ -21,7 +21,8 @@ static func _other_busy(e: Enemy, now: float) -> bool:
 		return false
 	var s: Array = o.get_meta(META)
 	var d := TroopFlinch.data()
-	return float(s[1]) - now <= d.cue_time + d.rush_time + 0.1  # 시계가 되감겼으면 묵은 기록으로 본다
+	var left := float(s[1]) - now
+	return left >= -0.1 and left <= d.cue_time + d.rush_time + 0.1  # 끝난 기록이나 시계가 되감긴 묵은 기록은 아님
 
 
 static func tick(e: Enemy, a: EnemyAuraData) -> void:
