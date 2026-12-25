@@ -99,6 +99,8 @@ static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringNam
 
 ## 결과 화면 단추 처리. 무언가 했으면 true.
 static func press(main: Node, action: StringName) -> bool:
+	if action == &"replay" and SideMode.locked(SideMode.of(main)):  # 곁 모드 판 도중에 환불됐다: 다시 하기로 잠긴 모드에 못 들어간다 → 목록과 구매 창
+		action = &"buy"
 	match action:
 		&"path":  # 다음 길로 (다시 하기가 그 길로 연다). 판은 그대로
 			if main.player and main.player.hero:
