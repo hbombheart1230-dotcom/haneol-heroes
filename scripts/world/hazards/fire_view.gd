@@ -85,8 +85,12 @@ func _build() -> void:
 ## 칸 i의 j번째 불길 밑동 (칸 가운데에서, 순수): 가로는 고루, 높이는 칸 안에서 제각각 — 옆 칸과 줄 서지 않는다.
 static func spot(i: int, j: int, c: float) -> Vector2:
 	var u := Vector2(sin(i * 12.9898 + j * 4.1) * 43758.5453, sin(i * 78.233 + j * 9.7) * 12543.123).posmod(1.0)
-	var row := posmod(j * 2 + i * 3, TUFTS)  # 높이도 다섯 층을 하나씩 나눠 쓰되 칸마다 차례가 다르다
-	return Vector2((j + 0.15 + 0.7 * u.x) / TUFTS - 0.5, (row + u.y) / TUFTS * 0.80 - 0.36) * c
+	return Vector2((j + 0.15 + 0.7 * u.x) / TUFTS - 0.5, u.y * 0.80 - 0.36) * c
+
+
+## 그 불길의 제비 0~1 (순수): 안쪽에 설지, 얼마나 클지.
+static func lot(i: int, j: int) -> float:
+	return fposmod(sin(i * 39.346 + j * 17.13) * 24634.6345, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -164,7 +168,7 @@ func _touch(mask: PackedByteArray, at: int) -> void:
 		mask[at + y + 1] = 1
 
 
-## 칸 i의 불길들: 가장자리에 가까운 자리는 크게, 안쪽은 하나 걸러 낮게. 크기는 천천히 바뀐다 (이웃이 붙을 때 툭 바뀌지 않게).
+## 칸 i의 불길들: 가장자리에 가까운 자리는 크게, 안쪽은 드물고 낮게. 크기는 천천히 바뀐다 (이웃이 붙을 때 툭 바뀌지 않게).
 func _grow(i: int, dt: float, out: Array) -> void:
 	var g := fire.grid
 	var c := fire.data.cell
@@ -173,13 +177,14 @@ func _grow(i: int, dt: float, out: Array) -> void:
 	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
 	for j in TUFTS:
 		var s := _spot[i * TUFTS + j]
-		var want := tuft_size(s / c, side, j) * lerpf(1.0, 0.3, quiet[i])
+		var want := tuft_size(s / c, side, lot(i, j)) * lerpf(1.0, 0.3, quiet[i])
 		var k := i * TUFTS + j
 		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
 		if heat[k] > 0.08:
 			var size := heat[k] * on
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
-			s.x = clampf(s.x, -half if float(side[0]) > 0.0 else -c, half if float(side[1]) > 0.0 else c)
+			if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
+				s.x *= half * 2.0 / c
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
 
 
@@ -187,14 +192,14 @@ static func wide(size: float) -> float:
 	return lerpf(26.0, 62.0, size)
 
 
-## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge).
-static func tuft_size(u: Vector2, side: Array, j: int) -> float:
+## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot.
+static func tuft_size(u: Vector2, side: Array, luck: float) -> float:
 	var near := 0.0
 	near = maxf(near, float(side[0]) * smoothstep(0.05, -0.2, u.x))
 	near = maxf(near, float(side[1]) * smoothstep(-0.05, 0.2, u.x))
 	near = maxf(near, float(side[2]) * smoothstep(0.1, -0.15, u.y))
 	near = maxf(near, float(side[3]) * smoothstep(-0.05, 0.2, u.y))
-	return maxf(near * (0.78 + 0.22 * float(j % 2)), INNER if j % 2 == 0 else 0.0)
+	return maxf(near * (0.62 + 0.38 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.6 else 0.0)
 
 
 ## 불길과 연기는 땅 다음에, 위쪽부터 (앞 불길이 뒤 불길을 덮게).

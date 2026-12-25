@@ -77,7 +77,7 @@ vec4 ground() {
 			}
 		}
 	}
-	float rag = (big(wp * 0.0085) - 0.5) * 26.0 + (big(wp * 0.027 + 0.4) - 0.5) * 15.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	float rag = (big(wp * 0.0085) - 0.5) * 46.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
 	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	float hair = big(vec2(wp.x * 0.0035, wp.y * 0.03));  // 가로로 쓸린 붓 결
@@ -109,9 +109,9 @@ vec4 ground() {
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
 		float beat = 0.55 + 0.45 * sin(t * 2.6 + big(wp * 0.006) * 30.0);
 		float vein = smoothstep(0.30, 1.0, 1.0 - abs(big(wp * 0.013 + 0.3) - 0.5) * 11.0);
-		float coal = smoothstep(0.55, 0.68, bit) * (0.45 + 0.55 * beat);
-		c = mix(c, deep_col.rgb, max(vein, coal) * 0.85 * calm);
-		c = mix(c, body_col.rgb, max(vein * 0.7, smoothstep(0.35, 0.9, coal)) * beat * calm);
+		float coal = smoothstep(0.56, 0.72, big(wp * 0.015 + 0.7)) * (0.35 + 0.65 * bit) * (0.45 + 0.55 * beat);
+		c = mix(c, deep_col.rgb, max(vein * 0.55, coal) * 0.85 * calm);
+		c = mix(c, body_col.rgb, max(vein * 0.3, smoothstep(0.30, 0.75, coal)) * beat * calm);
 		float rim = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(4.0, 12.0, d + (bit - 0.5) * 14.0));
 		c = mix(c, mix(body_col.rgb, core_col.rgb, smoothstep(0.4, 0.7, big(vec2(wp.x, wp.y - t * 60.0) * 0.012))), rim * calm);
 		o = over(o, c, cover * (0.78 + 0.14 * hair));
@@ -124,6 +124,7 @@ vec4 flames(vec2 uv) {
 	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(0.0, 0.20, 1.0 - uv.x), open.y);
 	float fuel = smoothstep(0.34, 0.62, big(vec2(wp.x * 0.0048 + sd * 7.0, sd * 11.0 + t * 0.10)));  // 잘 타는 데와 숨죽은 데
 	float power = amount * (0.35 + 0.65 * ends) * mix(0.34, 1.0, max(fuel, open.z));
+	power *= 1.0 - open.z * 0.72 * pow(abs(uv.x * 2.0 - 1.0), 1.6);  // 홀로 선 불은 가운데가 높다
 	float up = max(w, 0.0);
 	if (up > 1.32 * power) {  // 가장 높은 혀보다 위: 빈 곳
 		return vec4(0.0);

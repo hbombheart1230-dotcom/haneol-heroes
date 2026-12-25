@@ -234,10 +234,10 @@ func test_fire_picture_sits_on_the_burning_cells() -> void:
 
 ## 불길은 가장자리가 크고 안쪽은 낮다. 밑동의 높이는 칸 안에서 흩어진다 (가로줄로 안 선다).
 func test_flames_are_tall_at_the_edge_and_scattered() -> void:
-	var inner := FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 0.0, 0.0, 0.0], 0)
+	var inner := FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 0.0, 0.0, 0.0], 0.9)
 	assert_float(inner).is_between(0.2, 0.5)  # 안쪽도 불이 보인다 (밟으면 덴다)
-	assert_float(FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0)).is_greater(inner * 1.6)
-	assert_float(FireView.tuft_size(Vector2(-0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0)).is_equal(inner)  # 먼 쪽 가장자리는 상관없다
+	assert_float(FireView.tuft_size(Vector2(0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0.9)).is_greater(inner * 1.6)
+	assert_float(FireView.tuft_size(Vector2(-0.3, 0.0), [0.0, 1.0, 0.0, 0.0], 0.9)).is_equal(inner)  # 먼 쪽 가장자리는 상관없다
 	var rows := {}
 	for i in 8:
 		for j in FireView.TUFTS:
@@ -257,7 +257,7 @@ func test_fire_sinks_under_a_warning() -> void:
 	f.host = null
 	f.grid.ignite(f.grid.at[0], 10.0)
 	f._draw()
-	var before := f.view.heat[0]
+	var before := Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float
 	f.view.quiet[0] = 1.0
 	f.view._hush[0] = 1
 	f.view._next_look = f.view._clock + 0.1  # 다시 살피지 않게
@@ -265,7 +265,7 @@ func test_fire_sinks_under_a_warning() -> void:
 		f.view._clock += 0.05
 		f.view._next_look = f.view._clock + 0.1
 		f._draw()
-	assert_float(f.view.heat[0]).is_less(before * 0.5)
+	assert_float(Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float).is_less(before * 0.5)
 
 
 ## 번지기 전 연기의 정도: 1초 동안 0 → 1, 붙으면 -1. 자료는 읽기만 한다.
