@@ -9,7 +9,9 @@
 script = ExtResource("1")
 id = &"hunt"
 title = "적장 사냥"
-blurb = "중장과 대장만, 갈수록 여럿이"
+blurb = "중장과 대장만 끝없이 온다"
+art_path = "res://assets/ui/boss_intro/waegun_commander.png"
+art_focus = Vector2(0.6, 0.31)
 flow_script = "res://scripts/game/foe_hunt.gd"
 ready = true
 free = false
