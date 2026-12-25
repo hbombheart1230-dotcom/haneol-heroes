@@ -36,6 +36,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 		var a: EnemyAttack = e.attack
 		if a == null or a.state != EnemyAttack.State.WINDUP:
 			continue
+		BotLate.open(a, now)
 		if not _info.has(a):
 			if not BotHands.b("dodge"):
 				continue  # 예고를 안 보는 손 (mash)
@@ -58,6 +59,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 				_info[a]["missed"] = true
 				_info[a]["misread"] = true
 			_info[a]["notice"] += BotFocus.meet(_info[a], a, p, sim.player.dash_distance, now)  # 봇 22-사람: 앞 판단이 안 끝났으면 밀린다
+			BotLate.seen(_info[a], a, sim.player, list, d, _visible_tells(sim, list), now)
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
 		var blind := bool(inf["missed"])

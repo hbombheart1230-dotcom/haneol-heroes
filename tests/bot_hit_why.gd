@@ -81,6 +81,7 @@ static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: flo
 		k = calm((not e.attack.is_shoot() and e.attack.contains(p.global_position)) if live else bool(inf["end_in"]), p._since_dash_start, 0.0 if live else p.global_position.distance_to(inf["end_pos"]))
 	elif k == "late":
 		BotFocus.on_late(inf, amount, at)
+		BotLate.on_late(inf, amount, at)
 	elif k == "none" and cause != "attack":
 		k = "none_" + cause
 	var w: Dictionary = c.get_or_add(wave, {})

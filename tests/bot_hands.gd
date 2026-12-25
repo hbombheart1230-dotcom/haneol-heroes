@@ -89,6 +89,9 @@ static func _load() -> Dictionary:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotShadow.AXES[k]), 0.001)
 	if BotArrow.ON:
 		OVER.append("arrow=1")
+	if BotSpread.ON:
+		BotSpread.apply(p)
+		OVER.append("spread=1")
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -197,6 +200,7 @@ static func bind(bot: BossSim) -> bool:
 	BotShadow.reset()
 	BotFocus.reset()
 	BotTarget.reset()
+	BotLate.reset()
 	BotArrow.reset()
 	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())

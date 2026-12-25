@@ -2,6 +2,7 @@ extends SceneTree
 ## 같은 씨앗 짝 (봇 22-사람, 12-26): 판마다 새 프로세스로 진짜 게임을 돌리고 (둘째 판부터는 짝이 어긋난다), 견줄 두세 갈래를 같은 기계에서 돌린다.
 ## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판).
 ## 씨앗은 HH_AP_SEED_BASE·HH_AP_SEED_N (작업마다 ci_seeds.py가 나눔), 사람은 BotPersona.PANEL 여덟을 차례로. 나머지 HH_ 환경은 game_autopilot 그대로.
+## HH_PAIR_WHO=21.24.20 이면 기준 여덟 대신 이 사람들 (실력 층).
 ## 줄: "[vs-game] <갈래> …" 처럼 표 바로 뒤에 갈래 이름. 읽기: tools/sim/pair_read.py
 
 const ARMS := {
@@ -13,6 +14,8 @@ const ARMS := {
 	"crowd": {"HH_BOT_TARGET": "crowd"},
 	"strong": {"HH_BOT_TARGET": "strong"},
 	"mix": {"HH_BOT_TARGET": "mix"},
+	"b22": {"HH_BOT_ARROW": "1", "HH_BOT_TARGET": "mix"},  # 봇 22의 바탕
+	"b22spread": {"HH_BOT_ARROW": "1", "HH_BOT_TARGET": "mix", "HH_BOT_SPREAD": "1"},
 }
 const TAGS := ["[vs-game]", "[bot]", "[hit-share]", "[vs-rec]", "[vs-surv]", "[vs-surv-lv]"]
 
@@ -22,10 +25,10 @@ var _bad := 0
 
 
 ## 순수: 이 씨앗을 맡은 손 이름.
-static func hand_for(ver: String, seed_no: int, base: int, per: int) -> String:
+static func hand_for(ver: String, seed_no: int, base: int, per: int, who: Array = BotPersona.PANEL) -> String:
 	@warning_ignore("integer_division")
 	var k := (seed_no - base) / (7 * maxi(per, 1))
-	return "%spersona%d" % [ver, BotPersona.PANEL[posmod(k, BotPersona.PANEL.size())]]
+	return "%spersona%d" % [ver, int(who[posmod(k, who.size())])]
 
 
 static func _env(key: String, other: String) -> String:
@@ -41,7 +44,7 @@ func _initialize() -> void:
 				push_error("[pair] 모르는 갈래: " + arm)
 				quit(1)
 				return
-			_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3")))])
+			_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3")), Array(_env("HH_PAIR_WHO", ".".join(BotPersona.PANEL.map(func(i: int) -> String: return str(i)))).split(".")))])
 
 
 func _process(_dt: float) -> bool:
