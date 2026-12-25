@@ -84,12 +84,27 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	return false
 
 
+## 착지 송곳의 반지름: 작은 착지(덫 뒤 도약 98)도 큰 몸에 가리지 않게 판정의 1.3배까지만 키운다. 큰 착지는 그대로.
+const SPIKE_MIN := 124.0
+
+
+static func spike_radius(hit: float) -> float:
+	return maxf(hit * 0.95, minf(SPIKE_MIN, hit * 1.3))
+
+
+## 착지 송곳 [자리, 반지름, 쏠림]: 내려선 자리. 필살의 마지막 도약은 굳은 범위의 가운데 = 정말 맞는 자리 (대장 몸 뒤에 몰려 맞는 순간이 약했다,
+## 메인 12-25) — 살 곳을 덮지 않게 살 곳까지의 거리 안에서만, 곧게 솟는다.
+static func spikes(e: Enemy, land: Vector2, hit_r: float, way: Vector2) -> Array:
+	var s := PilsalRange.struck(e)
+	return [land, spike_radius(hit_r), way] if s.is_empty() else [s[0], minf(spike_radius(hit_r), float(s[1]) * 0.8), Vector2.ZERO]
+
+
 const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
 
 
 ## 이 기술이 그래픽 터짐(BossElementSet.bursts)을 쓰면 그리고 true — 부르는 쪽은 다른 그림을 그리지 않는다. 쏠리는 쪽 = 던져진 쪽.
 static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
-	if LassoSnareFx.strike(e, d) or BossHitFx.strike(e, d, fx):
+	if LassoSnareFx.strike(e, d) or RoadFx.strike(e, d, fx) or BossHitFx.strike(e, d, fx):
 		return true
 	var f := Feedback.instance
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
@@ -97,8 +112,16 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid():
 		var land := e.global_position
 		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
-		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
-		return IceSpikes.burst(e.get_parent(), land, d.radius * 0.95, way.normalized()) != null
+		var s := spikes(e, land, d.radius, way.normalized())
+		var struck := PilsalRange.struck(e)
+		if struck.is_empty():  # 필살에는 길이 없다: 살 곳 쪽으로 뻗고, 큰 판에 붙어 자루처럼 보였다 (메인 12-25)
+			LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
+		var ice := RoadFx.burst(LeapTrail.LAND, land, d.radius) if struck.is_empty() \
+			else RoadFx.burst(LeapTrail.FINALE, struck[0], struck[1])  # 필살의 끝: 맞는 자리가 통째로 얼었다가 한 박자 뒤 깨진다. 살 곳 앞까지만
+		var up := IceSpikes.burst(e.get_parent(), s[0], s[1], s[2])
+		if up and ice and ice.get_parent() == up.get_parent():
+			up.get_parent().move_child(up, ice.get_index())  # 기둥은 언 땅 바로 위
+		return up != null
 	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):
 		return false
 	var at := e.attack.target_point if d.kind == EnemyAttackData.Kind.SLAM and not EnemyAttackFx.lands_on_self(d) else e.global_position

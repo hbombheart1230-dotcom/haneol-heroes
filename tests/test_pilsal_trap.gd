@@ -232,3 +232,46 @@ func test_failing_everything_costs_half() -> void:
 	while last.follow_up:
 		last = last.follow_up
 	assert_float(D.leap_frac * D.leaps + last.frame_hp_frac).is_equal_approx(0.5, 0.01)
+
+
+## 착지 송곳: 작은 착지(덫 뒤 도약)도 몸 밖으로 보이되 판정의 1.3배를 안 넘고, 큰 착지는 그대로 (30).
+func test_landing_spikes_show_past_the_body() -> void:
+	assert_float(BossElementFx.spike_radius(98.0)).is_between(98.0 * 1.2, 98.0 * 1.3 + 0.01)
+	assert_float(BossElementFx.spike_radius(150.0)).is_equal_approx(150.0 * 0.95, 0.01)
+
+
+## 기술 덫: 다물리는 순간 쇠가 한 번 번쩍이고 곧 꺼진다 (30).
+func test_snap_glints_once() -> void:
+	assert_float(TrapSnapFx.glint(-0.01)).is_equal(0.0)
+	assert_float(TrapSnapFx.glint(0.0)).is_equal(1.0)
+	assert_float(TrapSnapFx.glint(0.06)).is_between(0.2, 0.6)
+	assert_float(TrapSnapFx.glint(TrapSnapFx.GLINT)).is_equal(0.0)
+
+
+## 문 순간의 얼음 (30): 경첩에서 먼저 자라 꼭대기에서 만나고, 자리는 다물린 턱 위 (꼭대기가 경첩보다 높다). 다물리기 전엔 없다.
+func test_frost_climbs_the_jaw_from_both_hinges() -> void:
+	assert_float(TrapFrost.on_jaw(0.0, 70.0).x).is_equal_approx(-70.0, 0.1)
+	assert_float(TrapFrost.on_jaw(1.0, 70.0).x).is_equal_approx(70.0, 0.1)
+	assert_float(TrapFrost.on_jaw(0.5, 70.0).y).is_less(-30.0)
+	assert_float(TrapFrost.grown(0.0, 0.03)).is_greater(0.0)
+	assert_float(TrapFrost.grown(0.5, 0.03)).is_equal(0.0)
+	for u: float in [0.0, 0.25, 0.5, 1.0]:
+		assert_float(TrapFrost.grown(u, TrapFrost.RUN + TrapFrost.GROW)).is_equal_approx(1.0, 0.001)
+	assert_float(TrapFrost.SHUTTING + TrapFrost.RUN + TrapFrost.GROW).is_less(TrapSnapFx.HOLD * 0.5)  # 다 자란 모습을 볼 틈이 있다
+
+
+## 다리는 정말 물렸을 때만 언다: 빈 덫과 빠져나간 영웅에게는 턱에만 낀다 (독립 검토 12-25).
+func test_legs_freeze_only_when_the_trap_bites() -> void:
+	for bit: bool in [false, true]:
+		var host: Node2D = auto_free(Node2D.new())
+		add_child(host)
+		var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+		e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+		add_child(e)
+		e.set_physics_process(false)
+		var f := TrapSnapFx.lay(host, Vector2.ZERO, 95.0, func() -> bool: return true)
+		e.set_meta(TrapSnapFx.CENTER, weakref(f))
+		e.attack.last_hit = bit
+		assert_bool(TrapSnapFx.hit(e)).is_true()
+		assert_object(f._frost).is_not_null()
+		assert_bool(f._frost.legs).is_equal(bit)

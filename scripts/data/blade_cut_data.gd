@@ -32,6 +32,13 @@ extends Resource
 @export var crack_time: float = 0.35
 ## 금이 안쪽으로 뻗는 길이 (띠 폭의 몫).
 @export var crack_reach: float = 0.6
+## 날의 뒤쪽에서 휘몰아치는 바람결 세 줄기 (눈보라): 진하기 (0 = 없음), 안쪽으로 번지는 길이 (띠 폭의 몫), 눈송이가 떠 있는 초와 수.
+@export var drift: float = 0.0
+@export var drift_reach: float = 0.9
+@export var drift_time: float = 0.45
+@export var flakes: int = 0
+## 그 가운데 반드시 큰 눈송이 수 (나머지는 우연히, 거의 잘다).
+@export var big_flakes: int = 0
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
@@ -53,4 +60,4 @@ extends Resource
 
 
 func life() -> float:
-	return maxf(draw + hold + maxf(dry, crack_time if crack > 0.0 else 0.0), leaf_life + draw if leaves > 0 else 0.0)
+	return maxf(draw + hold + maxf(dry, maxf(crack_time if crack > 0.0 else 0.0, drift_time * 1.2 if drift > 0.0 else 0.0)), leaf_life + draw if leaves > 0 else 0.0)
