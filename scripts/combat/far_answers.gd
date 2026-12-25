@@ -58,6 +58,14 @@ static func ready(e: Enemy, t: EnemyTraitData) -> bool:
 	return not e.has_meta(AT) or _now() - float(e.get_meta(AT)) >= t.answer_time + t.answer_cooldown
 
 
+## 먼 데서 맞고 내달아 온 졸병인가 (다시 답할 수 있을 때까지). 칠 준비가 되어 있는 동안은 줄에서 차례를 기다리지 않는다 (EnemySteer.sense).
+static func rushing(e: Enemy) -> bool:
+	if not e.has_meta(AT) or e.data == null:
+		return false
+	var t := _far_trait(e)
+	return t != null and t.kind != EnemyTraitData.Kind.FAR_DUCK and not ready(e, t)
+
+
 static func active(e: Enemy, t: EnemyTraitData) -> bool:
 	return e.has_meta(AT) and _now() - float(e.get_meta(AT)) < t.answer_time
 

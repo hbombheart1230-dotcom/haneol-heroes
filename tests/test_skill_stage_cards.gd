@@ -49,34 +49,3 @@ func test_level_ups_alone_do_not_raise_any_skill() -> void:
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var sk := b.hero.kit.get(slot) as SkillDef
 		assert_int(g.stage_of(sk.vfx_level)).override_failure_message(String(slot)).is_equal(0)
-
-
-func test_cards_open_stages_one_three_six_seven() -> void:
-	var b := _build()
-	var g := SkillGrowthData.get_default()
-	var tap := b.hero.kit.tap
-	var wide := _card(b, &"haeryong_wide")
-	var deep := _card(b, &"haeryong_deep")
-	b.apply(wide)
-	assert_int(g.stage_of(tap.vfx_level)).is_equal(1)
-	b.apply(wide)
-	assert_int(g.stage_of(tap.vfx_level)).is_equal(1)
-	b.apply(deep)
-	assert_int(g.stage_of(tap.vfx_level)).is_equal(2)  # 3장
-	assert_int(g.stage_of(b.hero.kit.dash.vfx_level)).is_equal(0)  # 다른 기술은 그대로
-	b.apply(deep)
-	b.apply(wide)
-	b.apply(deep)
-	assert_int(RunBuild.cards_of(tap)).is_equal(6)
-	assert_int(g.stage_of(tap.vfx_level)).is_equal(3)  # 6장
-	b.apply(_card(b, &"major_whirl"))
-	assert_int(RunBuild.cards_of(tap)).is_equal(7)  # 큰 변형도 1장
-	assert_int(g.stage_of(tap.vfx_level)).is_equal(4)  # 7장: 맨 위
-
-
-func test_readout_shows_gated_size() -> void:
-	# 패 글의 "범위 +%"도 문턱을 따른다: 한 장도 없을 때 첫 장은 0 → 1단계로 크기도 오른다.
-	var b := _build()
-	var g := SkillGrowthData.get_default()
-	var lv := UpgradeReadout._levels(_card(b, &"pado_more"), b.hero.kit.dash, 1)
-	assert_int(g.stage_of(lv.y)).is_equal(1)

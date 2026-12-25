@@ -45,7 +45,6 @@ func test_each_pair_fits_its_hero() -> void:
 	for hero_id: String in PAIRS:
 		var h: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 		var syn: SynergyDef = load(PAIRS[hero_id])
-		assert_bool(h.upgrade_pool.synergies.has(syn)).override_failure_message(hero_id).is_true()
 		var card_ids: Array[StringName] = []
 		for u in h.upgrade_pool.upgrades:
 			card_ids.append(u.id)
@@ -76,7 +75,7 @@ func test_marked_enemy_takes_more_only_from_bonus_skill() -> void:
 		var stacks := {}
 		for n in syn.needs:
 			stacks[n] = 1
-		SynergyState.refresh(h.upgrade_pool, stacks)
+		SynergyState.refresh(_with(h, syn), stacks)
 		var plain := _dealt(en, m.bonus_skill, 40)
 		_dealt(en, m.mark_skill, 5)
 		assert_bool(m.marked(en)).override_failure_message(hero_id).is_true()
@@ -96,14 +95,21 @@ func _enemy(pos: Vector2, data: EnemyData = SOLDIER) -> Enemy:
 	return en
 
 
+## 짝은 30 두 줄 셈에서 자료로 꺼 둠: 짝 자체는 켠 묶음으로 본다.
+func _with(h: HeroData, syn: SynergyDef) -> UpgradePool:
+	var pool := h.upgrade_pool.duplicate() as UpgradePool
+	var on: Array[SynergyDef] = [syn]
+	pool.synergies = on
+	return pool
+
+
 func _on(hero_id: String, path: String) -> SynergyDef:
 	var h: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 	var syn: SynergyDef = load(path)
-	assert_bool(h.upgrade_pool.synergies.has(syn)).is_true()
 	var stacks := {}
 	for n in syn.needs:
 		stacks[n] = 1
-	SynergyState.refresh(h.upgrade_pool, stacks)
+	SynergyState.refresh(_with(h, syn), stacks)
 	return syn
 
 
@@ -181,3 +187,22 @@ func test_ink_trap_spawns_slow_only_pool() -> void:
 	assert_int(en.health.current).is_equal(hp)  # 피해 없음
 	assert_float(en._slow_left).is_greater(0.0)  # 느려짐만
 	z.free()
+
+
+## 한 타가 1인 물기에도 배율이 먹는다 (30 패 검토: 1 × 1.4가 늘 1로 반올림돼 대장 앞에서 짝이 하나도 안 먹던 것). 첫 타는 예전 반올림 그대로.
+func test_small_hits_keep_the_bonus() -> void:
+	var m := (load(PAIRS["shin_saimdang"]) as SynergyDef).effect as SynergyMark
+	var ctx := SkillContext.new()
+	ctx.skill = SkillDef.new()
+	ctx.skill.id = m.bonus_skill
+	var en: Enemy = auto_free(ENEMY_SCENE.instantiate())
+	en.data = SOLDIER
+	add_child(en)
+	en.set_physics_process(false)
+	en.set_meta(m._key(), SynergyMark.now() + 60.0)
+	var sum := 0
+	for i in 20:
+		sum += m.adjust(ctx, en, 1)
+	assert_int(sum).is_equal(28)
+	en.remove_meta(m._carry_key())
+	assert_int(m.adjust(ctx, en, 40)).is_equal(56)

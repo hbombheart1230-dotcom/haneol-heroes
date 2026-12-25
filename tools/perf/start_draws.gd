@@ -29,6 +29,10 @@ func _run() -> void:
 				await _one(load("res://data/stages/%s.tres" % c) as StageTheme, hero, 11, 0.2)
 			_report(c, skip)
 	print("[start-draws] done")
+	if current_scene:  # 장면을 내리고 정적 시계의 람다를 푼 뒤 끝낸다 (남긴 채 quit하면 종료코드 134, game_autopilot._run과 같게)
+		current_scene.queue_free()
+	await _wait(5)
+	BossSim.reset_globals()
 	quit(0)
 
 

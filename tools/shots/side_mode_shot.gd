@@ -51,6 +51,7 @@ func _ui(dir: String) -> void:
 	await process_frame
 	sel.open(yi, CampaignProgress.new(real, {}), all)
 	await _shot(dir.path_join("side_1_stage_list.png"))
+	StageSelectTabs.choose(true)  # 무한 갈래
 	RunRecords.recording = true
 	SideRecords.submit(SideMode.data(SideMode.ENDLESS), yi.id, {"t": 343.8, "k": 931, "r": 5})
 	sel.queue_redraw()
@@ -59,6 +60,7 @@ func _ui(dir: String) -> void:
 	sel.queue_redraw()
 	await _shot(dir.path_join("side_4_stage_list_two_modes.png"))
 	SideMode.data(SideMode.HUNT).ready = false
+	StageSelectTabs.choose(false)
 	sel.free()
 	var hud := Hud.new()
 	hud.size = Vector2(720, 1280)

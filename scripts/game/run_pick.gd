@@ -73,6 +73,8 @@ static func open_difficulty_id(m: Node) -> StringName:
 	var id := run_stage_id(m) if m.player else &""
 	var owner := DifficultyUnlock.owner_of(m.heroes, id)
 	var progress := CampaignProgress.new(m.stages, GameSettings.hero_cleared)
+	if owner == null and SideMode.active == SideMode.ENDLESS:  # 끝없는 싸움의 전장은 누구의 칸도 아니다: 난이도 단추에 보이는 그대로 (전엔 늘 보통이 됐다, 12-25)
+		return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, hero, progress)
 	return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress, null, id)  # 그 칸 기준
 
 

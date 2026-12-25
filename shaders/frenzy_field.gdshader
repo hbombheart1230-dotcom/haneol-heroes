@@ -17,7 +17,7 @@ uniform float spread = 0.17;
 // 옆윤곽을 부드럽게 하는 폭 (칸 너비의 몫).
 uniform float soft = 0.025;
 
-const int STEPS = 24;
+const int STEPS = 64;  // 한 걸음이 가는 깃대(~8px)보다 짧아야 한다: 24걸음(~10px)은 기운 깃대를 띄엄띄엄 놓쳐 빗살 층계가 보였다 (와키 12-25)
 
 float body(vec2 p, sampler2D t) {
 	vec2 q = o + p.x * mx + p.y * my;
@@ -30,7 +30,10 @@ float body(vec2 p, sampler2D t) {
 // 옆으로, 그리고 짚는 길을 따라 한 걸음만큼(v = 반 걸음) 번진 몸: 걸음 사이에 든 가는 칼날을 건너뛰면 옆이 빗살로 보인다.
 float near(vec2 p, vec2 v, sampler2D t) {
 	vec2 d = vec2(soft, 0.0);
-	return (body(p, t) + body(p + d + v * 0.5, t) + body(p - d - v * 0.5, t) + body(p + d * 0.5 - v, t) + body(p - d * 0.5 + v, t)) * 0.2;
+	d *= 0.8;
+	v *= 0.5;  // 세 줄(가운데·왼·오른)마다 반 걸음 간격 둘 중 큰 것: 가로로 누운 총도 어느 줄에서나 걸린다 (시마즈 12-25)
+	return max(body(p + v, t), body(p - v, t)) * 0.36
+			+ (max(body(p + d + v, t), body(p + d - v, t)) + max(body(p - d + v, t), body(p - d - v, t))) * 0.32;
 }
 
 // s에서 길의 반 걸음.
@@ -59,6 +62,9 @@ void fragment() {
 			} else {
 				before = s;
 			}
+		}
+		if (side > 0.95) {
+			break;  // 몸에 다 닿았다: 더 짚어도 달라지지 않는다
 		}
 	}
 	if (hit > 0.0 && hit <= 1.0) {  // 층계가 지지 않게 윤곽을 좁혀 찾는다

@@ -40,6 +40,11 @@ func _key() -> StringName:
 	return StringName("syn_" + String(mark_tag))
 
 
+## 배율을 곱하고 남은 소수 (적마다 다음 타로 넘김): 대장을 무는 풀벌레 한 입은 1이라 ×1.4가 늘 1로 반올림돼 짝이 하나도 안 먹었다 (30 패 검토).
+func _carry_key() -> StringName:
+	return StringName(String(_key()) + "_carry")
+
+
 func marked(en: Enemy) -> bool:
 	return is_instance_valid(en) and float(en.get_meta(_key(), -1.0)) > now()
 
@@ -66,7 +71,9 @@ func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 	elif id == bonus_skill and marked(en):
 		_tell(ctx, en)
 		_splash(ctx, en)
-		return roundi(dmg * bonus_mult)
+		var exact := dmg * bonus_mult + float(en.get_meta(_carry_key(), 0.5))  # 0.5부터: 첫 타는 반올림 그대로
+		en.set_meta(_carry_key(), exact - floorf(exact))
+		return floori(exact)
 	return dmg
 
 

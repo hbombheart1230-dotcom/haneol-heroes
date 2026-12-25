@@ -41,6 +41,15 @@ const PATH := "res://data/feel/skill_growth.tres"
 	"star_burst_radius", "min_radius", "max_radius", "width", "length", "line_width", "splash_radius", "fall_size",
 	"critter_size", "min_scale", "max_scale", "steer_radius", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
 
+## 두 줄 셈 (SkillRows): 난이도(보통·어려움·지옥)마다 한 줄의 장 수. 셋이나 넷.
+@export var row_full_by_mode: PackedInt32Array = PackedInt32Array([3, 3, 3])
+## 모으던 기술이 조금 더 잘 뜨게 (31, 메인 12-25): 그 기술의 찬 점이 row_pull_from 이상이면 그 기술 패의 뽑기 가중치 × 난이도별 이 값.
+## 1이면 끔. 새 기술·속도·생존 패의 가중치는 그대로라 계속 뜨고, 한 기술의 패는 넓게·많이 둘뿐이라 세 장이 한 기술로 차지 않는다.
+@export var row_pull_by_mode: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
+@export var row_pull_from: int = 2
+## 켜면 아직 안 끝난 기술 가운데 가장 많이 모은 하나에만 (같으면 먼저 모으기 시작한 쪽). 끝나면 다음 기술로 넘어간다.
+@export var row_pull_top: bool = false
+
 @export_group("곁 모드 범위 끝 (사용자 12-23)")
 ## 곁 모드(끝없는 싸움·적장 사냥, CardFree.on)에서만: 모든 패를 끝까지 익혀도 맞는 범위의 끝은 보이는 화면까지.
 ## 둥근 것·부채 = 영웅에서 닿는 끝(반지름 × 그 기술의 닿는 배율)이 이 값까지. 0이면 끔.
@@ -80,12 +89,30 @@ static func get_default() -> SkillGrowthData:
 
 ## vfx_level → 단계 번호 (0 ~ stage_from.size() - 1).
 func stage_of(level: int) -> int:
+	if SkillRows.packed(level):
+		return mini(SkillRows.flair_of(level), stage_from.size() - 1)
 	var s := 0
 	var last := mini(stage_from.size() - 1 - (0 if top_open else maxi(gated_stages, 0)), mode_cap())
 	for i in mini(stage_from.size(), last + 1):
 		if level >= stage_from[i]:
 			s = i
 	return s
+
+
+## 두 줄 셈에서 한 줄의 장 수 (이번 난이도, 곁 모드·난이도 없음은 끝 값).
+func row_full() -> int:
+	if row_full_by_mode.is_empty():
+		return 3
+	var i := row_full_by_mode.size() - 1
+	return row_full_by_mode[i if mode < 0 or CardFree.on else mini(mode, i)]
+
+
+## 모으던 기술의 뽑기 배율 (이번 난이도, 난이도 없음·곁 모드는 끝 값).
+func row_pull() -> float:
+	if row_pull_by_mode.is_empty():
+		return 1.0
+	var i := row_pull_by_mode.size() - 1
+	return row_pull_by_mode[i if mode < 0 or CardFree.on else mini(mode, i)]
 
 
 ## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
@@ -106,25 +133,25 @@ func card_blocked(cards: int, steps: int) -> bool:
 
 
 func size_at(level: int) -> float:
-	return _f(size, level, 1.0)
+	return size[mini(_wide(level), size.size() - 1)]
 
 
 ## 판정 크기 배율: 기술이 growth_size를 가지면 그 단계 값, 아니면 공통 size.
 func judge_size(d: SkillDef) -> float:
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(stage_of(d.vfx_level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(_wide(d.vfx_level), d.growth_size.size() - 1)]
 	return size_at(d.vfx_level)
 
 
 ## 그 기술의 그 경지(level)에서의 크기 배율: growth_size가 있으면 그 단계 값 (judge_size와 같은 셈), 없으면 공통 size_at. 읽는 글·조준 길 폭용.
 func size_for(d: SkillDef, level: int) -> float:
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(stage_of(level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(_wide(level), d.growth_size.size() - 1)]
 	return size_at(level)
 
 
 func count_at(level: int) -> float:
-	return _f(count, level, 1.0)
+	return _f(count, level, 1.0) if not SkillRows.packed(level) else count[mini(SkillRows.many_of(level), count.size() - 1)]
 
 
 func glow_at(level: int) -> float:
@@ -146,6 +173,11 @@ func layers_at(level: int) -> int:
 
 func ring_at(level: int) -> bool:
 	return stage_of(level) >= ring_stage
+
+
+## 크기를 정하는 칸: 두 줄 셈이면 넓게 장 수, 아니면 단계.
+func _wide(level: int) -> int:
+	return SkillRows.wide_of(level) if SkillRows.packed(level) else stage_of(level)
 
 
 func _f(arr: PackedFloat32Array, level: int, fallback: float) -> float:
@@ -216,6 +248,8 @@ func _free_capped(c: SkillDef, src: SkillDef) -> SkillDef:
 
 ## 맨 위 단계(4단계)이고 '하나 더' 칸이 있나.
 func is_top(d: SkillDef) -> bool:
+	if SkillRows.packed(d.vfx_level) and row_full() >= stage_from.size() - 1:
+		return false  # 넷 + 넷이면 넷째 장이 그 몫 (마지막 한 번 더 없음)
 	return not d.top_plus_props.is_empty() and stage_of(d.vfx_level) >= stage_from.size() - 1
 
 

@@ -20,6 +20,7 @@ const CHECKED := [
 	["scripts/combat/formation_rout.gd", "as Enemy", 5],
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
+	["scripts/heroes/shin_saimdang/petal_hop.gd", "(live[i] as Enemy)", 1],  # throw: 같은 함수에서 is_instance_valid로 방금 모은 목록
 ]
 
 

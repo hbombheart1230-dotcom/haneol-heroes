@@ -279,6 +279,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		return
 	if PilsalFallBody.drive(e, rig):  # 오이당: 침을 삼키고 뒤로 넘어짐 (27)
 		return
+	if BossHeldPose.drive(e, rig, face):  # 치켜들고 버팀 (구루시마 31)
+		return
 	var l: Live3DHeroData = rig.data
 	var slump := BreakSlump.time(e, l.clip(BreakSlump.KEY))  # 무력화: 주저앉음·버팀·일어남 (12-15 연구 안 A)
 	if slump >= 0.0:

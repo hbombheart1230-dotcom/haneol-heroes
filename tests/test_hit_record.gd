@@ -114,6 +114,7 @@ func test_real_run_writes_lines_and_no_hit_cue() -> void:
 	assert_str(log.path).is_not_empty()
 	var text := FileAccess.get_file_as_string(log.path)
 	assert_str(text).contains("result=짐")
+	assert_str(text).contains(" rec=%d toggles=" % HitRecord.VERSION)
 	assert_str(text).contains(HitRecord.header())
 	main.queue_free()
 	await get_tree().process_frame
@@ -152,3 +153,29 @@ func test_settings_button_toggles_only_in_test_build() -> void:
 	assert_bool(s.tests.is_open()).is_false()
 	assert_bool(s.is_open()).is_true()
 	s.close()
+
+
+## 예고 소리 칸 (31): 제 소리 1, 공통 예고음 2, 소리가 정말 없으면 0. 머리줄에 기록 판 번호가 남아 옛 기록(0 = 모름)과 갈린다.
+func test_sfx_column_counts_the_common_tell_sound() -> void:
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = preload("res://data/enemies/my_gun_leader.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	var a := e.attack
+	a.tell_level = 0
+	var d := a.data
+	assert_str(String(d.windup_sfx)).is_empty()  # 조총 조장은 제 예고음이 없다
+	assert_int(HitRecord.sfx_code(a)).is_equal(2)
+	a.data = d.duplicate()
+	a.data.windup_sfx = &"e_gun_windup"
+	assert_int(HitRecord.sfx_code(a)).is_equal(1)
+	a.data = d.duplicate()
+	var ai := Enemy.ai_data()
+	var keep := ai.attack_sfx
+	ai.attack_sfx = {}  # 공통 예고음도 없으면
+	var none := HitRecord.sfx_code(a)
+	ai.attack_sfx = keep
+	assert_int(none).is_equal(0)
+	a.data = d
+	var row := {"sfx": 2}
+	assert_str(HitRecord.line(row).split(",")[HitRecord.COLUMNS.find("sfx")]).is_equal("2")

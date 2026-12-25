@@ -7,8 +7,21 @@ extends SkillDef
 @export var hit_count: int = 3
 @export var damage_per_hit: int = 10
 @export var hit_interval: float = 0.07
+## 이 타수까지는 hit_interval, 그 위 (한 번 더 패)는 more_gap초씩 벌려 번갈아 반대로 긋는다: 하나씩 세어지게 (30).
+@export var base_hits: int = 3
+@export var more_gap: float = 0.0
+## 덧타를 이만큼(도) 번갈아 비켜 긋는다 (길의 more_pivot 자리를 축으로, 맞는 줄도 같이 비킨다).
+@export var more_tilt: float = 0.0
+@export var more_pivot: float = 0.35
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
+## 넓은 물길 (31): 판정 폭이 spread_from.x → .y로 자라는 동안 띠들이 벌어져 바깥 띠의 끝이 맞는 끝(폭의 절반 + 이만큼)에 닿는다. 0 = 끔. x까지는 예전 그대로.
+@export var spread_edge_px: float = 0.0
+## 다 벌어졌을 때 띠 굵기 배율: 띠 사이가 비지 않고 한 물결로 이어지게.
+@export var spread_thick: float = 1.0
+@export var spread_from: Vector2 = Vector2(36.0, 50.0)
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
 @export var brush_w_k: float = 1.0
 ## 물길 두께 패(굵은 물길)로 판정 폭이 이 값을 넘으면, 넘은 만큼 물살의 몸 (푸른 먹빛 물 자국)을 맞는 폭 가득 칠한다 (12-24: 가는 띠라 +50%가 안 보였다). 0 = 끔.
@@ -54,6 +67,9 @@ extends SkillDef
 @export var pillar_sfx: StringName = &""
 
 
+const HOLD_PUSH := &"hold_push"
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var dir := ctx.player.get_dash_direction()
 	if dir.length_squared() < 0.0001:
@@ -65,7 +81,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, brush_end(a, b), (width + 2.0 * strip_edge_px) * brush_w_k,
 			vfx_impact.bright_for(vfx_level), 0.0, brush_ink)
 	else:
-		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
+		ctx.strip(a, b, width + 2.0 * lerpf(strip_edge_px, maxf(spread_edge_px, strip_edge_px), spread()))  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	if ctx.fx and body_from > 0.0 and width > body_from + 0.5:
@@ -74,10 +90,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	run.swing = YiSwingStroke.on()  # 12-21: brush_swing 없으면 정리판 띠 자리·폭 그대로 사임당 시간 층만 (band → YiSwingStroke.strip)
 	if run.swing:  # 사임당식 (12-18): 연타 띠마다 그 타 0.12초 전부터 칠해져 맞는 순간 가득
 		for n in hit_count:
-			run.band(n, hit_interval * n)
+			run.band(n, hit_at(n))
 	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
-			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_interval * (hit_count - 1)))
+			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_at(hit_count - 1)))
+	ctx.set_meta(HOLD_PUSH, true)  # 물살: 이 물길의 마지막 벰(메아리가 있으면 메아리)에만 민다 — 먼저 밀려나면 남은 벰을 다 헛친다
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
 		vfx_impact.strip if vfx_impact else null, hit_band_k)
@@ -95,12 +112,16 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	var dmg := maxi(roundi(damage_per_hit * hit_count * echo_ratio), 1)
 	var w := width
 	var tex: Texture2D = vfx_impact.strip if vfx_impact else null
-	TickDelay.after(ctx.player, echo_delay, func() -> void:
+	var big := grand and leave_path_time > 0.0  # 완성
+	if big:
+		YiGrandFinish.wave_back(self, ctx, a, b, echo_at())
+	TickDelay.after(ctx.player, echo_at(), func() -> void:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
 			return
-		if tex:
+		if tex and not big:
 			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
 		var first := true
+		ctx.remove_meta(HOLD_PUSH)
 		for en in ctx.enemies_near_segment(a, b, w * 0.5):
 			if ctx.hit(en, dmg, first):
 				first = false)
@@ -143,6 +164,52 @@ func brush_end(a: Vector2, b: Vector2) -> Vector2:
 	return a + d * clampf(t, 0.0, 1.0)
 
 
+## n째 타의 시각 (첫 타 0).
+func hit_at(n: int) -> float:
+	if more_gap <= 0.0 or n < base_hits:
+		return hit_interval * n
+	return hit_interval * (base_hits - 1) + more_gap * (n - base_hits + 1)
+
+
+## 되짚는 벰의 시각.
+func echo_at() -> float:
+	return maxf(echo_delay, hit_at(hit_count - 1) + 0.3)
+
+
+## n째 타가 긋는 줄 [시작, 끝]: 덧타는 번갈아 more_tilt도 비켜서.
+func seg(n: int, a: Vector2, b: Vector2) -> PackedVector2Array:
+	if more_tilt <= 0.0 or n < base_hits:
+		return PackedVector2Array([a, b])
+	var mid := a.lerp(b, more_pivot)
+	var r := deg_to_rad(more_tilt) * (1.0 if (n - base_hits) % 2 == 0 else -1.0)
+	return PackedVector2Array([mid + (a - mid).rotated(r), mid + (b - mid).rotated(r)])
+
+
+## 넓은 물길이 얼마나 벌어졌나 (0 = 패 0장, 1 = 바깥 띠가 맞는 끝에).
+func spread() -> float:
+	return clampf(inverse_lerp(spread_from.x, spread_from.y, width), 0.0, 1.0) if spread_edge_px > 0.0 else 0.0
+
+
+## n째 띠의 굵기와 가운데에서 비킨 px (부호 = 옆).
+func band_w(n: int) -> float:
+	var w := width * hit_band_k * (1.0 + hit_band_grow * n)
+	return maxf(w, minf(w * lerpf(1.0, spread_thick, spread()), (width * 0.5 + spread_edge_px) * 1.5)) if spread() > 0.0 else w
+
+
+func band_off(n: int) -> float:
+	var step := ceilf(n * 0.5)
+	var was := band_gap() * step
+	var out := was
+	if n > 0 and spread() > 0.0:
+		out = maxf(lerpf(was, width * 0.5 + spread_edge_px - band_w(n) * 0.5, spread()), 0.0)  # 다 벌어지면 덧타도 맞는 끝을 넘지 않는다
+	return out * (1.0 if n % 2 == 0 else -1.0)
+
+
+## 연타 띠 사이: 물길이 굵어진 만큼 벌어져 맞는 폭을 채운다 (굵은 물길, 12-25: 한 장이 눈에 안 보였다).
+func band_gap() -> float:
+	return hit_band_gap * pow(maxf(width / maxf(body_from - 5.0, 1.0), 1.0), 2.0) if body_from > 5.0 else hit_band_gap
+
+
 class PadoRun extends SkillRun:
 	var skill: PadoSkill
 	var ctx: SkillContext
@@ -164,15 +231,18 @@ class PadoRun extends SkillRun:
 	func strike() -> void:
 		var last := left <= 1  # 마지막 연타는 크게 한 번 멈춤
 		var struck := false
+		if last and skill.echo_ratio <= 0.0:
+			ctx.remove_meta(PadoSkill.HOLD_PUSH)
 		var dmg := skill.damage_per_hit + (skill.last_bonus_damage if last else 0)  # 넓은 파도: 마지막 타가 더 세다
-		for en in ctx.enemies_near_segment(a, b, skill.width * 0.5):
+		var line := skill.seg(skill.hit_count - left, a, b)
+		for en in ctx.enemies_near_segment(line[0], line[1], skill.width * 0.5):
 			if ctx.hit(en, dmg):
 				struck = true
 			hits += 1  # 타격마다 경로 위 대상 수 (리팩터링 전과 동일한 집계)
 		if last and struck:
 			SkillMultiHit.finale(ctx)
 		left -= 1
-		timer += skill.hit_interval
+		timer += skill.hit_at(skill.hit_count - left) - skill.hit_at(skill.hit_count - left - 1)
 		if ctx.fx and left >= 0 and not swing:  # 한 타 = 물결 띠 한 줄 (가운데를 기준으로 번갈아 옆으로)
 			band(skill.hit_count - left - 1, 0.0)
 		if left <= 0:
@@ -182,16 +252,18 @@ class PadoRun extends SkillRun:
 
 	## n째 타의 물결 띠 (가운데를 기준으로 번갈아 옆으로), hit_in초 뒤 판정.
 	func band(n: int, hit_in: float) -> void:
-		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
+		var side := (b - a).orthogonal().normalized() * skill.band_off(n)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
+		var w := skill.band_w(n)
 		if tex and YiSwingStroke.on() and skill.brush_swing:  # 가는 칼 띠 (12-20 메인, brush_swing 있을 때만): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
 			var f := YiFinisherFrame.get_default()
 			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')
 			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, skill.brush_end(a, b) + o, w * skill.brush_w_k,
 				1.0, hit_in, skill.brush_ink)
 		elif tex:
-			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
+			var back := skill.more_gap > 0.0 and n >= skill.base_hits and (n - skill.base_hits) % 2 == 0  # 덧타는 되돌아오는 쪽부터 번갈아
+			var line := skill.seg(n, a, b)
+			YiSwingStroke.strip(ctx, tex, line[1 if back else 0] + side, line[0 if back else 1] + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 

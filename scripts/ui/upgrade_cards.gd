@@ -7,6 +7,9 @@ extends Control
 
 signal card_picked(index: int)
 
+const DOT_R := 9.0
+const MAJOR_W := 1.42  ## 큰 변형은 두 장을 나란히, 더 크게
+
 ## 카드 크기와 사이, 열린 뒤 누름을 받기까지(실제 초).
 @export var card_size: Vector2 = Vector2(212, 452)
 @export var gap: float = 16.0
@@ -16,11 +19,11 @@ signal card_picked(index: int)
 ## 종류 띠 높이, 글자 크기 (화면 px, 720 폭 기준).
 @export var band_height: float = 50.0
 @export var band_px: int = 30
-@export var skill_px: int = 24
-@export var name_px: int = 34
+@export var skill_px: int = 28
+@export var name_px: int = 46
 @export var value_label_px: int = 22
 @export var value_px: int = 32
-@export var desc_px: int = 24
+@export var desc_px: int = 28
 @export var level_px: int = 22
 ## 줄 사이 (화면 px): 아이콘 아래, 같은 묶음 줄 사이, 값 하나 끝, 이름과 값 묶음 사이, 좌우 여백, 아래 여백, 단계 글 위.
 ## 글씨는 줄이지 않는다 — 값 줄이 많으면 패가 길어진다 (모든 패가 같은 높이, max_height_ratio × 화면 높이까지).
@@ -85,7 +88,7 @@ func _vp() -> Vector2:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(choices.size(), 1)
-	var w := minf(card_size.x, (vp.x - 48.0 - gap * (n - 1)) / n)
+	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - 48.0 - gap * (n - 1)) / n)
 	var total := w * n + gap * (n - 1)
 	var x0 := (vp.x - total) * 0.5
 	var h := card_height(w, vp)
@@ -95,7 +98,7 @@ func card_rect(i: int) -> Rect2:
 ## 패 높이: 기본 card_size.y, 글이 더 필요한 패가 있으면 셋 다 그만큼 (한 번 재고 기억).
 func card_height(w: float, vp: Vector2) -> float:
 	if _height <= 0.0:
-		_height = card_size.y
+		_height = 0.0
 		for u in choices:
 			_height = maxf(_height, ceilf(UpgradeCardLayout.needed_height(self, u, w)))
 		_height = minf(_height, vp.y * max_height_ratio)
@@ -210,9 +213,11 @@ func _draw() -> void:
 	for i in choices.size():
 		var fr := _card_box(i, k)
 		var t := tier_of(choices[i])
-		var edge := BranchShow.edge(_pool(), choices[i], major, CardTierData.get_default().color_of(t))  # 갈래·형 테두리
-		CardTier.draw_glow(self, fr, t, k, edge if t != CardTier.Tier.PAIR else Color(0, 0, 0, 0))  # 등급 빛 (보통은 없음), 짝은 짝 빛 그대로
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(edge, k))
+		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR] or SkillRows.completes(build, choices[i], steps_of(choices[i]))  # 금빛 테 = 다 모으는 여섯째 장
+		if gold:
+			CardTier.draw_glow(self, fr, t, k, UiStyle.GOLD)
+			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD, k))
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD if gold else UiStyle.PAPER.darkened(0.35), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
@@ -261,43 +266,87 @@ func _draw_card(i: int, k: float) -> void:
 	var u := choices[i]
 	var r := card_rect(i)
 	r.position.y += (1.0 - k) * 60.0 * (1.0 + i * 0.3)
-	var band := band_of(u)
-	var br := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, band_height))
-	UpgradeCardFrame.draw_band(self, br, CardTierData.get_default().band_grey, 0.95 * k)  # 종류 띠: 옅은 회색, 글만 종류 색
-	var word_col: Color = UiStyle.GOLD if major else (band[1] as Color).lightened(0.35)
-	var bw := br.size.x - (BranchShowData.get_default().stamp_r * 2.0 + 10.0 if Loc.english and major and u.form_of != &"" else 0.0)  # 영어: '형' 도장 왼쪽까지만
-	var bpx := fit_px(band[0], bw, band_px)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(br.position.x, br.position.y + band_height * 0.5 + bpx * 0.36),
-		band[0], bpx, Color(word_col, k), bw, Color(UiStyle.INK, 0.85 * k), 6)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
-	var c := ir.get_center()
-	var s := ir.size.x
-	if u.icon:
-		draw_texture_rect(u.icon, ir, false, Color(1, 1, 1, k))
+	var pic := icon_of(u)
+	if pic:
+		draw_texture_rect(pic, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
-		var name_part := Loc.t(u.title).split(" · ")[-1]
-		draw_circle(c, s * 0.42, Color(Ink.PAPER, k))
-		draw_arc(c, s * 0.42, 0.0, TAU, 40, Color(u.color, k), 5.0)
-		UiStyle.text(self, UiStyle.TITLE_FONT, c + Vector2(-s * 0.5, s * 0.17), name_part.left(1), int(s * 0.45),
-			Color(u.color.darkened(0.3), k), s, Color(0, 0, 0, 0.0), 0)
-	var pair := pair_of(u)
-	if pair:  # 고르면 짝이 맞는 패: 등급(짝) 테두리 + 패 바로 아래 "짝: …" (패 폭 안, 화면 안)
-		var line := Loc.t("짝: ") + Loc.t(pair.title)
-		var px := fit_px(line, r.size.x, desc_px)
-		var y := minf(r.end.y + 10.0 + px, _vp().y - 8.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px, Color(UiStyle.GOLD, k), r.size.x,
-			Color(0, 0, 0, 0.9 * k), 5)
-	CardTier.draw_name_band(self, r, tier_of(u), level_text(u), bottom_pad, k)  # 아래 이름 띠 (단계 글도 함께)
-	if major and build and build.hero:  # 형 패 (12-14 나): '형' 도장 + 패 아래 큰 "고르면 … 닫힘"
-		BranchShow.draw_form_stamp(self, r, band_height, u, major, k)
-		BranchShow.draw_close_line(self, r, _vp().y, u, build.hero.major_pool, k)
+		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))
+		UiStyle.text(self, UiStyle.TITLE_FONT, ir.get_center() + Vector2(-ir.size.x * 0.5, ir.size.x * 0.17), Loc.t(u.title).split(" · ")[-1].left(1),
+			int(ir.size.x * 0.45), Color(u.color.darkened(0.3), k), ir.size.x, Color(0, 0, 0, 0.0), 0)
 	for it in UpgradeCardLayout.rows(self, u, r):
-		if it["role"] == UpgradeCardLayout.Role.LEVEL:
-			continue  # 단계 글은 이름 띠 안에
-		var col: Color = it["color"]
-		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
-		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(col, k), it["width"],
-			Color(0, 0, 0, (0.9 if big else 0.8) * k), 6 if big else 5)
+		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], Color(0, 0, 0, 0.9 * k), 6)
+	if u.max_stacks > 1:
+		_draw_dots(r, u, k)
+	var pair := pair_of(u)
+	if pair:
+		_draw_pair(r, pair, k)
+
+
+## 기술 패는 기술 단추와 같은 그림, 나머지는 제 그림.
+func icon_of(u: UpgradeDef) -> Texture2D:
+	var sk := SkillRows.skill_of(build, u)
+	return sk.icon if sk and sk.icon else u.icon
+
+
+## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
+func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
+	var y := r.end.y - bottom_pad - DOT_R
+	var sk := SkillRows.skill_of(build, u)
+	if sk == null:
+		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
+		return
+	var dot := minf(DOT_R, dot_fit(r.size.x, SkillRows.full()))  # 넷 + 넷도 패 폭 안에
+	var half := dot * 3.0 * SkillRows.full() * 0.5 + dot * 0.9
+	for row: StringName in [&"wide", &"many"]:
+		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.full(), k, dot)
+
+
+## 두 줄 n + n개가 패 폭 w 안에 들어가는 점 반지름 (양옆 14px 비움).
+static func dot_fit(w: float, n: int) -> float:
+	return (w - 28.0) / (6.0 * n + 1.8)
+
+
+func _dots(mid: Vector2, have: int, add: int, n: int, k: float, dot: float = DOT_R) -> void:
+	for j in n:
+		var at := mid + Vector2((j - (n - 1) * 0.5) * dot * 3.0, 0.0)
+		if j < have:
+			InkPaint.wash(self, at, dot * 1.2, Color(UiStyle.PAPER, k))
+		elif j < have + add:
+			InkPaint.wash(self, at, dot * 1.35, Color(UiStyle.GOLD, k * (0.65 + 0.35 * sin(_age * 5.0))))
+		else:
+			InkPaint.ring(self, at, dot, Color(UiStyle.PAPER, 0.5 * k))
+
+
+## 고르면 짝이 맞는 순간에만: 이어진 두 기술의 그림과 한 줄 (패 바로 아래).
+func _draw_pair(r: Rect2, pair: SynergyDef, k: float) -> void:
+	var s := minf(r.size.x * 0.42, 92.0)
+	var y := r.end.y + 16.0
+	var mid := r.get_center().x
+	var icons := pair_icons(pair)
+	draw_line(Vector2(mid - s * 0.5, y + s * 0.5), Vector2(mid + s * 0.5, y + s * 0.5), Color(UiStyle.GOLD, k), 8.0)
+	for j in icons.size():
+		var box := Rect2(mid + (j - 1) * (s + 10.0) + 5.0, y, s, s)
+		draw_rect(box.grow(4.0), Color(UiStyle.GOLD, k))
+		draw_texture_rect(icons[j], box, false, Color(1, 1, 1, k))
+	var fit := wrap_fit(UiStyle.BODY_FONT, pair.line if pair.line != "" else pair.title, desc_px, r.size.x + 8.0, 2)
+	var base := y + s + 14.0
+	for line: String in fit[0]:
+		base += float(fit[1])
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x - 4.0, base), line, fit[1], Color(UiStyle.GOLD, k), r.size.x + 8.0, Color(0, 0, 0, 0.9 * k), 6)
+		base += 5.0
+
+
+## 짝을 이루는 두 기술의 그림 (짝의 두 패가 건드리는 기술).
+func pair_icons(pair: SynergyDef) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for id in pair.needs:
+		for u in _pool().upgrades:
+			if u.id != id:
+				continue
+			var sk := build.target_of(u.mods[0].target) as SkillDef if not u.mods.is_empty() else null
+			out.append(sk.icon if sk and sk.icon else u.icon)
+	return out
 
 
 ## 한 줄이 width 안에 들어가는 글자 크기 (px_max에서 줄여 간다, 최소 14).

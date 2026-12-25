@@ -151,6 +151,31 @@ func test_critter_biting_a_minion_on_the_boss_is_swatted() -> void:
 	assert_bool(c.is_queued_for_deletion()).is_true()
 
 
+## 화접도에서 갈라진 나비는 털리되 무력화 게이지 몫이 없다 (30: 한 번 부름에 게이지가 세 배로 깎이던 것).
+## 많이 패의 작은 나비와 이미 흩어진 벌레도 몫이 없다 (31).
+func test_spilled_butterfly_is_swatted_without_gauge() -> void:
+	for kind: String in ["", "spilled", "little", "scattered"]:
+		var now := [10.0]
+		EnemyAttack.clock = func() -> float: return now[0]
+		var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+		b.set_physics_process(false)
+		b.phase_invuln = 0.0
+		var c := SummonCritter.new()
+		if kind != "":
+			c.set(kind, true)
+		c.add_to_group(CritterSkill.GROUP)
+		sp.add_child(c)
+		c.set_physics_process(false)
+		c.set_process(false)
+		c.global_position = b.global_position
+		BossShake.tick(b)
+		now[0] += 0.3
+		BossShake.tick(b)
+		assert_bool(c.is_queued_for_deletion()).is_true()
+		assert_int(int(b.get_meta(BossShake.COUNT, 0))).override_failure_message(kind).is_equal(1 if kind == "" else 0)
+		b.free()
+
+
 ## 사용자 12-22 "정음진 대장한테 둘러져서": 가운데 고리를 떨치면 겹·띠 줄(그림만)도 같이 부서진다.
 func test_shake_takes_the_echo_rows_too() -> void:
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)

@@ -81,7 +81,7 @@ func test_elite_major_comes_on_top_of_the_cards() -> void:
 	main.progress.pending = 1
 	main._on_breather(false)
 	assert_bool(main.is_choosing()).is_true()
-	assert_bool(main.seal_choice.major).is_true()  # 큰 변형 먼저
+	assert_bool(main.seal_choice.major).is_false()  # 두 줄 셈 (30): 정예 몫도 보통 패
 	main.seal_choice.pick(0)
 	assert_bool(main.is_choosing()).is_true()  # 이어서 적립 카드 (큰 변형이 카드 몫을 빼앗지 않는다)
 	assert_bool(main.seal_choice.major).is_false()
@@ -89,7 +89,7 @@ func test_elite_major_comes_on_top_of_the_cards() -> void:
 	assert_bool(main.is_choosing()).is_false()
 
 
-func test_full_major_pool_does_not_add_an_extra_card() -> void:
+func test_elite_share_becomes_one_more_card() -> void:
 	var main := _main()
 	await get_tree().process_frame
 	for u in main.build.hero.major_pool.upgrades:  # 큰 변형을 다 골랐다
@@ -99,5 +99,5 @@ func test_full_major_pool_does_not_add_an_extra_card() -> void:
 	main._on_breather(false)
 	assert_bool(main.is_choosing()).is_true()
 	assert_bool(main.seal_choice.major).is_false()
-	assert_int(_pick_all(main).size()).is_equal(1)  # 적립 한 장만 (큰 변형 몫으로 한 장이 더 나오지 않는다)
+	assert_int(_pick_all(main).size()).is_equal(2)  # 적립 한 장 + 정예 몫 한 장 (30: 몫이 사라지지 않는다)
 	assert_int(main.major_pending).is_equal(0)

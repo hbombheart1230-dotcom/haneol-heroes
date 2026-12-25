@@ -13,6 +13,7 @@ const TAG_INK := Color(0.82, 0.66, 0.3)
 
 ## 누를 자리: 패 글 칸 아래쪽 (오른쪽 도장 칸 앞까지), 손가락 높이 48.
 static func rect(r: Rect2) -> Rect2:
+	r = StageCardDrawer.core(r)
 	var x := r.position.x + r.size.y + 8.0
 	return Rect2(x, r.position.y + 156.0, r.end.x - 150.0 - x, 48.0)
 

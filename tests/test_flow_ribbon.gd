@@ -28,7 +28,7 @@ func test_draws_then_holds_then_burns() -> void:
 	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw * 0.5).x).is_greater(0.95)  # 처음에 확, 끝에서 눌러앉음
 	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw * 0.8).y).is_equal(0.0)
 	assert_float(FlowRibbonFx.at_time(SODA, SODA.life()).y).is_equal_approx(1.0, 0.001)
-	assert_float(SODA.life()).is_between(0.9, 1.3)  # 맞은 뒤가 1초 가까이 남는다
+	assert_float(SODA.life()).is_between(0.5, 0.7)  # 광폭의 거듭 쓸기에서 앞 자국이 다음 칼 전에 사라진다 (12-25 "저 큰 폭풍 뭐야?")
 
 
 func test_no_picture_file() -> void:
@@ -44,14 +44,18 @@ func test_soda_sweep_uses_it() -> void:
 	assert_object((load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet).element.cone_flow).is_same(SODA)
 
 
-## 결은 끝까지 앞으로만 흐르고, 획이 삭은 뒤에도 쓸린 결이 남는다. 대장의 베기는 판정 부채를 깊이 채운다.
+## 결은 끝까지 앞으로만 흐른다. 소다의 쓸기는 바닥에 잿빛 결을 안 남기고(12-25) 다른 대장은 남긴다. 대장의 베기는 판정 부채를 깊이 채운다.
 func test_flow_trace_and_depth() -> void:
 	var last := -1.0
 	for i in 60:
 		var k := FlowRibbonFx.at_time(SODA, i * 0.02)
 		assert_float(k.w).is_greater(last)
 		last = k.w
-	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + SODA.dry).z).is_less(0.8)
+	assert_float(SODA.trace_a).is_equal(0.0)
+	assert_float((load("res://data/vfx/flow/soda_pilsal_sweep.tres") as PilsalSweepData).ribbon.trace_a).is_equal(0.0)
+	assert_float(SODA.palette.ash_light.s).is_greater(0.6)  # 삭는 색도 불빛: 흰 줄·잿빛 줄로 남지 않는다
+	var axe := load("res://data/vfx/flow/galdahap_axe.tres") as FlowRibbonData
+	assert_float(FlowRibbonFx.at_time(axe, axe.draw + axe.dry).z).is_less(0.8)
 	for f: String in ["soda_sweep", "galdahap_axe"]:
 		var d := load("res://data/vfx/flow/%s.tres" % f) as FlowRibbonData
 		assert_float(d.thick).is_greater_equal(0.5)

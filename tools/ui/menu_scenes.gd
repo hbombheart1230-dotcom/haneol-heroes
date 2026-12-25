@@ -9,6 +9,7 @@ const Play := preload("res://tools/ui/menu_scenes_play.gd")
 const IDS: Array[String] = ["language", "title", "story_0", "story_1", "story_last", "story_yi_sun_sin", "story_shin_saimdang",
 	"hero_locked", "hero_locked_notice", "hero_open",
 	"stage_new", "stage_new_notice", "stage_mid", "stage_mid_hard", "stage_hell", "stage_seal_hint", "stage_test", "stage_lock", "stage_lock_first",
+	"stage_side", "stage_side_record", "stage_side_lock",
 	"stage_gwanggaeto", "stage_sejong", "stage_shin_saimdang", "expedition", "expedition_far",
 	"buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice",
 	"settings", "settings_exit", "settings_quit", "settings_replay", "settings_test", "credits", "scroll_empty", "scroll_full"]
@@ -114,6 +115,9 @@ static func _stage(id: String, sv: Node) -> Control:
 			GameSettings.difficulty_id = &"hell"
 			for m in SideMode.shown():
 				SideRecords.submit(m, &"yi_sun_sin", {"t": 1754.0, "k": 11140, "r": 12, "n": 19, "difficulty": 2})
+		"stage_side_record":
+			for m in SideMode.shown():
+				SideRecords.submit(m, &"yi_sun_sin", {"t": 1754.0, "k": 11140, "r": 12, "n": 19, "difficulty": 0})
 		"stage_seal_hint":
 			State.clear_slots(who, 1)
 			GameSettings.tips_seen = PackedStringArray()
@@ -123,7 +127,7 @@ static func _stage(id: String, sv: Node) -> Control:
 			BossRush.armed = true
 		"expedition", "expedition_far":
 			State.clear_slots(who, 3)
-		"stage_lock", "stage_lock_first", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice":
+		"stage_lock", "stage_lock_first", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice", "stage_side_lock":
 			who = "sejong"
 			if id == "buy_slot" or id == "stage_lock":
 				State.clear_slots(who, 1)
@@ -138,6 +142,8 @@ static func _stage(id: String, sv: Node) -> Control:
 	match id:
 		"stage_new_notice":
 			s.press(1)
+		"stage_side", "stage_side_record", "stage_side_lock":
+			s.press(StageSelectTabs.WHAT_SIDE)
 		"expedition", "expedition_far":
 			s.press(-2)
 			if id == "expedition_far":

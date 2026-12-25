@@ -16,8 +16,6 @@ static var ROWS: Array[StringName] = rows_for(OS.is_debug_build())
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
 	&"skill_button": "기술 단추", &"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
 const ROW_STEP := 68.0  # 한 줄짜리 줄의 가장 큰 높이 (낮은 화면은 row_step이 줄인다)
-const SIDE_W := 126.0  # "만든 이들" 양옆 작은 단추 (기록 보내기·시험) 폭
-const CREDITS_MIN_W := 180.0  # "만든 이들" 글자가 들어가는 가장 좁은 폭
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자.
 const CYCLES := {&"language": ["한국어", "English"]}
 ## 나란한 다섯 단추 줄 (SettingsSense, 값은 InputSensitivity, 사용자 12-25). 다른 줄보다 높다.
@@ -166,21 +164,22 @@ func close_rect() -> Rect2:
 
 ## 맨 아래 "만든 이들" 단추 (출처·저작권 고지 화면).
 func credits_rect() -> Rect2:
-	var p := panel_rect()
-	var w := clampf(p.size.x - 2.0 * (SIDE_W + 20.0), CREDITS_MIN_W, 320.0)  # 좁은 화면: 양옆 작은 단추와 안 겹치게 줄임
-	return Rect2(p.get_center().x - w * 0.5, p.end.y - 56.0, w, 46.0)
+	return SettingsFoot.credits_rect(panel_rect())
 
 
-## "만든 이들" 오른쪽 작은 "기록 보내기" (디버그 빌드만, FrameLogShare).
+## 맨 아래 "개인정보처리방침" 단추 (방침 페이지를 브라우저로 연다).
+func privacy_rect() -> Rect2:
+	return SettingsFoot.privacy_rect(panel_rect())
+
+
+## 오른쪽 끝 작은 "기록 보내기" (디버그 빌드만, FrameLogShare).
 func share_rect() -> Rect2:
-	var p := panel_rect()
-	return Rect2(p.end.x - 12.0 - SIDE_W, p.end.y - 56.0, SIDE_W, 46.0)
+	return SettingsFoot.share_rect(panel_rect())
 
 
-## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 모두 열기·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
+## 왼쪽 끝 작은 "시험" 단추 (시험판만): 모두 열기·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
 func test_rect() -> Rect2:
-	var p := panel_rect()
-	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
+	return SettingsFoot.test_rect(panel_rect())
 
 
 ## "이야기" 줄의 작은 "다시 보기" (줄 이름 바로 오른쪽 — 줄 가운데는 켬·끔으로 남게): 여는 영상 + 한얼 이야기를 다시 (확인 뒤 첫 화면부터).
@@ -316,16 +315,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 			_confirming = false
 			queue_redraw()
 		return
-	if credits_rect().grow_individual(4, 3, 4, 10).has_point(pos):  # 낮은 단추: 누르는 자리는 틈까지
-		credits.open()
-		return
-	if FrameLogShare.available() and share_rect().grow_individual(4, 3, 12, 10).has_point(pos):
-		var why := FrameLogShare.send()
-		_share_text = why if why != "" else FrameLogShare.LABEL
-		queue_redraw()
-		return
-	if TestToggles.enabled() and test_rect().grow_individual(12, 3, 4, 10).has_point(pos):
-		tests.open()
+	if SettingsFoot.press(self, pos):
 		return
 	if replay_rect().grow_individual(8, 8, 8, 8).has_point(pos):
 		_replaying = true
@@ -351,7 +341,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 
 ## 무언가 일어나는 자리인가 (단추 소리): 단추들·줄·닫기 (바깥 누름도 닫기).
 func _on_button(pos: Vector2) -> bool:
-	if [credits_rect(), replay_rect(), exit_rect(), close_rect()].any(func(r: Rect2) -> bool: return r.has_point(pos)):
+	if [credits_rect(), privacy_rect(), replay_rect(), exit_rect(), close_rect()].any(func(r: Rect2) -> bool: return r.has_point(pos)):
 		return true
 	if not panel_rect().has_point(pos):
 		return true

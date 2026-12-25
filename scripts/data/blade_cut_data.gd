@@ -41,6 +41,11 @@ extends Resource
 @export var big_flakes: int = 0
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
+## 안쪽으로 갈수록 비치는 몫 (0 = 몸이 꽉 찬 초승달, 0.7 = 날 선만 또렷).
+@export var inner_fade: float = 0.7
+## 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)와 촘촘함.
+@export var bristle: float = 0.0
+@export var bristle_n: float = 1.0
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2

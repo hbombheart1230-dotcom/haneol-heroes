@@ -21,6 +21,9 @@ uniform float settled = 0.0; // 눈발이 가라앉은 몫
 uniform float cracked = 0.0; // 금이 사라진 몫
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
+uniform float inner_fade = 0.7; // 안쪽으로 갈수록 비치는 몫
+uniform float bristle = 0.0;    // 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)
+uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;
@@ -77,13 +80,14 @@ void fragment() {
 		float wob = n(vec2(x * 0.10 + seed, seed * 3.0)) - 0.5;
 		float st = n(vec2(x * 0.030 + seed + wob * 0.05, q * 1.25 + seed * 2.0));  // 굵은 가닥
 		float fi = n(vec2(x * 0.022 + seed * 4.0, q * 3.4 + seed));                // 가는 털
+		float hair = bristle > 0.0 ? (n(vec2(x * 0.018 + seed * 6.0, q * bristle_n + seed * 5.0)) - 0.5) * bristle : 0.0;
 		float tip = clamp((head - s) * 9.0 + (st - 0.5), 0.0, 1.0);
 		tip *= smoothstep(0.0, 0.10, s - (head - span) + (st - 0.5) * 0.06);  // 꼬리가 한도만큼 뒤에서 뒤쫓음
-		float f = 0.74 + cover - q * 1.75 + (st - 0.5) * 2.3 + (fi - 0.5) * 1.5;
+		float f = 0.74 + cover - q * 1.75 + (st - 0.5) * 2.3 + (fi - 0.5) * 1.5 + hair * 3.4;
 		float keep = st * 0.6 + fi * 0.4 + 0.05 - (burn * 1.7 - 0.75 * s - 0.25 * (1.0 - q));
 		float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * tip * step(0.0, q) * (1.0 - smoothstep(0.92, 1.0, q));
-		al *= 1.0 - 0.70 * smoothstep(0.08, 0.8, q);
-		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5;
+		al *= 1.0 - inner_fade * smoothstep(0.08, 0.8, q);
+		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5 + hair * 1.5;
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올

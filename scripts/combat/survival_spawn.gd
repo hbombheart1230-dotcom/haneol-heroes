@@ -74,6 +74,11 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		var k := run.index_at(sp.elapsed)
 		if k != q.at_round:
 			_enter_round(sp, run, k)
+		elif Engine.get_physics_frames() % RECALL_EVERY == 7:  # 다음 바퀴 그림을 뒤에서 읽어 두기 (새 종류 첫 등장 멈춤 방지)
+			var nr: Dictionary = run.round_at(k + 1)
+			sp.survival_load.warm_step(Array(nr["kinds"]) + [nr["formation"], nr["elite"]])
+			sp.survival_load.reap()
+			sp.survival_load.drop_step(q.back_data())
 		for ev in run.due(sp.elapsed):
 			var form := sp.survival_load.get_res(run.round_at(ev[1])["formation"]) as FormationData
 			var keep := sp.max_alive

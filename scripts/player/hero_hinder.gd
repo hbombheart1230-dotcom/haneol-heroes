@@ -23,6 +23,7 @@ var struggles := 0
 var _lock := 0.0
 ## 젖은 바닥 (SlipField 12-23): 걷던 빠르기가 죽는 데 걸리는 시간(초).
 var slip_time := 0.0
+var braced := false  # 끌림을 무릎 굽혀 버틴다 (그림만, 구루시마 바람 31). hold 뒤에 켠다
 var _slip := 0.0
 var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
@@ -31,6 +32,7 @@ var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroC
 ## lean: (각도, 초) — 그림만 (0 = 기울지 않음).
 func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean := Vector2.ZERO) -> void:
 	_left = maxf(seconds, 0.0)
+	braced = false
 	_push = push
 	_block = block_walk
 	_dash_k = clampf(dash_k, 0.05, 1.0)

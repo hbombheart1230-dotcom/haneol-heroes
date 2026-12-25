@@ -75,7 +75,7 @@ func test_hero_charge_is_the_blade_storm() -> void:
 	assert_str(String(s.id)).is_equal("haeil")  # 젖음 짝·패가 id로 찾는다
 	assert_object(s.look).is_not_null()
 	assert_float(s.radius).is_equal(330.0)
-	assert_float(s.cone_deg).is_equal(220.0)
+	assert_float(s.cone_deg).is_equal(200.0)
 	assert_int(s.cut_count(0.0)).is_equal(8)
 	assert_int(s.cut_count(1.0)).is_equal(18)
 	assert_float(s.cut_total(0.0)).is_equal_approx(0.6, 0.001)
@@ -118,21 +118,102 @@ func test_invulnerable_and_standing_while_cutting() -> void:
 	assert_float(player.stand_left).is_equal_approx(s.cut_total(1.0) + s.invuln_tail, 0.001)
 
 
-## 세 갈래 (extra_waves): 끝 해일이 양옆으로 더, 더한 해일만 부딪힘. 기본 한 줄기는 그림만.
-func test_extra_waves_add_damaging_side_waves() -> void:
+## 세 갈래 (side_cuts, 30): 옆 칼질이 앞쪽 양옆의 적을 더 벤다. 뒤의 적은 안 맞는다.
+func test_side_cuts_hit_the_front_flanks_only() -> void:
 	var s := _storm()
+	var flank := _enemy_at(Vector2.UP.rotated(deg_to_rad(50.0)) * 150.0)
+	var back := _enemy_at(Vector2.DOWN * 150.0)
+	enemies = [flank, back]
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.05)
-	var waves := get_children().filter(func(n: Node) -> bool: return n is Projectile)
-	assert_int(waves.size()).is_equal(1)
-	assert_bool((waves[0] as Projectile).ignore_collisions).is_true()
-	after_test()
-	s.extra_waves = 2
+	var plain := flank.health.max - flank.health.current
+	flank.health.current = flank.health.max
+	s.side_cuts = 4
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.05)
-	waves = get_children().filter(func(n: Node) -> bool: return n is Projectile)
-	assert_int(waves.size()).is_equal(3)
-	assert_int(waves.filter(func(p: Projectile) -> bool: return p.damage > 0).size()).is_equal(2)
+	assert_int(flank.health.max - flank.health.current).is_greater(plain)
+	assert_int(back.health.max - back.health.current).is_equal(0)
+
+
+## 완성의 먼저 스치는 획 (31): 겨눈 대장 자리를 지나가니 막타보다 먼저 한 번 더 벤다. 한 적이 받는 합은 완성 전과 같고, 획 밖의 적은 막타를 온전히 맞는다.
+func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look  # 획의 크기·각·몫이 여기 있다
+	assert_object(s.look.crescent).is_not_null()
+	var l := s.look.crescent
+	var near := _enemy_at(Vector2(0, -120))
+	var far := _enemy_at(Vector2(0, -s.radius * 0.95))
+	enemies = [near, far]
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	var sum := [_taken(near), _taken(far)]
+	near.health.current = near.health.max
+	far.health.current = far.health.max
+	s.side_cuts = 4
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - l.pre_lead - 0.02)
+	var before := [_taken(near), _taken(far)]
+	_run(0.05)
+	var part := roundi(_last_of(s) * l.pre_share)
+	assert_int(part).is_greater(1)
+	assert_int((_taken(near) - before[0]) - (_taken(far) - before[1])).is_equal(part)  # 잔 칼은 둘 다 맞으니 차이 = 스치는 획 하나
+	_run(l.pre_lead + 0.1)
+	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
+	assert_int(_taken(far)).is_equal(sum[1])
+
+
+## 다 모은 막타의 몫 (BladeStormSkill.cast와 같은 셈).
+func _last_of(s: BladeStormSkill) -> int:
+	var dmg := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)
+	var n := s.cut_count(1.0) - s.extra_cuts
+	return dmg - maxi(roundi(dmg * (1.0 - s.final_share) / float(n - 1)), 1) * (n - 1)
+
+
+## 스치는 획 때 피해가 안 들어가는 적(무적·막힘)에게는 막타에서 빼지 않는다.
+func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	s.side_cuts = 4
+	var e := _enemy_at(Vector2(0, -120))
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - s.look.crescent.pre_lead - 0.02)
+	var keep := e.health.modifiers.duplicate()
+	for k in [HealthActionType.Enum.NONE, HealthActionType.Enum.KINETIC]:
+		e.health.modifiers[k] = HealthModifier.new(0, 0.0)
+	_run(0.05)
+	e.health.modifiers = keep
+	_run(s.look.crescent.pre_lead - 0.03 - 0.02)
+	var before := _taken(e)
+	_run(0.1)
+	assert_int(_taken(e) - before).is_greater_equal(_last_of(s))
+
+
+## 대장의 무력화 게이지: 스치는 획으로 나뉘어도 깎는 합은 완성 전과 같다 (획이 가벼운 타면 줄어든다).
+func test_finish_small_stroke_keeps_the_boss_break_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	var gauge: Array[float] = []
+	for cuts: int in [0, 4]:
+		s.side_cuts = cuts
+		var b: Enemy = ENEMY_SCENE.instantiate()
+		b.data = UnframedBoss.of(preload("res://data/enemies/waegun_commander.tres"))
+		add_child(auto_free(b))
+		b.set_physics_process(false)
+		b.global_position = Vector2(0, -120)
+		b.health.max = 99999
+		b.health.current = 99999
+		b.phase_invuln = 0.0
+		b.poise.gauge_max = 99999.0  # 다 깎여 잘리지 않게
+		assert_bool(BossBreak.applies(b)).is_true()
+		enemies = [b]
+		s.cast(ctx, 1.0)
+		_run(s.cut_total(1.0) + 0.1)
+		gauge.append(b.poise.gauge)
+	assert_float(gauge[0]).is_greater(0.0)
+	assert_float(gauge[1]).is_equal_approx(gauge[0], 0.01)
 
 
 ## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
@@ -159,11 +240,15 @@ func test_card_and_growth_widen_the_reach() -> void:
 		if u.id == &"haeil_big":
 			big = u
 	assert_object(big).is_not_null()
-	assert_str(String(big.mods[0].property)).is_equal("cone_deg")  # 패 v4: 넓은 바람 = 베는 폭 (닿는 거리는 단계 곡선 몫)
+	assert_str(String(big.mods[0].property)).is_equal("radius")  # 30 두 줄 셈: 거리와 폭이 함께
 	var s := HERO.kit.charge.duplicate() as BladeStormSkill
-	s.vfx_level = 7
+	s.vfx_level = SkillRows.pack(1, 3, 0)  # 넓게 석 장
+	big = big.duplicate()
+	for i in 3:
+		s.radius = big.mods[0].apply_to(s.radius)
 	var g := SkillGrowthData.get_default().scaled_def(s) as BladeStormSkill
-	assert_float(g.radius).is_greater(s.radius)  # 4단계 = 바탕 ×1.03 (칼바람 곡선)
+	var zero := SkillGrowthData.get_default().scaled_def(HERO.kit.charge) as BladeStormSkill
+	assert_float(g.radius).is_greater(zero.radius * 1.15)  # 261 → 320
 
 
 ## 원정 도움으로 불려 온 순신도 칼바람 (제 모으기 기술 그대로, 12-24).

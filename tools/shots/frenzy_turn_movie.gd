@@ -1,6 +1,6 @@
 extends "res://tools/shots/boss_fight_movie.gd"
 ## 광폭 전 → 외침 → 광폭 뒤를 끊지 않고 담는 싸움 영상 (12-23 광폭 기운 시안). 봇이 싸우고, 2.5초 뒤 대장 체력을 문턱 아래로 내린다.
-## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=none (기운 끔), HH_TURN_BOSS=<적 id> (전장은 그대로 두고 대장만 바꿈: 밝은 전장 보기), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1.
+## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=none (기운 끔), HH_TURN_BOSS=<적 id> (전장은 그대로 두고 대장만 바꿈: 밝은 전장 보기), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1, HH_TURN_W=<영상 너비, 비면 360>.
 ## → <출력>/turn/f_*.png + times.txt, [turn-movie] 줄에 광폭 시작·외침 끝 낱장 번호.
 
 const PRE := 150
@@ -66,7 +66,8 @@ func _grab() -> void:
 	var img := root.get_texture().get_image()
 	if n % 60 == 30:
 		img.save_png("%s/z_turn_%04d.png" % [_out, n])
-	img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
+	var w := int(OS.get_environment("HH_TURN_W")) if OS.get_environment("HH_TURN_W") != "" else 360
+	img.resize(w, w * 16 / 9, Image.INTERPOLATE_BILINEAR)
 	img.save_png("%s/turn/f_%04d.png" % [_out, n])
 	var at := _boss.get_global_transform_with_canvas().origin if is_instance_valid(_boss) else Vector2(-1, -1)
 	_lines.append("%d %d %d %d %d %d %d" % [n * 1000 / 60, _boss.attack.state if is_instance_valid(_boss) and _boss.attack else -1,

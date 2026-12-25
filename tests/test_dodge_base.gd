@@ -66,6 +66,24 @@ func test_already_outside() -> void:
 	assert_bool(bool(DodgeCalc.row(still, w, _hero(400.0), 0, 200.0, 0, false)["threat"])).is_false()
 
 
+## 중장은 게임의 고르기(pick_fresh)로 센다: 거리를 두고 선 중장은 닿는 돌진만 쓰고, 우두머리는 번갈아 쓴다.
+func test_weights_pick_like_the_game() -> void:
+	var rush := _atk(EnemyAttackData.Kind.CHARGE, 0.8)
+	rush.trigger_range = 220.0
+	var slam := _atk(EnemyAttackData.Kind.SLAM, 0.8)
+	slam.trigger_range = 100.0
+	var cone := _atk(EnemyAttackData.Kind.CONE, 0.8)
+	cone.trigger_range = 100.0
+	var list := [rush, slam, cone]
+	var e := EnemyData.new()
+	e.boss_feel = BossFeelData.new()
+	e.boss_feel.pick_by_range = true
+	e.preferred_range = 200.0
+	assert_float(float(DodgeCalc.weights(e, list, 200.0, 0).get(rush, 0.0))).is_equal_approx(1.0, 0.01)
+	e.is_boss = true
+	assert_float(float(DodgeCalc.weights(e, list, 200.0, 0).get(rush, 0.0))).is_equal_approx(0.5, 0.02)
+
+
 func test_report_yi_sun_sin() -> void:
 	_boss_report("yi_sun_sin")
 
@@ -94,7 +112,7 @@ func test_report_commanders() -> void:
 					var dist := DodgeBuild.stand(hero, e)
 					var spans: Array = []
 					for sp in DodgeBuild.span_lists(e, 0.0, 1.0, false, diff):
-						spans.append({"span": sp["span"], "list": DodgeBuild.commander_list(e, sp["list"])})
+						spans.append({"span": sp["span"], "list": DodgeBuild.commander_list(e, sp["list"], diff)})
 					var rows := DodgeCalc.rows_for(e, spans, hero, diff, dist)
 					var prow := DodgeCalc.pilsal_rows(e, hero, diff, dist)
 					var head := "hero=%s stage=%s enemy=%s tier=%s home=%d diff=%d stand=%.0f" % [hero.id, sid, e.id,

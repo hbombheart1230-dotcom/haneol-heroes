@@ -104,6 +104,8 @@ extends Resource
 @export var pilsal_dodge_groggy: bool = false
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
+## 답이 있는 필살과 문제 없는 필살을 섞는다 (PilsalMix, 12-25 구루시마부터). 비면 답 자료의 큰 것·작은 것 규칙 그대로.
+@export var pilsal_mix: PilsalMixData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
@@ -129,10 +131,12 @@ extends Resource
 @export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
 ## 새 모양의 치는 획 (PilsalShapeFx): 큰 붓 획 하나가 길을 따라 그어지고 머물다 마른다. 비면 획 없음.
 @export var pilsal_blow_stroke: ElementStrokeData
-## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게 (갈다합 눈사태).
+## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게.
 @export var pilsal_blow_early: float = 0.0
 ## 8 (등 뒤만 삶): 불붙은 칼을 한 번 크게 휘두름 (PilsalFireSweep, 12-24 소다). 있으면 위의 획 대신.
 @export var pilsal_sweep: PilsalSweepData
+## 4 (반쪽): 뒤에서 눈사태가 밀려와 칠 때 줄까지 덮는다 (SnowSlide, 30 갈다합). 있으면 위의 획 대신.
+@export var pilsal_slide: SnowSlideData
 ## 6 (가로지르는 띠): 획 앞을 달리는 떼의 몸 (PilsalHerd, 그 적의 걸음 그림). 비면 획만.
 @export var pilsal_herd: EnemyData
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.

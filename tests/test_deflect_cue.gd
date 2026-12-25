@@ -77,3 +77,17 @@ func test_no_stop_when_hit_stop_disabled() -> void:
 	DeflectCue.on_deflect(ArrowDeflect.get_default(), ctx, Vector2.ZERO, Vector2.RIGHT)
 	assert_bool(GameTime.is_stopped()).is_true()
 	GameTime.reset()
+
+
+## 12-25 "오락실 뾰롱뾰롱": 싸움 중 자주 나는 소리(튕김·마무리 준비·모으기 단계)는 음높이 있는 국악이 아니고, 튕김은 간격이 있고 계단이 없다. 세종의 편경은 그대로.
+func test_frequent_sounds_are_not_bells() -> void:
+	var bank := load("res://data/audio/sfx_bank.tres") as SoundBank
+	var d := ArrowDeflect.get_default()
+	var finisher := load("res://data/feel/finisher_cue.tres") as FinisherCueData
+	for k: StringName in [d.cue_sfx, d.hit_sfx, finisher.sfx, ChargeMarkerData.new().stage_sfx]:
+		assert_bool(bank.has(k)).override_failure_message(k).is_true()
+		assert_bool(bank.tonal.has(k)).override_failure_message(k).is_false()
+	assert_float(d.sfx_gap).is_greater_equal(0.08)
+	assert_float(d.hop_pitch_step).is_equal(0.0)
+	var sejong := load("res://data/heroes/charge/sejong.tres") as ChargeMarkerData
+	assert_str(String(sejong.stage_sfx)).is_equal("gugak_pyeon")

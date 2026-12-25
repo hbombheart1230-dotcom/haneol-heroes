@@ -10,7 +10,7 @@ static var _kept: Array = []
 static func begin() -> void:
 	_kept = [GameSettings.settings_path, GameSettings.hero_cleared, GameSettings.hero_clears, GameSettings.level_cleared, GameSettings.run_records,
 		GameSettings.stage_records, GameSettings.difficulty_id, GameSettings.tips_seen, GameSettings.full_unlocked, GameSettings.test_open_all,
-		GameSettings.heroes_all_open, GameSettings.hero_id, HitRecordLog.force, RunRecords.recording, GameSettings.language, RushWorn.last]
+		GameSettings.heroes_all_open, GameSettings.hero_id, HitRecordLog.force, RunRecords.recording, GameSettings.language, RushWorn.last, GameSettings.hints_seen]
 	GameSettings.settings_path = GameSettings.test_path()
 	fresh()
 
@@ -33,6 +33,8 @@ static func fresh() -> void:
 	FullUnlock.rules_override = null
 	SideMode.ask_buy = &""
 	SideMode.stop()
+	GameSettings.hints_seen = PackedStringArray()
+	StageSelectTabs.choose(false)
 
 
 static func end() -> void:
@@ -55,6 +57,7 @@ static func end() -> void:
 	RunRecords.recording = _kept[13]
 	GameSettings.language = _kept[14]
 	RushWorn.last = _kept[15]
+	GameSettings.hints_seen = _kept[16]
 
 
 static func hero(id: String) -> HeroData:

@@ -109,14 +109,26 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 	var lock := BranchLock.locked(pool, want)
 	var order: Array = left.keys().filter(func(u: UpgradeDef) -> bool: return lock != &"" and u.branch == lock)
 	order.append_array(left.keys().filter(func(u: UpgradeDef) -> bool: return not order.has(u)))
+	var majors: UpgradePool = build.hero.major_pool if build.hero else null  # 큰 변형은 맨 뒤, 기술당 상한을 안 본다 (게임도 그렇다)
+	var is_major := func(u: UpgradeDef) -> bool: return majors != null and majors.upgrades.has(u)
+	order = order.filter(func(u: UpgradeDef) -> bool: return not is_major.call(u)) + order.filter(is_major)
 	var moved := true
 	while moved and not left.is_empty():
 		moved = false
 		for u: UpgradeDef in order:
 			while left.has(u):
-				if FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
+				if SkillRows.on(build.hero):  # 두 줄 셈: 큰 변형 몫과 넘친 단계는 자리가 있는 줄로 (완성은 둘 다 차면 저절로)
+					var put := SkillRows.place(build, u, progress.stacks)
+					if put:
+						build.apply(put)
+						progress.stacks[put.id] = int(progress.stacks.get(put.id, 0)) + 1
+						moved = true
+					left[u] = int(left[u]) - 1
+					if int(left[u]) <= 0:
+						left.erase(u)
+				elif FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
 					left.erase(u)
-				elif build.card_capped(u, 1):
+				elif not is_major.call(u) and build.card_capped(u, 1):
 					break
 				else:
 					build.apply(u)

@@ -89,6 +89,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var flash_time: float = 0.25
 ## 테 진하기 (0~1, 0이면 테 없음). 아군 사건은 영웅을 해치지 않고 모습(show)이 자리를 보여 주니 테를 뺀다 (12-13).
 @export var rim_alpha: float = 0.85
+## 그 사건이 보이는 바닥 그림 (EventArt, 31). 있으면 먹 번짐·테 대신 이것만.
+@export var art: EventArtData
 ## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.

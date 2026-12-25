@@ -21,6 +21,8 @@ tongue = 0.2
 [resource]
 script = ExtResource("1_fe")
 aura = SubResource("Aura")
+body_rim = 1.0
+body_gap = 0.9
 under_alpha = 0.0
 burst_tint = Color(0.05, 0.04, 0.045, 0.9)
 burst_tex = ExtResource("t_burst")

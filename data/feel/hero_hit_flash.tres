@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_hf")
-white_time = 0.06
-ink_time = 0.09
-fade_time = 0.1
-ink_amount = 0.85
+white_time = 0.1
+ink_time = 0.0
+fade_time = 0.16
+ink_amount = 0.0
