@@ -11,6 +11,7 @@ var _warmed := {}  # 경로 → true (그 졸병의 시트 그림 읽기를 이�
 var _tex_asked := {}  # 그림 경로 → true (뒤에서 읽는 중: 다 읽히면 reap이 거둔다)
 var _tex_held := {}  # 그림 경로 → Texture (다음 바퀴용으로 거둔 것: 그 바퀴가 열려도 쥐고 있어야 첫 등장이 받는다)
 var _drop: Array = []  # 놓을 차례의 지난 바퀴 졸병·대형 데이터 (한 번에 하나씩: 그림 놓기가 한 틀에 몰리지 않게)
+var _sheets_memo := {}  # 자료 → 그 자료에서 닿는 시트들 (SheetPreload.collect는 자료 그물을 다 훑어 한 번에 수십 ms: 놓을 줄이 있는 동안 0.25초마다 부르면 전투 틱이 끊긴다, S20 12-25 밤 판)
 var _tex_prev := {}  # 지난 바퀴가 거두어 이번 바퀴가 쓰는 것 (다음 hold()가 놓는다. 쓴 것은 시트가 따로 쥔다)
 
 
@@ -72,13 +73,21 @@ func reap() -> void:
 ## 지난 바퀴 데이터 하나의 시트를 놓는다 (SpriteSheetSet.release: 정적 SpriteFrames 캐시·읽어 둔 그림). 이번 바퀴나 다음 바퀴가 같이
 ## 쓰는 시트는 남긴다. 살아 있는 졸병은 제 SpriteFrames를 쥐고 있어 그림이 남는다. 다시 나올 종류는 warm_step이 미리 다시 읽는다.
 ## 한 번에 하나만: 끝없는 모드는 시간이 갈수록 33종 시트가 쌓여 메모리가 오르던 것을 막는다 (S20 12-25, 9분 1426MB·꼭대기 1.6GB).
+func _sheets_of(r: Resource) -> Array[SpriteSheetSet]:
+	if not _sheets_memo.has(r):
+		if _sheets_memo.size() > 160:  # 바퀴마다 새 사본(SurvivalScale)이 생겨 쌓인다: 가끔 비운다
+			_sheets_memo.clear()
+		_sheets_memo[r] = SheetPreload.collect(r, true)
+	return _sheets_memo[r]
+
+
 func drop_step(extra_live: Array = []) -> void:
 	if _drop.is_empty():
 		return
 	var old: Resource = _drop.pop_front()
 	var live := {}  # 이번·다음 바퀴 + 줄에 되돌아간 졸병(extra_live)이 쓰는 시트
 	for r in _held.values() + _ready.values() + extra_live:
-		for s: SpriteSheetSet in SheetPreload.collect(r, true):
+		for s: SpriteSheetSet in _sheets_of(r):
 			live[s] = true
 	var alive := {}  # 살아 있는 적이 닿는 시트 전부 (정예의 부르기 단계 시트도: 66%·33%에 나온다)
 	var seen := {}
@@ -87,10 +96,10 @@ func drop_step(extra_live: Array = []) -> void:
 		var e := n as Enemy
 		if e and e.data and not seen.has(e.data):
 			seen[e.data] = true
-			for s: SpriteSheetSet in SheetPreload.collect(e.data, true):
+			for s: SpriteSheetSet in _sheets_of(e.data):
 				alive[s] = true
 	var wait := false
-	for s: SpriteSheetSet in SheetPreload.collect(old, true):
+	for s: SpriteSheetSet in _sheets_of(old):
 		if live.has(s):
 			continue
 		if alive.has(s):
