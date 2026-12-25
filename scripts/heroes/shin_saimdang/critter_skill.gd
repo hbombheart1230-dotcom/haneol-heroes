@@ -149,9 +149,9 @@ func capped_props() -> Array[StringName]:
 	return [&"lifetime"] if cap_lifetime else []
 
 
-## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 두 입이라 둘). 모으기가 켜지는 문턱 (CritterPile.rule).
+## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 둘로 친다). 모으기가 켜지는 문턱 (CritterPile.rule).
 func worm_cards() -> int:
-	return maxi(count - count_base, 0) + maxi(bites - bites_base - long_cards * long_bites, 0) + long_cards
+	return maxi(count - count_base, 0) + maxi(bites - bites_base - long_cards * long_bites, 0) + long_cards + (2 if prey_ratio > 0.0 else 0)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:

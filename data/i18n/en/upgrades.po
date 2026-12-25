@@ -1137,8 +1137,8 @@ msgstr "Four drops leap from the ink\nand bloom where they land"
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
 
-msgid "벌레가 모두 한 적만 물고\n두 입 더 문다"
-msgstr "The whole swarm goes for one foe,\nwith 2 extra bites each"
+msgid "벌레가 모두 한 적만 물고\n작은 나비가 몰려가 문다"
+msgstr "All critters bite one enemy,\nand small butterflies swarm it"
 
 msgid "화폭 · 긴 가둠"
 msgstr "Scroll · Long Hold"
