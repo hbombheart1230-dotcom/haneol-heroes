@@ -29,6 +29,7 @@ var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0,
 var _plan: EnemyAttackData
 var _was: EnemyAttackData
 var _strikes := 0
+var _age := 0.0  # 피한 뒤 지난 초
 var _hero: Player
 
 
@@ -72,9 +73,12 @@ func tick(delta: float) -> void:
 		drop()
 		return
 	left -= delta
+	_age += delta
 	match step:
 		Step.WATCH:
-			if not _hero.is_dashing():
+			if not LandingReadAuthor.linger(author):  # 처음 적장이 벌써 다시 치거나 이어 치는 중: 그것이 둘째다
+				drop("w_author")
+			elif not _hero.is_dashing():
 				_pick()
 			elif left <= -data.pick_wait:
 				drop()
@@ -111,6 +115,7 @@ func _on_evaded() -> void:
 	counts["seen"] += 1
 	step = Step.WATCH
 	left = 0.0
+	_age = 0.0
 
 
 func on_for(e: Enemy) -> bool:
@@ -147,8 +152,9 @@ func _pick() -> void:
 			reader = e
 			_plan = a
 	if reader == null:  # 적장이 채비하거나 다가오는 틈: pick_wait까지 다시 본다
-		if left <= -data.pick_wait:
-			LandingReadWhy.add(self, LandingReadWhy.none(self))
+		var why := LandingReadWhy.none(self)
+		if why == "alone" or left <= -data.pick_wait:  # 다른 적장이 없으면 바로 접는다 (주인이 다시 친다)
+			LandingReadWhy.add(self, why)
 			drop()
 		return
 	counts["look"] += 1
@@ -235,7 +241,7 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if _hold_author() else "l_author"
+	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if LandingReadAuthor.hold(author) else "l_author"
 	if why != "":  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
 		drop(why)
 		return
@@ -274,23 +280,8 @@ func _start(at: Vector2) -> void:
 	_strikes = a.strikes
 	reader.remove_meta(BossPilsalAnswer.STAND)
 	counts["tell"] += 1
+	LandingReadWhy.crowd(self, _age)
 	step = Step.TELL
-
-
-## 피한 공격의 주인은 이번 '피한 자리 다시 치기'를 쉰다 (다른 적장이 대신 노린다 — 이어서 셋 없음). 못 말리는 이어치기 (연타)면 false = 이쪽이 비킨다.
-func _hold_author() -> bool:
-	if not _alive(author):
-		return true
-	var a := author.attack
-	if a.is_chaining():
-		return false
-	if a.state != EnemyAttack.State.RECOVER or a.data.follow_up == null or a._skip_follow:
-		return true
-	if not a.data.follow_if_evaded:
-		return false
-	a._skip_follow = true
-	a._cooldown = a.data.cooldown
-	return true
 
 
 ## 이번 한 번만 쓰는 사본: 이어치기·따라 겨눔 없음, 빗나가면 긴 빈틈.

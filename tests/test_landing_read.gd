@@ -313,3 +313,27 @@ func test_hit_stop_does_not_cancel_the_look() -> void:
 	_run(1.0, func() -> bool: return reads.step == LandingRead.Step.TELL)
 	assert_int(reads.step).is_equal(LandingRead.Step.TELL)
 	assert_object(reads.reader).is_same(b)
+
+
+## 찾는 동안 처음 적장은 친 자세로 머문다. 못 찾고 접으면 그 적장이 다시 치고, 이어 노리기는 없다 (셋째 없음).
+func test_author_waits_then_strikes_again_when_nobody_reads() -> void:
+	b.global_position = Vector2(900, 160)  # 다른 적장은 있지만 안 닿는다
+	a.attack.data = a.attack.patterns[0]
+	_dodge(Vector2(-60, 160))
+	_run(4.0, func() -> bool: return a.attack.state == EnemyAttack.State.RECOVER)
+	_run(0.5)
+	assert_int(reads.step).is_equal(LandingRead.Step.WATCH)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.RECOVER)
+	_run(3.0, func() -> bool: return a.attack.state == EnemyAttack.State.WINDUP)
+	assert_bool(a.attack.is_chain_hit()).is_true()
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+	assert_int(int(reads.counts["tell"])).is_equal(0)
+
+
+## 처음 적장이 이미 다시 치고 있으면 다른 적장은 노리지 않는다.
+func test_no_third_after_the_author_strikes_again() -> void:
+	_dodge(Vector2(-60, 160))
+	a.attack._chain_hit = true
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+	assert_int(int(reads.counts["look"])).is_equal(0)

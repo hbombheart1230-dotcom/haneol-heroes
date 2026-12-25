@@ -1,6 +1,6 @@
 class_name LandingReadWhy
 extends RefCounted
-## 이어 노리기 (LandingRead)가 접힌 까닭을 센다 (시험·재기만, 판정에는 안 쓴다).
+## 이어 노리기 (LandingRead)가 접힌 까닭을 가리고 센다.
 
 
 static func add(r: LandingRead, why: String) -> void:
@@ -30,3 +30,12 @@ static func lost(e) -> String:
 	if e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
 		return "l_attack"
 	return "l_other"
+
+
+## 예고 가운데 피한 뒤로 또 다른 적장·대장이 이미 친 것을 센다 (이어서 셋이 되었나 보기).
+static func crowd(r: LandingRead, age: float) -> void:
+	for c in r.sp.get_children():
+		var e := c as Enemy
+		if e and e != r.reader and e != r.author and LandingRead._alive(e) and CommanderSpacing.spaces(e) and e.attack and e.attack.since_strike() < age:
+			add(r, "t_after_other")
+			return
