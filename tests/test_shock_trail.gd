@@ -6,6 +6,7 @@ const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1, &"trail_
 
 
 func _zone(foes: Array) -> ShockTrailZone:
+	_build(GW)
 	for at: Vector2 in foes:
 		_foe(at, SOLDIER)
 	return _bare()
