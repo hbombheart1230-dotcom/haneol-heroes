@@ -36,6 +36,17 @@ extends SkillDef
 @export var field_k: float = 0.8
 @export var field_art: Texture2D
 
+@export_group("넓게 · 작은 매화 (PlumBuds, 32)")
+## 넓게 한 장마다 작은 매화 하나 (bud_max까지). 피해 = 매화 피해 × bud_share, 0이면 안 핀다.
+@export var bud_share: float = 0.5
+@export var bud_max: int = 4
+@export var bud_radius: float = 95.0
+@export var bud_delay: float = 0.26  ## 첫 작은 꽃이 피는 때 (큰 꽃이 다 핀 뒤)
+@export var bud_gap: float = 0.07
+@export var bud_time: float = 1.2    ## 작은 꽃자리가 남는 초 (느림만)
+@export var bud_tint: Color = Color(1.15, 1.05, 1.1)
+@export var bud_twig: Color = Color(0.2, 0.14, 0.18)
+
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
 @export var petal_hops: int = 0
@@ -104,6 +115,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.add_to_world(z, center)
 	_field(ctx, center)
 	bees(ctx, center)
+	PlumBuds.start(ctx, self, center, SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)

@@ -22,13 +22,17 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec in ["close", "far", "pair", "tell"] or spec.begins_with("at=") or spec.begins_with("tell="):
+		if spec in ["close", "far", "pair", "tell"] or spec == "many" or spec.begins_with("join=") or spec.begins_with("at=") or spec.begins_with("tell="):
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
 	if a.has("pair"):
 		for slot: String in LAST:
-			_pair(a[0], slot)
+			_pair(a[0], slot, ["s0", "doneH"], "0_done")
+	for w in a:  # join=s0_w2_w4: 이 이름들을 나란히
+		if w.begins_with("join="):
+			for slot: String in LAST:
+				_pair(a[0], slot, Array(w.substr(5).split("_")), "join")
 	quit()
 
 
@@ -45,18 +49,17 @@ func _of_kind(d: EnemyData, kind: int) -> EnemyAttackData:
 
 
 ## 끝말 pair: 기술마다 0장 (왼쪽, 이름 s0)과 완성 (오른쪽, 이름 doneH)을 나란히 붙인 틀 묶음. 영상은 촬영 뒤 encode_frames.py가 만든다.
-func _pair(out: String, slot: String) -> void:
-	var dir := "%s/%s_0_done" % [out, slot]
+func _pair(out: String, slot: String, names: Array, to: String) -> void:
+	var dir := "%s/%s_%s" % [out, slot, to]
 	var times := PackedStringArray()
 	for f in range(0, int(LAST[slot]) + 1, 2):
-		var l := "%s/%s_s0_%03d.jpg" % [out, slot, f]
-		var rt := "%s/%s_doneH_%03d.jpg" % [out, slot, f]
-		if not FileAccess.file_exists(l) or not FileAccess.file_exists(rt):
+		var row := names.map(func(q: String) -> String: return "%s/%s_%s_%03d.jpg" % [out, slot, q, f])
+		if row.any(func(q: String) -> bool: return not FileAccess.file_exists(q)):
 			return
 		DirAccess.make_dir_recursive_absolute(dir)
-		var both := Image.create(724, 360, false, Image.FORMAT_RGB8)
+		var both := Image.create(364 * names.size() - 4, 360, false, Image.FORMAT_RGB8)
 		var x := 0
-		for q: String in [l, rt]:
+		for q: String in row:
 			var im := Image.load_from_file(q)
 			im.convert(Image.FORMAT_RGB8)
 			both.blit_rect(im, Rect2i(0, 0, 360, 360), Vector2i(x, 0))
@@ -131,12 +134,15 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 			var kinds := w.substr(5).split("_")
 			shape = int(kinds[_told % kinds.size()])
 			_told += 1
-	for i in (6 if close or far else 15):
+	var many := OS.get_cmdline_user_args().has("many")  # 졸병 스물넷이 화면 안에 고르게 (더 많으면 바닥 그림이 다 가린다)
+	for i in (6 if close or far else (25 if many else 15)):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		d.move_speed = 0.0
 		var at := Vector2(135, -30) if boss else (Vector2(110 + 70 * (i - 1), 28) if i <= 3 else Vector2.from_angle(TAU * (i - 4) / 11.0 + 0.55) * (100.0 + 45.0 * (i % 5)))
+		if many and i > 0:
+			at = Vector2.from_angle(i * 2.39996) * (62.0 + 52.0 * sqrt(float(i)))
 		if close:
 			at = [Vector2(120, 10), Vector2(210, -75), Vector2(225, 85), Vector2(60, 150), Vector2(40, -150), Vector2(-140, 60)][i]
 		if far:
