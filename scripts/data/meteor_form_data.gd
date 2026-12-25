@@ -19,7 +19,7 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var rain_land_px: float = 210.0
 @export var rain_tail_px: float = 30.0
 ## 별 하나가 맞는 반경, 졸병이 바깥으로 밀리는 거리 (px).
-@export var rain_radius: float = 62.0
+@export var rain_radius: float = 74.0
 @export var rain_push: float = 50.0
 @export_group("꽂히는 별 (몰아치기)")
 @export var dive_stars: int = 3
