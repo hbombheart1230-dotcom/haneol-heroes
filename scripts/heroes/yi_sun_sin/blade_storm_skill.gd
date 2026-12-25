@@ -35,10 +35,18 @@ extends SkillDef
 @export var invuln_tail: float = 0.1
 ## 시전 뒤 새로 이만큼(이동 입력 길이 0~1) 넘게 움직이면 영웅은 떠나고 그림자가 이어 벤다 (YiStormRun, 사용자 12-23). 0이면 끔.
 @export var leave_input: float = 0.1
-## 큰 변형 · 세 갈래 / 4단계 '하나 더': 끝 해일을 양옆으로 더 (쌍으로 퍼짐). 더한 해일만 피해 (총 피해 비교는 한 줄기 기준).
-@export var extra_waves: int = 0
-@export var spread_degrees: float = 24.0
-@export var extra_wave_ratio: float = 0.35
+## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
+## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 길이·굵기 배율, 한 칼 피해 배율.
+@export var side_cuts: int = 0
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
+@export var side_at: float = 50.0
+@export var side_deg: float = 40.0
+@export var side_len_k: float = 0.42
+## 획이 놓이는 자리 배율 (앞 부채 획보다 조금 바깥).
+@export var side_out: float = 1.2
+@export var side_ratio: float = 0.8
+@export var side_look_k: float = 0.75
 ## 갈래 변형 · 물길 (카드 개편 4a): 0보다 크면 끝 해일이 간 길에 물길이 이 시간(초) 남아 파도격이 따라 친다 (YiWaterPath).
 @export var path_time: float = 0.0
 @export var path_tex: Texture2D
@@ -76,8 +84,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		for k in n - 1:
-			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
-	if _swing and _stroke_final():
+			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
+		if side_cuts > 0:
+			var sl := _side_look()
+			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
+				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
+	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+		YiGrandFinish.storm(self, ctx, center, dir, total)
+	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
 	elif _swing:
 		YiSwingStroke.waves_ahead(ctx, self, center, dir, total + (look.flurry_wave_after if flurry else 0.0))  # 큰 칼 먼저, 해일은 뒤 (astra)
@@ -98,7 +112,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				_final(ctx, center, dir, last, c)
 				run.done()
 			else:
-				run.hits += _cut(ctx, center, dir, kk, n, gap, small))
+				run.hits += _cut(ctx, center, dir, kk, n, gap, small)
+				if kk <= side_cuts * 2:
+					run.hits += _side_cut(ctx, center, dir, kk, n, gap, maxi(roundi(small * side_ratio), 1)))
 	return run
 
 
@@ -112,6 +128,11 @@ func cut_count(c: float) -> int:
 func cut_total(c: float) -> float:
 	var k := charge_scaling.k(c) if charge_scaling else clampf(c, 0.0, 1.0)
 	return lerpf(cut_time.x, cut_time.y, k) + maxi(extra_cuts, 0) * extra_cut_time
+
+
+## 곧게 뻗는 한 줄(외줄기)인가: 칼줄을 가로 대신 줄을 따라 긋는다 (보이는 획 = 맞는 줄).
+func is_line() -> bool:
+	return cone_deg < 60.0
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
@@ -183,7 +204,7 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 	en.stun(gap * hold_gaps)
 
 
-## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일 (세 갈래면 양옆으로 더).
+## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일.
 func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
@@ -200,21 +221,45 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		for d in wave_dirs(dir):
 			YiSwingStroke.wave(self, center, d)
 	_finish_wave(ctx, center, dir, 0)
-	for i in extra_waves:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		var step := float(floori(i / 2.0) + 1)
-		_finish_wave(ctx, center, dir.rotated(deg_to_rad(spread_degrees * step * side)),
-			maxi(roundi(charge_scaling.damage_at(min_damage, max_damage, c) * extra_wave_ratio) if charge_scaling else 1, 1))
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
 
 
-## 끝 해일 방향들: 가운데, 세 갈래면 양옆으로 번갈아 spread_degrees씩.
+## 세 갈래의 옆 칼질이 향하는 쪽: 앞쪽 왼·오른 번갈아.
+func side_dir(dir: Vector2, k: int) -> Vector2:
+	return dir.rotated(deg_to_rad(side_at) * (1.0 if k % 2 == 0 else -1.0))
+
+
+## 옆 칼질 k번째: 옆 부채 안 적을 묶고 작게 벤다.
+func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
+	var hits := 0
+	var a := side_dir(dir, k)
+	for en in ctx.enemies_in_radius(center, radius):
+		var off := en.global_position - center
+		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
+			continue
+		_hold(en, k, gap, n)
+		if ctx.hit(en, dmg, false, HitReaction.Power.LIGHT):
+			hits += 1
+	return hits
+
+
+## 옆 칼질 그림: 같은 칼줄을 좁은 부채·가는 굵기로.
+func _side_look() -> BladeStormSkill:
+	var d := duplicate() as BladeStormSkill
+	d.cone_deg = side_deg
+	if look == null or look.crescent == null:  # 초승달은 맞는 끝에 그대로 놓인다
+		d.radius *= side_out
+	if look:
+		d.look = look.duplicate() as BladeStormLook
+		d.look.streak_w *= side_look_k
+		d.look.streak_len_k *= side_len_k  # 짧게: 획 끝이 영웅 뒤로 넘어가지 않게
+	return d
+
+
+## 끝 해일 방향 (가운데 하나).
 func wave_dirs(dir: Vector2) -> Array[Vector2]:
 	var out: Array[Vector2] = [dir]
-	for i in extra_waves:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		out.append(dir.rotated(deg_to_rad(spread_degrees * float(floori(i / 2.0) + 1) * side)))
 	return out
 
 

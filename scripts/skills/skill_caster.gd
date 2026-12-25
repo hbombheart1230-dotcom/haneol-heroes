@@ -42,6 +42,8 @@ var _cd := {Slot.TAP: 0.0, Slot.DASH: 0.0, Slot.CHARGE: 0.0, Slot.COUNTER: 0.0}
 var _counter_left: float = 0.0
 ## 박자 띠가 다 찬 순간 단추 불빛이 끝나는 때 (Time ms, 그림만 — PilsalCounterAnswer, SkillButtonDrawer).
 var counter_beat_until_ms: int = 0
+## 이때까지 반격이 잠겨 있다 (EnemyAttack.now_sec). 시마즈 필살 돌진 예고 동안 창이 열릴 때까지 — 매 틱 조금씩 늘려 두니 부르는 쪽이 멎으면 저절로 풀린다.
+var counter_shut_until: float = -INF
 ## 손이 마지막으로 친 때 (EnemyAttack.now_sec): 탭·기술 단추만. 저절로 나가는 평타·4타·내닫기 기술은 아니다 (cast_at은 그것까지 센다) — 시마즈 '서둘렀다'.
 var hand_at: float = -INF
 ## 진행 중인 기술 (SkillRuns).
@@ -117,7 +119,11 @@ func counter_time_left() -> float:
 
 
 func is_counter_open() -> bool:
-	return _counter_left > 0.0 and is_ready(Slot.COUNTER)
+	return _counter_left > 0.0 and is_ready(Slot.COUNTER) and not is_counter_shut()
+
+
+func is_counter_shut() -> bool:
+	return EnemyAttack.now_sec() < counter_shut_until
 
 
 ## 누르는 즉시 나가는 상황 기술: 반격 > 대시 연계. 없으면 NONE.

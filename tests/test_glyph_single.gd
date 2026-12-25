@@ -104,6 +104,27 @@ func test_foe_is_hit_once_per_interval_however_often_cast() -> void:
 	assert_int(total).is_between(3, 5)  # 2초 / 0.5초
 
 
+## 넓게를 고른 고리 (GlyphOpen, 30): 안쪽 빈자리의 적은 쓸 때마다 한 번씩만 맞는다 (이어 쓴 고리도). 0장 고리에는 없다.
+func test_wide_ring_hits_the_inside_once_per_cast() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var inside := _enemy(Vector2(300, 110))
+	var c := _ctx(Vector2.ZERO, s)
+	s.vfx_level = SkillRows.level_for(4, 0)
+	s.radius = 283.0
+	var n := [0]
+	inside.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: n[0] += 1)
+	s.cast(c, 0.0)
+	_run(1.5)
+	assert_int(n[0]).is_equal(1)
+	s.cast(c, 0.0)
+	_run(1.0)
+	assert_int(n[0]).is_equal(2)
+	var bare := _skill()
+	bare.cast(_ctx(Vector2(5000, 0), bare), 0.0)
+	assert_float(_rings()[-1].open_time).is_equal(0.0)
+
+
 func test_rings_that_would_overlap_become_one() -> void:
 	var s := _skill()
 	var a := _enemy(Vector2(300, 0))

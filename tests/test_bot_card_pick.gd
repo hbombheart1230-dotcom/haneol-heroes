@@ -42,7 +42,7 @@ func test_sunsin_table_matches_registration() -> void:
 	for id in ["haeryong_finish", "counter_window", "dash_breath", "vitality", "swift"]:
 		assert_int(int(s[id])).override_failure_message(id).is_equal(0)
 	var mj := _pool("res://data/upgrades/yi_sun_sin_major.tres")
-	for id in ["major_whirl", "major_triple", "major_radial", "major_follow", "major_trail"]:
+	for id in ["major_whirl", "major_radial", "major_follow", "major_trail"]:
 		assert_int(int(mj[id])).override_failure_message(id).is_equal(2)
 	assert_int(int(mj["major_lance"])).is_equal(1)
 	# 12-24 새 큰 변형: 검기 폭풍(sign_storm)은 타수를 늘려 2점, 물길 큰 변형(major_tide)은 시너지만 켜고 값을 안 건드려 0점

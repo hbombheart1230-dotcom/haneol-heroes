@@ -1,7 +1,7 @@
 class_name DeflectCue
 extends RefCounted
 ## 튕겨내기가 보이게 (사용자 2026-12-07 "잘 모르겠어 안보여" → 추천대로 A + C + 가장자리, 조사 노트 deflect_look_12-07.md).
-## A 튕기는 순간: 탄 자리(영웅 둘레)에 금·먹 붓 터짐 + 짧은 멈칫 + 편종 소리.
+## A 튕기는 순간: 탄 자리(영웅 둘레)에 금·먹 붓 터짐 + 짧은 멈칫 + 쇠 부딪는 "챙".
 ## C 쏜 적이 맞을 때: 큰 붓 터짐 + 멈칫 + 흔들림. 판에서 처음 튕겼을 때 한 번만 '튕겨내기' 글.
 ## 가장자리: 쏜 적이 화면 밖에서 맞으면 그쪽 화면 가장자리에 금빛 붓 획을 짧게 (빨강 없음).
 ## 수치·그림은 ArrowDeflectData (붓 그림만, 글은 우리말). 판정·피해는 그대로.
@@ -17,7 +17,7 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 	if d.cue_vfx:
 		Feedback.vfx_burst(d.cue_vfx, at, dir, d.cue_level)
 	if d.cue_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(d.cue_sfx, 0.0, d.cue_pitch)
+		FeedbackAudio.play(Feedback.instance, d.cue_sfx, d.sfx_gap, d.cue_pitch, 0.0, d.cue_db)
 	var p := _player(ctx)
 	if d.cue_stop > 0.0 and p and ctx.hit_stop_enabled:  # 멈춤 끈 쪽 (시뮬·도우미 영웅)은 멈추지 않음 (검토)
 		GameTime.stop_world(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true, 0.0, &"deflect_cue")

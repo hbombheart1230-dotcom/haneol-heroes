@@ -5,6 +5,7 @@
 ; 12-23 사용자: 광폭의 도화선 폭발(12-21)은 뺌 — 영웅 몸에 붙는 심지(디버프)가 대신한다. 등 화약통 그림(data/live3d)은 그대로.
 ; 12-23 사용자 "소다 화약통 아직도 짊어지고 있어 광폭전에 … 통은 도는건데 짊어지는게 아니고": 등 판을 뗐다. 통은 광폭의 외침부터 몸 둘레를 도는 것 하나 (Orbit_keg, 그림만 —
 ;   터지지 않음·판정 없음·시뮬에 없음). 필살 화약통이 터지면 불이 이 통으로 달려와 터지고 (PilsalFireRun) 기꺾, 통은 기꺾이 끝나고 1.5초 뒤 돌아온다.
+; 12-25 사용자 "문제가 너무 늦게 나와 마지막에만": 광폭 화약통을 체력 25% → 40%에 (소다만). 광폭 전에 안 나옴·되풀이 27초는 그대로.
 
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_pilsal_sweep.tres" id="blow_sweep"]
 [ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
@@ -67,7 +68,7 @@ step_stuck = 0.2
 hold_scale = 0.5
 pilsal_lines = PackedFloat32Array(0.8, 0.6)
 pilsal_repeat = 27.0
-pilsal_frenzy_line = 0.25
+pilsal_frenzy_line = 0.4
 pilsal_hit_frac = 0.35
 pilsal_final_windup = 1.8
 check_time = 0.0

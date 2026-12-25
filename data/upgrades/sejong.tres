@@ -32,6 +32,9 @@ value = 0.8
 [sub_resource type="Resource" id="Up_jeong_dmg"]
 script = ExtResource("2_up")
 id = &"jeong_dmg"
+word = "더 자주"
+row = &"many"
+line = "정음진이 더 자주 친다"
 title = "정음진 · 잦은 획"
 description = "글자가 25% 더 자주 친다"
 icon = ExtResource("icon_jeong_dmg")
@@ -50,6 +53,9 @@ value = 1.2
 [sub_resource type="Resource" id="Up_jeong_wide"]
 script = ExtResource("2_up")
 id = &"jeong_wide"
+word = "더 넓게"
+row = &"wide"
+line = "정음진 고리가 넓어진다"
 title = "정음진 · 넓은 고리"
 description = "글자 고리가 20% 넓어진다"
 icon = ExtResource("icon_jeong_wide")
@@ -105,6 +111,9 @@ scale_with = &"damage"
 [sub_resource type="Resource" id="Up_meteor_dmg"]
 script = ExtResource("2_up")
 id = &"meteor_dmg"
+word = "별 하나 더"
+row = &"many"
+line = "유성에 작은 별 하나 더"
 title = "유성 · 거듭 별"
 description = "작은 별이 하나 더 떨어져 다시 친다"
 icon = ExtResource("icon_meteor_dmg")
@@ -123,6 +132,9 @@ value = 1.25
 [sub_resource type="Resource" id="Up_meteor_wide"]
 script = ExtResource("2_up")
 id = &"meteor_wide"
+word = "더 넓게"
+row = &"wide"
+line = "유성이 더 넓게 터진다"
 title = "유성 · 큰 별"
 description = "떨어지는 자리가 25% 넓어진다"
 icon = ExtResource("icon_meteor_wide")
@@ -141,6 +153,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_star_more"]
 script = ExtResource("2_up")
 id = &"star_more"
+word = "한 번 더"
+row = &"many"
+line = "성좌진이 한 번 더 친다"
 title = "성좌진 · 거듭 반짝임"
 description = "별빛 줄이 한 번 더 반짝이며 친다"
 icon = ExtResource("icon_star_more")
@@ -156,16 +171,26 @@ property = &"line_width"
 op = 1
 value = 1.3
 
+[sub_resource type="Resource" id="Mod_star_dmg_wide"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"splash_radius"
+op = 1
+value = 1.068
+
 [sub_resource type="Resource" id="Up_star_dmg"]
 script = ExtResource("2_up")
 id = &"star_dmg"
+word = "더 넓게"
+row = &"wide"
+line = "성좌진이 더 넓게 친다"
 title = "성좌진 · 굵은 별빛"
-description = "별빛 줄이 30% 굵어진다"
+description = "별빛 줄과 별이 더 넓게 친다"
 icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0"), SubResource("Mod_star_dmg_wide")])
 
 [sub_resource type="Resource" id="Mod_star_fast_0"]
 script = ExtResource("3_mod")
@@ -177,6 +202,9 @@ value = 0.843
 [sub_resource type="Resource" id="Up_star_fast"]
 script = ExtResource("2_up")
 id = &"star_fast"
+word = "더 빨리"
+who = "모으기"
+line = "기를 더 빨리 모은다"
 title = "빠른 충전"
 description = "기 모으는 시간 -16%"
 icon = ExtResource("icon_star_fast")
@@ -206,16 +234,26 @@ property = &"mark_size"
 op = 1
 value = 1.1
 
+[sub_resource type="Resource" id="Mod_sundial_long_wide"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"radius"
+op = 1
+value = 1.0415
+
 [sub_resource type="Resource" id="Up_sundial_long"]
 script = ExtResource("2_up")
 id = &"sundial_long"
+word = "더 넓게"
+row = &"wide"
+line = "해시계가 더 넓게 늦춘다"
 title = "해시계 · 긴 그림자"
-description = "적이 0.5초 더 오래 느려진다"
+description = "해시계가 더 넓어지고 더 오래 늦춘다"
 icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1"), SubResource("Mod_sundial_long_2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_wide"), SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1"), SubResource("Mod_sundial_long_2")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")
@@ -245,6 +283,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_sundial_again"]
 script = ExtResource("2_up")
 id = &"sundial_again"
+word = "한 바퀴 더"
+row = &"many"
+line = "해시계가 한 바퀴 더 친다"
 title = "해시계 · 거듭 쓸기"
 description = "바늘이 한 바퀴 더 돌며\n작게 또 친다"
 icon = ExtResource("icon_sundial_dmg")
@@ -263,6 +304,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
+word = "하나 더"
+who = "막기"
+line = "공격을 한 번 막는다"
 title = "막기"
 description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
@@ -289,6 +333,9 @@ value = 0.894
 [sub_resource type="Resource" id="Up_letters"]
 script = ExtResource("2_up")
 id = &"letters"
+word = "더 빨리"
+who = "치기"
+line = "평타가 더 빨라진다"
 title = "문자탄 · 빠른 글자"
 description = "기본 공격 속도 +12%"
 icon = ExtResource("icon_letters")
@@ -307,6 +354,9 @@ value = 1.1
 [sub_resource type="Resource" id="Up_swift"]
 script = ExtResource("2_up")
 id = &"swift"
+word = "더 빨리"
+who = "걸음"
+line = "걸음이 더 빨라진다"
 title = "걸음"
 description = "이동 속도 +10%"
 icon = ExtResource("icon_swift")
@@ -336,4 +386,5 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_sundial_again"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_splash"), SubResource("Up_swift")])
-synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
+; 짝 둘과 갈래는 꺼 둠 (30 두 줄 셈): syn_a, syn_b
+synergies = Array[ExtResource("9_syn")]([])

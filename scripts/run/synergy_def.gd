@@ -6,6 +6,8 @@ extends Resource
 @export var id: StringName = &""
 @export var title: String = ""
 @export_multiline var description: String = ""
+## 짝이 맞는 순간 패에 적는 한 줄 (공백 빼고 12자 안).
+@export var line: String = ""
 ## 둘 다(모두) 가져야 하는 패 (UpgradeDef.id).
 @export var needs: Array[StringName] = []
 @export var effect: SynergyEffect

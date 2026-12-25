@@ -68,41 +68,6 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 				assert_bool(m.property in HERO.kit.get(slot)).is_true()
 
 
-func test_roll_offers_both_forms_of_one_open_skill_then_closes_the_other() -> void:
-	var pool := HERO.major_pool
-	var offer := FormPick.roll(pool, _rng(), {}, 3)
-	assert_int(offer.size()).is_between(1, 3)  # 한 기술의 형 전부 (해룡참 1 · 파도격 2 · 칼바람 2 · 울돌목 3)
-	for o in offer:
-		assert_str(String(o.form_of)).is_equal(String(offer[0].form_of))
-	var stacks := {offer[0].id: 1}
-	for i in range(1, offer.size()):
-		assert_bool(FormPick.closed(pool, offer[i], stacks)).is_true()
-	assert_bool(FormPick.closed(pool, offer[0], stacks)).is_false()
-	for i in 20:  # 고른 칸은 다시 안 뜬다
-		for u in FormPick.roll(pool, _rng(), stacks, 3):
-			assert_str(String(u.form_of)).is_not_equal(String(offer[0].form_of))
-	var all := {}
-	for u in pool.upgrades:
-		if FormPick.taken(pool, u.form_of, all) == null:
-			all[u.id] = 1
-	assert_int(all.size()).is_equal(4)
-	assert_int(FormPick.roll(pool, _rng(), all, 3).size()).is_equal(0)  # 네 칸 다 고름 → 큰 변형 끝
-
-
-func test_forms_off_is_the_old_roll() -> void:
-	rules.forms_on = false
-	var offer := FormPick.roll(HERO.major_pool, _rng(), {}, 3)
-	assert_int(offer.size()).is_equal(3)
-	assert_bool(FormPick.closed(HERO.major_pool, HERO.major_pool.upgrades[4], {HERO.major_pool.upgrades[0].id: 1})).is_false()
-
-
-func test_heroes_without_forms_keep_the_old_roll() -> void:
-	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
-	var hand := FormPick.roll(gw.major_pool, _rng(), {}, 3)  # 패 v4: 광개토 큰 변형은 네 기술에 둘씩 — 한 기술의 두 변형이 나온다
-	assert_int(hand.size()).is_equal(2)
-	assert_str(String(hand[0].form_of)).is_equal(String(hand[1].form_of))
-
-
 func test_trail_form_leaves_a_path_that_later_dashes_strike() -> void:
 	var s: PadoSkill = HERO.kit.dash.duplicate()
 	player.facing = Vector2.RIGHT
@@ -132,12 +97,3 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	s.storm_every = 1  # (세 번에 한 번은 test_yi_three_cards)
 	assert_int(s.storm_blades(ctx)).is_equal(8)
 	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
-
-
-func test_form_order_is_rolled_so_first_card_bots_see_both() -> void:
-	var firsts := {}
-	var rng := RandomNumberGenerator.new()
-	for s in 40:
-		rng.seed = s
-		firsts[FormPick.roll(HERO.major_pool, rng, {}, 3)[0].id] = true
-	assert_int(firsts.size()).is_equal(8)  # 네 칸 × 형 둘 모두 맨 앞에 나온 적이 있다

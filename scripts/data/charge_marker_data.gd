@@ -41,9 +41,9 @@ extends Resource
 @export var pip_size: float = 7.0
 @export var pip_empty: Color = Color(0.95, 0.91, 0.82, 0.6)
 @export var pip_full: Color = Color(0.95, 0.91, 0.82, 0.95)
-## 마디를 넘는 순간 소리 (마디마다 음이 오른다)와 고리가 잠깐 커지는 배율·시간.
-@export var stage_sfx: StringName = &"gugak_pyeon"
-@export var stage_pitch_step: float = 0.12
+## 마디를 넘는 순간 소리 (마디마다 아주 조금 오른다 — 맑은 종의 계단은 오락실 소리, 12-25. 세종만 편경 .tres)와 고리가 잠깐 커지는 배율·시간.
+@export var stage_sfx: StringName = &"mat_blade"
+@export var stage_pitch_step: float = 0.04
 @export var stage_pulse_scale: float = 1.18
 @export var stage_pulse_time: float = 0.14
 

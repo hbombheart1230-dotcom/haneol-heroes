@@ -4,6 +4,7 @@ extends SkillDef
 
 @export var delay: float = 0.25
 @export var radius: float = 130.0
+@export var radius_base: float = 130.0  ## 패 없을 때의 반경 (wide_k)
 ## 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
 @export var damage: int = 40
@@ -41,6 +42,11 @@ extends SkillDef
 ## 별 그림 크기(px, 0이면 orbit_px)와 붓 꼬리(라디안): 맞는 넓이는 orbit_px 그대로 (메인 12-24 "유성의 절반쯤 + 꼬리 획").
 @export var orbit_art_px: float = 0.0
 @export var orbit_tail: float = 0.0
+
+
+## 넓게 패로 넓어진 만큼 그림의 화면 상한도 늘린다 (30: 넓게 2장부터 맞는 자리만 커지고 그림은 그대로이던 것).
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:

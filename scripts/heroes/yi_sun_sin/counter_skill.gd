@@ -22,6 +22,14 @@ extends SkillDef
 @export var cone_deg: float = 0.0
 @export var cuts: int = 1
 @export var cut_gap: float = 0.08
+## 이 벰 수까지는 cut_gap, 그 위 (한 번 더 패)는 more_gap초씩 벌려 more_tilt(도)씩 번갈아 기울인다: 하나씩 세어지게 (30).
+@export var base_cuts: int = 3
+@export var more_gap: float = 0.0
+@export var more_tilt: float = 9.0
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
+## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
+@export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
 ## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
 @export var invuln_tail: float = 0.1
@@ -126,7 +134,7 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 		if k == 0:
 			first = cut.call()
 		elif ctx.player.is_inside_tree():
-			TickDelay.after(ctx.player.get_parent(), cut_gap * k, func() -> void:
+			TickDelay.after(ctx.player.get_parent(), cut_at(k), func() -> void:
 				if is_instance_valid(ctx.player):
 					cut.call())
 	return first
@@ -150,14 +158,26 @@ func _follow_after(ctx: SkillContext) -> void:
 	fc.hit_stop_enabled = ctx.hit_stop_enabled
 	fc.skill = d
 	var ratio := follow_after_ratio
-	TickDelay.after(ctx.player, float(cuts) * cut_gap + 0.2, func() -> void:
+	if grand:
+		TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap, func() -> void:
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
+				YiGrandFinish.lines(d, fc, maxi(roundi(damage * ratio), 3), 0.2))
+		return
+	TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap + 0.2, func() -> void:
 		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
 			d.follow_cuts(fc, ratio))
 
 
+## k번째 벰의 시각 (첫 벰 0).
+func cut_at(k: int) -> float:
+	if more_gap <= 0.0 or k < base_cuts:
+		return cut_gap * k
+	return cut_gap * (base_cuts - 1) + more_gap * (k - base_cuts + 1)
+
+
 ## 벨 동안 무적 시간: 첫 벰 ~ 마지막 벰 + 꼬리. 순수 계산.
 func invuln_time() -> float:
-	return maxf(cuts, 1) * cut_gap + invuln_tail
+	return cut_at(maxi(cuts, 1) - 1) + cut_gap + invuln_tail
 
 
 ## 다른 기술 끝에 붙는 순간이동 벰 (칼 갈래 변형: 4타 마무리 뒤, HaeryongSkill.counter_follow): 반격 부채 그대로, 피해만 ratio배.
@@ -211,7 +231,12 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
 		a = mid + (a - mid) * cut_span_k
 		b = mid + (b - mid) * cut_span_k
-		_cut_line(ctx, a, b)
+		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level)
+		if more_gap > 0.0 and k >= base_cuts:
+			var tilt := deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
+			a = mid + (a - mid).rotated(tilt)
+			b = mid + (b - mid).rotated(tilt)
+		draw_cut(ctx, a, b, w)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
@@ -231,12 +256,12 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 
 
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
-func _cut_line(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
+func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 	var art := Feedback.feel_data().stroke_art
 	if YiSwingStroke.on() and art:
-		YiSwingStroke.strip(ctx, art, a, b, cut_w * 2.4, cut_time, 0.05)
+		YiSwingStroke.strip(ctx, art, a, b, w * 2.4, cut_time, 0.05)
 	else:
-		ctx.fx.add_slash(a, b, cut_w, cut_time, fx_color)
+		ctx.fx.add_slash(a, b, w, cut_time, fx_color)
 
 
 ## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).

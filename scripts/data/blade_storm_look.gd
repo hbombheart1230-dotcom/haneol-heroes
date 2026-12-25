@@ -56,6 +56,9 @@ extends Resource
 ## 도중에 떠나면 시전 자리에 남아 이어 베는 그림자 (YiStormShadow). 비면 그림자 그림 없음 (칼은 그대로).
 @export var shadow: YiStormShadowData
 
+## 초승달 검기 (12-25 사용자): 있으면 잔 칼·막타를 그림 띠 대신 휜 칼날 한 획으로 긋는다 (YiCrescentFx).
+@export var crescent: YiCrescentData
+
 @export_group("환영검무식 연속 베기 (12-19 사용자 '칼바람은 고정 상태로 칼질만', 참고 느낌·구조만)")
 ## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).
 ## 각도는 겨눈 쪽 ±flurry_spread_deg 안에 황금비로 흩고, 줄 방향도 엇갈리게 기울인다. 몸은 제자리 (번쩍 없음).

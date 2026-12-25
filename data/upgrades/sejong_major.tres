@@ -24,12 +24,15 @@ value = 28.0
 [sub_resource type="Resource" id="Up_glyph_burst"]
 script = ExtResource("2_up")
 id = &"glyph_burst"
+auto = true
+word = "글자가 쏟아진다"
+line = "정음진 끝에 글자가 튄다"
 title = "정음진 · 스물여덟 자"
 description = "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간다"
 icon = ExtResource("icon_glyph_burst")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"tap"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_glyph_burst_0")])
 
@@ -48,7 +51,7 @@ description = "글자에 맞은 자리에 획이 한 번 더 그어져\n작게 �
 icon = ExtResource("icon_jeong_long")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"tap"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_echo_0")])
 
@@ -62,12 +65,15 @@ value = 3.0
 [sub_resource type="Resource" id="Up_orbit_stars"]
 script = ExtResource("2_up")
 id = &"orbit_stars"
+auto = true
+word = "별 셋이 돈다"
+line = "유성 뒤 별 셋이 돈다"
 title = "유성 · 떠도는 별"
 description = "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
 icon = ExtResource("icon_orbit_stars")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"dash"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_orbit_stars_0")])
 
@@ -86,7 +92,7 @@ description = "주변에 작은 별 넷이 더 떨어진다"
 icon = ExtResource("icon_major_shower")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"dash"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_shower_0")])
 
@@ -106,7 +112,7 @@ description = "별자리를 다 그으면
 icon = ExtResource("icon_major_big_dipper")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"charge"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_big_dipper_0")])
 
@@ -120,12 +126,15 @@ value = 1.0
 [sub_resource type="Resource" id="Up_star_redraw"]
 script = ExtResource("2_up")
 id = &"star_redraw"
+auto = true
+word = "한 번 더 긋는다"
+line = "성좌진을 두 번 긋는다"
 title = "성좌진 · 거듭 별자리"
 description = "별자리를 처음부터 한 번 더 긋는다"
 icon = ExtResource("icon_jeong_quick")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"charge"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_redraw_0")])
 
@@ -144,7 +153,7 @@ description = "느려진 적이 0.8초 완전히 멈춘다"
 icon = ExtResource("icon_major_stopped")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"counter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_stopped_0")])
 
@@ -158,12 +167,15 @@ value = 2.5
 [sub_resource type="Resource" id="Up_sundial_shade"]
 script = ExtResource("2_up")
 id = &"sundial_shade"
+auto = true
+word = "그늘이 남는다"
+line = "해시계 그늘이 남는다"
 title = "해시계 · 남는 그늘"
 description = "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 icon = ExtResource("icon_sundial_shade")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 form_of = &"counter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_shade_0")])
 

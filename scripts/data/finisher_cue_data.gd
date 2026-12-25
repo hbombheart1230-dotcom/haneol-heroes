@@ -1,6 +1,6 @@
 class_name FinisherCueData
 extends Resource
-## 마무리 준비 표시 (FinisherCue): 1·2·3을 이어 "다음 탭은 마무리(4타)"가 되면 발밑에 금빛 붓 고리 + 맑은 소리 한 번.
+## 마무리 준비 표시 (FinisherCue): 1·2·3을 이어 "다음 탭은 마무리(4타)"가 되면 발밑에 금빛 붓 고리 + 짧은 쇠 소리 한 번.
 ## 준비가 풀리면(연타 끊김·마무리 냄) 바로 사라진다. 색은 금빛/영웅색 (순적색은 적 위험 전용, #164).
 
 @export var enabled: bool = true
@@ -22,6 +22,6 @@ extends Resource
 @export var pulse_amount: float = 0.08
 ## 꺼질 때 옅어지는 시간(초) — 짧게 (풀리면 바로).
 @export var fade_time: float = 0.06
-## 켜질 때 한 번 (SfxBank 이름, 비면 소리 없음)과 높낮이.
-@export var sfx: StringName = &"gugak_pyeon"
-@export var sfx_pitch: float = 1.5
+## 켜질 때 한 번 (SfxBank 이름, 비면 소리 없음)과 높낮이. 콤보마다 나므로 맑은 종이 아니라 짧은 쇠 (12-25, 편경 1.5배 = "뾰롱").
+@export var sfx: StringName = &"mat_blade"
+@export var sfx_pitch: float = 1.15

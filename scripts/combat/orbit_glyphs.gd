@@ -96,6 +96,12 @@ var born := 0
 var fading := false
 var _lit := -INF  # 다시 이어진 나이 (글자가 한 번 또렷해진다)
 
+## 펼치는 때 안쪽 적을 한 번 (GlyphOpen, 정음진 넓게 30): 이 초에 걸쳐 가운데서 고리까지 (0 = 끔), 시작한 나이 (음수 = 끝남), 이미 지나간 적.
+var open_time := 0.0
+var open_at := 0.0
+var opened: Dictionary = {}
+var open_paid := false
+
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
 var finale: Callable = Callable()
@@ -212,6 +218,7 @@ func _physics_process(delta: float) -> void:
 	if single and not fading:
 		GlyphSingle.settle(self)
 	if ctx and not show_only and not fading:
+		GlyphOpen.tick(self)
 		var now := _age
 		var spots := glyph_positions()
 		for gi in spots.size():

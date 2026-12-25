@@ -51,7 +51,7 @@ static func _of(v: Resource, out: Array) -> void:
 		_put(out, d.hint, d.hint_px)
 		if d.count_text != "":
 			_put(out, d.count_text + COUNTS, d.hint_px)
-		_put(out, d.open_text, PilsalCounterAnswer.OPEN_PX)
+		_put(out, d.open_text, PilsalCounterAnswer.open_px(d.open_text))
 		if d.kind == PilsalAnswerData.Kind.COUNTER:
 			_put(out, d.hint, 60)
 		_put(out, d.missed_text, 96)
@@ -66,8 +66,9 @@ static func _of(v: Resource, out: Array) -> void:
 		_put(out, d.cut_text, 92)
 		if d.hasty_sec > 0.0:
 			_put(out, d.hasty_text, PilsalCounterAnswer.LONG_PX)
-			_put(out, "참거나 내달려라", PilsalCounterAnswer.LONG_PX)
+			_put(out, d.hint, PilsalCounterAnswer.LONG_PX)
 			_put(out, d.fooled_text, 72)
+			_put(out, d.dodged_text, BigBeatCueView.TIP_PX, 10)
 	elif v is BossDebuffData:
 		_put(out, (v as BossDebuffData).word, (v as BossDebuffData).word_px)
 	elif v is BossFlagData:

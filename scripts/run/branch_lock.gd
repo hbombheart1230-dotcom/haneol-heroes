@@ -51,6 +51,8 @@ static func weight(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> floa
 static func top(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> int:
 	if u == null:
 		return 0
+	if u.row != &"":  # 두 줄 셈: 난이도의 한 줄 장 수 (갈래 덤 없음)
+		return SkillRows.full()
 	if u.max_stacks <= 1 or u.branch == &"" or (locked(pool, stacks) != u.branch and not CardFree.on):  # 곁 모드: 두 갈래 다 끝까지
 		return u.max_stacks
 	return u.max_stacks + maxi(UpgradeFormsData.get_default().lock_extra_stacks, 0)
