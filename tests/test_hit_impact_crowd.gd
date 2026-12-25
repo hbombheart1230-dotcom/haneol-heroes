@@ -51,3 +51,15 @@ func test_thunder_hit_has_no_core_dot() -> void:
 		assert_float(HitImpactData.style_k(d.style_core_alpha, s)).is_equal(1.0)
 	assert_float(HitImpactData.style_k(d.style_core_scale, HitImpactLayer.Style.THUNDER)).is_greater(0.0)
 	assert_float(HitImpactData.style_k(HitImpactData.new().style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(1.0)
+
+
+## 맞은 자리 불꽃 (31): 영웅마다 제 색이고 흰 덩어리가 아니다 (순신 푸른 쪽, 세종 금빛, 사임당 보라).
+func test_flame_wears_the_hero_colour() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	var c := d.flame_colors
+	assert_int(c.size()).is_equal(HitImpactLayer.Style.size())
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(c[s].s).is_greater(0.5)
+	assert_bool(c[HitImpactLayer.Style.WATER].b > c[HitImpactLayer.Style.WATER].r * 2.0).is_true()
+	assert_bool(c[HitImpactLayer.Style.GOLD].r > c[HitImpactLayer.Style.GOLD].b * 3.0).is_true()
+	assert_bool(c[HitImpactLayer.Style.PETAL].b > c[HitImpactLayer.Style.PETAL].g * 2.0).is_true()

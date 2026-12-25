@@ -208,7 +208,9 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, data.ring_color_alpha * fade * core_a))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0 and core_a > 0.0:
-		_flame(p, d, core * lite_k, ck, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m * core_a), _seed[i])
+		var fa := (1.0 - ck) * m * core_a
+		_flame(p, d, core * lite_k, ck, Color(data.flame_colors[style] if style < data.flame_colors.size() else _color[i], fa),
+			Color(data.core_color.lerp(_color[i], data.core_tint), fa), _seed[i])
 
 
 ## 우두머리 몸 원과 겹친 충격의 진하기 배율 (고리 지름 기준). 우두머리 없으면 1.
@@ -276,8 +278,8 @@ func _put_dot(at: Vector2, r: float, c: Color, seed: float = 0.0) -> void:
 
 
 ## 밝은 심 = 짧은 붓 불꽃 (31, 광개토 28 견본을 모든 영웅에게: 둥근 심은 맞은 적마다 뜬 흰 공으로 읽혔다). 맞은 쪽으로 솟는 혀 셋, 혀마다 끝이 둘로
-## 갈라진다. r = 둥근 심이 차지하던 반지름, k = 0 → 1 (길어지며 가늘어짐). 붐비면 가운데 혀만. 줄기와 같은 겹이라 그리기 수는 그대로.
-func _flame(at: Vector2, d: Vector2, r: float, k: float, c: Color, seed: float) -> void:
+## 갈라진다. 몸은 영웅 색, 가운데 혀 속만 가는 밝은 심 (떼를 때려도 화면이 하얘지지 않게). r = 둥근 심이 차지하던 반지름, k = 0 → 1 (길어지며 가늘어짐). 붐비면 가운데 혀만. 줄기와 같은 겹이라 그리기 수는 그대로.
+func _flame(at: Vector2, d: Vector2, r: float, k: float, c: Color, heart: Color, seed: float) -> void:
 	if r <= 1.0:
 		return
 	for j in (1 if _lite else 3):
@@ -290,6 +292,8 @@ func _flame(at: Vector2, d: Vector2, r: float, k: float, c: Color, seed: float) 
 		for side: float in [-1.0, 1.0]:  # 갈라진 끝
 			var tip := v.rotated(0.34 * side)
 			_streak.stamp(Transform2D(tip.angle(), root + v * long * 0.45), Rect2(0.0, -thick * 0.22, long * 0.62, thick * 0.44), c)
+		if main and not _lite:
+			_streak.stamp(Transform2D(v.angle(), root), Rect2(0.0, -thick * 0.2, long * 0.7, thick * 0.4), heart)
 
 
 ## 열십자 불꽃 (곧은 선 대신 붓 줄기 두 획).
