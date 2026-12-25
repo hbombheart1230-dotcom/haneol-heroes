@@ -1477,3 +1477,12 @@ msgstr "Petals hop"
 msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
+
+msgid "거듭 베기"
+msgstr "Recut"
+
+msgid "외줄기"
+msgstr "Single Line"
+
+msgid "사방 검기"
+msgstr "Blade Ring"

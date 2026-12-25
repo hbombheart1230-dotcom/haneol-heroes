@@ -75,10 +75,13 @@ func test_call_fires_only_from_the_trigger_skill() -> void:
 	assert_object(eff.call_def(ctx)).is_null()
 
 
-func test_shade_strikes_the_strongest_enemy_hardest() -> void:
-	assert_object(HeroShade.strongest([])).is_null()
+func test_shade_stands_clear_of_the_hero_and_picks_the_strongest() -> void:
+	var p := HeroShade.plan(Vector2.ZERO, Vector2.RIGHT, 300.0, 90.0, Vector2(300, 0), [])
+	assert_float((p[0] as Vector2).distance_to(Vector2(300, 0))).is_greater_equal(HeroShade.GAP - 0.01)
+	assert_object(p[1]).is_null()
 	assert_float(HeroShade.STRONG_K).is_greater(1.0)
-	assert_float(HeroShade.TAIL).is_greater(0.0)
+	var total := HeroShade.APPEAR + HeroShade.RUN + HeroShade.BREATH + HeroShade.CUT + HeroShade.FADE
+	assert_float(total).is_between(0.7, 0.9)
 
 
 func test_trail_form_gives_the_dash_a_shade() -> void:
