@@ -3,7 +3,8 @@ extends SceneTree
 ## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 체력만 끝없이. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
 ## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
-## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d
+## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
+## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
 ## 되풀이 간격 (초): 4타 마무리·내닫기·기 모으기·반격이 실제로 나오는 간격쯤 (card_real_probe의 DUELS와 같은 값).
@@ -113,13 +114,16 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var log := {"crowd": 0, "boss": 0, "n": 0}
 	var turn := randf() * TAU
-	for i in (15 if with_boss else 14):
-		var is_boss := with_boss and i == 14
+	var foes := int(_env("HH_LOSS_FOES", "14"))
+	var body: Array[Enemy] = []
+	for i in foes + (1 if with_boss else 0):
+		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
 		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))
 		if e == null:
 			continue
+		body.append(e)
 		e.health.max = 99999999
 		e.health.current = 99999999
 		var side := "boss" if is_boss else "crowd"
@@ -131,6 +135,8 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		caster._cd[s] = 0.0
 	var next := plan.map(func(p: StringName) -> float: return 0.0 if p == plan[0] else 3.0)  # 매화는 벌레가 모인 뒤부터
 	var casts := 0
+	var slow_top := 0
+	var slow_sum := 0
 	for f in roundi(SECS * 60.0):
 		for i in plan.size():
 			if f / 60.0 >= next[i]:
@@ -141,4 +147,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
 		await _frame()
 		player.global_position = spot
-	return "떼 %d 대장 %d 타 %d 쓴 번 %d" % [log["crowd"], log["boss"], log["n"], casts]
+		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
+		slow_top = maxi(slow_top, slowed)
+		slow_sum += slowed
+	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0]
