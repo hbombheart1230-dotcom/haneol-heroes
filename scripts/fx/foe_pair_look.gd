@@ -5,6 +5,9 @@ extends RefCounted
 ## 깨지면 같은 띠에 "협공이 깨졌다" (금빛). 고리·빨강 없음. 시뮬에서는 안 그린다.
 
 
+const LANE_WIDE := 200.0  ## 가장 넓은 첫 예고 띠 (px)
+const LANE_PAST := 100.0
+
 ## 협공 글이 떠 있는 동안 (실제 시각 ms): 타수 글·'경지 오름'이 잠깐 비킨다 (읽힘이 첫째, 메인 12-24).
 static var loud_until := 0
 
@@ -20,12 +23,12 @@ static func _fx() -> FxLayer:
 	return fb.fx if fb else null
 
 
-static func called(p: FoePairs, _hero: Node2D) -> void:
+static func called(p: FoePairs, hero: Node2D) -> void:
 	again(p, p.data.call_time)  # 몸짓은 시뮬에서도 같게 (그림만). 외침 칸이 없는 적(방패 든 이)은 선 채로 — 없는 동작을 불러 오류가 났다 (12-25)
 	var d := p.data
 	if _fx() == null:
 		return
-	if FoePairNote.fresh(p.last, d.note_times) and _say(p.call_text(), UiStyle.PAPER, p):
+	if FoePairNote.fresh(p.last, d.note_times) and _say(p.call_text(), UiStyle.PAPER, p, hero):
 		FoePairNote.count_up(p.last, d.note_times)
 
 
@@ -42,7 +45,8 @@ static func broke(p: FoePairs, hero: Node2D) -> void:
 		_say(p.data.break_text, UiStyle.GOLD, p)
 
 
-static func _say(text: String, col: Color, p: FoePairs) -> bool:
+## hero를 주면 (외칠 때) 곧 뜰 첫 붉은 예고의 길도 비킨다: 띠가 떠 있는 동안 (note_time) 먼저 치는 쪽의 예고가 시작된다.
+static func _say(text: String, col: Color, p: FoePairs, hero: Node2D = null) -> bool:
 	var avoid: Array[Rect2] = []
 	for one in [p.herder, p.waiter]:  # 지금 자리와 뛰어갈 자리의 머리·이름표
 		if FoePairs._alive(one):
@@ -50,10 +54,25 @@ static func _say(text: String, col: Color, p: FoePairs) -> bool:
 			avoid.append(_head(e, e.global_position))
 			if e.has_meta(FoePairMoves.GOAL):
 				avoid.append(_head(e, (e.get_meta(FoePairMoves.GOAL) as Array)[0]))
+	if hero and FoePairs._alive(p.herder):
+		var ct := p.herder.get_viewport().get_canvas_transform()
+		avoid.append_array(lane(ct * p.herder.global_position, ct * hero.global_position))
 	if not FoePairNote.show_line(text, col, p.data, avoid):
 		return false
 	loud_until = Time.get_ticks_msec() + int(p.data.note_time * 1000.0)
 	return true
+
+
+## 순수: from에서 to를 지나 LANE_PAST까지의 길을 덮는 네모들 (서로 반씩 겹쳐 머리보다 무겁게 센다).
+static func lane(from: Vector2, to: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var dir := (to - from).normalized()
+	var far := from.distance_to(to) + LANE_PAST
+	var at := 0.0
+	while at <= far:
+		out.append(Rect2(from + dir * at - Vector2.ONE * LANE_WIDE * 0.5, Vector2.ONE * LANE_WIDE))
+		at += LANE_WIDE * 0.5
+	return out
 
 
 ## e가 at에 섰을 때 머리와 이름표가 차지하는 화면 자리.

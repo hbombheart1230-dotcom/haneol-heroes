@@ -1677,7 +1677,7 @@ msgid "차례로 달려든다"
 msgstr "One after another"
 
 msgid "협공이 깨졌다"
-msgstr "Pincer broken"
+msgstr "Team attack broken"
 
 msgid "산 것을 찾는 중입니다…"
 msgstr "Looking for your purchase…"

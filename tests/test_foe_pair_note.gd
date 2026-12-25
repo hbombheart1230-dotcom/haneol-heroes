@@ -59,10 +59,22 @@ func test_lines_are_short() -> void:
 	var d := FoePairs.table()
 	for lang: String in [Loc.KO, Loc.EN]:
 		Loc.apply(lang)
-		for m in d.moves:
-			var s := Loc.t(m.call_text)
+		for text: String in d.moves.map(func(m: FoePairMoveData) -> String: return m.call_text) + [d.break_text]:
+			var s := Loc.t(text)
 			var w := UiStyle.TITLE_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.text_px).x + d.text_px * 1.6
 			assert_float(w).override_failure_message("%s: %.0fpx" % [s, w]).is_less_equal(360.0)
 			if lang == Loc.EN:
-				assert_str(s).override_failure_message("영어가 없다: " + s).is_not_equal(m.call_text)
+				assert_str(s).override_failure_message("영어가 없다: " + s).is_not_equal(text)
 	Loc.apply(Loc.KO)
+
+
+## 외침 띠는 먼저 치는 쪽에서 영웅으로 오는 붉은 예고의 길을 비킨다 (메인 12-26). 적이 위·아래·옆·비스듬히 있어도.
+func test_line_keeps_off_the_first_red_tell() -> void:
+	var d := FoePairs.table()
+	var view := Vector2(720, 1280)
+	var hero := view * 0.5
+	for deg in range(0, 360, 30):
+		var road := FoePairLook.lane(hero + Vector2.from_angle(deg_to_rad(deg)) * 300.0, hero)
+		var box := FoePairNote._box(view, 360.0, FoePairNote.pick_y(view, 360.0, d, road), d.text_px)
+		for r in road:
+			assert_bool(box.intersects(r)).override_failure_message("%d도" % deg).is_false()
