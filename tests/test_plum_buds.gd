@@ -62,7 +62,8 @@ func test_first_bud_opens_on_the_crowd_and_hits_each_foe_once() -> void:
 	var s := _p.hero.kit.counter as PlumBlossomSkill
 	var a := _soldier(Vector2(20, s.radius + 90.0))
 	var b := _soldier(Vector2(-30, s.radius + 100.0))
-	var inside := _soldier(Vector2(0, 60))
+	var inside := _soldier(Vector2(0, 150))  # 꽃잎이 부는 길
+	var away := _soldier(Vector2(0, -150))
 	var hits := {}
 	for e: Enemy in _all:
 		hits[e] = 0
@@ -72,7 +73,7 @@ func test_first_bud_opens_on_the_crowd_and_hits_each_foe_once() -> void:
 	assert_float(n.spots[0].y).is_greater(s.radius)
 	for i in 60:
 		n._physics_process(1.0 / 60.0)
-	assert_array([hits[a], hits[b], hits[inside]]).is_equal([1, 1, 0])
+	assert_array([hits[a], hits[b], hits[inside], hits[away]]).is_equal([1, 1, 1, 0])
 	for z in get_children().filter(func(x: Node) -> bool: return x is DamageZone):
 		assert_int((z as DamageZone).damage).is_equal(0)  # 꽃자리는 느림만
 		z.free()

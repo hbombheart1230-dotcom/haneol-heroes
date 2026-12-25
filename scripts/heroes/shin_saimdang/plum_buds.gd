@@ -1,10 +1,12 @@
 class_name PlumBuds
 extends Node2D
 ## 매화 '더 넓게' (32): 넓게 한 장마다 큰 매화 밖으로 가지가 하나 뻗어 작은 매화가 핀다. 반경만 22씩 커져 고른 것이 안 보였다 (40명 재기: 넓게 한 장 +3%).
-## 자리는 큰 꽃 바로 밖에서 적이 많은 곳부터 (화면 안, 서로와 큰 꽃에 겹치지 않게). 적마다 한 번 치고 (피해 bud_share배) 느린 꽃자리를 남긴다. 회복은 없다.
+## 자리는 큰 꽃 바로 밖에서 적이 많은 곳부터 (화면 안, 서로와 큰 꽃에 겹치지 않게). 피면서 둘레를 치고 느린 꽃자리를 남긴 뒤, 꽃잎이 가운데 쪽으로 불어
+## 지나가는 적을 친다 (적은 영웅 곁에 몰려 바깥 꽃만으로는 거의 헛쳤다). 꽃 하나가 적 하나를 한 번만 (피해 bud_share배). 회복은 없다.
 ## 맞은 적에게서 튀는 변형 '꽃잎 튐'(PetalHop)과 달리 땅에 핀다. 그림은 있는 매화 그림의 굵은 가지와 큰 꽃 쪽만 오려 쓴다, 적 아래 층 (SkillArtLayer). 수치는 PlumBlossomSkill의 bud_*.
 
 const FLOWER := preload("res://assets/vfx/plum.png")
+const PETAL := preload("res://assets/vfx/plum_petal.png")
 const WASH := preload("res://assets/vfx/ink_wash.png")
 const ANGLES := 48      ## 자리를 고를 때 둘러보는 방향 수
 const APART := 1.8     ## 작은 꽃끼리의 거리 (작은 꽃 반경의 배)
@@ -18,6 +20,10 @@ const BLOOMS: Array[Vector3] = [Vector3(70, 66, 62), Vector3(147, 100, 34), Vect
 const GROW := 0.12      ## 가지가 뻗는 초
 const POP := 0.14       ## 꽃이 피는 초
 const DRY := 0.4
+const BLOW_AFTER := 0.1  ## 피고 나서 꽃잎이 떠나기까지
+const PETALS := 11       ## 꽃 하나에서 부는 꽃잎 수
+const PETAL_SIZE := 46.0
+const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
 
 var ctx: SkillContext
 var sk: PlumBlossomSkill
@@ -25,6 +31,8 @@ var spots: Array[Vector2] = []  ## 큰 꽃 가운데에서 본 자리
 var _mults := {}  ## 누른 순간의 받는 피해 배율 (반격·처벌 배율이 큰 꽃에서 끊겨도 그대로 받게, BeatHits keep_cast_mult와 같다)
 var _t := 0.0
 var _open := 0
+var _hit: Array[Dictionary] = []  ## 꽃마다 이미 친 적의 id
+var _seeds := PackedVector3Array()  ## 꽃잎마다 옆 자리, 앞뒤, 도는 처음 각 (그림만)
 
 
 static func start(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, cards: int) -> PlumBuds:
@@ -34,6 +42,10 @@ static func start(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, 
 	n.ctx = p_ctx
 	n.sk = p_sk
 	n.spots = pick(p_ctx, p_sk, center, mini(cards, p_sk.bud_max))
+	for i in n.spots.size():
+		n._hit.append({})
+	for i in PETALS * n.spots.size():
+		n._seeds.append(Vector3(VfxRng.range_f(-1.0, 1.0), VfxRng.range_f(0.0, 1.0), VfxRng.range_f(0.0, TAU)))
 	for en in p_ctx.enemies_in_radius(center, p_sk.radius + p_sk.bud_radius * 3.0):
 		n._mults[en.get_instance_id()] = en._damage_mult
 	p_ctx.add_to_world(n, center)
@@ -79,20 +91,43 @@ func open_at(i: int) -> float:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	while _open < spots.size() and _t >= open_at(_open):
-		_strike(global_position + spots[_open])
+		_bloom(_open)
 		_open += 1
+	for i in _open:
+		var was := blown(_t - delta - open_at(i))
+		var now := blown(_t - open_at(i))
+		if now > was:  # 꽃잎이 지나간 자리의 적
+			for en in ctx.enemies_near_segment(global_position + lane(i, was), global_position + lane(i, now), sk.bud_blow_width):
+				_strike(i, en)
 	if _t >= open_at(maxi(spots.size() - 1, 0)) + sk.bud_time + DRY:
 		queue_free()
 	queue_redraw()
 
 
-func _strike(at: Vector2) -> void:
+## 꽃잎이 간 몫 0~1 (피고 나서 t초).
+func blown(t: float) -> float:
+	return clampf((t - BLOW_AFTER) / maxf(sk.bud_blow_secs, 0.01), 0.0, 1.0)
+
+
+## i번 꽃에서 가운데 쪽으로 k만큼 간 자리. 가운데(영웅 자리) 조금 앞에서 끝난다.
+func lane(i: int, k: float) -> Vector2:
+	return spots[i].lerp(spots[i].normalized() * sk.radius * sk.bud_blow_to, k)
+
+
+## i번 꽃이 적 하나를 친다 (한 번만).
+func _strike(i: int, en: Enemy) -> void:
+	if not is_instance_valid(en) or not en.health.is_alive() or _hit[i].has(en.get_instance_id()):
+		return
+	_hit[i][en.get_instance_id()] = true
 	var dmg := roundi(sk.damage * sk.bud_share)
+	var k: float = _mults.get(en.get_instance_id(), en._damage_mult)
+	ctx.tick_hit(en, maxi(roundi(dmg * k / en._damage_mult) if en._damage_mult > 0.0 else dmg, 1))
+
+
+func _bloom(i: int) -> void:
+	var at := global_position + spots[i]
 	for en in ctx.enemies_in_radius(at, sk.bud_radius):
-		if not is_instance_valid(en) or not en.health.is_alive():
-			continue
-		var k: float = _mults.get(en.get_instance_id(), en._damage_mult)
-		ctx.tick_hit(en, maxi(roundi(dmg * k / en._damage_mult) if en._damage_mult > 0.0 else dmg, 1))
+		_strike(i, en)
 	if sk.field_slow < 1.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -129,6 +164,17 @@ func _draw() -> void:
 					pts.append(c - ROOT)
 					uvs.append(c / 256.0)
 				draw_colored_polygon(pts, Color(sk.bud_tint, fade), uvs, FLOWER)
+	for i in _open:  # 안으로 부는 꽃잎: 머리는 치는 자리를 따라가고 뒤로 흩어진다
+		var t := _t - open_at(i) - BLOW_AFTER
+		var dir := -spots[i].normalized()
+		for j in PETALS:
+			var s := _seeds[i * PETALS + j]
+			var k := (t - s.y * 0.12) / maxf(sk.bud_blow_secs, 0.01)
+			if k <= 0.0 or k >= 1.5:
+				continue
+			var at := lane(i, minf(k, 1.0)) + dir * 40.0 * maxf(k - 1.0, 0.0) + dir.orthogonal() * (s.x * sk.bud_blow_width * 0.85 + 14.0 * sin(k * 5.0 + s.z))
+			draw_set_transform(at, s.z + k * 6.0, Vector2(1.0, 0.5 + 0.5 * absf(cos(k * 7.0 + s.z))))
+			draw_texture_rect(PETAL, Rect2(-Vector2.ONE * PETAL_SIZE * 0.5, Vector2.ONE * PETAL_SIZE), false, Color(PETAL_LIT, clampf((1.5 - k) / 0.5, 0.0, 1.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

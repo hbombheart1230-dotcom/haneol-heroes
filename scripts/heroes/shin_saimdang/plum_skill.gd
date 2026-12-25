@@ -44,6 +44,9 @@ extends SkillDef
 @export var bud_delay: float = 0.26  ## 첫 작은 꽃이 피는 때 (큰 꽃이 다 핀 뒤)
 @export var bud_gap: float = 0.07
 @export var bud_time: float = 1.2    ## 작은 꽃자리가 남는 초 (느림만)
+@export var bud_blow_secs: float = 0.3   ## 핀 꽃에서 꽃잎이 안으로 부는 초
+@export var bud_blow_width: float = 65.0 ## 부는 길의 반폭 px
+@export var bud_blow_to: float = 0.25    ## 길이 끝나는 자리 (큰 매화 반경의 몫)
 @export var bud_tint: Color = Color(1.45, 1.2, 1.3)
 @export var bud_wash: Color = Color(1.0, 0.62, 0.72, 0.85)  ## 꽃잎 밑에 까는 분홍
 
