@@ -65,7 +65,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		var d := off.length()
 		if d > 0.001 and d < r:
 			push += off / d * (1.0 - d / r)
-	push = push * e.separation_strength + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
+	push = push * (Enemy.AI.ring_push if e.brain and e.brain.on_ring else e.separation_strength) + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
 	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k * catchup
 
 

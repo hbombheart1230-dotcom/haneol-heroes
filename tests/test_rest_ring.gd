@@ -42,6 +42,32 @@ func _resting(ai: EnemyAIData, id: int, at: Vector2, beh: EnemyBehaviourData = n
 	return b
 
 
+## 같은 데서 나온 둘이 나란히 붙어 오지 않는다: 1초 안에 몸 하나 넘게 벌어진다 (진짜 적의 걸음, EnemySteer).
+func test_two_from_the_same_spot_come_apart_on_the_way() -> void:
+	var hero: Node2D = auto_free(Node2D.new())
+	add_child(hero)
+	hero.global_position = HERO
+	var pair: Array[Enemy] = []
+	for i in 2:
+		var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+		e.data = load("res://data/enemies/chaser.tres")
+		e.ai_seed = 10 + i
+		add_child(auto_free(e))
+		e.target = hero
+		e.global_position = HERO + Vector2(480, 12 * i)
+		e.brain.ready_in = 2.0
+		pair.append(e)
+	for t in 60:
+		for e in pair:
+			e.brain.hit_age = INF
+			EnemySteer.sense(e)
+			e.brain.look(HERO, t / 60.0)
+		for e in pair:
+			e.global_position += EnemySteer.chase(e, pair) / 60.0
+	assert_bool(pair[0].brain.on_ring and pair[1].brain.on_ring).is_true()
+	assert_float(pair[0].global_position.distance_to(pair[1].global_position)).is_greater(pair[0].body_radius * 2.0 + 8.0)
+
+
 ## 한쪽에서 몰려온 열이 저마다 다른 자리에 벌려 선다.
 func test_a_pack_from_one_side_spreads_out() -> void:
 	var ai := _ai()

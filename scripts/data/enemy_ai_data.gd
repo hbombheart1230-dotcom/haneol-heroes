@@ -151,6 +151,8 @@ extends Resource
 @export var rest_hit_stay: float = 0.8
 ## 자리를 잡는 졸병끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
 @export var ring_gap: float = 60.0
+## 자리로 가는 졸병이 서로 밀어내는 세기 (달리는 힘 = 1). 약하면 같은 데서 나온 둘이 나란히 붙어 온다 (만주 넷째 물결 점 그림 12-25).
+@export var ring_push: float = 2.0
 ## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
 @export var lead_aim_level: int = -1
 @export var lead_aim_k: float = 0.6
