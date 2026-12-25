@@ -25,8 +25,7 @@ var rest := 0.0
 var author: Enemy
 var reader: Enemy
 ## 셈 (시험·재기): 피함을 봄 · 노려봄 · 예고 · 맞힘 · 접음. 못 고른 까닭 = 혼자 · 다 바쁨 · 안 닿음 (또는 걸어 나갈 여유 없음).
-var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0,
-		"l_reader": 0, "l_held": 0, "l_author": 0, "l_wait": 0, "l_reach": 0, "l_walk": 0}  # l_* = 노려보다 접은 까닭
+var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0}  # l_* = 노려보다 접은 까닭 (LandingReadWhy)
 var _plan: EnemyAttackData
 var _was: EnemyAttackData
 var _strikes := 0
@@ -149,34 +148,24 @@ func _pick() -> void:
 			_plan = a
 	if reader == null:  # 적장이 다가오는 틈: wait_max까지 다시 본다
 		if left <= -data.wait_max:
-			counts[_why_none()] += 1
+			LandingReadWhy.add(self, LandingReadWhy.none(self))
 			drop()
 		return
 	counts["look"] += 1
 	step = Step.LOOK
 	left = data.look_time
 	reader.set_meta(BossPilsalAnswer.STAND, true)
+	reader.attack.hold(0.1)  # 이 틱 안에 제 공격을 시작하지 않게 (다음 틱부터는 _look이)
 	var now := FightSense.now()  # 몸을 낮춤: 적장 행동의 티와 같은 길 (CommanderMoves.tell_squash)
 	reader.set_meta(CommanderMoves.TELL_FROM, now)
 	reader.set_meta(CommanderMoves.TELL_UNTIL, now + data.look_time)
 
 
-func _why_none() -> String:
-	var why := "alone"
-	for c in sp.get_children():
-		var e := c as Enemy
-		if e and e != author and _alive(e) and CommanderSpacing.yields(e):
-			if can_read(e):
-				return "far"
-			why = "busy"
-	return why
-
-
-## 이어 노릴 수 있는 적장인가: 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.
+## 이어 노릴 수 있는 적장인가 (맞아서 짧게 멈칫한 것은 괜찮다 — 예고는 풀린 뒤에): 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.
 func can_read(e: Enemy) -> bool:
 	return e != author and _alive(e) and CommanderSpacing.yields(e) and not FoePairs.helper(e.data) and e.formation == null and on_for(e) \
 		and e.attack != null and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and not e.is_stunned() \
-		and not e.is_frozen() and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
+		and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
 		and FightSense.on_screen(sp, e.global_position) != 0
 
 
@@ -246,7 +235,7 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	var why := "l_reader" if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if _hold_author() else "l_author"
+	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if _hold_author() else "l_author"
 	if why != "":  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
 		drop(why)
 		return
@@ -254,7 +243,7 @@ func _look() -> void:
 	reader.attack.hold(0.1)
 	if left > 0.0:
 		return
-	if _hero.is_dashing() or _telling() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중이 아닐 때만 시작
+	if _hero.is_dashing() or _telling() or reader.is_frozen() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중도 맞아 멈칫한 중도 아닐 때만 시작
 		if left <= -data.wait_max:
 			drop("l_wait")
 		return
@@ -374,7 +363,7 @@ func _restore() -> void:
 ## 접는다: 떠 있던 제 예고는 거두고 원래 공격으로.
 func drop(why: String = "") -> void:
 	if why != "":
-		counts[why] += 1
+		LandingReadWhy.add(self, why)
 	if step != Step.IDLE:
 		counts["drop"] += 1
 	if _alive(reader):

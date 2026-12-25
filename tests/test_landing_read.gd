@@ -299,3 +299,17 @@ func test_copy_keeps_damage_bands() -> void:
 	var d := EnemyAttackData.new()
 	d.set_meta(CommanderKit.FRAC, PackedFloat32Array([0.1, 0.2, 0.3]))
 	assert_bool(reads.once(d).has_meta(CommanderKit.FRAC)).is_true()
+
+
+## 노려보다 맞아 짧게 멈칫해도 접지 않는다: 풀린 뒤에 예고를 시작한다 (봇 재기 12-25: 접힌 까닭의 대부분).
+func test_hit_stop_does_not_cancel_the_look() -> void:
+	_dodge(Vector2(-60, 160))
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
+	b._freeze_left = 0.05
+	_run(0.5)  # 적의 틱을 멈춰 두어 멈칫이 그대로다
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
+	b._freeze_left = 0.0
+	_run(1.0, func() -> bool: return reads.step == LandingRead.Step.TELL)
+	assert_int(reads.step).is_equal(LandingRead.Step.TELL)
+	assert_object(reads.reader).is_same(b)
