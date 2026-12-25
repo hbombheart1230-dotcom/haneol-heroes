@@ -1098,7 +1098,7 @@ msgstr "The earth cracks four ways,\nhitting foes along the cracks"
 msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
-msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 네 번 내리꽂힌다"
+msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 거듭 내리꽂힌다"
 msgstr "At full charge, every bolt joins into\none pillar that strikes a foe 4 times"
 
 msgid "정복자의 일격 · 되찍기"
@@ -1319,3 +1319,54 @@ msgstr "Dragon Cleave sweeps wider"
 
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
+
+msgid "뇌진격이 더 넓어진다"
+msgstr "Quake Strike grows wider"
+
+msgid "뇌진격이 한 번 더 울린다"
+msgstr "Quake Strike shakes once more"
+
+msgid "벽력돌파가 더 넓어진다"
+msgstr "Thunder Rush grows wider"
+
+msgid "벽력돌파가 한 번 더 친다"
+msgstr "Thunder Rush strikes once more"
+
+msgid "벼락 셋 더"
+msgstr "3 more bolts"
+
+msgid "낙뢰가 셋 더 떨어진다"
+msgstr "3 more bolts fall"
+
+msgid "정복자의 일격이 더 넓어진다"
+msgstr "Conqueror's Blow grows wider"
+
+msgid "정복자의 일격이 한 번 더 친다"
+msgstr "Conqueror's Blow hits once more"
+
+msgid "낙뢰가 더 넓게 터진다"
+msgstr "Bolts burst wider"
+
+msgid "낙뢰 · 넓은 벼락"
+msgstr "Lightning · Wide Bolts"
+
+msgid "뇌진격 뒤 땅이 또 울린다"
+msgstr "The ground shakes again"
+
+msgid "길에 전기가 남는다"
+msgstr "Leaves a shock trail"
+
+msgid "벽력돌파 길에 전기가 남는다"
+msgstr "Thunder Rush leaves a shock trail"
+
+msgid "한 기둥이 내리꽂힌다"
+msgstr "One great pillar"
+
+msgid "낙뢰가 한 기둥으로 모인다"
+msgstr "Bolts gather into one pillar"
+
+msgid "또 내리찍는다"
+msgstr "Slams again"
+
+msgid "정복자의 일격이 또 내리찍는다"
+msgstr "Conqueror's Blow slams again"
