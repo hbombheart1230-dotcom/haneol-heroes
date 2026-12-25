@@ -40,6 +40,9 @@ extends Resource
 @export_group("피한 자리 이어치기 (CommanderKit)")
 ## 큰 공격을 피하면 (맞으면 없음) 이 공격으로 내닫기 끝을 다시 겨눈다. 피해는 작은 공격 띠.
 @export var read_attack: EnemyAttackData
+## 이어치기 예고 길이 (초, 보통·어려움·지옥). 비면 read_attack 그대로. 보통만 길게 (12-25: 걸어서 나갈 틈 -0.18초, 사용자·봇 모두 다른 공격보다 자주 맞음).
+## 떨어지는 때는 거의 그대로고 (CommanderBeat가 무적 끝에 맞춤) 예고가 먼저 보인다.
+@export var read_windup_by_level: PackedFloat32Array = PackedFloat32Array()
 ## 큰 공격 친 뒤 이어치기 예고까지 (초).
 @export var read_gap: float = 0.1
 ## 이어치기가 붙은 큰 공격의 회복 상한 (초).

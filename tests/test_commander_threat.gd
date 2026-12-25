@@ -176,6 +176,20 @@ func test_shove_restores_pending_attack() -> void:
 
 
 ## 피한 자리 이어치기: 피하기 무적(1.0초)이 끝나고 조금 뒤 떨어지게 기다린다. 무적이 없으면 원래 틈.
+## 이어치기 예고는 보통만 길다 (걸어서 나갈 틈), 어려움·지옥은 그대로.
+func test_read_tell_is_longer_on_normal_only() -> void:
+	var src := EnemyAttackData.new()
+	src.damage = 20
+	var want := [0.65, 0.45, 0.45]
+	for lv in 3:
+		var out := CommanderKit.shape([src], CommanderKit.Tier.ELITE, _d(), lv)
+		var f := (out[0] as EnemyAttackData).follow_up
+		assert_object(f).is_not_null()
+		assert_float(f.windup).is_equal_approx(want[lv], 0.001)
+		assert_float(f.radius).is_equal(_d().read_attack.radius)
+	assert_float(_d().read_attack.windup).is_equal_approx(0.45, 0.001)  # 원본은 그대로
+
+
 func test_read_waits_for_invuln() -> void:
 	assert_float(CommanderBeat.read_wait(0.1, 1.0, 0.45, 0.05)).is_equal_approx(0.6, 0.001)
 	assert_float(CommanderBeat.read_wait(0.1, 0.0, 0.45, 0.05)).is_equal(0.1)

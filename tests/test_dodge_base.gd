@@ -112,7 +112,7 @@ func test_report_commanders() -> void:
 					var dist := DodgeBuild.stand(hero, e)
 					var spans: Array = []
 					for sp in DodgeBuild.span_lists(e, 0.0, 1.0, false, diff):
-						spans.append({"span": sp["span"], "list": DodgeBuild.commander_list(e, sp["list"])})
+						spans.append({"span": sp["span"], "list": DodgeBuild.commander_list(e, sp["list"], diff)})
 					var rows := DodgeCalc.rows_for(e, spans, hero, diff, dist)
 					var prow := DodgeCalc.pilsal_rows(e, hero, diff, dist)
 					var head := "hero=%s stage=%s enemy=%s tier=%s home=%d diff=%d stand=%.0f" % [hero.id, sid, e.id,
