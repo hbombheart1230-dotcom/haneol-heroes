@@ -191,6 +191,10 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		await _shot()
 		if a.state == EnemyAttack.State.RECOVER and _from != Vector2.INF:
 			print("DCLIP 친 칸 %d" % _n)
+			print("DCLIP 자리: 대장 %s 과녁 %s 영웅 %s 카메라 %s 배율 %s" % [e.global_position, a.target_point, p.global_position, root.get_camera_2d().get_screen_center_position(), root.get_camera_2d().zoom])
+			for h in root.find_children("*", "", true, false):
+				if h is BossHitFx and not (h as BossHitFx)._puffs.is_empty():
+					print("DCLIP 먼지 자리 %s z %d 보임 %s 부모 %s" % [h._puffs[-1], h.z_index, h.is_visible_in_tree(), h.get_parent().name])
 			print("DCLIP 친 순간: 예고 뒤 %.0fpx 옮김, 과녁까지 %.0f (반지름 %.0f), %.2f초" % [p.global_position.distance_to(_from), p.global_position.distance_to(a.target_point), a.data.radius, t])
 			_from = Vector2.INF
 		var line := "상태 %d %s kind %d 예고 %.2f 잇기 %s 디버프 %s" % [a.state, a.data.move_name, a.data.kind, a.data.windup, a.is_chaining() or a.is_chain_hit(), run != null]

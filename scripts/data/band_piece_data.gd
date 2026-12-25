@@ -15,6 +15,9 @@ extends Resource
 ## 네모 띠를 벨 때의 굵기 px: 그림의 길이·굵기 비율에 맞춘다 (가는 붓을 굵게 누르면 털벌레처럼 보였다).
 @export var slash_width: float = 110.0
 
+## 있으면 획 대신 띠를 따라 잇달아 맞는 순간 (갈로한 말발굽, BossHitFx.run).
+@export var hit: BossHitData
+
 
 func uv() -> Rect2:
 	return Rect2(crop.end.x, crop.position.y, -crop.size.x, crop.size.y) if flip else crop
