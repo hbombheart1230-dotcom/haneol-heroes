@@ -1504,8 +1504,11 @@ msgstr "Send it back %d/%d"
 msgid "서둘렀다 — 내달려라"
 msgstr "Too soon. Dash out!"
 
-msgid "길이 다 차오르면 쳐라"
-msgstr "Strike when the path fills"
+msgid "길이 다 차면 반격"
+msgstr "Path full: counter!"
+
+msgid "반격이면 기꺾"
+msgstr "Counter to break him"
 
 msgid "지금 베어라!"
 msgstr "Cut it now!"
@@ -1513,8 +1516,8 @@ msgstr "Cut it now!"
 msgid "못 숨었다!"
 msgstr "No cover!"
 
-msgid "참거나 내달려라"
-msgstr "Hold on, or dash"
+msgid "반격하거나 내달려라"
+msgstr "Counter, or dash out"
 
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate stopped"

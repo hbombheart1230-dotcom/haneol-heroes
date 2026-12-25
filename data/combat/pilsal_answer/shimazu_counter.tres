@@ -10,7 +10,8 @@
 script = ExtResource("1_pa")
 kind = 6
 time = 0.6
-hint = "길이 다 차오르면 쳐라"
+hint = "길이 다 차면 반격"
+dodged_text = "반격이면 기꺾"
 open_text = "지금 반격!"
 hasty_sec = 0.4
 hasty_by_level = PackedFloat32Array(0.2, 0.4, 0.4)

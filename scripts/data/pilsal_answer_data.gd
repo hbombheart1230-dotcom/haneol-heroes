@@ -237,6 +237,9 @@ func reflect_need(level: int) -> int:
 ## 난이도마다 다르게 (비었으면 hasty_sec).
 @export var hasty_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var hasty_text: String = "서둘렀다 — 내달려라"
+## 피하기만 했을 때 "피했다" 아래 뒤따르는 한마디 (비면 없음)와 한 판에 나오는 횟수 (사용자 12-25: 기꺾은 반격뿐인 줄 몰랐다).
+@export var dodged_text: String = ""
+@export var dodged_times: int = 2
 ## 박자 띠 (PilsalCounterFill): 창 앞에 띠가 적어도 이만큼 (초) 차오른다 (가짜 다리 뒤 짧은 진짜 다리).
 @export var fill_min: float = 0.3  # astra 2차: 0.2는 가짜 뒤 진짜 차오름이 안 읽힘
 ## 가짜 다리 띠가 멎는 몫 (같은 빠르기로 오르다 멎음 = 다 안 참 = 반격하지 마라).

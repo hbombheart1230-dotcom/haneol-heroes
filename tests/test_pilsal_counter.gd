@@ -252,13 +252,13 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
 
 
-## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참거나 내달려라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '반격하거나 내달려라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
 func test_lock_text_matches_the_answer() -> void:
 	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
 	e.set_physics_process(false)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
 	e.set_meta(PilsalCounterAnswer.ON, true)
-	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참거나 내달려라")
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("반격하거나 내달려라")
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
 
@@ -272,3 +272,20 @@ func test_hint_waits_for_the_last_blade() -> void:
 	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)
 	PilsalCounterAnswer.tick(e)
 	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)
+
+
+## 피하기만 하면 "피했다" 아래 한마디 (사용자 12-25 "피해도 기꺾이 안 걸려"): 한 판에 두 번, 지옥은 없음, 답이 걸리지 않은 돌진은 없음.
+func test_dodged_word_twice_and_never_on_hell() -> void:
+	_hero("yi_sun_sin")
+	var e := _boss()
+	assert_bool(PilsalCounterAnswer.on(e)).is_true()
+	e.difficulty_mode = 2
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+	e.difficulty_mode = 1
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	e.difficulty_mode = 0
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+	e.remove_meta(PilsalCounterAnswer.TOLD)
+	e.remove_meta(PilsalCounterAnswer.ON)
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")

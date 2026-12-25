@@ -115,7 +115,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			break
 		out["n"] += 1
 		out["ok"] += 1 if r["ok"] else 0
-		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"]])
+		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d 반격 서두름 %d 창밖 %d 받아침 %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"], int(e.get_meta(PilsalCounterAnswer.RUSHES, 0)), int(e.get_meta(PilsalCounterAnswer.MISSES, 0)), int(e.get_meta(PilsalCounterAnswer.OKS, 0))])
 		print("[acc] stage %s hero %s hand %s seed %d try %d ok %s at %.2f" % [stage, hero, hand, seed_value, k, r["ok"], r["at"]])
 	if _still_hurt > 0:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
