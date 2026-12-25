@@ -87,7 +87,8 @@ func test_cast_keeps_the_press_mult_for_the_aimed_foe() -> void:
 	s.cast(c, 0.0)
 	for i in ceili((s.vfx_impact.piece_sweep + s.break_after) / DT) + 20:
 		await get_tree().physics_frame
-	assert_int(99999 - e.health.current).is_equal(roundi(s.damage * 1.5) + roundi(s.damage * s.break_share * 2 * 1.5))
+	# 배율은 표만 흉내 낸 것이라 바늘 한 방은 그대로, 깨지는 한 방만 1.5배로 온다 (배율을 늦게 적으면 1배)
+	assert_int(99999 - e.health.current).is_equal(s.damage + roundi(s.damage * s.break_share * 2 * 1.5))
 
 
 ## 판 조각은 넓게 장마다 더 멀리 튀고, 넓게가 없으면 예전 그대로. 거듭 쓸기의 앞 판은 크게 튀지 않는다.
