@@ -74,7 +74,7 @@ func _tick() -> void:
 			continue
 		if EnemyLeap.is_hidden(e) or e.has_meta(SpawnEntry.RISE_META):
 			continue
-		rushing += int(e.is_charging() or (e.attack.state == EnemyAttack.State.WINDUP and CommanderTurn.is_rush(e)))
+		rushing += int((e.is_charging() and e.attack.last_struck != null and e.attack.last_struck.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]) or (e.attack.state == EnemyAttack.State.WINDUP and CommanderTurn.is_rush(e)))
 		var off := (e.global_position - _p.global_position).abs()
 		if off.x > half.x or off.y > half.y:
 			continue

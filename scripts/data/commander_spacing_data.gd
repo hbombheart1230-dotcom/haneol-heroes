@@ -40,6 +40,9 @@ extends Resource
 @export var settle_from: float = 0.45
 ## 겹쳤을 때 벌어지는 걸음의 상한 (제 빠르기의 배). 뛰는 만큼 발도 빨라진다.
 @export var part_run: float = 1.5
+## 대장이 있을 때의 상한 · 대장이 이만큼(초) 뒤에 올 자리를 미리 비킨다.
+@export var part_run_boss: float = 1.9
+@export var boss_ahead: float = 0.3
 
 @export_group("공격 차례 (12-25, CommanderTurn)")
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
@@ -92,4 +95,9 @@ extends Resource
 
 
 func rest_for(mode: int) -> float:
-	return round_rest * (round_rest_mult[clampi(mode, 0, round_rest_mult.size() - 1)] if not round_rest_mult.is_empty() else 1.0)
+	return round_rest * mode_mult(mode)
+
+
+## 난이도 몫 (한 바퀴 틈·겹쳤을 때 기다림).
+func mode_mult(mode: int) -> float:
+	return (round_rest_mult[clampi(mode, 0, round_rest_mult.size() - 1)] if not round_rest_mult.is_empty() else 1.0)

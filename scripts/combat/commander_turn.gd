@@ -36,7 +36,9 @@ static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) 
 	watch_rush(members, now)
 	var alive := 0
 	var done := 0
+	var boss := false
 	for e in members:
+		boss = boss or e.data.is_boss
 		if e.attack == null or not CommanderSpacing.yields(e):
 			continue
 		var id := e.get_instance_id()
@@ -50,7 +52,7 @@ static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) 
 		stagger(members, delta)
 	if alive >= 2 and done >= alive:
 		_struck = {}
-		_rest_until = now + CommanderSpacing.data().rest_for(members[0].difficulty_mode)
+		_rest_until = now + (0.0 if boss else CommanderSpacing.data().rest_for(members[0].difficulty_mode))  # 대장 싸움은 대장의 틈(그로기·박자)이 따로 있다
 		counts["round"] = int(counts.get("round", 0)) + 1
 
 
@@ -119,7 +121,7 @@ static func _crowd_wait(e: Enemy, d: CommanderSpacingData) -> bool:
 	var now := FightSense.now()
 	if not e.has_meta(CROWD):
 		e.set_meta(CROWD, now)
-	return now - float(e.get_meta(CROWD)) < d.crowd_wait
+	return now - float(e.get_meta(CROWD)) < d.crowd_wait * d.mode_mult(e.difficulty_mode)
 
 
 ## 지금 쥔 공격이 돌진인가 (길게 달려드는 것: 돌진, 기마의 찌르기).

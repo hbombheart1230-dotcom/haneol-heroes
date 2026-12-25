@@ -172,7 +172,7 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
 	for o in members:  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
 		if o != e and is_instance_valid(o) and o.data.is_boss:
-			at = beside(at, o.global_position - p.global_position, gap_of(e, o), _half, d.view_pad)
+			at = beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
 
@@ -234,7 +234,9 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 		return v
 	var n := push.normalized()
 	v -= n * minf(v.dot(n), 0.0)
-	return (v + push * speed).limit_length(maxf(speed * CommanderSpacing.data().part_run, v.length()))
+	var d := CommanderSpacing.data()
+	var run := d.part_run_boss if members.any(func(o: Enemy) -> bool: return is_instance_valid(o) and o.data.is_boss) else d.part_run
+	return (v + push * speed).limit_length(maxf(speed * run, v.length()))
 
 
 ## 공격이 끝난 뒤 (회복의 settle_from 뒤, 이어치기 아님): 겹친 채 서 있지 않게 걸어서 벌어진다. 걷는 그림으로 (친 자세 그대로 밀리면 미끄러져 보인다, 12-25 영상).
@@ -260,8 +262,13 @@ static func parting(e: Enemy) -> Vector2:
 	for o in members:
 		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
 			continue
-		out += part_push(e.global_position - o.global_position, gap_of(e, o), e._seed_id() < o._seed_id())
+		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
 	return out * CommanderSpacing.data().part_push
+
+
+## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
+static func ahead(o: Enemy) -> Vector2:
+	return o.global_position + (o.velocity * CommanderSpacing.data().boss_ahead if o.data.is_boss else Vector2.ZERO)
 
 
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
