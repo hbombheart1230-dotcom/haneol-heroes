@@ -140,6 +140,8 @@ func _draw_glow() -> void:
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
 		if k < 1.0 and not _is_crowded(i):  # 붐비면 빛 번짐 없이 (흰 원이 겹쳐 적 떼를 덮지 않게)
 			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult * HitImpactData.style_k(data.style_glow_scale, _style[i])
+			if r < 1.0:
+				continue  # 불꽃만 (31): 번짐 그림은 테가 또렷한 원판이라 적마다 유리 공으로 읽혔다
 			_glow_b.stamp(Transform2D.IDENTITY, _around(_pos[i], r * (0.7 + 0.3 * k)), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k) * _clear_k(i)))
 	_glow_b.flush(_glow, InkPaint.WASH)
 
@@ -352,4 +354,4 @@ func _draw_bits(style: int, at: Vector2, v: Vector2, w: float, fade: float, j: i
 			if j % 2 == 0:
 				_put_dot(at + v * w, w * 0.6, Color(data.earth_color, fade), j)  # 흙덩이
 		Style.PETAL:
-			_put_dot(at + v * w * 1.4, w * 0.6, Color(data.petal_color, fade), j)  # 매화 꽃잎
+			_streak.stamp(Transform2D(v.angle() + 0.8 + j, at + v * w * 1.4), Rect2(0.0, -w * 0.45, w * 2.2, w * 0.9), Color(data.petal_color, fade))  # 매화 꽃잎 (붓 한 점, 둥근 점이던 것)

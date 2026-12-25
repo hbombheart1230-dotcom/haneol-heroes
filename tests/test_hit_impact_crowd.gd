@@ -63,3 +63,10 @@ func test_flame_wears_the_hero_colour() -> void:
 	assert_bool(c[HitImpactLayer.Style.WATER].b > c[HitImpactLayer.Style.WATER].r * 2.0).is_true()
 	assert_bool(c[HitImpactLayer.Style.GOLD].r > c[HitImpactLayer.Style.GOLD].b * 3.0).is_true()
 	assert_bool(c[HitImpactLayer.Style.PETAL].b > c[HitImpactLayer.Style.PETAL].g * 2.0).is_true()
+
+
+## 심 둘레 빛 번짐 원판도 없다 (31): 그림 테가 또렷해 맞은 적마다 유리 공으로 보였다 (사임당 발묵·화폭 촬영).
+func test_no_glow_disc_around_the_flame() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(HitImpactData.style_k(d.style_glow_scale, s)).is_equal(0.0)
