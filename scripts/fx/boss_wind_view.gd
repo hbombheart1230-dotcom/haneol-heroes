@@ -82,24 +82,36 @@ static func _lane(i: int, ofs: float) -> float:
 	return fposmod(float(i) * PHI + ofs, 1.0) * 2.0 - 1.0
 
 
-## 획 하나: 꼬리에서 머리로 굵어졌다 가늘어지는 붓결. 길 양 끝에서는 옅다.
+## 다발 하나: 가는 붓털 몇 가닥이 나란히 휘어 흐른다. 털마다 길이·굵기가 다르고, 꼬리에서 벌어졌다 머리에서 모인다.
 func _stream(i: int) -> void:
 	var span := 1.0 + look.length
 	var head := fposmod(_flow * (0.85 + 0.3 * fposmod(float(i) * 0.37, 1.0)) + float(i) * PHI, span)
 	var lane := _lane(i, 0.21)
-	var ph := float(i) * 2.4
+	var mid := PackedVector2Array()
+	var ends := PackedFloat32Array()
+	for k in POINTS:
+		var u := head - look.length * (1.0 - float(k) / float(POINTS - 1))
+		mid.append(at(look, _from, _to, clampf(u, 0.0, 1.0), lane, float(i) * 2.4))
+		ends.append(_ends(u))
+	var side := (_to - _from).orthogonal().normalized()
+	var c := look.tint_a if i % 2 == 0 else look.tint_b
+	for h in look.hairs:
+		_hair(mid, ends, side, c, i, h)
+
+
+func _hair(mid: PackedVector2Array, ends: PackedFloat32Array, side: Vector2, c: Color, i: int, h: int) -> void:
+	var r := fposmod(float(i * 7 + h) * PHI, 1.0)
+	var ofs := (float(h) - float(look.hairs - 1) * 0.5) * look.hair_gap
+	var skip := int(r * float(POINTS) * 0.45)  # 털마다 다른 데서 시작
 	var pts := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var cols := PackedColorArray()
-	var c := look.tint_a if i % 2 == 0 else look.tint_b
-	for k in POINTS:
-		var s := float(k) / float(POINTS - 1)
-		var u := head - look.length * (1.0 - s)
-		pts.append(at(look, _from, _to, clampf(u, 0.0, 1.0), lane, ph))
-		var ends := clampf(u / 0.12, 0.0, 1.0) * clampf((1.0 - u) / 0.12, 0.0, 1.0)
-		wide.append(look.width * (0.7 + 0.5 * fposmod(float(i) * 0.53, 1.0)) * pow(sin(PI * clampf(s * 0.94 + 0.03, 0.0, 1.0)), 0.7))
-		cols.append(Color(c, look.alpha * _a * ends * (0.35 + 0.65 * s)))
-	_ink.ribbon(pts, wide, cols, float(i) * 71.0 + _flow * 90.0)
+	for k in range(skip, POINTS):
+		var s := float(k - skip) / float(maxi(POINTS - 1 - skip, 1))
+		pts.append(mid[k] + side * ofs * lerpf(1.7, 0.6, s))
+		wide.append(look.width * (0.45 + 0.75 * r) * sin(PI * clampf(s * 0.92 + 0.04, 0.0, 1.0)))
+		cols.append(Color(c, look.alpha * _a * ends[k] * (0.3 + 0.7 * s) * (0.55 + 0.45 * r)))
+	_ink.ribbon(pts, wide, cols, float(i) * 71.0 + float(h) * 37.0)
 
 
 ## 모래·물보라: 길을 따라 길게 늘어져 옅게 끌려간다 (진하면 덩어리로 보인다). face = 그림의 머리가 보는 쪽 (왼쪽이 머리면 PI).

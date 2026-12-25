@@ -48,9 +48,9 @@ hero_top_vfx = ExtResource("7_hc")
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_h")
-streams = 14
-width = 58.0
-alpha = 0.7
+streams = 10
+width = 10.0
+alpha = 0.9
 speed = 1.1
 tint_a = Color(0.86, 0.94, 0.94, 1)
 tint_b = Color(0.42, 0.66, 0.68, 1)
