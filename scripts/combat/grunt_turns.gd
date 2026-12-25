@@ -7,10 +7,10 @@ extends RefCounted
 
 static func run(sd: GruntSquadData, now: float) -> void:
 	var all := GruntSquads._squads
-	var next := all.any(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now))
-	for s in all:  # 다 친 무리는 물러난다. 지금 이어받을 무리가 없으면 남아서 싸운다
+	var next := all.filter(func(s: GruntSquads.Squad) -> bool: return (left(s) > 0 if s.inside else _can_go(s, sd, now, false)))
+	for s in all:  # 다 친 무리는 물러난다. 지금 이어받을 무리(들어와서 아직 칠 무리, 줄에서 준비된 무리)가 없으면 남아서 싸운다
 		var age := now - s.since
-		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and next:
+		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and next.any(func(o: GruntSquads.Squad) -> bool: return o != s):
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
@@ -19,7 +19,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	for f: GruntSquads.Squad in fronts:
 		if left(f) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after):
 			return
-	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now) and (fronts.is_empty() or has_room(s, sd)))
+	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now, fronts.is_empty()) and (fronts.is_empty() or has_room(s, sd)))
 	if ready.is_empty():
 		GruntSquads._pair_at = -1.0
 		return
@@ -45,12 +45,10 @@ static func run(sd: GruntSquadData, now: float) -> void:
 ## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
 ## 묻기만 하고 아무것도 적지 않는다 (CommanderBeat도 미리 물어본다). 진짜 시작한 예고 수만 본다: 이번 틱에 막 시작한 것까지.
 static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
-	for s in GruntSquads._squads:
-		if s.inside:
-			for o in s.ids:
-				var m: GruntSquads.Man = GruntSquads._men[o]
-				if o != id and ((m.attack and m.attack.windup_serial > m.serial) or now - m.struck_at < sd.at(sd.beat)):
-					return true
+	for o: int in GruntSquads._men:
+		var m: GruntSquads.Man = GruntSquads._men[o]
+		if o != id and ((m.attack and m.attack.windup_serial > m.serial) or now - m.struck_at < sd.at(sd.beat)):
+			return true
 	return false
 
 
@@ -87,7 +85,8 @@ static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 	return false
 
 
-static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float) -> bool:
+## 줄에서 들어갈 준비가 됐나. empty = 지금 아무도 안 들어와 있다: 줄을 다 서지 않았어도, 하나만 칠 수 있어도 들어간다 (빈 틈이 없게).
+static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float, empty: bool) -> bool:
 	if s.inside:
 		return false
 	var ok := 0
@@ -96,8 +95,9 @@ static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float) -> boo
 		var m: GruntSquads.Man = GruntSquads._men[s.ids[i]]
 		ok += int(m.ready_in <= sd.lead)
 		off += m.at.distance_to(GruntSquads._spot(s, i, sd, s.theta))
-	return ok * 2 >= s.ids.size() and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max) \
-			and GruntSquads._near(s) < sd.reach
+	if GruntSquads._near(s) >= sd.reach:
+		return false
+	return ok > 0 if empty else ok * 2 >= s.ids.size() and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max)
 
 
 ## 들어가 설 자리의 room 몫 이상이 걸을 수 있는 땅이고, 아직 안 친 앞 무리 졸병과 몸 하나 넘게 떨어졌나.

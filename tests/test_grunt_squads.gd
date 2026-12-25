@@ -123,28 +123,29 @@ func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 		assert_int(strikes[id]).is_greater_equal(1)
 
 
-## 어려움은 보통보다 더 자주 친다. 지옥은 두 무리가 90도 넘게 다른 쪽에서 함께 들어온다.
+## 어려움은 보통보다 더 많이 겹쳐 이어진다. 지옥은 두 무리가 90도 넘게 다른 쪽에서 함께 들어온다.
 func test_harder_modes_press_more_and_from_two_sides() -> void:
-	var sums := []
+	var both := []  # 두 무리가 함께 들어와 있던 틱
 	var pairs := 0
 	var same_side := 0
 	for m in 3:
 		before_test()
 		mode = m
+		both.append(0)
 		_twelve()
 		for t in 1200:
 			var was := _inside().size() if t > 0 else 0
 			_tick(t * DT)
 			var now := _inside()
+			both[m] += int(now.size() >= 2)
 			if m == 2 and was < 2 and now.size() == 2:
 				if absf(angle_difference(now[0].theta, now[1].theta)) > PI * 0.5:
 					pairs += 1
 				else:
 					same_side += 1
-		sums.append(strikes.values().reduce(func(a: int, b: int) -> int: return a + b))
 	assert_int(pairs).is_greater(same_side * 2)
-	assert_int(sums[1]).is_greater(sums[0])
-	assert_int(sums[2]).is_greater(sums[0])
+	assert_int(both[1]).is_greater(both[0])
+	assert_int(both[2]).is_greater(both[0])
 
 
 ## 구석: 앞 무리가 자리를 다 쓰고 있으면 새 무리는 줄에서 기다리고, 앞 무리는 그대로 남는다. 넓은 데서는 들어온다.
