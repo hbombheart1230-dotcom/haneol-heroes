@@ -1,31 +1,28 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 세종 유성 착지 (30): 크림 공과 검은 부스러기 대신 — 금빛 불꽃 막이 둘러 솟아 찢기고 달아오른 돌이 튄다 (달아오른 금은 광개토 낙뢰로 읽혀 뺐다). 크기 = 예전 그림 끝.
+; 세종 유성 착지 (30): 크림 공과 검은 부스러기 대신 — 0장 터짐 그림이 그대로 커지고 (MeteorSkill.strike) 여기서는 가는 금빛 줄기와 돌만 높이 솟는다. 막은 끔 (메인 12-26) (달아오른 금은 광개토 낙뢰로 읽혀 뺐다). 크기 = 예전 그림 끝.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/sejong_star_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-peak = 1.0
+peak = 0.6
 fill = 0.42
 peak_time = 0.2
 cool = 0.12
-trail = 0.16
-shade_life = 0.6
+trail = 0.12
+shade = false
 chips = true
-chip_size = 0.13
-chip_dark = Color(0.3, 0.2, 0.1, 1)
-chip_light = Color(1, 0.82, 0.45, 1)
-crown = true
-fingers = 13.0
-crumble = 0.75
-rise = 0.85
+chip_size = 0.095
+chip_dark = Color(0.2, 0.17, 0.09, 1)
+chip_light = Color(1, 0.9, 0.58, 1)
+rise = 1.2
 reach = 1.07
 crack = 0.8
 crack_life = 0.6
 crack_hot = false
-thick = 0.19
+thick = 0.06
 from = 0.2
 life = 0.35
 chip_from = 0.5

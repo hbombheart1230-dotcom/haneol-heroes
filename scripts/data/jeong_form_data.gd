@@ -16,7 +16,7 @@ const PATH := "res://data/vfx/jeong_forms.tres"
 @export var gale_tail: float = 34.0
 @export var gale_push: float = 90.0
 ## 우두머리급이 받는 몫 (떼를 쓰는 쪽이라 대장에게는 완성보다 조금 못하게).
-@export var gale_boss: float = 0.25
+@export var gale_boss: float = 0.08
 @export_group("찍히는 글자 (몰아치기)")
 @export var stamp_letter: String = "ㅂ"
 ## 획이 날아오는 시간, 획 사이 늦춤, 찍힌 채 머무는 시간, 마르는 시간.
@@ -27,6 +27,9 @@ const PATH := "res://data/vfx/jeong_forms.tres"
 ## 내려찍는 동안만 몸 위 (예고 테 아래): 찍히기 앞 · 뒤 초.
 @export var stamp_down: float = 0.07
 @export var stamp_press: float = 0.08
+## 찍히기 이만큼(초) 전에 자리를 정한다 · 맞는 반지름 = 글자 크기의 이 몫 (몸 반지름은 더한다).
+@export var stamp_lock: float = 0.1
+@export var stamp_hit: float = 0.3
 ## 글자 크기 = 적 키의 이 배 [졸병, 정예, 중장, 대장] (한 적만 맞으니 둘레를 덮지 않게).
 @export var stamp_tall: PackedFloat32Array = PackedFloat32Array([1.35, 1.5, 1.75, 2.1])
 ## 획 반 폭 (글자 크기의 몫), 획이 떠나는 둘레 (px), 흔들림.

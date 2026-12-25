@@ -1,7 +1,7 @@
 class_name SundialShade
 extends DamageZone
 ## 해시계 큰 변형 '남는 그늘' (패 v4, 메인 12-24): 바늘이 쓸고 간 부채 자리가 shade_time초 남아, 그 안의 적과 새로 들어온 적을 느리게 한다 (피해 없음).
-## 새 그림 없음: 해시계 판 그림(vfx_impact.decal)을 바늘이 지난 조각부터 차례로 깔고 차례로 걷는다. 속은 옅은 그늘, 테의 구름무늬는 금빛 그대로 남는다
+## 새 그림 없음: 해시계 판 그림(vfx_impact.decal)을 바늘이 지난 조각부터 차례로 깔고 차례로 걷는다. 속은 옅은 그늘, 테의 구름무늬는 바깥으로 풀리며 희미하게 남는다
 ## (31: 판 전체를 먹빛으로 깔아 완성이 패 0장보다 칙칙해 보였다). 해시계 판보다 아래에 깔아 도는 금빛 판을 덮지 않는다. 붉은빛 없음 (예고로 읽히지 않게).
 
 const TICK := 0.1
@@ -81,11 +81,11 @@ func _draw() -> void:
 		var d1 := Vector2.from_angle(a0 + dir_sign * TAU / PIECES)
 		var c := Color(skill.shade_color, skill.shade_color.a * a)
 		var rim := Color(skill.shade_rim, skill.shade_rim.a * a)
-		var m := pts.size()  # 가운데 옅게 → 눈금까지 그늘 → 구름무늬 테는 금빛 (칼로 자른 원이 되지 않게 맨 끝만 풀린다)
+		var m := pts.size()  # 가운데 옅게 → 눈금까지 그늘 → 구름무늬 테는 29처럼 끝으로 갈수록 풀린다
 		pts.append(Vector2.ZERO)
 		uvs.append(Vector2.ONE * 0.5)
 		cols.append(Color(c, c.a * 0.5))
-		for ring: Array in [[0.7, c], [0.8, rim], [0.96, rim], [1.0, Color(rim, 0.0)]]:
+		for ring: Array in [[0.7, c], [0.78, rim], [0.89, Color(rim, rim.a * 0.5)], [1.0, Color(rim, 0.0)]]:
 			for d: Vector2 in [d0, d1]:
 				pts.append(d * r * float(ring[0]))
 				uvs.append(Vector2.ONE * 0.5 + d * 0.5 * float(ring[0]))
