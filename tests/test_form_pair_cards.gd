@@ -196,6 +196,8 @@ func test_no_dots_and_long_names_stay_on_screen() -> void:
 ## 빠진 자료(모르는 칸, 짝 하나, 빈 짝)로 그려도 멈추지 않는다.
 func test_odd_data_still_draws() -> void:
 	var c := _cards("yi_sun_sin", Vector2(720, 1600))
+	if not c.is_inside_tree():
+		add_child(c)
 	var odd := _pair(&"dash", &"nothing")
 	var lone: Array[StringName] = [&"dash"]
 	var one := _pair(&"dash", &"charge")
