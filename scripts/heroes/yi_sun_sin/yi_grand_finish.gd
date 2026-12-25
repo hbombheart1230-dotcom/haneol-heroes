@@ -25,6 +25,8 @@ static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w:
 			sw.slices = SMOOTH_SLICES
 			sw.chew = 0.0
 			sw.chew_edge = 0.0
+			sw.tail_min = 0.0  # 끝이 세로로 뚝 잘리지 않고 뾰족하게 가늘어져 마른다
+			sw.taper_out = maxf(sw.taper_out, 0.6)
 		YiSwingStroke.paint(ctx, sw, tex, a, b, w, 1.0, hit_in)
 	else:
 		Feedback.vfx_strip(tex, a, b, w, 0.35, 0.05, 1.0)
