@@ -38,7 +38,7 @@ func _aim() -> void:
 		var tried := PackedVector2Array()
 		for i in skill.rift_lines:
 			tried.append(face.rotated(deg_to_rad((i - (skill.rift_lines - 1) * 0.5) * skill.rift_fan + t)))
-		var n := _on(tried).size()
+		var n := BeatHits.alive(_on(tried)).filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target).size()  # 쓰러진 적·목책 쪽으로는 안 돈다
 		if n > most:
 			most = n
 			ways = tried

@@ -942,9 +942,6 @@ msgid "뇌진격 · 땅 가르기"
 msgstr "Thunderquake · Earth Split"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "내리칠 때마다 땅이 네 갈래로\n멀리 갈라지며 줄 위 적을 친다"
-msgstr "Each slam cracks the earth four ways,\nhitting foes along the cracks"
-
 #: data/upgrades/sejong.tres:title
 msgid "유성 · 떠도는 별"
 msgstr "Meteor · Wandering Stars"

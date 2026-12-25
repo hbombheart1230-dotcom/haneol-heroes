@@ -17,6 +17,7 @@ var _hold := 0.0  # 머묾 (data.hold, stay·heave가 늘린다)
 var _heave_at := INF  # 땅이 솟기 시작하는 때 (_t), 다 가는 시간, 나온 흙먼지 수
 var _heave_time := 0.0
 var _thrown := 0
+var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 줄지 않게)
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
 
 
@@ -119,7 +120,7 @@ func rift(ways: PackedVector2Array, far: float) -> void:
 		left.erase(best)
 		var pts: PackedVector2Array = best["pts"].duplicate()
 		var tip := _tip(best)
-		var n := maxi(roundi((far - tip.length()) / (reach / data.joints)), 3)
+		var n := maxi(roundi((far - tip.length()) / (reach / data.joints)), 3) if far - tip.length() > 12.0 else 0  # 벌써 그만큼 길면 (넓게를 다 모은 어려움) 굵어지기만
 		best["from"] = pts.size() - 1
 		best["tip"] = tip.length()
 		best["far"] = far
@@ -135,18 +136,26 @@ static func _tip(p: Dictionary) -> Vector2:
 	return pts[pts.size() - 1]
 
 
-## 자라는 금이 지금 몇 마디까지 갔나 (앞이 원 끝을 지난 만큼).
+## 자라는 금이 자란 몫 (0~1): 솟는 앞이 금 끝(늦어도 far의 0.6배)을 지나 far까지 가는 동안. 처음부터 길던 금도 차츰 굵어진다.
+func _share(p: Dictionary) -> float:
+	var from := minf(float(p["tip"]), float(p["far"]) * 0.6)
+	return clampf(((_stopped if _stopped >= 0.0 else front()) * reach * 1.1 - from) / maxf(float(p["far"]) - from, 1.0), 0.0, 1.0)
+
+
+## 지금 몇 마디까지 갔나.
 func _grown(p: Dictionary) -> float:
-	var from := float(p["from"])
-	return lerpf(from, _segs(p), clampf((front() * reach * 1.1 - float(p["tip"])) / maxf(float(p["far"]) - float(p["tip"]), 1.0), 0.0, 1.0))
+	var from := minf(float(p["tip"]), float(p["far"]) * 0.6)
+	var late := clampf((lerpf(from, float(p["far"]), _share(p)) - float(p["tip"])) / maxf(float(p["far"]) - float(p["tip"]), 1.0), 0.0, 1.0)
+	return lerpf(float(p["from"]), _segs(p), late)
 
 
 static func _segs(p: Dictionary) -> int:
 	return (p["pts"] as PackedVector2Array).size() - 1
 
 
-## 솟음을 그만둔다 (구역 넘기).
+## 솟음을 그만둔다 (구역 넘기). 자라던 금은 거기서 멈춘 채 마른다.
 func calm() -> void:
+	_stopped = maxf(front(), 0.0)
 	_heave_at = INF
 
 
@@ -164,6 +173,9 @@ func jolt() -> float:
 ## 금 가의 흙먼지 한 번 (GroundDust): i번째 금에서 닿는 끝의 k배 거리, 너비 r px.
 func pop(i: int, k: float, r: float) -> void:
 	var mains := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
+	var long := mains.filter(func(p: Dictionary) -> bool: return p.has("from"))  # 땅 가르기: 물러난 금 자리에서는 안 난다
+	if not long.is_empty():
+		mains = long
 	if mains.is_empty():
 		return
 	var pts: PackedVector2Array = mains[i % mains.size()]["pts"]
@@ -211,7 +223,7 @@ func _draw() -> void:
 	var run := 0.0  # 땅 가르기의 금이 자란 몫
 	for p in _paths:
 		if p.has("from"):
-			run = maxf(run, (_grown(p) - float(p["from"])) / (_segs(p) - float(p["from"])))
+			run = maxf(run, _share(p))
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
@@ -221,7 +233,10 @@ func _draw() -> void:
 				_strip(s, p["pts"], float(p["w"]), shown, shown, run)  # 자랄수록 굵어진다
 			else:
 				var back := 1.0 - 0.6 * run  # 땅 가르기면 나머지 금은 짧게 물러난다
-				_strip(s, p["pts"], float(p["w"]) * back, k * back * _segs(p), back * _segs(p))
+				var root := float(p["at"])
+				var part := back if root <= 0.0 else clampf((back - root) / maxf(1.0 - root, 0.001), 0.0, 1.0)  # 곁가지는 큰 금이 제 뿌리까지 물러나기 전에 사라진다
+				if part > 0.01:
+					_strip(s, p["pts"], float(p["w"]) * back, k * part * _segs(p), part * _segs(p))
 	s.flush(self, data.crack_tex)
 
 

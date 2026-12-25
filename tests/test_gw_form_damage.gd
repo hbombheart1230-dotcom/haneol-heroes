@@ -3,6 +3,7 @@ extends CardsV4Rig
 
 const DT := 1.0 / 60.0
 const QUAKE := {&"quake_heavy": 3, &"quake_wide": 3}
+const QUAKE_HARD := {&"quake_heavy": 3, &"quake_wide": 4}  # 어려움: 원이 340까지
 const CONQ := {&"conq_power": 3, &"conq_wide": 3}
 
 var _dealt := 0
@@ -25,7 +26,7 @@ func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) 
 		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void: _dealt += applied)
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
-	var d := rb.hero.kit.get(slot) as SkillDef
+	var d := SkillGrowthData.get_default().scaled_def(rb.hero.kit.get(slot) as SkillDef)  # 싸움에서 쓰는 그대로 (경지 배율까지)
 	ctx.skill = d
 	VfxRng.seed_for_test(3)
 	seed(3)
@@ -50,10 +51,13 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 	var broad := []  # 원 밖까지 흩어진 떼
 	for i in 10:
 		broad.append([Vector2.from_angle(TAU * i / 10.0) * (120.0 + 50.0 * (i % 4)), SOLDIER])
-	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"], [&"counter", CONQ, &"conq_spread"], [&"tap", QUAKE, &"earth_split"]]:
+	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"], [&"counter", CONQ, &"conq_spread"], [&"tap", QUAKE, &"earth_split"], [&"tap", QUAKE_HARD, &"earth_split", 1]]:
+		SkillGrowthData.mode = row[3] if row.size() > 3 else 0
 		var got := {}
 		var sets := {"하나": one, "하나와 졸병 둘": few, "떼 열": many}
-		if row[2] == &"earth_split":
+		if row.size() > 3:
+			sets.erase("하나와 졸병 둘")
+		elif row[2] == &"earth_split":
 			sets.merge({"넓은 떼 열": broad, "대장과 떼": one + many})
 		for name: String in sets:
 			var foes: Array = sets[name]
@@ -63,7 +67,7 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 				var placed := foes.map(func(f: Array) -> Array: return [(f[0] as Vector2).rotated(TAU * k / turns) * (1.0 + 0.2 * k), f[1]])
 				got[name][0] += await _total(row[0], row[1], &"", placed)
 				got[name][1] += await _total(row[0], row[1], row[2], placed)
-			print("[form-dmg] %s %s 완성 %d 몰아치기 %d (%.2f배)" % [row[2], name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
+			print("[form-dmg] %s%s %s 완성 %d 변형 %d (%.2f배)" % [row[2], " 어려움" if row.size() > 3 else "", name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
 		assert_int(got["하나"][0]).is_greater(0)
 		if row[2] in [&"conq_spread", &"earth_split"]:  # 떼에 쓰는 쪽
 			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.2, 1.3)
