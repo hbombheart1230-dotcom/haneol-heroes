@@ -33,9 +33,14 @@ static func clear_of(at: Vector2, hero: Vector2, half: float) -> Vector2:
 
 ## 그리는 자리 (벌레 노드 기준).
 static func seat(c: SummonCritter) -> Vector2:
-	if not c.vary or not is_instance_valid(c.owner_node):
-		return c._sit
-	return clear_of(c.global_position + c._sit, c.owner_node.global_position, size(c) * 0.5) - c.global_position
+	return c._sit + c._push
+
+
+## 물리 틱마다: 몸을 비킬 만큼을 부드럽게 따라간다 (몸을 가로질러 날 때 한 틀에 반대쪽으로 튀지 않게).
+static func step(c: SummonCritter, delta: float) -> void:
+	if c.vary and is_instance_valid(c.owner_node):
+		var at := c.global_position + c._sit
+		c._push = c._push.lerp(clear_of(at, c.owner_node.global_position, size(c) * 0.5) - at, minf(delta * 14.0, 1.0))
 
 
 static func paint(c: SummonCritter, node: Node2D) -> void:

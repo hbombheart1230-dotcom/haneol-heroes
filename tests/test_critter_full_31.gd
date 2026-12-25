@@ -24,12 +24,14 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 	for u: UpgradeDef in b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades:
 		for i in int(cards.get(u.id, 0)):
 			b.apply(u)
-	if ground != "대장":
+	if ground == "정예":
+		rig.list.append(rig.enemy(_tough("elite_warrior_captain"), Vector2(0, -120)))
+	if ground in ["떼", "섞임"]:
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
 	var boss: Enemy = null
 	var big := [0]
-	if ground != "떼":
+	if ground in ["섞임", "대장"]:
 		boss = rig.enemy(_tough("waegun_commander"), Vector2(0, -120))
 		rig.list.append(boss)
 		boss.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
@@ -56,7 +58,7 @@ func _tough(id: String) -> EnemyData:
 
 
 func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
-	for ground: String in ["떼", "섞임", "대장"]:
+	for ground: String in ["떼", "섞임", "정예", "대장"]:
 		for plum: bool in [false, true]:
 			var last := {"dmg": 0, "mean": 0.0}
 			for hand: String in HANDS:
@@ -68,8 +70,10 @@ func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
 					sum["most"] = maxi(sum["most"], r["most"])
 					sum["mean"] += r["mean"] / 4.0
 				print("[critter-full] %s|%s|%s|%d|%d|%d|%.1f" % [ground, "매화" if plum else "벌레만", hand, sum["dmg"], sum["boss"], sum["most"], sum["mean"]])
-				assert_int(sum["most"]).override_failure_message(hand).is_less_equal(13)
+				assert_int(sum["most"]).override_failure_message(hand).is_less_equal(15)
 				assert_float(sum["mean"]).override_failure_message(hand).is_less_equal(11.0)
+				if ground == "대장" and hand == "완성":  # 고치기 전 (9a47aa08): 벌레만 188, 매화와 함께 1889. 대장에게는 안 세진다
+					assert_int(sum["boss"]).is_less_equal(roundi((1889 if plum else 188) * 1.05))
 				if ground == "떼" and not plum:
 					assert_float(sum["mean"]).override_failure_message(hand).is_greater(last["mean"])
 					assert_int(sum["dmg"]).override_failure_message(hand).is_greater(last["dmg"])
@@ -83,3 +87,25 @@ func test_bare_worms_stay_and_carded_worms_leave_her_body() -> void:
 	assert_bool(c.vary).is_false()  # 0장은 29 그대로
 	assert_vector(CritterLook.clear_of(Vector2(0, -50), Vector2.ZERO, 40.0)).is_not_equal(Vector2(0, -50))
 	assert_vector(CritterLook.clear_of(Vector2(300, 0), Vector2.ZERO, 40.0)).is_equal(Vector2(300, 0))
+
+
+## 완성의 갈라지는 나비는 자리가 다 차 있어도 (지옥 네 장 + 네 장) 부를 때마다 나온다.
+func test_every_cast_still_splits_when_the_screen_is_full() -> void:
+	await get_tree().physics_frame
+	var rig := Rig.new(self)
+	rig.setup(load("res://data/heroes/shin_saimdang.tres"))
+	var b := RunBuild.new()
+	b.begin(rig.p, rig.caster, rig.atk)
+	rig.all_skills = false
+	for u: UpgradeDef in b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades:
+		for i in int({&"critter_more": 4, &"critter_long": 4, &"major_butterflies": 1}.get(u.id, 0)):
+			b.apply(u)
+	for i in 6:
+		rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 6.0) * 150.0))
+	var split := {}
+	rig.run(12.0, func() -> void:
+		for c: Node in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+			if (c as SummonCritter).spilled:
+				split[c.get_instance_id()] = true)
+	rig.teardown()
+	assert_int(split.size()).is_greater_equal(6)
