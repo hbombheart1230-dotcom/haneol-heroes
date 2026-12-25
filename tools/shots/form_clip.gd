@@ -89,7 +89,7 @@ func _run() -> void:
 			if f == 0:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
-				_spawn(spawner, player, boss, 1, 300.0 if full else 140.0, -PI / 2.0)
+				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 2.0)
 				_spawn(spawner, player, soldier, 5, 170.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:

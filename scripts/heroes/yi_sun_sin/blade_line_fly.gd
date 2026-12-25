@@ -1,7 +1,7 @@
 class_name BladeLineFly
 extends RefCounted
 ## 순신 칼바람 외줄기 (32, 메인 12-26 마지막 방식): 초승달 넷이 한 줄로 칼끝에서 line_len까지 정말로 날아가 꿰뚫는다.
-## 앞 셋 = 큰 초승달 (0.75 → 0.9 → 1.05배), 각각 FLY초에 지나가 사라진다 (0.1초 간격). 숨 BREATH초. 막타 = 1.5배, 안쪽을 짙은 남색 먹으로 채워 무게,
+## 앞 셋 = 큰 초승달 (0.75 → 0.9 → 1.05배), 각각 FLY초에 지나가 사라진다 (0.1초 간격). 숨 BREATH초. 막타 = 1.5배, 같은 그림,
 ## FINAL_FLY초에 대장을 뚫고 지나가며 먹 튐 한 번, 지나간 줄에 가는 먹 자국 0.15초. 배는 늘 앞. 맞는 때 = 초승달이 지나는 순간 (그때 줄 밖이면 빗나감).
 ## 그림만 BladeCutFx (한 번 긋고 옮긴다), 판정은 여기서 (거리/속도 뒤).
 
@@ -10,10 +10,7 @@ const FLY := 0.2
 const FINAL_FLY := 0.16
 const GAP := 0.1
 const BREATH := 0.12
-const SIZES := [0.75, 0.9, 1.05]
-const FINAL_K := 1.5
-const NAVY_BODY := Color(0.04, 0.09, 0.25)
-const NAVY_DEEP := Color(0.02, 0.04, 0.14)
+const SIZES := [0.6, 0.75, 0.9]
 
 static var _cache: Dictionary = {}
 
@@ -26,27 +23,23 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	for j in 3:
 		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
 		_later(ctx, start, func() -> void:
-			_fly(s, ctx, _data(l.cut, FLY, false), center, dir, s.line_crescent * SIZES[j] , FLY))
+			_fly(s, ctx, _data(l.last, FLY), center, dir, SIZES[j], FLY))
 	_later(ctx, total, func() -> void:
-		var d := _data(l.last, FINAL_FLY, true)
-		_fly(s, ctx, d, center, dir, s.line_crescent * SIZES[2] * FINAL_K, FINAL_FLY)
+		_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, 1.0, FINAL_FLY)
 		_trace(s, ctx, center, dir)
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
-static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center: Vector2, dir: Vector2, length: float, flight: float) -> void:
+## 서 있던 큰 푸른 초승달(YiCrescentFx.last)과 같은 그림·같은 각, 크기만 size배. 배(바깥 날)가 칼끝 FROM에서 line_len까지 나아간다.
+static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
 	if ctx.fx == null or d == null:
 		return
-	var l := s.look.crescent
-	var bend := length * (l.bend_k.x + l.bend_k.y) * 0.5
-	var mid := center + dir * (FROM + bend * 0.5)
-	var along := dir.orthogonal() * length * 0.5
-	var fx := BladeCutFx.play(ctx.fx, d, mid - along, mid + along, bend, dir)
+	var r := s.radius * size
+	var fx := BladeCutFx.cone(ctx.fx, d, center + dir * (FROM - r), dir, r, YiCrescentFx.last_deg(s), 1.0)
 	if fx == null:
 		return
-	var go := dir * maxf(s.line_len - FROM - bend, 0.0)
 	var tw := fx.create_tween()
-	tw.tween_property(fx, "global_position", fx.global_position + go, flight)
+	tw.tween_property(fx, "global_position", fx.global_position + dir * (s.line_len - FROM), flight)
 
 
 static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
@@ -74,9 +67,9 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 				Feedback.vfx_burst(s.vfx_hit, who.global_position, dir, s.vfx_level))
 
 
-## 날아가는 초승달 자료: 그어지는 0.04초, 나는 동안 머물고, 끝에서 0.08초에 사라진다. 막타는 안쪽을 짙은 남색 먹으로 채운다.
-static func _data(src: BladeCutData, flight: float, navy: bool) -> BladeCutData:
-	var key := "%d:%d:%s" % [src.get_instance_id(), roundi(flight * 1000.0), navy]
+## 날아가는 초승달 자료: 그어지는 0.04초, 나는 동안 머물고, 끝에서 0.08초에 사라진다.
+static func _data(src: BladeCutData, flight: float) -> BladeCutData:
+	var key := "%d:%d" % [src.get_instance_id(), roundi(flight * 1000.0)]
 	if not _cache.has(key):
 		var d := src.duplicate() as BladeCutData
 		d.draw = 0.04
@@ -84,12 +77,6 @@ static func _data(src: BladeCutData, flight: float, navy: bool) -> BladeCutData:
 		d.dry = 0.08
 		d.span = 2.0
 		d.start_k = 0.6
-		if navy and d.palette != null:
-			d.palette = d.palette.duplicate() as FlowPaletteData
-			d.palette.body = NAVY_BODY
-			d.palette.deep = NAVY_DEEP
-			d.inner_fade = 0.0
-			d.cover = maxf(d.cover, 0.5)
 		_cache[key] = d
 	return _cache[key]
 

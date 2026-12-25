@@ -103,7 +103,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
-	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+	if is_line():
+		pass  # 외줄기: 막타 초승달은 BladeLineFly가 날려 보낸다 (서 있는 큰 초승달은 안 그린다)
+	elif _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
