@@ -103,6 +103,7 @@ func test_mid_commander_is_held_briefly_and_not_again() -> void:
 	assert_float(e._stun_left).is_between(0.05, c.seal_hold_mid + 0.01)
 	assert_float(run.fx.bound()).is_greater_equal(0.0)
 	run.fx._t += BossShake.DATA.shake_delay + 0.01
+	e._stun_left -= BossShake.DATA.shake_delay + 0.01  # 시험에서는 몸의 시간이 안 흐른다
 	BossShake.tick(e)
 	assert_bool(e.is_stunned()).is_false()
 	run.fx._process(DeepSealFx.UP + 0.01)
@@ -155,6 +156,7 @@ func test_body_is_never_left_cut() -> void:
 		e.sprite.material = old
 		var fx := DeepSealFx.spawn(ctx, e, Vector2.ZERO, c.seal_size)
 		fx.sink(0.1, 0.6)
+		e._stun_left = 0.6
 		for i in 14:
 			fx._process(DT)
 		assert_float(fx.held()).is_greater(0.5)

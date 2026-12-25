@@ -56,6 +56,8 @@ extends SkillDef
 ## 물결 한 번의 피해 (damage의 배): 졸병 · 대장과 중장. 정예는 완성(restamp_ratio) 그대로. 기술 전체로 떼에서 완성의 1.25배, 대장에게 0.78배쯤.
 @export var wave_crowd: float = 1.125
 @export var wave_boss: float = 0.33
+## 번지는 땅에서 대장이 내리찍기에서 받는 몫: 대장은 마지막 물결만 줄여서는 완성의 0.86배 밑으로 안 내려간다 (12-26 실측).
+@export var wave_boss_strike: float = 0.8
 @export_group("몰아치기 · 깊은 옥새 (32)")
 ## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
@@ -105,7 +107,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 				if en.get_instance_id() == int(pin.get("id", 0)) or (ground_foot and StrongestFoe.rank(en) == 0):
 					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				AirJuggle.launch(en, air_launch_px),  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+			Callable(), func(en: Enemy) -> float: return wave_boss_strike if ground_foot and StrongestFoe.rank(en) == 3 else 1.0)
 		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
