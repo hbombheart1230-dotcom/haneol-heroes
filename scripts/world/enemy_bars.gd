@@ -194,21 +194,21 @@ func _draw_arcs(list: Array, st: InkUiStyle, alpha: Array[float]) -> void:
 			if not b[3]:
 				continue
 			var e: Enemy = b[5]
-			var rx := maxf(e.body_radius * EnemySprite.look(e) * 1.05, 24.0)
+			var rx := maxf(e.body_radius * EnemySprite.look(e) * 1.3, 30.0)
 			var c := e.global_position + Vector2(0, rx * 0.12)
 			var ratio := clampf(b[1], 0.0, 1.0)
 			var color := Color(st.bar_back, 1.0)
-			var thick := mid_thick
+			var thick := mid_thick * 1.6  # 발밑 호는 바닥 위라 막대보다 조금 굵게
 			var frac := 1.0
 			if pass_i == 0:
 				if not (_mids.size() > 1 and b[4]):
 					continue
 				color = RIM
-				thick = mid_thick + mid_pad * 3.0
+				thick = mid_thick * 1.6 + mid_pad * 3.5
 			elif pass_i == 2:
 				color = st.elite_fill if b[2] else st.enemy_fill
 				frac = ratio
-			_arc_strip(c, rx, rx * 0.36, frac, thick, _faded(color, alpha[i]))
+			_arc_strip(c, rx, rx * 0.4, frac, thick, _faded(color, alpha[i]))
 		_batch.flush(self, InkPaint.BAR_BACK if pass_i < 2 else InkPaint.BAR_FILL)
 
 
