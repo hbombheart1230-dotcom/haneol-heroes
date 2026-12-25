@@ -142,7 +142,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		wide.partner = inner
 		inner.partner = wide
 	echo_rings(ctx, inner, center, follow)
-	GlyphWideBand.attach(inner, wide_px)
 	if single:
 		for x in gone:
 			GlyphSingle.inherit(inner, x)
@@ -213,6 +212,7 @@ static func echo_age(inner_age: float, late: float) -> float:
 
 
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
+	GlyphWideBand.attach(inner, wide_px)  # 줄 그림이 띠 폭을 읽는다 (GlyphRows.dress)
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
 	inner.set_meta(&"level", vfx_level)
 	if band_gap > 0.0 and GlyphRows.picked(vfx_level):

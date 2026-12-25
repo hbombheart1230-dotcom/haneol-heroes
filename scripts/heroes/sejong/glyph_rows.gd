@@ -48,11 +48,20 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 	var many := SkillRows.many_of(level)
 	if wide > 0 and k == 0:
 		var size := 1.0 + BIG * wide
-		o.glyph_scale *= size
-		o.glyph_color.a = 1.0
-		consonants(o, inner)
-		o.draw_offset = -EDGE_IN * minf(wide / 4.0, 1.0)
-		thin(o, size)
+		var band := MetaRef.valid(inner.get_meta(&"wide_band", null)) as GlyphWideBand
+		if band != null and band.width > 0.0:  # 31: 글자 줄이 맞는 띠의 한가운데에서 띠 폭(95%)만큼 크게 — 그림 = 판정 폭
+			size = clampf(band.width * 0.95 / (OrbitGlyphs.GLYPH_PX * o.glyph_scale), 1.0, 3.2)
+			o.glyph_scale *= size
+			o.glyph_color.a = 1.0
+			consonants(o, inner)
+			o.draw_offset = GlyphWideBand.layout_r(inner.radius, inner.glyph_radius, band.width) - o.radius
+			thin(o, size)
+		else:
+			o.glyph_scale *= size
+			o.glyph_color.a = 1.0
+			consonants(o, inner)
+			o.draw_offset = -EDGE_IN * minf(wide / 4.0, 1.0)
+			thin(o, size)
 	elif many > 0 and k == (1 if wide > 0 else 0):
 		o.wave_r = inner.radius
 		o.draw_offset = o.wave_r * WAVE_FROM - o.radius
