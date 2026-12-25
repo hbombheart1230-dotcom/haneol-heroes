@@ -114,21 +114,24 @@ func test_completion_is_one_quake_that_spreads() -> void:
 
 
 ## 땅 조각은 몸 아래 층에서 0.25초 만에 솟았다 떨어지고, 여섯까지만 나온다 (12-26 메인: 돌이 적과 체력 줄을 덮지 않게).
-func test_slabs_stay_low_short_and_few() -> void:
-	assert_float(GroundSlabs.lift(0.0)).is_equal(0.0)
-	assert_float(GroundSlabs.lift(GroundSlabs.LIFE * 0.5)).is_equal_approx(1.0, 0.01)
-	assert_float(GroundSlabs.lift(GroundSlabs.LIFE)).is_equal_approx(0.0, 0.01)
-	var g: GroundSlabs = auto_free(GroundSlabs.new())
+func test_dust_stays_low_short_and_few() -> void:
+	var g: GroundDust = auto_free(GroundDust.new())
 	for i in 20:
 		g.pop(Vector2(80, 0), Vector2.RIGHT, 30.0)
-	assert_int(g.made).is_equal(GroundSlabs.MOST)
-	g._process(GroundSlabs.LIFE + 0.01)
+	assert_int(g.made).is_equal(GroundDust.MOST)
+	g._process(GroundDust.TIME + 0.01)
 	assert_int(g.live()).is_equal(0)
+	var q: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+	assert_float(q.jolt()).is_equal(0.0)
+	q.kick()
+	assert_float(q.jolt()).is_equal(1.0)
+	q._t = QuakeEarthFx.KICK
+	assert_float(q.jolt()).is_equal(0.0)
 	var fx: QuakeEarthFx = auto_free(QuakeEarthFx.new())
 	assert_bool(SkillArtLayer.lowers(fx)).is_true()
 
 
-## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금 가에서 땅 조각이 들린다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
+## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금이 벌컥 벌어지며 흙먼지가 쓸린다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
 ## 완성은 여섯이 바깥으로 차례로, 많이보다 큰 조각이다.
 func test_stones_tell_the_cards_apart() -> void:
 	for mode in [0, 1, 2]:
@@ -146,10 +149,10 @@ func test_stones_tell_the_cards_apart() -> void:
 			assert_int(most["넓게"]).is_equal(0)
 			assert_int(most["많이"]).is_greater(most["많이1"])
 			assert_int(most["완성"]).is_greater_equal(most["많이"])
-			assert_int(most["완성"]).is_less_equal(GroundSlabs.MOST)
+			assert_int(most["완성"]).is_less_equal(GroundDust.MOST)
 
 
-## 이 패로 한 번 낸 뇌진격에서 솟은 땅 조각 수 (작은 돌은 하나도 없다).
+## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수 (작은 돌은 하나도 없다).
 func _stones(cards: Dictionary, seed: int) -> int:
 	enemies.clear()
 	var rb := _build(GW, cards)
@@ -168,7 +171,7 @@ func _stones(cards: Dictionary, seed: int) -> int:
 		var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
 		assert_int(storm._rocks.live() if storm else 0).is_equal(0)
 		for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx and not c.is_queued_for_deletion()):
-			most = maxi(most, (q as QuakeEarthFx).slabs.made)
+			most = maxi(most, (q as QuakeEarthFx).dust.made)
 	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
 		q.free()  # 다음 셈에 섞이지 않게
 	return most
