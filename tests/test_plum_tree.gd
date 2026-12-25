@@ -76,3 +76,19 @@ func test_petals_blow_outward_hit_once_and_throw_the_soldier_out() -> void:
 	assert_array([at[near].size(), at[far].size(), at[away].size()]).is_equal([1, 1, 0])
 	assert_int(at[near][0]).is_less(at[far][0])
 	assert_bool(far.launch.active()).is_true()
+
+
+## 화폭·발묵으로 모아 둔 떼 (누를 때 묶였거나 느려진 적)는 꽃잎에 맞되 날아가지 않는다.
+func test_petals_do_not_scatter_a_held_crowd() -> void:
+	var c := _ctx()
+	var s := _p.hero.kit.counter as PlumBlossomSkill
+	var slowed := _soldier(Vector2(0, 80))
+	var free := _soldier(Vector2(80, 0))
+	slowed.slow(0.5, 5.0)
+	var n: PlumTree = auto_free(PlumTree.start(c, s, Vector2.ZERO, 1))
+	n.set_physics_process(false)
+	for i in 60:
+		n._physics_process(1.0 / 60.0)
+	assert_int(slowed.health.current).is_less(99999)
+	assert_bool(slowed.launch.active()).is_false()
+	assert_bool(free.launch.active()).is_true()

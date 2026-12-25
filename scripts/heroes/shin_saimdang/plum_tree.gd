@@ -19,6 +19,7 @@ var reach := 0.0  ## 꽃잎이 치는 끝 (큰 매화의 맞는 반경, 화면 �
 var art: Sprite2D
 var _mults := {}  ## 누른 순간의 받는 피해 배율 (반격·처벌 배율이 큰 꽃에서 끊겨도 그대로 받게, BeatHits keep_cast_mult와 같다)
 var _hit := {}    ## 꽃잎에 이미 맞은 적의 id
+var _held := {}   ## 누를 때 이미 묶였거나 느려진 적의 id (화폭·발묵으로 모아 둔 떼는 흩지 않는다)
 var _t := 0.0
 var _seeds := PackedVector4Array()  ## 꽃잎마다 방향, 늦음, 도는 처음 각, 멀리 가는 몫 (그림만)
 
@@ -33,6 +34,8 @@ static func start(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, 
 	n.reach = minf(p_sk.radius, p_sk.tree_reach_max)
 	for en in p_ctx.enemies_in_radius(center, n.reach * 1.3):
 		n._mults[en.get_instance_id()] = en._damage_mult
+		if en.is_stunned() or en._slow_left > 0.0:
+			n._held[en.get_instance_id()] = true
 	var count := p_sk.wind_petals + p_sk.wind_petals_per_card * p_cards
 	for i in count:
 		n._seeds.append(Vector4(TAU * (i + VfxRng.range_f(-0.4, 0.4)) / count, VfxRng.range_f(0.0, 0.35), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.55, 1.0)))
@@ -94,7 +97,7 @@ func _strike(en: Enemy) -> void:
 		k = en._damage_mult
 	if not ctx.hit(en, maxi(roundi(sk.damage * sk.wind_share * cards * k / en._damage_mult), 1), false):
 		return
-	if en.health.is_alive():
+	if en.health.is_alive() and not _held.has(id):
 		ComboSteps.push_out(en, global_position, sk.wind_launch, 0.0)
 	if first:
 		SkillMultiHit.tick(ctx, en)  # 화면 밀림과 퍽은 한 번 (적마다 더하면 떼에서 화면이 크게 밀린다)
