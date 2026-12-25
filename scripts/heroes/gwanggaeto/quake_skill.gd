@@ -70,10 +70,10 @@ extends SkillDef
 @export var rift_len: float = 0.0
 @export var rift_lines: int = 3
 @export var rift_fan: float = 78.0  ## 줄 사이 (도)
-@export var rift_width: float = 48.0  ## 보이는 금의 평균 굵기와 같다 (QuakeEarthFx.grain)
+@export var rift_width: float = 28.0  ## 보이는 금의 평균 굵기와 같다 (QuakeEarthFx.grain)
 ## 땅 가르기에서 대장이 받는 몫 (내리치기와 솟음 모두) · 졸병이 솟음에서 받는 몫.
 @export var rift_boss: float = 0.8
-@export var rift_crowd: float = 1.0
+@export var rift_crowd: float = 1.6
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
