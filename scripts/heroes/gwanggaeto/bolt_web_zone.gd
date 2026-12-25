@@ -31,6 +31,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	_root(-1)
 	_next -= delta
 	if _next > 0.0 or ctx == null:
 		return
@@ -98,8 +99,10 @@ func amount(px: float) -> int:
 	return maxi(roundi(damage * lerpf(near_k, 1.0, clampf((px - SHORT) / (LONG - SHORT), 0.0, 1.0))), 1)
 
 
-## i번째 이어진 적의 발밑 (-1 = 큰 벼락 자리).
+## i번째 이어진 적의 발밑 (-1 = 큰 벼락이 꽂힌 적: 움직이면 따라간다).
 func _root(i: int) -> Vector2:
+	if FoeMark.here(first):
+		at = first.global_position
 	return at if i < 0 else _foot(i)
 
 
@@ -111,10 +114,10 @@ func _foot(i: int) -> Vector2:
 
 
 func _here(en: Variant) -> bool:
-	return is_instance_valid(en) and not en.is_queued_for_deletion() and en.health.is_alive()
+	return FoeMark.here(en)
 
 
-## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 화면 안).
+## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 화면 안). 목책 같은 세움 것과 숨은 적은 빼고.
 func _open() -> Array[Enemy]:
 	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(at, reach)), at).filter(func(en: Enemy) -> bool:
-		return en != first and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))
+		return en != first and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))

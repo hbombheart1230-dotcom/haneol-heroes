@@ -25,6 +25,50 @@ func test_wins_on_a_boss_and_is_weaker_on_a_crowd() -> void:
 	assert_float(k["뭉친 떼 열"]).is_between(0.7, 0.85)
 
 
+func _hits(e: Enemy) -> int:
+	return int(e.get_meta(&"n", 0))
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+## 맞는 곳 = 보이는 그림 (검토 12-26): 기둥이 꽂힌 적이 옮겨 가면 옛 자리의 적은 안 맞고 새 자리의 적이 맞는다. 완성도 같다.
+func test_hits_follow_the_foe_it_stands_on() -> void:
+	for form: Dictionary in [{}, {&"bolt_pillar": 1}]:
+		enemies.clear()
+		var all := {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}
+		all.merge(form)
+		var rb := _build(GW, all)
+		_foe(Vector2(90, 0), BOSS)
+		_foe(Vector2(130, 0), SOLDIER)
+		_foe(Vector2(-300, 40), SOLDIER)
+		(rb.hero.kit.charge as LightningSkill).cast(ctx, 1.0)
+		await _frames(60)
+		var boss: Enemy = enemies[0]
+		boss.global_position = Vector2(-300, 0)
+		await _frames(8)
+		var was := enemies.map(_hits)
+		await _frames(30)
+		assert_int(_hits(enemies[1])).is_equal(was[1])
+		assert_int(_hits(enemies[2])).is_greater(was[2])
+		assert_int(_hits(boss)).is_greater(was[0])
+		await _frames(90)
+
+
+## 변형은 340 안에서 고른다: 더 먼 대장에게 기술이 통째로 가지 않는다.
+func test_picks_within_reach() -> void:
+	_build(GW)
+	var near := _foe(Vector2(90, 0), SOLDIER)
+	var far := _foe(Vector2(420, 0), BOSS)
+	var all: Array[Enemy] = [near, far]
+	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(near)
+	assert_object(FoeMark.pick(all, Vector2.ZERO, false)).is_same(far)
+	far.global_position = Vector2(300, 0)
+	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(far)
+
+
 func test_the_pillar_swells_and_the_ground_with_it() -> void:
 	var p: StandBoltFx = auto_free(StandBoltFx.new())
 	p.wait = 0.2

@@ -53,7 +53,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(foe) and not foe.is_queued_for_deletion() and foe.health.is_alive():
+	if FoeMark.here(foe):
 		global_position = foe.global_position
 	if not _drawn and _t >= wait - GwStorm.FALL:
 		_drawn = true

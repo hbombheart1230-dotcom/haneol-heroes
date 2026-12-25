@@ -56,6 +56,28 @@ func test_nobody_near_ends_quietly() -> void:
 	assert_int(_n(enemies[0]) + _n(enemies[1])).is_equal(0)
 
 
+func test_the_root_foe_is_hit_once_by_the_flash_and_the_web_follows_it() -> void:
+	var z := _web([Vector2.ZERO, Vector2(80, 0)])
+	z.root_damage = 30
+	z.near_k = 3.0
+	assert_int(z.amount(50.0)).is_equal(30)
+	assert_int(z.amount(200.0)).is_equal(10)
+	(enemies[0] as Enemy).global_position = Vector2(0, 60)
+	_run(z)
+	assert_vector(z.at).is_equal(Vector2(0, 60))  # 줄은 지금 자리에서 뻗는다
+	assert_int(_n(enemies[0])).is_equal(1)
+	assert_int(_n(enemies[1])).is_equal(2)
+
+
+func test_standing_things_are_not_linked() -> void:
+	var z := _web([Vector2.ZERO, Vector2(80, 0), Vector2(120, 0)])
+	var fence: EnemyData = SOLDIER.duplicate()
+	fence.auto_target = false
+	(enemies[1] as Enemy).data = fence
+	_run(z)
+	assert_array(enemies.map(_n)).is_equal([0, 0, 2])
+
+
 ## 메인 12-26: 떼 1.2~1.3 (흩어진 떼와 뭉친 떼 둘 다), 대장 하나 0.7~0.85. 한 적이 두 번 맞는 것까지 넣어 잰다.
 func test_wins_on_crowds_and_is_weaker_on_a_lone_boss() -> void:
 	SkillGrowthData.mode = 0
