@@ -16,6 +16,8 @@ var _marks: Marks
 
 
 class Marks extends Node2D:
+	var font: Font = load("res://assets/fonts/DeogonPrincess.ttf")
+
 	func _process(_d: float) -> void:
 		queue_redraw()
 
@@ -23,8 +25,8 @@ class Marks extends Node2D:
 		for x in get_tree().get_nodes_in_group(Enemy.GROUP):
 			var e := x as Enemy
 			if e and e.brain and AttackTokens.has(e._seed_id()) and not e.health.is_dead():
-				draw_string_outline(ThemeDB.fallback_font, e.global_position + Vector2(-9, -62), "앞", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.1, 0.1, 0.1))
-				draw_string(ThemeDB.fallback_font, e.global_position + Vector2(-9, -62), "앞", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.95, 0.8))
+				draw_string_outline(font, e.global_position + Vector2(-9, -62), "앞", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0.1, 0.1, 0.1))
+				draw_string(font, e.global_position + Vector2(-9, -62), "앞", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 0.95, 0.8))
 
 
 func plan() -> Dictionary:
