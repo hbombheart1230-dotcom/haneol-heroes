@@ -34,7 +34,7 @@ static func under_hud(e: Enemy, at: Vector2, top: float) -> Vector2:
 
 
 static func called(p: FoePairs, _hero: Node2D) -> void:
-	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])  # 몸짓은 시뮬에서도 같게 (그림만)
+	EnemySprite.show_pose(p.herder, &"shout", p.data.call_time)  # 몸짓은 시뮬에서도 같게 (그림만). 외침 칸이 없는 적(방패 든 이)은 선 채로 — 없는 동작을 불러 오류가 났다 (12-25)
 	var fx := _fx()
 	if fx == null:
 		return

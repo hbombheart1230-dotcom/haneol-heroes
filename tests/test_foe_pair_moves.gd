@@ -227,6 +227,20 @@ func test_own_attacks_wait_from_the_shout_itself() -> void:
 		pairs.waiter = null
 
 
+## 외치는 몸짓 칸이 없는 적에게 없는 동작을 시키지 않는다 (걸음마다 오류가 났다).
+func test_shout_pose_only_when_the_sheet_has_it() -> void:
+	for id in ["waegun_captain", "jurchen_elite", "fg_rider", "silla_spear"]:
+		var a := _foe(id, Vector2(0, -110))
+		var b := _foe("waegun_captain", Vector2(120, 0))
+		pairs.pair(a, b)
+		FoePairLook.called(pairs, player)
+		assert_bool(a.has_meta(&"pose")).is_equal(a.data.sprite_sheet.has_anim("shout"))
+		a.free()
+		b.free()
+		pairs.herder = null
+		pairs.waiter = null
+
+
 ## 외치기 전에 시작한 다른 적장의 예고가 끝나야 시작한다.
 func test_waits_for_a_telegraph_already_up() -> void:
 	pairs.only = RUSH
