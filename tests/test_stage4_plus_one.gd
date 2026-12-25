@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 ## 영웅 → [탭, 내닫기, 모으기, 반격]의 '하나 더' 칸 (표와 같게).
 const TABLE := {
-	"yi_sun_sin": [["last_sweep"], ["last_sweep"], ["last_sweep"], ["last_sweep"]],
+	"yi_sun_sin": [["beats"], ["hit_count"], ["extra_cuts"], ["cuts"]],
 	"gwanggaeto": [["beats"], ["beats"], ["max_bolts"], ["beats"]],
 	"sejong": [["glyphs"], ["extra_stars"], ["max_stars"], ["sweeps"]],
 	"shin_saimdang": [["count", "max_alive"], ["bloom_count"], ["hits_by_stage"], ["beats"]],
@@ -74,7 +74,7 @@ func test_every_skill_adds_one_at_top() -> void:
 					assert_int(int(hi.get(p))).override_failure_message("%s %s %s" % [id, d.id, p]).is_equal(int(d.get(p)))
 
 
-## 모두 +1 (순신은 넷 다 마지막 한 번 더, YiLastSweep).
+## 모두 +1 (30 시제품부터).
 func test_top_plus_amounts() -> void:
 	for id in HEROES:
 		for d in _kit(id):

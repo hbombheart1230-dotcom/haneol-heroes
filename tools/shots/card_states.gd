@@ -19,7 +19,7 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec == "close":
+		if spec in ["close", "far"]:
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
@@ -72,14 +72,24 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		cam.position_smoothing_enabled = false
 		cam.zoom *= 1.12
 		cam.global_position = spot + Vector2(70, 0)
-	for i in (6 if close else 15):
-		var boss := i == 0 and not close
+	var far := OS.get_cmdline_user_args().has("far")  # 멀리: 긴 길이 끝까지 보이게 아래로 긋고 길 위에 졸병 여섯
+	if far:
+		(main.get_node("HUD/ComboCounter") as CanvasItem).visible = false
+		var cam := root.get_camera_2d()
+		cam.top_level = true
+		cam.position_smoothing_enabled = false
+		cam.zoom *= 0.42
+		cam.global_position = spot + Vector2(0, 330)
+	for i in (6 if close or far else 15):
+		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		d.move_speed = 0.0
 		var at := Vector2(135, -30) if boss else (Vector2(110 + 70 * (i - 1), 28) if i <= 3 else Vector2.from_angle(TAU * (i - 4) / 11.0 + 0.55) * (100.0 + 45.0 * (i % 5)))
 		if close:
 			at = [Vector2(120, 10), Vector2(210, -75), Vector2(225, 85), Vector2(60, 150), Vector2(40, -150), Vector2(-140, 60)][i]
+		if far:
+			at = Vector2([20, -25, 30, -20, 25, -30][i], 110 + 105 * i)
 		var e := sp.spawn_at(d, spot + at)
 		e.target = null
 		e.attack = null
@@ -105,7 +115,7 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 				if c[0] == "dash":
 					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60))
 					if f > 0:
-						player.facing = Vector2.from_angle(deg_to_rad(70.0))
+						player.facing = Vector2.from_angle(deg_to_rad(90.0 if far else 70.0))
 				caster.cast(SLOTS[c[0]], 1.0 if c[0] == "charge" else 0.0, 1.0, 0.0)
 		await process_frame
 		for e in foes:

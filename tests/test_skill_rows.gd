@@ -105,20 +105,6 @@ func test_first_wide_card_never_shrinks() -> void:
 			last = now
 
 
-## 마지막 한 번 더는 어려움·지옥의 완성에만 (보통 완성·한 줄만 찬 자리에는 없다).
-func test_last_sweep_only_at_hard_finish() -> void:
-	var g := SkillGrowthData.get_default()
-	for mode: int in [0, 1, 2]:
-		SkillGrowthData.mode = mode
-		for slot: StringName in WIDE:
-			var b := _build()
-			var sk := b.hero.kit.get(slot) as SkillDef
-			_put(b, WIDE[slot], 3)
-			assert_int(int(g.scaled_def(sk).get("last_sweep"))).is_equal(0)
-			_put(b, MANY[slot], 3)
-			assert_int(int(g.scaled_def(sk).get("last_sweep"))).override_failure_message("%s %d" % [slot, mode]).is_equal(0 if mode == 0 else 1)
-
-
 ## 한 줄은 셋이나 넷 (난이도마다 자료로), 넓게는 장마다 고르게 눈에 보일 만큼 커지고 화면 끝(340 / 700)을 안 넘는다.
 func test_rows_take_three_or_four_and_grow_evenly() -> void:
 	var g := SkillGrowthData.get_default()
@@ -133,14 +119,14 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			_put(b, WIDE[slot], 1)
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
-			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.07, 1.2)
+			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, 1.25)
 			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
 			last = now
 		_put(b, MANY[slot], 3)
 		assert_bool(SkillRows.done(sk)).is_false()
 		_put(b, MANY[slot], 1)
 		assert_bool(SkillRows.done(sk)).is_true()
-		assert_int(int(g.scaled_def(sk).get("last_sweep"))).is_equal(0)  # 넷째 장이 그 몫
+		assert_bool(g.is_top(sk)).is_false()  # 넷째 장이 그 몫 (하나 더 없음)
 	g.row_full_by_mode = keep
 
 
@@ -154,8 +140,8 @@ func _wide_of(d: SkillDef) -> Vector2:
 	return Vector2(reach, reach)
 
 
-## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319)를 안 넘고, 파도격 굵기도 29(74 / 80)를 안 넘고,
-## 칼바람 부채는 안 넓어지고 완성의 옆 칼질은 앞으로만 나간다.
+## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 265까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 이제 56까지)를 안 넘고,
+## 칼바람 부채는 240도까지만이고 완성의 옆 칼질은 앞으로만 나간다.
 func test_rules_yi_reach_and_forward_only() -> void:
 	var g := SkillGrowthData.get_default()
 	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
@@ -167,11 +153,11 @@ func test_rules_yi_reach_and_forward_only() -> void:
 			_put(b, WIDE[slot], n)
 			_put(b, MANY[slot], n)
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
-		assert_float(tap.fan_reach()).is_less_equal([305.5, 319.5][mode])
+		assert_float(tap.fan_reach()).is_less_equal([245.5, 265.5][mode])
 		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
-		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.0, 80.0][mode])
+		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([53.0, 56.5][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
-		assert_float(storm.cone_deg).is_equal((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge.get("cone_deg"))
+		assert_float(storm.cone_deg).is_less_equal(240.5)
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:
 			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)

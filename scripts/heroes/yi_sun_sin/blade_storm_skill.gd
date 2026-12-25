@@ -35,8 +35,6 @@ extends SkillDef
 @export var invuln_tail: float = 0.1
 ## 시전 뒤 새로 이만큼(이동 입력 길이 0~1) 넘게 움직이면 영웅은 떠나고 그림자가 이어 벤다 (YiStormRun, 사용자 12-23). 0이면 끔.
 @export var leave_input: float = 0.1
-## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
-@export var last_sweep: int = 0
 ## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
 ## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 자리(반경 비율)·길이·굵기 배율, 한 칼 피해 배율.
 @export var side_cuts: int = 0
@@ -218,8 +216,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		for d in wave_dirs(dir):
 			YiSwingStroke.wave(self, center, d)
 	_finish_wave(ctx, center, dir, 0)
-	if last_sweep > 0:
-		YiLastSweep.storm(self, ctx, center, dir, charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else dmg)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
 

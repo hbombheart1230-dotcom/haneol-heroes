@@ -31,8 +31,6 @@ extends SkillDef
 ## 켜면 이어 베기(완성)의 세 벰이 영웅을 지나 앞뒤로 뻗는 긴 줄 셋 (60도씩, 별 꼴): 보이는 줄 위의 적을 벤다. star_w = 칼줄 굵기 배율.
 @export var follow_star: bool = false
 @export var star_w: float = 0.8
-## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
-@export var last_sweep: int = 0
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
 ## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
 @export var invuln_tail: float = 0.1
@@ -166,8 +164,6 @@ func _follow_after(ctx: SkillContext) -> void:
 	TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap + 0.2, func() -> void:
 		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
 			d.follow_cuts(fc, ratio))
-	if last_sweep > 0:
-		YiLastSweep.line(self, fc, cut_at(cuts - 1) + cut_gap + 0.2 + d.cut_at(d.cuts - 1))
 
 
 ## 별 꼴 줄의 굵기: 패로 안 굵어진다 (길고 가는 칼날 셋, 가운데가 덩어리로 뭉치지 않게).

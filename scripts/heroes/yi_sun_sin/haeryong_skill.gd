@@ -22,14 +22,14 @@ extends SkillDef
 @export var beat_interval: float = 0.10
 ## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var beat_ratio: float = 0.5
+## 덧타마다 피해가 앞 것의 beat_ratio배로 줄어든다 (30, 메인 12-25 "세기는 앞 것의 절반").
+@export var beat_decay: bool = false
 ## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
-@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.85, 0.7, 0.55, 0.45])
+@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.8, 0.65, 0.5, 0.4])
 ## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
 @export var recut_trace_alpha: float = 0.4
 ## 덧타 그림이 모두 끝나는 때(초, 해룡참 시작부터).
-@export var beat_end: float = 0.45
-## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
-@export var last_sweep: int = 0
+@export var beat_end: float = 0.4
 @export_group("부채 겹")
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
@@ -138,8 +138,6 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	var frame := YiFinisherFrame.get_default()
-	if last_sweep > 0:
-		YiLastSweep.dragon(self, ctx, center, dir)
 	if dragon:  # 순신 4타 틀 사임당식 (12-18, 12-20 스위치 접음): 그림 층·판정 시각·멈춤 자리
 		return YiFinisherCast.cast(self, ctx, center, dir, targets, frame)
 	var head: InkDragonFx = null
@@ -210,7 +208,7 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
 func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, nth: int = 1) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, false, -1, beat_look_of(nth))  # 한 번 휘두름의 메아리: 같은 길, 갈수록 작고 옅게, 멈칫은 첫 칼만
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * (pow(beat_ratio, nth) if beat_decay else beat_ratio)), 1), knockback * 0.4, false, -1, beat_look_of(nth))  # 한 번 휘두름의 메아리: 같은 길, 갈수록 작고 옅게, 멈칫은 첫 칼만
 
 
 ## nth번째 덧타 그림의 크기·투명도 (beat_look 비면 1).

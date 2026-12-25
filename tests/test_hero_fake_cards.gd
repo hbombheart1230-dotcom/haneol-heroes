@@ -168,7 +168,7 @@ func test_blade_only_arms_quick_cycle_and_not_recover() -> void:
 func test_deep_wave_beats_are_half_and_smaller() -> void:
 	var s: HaeryongSkill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.tap.duplicate()
 	assert_float(s.beat_ratio).is_equal(0.5)
-	assert_float(s.beat_interval).is_equal_approx(0.10, 0.0001)
+	assert_float(s.beat_interval * 4 + 0.08).is_less_equal(s.beat_end + 0.0001)  # 넉 장이어도 0.4초 안의 한 메아리
 	assert_float(s.beat_look_of(1)).is_greater(s.beat_look_of(2))
 	assert_float(s.beat_look_of(3)).is_greater(s.beat_look_of(9) - 0.0001)
 	assert_float(s.beat_look_of(0)).is_equal(1.0)

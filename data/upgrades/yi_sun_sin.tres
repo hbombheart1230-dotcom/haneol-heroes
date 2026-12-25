@@ -32,7 +32,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"radius"
 op = 0
-value = 20.4
+value = 14.0
 
 [sub_resource type="Resource" id="Up_haeryong_wide"]
 script = ExtResource("2_up")
@@ -157,7 +157,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.09
+value = 1.0155
 
 [sub_resource type="Resource" id="Mod_pado_long_2"]
 script = ExtResource("3_mod")
@@ -180,6 +180,13 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_1")])
 
+[sub_resource type="Resource" id="Mod_haeil_big_v1"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"cone_deg"
+op = 0
+value = 5.0
+
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
 script = ExtResource("3_mod")
 target = &"charge"
@@ -199,7 +206,7 @@ icon = ExtResource("icon_haeil_big")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_big_v0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_big_v0"), SubResource("Mod_haeil_big_v1")])
 
 [sub_resource type="Resource" id="Mod_haeil_fast_0"]
 script = ExtResource("3_mod")

@@ -1213,7 +1213,7 @@ msgid "파도격이 한 번 더 벤다"
 msgstr "Tide Strike cuts again"
 
 msgid "칼바람이 더 커진다"
-msgstr "Blade Gale spreads wider"
+msgstr "Blade Gale grows bigger"
 
 msgid "칼바람이 세 번 더 벤다"
 msgstr "Blade Gale: 3 more cuts"
