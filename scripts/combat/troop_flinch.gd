@@ -34,6 +34,8 @@ static func on_died(e: Enemy) -> void:
 	var d := data()
 	var now := EnemyAttack.now_sec()
 	var r2 := d.flinch_radius * d.flinch_radius
+	var hero := MetaRef.valid(e.target) as Node2D
+	var from := hero.global_position if hero != null else e.global_position  # 영웅에게서 멀어지는 쪽으로 (기가 꺾임)
 	var hit: Array = []
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
@@ -48,9 +50,9 @@ static func on_died(e: Enemy) -> void:
 		var wait := minf(i * d.wave_gap, d.wave_cap)
 		o.set_meta(UNTIL, now + wait + d.flinch_lock)  # 겹쳐 길어지지 않게 바로 잠근다
 		if wait <= 0.0:
-			_act(o, e.global_position, d, i < d.dust_max)
+			_act(o, from, d, i < d.dust_max)
 		else:
-			o.get_tree().create_timer(wait).timeout.connect(_act_later.bind(weakref(o), e.global_position, d, i < d.dust_max))
+			o.get_tree().create_timer(wait).timeout.connect(_act_later.bind(weakref(o), from, d, i < d.dust_max))
 
 
 ## 졸병 하나를 움찔시킨다. 이미 움찔 중이면 하지 않는다 (겹쳐 길어지지 않음). 했으면 true.
@@ -75,7 +77,7 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		away = Vector2.DOWN
 	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
 		o.attack.cancel()
-		var k := float(o.get_instance_id() % 13) / 12.0  # 0~1, 졸병마다 고정
+		var k := FightRng.f()  # 싸움의 정해진 수열 (같은 씨앗이면 같음)
 		o.attack.hold(d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k))
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)

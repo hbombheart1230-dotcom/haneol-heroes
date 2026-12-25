@@ -52,7 +52,7 @@ func test_elite_death_makes_near_soldiers_flinch_far_ones_not() -> void:
 	assert_float(near.attack.hold_left).is_greater_equal(d.flinch_lock * (1.0 - d.lock_jitter) - 0.01)
 	assert_float(near.reaction.anim_left).is_greater_equal(d.flinch_anim - 0.01)
 	assert_bool(near.reaction.is_staggered()).is_true()
-	assert_float(near.knockback.x).is_greater(0.0)  # 쓰러진 쪽 반대로 밀려남
+	assert_float(near.knockback.x).is_greater(0.0)  # 영웅에게서 멀어지는 쪽으로 주춤
 	assert_float(far.attack.hold_left).is_equal(0.0)
 	assert_bool(far.has_meta(TroopFlinch.UNTIL)).is_false()
 
