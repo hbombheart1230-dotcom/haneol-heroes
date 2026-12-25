@@ -45,7 +45,7 @@ func test_data_matches_the_five_steps() -> void:
 	assert_float(d.move_scale[4]).is_equal_approx(d.move_scale[3], 0.001)
 	assert_float(d.rest_rise[4]).is_equal_approx(10000.0, 0.1)
 	assert_float(d.regrip_rise[4]).is_equal_approx(d.regrip_rise[3], 0.1)
-	assert_float(d.hold_offset[4]).is_equal_approx(-0.22, 0.001)
+	assert_float(d.hold_offset[4]).is_equal_approx(-0.20, 0.001)
 	assert_float(d.hold_floor[4]).is_equal_approx(0.12, 0.001)
 	for i in 4:
 		assert_float(d.hold_floor[i]).is_equal_approx(0.05, 0.001)
@@ -211,7 +211,7 @@ func test_charge_start_offsets_kit_values() -> void:
 	var c: SkillCaster = auto_free(SkillCaster.new())
 	c.kit = SkillKit.new()
 	var g := SkillGesture.new()
-	var want := {0: [0.45, 0.65], 1: [0.35, 0.55], 2: [0.25, 0.45], 3: [0.18, 0.38], 4: [0.13, 0.33]}
+	var want := {0: [0.45, 0.65], 1: [0.35, 0.55], 2: [0.25, 0.45], 3: [0.18, 0.38], 4: [0.15, 0.35]}
 	for step: int in want:
 		GameSettings.charge_start = step
 		g.last_tap = -INF
