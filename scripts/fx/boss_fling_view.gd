@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 		if p and p.hinder and p.hinder.active():
 			_wind.follow(_legs.waist(p))
 		else:
-			_wind.fade()
+			_wind.fade(delta)
 		queue_redraw()
 		_steam.queue_redraw()
 	_dust.visible = _t - _puffed < look.dust_time

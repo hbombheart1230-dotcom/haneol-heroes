@@ -252,6 +252,33 @@ func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
 	_drop()
 
 
+## 화면 밖에서 갈고리를 쥔 채 바람이 끊겨도 1초 안에 화포로 친다 (32 검토).
+func test_a_cut_wind_offscreen_still_acts_within_a_second() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	for d: EnemyAttackData in b.attack.patterns:
+		if String(d.resource_name) == "hook":
+			b.attack.data = d
+	var cam := Camera2D.new()
+	player.add_child(cam)
+	cam.zoom = Vector2.ONE * cam.get_viewport_rect().size.x / 600.0
+	cam.make_current()
+	player.global_position = b.global_position + Vector2(700, 0)
+	b.attack._cooldown = 2.0
+	b._stun_left = 1.0
+	BossFarWind.tick(b, DT)
+	b._stun_left = 0.0
+	var t := 0.0
+	while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+		FixedGiant.of(b).tick(DT)
+		b.attack.tick(DT, b.global_position, player)
+		now += DT
+		t += DT
+	assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
+	assert_float(t).is_less(1.0)
+	_drop()
+
+
 ## 만든 틀에 그리기가 먼저 돌아도 바람 그림이 지워지지 않는다 (60fps 폰에서 안 보이던 것). 갱신이 끊기면 저절로 걷힌다.
 func test_the_wind_picture_survives_its_first_frame() -> void:
 	var b := _far()

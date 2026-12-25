@@ -47,6 +47,8 @@ static func tick(e: Enemy, delta: float) -> void:
 
 func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 	if p == null or p.is_dead() or e.health == null or e.health.is_dead():
+		if state != State.WAIT and e.health and not e.health.is_dead():
+			_let_act(e, d)
 		_stop(e, p)
 		return
 	_hook_ago += delta
@@ -169,6 +171,9 @@ static func _let_act(e: Enemy, d: BossFarWindData) -> void:
 		return
 	e.attack.release_cue()
 	e.attack.hurry(d.cut_rest)
+	var g := FixedGiant.of(e)
+	if g:
+		g.quick = true  # 화면 밖이라 못 치는 수를 쥐고 있으면 곧바로 바꾼다
 
 
 func _feed(e: Enemy, p: Player, strong: bool) -> void:
