@@ -69,17 +69,21 @@ func _run() -> void:
 		var boss := spawner.spawn_at(load("res://data/enemies/%s.tres" % (a[4] if a.size() > 4 else "boss_general")), player.global_position + Vector2(0, -150))
 		var foes: Array[Enemy] = [boss]
 		for i in crowd:
-			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2))))
+			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + (Vector2.from_angle(i * 2.4 + 0.3) * lerpf(95.0, 300.0, sqrt(i / maxf(crowd - 1, 1))) if slot in ["charge", "counter"] else Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2)))))
 		for e in foes:
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
 		if slot == "charge" or slot == "counter":
-			boss.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
+			for e in foes:
+				e.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
 		for f in fire + 120:
+			if f == fire + (63 if slot == "charge" else 0) and slot in ["charge", "counter"]:  # 튕기고 멎는 것이 보이게
+				for e in foes.slice(1):
+					e.set_physics_process(true)
 			if f == go:
 				caster.reset_cooldown(SLOTS[slot])
 				caster.cast(SLOTS[slot], 1.0 if slot == "charge" else 0.0)

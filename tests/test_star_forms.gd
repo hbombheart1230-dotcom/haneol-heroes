@@ -88,13 +88,24 @@ func test_no_foe_no_gather() -> void:
 	assert_object(_finish(&"star_gather", []).fx).is_null()
 
 
-## 별마다 획의 각도와 길이가 다르고, 같은 별은 틀이 바뀌어도 그대로다 (떨리지 않게).
-func test_stars_are_drawn_a_little_different() -> void:
-	assert_bool(StarBrush.stroke(0, 1.0) == StarBrush.stroke(0, 1.0)).is_true()
-	assert_float(StarBrush.stroke(0, 1.0).y).is_not_equal(StarBrush.stroke(0, 3.4).y)
-	var one := StarBrush.new()
-	one.add(Vector2.ZERO, 100.0, 1.0, 1.0, 1.0)
-	assert_int(one._idx.size()).is_equal(StarBrush.LONG.size() * (StarBrush.CUTS - 1) * 6 * 2)
+## 빛점은 서로 떨어져 앉고, 선은 가까운 것끼리 잇는다. 적이 적어도 별자리 꼴은 남는다.
+func test_dots_sit_on_foes_and_link_the_near_ones() -> void:
+	var all := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(300, 0), Vector2(100, 0), Vector2(200, 0)])
+	var few := StarPopFx.spread(all, 85.0, 9)
+	assert_int(few.size()).is_equal(4)
+	var way := StarPopFx.chain(few)
+	assert_bool(way[0].x < way[1].x and way[1].x < way[2].x and way[2].x < way[3].x).is_true()
+	assert_int(StarPopFx.spread(all, 85.0, 2).size()).is_equal(2)
+	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS]])
+	_run(r.fx, r.fx.pop_at())
+	assert_int(r.fx.nodes.size()).is_greater(1)
+
+
+## 선에서 먼 적은 맞지 않는다.
+func test_pop_misses_foes_off_the_line() -> void:
+	var r := _finish(&"star_pop", [[Vector2(-150, 0), SOLDIER], [Vector2(150, 0), SOLDIER], [Vector2(0, 420), SOLDIER]])
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([1, 1, 0])
 
 
 ## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.
