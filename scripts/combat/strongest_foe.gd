@@ -1,7 +1,7 @@
 class_name StrongestFoe
 extends RefCounted
-## 가장 센 적 하나 (32 몰아치기 공통 규칙): 대장 > 중장 > 정예 > 졸병, 같으면 남은 체력이 많은 쪽. 순수 (시험).
-## 졸병뿐이면 가장 빽빽한 자리의 졸병 (둘레 CROWD px 안에 적이 가장 많은 쪽, 같으면 체력).
+## 가장 센 적 하나 (32 몰아치기 공통 규칙): 대장 > 중장 > 정예 > 중장병(슈퍼아머) > 졸병, 같으면 남은 체력이 많은 쪽. 순수 (시험).
+## 졸병뿐이면 가장 빽빽한 자리의 졸병 (둘레 CROWD px 안에 적이 가장 많은 쪽, 같으면 체력). 목책 같은 세움 것과 숨은 적은 안 고른다.
 
 const CROWD := 90.0
 
@@ -10,13 +10,13 @@ static func of(foes: Array[Enemy]) -> Enemy:
 	var live: Array[Enemy] = []
 	var top := 0
 	for en in foes:
-		if en != null and en.health != null and not en.health.is_dead():
+		if en != null and en.health != null and not en.health.is_dead() and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en):
 			live.append(en)
-			top = maxi(top, rank(en))
+			top = maxi(top, might(en))
 	var best: Enemy = null
 	var most := -1
 	for en in live:
-		if rank(en) < top:
+		if might(en) < top:
 			continue
 		var near := 0 if top > 0 else crowd(en, live)
 		if best == null or near > most or (near == most and en.health.current > best.health.current):
@@ -32,6 +32,12 @@ static func crowd(en: Enemy, foes: Array[Enemy]) -> int:
 	return n
 
 
+## 고르는 차례: 계급이 먼저, 졸병 가운데서는 슈퍼아머 중장병·방패병이 앞선다.
+static func might(en: Enemy) -> int:
+	return rank(en) * 2 + (1 if rank(en) == 0 and en.data != null and en.data.super_armor else 0)
+
+
+## 계급 (TierLookData.tier와 같은 셈).
 static func rank(en: Enemy) -> int:
 	if en.data == null:
 		return 0

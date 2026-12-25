@@ -51,6 +51,45 @@ func test_rank_order() -> void:
 	assert_object(StrongestFoe.of([] as Array[Enemy])).is_null()
 
 
+func test_heavy_troops_beat_soldiers_and_props_are_skipped() -> void:
+	_build(GW)
+	var foes: Array[Enemy] = [_foe(Vector2.ZERO, SOLDIER), _foe(Vector2(20, 0), SOLDIER), _foe(Vector2(300, 0), HEAVY)]
+	assert_object(StrongestFoe.of(foes)).is_same(foes[2])
+	foes[2].data = foes[2].data.duplicate()
+	foes[2].data.auto_target = false  # 목책
+	assert_object(StrongestFoe.of(foes)).is_not_same(foes[2])
+
+
+## 고른 적이 솟기 전에 쓰러지면 다음으로 센 적에게 옮겨 솟고, 다 쓰러지면 솟지 않는다 (검토 12-26).
+func test_target_dying_first_moves_the_rock() -> void:
+	for all in [false, true]:
+		enemies.clear()
+		var rb := _build(GW, CARDS)
+		var q := rb.hero.kit.tap as QuakeSkill
+		var boss := _foe(Vector2(90, 0), BOSS)
+		var mid := _foe(Vector2(-90, 0), MID)
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		ctx.skill = q
+		var run := RisingRockRun.new(q, ctx, Vector2.ZERO)
+		var t := 0.0
+		var killed := false
+		while not run.finished and t < 3.0:
+			t += DT
+			if not killed and t > q.aftershock_delay + q.gather_time * 0.7:
+				killed = true
+				assert_object(run.foe).is_same(boss)
+				boss.health.current = 0
+				if all:
+					mid.health.current = 0
+			run.tick(DT)
+		assert_int(int(boss.get_meta(&"n"))).is_equal(0)
+		assert_int(int(mid.get_meta(&"n"))).is_equal(0 if all else 1)
+		assert_bool(run.fx == null).is_equal(all)
+		if not all:
+			assert_object(run.fx.foe).is_same(mid)
+
+
 func test_cast_uses_the_rock_instead_of_the_heave() -> void:
 	var rb := _build(GW, CARDS)
 	_foe(Vector2(80, 0), BOSS)

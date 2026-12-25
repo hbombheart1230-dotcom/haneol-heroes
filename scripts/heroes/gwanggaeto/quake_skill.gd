@@ -63,7 +63,6 @@ extends SkillDef
 ## 피해는 그 적에게만 damage × 이 비율.
 @export var rock_ratio: float = 0.0
 @export var gather_time: float = 0.34
-@export var rock_shake: float = 0.3
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금 위에서 돌이 더 솟는다 (갈수록 바깥, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
