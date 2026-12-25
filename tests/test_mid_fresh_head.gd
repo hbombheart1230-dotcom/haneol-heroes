@@ -56,6 +56,14 @@ func test_walkers_step_in_and_only_standoff_mids_repeat_what_reaches() -> void:
 	assert_array(_pick([throw], K.SHOOT, throw, 100.0)).is_equal([throw])
 
 
+## 멈추는 자리에서 안 닿는 것만 남았으면, 종류가 바로 앞 타와 같아도 닿는 다른 것을 낸다 (요동 나팔수: 330에서 서 있던 틈).
+func test_standoff_mids_do_not_wait_for_a_horn_that_cannot_reach() -> void:
+	var horn := _atk(K.SHOCKWAVE, 310.0)
+	var small := _atk(K.SHOCKWAVE, 310.0)
+	var stone := _atk(K.SLAM, 400.0)
+	assert_array(_pick([horn, small, stone], K.SLAM, horn, 330.0, 360.0)).is_equal([stone])
+
+
 ## 큰 공격과 거기서 나온 작은 공격은 같은 동작이라, 다른 종류가 있으면 멀어도 그것을 고른다.
 func test_a_smaller_copy_of_the_same_move_is_not_an_answer() -> void:
 	var bash := _atk(K.SHOCKWAVE, 200.0)

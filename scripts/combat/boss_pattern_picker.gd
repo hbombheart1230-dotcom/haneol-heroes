@@ -84,7 +84,7 @@ static func pick_fresh(list: Array, last_kind: int, head: EnemyAttackData, dist:
 	if pool.is_empty():
 		pool = other  # 종류가 같아도 다른 공격 (모두 내려치기인 중장, 사슬 끝 타와 같은 종류)
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
-	if near.is_empty() and stop > 0.0 and not other.any(func(a: EnemyAttackData) -> bool: return a.trigger_range >= stop):
+	if near.is_empty() and stop > 0.0 and not pool.any(func(a: EnemyAttackData) -> bool: return a.trigger_range >= stop):
 		near = other.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
 		if near.is_empty():
 			near = ok.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
