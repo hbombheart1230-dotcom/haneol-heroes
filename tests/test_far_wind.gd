@@ -149,6 +149,9 @@ func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
 		if String(d.resource_name) == "hook":
 			b.attack.data = d
 	assert_str(String(b.attack.data.resource_name)).is_equal("hook")
+	player.global_position = b.global_position + Vector2(sp.view_half().x + 40.0, 0)  # 시험 화면 크기에 맞춰 화면 바로 밖
+	if player.global_position.x > 840.0:
+		player.global_position = b.global_position + Vector2(0, sp.view_half().y + 40.0)
 	assert_bool(BossStaging.of(b).on_screen(b.global_position)).is_false()
 	for i in 90:
 		FixedGiant.of(b).tick(DT)

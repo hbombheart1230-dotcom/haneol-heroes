@@ -12,6 +12,8 @@ extends Resource
 @export var shell_gap: float = 0.35
 @export var shell_tell: float = 1.0
 @export var shell_frac: float = 0.05
+## ㉯ 뒤 지친 초 [보통, 어려움, 지옥]. 보통이 긴 까닭: 둘째 필살이 기꺾을 못 주게 되어 (한 판 1.8 → 1.1번) 보통 이김이 36 → 30/48로 준 것을 메운다.
+@export var tired_time: PackedFloat32Array = PackedFloat32Array([5.0, 3.0, 3.0])
 ## ㉯ 시작 소리 (BigMoment id)와 몸짓 (BossHeldPose: 동작·버틸 칸 초·드는 초).
 @export var arm_moment: StringName = &"pilsal_tide"
 @export var pose: String = ""

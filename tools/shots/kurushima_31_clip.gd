@@ -79,6 +79,9 @@ func _run() -> void:
 				if e.has_meta(PilsalRange.LOCKED) and not dashed:
 					dashed = true
 					player.request_dash(out_dir)
+			elif BossBigBeat.of(e).state == BossBigBeat.State.DOWN:  # 지친 틈: 다가가 선다
+				if player.global_position.distance_to(e.global_position) > 230.0:
+					player.move_input = (e.global_position - player.global_position).normalized()
 			else:  # 포격: 표시 밖으로 걷는다
 				for c in sp.get_children():
 					if c is BossMark and (c as BossMark).contains(player.global_position):

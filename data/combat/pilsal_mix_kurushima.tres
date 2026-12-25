@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="PilsalMixData" format=3]
 
 ; 구루시마 필살 섞기 (12-25): ㉮ 사슬 끊기 (pilsal_answer/kurushima_hook) · ㉯ 태풍 물살 (여기) — 갑판 반쪽을 물살이 쓸고 물때 포격 세 발이 따라온다.
-; 반대쪽으로 피하기만 하면 되고, 끝나면 3초 지쳐 뱃전이 낮아진다 (기꺾 아님).
+; 반대쪽으로 피하기만 하면 되고, 끝나면 보통 5초·어려움과 지옥 3초 지쳐 뱃전이 낮아진다 (기꺾 아님).
 ; 피해: 물살 0.35 + 포격 0.05 x 3 = 0.5 (사용자 12-14 '다 맞으면 50%' 그대로).
 ; 물살 뒤 회복 1.75초 = 마지막 포탄이 떨어질 때까지 (0.35 x 2 + 예고 1.0). 지침은 그 뒤부터.
 [ext_resource type="Script" path="res://scripts/data/pilsal_mix_data.gd" id="1_m"]
@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="5_h"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="6_c"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="7_hc"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="8_wind"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="8_wind"]
 [ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="9_rain"]
 [ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="10_spray"]
 
@@ -53,7 +53,7 @@ streaks = 6
 streak_size = Vector2(300, 54)
 streak_alpha = 0.7
 flow_px = 640.0
-tint = Color(0.5, 0.7, 0.68, 1)
+tint = Color(0.62, 0.86, 0.86, 1)
 lane_min = 0.0
 lane_max = 120.0
 rain = ExtResource("9_rain")
