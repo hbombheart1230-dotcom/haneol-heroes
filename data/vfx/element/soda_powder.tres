@@ -9,7 +9,6 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_land.tres" id="flow_land"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep.tres" id="flow_sweep"]
-[ext_resource type="Resource" path="res://data/vfx/flow/soda_jar_mix.tres" id="flow_jar"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t_powder"]
@@ -26,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep_mark.png" id="n_mark"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -210,8 +210,10 @@ ExtResource("o_jar"): SubResource("N_jar"),
 ExtResource("o_smoke"): SubResource("N_smoke"),
 ExtResource("o_mark"): SubResource("N_mark")
 }
-; 화약 항아리 (12-23, 메인 확인): 화약통 폭발 그림의 속 하나 0.24초 → 사금파리 → 낮은 불줄기(장판).
 bursts = {
-"연막 낙하": ExtResource("flow_land"),
-"화약 항아리": ExtResource("flow_jar")
+"연막 낙하": ExtResource("flow_land")
+}
+; 화약 항아리 (30 간판): 심지가 타는 옹기를 던지고, 닿는 틀에 깨지며 그 틈에서 불, 뒤에 낮은 연기 → 낮은 불줄기(장판).
+jars = {
+"화약 항아리": ExtResource("jar")
 }
