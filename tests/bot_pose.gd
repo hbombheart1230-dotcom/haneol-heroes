@@ -46,7 +46,7 @@ static func hidden(a: EnemyAttack) -> bool:
 	if a == null or a.data == null or a.is_shoot():
 		return false
 	var ts := TellShowData.get_default()
-	return hidden_of(ts.mode_for(a.tell_level), ts.keeps_floor(a.data) or a.has_meta(Whiteout.TOLD) or BossDebuff.keeps_tell(a) or TellShowData.flanked(a))
+	return hidden_of(ts.mode_for(a.tell_level), ts.keeps_floor(a.data) or a.has_meta(Whiteout.TOLD) or BossDebuff.keeps_tell(a) or TellShowData.middle_told(a))
 
 
 ## 순수: 익숙함 0~1.
