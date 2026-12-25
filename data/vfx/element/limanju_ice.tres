@@ -31,6 +31,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/limanju.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/flow/limanju_blade.tres" id="own_cut"]
+[ext_resource type="Resource" path="res://data/vfx/road/limanju_crack.tres" id="road"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -259,6 +260,10 @@ strokes = false
 
 [resource]
 script = ExtResource("1_set")
+; 30: 먼 돌진 (종류 4) = 길게 달리는 얼음 금 (own_band의 푸른 갈기 대신)
+roads = {
+4: ExtResource("road")
+}
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.5, 0.8, 0.98, 1)
 element = &"ice"
@@ -272,7 +277,8 @@ sweep_flow = ExtResource("sweep_flow")
 ; 29: 칼 베기 = 벤 자국 한 획 (sweep_flow의 푸른 줄 뭉치 대신)
 own_cut = ExtResource("own_cut")
 gather = SubResource("Gather")
-gather_r = Vector2(140, 44)
+gather_lift = 130.0
+gather_r = Vector2(95, 16)
 mark_cone = false
 ; 12-23 덩어리 손질: 부채꼴은 얼음 칼날 한 장만 (limanju_hero_fx V_cut), 영웅 뒤, 판정 밖은 옅게.
 trim = SubResource("Trim")

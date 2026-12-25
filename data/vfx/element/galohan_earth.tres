@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/chop.png" id="o_chop"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/hoof.png" id="o_hoof"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galohan_snare.tres" id="snare"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/lasso.png" id="o_lasso"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/ground.png" id="o_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/hoof_ring.png" id="n_hoof"]
@@ -245,6 +246,9 @@ slam = SubResource("Slam")
 charge = SubResource("Charge")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
+snares = {
+"올가미 낚기": ExtResource("snare")
+}
 late = SubResource("LateStack")
 late_k = 0.9
 late_cone_k = 0.36

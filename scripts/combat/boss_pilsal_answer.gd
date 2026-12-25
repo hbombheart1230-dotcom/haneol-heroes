@@ -347,6 +347,7 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 	var sure := e != null and e.has_meta(SURE)
 	if e:
 		PilsalLateBlow.blow(e, player if sure else null)  # 제 그림 마지막 타 (맞든 피하든)
+		PilsalRange.note_hit(e)
 	if player == null or player.is_dead():
 		return EnemyAttack.Result.MISSED
 	if e and not sure and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)

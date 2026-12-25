@@ -17,7 +17,7 @@ func test_every_wide_and_many_card_grows_on_every_stack() -> void:
 		SA: {&"critter_more": func(k: SkillKit) -> float: return mini((k.tap as CritterSkill).count, (k.tap as CritterSkill).max_alive),
 			&"critter_long": func(k: SkillKit) -> float: return (k.tap as CritterSkill).bites,
 			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).width,
-			&"ink_long": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).duration,
+			&"ink_long": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).rebloom,
 			&"canvas_wide": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).radius_for(1.0),
 			&"canvas_dmg": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).hits_for(1.0),
 			&"plum_wide": func(k: SkillKit) -> float: return (k.counter as PlumBlossomSkill).radius,
@@ -168,7 +168,7 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 # --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)
 
 func test_pile_starts_with_the_second_worm_card() -> void:
-	for row: Array in [[{}, false], [{&"critter_more": 1}, false], [{&"critter_more": 2}, true], [{&"critter_more": 1, &"critter_long": 1}, true],
+	for row: Array in [[{}, false], [{&"critter_more": 1}, false], [{&"critter_more": 2}, true], [{&"critter_more": 1, &"critter_long": 1}, true], [{&"critter_long": 1}, false],
 			[{&"critter_long": 2}, true], [{&"major_focus": 1}, true], [{&"major_butterflies": 1}, false], [{&"plum_wide": 3, &"ink_long": 3}, false]]:
 		_build(SA, row[0])
 		assert_bool(CritterPile.rule(player) != null).override_failure_message(str(row[0])).is_equal(row[1])

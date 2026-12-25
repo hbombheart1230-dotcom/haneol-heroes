@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="LassoSnareData" format=3]
+
+; 갈로한 올가미 낚기 (30 간판): 뜬 새끼줄 고리 그림 한 장 대신 디버프의 밧줄(RopeStrand)로 돌리고 던지고 조인다. 넓이는 판정 원(반지름 130) 그대로.
+[ext_resource type="Script" path="res://scripts/data/lasso_snare_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")

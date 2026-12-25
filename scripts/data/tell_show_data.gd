@@ -56,6 +56,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
+## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
+@export var strike_pop: float = 0.08
 
 static var _cached: TellShowData
 
@@ -66,6 +68,11 @@ static func get_default() -> TellShowData:
 		if _cached == null:
 			_cached = TellShowData.new()
 	return _cached
+
+
+## 번쩍임이 시작된 지 since초일 때 몸빛의 세기 (1 = 흰 번쩍만큼, 0 = 테만).
+func strike_body(since: float) -> float:
+	return clampf(1.0 - (since - strike_pop) / 0.05, 0.0, 1.0)
 
 
 func mode_for(level: int) -> Mode:
@@ -109,8 +116,16 @@ func windup_sfx_for(d: EnemyAttackData, level: int) -> StringName:
 	return StringName(kind_sfx.get(int(d.kind), &""))
 
 
+## 줄 양옆에 빠질 길 막기 띠(BossMark FLANKS)가 정말 깔린 예고인가. 양옆 띠는 어느 난이도든 처음부터 보이므로 가운데(제 띠)도 함께 보인다 —
+## 가운데만 늦거나 숨으면 맞는 자리가 빈틈으로 읽혔다 (사용자 12-25 '가'). 띠를 안 깐 줄 공격은 난이도 규칙 그대로.
+static func flanked(a: EnemyAttack) -> bool:
+	return a.escape_blocked.is_valid()  # BossMark.spawn이 양옆 띠를 깔 때만 넣고, 새 예고마다 비운다
+
+
 ## 이 예고의 바닥 그림을 지금 그리나 (a: 예고 중인 공격, level: 그 적의 난이도).
 func floor_visible(a: EnemyAttack, level: int) -> bool:
+	if flanked(a):
+		return true
 	match mode_for(level):
 		Mode.NONE:
 			return keeps_floor(a.data)

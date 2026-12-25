@@ -167,6 +167,16 @@ func draw_patch(canvas: CanvasItem, batch: InkBatch, i: int) -> void:
 	batch.flush(canvas)  # 덩이 하나 한 번에 (InkBatch: 풀잎마다 그리기 호출이던 것)
 
 
+## 풀잎들 [뿌리, 끝, 색] (읽기만: 종이에 비추는 PaperPicture).
+func blades() -> Array:
+	if _blade_from.size() != data.patches.size() + 1:
+		_cache_blades()
+	var out: Array = []
+	for j in _blade_base.size():
+		out.append([_blade_base[j], _blade_base[j] + _blade_tip[j], data.grass_light if _blade_k[j] % 3 == 0 else data.grass_color])
+	return out
+
+
 ## 풀잎마다 뿌리 자리·흔들림 뺀 끝 자리 (덩이 번호·풀잎 번호로만 정해진다; 그릴 때마다 sqrt·sin·cos를 다시 하던 것, 값 그대로).
 var _blade_from := PackedInt32Array()
 var _blade_k := PackedInt32Array()
