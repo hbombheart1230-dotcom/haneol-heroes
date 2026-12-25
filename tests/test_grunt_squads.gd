@@ -156,6 +156,7 @@ func test_harder_modes_press_more_and_from_two_sides() -> void:
 func test_in_a_corner_a_new_group_waits_for_room() -> void:
 	for corner: bool in [true, false]:
 		before_test()
+		sd.quiet = 0.0  # 차례만 본다 (모두 얼려 두어 안전장치가 깨우지 않게)
 		if corner:
 			ground = PackedVector2Array([Vector2(970, 970), Vector2(2000, 970), Vector2(2000, 2000), Vector2(970, 2000)])
 		for i in 8:  # 앞 무리는 영웅 곁, 새 무리는 제 줄에 다 선 채. 모두 멈춰 있다 (안 치고 안 움직인다)
