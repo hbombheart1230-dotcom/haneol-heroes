@@ -2,7 +2,7 @@ extends SceneTree
 ## 광폭 기운 끝 낱장 (12-25, 사용자 "불꽃 끝이 잘리는 경우"): 열두 대장 × 외침 무적·풀리는 순간·평소·이동·걷힘(꿇은 몸)을 세 시각씩.
 ## godot --rendering-driver opengl3 --resolution 1080x1256 --fixed-fps 60 -s res://tools/shots/aura_tip_sheet.gd -- <출력>
 ## → <출력>/<id>.png (가로 상태 다섯 × 세로 시각 셋)
-## HH_POSE=noryang_shimazu:attack → 그 대장 하나, 그 동작의 시각 다섯(가로) × 보는 쪽 셋(세로): 가로로 누운 총·창 옆 톱니 보기
+## HH_POSE=noryang_shimazu.attack → 그 대장 하나, 그 동작의 시각 다섯(가로) × 보는 쪽 셋(세로): 가로로 누운 총·창 옆 톱니 보기
 
 const BOSSES := {
 	"waegun_commander": "hansan_1592", "myeongnyang_kurushima": "myeongnyang_1597", "noryang_shimazu": "noryang_1598",
@@ -31,7 +31,7 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	await process_frame
 	if OS.get_environment("HH_POSE") != "":
-		_pose = OS.get_environment("HH_POSE").split(":")
+		_pose = OS.get_environment("HH_POSE").split(".")
 	for id: String in BOSSES:
 		if _pose.size() == 2 and id != _pose[0]:
 			continue
