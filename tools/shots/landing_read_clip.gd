@@ -1,7 +1,7 @@
 extends SceneTree
 ## 내린 자리 이어 노리기 (LandingRead) 영상: 진짜 명량 어려움, 중장 셋. 하나의 공격을 내닫기로 피한 뒤
 ##   hit: 내린 자리에 서서 친다 → 이어 노린 공격에 맞는다 · read: 노려보는 것을 보고 옆으로 한 걸음, 빈틈에 붙어 되받아친다.
-## 두 틀마다 f_NNN.png + times.txt (fixed_fps=60 → 초당 30장).
+## 틀마다 f_NNN.png + times.txt (fixed_fps=60 → 초당 60장).
 ## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/landing_read_clip.gd -- <출력 폴더> <hit|read>
 
 const FOES := ["myeong_inferno", "myeong_shadow", "my_vice_admiral"]
@@ -86,12 +86,11 @@ func _run() -> void:
 		p.set_move_input(_move(kind, reads, p, step_t))
 		await RenderingServer.frame_post_draw
 		f += 1
-		if f % 2 == 0:
-			var im := root.get_texture().get_image()
-			im.resize(540, 960, Image.INTERPOLATE_BILINEAR)
-			im.save_png("%s/f_%03d.png" % [film, n])
-			times.append("%d" % roundi(t * 1000.0))
-			n += 1
+		var im := root.get_texture().get_image()
+		im.resize(540, 960, Image.INTERPOLATE_BILINEAR)
+		im.save_png("%s/f_%03d.png" % [film, n])
+		times.append("%d" % roundi(t * 1000.0))
+		n += 1
 	FileAccess.open(film + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
 	print("[land-clip] end %s %.2fs frames %d %s" % [kind, t, n, reads.counts])
 	quit()
