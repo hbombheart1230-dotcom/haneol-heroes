@@ -11,7 +11,7 @@ var _out := ""
 var _kind := "wave"
 var _on := false
 var _n := -1
-var _wait := 0.0
+var _since_group := 0.0
 var _jumped := false
 var _lines := PackedStringArray()
 var _foes: Array[Enemy] = []
@@ -63,8 +63,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		var side := (boss.global_position - bot.player.global_position).normalized().rotated(0.9)
 		(m.spawner as EnemySpawner).spawn_at(g[0] as EnemyData, bot.player.global_position + side * 300.0)
 	if _foes.size() >= (2 if _kind == "boss" else 3):
-		_wait += 1.0 / 60.0
-		if _wait > 0.8:
+		_since_group += 1.0 / 60.0
+		if _since_group > 0.8:
 			_on = true
 			print("[mid-movie] starts, foes %s" % ", ".join(_foes.map(func(e: Enemy) -> String: return String(e.data.id))))
 
