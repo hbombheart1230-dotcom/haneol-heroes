@@ -119,7 +119,7 @@ func test_cast_fires_the_picked_form_once() -> void:
 		assert_int(_fx().size()).override_failure_message(String(form)).is_equal(1)
 		assert_int(_orbits()).is_equal(0)
 		for n in get_children():
-			if n is StarRainFx or n is StarDiveFx or n is BeatHits:
+			if n is StarRainFx or n is StarDiveFx or n is WaveRake:
 				n.free()
 
 
