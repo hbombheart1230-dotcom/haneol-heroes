@@ -19,6 +19,7 @@ var player: Player
 var caster: SkillCaster
 var spot := Vector2.ZERO
 var _clock := 0.0
+var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
 
 
 func _initialize() -> void:
@@ -32,6 +33,11 @@ func _env(k: String, d: String) -> String:
 func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
 	GameTime.clock = func() -> int: return int(_clock)
+	EnemyAttack.clock = func() -> float: return _clock / 1000.0
+	node_added.connect(func(n: Node) -> void:  # 씨앗 없는 적은 첫 공격 대기와 버릇을 돌릴 때마다 새로 뽑아, 같은 씨앗인데 값이 달랐다 (12-25)
+		if n is Enemy and (n as Enemy).ai_seed < 0:
+			_born += 1
+			(n as Enemy).ai_seed = _born)
 	hero = StringName(_env("HH_LOSS_HERO", "shin_saimdang"))
 	var h := load("res://data/heroes/%s.tres" % hero) as HeroData
 	var seeds := Array(_env("HH_AP_SEEDS", "11").split("_")).map(func(s: String) -> int: return int(s))
@@ -111,7 +117,14 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	VfxRng.seed_for_test(sd)
 	FightRng.seed_run(sd)
 	CritterSwat.reset()
+	BossShake.reset()
+	_clock = 1000000.0  # 싸움마다 같은 때에서 (불러오는 데 걸린 프레임 수와 상관없이)
+	_born = sd * 1000
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	sp.rng.seed = sd
+	if Feedback.instance:  # 흔들린 화면 중심을 적 자리가 쓴다 (game_autopilot과 같게)
+		Feedback.instance._rng.seed = sd + 31
+		Feedback.instance._shake_rng.seed = sd + 37
 	var log := {"crowd": 0, "boss": 0, "n": 0}
 	var turn := randf() * TAU
 	var foes := int(_env("HH_LOSS_FOES", "14"))
