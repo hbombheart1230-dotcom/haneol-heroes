@@ -96,7 +96,7 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	if (BotHands.s("dash_at") == "last" and BotThumb.left_of(inf, soon) > BotThumb.dash_line(inf)) or not p.dash.can_consume() or BotThumb.fumble(inf, now):
 		_once(inf, "late" if soon < 0.1 else "")
 		return ""
-	var far := p.dash_speed * p.dash_duration
+	var far := p.dash_distance
 	if not _clear(p, p.global_position + out * far, best, known, seen) and _clear(p, p.global_position - out * far, best, known, seen):
 		out = -out  # 내닫아 설 자리도 본다. 둘 다 나쁘면 가까운 쪽
 	if not p.request_dash(out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
