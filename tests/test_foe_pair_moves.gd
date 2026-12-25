@@ -277,7 +277,7 @@ func test_waits_for_a_telegraph_already_up() -> void:
 func test_going_around_the_guard_cuts_the_aim() -> void:
 	var g := _shield()
 	var bow: Enemy = g[1]
-	player.global_position = bow.global_position + Vector2(260, 0)
+	player.global_position = bow.global_position + bow.global_position.direction_to(g[0].global_position).orthogonal() * 260.0  # 방패 옆으로
 	_run(0.05)
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_int(pairs.done).is_equal(0)

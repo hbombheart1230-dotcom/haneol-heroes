@@ -65,6 +65,8 @@ enum Kind { PINCER, SHIELD, RUSH }
 @export var third_dist: float = 120.0
 @export var third_reach: float = 45.0
 @export var third_max: float = 0.9
+## 세 번째가 떨어진 뒤 둘 다 새 공격을 안 하는 초 (때릴 틈).
+@export var third_open: float = 1.5
 @export_subgroup("졸병 줄")
 ## 이 난이도부터 (-1 = 없음) · 영웅에서 이 안의 졸병을 · 이만큼 있어야 · 많아야 이만큼 · 한 줄에 몇 · 영웅에서 줄까지 · 사이 · 걷는 빠르기.
 @export var lane_from: int = -1

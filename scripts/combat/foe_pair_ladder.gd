@@ -38,7 +38,10 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 	if p.step == FoePairs.Step.THIRD:
 		if p.struck(p.herder):
 			p.restore_first()
+			var open := p.move.third_open
 			p.finish()
+			for e: Enemy in [p.herder, p.waiter]:  # 세 박자 뒤는 때릴 틈: 제 공격이 네 번째 박자처럼 이어지지 않게 (촬영 12-25)
+				e.attack.hold(open)
 		elif p.herder.attack.state == EnemyAttack.State.READY:
 			p.delay()
 		return

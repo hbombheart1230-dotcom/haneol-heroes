@@ -148,6 +148,8 @@ func test_more_beats_not_shorter_tells() -> void:
 		assert_int(_play(duo, 1, 9)[0]).override_failure_message("어려움 두 박자 %s" % str(duo)).is_equal(2)
 		var hell := _play(duo, 2, 9)
 		assert_array(hell[2]).override_failure_message("지옥 세 박자, 셋째는 다른 꼴 %s %s" % [str(duo), str(hell)]).is_equal([EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE])
+		for e: Enemy in [pairs.herder, pairs.waiter]:
+			assert_float(e.attack.hold_left).override_failure_message("세 박자 뒤는 때릴 틈").is_greater(pairs.data.moves[PINCER].third_open - 0.1)
 
 
 ## 걷기만으로도 (내닫기 두 번보다 좁은 조건) 끝까지 안 맞는다: 네 짝 × 세 난이도, 지옥은 졸병 줄이 있어도.
@@ -307,15 +309,19 @@ func test_both_get_ready_while_moving_apart() -> void:
 		e.attack._cooldown = 0.0
 	var was := absf(a.global_position.angle_to(b.global_position))
 	var from := [a.global_position, b.global_position]
+	var walked := [0.0, 0.0]
 	while pairs.step == FoePairs.Step.REST and t < 6.0:
 		_step(a, b)
 		t += DT
+		for i in 2:
+			walked[i] += ([a, b][i] as Enemy).global_position.distance_to(from[i])
+			from[i] = ([a, b][i] as Enemy).global_position
 		assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
 		assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_float(t).override_failure_message("외침은 제때").is_equal_approx(pairs.data.first_wait, 0.1)
 	assert_float(absf(a.global_position.angle_to(b.global_position))).override_failure_message("서로 벌어진다").is_greater(was + 0.5)
 	for i in 2:
-		assert_float(([a, b][i] as Enemy).global_position.distance_to(from[i])).override_failure_message("서 있지 않는다").is_greater(60.0)
+		assert_float(walked[i]).override_failure_message("서 있지 않는다").is_greater(60.0)
 
 
 ## 채비는 오래 붙잡지 않는다: 못 외치면 풀리고, 영웅이 멀면 시작도 안 한다.
