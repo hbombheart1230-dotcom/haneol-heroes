@@ -180,3 +180,31 @@ func test_a_tap_skips_the_name_and_closing_drops_it() -> void:
 	s.name_brush.step(2.0)
 	assert_bool(paused or s.name_brush.busy() or s.is_open()).is_false()
 	assert_int(got.size()).is_equal(2)
+
+
+## 자료가 max_stacks를 빠뜨려도 점이 없고, 긴 이름은 화면 안에 들어간다.
+func test_no_dots_and_long_names_stay_on_screen() -> void:
+	var p := _pair(&"dash", &"charge")
+	p.max_stacks = 3
+	assert_bool(UpgradeCardLayout.has_dots(p)).is_false()
+	var long := "물결을 타고 멀리 나가는 칼바람"
+	var px := FormNameBrush.fit(long, 720.0)
+	assert_int(px).is_less(FormPairUiData.get_default().name_px)
+	assert_float(UiStyle.TITLE_FONT.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(576.0)
+
+
+## 빠진 자료(모르는 칸, 짝 하나, 빈 짝)로 그려도 멈추지 않는다.
+func test_odd_data_still_draws() -> void:
+	var c := _cards("yi_sun_sin", Vector2(720, 1600))
+	var odd := _pair(&"dash", &"nothing")
+	var lone: Array[StringName] = [&"dash"]
+	var one := _pair(&"dash", &"charge")
+	one.pair = lone
+	c.open([odd, one, _form(&"nothing", FormPairUiData.SWEEP)] as Array[UpgradeDef], false, {})
+	c.step(1.0)
+	var drawn := [0]
+	c.draw.connect(func() -> void: drawn[0] += 1)
+	c.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(drawn[0]).is_greater(0)

@@ -46,6 +46,7 @@ const FOCUS := &"focus"
 ## 짝패 글 크기: 한 줄 더 있어도 평소 손과 같은 높이가 되게.
 @export var pair_name_px: int = 38
 @export var pair_line_px: int = 24
+@export var pair_who_min_px: int = 20
 
 @export_group("고른 뒤 붓글씨")
 @export var name_px: int = 104
@@ -54,7 +55,7 @@ const FOCUS := &"focus"
 @export var name_ink_y: float = 0.12
 @export var name_ink_over: float = 0.75
 ## 획 빛깔 (어두운 화면 위라 먹 대신 가라앉은 금).
-@export var name_stroke: Color = Color(0.42, 0.31, 0.12, 0.9)
+@export var name_stroke: Color = Color(0.24, 0.165, 0.06, 0.95)
 @export var name_y: float = 0.5
 @export var name_write: float = 0.25
 @export var name_hold: float = 0.22

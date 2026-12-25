@@ -287,7 +287,7 @@ func _draw_card(i: int, k: float) -> void:
 			int(ir.size.x * 0.45), Color(u.color.darkened(0.3), k), ir.size.x, Color(0, 0, 0, 0.0), 0)
 	for it in UpgradeCardLayout.rows(self, u, r):
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], Color(0, 0, 0, 0.9 * k), 6)
-	if u.max_stacks > 1:
+	if UpgradeCardLayout.has_dots(u):
 		_draw_dots(r, u, k)
 	var pair := pair_of(u)
 	if pair:

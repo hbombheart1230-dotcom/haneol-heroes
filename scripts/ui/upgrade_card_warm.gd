@@ -69,7 +69,7 @@ static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) 
 			if not FormPairArt.special(u):
 				continue
 			var nm := FormPairArt.name_of(u)
-			_add(sets, UiStyle.TITLE_FONT, nm, UiStyle.fit_px(UiStyle.TITLE_FONT, nm, FormPairUiData.get_default().name_px, w * 0.8), FormNameBrush.OUTLINE)
+			_add(sets, UiStyle.TITLE_FONT, nm, FormNameBrush.fit(nm, w), FormNameBrush.OUTLINE)
 			if FormPairArt.is_form(u):
 				c.choices = [u] as Array[UpgradeDef]
 				c.major = true

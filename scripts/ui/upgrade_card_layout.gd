@@ -57,6 +57,8 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, UiStyle.PAPER, 1]]
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
+		if p[0] == Role.SKILL and FormPairArt.is_pair(u) and (fit[1] < d.pair_who_min_px or fit[0].size() > 1):
+			continue  # 두 기술 이름이 길어 깨알이 되면 (영어) 뺀다: 맞물린 두 그림이 이미 말한다
 		var even := r.size.x - 20.0  # 두 줄이면 고르게 나눈다 ("칼바람이 세 번 더 / 벤다"처럼 한 낱말만 떨어지지 않게)
 		while fit[0].size() == 2 and even > r.size.x * 0.4:
 			even -= 6.0
@@ -72,6 +74,11 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	return out
 
 
+## 모은 수 점이 있는 패인가 (변형·짝패는 없음).
+static func has_dots(u: UpgradeDef) -> bool:
+	return u.max_stacks > 1 and not FormPairArt.special(u)
+
+
 ## 이 패의 글이 다 들어가는 높이 (단계 글 위로 level_gap만큼 띄움).
 static func needed_height(c: UpgradeCards, u: UpgradeDef, width: float) -> float:
 	var r := Rect2(0, 0, width, 10000.0)
@@ -79,4 +86,4 @@ static func needed_height(c: UpgradeCards, u: UpgradeDef, width: float) -> float
 	for it in rows(c, u, r):
 		if it["role"] != Role.LEVEL:
 			bottom = maxf(bottom, (it["box"] as Rect2).end.y)
-	return bottom + (0.0 if FormPairArt.is_pair(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if u.max_stacks > 1 else 0.0) + c.bottom_pad
+	return bottom + (0.0 if FormPairArt.is_pair(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if has_dots(u) else 0.0) + c.bottom_pad

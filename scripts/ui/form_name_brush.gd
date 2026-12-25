@@ -12,6 +12,8 @@ var text: String = ""
 ## 뒤 판을 가리는 어둠 (패 화면의 것을 그대로 잇는다).
 var dim := 0.0
 var _t := 0.0
+var _size_px := 1
+var _fit_w := -1.0
 var _clip: Control
 var _pen: Control
 
@@ -35,6 +37,7 @@ func write(p_text: String, p_dim: float) -> void:
 	text = p_text
 	dim = p_dim
 	_t = 0.0
+	_fit_w = -1.0
 	show()
 	step(0.0)
 
@@ -94,7 +97,17 @@ func alpha() -> float:
 
 
 func _px() -> int:
-	return UiStyle.fit_px(UiStyle.TITLE_FONT, text, FormPairUiData.get_default().name_px, size.x * 0.8)
+	if _fit_w != size.x:  # 쓸 때와 화면 폭이 바뀔 때만 잰다
+		_fit_w = size.x
+		_size_px = fit(text, size.x)
+	return _size_px
+
+
+## 이름 글자 크기: 화면 폭 w의 0.8 안에 (한국어도).
+static func fit(name: String, w: float) -> int:
+	var px := FormPairUiData.get_default().name_px
+	var wide := UiStyle.TITLE_FONT.get_string_size(Loc.t(name), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return px if w <= 0.0 or wide <= w * 0.8 else maxi(floori(px * w * 0.8 / wide), 1)
 
 
 ## 먹 획 자리: 글자 아래쪽을 지나 좌우로 조금 더 나간다.
