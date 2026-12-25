@@ -8,6 +8,7 @@ uniform float up = 0.0;    // 솟은 몫
 uniform float sink = 0.0;  // 가라앉은 몫
 uniform float seed = 0.0;
 uniform float tall = 130.0;
+uniform float stroke = 0.22; // 마른 붓 자국의 세기 (작은 돌은 옅게)
 uniform float foot = 24.0;   // 밑동 그늘의 높이 px (작은 돌은 얕게)
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.27, 0.19, 0.13, 1.0);
@@ -34,7 +35,7 @@ void fragment() {
 	float inside = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a), min(texture(TEXTURE, UV - vec2(0.0, px.y)).a, texture(TEXTURE, UV + vec2(0.0, px.y)).a));
 	float ground = (texture(noise_tex, vec2(at.x / 60.0 + seed, 0.3)).r - 0.5) * 18.0 * min(foot / 24.0, 1.0);  // 땅에 묻힌 아랫단이 들쭉날쭉
 	float above = -at.y - ground;
-	float v = dot(t.rgb, vec3(0.3, 0.55, 0.15)) + (dry - 0.5) * 0.22;
+	float v = dot(t.rgb, vec3(0.3, 0.55, 0.15)) + (dry - 0.5) * stroke;
 	vec3 c = mix(pit.rgb, soil.rgb, smoothstep(0.16, 0.22, v));
 	c = mix(c, sand.rgb * 0.8, smoothstep(0.32, 0.39, v));
 	c = mix(c, light.rgb, smoothstep(0.52, 0.6, v));

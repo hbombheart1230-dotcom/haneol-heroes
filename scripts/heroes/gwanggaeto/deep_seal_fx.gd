@@ -115,6 +115,10 @@ func sink(time: float) -> void:
 	var h := clampf(foe.body_radius * EnemySprite.look(foe) * 1.1, 30.0, 58.0)
 	_rock_mat.set_shader_parameter("tall", h)
 	_rock_mat.set_shader_parameter("foot", 7.0)
+	_rock_mat.set_shader_parameter("stroke", 0.05)  # 작은 돌에 결이 촘촘하면 깃털로 보인다
+	_rock_mat.set_shader_parameter("soil", Color(0.36, 0.21, 0.1))
+	_rock_mat.set_shader_parameter("sand", Color(0.66, 0.45, 0.24))
+	_rock_mat.set_shader_parameter("light", Color(0.74, 0.55, 0.32))
 	_rocks = MeshInstance2D.new()
 	_rocks.mesh = RisingRockFx.mesh(h, RUBBLE)
 	_rocks.texture = RisingRockFx.ROCK

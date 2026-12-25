@@ -26,9 +26,9 @@ vec4 over(vec4 top, vec4 under) {
 
 void fragment() {
 	vec2 p = px / mix(1.35, 1.0, press);
-	float n = texture(noise_tex, p / 74.0 + seed).r - 0.5;
-	float m = texture(noise_tex, p.yx / 52.0 - seed).r - 0.5;
-	float jag = n * 22.0 + m * 12.0;
+	float n = texture(noise_tex, p / 190.0 + seed).r - 0.5;
+	float m = texture(noise_tex, p.yx / 120.0 - seed).r - 0.5;
+	float jag = n * 26.0 + m * 14.0;
 	vec2 away = abs(p) - half_px;
 	float d = max(away.x, away.y) + jag * min(depth / 14.0, 1.0);  // 꺼질수록 가장자리가 뜯긴다
 	vec4 o = vec4(0.0);
@@ -56,8 +56,9 @@ void fragment() {
 	} else {  // 밀려 올라온 턱: 앞쪽(아래)이 두껍고 끊겨 있다
 		float w = (4.0 + 9.0 * clamp(p.y / half_px.y, 0.0, 1.0) + 14.0 * n) * min(depth / 20.0, 1.0);
 		float a = 1.0 - smoothstep(w - 1.5, w + 1.0, d);
-		float broken = smoothstep(-0.12, -0.04, m + n * 0.5);
-		o = vec4(mix(sand.rgb, soil.rgb, smoothstep(0.0, max(w, 1.0), d)), 1.0) * a * broken;
+		float ink = smoothstep(w - 3.5, w - 1.5, d);  // 턱 바깥도 먹 선으로 닫는다
+		o = vec4(mix(sand.rgb, soil.rgb, smoothstep(0.0, max(w, 1.0), d)), 1.0) * a;
+		o.rgb = mix(o.rgb, pit.rgb * a, ink * 0.8);
 	}
 	float left = 1.0 - smoothstep(0.35, 1.0, fade + n * 0.5 * step(0.001, fade));
 	COLOR = o * left * smoothstep(0.0, 0.5, press);
