@@ -235,6 +235,7 @@ class TrailRun extends SkillRun:
 			var at := (a + b) * 0.5
 			if z is ShockTrailZone:
 				z.no_art = true
+				z.interval = GwStorm.LIVE_BEAT
 				z.a = a
 				z.b = b
 				z.spread = skill.field_spread

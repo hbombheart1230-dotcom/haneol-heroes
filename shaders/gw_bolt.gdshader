@@ -4,6 +4,7 @@ render_mode blend_premul_alpha;
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
+// 종류 5 = 길에 밴 벼락 (벼락 밴 길): 달려간 획이 남아 beat초마다 다시 번쩍이며 가지(a = 0, 길 몫은 저마다 0 → 1)가 자란다. w = 번쩍이는 수 + 끝에 가지가 자란 몫.
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -17,6 +18,7 @@ uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 �
 uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
+uniform float beat = 0.35;  // 종류 5가 다시 번쩍이는 사이
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -33,6 +35,16 @@ varying float body;
 varying float ext;
 varying float trunk;
 varying vec2 world;
+
+// 길에 밴 벼락: x = 지금 밝기, y = 가지가 자란 몫.
+vec2 live_at(float t, float w) {
+	float beats = floor(w);
+	float n = clamp(floor(max(t, 0.0) / beat), 0.0, beats - 1.0);
+	float q = max(t, 0.0) - n * beat;
+	float on = q < 0.05 ? 1.0 : (q < 0.075 ? 0.45 : 0.24 + 0.7 * exp(-(q - 0.075) * 9.0));
+	on *= clamp((beats * beat + 0.2 - t) / 0.25, 0.0, 1.0);
+	return vec2(on, fract(w) * (n + sm(0.0, 0.09, q)) / beats);
+}
 
 float kind_of(float z) {
 	return floor(z + 0.5);
@@ -66,9 +78,15 @@ void vertex() {
 	if (k > 1.5 && k < 2.5) {
 		lit = 1.0;
 	}
+	if (k > 4.5) {
+		lit = live_at(age - fall, inst.w).x;
+	}
 	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * 0.25 : half_px.w));
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
+	}
+	if (k > 4.5) {
+		base = run_px * 0.8;
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -81,6 +99,9 @@ void vertex() {
 		}
 	}
 	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
+	if (k > 4.5 && trunk < 0.5) {  // 자라는 가지: 지금 끝에서 늘 뾰족하다
+		body *= sqrt(clamp(1.0 - s / max(live_at(age - fall, inst.w).y, 0.001), 0.0, 1.0));
+	}
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
@@ -118,6 +139,16 @@ void fragment() {
 		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
 		tip = 0.0;
 	}
+	float fresh = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	if (k > 4.5) {
+		vec2 live = live_at(t, inst.w);
+		lit = live.x;
+		fresh = sm(0.55, 1.0, lit) * 0.8;
+		if (trunk < 0.5) {
+			show = step(0.0, t) * sm(live.y + 0.004, live.y - 0.004, s);
+			tip = exp(-abs(live.y - s) * 14.0) * fresh;
+		}
+	}
 	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
 	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
 	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
@@ -128,7 +159,7 @@ void fragment() {
 	float rim = sm(b + line + 0.9, b + line - 0.9, d) * sm(0.12, 0.3, n2 + 0.25);
 	vec3 col = mix(deep.rgb, gold.rgb, sm(b, b * 0.35, d));
 	float at = u * ext;
-	float flash = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	float flash = fresh;
 	if (core < 0.5) {  // 가: 금빛 몸 안에 길게 흐르는 먹 결 둘 (붓이 갈라진 자국, 굵은 줄기만)
 		float n3 = texture(noise_tex, vec2(along * 0.45 + seed * 1.7, 0.83)).r;
 		float a1 = (n3 - 0.5) * b * 2.4 + b * 0.32;

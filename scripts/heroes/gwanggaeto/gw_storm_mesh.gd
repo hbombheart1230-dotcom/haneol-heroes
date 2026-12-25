@@ -19,9 +19,10 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"live": 3}
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
+static var _trunks: Dictionary = {}  # 길을 달리는 벼락 벌 → 줄기 길 (길에 밴 벼락이 같은 획을 쓴다)
 static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물, 부호 = 어느 쪽)
 static var _ways: Dictionary = {}  # 큰 갈라짐 벌 → 갈래 길들 (틈에서 솟는 빛이 같은 길을 탄다)
 
@@ -41,7 +42,10 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"arc":  # 길이 1인 사슬: (0,0) → (1,0)
 				b.ribbon(jag(Vector2.ZERO, Vector2.RIGHT, 0.16, 4), 0.7, 0.7, 0.0, 1.0, 1.0)
 			&"run":
-				_run(b, 0.07, 7, 0.2, 0.42)
+				_trunks[i] = _run(b, 0.07, 7, 0.2, 0.42)
+			&"live":
+				of(&"run")
+				_live(b, _trunks[i])
 			&"trail":
 				_run(b, 0.045, 9, 0.13, 0.4)
 			&"crack":
@@ -58,7 +62,7 @@ static func _make(kind: StringName) -> ArrayMesh:
 					b.curtain(way)
 			&"glow":
 				b.quad(Color(0.5, 0.5, 1.0, 1.0), true)
-		if kind in [&"run", &"trail"]:
+		if kind in [&"run", &"trail", &"live"]:
 			_half.get_or_add(kind, PackedFloat32Array()).append(b.half_of(i))
 	return b.commit()
 
@@ -114,7 +118,7 @@ static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float =
 
 
 ## 누운 길 (0,0) → (1,0): 뒤가 뾰족한 굵은 줄기 + 앞으로 비스듬히 갈라지는 뾰족한 가지 n개 (벽력돌파의 벼락과 갈라진 길).
-static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> void:
+static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> PackedVector2Array:
 	var trunk := jag(Vector2.ZERO, Vector2.RIGHT, amp, 5)
 	b.ribbon(trunk.slice(0, 5), 0.1, 0.85, 0.0, 4.0 / (trunk.size() - 1), 1.0)
 	b.ribbon(trunk.slice(4), 0.85, 1.0, 4.0 / (trunk.size() - 1), 1.0, 1.0)
@@ -125,6 +129,23 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 		var length := limb * VfxRng.range_f(0.55, 1.0)
 		var s0 := float(at) / (trunk.size() - 1)
 		b.ribbon(jag(trunk[at], trunk[at] + dir * length, 0.16, 3), limb_w, 0.0, s0, minf(s0 + length, 1.0), 0.0)
+	return trunk
+
+
+## 길에 밴 벼락 (벼락 밴 길): 달려간 벼락의 그 줄기 + 양옆으로 길게 자랄 가지. 가지의 길 몫은 저마다 뿌리 0 → 끝 1 (셰이더가 자란 만큼만 보인다).
+static func _live(b: Ribbons, trunk: PackedVector2Array) -> void:
+	b.ribbon(trunk, 0.7, 0.9, 0.0, 1.0, 1.0)
+	for i in 8:
+		var at := clampi(int(trunk.size() * (i + VfxRng.range_f(0.2, 0.8)) / 9.0), 1, trunk.size() - 2)
+		var way := 1.0 if i % 2 == 0 else -1.0
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(52.0, 76.0)))
+		var length := VfxRng.range_f(0.52, 0.66)
+		var limb := jag(trunk[at], trunk[at] + dir * length, 0.13, 4)
+		b.ribbon(limb, 0.55, 0.3, 0.0, 1.0, 0.0)
+		for k: float in [0.35, 0.65]:  # 가지에서 앞뒤로 갈라지는 잔가지
+			var j := int(limb.size() * k)
+			var twig := dir.rotated(way * deg_to_rad(VfxRng.range_f(-55.0, -30.0) if k < 0.5 else VfxRng.range_f(25.0, 50.0)))
+			b.ribbon(jag(limb[j], limb[j] + twig * length * 0.3, 0.16, 3), 0.3, 0.1, k, minf(k + 0.35, 1.0), 0.0)
 
 
 ## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 맞는 순간 끌려드는 곁줄기 + 땅에 부딪혀 옆으로 터지는 갈래.
