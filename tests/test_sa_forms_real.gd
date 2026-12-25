@@ -54,7 +54,7 @@ func test_forms_in_a_real_fight() -> void:
 	for ground: String in FOES:
 		for plum: bool in [false, true]:
 			var sums := {}
-			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"major_focus", {}], [&"major_cloud", {}]]:
+			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"major_focus", {}], [&"major_cloud", {}], [&"ink_spatter", {}]]:
 				var form: StringName = row[0]
 				var tune: Dictionary = row[1]
 				var sum := {"벌레": 0, "먹": 0}
@@ -74,5 +74,10 @@ func test_forms_in_a_real_fight() -> void:
 				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
 				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
 				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
-			elif not plum:
+			elif ground == "떼":
+				assert_float(bug.call(&"critter_flutter")).is_between(1.1, 1.4)
+				assert_float(bug.call(&"major_focus")).is_less_equal(1.1)
+				if plum:
+					assert_float(float(sums[&"ink_spatter"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.45)
+			elif ground == "정예" and not plum:
 				assert_float(bug.call(&"major_focus")).is_between(1.1, 1.4)
