@@ -143,7 +143,7 @@ func test_never_without_a_way_to_walk() -> void:
 	b.attack.patterns.assign([wide])
 	b.attack.data = wide
 	_dodge(Vector2(-60, 160))
-	_run(0.5)
+	_run(1.2)
 	assert_int(int(reads.counts["look"])).is_equal(0)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 
@@ -156,6 +156,17 @@ func test_hero_who_left_is_let_go() -> void:
 	assert_int(int(reads.counts["tell"])).is_equal(0)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 	assert_float(reads.rest).is_equal(0.0)
+
+
+## 줄 끝이 안 닿는 곳이면 기다리다 그만두고, 그 사이 다가와 닿으면 노린다.
+func test_waits_for_reach() -> void:
+	b.global_position = Vector2(500, 160)
+	_dodge(Vector2(-60, 160))
+	_run(0.3)
+	assert_int(reads.step).is_equal(LandingRead.Step.WATCH)
+	b.global_position = Vector2(250, 160)
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
 
 
 func test_foe_pairs_come_first() -> void:

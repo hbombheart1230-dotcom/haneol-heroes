@@ -141,8 +141,9 @@ func _pick() -> void:
 			best = d
 			reader = e
 			_plan = a
-	if reader == null:
-		drop()
+	if reader == null:  # 적장이 다가오는 틈: wait_max까지 다시 본다
+		if left <= -data.wait_max:
+			drop()
 		return
 	counts["look"] += 1
 	step = Step.LOOK
@@ -166,7 +167,7 @@ func attack_for(e: Enemy, at: Vector2) -> EnemyAttackData:
 	var list: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
 	var dist := e.global_position.distance_to(at)
 	for d: EnemyAttackData in list:
-		if fits(d) and dist <= d.trigger_range and dist >= d.min_range and spare(e, d, at) >= data.spare \
+		if fits(d) and reaches(e, d, at) and dist >= d.min_range and spare(e, d, at) >= data.spare \
 				and not (d.kind == EnemyAttackData.Kind.CHARGE and CommanderTurn.rush_busy(e, FightSense.now())):
 			return d
 	return null
@@ -178,6 +179,16 @@ static func fits(d: EnemyAttackData) -> bool:
 		and d.pull_distance <= 0.0 and d.push_distance <= 0.0 and d.root_time <= 0.0 and d.wall_slam_root <= 0.0 and d.hit_slow >= 1.0 \
 		and d.debuff == null and d.marks == null and d.patch == null and d.path_walls == null and d.spawn_on_strike == null \
 		and not d.leap and not d.land_behind and d.reuse_after <= 0.0 and not d.has_meta(FoePairs.MINE)
+
+
+## at에 선 영웅에게 닿는가 (줄 꼴은 줄 길이까지, 나머지는 제 시작 거리까지).
+func reaches(e: Enemy, d: EnemyAttackData, at: Vector2) -> bool:
+	var line := d.kind == EnemyAttackData.Kind.THRUST or d.kind == EnemyAttackData.Kind.CHARGE
+	if e.global_position.distance_to(at) > (maxf(d.trigger_range, d.length) if line else d.trigger_range):
+		return false
+	var a := EnemyAttack.new(d)
+	_nail(a, e.global_position, at)
+	return a.contains(at)
 
 
 ## 반응하고 걸어 나가고도 남는 초 (못 나가면 아주 작은 수). 영웅은 at에 서 있다.
@@ -226,7 +237,7 @@ func _look() -> void:
 			drop()
 		return
 	var at := _hero.global_position
-	if reader.global_position.distance_to(at) > _plan.trigger_range or spare(reader, _plan, at) < data.spare:
+	if not reaches(reader, _plan, at) or spare(reader, _plan, at) < data.spare:
 		drop()
 		return
 	_start(at)

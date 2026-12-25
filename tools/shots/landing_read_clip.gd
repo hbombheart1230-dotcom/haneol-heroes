@@ -5,7 +5,7 @@ extends SceneTree
 ## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/landing_read_clip.gd -- <출력 폴더> <hit|read>
 
 const FOES := ["myeong_inferno", "myeong_shadow", "my_vice_admiral"]
-const SPOTS := [Vector2(-10, -170), Vector2(190, -60), Vector2(-190, -210)]
+const SPOTS := [Vector2(-10, -170), Vector2(240, 130), Vector2(-190, -210)]  # 둘째는 내닫는 쪽 옆 (둘러싸인 판)
 
 
 func _initialize() -> void:
@@ -75,6 +75,10 @@ func _run() -> void:
 		if not dashed and first.attack.state == EnemyAttack.State.WINDUP and first.attack.windup_left() < 0.35:
 			dashed = p.request_dash(Vector2(0.25, 1.0).normalized())
 			print("[land-clip] %.2f dash %s" % [t, dashed])
+		if reads.step == LandingRead.Step.WATCH and f % 6 == 0:
+			for e in foes:
+				print("[land-clip] %.2f %s at %s ready %s form %s stun %s seen %d fit %s" % [t, e.data.id, (e.global_position - p.global_position).round(), e.attack.state == EnemyAttack.State.READY,
+						e.formation != null, e.is_stunned() or e.is_frozen(), FightSense.on_screen(sp, e.global_position), reads.attack_for(e, p.global_position) != null])
 		p.set_move_input(_move(kind, reads, p, step_t))
 		await RenderingServer.frame_post_draw
 		f += 1
