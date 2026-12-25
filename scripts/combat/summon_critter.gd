@@ -25,7 +25,9 @@ var art_size: float = 64.0
 var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat). _sit = 지금 비킨 만큼
 var vary := false  ## 그림만: 벌레 패가 있으면 마리마다 크기·날갯짓이 조금씩 다르고 영웅 몸을 비킨다 (CritterLook)
 var hop := 0.0  ## 0보다 크면 졸병을 한 입 문 뒤 이 거리(px) 안 옆 졸병으로 옮겨 앉아 바로 한 입 더 (입 수에 안 든다): 완성의 크고 적은 나비 (31)
+var hops := 1  ## 한 입마다 옮겨 앉는 수
 var _hopping := false
+var _hopped := 0
 var seat_max := 0  ## 0보다 크면 대장급 하나에 같은 주인의 풀벌레가 이만큼까지만 앉는다
 var elite_k := 1.0  ## 정예 / 대장급을 무는 한 입의 배율 (완성: 줄인 나비의 몫)
 var boss_k := 1.0
@@ -315,7 +317,8 @@ func _physics_process(delta: float) -> void:
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)
 			CritterBiteFx.play(self, t)
-		_hopping = bit and not free and (bites <= 0 or hits < bites) and _hop_on(t)
+		_hopped = _hopped + 1 if free else 0
+		_hopping = bit and _hopped < hops and (bites <= 0 or hits < bites) and _hop_on(t)
 		_cd = 0.0 if _hopping else bite_gap(t)
 	if perch > 0.0:
 		var near := to.length() <= touch_radius + 40.0

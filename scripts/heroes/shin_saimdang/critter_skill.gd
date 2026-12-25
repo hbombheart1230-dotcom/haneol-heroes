@@ -7,6 +7,8 @@ const GROUP := &"hero_critters"
 const LITTLES := 1      ## 많이 한 장 = 작은 나비 하나 더 (벌레 수와 상관없이). 31: 둘씩 겹쳐 서른이 되던 것을 줄임 (29처럼 크고 적은 나비)
 const LITTLE_SIZE := 0.9  ## 많이의 작은 나비 (완성에서는 29처럼 모두 큰 나비)
 const LITTLE_REACH := 1.9 ## 작은 나비가 옆 적까지 무는 넓이 (bite_radius 배율, REACH 안에서)
+const FULL_SIZE := 121.0  ## 완성의 풀벌레 그림 크기 (px, 29의 완성에서 잰 값)
+const AGAIN := 0.4        ## 대장뿐일 때 떨쳐진 뒤 갈라진 나비들이 다시 날아드는 때 (초)
 const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의 끝 (px, 메인 12-26: 나비가 없는 곳의 졸병이 튀지 않게)
 
 @export var count: int = 2
@@ -38,8 +40,9 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var seat_max: int = 5  ## 완성에서 대장·중장 하나에 함께 앉는 수
 ## 줄인 나비의 몫 (완성만). 떼: 졸병을 한 입 물고 이 거리(px) 안 옆 졸병으로 옮겨 앉아 한 입 더 (SummonCritter.hop).
 @export var full_hop: float = 170.0
+@export var full_hops: int = 2  ## 한 입마다 옮겨 앉아 더 무는 수
 ## 옮겨 앉을 데가 없는 적에게는 한 입이 이만큼 크다 (고치기 전 완성과 같게): 정예 / 대장·중장 (boss_bite_scale 위에. 털기·12% 상한은 그대로).
-@export var full_elite_k: float = 2.0
+@export var full_elite_k: float = 2.6
 @export var full_boss_k: float = 3.0
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
@@ -219,21 +222,40 @@ func _spill(from: Enemy, ctx: SkillContext, life: float, once: Array = [false]) 
 		return 0
 	var room := spill
 	if max_alive > 0:
-		var bosses := finished() and _only_bosses(ctx)
-		room = mini(spill, ((seat_max if bosses else shown_max) if finished() else max_alive) - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
-			return _counts(n, ctx.player) or (finished() and _counts(n, ctx.player, true))).size())
-		once[0] = once[0] and not bosses
-	if once[0]:
+		if finished() and _only_bosses(ctx):  # 대장뿐: 떨쳐진 자리에 다섯이 한 번 더 날아든다 (함께 앉는 수는 늘 다섯까지)
+			if once[0]:
+				once[0] = false
+				var ref: WeakRef = weakref(from)
+				TickDelay.after(ctx.player.get_parent(), AGAIN, func() -> void:
+					var to := ref.get_ref() as Enemy
+					if to and to.health.is_alive() and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+						_split(to, ctx, life, seat_max - _alive_of(ctx.player), true))
+			return 0
+		room = mini(spill, shown_max - _alive_of(ctx.player) if finished() else max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return _counts(n, ctx.player)).size())
+	if once[0] and finished():
 		once[0] = false
 		room = spill
+	return _split(from, ctx, life, room, false)
+
+
+## 이 영웅의 풀벌레 모두 (작은 나비까지).
+func _alive_of(player: Node) -> int:
+	return player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return _counts(n, player) or _counts(n, player, true)).size()
+
+
+## from에게서 나비 room마리를 날린다. back = 모두 from에게 되돌아 앉는다 (둘레 바깥에서 날아든다). 반환: 날린 수.
+func _split(from: Enemy, ctx: SkillContext, life: float, room: int, back: bool) -> int:
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
 		c.spilled = true
-		c.roam = i > 0 or not CritterSwat.is_boss_tier(from)  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
+		c.roam = not back and (i > 0 or not CritterSwat.is_boss_tier(from))  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
 		var to := c.pick_target()
+		if back:
+			c.global_position = from.global_position + Vector2.from_angle(TAU * (i + 0.5) / room) * (from.body_radius * from.size_mult + boss_shake_margin + 60.0)
+			continue
 		if to:
 			if to != from and CritterSwat.is_boss_tier(from):  # 대장 몸의 털기 범위 밖에서 날아오른다 (안에서 태어나면 가다가 털린다)
 				c.global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + boss_shake_margin + 10.0)
@@ -275,7 +297,9 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.bite_radius = bite_radius
 	if finished():
 		c.bite_radius = REACH
+		c.art_size = maxf(critter_size, FULL_SIZE)
 		c.hop = full_hop
+		c.hops = full_hops
 		c.seat_max = seat_max
 		c.elite_k = full_elite_k
 		c.boss_k = full_boss_k
