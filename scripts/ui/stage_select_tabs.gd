@@ -20,7 +20,7 @@ const FIELD_TOP := 344.0
 ## 패 자리 아래 끝 = 화면 아래에서 이만큼 위 (난이도 잠김 안내 한 줄이 그 사이에 뜬다).
 const FIELD_BOTTOM := 190.0
 ## 전장 패가 커질 수 있는 높이.
-const CARD_MAX := 270.0
+const CARD_MAX := 290.0
 ## 켜진 갈래의 바탕 (옻칠에 금빛이 밴다).
 const ON_FILL := Color(0.25, 0.185, 0.08, 0.96)
 const ON_INK := Color(1.0, 0.86, 0.5)
