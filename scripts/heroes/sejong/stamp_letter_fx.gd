@@ -1,14 +1,15 @@
 class_name StampLetterFx
 extends Node2D
 ## 정음진 몰아치기 '찍히는 글자' (32): 고리가 있던 둘레에서 흩어진 획이 가장 센 적에게 날아와 그 발밑에 큰 글자 하나로 한 번 찍힌다.
-## 날아오는 획과 찍히는 0.1초만 몸 위, 그 뒤로는 바닥 층: ㅂ의 두 세로획이 몸 양옆에 선다. 그리기 하나. 피해는 찍히는 순간 그 적에게만 한 번.
+## 내려찍는 0.15초만 몸 위, 날아올 때와 찍힌 뒤는 바닥 층: ㅂ의 두 세로획이 몸 양옆에 선다. 그리기 하나. 피해는 찍히는 순간 그 적에게만 한 번.
 
 const COPIES := 2      ## 획마다 날아오는 조각 수 (닿으며 하나로 스민다)
-const FLY := 0.3
-const STEP := 0.05     ## 획 사이 늦춤 (획순대로)
+const FLY := 0.26
+const STEP := 0.04     ## 획 사이 늦춤 (획순대로)
 const STAY := 0.5      ## 찍힌 채 머무는 시간
 const DRY := 0.35
-const PRESS := 0.12     ## 찍힌 뒤 이만큼은 몸 위에 있다가 바닥으로 스민다
+const DOWN := 0.07      ## 내려찍는 시간: 이때만 몸 위로 올라온다
+const PRESS := 0.08     ## 찍힌 뒤 이만큼 더 몸 위에 있다가 바닥으로 스민다
 const TALL := 2.1     ## 글자 크기 = 적 키의 이 배
 const THICK := 0.1     ## 획의 반 폭 (글자 크기의 몫)
 const FEET := -0.42     ## 글자 가운데 = 발밑에서 적 키의 이만큼 위
@@ -21,7 +22,8 @@ var ring := 200.0
 var stamped := false
 var _t := 0.0
 var _tall := 90.0
-var _sunk := false
+var _over := 5
+var _up := false
 var _mat: ShaderMaterial
 
 
@@ -33,13 +35,13 @@ static func spawn(p_ctx: SkillContext, p_foe: Enemy, p_ring: float, p_damage: in
 	fx.damage = p_damage
 	fx._tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), 60.0, 170.0)
 	p_ctx.add_to_world(fx, p_foe.global_position)
-	fx.z_as_relative = false
-	fx.z_index = p_over  # 날아와 찍히는 동안만 몸 위 (도는 글자와 같은 층)
+	fx._over = p_over
+	SjBrushMesh.under(fx)
 	return fx
 
 
 func stamp_at() -> float:
-	return FLY + STEP * (JamoStrokes.STROKES[letter].size() - 1) + 0.09
+	return FLY + STEP * (JamoStrokes.STROKES[letter].size() - 1) + 0.06
 
 
 func _ready() -> void:
@@ -75,9 +77,14 @@ func _physics_process(delta: float) -> void:
 		if ctx and is_instance_valid(foe) and foe.health.is_alive():
 			ctx.hit(foe, damage)
 			ctx.shake(0.3)
-	if not _sunk and _t >= hit + PRESS:
-		_sunk = true
-		SjBrushMesh.under(self)
+	var up := _t >= hit - DOWN and _t < hit + PRESS
+	if up != _up:
+		_up = up
+		if up:
+			z_as_relative = false
+			z_index = _over  # 도는 글자와 같은 층
+		else:
+			SjBrushMesh.under(self)
 	_mat.set_shader_parameter("age", _t)
 	_mat.set_shader_parameter("heat", exp(-(_t - hit) * 7.0) if _t >= hit else 0.0)
 	_mat.set_shader_parameter("gone", clampf((_t - hit - STAY) / DRY, 0.0, 1.0))
