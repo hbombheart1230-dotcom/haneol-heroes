@@ -80,6 +80,23 @@ func test_drawn_rain_stays_light() -> void:
 			assert_bool(a.marks != null and a.has_meta(CommanderKit.FRAC)).is_false()
 
 
+## 비가 큰 공격 자리를 비웠다고 묶는 기술이 그 자리(최대 체력 55·80%)에 들어가지 않는다 (올가미 화살, 독립 검토). 뽑기 하나·둘 모두.
+func test_a_snare_never_takes_the_big_slot() -> void:
+	var data := CommanderKit.data()
+	for id: String in RAINERS + ["silla_archer"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var pool := d.boss_feel.draw_pool
+		for x: EnemyAttackData in pool.skills:
+			for y: EnemyAttackData in pool.skills:
+				var list: Array = d.patterns.duplicate()
+				list.append(x)
+				if y != x:
+					list.append(y)
+				for a: EnemyAttackData in CommanderKit.shape(list, CommanderKit.Tier.MID, data):
+					var light := a.root_time > 0.0 or (a.marks != null and a.radius > 0.0)
+					assert_bool(light and a.has_meta(CommanderKit.BIG)).override_failure_message("%s: %s%s" % [id, a.draw_name, a.move_name]).is_false()
+
+
 ## 셋은 가까이서도 두 공격을 번갈아 쓴다.
 func test_three_captains_take_turns_near_and_far() -> void:
 	for id: String in ["khitan_bow_captain", "waegun_gunner_captain", "silla_archer"]:
@@ -128,6 +145,7 @@ func test_the_middle_circle_shows_with_the_ring() -> void:
 			for m in marks:
 				m.free()
 			e.attack.cancel()
-			e.attack.data = r.duplicate()  # 다른 공격으로 넘어가면 남지 않는다
+			assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()  # 새 예고엔 남지 않는다 (표시가 깔려야 다시)
 			assert_bool(TellShowData.ringed(e.attack)).is_false()
+			e.attack.cancel()
 			e.free()
