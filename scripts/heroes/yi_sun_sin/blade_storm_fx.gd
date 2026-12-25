@@ -171,7 +171,7 @@ static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2,
 		var d := dir.rotated(l.final_stroke_tilt)
 		YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + d * 24.0, center + d * s.radius * l.final_stroke_len_k,
 			l.final_stroke_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) / maxf(l.final_w_by_stage[0] if l.final_w_by_stage.size() > 0 else 1.0, 0.01),
-			l.final_stroke_bright * 1.25, hit_in, l.final_soot, l.final_soot_k)
+			l.final_stroke_bright, hit_in, l.final_soot, l.final_soot_k)
 		return
 	if l == null or not l.flurry or (l.flurry_tex if l.flurry_tex else l.streak_tex) == null:
 		return
