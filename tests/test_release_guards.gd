@@ -34,8 +34,8 @@ func after_test() -> void:
 	SettingsFoot.opener = OS.shell_open
 
 
-## 새 저장으로 한산도 판을 열고 대장을 쓰러뜨린다 (처치 연출이 막 시작된 때).
-func _boss_down() -> Node:
+## 새 저장으로 한산도 판을 연다.
+func _open_main() -> Node:
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
@@ -58,6 +58,12 @@ func _boss_down() -> Node:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().physics_frame
+	return main
+
+
+## 대장을 쓰러뜨린다 (처치 연출이 막 시작된 때).
+func _boss_down() -> Node:
+	var main: Node = await _open_main()
 	main.state.elapsed = 90.0
 	var boss: Enemy = (main.get_node("EnemySpawner") as EnemySpawner).spawn_boss()
 	boss.health.kill()
@@ -119,6 +125,17 @@ func test_hero_falling_with_the_boss_is_still_a_defeat() -> void:
 	assert_int(int(GameSettings.hero_clears.get("yi_sun_sin", 0))).is_equal(0)
 	assert_int(RunRecords.board(STAGE, 0).size()).is_equal(0)
 	assert_int(DefeatLesson.streak(DefeatLesson.key(&"yi_sun_sin", StringName(STAGE), 0))).is_equal(1)
+	await _drop(main)
+
+
+## 영웅이 먼저 쓰러졌으면 뒤이어 쓰러진 대장은 이김이 아니다.
+func test_boss_falling_after_the_hero_saves_no_win() -> void:
+	var main: Node = await _open_main()
+	var boss: Enemy = (main.get_node("EnemySpawner") as EnemySpawner).spawn_boss()
+	main.state.player_died()
+	boss.health.kill()
+	assert_bool(WinHold.held(main)).is_false()
+	assert_bool(_on_disk().has(STAGE)).is_false()
 	await _drop(main)
 
 
@@ -189,33 +206,44 @@ func test_settings_open_the_privacy_page() -> void:
 	s.close()
 
 
-class FakeFlow extends RefCounted:
-	var paused := 0
-
-	func app_paused() -> void:
-		paused += 1
-
-
-class FakeHost extends Node:
-	var flow := FakeFlow.new()
-
-
-## 초점을 잃은 순간 한 번만 멈춘다. 있는 동안(화면을 나눠도)은 그대로, 잠깐 비는 것은 넘긴다.
+## 진짜 판: 초점을 잃으면 한 번만 멈춘다. 있는 동안(화면을 나눠도)은 그대로, 잠깐 비는 것은 넘긴다.
 func test_losing_focus_pauses_once() -> void:
-	var host: FakeHost = auto_free(FakeHost.new())
-	add_child(host)
+	var main: Node = await _open_main()
+	assert_object(FocusWatch.attach(main)).is_null()  # 안드로이드만
 	var w := FocusWatch.new()
 	w.set_process(false)
-	w.main = host
-	host.add_child(w)
-	for has: bool in [false, false, false, true, true, false, true]:  # 켤 때 아직 없음 · 있음 · 한 번 비었다 돌아옴
+	w.main = main
+	main.add_child(w)
+	FocusWatch._seen = false
+	_checks(w, [false, false, false])  # 초점을 한 번도 못 본 기기
+	assert_bool(main.settings.is_open()).is_false()
+	_checks(w, [true, true, false, true])
+	assert_bool(main.settings.is_open()).is_false()
+	_checks(w, [false, false])
+	assert_bool(main.settings.is_open()).is_true()
+	assert_bool(get_tree().paused).is_true()
+	main.settings.close()
+	_checks(w, [false, false, false])  # 손으로 풀었으면 다시 멈추지 않는다
+	assert_bool(main.settings.is_open()).is_false()
+	_checks(w, [true])
+	get_tree().paused = true  # 다른 멈춤(광폭 등) 중에 잃음: 풀리면 멈춘다
+	_checks(w, [false, false, false])
+	assert_bool(main.settings.is_open()).is_false()
+	get_tree().paused = false
+	_checks(w, [false])
+	assert_bool(main.settings.is_open()).is_true()
+	main.settings.close()
+	var next := FocusWatch.new()  # 초점 없는 채 판이 새로 열림 (다시 하기)
+	next.set_process(false)
+	next.main = main
+	main.add_child(next)
+	_checks(next, [false, false])
+	assert_bool(main.settings.is_open()).is_true()
+	main.settings.close()
+	FocusWatch._seen = false
+	await _drop(main)
+
+
+func _checks(w: FocusWatch, seen: Array) -> void:
+	for has: bool in seen:
 		w.on_focus(has)
-	assert_int(host.flow.paused).is_equal(0)
-	for i in 5:
-		w.on_focus(false)
-	assert_int(host.flow.paused).is_equal(1)
-	w.on_focus(true)
-	w.on_focus(false)
-	w.on_focus(false)
-	assert_int(host.flow.paused).is_equal(2)
-	assert_object(FocusWatch.attach(host)).is_null()  # 안드로이드만

@@ -231,7 +231,8 @@ func _hook() -> void:
 func _on_connected(price: String) -> void:
 	price_text = price
 	_retry_count = 0
-	_become(Status.READY, "")
+	if status != Status.BUYING:  # 매달렸던 옛 조회의 답이 사는 중에 와도 사기 단추를 살리지 않는다
+		_become(Status.READY, "")
 
 
 ## 스토어에 닿지 못함: 복원도 답을 얻지 못한다.

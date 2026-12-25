@@ -3,9 +3,18 @@ extends GdUnitTestSuite
 ## 끝나는 판의 정예 몫은 작은 보상, 적장 사냥은 쌓아 두었다가 뒤에. 대장 직전엔 boss_extra_cards장을 더.
 
 var main: Node
+var _records := {}
+
+
+func before_test() -> void:
+	for k in WinHold.KEYS:  # 대장이 쓰러지는 순간 이김이 적힌다
+		var v: Variant = (GameSettings as Script).get(k)
+		_records[k] = v.duplicate(true) if v is Dictionary else v
 
 
 func after_test() -> void:
+	for k: StringName in _records:
+		(GameSettings as Script).set(k, _records[k])
 	FoeHunt.stop()
 	get_tree().paused = false
 	GameTime.reset()
