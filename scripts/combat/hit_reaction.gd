@@ -12,8 +12,6 @@ var tier: Tier = Tier.TRASH
 ## 맞는 동작을 더 보여 줄 시간, 경직 남은 시간(초).
 var anim_left: float = 0.0
 var stagger_left: float = 0.0
-## 마지막으로 맞은 뒤 지난 초 (EnemyBrain: 막 맞은 적은 고리로 빠지지 않는다).
-var hit_age: float = INF
 ## 적별 경직 길이 (EnemyData.stagger_time, 음수 = 공통값).
 var stagger_override: float = -1.0
 ## 마지막 움찔 뒤 흐른 시간 (개별 멈춤 중에는 흐르지 않음 → 멈춤 동안 가장 크게 젖힌 채 떤다).
@@ -55,7 +53,6 @@ static func tier_of(d: EnemyData, has_affix: bool, hp_mult: float = 1.0) -> Tier
 
 ## 피해를 받았을 때. 반환: 맞는 동작을 (다시) 시작하면 true.
 func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int = Power.LIGHT) -> bool:
-	hit_age = 0.0
 	if applied <= 0:
 		return false
 	_age = 0.0
@@ -113,7 +110,6 @@ func stagger_time() -> float:
 
 
 func tick(delta: float) -> void:
-	hit_age += delta
 	anim_left = maxf(anim_left - delta, 0.0)
 	_stagger_guard = maxf(_stagger_guard - delta, 0.0)
 	if stagger_left > 0.0:
