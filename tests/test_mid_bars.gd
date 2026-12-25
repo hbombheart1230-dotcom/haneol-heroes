@@ -174,3 +174,48 @@ func test_elite_name_follows_the_same_rule() -> void:
 	GameSettings.enemy_hp_bars = false
 	bars.bars()
 	assert_bool(el.has_meta(EnemyNameTag.TAG_Y)).is_false()
+
+
+func _layout(list: Array) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for b: Array in list:
+		rects.append(Rect2((b[0] as Vector2) - Vector2(bars.width * 0.5, 0), Vector2(bars.width, InkUiStyle.default().enemy_bar_height)))
+	return rects
+
+
+## 겨눈 중장은 겹치고 영웅이 그 자리에 서도 또렷하고, 맨 위에 그려진다 (사용자 12-25 "중장 피통 잘 안보여").
+func test_the_aimed_bar_stays_clear_and_on_top() -> void:
+	var m := _three()
+	for i in 3:
+		m[i].global_position = Vector2(4.0 * i, -200)
+		m[i].health.current = m[i].health.max / 2
+	aa.keep.commit(p, aa.stats(), m[0])
+	var list := bars.bars()
+	var ai := list.find_custom(func(b: Array) -> bool: return b[4])
+	p.global_position = list[ai][0] + Vector2(0, 8)
+	var a := bars._alphas(list, _layout(list), true)
+	for i in 3:
+		assert_float(a[i]).is_greater_equal(EnemyBars.AIMED_MIN if i == ai else 0.5)
+	assert_int(bars._aimed_on_top(list, _layout(list))).is_equal(ai)
+	for i in 3:
+		m[i].global_position = Vector2(-300 + 300 * i, -200)
+	list = bars.bars()
+	assert_int(bars._aimed_on_top(list, _layout(list))).is_equal(-1)  # 안 겹치면 함께 그린다
+
+
+## 방금 깎인 자국: 잠깐 남았다가 따라 내려가고, 졸병에게는 없다.
+func test_a_hit_leaves_a_short_mark_on_heavy_bars() -> void:
+	var m := _three()
+	var trash := _foe("waegun_soldier", Vector2(0, -60))
+	m[0].health.current = m[0].health.max / 2
+	trash.health.current = 1
+	var chips := BarChips.new()
+	chips.step(bars.bars(), 0.01)
+	assert_float(chips.of(m[0])).is_equal(1.0)
+	assert_float(chips.of(trash)).is_equal(0.0)
+	for i in 120:
+		chips.step(bars.bars(), 1.0 / 60.0)
+	assert_float(chips.of(m[0])).is_equal_approx(m[0].health.percent(), 0.001)
+	m[0].health.current = 0
+	chips.step(bars.bars(), 0.01)
+	assert_float(chips.of(m[0])).is_equal(0.0)  # 죽으면 잊는다

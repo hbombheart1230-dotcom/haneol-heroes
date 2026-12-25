@@ -13,7 +13,11 @@ static var _cached: InkUiStyle
 ## 빈 자리 밑칠 (옅은 한지색): 막대가 어두운 바닥에 묻히지 않게.
 @export var bar_under: Color = Color(0.9, 0.84, 0.7, 0.26)
 @export var enemy_fill: Color = Color(0.86, 0.2, 0.16)
-@export var elite_fill: Color = Color(0.94, 0.74, 0.28)
+## 정예·중장 막대 (사용자 12-25 "중장 피통 잘 안보여"): 찬 획은 졸병과 같은 빨강, 바탕은 짙은 먹, 밖에 얇은 한지 테 한 줄 (겨눈 중장은 금빛 테).
+@export var heavy_ink: Color = Color(0.05, 0.04, 0.05, 0.94)
+@export var heavy_back: Color = Color(1, 1, 1, 0.9)
+@export var heavy_rim: Color = Color(0.97, 0.93, 0.82, 0.92)
+@export var heavy_rim_aimed: Color = Color(1.0, 0.82, 0.3, 1.0)
 @export_group("영웅 체력 막대")
 ## 빨강은 적 예고에만 (2026-12-02 사용자: 맞을 때 빨강을 다른 색으로) — 옥빛, 맞은 직후엔 밝은 옥빛.
 @export var hero_fill: Color = Color(0.27, 0.66, 0.55)
