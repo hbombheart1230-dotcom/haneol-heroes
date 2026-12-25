@@ -3,15 +3,15 @@ extends SceneTree
 ## godot --path . --rendering-driver opengl3 --resolution 1080x2400 --fixed-fps 60 -s res://tools/shots/form_pair_shot.gd -- <출력 폴더>
 
 const FORMS := {
-	&"tap": [["해룡참 · 검기 폭풍", "검기가 넓게 쏟아진다"], ["해룡참 · 거듭 베기", "벤 자리를 또 벤다"]],
-	&"dash": [["파도격 · 물살", "졸병이 쓸려 나간다"], ["파도격 · 되짚어 베기", "지난 길을 또 벤다"]],
-	&"charge": [["칼바람 · 세 갈래", "양옆까지 함께 벤다"], ["칼바람 · 외줄기", "한 줄로 멀리 벤다"]],
-	&"counter": [["울돌목 · 사방 검기", "둘레를 모두 벤다"], ["울돌목 · 이어 베기", "이어서 거듭 벤다"]]}
+	&"tap": [["해룡참 · 쏟아지는 칼", "몇 번마다 칼이 쏟아진다"], ["해룡참 · 맴도는 칼", "벤 자리를 계속 벤다"]],
+	&"dash": [["파도격 · 미는 물살", "졸병이 밀려 부딪힌다"], ["파도격 · 되짚어 베기", "분신이 지난 길을 벤다"]],
+	&"charge": [["칼바람 · 번지는 바람", "앞과 양옆을 함께 벤다"], ["칼바람 · 외줄기", "바람을 모아 멀리 벤다"]],
+	&"counter": [["울돌목 · 뻗는 검", "반격이 앞으로 뻗는다"], ["울돌목 · 이어 베기", "반격 뒤에 거듭 벤다"]]}
 const PAIRS := [["물결 탄 칼바람", "파도 끝에서 또 벤다", &"dash", &"charge"], ["울돌목의 용", "반격하면 용이 솟는다", &"counter", &"tap"]]
 const OTHERS := {
-	"gwanggaeto": [["땅 가르기", "땅이 넓게 갈라진다", &"tap"], ["여진", "떨림이 거듭 퍼진다", &"tap"]],
-	"sejong": [["스물여덟 자", "글자가 가득 박힌다", &"tap"], ["되울림", "맞은 적이 또 울린다", &"tap"]],
-	"shin_saimdang": [["화접도", "나비 떼가 날아든다", &"tap"], ["한 놈 물기", "한 놈만 끝까지 문다", &"tap"]]}
+	"gwanggaeto": [["땅 가르기", "땅이 길게 갈라진다", &"tap"], ["솟는 바위", "센 적 밑에서 땅이 솟는다", &"tap"]],
+	"sejong": [["흩날리는 글자", "글자가 사방으로 난다", &"tap"], ["찍히는 글자", "획이 모여 글자로 찍힌다", &"tap"]],
+	"shin_saimdang": [["번지는 나비", "나비가 옆 적에게 번진다", &"tap"], ["한 놈 물기", "모두 한 적만 문다", &"tap"]]}
 
 
 func _initialize() -> void:
@@ -53,17 +53,27 @@ func _run() -> void:
 	for id: String in OTHERS:
 		_hero(m, id)
 		await _open(m, out, "hero_" + id, [_fake(OTHERS[id][0], 0), _fake(OTHERS[id][1], 1), third.call()], true)
+		await _brush(m, out, "bname_" + id, 1)
 		m.seal_choice.close()
 	_hero(m, "yi_sun_sin")
 	Loc.english = true
 	Loc.apply(Loc.EN)
-	await _open(m, out, "en_form", [_fake(["Storm of Blades", "Blades flood the field", &"tap"], 0), _fake(["Second Cut", "The wound is cut again", &"tap"], 1), third.call()], true)
+	await _open(m, out, "en_form", [_fake(["Reaching Blades", "Counters shoot ahead", &"dash"], 0), _fake(["Backtrack Cut", "A shade recuts your path", &"dash"], 1), third.call()], true)
+	await _brush(m, out, "bname_en", 0)
 	m.seal_choice.close()
 	var hand: Array = normal.filter(func(u: UpgradeDef) -> bool: return u.id in [&"haeryong_wide", &"swift"])
-	hand.insert(1, _pair(["Blades on the Wave", "The wave cuts once more", &"dash", &"charge"]))
+	hand.insert(1, _pair(["Riding Gale", "A gale rides the wave", &"dash", &"charge"]))
 	await _open(m, out, "en_pair", hand, false)
 	m.seal_choice.close()
 	quit()
+
+
+## 그 패를 골라 다 써진 이름을 찍는다.
+func _brush(m: Node, out: String, name: String, i: int) -> void:
+	m.seal_choice.pick(i)
+	for f in 24:
+		await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
 
 
 ## 다른 영웅의 패 화면 (판은 그대로 두고 패 화면이 읽는 영웅만 바꾼다).
