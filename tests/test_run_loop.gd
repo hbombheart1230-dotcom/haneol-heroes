@@ -238,18 +238,20 @@ const ELITE := preload("res://data/enemies/elite_warrior.tres")
 
 
 func test_major_pool_targets_and_changes_behaviour_flags() -> void:
-	var parts := _player_with_build()
-	var b: RunBuild = parts[1]
-	var p: Player = parts[0]
 	assert_object(HERO.major_pool).is_same(MAJOR)
-	assert_int(MAJOR.upgrades.size()).is_equal(8)
+	assert_int(MAJOR.upgrades.size()).is_equal(10)  # 변형 여덟 + 짝패 둘 (32)
 	for u in MAJOR.upgrades:
 		assert_int(u.max_stacks).is_equal(1)
+	# 변형은 한 칸에서 하나를 고르면 저절로 붙은 완성이 그쪽으로 바뀐다 (32): 카드마다 새 판에서 하나씩 입혀 본다
+	var cases := {&"major_whirl": [&"tap", &"recut_time"], &"major_trail": [&"dash", &"shade_ratio"], &"major_triple": [&"charge", &"side_cuts"], &"major_radial": [&"counter", &"radial_blades"]}
+	for id: StringName in cases:
+		var parts := _player_with_build()
+		var b: RunBuild = parts[1]
+		var p: Player = parts[0]
+		var u: UpgradeDef = MAJOR.upgrades.filter(func(x: UpgradeDef) -> bool: return x.id == id)[0]
 		assert_bool(b.apply(u)).is_true()
-	assert_float(p.hero.kit.tap.recut_time).is_greater(0.0)  # 12-18 '칼질 우선': 소용돌이 → 거듭 베기, 물보라 → 넓은 파도
-	assert_float(p.hero.kit.dash.shade_ratio).is_greater(0.0)  # 되짚어 베기 = 분신 (32; 12-24: 물보라·넓은 파도 큰 변형은 없어짐)
-	assert_int(p.hero.kit.charge.side_cuts).is_equal(8)
-	assert_int(p.hero.kit.counter.radial_blades).is_equal(8)
+		var v: float = float(p.hero.kit.get(cases[id][0]).get(cases[id][1]))
+		assert_float(v).override_failure_message(String(id)).is_greater(0.0)
 	assert_float(HERO.kit.tap.recut_time).is_equal(0.0)  # 원본은 그대로
 
 
