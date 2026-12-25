@@ -50,9 +50,13 @@ static func s_look_every(ctx: SkillContext) -> int:
 
 
 ## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
+## gap = 다음 칼까지 초, side = 완성의 옆 칼 (초승달만 읽는다).
 ## hit_in: 이 칼의 판정까지 남은 초 (사임당식은 미리 불러 판정 순간에 다 칠해지게, 정리판은 그만큼 늦게 = 같은 그림·자리).
-static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0) -> void:
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0, gap := 0.06, side := false) -> void:
 	var l := s.look
+	if l and l.crescent:
+		YiCrescentFx.cut(ctx, s, center, dir, k, hit_in, gap, side)
+		return
 	if l == null or l.streak_tex == null:
 		return
 	if l.flurry:
@@ -141,6 +145,9 @@ static func _flurry_cut(ctx: SkillContext, s: BladeStormSkill, l: BladeStormLook
 ## 사임당식 + final_stroke: 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (hit_in초 뒤 막타 판정 순간이 정점, 회색 그을음 먼저).
 static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in := 0.0) -> void:
 	var l := s.look
+	if l and l.crescent:
+		YiCrescentFx.last(ctx, s, center, dir, hit_in)
+		return
 	if l and l.final_stroke and l.final_stroke_tex and YiSwingStroke.on() and l.final_sweep:  # 훑기 (12-21)
 		YiSweepStroke.spawn(ctx, l, s, center, dir, hit_in)
 		return
