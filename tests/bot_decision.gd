@@ -59,6 +59,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			BotFloorSee.moving = true
 	if act == "" and not hz and not p.is_dashing():
 		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
+	if act == "" and not hz and BotArrow.ON and BotHands.b("dodge") and not p.is_dashing():  # 봇 22: 날아오는 화살을 보고 옆으로 걷는다
+		var aside := BotArrow.tick(bot, list, seen, now)
+		if aside != Vector2.ZERO:
+			p.set_move_input(aside)
+			act = "walk"
 	if act == "" and not hz and BotHints.on() and BotFloorOut.tick(boss, p, now):  # 봇 14: 밟고 선 대장 바닥 디버프에서 나온다 (알게 된 뒤)
 		hz = true
 		BotFloorSee.moving = true
