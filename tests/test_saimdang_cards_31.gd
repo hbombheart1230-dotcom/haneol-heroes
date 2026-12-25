@@ -123,3 +123,56 @@ func test_worms_on_one_foe_get_their_own_seats() -> void:
 	for w in worms:
 		assert_float(CritterOrbit.seat(w).x).is_equal(0.0)
 	CritterOrbit._at = -1
+
+
+## 많이 패 = 화면의 벌레 수: 한 장에 작은 나비 하나씩. 0장은 없고, 늘어난 입을 다 쓰면 사라진다. 무는 수는 그대로.
+func test_many_cards_bring_small_butterflies_without_extra_bites() -> void:
+	assert_int(CritterOrbit.kin_for(0, 2)).is_equal(0)
+	assert_array([1, 2, 3, 4].map(func(k: int) -> int: return CritterOrbit.kin_for(k, 2))).is_equal([1, 2, 3, 4])
+	assert_int(CritterOrbit.kin_for(4, 6)).is_equal(1)
+	var c := _ctx()
+	var s := c.player.hero.kit.tap as CritterSkill
+	for cards in [0, 4]:
+		s.long_cards = cards
+		s.cast(c, 0.0)
+		var worms := get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(w: Node) -> bool: return not w.is_queued_for_deletion())
+		assert_int(worms.size()).is_equal(s.count)
+		for w: SummonCritter in worms:
+			assert_int(w.bites).is_equal(s.bites)
+			assert_int(CritterOrbit.kin_left(w)).is_equal(cards)
+			w.hits = cards * s.long_bites
+			assert_int(CritterOrbit.kin_left(w)).is_equal(0)
+			w.free()
+
+
+## 작은 나비도 저마다 한 칸: 벌레 하나에 셋이 따르면 네 칸, 겹치지 않는다.
+func test_small_butterflies_take_their_own_seats() -> void:
+	var c := _ctx()
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.long_cards = 3
+	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	foe.data = load("res://data/enemies/heavy.tres")
+	add_child(foe)
+	foe.set_physics_process(false)
+	var w: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
+	w.kin = 3
+	w.kin_bites = 6
+	add_child(w)
+	w.set_physics_process(false)
+	w.add_to_group(CritterSkill.GROUP)
+	w.target = foe
+	CritterOrbit._at = -1
+	assert_vector(CritterOrbit.slot_of(w)).is_equal(Vector2i(0, 4))
+	for i in 60:
+		CritterOrbit.tick(w, 1.0 / 60.0, foe.global_position - w.global_position, true)
+	assert_int(w._kin.size()).is_equal(3)
+	var at := w._kin.duplicate()
+	at.append(w._sit)
+	for i in at.size():
+		for j in i:
+			assert_float(at[i].distance_to(at[j])).is_greater(w.art_size * 0.7)
+	w.hits = 6
+	for i in 120:
+		CritterOrbit.tick(w, 1.0 / 60.0, foe.global_position - w.global_position, true)
+	assert_int(w._kin.size()).is_equal(0)
+	CritterOrbit._at = -1

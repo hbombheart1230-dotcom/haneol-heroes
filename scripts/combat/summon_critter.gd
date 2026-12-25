@@ -26,6 +26,10 @@ var art_size: float = 64.0
 ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼.
 var perch := 0.0
 var arc := 0.0
+## 그림만: 많이 패의 작은 나비 수와 그 몫의 입 (CritterOrbit.kin_left), 지금 자리들.
+var kin := 0
+var kin_bites := 0
+var _kin := PackedVector2Array()
 var _sit := Vector2.ZERO
 var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
@@ -267,8 +271,7 @@ func _physics_process(delta: float) -> void:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = bite_gap(t)
 	if perch > 0.0:
-		_seat = CritterOrbit.seat(self) if to.length() <= touch_radius + 40.0 else Vector3.ZERO
-		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if to.length() <= touch_radius + 40.0 else 0.0), minf(delta * 8.0, 1.0))
+		CritterOrbit.tick(self, delta, to, t != null and to.length() <= touch_radius + 40.0)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
@@ -341,7 +344,6 @@ func pose() -> Vector2:
 func _draw() -> void:
 	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
 	var flap := sin(_age * 22.0)
-	var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 	var blot := Feedback.feel_data().splat_art
 	if _trail.size() >= 2 and _seat.x <= 0.0:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다). 둘레를 돌 때는 없음 (적 한가운데서 나비까지 줄이 그어진다)
 		var pts := PackedVector2Array()
@@ -350,6 +352,7 @@ func _draw() -> void:
 		pts.append(_sit)
 		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
 	CritterOrbit.ribbon(self, _seat, arc, a)
+	CritterOrbit.draw_kin(self, a)
 	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)
@@ -374,27 +377,5 @@ func _draw() -> void:
 			draw_set_transform(_sit, 0.0, sq * lerpf(0.4, 1.0, pa))
 			draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a * pa))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	elif kind == Kind.BUTTERFLY:  # 꽃잎 날개 두 쌍이 팔랑인다 (윗날개 → 아랫날개 순으로 그려진다)
-		for side in [-1.0, 1.0]:
-			var p0 := part_progress(_age, 0 if side < 0.0 else 1)
-			var p1 := part_progress(_age, 2 if side < 0.0 else 3)
-			var w := 26.0 * (0.55 + 0.45 * absf(flap))
-			if p0 > 0.0:
-				draw_set_transform(Vector2(side * 10.0, -2.0), side * 0.6, Vector2(w / 26.0, 1.0) * p0)
-				draw_texture_rect(petal, Rect2(-13, -16, 26, 32), false, Color(color, 0.9 * a * p0))
-			if p1 > 0.0:
-				draw_set_transform(Vector2(side * 8.0, 9.0), side * 1.1, Vector2.ONE * p1)
-				draw_texture_rect(petal, Rect2(-8, -10, 16, 20), false, Color(color.darkened(0.2), 0.85 * a * p1))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	else:  # 방아깨비: 몸통 → 뒷다리 차례
-		var pb := part_progress(_age, 0)
-		if pb > 0.0:
-			draw_set_transform(Vector2.ZERO, PI * 0.5, Vector2(1.0 * pb, 0.45))
-			draw_texture_rect(petal, Rect2(-14, -26, 28, 52), false, Color(0.35, 0.6, 0.25, 0.95 * a * pb))
-		for side in [-1.0, 1.0]:
-			var pl := part_progress(_age, 1 if side < 0.0 else 2)
-			if pl <= 0.0:
-				continue
-			draw_set_transform(Vector2(side * 14.0, 10.0 + flap * side * 3.0), side * 0.9, Vector2(0.5, 0.9) * pl)
-			draw_texture_rect(petal, Rect2(-8, -14, 16, 28), false, Color(0.3, 0.5, 0.2, 0.9 * a * pl))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		CritterShape.draw(self, a, flap)

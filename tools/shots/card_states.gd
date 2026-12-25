@@ -9,6 +9,9 @@ const GAP := 90
 const TAIL := 300
 
 
+var _told := 0
+
+
 func _initialize() -> void:
 	_run()
 
@@ -19,7 +22,7 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec in ["close", "far", "pair", "tell"] or spec.begins_with("at="):
+		if spec in ["close", "far", "pair", "tell"] or spec.begins_with("at=") or spec.begins_with("tell="):
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
@@ -110,6 +113,12 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		cam.zoom *= 0.62
 		cam.global_position = spot + Vector2(0, 200)
 	var tell := OS.get_cmdline_user_args().has("tell")
+	var shape := -1  # tell=0,3: 상태마다 대장 혼자 이 꼴로 겨눈다 (EnemyAttackData.Kind, 0 둥글게 · 3 부채꼴)
+	for w in OS.get_cmdline_user_args():
+		if w.begins_with("tell="):
+			var kinds := w.substr(5).split(",")
+			shape = int(kinds[_told % kinds.size()])
+			_told += 1
 	for i in (6 if close or far else 15):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
@@ -121,7 +130,7 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		if far:
 			at = Vector2([20, -25, 30, -20, 25, -30][i], 110 + 105 * i)
 		var e := sp.spawn_at(d, spot + at)
-		if tell and i < 4:  # 예고가 기술 그림 위에 보이나: 대장과 졸병 셋이 실제로 겨눈다
+		if (tell and i < 4) or (shape >= 0 and i == 0):  # 예고가 기술 그림 위에 보이나: 대장과 졸병 셋이 실제로 겨눈다
 			e.target = player
 		else:
 			e.target = null
@@ -150,9 +159,13 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 					if f > 0:
 						player.facing = Vector2.from_angle(deg_to_rad(90.0 if far else 70.0))
 				caster.cast(SLOTS[c[0]], 1.0 if c[0] == "charge" else 0.0, 1.0, 0.0)
-		if tell:
+		if tell or shape >= 0:
 			for e in foes.slice(0, 4):
 				if is_instance_valid(e) and e.attack and e.attack.state == EnemyAttack.State.READY and f >= last:
+					for q: EnemyAttackData in e.attack.patterns:
+						if q.kind == shape:
+							e.attack.data = q
+							break
 					e.attack.begin_windup(e.global_position, player)
 		await process_frame
 		for e in foes:
