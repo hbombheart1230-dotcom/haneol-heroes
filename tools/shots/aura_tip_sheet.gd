@@ -2,6 +2,7 @@ extends SceneTree
 ## 광폭 기운 끝 낱장 (12-25, 사용자 "불꽃 끝이 잘리는 경우"): 열두 대장 × 외침 무적·풀리는 순간·평소·이동·걷힘(꿇은 몸)을 세 시각씩.
 ## godot --rendering-driver opengl3 --resolution 1080x1256 --fixed-fps 60 -s res://tools/shots/aura_tip_sheet.gd -- <출력>
 ## → <출력>/<id>.png (가로 상태 다섯 × 세로 시각 셋)
+## HH_POSE=noryang_shimazu:attack → 그 대장 하나, 그 동작의 시각 다섯(가로) × 보는 쪽 셋(세로): 가로로 누운 총·창 옆 톱니 보기
 
 const BOSSES := {
 	"waegun_commander": "hansan_1592", "myeongnyang_kurushima": "myeongnyang_1597", "noryang_shimazu": "noryang_1598",
@@ -13,7 +14,11 @@ const STATES := [["shout", 1.0, 0.0, 0.0], ["idle", 0.0, 0.8, 0.0], ["idle", 0.0
 const CLOCKS := [3.2, 5.9, 8.3]
 const CELL := Vector2i(420, 490)
 
+## HH_POSE의 보는 쪽
+const FACES := [Vector2(-1.0, 0.1), Vector2(-0.6, 0.8), Vector2(1.0, 0.1)]
+
 var _out := ""
+var _pose := PackedStringArray()
 
 
 func _initialize() -> void:
@@ -25,7 +30,11 @@ func _initialize() -> void:
 func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	await process_frame
+	if OS.get_environment("HH_POSE") != "":
+		_pose = OS.get_environment("HH_POSE").split(":")
 	for id: String in BOSSES:
+		if _pose.size() == 2 and id != _pose[0]:
+			continue
 		await _one(id, load("res://data/stages/%s.tres" % BOSSES[id]) as StageTheme)
 	quit()
 
@@ -59,8 +68,8 @@ func _one(id: String, st: StageTheme) -> void:
 	cam.make_current()
 	var sheet := Image.create(CELL.x * STATES.size(), CELL.y * CLOCKS.size(), false, Image.FORMAT_RGB8)
 	for s in STATES.size():
-		var q: Array = STATES[s]
-		var leave := s == STATES.size() - 1
+		var q: Array = STATES[s] if _pose.is_empty() else [_pose[1], 1.0, 0.0, 0.0]
+		var leave := s == STATES.size() - 1 and _pose.is_empty()
 		var a := FrenzyAuraFx.release(e, el.aura, 20.0, BossFallData.get_default().tall) if leave else FrenzyAuraFx.attach(e, el.aura)
 		a.set_process(false)
 		cam.zoom = Vector2.ONE * minf(view.y / (a._rect.size.y * 1.08), view.x / 640.0)
@@ -70,7 +79,11 @@ func _one(id: String, st: StageTheme) -> void:
 				if q[3] > 0.0:
 					e.global_position.x += q[3] / 60.0
 				rig.set_facing(Vector2(1.0, 0.25) if q[3] > 0.0 else Vector2(0.35, 1.0), 0.2)
-				rig.play_body(key, false, -1.0, 1.0)
+				if _pose.is_empty():
+					rig.play_body(key, false, -1.0, 1.0)
+				else:
+					rig.set_facing(FACES[c], 1.0)
+					rig.play_body(key, false, 0.45 + 0.5 * s, 0.0)
 				a._follow(1.0 / 60.0)
 				for m in a._mats:
 					m.set_shader_parameter("seconds", CLOCKS[c])
