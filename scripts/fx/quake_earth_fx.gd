@@ -87,7 +87,24 @@ func heave(delay: float, time: float) -> void:
 	stay(delay + time)
 
 
-## 땅 가르기 (32): ways 쪽에 가장 가까운 큰 금들이 원 끝에서 far까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
+## 땅 가르기 (32): 큰 금들을 ways 쪽으로 돌려 놓는다 (그어지기 전에. 나중에 꺾이지 않고 곧게 자라게).
+func face(ways: PackedVector2Array) -> void:
+	var left := range(_paths.size()).filter(func(i: int) -> bool: return float(_paths[i]["at"]) <= 0.0)
+	for w in ways:
+		if left.is_empty():
+			return
+		var best: int = left[0]
+		for i: int in left:
+			if absf(_tip(_paths[i]).angle_to(w)) < absf(_tip(_paths[best]).angle_to(w)):
+				best = i
+		left.erase(best)
+		var turn := Transform2D(_tip(_paths[best]).angle_to(w), Vector2.ZERO)
+		_paths[best]["pts"] = turn * (_paths[best]["pts"] as PackedVector2Array)
+		if best + 1 < _paths.size() and float(_paths[best + 1]["at"]) > 0.0:  # 그 금의 곁가지도 같이
+			_paths[best + 1]["pts"] = turn * (_paths[best + 1]["pts"] as PackedVector2Array)
+
+
+## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 far까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
 func rift(ways: PackedVector2Array, far: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VfxRng.i()
@@ -201,15 +218,15 @@ func _draw() -> void:
 		if k > 0.0:
 			if p.has("from"):
 				var shown := _grown(p)
-				_strip(s, p["pts"], float(p["w"]) * lerpf(1.0, 2.1, run), shown, shown)  # 자랄수록 밑동도 벌어진다
+				_strip(s, p["pts"], float(p["w"]), shown, shown, run)  # 자랄수록 굵어진다
 			else:
 				var back := 1.0 - 0.6 * run  # 땅 가르기면 나머지 금은 짧게 물러난다
 				_strip(s, p["pts"], float(p["w"]) * back, k * back * _segs(p), back * _segs(p))
 	s.flush(self, data.crack_tex)
 
 
-## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. s에 새 띠로 보탠다.
-func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float) -> void:
+## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. wide = 가운데가 굵어진 몫 (밑동은 그대로라 잘린 면이 안 보인다). s에 새 띠로 보탠다.
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float = 0.0) -> void:
 	var segs := pts.size() - 1
 	s.cut()
 	for i in segs + 1:
@@ -218,7 +235,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
 		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
 		at.y -= up * 13.0
-		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up)
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole))
 		s.pair(at - n, at + n, f / whole, data.tint, data.tint)
 		if float(i) >= shown:
 			break
