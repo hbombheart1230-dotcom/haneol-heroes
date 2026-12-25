@@ -50,6 +50,8 @@ extends SkillDef
 @export var pillar_scatter: float = 0.25
 @export var pillar_gap: float = 0.22
 @export var pillar_thick: float = 1.4
+## 첫 기둥이 꽂힌 뒤 서 있는 시간(초). 0.1초면 번쩍하고 사라져 29보다 약했다 (12-26). 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다.
+@export var pillar_first_stay: float = 0.28
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
@@ -201,7 +203,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
 			if is_instance_valid(storm):
 				storm.fall(at, delay, big and not thin, false, big_strands, big_thick * (pillar_thick if big and pillar_strikes > 1 else 1.0),
-					minf(pillar_gap - 0.02, 0.1) if big and pillar_strikes > 1 else 0.49))  # 한 기둥은 다음 것이 꽂히기 전에 꺼진다
+					pillar_stay(again) if big and pillar_strikes > 1 else 0.49))
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
@@ -234,6 +236,11 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 		n += 1
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
 	return n
+
+
+## 한 기둥이 꽂힌 뒤 서 있는 시간 (again = 둘째부터).
+func pillar_stay(again: bool) -> float:
+	return minf(pillar_gap - 0.02, 0.1) if again else pillar_first_stay
 
 
 ## 벼락 갈래 간판 (벽력돌파 · 벼락 길, ThunderTrailSkill.path_strike): 길 a→b를 n칸으로 나눈 가운데마다 벼락 하나씩 beat초 간격.

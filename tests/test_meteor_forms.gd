@@ -73,6 +73,7 @@ func test_rain_spreads_outward() -> void:
 	for i in range(1, stars.size()):
 		assert_float(stars[i].z).is_greater_equal(stars[i - 1].z)
 	assert_float(Vector2(stars[0].x, stars[0].y).length()).is_less(Vector2(stars[-1].x, stars[-1].y).length())
+	assert_float(stars[0].w).is_less(stars[-1].w)  # 바깥 물결일수록 크다
 
 
 func test_dive_hits_only_the_strongest_once() -> void:

@@ -12,7 +12,8 @@ var radius := 130.0
 var damage := 0
 var d: MeteorFormData
 var hits := 0
-var stars: Array[Vector3] = []  # x, y = 떨어질 자리, z = 닿는 때
+var stars: Array[Vector4] = []  # x, y = 떨어질 자리, z = 닿는 때, w = 크기 배
+var _turns := PackedFloat32Array()  # 터짐마다 돌림 (음수 = 뒤집음)
 var _landed := 0
 var _t := 0.0
 var _end := 0.0
@@ -30,6 +31,8 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 	fx.d = MeteorFormData.get_default()
 	fx.tilt = (-fx.d.rain_from).angle() - deg_to_rad(s.fall_angle_deg)
 	fx.stars = plan(fx.radius, fx.d, VfxRng.f() * TAU)
+	for i in fx.stars.size():
+		fx._turns.append(VfxRng.f() * TAU * (1.0 if i % 2 == 0 else -1.0))
 	fx._end = fx.stars[-1].z + fx.d.rain_glow
 	fx.z_as_relative = false
 	fx.z_index = 5
@@ -44,14 +47,14 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 
 
 ## 떨어질 자리와 닿는 때 (순수): 물결마다 둘레에 고르게, 물결은 안에서 밖으로. 닿는 차례대로.
-static func plan(r: float, f: MeteorFormData, turn: float) -> Array[Vector3]:
-	var out: Array[Vector3] = []
+static func plan(r: float, f: MeteorFormData, turn: float) -> Array[Vector4]:
+	var out: Array[Vector4] = []
 	for w in f.rain_waves.size():
 		var n := f.rain_waves[w]
 		for i in n:
 			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * (1.0 if i % 2 == 0 else 0.88)
-			out.append(Vector3(p.x, p.y, f.rain_wait + f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0)))
-	out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z < b.z)
+			out.append(Vector4(p.x, p.y, f.rain_wait + f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0), f.rain_sizes[w]))
+	out.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z < b.z)
 	return out
 
 
@@ -63,7 +66,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	while _landed < stars.size() and _t >= stars[_landed].z:
-		_land(global_position + Vector2(stars[_landed].x, stars[_landed].y))
+		_land(global_position + Vector2(stars[_landed].x, stars[_landed].y), stars[_landed].w)
 		_landed += 1
 	queue_redraw()
 	_ground.queue_redraw()
@@ -71,11 +74,11 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-func _land(at: Vector2) -> void:
+func _land(at: Vector2, size: float) -> void:
 	if ctx.player == null or not is_instance_valid(ctx.player):
 		return
 	ctx.shake(d.rain_shake)
-	for en in ctx.enemies_in_radius(at, d.rain_radius):
+	for en in ctx.enemies_in_radius(at, d.rain_radius * size):
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true
@@ -87,13 +90,13 @@ func _land(at: Vector2) -> void:
 
 
 ## 유성 하나의 자리 (떨어진 몫 k 0~1): 갈수록 빨라진다.
-func _fall(s: Vector3, k: float) -> Vector2:
+func _fall(s: Vector4, k: float) -> Vector2:
 	return Vector2(s.x, s.y) + d.rain_from * (1.0 - k * k)
 
 
 func _draw() -> void:
 	var tails := StarTail.new()
-	var heads: Array[Vector3] = []
+	var heads: Array[Vector4] = []
 	for s in stars:
 		var k := 1.0 - (s.z - _t) / d.rain_fall
 		if k <= 0.0 or k >= 1.0 + d.rain_trail / d.rain_fall:
@@ -103,13 +106,13 @@ func _draw() -> void:
 		for q in 6:  # 닿은 뒤에는 꼬리가 머리까지 따라붙으며 사라진다
 			way.append(_fall(s, clampf(k - lag * q / 5.0, 0.0, 1.0)))
 		if way[0].distance_squared_to(way[5]) > 4.0:
-			tails.add(way, d.rain_tail_px, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), false, d.tail_color)
+			tails.add(way, d.rain_tail_px * s.w, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), false, d.tail_color)
 		if k < 1.0:
 			var at := _fall(s, k)
-			heads.append(Vector3(at.x, at.y, minf(k * 4.0, 1.0)))
+			heads.append(Vector4(at.x, at.y, minf(k * 4.0, 1.0), s.w))
 	tails.flush(self)
 	for h in heads:
-		ball(self, art, Vector2(h.x, h.y), tilt, d.rain_px, h.z)
+		ball(self, art, Vector2(h.x, h.y), tilt, d.rain_px * h.w, h.z)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -124,8 +127,8 @@ func _draw_ground() -> void:
 	for i in _landed:
 		var k := (_t - stars[i].z) / d.rain_glow
 		if k < 1.0:
-			var px := d.rain_land_px * lerpf(0.5, 1.0, 1.0 - pow(1.0 - k, 3.0))
-			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), i * 2.4, Vector2(1.0, 0.8))
+			var px := d.rain_land_px * stars[i].w * lerpf(0.5, 1.0, 1.0 - pow(1.0 - k, 3.0))
+			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), _turns[i], Vector2(signf(_turns[i]) if _turns[i] != 0.0 else 1.0, 0.8))
 			_ground.draw_texture_rect(BURST, Rect2(-Vector2.ONE * px * 0.5, Vector2.ONE * px), false,
 				VfxRamp.pack(1.0, 0.8, 0.3, 1.0 - k, _ramp) if _ground.material else Color(1, 1, 1, 1.0 - k * k * k))
 	_ground.draw_set_transform(Vector2.ZERO)

@@ -3,19 +3,21 @@ extends Node2D
 ## 뇌진격 '지진' 한 번 (EarthCrackData): 가운데 쾅 자국 + 사방 갈라짐이 draw초 동안 밖으로 그어지고 → 머묾 → 마름(ink_stroke).
 ## 노드 하나 = 그림 둘 (자국 한 장 + 갈라짐 띠들, 같은 그림이라 한 묶음) → 그리기 호출 2. 적 밑 바닥 층 (SkillArtLayer).
 
-const HEAVE_ROCKS := [0.3, 0.45, 0.6, 0.75, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌 (다섯 줄: 넷이면 지옥의 많이 네 장과 24 = 24로 같아졌다)
+## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 흙먼지 한 번씩 [거리 몫, 너비 px]: 바깥일수록 크다 (12-26: 금마다 돌 서른 남짓이 적을 덮었다).
+const HEAVE_DUST := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.78, 56.0], [0.9, 60.0]]
+const KICK := 0.2  ## 한 번 더 칠 때 땅이 벌컥 벌어졌다 앉는 시간 (초)
 
 var data: EarthCrackData
 var reach := 180.0
 var stage := 0
-## 돌 하나를 이 자리(노드 안 좌표)에서 이 세기로 튀긴다 (비면 없음).
-var throw_rock: Callable
+var dust: GroundDust
 var _paths: Array = []  # [{pts: PackedVector2Array, w: float, at: float}] at = 그어지기 시작 몫 (곁가지는 늦게)
 var _t := 0.0
 var _hold := 0.0  # 머묾 (data.hold, stay·heave가 늘린다)
-var _heave_at := INF  # 땅이 솟기 시작하는 때 (_t), 다 가는 시간, 돌을 튀긴 마디 수
+var _heave_at := INF  # 땅이 솟기 시작하는 때 (_t), 다 가는 시간, 나온 흙먼지 수
 var _heave_time := 0.0
 var _thrown := 0
+var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
 
 
 static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach: float, level: int, wide: float = 1.0) -> QuakeEarthFx:
@@ -31,11 +33,8 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach
 	fx.z_as_relative = false
 	fx.z_index = f.feel.skill_art_z if f and f.feel else 0
 	ctx.add_to_world(fx, center)
-	var layer := ctx.fx
-	fx.throw_rock = func(at: Vector2, power: float) -> void:
-		var storm := GwStorm.of(layer) if is_instance_valid(layer) else null
-		if storm:
-			storm.rock(at, power)
+	fx.dust = GroundDust.new()
+	fx.add_child(fx.dust)
 	StrokeReveal.attach(fx, Vector2.RIGHT, 0.35)  # 마름: 갈래 끝(가는 곳)부터
 	return fx
 
@@ -93,18 +92,30 @@ func calm() -> void:
 	_heave_at = INF
 
 
-## 금마다 닿는 끝의 k배 거리에서 돌 하나씩. forks = 곁가지에서도 (완성의 솟음만: 곁가지는 제멋대로라 많이의 돌이 완성만큼 나오는 때가 있었다, 12-25).
-func throw_at(k: float, power: float, forks: bool = false) -> void:
-	if not throw_rock.is_valid():
+## 한 번 더 내리쳤다: 갈라진 땅이 통째로 벌컥 벌어졌다 앉는다 (KICK초). 새 금은 안 생긴다.
+func kick() -> void:
+	_kick_at = _t
+
+
+## 벌컥 벌어진 몫 (0~1): 치는 순간 가장 크고 바로 앉는다.
+func jolt() -> float:
+	var k := (_t - _kick_at) / KICK if _t >= _kick_at else 1.0
+	return pow(1.0 - k, 2.0) if k < 1.0 else 0.0
+
+
+## 금 가의 흙먼지 한 번 (GroundDust): i번째 금에서 닿는 끝의 k배 거리, 너비 r px.
+func pop(i: int, k: float, r: float) -> void:
+	var mains := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
+	if mains.is_empty():
 		return
-	for p in _paths:
-		if float(p["at"]) > 0.0 and not forks:
-			continue
-		var pts: PackedVector2Array = p["pts"]
-		for i in pts.size() - 1:
-			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k >= 0.9 and pts[i + 1].length() > reach * 0.8):
-				throw_rock.call(global_position + _at(pts, clampf(inverse_lerp(pts[i].length(), pts[i + 1].length(), reach * k), 0.0, 1.0) + i), power)
-				break
+	var pts: PackedVector2Array = mains[i % mains.size()]["pts"]
+	var at := pts[pts.size() - 1]  # 짧은 금이면 그 끝에서
+	for j in pts.size() - 1:
+		if pts[j].length() <= reach * k and pts[j + 1].length() > reach * k:
+			at = pts[j].lerp(pts[j + 1], inverse_lerp(pts[j].length(), pts[j + 1].length(), reach * k))
+			break
+	var out := at.normalized()
+	dust.pop(at + out.orthogonal() * r * (0.45 if i % 2 == 0 else -0.45), out, r)
 
 
 ## 지금 솟는 앞이 가운데에서 얼마나 나갔나 (닿는 끝 = 1, 아직이면 0보다 작다).
@@ -114,8 +125,8 @@ func front() -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	while _thrown < HEAVE_ROCKS.size() and front() >= HEAVE_ROCKS[_thrown]:  # 솟는 앞이 지나는 자리마다 돌, 바깥일수록 크게
-		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]), true)
+	while dust and _thrown < HEAVE_DUST.size() and front() >= HEAVE_DUST[_thrown][0]:
+		pop(_thrown * 2 + _thrown / 3, HEAVE_DUST[_thrown][0], HEAVE_DUST[_thrown][1])  # 잇달아 다른 쪽에서
 		_thrown += 1
 	StrokeReveal.dry(self, _t - data.draw - _hold, data.dry)
 	if _t >= life():
@@ -127,7 +138,7 @@ func _draw() -> void:
 	var g := clampf(_t / data.draw, 0.0, 1.0)  # 그어진 몫 (밖으로)
 	if data.slam_tex:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
-		var s := reach * data.slam_k * pop
+		var s := reach * data.slam_k * pop * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
@@ -146,12 +157,17 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
-		var up := swell(at.length() / reach, front())
-		at.y -= up * 9.0
-		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + up)
+		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
+		at.y -= up * 13.0
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up)
 		s.pair(at - n, at + n, f / segs, data.tint, data.tint)
 		if float(i) >= shown:
 			break
+
+
+## 솟기 시작한 순간 가운데가 부푼 몫 (앞이 닿는 끝의 0.4배까지 가는 동안).
+static func burst(at: float) -> float:
+	return sin(PI * at / 0.4) if at > 0.0 and at < 0.4 else 0.0
 
 
 ## 가운데에서 r만큼 떨어진 금이 얼마나 부풀었나 (앞이 지나는 자리가 가장 크고, 지나간 자리는 벌어진 채).
