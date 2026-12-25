@@ -71,7 +71,7 @@ func test_letters_wait_for_the_whole_constellation() -> void:
 
 
 func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
-	var run := _cast([[Vector2(-220, -120), SOLDIER], [Vector2(0, -200), UnframedBoss.of(BOSS)], [Vector2(230, -200), SOLDIER]])
+	var run := _cast([[Vector2(-70, -340), SOLDIER], [Vector2(0, -200), UnframedBoss.of(BOSS)], [Vector2(68, -340), SOLDIER]])
 	var fx := _until_called(run)
 	assert_object(fx.foe).is_same(enemies[1])
 	assert_vector(fx.spots[2]).is_equal_approx(enemies[1].global_position, Vector2.ONE)
@@ -81,7 +81,8 @@ func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
 		beats.append(fx.struck)
 	for n in [1, 2]:
 		assert_int(beats.count(n)).is_between(roundi(run.eff.beat * 60.0) - 2, roundi(run.eff.beat * 60.0) + 2)
-	assert_int(_n(1)).is_equal(1)
+	for i in 3:
+		assert_int(_n(i)).is_equal(1)
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(fx.unit * run.eff.hits[2]))
 
 
@@ -108,8 +109,10 @@ func test_a_foe_that_leaps_after_the_lock_is_missed() -> void:
 
 func test_a_foe_that_walks_before_the_lock_is_followed() -> void:
 	var run := _cast([[Vector2(0, -200), BOSS]])
-	_until_called(run)
+	var fx := _until_called(run)
 	enemies[0].global_position += Vector2(90, 40)
+	_spin(run, 0.02)
+	assert_vector(fx.spots[2]).is_equal_approx(enemies[0].global_position, Vector2.ONE)
 	_spin(run, 1.2)
 	assert_int(_n(0)).is_equal(1)
 
@@ -148,20 +151,32 @@ func test_letters_come_after_the_finish_of_the_constellation() -> void:
 	assert_float(_eff().wait_after(s, 10)).is_greater(f.wait + f.gather_late + f.gather_flow)
 
 
-## 글자 셋은 서로 떨어지고 (겹친 덩어리 없음), 센 적에게서 340 안, 앞의 둘은 왼쪽부터.
-func test_seats_are_apart_and_near() -> void:
-	var foes := [[Vector2(0, -200), UnframedBoss.of(BOSS)]]
-	for i in 14:
-		foes.append([Vector2(0, -200) + Vector2.from_angle(i * 2.4) * (90.0 + 15.0 * i), SOLDIER])
-	for crowd: Array in [foes, foes.slice(0, 1)]:
-		var run := _cast(crowd)
-		var at := run.eff.seats(ctx, run.chain.pts)
-		assert_int(at.size()).is_equal(3)
-		assert_float(at[0].x).is_less_equal(at[1].x)
+## 셋이 한글 짜임대로 '별'로 모인다: ㅂ 왼쪽 위, ㅕ 오른쪽 위, ㄹ 아래. 다 합쳐 화면 반 너비 안, 셋이 다 찍힌 뒤에야 떠오른다.
+func test_three_letters_make_one_word() -> void:
+	var run := _cast([[Vector2(0, -200), UnframedBoss.of(BOSS)]])
+	var fx := _until_called(run)
+	assert_float(fx.spots[0].x).is_less(fx.spots[1].x)
+	assert_float(fx.spots[2].y).is_greater(fx.spots[0].y + 60.0)
+	var wide := Rect2(fx.spots[0], Vector2.ZERO)
+	for i in 3:
+		var r := Vector2.ONE * run.eff.sizes[i] * 0.4
+		wide = wide.merge(Rect2(fx.spots[i] - r, r * 2.0))
+	assert_float(wide.size.x).is_less(360.0)
+	for i in 3:
+		assert_float(fx.rise_at(i)).is_greater(fx.stamp_at(2) + 0.15)
+
+
+## 화면 위쪽의 센 적이면 윗글자가 그 적에게 가서 셋이 다 화면 안에 든다.
+func test_letters_stay_on_screen() -> void:
+	_build(SJ)
+	var eff := _eff()
+	var view := Rect2(-360, -640, 720, 1280)
+	assert_int(eff.main_letter(Vector2.ZERO, view)).is_equal(2)
+	for at: Vector2 in [Vector2(0, -540), Vector2(-250, -540), Vector2(250, -540)]:
+		var m := eff.main_letter(at, view)
+		assert_int(m).is_not_equal(2)
 		for i in 3:
-			assert_float(at[i].distance_to(at[2])).is_less_equal(StrongestFoe.PICK)
-			for j in i:
-				assert_float(at[i].distance_to(at[j])).is_greater(run.eff.apart * 0.75)
+			assert_bool(view.has_point(at + eff.layout[i] - eff.layout[m])).is_true()
 
 
 ## 글자가 찍히는 사이 구역을 넘으면 (진행을 그만두면) 남은 글자는 안 찍힌다.

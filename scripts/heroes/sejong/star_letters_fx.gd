@@ -1,9 +1,9 @@
 class_name StarLettersFx
 extends Node2D
-## 짝패 '별이 된 글자'의 그림과 한 방 (32): 큰 글자 셋이 한 박자에 하나씩 획이 모여 땅에 찍히고, 곧 오그라들며 떠올라 흰 별이 되고,
+## 짝패 '별이 된 글자'의 그림과 한 방 (32): 큰 글자 셋이 한 박자에 하나씩 획이 모여 땅에 찍혀 '별' 한 글자가 되고, 잠깐 머문 뒤 차례로 오그라들며 떠올라 흰 별이 되고,
 ## 앞 별에서 뒤 별로 먹 선이 이어져 작은 별자리가 된다. 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별과 줄 = StarThread (성좌진 변형).
-## 맞는 곳 = 찍힌 글자의 크기. 끝 글자는 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다).
-## 땅의 글자는 몸 아래 층, 찍히는 순간과 떠오를 때만 몸 위 (적 예고 테 아래). 그리기 = 글자마다 하나 + 먹 선 + 빛.
+## 맞는 곳 = 찍힌 글자의 크기. 짜임은 첫 글자가 찍히기 lock_before초 전에, 센 적의 글자는 저마다 찍히기 lock_before초 전에 (slack 안에서만 따라가다) 못박는다 (비키면 빗나간다).
+## 땅의 글자는 몸 아래 층, 찍히는 순간과 셋이 다 모인 뒤(떼 속에서도 '별'로 읽히게 잠깐)만 몸 위 (적 예고 테 아래). 그리기 = 글자마다 하나 + 먹 선 + 빛.
 
 const PRESS := 0.08  ## 찍히는 순간 앞뒤로 몸 위에 있는 시간 (초)
 
@@ -12,6 +12,8 @@ var eff: SynergyStarLetters
 var spots := PackedVector2Array()  # 글자 자리 (세계)
 var unit := 1                      # 정음진 글자 한 타의 피해
 var foe: Enemy
+var main := 2                      # 센 적에게 찍히는 글자
+var _seat := Vector2.ZERO          # 그 글자의 짜임 자리 (못박은 뒤)
 var struck := 0                    # 찍힌 글자 수
 var hits := 0
 var _t := 0.0
@@ -22,20 +24,22 @@ var _over := PackedInt32Array()
 var _light: Node2D
 
 
-static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_spots: PackedVector2Array, p_unit: int) -> StarLettersFx:
+static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, p_unit: int) -> StarLettersFx:
 	var fx := StarLettersFx.new()
 	fx.ctx = p_ctx
 	fx.eff = p_eff
-	fx.spots = p_spots
+	fx.foe = p_foe
 	fx.unit = p_unit
-	fx._home = p_spots[-1]
-	fx.foe = StrongestFoe.of(StrongestFoe.fair(p_ctx.enemies_in_radius(fx._home, p_eff.apart), fx._home))
+	fx._home = p_foe.global_position
+	fx.main = p_eff.main_letter(fx._home, CameraView.rect(p_foe.get_viewport()))
+	fx.spots.resize(p_eff.word.length())
+	fx._place(fx._home)
 	p_ctx.add_to_world(fx, Vector2.ZERO)
 	SjBrushMesh.under(fx)  # 땅의 글자가 몸 아래에 놓이는 자리
 	fx.z_as_relative = false
 	fx.z_index = 5  # 별과 줄은 몸 위
 	fx._light = StarThread.light(fx, fx._draw_light)
-	for i in p_spots.size():
+	for i in fx.spots.size():
 		fx._pics.append(fx._letter(i))
 		fx._over.append(-1)
 	return fx
@@ -47,8 +51,12 @@ func stamp_at(i: int) -> float:
 
 
 func star_at(i: int) -> float:
-	return stamp_at(i) + eff.stay + eff.rise
+	return rise_at(i) + eff.rise
 
+
+## 떠오르기 시작하는 때: 셋이 다 찍혀 글자로 읽힌 다음, 찍힌 차례대로.
+func rise_at(i: int) -> float:
+	return stamp_at(spots.size() - 1) + eff.stay + eff.rise_step * i
 
 func over_at() -> float:
 	return star_at(spots.size() - 1) + eff.link + eff.glow
@@ -79,8 +87,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var last := spots.size() - 1
-	if _t < stamp_at(last) - eff.lock_before:
-		_track(last)
+	if _t < stamp_at(main) - eff.lock_before:
+		_track(_t < stamp_at(0) - eff.lock_before)
 	while struck <= last and _t >= stamp_at(struck):
 		_stamp(struck)
 		struck += 1
@@ -92,22 +100,33 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-## 센 적을 따라간다. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
-func _track(i: int) -> void:
+## 센 적의 글자가 at에 놓이게 셋의 자리를 짠다.
+func _place(at: Vector2) -> void:
+	_seat = at
+	for i in spots.size():
+		spots[i] = at + eff.layout[i] - eff.layout[main]
+
+
+## 센 적을 따라간다: 처음엔 짜임째, 첫 글자를 못박은 뒤에는 센 적의 글자만 slack 안에서. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
+func _track(whole: bool) -> void:
 	if not (is_instance_valid(foe) and foe.health.is_alive()):
-		foe = StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(spots[i], eff.near), _home))
-	if foe:
-		spots[i] = _home + (foe.global_position - _home).limit_length(StrongestFoe.PICK)
+		foe = StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(spots[main], eff.near if whole else eff.sizes[main] * 0.5), _home))
+	if foe == null:
+		return
+	var to := _home + (foe.global_position - _home).limit_length(StrongestFoe.PICK)
+	if whole:
+		_place(to)
+	else:
+		spots[main] = _seat + (to - _seat).limit_length(eff.slack)
 
 
 func _stamp(i: int) -> void:
-	var last := i == spots.size() - 1
 	for en in ctx.enemies_in_radius(spots[i], eff.sizes[i] * 0.5):
 		var id := en.get_instance_id()
-		if _done.has(id) or not en.health.is_alive() or (en == foe and not last):  # 센 적의 몫은 끝 글자
+		if _done.has(id) or not en.health.is_alive() or (en == foe and i != main):  # 센 적의 몫은 제 글자
 			continue
 		_done[id] = true
-		if not JeongForms.strike(ctx, en, roundi(unit * eff.hits[i]), en == foe):
+		if not JeongForms.strike(ctx, en, roundi(unit * (eff.hits[-1] if en == foe else eff.hits[i])), en == foe):
 			continue
 		hits += 1
 		if en != foe and not CritterSwat.is_boss_tier(en) and en.health.is_alive() and en.launch and not en.launch.active():
@@ -120,7 +139,7 @@ func _stamp(i: int) -> void:
 
 ## 떠오른 정도 0~1 (처음 느리고 끝에서 빨려 든다).
 func risen(i: int) -> float:
-	var k := clampf((_t - stamp_at(i) - eff.stay) / eff.rise, 0.0, 1.0)
+	var k := clampf((_t - rise_at(i)) / eff.rise, 0.0, 1.0)
 	return k * k * (3.0 - 2.0 * k)
 
 
@@ -141,7 +160,7 @@ func _show(i: int) -> void:
 	var m := pic.material as ShaderMaterial
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("heat", maxf(exp(-(age - eff.write) * 7.0) if age >= eff.write else 0.0, up))  # 별에 가까울수록 희게
-	var over := 1 if age > eff.write - PRESS and (age < eff.write + PRESS or up > 0.0) else 0
+	var over := 1 if age > eff.write - PRESS and (age < eff.write + PRESS or _t > stamp_at(spots.size() - 1) - PRESS) else 0
 	if over != _over[i]:
 		_over[i] = over
 		pic.z_as_relative = false
