@@ -15,7 +15,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
 	Feedback.impact_haptic()
 	for b in range(1, s.beats):
-		s.fan_again(ctx, center, dir, s.beat_interval * b)
+		s.fan_again(ctx, center, dir, s.beat_interval * b, b)
 	s.recut(ctx, center, dir)
 	var delays := delays_of(s, f, center, dir, targets)
 	if f.clean_beats:

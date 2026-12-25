@@ -19,6 +19,8 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
+		if spec == "close":
+			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
 	quit()
@@ -62,12 +64,22 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 	player.facing = Vector2.RIGHT
 	var got := [0, 0, {}, 0, 0.0, n, 0]
 	var foes: Array[Enemy] = []
-	for i in 15:
-		var boss := i == 0
+	var close := OS.get_cmdline_user_args().has("close")  # 가까이: 졸병 여섯, 연타 글 없이
+	if close:
+		(main.get_node("HUD/ComboCounter") as CanvasItem).visible = false
+		var cam := root.get_camera_2d()
+		cam.top_level = true
+		cam.position_smoothing_enabled = false
+		cam.zoom *= 1.12
+		cam.global_position = spot + Vector2(70, 0)
+	for i in (6 if close else 15):
+		var boss := i == 0 and not close
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		d.move_speed = 0.0
 		var at := Vector2(135, -30) if boss else (Vector2(110 + 70 * (i - 1), 28) if i <= 3 else Vector2.from_angle(TAU * (i - 4) / 11.0 + 0.55) * (100.0 + 45.0 * (i % 5)))
+		if close:
+			at = [Vector2(120, 10), Vector2(210, -75), Vector2(225, 85), Vector2(60, 150), Vector2(40, -150), Vector2(-140, 60)][i]
 		var e := sp.spawn_at(d, spot + at)
 		e.target = null
 		e.attack = null

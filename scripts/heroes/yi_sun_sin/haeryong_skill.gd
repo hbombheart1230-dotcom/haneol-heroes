@@ -206,7 +206,7 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
 func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, nth: int = 1) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, true, -1, beat_look_of(nth))
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, true, -1, beat_look_of(nth), nth % 2 == 1)  # 번갈아 반대로 휘감아 하나씩 세어지게
 
 
 ## nth번째 덧타 그림의 크기·투명도 (beat_look 비면 1).
@@ -241,7 +241,7 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 
 
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, flip: bool = false) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -259,6 +259,8 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 				dd.sweep_time *= kk
 				dd.fade_time *= kk
 			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
+			if dr and flip:
+				dr.side = -dr.side
 			YiSwingStroke.brush_node(dr)
 			if dr and look < 1.0:
 				dr.size_k *= look

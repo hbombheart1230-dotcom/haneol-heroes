@@ -7,6 +7,9 @@ extends SkillDef
 @export var hit_count: int = 3
 @export var damage_per_hit: int = 10
 @export var hit_interval: float = 0.07
+## 이 타수까지는 hit_interval, 그 위 (한 번 더 패)는 more_gap초씩 벌려 번갈아 반대로 긋는다: 하나씩 세어지게 (30).
+@export var base_hits: int = 3
+@export var more_gap: float = 0.0
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
@@ -77,10 +80,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	run.swing = YiSwingStroke.on()  # 12-21: brush_swing 없으면 정리판 띠 자리·폭 그대로 사임당 시간 층만 (band → YiSwingStroke.strip)
 	if run.swing:  # 사임당식 (12-18): 연타 띠마다 그 타 0.12초 전부터 칠해져 맞는 순간 가득
 		for n in hit_count:
-			run.band(n, hit_interval * n)
+			run.band(n, hit_at(n))
 	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
-			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_interval * (hit_count - 1)))
+			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_at(hit_count - 1)))
 	ctx.set_meta(HOLD_PUSH, true)  # 물살: 이 물길의 마지막 벰(메아리가 있으면 메아리)에만 민다 — 먼저 밀려나면 남은 벰을 다 헛친다
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
@@ -99,7 +102,7 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	var dmg := maxi(roundi(damage_per_hit * hit_count * echo_ratio), 1)
 	var w := width
 	var tex: Texture2D = vfx_impact.strip if vfx_impact else null
-	TickDelay.after(ctx.player, echo_delay, func() -> void:
+	TickDelay.after(ctx.player, maxf(echo_delay, hit_at(hit_count - 1) + 0.3), func() -> void:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
 			return
 		if tex:
@@ -148,6 +151,13 @@ func brush_end(a: Vector2, b: Vector2) -> Vector2:
 	return a + d * clampf(t, 0.0, 1.0)
 
 
+## n째 타의 시각 (첫 타 0).
+func hit_at(n: int) -> float:
+	if more_gap <= 0.0 or n < base_hits:
+		return hit_interval * n
+	return hit_interval * (base_hits - 1) + more_gap * (n - base_hits + 1)
+
+
 ## 연타 띠 사이: 물길이 굵어진 만큼 벌어져 맞는 폭을 채운다 (굵은 물길, 12-25: 한 장이 눈에 안 보였다).
 func band_gap() -> float:
 	return hit_band_gap * pow(maxf(width / maxf(body_from - 5.0, 1.0), 1.0), 2.0) if body_from > 5.0 else hit_band_gap
@@ -184,7 +194,7 @@ class PadoRun extends SkillRun:
 		if last and struck:
 			SkillMultiHit.finale(ctx)
 		left -= 1
-		timer += skill.hit_interval
+		timer += skill.hit_at(skill.hit_count - left) - skill.hit_at(skill.hit_count - left - 1)
 		if ctx.fx and left >= 0 and not swing:  # 한 타 = 물결 띠 한 줄 (가운데를 기준으로 번갈아 옆으로)
 			band(skill.hit_count - left - 1, 0.0)
 		if left <= 0:
@@ -203,7 +213,8 @@ class PadoRun extends SkillRun:
 			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, skill.brush_end(a, b) + o, w * skill.brush_w_k,
 				1.0, hit_in, skill.brush_ink)
 		elif tex:
-			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
+			var back := skill.more_gap > 0.0 and n >= skill.base_hits and (n - skill.base_hits) % 2 == 0  # 덧타는 되돌아오는 쪽부터 번갈아
+			YiSwingStroke.strip(ctx, tex, (b if back else a) + side, (a if back else b) + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 
