@@ -4,7 +4,7 @@ render_mode blend_premul_alpha;
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
-// 종류 5 = 길에 밴 벼락 (벼락 밴 길): 달려간 획이 남아 beat초마다 다시 번쩍이며 가지(a = 0, 길 몫은 저마다 0 → 1)가 자란다. w = 번쩍이는 수 + 끝에 가지가 자란 몫.
+// 종류 5 = 길에 밴 벼락 (벼락 밴 길): 달려간 획이 남아 pulse초마다 다시 번쩍이며 가지(a = 0, 길 몫은 저마다 0 → 1)가 자란다. w = 번쩍이는 수 + 끝에 가지가 자란 몫.
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -18,7 +18,7 @@ uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 �
 uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
-uniform float beat = 0.35;  // 종류 5가 다시 번쩍이는 사이
+uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -39,10 +39,10 @@ varying vec2 world;
 // 길에 밴 벼락: x = 지금 밝기, y = 가지가 자란 몫.
 vec2 live_at(float t, float w) {
 	float beats = floor(w);
-	float n = clamp(floor(max(t, 0.0) / beat), 0.0, beats - 1.0);
-	float q = max(t, 0.0) - n * beat;
+	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
+	float q = max(t, 0.0) - n * pulse;
 	float on = q < 0.05 ? 1.0 : (q < 0.075 ? 0.45 : 0.24 + 0.7 * exp(-(q - 0.075) * 9.0));
-	on *= clamp((beats * beat + 0.2 - t) / 0.25, 0.0, 1.0);
+	on *= clamp((beats * pulse + 0.2 - t) / 0.25, 0.0, 1.0);
 	return vec2(on, fract(w) * (n + sm(0.0, 0.09, q)) / beats);
 }
 

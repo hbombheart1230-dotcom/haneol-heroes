@@ -89,7 +89,7 @@ func _ready() -> void:
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
-	_live = _layer(_under, &"live", BOLT, 2, hot.merged({"beat": LIVE_BEAT}))
+	_live = _layer(_under, &"live", BOLT, 2, hot.merged({"pulse": LIVE_BEAT}))
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
