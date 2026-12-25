@@ -1,4 +1,4 @@
-# 릴리스 빌드: 플레이스토어용 AAB (기본, 내보내기 설정 "Android Play (AAB)", gradle) 또는 -Apk.
+﻿# 릴리스 빌드: 플레이스토어용 AAB (기본, 내보내기 설정 "Android Play (AAB)", gradle) 또는 -Apk.
 # 업로드 서명 키는 저장소 밖 %USERPROFILE%\.haneol-keys\ 에만 둔다 (upload.jks + upload-key.txt).
 # 키 정보는 환경 변수로만 Godot에 넘긴다 (export_presets.cfg·로그에 남기지 않는다).
 # 처음 한 번: android/build 템플릿을 export_templates\<버전>\android_source.zip에서 풀어 둔다 (README 참고).

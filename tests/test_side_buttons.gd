@@ -91,12 +91,12 @@ func test_small_line_under_the_name() -> void:
 	rules.enabled = true
 	FullUnlock.rules_override = rules
 	GameSettings.full_unlocked = false
-	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("온 전장의 적이 뒤섞여 몰려온다")
-	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
-	var steps := h.free_steps
-	h.free_steps = 0
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("전체판에서 열림")
 	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("전체판에서 열림")
-	h.free_steps = steps
+	h.free_steps = 3  # 맛보기를 두면
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
+	h.free_steps = 0
+	GameSettings.full_unlocked = true
 	SideRecords.submit(e, YI.id, {"t": 754.0, "k": 1140, "r": 12})
 	SideRecords.submit(h, YI.id, {"n": 9, "t": 512.0, "difficulty": DifficultyList.get_default().level_of(GameSettings.difficulty_id)})
 	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("최고 12:34 · 처치 1140")
@@ -160,11 +160,11 @@ func test_locked_mode_opens_the_purchase_panel_at_once() -> void:
 	GameSettings.full_unlocked = false
 	var h := SideMode.data(SideMode.HUNT)
 	h.ready = true
-	var steps := h.free_steps
-	h.free_steps = 0
 	var sel := _select()
+	_tap(sel, StageSelectSide.rect_of(VIEW, 0).get_center())
+	assert_str(sel.purchase_panel.reason).is_equal("끝없는 싸움은 전체판에서 열립니다")
+	sel.purchase_panel.close()
 	_tap(sel, StageSelectSide.rect_of(VIEW, 1).get_center())
-	h.free_steps = steps
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(sel.purchase_panel.reason).is_equal("적장 사냥은 전체판에서 열립니다")
 	assert_bool(sel.visible).is_true()

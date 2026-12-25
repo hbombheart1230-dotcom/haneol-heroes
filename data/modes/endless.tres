@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SideModeData" format=3]
 
-; 끝없는 싸움 (사용자 12-22): 졸병·대형이 끝없이, 회복 없음, 대장 없음. 네 영웅이 지도 하나, 무료. 기록 = 버틴 시간 → 처치 수.
+; 끝없는 싸움 (사용자 12-22): 졸병·대형이 끝없이, 회복 없음, 대장 없음. 네 영웅이 지도 하나. 전체판 (사용자 12-25 "무한 웨이브는 전부 유료지 유료 컨텐츠 적들이 들어있자나"). 기록 = 버틴 시간 → 처치 수.
 [ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
 
 [resource]
@@ -9,7 +9,8 @@ id = &"endless"
 title = "끝없는 싸움"
 blurb = "온 전장의 적이 뒤섞여 몰려온다"
 stage_id = &"survival_field"
-free = true
+free = false
+free_steps = 0
 order_keys = PackedStringArray("t", "k")
 order_sign = PackedInt32Array(1, 1)
 keep_keys = PackedStringArray("r")

@@ -44,7 +44,7 @@ func _initialize() -> void:
 			SideRecords.submit(SideMode.data(SideMode.HUNT), yi.id, {"n": 9, "t": 512.0, "difficulty": DifficultyList.get_default().level_of(GameSettings.difficulty_id)})
 			sel.queue_redraw()
 			await _shot(dir.path_join("pick_%s_2_record.png" % tag))
-			if name == "phone":  # 전체판 없이: 적장 사냥은 맛보기 줄
+			if name == "phone":  # 전체판 없이: 둘 다 전체판 줄
 				GameSettings.run_records = {}
 				var rules := FullUnlockRules.new()
 				rules.enabled = true

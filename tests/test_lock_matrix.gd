@@ -198,7 +198,8 @@ func test_every_expedition_cell() -> void:
 	assert_array(bad).override_failure_message("\n".join(bad)).is_empty()
 
 
-## 끝없는 싸움 = 늘 열림. 적장 사냥 = 늘 시작되고, 안 샀으면 넷째 싸움부터 잠김.
+## 끝없는 싸움·적장 사냥 = 둘 다 전부 전체판 (사용자 12-25): 안 샀으면 구매 창 (남은 조건 없음), 샀으면 이긴 것이 없어도 바로 시작.
+## 환불되면 잠기고 기록은 남는다.
 func test_every_side_mode_cell() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
 	for h in LockRig.heroes():
@@ -208,12 +209,22 @@ func test_every_side_mode_cell() -> void:
 				_own(h, own)
 				var sel := _select(h)
 				_picked = []
-				assert_bool(StageSelectSide.pick(sel, SideMode.ENDLESS)).is_true()
-				assert_array(_picked).is_equal([&"survival_field"])
+				GameSettings.run_records = {}
+				SideRecords.submit(SideMode.data(SideMode.ENDLESS), h.id, {"t": 300.0, "k": 77, "r": 4})
+				for m: StringName in SideMode.ORDER:
+					var shut := own != 1
+					assert_str(StageSelectSide.sub_line(SideMode.data(m), h) if shut else "").is_equal("전체판에서 열림" if shut else "")
+					if shut:
+						assert_bool(StageSelectSide.pick(sel, m)).is_true()
+						assert_str(_panel(sel)).override_failure_message("%s %s" % [h.id, m]).is_equal("B")
+					assert_bool(SideMode.start(m, h)).is_equal(not shut)
+					SideMode.stop()
+				assert_array(_picked).is_empty()
+				if own == 1:
+					StageSelectSide.pick(sel, SideMode.ENDLESS)
+					assert_array(_picked).is_equal([&"survival_field"])
+				assert_float(float(SideRecords.best(SideMode.ENDLESS, h.id)["t"])).is_equal(300.0)
 				sel.free()
-				assert_bool(SideMode.start(SideMode.HUNT, h)).is_true()
-				for step in 6:
-					assert_bool(SideMode.step_locked(SideMode.HUNT, step)).is_equal(own != 1 and step >= 3)
 				SideMode.stop()
 
 
@@ -308,6 +319,11 @@ func test_english_answers_have_no_korean() -> void:
 				sel.press(-2)
 				_said.append(sel.notice)
 				_panel(sel)
+				if own != 1:
+					for m: StringName in SideMode.ORDER:
+						StageSelectSide.pick(sel, m)
+						_panel(sel)
+						_said.append(StageSelectSide.sub_line(SideMode.data(m), h))
 				sel.free()
 	var bad := {}
 	for s in _said:

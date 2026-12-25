@@ -19,7 +19,7 @@ const PRICE_PX := 30  # 살 사람이 먼저 찾는 값 줄은 목록 글(24·28
 const PRICE_ROW := 40.0
 const ROW := 40.0
 ## 사면 열리는 것 (스토어 글 docs/store_listing.md의 전체판과 같은 다섯).
-const LINES := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥", "적장 사냥 전부", "네 영웅을 바로 고르기"]
+const LINES := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥", "끝없는 싸움 · 적장 사냥", "네 영웅을 바로 고르기"]
 const TEST_NOTE := "시험용: 돈이 나가지 않습니다"
 
 var service: PurchaseService

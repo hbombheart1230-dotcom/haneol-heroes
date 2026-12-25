@@ -82,8 +82,10 @@ func next() -> void:
 ## 전장 목록이 떠 있는 사이 샀거나 되찾았거나 환불됐다: 원정에서 돌아볼 영웅을 바로 다시 센다 (사면 네 영웅이 바로 열린다).
 func _on_purchase_changed() -> void:
 	var sel: StageSelect = main.stage_select if is_instance_valid(main) else null
-	if sel and sel.is_open() and not sel.expedition:
-		sel.set_others(HeroUnlock.open_heroes(main.playable_heroes()))
+	if sel and sel.is_open():
+		var list := HeroUnlock.open_heroes(main.playable_heroes())
+		if not sel.expedition or list.size() > 1:  # 원정 보기에서는 돌아볼 영웅이 하나는 남게
+			sel.set_others(list)
 
 
 ## 판을 연다. 전장 자료를 끝내 못 읽으면 (StageShelf.full이 null) 빈 전장 대신 전장 목록으로 돌아가 까닭을 알린다.

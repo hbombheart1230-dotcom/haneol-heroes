@@ -37,6 +37,17 @@ func test_release_shape_has_no_test_doors() -> void:
 	assert_array(_who_sets("res://scripts", "force = true")).is_empty()
 
 
+## 시험판(파일 규칙 enabled = false)은 안 사도 끝없는 싸움·적장 사냥까지 모두 열려 있다.
+func test_trial_build_locks_nothing() -> void:
+	var r := FullUnlock.rules().duplicate() as FullUnlockRules
+	r.enabled = false
+	FullUnlock.rules_override = r
+	for m: StringName in SideMode.ORDER:
+		assert_bool(SideMode.locked(m)).is_false()
+	assert_bool(FullUnlock.enforcing()).is_false()
+	assert_bool(FullUnlock.expedition_locked()).is_false()
+
+
 func _who_sets(dir: String, text: String) -> Array:
 	var out := []
 	for d in DirAccess.get_directories_at(dir):
