@@ -76,10 +76,12 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	s["broken"] = broken
 	if broken or quiet(boss):
 		return
-	if (bool(s["big"]) or now < float(s["open"])) and not idle and now >= float(s["cover_at"]):
-		_ready(sp, d, 0.1)  # 빈틈이 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
+	var hell := DifficultyGate.hell(boss.difficulty_mode)
+	var gap := (bool(s["big"]) or now < float(s["open"])) and now >= float(s["cover_at"])
+	if not idle and (gap or (hell and now >= float(s["over_at"]))):
+		_ready(sp, d, 0.1)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
-		if not DifficultyGate.hell(boss.difficulty_mode) or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
+		if not hell or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
 		_ready(sp, d, CommanderSpacing.strike_in(a))
 		if CommanderSpacing.strike_in(a) <= d.lead:
