@@ -13,6 +13,7 @@ var _t := 0.0
 var _hit_at := 0.8  # 칠 때 (만든 뒤 초)
 var _struck := false
 var _ribbon: FlowRibbonFx
+var _swept := false  # 한 번만 긋는다. 띠는 마르면 제 손으로 지워져 _ribbon이 다시 null이 된다 (12-25: 그래서 싸움 끝까지 거듭 그어졌다)
 var _popped := 0
 var _fire: FlowTongue
 var _bones: Live3DBonePoints
@@ -70,7 +71,7 @@ func _hold_blade(e: Enemy) -> void:
 ## 친다: 불 머리를 영웅 자리에 맞춘다 (멈칫 동안 그 자리에 선다).
 func strike() -> void:
 	_struck = true
-	if _ribbon == null:
+	if not _swept:
 		_sweep()
 	if is_instance_valid(_ribbon):
 		_ribbon._t = d.ribbon.draw * 0.5
@@ -78,6 +79,7 @@ func strike() -> void:
 
 
 func _sweep() -> void:
+	_swept = true
 	_ribbon = FlowRibbonFx.cone(self, d.ribbon, tip, aim, d.radius, rad_to_deg(half * 2.0), d.side)
 	if Feedback.instance:
 		Feedback.instance.play(d.swing_sfx, 0.0, 0.75)
@@ -96,7 +98,7 @@ func _process(delta: float) -> void:
 		if not _struck and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST):
 			_hit_at = _t + e.attack.windup_left()  # 늦춰 치면 (지옥 반 박자) 불길도 그만큼 늦게
 	var from := _hit_at - d.ribbon.draw * 0.5
-	if _ribbon == null and _t >= from:
+	if not _swept and _t >= from:
 		_sweep()
 	while d.pop and _popped < d.pops and _t >= from + d.ribbon.draw * (_popped + 0.5) / d.pops:
 		var out := way(aim, half, d.side, (_popped + 0.5) / d.pops)
