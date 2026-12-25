@@ -3,6 +3,7 @@ extends GroundHeaveRun
 ## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성처럼 땅이 가운데서 이어 솟고, 원 끝에서 멈추지 않는다. 처음 그어진 큰 금 가운데 넷이 그대로 자라 멀리까지 갈라진다.
 ## 원 안은 완성과 같다. 원 밖은 자란 금 위의 적만 한 번 (화면 안). 그림은 QuakeEarthFx.rift (새 겹 없음).
 
+const PACE := 0.7  ## 완성의 솟음보다 이만큼 짧은 시간에 원 끝을 지난다 (멀리 가니 빠르게)
 const TURNS := 8  ## 금이 갈 쪽을 고를 때 재 보는 수
 
 var skill: QuakeSkill
@@ -15,10 +16,10 @@ func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: V
 	skill = p_skill
 	dir = p_dir
 	quake = p_quake
-	_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.heave_time * _reach() / maxf(p_skill.reach(), 1.0), roundi(p_skill.damage * p_skill.aftershock_ratio),
+	_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.heave_time * PACE * _reach() / maxf(p_skill.reach(), 1.0), roundi(p_skill.damage * p_skill.aftershock_ratio),
 		p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 	if quake:
-		quake.heave(left, p_skill.heave_time)
+		quake.heave(left, p_skill.heave_time * PACE)
 		quake.stay(left + time)
 
 
@@ -47,7 +48,9 @@ func _on(tried: PackedVector2Array) -> Array[Enemy]:
 		for en in ctx.enemies_near_segment(center + w * skill.reach(), center + w * _reach(), skill.rift_width * 0.5):
 			if not out.has(en):
 				out.append(en)
-	return StrongestFoe.fair(out, center)
+	return out.filter(func(en: Enemy) -> bool:
+		var vp := en.get_viewport() if en.is_inside_tree() else null
+		return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp)))
 
 
 func _targets() -> Array[Enemy]:

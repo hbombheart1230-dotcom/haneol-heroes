@@ -109,7 +109,7 @@ func rift(ways: PackedVector2Array, far: float) -> void:
 		for i in range(1, n + 1):
 			var k := float(i) / n
 			var way := tip.lerp(w * far, k)  # 제 끝에서 갈 쪽으로 천천히 돌아선다
-			pts.append(way + way.normalized().orthogonal() * (rng.randf_range(-13.0, 13.0) if i < n else 0.0))
+			pts.append(way + way.normalized().orthogonal() * (rng.randf_range(-9.0, 9.0) if i < n else 0.0))
 		best["pts"] = pts
 
 
@@ -191,15 +191,19 @@ func _draw() -> void:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)
+	var run := 0.0  # 땅 가르기의 금이 자란 몫
+	for p in _paths:
+		if p.has("from"):
+			run = maxf(run, (_grown(p) - float(p["from"])) / (_segs(p) - float(p["from"])))
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
 		if k > 0.0:
 			if p.has("from"):
 				var shown := _grown(p)
-				_strip(s, p["pts"], float(p["w"]) * lerpf(1.0, 1.5, (shown - float(p["from"])) / (_segs(p) - float(p["from"]))), shown, shown)  # 자랄수록 밑동도 벌어진다
+				_strip(s, p["pts"], float(p["w"]) * lerpf(1.0, 2.1, run), shown, shown)  # 자랄수록 밑동도 벌어진다
 			else:
-				_strip(s, p["pts"], float(p["w"]), k * _segs(p), _segs(p))
+				_strip(s, p["pts"], float(p["w"]) * (1.0 - 0.6 * run), k * _segs(p), _segs(p))  # 땅 가르기면 나머지 금은 오므라든다
 	s.flush(self, data.crack_tex)
 
 
