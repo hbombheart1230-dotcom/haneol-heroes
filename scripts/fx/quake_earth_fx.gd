@@ -236,9 +236,15 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole))
-		s.pair(at - n, at + n, f / whole, data.tint, data.tint)
+		s.pair(at - n, at + n, grain(f / whole, wide), data.tint, data.tint)
 		if float(i) >= shown:
 			break
+
+
+## 길의 s 자리에 붙일 갈라짐 그림의 자리 (0 밑동 → 1 끝). 다 자란 금(wide 1)은 굵은 데가 멀리까지 가고 끝에서만 뾰족해진다:
+## 그대로 늘이면 원 밖이 실처럼 가늘어 맞는 폭과 어긋났다 (메인 12-26).
+static func grain(s: float, wide: float) -> float:
+	return lerpf(s, s * 0.45 / 0.92 if s < 0.92 else lerpf(0.45, 1.0, (s - 0.92) / 0.08), wide)
 
 
 ## 솟기 시작한 순간 가운데가 부푼 몫 (앞이 닿는 끝의 0.4배까지 가는 동안).

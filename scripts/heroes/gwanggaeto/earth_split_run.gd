@@ -3,7 +3,7 @@ extends GroundHeaveRun
 ## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성처럼 땅이 가운데서 이어 솟고, 원 끝에서 멈추지 않는다. 처음 그어진 큰 금 가운데 셋이 앞과 양옆으로 그대로 자라 멀리까지 갈라진다.
 ## 원 안은 완성과 같다. 원 밖은 자란 금 위의 적만 한 번 (화면 안). 그림은 QuakeEarthFx.rift (새 겹 없음).
 
-const PACE := 0.7  ## 완성의 솟음보다 이만큼 짧은 시간에 원 끝을 지난다 (멀리 가니 빠르게)
+const PACE := 0.5  ## 완성의 솟음보다 이만큼 짧은 시간에 원 끝을 지난다 (멀리 가니 빠르게)
 const TURNS := [0.0, 12.0, -12.0, 24.0, -24.0]  ## 앞에서 이만큼(도)까지 돌려 보고 적이 가장 많이 걸리는 쪽
 const LINGER := 0.2  ## 다 갈라진 뒤 버티는 시간 (초)
 
@@ -62,6 +62,11 @@ func _targets() -> Array[Enemy]:
 		if not out.has(en):
 			out.append(en)
 	return out
+
+
+func _amount(en: Enemy) -> int:
+	var tier := StrongestFoe.rank(en)
+	return maxi(roundi(amount * (skill.rift_boss if tier == 3 else (skill.rift_crowd if tier == 0 else 1.0))), 1)
 
 
 func _begin() -> void:

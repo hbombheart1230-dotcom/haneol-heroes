@@ -10,7 +10,7 @@ const WINDOW := 150  # 낸 뒤 물리 프레임 (떠도는 별 4초·벌 수명 
 const CARDS := {
 	"gwanggaeto": [&"manchuria_395", [
 		[&"path_bolts", SkillCaster.Slot.DASH, &"path_bolts", 5],
-		[&"earth_split", SkillCaster.Slot.TAP, &"split_lines", 4]]],
+		[&"earth_split", SkillCaster.Slot.TAP, &"rift_len", 340]]],
 	"sejong": [&"gyeongbokgung_1433", [
 		[&"orbit_stars", SkillCaster.Slot.DASH, &"orbit_stars", 3],
 		[&"glyph_burst", SkillCaster.Slot.TAP, &"burst_glyphs", 28, 300]]],

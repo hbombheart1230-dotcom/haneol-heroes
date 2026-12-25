@@ -47,10 +47,13 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 	var many := []
 	for i in 10:
 		many.append([Vector2.from_angle(TAU * i / 10.0) * (80.0 + 25.0 * (i % 3)), SOLDIER])
-	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"], [&"counter", CONQ, &"conq_spread"]]:
+	var broad := []  # 원 밖까지 흩어진 떼
+	for i in 10:
+		broad.append([Vector2.from_angle(TAU * i / 10.0) * (120.0 + 50.0 * (i % 4)), SOLDIER])
+	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"], [&"counter", CONQ, &"conq_spread"], [&"tap", QUAKE, &"earth_split"]]:
 		var got := {}
-		for name: String in {"하나": one, "하나와 졸병 둘": few, "떼 열": many}:
-			var foes: Array = {"하나": one, "하나와 졸병 둘": few, "떼 열": many}[name]
+		for name: String in {"하나": one, "하나와 졸병 둘": few, "떼 열": many, "넓은 떼 열": broad, "대장과 떼": one + many}:
+			var foes: Array = {"하나": one, "하나와 졸병 둘": few, "떼 열": many, "넓은 떼 열": broad, "대장과 떼": one + many}[name]
 			var turns := 1 if name == "떼 열" else 4  # 움직이는 대장은 네 방향의 합으로
 			got[name] = [0, 0]
 			for k in turns:
@@ -59,7 +62,7 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 				got[name][1] += await _total(row[0], row[1], row[2], placed)
 			print("[form-dmg] %s %s 완성 %d 몰아치기 %d (%.2f배)" % [row[2], name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
 		assert_int(got["하나"][0]).is_greater(0)
-		if row[2] == &"conq_spread":  # 떼에 쓰는 쪽
+		if row[2] in [&"conq_spread", &"earth_split"]:  # 떼에 쓰는 쪽
 			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.2, 1.3)
 			assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(0.7, 0.85)
 			continue
