@@ -51,3 +51,37 @@ func test_thunder_hit_has_no_core_dot() -> void:
 		assert_float(HitImpactData.style_k(d.style_core_alpha, s)).is_equal(1.0)
 	assert_float(HitImpactData.style_k(d.style_core_scale, HitImpactLayer.Style.THUNDER)).is_greater(0.0)
 	assert_float(HitImpactData.style_k(HitImpactData.new().style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(1.0)
+
+
+## 맞은 자리 불꽃 (31): 영웅마다 제 색이고 흰 덩어리가 아니다 (순신 푸른 쪽, 세종 금빛, 사임당 보라).
+func test_flame_wears_the_hero_colour() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	var c := d.flame_colors
+	assert_int(c.size()).is_equal(HitImpactLayer.Style.size())
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(c[s].s).is_greater(0.5)
+	assert_bool(c[HitImpactLayer.Style.WATER].b > c[HitImpactLayer.Style.WATER].r * 2.0).is_true()
+	assert_bool(c[HitImpactLayer.Style.GOLD].r > c[HitImpactLayer.Style.GOLD].b * 3.0).is_true()
+	assert_bool(c[HitImpactLayer.Style.PETAL].b > c[HitImpactLayer.Style.PETAL].g * 2.0).is_true()
+
+
+## 심 둘레 빛 번짐 원판도 없다 (31): 그림 테가 또렷해 맞은 적마다 유리 공으로 보였다 (사임당 발묵·화폭 촬영).
+func test_no_glow_disc_around_the_flame() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(HitImpactData.style_k(d.style_glow_scale, s)).is_equal(0.0)
+
+
+## 기술 명중은 짧고 굵은 붓 획 서넛 (31, 메인 12-25 "볏짚처럼"): 순신·세종·사임당만, 바로 사라지고, 초록 기 없는 금 → 주황 끝.
+func test_skill_hit_is_a_few_thick_strokes() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	assert_int(d.burst_strokes).is_between(3, 4)
+	assert_float(d.burst_len / d.burst_thick).is_less(3.0)
+	assert_float(d.burst_time).is_less_equal(0.14)
+	assert_int(d.burst_edges.size()).is_equal(HitImpactLayer.Style.size())
+	assert_float(d.burst_edges[HitImpactLayer.Style.THUNDER].a).is_equal(0.0)  # 광개토는 번개 그대로
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(d.burst_edges[s].a).is_equal(1.0)
+		assert_float(d.burst_edges[s].v).is_less(d.flame_colors[s].v)
+	for c: Color in [d.burst_edges[HitImpactLayer.Style.GOLD], d.flame_colors[HitImpactLayer.Style.GOLD]]:
+		assert_float(c.h).is_between(0.03, 0.125)

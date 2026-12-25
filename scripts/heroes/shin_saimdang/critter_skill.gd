@@ -44,6 +44,10 @@ const GROUP := &"hero_critters"
 ## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
 @export var long_cards: int = 0
 @export var long_bites: int = 2
+## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
+@export var art_max: float = 78.0
+## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
+@export var perch_px: float = 36.0
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
@@ -207,7 +211,9 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.speed = speed
 	c.color = fx_color
 	c.art = p_art
-	c.art_size = critter_size
+	c.art_size = minf(critter_size, art_max) if worm_cards() > 0 else critter_size
+	c.perch = perch_px if worm_cards() > 0 else 0.0
+	c.arc = CritterOrbit.ARC * long_cards
 	c.bite_radius = bite_radius
 	c.touch_radius = touch_radius
 	c.trail_slow_radius = trail_slow_radius

@@ -72,3 +72,44 @@ func test_every_ring_glyph_fits_its_box() -> void:
 	for ch in chars:
 		var wide := UiStyle.TITLE_FONT.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, OrbitGlyphs.GLYPH_PX).x
 		assert_float(wide).override_failure_message("%s %.1f" % [ch, wide]).is_less(float(OrbitGlyphs.GLYPH_BOX))
+
+
+## 패의 글자 줄 (31, GlyphRows): 넓게 = 바깥 큰 글자 줄, 많이 = 가운데에서 퍼지는 물결. 글자 수는 줄고 0장은 그대로.
+func _row(chars: int) -> OrbitGlyphs:
+	var o := auto_free(OrbitGlyphs.new()) as OrbitGlyphs
+	o.glyphs = "ㄱ".repeat(chars)
+	o.radius = 170.0
+	o.glyph_scale = 0.5
+	return o
+
+
+func test_card_rows_put_big_letters_in_front() -> void:
+	var inner := _row(20)
+	var plain := _row(24)
+	GlyphRows.dress(plain, inner, 0, 0)
+	assert_float(plain.glyph_scale).is_equal(0.5)
+	assert_int(plain.glyphs.length()).is_equal(24)
+	var last := 0.5
+	for wide in [1, 2, 3, 4]:
+		var o := _row(24)
+		GlyphRows.dress(o, inner, SkillRows.pack(1, wide, 0), 0)
+		assert_float(o.glyph_scale).is_greater(last)
+		assert_int(o.glyphs.length()).is_less(24)
+		last = o.glyph_scale
+	assert_float(last).is_greater(1.0)
+	var done := SkillRows.pack(4, 4, 4)
+	var big := _row(24)
+	var wave := _row(24)
+	GlyphRows.dress(big, inner, done, 0)
+	GlyphRows.dress(wave, inner, done, 1)
+	assert_float(big.wave_r).is_equal(0.0)
+	assert_float(wave.wave_r).is_equal(inner.radius)
+
+
+func test_wave_leaves_the_middle_and_fades_at_the_hit_ring() -> void:
+	var born := GlyphRows.wave_at(0.05, 0.5, 100.0)
+	var far := GlyphRows.wave_at(0.45, 0.5, 100.0)
+	assert_float(born.x).is_less(far.x)
+	assert_float(far.x).is_less_equal(100.0)
+	assert_float(far.y).is_less(0.2)
+	assert_float(GlyphRows.wave_at(0.2, 0.5, 100.0).y).is_greater(0.9)

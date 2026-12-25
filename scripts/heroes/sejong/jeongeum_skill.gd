@@ -204,8 +204,12 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 ## 겹침 상한(GROUP)에 들지 않는다. 반환: 만든 수 (시험).
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
+	inner.set_meta(&"level", vfx_level)
+	if band_gap > 0.0 and GlyphRows.picked(vfx_level):
+		GlyphRows.thin(inner, GlyphRows.THIN)  # 큰 글자가 앞에 서게
 	var offs := band_offsets(n + 1) if band_gap > 0.0 else PackedFloat32Array()
 	if band_gap > 0.0:
+		offs = GlyphRows.seats(offs, vfx_level)
 		n = offs.size()
 	for k in n:
 		var o := OrbitGlyphs.new()
@@ -243,6 +247,8 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.row = k + 1
 		o.rows = n + 1
 		o.row_late = late
+		if band_gap > 0.0:
+			GlyphRows.dress(o, inner, vfx_level, k)
 		inner.rows = n + 1
 		inner.echoes.append(o)
 	return n

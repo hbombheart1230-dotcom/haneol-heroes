@@ -23,7 +23,11 @@ var color: Color = Color(0.85, 0.4, 0.55)
 ## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
-
+## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼.
+var perch := 0.0
+var arc := 0.0
+var _sit := Vector2.ZERO
+var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
 var roam: bool = false  ## 켜면 센 적에 몰리지 않고 남는 옆 적을 문다 (화접도에서 갈라진 나비)
@@ -40,10 +44,8 @@ var swat_max: int = 0
 ## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
 var shake_max: int = 0
 var shake_margin: float = 40.0
-## 공격과 상관없이 우두머리급이 몸을 터는 간격(초, 0 = 끔, CritterSkill.boss_shake_every). CritterSwat.tick이 읽는다.
-var shake_every: float = 0.0
-## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
-var swat_vfx: SkillVfxData
+var shake_every: float = 0.0  ## 공격과 상관없이 우두머리급이 몸을 터는 간격(초, 0 = 끔, CritterSkill.boss_shake_every). CritterSwat.tick이 읽는다
+var swat_vfx: SkillVfxData  ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐)
 ## 마지막 한 입에 톡 터지는 피해·반경 (CritterSkill.pop_ratio, 0 = 안 터짐). 터질 때 먹물 튀김은 swat_vfx를 쓴다.
 var pop_dmg: int = 0
 var pop_radius: float = 60.0
@@ -71,23 +73,18 @@ var _trail := PackedVector2Array()
 var _trail_t: float = 0.0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
-## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
-var _carry_id: int = 0
-## 잡몹·물결 정예에게 남은 소수 (대상과 상관없이 이어 감).
-var _trash_carry: float = 0.0
+var _carry_id: int = 0  ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01)
+var _trash_carry: float = 0.0  ## 잡몹·물결 정예에게 남은 소수 (대상과 상관없이 이어 감)
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
 var _wobble: float = 0.0
 
-
 func age() -> float:
 	return _age
 
-
 ## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게).
 var boss_soft: bool = false
-
 
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 func soft_bite(t: Enemy) -> bool:
@@ -160,7 +157,7 @@ func _draw_paint(node: Node2D) -> void:
 	var flap := sin(_age * 22.0)
 	var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
 	var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
-	node.draw_set_transform(Vector2.ZERO, 0.0, sq)
+	node.draw_set_transform(_sit, 0.0, sq)
 	node.draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a))
 	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -230,9 +227,8 @@ func swatted() -> void:
 
 func _exit_tree() -> void:
 	_release_claim()
-	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
-		if not is_instance_valid(k):
-			_claims.erase(k)
+	for k in _claims.keys().filter(func(x: Variant) -> bool: return not is_instance_valid(x)):  # 풀린 적 열쇠 (적이 먼저 지워짐)
+		_claims.erase(k)
 
 
 func _physics_process(delta: float) -> void:
@@ -270,6 +266,9 @@ func _physics_process(delta: float) -> void:
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = bite_gap(t)
+	if perch > 0.0:
+		_seat = CritterOrbit.seat(self) if to.length() <= touch_radius + 40.0 else Vector3.ZERO
+		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if to.length() <= touch_radius + 40.0 else 0.0), minf(delta * 8.0, 1.0))
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
@@ -344,12 +343,13 @@ func _draw() -> void:
 	var flap := sin(_age * 22.0)
 	var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 	var blot := Feedback.feel_data().splat_art
-	if _trail.size() >= 2:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다)
+	if _trail.size() >= 2 and _seat.x <= 0.0:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다). 둘레를 돌 때는 없음 (적 한가운데서 나비까지 줄이 그어진다)
 		var pts := PackedVector2Array()
 		for q in _trail:
 			pts.append(to_local(q))
-		pts.append(Vector2.ZERO)
+		pts.append(_sit)
 		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
+	CritterOrbit.ribbon(self, _seat, arc, a)
 	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)
@@ -361,7 +361,7 @@ func _draw() -> void:
 		if reveal_time > 0.0 and _age < reveal_time:  # 위에서 아래로 그려지는 중: 그려진 만큼만 + 붓 끝 먹 획
 			var k := clampf(_age / reveal_time, 0.0, 1.0)
 			var src := Rect2(0.0, 0.0, art.get_width(), art.get_height() * k)
-			draw_set_transform(Vector2.ZERO, 0.0, sq)
+			draw_set_transform(_sit, 0.0, sq)
 			if is_instance_valid(_paint):  # 칠함 노드가 그림을 (먹 윤곽 → 색): 여기는 붓 끝 획만
 				k = StrokeReveal.progress(_age, reveal_time)
 			else:
@@ -371,7 +371,7 @@ func _draw() -> void:
 				draw_texture_rect(stroke, Rect2(-art_size * 0.6, -h * 0.5 + h * k - 6.0, art_size * 1.2, 12.0), false, Color(0.1, 0.08, 0.12, 0.7))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
-			draw_set_transform(Vector2.ZERO, 0.0, sq * lerpf(0.4, 1.0, pa))
+			draw_set_transform(_sit, 0.0, sq * lerpf(0.4, 1.0, pa))
 			draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a * pa))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif kind == Kind.BUTTERFLY:  # 꽃잎 날개 두 쌍이 팔랑인다 (윗날개 → 아랫날개 순으로 그려진다)
