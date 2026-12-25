@@ -338,8 +338,8 @@ func _finish(a: EnemyAttack) -> void:
 	if failed:
 		a.hold(data.fail_recover)
 		return
-	left = PilsalMix.tired(boss, data.down_time)
-	BossReel.reel(boss, left)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
+	PilsalMix.tired(boss, data.down_time)
+	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
 
 
 ## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.

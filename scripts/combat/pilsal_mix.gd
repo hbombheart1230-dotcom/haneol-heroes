@@ -11,7 +11,7 @@ const PLAINS := &"pilsal_mix_plains"  # 기록: ㉯를 낸 수
 
 static func data_of(e: Enemy) -> PilsalMixData:
 	var f := BossFrame.of(e)
-	return f.pilsal_mix if f and f.pilsal_mix and f.pilsal_mix.plain else null
+	return f.pilsal_mix if f and f.pilsal_mix and f.pilsal_mix.plain and e.difficulty_mode >= f.pilsal_mix.from_mode else null
 
 
 static func on(e: Enemy) -> bool:
@@ -99,15 +99,11 @@ static func on_struck(e: Enemy) -> void:
 		e.set_meta(SHELLS, [EnemyAttack.now_sec(), data_of(e).shells])
 
 
-## 필살이 끝나 비는 초 (BossBigBeat._finish). ㉯는 난이도마다 다르고, 지친 동안 뱃전이 낮아 제대로 맞는다.
-static func tired(e: Enemy, seconds: float) -> float:
-	if not on(e):
-		return seconds
-	var secs := BossFarWindData.at(data_of(e).tired_time, e.difficulty_mode)
-	var g := FixedGiant.of(e)
+## ㉯가 끝나 지쳤다 (BossBigBeat._finish): 지친 동안 뱃전이 낮아 제대로 맞는다.
+static func tired(e: Enemy, seconds: float) -> void:
+	var g := FixedGiant.of(e) if on(e) else null
 	if g:
-		g.open(secs)
-	return secs
+		g.open(seconds)
 
 
 ## 시작도 못 하고 접힌 ㉯ (BossBigBeat._abort): 다시 걸리면 또 ㉯가 되게 셈을 되돌린다 (㉮는 BossPilsalAnswer.give_back).

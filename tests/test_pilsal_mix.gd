@@ -29,7 +29,7 @@ func _mix() -> PilsalMixData:
 
 
 ## 필살 하나를 건다 (nth번째로). 답 창이든 피하는 창이든 열린 데까지.
-func _beat(nth: int, mode := 0) -> Enemy:
+func _beat(nth: int, mode := 1) -> Enemy:
 	var b := _open(load(KURU), false, false)
 	b.difficulty_mode = mode
 	b.set_meta(BossBigBeat.COUNT, nth - 1)
@@ -93,6 +93,14 @@ func test_the_tide_runs_to_the_opening() -> void:
 	assert_int(shells.size()).is_equal(3)
 	assert_bool(opened).is_true()
 	assert_bool(BossBreak.broken(b)).is_false()
+	_drop()
+
+
+## 보통은 섞지 않는다: 둘째도 자료의 필살 그대로.
+func test_normal_keeps_the_chain() -> void:
+	var b := _beat(2, 0)
+	assert_bool(PilsalMix.on(b)).is_false()
+	assert_object(BossBigBeat.of(b).data).is_same(b.data.boss_feel.big_beat)
 	_drop()
 
 
