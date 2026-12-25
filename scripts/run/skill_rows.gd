@@ -108,21 +108,34 @@ static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
 	return same[0] if not same.is_empty() else (room[0] if not room.is_empty() else null)
 
 
-## 이 패의 뽑기 배율: 그 기술에 찬 점(두 줄 합)이 row_pull_from 이상이면 row_pull, 아니면 1.
+## 이 패의 뽑기 배율: 덤을 받는 기술의 두 패면 row_pull, 아니면 1.
 static func pull_of(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> float:
 	var g := SkillGrowthData.get_default()
 	var k := g.row_pull()
 	if u.row == &"" or u.mods.is_empty() or is_equal_approx(k, 1.0):
 		return 1.0
-	var filled := {}  # 기술 칸 → 찬 점
+	return k if u.mods[0].target in pulled(pool, stacks) else 1.0
+
+
+## 덤을 받는 기술 칸들: 찬 점(두 줄 합)이 row_pull_from 이상이고 아직 안 끝난 것. row_pull_top이면 그 가운데 가장 많이 모은 하나,
+## 같으면 먼저 모으기 시작한 쪽 (stacks는 고른 차례대로 쌓인다). 완성되면 빠지므로 바로 다음 기술로 넘어간다.
+static func pulled(pool: UpgradePool, stacks: Dictionary) -> Array[StringName]:
+	var g := SkillGrowthData.get_default()
+	var slot_of := {}
 	for c in pool.upgrades:
 		if c and c.row != &"" and not c.mods.is_empty():
-			filled[c.mods[0].target] = int(filled.get(c.mods[0].target, 0)) + int(stacks.get(c.id, 0))
-	var n := int(filled.get(u.mods[0].target, 0))
-	if n < g.row_pull_from:
-		return 1.0
-	if g.row_pull_top:
-		for slot in filled:
-			if int(filled[slot]) > n and int(filled[slot]) < full() * 2:
-				return 1.0
-	return k
+			slot_of[c.id] = c.mods[0].target
+	var filled := {}  # 기술 칸 → 찬 점, 모으기 시작한 차례
+	for id in stacks:
+		if slot_of.has(id) and int(stacks[id]) > 0:
+			filled[slot_of[id]] = int(filled.get(slot_of[id], 0)) + int(stacks[id])
+	var out: Array[StringName] = []
+	for slot: StringName in filled:
+		var n := int(filled[slot])
+		if n < g.row_pull_from or n >= full() * 2:
+			continue
+		if not g.row_pull_top:
+			out.append(slot)
+		elif out.is_empty() or n > int(filled[out[0]]):
+			out = [slot]
+	return out
