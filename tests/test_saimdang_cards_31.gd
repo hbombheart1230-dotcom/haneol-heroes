@@ -30,9 +30,9 @@ func test_worm_cards_never_make_the_worm_bigger_than_a_body() -> void:
 	s.critter_size *= 1.5
 	var fed: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
 	assert_float(bare.perch).is_equal(0.0)
-	assert_float(bare.arc).is_equal(0.0)
+	assert_bool(bare.vary).is_false()
 	assert_float(fed.art_size).is_less_equal(s.art_max)
-	assert_float(fed.arc).is_greater(0.0)
+	assert_bool(fed.vary).is_true()
 	assert_float(fed.touch_radius).is_equal(bare.touch_radius)
 
 
@@ -124,7 +124,7 @@ func _worms() -> Array:
 	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(w: Node) -> bool: return not w.is_queued_for_deletion())
 
 
-## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 둘씩. 늘어난 입은 그 나비들이 물고, 입의 합은 그대로다.
+## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 하나씩. 늘어난 입은 그 나비들이 물고, 입의 합은 그대로다.
 func test_many_cards_bring_small_butterflies_that_bite_the_extra_bites() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
@@ -227,14 +227,14 @@ func test_shaken_right_after_its_foe_is_freed() -> void:
 		w.free()
 
 
-## 부를 때마다 작은 나비가 끝없이 쌓이지 않는다: 두 번 부른 몫까지.
+## 부를 때마다 작은 나비가 쌓이지 않는다: 한 번 부른 몫까지.
 func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
 	s.long_cards = 3
 	for i in 5:
 		s.cast(c, 0.0)
-	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES * 2)
+	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES)
 	for w: Node in _worms():
 		w.free()
 

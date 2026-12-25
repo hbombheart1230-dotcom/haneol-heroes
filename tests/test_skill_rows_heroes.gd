@@ -93,6 +93,8 @@ func test_place_moves_old_cards_into_open_rows() -> void:
 	for b in _builds():
 		var stacks := {}
 		for m in b.hero.major_pool.upgrades:
+			if m.pair.size() == 2:
+				continue  # 짝패(32)는 옛 표에 없다
 			var put := SkillRows.place(b, m, stacks)
 			assert_object(put).is_not_null()
 			assert_bool(put.row != &"" and put.mods[0].target == m.form_of).override_failure_message("%s → %s" % [m.id, put.id]).is_true()
