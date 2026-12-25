@@ -135,13 +135,13 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 ## 길에 밴 벼락 (벼락 밴 길): 달려간 벼락의 그 줄기 + 양옆으로 길게 자랄 가지. 가지의 길 몫은 저마다 뿌리 0 → 끝 1 (셰이더가 자란 만큼만 보인다).
 static func _live(b: Ribbons, trunk: PackedVector2Array) -> void:
 	b.ribbon(trunk, 0.7, 0.9, 0.0, 1.0, 1.0)
-	for i in 8:
-		var at := clampi(int(trunk.size() * (i + VfxRng.range_f(0.2, 0.8)) / 9.0), 1, trunk.size() - 2)
+	for i in 6:
+		var at := clampi(int(trunk.size() * (i + VfxRng.range_f(0.3, 0.8)) / 6.6), 1, trunk.size() - 2)
 		var way := 1.0 if i % 2 == 0 else -1.0
-		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(52.0, 76.0)))
-		var length := VfxRng.range_f(0.52, 0.66)
-		var limb := jag(trunk[at], trunk[at] + dir * length, 0.13, 4)
-		b.ribbon(limb, 0.85, 0.55, 0.0, 1.0, 0.0)
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(58.0, 82.0)))
+		var length := VfxRng.range_f(0.92, 1.08)
+		var limb := jag(trunk[at], trunk[at] + dir * length, 0.11, 5)
+		b.ribbon(limb, 1.0, 0.65, 0.0, 1.0, 0.0)
 		for k: float in [0.35, 0.65]:  # 가지에서 앞뒤로 갈라지는 잔가지
 			var j := int(limb.size() * k)
 			var twig := dir.rotated(way * deg_to_rad(VfxRng.range_f(-55.0, -30.0) if k < 0.5 else VfxRng.range_f(25.0, 50.0)))
