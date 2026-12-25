@@ -43,7 +43,7 @@ func _run() -> void:
 		await process_frame
 		_keep(main, p)
 		for e in foes:
-			e.attack.hold(0.2)
+			e.attack.hold(0.05)
 	for i in foes.size():
 		foes[i].global_position = p.global_position + SPOTS[i]
 	var first := foes[0]
@@ -66,6 +66,10 @@ func _run() -> void:
 		_keep(main, p)
 		t += 1.0 / 60.0
 		step_t += 1.0 / 60.0
+		if was <= LandingRead.Step.WATCH:  # 옆 둘은 칠 채비를 하고 기다린다 (제 공격 중이면 못 노린다)
+			for e: Enemy in [foes[1], foes[2]]:
+				if e.attack.state == EnemyAttack.State.READY:
+					e.attack._cooldown = maxf(e.attack._cooldown, 0.1)
 		if reads.step != was:
 			was = reads.step
 			step_t = 0.0
