@@ -130,7 +130,7 @@ func test_reads_only() -> void:
 	assert_bool(e.attack._evaded).is_false()
 
 
-## 옛 파일 (칸 30개)의 줄도 이름으로 읽힌다: 새 칸은 맨 뒤.
+## insides 글이 줄의 칸 수를 깨지 않는다 (뒤는 ang 빈칸).
 func test_line_stays_whole() -> void:
 	var l := HitRecord.line({"row": "dash", "insides": HitRecordInside.cell(_p, [_foe(Vector2(0, -200), EnemyAttackData.Kind.CHARGE, Vector2.DOWN)])})
 	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
