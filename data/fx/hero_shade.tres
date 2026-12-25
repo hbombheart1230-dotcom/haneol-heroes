@@ -5,7 +5,3 @@
 [resource]
 script = ExtResource("1_mc")
 delay = 0.5
-color = Color(0.07, 0.17, 0.46, 0.72)
-stroke_width = 14.0
-stroke_time = 0.22
-stroke_color = Color(0.8, 0.93, 1, 0.85)

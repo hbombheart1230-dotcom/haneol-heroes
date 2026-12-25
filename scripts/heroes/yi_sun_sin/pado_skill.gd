@@ -106,7 +106,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if echo_ratio > 0.0:
 		_echo(ctx, a, b)
 	if shade_ratio > 0.0:  # 형 '되짚어 베기' (32): 남색 분신이 0.5초 뒤 같은 길을 벤다
-		HeroShade.spawn(ctx, shade_data, maxi(roundi(damage_per_hit * shade_ratio), 1), width, 0.5)
+		HeroShade.spawn(ctx, a, dir, length, width, maxi(roundi(damage_per_hit * hit_count * shade_ratio), 1), shade_data)
 	if leave_path_time > 0.0:  # 형 '되짚어 베기': 지금 친 띠를 기억 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
 		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex)
 	return run
