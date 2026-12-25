@@ -9,7 +9,7 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export_group("쏟아지는 별 (쓸어버리기)")
 ## 떨어진 자리에서 바깥으로 번지는 물결마다 유성 수, 물결의 반지름 (유성 반경의 배).
 @export var rain_waves: PackedInt32Array = PackedInt32Array([5, 6, 7])
-@export var rain_rings: PackedFloat32Array = PackedFloat32Array([0.7, 1.4, 2.1])
+@export var rain_rings: PackedFloat32Array = PackedFloat32Array([0.5, 0.95, 1.4])
 ## 처음 유성과 겹치지 않게 늦춤, 물결 사이, 물결 안의 흩어짐, 하나가 떨어지는 시간, 터짐이 남는 시간 (초).
 @export var rain_wait: float = 0.15
 @export var rain_wave_gap: float = 0.17
