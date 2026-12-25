@@ -53,13 +53,12 @@ const FOCUS := &"focus"
 @export var name_ink: float = 0.95
 @export var name_ink_y: float = 0.12
 @export var name_ink_over: float = 0.75
-## 밑에 예고가 있을 때 옅어지는 데 걸리는 시간, 글자가 남는 진하기 (먹은 TellUnderUi.DIM까지).
-@export var name_dim_time: float = 0.12
-@export var name_dim_floor: float = 0.6
-@export var name_y: float = 0.3
-@export var name_write: float = 0.3
-@export var name_hold: float = 0.6
-@export var name_out: float = 0.3
+## 획 빛깔 (어두운 화면 위라 먹 대신 가라앉은 금).
+@export var name_stroke: Color = Color(0.42, 0.31, 0.12, 0.9)
+@export var name_y: float = 0.5
+@export var name_write: float = 0.25
+@export var name_hold: float = 0.22
+@export var name_out: float = 0.12
 
 static var _cached: FormPairUiData
 

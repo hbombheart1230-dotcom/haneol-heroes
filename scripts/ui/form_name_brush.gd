@@ -1,14 +1,17 @@
 class_name FormNameBrush
 extends Control
-## 변형·짝패를 고르고 싸움으로 돌아갈 때 그 이름이 붓글씨로 한 번 짧게 써진다 (32). 다른 패 화면이 이어 뜨면 닫힐 때까지 기다린다.
-## 입력을 막지 않는다. 밑에 적 예고가 있으면 먹은 걷히고 글자도 옅어진다 (TellUnderUi). 크기·시간은 FormPairUiData.
+## 변형·짝패를 고른 직후, 판이 아직 멈춰 있고 어두운 동안 패가 있던 자리에 그 이름이 붓글씨로 한 번 써진다 (32).
+## 어둠이 걷힐 때 이름도 함께 사라지고 done: 그다음에야 싸움이 다시 움직인다 (SealChoice) — 적 예고와 겹칠 일이 없다.
+## 화면을 누르면 바로 넘어간다. 크기·시간은 FormPairUiData.
+
+signal done
 
 const OUTLINE := 12
 
 var text: String = ""
+## 뒤 판을 가리는 어둠 (패 화면의 것을 그대로 잇는다).
+var dim := 0.0
 var _t := 0.0
-## 예고 위에서 옅어진 정도 (1 = 그대로).
-var _dim := 1.0
 var _clip: Control
 var _pen: Control
 
@@ -25,12 +28,15 @@ func _ready() -> void:
 	_pen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pen.draw.connect(_draw_name)
 	_clip.add_child(_pen)
+	hide()
 
 
-func write(p_text: String) -> void:
+func write(p_text: String, p_dim: float) -> void:
 	text = p_text
+	dim = p_dim
 	_t = 0.0
-	_dim = 1.0
+	show()
+	step(0.0)
 
 
 ## 지금 쓰는 중인가.
@@ -38,26 +44,43 @@ func busy() -> bool:
 	return text != ""
 
 
+## 거둔다 (done 없이: 판이 끝나 패 화면째 닫힐 때).
+func stop() -> void:
+	text = ""
+	hide()
+
+
+## 바로 끝낸다.
+func skip() -> void:
+	if busy():
+		stop()
+		done.emit()
+
+
 func _process(delta: float) -> void:
-	if text == "" or (is_inside_tree() and get_tree().paused):
-		if _clip.visible:
-			_clip.visible = false
-			queue_redraw()
-		return
-	step(delta / maxf(Engine.time_scale, 0.001))
+	if busy():
+		step(delta / maxf(Engine.time_scale, 0.001))  # 늘 실제 시간으로 (UpgradeCards와 같음)
 
 
 func step(real_delta: float) -> void:
 	var d := FormPairUiData.get_default()
 	_t += real_delta
 	if _t >= d.name_write + d.name_hold + d.name_out:
-		text = ""
-	_clip.visible = text != ""
+		skip()
+		return
 	var r := _band()
-	_dim = move_toward(_dim, TellUnderUi.alpha_for(self, r), real_delta / maxf(d.name_dim_time, 0.01))
 	_clip.size = Vector2(r.position.x + r.size.x * written() - _px() * 0.6 * (1.0 - written()), size.y)  # 글자는 붓끝 바로 뒤까지
 	queue_redraw()
 	_pen.queue_redraw()
+
+
+## 쓰는 동안 모든 누름을 먹고, 누르면 넘어간다.
+func _input(event: InputEvent) -> void:
+	if not busy() or not (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton):
+		return
+	get_viewport().set_input_as_handled()
+	if not event is InputEventScreenDrag and event.is_pressed():
+		skip()
 
 
 ## 써진 몫 0~1, 진하기 0~1.
@@ -83,21 +106,20 @@ func _band() -> Rect2:
 
 
 func _draw() -> void:
-	if text == "" or not _clip.visible:
+	if not busy():
 		return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, dim * alpha()))
 	var r := _band()
 	var k := written()
 	var tex := InkPaint.STROKE
 	var ts := tex.get_size()
-	for grow: float in [1.0, 0.7]:  # 두 번 겹쳐 가운데를 짙게
-		var h := r.size.y * grow
-		draw_texture_rect_region(tex, Rect2(r.position.x, r.get_center().y - h * 0.5, r.size.x * k, h), Rect2(ts.x * (1.0 - k), 0, ts.x * k, ts.y), Color(UiStyle.INK, 0.7 * alpha() * _dim))
+	draw_texture_rect_region(tex, Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Rect2(ts.x * (1.0 - k), 0, ts.x * k, ts.y),
+		Color(FormPairUiData.get_default().name_stroke, alpha()))
 
 
 func _draw_name() -> void:
-	if text == "":
+	if not busy():
 		return
 	var px := _px()
-	var a := alpha() * maxf(_dim, FormPairUiData.get_default().name_dim_floor)
-	UiStyle.text(_pen, UiStyle.TITLE_FONT, Vector2(0, size.y * FormPairUiData.get_default().name_y + px * 0.36), text, px, Color(UiStyle.PAPER, a), size.x,
-		Color(0, 0, 0, 0.9 * a), OUTLINE)
+	UiStyle.text(_pen, UiStyle.TITLE_FONT, Vector2(0, size.y * FormPairUiData.get_default().name_y + px * 0.36), text, px, Color(UiStyle.PAPER, alpha()), size.x,
+		Color(0, 0, 0, 0.9 * alpha()), OUTLINE)

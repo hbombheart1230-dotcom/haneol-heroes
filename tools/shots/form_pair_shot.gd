@@ -62,7 +62,7 @@ func _hero(m: Node, id: String) -> void:
 	m.seal_choice.cards.build = b
 
 
-## 졸병 열둘이 겨누는 한가운데서 이름이 써질 때.
+## 졸병이 가득한 판에서: 어두운 채 이름이 써지고, 어둠이 걷힌 뒤에야 겨눈다.
 func _name_over_a_crowd(m: Node, out: String) -> void:
 	var p := m.player as Player
 	p.process_mode = Node.PROCESS_MODE_DISABLED
@@ -78,21 +78,25 @@ func _name_over_a_crowd(m: Node, out: String) -> void:
 		await process_frame
 	await _open(m, out, "last", [_form(&"dash", 0), _form(&"dash", 1)], true)
 	m.seal_choice.pick(1)
-	for i in list.size():
-		var a := list[i].attack
-		a.state = EnemyAttack.State.READY
-		a.begin_windup(list[i].global_position, p)
-		a.tick(0.03 * (list.size() - i), list[i].global_position, p)
-	for f in 80:
+	var aimed := false
+	for f in 50:
+		if not paused and not aimed:  # 싸움이 다시 움직인 첫 프레임
+			aimed = true
+			print("[글] 이름 뒤 다시 움직임: %d번째 프레임" % f)
+			for i in list.size():
+				var a := list[i].attack
+				a.state = EnemyAttack.State.READY
+				a.begin_windup(list[i].global_position, p)
+				a.tick(0.03 * (list.size() - i), list[i].global_position, p)
 		for e in list:
 			e.queue_redraw()
 			for c in e.get_children():
 				if c is TelegraphRim:
 					c.queue_redraw()
 		await RenderingServer.frame_post_draw
-		if f in [6, 14, 34, 66, 78]:
+		if f in [6, 14, 24, 31, 40]:
 			root.get_texture().get_image().save_png("%s/name_%02d.png" % [out, f])
-	print("[글] 겨누는 적 %d / %d, 첫 띠 멈춤 %s" % [list.filter(func(e: Enemy) -> bool: return e.attack.state == EnemyAttack.State.WINDUP).size(), list.size(), TellUnderUi.banner_holding()])
+	print("[글] 멈춤 %s, 겨누는 적 %d / %d, 첫 띠 멈춤 %s" % [paused, list.filter(func(e: Enemy) -> bool: return e.attack.state == EnemyAttack.State.WINDUP).size(), list.size(), TellUnderUi.banner_holding()])
 	for e in list:
 		e.queue_free()
 

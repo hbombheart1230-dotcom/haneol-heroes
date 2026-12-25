@@ -49,6 +49,7 @@ func test_sweep_is_always_left_and_the_picked_one_comes_back() -> void:
 	s.open([focus, sweep] as Array[UpgradeDef], Vector2.ZERO, true, {})
 	assert_object(s.cards.choices[0]).is_same(sweep)
 	s.pick(1)
+	s.name_brush.skip()
 	assert_array(got).contains_exactly([focus])
 	assert_bool(get_tree().paused).is_false()
 
@@ -111,28 +112,6 @@ func test_a_hand_with_a_pair_is_as_tall_as_usual() -> void:
 		assert_int(UpgradeCardLayout.rows(c, c.choices[1], c.card_rect(1)).size()).is_equal(3)
 
 
-## 밑에서 적이 겨누면 붓글씨의 먹이 걷히고, 끝나면 다시 짙어진다.
-func test_the_brush_name_thins_over_a_warning() -> void:
-	var b: FormNameBrush = auto_free(FormNameBrush.new())
-	add_child(b)
-	b.size = Vector2(720, 1600)
-	b.write("검기 폭풍")
-	b.step(0.2)
-	assert_float(b._dim).is_equal(1.0)
-	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
-	e.data = load("res://data/enemies/chaser.tres")
-	add_child(e)
-	e.process_mode = Node.PROCESS_MODE_DISABLED
-	e.global_position = b.get_viewport().get_canvas_transform().affine_inverse() * b._band().get_center()
-	e.attack.target_point = e.global_position
-	e.attack.state = EnemyAttack.State.WINDUP
-	b.step(0.2)
-	assert_float(b._dim).is_equal_approx(TellUnderUi.DIM, 0.01)
-	e.attack.state = EnemyAttack.State.READY
-	b.step(0.2)
-	assert_float(b._dim).is_equal(1.0)
-
-
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.
 func test_the_cut_runs_top_to_bottom() -> void:
 	var r := Rect2(10, 20, 184, 184)
@@ -143,20 +122,61 @@ func test_the_cut_runs_top_to_bottom() -> void:
 		assert_bool(r.has_point(p) or is_equal_approx(p.y, r.end.y)).is_true()
 
 
-## 이름은 변형·짝패만, 한 번 쓰고 사라진다.
-func test_the_name_is_written_once_for_special_cards_only() -> void:
+## 이름은 변형·짝패만: 다 써질 때까지 판은 멈춘 채이고, 그다음 한 번만 받는다.
+func test_the_fight_waits_for_the_name_of_special_cards_only() -> void:
 	var s := _seal()
+	var got: Array[UpgradeDef] = []
+	s.chosen.connect(func(u: UpgradeDef, _m: bool) -> void: got.append(u))
 	var plain := UpgradeDef.new()
 	plain.title = "발놀림"
 	s.open([plain] as Array[UpgradeDef], Vector2.ZERO, false, {})
 	s.pick(0)
 	assert_bool(s.name_brush.busy()).is_false()
-	s.open([_pair(&"dash", &"charge")] as Array[UpgradeDef], Vector2.ZERO, false, {})
-	s.pick(0)
+	assert_array(got).is_equal([plain])  # 평소 패는 바로
+	var pair := _pair(&"dash", &"charge")
+	s.open([plain, pair] as Array[UpgradeDef], Vector2.ZERO, false, {})
+	s.pick(1)
+	var paused := get_tree().paused
+	var open := s.is_open()
+	var early := got.size()
 	assert_str(s.name_brush.text).is_equal("물결 탄 칼바람")
+	assert_bool(s.cards.visible).is_false()
 	var d := FormPairUiData.get_default()
 	s.name_brush.step(d.name_write)
 	assert_float(s.name_brush.written()).is_equal_approx(1.0, 0.001)
 	assert_float(s.name_brush.alpha()).is_equal(1.0)
 	s.name_brush.step(d.name_hold + d.name_out)
-	assert_bool(s.name_brush.busy()).is_false()
+	var after := get_tree().paused
+	get_tree().paused = false
+	assert_bool(paused and open).is_true()
+	assert_int(early).is_equal(1)
+	assert_bool(after or s.is_open() or s.name_brush.busy()).is_false()
+	assert_array(got).is_equal([plain, pair])
+	assert_float(d.name_write + d.name_hold + d.name_out).is_less_equal(0.65)
+
+
+## 누르면 바로 넘어가고, 판이 끝나 닫히면 받지 않은 채 거둔다.
+func test_a_tap_skips_the_name_and_closing_drops_it() -> void:
+	var s := _seal()
+	var got: Array[UpgradeDef] = []
+	s.chosen.connect(func(u: UpgradeDef, _m: bool) -> void: got.append(u))
+	var pair := _pair(&"dash", &"charge")
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	s.open([pair] as Array[UpgradeDef], Vector2.ZERO, false, {})
+	s.pick(0)
+	s.name_brush._input(tap)
+	assert_array(got).is_equal([pair])
+	assert_bool(s.is_open()).is_false()
+	s.open([pair] as Array[UpgradeDef], Vector2.ZERO, false, {})
+	s.pick(0)
+	s.pick(0)  # 봇이 또 골라도 넘어갈 뿐
+	assert_int(got.size()).is_equal(2)
+	s.open([pair] as Array[UpgradeDef], Vector2.ZERO, false, {})
+	s.pick(0)
+	s.close()
+	var paused := get_tree().paused
+	get_tree().paused = false
+	s.name_brush.step(2.0)
+	assert_bool(paused or s.name_brush.busy() or s.is_open()).is_false()
+	assert_int(got.size()).is_equal(2)
