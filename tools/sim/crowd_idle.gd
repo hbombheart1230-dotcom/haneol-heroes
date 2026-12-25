@@ -1,7 +1,7 @@
 class_name CrowdIdle
 extends RefCounted
 ## 졸병이 곁에 있는데 아무도 치지 않는 시간 재기 (CrowdTally가 매 틱 부른다, 게임은 읽기만).
-##   nears = 330 안에 큰 대형 밖 근접 졸병이 셋 이상 있던 초, gap2 = 그동안 예고 없이 이어진 시간이 2초를 넘은 몫의 합, gapmax = 가장 길게 이어진 초.
+##   nears = 330 안에 큰 대형 밖 근접 졸병이 셋 이상 (맞아서 굳었거나 밀리는 졸병은 뺀다: 영웅이 이긴 시간) 있던 초, gap2 = 그동안 예고 없이 이어진 시간이 2초를 넘은 몫의 합, gapmax = 가장 길게 이어진 초.
 ##   셋 아래로 줄거나 누가 치기 시작하면 0부터. 모두 멈춰야 하는 때 (전장 띠·큰 사건·대장 큰 한 방)는 세지 않는다.
 ##   [crowd-gap] 3초를 넘은 빈 시간: 시각, 길이, 2초째에 곁 졸병의 까닭 (CrowdTally.why, 줄에서 기다리면 앞에 r_), 들어와 있던 무리 수, 대장이 있나.
 ##   [crowd-died] 사라진(죽은) 졸병 수: all 모두, line 줄에서 기다리다, line_ready 그때 420 안에서 칠 준비가 됐던, line_ready_new 그 가운데 한 번도 못 친.
@@ -42,7 +42,7 @@ func note(e: Enemy, on: bool, why: String) -> void:
 	var id := e.get_instance_id()
 	var here := e.global_position.distance_to(_p.global_position) <= NEAR
 	_began = _began or on
-	_close += int(here)
+	_close += int(here and why != "hurt")
 	_hush = _hush or (_run > 1.0 and BossHush.holds(e))
 	if here:
 		var k := ("r_" if e.brain.on_ring else "") + why
