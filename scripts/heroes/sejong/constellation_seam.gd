@@ -6,7 +6,7 @@ extends Node2D
 
 const SHADER := preload("res://shaders/star_plate.gdshader")
 const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
-const MARGIN := 8.0
+const MARGIN := 0.55  ## 네모가 맞는 반 폭보다 넓은 몫 (뜨는 별가루까지)
 const DUST := 0.85  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
 var width := 0.0  ## 맞는 폭 (적 몸까지)
@@ -17,6 +17,8 @@ var _beat := 9.0
 var _shut_t := 0.0
 var _shut_len := 0.4
 var _life := 1.0
+var _way := Vector2.RIGHT  ## 별자리가 뻗은 쪽
+var _box := Rect2()  ## 그쪽으로 돌려 잰 감싸는 네모
 
 
 ## 별자리가 다 박혔다: 길이 갈라진다. hold = 남아 싸우는 초 (close가 안 와도 그 뒤 스스로 아문다).
@@ -57,12 +59,11 @@ func _ready() -> void:
 	m.set_shader_parameter("half_px", width * 0.5)
 	m.set_shader_parameter("dust_life", DUST)
 	m.set_shader_parameter("seed", VfxRng.f())
-	var way := _far_point().normalized()
-	var span := Vector2.ZERO
+	_way = _far_point().normalized()
 	for p in _pts:
-		span = Vector2(minf(span.x, p.dot(way)), maxf(span.y, p.dot(way)))
-	m.set_shader_parameter("way", way)
-	m.set_shader_parameter("span", span)
+		_box = _box.expand(Vector2(p.dot(_way), p.dot(_way.orthogonal())))
+	m.set_shader_parameter("way", _way)
+	m.set_shader_parameter("span", Vector2(_box.position.x, _box.end.x))
 	material = m
 	_look()
 
@@ -110,18 +111,11 @@ func _look() -> void:
 	m.set_shader_parameter("dust_age", _shut_t if shutting else -1.0)
 
 
-## 마디마다 네모 하나 (맞는 폭 + 별가루가 뜨는 만큼), 한 번에 그린다.
+## 별자리를 감싸는 네모 하나 (뻗은 쪽으로 돌린 것).
 func _draw() -> void:
+	var b := _box.grow(width * 0.5 * (1.0 + MARGIN))
+	var side := _way.orthogonal()
 	var at := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	var h := width * 0.5 + MARGIN
-	for i in range(1, _pts.size()):
-		var d := (_pts[i] - _pts[i - 1]).normalized() * h
-		var n := d.orthogonal()
-		var b := at.size()
-		at.append_array([_pts[i - 1] - d - n, _pts[i] + d - n, _pts[i] + d + n, _pts[i - 1] - d + n])
-		var c := Color((i - 0.5) / 32.0, 0.0, 0.0)
-		cols.append_array([c, c, c, c])
-		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, at, cols, at)
+	for c: Vector2 in [b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)]:
+		at.append(_way * c.x + side * c.y)
+	draw_polygon(at, PackedColorArray([Color.WHITE]), at)

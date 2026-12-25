@@ -3,7 +3,7 @@ render_mode blend_premul_alpha;
 // 성좌진 남는 별자리 (ConstellationSeam, 30): 별빛이 꽂힌 길의 땅이 들쭉날쭉한 흙 조각으로 갈라지고, 그 틈으로 별빛이 붓 결로 샌다.
 // 고동마다 빛이 가운데에서 판의 가장자리까지 번져 맞는 폭을 보인다. 끝에는 틈이 가운데로 아물며 판과 함께 사라지고 별가루 몇 점만 남는다.
 // 틈은 늘 빛이고 어두운 금은 없다: 식은 금이 나뭇가지로 보였다 (사용자 12-25). 별자리 하나 = 그리기 한 번.
-// 네모: 마디마다 하나. UV = 첫 점에서의 px, COLOR.r = 마디 번호 / 32. 겹친 자리는 가장 가까운 마디만 그린다 (두 겹으로 밝아지지 않게).
+// 네모: 별자리를 감싸는 것 하나 (마디마다 두면 지그재그라 네 배 넘게 겹쳤다, 독립 검토). UV = 첫 점에서의 px.
 
 const int CAP = 24;  // ConstellationSeam.CAP과 같게
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -24,7 +24,6 @@ uniform vec4 hot : source_color = vec4(1.0, 0.96, 0.8, 1.0);
 uniform vec4 gold : source_color = vec4(1.0, 0.82, 0.4, 1.0);
 
 varying vec2 px;
-varying flat float link;
 
 float h1(float v) {
 	return fract(sin(v) * 43758.5453);
@@ -50,29 +49,22 @@ float reach(vec2 p) {
 
 void vertex() {
 	px = UV;
-	link = floor(COLOR.r * 32.0);
 }
 
 void fragment() {
-	int me = int(link + 0.5);
-	float near = 1e9;
-	int who = 0;
+	float near = 1e9;  // 별자리의 가장 가까운 마디까지 px
 	float star = 1e4;
 	for (int i = 0; i < count - 1; i++) {
-		float d = seg(px, pts[i], pts[i + 1]);
-		if (d < near - 0.02) {
-			near = d;
-			who = i;
-		}
+		near = min(near, seg(px, pts[i], pts[i + 1]));
 		star = min(star, length(px - pts[i + 1]));
 	}
-	if (who != me || near > half_px * 1.2) {
+	if (near > half_px * (dust_age < 0.0 ? 1.12 : 1.55)) {
 		discard;
 	}
 	vec2 side = vec2(-way.y, way.x);
 	vec2 q = vec2(dot(px, way), dot(px, side));
 	vec4 o = vec4(0.0);
-	{
+	if (shut < 1.0) {
 		// 흙 조각: 크기가 들쭉날쭉하고 (조각마다 무게) 둘레가 갈려 있다. 고른 다각형은 벌집·유리로 보였다 (메인·이미지 검사 12-25)
 		vec2 rough = vec2(texture(noise_tex, px / 230.0 + seed).r, texture(noise_tex, px.yx / 210.0 - seed).r) - 0.5;
 		vec2 fine = vec2(texture(noise_tex, px / 62.0 - seed).r, texture(noise_tex, px.yx / 57.0 + seed).r) - 0.5;
@@ -104,7 +96,7 @@ void fragment() {
 		float worn = texture(noise_tex, px / 150.0 + seed).r - 0.5;
 		float rim = half_px * (1.05 - 0.25 * h1(ra * 91.7) + 0.55 * worn) - near;
 		float fade = smoothstep(0.0, half_px * 0.45, rim);                 // 조각과 틈
-		float reach_k = smoothstep(-half_px * 0.1, half_px * 0.12, rim);   // 고동의 빛은 맞는 폭 끝까지
+		float reach_k = 1.0 - smoothstep(0.94, 1.06, far + 0.1 * worn);    // 고동의 빛은 부서진 데와 상관없이 맞는 폭 끝까지
 		float born = run * clamp((q.x - span.x) / max(span.y - span.x, 1.0), 0.0, 1.0);
 		float t = age - born;
 		float left = t > 0.0 ? 1.0 - smoothstep(0.35, 1.0, clamp(shut * 1.35 - (1.0 - min(far, 1.0)) * 0.35, 0.0, 1.0)) : 0.0;  // 바깥부터 스러진다
@@ -142,7 +134,7 @@ void fragment() {
 		vec2 k = floor(p / cell);
 		float n = k.x * 3.31 + k.y * 7.77 + seed * 11.0;
 		float h = h1(n);
-		vec2 at = (k + 0.2 + 0.6 * vec2(h1(n * 1.7 + 2.0), h1(n * 2.3 + 5.0))) * cell;
+		vec2 at = (k + 0.36 + 0.28 * vec2(h1(n * 1.7 + 2.0), h1(n * 2.3 + 5.0))) * cell;
 		if (h > 0.45 && reach(at) < half_px * 0.7) {
 			vec2 v = abs(p - at);
 			float dl = clamp(dust_age / (dust_life * (0.6 + 0.4 * h)), 0.0, 1.0);

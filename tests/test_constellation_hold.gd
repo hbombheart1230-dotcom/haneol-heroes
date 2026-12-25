@@ -231,3 +231,46 @@ func test_seam_shader_is_warmed_only_when_on() -> void:
 	assert_object(FxWarmup.flow_shader(look)).is_null()
 	look.seam = true
 	assert_object(FxWarmup.flow_shader(look)).is_same(ConstellationSeam.SHADER)
+
+
+## 켜도 싸움은 그대로: 같은 자리 · 같은 적에게 준 피해, 맞은 수, 고동 수, 끝나는 틱이 끈 것과 같다. 끄면 새 그림이 안 생긴다.
+func test_seam_changes_no_damage_hits_or_time() -> void:
+	var got := []
+	for on: bool in [false, true]:
+		var row := _rig(1.0, [Vector2(60, 0), Vector2(150, 30), Vector2(260, -40), Vector2(330, 60)] as Array[Vector2])
+		var sk: ConstellationSkill = row[2]
+		sk.hold_look = sk.hold_look.duplicate()
+		sk.hold_look.seam = on
+		var foes: Array = row[1]
+		var fx: FxLayer = auto_free(FxLayer.new())
+		add_child(fx)
+		var ctx := SkillContext.new()
+		ctx.fx = fx
+		ctx.hit_stop_enabled = false
+		ctx.enemy_source = func() -> Array: return foes
+		ctx.skill = sk
+		var h := ConstellationHold.new(sk, ctx, PackedVector2Array([Vector2.ZERO, Vector2(180, 20), Vector2(340, -10)]), sk.hold_for(1.0))
+		assert_bool(_seam_in(fx) != null).is_equal(on)
+		var ticks := 0
+		var hits := 0
+		while not h.done():
+			hits += h.tick(DT)
+			ticks += 1
+		got.append([foes.map(func(e: Enemy) -> int: return e.health.current), hits, h.pulses, ticks])
+	assert_int(got[0][1]).is_greater(0)
+	assert_array(got[1]).is_equal(got[0])
+
+
+## 진행이 도중에 사라져 close가 안 와도 스스로 아물어 없어진다. 점이 넘치면 앞 점들만 (오류 없이).
+func test_seam_heals_by_itself_and_caps_points() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var many := PackedVector2Array()
+	for i in 40:
+		many.append(Vector2(i * 20.0, 0.0))
+	var art := ConstellationSeam.open(fx, many, 100.0, 0.5)
+	assert_int(art._pts.size()).is_equal(ConstellationSeam.CAP)
+	for i in 120:
+		art._process(DT)
+	assert_bool(art.shutting).is_true()
+	assert_bool(art.is_queued_for_deletion()).is_true()
