@@ -90,6 +90,9 @@ func apply_kit(k: SkillKit) -> void:
 	if kit:
 		input.hold_threshold = kit.hold_threshold
 		input.full_charge_time = kit.full_charge_time
+		var sc := kit.charge.charge_scaling if kit.charge else null
+		input.first_stage_time = sc.first_stage_time if sc else 0.0
+		input.first_stage_ratio = 1.0 / maxi(sc.stages, 1) if sc and sc.stages > 1 else 0.0  # 마디 하나뿐이면 당기지 않는다
 
 
 ## 회피 성공 (Player.evaded). 반격 시간을 연다.
