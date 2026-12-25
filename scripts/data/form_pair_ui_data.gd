@@ -51,11 +51,11 @@ const FOCUS := &"focus"
 @export_group("고른 뒤 붓글씨")
 @export var name_px: int = 104
 ## 글자 아래쪽을 지나는 먹 획: 굵기, 가운데 자리, 글자 밖으로 나가는 폭 (글자 크기의 몫).
-@export var name_ink: float = 0.95
-@export var name_ink_y: float = 0.12
-@export var name_ink_over: float = 0.75
-## 획 빛깔 (어두운 화면 위라 먹 대신 가라앉은 금).
-@export var name_stroke: Color = Color(0.24, 0.165, 0.06, 0.95)
+@export var name_ink: float = 1.9
+@export var name_ink_y: float = 0.14
+@export var name_ink_over: float = 1.0
+## 획 = 등급 색 (변형 구릿빛 · 짝패 노랑) × 이 배율: 그림이 회색이라 그만큼 밝힌다.
+@export var name_stroke_lift: float = 1.35
 @export var name_y: float = 0.5
 @export var name_write: float = 0.25
 @export var name_hold: float = 0.22

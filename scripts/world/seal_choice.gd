@@ -120,7 +120,7 @@ func pick(i: int) -> void:
 		reward_fx.sound(&"gugak_jing")
 	_naming = u
 	cards.close()
-	name_brush.write(FormPairArt.name_of(u), cards.dim)
+	name_brush.write(FormPairArt.name_of(u), cards.dim, CardTier.tint(u, UiStyle.GOLD))
 
 
 func _take(u: UpgradeDef) -> void:

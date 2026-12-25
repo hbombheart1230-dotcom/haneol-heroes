@@ -162,6 +162,7 @@ func test_the_fight_waits_for_the_name_of_special_cards_only() -> void:
 	var open := s.is_open()
 	var early := got.size()
 	assert_str(s.name_brush.text).is_equal("물결 탄 칼바람")
+	assert_that(s.name_brush.tint).is_equal(CardTierData.get_default().color_of(CardTier.Tier.PAIR))
 	assert_bool(s.cards.visible).is_false()
 	var d := FormPairUiData.get_default()
 	s.name_brush.step(d.name_write)

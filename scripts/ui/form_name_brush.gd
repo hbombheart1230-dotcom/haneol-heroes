@@ -7,10 +7,13 @@ extends Control
 signal done
 
 const OUTLINE := 12
+## 결이 보이는 회색 붓 획 (왼쪽 마른 갈라짐, 오른쪽 가는 끝): 등급 색을 곱한다.
+const STROKE := preload("res://assets/vfx/enemy/element/iron_stroke.png")
 
 var text: String = ""
 ## 뒤 판을 가리는 어둠 (패 화면의 것을 그대로 잇는다).
 var dim := 0.0
+var tint := Color.WHITE
 var _t := 0.0
 var _size_px := 1
 var _fit_w := -1.0
@@ -33,9 +36,10 @@ func _ready() -> void:
 	hide()
 
 
-func write(p_text: String, p_dim: float) -> void:
+func write(p_text: String, p_dim: float, p_tint: Color) -> void:
 	text = p_text
 	dim = p_dim
+	tint = p_tint
 	_t = 0.0
 	_fit_w = -1.0
 	show()
@@ -123,11 +127,8 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, dim * alpha()))
 	var r := _band()
-	var k := written()
-	var tex := InkPaint.STROKE
-	var ts := tex.get_size()
-	draw_texture_rect_region(tex, Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Rect2(ts.x * (1.0 - k), 0, ts.x * k, ts.y),
-		Color(FormPairUiData.get_default().name_stroke, alpha()))
+	r.size.x *= written()  # 획이 통째로 자라난다: 쓰는 중에도 양 끝이 잘리지 않는다
+	draw_texture_rect(STROKE, r, false, Color(tint * FormPairUiData.get_default().name_stroke_lift, alpha()))
 
 
 func _draw_name() -> void:

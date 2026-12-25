@@ -42,6 +42,13 @@ func _run() -> void:
 		m.seal_choice.close()
 	await _open(m, out, "plain", normal.filter(func(u: UpgradeDef) -> bool: return u.id in [&"haeryong_wide", &"swift", &"haeil_more"]), false)
 	m.seal_choice.close()
+	var gale := _pair(PAIRS[0])
+	await _open(m, out, "pair_last", [gale, normal[0], normal[1]], false)
+	m.seal_choice.pick(m.seal_choice.cards.choices.find(gale))
+	for f in 60:
+		await RenderingServer.frame_post_draw
+		if f in [6, 24]:
+			root.get_texture().get_image().save_png("%s/pname_%02d.png" % [out, f])
 	await _name_over_a_crowd(m, out)
 	for id: String in OTHERS:
 		_hero(m, id)
