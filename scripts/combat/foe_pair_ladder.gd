@@ -84,6 +84,24 @@ static func turn(p: FoePairs, beat: int) -> void:
 	p.left = p.move.look_time
 
 
+## 어려움부터: 둘째 겨눔 전에 방패가 휘청이면 한 번은 넘긴다 (메인 12-26: 광역 기술에 휩쓸려 거의 늘 첫 겨눔에서 끝났다).
+## 그 살은 안 날아가고, 방패는 휘청인 동안 그대로 더 맞고, 풀린 뒤 again_wait초 뒤에 다시 겨눈다. 둘째 겨눔부터는 깨진다. 넘기는 중이면 true.
+static func stumbled(p: FoePairs) -> bool:
+	if p.move == null or p.move.kind != FoePairMoveData.Kind.SHIELD or not reaims(p) or FoePairs._shaken(p.waiter):
+		return false
+	var first := p.step == FoePairs.Step.AMBUSH and p.beat == 1
+	if p.stumble == 2 or not (first or p.step == FoePairs.Step.TURN and p.beat == 2):
+		return false
+	p.stumble = 1
+	if first:
+		if p.waiter.attack.state == EnemyAttack.State.WINDUP:
+			p.waiter.attack.cancel()
+		p.restore_second()
+		turn(p, 2)
+	p.left = p.move.again_wait
+	return true
+
+
 static func tick(p: FoePairs, hero: Node2D) -> void:
 	FoePairMoves._hold(p)
 	if p.step == FoePairs.Step.THIRD:
@@ -101,6 +119,9 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 	var ready: bool = p.left <= 0.0 and not (body and body.is_dashing()) and FoePairMoves.quiet(p)
 	if p.beat == 2:
 		follow(p, hero)
+		if p.stumble == 1 and not FoePairs._shaken(p.herder):
+			p.stumble = 2
+			FoePairLook.again(p, p.move.again_wait)  # 다시 온다: 외침 몸짓과 한패 표식 (글은 없음)
 		if ready and FoePairMoves._seen(p, p.waiter) and FoePairs._ready_for(p.waiter):
 			if p.move.kind == FoePairMoveData.Kind.SHIELD:
 				p.shove_px = 0.0

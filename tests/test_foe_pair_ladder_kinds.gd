@@ -233,27 +233,6 @@ func test_hitting_the_shove_cuts_it() -> void:
 	assert_float(pairs.daze_left).override_failure_message("휘청이는 중에 짝이 쓰러져도 짧아지지 않는다").is_greater(pairs.data.daze_long - 0.3)
 
 
-## 어려움·지옥의 다시 겨눔 앞뒤에서도 방패를 휘청이게 하거나 밀치면 끊긴다 (맞는 답이 손해가 되지 않게).
-func test_stun_or_push_breaks_the_second_aim_too() -> void:
-	for how in 3:
-		_set_up(SHIELD, DUOS[SHIELD][0], 2)
-		_until(FoePairs.Step.AMBUSH)
-		_until(FoePairs.Step.TURN)
-		if how > 0:
-			_until(FoePairs.Step.AMBUSH)
-			_step()
-		if how < 2:
-			pairs.herder._stun_left = 0.5
-		else:
-			pairs.herder.knockback = Vector2(600.0, 0)  # 실제로 밀려나는 속도
-			for i in 12:
-				if pairs.step != FoePairs.Step.REST:
-					_step()
-		_step()
-		assert_int(pairs.step).override_failure_message("경우 %d" % how).is_equal(FoePairs.Step.REST)
-		assert_int(pairs.broken).override_failure_message("경우 %d: 미룬 것이 아니라 깨진 것" % how).is_equal(1)
-
-
 ## 방패를 돌아가면: 보통은 끊긴다. 어려움부터는 겨눔이 끊긴 뒤 간 쪽으로 한 번 더 — 밀치면 어느 난이도든 끊긴다.
 func test_going_around_on_hard_draws_a_second_aim() -> void:
 	for mode in 3:

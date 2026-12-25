@@ -5,7 +5,7 @@ extends RefCounted
 ## [pair-why] 전장/영웅 seed 씨앗 {물결: 칸} — 물결마다 왜 안 외쳤나 (메인 12-25): why 까닭 (아래 why()) · calls 외친 수 · seen 나온 적장 수 · most 함께 산 적장 수
 ##   lives 외치지 못하고 끝난 짝이 산 초들 · firsts 짝이 선 뒤 첫 외침까지 초들 · gate 쉼이 끝났는데 못 외친 초 (문마다) · open 물결이 끝나기 전에 판이 끝남
 ## [pair-end] 전장/영웅 seed 씨앗 난이도 [외침 하나하나가 어떻게 끝났나] (메인 12-26):
-##   k 종류 번호 (kinds와 같음) · beat 시작한 박자 수 · at 끝난 칸 · hits 그 협공에 맞은 수 · end 까닭 (end_of) · slot 끝나기 1초 안에 낸 기술 (0 없음) · near 끝날 때 영웅에게 가장 가까운 적이 그 적장인가
+##   k 종류 번호 (kinds와 같음) · beat 시작한 박자 수 · at 끝난 칸 · hits 그 협공에 맞은 수 · dmg 그 피해 · stum 첫 겨눔의 휘청임을 넘겼나 · end 까닭 (end_of) · slot 끝나기 1초 안에 낸 기술 (0 없음) · near 끝날 때 영웅에게 가장 가까운 적이 그 적장인가
 ##   near가 false인 stun·cut = 노리지 않고 광역 기술에 휩쓸려 깨진 것 (자동 봇에는 '노림'이 없어 가장 가까운 적으로 가른다)
 
 static var _now: PairTally
@@ -113,11 +113,12 @@ func _follow(p: FoePairs) -> void:
 	_watch_hero(MetaRef.valid(p.sp.target) as Node2D)
 	if p.step != FoePairs.Step.REST:
 		if _run.is_empty() or p.step == FoePairs.Step.CALL and int(_run.at) != FoePairs.Step.CALL:
-			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "done": p.done, "delayed": p.delayed, "duo": [p.herder, p.waiter], "near": -1}
+			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "dmg": 0, "stum": false, "done": p.done, "delayed": p.delayed, "duo": [p.herder, p.waiter], "near": -1}
 			ends.append(_run)
 		if p.step != _run.at and p.step in [FoePairs.Step.HERD, FoePairs.Step.AMBUSH, FoePairs.Step.THIRD]:
 			_run.beat += 1
 		_run.at = p.step
+		_run.stum = _run.stum or p.move != null and p.stumble > 0
 		_run.near = _nearest(p)
 	elif not _run.is_empty() and not _run.has("end"):
 		_run.end = end_of(p, _run)
@@ -177,13 +178,14 @@ func _watch_hero(h: Node2D) -> void:
 func _on_hurt(_e: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
 	if applied > 0 and not _run.is_empty() and is_instance_valid(HitLog.cur) and HitLog.cur in _run.duo:
 		_run.hits += 1
+		_run.dmg += applied
 
 
 ## 적은 것만 (노드 없이).
 func ended() -> Array:
 	var out: Array = []
 	for r: Dictionary in ends:
-		out.append({"k": r.k, "beat": r.beat, "at": r.at if r.has("end") else FoePairs.Step.keys()[r.at], "hits": r.hits, "end": r.get("end", "open"), "slot": r.get("slot", 0), "near": r.near if r.has("end") else false})
+		out.append({"k": r.k, "beat": r.beat, "at": r.at if r.has("end") else FoePairs.Step.keys()[r.at], "hits": r.hits, "dmg": r.dmg, "stum": r.stum, "end": r.get("end", "open"), "slot": r.get("slot", 0), "near": r.near if r.has("end") else false})
 	return out
 
 

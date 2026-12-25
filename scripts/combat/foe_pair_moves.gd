@@ -87,6 +87,7 @@ static func open_to_stun(p: FoePairs, e: Enemy) -> bool:
 ## 외침 순간: 앞뒤 축을 정하고 뒤로 도는 쪽은 바로 뛴다.
 static func begin(p: FoePairs, hero: Node2D) -> void:
 	p.beat = 1
+	p.stumble = 0
 	var off := p.herder.global_position - hero.global_position
 	if p.move.kind == FoePairMoveData.Kind.PINCER:
 		off.x *= p.move.axis_x

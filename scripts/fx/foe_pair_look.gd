@@ -21,14 +21,20 @@ static func _fx() -> FxLayer:
 
 
 static func called(p: FoePairs, _hero: Node2D) -> void:
-	EnemySprite.show_pose(p.herder, &"shout", p.data.call_time)  # 몸짓은 시뮬에서도 같게 (그림만). 외침 칸이 없는 적(방패 든 이)은 선 채로 — 없는 동작을 불러 오류가 났다 (12-25)
+	again(p, p.data.call_time)  # 몸짓은 시뮬에서도 같게 (그림만). 외침 칸이 없는 적(방패 든 이)은 선 채로 — 없는 동작을 불러 오류가 났다 (12-25)
+	var d := p.data
 	if _fx() == null:
 		return
-	var d := p.data
-	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
-		HeadMark.put(e, HeadMark.Kind.PAIR, d.mark_time)
 	if FoePairNote.fresh(p.last, d.note_times) and _say(p.call_text(), UiStyle.PAPER, p):
 		FoePairNote.count_up(p.last, d.note_times)
+
+
+## 글 없는 외침 신호: 외치는 몸짓과 한패 표식.
+static func again(p: FoePairs, secs: float) -> void:
+	EnemySprite.show_pose(p.herder, &"shout", secs)  # 몸짓은 시뮬에서도 같게 (그림만). 외침 칸이 없는 적(방패 든 이)은 선 채로 — 없는 동작을 불러 오류가 났다 (12-25)
+	if _fx():
+		for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
+			HeadMark.put(e, HeadMark.Kind.PAIR, p.data.mark_time)
 
 
 static func broke(p: FoePairs, hero: Node2D) -> void:

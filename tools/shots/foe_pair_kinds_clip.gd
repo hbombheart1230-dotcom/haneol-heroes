@@ -24,6 +24,7 @@ func _run() -> void:
 	var c: Array = CASES[kind]
 	var level := args[2] if args.size() > 2 else "normal"
 	var grunts := int(args[3]) if args.size() > 3 else 0
+	var split_on := args.size() > 4  # 그리기 가르기 (영상은 못 쓴다)
 	var film := dir.path_join("film")
 	DirAccess.make_dir_recursive_absolute(film)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
@@ -61,6 +62,10 @@ func _run() -> void:
 	GameSettings.tips_enabled = true  # 협공 안내 띠는 뜨게
 	var times: PackedStringArray = []
 	var draws := {}  # 칸마다 그리기 수 [가운데값용 모음] (메인 12-26: 협공이 가장 빽빽한 순간)
+	var split := {}  # 무엇이 그리기를 쓰나: 칸마다 [모두, 안내 띠 뺌, 머리 표식 뺌, 영웅 기술 그림 뺌, 적 뺌]을 한 장씩 돌아가며
+	var turn := [0]
+	var cut := func() -> void: _hide(turn[0], pairs, false)
+	RenderingServer.frame_pre_draw.connect(cut)
 	var was := -1
 	var t := 0.0
 	var step_t := 0.0
@@ -78,14 +83,19 @@ func _run() -> void:
 			print("[pair-clip] %.2f %s done %d broken %d delayed %d" % [t, FoePairs.Step.keys()[was], pairs.done, pairs.broken, pairs.delayed])
 			if was == FoePairs.Step.REST and pairs.done + pairs.broken > 0 and tail < 0.0:
 				tail = t + 0.9
-		if kind == "shield" and level != "normal" and pairs.step != FoePairs.Step.THIRD:  # 내닫기 뒤 기술이 방패를 휘청이게 하면 (맞는 답) 협공이 깨져 다시 겨눔이 안 찍힌다
-			(p.get_node("SkillCaster") as SkillCaster)._cd[SkillCaster.Slot.DASH] = 9.0
 		p.set_move_input(_hero_move(kind, pairs, p, step_t))
 		await RenderingServer.frame_post_draw
 		var key: String = FoePairs.Step.keys()[was]
 		if not draws.has(key):
 			draws[key] = []
-		draws[key].append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		var now := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		if turn[0] == 0:
+			draws[key].append(now)
+		if not split.has(key):
+			split[key] = [[], [], [], [], []]
+		split[key][turn[0]].append(now)
+		_hide(turn[0], pairs, true)
+		turn[0] = (turn[0] + 1) % 5 if split_on else 0
 		if was != FoePairs.Step.REST and is_equal_approx(snappedf(step_t, 1.0 / 60.0), 0.5):
 			root.get_texture().get_image().save_png(dir.path_join("key_%s_%s.png" % [kind, String(FoePairs.Step.keys()[was]).to_lower()]))
 		if was == FoePairs.Step.REST and pairs.done + pairs.broken == 0:
@@ -101,6 +111,8 @@ func _run() -> void:
 	for key: String in draws:
 		var all: Array = draws[key]
 		all.sort()
+		if split_on:
+			print("[pair-split] %s %s %s all, no note, no marks, no fx, no foes = %s" % [kind, level, key, str(split[key].map(func(a: Array) -> int: return roundi(a.reduce(func(x: float, y: int) -> float: return x + y, 0.0) / maxf(a.size(), 1.0))))])
 		print("[pair-draw] %s %s %s frames %d mid %d max %d" % [kind, level, key, all.size(), all[all.size() / 2], all[-1]])
 	print("[pair-clip] end %s %.2fs frames %d done %d broken %d" % [kind, t, n, pairs.done, pairs.broken])
 	quit()
@@ -153,3 +165,20 @@ func _keep(main: Node, p: Player) -> void:
 	p.health.current = p.health.max
 	if main.is_choosing():
 		main.seal_choice.pick(0)
+
+
+## 그리기 가르기: which째 묶음을 이 한 장에서만 숨긴다 (마디의 visible은 그대로).
+func _hide(which: int, pairs: FoePairs, on: bool) -> void:
+	var nodes: Array = []
+	match which:
+		1:
+			nodes = [FirstTimeTip.instance.get_parent().get_node_or_null("FoePairNote")]
+		2:
+			nodes = [HeadMark.of(pairs.herder), HeadMark.of(pairs.waiter)]
+		3:
+			nodes = [Feedback.instance.fx]
+		4:
+			nodes = pairs.sp.get_children().filter(func(c: Node) -> bool: return c is Enemy)
+	for n: Variant in nodes:
+		if is_instance_valid(n) and (n as CanvasItem).visible:
+			RenderingServer.canvas_item_set_visible((n as CanvasItem).get_canvas_item(), on)

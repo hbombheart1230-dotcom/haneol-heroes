@@ -37,7 +37,7 @@ var _called := false
 var _text_wave := -99  # 깨짐 글을 띄운 칸 (물결 차례)
 var dazed: Array = []  # 깨진 뒤 머뭇거리는 적 (FoePairLadder.daze)
 var beat := 0  # 박자 (1 첫 공격 · 2 다시 겨눔 · 3 지옥의 세 번째) · 세 번째에 때린 수·그때 체력
-var cuts := 0; var shove_px := 0.0  # 다시 겨누는 동안 방패가 밀린 거리 (FoePairLadder.shoved)
+var cuts := 0; var shove_px := 0.0; var stumble := 0  # 다시 겨누는 동안 방패가 밀린 거리 (FoePairLadder.shoved) · 첫 겨눔의 휘청임을 넘긴 차례 (stumbled)
 var cut_hp := 0
 var open_side := Vector2.ZERO  # 지옥의 졸병 줄이 비워 둔 쪽 (없으면 0)
 var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)
@@ -87,7 +87,7 @@ func tick(delta: float) -> void:
 	var hero := MetaRef.valid(sp.target) as Node2D
 	if hero == null:
 		return
-	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
+	if step != Step.REST and (_shaken(herder) or _shaken(waiter)) and not FoePairLadder.stumbled(self):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
 		if move and step in [Step.AMBUSH, Step.TURN, Step.THIRD] and FoePairMoves.open_to_stun(self, herder) and _shaken(herder):
 			break_by_hero()
 		else:

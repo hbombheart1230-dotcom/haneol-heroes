@@ -64,6 +64,8 @@ enum Kind { PINCER, SHIELD, RUSH, HERD }
 ## 치고 나서 다음 예고까지 내린 자리를 보는 초 · 그 뒤 내닫기·다른 예고를 더 기다리는 초.
 @export var look_time: float = 0.15
 @export var look_max: float = 1.0
+## 첫 겨눔에서 방패가 휘청였다 풀린 뒤 다시 겨누기까지 (초, 그동안 다시 외치는 몸짓).
+@export var again_wait: float = 0.6
 ## 세 번째 (먼저 친 쪽, 첫 것과 다른 꼴): 영웅에게 다가서는 거리 (px) · 닿는 끝에서 이만큼 안이어야 침 (px) · 이 초 안에 못 다가서면 없이 끝.
 @export var third: EnemyAttackData
 @export var third_dist: float = 120.0
