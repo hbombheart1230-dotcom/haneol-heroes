@@ -88,9 +88,9 @@ value = 3.0
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_reign"
-title = "정복자의 일격 · 천둥 군림"
-description = "내리찍은 자리에 3초 동안
-천둥이 친다"
+title = "정복자의 일격 · 울리는 땅"
+description = "내리찍은 자리가 3초 동안
+계속 울려 적을 친다"
 icon = ExtResource("icon_major_reign")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 1
