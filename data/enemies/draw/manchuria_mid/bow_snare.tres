@@ -11,6 +11,7 @@ windup = 0.8
 length = 460.0
 width = 70.0
 damage = 10
+kit_keep = true
 cooldown = 3.0
 recovery = 0.5
 root_time = 0.8

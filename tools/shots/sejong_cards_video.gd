@@ -71,10 +71,11 @@ func _one(out: String, spec: String) -> void:
 	seed(21)
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
-	var dir := "%s/%s-%s" % [out, parts[0], parts[1]]
+	var dir := "%s/%s-%s%s" % [out, parts[0], parts[1], "-d" + parts[4] if parts.size() > 4 else ""]  # 다섯째 = 성좌진을 끌어 겨누는 쪽 (도)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var times := PackedStringArray()
-	for f in int(FRAMES[parts[0]]):
+	var draws := []
+	for f in int(FRAMES[parts[0]]) + int(OS.get_environment("HH_SJ_TAIL")):  # HH_SJ_TAIL = 끝까지 보이게 더 찍는 칸
 		clock[0] += 1000.0 / 60.0
 		if f in CASTS[parts[0]]:
 			if parts[0] == "dash":
@@ -83,19 +84,25 @@ func _one(out: String, spec: String) -> void:
 				caster.on_evade()
 				for e in foes:
 					e.target = player
+			if parts.size() > 4:
+				caster.aim.active = true
+				caster.aim.steered = true
+				caster.aim.power = 0.5
+				caster.aim.dir = Vector2.from_angle(deg_to_rad(float(parts[4])))
 			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
 		if parts[0] == "counter":
 			for e in foes:
 				if is_instance_valid(e) and e.attack:
 					e.attack.hold_left = 1.0
 		await RenderingServer.frame_post_draw
+		draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		if f % EVERY == 0:
 			root.get_texture().get_image().get_region(CROP).save_png("%s/f_%03d.png" % [dir, times.size()])
 			times.append("%d" % roundi(f * 1000.0 / 60.0))
 	var t := FileAccess.open(dir + "/times.txt", FileAccess.WRITE)
 	t.store_string("\n".join(times))
 	t.close()
-	print("[sj-video] %s %d" % [spec, times.size()])
+	print("[sj-video] %s %d 그리기 호출 (30칸마다 가장 많은 것) %s" % [spec, times.size(), range(0, draws.size(), 30).map(func(i: int) -> int: return draws.slice(i, i + 30).max())])
 	GameTime.clock = Callable()
 	main.free()
 	await process_frame

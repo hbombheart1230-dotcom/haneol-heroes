@@ -17,6 +17,9 @@ extends Resource
 ## 있으면 붓 획 대신 길 효과 (RoadFx, 30): 돌진 양옆 띠를 가운데 길과 같은 말로 (이만주 얼음 금).
 @export var road: RoadFxData
 
+## 있으면 획 대신 띠를 따라 잇달아 맞는 순간 (갈로한 말발굽, BossHitFx.run).
+@export var hit: BossHitData
+
 
 func uv() -> Rect2:
 	return Rect2(crop.end.x, crop.position.y, -crop.size.x, crop.size.y) if flip else crop

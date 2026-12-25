@@ -1,7 +1,7 @@
 extends SceneTree
 ## 빠질 길 막기 캡처 (BossFeelData.lane_flanks): 우두머리가 돌진만 하게 두고, 예고 끝 0.32초 전에 영웅이 내닫는다.
-## side = 바로 옆으로 (띠에 맞음), clear = 줄·띠 모두 밖인 방향 (SimDodge.clear_dir, 배운 봇과 같음). off = 띠 끔 + 옆으로.
-## godot --path . --resolution 720x1280 -s res://tools/shots/lane_flanks_gif.gd -- <out 폴더> [side|clear|off] [무대 id] [간격 px] [난이도 0~2]
+## side = 바로 옆으로 (띠에 맞음), clear = 줄·띠 모두 밖인 방향 (SimDodge.clear_dir, 배운 봇과 같음). off = 띠 끔 + 옆으로. walk = 내닫지 않고 옆으로 걷기.
+## godot --path . --resolution 720x1280 -s res://tools/shots/lane_flanks_gif.gd --fixed-fps 60 -- <out 폴더> [side|clear|off|walk] [무대 id] [간격 px] [난이도 0~2]
 
 
 func _initialize() -> void:
@@ -63,10 +63,12 @@ func _run() -> void:
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var hp0 := player.health.current
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 2600:
+	for f in 170:  # --fixed-fps 60
 		await RenderingServer.frame_post_draw
-		if not dashed and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() <= BossSim.REACT:
+		if mode == "walk" and e.attack.state == EnemyAttack.State.WINDUP:
+			player.global_position.x += 230.0 / 60.0
+			dashed = true
+		elif not dashed and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() <= BossSim.REACT:
 			dashed = true
 			var p := player.global_position
 			var first := SimDodge.side(e.attack.aim_dir, p - e.attack.aim_origin)
@@ -83,7 +85,7 @@ func _run() -> void:
 		for c in sp.get_children():
 			if c is BossMark and not (c as BossMark).struck:
 				mk += 1
-		lines.append("%d %d left=%.2f floor=%s st=%d p=(%d,%d) dash=%s inv=%s marks=%d" % [Time.get_ticks_msec() - t0, hp0 - player.health.current,
+		lines.append("%d %d left=%.2f floor=%s st=%d p=(%d,%d) dash=%s inv=%s marks=%d" % [f * 1000 / 60, hp0 - player.health.current,
 			minf(e.attack.windup_left(), 9.0), str(TellShowData.get_default().floor_visible(e.attack, mode_i)), e.attack.state, player.global_position.x, player.global_position.y, str(player.is_dashing()), str(player.is_invulnerable()), mk])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])

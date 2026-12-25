@@ -7,6 +7,10 @@ extends Resource
 @export var palette: FlowPaletteData
 ## 사는 초 (3.5 아래, GwStormLayer.WRAP).
 @export var life: float = 0.75
+## 켜면 같은 기술에 떨어지는 추(SlamWeight)의 바닥 얼룩·튐을 이것이 대신한다 (흔들림은 그대로).
+@export var own_floor: bool = false
+## 겹마다 한꺼번에 살아 있는 자리 수. 달리는 발굽처럼 잇달아 많이 디디는 것만 늘린다.
+@export var slots: int = 16
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
 ## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
@@ -67,6 +71,19 @@ extends Resource
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
+@export_group("밀려나는 먼지·연기")
+## 부드러운 먼지 뭉치 수 (0 = 없음): from에서 reach까지 낮게 밀려나며 옅어진다. 크기는 반지름의 몫.
+@export var dust: int = 0
+@export var dust_size: float = 0.5
+@export var dust_time: float = 0.6
+@export var dust_rise: float = 0.16
+@export var dust_alpha: float = 0.8
+@export_group("길을 따라 잇달아 (돌진)")
+## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
+## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).
+@export var step_px: float = 74.0
+@export var run_time: float = 0.26
+@export var step_r: float = 58.0
 @export_group("바닥 전체가 맞음 (원 안이 다 맞는 것)")
 ## 켜면 가운데에서 맞는 넓이 끝까지 굵은 금 일곱 줄이 뻗는다 (면으로 채우지 않고 테두리도 없음). 사이로 솟는 먼지는 jets. 그늘(shade)은 끈다.
 @export var press: bool = false
