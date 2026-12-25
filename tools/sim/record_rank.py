@@ -34,7 +34,7 @@ def game(head, rows):
     for i, r in enumerate(rows):
         if re.fullmatch(r"w\d+", r["wave"]):
             now = int(r["wave"][1:])
-        elif r["wave"] == "boss" and (later[i] > now or last < 6):
+        elif r["wave"] == "boss" and (later[i] > now or 0 < last < 6):
             r["wave"] = "w%d" % max(now, 1)
     boss = [i for i, r in enumerate(rows) if r["wave"] == "boss"]
     if boss:
@@ -63,17 +63,17 @@ def bots(paths):
             for l in open(f, encoding="utf-8", errors="replace"):
                 m = REC.match(l.rstrip("\n"))
                 if m:
-                    recs[(f, int(m[2]))].append(m[3])
+                    recs[(f, m[1], int(m[2]))].append(m[3])
                     continue
                 m = BOT.match(l)
                 if m:
-                    stat[(f, int(m[2]))] = json.loads(m[4])
+                    stat[(f, m[1], int(m[2]))] = json.loads(m[4])
     out = []
     for k, ls in recs.items():
         head = [l for l in ls if l.startswith("#")]
         if head:
             g = game(head_of(head[0]), [dict(zip(COLS, l.split(","))) for l in ls if l[0] not in "#t"])
-            g.update(seed=k[1], stat=stat.get(k, {}))
+            g.update(seed=k[2], stat=stat.get(k, {}))
             out.append(g)
     return out
 
@@ -82,9 +82,26 @@ def share(a, b):
     return 100.0 * a / b if b else None
 
 
-## 버릇 한 벌: 판 여럿을 모아서.
+## 내닫기마다 까닭 표시 (12-25 사용자: 예고 없이 내닫는 때는 '탕약 먹을 때, 지도 넘어갈 때'):
+##  move = 적이 하나도 없음 (거리 칸이 비어 있다: 물결 사이·구역 넘기·그때의 탕약), potion = 예고 없이 내닫고 POTION초 안에 탕약을 먹음, fight = 나머지.
+POTION = 1.5
+
+
+def mark(g):
+    ate = [num(r["t"]) for r in g["rows"] if r["row"] == "heal" and r["tag"] == "potion"]
+    for r in g["rows"]:
+        if r["row"] == "dash":
+            t = num(r["t"])
+            r["why"] = "move" if r["dist"] == "" else ("potion" if r["tell_s"] == "" and any(0 <= x - t <= POTION for x in ate) else "fight")
+
+
+## 버릇 한 벌: 판 여럿을 모아서. '싸움 중' = 적이 있고 탕약 가는 길이 아님 (그 밖의 줄도 모두 싸움 중만).
 def habits(games):
-    d = [r for g in games for r in g["rows"] if r["row"] == "dash"]
+    for g in games:
+        mark(g)
+    every = [r for g in games for r in g["rows"] if r["row"] == "dash"]
+    d = [r for r in every if r["why"] == "fight"]
+    entry = [r for g in games for r in first_dashes(g)]
     quiet = [r for r in d if r["tell_s"] == ""]
     dist = [num(r["dist"]) for r in d if r["dist"] != ""]
     hit = after = 0
@@ -98,10 +115,13 @@ def habits(games):
                 hit += 1
                 after += any(0 <= x - num(r["t"]) < 1.0 for x in ts)
     q = [num(r["dist"]) for r in quiet if r["dist"] != ""]
-    out = {"내닫기/분": 60 * len(d) / sec if sec else None,
+    out = {"내닫기/분 (모두)": 60 * len(every) / sec if sec else None,
+           "물결 사이 내닫기 % (모두 가운데)": share(sum(r["why"] == "move" for r in every), len(every)),
+           "탕약 가는 내닫기 % (모두 가운데)": share(sum(r["why"] == "potion" for r in every), len(every)),
+           "물결 첫 내닫기의 남은 칸": sum(num(r["ch_before"]) / max(num(r["ch_max"]), 1) for r in entry) / len(entry) if entry else None,
            "마지막 칸으로 %": share(sum(num(r["ch_before"]) <= 1 for r in d), len(d)),
            "가득일 때 %": share(sum(r["ch_before"] == r["ch_max"] for r in d), len(d)),
-           "예고 없이 %": share(len(quiet), len(d)),
+           "싸움 중 예고 없이 %": share(len(quiet), len(d)),
            "예고 없이·130px 안 %": share(sum(x < 130 for x in q), len(d)),
            "예고 없이·320px 밖 %": share(sum(x > 320 for x in q), len(d)),
            "맞고 1초 안 내닫기 %": share(after, hit),
@@ -112,6 +132,17 @@ def habits(games):
     if s:
         rej = sum(x.get("dash_rej", 0) + x.get("dash_habit", {}).get("blocked", 0) for x in s)
         out["빈칸에 누름 %"] = share(rej, rej + sum(x.get("dash_all", 0) for x in s))
+    return out
+
+
+## 물결마다 적이 처음 있을 때의 내닫기 (첫 물결은 뺌): 그때 칸이 얼마나 차 있었나.
+def first_dashes(g):
+    out, idle = [], False
+    for r in g["rows"]:
+        if r["row"] == "dash":
+            if r["why"] != "move" and idle:
+                out.append(r)
+            idle = r["why"] == "move"
     return out
 
 
