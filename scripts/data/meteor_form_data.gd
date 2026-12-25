@@ -4,8 +4,6 @@ extends Resource
 
 const PATH := "res://data/vfx/meteor_forms.tres"
 
-## 불덩이 꼬리가 식는 색 (머리는 흰 금).
-@export var tail_color: Color = Color(0.86, 0.56, 0.16, 0.9)
 @export_group("쏟아지는 별 (쓸어버리기)")
 ## 떨어진 자리에서 바깥으로 번지는 물결마다 유성 수, 물결의 반지름 (유성 반경의 배).
 @export var rain_waves: PackedInt32Array = PackedInt32Array([4, 5, 6])
@@ -44,10 +42,9 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var dive_tail_px: float = 44.0
 ## 닿은 자리에서 이 안(px, 몸 가운데까지)이면 맞는다: 그림이 솟는 폭 그대로.
 @export var dive_hit: float = 80.0
-## 발밑에서 좁고 높게 솟는 붓빛: 획 수, 높이, 획 굵기, 바닥 먹 튐 크기 (px), 남는 시간 (초).
-@export var dive_rise_n: int = 7
-@export var dive_rise: float = 250.0
-@export var dive_rise_px: float = 34.0
+## 발밑에서 좁고 높게 솟는 붓빛: 높이, 가운데 획 굵기, 바닥 먹 튐 크기 (px), 남는 시간 (초).
+@export var dive_rise: float = 300.0
+@export var dive_rise_px: float = 40.0
 @export var dive_splat: float = 190.0
 @export var dive_glow: float = 0.36
 @export var dive_shake: float = 0.45
