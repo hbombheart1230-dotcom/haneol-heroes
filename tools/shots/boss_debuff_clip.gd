@@ -73,9 +73,10 @@ func _run() -> void:
 		hit = BossFrenzySkill.built(BossFrenzySkill.data_of(e), e)
 	elif a.size() > 5:  # 여섯째 인자: 그 차례의 공격 (다른 대장과 견줄 때, 예: 시마즈 1 = 어깨 밀어 돌진)
 		hit = e.attack.patterns[int(a[5])]
-	var named := OS.get_environment("HH_CLIP_KIND")  # 종류 번호로 고른 공격 (이어치기·변신 뒤 것까지)
+	var named := OS.get_environment("HH_CLIP_KIND")  # 종류 번호나 자료 안 이름(Gu_chop)으로 고른 공격 (이어치기·변신 뒤 것까지)
 	if named != "":
-		hit = _find(e.data, int(named), {})
+		hit = _find(e.data, named, {})
+		print("DCLIP 고름 %s → %s" % [named, hit.move_name if hit else "없음"])
 	for hand in a[4].split("-", false):
 		var landed := int(e.get_meta(BossDebuff.LANDED, 0))
 		var broken := int(e.get_meta(BossDebuff.BROKEN, 0))
@@ -86,17 +87,22 @@ func _run() -> void:
 			most = maxi(most, n)
 			sum += n
 		print("DCLIP 그리기 %s 평균 %.1f 최대 %d (%d칸)" % [hand, float(sum) / maxi(_draws.size(), 1), most, _draws.size()])
+		var tri := 0
+		for n in _prims:
+			tri += n
+		print("DCLIP 세모 %s 평균 %d 최대 %d 틀마다 %s" % [hand, tri / maxi(_prims.size(), 1), Array(_prims).max(), Array(_prims).slice(0, 140)])
+		_prims.clear()
 		_draws.clear()
 		print("DCLIP %s mode %d hand %s landed %d broken %d frames %d" % [a[1], mode, hand, int(e.get_meta(BossDebuff.LANDED, 0)) - landed, int(e.get_meta(BossDebuff.BROKEN, 0)) - broken, _n])
 	_times.close()
 	quit()
 
 
-func _find(r: Resource, named: int, seen: Dictionary) -> EnemyAttackData:
+func _find(r: Resource, named: String, seen: Dictionary) -> EnemyAttackData:
 	if r == null or seen.has(r):
 		return null
 	seen[r] = true
-	if r is EnemyAttackData and int((r as EnemyAttackData).kind) == named:
+	if r is EnemyAttackData and (str(int((r as EnemyAttackData).kind)) == named or r.resource_scene_unique_id == named):
 		return r
 	for q in r.get_property_list():
 		if not (int(q["usage"]) & PROPERTY_USAGE_STORAGE):
@@ -185,6 +191,10 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		await _shot()
 		if a.state == EnemyAttack.State.RECOVER and _from != Vector2.INF:
 			print("DCLIP 친 칸 %d" % _n)
+			print("DCLIP 자리: 대장 %s 과녁 %s 영웅 %s 카메라 %s 배율 %s" % [e.global_position, a.target_point, p.global_position, root.get_camera_2d().get_screen_center_position(), root.get_camera_2d().zoom])
+			for h in root.find_children("*", "", true, false):
+				if h is BossHitFx and not (h as BossHitFx)._puffs.is_empty():
+					print("DCLIP 먼지 자리 %s z %d 보임 %s 부모 %s" % [h._puffs[-1], h.z_index, h.is_visible_in_tree(), h.get_parent().name])
 			print("DCLIP 친 순간: 예고 뒤 %.0fpx 옮김, 과녁까지 %.0f (반지름 %.0f), %.2f초" % [p.global_position.distance_to(_from), p.global_position.distance_to(a.target_point), a.data.radius, t])
 			_from = Vector2.INF
 		var line := "상태 %d %s kind %d 예고 %.2f 잇기 %s 디버프 %s" % [a.state, a.data.move_name, a.data.kind, a.data.windup, a.is_chaining() or a.is_chain_hit(), run != null]
@@ -216,11 +226,13 @@ var _line := ""
 
 
 var _draws := PackedInt32Array()
+var _prims := PackedInt32Array()
 
 
 func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	_draws.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	_prims.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n])
 	_times.store_line("%d f" % roundi(_n * 1000.0 / 60.0))
 	_n += 1

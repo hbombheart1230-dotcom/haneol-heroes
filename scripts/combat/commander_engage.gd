@@ -28,6 +28,7 @@ static func reset() -> void:
 	_since = -INF
 	_serial = -1
 	counts.clear()
+	CommanderFormation.reset()
 
 
 static func _count(k: String) -> void:
@@ -48,6 +49,12 @@ static func applies(e: Enemy) -> bool:
 	return not (e.brain and e.brain.sweep_left > 0.0)
 
 
+## 쏘는·돕는 적장이 뒷줄 자리를 지킬 때인가 (특별한 걸음 중이 아님).
+static func keeps_row(e: Enemy) -> bool:
+	return CommanderFormation.takes_slot(e) and CommanderFormation.keeps_range(e) and not e.has_meta(BossFrameStep.STEP) \
+		and BossChaseDash.velocity_of(e) == Vector2.INF and not (e.brain and e.brain.sweep_left > 0.0)
+
+
 ## 표 놓기 (기절·조용함·죽음, CommanderMovesActs.drop_all).
 static func drop(e: Enemy) -> void:
 	if _holder == e.get_instance_id():
@@ -58,6 +65,8 @@ static func drop(e: Enemy) -> void:
 static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, now: float) -> Vector2:
 	if not d.engage_on or not applies(e):
 		drop(e)
+		if d.engage_on and keeps_row(e) and CommanderFormation.has_slot(e, p):  # 쏘는·돕는 적장: 뒷줄 제자리
+			return CommanderFormation.walk(e, p, maxf(chase.length(), CommanderMovesActs.own_speed(e)))
 		return chase
 	var a := e.attack
 	if a.basic and a.basic.stays():  # 대장 평타가 남았거나 광폭: 물러나지도 돌지도 않는다
@@ -82,6 +91,8 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 	if back != Vector2.INF:
 		return back
 	_count("ring")
+	if CommanderFormation.has_slot(e, p):  # 적장이 둘 이상: 둘레를 도는 대신 제자리로 (12-25)
+		return CommanderFormation.walk(e, p, CommanderMovesActs.own_speed(e))
 	if not e.has_meta(SIDE):
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
 	var dir := ring_dir(e.global_position, p.global_position, ring_of(p, d), d.ring_band, float(e.get_meta(SIDE)), d.orbit_k)

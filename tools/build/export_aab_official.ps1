@@ -48,9 +48,14 @@ try {
         & $godot --headless --path . --script tools/build/check_release_gate.gd
         if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
+    Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue  # 묵은 내보내기 캐시: 관문은 파일을 보는데 판에는 옛 값(enabled=false)이 들어갈 수 있다 (12-25)
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release "Android Play (AAB)" $Out
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Out)) { throw "AAB 빌드 실패 (exit $LASTEXITCODE)" }
+    if (-not $Trial) {  # 만들어진 묶음 속 규칙도 출시 값인지 (관문은 저장소 파일만 본다)
+        & $godot --headless --path . --script tools/build/check_built_rules.gd -- $Out
+        if ($LASTEXITCODE -ne 0) { throw "묶음 속 전체판 규칙이 출시 값이 아님 (위 [built-rules] 줄). 올리지 마세요: $Out" }
+    }
 }
 finally {
     Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue

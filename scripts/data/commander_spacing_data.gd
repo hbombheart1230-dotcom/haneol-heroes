@@ -9,7 +9,78 @@ extends Resource
 @export var spread_on: bool = true  ## 몸 간격 + 영웅 둘레 각도 나누기
 @export var stagger_on: bool = true  ## 같은 순간 치지 않게 차례 엇갈림
 
+@export_group("대형 (12-25, CommanderFormation)")
+## 켜면 몸 간격·둘레 각 밀기 대신 자리 (앞줄·뒷줄) + 그려진 몸 타원 간격 + 한 번에 하나 차례.
+@export var form_on: bool = true
+## 앞 방향의 가로 몫 (세로 화면: 1보다 작으면 위아래로 눕는다) · 영웅이 움직일 때 대형이 도는 빠르기 (도/초) · 이보다 어긋나면 앞을 새로 잡는다 (도).
+@export var axis_x: float = 0.55
+@export var turn_deg: float = 70.0
+@export var front_flip_deg: float = 110.0
+## 앞줄·뒷줄에서 이웃 사이 각 (도). 한 줄은 170도를 넘지 않는다.
+@export var front_deg: float = 65.0
+@export var back_deg: float = 40.0
+## 자리가 화면 가장자리에서 떨어지는 거리 (px).
+@export var view_pad: float = 60.0
+## 제자리에서 흔들리는 각 (도)·거리 (px)·빠르기 — 서서 구경하지 않게.
+@export var sway_deg: float = 9.0
+@export var sway_px: float = 16.0
+@export var sway_speed: float = 1.7
+## 자리까지 run_from보다 멀면 run_mult배로 뛰고, slow_px 안이면 천천히.
+@export var run_from: float = 110.0
+@export var run_mult: float = 1.5
+@export var slow_px: float = 45.0
+## 그려진 몸 사이: 가로 = 너비 합의 절반 × gap_x, 세로 = 키 합의 절반 × gap_y. 밀어내는 세기, 공격 뒤 회복 중 벌어지는 빠르기 (px/초).
+@export var gap_x: float = 1.1
+@export var gap_y: float = 0.78
+## 대장과 중장 사이의 세로 몫 (대장은 커서 조금만 겹쳐도 중장이 가린다).
+@export var gap_y_boss: float = 0.88
+@export var part_push: float = 2.2
+@export var settle_speed: float = 110.0
+## 회복의 이 몫이 지난 뒤부터 걷는다 (그 앞은 친 자세를 보인다).
+@export var settle_from: float = 0.45
+## 겹쳤을 때 벌어지는 걸음의 상한 (제 빠르기의 배). 뛰는 만큼 발도 빨라진다.
+@export var part_run: float = 1.5
+## 대장이 있을 때의 상한 · 대장이 이만큼(초) 뒤에 올 자리를 미리 비킨다.
+@export var part_run_boss: float = 1.9
+@export var boss_ahead: float = 0.3
+
+@export_group("공격 차례 (12-25, CommanderTurn)")
+## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
+@export var beat: float = 0.55
+@export var beat_over: float = 0.8
+## 지옥의 beat_over (beat과 같으면 도형은 안 보고 때만 어긋나면 된다).
+@export var beat_over_hell: float = 0.55
+@export var chain_wait: float = 1.0
+## 이어서 이만큼(초) 기다린 적장은 때 겹침·돌진만 보고 나간다.
+@export var hold_max: float = 2.0
+@export var round_rest: float = 0.6
+## 난이도(보통·어려움·지옥)마다 round_rest의 몫.
+@export var round_rest_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.0])
+## 앞 적장의 돌진이 끝나고 다음 적장의 돌진 예고까지 (초) · 기다리는 기마가 도는 거리 (px).
+@export var rush_gap: float = 0.8
+@export var rush_orbit: float = 300.0
+## 겹친 채 예고를 시작하지 않게: 타원 crowd_k배 안이면 먼저 벌어진다, 길어야 crowd_wait초.
+@export var crowd_k: float = 0.75
+@export var crowd_wait: float = 0.5
+## 두 적장이 strike_gap 안에 이어 치게 되면 (이어치기·대장 포함) 나중에 칠 중장의 예고가 이만큼 느리게 찬다 (0 = 그대로, 1 = 멈춤). 예고가 stall_until 넘게 찼으면 그대로.
+@export var stall: float = 0.8
+@export var stall_until: float = 0.85
+
+@export_group("중장 무리 등장 자리 (12-25, MidEntrance)")
+@export var enter_front: float = 300.0
+@export var enter_side: float = 260.0
+@export var enter_side_deg: float = 65.0
+@export var enter_back: float = 460.0
+@export var enter_help: float = 420.0
+@export var enter_back_deg: float = 30.0
+## 서로 이만큼(px)은 떨어진다.
+@export var enter_apart: float = 120.0
+
 @export_group("몸 간격")
+## 화면에 그려진 몸 (id → 몸통 너비·높이·발 자리(중심 아래)·잰 때의 size_mult, px). tools/shots/commander_width.gd로 잰 값 (12-25).
+## 판정 반지름은 26~60인데 그림은 키가 200쯤이라, 앞뒤로 서면 원 간격으로는 겹쳐 보인다. 없는 적은 body_default.
+@export var bodies: Dictionary = {}
+@export var body_default: Vector4 = Vector4(90, 205, 40, 1.3)
 ## 두 적장 사이 최소 간격 = 몸 반지름 합 + 이만큼 (px).
 @export var body_margin: float = 24.0
 ## 간격 안이면 밀어내는 세기 (이동 방향 1 기준).
@@ -25,3 +96,12 @@ extends Resource
 @export_group("차례 엇갈림 (몰매 막기)")
 ## 다른 적장의 치는 순간과 이만큼(초) 안에 겹치게 될 새 예고는 시작을 미룬다 (이어치기는 그대로, 미룸은 상대 예고가 남은 만큼뿐).
 @export var strike_gap: float = 0.45
+
+
+func rest_for(mode: int) -> float:
+	return round_rest * mode_mult(mode)
+
+
+## 난이도 몫 (한 바퀴 틈·겹쳤을 때 기다림).
+func mode_mult(mode: int) -> float:
+	return (round_rest_mult[clampi(mode, 0, round_rest_mult.size() - 1)] if not round_rest_mult.is_empty() else 1.0)
