@@ -30,7 +30,7 @@ extends Resource
 @export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
 @export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
-@export var pair_wait: float = 0.8
+@export var pair_wait: float = 1.2
 @export var spread: float = 90.0
 ## 앞 무리가 있을 때 새 무리는 들어가 설 자리의 이 몫이 비어야 들어온다 (구석에서 뒤엉키지 않게).
 @export var room: float = 0.6

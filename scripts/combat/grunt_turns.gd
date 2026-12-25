@@ -24,15 +24,30 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	ready.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return GruntSquads._near(a) < GruntSquads._near(b))
 	var first: GruntSquads.Squad = ready[0]
 	var split := sd.at(sd.split)
-	if split > 0.0:  # 두 무리가 함께: 짝이 될 무리가 줄에 있으면 조금 기다린다
+	if split > 0.0:  # 두 무리가 서로 다른 쪽에서: 들어와 있는 무리의 맞은쪽이거나, 짝과 함께. 짝이 될 무리가 줄에 있으면 조금 기다린다
 		for s: GruntSquads.Squad in ready:
-			if absf(angle_difference(first.theta, s.theta)) >= split:
-				enter(s, true, sd, now)
-				enter(first, true, sd, now)
+			if fronts.any(func(f: GruntSquads.Squad) -> bool: return _apart(f, s) >= split):
+				_let_in([s], sd, now)
 				return
-		if all.size() - fronts.size() > 1 and now - maxf(GruntSquads._out_at, first.since) < sd.pair_wait:
+		for s: GruntSquads.Squad in ready:
+			if fronts.size() + 2 <= sd.at(sd.most) and _apart(first, s) >= split:
+				_let_in([first, s], sd, now)
+				return
+		if GruntSquads._pair_at < 0.0:
+			GruntSquads._pair_at = now
+		if all.size() - fronts.size() > 1 and now - GruntSquads._pair_at < sd.pair_wait:
 			return
-	enter(first, true, sd, now)
+	_let_in([first], sd, now)
+
+
+static func _apart(a: GruntSquads.Squad, b: GruntSquads.Squad) -> float:
+	return absf(angle_difference(a.theta, b.theta))
+
+
+static func _let_in(list: Array, sd: GruntSquadData, now: float) -> void:
+	for s: GruntSquads.Squad in list:
+		enter(s, true, sd, now)
+	GruntSquads._pair_at = -1.0
 
 
 ## 들어온 뒤 아직 안 친 졸병 수.

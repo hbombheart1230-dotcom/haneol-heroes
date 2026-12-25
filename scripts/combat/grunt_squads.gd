@@ -30,6 +30,7 @@ static var _squads: Array[Squad] = []
 static var _men: Dictionary = {}
 static var _now := -INF
 static var _out_at := -INF  # 마지막 무리가 물러난 시각
+static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
 static var _lines: Array = []  # 생성기의 대형 줄 (FormationBrain): 그 앞에 겹쳐 서지 않는다
@@ -40,6 +41,7 @@ static func clear() -> void:
 	_men.clear()
 	_now = -INF
 	_out_at = -INF
+	_pair_at = -1.0
 	_lines = []
 
 

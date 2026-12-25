@@ -121,6 +121,7 @@ func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 func test_harder_modes_press_more_and_from_two_sides() -> void:
 	var sums := []
 	var pairs := 0
+	var same_side := 0
 	for m in 3:
 		before_test()
 		mode = m
@@ -129,11 +130,13 @@ func test_harder_modes_press_more_and_from_two_sides() -> void:
 			var was := _inside().size() if t > 0 else 0
 			_tick(t * DT)
 			var now := _inside()
-			if m == 2 and was == 0 and now.size() == 2:
-				pairs += 1
-				assert_float(absf(angle_difference(now[0].theta, now[1].theta))).is_greater(PI * 0.5)
+			if m == 2 and was < 2 and now.size() == 2:
+				if absf(angle_difference(now[0].theta, now[1].theta)) > PI * 0.5:
+					pairs += 1
+				else:
+					same_side += 1
 		sums.append(strikes.values().reduce(func(a: int, b: int) -> int: return a + b))
-	assert_int(pairs).is_greater(0)
+	assert_int(pairs).is_greater(same_side * 2)
 	assert_int(sums[1]).is_greater_equal(sums[0])
 	assert_int(sums[2]).is_greater_equal(sums[0])
 
