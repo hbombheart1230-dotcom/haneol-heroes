@@ -54,14 +54,14 @@ extends SkillDef
 @export var pillar_first_stay: float = 0.28
 ## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
 @export var pillar_grow: float = 1.0
-@export var pillar_hit: float = 0.93  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
-@export var pillar_side: float = 0.5  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
+@export var pillar_hit: float = 0.9  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
+@export var pillar_side: float = 0.45  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
 ## 변형 튀는 벼락: 0보다 크면 기둥은 한 번만 꽂히고, 거기서 이만큼의 적에게 번갯줄이 이어진다 (BoltWebZone). 한 번 = damage × leap_ratio.
 @export var leap_count: int = 0
-@export var leap_ratio: float = 1.32
-@export var leap_near: float = 2.86  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
+@export var leap_ratio: float = 1.23
+@export var leap_near: float = 3.08  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
 @export var leap_big: float = 4.0  ## 거듭 꽂히던 것을 한 방에: 큰 벼락 하나의 피해 배율
-@export var leap_root: float = 4.75  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
+@export var leap_root: float = 4.4  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
