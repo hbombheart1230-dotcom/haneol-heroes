@@ -126,7 +126,7 @@ func test_one_target_puts_every_critter_on_one_foe() -> void:
 			made.append(c)
 			picked[c.pick_target()] = true
 		assert_int(picked.size()).override_failure_message("한 놈 물기 %s" % on).is_equal(1 if on else 4)
-		assert_int(s.bites).is_equal((SA.kit.tap as CritterSkill).bites + (2 if on else 0))
+		assert_int(s.bites).is_equal((SA.kit.tap as CritterSkill).bites)  # 32: 두 입 더 대신 물결 (CritterForms)
 		for c: Node in made:
 			c.free()
 

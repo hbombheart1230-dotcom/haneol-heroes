@@ -60,7 +60,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 	var foes := ctx.enemies_in_radius(ctx.player.global_position, 520.0)
 	var foe := StrongestFoe.of(foes)
 	for e in foes:  # 큰 벌레가 고르는 차례와 같게 (CritterPile.one_target: 중장병이 정예보다 앞선다)
-		if foe and e.health.is_alive() and CritterPile.rank(e) > CritterPile.rank(foe):
+		if foe and e.health.is_alive() and not EnemyLeap.is_hidden(e) and CritterPile.rank(e) > CritterPile.rank(foe):
 			foe = e
 	if foe == null:
 		return
@@ -76,9 +76,12 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
 				if tier and _shaken(ref, wave):
 					return
-				if _bite(ctx, ref, dmg) and tier:
+				var at := ref.get_ref() as Enemy
+				var hp := at.health.current if at else 0
+				if _bite(ctx, ref, dmg) and tier and at.health.current < hp:  # 안 다친 입(뛰어오른 대장 따위)은 안 쌓인다
 					CritterPile.keep(ctx.player, ref.get_ref(), s.prey_hold))
 	TickDelay.after(host, PREY_AT, func() -> void:
+		wave["from"] = EnemyAttack.now_sec()
 		var f := ref.get_ref() as Enemy
 		if f and is_instance_valid(ctx.player):
 			wave["fx"] = SaFlutterFx.prey(ctx, f, f.body_radius * f.size_mult + 26.0, PREY, PREY_SIZE))

@@ -28,7 +28,20 @@ const HELD_FOR := 6.0
 
 static func keep(player: Node, en: Enemy, bites: float) -> void:
 	if player and is_instance_valid(en):
+		var fresh := held(player, en) <= 0.0
 		player.set_meta(HELD, {"ref": weakref(en), "n": held(player, en) + bites, "at": EnemyAttack.now_sec()})
+		if fresh:
+			_watch(player, weakref(en))
+
+
+## 벌레가 다 털린 뒤에도 남은 힘이 있는 동안 문턱 표식과 매화 창을 이어 준다 (붙은 벌레가 하던 일).
+static func _watch(player: Node, ref: WeakRef) -> void:
+	TickDelay.after(player, 0.2, func() -> void:
+		var en := ref.get_ref() as Enemy
+		if en and en.health.is_alive() and held(player, en) > 0.0:
+			open_on_stagger(player, en)
+			note_stack(player as Node2D)
+			_watch(player, ref))
 
 
 static func held(player: Node, en: Enemy) -> float:
@@ -76,9 +89,10 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 		if k > best_n:
 			best_n = k
 			best = en
-	if best == null and player and player.has_meta(HELD):
+	if player and player.has_meta(HELD):  # 남은 힘이 더 큰 적이 있으면 그쪽 (정예에 한 마리 붙었다고 대장에게 모은 힘을 잃지 않게)
 		var en := (player.get_meta(HELD) as Dictionary)["ref"].get_ref() as Enemy
-		if en and en.health.is_alive() and held(player, en) > 0.0:
+		if en and en != best and en.health.is_alive() and held(player, en) > 0.0 and not EnemyLeap.is_hidden(en) \
+				and player.global_position.distance_to(en.global_position) <= ONE_FAR and (best == null or power(tree, player, en) > power(tree, player, best)):
 			best = en
 	return best
 

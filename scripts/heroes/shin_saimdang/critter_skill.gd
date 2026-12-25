@@ -58,7 +58,7 @@ const LITTLE_SIZE := 0.9
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
 @export var count_base: int = 2
 @export var bites_base: int = 4
-## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
+## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장).
 @export var long_cards: int = 0
 @export var long_bites: int = 2
 ## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (29처럼 크고 적은 나비, 메인 12-26). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles).

@@ -72,7 +72,12 @@ static func _splash(s: InkBleedSkill, ctx: SkillContext, drops: Array, dmg: int)
 static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	if not is_instance_valid(ctx.player):
 		return
-	var foe := StrongestFoe.of(ctx.enemies_near_segment(a, b, SEEK * 0.6))
+	var home := ctx.player.global_position
+	var near: Array[Enemy] = []
+	for e in ctx.enemies_near_segment(a, b, SEEK * 0.6):
+		if e.global_position.distance_to(home) <= SEEK:  # 터지는 자리가 닿는 적만 (긴 내닫기 뒤쪽의 적은 안 고른다)
+			near.append(e)
+	var foe := StrongestFoe.of(near)
 	if foe == null:  # 모일 적이 없으면 완성의 먹 방울
 		s.splash(ctx, a, b)
 		return
@@ -80,7 +85,6 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	for i in 7:
 		path.append(a.lerp(b, i / 6.0) + Vector2(0, 45.0 if i % 2 == 0 else -45.0))
 	var body := foe.body_radius * foe.size_mult + 20.0
-	var home := ctx.player.global_position
 	SaInkThrowFx.burst(ctx, foe, path, body, TALL, home)
 	var spot := [foe.global_position]
 	var dmg := maxi(roundi(s.damage * s.burst_ratio), 1)

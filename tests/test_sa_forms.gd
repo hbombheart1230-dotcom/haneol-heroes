@@ -3,7 +3,7 @@ extends CardsV4Rig
 ## 풀벌레는 대장에게 붙어 물어서는 완성보다 세지 않다 (너프 역사): 한 놈 물기의 자리는 정예 하나, 대장 몫은 매화로 돌려받는다 (test_sa_forms_real).
 ## 대장은 진짜처럼 턴다 (CritterSwat·BossShake).
 
-const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1}, &"dash": {&"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}}
+const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3}, &"dash": {&"ink_dmg": 3, &"ink_long": 3}}  # 보통은 세 장씩이면 완성이 저절로 붙는다
 const FORMS := {&"tap": [&"critter_flutter", &"major_focus"], &"dash": [&"ink_spatter", &"major_cloud"]}
 const ELITE := preload("res://data/enemies/elite_warrior_captain.tres")
 const SECS := {&"tap": 6.0, &"dash": 6.0}
@@ -31,6 +31,8 @@ func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	player.facing = Vector2.RIGHT
 	var d := rb.hero.kit.get(slot) as SkillDef
 	ctx.skill = d
+	if slot == &"tap":
+		assert_int((d as CritterSkill).spill).is_equal(2)  # 완성이 한 번만 붙었다
 	var run := d.cast(ctx, 0.0)
 	for i in ceili(SECS[slot] * 60.0):
 		await get_tree().physics_frame
@@ -183,9 +185,8 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)
 	CritterPile.keep(player, boss, 40)
-	var got := CritterPile.slam(ctx)
-	assert_int(got).is_greater(0)
-	assert_int(got).is_less_equal(CritterPile.cap_of(tap.pile, boss.health.max, true))
+	boss.health.max = 1000  # 12% 상한에 걸리게
+	assert_int(CritterPile.slam(ctx)).is_equal(CritterPile.cap_of(tap.pile, 1000, true))
 	assert_float(CritterPile.held(player, boss)).is_equal(0.0)
 
 
