@@ -2,7 +2,8 @@ class_name SaFlutterFx
 extends Node2D
 ## 풀벌레 변형 그림 (32).
 ## 번지는 나비(spread): 물린 적에게서 나비들이 옆 적들로 부채처럼 날아가고, 앉은 적에게서 또 다음 적들로 번진다.
-## 한 놈 물기(prey): 나비들이 줄지어 한 물결로 굽이쳐 한 적에게만 쏟아져 들어가 문다. 앉은 나비는 몸 가장자리에만 (몸을 안 덮는다).
+## 한 놈 물기(prey): 나비들이 줄지어 한 물결로 굽이쳐 한 적에게만 쏟아져 들어가 문다. 닿은 뒤에는 다리 둘레를 넓게 돌다가
+## 무는 순간에만 번갈아 다리께에 닿았다 떨어진다 (얼굴·가슴·예고를 안 덮는다).
 ## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 때는 on_land가 알린다.
 
 const FLY := 0.3
@@ -10,6 +11,11 @@ const NEAR := 190.0   ## 첫 나비가 고르는 가장 가까운 거리
 const APART := 0.42    ## 첫 나비 길 사이 각 (라디안)
 const FLY_IN := 0.42
 const STAY := 0.5
+const CIRCLE := 1.0   ## 한 놈 물기: 닿은 뒤 도는 초
+const SPIN := 1.5     ## 도는 빠르기 (rad/초)
+const BITE := 0.6     ## 한 마리가 다시 무는 간격(초)
+const TRAIL := 0.5    ## 번지는 나비가 끄는 먹 길의 진하기
+const TRAIL_DRY := 0.2
 const DRY := 0.35
 
 var on_land: Callable  ## (번호) 나비가 닿는 순간
@@ -23,6 +29,8 @@ var _t := 0.0
 var _landed := 0
 var _low: Node2D
 var _end := 0.0
+var _ring := Vector2.ZERO  ## 도는 타원 (반지름 둘)
+var _seats := PackedFloat32Array()
 
 
 ## hops = [[떠나는 자리, 닿는 자리, 떠나는 때(초)], …] (세계 좌표).
@@ -74,10 +82,12 @@ static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size
 	n.foe = p_foe
 	n.focus = true
 	n.fly = FLY_IN
+	n._ring = Vector2(half * 1.35 + size * 0.3, half * 0.62)
 	var from := ctx.player.global_position - p_foe.global_position
 	var wide := from.orthogonal().normalized()
 	for i in count:  # 모두 같은 물결을 타고 (조금씩 비켜) 한 적에게: 앉는 자리만 몸 가장자리에 고르게
-		var seat := Vector2.from_angle(from.angle() + (i - (count - 1) * 0.5) * TAU / (count + 1)) * Vector2(0.9, 0.75) * (half + size * 0.2) + Vector2(0, -half * 0.7)
+		n._seats.append(from.angle() + (i - (count - 1) * 0.5) * TAU / count)
+		var seat := n._orbit(i, 0.0)
 		var off := wide * (16.0 * (i % 3 - 1))
 		var way := PackedVector2Array()
 		for k in 17:
@@ -87,6 +97,17 @@ static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size
 		n._add(way, 0.045 * i, size)
 	n._ready_fx()
 	return n
+
+
+## 닿은 뒤 s초의 자리: 다리 둘레 타원을 돌고, 무는 순간 (닿을 때와 그 뒤 BITE초마다) 안으로 들어갔다 나온다.
+func _orbit(i: int, s: float) -> Vector2:
+	var next := fposmod(s, BITE)
+	var near := maxf(1.0 - minf(next, BITE - next) / 0.13, 0.0)
+	return Vector2.from_angle(_seats[i] + SPIN * s) * _ring * (1.0 - 0.42 * near) + Vector2(0, -_ring.y * 0.3)
+
+
+func _stay() -> float:
+	return CIRCLE if focus else STAY
 
 
 static func _make(ctx: SkillContext, at: Vector2) -> SaFlutterFx:
@@ -120,7 +141,7 @@ func _process(delta: float) -> void:
 		if on_land.is_valid():
 			on_land.call(_landed)
 		_landed += 1
-	if _t >= _end + STAY + DRY:
+	if _t >= _end + _stay() + DRY:
 		queue_free()
 		return
 	queue_redraw()
@@ -128,7 +149,7 @@ func _process(delta: float) -> void:
 
 
 func _fade() -> float:
-	return clampf((_end + STAY + DRY - _t) / DRY, 0.0, 1.0)
+	return clampf((_end + _stay() + DRY - _t) / DRY, 0.0, 1.0)
 
 
 ## 나비가 끌고 온 먹 획: 떠난 자리부터 마른다.
@@ -141,8 +162,12 @@ func _draw_low() -> void:
 				continue
 			var head := 1.0 - pow(1.0 - k, 1.7)
 			var tail := clampf((_t - starts[i] - fly * 0.6) / 0.75, 0.0, 1.0)
+			var a := 1.0 - tail * 0.6
+			if not focus:  # 졸병 발치를 오래 덮지 않게: 옅게 긋고 닿자마자 마른다
+				tail = clampf((_t - starts[i] - fly * 0.75) / TRAIL_DRY, 0.0, 1.0)
+				a = TRAIL * (1.0 - tail)
 			var w := sizes[i] * (0.95 if pass_i == 0 else 0.55)
-			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, (1.0 - tail * 0.6) * (1.0 if pass_i == 0 else 0.85)), tail * 0.96, head, true)
+			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, a * (1.0 if pass_i == 0 else 0.85)), tail * 0.96, head, true)
 	b.flush(_low, SaBrushBatch.STROKE)
 
 
@@ -159,7 +184,8 @@ func _draw() -> void:
 		var turn := go.angle() + PI * 0.5
 		var flap := 0.45 + 0.55 * absf(sin(_t * 24.0 + i * 1.7))
 		var bite := 1.0 + 0.3 * maxf(1.0 - absf(s - fly) / 0.1, 0.0)
-		if focus and k >= 1.0:  # 앉으면 머리가 몸 쪽
-			turn = (-at + Vector2(0, -at.length() * 0.1)).angle() + PI * 0.5
+		if focus and k >= 1.0:  # 닿은 뒤: 도는 쪽을 보고 돈다
+			at = _orbit(i, s - fly)
+			turn = (_orbit(i, s - fly + 0.05) - at).angle() + PI * 0.5
 		b.piece(at + (Vector2.ZERO if focus else Vector2(0, -26.0 * k)), Vector2(flap, 1.0) * sizes[i] * bite * (1.0 if k >= 1.0 else 0.8 + 0.2 * k), turn, Color(1, 1, 1, _fade()))
 	b.flush(self, SaBrushBatch.WING)

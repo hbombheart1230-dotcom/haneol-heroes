@@ -80,6 +80,13 @@ func _run() -> void:
 		if mode == "focus":
 			def.set(&"long_cards", 0)  # 작은 나비 몫은 물결이 문다
 		def.set(&"one_target", 1 if mode == "focus" else 0)
+		if mode == "sweep" and slot == &"tap":  # 잘게 흩어지는 나비 조각을 반으로 (큰 나비가 주인공)
+			def.set(&"swarm_extra", 1)
+			for prop: StringName in [&"vfx_cast", &"vfx_impact", &"swarm_petal_vfx"]:
+				var v := (def.get(prop) as SkillVfxData).duplicate() as SkillVfxData
+				v.decal_size *= 0.6
+				v.count = maxi(v.count / 2, 1)
+				def.set(prop, v)
 		VfxRng.seed_for_test(5)
 		seed(5)
 		var ctx := caster.context()
@@ -94,7 +101,7 @@ func _run() -> void:
 			if slot == &"tap" and f == 14 and mode == "sweep":
 				_spread(ctx, foes)
 			if slot == &"tap" and f == 8 and mode == "focus":
-				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 9, 74.0)
+				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 8, 62.0)
 			if slot == &"dash" and f == 12 and mode == "sweep":
 				_spatter(ctx, player.global_position, foes)
 			if slot == &"dash" and f == 10 and mode == "focus":
@@ -122,7 +129,7 @@ func _run() -> void:
 
 ## 물린 적(떼 옆쪽) → 옆 다섯 → 그 바깥 하나씩.
 func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
-	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 6, 380.0), 104.0)
+	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 4, 380.0), 112.0)
 
 
 func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
