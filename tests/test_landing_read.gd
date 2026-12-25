@@ -49,7 +49,7 @@ func _tick() -> void:
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e and not e.health.is_dead():
-			e.attack.hold_left = maxf(e.attack.hold_left, 0.05)  # 제 공격은 시작하지 않는다 (이어 노리기만 본다)
+			e.attack._cooldown = maxf(e.attack._cooldown, 0.05)  # 제 공격은 시작하지 않는다 (이어 노리기만 본다)
 			e.attack.tick(DT, e.global_position, player)
 
 
@@ -183,6 +183,31 @@ func test_foe_pairs_come_first() -> void:
 	_run(0.05)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_false()
+
+
+## 예고가 이미 떴으면 협공이 시작해도 끝까지 친다. 협공의 차례는 막지 않는다.
+func test_shown_tell_is_finished_when_a_pair_calls() -> void:
+	var pairs := FoePairs.attach(sp)
+	pairs.set_physics_process(false)
+	_dodge(Vector2(-60, 160))
+	_run(2.0, func() -> bool: return reads.step == LandingRead.Step.TELL)
+	pairs.step = FoePairs.Step.CALL
+	a.attack.hold_left = 0.0
+	_run(0.1)
+	assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_float(a.attack.hold_left).is_equal(0.0)
+	_run(2.0, func() -> bool: return reads.step == LandingRead.Step.AFTER)
+	assert_int(int(reads.counts["hit"])).is_equal(1)
+
+
+## 협공이 깨져 머뭇거리는 적장 (때릴 틈)은 고르지 않는다.
+func test_hesitating_foe_is_not_picked() -> void:
+	b.set_meta(BossPilsalAnswer.STAND, true)
+	b.attack.hold(5.0)
+	_dodge(Vector2(-60, 160))
+	_run(0.3)
+	assert_int(int(reads.counts["look"])).is_equal(0)
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_true()
 
 
 func test_gives_way_when_the_first_foe_chains() -> void:

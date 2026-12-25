@@ -4,7 +4,7 @@ extends Node
 ## 차례: 피함 → 내림 → 노려봄 (제자리에서 몸을 낮추고 영웅을 본다) → 온전한 예고 (그 순간 영웅 자리에 못 박힘) → 침 → 빈틈.
 ## 정답: 노려보면 한 걸음 더 걷거나 되돌아 내닫는다. 빗나가면 노린 적장이 open_time초 빈틈을 보인다.
 ## 지키는 것: 걸어서 나갈 여유가 있는 공격만 (내닫기 칸이 비어도 됨), 한 번에 하나·이어서 셋 없음, 묶기·끌기·쏘기·뛰기는 안 씀, 글자·새 도형 없음.
-## 협공 (FoePairs)이 먼저: 협공 중이면 시작하지 않고, 하던 것도 접는다. 대장의 공격과 대장은 끼지 않는다.
+## 협공 (FoePairs)이 먼저: 협공 중이면 시작하지 않고, 노려보던 것도 접는다 (이미 뜬 예고는 끝까지). 대장의 공격과 대장은 끼지 않는다.
 ## 생성기의 자식 노드 하나. 난수 없음. 수치는 LandingReadData.
 
 enum Step { IDLE, WATCH, LOOK, TELL, AFTER }
@@ -64,7 +64,7 @@ func tick(delta: float) -> void:
 	rest = maxf(rest - delta, 0.0)
 	if step == Step.IDLE:
 		return
-	if _hero == null or _hero.is_dead() or _pairs_busy():
+	if _hero == null or _hero.is_dead() or (_pairs_busy() and step < Step.TELL):  # 이미 뜬 예고는 끝까지 친다 (떴다 사라지면 못 읽음)
 		drop()
 		return
 	left -= delta
@@ -131,7 +131,7 @@ func _pick() -> void:
 	var best := INF
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e == null or not can_read(e):
+		if e == null or not can_read(e) or e.has_meta(BossPilsalAnswer.STAND) or e.attack.hold_left > 0.0:  # 머뭇거리는 적장 (협공이 깨진 뒤의 틈)은 안 고른다
 			continue
 		var d := e.global_position.distance_to(at)
 		if d >= best:
@@ -296,6 +296,8 @@ func _tell() -> void:
 
 ## 다른 적장은 새 공격을 미룬다 (이어서 셋이 없게). 대장은 그대로.
 func _hush() -> void:
+	if _pairs_busy():  # 협공이 시작했으면 그 차례를 막지 않는다
+		return
 	for c in sp.get_children():
 		var o := c as Enemy
 		if o and o != reader and _alive(o) and o.attack and CommanderSpacing.yields(o):
