@@ -17,7 +17,7 @@ uniform float spread = 0.17;
 // 옆윤곽을 부드럽게 하는 폭 (칸 너비의 몫).
 uniform float soft = 0.025;
 
-const int STEPS = 24;
+const int STEPS = 40;  // 한 걸음이 가는 깃대(~8px)보다 짧아야 한다: 24걸음(~10px)은 기운 깃대를 띄엄띄엄 놓쳐 빗살 층계가 보였다 (와키 12-25)
 
 float body(vec2 p, sampler2D t) {
 	vec2 q = o + p.x * mx + p.y * my;
@@ -30,7 +30,7 @@ float body(vec2 p, sampler2D t) {
 // 옆으로, 그리고 짚는 길을 따라 한 걸음만큼(v = 반 걸음) 번진 몸: 걸음 사이에 든 가는 칼날을 건너뛰면 옆이 빗살로 보인다.
 float near(vec2 p, vec2 v, sampler2D t) {
 	vec2 d = vec2(soft, 0.0);
-	return (body(p, t) + body(p + d + v * 0.5, t) + body(p - d - v * 0.5, t) + body(p + d * 0.5 - v, t) + body(p - d * 0.5 + v, t)) * 0.2;
+	return body(p, t) * 0.36 + (body(p + d * 0.8 + v * 0.7, t) + body(p - d * 0.8 - v * 0.7, t)) * 0.32;
 }
 
 // s에서 길의 반 걸음.
