@@ -100,3 +100,18 @@ func test_the_tally_tells_how_each_shout_ended() -> void:
 		var r: Dictionary = tally.ended()[0]
 		assert_str(r.end).is_equal(how)
 		assert_int(r.hits).is_equal(0)
+
+
+## 깨진 까닭: 방패를 돌아감 · 밀침 · 셋째를 때려서 끊음 (끝난 뒤에는 pairs.move가 비어 있다).
+func test_the_tally_names_why_the_shield_broke() -> void:
+	var a := _foe(Vector2(0, -160))
+	var b := _foe(Vector2(300, 60))
+	var m := pairs.data.moves[FoePairMoveData.Kind.SHIELD]
+	var r := {"done": 0, "delayed": 0, "duo": [a, b], "beat": 1, "at": FoePairs.Step.AMBUSH, "move": m}
+	pairs.spot = a.global_position
+	assert_str(PairTally.end_of(pairs, r)).is_equal("around")
+	pairs.spot += Vector2(m.push_px + 5.0, 0)
+	assert_str(PairTally.end_of(pairs, r)).is_equal("push")
+	r.beat = 3
+	r.at = FoePairs.Step.THIRD
+	assert_str(PairTally.end_of(pairs, r)).is_equal("cut")

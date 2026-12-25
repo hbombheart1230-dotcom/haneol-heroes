@@ -113,11 +113,12 @@ func _follow(p: FoePairs) -> void:
 	_watch_hero(MetaRef.valid(p.sp.target) as Node2D)
 	if p.step != FoePairs.Step.REST:
 		if _run.is_empty() or p.step == FoePairs.Step.CALL and int(_run.at) != FoePairs.Step.CALL:
-			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "dmg": 0, "stum": false, "done": p.done, "delayed": p.delayed, "duo": [p.herder, p.waiter], "near": -1}
+			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "dmg": 0, "stum": false, "move": p.move, "done": p.done, "delayed": p.delayed, "duo": [p.herder, p.waiter], "near": -1}
 			ends.append(_run)
 		if p.step != _run.at and p.step in [FoePairs.Step.HERD, FoePairs.Step.AMBUSH, FoePairs.Step.THIRD]:
 			_run.beat += 1
 		_run.at = p.step
+		_run.move = p.move
 		_run.stum = _run.stum or p.move != null and p.stumble > 0
 		_run.near = _nearest(p)
 	elif not _run.is_empty() and not _run.has("end"):
@@ -145,7 +146,10 @@ static func end_of(p: FoePairs, r: Dictionary) -> String:
 		return "stun"
 	if int(r.at) == FoePairs.Step.THIRD:
 		return "cut"
-	return "push" if p.move and FoePairMoves.pushed(p) else "around"
+	if int(r.beat) >= 2:  # 다시 겨눌 때는 돌아가도 안 끊긴다
+		return "push"
+	var m: FoePairMoveData = r.move  # 끝나면 p.move는 비어 있다
+	return "push" if m and guard.global_position.distance_to(p.spot) > m.push_px else "around"
 
 
 func _nearest(p: FoePairs) -> int:

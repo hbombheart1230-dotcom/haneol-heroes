@@ -145,14 +145,14 @@ func test_normal_breaks_at_the_first_stagger() -> void:
 	assert_int(pairs.broken).is_equal(1)
 
 
-## 다시 겨누는 동안 정말 밀치면 깨진다.
+## 다시 겨누는 동안 정말 밀려나면 깨진다 (규칙만 본다 — 지금 정예는 밀림 0.15배라 실제 한 방은 여기에 못 미친다, 검토 12-26).
 func test_a_real_push_breaks_the_second_aim() -> void:
 	_set_up(2)
 	_until(FoePairs.Step.AMBUSH)
 	_until(FoePairs.Step.TURN)
 	_until(FoePairs.Step.AMBUSH)
 	_step()
-	pairs.herder.knockback = Vector2(600.0, 0)  # 실제로 밀려나는 속도
+	pairs.herder.knockback = Vector2(600.0, 0)  # 밀려나는 속도를 바로
 	for i in 12:
 		if pairs.step != FoePairs.Step.REST:
 			_step()
