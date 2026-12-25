@@ -184,3 +184,24 @@ func test_no_pincer_with_a_wall_behind_the_hero() -> void:
 	pairs.pick_wave = -99
 	assert_object(FoePairMoves.pick(pairs)[0]).is_same(pairs.data.moves[0])
 	sp.arena_rect = was
+
+
+## 앞뒤 가위가 자리를 못 잡으면: 꺼 두면 미루고, 켜면 (FoePairData.instead) 그 자리에서 쓸기로 이어 끝까지 간다. 보통과 지옥.
+func test_pincer_without_room_goes_on_as_a_sweep() -> void:
+	for mode: int in [0, 2]:
+		for on: bool in [false, true]:
+			_set_up(mode)
+			pairs.only = 0
+			pairs.data = pairs.data.duplicate()
+			pairs.data.instead = on
+			_until(FoePairs.Step.PLACE)
+			pairs.herder.global_position = Vector2(40, -200)
+			pairs.waiter.global_position = Vector2(-40, -260)  # 둘 다 앞: 앞뒤로 못 섰다
+			pairs.left = 0.0
+			pairs.tick(DT)
+			var why := "난이도 %d 켬 %s" % [mode, on]
+			assert_int(pairs.step).override_failure_message(why).is_equal(FoePairs.Step.HERD if on else FoePairs.Step.REST)
+			assert_int(pairs.delayed).override_failure_message(why).is_equal(0 if on else 1)
+			if on:
+				_until(FoePairs.Step.REST)
+				assert_int(pairs.done).override_failure_message(why).is_equal(1)

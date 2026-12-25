@@ -137,7 +137,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 				p.delay()  # 방패가 서기 전에 영웅이 붙었다: 서서 맞지 않고 그만둔다
 			elif placed(p, hero) and quiet(p):
 				_first(p, hero)
-			elif p.left <= 0.0:
+			elif p.left <= 0.0 and not FoePairHerd.instead(p, hero):
 				p.delay()
 		FoePairs.Step.HERD:
 			p.waiter.attack.hold(0.3)

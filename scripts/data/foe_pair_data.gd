@@ -55,6 +55,9 @@ extends Resource
 @export var quiet_wait: float = 1.8
 ## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).
 @export var retry: float = 2.0
+## 앞뒤 가위가 자리를 못 잡으면 미루지 않고 쓸기로 이어 친다 (FoePairHerd.instead) · 다른 예고를 기다리는 초.
+@export var instead: bool = false
+@export var instead_max: float = 0.6
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
 @export var steady: bool = true
 ## 다른 협공들 (12-25): 두 적에게 맞는 것을 이 차례로 돌아가며 쓰고, 끝에 '몰고 기다렸다 치기'.

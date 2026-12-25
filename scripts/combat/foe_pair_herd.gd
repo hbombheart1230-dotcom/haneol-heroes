@@ -4,6 +4,7 @@ extends RefCounted
 ## 외침의 문 (메인 12-25): 네 협공 모두 다른 적장의 예고·돌진이 끝난 뒤에 외친다 — 외친 뒤 미루면 거짓 외침이 된다.
 
 static var no_wait := false  # 봇 전후 재기용 (HH_AP_PAIR_NOWAIT): 외침·몰이가 다른 예고를 안 기다리던 때 그대로
+static var instead_sim := false  # 재기용 (HH_AP_PAIR_INSTEAD=1)
 
 
 ## 지금 외쳐도 되나. 다른 예고가 떠 있으면 틱마다 다시 본다 (버리지 않는다). quiet_wait초가 지나도 안 비면 새 공격을 잠깐 막아 차례를 만든다
@@ -44,6 +45,27 @@ static func get_ready(p: FoePairs, hero: Node2D) -> void:
 		var off := a.rotated(turn if wide else -turn) if e == p.herder else b.rotated(turn)
 		var at := hero.global_position + off.normalized() * clampf(off.length(), d.ready_shooter if FoePairMoves.ranged(e) else d.ready_near, d.ready_far)
 		e.set_meta(FoePairMoves.GOAL, [p.sp.bounded(at), d.ready_speed, d.ready_near * 0.8, false])
+
+
+## 앞뒤 가위가 자리를 못 잡았다 (place_max초): 미루지 않고 몰이가 선 자리에서 바로 이 협공의 쓸기로 이어 친다 (외쳤으면 친다, 메인에 낸 안 12-26 —
+## 지옥 192판에서 앞뒤 가위의 넷 가운데 하나가 한 번도 못 치고 미뤄졌다). 거짓 = 할 수 없음 (꺼짐·쓸기가 안 닿음·화면 밖·instead_max초 넘게 다른 예고).
+static func instead(p: FoePairs, hero: Node2D) -> bool:
+	if not (p.data.instead or instead_sim) or p.move.kind != FoePairMoveData.Kind.PINCER or p.left <= -p.data.instead_max:
+		return false
+	var hit := p.sized(p.data.herd, p.herder)
+	if p.herder.global_position.distance_to(hero.global_position) > hit.length or not FoePairMoves._seen(p, p.herder) or not FoePairMoves._seen(p, p.waiter):
+		return false
+	if not FoePairMoves.quiet(p) or p.herder.attack.state != EnemyAttack.State.READY:
+		return true  # 다른 적장의 예고가 끝나기를 잠깐 기다린다
+	if not p.start_first(hit, hero):
+		return true
+	for e: Enemy in [p.herder, p.waiter]:
+		FoePairMoves.clear(e)
+	p.waiter.set_meta(BossPilsalAnswer.STAND, true)
+	p.move = FoePairLadder.herd(p)
+	p.spot = hero.global_position
+	p.axis = -p.herder.attack.aim_dir
+	return true
 
 
 static func stop_ready(p: FoePairs) -> void:
