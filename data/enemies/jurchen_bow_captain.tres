@@ -92,6 +92,7 @@ min_range = 280.0
 windup = 1.0
 radius = 75.0
 damage = 12
+kit_keep = true
 cooldown = 4.0
 recovery = 0.6
 bypass_cap = true

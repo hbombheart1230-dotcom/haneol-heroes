@@ -148,15 +148,17 @@ func _draw_top() -> void:
 	var p := _hero()
 	var near := nearest(list, p.global_position) if p else null
 	var vp := get_viewport()
-	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-d.edge_inset) if vp else Rect2()
+	var screen := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect() if vp else Rect2()
+	var mid := screen.get_center()
+	var view := BossFlagGuide.clear_of_hud(screen, d.edge_inset) if vp else Rect2()  # 체력 막대·안내 글·단추 밑에 안 깔리게
 	for f in list:
 		var at := f.global_position - global_position
 		if f == near:
 			var top := at + Vector2(0, -d.near_lift - 10.0 * sin(_t * TAU * 1.4))
 			_arrow(top, PI * 0.5, d.near_arrow * (SMALL if _small() else 1.0))
 		if view.has_area() and not view.has_point(f.global_position):
-			var e := BossFlagGuide.edge_point(view, view.get_center(), f.global_position) - global_position
-			_arrow(e, (f.global_position - view.get_center()).angle(), d.edge_arrow * (0.94 + 0.06 * _pulse()))
+			var e := BossFlagGuide.edge_point(view, mid, f.global_position) - global_position
+			_arrow(e, (f.global_position - mid).angle(), d.edge_arrow * (0.94 + 0.06 * _pulse()))
 
 
 func _arrow(at: Vector2, ang: float, px: float) -> void:

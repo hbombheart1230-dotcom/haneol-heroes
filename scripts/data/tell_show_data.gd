@@ -8,6 +8,8 @@ extends Resource
 
 const PATH := "res://data/ui/tell_show.tres"
 enum Mode { NOW, NONE, SHORT, LATE }
+## 둘레 표시를 깐 공격 (EnemyAttack meta, 값 = 그 공격 자료. BossMark.spawn이 단다).
+const RINGED := &"tell_ringed"
 
 @export var mode_by_level: PackedInt32Array = PackedInt32Array()
 ## (나) 예고 시간 배율과 바닥 (초, 이보다 짧게는 안 줄인다 — 예고 바닥 규칙 EnemyAIData.min_windup 0.6과 같게, 검토 aacdbaf5).
@@ -122,9 +124,20 @@ static func flanked(a: EnemyAttack) -> bool:
 	return a.escape_blocked.is_valid()  # BossMark.spawn이 양옆 띠를 깔 때만 넣고, 새 예고마다 비운다
 
 
+## 둘레 표시(BossMark AROUND: 화살 비·화약 단지·덫)가 깔린 예고인가. 둘레 원은 처음부터 보이니 가운데(제 원)도 함께 — 발밑만 늦거나 숨으면
+## 가장 맞기 쉬운 자리가 안전해 보였다 (12-25, 위 '가'와 같은 원칙). 가운데가 안 치는 공격(반지름 0)은 그대로.
+static func ringed(a: EnemyAttack) -> bool:
+	return a.data != null and a.has_meta(RINGED) and a.get_meta(RINGED) == a.data
+
+
+## 곁에 처음부터 보이는 표시가 깔려 가운데도 처음부터 보여야 하는 예고인가.
+static func middle_told(a: EnemyAttack) -> bool:
+	return flanked(a) or ringed(a)
+
+
 ## 이 예고의 바닥 그림을 지금 그리나 (a: 예고 중인 공격, level: 그 적의 난이도).
 func floor_visible(a: EnemyAttack, level: int) -> bool:
-	if flanked(a):
+	if middle_told(a):
 		return true
 	match mode_for(level):
 		Mode.NONE:

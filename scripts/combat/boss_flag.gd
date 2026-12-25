@@ -45,7 +45,7 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		if o and o.health and not o.health.is_dead():
 			EnemyDamage.update_mult(o))  # 남은 수로 막는 배율이 바뀐다
 	var d := data_of(e)
-	if d:
+	if d and not e.has_meta(BossFlagFar.REFILL):
 		var f := BossFrame.of(e)
 		if f.flag_powers_pilsal and f.flag_hint != "":  # 군기 = 필살의 힘 (12-17): 알림 글도 그 뜻으로
 			d = d.duplicate() as BossFlagData

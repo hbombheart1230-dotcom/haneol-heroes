@@ -92,6 +92,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		out.append(m)
 	if d.jaws:
 		TrapSnapFx.lay_center(e, a.data.radius)
+	if d.place == BossMarkData.Place.AROUND and not out.is_empty() and (a.data.kind != EnemyAttackData.Kind.SLAM or a.data.radius > 0.0):
+		a.set_meta(TellShowData.RINGED, a.data)  # 가운데도 처음부터 보이게
 	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
 		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
 			m.struck = true
