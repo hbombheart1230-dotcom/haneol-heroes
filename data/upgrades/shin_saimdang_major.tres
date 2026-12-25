@@ -49,7 +49,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"burst_ratio"
 op = 0
-value = 20.0
+value = 38.0
 
 [sub_resource type="Resource" id="Up_major_cloud"]
 script = ExtResource("2_up")
@@ -176,7 +176,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"prey_ratio"
 op = 0
-value = 3.0
+value = 9.0
 
 [sub_resource type="Resource" id="Up_major_focus"]
 script = ExtResource("2_up")
@@ -255,7 +255,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"flutter_ratio"
 op = 0
-value = 10.0
+value = 14.0
 
 [sub_resource type="Resource" id="Up_critter_flutter"]
 script = ExtResource("2_up")
@@ -277,7 +277,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 6.0
+value = 11.0
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")

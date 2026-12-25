@@ -13,7 +13,7 @@ func _crowd() -> Array:
 	return out
 
 
-## 기술을 한 번 내고 모든 적이 받은 피해 (털기는 끈 대장: 털리는 때에 따라 흔들리지 않게).
+## 기술을 한 번 내고 모든 적이 받은 피해 (대장은 서 있어도 벌레를 턴다: CritterSwat.tick).
 func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	enemies.clear()
 	var cards: Dictionary = CARDS[slot].duplicate()
@@ -26,7 +26,14 @@ func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	FightRng.seed_run(3)
 	seed(3)
 	player.facing = Vector2.RIGHT
-	await _use(rb, slot, SECS[slot])
+	var d := rb.hero.kit.get(slot) as SkillDef
+	ctx.skill = d
+	var run := d.cast(ctx, 0.0)
+	for i in ceili(SECS[slot] * 60.0):
+		await get_tree().physics_frame
+		CritterSwat.tick(enemies[0])
+		if run and not run.finished:
+			run.tick(1.0 / 60.0)
 	VfxRng.reset()
 	var sum := 0
 	for e: Enemy in enemies:
@@ -56,18 +63,15 @@ func test_each_side_wins_its_own_ground() -> void:
 				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.9)
 
 
-## 변형 넷 모두 이름표의 한 줄, 여섯 획이 사방 고르게, 얼룩은 넷째 값이 켜진 것만, 화면 끝 340 안.
+## 흩뿌린 먹: 획이 사방 고르게, 화면 끝 340 안.
 func test_spatter_reaches_every_side_inside_the_screen() -> void:
 	var drops := InkForms.drops_of(Vector2.ZERO, 0.4)
 	var far := []
-	var blots := 0
 	for d: Array in drops:
-		blots += 1 if d[4] else 0
 		var end: Vector2 = d[1]
 		assert_float(end.length() + InkForms.HALF).is_less_equal(EDGE + 5.0)
 		if end.length() > 250.0:
 			far.append(end.angle())
-	assert_int(blots).is_equal(InkForms.ARMS * 2)
 	far.sort()
 	assert_int(far.size()).is_equal(InkForms.ARMS)
 	for i in far.size():

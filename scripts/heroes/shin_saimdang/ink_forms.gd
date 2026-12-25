@@ -49,9 +49,9 @@ static func drops_of(at: Vector2, face: float) -> Array:
 			var way := face + TAU * i / ARMS
 			var near := NEAR + 25.0 * (i % 2)
 			if wave == 0:
-				out.append([at + Vector2.from_angle(way) * FLAT * 20.0, at + Vector2.from_angle(way) * FLAT * near, 0.0, 120.0])
+				out.append([at + Vector2.from_angle(way) * FLAT * 20.0, at + Vector2.from_angle(way) * FLAT * near, 0.0, 145.0])
 			else:
-				out.append([at + Vector2.from_angle(way) * FLAT * (near - 45.0), at + Vector2.from_angle(way + (0.1 if i % 2 == 0 else -0.1)) * FLAT * FAR, WAVE, 100.0])
+				out.append([at + Vector2.from_angle(way) * FLAT * (near - 45.0), at + Vector2.from_angle(way + (0.1 if i % 2 == 0 else -0.1)) * FLAT * FAR, WAVE, 125.0])
 	return out
 
 
