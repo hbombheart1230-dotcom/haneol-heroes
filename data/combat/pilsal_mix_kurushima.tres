@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="PilsalMixData" format=3]
+
+; 구루시마 필살 섞기 (12-25): ㉮ 사슬 끊기 (pilsal_answer/kurushima_hook) · ㉯ 태풍 물살 (여기) — 갑판 반쪽을 물살이 쓸고 물때 포격 세 발이 따라온다.
+; 반대쪽으로 피하기만 하면 되고, 끝나면 3초 지쳐 뱃전이 낮아진다 (기꺾 아님).
+; 피해: 물살 0.35 + 포격 0.05 x 3 = 0.5 (사용자 12-14 '다 맞으면 50%' 그대로).
+; 물살 뒤 회복 1.75초 = 마지막 포탄이 떨어질 때까지 (0.35 x 2 + 예고 1.0). 지침은 그 뒤부터.
+[ext_resource type="Script" path="res://scripts/data/pilsal_mix_data.gd" id="1_m"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="2_b"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="4_k"]
+[ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="5_h"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="6_c"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="7_hc"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="8_wind"]
+[ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="9_rain"]
+[ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="10_spray"]
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("3_a")
+hero_knock = 3
+kind = 0
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 2000.0
+windup = 2.0
+radius = 110.0
+damage = 22
+cooldown = 2.4
+recovery = 1.75
+bypass_cap = true
+resource_name = "tide_sweep"
+frame_hp_frac = 0.35
+
+[sub_resource type="Resource" id="Tide"]
+script = ExtResource("2_b")
+attack = SubResource("Sweep")
+label = "태풍 물살"
+cue_anim = &""
+down_time = 3.0
+
+[sub_resource type="Resource" id="Shell"]
+script = ExtResource("4_k")
+count = 1
+spread = 0.0
+radius = 95.0
+top_vfx = ExtResource("6_c")
+hero_top_vfx = ExtResource("7_hc")
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_h")
+streak = ExtResource("8_wind")
+streaks = 6
+streak_size = Vector2(300, 54)
+streak_alpha = 0.7
+flow_px = 640.0
+tint = Color(0.5, 0.7, 0.68, 1)
+lane_min = 0.0
+lane_max = 120.0
+rain = ExtResource("9_rain")
+rains = 8
+rain_lane_max = 130.0
+spray = ExtResource("10_spray")
+tell_alpha = 0.6
+
+[resource]
+script = ExtResource("1_m")
+plain = SubResource("Tide")
+shell = SubResource("Shell")
+pose = "l_slash"
+pose_to = 0.55
+look = SubResource("Look")

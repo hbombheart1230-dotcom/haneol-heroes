@@ -1,0 +1,142 @@
+extends PilsalWindowRig
+## 끌어당기는 바람 (BossFarWind, 12-25 사용자 "구루시마 멀리 있으면 바람으로 끌어들이게"): 멀리 약 3초 → 예고 0.8초 → 1초 끌기.
+
+const KURU := "res://data/enemies/myeongnyang_kurushima.tres"
+
+
+func after_test() -> void:
+	if player and player.hinder:
+		player.hinder.reset()
+	super()
+
+
+func _far(mode := 0) -> Enemy:
+	var b := _open(load(KURU), false, false)
+	b.difficulty_mode = mode
+	b.target = player
+	player.global_position = Vector2(0, 700)
+	return b
+
+
+## 바람만 돌린다 (영웅은 그 자리에서 밀림만 따라 움직인다). secs초 또는 stop이 참일 때까지, 지난 초.
+func _run(b: Enemy, secs: float, stop := Callable()) -> float:
+	var t := 0.0
+	while t < secs:
+		if stop.is_valid() and stop.call():
+			return t
+		BossFarWind.tick(b, DT)
+		b.attack.hold_left = maxf(b.attack.hold_left - DT, 0.0)
+		player.global_position += player.hinder.drift() * DT
+		player.hinder.tick(DT)
+		now += DT
+		t += DT
+	return t
+
+
+func _blowing(b: Enemy) -> Callable:
+	return func() -> bool: return BossFarWind.blowing(b)
+
+
+func test_values() -> void:
+	var d := (load(KURU) as EnemyData).boss_feel.far_wind
+	assert_float(d.far_px).is_equal(500.0)
+	assert_float(d.tell).is_equal_approx(0.8, 0.001)
+	assert_float(d.pull_px).is_equal(300.0)
+	assert_float(d.stop_px).is_greater(300.0)  # 끌려온 자리가 뱃칼(닿는 거리 286) 밖
+	for list: PackedFloat32Array in [d.far_time, d.every, d.settle]:  # 어려울수록 자주
+		assert_int(list.size()).is_equal(3)
+		assert_float(list[1]).is_less(list[0])
+		assert_float(list[2]).is_less(list[1])
+	assert_int(d.follow_from).is_equal(1)
+	for id in d.follow:  # 이을 수가 정말 있다
+		assert_bool((load(KURU) as EnemyData).patterns.any(func(a: EnemyAttackData) -> bool: return String(a.resource_name) == id)).override_failure_message(id).is_true()
+
+
+func test_it_pulls_a_far_hero_without_hurting() -> void:
+	var b := _far()
+	var hp := player.health.current
+	assert_float(_run(b, 6.0, _blowing(b))).is_between(2.9, 3.2)
+	var at := player.global_position
+	_run(b, 0.75)
+	assert_vector(player.global_position).is_equal(at)  # 예고 동안은 안 끌린다
+	_run(b, 1.2)
+	assert_bool(BossFarWind.blowing(b)).is_false()
+	assert_float(at.y - player.global_position.y).is_between(260.0, 330.0)
+	assert_float(b.get_meta(BossFarWind.MOVED)).is_between(260.0, 330.0)
+	assert_int(player.health.current).is_equal(hp)
+	assert_float(b.attack.hold_left).is_greater(0.5)  # 도착하자마자 치지 않는다
+	assert_vector(player.hinder.drift()).is_equal(Vector2.ZERO)
+	player.global_position = at
+	assert_float(_run(b, 20.0, _blowing(b))).is_between(9.5, 13.5)  # 되풀이 10초쯤
+	_drop()
+
+
+func test_a_near_hero_never_meets_it() -> void:
+	var b := _far()
+	player.global_position = Vector2(0, 460)
+	_run(b, 8.0)
+	assert_bool(b.has_meta(BossFarWind.COUNT)).is_false()
+	_drop()
+
+
+func test_stepping_aside_escapes() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	player.global_position.x += 200.0
+	var at := player.global_position
+	_run(b, 2.0)
+	assert_vector(player.global_position).is_equal(at)
+	assert_bool(BossFarWind.in_way(Vector2(140, 0), Vector2.ZERO, Vector2.UP, 150.0)).is_true()
+	assert_bool(BossFarWind.in_way(Vector2(160, 0), Vector2.ZERO, Vector2.UP, 150.0)).is_false()
+	_drop()
+
+
+func test_it_stops_short_of_the_blade() -> void:
+	var b := _far()
+	player.global_position = Vector2(0, 520)
+	_run(b, 6.0)
+	assert_float(player.global_position.y).is_between(365.0, 385.0)
+	_drop()
+
+
+## 필살이 돌거나 곧 열리면 안 분다. 부는 동안은 필살이 기다린다.
+func test_never_with_the_pilsal() -> void:
+	var b := _far()
+	BossBigBeat.of(b).clock.pending = true
+	_run(b, 5.0)
+	assert_bool(BossFarWind.blowing(b)).is_false()
+	BossBigBeat.of(b).clock.pending = false
+	_run(b, 6.0, _blowing(b))
+	assert_bool(BossFarWind.blowing(b)).is_true()
+	assert_bool(BossBigBeat.of(b)._can_start(b.attack)).is_false()
+	_drop()
+
+
+## 끊기면 (기절) 끌림도 자세도 걷힌다.
+func test_a_stun_ends_it() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	_run(b, 1.0)
+	assert_vector(player.hinder.drift()).is_not_equal(Vector2.ZERO)
+	b.phase_invuln = 1.0
+	_run(b, DT)
+	assert_bool(BossFarWind.blowing(b)).is_false()
+	assert_vector(player.hinder.drift()).is_equal(Vector2.ZERO)
+	assert_bool(b.has_meta(BossHeldPose.META)).is_false()
+	_drop()
+
+
+## 어려움은 바람 뒤에 화포나 갈고리를 골라 둔다 (예고는 평소대로).
+func test_hard_follows_up() -> void:
+	var b := _far(1)
+	_run(b, 5.0, _blowing(b))
+	_run(b, 2.0)
+	assert_array(["cannon", "hook"]).contains([String(b.attack.data.resource_name)])
+	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+	_drop()
+
+
+## 다른 대장은 그대로.
+func test_only_kurushima() -> void:
+	for d in _bosses():
+		assert_bool(d.boss_feel.far_wind != null).override_failure_message(String(d.id)).is_equal(d.id == &"myeongnyang_kurushima")

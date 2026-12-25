@@ -59,6 +59,8 @@ static func _throw(e: Enemy, p: Player, away: Vector2, d: PilsalHitLookData) -> 
 
 ## 피했다: 지금의 글 + 필살이 스쳐 가는 바람 한 줄기.
 static func dodged(e: Enemy, p: Player) -> void:
+	if PilsalMix.on(e):  # 문제 없는 필살을 제 발로 피했다: '피하라!'를 거둔다
+		HintRule.solve(e, HintRule.DODGE)
 	BigBeatCueView.dodged(e)
 	var fb := Feedback.instance
 	if GameTime.clock.is_valid() or fb == null or fb.fx == null or p == null or e == null:
