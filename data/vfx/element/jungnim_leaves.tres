@@ -137,7 +137,8 @@ cuts = {
 }
 own_band_thrust = false
 gather = SubResource("Gather")
-gather_r = Vector2(150, 45)
+gather_lift = 130.0
+gather_r = Vector2(95, 16)
 art_own_colour = true
 art_layers = true
 ; 효과 볼륨 12-22: 대숲 낫질만 친 뒤 바닥에 잎 고리가 내려앉음 (낫 고리 그림을 decal로 — 바닥 층 ground_*는 대장 판에 안 보임; 몸 자리, 1.4초에 걸쳐 옅어짐) — 영웅 3·4단계 대비 89/85% → 90% 위
