@@ -88,9 +88,9 @@ func _vp() -> Vector2:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(choices.size(), 1)
-	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - 48.0 - gap * (n - 1)) / n)
-	var total := w * n + gap * (n - 1)
-	var x0 := (vp.x - total) * 0.5
+	var gap := FormPairUiData.get_default().form_gap if _has_forms() else self.gap
+	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - gap * (n - 1) - (32.0 if _has_forms() else 48.0)) / n)
+	var x0 := (vp.x - w * n - gap * (n - 1)) * 0.5
 	var h := card_height(w, vp)
 	return Rect2(x0 + i * (w + gap), vp.y * 0.5 - h * 0.5, w, h)
 

@@ -13,6 +13,8 @@ const FOCUS := &"focus"
 @export var focus_word: String = "몰아치기"
 
 @export_group("변형 그림")
+## 변형 손의 패 사이 (화면 px): 테 두른 두 장이 한 덩어리로 보이지 않게 평소(16)보다 넓게, 패 크기는 그대로.
+@export var form_gap: float = 26.0
 ## 기술 그림의 금테를 잘라 내는 몫 (한쪽).
 @export var icon_trim: float = 0.086
 @export var stroke_color: Color = Color(1.0, 0.97, 0.89)
