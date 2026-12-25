@@ -76,7 +76,11 @@ void fragment() {
 			float top = texture(noise_tex, vec2(x * 0.42 * cells + 0.5, p.y * 0.012 + t * 0.12)).r;
 			float hold = max(shell, burst * burst);
 			float len = clamp(0.62 + (top - 0.5) * 2.4 * jag + 0.38 * hold, 0.42, 1.05) * mix(rest, 1.0, hold) * mix(0.3, 1.0, level);
-			float e = (len - s) / 0.24 + (lick - 0.5) * 3.2 * tongue * smoothstep(0.05, 0.5, s) * (1.0 - 0.3 * shell) + (br - 0.5) * 1.6;
+			// 끝까지 남은 길: 뿌리 지도의 끝(fd.x = 0)이나 칸 끝에 닿기 전에 혀마다 제 높이에서 좁아져 뾰족하게 끝난다
+			// (12-25 사용자 "불꽃 끝이 잘린다": 껍질·걷힘 동안은 len이 1을 넘어 혀가 지도 끝에서 평평하게 끊겼다).
+			float side = min(UV.x, 1.0 - UV.x) * span.x;
+			float room = min(fd.x, min(side, UV.y * span.y));
+			float e = min(len - s, room * 1.8 - mix(0.2, 0.38, tongue)) / 0.24 + (lick - 0.5) * 3.2 * tongue * smoothstep(0.05, 0.5, s) * (1.0 - 0.3 * shell) + (br - 0.5) * 1.6;
 			float a = smoothstep(0.0, 0.25 + 0.6 * wisp, e) * smoothstep(0.012, 0.07, fd.x);
 			a *= mix(0.55, 1.0, smoothstep(0.0, 0.14, s));  // 뿌리는 옅게
 			a *= mix(0.45 + 0.3 * shell, 1.0, smoothstep(0.34, 0.48, br + 0.06));  // 마른 붓 결
@@ -87,8 +91,7 @@ void fragment() {
 			float g = ground * smoothstep(0.0, 0.4, tip) * low * mix(0.2, 1.0, smoothstep(0.42, 0.56, br)) * 0.8;
 			e = g > a * low ? clamp(tip * 2.5, 0.35, 1.2) : e;
 			a = max(a * low, g);
-			float rim = min(UV.x, 1.0 - UV.x) * span.x;  // 칸 끝에 닿기 전에 결 따라 스러진다 (거인이 곧은 금으로 잘리지 않게)
-			a *= smoothstep(0.03, 0.26, min(rim, UV.y * span.y) * (0.5 + br));
+			a *= smoothstep(0.0, 0.07, min(side, UV.y * span.y));  // 칸 끝의 마지막 안전줄 (꼴은 위의 room이 만든다)
 			float core = smoothstep(0.2, 1.6, e) * 0.55 + (br - 0.5) * 2.6 + 0.3 * burst;
 			vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(-0.05, 0.3, core));
 			col = mix(col, light_color.rgb, smoothstep(0.45, 0.9, core));
