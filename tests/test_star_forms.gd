@@ -1,0 +1,97 @@
+extends CardsV4Rig
+## 성좌진 변형 둘 (32): 쓸어버리기 '터지는 별' · 몰아치기 '모이는 별빛'. 거듭 긋기를 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
+
+const SJ := preload("res://data/heroes/sejong.tres")
+const DT := 1.0 / 60.0
+const FULL := {&"star_dmg": 3, &"star_more": 3, &"star_redraw": 1}
+const PTS: Array[Vector2] = [Vector2(-150, 0), Vector2(0, -60), Vector2(150, 0)]
+
+
+func _finish(form: StringName, foes: Array) -> Dictionary:
+	var cards := FULL.duplicate()
+	if form != &"":
+		cards[form] = 1
+	var s := _build(SJ, cards).hero.kit.charge as ConstellationSkill
+	enemies.clear()
+	var made: Array[Enemy] = []
+	for f in foes:
+		made.append(_foe(f[0], f[1]))
+	ctx.skill = s
+	return {"s": s, "foes": made, "fx": StarForms.finish(s, ctx, PackedVector2Array(PTS))}
+
+
+func _hits(r: Dictionary) -> Array:
+	return r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))
+
+
+func _run(fx: Node, secs: float) -> void:
+	fx.set_physics_process(false)
+	for i in ceili(secs / DT):
+		if not fx.is_queued_for_deletion():
+			fx._physics_process(DT)
+
+
+func after_test() -> void:
+	super.after_test()
+	for n in get_children():
+		if n is StarPopFx or n is StarGatherFx:
+			n.free()
+
+
+func test_completion_without_a_form_still_redraws() -> void:
+	var r := _finish(&"", [[Vector2(40, 0), BOSS]])
+	assert_object(r.fx).is_null()
+	assert_int(r.s.redraws).is_greater(0)
+	assert_bool(StarForms.picked(r.s)).is_false()
+
+
+func test_pop_hits_many_once_each() -> void:
+	var foes := []
+	for p in PTS:
+		for i in 4:
+			foes.append([p + Vector2.from_angle(TAU * i / 4.0) * 60.0, SOLDIER])
+	var r := _finish(&"star_pop", foes)
+	_run(r.fx, 4.0)
+	assert_int(_hits(r).max()).is_equal(1)
+	assert_int(_hits(r).min()).is_equal(1)
+	assert_bool(r.fx.is_queued_for_deletion()).is_true()
+
+
+func test_gather_hits_only_the_strongest_once() -> void:
+	var r := _finish(&"star_gather", [[Vector2(20, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, 80), MID]])
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([0, 1, 0])
+	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gather_ratio))
+	assert_bool(r.fx.is_queued_for_deletion()).is_true()
+
+
+## 닿기 0.1초 전에 자리를 정한다: 그 전에는 따라가고, 그 뒤에 크게 뛰어 피하면 빗나간다.
+func test_gather_misses_a_foe_that_leaps_after_the_lock() -> void:
+	for late: bool in [false, true]:
+		var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
+		var fx: StarGatherFx = r.fx
+		_run(fx, fx.strike_at() - fx.d.gather_lock * (0.5 if late else 2.0))
+		r.foes[0].global_position += Vector2(-250, 0)
+		_run(fx, 4.0)
+		assert_bool(fx.struck).is_true()
+		assert_array(_hits(r)).override_failure_message("late %s" % late).is_equal([0 if late else 1])
+
+
+func test_gather_moves_on_when_the_foe_falls() -> void:
+	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])
+	r.foes[0].health.current = 0
+	_run(r.fx, 4.0)
+	assert_array(_hits(r)).is_equal([0, 1])
+
+
+func test_no_foe_no_gather() -> void:
+	assert_object(_finish(&"star_gather", []).fx).is_null()
+
+
+## 별마다 획의 각도와 길이가 다르고, 같은 별은 틀이 바뀌어도 그대로다 (떨리지 않게).
+func test_stars_are_drawn_a_little_different() -> void:
+	assert_vector(StarBrush.stroke(0, 1.0)).is_equal(StarBrush.stroke(0, 1.0))
+	assert_float(StarBrush.stroke(0, 1.0).y).is_not_equal(StarBrush.stroke(0, 3.4).y)
+	var one := StarBrush.new()
+	one.add(Vector2.ZERO, 100.0, 1.0, 1.0, 1.0)
+	assert_int(one._idx.size()).is_equal(StarBrush.LONG.size() * 6)
