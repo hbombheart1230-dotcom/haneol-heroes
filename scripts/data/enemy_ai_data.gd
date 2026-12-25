@@ -124,34 +124,38 @@ extends Resource
 ## ㉮ 공격권 돌려주기: 공격이 한참 남은(쿨다운 token_lead초 넘게) 근접 적은 공격권을 쥐지 않는다 → 쉬는 3마리가 자리를 막지 않고 다음 적이 바로 든다.
 @export var token_return_level: int = -1
 @export var token_lead: float = 0.5
-## 둘레 자리 (RingSlots, 사용자 12-25 "규칙없이 다 달려들어서"): 근접 졸병이 영웅 둘레의 서로 다른 각도 자리를 하나씩 잡고 와서 돌다가,
-## 안쪽이 비면 가장 가까운 하나가 들어간다. 안쪽 = 공격권(max_melee_tokens). 이 난이도 단계부터 (-1 = 끔, 예전처럼 곧장).
-@export var rest_ring_level: int = -1
-## 줄마다 자리 수. 첫 줄은 hold_radius, 다음 줄은 slot_row_gap(px)씩 바깥.
-@export var slot_counts: PackedInt32Array = PackedInt32Array([10, 12, 14])
-@export var slot_row_gap: float = 80.0
-## 바깥 줄 하나의 값(px): 이만큼보다 멀리 돌아야 하면 앞줄 대신 가까운 뒷줄에 선다.
-@export var slot_row_cost: float = 160.0
-## 이 거리(px) 안에서 자리를 잡는다. 자리에서 도는 걸음(px/초). 자리에 닿았다고 보고 느려지는 거리(px).
-@export var slot_from: float = 620.0
-@export var slot_walk: float = 36.0
-@export var slot_arrive: float = 40.0
-## 자리가 이 각(라디안) 넘게 옆이면 영웅을 가로지르지 않고 둘레로 돈다.
-@export var slot_round: float = 0.6
-## 더 나은 자리를 다시 보는 사이(초), 이만큼(px) 나아야 옮긴다.
-@export var slot_look: float = 0.7
-@export var slot_keep: float = 90.0
-## 영웅이 움직이면 자리도 이만큼(초) 늦게 따라간다 (적마다 0.6~1.4배).
-@export var slot_lag: float = 0.3
-## 안쪽에 함께 든 적은 영웅에서 본 방향이 이만큼(도) 넘게 다르다.
-@export var front_apart_deg: float = 45.0
-## 뒤로 빠지는 빠르기 몫 (갑자기 뒷걸음쳐 겁먹은 듯 보이지 않게).
-@export var rest_back_k: float = 0.45
+## 떠돌이 졸병의 작은 대형 (GruntSquads, 사용자 12-25 "규칙없이 다 달려들어서"): 몇씩 모여 둘레에 활꼴로 서서 돌고, 한 무리씩 들어와 친 뒤
+## 물러난다. 이 난이도 단계부터 (-1 = 끔, 예전처럼 저마다 곧장).
+@export var squad_level: int = -1
+## 기다리는 활꼴(count = 한 무리 최대)과 들어왔을 때의 활꼴. 쓰는 값: count·shape·spacing·radius.
+@export var squad_wait: FormationData
+@export var squad_in: FormationData
+## 자리가 모자라면 뒷줄 (줄 수, 줄 사이 px). 무리끼리 벌리는 각(라디안).
+@export var squad_rows: int = 2
+@export var squad_row_gap: float = 75.0
+@export var squad_apart: float = 0.25
+## 기다리며 옆으로 도는 걸음 (px/초), 설 곳을 다시 보는 사이(초), 영웅을 따라가는 늦음(초).
+@export var squad_drift: float = 34.0
+@export var squad_look: float = 0.5
+@export var squad_lag: float = 0.2
+## 이만큼(px) 안이면 자리에 가까워 느려지고, 이 각(라디안) 넘게 옆이면 영웅을 가로지르지 않고 둘레로 돈다.
+@export var squad_arrive: float = 40.0
+@export var squad_round: float = 0.7
+## 다 섰다고 보는 자리 오차 평균(px), 못 서도 이만큼(초) 지나면 들어간다.
+@export var squad_formed: float = 80.0
+@export var squad_wait_max: float = 2.5
+## 들어온 무리: 모두 한 번씩 치면 물러난다. 적어도·길어도 이만큼(초). 다음 무리까지 사이(초).
+@export var squad_in_min: float = 0.6
+@export var squad_in_max: float = 2.6
+@export var squad_gap: float = 0.15
+## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다.
+@export var squad_pressed: float = 125.0
+## 뒤로 빠지는 빠르기 몫.
+@export var rest_back_k: float = 0.6
 ## 맞은 지 이만큼(초) 안인 적은 자리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).
 @export var rest_hit_stay: float = 0.8
-## 자리를 잡는 졸병끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
+## 떠돌이 졸병끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥)과 기다릴 때 밀어내는 세기 (달리는 힘 = 1).
 @export var ring_gap: float = 60.0
-## 자리로 가는 졸병이 서로 밀어내는 세기 (달리는 힘 = 1). 약하면 같은 데서 나온 둘이 나란히 붙어 온다 (만주 넷째 물결 점 그림 12-25).
 @export var ring_push: float = 2.0
 ## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
 @export var lead_aim_level: int = -1

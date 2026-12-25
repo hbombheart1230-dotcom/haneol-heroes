@@ -28,5 +28,5 @@ static func count() -> int:
 
 
 static func clear() -> void:
-	RingSlots.clear()
+	GruntSquads.clear()
 	_holders.clear()

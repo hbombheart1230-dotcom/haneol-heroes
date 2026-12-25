@@ -24,15 +24,10 @@ var level: int = 0
 var ready_in: float = 0.0
 var hero_vel: Vector2 = Vector2.ZERO
 var hit_age: float = INF  # 마지막으로 맞은 뒤 지난 초
-## 자리 잡기 (RingSlots, EnemySteer.sense가 매 틱 알려 준다): 졸병인가 (정예·중장은 제 규칙), 싸움 시각, 내 자리, 걸을 수 있는 곳.
+## 작은 대형 (GruntSquads, EnemySteer.sense가 매 틱 알려 준다): 졸병인가 (정예·중장은 제 규칙), 내 자리.
 var grunt: bool = true
-var now: float = 0.0
 var me: Vector2 = Vector2.ZERO
-var ground: PackedVector2Array = PackedVector2Array()
-## 내가 보는 영웅 자리: 조금씩 늦게 따라간다 (적마다 달라 내닫기에 한꺼번에 돌지 않는다).
-var seen: Vector2 = Vector2.INF
-var on_ring: bool = false  # 이번 걸음에 둘레 자리로 가거나 자리에 섰나
-var _look_at: float = -INF  # 다음에 더 나은 자리를 볼 시각
+var on_ring: bool = false  # 내 무리가 둘레에서 차례를 기다리는 중 (스스로 예고를 시작하지 않는다, EnemySetup)
 
 
 func _init(p_ai: EnemyAIData, p_beh: EnemyBehaviourData, p_id: int, p_melee: bool) -> void:
@@ -67,12 +62,12 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 			return dir
 	if not melee:
 		return dir
+	if in_squad() and GruntSquads.squad_of(id):
+		return _squad_steer(dir)
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
-	if not can_take:  # 쉬는 적은 공격권을 놓고, 둘레 자리로 빠져 돈다 (칠 때가 되면 다시 달라고 한다)
+	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
-		return _to_slot(dir, dist) if takes_slot() and hit_age >= ai.rest_hit_stay else dir
-	if takes_slot():
-		return _slot_steer(dir, dist)
+		return dir
 	if dist <= ai.engage_radius and AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens)):
 		return dir
 	if dist > ai.release_radius:
@@ -89,47 +84,19 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	return (radial + side).limit_length(1.0)
 
 
-## 둘레 자리를 잡는 적인지: 곧장 쫓는 근접 졸병만 (매복·뛰기·정예·중장은 제 움직임 그대로).
-func takes_slot() -> bool:
-	return grunt and melee and EnemyAIData.on(ai.rest_ring_level, level) and style() == EnemyBehaviourData.Style.CHASE
+## 작은 대형으로 다니는 적인지: 곧장 쫓는 근접 졸병만 (매복·뛰기·정예·중장은 제 움직임 그대로).
+func in_squad() -> bool:
+	return grunt and melee and EnemyAIData.on(ai.squad_level, level) and style() == EnemyBehaviourData.Style.CHASE
 
 
-## 칠 준비가 된 졸병: 안쪽이 비고 내 차례면 공격권을 받아 뛰어들고, 아니면 둘레 자리로.
-func _slot_steer(dir: Vector2, dist: float) -> Vector2:
-	if dist > ai.release_radius:
+## 무리의 제 자리로. 차례가 온 무리만 공격권을 쥔다. 막 맞은 적은 예전처럼 다가선다 (연타가 이어지는 맛).
+func _squad_steer(dir: Vector2) -> Vector2:
+	on_ring = not GruntSquads.is_inside(id)
+	if on_ring:
 		AttackTokens.release(id)
-	var ang := (-dir).angle()
-	if not AttackTokens.has(id):
-		RingSlots.step_out(id)
-		var first := dist <= ai.engage_radius and RingSlots.my_turn(id, ai, now, dist, ang)  # 자리가 없어도 손은 들어 둔다 (비는 순간 가장 가까운 적이 들게)
-		if not first or not AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens)):
-			return _to_slot(dir, dist)
-	RingSlots.enter(id, ang)
-	return dir
-
-
-func _to_slot(dir: Vector2, dist: float) -> Vector2:
-	RingSlots.step_out(id)
-	if dist > ai.slot_from:  # 멀면 그냥 다가온다
-		RingSlots.leave(id)
-		return dir
-	var slot := RingSlots.of(id)
-	if slot < 0 or now >= _look_at:
-		_look_at = now + ai.slot_look * (0.8 + 0.1 * (id % 5))
-		slot = RingSlots.take(id, ai, now, seen, me, ground)
-	if slot < 0:
-		return dir
-	on_ring = true
-	return RingSlots.walk(slot, ai, now, seen, me)
-
-
-## 내가 보는 영웅 자리를 늦게 따라가게 (구역을 건너뛰어 멀어졌으면 바로).
-func look(hero: Vector2, at: float) -> void:
-	var dt := clampf(at - now, 0.0, 0.25)
-	now = at
-	if seen.distance_to(hero) > ai.slot_from or not seen.is_finite():
-		seen = hero
-	seen = seen.lerp(hero, 1.0 - exp(-dt / maxf(ai.slot_lag * (0.6 + 0.2 * (id % 5)), 0.01)))
+	else:
+		AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens))
+	return dir if hit_age < ai.rest_hit_stay else GruntSquads.walk(id, ai, me)
 
 
 ## 거리 유지 고리 (C1): 대상 쪽으로 파고드는 성분을 stop_dist 앞 band부터 줄여 stop_dist에서 0으로,
@@ -240,5 +207,5 @@ static func volley_open(ai_data: EnemyAIData, now_sec: float) -> bool:
 
 
 func forget() -> void:
-	RingSlots.forget(id)
+	GruntSquads.forget(id)
 	AttackTokens.release(id)

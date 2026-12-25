@@ -5,15 +5,15 @@ extends "res://tools/sim/game_autopilot.gd"
 var _crowd: CrowdTally
 
 
-## 글자 → 값: h 첫 줄 거리 · r 줄 사이 · b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 몸 간격 · w 자리 도는 걸음 · a 안쪽 방향 차 · k 맞은 뒤 머무는 초.
-const KEYS := {"h": &"hold_radius", "r": &"slot_row_gap", "b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap", "w": &"slot_walk", "a": &"front_apart_deg", "k": &"rest_hit_stay"}
+## 글자 → 값: b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 몸 간격 · w 도는 걸음 · i 들어와 있는 가장 긴 초 · f 다 섰다고 보는 오차 · k 맞은 뒤 머무는 초.
+const KEYS := {"b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap", "w": &"squad_drift", "i": &"squad_in_max", "f": &"squad_formed", "k": &"rest_hit_stay"}
 
 
 func _initialize() -> void:
 	var v := OS.get_environment("HH_AP_CROWD")
 	var ai: EnemyAIData = Enemy.AI
 	if v == "off":
-		ai.rest_ring_level = -1
+		ai.squad_level = -1
 	else:
 		for kv in v.split("_", false):
 			if not KEYS.has(kv[0]):
@@ -22,8 +22,8 @@ func _initialize() -> void:
 				return
 			var num := float(kv.substr(1))
 			ai.set(KEYS[kv[0]], int(num) if kv[0] == "t" else num)
-	print("[crowd-set] '%s' ring %d hold %.0f row %.0f back %.2f lead %.2f tokens %d walk %.0f apart %.0f" % [v, ai.rest_ring_level, ai.hold_radius, ai.slot_row_gap,
-		ai.rest_back_k, ai.token_lead, ai.max_melee_tokens, ai.slot_walk, ai.front_apart_deg])
+	print("[crowd-set] '%s' squads %d of %d wait %.0f in %.0f max %.1fs lead %.2f tokens %d" % [v, ai.squad_level, ai.squad_wait.count, ai.squad_wait.radius,
+		ai.squad_in.radius, ai.squad_in_max, ai.token_lead, ai.max_melee_tokens])
 	super()
 
 

@@ -66,7 +66,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
 		e.attack.big_defer = func() -> bool: return BossDebuff.defers(e) or BossHush.defer(e) or BossFairGate.unread_held(e)  # + 끌어온 뒤 못 읽는 수 잠깐 없음 (틀만)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
-		e.attack.hush_hold = func() -> bool: return BossHush.gate(e) or CommanderSpacing.holds(e)  # + 적장끼리 같은 순간 치지 않게 (12-10)
+		e.attack.hush_hold = func() -> bool: return BossHush.gate(e) or CommanderSpacing.holds(e) or (e.brain and e.brain.on_ring)  # 차례를 기다리는 무리 (GruntSquads) + 적장끼리 같은 순간 치지 않게 (12-10)
 		e.attack.fire_hold = func() -> bool: return BossFairGate.fire_held(e)  # 틀 우두머리 큰 수 예고 동안 쏘지 않고 기다림 (12-13)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
