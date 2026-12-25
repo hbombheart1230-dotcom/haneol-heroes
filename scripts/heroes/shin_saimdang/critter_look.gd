@@ -4,8 +4,8 @@ extends RefCounted
 ## 꼬리 먹 획(회색 세모 줄로 읽혔다)은 안 그리며, 사임당 몸 위에 앉은 그림은 몸 밖으로 비켜 그린다. 판정은 어느 것도 바꾸지 않는다.
 
 const SIZE_VARY := 0.14             ## 크기가 이만큼 크거나 작다
-const BODY := Vector2(0.0, -46.0)   ## 사임당 몸 가운데 (발 기준)
-const BODY_R := Vector2(34.0, 58.0) ## 그 몸의 반 너비·반 높이
+const BODY := Vector2(0.0, -50.0)   ## 사임당 몸 가운데 (발 기준)
+const BODY_R := Vector2(40.0, 66.0) ## 그 몸의 반 너비·반 높이
 
 
 static func flap(c: SummonCritter) -> float:

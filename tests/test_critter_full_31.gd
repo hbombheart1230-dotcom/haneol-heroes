@@ -26,8 +26,7 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int, reach:
 			b.apply(u)
 	var tap := b.hero.kit.tap as CritterSkill
 	if reach > 0.0:
-		tap.set("little_reach", reach)
-		tap.set("spill_reach", reach)
+		tap.set("full_reach", reach)
 	if ground != "대장":
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
@@ -54,12 +53,12 @@ func _tough(id: String) -> EnemyData:
 
 func test_probe() -> void:
 	var has := "little_reach" in CritterSkill.new()
-	for reach: float in ([1.4, 1.9, 2.5] if has else [0.0]):
+	for reach: float in ([1.5, 2.0, 2.6] if has else [0.0]):
 		for ground: String in ["떼", "섞임", "대장"]:
-			if ground == "대장" and reach > 1.5:
+			if ground == "대장" and reach > 1.5 and reach < 2.5:
 				continue
 			for plum: bool in [false, true]:
-				for hand: String in HANDS:
+				for hand: String in ["완성"] if reach > 1.5 else ["많이1", "많이3", "완성"]:
 					var dmg := 0
 					var most := 0
 					var mean := 0.0

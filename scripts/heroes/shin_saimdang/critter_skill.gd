@@ -32,9 +32,10 @@ const LITTLE_SIZE := 0.9
 @export var spill_bites: int = 3
 ## 벌레 패가 있을 때 화면에 함께 있는 풀벌레 수 (작은 나비·갈라진 나비까지): 갈라짐은 이 안에서만 (31, 메인 12-26 '열 안팎').
 @export var shown_max: int = 10
-## 줄인 나비의 몫은 한 입을 키우지 않고 옆 적 물기로 채운다 (대장급은 옆 적 물기에서 빠지니 그대로): 작은 나비·갈라진 나비의 bite_radius 배율.
-@export var little_reach: float = 1.8
-@export var spill_reach: float = 1.8
+## 줄인 나비의 몫은 한 입을 키우지 않고 옆 적 물기로 채운다 (대장급은 옆 적 물기에서 빠지니 그대로): bite_radius 배율 (작은 나비 / 갈라진 나비 / 완성의 큰 벌레).
+@export var little_reach: float = 2.2
+@export var spill_reach: float = 2.2
+@export var full_reach: float = 2.0
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
 @export var extra_bites: int = 0
@@ -150,7 +151,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var n := count + extra_butterflies
 	if max_alive > 0:
 		n = mini(n, max_alive)
-		_trim(ctx, max_alive - n)
+		_trim(ctx, (mini(max_alive, maxi(shown_max, n)) if worm_cards() > 0 else max_alive) - n)
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
@@ -160,6 +161,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.add_to_group(GROUP)
 		if spill > 0:
 			c.on_second = _spill.bind(ctx, life)
+			c.reach = full_reach
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	_littles(ctx, mini(count, n), life)
 	if ctx.fx:
