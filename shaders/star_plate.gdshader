@@ -145,9 +145,9 @@ void fragment() {
 		o = vec4((ink.rgb + (1.0 - hairs.r) * 0.25) * line, line) + o * (1.0 - line);
 		// 고동의 금빛: 먹선 안쪽에서 가늘게 터진다
 		float cw = w * 0.42 * sqrt(lit);
-		float core = (1.0 - smoothstep(cw * 0.5, cw * 0.5 + 1.2, edge)) * gate * smoothstep(0.04, 0.3, lit);
+		float core = (1.0 - smoothstep(cw * 0.5, cw * 0.5 + 1.2, edge)) * gate * smoothstep(0.16, 0.5, lit);  // 꺼지면 완전한 먹 (옅은 금이 남으면 올리브빛으로 탁하다)
 		o = mix(o, vec4(mix(gold.rgb, hot.rgb, (1.0 - smoothstep(0.0, cw * 0.35 + 0.4, edge)) * lit), 1.0), core);
-		o.rgb += gold.rgb * exp(-edge / (half_px * (0.05 + 0.1 * lit))) * gate * lit * 0.6 * (0.6 + 0.8 * hair);
+		o.rgb += gold.rgb * exp(-edge / (half_px * (0.05 + 0.1 * lit))) * gate * lit * smoothstep(0.08, 0.35, lit) * 0.6 * (0.6 + 0.8 * hair);
 		o *= heal * fade;
 		o.rgb += mix(gold.rgb, hot.rgb, 0.3) * lit * (0.26 + 0.8 * hair) * 0.36 * open * reach_k;  // 맞는 폭 끝까지 번진 빛
 		o.rgb += hot.rgb * exp(-star / (half_px * half_px * 0.07)) * 0.4 * lit * open;     // 박힌 별 자리
