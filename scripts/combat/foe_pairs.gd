@@ -227,7 +227,7 @@ func finish() -> void:
 	rest(data.every)
 
 
-## 영웅이 끊었다 (방패를 돌아가거나 밀치거나 휘청이게 함): 쏘던 쪽이 머뭇거린다.
+## 영웅이 끊었다 (방패를 휘청이게 함, 보통은 돌아가도): 쏘던 쪽이 머뭇거린다.
 func break_by_hero() -> void:
 	_break(waiter)
 

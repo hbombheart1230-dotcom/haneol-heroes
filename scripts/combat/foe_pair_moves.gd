@@ -2,7 +2,7 @@ class_name FoePairMoves
 extends RefCounted
 ## 협공의 종류 (FoePairMoveData, 사용자 12-25): 앞뒤 가위 · 방패와 활 · 번갈아 돌진. 짝·쉼·외침·깨짐은 FoePairs, 여기는 자리 잡기와 차례.
 ##   앞뒤 가위: 하나가 앞을 막고 짧게 → 떨어진 순간 뒤로 돈 쪽이 처음 겨눈 그 줄로 좁게. 물러나면 뒤에 걸리고, 옆으로 한 번 피하면 둘 다 빗나간다.
-##   방패와 활: 쏘는 적이 물러나고, 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막고, 쏘는 적이 길게 겨눈다. 돌아가거나 밀치거나 휘청이게 하면 겨눔이 끊기고 쏘는 쪽이 머뭇거린다.
+##   방패와 활: 쏘는 적이 물러나고, 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막고, 쏘는 적이 길게 겨눈다. 휘청이게 하면 (보통은 돌아가도) 겨눔이 끊기고 쏘는 쪽이 머뭇거린다.
 ##   번갈아 돌진: 기마 둘이 다른 각도에서. 첫 돌진이 끝나고 gap초 뒤 다음 예고 (돌진은 화면에 하나).
 ## 고르기: 두 적의 종류로 맞는 것 가운데 지난번 다음 것부터 차례로 (난수 없음) — 맞는 것이 둘 이상이면 같은 협공이 잇달지 않는다.
 
@@ -177,7 +177,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
 			elif shield:
-				if guard_lost(p, hero) if p.beat == 1 else FoePairLadder.shoved(p, delta):  # 다시 겨눌 때는 돌아가는 것으로는 안 끊기고 밀치면 끊긴다
+				if guard_lost(p, hero) if p.beat == 1 else FoePairLadder.shoved(p, delta):  # 다시 겨눌 때는 돌아가는 것으로는 안 끊긴다 (push_px 밀려나면 끊기지만 정예는 무거워 답이 못 된다)
 					p.break_by_hero()
 				else:
 					_turn_guard(p, hero, delta)

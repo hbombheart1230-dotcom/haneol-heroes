@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="FoePairMoveData" format=3]
 
 ; 방패와 활 (12-25): 쏘는 적이 물러나고 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막는다. 쏘는 적은 길게 겨눈다 (끝 0.65초는 굳은 줄 — 걸어서 나간다).
-; 끊는 법: 방패를 돌아가거나 (40도), 밀치거나 (30px), 휘청이게 하면 겨눔이 끊기고 쏘는 적이 머뭇거린다.
-; 어려움: 막았든 돌아갔든 쏘는 적이 영웅이 간 쪽으로 한 번 더 겨눈다 (정예는 무거워 밀쳐서 끊는 일은 거의 없다. 휘청은 둘째 겨눔 전까지 한 번 넘기고 풀린 뒤 다시 외치고 겨눔). 지옥: 그 뒤 방패가 넓게 밀고 들어온다 — 때려서 끊거나 (3번), 줄이 굳은 뒤 옆으로 내닫는다.
+; 끊는 법: 보통은 방패를 돌아가거나 (40도) 휘청이게 하면, 어려움부터는 휘청이게 하면 겨눔이 끊기고 쏘는 적이 머뭇거린다.
+; 어려움: 막았든 돌아갔든 쏘는 적이 영웅이 간 쪽으로 한 번 더 겨눈다 (휘청은 둘째 겨눔 전까지 한 번 넘기고 풀린 뒤 다시 외치고 겨눔). 지옥: 그 뒤 방패가 넓게 밀고 들어온다 — 때려서 끊거나 (3번), 줄이 굳은 뒤 옆으로 내닫는다.
 [ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="2_track"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_atk"]
