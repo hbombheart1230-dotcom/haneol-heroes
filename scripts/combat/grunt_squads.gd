@@ -32,6 +32,7 @@ static var _squads: Array[Squad] = []
 static var _men: Dictionary = {}
 static var _now := -INF
 static var _out_at := -INF  # 마지막 무리가 물러난 시각
+static var _owed_at := -INF  # 무리 하나가 물러났고 이어받을 무리가 아직 안 들어온 때부터 (-INF = 다 이어받았다)
 static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
@@ -43,6 +44,7 @@ static func clear() -> void:
 	_men.clear()
 	_now = -INF
 	_out_at = -INF
+	_owed_at = -INF
 	_pair_at = -1.0
 	_lines = []
 
