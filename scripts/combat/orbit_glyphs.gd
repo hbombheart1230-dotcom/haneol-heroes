@@ -100,6 +100,7 @@ var _lit := -INF  # 다시 이어진 나이 (글자가 한 번 또렷해진다)
 var open_time := 0.0
 var open_at := 0.0
 var opened: Dictionary = {}
+var open_paid := false
 
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
@@ -217,6 +218,7 @@ func _physics_process(delta: float) -> void:
 	if single and not fading:
 		GlyphSingle.settle(self)
 	if ctx and not show_only and not fading:
+		GlyphOpen.tick(self)
 		var now := _age
 		var spots := glyph_positions()
 		for gi in spots.size():
@@ -238,7 +240,6 @@ func _physics_process(delta: float) -> void:
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
 					_note_echo(core, _last_hit.size())
-		GlyphOpen.tick(self)
 	if _age >= duration:
 		end_now()
 	if band_on():
