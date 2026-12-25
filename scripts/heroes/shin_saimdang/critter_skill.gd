@@ -169,6 +169,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 큰 벌레 하나가 길게 물면 다음 부름에 밀려나거나 털려 셋째 장부터 헛패였다 (31).
 func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var many := long_cards * LITTLES
+	if many <= 0:
+		return
 	_trim(ctx, many, true)  # 물 적이 없을 때 쌓이지 않게: 두 번 부른 몫까지만
 	for i in many:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(long_bites * worms) / LITTLES), 1))

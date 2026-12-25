@@ -37,18 +37,15 @@ var spilled: bool = false  ## 화접도에서 갈라진 나비: 털려도 무력
 var target: Enemy  ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준)
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
 static var _claims: Dictionary = {}
-## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
-var boss_scale: float = 1.0
+var boss_scale: float = 1.0  ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale)
 var bite_scale: float = 1.0  ## 모든 물기 피해 배율 (CritterSkill.bite_scale, 남는 소수는 다음 물기로 넘김 — 우두머리급이면 boss_scale과 곱한다)
-## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다.
-var swat_max: int = 0
+var swat_max: int = 0  ## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다
 ## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
 var shake_max: int = 0
 var shake_margin: float = 40.0
 var shake_every: float = 0.0  ## 공격과 상관없이 우두머리급이 몸을 터는 간격(초, 0 = 끔, CritterSkill.boss_shake_every). CritterSwat.tick이 읽는다
 var swat_vfx: SkillVfxData  ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐)
-## 마지막 한 입에 톡 터지는 피해·반경 (CritterSkill.pop_ratio, 0 = 안 터짐). 터질 때 먹물 튀김은 swat_vfx를 쓴다.
-var pop_dmg: int = 0
+var pop_dmg: int = 0  ## 마지막 한 입에 톡 터지는 피해·반경 (CritterSkill.pop_ratio, 0 = 안 터짐). 터질 때 먹물 튀김은 swat_vfx를 쓴다
 var pop_radius: float = 60.0
 var bite_radius: float = 0.0  ## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius)
 ## 지나간 자리 느림 (꼬리 점을 찍을 때 그 자리 반경 안 적), 우두머리급은 물 때 멈칫 대신 느림 (CritterSkill).
