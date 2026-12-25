@@ -32,6 +32,10 @@ extends SkillDef
 ## 작은 별끼리 떨어지는 시차(초)와 떨어지는 그림 크기 배율 (강화 패 점검 #229 "유성우: 떨어지는 그림 없음").
 @export var extra_stagger: float = 0.07
 @export var extra_fall_scale: float = 0.55
+@export_group("변형 (32, MeteorForms·MeteorFormData)")
+## 0보다 크면 떠도는 별 대신: 작은 별이 바깥으로 번지며 쏟아짐 / 돌던 별이 가장 센 적에게 차례로 꽂힘. 별 하나의 피해 = damage × 이 비율.
+@export var rain_ratio: float = 0.0
+@export var dive_ratio: float = 0.0
 @export_group("갈래 간판 · 떠도는 별 (별 갈래 6장, 메인 12-16)")
 ## 0보다 크면 본 별이 떨어질 때 작은 별 이 수만큼이 orbit_time초 영웅 둘레(orbit_radius)를 돌며 닿는 적을 친다 (OrbitStars).
 @export var orbit_stars: int = 0
@@ -182,7 +186,7 @@ class StarRun extends SkillRun:
 		if not _main_done:
 			_main_done = true
 			hits += skill.strike(ctx, at, skill.damage, skill.radius)
-			skill.orbit(ctx)
+			MeteorForms.finish(skill, ctx, at)
 		while _next_extra < extra and left <= -skill.extra_stagger * (_next_extra + 1) + 0.0001:
 			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6)
 			_next_extra += 1

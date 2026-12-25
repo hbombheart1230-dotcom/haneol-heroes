@@ -1,18 +1,20 @@
 extends SceneTree
 ## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash]
+## 0 ms = 정음진은 고리가 끝나는 때, 유성은 별이 땅에 닿는 때.
 ## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
 
 const MODES := ["full", "sweep", "focus"]
-const FIRE := 70  ## 첫 시전 뒤 이 틀에 마무리
+const FIRE := 70  ## 이 틀에 마무리 (그림 이름의 0 ms)
+const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH}
+const CAST := {"tap": 0, "dash": 55}
+const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars"}
+const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"]}
+const RATIO := {"tap": [1.5, 4.0], "dash": [0.6, 0.8]}
 
 
 func _initialize() -> void:
 	_run()
-
-
-func _ratio(b: RunBuild, id: StringName) -> float:
-	return (b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == id)[0] as UpgradeDef).mods[0].value
 
 
 func _lost(foes: Array[Enemy]) -> int:
@@ -24,6 +26,7 @@ func _run() -> void:
 	var out: String = a[0]
 	var stage: StringName = StringName(a[1]) if a.size() > 1 else &"manchuria_395"
 	var crowd := int(a[2]) if a.size() > 2 else 14
+	var slot: String = a[3] if a.size() > 3 else "tap"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/form_sj_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -38,19 +41,19 @@ func _run() -> void:
 	var soldier: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	var b: RunBuild = main.build
 	for row in [&"wide", &"many"]:  # 두 줄 다 채움
-		var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == &"tap")[0] as UpgradeDef
+		var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == StringName(slot))[0] as UpgradeDef
 		for i in SkillRows.full():
 			b.apply(c)
-	var burst := b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"glyph_burst")[0] as UpgradeDef
+	var burst := b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == AUTO[slot])[0] as UpgradeDef
 	b.apply(burst)
 	for i in 240:
 		await process_frame
 	var lines := PackedStringArray()
-	var tap := b.hero.kit.tap as JeongeumSkill
+	var sk := b.hero.kit.get(slot) as SkillDef
 	for mode: String in MODES:
-		tap.gale_ratio = _ratio(b, &"jeong_gale") if mode == "sweep" else 0.0
-		tap.stamp_ratio = _ratio(b, &"jeong_stamp") if mode == "focus" else 0.0
-		for g in [Enemy.GROUP, OrbitGlyphs.GROUP]:
+		sk.set(PROPS[slot][0], RATIO[slot][0] if mode == "sweep" else 0.0)
+		sk.set(PROPS[slot][1], RATIO[slot][1] if mode == "focus" else 0.0)
+		for g in [Enemy.GROUP, OrbitGlyphs.GROUP, &"hero_orbit_stars"]:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
 		await process_frame
@@ -65,10 +68,11 @@ func _run() -> void:
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
-		caster.reset_cooldown(SkillCaster.Slot.TAP)
-		caster.cast(SkillCaster.Slot.TAP, 0.0)
-		for f in FIRE + 90:
-			if f == FIRE:
+		for f in FIRE + 120:
+			if f == CAST[slot]:
+				caster.reset_cooldown(SLOTS[slot])
+				caster.cast(SLOTS[slot], 0.0)
+			if f == FIRE and slot == "tap":
 				var rings := get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)
 				print("[글] %s 고리 %d" % [mode, rings.size()])
 				for e in foes:
