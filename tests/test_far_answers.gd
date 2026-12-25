@@ -79,6 +79,27 @@ func test_a_rushing_one_leaves_the_line_until_it_has_struck() -> void:
 	assert_object(GruntSquads.squad_of(e.brain.id)).is_not_null()
 
 
+## 무리 밖에서 내달아 온 졸병이 치거나 큰 사건으로 모두 멈춘 동안은 조용한 것으로 세지 않는다 (GruntTurns.wake).
+func test_the_quiet_clock_hears_rushers_and_set_pieces() -> void:
+	var e := _spawn("fg_soldier", Vector2(0, -500), "sejong_far_rush")
+	var now := EnemyAttack.now_sec()
+	e.brain.ready_in = 0.0
+	e.health.damage(1)
+	GruntSquads.hush(now - 5.0)
+	EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(now)).is_greater(4.0)
+	e.attack.state = EnemyAttack.State.WINDUP
+	EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(now)).is_less(0.5)
+	e.attack.state = EnemyAttack.State.READY
+	e.brain.ready_in = 1.8  # 줄로 돌아간 졸병
+	GruntSquads.hush(now - 5.0)
+	SetPieceHush.until_sec = now + 5.0
+	EnemySteer.sense(e)
+	SetPieceHush.reset()
+	assert_float(GruntSquads.quiet_for(now)).is_less(0.5)
+
+
 ## 줄에서 쏘이는 졸병도 칠 준비가 된 것으로 센다. 들어와 맞고 있는 졸병은 아니다 (차례가 그 졸병을 기다리지 않게).
 func test_one_shot_at_in_the_line_still_counts_as_ready() -> void:
 	var e := _spawn("fg_soldier", Vector2(0, -300), "sejong_far_rush")
