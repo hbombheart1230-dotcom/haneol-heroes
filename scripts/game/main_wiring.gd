@@ -20,6 +20,7 @@ static func connect_run(m: Node) -> void:
 	FrameCapWatch.attach(m)  # 화면 주사율이 판 도중 바뀌어도 (폴드 접고 펴기) 다시 맞춘다
 	ScreenAwake.attach(m)  # 화면 꺼짐 막기는 싸우는 동안만 (12-24)
 	EarphoneWatch.attach(m)  # 이어폰이 빠지면 소리를 끄고 멈춘다 (안드로이드만, 12-24)
+	FocusWatch.attach(m)  # 알림창·화면 나누기로 초점을 잃으면 멈춘다 (안드로이드만, 12-25)
 	TouchLog.attach(m)  # 손가락 기록 (디버그 빌드만, 12-23)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if player:
