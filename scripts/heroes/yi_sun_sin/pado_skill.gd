@@ -17,6 +17,9 @@ extends SkillDef
 @export var grand: bool = false
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
+## 넓은 물길 (31): 판정 폭이 spread_from.x → .y로 자라는 동안 띠들이 벌어져 바깥 띠의 끝이 맞는 끝(폭의 절반 + 이만큼)에 닿는다. 0 = 끔. x까지는 예전 그대로.
+@export var spread_edge_px: float = 0.0
+@export var spread_from: Vector2 = Vector2(36.0, 50.0)
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
 @export var brush_w_k: float = 1.0
 ## 물길 두께 패(굵은 물길)로 판정 폭이 이 값을 넘으면, 넘은 만큼 물살의 몸 (푸른 먹빛 물 자국)을 맞는 폭 가득 칠한다 (12-24: 가는 띠라 +50%가 안 보였다). 0 = 끔.
@@ -76,7 +79,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, brush_end(a, b), (width + 2.0 * strip_edge_px) * brush_w_k,
 			vfx_impact.bright_for(vfx_level), 0.0, brush_ink)
 	else:
-		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
+		ctx.strip(a, b, width + 2.0 * lerpf(strip_edge_px, maxf(spread_edge_px, strip_edge_px), spread()))  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	if ctx.fx and body_from > 0.0 and width > body_from + 0.5:
@@ -180,6 +183,25 @@ func seg(n: int, a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([mid + (a - mid).rotated(r), mid + (b - mid).rotated(r)])
 
 
+## 넓은 물길이 얼마나 벌어졌나 (0 = 패 0장, 1 = 바깥 띠가 맞는 끝에).
+func spread() -> float:
+	return clampf(inverse_lerp(spread_from.x, spread_from.y, width), 0.0, 1.0) if spread_edge_px > 0.0 else 0.0
+
+
+## n째 띠의 굵기와 가운데에서 비킨 px (부호 = 옆).
+func band_w(n: int) -> float:
+	return width * hit_band_k * (1.0 + hit_band_grow * n)
+
+
+func band_off(n: int) -> float:
+	var step := ceilf(n * 0.5)
+	var was := band_gap() * step
+	var out := was
+	if n > 0 and spread() > 0.0:
+		out = maxf(lerpf(was, width * 0.5 + spread_edge_px - band_w(n) * 0.5, spread()), 0.0)  # 덧타도 맞는 끝을 넘지 않는다
+	return out * (1.0 if n % 2 == 0 else -1.0)
+
+
 ## 연타 띠 사이: 물길이 굵어진 만큼 벌어져 맞는 폭을 채운다 (굵은 물길, 12-25: 한 장이 눈에 안 보였다).
 func band_gap() -> float:
 	return hit_band_gap * pow(maxf(width / maxf(body_from - 5.0, 1.0), 1.0), 2.0) if body_from > 5.0 else hit_band_gap
@@ -227,9 +249,9 @@ class PadoRun extends SkillRun:
 
 	## n째 타의 물결 띠 (가운데를 기준으로 번갈아 옆으로), hit_in초 뒤 판정.
 	func band(n: int, hit_in: float) -> void:
-		var side := (b - a).orthogonal().normalized() * skill.band_gap() * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
+		var side := (b - a).orthogonal().normalized() * skill.band_off(n)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
+		var w := skill.band_w(n)
 		if tex and YiSwingStroke.on() and skill.brush_swing:  # 가는 칼 띠 (12-20 메인, brush_swing 있을 때만): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
 			var f := YiFinisherFrame.get_default()
 			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')

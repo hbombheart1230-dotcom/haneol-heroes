@@ -161,6 +161,8 @@ func test_quake_draws_each_added_beat_and_the_aftershock() -> void:
 	for cards: Dictionary in [{}, {&"quake_heavy": 2}]:
 		var rb := _build(GW, cards)
 		_foe(Vector2(90, 0))
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
 		var seen := {}
 		var on_add := func(n: Node) -> void:
 			if n is QuakeEarthFx:
