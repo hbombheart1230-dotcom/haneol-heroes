@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 사임당 패 그림 (31): 화폭 넓게 = 매화 가지, 풀벌레 많이 = 벌레가 커 보임, 발묵 거듭 번짐 = 앞 먹을 걷는다. 그림만 바뀌고 0장은 그대로.
+## 사임당 패 그림 (31): 화폭 넓게 = 매화 가지, 풀벌레 = 모인 벌레가 둘레를 돎, 발묵 거듭 번짐 = 앞 먹을 걷는다. 그림만 바뀌고 0장은 그대로.
 
 const SA := preload("res://data/heroes/shin_saimdang.tres")
 
@@ -34,16 +34,31 @@ func test_canvas_grows_two_branches_per_wide_card() -> void:
 		assert_float(n.bloom(0).y).is_equal_approx(0.0, 0.01)
 
 
-func test_long_card_makes_the_worm_look_bigger_only() -> void:
+func test_worm_cards_never_make_the_worm_bigger_than_a_body() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
 	var bare: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
 	s.long_cards = 3
+	s.critter_size *= 1.5
 	var fed: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
-	assert_float(bare.art_size).is_equal(s.critter_size)
 	assert_float(bare.perch).is_equal(0.0)
-	assert_float(fed.art_size).is_greater(bare.art_size * 1.3)
+	assert_float(bare.arc).is_equal(0.0)
+	assert_float(fed.art_size).is_less_equal(s.art_max)
+	assert_float(fed.arc).is_greater(0.0)
 	assert_float(fed.touch_radius).is_equal(bare.touch_radius)
+
+
+## 한 적에 모인 벌레는 둘레를 겹치지 않게 돈다 (메인 12-25 "보라 덩어리").
+func test_gathered_worms_circle_without_overlap() -> void:
+	for n in [2, 5, 9, 14]:
+		var at := PackedVector2Array()
+		for i in n:
+			var s := CritterOrbit.place(i, n, 80.0, 78.0, 1.7)
+			assert_float(s.x).is_greater_equal(80.0)
+			at.append(CritterOrbit.offset(s))
+		for i in n:
+			for j in i:
+				assert_float(at[i].distance_to(at[j])).is_greater(78.0 * 0.8)
 
 
 func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:

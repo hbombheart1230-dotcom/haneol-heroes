@@ -23,10 +23,11 @@ var color: Color = Color(0.85, 0.4, 0.55)
 ## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
-## 그림만: 적에 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉아 보인다 (여럿이 한 점에 겹치지 않게). _sit = 지금 비킨 만큼.
+## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼.
 var perch := 0.0
+var arc := 0.0
 var _sit := Vector2.ZERO
-
+var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
 var roam: bool = false  ## 켜면 센 적에 몰리지 않고 남는 옆 적을 문다 (화접도에서 갈라진 나비)
@@ -79,14 +80,11 @@ var _age: float = 0.0
 var _cd: float = 0.0
 var _wobble: float = 0.0
 
-
 func age() -> float:
 	return _age
 
-
 ## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게).
 var boss_soft: bool = false
-
 
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 func soft_bite(t: Enemy) -> bool:
@@ -269,7 +267,8 @@ func _physics_process(delta: float) -> void:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = bite_gap(t)
 	if perch > 0.0:
-		_sit = _sit.lerp(Vector2.from_angle(_wobble) * (perch if to.length() <= touch_radius + 40.0 else 0.0), minf(delta * 8.0, 1.0))
+		_seat = CritterOrbit.seat(self) if to.length() <= touch_radius + 40.0 else Vector3.ZERO
+		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if to.length() <= touch_radius + 40.0 else 0.0), minf(delta * 8.0, 1.0))
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
@@ -350,6 +349,7 @@ func _draw() -> void:
 			pts.append(to_local(q))
 		pts.append(_sit)
 		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
+	CritterOrbit.ribbon(self, _seat, arc, a)
 	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)

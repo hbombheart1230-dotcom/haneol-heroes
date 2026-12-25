@@ -169,7 +169,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	dmg = mini(dmg, cap)
 	var from: Array = []
 	for i in mini(pile.size(), r.pile_cap):
-		from.append(pile[i].global_position)
+		from.append(pile[i].global_position + pile[i]._sit)  # 보이는 자리에서 날아오른다
 		pile[i].queue_free()
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from, r.slam_delay)
