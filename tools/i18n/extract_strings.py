@@ -64,7 +64,7 @@ for dp, dn, fn in os.walk('.'):
         text = open(p, encoding='utf-8').read()
         if p.endswith('.gd'):
             for i, line in enumerate(text.split('\n')):
-                if re.match(r'\s*(#|@export_(group|subgroup|category))', line): continue
+                if re.match(r'\s*(#|@export_(group|subgroup|category|enum))', line): continue
                 code = strip_gd_comment(line)
                 for m in STR.finditer(code):
                     s = unescape(m.group(1))
