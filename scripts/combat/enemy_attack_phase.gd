@@ -134,6 +134,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._skip_follow = true
 		a._timer = maxf(a._timer, a.data.miss_recovery)  # 이어치지 않으면 원래 때릴 틈
 		a._recover_total = a._timer
+	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
+		a._skip_follow = true
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
 	if a.basic:

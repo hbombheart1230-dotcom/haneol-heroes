@@ -110,6 +110,7 @@ static func reset_globals() -> void:
 	HardHit.reset()  # 광개토 묵직함 간격 (앞 씨앗의 판 시각이 넘어오지 않게)
 	CritterSwarm.reset()  # 풀벌레 무리 연출 수 (앞 판이 넘어오지 않게)
 	ArrowDeflect.reset()  # 일제 사격 튕겨내기 수
+	TraitLink.reset()  # 중장 성질의 고리 (앞 판 시각이 넘어오지 않게)
 	CommanderMoves.reset()  # 적장 행동 벌주기 틈 (앞 판 시각이 넘어오지 않게)
 	CommanderMovesActs.reset()  # 적장 행동 수
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)

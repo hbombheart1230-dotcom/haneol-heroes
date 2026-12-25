@@ -56,10 +56,11 @@ static func apply(e: Enemy) -> void:
 static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 	if src.is_empty() or t == Tier.NONE:
 		return src
+	src = src.map(untrait)
 	var chained := has_chain(src)
 	var big_i := _strongest(src, chained)
 	if big_i < 0:
-		return src
+		return src.map(retrait)
 	var out: Array = src.duplicate()
 	var big := out[big_i] as EnemyAttackData
 	if d.two_speed_on:
@@ -80,7 +81,31 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
 			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
 				out[i] = with_read(a, d)
-	return out
+	return out.map(retrait)
+
+
+## 성질이 끝에 붙인 고리를 뗀 사본 (홑공격일 때만): 큰 공격을 고르고 다시 치기를 다는 셈이 성질 때문에 막히지 않게. 끝에서 도로 단다.
+static func untrait(a: Variant) -> Variant:
+	var x := a as EnemyAttackData
+	if x == null or x.follow_up == null or not x.follow_up.has_meta(TraitLink.META):
+		return a
+	var c := x.duplicate() as EnemyAttackData
+	c.set_meta(TraitLink.KEPT, [x.follow_up, x.follow_gap])
+	c.follow_up = null
+	return c
+
+
+## 큰 공격에는 다시 치기가 달렸으니 그대로 두고, 거기서 나온 작은 공격이 고리를 이어받는다.
+static func retrait(a: Variant) -> Variant:
+	var x := a as EnemyAttackData
+	if x == null or not x.has_meta(TraitLink.KEPT):
+		return a
+	var kept: Array = x.get_meta(TraitLink.KEPT)
+	x.remove_meta(TraitLink.KEPT)
+	if x.follow_up == null:
+		x.follow_up = kept[0]
+		x.follow_gap = kept[1]
+	return x
 
 
 ## 큰 공격 자리: 맨 공격(plain) 가운데 사격이 아니고 피해가 가장 큰 것, 그런 것이 없고 사슬도 없으면 첫 맨 사격. 없으면 -1.
