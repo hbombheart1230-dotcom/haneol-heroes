@@ -22,8 +22,7 @@ func _spawn(spawner: EnemySpawner, player: Player, d: EnemyData, n: int, r: floa
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
-			if d.is_boss or not _full:
-				e.process_mode = Node.PROCESS_MODE_DISABLED  # 졸병은 (세로 전체 촬영) 밀리는 것이 보이게 둔다
+			e.process_mode = Node.PROCESS_MODE_DISABLED  # 치는 순간에만 (세로 전체 촬영, _run) 졸병은 풀어 밀리는 것이 보이게
 
 
 func _clear() -> void:
@@ -95,9 +94,12 @@ func _run() -> void:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
 				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 4.0 if full else -PI / 2.0)
-				_spawn(spawner, player, soldier, 5, 170.0, 1.0)
+				_spawn(spawner, player, soldier, 5, 170.0 if not full else 190.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:
+			if full:
+				for c in get_nodes_in_group(Enemy.GROUP):
+					c.process_mode = Node.PROCESS_MODE_INHERIT  # 졸병은 치는 순간부터 밀려 날 수 있게 (전엔 영웅에 모여들었음)
 			if slot == &"counter":
 				caster.open_counter(1.0)
 			caster.cast(slots[slot], 1.0 if slot == &"charge" else 0.0)

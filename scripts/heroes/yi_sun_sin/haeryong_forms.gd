@@ -5,7 +5,7 @@ extends RefCounted
 ##  크게 한 번 맞고 물보라 한 번, 몸은 꼬리부터 풀린다. 닿기 BITE_LOCK초 전에 자리를 못박아 비킨 적은 빗나간다. 센 적이 없으면 가장 가까운 적.
 ## 부서지는 용 (shatter_k > 0): 휘감는 끝에서 물마루가 앞 부채(SHATTER_DEG도) 가득 한 번 터져 나가 (닿는 끝 = 완성의 shatter_k배) 졸병을 바깥으로 민다.
 
-const BITE_BREATH := 0.12
+const BITE_BREATH := 0.08
 const BITE_FLY := 0.15
 const BITE_PULL := 0.06  ## 뒤로 당긴 자리에서 튀어 나오는 시간 (당김 PULL_PX)
 const PULL_PX := 20.0
@@ -21,8 +21,9 @@ static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vec
 		return
 	var wrap := YiFinisherFrame.get_default().hit_window
 	if s.bite_reach > 0.0:
-		TickDelay.after(ctx.player, wrap, func() -> void: _scatter(ctx))  # 숨 동안 휘감은 용을 걷는다
-		TickDelay.after(ctx.player, wrap + BITE_BREATH, func() -> void: _bite(s, ctx))
+		TickDelay.after(ctx.player, wrap, func() -> void:  # 휘감은 용이 옅어지는 동안 새 용이 어깨 옆에서 머리를 쳐든다
+			_scatter(ctx)
+			_bite(s, ctx))
 	if s.shatter_k > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
 
@@ -64,32 +65,39 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
 	var en := pick(ctx, center, s.bite_reach)
 	if en == null:
 		return
-	var at := en.global_position  # 튀어 나가는 순간 자리를 못박는다
+	var at := en.global_position  # 쳐든 순간 자리를 못박는다
 	var who := en.get_instance_id()
 	var to := at - center
 	var dist := to.length()
 	var dir := to / maxf(dist, 1.0)
-	var stop := en.body_radius * en.size_mult + 14.0  # 영웅 쪽 몸 끝에서 멈춘다
 	var d := YiFinisherFrame.get_default().clean_dragon.live().duplicate() as InkDragonData
 	d.fresh_look = null
 	d.sweep_time = BITE_FLY
 	d.body_len = 0.35
-	d.coil_k = 1.0  # 끝에서 더 안 간다: 머리가 대장 앞에 선다
+	d.coil_k = 1.0  # 끝에서 더 안 간다
 	d.rise_from = 0.35
 	d.wobble_px = 6.0
-	var fx := InkDragonFx.spawn(ctx, d, center, dir, maxf(dist - stop, 60.0) / maxf(d.radius_k, 0.1), 14.0, s.vfx_level)
+	var head_len := d.head_size.x * (1.0 - d.head_neck) * BITE_HEAD_K  # 목 자리에서 이빨 끝까지 (닿을 때 1.3배)
+	var neck := maxf(dist - en.body_radius * en.size_mult * 0.4 - head_len, 50.0)  # 이빨이 대장 몸 안쪽에 닿는 자리
+	var fx := InkDragonFx.spawn(ctx, d, center, dir, neck / maxf(d.radius_k, 0.1), 14.0, s.vfx_level)
 	if fx:
 		fx.remove_from_group(InkDragonFx.GROUP)
 		fx.swell_in = BITE_FLY
 		fx.swell_to = BITE_HEAD_K
 		fx.linger = 0.04
-		fx.global_position = center - dir * PULL_PX  # 뒤로 당겼다가 튀어 나온다
-		var tw := fx.create_tween()
-		tw.tween_property(fx, "global_position", center, BITE_PULL).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		TickDelay.after(ctx.player, BITE_PULL + BITE_FLY - 0.1, func() -> void:
+		fx._t = 0.04  # 처음부터 보임
+		fx.set_process(false)  # 숨 동안 머리를 쳐든 채 선다
+		fx.global_position = center - dir * PULL_PX
+		fx.queue_redraw()
+		TickDelay.after(ctx.player, BITE_BREATH, func() -> void:
+			if not is_instance_valid(fx):
+				return
+			fx.set_process(true)  # 머리부터 온전히 보이며 날아간다 (몸이 따라오고 뒤쪽부터 풀림)
+			fx.create_tween().tween_property(fx, "global_position", center, BITE_PULL).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD))
+		TickDelay.after(ctx.player, BITE_BREATH + BITE_FLY - 0.1, func() -> void:
 			if is_instance_valid(fx):
 				fx.z_index = 12)  # 닿는 0.1초만 대장 앞 층
-	TickDelay.after(ctx.player, BITE_PULL + BITE_FLY, func() -> void:
+	TickDelay.after(ctx.player, BITE_BREATH + BITE_FLY, func() -> void:
 		if ctx.stopped or not is_instance_valid(ctx.player):
 			return
 		var t := instance_from_id(who) as Enemy
@@ -118,10 +126,15 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		f.start_px = reach * 0.4
 		f.crest_start_scale = 0.5
 		f.crest_size = s.fan.crest_size * VfxRng.range_f(2.2, 3.0)
-		f.tint = Color(0.5, 0.72, 1.0, 0.95)
+		f.tint = Color(0.26, 0.48, 0.9, 0.97)  # 용 비늘과 같은 짙은 쪽빛 (흰 마루는 아래 덧그림)
 		var span := deg_to_rad(SHATTER_DEG * 0.8)
 		var a := dir.rotated(lerpf(-span, span, (i + 0.5) / float(LUMPS)) * 0.5 + VfxRng.range_f(-0.12, 0.12))
-		FanWaveFx.spawn(ctx, f, center, a, reach * VfxRng.range_f(0.82, 1.0) + s.ring_edge_px, s.vfx_level)
+		var rr := reach * VfxRng.range_f(0.82, 1.0) + s.ring_edge_px
+		FanWaveFx.spawn(ctx, f, center, a, rr, s.vfx_level)
+		var top := f.duplicate() as FanWaveData  # 마루 위쪽 셋째쯤에만 물들이지 않은 흰 마루
+		top.crest_size = Vector2(f.crest_size.x * 0.85, f.crest_size.y * 0.42)
+		top.tint = Color(1, 1, 1, 0.92)
+		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.3, s.vfx_level)
 	if s.fan.burst_vfx != null:
 		Feedback.vfx_burst(s.fan.burst_vfx, center + dir * reach * 0.6, dir, s.vfx_level, reach * 0.4)
 	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1
