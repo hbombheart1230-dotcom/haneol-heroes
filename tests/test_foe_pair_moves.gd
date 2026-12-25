@@ -120,7 +120,7 @@ func test_pincer_front_then_back_one_sidestep_clears_both() -> void:
 	_until(FoePairs.Step.CALL)
 	_until(FoePairs.Step.HERD)
 	var hero := player.global_position
-	assert_float(absf((a.global_position - hero).angle_to(b.global_position - hero))).override_failure_message("하나는 앞, 하나는 뒤").is_greater(deg_to_rad(130.0))
+	assert_float(absf((a.global_position - hero).angle_to(b.global_position - hero))).override_failure_message("하나는 앞, 하나는 뒤").is_greater(deg_to_rad(160.0))
 	assert_bool(a.attack.contains(hero)).is_true()
 	var side := a.attack.aim_dir.orthogonal() * (a.attack.data.width * 0.5 + 24.0)
 	assert_bool(a.attack.contains(hero + side)).override_failure_message("옆으로 걸으면 앞의 짧은 침 밖").is_false()
@@ -169,8 +169,10 @@ func test_guard_stands_before_the_long_aim() -> void:
 	assert_float(absf(to_hero.angle_to(guard.global_position - bow.global_position))).override_failure_message("막는 적은 쏘는 적과 영웅 사이").is_less(deg_to_rad(30.0))
 	assert_float(bow.attack.windup_left()).override_failure_message("길게 겨눈다").is_greater(1.5)
 	assert_int(guard.attack.state).is_equal(EnemyAttack.State.READY)
+	guard.attack._cooldown = 0.0  # 제 공격이 준비돼 있어도
 	_until(FoePairs.Step.REST)
 	assert_int(pairs.done).override_failure_message("가만있으면 쏜다").is_equal(1)
+	assert_bool(both_tell).override_failure_message("막는 동안 막는 적은 치지 않는다").is_false()
 
 
 func test_going_around_the_guard_cuts_the_aim() -> void:

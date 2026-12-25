@@ -106,6 +106,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			elif p.left <= -m.place_max:
 				p.delay()
 		FoePairs.Step.AMBUSH:
+			p.herder.attack.hold(0.1)  # 막는 적·먼저 친 적은 이 예고가 끝날 때까지 새로 치지 않는다 (촬영에서 막는 적이 돌진해 겨눔이 제풀에 끊겼다)
 			if p.struck(p.waiter):
 				p.finish()
 			elif p.waiter.attack.state == EnemyAttack.State.READY:

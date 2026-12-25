@@ -25,7 +25,7 @@ enum Kind { PINCER, SHIELD, RUSH }
 @export var front_dist: float = 125.0
 @export var back_dist: float = 230.0
 ## 두 적이 영웅을 사이에 두고 벌어진 각 (도): 이보다 좁으면 치지 않는다.
-@export var angle_min: float = 140.0
+@export var angle_min: float = 162.0
 ## 앞뒤로 설 때 가로 몫 (세로 화면: 1보다 작으면 위아래로 눕는다).
 @export var axis_x: float = 0.55
 

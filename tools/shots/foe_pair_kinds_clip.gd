@@ -24,6 +24,7 @@ func _run() -> void:
 	var film := dir.path_join("film")
 	DirAccess.make_dir_recursive_absolute(film)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	GameSettings.tips_enabled = false  # 안내 띠가 외침을 가리지 않게
 	seed(5)
 	var main: Node = await ShotStage.open(self, c[0], c[1])
 	for i in 90:
@@ -34,10 +35,10 @@ func _run() -> void:
 	for e in sp.get_children():
 		if e is Enemy:
 			e.queue_free()
-	var a := sp.spawn_elite(p.global_position + Vector2(-60, -330), load("res://data/enemies/%s.tres" % c[2]) as EnemyData)
-	var b := sp.spawn_elite(p.global_position + Vector2(150, -260), load("res://data/enemies/%s.tres" % c[3]) as EnemyData)
+	var a := sp.spawn_elite(p.global_position + Vector2(-60, -290), load("res://data/enemies/%s.tres" % c[2]) as EnemyData)
+	var b := sp.spawn_elite(p.global_position + Vector2(130, -290), load("res://data/enemies/%s.tres" % c[3]) as EnemyData)
 	print("[pair-clip] %s spawned %s %s" % [kind, a != null, b != null])
-	for i in 150:  # 등장 띠가 걷힐 때까지
+	for i in 330:  # 등장 띠가 걷힐 때까지
 		await process_frame
 		_keep(main, p)
 		for e: Enemy in [a, b]:
