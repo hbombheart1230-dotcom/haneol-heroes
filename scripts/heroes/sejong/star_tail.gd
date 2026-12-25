@@ -15,7 +15,7 @@ var _idx := PackedInt32Array()
 
 
 ## 길 하나 (머리 → 끝). 밑 먹 그림자와 빛 두 겹. both = 양 끝이 뾰족한 빛줄기 (별 머리 없이 혼자 다니는 것, 끝까지 금빛).
-func add(way: PackedVector2Array, px: float, fade: float, both := false) -> void:
+func add(way: PackedVector2Array, px: float, fade: float, both := false, tint := EMBER) -> void:
 	if way.size() < 2 or fade <= 0.0:
 		return
 	for ink: bool in [true, false]:
@@ -23,7 +23,7 @@ func add(way: PackedVector2Array, px: float, fade: float, both := false) -> void
 		for k in way.size():
 			var f := float(k) / (way.size() - 1)
 			var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * w * (maxf(sin(PI * pow(f, 0.6)), 0.04) if both else lerpf(1.0, 0.12, f))  # 끝은 가늘게
-			var base := INK if ink else HOT.lerp(GOLD if both else EMBER, minf(f * 1.8, 1.0))
+			var base := INK if ink else HOT.lerp(GOLD if both else tint, minf(f * 1.8, 1.0))
 			var c := Color(base, base.a * fade * (1.0 - f * f * (0.4 if both else 1.0)))
 			var at := _pts.size()
 			_pts.append_array([way[k] - side, way[k] + side])

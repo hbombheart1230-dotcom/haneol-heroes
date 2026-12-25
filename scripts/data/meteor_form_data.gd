@@ -4,6 +4,8 @@ extends Resource
 
 const PATH := "res://data/vfx/meteor_forms.tres"
 
+## 불덩이 꼬리가 식는 색 (머리는 흰 금).
+@export var tail_color: Color = Color(0.86, 0.56, 0.16, 0.9)
 @export_group("쏟아지는 별 (쓸어버리기)")
 ## 떨어진 자리에서 바깥으로 번지는 물결마다 유성 수, 물결의 반지름 (유성 반경의 배).
 @export var rain_waves: PackedInt32Array = PackedInt32Array([5, 6, 7])
@@ -13,12 +15,12 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var rain_wave_gap: float = 0.17
 @export var rain_scatter: float = 0.07
 @export var rain_fall: float = 0.24
-@export var rain_glow: float = 0.34
+@export var rain_glow: float = 0.42
 ## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기, 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
 @export var rain_from: Vector2 = Vector2(170, -330)
 @export var rain_px: float = 120.0
-@export var rain_land_px: float = 200.0
-@export var rain_tail_px: float = 34.0
+@export var rain_land_px: float = 230.0
+@export var rain_tail_px: float = 26.0
 @export var rain_trail: float = 0.13
 ## 하나가 맞는 반경, 졸병이 바깥으로 넘어지는 거리 (px), 하나마다 흔들림.
 @export var rain_radius: float = 95.0
@@ -29,14 +31,14 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var dive_gather: float = 0.25
 @export var dive_breath: float = 0.1
 @export var dive_fall: float = 0.15
-@export var dive_trail: float = 0.12
+@export var dive_trail: float = 0.16
 @export var dive_lock: float = 0.1
 ## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 꼬리 굵기 (px), 터지는 넓이 (유성 반경의 배).
 @export var dive_from: Vector2 = Vector2(200, -390)
 @export var dive_star_px: float = 90.0
 @export var dive_px: float = 300.0
-@export var dive_tail_px: float = 130.0
-@export var dive_reach: float = 0.75
+@export var dive_tail_px: float = 80.0
+@export var dive_reach: float = 0.95
 @export var dive_shake: float = 0.45
 @export var dive_stop: float = 0.05
 

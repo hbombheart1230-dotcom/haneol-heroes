@@ -18,6 +18,7 @@ var _t := 0.0
 var _end := 0.0
 var _done := {}
 var _ground := Node2D.new()
+var _ramp: VfxRamp
 
 
 static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: int) -> StarRainFx:
@@ -35,6 +36,9 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 	p_ctx.add_to_world(fx, at)
 	p_ctx.add_to_world(fx._ground, at)
 	SjBrushMesh.under(fx._ground)
+	fx._ramp = s.vfx_impact.ramp if s.vfx_impact else null
+	if Feedback.instance and Feedback.instance.decals:  # 큰 유성의 터짐과 같은 먹·금 칠 (같은 재질)
+		fx._ground.material = Feedback.instance.decals.material
 	fx._ground.draw.connect(fx._draw_ground)
 	return fx
 
@@ -99,7 +103,7 @@ func _draw() -> void:
 		for q in 6:  # 닿은 뒤에는 꼬리가 머리까지 따라붙으며 사라진다
 			way.append(_fall(s, clampf(k - lag * q / 5.0, 0.0, 1.0)))
 		if way[0].distance_squared_to(way[5]) > 4.0:
-			tails.add(way, d.rain_tail_px, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), true)
+			tails.add(way, d.rain_tail_px, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), false, d.tail_color)
 		if k < 1.0:
 			var at := _fall(s, k)
 			heads.append(Vector3(at.x, at.y, minf(k * 4.0, 1.0)))
@@ -122,5 +126,6 @@ func _draw_ground() -> void:
 		if k < 1.0:
 			var px := d.rain_land_px * lerpf(0.5, 1.0, 1.0 - pow(1.0 - k, 3.0))
 			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), i * 2.4, Vector2(1.0, 0.8))
-			_ground.draw_texture_rect(BURST, Rect2(-Vector2.ONE * px * 0.5, Vector2.ONE * px), false, Color(1, 1, 1, 1.0 - k * k * k))
+			_ground.draw_texture_rect(BURST, Rect2(-Vector2.ONE * px * 0.5, Vector2.ONE * px), false,
+				VfxRamp.pack(1.0, 0.8, 0.3, 1.0 - k, _ramp) if _ground.material else Color(1, 1, 1, 1.0 - k * k * k))
 	_ground.draw_set_transform(Vector2.ZERO)

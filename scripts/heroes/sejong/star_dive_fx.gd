@@ -119,7 +119,7 @@ func _draw() -> void:
 		for q in 8:
 			way.append(_fall(_t - d.dive_trail * q / 7.0))
 		if way[0].distance_squared_to(way[7]) > 4.0:
-			tails.add(way, d.dive_tail_px, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0), true)
+			tails.add(way, d.dive_tail_px, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0), false, d.tail_color)
 		tails.flush(self)
 	if _t >= d.dive_gather and not landed:  # 별빛 속에서 유성이 부풀었다가 떨어진다
 		var grow := smoothstep(0.0, 1.0, (_t - d.dive_gather) / d.dive_breath)
