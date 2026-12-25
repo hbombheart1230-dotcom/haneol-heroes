@@ -102,7 +102,7 @@ func _play(duo: Array, mode: int, dodges: int, grunts: int = 0) -> Array:
 					player.global_position += way * WALK * DT
 			if e.attack.strikes != strikes.get(e, 0):
 				strikes[e] = e.attack.strikes
-				hits += int(e.attack.last_hit)
+				hits += int(mine and e.attack.contains(player.global_position))  # 무적·체력과 상관없이 친 순간 그 안에 있었나
 		both = both or tells > 1
 		if pairs.step == FoePairs.Step.AMBUSH and pairs.open_side != Vector2.ZERO:
 			for c in sp.get_children():
@@ -128,9 +128,11 @@ func _way_out(a: EnemyAttack) -> Vector2:
 	var best := INF
 	var out := Vector2.ZERO
 	for i in 16:
-		var dir := Vector2.from_angle(TAU * i / 16.0)
+		var dir := a.aim_dir.rotated(TAU * i / 16.0)
 		if pairs.open_side != Vector2.ZERO and dir.dot(pairs.open_side) < -0.4:
 			continue  # 줄이 막은 쪽
+		if a.data.kind == EnemyAttackData.Kind.THRUST and absf(dir.dot(a.aim_dir)) > 0.1:
+			continue  # 줄은 옆으로 (뒤로 물러나면 뒤의 찌르기에 걸린다)
 		var px := 0.0
 		while px < 400.0 and a.contains(player.global_position + dir * px):
 			px += 6.0
@@ -145,7 +147,7 @@ func test_more_beats_not_shorter_tells() -> void:
 		assert_int(_play(duo, 0, 9)[0]).override_failure_message("보통 두 박자 %s" % str(duo)).is_equal(2)
 		assert_int(_play(duo, 1, 9)[0]).override_failure_message("어려움 두 박자 %s" % str(duo)).is_equal(2)
 		var hell := _play(duo, 2, 9)
-		assert_array(hell[2]).override_failure_message("지옥 세 박자, 셋째는 다른 꼴 %s" % str(duo)).is_equal([EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE])
+		assert_array(hell[2]).override_failure_message("지옥 세 박자, 셋째는 다른 꼴 %s %s" % [str(duo), str(hell)]).is_equal([EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE])
 
 
 ## 걷기만으로도 (내닫기 두 번보다 좁은 조건) 끝까지 안 맞는다: 네 짝 × 세 난이도, 지옥은 졸병 줄이 있어도.
@@ -153,7 +155,7 @@ func test_there_is_always_a_way_out_on_foot() -> void:
 	for duo: Array in DUOS:
 		for mode in 3:
 			var r := _play(duo, mode, 9, 8 if mode == 2 else 0)
-			assert_int(r[1]).override_failure_message("%s 난이도 %d: 걸어서 피하는데 맞음" % [str(duo), mode]).is_equal(0)
+			assert_int(r[1]).override_failure_message("%s 난이도 %d: 걸어서 피하는데 맞음 %s" % [str(duo), mode, str(r)]).is_equal(0)
 			assert_bool(r[3]).override_failure_message("예고는 하나씩").is_false()
 			assert_bool(r[5]).override_failure_message("다시 겨눈 것·셋째는 바닥 예고가 처음부터").is_false()
 
