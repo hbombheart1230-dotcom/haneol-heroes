@@ -18,6 +18,10 @@ extends SkillDef
 @export var more_sweeps: int = 0
 @export var more_frac: float = 0.4
 @export var more_number: float = 0.75
+@export_group("넓게 · 깨지는 판 (SundialBreak, 32)")
+@export var break_share: float = 0.1    ## 판이 깨질 때의 피해 = 해시계 피해 × 이 값 × 넓게 장 수 (0이면 끔)
+@export var break_after: float = 0.05   ## 바늘이 다 돌고 나서 초
+@export var break_flinch: float = 1.35  ## 깨질 때 졸병이 젖혀지는 크기 (여느 기술 타의 배, 그림만: 자리는 그대로)
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
@@ -76,7 +80,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		DamageMark.put(en, expose_bonus, expose_time)
 		DamageMark.put(en, expose_steady, slow_time)
 		targets.append(en)
+	var mults := SundialBreak.mults_of(targets)
+	VfxPieces.wide_k = 0.0 if more_sweeps > 0 else 1.0  # 넓게의 큰 흩어짐은 깨지는 한 방이 오는 마지막 판에만
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	VfxPieces.wide_k = 1.0
 	if pulse_ripple:
 		ImpactExtras.ripple(ctx, center, radius)
 	if ctx.fx and range_rings:
@@ -84,6 +91,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
+	if SkillRows.packed(vfx_level):
+		SundialBreak.start(ctx, self, center, mults, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
 	if shade_time > 0.0:
 		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact
@@ -91,7 +100,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var dir := ctx.player.facing
 		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
 			FxCoverage.cap_k = wide_k()  # 첫 바퀴 판과 같은 크기로
+			VfxPieces.wide_k = 1.0 if k == more_sweeps - 1 else 0.0
 			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius)
+			VfxPieces.wide_k = 1.0
 			FxCoverage.cap_k = 1.0)
 	return run
 
