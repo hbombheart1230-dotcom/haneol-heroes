@@ -142,7 +142,7 @@ func _run() -> void:
 	# 게임의 정적 시계에 남은 이 스크립트의 람다를 풀고 끝낸다. 남긴 채 quit하면 스크립트가 먼저 내려간 뒤 람다가 풀려
 	# double free (종료코드 134, 2026-12-04 탐침: 판 없이 람다 하나만 남겨도 같다). -s 스크립트는 모두 같다.
 	BossSim.reset_globals()
-	quit(1 if _det_bad > 0 else 0)  # 같은 씨앗 시험(HH_AP_DETCHECK)이 갈렸으면 실패
+	quit(1 if _det_bad > 0 or RushAp.wrong_diff > 0 else 0)  # 같은 씨앗 시험(HH_AP_DETCHECK)이 갈렸거나 청한 난이도와 다르게 돈 판이 있으면 실패
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
@@ -155,7 +155,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 		for m in misses:
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs | ran_diff %d want %d" % [(Time.get_ticks_msec() - t0) / 1000.0, RushAp.last_ran, RushAp.diff_want()])
 			RushAp.flush("%s miss %d" % [lab, roundi(float(m) * 100.0)])  # 맞은 몫 (HH_AP_RUSH·HH_AP_STATE일 때만)
 			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
 				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
@@ -304,7 +304,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
-	r["result"] = RushAp.checked("WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT"), _game_seed)
+	r["result"] = RushAp.checked("WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT"), _game_seed, m.spawner.difficulty_mode)
 	if r["boss_at"] >= 0.0:
 		r["boss"] = snappedf(r["total"] - r["boss_at"], 0.1)
 	r["hp"] = p.health.current
