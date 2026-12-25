@@ -7,6 +7,7 @@ extends Node2D
 enum Style { INK, WATER, THUNDER, GOLD, PETAL }
 const SPARK := 0  ## _step 값: 칼끝 불꽃 (충격이 아님)
 ## 원 대신 붓 그림 (2026-12-03 Codex 2차, 그림 검사 '기본 도형'): 심·방울·튐 = 먹 방울, 빛 번짐 = 먹 번짐, 번개 = 붓 번개 마디.
+const FLAME_LONG := 2.2  ## 붓 불꽃 길이 (둥근 심 반지름의 몇 배)
 const DOT_K := 1.12  ## 먹 방울 그림은 판의 약 89%를 채우므로 반지름 r 원과 같은 크기가 되게 넓힌다
 
 var data: HitImpactData
@@ -207,7 +208,7 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, data.ring_color_alpha * fade * core_a))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0 and core_a > 0.0:
-		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m * core_a), _seed[i])
+		_flame(p, d, core * lite_k, ck, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m * core_a), _seed[i])
 
 
 ## 우두머리 몸 원과 겹친 충격의 진하기 배율 (고리 지름 기준). 우두머리 없으면 1.
@@ -272,6 +273,23 @@ func _put_dot(at: Vector2, r: float, c: Color, seed: float = 0.0) -> void:
 		return
 	var s := r * DOT_K
 	_dot.stamp(Transform2D(seed, at), Rect2(-s, -s, s * 2.0, s * 2.0), c)
+
+
+## 밝은 심 = 짧은 붓 불꽃 (31, 광개토 28 견본을 모든 영웅에게: 둥근 심은 맞은 적마다 뜬 흰 공으로 읽혔다). 맞은 쪽으로 솟는 혀 셋, 혀마다 끝이 둘로
+## 갈라진다. r = 둥근 심이 차지하던 반지름, k = 0 → 1 (길어지며 가늘어짐). 붐비면 가운데 혀만. 줄기와 같은 겹이라 그리기 수는 그대로.
+func _flame(at: Vector2, d: Vector2, r: float, k: float, c: Color, seed: float) -> void:
+	if r <= 1.0:
+		return
+	for j in (1 if _lite else 3):
+		var main := j == 0
+		var v := d.rotated((0.0 if main else (0.75 if j == 1 else -0.75)) + 0.18 * sin(seed * 3.0 + j * 2.0))
+		var long := r * FLAME_LONG * (1.0 if main else 0.72) * (0.8 + 0.35 * k)
+		var thick := r * (0.95 if main else 0.62) * (1.0 - 0.75 * k)
+		var root := at - v * r * 0.5
+		_streak.stamp(Transform2D(v.angle(), root), Rect2(0.0, -thick * 0.5, long, thick), c)
+		for side: float in [-1.0, 1.0]:  # 갈라진 끝
+			var tip := v.rotated(0.34 * side)
+			_streak.stamp(Transform2D(tip.angle(), root + v * long * 0.45), Rect2(0.0, -thick * 0.22, long * 0.62, thick * 0.44), c)
 
 
 ## 열십자 불꽃 (곧은 선 대신 붓 줄기 두 획).
