@@ -46,12 +46,14 @@ func test_one_bud_per_card_apart_and_outside_the_big_blossom() -> void:
 		var spots := PlumBuds.pick(c, s, Vector2.ZERO, cards)
 		assert_int(spots.size()).is_equal(cards)
 		for i in cards:
-			assert_float(spots[i].length()).is_greater_equal(s.radius + s.bud_radius - 0.5)
+			assert_float(spots[i].length()).is_greater_equal(s.radius + s.bud_radius * PlumBuds.NEAR - 0.5)
 			assert_float(absf(spots[i].x)).is_less(CanvasSkill.SCREEN_HALF_W)
+			assert_float(spots[i].y).is_between(-PlumBuds.TOP, PlumBuds.LOW)
 			for j in i:
 				assert_float(spots[i].distance_to(spots[j])).is_greater_equal(s.bud_radius * PlumBuds.APART - 0.5)
 	s.radius = 260.0 + 22.0 * 4  # 어려움·지옥의 넷째 장에서도 넷 다 화면 안에 핀다
 	assert_int(PlumBuds.pick(c, s, Vector2.ZERO, 4).size()).is_equal(4)
+	assert_array([PlumBuds.grown(-1.0), PlumBuds.grown(5.0)]).is_equal([0.0, 1.0])
 	assert_bool(SkillArtLayer.lowers(auto_free(PlumBuds.new()))).is_true()
 
 

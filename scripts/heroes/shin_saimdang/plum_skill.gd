@@ -40,12 +40,12 @@ extends SkillDef
 ## 넓게 한 장마다 작은 매화 하나 (bud_max까지). 피해 = 매화 피해 × bud_share, 0이면 안 핀다.
 @export var bud_share: float = 0.5
 @export var bud_max: int = 4
-@export var bud_radius: float = 95.0
+@export var bud_radius: float = 110.0
 @export var bud_delay: float = 0.26  ## 첫 작은 꽃이 피는 때 (큰 꽃이 다 핀 뒤)
 @export var bud_gap: float = 0.07
 @export var bud_time: float = 1.2    ## 작은 꽃자리가 남는 초 (느림만)
-@export var bud_tint: Color = Color(1.15, 1.05, 1.1)
-@export var bud_twig: Color = Color(0.2, 0.14, 0.18)
+@export var bud_tint: Color = Color(1.45, 1.2, 1.3)
+@export var bud_wash: Color = Color(1.0, 0.62, 0.72, 0.85)  ## 꽃잎 밑에 까는 분홍
 
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
