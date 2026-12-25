@@ -168,7 +168,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
 	if swarm_extra > 0:
 		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
-			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
+			swarm_radius, critter_size * 0.85, null if worm_cards() > 0 else swarm_petal_vfx, swarm_max_alive)  # 패가 있으면 흩어진 자리의 조각을 안 찍는다 (부스러기, 32)
 	return SkillRun.instant(0)
 
 

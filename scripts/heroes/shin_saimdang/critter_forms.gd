@@ -7,6 +7,8 @@ extends RefCounted
 
 const FIRST := 4         ## 첫 나비 수 (앉은 뒤 저마다 하나씩 더)
 const JUMP := 380.0
+const BACK := 4          ## 옆 적이 없으면 이만큼이 제자리로 되돌아와 문다
+const TO_BOSS := 0.45    ## 대장급에게는 이 몫만 (쓸어버리기의 자리는 떼)
 const SIZE := 112.0
 const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
 const PREY := 8          ## 물결의 나비 수, 저마다 PREY_BITES번 문다 (SaFlutterFx.BITE초마다)
@@ -37,9 +39,12 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	if host == null or not is_instance_valid(from):
 		return 0
 	var hops := SaFlutterFx.hops_of(from, ctx.enemies_in_radius(from.global_position, JUMP * 2.0).filter(_alive), FIRST, JUMP)
-	var dmg := _dmg(s, s.flutter_ratio)
+	if hops.is_empty():
+		for i in BACK:
+			hops.append([from.global_position + Vector2.from_angle(TAU * i / BACK + 0.5) * 120.0, from.global_position, 0.06 * i, from])
 	for h: Array in hops:
-		TickDelay.after(host, float(h[2]) + SaFlutterFx.FLY, _bite.bind(ctx, weakref(h[3]), dmg))
+		var k := TO_BOSS if StrongestFoe.rank(h[3]) >= 2 else 1.0
+		TickDelay.after(host, float(h[2]) + SaFlutterFx.FLY, _bite.bind(ctx, weakref(h[3]), _dmg(s, s.flutter_ratio * k)))
 	SaFlutterFx.spread(ctx, from.global_position, hops, SIZE)
 	return hops.size()
 
