@@ -9,7 +9,7 @@ const TURN := PI * 0.49
 ## 부채 안에 고르게 흩는 걸음 (황금비): 몇 마리가 오든 줄이 한쪽에 몰리지 않는다.
 const STEP := 0.618034
 const TRIES := 6
-## 벽에 밀려 이만큼(px) 넘게 옮겨지면 막힌 쪽으로 본다 (솟는 첫 밀물의 방향 고르기).
+## 벽에 밀려 이만큼(px) 넘게 옮겨지면 막힌 쪽으로 본다.
 const SHIFT := 60.0
 
 
@@ -28,10 +28,21 @@ static func rise_point(sp: EnemySpawner, center: Vector2) -> Vector2:
 ## 화면 바로 밖 자리 (둘째 밀물부터). 부채 안에 자리가 없으면 예전처럼 아무 방향 (SpawnEntry.walk_in_point).
 static func walk_point(sp: EnemySpawner, center: Vector2, w: WaveData, d: EnemyData) -> Vector2:
 	_aim(sp, center, w.walk_in_dist, false, w)
+	var pushed := Vector2.INF
 	for i in TRIES:
-		var p := sp.bounded(SpawnEntry.edge_point(sp, center, _angle(sp, i), w, d))
-		if SpawnEntry.outside(sp, center, p) and not _blocked(sp, p):
-			return sp.pockets.out(p)
+		var want := SpawnEntry.edge_point(sp, center, _angle(sp, i), w, d)
+		var p := sp.bounded(want)
+		if _blocked(sp, p):
+			continue
+		p = sp.pockets.out(p)
+		if not SpawnEntry.outside(sp, center, p):
+			continue
+		if p.distance_to(want) < SHIFT:
+			return p
+		if pushed == Vector2.INF:  # 벽이 민 자리는 여럿이 한 모서리에 겹치기 쉽다 → 다른 칸이 없을 때만
+			pushed = p
+	if pushed != Vector2.INF:
+		return pushed
 	return SpawnEntry.walk_in_point(sp, center, w, sp.waves.data, d)
 
 
@@ -64,7 +75,11 @@ static func _aim(sp: EnemySpawner, center: Vector2, dist: float, inside: bool, w
 			var b := a + deg_to_rad(sp.waves.data.tide_fan) * (j - 2) * 0.25
 			var want := center + sp.fit_view(Vector2.from_angle(b) * dist, dist) if inside else SpawnEntry.edge_point(sp, center, b, w)
 			var p := sp.bounded(want)
-			if (p.distance_to(want) < SHIFT if inside else SpawnEntry.outside(sp, center, p)) and not _blocked(sp, p):
+			if _blocked(sp, p) or not (inside or SpawnEntry.outside(sp, center, p)):
+				continue
+			if p.distance_to(want) < SHIFT:
+				open += 3
+			elif not inside:  # 화면 밖이긴 하나 벽에 밀린 자리: 조금만 쳐준다
 				open += 1
 		if open > best:
 			best = open

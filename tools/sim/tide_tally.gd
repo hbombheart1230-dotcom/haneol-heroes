@@ -22,6 +22,8 @@ var _born := {}
 
 
 static func off_if_asked(st: StageTheme) -> void:
+	if st == null or st.waves == null:  # 끝없는 싸움 벌판은 물결이 없다
+		return
 	var size := OS.get_environment("HH_AP_TIDE_SIZE")
 	for w: WaveData in st.waves.waves:
 		if OS.get_environment("HH_AP_NO_TIDE") == "1":

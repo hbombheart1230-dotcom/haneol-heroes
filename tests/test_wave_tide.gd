@@ -157,3 +157,63 @@ func test_first_tide_picks_the_open_side() -> void:
 		sp.waves.next_spawn(0, 14)
 		SpawnTide.rise_point(sp, Vector2.ZERO)
 		assert_float(absf(angle_difference(0.0, sp.waves.tide.dir))).is_less_equal(PI * 0.25 + 0.01)
+
+
+## 북 신호수(한산 4물결)의 밀물에는 조총 줄이 있다 (12-22 결정: 북에 맞춰 줄이 쏜다), 모든 난이도.
+func test_hansan_drum_shares_its_tide_with_a_gunner_line() -> void:
+	for smart in [0, 2, 4]:
+		var r := WaveRunner.new(_st("hansan_1592").waves, 0.0)
+		r.smarts = smart
+		r._start(3)
+		var after_drum := false
+		var units_between := 0
+		for x: Variant in r._queue:
+			if x is EnemyData and String((x as EnemyData).id) == "hs_drum_signal":
+				after_drum = true
+			elif after_drum and x is FormationData:
+				break
+			elif after_drum:
+				units_between += 1
+		assert_bool(after_drum).is_true()
+		assert_int(units_between).override_failure_message("똑똑함 %d: 북 뒤 %d마리" % [smart, units_between]).is_less(14)
+
+
+## 진짜 등장 길 (SpawnWaves.tick, 카메라·막는 원): 첫 밀물은 화면 안에서 솟고, 다음 밀물은 화면 밖에서, 막힌 자리엔 없다.
+func test_real_spawns_rise_first_then_walk_in_from_outside() -> void:
+	var hero: Node2D = auto_free(Node2D.new())
+	add_child(hero)
+	var cam := Camera2D.new()
+	hero.add_child(cam)
+	cam.make_current()
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = hero
+	add_child(sp)
+	sp.set_physics_process(false)
+	sp.set_process(false)
+	var half := sp.view_half()
+	assert_float(half.x).is_less(INF)
+	var rock := Vector2(half.x + 60.0, 0.0)  # 오른쪽 화면 바로 밖의 바위
+	sp.blocked_check = func(p: Vector2, m: float) -> bool: return p.distance_to(rock) < 120.0 + m
+	for s in 6:
+		for c in sp.get_children():
+			c.free()
+		sp.rng.seed = s
+		sp.set_waves(_runner(28, 14).data)
+		for i in 60:
+			SpawnWaves.tick(sp, DT)
+		var first := sp.get_children().filter(func(c: Node) -> bool: return c is Enemy)
+		assert_int(first.size()).is_equal(14)
+		for e: Enemy in first:
+			assert_bool(SpawnEntry.rising(e)).is_true()
+			assert_bool(SpawnEntry.outside(sp, Vector2.ZERO, e.global_position)).is_false()
+			e.free()
+		for i in 20:
+			SpawnWaves.tick(sp, DT)
+		var next := sp.get_children().filter(func(c: Node) -> bool: return c is Enemy)
+		assert_int(next.size()).is_equal(14)
+		for e: Enemy in next:
+			var msg := "씨앗 %d %s" % [s, e.global_position]
+			assert_bool(SpawnEntry.rising(e)).override_failure_message(msg).is_false()
+			assert_bool(SpawnEntry.outside(sp, Vector2.ZERO, e.global_position)).override_failure_message(msg).is_true()
+			assert_bool(bool(sp.blocked_check.call(e.global_position, sp.spawn_clearance - 1.0))).override_failure_message(msg).is_false()
