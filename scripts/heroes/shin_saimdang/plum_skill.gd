@@ -53,6 +53,10 @@ extends SkillDef
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
 @export var petal_hops: int = 0
+@export_group("변형 (32, PlumForms)")
+## 튀는 꽃잎: 가지가 적에서 적으로 뻗으며 치는 피해 (매화 피해의 몫). 꽃비: 가장 센 적에게 쏟아지는 피해 모두. 둘 다 0이면 완성 그대로.
+@export var branch_ratio: float = 0.0
+@export var rain_ratio: float = 0.0
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
@@ -102,7 +106,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
-		PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
+		if PlumForms.on(self):  # 고른 변형이 완성의 튀는 꽃잎을 대신한다
+			PlumForms.after(self, ctx, center, beat_interval * beats + petal_travel)
+		else:
+			PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
 	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
 		RunLevels.heal_by(ctx.player, heal)
 		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())

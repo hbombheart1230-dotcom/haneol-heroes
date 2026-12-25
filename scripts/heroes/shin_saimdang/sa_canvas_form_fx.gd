@@ -15,9 +15,7 @@ const PANELS := 3
 
 var reach := 0.0
 var half := 0.0
-var home := Vector2.ZERO
-var foe: Node2D
-var spot: Array = []    ## CanvasForms가 못박는 자리 (조임과 같은 것)
+var spot: FoeSpot       ## 조이는 자리 (피해와 같은 것)
 var _from := PackedVector2Array()
 var _spin := 0.0
 var _t := 0.0
@@ -32,12 +30,11 @@ static func unroll(ctx: SkillContext, at: Vector2, p_reach: float) -> SaCanvasFo
 	return n
 
 
-static func clamp_on(ctx: SkillContext, p_foe: Node2D, p_half: float, p_home: Vector2, center: Vector2, r: float) -> SaCanvasFormFx:
-	var n := _make(ctx, p_foe.global_position)
+static func clamp_on(ctx: SkillContext, p_spot: FoeSpot, center: Vector2, r: float) -> SaCanvasFormFx:
+	var n := _make(ctx, p_spot.at)
 	if n:
-		n.foe = p_foe
-		n.half = p_half
-		n.home = p_home
+		n.spot = p_spot
+		n.half = p_spot.half
 		for i in PANELS * 2:  # 화폭 가장자리에서 흘러드는 먹의 처음 자리
 			n._from.append(center + Vector2.from_angle(TAU * (i + 0.5) / (PANELS * 2.0)) * r * 0.8 - n.global_position)
 	return n
@@ -57,22 +54,12 @@ static func _make(ctx: SkillContext, at: Vector2) -> SaCanvasFormFx:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if foe != null and is_instance_valid(foe):
-		_follow()
+	if spot and _t <= CanvasForms.BEATS[-1]:
+		global_position = spot.at
 	if _t >= life():
 		queue_free()
 		return
 	_low.queue_redraw()
-
-
-## 적을 따라가되 조이기 직전에는 못박은 자리에 선다 (CanvasForms.LOCK과 같은 때).
-func _follow() -> void:
-	for b in CanvasForms.BEATS:
-		if _t >= b - CanvasForms.LOCK and _t <= b + SNAP and not spot.is_empty():
-			global_position = spot[0]
-			return
-	if _t < CanvasForms.BEATS[-1]:
-		global_position = InkForms.leash(home, foe.global_position)
 
 
 func life() -> float:
