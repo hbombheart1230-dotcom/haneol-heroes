@@ -62,7 +62,7 @@ func _run() -> void:
 		p.grant_invulnerability(9999.0)
 		await RenderingServer.frame_post_draw
 		if a.size() > 4 and a[4] == "fight" and f % 10 == 0:
-			print("WARN %d %d quiet %.2f" % [f, fire.view.warnings().size(), Array(fire.view.quiet).max()])
+			print("WARN %d %d quiet %.2f" % [f, fire.view.warnings(fire.host.view_rect()).size(), Array(fire.view.quiet).max()])
 		print("FIRE %d burning %d draws %d prims %d" % [f, fire.grid.burning, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
 		if f % 2 == 0:

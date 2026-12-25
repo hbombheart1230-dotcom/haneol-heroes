@@ -77,7 +77,11 @@ vec4 ground() {
 			}
 		}
 	}
+	if (sum.r + has.x + has.y < 0.001) {
+		return vec4(0.0);
+	}
 	float rag = (big(wp * 0.0085) - 0.5) * 46.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
 	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	float hair = big(vec2(wp.x * 0.0035, wp.y * 0.03));  // 가로로 쓸린 붓 결
@@ -124,7 +128,7 @@ vec4 flames(vec2 uv) {
 	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(0.0, 0.20, 1.0 - uv.x), open.y);
 	float fuel = smoothstep(0.34, 0.62, big(vec2(wp.x * 0.0048 + sd * 7.0, sd * 11.0 + t * 0.10)));  // 잘 타는 데와 숨죽은 데
 	float power = amount * (0.35 + 0.65 * ends) * mix(0.34, 1.0, max(fuel, open.z));
-	power *= 1.0 - open.z * 0.72 * pow(abs(uv.x * 2.0 - 1.0), 1.6);  // 홀로 선 불은 가운데가 높다
+	power *= 1.0 - open.z * 0.62 * pow(abs(uv.x * 2.0 - 1.0), 1.6);  // 홀로 선 불은 가운데가 높다
 	float up = max(w, 0.0);
 	if (up > 1.32 * power) {  // 가장 높은 혀보다 위: 빈 곳
 		return vec4(0.0);

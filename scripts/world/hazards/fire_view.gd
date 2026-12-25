@@ -8,6 +8,7 @@ const INNER := 0.40  ## 안쪽 낮은 불의 크기 (가장자리 = 1)
 const FRONT_WIDE := 92.0
 const FRONT_TALL := 27.0
 const LOOK := 0.15  ## 예고를 다시 살피는 간격 (초)
+const LOOK_FAR := 300.0  ## 화면 밖 이만큼까지의 적을 본다 (px)
 const LOOK_MAX := 6  ## 한 번에 살피는 예고 수
 const LOOK_AT := [Vector2.ZERO, Vector2(-26, -26), Vector2(26, -26), Vector2(-26, 26), Vector2(26, 26)]
 
@@ -28,6 +29,8 @@ var _last := 0.0
 var _next_look := 0.0
 var _hush := PackedByteArray()
 var _spot := PackedVector2Array()
+var _first := PackedByteArray()  # 칸마다 꼭 서는 불길 (제비가 가장 큰 것)
+var _blank := false
 var _from := Vector2i.ZERO
 var _size := Vector2i.ONE
 var _cell := PackedInt32Array()  # 칸 번호 → 표 자리
@@ -61,6 +64,7 @@ func _build() -> void:
 	heat.fill(-1.0)
 	_spot.resize(n * TUFTS)
 	_cell.resize(n)
+	_first.resize(n)
 	if n == 0:
 		return
 	var lo := Vector2(INF, INF)
@@ -75,6 +79,8 @@ func _build() -> void:
 		_cell[i] = k.y * _size.x + k.x
 		for j in TUFTS:
 			_spot[i * TUFTS + j] = spot(i, j, c)
+			if lot(i, j) > lot(i, _first[i]):
+				_first[i] = j
 	_img = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBA8)
 	_tex = ImageTexture.create_from_image(_img)
 	var m := material as ShaderMaterial
@@ -104,6 +110,10 @@ func _process(delta: float) -> void:
 ## GrassFire가 다시 그릴 때 (seen = 보이는 곳): 표를 새로 쓰고 땅·불길·연기를 다시 모은다.
 func show_fire(seen: Rect2) -> void:
 	var g := fire.grid
+	var idle := g.burning <= 0 and fire.ember < 0 and g.ash_since >= fire.data.ash_fade
+	if idle and _blank:  # 마른 풀뿐: 지난번에 이미 비웠다
+		return
+	_blank = idle
 	var dt := clampf(_clock - _last, 0.0, 0.2)
 	_last = _clock
 	if g.burning > 0:
@@ -177,7 +187,7 @@ func _grow(i: int, dt: float, out: Array) -> void:
 	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
 	for j in TUFTS:
 		var s := _spot[i * TUFTS + j]
-		var want := tuft_size(s / c, side, lot(i, j)) * lerpf(1.0, 0.3, quiet[i])
+		var want := tuft_size(s / c, side, lot(i, j), j == _first[i]) * lerpf(1.0, 0.3, quiet[i])
 		var k := i * TUFTS + j
 		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
 		if heat[k] > 0.08:
@@ -189,17 +199,17 @@ func _grow(i: int, dt: float, out: Array) -> void:
 
 
 static func wide(size: float) -> float:
-	return lerpf(26.0, 62.0, size)
+	return lerpf(26.0, 66.0, size)
 
 
-## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot.
-static func tuft_size(u: Vector2, side: Array, luck: float) -> float:
+## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot, first = 안쪽에도 꼭 하나는 서는 불.
+static func tuft_size(u: Vector2, side: Array, luck: float, first: bool = false) -> float:
 	var near := 0.0
 	near = maxf(near, float(side[0]) * smoothstep(0.05, -0.2, u.x))
 	near = maxf(near, float(side[1]) * smoothstep(-0.05, 0.2, u.x))
 	near = maxf(near, float(side[2]) * smoothstep(0.1, -0.15, u.y))
 	near = maxf(near, float(side[3]) * smoothstep(-0.05, 0.2, u.y))
-	return maxf(near * (0.62 + 0.38 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.6 else 0.0)
+	return maxf(near * (0.8 + 0.45 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.8 or first else 0.0)
 
 
 ## 불길과 연기는 땅 다음에, 위쪽부터 (앞 불길이 뒤 불길을 덮게).
@@ -222,7 +232,7 @@ func _look(seen: Rect2) -> void:
 		return
 	_next_look = _clock + LOOK
 	_hush.fill(0)
-	var shapes := warnings()
+	var shapes := warnings(seen)
 	if shapes.is_empty():
 		return
 	var g := fire.grid
@@ -231,22 +241,31 @@ func _look(seen: Rect2) -> void:
 			_hush[i] = int(covered(shapes, g.at[i]))
 
 
-## 지금 예고 중인 적 공격과 표시의 모양들 (자리 → 안인가).
-func warnings() -> Array[Callable]:
-	var out: Array[Callable] = []
+## 지금 화면에 그려진 예고의 모양들 (자리 → 안인가): 표시와 우두머리 먼저. 겨눔 줄뿐인 사격과 일부러 감춘 예고는 뺀다.
+func warnings(seen: Rect2) -> Array[Callable]:
+	var first: Array[Callable] = []
+	var rest: Array[Callable] = []
 	var sp := fire.host.spawner if fire.host else null
 	if sp == null or not is_instance_valid(sp):
-		return out
+		return first
+	var near := seen.grow(LOOK_FAR)
 	for n in sp.get_children():
+		if not (n is Node2D) or not near.has_point((n as Node2D).global_position):
+			continue
 		var e := n as Enemy
 		var m := n as BossMark
-		if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP:
-			out.append(e.attack.contains)
-		elif m and m.owner_ok():
-			out.append(m.contains)
-		if out.size() >= LOOK_MAX:
-			break
-	return out
+		if m and m.shown_warning():
+			first.append(m.contains)
+		elif e and tells(e):
+			(first if e.is_in_group(Enemy.BOSS_GROUP) else rest).append(e.attack.contains)
+	first.append_array(rest)
+	return first.slice(0, LOOK_MAX)
+
+
+## 이 적이 바닥에 범위 예고를 그리고 있는가.
+static func tells(e: Enemy) -> bool:
+	var a := e.attack
+	return a != null and a.state == EnemyAttack.State.WINDUP and not a.is_shoot() and not PilsalThreat.hides_tell(a) and not EnemyLeap.tell_hidden(e)
 
 
 static func covered(shapes: Array[Callable], at: Vector2) -> bool:

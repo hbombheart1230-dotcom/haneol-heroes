@@ -268,6 +268,45 @@ func test_fire_sinks_under_a_warning() -> void:
 	assert_float(Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float).is_less(before * 0.5)
 
 
+## 진짜 적의 예고: 바닥 범위를 그리는 공격만 불을 낮춘다. 겨눔 줄뿐인 사격은 영웅 발밑 불을 흐리지 않는다 (검토).
+func test_only_drawn_floor_warnings_calm_the_fire() -> void:
+	var made: Array[Enemy] = []
+	for path: String in ["res://data/enemies/heavy.tres", "res://data/enemies/archer.tres"]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load(path)
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		made.append(e)
+	assert_bool(FireView.tells(made[0])).is_false()  # 아직 예고 아님
+	for e in made:
+		e.attack.state = EnemyAttack.State.WINDUP
+	assert_bool(made[1].attack.is_shoot()).is_true()
+	assert_bool(FireView.tells(made[0])).is_true()
+	assert_bool(FireView.tells(made[1])).is_false()
+
+
+## 칸 상태 표: 음수 자리의 풀밭에서도 타는 칸의 점이 제자리에 적힌다. 안쪽 칸에도 불이 하나는 선다.
+func test_state_table_marks_burning_cells_at_negative_places() -> void:
+	var d: FireData = FIRE.duplicate()
+	d.patches = PackedVector3Array([Vector3(-450, -700, 200)])
+	var f := _setup(d)
+	f.host = null
+	f.grid.ignite(Vector2(-450, -700), 10.0)
+	f._draw()
+	var from: Vector2 = (f.view.material as ShaderMaterial).get_shader_parameter("map_from")
+	var hit := 0
+	for i in f.grid.size():
+		var k := Vector2i((f.grid.at[i] / d.cell).floor() - from)
+		var on := f.grid.state[i] == FireGrid.State.BURNING
+		hit += int(on)
+		assert_bool(f.view._img.get_pixelv(k).r > 0.5).is_equal(on)
+		var tall := 0.0
+		for j in FireView.TUFTS:
+			tall = maxf(tall, FireView.tuft_size(Vector2.ZERO, [0.0, 0.0, 0.0, 0.0], FireView.lot(i, j), j == f.view._first[i]))
+		assert_float(tall).is_greater(0.15)
+	assert_int(hit).is_greater(0)
+
+
 ## 번지기 전 연기의 정도: 1초 동안 0 → 1, 붙으면 -1. 자료는 읽기만 한다.
 func test_smoke_part_climbs_until_the_cell_catches() -> void:
 	var g := FireGrid.new(_line_fire())
