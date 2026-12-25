@@ -4,14 +4,15 @@ extends CardsV4Rig
 
 # --- 큰 변형: 실제로 쳐서 견준다
 
-func test_restamp_slams_the_same_spot_again() -> void:
+## 정복자 완성: 또 내리찍지 않고 깨진 땅이 이어 솟아 저마다 한 번 더 맞는다 (자세히는 test_conqueror_once).
+func test_conqueror_heave_hits_once_more() -> void:
 	var rb := _build(GW)
 	_foe(Vector2(90, 0))
 	var once := await _use(rb, &"counter", 1.4)
 	enemies.clear()
 	rb = _build(GW, {&"major_restamp": 1})
 	_foe(Vector2(90, 0))
-	assert_int(await _use(rb, &"counter", 1.4)).is_equal(once * 2)
+	assert_int(await _use(rb, &"counter", 1.4)).is_equal(once + 1)
 
 
 func test_pillar_gathers_the_bolts_on_one_foe() -> void:
@@ -158,9 +159,9 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 		was = w
 
 
-## 정복자 되찍기에는 돌이 솟고 (뇌진격은 test_quake_once), 0장에는 없다. 돌 하나 자리에는 제 벌만 그려진다 (여섯 벌이 겹쳐 뭉쳤다, 31).
+## 정복자 완성에는 돌이 솟고 (뇌진격은 test_quake_once), 0장에는 없다. 돌 하나 자리에는 제 벌만 그려진다 (여섯 벌이 겹쳐 뭉쳤다, 31).
 func test_second_strikes_throw_stones() -> void:
-	for row: Array in [[{}, &"counter", 0], [{&"major_restamp": 1}, &"counter", 14]]:
+	for row: Array in [[{}, &"counter", 0], [{&"major_restamp": 1}, &"counter", 15]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())
@@ -213,7 +214,7 @@ func test_butterflies_spill_from_a_boss_at_the_first_bite() -> void:
 	assert_int(got[1]).override_failure_message("대장 첫 0.7초 %s" % [got]).is_greater(got[0] + 5)
 
 
-## 정복자의 땅 (GwQuakeGround): 진짜로 쳐서, 맞는 끝까지의 땅 하나가 쿵마다 넓어진다. 되찍기는 남은 땅이 다시 울리거나 같은 자리에 새로 갈라진다. 다 살면 사라진다.
+## 정복자의 땅 (GwQuakeGround): 진짜로 쳐서, 맞는 끝까지의 땅 하나가 쿵마다 넓어진다. 완성은 그 땅이 이어 솟는다. 다 살면 사라진다.
 func test_conqueror_ground_reaches_the_hit_edge_and_leaves() -> void:
 	for cards: Dictionary in [{}, {&"conq_power": 1}, {&"major_restamp": 1}, {&"conq_wide": 3}]:
 		enemies.clear()

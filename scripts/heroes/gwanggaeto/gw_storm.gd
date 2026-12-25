@@ -243,11 +243,11 @@ func rock(at: Vector2, power: float) -> void:
 	_rocks.put(_at(at), _now, VfxRng.range_f(0.0, 0.03), _pick(&"rock"), power, 0.6, 0.6)
 
 
-## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 영웅을 비켜 둘레 n곳에서 하나씩 (정복자 되찍기). reach = 맞는 끝.
-func rocks(at: Vector2, reach: float, n: int, power: float) -> void:
+## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 영웅을 비켜 둘레 n곳에서 하나씩, 맞는 끝(reach)의 k배쯤에서 (정복자 완성).
+func rocks(at: Vector2, reach: float, n: int, power: float, k: float) -> void:
 	var turn := VfxRng.f() * TAU
 	for i in n:
-		var off := Vector2.from_angle(turn + TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * reach * VfxRng.range_f(0.58, 0.88)
+		var off := Vector2.from_angle(turn + TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * reach * (k + VfxRng.range_f(-0.09, 0.09))
 		rock(at + off * Vector2(1.0, 0.85), power)
 
 

@@ -39,12 +39,17 @@ extends SkillDef
 ## 0보다 크면 내리찍은 자리에 이 시간(초) 천둥 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_damage: int = 10
-@export_group("큰 변형 · 되찍기 (패 v4)")
-## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤 같은 자리를 같은 그림으로 한 번 더 내리찍는다 (피해 restamp_ratio배, 뇌진격 여진과 같은 길).
+@export_group("큰 변형 · 땅이 이어 솟음 (12-25: 같은 자리에 옥새까지 또 찍던 되찍기를 바꿈)")
+## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤부터 갈라진 판이 바깥으로 이어 솟는다 (옥새·소리·흔들림을 또 내지 않는다). 지나가는 적에게 피해 restamp_ratio배 한 번.
 @export var restamp_delay: float = 0.0
 @export var restamp_ratio: float = 0.7
-## 되찍는 쾅에 갈라진 판 사이로 솟는 돌의 세기 (0 = 없음, 31).
+## 갈라진 판 사이로 솟는 돌의 세기 (0 = 없음, 31).
 @export var restamp_rocks: float = 1.1
+## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
+@export var heave_time: float = 0.5
+@export var heave_sfx: StringName = &"rumble"
+
+const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
 
 
 func wide_k() -> float:
@@ -55,53 +60,46 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var n := strike(ctx, center, damage)
 	if restamp_delay > 0.0:
-		return RestampRun.new(self, ctx, center, n)
+		return HeaveRun.new(self, ctx, center, n)
 	return SkillRun.instant(n)  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
 
 
-## 내리찍기 한 번 (쿵-쿵-쾅). again = 되찍기: 흔들림은 절반, 가운데 멈춤·천둥 지대는 첫 번만. 반환: 맞을 적 수.
-func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -> int:
-	var sk := 0.5 if again else 1.0
+## 내리찍기 한 번 (쿵-쿵-쾅). 반환: 맞을 적 수.
+func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-			if ctx.hit(en, dmg, not again):
+			if ctx.hit(en, dmg, true):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 			AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 둘레 잡몹을 높이 (기절 대신 공중)
 		_burst(ctx, center)
-		if again:
-			_erupt(ctx, center)
-		ctx.shake(0.5 * sk)
-		if not again:
-			_core_stop(ctx, center, targets)
+		ctx.shake(0.5)
+		_core_stop(ctx, center, targets)
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void:
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
-		rake.finale = not again  # 멈칫은 한 기술에 한 번
+		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
-		_quake(ctx, center, 0.0, 0.6, 0.25 * sk)
+		_quake(ctx, center, 0.0, 0.6, 0.25)
 		for b in range(1, beats):
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
 					_burst(ctx, center)
-					if again:
-						_erupt(ctx, center)
-					ctx.shake(0.5 * sk)
-					if not again:
-						_core_stop(ctx, center, targets))
+					ctx.shake(0.5)
+					_core_stop(ctx, center, targets))
 			else:
-				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, float(b) / (beats - 1), 0.8, 0.3 * sk))
+				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, float(b) / (beats - 1), 0.8, 0.3))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if fx_beats:  # 맞은 적은 마지막 쾅 시각에
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
 		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
 			func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring,
 			FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
-	if field_time > 0.0 and not again:
+	if field_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
 		z.radius = radius * 0.8
@@ -139,13 +137,6 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
 
 
-## 되찍는 쾅: 갈라진 판 사이로 흙과 돌이 솟는다 (옥새 도장은 그대로).
-func _erupt(ctx: SkillContext, center: Vector2) -> void:
-	var storm := GwStorm.of(ctx.fx) if restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
-	if storm:
-		storm.rocks(center, radius, 14, restamp_rocks)
-
-
 ## 앞 쿵: 고리 하나 + 흔들림.
 func _quake(ctx: SkillContext, center: Vector2, k: float, scale: float, shake: float) -> void:
 	_ground(ctx, center, k)
@@ -171,36 +162,38 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_slash(center, center + d, 8.0, 0.3, fx_color)
 
 
-class RestampRun extends SkillRun:
+## 이어 솟는 땅: 옥새는 처음 한 번, 그 둘레의 갈라진 판이 가운데서 바깥으로 이어 솟는다 (GroundHeaveRun).
+class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
-	var ctx: SkillContext
-	var center: Vector2
-	var left: float
+	var ground: GwQuakeGround
+	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
 		skill = p_skill
-		ctx = p_ctx
-		center = p_center
 		hits = first
 		announce_hits = first  # 반격 성공 알림은 첫 내리찍기에 바로
-		left = p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay
+		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.heave_time,
+			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
-	## 구역 넘기: 옛 자리에 되찍지 않는다.
-	func cancel() -> bool:
-		if finished:
-			return false
-		finished = true
-		cancelled = true
-		return true
+	func _targets() -> Array[Enemy]:
+		return ctx.enemies_in_radius(center, skill.radius)
 
-	func tick(delta: float) -> bool:
-		if finished:
-			return true
-		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
-			cancel()
-			return true
-		left -= delta
-		if left <= 0.0:
-			hits += skill.strike(ctx, center, roundi(skill.damage * skill.restamp_ratio), true)
-			finished = true
-		return finished
+	func _reach() -> float:
+		return skill.radius
+
+	func _begin() -> void:
+		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
+		if ground:
+			ground.heave(time)
+
+	## 솟는 앞이 지나는 자리마다 흙과 돌 (옥새 도장 밖).
+	func _passed(k: float) -> void:
+		while _thrown < ROCK_RINGS.size() and k >= ROCK_RINGS[_thrown]:
+			var storm := GwStorm.of(ctx.fx) if skill.restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
+			if storm:
+				storm.rocks(center, skill.radius, 5, skill.restamp_rocks, ROCK_RINGS[_thrown])
+			_thrown += 1
+
+	func _calm() -> void:
+		if is_instance_valid(ground):
+			ground.calm()

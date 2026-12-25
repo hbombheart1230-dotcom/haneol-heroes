@@ -241,63 +241,33 @@ func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> vo
 		ctx.shake(shake * shake_mult)
 
 
-## 이어 솟는 땅: 첫 내리찍기의 금을 따라 가운데서 맞는 끝까지 (heave_time초), 지나가는 적에게 피해 한 번.
-class AftershockRun extends SkillRun:
+## 이어 솟는 땅: 첫 내리찍기의 금을 따라 (GroundHeaveRun).
+class AftershockRun extends GroundHeaveRun:
 	var skill: QuakeSkill
-	var ctx: SkillContext
-	var center: Vector2
 	var dir: Vector2
-	var left: float
 	var quake: QuakeEarthFx
-	var _done := {}
-	var _begun := false
 
 	func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO, p_quake: QuakeEarthFx = null) -> void:
 		skill = p_skill
-		ctx = p_ctx
-		center = p_center
 		dir = p_dir
-		left = p_skill.aftershock_delay
 		quake = p_quake
+		_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.heave_time, roundi(p_skill.damage * p_skill.aftershock_ratio),
+			p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 		if quake:
-			quake.heave(left, p_skill.heave_time)
+			quake.heave(left, time)
 
-	## 구역 넘기: 옛 자리에 여진이 오지 않는다.
-	func cancel() -> bool:
-		if finished:
-			return false
+	func _targets() -> Array[Enemy]:
+		return skill.targets_at(ctx, center, dir)
+
+	func _reach() -> float:
+		return skill.reach()
+
+	func _end() -> void:
+		skill.split(ctx, center, [], dir, skill.aftershock_ratio, false)
+
+	func _calm() -> void:
 		if is_instance_valid(quake):
 			quake.calm()
-		finished = true
-		cancelled = true
-		return true
-
-	func tick(delta: float) -> bool:
-		if not finished and (not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead()):
-			cancel()
-			return true
-		left -= delta
-		if left > 0.0 or finished:
-			return finished
-		if not _begun:
-			_begun = true
-			if skill.heave_sfx != &"" and Feedback.instance:
-				Feedback.instance.play(skill.heave_sfx, 0.0)
-		var k := clampf(-left / maxf(skill.heave_time, 0.001), 0.0, 1.0)
-		for en in BeatHits.alive(skill.targets_at(ctx, center, dir)):
-			if _done.has(en.get_instance_id()) or en.global_position.distance_to(center) - SkillContext.edge_of(en) > skill.reach() * k:
-				continue
-			_done[en.get_instance_id()] = true
-			FxLayer.stack_key = en.get_instance_id()  # 첫 내리찍기 숫자에 쌓는다
-			if ctx.hit(en, roundi(skill.damage * skill.aftershock_ratio), false):
-				hits += 1
-				if BossBreak.immune(en):  # 우두머리는 기절 대신 무력화가 깎인다: 여진이 깎던 몫은 그대로 (몸은 안 묶는다, 검토 12-25)
-					BossBreak.on_stun(en, skill.stun_time * (skill.boss_stun_mult if en.data and en.data.is_boss else 1.0))
-			FxLayer.stack_key = 0
-		if k >= 1.0:
-			skill.split(ctx, center, [], dir, skill.aftershock_ratio, false)
-			finished = true
-		return finished
 
 
 ## 착지까지 기다렸다가 그 자리(착지한 곳 = 지금 플레이어 자리)에서 충격파. 여진이 있으면 이어서 그 진행으로.

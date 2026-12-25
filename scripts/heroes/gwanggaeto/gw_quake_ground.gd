@@ -22,19 +22,17 @@ var _since := 0.0
 var _ages := Vector3(-1, -1, -1)  # 박자(첫 쿵, 가운데, 쾅)마다 마지막으로 울린 뒤
 var _born := Vector3(-1, -1, -1)  # 박자마다 처음 울린 뒤
 var _clods := 3
+var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음수
+var _heave_time := 0.0
 
 
 ## 이 자리의 땅에 쿵 하나 (아직 남아 있으면 그 땅이 다시 울린다: 거듭 쿵·되찍기가 같은 금). fx가 없으면 아무 일도 안 한다.
 static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int) -> GwQuakeGround:
 	if fx == null or not fx.is_inside_tree():
 		return null
-	var f := Feedback.instance
-	var decals: Node2D = f.decals if f and is_instance_valid(f.decals) and f.decals.is_inside_tree() else null
+	var decals := _decals()
 	var host: Node = decals.get_parent() if decals else fx
-	var g: GwQuakeGround = null
-	for c in host.get_children():
-		if c is GwQuakeGround and not c.is_queued_for_deletion() and c.center.is_equal_approx(at) and is_equal_approx(c.reach, hit_reach):
-			g = c
+	var g := find(fx, at, hit_reach)
 	if g == null:
 		g = GwQuakeGround.new()
 		g.center = at
@@ -48,6 +46,46 @@ static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int)
 		g.global_position = at
 	g.beat(k)
 	return g
+
+
+static func _decals() -> Node2D:
+	var f := Feedback.instance
+	return f.decals if f and is_instance_valid(f.decals) and f.decals.is_inside_tree() else null
+
+
+## 이 자리에 아직 남아 있는 땅 (없으면 null).
+static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
+	var decals := _decals()
+	var host: Node = decals.get_parent() if decals else fx
+	var g: GwQuakeGround = null
+	for c in host.get_children():
+		if c is GwQuakeGround and not c.is_queued_for_deletion() and c.center.is_equal_approx(at) and is_equal_approx(c.reach, hit_reach):
+			g = c
+	return g
+
+
+## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
+func heave(time: float) -> void:
+	_heave_at = _since
+	_heave_time = maxf(time, 0.01)
+	(material as ShaderMaterial).set_shader_parameter("hold", HOLD + maxf(_stay(), 0.0))
+	_show()
+
+
+## 솟다가 그만둔다 (구역 넘기).
+func calm() -> void:
+	_heave_at = -1.0
+	_show()
+
+
+## 솟는 동안 더 버티는 시간.
+func _stay() -> float:
+	return _heave_at + _heave_time - 0.3 if _heave_at >= 0.0 else 0.0
+
+
+## 솟는 앞이 나간 데까지 (맞는 끝 = 1, 아직이면 음수).
+func wave() -> float:
+	return (_since - _heave_at) / _heave_time if _heave_at >= 0.0 else -1.0
 
 
 ## 판 시작 예열: 작게 한 번 그려 셰이더를 미리 짠다 (GwStorm.warm과 같은 자리).
@@ -91,7 +129,7 @@ func _process(delta: float) -> void:
 			_ages[i] += delta
 		if _born[i] >= 0.0:
 			_born[i] += delta
-	if _since >= LIFE:  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
+	if _since >= LIFE + maxf(_stay(), 0.0):  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
 		queue_free()
 		return
 	_show()
@@ -105,6 +143,7 @@ func _show() -> void:
 	m.set_shader_parameter("beat_age", _ages)
 	m.set_shader_parameter("born", _born)
 	m.set_shader_parameter("rest", _since)
+	m.set_shader_parameter("wave", wave())
 
 
 func _draw() -> void:

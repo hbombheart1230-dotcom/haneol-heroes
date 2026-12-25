@@ -1104,8 +1104,8 @@ msgstr "At full charge, every bolt joins into\none pillar on the strongest foe"
 msgid "정복자의 일격 · 되찍기"
 msgstr "Conqueror's Blow · Second Slam"
 
-msgid "잠시 뒤 같은 자리를\n한 번 더 내리찍는다 (피해 70%)"
-msgstr "Slams the same spot again\na moment later (70% damage)"
+msgid "깨진 땅이 바깥으로\n이어 솟는다 (피해 70%)"
+msgstr "The broken ground heaves\noutward (70% damage)"
 
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
@@ -1368,11 +1368,11 @@ msgstr "One great pillar"
 msgid "낙뢰가 한 기둥으로 모인다"
 msgstr "Bolts gather into one pillar"
 
-msgid "또 내리찍는다"
-msgstr "Slams again"
+msgid "깨진 땅이 솟는다"
+msgstr "Broken ground heaves"
 
-msgid "정복자의 일격이 또 내리찍는다"
-msgstr "Conqueror's Blow slams again"
+msgid "깨진 땅이 끝까지 솟는다"
+msgstr "The broken ground heaves outward"
 
 msgid "정음진이 더 자주 친다"
 msgstr "True Sounds strikes faster"
