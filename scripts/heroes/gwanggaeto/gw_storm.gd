@@ -64,7 +64,7 @@ static func warm(parent: Node) -> void:
 	s.arc(Vector2.ZERO, Vector2(40, 0))
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
-	s.rocks(Vector2.ZERO, 40.0, 1, 0.5)
+	s.rocks(Vector2.ZERO, 40.0, 1, 0.5, 0.7)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 
 
