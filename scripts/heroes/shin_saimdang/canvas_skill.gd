@@ -56,18 +56,17 @@ extends SkillDef
 @export var twin: int = 0
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
-@export_group("넓게 · 가장자리 접힘 (CanvasFold, 32)")
-## 넓게 1·2·3·4장에서 접힌 끝이 닿는 자리 (반경의 몫). 비면 안 접힌다.
-@export var fold_land: PackedFloat32Array = PackedFloat32Array([0.8, 0.68, 0.58, 0.5])
-@export var fold_share: float = 1.2   ## 쓸린 적이 한 번 더 받는 피해 (화폭 피해의 몫: 화폭은 남는 먹의 독이 더 커서 이만해야 한 장에 6~15%)
-@export var fold_boss: float = 0.4    ## 대장·중장이 받는 몫 (끌리지 않고 스치기만)
-@export var fold_clear: float = 130.0 ## 영웅 둘레 이만큼(px) 안으로는 끌지 않는다
-@export var fold_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
-@export var fold_secs: float = 0.26
-@export var fold_gap: float = 0.1     ## 좌우 귀 뒤에 위아래 귀가 접히기까지
-@export var fold_paper: Color = Color(0.97, 0.92, 0.82)
-@export var fold_back: Color = Color(0.86, 0.76, 0.8)  ## 접혀 넘어온 종이 뒷면 (연보라)
-@export var fold_ink: Color = Color(0.24, 0.14, 0.32)
+@export_group("넓게 · 먹이 안으로 감긴다 (CanvasSwirl, 32)")
+## 넓게 1·2·3·4장에서 먹이 닿는 끝 (반경의 몫). 비면 안 감긴다.
+@export var curl_land: PackedFloat32Array = PackedFloat32Array([0.89, 0.77, 0.65, 0.56])
+@export var curl_share: float = 1.2   ## 쓸린 적이 한 번 더 받는 피해 (화폭 피해의 몫: 화폭은 남는 먹의 독이 더 커서 이만해야 한 장에 6~15%)
+@export var curl_boss: float = 0.4    ## 대장·중장이 받는 몫 (끌리지 않고 스치기만)
+@export var curl_clear: float = 130.0 ## 영웅 둘레 이만큼(px) 안으로는 끌지 않는다
+@export var curl_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
+@export var curl_secs: float = 0.34
+@export var curl_turn: float = 0.4    ## 끌려오며 비껴 도는 각 (라디안, 적마다 0.3~1배)
+@export var curl_width: float = 0.5   ## 먹 가닥의 폭 (반경의 몫)
+@export var curl_tint: Color = Color(1, 1, 1)
 @export_group("")
 ## 패 없을 때의 가장 큰 반경 (wide_k).
 @export var radius_base: float = 320.0
@@ -101,7 +100,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	if SkillRows.packed(vfx_level):  # 넓게 한 장마다 테의 매화 가지가 는다 (31)
 		CanvasBranches.start(ctx, center, radius_for(c), delay, SkillRows.wide_of(vfx_level))
-		CanvasFold.start(ctx, self, center, radius_for(c), wide_cards())
+		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
 	if twin > 0:
 		_twin_after(ctx, c, center)
 	return open(ctx, c, center)
@@ -143,7 +142,10 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return
 		var t := small_one(c)
-		var run := t.open(ctx, c, twin_spot(ctx, center, radius_for(c), t.max_radius))
+		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
+		if spot == center and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
+			t.final_push = 0.0  # 같은 자리에 겹치면 막 쓸려 온 적을 도로 밀지 않는다
+		var run := t.open(ctx, c, spot)
 		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
 
 
@@ -151,7 +153,7 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
 func small_one(c: float) -> CanvasSkill:
 	var t := duplicate() as CanvasSkill
 	t.twin = 0
-	t.fold_land = PackedFloat32Array()  # 접히는 것은 큰 화폭만
+	t.curl_land = PackedFloat32Array()  # 감기는 것은 큰 화폭만
 	t.max_radius = radius_for(c) * twin_k
 	t.min_radius = t.max_radius
 	t.max_hold = hold_for(c) * twin_k
@@ -219,10 +221,10 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(damage * damage_mult)
-	var land := CanvasFold.land_of(self, wide_cards())
+	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
 		var out := en.global_position - center
-		var pushed := hold_rim <= 0 and not CanvasFold.under(out, r, land)  # 접힌 가장자리에 쓸릴 적은 밖으로 밀지 않는다
+		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
 		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
