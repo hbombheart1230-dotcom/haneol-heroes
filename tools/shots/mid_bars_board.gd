@@ -1,7 +1,7 @@
 extends SceneTree
 ## 중장 막대 시안판 (사용자 12-25 "체력 게이지가 너무 커"): 중장 셋을 벌려 세우고(겨눈 하나) 뭉쳐 세워 시안마다 한 장씩.
-## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_board.gd -- <출력 앞이름> <h|m> <now|ab>
-## 지금 = 코드 그대로 (옛 커밋에서도 돎), 가나 = EnemyBars.style 0, 1 을 차례로. 출력: <앞이름>_<시안>_spread.png, _tight.png
+## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_board.gd -- <출력 앞이름> <h|m> now
+## 지금 = 코드 그대로 (옛 커밋에서도 돎). 시안 가·나는 mid_bars_board_ab.gd. 출력: <앞이름>_<시안>_spread.png, _tight.png
 
 
 func _initialize() -> void:
@@ -51,7 +51,7 @@ func _run() -> void:
 	var styles: Array = [-1] if a[2] == "now" else [0, 1]
 	for st: int in styles:
 		if st >= 0:
-			EnemyBars.set("style", st)
+			pass  # 시안(가·나)은 mid_bars_board_ab.gd
 		for shot in 2:  # 0 벌려 섬 (둘째를 겨눔) · 1 뭉침 (첫째를 겨눔)
 			var at: Array = [Vector2(-190, -170), Vector2(20, -260), Vector2(200, -120)] if shot == 0 else [Vector2(-60, -210), Vector2(30, -190), Vector2(80, -240)]
 			aa.keep.commit(p, aa.stats(), mids[1 if shot == 0 else 0])
