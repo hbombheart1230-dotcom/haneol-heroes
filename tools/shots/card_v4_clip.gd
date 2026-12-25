@@ -43,9 +43,10 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	ShotStage.move_hero(main, spot)
 	var build := main.get("build") as RunBuild
 	for u: UpgradeDef in build.hero.upgrade_pool.upgrades + build.hero.major_pool.upgrades:
-		if String(u.id) in parts[1].split("+"):  # 패 id 여럿은 +로 (12-25: 넓게+거듭 번짐 같이)
-			for i in (int(parts[2]) if parts.size() > 2 else 1):
-				build.apply(u)
+		for id: String in parts[1].split("+"):  # 패 id 여럿은 +로 (12-25: 넓게+거듭 번짐 같이), id*장수면 그 패만 그 장수
+			if id.get_slice("*", 0) == String(u.id):
+				for i in (int(id.get_slice("*", 1)) if "*" in id else (int(parts[2]) if parts.size() > 2 else 1)):
+					build.apply(u)
 	player.facing = Vector2.RIGHT
 	var one := parts.size() > 3 and parts[3] != "-"
 	var foe := parts[3] if one else "waegun_soldier"
@@ -76,6 +77,7 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
 	var most := 0
+	var worms := 0
 	for f in (int(parts[6]) if parts.size() > 6 else FRAMES):
 		clock[0] += 1000.0 / 60.0
 		if f == 6:
@@ -84,9 +86,10 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
 		await RenderingServer.frame_post_draw
 		most = maxi(most, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+		worms = maxi(worms, get_nodes_in_group(&"hero_critters").size())
 		if f % (int(parts[5]) if parts.size() > 5 else EVERY) == 0:
 			root.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, spec.replace(":", "-"), f], 0.88)
-	print("[card-v4] %s draws_max=%d" % [spec, most])
+	print("[card-v4] %s draws_max=%d worms=%d" % [spec, most, worms])
 	GameTime.clock = Callable()
 	main.free()
 	await process_frame

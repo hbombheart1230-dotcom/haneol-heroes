@@ -4,8 +4,8 @@ extends SkillDef
 ## 사용자 2026-11-26 "사임당 풀벌레 너프해야되는데 초가 아니라 타격 횟수로": 끝을 시간이 아니라 무는 횟수로.
 
 const GROUP := &"hero_critters"
-const LITTLES := 2      ## 많이 한 장 = 한 번 부를 때 작은 나비 둘 더 (벌레 수와 상관없이, 넷이면 여덟)
-const LITTLE_SIZE := 0.8
+const LITTLES := 1      ## 많이 한 장 = 작은 나비 하나 더 (벌레 수와 상관없이). 31: 둘씩 겹쳐 서른이 되던 것을 줄임 (29처럼 크고 적은 나비)
+const LITTLE_SIZE := 0.9
 
 @export var count: int = 2
 ## 한 마리가 무는 횟수 (다 물면 사라진다, 마지막 물기는 크게). 0이면 횟수 상한 없음 (시간으로만).
@@ -30,6 +30,11 @@ const LITTLE_SIZE := 0.8
 ## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
 @export var spill_bites: int = 3
+## 벌레 패가 있을 때 화면에 함께 있는 풀벌레 수 (작은 나비·갈라진 나비까지): 갈라짐은 이 안에서만 (31, 메인 12-26 '열 안팎').
+@export var shown_max: int = 10
+## 줄인 나비의 몫은 한 입을 키우지 않고 옆 적 물기로 채운다 (대장급은 옆 적 물기에서 빠지니 그대로): 작은 나비·갈라진 나비의 bite_radius 배율.
+@export var little_reach: float = 1.8
+@export var spill_reach: float = 1.8
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
 @export var extra_bites: int = 0
@@ -46,8 +51,8 @@ const LITTLE_SIZE := 0.8
 ## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
 @export var long_cards: int = 0
 @export var long_bites: int = 2
-## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles) 큰 벌레가 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
-@export var art_max: float = 78.0
+## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (29처럼 크고 적은 나비, 메인 12-26). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles) 큰 벌레가 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
+@export var art_max: float = 90.0
 ## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
 @export var perch_px: float = 36.0
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
@@ -159,7 +164,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	_littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
-	if swarm_extra > 0:
+	if swarm_extra > 0 and worm_cards() <= 0:  # 패가 있으면 진짜 벌레만 보인다 (부르는 순간의 그림 나비까지 겹치면 서른으로 보였다)
 		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
 			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
@@ -171,10 +176,11 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var many := long_cards * LITTLES
 	if many <= 0:
 		return
-	_trim(ctx, many, true)  # 물 적이 없을 때 쌓이지 않게: 두 번 부른 몫까지만
+	_trim(ctx, 0, true)  # 한 번 부른 몫까지만 (겹쳐 쌓이지 않게)
 	for i in many:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(long_bites * worms) / LITTLES), 1))
 		c.little = true
+		c.reach = little_reach
 		c.roam = true
 		c.shy = true
 		c.art_size *= LITTLE_SIZE
@@ -191,12 +197,13 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 		return 0
 	var room := spill
 	if max_alive > 0:
-		room = mini(spill, max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
-			return _counts(n, ctx.player)).size())
+		room = mini(spill, (mini(max_alive, shown_max) if worm_cards() > 0 else max_alive) - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
+			return _counts(n, ctx.player) or (worm_cards() > 0 and _counts(n, ctx.player, true))).size())
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
 		c.spilled = true
+		c.reach = spill_reach
 		c.roam = i > 0 or not CritterSwat.is_boss_tier(from)  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
@@ -237,6 +244,7 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.color = fx_color
 	c.art = p_art
 	c.art_size = minf(critter_size, art_max) if worm_cards() > 0 else critter_size
+	c.vary = worm_cards() > 0
 	c.perch = perch_px if worm_cards() > 0 else 0.0
 	c.arc = CritterOrbit.ARC * long_cards
 	c.bite_radius = bite_radius

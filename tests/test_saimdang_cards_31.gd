@@ -241,14 +241,14 @@ func test_shaken_right_after_its_foe_is_freed() -> void:
 		w.free()
 
 
-## 부를 때마다 작은 나비가 끝없이 쌓이지 않는다: 두 번 부른 몫까지.
+## 부를 때마다 작은 나비가 쌓이지 않는다: 한 번 부른 몫까지.
 func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
 	s.long_cards = 3
 	for i in 5:
 		s.cast(c, 0.0)
-	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES * 2)
+	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES)
 	for w: Node in _worms():
 		w.free()
 
