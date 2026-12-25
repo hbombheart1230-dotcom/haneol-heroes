@@ -5,8 +5,8 @@ extends Node2D
 ## 못박은 뒤에 뛰어 피하면 빗나간다. 고른 자리에서 PICK 안에서만 따라간다. 그 적만 한 번. 그리기 둘 (먹, 빛).
 
 ## 내리꽂는 획의 가닥마다 (옆 자리 -0.5~0.5, 굵기 몫, 위 끝이 모자란 몫, 아래 끝이 모자란 몫): 길이와 틈이 달라 가장자리가 갈라진다 (비백).
-const HAIRS: Array[Vector4] = [Vector4(-0.47, 0.09, 0.34, 0.3), Vector4(-0.33, 0.15, 0.12, 0.17), Vector4(-0.16, 0.22, 0.05, 0.06),
-	Vector4(0.03, 0.34, 0.0, 0.0), Vector4(0.23, 0.2, 0.09, 0.08), Vector4(0.37, 0.12, 0.2, 0.22), Vector4(0.5, 0.07, 0.42, 0.4)]
+const HAIRS: Array[Vector4] = [Vector4(-0.47, 0.08, 0.3, 0.42), Vector4(-0.3, 0.24, 0.1, 0.24), Vector4(-0.1, 0.42, 0.03, 0.08),
+	Vector4(0.08, 0.46, 0.0, 0.0), Vector4(0.29, 0.26, 0.16, 0.15), Vector4(0.45, 0.1, 0.05, 0.5)]
 const PALE := Color(1.0, 0.8, 0.4)
 const DOTS := 7
 const SEG := 9
@@ -145,12 +145,17 @@ func _draw_dots(c: Node2D) -> void:
 		var top := heart() + Vector2(0, -d.gather_fall)
 		var tip := top.lerp(Vector2.ZERO, fall * fall)
 		for h in HAIRS:  # 다 꽂힌 뒤에는 가닥이 가늘어지며 위아래가 함께 걷힌다
-			var side := Vector2(h.x * d.gather_flash_px * (1.0 - 0.35 * gone), 0)
 			var way := PackedVector2Array()
 			for q in SEG:
-				way.append(top.lerp(tip, lerpf(h.z + 0.25 * gone, 1.0 - h.w - 0.1 * gone, float(q) / (SEG - 1))) + side)
+				var f := lerpf(h.z + 0.25 * gone, 1.0 - h.w - 0.1 * gone, float(q) / (SEG - 1))
+				# 끝으로 모이며 저마다 조금씩 휜다 (자로 그은 줄이 되지 않게)
+				way.append(top.lerp(tip, f) + Vector2(h.x * d.gather_flash_px * lerpf(1.0, 0.5, f * f) * (1.0 - 0.35 * gone) + 5.0 * sin(f * 5.0 + h.x * 9.0), 0))
 			light.line(way, d.gather_flash_px * h.y * (1.0 - 0.7 * gone), Color(StarThread.WHITE.lerp(PALE, absf(h.x) * 2.0), (1.0 - 0.5 * absf(h.x)) * (1.0 - gone * gone)))
 		light.flush(c, StarThread.LINE)
+		if fall < 1.0:  # 획이 지나갈 때까지 모인 빛은 그 자리에
+			var orb := StarThread.new()
+			orb.dot(heart(), d.gather_dot * 2.4, 1.0 - fall * fall)
+			orb.flush(c, StarThread.glow())
 		return
 	var out := StarThread.new()
 	var all := 0.0
