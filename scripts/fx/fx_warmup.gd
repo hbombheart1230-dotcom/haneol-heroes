@@ -178,6 +178,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BladeCutFx.SHADER
 	if r is PushStrokeData:
 		return PushStrokeFx.SHADER
+	if r is FireData or (r is PilsalAnswerData and (r as PilsalAnswerData).fire_from_level < 3):  # 들불·화약통 둘레 불 (30)
+		return FireArt.SHADER
 	if r is RoadFxData:
 		return (r as RoadFxData).shader()
 	if r is FlowBurstData:

@@ -20,6 +20,8 @@ extends SkillDef
 @export var stamp_vfx: SkillVfxData
 ## 도장이 찍히기 시작하는 성장 단계 (사용자 12-15 '가': 2단계부터, SkillFxGate). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
 @export var stamp_from_stage: int = 0
+## 켜면 쿵·쿵·쾅마다 땅이 판으로 갈라져 눌린다 (GwQuakeGround): 맞는 넓이를 지진으로 보인다. 그림뿐.
+@export var quake_ground: bool = false
 @export_group("가까이 무겁게 (사용자 2026-12-07 ④A+⑤ 광개토 무게 축)")
 ## 가운데 이 반경(px, 단계 배율 안 받음) 안 적은 날림 × core_launch_mult, 마지막 쾅에 그 적이 있으면 멈춤 core_stop초.
 @export var core_radius: float = 0.0
@@ -77,7 +79,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 		rake.finale = not again  # 멈칫은 한 기술에 한 번
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
-		_quake(ctx, center, 0.6, 0.25 * sk)
+		_quake(ctx, center, 0.0, 0.6, 0.25 * sk)
 		for b in range(1, beats):
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
@@ -86,7 +88,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 					if not again:
 						_core_stop(ctx, center, targets))
 			else:
-				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3 * sk))
+				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, float(b) / (beats - 1), 0.8, 0.3 * sk))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if fx_beats:  # 맞은 적은 마지막 쾅 시각에
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
@@ -125,8 +127,15 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 	return false
 
 
+## 땅에 쿵 하나 (k 0 = 첫 쿵 → 1 = 쾅).
+func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
+	if quake_ground and is_instance_valid(ctx.fx):
+		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
+
+
 ## 앞 쿵: 고리 하나 + 흔들림.
-func _quake(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> void:
+func _quake(ctx: SkillContext, center: Vector2, k: float, scale: float, shake: float) -> void:
+	_ground(ctx, center, k)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius * scale, 0.35, fx_color)
 	ctx.shake(shake)
@@ -136,6 +145,7 @@ func _quake(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> v
 func _burst(ctx: SkillContext, center: Vector2) -> void:
 	if ctx.fx == null:
 		return
+	_ground(ctx, center, 1.0)
 	if range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))

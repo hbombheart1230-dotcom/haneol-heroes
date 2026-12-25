@@ -27,13 +27,10 @@ extends StageHazardData
 @export var dry_color: Color = Color(0.78, 0.62, 0.3, 0.85)
 ## 켜면 마른 칸을 풀잎 대신 재 부스러기와 드문 불씨로 그린다 (풀이 없는 갑판: 노량 불붙은 배 조각). dry_color가 재 색.
 @export var dry_embers: bool = false
-@export var ash_color: Color = Color(0.12, 0.1, 0.09, 0.45)
 ## 재 자국이 옅어져 사라지는 시간 (초). 칸은 regrow_time까지 재 그대로 (다시 안 붙음), 그림만 사라진다
 ## (사용자 20.16 '전장 효과 얼룩': 단색 재 덩어리가 45초 남아 바닥에 회색 다각형 줄이 깔렸다, 12-20).
 @export var ash_fade: float = 5.0
-@export var flame_color: Color = Color(1.0, 0.55, 0.15, 0.9)
-@export var flame_core: Color = Color(1.0, 0.9, 0.55, 0.95)
-@export var smoke_color: Color = Color(0.45, 0.42, 0.4, 0.5)
+## 불길·탄 땅·연기의 색은 grass_fire_palette.tres (FireArt, 30). 이것은 불씨 예고 고리와 갑판의 불씨.
 @export var ember_color: Color = Color(1.0, 0.45, 0.1, 0.9)
 @export var ignite_sfx: StringName = &"mat_fire"
 @export var douse_sfx: StringName = &"mat_water"

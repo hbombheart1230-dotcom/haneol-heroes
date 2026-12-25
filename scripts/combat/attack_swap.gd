@@ -12,6 +12,13 @@ static func blocked(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	return a != null and a.patterns.size() > 1 and BossPatternPicker.repeats(d, a.last_kind)
 
 
+## 되돌릴 d가 막히는가: 중장은 바로 앞 공격의 첫 타만 아니면 된다 (고르기 pick_fresh가 종류는 같아도 다른 공격을 골랐을 수 있다).
+static func _blocked_back(a: EnemyAttack, d: EnemyAttackData) -> bool:
+	if a.has_meta(BossPatternPicker.FRESH_HEAD) and a.has_meta(BossPatternPicker.HEAD):
+		return a.patterns.size() > 1 and a.get_meta(BossPatternPicker.HEAD) == d
+	return blocked(a, d)
+
+
 ## d로 바꾼다. 막히면 그대로 두고 false.
 static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	if a == null or d == null or blocked(a, d) or (a.has_meta(BossBigBeat.LOCK) and a.get_meta(BossBigBeat.LOCK) != d):  # 큰 박자를 끼운 동안은 덮지 않는다
@@ -51,7 +58,7 @@ static func basic(a: EnemyAttack, d: EnemyAttackData) -> bool:
 static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
 	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):  # 큰 박자를 끼운 동안은 되돌리지 않는다
 		return
-	if blocked(a, d):
+	if _blocked_back(a, d):
 		a.data = a.pick_next(INF)
 	else:
 		a.data = d
