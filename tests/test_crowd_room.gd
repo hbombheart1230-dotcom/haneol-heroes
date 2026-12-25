@@ -10,7 +10,7 @@ func before_test() -> void:
 	GruntSquads._ground = PackedVector2Array()
 
 
-## 영웅에게서 off만큼 떨어져 서서 aim을 내리치려는 졸병 (예고 넓이 40).
+## 영웅에게서 off만큼 떨어져 서서 aim을 내리치려는 졸병 (예고 반지름 50).
 func _foe(off: Vector2, aim: Vector2) -> Enemy:
 	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
 	e.data = load("res://data/enemies/chaser.tres")
