@@ -15,7 +15,7 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float ROUND = 30.0;  // 트인 모서리의 둥글기 (px)
+const float ROUND = 20.0;  // 트인 모서리의 둥글기 (px)
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
 float big(vec2 p) {
@@ -40,7 +40,7 @@ float inside(vec2 uv) {
 	vec2 px = uv * cell;
 	vec2 q = vec2(min(mix(99.0, px.x, open.x), mix(99.0, cell - px.x, open.y)), min(mix(99.0, px.y, open.z), mix(99.0, cell - px.y, open.w)));
 	float d = ROUND - length(max(vec2(ROUND) - q, vec2(0.0)));
-	return d + (big(wp * 0.0085) - 0.5) * 12.0 + (big(wp * 0.03) - 0.5) * 6.0;
+	return d + 2.5 + (big(wp * 0.0085) - 0.5) * 12.0 + (big(wp * 0.03) - 0.5) * 6.0;
 }
 
 // 이어진 쪽은 칸 끝에서 딱 멈춘다 (넘긴 여유가 이웃과 겹치면 격자 줄이 비친다).
@@ -71,7 +71,7 @@ vec4 catching(vec2 uv) {  // 번지기 직전: 풀이 안쪽부터 짙게 그을
 	float hair = big(vec2(wp.x * 0.004, wp.y * 0.03));
 	float grow = smoothstep(0.0, 1.0, amount);
 	float burnt = smoothstep(0.0, 14.0, d) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + big(wp * 0.008) * 0.3 + 0.15);
-	float rim = smoothstep(14.0, 4.0, abs(d - 8.0));
+	float rim = 1.0 - smoothstep(4.0, 14.0, abs(d - 8.0));
 	float bit = big(wp * 0.024 + 0.2);
 	float spark = smoothstep(0.66 - 0.14 * grow, 0.72 - 0.14 * grow, bit) * rim * smoothstep(0.0, 0.2, amount);
 	float beat = 0.55 + 0.45 * sin(t * 8.0 + bit * 40.0);
@@ -81,10 +81,13 @@ vec4 catching(vec2 uv) {  // 번지기 직전: 풀이 안쪽부터 짙게 그을
 
 vec4 flames(vec2 uv) {
 	float w = (1.0 - uv.y) * 1.08 - 0.08 - 0.36 * big(vec2(wp.x * 0.0068 + sd * 5.0, sd * 9.0));  // 0 = 밑동: 줄로 서지 않게 자리마다 오르내린다
-	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(1.0, 0.80, uv.x), open.y);
+	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(0.0, 0.20, 1.0 - uv.x), open.y);
 	float fuel = smoothstep(0.34, 0.62, big(vec2(wp.x * 0.0048 + sd * 7.0, sd * 11.0 + t * 0.10)));  // 잘 타는 데와 숨죽은 데
-	float power = amount * (0.35 + 0.65 * ends) * mix(0.34, 1.0, fuel);
+	float power = amount * (0.35 + 0.65 * ends) * mix(0.34, 1.0, max(fuel, open.z));
 	float up = max(w, 0.0);
+	if (up > 1.32 * power) {  // 가장 높은 혀보다 위: 빈 곳
+		return vec4(0.0);
+	}
 	float x = wp.x / TONGUE + sd * 13.0;
 	x -= up * (wind + 0.30 * sin(t * 1.7 + wp.x * 0.012 + sd * 6.0));  // 바람에 눕고
 	x += (big(vec2(wp.x * 0.006 + sd * 3.0, up * 0.8 - t * 0.9)) - 0.5) * 2.0 * up;  // 위로 갈수록 흔들린다
@@ -119,7 +122,7 @@ vec4 wisp(vec2 uv) {  // 가늘게 오르는 먹 연기 한 가닥
 	float w = 1.0 - uv.y;
 	float mid = 0.5 + (sin(w * 5.5 - t * 2.6 + sd * 20.0) * 0.17 + (big(vec2(sd * 5.0, w * 1.2 - t * 0.7)) - 0.5) * 0.5) * w + 0.12 * wind * w;
 	float wide = mix(0.07, 0.20, w) * (0.7 + 0.6 * big(vec2(sd * 9.0, w * 3.0 - t * 1.6)));
-	float a = smoothstep(wide, wide * 0.35, abs(uv.x - mid)) * smoothstep(0.0, 0.06, w) * (1.0 - smoothstep(0.45, 0.98, w));
+	float a = (1.0 - smoothstep(wide * 0.35, wide, abs(uv.x - mid))) * smoothstep(0.0, 0.06, w) * (1.0 - smoothstep(0.45, 0.98, w));
 	a *= smoothstep(w - 0.15, w + 0.05, amount * 1.6);  // 아래에서부터 오른다
 	return vec4(mix(ink_col.rgb * 1.1, ash_dark.rgb, w * 0.6), a * 0.95);
 }

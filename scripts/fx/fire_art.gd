@@ -1,7 +1,7 @@
 class_name FireArt
 extends RefCounted
 ## 바닥에 번지는 불의 그물 (30: 들불·불붙은 갑판 GrassFire, 화약통 둘레 PilsalFireRing): 탄 땅·재·불씨 테·붓 불길·연기 가닥을 한 묶음에 모아
-## 그리기 한 번. 맞는 칸과 그림의 자리가 같다 (칸마다 비틀지 않음). 그림만 — 판정은 FireGrid. 움직임은 셰이더의 t로 (그물은 상태가 바뀔 때만 다시).
+## 그리기 한 번 (꼭짓점 색에 종류를 싣는다: 위 노드에 색을 입히면 안 된다). 맞는 칸과 그림의 자리가 같다 (칸마다 비틀지 않음). 그림만 — 판정은 FireGrid. 움직임은 셰이더의 t로 (그물은 상태가 바뀔 때만 다시).
 
 const SHADER := preload("res://shaders/ground_fire.gdshader")
 const PALETTE := preload("res://data/vfx/flow/grass_fire_palette.tres")
@@ -12,6 +12,7 @@ const LEFT := 1
 const RIGHT := 2
 const UP := 4
 const DOWN := 8
+const FULL := 4  ## 불길에서만: 자리와 상관없이 늘 잘 탄다 (불씨처럼 하나뿐인 불)
 
 const EDGE := 0.04  ## 땅 그림이 칸을 넘는 몫 (고르지 않은 붓 가장자리의 여유)
 const TALL := 84.0  ## 불길 그림의 키 (px, 보이는 불은 이 절반~7할: 영웅의 무릎~허리)
@@ -21,6 +22,7 @@ var points := PackedVector2Array()
 var uvs := PackedVector2Array()
 var colors := PackedColorArray()
 var indices := PackedInt32Array()
+var shown := 0  ## 지난 그리기에 낸 조각 수 (시험)
 
 
 static func material(cell: float) -> ShaderMaterial:
@@ -61,6 +63,7 @@ func _quad(r: Rect2, uv: Rect2, kind: Kind, amount: float, open: int, seed: floa
 
 
 func flush(canvas: CanvasItem) -> void:
+	shown = points.size() / 4
 	if not indices.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), indices, points, colors, uvs)
 	clear()

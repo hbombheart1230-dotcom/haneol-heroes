@@ -4,6 +4,7 @@ extends Node2D
 ## 바닥엔 그을린 먹 번짐. 금·주황 불 (빨강은 예고만 — 불은 바닥 범위 테가 아니라 불꽃 방울로). 물체가 깨지면 함께 걷힌다 (자식).
 
 const TALL := 74.0
+const LOW := 34.0
 const SCORCH := Color(0.06, 0.04, 0.03, 0.35)
 
 var d: PilsalAnswerData
@@ -16,6 +17,7 @@ static func make(w: Enemy, data: PilsalAnswerData) -> PilsalFireRing:
 	var f := PilsalFireRing.new()
 	f.d = data
 	f.show_behind_parent = true
+	f.z_as_relative = false  # 통은 우두머리 위(target_z)에 그려도 불은 땅 층에: 영웅·적의 몸을 안 덮게
 	f._fire = Node2D.new()
 	f._fire.material = FireArt.material(80.0)
 	f.add_child(f._fire)
@@ -45,17 +47,21 @@ func _draw() -> void:
 	InkPaint.wash(self, Vector2.ZERO, r * 1.05, SCORCH)
 	draw_set_transform(Vector2.ZERO)
 	RenderingServer.canvas_item_clear(_fire.get_canvas_item())
-	for f: Array in tongues(r, flat, low):
-		_art.flame(f[0], f[1], TALL, clampf(_t * 3.0, 0.4, 1.0), FireArt.LEFT | FireArt.RIGHT, f[2])
+	for f: Array in tongues(r, flat, low, d.fire_px):
+		_art.flame(f[0], f[1], f[3], 1.0, FireArt.LEFT | FireArt.RIGHT, f[2])
 	_art.flush(_fire)
 
 
-## 둘레를 따라 세운 불길 [밑동, 너비, 씨앗], 뒤(위)부터 (순수, 시험용): 밑동은 판정 원 위.
-static func tongues(r: float, flat: float, low: float) -> Array:
-	var n := clampi(int(TAU * r / 46.0), 6, 20)
+## 둘레를 따라 세운 불길 [밑동, 너비, 씨앗, 키], 뒤(위)부터 (순수, 시험용): 바깥 끝이 판정 원을 넘지 않고, 수는 다 컸을 때로 정해 두어
+## 커지는 동안 자리가 튀지 않는다. 앞쪽(아래)은 발목까지만 — 통 앞에 선 영웅의 몸을 안 가린다.
+static func tongues(r: float, flat: float, low: float, full: float) -> Array:
+	var n := clampi(int(TAU * full / 46.0), 6, 20)
+	var size := clampf(r / maxf(full, 1.0) * 1.4, 0.3, 1.0)
 	var out: Array = []
 	for i in n:
 		var a := TAU * float(i) / n
-		out.append([Vector2(cos(a) * r, sin(a) * r * flat + low), lerpf(52.0, 84.0, absf(sin(a))), i * 0.37])
+		var wide := minf(lerpf(52.0, 84.0, absf(sin(a))) * size, r * 1.4)
+		var at := Vector2(cos(a) * maxf(r - wide * 0.5 * absf(cos(a)), 0.0), sin(a) * r * flat + low)
+		out.append([at, wide, i * 0.37, lerpf(TALL, LOW, smoothstep(0.0, 0.6, sin(a))) * lerpf(0.6, 1.0, size)])
 	out.sort_custom(func(x: Array, y: Array) -> bool: return (x[0] as Vector2).y < (y[0] as Vector2).y)
 	return out

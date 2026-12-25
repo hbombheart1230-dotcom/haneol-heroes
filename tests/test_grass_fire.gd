@@ -227,9 +227,12 @@ func test_fire_picture_sits_on_the_burning_cells() -> void:
 	assert_int(f.grid.open_sides(1)).is_equal(FireArt.RIGHT | FireArt.UP | FireArt.DOWN)
 	for k: float in GrassFire.ROWS:
 		assert_float(k).is_between(0.05, 0.95)
-	f._art = art  # 그리기가 끝나면 비워진다
 	f._draw()
-	assert_int(art.points.size()).is_equal(0)
+	assert_int(f._art.shown).is_equal(2 + 2 * GrassFire.ROWS.size())  # 탄 땅 둘 + 불길: 모두 한 묶음
+	assert_int(f._art.points.size()).is_equal(0)
+	f.grid.douse(f.grid.at[0], 999.0)
+	f._draw()
+	assert_int(f._art.shown).is_equal(0)  # 꺼지면 남는 그림이 없다
 	f.host = h
 
 
@@ -261,7 +264,10 @@ func test_front_flames_stay_low_and_inside() -> void:
 
 func test_fire_is_warmed_and_ring_flames_stand_on_the_hit_circle() -> void:
 	assert_array(FxWarmup.collect([FIRE])["flow"]).contains([FireArt.SHADER])
-	var all := PilsalFireRing.tongues(150.0, 1.0, 0.0)
-	assert_int(all.size()).is_between(6, 20)
-	for t: Array in all:
-		assert_float((t[0] as Vector2).length()).is_equal_approx(150.0, 0.01)
+	for r: float in [20.0, 80.0, 150.0]:
+		var all := PilsalFireRing.tongues(r, 1.0, 0.0, 150.0)
+		assert_int(all.size()).is_equal(20)  # 커지는 동안 수가 같다 (자리가 안 튄다)
+		for t: Array in all:
+			assert_float(absf((t[0] as Vector2).x) + float(t[1]) * 0.5).is_less_equal(maxf(r * 1.05, float(t[1]) * 0.5 + 0.01))
+			if (t[0] as Vector2).y > r * 0.7:
+				assert_float(float(t[3])).is_less(40.0)  # 앞쪽은 발목까지

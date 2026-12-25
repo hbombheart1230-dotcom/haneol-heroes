@@ -25,6 +25,7 @@ var _still_key := Vector3i(1 << 30, 0, -1)
 var _was_active := true
 var _fire: Node2D  # 땅과 불길 한 묶음 (FireArt)
 var _front: Node2D
+var _warn: Node2D
 var _art := FireArt.new()
 var _low := FireArt.new()
 var _seed := VfxRng.f()
@@ -52,6 +53,8 @@ func _ready() -> void:
 	_fire = Node2D.new()
 	_fire.material = FireArt.material(data.cell)
 	add_child(_fire)
+	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
+	add_child(_warn)
 	_front = Node2D.new()
 	_front.material = _fire.material
 	_front.z_index = 1  # 영웅 발밑 앞쪽 불길만 (낮게)
@@ -263,8 +266,10 @@ func _draw() -> void:
 	_raise(hot, next, c)
 	_wash.flush(self, InkPaint.WASH)  # 바탕 먼저 (그림 한 장, 그리기 1회)
 	_batch.flush(self)
-	if ember >= 0:
-		_draw_ember(grid.at[ember])
+	if _warn:
+		RenderingServer.canvas_item_clear(_warn.get_canvas_item())
+		if ember >= 0:
+			_draw_ember(_warn, grid.at[ember])
 	if _fire:
 		RenderingServer.canvas_item_clear(_fire.get_canvas_item())
 		_art.flush(_fire)
@@ -289,7 +294,7 @@ func _raise(hot: PackedInt32Array, next: PackedInt32Array, c: float) -> void:
 		_art.wisp(grid.at[i] + _jit[i] * 0.5 + Vector2(0.0, c * 0.12), grid.smoke_part(i), i * 0.37)
 	if ember >= 0:  # 떨어지는 불씨: 꼬리를 끄는 불덩이
 		var drop := grid.at[ember] + Vector2(0, -520.0 * (1.0 - clock.warn_ratio()))
-		_art.flame(drop + Vector2(0, 14.0), 40.0, 96.0, 1.0, FireArt.LEFT | FireArt.RIGHT, _seed)
+		_art.flame(drop + Vector2(0, 14.0), 40.0, 96.0, 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL, _seed)
 
 
 ## 칸 바탕 한 자리: 납작한 먹 번짐 (가운데 p, 반지름 r, 세로 squash).
@@ -346,10 +351,10 @@ func _cache_cells(c: float) -> void:
 
 
 ## 불씨 예고: 떨어질 자리에 줄어드는 고리.
-func _draw_ember(p: Vector2) -> void:
+func _draw_ember(on: CanvasItem, p: Vector2) -> void:
 	var t := clock.warn_ratio()
 	var r := data.ember_radius * (1.25 - 0.25 * t)
 	var st := InkUiStyle.default()  # 반지름 r은 그대로: 붓 고리의 바깥이 r, 안쪽은 먹 번짐
-	InkPaint.wash(self, p, r, Color(data.ember_color, (0.08 + 0.12 * t) * st.wash_alpha_mult))
-	InkPaint.ring(self, p, r, Color(data.ember_color, (0.45 + 0.5 * t) * st.ring_alpha_mult))
+	InkPaint.wash(on, p, r, Color(data.ember_color, (0.08 + 0.12 * t) * st.wash_alpha_mult))
+	InkPaint.ring(on, p, r, Color(data.ember_color, (0.45 + 0.5 * t) * st.ring_alpha_mult))
 	# 떨어지는 불덩이는 _raise가 불길과 한 묶음으로
