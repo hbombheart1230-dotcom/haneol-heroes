@@ -29,6 +29,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotMood.tick(bot, now)
 	BotHitWhy.wave = wave
 	BotHitWhy.watch(p, list, DT)
+	BotShadow.watch(p, list, now)
 	var seen := BotEyes.update(bot, list, now)
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
 	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)
@@ -73,6 +74,8 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
 		var hop := BotDashHabit.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
 		act = hop if hop != "" else act
+	if BotShadow.on():  # 봇 20: 그림자 사본이 되풀이할 자리에서 비킨다 (피할 일·빠지기가 먼저)
+		act = BotShadow.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now) if act == "" else act
 	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
 	if act == "" and not hz:
 		if ans:
