@@ -97,3 +97,15 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	s.storm_every = 1  # (세 번에 한 번은 test_yi_three_cards)
 	assert_int(s.storm_blades(ctx)).is_equal(8)
 	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
+
+
+func test_storm_blades_are_not_eight_identical_strokes() -> void:
+	var seen := {}
+	for v in CounterSlashSkill.UNEVEN:
+		assert_float(v.w).is_less_equal(1.0)  # 맞는 끝 안
+		seen[v] = true
+	assert_int(seen.size()).is_equal(CounterSlashSkill.UNEVEN.size())
+	var sizes := {}
+	for v in CounterSlashSkill.UNEVEN:
+		sizes[snappedf(v.y, 0.01)] = true
+	assert_int(sizes.size()).is_greater_equal(6)

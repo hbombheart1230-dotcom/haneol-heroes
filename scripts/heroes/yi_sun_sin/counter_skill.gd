@@ -302,10 +302,12 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
 	for i in count:
 		var dir := blade_dir(aim, i, count)
+		var v := UNEVEN[i % UNEVEN.size()] if art != null else Vector4(0.0, 1.0, 1.0, 1.0)  # 외부 그림(해룡참 칼 쏟기)은 한 칼마다 각도·크기·빠르기·사거리가 다르게 (똑같은 획 여덟 부채 금지, 12-26)
+		dir = dir.rotated(deg_to_rad(v.x))
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
-			pr.speed = 760.0
-			pr.lifetime = blade_life
+			pr.speed = 760.0 * v.z
+			pr.lifetime = blade_life * v.w
 			pr.trail_len = blade_trail_px if trail_px < 0.0 else trail_px
 			pr.trail_color = blade_trail_color
 			pr.emerge_px = blade_emerge_px + [0.0, 0.1, 0.05][i % 3] * radius  # 나오는 자리를 앞뒤로 엇갈려 부채살처럼 붙지 않게 (astra)
@@ -322,7 +324,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 				pr.flicker = blade_flicker
 			if art:
 				pr.art = art
-				pr.art_size = art_size
+				pr.art_size = art_size * v.y
 				pr.modulate = tint
 				pr.ghosts = 2)
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
@@ -330,6 +332,10 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 				blade_rake_interval, 24)
 			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)
 	return count
+
+
+## 칼마다 다른 값 (x 각도 흔들림도, y 크기 배, z 빠르기 배, w 사거리 배) — 부채가 고르게 늘어서지 않게. 정해진 값 (판마다 같음), 맞는 끝(사거리 배 ≤ 1) 안.
+const UNEVEN: Array[Vector4] = [Vector4(4.0, 1.0, 1.0, 1.0), Vector4(-6.0, 0.6, 1.15, 0.7), Vector4(8.0, 1.3, 0.9, 0.95), Vector4(-2.0, 0.78, 1.2, 0.8), Vector4(6.0, 1.12, 1.0, 0.9), Vector4(-8.0, 0.55, 1.1, 0.62), Vector4(3.0, 0.95, 0.95, 1.0), Vector4(-5.0, 0.7, 1.05, 0.75)]
 
 
 ## 검기 i번째 방향: 겨눈 쪽 부채 blade_fan_deg를 count칸으로 나눈 칸 가운데. 360 이상이면 예전 사방 고르게.
