@@ -142,6 +142,9 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	var was := a.data
 	if not AttackSwap.pair(a, shot):
 		return false
+	if CommanderTurn.is_rush(e) and CommanderTurn.rush_busy(e, FightSense.now()):  # 돌진은 화면에 한 번에 하나 (적장 차례와 같은 문)
+		AttackSwap.restore(a, was)
+		return false
 	a._cooldown = 0.0
 	var lead := [a.lead_k, a.shot_lead_k]  # 앞질러 겨누지 않는다: 피한 자리로 휘어 들어오면 피하는 쪽이 달라진다
 	a.lead_k = 0.0

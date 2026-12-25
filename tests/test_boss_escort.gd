@@ -271,6 +271,19 @@ func test_entrance_rest_is_kept() -> void:
 	assert_int((r[1] as Enemy).attack.state).is_equal(EnemyAttack.State.READY)
 
 
+## 다른 적장의 돌진이 막 끝났으면 호위의 돌진도 기다린다 (화면에 돌진은 하나, CommanderTurn).
+func test_a_rushing_escort_waits_its_turn() -> void:
+	var r := _pair("manchuria_395", 2, Vector2(180, 100))
+	var e: Enemy = r[1]
+	CommanderTurn.reset()
+	CommanderTurn._rush[-1] = FightSense.now() + 0.5
+	_wind(r[0], r[2], 0.2)
+	BossEscort.tick(r[0], sp)
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_bool(e.attack.data.has_meta(BossEscort.MINE)).is_false()
+	CommanderTurn.reset()
+
+
 ## 다른 적장이 예고 중이면 끼어들지 않는다 (큰 예고는 하나씩).
 func test_waits_for_another_commander() -> void:
 	var r := _pair("myeongnyang_1597", 2, Vector2(150, 100))
