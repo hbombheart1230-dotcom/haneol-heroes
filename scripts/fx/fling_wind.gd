@@ -3,11 +3,12 @@ extends RefCounted
 ## 던져지거나 튕겨 날아가는 몸 뒤의 바람 (갈다합 던짐·오이당 배 튕기기, 29 → 32). 한 덩이 흰 획은 칼로, 짧은 흰 줄 다발은 가시로,
 ## 곧고 납작한 줄 넷은 막대로 읽혔다 (12-25): 구루시마 바람과 같은 붓털 다발(WindHairs)이 몸이 지나온 길을 따라 휘어 남는다. 그리기 하나.
 
-const KEEP := 15  ## 남기는 자리 수 (틀)
+const KEEP := 24  ## 남기는 자리 수 (틀)
 const LOOK := preload("res://data/vfx/fling_wind.tres")
 const LANES := [[-22.0, 0.80, -1.0], [2.0, 1.0, 0.55], [24.0, 0.66, 1.0]]  ## 다발: [옆으로 비킨 px, 길이 몫, 휘는 쪽과 몫 (LOOK.bend의 배)]
 const GAP := 0.12  ## 몸과 다발 머리 사이 (길의 몫): 몸을 안 덮게
-const FULL := 260.0  ## 길이 이만큼(px) 되어야 다 휘고 다 진하다
+const FULL := 150.0  ## 길이 이만큼(px) 되어야 다 휘고 다 진하다
+const DARK := 0.7  ## 가운데 다발은 같은 빛의 먹색: 모래·눈 위에서도 보이게
 
 var path := PackedVector2Array()
 var _ink := WindHairs.new()
@@ -56,5 +57,5 @@ func draw(c: CanvasItem, col: Color, origin: Vector2 = Vector2.ZERO) -> void:
 		for n in mid.size():
 			mid[n] -= origin
 			fade_to.append(col.a * k * WindHairs.ends(float(n) / float(mid.size() - 1)))
-		_ink.bundle(LOOK, mid, fade_to, side, Color(col, 1.0), i)
+		_ink.bundle(LOOK, mid, fade_to, side, Color(col.darkened(DARK) if i == 1 else col, 1.0), i)
 	_ink.flush(c)

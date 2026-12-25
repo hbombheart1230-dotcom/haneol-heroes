@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_l")
-hairs = 5
+hairs = 6
 hair_gap = 7.0
-width = 7.0
-alpha = 1.0
-bend = 26.0
+width = 9.0
+alpha = 1.5
+bend = 32.0

@@ -44,5 +44,5 @@ func _draw() -> void:
 			var x := clampf(u, 0.0, 1.0)
 			mid.append(Vector2((x - 0.5) * LENGTH, (float(i) - 1.0) * 24.0 - sin(x * PI) * look.bend * (0.7 + 0.3 * i)))
 			fade.append(ALPHA * WindHairs.ends(u))
-		_ink.bundle(look, mid, fade, Vector2.DOWN, look.tint_a, i)
+		_ink.bundle(look, mid, fade, Vector2.DOWN, look.tint_b if i == 1 else look.tint_a, i)
 	_ink.flush(self)

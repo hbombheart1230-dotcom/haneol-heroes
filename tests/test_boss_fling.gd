@@ -163,7 +163,7 @@ func test_the_wind_follows_the_flight_and_fades() -> void:
 func test_the_wind_behind_a_flung_body_bends() -> void:
 	var w := FlingWind.new()
 	assert_array(Array(w.line(FlingWind.LANES[0]))).is_empty()
-	for i in 20:
+	for i in FlingWind.KEEP + 5:
 		w.follow(Vector2(20.0 * i, 0.0))
 	var body := w.path[w.path.size() - 1]
 	for lane: Array in FlingWind.LANES:

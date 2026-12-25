@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossWindLookData" format=3]
+
+; 필살을 피했을 때 스쳐 가는 바람 (WindPassFx) — 제 바람 그림이 없는 대장 공용. 밝은 다발 사이에 먹빛 다발 하나: 모래·눈 위에서도 보이게.
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+hairs = 6
+hair_gap = 8.0
+width = 9.0
+alpha = 0.95
+bend = 50.0
+tint_a = Color(0.96, 0.95, 0.89, 1)
+tint_b = Color(0.3, 0.31, 0.32, 1)
