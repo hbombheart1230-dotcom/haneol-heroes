@@ -1,6 +1,6 @@
 extends SceneTree
 ## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash] [센 적=boss_general]
 ## 0 ms = 정음진은 고리가 끝나는 때, 유성은 별이 땅에 닿는 때.
 ## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
 
@@ -57,7 +57,7 @@ func _run() -> void:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
 		await process_frame
-		var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(0, -150))
+		var boss := spawner.spawn_at(load("res://data/enemies/%s.tres" % (a[4] if a.size() > 4 else "boss_general")), player.global_position + Vector2(0, -150))
 		var foes: Array[Enemy] = [boss]
 		for i in crowd:
 			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (130.0 + 75.0 * (i % 2))))
