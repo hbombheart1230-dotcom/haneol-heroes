@@ -56,6 +56,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
+## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
+@export var strike_pop: float = 0.08
 
 static var _cached: TellShowData
 
@@ -66,6 +68,11 @@ static func get_default() -> TellShowData:
 		if _cached == null:
 			_cached = TellShowData.new()
 	return _cached
+
+
+## 번쩍임이 시작된 지 since초일 때 몸빛의 세기 (1 = 흰 번쩍만큼, 0 = 테만).
+func strike_body(since: float) -> float:
+	return clampf(1.0 - (since - strike_pop) / 0.05, 0.0, 1.0)
 
 
 func mode_for(level: int) -> Mode:
