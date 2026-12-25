@@ -75,7 +75,7 @@ func test_marked_enemy_takes_more_only_from_bonus_skill() -> void:
 		var stacks := {}
 		for n in syn.needs:
 			stacks[n] = 1
-		SynergyState.refresh(pool, stacks)
+		SynergyState.refresh(_with(h, syn), stacks)
 		var plain := _dealt(en, m.bonus_skill, 40)
 		_dealt(en, m.mark_skill, 5)
 		assert_bool(m.marked(en)).override_failure_message(hero_id).is_true()
@@ -95,16 +95,21 @@ func _enemy(pos: Vector2, data: EnemyData = SOLDIER) -> Enemy:
 	return en
 
 
+## 짝은 30 두 줄 셈에서 자료로 꺼 둠: 짝 자체는 켠 묶음으로 본다.
+func _with(h: HeroData, syn: SynergyDef) -> UpgradePool:
+	var pool := h.upgrade_pool.duplicate() as UpgradePool
+	var on: Array[SynergyDef] = [syn]
+	pool.synergies = on
+	return pool
+
+
 func _on(hero_id: String, path: String) -> SynergyDef:
 	var h: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 	var syn: SynergyDef = load(path)
-	var pool := h.upgrade_pool.duplicate() as UpgradePool  # 30 두 줄 셈에서 짝은 자료로 꺼 둠: 짝 자체는 켠 묶음으로 본다
-	var on: Array[SynergyDef] = [syn]
-	pool.synergies = on
 	var stacks := {}
 	for n in syn.needs:
 		stacks[n] = 1
-	SynergyState.refresh(pool, stacks)
+	SynergyState.refresh(_with(h, syn), stacks)
 	return syn
 
 
