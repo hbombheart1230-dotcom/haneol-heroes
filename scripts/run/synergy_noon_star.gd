@@ -7,17 +7,16 @@ extends SynergyCall
 const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 
 @export_group("그림 (NoonStarFx)")
-## 빛이 바늘을 타고 '오'까지 가는 시간, 하늘로 솟는 시간, 유성이 떨어지는 시간 (초). 합 0.45 = 첫 바퀴가 다 도는 순간에 닿는다.
-@export var run_time: float = 0.1
-@export var rise_time: float = 0.17
+## 빛이 판을 떠나 하늘로 휘어 솟는 시간, 유성이 떨어지는 시간 (초).
+@export var rise_time: float = 0.14
 @export var fall_time: float = 0.18
 ## 닿기 이만큼 전에 자리를 못박는다 (초), 꼬리가 끌리는 시간 (초).
 @export var lock_before: float = 0.1
-@export var trail_time: float = 0.13
-## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px), 빛줄기와 유성 꼬리의 굵기 (px).
-@export var sky: Vector2 = Vector2(190, -400)
-@export var light_px: float = 30.0
-@export var tail_px: float = 60.0
+@export var trail_time: float = 0.09
+## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px, 좌우는 빛이 올라온 쪽), 빛줄기와 유성 꼬리의 굵기 (px).
+@export var sky: Vector2 = Vector2(250, -300)
+@export var light_px: float = 22.0
+@export var tail_px: float = 44.0
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -52,7 +51,6 @@ class NoonRun extends SkillRun:
 	var star: MeteorSkill
 	var ctx := SkillContext.new()  # 해시계의 시전 상태와 나누지 않는다
 	var center: Vector2
-	var tip: Vector2  # '오' 글자 자리
 	var radius: float
 	var sweep: float
 	var turns: int
@@ -76,13 +74,23 @@ class NoonRun extends SkillRun:
 		var v := dial.vfx_impact
 		sweep = v.piece_sweep if v else 0.9
 		var facing := c.player.facing.angle() if c.player.facing.length_squared() > 0.0001 else -PI * 0.5
-		tip = center + Vector2.from_angle(facing + (v.piece_dir if v else 1.0) * TAU * NOON / 12.0) * radius * dial.zodiac_reach
+		fx = NoonStarFx.new()
+		fx.ctx = ctx
+		fx.star = star
+		fx.eff = eff
+		fx.center = center
+		fx.reach = radius * dial.zodiac_reach
+		fx.start = facing
+		fx.way = v.piece_dir if v else 1.0
+		fx.sweep = sweep
+		ctx.add_to_world(fx, Vector2.ZERO)
 		cancelled = true  # 해시계의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
 
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			_fade()
 			finished = true
 			return true
 		_t += delta
@@ -94,10 +102,18 @@ class NoonRun extends SkillRun:
 			ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
 			if ctx.fx and eff.label != "":
 				ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
-			fx = NoonStarFx.spawn(ctx, star, eff, foe, center, tip)
+			if is_instance_valid(fx):
+				fx.launch(foe)
+		elif _turn >= turns:
+			_fade()
 		finished = foe != null or _turn >= turns
 		return finished
 
+	func _fade() -> void:
+		if is_instance_valid(fx):
+			fx.fade_out()
+
 	func cancel() -> bool:
+		_fade()
 		finished = true
 		return true

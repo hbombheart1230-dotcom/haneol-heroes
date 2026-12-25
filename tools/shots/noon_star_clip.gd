@@ -1,7 +1,7 @@
 extends SceneTree
 ## 세종 짝패 '정오의 별' (32): 완성한 해시계 + 유성 1장. 짝 없음 / 짝 있음을 같은 자리·같은 적으로. 화면 너비 네모 jpg.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/noon_star_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [센 적=boss_general]
-## 파일 <off|on>_<해시계를 쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 정오 = 450 ms, 닿음 = 900 ms.
+## 파일 <off|on>_<해시계를 쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 정오 = 450 ms, 닿음 = 770 ms.
 
 
 func _initialize() -> void:
@@ -59,10 +59,10 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var ms := int((f + 1) * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f >= 24 and f < 72 and f % 3 == 0 or f % 15 == 0:
+			if f >= 18 and f < 66 and f % 3 == 0 or f % 15 == 0:
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
-				var at := root.get_canvas_transform() * (mid + Vector2(0, -40)) * k
+				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -90)) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%04d.jpg" % [out, mode, ms], 0.9)
 		print("[별] %s 대장 -%d 졸병 합 -%d" % [mode, foes[0].health.max - foes[0].health.current, foes.slice(1).reduce(func(n: int, e: Enemy) -> int: return n + e.health.max - e.health.current, 0)])
