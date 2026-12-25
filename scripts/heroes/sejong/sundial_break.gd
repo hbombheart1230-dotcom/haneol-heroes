@@ -26,8 +26,9 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 			k = now
 		if not ctx.hit(en, maxi(roundi(s.damage * s.break_share * cards * k / now), 1), false):
 			continue
-		if en.health.is_alive():
-			ComboSteps.push_out(en, center, s.break_launch + s.break_launch_per_card * cards, 0.0)
+		var px := minf(s.break_launch + s.break_launch_per_card * cards, s.radius - en.global_position.distance_to(center))
+		if en.health.is_alive() and px > 8.0:  # 판 끝까지만: 가둔 떼가 판 밖으로 나가 다음 기술(유성·성좌진)이 헛나가지 않게
+			ComboSteps.push_out(en, center, px, 0.0)
 		if first:
 			SkillMultiHit.tick(ctx, en)  # 화면 밀림과 퍽은 한 번
 			first = false

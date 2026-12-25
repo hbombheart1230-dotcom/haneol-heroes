@@ -50,6 +50,7 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 		var on: Array[Enemy] = [_soldier(Vector2(150, 0)), _soldier(Vector2(-150, 60), "heavy")]
 		var out := _soldier(Vector2(s.radius + 200.0, 0))
 		var big: Array[Enemy] = [_soldier(Vector2(60, 60), "boss_general"), _soldier(Vector2(-60, 60), "waegun_commander")]
+		var rim := _soldier(Vector2(0, s.radius - 4.0))
 		on[0]._damage_mult = 2.0
 		var d := SundialBreak.start(c, s, Vector2.ZERO, on, turns, 2)
 		on[0]._damage_mult = 1.0
@@ -66,3 +67,5 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 			assert_int(e.health.current).is_equal(99999)
 		assert_bool(on[0].launch.active()).is_true()
 		assert_float(on[0].launch.dir().x).is_greater(0.9)
+		assert_int(rim.health.current).is_less(99999)  # 판 끝의 적은 맞되 판 밖으로 날아가지 않는다
+		assert_bool(rim.launch.active()).is_false()
