@@ -59,6 +59,7 @@ func _squad(from: Vector2, mode: int) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for i in 4:
 		var e := _spawn(SOLDIER, from.rotated((i - 1.5) * 0.25))
+		e.difficulty_mode = mode
 		e.attack._cooldown = 0.0
 		out.append(e)
 		_sense(e)
@@ -178,6 +179,9 @@ func test_a_broken_drum_calls_nobody() -> void:
 	assert_bool(_of(s).inside).is_false()
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
 	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+	drum._freeze_left = 0.0  # 맞은 멈춤은 물리 틱이 풀어 준다 (여기서는 꺼 둠)
+	if drum.reaction:
+		drum.reaction.stagger_left = 0.0
 	_beat(0.0)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_not_empty()
 	drum.health.kill()
@@ -216,5 +220,7 @@ func test_one_free_place_and_a_shaken_group() -> void:
 
 ## 무리 밖의 졸병 (먼 데서 맞고 내닫거나 휩쓰는 중)도 차례를 물을 수 있다.
 func test_a_grunt_outside_any_group_may_ask() -> void:
-	_squad(Vector2(0, -260), 0)
+	var s := _squad(Vector2(0, -260), 0)
 	assert_bool(GruntTurns.holds(-12345, sd, now + 10.0)).is_false()
+	(GruntSquads._men[s[0].brain.id] as GruntSquads.Man).struck_at = now + 10.0
+	assert_bool(GruntTurns.holds(-12345, sd, now + 10.0)).is_true()  # 다른 졸병이 막 쳤으면 기다린다
