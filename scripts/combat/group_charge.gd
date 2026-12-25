@@ -85,7 +85,7 @@ func charge_now(hero: Player) -> void:
 	for e in group:
 		var a := e.attack
 		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e.is_stunned() or e.is_frozen() \
-				or (e.reaction and e.reaction.is_down()) or e.has_node(String(Back.NODE)):  # 넘어진 졸병·다른 고참이 이미 바꾼 졸병은 빼고 (독립 검토)
+				or (e.reaction and e.reaction.is_down()) or e.has_node(String(Back.NODE)) or TroopFlinch.flinching(e):  # 넘어진 졸병·다른 고참이 이미 바꾼 졸병은 빼고 (독립 검토)
 			continue
 		var d := data.charge.duplicate() as EnemyAttackData
 		d.damage = a.data.damage if a.data else d.damage
