@@ -60,6 +60,10 @@ extends SkillDef
 ## 있으면 스물여덟 자가 고리 자리에서 바른 획순으로 붓으로 써지고 옅게 빛난 뒤 날아간다 (GlyphWriter, 세종 붓 연출 12-16).
 ## 글자 그림은 GlyphWriter 한 노드가 한 묶음으로 (탄은 숨기고 판정만). 비우면 예전처럼 바로 날아가는 글꼴 글자.
 @export var stroke_write: GlyphWriteData
+@export_group("변형 (32, JeongForms·JeongFormData)")
+## 0보다 크면 스물여덟 자 대신: 큰 글자들이 휘돌며 쓸고 나감 / 획이 가장 센 적에게 모여 한 글자로 찍힘. 피해 = damage × 이 비율.
+@export var gale_ratio: float = 0.0
+@export var stamp_ratio: float = 0.0
 @export_group("큰 변형 · 되울림 (패 v4)")
 ## 0보다 크면 글자에 맞은 자리에 echo_wait초 뒤 같은 획이 이 수만큼 더 그어져 다시 친다 (GlyphEcho). 한 번의 피해 = damage × echo_frac.
 ## 같은 적은 echo_enemy_gap초마다 한 번, 졸병은 세종 반대쪽으로 echo_push px 밀림, 한꺼번에 기다리는 자리는 echo_max개까지.
@@ -132,8 +136,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if echo_hits > 0:
 		inner.echo = GlyphEcho.make(ctx, self)
 		inner.tree_exiting.connect(inner.echo.close)
-	if burst_glyphs > 0:
-		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
+	if JeongForms.has_finish(self):
+		inner.finale = func(at: Vector2) -> void: JeongForms.finish(self, ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
 		var wide := _ring(ctx, outer_radius, -spin * 0.75, center, follow)
 		wide.hit_core = false

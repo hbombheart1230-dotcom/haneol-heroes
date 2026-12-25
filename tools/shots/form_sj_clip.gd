@@ -11,6 +11,14 @@ func _initialize() -> void:
 	_run()
 
 
+func _ratio(b: RunBuild, id: StringName) -> float:
+	return (b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == id)[0] as UpgradeDef).mods[0].value
+
+
+func _lost(foes: Array[Enemy]) -> int:
+	return foes.reduce(func(n: int, e: Enemy) -> int: return n + e.health.max - e.health.current, 0)
+
+
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
@@ -38,7 +46,10 @@ func _run() -> void:
 	for i in 240:
 		await process_frame
 	var lines := PackedStringArray()
+	var tap := b.hero.kit.tap as JeongeumSkill
 	for mode: String in MODES:
+		tap.gale_ratio = _ratio(b, &"jeong_gale") if mode == "sweep" else 0.0
+		tap.stamp_ratio = _ratio(b, &"jeong_stamp") if mode == "focus" else 0.0
 		for g in [Enemy.GROUP, OrbitGlyphs.GROUP]:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
@@ -60,11 +71,9 @@ func _run() -> void:
 			if f == FIRE:
 				var rings := get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)
 				print("[글] %s 고리 %d" % [mode, rings.size()])
+				for e in foes:
+					e.health.current = e.health.max
 				var ring := rings[0] as OrbitGlyphs
-				if mode == "sweep":
-					ring.finale = func(at: Vector2) -> void: GaleLettersFx.spawn(ring.ctx, ring.band_look, at, 360.0, 24)
-				elif mode == "focus":
-					ring.finale = func(_at: Vector2) -> void: StampLetterFx.spawn(ring.ctx, boss, 230.0, 120)
 				ring.end_now()
 			await RenderingServer.frame_post_draw
 			var ms := int((f - FIRE) * 1000.0 / 60.0)
@@ -75,6 +84,7 @@ func _run() -> void:
 				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -150)) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms) if f >= FIRE else "before"], 0.9)
+		print("[글] %s 대장 -%d 졸병 합 -%d (%d명)" % [mode, _lost(foes.slice(0, 1)), _lost(foes.slice(1)), crowd])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines))
 	fl.close()

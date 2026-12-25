@@ -1,0 +1,37 @@
+class_name JeongForms
+extends RefCounted
+## 정음진 고리의 끝마무리 (32): 완성 '스물여덟 자' 그대로거나, 고른 변형이 그 자리를 대신한다 (함께 나오지 않는다).
+
+
+## 끝마무리가 있나 (고리에 finale을 거는 때).
+static func has_finish(s: JeongeumSkill) -> bool:
+	return s.burst_glyphs > 0 or s.gale_ratio > 0.0 or s.stamp_ratio > 0.0
+
+
+static func finish(s: JeongeumSkill, ctx: SkillContext, at: Vector2) -> void:
+	if s.gale_ratio <= 0.0 and s.stamp_ratio <= 0.0:
+		s.burst(ctx, at)
+		return
+	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+		return
+	if s.stamp_ratio > 0.0:
+		var foe := StrongestFoe.of(ctx.enemies_in_radius(at, reach(s)))
+		if foe:
+			StampLetterFx.spawn(ctx, foe, roundi(s.damage * s.stamp_ratio), s.over_z if s.over_z >= 0 else 5)
+	else:
+		GaleLettersFx.spawn(ctx, s.letters, at, roundi(s.damage * s.gale_ratio))
+
+
+## 가장 센 적을 찾는 넓이: 보이는 글자 줄의 끝까지.
+static func reach(s: JeongeumSkill) -> float:
+	return maxf(s.radius + s.band_reach, s.outer_radius + s.glyph_hit_radius)
+
+
+## 우두머리급은 피해만 (도는 글자의 boss_soft와 같게: 4타마다 나와 대장을 묶지 않게).
+static func strike(ctx: SkillContext, en: Enemy, damage: int, last: bool) -> bool:
+	if not is_instance_valid(en) or not en.health.is_alive():
+		return false
+	en.soft_hit = CritterSwat.is_boss_tier(en)
+	var ok := ctx.tick_hit(en, damage, last and not en.soft_hit)
+	en.soft_hit = false
+	return ok

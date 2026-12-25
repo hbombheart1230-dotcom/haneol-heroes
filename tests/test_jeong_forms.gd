@@ -1,0 +1,127 @@
+extends CardsV4Rig
+## 정음진 변형 둘 (32): 쓸어버리기 '흩날리는 글자' · 몰아치기 '찍히는 글자'. 완성의 스물여덟 자를 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
+
+const SJ := preload("res://data/heroes/sejong.tres")
+const DT := 1.0 / 60.0
+const FULL := {&"jeong_wide": 3, &"jeong_dmg": 3}
+
+
+func _finish(form: StringName, foes: Array) -> Dictionary:
+	var cards := FULL.duplicate()
+	if form != &"":
+		cards[form] = 1
+	var s := _build(SJ, cards).hero.kit.tap as JeongeumSkill
+	enemies.clear()
+	var made: Array[Enemy] = []
+	for f in foes:
+		made.append(_foe(f[0], f[1]))
+	ctx.skill = s
+	ctx.projectile_scene = preload("res://scenes/projectile.tscn")
+	JeongForms.finish(s, ctx, Vector2.ZERO)
+	return {"s": s, "foes": made, "fx": _fx()}
+
+
+func _fx() -> Array:
+	return get_children().filter(func(n: Node) -> bool: return (n is StampLetterFx or n is GaleLettersFx) and not n.is_queued_for_deletion())
+
+
+func _letters() -> int:
+	return get_children().filter(func(n: Node) -> bool: return n is GlyphWriter).size()
+
+
+func _run(fx: Node, secs: float) -> void:
+	fx.set_physics_process(false)
+	for i in ceili(secs / DT):
+		if not fx.is_queued_for_deletion():
+			fx._physics_process(DT)
+
+
+func after_test() -> void:
+	super.after_test()
+	for n in get_children():
+		if n is StampLetterFx or n is GaleLettersFx or n is GlyphWriter or n is Projectile:
+			n.free()
+
+
+func test_stamp_hits_only_the_strongest_once() -> void:
+	var r := _finish(&"jeong_stamp", [[Vector2(20, 0), SOLDIER], [Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(0, 80), MID]])
+	assert_int(r.fx.size()).is_equal(1)
+	assert_int(_letters()).is_equal(0)  # 스물여덟 자와 함께 나오지 않는다
+	_run(r.fx[0], 3.0)
+	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
+	assert_int(int(r.foes[1].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.stamp_ratio))
+	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
+
+
+## 내려찍는 0.15초만 도는 글자 층, 그때도 적 예고(테와 그 밑 채움)보다 아래. 앞뒤로는 바닥 층.
+func test_stamp_is_over_bodies_only_while_it_lands() -> void:
+	var r := _finish(&"jeong_stamp", [[Vector2(40, 0), BOSS]])
+	var fx: StampLetterFx = r.fx[0]
+	fx.set_physics_process(false)
+	var up := 0
+	while not fx.is_queued_for_deletion():
+		fx._physics_process(DT)
+		up += 1 if fx._up else 0
+		assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	assert_float(up * DT).is_equal_approx(fx.d.stamp_down + fx.d.stamp_press, 0.03)
+	assert_bool(fx._up).is_false()
+
+
+func test_stamp_fits_the_foe() -> void:
+	var last := 0.0
+	for kind: EnemyData in [SOLDIER, MID, BOSS]:
+		var fx: StampLetterFx = _finish(&"jeong_stamp", [[Vector2(40, 0), kind]]).fx.back()
+		var k := fx.size() / fx.tall
+		assert_float(k).is_greater(last)
+		last = k
+
+
+func test_no_foe_no_stamp_and_a_dead_foe_is_not_hit() -> void:
+	assert_int(_finish(&"jeong_stamp", []).fx.size()).is_equal(0)
+	assert_int(_letters()).is_equal(0)
+	var r := _finish(&"jeong_stamp", [[Vector2(40, 0), SOLDIER]])
+	r.foes[0].health.current = 0
+	_run(r.fx[0], 3.0)
+	assert_int(int(r.foes[0].get_meta(&"n"))).is_equal(0)
+
+
+func test_gale_hits_everyone_once_and_pushes_grunts_out() -> void:
+	var r := _finish(&"jeong_gale", [[Vector2(60, 0), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(0, 300), SOLDIER], [Vector2(0, -120), BOSS], [Vector2(900, 0), SOLDIER]])
+	assert_int(r.fx.size()).is_equal(1)
+	assert_int(_letters()).is_equal(0)
+	_run(r.fx[0], 3.0)
+	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 1, 1, 0])
+	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio))
+	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
+
+
+func test_finish_without_a_form_is_unchanged() -> void:
+	var r := _finish(&"", [[Vector2(60, 0), SOLDIER]])
+	assert_int(r.s.burst_glyphs).is_equal(28)
+	assert_int(r.fx.size()).is_equal(0)
+	assert_int(_letters()).is_equal(1)
+	var plain := (SJ.kit.tap as JeongeumSkill)
+	assert_bool(JeongForms.has_finish(plain)).is_false()  # 0장은 끝마무리 없음
+
+
+## 도는 고리에 또 써서 이어 갈 때도 고른 변형이 나온다. 앞서 찍힌 글자는 겹치지 않게 마르기 시작한다.
+func test_recast_brings_the_form_and_dries_the_last_letter() -> void:
+	var s := _build(SJ, {&"jeong_wide": 3, &"jeong_dmg": 3, &"jeong_stamp": 1}).hero.kit.tap as JeongeumSkill
+	var foe := _foe(Vector2(120, 0), BOSS)
+	ctx.skill = s
+	s.cast(ctx, 0.0)
+	s.cast(ctx, 0.0)
+	assert_int(_fx().size()).is_equal(1)
+	var first: StampLetterFx = _fx()[0]
+	_run(first, 0.6)
+	assert_bool(first.stamped).is_true()
+	StampLetterFx.spawn(ctx, foe, 1)
+	assert_float(first._t).is_greater_equal(first._hit_at + first.d.stamp_stay)
+
+
+func test_cards_open_both_sides() -> void:
+	var two := FormSides.cards(SJ, &"tap")
+	assert_array(two.map(func(u: UpgradeDef) -> String: return String(u.id))).is_equal(["jeong_gale", "jeong_stamp"])
+	for u in two:
+		assert_int(u.line.replace(" ", "").length()).is_less_equal(12)
+		assert_str(u.description).not_contains("%")

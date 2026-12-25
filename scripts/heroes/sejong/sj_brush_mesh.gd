@@ -74,6 +74,15 @@ static func ribbons(ways: Array[PackedVector2Array]) -> ArrayMesh:
 	return m
 
 
+## 판 시작 예열 (FxWarmupLayer): 셰이더와 그물을 한 번 그린다.
+static func warm(parent: Node) -> void:
+	var d := JeongFormData.get_default()
+	var m := MeshInstance2D.new()
+	m.mesh = letter(d.stamp_letter, 1)
+	m.material = material({"kind": 1, "thick": 2.0, "age": 1.0, "fly": 1.0, "tail": 1.0})
+	parent.add_child(m)
+
+
 ## 몸 아래 층에 놓는다 (SkillArtLayer.place와 같은 자리: 바닥 위, 적과 영웅 아래).
 static func under(n: Node2D) -> void:
 	var f := Feedback.instance

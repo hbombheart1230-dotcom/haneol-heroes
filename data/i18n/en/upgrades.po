@@ -1477,3 +1477,27 @@ msgstr "Petals hop"
 msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
+
+#: data/upgrades/sejong_major.tres
+msgid "정음진 · 흩날리는 글자"
+msgstr "True Sounds · Flying Letters"
+
+#: data/upgrades/sejong_major.tres
+msgid "글자가 사방으로 난다"
+msgstr "Letters burst all around"
+
+#: data/upgrades/sejong_major.tres
+msgid "고리가 끝날 때 큰 글자들이\n휘돌며 졸병을 쓸어 낸다"
+msgstr "As the ring ends, great letters\nswirl out and sweep grunts away"
+
+#: data/upgrades/sejong_major.tres
+msgid "정음진 · 찍히는 글자"
+msgstr "True Sounds · Stamped Letter"
+
+#: data/upgrades/sejong_major.tres
+msgid "획이 모여 글자로 찍힌다"
+msgstr "Strokes form a letter"
+
+#: data/upgrades/sejong_major.tres
+msgid "흩어진 획이 가장 센 적에게 모여\n한 글자로 찍힌다"
+msgstr "Scattered strokes meet on the strongest foe\nand stamp a single letter"
