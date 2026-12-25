@@ -190,6 +190,32 @@ func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
 	assert_int(_taken(e) - before).is_greater_equal(_last_of(s))
 
 
+## 대장의 무력화 게이지: 스치는 획으로 나뉘어도 깎는 합은 완성 전과 같다 (획이 가벼운 타면 줄어든다).
+func test_finish_small_stroke_keeps_the_boss_break_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	var gauge: Array[float] = []
+	for cuts: int in [0, 4]:
+		s.side_cuts = cuts
+		var b: Enemy = ENEMY_SCENE.instantiate()
+		b.data = UnframedBoss.of(preload("res://data/enemies/waegun_commander.tres"))
+		add_child(auto_free(b))
+		b.set_physics_process(false)
+		b.global_position = Vector2(0, -120)
+		b.health.max = 99999
+		b.health.current = 99999
+		b.phase_invuln = 0.0
+		b.poise.gauge_max = 99999.0  # 다 깎여 잘리지 않게
+		assert_bool(BossBreak.applies(b)).is_true()
+		enemies = [b]
+		s.cast(ctx, 1.0)
+		_run(s.cut_total(1.0) + 0.1)
+		gauge.append(b.poise.gauge)
+	assert_float(gauge[0]).is_greater(0.0)
+	assert_float(gauge[1]).is_equal_approx(gauge[0], 0.01)
+
+
 ## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
 func test_path_reward_leaves_a_path_along_the_finish_wave() -> void:
 	var s := _storm()
