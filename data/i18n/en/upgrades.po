@@ -1099,7 +1099,7 @@ msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
 msgid "다 모으면 벼락이 한 적에게 모여\n굵은 기둥이 거듭 내리꽂힌다"
-msgstr "At full charge, every bolt joins into\none pillar that strikes a foe 4 times"
+msgstr "At full charge, every bolt joins into\none pillar on the strongest foe"
 
 msgid "정복자의 일격 · 되찍기"
 msgstr "Conqueror's Blow · Second Slam"

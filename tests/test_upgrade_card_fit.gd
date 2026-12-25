@@ -129,10 +129,7 @@ func test_english_descriptions_are_never_cut() -> void:
 						c.open(pick, entry[1], {u.id: have} if have > 0 else {})
 						var w := c.card_rect(0).size.x
 						var tag := "%s %s 단계%d %s" % [h, u.id, have, vp]
-						# 값 줄이 있으면 설명은 안 그려지지만(실제 판), 값이 비는 때(0에서 켜지는 패 등)와 촬영(판 없음)엔 보이므로 늘 잰다.
-						var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 99)
-						if full.size() > UpgradeCardLayout.desc_lines():
-							cut.append("%s 설명 %d줄 (허용 %d): %s" % [tag, full.size(), UpgradeCardLayout.desc_lines(), Loc.t(u.description).replace("\n", " ")])
+						# 설명·값 줄은 30부터 패 화면에 없다 (이름 + 큰 말 한마디): 그리는 글은 _problems가 잰다
 						var too_many := 0  # 미리 보기 한 줄이 허용 줄 수보다 길면 잘린다
 						for hint in c.hints_of(u):
 							too_many = maxi(too_many, UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 99).size())
