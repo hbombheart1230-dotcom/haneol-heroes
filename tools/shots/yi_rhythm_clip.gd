@@ -2,7 +2,7 @@ extends "res://tools/shots/hero_motion_clip.gd"
 ## 순신 칼질 리듬 재기 + 나란히 영상 (12-25 "빨리감기 작업하면서 리듬이 망가졌어"): 동작 자료를 바꿔 끼우며 같은 손 입력을 한 번에 —
 ## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람. 자료마다 <출력>/<판>/f_NNN.png + [beat] 줄
 ## (판 틀 구간 동작 | 몸 기준 칼끝 자리 cm | 가슴·엉덩이 돌기 | 멈칫 중 | 사건). tips.json = 원본 동작의 칼끝 길 (박자표를 밖에서 셈해 보려고).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> now,26,...
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> 26 now ...
 ## 판 이름 = tools/shots/motion_old/yi_sun_sin_<판>.tres (26 = 판 23~27과 같은 자료), now = 지금 자료.
 
 const HERO := &"yi_sun_sin"
@@ -50,7 +50,7 @@ func _run() -> void:
 	var view: Node = player.get_node("PlayerView")
 	var bite := player.hero.blade_bite
 	var stops := bite.stop_times.duplicate()
-	for build in a[1].split(","):
+	for build in a.slice(1):
 		if build == "now":
 			_copy(now, live)
 		else:
@@ -61,7 +61,7 @@ func _run() -> void:
 		await process_frame
 		_to_model = Basis.IDENTITY
 		_watch(view.rig)
-		if build == a[1].split(",")[0]:
+		if build == a[1]:
 			_dump_sources(a[0], view)
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [a[0], build])
 		seed(4)
