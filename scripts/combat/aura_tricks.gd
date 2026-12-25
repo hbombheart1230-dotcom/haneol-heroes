@@ -10,7 +10,7 @@ const EAT_NEXT := &"aura_eat_next"
 const SPREAD_BASE := &"spread_base"
 const DODGE_NEXT := &"aura_dodge_next"
 ## 모래바람 고리의 진하기 (veil_color 알파의 배).
-const VEIL_RING := 1.8
+const VEIL_RING := 2.4
 
 
 static func tick(e: Enemy, a: EnemyAuraData) -> void:
