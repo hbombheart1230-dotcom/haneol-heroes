@@ -57,7 +57,7 @@ static func _see(a: EnemyArrow, crowd: int, now: float) -> Dictionary:
 		var d := BotRng.range_f(&"ar_react", serial, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
 		if BotHands.P.has("react_tail"):
 			d = (d - float(BotHands.P["react_tail"]) * log(maxf(1.0 - BotRng.f(&"ar_tail", serial), 0.001))) * BotMood.react_mult(now)
-		var miss := minf(BotEyes.miss_chance(BotHands.f("miss"), BotHands.f("crowd"), crowd) * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))
+		var miss := minf(BotEyes.miss_chance(BotHands.f("miss"), BotHands.f("crowd"), crowd) * BotFirstLook.X * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))
 		_info[id] = {"serial": serial, "notice": now + d, "missed": BotRng.f(&"ar_miss", serial) < miss, "plan": ""}
 		c["seen"] += 1
 		c["missed"] += 1 if bool(_info[id]["missed"]) else 0

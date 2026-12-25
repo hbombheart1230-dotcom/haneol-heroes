@@ -189,6 +189,7 @@ static func bind(bot: BossSim) -> bool:
 	SimSkilled.delay = P["counter_delay"]
 	SimSkilled.reset()
 	BotEyes.reset()
+	BotFirstLook.reset()
 	BotAnswer.reset()
 	BotFloorSee.reset()
 	BotFirstSight.reset()

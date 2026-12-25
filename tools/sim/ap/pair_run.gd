@@ -20,6 +20,8 @@ const ARMS := {
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
 	"storm": {"HH_BOT_STORM": "1"},  # 물결 정예에게 칼바람 (BotEliteStorm)
+	"miss05": {"HH_BOT_MISS_X": "0.5"},  # 놓침 값 절반·두 배 (흔들림 보기, BotFirstLook)
+	"miss2": {"HH_BOT_MISS_X": "2"},
 	"keg": {"HH_BOT_KEG": "1"},  # 붙은 통을 알아챈 뒤 비킴 (BotKegSee)
 }
 const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[hunt]", "[hunt-dmg]", "[vs-surv]", "[vs-surv-lv]", "[vs-waves]", "[bot-hop]"]
