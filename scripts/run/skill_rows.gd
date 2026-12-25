@@ -99,8 +99,6 @@ static func on(h: HeroData) -> bool:
 ## 적힌 패 u를 이 판의 두 줄에 맞춘다 (적장 연전 표처럼 옛 틀로 적힌 것): 큰 변형·꺼 둔 패이거나 줄이 찼으면 그 기술의 다른 줄,
 ## 그것도 찼으면 아직 자리가 있는 다른 기술의 줄. 어디에도 자리가 없으면 null.
 static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
-	if u.side != &"" or not u.pair.is_empty():  # 변형·짝패 (32)는 그대로 둔다
-		return u
 	var major := b.hero.major_pool != null and b.hero.major_pool.upgrades.has(u)
 	if u.row == &"" and not major and (u.weight > 0.0 or u.mods.is_empty() or not u.mods[0].target in [&"tap", &"dash", &"charge", &"counter", &"kit"]):
 		return u
