@@ -37,11 +37,9 @@ extends SkillDef
 @export var field_art: Texture2D
 
 @export_group("넓게 · 크게 피는 매화 (PlumTree, 32)")
-@export var tree_over: PackedFloat32Array = PackedFloat32Array([1.0, 1.05])  ## 넓게 1장, 2장부터 보이는 매화의 반지름 (맞는 반경의 배)
 @export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
-@export var tree_draw: float = 0.24       ## 줄기에서 바깥으로 다 그어지는 초 (누른 순간 이미 4분의 1은 나아가 있다: 첫 타에 가운데가 비지 않게)
-@export var tree_bloom: PackedFloat32Array = PackedFloat32Array([0.64, 0.82, 0.92, 1.3])  ## 넓게 1~4장에 꽃이 피는 끝 (밑동에서 가장 먼 꽃잎까지의 몫)
-@export var tree_tint: Color = Color(1.3, 1.08, 1.16, 0.95)
+@export var tree_impact: SkillVfxData     ## 넓게의 첫 타 그림: 0장과 같은 값, 그림만 끝이 잘리지 않은 매화 (비면 0장 것)
+@export var tree_at: float = 0.06         ## 고리가 지나간 뒤 가지가 뻗기 시작하는 때
 @export var tree_rest: float = 0.6        ## 꽃자리로 가라앉은 뒤의 진하기
 @export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)
 @export var wind_at: float = 0.3          ## 꽃잎이 떠나는 때
@@ -127,11 +125,14 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var field := _field(ctx, center)
 	bees(ctx, center)
 	var tree := PlumTree.start(ctx, self, center, wide)
-	impact_art = tree == null  # 크게 핀 매화 한 장이 터짐 그림과 꽃자리 그림을 대신한다
 	if field:
-		field.no_art = tree != null
+		field.no_art = tree != null  # 넓게의 꽃자리는 둘레의 가지와 꽃이 그대로 가라앉은 것 (늘린 그림 한 장을 깔지 않는다)
+	var plain := vfx_impact
+	if tree and tree_impact:
+		vfx_impact = tree_impact
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
-	if ctx.fx and range_rings and tree == null:  # 크게 핀 매화는 그림이 곧 맞는 자리 (고리·바퀴살을 얹지 않는다)
+	vfx_impact = plain
+	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		for i in spoke_count:
 			var d := Vector2.from_angle(TAU * i / spoke_count + deg_to_rad(VfxRng.range_f(-spoke_jitter_deg, spoke_jitter_deg)))

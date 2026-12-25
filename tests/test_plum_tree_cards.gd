@@ -76,8 +76,8 @@ func test_wind_and_petal_hop_do_not_pile_on_one_tick() -> void:
 		assert_int(total[1]).is_greater(int(total[0]))  # 꽃잎 바람이 정말 쳤다
 
 
-## 넓게를 쓰면 매화 그림은 하나 (터짐 그림과 꽃자리 그림 없음), 졸병은 바람에 한 번 더 맞고 대장과 중장은 안 맞는다. 다시 0장이면 예전 그림.
-func test_one_tree_replaces_the_old_pictures_and_spares_the_commanders() -> void:
+## 넓게도 첫 타의 고리와 휘도는 먹은 0장과 같이 나오고 (꽃자리 그림만 없음), 졸병은 바람에 한 번 더 맞고 대장과 중장은 안 맞는다. 다시 0장이면 예전 그림.
+func test_the_first_blow_keeps_its_ring_and_the_wind_spares_the_commanders() -> void:
 	for row: Array in [[1, 0], [4, 0], [0, 0], [0, 4]]:
 		var cards: int = row[0]
 		enemies.clear()
@@ -90,9 +90,10 @@ func test_one_tree_replaces_the_old_pictures_and_spares_the_commanders() -> void
 		var tree := _cast(s)
 		var fields := get_children().filter(func(n: Node) -> bool: return n is DamageZone and not n.is_queued_for_deletion())
 		assert_bool((fields.back() as DamageZone).no_art).is_equal(cards > 0)
-		assert_bool(s.impact_art).is_equal(cards == 0)
+		assert_bool(s.impact_art).is_true()
+		assert_str(s.vfx_impact.resource_path).is_equal("res://data/vfx/skill/shin_saimdang_plum.tres")  # 넓게 그림으로 바꿨다가 되돌린다
 		assert_bool(tree != null).is_equal(cards > 0)
-		assert_bool(ctx.fx._fx.any(func(f: Dictionary) -> bool: return f["kind"] == "ring")).is_equal(cards == 0)
+		assert_bool(ctx.fx._fx.any(func(f: Dictionary) -> bool: return f["kind"] == "ring")).is_true()
 		await _wait(100)
 		assert_int(e.get_meta(&"n")).is_equal(5 + mini(cards, 1))
 		assert_array(big.map(func(b: Enemy) -> int: return b.get_meta(&"n"))).is_equal([5, 5])

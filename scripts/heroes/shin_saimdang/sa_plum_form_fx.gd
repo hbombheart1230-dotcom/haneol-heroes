@@ -4,10 +4,8 @@ extends Node2D
 ## 튐(leap): 마디마다 꺾인 먹 가지가 적에서 적으로 그어지고, 닿은 적 뒤에서 다섯 꽃잎이 벌어진다. 모두 적 아래 층.
 ## 꽃비(rain): 흩어진 꽃잎이 가장 센 적 머리 위로 빨려 올라가 한 덩이로 돌고, 기둥 하나로 쏟아져 바닥을 따라 사방으로 튄다. 몸 앞을 지나는 것은 쏟아지는 0.1초뿐.
 
-const PETAL := preload("res://assets/vfx/plum_petal.png")
-const PINK := Color(1.9, 1.45, 1.65)
-const PALE := Color(2.3, 2.0, 2.1)
-const BARK := Color(0.17, 0.08, 0.2)
+const PINK := SaPlumBrush.PINK
+const PALE := SaPlumBrush.PALE
 const FLOWER := 160.0
 const DRY := 0.45
 const KNOTS := 4           ## 가지 하나의 마디
@@ -98,7 +96,7 @@ func _paint_bark() -> void:
 	for h in _hops:
 		var k := clampf((_t - PlumForms.HOP * float(h["hop"])) / PlumForms.HOP, 0.0, 1.0)
 		if k > 0.0:
-			_branch(b, h, k, Color(BARK, a))
+			_branch(b, h, k, a)
 	b.flush(_bark, SaBrushBatch.LINE)
 
 
@@ -108,50 +106,27 @@ func _paint_low() -> void:
 		_bloom(b, h, _t - PlumForms.HOP * (float(h["hop"]) + 1.0))
 	if spot:
 		_pour(b, true)
-	b.flush(_low, PETAL)
+	b.flush(_low, SaPlumBrush.PETAL)
 
 
-## 마디마다 꺾인 가지 하나: 갈라진 뿌리에서 뾰족한 끝까지 붓 획 한 번 (뒤로 갈수록 가늘다). 꺾인 자리에서 잔가지가 난다.
-func _branch(b: SaBrushBatch, h: Dictionary, k: float, c: Color) -> void:
-	var a: Vector2 = h["from"]
-	var go: Vector2 = (h["at"] as Vector2) - a
+## 마디마다 꺾인 가지 하나와 꺾인 자리의 잔가지. 뒤로 갈수록 가늘다.
+func _branch(b: SaBrushBatch, h: Dictionary, k: float, a: float) -> void:
+	var from: Vector2 = h["from"]
+	var go: Vector2 = (h["at"] as Vector2) - from
 	var kinks: PackedFloat32Array = h["kinks"]
 	var thick := 36.0 * pow(0.8, float(h["hop"]))
-	var way := PackedVector2Array([a])
-	var knots := PackedVector2Array([a])
+	var knots := PackedVector2Array([from])
 	for i in range(1, KNOTS + 1):
-		var to := a + go * (float(i) / KNOTS)
-		if i < KNOTS:
-			to += go.orthogonal() * kinks[i - 1]
-		var was := knots[-1]
-		way.append(was.lerp(to, 0.12))  # 꺾이는 자리 앞뒤로 점을 두어 먹이 찢기지 않게
-		way.append(was.lerp(to, 0.88))
-		knots.append(to)
-	way.append(knots[-1])
-	b.ribbon(way, thick, c, _dry() * 0.7, k)
+		knots.append(from + go * (float(i) / KNOTS) + (go.orthogonal() * kinks[i - 1] if i < KNOTS else Vector2.ZERO))
+	SaPlumBrush.branch(b, knots, thick, a, _dry() * 0.7, k)
 	for i in range(1, KNOTS):
 		var out := clampf((k - float(i) / KNOTS) * 3.0, 0.0, 1.0)
-		if out > 0.0:
-			var twig := (knots[i] - knots[i - 1]).rotated(0.75 * signf(kinks[i - 1])) * 0.55
-			b.ribbon(PackedVector2Array([knots[i], knots[i] + twig * 0.5, knots[i] + twig]), thick * 0.4, c, _dry() * 0.7, out)
+		SaPlumBrush.twig(b, knots[i], (knots[i] - knots[i - 1]).rotated(0.75 * signf(kinks[i - 1])) * 0.7, thick * 0.45, a, _dry() * 0.7, out)
 
 
-## 꽃 하나: 꽃잎 다섯이 벌어지고 (뿌리에서 먼 꽃일수록 천천히), 끝에서 바깥으로 흩어진다. 크기·돌림·기울기는 저마다.
+## 꽃 하나: 뿌리에서 먼 꽃일수록 천천히 벌어진다. 크기·돌림·기울기는 저마다.
 func _bloom(b: SaBrushBatch, h: Dictionary, age: float) -> void:
-	if age <= 0.0:
-		return
-	var slow := 0.12 + 0.07 * float(h["hop"])
-	var open := clampf(age / slow, 0.0, 1.0)
-	var pop := sqrt(open)
-	open = open + 0.25 * sin(open * PI)
-	var size: float = FLOWER * float(h["size"])
-	var turn: float = h["turn"]
-	var flat := Vector2(1.0, float(h["squash"]))
-	var gone := _dry()
-	for i in 5:
-		var way := turn + TAU * i / 5.0
-		var spread := Vector2.from_angle(way) * flat
-		b.piece((h["at"] as Vector2) + spread * size * (0.27 * open + 0.7 * gone), Vector2(0.62, 0.3 + 0.22 * open) * size * pop * lerpf(0.8, 1.0, spread.length()), way + gone * 2.0, Color(PINK if i % 2 == 0 else PALE, 1.0 - gone))
+	SaPlumBrush.bloom(b, h["at"], FLOWER * float(h["size"]), h["turn"], h["squash"], clampf(age / (0.12 + 0.07 * float(h["hop"])), 0.0, 1.0), _dry())
 
 
 ## 머리 위 덩이의 가운데 (적 몸 크기대로).
@@ -198,4 +173,4 @@ func _draw() -> void:
 		return
 	var b := SaBrushBatch.new()
 	_pour(b, false)
-	b.flush(self, PETAL)
+	b.flush(self, SaPlumBrush.PETAL)

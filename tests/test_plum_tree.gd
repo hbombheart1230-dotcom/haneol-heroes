@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 매화 넓게 = 큰 매화 한 그루가 통째로 더 크게 핀다 (32, PlumTree): 그림은 맞는 반경을 따라 커지고, 꽃잎이 안에서 바깥으로 불며 한 번만 친다.
+## 매화 넓게 (32, PlumTree): 고리 둘레의 가지와 꽃이 맞는 반경을 따라 커지고 장마다 늘며, 꽃잎이 안에서 바깥으로 불며 한 번만 친다.
 
 const SA := preload("res://data/heroes/shin_saimdang.tres")
 
@@ -38,21 +38,26 @@ func _soldier(at: Vector2) -> Enemy:
 	return e
 
 
-func test_the_tree_grows_with_each_card_and_covers_the_hit() -> void:
+func test_the_blossoms_grow_with_each_card_along_the_ring() -> void:
 	var c := _ctx()
 	var s := _p.hero.kit.counter as PlumBlossomSkill
 	assert_object(PlumTree.start(c, s, Vector2.ZERO, 0)).is_null()
-	var before := 2.0 * (260.0 + s.ring_edge_px)  # 0장 그림의 지름
+	var before := 0
 	for cards in [1, 2, 3, 4]:
 		s.radius = 260.0 + 22.0 * cards
 		var n: PlumTree = auto_free(PlumTree.start(c, s, Vector2.ZERO, cards))
 		n.set_physics_process(false)
 		assert_float(n.reach).is_less_equal(340.0)
-		var seen := n.art_side() * PlumTree.ART_FILL
-		assert_float(seen / (2.0 * n.reach)).is_between(0.9, 1.0501)
-		assert_float(seen).is_greater(before)  # 장마다 눈에 보이게
-		before = seen
-		assert_float(float((n.art.material as ShaderMaterial).get_shader_parameter("bloom_to"))).is_equal_approx(s.tree_bloom[cards - 1], 0.001)
+		assert_int(n._clumps.size()).is_equal(3)
+		var flowers := 0
+		var far := 0.0
+		for clump in n._clumps:
+			for f: Array in clump["flowers"]:
+				flowers += 1
+				far = maxf(far, (f[0] as Vector2).length())
+		assert_int(flowers).is_greater(before)  # 장마다 눈에 보이게
+		before = flowers
+		assert_float(far / n.reach).is_between(0.85, 1.1)  # 꽃이 맞는 끝에
 		assert_bool(SkillArtLayer.lowers(n)).is_true()
 
 
