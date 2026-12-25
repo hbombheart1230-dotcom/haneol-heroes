@@ -57,12 +57,11 @@ func _cut(gone: float) -> void:
 		if SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, TAU) > gone - late and gone < TAU:
 			continue
 		_done[id] = true
-		var big := CritterSwat.is_boss_tier(en)
-		if not JeongForms.strike(ctx, en, roundi(damage * (d.turn_boss if big else 1.0)), false):
+		if CritterSwat.is_boss_tier(en) or not JeongForms.strike(ctx, en, damage, false):  # 떼의 몫: 대장·중장은 지나간다
 			continue
 		hits += 1
 		fresh += 1
-		if not big and en.health.is_alive():
+		if en.health.is_alive():
 			en.slow(d.turn_slow, d.turn_slow_time)
 			if en.reaction:
 				en.reaction.swell(d.turn_flinch, off.orthogonal() * -dir_sign)

@@ -78,10 +78,10 @@ func test_turn_goes_round() -> void:
 	assert_array(_hits(r)).is_equal([1, 1, 1])
 
 
-func test_turn_is_weaker_on_bosses() -> void:
+func test_turn_passes_bosses_by() -> void:
 	var r := _finish(&"sundial_turn", [[Vector2(0, 100), BOSS], [Vector2(0, -100), SOLDIER]])
 	_run(r.fx, 3.0)
-	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
+	assert_array(_hits(r)).is_equal([0, 1])
 
 
 func test_stab_hits_only_the_strongest_and_stops_soldiers() -> void:
@@ -106,15 +106,17 @@ func test_stab_misses_a_foe_that_leaps_after_the_lock() -> void:
 		assert_array(_hits(r)).override_failure_message("late %s" % late).is_equal([0 if late else 1])
 
 
-## 바늘은 판 가운데서 떠올라 적의 발밑에 꽂힌다. 층은 적 예고 테와 그 밑 채움보다 아래.
-func test_hand_flies_from_the_plate_to_the_feet() -> void:
+## 그림자는 돌다가 적을 가리키며 멎고, 금빛 획은 바깥에서 발밑으로. 몸 위 빛은 적 예고 테와 그 밑 채움보다 아래.
+func test_shadow_stops_on_the_foe_and_the_stroke_lands_at_the_feet() -> void:
 	var r := _finish(&"sundial_stab", [[Vector2(150, 0), BOSS]])
 	var fx: SundialStabFx = r.fx
-	var a := fx.pose(0.0)
-	assert_float((fx.global_position + Vector2(a.x, a.y)).length()).is_less(1.0)
-	assert_float(fx.pose(fx.land_at()).z).is_equal_approx(PI * 0.5, 0.001)
-	assert_float(absf(fx.pose(fx.land_at()).y)).is_less(30.0)
-	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	assert_float(fx.left(0.0)).is_greater(1.0)
+	assert_float(absf(fx.left(fx.land_at()))).is_less(0.02)
+	assert_vector(fx._way).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)
+	assert_float(fx.tip(0.0).length()).is_greater(300.0)
+	assert_float(fx.tip(fx.land_at()).length()).is_less(1.0)
+	assert_float(fx.global_position.distance_to(r.foes[0].global_position)).is_less(1.0)
+	assert_int(fx._over.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 
 
 func test_no_foe_no_stab() -> void:
