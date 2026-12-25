@@ -76,8 +76,10 @@ func tick(delta: float) -> void:
 	_age += delta
 	match step:
 		Step.WATCH:
-			if not LandingReadAuthor.linger(author):  # 처음 적장이 벌써 다시 치거나 이어 치는 중: 그것이 둘째다
-				drop("w_author")
+			_hush()  # 찾는 동안 새 공격은 없다 (이미 뜬 예고는 그대로 치고, 그러면 그것이 둘째다)
+			var why := LandingReadAuthor.taken(self, _age)
+			if why != "":
+				drop("w_" + why)
 			elif not _hero.is_dashing():
 				_pick()
 			elif left <= -data.pick_wait:
@@ -141,7 +143,7 @@ func _pick() -> void:
 	var best := INF
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e == null or not can_read(e) or e.has_meta(BossPilsalAnswer.STAND) or e.attack.hold_left > 0.0:  # 머뭇거리는 적장 (협공이 깨진 뒤의 틈)은 안 고른다
+		if e == null or not can_read(e) or e.has_meta(BossPilsalAnswer.STAND) or e.attack.hold_left > 0.1:  # 머뭇거리는 적장 (협공이 깨진 뒤의 틈)은 안 고른다
 			continue
 		var d := e.global_position.distance_to(at)
 		if d >= best:
@@ -241,7 +243,7 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if LandingReadAuthor.hold(author) else "l_author"
+	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else LandingReadAuthor.taken(self, _age)
 	if why != "":  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
 		drop(why)
 		return
@@ -280,7 +282,7 @@ func _start(at: Vector2) -> void:
 	_strikes = a.strikes
 	reader.remove_meta(BossPilsalAnswer.STAND)
 	counts["tell"] += 1
-	LandingReadWhy.crowd(self, _age)
+	LandingReadAuthor.rest(author)
 	step = Step.TELL
 
 
@@ -357,6 +359,8 @@ func drop(why: String = "") -> void:
 		LandingReadWhy.add(self, why)
 	if step != Step.IDLE:
 		counts["drop"] += 1
+	if step == Step.WATCH or step == Step.LOOK:
+		LandingReadAuthor.release(author)
 	if _alive(reader):
 		if reader.attack.state == EnemyAttack.State.WINDUP and reader.attack.data.has_meta(MINE):
 			reader.attack.cancel()

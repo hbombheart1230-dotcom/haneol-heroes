@@ -9,4 +9,4 @@ on_by_mode = PackedInt32Array(0, 1, 1)
 every = 5.0
 look_time = 0.35
 wait_max = 0.8
-pick_wait = 1.5
+pick_wait = 1.0

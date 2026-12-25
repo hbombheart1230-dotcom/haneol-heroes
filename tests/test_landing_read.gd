@@ -315,25 +315,60 @@ func test_hit_stop_does_not_cancel_the_look() -> void:
 	assert_object(reads.reader).is_same(b)
 
 
-## 찾는 동안 처음 적장은 친 자세로 머문다. 못 찾고 접으면 그 적장이 다시 치고, 이어 노리기는 없다 (셋째 없음).
+## 찾는 동안 처음 적장의 다시 치기는 채비된 채 기다린다 (빈틈 자세가 아니다). 못 찾고 접으면 그 적장이 다시 친다 (셋째 없음).
 func test_author_waits_then_strikes_again_when_nobody_reads() -> void:
 	b.global_position = Vector2(900, 160)  # 다른 적장은 있지만 안 닿는다
-	a.attack.data = a.attack.patterns[0]
 	_dodge(Vector2(-60, 160))
-	_run(4.0, func() -> bool: return a.attack.state == EnemyAttack.State.RECOVER)
-	_run(0.5)
+	a.attack._timer = 0.1  # 예고 끝이 가깝게
+	a.attack.late_hold = 0.0
+	_run(0.7)
 	assert_int(reads.step).is_equal(LandingRead.Step.WATCH)
-	assert_int(a.attack.state).is_equal(EnemyAttack.State.RECOVER)
-	_run(3.0, func() -> bool: return a.attack.state == EnemyAttack.State.WINDUP)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_bool(LandingReadAuthor.waits(a.attack)).is_true()
+	_run(2.0, func() -> bool: return a.attack.state == EnemyAttack.State.WINDUP)
 	assert_bool(a.attack.is_chain_hit()).is_true()
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 	assert_int(int(reads.counts["tell"])).is_equal(0)
 
 
-## 처음 적장이 이미 다시 치고 있으면 다른 적장은 노리지 않는다.
-func test_no_third_after_the_author_strikes_again() -> void:
+## 노려보다 접으면 처음 적장의 다시 치기는 살아 있다 (둘 다 사라지지 않게).
+func test_drop_while_looking_keeps_the_authors_strike() -> void:
+	_dodge(Vector2(-60, 160))
+	a.attack._timer = 0.02
+	a.attack.late_hold = 0.0
+	_run(0.35, func() -> bool: return LandingReadAuthor.waits(a.attack))
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
+	reads.drop("l_reach")
+	_run(1.0, func() -> bool: return a.attack.state == EnemyAttack.State.WINDUP)
+	assert_bool(a.attack.is_chain_hit()).is_true()
+
+
+## 처음 적장이 이미 다시 치고 있거나 다른 적장이 피한 뒤 이미 쳤으면 노리지 않는다.
+func test_no_third_after_a_second_strike() -> void:
 	_dodge(Vector2(-60, 160))
 	a.attack._chain_hit = true
 	_run(0.05)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 	assert_int(int(reads.counts["look"])).is_equal(0)
+
+
+func test_no_third_after_another_commander_strikes() -> void:
+	var c := _foe(SHADOW, Vector2(-900, 160))
+	_dodge(Vector2(-60, 160))
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
+	c.attack.strikes += 1
+	c.attack._since_strike = 0.0
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+	assert_int(int(reads.counts["struck"])).is_equal(1)
+
+
+## 찾는 동안 다른 적장은 새 공격을 시작하지 않는다.
+func test_search_keeps_others_quiet() -> void:
+	var c := _foe(SHADOW, Vector2(-900, 160))
+	b.global_position = Vector2(900, 160)
+	_dodge(Vector2(-60, 160))
+	_run(0.1)
+	assert_int(reads.step).is_equal(LandingRead.Step.WATCH)
+	assert_float(c.attack.hold_left).is_greater(0.0)
