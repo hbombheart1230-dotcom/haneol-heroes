@@ -43,6 +43,9 @@ func _run() -> void:
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa and what != "chain":
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
+		for c in aa.get_children() + [aa]:  # 휘두르다 멈춘 칼 자국이 화면에 남지 않게
+			if c is CanvasItem:
+				(c as CanvasItem).hide()
 	var at: Vector2 = e.global_position + (Vector2(0, 230) if pilsal else Vector2(60, 640))
 	var bn := main.get_node_or_null("HUD/BossBanner") as BossBanner
 	for i in 420:

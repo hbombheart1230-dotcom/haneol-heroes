@@ -22,11 +22,11 @@ extends Resource
 ## 모래 (왼쪽이 머리인 그림) · 물보라 · 나뭇조각 (chips 그림의 네모 칸들).
 @export var dust: Texture2D
 @export var dusts: int = 5
-@export var dust_size: Vector2 = Vector2(150, 44)
+@export var dust_size: Vector2 = Vector2(250, 74)
 @export var spray: Texture2D
 @export var sprays: int = 3
-@export var spray_size: Vector2 = Vector2(110, 36)
+@export var spray_size: Vector2 = Vector2(150, 50)
 @export var chips: Texture2D
 @export var chip_rects: Array[Rect2] = []
 @export var chip_count: int = 6
-@export var chip_size: float = 30.0
+@export var chip_size: float = 46.0

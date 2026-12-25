@@ -68,6 +68,7 @@ func _draw() -> void:
 	if _a <= 0.0 or _from.distance_squared_to(_to) < 1.0:
 		return
 	_debris(look.dust, look.dusts, look.dust_size, 0.13, PI, 0.75)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)  # 획은 앞 조각의 자리·돌림을 물려받지 않게
 	_ink.clear()
 	for i in look.streams:
 		_stream(i)
