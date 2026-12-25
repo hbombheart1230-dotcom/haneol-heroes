@@ -30,7 +30,8 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 	s.strands = p_strands
 	s.thick = p_thick
 	s.grow = p_grow
-	ctx.add_to_world(s, p_foe.global_position)
+	ctx.fx.add_child(s)  # GwStorm과 같은 자리: 적들보다 먼저 그려져 뒤 겹이 몸에 가린다
+	s.global_position = p_foe.global_position
 	return s
 
 
