@@ -21,6 +21,7 @@ const GROW := 0.12      ## 가지가 뻗는 초
 const POP := 0.14       ## 꽃이 피는 초
 const DRY := 0.4
 const BLOW_AFTER := 0.1  ## 피고 나서 꽃잎이 떠나기까지
+const APART_HITS := 0.06  ## 한 적이 다음 꽃에 맞기까지 (못 맞은 꽃은 꽃잎이 지나는 동안 다시 닿는다)
 const PETALS := 15       ## 꽃 하나에서 부는 꽃잎 수
 const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
@@ -32,6 +33,8 @@ var _mults := {}  ## 누른 순간의 받는 피해 배율 (반격·처벌 배�
 var _t := 0.0
 var _open := 0
 var _hit: Array[Dictionary] = []  ## 꽃마다 이미 친 적의 id
+var _taken := {}  ## 적의 id → 지금까지 맞은 꽃 수 (bud_hits까지)
+var _last := {}   ## 적의 id → 마지막으로 맞은 때 (꽃 둘이 한 틱에 겹치지 않게)
 var _seeds := PackedVector3Array()  ## 꽃잎마다 옆 자리, 앞뒤, 도는 처음 각 (그림만)
 
 
@@ -57,27 +60,32 @@ static func pick(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, c
 	var foes := p_ctx.enemies_in_radius(center, p_sk.radius + p_sk.bud_radius * 3.0)
 	var hero := p_ctx.player.global_position if is_instance_valid(p_ctx.player) else center
 	var out: Array[Vector2] = []
+	var free: Array[Vector3] = []  # 화면 안의 자리 (x, y, 둘레 적 수): 적은 자리마다 한 번만 센다
+	for step in 2:
+		var far := p_sk.radius + p_sk.bud_radius * (NEAR + 0.6 * step)
+		for a in ANGLES:
+			var at := Vector2.from_angle(-PI * 0.5 + TAU * a / ANGLES) * far
+			var seen := center + at - hero
+			if absf(seen.x) > CanvasSkill.SCREEN_HALF_W - p_sk.bud_radius * 0.35 or seen.y < -TOP or seen.y > LOW:
+				continue  # 세로 화면 옆 밖, 체력 막대와 단추 밑
+			var score := -0.4 * step
+			for en in foes:
+				if en.health.is_alive() and en.global_position.distance_to(center + at) <= p_sk.bud_radius:
+					score += 1.0
+			free.append(Vector3(at.x, at.y, score))
 	for i in count:
 		var best := Vector2.INF
 		var most := -INF
-		for step in 2:
-			var far := p_sk.radius + p_sk.bud_radius * (NEAR + 0.6 * step)
-			for a in ANGLES:
-				var at := Vector2.from_angle(-PI * 0.5 + TAU * a / ANGLES) * far
-				var seen := center + at - hero
-				if absf(seen.x) > CanvasSkill.SCREEN_HALF_W - p_sk.bud_radius * 0.35 or seen.y < -TOP or seen.y > LOW:
-					continue  # 세로 화면 옆 밖, 체력 막대와 단추 밑
-				if out.any(func(o: Vector2) -> bool: return o.distance_to(at) < p_sk.bud_radius * APART):
-					continue
-				var score := -0.4 * step
-				for en in foes:
-					if en.health.is_alive() and en.global_position.distance_to(center + at) <= p_sk.bud_radius:
-						score += 1.0
-				for o in out:
-					score += 0.0002 * o.distance_to(at)  # 같으면 서로 먼 곳
-				if score > most:
-					most = score
-					best = at
+		for f in free:
+			var at := Vector2(f.x, f.y)
+			if out.any(func(o: Vector2) -> bool: return o.distance_to(at) < p_sk.bud_radius * APART):
+				continue
+			var score := f.z
+			for o in out:
+				score += 0.0002 * o.distance_to(at)  # 같으면 서로 먼 곳
+			if score > most:
+				most = score
+				best = at
 		if best != Vector2.INF:
 			out.append(best)
 	return out
@@ -114,14 +122,27 @@ func lane(i: int, k: float) -> Vector2:
 	return spots[i].lerp(spots[i].normalized() * sk.radius * sk.bud_blow_to, k)
 
 
-## i번 꽃이 적 하나를 친다 (한 번만).
+## i번 꽃이 적 하나를 친다 (꽃마다 한 번, 적마다 꽃 bud_hits송이까지). 지금 무적이면 몫을 쓰지 않는다.
 func _strike(i: int, en: Enemy) -> void:
-	if not is_instance_valid(en) or not en.health.is_alive() or _hit[i].has(en.get_instance_id()):
+	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0:
 		return
-	_hit[i][en.get_instance_id()] = true
-	var dmg := roundi(sk.damage * sk.bud_share)
-	var k: float = _mults.get(en.get_instance_id(), en._damage_mult)
-	ctx.tick_hit(en, maxi(roundi(dmg * k / en._damage_mult) if en._damage_mult > 0.0 else dmg, 1))
+	var id := en.get_instance_id()
+	var n := int(_taken.get(id, 0))
+	if _hit[i].has(id) or n >= sk.bud_hits or _t - float(_last.get(id, -1.0)) < APART_HITS:
+		return
+	var first: bool = _hit[i].is_empty()
+	_hit[i][id] = true
+	_taken[id] = n + 1
+	_last[id] = _t
+	var k: float = _mults.get(id, en._damage_mult)
+	if k <= 0.0:  # 누를 때 무적이던 적은 지금 배율 그대로 (SundialSkill과 같음)
+		k = en._damage_mult
+	if not ctx.hit(en, maxi(roundi(sk.damage * sk.bud_share * k / en._damage_mult), 1), false):
+		return
+	if first:
+		SkillMultiHit.tick(ctx, en)  # 화면 밀림과 퍽은 꽃마다 한 번 (적마다 더하면 떼에서 화면이 크게 밀린다)
+	else:
+		HitImpact.on_enemy(en, ctx.from_pos(), SkillMultiHit.data().tick_step, ctx.spark_color(), ctx.hit_style())
 
 
 func _bloom(i: int) -> void:
@@ -138,6 +159,8 @@ func _bloom(i: int) -> void:
 		z.slow_factor = sk.field_slow
 		z.no_art = true
 		ctx.add_to_world(z, at)
+		if z.is_in_group(DamageZone.GROUP):
+			z.remove_from_group(DamageZone.GROUP)  # 작은 꽃자리는 무쇠 무사의 밟기를 부르지 않는다
 
 
 func _draw() -> void:
