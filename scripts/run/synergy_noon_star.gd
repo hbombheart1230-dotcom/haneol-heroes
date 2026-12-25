@@ -46,7 +46,10 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return NoonRun.new(self, ctx, dial, plain(star, call_mult, size))
 
 
-## 패 없는 유성 하나 (0장의 그림, 크기 × k, 한 번에 치는 한 방), 피해 × mult. 소리는 NoonStarFx가 낸다.
+const PLAIN_BEATS := 3  ## 0장 유성의 타수: '거듭 별' 패는 타수와 총 피해를 같은 배로 키운다 → 0장의 총 피해로 되돌린다
+
+
+## 패 없는 유성 하나 (0장의 그림과 피해, 크기 × k, 한 번에 치는 한 방), 피해 × mult. 소리는 NoonStarFx가 낸다.
 static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	var c := s.duplicate() as MeteorSkill
 	c.vfx_level = 0
@@ -57,6 +60,7 @@ static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	c.vfx_hit = null  # 맞은 적마다의 금빛 부채는 바늘 타격과 같은 그림이라 발밑의 터짐을 덮었다
 	c.impact_sfx = &""
 	c.impact_sfx_early = &""
+	c.damage = roundi(float(s.damage) * PLAIN_BEATS / maxi(s.beats, 1))
 	c.beats = 1  # 여진 없이 한 번에 쾅: 짝패의 한 방이 바늘의 잔 타격과 갈린다 (숫자·튐도 셋에서 하나로)
 	c.extra_stars = 0
 	c.orbit_stars = 0
@@ -90,6 +94,7 @@ class NoonRun extends SkillRun:
 	var _turn := 0
 	var foe_found := false
 	var _until := INF
+	var _since := 0.0  # 별이 떠난 뒤
 
 	func _init(p_eff: SynergyNoonStar, c: SkillContext, dial: SundialSkill, p_star: MeteorSkill) -> void:
 		eff = p_eff
@@ -133,11 +138,12 @@ class NoonRun extends SkillRun:
 			return true
 		_t += delta
 		if foe_found:
-			return _hush()
+			return _hush(delta)
 		if _t < sweep * (_turn + float(NOON) / 12.0):
 			return false
 		_turn += 1
-		var foe := SynergyNoonStar.pick(ctx, center, radius)
+		var free := float(ctx.player.get_meta(eff._key(), -INF)) <= SynergyMark.now()  # 기다리는 사이 다른 해시계가 불렀으면 이번 정오는 거른다
+		var foe := SynergyNoonStar.pick(ctx, center, radius) if free else null
 		if foe:
 			ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
 			if ctx.fx and eff.label != "":
@@ -152,8 +158,14 @@ class NoonRun extends SkillRun:
 		return finished
 
 	## 별이 떨어지는 동안과 닿은 직후: 바늘이 떨어질 자리 둘레를 지나는 틀에는 타격 그림(금빛 부채·글자) 없는 해시계로 친다.
-	func _hush() -> bool:
+	func _hush(delta: float) -> bool:
 		if is_instance_valid(fx) and not fx.landed:
+			_since += delta
+			if _since > eff.rise_time + eff.fall_time + 0.5:  # 그림이 안 돌아가는 곳(손으로 굴리는 시뮬)에서도 끝난다
+				_fade()
+				_wake()
+				finished = true
+				return true
 			if fx._t < fx.drop_at():
 				return false
 			_aim = fx.aim

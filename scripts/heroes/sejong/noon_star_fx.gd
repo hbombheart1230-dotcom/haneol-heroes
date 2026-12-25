@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if _t < land_at() - eff.lock_before:
 		_track()
-	if not landed and _t >= land_at():
+	if not landed and _out == INF and _t >= land_at():
 		landed = true
 		if is_instance_valid(ctx.player) and not ctx.player.is_dead():
 			_land()
@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 
 func _land() -> void:
 	var near := BeatHits.alive(ctx.enemies_in_radius(aim, star.radius))
-	if foe in near:
+	if is_instance_valid(foe) and foe in near:
 		foe.health.damaged.connect(_reel, CONNECT_ONE_SHOT)
 	for en in near:
 		if en != foe:
