@@ -26,11 +26,11 @@ const PATH := "res://data/feel/hurt_cue.tres"
 @export_group("몸: 때린 쪽에서 오는 획")
 @export var stroke_color: Color = Color(0.98, 0.95, 0.87, 1.0)
 @export var stroke_ink: Color = Color(0.05, 0.04, 0.05, 0.9)
-## 작은 맞음 / 큰 맞음: 길이·굵기 (px). 붓끝이 영웅 쪽이고 몸 가장자리 앞에서 멈춘다.
-@export var stroke_size: Vector2 = Vector2(96, 30)
-@export var stroke_size_big: Vector2 = Vector2(168, 54)
+## 작은 맞음 / 큰 맞음: 길이·굵기 (px, 붓 그림 비율 8:1 가까이 — 짧고 굵으면 깔때기로 보인다). 붓끝이 영웅 쪽이고 몸 가장자리 앞에서 멈춘다.
+@export var stroke_size: Vector2 = Vector2(150, 22)
+@export var stroke_size_big: Vector2 = Vector2(250, 38)
 ## 몸 가운데(발에서 위로 px)와 획 끝 사이 (몸 반지름 배).
-@export var body_up: float = 34.0
+@export var body_up: float = 46.0
 @export var stop_short: float = 1.25
 ## 꽂히는 시간 → 걷히는 시간 (실제 초).
 @export var stroke_in: float = 0.05
