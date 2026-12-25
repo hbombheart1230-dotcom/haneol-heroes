@@ -192,9 +192,10 @@ func _paint(which: Array[int], list: Array, rects: Array[Rect2], alpha: Array[fl
 		if ratio <= 0.0:
 			continue
 		var chip := _chips.of(list[i][5]) if _heavy(list[i]) else 0.0
-		if chip > ratio:  # 방금 깎인 자국 (찬 획과 같은 그림이라 그리기 수 그대로)
-			_add(_part(rects[i], chip), _faded(BossBarDrawer.CHIP, alpha[i]))
-		_add(_part(rects[i], ratio), _faded(st.enemy_fill, alpha[i]))
+		for k in 2 if _heavy(list[i]) else 1:  # 짙은 먹 위에서는 마른 붓 결 사이가 어두워 두 번 칠한다. 같은 그림이라 그리기 수 그대로
+			if chip > ratio:  # 방금 깎인 자국
+				_add(_part(rects[i], chip), _faded(BossBarDrawer.CHIP, alpha[i]))
+			_add(_part(rects[i], ratio), _faded(st.enemy_fill, alpha[i]))
 	_batch.flush(self, InkPaint.BAR_FILL)
 
 
