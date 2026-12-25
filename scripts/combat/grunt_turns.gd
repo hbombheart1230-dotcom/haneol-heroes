@@ -7,17 +7,17 @@ extends RefCounted
 
 static func run(sd: GruntSquadData, now: float) -> void:
 	var all := GruntSquads._squads
-	var next := all.filter(func(s: GruntSquads.Squad) -> bool: return (left(s) > 0 if s.inside else _can_go(s, sd, now, false)))
+	var next := all.filter(func(s: GruntSquads.Squad) -> bool: return (left(s, sd) > 0 if s.inside else _can_go(s, sd, now, false)))
 	for s in all:  # 다 친 무리는 물러난다. 지금 이어받을 무리(들어와서 아직 칠 무리, 줄에서 준비된 무리)가 없으면 남아서 싸운다
 		var age := now - s.since
-		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and next.any(func(o: GruntSquads.Squad) -> bool: return o != s):
+		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next.any(func(o: GruntSquads.Squad) -> bool: return o != s):
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
 	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
 		return
 	for f: GruntSquads.Squad in fronts:
-		if left(f) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after):
+		if left(f, sd) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after):
 			return
 	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now, fronts.is_empty()) and (fronts.is_empty() or has_room(s, sd)))
 	if ready.is_empty():
@@ -61,9 +61,9 @@ static func _let_in(list: Array, sd: GruntSquadData, now: float) -> void:
 		enter(s, true, sd, now)
 
 
-## 들어온 뒤 아직 안 친 졸병 수.
-static func left(s: GruntSquads.Squad) -> int:
-	return s.ids.filter(func(id: int) -> bool: return not s.struck.has(id)).size()
+## 들어온 뒤 이제 칠 졸병 수: 아직 안 쳤고 곧 칠 수 있는 (쉬는 중이거나 맞고 있는 졸병을 기다리느라 차례가 멈추지 않게).
+static func left(s: GruntSquads.Squad, sd: GruntSquadData) -> int:
+	return s.ids.filter(func(id: int) -> bool: return not s.struck.has(id) and (GruntSquads._men[id] as GruntSquads.Man).ready_in <= sd.lead).size()
 
 
 ## 영웅이 기다리는 무리로 파고들면 그 무리가 맞선다 (막 물러나는 무리는 아직 가까우니 settle초 뒤부터): 자리가 있으면 더 들어오고, 없으면 멀어진 앞 무리와 바꾼다. 둘 다 아니면 줄에서 물러나며 기다린다.
@@ -128,6 +128,8 @@ static func _in_spots(s: GruntSquads.Squad, sd: GruntSquadData, theta: float) ->
 static func enter(s: GruntSquads.Squad, on: bool, sd: GruntSquadData, now: float) -> void:
 	s.inside = on
 	s.anchor = GruntSquads._mid(s)
+	if not on:  # 물러날 자리는 곧장 줄의 거리에
+		s.anchor = WalkArea.clamp_point(GruntSquads._ground, GruntSquads._hero + (s.anchor - GruntSquads._hero).normalized() * sd.near)
 	GruntSquads._face(s, sd)
 	if on:
 		s.center = GruntSquads._hero

@@ -69,6 +69,8 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k * catchup
 
 
+const BEATEN := 9.0  # 막 맞은 졸병은 한동안 못 치는 것으로 알린다 (초)
+
 ## 떠돌이 졸병을 작은 대형에 알린다 (Enemy._melee_context가 매 틱).
 static func sense(e: Enemy) -> void:
 	var b := e.brain
@@ -79,7 +81,7 @@ static func sense(e: Enemy) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if e.attack and t and b.in_squad():
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
-			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+			b.me, b.ready_in if b.hit_age >= b.squads.hit_stay else BEATEN, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
 	else:
 		GruntSquads.forget(b.id)
 		b.on_ring = false

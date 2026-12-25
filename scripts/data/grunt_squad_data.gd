@@ -42,7 +42,7 @@ extends Resource
 @export var gap: float = 0.15
 ## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다. 기다리기 시작한 지 settle초 뒤부터 (막 물러난 무리가 곧장 되돌아오지 않게).
 @export var pressed: float = 125.0
-@export var settle: float = 1.0
+@export var settle: float = 1.5
 ## 뒤로 빠지는 빠르기 몫.
 @export var back_k: float = 0.6
 ## 맞은 지 이만큼(초) 안인 적은 자리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).

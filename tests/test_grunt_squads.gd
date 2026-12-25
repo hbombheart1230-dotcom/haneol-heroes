@@ -115,7 +115,7 @@ func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 		empty += int(t > 180 and now.is_empty())
 		if before.size() == 1 and now.size() == 2:
 			handed += 1
-			assert_bool(GruntTurns.left(before[0]) <= 1 or t * DT - before[0].since >= sd.next_after[0]).is_true()
+			assert_bool(GruntTurns.left(before[0], sd) <= 1 or t * DT - before[0].since >= sd.next_after[0]).is_true()
 	assert_int(handed).is_greater(0)
 	assert_int(seen.size()).is_equal(3)  # 15초 안에 세 무리 모두 차례가 온다
 	assert_int(empty).is_less(180)  # 12초 가운데 아무도 안 들어온 때가 3초 아래
@@ -278,7 +278,7 @@ func test_the_group_the_hero_walks_into_fights_back() -> void:
 	_tick(0.02)
 	assert_bool(GruntSquads.is_inside(0)).is_false()
 	for t in 20:
-		_tick(1.1 + t * DT, HERO + Vector2(200, 0))
+		_tick(1.6 + t * DT, HERO + Vector2(200, 0))
 	assert_bool(GruntSquads.is_inside(0)).is_true()
 	assert_bool(GruntSquads.is_inside(4)).is_false()
 
