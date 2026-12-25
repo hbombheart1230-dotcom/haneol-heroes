@@ -48,6 +48,8 @@ func _run() -> void:
 	pairs.last = -1
 	pairs.pair(a, b)
 	pairs.left = 0.5
+	GameSettings.tips_seen = PackedStringArray()
+	GameSettings.tips_enabled = true  # 협공 안내 띠는 뜨게
 	var times: PackedStringArray = []
 	var was := -1
 	var t := 0.0
@@ -93,7 +95,7 @@ func _hero_move(kind: String, pairs: FoePairs, p: Player, step_t: float) -> Vect
 			var who := pairs.herder if pairs.step == FoePairs.Step.HERD else pairs.waiter
 			if kind == "shield":
 				var off := p.global_position - who.global_position
-				return (off.orthogonal() - off * 0.35).normalized()
+				return off.orthogonal().normalized() * (0.35 if step_t < 1.0 else 1.0)  # 천천히 돌면 방패가 따라오고, 뛰면 앞질러 돌아간다
 			if step_t < 0.8 and who.attack.contains(p.global_position):
 				return who.attack.aim_dir.orthogonal()
 	return Vector2.ZERO

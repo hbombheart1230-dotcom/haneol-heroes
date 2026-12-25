@@ -32,7 +32,7 @@ anim = &"run"
 [resource]
 script = ExtResource("1_move")
 kind = 2
-call_text = "번갈아 달려라!"
+call_text = "차례로 달려든다"
 first = SubResource("Rush_a")
 second = SubResource("Rush_b")
 back_dist = 280.0

@@ -2,11 +2,11 @@ class_name FoePairMoves
 extends RefCounted
 ## 협공의 종류 (FoePairMoveData, 사용자 12-25): 앞뒤 가위 · 방패와 활 · 번갈아 돌진. 짝·쉼·외침·깨짐은 FoePairs, 여기는 자리 잡기와 차례.
 ##   앞뒤 가위: 하나가 앞을 막고 짧게 → 떨어진 순간 뒤로 돈 쪽이 처음 겨눈 그 줄로 좁게. 물러나면 뒤에 걸리고, 옆으로 한 번 피하면 둘 다 빗나간다.
-##   방패와 활: 막는 적이 쏘는 적 앞에 서고 쏘는 적이 길게 겨눈다. 돌아가거나 밀치거나 휘청이게 하면 겨눔이 끊기고 쏘는 쪽이 머뭇거린다.
+##   방패와 활: 쏘는 적이 물러나고, 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막고, 쏘는 적이 길게 겨눈다. 돌아가거나 밀치거나 휘청이게 하면 겨눔이 끊기고 쏘는 쪽이 머뭇거린다.
 ##   번갈아 돌진: 기마 둘이 다른 각도에서. 첫 돌진이 끝나고 gap초 뒤 다음 예고 (돌진은 화면에 하나).
 ## 고르기: 두 적의 종류로 맞는 것 가운데 지난번 다음 것부터 차례로 (난수 없음) — 맞는 것이 둘 이상이면 같은 협공이 잇달지 않는다.
 
-## 자리로 뛰는 중 [갈 곳, 빠르기, 영웅에게서 떨어질 거리] — EnemyTraits.adjust가 걸음을 이것으로 바꾼다.
+## 자리로 뛰는 중 [갈 곳, 빠르기, 영웅에게서 떨어질 거리, 영웅의 걸음을 더하나] — EnemyTraits.adjust가 걸음을 이것으로 바꾼다.
 const GOAL := &"foe_pair_goal"
 
 
@@ -43,7 +43,7 @@ static func fits(m: FoePairMoveData, a: Enemy, b: Enemy) -> bool:
 ## 지금 자리에서 할 수 있나: 영웅이 이미 쏘는 적 곁이면 방패를 세울 틈이 없다.
 static func _room(p: FoePairs, m: FoePairMoveData, b: Enemy) -> bool:
 	var hero := MetaRef.valid(p.sp.target) as Node2D
-	return m.kind != FoePairMoveData.Kind.SHIELD or hero == null or b.global_position.distance_to(hero.global_position) >= m.min_range
+	return m.kind != FoePairMoveData.Kind.SHIELD or hero == null or b.global_position.distance_to(hero.global_position) >= m.room_px
 
 
 ## 멀리서 쏘는 적 (칼도 쓰고 쏘기도 하는 적은 아님).
@@ -66,28 +66,27 @@ static func begin(p: FoePairs, hero: Node2D) -> void:
 	var off := p.herder.global_position - hero.global_position
 	if p.move.kind == FoePairMoveData.Kind.PINCER:
 		off.x *= p.move.axis_x
+	elif p.move.kind == FoePairMoveData.Kind.SHIELD:  # 쏘는 적이 있던 쪽으로 물러난다. 세로 화면: 옆으로는 자리가 좁아 45도 넘게 눕지 않는다
+		off = p.waiter.global_position - hero.global_position
+		off.y = maxf(absf(off.y), absf(off.x)) * (1.0 if off.y > 0.0 else -1.0)
 	p.axis = off.normalized() if off.length_squared() > 1.0 else Vector2.UP
 	p.herder.set_meta(BossPilsalAnswer.STAND, true)
-	if p.move.kind == FoePairMoveData.Kind.SHIELD:
-		p.waiter.set_meta(BossPilsalAnswer.STAND, true)
-	else:
-		_to(p, p.waiter, back_spot(p, hero))
+	_to(p, p.waiter, back_spot(p, hero))
 
 
-static func tick(p: FoePairs, hero: Node2D) -> void:
+static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 	var m := p.move
 	match p.step:
 		FoePairs.Step.CALL:
 			_hold(p)
-			if m.kind != FoePairMoveData.Kind.SHIELD:
-				_to(p, p.waiter, back_spot(p, hero))
+			_to(p, p.waiter, back_spot(p, hero))
 			if p.left <= 0.0:
 				p.step = FoePairs.Step.PLACE
 				p.left = m.place_max
 		FoePairs.Step.PLACE:
 			_hold(p)
 			_place(p, hero)
-			if m.kind == FoePairMoveData.Kind.SHIELD and p.waiter.global_position.distance_to(hero.global_position) < m.min_range * 0.8:
+			if m.kind == FoePairMoveData.Kind.SHIELD and p.waiter.global_position.distance_to(hero.global_position) < m.room_px * 0.8:
 				p.delay()  # 방패가 서기 전에 영웅이 붙었다: 서서 맞지 않고 그만둔다
 			elif placed(p, hero) and quiet(p):
 				_first(p, hero)
@@ -119,8 +118,11 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 				p.finish()
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
-			elif m.kind == FoePairMoveData.Kind.SHIELD and guard_lost(p, hero):
-				p.break_by_hero()
+			elif m.kind == FoePairMoveData.Kind.SHIELD:
+				if guard_lost(p, hero):
+					p.break_by_hero()
+				else:
+					_turn_guard(p, hero, delta)
 
 
 static func _hold(p: FoePairs) -> void:
@@ -134,6 +136,7 @@ static func _place(p: FoePairs, hero: Node2D) -> void:
 			_to(p, p.herder, _in_view(p, hero.global_position + p.axis * p.move.front_dist))
 			_to(p, p.waiter, back_spot(p, hero))
 		FoePairMoveData.Kind.SHIELD:
+			_to(p, p.waiter, back_spot(p, hero))
 			_to(p, p.herder, guard_spot(p, hero))
 		FoePairMoveData.Kind.RUSH:
 			_to(p, p.waiter, back_spot(p, hero))
@@ -181,6 +184,8 @@ static func back_spot(p: FoePairs, hero: Node2D) -> Vector2:
 	var m := p.move
 	if m.kind == FoePairMoveData.Kind.PINCER:
 		return _in_view(p, hero.global_position - p.axis * m.back_dist)
+	if m.kind == FoePairMoveData.Kind.SHIELD:
+		return _in_view(p, hero.global_position + p.axis * m.back_dist)
 	var now := p.axis.angle_to(p.waiter.global_position - hero.global_position)
 	var side := 1.0 if now >= 0.0 else -1.0
 	var turn := maxf(absf(now), deg_to_rad(m.angle_min + 15.0))
@@ -191,6 +196,14 @@ static func back_spot(p: FoePairs, hero: Node2D) -> Vector2:
 static func guard_spot(p: FoePairs, hero: Node2D) -> Vector2:
 	var to := hero.global_position - p.waiter.global_position
 	return p.waiter.global_position + to.limit_length(p.move.guard_dist)
+
+
+## 겨누는 동안: 방패가 쏘는 적을 축으로 영웅 쪽을 따라 돈다 (guard_turn도/초까지).
+static func _turn_guard(p: FoePairs, hero: Node2D, delta: float) -> void:
+	var top := deg_to_rad(p.move.guard_turn) * delta
+	p.axis = p.axis.rotated(clampf(p.axis.angle_to(hero.global_position - p.waiter.global_position), -top, top))
+	p.spot = p.waiter.global_position + p.axis
+	_to(p, p.herder, p.spot, false)
 
 
 static func guard_lost(p: FoePairs, hero: Node2D) -> bool:
@@ -212,6 +225,7 @@ static func _first(p: FoePairs, hero: Node2D) -> void:
 	p.waiter.set_meta(BossPilsalAnswer.STAND, true)
 	if p.move.kind == FoePairMoveData.Kind.SHIELD:
 		p.spot = p.herder.global_position
+		p.axis = p.spot - p.waiter.global_position  # 여기서부터는 쏘는 적 → 방패
 		p.herder.set_meta(BossPilsalAnswer.STAND, true)
 		_second(p, hero, Vector2.INF)
 		return
@@ -263,9 +277,9 @@ static func _in_view(p: FoePairs, at: Vector2) -> Vector2:
 	return at.clamp(c - half, c + half)
 
 
-static func _to(p: FoePairs, e: Enemy, at: Vector2) -> void:
+static func _to(p: FoePairs, e: Enemy, at: Vector2, with_hero: bool = true) -> void:
 	e.remove_meta(BossPilsalAnswer.STAND)
-	e.set_meta(GOAL, [at, p.move.run_speed, p.move.keep_px])
+	e.set_meta(GOAL, [at, p.move.run_speed, p.move.keep_px, with_hero])
 
 
 static func clear(e: Enemy) -> void:
@@ -279,7 +293,7 @@ static func walk(e: Enemy) -> Vector2:
 	var hero := MetaRef.valid(e.target) as Node2D
 	var from := hero.global_position if hero else e.global_position + Vector2(9999, 0)
 	var p := hero as Player
-	return chase(path(e.global_position - from, (g[0] as Vector2) - from, float(g[2])), p.velocity if p else Vector2.ZERO, float(g[1])) * e.speed_scale()
+	return chase(path(e.global_position - from, (g[0] as Vector2) - from, float(g[2])), p.velocity if p and g[3] else Vector2.ZERO, float(g[1])) * e.speed_scale()
 
 
 ## 순수: 영웅이 v로 뛰는 동안 영웅에서 볼 때 way 쪽으로 가는 걸음 (빠르기 top 안에서) — 뛰는 영웅의 앞뒤에도 선다.

@@ -30,6 +30,6 @@ recovery = 0.9
 [resource]
 script = ExtResource("1_move")
 kind = 0
-call_text = "앞뒤로 막아라!"
+call_text = "앞뒤에서 온다"
 first = SubResource("Front")
 second = SubResource("Back")

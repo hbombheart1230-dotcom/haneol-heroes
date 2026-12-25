@@ -175,6 +175,25 @@ func test_guard_stands_before_the_long_aim() -> void:
 	assert_bool(both_tell).override_failure_message("막는 동안 막는 적은 치지 않는다").is_false()
 
 
+## 방패와 활 사이가 한 몸 넘게 떨어지고, 치면서 걷는 영웅은 방패가 따라 돌아 막는다. 뛰면 앞질러 돌아간다.
+func test_guard_turns_with_the_hero_but_a_run_gets_around() -> void:
+	for speed: float in [120.0, 393.0]:
+		var g := _shield(Vector2(0, -300))
+		var guard: Enemy = g[0]
+		var bow: Enemy = g[1]
+		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(130.0)
+		var from := guard.global_position
+		_run(3.0, func() -> bool:
+			var off := player.global_position - bow.global_position
+			player.global_position += off.orthogonal().normalized() * speed * DT
+			return pairs.step == FoePairs.Step.REST)
+		assert_int(pairs.done).override_failure_message("빠르기 %d" % int(speed)).is_equal(1 if speed < 200.0 else 0)
+		assert_int(pairs.broken).is_equal(0 if speed < 200.0 else 1)
+		if speed < 200.0:
+			assert_float(guard.global_position.distance_to(from)).override_failure_message("방패가 따라 돈다").is_greater(60.0)
+		before_test()
+
+
 ## 쏘는 적이 다시 제 공격으로 돌아온 뒤, 첫 발 없이 이어 쏘기만 나오지 않는다.
 func test_no_stray_follow_up_after_the_aimed_shot() -> void:
 	var g := _shield()

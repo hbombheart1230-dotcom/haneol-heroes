@@ -107,7 +107,7 @@ func tick(delta: float) -> void:
 			_choose()
 			_call(hero)
 	elif move:
-		FoePairMoves.tick(self, hero)
+		FoePairMoves.tick(self, hero, delta)
 	else:
 		FoePairHerd.tick(self, hero)
 

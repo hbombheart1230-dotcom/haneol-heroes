@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FoePairMoveData" format=3]
 
-; 방패와 활 (12-25): 막는 적이 쏘는 적 앞에 서고, 쏘는 적이 길게 겨눈다 (끝 0.65초는 굳은 줄 — 걸어서 나간다).
+; 방패와 활 (12-25): 쏘는 적이 물러나고 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막는다. 쏘는 적은 길게 겨눈다 (끝 0.65초는 굳은 줄 — 걸어서 나간다).
 ; 끊는 법: 방패를 돌아가거나 (48도), 밀치거나 (30px), 휘청이게 하면 겨눔이 끊기고 쏘는 적이 머뭇거린다.
 [ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="2_track"]
@@ -13,7 +13,8 @@ turn_deg = 120.0
 [resource]
 script = ExtResource("1_move")
 kind = 1
-call_text = "방패 뒤에서 쏴라!"
+call_text = "방패를 돌아가라"
+back_dist = 340.0
 aim_time = 1.9
 shot_mult = 1.5
 track = SubResource("Track")
