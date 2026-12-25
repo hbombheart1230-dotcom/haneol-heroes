@@ -32,6 +32,14 @@ func test_full_row_replaces_the_star_burst() -> void:
 	assert_bool(s.skips_cast_burst()).is_false()
 
 
+func test_full_row_drops_the_straight_hit_streaks() -> void:
+	var s := _tap()
+	s.vfx_level = 0
+	assert_int(s.effective_hit_style()).is_equal(s.hit_style)  # 0장 그대로
+	s.vfx_level = SkillRows.pack(s.end_burst.min_flair, 3, 3)
+	assert_int(s.effective_hit_style()).is_equal(6)  # 줄기 없음
+
+
 func test_six_strokes_start_inside_and_never_leave_105_percent() -> void:
 	var fx := _fx(110.0)
 	assert_int(fx._plan.size()).is_equal(6)

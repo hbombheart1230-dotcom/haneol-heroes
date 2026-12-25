@@ -174,6 +174,11 @@ func cast(_ctx: SkillContext, _charge: float) -> SkillRun:
 	return SkillRun.instant(0)
 
 
+## 맞은 적 충격 줄기 모양 (hit_style). 기술이 단계에 따라 바꿀 수 있게 (세종 정음진 완성은 곧은 줄기 없음).
+func effective_hit_style() -> int:
+	return hit_style
+
+
 ## 켜면 시전 입자 터짐(vfx_cast)을 안 낸다 (그 자리에 기술이 다른 터짐을 따로 그릴 때, 세종 정음진 완성).
 func skips_cast_burst() -> bool:
 	return false

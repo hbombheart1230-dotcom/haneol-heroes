@@ -156,6 +156,11 @@ func end_burst_on() -> bool:
 	return end_burst != null and letters != null and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= end_burst.min_flair
 
 
+## 완성: 맞는 자리의 곧은 노란 줄기(HitImpact 3줄)를 빼고 끝 터짐의 붓 획이 맡는다 (판정·피해는 그대로).
+func effective_hit_style() -> int:
+	return 6 if end_burst_on() else hit_style
+
+
 func skips_cast_burst() -> bool:
 	return end_burst_on()
 
