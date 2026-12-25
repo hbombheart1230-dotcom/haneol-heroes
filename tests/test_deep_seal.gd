@@ -69,6 +69,81 @@ func test_target_dying_first_moves_the_seal() -> void:
 		run.fx.free()
 
 
+## 찍힌 뒤 뛰어 나간 적은 안 맞고 안 박힌다. 340 밖의 적은 고르지 않는다 (메인 12-26).
+func test_leaving_the_spot_is_a_miss() -> void:
+	var c := _open([[Vector2(-90, 0), UnframedBoss.of(BOSS)]])
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+	var t := 0.0
+	while not run.finished and t < 3.0:
+		t += DT
+		if run.fx.landed:
+			enemies[0].global_position = Vector2(-260, 0)
+		run.tick(DT)
+	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
+	assert_bool(enemies[0].has_meta(DeepSealFx.META)).is_false()
+	run.fx.free()
+	assert_array(StrongestFoe.fair([_foe(Vector2(341, 0), SOLDIER)] as Array[Enemy], Vector2.ZERO)).is_empty()
+
+
+## 중장: 짧게 묶이고, 떨쳐내면 곧장 풀리고, 이어서 다시 안 묶인다. 대장은 안 묶이고 몸도 다 꺼지자마자 올라선다.
+func test_mid_commander_is_held_briefly_and_not_again() -> void:
+	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
+	var e := enemies[0]
+	assert_int(StrongestFoe.rank(e)).is_equal(2)
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
+	while not run.finished:
+		run.tick(DT)
+	assert_float(e._stun_left).is_between(0.05, c.seal_hold_mid + 0.01)
+	assert_float(run.fx.bound()).is_greater_equal(0.0)
+	run.fx._t += BossShake.DATA.shake_delay + 0.01
+	BossShake.tick(e)
+	assert_bool(e.is_stunned()).is_false()
+	run.fx._process(DeepSealFx.UP + 0.01)
+	assert_float(DeepSealFx.depth(e)).is_equal(0.0)
+	var again := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
+	while not again.finished:
+		again.tick(DT)
+	assert_bool(e.is_stunned()).is_false()
+	assert_float(again.fx.bound()).is_less(0.0)
+	run.fx.free()
+	again.fx.free()
+
+
+## 어떻게 끝나든 (다 걷힘 · 박힌 채 죽음 · 그림이 먼저 사라짐 · 재질 갈아 끼움) 몸은 잘린 채 남지 않는다 (검토 12-26).
+func test_body_is_never_left_cut() -> void:
+	for how: String in ["다 걷힘", "죽음", "사라짐", "재질"]:
+		var c := _open([[Vector2(60, 0), BOSS]])
+		var e := enemies[0]
+		var old := ShaderMaterial.new()
+		old.shader = preload("res://shaders/enemy_live.gdshader")
+		e.sprite.material = old
+		var fx := DeepSealFx.spawn(ctx, e, Vector2.ZERO, c.seal_size)
+		fx.sink(0.1, 0.6)
+		for i in 14:
+			fx._process(DT)
+		assert_float(fx.held()).is_greater(0.5)
+		assert_float(old.get_shader_parameter(&"soil_cut")).override_failure_message(how).is_greater(0.5)
+		var now := old
+		match how:
+			"다 걷힘":
+				for i in 120:
+					if not fx.is_queued_for_deletion():
+						fx._process(DT)
+			"죽음":
+				e.health.current = 0
+				fx._process(DT)
+			"재질":
+				now = old.duplicate()
+				e.sprite.material = now
+				fx._process(DT)
+				assert_float(old.get_shader_parameter(&"soil_cut")).is_equal(0.0)
+		fx.free()
+		for m: ShaderMaterial in [old, now]:
+			assert_float(m.get_shader_parameter(&"water_uv")).override_failure_message(how).is_greater(1.0)
+			assert_float(m.get_shader_parameter(&"soil_cut")).override_failure_message(how).is_equal(0.0)
+		assert_bool(e.has_meta(DeepSealFx.META)).is_false()
+
+
 ## 같은 적에게 두 번 찍히면 새 옥새가 몸을 맡고, 앞의 것이 사라져도 그대로다.
 func test_second_seal_takes_over() -> void:
 	var c := _open([[Vector2(60, 0), BOSS]])

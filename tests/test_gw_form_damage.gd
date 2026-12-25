@@ -31,23 +31,29 @@ func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) 
 		await get_tree().physics_frame
 		if run and not run.finished:
 			run.tick(DT)
+		for e: Enemy in enemies:
+			BossShake.tick(e)  # 떨쳐내기도 켠 채로
 	VfxRng.reset()
 	return _dealt
 
 
 func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 	SkillGrowthData.mode = 0
-	var one := [[Vector2(90, 0), UnframedBoss.of(BOSS)]]
+	var one := [[Vector2(90, 0), BOSS]]  # 진짜 대장 (보스 틀 · 떨쳐내기)
 	var few := one + [[Vector2(-70, 40), SOLDIER], [Vector2(40, 90), SOLDIER]]
 	var many := []
 	for i in 10:
 		many.append([Vector2.from_angle(TAU * i / 10.0) * (80.0 + 25.0 * (i % 3)), SOLDIER])
-	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"]]:
+	for row: Array in [[&"tap", QUAKE, &"quake_rock"], [&"counter", CONQ, &"conq_seal"], [&"counter", CONQ, &"conq_spread"]]:
 		var got := {}
 		for name: String in {"하나": one, "하나와 졸병 둘": few, "떼 열": many}:
 			var foes: Array = {"하나": one, "하나와 졸병 둘": few, "떼 열": many}[name]
 			got[name] = [await _total(row[0], row[1], &"", foes), await _total(row[0], row[1], row[2], foes)]
 			print("[form-dmg] %s %s 완성 %d 몰아치기 %d (%.2f배)" % [row[2], name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
 		assert_int(got["하나"][0]).is_greater(0)
+		if row[2] == &"conq_spread":  # 떼에 쓰는 쪽
+			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.2, 1.3)
+			assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(0.7, 0.85)
+			continue
 		assert_int(got["하나"][1]).is_greater(got["하나"][0])
 		assert_int(got["떼 열"][0]).is_greater(got["떼 열"][1])

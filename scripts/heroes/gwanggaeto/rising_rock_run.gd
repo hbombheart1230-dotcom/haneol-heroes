@@ -3,12 +3,14 @@ extends GroundHeaveRun
 ## 뇌진격 몰아치기 '치솟는 바위' (32): 갈라진 금이 바깥에서 가장 센 적에게 모여들고, 그 밑에서 큰 바위 하나가 한 번 솟는다.
 ## 피해는 그 적에게 한 번. 완성(AftershockRun)의 바깥으로 이어 솟는 땅 대신이다 (둘이 함께 나오지 않는다). 그림은 RisingRockFx.
 
-const FAR := 1e6  ## 솟는 순간에는 거리를 보지 않는다 (맞을 적은 이미 골랐다). 고른 적이 그 전에 쓰러지면 다시 고른다
+const FAR := 1e6  ## 앞이 닿았나는 안 본다 (HIT로 거른다)
+const HIT := 60.0  ## 바위가 솟는 자리에서 이 둘레(px, 몸 끝까지)만 맞는다: 모이는 사이 뛰어 나간 적은 빗나간다
 
 var skill: QuakeSkill
 var dir: Vector2
 var quake: QuakeEarthFx
 var foe: Enemy
+var spot := Vector2.ZERO  # 솟을 자리 (고른 순간의 발밑)
 var fx: RisingRockFx
 
 
@@ -22,19 +24,29 @@ func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: V
 		quake.stay(left)
 
 
-## 모여드는 동안은 아무도 안 맞고, 다 모인 순간 고른 적만 맞는다.
+## 모여드는 동안은 아무도 안 맞고, 다 모인 순간 솟는 자리의 적 하나만 맞는다 (고른 적이 거기 있으면 그 적).
 func _targets() -> Array[Enemy]:
 	var out: Array[Enemy] = []
-	if is_instance_valid(fx) and not _standing():
-		foe = _pick()
-		if foe:
-			fx.aim(foe)
-		else:
-			fx.calm()  # 다 쓰러졌다: 빈자리에 솟지 않는다
-			fx = null
-	if -left >= time and _standing():
-		out.append(foe)
+	if foe != null and not _standing():
+		_aim(_pick())
+		if is_instance_valid(fx):
+			if foe:
+				fx.aim(foe)
+			else:
+				fx.calm()  # 다 쓰러졌다: 빈자리에 솟지 않는다
+				fx = null
+	if -left >= time and foe != null:
+		var here := StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
+		var hit := foe if here.has(foe) else StrongestFoe.of(here)
+		if hit:
+			out.append(hit)
 	return out
+
+
+func _aim(p_foe: Enemy) -> void:
+	foe = p_foe
+	if foe:
+		spot = foe.global_position
 
 
 func _standing() -> bool:
@@ -42,7 +54,7 @@ func _standing() -> bool:
 
 
 func _pick() -> Enemy:
-	return StrongestFoe.of(BeatHits.alive(skill.targets_at(ctx, center, dir)))
+	return StrongestFoe.of(StrongestFoe.fair(BeatHits.alive(skill.targets_at(ctx, center, dir)), center))
 
 
 func _reach() -> float:
@@ -50,7 +62,7 @@ func _reach() -> float:
 
 
 func _begin() -> void:
-	foe = _pick()
+	_aim(_pick())
 	if foe == null:
 		return  # 첫 내리찍기에 다 쓰러졌다: 모일 곳이 없으니 솟지 않는다
 	fx = RisingRockFx.spawn(ctx, skill.earth, foe, center, skill.reach() + skill.ring_edge_px, quake.tips() if is_instance_valid(quake) else PackedVector2Array(), time)

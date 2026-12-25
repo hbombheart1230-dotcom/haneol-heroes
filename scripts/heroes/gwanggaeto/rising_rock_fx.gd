@@ -8,7 +8,7 @@ const SHADER := preload("res://shaders/gw_rising_rock.gdshader")
 const UP := 0.09     ## 바위가 다 솟는 시간 (초)
 const STAND := 0.42  ## 솟은 채 서 있는 시간
 const SINK := 0.3    ## 다시 가라앉는 시간
-const SHIFT := 1600.0  ## 금이 발밑을 따라가는 빠르기 (px/초)
+const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기 (px/초)
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
@@ -25,6 +25,7 @@ const LEAN := 0.86
 const SHARDS := [[0.42, 0.56, -1.0, 0.4], [-0.44, 0.42, 1.0, 0.55], [0.0, 1.0, 1.0, 0.0]]
 
 var foe: Enemy
+var spot := Vector2.ZERO  # 솟을 자리: 고른 순간의 발밑 (뛰어 나가면 빗나간다)
 var gather := 0.35  ## 금이 다 모여드는 시간
 var tall := 90.0
 var data: EarthCrackData
@@ -54,6 +55,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 ## 맞을 적 (고른 적이 먼저 쓰러지면 다시): 바위 크기도 그 적에게 맞추고, 금은 SHIFT 빠르기로 옮겨 간다.
 func aim(p_foe: Enemy) -> void:
 	foe = p_foe
+	spot = p_foe.global_position
 	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, 210.0) * TALL
 
 
@@ -117,10 +119,10 @@ static func risen(t: float) -> float:
 func _process(delta: float) -> void:
 	var was := _t
 	_t += delta
-	if _t < gather and is_instance_valid(foe):
-		global_position = global_position.move_toward(foe.global_position, SHIFT * delta)  # 솟을 때까지 발밑을 따라간다
-	if was < gather and _t >= gather and not _stopped and is_instance_valid(foe):
-		global_position = foe.global_position
+	if _t < gather and foe != null:
+		global_position = global_position.move_toward(spot, SHIFT * delta)
+	if was < gather and _t >= gather and not _stopped and foe != null:
+		global_position = spot
 	if was < gather and _t >= gather and not _stopped:
 		_burst()
 	if _mat:

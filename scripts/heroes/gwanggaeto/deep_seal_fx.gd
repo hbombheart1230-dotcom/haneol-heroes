@@ -19,6 +19,7 @@ const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
 const AHEAD := 0.32   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
 const BRIGHT := 0.18  ## 찍힌 뒤 금빛으로 밝은 시간. 그 뒤 DIM초에 걸쳐 어두워진다
 const DIM := 0.22
+const UP := 0.14      ## 풀려나 도로 올라서는 시간
 
 var foe: Enemy
 var size := 200.0
@@ -29,6 +30,8 @@ var _sink_time := 0.2
 var _mat: ShaderMaterial
 var _feet := Vector2.ZERO  # 적의 발 (옥새 가운데에서)
 var _given := 0.0
+var _hold := 0.0      # 묶인 시간 (0 = 안 묶임)
+var _up_at := INF     # 도로 올라서기 시작한 때
 var _cut: ShaderMaterial  # 마지막으로 가린 재질
 
 
@@ -85,7 +88,17 @@ func held() -> float:
 		return 0.0
 	var k := clampf((_t - _sink_at) / _sink_time, 0.0, 1.0)
 	var off := foe.global_position.distance_to(global_position + _feet)
-	return k * k * (1.0 - _gone()) * (1.0 - clampf((off - 16.0) / 30.0, 0.0, 1.0))
+	return k * k * (1.0 - _gone()) * (1.0 - clampf((_t - _up_at) / UP, 0.0, 1.0)) * (1.0 - clampf((off - 16.0) / 30.0, 0.0, 1.0))
+
+
+## 지금 몇 초째 묶여 있나 (안 묶였으면 음수). BossShake가 본다.
+func bound() -> float:
+	return _t - _sink_at if _hold > 0.0 and _sink_at >= 0.0 and _up_at == INF else -1.0
+
+
+## 떨쳐내기: 곧장 올라선다.
+func release() -> void:
+	_up_at = minf(_up_at, _t)
 
 
 func _gone() -> float:
@@ -112,11 +125,12 @@ func land() -> void:
 	queue_redraw()
 
 
-## 찍힌 자리가 time초에 걸쳐 꺼진다.
-func sink(time: float) -> void:
+## 찍힌 자리가 time초에 걸쳐 꺼진다. 몸은 hold초(묶인 동안)만 박혀 있고, 안 묶이면 다 꺼지자마자 올라선다.
+func sink(time: float, hold: float = 0.0) -> void:
 	land()
 	_sink_at = _t
 	_sink_time = maxf(time, 0.01)
+	_hold = hold
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
@@ -128,6 +142,9 @@ func _process(delta: float) -> void:
 			global_position = foe.global_position
 		return
 	_t += delta
+	if (_up_at == INF and _sink_at >= 0.0 and _t >= _sink_at + maxf(_sink_time, _hold)) \
+			or (bound() > _sink_time and is_instance_valid(foe) and not foe.is_stunned()):
+		release()
 	if is_instance_valid(foe) and MetaRef.live(foe, META) == self:  # 새 옥새가 찍히면 그쪽이 맡는다
 		if foe.health.is_dead():
 			_free_body()

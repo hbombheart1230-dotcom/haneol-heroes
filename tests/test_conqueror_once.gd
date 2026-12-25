@@ -85,7 +85,7 @@ func test_heave_spreads_outward_once() -> void:
 		assert_int(int(e.get_meta(&"raw"))).is_equal(roundi(c.damage * c.restamp_ratio))
 
 
-## 번지는 땅 (32): 맞는 넓이와 피해는 완성 그대로, 안에서 밖으로 차례로 맞고 졸병만 바깥으로 밀린다. 쾅에는 졸병이 땅에 남는다.
+## 번지는 땅 (32): 맞는 넓이는 완성 그대로, 졸병에게 더 세고 대장에게 약하다. 안에서 밖으로 차례로 맞고 졸병만 바깥으로 밀린다. 쾅에는 졸병이 땅에 남는다.
 func test_wave_pushes_soldiers_outward_inside_the_same_reach() -> void:
 	SkillGrowthData.mode = 0
 	var rb := _build(GW, {&"conq_power": 3, &"conq_wide": 3, &"conq_spread": 1})
@@ -105,7 +105,8 @@ func test_wave_pushes_soldiers_outward_inside_the_same_reach() -> void:
 			if int(e.get_meta(&"n")) > 0 and not at.has(e):
 				at[e] = i
 	assert_array([near, far, out, boss].map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0, 1])
-	assert_int(int(far.get_meta(&"raw"))).is_equal(roundi(c.damage * c.restamp_ratio))
+	assert_int(int(far.get_meta(&"raw"))).is_equal(roundi(c.damage * c.wave_crowd))
+	assert_int(int(boss.get_meta(&"raw"))).is_equal(roundi(c.damage * c.wave_boss))
 	assert_int(at[near]).is_less(at[far])
 	assert_bool(far.launch.active()).is_true()
 	assert_float(far.launch.dir().y).is_greater(0.9)  # 바깥으로

@@ -204,7 +204,9 @@ void fragment() {
 	if (soil_cut > 0.0) {
 		float lump = (vnoise(vec2(cell.x * 0.055, 3.7)) - 0.3) * 0.085 + (vnoise(vec2(cell.x * 0.21, 9.1)) - 0.5) * 0.022;
 		float up = water_uv - UV.y - lump * soil_cut;
-		COLOR.rgb = mix(COLOR.rgb, soil_dark.rgb, (1.0 - smoothstep(0.004, 0.085, up)) * soil_cut);  // 박힌 만큼씩
+		float deep = (1.0 - smoothstep(0.004, 0.085, up)) * soil_cut;  // 박힌 만큼씩
+		COLOR.rgb = mix(COLOR.rgb, vec3(0.62, 0.36, 0.2) * lum(COLOR.rgb), min(deep * 3.0, 1.0));  // 먼저 흙빛으로: 노란 옷을 그냥 어둡게 하면 풀빛이 된다
+		COLOR.rgb = mix(COLOR.rgb, soil_dark.rgb, deep);
 		COLOR.a = whole * smoothstep(0.0, 0.012, up);
 	} else {
 		COLOR.a = whole * step(UV.y + (vnoise(cell * 0.12) - 0.5) * 0.02, water_uv);

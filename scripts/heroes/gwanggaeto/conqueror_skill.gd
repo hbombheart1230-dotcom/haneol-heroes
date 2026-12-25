@@ -50,9 +50,12 @@ extends SkillDef
 @export var heave_sfx: StringName = &"rumble"
 @export_group("쓸어버리기 · 번지는 땅 (32)")
 ## 0보다 크면 완성처럼 그 자리에서 솟지 않고, 깔린 판이 안에서 밖으로 한 줄씩 들썩이며 밀려 나간다. 물결이 지나는 졸병은 이만큼(px) 바깥으로 밀려 넘어진다.
-## 맞는 넓이와 피해는 완성 그대로, 돌은 안 튄다. 졸병은 쾅에 띄우지 않고 땅에 둔다 (물결이 데려간다).
+## 맞는 넓이는 완성 그대로, 돌은 안 튄다. 졸병은 쾅에 띄우지 않고 땅에 둔다 (물결이 데려간다).
 @export var wave_push: float = 0.0
 @export var wave_time: float = 0.7
+## 물결 한 번의 피해 (damage의 배): 졸병 · 대장과 중장. 정예는 완성(restamp_ratio) 그대로. 기술 전체로 떼에서 완성의 1.25배, 대장에게 0.78배쯤.
+@export var wave_crowd: float = 1.125
+@export var wave_boss: float = 0.33
 @export_group("몰아치기 · 깊은 옥새 (32)")
 ## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
@@ -60,6 +63,9 @@ extends SkillDef
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).
 @export var seal_hold: float = 0.8
+## 중장은 모두 합쳐 이만큼만, 그 전에 떨쳐낼 수 있고 (BossShake), 한 번 묶이면 seal_rest초 동안 다시 안 묶인다. 대장은 안 묶인다.
+@export var seal_hold_mid: float = 0.4
+@export var seal_rest: float = 3.0
 @export var seal_shake: float = 0.35
 
 const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
@@ -72,7 +78,7 @@ func wide_k() -> float:
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	if restamp_delay > 0.0 and seal_ratio > 0.0:
-		var foe := StrongestFoe.of(BeatHits.alive(ctx.enemies_in_radius(center, radius)))
+		var foe := StrongestFoe.of(StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, radius)), center))
 		var pin := {}  # 박힐 적: 먼저 쓰러지면 DeepSealRun이 다시 골라 바꾼다
 		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, pin), pin)
 	var n := strike(ctx, center, damage, {}, wave_push > 0.0 and restamp_delay > 0.0)
@@ -199,6 +205,12 @@ class HeaveRun extends GroundHeaveRun:
 
 	func _reach() -> float:
 		return skill.radius
+
+	func _amount(en: Enemy) -> int:
+		var rank := StrongestFoe.rank(en)
+		if skill.wave_push <= 0.0 or rank == 1:
+			return amount
+		return roundi(skill.damage * (skill.wave_crowd if rank == 0 else skill.wave_boss))
 
 	func _struck(en: Enemy) -> void:
 		if skill.wave_push > 0.0 and is_instance_valid(en) and en.health.is_alive() and StrongestFoe.rank(en) == 0:

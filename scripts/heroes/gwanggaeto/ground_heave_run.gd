@@ -50,6 +50,11 @@ func _struck(_en: Enemy) -> void:
 	pass
 
 
+## 이 적이 받을 피해.
+func _amount(_en: Enemy) -> int:
+	return amount
+
+
 func _end() -> void:
 	pass
 
@@ -86,7 +91,7 @@ func tick(delta: float) -> bool:
 			continue
 		_done[en.get_instance_id()] = true
 		FxLayer.stack_key = en.get_instance_id()  # 첫 내리찍기 숫자에 쌓는다
-		if ctx.hit(en, amount, false):
+		if ctx.hit(en, _amount(en), false):
 			hits += 1
 			if BossBreak.immune(en) and not en.health.is_dead():  # 우두머리는 기절 대신 무력화가 깎인다: 또 치던 몫은 그대로 (몸은 안 묶인다. 이 타에 죽었으면 없음, 검토 12-25)
 				en.stun(stun * (boss_mult if en.data and en.data.is_boss else 1.0))

@@ -90,6 +90,25 @@ func test_target_dying_first_moves_the_rock() -> void:
 			assert_object(run.fx.foe).is_same(mid)
 
 
+## 모이는 사이 뛰어 나간 대장은 빗나가고, 바위는 그 자리에 솟는다.
+func test_leaving_the_spot_is_a_miss() -> void:
+	enemies.clear()
+	var q := _build(GW, CARDS).hero.kit.tap as QuakeSkill
+	var boss := _foe(Vector2(90, 0), BOSS)
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = q
+	var run := RisingRockRun.new(q, ctx, Vector2.ZERO)
+	var t := 0.0
+	while not run.finished and t < 3.0:
+		t += DT
+		if run.foe:
+			boss.global_position = Vector2(-150, 60)
+		run.tick(DT)
+	assert_int(int(boss.get_meta(&"n"))).is_equal(0)
+	assert_vector(run.spot).is_equal(Vector2(90, 0))
+
+
 func test_cast_uses_the_rock_instead_of_the_heave() -> void:
 	var rb := _build(GW, CARDS)
 	_foe(Vector2(80, 0), BOSS)
