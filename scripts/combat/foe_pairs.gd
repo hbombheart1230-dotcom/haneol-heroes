@@ -95,7 +95,7 @@ func tick(delta: float) -> void:
 		return
 	left -= delta
 	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
-		FoePairHerd.hush(self)
+		FoePairHush.tick(self)
 	if step == Step.REST:
 		FoePairHerd.get_ready(self, hero)
 		if left <= 0.0 and not FoePairLadder.spent(self) and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \

@@ -44,6 +44,13 @@ extends Resource
 @export var give_up: float = 2.0
 ## 외침부터 짝의 공격까지 (약 2.3초) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 쉬는 동안은 평소대로.
 @export var hush: float = 0.2
+## 쉬는 범위 (FoePairHush): 이 난이도부터는 짝이 치기 open_lead초 앞 ~ open_tail초 뒤에만 쉰다 · 이 난이도부터는 그때도 길 밖의 한 무리는 친다 (3 = 아무 데도 안 씀)
+## · 협공의 길로 치는 폭 (짝과 영웅을 잇는 줄에서 px).
+@export var open_from: int = 3
+@export var flank_from: int = 3
+@export var open_lead: float = 0.5
+@export var open_tail: float = 0.3
+@export var way_px: float = 60.0
 ## 다른 적장의 예고가 이 초를 넘게 잇달아 외치지 못하면, 다른 적의 새 공격을 막아 외칠 차례를 만든다.
 @export var quiet_wait: float = 1.8
 ## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).

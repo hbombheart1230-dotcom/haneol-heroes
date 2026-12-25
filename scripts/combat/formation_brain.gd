@@ -152,7 +152,8 @@ func tick(delta: float) -> void:
 			_aim_wait += delta
 			FormationAim.all(self, player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
-		FormationAim.late(self, volley.due(delta), player as Player)
+		if not FoePairHush.lines_held():
+			FormationAim.late(self, volley.due(delta), player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
@@ -245,6 +246,8 @@ func break_aim() -> void:
 func volley_blocked() -> bool:
 	if spawner == null:
 		return false
+	if FoePairHush.lines_held():  # 협공의 예고와 겹치지 않게 (기다림도 세지 않는다)
+		return true
 	var now := EnemyAttack.now_sec()
 	for o: FormationBrain in spawner.formations:
 		if o != self and not o.is_over() and now - o.aimed_at < data.volley_gap:
@@ -266,4 +269,6 @@ func why_not(e: Enemy) -> String:
 		return "staggered"
 	if BossHush.holds(e):
 		return "hush"  # 우두머리 큰 한 방 동안 (BossHushData)
+	if FoePairHush.lines_held():
+		return "pair"  # 협공의 예고 동안
 	return ""
