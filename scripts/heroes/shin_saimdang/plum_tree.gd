@@ -147,7 +147,7 @@ func _paint_bark() -> void:
 		SaPlumBrush.branch(b, PackedVector2Array([knots[0].lerp(knots[1], 0.25), knots[0], knots[0].rotated(-0.16 * float(c["size"])) * 1.03, knots[0].rotated(-0.32 * float(c["size"])) * 1.06]), thick, a, _dry() * 0.7, minf(k * 3.0, 1.0))  # 고리를 따라 빠지는 밑동
 		var twigs: Array = c["twigs"]
 		for i in twigs.size():
-			SaPlumBrush.twig(b, twigs[i][0], twigs[i][1], 1.0 if i % 2 == 0 else -1.0, thick * 0.55, a, _dry() * 0.7, clampf((k - float(i + 1) / KNOTS) * 3.0, 0.0, 1.0))
+			SaPlumBrush.twig(b, twigs[i][0], twigs[i][1], 1.0 if i % 2 == 0 else -1.0, thick * lerpf(0.55, 0.2, float(i + 1) / KNOTS), a, _dry() * 0.7, clampf((k - float(i + 1) / KNOTS) * 3.0, 0.0, 1.0))
 	b.flush(_bark, SaBrushBatch.STREAK)
 
 

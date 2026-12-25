@@ -125,7 +125,7 @@ func _branch(b: SaBrushBatch, h: Dictionary, k: float, a: float) -> void:
 	SaPlumBrush.branch(b, knots, thick, a, _dry() * 0.7, k)
 	for i in range(1, KNOTS):
 		var out := clampf((k - float(i) / KNOTS) * 3.0, 0.0, 1.0)
-		SaPlumBrush.twig(b, knots[i], (knots[i] - knots[i - 1]).rotated(0.7 * signf(kinks[i - 1])) * 0.8, signf(kinks[i - 1]), thick * 0.5, a, _dry() * 0.7, out)
+		SaPlumBrush.twig(b, knots[i], (knots[i] - knots[i - 1]).rotated(0.7 * signf(kinks[i - 1])) * 0.8, signf(kinks[i - 1]), thick * lerpf(0.55, 0.2, float(i) / KNOTS), a, _dry() * 0.7, out)
 
 
 ## 꽃 하나: 뿌리에서 먼 꽃일수록 천천히 벌어진다. 크기·돌림·기울기는 저마다.
