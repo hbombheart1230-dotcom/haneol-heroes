@@ -11,7 +11,7 @@ const SCREENS := {"S20": 11.15, "폴드 밖": 11.08, "폴드 안": 8.49}
 ## 화면마다 뷰포트 크기 (TouchUnit이 모양을 본다).
 const VIEW := {"S20": Vector2(720, 1600), "폴드 밖": Vector2(720, 1680), "폴드 안": Vector2(1153, 1280)}
 const FPS := [30.0, 60.0, 120.0]
-const LEVELS := [1, 2, 3]
+const LEVELS := [1, 2, 3, 4]
 
 class ScreenCtrl extends TouchController:
 	var view := Vector2(720, 1280)

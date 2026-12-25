@@ -54,15 +54,15 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ■ 더 싸우고 싶다면
 - 난이도는 보통, 어려움, 지옥 셋입니다. 어려울수록 대장이 더 많은 기술을 씁니다.
-- 끝없는 싸움: 쓰러질 때까지 밀려오는 적과 싸웁니다.
-- 적장 사냥: 정예와 중장, 대장을 차례로 상대합니다.
+- 끝없는 싸움 (전체판): 쓰러질 때까지 밀려오는 적과 싸웁니다.
+- 적장 사냥 (전체판): 중장과 대장만 나옵니다. 갈수록 한꺼번에 여럿이 덤빕니다.
 
 ■ 무료로 할 수 있는 것
-- 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도), 끝없는 싸움, 적장 사냥의 앞 세 싸움.
+- 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도).
 - 순신으로 시작해, 앞 영웅의 첫 전장을 이기면 다음 영웅이 열립니다.
 
 ■ 전체판 (한 번 구매)
-- 나머지 전장, 원정, 어려움과 지옥 난이도, 적장 사냥 전부가 풀리고 네 영웅을 바로 고를 수 있습니다.
+- 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀리고 네 영웅을 바로 고를 수 있습니다.
 - 전장은 앞에서부터 차례로, 어려움과 지옥은 그 전장을 한 단계 아래 난이도로 이기면 열립니다.
 - 광고와 구독이 없습니다.
 
@@ -101,15 +101,15 @@ NO TWO RUNS ALIKE
 
 WHEN YOU WANT MORE
 - Normal, Hard and Hell. The higher you go, the more moves the warlords bring.
-- Endless Battle: no healing. Last as long as you can.
-- Warlord Hunt: Elites, Captains and Warlords, back to back.
+- Endless Battle (full version): no healing. Last as long as you can.
+- Warlord Hunt (full version): only Captains and Warlords, and more of them at once as you go.
 
 FREE TO PLAY
-- All three of Yi Sun-sin's Battlefields and the first Battlefield of the other three heroes on Normal, plus Endless Battle and the first three fights of Warlord Hunt.
+- All three of Yi Sun-sin's Battlefields and the first Battlefield of the other three heroes on Normal.
 - You start with Yi Sun-sin. Win a hero's first Battlefield to unlock the next hero.
 
 FULL VERSION, ONE PURCHASE
-- Adds the remaining Battlefields, Expeditions, Hard and Hell, and all of Warlord Hunt. All four heroes are yours to play right away.
+- Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. All four heroes are yours to play right away.
 - Battlefields open in order. Hard and Hell open on a Battlefield once you win it one difficulty below.
 - No ads. No subscription.
 
@@ -127,7 +127,7 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 | 영웅이 열리는 차례 | `data/progression/hero_unlock_order.tres` (순신 → 광개토 → 사임당 → 세종, 첫 전장을 보통으로) |
 | 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
 | 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
-| 끝없는 싸움 무료, 적장 사냥 앞 3칸 | `data/modes/endless.tres`, `data/modes/hunt.tres` |
+| 끝없는 싸움·적장 사냥은 전부 전체판 (사용자 12-25) | `data/modes/endless.tres`, `data/modes/hunt.tres` |
 | 정예를 쓰러뜨리면 큰 변형 | `scripts/game/run_offers.gd` (is_elite → major_pending) |
 | 조작 | `data/tutorial/controls.tres` |
 
@@ -137,8 +137,8 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 
 | | 이름 | 설명 |
 |---|---|---|
-| 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 적장 사냥 전부를 엽니다. |
-| English | Full Version | One purchase. Adds the remaining Battlefields, Expeditions, Hard and Hell, and all of Warlord Hunt. |
+| 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 끝없는 싸움과 적장 사냥을 엽니다. |
+| English | Full Version | One purchase. Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. |
 
 ## 그래픽
 

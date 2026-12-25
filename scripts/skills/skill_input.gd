@@ -11,6 +11,9 @@ enum Source { BUTTON, GESTURE }
 var hold_threshold: float = 0.2
 ## 충전 시작 후 최대 충전까지 시간(초).
 var full_charge_time: float = 1.0
+## 첫 마디를 당겨 채우기: 모으기 시작 뒤 first_stage_time초부터 충전량이 first_stage_ratio보다 작지 않다 (0이면 끔, ChargeScaling).
+var first_stage_time: float = 0.0
+var first_stage_ratio: float = 0.0
 
 var state: State = State.IDLE
 var source: Source = Source.BUTTON
@@ -84,7 +87,16 @@ func pending_ratio(time: float, from: float) -> float:
 func charge_ratio(time: float) -> float:
 	if state != State.CHARGING:
 		return 0.0
-	return clampf((time - _press_time - _threshold) / maxf(full_charge_time, 0.001), 0.0, 1.0)
+	var t := charged_time(time)
+	var k := clampf(t / maxf(full_charge_time, 0.001), 0.0, 1.0)
+	if first_stage_time > 0.0 and t >= first_stage_time - 0.000001:  # 시각 뺄셈의 끝자리 오차
+		k = maxf(k, first_stage_ratio)
+	return k
+
+
+## 모으기 시작 뒤 지난 시간(초, 충전 중이 아니면 0).
+func charged_time(time: float) -> float:
+	return time - _press_time - _threshold if state == State.CHARGING else 0.0
 
 
 ## 반환: {"kind": "tap" | "charge" | "none", "charge": float}

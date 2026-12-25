@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_atk")
+resource_name = "push_spin"
 kind = 2
 anim = &"attack2"
 live_anim = &"l1_attack2"

@@ -1,7 +1,7 @@
 class_name StageSelect
 extends Control
 ## 전장 고르기 (영웅 고르기 다음, 판이 끝나면 다시 여기로): 위에 영웅 초상·이름, 아래 줄 "영웅 고르기",
-## 가운데 그 영웅의 전장 패를 시간 순으로 (이김 · 출전 · 잠김 · 곧 열림), 아래 "원정" (자기 전장을 expedition_needs개 이기면 열림, 지금 1장).
+## 가운데 두 갈래 (StageSelectTabs: 전장 | 무한) — 전장이면 그 영웅의 전장 패를 시간 순으로 (이김 · 출전 · 잠김 · 곧 열림), 아래 "원정" (자기 전장을 expedition_needs개 이기면 열림, 지금 1장).
 ## 원정: 다른 영웅의 전장 목록을 지금 영웅으로 (초상이나 "다음 영웅의 전장" 단추를 누르면 다음 영웅, "내 전장"으로 돌아옴).
 ## 한 손 세로: 누를 것(전장 패·원정)은 화면 아래쪽 2/3에. 상태는 CampaignProgress, 저장은 GameSettings.
 ## 깬 패에는 다음 단계 인장 단추 (StageCardSeal, 누르면 그 단계로 바로), 새로 열린 다음 전장 패는 금빛으로 숨 쉰다 —
@@ -59,6 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	purchase_panel = PurchasePanel.new()
+	visibility_changed.connect(StageSelectSide.on_visibility.bind(self), CONNECT_DEFERRED)
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
 	purchase_panel.closed.connect(_refresh_seals)  # 샀으면 자물쇠 인장이 풀린다
@@ -73,18 +74,20 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	view_hero = h
 	progress = p
 	expedition = false
-	others = []
-	for o in all_heroes:
-		if o and o != h and o.playable and o.campaign:
-			others.append(o)
+	set_others(all_heroes)
 	_press_index = -1
 	_press_what = -99
 	notice = ""
 	_refresh_seals()
-	_seal_hint = StageCardSeal.first_hint(_seals) if HeroUnlock.waiting_line(others) == "" else null  # 새 영웅 줄이 먼저: 못 본 안내를 본 것으로 적지 않는다
+	_seal_hint = StageCardSeal.first_hint(_seals) if HeroUnlock.waiting_line(others) == "" and not StageSelectTabs.side_on(self) else null  # 새 영웅 줄이 먼저: 못 본 안내를 본 것으로 적지 않는다
 	show()
 	queue_redraw()
 	StageSelectSide.on_open(self)
+
+
+## 원정에서 돌아볼 영웅들. 목록이 떠 있는 사이 사거나 환불되면 StartFlow가 다시 넣는다 (12-25: 산 뒤에도 원정에 잠겼던 영웅이 빠져 있었다).
+func set_others(all_heroes: Array[HeroData]) -> void:
+	others = all_heroes.filter(func(o: HeroData) -> bool: return o != null and o != hero and o.playable and o.campaign != null)
 
 
 func is_open() -> bool:
@@ -148,10 +151,7 @@ func _refresh_seals() -> void:
 
 
 func card_rect(i: int) -> Rect2:
-	var vp := _vp()
-	var n := maxi(slot_count(), 1)
-	var top := vp.y - 190.0 - (0.0 if expedition else StageSelectSide.lift()) - n * CARD_H - (n - 1) * GAP  # 곁 모드 단추 줄만큼 위로 (원정 보기엔 그 줄이 없다)
-	return Rect2(24, top + i * (CARD_H + GAP), vp.x - 48, CARD_H)
+	return StageSelectTabs.card_rect(_vp(), i, maxi(slot_count(), 1), expedition)
 
 
 ## 아래 줄 왼쪽 "영웅 고르기" (처음 영웅 고르기 화면과 같은 이름) (원정 보기에서는 "내 전장"). 한 손 엄지 자리, 오른쪽 위 톱니와 겹치지 않게.
@@ -176,13 +176,16 @@ func next_rect() -> Rect2:
 
 
 func what_at(pos: Vector2) -> int:
-	for i in slot_count():  # 인장이 패보다 먼저 (패 안에 있다)
+	if StageSelectTabs.what_at(self, pos) != -99:
+		return StageSelectTabs.what_at(self, pos)
+	var cards := 0 if StageSelectTabs.side_on(self) else slot_count()  # 무한 갈래에는 전장 패가 없다
+	for i in cards:  # 인장이 패보다 먼저 (패 안에 있다)
 		if (seal_of(i) or shut_seal_of(i)) and StageCardSeal.rect(card_rect(i)).has_point(pos):
 			return -10 - i
-	for i in slot_count():  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
+	for i in cards:  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
 		if StageCardRecord.rect(card_rect(i)).has_point(pos) and StageCardRecord.has_board(view_hero.campaign.slots[i].id, shown_level(i)):
 			return -100 - i
-	for i in slot_count():
+	for i in cards:
 		if card_rect(i).has_point(pos):
 			return i
 	if change_rect().has_point(pos):
@@ -191,8 +194,8 @@ func what_at(pos: Vector2) -> int:
 		return -4
 	if StageSelectRush.what_at(pos, _vp(), not expedition) != -99:
 		return StageSelectRush.what_at(pos, _vp(), not expedition)  # 대장 바로 -5, 그 패의 길 -7 (시험판)
-	if StageSelectSide.shown(self) and StageSelectSide.hit(_vp(), pos):
-		return StageSelectSide.WHAT
+	if StageSelectSide.shown(self) and StageSelectSide.at(_vp(), pos) >= 0:
+		return StageSelectSide.WHAT - StageSelectSide.at(_vp(), pos)
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
 	if expedition and (head_rect().has_point(pos) or next_rect().has_point(pos)):
@@ -223,11 +226,14 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -8·-9 갈래, -60-i 무한 갈래 i째 패, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
 func press(w: int) -> bool:
 	if w <= -100:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
 		var id: StringName = view_hero.campaign.slots[-100 - w].id
 		scroll.open(id, shown_level(-100 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
+		return true
+	if w <= StageSelectSide.WHAT:
+		StageSelectSide.press(self, StageSelectSide.WHAT - w)
 		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
@@ -278,8 +284,8 @@ func press(w: int) -> bool:
 		-7:
 			StageSelectRush.press_path()
 			return true
-		StageSelectSide.WHAT:
-			StageSelectSide.press(self)
+		StageSelectTabs.WHAT_STAGES, StageSelectTabs.WHAT_SIDE:
+			StageSelectTabs.press(self, w)
 			return true
 		-3:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
@@ -306,6 +312,8 @@ func press(w: int) -> bool:
 func set_expedition(on: bool) -> void:
 	expedition = on and not others.is_empty()
 	view_hero = others[0] if expedition else hero
+	if expedition:
+		StageSelectTabs.choose(false)  # 돌아올 때는 "내 전장" = 전장 갈래
 	_refresh_seals()
 	Feedback.ui()
 
@@ -351,14 +359,8 @@ func _draw() -> void:
 	StageSelectHead.draw(self)
 	if PurchaseLockTest.on():  # 시험판 출시판처럼 표시
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 30), ReleaseLookMode.badge(), 18, Color(UiStyle.PAPER, 0.6), vp.x, Color(0, 0, 0, 0.6), 3)
-	var top := card_rect(0).position.y
-	var room := StageSelectRush.left_of(vp, top) if StageSelectRush.shown() and not expedition else vp.x  # 시험판 '대장 바로' 단추 옆까지만
-	var head := Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장"
-	var head_px := UiStyle.fit_px(UiStyle.TITLE_FONT, head, 60 if not expedition else 48, (minf(room, vp.x) - vp.x * 0.5) * 2.0 - 24.0, 30)  # 영어 제목이 옆 단추에 닿지 않게
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, head_px, UiStyle.GOLD, vp.x)
-	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 44), minf(vp.x * 0.3, room - vp.x * 0.5))
-	StageSelectHead.draw_hint(self, Vector2(0, top - HINT_UP), room, vp.x)
-	for i in slot_count():
+	StageSelectTabs.draw(self, vp)
+	for i in (0 if StageSelectTabs.side_on(self) else slot_count()):
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
 			seal_of(i) if seal_of(i) else shut_seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i),

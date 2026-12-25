@@ -4,11 +4,15 @@ extends Resource
 ## 화면·기록·결과·잠금은 두 모드가 같이 쓰고(SideMode·SideRecords), 판 안 흐름만 모드마다 따로 만든다.
 
 @export var id: StringName
-## 단추 이름 · 그 아래 작은 한 줄 (기록이 없을 때의 짧은 설명). 화면 글, 외래어 없이.
+## 패 이름 · 그 아래 짧은 설명 한 줄. 화면 글, 외래어 없이.
 @export var title: String = ""
 @export var blurb: String = ""
 ## 준비되지 않았으면 false: 들어가는 화면에 단추가 안 보이고 시작도 안 된다.
 @export var ready: bool = true
+## 무한 갈래의 큰 패에 까는 그림 (이미 있는 게임 그림). 경로로 두고 그 갈래를 볼 때만 읽는다 — 이 자료는 판 안에서도 들고 있어서.
+@export_file("*.png") var art_path: String = ""
+## 그림을 잘라 쓸 때 가운데로 둘 곳 (0~1).
+@export var art_focus: Vector2 = Vector2(0.5, 0.5)
 @export_group("판")
 ## 여는 전장. 영웅마다 다르면 stage_by_hero (영웅 id → 전장 id)에 적는다 (없는 영웅은 stage_id).
 @export var stage_id: StringName
@@ -30,7 +34,7 @@ extends Resource
 @export var by_difficulty: bool = false
 ## 결과 화면·기록 줄 글: {값 이름} 자리에 값이 들어간다. 초인 값은 clock_keys에 적으면 "3:52" 꼴.
 @export var line: String = ""
-## 단추 아래 작은 한 줄에 쓰는 짧은 기록 글 (같은 {값 이름}).
+## 패의 으뜸 기록 한 줄에 쓰는 짧은 기록 글 (같은 {값 이름}).
 @export var best: String = ""
 @export var clock_keys: PackedStringArray = PackedStringArray()
 ## 결과 화면 제목.
