@@ -68,11 +68,11 @@ static func left(s: GruntSquads.Squad) -> int:
 	return s.ids.filter(func(id: int) -> bool: return not s.struck.has(id)).size()
 
 
-## 영웅이 기다리는 무리로 파고들면 그 무리가 맞선다: 자리가 있으면 더 들어오고, 없으면 멀어진 앞 무리와 바꾼다. 둘 다 아니면 줄에서 물러나며 기다린다.
+## 영웅이 기다리는 무리로 파고들면 그 무리가 맞선다 (막 물러나는 무리는 아직 가까우니 settle초 뒤부터): 자리가 있으면 더 들어오고, 없으면 멀어진 앞 무리와 바꾼다. 둘 다 아니면 줄에서 물러나며 기다린다.
 static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 	var p: GruntSquads.Squad = null
 	for s in GruntSquads._squads:
-		if not s.inside and GruntSquads._near(s) < sd.pressed and (p == null or GruntSquads._near(s) < GruntSquads._near(p)):
+		if not s.inside and now - s.since > sd.settle and GruntSquads._near(s) < sd.pressed and (p == null or GruntSquads._near(s) < GruntSquads._near(p)):
 			p = s
 	if p == null:
 		return false

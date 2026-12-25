@@ -26,11 +26,11 @@ extends Resource
 ## 난이도별 [보통, 어려움, 지옥]: 앞 무리에 안 친 졸병이 next_left 이하로 남거나 들어온 지 next_after(초)가 지나면 다음 무리가 들어온다.
 ## most = 한 번에 들어와 있는 무리 수, split = 함께 들어오는 두 무리 사이의 가장 작은 각(라디안, 0 = 한 무리씩).
 @export var next_left: PackedFloat32Array = [1.0, 2.0, 2.0]
-@export var next_after: PackedFloat32Array = [1.4, 0.9, 0.9]
+@export var next_after: PackedFloat32Array = [1.2, 0.9, 0.9]
 @export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
 @export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
 ## 졸병 하나가 예고를 시작하면 다른 졸병은 이만큼(초) 뒤에 시작한다 (한순간에 겹치지 않고 차례로).
-@export var beat: PackedFloat32Array = [0.4, 0.3, 0.2]
+@export var beat: PackedFloat32Array = [0.15, 0.12, 0.12]
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
 @export var pair_wait: float = 1.2
 @export var spread: float = 90.0
@@ -40,8 +40,9 @@ extends Resource
 @export var in_min: float = 0.6
 @export var in_max: float = 2.6
 @export var gap: float = 0.15
-## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다.
+## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다. 기다리기 시작한 지 settle초 뒤부터 (막 물러난 무리가 곧장 되돌아오지 않게).
 @export var pressed: float = 125.0
+@export var settle: float = 1.0
 ## 뒤로 빠지는 빠르기 몫.
 @export var back_k: float = 0.6
 ## 맞은 지 이만큼(초) 안인 적은 자리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).

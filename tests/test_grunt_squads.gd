@@ -277,7 +277,7 @@ func test_the_group_the_hero_walks_into_fights_back() -> void:
 	_tick(0.02)
 	assert_bool(GruntSquads.is_inside(0)).is_false()
 	for t in 20:
-		_tick(1.0 + t * DT, HERO + Vector2(200, 0))
+		_tick(1.1 + t * DT, HERO + Vector2(200, 0))
 	assert_bool(GruntSquads.is_inside(0)).is_true()
 	assert_bool(GruntSquads.is_inside(4)).is_false()
 
