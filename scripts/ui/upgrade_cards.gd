@@ -88,6 +88,7 @@ func _vp() -> Vector2:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(choices.size(), 1)
+	var gap := FormPairUiData.get_default().form_gap if major and FormPairArt.is_form(choices[0] if not choices.is_empty() else null) else self.gap  # 금테 둘이 맞닿지 않게
 	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - 48.0 - gap * (n - 1)) / n)
 	var total := w * n + gap * (n - 1)
 	var x0 := (vp.x - total) * 0.5

@@ -48,12 +48,13 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	if FormPairArt.is_form(u):  # 변형: 어느 쪽인지 · 이름 · 한 줄
 		parts = [[Role.SKILL, Loc.t(d.side_word(u.side)), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1],
 			[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2], [Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, 2]]
-	elif FormPairArt.is_pair(u):  # 짝패: 두 기술 · 이름
+	elif FormPairArt.is_pair(u):  # 짝패: 두 기술 · 이름 · 한 줄
 		var both := PackedStringArray()
 		for slot in u.pair:
 			var s := FormPairArt.skill_at(c.build, slot)
 			both.append(Loc.t(s.display_name) if s else "")
-		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1], [Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2]]
+		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1], [Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2],
+			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, 2]]
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
 		var even := r.size.x - 20.0  # 두 줄이면 고르게 나눈다 ("칼바람이 세 번 더 / 벤다"처럼 한 낱말만 떨어지지 않게)

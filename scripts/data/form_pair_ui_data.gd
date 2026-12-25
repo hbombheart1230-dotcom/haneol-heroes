@@ -13,6 +13,8 @@ const FOCUS := &"focus"
 @export var focus_word: String = "몰아치기"
 
 @export_group("변형 그림")
+## 두 장 사이 (화면 px).
+@export var form_gap: float = 44.0
 ## 기술 그림의 금테를 잘라 내는 몫 (한쪽).
 @export var icon_trim: float = 0.086
 @export var stroke_color: Color = Color(1.0, 0.97, 0.89)
@@ -22,7 +24,7 @@ const FOCUS := &"focus"
 ## 몰아치기: 바싹 당긴 그림 + 곧은 한 획.
 @export var focus_shade: float = 0.88
 @export var focus_zoom: float = 1.5
-@export var focus_center: Vector2 = Vector2(0.52, 0.42)
+@export var focus_center: Vector2 = Vector2(0.58, 0.42)
 @export var focus_stroke_at: Vector2 = Vector2(0.52, 0.72)
 @export var focus_stroke_size: Vector2 = Vector2(1.35, 0.17)
 @export var focus_stroke_deg: float = -24.0
@@ -38,7 +40,11 @@ const FOCUS := &"focus"
 @export var pair_second: Vector2 = Vector2(0.18, 0.0)
 
 @export_group("고른 뒤 붓글씨")
-@export var name_px: int = 76
+@export var name_px: int = 104
+## 글자 아래쪽을 지나는 먹 획: 굵기, 가운데 자리, 글자 밖으로 나가는 폭 (글자 크기의 몫).
+@export var name_ink: float = 0.95
+@export var name_ink_y: float = 0.12
+@export var name_ink_over: float = 0.75
 @export var name_y: float = 0.3
 @export var name_write: float = 0.3
 @export var name_hold: float = 0.6
