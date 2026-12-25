@@ -22,7 +22,7 @@ var _light: Node2D
 var _over: Node2D
 var _dir_sign := 1.0
 var _way := Vector2.UP  ## 판 가운데 → 적 (방향)
-var _long := 140.0      ## 그늘의 길이
+var _long := 140.0      ## 그늘의 길이 (가까운 적이면 발밑을 지나 바깥까지)
 
 
 static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, p_foe: Enemy, p_damage: int) -> SundialStabFx:
@@ -112,11 +112,11 @@ func tip(age: float) -> Vector2:
 	return _way * d.stab_from * (1.0 - f * f)
 
 
-## 돌다 멎는 그늘 한 획: 판 가운데 쪽에서 적의 발밑까지.
+## 돌다 멎는 그늘 한 획 (도는 그늘과 같은 모습): 판 가운데서 적의 발밑을 지나 바깥까지. 멎는 순간 앞날의 금빛이 굵어진다.
 func _draw() -> void:
 	var gone := clampf((_t - land_at()) / d.stab_stay, 0.0, 1.0)
 	var grow := 1.0 - pow(1.0 - clampf(_t / (d.stab_rise * 0.5), 0.0, 1.0), 3.0)
-	var root := -_way * _long
+	var root := home - global_position
 	var brush := SundialTurnFx.ShadeStroke.new()
 	for i in range(2, -1, -1):  # 도는 동안만 뒤에 마른 붓결이 끌린다
 		var back := left(_t - 0.035 * i)
@@ -127,6 +127,13 @@ func _draw() -> void:
 		for q in SEG:
 			way.append(root + side * lerpf(14.0, _long * grow, float(q) / (SEG - 1)))
 		brush.add(way, d.stab_shade_px * (1.0 - 0.2 * i), Color(d.shade_color, d.shade_color.a * (1.0 - gone * gone) * pow(0.45, i)))
+	var side2 := _way.rotated(-_dir_sign * left(_t))
+	var rim := PackedVector2Array()
+	for q in SEG:
+		var f := float(q) / (SEG - 1)
+		rim.append(root + side2 * lerpf(14.0, _long * grow * 0.99, f) + side2.orthogonal() * -_dir_sign * d.stab_shade_px * 0.3 * minf(f * 2.0, 1.0))
+	var pop := exp(-maxf(_t - d.stab_rise, 0.0) * 14.0) if _t >= d.stab_rise else 0.0
+	brush.add(rim, d.stab_shade_px * (0.11 + 0.12 * pop), Color(d.edge_color, d.edge_color.a * (1.0 - gone * gone)))
 	brush.flush(self)
 
 

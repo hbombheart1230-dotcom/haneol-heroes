@@ -34,10 +34,10 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_lock: float = 0.1
 @export var stab_hit: float = 60.0
 ## 그림자가 도는 각, 멎으며 되튀는 각 (라디안), 그림자 굵기, 가장 짧은 길이 (px).
-@export var stab_swing: float = 2.2
+@export var stab_swing: float = 2.8
 @export var stab_kick: float = 0.09
-@export var stab_shade_px: float = 84.0
-@export var stab_least: float = 140.0
+@export var stab_shade_px: float = 92.0
+@export var stab_least: float = 330.0
 ## 금빛 획이 떠나는 거리 (발밑에서 바깥으로 px), 몸 위로 보이는 시간 (초), 꽂힌 자리의 돌·금 크기 (px).
 @export var stab_from: float = 420.0
 @export var stab_over: float = 0.05
