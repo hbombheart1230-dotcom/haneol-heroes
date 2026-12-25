@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 세종 별이 떨어진 자리 (31, 메인 12-25): 가운데 흰 금 → 주황 → 붉은 먹 끝 (겨자색 흙벽으로 보이던 것).
+; 세종 별이 떨어진 자리 (31, 메인 12-25): 0장 터짐 그림의 금과 먹 그대로: 흰 금 → 밝은 금 → 올리브 금 → 먹 (메인 12-26: 주황은 나무판자로, 적 예고의 빨강으로 읽혔다).
 [ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
 
 [resource]
 script = ExtResource("1_p")
 hot = Color(1, 0.98, 0.88, 1)
-core = Color(1, 0.84, 0.42, 1)
-body = Color(1, 0.5, 0.12, 1)
-deep = Color(0.58, 0.2, 0.06, 1)
-ink = Color(0.24, 0.04, 0.03, 1)
+core = Color(1, 0.94, 0.62, 1)
+body = Color(0.9, 0.77, 0.38, 1)
+deep = Color(0.36, 0.3, 0.13, 1)
+ink = Color(0.07, 0.06, 0.04, 1)
