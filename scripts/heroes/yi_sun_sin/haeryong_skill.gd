@@ -59,6 +59,10 @@ extends SkillDef
 @export var storm_look_k: float = 0.82
 ## 검기 폭풍 곧은 검기 뒤 자취 길이 (px, 0 = 없음): 0.3초는 보이게 (12-25)
 @export var storm_trail_px: float = 0.0
+## 검기 폭풍의 날아가는 칼날 그림·크기·색 (31: 곧은 획과 자취가 흰 세모·회색 세모로 보였다 → 초승달). 비면 반격의 곧은 획.
+@export var storm_art: Texture2D
+@export var storm_art_size: Vector2 = Vector2(80, 43)
+@export var storm_tint: Color = Color(0.86, 0.93, 1.0)
 @export var storm_label_size: int = 22
 @export var storm_label_color: Color = Color(0.92, 0.86, 0.6)  # 금빛 (큰 패 카드 색과 같게)
 ## 이어 베기·검기 폭풍 사이 최소 간격 (FinisherOnce): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
@@ -100,7 +104,7 @@ func storm_blades(ctx: SkillContext) -> int:
 	if c == null:
 		return 0
 	c = SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill  # 반격 성장(경지·패)도 따른다 (이어 베기와 같게)
-	return c.blades(ctx, finish_blades, storm_look_k, storm_trail_px) if c else 0  # 용이 주인공: 검기 폭 -18%·한 단계 어둡게 (astra 12-19)
+	return c.blades(ctx, finish_blades, storm_look_k, storm_trail_px, storm_art, storm_art_size, storm_tint) if c else 0  # 용이 주인공: 검기 폭 -18%·한 단계 어둡게 (astra 12-19)
 
 
 ## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).

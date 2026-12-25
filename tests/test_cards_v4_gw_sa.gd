@@ -105,8 +105,8 @@ func _picture(d: SkillDef, r: float, edge: float) -> float:
 			for q: Vector2 in p["pts"]:
 				far = maxf(far, q.length())
 		return far * 2.0
-	if d is ThunderTrailSkill:  # 벼락 줄기 셋의 폭
-		return 40.0 + (GwStorm.run_lanes(r)[1] * 2.0 if not GwStorm.run_lanes(r).is_empty() else 0.0)
+	if d is ThunderTrailSkill:  # 벼락 가지가 옆으로 뻗은 폭 (길 300px)
+		return GwStorm.side_k(&"run", 0, 300.0, r) * GwStormMesh.half(&"run", 0) * 600.0
 	if d is InkBleedSkill:  # 웅덩이 끝 지름
 		return r * (d as InkBleedSkill).grow_to * 2.0
 	if d is CanvasSkill:  # 두르는 먹 테 = 맞는 끝
