@@ -45,8 +45,9 @@ func cancel() -> void:
 
 
 ## 새 동작이 시작된다: 앞 타의 되찾기(풀림)가 다음 타 앞머리까지 빨리 돌리지 않게 끊는다 (12-25: 3타 뒤 1타의 맞는 자세가 한 칸 먼저 왔다).
+## 자료로 켠 영웅만 (release_own_swing). 멈춤 길이는 그대로 두고 되찾기만 끊는다.
 func end_release() -> void:
-	if _stop_left <= 0.0:
+	if data and data.release_own_swing:
 		_release_left = 0.0
 
 

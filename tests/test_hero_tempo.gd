@@ -63,7 +63,8 @@ func test_yi_swings_are_fastest_at_the_hit() -> void:
 			if was != Vector3.INF:
 				step.append(at.distance_to(was))
 			was = at
-		var hit := maxf(step[5], step[6])  # 맞는 칸(0.1875초 바로 앞)과 그 앞 칸
+		var hit := maxf(step[5], step[6])  # 닿는 자세(0.175초)로 들어가는 두 칸: 화면에서 맞는 순간(실제 0.125초 = 7.5칸)에 보이는 칸
+		assert_float(maxf(step[4], step[7])).override_failure_message(k + " 맞는 칸이 가장 빠르게").is_less(hit)
 		for i in 4:
 			assert_float(step[i]).override_failure_message("%s 빼기 %d칸 %.0f, 맞는 칸 %.0f" % [k, i, step[i], hit]).is_less(hit * 0.6)
 		for i in range(8, 14):
@@ -100,7 +101,8 @@ func test_run_steps_match_the_ground_sideways() -> void:
 func test_yi_third_hop_lands_on_the_hit() -> void:
 	var c := _live("yi_sun_sin").clip("attack3")
 	var hop: Array = c["hop"]
-	var contact := float(c["beats"][1][0])
+	var sheet: SpriteSheetSet = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).sprite_sheet
+	var contact := sheet.strike_frame("attack3") / sheet.fps[sheet.anim_names.find("attack3")]
 	assert_float(ClipSlicer.beat_source(0.0, hop)).is_equal(0.0)
 	assert_float(ClipSlicer.beat_source(contact, hop)).is_equal(0.0)
 	assert_float(ClipSlicer.beat_source(0.08, hop)).is_between(15.0, 45.0)

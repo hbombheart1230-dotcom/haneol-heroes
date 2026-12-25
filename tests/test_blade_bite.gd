@@ -213,9 +213,26 @@ func before_test() -> void:
 func test_release_does_not_leak_into_the_next_swing() -> void:
 	var b := BladeBite.new()
 	assert_bool(b.start(YI.blade_bite, 0.05)).is_true()
-	b.end_release()
-	assert_bool(b.active()).is_true()  # 멈춤은 끊지 않는다
 	b.tick(0.06)
 	assert_bool(b.releasing()).is_true()
 	b.end_release()
-	assert_float(b.anim_speed()).is_equal(1.0)
+	assert_bool(b.releasing()).is_false()
+	b.start(YI.blade_bite, 0.05)
+	b.end_release()
+	assert_bool(b.active()).is_true()  # 멈춤은 끊지 않는다
+	b.start(load("res://data/heroes/gwanggaeto.tres").blade_bite, 0.05)
+	b.tick(0.06)
+	b.end_release()
+	assert_bool(b.releasing()).is_true()  # 켜지 않은 영웅은 예전 그대로
+
+
+## 새 동작을 틀면 그림 쪽에서 실제로 끊는다 (PlayerView.play_oneshot).
+func test_a_new_swing_ends_the_release() -> void:
+	var p: Player = _rig()[0]
+	p.bite.start(YI.blade_bite, 0.05)
+	p.bite.tick(0.06)
+	assert_bool(p.bite.releasing()).is_true()
+	var view: PlayerView = auto_free(PlayerView.new())
+	view.player = p
+	view.play_oneshot("attack", 0.25)
+	assert_bool(p.bite.releasing()).is_false()

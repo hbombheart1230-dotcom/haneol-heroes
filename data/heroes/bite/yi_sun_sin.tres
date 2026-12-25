@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_bite")
 swing_speed = 1.5
+release_own_swing = true
 stop_times = PackedFloat32Array(0.02, 0.02, 0.05)
 finisher_stop = 0.18
 finisher_cast_stop = 0.0
