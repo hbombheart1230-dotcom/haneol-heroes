@@ -12,7 +12,7 @@ var _out := ""
 var _boss_kind := false
 var _wave := 0  # 0 = 아무 물결
 var _on := false
-var _state: Node
+var _state: GameState
 var _bot: StageSim
 var _n := -1
 var _lines := PackedStringArray()
