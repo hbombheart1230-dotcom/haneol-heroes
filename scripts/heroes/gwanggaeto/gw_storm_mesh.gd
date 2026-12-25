@@ -263,7 +263,7 @@ class Ribbons:
 				var v := _p.size()
 				for at: Vector2 in [peak, a, z]:
 					_p.append(at)
-					_u.append(Vector2(shade, size))
+					_u.append(Vector2(shade + 4.0 * set_no, size))
 					_c.append(c)
 				_i.append_array(PackedInt32Array([v, v + 1, v + 2]))
 

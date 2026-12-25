@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 광개토 낙뢰의 튀는 것 (GwStorm, 27): 불꽃 줄기와 흙덩이·돌. 그물에 저마다의 방향·빠르기를 담아 두고 나이로 날린다 (던진 물체 셈).
-// 불꽃: UV.x = 옆 + 4 × 벌, UV.y = 꼬리 0 → 머리 1. 돌: UV.x = 밝기 (0 = 먹 테), UV.y = 크기 px, VERTEX = 돌 모양 (크기 1).
+// 불꽃: UV.x = 옆 + 4 × 벌, UV.y = 꼬리 0 → 머리 1. 돌: UV.x = 밝기 (0 = 먹 테) + 4 × 벌, UV.y = 크기 px, VERTEX = 돌 모양 (크기 1).
 // COLOR: r = 방향 (한 바퀴 몫), g = 빠르기, b = 위로 솟는 힘 (불꽃은 굵기), a = 돎.
 // INSTANCE_CUSTOM: x = 태어난 때, y = 벌, z = 세기 배율, w = 수명 초.
 
@@ -43,9 +43,10 @@ void vertex() {
 		float a = (COLOR.a - 0.5) * 26.0 * t;
 		mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 		vec2 p = turn * VERTEX * UV.y;
-		shade = UV.x;
+		float set = floor((UV.x + 2.0) / 4.0);
+		shade = UV.x - set * 4.0;
 		at = VERTEX;
-		VERTEX = age < life ? p + ground * vec2(1.0, 0.62) - vec2(0.0, vz * t - 0.5 * gravity * t * t) : vec2(0.0);
+		VERTEX = abs(set - INSTANCE_CUSTOM.y) < 0.5 && age < life ? p + ground * vec2(1.0, 0.62) - vec2(0.0, vz * t - 0.5 * gravity * t * t) : vec2(0.0);
 	} else {
 		float set = floor((UV.x + 2.0) / 4.0);
 		float side = UV.x - set * 4.0;

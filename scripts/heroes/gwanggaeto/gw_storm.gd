@@ -189,7 +189,7 @@ func _run(a: Vector2, b: Vector2, width: float, set_no: int, thick: float, life:
 static func side_k(kind: StringName, set_no: int, length: float, width: float) -> float:
 	if width < FILL_FROM or length < 1.0:
 		return 1.0
-	return clampf((width * 0.5 + 10.0) / (GwStormMesh.half(kind, set_no) * length), 1.0, 4.0)
+	return clampf((width * 0.5 + 10.0) / (GwStormMesh.half(kind, set_no) * length), 1.0, 8.0)
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.

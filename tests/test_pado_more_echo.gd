@@ -53,3 +53,16 @@ func test_wide_cards_spread_the_bands_to_the_hit_edge() -> void:
 			assert_float(far).is_less_equal(s.width * 0.5 + 20.5)
 		was = far
 	assert_float(was).is_greater(40.0)
+
+
+## 넓게 0장이면 많이를 몇 장 모아도 띠 자리·굵기가 예전 셈 그대로.
+func test_bands_stay_as_they_were_without_wide_cards() -> void:
+	var g := SkillGrowthData.get_default()
+	for many in 5:
+		var d := (YI.kit.dash as PadoSkill).duplicate() as PadoSkill
+		d.vfx_level = SkillRows.level_for(0, many)
+		var s := g.scaled_def(d) as PadoSkill
+		assert_float(s.spread()).is_equal(0.0)
+		for n in 6:
+			assert_float(absf(s.band_off(n))).is_equal_approx(s.band_gap() * ceilf(n * 0.5), 0.01)
+			assert_float(s.band_w(n)).is_equal_approx(s.width * s.hit_band_k * (1.0 + s.hit_band_grow * n), 0.01)

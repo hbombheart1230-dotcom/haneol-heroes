@@ -201,7 +201,7 @@ func band_off(n: int) -> float:
 	var was := band_gap() * step
 	var out := was
 	if n > 0 and spread() > 0.0:
-		out = maxf(lerpf(was, width * 0.5 + spread_edge_px - band_w(n) * 0.5, spread()), 0.0)  # 덧타도 맞는 끝을 넘지 않는다
+		out = maxf(lerpf(was, width * 0.5 + spread_edge_px - band_w(n) * 0.5, spread()), 0.0)  # 다 벌어지면 덧타도 맞는 끝을 넘지 않는다
 	return out * (1.0 if n % 2 == 0 else -1.0)
 
 
