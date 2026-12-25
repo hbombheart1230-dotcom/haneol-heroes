@@ -93,7 +93,29 @@ func test_forms_replace_the_finish() -> void:
 		await get_tree().physics_frame
 		spilled = maxi(spilled, get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(n: Node) -> bool: return (n as SummonCritter).spilled).size())
 	assert_int(spilled).is_equal(0)
-	assert_bool(InkForms.on(rb.hero.kit.dash as InkBleedSkill)).is_true()
+	enemies.clear()
+	var ink := rb.hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	var before := get_children().filter(func(n: Node) -> bool: return n is DamageZone).size()
+	ink.cast(ctx, 0.0)
+	var path := get_children().filter(func(n: Node) -> bool: return n is DamageZone).size()
+	for i in 40:
+		await get_tree().physics_frame
+	assert_int(path).is_greater(before)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is DamageZone).size()).is_equal(path)  # 먹 방울 웅덩이가 따로 안 생긴다
+
+
+## 대장 곁에 졸병 하나뿐이어도 나비 넷이 다 문다 (모자란 만큼 대장에게 되돌아옴).
+func test_butterflies_come_back_when_few_are_near() -> void:
+	var rb := _build(SA, {&"critter_flutter": 1})
+	var boss := _foe(Vector2(100, 0), UnframedBoss.of(BOSS))
+	_foe(Vector2(300, 0), SOLDIER)
+	ctx.skill = rb.hero.kit.tap
+	assert_int(CritterForms.spread(rb.hero.kit.tap as CritterSkill, ctx, boss)).is_equal(CritterForms.BACK)
+	for i in 60:
+		await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.BACK - 1)
+	assert_int(int(enemies[1].get_meta(&"n"))).is_equal(1)
 
 
 ## 한 놈 물기는 졸병이 더 가까워도 대장을 문다. 물결이 가는 사이 대장이 사라져도 멈추지 않는다.

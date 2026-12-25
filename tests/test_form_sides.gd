@@ -25,8 +25,8 @@ func test_other_heroes_keep_the_auto_finish() -> void:
 	for id: String in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		var h := _hero(id)
 		for slot: StringName in SLOTS:
-			if not READY.has([id, slot]):
-				assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_false()
+			if not (id == "sejong" and READY.has([id, slot])):  # 세종은 제 가지에서 켠다
+				assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_equal(READY.has([id, slot]))
 			assert_int(h.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot).size()).is_equal(1)
 
 

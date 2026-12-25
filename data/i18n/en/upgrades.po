@@ -1493,8 +1493,8 @@ msgstr "Letters spin farther out"
 msgid "모두 한 적만 문다"
 msgstr "All bite the same foe"
 
-msgid "먹이 걷힐 때 터진다"
-msgstr "Ink bursts as it fades"
+msgid "먹이 모여 크게 터진다"
+msgstr "Ink gathers and bursts"
 
 msgid "풀벌레 · 번지는 나비"
 msgstr "Swarm · Butterflies"

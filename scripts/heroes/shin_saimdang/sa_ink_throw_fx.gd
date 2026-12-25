@@ -73,6 +73,8 @@ func _add(way: PackedVector2Array, start: float, size: float, took: float) -> vo
 
 func _process(delta: float) -> void:
 	_t += delta
+	if is_instance_valid(foe) and _t < _end + 0.1:  # 모이는 동안은 적을 따라간다
+		global_position = foe.global_position
 	if _t >= _end + HOLD + DRY:
 		queue_free()
 		return

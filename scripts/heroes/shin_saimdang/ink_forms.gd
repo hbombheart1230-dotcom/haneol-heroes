@@ -73,7 +73,8 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	if not is_instance_valid(ctx.player):
 		return
 	var foe := StrongestFoe.of(ctx.enemies_near_segment(a, b, SEEK * 0.6))
-	if foe == null:
+	if foe == null:  # 모일 적이 없으면 완성의 먹 방울
+		s.splash(ctx, a, b)
 		return
 	var path := PackedVector2Array()
 	for i in 7:

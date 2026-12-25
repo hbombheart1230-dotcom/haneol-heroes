@@ -56,7 +56,7 @@ script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_cloud"
 side = &"focus"
-line = "먹이 걷힐 때 터진다"
+line = "먹이 모여 크게 터진다"
 title = "발묵 · 터지는 먹"
 description = "번진 먹이 가장 센 적에게 모여
 크게 터진다"
