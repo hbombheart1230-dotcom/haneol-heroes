@@ -45,6 +45,9 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var gather_fall: float = 520.0
 @export var gather_fall_px: float = 120.0
 @export var gather_splat: float = 230.0
+## 몸 위로 꽂히는 흰 획의 굵기 (px), 꽂힌 뒤 남는 시간 (초).
+@export var gather_flash_px: float = 60.0
+@export var gather_flash: float = 0.14
 @export var gather_shake: float = 0.55
 ## 센 적을 찾는 반경 (별마다, px).
 @export var gather_reach: float = 200.0

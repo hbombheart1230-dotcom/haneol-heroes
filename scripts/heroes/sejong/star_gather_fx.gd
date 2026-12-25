@@ -6,6 +6,7 @@ extends Node2D
 
 const LINK := preload("res://data/vfx/skill/sj_new/link_light.tres")  ## 별 사이를 잇던 붓빛 (ConstellationLightData.link)
 const DOTS := 7
+const SEG := 9
 
 var ctx: SkillContext
 var pts := PackedVector2Array()  # 빛점이 떠나는 별 (세계)
@@ -35,6 +36,8 @@ static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_foe: Enemy, 
 	fx.z_index = 5
 	p_ctx.add_to_world(fx, p_foe.global_position)
 	fx._dots = StarThread.light(fx, fx._draw_dots)
+	fx._dots.z_as_relative = false
+	fx._dots.z_index = 5  # 꽂히는 빛은 몸 위에서 보인다 (먹 튐은 바닥)
 	return fx
 
 
@@ -116,12 +119,26 @@ func _draw() -> void:
 		var a := spot(i)
 		var b := spot(i + 1)
 		var slack := (b - a).orthogonal() * 0.22 * (1.0 - came(i)) * (1.0 if i % 2 == 0 else -1.0)  # 모일수록 팽팽하게
-		out.line(PackedVector2Array([a, a.lerp(b, 0.25) + slack * 0.75, a.lerp(b, 0.5) + slack, a.lerp(b, 0.75) + slack * 0.75, b]), d.gather_ink_px, StarThread.INK)
+		var way := PackedVector2Array()
+		for q in SEG:
+			var f := float(q) / (SEG - 1)
+			way.append(a.lerp(b, f) + slack * sin(PI * f))
+		out.line(way, d.gather_ink_px, StarThread.INK)
 	out.flush(self, StarThread.LINE)
 
 
 func _draw_dots(c: Node2D) -> void:
-	if _t < d.wait or struck:
+	if _t < d.wait:
+		return
+	if _locked:  # 모인 빛이 머리 위에서 발밑까지 한 획으로 내리꽂힌다
+		var fall := clampf((_t - strike_at() + d.gather_lock) / d.gather_lock, 0.0, 1.0)
+		var gone := clampf((_t - strike_at()) / d.gather_flash, 0.0, 1.0)
+		if gone >= 1.0:
+			return
+		var light := StarThread.new()
+		var tip := heart() * (1.0 - fall * fall)
+		light.line(PackedVector2Array([tip, tip.lerp(heart(), 0.5), heart()]), d.gather_flash_px * (1.0 - 0.6 * gone), Color(StarThread.WHITE, 1.0 - gone * gone))
+		light.flush(c, StarThread.LINE)
 		return
 	var out := StarThread.new()
 	var all := 0.0

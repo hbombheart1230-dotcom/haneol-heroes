@@ -71,11 +71,15 @@ func _run() -> void:
 			e.health.max = 9999999
 			e.health.current = 9999999
 		if slot == "charge":
-			boss.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
+			for e in foes:
+				e.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
 		for f in fire + 120:
+			if f == fire + 63 and slot == "charge":  # 튕겨 나가는 것이 보이게
+				for e in foes.slice(1):
+					e.set_physics_process(true)
 			if f == go:
 				caster.reset_cooldown(SLOTS[slot])
 				caster.cast(SLOTS[slot], 1.0 if slot == "charge" else 0.0)
