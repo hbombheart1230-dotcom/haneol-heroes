@@ -81,7 +81,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var v := MetaRef.live(e, META) as LassoSnareFx
 	if v and v._serial == e.attack.windup_serial and v.phase <= Phase.FLY:
 		v.land = e.attack.target_point
-		v._close(e.target as Player if is_instance_valid(e.target) else null)
+		v._close(MetaRef.valid(e.target) as Player)
 	return true
 
 

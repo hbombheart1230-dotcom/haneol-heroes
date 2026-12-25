@@ -93,6 +93,8 @@ func _setup_attack() -> void:
 	if a == null:
 		return
 	a.pick_by_range = feel.pick_by_range
+	if not boss.data.is_boss:  # 중장: 바로 앞 공격의 첫 타도 되풀이하지 않는다 (대장은 이미 0%라 그대로)
+		a.set_meta(BossPatternPicker.FRESH_HEAD, boss.data.preferred_range)
 	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or _big_one() or chase:
 		a.start_check = can_start
 	if a.pick_by_range and not a.patterns.is_empty():
