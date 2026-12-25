@@ -5,14 +5,15 @@ extends RefCounted
 ## 맞는 것은 떨어지는 그 순간 그 자리에 있는 적 (맞는 곳 = 보이는 곳), 한 적은 한 줄기만.
 
 const THIN := 0.4   ## 첫 벼락의 굵기 (끝 큰 벼락에 대한 몫)
-const THICK := 0.75  ## 마지막 벼락의 굵기
-const STAY := 0.16  ## 꽂힌 뒤 서 있는 시간 (초)
+const THICK := 0.95  ## 마지막 벼락의 굵기
+const STAY := 0.12  ## 꽂힌 뒤 서 있는 시간 (초)
+const PAST := 70.0   ## 마지막 벼락은 길 끝(영웅)을 이만큼 지나 앞의 적에게 (px)
 const SFX := &"mat_lightning"
 
 
-## i번째 벼락이 떨어지는 자리: 길 a→b를 n칸으로 나눈 가운데.
+## i번째 벼락이 떨어지는 자리: 길의 처음부터 영웅 바로 앞까지 고르게.
 static func spot(a: Vector2, b: Vector2, i: int, n: int) -> Vector2:
-	return a.lerp(b, (i + 0.5) / n)
+	return a.lerp(b + (b - a).normalized() * PAST, float(i) / maxi(n - 1, 1))
 
 
 ## l = 낙뢰 (피해·번짐의 자료), start = 첫 벼락까지 초. 반환: 지금 길 위에 선 적 수.
@@ -42,7 +43,10 @@ static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: G
 		return
 	var reach := l.splash_radius + l.splash_edge_px
 	if is_instance_valid(storm):
-		storm.land_again(at, reach * lerpf(1.0, 1.25, k))
+		if k >= 1.0:  # 마지막: 땅이 크게 갈라지고 전기가 흩어진다
+			storm.path_plant(at)
+		else:
+			storm.land_again(at, reach)
 	ElementEvents.emit(l.element, at, l.splash_radius)
 	ctx.shake(lerpf(0.08, 0.25, k))
 	if Feedback.instance:

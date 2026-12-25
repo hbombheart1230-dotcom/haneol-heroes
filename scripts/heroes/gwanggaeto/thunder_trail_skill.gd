@@ -65,7 +65,7 @@ extends SkillDef
 ## 0보다 크면 천둥이 칠 때 길 위에 낙뢰(차지 기술 LightningSkill)의 벼락을 이 수만큼 차례로 떨군다 (피해·그림은 낙뢰 데이터).
 @export var path_bolts: int = 0
 @export var path_bolt_beat: float = 0.1
-@export var path_bolt_wait: float = 0.22  ## 천둥이 길을 태운 뒤 첫 벼락까지 (초)
+@export var path_bolt_wait: float = 0.34  ## 천둥이 길을 태운 뒤 첫 벼락까지 (초)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
