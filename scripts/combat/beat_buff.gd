@@ -2,10 +2,11 @@ class_name BeatBuff
 extends RefCounted
 ## ② 늘 켜진 걸음 ×1.3 대신 박자 (EnemyAura가 ally_speed_mult가 있는 버퍼마다 매 틱 부른다):
 ## 몸짓 0.5초 → 받는 졸병이 함께 몸을 낮춤 → 1.5초 ×1.5로 몰려옴 → 쉼. 몸짓 중에 버퍼를 치면 끊긴다.
+## 줄에서 기다리던 무리는 차례를 앞당겨 들어온다 (BeatCall). 부를 무리가 없으면 몸을 낮추지 않고 들어온 졸병의 걸음만 빨라진다.
 ## 화면에 박자형 힘은 한 번에 하나 (몸짓·몰려옴 중인 버퍼가 있으면 다른 버퍼는 기다림). 받는 졸병은 몸짓 시작에 한 번만 모은다.
 
 enum Phase { REST, CUE, RUSH }
-const META := &"beat_state"  ## [단계, 끝 시각, 받는 졸병들, 몸짓 시작 체력, 낮춤 두 번째 했나]
+const META := &"beat_state"  ## [단계, 끝 시각, 받는 졸병들, 몸짓 시작 체력, 낮춤 두 번째 했나, 부른 무리들]
 static var _owner: WeakRef = null
 
 
@@ -30,7 +31,7 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 	var now := EnemyAttack.now_sec()
 	var s: Array = e.get_meta(META, [])
 	if s.is_empty():
-		s = [Phase.REST, now + d.first_delay + float(posmod(e._seed_id(), 7)) / 7.0 * d.first_spread, [], 0, false]
+		s = [Phase.REST, now + d.first_delay + float(posmod(e._seed_id(), 7)) / 7.0 * d.first_spread, [], 0, false, []]
 		e.set_meta(META, s)
 	match int(s[0]):
 		Phase.REST:
@@ -45,7 +46,8 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 			else:
 				if not bool(s[4]) and now >= float(s[1]) - d.cue_time * 0.5:
 					s[4] = true
-					_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
+					if not (s[5] as Array).is_empty():
+						_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
 				if now >= float(s[1]):
 					_begin_rush(s, now, d)
 		Phase.RUSH:
@@ -72,14 +74,18 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 			near.append(o)
 	s[0] = Phase.CUE
 	s[1] = now + d.cue_time
+	var called := BeatCall.pick(near, now, d)
+	near = near.filter(func(o: Enemy) -> bool: return not BeatCall.waits(o) or called.has(GruntSquads.squad_of(o.brain.id)))
 	s[2] = near
 	s[3] = e.health.current
 	s[4] = false
+	s[5] = called
 	_owner = weakref(e)
 	TroopLink.pose(e)  # 북 치는 몸짓 (북 멘 적만), 나머지는 움찔로 몸짓
 	if e.reaction:
 		e.reaction.jolt(Vector2.UP)
-	_crouch(near)
+	if not called.is_empty():
+		_crouch(near)
 
 
 static func _crouch(list: Array) -> void:
@@ -96,6 +102,8 @@ static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:
 		var en := o as Enemy
 		if en != null and is_instance_valid(en) and not en.health.is_dead():
 			en.boost(d.rush_mult, d.rush_time)
+	BeatCall.go(s[5], now, d)
+	s[5] = []
 
 
 static func _to_rest(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
@@ -112,9 +120,11 @@ static func cut(e: Enemy) -> void:
 		return
 	var d := TroopFlinch.data()
 	if int(s[0]) == Phase.RUSH:
+		BeatCall.stop()
 		for o: Variant in s[2]:
 			var en := o as Enemy
 			if en != null and is_instance_valid(en) and is_equal_approx(en._boost, d.rush_mult):
 				en._boost_left = 0.0
 	s[0] = Phase.REST
 	s[2] = []
+	s[5] = []

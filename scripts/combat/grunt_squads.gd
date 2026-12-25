@@ -15,6 +15,7 @@ class Squad:
 	var center := Vector2.INF  # 활꼴의 가운데
 	var since := 0.0  # 지금 상태가 된 시각
 	var struck := {}  # 들어온 뒤 친 졸병
+	var tell_at := -INF  # 북이 부른 무리 (BeatCall): 이때부터 예고를 시작할 수 있다
 	var guests := {}  # 줄 끝에 자리를 부탁한 밖의 적 (ask_place) → 마지막으로 부탁한 시각
 
 
@@ -35,6 +36,8 @@ static var _out_at := -INF  # 마지막 무리가 물러난 시각
 static var _owed_at := -INF  # 무리 하나가 물러났고 이어받을 무리가 아직 안 들어온 때부터 (-INF = 다 이어받았다)
 static var _heard_at := -INF  # 졸병이 마지막으로 예고를 시작했거나, 곁에 졸병이 적거나, 모두 멈춰야 했던 시각 (GruntTurns.wake)
 static var _calm_until := -INF  # 이때까지 조용한 것은 영웅이 번 틈이다 (움찔, TroopFlinch): 안전장치가 쉰다
+static var _relay_until := -INF  # 북이 몰아치는 동안 (BeatCall) 이어받는 사이가 _relay_k배
+static var _relay_k := 1.0
 static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
@@ -49,6 +52,7 @@ static func clear() -> void:
 	_owed_at = -INF
 	_heard_at = -INF
 	_calm_until = -INF
+	_relay_until = -INF
 	_pair_at = -1.0
 	_lines = []
 

@@ -34,3 +34,11 @@ extends Resource
 ## 처음 박자가 시작되기까지 (버퍼마다 조금씩 어긋나게, 초).
 @export var first_delay: float = 0.4
 @export var first_spread: float = 0.7
+
+@export_group("③ 북이 부르면 (BeatCall)")
+## 난이도별 [보통, 어려움, 지옥]: 줄에서 기다리다 차례를 앞당겨 들어오는 무리 수 (지옥의 둘은 서로 다른 쪽).
+@export var call_squads: PackedFloat32Array = [1.0, 1.0, 2.0]
+## 몰려오는 동안 앞 무리에서 다음 무리까지의 사이(GruntSquadData.next_after)에 곱한다.
+@export var relay_mult: PackedFloat32Array = [1.0, 0.5, 1.0]
+## 북소리(몸짓 시작)에서 부른 무리의 첫 예고까지 적어도 이만큼(초): 사람이 듣고 준비할 틈.
+@export var call_lead: float = 0.5

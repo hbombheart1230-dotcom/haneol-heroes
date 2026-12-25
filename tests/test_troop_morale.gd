@@ -128,8 +128,8 @@ func test_buffer_death_cuts_a_rush() -> void:
 func test_only_one_beat_on_screen() -> void:
 	var b1 := _spawn(DRUMMER, Vector2(0, -200))
 	var b2 := _spawn(DRUMMER, Vector2(50, -200))
-	b1.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false])
-	b2.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false])
+	b1.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+	b2.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
 	BeatBuff.tick(b1, b1.data.aura)
 	BeatBuff.tick(b2, b2.data.aura)
 	assert_bool(BeatBuff.busy(b1)).is_true()

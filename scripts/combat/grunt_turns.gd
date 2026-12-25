@@ -21,7 +21,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
 		return
 	for f: GruntSquads.Squad in fronts:
-		if left(f, sd) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after):
+		if left(f, sd) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after) * BeatCall.relay(now):
 			return
 	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now, fronts.is_empty()) and (fronts.is_empty() or has_room(s, sd)))
 	if ready.is_empty():
@@ -83,6 +83,8 @@ static func wake(sd: GruntSquadData, now: float) -> bool:
 ## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
 ## 묻기만 하고 아무것도 적지 않는다 (CommanderBeat도 미리 물어본다). 진짜 시작한 예고 수만 본다: 이번 틱에 막 시작한 것까지.
 static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
+	if now < GruntSquads.squad_of(id).tell_at:  # 북소리를 듣고 준비할 틈 (BeatCall)
+		return true
 	for o: int in GruntSquads._men:
 		var m: GruntSquads.Man = GruntSquads._men[o]
 		if o != id and ((m.attack and m.attack.windup_serial > m.serial) or now - m.struck_at < sd.at(sd.beat)):
