@@ -12,7 +12,7 @@ const AXES := {
 	"eager": [0.3, 1.0, 0.0, 0.5, 1.0],     # 다가갈 때 걷지 않고 내닫는 몫, LOOK마다 [약함]
 	"blind": [0.0, 0.8, -0.3, 0.3, 1.0],    # 빈칸인 줄 모르고 누르는 몫 [약함]
 	"reach": [320.0, 587.0, 0.0, 0.3, 1.0], # 내닫아 들어갈 가장 먼 거리: 앞 봇의 끝 ~ 세로 화면 반 높이 (보이는 끝)
-	"stay_s": [1.0, 5.0, 0.0, 0.3, 1.0],    # 곁에 이만큼 있으면 한 번 빠질지 정한다 (초) [약함]
+	"stay_s": [1.0, 5.0, 0.0, 0.3, 1.0],    # 곁에 있던 시간이 이만큼 쌓이면 한 번 빠질지 정한다 (초) [약함]
 	"leave_p": [0.0, 0.8, 0.0, -0.2, 1.0],  # 그때 빠지는 몫 [약함]
 	"flee_p": [0.1, 1.0, 0.0, -0.2, 1.0],   # 맞은 뒤 빠지는 몫 [약함]
 }
@@ -147,8 +147,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 	if now < _out_until and act == "":
 		c["out_s"] += BotDecision.DT
 		return "hold"
-	if near.global_position.distance_to(p.global_position) > bot.want + NEAR or (boss != null and BossBreak.broken(boss)):  # 무력화 동안은 붙어서 팬다
-		_near_s = 0.0
+	if near.global_position.distance_to(p.global_position) > bot.want + NEAR or (boss != null and BossBreak.broken(boss)):  # 무력화 동안은 붙어서 팬다. 시간은 곁에 있던 것만 이어 센다 (벌어질 때마다 0으로 돌리니 빠지기가 판마다 0~3번뿐이었다, 12-25)
 		return ""
 	_near_s += BotDecision.DT
 	if _near_s < BotHands.f("stay_s") * BotRng.range_f(&"dh_stay", [_near_n], 0.6, 1.4):

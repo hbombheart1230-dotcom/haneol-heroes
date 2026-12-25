@@ -56,6 +56,13 @@ func test_why_names_the_reason() -> void:
 	assert_str(BotHitWhy.why(inf, 2.0)).is_equal("misread")
 
 
+func test_calm_is_split() -> void:
+	assert_str(BotHitWhy.calm(true, 0.1, 0.0)).is_equal("calm_in")
+	assert_str(BotHitWhy.calm(false, 0.1, 90.0)).is_equal("calm_dash")
+	assert_str(BotHitWhy.calm(false, 5.0, 90.0)).is_equal("calm_walk")
+	assert_str(BotHitWhy.calm(false, 5.0, 5.0)).is_equal("calm_still")
+
+
 func test_side_of_a_dash() -> void:
 	assert_int(BotHitWhy.side(Vector2.RIGHT, Vector2(100, 10))).is_equal(4)
 	assert_int(BotHitWhy.side(Vector2.LEFT, Vector2(100, 10))).is_equal(5)
