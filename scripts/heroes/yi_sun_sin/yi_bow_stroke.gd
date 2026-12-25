@@ -5,6 +5,11 @@ extends Node2D
 ## bow 0이면 곧은 줄과 같은 길, 1이면 양 끝이 몸 옆까지 내려온 초승달 (등 뒤로는 안 간다).
 
 const SEGS := 28
+const ACROSS := [0.0, 0.28, 0.6, 1.0]  ## 앞날(바깥)에서 안쪽으로: 앞 둘은 흰 물빛, 뒤 둘은 남색
+const FOAM := Color(0.93, 0.98, 1.0)
+
+static var _tinted: ShaderMaterial  ## 곧은 띠의 붓 재질에 "정점 색 그대로"만 켠 것 (획마다 새로 안 만든다)
+static var _tinted_of: Material
 
 var tex: Texture2D
 var sw: SwingStripData
@@ -14,6 +19,7 @@ var side := 1.0  ## 긋는 쪽 (번갈아 왼쪽부터 · 오른쪽부터)
 var reach := 260.0
 var bow := 0.0
 var tilt := 0.0
+var ink := Color.WHITE  ## 획 안쪽 물빛 (흰색 = 예전 회색 붓)
 var _t := 0.0
 var _seed := 0
 
@@ -24,7 +30,7 @@ static func bow_of(cone_deg: float, straight_deg: float) -> float:
 
 
 static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, center: Vector2, p_dir: Vector2, p_side: float,
-		p_reach: float, p_bow: float, w: float, p_tilt: float = 0.0) -> YiBowStroke:
+		p_reach: float, p_bow: float, w: float, p_tilt: float = 0.0, p_ink: Color = Color.WHITE) -> YiBowStroke:
 	if p_tex == null or p_sw == null or ctx == null or ctx.world == null or not ctx.world.is_inside_tree():
 		return null
 	var decals := Feedback.instance.decals if Feedback.instance else null
@@ -39,14 +45,25 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 	n.bow = p_bow
 	n.width = w
 	n.tilt = p_tilt
+	n.ink = Color.WHITE.lerp(p_ink, lerpf(0.4, 1.0, p_bow))  # 장마다 짙어진다
 	n._seed = int(absf(center.x) * 7.0 + absf(center.y) * 13.0) + int(n.side) * 5 + roundi(rad_to_deg(p_tilt)) * 3  # 벰마다 다르게 마른다
-	n.material = decals.material  # 곧은 칼 띠와 같은 층·같은 붓 재질
+	n.material = _tint_of(decals.material)  # 곧은 칼 띠와 같은 층·같은 붓 재질
 	n.z_as_relative = decals.z_as_relative
 	n.z_index = decals.z_index
 	decals.get_parent().add_child(n)
 	decals.get_parent().move_child(n, decals.get_index() + 1)
 	n.global_position = center
 	return n
+
+
+static func _tint_of(m: Material) -> Material:
+	if not m is ShaderMaterial:
+		return m
+	if _tinted == null or _tinted_of != m:
+		_tinted_of = m
+		_tinted = m.duplicate() as ShaderMaterial
+		_tinted.set_shader_parameter(&"tinted", true)
+	return _tinted
 
 
 ## 길 위 p(0 = 긋기 시작 → 1 = 끝)의 자리 (몸 기준). 양 끝은 부채 끝, 가운데가 앞으로 나간다. 긋는 쪽은 곧은 칼자국·날림(blow_side)과 같다.
@@ -79,6 +96,8 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
+	var row := ACROSS.size()
+	var front := 1.0 if (point(0.51) - point(0.49)).orthogonal().dot(dir) > 0.0 else -1.0  # 앞날 쪽
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
 		var p := u * k
@@ -86,14 +105,13 @@ func _draw() -> void:
 		var half := w * sw.profile(p) * lerpf(0.45, 1.0, alpha) * sw.head_cap(u) * 0.5
 		var n := (point(p + 0.01) - point(p - 0.01)).normalized().orthogonal() * half
 		var at := point(p)
-		pts.append(at + n)
-		pts.append(at - n)
-		uvs.append(Vector2(1.0 - k + p, 0.0))
-		uvs.append(Vector2(1.0 - k + p, 1.0))
-		var c := Color(br, 0.0, 0.0, alpha)
-		cols.append(c)
-		cols.append(c)
-		if i > 0:
-			var j := i * 2
-			idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
+		for j in row:
+			var across: float = ACROSS[j]
+			var c := FOAM if j < 2 else ink
+			pts.append(at + n * front * (1.0 - 2.0 * across))
+			uvs.append(Vector2(1.0 - k + p, across if front > 0.0 else 1.0 - across))
+			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha))
+			if i > 0 and j > 0:
+				var q := i * row + j
+				idx.append_array([q - row - 1, q - row, q - 1, q - row, q, q - 1])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())

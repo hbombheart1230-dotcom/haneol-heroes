@@ -23,6 +23,8 @@ extends SkillDef
 @export var cuts: int = 1
 ## 부채가 이 각보다 벌어지면 칼 획이 앞으로 휜다 (YiBowStroke, 넓게 장마다). 이 각이면 예전 곧은 줄 그대로. 0 = 늘 곧은 줄.
 @export var straight_deg: float = 0.0
+## 휜 획 안쪽 물빛 (넓게를 고를수록 짙어진다, 앞날은 흰 물빛).
+@export var bow_ink: Color = Color.WHITE
 @export var cut_gap: float = 0.08
 ## 이 벰 수까지는 cut_gap, 그 위 (한 번 더 패)는 more_gap초씩 벌려 more_tilt(도)씩 번갈아 기울인다: 하나씩 세어지게 (30).
 @export var base_cuts: int = 3
@@ -275,7 +277,7 @@ func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: 
 	if not YiSwingStroke.on() or art == null or hit == null:
 		return false
 	return YiBowStroke.spawn(ctx, art, YiSwingStroke.fit_life(hit, cut_time), center, dir, side, radius + ring_edge_px,
-		YiBowStroke.bow_of(cone_deg, straight_deg), w * 2.4, tilt) != null
+		YiBowStroke.bow_of(cone_deg, straight_deg), w * 2.4, tilt, bow_ink) != null
 
 
 ## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).
