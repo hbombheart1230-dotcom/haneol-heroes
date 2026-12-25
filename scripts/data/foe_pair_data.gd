@@ -49,6 +49,8 @@ extends Resource
 @export var break_px: int = 56
 ## 외침 글이 이름표보다 얼마나 더 위에 뜨나 (px).
 @export var text_lift: float = 6.0
+## 외침 글의 가장 높은 자리 (화면 위에서 px): 위쪽 띠 뒤로 숨지 않게.
+@export var text_top: float = 290.0
 ## "협공이 깨졌다" 자리: 영웅 위쪽 빈 자리 (영웅에게서 위로 px — 영웅 몸·적 이름과 안 겹치게).
 @export var break_up: float = 132.0
 ## 외치는 순간 두 적 머리 위에 같은 표식 (HeadMark PAIR)이 떠 있는 시간 (초). 늘 떠 있는 표시는 없다 (사용자 12-24).

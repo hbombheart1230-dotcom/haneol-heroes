@@ -26,13 +26,20 @@ static func above(e: Enemy, lift: float) -> Vector2:
 	return e.global_position + GuardIcon.spot(e, g) + Vector2(0, -g.size_px * 0.5 - lift)
 
 
+## 화면 위 띠 (체력·물결) 뒤로 숨지 않게: 화면에서 top px보다 위면 거기까지 내린다 (키 큰 기마가 위쪽에 서면 글이 안 보였다, 12-25).
+static func under_hud(e: Enemy, at: Vector2, top: float) -> Vector2:
+	var ct := e.get_viewport().get_canvas_transform()
+	var on := ct * at
+	return at if on.y >= top else ct.affine_inverse() * Vector2(on.x, top)
+
+
 static func called(p: FoePairs, _hero: Node2D) -> void:
 	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])  # 몸짓은 시뮬에서도 같게 (그림만)
 	var fx := _fx()
 	if fx == null:
 		return
 	var d := p.data
-	fx.add_label(above(p.herder, d.text_lift), p.call_text(), Ink.SEAL, d.text_px)
+	fx.add_label(under_hud(p.herder, above(p.herder, d.text_lift), d.text_top), p.call_text(), Ink.SEAL, d.text_px)
 	loud_until = Time.get_ticks_msec() + int((d.call_time + d.clear_time) * 1000.0)
 	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
 		HeadMark.put(e, HeadMark.Kind.PAIR, d.mark_time)
