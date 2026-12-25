@@ -30,6 +30,7 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	r["_bigs"] = bigs
 	r["pil"] = "%d/%d/%d/%d" % [int(r.get("big_pre", 0)), int(r.get("big_frz", 0)), int(e.get_meta(BossPilsalAnswer.SMALLS, 0)), int(e.get_meta(BossBigBeat.COUNT, 0))]
 	PilsalWaitTally.tick(e, r, dt)  # 걸린 필살이 왜 안 열리나 [vs-pilwait]
+	FlagCountTally.tick(e, r, p)  # 와키 군기 수 [flags]
 	r["ans"] = "%d/%d" % [int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0))]  # 필살 답 성공/실패 (12-22 태풍 막이 견주기)
 	var run := float(r.get("_cc_run", 0.0)) + dt if e.is_stunned() else 0.0
 	r["_cc_run"] = run

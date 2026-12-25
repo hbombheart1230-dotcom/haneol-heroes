@@ -27,6 +27,9 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 		PilsalReflectAnswer.start(e, d)
 		return secs
 	if d.kind == PilsalAnswerData.Kind.BANNERS:  # 와키: 꽂혀 있는 군기가 답 물체 (없으면 필살이 시작되지 않음 — BossFlag.pilsal_blocked)
+		if BossFlag.live(e).is_empty():
+			return 0.0
+		BossFlagFar.refill(e)  # 미리 꺾여 모자란 군기를 채워 늘 같은 수로 (12-25)
 		list = BossFlag.live(e)
 		if list.is_empty():
 			return 0.0

@@ -78,6 +78,10 @@ static func velocity_of(e: Enemy) -> Vector2:
 	if g.run_out and g.speed > 60.0 and e.get_real_velocity().length() < g.speed * 0.35:
 		g.run_out = false  # 벽·가장자리에 막힘: 그 자리에서 돌아선다
 	var want := g.heading if g.run_out else to_hero
+	var turn := CommanderFormation.rush_orbit(e)  # 다른 적장이 돌진 중: 옆으로 돌며 기다린다 (12-25)
+	if turn != Vector2.ZERO:
+		want = turn
+		g.run_out = false
 	g.steer(want, dt, d, e.move_speed * e.speed_scale())
 	if e.attack and e.attack.state == EnemyAttack.State.READY and (g.run_out or not g.aligned(to_hero, d)):
 		e.attack.hold(dt * 1.5)  # 줄이 안 맞으면 겨누지 않는다 (옆으로 겨눠 몸이 휙 돌지 않게)

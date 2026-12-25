@@ -62,3 +62,15 @@ func test_flag_guide_edge_point() -> void:
 	var c := BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(400, 400))
 	assert_float(c.x).is_equal_approx(100.0, 0.01)
 	assert_float(c.y).is_equal_approx(100.0, 0.01)
+
+
+## 화면 밖 화살표는 어느 쪽이든 위 막대·글과 아래 단추 밑에 깔리지 않는다 (12-25: 깃발 셋인데 화살이 둘만 보였다).
+func test_edge_arrows_stay_clear_of_the_hud() -> void:
+	var screen := Rect2(-165, -293, 330, 587)
+	var r := BossFlagGuide.clear_of_hud(screen, 56.0)
+	assert_bool(r.has_point(screen.get_center())).is_true()
+	for i in 24:
+		var at := BossFlagGuide.edge_point(r, screen.get_center(), Vector2.from_angle(TAU * i / 24.0) * 900.0)
+		assert_float(at.y - screen.position.y).is_greater(screen.size.y * 0.25)
+		assert_float(screen.end.y - at.y).is_greater(screen.size.y * Feedback.feel_data().hud_bottom_px / 1280.0)
+		assert_float(absf(at.x)).is_less_equal(165.0 - 56.0 + 0.01)

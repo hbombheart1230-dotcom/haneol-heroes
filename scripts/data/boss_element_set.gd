@@ -15,6 +15,10 @@ extends Resource
 ## (부채꼴도 됨, null을 적으면 그 기술만 뺌). 걸린 기술은 다른 치는 그림 없이 이 획만.
 @export var own_cut: BladeCutData
 @export var cuts: Dictionary = {}
+## 앞으로 미는 한 획 (30, PushStrokeFx): push_distance가 있는 곧은 띠에. 다른 치는 그림 없이 이 획만 (벤 자국보다 먼저).
+@export var push: PushStrokeData
+## 세운 것이 땅에서 솟으며 흙이 튐 (30, PlantHit → BossHitFx): spawn_on_strike로 세운 것마다 발치에.
+@export var plant: BossHitData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
@@ -60,6 +64,8 @@ extends Resource
 @export_group("그래픽 터짐 (12-23)")
 ## 기술(move_name, 비었으면 resource_name) → FlowBurstData: 이 기술은 맞닿음 그림·원소 획·바닥 자국 대신 엔진이 그리는 터짐만.
 @export var bursts: Dictionary = {}
+## 기술 → PowderJarData: 예고 동안 심지가 타는 옹기를 던지고, 치는 순간 그것이 깨지며 터진다 (PowderJarFx, 30 소다).
+@export var jars: Dictionary = {}
 ## 이 도약 기술은 지나온 길 한 획(LeapTrail)과 내려찍은 자리의 얼음 송곳(IceSpikes)만 (12-23 이만주, 바위 화환 그림 대신).
 @export var spike_leaps: PackedStringArray = PackedStringArray()
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")

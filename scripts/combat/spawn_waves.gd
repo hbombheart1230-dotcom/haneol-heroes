@@ -35,11 +35,13 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		var group := StageGuests.group(sp, waves.elite_group()) if d == null else []  # 지옥 객귀 중간이 한 자리를 바꿔 낌
 		var w: WaveData = waves.data.waves[waves.index]
 		var center := sp.target.global_position
+		var spots := MidEntrance.places(sp, center, group)  # 막이 앞·몰이 옆·쏘기 뒤 (12-25)
 		for gi in group.size():  # 중간 우두머리 무리: 한꺼번에 (각자 다른 자리), 만드는 순간은 group_spread씩 나눠 한 프레임에 몰리지 않게
+			var at := spots[gi] if spots[gi] != Vector2.INF else sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max)
 			if w.first_rise:  # 솟아오름 (SpawnEntry), 한 프레임에 몰리지 않게 group_spread씩 나눠서
-				SpawnEntry.rise_later(sp, group[gi], sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), true, w, gi * sp.group_spread)
+				SpawnEntry.rise_later(sp, group[gi], at, true, w, gi * sp.group_spread)
 			else:
-				warn(sp, group[gi], sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), true, gi * sp.group_spread)
+				warn(sp, group[gi], at, true, gi * sp.group_spread)
 		if group.is_empty():
 			var dd := d if d else sp.elite_data
 			if w.first_rise and (d == null or waves.in_first_group()):  # 첫 무리·정예: 먹 번짐에서 솟아오름
