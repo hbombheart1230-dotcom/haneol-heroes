@@ -57,7 +57,7 @@ static func renew(o: OrbitGlyphs, s: JeongeumSkill, ctx: SkillContext) -> void:
 		r.open_paid = false
 	GlyphRows.refresh(o, s, ctx)
 	if JeongForms.has_finish(s):  # 고리가 도는 동안 고른 패도 이번부터
-		o.finale = func(at: Vector2) -> void: JeongForms.finish(s, ctx, at)
+		JeongForms.arm(o, s, ctx)
 	o.fire_finale(false)  # 스물여덟 자는 쓸 때마다 나간다 (예전에는 앞 고리가 지워지며 나갔다)
 
 

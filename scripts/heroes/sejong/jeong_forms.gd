@@ -8,6 +8,19 @@ static func has_finish(s: JeongeumSkill) -> bool:
 	return s.burst_glyphs > 0 or s.gale_ratio > 0.0 or s.stamp_ratio > 0.0
 
 
+## 고리에 끝마무리를 건다: 다 돌았을 때, 그리고 우두머리급이 떨쳐 깼을 때.
+static func arm(o: OrbitGlyphs, s: JeongeumSkill, ctx: SkillContext) -> void:
+	o.finale = func(at: Vector2) -> void: finish(s, ctx, at)
+	o.on_shaken = func(by: Enemy) -> void: shaken(s, ctx, by)
+
+
+## 떨쳐 깨져도 찍히는 글자는 떨친 그 적에게 한 번, 피해는 stamp_shaken 몫 (메인 12-26). 묶거나 끌지 않고, 늦게 비키면 빗나간다.
+static func shaken(s: JeongeumSkill, ctx: SkillContext, by: Enemy) -> void:
+	if s.stamp_ratio <= 0.0 or ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+		return
+	StampLetterFx.spawn(ctx, by, roundi(s.damage * s.stamp_ratio * JeongFormData.get_default().stamp_shaken), s.over_z if s.over_z >= 0 else 5, by.global_position)
+
+
 static func finish(s: JeongeumSkill, ctx: SkillContext, at: Vector2) -> void:
 	if s.gale_ratio <= 0.0 and s.stamp_ratio <= 0.0:
 		s.burst(ctx, at)

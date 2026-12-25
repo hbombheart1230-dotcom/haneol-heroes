@@ -23,7 +23,7 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_slow: float = 0.35
 @export var turn_slow_time: float = 1.2
 @export var turn_flinch: float = 1.35
-@export var turn_boss: float = 0.35
+@export var turn_boss: float = 0.15
 @export var turn_shake: float = 0.06
 @export_group("멎은 바늘 (몰아치기)")
 ## 바늘이 판 가운데서 적 머리 위로 떠오르는 시간, 멎어 있는 시간, 내리꽂히는 시간, 꽂힌 채 남는 시간 (초).
@@ -35,8 +35,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_lock: float = 0.1
 @export var stab_hit: float = 60.0
 ## 바늘 길이 (px), 떠 있는 높이 (적 키 위 px), 꽂힌 자리의 돌·금 크기 (px).
-@export var stab_px: float = 250.0
-@export var stab_lift: float = 55.0
+@export var stab_px: float = 330.0
+@export var stab_lift: float = 25.0
 @export var stab_land: float = 200.0
 @export var stab_shake: float = 0.5
 @export var stab_stop: float = 0.05  ## 꽂히는 순간의 짧은 멎음 (초)
