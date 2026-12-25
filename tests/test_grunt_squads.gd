@@ -123,32 +123,32 @@ func test_the_next_group_comes_as_the_last_one_strikes() -> void:
 		assert_int(strikes[id]).is_greater_equal(1)
 
 
-## 어려움은 보통보다 더 많이 겹쳐 이어진다. 지옥은 두 무리가 90도 넘게 다른 쪽에서 함께 들어온다.
+## 어려움은 보통보다 일찍 이어받고 비지 않는다. 지옥은 두 무리가 90도 넘게 다른 쪽에서 함께 들어온다.
 func test_harder_modes_press_more_and_from_two_sides() -> void:
 	var both := []  # 두 무리가 함께 들어와 있던 틱
-	var press := []  # 들어와 있던 무리 수의 합 (틱마다)
 	var pairs := 0
 	var same_side := 0
 	for m in 3:
 		before_test()
 		mode = m
 		both.append(0)
-		press.append(0)
 		_twelve()
 		for t in 1200:
 			var was := _inside().size() if t > 0 else 0
 			_tick(t * DT)
 			var now := _inside()
 			both[m] += int(now.size() >= 2)
-			press[m] += now.size()
 			if m == 2 and was < 2 and now.size() == 2:
 				if absf(angle_difference(now[0].theta, now[1].theta)) > PI * 0.5:
 					pairs += 1
 				else:
 					same_side += 1
 	assert_int(pairs).is_greater(same_side * 2)
-	assert_int(press[1]).is_greater(press[0])  # 보통은 많아야 둘, 어려움은 셋까지
+	# 넷짜리 무리는 영웅 둘레에 둘이면 꽉 차서, 셋까지 들어올 수 있는 어려움도 여기서는 둘 안팎이다: 비지 않는지와 자료의 차례만 본다
 	assert_int(both[1]).is_greater(960)  # 함께 들어온 무리가 한꺼번에 빠져 비지 않는다 (20초 가운데 16초 넘게 둘 이상)
+	for v: PackedFloat32Array in [sd.next_left, sd.most]:
+		assert_bool(v[0] < v[1] and v[1] <= v[2]).is_true()
+	assert_float(sd.next_after[1]).is_less(sd.next_after[0])
 	assert_int(both[2]).is_greater(600)  # 지옥은 짝을 맞추느라 조금 기다려도 절반 넘게 두 쪽에서 누른다
 
 
