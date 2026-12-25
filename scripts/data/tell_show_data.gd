@@ -109,8 +109,16 @@ func windup_sfx_for(d: EnemyAttackData, level: int) -> StringName:
 	return StringName(kind_sfx.get(int(d.kind), &""))
 
 
+## 줄 양옆에 빠질 길 막기 띠(BossMark FLANKS)가 정말 깔린 예고인가. 양옆 띠는 어느 난이도든 처음부터 보이므로 가운데(제 띠)도 함께 보인다 —
+## 가운데만 늦거나 숨으면 맞는 자리가 빈틈으로 읽혔다 (사용자 12-25 '가'). 띠를 안 깐 줄 공격은 난이도 규칙 그대로.
+static func flanked(a: EnemyAttack) -> bool:
+	return a.escape_blocked.is_valid()  # BossMark.spawn이 양옆 띠를 깔 때만 넣고, 새 예고마다 비운다
+
+
 ## 이 예고의 바닥 그림을 지금 그리나 (a: 예고 중인 공격, level: 그 적의 난이도).
 func floor_visible(a: EnemyAttack, level: int) -> bool:
+	if flanked(a):
+		return true
 	match mode_for(level):
 		Mode.NONE:
 			return keeps_floor(a.data)
