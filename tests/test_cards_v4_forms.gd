@@ -158,29 +158,9 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 		was = w
 
 
-## 많은 진동·여진: 는 타마다 갈라짐이 한 벌 더 (0장은 예전 그대로 하나), 여진에는 돌이 솟는다 (31).
-func test_quake_draws_each_added_beat_and_the_aftershock() -> void:
-	var made := {}
-	for cards: Dictionary in [{}, {&"quake_heavy": 2}]:
-		var rb := _build(GW, cards)
-		_foe(Vector2(90, 0))
-		ctx.fx = auto_free(FxLayer.new())
-		add_child(ctx.fx)
-		var seen := {}
-		var on_add := func(n: Node) -> void:
-			if n is QuakeEarthFx:
-				seen[n.get_instance_id()] = true
-		get_tree().node_added.connect(on_add)
-		await _use(rb, &"tap", 1.2)
-		get_tree().node_added.disconnect(on_add)
-		made[cards.size()] = seen.size()
-		enemies.clear()
-	assert_int(made[1] - made[0]).is_equal(2)
-
-
-## 뇌진격 여진·정복자 되찍기에는 돌이 솟고, 0장에는 없다. 돌 하나 자리에는 제 벌만 그려진다 (여섯 벌이 겹쳐 뭉쳤다, 31).
+## 정복자 되찍기에는 돌이 솟고 (뇌진격은 test_quake_once), 0장에는 없다. 돌 하나 자리에는 제 벌만 그려진다 (여섯 벌이 겹쳐 뭉쳤다, 31).
 func test_second_strikes_throw_stones() -> void:
-	for row: Array in [[{}, &"tap", 0], [{&"major_aftershock": 1}, &"tap", 12], [{}, &"counter", 0], [{&"major_restamp": 1}, &"counter", 14]]:
+	for row: Array in [[{}, &"counter", 0], [{&"major_restamp": 1}, &"counter", 14]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())

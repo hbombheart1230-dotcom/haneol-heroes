@@ -50,16 +50,18 @@ extends SkillDef
 @export var beat_interval: float = 0.12
 @export var beat_last_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
-@export_group("큰 변형 · 여진")
-## 0보다 크면 이 시간(초) 뒤 같은 자리에 한 번 더 충격파 (피해 aftershock_ratio배).
+@export_group("큰 변형 · 땅이 이어 솟음 (12-25 사용자 '뇌진격이 두번씩 나와': 같은 자리에 또 내리찍던 여진을 바꿈)")
+## 0보다 크면 내리찍고 이 시간(초) 뒤부터 갈라진 금을 따라 땅이 가운데서 맞는 끝까지 이어 솟는다 (그림·소리·흔들림을 또 내지 않는다).
+## 솟음이 지나가는 적에게 피해 aftershock_ratio배 한 번. 띄우거나 끌거나 기절시키지 않는다.
 @export var aftershock_delay: float = 0.0
 @export var aftershock_ratio: float = 0.7
-@export_group("거듭 울림 (31: 많은 진동·여진이 0장과 똑같아 보였다)")
-## 이 타수까지는 예전 그림 그대로. 그 위(많은 진동) 타마다 땅이 다른 쪽으로 한 벌 더 갈라지고 돌이 튄다.
+## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
+@export var heave_time: float = 0.5
+@export var heave_sfx: StringName = &"rumble"
+@export_group("많은 진동 그림 (31)")
+## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금 위에서 돌이 더 솟는다 (갈수록 바깥, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
-## 돌이 튀는 세기: 거듭 울림 · 여진(완성).
-@export var rock_power: float = 0.45
-@export var aftershock_rock_power: float = 0.9
+@export var rock_power: float = 0.6
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
 ## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
@@ -92,7 +94,8 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim_dir(ctx, center)
 	shake_land()  # 한 번 내리찍기에 흔들림 한 번 (여진·뒤 박자엔 없음)
-	var hits := strike(ctx, center, damage, dir)
+	var made := []
+	var hits := strike(ctx, center, damage, dir, made)
 	if fx_beats:  # 짜인 연출 (첫 내리찍기만): 부채면 금 가르기 쪽 길, 원이면 바깥 → 안 소용돌이 (끌어당김 '안으로 모임');
 		# 맞은 적은 마지막 박자 + 끌려와 닿는 시각에 그 적의 그때 자리 몸 위 호 (FxBeatPlay가 적을 따라감)
 		var r := reach() if fan else radius
@@ -102,18 +105,23 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 			(func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * 0.6 * p - PI * 0.5) * r * lerpf(1.0, 0.35, p)),
 			FxBeatPlay.hits_of(targets_at(ctx, center, dir), land))
 	if aftershock_delay > 0.0:
-		var run := AftershockRun.new(self, ctx, center, dir)
+		var run := AftershockRun.new(self, ctx, center, dir, made[0] if made else null)
 		run.hits = hits
 		return run
 	return SkillRun.instant(hits)
 
 
 ## 충격파 한 번 (적마다 beats타). 맞을 적 수.
-## dir = 앞 금 가르기 쪽 (여진은 첫 내리찍기 쪽 그대로 — 그사이 내닫아도 뒤로 갈라지지 않게, 검토 12-09). 비면 지금 겨눈 쪽.
-func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2.ZERO, again: bool = false) -> int:
+## made에 이번 땅 그림(QuakeEarthFx)을 담아 준다. dir = 앞 금 가르기 쪽 (여진은 첫 내리찍기 쪽 그대로 — 그사이 내닫아도 뒤로 갈라지지 않게, 검토 12-09). 비면 지금 겨눈 쪽.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2.ZERO, made: Array = []) -> int:
 	if fan and dir.length_squared() < 0.0001:
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
+	var quake: QuakeEarthFx = null if fan else QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
+	if quake:
+		made.append(quake)
+		if aftershock_delay <= 0.0 and beats > shown_beats:
+			quake.stay(beat_interval * (beats - 1))  # 는 타가 끝날 때까지 같은 금이 남는다
 	if air_launch_px > 0.0:
 		AirLook.fan(targets)  # 그림만: 함께 뜬 몸 높이 엇갈림 (위로 읽기, 좌우로는 안 비킴 12-17)
 	if beats <= 1:
@@ -129,8 +137,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
-				if b >= shown_beats:
-					_more(ctx, center, false)
+				if b >= shown_beats and aftershock_delay <= 0.0 and is_instance_valid(quake):
+					quake.throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
@@ -144,16 +152,13 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
-		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
-		if again:
-			_more(ctx, center, true)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
 
 
 ## 땅 가르기 변형: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적을 (이미 맞았어도) 한 번씩 더. 반환: 맞힌 수 (시험).
-func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
+func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0, art: bool = true) -> int:
 	if split_lines <= 0 or ctx == null or ctx.player == null:
 		return 0
 	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
@@ -171,7 +176,7 @@ func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 
 			done[en.get_instance_id()] = true
 			if ctx.hit(en, dmg, false):
 				n += 1
-	if split_art:
+	if split_art and art:
 		FanWaveFx.spawn(ctx, split_art, center, face, far, 0)
 	return n
 
@@ -227,18 +232,6 @@ func reach_scale() -> float:
 	return fan.reach_mult if fan else 1.0
 
 
-## 거듭 울림 그림: 갈라짐 한 벌 더 (가운데 자국 없이) + 튀는 돌. after = 여진: 돌이 둘레 여러 곳에서 크게 솟는다.
-func _more(ctx: SkillContext, center: Vector2, after: bool) -> void:
-	if fan or earth == null or not is_instance_valid(ctx.fx):
-		return
-	var fx := QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
-	if fx:
-		fx.slam = false
-	var storm := GwStorm.of(ctx.fx)
-	if storm:
-		storm.rocks(center, radius, 12 if after else 5, aftershock_rock_power if after else rock_power)
-
-
 ## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).
 func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> void:
 	if ctx.fx and range_rings and fan == null:
@@ -248,24 +241,33 @@ func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> vo
 		ctx.shake(shake * shake_mult)
 
 
+## 이어 솟는 땅: 첫 내리찍기의 금을 따라 가운데서 맞는 끝까지 (heave_time초), 지나가는 적에게 피해 한 번.
 class AftershockRun extends SkillRun:
 	var skill: QuakeSkill
 	var ctx: SkillContext
 	var center: Vector2
 	var dir: Vector2
 	var left: float
+	var quake: QuakeEarthFx
+	var _done := {}
+	var _begun := false
 
-	func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO) -> void:
+	func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO, p_quake: QuakeEarthFx = null) -> void:
 		skill = p_skill
 		ctx = p_ctx
 		center = p_center
 		dir = p_dir
 		left = p_skill.aftershock_delay
+		quake = p_quake
+		if quake:
+			quake.heave(left, p_skill.heave_time)
 
 	## 구역 넘기: 옛 자리에 여진이 오지 않는다.
 	func cancel() -> bool:
 		if finished:
 			return false
+		if is_instance_valid(quake):
+			quake.calm()
 		finished = true
 		cancelled = true
 		return true
@@ -275,8 +277,23 @@ class AftershockRun extends SkillRun:
 			cancel()
 			return true
 		left -= delta
-		if left <= 0.0 and not finished:
-			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir, true)
+		if left > 0.0 or finished:
+			return finished
+		if not _begun:
+			_begun = true
+			if skill.heave_sfx != &"" and Feedback.instance:
+				Feedback.instance.play(skill.heave_sfx, 0.0)
+		var k := clampf(-left / maxf(skill.heave_time, 0.001), 0.0, 1.0)
+		for en in BeatHits.alive(skill.targets_at(ctx, center, dir)):
+			if _done.has(en.get_instance_id()) or en.global_position.distance_to(center) - SkillContext.edge_of(en) > skill.reach() * k:
+				continue
+			_done[en.get_instance_id()] = true
+			FxLayer.stack_key = en.get_instance_id()  # 첫 내리찍기 숫자에 쌓는다
+			if ctx.hit(en, roundi(skill.damage * skill.aftershock_ratio), false):
+				hits += 1
+			FxLayer.stack_key = 0
+		if k >= 1.0:
+			skill.split(ctx, center, [], dir, skill.aftershock_ratio, false)
 			finished = true
 		return finished
 
