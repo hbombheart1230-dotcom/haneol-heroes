@@ -74,16 +74,19 @@ func test_target_dying_first_moves_the_rock() -> void:
 		var run := RisingRockRun.new(q, ctx, Vector2.ZERO)
 		var t := 0.0
 		var killed := false
+		var hits := -1
 		while not run.finished and t < 3.0:
 			t += DT
 			if not killed and t > q.aftershock_delay + q.gather_time * 0.7:
 				killed = true
 				assert_object(run.foe).is_same(boss)
-				boss.health.current = 0
+				hits = int(boss.get_meta(&"n"))
+				enemies.erase(boss)
+				boss.free()  # 죽는 동작이 없는 적은 바로 지워진다
 				if all:
 					mid.health.current = 0
 			run.tick(DT)
-		assert_int(int(boss.get_meta(&"n"))).is_equal(0)
+		assert_int(hits).is_equal(0)
 		assert_int(int(mid.get_meta(&"n"))).is_equal(0 if all else 1)
 		assert_bool(run.fx == null).is_equal(all)
 		if not all:

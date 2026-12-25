@@ -12,6 +12,9 @@ var skill: ConquerorSkill
 var foe: Enemy
 var fx: DeepSealFx
 var pin: Dictionary
+var chosen := false  # 고른 적이 있다 (바로 지워진 적은 null과 같게 비교되니 따로 적는다)
+var sunk := false
+var mine := false  # 지금 묶임이 이 옥새가 건 것
 var spot := Vector2.INF  # 찍힌 자리 (적의 발)
 
 
@@ -29,6 +32,7 @@ func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, p_fo
 
 func _aim(p_foe: Enemy) -> void:
 	foe = p_foe
+	chosen = foe != null
 	pin["id"] = foe.get_instance_id() if foe else 0
 	if is_instance_valid(fx):
 		fx.aim(foe)
@@ -41,6 +45,8 @@ func _standing() -> bool:
 ## 고른 적이 먼저 쓰러졌거나 자리를 떴다: 찍히기 전이면 닿는 데서, 찍힌 뒤면 찍힌 자리에서 다시 고른다. 없으면 아무도 안 박힌다.
 func _again() -> void:
 	_aim(StrongestFoe.of(_here() if spot.is_finite() else StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, skill.radius)), center)))
+	if sunk and is_instance_valid(fx):  # 꺼지는 사이 바뀌었다: 새 적을 묶는다
+		fx.hold_for(_hold(), mine)
 
 
 func _here() -> Array[Enemy]:
@@ -48,11 +54,13 @@ func _here() -> Array[Enemy]:
 
 
 func tick(delta: float) -> bool:
-	if not finished and foe != null and not _standing() and is_instance_valid(ctx.player):
+	if not finished and chosen and not _standing() and is_instance_valid(ctx.player):
 		_again()
 	if not finished and left - delta <= skill.restamp_delay - AFTER and is_instance_valid(fx) and not fx.landed:
-		if foe != null and not StrongestFoe.fair([foe] as Array[Enemy], center).has(foe):
+		if _standing() and not StrongestFoe.fair([foe] as Array[Enemy], center).has(foe):
 			_again()  # 찍히기 전에 멀리 뛰어 나갔다
+		if foe == null:
+			fx.global_position = center  # 따라가던 자리(멀 수 있다)에 찍지 않는다
 		fx.land()  # 마지막 쾅 바로 뒤
 		spot = foe.global_position if foe else center
 		var ground := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
@@ -75,27 +83,30 @@ func _reach() -> float:
 func _begin() -> void:
 	if not spot.is_finite():
 		spot = foe.global_position if _standing() else center
-	if foe != null and not _here().has(foe):
+	if chosen and not _here().has(foe):
 		_again()
+	sunk = true
 	var hold := _hold()
 	if is_instance_valid(fx):
-		fx.sink(time, hold)
+		fx.sink(time, hold, mine)
 
 
-## 묶고, 묶인 시간(초)을 돌려준다 (0 = 안 묶임).
+## 묶고, 정말 묶인 시간(초)을 돌려준다 (0 = 안 묶임: 예고 중 · 외침 중에는 기절이 안 걸린다). 다른 기절이 이미 더 길면 그것에 맡긴다.
 func _hold() -> float:
+	mine = false
 	if not _standing() or BossBreak.immune(foe):
 		return 0.0
-	var hold := time + skill.seal_hold
-	if StrongestFoe.rank(foe) != 2:
-		foe.stun(hold)
-		return hold
+	var mid := StrongestFoe.rank(foe) == 2
+	var most := skill.seal_hold_mid if mid else time + skill.seal_hold
 	var now := EnemyAttack.now_sec()
-	if now < float(foe.get_meta(FREE, -INF)):
+	if mid and now < float(foe.get_meta(FREE, -INF)):
 		return 0.0
-	foe.set_meta(FREE, now + skill.seal_hold_mid + skill.seal_rest)
-	foe.stun(skill.seal_hold_mid / maxf(foe.data.stun_scale, 0.1))  # 배율을 지나 seal_hold_mid초
-	return skill.seal_hold_mid
+	var before := foe._stun_left
+	foe.stun(most / maxf(foe.data.stun_scale, 0.1) if mid else most)  # 중장: 배율을 지나 seal_hold_mid초
+	mine = foe._stun_left > before
+	if mid and mine:
+		foe.set_meta(FREE, now + most + skill.seal_rest)
+	return minf(foe._stun_left, most)
 
 
 func _end() -> void:

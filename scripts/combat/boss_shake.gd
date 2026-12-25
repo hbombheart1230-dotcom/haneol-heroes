@@ -73,8 +73,7 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 				n += 0 if c.spilled else 1  # 화접도에서 갈라진 나비는 게이지 몫이 없다 (한 번 부름에 세 배로 깎이던 것, 검토 30)
 	var seal := MetaRef.live(e, DeepSealFx.META) as DeepSealFx
 	if seal and seal.bound() >= d.shake_delay:
-		seal.release()
-		e._stun_left = 0.0
+		seal.shake_off()
 		n += 1
 	if n <= 0:
 		return

@@ -55,17 +55,24 @@ func test_target_dying_first_moves_the_seal() -> void:
 	for late in [false, true]:
 		var c := _open([[Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(-60, 40), MID], [Vector2(170, 0), SOLDIER]])
 		var pin := {}
+		var first := enemies[0]
+		var mid := enemies[1]
+		var far := enemies[2]
 		var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0, pin)
 		assert_int(pin["id"]).is_equal(enemies[0].get_instance_id())
+		var gone := false
 		var t := 0.0
 		while not run.finished and t < 3.0:
 			t += DT
-			if enemies[0].health.current > 0 and (run.fx.landed if late else t > 0.1):
-				enemies[0].health.current = 0
+			if not gone and (run.fx.landed if late else t > 0.1):
+				gone = true
+				enemies.erase(first)
+				first.free()  # 죽는 동작이 없는 적은 바로 지워진다
 			run.tick(DT)
-		assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
-		assert_int(pin["id"]).is_equal(enemies[1].get_instance_id())
-		assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_true()
+		assert_int(int(mid.get_meta(&"n"))).is_equal(1)
+		assert_int(int(far.get_meta(&"n"))).is_equal(0)
+		assert_int(pin["id"]).is_equal(mid.get_instance_id())
+		assert_bool(mid.has_meta(DeepSealFx.META)).is_true()
 		run.fx.free()
 
 
@@ -107,6 +114,35 @@ func test_mid_commander_is_held_briefly_and_not_again() -> void:
 	assert_float(again.fx.bound()).is_less(0.0)
 	run.fx.free()
 	again.fx.free()
+
+
+## 떨쳐내기는 남이 건 긴 기절을 지우지 않는다. 기절이 안 걸리면 묶인 것으로 치지 않는다 (재검토 12-26).
+func test_shaking_off_keeps_other_stuns() -> void:
+	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
+	var e := enemies[0]
+	e._stun_left = 2.0
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
+	while not run.finished:
+		run.tick(DT)
+	assert_bool(run.mine).is_false()
+	assert_bool(e.has_meta(DeepSealRun.FREE)).is_false()
+	run.fx._t += BossShake.DATA.shake_delay + 0.01
+	BossShake.tick(e)
+	assert_float(e._stun_left).is_greater(1.0)
+	run.fx.free()
+
+
+## 졸병은 박힌 동안 묶이고, 대장은 안 묶인다.
+func test_who_is_held() -> void:
+	for row: Array in [[SOLDIER, true], [BOSS, false]]:
+		var c := _open([[Vector2(60, 0), row[0]]])
+		enemies[0].health.current = 9999
+		var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+		while not run.finished:
+			run.tick(DT)
+		assert_bool(run.fx.bound() >= 0.0).is_equal(row[1])
+		assert_bool(enemies[0]._stun_left > 0.0).is_equal(row[1])
+		run.fx.free()
 
 
 ## 어떻게 끝나든 (다 걷힘 · 박힌 채 죽음 · 그림이 먼저 사라짐 · 재질 갈아 끼움) 몸은 잘린 채 남지 않는다 (검토 12-26).

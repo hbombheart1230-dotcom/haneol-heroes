@@ -10,6 +10,7 @@ var skill: QuakeSkill
 var dir: Vector2
 var quake: QuakeEarthFx
 var foe: Enemy
+var chosen := false  # 고른 적이 있다 (바로 지워진 적은 null과 같게 비교되니 따로 적는다)
 var spot := Vector2.ZERO  # 솟을 자리 (고른 순간의 발밑)
 var fx: RisingRockFx
 
@@ -27,7 +28,7 @@ func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: V
 ## 모여드는 동안은 아무도 안 맞고, 다 모인 순간 솟는 자리의 적 하나만 맞는다 (고른 적이 거기 있으면 그 적).
 func _targets() -> Array[Enemy]:
 	var out: Array[Enemy] = []
-	if foe != null and not _standing():
+	if chosen and not _standing():
 		_aim(_pick())
 		if is_instance_valid(fx):
 			if foe:
@@ -45,6 +46,7 @@ func _targets() -> Array[Enemy]:
 
 func _aim(p_foe: Enemy) -> void:
 	foe = p_foe
+	chosen = foe != null
 	if foe:
 		spot = foe.global_position
 

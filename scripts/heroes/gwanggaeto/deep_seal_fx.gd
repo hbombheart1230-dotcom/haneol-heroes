@@ -31,6 +31,7 @@ var _mat: ShaderMaterial
 var _feet := Vector2.ZERO  # 적의 발 (옥새 가운데에서)
 var _given := 0.0
 var _hold := 0.0      # 묶인 시간 (0 = 안 묶임)
+var _mine := false    # 옥새가 건 묶임 (남이 건 더 긴 기절이면 거짓)
 var _up_at := INF     # 도로 올라서기 시작한 때
 var _cut: ShaderMaterial  # 마지막으로 가린 재질
 
@@ -64,9 +65,12 @@ static func warm(parent: Node) -> void:
 
 ## 지금 몸 그림을 내릴 px (EnemySprite). 땅 아래를 가릴 수 있는 3D 그림만.
 static func depth(e: Enemy) -> float:
-	if not e.has_meta(META) or e.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 내린다
+	if not e.has_meta(META):
 		return 0.0
 	var n := MetaRef.live(e, META) as DeepSealFx
+	if n and e.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 내린다
+		n._given = 0.0
+		return 0.0
 	if n == null or EnemySprite3D.rig_of(e) == null:
 		return 0.0
 	n._given = PilsalIceSink._tall(e) * KNEE * (KNELT if BossBreak.broken(e) else 1.0) * n.held()
@@ -101,6 +105,20 @@ func release() -> void:
 	_up_at = minf(_up_at, _t)
 
 
+## 떨치고 나온다: 옥새가 건 묶임만 푼다 (갑옷 깨짐처럼 남이 건 더 긴 기절은 그대로).
+func shake_off() -> void:
+	if _mine and foe._stun_left <= _hold - bound() + 0.05:
+		foe._stun_left = 0.0
+	release()
+
+
+## 꺼지는 사이 적이 바뀌었다: 지금부터 hold초.
+func hold_for(hold: float, mine: bool) -> void:
+	_hold = _t - _sink_at + hold if hold > 0.0 else 0.0
+	_mine = mine
+	_up_at = INF
+
+
 func _gone() -> float:
 	if _sink_at < 0.0:
 		return clampf((_t - 0.9) / FADE, 0.0, 1.0)  # 꺼지기 전에 그만뒀다
@@ -126,11 +144,12 @@ func land() -> void:
 
 
 ## 찍힌 자리가 time초에 걸쳐 꺼진다. 몸은 hold초(묶인 동안)만 박혀 있고, 안 묶이면 다 꺼지자마자 올라선다.
-func sink(time: float, hold: float = 0.0) -> void:
+func sink(time: float, hold: float = 0.0, mine: bool = true) -> void:
 	land()
 	_sink_at = _t
 	_sink_time = maxf(time, 0.01)
 	_hold = hold
+	_mine = mine
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
