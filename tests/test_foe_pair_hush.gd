@@ -122,7 +122,7 @@ func test_one_squad_off_the_way_keeps_hitting() -> void:
 	_open(1, 2)
 	GruntSquads.clear()
 	var g := _ready_grunt(Vector2(150, 0), 2)
-	var sd := GruntSquadData.new()
+	var sd: GruntSquadData = GruntSquadData.get_default().duplicate()
 	GruntSquads.report(g.get_instance_id(), sd, _at, Vector2.ZERO, PackedVector2Array(), g.global_position, 0.0, 0)
 	GruntSquads.squad_of(g.get_instance_id()).inside = true
 	_tell(0.4)
