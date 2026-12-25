@@ -347,6 +347,7 @@ func _call(hero: Node2D) -> void:
 	step = Step.CALL
 	left = data.call_time
 	_called = true
+	for e: Enemy in [herder, waiter]: e.attack.hold(0.2)  # 외친 그 틱에 제 공격을 시작해 협공이 미뤄지던 것 (12-25 촬영)
 	waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
 	if move:
 		FoePairMoves.begin(self, hero)

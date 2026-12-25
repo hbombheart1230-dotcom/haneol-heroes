@@ -203,6 +203,30 @@ func test_pincer_forms_on_a_running_hero() -> void:
 	assert_int(pairs.step).is_equal(FoePairs.Step.HERD)
 
 
+## 외친 그 틱에 준비돼 있던 제 공격이 먼저 나가지 않는다.
+func test_own_attacks_wait_from_the_shout_itself() -> void:
+	for k in [PINCER, HERD]:
+		pairs.only = k
+		var a := _foe("waegun_captain", Vector2(0, -110))
+		var b := _foe("waegun_captain", Vector2(120, 0))
+		pairs.pair(a, b)
+		_run(pairs.data.first_wait - 0.1)
+		for e: Enemy in [a, b]:
+			e.attack.cancel()
+			e.attack.hold_left = 0.2
+			e.attack._cooldown = 0.0
+		_until(FoePairs.Step.CALL)
+		for e: Enemy in [a, b]:
+			assert_float(e.attack.hold_left).is_greater(0.0)
+		_run(0.3)
+		assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+		a.free()
+		b.free()
+		pairs.herder = null
+		pairs.waiter = null
+
+
 ## 외치기 전에 시작한 다른 적장의 예고가 끝나야 시작한다.
 func test_waits_for_a_telegraph_already_up() -> void:
 	pairs.only = RUSH
