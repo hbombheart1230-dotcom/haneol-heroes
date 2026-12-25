@@ -44,6 +44,14 @@ func screen_rect() -> Rect2:
 	return vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 
 
+## 순수: 화면 사각에서 위(체력 막대·안내 글)와 아래(기술 단추) 몫을 뺀 자리 — 화면 밖 화살표가 그 밑에 깔려 안 보이던 것 (12-25: 깃발 셋인데 화살 둘).
+static func clear_of_hud(screen: Rect2, inset: float) -> Rect2:
+	var f := Feedback.feel_data()
+	var up := maxf(f.hud_top_px / 1280.0 * screen.size.y + inset * 0.5, inset)
+	var down := maxf(f.hud_bottom_px / 1280.0 * screen.size.y + inset * 0.5, inset)
+	return Rect2(screen.position + Vector2(inset, up), screen.size - Vector2(inset * 2.0, up + down))
+
+
 ## 순수: 사각 r 안 from에서 to 쪽으로 나아가 r 가장자리에 닿는 점 (to가 안이면 to).
 static func edge_point(r: Rect2, from: Vector2, to: Vector2) -> Vector2:
 	if r.has_point(to):
@@ -83,7 +91,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not is_instance_valid(boss):  # 우두머리가 먼저 지워진 그 틀 (다음 _process가 걷는다)
 		return
-	var view := screen_rect().grow(-d.guide_inset)
+	var screen := screen_rect()
+	var mid := screen.get_center()
+	var view := clear_of_hud(screen, d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
 	var answer := BossPilsalAnswer.answering(boss)  # 답 창 표식은 공용 AnswerMark (12-18 메인)
 	for f in _live():
@@ -92,8 +102,8 @@ func _draw() -> void:
 			BossFlagGuideLook.ground(self, d, fp, pulse)
 			BossFlagGuideLook.tether(self, d, fp, boss.global_position - global_position, _t)
 			if not answer and view.has_area() and not view.has_point(f.global_position):  # 답 창엔 한지빛 화살 하나만
-				var at2 := edge_point(view, view.get_center(), f.global_position) - global_position
-				BossFlagGuideLook.pointer(self, d, at2, (f.global_position - view.get_center()).angle(), pulse)
+				var at2 := edge_point(view, mid, f.global_position) - global_position
+				BossFlagGuideLook.pointer(self, d, at2, (f.global_position - mid).angle(), pulse)
 			continue
 		_dash(f.global_position, boss.global_position)
 		if d.guide_ring > 0.0:  # 줄 끝 = 군기: 숨쉬는 붓 고리 (Codex 12-17)
@@ -101,8 +111,8 @@ func _draw() -> void:
 			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.3, d.guide_shadow)
 			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.0, Color(d.guide_color, d.guide_color.a * pulse))
 		if not answer and view.has_area() and not view.has_point(f.global_position):  # 답 창엔 AnswerMark 화살만
-			var at := edge_point(view, view.get_center(), f.global_position)
-			var ang := (f.global_position - view.get_center()).angle()
+			var at := edge_point(view, mid, f.global_position)
+			var ang := (f.global_position - mid).angle()
 			var sz := Vector2(d.guide_arrow, d.guide_arrow * 0.8)
 			InkPaint.stamp(self, InkPaint.DOT, at - global_position, 0.0, sz * 1.5, d.guide_shadow)  # 먹 방울 바탕 (밝은 판에서도 읽히게)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz * 1.25, d.guide_shadow)
