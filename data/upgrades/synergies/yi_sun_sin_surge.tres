@@ -18,6 +18,7 @@ color = Color(0.55, 0.85, 1, 1)
 script = ExtResource("1_def")
 min_level = 0
 id = &"yi_surge_finish"
+line = "울돌목 뒤 해룡참 두 번"
 title = "노도 마무리"
 description = "반격 뒤 3초 안에 낸 해룡참이
 한 번 더 휘감는다 (피해 60%)."

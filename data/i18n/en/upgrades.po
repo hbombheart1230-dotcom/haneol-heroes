@@ -1199,3 +1199,75 @@ msgstr "Canvas · Twin Canvas"
 
 msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
 msgstr "A smaller canvas also opens\non the crowd beside it"
+
+msgid "해룡참이 더 멀리 닿는다"
+msgstr "Dragon Cleave reaches farther"
+
+msgid "해룡참이 한 번 더 벤다"
+msgstr "Dragon Cleave cuts again"
+
+msgid "파도격이 더 굵어진다"
+msgstr "Tide Strike grows wider"
+
+msgid "파도격이 한 번 더 벤다"
+msgstr "Tide Strike cuts again"
+
+msgid "칼바람이 더 넓어진다"
+msgstr "Blade Gale spreads wider"
+
+msgid "칼바람이 세 번 더 벤다"
+msgstr "Blade Gale: 3 more cuts"
+
+msgid "기를 더 빨리 모은다"
+msgstr "Charge faster"
+
+msgid "울돌목이 더 멀리 닿는다"
+msgstr "Roaring Strait reaches farther"
+
+msgid "울돌목이 한 번 더 벤다"
+msgstr "Roaring Strait cuts again"
+
+msgid "반격할 틈이 길어진다"
+msgstr "Longer counter window"
+
+msgid "내닫기가 더 빨리 찬다"
+msgstr "Dash refills faster"
+
+msgid "공격을 한 번 막는다"
+msgstr "Blocks one hit"
+
+msgid "평타가 더 빨라진다"
+msgstr "Attack faster"
+
+msgid "걸음이 더 빨라진다"
+msgstr "Move faster"
+
+msgid "벤 자리가 또 벤다"
+msgstr "The cut keeps cutting"
+
+msgid "세 번째마다 검기 여덟 줄"
+msgstr "Every third: 8 sword waves"
+
+msgid "파도격이 지난 길도 벤다"
+msgstr "Your last path cuts again"
+
+msgid "졸병이 미끄러져 부딪힌다"
+msgstr "Grunts slide and crash"
+
+msgid "칼바람이 양옆도 벤다"
+msgstr "Blade Gale cuts both sides"
+
+msgid "칼바람이 한 줄로 멀리"
+msgstr "One long line of blades"
+
+msgid "울돌목 뒤 세 번 더 벤다"
+msgstr "3 more cuts after a Counter"
+
+msgid "울돌목에 검기 여덟 줄"
+msgstr "Counter fires 8 sword waves"
+
+msgid "젖은 적을 더 세게 벤다"
+msgstr "Cut soaked foes harder"
+
+msgid "울돌목 뒤 해룡참 두 번"
+msgstr "Counter, then Cleave twice"

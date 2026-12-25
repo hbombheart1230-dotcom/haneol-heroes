@@ -1,0 +1,54 @@
+extends SceneTree
+## 새 패 화면 (한눈에 읽히는 패) (12-25): 순신 보통 셋 · 큰 변형 · 짝이 이어지는 셋. 진짜 main 장면, 진짜 패 화면. 화면의 글을 [글] 줄로 찍는다.
+## godot --path . --resolution 720x1600 -s res://tools/shots/card_screen_new.gd -- <출력> <접두사>
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(a[0])
+	GameSettings.settings_path = OS.get_user_data_dir() + "/cards29_%d.cfg" % OS.get_process_id()
+	var m: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	(m.player as Player).grant_invulnerability(99999.0)
+	for i in 320:
+		await process_frame
+	await _shot(m, a, "1_normal", [&"haeryong_wide", &"haeil_more", &"counter_more"], false, {})
+	await _shot(m, a, "2_form", [&"major_triple", &"major_lance"], true, {&"haeil_more": 1})
+	await _shot(m, a, "3_pair", [&"haeil_big", &"haeryong_deep", &"pado_long"], false, {&"pado_more": 1, &"counter_power": 1})
+	quit()
+
+
+func _shot(m: Node, a: PackedStringArray, name: String, ids: Array, major: bool, held: Dictionary) -> void:
+	var b: RunBuild = m.build
+	var all: Array = b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades
+	for u: UpgradeDef in all:
+		for i in int(held.get(u.id, 0)):
+			if int(m.progress.stacks.get(u.id, 0)) <= i:
+				b.apply(u)
+				m.progress.stacks[u.id] = i + 1
+	var pick: Array[UpgradeDef] = []
+	for id: StringName in ids:
+		for u: UpgradeDef in all:
+			if u.id == id and u.weight > 0.0:
+				pick.append(u)
+	m.seal_choice.open(pick, m.player.global_position, major, m.progress.stacks, 1)
+	var c: UpgradeCards = m.seal_choice.cards
+	c._age = 1.0
+	for i in 6:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s_%s.png" % [a[0], a[1], name])
+	print("[글] %s|제목|%s" % [name, "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"])
+	for i in pick.size():
+		var u := pick[i]
+		var t := PackedStringArray()
+		for r in UpgradeCardLayout.rows(c, u, c.card_rect(i)):
+			t.append(String(r["text"]))
+		if c.pair_of(u):
+			t.append(c.pair_of(u).line)
+		print("[글] %s|%s|%s" % [name, u.id, " / ".join(t)])
+	m.seal_choice.close()
+	for i in 4:
+		await process_frame
