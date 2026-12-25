@@ -46,6 +46,14 @@ func test_line_goes_up_once_and_yields_to_another_tip() -> void:
 	assert_bool(FoePairNote.show_line("앞뒤에서 온다", UiStyle.PAPER, d)).is_false()
 
 
+func test_place_steps_aside_for_heads() -> void:
+	var d := FoePairs.table()
+	var view := Vector2(720, 1280)
+	assert_float(FoePairNote.pick_y(view, 260.0, d, [])).is_equal(d.note_ys[0])
+	var head: Array[Rect2] = [Rect2(280, 150, 160, 130)]
+	assert_float(FoePairNote.pick_y(view, 260.0, d, head)).is_greater(0.24)
+
+
 func test_lines_are_short() -> void:
 	var d := FoePairs.table()
 	for m in d.moves:

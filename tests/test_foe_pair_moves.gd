@@ -181,7 +181,7 @@ func test_guard_turns_with_the_hero_but_a_run_gets_around() -> void:
 		var g := _shield(Vector2(0, -300))
 		var guard: Enemy = g[0]
 		var bow: Enemy = g[1]
-		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(130.0)
+		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(190.0)
 		var from := guard.global_position
 		_run(3.0, func() -> bool:
 			var off := player.global_position - bow.global_position

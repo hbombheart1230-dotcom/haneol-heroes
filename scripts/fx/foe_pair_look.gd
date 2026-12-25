@@ -27,17 +27,31 @@ static func called(p: FoePairs, _hero: Node2D) -> void:
 	var d := p.data
 	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
 		HeadMark.put(e, HeadMark.Kind.PAIR, d.mark_time)
-	if FoePairNote.fresh(p.last, d.note_times) and _say(p.call_text(), UiStyle.PAPER, d):
+	if FoePairNote.fresh(p.last, d.note_times) and _say(p.call_text(), UiStyle.PAPER, p):
 		FoePairNote.count_up(p.last, d.note_times)
 
 
 static func broke(p: FoePairs, hero: Node2D) -> void:
 	if _fx() and hero and is_instance_valid(hero):
-		_say(p.data.break_text, UiStyle.GOLD, p.data)
+		_say(p.data.break_text, UiStyle.GOLD, p)
 
 
-static func _say(text: String, col: Color, d: FoePairData) -> bool:
-	if not FoePairNote.show_line(text, col, d):
+static func _say(text: String, col: Color, p: FoePairs) -> bool:
+	var avoid: Array[Rect2] = []
+	for one in [p.herder, p.waiter]:  # 지금 자리와 뛰어갈 자리의 머리·이름표
+		if FoePairs._alive(one):
+			var e: Enemy = one
+			avoid.append(_head(e, e.global_position))
+			if e.has_meta(FoePairMoves.GOAL):
+				avoid.append(_head(e, (e.get_meta(FoePairMoves.GOAL) as Array)[0]))
+	if not FoePairNote.show_line(text, col, p.data, avoid):
 		return false
-	loud_until = Time.get_ticks_msec() + int(d.note_time * 1000.0)
+	loud_until = Time.get_ticks_msec() + int(p.data.note_time * 1000.0)
 	return true
+
+
+## e가 at에 섰을 때 머리와 이름표가 차지하는 화면 자리.
+static func _head(e: Enemy, at: Vector2) -> Rect2:
+	var ct := e.get_viewport().get_canvas_transform()
+	var top := ct * (at + GuardIcon.spot(e, GuardIconData.get_default()))
+	return Rect2(top + Vector2(-80, -30), Vector2(160, 130))

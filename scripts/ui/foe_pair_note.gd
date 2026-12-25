@@ -10,9 +10,11 @@ var data: FoePairData
 var _text := ""
 var _col := Color.WHITE
 var _left := 0.0
+var _y := 0.158
 
 
-static func show_line(text: String, col: Color, d: FoePairData) -> bool:
+## avoid = 비킬 자리들 (화면 좌표, 두 적의 머리와 이름표).
+static func show_line(text: String, col: Color, d: FoePairData, avoid: Array[Rect2] = []) -> bool:
 	var tip := FirstTimeTip.instance
 	if tip == null or not is_instance_valid(tip) or tip.is_showing() or _hud_busy(tip.get_parent()) or BigBeatCueView.word_up():
 		return false  # 다른 띠가 떠 있으면 겹치지 않게 이번엔 안 띄운다
@@ -29,8 +31,32 @@ static func show_line(text: String, col: Color, d: FoePairData) -> bool:
 	n._text = text
 	n._col = col
 	n._left = d.note_time
+	n._y = pick_y(n.size, n._box_w(), d, avoid)
 	n.queue_redraw()
 	return true
+
+
+## 순수: 비킬 것과 가장 덜 겹치는 자리 (같으면 앞의 것).
+static func pick_y(view: Vector2, w: float, d: FoePairData, avoid: Array[Rect2]) -> float:
+	var best := d.note_ys[0]
+	var least := INF
+	for y in d.note_ys:
+		var box := _box(view, w, y, d.text_px)
+		var over := 0.0
+		for r in avoid:
+			over += box.intersection(r).get_area()
+		if over < least - 1.0:
+			least = over
+			best = y
+	return best
+
+
+static func _box(view: Vector2, w: float, y: float, px: int) -> Rect2:
+	return Rect2((view.x - w) * 0.5, view.y * y - px * 0.85, w, px * 1.7)
+
+
+func _box_w() -> float:
+	return minf(UiStyle.TITLE_FONT.get_string_size(Loc.t(_text), HORIZONTAL_ALIGNMENT_LEFT, -1, data.text_px).x + data.text_px * 1.6, size.x)
 
 
 static func _hud_busy(n: Node) -> bool:
@@ -65,8 +91,8 @@ func _draw() -> void:
 		return
 	var a := clampf(_left / 0.25, 0.0, 1.0)
 	var px := data.text_px
-	var w := minf(UiStyle.TITLE_FONT.get_string_size(Loc.t(_text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + px * 1.6, size.x)
-	var box := Rect2((size.x - w) * 0.5, size.y * data.note_y - px * 0.85, w, px * 1.7)
+	var w := _box_w()
+	var box := _box(size, w, _y, px)
 	draw_rect(box, Color(UiStyle.LACQUER, 0.88 * a))
 	draw_line(box.position, Vector2(box.end.x, box.position.y), Color(UiStyle.GOLD, a), 2.0)
 	draw_line(Vector2(box.position.x, box.end.y), box.end, Color(UiStyle.GOLD, a), 2.0)

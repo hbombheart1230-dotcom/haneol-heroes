@@ -43,9 +43,9 @@ extends Resource
 @export_group("보이기")
 @export var call_text: String = "몰아넣어라!"
 @export var break_text: String = "협공이 깨졌다"
-## 안내 띠 (FoePairNote): 글 크기 · 화면 높이 몫의 자리 (위쪽 막대·물결 줄 아래, 연타 수 위) · 떠 있는 초 · 종류마다 처음 몇 번만.
-@export var text_px: int = 40
-@export var note_y: float = 0.205
+## 안내 띠 (FoePairNote): 글 크기 · 화면 높이 몫의 자리들 (앞에서부터, 두 적의 머리·이름표와 안 겹치는 첫 자리) · 떠 있는 초 · 종류마다 처음 몇 번만.
+@export var text_px: int = 36
+@export var note_ys: PackedFloat32Array = PackedFloat32Array([0.158, 0.205, 0.255, 0.79])
 @export var note_time: float = 1.5
 @export var note_times: int = 3
 ## 외치는 순간 두 적 머리 위에 같은 표식 (HeadMark PAIR)이 떠 있는 시간 (초). 늘 떠 있는 표시는 없다 (사용자 12-24).
