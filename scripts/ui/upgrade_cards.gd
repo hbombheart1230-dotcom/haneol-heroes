@@ -296,20 +296,26 @@ func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
 	if sk == null:
 		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
 		return
-	var half := DOT_R * 3.0 * SkillRows.full() * 0.5 + 8.0
+	var dot := minf(DOT_R, dot_fit(r.size.x, SkillRows.full()))  # 넷 + 넷도 패 폭 안에
+	var half := dot * 3.0 * SkillRows.full() * 0.5 + dot * 0.9
 	for row: StringName in [&"wide", &"many"]:
-		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.full(), k)
+		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.full(), k, dot)
 
 
-func _dots(mid: Vector2, have: int, add: int, n: int, k: float) -> void:
+## 두 줄 n + n개가 패 폭 w 안에 들어가는 점 반지름 (양옆 14px 비움).
+static func dot_fit(w: float, n: int) -> float:
+	return (w - 28.0) / (6.0 * n + 1.8)
+
+
+func _dots(mid: Vector2, have: int, add: int, n: int, k: float, dot: float = DOT_R) -> void:
 	for j in n:
-		var at := mid + Vector2((j - (n - 1) * 0.5) * DOT_R * 3.0, 0.0)
+		var at := mid + Vector2((j - (n - 1) * 0.5) * dot * 3.0, 0.0)
 		if j < have:
-			InkPaint.wash(self, at, DOT_R * 1.2, Color(UiStyle.PAPER, k))
+			InkPaint.wash(self, at, dot * 1.2, Color(UiStyle.PAPER, k))
 		elif j < have + add:
-			InkPaint.wash(self, at, DOT_R * 1.35, Color(UiStyle.GOLD, k * (0.65 + 0.35 * sin(_age * 5.0))))
+			InkPaint.wash(self, at, dot * 1.35, Color(UiStyle.GOLD, k * (0.65 + 0.35 * sin(_age * 5.0))))
 		else:
-			InkPaint.ring(self, at, DOT_R, Color(UiStyle.PAPER, 0.5 * k))
+			InkPaint.ring(self, at, dot, Color(UiStyle.PAPER, 0.5 * k))
 
 
 ## 고르면 짝이 맞는 순간에만: 이어진 두 기술의 그림과 한 줄 (패 바로 아래).

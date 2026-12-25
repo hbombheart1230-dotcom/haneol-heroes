@@ -171,3 +171,11 @@ func test_rules_yi_reach_and_forward_only() -> void:
 func test_top_level_mark_is_not_a_packed_value() -> void:
 	assert_bool(SkillRows.packed(FxCoverage.TOP_LEVEL)).is_false()
 	assert_int(SkillGrowthData.get_default().stage_of(FxCoverage.TOP_LEVEL)).is_equal(4)
+
+
+## 넷 + 넷 점도 S20 패 폭(약 205px) 안에 든다.
+func test_eight_dots_fit_the_card() -> void:
+	for n in [3, 4, 5]:
+		var dot := minf(UpgradeCards.DOT_R, UpgradeCards.dot_fit(205.0, n))
+		assert_float(dot * 3.0 * n * 2.0 + dot * 1.8).is_less_equal(205.0 - 27.0)
+		assert_float(dot).is_greater(4.5)

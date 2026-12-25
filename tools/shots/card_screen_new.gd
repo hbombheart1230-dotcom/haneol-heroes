@@ -17,10 +17,12 @@ func _run() -> void:
 	await _shot(m, a, "1_first", [&"haeryong_wide", &"haeil_more", &"swift"], false, {})
 	await _shot(m, a, "2_middle", [&"haeryong_deep", &"haeil_big", &"vitality"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 1})
 	await _shot(m, a, "3_finish", [&"counter_more", &"haeil_big", &"pado_long"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 2, &"pado_more": 1})
+	SkillGrowthData.mode = 1  # 어려움: 넷 + 넷, 두 칸을 함께 올리는 고르기
+	await _shot(m, a, "4_hard_two", [&"haeryong_wide", &"haeil_big", &"blade"], false, {&"haeryong_wide": 2, &"haeryong_deep": 4, &"haeil_more": 4, &"haeil_big": 2}, 2)
 	quit()
 
 
-func _shot(m: Node, a: PackedStringArray, name: String, ids: Array, major: bool, held: Dictionary) -> void:
+func _shot(m: Node, a: PackedStringArray, name: String, ids: Array, major: bool, held: Dictionary, steps: int = 1) -> void:
 	var b: RunBuild = m.build
 	var all: Array = b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades
 	for u: UpgradeDef in all:
@@ -33,7 +35,7 @@ func _shot(m: Node, a: PackedStringArray, name: String, ids: Array, major: bool,
 		for u: UpgradeDef in all:
 			if u.id == id and u.weight > 0.0:
 				pick.append(u)
-	m.seal_choice.open(pick, m.player.global_position, major, m.progress.stacks, 1)
+	m.seal_choice.open(pick, m.player.global_position, major, m.progress.stacks, steps)
 	var c: UpgradeCards = m.seal_choice.cards
 	c._age = 1.0
 	for i in 6:
