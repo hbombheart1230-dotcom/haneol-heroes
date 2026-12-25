@@ -54,12 +54,14 @@ extends SkillDef
 @export var pillar_first_stay: float = 0.28
 ## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
 @export var pillar_grow: float = 1.0
+@export var pillar_hit: float = 0.93  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
+@export var pillar_side: float = 0.5  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
 ## 변형 튀는 벼락: 0보다 크면 기둥은 한 번만 꽂히고, 거기서 이만큼의 적에게 번갯줄이 이어진다 (BoltWebZone). 한 번 = damage × leap_ratio.
 @export var leap_count: int = 0
-@export var leap_ratio: float = 1.35
-@export var leap_near: float = 2.8  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
+@export var leap_ratio: float = 1.32
+@export var leap_near: float = 2.86  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
 @export var leap_big: float = 4.0  ## 거듭 꽂히던 것을 한 방에: 큰 벼락 하나의 피해 배율
-@export var leap_root: float = 2.2  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
+@export var leap_root: float = 4.75  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
@@ -133,14 +135,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
 			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
 		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
-		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, null, false, false, post)
+		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, null, false, false, post, tg if pillar > 1 else null)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			if leap_count > 0 and pillar > 1:
 				_leap(ctx, tg, t + last_gap)
 				pillar = 0
 			for k in range(1, pillar):  # 한 기둥: 같은 자리에 거듭
-				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true, k < pillar - 1, post)
+				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true, k < pillar - 1, post, tg)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
 			if pillar > 0 and pillar_grow <= 1.0:
 				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1))
@@ -211,7 +213,7 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
 ## again = 한 기둥의 둘째부터 (멈칫·흔들림 없이). thin = 그 가운데 것은 가는 벼락 그림 (굵은 기둥은 처음과 끝만: 맞는 적이 보이게, 판정은 같다). struck: 비지 않은 사전을 주면 이미 든 적은 건너뛰고 맞은 적을 넣는다 (벼락 길: 한 적은 한 줄기만, 독립 검토 12-16).
-func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, struck = null, again: bool = false, thin: bool = false, post: StandBoltFx = null) -> int:
+func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, struck = null, again: bool = false, thin: bool = false, post: StandBoltFx = null, aim_at: Enemy = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
@@ -234,7 +236,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 				if last_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(last_sfx, 0.0, 0.85)
 			elif again:
-				storm.land_again(at, sr + splash_edge_px)
+				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0)
 			elif big:
 				storm.land_big(at, sr + splash_edge_px, leap_count > 0)
 			else:
@@ -254,7 +256,10 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			if struck.has(en.get_instance_id()):
 				continue
 			struck[en.get_instance_id()] = true
-		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
+		var blow := dmg
+		if big and pillar_grow > 1.0 and aim_at != null:
+			blow = roundi(dmg * (pillar_hit if en == aim_at else pillar_side))
+		rake.schedule(en, delay, _crackle(blow), _no_push(), Vector2.DOWN, Callable())
 		n += 1
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
 	return n

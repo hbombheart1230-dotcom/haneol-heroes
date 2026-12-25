@@ -196,6 +196,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
 		float come = clamp(age / gather_time, 0.0, 1.0);

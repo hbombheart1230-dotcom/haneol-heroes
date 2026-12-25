@@ -35,6 +35,11 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 	return s
 
 
+## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛과 돌이 함께 자란다). 셰이더 grow와 같은 셈.
+func swell() -> float:
+	return lerpf(1.0, grow, clampf((_t - wait) / maxf(stand, 0.01), 0.0, 1.0))
+
+
 func _ready() -> void:
 	z_as_relative = false
 	var f := Feedback.instance

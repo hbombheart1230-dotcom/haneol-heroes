@@ -98,7 +98,7 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
-	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
+	_stones = _layer(_over, &"stone", DEBRIS, 5, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
@@ -161,9 +161,13 @@ func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 
 
 ## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (여덟 번이 쌓여 화면이 하얘지지 않게).
-func land_again(at: Vector2, reach: float) -> void:
+## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커지고, 셋에 한 번 튀는 돌도 점점 높고 멀리 난다 (몸 아래에서도 세지는 것이 보이게).
+func land_again(at: Vector2, reach: float, swell: float = 1.0) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
-	_light(at, reach * 1.1, 0.08)
+	_light(at, reach * 1.1 * swell, 0.08 if swell <= 1.0 else 0.13)
+	_count += 1
+	if swell > 1.0 and _count % 3 == 0:
+		_stones.put(_at(at), _now, 0.0, 0, 0.35 * swell, 1.0, 1.0)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
