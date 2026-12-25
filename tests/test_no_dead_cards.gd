@@ -22,7 +22,7 @@ func _set_stage(b: RunBuild, u: UpgradeDef, stage: int) -> void:
 		var sk := b.target_of(m.target) as SkillDef
 		if sk and u.row != &"":  # 두 줄 셈: 단계가 없다 — 다른 줄이 stage장 찬 자리 (0~3)에서 시작 (30 시제품)
 			sk.set_meta(u.row, 0)
-			sk.set_meta(&"many" if u.row == &"wide" else &"wide", mini(stage, SkillRows.FULL))
+			sk.set_meta(&"many" if u.row == &"wide" else &"wide", mini(stage, SkillRows.full()))
 			sk.vfx_level = SkillRows.level_for(SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"))
 			return
 		if sk:

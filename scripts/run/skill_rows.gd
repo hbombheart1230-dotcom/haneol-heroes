@@ -6,8 +6,12 @@ extends RefCounted
 ## 패 0장은 0 그대로 = 지금의 0장 모습. 담지 않은 값(다른 영웅)은 예전처럼 읽는다.
 
 const FLAG := 1 << 20
-const FULL := 3  ## 한 줄의 장 수
 const TOP := 4   ## 어려움·지옥의 완성 모습 칸
+
+
+## 한 줄의 장 수 (난이도마다 셋이나 넷, SkillGrowthData.row_full_by_mode).
+static func full() -> int:
+	return SkillGrowthData.get_default().row_full()
 
 
 static func packed(level: int) -> bool:
@@ -35,17 +39,18 @@ static func count(sk: SkillDef, row: StringName) -> int:
 
 
 static func done(sk: SkillDef) -> bool:
-	return count(sk, &"wide") >= FULL and count(sk, &"many") >= FULL
+	return count(sk, &"wide") >= full() and count(sk, &"many") >= full()
 
 
 ## 이 기술의 모습 값. 완성이면 셋 다 이 난이도의 끝 칸 (보통 3, 어려움·지옥 4).
 static func level_for(wide: int, many: int) -> int:
 	if wide + many <= 0:
 		return 0
-	if wide >= FULL and many >= FULL:
+	var n := full()
+	if wide >= n and many >= n:
 		var end := mini(TOP, SkillGrowthData.get_default().mode_cap())
-		return pack(end, end, end)
-	return pack(2 if wide >= FULL or many >= FULL else 1, mini(wide, FULL), mini(many, FULL))
+		return pack(end, maxi(end, n), maxi(end, n))
+	return pack(2 if wide >= n or many >= n else 1, mini(wide, n), mini(many, n))
 
 
 ## 패가 건드리는 기술 (두 줄 패만, 아니면 null).
@@ -80,7 +85,7 @@ static func completes(b: RunBuild, u: UpgradeDef, steps: int) -> bool:
 	if sk == null or done(sk):
 		return false
 	var other := &"many" if u.row == &"wide" else &"wide"
-	return count(sk, other) >= FULL and count(sk, u.row) + steps >= FULL
+	return count(sk, other) >= full() and count(sk, u.row) + steps >= full()
 
 
 ## 이 영웅이 두 줄 셈인가 (저절로 붙는 큰 변형이 있으면).

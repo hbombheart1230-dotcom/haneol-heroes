@@ -157,7 +157,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.25
+value = 1.24
 
 [sub_resource type="Resource" id="Mod_pado_long_2"]
 script = ExtResource("3_mod")
@@ -185,7 +185,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_deg"
 op = 1
-value = 1.1
+value = 1.07
 
 [sub_resource type="Resource" id="Up_haeil_big"]
 script = ExtResource("2_up")

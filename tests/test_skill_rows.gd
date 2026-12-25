@@ -115,3 +115,38 @@ func test_last_sweep_only_at_hard_finish() -> void:
 			assert_int(int(g.scaled_def(sk).get("last_sweep"))).is_equal(0)
 			_put(b, MANY[slot], 3)
 			assert_int(int(g.scaled_def(sk).get("last_sweep"))).override_failure_message("%s %d" % [slot, mode]).is_equal(0 if mode == 0 else 1)
+
+
+## 한 줄은 셋이나 넷 (난이도마다 자료로), 넓게는 장마다 고르게 눈에 보일 만큼 커지고 화면 끝(340 / 700)을 안 넘는다.
+func test_rows_take_three_or_four_and_grow_evenly() -> void:
+	var g := SkillGrowthData.get_default()
+	var keep := g.row_full_by_mode
+	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
+	SkillGrowthData.mode = 1
+	for slot: StringName in WIDE:
+		var b := _build()
+		var sk := b.hero.kit.get(slot) as SkillDef
+		var last := _wide_of(g.scaled_def(sk))
+		for i in 4:
+			_put(b, WIDE[slot], 1)
+			var now := _wide_of(g.scaled_def(sk))
+			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
+			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.09, 1.4)
+			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
+			last = now
+		_put(b, MANY[slot], 3)
+		assert_bool(SkillRows.done(sk)).is_false()
+		_put(b, MANY[slot], 1)
+		assert_bool(SkillRows.done(sk)).is_true()
+		assert_int(int(g.scaled_def(sk).get("last_sweep"))).is_equal(0)  # 넷째 장이 그 몫
+	g.row_full_by_mode = keep
+
+
+## x = 눈에 보이는 크기 (해룡참·울돌목 닿는 거리, 파도격 굵기, 칼바람 부채 넓이), y = 닿는 끝.
+func _wide_of(d: SkillDef) -> Vector2:
+	if d is PadoSkill:
+		return Vector2(d.width, d.length)
+	if d is BladeStormSkill:
+		return Vector2(d.cone_deg * d.radius * d.radius / 100000.0, d.radius)
+	var reach: float = d.fan_reach() if d is HaeryongSkill else float(d.get("radius"))
+	return Vector2(reach, reach)

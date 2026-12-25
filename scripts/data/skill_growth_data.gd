@@ -41,6 +41,9 @@ const PATH := "res://data/feel/skill_growth.tres"
 	"star_burst_radius", "min_radius", "max_radius", "width", "length", "line_width", "splash_radius", "fall_size",
 	"critter_size", "min_scale", "max_scale", "steer_radius", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
 
+## 두 줄 셈 (SkillRows): 난이도(보통·어려움·지옥)마다 한 줄의 장 수. 셋이나 넷.
+@export var row_full_by_mode: PackedInt32Array = PackedInt32Array([3, 3, 3])
+
 @export_group("곁 모드 범위 끝 (사용자 12-23)")
 ## 곁 모드(끝없는 싸움·적장 사냥, CardFree.on)에서만: 모든 패를 끝까지 익혀도 맞는 범위의 끝은 보이는 화면까지.
 ## 둥근 것·부채 = 영웅에서 닿는 끝(반지름 × 그 기술의 닿는 배율)이 이 값까지. 0이면 끔.
@@ -88,6 +91,14 @@ func stage_of(level: int) -> int:
 		if level >= stage_from[i]:
 			s = i
 	return s
+
+
+## 두 줄 셈에서 한 줄의 장 수 (이번 난이도, 곁 모드·난이도 없음은 끝 값).
+func row_full() -> int:
+	if row_full_by_mode.is_empty():
+		return 3
+	var i := row_full_by_mode.size() - 1
+	return row_full_by_mode[i if mode < 0 or CardFree.on else mini(mode, i)]
 
 
 ## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
@@ -223,6 +234,8 @@ func _free_capped(c: SkillDef, src: SkillDef) -> SkillDef:
 
 ## 맨 위 단계(4단계)이고 '하나 더' 칸이 있나.
 func is_top(d: SkillDef) -> bool:
+	if SkillRows.packed(d.vfx_level) and row_full() >= stage_from.size() - 1:
+		return false  # 넷 + 넷이면 넷째 장이 그 몫 (마지막 한 번 더 없음)
 	return not d.top_plus_props.is_empty() and stage_of(d.vfx_level) >= stage_from.size() - 1
 
 

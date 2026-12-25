@@ -296,9 +296,9 @@ func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
 	if sk == null:
 		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
 		return
-	var half := DOT_R * 3.0 * SkillRows.FULL * 0.5 + 8.0
+	var half := DOT_R * 3.0 * SkillRows.full() * 0.5 + 8.0
 	for row: StringName in [&"wide", &"many"]:
-		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.FULL, k)
+		_dots(Vector2(r.get_center().x + (-half if row == &"wide" else half), y), SkillRows.count(sk, row), steps_of(u) if u.row == row else 0, SkillRows.full(), k)
 
 
 func _dots(mid: Vector2, have: int, add: int, n: int, k: float) -> void:
