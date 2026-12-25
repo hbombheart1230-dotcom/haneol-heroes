@@ -191,6 +191,29 @@ func test_a_pair_never_leaves_together() -> void:
 	assert_int(seen).is_greater(0)
 
 
+## 안전장치: 들어온 무리가 내내 못 치면 quiet초 뒤 다음 무리를 앞당겨 들인다. 끄면 (0) 안 들어온다. 모두 멈춰야 하는 때도.
+func test_a_quiet_crowd_sends_in_the_next_group_early() -> void:
+	for how in 3:
+		before_test()
+		sd.most = PackedFloat32Array([1.0])
+		sd.in_max = 99.0
+		sd.quiet = 0.0 if how == 1 else 1.6
+		for i in 8:
+			_add(i, HERO + Vector2(265, 0).rotated((0.0 if i < 4 else PI) + (i % 4 - 1.5) * 0.27))
+			_swing[i] = 99.0
+		var both := -1.0
+		for t in 300:
+			if how == 2:
+				GruntSquads.hush(t * DT)
+			_tick(t * DT)
+			if both < 0.0 and _inside().size() == 2:
+				both = t * DT
+		if how == 0:
+			assert_float(both).is_between(1.5, 2.5)
+		else:
+			assert_float(both).is_equal(-1.0)
+
+
 ## 밖의 적(호위 …)이 부탁한 자리: 줄 끝, 다른 졸병과 몸 하나 넘게. 부르지 않으면 놓는다.
 func test_a_guest_gets_a_place_at_the_end_of_the_line() -> void:
 	assert_vector(GruntSquads.ask_place(99, HERO)).is_equal(Vector2.INF)  # 줄이 없다

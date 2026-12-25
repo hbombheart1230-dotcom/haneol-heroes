@@ -41,6 +41,11 @@ extends Resource
 @export var in_min: float = 0.6
 @export var in_max: float = 2.6
 @export var gap: float = 0.15
+## 안전장치: 졸병이 far(px) 안에 quiet_men 이상인데 quiet초 동안 아무도 예고를 시작하지 않으면, 칠 수 있는 가까운 무리를 차례를 앞당겨 들인다 (0 = 끔).
+## 그래도 조용하면 quiet_step초마다 하나 더. 함께 들어와 있는 무리는 most보다 하나까지만 더.
+@export var quiet: float = 1.6
+@export var quiet_men: int = 3
+@export var quiet_step: float = 0.6
 ## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다. 기다리기 시작한 지 settle초 뒤부터 (막 물러난 무리가 곧장 되돌아오지 않게).
 @export var pressed: float = 125.0
 @export var settle: float = 1.5

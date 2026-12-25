@@ -33,6 +33,7 @@ static var _men: Dictionary = {}
 static var _now := -INF
 static var _out_at := -INF  # 마지막 무리가 물러난 시각
 static var _owed_at := -INF  # 무리 하나가 물러났고 이어받을 무리가 아직 안 들어온 때부터 (-INF = 다 이어받았다)
+static var _heard_at := -INF  # 졸병이 마지막으로 예고를 시작했거나, 곁에 졸병이 적거나, 모두 멈춰야 했던 시각 (GruntTurns.wake)
 static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
@@ -45,6 +46,7 @@ static func clear() -> void:
 	_now = -INF
 	_out_at = -INF
 	_owed_at = -INF
+	_heard_at = -INF
 	_pair_at = -1.0
 	_lines = []
 
@@ -59,6 +61,11 @@ static func forget(id: int) -> void:
 			_out_at = _now
 		_squads.erase(m.squad)
 	_men.erase(id)
+
+
+## 모두 새 공격을 멈춰야 하는 때 (전장 띠, 큰 사건, 대장 큰 한 방): 조용한 것이 맞으니 안전장치의 시계를 되돌린다.
+static func hush(now: float) -> void:
+	_heard_at = now
 
 
 static func is_inside(id: int) -> bool:
@@ -87,6 +94,7 @@ static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, groun
 	if serial > m.serial:
 		m.squad.struck[id] = true
 		m.struck_at = now
+		_heard_at = now
 	m.at = at
 	m.ready_in = ready_in
 	m.attack = attack
@@ -192,7 +200,8 @@ static func _tick(sd: GruntSquadData, now: float) -> void:
 					s.guests.erase(g)
 			_hold_line(s, sd, dt)
 	_merge(sd)
-	GruntTurns.run(sd, now)
+	if not GruntTurns.wake(sd, now):
+		GruntTurns.run(sd, now)
 
 
 ## 혼자 남은 졸병은 자리가 있는 다른 기다리는 무리로.

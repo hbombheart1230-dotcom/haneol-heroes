@@ -45,6 +45,29 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	_let_in([first], sd, now)
 
 
+## 안전장치: 곁에 졸병이 여럿인데 quiet초 동안 아무도 안 치면 칠 수 있는 가장 가까운 무리를 줄을 다 서지 않았어도 들인다. 들였으면 참.
+static func wake(sd: GruntSquadData, now: float) -> bool:
+	var close := 0
+	for id: int in GruntSquads._men:
+		close += int((GruntSquads._men[id] as GruntSquads.Man).at.distance_to(GruntSquads._hero) <= sd.far)
+	if sd.quiet <= 0.0 or close < sd.quiet_men:
+		GruntSquads._heard_at = now
+		return false
+	if now - GruntSquads._heard_at < sd.quiet:
+		return false
+	var best: GruntSquads.Squad = null
+	var fronts := 0
+	for s in GruntSquads._squads:
+		fronts += int(s.inside)
+		if _can_go(s, sd, now, true) and (best == null or GruntSquads._near(s) < GruntSquads._near(best)):
+			best = s
+	if best == null or fronts > sd.at(sd.most):
+		return false
+	enter(best, true, sd, now)
+	GruntSquads._heard_at = now - sd.quiet + sd.quiet_step
+	return true
+
+
 ## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
 ## 묻기만 하고 아무것도 적지 않는다 (CommanderBeat도 미리 물어본다). 진짜 시작한 예고 수만 본다: 이번 틱에 막 시작한 것까지.
 static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
