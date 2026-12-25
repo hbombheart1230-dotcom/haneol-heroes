@@ -27,10 +27,10 @@ func test_cap_limits_reach_only_when_range_is_capped() -> void:
 
 
 func test_inner_row_grows_only_with_three_wide_cards() -> void:
-	var o := auto_free(OrbitGlyphs.new())
+	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	assert_bool(GlyphRows.boost_inner(o, SkillRows.level_for(2, 0), 2)).is_false()  # 줄이 둘이면 그대로
 	assert_bool(GlyphRows.boost_inner(o, SkillRows.level_for(3, 0), 3)).is_true()
 	assert_float(o.glyph_scale).is_equal_approx(GlyphRows.INNER_K, 0.001)
-	var p := auto_free(OrbitGlyphs.new())
+	var p: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	assert_bool(GlyphRows.boost_inner(p, SkillRows.level_for(3, 1), 3)).is_false()  # 많이도 골랐으면 건드리지 않음
 	assert_bool(GlyphRows.boost_inner(p, 0, 3)).is_false()  # 0장
