@@ -110,3 +110,51 @@ func test_form_comes_before_pair_in_a_row_of_picks() -> void:
 			PairCards.mix(b, {}, hand, rng)
 		assert_str(String(hand[0].side)).is_equal("sweep")
 		assert_bool(hand.any(func(u: UpgradeDef) -> bool: return u.pair.size() == 2)).is_false()
+
+
+## 광개토식 틀 (완성은 side가 빈 셋째 패, 변형 둘은 그 위에 얹힘): 순신 자료를 본떠 가짜로 만든다.
+func _third_card_build() -> Array:
+	var b := _build()
+	b.hero.major_pool = b.hero.major_pool.duplicate(true)
+	var fin: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"sign_storm")[0]
+	fin.side = &""  # 완성 = 쓸어버리기도 몰아치기도 아닌 셋째 패
+	var two: Array[UpgradeDef] = []
+	for s: StringName in [&"sweep", &"focus"]:
+		var u := UpgradeDef.new()
+		u.id = StringName("fake_" + String(s))
+		u.title = "가짜 " + String(s)
+		u.side = s
+		u.form_of = &"tap"
+		u.weight = 0.0
+		u.max_stacks = 1
+		var m := StatMod.new()
+		m.target = &"tap"
+		m.property = &"recut_time"
+		m.op = StatMod.Op.ADD
+		m.value = 1.0
+		u.mods = [m]
+		two.append(u)
+		b.hero.major_pool.upgrades.append(u)
+	return [b, fin, two]
+
+
+func test_third_card_finish_stays_and_both_forms_still_come() -> void:
+	var parts := _third_card_build()
+	var b: RunBuild = parts[0]
+	var fin: UpgradeDef = parts[1]
+	var two: Array = parts[2]
+	_finish(b, &"tap")
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 그대로 붙음
+	assert_bool(b.pending_forms.has(&"tap")).is_true()
+	assert_object(FormSides.auto_of(b.hero, &"tap")).is_null()  # side 없는 완성은 걷을 대상이 아님
+	var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
+	var hand: Array[UpgradeDef] = [normal, normal, normal]
+	assert_str(String(FormSides.mix(b, hand))).is_equal("tap")
+	assert_str(String(hand[0].side)).is_equal("sweep")
+	assert_str(String(hand[1].side)).is_equal("focus")
+	assert_object(hand[2]).is_same(normal)
+	var before := float(b.hero.kit.tap.recut_time)
+	b.apply(two[1])
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 남고
+	assert_float(float(b.hero.kit.tap.recut_time) - before).is_equal_approx(1.0, 0.0001)  # 고른 변형 값이 얹힘
+	assert_bool(b.pending_forms.has(&"tap")).is_false()
