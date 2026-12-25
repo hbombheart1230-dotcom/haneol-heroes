@@ -1,14 +1,13 @@
 class_name TouchLog
 extends Node
 ## 손가락 기록 (손맛 연구 12-23, 시험판만): 전투 중 누름·끌기·뗌마다 시각·자리·프레임 시간·판정·까닭을 고리 버퍼에 담았다가
-## 판이 끝나거나 앱이 뒤로 가거나 설정을 열 때 user://touchlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개).
+## 판이 끝나거나 앱이 뒤로 가거나 설정을 열 때 user://touchlog/run_<날짜시각>.csv로 쓴다 (최근 40개·폴더 10MB, LogPrune).
 ## 어디에도 보내지 않는다. 개인정보 없음 (손가락 자리와 기기 이름·화면 크기뿐). 읽기만 한다 (판정은 같음).
 ## 켜지는 조건·폰에서 꺼내는 길은 HitRecordLog와 같다: 설정 '기록 보내기'(FrameLogShare)에 함께 묶이거나
 ## adb exec-out run-as com.haneol.heroes cat files/touchlog/<파일>.
 ## 끝에 의심 줄(# 놓침 …)을 스스로 찾아 붙인다 (TouchLogScan).
 
 const DIR := "user://touchlog"
-const KEEP := 5
 ## 고리 버퍼 줄 수 (60Hz로 계속 끌어도 2분, 약 500KB).
 const MAX_ROWS := 8000
 const COLUMNS := "ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev,dash"
@@ -123,11 +122,7 @@ func write() -> void:
 
 
 static func _prune() -> void:
-	var files: Array = Array(DirAccess.get_files_at(dir)).filter(
-		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
-	files.sort()
-	for i in maxi(files.size() - KEEP, 0):
-		DirAccess.remove_absolute(dir.path_join(files[i]))
+	LogPrune.prune(dir)  # 최근 40개·폴더 10MB 안 (12-25: 열 판 한도가 사용자의 판을 지웠다)
 
 
 func _notification(what: int) -> void:

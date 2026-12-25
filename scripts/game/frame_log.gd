@@ -1,14 +1,13 @@
 class_name FrameLog
 extends Node
 ## 폰 프레임 기록기: 싸우는 동안 50ms 넘는 프레임마다 그때의 물결·적 수·생성/죽음 수·그리기 호출·효과 수를 모아
-## 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때 user://framelog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다.
+## 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때 user://framelog/run_<날짜시각>.csv로 쓴다 (최근 40개·폴더 10MB, LogPrune). 개인정보는 없다.
 ## 디버그 빌드에서만 켜진다 (출시 빌드·headless 시험은 꺼짐, force로 강제).
 ## 폰에서 꺼내기: adb exec-out run-as com.haneol.heroes ls files/framelog  →  ... cat files/framelog/<파일>
 ## 한 프레임 = 지난 _process 끝에서 이번 _process 끝까지의 실제 시간. 그 사이의 생성·죽음·노드 수를 센다
 ## (draws는 그 사이에 그린 프레임의 값).
 
 const DIR := "user://framelog"
-const KEEP := 10
 
 ## 시험·도구용: 디버그 빌드·화면 조건과 상관없이 켠다.
 static var force := false
@@ -121,13 +120,9 @@ func write() -> void:
 	prune()
 
 
-## 오래된 파일부터 지워 KEEP개만 남긴다 (이름이 날짜시각 차례).
+## 오래된 파일부터 지워 KEEP개만 남기되 크기 상한도 (LogPrune).
 static func prune() -> void:
-	var files: Array = Array(DirAccess.get_files_at(dir)).filter(
-		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
-	files.sort()
-	for i in maxi(files.size() - KEEP, 0):
-		DirAccess.remove_absolute(dir.path_join(files[i]))
+	LogPrune.prune(dir)  # 최근 40개·폴더 10MB 안 (12-25: 열 판 한도가 사용자의 판을 지웠다)
 
 
 func _on_ended(r: GameState.Result) -> void:
