@@ -138,6 +138,25 @@ func test_one_melee_tell_at_a_time() -> void:
 	assert_bool(CommanderSpacing.holds(b)).is_false()
 
 
+## 돌진은 한 번에 하나: 다른 적장의 돌진이 끝나고 rush_gap초 뒤에 풀린다. 돌진 아닌 수는 이 규칙으로 안 미룬다.
+func test_one_rush_at_a_time() -> void:
+	var w := _world()
+	var a := _foe("waegun_elite", Vector2(-150, -150), w[1], w[0])
+	var b := _foe("jurchen_elite", Vector2(150, -150), w[1], w[0])
+	for e: Enemy in [a, b]:
+		e.attack.data = e.attack.data.duplicate() as EnemyAttackData
+		e.attack.data.kind = EnemyAttackData.Kind.CHARGE
+	a.attack.state = EnemyAttack.State.WINDUP
+	CommanderFormation.refresh(get_tree(), w[1])
+	assert_bool(CommanderTurn.rush_busy(b, _now)).is_true()
+	assert_bool(CommanderTurn.rush_busy(a, _now)).is_false()
+	a.attack.state = EnemyAttack.State.RECOVER
+	_now += 0.4
+	assert_bool(CommanderSpacing.holds(b)).is_true()
+	_now += CommanderSpacing.data().rush_gap
+	assert_bool(CommanderTurn.rush_busy(b, _now)).is_false()
+
+
 ## 이어치기·대장과 때가 겹치면 나중에 칠 중장의 예고가 느리게 찬다. 대장 예고는 그대로.
 func test_clashing_tells_drift_apart() -> void:
 	var w := _world()

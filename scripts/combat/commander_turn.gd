@@ -6,11 +6,14 @@ extends RefCounted
 ##   사격은 바닥 도형이 아니라 줄이라 치는 사이(strike_gap)만 본다 (12-10 그대로).
 ##   이어치기·대장과 때가 겹치면 (둘 다 기다리지 않는다) 나중에 칠 중장의 예고가 느리게 찬다 (stagger).
 ##   한 바퀴: 살아 있는 적장이 저마다 한 번씩 치면 round_rest초 새 예고가 없다 — 반격할 틈.
+##   돌진은 화면에 한 번에 하나: 다른 적장의 돌진 (기마는 찌르기도)이 끝나고 rush_gap초 뒤에 다음 돌진 예고. 기다리는 기마는 옆으로 돈다 (GallopRun).
 ## 졸병·대장은 기다리지 않는다. 미룸은 앞 예고가 끝날 때까지뿐.
 
 static var _strikes := {}
 static var _struck := {}
 static var _rest_until := -INF
+## 돌진한 적장 번호 → 다음 돌진이 될 시각.
+static var _rush := {}
 ## 시험·시뮬 셈: "round" 한 바퀴 · "wait" 기다린 틱.
 static var counts := {}
 
@@ -19,6 +22,7 @@ static func reset() -> void:
 	_strikes = {}
 	_struck = {}
 	_rest_until = -INF
+	_rush = {}
 	counts = {}
 
 
@@ -28,6 +32,8 @@ static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) 
 		_strikes = {}
 		_struck = {}
 		_rest_until = -INF
+		_rush = {}
+	watch_rush(members, now)
 	var alive := 0
 	var done := 0
 	for e in members:
@@ -58,6 +64,8 @@ static func holds(e: Enemy) -> bool:
 	if _crowd_wait(e, d):
 		return _wait()
 	var a := e.attack
+	if is_rush(e) and rush_busy(e, FightSense.now()):
+		return _wait()
 	var mine := CommanderSpacing.strike_in_new(a)
 	for o in CommanderFormation.members:
 		if o == e or not is_instance_valid(o) or o.attack == null:
@@ -109,6 +117,29 @@ static func _crowd_wait(e: Enemy, d: CommanderSpacingData) -> bool:
 	if not e.has_meta(CROWD):
 		e.set_meta(CROWD, now)
 	return now - float(e.get_meta(CROWD)) < d.crowd_wait
+
+
+## 지금 쥔 공격이 돌진인가 (길게 달려드는 것: 돌진, 기마의 찌르기).
+static func is_rush(e: Enemy) -> bool:
+	var k := e.attack.data.kind if e.attack and e.attack.data else EnemyAttackData.Kind.SLAM
+	return k == EnemyAttackData.Kind.CHARGE or (k == EnemyAttackData.Kind.THRUST and GallopRun.data_of(e) != null)
+
+
+## 돌진 예고·달리는 중이면 끝 시각을 계속 미룬다 (끝난 뒤 rush_gap초가 남는다).
+static func watch_rush(members: Array[Enemy], now: float) -> void:
+	for e in members:
+		var id := e.get_instance_id()
+		var running := e.is_charging() and now <= float(_rush.get(id, -INF))  # 예고부터 본 돌진만 (평타의 짧은 내딛기는 아님)
+		if running or (e.attack and e.attack.state == EnemyAttack.State.WINDUP and is_rush(e)):
+			_rush[id] = now + CommanderSpacing.data().rush_gap
+
+
+## 다른 적장의 돌진이 아직 안 끝났나 (끝난 뒤 rush_gap초까지).
+static func rush_busy(e: Enemy, now: float) -> bool:
+	for id: int in _rush:
+		if id != e.get_instance_id() and now < float(_rush[id]):
+			return true
+	return false
 
 
 static func _wait() -> bool:

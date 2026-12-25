@@ -136,6 +136,21 @@ static func takes_slot(e: Enemy) -> bool:
 	return CommanderSpacing.yields(e) and e.attack != null and e.formation == null and e.move_speed > 1.0 and GallopRun.data_of(e) == null
 
 
+## 돌진 차례를 기다리는 기마가 달릴 쪽 (영웅 둘레 rush_orbit px, 화면 안). 기다릴 것이 없으면 ZERO.
+static func rush_orbit(e: Enemy) -> Vector2:
+	var d := CommanderSpacing.data()
+	var p := MetaRef.valid(e.target) as Player
+	if not d.form_on or p == null or not CommanderSpacing.yields(e) or e.attack == null or not CommanderTurn.is_rush(e):
+		return Vector2.ZERO
+	refresh(e.get_tree(), p)
+	if not CommanderTurn.rush_busy(e, FightSense.now()):
+		return Vector2.ZERO
+	var off := e.global_position - p.global_position
+	var side := 1.0 if off.orthogonal().dot(GallopRun.of(e).heading) <= 0.0 else -1.0
+	var to := fit(off.normalized().rotated(0.5 * side) * d.rush_orbit, _half, d.view_pad)
+	return (to - off).normalized()
+
+
 static func keeps_range(e: Enemy) -> bool:
 	return e.data.preferred_range > 0.0 or e.attack.is_shoot()
 

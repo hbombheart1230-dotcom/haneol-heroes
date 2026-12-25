@@ -21,6 +21,8 @@ var sits := {}
 var _serial := {}
 var _strikes := {}
 var _pos := {}
+## 셋째 물결 (4군 돌진 12-25): t 초 · rush 돌진 예고·달리는 적장이 하나 이상인 초 · rush2 둘 이상 · hits 맞음 · big 한 번에 체력 40%+ · rhit/rbig 그중 돌진.
+var w3 := {"t": 0.0, "rush": 0.0, "rush2": 0.0, "hits": 0, "big": 0, "rhit": 0, "rbig": 0}
 var _last_strike := {"t": -INF, "id": 0, "kind": ""}
 
 
@@ -29,8 +31,26 @@ static func begin(tree: SceneTree, p: Player) -> FoeSpaceTally:
 	t._tree = tree
 	t._p = p
 	t._step = t._tick
+	p.health.damaged.connect(t._on_damaged)
 	tree.physics_frame.connect(t._step)
 	return t
+
+
+func _third() -> bool:
+	var sp := _p.get_parent().get_node_or_null("EnemySpawner") as EnemySpawner
+	return sp != null and sp.waves != null and sp.waves.index == 2 and sp.waves.phase == WaveRunner.Phase.RUN
+
+
+func _on_damaged(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
+	if applied <= 0 or not _third():
+		return
+	var big := int(applied >= _p.health.max * 0.4)
+	var src := MetaRef.valid(HitLog.cur) as Enemy
+	var rush := int(src != null and CommanderSpacing.spaces(src) and CommanderTurn.is_rush(src))
+	w3["hits"] += 1
+	w3["big"] += big
+	w3["rhit"] += rush
+	w3["rbig"] += rush * big
 
 
 static func _blank() -> Dictionary:
@@ -47,18 +67,24 @@ func _tick() -> void:
 	var list: Array[Enemy] = []
 	var bosses := 0
 	var mids := 0
+	var rushing := 0
 	for n in _tree.get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
 		if e == null or e.attack == null or e.health == null or e.health.is_dead() or CommanderMoves.tier_of(e) == CommanderMoves.Tier.NONE:
 			continue
 		if EnemyLeap.is_hidden(e) or e.has_meta(SpawnEntry.RISE_META):
 			continue
+		rushing += int(e.is_charging() or (e.attack.state == EnemyAttack.State.WINDUP and CommanderTurn.is_rush(e)))
 		var off := (e.global_position - _p.global_position).abs()
 		if off.x > half.x or off.y > half.y:
 			continue
 		list.append(e)
 		bosses += int(e.data.is_boss)
 		mids += int(CommanderMoves.tier_of(e) == CommanderMoves.Tier.MID)
+	if _third():
+		w3["t"] += dt
+		w3["rush"] += dt if rushing >= 1 else 0.0
+		w3["rush2"] += dt if rushing >= 2 else 0.0
 	if list.size() < 2:
 		_note(list, {}, dt)
 		return
@@ -213,6 +239,7 @@ func _half() -> Vector2:
 func finish(label: String, miss: float, sd: int) -> void:
 	if _tree.physics_frame.is_connected(_step):
 		_tree.physics_frame.disconnect(_step)
+	print("[foe-w3] %s seed %d %s" % [label, sd, JSON.stringify(w3)])
 	for k: String in sits:
 		var s: Dictionary = sits[k]
 		for x: String in s:

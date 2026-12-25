@@ -44,6 +44,9 @@ extends Resource
 @export var beat: float = 0.55
 @export var chain_wait: float = 1.0
 @export var round_rest: float = 0.6
+## 앞 적장의 돌진이 끝나고 다음 적장의 돌진 예고까지 (초) · 기다리는 기마가 도는 거리 (px).
+@export var rush_gap: float = 0.8
+@export var rush_orbit: float = 300.0
 ## 겹친 채 예고를 시작하지 않게: 타원 crowd_k배 안이면 먼저 벌어진다, 길어야 crowd_wait초.
 @export var crowd_k: float = 0.75
 @export var crowd_wait: float = 0.5
