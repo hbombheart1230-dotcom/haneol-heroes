@@ -1525,3 +1525,12 @@ msgstr "Bolt Rush · Final Bolt"
 
 msgid "길에 남은 벼락이 몰려와\n가장 센 적에게 꽂힌다"
 msgstr "The lingering bolt gathers\nand strikes the toughest foe"
+
+msgid "벼락이 옆 적에게 튄다"
+msgstr "Bolts jump to others"
+
+msgid "낙뢰 · 튀는 벼락"
+msgstr "Thunderfall · Leaping Bolts"
+
+msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
+msgstr "The bolt leaps from the struck\nfoe to those nearby"

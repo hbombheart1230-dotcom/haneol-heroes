@@ -75,6 +75,7 @@ static func warm(parent: Node) -> void:
 	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
 	s.path_lance(Vector2.ZERO, Vector2(40, 0))
 	s.path_plant(Vector2.ZERO)
+	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
 	s.path_limb(0.5, Vector2(40, 0), true, false)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
@@ -103,7 +104,7 @@ func _ready() -> void:
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_runs = _layer(_over, &"run", BOLT, 9, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
-	_live_top = _layer(_over, &"live", BOLT, 6, hot.merged({"gather_time": GATHER}))
+	_live_top = _layer(_over, &"live", BOLT, 14, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
 
@@ -280,6 +281,18 @@ func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
 		var trunk := GwStormMesh.trunk(_last_run[1])
 		from = (_last_run[0] as Transform2D) * trunk[roundi(k * (trunk.size() - 1))]
 	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1), 6.0, w, 0.34)
+
+
+## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
+func web_link(a: Vector2, b: Vector2) -> int:
+	var set_no := VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1)
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.0, set_no, 5.0, 3.0, LIVE_BEAT)
+	return set_no
+
+
+## 2: 이어진 그 줄들이 함께 한 번 번쩍인다 (몸 위로 0.1초만).
+func web_flash(a: Vector2, b: Vector2, set_no: int) -> void:
+	_live_top.put(_along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0, 1.0), _now, 0.05, set_no, 6.0, 2.0, 0.3)
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).

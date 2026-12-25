@@ -52,6 +52,9 @@ extends SkillDef
 @export var pillar_thick: float = 1.4
 ## 첫 기둥이 꽂힌 뒤 서 있는 시간(초). 0.1초면 번쩍하고 사라져 29보다 약했다 (12-26). 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다.
 @export var pillar_first_stay: float = 0.28
+## 변형 튀는 벼락: 0보다 크면 기둥은 한 번만 꽂히고, 거기서 이만큼의 적에게 번갯줄이 이어진다 (BoltWebZone). 한 번 = damage × leap_ratio.
+@export var leap_count: int = 0
+@export var leap_ratio: float = 1.0
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
@@ -124,10 +127,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
+			if leap_count > 0 and pillar > 1:
+				_leap(ctx, tg, t + last_gap)
+				pillar = 0
 			for k in range(1, pillar):  # 한 기둥: 같은 자리에 거듭
 				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true, k < pillar - 1)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
-			_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1))
+			if pillar > 0:
+				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1))
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t
@@ -298,6 +305,20 @@ func _linger_alive(ctx: SkillContext, at: Vector2) -> bool:
 	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
 		return false
 	return ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+
+
+## 튀는 벼락: when초 뒤 큰 벼락이 꽂힌 적에게서 그물이 이어진다.
+func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
+	var z := BoltWebZone.new()
+	z.ctx = ctx
+	z.no_art = true
+	z.wait = when
+	z.first = foe
+	z.at = foe.global_position
+	z.count = leap_count
+	z.damage = maxi(roundi(damage * leap_ratio), 1)
+	z.storm = GwStorm.of(ctx.fx) if vfx_impact else null
+	ctx.add_to_world(z, z.at)
 
 
 ## 적 사이를 건너뛰는 번개 한 줄기.
