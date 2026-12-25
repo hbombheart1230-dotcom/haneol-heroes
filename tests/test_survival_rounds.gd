@@ -82,6 +82,21 @@ func test_load_holds_only_current_round() -> void:
 	assert_int(ld.held_count()).is_equal(1)  # 지난 바퀴 것은 놓음
 
 
+## 다음 바퀴 졸병의 그림을 뒤에서 읽어 둔 뒤 (12-25: 새 종류 첫 등장 60~330ms 멈춤) 그 졸병도 그대로 쥘 수 있다.
+func test_warm_step_keeps_the_next_round_usable() -> void:
+	var d := _data()
+	var ld := SurvivalLoad.new()
+	ld.warm_step([d.pool[0], ""])  # 부탁 안 한 것·빈 경로는 아무 일 없음
+	ld.prefetch([d.pool[0]])
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 8000 and ResourceLoader.load_threaded_get_status(d.pool[0]) != ResourceLoader.THREAD_LOAD_LOADED:
+		await get_tree().process_frame
+	ld.warm_step([d.pool[0]])
+	ld.hold([d.pool[0]])
+	assert_object(ld.get_res(d.pool[0])).is_not_null()
+	assert_int(ld.held_count()).is_equal(1)
+
+
 func test_pool_covers_four_chapters() -> void:
 	var d := _data()
 	assert_int(d.pool.size()).is_greater_equal(30)
