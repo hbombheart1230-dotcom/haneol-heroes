@@ -48,6 +48,8 @@ enum Kind { PINCER, SHIELD, RUSH, HERD }
 ## 쏘는 쪽에서 볼 때 영웅이 방패에서 이 각 (도)을 벗어나거나 쏘는 쪽 코앞 (방패까지의 절반 안)이면 돌아간 것 · 방패가 이만큼 (px) 밀리면 밀친 것: 겨눔이 끊긴다.
 @export var around_deg: float = 40.0
 @export var push_px: float = 30.0
+## 다시 겨눌 때 밀린 거리를 이 빠르기로 (px/초) 잊는다 (잔 매가 쌓여 끊기지 않게).
+@export var shove_back: float = 40.0
 
 @export_group("번갈아 돌진 (RUSH)")
 ## 앞 돌진이 끝나고 다음 돌진 예고까지 (초, CommanderSpacingData.rush_gap과 같은 뜻).

@@ -207,7 +207,7 @@ func test_each_third_asks_a_different_answer() -> void:
 		_until(FoePairs.Step.REST)
 
 
-## 방패의 셋째는 다섯 번 때리면 끊기고, 둘 다 길게 휘청인다. 그동안 몸이 금빛.
+## 방패의 셋째는 third_cut번 때리면 끊기고, 둘 다 길게 휘청인다. 그동안 몸 둘레가 깜빡인다.
 func test_hitting_the_shove_cuts_it() -> void:
 	_set_up(SHIELD, DUOS[SHIELD][0], 2)
 	_until(FoePairs.Step.THIRD)
@@ -217,7 +217,7 @@ func test_hitting_the_shove_cuts_it() -> void:
 	for i in pairs.move.third_cut - 1:
 		guard.health.current -= 1
 		_step()
-	assert_int(pairs.step).override_failure_message("네 번으로는 안 끊김").is_equal(FoePairs.Step.THIRD)
+	assert_int(pairs.step).override_failure_message("하나 모자라면 안 끊김").is_equal(FoePairs.Step.THIRD)
 	guard.health.current -= 1
 	_step()
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
@@ -245,7 +245,10 @@ func test_stun_or_push_breaks_the_second_aim_too() -> void:
 		if how < 2:
 			pairs.herder._stun_left = 0.5
 		else:
-			pairs.herder.global_position += Vector2(pairs.data.moves[SHIELD].push_px + 10.0, 0)
+			pairs.herder.apply_knockback(Vector2(600.0, 0) / maxf(pairs.herder.data.knockback_scale, 0.01))
+			for i in 12:
+				if pairs.step != FoePairs.Step.REST:
+					_step()
 		_step()
 		assert_int(pairs.step).override_failure_message("경우 %d" % how).is_equal(FoePairs.Step.REST)
 		assert_int(pairs.broken).override_failure_message("경우 %d: 미룬 것이 아니라 깨진 것" % how).is_equal(1)
@@ -265,13 +268,57 @@ func test_going_around_on_hard_draws_a_second_aim() -> void:
 			_until(FoePairs.Step.AMBUSH)
 			assert_float(absf(bow.attack.aim_dir.angle_to(bow.global_position.direction_to(player.global_position)))).is_less(0.1)
 			assert_float(bow.attack.data.track.lock).is_equal(pairs.data.moves[SHIELD].track.lock)
-			_until(FoePairs.Step.REST)
+			_until(FoePairs.Step.REST if mode == 1 else FoePairs.Step.THIRD)
+			assert_int(pairs.broken).override_failure_message("돌아간 것만으로는 둘째가 안 끊긴다").is_equal(0)
+			assert_int(pairs.delayed).is_equal(0)
 		_set_up(SHIELD, DUOS[SHIELD][0], mode)
 		_until(FoePairs.Step.AMBUSH)
 		pairs.herder.global_position += Vector2(pairs.data.moves[SHIELD].push_px + 5.0, 0)
 		_step()
 		assert_int(pairs.step).override_failure_message("밀치면 끊긴다 %d" % mode).is_equal(FoePairs.Step.REST)
 		assert_int(pairs.broken).is_equal(1)
+
+
+## 방패와 활 사이에 서 있어도 (방패가 영웅을 비켜 도느라 제자리에 늦어도) 밀치지 않으면 둘째 겨눔이 저절로 깨지지 않는다 (독립 검토 12-26).
+func test_standing_between_them_does_not_break_the_second_aim() -> void:
+	for px: float in [25.0, 40.0, 60.0]:
+		_set_up(SHIELD, DUOS[SHIELD][0], 1)
+		_until(FoePairs.Step.AMBUSH)
+		_until(FoePairs.Step.TURN)
+		_until(FoePairs.Step.AMBUSH)
+		var guard := pairs.herder
+		var bow := pairs.waiter
+		guard.global_position = bow.global_position + bow.global_position.direction_to(guard.global_position) * 310.0
+		pairs.spot = guard.global_position
+		pairs.axis = pairs.spot - bow.global_position
+		player.global_position = guard.global_position.move_toward(bow.global_position, px)
+		var far := 0.0
+		for i in 60 * 3:
+			if pairs.step != FoePairs.Step.AMBUSH:
+				break
+			_step()
+			far = maxf(far, guard.global_position.distance_to(pairs.spot))
+		assert_int(pairs.broken).override_failure_message("%d px (방패가 자리에서 %.0f px 늦음)" % [px, far]).is_equal(0)
+		assert_int(pairs.done).is_equal(1)
+
+
+## 때려서 끊는 셋째의 몸: 둘레 빛이 깜빡이고, 맞은 번쩍과 치기 직전 번쩍은 그대로 보인다.
+func test_the_cut_signal_blinks_and_lets_hits_show() -> void:
+	var old := EnemyAttack.clock
+	var t := [0.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	_set_up(SHIELD, DUOS[SHIELD][0], 2)
+	_until(FoePairs.Step.THIRD)
+	var guard := pairs.herder
+	var seen := {"둘레 빛": 0, "꺼진 틈": 0, "치기 직전 번쩍": 0}
+	while pairs.step == FoePairs.Step.THIRD and guard.attack.state == EnemyAttack.State.WINDUP:
+		var a := EnemySprite.flash_color(guard).a
+		seen["꺼진 틈" if a <= 1.0 else "둘레 빛" if is_equal_approx(a, EnemySprite.STRIKE_BASE) else "치기 직전 번쩍"] += 1
+		t[0] += DT
+		_step()
+	EnemyAttack.clock = old
+	for key: String in seen:
+		assert_int(seen[key]).override_failure_message(key).is_greater(0)
 
 
 ## 번갈아 돌진: 어려움부터 둘째가 영웅이 비킨 쪽에서 온다 (어느 쪽으로 비키든).

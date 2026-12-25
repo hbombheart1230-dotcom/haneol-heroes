@@ -37,7 +37,7 @@ var _called := false
 var _text_wave := -99  # 깨짐 글을 띄운 칸 (물결 차례)
 var dazed: Array = []  # 깨진 뒤 머뭇거리는 적 (FoePairLadder.daze)
 var beat := 0  # 박자 (1 첫 공격 · 2 다시 겨눔 · 3 지옥의 세 번째) · 세 번째에 때린 수·그때 체력
-var cuts := 0
+var cuts := 0; var shove_px := 0.0  # 다시 겨누는 동안 방패가 밀린 거리 (FoePairLadder.shoved)
 var cut_hp := 0
 var open_side := Vector2.ZERO  # 지옥의 졸병 줄이 비워 둔 쪽 (없으면 0)
 var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)

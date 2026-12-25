@@ -47,6 +47,11 @@ func dir() -> Vector2:
 	return _dir
 
 
+## 이번에 날아갈 거리 (px).
+func reach() -> float:
+	return _dist
+
+
 ## 뜸을 그만둔다 (기절하면 내려앉는다, Codex b61bcce3): 지금 높이에서 떨어진다. instant면 바로 바닥 (죽은 몸 — 물리가 멈춘다).
 ## 미끄러짐은 그대로.
 func drop_lift(instant: bool = false) -> void:

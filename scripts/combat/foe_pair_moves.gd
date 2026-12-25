@@ -176,7 +176,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
 			elif shield:
-				if guard_lost(p, hero) if p.beat == 1 else pushed(p):  # 다시 겨눌 때는 돌아가는 것으로는 안 끊기고 밀치면 끊긴다
+				if guard_lost(p, hero) if p.beat == 1 else FoePairLadder.shoved(p, delta):  # 다시 겨눌 때는 돌아가는 것으로는 안 끊기고 밀치면 끊긴다
 					p.break_by_hero()
 				else:
 					_turn_guard(p, hero, delta)

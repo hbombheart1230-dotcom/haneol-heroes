@@ -103,6 +103,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 		follow(p, hero)
 		if ready and FoePairMoves._seen(p, p.waiter) and FoePairs._ready_for(p.waiter):
 			if p.move.kind == FoePairMoveData.Kind.SHIELD:
+				p.shove_px = 0.0
 				p.spot = p.herder.global_position
 				p.axis = p.spot - p.waiter.global_position  # 방패는 새 자리 앞으로 따라간다
 			FoePairMoves._second(p, hero, hero.global_position)
@@ -126,6 +127,13 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			tell_whole(p.herder)  # 못 냈으면 (안내 띠 등) third_max까지 다시 해 본다
 	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
 		p.finish()
+
+
+## 다시 겨누는 동안 방패가 정말 밀렸나: 밀린 힘으로 간 거리만 센다. 자리에서 벗어난 거리로 재면 영웅을 비켜 도느라 늦은 방패도 밀린 것이 된다 (독립 검토 12-26).
+static func shoved(p: FoePairs, delta: float) -> bool:
+	var e := p.herder
+	p.shove_px = maxf(p.shove_px + (e.knockback.length() - p.move.shove_back) * delta, 0.0)
+	return p.shove_px > p.move.push_px or e.launch.active() and e.launch.reach() > p.move.push_px
 
 
 ## 세 번째 예고 동안 치는 쪽을 third_cut번 때렸나 (한 틱에 여러 번 맞아도 하나).
