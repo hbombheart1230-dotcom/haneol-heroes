@@ -43,6 +43,9 @@ value = 2.0
 [sub_resource type="Resource" id="Up_critter_more"]
 script = ExtResource("2_up")
 id = &"critter_more"
+word = "한 마리 더"
+row = &"wide"
+line = "벌레가 한 마리 더 나온다"
 title = "풀벌레 · 한 마리 더"
 description = "벌레가 한 마리 더 나온다"
 icon = ExtResource("icon_critter_more")
@@ -103,6 +106,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_critter_long"]
 script = ExtResource("2_up")
 id = &"critter_long"
+word = "두 입 더"
+row = &"many"
+line = "벌레가 두 입 더 문다"
 title = "풀벌레 · 두 입 더"
 description = "벌레가 두 입 더 문다"
 icon = ExtResource("icon_critter_long")
@@ -155,6 +161,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_ink_long"]
 script = ExtResource("2_up")
 id = &"ink_long"
+word = "한 번 더"
+row = &"many"
+line = "먹이 한 번 더 번진다"
 title = "발묵 · 거듭 번짐"
 description = "먹이 한 번 더 번진다"
 icon = ExtResource("icon_ink_long")
@@ -193,6 +202,9 @@ value = 1.2
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")
 id = &"ink_dmg"
+word = "더 넓게"
+row = &"wide"
+line = "먹이 더 넓게 번진다"
 title = "발묵 · 넓은 먹"
 description = "먹이 더 넓게 번진다"
 icon = ExtResource("icon_ink_dmg")
@@ -219,6 +231,9 @@ value = 35.0
 [sub_resource type="Resource" id="Up_canvas_wide"]
 script = ExtResource("2_up")
 id = &"canvas_wide"
+word = "더 넓게"
+row = &"wide"
+line = "화폭이 더 넓어진다"
 title = "화폭 · 넓은 화폭"
 description = "화폭이 더 넓게 펼쳐진다"
 icon = ExtResource("icon_canvas_wide")
@@ -258,6 +273,9 @@ scale_with = &"damage"
 [sub_resource type="Resource" id="Up_canvas_dmg"]
 script = ExtResource("2_up")
 id = &"canvas_dmg"
+word = "한 번 더"
+row = &"many"
+line = "화폭이 한 번 더 조인다"
 title = "화폭 · 조임"
 description = "가둔 적을 한 번 더 조인다"
 icon = ExtResource("icon_canvas_dmg")
@@ -297,6 +315,9 @@ scale_with = &"damage"
 [sub_resource type="Resource" id="Up_plum_dmg"]
 script = ExtResource("2_up")
 id = &"plum_dmg"
+word = "한 번 더"
+row = &"many"
+line = "매화가 한 번 더 친다"
 title = "매화 · 거듭 꽃잎"
 description = "꽃잎이 한 번 더 친다"
 icon = ExtResource("icon_plum_dmg")
@@ -316,6 +337,9 @@ value = 1.0
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
+word = "하나 더"
+who = "막기"
+line = "공격을 한 번 막는다"
 title = "막기"
 description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
@@ -342,6 +366,9 @@ value = 0.894
 [sub_resource type="Resource" id="Up_brush"]
 script = ExtResource("2_up")
 id = &"brush"
+word = "더 빨리"
+who = "치기"
+line = "평타가 더 빨라진다"
 title = "붓 · 빠른 붓끝"
 description = "기본 공격이 더 빨라진다"
 icon = ExtResource("icon_brush")
@@ -399,6 +426,9 @@ value = 22.0
 [sub_resource type="Resource" id="Up_plum_wide"]
 script = ExtResource("2_up")
 id = &"plum_wide"
+word = "더 넓게"
+row = &"wide"
+line = "매화가 더 넓게 핀다"
 title = "매화 · 넓은 꽃"
 description = "꽃이 더 넓게 핀다"
 icon = ExtResource("icon_plum_wide")
@@ -410,5 +440,6 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_wide_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush"), SubResource("Up_plum_wide"), SubResource("Up_flower_bees")])
-synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
-branches = Array[ExtResource("5_branch")]([SubResource("Branch_ink"), SubResource("Branch_critter")])
+; 짝 둘과 갈래는 꺼 둠 (30 두 줄 셈): syn_a, syn_b
+synergies = Array[ExtResource("9_syn")]([])
+branches = Array[ExtResource("5_branch")]([])

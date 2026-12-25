@@ -24,8 +24,7 @@ var color: Color = Color(0.85, 0.4, 0.55)
 var art: Texture2D
 var art_size: float = 64.0
 
-## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets).
-var spread: bool = false
+var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target).
 var one: bool = false
 ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
@@ -256,8 +255,9 @@ func _physics_process(delta: float) -> void:
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
-			if hits == 2 and on_second.is_valid():
+			if on_second.is_valid() and (hits == 2 or CritterSwat.is_boss_tier(t)):  # 대장급은 둘째 입 전에 털어 낸다 (BossShake 0.25초): 첫 입에
 				on_second.call(t)
+				on_second = Callable()
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
 				var by_was := BossBreak.by
 				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)

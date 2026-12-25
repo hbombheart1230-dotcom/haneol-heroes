@@ -1370,3 +1370,108 @@ msgstr "Slams again"
 
 msgid "정복자의 일격이 또 내리찍는다"
 msgstr "Conqueror's Blow slams again"
+
+msgid "정음진이 더 자주 친다"
+msgstr "True Sounds strikes faster"
+
+msgid "더 자주"
+msgstr "More often"
+
+msgid "정음진 고리가 넓어진다"
+msgstr "True Sounds ring grows"
+
+msgid "유성에 작은 별 하나 더"
+msgstr "One more small meteor"
+
+msgid "별 하나 더"
+msgstr "1 more star"
+
+msgid "유성이 더 넓게 터진다"
+msgstr "Meteor blasts wider"
+
+msgid "성좌진이 한 번 더 친다"
+msgstr "Constellation strikes again"
+
+msgid "성좌진이 더 넓게 친다"
+msgstr "Constellation hits wider"
+
+msgid "해시계가 한 바퀴 더 친다"
+msgstr "Sundial sweeps once more"
+
+msgid "한 바퀴 더"
+msgstr "1 more turn"
+
+msgid "해시계가 더 넓게 늦춘다"
+msgstr "Sundial slows a wider area"
+
+msgid "별빛 줄과 별이 더 넓게 친다"
+msgstr "Star lines and stars hit wider"
+
+msgid "해시계가 더 넓어지고 더 오래 늦춘다"
+msgstr "Sundial grows wider and slows longer"
+
+msgid "정음진 끝에 글자가 튄다"
+msgstr "28 letters burst out"
+
+msgid "글자가 쏟아진다"
+msgstr "Letters pour out"
+
+msgid "유성 뒤 별 셋이 돈다"
+msgstr "3 stars circle you"
+
+msgid "별 셋이 돈다"
+msgstr "3 circling stars"
+
+msgid "성좌진을 두 번 긋는다"
+msgstr "Constellation drawn twice"
+
+msgid "한 번 더 긋는다"
+msgstr "Drawn once more"
+
+msgid "해시계 그늘이 남는다"
+msgstr "Sundial shade lingers"
+
+msgid "그늘이 남는다"
+msgstr "The shade lingers"
+
+msgid "한 마리 더"
+msgstr "1 more critter"
+
+msgid "두 입 더"
+msgstr "2 more bites"
+
+msgid "화폭이 더 넓어진다"
+msgstr "Scroll grows wider"
+
+msgid "화폭이 한 번 더 조인다"
+msgstr "Scroll squeezes again"
+
+msgid "매화가 더 넓게 핀다"
+msgstr "Plum blooms wider"
+
+msgid "매화가 한 번 더 친다"
+msgstr "Petals strike again"
+
+msgid "나비가 옆 적에게 번진다"
+msgstr "Butterflies spread to others"
+
+msgid "나비가 번진다"
+msgstr "Butterflies spread"
+
+msgid "먹 방울이 튀어 번진다"
+msgstr "Ink drops splash out"
+
+msgid "먹 방울이 튄다"
+msgstr "Ink splashes out"
+
+msgid "작은 화폭이 하나 더"
+msgstr "A second small scroll"
+
+msgid "화폭이 하나 더"
+msgstr "1 more scroll"
+
+msgid "꽃잎이 옆 적에게 튄다"
+msgstr "Petals hop to others"
+
+msgid "꽃잎이 튄다"
+msgstr "Petals hop"
