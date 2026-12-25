@@ -154,7 +154,7 @@ func _match(hero: Player, delta: float) -> void:
 	for e in _foes():
 		if e == first or _now - float(_since.get(_key(first, e), -INF)) < data.every:
 			continue
-		if not free(e):
+		if not can_strike(e):
 			_note("busy")
 			continue
 		for d: EnemyAttackData in (e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]):
@@ -181,7 +181,7 @@ func _note(why: String) -> void:
 
 
 ## 지금 바로 칠 수 있나 (쉬는 시간이 끝났고, 묶임·멈춤·달리기·이어치기 아님, 화면 안).
-func free(e: Enemy) -> bool:
+func can_strike(e: Enemy) -> bool:
 	var a := e.attack
 	return a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 and not e.is_stunned() and not e.is_frozen() \
 		and not e.is_charging() and e.formation == null and not SpawnEntry.rising(e) and not e.has_meta(BossPilsalAnswer.STAND) and not BossHush.holds(e) \
