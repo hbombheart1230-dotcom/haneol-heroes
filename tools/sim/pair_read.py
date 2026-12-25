@@ -66,7 +66,9 @@ def main():
             print("  %s: %s, 늘어난 짝 %d · 준 짝 %d" % (name, boot(v), sum(x > 0 for x in v), sum(x < 0 for x in v)))
         early, same = [], 0
         for k, (a, b) in zip(ks, p):
-            t, first = same_until(a.get("rec", []), b.get("rec", [])), b["focus"]["first_n"]
+            ra, rb = ([x for x in r.get("rec", []) if x[:1].isdigit()] for r in (a, b))  # 모은 파일은 정렬돼 머리줄이 뒤로 간다 → 빼고 센다
+            t, first = same_until(ra, rb), b["focus"]["first_n"]
+            first -= (len(b.get("rec", [])) - len(rb)) if first >= 0 else 0
             same += t is None
             if t is not None and (first < 0 or t < first):
                 early.append((k, t, first))
