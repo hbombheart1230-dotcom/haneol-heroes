@@ -283,3 +283,27 @@ func test_trimmed_ring_hands_over_its_hits() -> void:
 	_run(0.3)
 	assert_int(_rings().size()).is_equal(1)
 	assert_int(a.health.max - a.health.current).is_equal(hurt)
+
+
+## 고리가 도는 동안 많이 패를 골라도 이어 쓸 때 물결이 보인다. 넓게와 함께면 큰 글자 줄과 물결이 같이, 판정 고리는 그대로 하나 (31).
+func test_many_card_picked_while_the_ring_turns_shows_the_wave() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(0.5)
+	var o := _rings()[0]
+	var edge := GlyphSingle.drawn_edge(o)
+	var waves := func(x: OrbitGlyphs) -> int: return x.echoes.filter(func(e: OrbitGlyphs) -> bool: return e.wave_r > 0.0).size()
+	assert_int(waves.call(o)).is_equal(0)
+	s.vfx_level = SkillRows.pack(1, 0, 1)
+	s.cast(c, 0.0)
+	assert_object(_rings()[0]).is_same(o)
+	assert_int(waves.call(o)).is_equal(1)
+	s.vfx_level = SkillRows.pack(1, 1, 1)
+	s.cast(c, 0.0)
+	_run(0.1)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(waves.call(o)).is_equal(1)
+	assert_int(o.echoes.size()).is_equal(2)
+	assert_float(GlyphSingle.drawn_edge(o)).is_equal_approx(edge, 0.01)

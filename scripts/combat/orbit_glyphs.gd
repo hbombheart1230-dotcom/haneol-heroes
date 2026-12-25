@@ -241,9 +241,9 @@ func _physics_process(delta: float) -> void:
 	if _age >= duration:
 		end_now()
 	if band_on():
+		_show_band()
 		if wave_r > 0.0:
 			GlyphRows.ripple(self)
-		_show_band()
 		return
 	if _strokes_on():
 		_draw_strokes(glyphs.length(), clampf((duration - _age) / 0.4, 0.0, 1.0))

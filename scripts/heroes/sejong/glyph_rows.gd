@@ -9,8 +9,35 @@ const BIG := 0.35        ## 넓게 한 장마다 바깥 글자가 커지는 몫 
 const EDGE_IN := 22.0    ## 큰 글자 줄을 안으로 당기는 px (4장 기준): 글자 끝이 맞는 끝을 크게 넘지 않게
 const THIN := 1.6        ## 작은 글자의 성긴 정도
 const WAVE_SIZE := 1.5
-const WAVE_FROM := 0.3   ## 물결이 태어나는 자리 (판정 반지름의 몫)
+const WAVE_FROM := 0.42   ## 물결이 태어나는 자리 (판정 반지름의 몫)
 const WAVE_GAP := 58.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
+
+
+## 패를 하나라도 골랐나.
+static func picked(level: int) -> bool:
+	return SkillRows.packed(level) and SkillRows.wide_of(level) + SkillRows.many_of(level) > 0
+
+
+## 보이는 줄 자리: 넓게와 많이를 함께 골랐는데 줄이 하나뿐이면 물결이 설 줄을 판정 고리 자리에 더한다 (끝은 안 넓어진다).
+static func seats(offs: PackedFloat32Array, level: int) -> PackedFloat32Array:
+	if picked(level) and SkillRows.wide_of(level) > 0 and SkillRows.many_of(level) > 0 and offs.size() == 1:
+		offs.append(0.0)
+	return offs
+
+
+## 고리가 도는 동안 패를 더 골랐으면 이어 쓸 때 보이는 줄을 새 모습으로 바꾼다 (판정 고리는 그대로). 덜 고른 세종이 이으면 그대로 둔다.
+static func refresh(o: OrbitGlyphs, s: JeongeumSkill, ctx: SkillContext) -> void:
+	if s.band_gap <= 0.0 or not picked(s.vfx_level) or cards(s.vfx_level) <= cards(int(o.get_meta(&"level", 0))):
+		return
+	for e in o.echoes:
+		if is_instance_valid(e):
+			e.queue_free()
+	o.echoes.clear()
+	s.echo_rings(ctx, o, o.global_position, o.follow if is_instance_valid(o.follow) else null)
+
+
+static func cards(level: int) -> int:
+	return SkillRows.wide_of(level) + SkillRows.many_of(level) if SkillRows.packed(level) else 0
 
 
 ## 보이는 줄 o (k = 0부터)를 이 기술의 패에 맞춘다. 0장이거나 줄 구실이 없으면 그대로.
@@ -27,6 +54,7 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		thin(o, size)
 	elif many > 0 and k == (1 if wide > 0 else 0):
 		o.wave_r = inner.radius
+		o.draw_offset = o.wave_r * WAVE_FROM - o.radius
 		o.glyph_scale *= WAVE_SIZE
 		o.glyph_color.a = 1.0
 		thin(o, maxf(o.glyphs.length() * WAVE_GAP / (TAU * inner.radius), 1.0))
@@ -34,6 +62,8 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 
 ## 글자를 1/by로 성기게 (판정 점 수 hit_count는 그대로). 고르게 다시 둘러선다.
 static func thin(o: OrbitGlyphs, by: float) -> void:
+	if o._band:  # 이미 그린 줄은 글자 수를 못 바꾼다
+		return
 	var n := maxi(roundi(o.glyphs.length() / maxf(by, 1.0)), 6)
 	if n >= o.glyphs.length():
 		return
@@ -47,9 +77,11 @@ static func wave_at(age: float, interval: float, r: float) -> Vector2:
 	return Vector2(r * lerpf(WAVE_FROM, 1.0, 1.0 - (1.0 - p) * (1.0 - p)), smoothstep(0.0, 0.12, p) * (1.0 - smoothstep(0.55, 1.0, p)))
 
 
-## 매 틱: 물결 줄의 자리와 진하기.
+## 매 틱 (줄을 그린 뒤): 물결 줄의 자리와 진하기. 치는 박자의 밝음도 같이 옅어져야 끝에서 튀지 않는다.
 static func ripple(o: OrbitGlyphs) -> void:
 	var w := wave_at(o._age + o.row_late, o.hit_interval, o.wave_r)
 	o.draw_offset = w.x - o.radius
 	if o._band:
-		(o._band.material as ShaderMaterial).set_shader_parameter("strength", w.y)
+		var m := o._band.material as ShaderMaterial
+		m.set_shader_parameter("strength", w.y)
+		m.set_shader_parameter("heat", w.y * 0.6)

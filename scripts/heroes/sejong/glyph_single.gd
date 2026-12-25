@@ -55,6 +55,7 @@ static func renew(o: OrbitGlyphs, s: JeongeumSkill, ctx: SkillContext) -> void:
 		r.open_at = r._age  # 쓸 때마다 안쪽을 한 번 (GlyphOpen)
 		r.opened.clear()
 		r.open_paid = false
+	GlyphRows.refresh(o, s, ctx)
 	if s.burst_glyphs > 0:  # 고리가 도는 동안 고른 패도 이번부터
 		o.finale = func(at: Vector2) -> void: s.burst(ctx, at)
 	o.fire_finale(false)  # 스물여덟 자는 쓸 때마다 나간다 (예전에는 앞 고리가 지워지며 나갔다)

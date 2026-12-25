@@ -53,7 +53,7 @@ func wide_k() -> float:
 
 ## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
 func grown() -> bool:
-	return SkillRows.packed(vfx_level) and SkillRows.wide_of(vfx_level) + SkillRows.many_of(vfx_level) > 0
+	return GlyphRows.picked(vfx_level)
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
