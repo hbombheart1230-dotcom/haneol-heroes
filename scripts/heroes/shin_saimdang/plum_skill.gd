@@ -37,10 +37,10 @@ extends SkillDef
 @export var field_art: Texture2D
 
 @export_group("넓게 · 크게 피는 매화 (PlumTree, 32)")
-@export var tree_over: float = 1.05       ## 보이는 매화의 반지름 (맞는 반경의 배)
+@export var tree_over: PackedFloat32Array = PackedFloat32Array([1.0, 1.05])  ## 넓게 1장, 2장부터 보이는 매화의 반지름 (맞는 반경의 배)
 @export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
 @export var tree_draw: float = 0.34       ## 줄기에서 바깥으로 다 그어지는 초
-@export var tree_bloom: PackedFloat32Array = PackedFloat32Array([0.66, 0.78, 0.9, 1.3])  ## 넓게 1~4장에 꽃이 피는 끝 (밑동에서 가장 먼 꽃잎까지의 몫)
+@export var tree_bloom: PackedFloat32Array = PackedFloat32Array([0.64, 0.82, 0.92, 1.3])  ## 넓게 1~4장에 꽃이 피는 끝 (밑동에서 가장 먼 꽃잎까지의 몫)
 @export var tree_tint: Color = Color(1.3, 1.08, 1.16, 0.95)
 @export var tree_rest: float = 0.6        ## 꽃자리로 가라앉은 뒤의 진하기
 @export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)

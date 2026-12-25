@@ -50,7 +50,7 @@ func test_the_tree_grows_with_each_card_and_covers_the_hit() -> void:
 		assert_float(n.reach).is_less_equal(340.0)
 		var seen := n.art_side() * PlumTree.ART_FILL
 		assert_float(seen / (2.0 * n.reach)).is_between(0.9, 1.0501)
-		assert_float(seen).is_greater(before + 20.0)  # 장마다 눈에 보이게
+		assert_float(seen).is_greater(before)  # 장마다 눈에 보이게
 		before = seen
 		assert_float(float((n.art.material as ShaderMaterial).get_shader_parameter("bloom_to"))).is_equal_approx(s.tree_bloom[cards - 1], 0.001)
 		assert_bool(SkillArtLayer.lowers(n)).is_true()

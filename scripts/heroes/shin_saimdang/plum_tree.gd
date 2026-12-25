@@ -57,7 +57,7 @@ func _ready() -> void:
 
 ## 그림 한 변(px): 보이는 매화의 반지름 = 맞는 반경 × tree_over.
 func art_side() -> float:
-	return 2.0 * reach * sk.tree_over / ART_FILL
+	return 2.0 * reach * sk.tree_over[mini(cards, sk.tree_over.size()) - 1] / ART_FILL
 
 
 ## 꽃잎 바람의 앞이 간 거리 (누르고 t초). 안에서 빨리 나가 끝에서 느려진다.
@@ -80,9 +80,9 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## 꽃잎이 적 하나를 한 번 치고 졸병은 바깥으로 날린다 (갑옷·우두머리는 ComboSteps.launch의 배율대로). 지금 무적이면 몫을 쓰지 않는다.
+## 꽃잎이 적 하나를 한 번 치고 (대장은 빼고: 대장에게는 큰 나비가 한 방이다) 졸병은 바깥으로 날린다 (갑옷·우두머리는 ComboSteps.launch의 배율대로). 지금 무적이면 몫을 쓰지 않는다.
 func _strike(en: Enemy) -> void:
-	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0:
+	if not is_instance_valid(en) or not en.health.is_alive() or en._damage_mult <= 0.0 or CritterPile.rank(en) >= 3:
 		return
 	var id := en.get_instance_id()
 	if _hit.has(id):
