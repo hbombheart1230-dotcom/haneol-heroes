@@ -285,6 +285,8 @@ func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
 	var stub: FakeMain = auto_free(FakeMain.new())
 	stub.stages = _stages
 	stub.heroes = LockRig.heroes()
+	stub.player = auto_free(Player.new())
+	stub.player.hero = yi
 	for i in 12:
 		assert_bool(FoeHunt.start(stub, yi)).is_true()
 		assert_str(String(FoeHunt.difficulty_id)).is_equal("hard")
@@ -296,3 +298,4 @@ func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
 class FakeMain extends Node:
 	var stages: Array[StageTheme] = []
 	var heroes: Array[HeroData] = []
+	var player: Player

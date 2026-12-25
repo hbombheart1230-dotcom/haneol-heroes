@@ -40,6 +40,7 @@ try {
         & $godot --headless --path . --script tools/build/check_release_gate.gd
         if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
+    Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue  # 묵은 내보내기 캐시: 관문은 파일을 보는데 판에는 옛 값(enabled=false)이 들어갈 수 있다 (12-25)
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release $preset $Out
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Out)) { throw "AAB 빌드 실패 (exit $LASTEXITCODE)" }
