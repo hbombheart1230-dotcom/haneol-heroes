@@ -4,7 +4,7 @@
 import json, random, re, sys
 from collections import defaultdict
 
-GAME = re.compile(r"^\[vs-game\] (\S+) \S+ miss \S+ seed (\d+): (\w+) total ([\d.]+).*? hp (-?\d+)/(\d+), taken (\d+).*?hand=(\S+)")
+GAME = re.compile(r"^\[vs-game\] (\S+) \S+ miss \S+ seed (\d+): (\w+) total ([\d.]+), boss_at (-?[\d.]+).*? hp (-?\d+)/(\d+), taken (\d+).*?hand=(\S+)")
 
 
 def read(path):
@@ -12,12 +12,13 @@ def read(path):
     for l in open(path, encoding="utf-8", errors="replace"):
         m = GAME.match(l)
         if m:
-            g[m[1]].setdefault(int(m[2]), {}).update(win=m[3] == "WIN", total=float(m[4]), hp=int(m[5]), taken=int(m[7]), hand=m[8])
+            g[m[1]].setdefault(int(m[2]), {}).update(win=m[3] == "WIN", total=float(m[4]), boss_at=float(m[5]), hp=int(m[6]), taken=int(m[8]), hand=m[9])
         elif l.startswith("[bot] ") and " | {" in l:
             arm, seed = re.match(r"\[bot\] (\S+) .*?seed (\d+):", l).groups()
             j = json.loads(l[l.index(" | {") + 3:])
             r = g[arm].setdefault(int(seed), {})
             r["focus"], r["hits"] = j.get("focus", {}), j["hits"]
+            r["target"] = j.get("target", {})
             r["why"] = {}
             for w in j["why"].values():
                 for k, v in w.items():
@@ -54,6 +55,9 @@ def main():
         print("%s: %d판, 이김 %d, 맞음 %d (분마다 %.2f), 피해 분마다 %.1f" % (arm, len(ok), s(lambda r: r["win"]), s(lambda r: r["hits"]), s(lambda r: r["hits"]) / t * 60, s(lambda r: r["taken"]) / t * 60))
         print("  맞을 예고 %d, 겹쳐 뜸 %d, 앞 판단이 안 끝남 %d, 한 판단 %d, 밀림 %d, 밀린 시간 %.1f초" % tuple(s(lambda r, k=k: r["focus"][k]) for k in ("threat", "over", "open", "one", "queued", "wait_s")))
         print("  알아채기 전 맞음 [모두, 겹쳐 뜸, 한 판단, 밀린 것, 안 밀렸으면 알아챘을 것]:", [s(lambda r, i=i: late(r, i)) for i in range(5)], "피해", [s(lambda r, i=i: r["focus"]["late_dmg"][i]) for i in range(5)])
+        n = s(lambda r: r["target"].get("picks", 0))
+        if n:
+            print("  누구에게: 다시 정함 %d, 가장 가까운 적이 아님 %d (%.0f%%), 대장 대신 무리 %d" % (n, s(lambda r: r["target"]["far"]), 100.0 * s(lambda r: r["target"]["far"]) / n, s(lambda r: r["target"]["adds"])))
     for arm in g:
         if arm == base:
             continue
@@ -64,6 +68,8 @@ def main():
         for name, f in (("알아채기 전/분", lambda r: per_min(r, late(r))), ("겹친 것의 알아채기 전/분", lambda r: per_min(r, late(r, 1))), ("안 겹친 것의 알아채기 전/분", lambda r: per_min(r, late(r) - late(r, 1))), ("맞음/분", lambda r: per_min(r, r["hits"])), ("피해/분", lambda r: per_min(r, r["taken"]))):
             v = [f(b) - f(a) for a, b in p]
             print("  %s: %s, 늘어난 짝 %d · 준 짝 %d" % (name, boot(v), sum(x > 0 for x in v), sum(x < 0 for x in v)))
+        both = [b["boss_at"] - a["boss_at"] for a, b in p if a["boss_at"] > 0 and b["boss_at"] > 0]
+        print("  대장까지 (초, 둘 다 만난 짝 %d): %s" % (len(both), boot(both) if both else "-"))
         early, same = [], 0
         for k, (a, b) in zip(ks, p):
             ra, rb = ([x for x in r.get("rec", []) if x[:1].isdigit()] for r in (a, b))  # 모은 파일은 정렬돼 머리줄이 뒤로 간다 → 빼고 센다
