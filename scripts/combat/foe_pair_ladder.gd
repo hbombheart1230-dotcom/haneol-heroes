@@ -50,9 +50,11 @@ static func went_around(p: FoePairs, hero: Node2D) -> bool:
 
 ## 몸 둘레 빛 (메인 12-25): 바닥 예고가 없는 협공 예고 (지옥의 첫 찌르기)는 창을 뒤로 뺀 동안 몸 둘레가 호박빛이고, 졸병·기술 그림 위로 올라온다.
 ## 치기 직전의 몸 전체 번쩍 (때를 아는 신호)은 그대로.
+## 휘청임을 넘기고 다시 외친 뒤 겨누기까지도 둘 다 켠다 (머리 위 표식만으로는 화면 가장자리에서 묻혔다, 촬영 12-26).
 static func body_light(p: FoePairs) -> void:
+	var again := p.step == FoePairs.Step.TURN and p.beat == 2 and p.stumble == 2
 	for e: Enemy in [p.herder, p.waiter]:
-		light(e, e.attack.state == EnemyAttack.State.WINDUP and e.attack.data.has_meta(FoePairs.MINE) and (e.attack.data.has_meta(EnemySprite.CUT_ME) \
+		light(e, again or e.attack.state == EnemyAttack.State.WINDUP and e.attack.data.has_meta(FoePairs.MINE) and (e.attack.data.has_meta(EnemySprite.CUT_ME) \
 			or not TellShowData.get_default().floor_visible(e.attack, e.difficulty_mode) and TellShowData.get_default().no_floor(e.difficulty_mode)))
 
 

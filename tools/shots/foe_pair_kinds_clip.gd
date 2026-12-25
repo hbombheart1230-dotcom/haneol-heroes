@@ -110,6 +110,8 @@ func _run() -> void:
 	FileAccess.open(film + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
 	for key: String in draws:
 		var all: Array = draws[key]
+		if all.is_empty():
+			continue
 		all.sort()
 		if split_on:
 			print("[pair-split] %s %s %s all, no note, no marks, no fx, no foes = %s" % [kind, level, key, str(split[key].map(func(a: Array) -> int: return roundi(a.reduce(func(x: float, y: int) -> float: return x + y, 0.0) / maxf(a.size(), 1.0))))])

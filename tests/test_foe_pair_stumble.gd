@@ -101,14 +101,19 @@ func test_the_first_stagger_is_passed_once_and_the_aim_comes_back() -> void:
 		assert_int(bow.attack.strikes).override_failure_message("그 살은 안 날아간다").is_equal(shots)
 		assert_int(pairs.broken + pairs.delayed).override_failure_message("깨진 것도 미뤄진 것도 아니다").is_equal(0)
 		var wait := 0.0
+		var lit := 0.0
 		while pairs.step == FoePairs.Step.TURN and wait < 5.0:
 			_step()
 			wait += DT
+			lit += DT if bow.has_meta(EnemySprite.TOLD) and pairs.herder.has_meta(EnemySprite.TOLD) else 0.0
+		assert_float(lit).override_failure_message("다시 온다는 몸 둘레 빛").is_greater(0.5)
 		assert_int(pairs.step).is_equal(FoePairs.Step.AMBUSH)
 		assert_float(wait).override_failure_message("풀린 뒤 읽을 틈").is_greater_equal(0.5)
 		assert_int(bow.attack.strikes).is_equal(shots)
 		_until(FoePairs.Step.REST if mode == 1 else FoePairs.Step.THIRD)
 		assert_int(pairs.broken + pairs.delayed).is_equal(0)
+		_until(FoePairs.Step.REST)
+		assert_bool(bow.has_meta(EnemySprite.TOLD) or pairs.herder.has_meta(EnemySprite.TOLD)).is_false()
 
 
 ## 돌아간 뒤 (다시 겨누기 전) 휘청여도 한 번 넘긴다. 그 다음 휘청임은 깨진다: 다시 겨누기 전이든 겨누는 중이든.

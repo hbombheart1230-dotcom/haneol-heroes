@@ -281,10 +281,10 @@ static func flash_color(e: Enemy) -> Color:
 	var c := base
 	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
 	var striking := tell_on and not BossCounter.covers_flash(e) and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time))
-	var told := tell_on and e.has_meta(TOLD)
-	if told and e.attack.data.has_meta(CUT_ME):
+	var told := e.has_meta(TOLD)  # 예고 중이거나, 협공이 다시 오기 전 (FoePairLadder.body_light)
+	if told and tell_on and e.attack.data.has_meta(CUT_ME):
 		told = f <= 0.0 and fmod(EnemyAttack.now_sec(), CUT_BLINK) < CUT_BLINK * 0.6
-	if striking or told:
+	if striking or told and tell_on:
 		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
 	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
 	if f > 0.0 and e.sprite and e.sprite.material:
