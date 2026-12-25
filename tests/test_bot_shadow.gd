@@ -96,6 +96,9 @@ func _world(need: float, plan: float, react: float) -> Dictionary:
 	BotHands.P["sh_lag"] = 0.0
 	BotHands.P["react"] = [react, react]
 	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
 	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
 	add_child(p)
 	p.set_physics_process(false)
@@ -142,4 +145,5 @@ func _rounds(need: float, n: int, plan := 1.0, react := 0.3) -> Array:
 			if BotShadow.tick(w["bot"], w["e"], null, [], "", true, now) == "walk":
 				p.global_position += p.move_input * p.move_speed * DT
 		out.append(p.health.current < hp)
+	assert_int(out.size()).is_equal(n)
 	return out
