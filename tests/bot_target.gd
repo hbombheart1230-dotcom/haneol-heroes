@@ -17,11 +17,13 @@ static var STYLE: String = OS.get_environment("HH_BOT_TARGET")
 static var c := {}
 static var _now_on: Enemy = null
 static var _at := -INF
+static var _room_at := -INF
 
 
 ## 셈: picks 다시 정한 수 · far 가장 가까운 적이 아닌 적을 고른 수 · adds 대장 대신 졸개 무리를 고른 수
 static func reset() -> void:
-	c = {"style": STYLE, "picks": 0, "far": 0, "adds": 0}
+	c = {"style": STYLE, "picks": 0, "far": 0, "adds": 0, "room": {}}
+	_room_at = -INF
 	_now_on = null
 	_at = -INF
 
@@ -56,12 +58,29 @@ static func pack_of(spots: PackedVector2Array, i: int) -> int:
 
 ## 이 틱에 갈 적. near = 앞 봇이 고를 적 (대장전이면 대장).
 static func pick(bot: StageSim, list: Array, boss: Enemy, near: Enemy, now: float) -> Enemy:
-	if not on() or (boss and STYLE == "strong"):
-		return near
 	if c.is_empty():
 		reset()
+	if not on():
+		_count_room(bot, list, boss, now)
+	if not on() or (boss and STYLE == "strong"):
+		return near
 	if now < _at + LOOK and is_instance_valid(_now_on) and _now_on.health and not _now_on.health.is_dead():
 		return _now_on
+	var v := _look(bot, list, boss)
+	var seen: Array[Enemy] = v[0]
+	var spots: PackedVector2Array = v[1]
+	var tough: Array = v[2]
+	var i := choose(STYLE, spots, tough, bot.player.global_position)
+	_at = now
+	_now_on = near if i < 0 or (boss and pack_of(spots, i) < ADDS) else seen[i]
+	c["picks"] += 1
+	c["far"] += 1 if _now_on != near else 0
+	c["adds"] += 1 if boss and _now_on != boss else 0
+	return _now_on
+
+
+## 보이는 살아 있는 적 (대장은 빼고): [적, 자리, 센 적인가].
+static func _look(bot: StageSim, list: Array, boss: Enemy) -> Array:
 	var seen: Array[Enemy] = []
 	var spots := PackedVector2Array()
 	var tough: Array = []
@@ -70,10 +89,29 @@ static func pick(bot: StageSim, list: Array, boss: Enemy, near: Enemy, now: floa
 			seen.append(e)
 			spots.append(e.global_position)
 			tough.append(e.data != null and (e.data.is_elite or e.data.is_boss))
-	var i := choose(STYLE, spots, tough, bot.player.global_position)
-	_at = now
-	_now_on = near if i < 0 or (boss and pack_of(spots, i) < ADDS) else seen[i]
-	c["picks"] += 1
-	c["far"] += 1 if _now_on != near else 0
-	c["adds"] += 1 if boss and _now_on != boss else 0
-	return _now_on
+	return [seen, spots, tough]
+
+
+## 방식이 없을 때 셈만 (판은 그대로): 방식이 있었으면 다른 적을 골랐을 자리가 얼마나 되나. wave·boss 따로.
+##  looks LOOK초마다 본 수 · two 둘 넘게 보임 · tough 센 적이 보임 · on_tough 그때 이미 센 적이 가장 가까움 · crowd·strong 다른 적을 골랐을 수 · *_px 더 걸을 거리 합 · pack 셋 넘는 무리가 있음
+static func _count_room(bot: StageSim, list: Array, boss: Enemy, now: float) -> void:
+	if bot == null or now < _room_at + LOOK:
+		return
+	_room_at = now
+	var v := _look(bot, list, boss)
+	var spots: PackedVector2Array = v[1]
+	var r: Dictionary = (c["room"] as Dictionary).get_or_add("boss" if boss else "wave", {"looks": 0, "two": 0, "tough": 0, "on_tough": 0, "crowd": 0, "strong": 0, "crowd_px": 0.0, "strong_px": 0.0, "pack": 0})
+	r["looks"] += 1
+	if spots.is_empty():
+		return
+	var at := bot.player.global_position
+	var i := choose("", spots, v[2], at)
+	r["two"] += 1 if spots.size() >= 2 else 0
+	r["tough"] += 1 if (v[2] as Array).has(true) else 0
+	r["on_tough"] += 1 if v[2][i] else 0
+	r["pack"] += 1 if range(spots.size()).any(func(k: int) -> bool: return pack_of(spots, k) >= ADDS) else 0
+	for s: String in ["crowd", "strong"]:
+		var k := choose(s, spots, v[2], at)
+		if k != i:
+			r[s] += 1
+			r[s + "_px"] += spots[k].distance_to(at) - spots[i].distance_to(at)

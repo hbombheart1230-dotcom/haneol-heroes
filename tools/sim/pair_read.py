@@ -56,6 +56,12 @@ def main():
         print("  맞을 예고 %d, 겹쳐 뜸 %d, 앞 판단이 안 끝남 %d, 한 판단 %d, 밀림 %d, 밀린 시간 %.1f초" % tuple(s(lambda r, k=k: r["focus"][k]) for k in ("threat", "over", "open", "one", "queued", "wait_s")))
         print("  알아채기 전 맞음 [모두, 겹쳐 뜸, 한 판단, 밀린 것, 안 밀렸으면 알아챘을 것]:", [s(lambda r, i=i: late(r, i)) for i in range(5)], "피해", [s(lambda r, i=i: r["focus"]["late_dmg"][i]) for i in range(5)])
         n = s(lambda r: r["target"].get("picks", 0))
+        for part in ("wave", "boss"):
+            rows = [r["target"].get("room", {}).get(part, {}) for r in ok]
+            q = lambda k: sum(x.get(k, 0) for x in rows)
+            if q("looks"):
+                print("  자리 셈 %s: 본 수 %d, 둘 넘게 %d, 센 적 보임 %d (이미 가장 가까움 %d), 셋 무리 %d | 다른 적을 골랐을 것: 무리 먼저 %.0f%% (더 걸음 평균 %.0fpx), 센 적 먼저 %.0f%% (%.0fpx)" % (
+                    part, q("looks"), q("two"), q("tough"), q("on_tough"), q("pack"), 100 * q("crowd") / q("looks"), q("crowd_px") / max(q("crowd"), 1), 100 * q("strong") / q("looks"), q("strong_px") / max(q("strong"), 1)))
         if n:
             print("  누구에게: 다시 정함 %d, 가장 가까운 적이 아님 %d (%.0f%%), 대장 대신 무리 %d" % (n, s(lambda r: r["target"]["far"]), 100.0 * s(lambda r: r["target"]["far"]) / n, s(lambda r: r["target"]["adds"])))
     for arm in g:
