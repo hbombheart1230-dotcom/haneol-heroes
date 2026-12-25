@@ -93,11 +93,11 @@ static func on(h: HeroData) -> bool:
 	return h != null and h.major_pool != null and h.major_pool.upgrades.any(func(m: UpgradeDef) -> bool: return m and m.auto)
 
 
-## 적힌 패 u를 이 판의 두 줄에 맞춘다 (적장 연전 표처럼 옛 틀로 적힌 것): 큰 변형이거나 줄이 찼으면 그 기술의 다른 줄,
+## 적힌 패 u를 이 판의 두 줄에 맞춘다 (적장 연전 표처럼 옛 틀로 적힌 것): 큰 변형·꺼 둔 패이거나 줄이 찼으면 그 기술의 다른 줄,
 ## 그것도 찼으면 아직 자리가 있는 다른 기술의 줄. 어디에도 자리가 없으면 null.
 static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
 	var major := b.hero.major_pool != null and b.hero.major_pool.upgrades.has(u)
-	if u.row == &"" and not major:
+	if u.row == &"" and not major and (u.weight > 0.0 or u.mods.is_empty() or not u.mods[0].target in [&"tap", &"dash", &"charge", &"counter", &"kit"]):
 		return u
 	var open := func(c: UpgradeDef) -> bool: return c and c.row != &"" and c.weight > 0.0 and int(stacks.get(c.id, 0)) < full()
 	if not major and open.call(u):

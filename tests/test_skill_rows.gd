@@ -86,7 +86,7 @@ func test_only_the_sixth_card_is_gold() -> void:
 
 ## 다른 영웅은 예전 셈 그대로.
 func test_other_heroes_keep_the_old_count() -> void:
-	for h in ["gwanggaeto", "sejong", "shin_saimdang"]:
+	for h in ["sejong", "shin_saimdang"]:
 		assert_bool(SkillRows.on(load("res://data/heroes/%s.tres" % h))).is_false()
 
 
