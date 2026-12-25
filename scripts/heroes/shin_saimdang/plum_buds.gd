@@ -16,7 +16,7 @@ const POP := 0.14       ## 꽃이 피는 초
 const DRY := 0.4
 const BLOW_AFTER := 0.1  ## 피고 나서 꽃잎이 떠나기까지
 const APART_HITS := 0.06  ## 한 적이 다음 꽃에 맞기까지 (못 맞은 꽃은 꽃잎이 지나는 동안 다시 닿는다)
-const PETALS := 7        ## 꽃 하나에서 부는 꽃잎 수
+const PETALS := 15       ## 꽃 하나에서 부는 꽃잎 수
 const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
 
@@ -178,7 +178,7 @@ func _draw() -> void:
 			var tk := clampf((k - s0) / (1.0 - s0), 0.0, 1.0)
 			PlumBranch.stroke(wood, b.twigs[j], tk, 11.0, 5.0, fade)
 			PlumBranch.flower(bloom, PlumBranch.SMALL, b.twigs[j][-1], sk.bud_radius * 0.42 * grown(t - 0.04 * (j + 1)), j + i, Color(sk.bud_tint, sk.bud_tint.a * fade))
-		PlumBranch.flower(bloom, PlumBranch.BIG, spots[i], sk.bud_radius * 0.95 * grown(t), 0.7 * i, Color(sk.bud_tint, sk.bud_tint.a * fade))
+		PlumBranch.flower(bloom, PlumBranch.BIG, spots[i], sk.bud_radius * 0.85 * grown(t), 0.7 * i, Color(sk.bud_tint, sk.bud_tint.a * fade))
 	PlumBranch.put(wood, get_canvas_item(), PlumBranch.STROKE)
 	PlumBranch.put(bloom, get_canvas_item(), PlumBranch.FLOWER)
 	for i in _open:  # 안으로 부는 꽃잎: 머리는 치는 자리를 따라가고 뒤로 흩어진다

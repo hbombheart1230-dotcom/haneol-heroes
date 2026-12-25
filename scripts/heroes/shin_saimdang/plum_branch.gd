@@ -7,7 +7,7 @@ const STROKE := preload("res://assets/vfx/brush_line.png")
 const FLOWER := preload("res://assets/vfx/plum.png")
 ## 큰 매화 그림(256)에서 가지가 이어 나갈 자리: 있는 줄기의 마디와 잔가지 끝.
 const WOOD: Array[Vector2] = [Vector2(33, 160), Vector2(44, 176), Vector2(46, 104), Vector2(97, 205), Vector2(121, 86), Vector2(112, 48), Vector2(165, 27), Vector2(184, 102), Vector2(145, 206)]
-const BIG := Vector3(73, 68, 28)    ## 그림에서 큰 꽃 (가운데, 반지름)
+const BIG := Vector3(73, 68, 24)    ## 그림에서 큰 꽃 (가운데, 반지름)
 const SMALL := Vector3(144, 101, 16)
 const STEPS := 16
 const INK := Color(0.27, 0.18, 0.18, 0.9)
