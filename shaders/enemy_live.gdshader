@@ -75,6 +75,11 @@ uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 // 알파 = 세기 (0 = 없음, 이 갈래를 건너뜀), glow_from = 빛이 시작되는 높이 (UV.y, 0 머리 ~ 1 발). 얼굴·가슴 원래 색은 남는다.
 uniform vec4 glow_color : source_color = vec4(0.0);
 uniform float glow_from = 0.45;
+// 광폭 몸빛 (FrenzyBodyLight): x = 윤곽 빛, y = 어두운 골의 불씨 (둘 다 0이면 건너뜀), z = 켜지는 순간의 번짐. fz_px = 빛이 드는 깊이 (구운 칸 px).
+uniform vec3 fz_light = vec3(0.0);
+uniform float fz_px = 5.0;
+uniform vec4 fz_main : source_color = vec4(1.0);
+uniform vec4 fz_core : source_color = vec4(1.0);
 // 얼음에 빠짐 (PilsalIceSink, 모용희 기꺾 12-23): 이 높이(UV.y) 아래는 물속이라 안 그린다. 1보다 크면 없음.
 uniform float water_uv = 2.0;
 #include "res://shaders/enemy_tone.gdshaderinc"
@@ -174,6 +179,38 @@ void fragment() {
 		float amt = clamp((low * 0.6 + side_in * 0.9) * lick, 0.0, 1.0) * glow_color.a;
 		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
 	}
+	float fz_edge = 0.0;  // 먹 테두리로 이어지는 혀
+	if (fz_light.x + fz_light.y > 0.0) {
+		float up = TIME * 5.0;
+		float lick = vnoise(vec2(cell.x * 0.17, cell.y * 0.05 + up * 0.55)) * 0.65 + vnoise(vec2(cell.x * 0.41 + 9.0, cell.y * 0.11 + up)) * 0.35;
+		lick = smoothstep(0.28, 0.72, lick);
+		fz_edge = lick * min(fz_light.x, 1.0);
+		if (src.a > 0.02) {
+			float deep = fz_px * (0.45 + 1.25 * lick) * (1.0 + 1.2 * fz_light.z);  // 혀가 핥는 데만 깊이 든다
+			float spin = vnoise(cell * 0.5) * 0.7854;  // 여덟 표본의 층계를 붓결로 흩는다
+			float near_in = 0.0;
+			float far_in = 0.0;
+			float around = 0.0;
+			for (int i = 0; i < 8; i++) {
+				float ang = float(i) * 0.7854 + spin;
+				vec2 d = vec2(cos(ang), sin(ang)) * deep * px;
+				vec4 n1 = texture(TEXTURE, UV + d * 0.5);
+				near_in += a_in(UV + d * 0.5, n1.a);
+				around += lum(n1.rgb);
+				far_in += a_in(UV + d, texture(TEXTURE, UV + d).a);
+			}
+			// 윤곽에서만: 둘레가 다 몸이면 0 (면이 어느 쪽을 보든 가운데는 제 색)
+			float line = clamp((1.0 - near_in * 0.125) * 2.0, 0.0, 1.0);
+			float wash_in = clamp((1.0 - far_in * 0.125) * 2.0, 0.0, 1.0);
+			float rim_l = (line * 0.75 + wash_in * wash_in * 0.45) * mix(0.35, 1.0, lick) * fz_light.x * (1.0 + 0.5 * fz_light.z);
+			float dark = lum(src.rgb);
+			float seam = smoothstep(0.03, 0.12, around * 0.125 - dark) * (1.0 - smoothstep(0.14, 0.32, dark)) * step(7.6, near_in);
+			float gap_l = seam * lick * fz_light.y * (1.0 + 0.6 * fz_light.z);
+			float a = clamp(max(rim_l, gap_l), 0.0, 0.92);
+			vec3 hot = mix(fz_main.rgb, fz_core.rgb, smoothstep(0.55, 0.95, a));
+			rbody = rbody * (1.0 - 0.6 * a) + hot * a;
+		}
+	}
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	rbody = mix(rbody, strike_color.rgb * (0.75 + 0.9 * lum(rbody)), strike_v * 0.85);
 	rbody = mix(rbody, hit_color.rgb, hit_spot_amount(hs_local));
@@ -191,6 +228,7 @@ void fragment() {
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
 	vec3 ink_rgb = mix(ink_outline_color.rgb, mix(flash_rim.rgb, strike_color.rgb, strike_on), fr);
+	ink_rgb = mix(ink_rgb, fz_main.rgb * 0.7, fz_edge * 0.45 * (1.0 - fr));  // 광폭: 먹 테두리도 혀 자리만 달아오른다
 	float ib = ink_band * v_mod.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	// 호박 테 바깥에 먹선 한 겹: 밝은 종이·모래 바닥에서도 테가 묻히지 않게 (먹 테두리가 있는 큰 적은 이미 또렷하다).

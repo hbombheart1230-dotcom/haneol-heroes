@@ -153,3 +153,29 @@ func test_tips_trail_behind_and_settle() -> void:
 		a._follow(1.0 / 60.0)
 	assert_float(absf(a._trail.x)).is_less(2.0)
 	GameTime.clock = was
+
+
+## 몸빛 (12-25): 켜면 셰이더 값이 차오르고, 꺼지면 0. 자료가 0인 대장은 값도 안 넣는다.
+func test_body_light_follows_the_level() -> void:
+	var e := _enemy()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/enemy_live.gdshader")
+	e.sprite.material = m
+	var el := _el("shimazu")
+	assert_bool(FrenzyBodyLight.on(el)).is_true()
+	FrenzyBodyLight.step(e, el, 0.5, 5.0)
+	var v: Vector3 = m.get_shader_parameter("fz_light")
+	assert_float(v.x).is_equal_approx(el.body_rim * 0.5, 0.001)
+	assert_float(v.y).is_equal_approx(el.body_gap * 0.5, 0.001)
+	assert_float(v.z).is_equal(0.0)
+	FrenzyBodyLight.step(e, el, 0.0, 5.0)
+	assert_object(m.get_shader_parameter("fz_light")).is_equal(Vector3.ZERO)
+	var none := FrenzyElementData.new()
+	none.aura = el.aura
+	var clean := ShaderMaterial.new()
+	clean.shader = m.shader
+	e.sprite.material = clean
+	FrenzyBodyLight.step(e, none, 1.0, 0.0)
+	assert_object(clean.get_shader_parameter("fz_light")).is_null()
+	assert_float(FrenzyBodyLight.flare(0.0)).is_equal(1.0)
+	assert_float(FrenzyBodyLight.flare(2.0)).is_equal(0.0)

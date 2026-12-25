@@ -34,6 +34,7 @@ const SWITCH := "hh/fx/frenzy_aura"
 
 var enemy: Enemy
 var data: FrenzyAuraData
+var _el: FrenzyElementData  # 몸빛 (FrenzyBodyLight)
 var shell := 0.0
 var burst := 0.0
 var _clock := 0.0
@@ -130,11 +131,13 @@ func _build() -> void:
 	_root_mat.shader = FIELD
 	fr.material = _root_mat
 	_field.add_child(fr)
+	_el = BossFrenzyAura.element_of(enemy)
 	_back = _quad(self)
 	_over = Node2D.new()  # 몸 그림 바로 위: 가는 획 (무적 동안은 허리 아래를 더 감싼다)
 	enemy.add_child(_over)
 	enemy.move_child(_over, enemy.sprite.get_index() + 1)
 	tree_exiting.connect(func() -> void:
+		_dark()
 		if is_instance_valid(_over):
 			_over.queue_free())
 	_front = _quad(_over)
@@ -202,6 +205,7 @@ func _process(delta: float) -> void:
 		return
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
 		visible = false
+		_dark()
 		if is_instance_valid(_front):
 			_front.visible = false
 		return
@@ -216,8 +220,15 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("level", level)
 		m.set_shader_parameter("shell", shell)
 		m.set_shader_parameter("burst", burst)
+	FrenzyBodyLight.step(enemy, _el, level, _clock)
 	visible = enemy.sprite.visible
 	_front.visible = visible
+
+
+## 몸빛 끔 (쓰러짐·기운이 걷힘).
+func _dark() -> void:
+	if is_instance_valid(enemy):
+		FrenzyBodyLight.step(enemy, _el, 0.0, 1.0)
 
 
 ## 빠져나가는 동안 몸 뒤 바닥의 먹 그늘: 밝은 바닥에서도 원소가 또렷하게 (기운보다 뒤에 그려진다, 그리기 하나).
