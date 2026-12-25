@@ -1,7 +1,7 @@
 class_name ConstellationSeam
 extends Node2D
 ## 성좌진 남는 별자리의 새 안 (30, 견줌 판만: ConstellationHoldLook.seam, 기본 끔): 굵은 붓 획을 겹쳐 두는 대신
-## 길이 긴 판 몇 장으로 갈라져 그 틈으로 별빛이 새고, 고동마다 판의 가장자리까지 빛이 번지고, 끝에는 아물며 별가루 몇 점만 남는다 (star_plate).
+## 땅이 들쭉날쭉한 흙 조각으로 갈라져 그 틈으로 별빛이 새고, 고동마다 판의 가장자리까지 빛이 번지고, 끝에는 아물며 별가루 몇 점만 남는다 (star_plate).
 ## 별자리 하나 = 노드 하나 = 그리기 한 번, 꼭짓점은 처음 한 번. 판정은 읽기만, 난수는 VfxRng.
 
 const SHADER := preload("res://shaders/star_plate.gdshader")
