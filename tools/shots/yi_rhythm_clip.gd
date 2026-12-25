@@ -1,16 +1,14 @@
 extends "res://tools/shots/hero_motion_clip.gd"
 ## 순신 칼질 리듬 재기 + 나란히 영상 (12-25 "빨리감기 작업하면서 리듬이 망가졌어"): 동작 자료를 바꿔 끼우며 같은 손 입력을 한 번에 —
-## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람. 자료마다 <출력>/<판>/f_NNN.png + [beat] 줄
-## (판 틀 구간 동작 | 몸 기준 칼끝 자리 cm | 가슴·엉덩이 돌기 | 멈칫 중 | 사건). tips.json = 원본 동작의 칼끝 길 (박자표를 밖에서 셈해 보려고).
+## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람. 자료마다 <출력>/<판>/f_NNN.jpg + [beat] 줄
+## (판 틀 구간 동작 | 몸 기준 칼끝 자리 cm | 가슴·엉덩이 돌기 | 멈칫 중 | 사건). 판 이름 dump = 영상 없이 원본 동작만 sources.json으로 (박자표를 밖에서 셈해 보려고).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> 26 now ...
 ## 판 이름 = tools/shots/motion_old/yi_sun_sin_<판>.tres (26 = 판 23~27과 같은 자료), now = 지금 자료.
 
 const HERO := &"yi_sun_sin"
 const SHOT := Vector2i(330, 440)
-const SOURCES := ["doublecomboattack", "web_weaponcombo1", "righthandswordslash", "chargedupwardslash", "doublebladespin"]
+const SOURCES := ["doublecomboattack", "web_weaponcombo1", "righthandswordslash", "chargedupwardslash", "doublebladespin", "triplecomboattack", "web_weaponcombo", "idle"]
 const END := 420
-const CHAIN := ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head", "RightShoulder", "RightArm", "RightForeArm", "RightHand",
-	"LeftArm", "LeftForeArm", "LeftHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]
 
 var _ev := ""
 
@@ -51,7 +49,7 @@ func _run() -> void:
 	var bite := player.hero.blade_bite
 	var stops := bite.stop_times.duplicate()
 	for build in a.slice(1):
-		if build == "now":
+		if build in ["now", "dump"]:
 			_copy(now, live)
 		else:
 			_old_data(HERO, build)
@@ -61,8 +59,9 @@ func _run() -> void:
 		await process_frame
 		_to_model = Basis.IDENTITY
 		_watch(view.rig)
-		if build == a[1]:
+		if build == "dump":
 			_dump_sources(a[0], view)
+			break
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [a[0], build])
 		seed(4)
 		player.facing = Vector2.RIGHT
@@ -77,7 +76,7 @@ func _run() -> void:
 			var img := root.get_texture().get_image()
 			var at := root.get_canvas_transform() * spot
 			var c := (Vector2i(at) - SHOT / 2 + Vector2i(45, -50)).clamp(Vector2i.ZERO, img.get_size() - SHOT)
-			img.get_region(Rect2i(c, SHOT)).save_png("%s/%s/f_%03d.png" % [a[0], build, f])
+			img.get_region(Rect2i(c, SHOT)).save_jpg("%s/%s/f_%03d.jpg" % [a[0], build, f], 0.93)
 			await process_frame
 	GameTime.clock = Callable()
 	quit()
@@ -127,43 +126,33 @@ func _line(build: String, f: int, player: Player, view: Node) -> void:
 	_ev = ""
 
 
-## 원본 동작의 칼끝·뼈 자리 (60틀): 뼈 돌기를 부모부터 곱한다. 엉덩이 수평 자리는 자르기와 같이 고정.
+## 원본 동작의 뼈 돌기·자리 (60틀)와 뼈대: 밖에서 박자표·섞기를 그대로 셈해 칼끝 길을 미리 보려고.
 func _dump_sources(out: String, view: Node) -> void:
 	var fx := view.get_node(^"BladeTrailFx") as BladeTrailFx
 	fx._boned()
-	var res := {}
+	var res := {"tip": _nums(fx._tip), "to_model": _nums(_to_model.get_rotation_quaternion()), "bones": [], "clips": {}}
+	for i in _sk.get_bone_count():
+		var r := _sk.get_bone_rest(i)
+		res["bones"].append([_sk.get_bone_name(i), _sk.get_bone_parent(i), _nums(r.basis.get_rotation_quaternion()), _nums(r.origin), _nums(r.basis.get_scale())])
 	for s: String in SOURCES:
 		var an := load("res://assets/live3d/%s/anims/%s.res" % [HERO, s]) as Animation
-		var rot := {}
-		var pos := {}
+		var tr := {}
 		for t in an.get_track_count():
-			var b := String(an.track_get_path(t).get_concatenated_subnames())
-			if an.track_get_type(t) == Animation.TYPE_ROTATION_3D:
-				rot[b] = t
-			elif an.track_get_type(t) == Animation.TYPE_POSITION_3D:
-				pos[b] = t
-		var rows := []
-		for j in int(an.length * 60.0) + 1:
-			var at := {}
-			for i in _sk.get_bone_count():
-				var b := _sk.get_bone_name(i)
-				var rest := _sk.get_bone_rest(i)
-				var q := an.rotation_track_interpolate(rot[b], j / 60.0) if rot.has(b) else rest.basis.get_rotation_quaternion()
-				var o := an.position_track_interpolate(pos[b], j / 60.0) if pos.has(b) else rest.origin
-				if _sk.get_bone_parent(i) < 0:
-					o = Vector3(rest.origin.x, o.y, rest.origin.z)
-				var x := Transform3D(Basis(q), o)
-				var up := _sk.get_bone_parent(i)
-				at[i] = at[up] * x if up >= 0 else x
-			var row := []
-			for b in CHAIN:
-				var i := _sk.find_bone(b)
-				var v: Vector3 = _to_model * (at[i] as Transform3D).origin if i >= 0 else Vector3.ZERO
-				row.append([snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)])
-			var tip: Vector3 = _to_model * ((at[_sk.find_bone(&"RightHand")] as Transform3D) * fx._tip)
-			row.append([snappedf(tip.x, 0.01), snappedf(tip.y, 0.01), snappedf(tip.z, 0.01)])
-			rows.append(row)
-		res[s] = rows
-	var file := FileAccess.open(out + "/tips.json", FileAccess.WRITE)
-	file.store_string(JSON.stringify({"names": CHAIN + ["tip"], "clips": res}))
+			var turn := an.track_get_type(t) == Animation.TYPE_ROTATION_3D
+			if not turn and an.track_get_type(t) != Animation.TYPE_POSITION_3D:
+				continue
+			var keys := []
+			for j in int(an.length * 60.0) + 1:
+				keys.append(_nums(an.rotation_track_interpolate(t, j / 60.0) if turn else an.position_track_interpolate(t, j / 60.0)))
+			tr[("r:" if turn else "p:") + String(an.track_get_path(t).get_concatenated_subnames())] = keys
+		res["clips"][s] = tr
+	DirAccess.make_dir_recursive_absolute(out)
+	var file := FileAccess.open(out + "/sources.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(res))
 	file.close()
+
+
+func _nums(v: Variant) -> Array:
+	if v is Quaternion:
+		return [snappedf(v.x, 0.0001), snappedf(v.y, 0.0001), snappedf(v.z, 0.0001), snappedf(v.w, 0.0001)]
+	return [snappedf(v.x, 0.001), snappedf(v.y, 0.001), snappedf(v.z, 0.001)]
