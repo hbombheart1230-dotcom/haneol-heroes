@@ -206,4 +206,12 @@ func test_quake_ground_beats_widen() -> void:
 		assert_float(g.front).is_greater(last)
 		last = g.front
 	assert_float(last).is_equal(1.0)
+	first._process(0.4)
+	var born := first._born
+	GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)  # 되찍기: 같은 땅이 다시 울려도 흙덩이는 사라졌다 나오지 않는다
+	assert_vector(first._born).is_equal(born)
+	assert_float(first._ages.x).is_equal(0.0)
+	assert_float(first.front).is_equal(1.0)
+	var one := GwQuakeGround.stamp(fx, Vector2(900, 0), 270.0, 1.0, 0)  # 한 번에 치면 (타가 하나) 모든 흙덩이가 그때
+	assert_vector(one._born).is_equal(Vector3.ZERO)
 	assert_object(GwQuakeGround.stamp(null, Vector2.ZERO, 270.0, 0.0, 0)).is_null()

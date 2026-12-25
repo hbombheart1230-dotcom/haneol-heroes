@@ -10,8 +10,10 @@ uniform float seed = 0.0;
 uniform float front = 0.0;                 // 갈라짐이 간 데까지 (몫)
 uniform float open = 0.0;                  // 틈이 벌어진 정도 0~1
 uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로 흐른 시간 (아직이면 음수)
+uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
+uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float power = 1.0;                 // 단계
-uniform float hold = 0.55;                 // 쾅 뒤 이만큼 버티고 판마다 따로 사라진다
+uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);
@@ -61,8 +63,9 @@ void vertex() {
 		}
 	} else if (kind >= 2.0) {  // 흙덩이: 솟아 나와 쿵마다 튀고 다시 묻힌다
 		float up = 5.0 * leap(beat_age.y - 0.01, 0.12) + (13.0 + 12.0 * rnd) * power * leap(beat_age.z - 0.01, 0.2 + 0.08 * rnd) + 5.0 * leap(beat_age.z - 0.23 - 0.08 * rnd, 0.12);
-		float down = clamp((beat_age.z - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
-		float s = t <= 0.0 ? 0.0 : min(t / 0.05, 1.0) * (1.0 - 0.35 * down);
+		float down = clamp((rest - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
+		float b = slot < 0.5 ? born.x : (slot < 1.5 ? born.y : born.z);
+		float s = b <= 0.0 ? 0.0 : min(b / 0.05, 1.0) * (1.0 - 0.35 * down);
 		VERTEX = mid + UV * s - vec2(0.0, up);
 		ghost = 1.0 - down;
 	}
@@ -111,7 +114,7 @@ void fragment() {
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
 				float jolt = heave_at(beat_age);
-				float left = beat_age.z < 0.0 ? 1.0 : 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, beat_age.z);
+				float left = 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, rest);
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);

@@ -6,8 +6,8 @@ extends Node2D
 ## 쿵마다 beat(k): k 0 = 첫 쿵 → 1 = 쾅. 갈수록 멀리(쾅에 맞는 끝까지) 넓게 벌어진다. 시간은 게임 시간이라 멈칫에 같이 선다.
 
 const SHADER := preload("res://shaders/gw_quake_plate.gdshader")
-const HOLD := 0.55  ## 쾅 뒤 버티는 시간 (초)
-const LIFE := 1.2   ## 쾅 뒤 다 사라지는 때
+const HOLD := 0.55  ## 마지막 쿵 뒤 버티는 시간 (초)
+const LIFE := 1.2   ## 마지막 쿵 뒤 다 사라지는 때
 const SPREAD := 0.07  ## 갈라짐이 다음 끝까지 달리는 시간
 const CLODS := [3, 4, 5, 7, 8]  ## 단계마다 흙덩이 수
 const PUFFS := [3, 3, 7]  ## 박자마다 흙먼지 수 (첫 쿵, 가운데 쿵, 쾅)
@@ -19,7 +19,8 @@ var _from := 0.0
 var _to := 0.0
 var _open := 0.0
 var _since := 0.0
-var _ages := Vector3(-1, -1, -1)
+var _ages := Vector3(-1, -1, -1)  # 박자(첫 쿵, 가운데, 쾅)마다 마지막으로 울린 뒤
+var _born := Vector3(-1, -1, -1)  # 박자마다 처음 울린 뒤
 var _clods := 3
 
 
@@ -71,17 +72,15 @@ func _dress(stage: int) -> void:
 
 
 func beat(k: float) -> void:
-	var last := k >= 1.0
 	_from = front
 	_to = maxf(front, lerpf(0.55, 1.0, clampf(k, 0.0, 1.0)))
 	_open = maxf(_open, lerpf(0.4, 1.0, clampf(k, 0.0, 1.0)))
 	_since = 0.0
-	if last:
-		_ages.z = 0.0
-	elif k <= 0.0:
-		_ages = Vector3(0.0, -1.0, -1.0)
-	else:
-		_ages.y = 0.0
+	var slot := 2 if k >= 1.0 else (0 if k <= 0.0 else 1)
+	_ages[slot] = 0.0
+	for i in slot + 1:  # 건너뛴 박자(타가 둘뿐이거나 하나)의 흙덩이도 이때 나온다
+		if _born[i] < 0.0:
+			_born[i] = 0.0
 	_show()
 
 
@@ -90,7 +89,9 @@ func _process(delta: float) -> void:
 	for i in 3:
 		if _ages[i] >= 0.0:
 			_ages[i] += delta
-	if _ages.z >= LIFE or _since >= LIFE:  # 쾅이 안 와도 (구역 넘기) 사라진다
+		if _born[i] >= 0.0:
+			_born[i] += delta
+	if _since >= LIFE:  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
 		queue_free()
 		return
 	_show()
@@ -102,6 +103,8 @@ func _show() -> void:
 	m.set_shader_parameter("front", front)
 	m.set_shader_parameter("open", _open)
 	m.set_shader_parameter("beat_age", _ages)
+	m.set_shader_parameter("born", _born)
+	m.set_shader_parameter("rest", _since)
 
 
 func _draw() -> void:
