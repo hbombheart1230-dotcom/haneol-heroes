@@ -28,6 +28,12 @@ static func layer() -> HitImpactLayer:
 	return _layer
 
 
+## 접점 섬광 층 진하기 (HurtCue: 영웅이 맞은 순간 내 섬광이 가라앉음). 층이 아직 없으면 아무 일도 안 한다.
+static func dim(a: float) -> void:
+	if _layer != null and is_instance_valid(_layer):
+		_layer.modulate.a = a
+
+
 ## 지금 떠 있는 충격 수 (FrameLog). 층이 아직 없으면 0 (만들지 않는다).
 static func active_count() -> int:
 	return _layer.active_count() if _layer != null and is_instance_valid(_layer) else 0

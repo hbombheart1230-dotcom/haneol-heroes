@@ -220,6 +220,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	Brace.restore_if_dropped(e)  # 버티기 털기가 끊겼으면 원래 공격으로
 	BossDebuff.tick(e)  # 걸어 둔 디버프 (쇠사슬 끌기 등)
 	BossPilsalAnswer.tick(e)  # 필살 답 창 (12-17): 다 깼나·시간 끝났나
+	PilsalMix.tick(e)  # 섞은 필살의 물살·뒤따르는 포격 (12-25)
 	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
 	BossReentry.tick(e)  # 빠졌다가 다시 들어오기: 노려봄 끝·영웅 읽기 (12-23)

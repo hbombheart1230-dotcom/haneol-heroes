@@ -145,8 +145,11 @@ func test_dash_path_uses_its_own_layers_and_empties() -> void:
 	s.field_tick(Vector2.ZERO, 200.0)
 	assert_int(s._bolts.live()).is_equal(0)  # 감전 지대: 하늘 벼락 없이 땅의 전기만 (벼락 길과 갈리게, 12-25)
 	assert_int(s._cracks.live()).is_equal(3)
+	assert_int(s._low.live()).is_equal(1)
+	assert_int(s._runs.live()).is_equal(1)  # 감전 지대의 전기는 몸 위 겹에 없다 (적과 예고를 덮었다, 12-25)
+	assert_object(s._low.get_parent()).is_same(s._under)
 	s._process(GwStormLayer.WRAP)
-	for l: GwStormLayer in [s._runs, s._trails, s._glow, s._sparks, s._crawl, s._bolts, s._cracks]:
+	for l: GwStormLayer in [s._runs, s._low, s._trails, s._glow, s._sparks, s._crawl, s._bolts, s._cracks]:
 		assert_int(l.live()).is_equal(0)
 		assert_bool(l.visible).is_false()
 
@@ -160,6 +163,13 @@ func test_wide_field_sparks_cover_the_circle() -> void:
 			assert_float(at.length()).is_between(0.49, 0.86)
 			quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
 	assert_int(quarters.size()).is_equal(4)
+	var sides := {}
+	for n in 5:  # 전기 줄은 길과 나란히 옆으로만 비키고 (가로지르지 않는다) 끝은 맞는 원 안
+		var lane := GwStorm.field_lane(n)
+		assert_float(lane.length()).is_equal_approx(1.0, 0.001)
+		assert_float(lane.x).is_greater(0.7)
+		sides[signf(lane.y)] = true
+	assert_int(sides.size()).is_equal(3)
 
 
 ## 넓은 벼락 길: 굵은 벼락과 가는 벼락의 먼 가지가 길 양옆 맞는 끝에 다 닿는다 (한쪽만 닿았다, 31).

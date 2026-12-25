@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossFarWindData" format=3]
+
+; 구루시마의 끌어당기는 바람 (12-25 사용자 "멀리 있으면 멍때리지 않게 바람으로 끌어들이게"): 칼을 치켜들고 숨을 들이켠 뒤 1초, 영웅을 300px쯤.
+; 피해 없음. 내닫기로 버티거나 옆으로 비키면 (길 반 너비 150px) 안 끌린다. 뱃칼이 닿는 286px 안까지는 안 끌고 온다 (stop_px 380).
+; 첫 판의 물살 획은 진초록이라 풀잎, 둘째 판의 곧은 획은 칼날처럼 보였다 → 휘어 빨려 드는 붓결 (BossWindView).
+; 색 = 물빛과 청회색 (순신의 맑은 물빛·붉은 예고와 다르게).
+[ext_resource type="Script" path="res://scripts/data/boss_far_wind_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="2_h"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="t_chip"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("2_h")
+dust = ExtResource("t_dust")
+spray = ExtResource("t_spray")
+chips = ExtResource("t_chip")
+chip_rects = Array[Rect2]([Rect2(664, 12, 68, 70), Rect2(540, 42, 68, 62), Rect2(696, 103, 60, 38)])
+
+[resource]
+script = ExtResource("1_w")
+follow = PackedStringArray("cannon", "hook")
+pose = "l_ground"
+pose_to = 1.2
+look = SubResource("Look")
