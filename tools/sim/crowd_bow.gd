@@ -7,6 +7,7 @@ extends RefCounted
 ##   [crowd-turn] 떠돌이 졸병 무리가 들어온 때 (i)와 물러난 때 (o), 들어온 채 다 죽은 때 (x) = 시각i번호:그 뒤 들어와 있는 무리 수.
 ##   [crowd-bowmen] 졸병 급 활: men 나온 수 · died 죽은 수 · died_ready 그 가운데 쏠 준비가 됐는데 겨누지 않던 (기다리던) 수 · died_never 한 번도 못 겨눈 수 · sec 살아 있던 초의 합 · ready_sec 준비된 채 겨누지 않은 초의 합.
 
+var _room := CrowdRoom.new()
 var _p: Player
 var _t := 0
 var _open := {}  # 적 → 떠 있는 예고 [이름, 급, 종류, 묶음, 물결, 시작, 거리, 화면, 예고 번호]
@@ -38,12 +39,15 @@ func tick(p: Player, list: Array[Node], half: Vector2) -> void:
 	_t += 1
 	var here := p.global_position
 	var seen := {}
+	var live := []
+	var bodies: Array[Vector2] = []
 	for x in list:
 		var e := x as Enemy
 		if not is_instance_valid(e) or e.attack == null or e.data == null or e.health == null or e.health.is_dead():
 			continue
 		var id := e.get_instance_id()
 		seen[id] = true
+		bodies.append(e.global_position)
 		var on := e.attack.state == EnemyAttack.State.WINDUP
 		var o: Array = _open.get(id, [])
 		if not o.is_empty() and (not on or o[8] != e.attack.windup_serial):
@@ -52,6 +56,8 @@ func tick(p: Player, list: Array[Node], half: Vector2) -> void:
 			var off := (e.global_position - here).abs()
 			var kind := String(EnemyAttackData.Kind.find_key(e.attack.data.kind)).to_lower()
 			_open[id] = [String(e.data.id), CrowdTally.tier(e), kind, _group(e), _wave(e), now(), roundi(e.global_position.distance_to(here)), int(off.x <= half.x and off.y <= half.y), e.attack.windup_serial]
+		if on:
+			live.append([e, CrowdTally.tier(e), _group(e)])
 		if e.attack.is_shoot() and CrowdTally.tier(e) == "tr":
 			_bowman(id, e, on)
 	for id: int in _open.keys():
@@ -65,6 +71,7 @@ func tick(p: Player, list: Array[Node], half: Vector2) -> void:
 			_bow.erase(id)
 	_fly(here)
 	_squads()
+	_room.tick(now(), here, live, bodies)
 
 
 func _bowman(id: int, e: Enemy, on: bool) -> void:
@@ -141,6 +148,7 @@ func finish(label: String, sd: int) -> void:
 		_close(id, "x")
 	for id: int in _shots.keys():
 		_land(id)
+	_room.finish(label, sd, now())
 	print("[crowd-tell] %s seed %d %s" % [label, sd, "|".join(_tells)])
 	print("[crowd-arrow] %s seed %d %s" % [label, sd, "|".join(_arrows)])
 	print("[crowd-turn] %s seed %d %s" % [label, sd, ",".join(_turns)])
