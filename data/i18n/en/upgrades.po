@@ -1540,3 +1540,12 @@ msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
 msgid "꽃잎이 센 적에게 쏟아진다"
 msgstr "Petals pour on the strongest"
+
+msgid "피어난 그림"
+msgstr "Scroll Bloom"
+
+msgid "가둔 적에 꽃이 터진다"
+msgstr "Plum bursts on captives"
+
+msgid "화폭이 닫히는 순간\n가둔 적마다 매화가 터져 핀다"
+msgstr "When the scroll closes,\nplum blossoms burst\non every foe it caught"

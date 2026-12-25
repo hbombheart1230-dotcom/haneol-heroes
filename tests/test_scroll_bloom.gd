@@ -1,0 +1,102 @@
+extends FormGroundRig
+## 사임당 짝패 '피어난 그림' (32): 화폭이 닫히면 가둔 적마다 0장의 매화가 한 번. 안 갇힌 적은 안 맞고, 3초에 한 번, 화폭의 피해는 그대로.
+
+const PAIR := &"pair_bloom"
+const DT := 1.0 / 60.0
+
+var _clock := 0.0
+
+
+func before_test() -> void:
+	super()
+	_clock = 100.0
+	EnemyAttack.clock = func() -> float: return _clock
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	super()
+
+
+func _eff() -> SynergyScrollBloom:
+	return player.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sa_pair_bloom")[0].effect
+
+
+func _start(foes: Array, cards: Dictionary = {}) -> SynergyScrollBloom.BloomRun:
+	var rb := _build(SA, cards)
+	enemies.clear()
+	for f: Array in foes:
+		_foe(f[0], f[1])
+	ctx.skill = rb.hero.kit.charge
+	return _eff().on_cast(ctx, 1.0) as SynergyScrollBloom.BloomRun
+
+
+func _spin(run: SkillRun, secs: float) -> void:
+	for i in ceili(secs / DT):
+		run.tick(DT)
+		await get_tree().physics_frame
+
+
+func _n(i: int) -> int:
+	return int(enemies[i].get_meta(&"n"))
+
+
+func test_picking_the_pair_turns_it_on_and_it_needs_a_finished_canvas() -> void:
+	var rb := _full(&"charge", &"")
+	assert_int(PairCards.ready(rb, {}).size()).is_equal(0)  # 매화에 점이 없다
+	rb.apply(_card(rb.hero, &"plum_wide"))
+	assert_array(PairCards.ready(rb, {}).map(func(u: UpgradeDef) -> String: return String(u.id))).is_equal(["pair_bloom"])
+	rb.apply(_card(rb.hero, PAIR))
+	assert_bool(SynergyState.is_active(&"sa_pair_bloom")).is_true()
+
+
+func test_only_the_captives_bloom_when_the_scroll_closes() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-200, 40), UnframedBoss.of(BOSS)], [Vector2(700, 0), SOLDIER]])
+	var close := (player.hero.kit.charge as CanvasSkill).delay
+	enemies[2].global_position = Vector2(60, 60)  # 펼친 뒤에 들어온 적은 가둔 적이 아니다
+	await _spin(run, close)
+	assert_int(_n(0)).is_equal(0)  # 닫히기 전에는 안 핀다
+	await _spin(run, 1.0)
+	var plum := run.ctx.skill as PlumBlossomSkill
+	assert_array([_n(0), _n(1), _n(2)]).is_equal([plum.beats, plum.beats, 0])
+	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(plum.damage)
+
+
+func test_no_captive_no_bloom_and_no_lock() -> void:
+	assert_object(_start([[Vector2(700, 0), SOLDIER]])).is_null()
+	_foe(Vector2(80, 0), SOLDIER)
+	assert_object(_eff().on_cast(ctx, 1.0)).is_not_null()
+	assert_object(_eff().on_cast(ctx, 1.0)).is_null()  # 3초에 한 번
+	_clock += _eff().lock + 0.05
+	assert_object(_eff().on_cast(ctx, 1.0)).is_not_null()
+
+
+func test_a_captive_that_dies_first_is_skipped() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-90, 0), SOLDIER]])
+	var gone: Enemy = enemies.pop_front()
+	gone.free()
+	await _spin(run, 1.6)
+	assert_int(run.hits).is_equal(1)
+	assert_int(_n(0)).is_equal((run.ctx.skill as PlumBlossomSkill).beats)
+
+
+func test_the_plum_is_a_plain_one_however_grown() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER]], {&"plum_wide": 3})
+	var s := run.ctx.skill as PlumBlossomSkill
+	assert_int(s.vfx_level).is_equal(0)
+	assert_float(s.radius).is_equal(s.radius_base)
+	assert_float((player.hero.kit.counter as PlumBlossomSkill).radius).is_greater(s.radius)  # 진짜 매화는 그대로
+
+
+## 완성한 화폭과 견준 몫 (떼·대장): 는 만큼이 보이되 1.25배 안. [form-ground] 줄에 수를 남긴다.
+func test_the_pair_adds_a_measured_share() -> void:
+	for g: Array in [["떼", _ring(12, 110.0)], ["대장", [[Vector2(110, 0), UnframedBoss.of(BOSS)]]]]:
+		var full := await _dealt(&"charge", &"", g[1])
+		var run := _start(g[1])
+		await _spin(run, 1.8)
+		var more := 0
+		for e: Enemy in enemies:
+			more += int(e.get_meta(&"raw"))
+		var k := 1.0 + float(more) / maxf(full["모두"], 1.0)
+		print("[form-ground] 피어난 그림 %s: 화폭 %s + 꽃 %d (%.2f배)" % [g[0], full, more, k])
+		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(1.05, 1.25)

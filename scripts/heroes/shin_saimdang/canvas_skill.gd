@@ -99,9 +99,7 @@ func wide_k() -> float:
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
-	var center := ctx.player.global_position
-	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
-		center += aim(ctx) * steer_offset
+	var center := center_of(ctx)
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	if SkillRows.packed(vfx_level):
 		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
@@ -110,6 +108,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	elif twin > 0:
 		_twin_after(ctx, c, center)
 	return open(ctx, c, center)
+
+
+## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
+func center_of(ctx: SkillContext) -> Vector2:
+	return ctx.player.global_position + (aim(ctx) * steer_offset if charge_aim and ctx.aim_steered else Vector2.ZERO)
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
