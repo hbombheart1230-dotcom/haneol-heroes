@@ -35,7 +35,29 @@ static var _hit_n := 0
 static var _flee_at := INF
 
 
+## 한 프로세스의 첫 판이 시작한 틱 (-1 = 아직)과 이 판이 그보다 늦게 시작한 틱 수. 판 시계는 판 사이에 이어 흐르므로 (game_autopilot._wall_ms),
+## 빼지 않으면 같은 씨앗이라도 몇 번째 판이냐에 따라 주사위가 달랐다 (12-26: 같은 씨앗 두 번이 갈림).
+static var _first := -1
+static var _shift := 0
+
+
+## 순수: 판 시계(초) → 물리 틱 (_wall_ms의 거꾸로).
+static func ticks_of(now: float) -> int:
+	return ceili((roundi(now * 1000.0) - 10000) * 0.06 - 0.0001)
+
+
+## 순수: LOOK 칸 번호. shift = 이 판이 첫 판보다 늦게 시작한 틱 (0이면 예전 그대로).
+static func slot_of(now: float, shift: int) -> int:
+	if shift == 0:
+		return floori(now / LOOK)
+	@warning_ignore("integer_division")
+	return floori(((ticks_of(now) - shift) * 1000 / 60 + 10000) / 1000.0 / LOOK)
+
+
 static func reset() -> void:
+	var t := ticks_of(EnemyAttack.now_sec())
+	_first = t if _first < 0 else _first
+	_shift = t - _first
 	c = {"go": 0, "leave": 0, "flee": 0, "blocked": 0, "out_s": 0.0, "stuck": 0}
 	_on = parts_of(OS.get_environment("HH_BOT_DASH"))
 	_slot = -1
@@ -116,7 +138,7 @@ static func approach(bot: StageSim, e: Enemy, now: float) -> void:
 		if bot.dash_attack and (p.dash.can_consume() if bot.dash_spam else p.dash.is_full()):
 			p.request_dash(to.normalized())
 		return
-	var slot := floori(now / LOOK)
+	var slot := slot_of(now, _shift)
 	if slot == _slot:
 		return
 	_slot = slot
