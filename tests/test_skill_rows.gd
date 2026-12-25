@@ -155,9 +155,7 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		for slot: StringName in WIDE:
 			_put(b, WIDE[slot], n)
 			_put(b, MANY[slot], n)
-			var t0 := (b.hero.kit.tap as HaeryongSkill).beats
 			b.apply(FormSides.cards(b.hero, slot)[0])  # 32: 완성은 쓸어버리기를 고른 모습으로
-			print("[dbg] mode %d slot %s beats %d -> %d vfx %d" % [mode, slot, t0, (b.hero.kit.tap as HaeryongSkill).beats, b.hero.kit.tap.vfx_level])
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
 		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 폭이 넓어진다
 		assert_float(tap.fan_deg()).is_less_equal(240.5)
