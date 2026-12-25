@@ -290,9 +290,13 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		if _confirming:
 			return
 		for i in ROWS.size():
-			if SLIDERS.has(ROWS[i]) and slider_rect(i).grow_individual(20, 30, 20, 30).has_point(pos):
+			# 누르는 자리: 옆은 손잡이만큼 넓게, 위아래는 제 줄까지만 (낮은 화면은 줄이 좁아 옆 줄 단추를 덮었다)
+			var r := row_rect(i).grow_individual(0, 3, 0, 3)
+			var s := slider_rect(i)
+			if SLIDERS.has(ROWS[i]) and Rect2(s.position.x - 20.0, r.position.y, s.size.x + 40.0, r.size.y).has_point(pos):
 				_drag_row = ROWS[i]
 				_slide(i, pos)
+				break
 		return
 	if index != _press_index:
 		return

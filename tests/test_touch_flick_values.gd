@@ -36,7 +36,7 @@ func _go(v: Vector2, seconds: float) -> bool:
 ## 40px만 밀어도 영웅은 85%로 걷는다: 거기서 쉬었다 보통 손 빠르기(800px/s, test_touch_move_data와 같음)로 반대로 꺾어도
 ## 내닫기가 아니다. 멈춘 동안 이벤트가 없어도. (12-23: 900 → 800. 한 프레임에 900px/s가 되는 손은 튕김만큼 가파르다)
 func test_turn_from_a_shallow_still_push_is_not_a_dash() -> void:
-	for step in [1, 2, 3]:
+	for step in [1, 2, 3, 4]:
 		before_test()
 		_sense(step)
 		input.touch_down(0, at, t)
@@ -54,12 +54,14 @@ func test_short_burst_after_walking_dashes() -> void:
 
 ## 아주 민감: 짧고 약한 튕김(0.1초에 56px)은 내닫기, 더 멀리 가도 천천히 미는 손가락(0.45초에 190px)은 걷기.
 func test_very_high_tells_a_short_flick_from_a_slow_push() -> void:
-	for flick in [true, false]:
-		before_test()
-		_sense(3)
-		input.touch_down(0, at, t)
-		t += 0.1
-		assert_bool(_curve(Vector2(56.0 if flick else 190.0, 0), 0.1 if flick else 0.45)).is_equal(flick)
+	for step in [3, 4]:
+		for flick in [true, false]:
+			before_test()
+			_sense(step)
+			input.touch_down(0, at, t)
+			t += 0.1
+			assert_bool(_curve(Vector2(56.0 if flick else 190.0, 0), 0.1 if flick else 0.45)) \
+					.override_failure_message("감도 %d" % step).is_equal(flick)
 
 
 ## 느린 프레임(0.1초)에 합쳐진 끌기는 멈췄다 튄 것이 아니다: 걷던 손가락(600px/s)은 그대로 걷는다.
