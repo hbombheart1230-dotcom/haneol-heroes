@@ -24,8 +24,8 @@ var left := 0.0
 var rest := 0.0
 var author: Enemy
 var reader: Enemy
-## 셈 (시험·재기): 피함을 봄 · 노려봄 · 예고 · 맞힘 · 접음.
-var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0}
+## 셈 (시험·재기): 피함을 봄 · 노려봄 · 예고 · 맞힘 · 접음. 못 고른 까닭 = 혼자 · 다 바쁨 · 안 닿음 (또는 걸어 나갈 여유 없음).
+var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0}
 var _plan: EnemyAttackData
 var _was: EnemyAttackData
 var _strikes := 0
@@ -36,6 +36,10 @@ static func table() -> LandingReadData:
 	if _table == null:
 		_table = load(PATH)  # 처음 쓸 때 (preload 고리 피하기, FoePairs와 같음)
 	return _table
+
+
+static func of(spawner: Node) -> LandingRead:
+	return spawner.get_node_or_null(NODE_NAME) as LandingRead if spawner else null
 
 
 static func attach(spawner: EnemySpawner) -> LandingRead:
@@ -143,6 +147,7 @@ func _pick() -> void:
 			_plan = a
 	if reader == null:  # 적장이 다가오는 틈: wait_max까지 다시 본다
 		if left <= -data.wait_max:
+			counts[_why_none()] += 1
 			drop()
 		return
 	counts["look"] += 1
@@ -152,6 +157,17 @@ func _pick() -> void:
 	var now := FightSense.now()  # 몸을 낮춤: 적장 행동의 티와 같은 길 (CommanderMoves.tell_squash)
 	reader.set_meta(CommanderMoves.TELL_FROM, now)
 	reader.set_meta(CommanderMoves.TELL_UNTIL, now + data.look_time)
+
+
+func _why_none() -> String:
+	var why := "alone"
+	for c in sp.get_children():
+		var e := c as Enemy
+		if e and e != author and _alive(e) and CommanderSpacing.yields(e):
+			if can_read(e):
+				return "far"
+			why = "busy"
+	return why
 
 
 ## 이어 노릴 수 있는 적장인가: 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.

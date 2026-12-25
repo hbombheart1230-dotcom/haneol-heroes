@@ -317,9 +317,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn, p)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
+	if LandingRead.of(m.spawner): print("[land-read] %s seed %d %s" % [_stage, s, JSON.stringify(LandingRead.of(m.spawner).counts)])
 	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); cmv.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); spc.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); rsn.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], s)
-	if tell.on:
-		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
+	if tell.on: print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
 	GameTime.set_base(1.0)
 	return r
 
