@@ -20,11 +20,15 @@ extends Resource
 @export var dry: Vector2 = Vector2(0.08, 0.12)
 @export_group("완성의 옆 칼")
 @export var side_len_k: float = 0.5
+## 두 획이 함께 나가니 그만큼 빨리 마른다 (간격 배율, 가장 짧은 초).
+@export var pair_gap_k: float = 0.7
+@export var pair_dry: float = 0.05
 @export_group("막타")
 @export var last: BladeCutData
 ## 훑는 각 = 판정 부채 × 이 배, 많아야 last_max_deg (고리로 안 보이게).
 @export var last_arc_k: float = 0.86
 @export var last_max_deg: float = 185.0
 ## 완성: 큰 획보다 이만큼 먼저, 이만한 크기로 반대쪽에서 스치는 작은 획.
-@export var pre_lead: float = 0.16
-@export var pre_k: float = 0.72
+@export var pre_lead: float = 0.18
+@export var pre_k: float = 0.6
+@export var pre_dry: float = 0.1

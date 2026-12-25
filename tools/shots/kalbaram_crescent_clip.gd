@@ -75,7 +75,7 @@ func _one(out: String, spec: String) -> void:
 		most = maxi(most, draws)
 		sum += draws
 		print("[kal-f] %s %d draws=%d live=%s" % [key, f - 4, draws, _live(main, skill)])
-		root.get_texture().get_image().save_jpg("%s/%s/k_%03d.jpg" % [out, key, f], 0.9)
+		root.get_texture().get_image().save_jpg("%s/%s/k_%03d.jpg" % [out, key, f], 0.8)
 	print("[kal-d] %s draws_max=%d draws_mean=%.1f" % [key, most, float(sum) / frames])
 	GameTime.clock = Callable()
 	main.free()

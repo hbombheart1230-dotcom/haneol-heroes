@@ -67,7 +67,7 @@ func test_places_stay_inside_the_reach_and_in_front() -> void:
 			for i in 21:
 				var at := fx.to_global(fx.at(i / 20.0, 0.0))
 				far = maxf(far, at.length())
-				assert_float(at.length()).is_less_equal(s.radius * 1.05)
+				assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05)
 				assert_float(at.dot(dir)).override_failure_message("k=%d" % k).is_greater(-s.radius * 0.1)
 			fx.free()
 			if not before.is_empty():
