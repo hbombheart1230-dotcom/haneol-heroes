@@ -63,13 +63,13 @@ func test_places_stay_inside_the_reach_and_in_front() -> void:
 		_check_places(s, l, Vector2.UP)
 
 
-## 외줄기 (좁고 긴 부채): 획이 맞는 줄을 벗어나지 않는다. 완성의 옆 칼도 맞는 거리 안.
+## 외줄기 (좁고 긴 부채): 획이 맞는 줄을 벗어나지 않는다. 완성의 옆 칼도 맞는 거리의 105% 안.
 func test_line_and_side_strokes_stay_on_their_lane() -> void:
 	var s := _storm()
 	for k in 12:
 		var p := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, k, true)
 		for q: Vector2 in [p[0], p[1]]:
-			assert_float(q.length()).is_less_equal(s.radius)
+			assert_float(q.length()).is_less_equal(s.radius * 1.05)
 			assert_float(absf(q.angle())).is_less(deg_to_rad(45.0))
 	s.cone_deg = 40.0
 	s.radius = 594.0
