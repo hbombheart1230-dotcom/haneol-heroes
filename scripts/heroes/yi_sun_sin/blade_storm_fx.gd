@@ -99,7 +99,7 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 ## 외줄기 막타 (32, 메인 12-26): 29 완성의 막타 붓 획(kalbaram_final_b: 뿌리 까맣고 굵게, 끝은 푸른 결로 갈라짐) 그림과 붓 값(swing_final)을
 ## 그대로, 부채를 훑는 대신 곧은 한 줄로 칼끝(LINE_FROM)에서 닿는 끝(line_len)까지. 굵은 곳 폭 = 맞는 폭(line_w). 그림만.
 const LINE_FROM := 60.0
-const LINE_ART_K := 1.3  ## 그림 띠 높이 = 맞는 폭 × 이 값 (그림의 가장 굵은 몸이 띠 높이의 74%라 보이는 최대 폭 ≈ 맞는 폭)
+const LINE_ART_K := 2.2  ## 그림 띠 높이 = 맞는 폭 × 이 값 (찍어 보니 1.3배에서 보이는 몸이 맞는 폭의 절반이라 올림)
 
 
 static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
@@ -108,7 +108,7 @@ static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, d
 		return
 	var f := YiFinisherFrame.get_default()
 	YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + dir * LINE_FROM, center + dir * s.line_len, s.line_w * LINE_ART_K,
-		l.final_stroke_bright, hit_in, l.final_soot, l.final_soot_k)
+		l.final_stroke_bright * 1.25, hit_in, l.final_soot, l.final_soot_k)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
@@ -171,7 +171,7 @@ static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2,
 		var d := dir.rotated(l.final_stroke_tilt)
 		YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + d * 24.0, center + d * s.radius * l.final_stroke_len_k,
 			l.final_stroke_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) / maxf(l.final_w_by_stage[0] if l.final_w_by_stage.size() > 0 else 1.0, 0.01),
-			l.final_stroke_bright, hit_in, l.final_soot, l.final_soot_k)
+			l.final_stroke_bright * 1.25, hit_in, l.final_soot, l.final_soot_k)
 		return
 	if l == null or not l.flurry or (l.flurry_tex if l.flurry_tex else l.streak_tex) == null:
 		return
