@@ -32,6 +32,7 @@ var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 벼락 밴 길: 길에 남은 한 획
 var _live_top: GwStormLayer  # 그 가지 가운데 떼 위로 지나가는 한둘
+const GATHER := 0.24  ## 불씨가 길 끝으로 몰려오는 시간 (gw_bolt gather_time)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
@@ -70,6 +71,9 @@ static func warm(parent: Node) -> void:
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 	s.field_tick(Vector2.ZERO, 40.0)
 	s.path_live(Vector2.ZERO, Vector2(40, 0), 2)
+	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
+	s.path_gather(Vector2.ZERO, Vector2(40, 0))
+	s.path_plant(Vector2.ZERO, Vector2(40, 0))
 	s.path_limb(0.5, Vector2(40, 0), true, false)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
@@ -98,7 +102,7 @@ func _ready() -> void:
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_runs = _layer(_over, &"run", BOLT, 9, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
-	_live_top = _layer(_over, &"live", BOLT, 6, hot)
+	_live_top = _layer(_over, &"live", BOLT, 6, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
 
@@ -241,6 +245,27 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 func path_live(a: Vector2, b: Vector2, beats: int) -> void:
 	var xf: Transform2D = _last_run[0] if _last_run else _along(a, b)
 	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)
+
+
+## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.
+func path_ember(a: Vector2, b: Vector2, time: float) -> void:
+	_live.put(_last_run[0] if _last_run else _along(a, b), _now, FALL, _last_run[1] if _last_run else 0, 5.0, 2.0, FALL + time)
+
+
+## 2: 그 불씨가 뒤에서부터 걷히며 길 끝으로 몰려와 굵어진다 (GATHER초, 짧고 빨라 몸 위로 지나간다).
+func path_gather(a: Vector2, b: Vector2) -> void:
+	_live_top.put(_last_run[0] if _last_run else _along(a, b), _now, 0.0, _last_run[1] if _last_run else 0, 7.0, 0.0, GATHER + 0.05)
+
+
+## 3: 길 끝에서 to(가장 센 적)로 굵게 한 번 꽂힌다. 발밑이 갈라지고 전기가 땅을 기며 흩어진다.
+func path_plant(b: Vector2, to: Vector2) -> void:
+	var d := to - b
+	if d.length() < 90.0:  # 길 끝에 붙어 선 적: 너무 짧은 토막이 안 되게 조금 뒤에서
+		b = to - (d.normalized() if d.length() > 1.0 else Vector2.RIGHT) * 90.0
+	_live_top.put(_along(b, to + Vector2(0, -20)), _now, 0.03, VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1), 6.0, 14.0 + VfxRng.f() * 0.99, 0.34)
+	land_again(to, 95.0)
+	for i in 3:
+		_crawl.put(Transform2D(0.0, Vector2(110, 110 * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, to), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.6)
 
 
 ## 번쩍이는 순간 줄기의 k(0~1) 자리에서 to(맞는 적)까지 가지 하나. over = 몸 위로 지나간다 (환한 0.1초만), last = 마지막 굵은 한 번.
