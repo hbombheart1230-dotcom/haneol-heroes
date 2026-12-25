@@ -81,7 +81,7 @@ func test_middle_shows_whenever_the_flanks_do() -> void:
 				for m in marks:
 					m.free()
 	print("[양옆 띠] %d: %s · 깔린 예고 %d" % [owners.size(), ", ".join(owners), laid])
-	assert_int(owners.size()).is_greater_equal(8)  # 정말 훑었는지 (대장과 중장)
+	assert_int(owners.size()).is_greater_equal(6)  # 정말 훑었는지 (12-25에 대장 일곱. 중장은 제 자료에 양옆 띠가 남아 있어도 쓰는 느낌 자료엔 없다 — 붙으면 저절로 걸린다)
 	assert_int(laid).is_greater_equal(owners.size() * 3)
 	assert_array(bad).override_failure_message("가운데가 안 보임: %s" % ", ".join(bad)).is_empty()
 
