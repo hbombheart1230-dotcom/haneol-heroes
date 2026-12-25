@@ -99,6 +99,7 @@ static func _spread(p: AudioStreamPlayer, bank: SoundBank, n: int) -> void:
 
 
 static func stack_pitch(n: int, step: float) -> float:
+	n = 0 if n <= 0 else (n - 1) % 3 + 1  # 셋을 넘으면 1·2·3으로 돈다 (끝이 없으면 음이 두 배가 되거나 0 아래로 떨어진다)
 	return 1.0 + step * ((n + 1) / 2) * (1.0 if n % 2 == 0 else -1.0)
 
 
