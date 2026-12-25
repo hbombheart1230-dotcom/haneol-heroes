@@ -27,6 +27,9 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 		p_reach: float, p_bow: float, w: float, p_tilt: float = 0.0) -> YiBowStroke:
 	if p_tex == null or p_sw == null or ctx == null or ctx.world == null or not ctx.world.is_inside_tree():
 		return null
+	var decals := Feedback.instance.decals if Feedback.instance else null
+	if decals == null or not is_instance_valid(decals) or not decals.is_inside_tree():  # 붓 재질이 없으면 안 그린다 (곧은 띠와 같게)
+		return null
 	var n := YiBowStroke.new()
 	n.tex = p_tex
 	n.sw = p_sw
@@ -36,27 +39,26 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 	n.bow = p_bow
 	n.width = w
 	n.tilt = p_tilt
-	n._seed = int(absf(center.x) * 7.0 + absf(center.y) * 13.0) + int(p_side)
-	var decals := Feedback.instance.decals if Feedback.instance else null
-	if decals and is_instance_valid(decals) and decals.is_inside_tree():  # 곧은 칼 띠와 같은 층·같은 붓 재질
-		n.material = decals.material
-		n.z_as_relative = decals.z_as_relative
-		n.z_index = decals.z_index
-		decals.get_parent().add_child(n)
-		decals.get_parent().move_child(n, decals.get_index() + 1)
-	else:
-		ctx.world.add_child(n)
+	n._seed = int(absf(center.x) * 7.0 + absf(center.y) * 13.0) + int(n.side) * 5 + roundi(rad_to_deg(p_tilt)) * 3  # 벰마다 다르게 마른다
+	n.material = decals.material  # 곧은 칼 띠와 같은 층·같은 붓 재질
+	n.z_as_relative = decals.z_as_relative
+	n.z_index = decals.z_index
+	decals.get_parent().add_child(n)
+	decals.get_parent().move_child(n, decals.get_index() + 1)
 	n.global_position = center
 	return n
 
 
-## 길 위 p(0 = 긋기 시작 → 1 = 끝)의 자리 (몸 기준). 양 끝은 부채 끝, 가운데가 앞으로 나간다.
+## 길 위 p(0 = 긋기 시작 → 1 = 끝)의 자리 (몸 기준). 양 끝은 부채 끝, 가운데가 앞으로 나간다. 긋는 쪽은 곧은 칼자국·날림(blow_side)과 같다.
+## 기운 획(한 번 더)은 뒤로 처지는 끝만큼 통째로 앞으로 민다 (등 뒤로 안 감).
 func point(p: float) -> Vector2:
 	var u := (p * 2.0 - 1.0) * side
 	var ends := reach * cos(deg_to_rad(70.0 + 20.0 * bow))  # 곧은 줄이 지나던 앞 거리 → 몸 옆
 	var mid := lerpf(ends, reach * 0.78, minf(bow * 1.6, 1.0))
 	var half := reach * lerpf(1.27, 1.0, bow)
-	return (dir * lerpf(mid, ends, u * u) + dir.orthogonal() * half * sin(u * PI * 0.5 * maxf(bow, 0.01)) / sin(PI * 0.5 * maxf(bow, 0.01))).rotated(tilt)
+	var across := half * sin(u * PI * 0.5 * maxf(bow, 0.01)) / sin(PI * 0.5 * maxf(bow, 0.01))
+	var back := maxf(half * sin(absf(tilt)) - ends * cos(tilt), 0.0)
+	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) + dir * back
 
 
 func _process(delta: float) -> void:
