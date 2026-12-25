@@ -49,7 +49,6 @@ extends SkillDef
 @export var bud_blow_width: float = 65.0 ## 부는 길의 반폭 px
 @export var bud_blow_to: float = 0.25    ## 길이 끝나는 자리 (큰 매화 반경의 몫)
 @export var bud_tint: Color = Color(1.45, 1.2, 1.3)
-@export var bud_wash: Color = Color(1.0, 0.62, 0.72, 0.85)  ## 꽃잎 밑에 까는 분홍
 
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).

@@ -77,3 +77,24 @@ func test_first_bud_opens_on_the_crowd_and_hits_each_foe_once() -> void:
 	for z in get_children().filter(func(x: Node) -> bool: return x is DamageZone):
 		assert_int((z as DamageZone).damage).is_equal(0)  # 꽃자리는 느림만
 		z.free()
+
+
+## 가지는 꽃 자리마다 하나씩, 서로 다른 마디에서 시작해 꽃 자리에서 끝나고, 그어진 만큼만 그린다.
+func test_branches_grow_from_the_big_tree_to_the_flowers() -> void:
+	var spots: Array[Vector2] = [Vector2(280, -300), Vector2(-280, 300), Vector2(280, 300), Vector2(-280, -300)]
+	var bs := PlumBranch.grow(spots, Vector2(0.4, 300.0), 110.0)
+	assert_int(bs.size()).is_equal(4)
+	var roots := {}
+	for i in 4:
+		roots[bs[i].line[0]] = true
+		assert_float(bs[i].line[0].length()).is_less(200.0)
+		assert_float(bs[i].line[-1].distance_to(spots[i])).is_less(1.0)
+	assert_int(roots.size()).is_equal(4)
+	var m := PlumBranch.Mesh.new()
+	PlumBranch.stroke(m, bs[0].line, 0.0, 20.0, 7.0, 1.0)
+	assert_int(m.idx.size()).is_equal(0)
+	PlumBranch.stroke(m, bs[0].line, 0.5, 20.0, 7.0, 1.0)
+	var half := m.idx.size()
+	var whole := PlumBranch.Mesh.new()
+	PlumBranch.stroke(whole, bs[0].line, 1.0, 20.0, 7.0, 1.0)
+	assert_int(half).is_between(1, whole.idx.size() - 1)

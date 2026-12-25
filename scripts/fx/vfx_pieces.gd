@@ -89,6 +89,14 @@ func set_count() -> int:
 	return _sets.size()
 
 
+## 이 자리에 지금 펼쳐진 이 그림의 조각 묶음 (매화 가지가 큰 매화에서 이어 나가게, PlumBranch). 없으면 빈 것.
+func set_at(at: Vector2, tex: Texture2D) -> Dictionary:
+	for i in range(_sets.size() - 1, -1, -1):
+		if (_sets[i]["data"] as SkillVfxData).decal == tex and at.distance_to(_sets[i]["pos"]) < 2.0:
+			return _sets[i]
+	return {}
+
+
 func hand_count() -> int:
 	return _hands.size()
 
