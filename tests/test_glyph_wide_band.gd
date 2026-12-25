@@ -24,3 +24,13 @@ func test_cap_limits_reach_only_when_range_is_capped() -> void:
 	var cap := SkillGrowthData.get_default().free_radius_cap
 	assert_float(193.0 + 30.0 + GlyphWideBand.capped(193.0, 30.0, 192.0)).is_equal_approx(cap, 0.01)
 	assert_float(GlyphWideBand.capped(100.0, 30.0, 20.0)).is_equal(20.0)
+
+
+func test_inner_row_grows_only_with_three_wide_cards() -> void:
+	var o := auto_free(OrbitGlyphs.new())
+	assert_bool(GlyphRows.boost_inner(o, SkillRows.level_for(2, 0), 2)).is_false()  # 줄이 둘이면 그대로
+	assert_bool(GlyphRows.boost_inner(o, SkillRows.level_for(3, 0), 3)).is_true()
+	assert_float(o.glyph_scale).is_equal_approx(GlyphRows.INNER_K, 0.001)
+	var p := auto_free(OrbitGlyphs.new())
+	assert_bool(GlyphRows.boost_inner(p, SkillRows.level_for(3, 1), 3)).is_false()  # 많이도 골랐으면 건드리지 않음
+	assert_bool(GlyphRows.boost_inner(p, 0, 3)).is_false()  # 0장
