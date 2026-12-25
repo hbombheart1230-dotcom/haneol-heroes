@@ -195,28 +195,29 @@ func test_the_grunt_lane_shuts_one_side_and_leaves_the_other_open() -> void:
 
 ## 뒤로 돈 쪽이 쏘는 적이면: 어려움부터 내린 자리로 겨눈다. 내닫는 중에는 겨누지 않는다.
 func test_a_shooter_aims_at_where_the_hero_landed() -> void:
-	for mode in 2:
-		for c in sp.get_children():
-			if c is Enemy:
-				c.free()
-		pairs.herder = null
-		pairs.waiter = null
-		player.global_position = Vector2.ZERO
-		var a := _foe("yodong_rider", Vector2(0, -300), mode)
-		var b := _foe("yodong_archer", Vector2(260, -200), mode)
-		pairs.pair(a, b)
-		_until(FoePairs.Step.HERD, a, b)
-		player.global_position += Vector2(110, 0)
-		if mode == 1:
-			_until(FoePairs.Step.TURN, a, b)
-			player._dash_time_left = 0.1
-			for i in 20:
-				_step(a, b)
-			assert_int(pairs.step).override_failure_message("내닫는 동안은 기다린다").is_equal(FoePairs.Step.TURN)
-			player._dash_time_left = 0.0
-		_until(FoePairs.Step.AMBUSH, a, b)
-		var want := player.global_position if mode == 1 else pairs.spot
-		assert_float(absf(b.attack.aim_dir.angle_to(b.global_position.direction_to(want)))).override_failure_message("난이도 %d" % mode).is_less(0.06)
+	_shooter(1)
+
+
+func test_a_shooter_keeps_the_first_line_on_normal() -> void:
+	_shooter(0)
+
+
+func _shooter(mode: int) -> void:
+	var a := _foe("yodong_rider", Vector2(0, -300), mode)
+	var b := _foe("yodong_archer", Vector2(260, -200), mode)
+	pairs.pair(a, b)
+	_until(FoePairs.Step.HERD, a, b)
+	player.global_position += Vector2(110, 0)
+	if mode == 1:
+		_until(FoePairs.Step.TURN, a, b)
+		player._dash_time_left = 0.1
+		for i in 20:
+			_step(a, b)
+		assert_int(pairs.step).override_failure_message("내닫는 동안은 기다린다").is_equal(FoePairs.Step.TURN)
+		player._dash_time_left = 0.0
+	_until(FoePairs.Step.AMBUSH, a, b)
+	var want := player.global_position if mode == 1 else pairs.spot
+	assert_float(absf(b.attack.aim_dir.angle_to(b.global_position.direction_to(want)))).override_failure_message("난이도 %d" % mode).is_less(0.06)
 
 
 func _step(a: Enemy, b: Enemy) -> void:
