@@ -225,8 +225,10 @@ func _arc_strip(c: Vector2, rx: float, ry: float, frac: float, thick: float, col
 		var p1 := c + Vector2(cos(t1) * rx, sin(t1) * ry)
 		var n0 := Vector2(cos(t0) * ry, sin(t0) * rx).normalized() * thick * 0.5
 		var n1 := Vector2(cos(t1) * ry, sin(t1) * rx).normalized() * thick * 0.5
+		var u0 := float(k) / steps  # 그림은 호 전체에 한 번 (조각마다 되풀이하면 끊겨 보인다)
+		var u1 := float(k + 1) / steps
 		_batch.tex_quad(PackedVector2Array([p0 - n0, p1 - n1, p1 + n1, p0 + n0]), PackedColorArray([color, color, color, color]),
-			PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]))
+			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
 
 
 ## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다.
