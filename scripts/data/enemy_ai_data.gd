@@ -124,21 +124,33 @@ extends Resource
 ## ㉮ 공격권 돌려주기: 공격이 한참 남은(쿨다운 token_lead초 넘게) 근접 적은 공격권을 쥐지 않는다 → 쉬는 3마리가 자리를 막지 않고 다음 적이 바로 든다.
 @export var token_return_level: int = -1
 @export var token_lead: float = 0.5
-## 쉬는 근접 적도 둘레 고리에서 (사용자 12-25 "규칙없이 다 달려들어서"): 공격권을 돌려준 적이 영웅에게 붙어 서 있지 않고 hold_radius 고리로
-## 비스듬히 빠져 돌다가, 칠 때가 되면 (token_lead 앞) 공격권을 받아 들어온다. 이 난이도 단계부터 (-1 = 끔, 예전처럼 붙어 섬).
+## 둘레 자리 (RingSlots, 사용자 12-25 "규칙없이 다 달려들어서"): 근접 졸병이 영웅 둘레의 서로 다른 각도 자리를 하나씩 잡고 와서 돌다가,
+## 안쪽이 비면 가장 가까운 하나가 들어간다. 안쪽 = 공격권(max_melee_tokens). 이 난이도 단계부터 (-1 = 끔, 예전처럼 곧장).
 @export var rest_ring_level: int = -1
-## 쉬는 적의 뒷줄: 둘 중 하나는 이만큼(px) 더 바깥 (고리 두 겹).
-@export var rest_row: float = 45.0
+## 줄마다 자리 수. 첫 줄은 hold_radius, 다음 줄은 slot_row_gap(px)씩 바깥.
+@export var slot_counts: PackedInt32Array = PackedInt32Array([10, 12, 14])
+@export var slot_row_gap: float = 80.0
+## 바깥 줄 하나의 값(px): 이만큼보다 멀리 돌아야 하면 앞줄 대신 가까운 뒷줄에 선다.
+@export var slot_row_cost: float = 160.0
+## 이 거리(px) 안에서 자리를 잡는다. 자리에서 도는 걸음(px/초). 자리에 닿았다고 보고 느려지는 거리(px).
+@export var slot_from: float = 620.0
+@export var slot_walk: float = 36.0
+@export var slot_arrive: float = 40.0
+## 자리가 이 각(라디안) 넘게 옆이면 영웅을 가로지르지 않고 둘레로 돈다.
+@export var slot_round: float = 0.6
+## 더 나은 자리를 다시 보는 사이(초), 이만큼(px) 나아야 옮긴다.
+@export var slot_look: float = 0.7
+@export var slot_keep: float = 90.0
+## 영웅이 움직이면 자리도 이만큼(초) 늦게 따라간다 (적마다 0.6~1.4배).
+@export var slot_lag: float = 0.3
+## 안쪽에 함께 든 적은 영웅에서 본 방향이 이만큼(도) 넘게 다르다.
+@export var front_apart_deg: float = 45.0
 ## 뒤로 빠지는 빠르기 몫 (갑자기 뒷걸음쳐 겁먹은 듯 보이지 않게).
 @export var rest_back_k: float = 0.45
-## 맞은 지 이만큼(초) 안인 적은 고리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).
+## 맞은 지 이만큼(초) 안인 적은 자리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).
 @export var rest_hit_stay: float = 0.8
-## 고리에 선 적끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
+## 자리를 잡는 졸병끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
 @export var ring_gap: float = 60.0
-## 공격권 없는 근접 적은 release_radius 안에서 뛰지 않고 이 빠르기 몫으로 걸어, 고리로 비스듬히 온다 (1 = 예전처럼 곧장 달려듦). 달려드는 것은 앞자리뿐.
-@export var wait_speed_k: float = 1.0
-## 졸병끼리 예고를 시작하는 사이 (초): 앞 졸병이 시작한 지 이만큼 안이면 다음은 기다렸다 바로 (한꺼번에 내려치지 않게). 0 = 끔.
-@export var grunt_start_gap: float = 0.0
 ## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
 @export var lead_aim_level: int = -1
 @export var lead_aim_k: float = 0.6

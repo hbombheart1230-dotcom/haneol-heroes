@@ -4,6 +4,7 @@ extends RefCounted
 ## EVERY 틱(0.25초)마다 센다. 한 판에 [crowd] 줄(JSON, 물결 wave · 대장이 있는 동안 boss · 그중 330px 안 졸병이 PACKED 이상인 붐빈 때 wave_packed·boss_packed, 틀 평균과 몫), [crowd-hit] 한 줄.
 ##   w150 = 150 안 근접 졸병을 까닭으로 나눔: act 예고·회복 중 · tok 공격권 쥐고 다가옴 · want 칠 준비가 됐는데 공격권 없음 · rest 쉬는 중 · free 공격권을 안 쓰는 적 · form 대형 · hurt 맞아서 굳거나 밀림 · far 거리 유지형
 ##   seen = 화면 안 졸병 수, ring = 고리에서 기다리는 졸병 수, still = 그 가운데 멈춰 선 몫 (초당 20px 아래)
+##   nn = 400 안 졸병이 가장 가까운 이웃 졸병과 떨어진 거리 평균 · pairs = 몸이 겹친 쌍 수
 ##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당), starts 졸병 예고 수, ov1 = 앞 1초 안에 시작한 다른 졸병 예고 수 평균, ov3 셋 이상 겹친 몫, ovq 0.25초 안에 이어진 몫
 ##   n150/n250 = 영웅 둘레 그 거리 안의 수 (tr 졸병 · el 정예 · mi 중장 · bo 대장), n250max 졸병 가장 많을 때
 ##   act = 화면 안 예고 중이거나 돌진 중인 적 수 평균, act3 = 셋 이상인 몫 · body = 250 안 졸병 가운데 몸이 다른 적과 겹친 몫
@@ -39,7 +40,7 @@ var _struck := 0
 static func _blank() -> Dictionary:
 	return {"n": 0, "act": 0.0, "act3": 0.0, "body": 0.0, "bodyn": 0.0, "dirs": 0.0, "dirsn": 0.0, "free": 0.0, "lane": 0.0, "lanen": 0.0, "out": 0.0, "outn": 0.0,
 		"big": 0.0, "bign": 0.0, "bigact": 0.0, "bigcall": 0, "evbig": 0.0, "ev": 0.0, "acts": 0, "alive": 0.0, "n250max": 0,
-		"w400": 0.0, "seen": 0.0, "ring": 0.0, "still": 0.0, "in": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "hurt": 0.0, "far": 0.0},
+		"w400": 0.0, "nn": 0.0, "nnn": 0.0, "pairs": 0.0, "seen": 0.0, "ring": 0.0, "still": 0.0, "in": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "hurt": 0.0, "far": 0.0},
 		"w150": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "hurt": 0.0, "far": 0.0},
 		"near": {150: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}, 250: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}}}
 
@@ -209,6 +210,10 @@ func _count(key: String, list: Array[Enemy], boss: Enemy) -> void:
 			var rel := e.global_position - hero
 			var along := rel.dot(way.normalized())
 			lane = lane or (along > 30.0 and along < way.length() - 40.0 and absf(rel.cross(way.normalized())) < LANE * 0.5)
+	var gap := spacing(list.filter(func(e: Enemy) -> bool: return tier(e) == "tr" and e.global_position.distance_to(hero) <= 400.0))
+	s["nn"] += gap[0]
+	s["nnn"] += gap[1]
+	s["pairs"] += gap[2]
 	s["n250max"] = maxi(s["n250max"], tr250)
 	s["act"] += act
 	s["act3"] += int(act >= 3)
@@ -271,6 +276,24 @@ func _event_warning() -> bool:
 	return false
 
 
+## [가장 가까운 이웃까지 거리의 합, 센 적 수, 몸이 겹친 쌍 수]
+static func spacing(list: Array) -> Array:
+	var total := 0.0
+	var pairs := 0
+	for i in list.size():
+		var a := list[i] as Enemy
+		var low := INF
+		for j in list.size():
+			var b := list[j] as Enemy
+			if i == j:
+				continue
+			var d := a.global_position.distance_to(b.global_position)
+			low = minf(low, d)
+			pairs += int(j > i and d < a.body_radius * a.size_mult + b.body_radius * b.size_mult)
+		total += low if list.size() > 1 else 0.0
+	return [total, list.size() if list.size() > 1 else 0, pairs]
+
+
 static func free_arc(a: Array) -> float:
 	if a.size() < 2:
 		return 360.0
@@ -303,6 +326,8 @@ func finish(label: String, sd: int, secs: float, kills: int) -> void:
 		for k: String in s["w150"]:
 			o["w_" + k] = s["w150"][k] / f
 			o["in_" + k] = s["in"][k] / f
+		o["nn"] = s["nn"] / maxf(s["nnn"], 1.0)
+		o["pairs"] = s["pairs"] / f
 		o["n400"] = s["w400"] / f
 		o["seen"] = s["seen"] / f
 		o["ring"] = s["ring"] / f

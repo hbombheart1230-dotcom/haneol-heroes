@@ -1,7 +1,8 @@
 extends "res://tools/sim/ap/crowd_run.gd"
 ## 졸병 교통정리 전/후 영상 (사용자 12-25 "규칙없이 다 달려들어서 그러네 교통정리해"): 봇이 치르는 진짜 판의 화면 그대로 SECS초.
 ## 같은 씨앗으로 HH_AP_CROWD=off (전)과 비움 (후)을 따로 돌려 나란히 붙인다. 앞자리(공격권)를 쥔 졸병 머리 위에 '앞' (영상에만).
-## --fixed-fps 60 --resolution 540x1260 -s res://tools/shots/crowd_ring_movie.gd -- <출력 폴더> <무대> [대장이면 boss]
+## --fixed-fps 60 --resolution 540x1260 -s res://tools/shots/crowd_ring_movie.gd -- <출력 폴더> <무대> [대장이면 boss, 물결이면 w4]
+## 0.5초마다 [ring-dot] 줄: 영웅에서 본 졸병 자리 (위에서 본 그림용), 이웃 거리, 겹친 쌍, 처치 수
 ## 영웅 체력은 틱마다 채우고 대장 체력은 60% 밑으로 안 내려간다. 맞고 피하는 것은 그대로.
 
 const SECS := 12.0
@@ -9,7 +10,10 @@ const NEED := 7  # 330px 안 졸병이 이만큼이면 찍기 시작
 
 var _out := ""
 var _boss_kind := false
+var _wave := 0  # 0 = 아무 물결
 var _on := false
+var _state: Node
+var _bot: StageSim
 var _n := -1
 var _lines := PackedStringArray()
 var _marks: Marks
@@ -37,6 +41,7 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	_out = a[0]
 	_boss_kind = a.size() > 2 and a[2] == "boss"
+	_wave = int(a[2].substr(1)) if a.size() > 2 and a[2].begins_with("w") else 0
 	DirAccess.make_dir_recursive_absolute(_out)
 	seed(11)
 	RenderingServer.frame_post_draw.connect(_grab)
@@ -66,9 +71,23 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			e.health.current = maxi(e.health.current, int(e.health.max * 0.6))
 		elif CrowdTally.tier(e) == "tr" and e.global_position.distance_to(bot.player.global_position) < 330.0:
 			near += 1
-	if not _on and _n < 0 and near >= NEED and boss == _boss_kind:
+	if not _on and _n < 0 and near >= NEED and boss == _boss_kind and (_wave == 0 or m.spawner.waves.number() == _wave):
+		_bot = bot
+		_state = m.state
 		_on = true
 		print("[ring-movie] starts, near %d t %.1f" % [near, m.state.elapsed])
+
+
+func _dots() -> void:
+	var hero := _bot.player.global_position
+	var list: Array = _bot.enemies().filter(func(e: Enemy) -> bool: return e.data and not e.health.is_dead() and e.global_position.distance_to(hero) < 700.0)
+	var at := []
+	for e: Enemy in list:
+		var d := e.global_position - hero
+		var kind := "form" if e.formation else ("big" if CrowdTally.tier(e) != "tr" else ("shot" if not e.brain or not e.brain.melee else ("in" if AttackTokens.has(e._seed_id()) else "wait")))
+		at.append([e._seed_id(), roundi(d.x), roundi(d.y), kind, roundi(e.velocity.length())])
+	var gap := CrowdTally.spacing(list.filter(func(e: Enemy) -> bool: return CrowdTally.tier(e) == "tr" and e.global_position.distance_to(hero) < 400.0))
+	print("[ring-dot] %s" % JSON.stringify({"t": _n / 60.0, "kills": _state.kills, "hero": [roundi(hero.x), roundi(hero.y)], "nn": snappedf(gap[0] / maxf(gap[1], 1.0), 0.1), "n": gap[1], "pairs": gap[2], "at": at}))
 
 
 func _grab() -> void:
@@ -78,6 +97,8 @@ func _grab() -> void:
 	if _n % 2 == 0:  # 30장/초
 		root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n / 2])
 		_lines.append("%d" % (_n * 1000 / 60))
+	if _n % 30 == 0:
+		_dots()
 	if _n < int(SECS * 60.0):
 		return
 	_on = false

@@ -55,6 +55,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		return CommanderMoves.tick(e, CommanderBrain.tick(e, chase))  # 적장 머리: 큰 기술 뒤 노리기 (메인 12-10) + 적장 행동 (12-20)
 	var out := chase
 	for t in list:
+		if e.brain and e.brain.on_ring and t.kind in [EnemyTraitData.Kind.FLANK, EnemyTraitData.Kind.SURROUND]:
+			continue  # 둘레 자리로 가는 중: 자리가 이미 돌아 들어가게 한다 (RingSlots)
 		match t.kind:
 			EnemyTraitData.Kind.SCATTER:
 				var to := e.target.global_position - e.global_position

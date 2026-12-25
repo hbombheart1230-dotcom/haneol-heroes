@@ -51,7 +51,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
 	var push := Vector2.ZERO
 	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
-	var r := maxf(e.separation_radius, Enemy.AI.ring_gap) if e.brain and e.brain.on_ring and e.brain.rests_on_ring() else e.separation_radius  # 고리에 선 적은 넓게 벌린다 (12-25)
+	var r := maxf(e.separation_radius, Enemy.AI.ring_gap) if e.brain and e.brain.takes_slot() else e.separation_radius  # 졸병끼리 몸 하나 넘게 벌린다 (12-25)
 	var gate := r * r * 1.0001  # 거름은 넉넉히 — 아래 원래 판정(d < r)이 그대로 정한다 (값 그대로, 끊김 12-07)
 	for n in neighbors:
 		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
@@ -67,6 +67,19 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			push += off / d * (1.0 - d / r)
 	push = push * e.separation_strength + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
 	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k * catchup
+
+
+## 두뇌에게 자리 잡기에 쓸 것을 알린다 (Enemy._melee_context가 매 틱).
+static func sense(e: Enemy) -> void:
+	var b := e.brain
+	b.hit_age = e.reaction._age if e.reaction else INF
+	b.grunt = e.data == null or (not e.data.is_elite and e.data.boss_feel == null)
+	var t := MetaRef.valid(e.target) as Node2D
+	if not b.takes_slot() or t == null:
+		return
+	b.me = e.global_position
+	b.ground = (t as Player).walk_area if t is Player else PackedVector2Array()
+	b.look(t.global_position, EnemyAttack.now_sec())
 
 
 ## 거리 두는 우두머리가 지금 고른 공격이 그 거리에서 안 닿으면 칠 때만 다가선다 (참이면 거리 유지를 건너뜀).
