@@ -323,6 +323,34 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_leap_0")])
 
+[sub_resource type="Resource" id="Mod_bolt_pillar_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_strikes"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Mod_bolt_pillar_1"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_grow"
+op = 0
+value = 0.45
+
+[sub_resource type="Resource" id="Up_bolt_pillar"]
+script = ExtResource("2_up")
+id = &"bolt_pillar"
+form_of = &"charge"
+line = "한 적에게 거듭 꽂힌다"
+title = "낙뢰 · 벼락 기둥"
+description = "기둥이 한 적 위에 서서
+점점 굵어지다 땅을 가른다"
+icon = ExtResource("icon_major_pillar")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_pillar_0"), SubResource("Mod_bolt_pillar_1")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread"), SubResource("Up_trail_final"), SubResource("Up_bolt_leap")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread"), SubResource("Up_trail_final"), SubResource("Up_bolt_leap"), SubResource("Up_bolt_pillar")])

@@ -22,6 +22,10 @@ uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
 uniform float gather_time = 0.24;  // 종류 7이 길 끝으로 몰려오는 초
 uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
+uniform float stand = 0.0;  // 0보다 크면 큰 기둥이 이만큼 서 있다 (StandBoltFx): beat초마다 굵게 뛰고 끝에는 grow배로 굵다
+uniform float beat = 0.12;
+uniform float grow = 1.0;
+uniform vec2 part = vec2(-1.0, 9.0);  // 꽂힌 뒤 이 사이(초)에만 그린다 (몸 앞 겹과 뒤 겹이 때를 나눈다)
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -72,6 +76,12 @@ float kind_of(float z) {
 
 // 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
 float light_at(float k, float t) {
+	if (stand > 0.0) {
+		if (t < part.x || t >= part.y) {
+			return 0.0;
+		}
+		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, beat) * 16.0)) * clamp(1.0 - (t - stand) / 0.14, 0.0, 1.0);
+	}
 	if (t < 0.0) {
 		return 1.0;
 	}
@@ -113,7 +123,7 @@ void vertex() {
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
 	if (k > 0.5 && k < 1.5) {
-		base *= fract(inst.w) * 8.0;
+		base *= fract(inst.w) * 8.0 * (stand > 0.0 ? mix(1.0, grow, clamp((age - fall) / stand, 0.0, 1.0)) : 1.0);
 		if (strand >= 0.0) {
 			pull = sm(0.0, gather, age - fall);
 			on *= step(strand + 0.5, floor(inst.w)) * step(pull, 0.999);  // 수만큼만, 다 끌려들면 기둥의 것
@@ -175,6 +185,10 @@ void fragment() {
 		}
 	}
 	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
+	if (stand > 0.0 && t > 0.0) {  // 서 있는 동안: 가장자리가 지직이고, 뛸 때마다 희게
+		along -= floor(t * 16.0) * 0.37;
+		fresh = max(fresh, 0.7 * exp(-mod(t, beat) * 20.0));
+	}
 	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
 	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
 	float d = abs(u) * ext;

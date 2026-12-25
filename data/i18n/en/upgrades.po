@@ -1534,3 +1534,12 @@ msgstr "Thunderfall · Leaping Bolts"
 
 msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
 msgstr "The bolt leaps from the struck\nfoe to those nearby"
+
+msgid "한 적에게 거듭 꽂힌다"
+msgstr "Bolts hammer one foe"
+
+msgid "낙뢰 · 벼락 기둥"
+msgstr "Thunderfall · Thunder Pillar"
+
+msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
+msgstr "A pillar stands on one foe,\nswells, and splits the ground"
