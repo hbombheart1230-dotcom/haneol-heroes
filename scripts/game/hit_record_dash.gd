@@ -39,7 +39,7 @@ static func row(p: Player, now: float, wave: String, level: int, list: Array) ->
 	var h := {"row": "dash", "t": now, "wave": wave, "lv": level, "hero": String(p.hero.id) if p.hero else "-",
 		"ch_before": after + 1, "ch": after, "ch_max": cap,
 		"dist": roundi(near_d) if near_d < INF else "", "near": near, "tells": tells,
-		"tell_s": "", "tell_rank": "-", "tell_dist": "", "enemy": "-", "kind": "-"}
+		"tell_s": "", "tell_rank": "-", "tell_dist": "", "enemy": "-", "kind": "-", "insides": HitRecordInside.cell(p, list)}
 	if tell:
 		h["tell_s"] = maxf(tell.attack.windup_left(), 0.0)
 		h["tell_rank"] = rank_of(tell)
