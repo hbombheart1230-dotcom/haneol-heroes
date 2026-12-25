@@ -22,7 +22,6 @@ var sk: CanvasSkill
 var r := 300.0
 var land := 1.0  ## 접힌 끝이 닿는 자리 (반경의 몫)
 var wait := 0.84
-var dmg := 1
 var _t := 0.0
 var _picked := false
 var _foes: Array[Dictionary] = []  ## {id, side, from}
@@ -38,14 +37,13 @@ static func start(p_ctx: SkillContext, p_sk: CanvasSkill, center: Vector2, p_r: 
 	n.r = p_r
 	n.land = to
 	n.wait = p_sk.delay
-	n.dmg = maxi(roundi(p_sk.damage * p_sk.damage_mult * p_sk.fold_share), 1)
 	p_ctx.add_to_world(n, center)
 	return n
 
 
 ## 넓게 n장에서 접힌 끝이 닿는 자리 (반경의 몫, 1 = 안 접힘). 순수 계산.
 static func land_of(p_sk: CanvasSkill, cards: int) -> float:
-	return maxf(1.0 - p_sk.fold_step * maxi(cards, 0), p_sk.fold_to) if p_sk.fold_step > 0.0 else 1.0
+	return p_sk.fold_land[mini(cards, p_sk.fold_land.size()) - 1] if cards > 0 and not p_sk.fold_land.is_empty() else 1.0
 
 
 ## 어느 귀 밑인가 (SIDES 번호).
@@ -120,8 +118,9 @@ func stop_at(from: float) -> float:
 
 
 func _strike(en: Enemy) -> void:
-	ctx.tick_hit(en, dmg)
-	if en.health.is_alive() and not CritterSwat.is_boss_tier(en) and en._stun_left < sk.fold_stun:
+	var big := CritterSwat.is_boss_tier(en)
+	ctx.tick_hit(en, maxi(roundi(sk.damage * sk.damage_mult * (sk.fold_boss if big else sk.fold_share)), 1))
+	if en.health.is_alive() and not big and en._stun_left < sk.fold_stun:
 		en.stun(sk.fold_stun)  # 이어 칠 틈
 
 

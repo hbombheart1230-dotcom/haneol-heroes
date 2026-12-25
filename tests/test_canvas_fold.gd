@@ -56,7 +56,10 @@ func test_no_card_no_fold_and_each_card_folds_deeper_to_half() -> void:
 	var s := _p.hero.kit.charge as CanvasSkill
 	assert_object(CanvasFold.start(c, s, Vector2.ZERO, R, 0)).is_null()
 	var lands := [1, 2, 3, 4, 9].map(func(k: int) -> float: return CanvasFold.land_of(s, k))
-	assert_array(lands).is_equal([0.875, 0.75, 0.625, 0.5, 0.5])
+	assert_array(lands).is_equal(Array(s.fold_land) + [s.fold_land[3]])
+	assert_float(CanvasFold.land_of(s, 4)).is_equal(0.5)
+	for k in 3:
+		assert_float(s.fold_land[k + 1]).is_less(s.fold_land[k])
 	assert_float(CanvasFold.land_of(s.small_one(1.0), 4)).is_equal(1.0)  # 겹화폭의 작은 화폭은 안 접힌다
 	var n: CanvasFold = auto_free(CanvasFold.start(c, s, Vector2.ZERO, R, 4))
 	assert_bool(SkillArtLayer.lowers(n)).is_true()

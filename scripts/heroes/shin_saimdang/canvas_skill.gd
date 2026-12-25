@@ -57,10 +57,10 @@ extends SkillDef
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
 @export_group("넓게 · 가장자리 접힘 (CanvasFold, 32)")
-## 넓게 한 장마다 접힌 끝이 반경의 이 몫만큼 더 안으로 (0이면 안 접힘), 아무리 접혀도 fold_to까지만.
-@export var fold_step: float = 0.125
-@export var fold_to: float = 0.5
-@export var fold_share: float = 0.4   ## 쓸린 적이 한 번 더 받는 피해 (화폭 피해의 몫)
+## 넓게 1·2·3·4장에서 접힌 끝이 닿는 자리 (반경의 몫). 비면 안 접힌다.
+@export var fold_land: PackedFloat32Array = PackedFloat32Array([0.8, 0.68, 0.58, 0.5])
+@export var fold_share: float = 1.2   ## 쓸린 적이 한 번 더 받는 피해 (화폭 피해의 몫: 화폭은 남는 먹의 독이 더 커서 이만해야 한 장에 6~15%)
+@export var fold_boss: float = 0.4    ## 대장·중장이 받는 몫 (끌리지 않고 스치기만)
 @export var fold_clear: float = 130.0 ## 영웅 둘레 이만큼(px) 안으로는 끌지 않는다
 @export var fold_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
 @export var fold_secs: float = 0.26
@@ -151,7 +151,7 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
 func small_one(c: float) -> CanvasSkill:
 	var t := duplicate() as CanvasSkill
 	t.twin = 0
-	t.fold_step = 0.0  # 접히는 것은 큰 화폭만
+	t.fold_land = PackedFloat32Array()  # 접히는 것은 큰 화폭만
 	t.max_radius = radius_for(c) * twin_k
 	t.min_radius = t.max_radius
 	t.max_hold = hold_for(c) * twin_k
