@@ -181,3 +181,22 @@ func test_ink_trap_spawns_slow_only_pool() -> void:
 	assert_int(en.health.current).is_equal(hp)  # 피해 없음
 	assert_float(en._slow_left).is_greater(0.0)  # 느려짐만
 	z.free()
+
+
+## 한 타가 1인 물기에도 배율이 먹는다 (30 패 검토: 1 × 1.4가 늘 1로 반올림돼 대장 앞에서 짝이 하나도 안 먹던 것). 첫 타는 예전 반올림 그대로.
+func test_small_hits_keep_the_bonus() -> void:
+	var m := (load(PAIRS["shin_saimdang"]) as SynergyDef).effect as SynergyMark
+	var ctx := SkillContext.new()
+	ctx.skill = SkillDef.new()
+	ctx.skill.id = m.bonus_skill
+	var en: Enemy = auto_free(ENEMY_SCENE.instantiate())
+	en.data = SOLDIER
+	add_child(en)
+	en.set_physics_process(false)
+	en.set_meta(m._key(), SynergyMark.now() + 60.0)
+	var sum := 0
+	for i in 20:
+		sum += m.adjust(ctx, en, 1)
+	assert_int(sum).is_equal(28)
+	en.remove_meta(m._carry_key())
+	assert_int(m.adjust(ctx, en, 40)).is_equal(56)
