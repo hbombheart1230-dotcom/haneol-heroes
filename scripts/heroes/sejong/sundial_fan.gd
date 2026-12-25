@@ -2,12 +2,12 @@ class_name SundialFan
 extends DamageZone
 ## 해시계 넓게 = 바늘 그림자가 넓어진다 (32): 도는 바늘 뒤로 먹 그늘이 부채로 끌리고, 장마다 더 넓다.
 ## 그늘이 지나는 적은 약하게 한 번 더 맞는다 (해시계 피해 × fan_share × 장 수, 발동마다 적 하나에 한 번). 0장에는 없다.
+## 새로 얹는 것이 아니라 바늘 뒤 잔상 둘(VfxPieces)이 이 그늘 한 겹으로 바뀐다. 적 아래 바닥 층 (SkillArtLayer).
 ## 도는 그늘은 바늘과 함께 끝난다: 변형 '남는 그늘'(SundialShade)은 판에 남아 늦추기만 한다. 새 그림 없음 (마른 붓 획).
 
 const ART := preload("res://assets/vfx/brush_line.png")
 const PIECES := 14
-const INNER := 0.4  ## 먹 띠의 안쪽 (반경의 몫): 가운데 해시계 판은 가리지 않는다
-const RIM := 0.9    ## 금빛 테의 안쪽
+const INNER := 0.08  ## 축 (반경의 몫)
 
 var skill: SundialSkill
 var cards := 0
@@ -96,18 +96,16 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
-	for band: Array in [[INNER, 1.0, skill.fan_color], [RIM, 1.03, skill.fan_rim]]:  # 먹 띠, 닿는 끝의 금빛 붓 테
-		for i in PIECES + 1:
-			var at := lerpf(tail, head, float(i) / PIECES)
-			var u := clampf(1.0 - (p - at) / width(), 0.0, 1.0)  # 1 = 바늘, 0 = 꼬리
-			var c: Color = band[2]
-			c.a *= pow(minf(u * 1.6, 1.0), 0.8) * minf(0.5 + 0.5 * u, 1.0)
-			var dir := Vector2.from_angle(start_ang + dir_sign * at)
-			for side in 2:
-				pts.append(dir * r * float(band[side]))
-				uvs.append(Vector2(u * 0.6, float(side)))
-				cols.append(c)
-			if i > 0:
-				var m := pts.size() - 2
-				idx.append_array([m - 2, m - 1, m, m, m - 1, m + 1])
+	for i in PIECES + 1:
+		var at := lerpf(tail, head, float(i) / PIECES)
+		var u := clampf(1.0 - (p - at) / width(), 0.0, 1.0)  # 1 = 바늘, 0 = 꼬리
+		var c := Color(skill.fan_color, skill.fan_color.a * pow(minf(u * 1.8, 1.0), 0.8))
+		var dir := Vector2.from_angle(start_ang + dir_sign * at)
+		for side in 2:
+			pts.append(dir * r * (INNER if side == 0 else 1.0))
+			uvs.append(Vector2(u * 0.6, float(side)))
+			cols.append(c)
+		if i > 0:
+			var m := pts.size() - 2
+			idx.append_array([m - 2, m - 1, m, m, m - 1, m + 1])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), ART.get_rid())

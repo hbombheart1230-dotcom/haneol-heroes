@@ -142,6 +142,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	_last_size[d] = size
 	if d.sweep_hand and GrowthStep.on(d.hand_from_stage, level):
 		_hands.append({"data": d, "pos": pos, "start": start, "r": size * d.hand_length,
+			"ghosts": 0 if SkillRows.packed(level) and SkillRows.wide_of(level) > 0 else stage.hand_ghosts,  # 넓게: 잔상 대신 넓은 그늘 한 겹 (SundialFan)
 			"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
 		_cap(_hands, stage.max_hands)
 
@@ -299,7 +300,7 @@ func _draw_hand(h: Dictionary, stroke: Texture2D) -> void:
 	var tex := art if art else stroke
 	var hw := r * 1.15 * art.get_height() / maxf(art.get_width(), 1.0) if art else d.hand_width
 	var tint := Color.WHITE if art else d.hand_color
-	for g in range(stage.hand_ghosts, -1, -1):  # 잔상(옅게) → 바늘(진하게)
+	for g in range(int(h["ghosts"]), -1, -1):  # 잔상(옅게) → 바늘(진하게)
 		var ga := a - d.piece_dir * stage.hand_ghost_gap * g
 		var alpha := d.hand_color.a * fade * (1.0 - float(g) / float(stage.hand_ghosts + 1))
 		_ink.draw_set_transform(h["pos"], ga, Vector2.ONE)
