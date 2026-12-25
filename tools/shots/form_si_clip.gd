@@ -63,7 +63,7 @@ func _run() -> void:
 		for i in crowd:
 			var d := load("res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
 			d.xp = 0
-			foes.append(spawner.spawn_at(d, mid + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (135.0 + 80.0 * (i % 2))))
+			foes.append(spawner.spawn_at(d, mid + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (175.0 + 85.0 * (i % 2))))
 		for e in foes:
 			e.speed_mult = 0.0
 			e.attack = null
@@ -97,7 +97,7 @@ func _run() -> void:
 				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 9, 74.0)
 			if slot == &"dash" and f == 12 and mode == "sweep":
 				_spatter(ctx, player.global_position, foes)
-			if slot == &"dash" and f == 60 and mode == "focus":
+			if slot == &"dash" and f == 45 and mode == "focus":
 				var from := PackedVector2Array()
 				for i in 7:
 					from.append((spot + DASH[0]).lerp(spot + DASH[1], i / 6.0) + Vector2(0, 45.0 * (1 if i % 2 == 0 else -1)))

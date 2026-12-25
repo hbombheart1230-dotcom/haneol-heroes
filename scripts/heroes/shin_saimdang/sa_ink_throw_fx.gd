@@ -101,7 +101,7 @@ func _draw_low() -> void:
 	var b := SaBrushBatch.new()
 	var a := _fade()
 	for layer in 3:  # 먹 둘 (돌려 겹쳐 속을 채움) + 보라
-		var c := Color(SaBrushBatch.VIOLET if layer == 2 else SaBrushBatch.INK, a)
+		var c := Color(SaBrushBatch.VIOLET if layer == 2 else SaBrushBatch.INK, a * (0.6 if layer == 2 else 1.0))  # 먹이 몸통, 보라는 물기
 		if focus:
 			var k := clampf(_t / maxf(_end, 0.01), 0.0, 1.0)
 			var pop := clampf((_t - _end) / 0.12, 0.0, 1.0)
@@ -110,16 +110,23 @@ func _draw_low() -> void:
 		for i in ways.size():
 			var s := _t - starts[i] - FLY
 			if s >= 0.0:
-				var big := sizes[i] * 2.6 * lerpf(0.4, 1.0, sqrt(clampf(s / 0.12, 0.0, 1.0)))
+				var big := sizes[i] * 1.7 * lerpf(0.4, 1.0, sqrt(clampf(s / 0.12, 0.0, 1.0)))
 				b.piece(ways[i][1], Vector2(1.0, 0.8) * big * (0.84 if layer == 2 else 1.0), _turns[i] + 1.1 * layer, c)
 	b.flush(_low, SaBrushBatch.SPLAT)
 
 
 ## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹만).
 func _draw_flow() -> void:
-	if not focus:
-		return
 	var b := SaBrushBatch.new()
+	if not focus:  # 먹 가지: 방울이 지나간 바닥에 붓 획이 남아 자리에서 자리로 뻗는다 (둥근 얼룩뿐인 완성과 갈린다)
+		for layer in 2:
+			for i in ways.size():
+				var k := clampf((_t - starts[i]) / FLY, 0.0, 1.0)
+				if k > 0.0:
+					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.16 if i % 2 == 0 else -0.16)
+					b.ribbon(way, sizes[i] * (1.05 if layer == 0 else 0.5), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade()), (1.0 - _fade()) * 0.6, k)
+		b.flush(_flow, SaBrushBatch.STROKE)
+		return
 	if _t < _end + 0.2:
 		for layer in 2:
 			for i in ways.size():
