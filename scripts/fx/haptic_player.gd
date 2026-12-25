@@ -60,3 +60,17 @@ static func play(fb: Feedback, p: HapticPattern) -> bool:
 
 static func _later(ms: int, amp: float) -> void:
 	Haptics.pulse(ms, amp)
+
+
+## 진동 하나 부탁 (Feedback.haptic): haptic_min_gap 안에 다시 오면 무시 (더 센 진동만 덮어씀, Haptics.passes_gap). 진동했으면 true.
+static func request(fb: Feedback, ms: int, amplitude: float) -> bool:
+	if Haptics.probe.is_valid():
+		Haptics.probe.call(ms, amplitude)
+	var now := Time.get_ticks_msec() / 1000.0
+	if not Haptics.passes_gap(now - fb._last_haptic, fb.feel.haptic_min_gap, ms * amplitude, fb._last_haptic_power):
+		return false
+	if not Haptics.pulse(ms, amplitude):
+		return false
+	fb._last_haptic = now
+	fb._last_haptic_power = ms * amplitude
+	return true

@@ -4,6 +4,8 @@ extends RefCounted
 
 ## 마지막 진동 요청 (테스트·진단용): [밀리초, 세기].
 static var last: Array = []
+## 진동 부탁을 엿보는 곳 (tools/audit/hurt_overlap_trace.gd·시험만 채운다): (밀리초, 세기). 간격 규칙에 버려지기 전에 불러 삼켜진 것도 보인다.
+static var probe: Callable
 
 
 static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
