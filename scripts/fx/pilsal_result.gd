@@ -69,7 +69,11 @@ static func dodged(e: Enemy, p: Player) -> void:
 	if along.x < 0.0:
 		along = -along
 	var at := p.global_position + Vector2(0, -46)
-	fb.fx.add_brush(GUST, at + along * 40.0, along, 430.0, 74.0, 0.42, Color(WORD, 0.95))
+	var ans := BossPilsalAnswer.data_of(e)
+	if ans and ans.hindrance and ans.hindrance.look:  # 바람을 부리는 대장 (구루시마): 곧은 획 대신 그 바람의 붓털 다발 (12-25)
+		WindPassFx.add(p.get_parent(), ans.hindrance.look, at + along * 40.0, along)
+	else:
+		fb.fx.add_brush(GUST, at + along * 40.0, along, 430.0, 74.0, 0.42, Color(WORD, 0.95))
 	if not BigMoment.fire(&"pilsal_dodge"):
 		fb.play(&"evade", 0.0, 0.75)
 

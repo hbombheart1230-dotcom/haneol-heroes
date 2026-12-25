@@ -40,31 +40,16 @@ extends Resource
 @export var blast_kick_px: float = 16.0
 @export var blast_sfx: Array[StringName] = [&"e_heavy", &"mat_water"]
 @export_group("그림")
-## 바람 줄 그림 (붓 그림, 원소 본 재사용).
-@export var streak: Texture2D
-## 바람 줄 수 · 한 줄 크기(px) · 진하기 · 흐름 빠르기(px/s).
-@export var streaks: int = 6
-@export var streak_size: Vector2 = Vector2(260, 84)
-@export var streak_alpha: float = 0.42
+## 바람 붓털 다발과 물보라 (BossWindLookData: streams·hairs·width·length·alpha·bend·tint·spray만 쓴다).
+@export var look: BossWindLookData
+## 다발 가운데 이만큼은 늘 (예고·모임), 나머지는 돌풍 때만.
+@export var calm_streams: int = 4
+## 흐름 빠르기 (px/s).
 @export var flow_px: float = 520.0
-## 영웅·사슬 줄에서 옆으로 비켜 놓는 거리 (가리지 않게): 줄마다 lane_min~lane_max 사이 엇갈림.
+## 영웅·사슬 줄에서 옆으로 비켜 놓는 거리 (가리지 않게): 다발마다 lane_min~lane_max 사이 엇갈림, 휨(bend)은 그 바깥쪽으로.
 @export var lane_min: float = 70.0
 @export var lane_max: float = 190.0
-@export var tint: Color = Color(0.72, 0.77, 0.7, 1.0)
-## 돌풍 때만: 굵은 빗줄기 (12-22 메인: 녹갈색 가닥은 해초로 읽힘 → 돌풍엔 비·물보라가 확 몰아치고 틈엔 거의 빔).
-@export var rain: Texture2D
-@export var rains: int = 16
-@export var rain_size: Vector2 = Vector2(240, 14)
-@export var rain_alpha: float = 0.6
-@export var rain_flow: float = 1100.0
-@export var rain_tint: Color = Color(0.8, 0.88, 0.96, 1.0)
-@export var rain_lane_max: float = 195.0
-## 돌풍 때만: 흰 물보라 붓 획.
-@export var spray: Texture2D
-@export var sprays: int = 4
-@export var spray_size: Vector2 = Vector2(200, 66)
-@export var spray_alpha: float = 0.9
-@export var spray_flow: float = 760.0
+@export var spray_alpha: float = 0.45
 ## 박자별 진하기 (예고 · 틈). 돌풍 = 1.
 @export var tell_alpha: float = 0.3
 @export var lull_alpha: float = 0.04
