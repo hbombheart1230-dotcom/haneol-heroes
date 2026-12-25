@@ -184,3 +184,42 @@ func test_full_hold_pulses_every_step_at_60fps() -> void:
 		h.tick(DT)
 	assert_int(h.pulses).is_equal(floori(sk.hold_for(1.0) / sk.hold_pulse + 0.001))
 	assert_int(h.pulses).is_greater_equal(3)
+
+
+## 새 그림 (hold_look.seam, 30): 고동마다(마지막도) 빛이 번지고, 끝나면 아물어 스스로 사라진다. 맞는 수와 고동 수는 그대로, 구역을 넘으면 바로 없어진다.
+func test_seam_closes_and_leaves_nothing() -> void:
+	var sk := (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit.charge as ConstellationSkill
+	sk.hold_look.seam = true
+	var ctx := SkillContext.new()
+	ctx.enemy_source = func() -> Array: return []
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	ctx.fx = fx
+	var pts := PackedVector2Array([Vector2(50, 20), Vector2(50, 20), Vector2(300, 0), Vector2(200, 200)])
+	var h := ConstellationHold.new(sk, ctx, pts, 0.9)
+	var art := _seam_in(fx)
+	assert_object(art).is_not_null()
+	assert_float(art.width).is_equal_approx(sk.line_width + sk.line_edge_px * 2.0, 0.01)
+	assert_int((art.material as ShaderMaterial).get_shader_parameter("count")).is_equal(3)  # 겹친 점은 빠진다
+	assert_vector(art.position).is_equal(pts[0])
+	while not h.done():
+		h.tick(DT)
+		art._process(DT)
+	assert_int(h.pulses).is_equal(3)
+	assert_bool(art.shutting).is_true()
+	assert_float(art._beat).is_less(0.05)  # 마지막 고동도 번쩍인 뒤 아문다
+	for i in 60:
+		art._process(DT)
+	assert_bool(art.is_queued_for_deletion()).is_true()
+	var h2 := ConstellationHold.new(sk, ctx, pts, 0.9)
+	await get_tree().process_frame
+	var art2 := _seam_in(fx)
+	h2.cancel()
+	assert_bool(art2.is_queued_for_deletion()).is_true()
+
+
+func _seam_in(fx: Node) -> ConstellationSeam:
+	for n in fx.get_children():
+		if n is ConstellationSeam and not n.is_queued_for_deletion():
+			return n
+	return null

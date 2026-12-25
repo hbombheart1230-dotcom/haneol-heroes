@@ -17,6 +17,8 @@ var total := 0
 var _t := 0.0
 ## 고동마다 선 따라 흐르는 빛의 예약 (cancel이 지운다).
 var _flow_timers: Array[Node] = []
+## 새 안의 그림 (hold_look.seam일 때만).
+var _art: ConstellationSeam = null
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
@@ -26,8 +28,10 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	left = maxf(hold, 0.0)
 	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
-	if not _done and _seam():
-		_seam().open(pts, skill.line_width + skill.line_edge_px * 2.0, skill.thick(), left + skill.hold_fade)
+	if not _done and skill.hold_look and skill.hold_look.seam:
+		_art = ConstellationSeam.open(ctx.fx, pts, skill.line_width + skill.line_edge_px * 2.0, left)
+		if _art:
+			_art.position = pts[0]
 	elif not _done:
 		_draw_lines(skill.hold_pulse + 0.1, 1.0)
 
@@ -42,6 +46,8 @@ func cancel() -> void:
 		if is_instance_valid(t):
 			t.queue_free()
 	_flow_timers.clear()
+	if is_instance_valid(_art):
+		_art.queue_free()
 
 
 ## 한 틱: 맞힌 수.
@@ -58,6 +64,8 @@ func tick(delta: float) -> int:
 		hits += _pulse()
 	if left <= 0.0:
 		_done = true
+		if is_instance_valid(_art):
+			_art.close(skill.hold_fade)
 		_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐
 	return hits
 
@@ -75,24 +83,19 @@ func _pulse() -> int:
 			seen[en.get_instance_id()] = true
 			if ctx.hit(en, dmg, false):
 				hits += 1
-	if left > skill.hold_pulse * 0.5:
-		if _seam():
-			_seam().pulse(pts, skill.line_width + skill.line_edge_px * 2.0, 1.0 - float(pulses) / maxf(total, 1.0))
-		else:
-			_draw_lines(skill.hold_pulse + 0.1, 1.0)
-			_twinkle()
+	if is_instance_valid(_art):
+		_art.pulse(1.0 - float(pulses) / maxf(total, 1.0))
+	elif left > skill.hold_pulse * 0.5:
+		_draw_lines(skill.hold_pulse + 0.1, 1.0)
+		_twinkle()
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
 
 
-func _seam() -> ConstellationSeam:
-	return ConstellationSeam.of(ctx.fx) if skill.hold_look and skill.hold_look.seam else null
-
-
 ## 선(맞는 폭 띠 + 별빛 선)과 별을 duration초 동안 (FxLayer 붓 획·고리), alpha_k = 진하기 배.
 func _draw_lines(duration: float, alpha_k: float) -> void:
-	if ctx.fx == null or duration <= 0.0 or _seam():
+	if ctx.fx == null or duration <= 0.0 or (skill.hold_look and skill.hold_look.seam):
 		return
 	for i in range(1, pts.size()):
 		var look := skill.hold_look

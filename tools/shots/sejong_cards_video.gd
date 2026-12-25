@@ -76,7 +76,7 @@ func _one(out: String, spec: String) -> void:
 	var dir := "%s/%s-%s%s" % [out, parts[0], parts[1], "-seam" if parts.size() > 4 else ""]
 	DirAccess.make_dir_recursive_absolute(dir)
 	var times := PackedStringArray()
-	for f in int(FRAMES[parts[0]]):
+	for f in int(FRAMES[parts[0]]) + int(OS.get_environment("HH_SJ_TAIL")):  # HH_SJ_TAIL = 끝까지 보이게 더 찍는 칸
 		clock[0] += 1000.0 / 60.0
 		if f in CASTS[parts[0]]:
 			if parts[0] == "dash":

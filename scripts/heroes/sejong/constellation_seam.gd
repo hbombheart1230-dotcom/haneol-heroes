@@ -1,69 +1,112 @@
 class_name ConstellationSeam
 extends Node2D
 ## 성좌진 남는 별자리의 새 안 (30, 견줌 판만: ConstellationHoldLook.seam, 기본 끔): 굵은 붓 획을 겹쳐 두는 대신
-## 별빛이 꽂힌 길이 갈라져 틈으로 금빛이 새어 나오고 (고동마다 다시 달아오름) 끝부터 식어 아문다. 광개토 낙뢰의 갈라진 땅(gw_crack)을 별빛 색으로.
-## 겹마다 그리기 한 번 (GwStormLayer): 맞는 폭의 빛 · 갈라진 길 · 별 자리 빛. 판정은 읽기만, 난수는 VfxRng.
+## 길이 긴 판 몇 장으로 갈라져 그 틈으로 별빛이 새고, 고동마다 판의 가장자리까지 빛이 번지고, 끝에는 아물며 별가루 몇 점만 남는다 (star_plate).
+## 별자리 하나 = 노드 하나 = 그리기 한 번, 꼭짓점은 처음 한 번. 판정은 읽기만, 난수는 VfxRng.
 
-const NAME := ^"ConstellationSeam"
-const LINE_PX := 5.5  ## 갈라진 틈의 반 굵기 (넓게 패 0장)
-const COLORS := {"gold": Color(1.0, 0.84, 0.42), "deep": Color(0.85, 0.52, 0.16), "hot": Color(1.0, 0.95, 0.76), "ink": Color(0.12, 0.09, 0.06), "core": 0.35}
+const SHADER := preload("res://shaders/star_plate.gdshader")
+const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
+const MARGIN := 8.0
+const SHUT_K := 0.75  ## 여운 가운데 아무는 데 쓰는 몫
+const DUST := 0.65  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
-var _now := 0.0
-var _band: GwStormLayer
-var _cracks: GwStormLayer
-var _stars: GwStormLayer
-var _xf: Array[Transform2D] = []
-var _set := PackedInt32Array()
+var width := 0.0  ## 맞는 폭 (적 몸까지)
+var shutting := false
+var _pts := PackedVector2Array()
+var _age := 0.0
+var _beat := 9.0
+var _shut_t := 0.0
+var _shut_len := 0.4
+var _life := 1.0
 
 
-static func of(fx: Node) -> ConstellationSeam:
+## 별자리가 다 박혔다: 길이 갈라진다. hold = 남아 싸우는 초 (close가 안 와도 그 뒤 스스로 아문다).
+static func open(fx: Node, pts: PackedVector2Array, p_width: float, hold: float) -> ConstellationSeam:
 	if fx == null or not fx.is_inside_tree():
 		return null
-	var s := fx.get_node_or_null(NAME) as ConstellationSeam
-	if s == null:
-		s = ConstellationSeam.new()
-		s.name = String(NAME)
-		fx.add_child(s)
+	var s := ConstellationSeam.new()
+	s.width = p_width
+	s._life = hold + 0.1
+	s._pts = _clean(pts)
+	if s._pts.size() < 2:
+		s.free()
+		return null
+	fx.add_child(s)
 	return s
+
+
+## 겹친 점은 빼고 첫 점에서의 자리로 (맨 앞 = 0). 넘치는 점은 버린다.
+static func _clean(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2.ZERO])
+	for i in range(1, pts.size()):
+		var p := pts[i] - pts[0]
+		if out.size() < CAP and p.distance_to(out[-1]) >= 8.0:
+			out.append(p)
+	return out if pts.size() > 1 else PackedVector2Array()
 
 
 func _ready() -> void:
 	z_as_relative = false
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance and Feedback.instance.feel else 0
-	_band = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, 40, COLORS)
-	_cracks = GwStormLayer.make(self, GwStormMesh.of(&"trail"), GwStorm.CRACK, 48, COLORS)
-	_stars = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, 40, COLORS)
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var all := _pts.duplicate()
+	all.resize(CAP)
+	m.set_shader_parameter("pts", all)
+	m.set_shader_parameter("count", _pts.size())
+	m.set_shader_parameter("half_px", width * 0.5)
+	m.set_shader_parameter("dust_life", DUST)
+	m.set_shader_parameter("seed", VfxRng.f())
+	material = m
+	_look()
 
 
-## 별자리가 다 박혔다: 길마다 갈라진다. width = 맞는 폭(적 몸까지), thick = 넓게 패로 굵어진 배, life = 남는 초.
-func open(pts: PackedVector2Array, width: float, thick: float, life: float) -> void:
-	_xf.clear()
-	_set.clear()
-	(_cracks.material as ShaderMaterial).set_shader_parameter("line_px", LINE_PX * thick)
-	for i in range(1, pts.size()):
-		var d := pts[i] - pts[i - 1]
-		if d.length() < 8.0:
-			continue
-		_xf.append(Transform2D(d, d.orthogonal() * (1.0 if VfxRng.f() < 0.5 else -1.0), pts[i - 1]))
-		_set.append(VfxRng.range_i(0, int(GwStormMesh.SETS[&"trail"]) - 1))
-		_cracks.put(_xf[-1], _now, 0.0, _set[-1], 1.0, life, life)
-	pulse(pts, width, 1.0)
+## 고동 한 번: 빛이 판의 가장자리까지 번진다. k = 세기 (처음 1 → 끝 0: 고동마다 조금 약해진다).
+func pulse(k: float) -> void:
+	_beat = 0.0
+	(material as ShaderMaterial).set_shader_parameter("beat_k", lerpf(0.7, 1.0, k))
 
 
-## 고동 한 번: 같은 틈이 가늘게 다시 달아오르고, 맞는 폭과 별 자리에 빛이 번쩍. k = 세기 (처음 1 → 끝 0: 고동마다 약해져 식어 가는 것이 보인다).
-func pulse(pts: PackedVector2Array, width: float, k: float) -> void:
-	for i in _xf.size():
-		_cracks.put(_xf[i], _now, 0.03, _set[i], 0.0, 0.34, 0.34)
-	for i in range(1, pts.size()):
-		var d := pts[i] - pts[i - 1]
-		if d.length() < 8.0:
-			continue
-		var n := d.normalized()
-		_band.put(Transform2D(d * 0.5 + n * width * 0.3, n.orthogonal() * width * 0.55 * lerpf(0.6, 1.0, k), (pts[i] + pts[i - 1]) * 0.5), _now, 0.0, 0, 2.0, lerpf(0.16, 0.3, k), 0.3)
-		_stars.put(Transform2D(Vector2(width * 0.4, 0.0), Vector2(0.0, width * 0.4), pts[i]), _now, 0.0, 0, 2.0, lerpf(0.2, 0.4, k), 0.4)
+## 끝: fade초 안에 틈이 아물며 판과 함께 사라진다.
+func close(fade: float) -> void:
+	if shutting:
+		return
+	shutting = true
+	_shut_len = maxf(fade * SHUT_K, 0.05)
 
 
 func _process(delta: float) -> void:
-	_now += delta
-	for l: GwStormLayer in [_band, _cracks, _stars]:
-		l.tick(_now)
+	_age += delta
+	_beat += delta
+	if shutting:
+		_shut_t += delta
+		if _shut_t >= maxf(_shut_len, DUST):
+			queue_free()
+	elif _age > _life:
+		close(_shut_len)
+	_look()
+
+
+func _look() -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("age", _age)
+	m.set_shader_parameter("beat", _beat)
+	m.set_shader_parameter("shut", clampf(_shut_t / _shut_len, 0.0, 1.0))
+	m.set_shader_parameter("dust_age", _shut_t if shutting else -1.0)
+
+
+## 마디마다 네모 하나 (맞는 폭 + 별가루가 뜨는 만큼), 한 번에 그린다.
+func _draw() -> void:
+	var at := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var h := width * 0.5 + MARGIN
+	for i in range(1, _pts.size()):
+		var d := (_pts[i] - _pts[i - 1]).normalized() * h
+		var n := d.orthogonal()
+		var b := at.size()
+		at.append_array([_pts[i - 1] - d - n, _pts[i] + d - n, _pts[i] + d + n, _pts[i - 1] - d + n])
+		var c := Color((i - 0.5) / 32.0, 0.0, 0.0)
+		cols.append_array([c, c, c, c])
+		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, at, cols, at)
