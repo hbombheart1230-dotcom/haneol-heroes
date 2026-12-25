@@ -25,7 +25,8 @@ void fragment() {
 	float n = texture(noise_tex, at / 90.0 + seed).r;
 	float ground = (texture(noise_tex, vec2(at.x / 60.0 + seed, 0.3)).r - 0.5) * 18.0;  // 땅에 묻힌 아랫단이 들쭉날쭉
 	float above = -at.y - ground;
-	vec3 c = mix(pit.rgb, t.rgb * 1.12, smoothstep(-4.0, 24.0, above));  // 밑동은 그늘
+	vec3 stone = mix(vec3(dot(t.rgb, vec3(0.3, 0.55, 0.15))), t.rgb, 0.35) * vec3(1.24, 1.1, 0.9);  // 그림의 보랏빛 그늘을 흙빛으로 (보라는 사임당 것)
+	vec3 c = mix(pit.rgb, stone, smoothstep(-4.0, 24.0, above));  // 밑동은 그늘
 	float a = t.a * smoothstep(-1.0, 1.5, above) * (1.0 - smoothstep(0.45, 1.0, sink + (n - 0.5) * 0.3));
 	COLOR = vec4(c * a, a);
 }
