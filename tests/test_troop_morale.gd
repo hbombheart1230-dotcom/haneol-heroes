@@ -135,6 +135,21 @@ func test_only_one_beat_on_screen() -> void:
 	assert_bool(BeatBuff.busy(b2)).is_false()  # 하나가 쥐고 있는 동안 기다림
 
 
+## 파도: 가까운 순서로 늦게 번지고, 움찔 잠금은 한꺼번에 걸려 겹쳐 길어지지 않는다.
+func test_flinch_spreads_nearest_first() -> void:
+	var el := _spawn(ELITE, Vector2(0, -200))
+	var s1 := _spawn(SOLDIER, Vector2(100, -200))
+	var s2 := _spawn(SOLDIER, Vector2(200, -200))
+	var s3 := _spawn(SOLDIER, Vector2(300, -200))
+	el.health.kill()
+	assert_float(s1.attack.hold_left).is_greater(0.0)  # 가장 가까운 것은 바로
+	assert_float(s3.attack.hold_left).is_equal(0.0)  # 먼 것은 아직 (0.06초 뒤)
+	for s in [s1, s2, s3]:
+		assert_bool(s.has_meta(TroopFlinch.UNTIL)).is_true()  # 잠금은 모두 바로
+	await await_millis(300)
+	assert_float(s3.attack.hold_left).is_greater(0.0)
+
+
 func _run(b: Enemy, a: EnemyAuraData, secs: float) -> void:
 	var t := 0.0
 	while t < secs:

@@ -86,7 +86,7 @@ static func _crouch(list: Array) -> void:
 	for o: Variant in list:
 		var en := o as Enemy
 		if en != null and is_instance_valid(en) and en.reaction:
-			en.reaction.jolt(Vector2.DOWN)
+			en.reaction.jolt(Vector2.DOWN, TroopFlinch.data().crouch_deep)
 
 
 static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:

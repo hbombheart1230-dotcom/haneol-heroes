@@ -11,7 +11,15 @@ extends Resource
 ## 예고를 풀고 새 예고를 못 하는 시간(초). 이 동안 다시 걸리지 않는다 (여럿이 겹쳐 쓰러져도 길어지지 않게).
 @export var flinch_lock: float = 0.9
 ## 쓰러진 자리 반대로 크게 밀려나는 힘 (몸짓이 크게 보이게).
-@export var flinch_push: float = 320.0
+@export var flinch_push: float = 640.0
+## 맞는 동작·몸 기울기를 평소 맞을 때의 몇 배로 깊게.
+@export var flinch_deep: float = 2.6
+## 쓰러진 자리에서 가까운 순서로 이만큼(초)씩 늦게 번져 나감 (파도), 가장 늦어도 wave_cap초.
+@export var wave_gap: float = 0.03
+@export var wave_cap: float = 0.4
+## 발 먼지는 가까운 이만큼에게만 (그리기 값싸게).
+@export var dust_max: int = 8
+@export var dust_path: String = "res://data/vfx/enemy/hoof_dust.tres"
 
 @export_group("② 박자")
 ## 몸짓(초) → 몰려옴(초) → 쉼(초).
@@ -19,6 +27,8 @@ extends Resource
 @export var rush_time: float = 1.5
 @export var rest_time: float = 2.5
 @export var rush_mult: float = 1.5
+## 몸을 낮출 때 눌림·기울기 배율 (몰려올 때와 빠르기 차이가 보이게).
+@export var crouch_deep: float = 2.2
 ## 처음 박자가 시작되기까지 (버퍼마다 조금씩 어긋나게, 초).
 @export var first_delay: float = 0.4
 @export var first_spread: float = 0.7

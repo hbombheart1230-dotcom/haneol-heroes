@@ -1,8 +1,8 @@
 extends SceneTree
-## 적 사기 5초 영상 (메인 12-25): 한산에서 졸병 둘레에 서 있는 적을 둔다.
-##   flinch = 정예 한 명 둘레 졸병 8 → 2초에 정예가 쓰러지면 둘레 졸병이 한꺼번에 움찔 (① 끊김이 보임)
-##   beat   = 북잡이 하나 둘레 졸병 8 → 몸짓 → 함께 몸을 낮춤 → 1.5초 몰려옴 → 쉼 (② 박자)
-## godot --path . --resolution 720x1280 -s res://tools/shots/foe_morale_clip.gd -- <out 폴더> <flinch|beat> [초=5]
+## 적 사기 영상 (메인 12-25): 한산 진짜 장면, 글 띠(전장·물결 이름)가 끝난 뒤부터 찍는다.
+##   flinch = 졸병 12이 영웅에게서 150~320px 넓게 서 있고, 화면 가운데에서 중장이 쓰러지면 둘레가 가까운 순서로 파도처럼 휘청
+##   beat   = 전/후 나란히: 왼쪽 = 예전 (늘 ×1.3), 오른쪽 = 박자 (몸짓 → 낮춤 → ×1.5 몰려옴 → 쉼). 각각 졸병 6 + 북잡이
+## godot --path . --resolution 720x1280 -s res://tools/shots/foe_morale_clip.gd -- <out 폴더> <flinch|beat> [찍는 초=5] [띠 기다림 초=7]
 ## 프레임 f_000.png… + times.txt (capture.yml gif_dir).
 
 
@@ -15,6 +15,7 @@ func _run() -> void:
 	var out: String = a[0]
 	var mode: String = a[1] if a.size() > 1 else "flinch"
 	var secs := float(a[2]) if a.size() > 2 else 5.0
+	var wait := float(a[3]) if a.size() > 3 else 7.0
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(11)
@@ -28,15 +29,37 @@ func _run() -> void:
 		if c is Enemy:
 			c.queue_free()
 	await process_frame
-	var center := home + Vector2(0, -330)
-	var boss_data: EnemyData = load("res://data/enemies/waegun_captain.tres" if mode == "flinch" else "res://data/enemies/waegun_drummer.tres")
 	var soldier: EnemyData = load("res://data/enemies/waegun_soldier.tres")
-	var lead := sp.spawn_at(boss_data, center)
 	var crowd: Array[Enemy] = []
-	for i in 8:
-		var ang := TAU * i / 8.0
-		crowd.append(sp.spawn_at(soldier, center + Vector2.from_angle(ang) * (150.0 + 20.0 * (i % 2))))
+	var lead: Enemy = null
+	var old_crowd: Array[Enemy] = []
+	var old_lead: Enemy = null
+	if mode == "flinch":
+		lead = sp.spawn_at(load("res://data/enemies/waegun_commander.tres"), home + Vector2(0, -170))
+		for i in 12:
+			var ang := TAU * (float(i) + 0.5) / 12.0
+			var r := 150.0 + 170.0 * float((i * 5) % 12) / 11.0
+			crowd.append(sp.spawn_at(soldier, home + Vector2.from_angle(ang) * r))
+	else:
+		var drummer: EnemyData = load("res://data/enemies/waegun_drummer.tres")
+		old_lead = sp.spawn_at(drummer, home + Vector2(-230, -330))
+		lead = sp.spawn_at(drummer, home + Vector2(230, -330))
+		for i in 6:
+			var y := -120.0 - 60.0 * i
+			old_crowd.append(sp.spawn_at(soldier, home + Vector2(-210 - 30.0 * (i % 2), y)))
+			crowd.append(sp.spawn_at(soldier, home + Vector2(210 + 30.0 * (i % 2), y)))
+		old_lead.set_physics_process(false)  # 예전: 박자 없이 늘 빠르게 (아래에서 매 틀 ×1.3)
 	player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅의 자동 공격이 버퍼를 치지 않게
+	var all: Array[Enemy] = crowd + old_crowd
+	for c in all:
+		c.set_physics_process(false)  # 띠가 끝날 때까지 서 있게
+	if lead:
+		lead.set_physics_process(mode == "flinch" and false)
+	await create_timer(wait).timeout
+	for c in all:
+		c.set_physics_process(true)
+	if lead and mode == "beat":
+		lead.set_physics_process(true)
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
@@ -45,9 +68,12 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await RenderingServer.frame_post_draw
 		var ms := Time.get_ticks_msec() - t0
-		if mode == "flinch" and not fired and ms >= 2000 and is_instance_valid(lead):
+		if mode == "flinch" and not fired and ms >= 1500 and is_instance_valid(lead):
 			fired = true
 			lead.health.kill()
+		for c in old_crowd:
+			if is_instance_valid(c):
+				c.boost(1.3, 0.25)
 		k += 1
 		if k % 2 == 0:
 			var img := root.get_texture().get_image()
@@ -57,10 +83,7 @@ func _run() -> void:
 			for c in crowd:
 				if is_instance_valid(c) and c.speed_scale() > 1.0:
 					rush += 1
-			var lv := is_instance_valid(lead)
-			lines.append("%d ms rush %d beat %s stun %s frz %s stg %s hp %d" % [ms, rush, BeatBuff.busy(lead) if lv else false,
-				lead.is_stunned() if lv else false, lead.is_frozen() if lv else false,
-				lead.reaction.is_staggered() if lv and lead.reaction else false, lead.health.current if lv else 0])
+			lines.append("%d ms rush %d beat %s" % [ms, rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)

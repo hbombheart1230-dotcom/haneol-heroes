@@ -75,11 +75,11 @@ func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int 
 
 
 ## 그림만 움찔 (경직·맞는 동작 없음): 회피 성공 휘청이 안 걸리는 우두머리·정예·중장병의 몸 흔들림 (EnemyHits.parry_stagger).
-func jolt(dir: Vector2) -> void:
+func jolt(dir: Vector2, mult: float = 1.0) -> void:
 	_age = 0.0
 	if dir.length_squared() > 0.0001:
 		_dir = dir.normalized()
-	_k = data.heavy_flinch_scale
+	_k = data.heavy_flinch_scale * mult
 	_sq_k = _k
 
 

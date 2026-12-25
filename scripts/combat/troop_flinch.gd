@@ -27,18 +27,30 @@ static func is_soldier(o: Enemy) -> bool:
 	return o.data != null and not o.data.is_boss and not o.data.is_elite and not BossBarOwner.is_mid(o)
 
 
-## Enemy._on_died가 부른다 (이미 무리에서 빠진 뒤).
+## Enemy._on_died가 부른다 (이미 무리에서 빠진 뒤). 가까운 순서로 wave_gap초씩 늦게 번져 파도처럼.
 static func on_died(e: Enemy) -> void:
 	if not triggers(e) or not e.is_inside_tree():
 		return
 	var d := data()
 	var now := EnemyAttack.now_sec()
 	var r2 := d.flinch_radius * d.flinch_radius
+	var hit: Array = []
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o != null and not o.health.is_dead() and is_soldier(o) \
-				and o.global_position.distance_squared_to(e.global_position) <= r2:
-			flinch(o, e.global_position, now, d)
+		if o == null or o.health.is_dead() or not is_soldier(o):
+			continue
+		var dist := o.global_position.distance_squared_to(e.global_position)
+		if dist <= r2 and now >= float(o.get_meta(UNTIL, -1.0e9)):
+			hit.append([dist, o])
+	hit.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	for i in hit.size():
+		var o: Enemy = hit[i][1]
+		var wait := minf(i * d.wave_gap, d.wave_cap)
+		o.set_meta(UNTIL, now + wait + d.flinch_lock)  # 겹쳐 길어지지 않게 바로 잠근다
+		if wait <= 0.0:
+			_act(o, e.global_position, d, i < d.dust_max)
+		else:
+			o.get_tree().create_timer(wait).timeout.connect(_act_later.bind(weakref(o), e.global_position, d, i < d.dust_max))
 
 
 ## 졸병 하나를 움찔시킨다. 이미 움찔 중이면 하지 않는다 (겹쳐 길어지지 않음). 했으면 true.
@@ -46,6 +58,18 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 	if now < float(o.get_meta(UNTIL, -1.0e9)):
 		return false
 	o.set_meta(UNTIL, now + d.flinch_lock)
+	_act(o, from, d, false)
+	return true
+
+
+static func _act_later(ref: WeakRef, from: Vector2, d: TroopMoraleData, dust: bool) -> void:
+	var o := ref.get_ref() as Enemy
+	if o != null and is_instance_valid(o) and not o.health.is_dead():
+		_act(o, from, d, dust)
+
+
+## 몸짓: 뒤로 휘청이며 한 걸음 (깊은 맞는 동작 + 몸 기울기 + 크게 밀림 + 발 먼지).
+static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> void:
 	var away := (o.global_position - from).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.DOWN
@@ -56,7 +80,17 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
 			o.reaction.add_stagger(d.flinch_anim)
-		o.reaction.jolt(away)
+		o.reaction.jolt(away, d.flinch_deep)
 	o.apply_knockback(away * d.flinch_push)
+	if dust:
+		_dust(o, away, d)
 	o.queue_redraw()
-	return true
+
+
+static var _dust_vfx: SkillVfxData = null
+
+
+static func _dust(o: Enemy, away: Vector2, d: TroopMoraleData) -> void:
+	if _dust_vfx == null:
+		_dust_vfx = load(d.dust_path) as SkillVfxData
+	Feedback.vfx_burst(_dust_vfx, o.global_position, -away)
