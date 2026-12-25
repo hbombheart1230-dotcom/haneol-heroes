@@ -21,16 +21,11 @@ extends SkillDef
 ## 0보다 크면 (변형 벼락 밴 길) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
 @export var field_spread: float = 0.0
 @export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
-<<<<<<< HEAD
-@export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 1.2])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
-@export var field_far: float = 1.9  ## 길에서 먼 적이 받는 가지의 배율 (대장 빼고)
+@export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 2.0])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
+@export var field_far: float = 2.1  ## 길에서 먼 적이 받는 가지의 배율 (대장 빼고)
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
 @export var field_final_hits: float = 21.0
-=======
-@export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 2.0])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
-@export var field_far: float = 2.1  ## 길에서 먼 적이 받는 가지의 배율 (대장 빼고)
->>>>>>> fx/forms-gw-32
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0
@@ -236,11 +231,13 @@ class TrailRun extends SkillRun:
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b)
 		if skill.field_time > 0.0:
-			var z: DamageZone = DamageZone.new()
+			var z: DamageZone
 			if skill.field_final > 0.0:
 				z = FinalBoltZone.new()
 			elif skill.field_spread > 0.0:
 				z = ShockTrailZone.new()
+			else:
+				z = DamageZone.new()
 			z.ctx = ctx
 			z.radius = maxf(a.distance_to(b) * 0.5, skill.width)
 			z.duration = skill.field_time
