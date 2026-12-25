@@ -1,4 +1,4 @@
-# 릴리스 빌드: 플레이스토어용 AAB (기본, 내보내기 설정 "Android Play (AAB)", gradle) 또는 -Apk.
+﻿# 릴리스 빌드: 플레이스토어용 AAB (기본, 내보내기 설정 "Android Play (AAB)", gradle) 또는 -Apk.
 # 업로드 서명 키는 저장소 밖 %USERPROFILE%\.haneol-keys\ 에만 둔다 (upload.jks + upload-key.txt).
 # 키 정보는 환경 변수로만 Godot에 넘긴다 (export_presets.cfg·로그에 남기지 않는다).
 # 처음 한 번: android/build 템플릿을 export_templates\<버전>\android_source.zip에서 풀어 둔다 (README 참고).
@@ -40,9 +40,14 @@ try {
         & $godot --headless --path . --script tools/build/check_release_gate.gd
         if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
+    Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue  # 묵은 내보내기 캐시: 관문은 파일을 보는데 판에는 옛 값(enabled=false)이 들어갈 수 있다 (12-25)
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release $preset $Out
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Out)) { throw "AAB 빌드 실패 (exit $LASTEXITCODE)" }
+    if (-not ($Trial -or $Apk)) {  # 만들어진 묶음 속 규칙도 출시 값인지 (관문은 저장소 파일만 본다)
+        & $godot --headless --path . --script tools/build/check_built_rules.gd -- $Out
+        if ($LASTEXITCODE -ne 0) { throw "묶음 속 전체판 규칙이 출시 값이 아님 (위 [built-rules] 줄). 올리지 마세요: $Out" }
+    }
 }
 finally {
     # 실패해도 서명 정보가 이 PowerShell 세션에 남지 않게 지운다 (Codex 지적)

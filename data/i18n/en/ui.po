@@ -1119,6 +1119,14 @@ msgid "어려움 · 지옥"
 msgstr "Hard · Hell"
 
 #: scripts/ui/purchase_panel.gd
+msgid "끝없는 싸움 · 적장 사냥"
+msgstr "Endless Battle · Warlord Hunt"
+
+#: scripts/ui/purchase_panel.gd
+msgid "네 영웅을 바로 고르기"
+msgstr "All four heroes right away"
+
+#: scripts/ui/purchase_panel.gd
 msgid "전체판 사기"
 msgstr "Buy Full Version"
 
