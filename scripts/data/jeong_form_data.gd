@@ -15,6 +15,8 @@ const PATH := "res://data/vfx/jeong_forms.tres"
 @export var gale_px: float = 88.0
 @export var gale_tail: float = 34.0
 @export var gale_push: float = 90.0
+## 우두머리급이 받는 몫 (떼를 쓰는 쪽이라 대장에게는 완성보다 조금 못하게).
+@export var gale_boss: float = 0.5
 @export_group("찍히는 글자 (몰아치기)")
 @export var stamp_letter: String = "ㅂ"
 ## 획이 날아오는 시간, 획 사이 늦춤, 찍힌 채 머무는 시간, 마르는 시간.

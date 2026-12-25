@@ -85,7 +85,8 @@ func _sweep(r: float) -> void:
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true
-		if JeongForms.strike(ctx, en, damage, false):
+		var dmg := maxi(roundi(damage * (d.gale_boss if CritterSwat.is_boss_tier(en) else 1.0)), 1)
+		if JeongForms.strike(ctx, en, dmg, false):
 			hits += 1
 			if not CritterSwat.is_boss_tier(en) and en.health.is_alive() and en.launch and not en.launch.active():
 				var way := en.global_position - global_position

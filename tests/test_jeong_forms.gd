@@ -91,6 +91,7 @@ func test_gale_hits_everyone_once_and_pushes_grunts_out() -> void:
 	assert_int(_letters()).is_equal(0)
 	_run(r.fx[0], 3.0)
 	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 1, 1, 0])
+	assert_int(int(r.foes[3].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio * r.fx[0].d.gale_boss))
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio))
 	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
 
@@ -125,3 +126,29 @@ func test_cards_open_both_sides() -> void:
 	for u in two:
 		assert_int(u.line.replace(" ", "").length()).is_less_equal(12)
 		assert_str(u.description).not_contains("%")
+
+
+## 저마다 제 자리에서 이긴다 (메인 12-26): 떼에서는 쓸어버리기 > 완성, 대장에게는 몰아치기 > 완성 > 쓸어버리기. 표 줄 [sj-form].
+func test_each_side_wins_in_its_own_place() -> void:
+	var crowd := []
+	for i in 24:  # 가운데에서 340px까지 고르게
+		crowd.append([Vector2.from_angle(i * 2.4) * lerpf(40.0, 340.0, sqrt(i / 23.0)), SOLDIER])
+	var raw := {}
+	for form: StringName in [&"", &"jeong_gale", &"jeong_stamp"]:
+		var got := []
+		var bosses := []
+		for x: float in [40.0, 120.0, 200.0, 280.0]:  # 대장이 고리 가운데에서 벗어난 만큼
+			bosses.append([[Vector2(x, 0), BOSS]])
+		for foes: Array in [crowd] + bosses:
+			var r := _finish(form, foes)
+			for i in 150:
+				await get_tree().physics_frame
+			got.append(r.foes.reduce(func(n: int, e: Enemy) -> int: return n + int(e.get_meta(&"raw")), 0))
+			for e: Enemy in r.foes:
+				e.free()
+		raw[form] = [got[0], (got[1] + got[2] + got[3] + got[4]) / 4.0]
+		print("[sj-form] %s 졸병 스물넷 %d · 대장 한 번에 %.1f %s" % [form if form else &"완성", got[0], raw[form][1], got.slice(1)])
+	assert_int(raw[&"jeong_gale"][0]).is_greater(raw[&""][0])
+	assert_int(raw[&"jeong_stamp"][0]).is_less(raw[&""][0])
+	assert_float(raw[&"jeong_stamp"][1]).is_greater(raw[&""][1])
+	assert_float(raw[&"jeong_gale"][1]).is_less(raw[&""][1])
