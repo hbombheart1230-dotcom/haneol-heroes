@@ -77,7 +77,7 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		away = Vector2.DOWN
 	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
 		o.attack.cancel()
-		var k := FightRng.f()  # 싸움의 정해진 수열 (같은 씨앗이면 같음)
+		var k := float(o.get_instance_id() % 13) / 12.0  # 적 id에서 0~1 (싸움 수열을 밀지 않아 같은 씨앗 짝 비교가 됨)
 		o.attack.hold(d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k))
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
