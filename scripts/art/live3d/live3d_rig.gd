@@ -286,7 +286,7 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 	if anim != _body or restart:
 		# 멈춘 채(speed 0) 바꾸면 섞기 시간도 멈춰 앞 동작에 갇힌다 → 그때는 바로 바꾼다
 		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = float(_blends.get(anim, data.blend_time)) if speed > 0.0 else 0.0
-		_body_in = _input("body", anim, _body_in)
+		_body_in = _next_in("body", anim, _body_in)
 		tree.set("parameters/body/transition_request", _body_in)
 		_body = anim
 		if _head:
@@ -302,7 +302,7 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 ## 윗몸 겹치기: on이면 윗몸 뼈만 anim을 따른다 (달리며 공격). 무게는 upper_blend_time에 걸쳐 바뀐다.
 func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float, from: float = 0.0) -> void:
 	if on and has_anim(anim) and (anim != _upper or restart):
-		_upper_in = _input("upper", anim, _upper_in)
+		_upper_in = _next_in("upper", anim, _upper_in)
 		tree.set("parameters/upper/transition_request", _upper_in)
 		tree.set(TreeBuilder.seek_param("upper", _upper_in), from)
 		_upper = anim
@@ -315,7 +315,7 @@ func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float
 
 
 ## 틀 입력: 같은 동작이 또 오면 쌍둥이(clip "again")로 번갈아 가서 앞 자세에서 섞인다.
-func _input(branch: String, anim: String, now: String) -> String:
+func _next_in(branch: String, anim: String, now: String) -> String:
 	return anim + TreeBuilder.AGAIN if now == anim and tree.tree_root.has_node("%s_%s%s" % [branch, anim, TreeBuilder.AGAIN]) else anim
 
 
