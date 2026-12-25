@@ -24,3 +24,4 @@ dust_size = 0.42
 dust_time = 0.5
 dust_rise = 0.08
 dust_alpha = 0.75
+dust_rim = 1.0
