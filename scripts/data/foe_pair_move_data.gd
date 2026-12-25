@@ -4,8 +4,8 @@ extends Resource
 ## 틀 (쉼 → 외침 → 자리 잡기 → 침 → 빈틈, 깨짐)은 FoePairs와 FoePairData 그대로, 여기는 자리·공격·끊는 법만 (FoePairMoves).
 ## 규칙: 예고는 차례로 하나씩, 두 예고 모두 사람 반응 0.35초를 뺀 걷기로 나갈 수 있다 (tests/test_foe_pair_moves.gd), 영웅을 묶지 않는다.
 
-## PINCER 앞뒤 가위 · SHIELD 방패와 활 · RUSH 번갈아 돌진
-enum Kind { PINCER, SHIELD, RUSH }
+## PINCER 앞뒤 가위 · SHIELD 방패와 활 · RUSH 번갈아 돌진 · HERD 몰고 기다렸다 치기의 어려움·지옥 (보통은 FoePairData 그대로, 쓸기도 거기 것)
+enum Kind { PINCER, SHIELD, RUSH, HERD }
 
 @export var kind: Kind = Kind.PINCER
 @export var call_text: String = ""
@@ -33,6 +33,8 @@ enum Kind { PINCER, SHIELD, RUSH }
 ## 겨누는 초 · 제 쏘기 피해의 몇 배 (한 발만 쏘므로) · 겨눔이 영웅을 따라가다 굳는 법 (비면 처음 자리).
 @export var aim_time: float = 0.9
 @export var shot_mult: float = 1.0
+## 방패와 활의 두 번째 겨눔 초 (어려움부터, 0 = aim_time). 굳는 때 (track.lock)는 같다 — 반응할 틈은 안 준다.
+@export var aim_again: float = 0.0
 @export var track: AttackTrackData
 
 @export_group("방패와 활 (SHIELD)")
@@ -67,6 +69,10 @@ enum Kind { PINCER, SHIELD, RUSH }
 @export var third_max: float = 0.9
 ## 세 번째가 떨어진 뒤 둘 다 새 공격을 안 하는 초 (때릴 틈).
 @export var third_open: float = 1.5
+## 세 번째 예고 동안 치는 쪽을 이만큼 (틱) 때리면 끊긴다 (0 = 안 끊김): 방패와 활의 답. 그동안 몸이 금빛 (받아칠 틈의 빛과 같은 말).
+@export var third_cut: int = 0
+## 번갈아 돌진: 둘째 기마가 영웅이 비킨 쪽으로 돌아가기를 기다리는 초 (어려움부터).
+@export var side_wait: float = 0.7
 @export_subgroup("졸병 줄")
 ## 이 난이도부터 (-1 = 없음) · 영웅에서 이 안의 졸병을 · 이만큼 있어야 · 많아야 이만큼 · 한 줄에 몇 · 영웅에서 줄까지 · 사이 · 걷는 빠르기.
 @export var lane_from: int = -1

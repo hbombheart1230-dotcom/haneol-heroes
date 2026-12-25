@@ -2,6 +2,7 @@
 
 ; 번갈아 돌진 (12-25): 기마 둘이 다른 각도에서. 첫 돌진이 끝나고 0.8초 뒤 다음 예고 (돌진은 화면에 하나, 적장 차례의 rush_gap과 같은 값).
 ; 피하는 길: 띠 너비 100, 옆으로 걸어 나간다. 말 탄 적장 둘이 함께 있을 때만.
+; 어려움: 둘째가 영웅이 비킨 쪽으로 돌아가 거기서 달려든다. 지옥: 그 뒤 첫 기마가 돌아와 앞을 길게 벤다 (반지름 380, 뒤로는 못 벗어남 — 옆으로 돌아간다).
 [ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 
@@ -29,6 +30,17 @@ cooldown = 2.0
 recovery = 1.1
 anim = &"run"
 
+[sub_resource type="Resource" id="Reap"]
+script = ExtResource("2_atk")
+kind = 3
+trigger_range = 9999.0
+windup = 1.2
+radius = 380.0
+angle_degrees = 110.0
+damage = 14
+cooldown = 2.0
+recovery = 1.0
+
 [resource]
 script = ExtResource("1_move")
 kind = 2
@@ -39,3 +51,9 @@ back_dist = 280.0
 angle_min = 60.0
 gap = 0.8
 mounts = PackedStringArray("fg_rider", "yodong_rider", "gu_yan_rider")
+reaim_from = 1
+third_from = 2
+third = SubResource("Reap")
+third_dist = 140.0
+third_reach = 210.0
+third_max = 1.6

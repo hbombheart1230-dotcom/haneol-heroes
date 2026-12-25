@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FoePairMoveData" format=3]
+
+; 몰고 기다렸다 치기의 어려움·지옥 (12-25). 첫 쓸기는 herd_ambush.tres의 것 그대로.
+; 어려움: 짝이 따라와 영웅이 내린 자리를 겨누고, 줄이 끝 0.7초에 굳는다 (보통은 처음부터 굳은 0.7초 — 반응할 틈은 같다).
+; 지옥: 졸병 줄이 한쪽을 막고, 그 뒤 몰이가 제 둘레를 넓게 친다. 몸 곁 130은 안전 — 파고든다 (밖으로는 걸어서 못 벗어남).
+[ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="3_track"]
+
+[sub_resource type="Resource" id="Track"]
+script = ExtResource("3_track")
+lock = 0.7
+turn_deg = 160.0
+
+[sub_resource type="Resource" id="Stab"]
+script = ExtResource("2_atk")
+kind = 6
+trigger_range = 9999.0
+windup = 1.05
+length = 560.0
+width = 80.0
+track = SubResource("Track")
+damage = 22
+cooldown = 2.0
+recovery = 0.9
+
+[sub_resource type="Resource" id="Ring"]
+script = ExtResource("2_atk")
+kind = 2
+trigger_range = 9999.0
+windup = 1.15
+radius = 380.0
+ring_inner = 130.0
+damage = 14
+cooldown = 2.0
+recovery = 1.0
+
+[resource]
+script = ExtResource("1_move")
+kind = 3
+call_text = "몰아넣어라!"
+second = SubResource("Stab")
+back_dist = 280.0
+aim_time = 1.05
+track = SubResource("Track")
+reaim_from = 1
+third_from = 2
+third = SubResource("Ring")
+third_dist = 190.0
+third_reach = 170.0
+third_max = 1.4
+lane_from = 2

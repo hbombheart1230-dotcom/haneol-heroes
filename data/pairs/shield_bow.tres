@@ -2,13 +2,33 @@
 
 ; 방패와 활 (12-25): 쏘는 적이 물러나고 막는 적이 그 사이에 떨어져 서서 영웅을 따라 돌며 막는다. 쏘는 적은 길게 겨눈다 (끝 0.65초는 굳은 줄 — 걸어서 나간다).
 ; 끊는 법: 방패를 돌아가거나 (40도), 밀치거나 (30px), 휘청이게 하면 겨눔이 끊기고 쏘는 적이 머뭇거린다.
+; 어려움: 막았든 돌아갔든 쏘는 적이 영웅이 간 쪽으로 한 번 더 겨눈다 (밀치기·휘청은 그대로 끊김). 지옥: 그 뒤 방패가 넓게 밀고 들어온다 — 때려서 끊거나 (5번), 줄이 굳은 뒤 옆으로 내닫는다.
 [ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="2_track"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_atk"]
 
 [sub_resource type="Resource" id="Track"]
 script = ExtResource("2_track")
 lock = 0.65
 turn_deg = 120.0
+
+[sub_resource type="Resource" id="ShoveTrack"]
+script = ExtResource("2_track")
+lock = 0.75
+turn_deg = 150.0
+
+[sub_resource type="Resource" id="Shove"]
+script = ExtResource("3_atk")
+kind = 4
+trigger_range = 9999.0
+windup = 1.9
+length = 420.0
+width = 190.0
+track = SubResource("ShoveTrack")
+damage = 14
+cooldown = 2.0
+recovery = 0.9
+anim = &"run"
 
 [resource]
 script = ExtResource("1_move")
@@ -18,3 +38,11 @@ back_dist = 360.0
 aim_time = 1.9
 shot_mult = 1.5
 track = SubResource("Track")
+aim_again = 1.3
+reaim_from = 1
+look_max = 2.0
+third_from = 2
+third = SubResource("Shove")
+third_dist = 180.0
+third_reach = 140.0
+third_cut = 5

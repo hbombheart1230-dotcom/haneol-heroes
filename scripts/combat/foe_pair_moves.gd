@@ -24,7 +24,7 @@ static func pick(p: FoePairs) -> Array:
 			var easy := _option(p, k)
 			if not easy.is_empty():
 				return easy
-		return [null, false, n]
+		return [FoePairLadder.herd(p), false, n]
 	for i in range(1, n + 2):
 		var k := (p.last + i) % (n + 1)
 		if p.only >= 0 and k != p.only:
@@ -36,13 +36,13 @@ static func pick(p: FoePairs) -> Array:
 			return one
 		if best.is_empty() or int(p.calls.get(k, 0)) < int(p.calls.get(best[2], 0)):
 			best = one
-	return best if not best.is_empty() else [null, false, n]
+	return best if not best.is_empty() else [FoePairLadder.herd(p), false, n]
 
 
 ## 차례 번호 k의 협공을 지금 할 수 있으면 pick의 답 꼴로, 아니면 빈 배열.
 static func _option(p: FoePairs, k: int) -> Array:
 	if k == p.data.moves.size():
-		return [null, false, k]
+		return [FoePairLadder.herd(p), false, k]
 	var m := p.data.moves[k]
 	if fits(m, p.herder, p.waiter) and _room(p, m, p.waiter):
 		return [m, false, k]
@@ -86,12 +86,15 @@ static func open_to_stun(p: FoePairs, e: Enemy) -> bool:
 
 ## 외침 순간: 앞뒤 축을 정하고 뒤로 도는 쪽은 바로 뛴다.
 static func begin(p: FoePairs, hero: Node2D) -> void:
+	p.beat = 1
 	var off := p.herder.global_position - hero.global_position
 	if p.move.kind == FoePairMoveData.Kind.PINCER:
 		off.x *= p.move.axis_x
 	elif p.move.kind == FoePairMoveData.Kind.SHIELD:  # 쏘는 적이 있던 쪽으로 물러난다. 세로 화면: 옆으로는 자리가 좁아 눕지 않고 위아래로
 		off = retreat_dir(p.waiter.global_position - hero.global_position)
 	p.axis = off.normalized() if off.length_squared() > 0.01 else Vector2.UP
+	if p.move.kind == FoePairMoveData.Kind.HERD:  # 외침 동안 짝은 제자리 (보통과 같음)
+		return
 	p.herder.set_meta(BossPilsalAnswer.STAND, true)
 	_to(p, p.waiter, back_spot(p, hero))
 
@@ -105,6 +108,14 @@ static func retreat_dir(off: Vector2) -> Vector2:
 
 static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 	var m := p.move
+	FoePairLadder.body_light(p)
+	if m.kind == FoePairMoveData.Kind.HERD and p.step == FoePairs.Step.CALL:
+		FoePairHerd.tick(p, hero)
+		if p.step == FoePairs.Step.HERD:
+			p.spot = hero.global_position
+			p.axis = -p.herder.attack.aim_dir
+			FoePairLadder.line_up(p, hero)
+		return
 	match p.step:
 		FoePairs.Step.CALL:
 			_hold(p)
@@ -124,11 +135,12 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 				p.delay()
 		FoePairs.Step.HERD:
 			p.waiter.attack.hold(0.3)
-			if FoePairLadder.reaims(p):
+			var again := FoePairLadder.reaims(p) and m.kind != FoePairMoveData.Kind.RUSH  # 번갈아 돌진은 비킨 쪽으로 돌아가는 것으로 (GAP)
+			if again:
 				FoePairLadder.follow(p, hero)
 			if p.struck(p.herder):
 				p.restore_first()
-				if FoePairLadder.reaims(p):
+				if again:
 					FoePairLadder.turn(p, 2)  # 어려움부터: 처음 줄이 아니라 내린 자리로
 				elif m.kind == FoePairMoveData.Kind.RUSH:
 					p.step = FoePairs.Step.GAP
@@ -142,7 +154,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			_to(p, p.waiter, back_spot(p, hero))
 			if p.herder.is_charging():
 				p.left = m.gap
-			elif p.left <= 0.0 and apart(p, hero, m.angle_min) and _seen(p, p.waiter) and quiet(p):
+			elif p.left <= 0.0 and apart(p, hero, m.angle_min) and _seen(p, p.waiter) and quiet(p) and FoePairLadder.on_dodged_side(p, hero):
 				_second(p, hero, Vector2.INF)
 			elif p.left <= -m.place_max:
 				p.delay()
@@ -150,15 +162,21 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			FoePairLadder.tick(p, hero)
 		FoePairs.Step.AMBUSH:
 			p.herder.attack.hold(0.1)  # 막는 적·먼저 친 적은 이 예고가 끝날 때까지 새로 치지 않는다 (촬영에서 막는 적이 돌진해 겨눔이 제풀에 끊겼다)
-			if p.struck(p.waiter) and FoePairLadder.has_third(p):
+			var shield := m.kind == FoePairMoveData.Kind.SHIELD
+			if shield and p.beat == 1 and FoePairLadder.reaims(p) and (p.struck(p.waiter) or FoePairLadder.went_around(p, hero)):
+				if p.waiter.attack.state == EnemyAttack.State.WINDUP:
+					p.waiter.attack.cancel()
+				p.restore_second()
+				FoePairLadder.turn(p, 2)  # 어려움부터: 막았든 돌아갔든 간 쪽으로 한 번 더
+			elif p.struck(p.waiter) and FoePairLadder.has_third(p):
 				p.restore_second()
 				FoePairLadder.turn(p, 3)
 			elif p.struck(p.waiter):
 				p.finish()
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
-			elif m.kind == FoePairMoveData.Kind.SHIELD:
-				if guard_lost(p, hero):
+			elif shield:
+				if p.beat == 1 and guard_lost(p, hero):
 					p.break_by_hero()
 				else:
 					_turn_guard(p, hero, delta)
@@ -227,6 +245,11 @@ static func back_spot(p: FoePairs, hero: Node2D) -> Vector2:
 		return _in_view(p, hero.global_position + p.axis * m.back_dist)
 	var now := p.axis.angle_to(p.waiter.global_position - hero.global_position)
 	var side := 1.0 if now >= 0.0 else -1.0
+	if p.step == FoePairs.Step.GAP and FoePairLadder.reaims(p):
+		var dodged := FoePairLadder.dodged_side(p, hero)
+		if dodged != 0.0 and dodged != side:  # 비킨 쪽으로 건너간다
+			side = dodged
+			now = 0.0
 	var turn := maxf(absf(now), deg_to_rad(m.angle_min + 15.0))
 	return _in_view(p, hero.global_position + p.axis.rotated(turn * side) * m.back_dist)
 
@@ -290,10 +313,11 @@ static func _second(p: FoePairs, hero: Node2D, at: Vector2) -> void:
 ## 쏘는 적의 한 발: 제 쏘기 그대로 (탄·불꽃·소리), 이어 쏘기 없이 길게 겨눈다.
 static func aimed(p: FoePairs, e: Enemy) -> EnemyAttackData:
 	var src := FoePairs.shot_of(e)
-	var key := [src, p.move]
+	var again := p.beat == 2 and p.move.aim_again > 0.0
+	var key := [src, p.move, again]
 	if not p.made.has(key):
 		var c := src.duplicate() as EnemyAttackData
-		c.windup = p.move.aim_time
+		c.windup = p.move.aim_again if again else p.move.aim_time
 		c.damage = roundi(src.damage * p.move.shot_mult)
 		c.track = p.move.track
 		c.follow_up = null

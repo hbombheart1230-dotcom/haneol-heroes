@@ -3,12 +3,13 @@ extends SceneTree
 ##   pincer 요동 (돌격 기병 + 명궁): 영웅이 옆으로 걸어 피한다 (지옥의 셋째는 물러선다) · shield 경복궁 (용사 + 명궁): 영웅이 방패를 돌아가 겨눔을 끊는다
 ##   rush 4군 (여진 기마 + 후연 기병): 영웅이 옆으로 걸어 두 돌진을 피한다
 ## 그리기 두 프레임마다 f_NNN.png + times.txt (capture.yml fixed_fps=60 → 초당 30장), 고비마다 key_*.png.
-## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush> [normal|hard|hell] [졸병 수]
+## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush|herd> [normal|hard|hell] [졸병 수]
 
 const CASES := {
 	"pincer": [&"yodong_402", &"gwanggaeto", "yodong_rider", "yodong_archer", 0],
 	"shield": [&"gyeongbokgung_1433", &"sejong", "jurchen_elite", "jurchen_bow_captain", 1],
 	"rush": [&"four_garrisons_1443", &"sejong", "fg_rider", "gu_yan_rider", 2],
+	"herd": [&"yodong_402", &"gwanggaeto", "yodong_rider", "fg_forest_brave", 3],
 }
 
 
@@ -101,7 +102,10 @@ func _hero_move(kind: String, pairs: FoePairs, p: Player, step_t: float) -> Vect
 	match pairs.step:
 		FoePairs.Step.HERD, FoePairs.Step.AMBUSH:
 			var who := pairs.herder if pairs.step == FoePairs.Step.HERD else pairs.waiter
-			if kind == "shield":
+			if who.attack.data.track and kind != "shield" or pairs.beat == 2 and kind == "shield":  # 따라오는 겨눔: 굳은 것을 보고 나서
+				if not who.attack.has_meta(AttackTrack.LOCKED) or who.attack.age - float(who.attack.get_meta(AttackTrack.LOCKED)) < 0.3:
+					return Vector2.ZERO
+			elif kind == "shield":
 				var off := p.global_position - who.global_position
 				if step_t > 1.0 and step_t < 1.4 and not p.is_dashing():
 					p.request_dash(off.orthogonal().normalized())
@@ -110,11 +114,25 @@ func _hero_move(kind: String, pairs: FoePairs, p: Player, step_t: float) -> Vect
 			if pairs.open_side != Vector2.ZERO and side.dot(pairs.open_side) < 0.0:
 				side = -side  # 졸병 줄이 막지 않은 쪽
 			var off := p.global_position - who.global_position
+			if kind == "herd" and pairs.step == FoePairs.Step.HERD and not p.is_dashing() and step_t < 0.4:
+				p.request_dash(side)  # 넓은 쓸기는 내닫아 비킨다
 			var line: float = 60.0 if who.attack.is_shoot() else who.attack.data.width * 0.5
 			if absf(off.dot(who.attack.aim_dir.orthogonal())) < line + 30.0:  # 몸까지 띠 밖으로
 				return side
 		FoePairs.Step.THIRD:  # 지옥의 가로 쓸기: 물러선다
 			var out := p.global_position - pairs.herder.global_position
+			var hit := pairs.herder.attack
+			match kind:
+				"shield":  # 붙어서 때린다. 못 끊으면 줄이 굳은 뒤 옆으로 내닫는다
+					if hit.has_meta(AttackTrack.LOCKED) and hit.windup_left() < 0.4 and not p.is_dashing():
+						p.request_dash(hit.aim_dir.orthogonal())
+					return -out.normalized() * 0.6 if out.length() > 110.0 else Vector2.ZERO
+				"rush":  # 옆으로 돌아간다
+					return out.orthogonal().normalized() if hit.contains(p.global_position + out.normalized().orthogonal() * 40.0) else Vector2.ZERO
+				"herd":  # 파고든다
+					if out.length() > hit.data.ring_inner - 40.0:
+						return -out.normalized()
+					return Vector2.ZERO
 			if out.length() < pairs.herder.attack.data.radius + 30.0:
 				return (out.normalized() + pairs.open_side * 0.5).normalized()
 	return Vector2.ZERO

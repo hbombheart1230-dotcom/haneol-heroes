@@ -50,6 +50,8 @@ extends Resource
 @export var steady: bool = true
 ## 다른 협공들 (12-25): 두 적에게 맞는 것을 이 차례로 돌아가며 쓰고, 끝에 '몰고 기다렸다 치기'.
 @export var moves: Array[FoePairMoveData] = []
+## 몰고 기다렸다 치기의 어려움·지옥 (reaim_from 난이도부터 이것으로). 비면 난이도 모두 같음.
+@export var herd_more: FoePairMoveData
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 0.8

@@ -5,6 +5,8 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+const TOLD := &"told_body"  ## 바닥 예고 없는 협공 예고: 몸 둘레만 호박빛 (FoePairLadder.body_light, 값 = 원래 z)
+const TOLD_Z := 6  ## 졸병·기술 그림 (5) 위, 맞음 섬광 (20) 아래
 const STRIKE_BASE := 4.0  ## 치기 직전 호박빛의 양도 알파에 (셰이더 strike_v)
 ## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
 ## 순신 기술에 맞으며 예고하는 대장이 흰 실루엣이 되어 예고가 묻히던 것). 보이는 것만, 판정·시간 그대로.
@@ -277,7 +279,8 @@ static func flash_color(e: Enemy) -> Color:
 	var c := base
 	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
 	var striking := tell_on and not BossCounter.covers_flash(e) and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time))
-	if striking:
+	var told := tell_on and e.has_meta(TOLD)
+	if striking or told:
 		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
 	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
 	if f > 0.0 and e.sprite and e.sprite.material:
@@ -304,6 +307,8 @@ static func flash_color(e: Enemy) -> Color:
 			var since := ts.flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time) - (e.attack.strike_left() if ts.no_floor(e.difficulty_mode) else e.attack.windup_left())
 			return Color(base, STRIKE_BASE + ts.strike_body(since))
 		c = base * Enemy.ai_data().strike_flash
+	elif told and e.sprite and e.sprite.material:
+		return Color(base, STRIKE_BASE)
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c

@@ -2,7 +2,6 @@ class_name FoePairs
 extends Node
 ## 적장의 협공 (사용자 12-24, 본편과 적장 사냥): 함께 있는 적장 (정예·중장) 둘이 짝이 되어 '몰고 기다렸다 치기'를 한다.
 ## 차례: 쉼 → 외침 (몰이, 짝은 제자리에 멈춤) → 몰이의 넓은 쓸기 (내달아 자리를 뺏음) → 떨어진 순간 짝의 다른 공격 (제자리 찌르기, 쏘는 적이면 쏘기) → 쉼.
-## 짝은 되도록 다른 종류의 적끼리, 쏘는 적이 기다리는 쪽 (검객 + 조총).
 ## 깨짐: 짝 하나가 쓰러지면 짝이 풀리고, 협공 중에 하나가 휘청이면 그 협공이 끊긴다 — 둘 다 "협공이 깨졌다" + 남은 쪽이 머뭇거린다.
 ## 종류 (12-25): 앞뒤 가위·방패와 활·번갈아 돌진은 FoePairData.moves, 자리와 차례는 FoePairMoves — 두 적의 종류로 고르고 잇달아 같은 것을 안 한다.
 ## 생성기의 자식 노드 하나가 한 번에 한 짝만 돌린다. 보이기는 FoePairLook (시뮬에서는 안 그림). 수치는 FoePairData.
@@ -37,7 +36,9 @@ var _strikes := 0
 var _called := false
 var _text_wave := -99  # 깨짐 글을 띄운 칸 (물결 차례)
 var dazed: Array = []  # 깨진 뒤 머뭇거리는 적 (FoePairLadder.daze)
-var beat := 0
+var beat := 0  # 박자 (1 첫 공격 · 2 다시 겨눔 · 3 지옥의 세 번째) · 세 번째에 때린 수·그때 체력
+var cuts := 0
+var cut_hp := 0
 var open_side := Vector2.ZERO  # 지옥의 졸병 줄이 비워 둔 쪽 (없으면 0)
 var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)
 ## 이번 협공의 종류 (null = 몰고 기다렸다 치기) · 지난 차례 번호 · 시험·촬영용으로 하나만 (-1 = 모두) · 앞뒤 축 · 겨눈 자리나 방패가 선 자리.
@@ -87,7 +88,7 @@ func tick(delta: float) -> void:
 	if hero == null:
 		return
 	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
-		if move and step == Step.AMBUSH and FoePairMoves.open_to_stun(self, herder) and _shaken(herder):
+		if move and step in [Step.AMBUSH, Step.THIRD] and FoePairMoves.open_to_stun(self, herder) and _shaken(herder):
 			break_by_hero()
 		else:
 			delay()
@@ -180,7 +181,6 @@ func _choose() -> void:
 		waiter = was
 
 
-## 이번 외침 글.
 func call_text() -> String:
 	return move.call_text if move else data.call_text
 

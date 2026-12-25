@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/pairs/pincer.tres" id="4_pincer"]
 [ext_resource type="Resource" path="res://data/pairs/shield_bow.tres" id="5_shield"]
 [ext_resource type="Resource" path="res://data/pairs/twin_rush.tres" id="6_rush"]
+[ext_resource type="Resource" path="res://data/pairs/herd_more.tres" id="7_more"]
 
 [sub_resource type="Resource" id="Herd"]
 script = ExtResource("2_atk")
@@ -37,3 +38,4 @@ script = ExtResource("1_pair")
 herd = SubResource("Herd")
 ambush = SubResource("Ambush")
 moves = Array[ExtResource("3_move")]([ExtResource("4_pincer"), ExtResource("5_shield"), ExtResource("6_rush")])
+herd_more = ExtResource("7_more")
