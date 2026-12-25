@@ -309,17 +309,20 @@ func test_side_mode_reads_the_hunt() -> void:
 	assert_str(String(SideMode.of(m))).is_equal("")
 
 
-func test_free_players_stop_after_the_free_rungs() -> void:
+## 사냥 도중 환불되면 그 칸까지만 (전부 전체판, 12-25). 맛보기 칸을 다시 두면 (free_steps) 그 수까지.
+func test_without_the_full_version_the_hunt_stops_at_this_rung() -> void:
 	var r := FullUnlock.rules().duplicate() as FullUnlockRules
 	r.enabled = true
 	FullUnlock.rules_override = r
 	var owned := GameSettings.full_unlocked
 	GameSettings.full_unlocked = false
-	var free := SideMode.data(SideMode.HUNT).free_steps
 	FoeHunt.start(null_main(), _hero("yi_sun_sin"))
-	assert_bool(FoeHunt.next_locked()).is_equal(free <= 1)
-	FoeHunt.stage_index = free - 1  # 맛보기 마지막 칸
 	assert_bool(FoeHunt.next_locked()).is_true()
+	SideMode.data(SideMode.HUNT).free_steps = 3
+	assert_bool(FoeHunt.next_locked()).is_false()
+	FoeHunt.stage_index = 2  # 맛보기 마지막 칸
+	assert_bool(FoeHunt.next_locked()).is_true()
+	SideMode.data(SideMode.HUNT).free_steps = 0
 	GameSettings.full_unlocked = true
 	assert_bool(FoeHunt.next_locked()).is_false()
 	GameSettings.full_unlocked = false

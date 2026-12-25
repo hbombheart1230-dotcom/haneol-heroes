@@ -32,7 +32,7 @@ $alive = -not $p.HasExited
 if ($alive) { Stop-Process -Id $p.Id -Force } else { $exitCode = $p.ExitCode }
 Start-Sleep -Seconds 2
 $all = @(Get-Content $log -ErrorAction SilentlyContinue) + @(Get-Content "$log.err" -ErrorAction SilentlyContinue)
-$bad = @($all | Select-String -Pattern "SCRIPT ERROR|Parse Error")
+$bad = @($all | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed")
 $banner = @($all | Select-String -SimpleMatch "Godot Engine v").Count -gt 0
 # 둘째: pck 안 res://scripts 전부를 캐시 없이 load (첫 화면에서 안 읽히는 판 안 스크립트까지, 메인 12-15)
 $loader = Join-Path $PSScriptRoot "load_all_scripts.gd"
@@ -42,7 +42,7 @@ Push-Location $run
 $loadRc = $LASTEXITCODE
 Pop-Location
 $lall = @(Get-Content $llog -ErrorAction SilentlyContinue)
-$lbad = @($lall | Select-String -Pattern "SCRIPT ERROR|Parse Error|\[load-all\] FAIL")
+$lbad = @($lall | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed|\[load-all\] FAIL")
 $lsum = @($lall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
 $lcount = if ($lsum.Count -gt 0) { [int]$lsum[0].Matches[0].Groups[1].Value } else { 0 }
 # 사건: hansan_allied_barrage는 역사 장면(34a69a6f)으로 한산에서 빠짐 → hansan_teppo_barrage (12-16)
@@ -75,7 +75,7 @@ $ralive = -not $rp.HasExited
 if ($ralive) { Stop-Process -Id $rp.Id -Force }
 Start-Sleep -Seconds 2
 $rall = @(Get-Content $rlog -ErrorAction SilentlyContinue) + @(Get-Content "$rlog.err" -ErrorAction SilentlyContinue)
-$rbad = @($rall | Select-String -Pattern "SCRIPT ERROR|Parse Error")
+$rbad = @($rall | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed")
 Copy-Item (Join-Path $PSScriptRoot "load_all_release.gd") $run
 $rloader = (Join-Path $run "load_all_release.gd") -replace "\\", "/"
 [IO.File]::WriteAllText((Join-Path $run "override.cfg"), "[autoload]`n`nHHGateLoadAll=`"*$rloader`"`n")
@@ -88,7 +88,7 @@ $rlDone = $rl.WaitForExit(180000)
 if (-not $rlDone) { Stop-Process -Id $rl.Id -Force }
 $rloadRc = if ($rlDone) { $rl.ExitCode } else { -1 }
 $rlall = @(Get-Content $rllog -ErrorAction SilentlyContinue) + @(Get-Content "$rllog.err" -ErrorAction SilentlyContinue)
-$rlbad = @($rlall | Select-String -Pattern "SCRIPT ERROR|Parse Error|\[load-all\] FAIL")
+$rlbad = @($rlall | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed|\[load-all\] FAIL")
 $rlsum = @($rlall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
 $rlcount = if ($rlsum.Count -gt 0) { [int]$rlsum[0].Matches[0].Groups[1].Value } else { 0 }
 "gate: release engine: run errors " + $rbad.Count + ", alive at ${Seconds}s " + $ralive + ", load-all scripts " + $rlcount + ", errors " + $rlbad.Count + ", exit code " + $rloadRc
@@ -120,4 +120,21 @@ if ($probeRc -ne 0 -or -not $pline.EndsWith("result PASS")) {
   Get-Content $plog -ErrorAction SilentlyContinue | Select-String -Pattern "\[stage-probe\] (FAIL|script error)" | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
   throw "gate: stage probe failed"
 }
+# 다섯째: 만주 판 탐침 (12-25 들불 불씨 고리: _draw 밖 그리기 = 엔진 ERROR, 관문이 놓칠 수 있었다)
+$mrun = Join-Path $env:TEMP ("hh_gate_m_" + [guid]::NewGuid().ToString("N"))  # 프로젝트 밖 빈 폴더 (.godot 캐시를 못 보게)
+New-Item -ItemType Directory -Force $mrun | Out-Null
+$mlog = Join-Path $Proj "build/gate/gate_stage_probe_manchuria.log"
+$mp = Start-Process -FilePath $Godot -ArgumentList @("--headless", "--main-pack", "`"$pck`"", "--audio-driver", "Dummy", "--script", "`"$probe`"", "--", "manchuria_395", "yi_sun_sin", "35", "manchuria_blizzard", "5") `
+  -WorkingDirectory $mrun -RedirectStandardOutput $mlog -RedirectStandardError "$mlog.err" -PassThru -WindowStyle Hidden
+if ($null -eq $mp) { throw "gate: manchuria probe did not start" }
+$null = $mp.Handle
+$mdone = $mp.WaitForExit($ProbeTimeoutSec * 1000)
+if (-not $mdone) { Stop-Process -Id $mp.Id -Force; throw "gate: manchuria probe timed out" }
+$mall = @(Get-Content $mlog -ErrorAction SilentlyContinue) + @(Get-Content "$mlog.err" -ErrorAction SilentlyContinue)
+$mbad = @($mall | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed")
+$mline = @($mall | Select-String -Pattern "^\[stage-probe\] stage ")
+$mline = if ($mline.Count -gt 0) { $mline[-1].Line } else { "(no summary line)" }
+"gate: manchuria probe " + $mline + " (exit code " + $mp.ExitCode + ", engine/script errors " + $mbad.Count + ")"
+if ($mp.ExitCode -ne 0 -or $mbad.Count -gt 0 -or -not $mline.EndsWith("result PASS")) { $mbad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }; throw "gate: manchuria probe failed" }
+Remove-Item -Recurse -Force $mrun -ErrorAction SilentlyContinue
 "gate: PASS"

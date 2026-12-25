@@ -147,8 +147,14 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	var side := e.attack.aim_dir.orthogonal()
 	var far := BossFlagFar.frame_for(e, d)  # 군기 멀리 여럿 (12-17 시험): 영웅 발밑 대신 전장 둘레
 	var count := maxi(far.flag_count if far else d.spawn_count, 1)
-	var cap := count if far else d.spawn_cap
-	var far_at := BossFlagFar.points(BossFlagFar.fight_center(e), e.global_position, far.flag_far_px, count) if far else PackedVector2Array()  # 싸움 자리 둘레 (12-17 '안 보임')
+	var cap := count if far else d.spawn_cap  # 멀리 군기는 모두 합쳐 이만큼
+	var far_at := PackedVector2Array()
+	if far:  # 싸움 자리 둘레 (12-17 '안 보임'), 살아 있는 군기를 뺀 빈 자리에 (12-25). 난이도 배율이 자료를 복사해도 세게 살아 있는 군기로 센다
+		var taken := PackedVector2Array(BossFlag.live(e).map(func(w: Enemy) -> Vector2: return w.global_position))
+		far_at = BossFlagFar.places(BossFlagFar.fight_center(e), e.global_position, far.flag_far_px, count, taken,
+				func(p: Vector2) -> Vector2: return sp.safe_point(p, p, 40.0, 160.0))
+		n = taken.size()
+		count = far_at.size()
 	var base := plant_base(e, d)
 	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)
 		if n >= cap:
@@ -158,11 +164,12 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			var t := float(i) / maxi(count - 1, 1) - 0.5
 			at = base + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
 		if far:
-			at = sp.safe_point(far_at[i], far_at[i], 40.0, 160.0)
+			at = far_at[i]
 		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 and not far else at)
 		if w and far:
 			BossFlagFar.sturdy(w, far.flag_hp_mult)
 		if w:
+			PlantHit.on_plant(e, w)  # 솟으며 흙이 튐 (오시와케 방패벽)
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
 			BossPresence.on_plant(e, w)  # 보스 틀: 군기 크게 + 먹 튐

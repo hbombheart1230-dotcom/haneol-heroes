@@ -64,11 +64,6 @@ extends SkillDef
 @export var hold_pulse: float = 0.3
 @export var hold_hit_ratio: float = 0.5
 @export var hold_fade: float = 0.4
-## 남는 동안 선·별을 처음보다 또렷하게: 별빛 선 굵기 배, 맞는 폭 띠 진하기 배, 별 고리 반경(px).
-@export var hold_core_k: float = 1.0
-@export var hold_band_k: float = 1.0
-@export var hold_star_px: float = 18.0
-@export var hold_look: ConstellationHoldLook  # 먹 테두리·반짝·흐름 (사용자 12-08 "남는 별자리가 잘 안 보여", 비면 없음)
 @export_group("큰 변형 · 북두칠성")
 ## 0보다 크면 다 그은 뒤 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0

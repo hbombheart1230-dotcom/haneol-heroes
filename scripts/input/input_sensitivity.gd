@@ -45,6 +45,11 @@ static func hold_offset() -> float:
 	return DATA.hold_offset[normal() if pinned else _clamp(GameSettings.charge_start)]
 
 
+## 모으기 시작 시간의 바닥 (초).
+static func hold_floor() -> float:
+	return DATA.hold_floor[normal() if pinned else _clamp(GameSettings.charge_start)]
+
+
 ## 시뮬·봇·시험은 늘 보통 (BossSim.reset_globals, 시험 묶음마다 GameTimeResetHook): 단계를 보통으로 + 고정.
 static func pin_normal() -> void:
 	GameSettings.dash_sense = normal()

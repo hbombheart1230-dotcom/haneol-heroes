@@ -16,7 +16,8 @@ class ErrorCounter extends Logger:
 
 	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
 			error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		if error_type == ERROR_TYPE_SCRIPT or code.contains("Parse Error") or rationale.contains("Parse Error"):
+		if error_type == ERROR_TYPE_SCRIPT or code.contains("Parse Error") or rationale.contains("Parse Error") \
+				or code.contains("Drawing is only allowed") or rationale.contains("Drawing is only allowed"):  # _draw 밖 그리기는 SCRIPT ERROR가 아니라 엔진 ERROR (12-25)
 			script_errors += 1
 			if lines.size() < 8:
 				lines.append("%s:%d %s %s %s" % [file, line, function, code, rationale])

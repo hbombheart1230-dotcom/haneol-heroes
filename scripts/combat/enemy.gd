@@ -308,7 +308,7 @@ func _physics_process(delta: float) -> void:
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
-	if (reaction and reaction.is_staggered()) or launch.active() or (not busy and (has_meta(BossPilsalAnswer.STAND) or PilsalQuiet.quiet(self))):  # 필살 답 창: 제자리
+	if (reaction and reaction.is_staggered()) or launch.active() or (not busy and (has_meta(BossPilsalAnswer.STAND) or PilsalQuiet.quiet(self) or BossFlagFar.posing(self))):  # 필살 답 창: 제자리
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 		want = Vector2.ZERO
 	var ice := IceSlide.floor_of(self)  # 얼음 구역 (ZoneData.ice): 적만 미끄러짐, 없으면 그대로

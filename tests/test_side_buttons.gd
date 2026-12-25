@@ -32,7 +32,7 @@ func after_test() -> void:
 	GameSettings.full_unlocked = _old[6]
 	GameSettings.replay_start = _old[7]
 	FullUnlock.rules_override = null
-	SideMode.data(SideMode.HUNT).ready = false
+	SideMode.data(SideMode.HUNT).ready = true  # 파일 값 그대로 (다음 묶음에 꺼진 채 남지 않게)
 	SideMode.active = &""
 	SideMode.ask_buy = &""
 
@@ -91,12 +91,12 @@ func test_small_line_under_the_name() -> void:
 	rules.enabled = true
 	FullUnlock.rules_override = rules
 	GameSettings.full_unlocked = false
-	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("온 전장의 적이 뒤섞여 몰려온다")
-	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
-	var steps := h.free_steps
-	h.free_steps = 0
+	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("전체판에서 열림")
 	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("전체판에서 열림")
-	h.free_steps = steps
+	h.free_steps = 3  # 맛보기를 두면
+	assert_str(StageSelectSide.sub_line(h, YI)).is_equal("앞 3칸까지 열림")
+	h.free_steps = 0
+	GameSettings.full_unlocked = true
 	SideRecords.submit(e, YI.id, {"t": 754.0, "k": 1140, "r": 12})
 	SideRecords.submit(h, YI.id, {"n": 9, "t": 512.0, "difficulty": DifficultyList.get_default().level_of(GameSettings.difficulty_id)})
 	assert_str(StageSelectSide.sub_line(e, YI)).is_equal("최고 12:34 · 처치 1140")
@@ -123,10 +123,10 @@ func test_button_row_sits_between_cards_and_bottom_row() -> void:
 	assert_float(r.end.y).is_less_equal(sel.change_rect().position.y)
 	assert_float(r.size.y).is_greater_equal(96.0)  # 큰 단추 (사용자 12-24)
 	assert_float(sel.card_rect(0).position.y - 62.0 - 60.0).is_greater_equal(178.0)  # 제목 글자 위 끝이 성장 줄 아래
-	assert_int(sel.what_at(r.get_center())).is_equal(StageSelectSide.WHAT)
+	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_equal(StageSelectSide.WHAT)
 	sel.set_expedition(true)  # 원정 보기: 다른 영웅의 전장 목록이라 단추 없음
 	assert_bool(StageSelectSide.shown(sel)).is_false()
-	assert_int(sel.what_at(r.get_center())).is_not_equal(StageSelectSide.WHAT)
+	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_not_equal(StageSelectSide.WHAT)
 
 
 ## 단추를 누르면 고르는 창 없이 그 모드가 지금 영웅으로 바로 시작한다 (사용자 12-24).
@@ -160,11 +160,11 @@ func test_locked_mode_opens_the_purchase_panel_at_once() -> void:
 	GameSettings.full_unlocked = false
 	var h := SideMode.data(SideMode.HUNT)
 	h.ready = true
-	var steps := h.free_steps
-	h.free_steps = 0
 	var sel := _select()
+	_tap(sel, StageSelectSide.rect_of(VIEW, 0).get_center())
+	assert_str(sel.purchase_panel.reason).is_equal("끝없는 싸움은 전체판에서 열립니다")
+	sel.purchase_panel.close()
 	_tap(sel, StageSelectSide.rect_of(VIEW, 1).get_center())
-	h.free_steps = steps
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(sel.purchase_panel.reason).is_equal("적장 사냥은 전체판에서 열립니다")
 	assert_bool(sel.visible).is_true()
@@ -215,3 +215,35 @@ func test_buy_from_result_opens_the_purchase_panel_once() -> void:
 	var sel := _select()
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(String(SideMode.ask_buy)).is_equal("")
+
+
+## 곁 모드 판 도중에 환불되면 "다시 하기"로도 못 들어간다: 전장 목록으로 가서 구매 창. 산 사람과 잠금이 꺼진 시험판은 그대로 다시 한다.
+func test_replay_after_a_refund_goes_to_the_list_and_asks_to_buy() -> void:
+	var rules := FullUnlockRules.new()
+	for it: Array in [[true, false, false], [true, true, true], [false, false, true]]:  # [규칙 켬, 삼, 다시 한다]
+		rules.enabled = it[0]
+		FullUnlock.rules_override = rules
+		GameSettings.full_unlocked = it[1]
+		var m: ReplayMain = auto_free(ReplayMain.new())
+		m.spawner = auto_free(EnemySpawner.new())
+		m.spawner.survival = SurvivalQueue.new()
+		assert_bool(RunEnd.press(m, &"replay")).is_true()
+		assert_int(m.restarts).is_equal(1)
+		assert_str(String(SideMode.active)).is_equal("endless" if it[2] else "")
+		assert_bool(GameSettings.want_stage_list).is_equal(not it[2])
+		assert_bool(GameSettings.stage_picked).is_false()
+		if not it[2]:
+			var sel := _select()
+			assert_str(sel.purchase_panel.reason).is_equal("끝없는 싸움은 전체판에서 열립니다")
+		SideMode.stop()
+
+
+class ReplayMain extends Node:
+	var spawner: EnemySpawner
+	var player: Player = null
+	var run_config: RunConfig = null
+	var hud: Hud = null
+	var restarts := 0
+
+	func restart() -> void:
+		restarts += 1
