@@ -77,7 +77,7 @@ func _run() -> void:
 			print("[pair-clip] %.2f %s done %d broken %d delayed %d" % [t, FoePairs.Step.keys()[was], pairs.done, pairs.broken, pairs.delayed])
 			if was == FoePairs.Step.REST and pairs.done + pairs.broken > 0 and tail < 0.0:
 				tail = t + 0.9
-		if kind == "shield" and level == "hard":  # 내닫기 뒤 기술이 방패를 휘청이게 하면 (맞는 답) 협공이 깨져 다시 겨눔이 안 찍힌다
+		if kind == "shield" and level != "normal" and pairs.step != FoePairs.Step.THIRD:  # 내닫기 뒤 기술이 방패를 휘청이게 하면 (맞는 답) 협공이 깨져 다시 겨눔이 안 찍힌다
 			(p.get_node("SkillCaster") as SkillCaster)._cd[SkillCaster.Slot.DASH] = 9.0
 		p.set_move_input(_hero_move(kind, pairs, p, step_t))
 		await RenderingServer.frame_post_draw
