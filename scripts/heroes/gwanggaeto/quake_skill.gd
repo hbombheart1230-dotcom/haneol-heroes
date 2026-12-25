@@ -65,6 +65,11 @@ extends SkillDef
 @export var gather_time: float = 0.34
 ## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var rock_crowd_strike: float = 1.1
+@export_group("쓸어버리기 · 땅 가르기 (32)")
+## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위(폭 rift_width)의 적도 한 번 맞는다.
+@export var rift_len: float = 0.0
+@export var rift_lines: int = 4
+@export var rift_width: float = 56.0
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
@@ -113,7 +118,13 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 			FxBeatPlay.hits_of(targets_at(ctx, center, dir), land))
 	if aftershock_delay > 0.0:
 		var quake: QuakeEarthFx = made[0] if made else null
-		var run: GroundHeaveRun = RisingRockRun.new(self, ctx, center, dir, quake) if rock_ratio > 0.0 else AftershockRun.new(self, ctx, center, dir, quake)
+		var run: GroundHeaveRun
+		if rock_ratio > 0.0:
+			run = RisingRockRun.new(self, ctx, center, dir, quake)
+		elif rift_len > 0.0:
+			run = EarthSplitRun.new(self, ctx, center, dir, quake)
+		else:
+			run = AftershockRun.new(self, ctx, center, dir, quake)
 		run.hits = hits
 		return run
 	return SkillRun.instant(hits)

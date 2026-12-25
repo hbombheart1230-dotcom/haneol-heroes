@@ -1,0 +1,69 @@
+class_name EarthSplitRun
+extends GroundHeaveRun
+## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성처럼 땅이 가운데서 이어 솟고, 원 끝에서 멈추지 않는다. 처음 그어진 큰 금 가운데 넷이 그대로 자라 멀리까지 갈라진다.
+## 원 안은 완성과 같다. 원 밖은 자란 금 위의 적만 한 번 (화면 안). 그림은 QuakeEarthFx.rift (새 겹 없음).
+
+const TURNS := 8  ## 금이 갈 쪽을 고를 때 재 보는 수
+
+var skill: QuakeSkill
+var dir: Vector2
+var quake: QuakeEarthFx
+var ways := PackedVector2Array()  # 자랄 쪽 (단위)
+
+
+func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO, p_quake: QuakeEarthFx = null) -> void:
+	skill = p_skill
+	dir = p_dir
+	quake = p_quake
+	_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.heave_time * _reach() / maxf(p_skill.reach(), 1.0), roundi(p_skill.damage * p_skill.aftershock_ratio),
+		p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
+	if quake:
+		quake.heave(left, p_skill.heave_time)
+		quake.stay(left + time)
+
+
+func _reach() -> float:
+	return maxf(skill.rift_len, skill.reach())
+
+
+## 고르게 벌어진 금들이 갈 쪽: 원 밖의 적이 가장 많이 걸리게 돌린다 (같으면 앞쪽 기준 그대로).
+func _aim() -> void:
+	var face := ctx.player.facing.normalized() if ctx.player.facing.length_squared() > 0.0001 else Vector2.RIGHT
+	var most := -1
+	for t in TURNS:
+		var tried := PackedVector2Array()
+		for i in skill.rift_lines:
+			tried.append(face.rotated(TAU * (i + float(t) / TURNS) / skill.rift_lines))
+		var n := _on(tried).size()
+		if n > most:
+			most = n
+			ways = tried
+
+
+## 금 위(원 밖)의 적, 화면 안만.
+func _on(tried: PackedVector2Array) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for w in tried:
+		for en in ctx.enemies_near_segment(center + w * skill.reach(), center + w * _reach(), skill.rift_width * 0.5):
+			if not out.has(en):
+				out.append(en)
+	return StrongestFoe.fair(out, center)
+
+
+func _targets() -> Array[Enemy]:
+	var out := skill.targets_at(ctx, center, dir)
+	for en in _on(ways):
+		if not out.has(en):
+			out.append(en)
+	return out
+
+
+func _begin() -> void:
+	_aim()
+	if is_instance_valid(quake):
+		quake.rift(ways, _reach())
+
+
+func _calm() -> void:
+	if is_instance_valid(quake):
+		quake.calm()
