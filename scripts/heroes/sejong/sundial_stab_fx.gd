@@ -2,7 +2,7 @@ class_name SundialStabFx
 extends Node2D
 ## 해시계 몰아치기 '멎은 바늘' (32): 판에서 빠져나온 해시계 바늘이 가장 센 적의 머리 위에 떠서 멎었다가 곧게 내리꽂힌다.
 ## 꽂히는 순간 둘레 졸병은 멎고(피해 없음), 대장·중장은 멎지 않는다. 피해는 그 적만 한 번.
-## 닿기 stab_lock초 전에 자리를 정한다: 그 뒤에 뛰어 피하면 빗나간다. 고른 자리에서 PICK 안에서만 따라간다. 그리기 하나 (해시계 바늘 그림 그대로).
+## 닿기 stab_lock초 전에 자리를 정한다: 그 뒤에 뛰어 피하면 빗나간다. 고른 자리에서 PICK 안에서만 따라간다. 그리기 둘 (해시계 바늘 그림 그대로, 떨어지며 끌리는 붓빛).
 
 const TIP := Vector2(0.799, 0.508)  ## 그림 속 바늘 끝 (칸)
 const LAND := preload("res://data/vfx/hit/sejong_star.tres")
@@ -18,6 +18,7 @@ var hits := 0
 var stopped := 0
 var _t := 0.0
 var _tall := 90.0
+var _light: Node2D
 
 
 static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, p_foe: Enemy, p_damage: int) -> SundialStabFx:
@@ -31,6 +32,7 @@ static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, p_foe: Enem
 	fx.z_as_relative = false
 	fx.z_index = 5  # 적 예고 테와 그 밑 채움보다 아래
 	p_ctx.add_to_world(fx, p_foe.global_position)
+	fx._light = StarThread.light(fx, fx._draw_light)
 	fx._aim()
 	return fx
 
@@ -51,6 +53,7 @@ func _physics_process(delta: float) -> void:
 			landed = true
 			_land()
 	queue_redraw()
+	_light.queue_redraw()
 	if _t >= land_at() + d.stab_stay:
 		queue_free()
 
@@ -107,3 +110,18 @@ func _draw() -> void:
 	draw_set_transform(Vector2(p.x, p.y), p.z)
 	draw_texture_rect(art, Rect2(-TIP * px, px), false, Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO)
+
+
+## 떨어지는 순간부터 바늘이 지나온 길이 하얗게 번쩍하고, 바늘을 삼키며 걷힌다 (그림이 몸 위에 서 있지 않게).
+func _draw_light(c: Node2D) -> void:
+	var from := d.stab_rise + d.stab_hold
+	if _t < from:
+		return
+	var gone := clampf((_t - land_at()) / d.stab_stay, 0.0, 1.0)
+	var top := pose(from)
+	var tip := pose(_t)
+	var out := StarThread.new()
+	var high := Vector2(0, top.y - d.stab_px * 0.8)
+	var foot := Vector2(tip.x, tip.y)
+	out.line(PackedVector2Array([foot, foot.lerp(high, 0.5), high]), d.stab_light_px * (1.0 - 0.75 * gone), Color(StarThread.WHITE, 1.0 - gone * gone))
+	out.flush(c, StarThread.LINE)

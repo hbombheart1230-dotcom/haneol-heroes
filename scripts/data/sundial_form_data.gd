@@ -30,7 +30,7 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_rise: float = 0.28
 @export var stab_hold: float = 0.16
 @export var stab_fall: float = 0.08
-@export var stab_stay: float = 0.4
+@export var stab_stay: float = 0.22
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var stab_lock: float = 0.1
 @export var stab_hit: float = 60.0
@@ -39,6 +39,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_lift: float = 25.0
 @export var stab_land: float = 200.0
 @export var stab_shake: float = 0.5
+## 떨어지는 바늘 뒤로 끌리는 흰 붓빛의 굵기 (px).
+@export var stab_light_px: float = 90.0
 @export var stab_stop: float = 0.05  ## 꽂히는 순간의 짧은 멎음 (초)
 ## 꽂히는 순간 둘레 졸병이 멎는 반경 (px)과 시간 (초). 대장·중장은 멎지 않는다.
 @export var stop_reach: float = 340.0
