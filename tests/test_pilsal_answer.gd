@@ -322,7 +322,7 @@ func test_answer_objects_keep_off_the_buttons() -> void:
 ## 글은 '이렇게 움직여라' (12-24). 구루시마 안내는 칠 사슬이 박힌 뒤에.
 func test_words_say_what_to_do() -> void:
 	var want := {"kurushima_hook": "사슬 곁에 가서 쳐라", "waki_banners": "화살표를 따라가 깃발을 쳐라", "murongxi_seals": "도장 곁에 가서 쳐라",
-		"galdahap_still": "손을 떼고 가만히 있어라", "oshiwake_fire_arrow": "물러나 불화살로 내달아라", "shimazu_counter": "길이 다 차오르면 쳐라"}
+		"galdahap_still": "손을 떼고 가만히 있어라", "oshiwake_fire_arrow": "물러나 불화살로 내달아라", "shimazu_counter": "길이 다 차면 반격"}
 	for id: String in want:
 		assert_str((load("res://data/combat/pilsal_answer/%s.tres" % id) as PilsalAnswerData).hint).is_equal(want[id])
 	assert_str((load("res://data/combat/pilsal_answer/waki_banners.tres") as PilsalAnswerData).missed_text).is_not_empty()

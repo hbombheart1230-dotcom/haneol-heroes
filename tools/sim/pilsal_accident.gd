@@ -115,7 +115,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			break
 		out["n"] += 1
 		out["ok"] += 1 if r["ok"] else 0
-		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"]])
+		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d 반격 서두름 %d 창밖 %d 받아침 %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"], int(e.get_meta(PilsalCounterAnswer.RUSHES, 0)), int(e.get_meta(PilsalCounterAnswer.MISSES, 0)), int(e.get_meta(PilsalCounterAnswer.OKS, 0))])
 		print("[acc] stage %s hero %s hand %s seed %d try %d ok %s at %.2f" % [stage, hero, hand, seed_value, k, r["ok"], r["at"]])
 	if _still_hurt > 0:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
@@ -262,7 +262,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.facing = to
 		c.set(&"hand_at", EnemyAttack.now_sec())
 		c.cast(SkillCaster.Slot.CHARGE, _rng.randf_range(0.35, 1.0))
-	elif f % 4 == 0:  # 탭 (손으로 친 때도 남긴다): 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
+	elif f % int(_env("HH_ACC_TAP", "4")) == 0:  # 탭 (손으로 친 때도 남긴다, HH_ACC_TAP = 몇 틀마다): 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
 		c.set(&"hand_at", EnemyAttack.now_sec())
 		var slot := c.preview_slot()
 		if slot == SkillCaster.Slot.COUNTER or slot == SkillCaster.Slot.DASH:

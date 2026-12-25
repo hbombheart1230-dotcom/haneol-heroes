@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="FlowRibbonData" format=3]
 
 ; 소다 해적칼 쓸기 (12-23): 녹은 쇠 같은 불. 짙은 몸 속에 하얀 결, 끝에서 불티와 불똥이 튄다.
+; 12-25 사용자 "저 큰 폭풍 뭐야? 계속 나오잖아": 하얀 결은 가는 줄만, 바닥에 남는 잿빛 결(trace) 없음, 다음 쓸기 전에 다 사라진다.
 [ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
-[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep_palette.tres" id="pal"]
 [ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
 
 [sub_resource type="Resource" id="Debris"]
@@ -27,4 +28,10 @@ trail_time = 0.12
 script = ExtResource("1_f")
 palette = ExtResource("pal")
 uneven = 1.0
+glow_k = 0.4
+ink_k = 0.35
+dark = -0.12
+dry = 0.36
+trace = 0.0
+trace_a = 0.0
 debris = SubResource("Debris")

@@ -59,7 +59,7 @@ static func _throw(e: Enemy, p: Player, away: Vector2, d: PilsalHitLookData) -> 
 
 ## 피했다: 지금의 글 + 필살이 스쳐 가는 바람 한 줄기.
 static func dodged(e: Enemy, p: Player) -> void:
-	BigBeatCueView.dodged(e)
+	BigBeatCueView.dodged(e, PilsalCounterAnswer.dodged_word(e))
 	var fb := Feedback.instance
 	if GameTime.clock.is_valid() or fb == null or fb.fx == null or p == null or e == null:
 		return

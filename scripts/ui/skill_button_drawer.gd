@@ -77,6 +77,8 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 	var k := counter_ratio(sc)
 	if k > 0.0 and slot == SkillCaster.Slot.COUNTER:
 		_draw_counter_face(canvas, sc, center, r * 0.86, k)
+	elif slot == SkillCaster.Slot.TAP and sc.is_counter_shut():
+		_draw_face(canvas, sc.def_of(SkillCaster.Slot.COUNTER), base, center, r * 0.86, false, 0.0)
 	else:
 		_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
 	if sc.input.state == SkillInput.State.CHARGING:
@@ -106,6 +108,9 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			def = sc.kit.counter
 			_draw_counter_face(canvas, sc, c, r * cp.hand_face_scale, counter_ratio(sc))
 			edge = r * cp.hand_face_scale * cp.ring_scale  # 이름·손짓 글자는 붓 호 밖으로
+		elif slot == SkillCaster.Slot.TAP and sc.is_counter_shut():  # 시마즈 돌진 예고: 흐린 반격 — 창이 열리는 순간 위의 켜진 얼굴로 (12-25)
+			def = sc.kit.counter
+			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		else:
 			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
 		canvas.draw_string(font, c + Vector2(-40, -edge - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
