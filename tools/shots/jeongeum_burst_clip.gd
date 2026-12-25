@@ -52,7 +52,7 @@ func _run() -> void:
 	def.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	player.hero.kit.skills_at_target = false  # 고리를 세종 둘레에 (몸 앞뒤 층이 보이게)
 	if old:
-		def.burst = null
+		def.end_burst = null
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP

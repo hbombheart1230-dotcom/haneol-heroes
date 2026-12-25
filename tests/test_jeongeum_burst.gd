@@ -18,7 +18,7 @@ func _fx(radius := 110.0) -> JeongeumBurstFx:
 
 func test_zero_cards_keep_the_old_cast_burst() -> void:
 	var s := _tap()
-	assert_object(s.burst).is_not_null()
+	assert_object(s.end_burst).is_not_null()
 	s.vfx_level = 0
 	assert_bool(s.skips_cast_burst()).is_false()
 	assert_object(s.vfx_cast).is_not_null()  # 별 부챗살 자료는 그대로
@@ -26,9 +26,9 @@ func test_zero_cards_keep_the_old_cast_burst() -> void:
 
 func test_full_row_replaces_the_star_burst() -> void:
 	var s := _tap()
-	s.vfx_level = SkillRows.pack(s.burst.min_flair, 3, 3)
+	s.vfx_level = SkillRows.pack(s.end_burst.min_flair, 3, 3)
 	assert_bool(s.skips_cast_burst()).is_true()
-	s.vfx_level = SkillRows.pack(s.burst.min_flair - 1, 3, 3)
+	s.vfx_level = SkillRows.pack(s.end_burst.min_flair - 1, 3, 3)
 	assert_bool(s.skips_cast_burst()).is_false()
 
 

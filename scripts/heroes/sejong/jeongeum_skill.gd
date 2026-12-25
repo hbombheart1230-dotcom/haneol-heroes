@@ -42,7 +42,7 @@ extends SkillDef
 @export var boss_soft: bool = false
 @export_group("끝 터짐 (정음진 완성, 메인 12-25)")
 ## 있으면 패를 다 채운 완성(burst.min_flair 이상)에서 시전 순간 곧은 별 부챗살(vfx_cast) 대신 바깥으로 풀려 휘며 끝이 갈라지는 붓 획이 터진다. 0장·중간은 그대로.
-@export var burst: JeongeumBurstData
+@export var end_burst: JeongeumBurstData
 @export_group("붓 글자 줄 (28)")
 ## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
 @export var letters: SjLetterData
@@ -116,8 +116,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var follow: Node2D = foe if aimed and foe and center.distance_to(foe.global_position) < 1.0 else null
 	if not aimed:
 		follow = ctx.player
-	if burst_on():
-		JeongeumBurstFx.make(ctx, burst, letters, radius, center)
+	if end_burst_on():
+		JeongeumBurstFx.make(ctx, end_burst, letters, radius, center)
 	if launch_px > 0.0:  # 글자 고리가 퍼지며 밀어낸다
 		for en in ctx.enemies_in_radius(center, radius):
 			if en != foe:
@@ -152,12 +152,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return _opened(ctx, center)
 
 
-func burst_on() -> bool:
-	return burst != null and letters != null and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= burst.min_flair
+func end_burst_on() -> bool:
+	return end_burst != null and letters != null and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= end_burst.min_flair
 
 
 func skips_cast_burst() -> bool:
-	return burst_on()
+	return end_burst_on()
 
 
 func _opened(ctx: SkillContext, center: Vector2) -> SkillRun:
