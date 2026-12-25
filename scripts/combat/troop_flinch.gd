@@ -2,6 +2,7 @@ class_name TroopFlinch
 extends RefCounted
 ## ① 끊김이 보이게: 대장·중장·정예·버퍼(북·나팔·방울·징…)가 쓰러지면 둘레 졸병이 한꺼번에 움찔한다
 ## (맞는 동작 + 예고 풀기 + 새 예고 못 함 + 반대로 크게 밀려남). 작은 표시가 아니라 몸짓 (헤일로 사례).
+## 졸병 줄 (GruntSquads)과: 움찔한 졸병은 제 자리를 지키되 풀릴 때까지 칠 수 없는 것으로 친다. 그래서 칠 수 있는 무리가 먼저 들어온다.
 ## 쓰러질 때 한 번만 훑는다 (마리마다 매 틀 도는 셈 없음). 이미 움찔 중인 졸병은 건너뛴다.
 
 const PATH := "res://data/combat/troop_morale.tres"
@@ -44,6 +45,8 @@ static func on_died(e: Enemy) -> void:
 		var dist := o.global_position.distance_squared_to(e.global_position)
 		if dist <= r2 and now >= float(o.get_meta(UNTIL, -1.0e9)):
 			hit.append([dist, o])
+	if not hit.is_empty():  # 기가 꺾인 틈은 영웅의 보상: 조용하다고 다음 무리를 앞당기지 않는다 (GruntTurns.wake)
+		GruntSquads.hush(now + d.flinch_lock)
 	hit.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for i in hit.size():
 		var o: Enemy = hit[i][1]
