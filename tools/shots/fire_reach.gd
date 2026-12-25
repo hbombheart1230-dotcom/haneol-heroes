@@ -40,10 +40,8 @@ func _run() -> void:
 		lines.draw.connect(_outline.bind(lines))
 		vp.add_child(lines)
 		if k == 1:
-			fire.view._hush.fill(1)
+			fire.view.hush.fill(1)
 		for f in 60:
-			if k == 1:
-				fire.view._next_look = fire.view._clock + 0.1  # 다시 살피지 않게
 			fire.queue_redraw()
 			await process_frame
 		await RenderingServer.frame_post_draw

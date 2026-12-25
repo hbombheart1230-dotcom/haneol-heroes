@@ -19,6 +19,7 @@ var hero_ticks: int = 0
 var embers: int = 0
 
 var _tick_t: float = 0.0
+var _look_t: float = 0.0
 var _wet: Array[Node2D] = []
 var _pace := RedrawPace.new()
 var _still_key := Vector3i(1 << 30, 0, -1)
@@ -109,6 +110,7 @@ func _physics_process(delta: float) -> void:
 	var spread := grid.step(delta)
 	ignited += spread.size()
 	_tick_wet()
+	_rest(delta)
 	_tick_t += delta
 	if _tick_t >= data.tick:
 		_tick_t -= data.tick
@@ -128,6 +130,17 @@ func _physics_process(delta: float) -> void:
 			_still_key = key
 			queue_redraw()
 	_was_active = active
+
+
+## 예고가 덮은 칸은 불이 작아지고, 그동안과 다시 자라는 동안 영웅은 데지 않는다 (적은 그대로 덴다).
+func _rest(delta: float) -> void:
+	if grid.burning <= 0 or host == null:
+		return
+	_look_t -= delta
+	if _look_t <= 0.0:
+		_look_t = FireView.LOOK
+		view.look(host.view_rect())
+	grid.rest(view.hush, delta)
 
 
 func _pick_ember() -> int:
@@ -161,7 +174,7 @@ func _burn_units() -> void:
 			enemy_ticks += 1
 			en.health.damage(data.enemy_damage)
 	var p := host.player
-	if p and is_instance_valid(p) and not p.is_dead() and not p.is_invulnerable() and grid.burning_at(p.global_position):
+	if p and is_instance_valid(p) and not p.is_dead() and not p.is_invulnerable() and grid.burns_hero(p.global_position):
 		hero_ticks += 1
 		if hero_ticks % 2 == 1:  # 불길은 0.5초마다 한 번씩 데므로 1초에 한 번만 센다 (화살 한 대와 견주려고)
 			p.hit_log.note(&"fire")
