@@ -343,7 +343,7 @@ func _telling() -> bool:
 
 func _pairs_busy() -> bool:
 	var p := FoePairs.of(sp)
-	return p != null and p.step != FoePairs.Step.REST
+	return (p != null and p.step != FoePairs.Step.REST) or FoePairSync.busy(sp)
 
 
 ## 협공이 e를 세워 두었나 (외친 두 적장, 깨진 뒤의 머뭇거림).

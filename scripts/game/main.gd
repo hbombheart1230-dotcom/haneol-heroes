@@ -190,6 +190,7 @@ func begin_run() -> void:
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
 	FoePairs.begin(self)  # 협공: 본편과 적장 사냥
+	FoePairSync.begin(self)  # 협공의 새 뼈대 (자료가 켰을 때만)
 	LandingRead.begin(self)  # 내린 자리 이어 노리기: 어려움·지옥
 	if FoeHunt.begin(self):  # 적장 사냥: 넘겨받은 것을 입고, 덤·가르침 패 없이
 		GameSettings.replay_start = false

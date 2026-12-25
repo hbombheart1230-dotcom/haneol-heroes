@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FoePairSyncData" format=3]
+
+; 협공의 새 뼈대 (12-26, 메인): 재기 전이라 꺼 둔다. 뜻은 스크립트에.
+[ext_resource type="Script" path="res://scripts/data/foe_pair_sync_data.gd" id="1_ps"]
+
+[resource]
+script = ExtResource("1_ps")
+on = false

@@ -39,6 +39,7 @@ static func begin(tree: SceneTree, m: Node) -> void:
 	FoePairs.sim_off = OS.get_environment("HH_AP_NO_PAIR") == "1"
 	FoePairHush.open_sim = OS.get_environment("HH_AP_PAIR_OPEN") == "1"
 	FoePairHerd.instead_sim = OS.get_environment("HH_AP_PAIR_INSTEAD") == "1"
+	FoePairSync.sim_on = OS.get_environment("HH_AP_PAIR_SYNC") == "1"
 	FoePairHerd.no_wait = OS.get_environment("HH_AP_PAIR_NOWAIT") == "1"
 	stop()
 	_now = PairTally.new()
@@ -58,6 +59,8 @@ static func write(sp: EnemySpawner, who: String, s: int) -> void:
 	var p := FoePairs.of(sp)
 	if p:
 		print("[vs-pair] %s seed %d off %s done %d broken %d delayed %d kinds %s calls %s" % [who, s, FoePairs.sim_off, p.done, p.broken, p.delayed, str(p.kinds).replace(" ", ""), str(p.calls).replace(" ", "")])
+	if FoePairSync.on() and FoePairSync.of(sp):
+		print("[pair-sync] %s seed %d %s" % [who, s, JSON.stringify(FoePairSync.of(sp).counts)])
 	if _now:
 		print("[pair-why] %s seed %d %s" % [who, s, JSON.stringify(_now.report())])
 		print("[pair-end] %s seed %d %s %s" % [who, s, GameSettings.difficulty_id, JSON.stringify(_now.ended())])

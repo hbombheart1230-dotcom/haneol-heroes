@@ -35,7 +35,7 @@ static func on_windup(e: Enemy) -> void:
 	var d := CommanderKit.data()
 	var big := e.attack.data.has_meta(CommanderKit.BIG) and not e.attack.is_shoot()
 	_late(e, d, big)
-	if big and d.join_on:
+	if big and d.join_on and not e.has_meta(FoePairSync.TIED):  # 때를 맞춘 협공은 걸을 자리를 둘의 도형으로 셈했다
 		join(e, d)
 
 

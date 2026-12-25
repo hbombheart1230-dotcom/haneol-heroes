@@ -156,8 +156,8 @@ static func begin(m: Node) -> FoePairs:
 ## 지금 판에서 짝이 서나: 적장 사냥 in_hunt · 본편 in_story · 다른 곁 모드 (끝없는 싸움)는 아님.
 func open() -> bool:
 	if FoeHunt.on():
-		return data.in_hunt
-	return data.in_story and not side and not FoePairLadder.spent(self) and not sim_off and sp.survival == null
+		return data.in_hunt and not FoePairSync.on()
+	return data.in_story and not side and not FoePairLadder.spent(self) and not sim_off and not FoePairSync.on() and sp.survival == null
 
 
 ## 대장도 짝이 되나 (적장 사냥에서만).

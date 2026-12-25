@@ -107,7 +107,7 @@ static func stagger(members: Array[Enemy], delta: float) -> void:
 			var b: Enemy = tells[j]
 			var x := CommanderSpacing.strike_in(a.attack)
 			var y := CommanderSpacing.strike_in(b.attack)
-			if not CommanderSpacing.clashes(x, y, d.strike_gap):
+			if not CommanderSpacing.clashes(x, y, d.strike_gap) or a.has_meta(FoePairSync.TIED) or b.has_meta(FoePairSync.TIED):  # 때를 맞춘 협공은 그 사이 그대로
 				continue
 			var late := a if x > y or (x == y and a._seed_id() > b._seed_id()) else b
 			if not CommanderSpacing.yields(late):
