@@ -81,6 +81,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if not is_instance_valid(boss):  # 우두머리가 먼저 지워진 그 틀 (다음 _process가 걷는다)
+		return
 	var view := screen_rect().grow(-d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
 	var answer := BossPilsalAnswer.answering(boss)  # 답 창 표식은 공용 AnswerMark (12-18 메인)

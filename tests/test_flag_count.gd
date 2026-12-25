@@ -33,11 +33,15 @@ func after_test() -> void:
 	EnemyAttack.clock = Callable()
 
 
-func _boss() -> Enemy:
+func _data() -> EnemyData:
 	var c := BOSS.duplicate() as EnemyData
 	c.boss_feel = BOSS.boss_feel.duplicate() as BossFeelData
 	c.boss_feel.frame = VFAST
-	var b: Enemy = sp.spawn_at(c, Vector2.ZERO)
+	return c
+
+
+func _boss() -> Enemy:
+	var b: Enemy = sp.spawn_at(_data(), Vector2.ZERO)
 	b.set_physics_process(false)
 	b.phase_invuln = 0.0
 	b.target = player
@@ -88,7 +92,13 @@ func test_the_window_always_opens_with_three() -> void:
 
 ## 진짜 길 (BossBigBeat): 필살이 걸리면 셋으로 열리고, 창 길이·몸짓 동안 쉼이 그대로 남고, 창 동안 평소 꽂기로 늘지 않는다.
 func test_the_real_start_refills_and_never_grows_during_the_window() -> void:
-	var b := _boss()
+	sp.boss_data = _data()
+	sp.boss_point = Vector2.ZERO
+	var b := sp.spawn_boss()  # 게임과 같은 길 (BossStaging이 필살 시계를 단다)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	b.target = player
+	b.attack._cooldown = 0.0
 	EnemyActions.plant(b, BossFlag.plant_attack(b))
 	_fell(BossFlag.live(b)[0])
 	_fell(BossFlag.live(b)[0])
