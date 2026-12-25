@@ -121,6 +121,41 @@ func test_the_star_is_a_plain_one_however_grown() -> void:
 	assert_float(MeteorSkill.art_r(s.radius, s.radius_base)).is_equal_approx(s.radius, 0.01)
 	assert_float(s.fall_size).is_equal_approx(base.fall_size * run.eff.size, 0.5)
 	assert_float(s.radius).is_less(EDGE)
+	assert_int(base.beats).is_equal(SynergyNoonStar.PLAIN_BEATS)
+	assert_int((player.hero.kit.dash as MeteorSkill).damage).is_greater(base.damage)  # 패로 큰 유성이어도
+	assert_int(s.damage).is_equal(roundi(base.damage * run.eff.call_mult))
+
+
+## 두 해시계가 겹쳐 기다려도 3초에 별 하나.
+func test_a_waiting_dial_keeps_the_lock() -> void:
+	var one := _cast([[Vector2(100, 0), BOSS]])
+	var two := _eff().on_cast(ctx, 0.0) as SynergyNoonStar.NoonRun
+	_spin(one, one.sweep * 0.5 + 0.02)
+	_spin(two, two.sweep * two.turns + 0.5)
+	assert_bool(one.foe_found).is_true()
+	assert_bool(two.foe_found).is_false()
+	assert_bool(two.finished).is_true()
+
+
+func test_a_cancelled_star_does_not_land() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	_spin(run, run.sweep * 0.5 + 0.02)
+	_spin(run, run.fx.land_at() - run.fx._t - 0.03)
+	var fx := run.fx
+	run.cancel()
+	fx._physics_process(0.05)
+	assert_bool(fx.landed).is_false()
+	await _settle()
+	assert_int(_n(0)).is_equal(0)
+
+
+## 별이 솟은 뒤 그림이 안 돌아가도 진행은 끝난다.
+func test_the_run_ends_even_if_the_picture_stalls() -> void:
+	var run := _cast([[Vector2(100, 0), BOSS]])
+	run.fx.set_physics_process(false)
+	for i in 180:
+		run.tick(DT)
+	assert_bool(run.finished).is_true()
 
 
 ## 떨어지는 동안과 닿은 직후, 바늘이 떨어질 자리 둘레를 지날 때만 바늘 타격 그림을 쉰다 (피해는 그대로). 끝나면 해시계는 제 것 그대로.
