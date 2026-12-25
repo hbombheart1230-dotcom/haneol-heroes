@@ -7,7 +7,6 @@ extends Node2D
 const SHADER := preload("res://shaders/star_plate.gdshader")
 const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
 const MARGIN := 8.0
-const SHUT_K := 0.75  ## 여운 가운데 아무는 데 쓰는 몫
 const DUST := 0.65  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
 var width := 0.0  ## 맞는 폭 (적 몸까지)
@@ -57,8 +56,23 @@ func _ready() -> void:
 	m.set_shader_parameter("half_px", width * 0.5)
 	m.set_shader_parameter("dust_life", DUST)
 	m.set_shader_parameter("seed", VfxRng.f())
+	var way := _far_point().normalized()
+	var span := Vector2.ZERO
+	for p in _pts:
+		span = Vector2(minf(span.x, p.dot(way)), maxf(span.y, p.dot(way)))
+	m.set_shader_parameter("way", way)
+	m.set_shader_parameter("span", span)
 	material = m
 	_look()
+
+
+## 첫 점에서 가장 먼 점 (별자리가 뻗은 쪽).
+func _far_point() -> Vector2:
+	var best := Vector2.RIGHT
+	for p in _pts:
+		if p.length_squared() > best.length_squared():
+			best = p
+	return best
 
 
 ## 고동 한 번: 빛이 판의 가장자리까지 번진다. k = 세기 (처음 1 → 끝 0: 고동마다 조금 약해진다).
@@ -72,7 +86,7 @@ func close(fade: float) -> void:
 	if shutting:
 		return
 	shutting = true
-	_shut_len = maxf(fade * SHUT_K, 0.05)
+	_shut_len = maxf(fade, 0.05)
 
 
 func _process(delta: float) -> void:

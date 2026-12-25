@@ -17,6 +17,8 @@ uniform float shut = 0.0;       // 0 → 1 아무는 정도
 uniform float dust_age = -1.0;  // 별가루가 난 뒤의 초 (0보다 작으면 없음)
 uniform float dust_life = 0.6;
 uniform float seed = 0.0;
+uniform vec2 way = vec2(1.0, 0.0);  // 별자리가 뻗은 쪽: 판은 이쪽으로 길다
+uniform vec2 span = vec2(0.0, 500.0);  // 그쪽으로 잰 처음과 끝 px
 uniform vec4 hot : source_color = vec4(1.0, 0.96, 0.8, 1.0);
 uniform vec4 gold : source_color = vec4(1.0, 0.82, 0.4, 1.0);
 uniform vec4 body : source_color = vec4(0.96, 0.86, 0.6, 1.0);
@@ -37,6 +39,15 @@ float seg(vec2 p, vec2 a, vec2 b) {
 	return length(p - a - d * clamp(dot(p - a, d) / max(dot(d, d), 0.01), 0.0, 1.0));
 }
 
+// 별자리의 가장 가까운 마디까지 px.
+float reach(vec2 p) {
+	float d = 1e9;
+	for (int i = 0; i < count - 1; i++) {
+		d = min(d, seg(p, pts[i], pts[i + 1]));
+	}
+	return d;
+}
+
 void vertex() {
 	px = UV;
 	link = floor(COLOR.r * 32.0);
@@ -46,34 +57,25 @@ void fragment() {
 	int me = int(link + 0.5);
 	float near = 1e9;
 	int who = 0;
-	float other = 1e9;     // 둘째로 가까운 마디
-	float star = length(px - pts[0]) + 1e4;
-	float before = 0.0;    // 이 마디 앞까지의 길이
-	float total = 0.0;
+	float star = 1e4;
 	for (int i = 0; i < count - 1; i++) {
 		float d = seg(px, pts[i], pts[i + 1]);
 		if (d < near - 0.02) {
-			other = near;
 			near = d;
 			who = i;
-		} else {
-			other = min(other, d);
 		}
 		star = min(star, length(px - pts[i + 1]));
-		float l = length(pts[i + 1] - pts[i]);
-		before += i < me ? l : 0.0;
-		total += l;
 	}
-	vec2 way = pts[me + 1] - pts[me];
-	float len = max(length(way), 1.0);
-	way /= len;
+	if (who != me || near > half_px * 1.2) {
+		discard;
+	}
 	vec2 side = vec2(-way.y, way.x);
-	vec2 q = vec2(dot(px - pts[me], way), dot(px - pts[me], side));
+	vec2 q = vec2(dot(px, way), dot(px, side));
 	vec4 o = vec4(0.0);
-	if (who == me) {
-		// 긴 판: 폭에 두세 장, 길이는 폭보다 길게
-		vec2 plate = half_px * vec2(2.0, 0.8);
-		vec2 u = vec2(before + q.x, q.y) / plate;
+	{
+		// 긴 판: 길이는 폭보다 길게. 별자리 전체에 한 벌이라 마디가 꺾여도 이어진다
+		vec2 plate = half_px * vec2(1.9, 0.85);
+		vec2 u = q / plate;
 		vec2 g = floor(u);
 		float f1 = 1e9;
 		float f2 = 1e9;
@@ -94,21 +96,18 @@ void fragment() {
 			}
 		}
 		float edge = abs(dot(a.xy + b.xy, b.xy - a.xy)) * 0.5 / max(length(b.xy - a.xy), 0.01);
-		if (q.x > 0.0 && q.x < len) {
-			edge = min(edge, (other - near) * 0.6);  // 마디가 꺾이는 자리도 판의 틈
-		}
 		vec2 ca = q + a.xy;
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
-		float far_a = length(vec2(max(max(-ca.x, ca.x - len), 0.0), ca.y)) / half_px;
+		float far_a = reach(ca.x * way + ca.y * side) / half_px;
 		float far = near / half_px;
 		// 가장자리는 판 모양대로, 모난 이빨로 (판정 폭 안팎 조금)
-		float tooth = (before + q.x) / (half_px * 0.62) + (q.y > 0.0 ? 40.0 : 0.0);
+		float tooth = q.x / (half_px * 0.62);
 		float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
 		float rim = half_px * (1.04 - 0.2 * bite) - near;
-		float born = run * clamp((before + ca.x) / max(total, 1.0), 0.0, 1.0);
+		float born = run * clamp((ca.x - span.x) / max(span.y - span.x, 1.0), 0.0, 1.0);
 		float t = age - born;
 		float heal = clamp(shut * 1.35 - (1.0 - min(far_a, 1.0)) * 0.35, 0.0, 1.0);  // 바깥 판부터 스러진다
-		float on = far_a < 1.0 && t > 0.0 ? smoothstep(0.0, 1.5, rim) * (1.0 - smoothstep(0.25, 1.0, heal)) : 0.0;
+		float on = far_a < 1.0 && t > 0.0 ? smoothstep(0.0, 1.5, rim) * (1.0 - smoothstep(0.3, 1.0, heal)) : 0.0;
 		float fresh = exp(-max(t, 0.0) * 9.0);
 		// 고동: 빛이 가운데에서 가장자리까지 번지고, 닿은 자리부터 잦아든다
 		float front = 1.15 * (1.0 - pow(1.0 - min(beat / 0.13, 1.0), 2.0));
@@ -117,7 +116,7 @@ void fragment() {
 		// 틈: 가운데가 넓고 끝은 실금. 아물 때는 틈의 가운데로 좁아진다
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = half_px * (0.15 * (1.0 - smoothstep(0.05, 0.95, far)) + 0.035) * (0.55 + 0.75 * pair) * min(max(t, 0.0) / 0.05, 1.0);
-		w *= (0.8 + 0.35 * lit) * (1.0 - smoothstep(0.0, 0.8, shut));
+		w *= (0.8 + 0.35 * lit) * (1.0 - smoothstep(0.0, 0.7, shut));
 		float gap = 1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.6, edge);
 		gap *= smoothstep(0.4, 1.6, w);
 		float leak = exp(-max(edge - w * 0.5, 0.0) / (half_px * (0.07 + 0.1 * heat))) * smoothstep(0.4, 1.6, w);
@@ -127,25 +126,25 @@ void fragment() {
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.4, w * 0.5 + 2.2, edge)) * max(light, 0.0) * 0.5;
 		lip = max(lip, (1.0 - smoothstep(0.8, 3.0, rim)) * (0.22 + 0.6 * lit));
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
-		o.rgb += mix(gold.rgb, hot.rgb, 0.35) * lit * 0.34;                // 가장자리까지 번진 빛
-		o.rgb += gold.rgb * leak * (0.2 + 0.5 * heat);
+		o.rgb += mix(gold.rgb, hot.rgb, 0.35) * lit * 0.2;                // 가장자리까지 번진 빛
+		o.rgb += gold.rgb * leak * (0.1 + 0.4 * heat);
 		vec3 core = mix(gold.rgb, hot.rgb, smoothstep(w * 0.42, w * 0.1, edge) * heat);
 		o = mix(o, vec4(core, 0.9), gap * (0.55 + 0.45 * heat));
 		o *= on;
-		float glow = exp(-star * star / (half_px * half_px * 0.16));
-		o.rgb += hot.rgb * glow * (0.12 + 0.5 * max(lit, fresh * 0.6)) * on;
+		float glow = exp(-star * star / (half_px * half_px * 0.07));
+		o.rgb += hot.rgb * glow * (0.05 + 0.3 * max(lit, fresh * 0.6)) * on;
 	}
 	if (dust_age >= 0.0) {  // 별가루: 마디를 따라 몇 점, 천천히 뜨며 깜박인다
 		vec2 p = px + vec2(0.0, 26.0 * dust_age);
-		vec2 r = vec2(dot(p - pts[me], way), dot(p - pts[me], side));
-		float cell = half_px * 1.1;
-		float k = floor((before + r.x) / cell);
-		float h = h1(k * 3.31 + seed * 11.0);
-		vec2 at = vec2((k + 0.25 + 0.5 * h1(k * 9.7 + seed)) * cell - before, (h1(k * 5.3 + seed * 7.0) - 0.5) * half_px * 1.2);
-		if (h > 0.35 && at.x > 0.0 && at.x < len) {
-			vec2 v = abs((r.x - at.x) * way + (r.y - at.y) * side);
+		float cell = half_px * 1.15;
+		vec2 k = floor(p / cell);
+		float n = k.x * 3.31 + k.y * 7.77 + seed * 11.0;
+		float h = h1(n);
+		vec2 at = (k + 0.2 + 0.6 * vec2(h1(n * 1.7 + 2.0), h1(n * 2.3 + 5.0))) * cell;
+		if (h > 0.45 && reach(at) < half_px * 0.7) {
+			vec2 v = abs(p - at);
 			float dl = clamp(dust_age / (dust_life * (0.6 + 0.4 * h)), 0.0, 1.0);
-			float size = (6.0 + 6.0 * h1(k * 1.9 + seed)) * (1.0 - 0.5 * dl);
+			float size = (6.0 + 6.0 * h1(n * 1.9)) * (1.0 - 0.5 * dl);
 			float s = 1.0 - (sqrt(v.x / size) + sqrt(v.y / size));
 			float m = smoothstep(0.0, 0.25, s) + 0.35 * exp(-dot(v, v) / (size * size * 0.2));
 			m *= smoothstep(0.0, 0.15, dl) * (1.0 - dl) * (0.7 + 0.3 * sin(dust_age * 24.0 + h * 40.0));
