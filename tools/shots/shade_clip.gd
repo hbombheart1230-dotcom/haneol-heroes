@@ -1,11 +1,12 @@
 extends SceneTree
 ## 순신 분신 영상 (32, 12-25): 되짚어 베기를 입고 명량에서 적 그림자·졸병 사이로 파도격을 두 번 쓴다. 60틀 고정, 영웅 둘레 560px.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_clip.gd -- <out 폴더> [무대=myeongnyang_1597]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/shade_clip.gd -- <out 폴더> <카드 id=major_trail|major_tide> [무대=myeongnyang_1597]
 ## 카드 id: 변형(sign_storm major_whirl major_tide major_trail major_triple major_lance major_radial major_follow) 또는 짝패(pair_wave pair_dragon).
 ## 줄: times.txt ("<ms> ms draws N"), 프레임 f_000.png…
 
 const CROP := 560
 const SECS := 5.0
+const CROP_PX := 720
 
 
 func _initialize() -> void:
@@ -16,8 +17,8 @@ func _spawn(spawner: EnemySpawner, player: Player, d: EnemyData, n: int, r: floa
 	for i in n:
 		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(first + TAU * i / float(n)) * (r + 40.0 * (i % 2)))
 		if e:
-			e.speed_mult = 0.0
 			e.health.max = 9999999
+			e.health.current = 9999999
 			e.health.current = 9999999
 			e.process_mode = Node.PROCESS_MODE_DISABLED
 
@@ -44,7 +45,8 @@ func _rows(b: RunBuild, slot: StringName, wide: int, many: int) -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
-	var stage: StringName = StringName(a[1]) if a.size() > 1 else &"myeongnyang_1597"
+	var card: StringName = StringName(a[1]) if a.size() > 1 else &"major_trail"
+	var stage: StringName = StringName(a[2]) if a.size() > 2 else &"myeongnyang_1597"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -69,13 +71,10 @@ func _run() -> void:
 	_clear()
 	await process_frame
 	_rows(b, &"dash", SkillRows.full(), SkillRows.full())
-	b.apply(_card(b.hero.major_pool, &"major_trail"))
-	_spawn(spawner, player, soldier, 8, 190.0, 0.3)
-	var sh := spawner.spawn_at(shade, player.global_position + Vector2(-170, -120))
-	if sh:
-		sh.speed_mult = 0.0
-		sh.health.max = 9999999
-		sh.health.current = 9999999
+	b.apply(_card(b.hero.major_pool, card))
+	var boss: EnemyData = load("res://data/enemies/boss_general.tres")
+	_spawn(spawner, player, soldier, 8, 230.0, 0.3)
+	_spawn(spawner, player, boss, 1, 330.0, -PI / 2.0)
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
