@@ -38,13 +38,14 @@ static func on(_m: Node = null) -> bool:
 	return _active
 
 
-## 사냥 시작: 차례와 난이도를 정한다 (난이도는 첫 칸에서 열린 것, 끝까지 그대로). 이어서 StartFlow.next().
+## 사냥 시작: 차례와 난이도를 정한다 (끝까지 그대로). 이어서 StartFlow.next(). 난이도는 전장 고르기 단추에 보이는 그대로 —
+## 전엔 첫 칸 전장에서 열린 것이라, 전장을 모두 섞은 뒤(12-24)로는 어려움을 골라도 안 이긴 전장이 첫 칸이면 말없이 보통이 됐다 (12-25).
 static func start(m: Node, hero: HeroData) -> bool:
 	var have: Array = m.stages.map(func(st: StageTheme) -> StringName: return st.id if st else &"")
 	_rng.randomize()
 	if not setup(hero, m.heroes, have, _rng.randi()):
 		return false
-	difficulty_id = RunPick.open_difficulty_id(m)
+	difficulty_id = DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, hero, CampaignProgress.new(m.stages, GameSettings.hero_cleared))
 	return true
 
 
