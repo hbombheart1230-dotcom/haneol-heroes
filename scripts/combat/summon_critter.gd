@@ -12,8 +12,7 @@ var lifetime: float = 8.0
 var speed: float = 380.0
 var damage: int = 8
 var hit_interval: float = 0.5
-## 무는 횟수 상한 (0 = 없음, 시간으로만).
-var bites: int = 0
+var bites: int = 0  ## 무는 횟수 상한 (0 = 없음, 시간으로만)
 ## 멈칫하게 하는 물기 (CritterSkill.flinch): 0 = 모두, 1 = 첫·마지막만, 2 = 잡몹 모두·정예 이상 마지막만.
 var flinch: int = 0
 var on_second: Callable  # 두 번째 입에 한 번 (물린 적): 화접도가 옆 적으로 번진다 (CritterSkill.spill)
@@ -23,14 +22,12 @@ var color: Color = Color(0.85, 0.4, 0.55)
 ## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
-## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼.
-var perch := 0.0
+var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼
 var arc := 0.0
-## 그림만: 많이 패의 작은 나비 수와 그 몫의 입 (CritterOrbit.kin_left), 지금 자리들.
-var kin := 0
-var kin_bites := 0
-var kin_art: Texture2D
-var _kin := PackedVector2Array()
+var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
+var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고른다 (작은 나비, 털려 흩어진 벌레)
+var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (한 번만, shaken)
+var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
 var _sit := Vector2.ZERO
 var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
@@ -42,8 +39,7 @@ var target: Enemy  ## 지금 노리는 적 (다른 풀벌레가 피해 가는 �
 static var _claims: Dictionary = {}
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
 var boss_scale: float = 1.0
-## 모든 물기 피해 배율 (CritterSkill.bite_scale, 남는 소수는 다음 물기로 넘김 — 우두머리급이면 boss_scale과 곱한다).
-var bite_scale: float = 1.0
+var bite_scale: float = 1.0  ## 모든 물기 피해 배율 (CritterSkill.bite_scale, 남는 소수는 다음 물기로 넘김 — 우두머리급이면 boss_scale과 곱한다)
 ## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다.
 var swat_max: int = 0
 ## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
@@ -54,8 +50,7 @@ var swat_vfx: SkillVfxData  ## 털리거나 맞아 사라질 때 먹물 튀김 (
 ## 마지막 한 입에 톡 터지는 피해·반경 (CritterSkill.pop_ratio, 0 = 안 터짐). 터질 때 먹물 튀김은 swat_vfx를 쓴다.
 var pop_dmg: int = 0
 var pop_radius: float = 60.0
-## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius).
-var bite_radius: float = 0.0
+var bite_radius: float = 0.0  ## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius)
 ## 지나간 자리 느림 (꼬리 점을 찍을 때 그 자리 반경 안 적), 우두머리급은 물 때 멈칫 대신 느림 (CritterSkill).
 var trail_slow_radius: float = 0.0
 var trail_slow: float = 0.85
@@ -88,8 +83,7 @@ var _wobble: float = 0.0
 func age() -> float:
 	return _age
 
-## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게).
-var boss_soft: bool = false
+var boss_soft: bool = false  ## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게)
 
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 func soft_bite(t: Enemy) -> bool:
@@ -175,16 +169,20 @@ func pick_target() -> Enemy:
 	var best_d := seek_radius
 	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
 	var any_d := seek_radius
+	var top_tier: Enemy = null  # shy: 다른 적이 하나도 없을 때만
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(global_position)
+			if shy and CritterSwat.is_boss_tier(en):
+				top_tier = en
+				continue
 			if d < any_d:
 				any_d = d
 				any = en
 			if d < best_d and not (spread and _taken_by_other(en)):
 				best_d = d
 				best = en
-	var pick := best if best else any
+	var pick := best if best else (any if any else top_tier)
 	var rule := CritterPile.rule(owner_node)
 	if rule != null and rule.focus and not roam:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
 		var top := 0
@@ -230,6 +228,24 @@ func swatted() -> void:
 	queue_free()
 
 
+## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 한 번 흩어져 남은 입을 둘레 졸병에게 쓴다
+## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 옆에 졸병이 없거나 두 번째면 예전처럼 사라진다.
+func shaken(from: Enemy) -> void:
+	if not scattered and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null and CritterSwat.is_boss_tier(target):
+		scattered = true
+		shy = true
+		roam = true
+		var to := pick_target()
+		if to and not CritterSwat.is_boss_tier(to):
+			if swat_vfx:
+				Feedback.vfx_burst(swat_vfx, global_position)
+			global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + shake_margin + 10.0)
+			_trail.clear()
+			_cd = 0.0
+			return
+	swatted()
+
+
 func _exit_tree() -> void:
 	_release_claim()
 	for k in _claims.keys().filter(func(x: Variant) -> bool: return not is_instance_valid(x)):  # 풀린 적 열쇠 (적이 먼저 지워짐)
@@ -240,7 +256,7 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	_tick_paint()
 	_cd = maxf(_cd - delta, 0.0)
-	var t := pick_target()
+	var t := target if little and is_instance_valid(target) and target.health.is_alive() else pick_target()  # 작은 나비는 문 적이 쓰러질 때만 다시 고른다 (수가 많아 값싸게)
 	if t and owner_node:
 		CritterPile.open_on_stagger(owner_node, t)  # 쌓인 센 적이 휘청이면 매화 창
 		CritterPile.note_stack(owner_node)  # 쌓임 수 소식 (문턱 표식)
@@ -272,7 +288,9 @@ func _physics_process(delta: float) -> void:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = bite_gap(t)
 	if perch > 0.0:
-		CritterOrbit.tick(self, delta, to, to.length() <= touch_radius + 40.0)
+		var near := to.length() <= touch_radius + 40.0
+		_seat = CritterOrbit.seat(self) if near else Vector3.ZERO
+		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
@@ -353,7 +371,6 @@ func _draw() -> void:
 		pts.append(_sit)
 		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
 	CritterOrbit.ribbon(self, _seat, arc, a)
-	CritterOrbit.draw_kin(self, a)
 	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)

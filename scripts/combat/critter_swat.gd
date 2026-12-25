@@ -107,7 +107,10 @@ static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
 		return a.global_position.y < b.global_position.y)
 	var n_out := mini(left, inside.size())
 	for i in n_out:
-		inside[i].swatted()
+		if shaking:
+			inside[i].shaken(e)
+		else:
+			inside[i].swatted()
 	spent[1] = int(spent[1]) + n_out
 	total += n_out
 	_spent[key] = spent
