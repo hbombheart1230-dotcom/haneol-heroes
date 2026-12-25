@@ -72,8 +72,9 @@ void fragment() {
 		// 잡음은 잔결을 뺀 것 (textureLod)으로 휜다: 잔결째 휘면 둘레가 자글거려 번개로 보였다
 		vec2 rough = vec2(textureLod(noise_tex, px / 300.0 + seed, 4.0).r, textureLod(noise_tex, px.yx / 270.0 - seed, 4.0).r) - 0.5;
 		vec2 fine = vec2(textureLod(noise_tex, px / 110.0 - seed, 3.0).r, textureLod(noise_tex, px.yx / 101.0 + seed, 3.0).r) - 0.5;
-		vec2 plate = half_px * vec2(1.0, 0.7);
-		vec2 u = (q + rough * half_px * 0.6 + fine * half_px * 0.2) / plate;
+		float big = 51.0 * sqrt(half_px / 51.0);  // 조각은 폭보다 천천히 커진다: 넓어지면 조각이 늘어난다. 휘는 px는 그대로
+		vec2 plate = big * vec2(0.8, 0.56);          // 작고 촘촘하게: 크면 길 끝에 틈 몇 줄만 남아 잔가지로 보인다
+		vec2 u = (q + rough * 25.0 + fine * 10.0) / plate;
 		vec2 g = floor(u);
 		float f1 = 1e9;
 		float f2 = 1e9;
@@ -82,7 +83,7 @@ void fragment() {
 		for (int n = 0; n < 9; n++) {
 			vec2 c = g + vec2(float(n % 3) - 1.0, float(n / 3) - 1.0);
 			vec2 v = (c + spot(c) - u) * plate;
-			float d = length(v) - half_px * 0.6 * h1(c.x * 5.3 + c.y * 11.9 + seed * 7.0);
+			float d = length(v) - big * 0.3 * h1(c.x * 5.3 + c.y * 11.9 + seed * 7.0);
 			if (d < f1) {
 				f2 = f1;
 				b = a;
@@ -116,7 +117,7 @@ void fragment() {
 		// 어두운 몫은 틈이 아물기 시작하면 빛보다 먼저 사라진다 (open의 제곱)
 		float lean = ra * TAU;
 		float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / half_px;
-		float dark = clamp(0.34 + tilt * 0.9 + fine.x * 0.25, 0.0, 0.66) * open * open;
+		float dark = clamp(0.34 + tilt * 1.0 + fine.x * 0.25, 0.0, 0.66) * open * open;
 		o = vec4(vec3(0.3, 0.14, 0.04) * dark, dark);
 		// 틈: 가운데가 조금 넓고 끝은 실금. 안쪽 벽은 그늘지고, 위로 향한 턱은 새는 빛을 받는다
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
@@ -126,12 +127,12 @@ void fragment() {
 		float hair = texture(noise_tex, vec2(along / 260.0 + pair * 7.0, edge / 26.0 + pair)).r;  // 붓 결: 틈을 따라 길게
 		float w = half_px * (0.05 * (1.0 - smoothstep(0.05, 0.95, far)) + 0.045) * (0.7 + 0.5 * pair) * (0.75 + 0.5 * press) * (0.85 + 0.35 * lit) * open;
 		float gate = smoothstep(0.5, 2.0, w);
-		float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 10.0, edge)) * 0.9 * open * open * gate;
+		float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 8.0, edge)) * 0.9 * open * open * gate;
 		o = vec4(pit.rgb * wall, wall) + o * (1.0 - wall);
-		float lip = smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, edge) * (1.0 - smoothstep(w * 0.5 + 10.0, w * 0.5 + 16.0, edge)) * max(0.2 - dir.y * 0.8, 0.0) * open * gate;
+		float lip = smoothstep(w * 0.5 + 4.0, w * 0.5 + 8.0, edge) * (1.0 - smoothstep(w * 0.5 + 8.0, w * 0.5 + 13.0, edge)) * max(0.2 - dir.y * 0.8, 0.0) * 0.9 * open * gate;
 		o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 		// 별빛: 고동 사이에는 호박빛으로 가라앉고, 고동마다 밝아진다
-		float gap = (1.0 - smoothstep(w * 0.4, w * 0.6 + 1.2, edge)) * gate * mix(1.0, smoothstep(0.2, 0.55, hair + 0.25 * heat), 0.35);
+		float gap = (1.0 - smoothstep(w * 0.4, w * 0.6 + 1.2, edge)) * gate * (1.0 - 0.5 * smoothstep(0.45, 0.95, far)) * mix(1.0, smoothstep(0.2, 0.55, hair + 0.25 * heat), 0.35);
 		vec3 core = mix(deep.rgb, gold.rgb, smoothstep(0.4, 0.85, heat));
 		core = mix(core, hot.rgb, (1.0 - smoothstep(0.0, w * 0.4 + 0.5, edge)) * heat);
 		o = mix(o, vec4(core, 0.92), gap * (0.5 + 0.5 * heat));
