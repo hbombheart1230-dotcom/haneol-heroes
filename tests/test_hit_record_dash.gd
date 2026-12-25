@@ -49,6 +49,14 @@ func test_old_columns_keep_their_order() -> void:
 	assert_int(HitRecord.COLUMNS.find("row")).is_equal(old.size())
 
 
+func test_angle() -> void:
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(80, 0))).is_equal(0)
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(0, 80))).is_equal(90)
+	assert_int(HitRecordDash.angle(Vector2.RIGHT, Vector2(0, -80))).is_equal(90)
+	assert_int(HitRecordDash.angle(Vector2.LEFT, Vector2(80, 0))).is_equal(180)
+	assert_str(str(HitRecordDash.angle(Vector2.RIGHT, Vector2.ZERO))).is_equal("")  # 적이 없거나 겹침
+
+
 func test_real_run_logs_dash_rows() -> void:
 	HitRecordLog.force = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -85,14 +93,15 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "ch")).is_equal(str(p.dash.max_charges - 1))
 	assert_str(_col(l, "ch_max")).is_equal(str(p.dash.max_charges))
 	assert_str(_col(l, "dist")).is_equal("")
+	assert_str(_col(l, "ang")).is_equal("")
 	assert_str(_col(l, "tell_s")).is_equal("")
 	assert_str(_col(l, "tell_rank")).is_equal("-")
 	assert_str(_col(l, "dmg")).is_equal("")  # 맞음 칸은 빈칸
 	for i in 40:
 		await get_tree().physics_frame  # 내닫기 끝
 	# 가까운 졸병(예고 없음) + 먼 정예(예고 0.4초 남음): 거리는 졸병, 예고는 정예
-	var grunt: Enemy = sp.spawn_at(load("res://data/enemies/archer.tres"), p.global_position + Vector2(80, 0))
 	var elite: Enemy = sp.spawn_at(load("res://data/enemies/waegun_elite.tres"), p.global_position + Vector2(0, 300))
+	var grunt: Enemy = sp.spawn_at(load("res://data/enemies/archer.tres"), p.global_position + Vector2(80, 0))
 	for e: Enemy in [grunt, elite]:
 		e.process_mode = Node.PROCESS_MODE_DISABLED  # 예고 시계를 멈춰 둔다 (EnemyAttack은 적이 돌림)
 	elite.attack.data = elite.data.patterns[0]
@@ -111,6 +120,7 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "ch_before")).is_equal("1")
 	assert_str(_col(l, "ch")).is_equal("0")
 	assert_str(_col(l, "dist")).is_equal(str(g_d))
+	assert_float(float(_col(l, "ang"))).is_equal_approx(180.0, 2.0)  # 가까운 졸병은 오른쪽, 내닫기는 왼쪽 (먼 정예 쪽이 아님)
 	assert_str(_col(l, "tell_s")).is_equal("0.40")
 	assert_str(_col(l, "tell_rank")).is_equal("elite")
 	assert_str(_col(l, "tell_dist")).is_equal(str(e_d))

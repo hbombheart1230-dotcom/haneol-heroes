@@ -86,6 +86,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_offset
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
+	if SkillRows.packed(vfx_level):  # 넓게 한 장마다 테의 매화 가지가 는다 (31)
+		CanvasBranches.start(ctx, center, radius_for(c), delay, SkillRows.wide_of(vfx_level))
 	if twin > 0:
 		_twin_after(ctx, c, center)
 	return open(ctx, c, center)
