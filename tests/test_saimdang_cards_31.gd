@@ -163,8 +163,8 @@ func test_many_cards_bring_small_butterflies_that_bite_the_extra_bites() -> void
 			assert_int(sum).is_equal(worms * s.bites)
 
 
-## 모으기가 켜진 벌레는 대장이 떨쳐 내면 죽지 않고 한 번 졸병에게 흩어진다. 두 번째, 졸병이 없을 때, 패가 없을 때는 예전처럼 사라진다.
-func test_shaken_worm_spends_the_rest_on_the_crowd_once() -> void:
+## 모으기가 켜진 벌레는 대장이 떨쳐 내면 죽지 않고 졸병에게 흩어진다 (입이 남은 동안 또). 입을 다 썼을 때, 졸병이 없을 때, 패가 없을 때는 예전처럼 사라진다.
+func test_shaken_worm_spends_the_rest_on_the_crowd() -> void:
 	var c := _ctx()
 	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(100, 0))
 	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(320, 0))
@@ -187,6 +187,9 @@ func test_shaken_worm_spends_the_rest_on_the_crowd_once() -> void:
 		if row[2]:
 			assert_object(w.target).is_same(soldier)
 			assert_float(w.global_position.distance_to(boss.global_position)).is_greater(boss.body_radius * boss.size_mult + w.shake_margin)
+			w.shaken(boss)
+			assert_bool(w.is_queued_for_deletion()).is_false()
+			w.hits = w.bites
 			w.shaken(boss)
 			assert_bool(w.is_queued_for_deletion()).is_true()
 		w.free()

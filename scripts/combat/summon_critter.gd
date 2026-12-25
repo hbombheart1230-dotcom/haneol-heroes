@@ -26,7 +26,7 @@ var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이�
 var arc := 0.0
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
 var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고른다 (작은 나비, 털려 흩어진 벌레)
-var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (한 번만, shaken)
+var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (shaken)
 var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
 var _sit := Vector2.ZERO
 var _seat := Vector3.ZERO
@@ -228,10 +228,10 @@ func swatted() -> void:
 	queue_free()
 
 
-## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 한 번 흩어져 남은 입을 둘레 졸병에게 쓴다
-## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 옆에 졸병이 없거나 두 번째면 예전처럼 사라진다.
+## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 흩어져 남은 입을 둘레 졸병에게 쓴다
+## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 대장 곁 졸병을 물다 또 털려도 입이 남은 동안은 다시 흩어진다. 옆에 졸병이 없으면 예전처럼 사라진다.
 func shaken(from: Enemy) -> void:
-	if not scattered and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null and CritterSwat.is_boss_tier(target):
+	if (scattered or CritterSwat.is_boss_tier(target)) and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null:
 		scattered = true
 		shy = true
 		roam = true
