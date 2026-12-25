@@ -19,7 +19,9 @@ func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: V
 	quake = p_quake
 	_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.heave_time * PACE * _reach() / maxf(p_skill.reach(), 1.0), roundi(p_skill.damage * p_skill.aftershock_ratio),
 		p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
+	_aim()  # 내리치는 순간에 정한다: 처음 그어지는 금이 벌써 그쪽을 본다
 	if quake:
+		quake.face(ways)
 		quake.heave(left, p_skill.heave_time * PACE)
 		quake.stay(left + time + LINGER)
 
@@ -63,7 +65,6 @@ func _targets() -> Array[Enemy]:
 
 
 func _begin() -> void:
-	_aim()
 	if is_instance_valid(quake):
 		quake.rift(ways, _reach())
 
