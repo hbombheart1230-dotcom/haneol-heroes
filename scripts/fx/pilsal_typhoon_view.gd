@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 	_a = move_toward(_a, want, delta / ((GATHER_IN if gather else FADE) if want > _a else DROP))
 	var gw := 1.0 if not off and (_phase == PilsalHindrance.Phase.GUST or _phase == PilsalHindrance.Phase.BLAST) else 0.0
 	_g = move_toward(_g, gw, delta / (0.05 if _phase == PilsalHindrance.Phase.BLAST else 0.1 if gw > _g else DROP))
-	if want <= 0.0 and _a <= 0.0 and _g <= 0.0:
+	if off and _a <= 0.0 and _g <= 0.0:  # 만든 틀에 첫 feed가 아직 없다고 지우지 않는다 (60fps에서 바람이 통째로 안 보이던 것, 12-25)
 		queue_free()
 		return
 	queue_redraw()

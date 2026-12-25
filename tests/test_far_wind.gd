@@ -155,3 +155,18 @@ func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
 		now += DT
 	assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
 	_drop()
+
+
+## 만든 틀에 그리기가 먼저 돌아도 바람 그림이 지워지지 않는다 (60fps 폰에서 안 보이던 것). 갱신이 끊기면 저절로 걷힌다.
+func test_the_wind_picture_survives_its_first_frame() -> void:
+	var b := _far()
+	var v := PilsalTyphoonView.make(b, b.data.boss_feel.far_wind.look)
+	v._process(DT)
+	assert_bool(v.is_queued_for_deletion()).is_false()
+	v.feed(PilsalHindrance.Phase.GUST, Vector2.UP, Vector2.ZERO, Vector2(0, -300))
+	v._process(0.1)
+	assert_float(v._a).is_greater(0.2)
+	for i in 60:
+		v._process(DT)
+	assert_bool(v.is_queued_for_deletion()).is_true()
+	_drop()
