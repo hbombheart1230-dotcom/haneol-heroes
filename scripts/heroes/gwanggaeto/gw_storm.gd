@@ -103,11 +103,11 @@ func _process(delta: float) -> void:
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
 ## strands = 큰 기둥으로 끌려드는 곁줄기 수 (0~8), thick = 기둥 굵기 배율 — 자료(LightningSkill.big_strands·big_thick)에서 와서 패가 키울 수 있다.
-func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0) -> void:
+func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
 		_big.put(_at(at), _now, early, _pick(&"big"), 1.0,
-			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, 0.55)
+			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
 	var main := not faint and _count % MAIN_EVERY == 0
 	_count += 1
@@ -135,6 +135,13 @@ func land_big(at: Vector2, reach: float) -> void:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
 	for i in int(GwStormMesh.SETS[&"crawl"]):
 		_crawl.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * VfxRng.range_f(1.0, 1.3), 0.0, at), _now, 0.0, i, 2.0, VfxRng.f(), 0.8)
+
+
+## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (여덟 번이 쌓여 화면이 하얘지지 않게).
+func land_again(at: Vector2, reach: float) -> void:
+	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
+	_light(at, reach * 1.1, 0.08)
+	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
 ## 벼락이 땅을 비추는 빛.
