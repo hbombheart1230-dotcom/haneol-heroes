@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 봇 22 후보 (12-26): 날아오는 화살을 보고 옆으로 걷기 (BotArrow).
+## 봇 22 후보 (12-26): 날아오는 화살을 보고 비키기 (BotArrow).
 
 const DT := 1.0 / 60.0
 
@@ -32,7 +32,7 @@ func test_path_and_need() -> void:
 	assert_bool(BotArrow.path(Vector2.ZERO, Vector2.RIGHT, 800.0, Vector2(400, 40), 36.0)[0]).is_false()
 	assert_bool(BotArrow.path(Vector2.ZERO, Vector2.RIGHT, 800.0, Vector2(-400, 0), 36.0)[0]).is_false()  # 지나간 화살
 	assert_float(BotArrow.path(Vector2.ZERO, Vector2.RIGHT, 800.0, Vector2(436, 0), 36.0)[1]).is_equal_approx(0.5, 0.001)
-	assert_float(BotArrow.need(0.0, 36.0, 360.0, 0.0)).is_greater(BotArrow.need(30.0, 36.0, 360.0, 0.0))
+	assert_float(BotArrow.need(36.0, 360.0, 0.0)).is_equal_approx(0.1, 0.001)
 
 
 ## 멀리서 온 화살은 비키고, 코앞이거나 못 봤거나 반응이 늦으면 맞는다.
@@ -43,12 +43,44 @@ func test_steps_off_only_when_seen_in_time() -> void:
 	assert_bool(_hit(120.0, 0.2, 0.0)).is_true()
 
 
-## 비켜 설 자리가 알아챈 예고 안이면 다른 쪽으로 가고, 모으기 잠금이면 안 비킨다.
-func test_respects_other_dangers_and_walk_lock() -> void:
-	var w := _world(500.0, 0.1, 0.0)
+## 걸어서는 늦었고 내닫을 칸도 없으면 헛걸음하지 않는다. 칸이 있으면 튕긴다.
+func test_too_late_to_walk_flicks_or_stays() -> void:
+	var w := _world(170.0, 0.0, 0.0)
 	var p: Player = w["p"]
-	BotArrow.tick(w["bot"], [], [], 0.0)
-	var free := BotArrow.tick(w["bot"], [], [], 0.2)
+	p.move_speed = 100.0
+	p.dash.charges = 0
+	assert_str(_tick(w, [], 0.0)).is_equal("")
+	p.dash.charges = p.dash.max_charges
+	assert_str(_tick(w, [], 0.0)).is_equal("dash")
+
+
+## 안 걷는 손은 걷지 않고 끝 무렵에 튕긴다.
+func test_non_walker_waits_then_flicks() -> void:
+	var w := _world(700.0, 0.0, 0.0)
+	BotHands.P["walk"] = false
+	BotHands.P.erase("walk_p")
+	assert_str(_tick(w, [], 0.0)).is_equal("")
+	(w["a"] as EnemyArrow).global_position.x = -150.0
+	assert_str(_tick(w, [], 0.0)).is_equal("dash")
+
+
+## 화살은 적이 하나도 안 남아도 보인다. 보는 것은 움직일 수 없을 때도 한다 (반응 시계가 그때 시작).
+func test_looks_while_busy() -> void:
+	var w := _world(500.0, 0.3, 0.0)
+	var p: Player = w["p"]
+	p.walk_locked = true
+	assert_str(_tick(w, [], 0.0)).is_equal("")
+	p.walk_locked = false
+	assert_str(_tick(w, [], 0.2)).is_equal("")  # 아직 반응 전
+	assert_str(_tick(w, [], 0.31)).is_equal("walk")
+
+
+## 비켜 설 자리가 알아챈 예고 안이거나 다른 화살 길이면 다른 쪽으로 간다.
+func test_respects_other_dangers() -> void:
+	var w := _world(500.0, 0.0, 0.0)
+	var p: Player = w["p"]
+	assert_str(_tick(w, [], 0.0)).is_equal("walk")
+	var free := p.move_input
 	assert_float(free.length()).is_equal_approx(1.0, 0.001)
 	var danger := EnemyAttack.new()
 	danger.data = EnemyAttackData.new()
@@ -56,9 +88,24 @@ func test_respects_other_dangers_and_walk_lock() -> void:
 	danger.data.radius = 40.0
 	danger.target_point = p.global_position + free * 60.0
 	assert_bool(danger.contains(p.global_position + free * 46.0)).is_true()
-	assert_vector(BotArrow.tick(w["bot"], [], [{"a": danger}], 0.2)).is_equal_approx(-free, Vector2.ONE * 0.001)
-	p.walk_locked = true
-	assert_vector(BotArrow.tick(w["bot"], [], [], 0.2)).is_equal(Vector2.ZERO)
+	assert_str(_tick(w, [{"a": danger}], 0.0)).is_equal("walk")
+	assert_vector(p.move_input).is_equal_approx(-free, Vector2.ONE * 0.001)
+	_arrow(p.get_parent(), Vector2(-600.0, 0.0) + free * 50.0)
+	assert_str(_tick(w, [], 0.0)).is_equal("walk")
+	assert_vector(p.move_input).is_equal_approx(-free, Vector2.ONE * 0.001)
+
+
+func _tick(w: Dictionary, seen: Array, now: float) -> String:
+	return BotArrow.tick(w["bot"], BotArrow.look(w["bot"], [], 0, now), seen, now)
+
+
+func _arrow(host: Node, at: Vector2) -> EnemyArrow:
+	var a := EnemyArrow.new()
+	a.speed = 800.0
+	host.add_child(a)
+	a.global_position = at
+	a.set_physics_process(false)
+	return a
 
 
 func _world(dist: float, react: float, miss: float) -> Dictionary:
@@ -68,6 +115,7 @@ func _world(dist: float, react: float, miss: float) -> Dictionary:
 	BotHands.P["crowd"] = 0.0
 	BotHands.P.erase("react_tail")
 	BotHands.P["walk_err"] = 0.0
+	BotHands.P["walk_p"] = 1.0
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	var p := Player.new()
@@ -77,11 +125,7 @@ func _world(dist: float, react: float, miss: float) -> Dictionary:
 	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
 	host.add_child(p)
 	p.set_physics_process(false)
-	var a := EnemyArrow.new()
-	a.speed = 800.0
-	a.global_position = Vector2(-dist, 0.0)
-	host.add_child(a)
-	a.set_physics_process(false)
+	var a := _arrow(host, Vector2(-dist, 0.0))
 	var bot := StageSim.new(self)
 	bot.player = p
 	return {"p": p, "a": a, "bot": bot}
@@ -92,9 +136,10 @@ func _hit(dist: float, react: float, miss: float) -> bool:
 	var w := _world(dist, react, miss)
 	var p: Player = w["p"]
 	var a: EnemyArrow = w["a"]
+	p.dash.charges = 0
 	var now := 0.0
 	for i in 90:
-		p.global_position += BotArrow.tick(w["bot"], [], [], now) * p.move_speed * DT
+		p.global_position += (p.move_input if _tick(w, [], now) == "walk" else Vector2.ZERO) * p.move_speed * DT
 		a.global_position += a.direction * a.speed * DT
 		now += DT
 		if a.global_position.distance_to(p.global_position) <= a.radius + a.player_radius:

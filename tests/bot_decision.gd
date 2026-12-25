@@ -31,6 +31,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotHitWhy.watch(p, list, DT)
 	BotShadow.watch(p, list, now)
 	var seen := BotEyes.update(bot, list, now)
+	var arrows := BotArrow.look(bot, list, seen.size(), now) if BotArrow.ON and BotHands.b("dodge") else []  # 봇 22: 다른 일을 하는 동안에도 화살은 본다
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
 	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)
 		p.set_move_input(Vector2.ZERO)
@@ -59,11 +60,8 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			BotFloorSee.moving = true
 	if act == "" and not hz and not p.is_dashing():
 		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
-	if act == "" and not hz and BotArrow.ON and BotHands.b("dodge") and not p.is_dashing():  # 봇 22: 날아오는 화살을 보고 옆으로 걷는다
-		var aside := BotArrow.tick(bot, list, seen, now)
-		if aside != Vector2.ZERO:
-			p.set_move_input(aside)
-			act = "walk"
+	if act == "" and not hz and BotArrow.ON and BotHands.b("dodge") and not p.is_dashing():  # 봇 22: 날아오는 화살을 보고 비킨다
+		act = BotArrow.tick(bot, arrows, seen, now)
 	if act == "" and not hz and BotHints.on() and BotFloorOut.tick(boss, p, now):  # 봇 14: 밟고 선 대장 바닥 디버프에서 나온다 (알게 된 뒤)
 		hz = true
 		BotFloorSee.moving = true
