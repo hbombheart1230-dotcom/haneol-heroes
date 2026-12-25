@@ -29,6 +29,30 @@ func test_fire_reaches_the_hero_when_it_strikes_and_never_the_back() -> void:
 		assert_bool(PilsalShape.inside(PilsalRange.Kind.FAN, c, dir, f.pilsal_range_exit, tip + out * (s.pop_at + s.pop_px), f.pilsal_range_size)).is_true()
 
 
+## 12-25 사용자 "저 큰 폭풍 뭐야? 계속 나오잖아": 친 뒤 띠가 마르면 쓸기도 걷힌다 (다시 긋지 않는다).
+func test_fire_sweep_is_drawn_once_and_goes_away() -> void:
+	var v := PilsalFireSweep.new()
+	v.d = (load(SODA) as BossFrameData).pilsal_sweep
+	v._e = weakref(self)
+	add_child(v)
+	v.strike()
+	var first := v._ribbon
+	assert_object(first).is_not_null()
+	for i in 6000:
+		await get_tree().process_frame
+		if not is_instance_valid(v):
+			break
+		for c in v.get_children():
+			if c is FlowRibbonFx:
+				assert_bool(c == first).override_failure_message("띠를 다시 그었다").is_true()
+		if v._t > 6.0:
+			break
+	var gone := not is_instance_valid(v)
+	if not gone:
+		v.free()
+	assert_bool(gone).override_failure_message("친 뒤에도 쓸기가 남아 있다").is_true()
+
+
 func test_flame_stands_up_from_its_line() -> void:
 	for ends: Array in [[Vector2(-40, 0), Vector2(40, 0)], [Vector2(40, 0), Vector2(-40, 0)], [Vector2(0, 0), Vector2(5, -90)], [Vector2(0, -90), Vector2(3, 0)]]:
 		var x := FlowTongue.frame_of(ends[0], ends[1], 50.0)

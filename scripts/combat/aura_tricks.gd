@@ -9,6 +9,8 @@ const TONGUE := &"aura_tongue"
 const EAT_NEXT := &"aura_eat_next"
 const SPREAD_BASE := &"spread_base"
 const DODGE_NEXT := &"aura_dodge_next"
+## 모래바람 고리의 진하기 (veil_color 알파의 배).
+const VEIL_RING := 2.4
 
 
 static func tick(e: Enemy, a: EnemyAuraData) -> void:
@@ -101,12 +103,11 @@ static func _eat(e: Enemy, a: EnemyAuraData, now: float) -> void:
 	e.set_meta(EAT_NEXT, now + a.eat_gap)
 
 
-## 그림: 모래바람 둘레 (번짐 + 붓 고리 두 겹), 혀 (먹 줄). 빨강 아님.
+## 그림: 모래바람 둘레 (번짐 + 바깥 붓 고리 한 겹, 옅게 — 대장전 내내 떠 있어 큰 폭풍으로 보이던 것, 사용자 12-25), 혀 (먹 줄). 빨강 아님.
 static func draw(e: Enemy, a: EnemyAuraData) -> void:
 	if a.veil_beyond > 0.0 and not (e.is_stunned() or e.is_frozen()):
 		InkPaint.wash(e, Vector2.ZERO, a.radius, a.veil_color)
-		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.veil_color, minf(a.veil_color.a * 3.5, 0.75)))
-		InkPaint.ring(e, Vector2.ZERO, a.radius * 0.92, Color(a.veil_color, a.veil_color.a * 2.0))
+		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.veil_color, a.veil_color.a * VEIL_RING))
 	var t: Array = e.get_meta(TONGUE, [])
 	if not t.is_empty() and is_instance_valid(t[0]):
 		var k := clampf((EnemyAttack.now_sec() - float(t[1])) / maxf(a.eat_windup, 0.01), 0.0, 1.0)

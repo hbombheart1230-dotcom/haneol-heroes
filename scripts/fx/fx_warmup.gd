@@ -125,6 +125,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SkillVfxData:
 		found["vfx"].append(r)
+	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
+		found["flow"].append_array([SnowBalls.SHADER, SnowBalls.MASS])
 	if r is BossMarkData and (r as BossMarkData).fold_paper and not found["flow"].has(PaperBurst.SHADER):  # 접히는 그림 폭 (30)
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):

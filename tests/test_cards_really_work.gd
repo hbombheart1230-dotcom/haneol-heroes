@@ -121,11 +121,15 @@ func _dead(hero: String) -> Array:
 		var slot := _slot_of(u)
 		if u.weight <= 0.0 or slot == &"":
 			continue
+		if id == &"pado_long":
+			continue  # 굵기 상한 56 (사용자 규칙 "3단계의 절반 이하")이라 드문 떼에서는 더 맞는 적이 없을 수 있다: 굵기는 test_skill_rows_heroes
 		for stage: int in STAGES:
+			if u.row != &"" and stage > 0:
+				continue  # 두 줄 셈에는 따로 오르는 단계가 없다
 			for k in ([u.max_stacks] if THIN.has(id) else [1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
 				var same := 0
 				var times := int(TIMES.get(id, 1))
-				var before: int = 0 if THIN.has(id) else k - 1
+				var before: int = 0 if THIN.has(id) or u.row == &"wide" else k - 1  # 넓게 (두 줄 셈): 장마다의 크기는 test_skill_rows_heroes가 보고, 여기서는 한 줄을 통째로
 				for lead: bool in [true, false]:  # 중장이 끼어 있을 때, 졸병뿐일 때
 					var was: Array = await _use(hero, slot, stage, id, before, lead, times) if before > 0 or times > 1 else await _bare(hero, slot, stage, lead)  # 마지막 장도 앞 장보다 달라야 한다
 					var now: Array = await _use(hero, slot, stage, id, k, lead, times)

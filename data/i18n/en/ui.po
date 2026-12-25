@@ -1504,8 +1504,11 @@ msgstr "Send it back %d/%d"
 msgid "서둘렀다 — 내달려라"
 msgstr "Too soon. Dash out!"
 
-msgid "길이 다 차오르면 쳐라"
-msgstr "Strike when the path fills"
+msgid "길이 다 차면 반격"
+msgstr "Path full: counter!"
+
+msgid "반격이면 기꺾"
+msgstr "Counter to break him"
 
 msgid "지금 베어라!"
 msgstr "Cut it now!"
@@ -1513,8 +1516,8 @@ msgstr "Cut it now!"
 msgid "못 숨었다!"
 msgstr "No cover!"
 
-msgid "참거나 내달려라"
-msgstr "Hold on, or dash"
+msgid "지금 반격하거나 내달려라"
+msgstr "Now! Counter, or dash out"
 
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate stopped"
@@ -1628,11 +1631,17 @@ msgstr "No healing. Fight till you fall"
 
 msgid "정예·중장·대장만"
 msgstr "Elites, Captains, Warlords"
-msgid "온 전장의 적이 뒤섞여 몰려온다"
-msgstr "Foes from every field, all at once"
+msgid "무한"
+msgstr "Endless"
 
-msgid "중장과 대장만, 갈수록 여럿이"
-msgstr "Captains and commanders only, more each round"
+msgid "쓰러질 때까지 몰려온다"
+msgstr "They come until you fall"
+
+msgid "중장과 대장만 끝없이 온다"
+msgstr "Captains and commanders, no end"
+
+msgid "아직 기록 없음"
+msgstr "No record yet"
 
 msgid "최고 {t} · 처치 {k}"
 msgstr "Best {t} · Kills {k}"
@@ -1772,3 +1781,6 @@ msgstr "%s and %d more"
 
 msgid "나비 %s마리로 번짐"
 msgstr "Splits into %s butterflies"
+
+msgid "번짐 범위 +%s"
+msgstr "Blast reach +%s"

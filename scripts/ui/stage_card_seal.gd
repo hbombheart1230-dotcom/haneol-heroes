@@ -76,6 +76,7 @@ static func column_x(r: Rect2) -> float:
 
 ## 누를 자리 (손가락 크기: 120 x 104, 패 오른쪽 아래).
 static func rect(r: Rect2) -> Rect2:
+	r = StageCardDrawer.core(r)
 	return Rect2(column_x(r) - 60.0, r.position.y + 96.0, 120.0, 104.0)
 
 

@@ -152,7 +152,7 @@ static func tick(e: Enemy) -> void:
 		if Feedback.instance:
 			Feedback.instance.play_db(&"gugak_buk", 9.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
 		var word := PilsalCounterAnswer.lock_text(e)
-		if int(e.get_meta(COUNTED, 0)) >= 3:  # 굳는 때가 '일'과 겹친다: 셈을 지우지 않고 같이
+		if word != "" and int(e.get_meta(COUNTED, 0)) >= 3:  # 굳는 때가 '일'과 겹친다: 셈을 지우지 않고 같이
 			word = "%s · %s" % [Loc.t("일"), Loc.t(word)]
 		BigBeatCueView.stagger(e, word, 0.8, 84 if word.length() < 6 else PilsalCounterAnswer.LONG_PX, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
 

@@ -26,11 +26,13 @@ const OKS := &"pilsal_counter_ok"
 const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
 const RUSHES := &"pilsal_counter_rushes"  # 서두른 수
+const TOLD := &"pilsal_counter_told"  # 피한 뒤 한마디를 띄운 수
 const REACT := 0.12  # 진짜 다리가 보인 뒤 이만큼은 봐준다 (페인트 뒤 짧은 띠)
 const OPEN_PX := 100
 const LONG_PX := 68  # 두 마디 글 크기 (화면 너비 안)
 const HAND_FRESH := 0.1  # 이 안에 나간 손놀림이 '막 나간 것'
 const PAD := 0.5
+const SHUT_KEEP := 0.25  # 반격 잠금이 남는 초: 매 틱 다시 건다 (멈칫보다 길게). 부르기가 멎으면 저절로 풀린다
 ## 박자 띠 (12-20 메인 ①): 다리마다 시마즈→영웅 띠에 먹이 차오른다 (PilsalCounterFill). 다 찬 때 = 창이 열리는 때.
 ## FILL_FROM 시작 · FILL_TO 다 차는 때 (= 창 열림) · FILL_STOP 멈추는 몫 (진짜 1, 페인트·꺾임은 중간에 끊김, 창 없는 다리 0).
 const FILL_FROM := &"pilsal_counter_fill_from"
@@ -91,7 +93,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> float:
 	return d.time
 
 
-## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 길이 굳으면 '참거나 내달려라'가 잇는다.
+## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 창이 열리면 open_text가 잇는다.
 static func _hint(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
 	if d.hint != "":
@@ -112,7 +114,10 @@ static func _final(e: Enemy) -> bool:
 
 ## 매 틱 (BossPilsalAnswer.tick).
 static func tick(e: Enemy) -> void:
-	if not on(e) or not _final(e):
+	if not on(e):
+		return
+	_shut(e)
+	if not _final(e):
 		return
 	var d := BossPilsalAnswer.data_of(e)
 	var a := e.attack
@@ -144,8 +149,19 @@ static func tick(e: Enemy) -> void:
 		_open(e, strike_in)
 
 
-## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참거나 내달려라', 서둘러 창을 잃었으면
-## 그 까닭까지 (굳는 틀과 서두른 틀이 같아 '내달려라'가 덮던 것), 아니면 '내달려라'.
+## 돌진 예고 동안 창이 열릴 때까지 반격을 잠근다 (12-25: 앞서 피해서 열린 반격을 예고 중에 써 버려 창을 잃던 것이 연타 손의 65%).
+## 잠긴 동안의 탭은 평타다 — 반격이 나가지 않으니 창도 안 잃는다 (서두름 구간만 그대로). 창이 열리면 _open이 푼다.
+static func _shut(e: Enemy, off := false) -> void:
+	var p := MetaRef.valid(e.target) as Node
+	var c := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
+	if c == null:
+		return
+	var open := int(e.get_meta(WIN_LEG, -1)) == int(e.get_meta(LEG, 0)) and not e.has_meta(MOVE_UNTIL)
+	c.counter_shut_until = EnemyAttack.now_sec() + SHUT_KEEP if not off and _final(e) and not open else -INF
+
+
+## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 새 글 없음 (창보다 0.2~0.3초 앞이라 치라고 하면 이르다 — '길이 다 차면 반격'이 남아 있고,
+## 가짜 다리 뒤면 그 글을 다시), 서둘러 창을 잃었으면 그 까닭까지 (굳는 틀과 서두른 틀이 같아 '내달려라'가 덮던 것), 아니면 '내달려라'.
 static func lock_text(e: Enemy) -> String:
 	var d := BossPilsalAnswer.data_of(e)
 	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
@@ -154,7 +170,19 @@ static func lock_text(e: Enemy) -> String:
 	var f := BossFrame.of(e)
 	if not can and f and f.pilsal_lock_text != "":
 		return f.pilsal_lock_text
-	return "참거나 내달려라" if can else "내달려라"  # 내닫기도 살 길인데 '참아라'만 떠서 몰랐다 (사용자 23)
+	if can:
+		return d.hint if int(e.get_meta(LEG, 0)) > 0 and HintRule.tells(e) else ""
+	return "내달려라"
+
+
+## 돌진을 내닫기로 피했을 때 "피했다" 아래 뒤따를 한마디 (PilsalResult.dodged). 한 판에 dodged_times번, 지옥(답 글이 처음뿐인 난이도)은 없음.
+static func dodged_word(e: Enemy) -> String:
+	var d := BossPilsalAnswer.data_of(e) if on(e) else null
+	var n := int(e.get_meta(TOLD, 0)) if d else 0
+	if d == null or d.dodged_text == "" or n >= d.dodged_times or e.difficulty_mode >= HintRule.DATA.answer_first_from:
+		return ""
+	e.set_meta(TOLD, n + 1)
+	return d.dodged_text
 
 
 ## 순수: 창까지 left초 남았는데 손이 나갔나 (since = 마지막 손놀림 뒤 초). 구간 안에서 막 나간 것만 — 구간 앞에 치던 손은 봐준다.
@@ -219,6 +247,7 @@ static func _open(e: Enemy, secs: float) -> void:
 	var p := MetaRef.valid(e.target) as Node
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
 	if caster:
+		caster.counter_shut_until = -INF
 		caster.open_counter(secs)
 		caster.combo.buffer(0.0)  # 기억해 둔 앞 탭이 창이 열리자마자 저절로 받아치지 않게 (12-23 검토)
 		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
@@ -228,11 +257,16 @@ static func _open(e: Enemy, secs: float) -> void:
 	BossCounter.flash(e, secs)
 
 
-## 창이 열린 순간의 글 (12-24: 그때 '참거나 내달려라'가 떠 있어 치라는 뜻과 어긋났다).
+## 순수: 창 글의 크기 — 두 마디 글은 화면 너비 안에 (12-25: 크게 쓰니 '내달려라'가 잘렸다).
+static func open_px(text: String) -> int:
+	return OPEN_PX if text.length() < 7 else LONG_PX
+
+
+## 창이 열린 순간의 글: 반격과 내닫기 둘 다 (내닫기도 살 길인데 몰랐다, 사용자 23).
 static func _say_now(e: Enemy, secs: float) -> void:
 	var d := BossPilsalAnswer.data_of(e)
 	if d and d.open_text != "":
-		BigBeatCueView.stagger(e, d.open_text, secs, OPEN_PX, 0.2)
+		BigBeatCueView.stagger(e, d.open_text, secs, open_px(d.open_text), 0.2)
 
 
 ## 가짜 다리: 페인트는 조금 내딛다 멈춤, 꺾임은 영웅까지 bend_frac 달림. 움직임이 끝나면 다시 겨눔 (_next_leg).
@@ -331,5 +365,7 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 static func clear(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e):
 		return
+	if on(e):
+		_shut(e, true)
 	for k in [ON, LEGS, LEG, SERIAL, MOVE_UNTIL, WIN_LEG, WIN_TO, WIN_FROM, FOOLED, SPENT, FILL_FROM, FILL_TO, FILL_STOP, OPEN_AT]:
 		e.remove_meta(k)

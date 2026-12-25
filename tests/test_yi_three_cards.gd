@@ -85,7 +85,7 @@ func test_follow_moved_to_counter_card() -> void:
 
 
 ## 반격 한 번의 총 피해 (벰 예약까지 다 굴린 뒤). 이어 베기가 실제로 더 벴는지 비교한다.
-func _counter_damage(ratio: float) -> int:
+func _counter_damage(ratio: float, dist: float = 60.0) -> int:
 	var c: CounterSlashSkill = HERO.kit.counter.duplicate()
 	c.follow_after_ratio = ratio
 	var e: Enemy = ENEMY_SCENE.instantiate()
@@ -93,7 +93,7 @@ func _counter_damage(ratio: float) -> int:
 	e.set_physics_process(false)
 	e.health.max = 100000
 	e.health.current = 100000
-	e.global_position = Vector2(60, 0)
+	e.global_position = Vector2(dist, 0)
 	enemies = [e]
 	var run := c.cast(ctx, 0.0)
 	assert_int(run.hits).is_greater(0)
@@ -108,6 +108,14 @@ func test_counter_success_cuts_more_with_follow_card() -> void:
 	var with_follow := _counter_damage(0.6)
 	assert_int(with_follow).is_greater(plain)  # 이어 베기가 실제로 더 벰
 	assert_int(with_follow).is_less_equal(plain + roundi(plain * 0.6) + 3)  # 반격 피해 × 0.6 안쪽 (벰 나눔 올림 몇)
+
+
+## 완성의 긴 줄 셋은 겨눈 적 위에서 엇갈려, 떨어져 서 있어도 셋이 다 맞는다 (독립 검토 12-25: 영웅에서 엇갈리면 절반만 들어갔다).
+func test_finish_lines_all_hit_the_aimed_foe_at_range() -> void:
+	for dist: float in [60.0, 130.0, 185.0]:
+		var plain := _counter_damage(0.0, dist)
+		var full := _counter_damage(0.6, dist)
+		assert_int(full - plain).override_failure_message("%.0fpx: %d → %d" % [dist, plain, full]).is_greater_equal(roundi(HERO.kit.counter.damage * 0.6 * 0.9))
 
 
 func test_follow_not_chained_on_follow() -> void:

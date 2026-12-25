@@ -17,7 +17,8 @@ func begin() -> void:
 	for k: String in KEYS:
 		var v: Variant = (GameSettings as GDScript).get(k)
 		_old[k] = v.duplicate() if v is Dictionary or v is PackedStringArray else v
-	_store = [PurchaseStore.source, PurchaseStore.unacked, PurchaseStore.needs_recheck, PurchaseStore.unknown, PurchaseService._shared, Loc.english]
+	_store = [PurchaseStore.source, PurchaseStore.unacked, PurchaseStore.needs_recheck, PurchaseStore.unknown, PurchaseService._shared, Loc.english, RunRecords.recording]
+	RunRecords.recording = true  # 앞의 시뮬 시험이 꺼 두었을 수 있다 (순서 의존)
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.remove_save_files()
 	PurchaseService._shared = null
@@ -42,9 +43,11 @@ func end() -> void:
 	PurchaseStore.unknown = _store[3]
 	PurchaseService._shared = _store[4]
 	Loc.apply(Loc.EN if _store[5] else Loc.KO)
+	RunRecords.recording = _store[6]
 	FullUnlock.rules_override = null
 	SideMode.stop()
 	SideMode.ask_buy = &""
+	StageSelectTabs.choose(false)
 	FoeHunt.stop()
 	GameTime.reset()
 
@@ -66,6 +69,7 @@ static func fresh_memory() -> void:
 	GameSettings.language = "ko"
 	GameSettings.tutorial_enabled = true
 	GameSettings.story_enabled = true
+	StageSelectTabs.choose(false)  # 껐다 켜면 전장 갈래
 	SideMode.stop()
 	SideMode.ask_buy = &""
 

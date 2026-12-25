@@ -33,5 +33,5 @@ static func close_top(main: Node) -> bool:
 	elif sel.expedition:
 		sel.set_expedition(false)
 	else:
-		return false
+		return StageSelectTabs.back(sel)  # 무한 갈래면 전장 갈래로, 전장 갈래면 닫을 것이 없다
 	return true

@@ -24,8 +24,8 @@ const GROUP := &"hero_critters"
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
 @export var extra_butterflies: int = 0
-## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입을 무는 순간 그 적에게서 나비 이만큼이 갈라져
-## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다. 둘째 입인 까닭: 대장은 1.5초마다 털어 낸다.
+## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입 (대장급은 첫 입)을 무는 순간 그 적에게서 나비 이만큼이 갈라져
+## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
 @export var spill_bites: int = 3
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
@@ -167,10 +167,14 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		c.spilled = true
+		c.roam = i > 0 or not CritterSwat.is_boss_tier(from)  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
 		var to := c.pick_target()
 		if to:
+			if to != from and CritterSwat.is_boss_tier(from):  # 대장 몸의 털기 범위 밖에서 날아오른다 (안에서 태어나면 가다가 털린다)
+				c.global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + boss_shake_margin + 10.0)
 			hops.append([from.global_position, to])
 	PetalHop.show_hops(ctx, hops)  # 물린 적에게서 옆 적으로 꽃잎 줄기: 번지는 것이 보이게
 	if room > 0 and swarm_petal_vfx:

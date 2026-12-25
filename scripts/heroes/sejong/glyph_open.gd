@@ -1,0 +1,53 @@
+class_name GlyphOpen
+extends RefCounted
+## 정음진 넓게 (메인 12-25, 30): 고리가 넓어지면 가운데 빈자리에 든 적 (대장 포함)이 글자에 한 번도 안 닿아, 넓게를 고를수록 대장 피해가 0이 됐다.
+## 펼치는 때 글자가 안쪽에서 바깥으로 지나가며 안의 적을 한 번 친다 (첫 타와 같은 세기, 쓸 때마다 한 번).
+## 떼 피해가 튀지 않게 (메인 "+10%까지"): 안쪽에서 치는 졸병 수만큼, 글자 줄에 선 졸병은 첫 타를 쉰다 (대장급은 안 쉰다).
+## 고리가 방금 친 적은 넘어간다 (간격은 고리와 같이 센다). 대장이 고리를 떨쳐 깨는 0.25초보다 빨리 끝난다. 그림은 그대로.
+
+
+## 고리 o의 한 틱. 반환: 친 수 (시험).
+static func tick(o: OrbitGlyphs) -> int:
+	if o.open_time <= 0.0 or o.open_at < 0.0:
+		return 0
+	var k := clampf((o._age - o.open_at) / o.open_time, 0.0, 1.0)
+	if o.opened.is_empty() and not o.open_paid:
+		_pay(o)
+	var n := 0
+	for en in o.ctx.enemies_in_radius(o.global_position, o.radius * k):
+		var id := en.get_instance_id()
+		if o.opened.has(id) or not en.health.is_alive():
+			continue
+		o.opened[id] = true
+		if o._age - float(o._last_hit.get(id, -INF)) < o.hit_interval or (o.single and GlyphSingle.busy(o, id)):
+			continue
+		o._last_hit[id] = o._age
+		if o._hit(en, o._age):
+			o.hits += 1
+			n += 1
+			o._note_echo(en, id)
+	if k >= 1.0:
+		o.open_at = -1.0
+		o.opened.clear()
+		o.open_paid = false
+	return n
+
+
+## 글자 줄에 선 졸병이 첫 타를 쉰다: 안쪽 졸병 수만큼. 반환: 쉬게 한 수 (시험).
+static func _pay(o: OrbitGlyphs) -> int:
+	o.open_paid = true
+	var inside := 0
+	var on_row: Array[Enemy] = []
+	for en in o.ctx.enemies_in_radius(o.global_position, o.radius + o.glyph_radius):
+		if not en.health.is_alive() or en == o.follow or CritterSwat.is_boss_tier(en):
+			continue
+		if en.global_position.distance_to(o.global_position) + SkillContext.edge_of(en) < o.radius - o.glyph_radius:
+			inside += 1
+		else:
+			on_row.append(en)
+	var n := mini(inside, on_row.size())
+	for i in n:
+		var id := on_row[i].get_instance_id()
+		o.opened[id] = true
+		o._last_hit[id] = o._age
+	return n

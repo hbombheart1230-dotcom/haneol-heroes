@@ -103,7 +103,7 @@ func test_only_harmless_calls_become_signals() -> void:
 	var calls: Array[String] = []
 	for id: String in ["four_garrisons_chief", "boss_general", "silla_relief_chief", "jurchen_chieftain", "yodong_murongxi", "tsushima_pirate_chief"]:
 		for a: EnemyAttackData in _attacks(_e(id)):
-			if BossCallFx.is_call(a):
+			if BossCallFx.is_call(a) and not a.strike_vfx.resource_path.ends_with("/no_picture.tres"):  # 그림 없음(30, 오시와케 징 뒤 방패: 솟는 방패가 그림)은 신호가 아니다
 				calls.append(id)
 				var v := BossCallFx.look(a.strike_vfx)
 				assert_bool(v.fit_exact and v.stack == null and v.piece_count == 0 and v.count == 0).is_true()

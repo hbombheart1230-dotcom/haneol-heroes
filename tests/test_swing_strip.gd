@@ -90,6 +90,8 @@ func test_brush_cuts_same_pictures_as_clean() -> void:
 	var f := YiFinisherFrame.get_default()
 	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
 	var s: BladeStormSkill = ((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill).duplicate()
+	s.look = s.look.duplicate()
+	s.look.crescent = null  # 12-25 초승달 앞의 그림 띠 길 (test_yi_crescent가 초승달을 본다)
 	var lists := []
 	for m in [null, keep]:
 		f.swing_cut = m

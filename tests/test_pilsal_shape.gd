@@ -109,6 +109,8 @@ func test_strokes_stay_in_the_danger() -> void:
 		var f := load(path) as BossFrameData
 		if BARE.any(func(b: String) -> bool: return path.contains(b)):
 			continue
+		if f.pilsal_slide:  # 눈사태는 제 시험이 본다 (test_snow_slide)
+			continue
 		assert_object(f.pilsal_blow_stroke).override_failure_message(path).is_not_null()
 		assert_object(f.pilsal_blow_stroke.body_tex).is_not_null()
 		for deg in range(0, 360, 45):
@@ -161,7 +163,7 @@ func test_creeping_avalanche_never_outlives_its_range() -> void:
 	var e := sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2(0, -200))
 	e.set_physics_process(false)
 	var live := func() -> int:
-		return sp.get_children().filter(func(n: Node) -> bool: return n is PilsalShapeFx and not n.is_queued_for_deletion()).size()
+		return sp.get_children().filter(func(n: Node) -> bool: return n is SnowSlide and not n.is_queued_for_deletion()).size()
 	PilsalRange.start(e)
 	PilsalRange.lock_now(e)
 	assert_int(live.call()).is_equal(1)

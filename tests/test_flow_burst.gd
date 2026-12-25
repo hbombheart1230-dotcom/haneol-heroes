@@ -5,7 +5,9 @@ const JAR := preload("res://data/vfx/flow/soda_jar.tres")
 
 
 func test_shares_colours_with_the_sweep() -> void:
-	assert_object(JAR.palette).is_same((load("res://data/vfx/flow/soda_sweep.tres") as FlowRibbonData).palette)
+	assert_object(JAR.palette).is_same(load("res://data/vfx/flow/soda_palette.tres"))  # 소다 공용 불. 쓸기만 삭는 색이 다른 제 벌 (12-25)
+	var sweep := (load("res://data/vfx/flow/soda_sweep.tres") as FlowRibbonData).palette
+	assert_float(absf(sweep.body.h - JAR.palette.body.h) * 360.0).is_less(6.0)  # 그래도 같은 불
 	var deep := JAR.palette.deep
 	assert_float(deep.h * 360.0).is_greater(18.0)  # 핏빛·붉은 채움 아님
 	var names: Array = FlowBurstFx.SHADER.get_shader_uniform_list().map(func(u: Dictionary) -> String: return String(u["name"]))

@@ -1,0 +1,36 @@
+class_name YiCrescentData
+extends Resource
+## 순신 칼바람의 초승달 검기 값 (12-25 사용자 "검기 초승달 모양으로 하고 그려지는 속도를 높혀줘", YiCrescentFx). 그림 없이 BladeCutFx가 긋는다.
+## 길이·자리는 반경(BladeStormSkill.radius)의 몫이라 넓게 패가 그대로 키운다. 수열은 칼 번호의 황금비 (난수 없음).
+
+@export_group("잔 칼 한 획")
+@export var cut: BladeCutData
+## 길이 (반경의 몫, 짧은 것 ~ 긴 것), 휜 폭 (길이의 몫, 덜 휜 것 ~ 많이 휜 것).
+@export var len_k: Vector2 = Vector2(0.62, 0.86)
+@export var bend_k: Vector2 = Vector2(0.3, 0.42)
+## 넓게 장 수마다 두께 배율 (길이는 반경이 키운다).
+@export var thick_by_stage: PackedFloat32Array = PackedFloat32Array([1.0])
+## 불룩한 끝이 놓이는 자리 (반경의 몫, 칼마다 차례로) — 가장 먼 것이 맞는 거리.
+@export var reach_k: PackedFloat32Array = PackedFloat32Array([1.0])
+## 왼 → 오른 → 가운데로 도는 각 (도)과 기울기 (도, 칼마다 번갈아 ±).
+@export var spread_deg: float = 42.0
+@export var lean_deg: float = 18.0
+## 마르는 초 = 다음 칼까지 간격 × dry_gaps, dry 안에서 (한 번에 둘셋만 보이게).
+@export var dry_gaps: float = 2.0
+@export var dry: Vector2 = Vector2(0.08, 0.12)
+@export_group("완성의 옆 칼")
+@export var side_len_k: float = 0.5
+## 두 획이 함께 나가니 그만큼 빨리 마른다 (간격 배율, 가장 짧은 초).
+@export var pair_gap_k: float = 0.7
+@export var pair_dry: float = 0.05
+## 외줄기 (좁고 긴 부채)의 획 길이 (반경의 몫): 맞는 줄 폭 안.
+@export var line_len_k: float = 0.26
+@export_group("막타")
+@export var last: BladeCutData
+## 훑는 각 = 판정 부채 × 이 배, 많아야 last_max_deg (고리로 안 보이게).
+@export var last_arc_k: float = 0.86
+@export var last_max_deg: float = 185.0
+## 완성: 큰 획보다 이만큼 먼저, 이만한 크기로 반대쪽에서 스치는 작은 획.
+@export var pre_lead: float = 0.18
+@export var pre_k: float = 0.6
+@export var pre_dry: float = 0.1

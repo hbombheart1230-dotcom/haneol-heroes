@@ -18,7 +18,9 @@ func _run() -> void:
 	await _until(func() -> bool: return current_scene != null and current_scene.get("stage_select") != null and current_scene.stage_select.visible, 300)
 	var sel: StageSelect = current_scene.stage_select
 	await _shot("walk_1_list", 10)
-	_check("곁 모드 단추가 보인다", StageSelectSide.shown(sel))
+	await _tap(StageSelectTabs.rect(sel._vp(), 1).get_center())
+	await _shot("walk_2_side", 20)
+	_check("무한 갈래의 패가 보인다", StageSelectSide.shown(sel))
 	var at := -1
 	var list := SideMode.shown()
 	for i in list.size():
@@ -45,6 +47,8 @@ func _run() -> void:
 	_check("전장 목록으로", current_scene.stage_select.visible and String(SideMode.of(current_scene)) == "")
 	await _shot("walk_5_back", 10)
 	sel = current_scene.stage_select
+	_check("보던 갈래(무한)로 돌아온다", StageSelectSide.shown(sel))
+	await _tap(StageSelectTabs.rect(sel._vp(), 0).get_center())
 	await _tap(sel.card_rect(0).get_center())
 	await _wait(60)
 	var m := current_scene

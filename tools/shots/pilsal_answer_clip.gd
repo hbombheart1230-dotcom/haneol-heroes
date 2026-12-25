@@ -74,7 +74,12 @@ var _filming := false
 
 
 ## HH_CLIP_STAND=1: 범위가 굳으면 그 자리에 서서 맞는다 (맞은 꼴 · 막은 꼴). 2: 내내 서 있는다 (패다가 휘청을 내 필살을 끊지 않게).
+## 3: 치지 않고 좌우로 서성이다 (가만히 있는 답을 못 풀게) 굳으면 서서 맞는다. 무력화 막대도 비워 필살이 끊기지 않게.
 func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
+	if _env("HH_CLIP_STAND", "0") == "3":
+		e.poise.gauge = 0.0
+		p.set_move_input(Vector2.ZERO if e.has_meta(PilsalRange.LOCKED) else Vector2(1.0 if f % 60 < 30 else -1.0, 0))
+		return
 	if _env("HH_CLIP_STAND", "0") == "2" or (_env("HH_CLIP_STAND", "0") == "1" and e.has_meta(PilsalRange.LOCKED)):
 		p.set_move_input(Vector2.ZERO)
 		return

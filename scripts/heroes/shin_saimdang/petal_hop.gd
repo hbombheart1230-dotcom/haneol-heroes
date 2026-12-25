@@ -29,13 +29,12 @@ static func after(ctx: SkillContext, hit: Array[Enemy], per: int, dmg: int, dela
 ## 지금 날린다. 반환: 날린 꽃잎 수 (시험).
 static func throw(ctx: SkillContext, hit: Array, per: int, dmg: int) -> int:
 	var hops: Array = []
-	for en: Variant in hit:
-		if not is_instance_valid(en) or not (en as Enemy).health.is_alive():
-			continue
-		for to in targets_of(ctx, en, per):
-			if hops.size() >= MAX_PETALS:
-				break
-			hops.append([(en as Enemy).global_position, to])
+	var live: Array = hit.filter(func(en: Variant) -> bool: return is_instance_valid(en) and (en as Enemy).health.is_alive())
+	var goals: Array = live.map(func(en: Enemy) -> Array: return targets_of(ctx, en, per))
+	for k in per:  # 맞은 적마다 한 장씩 먼저, 그다음 둘째 장 (떼에서 앞의 열둘이 두 장씩 쓰고 뒤의 적은 한 장도 못 튀던 것)
+		for i in live.size():
+			if hops.size() < MAX_PETALS:
+				hops.append([(live[i] as Enemy).global_position, goals[i][k]])
 	if hops.is_empty():
 		return 0
 	show_hops(ctx, hops)

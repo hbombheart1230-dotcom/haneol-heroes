@@ -135,11 +135,11 @@ extends SkillDef
 
 ## 지금 성장 단계의 별비 별 수·크기 (없으면 0).
 func rain_count() -> int:
-	return rain_counts[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_counts.size() - 1)] if not rain_counts.is_empty() else 0
+	return GrowthStep.n(rain_counts, vfx_level, 0)  # 두 줄 셈: 많이 = 별 수
 
 
 func rain_size() -> float:
-	return rain_sizes[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_sizes.size() - 1)] if not rain_sizes.is_empty() else 0.0
+	return GrowthStep.k(rain_sizes, vfx_level, 0.0)  # 넓게 = 별 크기
 
 
 ## 모은 만큼 별 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_stars).

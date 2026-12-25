@@ -31,6 +31,8 @@ extends SkillDef
 @export_group("4타 마무리로 자주 (사용자 2026-12-06 안 가)")
 ## 글자 하나의 판정 반경(px, 성장 단계 크기 배율을 받음): 띠 폭 = 2 × (이 값 + 적 몸). 30 → 넓히면 띠에 머무는 적이 는다.
 @export var glyph_hit_radius: float = 30.0
+## 넓게를 고른 고리가 펼쳐질 때 안쪽 적을 한 번 치며 지나가는 초 (GlyphOpen, 대장이 떨쳐 내는 0.25초보다 짧게). 0이면 끔.
+@export var open_time: float = 0.15
 ## 0보다 크면 이 영웅의 글자 고리가 한꺼번에 이만큼까지 (넘으면 오래된 것부터 지움): 4타가 연타 끝마다 나와도 겹쳐 쌓이지 않게.
 @export var max_rings: int = 0
 ## 켜면 고리가 겹치지 않는다 (GlyphSingle, 사용자 12-24): 걸린 적에게 또 쓰면 있던 고리를 잇고, 가까운 앞 고리는 스러지고, 한 적은 한 고리에만.
@@ -189,6 +191,7 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	if band_gap > 0.0 and is_equal_approx(r, radius):  # 띠의 판정 줄 (판정은 radius·글자 수 그대로)
 		_band_row(o, glyphs, 0.0, 0)
 		o.row_line = band_line
+	o.open_time = open_time if SkillRows.packed(vfx_level) and SkillRows.wide_of(vfx_level) > 0 else 0.0  # 넓게를 고른 고리만 (0장은 그대로)
 	o.single = single
 	o.pair_free = pair_free
 	o.born = GlyphSingle.next_born()

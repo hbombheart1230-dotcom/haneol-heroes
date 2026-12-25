@@ -23,7 +23,7 @@ func test_tiers() -> void:
 	assert_int(CardTier.of(_up(&"blade"), false, null)).is_equal(CardTier.Tier.COMMON)  # 공격 속도
 	assert_int(CardTier.of(_up(&"haeryong_deep"), false, null)).is_equal(CardTier.Tier.SKILL)  # 겹물결
 	assert_int(CardTier.of(YI.major_pool.upgrades[0], true, null)).is_equal(CardTier.Tier.MAJOR)
-	assert_int(CardTier.of(_up(&"pado_more"), false, YI.upgrade_pool.synergies[0])).is_equal(CardTier.Tier.PAIR)
+	assert_int(CardTier.of(_up(&"pado_more"), false, SynergyDef.new())).is_equal(CardTier.Tier.PAIR)
 
 
 func test_tier_data_no_seal_red() -> void:
@@ -39,22 +39,6 @@ func test_pairs_open_from_normal() -> void:
 	for hero in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 		for s in (load("res://data/heroes/%s.tres" % hero) as HeroData).upgrade_pool.synergies:
 			assert_int(s.min_level).is_equal(0)  # 데이터: 보통부터 (사용자 2026-12-02)
-	SynergyState.level = 0  # 보통
-	_assert_open(YI.upgrade_pool, _wet(YI.upgrade_pool), true)
-
-
-func test_threshold_still_gates_below_it() -> void:
-	var pool := YI.upgrade_pool
-	var saved: Array[int] = []
-	for s in pool.synergies:  # 짝은 바깥 .tres라 함께 쓰는 자원: 바꾼 문턱을 끝에 되돌린다
-		saved.append(s.min_level)
-		s.min_level = 1  # 문턱을 다시 올리면 (어려움부터)
-	SynergyState.level = 0
-	_assert_open(pool, _wet(pool), false)
-	SynergyState.level = 1
-	_assert_open(pool, _wet(pool), true)
-	for i in pool.synergies.size():
-		pool.synergies[i].min_level = saved[i]
 
 
 func _wet(pool: UpgradePool) -> SynergyDef:

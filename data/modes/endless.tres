@@ -7,7 +7,9 @@
 script = ExtResource("1")
 id = &"endless"
 title = "끝없는 싸움"
-blurb = "온 전장의 적이 뒤섞여 몰려온다"
+blurb = "쓰러질 때까지 몰려온다"
+art_path = "res://assets/intro/s3_phantoms_rise.png"
+art_focus = Vector2(0.5, 0.27)
 stage_id = &"survival_field"
 free = false
 free_steps = 0

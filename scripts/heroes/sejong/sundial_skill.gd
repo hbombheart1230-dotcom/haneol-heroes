@@ -5,6 +5,7 @@ extends SkillDef
 ## 한 바퀴 돌며 눈금마다 번쩍이고, 바늘이 지나는 적부터 차례로 피해 (SweepRun).
 
 @export var radius: float = 300.0
+@export var radius_base: float = 360.0  ## 패 없을 때의 반경 (wide_k)
 ## 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
 @export var damage: int = 30
@@ -57,6 +58,11 @@ extends SkillDef
 @export var pulse_ripple: bool = false
 
 
+## 넓게 패로 넓어진 만큼 그림의 화면 상한도 늘린다 (30: 넓게 2장부터 맞는 자리만 커지고 그림은 그대로이던 것).
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := SkillAim.point(ctx, true) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 공격한 적 자리에
 	var targets: Array[Enemy] = []
@@ -83,7 +89,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
 		var dir := ctx.player.facing
 		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
-			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius))
+			FxCoverage.cap_k = wide_k()  # 첫 바퀴 판과 같은 크기로
+			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius)
+			FxCoverage.cap_k = 1.0)
 	return run
 
 

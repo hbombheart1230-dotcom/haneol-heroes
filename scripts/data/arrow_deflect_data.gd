@@ -57,6 +57,10 @@ extends Resource
 @export var stop_scale: float = 0.05
 @export var cue_sfx: StringName = &""
 @export var cue_pitch: float = 1.0
+## 튕김 소리(쇠 "챙")의 더한 dB와, 잇따를 때 지키는 최소 간격(초) — 맞음 소리(hit_sfx)도 같은 간격.
+## 12-25 "오락실 뾰롱뾰롱": 맑은 편경이 간격 없이 잇따라 났다.
+@export var cue_db: float = 0.0
+@export var sfx_gap: float = 0.1
 @export_group("맞을 때·처음 한 번 (C)")
 ## 쏜 적이 맞을 때 멈칫(초)·흔들림·큰 터짐 그림, 판에서 처음 튕겼을 때 영웅 머리 위 글 (비면 끔)·높이·크기(-1 = 기본)·남는 시간 배.
 @export var hit_stop: float = 0.0

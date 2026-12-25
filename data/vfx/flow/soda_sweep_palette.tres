@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 소다 해적칼 쓸기만의 색 (12-25 사용자 "저 큰 폭풍 뭐야?"): soda_palette와 같은 불인데, 삭을 때 잿빛 대신 식는 불씨 색으로 진다.
+; 잿빛 흰 줄이 남으면 광폭의 거듭 쓸기가 큰 회오리로 읽혔다. 항아리·심지·터짐은 soda_palette 그대로.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1.000, 0.890, 0.640, 1)
+core = Color(1.000, 0.640, 0.215, 1)
+body = Color(0.930, 0.365, 0.100, 1)
+deep = Color(0.660, 0.275, 0.085, 1)
+ash_dark = Color(0.600, 0.250, 0.080, 1)
+ash_light = Color(0.900, 0.420, 0.130, 1)

@@ -16,18 +16,24 @@ extends SkillDef
 @export var fan: FanWaveData
 ## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 칼끝에서 솟아 부채를 휘감고 지나가는 바다 용, 그 각도 순서로 벤다. 판정·피해 그대로.
 @export var dragon: InkDragonData
+## 용이 휘감는 폭(도, 맞는 부채도 같다). 0이면 fan의 각도. 넓게 패가 키운다 (30: 길이 대신 폭).
+@export var cone_deg: float = 0.0
 @export_group("겹물결 (판 안 패)")
+## 켜면 더해진 베기가 같은 자리의 메아리 대신 큰 용 곁에 살짝 벌려 따라붙는 작은 용 (YiDragonRibs).
+@export var ribs: bool = false
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
 @export var beat_interval: float = 0.10
 ## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var beat_ratio: float = 0.5
 ## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
-@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.85, 0.7, 0.55])
+@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.8, 0.65, 0.5, 0.4])
 ## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
 @export var recut_trace_alpha: float = 0.4
 ## 덧타 그림이 모두 끝나는 때(초, 해룡참 시작부터).
-@export var beat_end: float = 0.45
+@export var beat_end: float = 0.4
 @export_group("부채 겹")
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
@@ -130,7 +136,7 @@ func counter_follow(ctx: SkillContext) -> bool:
 ## 부채 파도: 누르는 순간 부채 안 적을 정하고, 파도가 닿는 거리 순서로 wave_time 안에 벤다.
 func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	var dir := fan_dir(ctx, center)
-	ctx.blow_side = int(InkDragonFx.sweep_side(dir, deg_to_rad(fan.deg) * 0.5))  # 용(칼끝)이 휘감는 쪽
+	ctx.blow_side = int(InkDragonFx.sweep_side(dir, deg_to_rad(fan_deg()) * 0.5))  # 용(칼끝)이 휘감는 쪽
 	var reach := fan_reach()
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)
@@ -142,10 +148,10 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	var look := HaeryongLook.get_default()
 	var show := dragon != null and look.dragon_now(ctx.player)  # 큰 용은 가끔 (해룡참 크기 12-18), 판정 시각은 용 길 그대로
 	if show:
-		head = InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
+		head = InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan_deg(), vfx_level)
 		look.shape(head)
 		for i in (GrowthStep.n(dragon.extra_by_stage, vfx_level, 0) if look.twins else 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
-			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
+			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan_deg(), vfx_level)
 			if twin:
 				twin.side = -twin.side if i % 2 == 0 else twin.side
 				twin.size_k *= pow(dragon.twin_size, 1 + i / 2)
@@ -162,7 +168,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		fan_again(ctx, center, dir, beat_interval * b, b)
 	recut(ctx, center, dir)
 	var delays := PackedFloat32Array()
-	var half := deg_to_rad(fan.deg) * 0.5
+	var half := deg_to_rad(fan_deg()) * 0.5
 	for en in targets:
 		var dist := en.global_position.distance_to(center)
 		if dragon and dist > fan.near_share * fan_reach():  # 몸 앞(near_share 안, 겨눈 적)은 누르는 순간 그대로, 그 너머는 용 머리가 그 각도를 지날 때
@@ -185,6 +191,10 @@ func wave_delay(dist: float) -> float:
 	return fan.wave_time * clampf((k - fan.near_share) / maxf(1.0 - fan.near_share, 0.001), 0.0, 1.0)
 
 
+func fan_deg() -> float:
+	return cone_deg if cone_deg > 0.0 else (fan.deg if fan else 150.0)
+
+
 func fan_reach() -> float:
 	return radius * reach_scale()
 
@@ -201,12 +211,17 @@ func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 
 ## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
 func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
-	return fan.targets(ctx, center, dir, fan_reach())
+	return fan.targets(ctx, center, dir, fan_reach(), fan_deg())
+
+
+## 곁의 작은 용 한 마리 몫: delay초 뒤 부채 안 적 (그림은 YiDragonRibs가 따로).
+func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), 0.0, false, -1, 0.0)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
 func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, nth: int = 1) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, true, -1, beat_look_of(nth))
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, false, -1, beat_look_of(nth))  # 한 번 휘두름의 메아리: 같은 길, 갈수록 작고 옅게, 멈칫은 첫 칼만
 
 
 ## nth번째 덧타 그림의 크기·투명도 (beat_look 비면 1).
@@ -249,7 +264,9 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 			return  # 더 새로 벤 자리가 있다
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		if gen >= 0:
+		if look <= 0.0:
+			pass  # 곁의 작은 용: 그림은 YiDragonRibs가 띄운다
+		elif gen >= 0:
 			pass  # 거듭 베기: 그림 없음 — 바닥 자국은 recut()이 한 장만 깔아 둔다 (12-23)
 		elif dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌) — 덧타는 갈수록 작고 옅게
 			var dd := YiFinisherFrame.get_default().clean_dragon
@@ -258,7 +275,7 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 				var kk := clampf((beat_end - delay) / maxf(dd.sweep_time * (1.0 + dd.body_len) + dd.fade_time, 0.01), 0.3, 1.0)
 				dd.sweep_time *= kk
 				dd.fade_time *= kk
-			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
+			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan_deg(), vfx_level)
 			YiSwingStroke.brush_node(dr)
 			if dr and look < 1.0:
 				dr.size_k *= look

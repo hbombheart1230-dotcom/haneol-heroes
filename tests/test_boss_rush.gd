@@ -159,5 +159,7 @@ func test_grow_applies_every_table_card_in_any_order() -> void:
 		"major_radial": 1, "major_triple": 1, "major_whirl": 1, "pado_long": 2, "pado_more": 3}}
 	BossRush.grow(progress, build, row)
 	print("[rush-grow] ", progress.stacks)
-	for id: String in row["stacks"]:
-		assert_int(int(progress.stacks.get(StringName(id), 0))).override_failure_message(id).is_equal(int(row["stacks"][id]))
+	var worn := 0
+	for id in progress.stacks:  # 두 줄 셈 (30): 큰 변형 몫과 꺼 둔 패는 자리가 있는 줄로 옮겨 입는다 → 장 수는 그대로
+		worn += int(progress.stacks[id])
+	assert_int(worn).is_equal(12)

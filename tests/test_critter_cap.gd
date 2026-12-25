@@ -60,7 +60,7 @@ func test_long_breath_adds_a_bite() -> void:
 		if u.id == &"critter_long":
 			long_up = u
 	var n := d.bites
-	assert_str(long_up.title).is_equal("풀벌레 · 한 입 더")
+	assert_str(long_up.title).is_equal("풀벌레 · 두 입 더")
 	assert_bool(UpgradeEffect.useful(b, long_up)).is_true()
 	var l := UpgradeReadout.lines(long_up, b, 1)
 	assert_str(String(l[0]["label"])).is_equal("무는 횟수")
