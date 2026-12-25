@@ -19,7 +19,8 @@ func test_same_index_is_the_same_person_and_in_range() -> void:
 func test_names() -> void:
 	assert_int(BotPersona.index_of("persona:7")).is_equal(7)
 	assert_int(BotPersona.index_of("persona7")).is_equal(7)
-	assert_int(BotPersona.index_of("persona:24")).is_equal(-1)
+	assert_int(BotPersona.index_of("persona:25")).is_equal(-1)
+	assert_int(BotPersona.index_of("persona24")).is_equal(BotPersona.MID)
 	assert_int(BotPersona.index_of("human")).is_equal(-1)
 	assert_bool(BotProfile.has("persona:0")).is_true()
 	assert_bool(BotProfile.has("persona:x")).is_false()
@@ -33,6 +34,9 @@ func test_end_people_sit_at_the_tails() -> void:
 	# 잘하는 끝은 못하는 끝보다 빨리 알아채고 덜 놓치고 덜 헛튕긴다
 	for k: String in ["react_mu", "miss", "flick_fail", "tjit", "aim_err"]:
 		assert_float(BotPersona.axis(20, k)).is_less(BotPersona.axis(21, k))
+	# 가운데 사람 (실력 층의 보통): 반응·놓침이 두 끝 사이, 잡음 없음
+	for k: String in ["react_mu", "miss", "flick_fail", "tjit", "aim_err"]:
+		assert_float(BotPersona.axis(BotPersona.MID, k)).is_between(BotPersona.axis(20, k), BotPersona.axis(21, k))
 	# 욕심 많은 끝은 마구 내닫아 치고 덜 걷는다
 	assert_str(BotPersona.sample(22)["dash_atk"]).is_equal("spam")
 	assert_str(BotPersona.sample(23)["dash_atk"]).is_equal("off")
