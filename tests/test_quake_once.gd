@@ -116,7 +116,7 @@ func test_completion_is_one_quake_that_spreads() -> void:
 ## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금 위에서 돌이 솟는다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
 ## 완성의 돌은 난이도와 그림 난수가 무엇이든 많이보다 많다 (곁가지 수에 따라 같아지는 때가 있었다).
 func test_stones_tell_the_cards_apart() -> void:
-	for mode in [0, 2]:
+	for mode in [0, 1, 2]:
 		SkillGrowthData.mode = mode
 		var full := SkillRows.full()
 		for seed in 4:

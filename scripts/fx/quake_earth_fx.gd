@@ -3,7 +3,7 @@ extends Node2D
 ## 뇌진격 '지진' 한 번 (EarthCrackData): 가운데 쾅 자국 + 사방 갈라짐이 draw초 동안 밖으로 그어지고 → 머묾 → 마름(ink_stroke).
 ## 노드 하나 = 그림 둘 (자국 한 장 + 갈라짐 띠들, 같은 그림이라 한 묶음) → 그리기 호출 2. 적 밑 바닥 층 (SkillArtLayer).
 
-const HEAVE_ROCKS := [0.3, 0.5, 0.7, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌
+const HEAVE_ROCKS := [0.3, 0.45, 0.6, 0.75, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌 (다섯 줄: 넷이면 지옥의 많이 네 장과 24 = 24로 같아졌다)
 
 var data: EarthCrackData
 var reach := 180.0
