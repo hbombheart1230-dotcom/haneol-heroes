@@ -40,10 +40,22 @@ func warm_step(paths: Array) -> void:
 		if r == null:
 			continue
 		_ready[s] = r
-		for tp in FoeHuntAhead.paths([r]):
+		for tp in _art(r):
 			if not _tex_asked.has(tp) and not _tex_held.has(tp) and ResourceLoader.load_threaded_request(tp) == OK:
 				_tex_asked[tp] = true
 		return  # 한 틀에 한 종류 (자료 훑기가 몇 ms)
+
+
+## 이 자료에서 닿는 그림 파일들: 졸병이면 3D 모델 포함 (FoeHuntAhead.paths), 대형이면 구성원 시트의 그림.
+func _art(r: Resource) -> PackedStringArray:
+	if r is EnemyData:
+		return FoeHuntAhead.paths([r])
+	var out := PackedStringArray()
+	for s: SpriteSheetSet in SheetPreload.collect(r, true):
+		for tp in s.texture_paths:
+			if tp != "" and not out.has(tp) and ResourceLoader.exists(tp):
+				out.append(tp)
+	return out
 
 
 ## 다 읽힌 그림을 거둬 쥔다 (부탁만 하고 거두지 않으면 엔진이 결과를 붙들고 있다). 읽는 중인 것은 기다리지 않는다.
@@ -60,21 +72,23 @@ func reap() -> void:
 ## 지난 바퀴 데이터 하나의 시트를 놓는다 (SpriteSheetSet.release: 정적 SpriteFrames 캐시·읽어 둔 그림). 이번 바퀴나 다음 바퀴가 같이
 ## 쓰는 시트는 남긴다. 살아 있는 졸병은 제 SpriteFrames를 쥐고 있어 그림이 남는다. 다시 나올 종류는 warm_step이 미리 다시 읽는다.
 ## 한 번에 하나만: 끝없는 모드는 시간이 갈수록 33종 시트가 쌓여 메모리가 오르던 것을 막는다 (S20 12-25, 9분 1426MB·꼭대기 1.6GB).
-func drop_step() -> void:
+func drop_step(extra_live: Array = []) -> void:
 	if _drop.is_empty():
 		return
 	var old: Resource = _drop.pop_front()
-	var live := {}
-	var keepers: Array = _held.values() + _ready.values()
-	for r in keepers:
+	var live := {}  # 이번·다음 바퀴 + 줄에 되돌아간 졸병(extra_live)이 쓰는 시트
+	for r in _held.values() + _ready.values() + extra_live:
 		for s: SpriteSheetSet in SheetPreload.collect(r, true):
 			live[s] = true
-	var alive := {}  # 아직 살아 있는 졸병이 쓰는 시트는 놓지 않는다 (그리는 쪽이 칸 크기를 다시 읽는다)
+	var alive := {}  # 살아 있는 적이 닿는 시트 전부 (정예의 부르기 단계 시트도: 66%·33%에 나온다)
+	var seen := {}
 	var tree := Engine.get_main_loop() as SceneTree
 	for n in (tree.get_nodes_in_group(Enemy.GROUP) if tree else []):
 		var e := n as Enemy
-		if e and e.data and e.data.sprite_sheet:
-			alive[e.data.sprite_sheet] = true
+		if e and e.data and not seen.has(e.data):
+			seen[e.data] = true
+			for s: SpriteSheetSet in SheetPreload.collect(e.data, true):
+				alive[s] = true
 	var wait := false
 	for s: SpriteSheetSet in SheetPreload.collect(old, true):
 		if live.has(s):

@@ -37,3 +37,36 @@ func test_drop_step_with_nothing_queued_is_harmless() -> void:
 	var ld := SurvivalLoad.new()
 	ld.drop_step()
 	assert_int(ld.held_count()).is_equal(0)
+
+
+## 줄에 되돌아가 기다리는 졸병의 시트는 놓지 않는다 (놓으면 다시 나올 때 틀 안에서 동기 load).
+func test_sheet_of_a_requeued_enemy_is_not_dropped() -> void:
+	var pool: PackedStringArray = (load(FIELD) as StageTheme).survival.pool
+	var a: EnemyData = null
+	var b: EnemyData = null
+	for p in pool:
+		var d := load(p) as EnemyData
+		if d == null or d.sprite_sheet == null:
+			continue
+		if a == null:
+			a = d
+		elif d.sprite_sheet != a.sprite_sheet:
+			b = d
+			break
+	assert_object(b).is_not_null()
+	a.sprite_sheet.shared_sprite_frames()
+	var ld := SurvivalLoad.new()
+	ld.hold([a.resource_path])
+	ld.hold([b.resource_path])
+	var q := SurvivalQueue.new(1)
+	q.give_back(a, 5)
+	assert_array(q.back_data()).contains([a])
+	ld.drop_step(q.back_data())
+	assert_bool(SpriteSheetSet._cache.has(_sheet_key(a))).is_true()
+
+
+## 대형은 구성원 시트의 그림을 미리 읽을 길이 있다 (대형 구성원도 놓은 뒤 다시 나올 때 첫 등장 멈춤이 없게).
+func test_formation_art_reaches_member_textures() -> void:
+	var f := load("res://data/formations/hansan_gunner_line.tres") as FormationData
+	assert_object(f).is_not_null()
+	assert_int(SurvivalLoad.new()._art(f).size()).is_greater(0)
