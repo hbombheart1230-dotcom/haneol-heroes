@@ -6,13 +6,13 @@ extends DamageZone
 
 const SFX := &"mat_lightning"
 const EMBER := 0.2   ## 불씨로 남아 있는 시간 (초)
-const PASS := 34.0   ## 창이 뚫고 지나가는 길의 반 폭 (px): 스친 적도 조금 맞는다
+const PASS := 45.0   ## 창이 뚫고 지나가는 길의 반 폭 (px): 스친 적도 조금 맞는다
 const NEAR := 60.0   ## 꽂히는 자리에서 이 둘레(px)의 적도 조금 맞는다 (땅이 갈라지는 만큼)
 
 var a: Vector2  # 길 (세계 좌표)
 var b: Vector2
 var reach: float = 240.0  ## 길 끝에서 이 안의 적에게 꽂힌다 (px)
-var share: float = 0.35  ## 둘레 적과 스친 적이 받는 몫
+var share: float = 0.5  ## 둘레 적과 스친 적이 받는 몫
 var wait: float = 0.5  ## 달려간 벼락이 꺼질 때까지 (초)
 var storm: GwStorm
 var spot := Vector2.ZERO  ## 창이 박히는 자리 (겨눈 순간의 발밑)

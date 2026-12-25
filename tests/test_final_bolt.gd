@@ -36,8 +36,8 @@ func test_the_strongest_near_the_end_takes_the_one_big_hit() -> void:
 	var off := _foe(Vector2(-60, 90), SOLDIER)
 	_run(_zone())
 	assert_int(_raw(boss)).is_equal(100)
-	assert_int(_raw(by)).is_equal(35)
-	assert_int(_raw(near)).is_equal(35)  # 창이 뚫고 지나간 적은 조금
+	assert_int(_raw(by)).is_equal(50)
+	assert_int(_raw(near)).is_equal(50)  # 창이 뚫고 지나간 적은 조금
 	assert_int(_raw(off)).is_equal(0)
 
 
