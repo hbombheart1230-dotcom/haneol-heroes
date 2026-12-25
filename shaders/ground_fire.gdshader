@@ -1,0 +1,183 @@
+shader_type canvas_item;
+// 바닥에 번지는 불 (FireArt·FireView, 30): 불난 자리·붓 불길·연기 가닥을 한 그물에 모아 그리기 한 번으로. 그림 파일 없음, 화면 읽기 없음.
+// COLOR.r = 종류 (0 땅 · 0.75 불길 · 1 연기 가닥), COLOR.g = 정도 0~1, COLOR.b = 불길 표시 (트인 왼 1 · 오른 2 · 늘 잘 탐 4 · 작은 불 8, ÷15), COLOR.a = 씨앗.
+// 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸 · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
+// 불길·연기: UV.x = 가로 0~1, UV.y = 1 밑동 → 0 끝. 무늬는 전장 자리로 읽는다.
+#include "res://shaders/flow_common.gdshaderinc"
+
+uniform float t = 0.0;
+uniform float cell = 80.0;
+uniform sampler2D state_map : hint_default_black, filter_nearest, repeat_disable;
+uniform vec2 map_from = vec2(0.0);  // 표의 첫 점이 뜻하는 칸
+uniform float wind = 0.55;  // 눕는 정도 (오른쪽)
+
+varying flat float kind;
+varying flat float amount;
+varying flat float sd;
+varying flat vec4 open;
+varying vec2 wp;
+
+const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
+const float SOFT = 24.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
+const float OUT = 8.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
+const float BITE = 14.0;  // 맞는 칸 안으로 파이는 끝 (px)
+
+// 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
+float big(vec2 p) {
+	return n(p * 0.25);
+}
+
+float hash(float x) {
+	return fract(sin(x * 12.9898) * 43758.5453);
+}
+
+void vertex() {
+	kind = COLOR.r;
+	amount = COLOR.g;
+	sd = COLOR.a;
+	float f = floor(COLOR.b * 15.0 + 0.5);
+	open = vec4(mod(f, 2.0), mod(floor(f / 2.0), 2.0), mod(floor(f / 4.0), 2.0), floor(f / 8.0));
+	wp = VERTEX;
+}
+
+// 불난 자리: 재 → 곧 붙을 칸 → 탄 땅과 숯불, 셋을 한 번에 얹는다.
+vec4 ground() {
+	vec2 g = wp / cell;
+	vec2 k = floor(g);
+	vec2 p = (g - k) * cell;
+	vec2 lo = clamp(vec2(0.5) - p / (2.0 * SOFT), 0.0, 0.5);
+	vec2 hi = clamp(vec2(0.5) - (vec2(cell) - p) / (2.0 * SOFT), 0.0, 0.5);
+	ivec2 at = ivec2(k - map_from + vec2(0.5));
+	ivec2 size = textureSize(state_map, 0);
+	float own = 0.0;
+	float to_on = 99.0;
+	float to_off = 99.0;
+	vec4 sum = vec4(0.0);  // 타는 · 곧 붙을(정도) · 재(진하기) · 비켜 줌
+	vec2 has = vec2(0.0);  // 곧 붙을 칸 · 재 칸
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			ivec2 c = at + ivec2(x, y);
+			vec4 v = vec4(0.0);
+			if (c.x >= 0 && c.y >= 0 && c.x < size.x && c.y < size.y) {
+				v = texelFetch(state_map, c, 0);
+			}
+			float wx = x < 0 ? lo.x : (x > 0 ? hi.x : 1.0 - lo.x - hi.x);
+			float wy = y < 0 ? lo.y : (y > 0 ? hi.y : 1.0 - lo.y - hi.y);
+			sum += v * wx * wy;
+			has += vec2(step(0.001, v.g), step(0.001, v.b)) * wx * wy;
+			if (x == 0 && y == 0) {
+				own = step(0.5, v.r);
+			} else {
+				vec2 far = vec2(x < 0 ? p.x : (x > 0 ? cell - p.x : 0.0), y < 0 ? p.y : (y > 0 ? cell - p.y : 0.0));
+				if (v.r > 0.5) {
+					to_on = min(to_on, length(far));
+				} else {
+					to_off = min(to_off, length(far));
+				}
+			}
+		}
+	}
+	if (sum.r + has.x + has.y < 0.001) {
+		return vec4(0.0);
+	}
+	float rag = (big(wp * 0.0065) - 0.5) * 80.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
+	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
+	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
+	float hair = big(vec2(wp.x * 0.0035, wp.y * 0.03));  // 가로로 쓸린 붓 결
+	float bit = big(wp * 0.028 + 0.2);
+	vec4 o = vec4(0.0);
+	// 재: 붓 결만 남아 옅어진다
+	if (has.y > 0.001) {
+		float left = sum.b / has.y;
+		float thin = mix(0.72, 0.34, left);
+		float ad = (sum.r + has.y - 0.5) * 2.0 * SOFT + rag;
+		float strand = big(vec2(wp.x * 0.003 + wp.y * 0.001, wp.y * 0.034)) * 0.75 + big(wp * 0.04) * 0.25;
+		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-2.0, 12.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
+		o = over(o, mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * strand), a * 0.55);
+	}
+	// 곧 붙을 칸: 풀이 짙게 그을리고 바깥 가장자리에 불씨가 띄엄띄엄
+	if (has.x > 0.001) {
+		float grow = smoothstep(0.0, 1.0, sum.g / has.x);
+		float cd = (sum.r + has.x - 0.5) * 2.0 * SOFT + rag * 1.2;
+		float near = smoothstep(0.0, 0.35, has.x);
+		float burnt = smoothstep(-2.0, 12.0, cd) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + big(wp * 0.008) * 0.3 + 0.15) * near;
+		o = over(o, ink_col.rgb, burnt * 0.62);
+		float spark = smoothstep(0.66 - 0.14 * grow, 0.72 - 0.14 * grow, bit) * (1.0 - smoothstep(4.0, 12.0, abs(cd - 6.0))) * smoothstep(0.0, 0.2, grow) * near;
+		o = over(o, mix(body_col.rgb, core_col.rgb, (0.55 + 0.45 * sin(t * 8.0 + bit * 40.0)) * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);
+	}
+	// 타는 칸: 탄 땅, 속에서 타는 숯불, 바깥 선을 따라 타들어 가는 불
+	float cover = smoothstep(-2.0, 3.0, d);
+	if (cover > 0.0) {
+		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
+		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
+		float beat = 0.55 + 0.45 * sin(t * 2.6 + big(wp * 0.006) * 30.0);
+		float vein = smoothstep(0.30, 1.0, 1.0 - abs(big(wp * 0.013 + 0.3) - 0.5) * 11.0);
+		float coal = smoothstep(0.56, 0.72, big(wp * 0.015 + 0.7)) * (0.35 + 0.65 * bit) * (0.45 + 0.55 * beat);
+		c = mix(c, deep_col.rgb, max(vein * 0.55, coal) * 0.85 * calm);
+		c = mix(c, body_col.rgb, max(vein * 0.3, smoothstep(0.30, 0.75, coal)) * beat * calm);
+		float rim = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(4.0, 12.0, d + (bit - 0.5) * 14.0));
+		c = mix(c, mix(body_col.rgb, core_col.rgb, smoothstep(0.4, 0.7, big(vec2(wp.x, wp.y - t * 60.0) * 0.012))), rim * calm);
+		o = over(o, c, cover * (0.78 + 0.14 * hair));
+	}
+	return o;
+}
+
+vec4 flames(vec2 uv) {
+	float w = (1.0 - uv.y) * 1.08 - 0.08 - 0.36 * big(vec2(wp.x * 0.0068 + sd * 5.0, sd * 9.0));  // 0 = 밑동: 줄로 서지 않게 자리마다 오르내린다
+	float ends = mix(1.0, smoothstep(0.0, 0.20, uv.x), open.x) * mix(1.0, smoothstep(0.0, 0.20, 1.0 - uv.x), open.y);
+	float fuel = smoothstep(0.34, 0.62, big(vec2(wp.x * 0.0048 + sd * 7.0, sd * 11.0 + t * 0.10)));  // 잘 타는 데와 숨죽은 데
+	float power = amount * (0.35 + 0.65 * ends) * mix(0.34, 1.0, max(fuel, open.z));
+	power *= 1.0 - open.z * 0.62 * pow(abs(uv.x * 2.0 - 1.0), 1.6);  // 홀로 선 불은 가운데가 높다
+	float up = max(w, 0.0);
+	if (up > 1.32 * power) {  // 가장 높은 혀보다 위: 빈 곳
+		return vec4(0.0);
+	}
+	float x = wp.x / (TONGUE * mix(1.0, 0.55, open.w)) + sd * 13.0;
+	x -= up * (wind + 0.30 * sin(t * 1.7 + wp.x * 0.012 + sd * 6.0));  // 바람에 눕고
+	x += (big(vec2(wp.x * 0.006 + sd * 3.0, up * 0.8 - t * 0.9)) - 0.5) * 2.0 * up;  // 위로 갈수록 흔들린다
+	float id = floor(x);
+	float v = 0.0;
+	for (float j = -1.0; j <= 1.0; j += 1.0) {
+		float k = id + j;
+		float tall = (0.52 + 0.62 * big(vec2(hash(k + sd) * 9.0, t * 0.75 + hash(k) * 5.0))) * (0.55 + 0.6 * hash(k * 1.7 + 3.0 + floor(sd * 50.0))) * power;
+		float y = up / max(tall, 0.02);
+		if (y < 1.0) {
+			float dx = (x - k - 0.5 - (hash(k + 5.0) - 0.5) * 0.5) / ((0.55 + 0.45 * hash(k + 12.0 + floor(sd * 30.0))) * pow(1.0 - y, 0.62) * (0.85 + 0.3 * sin(y * 5.0 - t * 8.0 + k * 2.0)) + 0.001);
+			float one = 1.0 - abs(dx);
+			one -= smoothstep(0.42, 0.95, y) * (1.0 - smoothstep(0.0, 0.42, abs(dx + 0.12))) * 0.85 * step(0.4, hash(k + 8.0));  // 끝이 갈라진다
+			v = max(v, one * (1.0 - 0.25 * y));
+		}
+	}
+	float bed = (0.01 + 0.13 * fuel * big(vec2(wp.x * 0.016 + sd * 4.0, t * 0.5))) * power - up;  // 밑동은 이어진 낮은 불
+	v = max(v, min(bed * 3.0, 0.24));
+	if (w < 0.0) {
+		v = min(v, 0.45) * smoothstep(-0.10, -0.01, w + (big(wp * 0.03) - 0.5) * 0.10);
+	}
+	float side = min(mix(9.0, uv.x, open.x), mix(9.0, 1.0 - uv.x, open.y)) - 0.02 - 0.10 * big(vec2(up * 0.7 - t * 0.8, sd * 7.0 + step(0.5, uv.x)));
+	v = min(v, side * 5.0);  // 트인 옆은 불 모양으로 오므라든다 (칸 끝에서 잘리지 않게)
+	float dry = big(vec2(x * 1.1, up * 0.7 - t * 1.1));  // 마른 붓 결: 끝에서만 비친다
+	float a = smoothstep(0.02, 0.12, v) * (1.0 - smoothstep(0.35, 0.95, up) * smoothstep(0.42, 0.62, dry) * 0.8);
+	float heat = 0.17 + v * 0.80 - up * 0.30 + (dry - 0.5) * 0.35;
+	vec3 c = mix(heat_col(heat), ink_col.rgb, (1.0 - smoothstep(0.05, 0.20, v)) * 0.72);
+	return vec4(c, a * smoothstep(0.0, 0.12, amount));
+}
+
+vec4 wisp(vec2 uv) {  // 가늘게 오르는 먹 연기 한 가닥
+	float w = 1.0 - uv.y;
+	float mid = 0.5 + (sin(w * 5.5 - t * 2.6 + sd * 20.0) * 0.17 + (big(vec2(sd * 5.0, w * 1.2 - t * 0.7)) - 0.5) * 0.5) * w + 0.12 * wind * w;
+	float wide = mix(0.07, 0.20, w) * (0.7 + 0.6 * big(vec2(sd * 9.0, w * 3.0 - t * 1.6)));
+	float a = (1.0 - smoothstep(wide * 0.35, wide, abs(uv.x - mid))) * smoothstep(0.0, 0.06, w) * (1.0 - smoothstep(0.45, 0.98, w));
+	a *= smoothstep(w - 0.15, w + 0.05, amount * 1.6);  // 아래에서부터 오른다
+	return vec4(mix(ink_col.rgb * 1.1, ash_dark.rgb, w * 0.6), a * 0.95);
+}
+
+void fragment() {
+	if (kind > 0.87) {
+		COLOR = wisp(UV);
+	} else if (kind > 0.62) {
+		COLOR = flames(UV);
+	} else {
+		COLOR = ground();
+	}
+}

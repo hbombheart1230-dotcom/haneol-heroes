@@ -91,17 +91,18 @@ func test_chip_starts_from_the_new_owner() -> void:
 func test_a_commander_always_owns_the_band() -> void:
 	var m := _three()
 	var boss := _foe("waegun_commander", Vector2(0, -400))
+	m[1].health.current = m[1].health.max / 2
 	aa.keep.commit(p, aa.stats(), m[1])
 	assert_object(hud.boss()).is_same(boss)
 	assert_array(_bar_of(boss)).is_empty()  # 대장은 위쪽 띠만
 	assert_bool(_bar_of(m[1])[4]).is_true()  # 겨눈 중장은 머리 위에서 보인다
 
 
-## 저마다 제 막대: 다치기 전에도 있고, 저마다 줄고, 겨눈 것 하나만 테.
+## 저마다 제 막대: 다치면 나타나고, 저마다 줄고, 겨눈 것 하나만 테.
 func test_each_has_its_own_bar_before_and_after_damage() -> void:
 	var m := _three()
 	for e in m:
-		assert_float(_bar_of(e)[1]).is_equal(1.0)
+		assert_array(_bar_of(e)).is_empty()  # 졸병과 같은 규칙: 다치기 전엔 막대 없음 (이름만)
 	for i in 3:
 		m[i].health.current = roundi(m[i].health.max * (0.8 - 0.25 * i))
 	aa.keep.commit(p, aa.stats(), m[2])
@@ -114,31 +115,62 @@ func test_each_has_its_own_bar_before_and_after_damage() -> void:
 	assert_bool(_bar_of(m[2])[4]).is_true()
 
 
-## 이름이 겹치면 겨눈 것만 또렷, 떨어지면 모두 또렷.
-func test_overlapping_names_dim_except_the_aimed_one() -> void:
+## 이름: 겨눈 중장만 늘 또렷, 나머지는 처음 나올 때 잠깐 (12-25 "가리지 않게").
+func test_only_the_aimed_name_stays() -> void:
 	var m := _three()
-	for e in m:
-		e.global_position = Vector2(m.find(e) * 2.0, -200)
 	aa.keep.commit(p, aa.stats(), m[1])
 	bars.bars()
-	assert_float(float(m[1].get_meta(EnemyBars.DIM, 1.0))).is_equal(1.0)
-	assert_float(float(m[0].get_meta(EnemyBars.DIM, 1.0))).is_equal(EnemyBars.NAME_FADED)
-	for i in 3:
-		m[i].global_position = Vector2(900.0 * i, -200)
-	bars.bars()
+	assert_float(EnemyBars.name_alpha(m[1], true)).is_equal(1.0)
+	assert_float(EnemyBars.name_alpha(m[0], false)).is_equal(1.0)  # 막 나옴
+	m[0].set_meta(EnemyBars.SEEN, GameTime.now_ms() - EnemyBars.NAME_SHOW_MS - EnemyBars.NAME_OUT_MS - 10)
+	assert_float(EnemyBars.name_alpha(m[0], false)).is_equal(0.0)
+	assert_float(EnemyBars.name_alpha(m[0], true)).is_equal(1.0)
+
+
+## 막대는 졸병과 같은 크기, 쌓지 않고 머리 바로 위: 뭉쳐도 한 자리에서 안 올라간다.
+func test_bars_are_trash_size_and_never_stack() -> void:
+	var m := _three()
+	var alone: Array[float] = []
 	for e in m:
-		assert_float(float(e.get_meta(EnemyBars.DIM, 1.0))).is_equal(1.0)
+		bars.bars()
+		alone.append(EnemyNameTag.base_y(e))
+	for i in 3:
+		m[i].global_position = Vector2(10.0 * i, -200)
+	bars.bars()
+	for i in 3:
+		assert_float(EnemyNameTag.base_y(m[i])).is_equal_approx(alone[i], 1.0)
 
 
-## 뭉쳐도 막대 셋은 서로 안 겹치고, 겨눈 것이 맨 위.
-func test_stacked_bars_do_not_overlap() -> void:
+## 겨누지 않은 중장 막대가 서로 겹치면 더 옅게, 겨눈 것은 그대로.
+func test_overlapping_unaimed_bars_are_fainter() -> void:
 	var m := _three()
 	for i in 3:
-		m[i].global_position = Vector2(10.0 * i, -200 - 12.0 * i)
+		m[i].global_position = Vector2(4.0 * i, -200)
+		m[i].health.current = m[i].health.max / 2
 	aa.keep.commit(p, aa.stats(), m[0])
-	bars.bars()
-	var ys: Array = m.map(func(e: Enemy) -> float: return e.global_position.y + EnemyNameTag.base_y(e))
+	var list := bars.bars()
+	var rects: Array[Rect2] = []
+	for b: Array in list:
+		rects.append(Rect2((b[0] as Vector2) - Vector2(bars.width * 0.5, 0), Vector2(bars.width, InkUiStyle.default().enemy_bar_height)))
+	var a := bars._alphas(list, rects, true)
+	var ai := list.find_custom(func(b: Array) -> bool: return b[4])
 	for i in 3:
-		for j in i:
-			assert_float(absf(ys[i] - ys[j])).is_greater_equal(26.0)
-	assert_float(ys[0]).is_equal(ys.min())
+		if i == ai:
+			assert_float(a[i]).is_equal(1.0)
+		else:
+			assert_float(a[i]).is_equal(EnemyBars.OVERLAP_FADED)
+
+
+## 정예 이름도 중장과 같은 규칙: 처음 잠깐, 그 뒤엔 겨눴을 때만 (옆 적 얼굴을 덮지 않게). 막대를 끄면 적이 스스로 늘 그린다.
+func test_elite_name_follows_the_same_rule() -> void:
+	var el := _foe("waegun_captain", Vector2(0, -150))
+	bars.bars()
+	assert_bool(el.has_meta(EnemyBars.SEEN)).is_true()
+	assert_bool(el.has_meta(EnemyNameTag.TAG_Y)).is_true()
+	assert_float(EnemyBars.name_alpha(el, false)).is_equal(1.0)
+	el.set_meta(EnemyBars.SEEN, GameTime.now_ms() - EnemyBars.NAME_SHOW_MS - EnemyBars.NAME_OUT_MS - 10)
+	assert_float(EnemyBars.name_alpha(el, false)).is_equal(0.0)
+	assert_float(EnemyBars.name_alpha(el, true)).is_equal(1.0)
+	GameSettings.enemy_hp_bars = false
+	bars.bars()
+	assert_bool(el.has_meta(EnemyNameTag.TAG_Y)).is_false()

@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/fg_rain.tres" id="rain"]
 
 [sub_resource type="Resource" id="Payback"]
 script = ExtResource("2_attack")
@@ -117,6 +118,7 @@ move_rhythm = 8.0
 fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"fg_archer"
+; 보통부터 화살 비 (12-25): 활 3연발 하나뿐이라 98%가 같은 공격이었다. 어려움부터 뽑던 것을 바탕으로 옮김.
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (모델 82, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
 display_name = "여진 털가죽 궁수 · 보을가"
 max_hp = 1000
@@ -126,7 +128,7 @@ contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0
 color = Color(0.35, 0.75, 0.4, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1"), ExtResource("rain")])
 preferred_range = 320.0
 knockback_scale = 0.15
 stun_scale = 0.5

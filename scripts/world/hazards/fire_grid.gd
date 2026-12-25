@@ -132,12 +132,26 @@ func step(dt: float) -> PackedInt32Array:
 
 ## 곧 불이 옮겨붙을 마른 칸인가 (이웃 불이 smoke_time 안에 번진다) — 연기로 미리 보인다.
 func smoking(i: int) -> bool:
+	return smoke_part(i) >= 0.0
+
+
+## 곧 붙을 칸이 얼마나 그을렸나 (0 = 연기가 막 오름 → 1 = 붙기 직전), 아니면 -1.
+func smoke_part(i: int) -> float:
+	var most := -1.0
 	if state[i] != State.DRY:
-		return false
+		return most
 	for j in _near[i]:
 		if state[j] == State.BURNING and age[j] >= data.spread_delay - data.smoke_time and age[j] < data.spread_delay:
-			return true
-	return false
+			most = maxf(most, 1.0 - (data.spread_delay - age[j]) / maxf(data.smoke_time, 0.01))
+	return most
+
+
+## 타는 칸 i의 dir 쪽이 불의 가장자리인가: 1 = 아직 안 탄 풀이나 풀밭 밖 (번지는 앞쪽), 0.55 = 이미 탄 재, 0 = 거기도 탄다.
+func edge(i: int, dir: Vector2i) -> float:
+	var j: int = _index.get(_key(at[i]) + dir, -1)
+	if j < 0 or state[j] == State.DRY:
+		return 1.0
+	return 0.0 if state[j] == State.BURNING else 0.55
 
 
 ## 불씨 자리: 화면 안 마른 칸 중 반경 안 적이 가장 많은 칸 (같으면 영웅에게 가까운 칸). 화면 안에 없으면 -1.
