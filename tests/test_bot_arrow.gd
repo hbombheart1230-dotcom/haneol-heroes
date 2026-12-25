@@ -13,6 +13,7 @@ func before_test() -> void:
 	_seed = BotRng.game_seed
 	BotRng.game_seed = 11
 	BotHands.P = BotProfile.of("human")
+	BotFloorSee.keep_out = false
 	BotArrow.reset()
 
 

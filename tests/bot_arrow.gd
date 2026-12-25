@@ -3,7 +3,7 @@ extends RefCounted
 ## 날아오는 화살·탄을 보고 비킨다 (봇 22 후보, 12-26 player_panel.md 29절, HH_BOT_ARROW=1. 비움 = 예전 그대로).
 ## 그 전 봇: 쏘는 적의 겨눔(예고)만 봤다 — 이미 떠난 화살은 코앞에 와도 못 본 것과 같아, 화살 피해가 서툰 손이나 능숙한 손이나 비슷했다.
 ## 이제: 화면에 보인 화살마다 제 반응(react·느린 꼬리·그때 상태)만큼 지나 알아채거나 놓친다(miss·crowd). 닿을 길이면 예고와 똑같이
-##   걷는 사람(walk_p, 이름 붙은 손은 walk 칸)은 가까운 옆으로 걷고, 안 걷는 사람과 걸어서 늦은 사람은 끝 무렵(BotThumb.dash_line)에 튕긴다.
+##   걷는 사람(walk_p, 이름 붙은 손은 walk 칸)은 가까운 옆으로 걷고, 안 걷는 사람과 걸어서 늦은 사람은 제 버릇대로 (dash_at: 끝 무렵이나 알아채자마자) 튕긴다.
 ## 보는 것(look)은 다른 일을 하는 동안에도 하고, 움직이기(tick)는 손이 비었을 때만 한다. 모으는 중에는 안 비킨다.
 ## 사람마다 다른 값은 새로 만들지 않았다 (이미 가진 눈과 엄지). 아래 두 상수만 새 [짐작]이고 이김 수에 맞추지 않았다. 난수는 BotRng만.
 
@@ -85,7 +85,7 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	var out := SimDodge.side(best.direction, p.global_position - best.global_position)
 	if String(inf["plan"]) == "walk":
 		var off := float(path(best.global_position, best.direction, best.speed, p.global_position, _wide(best))[2])
-		var walk := p.move_speed * p.press_walk_mult * BotThumb.walk_guess(inf) * (p._swing_mult if p._swing_left > 0.0 else 1.0)
+		var walk := p.move_speed * minf(p.press_walk_mult, p._swing_mult if p._swing_left > 0.0 else 1.0) * BotThumb.walk_guess(inf)
 		for dir: Vector2 in [out, -out]:
 			var dist := _wide(best) + SPARE - (off if dir == out else -off)
 			if need(dist, walk, p.move_accel_time) <= soon and _clear(p, p.global_position + dir * dist, best, known, seen):
@@ -93,9 +93,12 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 				p.set_move_input(dir)
 				return "walk"
 		inf["plan"] = "dash"  # 걸어서는 늦었다
-	if BotThumb.left_of(inf, soon) > BotThumb.dash_line(inf) or not p.dash.can_consume() or BotThumb.fumble(inf, now):
+	if (BotHands.s("dash_at") == "last" and BotThumb.left_of(inf, soon) > BotThumb.dash_line(inf)) or not p.dash.can_consume() or BotThumb.fumble(inf, now):
 		_once(inf, "late" if soon < 0.1 else "")
 		return ""
+	var far := p.dash_speed * p.dash_duration
+	if not _clear(p, p.global_position + out * far, best, known, seen) and _clear(p, p.global_position - out * far, best, known, seen):
+		out = -out  # 내닫아 설 자리도 본다. 둘 다 나쁘면 가까운 쪽
 	if not p.request_dash(out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 		return ""
 	_once(inf, "dash")
