@@ -5,6 +5,7 @@ extends SceneTree
 
 const MODES := ["full", "sweep", "focus"]
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH}
+const DASH := [Vector2(-170, -60), Vector2(110, -60)]  ## 내달린 길 (떼 앞을 가로질러)
 const LEN := {&"tap": 130, &"dash": 170}
 
 
@@ -46,6 +47,7 @@ func _run() -> void:
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 220)
 	ShotStage.move_hero(main, spot)
 	var lines := PackedStringArray()
+	FxLayer.numbers_hidden = true
 	for mode: String in MODES:
 		for g in [Enemy.GROUP, CritterSkill.GROUP]:
 			for n in get_nodes_in_group(g):
@@ -65,6 +67,7 @@ func _run() -> void:
 		for e in foes:
 			e.speed_mult = 0.0
 			e.attack = null
+			e.set_physics_process(false)  # 제자리에 선 적 (셋을 같은 자리에서 견준다)
 			e.health.max = 9999999
 			e.health.current = 9999999
 		for i in 20:
@@ -74,17 +77,19 @@ func _run() -> void:
 		if mode != "full":  # 완성의 번짐 대신 변형의 그림
 			def.set(&"spill", 0)
 			def.set(&"splash_drops", 0)
+		if mode == "focus":
+			def.set(&"long_cards", 0)  # 작은 나비 몫은 물결이 문다
 		def.set(&"one_target", 1 if mode == "focus" else 0)
 		VfxRng.seed_for_test(5)
 		seed(5)
 		var ctx := caster.context()
+		var clock := 0.0
 		for f in int(LEN[slot]):
 			if f == 0:
-				player.set("_dash_start_pos", spot + Vector2(0, 40))
 				caster.reset_cooldown(SLOTS[slot])
 				if slot == &"dash":
-					player.set("_dash_start_pos", spot)
-					ShotStage.move_hero(main, spot + Vector2(-70, -200))
+					player.set("_dash_start_pos", spot + DASH[0])
+					player.global_position = spot + DASH[1]
 				caster.cast(SLOTS[slot], 0.0)
 			if slot == &"tap" and f == 30 and mode == "sweep":
 				_spread(ctx, foes)
@@ -95,9 +100,10 @@ func _run() -> void:
 			if slot == &"dash" and f == 60 and mode == "focus":
 				var from := PackedVector2Array()
 				for i in 7:
-					from.append(spot.lerp(player.global_position, i / 6.0) + Vector2(60.0 * (1 if i % 2 == 0 else -1), 0))
+					from.append((spot + DASH[0]).lerp(spot + DASH[1], i / 6.0) + Vector2(0, 45.0 * (1 if i % 2 == 0 else -1)))
 				SaInkThrowFx.burst(ctx, boss, from, boss.body_radius * boss.size_mult + 20.0, 250.0)
 			await RenderingServer.frame_post_draw
+			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 			if f % 5 == 0:
@@ -106,6 +112,7 @@ func _run() -> void:
 				var at := root.get_canvas_transform() * mid * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%04d.jpg" % [out, mode, ms], 0.9)
+		print("[박자] %s 틀 %d = %.2f초" % [mode, int(LEN[slot]), clock])
 		ShotStage.move_hero(main, spot)
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines))
@@ -129,8 +136,8 @@ func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
 func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
 	var drops: Array = []
 	for i in 6:
-		drops.append([at, at + Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(1.0, 0.85) * (150.0 + 40.0 * (i % 2)), 0.02 * i, 46.0])
+		drops.append([at, at + Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(1.0, 0.85) * (165.0 + 45.0 * (i % 2)), 0.02 * i, 74.0])
 	for i in 6:
 		var d: Array = drops[i]
-		drops.append([d[1], (d[1] as Vector2) + Vector2.from_angle(TAU * i / 6.0 + (0.9 if i % 2 == 0 else -0.1)) * 105.0, SaInkThrowFx.FLY + 0.1 + 0.02 * i, 27.0])
+		drops.append([d[1], (d[1] as Vector2) + Vector2.from_angle(TAU * i / 6.0 + (0.9 if i % 2 == 0 else -0.1)) * 135.0, SaInkThrowFx.FLY + 0.1 + 0.02 * i, 48.0])
 	SaInkThrowFx.spatter(ctx, at, drops)

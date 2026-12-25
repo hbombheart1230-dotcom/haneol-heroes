@@ -2,7 +2,7 @@ class_name SaFlutterFx
 extends Node2D
 ## 풀벌레 변형 그림 (32).
 ## 번지는 나비(spread): 물린 적에게서 나비들이 옆 적들로 부채처럼 날아가고, 앉은 적에게서 또 다음 적들로 번진다.
-## 한 놈 물기(prey): 흩어진 나비들이 보랏빛 먹 획을 끌고 한 적에게 휘감겨 들어와 한꺼번에 문다. 앉은 나비는 몸 가장자리에만 (몸을 안 덮는다).
+## 한 놈 물기(prey): 나비들이 줄지어 한 물결로 굽이쳐 한 적에게만 쏟아져 들어가 문다. 앉은 나비는 몸 가장자리에만 (몸을 안 덮는다).
 ## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 때는 on_land가 알린다.
 
 const FLY := 0.3
@@ -42,13 +42,17 @@ static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size
 	n.foe = p_foe
 	n.focus = true
 	n.fly = FLY_IN
-	for i in count:
-		var a := TAU * i / count - PI * 0.5
+	var from := ctx.player.global_position - p_foe.global_position
+	var wide := from.orthogonal().normalized()
+	for i in count:  # 모두 같은 물결을 타고 (조금씩 비켜) 한 적에게: 앉는 자리만 몸 가장자리에 고르게
+		var seat := Vector2.from_angle(from.angle() + (i - (count - 1) * 0.5) * TAU / (count + 1)) * Vector2(0.9, 0.75) * (half + size * 0.2) + Vector2(0, -half * 0.7)
+		var off := wide * (16.0 * (i % 3 - 1))
 		var way := PackedVector2Array()
-		for k in 17:  # 바깥에서 돌며 조여 드는 길
+		for k in 17:
 			var u := k / 16.0
-			way.append(Vector2.from_angle(a - 2.1 * (1.0 - u)) * Vector2(1.0, 0.8) * lerpf(230.0, half + size * 0.28, 1.0 - pow(1.0 - u, 1.6)) + Vector2(0, -half * 0.8 * u))
-		n._add(way, 0.035 * (i % 3), size)
+			var p := from.lerp(seat, u) + off * (1.0 - u) + wide * sin(u * TAU * 0.9) * from.length() * 0.24 * (1.0 - u * 0.6)
+			way.append(p)
+		n._add(way, 0.045 * i, size)
 	n._ready_fx()
 	return n
 

@@ -141,19 +141,24 @@ func _draw_flow() -> void:
 	b.flush(_flow, SaBrushBatch.STROKE)
 
 
-## 나는 방울: 높이 던져져 떨어진다 (흩뿌린 먹만).
+## 나는 방울: 높이 던져져 떨어진다 (흩뿌린 먹만). 앞은 둥근 먹 방울, 뒤로 가는 꼬리.
 func _draw() -> void:
 	if focus:
 		return
-	var b := SaBrushBatch.new()
-	for layer in 2:
-		for i in ways.size():
-			var k := (_t - starts[i]) / FLY
-			if k <= 0.0 or k >= 1.0:
-				continue
-			var way := PackedVector2Array()
-			for j in 9:
-				var u := j / 8.0
-				way.append(ways[i][0].lerp(ways[i][1], u) + Vector2(0, -ways[i][0].distance_to(ways[i][1]) * 1.5 * u * (1.0 - u)))
-			b.ribbon(way, sizes[i] * (0.62 if layer == 0 else 0.32), SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, maxf(k - 0.42, 0.0), k, true)
-	b.flush(self, SaBrushBatch.LINE)
+	var tails := SaBrushBatch.new()
+	var beads := SaBrushBatch.new()
+	for i in ways.size():
+		var k := (_t - starts[i]) / FLY
+		if k <= 0.0 or k >= 1.0:
+			continue
+		var way := PackedVector2Array()
+		for j in 9:
+			var u := j / 8.0
+			way.append(ways[i][0].lerp(ways[i][1], u) + Vector2(0, -ways[i][0].distance_to(ways[i][1]) * 1.7 * u * (1.0 - u)))
+		tails.ribbon(way, sizes[i] * 0.34, SaBrushBatch.INK, maxf(k - 0.3, 0.0), k, true)
+		var at := SaBrushBatch.along(way, k)
+		var big := Vector2.ONE * sizes[i] * 0.62
+		beads.piece(at, big, _turns[i], SaBrushBatch.INK)
+		beads.piece(at + big * Vector2(-0.08, -0.12), big * 0.62, _turns[i] + 1.0, SaBrushBatch.VIOLET)
+	tails.flush(self, SaBrushBatch.LINE)
+	beads.flush(self, SaBrushBatch.DOT)
