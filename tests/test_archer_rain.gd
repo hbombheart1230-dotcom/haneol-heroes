@@ -45,7 +45,7 @@ func _rain(list: Array) -> EnemyAttackData:
 func test_three_circles_with_a_full_second() -> void:
 	var r := _rain(ARCHER.patterns)
 	assert_int(ARCHER.patterns.size()).is_equal(2)
-	assert_int(r.marks.count).is_equal(3)
+	assert_int(r.marks.count + 1).is_equal(3)  # 발밑 하나 + 옆 둘
 	assert_float(r.windup).is_equal(1.0)
 	assert_int(r.damage).is_equal(12)
 	assert_float(r.min_range).is_equal(0.0)  # 가까워도 번갈아
@@ -81,6 +81,18 @@ func test_not_drawn_twice() -> void:
 	for a: EnemyAttackData in ARCHER.boss_feel.draw_pool.skills:
 		assert_str(a.draw_name).is_not_equal("화살 비")
 		assert_object(a.marks).is_null()
+
+
+## 뽑기는 둘 가운데 하나 (활·비와 합쳐 셋, 전과 같은 수). 둘 다 뽑으면 늘 '눈 덮인 땅'이 들어 몰이꾼의 통나무가 막힌다 (field+lane, 독립 검토).
+func test_draw_is_not_always_the_same() -> void:
+	var pool := ARCHER.boss_feel.draw_pool
+	var seen := {}
+	for lv in [2, 3, 4, 5]:
+		for s in 24:
+			var got := BossDraw.pick(pool, BossDraw.draws_for(pool, lv), s, ARCHER.patterns)
+			assert_int(got.size()).is_equal(1)
+			seen[got[0].draw_name] = true
+	assert_int(seen.size()).is_equal(2)
 
 
 ## 가까이서도 멀리서도 활과 비를 번갈아.

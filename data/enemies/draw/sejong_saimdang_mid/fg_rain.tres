@@ -9,7 +9,7 @@ script = ExtResource("2_mark")
 hit = ExtResource("h_rain_arrow")
 shape = 0
 place = 0
-count = 3
+count = 2
 spread = 175.0
 radius = 75.0
 
