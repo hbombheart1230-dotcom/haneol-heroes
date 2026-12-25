@@ -125,6 +125,28 @@ func test_wide_ring_hits_the_inside_once_per_cast() -> void:
 	assert_float(_rings()[-1].open_time).is_equal(0.0)
 
 
+## 넓게 4장 고리가 옆 졸병에 걸려도 안쪽의 대장은 0장만큼 맞는다 (쓰러진 대장 옆에 걸릴 때 26 → 6이던 것, 31). 졸병은 쓸 때마다 한 번 그대로.
+func test_wide_ring_on_a_neighbour_still_hits_the_boss_inside() -> void:
+	var got := []
+	for cards: int in [0, 4]:
+		var at := Vector2(0, 4000.0 * cards)
+		var s := _skill()
+		if cards > 0:
+			s.vfx_level = SkillRows.level_for(cards, 0)
+			s.radius = 283.0
+		_enemy(at + Vector2(300, 0))
+		var big := _enemy(at + Vector2(300, 110))
+		big.data = SOLDIER.duplicate()
+		big.data.is_boss = true
+		var n := [0]
+		big.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: n[0] += 1)
+		s.cast(_ctx(at, s), 0.0)
+		_run(2.0)
+		got.append(n[0])
+	assert_int(got[0]).is_greater(1)  # 견줄 값이 있다
+	assert_int(got[1]).is_between(got[0] - 1, got[0] + 1)
+
+
 func test_rings_that_would_overlap_become_one() -> void:
 	var s := _skill()
 	var a := _enemy(Vector2(300, 0))
