@@ -10,7 +10,7 @@ const BITE_FLY := 0.15
 const BITE_PULL := 0.06  ## 뒤로 당긴 자리에서 튀어 나오는 시간 (당김 PULL_PX)
 const PULL_PX := 20.0
 const BITE_HEAD_K := 1.3
-const BITE_ARC_DEG := 3.0  ## 용 길이 거의 곧아 머리가 과녁 쪽을 보고 간다 (옆으로 눕지 않게)
+const BITE_ARC_DEG := 0.0  ## 길이 곧음: 끝 근처에서 길이 완만해 호가 조금이라도 있으면 머리가 옆(호 방향)으로 눕는다 (InkDragonFx.point 접선)
 const BITE_STAY := 0.08
 const BITE_T0 := 0.04  ## 처음부터 보이게 한 나이
 const SHATTER_DEG := 200.0
@@ -59,6 +59,11 @@ static func bite_data() -> InkDragonData:
 	return d
 
 
+## 머리 그림이 서 있는 쪽: 왼쪽을 볼 때 위아래를 뒤집어 거꾸로 서지 않게.
+static func side_of(dir: Vector2) -> float:
+	return -1.0 if dir.x < 0.0 else 1.0
+
+
 ## 무는 순간의 틀 (순수, 시험용): 용이 과녁 쪽으로 겨눈 방향·닿는 끝(reach)·머리 길이(목 → 이빨). 이빨이 과녁 몸 안쪽 40%에 닿는다.
 static func bite_plan(d: InkDragonData, level: int, from: Vector2, target: Vector2, body_r: float) -> Dictionary:
 	var dist := from.distance_to(target)
@@ -100,6 +105,7 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
 	var fx := InkDragonFx.spawn(ctx, d, center, dir, plan["reach"], BITE_ARC_DEG, s.vfx_level)
 	if fx:
 		fx.remove_from_group(InkDragonFx.GROUP)
+		fx.side = side_of(dir)
 		fx.swell_in = BITE_FLY
 		fx.swell_to = BITE_HEAD_K
 		fx.linger = BITE_STAY  # 이빨이 닿은 채 머물다 흩어진다
