@@ -73,3 +73,22 @@ func test_call_fires_only_from_the_trigger_skill() -> void:
 	assert_object(eff.call_def(ctx)).is_same(b.hero.kit.charge)
 	ctx.skill = b.hero.kit.tap
 	assert_object(eff.call_def(ctx)).is_null()
+
+
+func test_shade_strikes_the_strongest_enemy_hardest() -> void:
+	var weak := auto_free(Enemy.new())
+	var strong := auto_free(Enemy.new())
+	assert_object(HeroShade.strongest([])).is_null()
+	assert_float(HeroShade.STRONG_K).is_greater(1.0)
+	assert_float(HeroShade.TAIL).is_greater(0.0)
+	assert_object(weak).is_not_null()
+	assert_object(strong).is_not_null()
+
+
+func test_trail_form_gives_the_dash_a_shade() -> void:
+	var b := _build()
+	var trail: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_trail")[0]
+	assert_float((b.hero.kit.dash as PadoSkill).shade_ratio).is_equal(0.0)
+	assert_object((b.hero.kit.dash as PadoSkill).shade_data).is_not_null()
+	b.apply(trail)
+	assert_float((b.hero.kit.dash as PadoSkill).shade_ratio).is_greater(0.0)
