@@ -52,7 +52,7 @@ func _lists(d: EnemyData) -> Array:
 	return out
 
 
-## 어려움·지옥은 호위가 대장 체력 90%에서 먼저 오고 (문턱 중장 몫을 앞당김), 광폭에는 다른 중장이 온다. 보통은 예전 차례.
+## 어려움·지옥은 호위가 대장 체력 90%에서 먼저 오고 (문턱 중장 몫을 앞당김), 광폭에는 호위가 살아 있으면 다른 중장, 쓰러졌으면 다시 호위가 온다. 보통은 예전 차례.
 func test_the_escort_comes_first_from_hard_on() -> void:
 	for id: String in STAGES:
 		var st := _stage(id)
@@ -74,7 +74,14 @@ func test_the_escort_comes_first_from_hard_on() -> void:
 			if mode >= 1:
 				assert_str(String(BossEscort.enemy_of(sp, c.escort).id)).is_equal(String(c.escort.id))
 				assert_object(BossFrameCalls.entrance_mid(sp, c)).is_null()
-				assert_str(String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)).override_failure_message(note).is_not_equal(String(c.escort.id))
+				var mid := pool.any(func(m: EnemyData) -> bool: return m.id == c.escort.id)
+				var pick := func() -> String: return String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)
+				assert_bool(pick.call() == String(c.escort.id)).override_failure_message(note).is_equal(mid)  # 쓰러졌으면 광폭에 다시
+				var e := sp.spawn_at(BossEscort.enemy_of(sp, c.escort), Vector2(200, 0))
+				e.set_physics_process(false)
+				e.set_meta(BossFrenzyRoar.SUMMONED, true)
+				assert_str(pick.call()).override_failure_message(note).is_not_equal(String(c.escort.id))  # 살아 있으면 다른 중장
+				e.free()
 				assert_int(BossFrameCalls.mid_paid(b)).is_equal(int(c.entrance_hp <= 0.0))
 			else:
 				assert_int(BossFrameCalls.mid_paid(b)).is_equal(0)

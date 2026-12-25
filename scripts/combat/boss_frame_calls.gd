@@ -180,14 +180,15 @@ static func mix_at(c: BossFrameCallsData, i: int, d: EnemyData) -> EnemyData:
 	return harass(c.melee_mix, c.harass_damage_mult)
 
 
-## 광폭·단계 넘김 중간 우두머리 차례의 시작 (틀 무리 부르기 frenzy_mid_slot, 없으면 0).
+## 광폭·단계 넘김 중간 우두머리 차례의 시작 (어려움부터: 먼저 온 호위가 살아 있으면 다른 중장, 쓰러졌으면 다시 호위) (틀 무리 부르기 frenzy_mid_slot, 없으면 0).
 static func mid_offset(e: Enemy) -> int:
 	var c := data_of(e)
 	var sp := e.get_parent() as EnemySpawner if e else null
-	if c and escort_first(sp, c):  # 호위 중장이 먼저 왔으면 광폭에는 다른 중장 (적 수는 그대로)
+	if c and escort_first(sp, c):
 		var pool := BossFrenzyRoar.mid_pool(sp)
+		var gone := BossEscort.find(sp, c.escort) == null and pool.any(func(m: EnemyData) -> bool: return m.id == c.escort.id)  # 쓰러졌으면 다시 호위가
 		for i in pool.size():
-			if pool[(c.frenzy_mid_slot + i) % pool.size()].id != c.escort.id:
+			if (pool[(c.frenzy_mid_slot + i) % pool.size()].id == c.escort.id) == gone:
 				return c.frenzy_mid_slot + i
 	return c.frenzy_mid_slot if c else 0
 

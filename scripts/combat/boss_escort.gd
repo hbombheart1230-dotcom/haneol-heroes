@@ -58,7 +58,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 		boss.set_meta(CAME, true)
 		BossFrenzyRoar.queue_mid(boss, enemy_of(sp, d), 1)
 	if not boss.has_meta(STATE):
-		boss.set_meta(STATE, {"broken": false, "big": false, "open": -INF, "cover_at": -INF, "over_at": -INF, "serial": -1})
+		boss.set_meta(STATE, {"broken": false, "big": false, "open": -INF, "cover_at": -INF, "over_at": now, "serial": -1})
 	var s: Dictionary = boss.get_meta(STATE)
 	var now := EnemyAttack.now_sec()
 	var a := boss.attack
@@ -76,8 +76,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	s["broken"] = broken
 	if broken or quiet(boss):
 		return
+	if bool(s["big"]) and now >= float(s["cover_at"]):
+		_ready(sp, d, 0.1)  # 빈틈이 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
-		if not DifficultyGate.hell(boss.difficulty_mode) or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d):
+		if not DifficultyGate.hell(boss.difficulty_mode) or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
 		_ready(sp, d, CommanderSpacing.strike_in(a))
 		if CommanderSpacing.strike_in(a) <= d.lead:
@@ -100,13 +102,12 @@ static func quiet(boss: Enemy) -> bool:
 			or BossFrenzyRoar.roaring(boss) or boss.phase_invuln > 0.0
 
 
-## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 제 연속기의 마지막 타다 (늘 이어지는 같은 기술이 남았으면 아님).
-## 지옥은 기술 끝에 똑똑함 이어치기가 더 붙는데, 겹친 때에는 그것을 건너뛴다 (_yield_follow: 호위의 타가 그 자리를 대신한다).
-static func fits(a: EnemyAttack, d: BossEscortData) -> bool:
-	if a.data == null or controls(a.data) or not named(a, d):
+## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 연속기면 둘째 타부터 (첫 타만 보고 끊기지 않게).
+## 남은 이어치기는 건너뛴다 (_yield_follow: 호위의 타가 그 자리를 대신한다). any = 정해진 기술이 오래 안 나왔다: 아무 기술에나.
+static func fits(a: EnemyAttack, d: BossEscortData, any: bool = false) -> bool:
+	if a.data == null or a.data.damage <= 0 or controls(a.data) or not (any or named(a, d)):
 		return false
-	var f := a.data.follow_up
-	return f == null or a.data.follow_if_evaded or StringName(f.move_name) != d.move
+	return a._chain_hit or a.data.follow_up == null or a.data.follow_if_evaded or StringName(a.data.follow_up.move_name) != StringName(a.data.move_name)
 
 
 ## 겹친 대장의 타가 떨어지면 이어치기를 건너뛰고 잠깐 쉰다 (호위의 타와 대장의 다음 타가 한 순간에 오지 않게).
