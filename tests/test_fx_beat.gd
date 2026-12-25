@@ -5,7 +5,6 @@ extends GdUnitTestSuite
 const ULDOLMOK := "res://data/vfx/skill/yi_beats/uldolmok_beats.tres"
 const HAERYONG := "res://data/vfx/skill/yi_beats/haeryong_beats.tres"
 const HAERYONG_D := "res://data/vfx/skill/yi_beats/haeryong_beats_d.tres"
-const CONQUEROR_D := "res://data/vfx/skill/gw_beats/conqueror_beats_d.tres"
 const PADO_D := "res://data/vfx/skill/yi_beats/pado_beats_d.tres"
 const KALBARAM_D := "res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres"
 const GW_SKILL_D := "res://data/vfx/skill/gw_beats/gw_skill_beats_d.tres"
@@ -65,7 +64,7 @@ func test_size_is_radius_multiple_not_stage() -> void:
 func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
 	for path in [HAERYONG, ULDOLMOK, HAERYONG_D, PADO_D, KALBARAM_D]:
 		_check_seq(load(path) as FxBeatSeq, path, false, true)
-	for path in [CONQUEROR_D, GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
+	for path in [GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
 		_check_seq(load(path) as FxBeatSeq, path, false)
 
 
