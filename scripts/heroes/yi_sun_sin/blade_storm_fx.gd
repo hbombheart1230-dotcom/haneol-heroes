@@ -96,6 +96,21 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
+## 외줄기 (32, 메인 12-26 "한 줄로 모은 길고 검은 칼"): 막타 순간 영웅 앞에서 닿는 끝까지 굵은 먹빛 한 획 (잔 칼 획 위에). 그림만.
+const LINE_INK := Color(0.03, 0.05, 0.12, 0.95)
+const LINE_W := 44.0
+
+
+static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
+	var l := s.look
+	if l == null or ctx == null:
+		return
+	var tex: Texture2D = l.final_stroke_tex if l.final_stroke_tex != null else l.streak_tex
+	if tex == null:
+		return
+	YiSwingStroke.strip(ctx, tex, center + dir * 48.0, center + dir * s.radius, LINE_W, 0.5, 0.0, 1.0, hit_in, LINE_INK, 1.6)
+
+
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
 static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, strips := true) -> void:
 	var l := s.look

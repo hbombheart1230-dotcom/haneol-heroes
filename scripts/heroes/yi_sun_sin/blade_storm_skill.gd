@@ -89,6 +89,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
+	if _swing and is_line():
+		BladeStormFx.line_blade(ctx, self, center, dir, total)
 	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
