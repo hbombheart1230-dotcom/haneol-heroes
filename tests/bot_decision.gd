@@ -124,7 +124,9 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
 		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
+	var mine := not countered and BotHands.b("charge") and BotCrowd.start(bot, list, seen, boss, danger, now)  # 무리에 4번 (HH_BOT_CROWD=1)
 	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
+	BotCrowd.saw(bot.charge, wave, mine)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
 	var may := (SimHuman.may_hit(boss, now) if boss else true) and not hush
