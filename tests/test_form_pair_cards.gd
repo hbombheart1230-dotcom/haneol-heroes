@@ -96,6 +96,21 @@ func test_pair_is_gold_and_form_words_have_no_numbers_or_dots() -> void:
 	assert_str(c.head_text()).contains("해룡참")
 
 
+## 짝패가 섞여도 손의 높이는 평소와 같고, 이름과 한 줄은 저마다 한 줄이다.
+func test_a_hand_with_a_pair_is_as_tall_as_usual() -> void:
+	for vp: Vector2 in [Vector2(720, 1600), Vector2(1420, 1280)]:
+		var c := _cards("yi_sun_sin", vp)
+		var plain: Array[UpgradeDef] = []
+		for u in c.build.hero.upgrade_pool.upgrades:
+			if u.id in [&"haeryong_wide", &"swift", &"haeil_more"]:
+				plain.append(u)
+		c.open(plain, false, {})
+		var usual := c.card_rect(0).size.y
+		c.open([plain[0], _pair(&"dash", &"charge"), plain[1]] as Array[UpgradeDef], false, {})
+		assert_float(c.card_rect(1).size.y).is_equal_approx(usual, 1.0)
+		assert_int(UpgradeCardLayout.rows(c, c.choices[1], c.card_rect(1)).size()).is_equal(3)
+
+
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.
 func test_the_cut_runs_top_to_bottom() -> void:
 	var r := Rect2(10, 20, 184, 184)

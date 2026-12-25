@@ -18,6 +18,9 @@ const FOCUS := &"focus"
 ## 기술 그림의 금테를 잘라 내는 몫 (한쪽).
 @export var icon_trim: float = 0.086
 @export var stroke_color: Color = Color(1.0, 0.97, 0.89)
+## 영웅 그림의 빛에 맞춘 획 빛깔 (영웅 id → 색). 없으면 stroke_color. 보라는 사임당만.
+@export var tints: Dictionary = {&"yi_sun_sin": Color(0.8, 0.95, 1.0), &"gwanggaeto": Color(1.0, 0.9, 0.62),
+	&"sejong": Color(1.0, 0.86, 0.6), &"shin_saimdang": Color(0.95, 0.84, 1.0)}
 ## 쓸어버리기: 그림 전체 + 아래로 퍼지는 넓은 붓 획들 (높이 몫, 너비 몫, 진하기).
 @export var sweep_shade: float = 0.78
 @export var sweep_strokes: Array[Vector3] = [Vector3(0.66, 0.9, 0.5), Vector3(0.80, 1.15, 0.75), Vector3(0.95, 1.4, 0.95)]
@@ -25,9 +28,10 @@ const FOCUS := &"focus"
 @export var focus_shade: float = 0.88
 @export var focus_zoom: float = 1.5
 @export var focus_center: Vector2 = Vector2(0.58, 0.42)
-@export var focus_stroke_at: Vector2 = Vector2(0.52, 0.72)
-@export var focus_stroke_size: Vector2 = Vector2(1.35, 0.17)
-@export var focus_stroke_deg: float = -24.0
+@export var focus_from: Vector2 = Vector2(1.08, 0.47)
+@export var focus_to: Vector2 = Vector2(-0.04, 0.98)
+@export var focus_width: float = 0.135
+@export var focus_alpha: float = 0.8
 
 @export_group("짝 그림")
 ## 두 그림을 가르는 물결: 위 끝 x, 아래 끝 x, 휘는 폭.
@@ -38,6 +42,10 @@ const FOCUS := &"focus"
 @export var pair_scale: float = 1.05
 @export var pair_first: Vector2 = Vector2(-0.22, -0.05)
 @export var pair_second: Vector2 = Vector2(0.18, 0.0)
+
+## 짝패 글 크기: 한 줄 더 있어도 평소 손과 같은 높이가 되게.
+@export var pair_name_px: int = 38
+@export var pair_line_px: int = 24
 
 @export_group("고른 뒤 붓글씨")
 @export var name_px: int = 104
@@ -59,6 +67,10 @@ static func get_default() -> FormPairUiData:
 		if _cached == null:
 			_cached = FormPairUiData.new()
 	return _cached
+
+
+func tint(hero: HeroData) -> Color:
+	return tints.get(hero.id, stroke_color) if hero else stroke_color
 
 
 func side_word(side: StringName) -> String:

@@ -1,6 +1,6 @@
 extends SceneTree
-## 변형 고르기 · 짝패 · 고른 뒤 붓글씨 (32): 순신, 가짜 자료를 진짜 main 장면의 패 화면에 띄운다. 화면의 글은 [글] 줄로.
-## godot --path . --rendering-driver opengl3 --resolution 1080x2400 --fixed-fps 60 -s res://tools/shots/form_pair_shot.gd -- <출력 폴더> [영웅]
+## 변형 고르기 · 짝패 · 고른 뒤 붓글씨 (32): 순신 전부, 다른 영웅 하나씩, 영어, 가짜 자료를 진짜 main 장면의 패 화면에 띄운다. 화면의 글은 [글] 줄로.
+## godot --path . --rendering-driver opengl3 --resolution 1080x2400 --fixed-fps 60 -s res://tools/shots/form_pair_shot.gd -- <출력 폴더>
 
 const FORMS := {
 	&"tap": [["해룡참 · 검기 폭풍", "검기가 넓게 쏟아진다"], ["해룡참 · 거듭 베기", "벤 자리를 또 벤다"]],
@@ -8,6 +8,10 @@ const FORMS := {
 	&"charge": [["칼바람 · 세 갈래", "양옆까지 함께 벤다"], ["칼바람 · 외줄기", "한 줄로 멀리 벤다"]],
 	&"counter": [["울돌목 · 사방 검기", "둘레를 모두 벤다"], ["울돌목 · 이어 베기", "이어서 거듭 벤다"]]}
 const PAIRS := [["물결 탄 칼바람", "파도 끝에서 또 벤다", &"dash", &"charge"], ["울돌목의 용", "반격하면 용이 솟는다", &"counter", &"tap"]]
+const OTHERS := {
+	"gwanggaeto": [["땅 가르기", "땅이 넓게 갈라진다", &"tap"], ["여진", "떨림이 거듭 퍼진다", &"tap"]],
+	"sejong": [["스물여덟 자", "글자가 가득 박힌다", &"tap"], ["되울림", "맞은 적이 또 울린다", &"tap"]],
+	"shin_saimdang": [["화접도", "나비 떼가 날아든다", &"tap"], ["한 놈 물기", "한 놈만 끝까지 문다", &"tap"]]}
 
 
 func _initialize() -> void:
@@ -34,13 +38,58 @@ func _run() -> void:
 		hand.insert(1 + i, _pair(PAIRS[i]))
 		await _open(m, out, "pair_%d" % i, hand, false)
 		m.seal_choice.close()
-	await _open(m, out, "last", [_form(&"tap", 0), _form(&"tap", 1)], true)
-	m.seal_choice.pick(0)
+	await _name_over_a_crowd(m, out)
+	for id: String in OTHERS:
+		_hero(m, id)
+		await _open(m, out, "hero_" + id, [_fake(OTHERS[id][0], 0), _fake(OTHERS[id][1], 1)], true)
+		m.seal_choice.close()
+	_hero(m, "yi_sun_sin")
+	Loc.english = true
+	Loc.apply(Loc.EN)
+	await _open(m, out, "en_form", [_fake(["Storm of Blades", "Blades flood the field", &"tap"], 0), _fake(["Second Cut", "The wound is cut again", &"tap"], 1)], true)
+	m.seal_choice.close()
+	var hand: Array = normal.filter(func(u: UpgradeDef) -> bool: return u.id in [&"haeryong_wide", &"swift"])
+	hand.insert(1, _pair(["Blades on the Wave", "The wave cuts once more", &"dash", &"charge"]))
+	await _open(m, out, "en_pair", hand, false)
+	m.seal_choice.close()
+	quit()
+
+
+## 다른 영웅의 패 화면 (판은 그대로 두고 패 화면이 읽는 영웅만 바꾼다).
+func _hero(m: Node, id: String) -> void:
+	var b := RunBuild.new()
+	b.hero = load("res://data/heroes/%s.tres" % id) as HeroData
+	m.seal_choice.cards.build = b
+
+
+## 졸병 열둘이 겨누는 한가운데서 이름이 써질 때.
+func _name_over_a_crowd(m: Node, out: String) -> void:
+	var p := m.player as Player
+	p.process_mode = Node.PROCESS_MODE_DISABLED
+	var list: Array[Enemy] = []
+	for i in 14:
+		var far := i >= 6
+		var ang := TAU * (i - 6) / 8.0 + 0.2 if far else TAU * i / 6.0
+		var e := (m.get_node("EnemySpawner") as EnemySpawner).spawn_at(load("res://data/enemies/%s.tres" % ("waegun_elite" if i == 12 else "waegun_soldier")) as EnemyData,
+			p.global_position + Vector2.from_angle(ang) * (270.0 if far else 135.0))
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		list.append(e)
+	for i in 60:
+		await process_frame
+	await _open(m, out, "last", [_form(&"dash", 0), _form(&"dash", 1)], true)
+	m.seal_choice.pick(1)
+	for i in list.size():
+		var a := list[i].attack
+		a.state = EnemyAttack.State.READY
+		a.begin_windup(list[i].global_position, p)
+		a.tick(0.04 * (list.size() - i), list[i].global_position, p)
+		list[i].queue_redraw()
 	for f in 80:
 		await RenderingServer.frame_post_draw
 		if f in [6, 14, 34, 66, 78]:
 			root.get_texture().get_image().save_png("%s/name_%02d.png" % [out, f])
-	quit()
+	for e in list:
+		e.queue_free()
 
 
 func _open(m: Node, out: String, name: String, list: Array, major: bool) -> void:
@@ -60,6 +109,13 @@ func _open(m: Node, out: String, name: String, list: Array, major: bool) -> void
 		for r in UpgradeCardLayout.rows(c, c.choices[i], c.card_rect(i)):
 			t.append(String(r["text"]))
 		print("[글] %s|%s|%s" % [name, c.choices[i].id, " / ".join(t)])
+
+
+func _fake(p: Array, i: int) -> UpgradeDef:
+	var u := _form(p[2], i)
+	u.title = p[0]
+	u.line = p[1]
+	return u
 
 
 func _form(slot: StringName, i: int) -> UpgradeDef:

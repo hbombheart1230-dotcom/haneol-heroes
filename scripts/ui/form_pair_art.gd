@@ -5,6 +5,10 @@ extends RefCounted
 
 const ROUND := 0.09
 const CUT_STEPS := 28
+## brush_arrow.png의 아래 팔 (굵게 시작해 끝이 갈라지는 한 획): 그림 속 시작점, 끝점, 폭 (px).
+const SLASH_FROM := Vector2(178, 133)
+const SLASH_TO := Vector2(2, 218)
+const SLASH_WIDE := 60.0
 
 
 static func is_form(u: UpgradeDef) -> bool:
@@ -42,7 +46,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 		var sk := skill_at(b, u.form_of)
 		if sk == null or sk.icon == null:
 			return false
-		_form(c, sk.icon, u.side, r, a)
+		_form(c, sk.icon, u.side, r, a, FormPairUiData.get_default().tint(b.hero))
 	elif is_pair(u):
 		var one := skill_at(b, u.pair[0])
 		var two := skill_at(b, u.pair[1])
@@ -54,20 +58,22 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	return true
 
 
-static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float) -> void:
+static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float, tint: Color) -> void:
 	var d := FormPairUiData.get_default()
 	var clip := rounded(r)
 	var inner := Rect2(Vector2.ONE * d.icon_trim, Vector2.ONE * (1.0 - d.icon_trim * 2.0))
 	var full := Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.position)
 	if side == FormPairUiData.SWEEP:
-		_piece(c, icon, full, clip, _shade(d.sweep_shade, a), inner)
+		_piece(c, icon, full, clip, _shade(d.sweep_shade, a), _uv(inner))
 		for s in d.sweep_strokes:
-			_piece(c, InkPaint.CRESCENT, _placed(r, Vector2(0.5, s.x), Vector2(s.y * 0.42, s.y), 90.0), clip, Color(d.stroke_color, s.z * a))
+			_piece(c, InkPaint.CRESCENT, _placed(r, Vector2(0.5, s.x), Vector2(s.y * 0.42, s.y), 90.0), clip, Color(tint, s.z * a))
 	else:
 		var size := inner.size / d.focus_zoom
 		var at := (d.focus_center - size * 0.5).clamp(inner.position, inner.end - size)
-		_piece(c, icon, full, clip, _shade(d.focus_shade, a), Rect2(at, size))
-		_piece(c, InkPaint.STROKE, _placed(r, d.focus_stroke_at, d.focus_stroke_size, d.focus_stroke_deg), clip, Color(d.stroke_color, a))
+		_piece(c, icon, full, clip, _shade(d.focus_shade, a), _uv(Rect2(at, size)))
+		var tex := InkPaint.ARROW_HEAD
+		_piece(c, tex, _strip(r.position + r.size * d.focus_from, r.position + r.size * d.focus_to, d.focus_width * r.size.x), clip,
+			Color(tint, d.focus_alpha * a), Transform2D().scaled(Vector2.ONE / tex.get_size()) * _strip(SLASH_FROM, SLASH_TO, SLASH_WIDE))
 	_edge(c, clip, a)
 
 
@@ -85,7 +91,7 @@ static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: fl
 	for half: Array in [[one, left, d.pair_first], [two, right, d.pair_second]]:
 		var xf := Transform2D(Vector2(r.size.x * d.pair_scale, 0), Vector2(0, r.size.y * d.pair_scale), r.position + r.size * (half[2] as Vector2))
 		for part in Geometry2D.intersect_polygons(half[1], clip):
-			_piece(c, half[0], xf, part, Color(1, 1, 1, a), inner)
+			_piece(c, half[0], xf, part, Color(1, 1, 1, a), _uv(inner))
 	var lines := InkBatch.new()
 	_ribbon(lines, cut, d.cut_px * 2.2, Color(UiStyle.INK, a))
 	_ribbon(lines, cut, d.cut_px, Color(UiStyle.GOLD.lightened(0.15), a))
@@ -114,14 +120,24 @@ static func rounded(r: Rect2) -> PackedVector2Array:
 	return out
 
 
+static func _uv(part: Rect2) -> Transform2D:
+	return Transform2D(Vector2(part.size.x, 0), Vector2(0, part.size.y), part.position)
+
+
+## from → to로 뻗는 폭 wide의 띠 (화면과 그림 양쪽에 같은 꼴로 쓴다).
+static func _strip(from: Vector2, to: Vector2, wide: float) -> Transform2D:
+	var side := (to - from).normalized().orthogonal() * -wide
+	return Transform2D(to - from, side, from - side * 0.5)
+
+
 ## 그림 tex(칸 uv)를 xf 자리에 놓되 clip 안만.
-static func _piece(c: CanvasItem, tex: Texture2D, xf: Transform2D, clip: PackedVector2Array, col: Color, uv: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+static func _piece(c: CanvasItem, tex: Texture2D, xf: Transform2D, clip: PackedVector2Array, col: Color, uv: Transform2D = Transform2D.IDENTITY) -> void:
 	var inv := xf.affine_inverse()
 	var quad := xf * PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
 	for poly in Geometry2D.intersect_polygons(quad, clip):
 		var uvs := PackedVector2Array()
 		for p in poly:
-			uvs.append(uv.position + uv.size * (inv * p))
+			uvs.append(uv * (inv * p))
 		c.draw_colored_polygon(poly, col, uvs, tex)
 
 
