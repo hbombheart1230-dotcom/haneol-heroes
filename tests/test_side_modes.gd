@@ -44,9 +44,9 @@ func test_mode_data() -> void:
 	assert_object(h).is_not_null()
 	assert_str(e.title).is_equal("끝없는 싸움")
 	assert_str(h.title).is_equal("적장 사냥")
-	assert_bool(e.free).is_true()
-	assert_bool(h.free).is_false()
-	assert_int(h.free_steps).is_equal(3)
+	assert_int(h.free_steps).is_equal(0)  # 둘 다 전부 전체판 (사용자 12-25)
+	assert_int(e.free_steps).is_equal(0)
+	assert_bool(e.free or h.free).is_false()
 	assert_object(load("res://data/stages/%s.tres" % e.stage_id)).is_not_null()
 	var rx := RegEx.create_from_string("[A-Za-z]")
 	for d: SideModeData in [e, h]:  # 화면 글에 외래어·영문 없음 ({값} 자리 빼고)
@@ -150,18 +150,24 @@ func test_bots_do_not_record() -> void:
 	assert_dict(SideRecords.best(SideMode.ENDLESS, &"yi_sun_sin")).is_empty()
 
 
-## 잠금: 끝없는 싸움은 늘 열림. 적장 사냥은 전체판이 없으면 앞 3칸까지, 사면 다.
+## 잠금: 둘 다 전체판이 있어야 들어간다 (사용자 12-25 "무한 웨이브는 전부 유료지"). 시험판(규칙 꺼짐)은 다 열림.
 func test_locks() -> void:
-	assert_bool(SideMode.step_locked(SideMode.HUNT, 8)).is_false()  # 잠금 규칙이 꺼진 판 (시험판 기본)
+	var hero := HeroData.new()
+	hero.id = &"yi_sun_sin"
+	SideMode.data(SideMode.HUNT).ready = true
+	for m: StringName in SideMode.ORDER:
+		assert_bool(SideMode.locked(m) or SideMode.step_locked(m, 8)).is_false()  # 잠금 규칙이 꺼진 판 (시험판 기본)
 	_lock_on()
-	assert_bool(SideMode.locked(SideMode.ENDLESS)).is_false()
-	assert_bool(SideMode.step_locked(SideMode.ENDLESS, 99)).is_false()
-	assert_bool(SideMode.locked(SideMode.HUNT)).is_false()  # 맛보기가 있으니 들어갈 수는 있다
-	for i in 3:
-		assert_bool(SideMode.step_locked(SideMode.HUNT, i)).is_false()
-	assert_bool(SideMode.step_locked(SideMode.HUNT, 3)).is_true()
+	for m: StringName in SideMode.ORDER:
+		assert_bool(SideMode.locked(m)).is_true()
+		assert_bool(SideMode.step_locked(m, 0)).is_true()
+		assert_bool(SideMode.start(m, hero)).is_false()
+		assert_that(SideMode.active).is_equal(&"")
 	GameSettings.full_unlocked = true
-	assert_bool(SideMode.step_locked(SideMode.HUNT, 3)).is_false()
+	for m: StringName in SideMode.ORDER:
+		assert_bool(SideMode.locked(m) or SideMode.step_locked(m, 8)).is_false()
+		assert_bool(SideMode.start(m, hero)).is_true()
+		SideMode.stop()
 
 
 class FakeMain extends Node:

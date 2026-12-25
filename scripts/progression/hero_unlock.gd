@@ -2,7 +2,8 @@ class_name HeroUnlock
 extends RefCounted
 ## 영웅 순서대로 열기 판정 (순수 로직, 규칙은 data/progression/hero_unlock_order.tres — HeroUnlockOrder).
 ## 열림: 규칙 꺼짐 · 넷 다 열린 저장(GameSettings.heroes_all_open) · 전체판 구매 · 순서 첫 영웅 ·
-##        바로 앞 영웅이 자기 첫 전장(need_slot)을 보통(need_level)으로 이김 (DifficultyUnlock.cleared_at).
+##        바로 앞 영웅이 자기 첫 전장(need_slot)을 보통(need_level)으로 이김 (DifficultyUnlock.cleared_at) ·
+##        제 첫 전장을 이미 이긴 영웅 (사서 먼저 해 본 영웅은 환불 뒤에도 무료 첫 전장을 할 수 있게, 메인 12-25).
 ## 넷이 다 열리는 순간 heroes_all_open을 켠다 (저장은 부른 쪽) — 그 뒤로는 기록과 상관없이 열림.
 
 const RULES_PATH := "res://data/progression/hero_unlock_order.tres"
@@ -44,13 +45,16 @@ static func is_open(hero: HeroData, heroes: Array) -> bool:
 	if i <= 0:  # 첫 영웅, 또는 순서에 없는 영웅 (새로 더한 영웅이 실수로 영영 잠기지 않게)
 		return true
 	var prev := _by_id(heroes, order[i - 1])
-	if prev == null or prev.campaign == null:
+	if prev == null or prev.campaign == null or rules().need_slot >= prev.campaign.ids().size():
 		return true
-	var ids := prev.campaign.ids()
+	return _won_first(prev) or _won_first(hero)
+
+
+## 이 영웅이 제 첫 전장(need_slot)을 need_level로 이겼나.
+static func _won_first(h: HeroData) -> bool:
+	var ids := h.campaign.ids() if h.campaign else ([] as Array[StringName])
 	var need := rules().need_slot
-	if need >= ids.size():
-		return true
-	return DifficultyUnlock.cleared_at(prev.id, rules().need_level).has(String(ids[need]))
+	return need < ids.size() and DifficultyUnlock.cleared_at(h.id, rules().need_level).has(String(ids[need]))
 
 
 ## 고를 수 있는 영웅만 (원정 목록·전장 고르기의 영웅 바꾸기).
@@ -134,7 +138,7 @@ static func pending_reveal(heroes: Array) -> StringName:
 	var order := rules().order
 	for i in range(1, order.size()):
 		var h := _by_id(heroes, order[i])
-		if h and is_open(h, heroes) and not GameSettings.hero_unlock_seen.has(String(h.id)):
+		if h and is_open(h, heroes) and not _won_first(h) and not GameSettings.hero_unlock_seen.has(String(h.id)):  # 이미 이겨 본 영웅은 '새로 열린' 영웅이 아니다
 			return h.id
 	return &""
 

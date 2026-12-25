@@ -110,6 +110,29 @@ func test_owner_and_rules_off_never_see_the_panel() -> void:
 	assert_bool(sel.purchase_panel.visible).is_false()
 
 
+## 열리는 것 다섯 줄 (12-25 적장 사냥·네 영웅): 폰·폴드, 조건이 있든 없든 값 줄 위에서 끝나고, 영어도 창 폭 안에 들어간다.
+func test_five_lines_fit_above_the_price() -> void:
+	assert_int(PurchasePanel.LINES.size()).is_equal(5)
+	var panel: PurchasePanel = auto_free(PurchasePanel.new())
+	add_child(panel)
+	for en: bool in [false, true]:
+		Loc.apply(Loc.EN if en else Loc.KO)
+		for s: String in PurchasePanel.LINES:
+			if en:
+				assert_str(Loc.t(s)).is_not_equal(s)
+			var px := UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(s), 28, 648.0 - 96.0, 16)
+			assert_int(px).override_failure_message(s).is_greater_equal(22)
+			assert_float(UiStyle.BODY_FONT.get_string_size("· " + Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(648.0 - 95.0)
+		for wait: String in ["", "가\n나"]:
+			panel.condition = wait
+			var p := panel.panel_rect()
+			var last := 214.0 + (PurchasePanel.WAIT_H if wait != "" else 0.0) + (PurchasePanel.LINES.size() - 1) * PurchasePanel.ROW
+			var price_top := p.size.y - 346.0 - PurchasePanel.PRICE_ROW * (panel.price_rows(p.size.x).size() - 1) - PurchasePanel.PRICE_PX
+			assert_float(last + 8.0).is_less_equal(price_top)
+			assert_float(p.size.y).is_less_equal(1280.0 - 80.0)
+	Loc.apply(Loc.KO)
+
+
 func test_hell_condition_says_hard_first() -> void:
 	var e := load("res://data/difficulty/hell.tres") as DifficultyData
 	assert_str(e.buy_condition).contains("어려움으로 이기면")
