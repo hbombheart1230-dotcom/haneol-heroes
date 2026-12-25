@@ -53,7 +53,7 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 	var many := SkillRows.many_of(level)
 	if wide > 0 and k == 0:
 		var size := 1.0 + BIG * wide
-		var band: GlyphWideBand = MetaRef.valid(inner.get_meta(&"wide_band", null))
+		var band: GlyphWideBand = GlyphWideBand.of(inner)
 		if band != null and band.width > 0.0:  # 31: 글자 줄이 맞는 띠의 한가운데에서 띠 폭(95%)만큼 크게 — 그림 = 판정 폭
 			size = clampf(band.width * 0.95 / (OrbitGlyphs.GLYPH_PX * o.glyph_scale), 1.0, 3.2)
 			var zig := o.rows >= 3 and many == 0  # 둘째 줄이 있으면 안·바깥에 번갈아 서서 띠를 채운다 (줄 수는 그대로)
@@ -71,8 +71,8 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 			consonants(o, inner)
 			o.draw_offset = -EDGE_IN * minf(wide / 4.0, 1.0)
 			thin(o, size)
-	elif wide > 0 and many == 0 and k == 1 and o.rows >= 3 and MetaRef.valid(inner.get_meta(&"wide_band", null)) != null:
-		var band2: GlyphWideBand = MetaRef.valid(inner.get_meta(&"wide_band", null))
+	elif wide > 0 and many == 0 and k == 1 and o.rows >= 3 and GlyphWideBand.of(inner) != null:
+		var band2: GlyphWideBand = GlyphWideBand.of(inner)
 		var sz := clampf(band2.width * 0.95 / (OrbitGlyphs.GLYPH_PX * o.glyph_scale), 1.0, 3.2) * ZIG_SIZE
 		sz = minf(sz, OUTER_MAX_K * inner.glyph_scale / o.glyph_scale)
 		o.glyph_scale *= sz
