@@ -11,6 +11,7 @@ uniform float tall = 130.0;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.27, 0.19, 0.13, 1.0);
 uniform vec4 sand : source_color = vec4(0.56, 0.46, 0.35, 1.0);
+uniform vec4 earth : source_color = vec4(0.58, 0.4, 0.17, 1.0);  // 만주 무대의 흙빛
 uniform vec4 light : source_color = vec4(0.82, 0.74, 0.61, 1.0);
 
 varying vec2 at;
@@ -38,7 +39,9 @@ void fragment() {
 	c = mix(c, sand.rgb * 0.8, smoothstep(0.32, 0.39, v));
 	c = mix(c, light.rgb, smoothstep(0.52, 0.6, v));
 	c = mix(pit.rgb, c, smoothstep(0.35, 0.75, inside));  // 먹 윤곽
-	c = mix(pit.rgb, c, smoothstep(-4.0, 24.0, above));  // 밑동은 그늘
+	c = mix(pit.rgb, c, smoothstep(-4.0, 14.0, above));  // 땅에 박힌 줄은 그늘
+	float dirt = 1.0 - smoothstep(tall * 0.1, tall * 0.42, above + (n - 0.5) * tall * 0.45);  // 밑동에는 무대의 흙이 붙어 올라온다
+	c = mix(c, mix(earth.rgb * 0.62, earth.rgb, smoothstep(0.35, 0.65, dry)), dirt * 0.85 * smoothstep(2.0, 12.0, above));
 	float a = t.a * smoothstep(-1.0, 1.5, above) * (1.0 - smoothstep(0.45, 1.0, sink + (n - 0.5) * 0.3));
 	COLOR = vec4(c * a, a);
 }

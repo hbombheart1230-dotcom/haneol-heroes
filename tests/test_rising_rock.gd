@@ -45,6 +45,9 @@ func test_rank_order() -> void:
 	var worn := _foe(Vector2.ZERO, SOLDIER)
 	worn.health.current = 10
 	assert_object(StrongestFoe.of([worn, soldier] as Array[Enemy])).is_same(soldier)
+	var lone := _foe(Vector2(500, 0), SOLDIER)
+	lone.health.current = lone.health.max * 5
+	assert_object(StrongestFoe.of([lone, worn, soldier] as Array[Enemy])).is_same(soldier)  # 졸병뿐이면 빽빽한 자리
 	assert_object(StrongestFoe.of([] as Array[Enemy])).is_null()
 
 

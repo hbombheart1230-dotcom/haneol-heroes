@@ -12,6 +12,7 @@ const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
 const TALL := 1.7   ## 바위 높이 = 적 키의 이 배
+const LEAST := 92.0  ## 졸병에게도 중장에게 솟는 크기로
 const ROCK := preload("res://assets/props/manchuria/rock_sharp.png")  ## 만주 무대의 뾰족한 바위 그림 (풀은 도려 쓴다)
 ## 그림에서 바위만 도린 윤곽 (그림 px)과 땅 높이·가운데·옆으로 줄이는 몫 (더 곧추선 모습).
 const CUT := [Vector2(40, 114), Vector2(56, 96), Vector2(70, 66), Vector2(82, 44), Vector2(98, 26), Vector2(114, 9), Vector2(137, 0), Vector2(143, 10), Vector2(147, 26),
@@ -42,7 +43,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	fx.foe = p_foe
 	fx.data = d
 	fx.gather = maxf(time, 0.01)
-	fx.tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), 60.0, 210.0) * TALL
+	fx.tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, 210.0) * TALL
 	var at := p_foe.global_position
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
 	fx._storm = GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
@@ -136,6 +137,7 @@ func _burst() -> void:
 	_rock.position = Vector2(0, 5)  # 발밑에서 (몸 아래 층이라 몸은 안 덮는다)
 	add_child(_rock)
 	if is_instance_valid(_storm):
+		_storm.rocks(global_position, tall * 0.5, 7, 0.55, 0.9)  # 밀려 올라온 흙과 돌
 		for i in 4:  # 발 둘레로 튀는 잔돌 (몸 위로 날지 않게 양옆에서)
 			_storm.rock(global_position + Vector2((1.0 if i % 2 == 0 else -1.0) * tall * VfxRng.range_f(0.45, 0.7), VfxRng.range_f(-4.0, 10.0)), 0.6)
 
