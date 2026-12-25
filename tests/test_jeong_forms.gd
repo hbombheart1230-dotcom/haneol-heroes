@@ -3,7 +3,7 @@ extends CardsV4Rig
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
-const FULL := {&"jeong_wide": 3, &"jeong_dmg": 3}
+const FULL := {&"jeong_wide": 3, &"jeong_dmg": 3, &"glyph_burst": 1}
 
 
 func _finish(form: StringName, foes: Array) -> Dictionary:
@@ -39,7 +39,7 @@ func _run(fx: Node, secs: float) -> void:
 func after_test() -> void:
 	super.after_test()
 	for n in get_children():
-		if n is StampLetterFx or n is GaleLettersFx or n is GlyphWriter or n is Projectile:
+		if n is StampLetterFx or n is GaleLettersFx or n is GlyphWriter or n is Projectile or n is OrbitGlyphs:
 			n.free()
 
 
@@ -69,7 +69,7 @@ func test_stamp_is_over_bodies_only_while_it_lands() -> void:
 
 func test_stamp_fits_the_foe() -> void:
 	var last := 0.0
-	for kind: EnemyData in [SOLDIER, MID, BOSS]:
+	for kind: EnemyData in [SOLDIER, preload("res://data/enemies/elite_warrior.tres"), BOSS]:
 		var fx: StampLetterFx = _finish(&"jeong_stamp", [[Vector2(40, 0), kind]]).fx.back()
 		var k := fx.size() / fx.tall
 		assert_float(k).is_greater(last)
