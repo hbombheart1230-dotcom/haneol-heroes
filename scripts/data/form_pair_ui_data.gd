@@ -1,0 +1,59 @@
+class_name FormPairUiData
+extends Resource
+## 변형 고르기 · 짝패 화면의 말과 크기 (32, 사용자 12-25 "짝패랑 변형은 넣자 특색있게"). 값: data/ui/form_pair_ui.tres.
+## 크기는 그림 한 변에 대한 몫.
+
+const PATH := "res://data/ui/form_pair_ui.tres"
+const SWEEP := &"sweep"
+const FOCUS := &"focus"
+
+@export_group("말")
+@export var head: String = "%s 완성! 하나를 고르세요"
+@export var sweep_word: String = "쓸어버리기"
+@export var focus_word: String = "몰아치기"
+
+@export_group("변형 그림")
+## 기술 그림의 금테를 잘라 내는 몫 (한쪽).
+@export var icon_trim: float = 0.086
+@export var stroke_color: Color = Color(1.0, 0.97, 0.89)
+## 쓸어버리기: 그림 전체 + 아래로 퍼지는 넓은 붓 획들 (높이 몫, 너비 몫, 진하기).
+@export var sweep_shade: float = 0.78
+@export var sweep_strokes: Array[Vector3] = [Vector3(0.66, 0.9, 0.5), Vector3(0.80, 1.15, 0.75), Vector3(0.95, 1.4, 0.95)]
+## 몰아치기: 바싹 당긴 그림 + 곧은 한 획.
+@export var focus_shade: float = 0.88
+@export var focus_zoom: float = 1.5
+@export var focus_center: Vector2 = Vector2(0.52, 0.42)
+@export var focus_stroke_at: Vector2 = Vector2(0.52, 0.72)
+@export var focus_stroke_size: Vector2 = Vector2(1.35, 0.17)
+@export var focus_stroke_deg: float = -24.0
+
+@export_group("짝 그림")
+## 두 그림을 가르는 물결: 위 끝 x, 아래 끝 x, 휘는 폭.
+@export var cut_top: float = 0.74
+@export var cut_bottom: float = 0.26
+@export var cut_bend: float = 0.10
+@export var cut_px: float = 6.0
+@export var pair_scale: float = 1.05
+@export var pair_first: Vector2 = Vector2(-0.22, -0.05)
+@export var pair_second: Vector2 = Vector2(0.18, 0.0)
+
+@export_group("고른 뒤 붓글씨")
+@export var name_px: int = 76
+@export var name_y: float = 0.3
+@export var name_write: float = 0.3
+@export var name_hold: float = 0.6
+@export var name_out: float = 0.3
+
+static var _cached: FormPairUiData
+
+
+static func get_default() -> FormPairUiData:
+	if _cached == null:
+		_cached = load(PATH) as FormPairUiData if ResourceLoader.exists(PATH) else null
+		if _cached == null:
+			_cached = FormPairUiData.new()
+	return _cached
+
+
+func side_word(side: StringName) -> String:
+	return sweep_word if side == SWEEP else focus_word

@@ -47,6 +47,7 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
 	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
 	_add(sets, UiStyle.TITLE_FONT, "강화를 하나 고르세요", 46, 8)
+	_forms(c, b.hero, w, sets)
 	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
 	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
 	for st in g.size.size():
@@ -61,10 +62,25 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 	return out
 
 
+## 변형 고르기 제목과, 고른 뒤 붓글씨 이름 (FormNameBrush).
+static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) -> void:
+	for pool: UpgradePool in [hero.major_pool, hero.upgrade_pool]:
+		for u in pool.upgrades if pool else ([] as Array[UpgradeDef]):
+			if not FormPairArt.special(u):
+				continue
+			var nm := FormPairArt.name_of(u)
+			_add(sets, UiStyle.TITLE_FONT, nm, UiStyle.fit_px(UiStyle.TITLE_FONT, nm, FormPairUiData.get_default().name_px, w * 0.8), 8)
+			if FormPairArt.is_form(u):
+				c.choices = [u] as Array[UpgradeDef]
+				c.major = true
+				var head := c.head_text()
+				_add(sets, UiStyle.TITLE_FONT, head, UiStyle.fit_px(UiStyle.TITLE_FONT, head, 46, w - 32.0), 8)
+
+
 ## 패 u 한 장 (가진 패 stacks)의 글을 UpgradeCards._draw_card와 같은 크기·테두리로 모은다.
 static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary) -> void:
 	var list: Array[UpgradeDef] = []
-	for i in CARDS:
+	for i in 2 if FormPairArt.is_form(u) else CARDS:  # 변형은 두 장이라 패가 넓다
 		list.append(u)
 	c.choices = list
 	c.major = major

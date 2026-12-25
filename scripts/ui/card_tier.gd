@@ -13,7 +13,7 @@ const SKILL_TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter"
 static func of(u: UpgradeDef, major: bool, pair: SynergyDef) -> Tier:
 	if major:
 		return Tier.MAJOR
-	if pair != null:
+	if pair != null or FormPairArt.is_pair(u):
 		return Tier.PAIR
 	if u != null and not u.mods.is_empty() and SKILL_TARGETS.has(u.mods[0].target):
 		return Tier.SKILL

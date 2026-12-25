@@ -199,9 +199,9 @@ func _draw() -> void:
 	var vp := _vp()
 	var k := clampf(_age / 0.25, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, dim * k))
-	var head := "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+	var head := head_text()
 	var top := card_rect(0).position.y
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, 46, Color(UiStyle.GOLD, k), vp.x,
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, UiStyle.fit_px(UiStyle.TITLE_FONT, head, 46, vp.x - 32.0), Color(UiStyle.GOLD, k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 8)
 	var track_y := maxf(top - 100.0, BranchShowData.get_default().track_px + 10.0)  # 갈래 칸 (12-14 가): 제목 위
 	var room := headline == "" or track_y - 56.0 >= 34.0  # 패가 아주 길어 위가 좁으면: 머리 줄이 먼저 (독립 검토 12-14)
@@ -221,6 +221,14 @@ func _draw() -> void:
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
+
+
+## 화면 제목. 변형 고르기면 완성한 기술 이름과 함께.
+func head_text() -> String:
+	var sk := FormPairArt.skill_at(build, choices[0].form_of) if major and not choices.is_empty() and FormPairArt.is_form(choices[0]) else null
+	if sk:
+		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
+	return "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
 
 
 ## 이번 영웅의 강화 패 더미 (갈래가 있는 곳). 없으면 null.
@@ -268,7 +276,9 @@ func _draw_card(i: int, k: float) -> void:
 	r.position.y += (1.0 - k) * 60.0 * (1.0 + i * 0.3)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
 	var pic := icon_of(u)
-	if pic:
+	if FormPairArt.draw(self, build, u, ir, k):
+		pass
+	elif pic:
 		draw_texture_rect(pic, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
 		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))

@@ -1775,3 +1775,15 @@ msgstr "Splits into %s butterflies"
 
 msgid "번짐 범위 +%s"
 msgstr "Blast reach +%s"
+
+#: scripts/data/form_pair_ui_data.gd
+msgid "%s 완성! 하나를 고르세요"
+msgstr "%s complete! Choose one"
+
+#: scripts/data/form_pair_ui_data.gd
+msgid "쓸어버리기"
+msgstr "Sweep the crowd"
+
+#: scripts/data/form_pair_ui_data.gd
+msgid "몰아치기"
+msgstr "Strike one foe"
