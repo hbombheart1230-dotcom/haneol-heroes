@@ -29,6 +29,8 @@ extends Resource
 @export var ready_speed: float = 230.0
 @export var ready_near: float = 160.0
 @export var ready_far: float = 320.0
+## 쏘는 적은 채비 동안 이보다 가까이 안 온다 (px): 방패와 활은 활이 room_px (180) 안이면 못 고른다 (촬영 12-25).
+@export var ready_shooter: float = 280.0
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
 @export_group("차례")

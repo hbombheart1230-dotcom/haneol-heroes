@@ -42,7 +42,7 @@ static func get_ready(p: FoePairs, hero: Node2D) -> void:
 			continue
 		e.attack.hold(0.1)
 		var off := a.rotated(turn if wide else -turn) if e == p.herder else b.rotated(turn)
-		var at := hero.global_position + off.normalized() * clampf(off.length(), d.ready_near, d.ready_far)
+		var at := hero.global_position + off.normalized() * clampf(off.length(), d.ready_shooter if FoePairMoves.ranged(e) else d.ready_near, d.ready_far)
 		e.set_meta(FoePairMoves.GOAL, [p.sp.bounded(at), d.ready_speed, d.ready_near * 0.8, false])
 
 

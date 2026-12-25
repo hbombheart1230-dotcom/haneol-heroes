@@ -263,6 +263,17 @@ func test_the_second_rider_comes_from_the_dodged_side() -> void:
 		_until(FoePairs.Step.REST)
 
 
+## 외칠 채비 동안 활이 물러나 있어 방패를 세울 자리가 남는다 (가까이 왔던 활도).
+func test_the_archer_keeps_room_for_the_shield() -> void:
+	_set_up(SHIELD, DUOS[SHIELD][0], 2)
+	var bow := pairs.waiter
+	bow.global_position = Vector2(-60, -120)
+	pairs.left = pairs.data.ready_time
+	_until(FoePairs.Step.CALL)
+	assert_float(bow.global_position.length()).is_greater(pairs.data.moves[SHIELD].room_px)
+	assert_int(int(pairs.move.kind)).is_equal(FoePairMoveData.Kind.SHIELD)
+
+
 func test_normal_herd_is_the_old_one() -> void:
 	_set_up(HERD, DUOS[HERD][0], 0)
 	_until(FoePairs.Step.CALL)
