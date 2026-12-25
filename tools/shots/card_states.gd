@@ -134,15 +134,15 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 			var kinds := w.substr(5).split("_")
 			shape = int(kinds[_told % kinds.size()])
 			_told += 1
-	var many := OS.get_cmdline_user_args().has("many")  # 졸병 서른여섯이 화면 안에 고르게
-	for i in (6 if close or far else (37 if many else 15)):
+	var many := OS.get_cmdline_user_args().has("many")  # 졸병 스물넷이 화면 안에 고르게 (더 많으면 바닥 그림이 다 가린다)
+	for i in (6 if close or far else (25 if many else 15)):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		d.move_speed = 0.0
 		var at := Vector2(135, -30) if boss else (Vector2(110 + 70 * (i - 1), 28) if i <= 3 else Vector2.from_angle(TAU * (i - 4) / 11.0 + 0.55) * (100.0 + 45.0 * (i % 5)))
 		if many and i > 0:
-			at = Vector2.from_angle(i * 2.39996) * (62.0 + 45.0 * sqrt(float(i)))
+			at = Vector2.from_angle(i * 2.39996) * (62.0 + 52.0 * sqrt(float(i)))
 		if close:
 			at = [Vector2(120, 10), Vector2(210, -75), Vector2(225, 85), Vector2(60, 150), Vector2(40, -150), Vector2(-140, 60)][i]
 		if far:
