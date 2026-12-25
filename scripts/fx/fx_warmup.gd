@@ -200,8 +200,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return PatchFloor.SHADER
 	if r is EnemyAttackData and (r as EnemyAttackData).curtain_px > 0.0:  # 먹비 장막 (30)
 		return RainCurtain.RAIN
-	if r is ConstellationHoldLook:  # 세종 남는 별자리의 갈라진 판 (30)
-		return ConstellationSeam.SHADER if (r as ConstellationHoldLook).seam else null
+	if r is ConstellationSkill:  # 세종 남는 별자리의 갈라진 땅 (30)
+		return ConstellationSeam.SHADER if not (r as ConstellationSkill).hold_by_stage.is_empty() else null
 	if r is SjLetterData:  # 세종 붓 글자 (28): 표시만 — 그물째 SjBand가 데운다
 		return SjBand.SHADER
 	if r is FlowFlamesData:

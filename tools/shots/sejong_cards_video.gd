@@ -54,8 +54,6 @@ func _one(out: String, spec: String) -> void:
 	SkillGrowthData.mode = -1
 	SkillGrowthData.top_open = true
 	caster.def_of(SLOTS[parts[0]]).vfx_level = int(parts[3])
-	if parts[0] == "charge":  # 다섯째 칸 seam = 남는 별자리의 새 안 (ConstellationSeam)
-		(caster.def_of(SLOTS.charge) as ConstellationSkill).hold_look.seam = parts.size() > 4
 	var foes: Array[Enemy] = []
 	for i in 9:
 		var d := load("res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
@@ -73,7 +71,7 @@ func _one(out: String, spec: String) -> void:
 	seed(21)
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
-	var dir := "%s/%s-%s%s" % [out, parts[0], parts[1], "-seam" if parts.size() > 4 else ""]
+	var dir := "%s/%s-%s" % [out, parts[0], parts[1]]
 	DirAccess.make_dir_recursive_absolute(dir)
 	var times := PackedStringArray()
 	var draws := []

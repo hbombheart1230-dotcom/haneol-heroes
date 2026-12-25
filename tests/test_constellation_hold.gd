@@ -186,10 +186,9 @@ func test_full_hold_pulses_every_step_at_60fps() -> void:
 	assert_int(h.pulses).is_greater_equal(3)
 
 
-## 새 그림 (hold_look.seam, 30): 고동마다(마지막도) 빛이 번지고, 끝나면 아물어 스스로 사라진다. 맞는 수와 고동 수는 그대로, 구역을 넘으면 바로 없어진다.
+## 그림 (ConstellationSeam, 30): 고동마다(마지막도) 빛이 번지고, 끝나면 아물어 스스로 사라진다. 맞는 수와 고동 수는 그대로, 구역을 넘으면 바로 없어진다.
 func test_seam_closes_and_leaves_nothing() -> void:
 	var sk := (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit.charge as ConstellationSkill
-	sk.hold_look.seam = true
 	var ctx := SkillContext.new()
 	ctx.enemy_source = func() -> Array: return []
 	var fx: FxLayer = auto_free(FxLayer.new())
@@ -225,27 +224,23 @@ func _seam_in(fx: Node) -> ConstellationSeam:
 	return null
 
 
-## 켜면 판 시작에 미리 데운다 (첫 성좌진에 셰이더를 짜느라 멈칫하지 않게).
-func test_seam_shader_is_warmed_only_when_on() -> void:
-	var look := ConstellationHoldLook.new()
-	assert_object(FxWarmup.flow_shader(look)).is_null()
-	look.seam = true
-	assert_object(FxWarmup.flow_shader(look)).is_same(ConstellationSeam.SHADER)
+## 판 시작에 미리 데운다 (첫 성좌진에 셰이더를 짜느라 멈칫하지 않게): 세종의 판에서만.
+func test_seam_shader_is_warmed_for_sejong() -> void:
+	assert_array(FxWarmup.collect([load(HERO)])["flow"]).contains([ConstellationSeam.SHADER])
+	assert_array(FxWarmup.collect([load("res://data/heroes/gwanggaeto.tres")])["flow"]).not_contains([ConstellationSeam.SHADER])
 
 
-## 켜도 싸움은 그대로: 같은 자리 · 같은 적에게 준 피해, 맞은 수, 고동 수, 끝나는 틱이 끈 것과 같다. 끄면 새 그림이 안 생긴다.
+## 그림은 싸움을 안 바꾼다: 같은 자리 · 같은 적에게 준 피해, 맞은 수, 고동 수, 끝나는 틱이 화면 없는 판과 같다.
 func test_seam_changes_no_damage_hits_or_time() -> void:
 	var got := []
 	for on: bool in [false, true]:
 		var row := _rig(1.0, [Vector2(60, 0), Vector2(150, 30), Vector2(260, -40), Vector2(330, 60)] as Array[Vector2])
 		var sk: ConstellationSkill = row[2]
-		sk.hold_look = sk.hold_look.duplicate()
-		sk.hold_look.seam = on
 		var foes: Array = row[1]
 		var fx: FxLayer = auto_free(FxLayer.new())
 		add_child(fx)
 		var ctx := SkillContext.new()
-		ctx.fx = fx
+		ctx.fx = fx if on else null
 		ctx.hit_stop_enabled = false
 		ctx.enemy_source = func() -> Array: return foes
 		ctx.skill = sk
