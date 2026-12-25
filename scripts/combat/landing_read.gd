@@ -76,7 +76,7 @@ func tick(delta: float) -> void:
 		Step.WATCH:
 			if not _hero.is_dashing():
 				_pick()
-			elif left <= -data.wait_max:
+			elif left <= -data.pick_wait:
 				drop()
 		Step.LOOK:
 			_look()
@@ -146,8 +146,8 @@ func _pick() -> void:
 			best = d
 			reader = e
 			_plan = a
-	if reader == null:  # 적장이 다가오는 틈: wait_max까지 다시 본다
-		if left <= -data.wait_max:
+	if reader == null:  # 적장이 채비하거나 다가오는 틈: pick_wait까지 다시 본다
+		if left <= -data.pick_wait:
 			LandingReadWhy.add(self, LandingReadWhy.none(self))
 			drop()
 		return

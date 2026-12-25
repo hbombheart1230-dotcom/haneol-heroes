@@ -11,6 +11,8 @@ extends Resource
 @export var look_time: float = 0.35
 ## 앞 공격의 예고가 남아 있으면 이만큼 (초)까지만 기다리고, 넘으면 그만둔다.
 @export var wait_max: float = 0.8
+## 내린 뒤 이만큼 (초)까지 노릴 적장을 찾는다: 바쁘거나 먼 적장이 채비를 마치거나 다가오는 틈 (겨눔은 늘 지금 영웅 자리).
+@export var pick_wait: float = 1.5
 @export_group("걸어서 벗어날 여유")
 ## 사람 반응 (초) · 치면서 걷는 몫 (제 걷는 빠르기의 배율) · 그러고도 남아야 하는 초.
 @export var react: float = 0.35
