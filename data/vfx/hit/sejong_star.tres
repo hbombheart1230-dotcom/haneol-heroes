@@ -7,22 +7,22 @@
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-peak = 0.85
+peak = 0.6
 fill = 0.42
 peak_time = 0.2
 cool = 0.12
 trail = 0.12
-shade_life = 0.6
+shade = false
 chips = true
-chip_size = 0.13
+chip_size = 0.095
 chip_dark = Color(0.2, 0.17, 0.09, 1)
 chip_light = Color(1, 0.9, 0.58, 1)
-rise = 1.1
+rise = 1.2
 reach = 1.07
 crack = 0.8
 crack_life = 0.6
 crack_hot = false
-thick = 0.085
+thick = 0.06
 from = 0.2
 life = 0.35
 chip_from = 0.5
