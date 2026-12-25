@@ -236,7 +236,7 @@ func _more(ctx: SkillContext, center: Vector2, after: bool) -> void:
 		fx.slam = false
 	var storm := GwStorm.of(ctx.fx)
 	if storm:
-		storm.rocks(center, radius, 7 if after else 3, aftershock_rock_power if after else rock_power)
+		storm.rocks(center, radius, 12 if after else 5, aftershock_rock_power if after else rock_power)
 
 
 ## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).

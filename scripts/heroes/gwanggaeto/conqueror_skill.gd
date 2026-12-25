@@ -143,7 +143,7 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 func _erupt(ctx: SkillContext, center: Vector2) -> void:
 	var storm := GwStorm.of(ctx.fx) if restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
 	if storm:
-		storm.rocks(center, radius, 9, restamp_rocks)
+		storm.rocks(center, radius, 14, restamp_rocks)
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.

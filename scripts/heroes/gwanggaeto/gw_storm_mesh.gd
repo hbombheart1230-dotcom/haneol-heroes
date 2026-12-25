@@ -19,7 +19,7 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"rock": 2}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"rock": 6}
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
 static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물)
@@ -53,7 +53,7 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"stone":
 				_stones(b, 40)
 			&"rock":
-				_stones(b, 11)
+				_stones(b, 3, 1)  # 한 자리에 돌 하나와 부스러기 둘: 여럿이 한 점에서 나오면 뭉쳐 보인다
 			&"shaft":
 				of(&"big_crack")  # 길을 먼저 정한다
 				for way: PackedVector2Array in _ways[i]:
@@ -179,9 +179,9 @@ static func _sparks(b: Ribbons, n: int) -> void:
 
 
 ## 흙덩이·돌: 모난 조각, 먹 테 → 그늘진 몸 → 빛 받은 윗면.
-static func _stones(b: Ribbons, n: int) -> void:
+static func _stones(b: Ribbons, n: int, bigs: int = 7) -> void:
 	for i in n:
-		var big := i < 7
+		var big := i < bigs
 		var size := VfxRng.range_f(12.0, 21.0) if big else VfxRng.range_f(4.0, 9.0)
 		var c := Color(VfxRng.f(), VfxRng.range_f(0.1, 1.0), VfxRng.range_f(0.15, 0.7) if big else VfxRng.range_f(0.2, 1.0), VfxRng.f())
 		var m := VfxRng.range_i(5, 7)

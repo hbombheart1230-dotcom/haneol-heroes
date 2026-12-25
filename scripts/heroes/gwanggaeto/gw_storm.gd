@@ -83,7 +83,7 @@ func _ready() -> void:
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
-	_rocks = _layer(_over, &"rock", DEBRIS, 24, {"stones": true, "glint": 0.0})
+	_rocks = _layer(_over, &"rock", DEBRIS, 48, {"stones": true, "glint": 0.0})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
@@ -224,12 +224,12 @@ func _scorch(a: Vector2, b: Vector2, half: float, life: float, width: float) -> 
 	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
 
 
-## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 가운데 하나 + 둘레 n곳에서 (뇌진격 거듭 울림·여진, 정복자 되찍기). reach = 맞는 끝.
+## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 영웅을 비켜 둘레 n곳에서 하나씩 (뇌진격 거듭 울림·여진, 정복자 되찍기). reach = 맞는 끝.
 func rocks(at: Vector2, reach: float, n: int, power: float) -> void:
 	var turn := VfxRng.f() * TAU
 	for i in n:
-		var off := Vector2.from_angle(turn + TAU * i / n) * reach * VfxRng.range_f(0.5, 0.72)
-		_rocks.put(_at(at + off * Vector2(1.0, 0.85)), _now, VfxRng.range_f(0.0, 0.03), _pick(&"rock"), power, 0.8, 0.8)
+		var off := Vector2.from_angle(turn + TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * reach * VfxRng.range_f(0.58, 0.88)
+		_rocks.put(_at(at + off * Vector2(1.0, 0.85)), _now, VfxRng.range_f(0.0, 0.03), _pick(&"rock"), power, 0.6, 0.6)
 
 
 ## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다). wide = 옆으로만 더 벌리는 배율 (굵기는 셰이더가 px로 지킨다).
