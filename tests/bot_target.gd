@@ -17,7 +17,7 @@ const WORTH := 120.0  ## 무리의 적 하나를 거리 이만큼(px)과 맞바�
 const ADDS := 3  ## 대장전에서 졸개 무리로 치는 수
 const MIX := [2, 3]  ## 무리 먼저인 사람 (실력 +0.67 · -1.15) [둘이라는 수도 짐작]
 
-static var ASK: String = OS.get_environment("HH_BOT_TARGET")
+static var ASK: String = BotVersion.ask("HH_BOT_TARGET")
 static var STYLE: String = ASK  ## 이 사람의 방식 (mix면 판마다 reset에서 정함)
 static var c := {}
 static var _now_on: Enemy = null

@@ -13,7 +13,7 @@ const AXES := {
 }
 const STICK := 80.0
 
-static var ON: bool = OS.get_environment("HH_BOT_TWO") == "1"
+static var ON: bool = BotVersion.ask("HH_BOT_TWO") == "1"
 static var c := {}
 static var _aim_id := 0
 static var _look := -INF

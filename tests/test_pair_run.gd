@@ -14,6 +14,15 @@ func test_arms_and_tools() -> void:
 		assert_bool(FileAccess.file_exists("res://tools/sim/" + t)).is_true()
 
 
+func test_version_22_turns_its_parts_on_and_a_written_value_wins() -> void:
+	assert_str(BotVersion.pick("", "HH_BOT_ARROW", true)).is_equal("1")
+	assert_str(BotVersion.pick("", "HH_BOT_TARGET", true)).is_equal("mix")
+	assert_str(BotVersion.pick("", "HH_BOT_TWO", true)).is_equal("1")
+	assert_str(BotVersion.pick("0", "HH_BOT_ARROW", true)).is_equal("0")
+	assert_str(BotVersion.pick("", "HH_BOT_ARROW", false)).is_equal("")
+	assert_str(BotVersion.pick("", "HH_BOT_ALLY", true)).is_equal("")  # 부르기는 봇 22에서도 꺼 둔다
+
+
 func test_cells() -> void:
 	assert_array(Array(PairRun.cells_of("", "tsushima_1419", ""))).is_equal(["tsushima_1419-"])
 	assert_array(Array(PairRun.cells_of("", "tsushima_1419", "sejong-yi_sun_sin"))).is_equal(["tsushima_1419-sejong", "tsushima_1419-yi_sun_sin"])

@@ -15,6 +15,7 @@ const ARMS := {
 	"strong": {"HH_BOT_TARGET": "strong"},
 	"mix": {"HH_BOT_TARGET": "mix"},
 	"arrow": {"HH_BOT_ARROW": "1"},
+	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
@@ -88,6 +89,9 @@ func _start(g: Array) -> Array:
 		"XDG_DATA_HOME": OS.get_user_data_dir().path_join("home_%s_%d_%s" % [g[0], g[1], g[3]]),
 		"HH_AP_STAGE": (g[3] as String).get_slice("-", 0), "HH_AP_HERO": (g[3] as String).get_slice("-", 1)}  # 저장 파일이 판끼리 안 섞이게
 	env.merge(ARMS[g[0]], true)
+	if env.has("ver"):
+		env["HH_BOT"] = String(env["ver"]) + BotHands.base_of(g[2])
+		env.erase("ver")
 	var head := ""
 	for k: String in env:
 		head += "%s='%s' " % [k, env[k]]

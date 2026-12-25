@@ -18,7 +18,9 @@ static var RAW: String = _raw()
 ## 봇 17 = v17<손>: 봇 16 + 패를 사람마다 다른 취향으로 고름 (BotCardTaste: 모으던 기술 채우기·넓게/많이·속도·생존). 이름 붙은 손의 점수도 줄(row)로.
 ## 봇 18 = v18<손>: 봇 17 + 내닫기 버릇 (BotDashHabit: 남기는 칸·빈칸 누르기, 빠지기·먼 데서 들어가기, 맞고 빠지기). 패·눈·피하기는 봇 17과 같은 주사위.
 ## 봇 20 = v20<손>: 봇 18 + 그림자 사본을 몇 번 맞아 보고 배워 내닫고 비킴 (BotShadow). 사본이 없는 전장은 봇 18과 똑같다. (19는 넣지 않은 시험 판)
-static var V20: bool = RAW.begins_with("v20")
+## 봇 22 = v22<손>: 봇 20 + BotVersion.AT_22 (화살 비키기 · 여덟 중 둘은 무리 먼저 · 대장 둘). 대장이 하나인 전장에서 대장 둘은 아무것도 안 바꾼다.
+static var V22: bool = RAW.begins_with("v22")
+static var V20: bool = RAW.begins_with("v20") or V22
 static var V18: bool = RAW.begins_with("v18") or V20
 static var V17: bool = RAW.begins_with("v17") or V18
 static var V16: bool = RAW.begins_with("v16") or V17
@@ -41,7 +43,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20").trim_prefix("v22")
 
 
 static func _raw() -> String:
@@ -87,14 +89,13 @@ static func _load() -> Dictionary:
 	if V20:
 		for k: String in BotShadow.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotShadow.AXES[k]), 0.001)
-	if BotArrow.ON:
-		OVER.append("arrow=1")
 	BotAlly.add_axes(p, BotPersona.index_of(NAME))
 	if BotAlly.MODE != "":
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
-	if BotTwoBoss.ON:
-		OVER.append("two=1")
+	for k: String in BotVersion.AT_22:
+		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
+			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -117,8 +118,6 @@ static func _load() -> Dictionary:
 		OVER.append("ans_react=reader")
 	if BotFocus.ON:
 		OVER.append("focus=%.2f%s" % [BotFocus.TOP, "" if BotFocus.ONE else "each"])
-	if BotTarget.ASK != "":
-		OVER.append("target=" + BotTarget.ASK)
 	if BotHints.MEM != BotHints.PRIOR:
 		OVER.append("mem=%d" % BotHints.MEM)
 	if BotPose.ZERO:
@@ -234,7 +233,7 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((22 if V22 else 20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

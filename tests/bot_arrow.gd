@@ -1,6 +1,6 @@
 class_name BotArrow
 extends RefCounted
-## 날아오는 화살·탄을 보고 비킨다 (봇 22 후보, 12-26 player_panel.md 29절, HH_BOT_ARROW=1. 비움 = 예전 그대로).
+## 날아오는 화살·탄을 보고 비킨다 (봇 22, 12-26 player_panel.md 29절. v22이면 켜짐, HH_BOT_ARROW=1|0이 먼저).
 ## 그 전 봇: 쏘는 적의 겨눔(예고)만 봤다 — 이미 떠난 화살은 코앞에 와도 못 본 것과 같아, 화살 피해가 서툰 손이나 능숙한 손이나 비슷했다.
 ## 이제: 화면에 보인 화살마다 제 반응(react·느린 꼬리·그때 상태)만큼 지나 알아채거나 놓친다(miss·crowd). 닿을 길이면 예고와 똑같이
 ##   걷는 사람(walk_p, 이름 붙은 손은 walk 칸)은 가까운 옆으로 걷고, 안 걷는 사람과 걸어서 늦은 사람은 제 버릇대로 (dash_at: 끝 무렵이나 알아채자마자) 튕긴다.
@@ -10,7 +10,7 @@ extends RefCounted
 const SPARE := 10.0  ## 닿는 폭보다 이만큼 더 비켜 선다 (px) [짐작]
 const SOON := 1.2  ## 이보다 늦게 닿을 화살은 아직 신경 쓰지 않는다 (초) [짐작]
 
-static var ON: bool = OS.get_environment("HH_BOT_ARROW") == "1"
+static var ON: bool = BotVersion.ask("HH_BOT_ARROW") == "1"
 static var c := {}
 static var _info := {}  # 화살 인스턴스 id → {serial, notice, missed, guess, plan, …}
 static var _n := 0
