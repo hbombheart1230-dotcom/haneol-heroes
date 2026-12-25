@@ -35,6 +35,8 @@ extends Resource
 @export var retry: float = 2.0
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
 @export var steady: bool = true
+## 다른 협공들 (12-25): 두 적에게 맞는 것을 이 차례로 돌아가며 쓰고, 끝에 '몰고 기다렸다 치기'.
+@export var moves: Array[FoePairMoveData] = []
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 0.8

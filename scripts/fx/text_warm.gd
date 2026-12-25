@@ -20,6 +20,8 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	var pd := load("res://data/pairs/herd_ambush.tres") as FoePairData
 	for pair_text: Array in [[pd.call_text, pd.text_px], [pd.break_text, pd.break_px]]:  # 협공 외침·깨짐 (FxLayer.add_label)
 		out.append([UiStyle.TITLE_FONT, pair_text[0], pair_text[1], im.number_outline])
+	for m in pd.moves:
+		out.append([UiStyle.TITLE_FONT, m.call_text, pd.text_px, im.number_outline])
 	out += RewardFx.warm_texts(hero)
 	out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
 	out += hero_line_texts(hero)

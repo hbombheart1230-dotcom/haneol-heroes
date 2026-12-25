@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FoePairMoveData" format=3]
+
+; 번갈아 돌진 (12-25): 기마 둘이 다른 각도에서. 첫 돌진이 끝나고 0.8초 뒤 다음 예고 (돌진은 화면에 하나, 적장 차례의 rush_gap과 같은 값).
+; 피하는 길: 띠 너비 100, 옆으로 걸어 나간다. 말 탄 적장 둘이 함께 있을 때만.
+[ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Rush_a"]
+script = ExtResource("2_atk")
+kind = 4
+trigger_range = 9999.0
+windup = 0.9
+length = 460.0
+width = 100.0
+damage = 20
+cooldown = 2.0
+recovery = 0.9
+anim = &"run"
+
+[sub_resource type="Resource" id="Rush_b"]
+script = ExtResource("2_atk")
+kind = 4
+trigger_range = 9999.0
+windup = 0.9
+length = 460.0
+width = 100.0
+damage = 20
+cooldown = 2.0
+recovery = 1.1
+anim = &"run"
+
+[resource]
+script = ExtResource("1_move")
+kind = 2
+call_text = "번갈아 달려라!"
+first = SubResource("Rush_a")
+second = SubResource("Rush_b")
+back_dist = 280.0
+angle_min = 60.0
+gap = 0.8
+mounts = PackedStringArray("fg_rider", "yodong_rider", "gu_yan_rider")

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FoePairMoveData" format=3]
+
+; 앞뒤 가위 (12-25): 앞을 막은 쪽이 짧게 (길이 200) → 떨어진 순간 뒤로 돈 쪽이 처음 겨눈 그 줄로 좁고 길게.
+; 피하는 길: 옆으로 한 번 걸으면 둘 다 빗나간다. 뒤로 물러나면 짧은 것은 피하지만 뒤의 찌르기에 걸린다. 쏘는 적은 뒤에서 제 쏘기 한 발.
+[ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="1_move"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Front"]
+script = ExtResource("2_atk")
+kind = 6
+trigger_range = 9999.0
+windup = 0.9
+length = 200.0
+width = 100.0
+damage = 14
+cooldown = 2.0
+recovery = 0.8
+
+[sub_resource type="Resource" id="Back"]
+script = ExtResource("2_atk")
+kind = 6
+trigger_range = 9999.0
+windup = 0.8
+length = 480.0
+width = 80.0
+damage = 22
+cooldown = 2.0
+recovery = 0.9
+
+[resource]
+script = ExtResource("1_move")
+kind = 0
+call_text = "앞뒤로 막아라!"
+first = SubResource("Front")
+second = SubResource("Back")

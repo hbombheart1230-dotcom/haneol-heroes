@@ -1,0 +1,50 @@
+class_name FoePairMoveData
+extends Resource
+## 협공의 종류 하나 (data/pairs/<이름>.tres, 사용자 12-25 "협공 종류를 늘리자"): '몰고 기다렸다 치기' (herd_ambush.tres) 밖의 것.
+## 틀 (쉼 → 외침 → 자리 잡기 → 침 → 빈틈, 깨짐)은 FoePairs와 FoePairData 그대로, 여기는 자리·공격·끊는 법만 (FoePairMoves).
+## 규칙: 예고는 차례로 하나씩, 두 예고 모두 사람 반응 0.35초를 뺀 걷기로 나갈 수 있다 (tests/test_foe_pair_moves.gd), 영웅을 묶지 않는다.
+
+## PINCER 앞뒤 가위 · SHIELD 방패와 활 · RUSH 번갈아 돌진
+enum Kind { PINCER, SHIELD, RUSH }
+
+@export var kind: Kind = Kind.PINCER
+@export var call_text: String = ""
+## 먼저 치는 쪽의 공격 (SHIELD는 없음: 막기만 한다) · 뒤에 치는 쪽의 공격 (쏘는 적이면 제 쏘기 한 발).
+@export var first: EnemyAttackData
+@export var second: EnemyAttackData
+
+@export_group("자리")
+## 자리로 뛰는 빠르기 (px/초) · 이 안이면 다 온 것 (px) · 이 초 안에 못 서면 조용히 미룬다.
+@export var run_speed: float = 330.0
+@export var near_px: float = 34.0
+@export var place_max: float = 2.4
+## 영웅 곁을 돌아갈 때 영웅에게서 떨어지는 거리 · 화면 가장자리에서 떨어지는 거리 (px).
+@export var keep_px: float = 120.0
+@export var view_pad: float = 48.0
+## PINCER: 앞을 막는 쪽·뒤로 도는 쪽이 서는 거리 (영웅에서 px). RUSH: 둘째 기마가 서는 거리는 back_dist.
+@export var front_dist: float = 125.0
+@export var back_dist: float = 230.0
+## 두 적이 영웅을 사이에 두고 벌어진 각 (도): 이보다 좁으면 치지 않는다.
+@export var angle_min: float = 140.0
+## 앞뒤로 설 때 가로 몫 (세로 화면: 1보다 작으면 위아래로 눕는다).
+@export var axis_x: float = 0.55
+
+@export_group("쏘는 적")
+## 겨누는 초 · 제 쏘기 피해의 몇 배 (한 발만 쏘므로) · 겨눔이 영웅을 따라가다 굳는 법 (비면 처음 자리).
+@export var aim_time: float = 0.9
+@export var shot_mult: float = 1.0
+@export var track: AttackTrackData
+
+@export_group("방패와 활 (SHIELD)")
+## 막는 쪽이 쏘는 쪽 앞에 서는 거리 (px) · 영웅이 쏘는 쪽에서 이보다 멀어야 시작 (px).
+@export var guard_dist: float = 95.0
+@export var min_range: float = 220.0
+## 쏘는 쪽에서 볼 때 영웅이 방패에서 이 각 (도)을 벗어나거나 방패보다 안쪽이면 돌아간 것 · 방패가 이만큼 (px) 밀리면 밀친 것: 겨눔이 끊긴다.
+@export var around_deg: float = 48.0
+@export var push_px: float = 30.0
+
+@export_group("번갈아 돌진 (RUSH)")
+## 앞 돌진이 끝나고 다음 돌진 예고까지 (초, CommanderSpacingData.rush_gap과 같은 뜻).
+@export var gap: float = 0.8
+## 말 탄 적 (id).
+@export var mounts: PackedStringArray = PackedStringArray()

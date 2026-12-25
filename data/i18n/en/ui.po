@@ -1646,6 +1646,15 @@ msgstr "The Hunt Ends"
 msgid "몰아넣어라!"
 msgstr "Herd them in!"
 
+msgid "앞뒤로 막아라!"
+msgstr "Front and back!"
+
+msgid "방패 뒤에서 쏴라!"
+msgstr "Shoot from behind the shield!"
+
+msgid "번갈아 달려라!"
+msgstr "Ride in turns!"
+
 msgid "협공이 깨졌다"
 msgstr "Pincer broken"
 

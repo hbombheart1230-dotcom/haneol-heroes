@@ -46,6 +46,8 @@ static func shield_velocity(pos: Vector2, goal: Vector2, speed: float, hold_radi
 static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 	if e.data == null:
 		return chase
+	if e.has_meta(FoePairMoves.GOAL):  # 협공: 제자리로 뛰는 중 (다른 걸음·버릇 없이)
+		return FoePairMoves.walk(e)
 	if BossFallBack.active(e):  # 물러섰다 다시 뛰어듦 (BossFrameCalls)
 		return BossFallBack.steer(e, chase)
 	if BossReentry.active(e):  # 빠져서 노려보는 중: 선다 (12-23)

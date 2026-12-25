@@ -32,7 +32,7 @@ static func called(p: FoePairs, _hero: Node2D) -> void:
 	if fx == null:
 		return
 	var d := p.data
-	fx.add_label(above(p.herder, d.text_lift), d.call_text, Ink.SEAL, d.text_px)
+	fx.add_label(above(p.herder, d.text_lift), p.call_text(), Ink.SEAL, d.text_px)
 	loud_until = Time.get_ticks_msec() + int((d.call_time + d.clear_time) * 1000.0)
 	for e: Enemy in [p.herder, p.waiter]:  # 같은 순간 같은 머리 위 표식: 둘이 한패라는 것 (발밑 표시는 뺌, 사용자 12-24)
 		HeadMark.put(e, HeadMark.Kind.PAIR, d.mark_time)

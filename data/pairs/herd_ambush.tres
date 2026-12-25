@@ -5,6 +5,10 @@
 ; 피하는 길: 쓸기 띠 (너비 200)는 옆으로 내닫기 한 칸, 찌르기 띠 (너비 80)는 걷거나 한 칸 더. 둘은 겹치지 않고 차례로.
 [ext_resource type="Script" path="res://scripts/data/foe_pair_data.gd" id="1_pair"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/foe_pair_move_data.gd" id="3_move"]
+[ext_resource type="Resource" path="res://data/pairs/pincer.tres" id="4_pincer"]
+[ext_resource type="Resource" path="res://data/pairs/shield_bow.tres" id="5_shield"]
+[ext_resource type="Resource" path="res://data/pairs/twin_rush.tres" id="6_rush"]
 
 [sub_resource type="Resource" id="Herd"]
 script = ExtResource("2_atk")
@@ -32,3 +36,4 @@ recovery = 0.9
 script = ExtResource("1_pair")
 herd = SubResource("Herd")
 ambush = SubResource("Ambush")
+moves = Array[ExtResource("3_move")]([ExtResource("4_pincer"), ExtResource("5_shield"), ExtResource("6_rush")])

@@ -1,0 +1,274 @@
+class_name FoePairMoves
+extends RefCounted
+## 협공의 종류 (FoePairMoveData, 사용자 12-25): 앞뒤 가위 · 방패와 활 · 번갈아 돌진. 짝·쉼·외침·깨짐은 FoePairs, 여기는 자리 잡기와 차례.
+##   앞뒤 가위: 하나가 앞을 막고 짧게 → 떨어진 순간 뒤로 돈 쪽이 처음 겨눈 그 줄로 좁게. 물러나면 뒤에 걸리고, 옆으로 한 번 피하면 둘 다 빗나간다.
+##   방패와 활: 막는 적이 쏘는 적 앞에 서고 쏘는 적이 길게 겨눈다. 돌아가거나 밀치거나 휘청이게 하면 겨눔이 끊기고 쏘는 쪽이 머뭇거린다.
+##   번갈아 돌진: 기마 둘이 다른 각도에서. 첫 돌진이 끝나고 gap초 뒤 다음 예고 (돌진은 화면에 하나).
+## 고르기: 두 적의 종류로 맞는 것 가운데 지난번 다음 것부터 차례로 (난수 없음) — 맞는 것이 둘 이상이면 같은 협공이 잇달지 않는다.
+
+## 자리로 뛰는 중 [갈 곳, 빠르기, 영웅에게서 떨어질 거리] — EnemyTraits.adjust가 걸음을 이것으로 바꾼다.
+const GOAL := &"foe_pair_goal"
+
+
+## 다음 협공: [종류 (null = 몰고 기다렸다 치기), 몰이와 짝을 바꾸나, 차례 번호].
+static func pick(p: FoePairs) -> Array:
+	var all := p.data.moves
+	var n := all.size()
+	for i in range(1, n + 2):
+		var k := (p.last + i) % (n + 1)
+		if p.only >= 0 and k != p.only:
+			continue
+		if k == n:
+			return [null, false, k]
+		var m := all[k]
+		if fits(m, p.herder, p.waiter):
+			return [m, false, k]
+		if fits(m, p.waiter, p.herder):
+			return [m, true, k]
+	return [null, false, n]
+
+
+## 이 두 적이 이 협공을 할 수 있나 (a 먼저·막는 쪽, b 뒤에 치는 쪽).
+static func fits(m: FoePairMoveData, a: Enemy, b: Enemy) -> bool:
+	match m.kind:
+		FoePairMoveData.Kind.PINCER:
+			return not ranged(a) and not b.data.is_boss
+		FoePairMoveData.Kind.SHIELD:
+			return guards(a) and not a.data.is_boss and ranged(b)
+		FoePairMoveData.Kind.RUSH:
+			return m.mounts.has(String(a.data.id)) and m.mounts.has(String(b.data.id))
+	return false
+
+
+## 멀리서 쏘는 적 (칼도 쓰고 쏘기도 하는 적은 아님).
+static func ranged(e: Enemy) -> bool:
+	return e.data.preferred_range > 0.0 and FoePairs.shot_of(e) != null
+
+
+## 앞을 막는 적 (EnemyBehaviourData.front_guard_deg).
+static func guards(e: Enemy) -> bool:
+	return e.data.behaviour != null and e.data.behaviour.front_guard_deg > 0.0
+
+
+## 협공 중에도 묶이는 쪽: 방패와 활의 막는 적 (휘청이게 하면 겨눔이 끊긴다).
+static func open_to_stun(p: FoePairs, e: Enemy) -> bool:
+	return p.move != null and p.move.kind == FoePairMoveData.Kind.SHIELD and e == p.herder
+
+
+## 외침 순간: 앞뒤 축을 정하고 뒤로 도는 쪽은 바로 뛴다.
+static func begin(p: FoePairs, hero: Node2D) -> void:
+	var off := p.herder.global_position - hero.global_position
+	if p.move.kind == FoePairMoveData.Kind.PINCER:
+		off.x *= p.move.axis_x
+	p.axis = off.normalized() if off.length_squared() > 1.0 else Vector2.UP
+	p.herder.set_meta(BossPilsalAnswer.STAND, true)
+	if p.move.kind == FoePairMoveData.Kind.SHIELD:
+		p.waiter.set_meta(BossPilsalAnswer.STAND, true)
+	else:
+		_to(p, p.waiter, back_spot(p, hero))
+
+
+static func tick(p: FoePairs, hero: Node2D) -> void:
+	var m := p.move
+	match p.step:
+		FoePairs.Step.CALL:
+			_hold(p)
+			if m.kind != FoePairMoveData.Kind.SHIELD:
+				_to(p, p.waiter, back_spot(p, hero))
+			if p.left <= 0.0:
+				p.step = FoePairs.Step.PLACE
+				p.left = m.place_max
+		FoePairs.Step.PLACE:
+			_hold(p)
+			_place(p, hero)
+			if placed(p, hero):
+				_first(p, hero)
+			elif p.left <= 0.0:
+				p.delay()
+		FoePairs.Step.HERD:
+			p.waiter.attack.hold(0.3)
+			if p.struck(p.herder):
+				p.restore_first()
+				if m.kind == FoePairMoveData.Kind.RUSH:
+					p.step = FoePairs.Step.GAP
+					p.left = m.gap
+				else:
+					_second(p, hero, p.spot)
+			elif p.herder.attack.state == EnemyAttack.State.READY:
+				p.delay()
+		FoePairs.Step.GAP:
+			_hold(p)
+			_to(p, p.waiter, back_spot(p, hero))
+			if p.herder.is_charging():
+				p.left = m.gap
+			elif p.left <= 0.0 and apart(p, hero, m.angle_min) and _seen(p, p.waiter):
+				_second(p, hero, Vector2.INF)
+			elif p.left <= -m.place_max:
+				p.delay()
+		FoePairs.Step.AMBUSH:
+			if p.struck(p.waiter):
+				p.finish()
+			elif p.waiter.attack.state == EnemyAttack.State.READY:
+				p.delay()
+			elif m.kind == FoePairMoveData.Kind.SHIELD and guard_lost(p, hero):
+				p.break_by_hero()
+
+
+static func _hold(p: FoePairs) -> void:
+	p.waiter.attack.hold(0.3)
+	p.herder.attack.hold(0.1)
+
+
+static func _place(p: FoePairs, hero: Node2D) -> void:
+	match p.move.kind:
+		FoePairMoveData.Kind.PINCER:
+			_to(p, p.herder, _in_view(p, hero.global_position + p.axis * p.move.front_dist))
+			_to(p, p.waiter, back_spot(p, hero))
+		FoePairMoveData.Kind.SHIELD:
+			_to(p, p.herder, guard_spot(p, hero))
+		FoePairMoveData.Kind.RUSH:
+			_to(p, p.waiter, back_spot(p, hero))
+
+
+## 다 섰나 (이제 예고를 그려도 되나): 둘 다 화면 안이고 제자리·제 각.
+static func placed(p: FoePairs, hero: Node2D) -> bool:
+	var m := p.move
+	if not _seen(p, p.herder) or not _seen(p, p.waiter):
+		return false
+	var a := p.herder.global_position.distance_to(hero.global_position)
+	var b := p.waiter.global_position.distance_to(hero.global_position)
+	match m.kind:
+		FoePairMoveData.Kind.PINCER:
+			return a <= m.front_dist + m.near_px and b >= m.keep_px and b <= m.back_dist + m.near_px * 2.0 and apart(p, hero, m.angle_min)
+		FoePairMoveData.Kind.SHIELD:
+			return b >= m.min_range and p.herder.global_position.distance_to(guard_spot(p, hero)) <= m.near_px
+		FoePairMoveData.Kind.RUSH:
+			return b >= m.keep_px and apart(p, hero, m.angle_min)
+	return false
+
+
+## 두 적이 영웅에게서 볼 때 deg도 넘게 벌어졌나.
+static func apart(p: FoePairs, hero: Node2D, deg: float) -> bool:
+	var a := p.herder.global_position - hero.global_position
+	if p.step == FoePairs.Step.GAP:
+		a = p.axis  # 첫 돌진이 온 쪽
+	return absf(a.angle_to(p.waiter.global_position - hero.global_position)) >= deg_to_rad(deg)
+
+
+## 뒤에 치는 쪽의 자리: 앞뒤 가위는 영웅 너머 뒤, 번갈아 돌진은 첫 기마와 옆으로 벌어진 쪽 (지금 있는 쪽으로).
+static func back_spot(p: FoePairs, hero: Node2D) -> Vector2:
+	var m := p.move
+	if m.kind == FoePairMoveData.Kind.PINCER:
+		return _in_view(p, hero.global_position - p.axis * m.back_dist)
+	var now := p.axis.angle_to(p.waiter.global_position - hero.global_position)
+	var side := 1.0 if now >= 0.0 else -1.0
+	var turn := maxf(absf(now), deg_to_rad(m.angle_min + 15.0))
+	return _in_view(p, hero.global_position + p.axis.rotated(turn * side) * m.back_dist)
+
+
+## 막는 쪽의 자리: 쏘는 적과 영웅 사이, 쏘는 적 앞.
+static func guard_spot(p: FoePairs, hero: Node2D) -> Vector2:
+	var to := hero.global_position - p.waiter.global_position
+	return p.waiter.global_position + to.limit_length(p.move.guard_dist)
+
+
+static func guard_lost(p: FoePairs, hero: Node2D) -> bool:
+	if p.herder.global_position.distance_to(p.spot) > p.move.push_px:
+		return true  # 밀쳤다
+	return passed(hero.global_position, p.spot, p.waiter.global_position, p.move.around_deg)
+
+
+## 순수: 영웅이 방패를 돌아갔나 (쏘는 적에게서 방패보다 가깝거나, 방패에서 deg도 넘게 벗어남).
+static func passed(hero: Vector2, guard: Vector2, shooter: Vector2, deg: float) -> bool:
+	var h := hero - shooter
+	var g := guard - shooter
+	return h.length() <= g.length() or absf(g.angle_to(h)) > deg_to_rad(deg)
+
+
+static func _first(p: FoePairs, hero: Node2D) -> void:
+	clear(p.herder)
+	clear(p.waiter)
+	p.waiter.set_meta(BossPilsalAnswer.STAND, true)
+	if p.move.kind == FoePairMoveData.Kind.SHIELD:
+		p.spot = p.herder.global_position
+		p.herder.set_meta(BossPilsalAnswer.STAND, true)
+		_second(p, hero, Vector2.INF)
+		return
+	p.spot = hero.global_position
+	if p.move.kind == FoePairMoveData.Kind.RUSH:
+		p.axis = hero.global_position.direction_to(p.herder.global_position)
+	if not p.start_first(p.sized(p.move.first, p.herder), hero):
+		p.delay()
+
+
+## 뒤에 치는 쪽의 예고. at이 있으면 그 자리로 겨눈다 (앞뒤 가위: 처음 겨눈 줄 — 옆으로 피한 영웅을 다시 쫓지 않는다).
+static func _second(p: FoePairs, hero: Node2D, at: Vector2) -> void:
+	clear(p.waiter)
+	var d := aimed(p, p.waiter) if ranged(p.waiter) else p.sized(p.move.second, p.waiter)
+	if not _seen(p, p.waiter) or not p.start_second(d, hero, at):
+		p.delay()
+		return
+	p.waiter.attack.fan_count = 1  # 부채 화살 (어려움)이어도 이 한 발은 한 줄
+
+
+## 쏘는 적의 한 발: 제 쏘기 그대로 (탄·불꽃·소리), 이어 쏘기 없이 길게 겨눈다.
+static func aimed(p: FoePairs, e: Enemy) -> EnemyAttackData:
+	var src := FoePairs.shot_of(e)
+	var key := [src, p.move]
+	if not p.made.has(key):
+		var c := src.duplicate() as EnemyAttackData
+		c.windup = p.move.aim_time
+		c.damage = roundi(src.damage * p.move.shot_mult)
+		c.track = p.move.track
+		c.follow_up = null
+		c.chain_restart = false
+		c.volley = false
+		c.shot_count = 1
+		c.kite_while_aiming = 0.0
+		c.set_meta(FoePairs.MINE, true)
+		p.made[key] = c
+	return p.made[key]
+
+
+static func _seen(p: FoePairs, e: Enemy) -> bool:
+	return FightSense.on_screen(p.sp, e.global_position) != 0
+
+
+static func _in_view(p: FoePairs, at: Vector2) -> Vector2:
+	if FightSense.on_screen(p.sp, at) < 0:
+		return at
+	var half := p.sp.view_half() - Vector2.ONE * p.move.view_pad
+	var c := CameraView.center(p.sp.get_viewport().get_camera_2d())
+	return at.clamp(c - half, c + half)
+
+
+static func _to(p: FoePairs, e: Enemy, at: Vector2) -> void:
+	e.remove_meta(BossPilsalAnswer.STAND)
+	e.set_meta(GOAL, [at, p.move.run_speed, p.move.keep_px])
+
+
+static func clear(e: Enemy) -> void:
+	e.remove_meta(GOAL)
+	e.remove_meta(BossPilsalAnswer.STAND)
+
+
+## EnemyTraits.adjust: 자리로 뛰는 걸음 (영웅을 뚫고 가지 않고 둘레로 돈다).
+static func walk(e: Enemy) -> Vector2:
+	var g: Array = e.get_meta(GOAL)
+	var hero := MetaRef.valid(e.target) as Node2D
+	var from := hero.global_position if hero else e.global_position + Vector2(9999, 0)
+	return path(e.global_position - from, (g[0] as Vector2) - from, float(g[2])) * float(g[1]) * e.speed_scale()
+
+
+## 순수: me에서 at으로 가는 쪽 (둘 다 영웅에서, 길이 0~1). 곧은 길이 영웅 keep 안을 지나면 둘레로 돈다.
+static func path(me: Vector2, at: Vector2, keep: float) -> Vector2:
+	var left := at - me
+	var dist := left.length()
+	if dist < 4.0:
+		return Vector2.ZERO
+	var v := left / dist
+	var turn := me.angle_to(at)
+	if absf(turn) > 0.5 and me.length() > 1.0 and Geometry2D.get_closest_point_to_segment(Vector2.ZERO, me, at).length() < keep:
+		var out := me.normalized()
+		return (out.orthogonal() * -signf(turn) + out * clampf((maxf(keep, at.length()) - me.length()) / 60.0, -1.0, 1.0)).normalized()
+	return v * clampf(dist / 30.0, 0.35, 1.0)

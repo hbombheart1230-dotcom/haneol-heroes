@@ -1,0 +1,102 @@
+extends SceneTree
+## 협공의 종류마다 짧은 영상 (사용자 12-25): 진짜 전장에 두 적장만 두고 그 협공 하나 — 외침 조금 전부터 끝까지.
+##   pincer 요동 (돌격 기병 + 명궁): 영웅이 옆으로 걸어 둘 다 피한다 · shield 경복궁 (용사 + 명궁): 영웅이 방패를 돌아가 겨눔을 끊는다
+##   rush 4군 (여진 기마 + 후연 기병): 영웅이 옆으로 걸어 두 돌진을 피한다
+## 그리기 두 프레임마다 f_NNN.png + times.txt (capture.yml fixed_fps=60 → 초당 30장), 고비마다 key_*.png.
+## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush>
+
+const CASES := {
+	"pincer": [&"yodong_402", &"gwanggaeto", "yodong_rider", "yodong_archer", 0],
+	"shield": [&"gyeongbokgung_1433", &"sejong", "jurchen_elite", "jurchen_bow_captain", 1],
+	"rush": [&"four_garrisons_1443", &"sejong", "fg_rider", "gu_yan_rider", 2],
+}
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var dir := args[0] if args.size() > 0 else "user://"
+	var kind := args[1] if args.size() > 1 else "pincer"
+	var c: Array = CASES[kind]
+	var film := dir.path_join("film")
+	DirAccess.make_dir_recursive_absolute(film)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	seed(5)
+	var main: Node = await ShotStage.open(self, c[0], c[1])
+	for i in 90:
+		await process_frame
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var p := main.get_node("Player") as Player
+	sp.active = false
+	for e in sp.get_children():
+		if e is Enemy:
+			e.queue_free()
+	var a := sp.spawn_elite(p.global_position + Vector2(-60, -330), load("res://data/enemies/%s.tres" % c[2]) as EnemyData)
+	var b := sp.spawn_elite(p.global_position + Vector2(150, -260), load("res://data/enemies/%s.tres" % c[3]) as EnemyData)
+	print("[pair-clip] %s spawned %s %s" % [kind, a != null, b != null])
+	for i in 150:  # 등장 띠가 걷힐 때까지
+		await process_frame
+		_keep(main, p)
+		for e: Enemy in [a, b]:
+			e.attack.hold(0.2)
+	var pairs := FoePairs.of(sp)
+	pairs.only = c[4]
+	pairs.last = -1
+	pairs.pair(a, b)
+	pairs.left = 0.5
+	var times: PackedStringArray = []
+	var was := -1
+	var t := 0.0
+	var step_t := 0.0
+	var tail := -1.0
+	var n := 0
+	var f := 0
+	while t < 12.0 and (tail < 0.0 or t < tail):
+		await process_frame
+		_keep(main, p)
+		t += 1.0 / 60.0
+		step_t += 1.0 / 60.0
+		if pairs.step != was:
+			was = pairs.step
+			step_t = 0.0
+			print("[pair-clip] %.2f %s done %d broken %d delayed %d" % [t, FoePairs.Step.keys()[was], pairs.done, pairs.broken, pairs.delayed])
+			if was == FoePairs.Step.REST and pairs.done + pairs.broken > 0 and tail < 0.0:
+				tail = t + 0.9
+		p.set_move_input(_hero_move(kind, pairs, p, step_t))
+		await RenderingServer.frame_post_draw
+		if was != FoePairs.Step.REST and is_equal_approx(snappedf(step_t, 1.0 / 60.0), 0.5):
+			root.get_texture().get_image().save_png(dir.path_join("key_%s_%s.png" % [kind, String(FoePairs.Step.keys()[was]).to_lower()]))
+		f += 1
+		if f % 2 == 0:
+			var im := root.get_texture().get_image()
+			im.resize(540, 960, Image.INTERPOLATE_BILINEAR)
+			im.save_png("%s/f_%03d.png" % [film, n])
+			times.append("%d" % roundi(t * 1000.0))
+			n += 1
+	FileAccess.open(film + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
+	print("[pair-clip] end %s %.2fs frames %d done %d broken %d" % [kind, t, n, pairs.done, pairs.broken])
+	quit()
+
+
+## 사람처럼: 예고를 보고 0.35초 뒤 옆으로 걷는다. 방패와 활은 방패를 돌아 쏘는 적 옆으로.
+func _hero_move(kind: String, pairs: FoePairs, p: Player, step_t: float) -> Vector2:
+	if step_t < 0.35 or not is_instance_valid(pairs.herder) or not is_instance_valid(pairs.waiter):
+		return Vector2.ZERO
+	match pairs.step:
+		FoePairs.Step.HERD, FoePairs.Step.AMBUSH:
+			var who := pairs.herder if pairs.step == FoePairs.Step.HERD else pairs.waiter
+			if kind == "shield":
+				var off := p.global_position - who.global_position
+				return (off.orthogonal() - off * 0.35).normalized()
+			if step_t < 0.8 and who.attack.contains(p.global_position):
+				return who.attack.aim_dir.orthogonal()
+	return Vector2.ZERO
+
+
+func _keep(main: Node, p: Player) -> void:
+	p.health.current = p.health.max
+	if main.is_choosing():
+		main.seal_choice.pick(0)
