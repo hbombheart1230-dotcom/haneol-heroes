@@ -133,7 +133,7 @@ func _burst() -> void:
 	_rock.mesh = mesh(tall)
 	_rock.texture = ROCK
 	_rock.material = _mat
-	_rock.position = Vector2(0, -6)  # 발보다 조금 뒤
+	_rock.position = Vector2(0, 5)  # 발밑에서 (몸 아래 층이라 몸은 안 덮는다)
 	add_child(_rock)
 	if is_instance_valid(_storm):
 		for i in 4:  # 발 둘레로 튀는 잔돌 (몸 위로 날지 않게 양옆에서)
