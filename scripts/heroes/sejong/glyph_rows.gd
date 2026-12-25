@@ -17,6 +17,7 @@ const INNER_K := 1.7      ## 넓게 3·4장에서 안쪽(판정) 줄 글자 크�
 const INNER_PUSH := 10.0  ## 안쪽 줄을 바깥으로 미는 px (두 줄 사이 빈 띠를 줄인다, 그림만)
 const OUTER_MAX_K := 1.5  ## 바깥 줄 글자는 안쪽 줄의 이 배를 넘지 않는다
 const WAVE_GAP := 84.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
+const WAVE_MORE := 3     ## 많이만 골랐을 때 한 장마다 물결에 더 서는 글자 수 (8·11·14·17: 줄은 그대로, 장마다 늘어 보이게, 메인 12-26)
 
 
 ## 패를 하나라도 골랐나.
@@ -94,7 +95,8 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		o.glyph_scale *= WAVE_SIZE
 		o.glyph_color.a = 1.0
 		consonants(o, inner)
-		thin(o, maxf(o.glyphs.length() * WAVE_GAP / (TAU * inner.radius), 1.0))
+		var more := WAVE_MORE * (many - 1) if wide == 0 else 0
+		thin(o, maxf(o.glyphs.length() / (TAU * inner.radius / WAVE_GAP + more), 1.0))
 
 
 ## 넓게만 3장 이상(둘째 줄이 있는 모습)이면 안쪽 판정 줄 글자를 키우고 살짝 바깥으로 민다 (그림만, 글자 수·판정 그대로). 바꿨으면 true.
