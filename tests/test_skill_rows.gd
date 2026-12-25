@@ -113,7 +113,7 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			_put(b, WIDE[slot], 1)
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
-			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, 1.25)
+			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, 1.35 if slot == &"dash" else 1.25)  # 파도격은 가늘게 시작해 같은 px씩 (32)
 			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
 			last = now
 		_put(b, MANY[slot], 3)
@@ -136,7 +136,7 @@ func _wide_of(d: SkillDef) -> Vector2:
 	return Vector2(reach, reach)
 
 
-## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 212까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 이제 56까지)를 안 넘고,
+## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 212까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 메인 12-25 밤: 56까지는 넓게가 안 보여 끝까지)를 안 넘고,
 ## 칼바람 부채는 240도까지만이고 완성의 옆 칼질은 앞으로만 나간다.
 func test_rules_yi_reach_and_forward_only() -> void:
 	var g := SkillGrowthData.get_default()
@@ -153,7 +153,7 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		assert_float(tap.fan_deg()).is_less_equal(240.5)
 		assert_int(tap.beats).is_equal(1 + n)  # 용 한 장에 한 마리
 		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
-		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([53.0, 56.5][mode])
+		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.1, 80.1][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_float(storm.cone_deg).is_less_equal(240.5)
 		assert_int(storm.side_cuts).is_greater(0)
