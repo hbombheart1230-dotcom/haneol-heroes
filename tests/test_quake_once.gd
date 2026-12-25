@@ -67,7 +67,7 @@ func test_rumble_pair_is_off() -> void:
 	assert_int(GW.upgrade_pool.synergies.size()).is_equal(0)
 
 
-## 완성: 땅이 가운데서 바깥으로 이어 솟는다. 가까운 적이 먼저, 먼 적이 나중에, 저마다 한 번. 더해지는 피해는 예전 여진과 같고, 다시 띄우거나 끌거나 기절시키지 않는다.
+## 완성: 땅이 가운데서 바깥으로 이어 솟는다. 가까운 적이 먼저, 먼 적이 나중에, 저마다 한 번. 더해지는 피해는 예전 여진과 같고 (혼절 표시가 쌓이던 몫은 빼고), 다시 띄우거나 끌거나 기절시키지 않는다.
 func test_completion_is_one_quake_that_spreads() -> void:
 	var rb := _build(GW, STATES["완성"])
 	var q := rb.hero.kit.tap as QuakeSkill
@@ -118,4 +118,25 @@ func test_stones_tell_the_cards_apart() -> void:
 	assert_int(most["넓게3"]).is_equal(0)
 	assert_int(most["많이3"]).is_greater(most["많이1"])
 	assert_int(most["완성"]).is_greater(most["많이3"])
-	assert_int(most["완성"]).is_less(65)
+	assert_int(most["완성"]).is_less(64)  # 자리(64)가 넘쳐 서로 덮지 않는다
+
+
+## 우두머리는 기절 대신 무력화가 깎인다: 솟음도 예전 여진만큼 기절 몫을 깎는다 (몸은 안 묶인다).
+func test_heave_still_chips_the_boss_gauge() -> void:
+	var rb := _build(GW, STATES["완성"])
+	var left := []
+	for stun: float in [0.0, 0.5]:
+		enemies.clear()
+		var b := _foe(Vector2(80, 0), UnframedBoss.of(MID))
+		b.phase_invuln = 0.0
+		assert_bool(BossBreak.immune(b)).is_true()
+		var q := rb.hero.kit.tap.duplicate() as QuakeSkill
+		q.stun_time = stun
+		ctx.skill = q
+		var run := QuakeSkill.AftershockRun.new(q, ctx, Vector2.ZERO)
+		for i in 60:
+			run.tick(DT)
+		assert_int(int(b.get_meta(&"n"))).is_equal(1)
+		assert_bool(b.is_stunned()).is_false()
+		left.append(BossBreak.ratio(b))
+	assert_float(left[1]).override_failure_message("남은 게이지 %s" % [left]).is_less(left[0])

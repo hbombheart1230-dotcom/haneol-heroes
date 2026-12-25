@@ -117,11 +117,6 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	if fan and dir.length_squared() < 0.0001:
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
-	var quake: QuakeEarthFx = null if fan else QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
-	if quake:
-		made.append(quake)
-		if aftershock_delay <= 0.0 and beats > shown_beats:
-			quake.stay(beat_interval * (beats - 1))  # 는 타가 끝날 때까지 같은 금이 남는다
 	if air_launch_px > 0.0:
 		AirLook.fan(targets)  # 그림만: 함께 뜬 몸 높이 엇갈림 (위로 읽기, 좌우로는 안 비킴 12-17)
 	if beats <= 1:
@@ -137,8 +132,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
-				if b >= shown_beats and aftershock_delay <= 0.0 and is_instance_valid(quake):
-					quake.throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
+				if b >= shown_beats and aftershock_delay <= 0.0 and made and is_instance_valid(made[0]):
+					(made[0] as QuakeEarthFx).throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
@@ -152,6 +147,11 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
+		var quake := QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
+		if quake:
+			made.append(quake)
+			if aftershock_delay <= 0.0 and beats > shown_beats:
+				quake.stay(beat_interval * (beats - 1))  # 는 타가 끝날 때까지 같은 금이 남는다
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
@@ -291,6 +291,8 @@ class AftershockRun extends SkillRun:
 			FxLayer.stack_key = en.get_instance_id()  # 첫 내리찍기 숫자에 쌓는다
 			if ctx.hit(en, roundi(skill.damage * skill.aftershock_ratio), false):
 				hits += 1
+				if BossBreak.immune(en):  # 우두머리는 기절 대신 무력화가 깎인다: 여진이 깎던 몫은 그대로 (몸은 안 묶는다, 검토 12-25)
+					BossBreak.on_stun(en, skill.stun_time * (skill.boss_stun_mult if en.data and en.data.is_boss else 1.0))
 			FxLayer.stack_key = 0
 		if k >= 1.0:
 			skill.split(ctx, center, [], dir, skill.aftershock_ratio, false)
