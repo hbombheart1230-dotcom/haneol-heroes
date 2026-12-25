@@ -51,6 +51,11 @@ func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
 
+## 순수: 터짐 그림의 반지름. 넓어진 몫의 0.6만 커진다 (완성에서 맞는 끝의 8할: 바깥 연기 덩어리가 화면을 덮던 것, 메인 12-26). 맞는 끝은 돌·금이 닿는 자리.
+static func art_r(r: float, base: float) -> float:
+	return minf(r, base) + maxf(r - base, 0.0) * 0.6
+
+
 ## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
 func grown() -> bool:
 	return GlyphRows.picked(vfx_level)
@@ -86,7 +91,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	var keep := vfx_impact
 	var drawn := grown() and BossHitFx.play(land_hit, at, r + ring_edge_px) != null
 	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
-	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
+	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
 	vfx_impact = keep
 	if ctx.fx:
 		if fall_art == null:
