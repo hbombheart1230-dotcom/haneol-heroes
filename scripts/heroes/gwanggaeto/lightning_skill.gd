@@ -123,7 +123,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			for k in range(1, pillar):  # 한 기둥: 같은 자리에 거듭
-				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true)
+				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, null, true, k < pillar - 1)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
 			_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1))
 		struck[tg.get_instance_id()] = true
@@ -192,15 +192,15 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
-## again = 한 기둥의 둘째부터 (멈칫 없이, 흔들림 작게). struck: 비지 않은 사전을 주면 이미 든 적은 건너뛰고 맞은 적을 넣는다 (벼락 길: 한 적은 한 줄기만, 독립 검토 12-16).
-func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false, struck = null, again: bool = false) -> int:
+## again = 한 기둥의 둘째부터 (멈칫·흔들림 없이). thin = 그 가운데 것은 가는 벼락 그림 (굵은 기둥은 처음과 끝만: 맞는 적이 보이게, 판정은 같다). struck: 비지 않은 사전을 주면 이미 든 적은 건너뛰고 맞은 적을 넣는다 (벼락 길: 한 적은 한 줄기만, 독립 검토 12-16).
+func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false, struck = null, again: bool = false, thin: bool = false) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
 	if storm:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
 			if is_instance_valid(storm):
-				storm.fall(at, delay, big, false, big_strands, big_thick * (pillar_thick if big and pillar_strikes > 1 else 1.0),
+				storm.fall(at, delay, big and not thin, false, big_strands, big_thick * (pillar_thick if big and pillar_strikes > 1 else 1.0),
 					minf(pillar_gap - 0.02, 0.1) if big and pillar_strikes > 1 else 0.49))  # 한 기둥은 다음 것이 꽂히기 전에 꺼진다
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
