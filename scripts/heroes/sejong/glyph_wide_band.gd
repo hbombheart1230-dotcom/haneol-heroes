@@ -15,12 +15,20 @@ var _h := 0.0  ## 띠 반폭 = 글자 점의 판정 반지름
 var _n := 0
 
 
+## 이 고리에 붙은 띠 (없으면 null). get_meta의 기본값 null은 "없음"으로 읽혀 오류 줄이 찍힌다: has_meta로 먼저 묻는다.
+static func of(ring: Node) -> GlyphWideBand:
+	if not ring.has_meta(&"wide_band"):
+		return null
+	var band: GlyphWideBand = MetaRef.valid(ring.get_meta(&"wide_band"))
+	return band
+
+
 ## 안쪽 고리 바깥에 폭 w의 띠를 붙인다 (이미 있으면 폭만 바꾼다). w <= 0이면 지운다.
 static func attach(ring: OrbitGlyphs, w: float) -> void:
 	if ring == null or not is_instance_valid(ring):
 		return
 	w = capped(ring.radius, ring.glyph_radius, w)
-	var old: GlyphWideBand = MetaRef.valid(ring.get_meta(&"wide_band", null))
+	var old := of(ring)
 	if w <= 0.0:
 		if old:
 			old.queue_free()

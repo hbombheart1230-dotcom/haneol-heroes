@@ -71,13 +71,6 @@ extends Resource
 @export var style_core_alpha: PackedFloat32Array = PackedFloat32Array()
 ## 모양별 붓 불꽃 색 (밝은 심 자리, 31): 영웅 색의 불꽃 안에 밝은 심 한 줄 (core_color)만 가늘게. 비면 영웅색.
 @export var flame_colors: PackedColorArray = PackedColorArray()
-## 3타·기술 명중의 붓 획 터짐 (HitImpactLayer._draw_burst): 사는 초, 획 수, 길이·굵기(px), 퍼짐(도), 모양별 끝 색 (알파 0이거나 비면 예전 줄기).
-@export_range(0.05, 0.18) var burst_time: float = 0.13
-@export var burst_strokes: int = 4
-@export var burst_len: float = 82.0
-@export var burst_thick: float = 34.0
-@export var burst_spread_deg: float = 120.0
-@export var burst_edges: PackedColorArray = PackedColorArray()
 @export var water_thick: float = 2.6
 
 @export_group("3타·큰 기술 줄기 색")
