@@ -68,7 +68,7 @@ func test_each_side_wins_its_own_ground() -> void:
 				if slot == &"tap" and ground == "대장":  # 진짜 싸움에서 잰다. 여기서는 한 부름이 대장 체력의 몇 입 몫을 넘지 않는지만
 					assert_int(got).is_less_equal(full + 8)
 					continue
-				if ground == "정예":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
+				if ground == "정예" or slot == &"tap":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					continue
 				if slot == &"dash" and ground == "대장":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					assert_float(k).is_less_equal(0.9 if i == 0 else 1.35)

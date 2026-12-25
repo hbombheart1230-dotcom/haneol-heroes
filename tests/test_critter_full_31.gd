@@ -26,6 +26,8 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 			b.apply(u)
 	if ground == "정예":
 		rig.list.append(rig.enemy(_tough("elite_warrior_captain"), Vector2(0, -120)))
+	if ground == "중장병":
+		rig.list.append(rig.enemy(_tough("waegun_heavy"), Vector2(0, -120)))
 	if ground in ["떼", "섞임"]:
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
@@ -60,12 +62,13 @@ func _tough(id: String) -> EnemyData:
 ## 고치기 전 31 (81068f88, 보통): [벌레만, 매화 함께]
 const BOSS_WAS := [188, 1888]
 const ELITE_WAS := [2692, 9247]
+const HEAVY_WAS := [8201, 5990]
 const CROWD_29 := [3695, 3167]
 
 
 func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 	SkillGrowthData.mode = 0
-	for ground: String in ["떼", "섞임", "정예", "대장"]:
+	for ground: String in ["떼", "섞임", "정예", "중장병", "대장"]:
 		for plum: bool in [false, true]:
 			var last := {"dmg": 0, "boss": 0, "mean": 0.0}
 			var i := 1 if plum else 0
@@ -86,6 +89,8 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 					assert_float(float(sum["dmg"]) / CROWD_29[i]).is_between(1.3, 2.0)
 				if hand == "완성" and ground == "정예":
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
+				if hand == "완성" and ground == "중장병":
+					assert_float(float(sum["dmg"]) / HEAVY_WAS[i]).is_between(0.85, 1.1)
 				if hand == "완성" and ground == "대장":  # 대장에게는 안 세지고, 안 아프지도 않다
 					assert_int(sum["boss"]).is_greater(last["boss"])
 					assert_float(float(sum["boss"]) / BOSS_WAS[i]).is_between(0.85, 1.05)

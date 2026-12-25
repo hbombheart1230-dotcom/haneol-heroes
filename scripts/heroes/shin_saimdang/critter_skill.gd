@@ -45,6 +45,7 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 ## 옮겨 앉을 데가 없는 적에게는 한 입이 이만큼 크다 (고치기 전 완성과 같게): 정예 / 대장·중장 (boss_bite_scale 위에. 털기·12% 상한은 그대로).
 @export var full_again: int = 2  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
 @export var full_slam_k: float = 1.35  ## 매화로 터지는 큰 나비가 대장·중장에게 (모인 벌레가 준 몫, 체력 상한은 그대로)
+@export var full_heavy_k: float = 1.4  ## 중장병 (갑옷 졸병)
 @export var full_elite_k: float = 2.85
 @export var full_boss_k: float = 3.0
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
@@ -250,7 +251,7 @@ func _spill(from: Enemy, ctx: SkillContext, life: float, once: Array = [false]) 
 		room = mini(spill, shown_max - _alive_of(ctx.player) if finished() else max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return _counts(n, ctx.player)).size())
 	if once[0] and finished():
 		once[0] = false
-		room = spill
+		room = mini(spill, shown_max + 2 - _alive_of(ctx.player))  # 어느 순간에도 열까지
 	return _split(from, ctx, life, room, false)
 
 
@@ -265,6 +266,7 @@ func _split(from: Enemy, ctx: SkillContext, life: float, room: int, back: bool) 
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
 		c.spilled = true
+		c.back = back
 		c.roam = not back and (i > 0 or not CritterSwat.is_boss_tier(from))  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
@@ -319,6 +321,7 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 		c.hops = full_hops
 		c.seat_max = seat_max
 		c.elite_k = full_elite_k
+		c.heavy_k = full_heavy_k
 		c.boss_k = full_boss_k
 	c.touch_radius = touch_radius
 	c.trail_slow_radius = trail_slow_radius
