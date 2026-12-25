@@ -169,9 +169,16 @@ void fragment() {
 	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
 	float d = abs(u) * ext;
 	float b = body * (0.55 + 0.5 * n1 + 0.35 * n2);  // 붓 가장자리: 굵기가 결대로 들쭉날쭉
-	float fill = sm(b + 0.9, b - 0.9, d);
+	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	float ends = 1.0;
+	if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
+		ends = sqrt(sm(0.0, 0.13, s) * sm(1.0, 0.88, s));
+		b *= ends;
+		line *= ends;
+	}
+	fill = sm(b + 0.9, b - 0.9, d) * step(0.02, ends);
 	float rim = sm(b + line + 0.9, b + line - 0.9, d) * max(sm(0.12, 0.3, n2 + 0.25), cut);
 	vec3 col = mix(deep.rgb, gold.rgb, sm(b, b * 0.35, d));
 	float at = u * ext;
@@ -188,7 +195,7 @@ void fragment() {
 		float c = sm(b * mix(0.6, 0.95, flash), b * 0.16, d);
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
-	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d));
+	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
