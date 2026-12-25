@@ -207,7 +207,7 @@ void fragment() {
 			float dark = lum(src.rgb);
 			float seam = smoothstep(0.03, 0.12, around * 0.25 - dark) * (1.0 - smoothstep(0.14, 0.32, dark)) * step(3.8, near_in);
 			float gap_l = seam * lick * fz_light.y * (1.0 + 0.6 * fz_light.z);
-			rim_l *= mix(0.32, 1.0, smoothstep(0.2, 0.6, far_in * 0.25));  // 칼·깃대·총 끝·발끝처럼 가는 데는 통째로 물들지 않게 옅게
+			rim_l *= mix(0.32, 1.0, smoothstep(0.2, 0.5, far_in * 0.25));  // 칼·깃대·총 끝·발끝처럼 가는 데는 통째로 물들지 않게 옅게
 			float a = clamp(max(rim_l, gap_l), 0.0, 0.88);
 			vec3 hot = mix(fz_main.rgb, fz_core.rgb, smoothstep(0.7, 1.0, line) * lick * 0.75);  // 몸은 원소색, 밝은 속은 맨 가장자리만
 			hot *= 0.9 + 0.4 * dark;  // 원래 명암이 비친다 (빛판이 되지 않게)
