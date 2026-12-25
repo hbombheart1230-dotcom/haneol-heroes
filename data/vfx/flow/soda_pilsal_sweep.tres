@@ -5,16 +5,19 @@
 [ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="2_f"]
 [ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep_palette.tres" id="sweep_pal"]
 
 [sub_resource type="Resource" id="Ribbon"]
 script = ExtResource("2_f")
-palette = ExtResource("pal")
+palette = ExtResource("sweep_pal")
 uneven = 1.0
+glow_k = 0.5
 settle = 3.0
 draw = 0.36
 hold = 0.12
 dry = 0.5
-trace = 0.7
+trace = 0.0
+trace_a = 0.0
 start_k = 0.02
 thick = 0.96
 cover = 0.42

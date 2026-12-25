@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (BossPilsalClock.enter_frenzy, BossFrameData.pilsal_frenzy_line),
 ## 목록 밖에서 끼우는 공격도 광폭 빠르기 (BossFrenzySwap). 와키도 같은 줄 (12-22 메인 결정, 군기 값은 그대로).
 
+## 소다만 40%: 25%에서는 광폭 화약통이 싸움 끝에야 나왔다 (사용자 12-25 "문제가 너무 늦게 나와 마지막에만").
+const CLIMAX := {&"tsushima_1419": 0.4}
 const WAKI_FRAMES := ["res://data/combat/boss_frame.tres", "res://data/combat/boss_frame_fast.tres", "res://data/combat/boss_frame_vfast.tres"]
 
 
@@ -75,7 +77,7 @@ func test_frames_climax_line() -> void:
 		var st := DodgeBuild.stage(sid)
 		var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
 		var f := b.boss_feel.frame
-		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.25, 0.001)
+		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(float(CLIMAX.get(StringName(sid), 0.25)), 0.001)
 		for line in f.pilsal_lines:  # 줄 둘 다 광폭 뽑기(10~50%)보다 위: 광폭이 언제 와도 둘은 나온다
 			assert_float(line).override_failure_message(sid).is_greater(0.5)
 		assert_int(f.pilsal_lines.size()).is_equal(2)
