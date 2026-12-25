@@ -1,0 +1,138 @@
+shader_type canvas_item;
+render_mode blend_premul_alpha;
+// 정복자가 찍은 땅 (GwQuakeGround, 30): 바닥이 판으로 갈라져 눌려 꺼지고, 낮은 흙먼지가 밀려나고, 흙덩이 몇이 들썩인다.
+// 금은 가지 뻗는 줄이 아니라 판과 판 사이의 틈 (이만주 얼음판 road_crack과 같은 방법). 흙의 어두운 갈색과 바닥 색만.
+// 정점: UV = 제 가운데에서의 px (그래서 가운데 = VERTEX - UV), COLOR = (갈래, 제멋대로 값, 나오는 박자, 1).
+
+uniform sampler2D noise_tex : repeat_enable, filter_linear;
+uniform float reach = 270.0;               // 맞는 끝 px
+uniform float seed = 0.0;
+uniform float front = 0.0;                 // 갈라짐이 간 데까지 (몫)
+uniform float open = 0.0;                  // 틈이 벌어진 정도 0~1
+uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로 흐른 시간 (아직이면 음수)
+uniform float power = 1.0;                 // 단계
+uniform float hold = 0.55;                 // 쾅 뒤 이만큼 버티고 판마다 따로 사라진다
+uniform float cell = 86.0;                 // 판 하나의 크기 px
+uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
+uniform vec4 soil : source_color = vec4(0.23, 0.145, 0.085, 1.0);
+uniform vec4 sand : source_color = vec4(0.66, 0.5, 0.32, 1.0);
+
+varying flat float kind;
+varying flat float rnd;
+varying flat float ghost;
+varying vec2 px;
+
+float h1(float v) {
+	return fract(sin(v) * 43758.5453);
+}
+
+vec2 spot(vec2 c) {
+	return 0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
+}
+
+float leap(float t, float len) {
+	return t <= 0.0 || t >= len ? 0.0 : sin(PI * t / len);
+}
+
+float heave_at(vec3 a) {  // 쿵마다 들썩: 짧게 떨고 멎는다. 단계가 높으면 오래
+	float slow = mix(12.0, 7.0, clamp((power - 0.8) * 2.0, 0.0, 1.0));
+	float h = 0.0;
+	h = max(h, a.x < 0.0 ? 0.0 : 0.45 * exp(-slow * a.x));
+	h = max(h, a.y < 0.0 ? 0.0 : 0.65 * exp(-slow * a.y));
+	return max(h, a.z < 0.0 ? 0.0 : exp(-slow * a.z) * (0.6 + 0.4 * cos(30.0 * a.z)));
+}
+
+void vertex() {
+	kind = floor(COLOR.r * 4.0 + 0.5);
+	rnd = COLOR.g;
+	px = UV;
+	ghost = 1.0;
+	float slot = floor(COLOR.b * 2.0 + 0.5);
+	float t = slot < 0.5 ? beat_age.x : (slot < 1.5 ? beat_age.y : beat_age.z);
+	vec2 mid = VERTEX - UV;
+	if (kind == 1.0) {  // 흙먼지: 바깥으로 낮게 밀려나며 퍼진다
+		float k = t / (0.5 + 0.25 * rnd);
+		if (k <= 0.0 || k >= 1.0) {
+			VERTEX = vec2(0.0);
+		} else {
+			float go = 1.0 - pow(1.0 - k, 3.0);
+			VERTEX = mid + normalize(mid) * reach * 0.24 * go + UV * (0.55 + 0.75 * go) - vec2(0.0, 10.0 * go);
+			ghost = min(k / 0.08, 1.0) * (1.0 - k) * (1.0 - k * 0.4);
+		}
+	} else if (kind >= 2.0) {  // 흙덩이: 솟아 나와 쿵마다 튀고 다시 묻힌다
+		float up = 5.0 * leap(beat_age.y - 0.01, 0.12) + (13.0 + 12.0 * rnd) * power * leap(beat_age.z - 0.01, 0.2 + 0.08 * rnd) + 5.0 * leap(beat_age.z - 0.23 - 0.08 * rnd, 0.12);
+		float down = clamp((beat_age.z - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
+		float s = t <= 0.0 ? 0.0 : min(t / 0.05, 1.0) * (1.0 - 0.35 * down);
+		VERTEX = mid + UV * s - vec2(0.0, up);
+		ghost = 1.0 - down;
+	}
+}
+
+void fragment() {
+	if (kind == 1.0) {
+		vec2 q = px / vec2(58.0, 30.0);
+		float n = texture(noise_tex, px / 150.0 + rnd * 7.0).r * 0.65 + texture(noise_tex, px / 60.0 - rnd * 3.0).r * 0.35;
+		float a = smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5) * 0.5 * ghost;
+		COLOR = vec4(mix(soil.rgb, sand.rgb, 0.62 + 0.25 * (n - 0.5) - 0.2 * q.y) * a, a);
+	} else if (kind >= 2.0) {
+		float n = texture(noise_tex, px / 70.0 + rnd).r - 0.5;
+		vec3 c = kind < 2.5 ? mix(soil.rgb, sand.rgb, 0.5 + 0.16 * rnd + n * 0.5) : mix(pit.rgb, soil.rgb, 0.75 + n * 0.6);
+		COLOR = vec4(c * ghost, ghost);
+	} else {
+		float r = length(px) / reach;
+		vec4 o = vec4(0.0);
+		if (r < 1.03 && r < front + 0.25) {
+			vec2 p = px + (vec2(texture(noise_tex, px / 230.0 + seed).r, texture(noise_tex, px.yx / 210.0 - seed).r) - 0.5) * 9.0;
+			vec2 u = p / vec2(cell, cell * 0.8) + seed * 19.0;
+			vec2 g = floor(u);
+			float f1 = 1e9;
+			float f2 = 1e9;
+			vec4 a = vec4(0.0);  // 이 판: 여기서 그 가운데까지 px, 판 번호
+			vec4 b = vec4(0.0);  // 이웃 판
+			for (int i = 0; i < 9; i++) {
+				vec2 c = g + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+				vec2 v = (c + spot(c) - u) * vec2(cell, cell * 0.8);
+				float d = dot(v, v);
+				if (d < f1) {
+					f2 = f1;
+					b = a;
+					f1 = d;
+					a = vec4(v, c);
+				} else if (d < f2) {
+					f2 = d;
+					b = vec4(v, c);
+				}
+			}
+			float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
+			float rb = h1(b.z * 7.13 + b.w * 3.71 + seed * 91.0);
+			float far = length(px + a.xy) / reach;
+			float far_b = length(px + b.xy) / reach;
+			bool on = far < min(0.86 + 0.1 * ra, front);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
+			bool next = far_b < min(0.86 + 0.1 * rb, front);
+			if (on) {
+				float jolt = heave_at(beat_age);
+				float left = beat_age.z < 0.0 ? 1.0 : 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, beat_age.z);
+				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
+				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
+				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
+				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open * power * (1.0 + 0.5 * jolt) : 2.0;
+				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
+				float lean = ra * TAU;
+				float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / cell * (0.7 + 0.9 * jolt) * power;
+				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
+				float dark = clamp((0.2 * (1.0 - far) + 0.12 + 0.05 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.5 + grain * 0.14, 0.0, 0.5);
+				float lit = clamp(max(tilt, 0.0) * 0.42 + grain * 0.1, 0.0, 0.3);
+				o = vec4(soil.rgb * dark, dark);
+				o = vec4(sand.rgb * lit, lit) + o * (1.0 - lit);
+				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * 0.55 * open;  // 틈 위쪽 턱이 빛을 받는다
+				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
+				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
+				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
+				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5);
+				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
+				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
+			}
+		}
+		COLOR = o;
+	}
+}

@@ -168,3 +168,42 @@ func test_butterflies_spill_to_the_next_foe() -> void:
 	assert_int(n).is_greater_equal(s.count * s.bites + s.count * s.spill * s.spill_bites)  # 둘 × 네 입 + 넷 × 세 입 (물기 둘레 튐은 그 위에)
 	assert_int(get_tree().get_nodes_in_group(CritterSkill.GROUP).size()).is_equal(0)  # 끝없이 번지지 않는다
 	assert_int(enemies.filter(func(e: Enemy) -> bool: return int(e.get_meta(&"n")) > 0).size()).is_greater_equal(4)  # 패 없이는 둘만 물린다
+
+
+## 정복자의 땅 (GwQuakeGround): 진짜로 쳐서, 맞는 끝까지의 땅 하나가 쿵마다 넓어진다. 되찍기는 남은 땅이 다시 울리거나 같은 자리에 새로 갈라진다. 다 살면 사라진다.
+func test_conqueror_ground_reaches_the_hit_edge_and_leaves() -> void:
+	for cards: Dictionary in [{}, {&"conq_power": 1}, {&"major_restamp": 1}, {&"conq_wide": 3}]:
+		enemies.clear()
+		var rb := _build(GW, cards)
+		var c := rb.hero.kit.counter as ConquerorSkill
+		_foe(Vector2(90, 0))
+		var fx: FxLayer = auto_free(FxLayer.new())
+		ctx.fx = fx
+		add_child(fx)
+		await _use(rb, &"counter", 0.45)
+		var found := fx.find_children("*", "GwQuakeGround", true, false)
+		assert_int(found.size()).override_failure_message(str(cards)).is_equal(1)
+		var g := found[0] as GwQuakeGround
+		assert_float(g.reach).is_equal_approx(c.radius + c.ring_edge_px, 0.1)
+		assert_float(g._to).is_equal(1.0)
+		for i in 60 * 2:
+			if is_instance_valid(g) and not g.is_queued_for_deletion():
+				g._process(1.0 / 60.0)
+		assert_bool(not is_instance_valid(g) or g.is_queued_for_deletion()).is_true()
+
+
+## 쿵마다 같은 땅이 더 멀리 벌어진다.
+func test_quake_ground_beats_widen() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var last := 0.0
+	var first: GwQuakeGround = null
+	for k: float in [0.0, 0.5, 1.0]:
+		var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, k, 2)
+		first = g if first == null else first
+		assert_object(g).is_same(first)
+		g._process(0.1)
+		assert_float(g.front).is_greater(last)
+		last = g.front
+	assert_float(last).is_equal(1.0)
+	assert_object(GwQuakeGround.stamp(null, Vector2.ZERO, 270.0, 0.0, 0)).is_null()

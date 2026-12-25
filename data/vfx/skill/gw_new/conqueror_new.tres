@@ -9,12 +9,13 @@
 ; 줄인 몫은 짜인 연출 박자(gw_beats/conqueror_beats_d.tres)가 쿵-쿵-쾅으로 채운다.
 
 ; 12-25 (30, 사용자 "노이즈만 제거하든지"): 옥쇄와 적을 덮던 검은 원판·검은 부스러기(본 그림 조각과 그을린 바닥)를 걷어 냄 (판정 끝 불똥 표시도: 본 그림이 없으면 둘레에 새로 켜져 고리가 된다). 옥쇄·박자·소리·떨림은 그대로.
+; 12-25 (30, 사용자 "번개가 너무 많아서 일부러 지진만"): 하늘 번개와 금빛 알갱이도 뺌. 땅은 GwQuakeGround가 그린다.
 
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_crown")
 shape = 3
-count = 7
+count = 0
 aim = 0
 speed = Vector2(260, 560)
 damping = 6.0
@@ -28,13 +29,6 @@ color = Color(0.98, 0.951, 0.843, 1)
 color_end = Color(0.3, 0.18, 0.05, 0)
 accent_every = 5
 accent_color = Color(1, 0.98, 0.88, 1)
-bolt_segments = 7
-bolt_jitter = 28.0
-bolt_width = 14.0
-bolt_time = 0.22
-bolt_height = 420.0
-bolt_color = Color(1, 0.97, 0.86, 1)
-bolt_from_stage = 3
 glow = 0.2
 glow_color = Color(0.95, 0.921, 0.817, 1)
 flicker = 0.3
