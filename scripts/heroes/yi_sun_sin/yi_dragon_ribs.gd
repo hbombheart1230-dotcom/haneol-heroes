@@ -5,11 +5,11 @@ extends Object
 ## 복사한 티가 안 나게 마리마다 시작 시각·휘어짐·굵기·기울기가 조금씩 다르다 (정해진 값, 판마다 같음).
 
 ## 마리마다: 안쪽 자리 (닿는 끝 대비), 뒤따르는 시각(초), 물결 배율, 부채 기울기(도), 굵기 (beat_look에 더 곱함).
-const PLACE: Array[float] = [0.76, 0.56, 0.88, 0.44, 0.66]
+const PLACE: Array[float] = [0.82, 0.64, 0.48, 0.36, 0.56]
 const GRAND_PLACE: Array[float] = [0.9, 0.74, 0.58, 0.44, 0.66]
 const LATE: Array[float] = [0.04, 0.09, 0.13, 0.17, 0.2]
-const WAVE: Array[float] = [-1.0, 1.7, 0.5, -1.5, 1.2]
-const LEAN: Array[float] = [-7.0, 8.0, -13.0, 12.0, -4.0]
+const WAVE: Array[float] = [0.7, 1.25, 0.6, 1.1, 0.9]
+const LEAN: Array[float] = [-5.0, 5.0, -8.0, 7.0, -3.0]
 const THIN: Array[float] = [0.8, 0.68, 0.75, 0.7, 0.66]
 
 

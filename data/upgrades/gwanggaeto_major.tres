@@ -34,7 +34,6 @@ color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_aftershock_0")])
-branch = &"earth"
 form_of = &"tap"
 
 [sub_resource type="Resource" id="Mod_major_field_0"]
@@ -59,7 +58,6 @@ color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_field_0")])
-branch = &"thunder"
 form_of = &"dash"
 
 [sub_resource type="Resource" id="Mod_major_chain_0"]
@@ -80,7 +78,6 @@ color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_chain_0")])
-branch = &"thunder"
 form_of = &"charge"
 
 [sub_resource type="Resource" id="Mod_major_reign_0"]
@@ -102,7 +99,6 @@ color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_reign_0")])
-branch = &"earth"
 form_of = &"counter"
 
 [sub_resource type="Resource" id="Mod_path_bolts_0"]
@@ -123,7 +119,6 @@ icon = ExtResource("icon_path_bolts")
 color = Color(0.78, 0.72, 1, 1)
 max_stacks = 1
 weight = 0.0
-branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_path_bolts_0")])
 form_of = &"dash"
 
@@ -145,7 +140,6 @@ icon = ExtResource("icon_earth_split")
 color = Color(0.88, 0.7, 0.42, 1)
 max_stacks = 1
 weight = 0.0
-branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_earth_split_0")])
 form_of = &"tap"
 
@@ -154,7 +148,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"pillar_strikes"
 op = 0
-value = 6.0
+value = 8.0
 
 [sub_resource type="Resource" id="Up_major_pillar"]
 script = ExtResource("2_up")
