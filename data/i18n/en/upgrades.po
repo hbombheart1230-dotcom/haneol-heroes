@@ -1486,3 +1486,6 @@ msgstr "Single Line"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
+
+msgid "글자가 더 멀리까지 돈다"
+msgstr "Letters spin farther out"

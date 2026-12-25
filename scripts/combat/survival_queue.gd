@@ -59,6 +59,11 @@ func give_back(d: EnemyData, hp: int) -> void:
 	frame_recalls += 1
 
 
+## 줄에 되돌아가 기다리는 졸병 자료들 (SurvivalLoad가 그 시트를 놓지 않게).
+func back_data() -> Array:
+	return _back.map(func(it: Array) -> Variant: return it[0])
+
+
 func waiting_back() -> int:
 	return _back.size()
 
