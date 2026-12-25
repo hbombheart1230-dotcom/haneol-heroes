@@ -257,7 +257,6 @@ class TrailRun extends SkillRun:
 				z.counts = skill.field_limbs
 				z.shares = skill.field_shares
 				z.far_k = skill.field_far
-				z.wait = skill.beat_interval * maxi(skill.beats - 1, 0) + 0.42
 				z.wait = calm
 				z.a = a
 				z.b = b
