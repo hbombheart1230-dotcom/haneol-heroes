@@ -3,7 +3,7 @@ extends Node2D
 ## 답 물체 둘레에 번지는 불 (12-17 소다 화약통 어려움): 둘레를 따라 붓 불길(FireArt, 들불과 같은 부품 30)이 일렁이며 fire_grow초에 fire_px까지 커진다.
 ## 바닥엔 그을린 먹 번짐. 금·주황 불 (빨강은 예고만 — 불은 바닥 범위 테가 아니라 불꽃 방울로). 물체가 깨지면 함께 걷힌다 (자식).
 
-const TALL := 62.0
+const TALL := 74.0
 const SCORCH := Color(0.06, 0.04, 0.03, 0.35)
 
 var d: PilsalAnswerData

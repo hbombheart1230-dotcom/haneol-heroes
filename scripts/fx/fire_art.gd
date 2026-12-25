@@ -14,8 +14,8 @@ const UP := 4
 const DOWN := 8
 
 const EDGE := 0.04  ## 땅 그림이 칸을 넘는 몫 (고르지 않은 붓 가장자리의 여유)
-const TALL := 66.0  ## 불길의 가장 큰 키 (px, 보통은 이 6~7할: 영웅의 무릎~허리)
-const WISP := Vector2(38.0, 92.0)
+const TALL := 84.0  ## 불길 그림의 키 (px, 보이는 불은 이 절반~7할: 영웅의 무릎~허리)
+const WISP := Vector2(46.0, 112.0)
 
 var points := PackedVector2Array()
 var uvs := PackedVector2Array()
