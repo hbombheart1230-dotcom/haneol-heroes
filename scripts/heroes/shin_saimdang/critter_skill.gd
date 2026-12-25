@@ -30,7 +30,8 @@ const LITTLE_SIZE := 0.9
 ## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
 @export var spill_bites: int = 5  ## 31: 셋이던 것 (갈라진 나비가 열다섯에서 서넛으로 준 몫)
-## 벌레 패가 있을 때 화면에 함께 있는 풀벌레 수 (작은 나비·갈라진 나비까지): 갈라짐은 이 안에서만 (31, 메인 12-26 '열 안팎').
+## 벌레 패가 있을 때 화면에 함께 있는 풀벌레 수의 기준 (31, 메인 12-26 '열 안팎'): 새로 부를 때 오래된 것을 이만큼 (갈라질 자리 빼고)까지 지우고,
+## 갈라짐은 부름마다 첫 번은 늘, 그 뒤로는 이 안에서만. 겹쳐 부르는 순간 작은 나비까지 열넷쯤이 가장 많다.
 @export var shown_max: int = 10
 ## 줄인 나비의 몫은 한 입을 키우지 않고 옆 적 물기로 채운다 (대장급은 옆 적 물기에서 빠지니 그대로): bite_radius 배율 (작은 나비 / 갈라진 나비 / 완성의 큰 벌레).
 @export var little_reach: float = 1.9
@@ -151,7 +152,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var n := count + extra_butterflies
 	if max_alive > 0:
 		n = mini(n, max_alive)
-		_trim(ctx, (mini(max_alive, maxi(shown_max, n)) if worm_cards() > 0 else max_alive) - n)
+		_trim(ctx, (mini(max_alive, maxi(shown_max - spill, n)) if worm_cards() > 0 else max_alive) - n)
+	var once := [true]  # 이번 부름의 첫 갈라짐은 자리가 차 있어도 늘 나온다
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
@@ -160,7 +162,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			c.pile_bites = bites
 		c.add_to_group(GROUP)
 		if spill > 0:
-			c.on_second = _spill.bind(ctx, life)
+			c.on_second = _spill.bind(ctx, life, once)
 			c.reach = full_reach
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	_littles(ctx, mini(count, n), life)
@@ -193,13 +195,16 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 
 
 ## 화접도: 물린 적 from에게서 나비 spill마리가 옆 적으로 (남는 수 상한 안에서). 옆이 비면 같은 적을 문다. 반환: 갈라진 수 (시험).
-func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
+func _spill(from: Enemy, ctx: SkillContext, life: float, once: Array = [false]) -> int:
 	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 		return 0
 	var room := spill
 	if max_alive > 0:
 		room = mini(spill, (mini(max_alive, shown_max) if worm_cards() > 0 else max_alive) - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
 			return _counts(n, ctx.player) or (worm_cards() > 0 and _counts(n, ctx.player, true))).size())
+	if once[0]:
+		once[0] = false
+		room = spill
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)

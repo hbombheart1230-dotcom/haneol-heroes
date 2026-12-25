@@ -210,7 +210,7 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 		bites.append((c as SummonCritter).bites)
 		c.free()
 	bites.sort()
-	assert_array(bites).is_equal([2, 2, d.bites - 2, d.bites - 2])  # 부른 둘은 기본 입, 패 보너스 두 입씩은 작은 나비 둘이 문다 (31). 갈라지는 나비는 두 입째에
+	assert_array(bites).is_equal([4, d.bites - 2, d.bites - 2])  # 부른 둘은 기본 입, 패 보너스 두 입씩은 작은 나비 하나가 모아 문다 (31). 갈라지는 나비는 두 입째에
 
 
 ## 빠른 붓 두 장 + 한 마리 더 (Codex 7743e2a1): 실제로 부른 풀벌레마다 간격 /1.2², 빠르기 ×1.2², 무는 횟수 +2.

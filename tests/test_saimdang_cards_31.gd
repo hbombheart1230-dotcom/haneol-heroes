@@ -138,7 +138,7 @@ func _worms() -> Array:
 	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(w: Node) -> bool: return not w.is_queued_for_deletion())
 
 
-## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 둘씩. 늘어난 입은 그 나비들이 물고, 입의 합은 그대로다.
+## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 하나씩. 늘어난 입은 그 나비들이 물고, 입의 합은 그대로다.
 func test_many_cards_bring_small_butterflies_that_bite_the_extra_bites() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill

@@ -30,6 +30,7 @@ var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고�
 var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (shaken)
 var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
 var _sit := Vector2.ZERO
+var _push := Vector2.ZERO  ## 그림만: 영웅 몸을 비킨 만큼 (CritterLook.step)
 var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
@@ -272,7 +273,8 @@ func _physics_process(delta: float) -> void:
 				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)
 				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
 				BossBreak.by = by_was
-			_bite_area(t)
+			if _bite_area(t) == 0 and reach > 1.0 and not CritterSwat.is_boss_tier(t):  # 옆에 아무도 없으면 넓은 입의 몫은 그 적에게 (31: 줄인 나비 때문에 홀로 선 정예에게 반이 되던 것). 대장급은 아니다
+				ctx.tick_hit(t, bite_damage(t), false)
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)
 			CritterBiteFx.play(self, t)
@@ -281,6 +283,7 @@ func _physics_process(delta: float) -> void:
 		var near := to.length() <= touch_radius + 40.0
 		_seat = CritterOrbit.seat(self) if near else Vector3.ZERO
 		_sit = _sit.lerp(to + CritterOrbit.loose(self, _seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
+	CritterLook.step(self, delta)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
