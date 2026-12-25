@@ -1119,9 +1119,6 @@ msgstr "The slam spot keeps quaking for 3s,\nstriking foes on it"
 msgid "길을 따라 벼락 다섯이\n차례로 떨어진다"
 msgstr "Five bolts crash down in turn\nalong your path"
 
-msgid "땅이 네 갈래로 길게 갈라져\n그 위의 적을 친다"
-msgstr "The earth cracks four ways,\nhitting foes along the cracks"
-
 msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
 
