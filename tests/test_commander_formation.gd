@@ -85,6 +85,19 @@ func test_fit_moves_depth_not_out_of_view() -> void:
 	assert_float(p.y).is_less(0.0)
 
 
+## 대장이 자리를 덮으면 제 쪽으로 비킨 자리 (화면 안, 대장 타원 밖).
+func test_slot_moves_beside_the_boss() -> void:
+	var gap := Vector2(160, 230)
+	var half := Vector2(330, 587)
+	for boss: Vector2 in [Vector2(0, -170), Vector2(150, -60), Vector2(-120, 130)]:
+		for side: float in [-1.0, 1.0]:
+			var at := boss.normalized().rotated(0.6 * side) * 200.0
+			var q := CommanderFormation.beside(at, boss, gap, half, 60.0)
+			assert_float(((q - boss) / gap).length()).override_failure_message("%s %s" % [boss, side]).is_greater_equal(1.0)
+			assert_float(absf(q.x)).is_less_equal(270.01)
+	assert_vector(CommanderFormation.beside(Vector2(200, 0), Vector2(-200, 0), gap, half, 60.0)).is_equal(Vector2(200, 0))
+
+
 ## 걷기: 반대편 자리로 갈 때 영웅을 뚫지 않고 둘레를 돈다.
 func test_walk_goes_around_the_hero() -> void:
 	var d := CommanderSpacing.data()

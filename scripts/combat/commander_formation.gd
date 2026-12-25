@@ -155,6 +155,9 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
 	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
 	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
+	for o in members:  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
+		if o != e and is_instance_valid(o) and o.data.is_boss:
+			at = beside(at, o.global_position - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
 
@@ -170,6 +173,23 @@ static func walk_dir(me: Vector2, at: Vector2, speed: float, d: CommanderSpacing
 		var out := me.normalized()
 		v = (out.orthogonal() * -signf(turn) + out * clampf((at.length() - me.length()) / 80.0, -1.0, 1.0)).normalized()
 	return v * speed * (d.run_mult if dist > d.run_from else clampf(dist / d.slow_px, 0.0, 1.0))
+
+
+## 순수: 대장 (boss, 영웅에서)의 타원 gap을 벗어난 가장 가까운 자리. 제 쪽으로 100도까지 돌아 보고, 그래도 덮이면 조금씩 멀리.
+static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad: float) -> Vector2:
+	if gap.x <= 0.0 or gap.y <= 0.0 or ((at - boss) / gap).length() >= 1.0:
+		return at
+	var turn := boss.angle_to(at)
+	var side := 1.0 if turn >= 0.0 else -1.0
+	for far in 3:
+		var r := at.length() + far * 60.0
+		var a := absf(turn)
+		while a <= deg_to_rad(100.0):
+			var q := fit(boss.normalized().rotated(a * side) * r, half, pad)
+			if ((q - boss) / gap).length() >= 1.0:
+				return q
+			a += deg_to_rad(10.0)
+	return at
 
 
 ## 순수: 화면 밖 자리는 안으로 — 옆으로 넘치면 거리를 앞뒤 (세로)로 옮긴다.
@@ -234,7 +254,7 @@ static func gap_of(a: Enemy, b: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
 	var x := CommanderSpacing.drawn(a)
 	var y := CommanderSpacing.drawn(b)
-	return Vector2((x.x + y.x) * 0.5 * d.gap_x, (x.y + y.y) * 0.5 * d.gap_y)
+	return Vector2((x.x + y.x) * 0.5 * d.gap_x, (x.y + y.y) * 0.5 * (d.gap_y_boss if a.data.is_boss or b.data.is_boss else d.gap_y))
 
 
 ## 순수: 타원 gap 안이면 벌어지는 쪽 (0~1, 타원이라 좁은 가로로 먼저 빠진다). 같은 자리면 tie로 좌우를 가른다.

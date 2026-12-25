@@ -32,6 +32,8 @@ extends Resource
 ## 그려진 몸 사이: 가로 = 너비 합의 절반 × gap_x, 세로 = 키 합의 절반 × gap_y. 밀어내는 세기, 공격 뒤 회복 중 벌어지는 빠르기 (px/초).
 @export var gap_x: float = 1.1
 @export var gap_y: float = 0.78
+## 대장과 중장 사이의 세로 몫 (대장은 커서 조금만 겹쳐도 중장이 가린다).
+@export var gap_y_boss: float = 0.88
 @export var part_push: float = 2.2
 @export var settle_speed: float = 80.0
 ## 겹쳤을 때 벌어지는 걸음의 상한 (제 빠르기의 배). 뛰는 만큼 발도 빨라진다.
@@ -46,8 +48,8 @@ extends Resource
 @export var crowd_k: float = 0.75
 @export var crowd_wait: float = 0.5
 ## 두 적장이 strike_gap 안에 이어 치게 되면 (이어치기·대장 포함) 나중에 칠 중장의 예고가 이만큼 느리게 찬다 (0 = 그대로, 1 = 멈춤). 예고가 stall_until 넘게 찼으면 그대로.
-@export var stall: float = 0.7
-@export var stall_until: float = 0.7
+@export var stall: float = 0.8
+@export var stall_until: float = 0.85
 
 @export_group("중장 무리 등장 자리 (12-25, MidEntrance)")
 @export var enter_front: float = 300.0
