@@ -1,0 +1,80 @@
+extends SceneTree
+## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395]
+## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
+
+const MODES := ["full", "sweep", "focus"]
+const FIRE := 70  ## 첫 시전 뒤 이 틀에 마무리
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out: String = a[0]
+	var stage: StringName = StringName(a[1]) if a.size() > 1 else &"manchuria_395"
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/form_sj_%d.cfg" % OS.get_process_id()
+	GameSettings.tips_enabled = false
+	var main: Node = await ShotStage.open(self, stage, &"sejong")
+	var spawner := main.get_node("EnemySpawner") as EnemySpawner
+	var player := main.get_node("Player") as Player
+	var caster := player.get_node("SkillCaster") as SkillCaster
+	player.grant_invulnerability(9999.0)
+	(player.get_node("AutoAttack") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	main.get_node("TouchController").process_mode = Node.PROCESS_MODE_DISABLED
+	var st: StageTheme = load("res://data/stages/%s.tres" % stage)
+	var soldier: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	var b: RunBuild = main.build
+	for row in [&"wide", &"many"]:  # 두 줄 다 채움
+		var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == &"tap")[0] as UpgradeDef
+		for i in SkillRows.full():
+			b.apply(c)
+	var burst := b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"glyph_burst")[0] as UpgradeDef
+	b.apply(burst)
+	for i in 240:
+		await process_frame
+	var lines := PackedStringArray()
+	for mode: String in MODES:
+		for g in [Enemy.GROUP, OrbitGlyphs.GROUP]:
+			for n in get_nodes_in_group(g):
+				n.queue_free()
+		await process_frame
+		var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(0, -150))
+		var foes: Array[Enemy] = [boss]
+		for i in 14:
+			foes.append(spawner.spawn_at(soldier, player.global_position + Vector2(0, -150) + Vector2.from_angle(TAU * i / 14.0 + 0.3) * (130.0 + 75.0 * (i % 2))))
+		for e in foes:
+			e.speed_mult = 0.0
+			e.health.max = 9999999
+			e.health.current = 9999999
+		player.facing = Vector2.UP
+		caster.aim.active = true
+		caster.aim.dir = Vector2.UP
+		caster.reset_cooldown(SkillCaster.Slot.TAP)
+		caster.cast(SkillCaster.Slot.TAP, 0.0)
+		for f in FIRE + 90:
+			if f == FIRE:
+				var rings := get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)
+				print("[글] %s 고리 %d" % [mode, rings.size()])
+				var ring := rings[0] as OrbitGlyphs
+				if mode == "sweep":
+					ring.finale = func(at: Vector2) -> void: GaleLettersFx.spawn(ring.ctx, ring.band_look, at, 360.0, 24)
+				elif mode == "focus":
+					ring.finale = func(_at: Vector2) -> void: StampLetterFx.spawn(ring.ctx, boss, 230.0, 120)
+				ring.end_now()
+			await RenderingServer.frame_post_draw
+			var ms := int((f - FIRE) * 1000.0 / 60.0)
+			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
+			if f == FIRE - 6 or (f >= FIRE and (f - FIRE) % 5 == 0):
+				var img := root.get_texture().get_image()
+				var k := img.get_width() / root.get_visible_rect().size.x
+				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -150)) * k
+				var side := img.get_width()
+				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms) if f >= FIRE else "before"], 0.9)
+	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
+	fl.store_string("\n".join(lines))
+	fl.close()
+	quit()
