@@ -71,7 +71,7 @@ func _one(out: String, spec: String) -> void:
 	seed(21)
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
-	var dir := "%s/%s-%s" % [out, parts[0], parts[1]]
+	var dir := "%s/%s-%s%s" % [out, parts[0], parts[1], "-d" + parts[4] if parts.size() > 4 else ""]  # 다섯째 = 성좌진을 끌어 겨누는 쪽 (도)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var times := PackedStringArray()
 	var draws := []
@@ -84,6 +84,11 @@ func _one(out: String, spec: String) -> void:
 				caster.on_evade()
 				for e in foes:
 					e.target = player
+			if parts.size() > 4:
+				caster.aim.active = true
+				caster.aim.steered = true
+				caster.aim.power = 0.5
+				caster.aim.dir = Vector2.from_angle(deg_to_rad(float(parts[4])))
 			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
 		if parts[0] == "counter":
 			for e in foes:

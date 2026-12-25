@@ -75,7 +75,7 @@ func _pulse() -> int:
 			if ctx.hit(en, dmg, false):
 				hits += 1
 	if is_instance_valid(_art):
-		_art.pulse(1.0 - float(pulses) / maxf(total, 1.0))
+		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
