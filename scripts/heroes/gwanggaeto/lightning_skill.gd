@@ -98,6 +98,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var t := 0.0
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 	var pillar := maxi(pillar_strikes, 1) if full and not targets.is_empty() else 1
+	if pillar > 1:  # 한 기둥은 가장 센 적에게 (30): 큰 벼락 자리 = targets의 첫 칸
+		var top := strongest(targets)
+		targets.erase(top)
+		targets.push_front(top)
 	var want := bolt_count(charge) if pillar <= 1 else maxi(ceili(bolt_count(charge) * pillar_scatter), 1)  # 한 기둥: 흩어지던 벼락을 한 적에게 모은다
 	var spots := bolt_spots(targets, want, center, r) if spread_bolts else []
 	var count := spots.size() if spread_bolts else mini(want, targets.size())
@@ -143,6 +147,18 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	play_beats(center, ctx.player.facing, r, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * r * 0.5,
 		beat_hits)
 	return SkillRun.instant(hits)
+
+
+## 가장 센 적: 대장 > 정예·중장 > 나머지, 같으면 가까운 쪽 (targets는 가까운 순).
+static func strongest(targets: Array[Enemy]) -> Enemy:
+	var best: Enemy = targets[0]
+	var top := -1
+	for en in targets:
+		var rank := 0 if en.data == null else (2 if en.data.is_boss else (1 if en.data.is_elite or en.data.boss_feel != null else 0))
+		if rank > top:
+			top = rank
+			best = en
+	return best
 
 
 ## 흩뿌림 차례 (spread_bolts): n개 자리. 적 몫(min(n, 적 수))은 거리순 적을 고르게 건너뛰며 골라 먼 쪽부터,

@@ -11,7 +11,6 @@ func test_every_wide_and_many_card_grows_on_every_stack() -> void:
 			&"trail_wide": func(k: SkillKit) -> float: return (k.dash as ThunderTrailSkill).width,
 			&"trail_power": func(k: SkillKit) -> float: return (k.dash as ThunderTrailSkill).beats,
 			&"bolt_more": func(k: SkillKit) -> float: return (k.charge as LightningSkill).bolt_count(1.0),
-			&"bolt_power": func(k: SkillKit) -> float: return (k.charge as LightningSkill).crackle_hits,
 			&"conq_wide": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).radius,
 			&"conq_power": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).beats},
 		SA: {&"critter_more": func(k: SkillKit) -> float: return mini((k.tap as CritterSkill).count, (k.tap as CritterSkill).max_alive),
@@ -39,7 +38,7 @@ func test_every_wide_and_many_card_grows_on_every_stack() -> void:
 
 ## 기술마다 넓게 3 + 많이 3 + 큰 변형 둘 중 하나. 빠진 패는 id만 남고 나오지 않는다.
 func test_each_skill_has_two_cards_and_two_majors() -> void:
-	for hero: HeroData in [GW, SA]:
+	for hero: HeroData in [SA]:  # 광개토는 두 줄 셈 (30, test_skill_rows_heroes)
 		var small := {}
 		for u: UpgradeDef in hero.upgrade_pool.upgrades:
 			if u.weight > 0.0 and u.mods[0].target in [&"tap", &"dash", &"charge", &"counter"]:
@@ -65,7 +64,7 @@ func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	for row: Array in [[GW, &"quake_wide", &"tap", "radius"], [GW, &"conq_wide", &"counter", "radius"], [SA, &"canvas_wide", &"charge", "max_radius"], [SA, &"plum_wide", &"counter", "radius"]]:
+	for row: Array in [[SA, &"canvas_wide", &"charge", "max_radius"], [SA, &"plum_wide", &"counter", "radius"]]:
 		var bare := _build(row[0]).hero.kit.get(row[2]) as SkillDef
 		bare.vfx_level = 99
 		var full := _build(row[0], {row[1]: 3}).hero.kit.get(row[2]) as SkillDef
