@@ -38,7 +38,7 @@ extends SkillDef
 
 @export_group("넓게 · 작은 매화 (PlumBuds, 32)")
 ## 넓게 한 장마다 작은 매화 하나 (bud_max까지). 피해 = 매화 피해 × bud_share, 0이면 안 핀다.
-@export var bud_share: float = 0.5
+@export var bud_share: float = 0.4
 @export var bud_max: int = 4
 @export var bud_radius: float = 110.0
 @export var bud_delay: float = 0.26  ## 첫 작은 꽃이 피는 때 (큰 꽃이 다 핀 뒤)

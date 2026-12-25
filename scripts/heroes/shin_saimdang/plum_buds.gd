@@ -21,8 +21,8 @@ const GROW := 0.12      ## 가지가 뻗는 초
 const POP := 0.14       ## 꽃이 피는 초
 const DRY := 0.4
 const BLOW_AFTER := 0.1  ## 피고 나서 꽃잎이 떠나기까지
-const PETALS := 11       ## 꽃 하나에서 부는 꽃잎 수
-const PETAL_SIZE := 46.0
+const PETALS := 15       ## 꽃 하나에서 부는 꽃잎 수
+const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
 
 var ctx: SkillContext
