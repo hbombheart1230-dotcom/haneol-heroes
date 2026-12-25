@@ -27,6 +27,7 @@ var left := 0.0
 ## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
 var broken := 0
 var done := 0
+var kinds := {}  # 차례 번호 → 끝난 수 (재기용)
 ## 묶임·예고 끊김으로 조용히 미뤄진 수.
 var delayed := 0
 var _was_herd: EnemyAttackData
@@ -221,6 +222,7 @@ func start_second(d: EnemyAttackData, hero: Node2D, at: Vector2 = Vector2.INF, p
 func finish() -> void:
 	_restore(waiter, _was_wait)
 	done += 1
+	kinds[last] = int(kinds.get(last, 0)) + 1
 	rest(data.every)
 
 
