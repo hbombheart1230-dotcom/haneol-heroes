@@ -4,7 +4,7 @@ extends Object
 ## 새 그림 없음 — 29의 칼붓 띠·용·훑기로, 그어짐 → 맞는 순간 가장 진함 → 꼬리부터 마름 (YiFinisherFrame.swing_hit).
 ## 한 번 꽂히는 것은 작은 것 → 숨 멈춤 → 하나. 피해 합은 29 큰 변형 그대로 (나누는 차례만).
 
-## 울돌목: 가는 두 줄이 엇갈려 지나가고 (초), 숨 멈춘 뒤 영웅을 지나 앞뒤로 뻗는 큰 줄 하나.
+## 울돌목: 가는 두 줄이 겨눈 적 위에서 엇갈리고 (초), 숨 멈춘 뒤 영웅을 지나 앞뒤로 뻗는 큰 줄 하나.
 const LINE_AT: Array[float] = [0.0, 0.09, 0.3]
 const LINE_DEG: Array[float] = [62.0, -58.0, 0.0]
 const LINE_W: Array[float] = [0.7, 0.8, 1.7]
@@ -26,23 +26,35 @@ static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w:
 static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float) -> void:
 	var c := ctx.player.global_position
 	var dir := s.cone_dir(ctx, c)
+	var cross := c + dir * aim_dist(s, ctx, c, dir)  # 엇갈리는 자리 = 겨눈 적: 세 줄이 다 맞는다
 	BodyMotion.blink(ctx.player, s, s.body_dirs(dir, 3), false)
 	ctx.player.grant_invulnerability(lead + LINE_AT[2] + 0.1)
 	for i in 3:
 		var ray := dir.rotated(deg_to_rad(LINE_DEG[i])) * (s.radius + s.ring_edge_px) * LINE_LEN[i]
 		var w := s.cut_w * LINE_W[i]
 		var share := maxi(roundi(dmg * LINE_SHARE[i]), 1)
-		var a := c - ray if i != 1 else c + ray  # 둘째는 되돌아오는 칼
-		stroke(ctx, Feedback.feel_data().stroke_art, a, c * 2.0 - a, w * 2.4, lead + LINE_AT[i])
+		var mid := cross if i < 2 else c
+		var a := mid - ray if i != 1 else mid + ray  # 둘째는 되돌아오는 칼
+		stroke(ctx, Feedback.feel_data().stroke_art, a, mid * 2.0 - a, w * 2.4, lead + LINE_AT[i])
 		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			for en in ctx.enemies_in_radius(c, ray.length()):
-				if absf((en.global_position - c).cross(ray.normalized())) > w * 1.2 + en.body_radius:
+			for en in ctx.enemies_in_radius(mid, ray.length()):
+				if absf((en.global_position - mid).cross(ray.normalized())) > w * 1.2 + SkillContext.edge_of(en):
 					continue
 				if i == 2:
 					ComboSteps.push_out(en, c, s.launch_px, s.knockback)
 				ctx.hit(en, share, i == 2))
+
+
+## 겨눈 쪽 (±25도) 가장 가까운 적까지의 거리 (없으면 닿는 끝의 절반).
+static func aim_dist(s: CounterSlashSkill, ctx: SkillContext, c: Vector2, dir: Vector2) -> float:
+	var best := INF
+	for en in ctx.enemies_in_radius(c, s.radius):
+		var off := en.global_position - c
+		if absf(dir.angle_to(off)) <= deg_to_rad(25.0):
+			best = minf(best, off.length())
+	return minf(best, s.radius) if best < INF else s.radius * 0.5
 
 
 ## 파도격 완성: 되짚는 벰이 흐린 띠 대신, 끝에서 영웅 쪽으로 되돌아오는 진한 물결 하나 (맞는 폭 그대로).
