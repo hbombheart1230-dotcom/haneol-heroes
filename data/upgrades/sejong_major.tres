@@ -324,6 +324,48 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_gather_0")])
 
+[sub_resource type="Resource" id="Mod_sundial_turn_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"turn_ratio"
+op = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Up_sundial_turn"]
+script = ExtResource("2_up")
+id = &"sundial_turn"
+form_of = &"counter"
+side = &"sweep"
+line = "긴 그늘이 한 바퀴 쓴다"
+title = "해시계 · 도는 그늘"
+description = "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+icon = ExtResource("icon_major_double")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_turn_0")])
+
+[sub_resource type="Resource" id="Mod_sundial_stab_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"stab_ratio"
+op = 0
+value = 6.0
+
+[sub_resource type="Resource" id="Up_sundial_stab"]
+script = ExtResource("2_up")
+id = &"sundial_stab"
+form_of = &"counter"
+side = &"focus"
+line = "바늘이 센 적에게 꽂힌다"
+title = "해시계 · 멎은 바늘"
+description = "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
+icon = ExtResource("icon_major_stopped")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_stab_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_star_pop"), SubResource("Up_star_gather")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_star_pop"), SubResource("Up_star_gather"), SubResource("Up_sundial_turn"), SubResource("Up_sundial_stab")])

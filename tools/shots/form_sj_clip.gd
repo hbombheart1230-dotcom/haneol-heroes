@@ -1,16 +1,16 @@
 extends SceneTree
 ## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash|charge] [센 적=boss_general]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash|charge|counter] [센 적=boss_general]
 ## 0 ms = 정음진은 고리가 끝나는 때, 유성은 별이 땅에 닿는 때, 성좌진은 마지막 별이 박힌 때 (다 모아 놓음).
 ## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
 
 const MODES := ["full", "sweep", "focus"]
-const FIRES := {"tap": 70, "dash": 70, "charge": 250}  ## 이 틀에 마무리 (그림 이름의 0 ms)
-const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE}
+const FIRES := {"tap": 70, "dash": 70, "charge": 250, "counter": 330}  ## 이 틀에 마무리 (그림 이름의 0 ms)
+const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 const CAST := {"tap": 0, "dash": 55}
-const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars", "charge": &"star_redraw"}
-const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"], "charge": [&"pop_ratio", &"gather_ratio"]}
-const RATIO := {"tap": [1.5, 4.0], "dash": [0.82, 1.8], "charge": [6.1, 7.2]}
+const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars", "charge": &"star_redraw", "counter": &"sundial_shade"}
+const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"], "charge": [&"pop_ratio", &"gather_ratio"], "counter": [&"turn_ratio", &"stab_ratio"]}
+const RATIO := {"tap": [1.5, 4.0], "dash": [0.82, 1.8], "charge": [6.1, 7.2], "counter": [3.0, 6.0]}
 
 
 func _initialize() -> void:
@@ -55,6 +55,10 @@ func _run() -> void:
 	if sk is ConstellationSkill:
 		go = fire - 3 - roundi((sk as ConstellationSkill).star_step * 60.0 * ((sk as ConstellationSkill).star_count(1.0) - 1))
 		print("[글] 별 %d" % (sk as ConstellationSkill).star_count(1.0))
+	if sk is SundialSkill:
+		var su := sk as SundialSkill
+		go = fire - roundi((su.vfx_impact.piece_sweep * (maxi(su.sweeps, 1) + su.more_sweeps) + SundialFormData.get_default().wait) * 60.0)
+		print("[글] 바퀴 %d" % (maxi(su.sweeps, 1) + su.more_sweeps))
 	for mode: String in MODES:
 		sk.set(PROPS[slot][0], RATIO[slot][0] if mode == "sweep" else 0.0)
 		sk.set(PROPS[slot][1], RATIO[slot][1] if mode == "focus" else 0.0)
@@ -70,7 +74,7 @@ func _run() -> void:
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
-		if slot == "charge":
+		if slot == "charge" or slot == "counter":
 			boss.set_physics_process(false)  # 긴 기술: 대장이 달려들어 자리가 바뀌지 않게
 		player.facing = Vector2.UP
 		caster.aim.active = true

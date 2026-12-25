@@ -1561,3 +1561,27 @@ msgstr "Starlight hits one foe"
 #: data/upgrades/sejong_major.tres
 msgid "별마다 빛이 가장 센 적에게 모여\n한 줄기로 내리꽂힌다"
 msgstr "Light from each star gathers\nand strikes the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 도는 그늘"
+msgstr "Sundial · Sweeping Shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "긴 그늘이 한 바퀴 쓴다"
+msgstr "A long shade sweeps round"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+msgstr "The hand casts a long shade that sweeps round,\nhitting and slowing grunts"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 멎은 바늘"
+msgstr "Sundial · Stopped Hand"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 센 적에게 꽂힌다"
+msgstr "The hand stabs one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
+msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
