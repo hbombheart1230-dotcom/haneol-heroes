@@ -1,6 +1,6 @@
 extends SceneTree
 ## 협공의 종류마다 짧은 영상 (사용자 12-25): 진짜 전장에 두 적장만 두고 그 협공 하나 — 외침 조금 전부터 끝까지.
-##   pincer 요동 (돌격 기병 + 명궁): 영웅이 옆으로 걸어 둘 다 피한다 · shield 경복궁 (용사 + 명궁): 영웅이 방패를 돌아가 겨눔을 끊는다
+##   pincer 요동 (돌격 기병 + 명궁): 영웅이 옆으로 걸어 피한다 (지옥의 셋째는 물러선다) · shield 경복궁 (용사 + 명궁): 영웅이 방패를 돌아가 겨눔을 끊는다
 ##   rush 4군 (여진 기마 + 후연 기병): 영웅이 옆으로 걸어 두 돌진을 피한다
 ## 그리기 두 프레임마다 f_NNN.png + times.txt (capture.yml fixed_fps=60 → 초당 30장), 고비마다 key_*.png.
 ## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush> [normal|hard|hell] [졸병 수]
@@ -106,8 +106,17 @@ func _hero_move(kind: String, pairs: FoePairs, p: Player, step_t: float) -> Vect
 				if step_t > 1.0 and step_t < 1.4 and not p.is_dashing():
 					p.request_dash(off.orthogonal().normalized())
 				return off.orthogonal().normalized() * (0.45 if step_t < 1.0 else 1.0)  # 천천히 돌면 방패가 따라오고, 내달으면 앞질러 돌아간다
-			if step_t < 0.8 and who.attack.contains(p.global_position):
-				return who.attack.aim_dir.orthogonal()
+			var side := who.attack.aim_dir.orthogonal()
+			if pairs.open_side != Vector2.ZERO and side.dot(pairs.open_side) < 0.0:
+				side = -side  # 졸병 줄이 막지 않은 쪽
+			var off := p.global_position - who.global_position
+			var line: float = 60.0 if who.attack.is_shoot() else who.attack.data.width * 0.5
+			if absf(off.dot(who.attack.aim_dir.orthogonal())) < line + 30.0:  # 몸까지 띠 밖으로
+				return side
+		FoePairs.Step.THIRD:  # 지옥의 가로 쓸기: 물러선다
+			var out := p.global_position - pairs.herder.global_position
+			if out.length() < pairs.herder.attack.data.radius + 30.0:
+				return (out.normalized() + pairs.open_side * 0.5).normalized()
 	return Vector2.ZERO
 
 
