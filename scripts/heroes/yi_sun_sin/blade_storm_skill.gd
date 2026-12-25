@@ -135,6 +135,19 @@ func cut_total(c: float) -> float:
 	return lerpf(cut_time.x, cut_time.y, k) + maxi(extra_cuts, 0) * extra_cut_time
 
 
+## 외줄기는 한 놈을 겨누는 칼: 손으로 겨누지 않았으면 닿는 끝 안 가장 센 적 쪽 (대장이 있으면 대장). 겨눈 방향이면 그대로.
+func aim(ctx: SkillContext) -> Vector2:
+	var dir := super.aim(ctx)
+	if not is_line() or ctx.aim_steered:
+		return dir
+	var from := ctx.player.global_position
+	var best: Node2D = null
+	for en in ctx.enemies_in_radius(from, radius):
+		if en is Enemy and (en as Enemy).health != null and (best == null or (en as Enemy).health.max > (best as Enemy).health.max):
+			best = en
+	return (best.global_position - from).normalized() if best != null and best.global_position.distance_squared_to(from) > 1.0 else dir
+
+
 ## 곧게 뻗는 한 줄(외줄기)인가: 칼줄을 가로 대신 줄을 따라 긋는다 (보이는 획 = 맞는 줄).
 func is_line() -> bool:
 	return cone_deg < 60.0
