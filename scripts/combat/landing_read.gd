@@ -131,7 +131,7 @@ func _pick() -> void:
 	var best := INF
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e == null or not free(e):
+		if e == null or not can_read(e):
 			continue
 		var d := e.global_position.distance_to(at)
 		if d >= best:
@@ -154,7 +154,7 @@ func _pick() -> void:
 
 
 ## 이어 노릴 수 있는 적장인가: 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.
-func free(e: Enemy) -> bool:
+func can_read(e: Enemy) -> bool:
 	return e != author and _alive(e) and CommanderSpacing.yields(e) and not FoePairs.helper(e.data) and e.formation == null and on_for(e) \
 		and e.attack != null and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and not e.is_stunned() \
 		and not e.is_frozen() and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
@@ -214,7 +214,7 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	if not free(reader) or (_alive(author) and author.attack.is_chaining()):  # 피한 공격의 주인이 스스로 이어 치면 비켜 준다 (이어서 셋 없음)
+	if not can_read(reader) or (_alive(author) and author.attack.is_chaining()):  # 피한 공격의 주인이 스스로 이어 치면 비켜 준다 (이어서 셋 없음)
 		drop()
 		return
 	_hush()
