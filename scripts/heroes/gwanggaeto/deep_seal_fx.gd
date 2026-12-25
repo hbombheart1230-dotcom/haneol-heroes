@@ -1,7 +1,7 @@
 class_name DeepSealFx
 extends Node2D
-## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 옥새 하나가 가장 센 적의 발밑에 좁게 찍히고(land), 그 네모 땅이 그대로 꺼지며(sink) 적이 무릎까지 박힌다.
-## 그리기 둘: 꺼진 네모(옥새 바닥 + 흙벽, 몸 아래 층) · 발목을 문 돌무더기 (몸 바로 위, 낮게).
+## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 옥새 하나가 가장 센 적의 발 앞에 좁게 찍히고(land), 그 네모 땅이 그대로 꺼지며(sink) 적이 무릎까지 박힌다.
+## 그리기 둘: 꺼진 네모(옥새 바닥 + 흙벽, 몸 아래 층) · 앞 가장자리의 바위 조각 셋 (같은 층). 몸은 아무것도 안 덮는다.
 ## 박힘 = 몸 그림을 내리고(depth, EnemySprite) 땅 아래를 안 그린다 (water_uv, 모용희 얼음과 같은 길). 그림뿐, 판정·피해는 DeepSealRun.
 
 const SHADER := preload("res://shaders/gw_deep_seal.gdshader")
@@ -16,9 +16,12 @@ const FADE := 0.35
 const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
 const KNELT := 0.35   ## 무력화로 이미 무릎 꿇은 대장은 이만큼만 (가슴까지 묻히던 것)
 const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
-## 발목을 문 흙덩이 [옆 자리 (몸 반지름의 몫), 크기 몫]: 가장자리가 크고 가운데가 작다. 갈라진 땅의 흙덩이(GwQuakeGround)와 같은 모난 덩이.
-const RUBBLE := [[-1.05, 1.0], [1.1, 1.1], [-0.55, 0.72], [0.62, 0.66], [0.06, 0.55]]
-const CLOD := [Color(0.075, 0.045, 0.028), Color(0.27, 0.165, 0.09), Color(0.6, 0.42, 0.23)]  ## 먹 테 · 그늘진 옆면 · 윗면
+const AHEAD := 0.32   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
+const BRIGHT := 0.18  ## 찍힌 뒤 금빛으로 밝은 시간. 그 뒤 DIM초에 걸쳐 어두워진다
+const DIM := 0.22
+## 구덩이 앞 가장자리에 솟은 바위 조각 [옆 자리 (반 너비의 몫), 높이 px, 기울기].
+const ROCKS := [[-0.74, 40.0, -0.3], [0.86, 50.0, 0.24], [0.5, 27.0, -0.12]]
+const ROCK_INK := [Color(0.06, 0.04, 0.028), Color(0.2, 0.145, 0.1), Color(0.5, 0.385, 0.26)]  ## 먹 테 · 그늘진 면 · 밝은 면
 
 var foe: Enemy
 var size := 200.0
@@ -28,7 +31,7 @@ var _sink_at := -1.0
 var _sink_time := 0.2
 var _mat: ShaderMaterial
 var _rocks: Node2D
-var _wide := 40.0
+var _feet := Vector2.ZERO  # 적의 발 (옥새 가운데에서)
 var _given := 0.0
 
 
@@ -74,7 +77,7 @@ func held() -> float:
 	if _sink_at < 0.0 or not is_instance_valid(foe):
 		return 0.0
 	var k := clampf((_t - _sink_at) / _sink_time, 0.0, 1.0)
-	var off := foe.global_position.distance_to(global_position)
+	var off := foe.global_position.distance_to(global_position + _feet)
 	return k * k * (1.0 - _gone()) * (1.0 - clampf((off - 16.0) / 30.0, 0.0, 1.0))
 
 
@@ -90,7 +93,8 @@ func land() -> void:
 		return
 	landed = true
 	if is_instance_valid(foe) and is_inside_tree():
-		global_position = foe.global_position
+		_feet = Vector2(0.0, -size * FLAT * AHEAD)
+		global_position = foe.global_position - _feet
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
@@ -106,16 +110,12 @@ func sink(time: float) -> void:
 	land()
 	_sink_at = _t
 	_sink_time = maxf(time, 0.01)
+	_rocks = Node2D.new()  # 옥새와 같은 층 (몸 아래)
+	_rocks.draw.connect(_draw_rocks)
+	add_child(_rocks)
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
-	_wide = clampf(foe.body_radius * EnemySprite.look(foe), 26.0, 70.0)
-	_rocks = Node2D.new()
-	_rocks.draw.connect(_draw_rubble)
-	_rocks.position = Vector2(0, 14)
-	_rocks.z_as_relative = false
-	_rocks.z_index = PilsalPayoff.layer_of(foe) + 1  # 발목 높이만
-	add_child(_rocks)
 
 
 func _process(delta: float) -> void:
@@ -139,8 +139,11 @@ func _show() -> void:
 	_mat.set_shader_parameter("press", clampf(_t / PRESS, 0.0, 1.0))
 	_mat.set_shader_parameter("depth", pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time))
 	_mat.set_shader_parameter("fade", _gone())
+	_mat.set_shader_parameter("glow", 1.0 - clampf((_t - BRIGHT) / DIM, 0.0, 1.0))
+	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
+		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 	if _rocks:
-		_rocks.scale = Vector2(1.0, held())
+		_rocks.queue_redraw()
 		_rocks.modulate.a = 1.0 - _gone()
 
 
@@ -175,30 +178,33 @@ func _draw() -> void:
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
 
 
-## 발목을 문 흙덩이 (그리기 하나).
-func _draw_rubble() -> void:
+## 앞 가장자리의 바위 조각 (그리기 하나): 꺼지는 땅에 밀려 솟는다.
+func _draw_rocks() -> void:
+	if _sink_at < 0.0:
+		return
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for r: Array in RUBBLE:
-		var half := clampf(_wide * 0.36, 11.0, 21.0) * float(r[1]) * VfxRng.range_f(0.9, 1.1)
-		var at := Vector2(_wide * float(r[0]), -half * 0.45 - absf(float(r[0])) * 5.0)
-		var top := PackedVector2Array()
-		for j in 6:
-			var a := TAU * (j + VfxRng.range_f(-0.25, 0.25)) / 6.0
-			top.append(at + Vector2(cos(a), sin(a) * 0.62) * half * VfxRng.range_f(0.8, 1.1))
-		var body := PackedVector2Array(top)
-		for j in 6:
-			if top[j].y > at.y:
-				body[j] = top[j] + Vector2(0.0, half * 0.6)
-		var rim := PackedVector2Array()
-		for p in body:
-			rim.append(p + (p - at).normalized() * 2.6)
-		for part: Array in [[rim, 0], [body, 1], [top, 2]]:
+	for r: Array in ROCKS:
+		var h: float = float(r[1]) * RisingRockFx.risen(_t - _sink_at - _sink_time * 0.5) * (1.0 - 0.6 * _gone())
+		if h <= 1.0:
+			continue
+		var foot := Vector2(size * 0.5 * float(r[0]), size * FLAT * 0.5 + 9.0)
+		var w := float(r[1]) * 0.42
+		var tip := foot + Vector2(h * float(r[2]), -h)
+		var ridge := foot + Vector2(w * 0.12, 4.0)
+		var left := PackedVector2Array([tip, foot + Vector2(-w * 0.62 + h * float(r[2]) * 0.5, -h * 0.56), foot + Vector2(-w, -h * 0.1), foot + Vector2(-w * 0.7, 3.0), ridge])
+		var right := PackedVector2Array([tip, ridge, foot + Vector2(w * 0.8, 2.0), foot + Vector2(w, -h * 0.2), foot + Vector2(w * 0.5 + h * float(r[2]) * 0.6, -h * 0.66)])
+		var mid := foot + Vector2(0.0, -h * 0.4)
+		var rim := PackedVector2Array([left[0], left[1], left[2], left[3], ridge, right[2], right[3], right[4]])
+		for i in rim.size():
+			rim[i] += (rim[i] - mid).normalized() * 3.0
+		for part: Array in [[rim, 0], [right, 1], [left, 2]]:
 			var from := pts.size()
 			for p: Vector2 in part[0]:
 				pts.append(p)
-				cols.append(CLOD[part[1]])
-			for j in range(1, 5):
+				cols.append(ROCK_INK[part[1]])
+			for j in range(1, part[0].size() - 1):
 				idx.append_array([from, from + j, from + j + 1])
-	RenderingServer.canvas_item_add_triangle_array(_rocks.get_canvas_item(), idx, pts, cols)
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(_rocks.get_canvas_item(), idx, pts, cols)

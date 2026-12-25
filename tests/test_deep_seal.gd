@@ -44,6 +44,7 @@ func test_only_the_strongest_is_hit_once_more() -> void:
 	assert_float(landed).is_equal_approx(c.beat_interval * (c.beats - 1), 0.04)  # 마지막 쾅에
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(c.damage * c.seal_ratio))
+	assert_vector(run.fx.global_position - enemies[1].global_position).is_equal_approx(Vector2(0, c.seal_size * DeepSealFx.FLAT * DeepSealFx.AHEAD), Vector2(0.5, 0.5))  # 발보다 앞
 	run.fx.free()
 	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_false()  # 그림이 사라지면 몸은 땅 위로
 
