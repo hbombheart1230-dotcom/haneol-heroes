@@ -1,6 +1,7 @@
 extends SceneTree
 ## 새 패 화면 (한눈에 읽히는 패) (12-25): 순신 보통 셋 · 큰 변형 · 짝이 이어지는 셋. 진짜 main 장면, 진짜 패 화면. 화면의 글을 [글] 줄로 찍는다.
-## godot --path . --resolution 720x1600 -s res://tools/shots/card_screen_new.gd -- <출력> <접두사>
+## godot --path . --resolution 720x1600 -s res://tools/shots/card_screen_new.gd -- <출력> <접두사> [<영웅>:<id>+<id>+<id>]
+## 셋째 말을 주면 그 영웅의 그 패 셋만 한국어와 영어로 한 번씩.
 
 func _initialize() -> void:
 	_run()
@@ -10,10 +11,18 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(a[0])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/cards29_%d.cfg" % OS.get_process_id()
-	var m: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	var one := a[2].split(":") if a.size() > 2 else PackedStringArray()
+	var hero := StringName(one[0]) if not one.is_empty() else &"yi_sun_sin"
+	var m: Node = await ShotStage.open(self, (load("res://data/heroes/%s.tres" % hero) as HeroData).home_stage, hero)
 	(m.player as Player).grant_invulnerability(99999.0)
 	for i in 320:
 		await process_frame
+	if not one.is_empty():
+		for lang: String in [Loc.KO, Loc.EN]:
+			Loc.apply(lang)
+			await _shot(m, a, lang, Array(one[1].split("+")).map(func(id: String) -> StringName: return StringName(id)), false, {})
+		quit()
+		return
 	await _shot(m, a, "1_first", [&"haeryong_wide", &"haeil_more", &"swift"], false, {})
 	await _shot(m, a, "2_middle", [&"haeryong_deep", &"haeil_big", &"vitality"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 1})
 	await _shot(m, a, "3_finish", [&"counter_more", &"haeil_big", &"pado_long"], false, {&"haeryong_wide": 2, &"haeil_more": 3, &"haeil_big": 2, &"pado_more": 1})

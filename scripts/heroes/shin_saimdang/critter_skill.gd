@@ -4,6 +4,8 @@ extends SkillDef
 ## 사용자 2026-11-26 "사임당 풀벌레 너프해야되는데 초가 아니라 타격 횟수로": 끝을 시간이 아니라 무는 횟수로.
 
 const GROUP := &"hero_critters"
+const LITTLES := 2      ## 많이 한 장 = 한 번 부를 때 작은 나비 둘 더 (벌레 수와 상관없이, 넷이면 여덟)
+const LITTLE_SIZE := 0.8
 
 @export var count: int = 2
 ## 한 마리가 무는 횟수 (다 물면 사라진다, 마지막 물기는 크게). 0이면 횟수 상한 없음 (시간으로만).
@@ -44,7 +46,7 @@ const GROUP := &"hero_critters"
 ## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
 @export var long_cards: int = 0
 @export var long_bites: int = 2
-## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 작은 나비가 따라오고 (CritterOrbit.kin_for) 도는 뒤의 붓 호가 길어진다 (ARC).
+## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (졸병 몸 높이의 약 0.7배, 메인 12-25). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles) 큰 벌레가 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
 @export var art_max: float = 78.0
 ## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
 @export var perch_px: float = 36.0
@@ -147,21 +149,40 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
-			extra_bites if extra_bites > 0 and i >= count else bites)
-		if i < count:  # 많이 패: 늘어난 입 수만큼 작은 나비가 따라와 보인다 (무는 수·때·피해는 그대로)
-			c.kin = CritterOrbit.kin_for(long_cards, mini(count, n), i)
-			c.kin_art = butterfly_art
-			c.kin_bites = long_cards * long_bites
+			extra_bites if extra_bites > 0 and i >= count else bites - long_cards * long_bites)
+		if i < count:
+			c.pile_bites = bites
 		c.add_to_group(GROUP)
 		if spill > 0:
 			c.on_second = _spill.bind(ctx, life)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
+	_littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
 	if swarm_extra > 0:
 		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
 			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
+
+
+## 많이 패: 늘어난 입 (벌레마다 장 × long_bites)을 큰 벌레 대신 작은 나비들이 고르게 나눠 문다. 입의 합은 그대로고, 보이는 나비 = 무는 나비.
+## 큰 벌레 하나가 길게 물면 다음 부름에 밀려나거나 털려 셋째 장부터 헛패였다 (31).
+func _littles(ctx: SkillContext, worms: int, life: float) -> void:
+	var many := long_cards * LITTLES
+	if many <= 0:
+		return
+	_trim(ctx, many, true)  # 물 적이 없을 때 쌓이지 않게: 두 번 부른 몫까지만
+	for i in many:
+		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(long_bites * worms) / LITTLES), 1))
+		c.little = true
+		c.roam = true
+		c.shy = true
+		c.art_size *= LITTLE_SIZE
+		c.arc = 0.0
+		c.trail_points = 0
+		c.reveal_time = 0.0
+		c.add_to_group(GROUP)
+		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * (i + 0.5) / many) * 60.0)
 
 
 ## 화접도: 물린 적 from에게서 나비 spill마리가 옆 적으로 (남는 수 상한 안에서). 옆이 비면 같은 적을 문다. 반환: 갈라진 수 (시험).
@@ -171,7 +192,7 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 	var room := spill
 	if max_alive > 0:
 		room = mini(spill, max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
-			return n is SummonCritter and (n as SummonCritter).owner_node == ctx.player and not n.is_queued_for_deletion()).size())
+			return _counts(n, ctx.player)).size())
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
@@ -235,12 +256,18 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	return c
 
 
+## 마릿수 상한에 드는 이 영웅의 풀벌레인지 (작은 나비는 저희끼리 따로 센다).
+static func _counts(n: Node, player: Node, little: bool = false) -> bool:
+	var c := n as SummonCritter
+	return c != null and c.owner_node == player and c.little == little and not c.is_queued_for_deletion()
+
+
 ## 남아 있는 이 영웅의 풀벌레를 keep마리만 남기고 오래된 것부터 지운다.
-func _trim(ctx: SkillContext, keep: int) -> void:
+func _trim(ctx: SkillContext, keep: int, little: bool = false) -> void:
 	if ctx.player == null or not ctx.player.is_inside_tree():
 		return
 	var mine: Array = ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
-		return n is SummonCritter and (n as SummonCritter).owner_node == ctx.player and not n.is_queued_for_deletion())
+		return _counts(n, ctx.player, little))
 	mine.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool: return a.age() > b.age())
 	for i in maxi(mine.size() - maxi(keep, 0), 0):
 		(mine[i] as SummonCritter).queue_free()
