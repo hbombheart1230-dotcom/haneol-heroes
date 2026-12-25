@@ -13,6 +13,7 @@ const NOW := &"far_wind_now"
 const COUNT := &"far_wind_count"
 const MOVED := &"far_wind_moved"
 const HOLD := 0.06
+const WAIT_HOLD := 0.1  # 도는 동안 대장의 공격을 매 틱 이만큼만 멈춘다 (LandingRead와 같음): 어떻게 끊겨도 긴 멈춤이 남지 않는다
 
 var state: State = State.WAIT
 var far := 0.0
@@ -64,6 +65,7 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 		_stop(e, p)
 		_let_act(e, d)
 		return
+	_wait(e, delta)
 	left -= delta
 	if state == State.TELL:
 		_feed(e, p, false)
@@ -100,13 +102,17 @@ static func in_way(at: Vector2, start: Vector2, way: Vector2, half: float) -> bo
 	return absf((at - start).dot(way.orthogonal())) <= half
 
 
+static func _wait(e: Enemy, delta: float) -> void:
+	e.attack.hold(maxf(WAIT_HOLD, delta * 2.0))
+
+
 func _begin(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	state = State.TELL
 	left = d.tell
 	from = p.global_position
 	dir = (e.global_position - from).normalized()
 	e.set_meta(NOW, true)
-	e.attack.hold_cue(d.tell + d.blow + BossFarWindData.at(d.settle, e.difficulty_mode))  # 제 몫만 따로: 끊기면 이것만 푼다
+	_wait(e, 0.0)
 	if d.pose != "":
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.tell * 0.8, d.tell + d.blow)
 	BigMoment.fire(d.tell_moment)
@@ -132,7 +138,6 @@ func _blow(e: Enemy, d: BossFarWindData) -> void:
 
 func _end(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
-	e.attack.release_cue()
 	e.attack.hold(BossFarWindData.at(d.settle, e.difficulty_mode))
 	e.set_meta(MOVED, _dist - p.global_position.distance_to(e.global_position))
 	if e.difficulty_mode >= d.follow_from:
@@ -165,11 +170,10 @@ func _stop(e: Enemy, p: Player) -> void:
 		p.hinder.hold(Vector2.ZERO, false, 1.0, 0.0)
 
 
-## 끊겼다: 바람 몫의 멈춤을 풀고 남은 쉬는 시간도 cut_rest까지만 (기절에서 깨어 남은 2.6초를 또 쉬던 것, 12-25). 다른 까닭의 멈춤은 그대로.
+## 끊겼다: 남은 쉬는 시간도 cut_rest까지만 (기절에서 깨어 남은 2.6초를 또 쉬던 것, 12-25). 다른 까닭의 멈춤은 그대로.
 static func _let_act(e: Enemy, d: BossFarWindData) -> void:
-	if BossBigBeat.active(e):  # 필살이 같은 자리에 제 멈춤을 걸었다: 그쪽이 푼다
+	if BossBigBeat.active(e):  # 필살이 끊었다: 다음 수는 그쪽이 정한다
 		return
-	e.attack.release_cue()
 	e.attack.hurry(d.cut_rest)
 	var g := FixedGiant.of(e)
 	if g:

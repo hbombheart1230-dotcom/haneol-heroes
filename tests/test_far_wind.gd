@@ -169,13 +169,40 @@ func test_a_stun_ends_it() -> void:
 	_drop()
 
 
-## 끊긴 뒤에는 바람 몫의 멈춤 (남은 2.6초)을 안 쉰다: 몸이 풀리면 1초 안에 다음 예고. 다른 까닭의 멈춤은 남는다.
+## 끊긴 뒤에는 바람 몫의 멈춤 (남은 2.6초)을 안 쉰다: 쉬는 시간이 다 찼으면 깨자마자, 아니어도 1초 안에 다음 예고. 다른 까닭의 멈춤은 남는다.
+func test_a_stunned_wind_can_strike_at_once() -> void:
+	for blown: float in [0.3, 1.2]:
+		var b := _far()
+		_run(b, 6.0, _blowing(b))
+		b.attack._cooldown = 0.0
+		player.global_position = Vector2(0, 250)
+		var t := 0.0
+		while t < blown:  # 도는 동안은 다 차 있어도 안 친다
+			BossFarWind.tick(b, DT)
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_bool(BossFarWind.blowing(b)).is_true()
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+		b._stun_left = 1.0  # 기절 중에는 attack.tick이 안 돌아 hold_left가 줄지 않는다
+		BossFarWind.tick(b, DT)
+		b._stun_left = 0.0
+		t = 0.0
+		while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		assert_float(t).is_less(0.2)
+		_drop()
+
+
 func test_a_cut_wind_acts_within_a_second() -> void:
 	for blown: float in [0.3, 1.2]:  # 예고 때 · 부는 때
 		var b := _far()
 		_run(b, 6.0, _blowing(b))
 		_run(b, blown)
-		assert_float(b.attack.hold_left).is_greater(1.0)
+		assert_float(b.attack.hold_left).is_between(0.01, 0.11)  # 도는 동안은 매 틱 짧게만 건다
 		b.attack._cooldown = 2.0
 		b._stun_left = 1.0
 		_run(b, DT)
