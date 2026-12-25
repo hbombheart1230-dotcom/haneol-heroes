@@ -32,6 +32,10 @@ var _must_hidden: bool = false
 var paper: FoldPaper  # 접히는 종이 폭 (fold_paper)
 var acorns: AcornFall  # 떨어지는 도토리 (fall)
 var jaws: TrapSnapFx  # 맞물리는 쇠덫 (jaws)
+## 양옆 띠: 줄 시작에서 잰 자리 (줄을 따라, 옆으로) — 겨눔이 돌거나 몸이 내딛으면 이 자리 그대로 함께 간다 (follow). 짝 = 함께 깔린 두 띠.
+var _lane := Vector2.ZERO
+var _mates: Array[BossMark] = []
+var _settled := false
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -98,6 +102,10 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			m.queue_free()
 		out.clear()
 		return out
+	for m in out if d.place == BossMarkData.Place.FLANKS else ([] as Array[BossMark]):
+		var off := m.global_position - a.aim_origin
+		m._lane = Vector2(off.dot(aim), off.dot(aim.orthogonal()))
+		m._mates = out
 	if d.place == BossMarkData.Place.FLANKS:  # 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 옆 띠를 덮지 않게)
 		var marks := out.duplicate()
 		a.escape_blocked = func(pos: Vector2) -> bool:
@@ -156,6 +164,32 @@ static func _danger_in(others: Array, pos: Vector2) -> bool:
 	return false
 
 
+## 양옆 띠는 가운데 줄과 한 몸: 겨눔이 영웅을 따라 돌면(AttackTrack 오시와케 긴 창, 필살 다시 겨눔) 함께 돌고, 줄이 굳으면 함께 굳는다
+## (12-25: 가운데만 돌아 양옆 띠로 넘어가던 것). 치는 자리(contains)도 이 자리라 그림과 같다.
+func follow() -> void:
+	var a := source.attack if data.place == BossMarkData.Place.FLANKS and is_instance_valid(source) else null
+	if a == null or a.aim_dir.length_squared() < 0.01:
+		return
+	var to := a.aim_origin + a.aim_dir * _lane.x + a.aim_dir.orthogonal() * _lane.y
+	if not to.is_equal_approx(global_position) or not dir.is_equal_approx(a.aim_dir):
+		global_position = to
+		dir = a.aim_dir
+		_was_inside = player != null and is_instance_valid(player) and contains(player.global_position)  # 띠가 옮겨 간 것은 영웅이 빠져나간 것이 아니다
+
+
+## 따라가던 줄이 굳은 자리에서 빠질 길이 하나도 없으면 두 띠를 거둔다 (깔 때와 같은 규칙, leaves_way). 짝 가운데 먼저 본 띠가 한 번만.
+func _settle() -> void:
+	if _settled or _mates.is_empty() or not source.attack.has_meta(AttackTrack.LOCKED):
+		return
+	for m in _mates:
+		m._settled = true
+		m.follow()
+	if not leaves_way(source.attack, _mates, player, get_parent() as EnemySpawner):
+		for m in _mates:
+			m.struck = true
+			m.queue_free()
+
+
 ## 이 적의 이번 공격에 함께 깔 표시: 공격 자체의 marks, 없으면 줄 공격(돌진·찌르기)에 우두머리의 빠질 길 막기 (BossFeelData.lane_flanks).
 static func marks_for(e: Enemy) -> BossMarkData:
 	var a := e.attack if e else null
@@ -202,6 +236,7 @@ static func fire(e: Enemy) -> void:
 	for c in parent.get_children():
 		var m := c as BossMark
 		if m and m.source == e and not m.struck and m._fire_left < 0.0:
+			m.follow()  # 친 줄의 바로 옆에서 터지게
 			if m.data.strike_delay > 0.0:  # 주 공격 뒤 한 박자 늦게 (내닫기 무적이 끝난 뒤: 빠질 길 막기)
 				m._fire_left = m.data.strike_delay
 			else:
@@ -229,6 +264,10 @@ func _physics_process(delta: float) -> void:
 	if not owner_ok():  # 죽음·기절·예고 끊김: 치지 않고 사라진다
 		struck = true
 		queue_free()
+		return
+	follow()
+	_settle()
+	if struck:
 		return
 	if PilsalThreat.hides_tell(source.attack):  # 물리 틱에서 붙잡는다 (그리기가 없는 시뮬에서도 같게)
 		_must_hidden = true
