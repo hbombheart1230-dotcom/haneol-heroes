@@ -205,7 +205,7 @@ func test_the_light_hands_over_to_the_star() -> void:
 
 ## 판 가장자리의 졸병이 별에 밀려도 판이 깨지는 피해를 벗어나지 않는다 (진짜로 밀리게 두고, 깨지는 순간을 친다).
 func test_pushed_soldiers_still_take_the_plate_break() -> void:
-	var run := _cast([[Vector2(0, 0), UnframedBoss.of(BOSS)], [Vector2(0, 0), SOLDIER], [Vector2(0, 0), SOLDIER]], {&"sundial_wide": 1})
+	var run := _cast([[Vector2(0, 0), UnframedBoss.of(BOSS)], [Vector2(0, 0), SOLDIER], [Vector2(0, 0), SOLDIER]])
 	var dial := ctx.skill as SundialSkill
 	enemies[0].global_position = run.center + Vector2(run.radius - 110.0, 0)
 	enemies[1].global_position = run.center + Vector2(run.radius - 4.0, 0)  # 가장자리
