@@ -16,9 +16,12 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var now := EnemyAttack.now_sec()
 	var p := bot.player
 	var boss: Enemy = null
+	var bosses: Array[Enemy] = []
 	for e: Enemy in list:
 		if e.data and e.data.is_boss:
 			boss = e
+			bosses.append(e)
+	boss = BotTwoBoss.boss_of(bosses, boss, p, now)  # 대장 둘 (적장 사냥): HH_BOT_TWO=1에서만 바꾼다
 	if boss:
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
