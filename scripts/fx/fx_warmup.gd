@@ -172,6 +172,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return FlowRibbonFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is PushStrokeData:
+		return PushStrokeFx.SHADER
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:

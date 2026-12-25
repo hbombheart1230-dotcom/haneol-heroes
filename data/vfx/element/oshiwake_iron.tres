@@ -25,6 +25,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/cut.png" id="n_cut"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oshiwake.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_blade.tres" id="blade"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_push.tres" id="push"]
+[ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_plant.tres" id="plant"]
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
@@ -134,6 +137,12 @@ script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.8, 0.83, 0.87, 1)
 element = &"iron"
+; 30: 칼 베기 = 휜 벤 자국 (긴 창 찌르기는 베기가 아니라 그대로) · 밀어내기 = 앞으로 미는 한 획 · 방패벽 = 박히며 흙이 튐.
+cuts = {
+"칼 베기": ExtResource("blade")
+}
+push = ExtResource("push")
+plant = ExtResource("plant")
 keep_art = true
 ; 12-24 사용자 27 폰 화면 (오시와케 둘레에 톱니로 잘린 잿빛 띠 셋): 모든 예고마다 몸 둘레로 감기던 예고 기운(gather)이었다. 무슨 뜻인지 안 읽히고 영웅 몸을 덮어 뺐다.
 ; 물결·털기·방패벽이 칠 때 같은 띠를 둥글게 서넛 찍던 ring·slam도 뺌 (장부: 같은 조각을 둥글게 찍지 않음) — 칠 때는 제 그림(징 물결·땅 터짐·방패벽)만.
