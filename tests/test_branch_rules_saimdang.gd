@@ -12,6 +12,7 @@ var rules: UpgradeFormsData
 var keep := {}
 var player: Player
 var now := 100.0
+var _pool: UpgradePool
 
 
 func before_test() -> void:
@@ -77,11 +78,25 @@ func _enemies() -> Array:
 	return get_tree().get_nodes_in_group(Enemy.GROUP)
 
 
+## 갈래는 30 두 줄 셈에서 자료로 꺼 둠: 규칙 자체는 갈래를 켠 묶음으로 본다.
+func _lit() -> UpgradePool:
+	if _pool == null:
+		_pool = SD.upgrade_pool.duplicate() as UpgradePool
+		var list: Array[BranchDef] = []
+		for row: Array in [[&"ink", POOL], [&"critter", EGG]]:
+			var br := BranchDef.new()
+			br.id = row[0]
+			br.rule = row[1]
+			list.append(br)
+		_pool.branches = list
+	return _pool
+
+
 func test_both_branches_carry_rules_and_every_card_a_line() -> void:
-	for br in SD.upgrade_pool.branches:
+	for br in _lit().branches:
 		var rule := br.rule.effect as BranchRule
 		assert_object(rule).is_not_null()
-		for u in SD.upgrade_pool.upgrades:
+		for u in _lit().upgrades:
 			if u.branch == br.id and u != br.reward and u.id != &"flower_bees":  # 꽃벌은 없앤 간판 (id만)
 				assert_object(rule.twist_of(u.id)).override_failure_message("%s has no twist" % u.id).is_not_null()
 	assert_object(_critter_skill()).is_not_null()
@@ -89,7 +104,7 @@ func test_both_branches_carry_rules_and_every_card_a_line() -> void:
 
 func test_kill_lays_egg_that_hatches_capped() -> void:
 	var egg := EGG.effect as BranchRuleEgg
-	BranchRules.refresh(SD.upgrade_pool, {&"critter_more": 1, &"critter_dmg": 1, &"critter_long": 1})
+	BranchRules.refresh(_lit(), {&"critter_more": 1, &"critter_dmg": 1, &"critter_long": 1})
 	assert_bool(SynergyState.is_active(&"sd_rule_egg")).is_true()
 	var ctx := _ctx(_critter_skill())
 	egg.on_hit(ctx, _enemy(Vector2(0, -100), 50), 10)  # 살아 있음 = 알 없음
@@ -111,7 +126,7 @@ func test_kill_lays_egg_that_hatches_capped() -> void:
 
 func test_egg_not_from_commanders_or_other_skills() -> void:
 	var egg := EGG.effect as BranchRuleEgg
-	BranchRules.refresh(SD.upgrade_pool, {&"critter_more": 1, &"critter_dmg": 1, &"critter_long": 1})
+	BranchRules.refresh(_lit(), {&"critter_more": 1, &"critter_dmg": 1, &"critter_long": 1})
 	var elite := SOLDIER.duplicate() as EnemyData
 	elite.is_elite = true
 	egg.on_hit(_ctx(_critter_skill()), _enemy(Vector2(0, -100), 0, elite), 10)
@@ -121,7 +136,7 @@ func test_egg_not_from_commanders_or_other_skills() -> void:
 
 func test_plum_twist_lays_every_third_and_cap_five() -> void:
 	var egg := EGG.effect as BranchRuleEgg
-	BranchRules.refresh(SD.upgrade_pool, {&"plum_heal": 1, &"plum_dmg": 1, &"critter_quick": 1})
+	BranchRules.refresh(_lit(), {&"plum_heal": 1, &"plum_dmg": 1, &"critter_quick": 1})
 	assert_int(int(egg.v(&"max_alive"))).is_equal(5)
 	var ctx := _ctx(_named(&"plum"))
 	player.hero = SD
@@ -135,7 +150,7 @@ func test_plum_twist_lays_every_third_and_cap_five() -> void:
 
 func test_ink_kill_pool_slows_and_roots_once() -> void:
 	var pool := POOL.effect as BranchRulePool
-	BranchRules.refresh(SD.upgrade_pool, {&"ink_heavy": 1, &"ink_dmg": 1, &"ink_long": 1})
+	BranchRules.refresh(_lit(), {&"ink_heavy": 1, &"ink_dmg": 1, &"ink_long": 1})
 	assert_bool(SynergyState.is_active(&"sd_rule_pool")).is_true()
 	pool.on_hit(_ctx(_named(&"ink_bleed")), _enemy(Vector2(0, -100), 0), 10)
 	assert_int(BranchRulePool.pools.size()).is_equal(1)
@@ -158,7 +173,7 @@ func test_ink_kill_pool_slows_and_roots_once() -> void:
 
 func test_two_pools_link_into_a_strip() -> void:  # 웅덩이 잇기 (12-24): 둘 사이 띠 위 적도 느려짐
 	var pool := POOL.effect as BranchRulePool
-	BranchRules.refresh(SD.upgrade_pool, {&"ink_heavy": 1, &"ink_dmg": 1, &"ink_long": 1})
+	BranchRules.refresh(_lit(), {&"ink_heavy": 1, &"ink_dmg": 1, &"ink_long": 1})
 	pool.on_hit(_ctx(_named(&"ink_bleed")), _enemy(Vector2(0, -100), 0), 10)
 	pool.on_hit(_ctx(_named(&"ink_bleed")), _enemy(Vector2(200, -100), 0), 10)
 	var mid := _enemy(Vector2(100, -100))  # 반경 50 밖 (둘 가운데), 띠 안
@@ -170,7 +185,7 @@ func test_two_pools_link_into_a_strip() -> void:  # 웅덩이 잇기 (12-24): �
 
 func test_canvas_lay_cap_and_hop() -> void:
 	var pool := POOL.effect as BranchRulePool
-	BranchRules.refresh(SD.upgrade_pool, {&"canvas_wide": 1, &"canvas_hold": 1, &"canvas_dmg": 1})
+	BranchRules.refresh(_lit(), {&"canvas_wide": 1, &"canvas_hold": 1, &"canvas_dmg": 1})
 	assert_int(int(pool.v(&"max_pools"))).is_equal(6)
 	for i in 8:
 		pool.on_hit(_ctx(_named(&"canvas")), _enemy(Vector2(100 * i, -400), 500), 10)  # 갇힌 졸병 (살아 있음)
@@ -185,7 +200,7 @@ func test_canvas_lay_cap_and_hop() -> void:
 
 
 func test_card_line_names_rule() -> void:
-	var pool := SD.upgrade_pool
+	var pool := _lit()
 	var u := pool.upgrades.filter(func(x: UpgradeDef) -> bool: return x.id == &"plum_dmg")[0] as UpgradeDef
 	BranchRules.refresh(pool, {&"plum_dmg": 1})
 	assert_str(UpgradeCardHints.rule_line(u, pool)).is_equal("잠기면 알 낳기 · 깬 벌레 최대 3 → 5")

@@ -45,7 +45,6 @@ func test_each_pair_fits_its_hero() -> void:
 	for hero_id: String in PAIRS:
 		var h: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 		var syn: SynergyDef = load(PAIRS[hero_id])
-		assert_bool(h.upgrade_pool.synergies.has(syn)).override_failure_message(hero_id).is_true()
 		var card_ids: Array[StringName] = []
 		for u in h.upgrade_pool.upgrades:
 			card_ids.append(u.id)
@@ -76,7 +75,7 @@ func test_marked_enemy_takes_more_only_from_bonus_skill() -> void:
 		var stacks := {}
 		for n in syn.needs:
 			stacks[n] = 1
-		SynergyState.refresh(h.upgrade_pool, stacks)
+		SynergyState.refresh(pool, stacks)
 		var plain := _dealt(en, m.bonus_skill, 40)
 		_dealt(en, m.mark_skill, 5)
 		assert_bool(m.marked(en)).override_failure_message(hero_id).is_true()
@@ -99,11 +98,13 @@ func _enemy(pos: Vector2, data: EnemyData = SOLDIER) -> Enemy:
 func _on(hero_id: String, path: String) -> SynergyDef:
 	var h: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 	var syn: SynergyDef = load(path)
-	assert_bool(h.upgrade_pool.synergies.has(syn)).is_true()
+	var pool := h.upgrade_pool.duplicate() as UpgradePool  # 30 두 줄 셈에서 짝은 자료로 꺼 둠: 짝 자체는 켠 묶음으로 본다
+	var on: Array[SynergyDef] = [syn]
+	pool.synergies = on
 	var stacks := {}
 	for n in syn.needs:
 		stacks[n] = 1
-	SynergyState.refresh(h.upgrade_pool, stacks)
+	SynergyState.refresh(pool, stacks)
 	return syn
 
 
