@@ -19,7 +19,7 @@ extends SkillDef
 ## 용이 휘감는 폭(도, 맞는 부채도 같다). 0이면 fan의 각도. 넓게 패가 키운다 (30: 길이 대신 폭).
 @export var cone_deg: float = 0.0
 @export_group("겹물결 (판 안 패)")
-## 켜면 더해진 베기가 뒤따르는 메아리 대신 한 번에 부챗살로 나가는 작은 용 (YiDragonRibs).
+## 켜면 더해진 베기가 같은 자리의 메아리 대신 큰 용 곁에 살짝 벌려 따라붙는 작은 용 (YiDragonRibs).
 @export var ribs: bool = false
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
@@ -212,7 +212,7 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 	return fan.targets(ctx, center, dir, fan_reach(), fan_deg())
 
 
-## 부챗살 용 한 마리 몫: delay초 뒤 부채 안 적 (그림은 YiDragonRibs가 따로).
+## 곁의 작은 용 한 마리 몫: delay초 뒤 부채 안 적 (그림은 YiDragonRibs가 따로).
 func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
 	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), 0.0, false, -1, 0.0)
 
@@ -263,7 +263,7 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		if look <= 0.0:
-			pass  # 부챗살 용: 그림은 이미 떠 있다
+			pass  # 곁의 작은 용: 그림은 YiDragonRibs가 띄운다
 		elif gen >= 0:
 			pass  # 거듭 베기: 그림 없음 — 바닥 자국은 recut()이 한 장만 깔아 둔다 (12-23)
 		elif dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌) — 덧타는 갈수록 작고 옅게

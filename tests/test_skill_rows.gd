@@ -157,7 +157,7 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
 		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 폭이 넓어진다
 		assert_float(tap.fan_deg()).is_less_equal(240.5)
-		assert_int(YiDragonRibs.angles(n, 1.0).size()).is_equal(n)
+		assert_int(tap.beats).is_equal(1 + n)  # 용 한 장에 한 마리
 		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([53.0, 56.5][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill

@@ -202,6 +202,7 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:
 		var gain := pick_gain(m, false)
+		var held := int(progress.stacks.get(u.id, 0))
 		var top := BranchLock.top(build.hero.upgrade_pool, u, progress.stacks)  # 고르기 전 값 (이 고르기로 잠겨도 패 글이 말한 단계까지만, 독립 검토)
 		if m.levels.gains.is_empty():
 			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
@@ -213,6 +214,10 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()
+		var rest := gain - (int(progress.stacks.get(u.id, 0)) - held)
+		if u.row != &"" and rest > 0 and one_pick(m):  # 두 줄 셈: 줄이 먼저 차서 못 켠 칸은 버리지 않고 고르기 하나로 돌려준다 (30)
+			m.levels.gains.append(rest)
+			m.break_picks += 1
 	if build.hero:
 		BranchLockBanner.note(build.hero.upgrade_pool, lock0, BranchLock.locked(build.hero.upgrade_pool, progress.stacks))
 	m.break_picks = maxi(m.break_picks - 1, 0)

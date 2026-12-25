@@ -22,8 +22,8 @@ var linger: float = 0.0
 var body_in: float = 0.0
 ## 사임당식 몸이 한 번에 보이는 길이 (길 비율, 0 = body_len 그대로): 꼬리부터 바로 말라 짧게 이어짐 (12-20 메인).
 var body_keep: float = 0.0
-## 켜면 부채를 휘감지 않고 dir로 곧게 뻗는다 (부챗살 용, YiDragonRibs): 물결치며 나아가고 끝에서 잦아든다.
-var ray: bool = false
+## 물결치는 크기 배율 (곁에 붙는 작은 용마다 조금씩 다르게, YiDragonRibs). 음수면 반대로 휜다.
+var wave_k: float = 1.0
 var _t: float = 0.0
 
 
@@ -96,16 +96,13 @@ func body_p() -> float:
 
 ## 길 위 점 p의 자리 (center 기준).
 func point(p: float) -> Vector2:
-	if ray:
-		var far := reach * (lerpf(0.12, 1.0, p) if p <= 1.0 else 1.0 + 0.1 * (p - 1.0))
-		return dir * far + dir.orthogonal() * sin(p * TAU) * reach * 0.05
 	var r := reach * data.radius_k
 	var rad := r
 	if p < data.rise:
 		rad = lerpf(r * data.rise_from, r, smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001)))
 	elif p > 1.0:
 		rad = lerpf(r, r * data.coil_k, smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001)))
-	rad += data.wobble_px * sin(minf(p, 1.0) * data.wobble_waves * TAU)
+	rad += wave_k * data.wobble_px * sin(minf(p, 1.0) * data.wobble_waves * TAU)
 	# 끝을 지나면 부채 끝에서 앞(적 쪽)으로 꺾여 나간다 (영웅 뒤로 돌아 남지 않게)
 	var ap := p if p <= 1.0 else 1.0 + data.coil_turn * smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001))
 	var a := dir.angle() + side * lerpf(-half, half, ap)

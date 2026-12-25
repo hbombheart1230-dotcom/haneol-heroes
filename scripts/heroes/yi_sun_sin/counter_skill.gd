@@ -25,12 +25,9 @@ extends SkillDef
 ## 이 벰 수까지는 cut_gap, 그 위 (한 번 더 패)는 more_gap초씩 벌려 more_tilt(도)씩 번갈아 기울인다: 하나씩 세어지게 (30).
 @export var base_cuts: int = 3
 @export var more_gap: float = 0.0
-@export var more_tilt: float = 24.0
+@export var more_tilt: float = 9.0
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
-## 켜면 이어 베기(완성)의 세 벰이 영웅을 지나 앞뒤로 뻗는 긴 줄 셋 (60도씩, 별 꼴): 보이는 줄 위의 적을 벤다. star_w = 칼줄 굵기 배율.
-@export var follow_star: bool = false
-@export var star_w: float = 0.8
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
 ## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
 @export var invuln_tail: float = 0.1
@@ -150,8 +147,6 @@ func _follow_after(ctx: SkillContext) -> void:
 	d.follow_after_ratio = 0.0  # 이어 벰이 다시 이어 베지 않게
 	d.vfx_hit = null
 	d.light_follow = true
-	if follow_star:
-		d.cuts = 3  # 글 그대로 세 번 (피해 합은 같다)
 	var fc := SkillContext.new()
 	fc.player = ctx.player
 	fc.world = ctx.world
@@ -164,11 +159,6 @@ func _follow_after(ctx: SkillContext) -> void:
 	TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap + 0.2, func() -> void:
 		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
 			d.follow_cuts(fc, ratio))
-
-
-## 별 꼴 줄의 굵기: 패로 안 굵어진다 (길고 가는 칼날 셋, 가운데가 덩어리로 뭉치지 않게).
-func star_line_w() -> float:
-	return cut_w * star_w
 
 
 ## k번째 벰의 시각 (첫 벰 0).
@@ -216,10 +206,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 	var half := deg_to_rad(cone_deg) * 0.5
 	ctx.blow_side = 1 if k % 2 == 0 else -1  # 칼자국과 같은 쪽 (번갈아 좌우)
 	for en in ctx.enemies_in_radius(center, radius):
-		if light_follow and follow_star:
-			if absf((en.global_position - center).cross(dir.rotated(PI / 3.0 * k))) > star_line_w() * 1.2 + en.body_radius:
-				continue
-		elif absf(dir.angle_to(en.global_position - center)) > half + 0.15:
+		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
 		if last:
 			ComboSteps.push_out(en, center, launch_px, knockback)
@@ -238,12 +225,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		a = mid + (a - mid) * cut_span_k
 		b = mid + (b - mid) * cut_span_k
 		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level)
-		if light_follow and follow_star:
-			var ray := dir.rotated(PI / 3.0 * k) * (radius + ring_edge_px)
-			a = center - ray
-			b = center + ray
-			w = star_line_w()
-		elif more_gap > 0.0 and k >= base_cuts:
+		if more_gap > 0.0 and k >= base_cuts:
 			var tilt := deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
 			a = mid + (a - mid).rotated(tilt)
 			b = mid + (b - mid).rotated(tilt)

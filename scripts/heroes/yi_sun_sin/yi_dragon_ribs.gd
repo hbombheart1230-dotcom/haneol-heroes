@@ -1,40 +1,37 @@
 class_name YiDragonRibs
 extends Object
-## 해룡참 많이 (30, 사용자 12-25 "마릿수를 늘리던지"): 한 번 휘두를 때 작은 용이 한 장에 한 마리씩 더, 부챗살처럼 나란히 앞으로 뻗는다.
-## 큰 용 하나가 부채를 휘감는 것은 그대로. 둘째부터 작고 옅게 (HaeryongSkill.beat_look), 세기는 절반 (beat_ratio), 멈칫·흔들림은 첫 칼만.
+## 해룡참 많이 (30, 사용자 12-25 "마릿수를 늘리던지" · "29 기준, 스킬 형태는 크게 바꾸지 마"): 29의 뒤따르는 용 자리에서, 한 장에 한 마리씩 더.
+## 같은 용·같은 휘감기·같은 붓결이고, 큰 용 안쪽에 작고 옅게 살짝 벌려 따라붙어 마릿수가 보인다. 세기는 둘째부터 절반 (beat_ratio), 멈칫은 첫 칼만.
+## 복사한 티가 안 나게 마리마다 시작 시각·휘어짐·굵기·기울기가 조금씩 다르다 (정해진 값, 판마다 같음).
 
-## 용 그림 굵기 (큰 용 대비 beat_look에 더 곱하는 배율), 부챗살이 벌어지는 몫 (부채 폭 대비), 뻗는 시간(초).
-const THIN := 0.7
-const SPREAD := 0.8
-const TIME := 0.18
+## 마리마다: 안쪽 자리 (닿는 끝 대비), 뒤따르는 시각(초), 물결 배율, 부채 기울기(도), 굵기 (beat_look에 더 곱함).
+const PLACE: Array[float] = [0.76, 0.56, 0.88, 0.44, 0.66]
+const LATE: Array[float] = [0.04, 0.09, 0.13, 0.17, 0.2]
+const WAVE: Array[float] = [-1.0, 1.7, 0.5, -1.5, 1.2]
+const LEAN: Array[float] = [-7.0, 8.0, -13.0, 12.0, -4.0]
+const THIN: Array[float] = [0.8, 0.68, 0.75, 0.7, 0.66]
 
 
-## 더해진 용 s.beats - 1마리. 반환: 띄운 수 (시험).
+## 더해진 용 s.beats - 1마리. 반환: 그 수 (시험).
 static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
-	var n := s.beats - 1
-	if n <= 0:
-		return 0
-	var half := deg_to_rad(s.fan_deg()) * 0.5 * SPREAD
-	var at := angles(n, half)
+	var n := maxi(s.beats - 1, 0)
 	for i in n:
-		var look := s.beat_look_of(i + 1)
-		var fx := InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir.rotated(at[i]),
-			(s.fan_reach() + s.ring_edge_px) * lerpf(1.0, look, 0.35), s.fan_deg(), s.vfx_level)
-		if fx:
-			fx.data = fx.data.duplicate() as InkDragonData
-			fx.data.sweep_time = TIME
-			fx.ray = true
-			fx.side = 1.0 if fx.dir.x >= 0.0 else -1.0
-			fx.size_k *= look * THIN
-			fx.modulate.a = lerpf(0.5, 1.0, look)
-		s.rib_hit(ctx, center, dir, s.beat_interval * (i + 1) * 0.5)
+		var k := mini(i, PLACE.size() - 1)
+		s.rib_hit(ctx, center, dir, LATE[k] + 0.03)
+		TickDelay.after(ctx.player, LATE[k], func() -> void:
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+				_one(s, ctx, center, dir, i, k))
 	return n
 
 
-## 부챗살 각도: 고르게 벌리고, 큰 것이 가운데 가까이 오게 (겨눈 쪽 기준 rad).
-static func angles(n: int, half: float) -> Array[float]:
-	var out: Array[float] = []
-	for i in n:
-		out.append(lerpf(-half, half, (i + 0.5) / float(n)))
-	out.sort_custom(func(a: float, b: float) -> bool: return absf(a) < absf(b) - 0.001 or (absf(absf(a) - absf(b)) <= 0.001 and a < b))
-	return out
+static func _one(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2, i: int, k: int) -> void:
+	var look := s.beat_look_of(i + 1)
+	var fx := InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir.rotated(deg_to_rad(LEAN[k])),
+		(s.fan_reach() + s.ring_edge_px) * PLACE[k], s.fan_deg() * 0.94, s.vfx_level)
+	if fx == null:
+		return
+	YiSwingStroke.brush_node(fx)
+	fx.side = InkDragonFx.sweep_side(dir, deg_to_rad(s.fan_deg()) * 0.5)  # 큰 용과 같은 쪽으로
+	fx.wave_k = WAVE[k]
+	fx.size_k *= look * THIN[k]
+	fx.modulate.a = lerpf(0.45, 1.0, look)
