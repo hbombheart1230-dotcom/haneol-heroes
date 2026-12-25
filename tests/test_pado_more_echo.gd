@@ -90,7 +90,7 @@ func test_width_never_passes_the_end_with_every_form() -> void:
 		b.own = false
 		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
 		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
-			if u.id in [&"pado_long", &"pado_echo"]:
+			if u.id in [&"pado_long", &"pado_more"]:
 				for i in g.row_full():
 					b.apply(u)
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal(74.1 if m == 0 else 80.1)
