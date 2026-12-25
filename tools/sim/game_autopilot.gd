@@ -356,8 +356,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
 			var dir: Vector2 = BotHop.steer(zh._exit_dir(p), p.distance_to(ex), reach, dt)
 			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or (float(r["_await"]) > 3.0 and not BotHop.walking()):  # 길을 찾아 돌아가는 동안은 걷는다
-				if not bot.player.is_dashing():
-					bot.player.request_dash(dir)
+				if not bot.player.is_dashing() and not bot.player.request_dash(dir) and float(r["_await"]) > BotHop.LATE:
+					bot.player.set_move_input(dir)  # 칸이 찰 때까지 난간 쪽으로 (옛 입력대로 걸어 멀어지면 끝내 못 넘는다, 경복궁 씨앗 6077)
 			else:
 				bot.player.set_move_input(dir)
 			return

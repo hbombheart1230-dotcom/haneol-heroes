@@ -52,6 +52,21 @@ func test_hop_keeps_straight_until_stuck_and_finds_a_way_round() -> void:
 	assert_float(at.distance_to(Vector2(800, 700))).is_less(120.0)
 
 
+## 대마도 포구 (씨앗 4028): 배와 통 사이 구석에서 첫 두 칸을 번갈아 골라 제자리걸음을 했다. 600초가 아니라 몇 초 안에 구석을 나온다.
+func test_hop_does_not_swing_between_two_cells() -> void:
+	var poly := PackedVector2Array([Vector2(700, -430), Vector2(612, -77), Vector2(590, 253), Vector2(612, 584), Vector2(634, 804), Vector2(458, 959), Vector2(237, 1091), Vector2(-160, 1179), Vector2(-468, 1113), Vector2(-579, 915), Vector2(-557, 694), Vector2(-513, 430), Vector2(-468, 143), Vector2(-557, -122), Vector2(-689, -298)])
+	var stones: Array[Vector3] = [Vector3(-387, 106, 55), Vector3(-320, 290, 90), Vector3(-190, 290, 80)]
+	var g := BotHop.grid_of(poly, func(q: Vector2) -> bool: return stones.any(func(c: Vector3) -> bool: return q.distance_to(Vector2(c.x, c.y)) < c.z + 26.0))
+	var at := Vector2(-417, 200)
+	var goal := Vector2(200, -300)
+	for i in 900:  # 15초
+		var to := BotHop.next_spot(g, at, goal)
+		if to == Vector2.INF or at.distance_to(goal) < 60.0:
+			break
+		at += (to - at).limit_length(6.3)
+	assert_float(at.distance_to(goal)).is_less(60.0)
+
+
 ## 길이 없으면 걷는 중이 아니다 → 다시 내닫는다 (통합 검토 12-25: 못 찾아도 참이라 60초까지 벽만 밀 수 있었다).
 func test_no_way_is_not_walking() -> void:
 	BotHop.reset()

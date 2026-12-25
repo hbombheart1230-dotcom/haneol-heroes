@@ -1,0 +1,19 @@
+extends GdUnitTestSuite
+## 짝 실행기 (tools/sim/ap/pair_run.gd): 두 가지의 것을 합친 뒤에도 갈래와 도구가 그대로인지.
+
+const PairRun := preload("res://tools/sim/ap/pair_run.gd")
+
+
+func test_arms_and_tools() -> void:
+	for a: String in ["base", "again", "focus", "mix", "arrow", "two", "ally", "noally"]:
+		assert_bool(PairRun.ARMS.has(a)).is_true()
+	assert_str(PairRun.tool_for("", "myeongnyang_1597-")).is_equal("game_autopilot.gd")
+	assert_str(PairRun.tool_for("", "survival_field-sejong")).is_equal("surv_sim.gd")
+	assert_str(PairRun.tool_for("hunt", "hunt-sejong")).is_equal("ap/hunt_run.gd")
+	for t: String in PairRun.SCRIPTS.values():
+		assert_bool(FileAccess.file_exists("res://tools/sim/" + t)).is_true()
+
+
+func test_people_go_round_by_seed() -> void:
+	assert_str(PairRun.hand_for("v20", 11, 11, 3)).is_equal("v20persona0")
+	assert_str(PairRun.hand_for("v20", 32, 11, 3)).is_equal("v20persona1")
