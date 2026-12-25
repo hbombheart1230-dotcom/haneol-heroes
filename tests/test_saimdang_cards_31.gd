@@ -217,3 +217,25 @@ func test_small_butterflies_go_for_the_crowd_and_never_pile() -> void:
 	assert_int(CritterPile.on_body(get_tree(), c.player, boss).size()).is_equal(s.count)
 	for w: Node in _worms():
 		w.free()
+
+
+## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 넷에서 둘로 줄어 두 장이 한 장보다 약하던 것).
+func test_wide_ink_keeps_the_number_of_pools() -> void:
+	var c := _ctx()
+	var ink := c.player.hero.kit.dash as InkBleedSkill
+	assert_float(ink.width).is_equal(ink.width_base)
+	var many := []
+	for n in 5:
+		for before in get_children():
+			if before is DamageZone:
+				before.free()
+		var d := ink.duplicate() as InkBleedSkill
+		d.width = ink.width * pow(1.2, n) * ink.growth_size[n]
+		c.player.global_position = Vector2(267, 0)
+		c.player.set("_dash_start_pos", Vector2.ZERO)
+		d.cast(c, 0.0)
+		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
+	assert_array(many).is_equal([4, 4, 4, 4, 4])
+	for z in get_children():
+		if z is DamageZone:
+			z.free()

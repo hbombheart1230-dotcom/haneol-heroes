@@ -4,6 +4,7 @@ extends SkillDef
 
 @export var duration: float = 3.0
 @export var width: float = 120.0
+@export var width_base: float = 120.0  ## 패 없을 때의 폭: 웅덩이 수를 정한다 (_lay_width)
 @export var damage: int = 5
 @export var interval: float = 0.4
 @export var slow_factor: float = 0.5
@@ -52,6 +53,13 @@ extends SkillDef
 @export var splash_delay: float = 0.15
 
 
+## 웅덩이를 놓는 간격 = 패 0장의 폭. 폭이 넓어져도 웅덩이 수가 줄지 않게
+## (31: 넓게를 받을수록 웅덩이가 넷에서 둘로 줄어, 두 장이 한 장보다 약하던 것).
+func _lay_width() -> float:
+	var k := growth_size[0] if SkillGrowthData.applies(self) and not growth_size.is_empty() else 1.0
+	return maxf(minf(width, width_base * k), 1.0)
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
@@ -62,7 +70,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	elif a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
 	ctx.strip(a, b)  # 길을 따라 먹 번짐 띠
-	var steps := maxi(roundi(a.distance_to(b) / width), 1)
+	var steps := maxi(roundi(a.distance_to(b) / _lay_width()), 1)
 	var fin := {"stopped": false, "shook": false, "hit": {}}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
 	var wet: Array[DamageZone] = []  # 지금 짙은 번짐 (거듭 번지면 걷는다)
 	for i in steps + 1:  # 길을 따라 먹 웅덩이 여러 개
