@@ -18,12 +18,10 @@ extends SkillDef
 @export var more_sweeps: int = 0
 @export var more_frac: float = 0.4
 @export var more_number: float = 0.75
-@export_group("넓게 · 바늘 그늘 (SundialFan, 32)")
-## 바늘 뒤로 끌리는 먹 부채: 너비(도) = fan_deg + 장마다 fan_deg_per_card. 지나는 적에게 damage × fan_share × 장 수를 한 번 더 (0이면 끔).
-@export var fan_share: float = 0.1
-@export var fan_deg: float = 40.0
-@export var fan_deg_per_card: float = 30.0
-@export var fan_color: Color = Color(0.06, 0.05, 0.09, 0.88)
+@export_group("넓게 · 깨지는 판 (SundialBreak, 32)")
+@export var break_share: float = 0.1    ## 판이 깨질 때의 피해 = 해시계 피해 × 이 값 × 넓게 장 수 (0이면 끔)
+@export var break_after: float = 0.05   ## 바늘이 다 돌고 나서 초
+@export var break_launch: float = 80.0  ## 졸병이 바깥으로 튀는 px
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
@@ -91,7 +89,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
 	if SkillRows.packed(vfx_level):
-		SundialFan.start(ctx, self, center, targets, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
+		SundialBreak.start(ctx, self, center, targets, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
 	if shade_time > 0.0:
 		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact

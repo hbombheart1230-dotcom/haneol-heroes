@@ -33,6 +33,7 @@ piece_spin_in = 0.5
 piece_pop = 0.0
 piece_push = 0.0
 piece_scatter = 36.0
+wide_scatter = 22.0
 piece_flash = 0.45
 sweep_hand = true
 hand_art = ExtResource("3_hand")

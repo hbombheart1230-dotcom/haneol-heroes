@@ -136,13 +136,13 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": BossBrush.grow_of(d, pl.get("grow", d.decal_grow)),
 		"glow_k": pl.get("glow_k", d.glow_size), "flash_k": pl.get("flash_k", stage.flash_scale * 1.3),
 		"flash": d.piece_flash * light, "core": pl.get("core", 1.0), "band_k": pl.get("band_k", 1.0),
+		"scatter": d.wide_scatter * SkillRows.wide_of(level) if SkillRows.packed(level) else 0.0,
 		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light,
 		"share": GrowthStep.k(d.piece_share_by_stage, level)})
 	_cap(_sets, stage.max_piece_sets)
 	_last_size[d] = size
 	if d.sweep_hand and GrowthStep.on(d.hand_from_stage, level):
 		_hands.append({"data": d, "pos": pos, "start": start, "r": size * d.hand_length,
-			"ghosts": 0 if SkillRows.packed(level) and SkillRows.wide_of(level) > 0 else stage.hand_ghosts,  # 넓게: 잔상 대신 넓은 그늘 한 겹 (SundialFan)
 			"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
 		_cap(_hands, stage.max_hands)
 
@@ -300,7 +300,7 @@ func _draw_hand(h: Dictionary, stroke: Texture2D) -> void:
 	var tex := art if art else stroke
 	var hw := r * 1.15 * art.get_height() / maxf(art.get_width(), 1.0) if art else d.hand_width
 	var tint := Color.WHITE if art else d.hand_color
-	for g in range(int(h["ghosts"]), -1, -1):  # 잔상(옅게) → 바늘(진하게)
+	for g in range(stage.hand_ghosts, -1, -1):  # 잔상(옅게) → 바늘(진하게)
 		var ga := a - d.piece_dir * stage.hand_ghost_gap * g
 		var alpha := d.hand_color.a * fade * (1.0 - float(g) / float(stage.hand_ghosts + 1))
 		_ink.draw_set_transform(h["pos"], ga, Vector2.ONE)
