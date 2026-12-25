@@ -7,9 +7,10 @@ extends RefCounted
 
 static func run(sd: GruntSquadData, now: float) -> void:
 	var all := GruntSquads._squads
-	for s in all:  # 다 친 무리는 물러난다. 이어받을 무리가 없으면 남아서 싸운다
+	var next := all.any(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now))
+	for s in all:  # 다 친 무리는 물러난다. 지금 이어받을 무리가 없으면 남아서 싸운다
 		var age := now - s.since
-		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and all.size() > 1:
+		if s.inside and age >= sd.in_min and (left(s) == 0 or age > sd.in_max) and next:
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
@@ -20,6 +21,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 			return
 	var ready: Array = all.filter(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now) and (fronts.is_empty() or has_room(s, sd)))
 	if ready.is_empty():
+		GruntSquads._pair_at = -1.0
 		return
 	ready.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return GruntSquads._near(a) < GruntSquads._near(b))
 	var first: GruntSquads.Squad = ready[0]
@@ -41,18 +43,14 @@ static func run(sd: GruntSquadData, now: float) -> void:
 
 
 ## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
-## 거리·쿨다운을 지나 곧 칠 졸병만 부른다 (EnemyAttack.hush_hold). 거짓이면 제 차례로 적어 둔다. 적어 놓고 안 쳤으면 막지 않는다.
+## 묻기만 하고 아무것도 적지 않는다 (CommanderBeat도 미리 물어본다). 진짜 시작한 예고 수만 본다: 이번 틱에 막 시작한 것까지.
 static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
-	var m: GruntSquads.Man = GruntSquads._men.get(id)
-	if m == null:
-		return false
-	var last: GruntSquads.Man = GruntSquads._striker
-	var age := now - GruntSquads._strike_at
-	if last and last != m and age >= 0.0 and age < sd.at(sd.beat) and (last.serial > GruntSquads._strike_serial or age < 0.05):
-		return true
-	GruntSquads._striker = m
-	GruntSquads._strike_serial = m.serial
-	GruntSquads._strike_at = now
+	for s in GruntSquads._squads:
+		if s.inside:
+			for o in s.ids:
+				var m: GruntSquads.Man = GruntSquads._men[o]
+				if o != id and ((m.attack and m.attack.windup_serial > m.serial) or now - m.struck_at < sd.at(sd.beat)):
+					return true
 	return false
 
 
@@ -63,7 +61,6 @@ static func _apart(a: GruntSquads.Squad, b: GruntSquads.Squad) -> float:
 static func _let_in(list: Array, sd: GruntSquadData, now: float) -> void:
 	for s: GruntSquads.Squad in list:
 		enter(s, true, sd, now)
-	GruntSquads._pair_at = -1.0
 
 
 ## 들어온 뒤 아직 안 친 졸병 수.
@@ -134,6 +131,7 @@ static func enter(s: GruntSquads.Squad, on: bool, sd: GruntSquadData, now: float
 	GruntSquads._face(s, sd)
 	if on:
 		s.center = GruntSquads._hero
+		GruntSquads._pair_at = -1.0
 	s.since = now
 	s.struck.clear()
 	GruntSquads._line_up(s)

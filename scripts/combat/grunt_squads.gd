@@ -23,6 +23,8 @@ class Man:
 	var at: Vector2
 	var ready_in := 0.0
 	var serial := 0
+	var struck_at := -INF  # 마지막 예고를 시작한 시각
+	var attack: EnemyAttack
 	var seen_at := 0.0
 
 
@@ -31,9 +33,6 @@ static var _men: Dictionary = {}
 static var _now := -INF
 static var _out_at := -INF  # 마지막 무리가 물러난 시각
 static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
-static var _striker: Man  # 마지막으로 칠 차례를 얻은 졸병, 그때의 예고 수와 시각 (GruntTurns.holds)
-static var _strike_serial := 0
-static var _strike_at := -INF
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
 static var _lines: Array = []  # 생성기의 대형 줄 (FormationBrain): 그 앞에 겹쳐 서지 않는다
@@ -45,8 +44,6 @@ static func clear() -> void:
 	_now = -INF
 	_out_at = -INF
 	_pair_at = -1.0
-	_striker = null
-	_strike_at = -INF
 	_lines = []
 
 
@@ -71,7 +68,7 @@ static func squad_of(id: int) -> Squad:
 
 
 ## 졸병 하나의 지금 (매 틱): 처음이면 무리에 넣는다. 그 틱의 첫 부름이 무리들을 돌린다.
-static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, lines: Array = [], mode: int = 0) -> void:
+static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, lines: Array = [], mode: int = 0, attack: EnemyAttack = null) -> void:
 	sd.mode = mode
 	_hero = hero
 	_ground = ground
@@ -87,8 +84,10 @@ static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, groun
 		_enlist(id, m, sd, now)
 	if serial > m.serial:
 		m.squad.struck[id] = true
+		m.struck_at = now
 	m.at = at
 	m.ready_in = ready_in
+	m.attack = attack
 	m.serial = serial
 	m.seen_at = now
 

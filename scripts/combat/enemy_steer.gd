@@ -75,12 +75,13 @@ static func sense(e: Enemy) -> void:
 	b.hit_age = e.reaction._age if e.reaction else INF
 	b.grunt = e.formation == null and (e.data == null or (not e.data.is_elite and e.data.boss_feel == null))
 	b.me = e.global_position
-	var t := MetaRef.valid(e.target) as Node2D
+	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)
 	var sp := e.get_parent() as EnemySpawner
 	if e.attack and t and b.in_squad():
-		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, (t as Player).walk_area if t is Player else PackedVector2Array(),
-			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode)
+		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
+			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
 	else:
+		GruntSquads.forget(b.id)
 		b.on_ring = false
 
 

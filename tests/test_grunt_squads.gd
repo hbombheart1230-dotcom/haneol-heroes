@@ -12,6 +12,7 @@ var ground := PackedVector2Array()
 var mode := 0
 var _swing := {}
 var swings: Array[float] = []
+var attacks := {}  # 적 → EnemyAttack (예고 수만)
 
 
 func before_test() -> void:
@@ -40,6 +41,7 @@ func _add(id: int, at: Vector2) -> EnemyBrain:
 	var b := _brain(null, id, true)
 	b.me = at
 	strikes[id] = 0
+	attacks[id] = EnemyAttack.new(EnemyAttackData.new())
 	cool[id] = 0.0
 	men.append(b)
 	return b
@@ -50,7 +52,7 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 	for b in men:
 		cool[b.id] = maxf(cool[b.id] - DT, 0.0)
 		b.ready_in = cool[b.id]
-		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id], [], mode)
+		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id], [], mode, attacks[b.id])
 	for b in men:
 		if _swing.get(b.id, 0.0) > 0.0:
 			_swing[b.id] -= DT
@@ -60,6 +62,7 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 		if cool[b.id] <= 0.0 and b.me.distance_to(hero) <= 170.0 and not b.on_ring and not GruntTurns.holds(b.id, sd, now):
 			swings.append(now)
 			strikes[b.id] += 1
+			attacks[b.id].windup_serial += 1
 			cool[b.id] = 1.8 + 0.9
 			_swing[b.id] = 0.9
 
@@ -140,8 +143,8 @@ func test_harder_modes_press_more_and_from_two_sides() -> void:
 					same_side += 1
 		sums.append(strikes.values().reduce(func(a: int, b: int) -> int: return a + b))
 	assert_int(pairs).is_greater(same_side * 2)
-	assert_int(sums[1]).is_greater_equal(sums[0])
-	assert_int(sums[2]).is_greater_equal(sums[0])
+	assert_int(sums[1]).is_greater(sums[0])
+	assert_int(sums[2]).is_greater(sums[0])
 
 
 ## 구석: 앞 무리가 자리를 다 쓰고 있으면 새 무리는 줄에서 기다리고, 앞 무리는 그대로 남는다. 넓은 데서는 들어온다.
@@ -166,16 +169,19 @@ func test_in_a_corner_a_new_group_waits_for_room() -> void:
 		assert_bool(a.inside).is_true()
 
 
-## 졸병끼리 같은 순간에 치지 않는다: 예고와 예고 사이가 beat 넘게. 차례를 얻고 안 친 졸병은 막지 않는다.
+## 졸병끼리 같은 순간에 치지 않는다: 예고와 예고 사이가 beat 넘게. 못 친 졸병은 막지 않는다.
 func test_strikes_come_one_after_another() -> void:
 	_twelve()
 	_run(0.0, 12.0)
 	assert_int(swings.size()).is_greater(8)
 	for i in range(1, swings.size()):
 		assert_float(swings[i] - swings[i - 1]).is_greater(sd.beat[0] - 0.02)
-	assert_bool(GruntTurns.holds(0, sd, 20.0)).is_false()
-	assert_bool(GruntTurns.holds(1, sd, 20.0)).is_true()
-	assert_bool(GruntTurns.holds(1, sd, 20.1)).is_false()
+	assert_bool(GruntTurns.holds(0, sd, 20.0)).is_false()  # 묻기만 해서는 차례를 잡지 않는다
+	assert_bool(GruntTurns.holds(1, sd, 20.0)).is_false()
+	var a: int = men.filter(func(b: EnemyBrain) -> bool: return GruntSquads.is_inside(b.id))[0].id
+	attacks[a].windup_serial += 1  # 이 틱에 막 시작했다
+	assert_bool(GruntTurns.holds(a, sd, 20.0)).is_false()
+	assert_bool(GruntTurns.holds(a + 100, sd, 20.0)).is_true()
 
 
 ## 밖의 적(호위 …)이 부탁한 자리: 줄 끝, 다른 졸병과 몸 하나 넘게. 부르지 않으면 놓는다.
@@ -318,6 +324,30 @@ func test_default_data_keeps_waiting_groups_on_the_phone() -> void:
 	assert_float(sd.far).is_less_equal(330.0)  # 세로 폰 반너비 330 안
 	assert_float(sd.near - sd.inside.radius).is_greater(110.0)  # 들어온 무리와 기다리는 무리가 눈에 갈린다
 	assert_float(sd.wait.spacing).is_greater(sd.body_gap)
+
+
+## 진짜 적: 영웅을 보면 무리에 들고, 풀숲에 속아 다른 것을 쫓으면 빠진다.
+func test_a_real_enemy_joins_a_squad_only_for_the_hero() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	e.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(e))
+	e.global_position = p.global_position + Vector2(500, 0)
+	e.target = p
+	EnemySteer.sense(e)
+	assert_object(GruntSquads.squad_of(e.brain.id)).is_not_null()
+	e.brain.steer(Vector2.LEFT, 500.0)
+	assert_bool(e.brain.on_ring).is_true()
+	e.target = auto_free(Node2D.new())
+	EnemySteer.sense(e)
+	assert_object(GruntSquads.squad_of(e.brain.id)).is_null()
+	assert_bool(e.brain.on_ring).is_false()
 
 
 ## 진짜 적: 기다리는 동안 스스로 예고를 시작하지 않는다.
