@@ -26,6 +26,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
 	BotFloorLog.tick(bot, boss, DT)
+	BotWorldLog.tick(bot, list, boss, now)
 	BotPilsalLog.tick(boss, now)
 	BotGroggyLog.tick(boss, p, now)
 	BotFirstSight.watch(boss, now)

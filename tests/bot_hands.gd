@@ -197,6 +197,7 @@ static func bind(bot: BossSim) -> bool:
 	BotShadow.reset()
 	BotAlly.reset()
 	BotTwoBoss.reset()
+	BotWorldLog.reset(bot as StageSim)
 	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)
