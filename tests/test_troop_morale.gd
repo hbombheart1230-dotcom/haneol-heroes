@@ -94,7 +94,7 @@ func test_beat_is_cue_then_rush_then_rest() -> void:
 	var b := _spawn(DRUMMER, Vector2(0, -200))
 	var s := _spawn(SOLDIER, Vector2(80, -200))
 	var a := b.data.aura
-	_run(b, a, d.first_delay + d.first_spread + 0.05)  # 몸짓 시작
+	_start_cue(b, a)  # 몸짓 시작
 	assert_bool(BeatBuff.busy(b)).is_true()
 	assert_float(s.speed_scale()).is_equal(1.0)  # 몸짓 중 아직 아님
 	_run(b, a, d.cue_time + 0.1)
@@ -107,7 +107,7 @@ func test_beat_is_cue_then_rush_then_rest() -> void:
 func test_hit_during_cue_breaks_the_beat() -> void:
 	var b := _spawn(DRUMMER, Vector2(0, -200))
 	var s := _spawn(SOLDIER, Vector2(80, -200))
-	_run(b, b.data.aura, d.first_delay + d.first_spread + 0.05)
+	_start_cue(b, b.data.aura)
 	assert_bool(BeatBuff.busy(b)).is_true()
 	b.health.damage(1)
 	_run(b, b.data.aura, d.cue_time + 0.2)
@@ -118,7 +118,8 @@ func test_hit_during_cue_breaks_the_beat() -> void:
 func test_buffer_death_cuts_a_rush() -> void:
 	var b := _spawn(DRUMMER, Vector2(0, -200))
 	var s := _spawn(SOLDIER, Vector2(80, -200))
-	_run(b, b.data.aura, d.first_delay + d.first_spread + d.cue_time + 0.2)
+	_start_cue(b, b.data.aura)
+	_run(b, b.data.aura, d.cue_time + 0.1)
 	assert_float(s.speed_scale()).is_equal_approx(d.rush_mult, 0.001)
 	b.health.kill()
 	assert_float(s.speed_scale()).is_equal(1.0)
@@ -148,6 +149,15 @@ func test_flinch_spreads_nearest_first() -> void:
 		assert_bool(s.has_meta(TroopFlinch.UNTIL)).is_true()  # 잠금은 모두 바로
 	await await_millis(300)
 	assert_float(s3.attack.hold_left).is_greater(0.0)
+
+
+## 몸짓이 시작될 때까지 (처음 기다림이 적마다 달라서 시간으로 맞추면 어긋난다).
+func _start_cue(b: Enemy, a: EnemyAuraData) -> void:
+	for i in 80:
+		if BeatBuff.busy(b):
+			return
+		now += 0.05
+		BeatBuff.tick(b, a)
 
 
 func _run(b: Enemy, a: EnemyAuraData, secs: float) -> void:
