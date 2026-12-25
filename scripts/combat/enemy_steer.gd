@@ -77,9 +77,10 @@ static func sense(e: Enemy) -> void:
 	b.me = e.global_position
 	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)
 	var sp := e.get_parent() as EnemySpawner
+	# 막 맞아서 못 치는 것으로 치는 것은 들어온 졸병만: 줄에서 쏘이는 무리는 도리어 들어온다 (먼 데서 쏘는 세종, 4군)
 	if e.attack and t and b.in_squad() and b.sweep_left <= 0.0:  # 휩쓸고 지나가는 적은 제 길로
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
-			b.me, b.ready_in if b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
 	else:
 		GruntSquads.forget(b.id)
 		b.on_ring = false
