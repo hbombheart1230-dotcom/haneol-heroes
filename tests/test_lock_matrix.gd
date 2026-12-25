@@ -248,6 +248,47 @@ func test_every_hero_door() -> void:
 			assert_bool(GameSettings.heroes_all_open).is_equal(own != 1 and wins == 3)
 
 
+## 사서 세종부터 해 본 사람이 환불해도: 제 첫 전장을 이긴 세종은 열려 있고 (무료 첫 전장 보통), 안 이긴 영웅은 다시 차례대로. '새로 열린' 연출은 없다.
+func test_a_hero_with_a_first_win_stays_open_after_a_refund() -> void:
+	var hs := LockRig.heroes()
+	GameSettings.heroes_all_open = false
+	GameSettings.full_unlocked = true
+	var se := hs[3]
+	LockRig.win(se, se.campaign.ids()[0], 1)
+	LockRig.win(se, se.campaign.ids()[1])
+	GameSettings.full_unlocked = false
+	assert_array(Array(HeroUnlock.open_ids(hs))).is_equal(["yi_sun_sin", "sejong"])
+	assert_str(String(HeroUnlock.pending_reveal(hs))).is_empty()
+	assert_bool(HeroUnlock.locks(hs, _stages).has("sejong")).is_false()
+	GameSettings.difficulty_id = &"normal"
+	assert_str(_ask(se, 0, 0)).is_equal("O")
+	assert_str(_ask(se, 1, 0)).is_equal("B")
+	assert_str(_ask(se, 0, 1)).is_equal("B")
+	GameSettings.hero_cleared = {}  # 둘째 전장만 이긴 기록으로는 안 열린다
+	GameSettings.level_cleared = {}
+	LockRig.win(se, se.campaign.ids()[1])
+	assert_bool(HeroUnlock.is_open(se, hs)).is_false()
+
+
+## 난이도 단추 위 글은 눌렀을 때의 답과 같은 말: 아직 못 이겼으면 여는 조건, 살 차례면 전체판, 샀으면 조건.
+func test_the_line_over_the_difficulty_button_says_what_the_tap_says() -> void:
+	for h in LockRig.heroes():
+		for save in SAVES.size():
+			for own in OWN.size():
+				_save(h, save, 0)
+				_own(h, own)
+				GameSettings.difficulty_id = &"normal"
+				var sel := _select(h)
+				var shut := DifficultyPick.next_locked(h, h, sel.progress)
+				if shut:
+					var line := DifficultyPick.lock_line(shut, sel.progress)
+					var got := _reach(sel, shut.level)
+					assert_bool(line.contains(FullUnlock.LOCK_LABEL)).override_failure_message("%s %s %s" % [h.id, SAVES[save], OWN[own]]).is_equal(got.begins_with("B"))
+					if got == "C":
+						assert_bool(line.contains(shut.unlock_hint)).is_true()
+				sel.free()
+
+
 ## 영어 화면: 위 칸들이 내는 안내와 구매 창 글에 한글이 없다.
 func test_english_answers_have_no_korean() -> void:
 	Loc.apply(Loc.EN)

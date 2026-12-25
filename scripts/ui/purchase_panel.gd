@@ -17,6 +17,9 @@ const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; �
 const LIST_WAIT_PX := 24
 const PRICE_PX := 30  # 살 사람이 먼저 찾는 값 줄은 목록 글(24·28)보다 크게 (main 12-23)
 const PRICE_ROW := 40.0
+const ROW := 40.0
+## 사면 열리는 것 (스토어 글 docs/store_listing.md의 전체판과 같은 다섯).
+const LINES := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥", "적장 사냥 전부", "네 영웅을 바로 고르기"]
 const TEST_NOTE := "시험용: 돈이 나가지 않습니다"
 
 var service: PurchaseService
@@ -85,7 +88,7 @@ func _vp() -> Vector2:
 
 func panel_rect() -> Rect2:
 	var vp := _vp()
-	var h := 712.0 + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
+	var h := 592.0 + ROW * LINES.size() + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
 	h += PRICE_ROW * (price_rows(vp.x - 72).size() - 1)  # 값 줄이 두 줄이면 (영어)
 	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
@@ -223,9 +226,8 @@ func _draw() -> void:
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 198 + i * 46), rows[i], px, UiStyle.GOLD,
 				p.size.x - 32.0, Color(0, 0, 0, 0.6), 4)
 		top += WAIT_H
-	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
-	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28, p.size.x - 96.0, 16),
+	for i in LINES.size():
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * ROW), "· " + Loc.t(LINES[i]), UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(LINES[i]), LIST_WAIT_PX if condition != "" else 28, p.size.x - 96.0, 16),
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	var price := price_rows(p.size.x)  # 사기 단추 바로 위
 	var y := p.end.y - 346.0

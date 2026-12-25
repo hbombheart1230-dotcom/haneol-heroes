@@ -51,7 +51,7 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 			Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
-	var line := "%s · %s" % [Loc.t(locked.title), Loc.t(FullUnlock.LOCK_LABEL if FullUnlock.difficulty_locked(locked.level) else locked.unlock_hint)]
+	var line := lock_line(locked, progress)
 	var y := r.position.y - 10.0
 	var w := UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var x := r.end.x - w
@@ -59,6 +59,12 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, 16, Color(UiStyle.PAPER, 0.75), -1, Color(0, 0, 0, 0.7), 3)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 81), "눌러서 바꾼다", 14,
 		Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
+
+
+## 닫힌 단계 한 줄: 살 수 있는 사람에게는 "전체판에서 열림", 아직 하나도 못 이겼으면 누를 때와 같은 여는 조건 (StageSelect.press, 12-25).
+static func lock_line(e: DifficultyData, progress: CampaignProgress) -> String:
+	var buy := FullUnlock.difficulty_locked(e.level) and StageSelectBuy.won_any(progress)
+	return "%s · %s" % [Loc.t(e.title), Loc.t(FullUnlock.LOCK_LABEL if buy else e.unlock_hint)]
 
 
 ## 작은 자물쇠 (가운데 at, 높이 약 16px).
