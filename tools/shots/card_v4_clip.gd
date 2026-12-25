@@ -43,9 +43,9 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	ShotStage.move_hero(main, spot)
 	var build := main.get("build") as RunBuild
 	for u: UpgradeDef in build.hero.upgrade_pool.upgrades + build.hero.major_pool.upgrades:
-		for id: String in parts[1].split("+"):  # 패 id 여럿은 +로 (12-25: 넓게+거듭 번짐 같이), id*장수면 그 패만 그 장수
-			if id.get_slice("*", 0) == String(u.id):
-				for i in (int(id.get_slice("*", 1)) if "*" in id else (int(parts[2]) if parts.size() > 2 else 1)):
+		for id: String in parts[1].split("+"):  # 패 id 여럿은 +로 (12-25: 넓게+거듭 번짐 같이), id=장수면 그 패만 그 장수
+			if id.get_slice("=", 0) == String(u.id):
+				for i in (int(id.get_slice("=", 1)) if "=" in id else (int(parts[2]) if parts.size() > 2 else 1)):
 					build.apply(u)
 	player.facing = Vector2.RIGHT
 	var one := parts.size() > 3 and parts[3] != "-"
