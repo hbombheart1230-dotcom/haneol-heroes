@@ -32,3 +32,7 @@ extends Resource
 @export var form_of: StringName = &""
 ## 갈래 성격 작은 글 ("한 방" / "범위"): 카드와 입은 패 목록의 기술 이름 줄에 붙는다 (12-24 메인). 비면 없음.
 @export var style_tag: String = ""
+## 변형의 쪽 (32): sweep = 쓸어버리기 (왼쪽), focus = 몰아치기 (오른쪽). 비면 변형 고르기 패가 아님.
+@export var side: StringName = &""
+## 짝패 (32): [부르는 기술 칸, 불리는 기술 칸]. 비면 짝패가 아님.
+@export var pair: Array[StringName] = []
