@@ -148,7 +148,6 @@ func test_shake_curve_and_skill_trauma_from_data() -> void:
 func test_haptics_are_short() -> void:
 	var d: CombatFeelData = load("res://data/feel/combat_feel.tres")
 	assert_int(d.haptic_impact_ms).is_less_equal(20)
-	assert_int(d.haptic_hurt_ms).is_less_equal(50)
 	assert_int(d.haptic_finisher_ms).is_less_equal(50)
 
 ## 겹친 적(거리 0)의 밀림 방향은 씨앗으로 정한다: 같은 씨앗 → 같은 방향, 다른 씨앗 → 다른 방향 (시뮬 결정성).

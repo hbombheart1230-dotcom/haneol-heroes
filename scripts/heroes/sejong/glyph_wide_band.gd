@@ -59,6 +59,14 @@ static func spots(r: float, h: float) -> int:
 	return clampi(ceili(COVER * PI * r / maxf(h, 1.0)), 6, MAX_SPOTS)
 
 
+## 순수: 넓게 넷째 장은 바깥 띠가 다시 맞는 간격을 줄여 40명 떼에서도 셋째 장보다 늘게 한다 (메인 12-26: 넷째 장이 헛장이 되지 않게). 그 아래는 1.
+const WIDE4_GAP_K := 0.88
+
+
+static func gap_k(level: int) -> float:
+	return WIDE4_GAP_K if SkillRows.packed(level) and SkillRows.wide_of(level) >= 4 else 1.0
+
+
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(inner) or inner.is_queued_for_deletion() or inner.fading or inner.ctx == null:
 		queue_free()
@@ -70,7 +78,7 @@ func _physics_process(_delta: float) -> void:
 			if not en.health.is_alive():
 				continue
 			var id := en.get_instance_id()
-			if now - float(inner._last_hit.get(id, -INF)) < inner.hit_interval or (inner.single and GlyphSingle.busy(inner, id)):
+			if now - float(inner._last_hit.get(id, -INF)) < inner.hit_interval * gap_k(int(inner.get_meta(&"level", 0))) or (inner.single and GlyphSingle.busy(inner, id)):
 				continue
 			inner._last_hit[id] = now
 			if inner._hit(en, now):

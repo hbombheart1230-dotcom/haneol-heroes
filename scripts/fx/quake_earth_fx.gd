@@ -3,11 +3,19 @@ extends Node2D
 ## 뇌진격 '지진' 한 번 (EarthCrackData): 가운데 쾅 자국 + 사방 갈라짐이 draw초 동안 밖으로 그어지고 → 머묾 → 마름(ink_stroke).
 ## 노드 하나 = 그림 둘 (자국 한 장 + 갈라짐 띠들, 같은 그림이라 한 묶음) → 그리기 호출 2. 적 밑 바닥 층 (SkillArtLayer).
 
+const HEAVE_ROCKS := [0.3, 0.45, 0.6, 0.75, 0.9]  ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 금마다 돌 (다섯 줄: 넷이면 지옥의 많이 네 장과 24 = 24로 같아졌다)
+
 var data: EarthCrackData
 var reach := 180.0
 var stage := 0
+## 돌 하나를 이 자리(노드 안 좌표)에서 이 세기로 튀긴다 (비면 없음).
+var throw_rock: Callable
 var _paths: Array = []  # [{pts: PackedVector2Array, w: float, at: float}] at = 그어지기 시작 몫 (곁가지는 늦게)
 var _t := 0.0
+var _hold := 0.0  # 머묾 (data.hold, stay·heave가 늘린다)
+var _heave_at := INF  # 땅이 솟기 시작하는 때 (_t), 다 가는 시간, 돌을 튀긴 마디 수
+var _heave_time := 0.0
+var _thrown := 0
 
 
 static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach: float, level: int, wide: float = 1.0) -> QuakeEarthFx:
@@ -17,11 +25,17 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach
 	fx.data = d
 	fx.reach = p_reach
 	fx.stage = GrowthStep.stage(level)
+	fx._hold = d.hold
 	fx._paths = plan(d, fx.stage, p_reach, VfxRng.i(), wide)  # 그림 전용 난수 줄 (전역 줄을 건드리면 시뮬 결정성이 깨짐, test_vfx_rng)
 	var f := Feedback.instance
 	fx.z_as_relative = false
 	fx.z_index = f.feel.skill_art_z if f and f.feel else 0
 	ctx.add_to_world(fx, center)
+	var layer := ctx.fx
+	fx.throw_rock = func(at: Vector2, power: float) -> void:
+		var storm := GwStorm.of(layer) if is_instance_valid(layer) else null
+		if storm:
+			storm.rock(at, power)
 	StrokeReveal.attach(fx, Vector2.RIGHT, 0.35)  # 마름: 갈래 끝(가는 곳)부터
 	return fx
 
@@ -59,12 +73,51 @@ static func _jag(rng: RandomNumberGenerator, from: Vector2, a: float, length: fl
 
 
 func life() -> float:
-	return data.draw + data.hold + data.dry
+	return data.draw + _hold + data.dry
+
+
+## until초까지는 마르지 않는다.
+func stay(until: float) -> void:
+	_hold = maxf(_hold, _t + until - data.draw)
+
+
+## delay초 뒤부터 time초 동안 금을 따라 땅이 가운데서 끝까지 이어 솟는다 (금은 그동안 남는다).
+func heave(delay: float, time: float) -> void:
+	_heave_at = _t + delay
+	_heave_time = maxf(time, 0.001)
+	stay(delay + time)
+
+
+## 솟음을 그만둔다 (구역 넘기).
+func calm() -> void:
+	_heave_at = INF
+
+
+## 금마다 닿는 끝의 k배 거리에서 돌 하나씩. forks = 곁가지에서도 (완성의 솟음만: 곁가지는 제멋대로라 많이의 돌이 완성만큼 나오는 때가 있었다, 12-25).
+func throw_at(k: float, power: float, forks: bool = false) -> void:
+	if not throw_rock.is_valid():
+		return
+	for p in _paths:
+		if float(p["at"]) > 0.0 and not forks:
+			continue
+		var pts: PackedVector2Array = p["pts"]
+		for i in pts.size() - 1:
+			if pts[i].length() <= reach * k and pts[i + 1].length() > reach * k or (i == pts.size() - 2 and k >= 0.9 and pts[i + 1].length() > reach * 0.8):
+				throw_rock.call(global_position + _at(pts, clampf(inverse_lerp(pts[i].length(), pts[i + 1].length(), reach * k), 0.0, 1.0) + i), power)
+				break
+
+
+## 지금 솟는 앞이 가운데에서 얼마나 나갔나 (닿는 끝 = 1, 아직이면 0보다 작다).
+func front() -> float:
+	return (_t - _heave_at) / _heave_time if _t >= _heave_at else -1.0
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	StrokeReveal.dry(self, _t - data.draw - data.hold, data.dry)
+	while _thrown < HEAVE_ROCKS.size() and front() >= HEAVE_ROCKS[_thrown]:  # 솟는 앞이 지나는 자리마다 돌, 바깥일수록 크게
+		throw_at(HEAVE_ROCKS[_thrown], lerpf(0.6, 1.0, HEAVE_ROCKS[_thrown]), true)
+		_thrown += 1
+	StrokeReveal.dry(self, _t - data.draw - _hold, data.dry)
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -93,10 +146,20 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
-		var n := Vector2(-tan.y, tan.x) * w * 0.5
+		var up := swell(at.length() / reach, front())
+		at.y -= up * 9.0
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + up)
 		s.pair(at - n, at + n, f / segs, data.tint, data.tint)
 		if float(i) >= shown:
 			break
+
+
+## 가운데에서 r만큼 떨어진 금이 얼마나 부풀었나 (앞이 지나는 자리가 가장 크고, 지나간 자리는 벌어진 채).
+static func swell(r: float, at: float) -> float:
+	if at < 0.0:
+		return 0.0
+	var d := (r - at * 1.15) / 0.16
+	return exp(-d * d) * 0.85 + (0.25 if d < 0.0 else 0.0) * clampf(-d, 0.0, 1.0)
 
 
 static func _at(pts: PackedVector2Array, f: float) -> Vector2:

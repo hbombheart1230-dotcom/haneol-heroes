@@ -966,6 +966,10 @@ msgstr "Story"
 msgid "만든 이들"
 msgstr "Credits"
 
+#: scripts/ui/settings_foot.gd:9
+msgid "개인정보처리방침"
+msgstr "Privacy Policy"
+
 #: scripts/ui/settings_screen.gd:15
 msgid "언어"
 msgstr "Language"
@@ -1191,8 +1195,8 @@ msgstr "×%s"
 msgid "짝 반쪽 · "
 msgstr "Half of a Pair · "
 
-msgid "여진 %s초 뒤 한 번 더"
-msgstr "Second quake after %ss"
+msgid "땅이 이어 솟음 (%s초 뒤)"
+msgstr "Ground erupts after %ss"
 
 msgid "터짐 피해 %s"
 msgstr "Burst damage %s"

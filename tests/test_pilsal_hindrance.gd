@@ -31,9 +31,9 @@ func _kuru() -> PilsalHindranceData:
 func test_kurushima_typhoon_values() -> void:
 	var h := _kuru()
 	assert_object(h).is_not_null()
-	assert_object(h.streak).is_not_null()
-	assert_object(h.rain).is_not_null()  # 돌풍 비·물보라 (12-22 2차)
-	assert_object(h.spray).is_not_null()
+	assert_object(h.look).is_not_null()
+	assert_object(h.look.spray).is_not_null()  # 돌풍 물보라 (12-22 2차)
+	assert_int(h.look.streams).is_greater(h.calm_streams)  # 돌풍에 더 몰아친다
 	assert_float(h.tell_at).is_equal_approx(1.0, 0.001)
 	assert_float(h.gust_at[0]).is_equal_approx(2.35, 0.001)  # 12-22 큰 밀기 뒤 달려가는 길에 (예전 1.55·2.85)
 	assert_float(h.gust_at[1]).is_equal_approx(3.5, 0.001)
@@ -170,6 +170,20 @@ func test_other_bosses_have_no_hindrance() -> void:
 	PilsalHindranceRun.start(e)  # 틀 없는 적
 	assert_bool(e.has_meta(PilsalHindranceRun.OPEN)).is_false()
 	assert_bool(player.hinder.active()).is_false()
+
+
+## 바람 다발은 사슬 → 영웅 줄 가운데를 비우고 (사슬이 주인공), 곧은 막대가 아니라 휜다 (12-25).
+func test_the_wind_bends_and_keeps_the_chain_clear() -> void:
+	var h := _kuru()
+	for i in h.look.streams:
+		var off := PackedFloat32Array()
+		for k in 21:
+			var p := PilsalTyphoonView.at(h, Vector2.ZERO, Vector2.DOWN, 700.0, k / 20.0, i, 1.0)
+			off.append(absf(p.x))
+			assert_float(absf(p.x)).is_between(h.lane_min - 0.1, h.lane_max + h.look.bend + 0.1)
+		var sorted := Array(off)
+		sorted.sort()
+		assert_float(sorted[-1] - sorted[0]).is_greater(h.look.bend * 0.6)
 
 
 func test_view_alpha_by_phase() -> void:

@@ -9,7 +9,7 @@ import argparse, csv, glob, json, re
 from collections import Counter, defaultdict
 
 COLS = ("t,wave,dmg,cause,enemy,rank,kind,tag,ctr,wind,floor,sfx,vis0,vis,hid,behind,state,multi,dist,lv,near,tells,"
-        "row,hero,ch,ch_max,ch_before,tell_s,tell_rank,tell_dist,insides").split(",")
+        "row,hero,ch,ch_max,ch_before,tell_s,tell_rank,tell_dist,insides,ang").split(",")
 REC = re.compile(r"\[vs-rec\] (\S+) seed (\d+): (.*)$")
 BOT = re.compile(r"\[bot\] (\S+) miss 0 seed (\d+): bot=(\S+) .*? \| (\{.*\})\s*$")
 WAVES = ["w1", "w2", "w3", "w4", "w5", "w6", "boss"]

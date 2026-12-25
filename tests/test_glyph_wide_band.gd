@@ -34,3 +34,9 @@ func test_inner_row_grows_only_with_three_wide_cards() -> void:
 	var p: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	assert_bool(GlyphRows.boost_inner(p, SkillRows.level_for(3, 1), 3)).is_false()  # 많이도 골랐으면 건드리지 않음
 	assert_bool(GlyphRows.boost_inner(p, 0, 3)).is_false()  # 0장
+
+
+func test_fourth_wide_card_hits_again_sooner() -> void:
+	assert_float(GlyphWideBand.gap_k(SkillRows.level_for(3, 0))).is_equal(1.0)
+	assert_float(GlyphWideBand.gap_k(SkillRows.level_for(4, 0))).is_less(1.0)
+	assert_float(GlyphWideBand.gap_k(0)).is_equal(1.0)

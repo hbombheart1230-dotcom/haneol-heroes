@@ -15,6 +15,7 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 		if hunt:  # 적장 사냥: 칸의 적장이 모두 쓰러져야 끝난다 (대장이 둘일 수 있다)
 			hunt.commander_down(e)
 		else:
+			WinHold.take(m)  # 이김은 지금 저장, 연출은 그 뒤 (연출 중에 나가거나 꺼져도 남게)
 			BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return

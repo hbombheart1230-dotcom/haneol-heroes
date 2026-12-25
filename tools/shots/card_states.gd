@@ -32,6 +32,18 @@ func _run() -> void:
 	quit()
 
 
+## 이 대장이 가진 공격 (뒤 단계 것까지) 가운데 이 꼴의 첫 공격.
+func _of_kind(d: EnemyData, kind: int) -> EnemyAttackData:
+	var all: Array = d.patterns.duplicate()
+	for ph: BossPhaseData in d.phases:
+		all.append_array(ph.patterns)
+	for q: EnemyAttackData in all:
+		if q.kind == kind:
+			return q
+	push_error("이 꼴의 공격이 없음: %d" % kind)
+	return d.patterns[0]
+
+
 ## 끝말 pair: 기술마다 0장 (왼쪽, 이름 s0)과 완성 (오른쪽, 이름 doneH)을 나란히 붙인 틀 묶음. 영상은 촬영 뒤 encode_frames.py가 만든다.
 func _pair(out: String, slot: String) -> void:
 	var dir := "%s/%s_0_done" % [out, slot]
@@ -161,11 +173,11 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 				caster.cast(SLOTS[c[0]], 1.0 if c[0] == "charge" else 0.0, 1.0, 0.0)
 		if tell or shape >= 0:
 			for e in foes.slice(0, 4):
-				if is_instance_valid(e) and e.attack and e.attack.state == EnemyAttack.State.READY and f >= last:
-					for q: EnemyAttackData in e.attack.patterns:
-						if q.kind == shape:
-							e.attack.data = q
-							break
+				if shape >= 0 and f == last + 8 and is_instance_valid(e) and e.attack:
+					e.attack.cancel()  # 먹이 가장 짙을 때 새로 겨눈다
+				if is_instance_valid(e) and e.attack and e.attack.state == EnemyAttack.State.READY and f >= last + (8 if shape >= 0 else 0):
+					if shape >= 0:
+						e.attack.data = _of_kind(e.data, shape)
 					e.attack.begin_windup(e.global_position, player)
 		await process_frame
 		for e in foes:
