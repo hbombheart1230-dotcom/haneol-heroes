@@ -58,6 +58,7 @@ func _run() -> void:
 	player.global_position = at
 	e.attack.hold_left = 0.0
 	var n := 0
+	var times := PackedStringArray()  # 인코딩 약속 (encode_frames.py): 장마다 지난 ms
 	var s := 0.0
 	var m := 0
 	var dashed := false
@@ -88,11 +89,15 @@ func _run() -> void:
 		s += draws
 		m = maxi(m, draws)
 		if f % STEP == 0:
-			root.get_texture().get_image().save_png("%s/f%03d.png" % [out, n])
+			root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, n])
+			times.append("%d K31" % (n * STEP * 1000 / 60))
 			n += 1
 		if f % 10 == 0:
 			print("K31 t %.2f dist %.0f state %s/%d wind %d draws %d" % [f / 60.0, player.global_position.distance_to(e.global_position), e.attack.data.resource_name, e.attack.state, int(wind), draws])
 	print("K31_SUM shots %d draws_avg %.1f draws_max %d ok %d fail %d" % [n, s / maxf(secs * 60.0, 1.0), m, int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0))])
+	var tf := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
+	tf.store_string("\n".join(times) + "\n")
+	tf.close()
 	quit()
 
 
