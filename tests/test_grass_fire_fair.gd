@@ -75,3 +75,36 @@ func test_the_hero_is_not_burned_outside_the_drawn_fire() -> void:
 	_p.global_position = Vector2(480, 40)
 	_f._burn_units()
 	assert_int(_lost()).is_equal(FIRE.hero_damage)
+
+
+## 진짜 예고로: 적이 바닥 예고를 그리는 동안 그 칸은 데지 않고, 예고가 걷히면 다시 덴다. 불이 다 꺼지면 남는 표가 없다.
+func test_a_real_floor_warning_spares_the_hero_until_it_is_gone() -> void:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.set_process(false)
+	sp.set_physics_process(false)
+	add_child(sp)
+	_f.host.spawner = sp
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/heavy.tres")
+	sp.add_child(e)
+	e.set_physics_process(false)
+	_p.global_position = Vector2(520, 40)
+	e.global_position = Vector2(520, 100)
+	assert_bool(e.attack.begin_windup(e.global_position, _p)).is_true()
+	assert_bool(e.attack.contains(_p.global_position)).is_true()
+	for i in 40:
+		_f._physics_process(DT)
+		assert_bool(_f.grid.burns_hero(_p.global_position)).is_false()
+	assert_int(_lost()).is_equal(0)
+	e.attack.cancel()
+	for i in 90:
+		_f._physics_process(DT)
+	assert_bool(_f.grid.burns_hero(_p.global_position)).is_true()
+	assert_int(_lost()).is_greater(0)
+	_f.view.hush.fill(1)
+	_f.grid.rest(_f.view.hush, DT)
+	_f._look_t = 0.1
+	_f.grid.douse(_p.global_position, 999.0)
+	_f._physics_process(DT)
+	assert_int(_f.view.hush.count(1)).is_equal(0)
+	assert_float(Array(_f.grid.calm).max() as float).is_equal(0.0)
