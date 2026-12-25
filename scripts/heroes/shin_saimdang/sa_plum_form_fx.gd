@@ -22,6 +22,8 @@ var spot: FoeSpot
 var _t := 0.0
 var _bark: Node2D
 var _low: Node2D
+var _under := SaBrushBatch.new()
+var _over := SaBrushBatch.new()
 
 
 static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormFx:
@@ -79,6 +81,8 @@ func _process(delta: float) -> void:
 	if _t >= life():
 		queue_free()
 		return
+	if spot:
+		_pour()
 	for c: CanvasItem in [self, _bark, _low]:
 		c.queue_redraw()
 
@@ -105,11 +109,12 @@ func _paint_bark() -> void:
 
 
 func _paint_low() -> void:
+	if spot:
+		_under.flush(_low, SaPlumBrush.PETAL)
+		return
 	var b := SaBrushBatch.new()
 	for h in _hops:
 		_bloom(b, h, _t - PlumForms.HOP * (float(h["hop"]) + 1.0))
-	if spot:
-		_pour(b, true)
 	b.flush(_low, SaPlumBrush.PETAL)
 
 
@@ -138,8 +143,10 @@ func ball_at() -> Vector2:
 	return Vector2(0.0, -3.4 * (spot.half - PlumForms.ROOM) - 60.0)
 
 
-## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. low = 적 아래 층의 몫.
-func _pour(b: SaBrushBatch, low: bool) -> void:
+## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. 적 아래 층(_under)과 위 층(_over)의 몫을 한 번에 셈한다.
+func _pour() -> void:
+	_under = SaBrushBatch.new()
+	_over = SaBrushBatch.new()
 	var top := ball_at()
 	var hit := PlumForms.RAIN[-1]
 	var feet := Vector2(0.0, spot.half * 0.45)
@@ -173,13 +180,8 @@ func _pour(b: SaBrushBatch, low: bool) -> void:
 			turn += k * 5.0
 			size *= 1.15
 			a = 1.0 - _dry()
-		if over != low:
-			b.piece(at, Vector2(long, 0.85) * size, turn, Color(PINK if i % 3 != 0 else PALE, a))
+		(_over if over else _under).piece(at, Vector2(long, 0.85) * size, turn, Color(PINK if i % 3 != 0 else PALE, a))
 
 
 func _draw() -> void:
-	if spot == null:
-		return
-	var b := SaBrushBatch.new()
-	_pour(b, false)
-	b.flush(self, SaPlumBrush.PETAL)
+	_over.flush(self, SaPlumBrush.PETAL)

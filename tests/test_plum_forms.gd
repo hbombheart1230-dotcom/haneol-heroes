@@ -54,3 +54,23 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 				boss.global_position = Vector2(-300, 0)
 		assert_int(int(boss.get_meta(&"n"))).is_equal(2 if leaves else 3)
 		player.free()
+
+
+## 노리던 적이 사라지면 남은 타는 그 적이 사라진 자리에 떨어진다: 그림이 자리를 몇 번 읽었든 같다.
+func test_a_vanished_foe_leaves_the_same_spot_whether_drawn_or_not() -> void:
+	var spots: Array[Vector2] = []
+	for drawn in [false, true]:
+		enemies.clear()
+		_full(&"counter", FOCUS)
+		var f := _foe(Vector2(100, 0), SOLDIER)
+		var spot := FoeSpot.pick(ctx, Vector2.ZERO, 300.0, 40.0)
+		f.global_position = Vector2(140, 30)
+		if drawn:
+			assert_vector(spot.at).is_equal(Vector2(140, 30))
+		f.global_position = Vector2(180, 60)
+		enemies.clear()
+		f.free()
+		spots.append(spot.at)
+		player.free()
+	assert_vector(spots[0]).is_equal(Vector2(180, 60))
+	assert_vector(spots[1]).is_equal(spots[0])

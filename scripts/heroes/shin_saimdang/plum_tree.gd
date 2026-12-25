@@ -112,8 +112,9 @@ func _physics_process(delta: float) -> void:
 		ctx.origin = was
 	if _t >= life():
 		queue_free()
-	_bark.queue_redraw()
-	queue_redraw()
+	if _t < sk.wind_at + sk.wind_secs + 0.5 or _dry() > 0.0:  # 가라앉은 꽃자리는 마르기 전까지 그대로라 다시 그리지 않는다
+		_bark.queue_redraw()
+		queue_redraw()
 
 
 ## 꽃잎이 적 하나를 한 번 치고 (대장·중장은 빼고: 넓게는 떼의 몫, 대장에게는 큰 나비가 한 방이다) 졸병은 바깥으로 날린다 (갑옷·우두머리는 ComboSteps.launch의 배율대로). 지금 무적이면 몫을 쓰지 않는다.

@@ -10,10 +10,8 @@ var home := Vector2.ZERO
 var half := 40.0       ## 맞는 반경 (적 몸 + 여유)
 var at: Vector2:
 	get:
-		var f := foe()
-		if _locks <= 0 and f:
-			_held = InkForms.leash(home, f.global_position)
-		return _held
+		var f := foe()  # 읽기만 한다: 그림이 틀마다 읽어도 맞는 자리가 달라지지 않는다
+		return InkForms.leash(home, f.global_position) if _locks <= 0 and f else _held
 var _ref: WeakRef
 var _held := Vector2.ZERO
 var _locks := 0
@@ -34,7 +32,13 @@ static func pick(ctx: SkillContext, center: Vector2, r: float, p_margin: float) 
 	s.half = f.body_radius * f.size_mult + p_margin
 	s._ref = weakref(f)
 	s._held = f.global_position
+	f.tree_exiting.connect(s._keep, CONNECT_ONE_SHOT)
 	return s
+
+
+## 지금 자리를 남긴다 (못박을 때, 그리고 적이 사라질 때: 남은 타는 그 자리에 떨어진다).
+func _keep() -> void:
+	_held = at
 
 
 func foe() -> Enemy:
@@ -45,8 +49,8 @@ func foe() -> Enemy:
 func strike(ctx: SkillContext, when: float, dmg: int, beside: float, last: bool) -> void:
 	var host := ctx.player.get_parent()
 	TickDelay.after(host, when - LOCK, func() -> void:
-		if at.is_finite():  # 읽는 순간의 자리가 남는다
-			_locks += 1)
+		_keep()
+		_locks += 1)
 	TickDelay.after(host, when, func() -> void:
 		_hit(ctx, dmg, beside, last)
 		_locks -= 1)
