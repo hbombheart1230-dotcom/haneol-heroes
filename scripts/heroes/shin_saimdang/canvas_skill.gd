@@ -66,6 +66,7 @@ extends SkillDef
 @export var fold_secs: float = 0.26
 @export var fold_gap: float = 0.1     ## 좌우 귀 뒤에 위아래 귀가 접히기까지
 @export var fold_paper: Color = Color(0.97, 0.92, 0.82)
+@export var fold_back: Color = Color(0.86, 0.76, 0.8)  ## 접혀 넘어온 종이 뒷면 (연보라)
 @export var fold_ink: Color = Color(0.24, 0.14, 0.32)
 @export_group("")
 ## 패 없을 때의 가장 큰 반경 (wide_k).

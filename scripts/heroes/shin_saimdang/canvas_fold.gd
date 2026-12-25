@@ -14,6 +14,7 @@ const KEEP_ROWS := 0.3   ## 쓸려 온 적이 한 줄로 겹치지 않게 남기
 const HALF := 0.72       ## 종이 귀 길이의 끝 (반경의 몫): 네 귀가 만나는 대각선까지
 const REST := 0.4        ## 다 접힌 뒤 머무는 초
 const DRY := 0.3
+const SHEET_IN := 0.16  ## 접히기 전에 종이가 깔리는 초
 
 var ctx: SkillContext
 var sk: CanvasSkill
@@ -148,29 +149,29 @@ static func clear_share(at: Vector2, move: Vector2, hero: Vector2, clear: float)
 	return k if k >= 0.0 else 1.0
 
 
-## 귀 하나: 접는 금에서 움직이는 끝까지 종이 한 장 (넘어가며 폭이 줄었다 는다), 그 끝에 먹 테.
+## 바닥에 옅은 종이 한 장, 그 네 귀가 접는 금을 넘어 안으로 눕는다 (앞면 = 종이빛, 뒷면 = 연보라). 끝에 먹 선.
 func _draw() -> void:
-	if sk == null or _t < wait:
+	if sk == null or _t < wait - SHEET_IN:
 		return
 	var fade := clampf((wait + sk.fold_gap + sk.fold_secs + REST + DRY - _t) / DRY, 0.0, 1.0)
+	var seen := fade * clampf((_t - wait + SHEET_IN) / SHEET_IN, 0.0, 1.0)
 	var half := r * minf(sqrt(maxf(1.0 - land * land, 0.0)), HALF)
 	var crease := r * (1.0 + land) * 0.5
-	for pass_i in 3:  # 그림자, 종이, 먹 테 (같은 그림끼리 모아 그리기를 묶는다)
+	for turn in 2:  # 바닥 종이 (가로세로 한 번씩: 십자로 펴진 종이)
+		draw_set_transform(Vector2.ZERO, PI * 0.5 * turn, Vector2.ONE)
+		_band(PAPER, crease, -crease, half, Color(sk.fold_paper, 0.5 * seen))
+	for pass_i in 3:  # 그림자, 종이 귀, 먹 선 (같은 그림끼리 모아 그리기를 묶는다)
 		for i in SIDES.size():
 			var k := folded(i)
-			if k <= 0.0:
-				continue
 			var s := edge(i)
 			var lift := sin(PI * k)  # 종이가 서 있는 정도
 			draw_set_transform(Vector2.ZERO, SIDES[i].angle() + PI * 0.5 + TILT[i], Vector2.ONE)
-			var a := fade * minf(k * 5.0, 1.0)
-			if pass_i == 0:
-				_band(PAPER, crease - 14.0, minf(s, crease) - 10.0 - 26.0 * lift, half, Color(sk.fold_ink, 0.38 * a))
+			if pass_i == 0 and k > 0.0:
+				_band(PAPER, crease, minf(s, crease) - 4.0 - 30.0 * lift, half, Color(sk.fold_ink, 0.45 * seen))
 			elif pass_i == 1:
-				_band(PAPER, crease, s, half, Color(sk.fold_paper.lerp(sk.fold_ink, 0.25 * lift), a))
-			else:
-				_band(EDGE, s - 7.0, s + 7.0, half * 1.03, Color(sk.fold_ink, a))
-				_band(EDGE, crease - 3.0, crease + 3.0, half, Color(sk.fold_ink, 0.55 * a))
+				_band(PAPER, crease, s, half, Color((sk.fold_paper if k < 0.5 else sk.fold_back).lerp(sk.fold_ink, 0.3 * lift), seen))
+			elif pass_i == 2 and k > 0.0:
+				_band(EDGE, s - 4.0, s + 4.0, half * 1.02, Color(sk.fold_ink, 0.9 * seen))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
