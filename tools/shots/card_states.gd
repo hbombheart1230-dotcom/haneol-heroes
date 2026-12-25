@@ -19,11 +19,37 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec in ["close", "far"]:
+		if spec in ["close", "far", "pair"]:
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
+	if a.has("pair"):
+		for slot: String in LAST:
+			_pair(a[0], slot)
 	quit()
+
+
+## 끝말 pair: 기술마다 0장 (왼쪽, 이름 s0)과 완성 (오른쪽, 이름 doneH)을 나란히 붙인 틀 묶음. 영상은 촬영 뒤 encode_frames.py가 만든다.
+func _pair(out: String, slot: String) -> void:
+	var dir := "%s/%s_0_done" % [out, slot]
+	var times := PackedStringArray()
+	for f in range(0, int(LAST[slot]) + 1, 2):
+		var l := "%s/%s_s0_%03d.jpg" % [out, slot, f]
+		var rt := "%s/%s_doneH_%03d.jpg" % [out, slot, f]
+		if not FileAccess.file_exists(l) or not FileAccess.file_exists(rt):
+			return
+		DirAccess.make_dir_recursive_absolute(dir)
+		var both := Image.create(724, 360, false, Image.FORMAT_RGB8)
+		var x := 0
+		for q: String in [l, rt]:
+			var im := Image.load_from_file(q)
+			im.convert(Image.FORMAT_RGB8)
+			both.blit_rect(im, Rect2i(0, 0, 360, 360), Vector2i(x, 0))
+			x += 364
+		both.save_png("%s/f_%03d.png" % [dir, times.size()])
+		times.append("%d %s" % [roundi(f * 1000.0 / 60.0), slot])
+	var fa := FileAccess.open(dir + "/times.txt", FileAccess.WRITE)
+	fa.store_string("\n".join(times))
 
 
 func _one(out: String, hero: StringName, spec: String) -> Array:
