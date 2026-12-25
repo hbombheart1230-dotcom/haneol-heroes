@@ -218,6 +218,7 @@ func _shooter(mode: int) -> void:
 	_until(FoePairs.Step.AMBUSH, a, b)
 	var want := player.global_position if mode == 1 else pairs.spot
 	assert_float(absf(b.attack.aim_dir.angle_to(b.global_position.direction_to(want)))).override_failure_message("난이도 %d" % mode).is_less(0.06)
+	_until(FoePairs.Step.REST, a, b)  # 겨누는 도중에 끝내면 예고 그림 노드가 남는다
 
 
 func _step(a: Enemy, b: Enemy) -> void:
