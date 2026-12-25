@@ -125,59 +125,155 @@ func test_worms_on_one_foe_get_their_own_seats() -> void:
 	CritterOrbit._at = -1
 
 
-## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 둘씩. 0장은 없고, 늘어난 입을 다 쓰면 사라진다. 무는 수는 그대로.
-func test_many_cards_bring_small_butterflies_without_extra_bites() -> void:
-	for worms in [2, 4, 5, 6]:
-		for cards in 5:
-			var sum := 0
-			for i in worms:
-				sum += CritterOrbit.kin_for(cards, worms, i)
-			assert_int(sum).is_equal(cards * CritterOrbit.KIN_PER_CARD)
+func _foe(path: String, at: Vector2) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load(path)
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
+
+
+func _worms() -> Array:
+	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(w: Node) -> bool: return not w.is_queued_for_deletion())
+
+
+## 많이 패 = 화면의 벌레 수: 벌레가 몇이든 한 장에 작은 나비 둘씩. 늘어난 입은 그 나비들이 물고, 입의 합은 그대로다.
+func test_many_cards_bring_small_butterflies_that_bite_the_extra_bites() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
-	for cards in [0, 4]:
+	var base := s.bites
+	for worms in [2, 4, 6]:
+		s.count = worms
+		s.max_alive = worms * 2
+		for cards in [0, 1, 4]:
+			s.long_cards = cards
+			s.bites = base + cards * s.long_bites
+			s.cast(c, 0.0)
+			var little := 0
+			var sum := 0
+			for w: SummonCritter in _worms():
+				little += 1 if w.little else 0
+				sum += w.bites
+				if not w.little:
+					assert_int(w.bites).is_equal(base)
+					assert_int(w.pile_bites).is_equal(s.bites)
+				w.free()
+			assert_int(little).is_equal(cards * CritterSkill.LITTLES)
+			assert_int(sum).is_equal(worms * s.bites)
+
+
+## 모으기가 켜진 벌레는 대장이 떨쳐 내면 죽지 않고 졸병에게 흩어진다 (입이 남은 동안 또). 입을 다 썼을 때, 졸병이 없을 때, 패가 없을 때는 예전처럼 사라진다.
+func test_shaken_worm_spends_the_rest_on_the_crowd() -> void:
+	var c := _ctx()
+	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(100, 0))
+	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(320, 0))
+	var foes: Array = [boss, soldier]
+	c.enemy_source = func() -> Array: return foes
+	var s := c.player.hero.kit.tap as CritterSkill
+	for row: Array in [[2, true, true], [2, false, false], [0, true, false]]:  # [많이 장, 졸병이 있나, 흩어지나]
+		s.long_cards = row[0]
+		s.bites = s.bites_base + row[0] * s.long_bites
+		foes.assign([boss, soldier] if row[1] else [boss])
+		var w := s.make_critter(c, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
+		w.add_to_group(CritterSkill.GROUP)
+		add_child(w)
+		w.set_physics_process(false)
+		w.global_position = boss.global_position
+		w.pick_target()
+		assert_object(w.target).is_same(boss)
+		w.shaken(boss)
+		assert_bool(w.is_queued_for_deletion()).override_failure_message(str(row)).is_equal(not row[2])
+		if row[2]:
+			assert_object(w.target).is_same(soldier)
+			assert_float(w.global_position.distance_to(boss.global_position)).is_greater(boss.body_radius * boss.size_mult + w.shake_margin)
+			w.shaken(boss)
+			assert_bool(w.is_queued_for_deletion()).is_false()
+			w.hits = w.bites
+			w.shaken(boss)
+			assert_bool(w.is_queued_for_deletion()).is_true()
+		w.free()
+
+
+## 작은 나비는 졸병부터 물고, 대장만 있으면 대장을 문다. 쌓임에는 안 든다.
+func test_small_butterflies_go_for_the_crowd_and_never_pile() -> void:
+	var c := _ctx()
+	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(60, 0))
+	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(300, 0))
+	var foes: Array = [boss, soldier]
+	c.enemy_source = func() -> Array: return foes
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.long_cards = 2
+	s.bites = s.bites_base + 4
+	s.cast(c, 0.0)
+	for w: SummonCritter in _worms():
+		w.set_physics_process(false)
+		w.global_position = boss.global_position
+		assert_object(w.pick_target()).is_same(soldier if w.little else boss)
+	assert_int(CritterPile.on_body(get_tree(), c.player, boss).size()).is_equal(s.count)
+	foes.assign([boss])
+	for w: SummonCritter in _worms():
+		assert_object(w.pick_target()).is_same(boss)
+	assert_int(CritterPile.on_body(get_tree(), c.player, boss).size()).is_equal(s.count)
+	for w: Node in _worms():
+		w.free()
+
+
+## 물던 적이 풀린 바로 그 틱에 털려도 풀린 적을 건드리지 않는다 (출시 엔진은 풀린 것을 형 있는 인자로 넘기면 죽는다).
+func test_shaken_right_after_its_foe_is_freed() -> void:
+	var c := _ctx()
+	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(100, 0))
+	c.enemy_source = func() -> Array: return [boss]
+	var s := c.player.hero.kit.tap as CritterSkill
+	for cards in [0, 2]:
 		s.long_cards = cards
-		s.cast(c, 0.0)
-		var worms := get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(w: Node) -> bool: return not w.is_queued_for_deletion())
-		assert_int(worms.size()).is_equal(s.count)
-		var kin := 0
-		for w: SummonCritter in worms:
-			assert_int(w.bites).is_equal(s.bites)
-			kin += CritterOrbit.kin_left(w)
-			w.hits = cards * s.long_bites
-			assert_int(CritterOrbit.kin_left(w)).is_equal(0)
-			w.free()
-		assert_int(kin).is_equal(cards * CritterOrbit.KIN_PER_CARD)
+		var gone := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+		gone.data = load("res://data/enemies/waegun_soldier.tres")
+		add_child(gone)
+		var w := s.make_critter(c, SummonCritter.Kind.BUTTERFLY, null, 9.0, 4)
+		add_child(w)
+		w.set_physics_process(false)
+		w.global_position = boss.global_position
+		w.target = gone
+		gone.free()
+		w.shaken(boss)
+		assert_bool(w.is_queued_for_deletion()).override_failure_message("%d장" % cards).is_true()
+		w.free()
 
 
-## 작은 나비도 저마다 한 칸: 벌레 하나에 셋이 따르면 네 칸, 겹치지 않는다.
-func test_small_butterflies_take_their_own_seats() -> void:
+## 부를 때마다 작은 나비가 끝없이 쌓이지 않는다: 두 번 부른 몫까지.
+func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	var c := _ctx()
 	var s := c.player.hero.kit.tap as CritterSkill
 	s.long_cards = 3
-	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
-	foe.data = load("res://data/enemies/heavy.tres")
-	add_child(foe)
-	foe.set_physics_process(false)
-	var w: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
-	w.kin = 3
-	w.kin_bites = 6
-	add_child(w)
-	w.set_physics_process(false)
-	w.add_to_group(CritterSkill.GROUP)
-	w.target = foe
-	CritterOrbit._at = -1
-	assert_vector(CritterOrbit.slot_of(w)).is_equal(Vector2i(0, 4))
-	for i in 60:
-		CritterOrbit.tick(w, 1.0 / 60.0, foe.global_position - w.global_position, true)
-	assert_int(w._kin.size()).is_equal(3)
-	var at := w._kin.duplicate()
-	at.append(w._sit)
-	for i in at.size():
-		for j in i:
-			assert_float(at[i].distance_to(at[j])).is_greater(w.art_size * 0.7)
-	w.hits = 6
-	for i in 120:
-		CritterOrbit.tick(w, 1.0 / 60.0, foe.global_position - w.global_position, true)
-	assert_int(w._kin.size()).is_equal(0)
-	CritterOrbit._at = -1
+	for i in 5:
+		s.cast(c, 0.0)
+	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES * 2)
+	for w: Node in _worms():
+		w.free()
+
+
+## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 셋에서 둘로 줄어 두 장이 한 장보다 약하던 것).
+func test_wide_ink_keeps_the_number_of_pools() -> void:
+	var c := _ctx()
+	var ink := c.player.hero.kit.dash as InkBleedSkill
+	assert_float(ink.width).is_equal(ink.width_base)
+	var many := []
+	for n in 5:
+		for before in get_children():
+			if before is DamageZone:
+				before.free()
+		var d := ink.duplicate() as InkBleedSkill
+		d.width = ink.width * pow(1.2, n) * ink.growth_size[n]
+		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)  # 실제 내닫기 길이
+		c.player.set("_dash_start_pos", Vector2.ZERO)
+		d.cast(c, 0.0)
+		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
+		var zones: Array = get_children().filter(func(z: Node) -> bool: return z is DamageZone)
+		# 그림: 0장은 그대로, 크게 겹치는 2장부터 가운데만 옅게
+		assert_array(zones.map(func(z: DamageZone) -> float: return z.art_share)).is_equal([1.0, d.wide_mid_ink if n >= 2 else 1.0, 1.0])
+		assert_bool((zones[0] as DamageZone).color.is_equal_approx(ink.fx_color)).is_equal(n == 0)
+	assert_array(many).is_equal([3, 3, 3, 3, 3])
+	for z in get_children():
+		if z is DamageZone:
+			z.free()

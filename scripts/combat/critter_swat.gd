@@ -74,7 +74,7 @@ static func swat(e: Enemy, contains: Callable) -> int:
 	return _take(e, func(c: SummonCritter) -> bool: return bool(contains.call(c.global_position)), false)
 
 
-## inside(풀벌레)인 것을 가까운 것부터 그 한 방 몫까지 지운다 (털기와 한 방은 몫을 따로 센다).
+## inside(풀벌레)인 것을 가까운 것부터 그 한 방 몫까지 지운다 (털기와 한 방은 몫을 따로 센다). 털기는 모으기가 켜진 벌레를 지우는 대신 졸병에게 흩기도 한다 (SummonCritter.shaken).
 static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
 	# 게임: 물리 프레임 (공격과 함께 터지는 장판이 같은 프레임 — 밀리초 시계는 그 사이 경계를 넘을 수 있다, 검토 2026-12-01).
 	# 시뮬·시험: 물리 프레임을 넘기지 않으니 넣어 준 시계(밀리초).
@@ -88,7 +88,7 @@ static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
 	for n in e.get_tree().get_nodes_in_group(CritterSkill.GROUP):
 		var c := n as SummonCritter
 		var m := (c.shake_max if shaking else c.swat_max) if c else 0
-		if c == null or c.is_queued_for_deletion() or m <= 0:
+		if c == null or c.is_queued_for_deletion() or m <= 0 or (shaking and c.little):  # 많이 패의 작은 나비는 털기 몫을 쓰지 않는다 (큰 벌레가 대신 살아남지 않게)
 			continue
 		if bool(inside_of.call(c)):
 			inside.append(c)
@@ -107,7 +107,10 @@ static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
 		return a.global_position.y < b.global_position.y)
 	var n_out := mini(left, inside.size())
 	for i in n_out:
-		inside[i].swatted()
+		if shaking:
+			inside[i].shaken(e)
+		else:
+			inside[i].swatted()
 	spent[1] = int(spent[1]) + n_out
 	total += n_out
 	_spent[key] = spent

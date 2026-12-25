@@ -1,0 +1,142 @@
+extends CardsV4Rig
+## 뇌진격은 한 바퀴에 한 번 (12-25 사용자 "뇌진격이 두번씩 나와"): 패를 어떻게 모아도 시전 하나에 내리찍는 그림·북소리·흔들림은 하나.
+## 진짜 연타(자동 평타, 손 탭)로 돌려 시전 수와 지진 그림 수를 센다.
+
+const DT := 1.0 / 60.0
+const STATES := {"0장": {}, "많이1": {&"quake_heavy": 1}, "많이3": {&"quake_heavy": 3}, "넓게3": {&"quake_wide": 3},
+	"완성": {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1}}
+
+
+## secs초 동안 연타. 반환: {casts: 시전 시각들, draws: 지진 그림 수, swings: 평타 수}.
+func _loop(cards: Dictionary, hand: bool, secs: float) -> Dictionary:
+	enemies.clear()
+	var rb := _build(GW, cards)
+	var atk := AutoAttack.new()
+	atk.name = "AutoAttack"
+	atk.player = player
+	atk.data = GW.attack.duplicate()
+	atk.projectile_parent = self
+	player.add_child(atk)
+	atk.set_physics_process(false)
+	_foe(Vector2(60, 0))
+	var c: SkillCaster = auto_free(SkillCaster.new())
+	c.player = player
+	c.kit = rb.hero.kit
+	c.world = self
+	c.enemy_source = func() -> Array: return enemies
+	c.hit_stop_enabled = false
+	add_child(c)
+	c.set_physics_process(false)
+	var now := [0.0]
+	var out := {"casts": [], "draws": 0, "swings": 0}
+	c.skill_started.connect(func(s: SkillCaster.Slot, _d: SkillDef) -> void:
+		if s == SkillCaster.Slot.TAP:
+			out.casts.append(now[0]))
+	c.auto_attack().melee_swung.connect(func(_d: Vector2, _n: int) -> void: out.swings += 1)
+	var on_add := func(n: Node) -> void:
+		if n is QuakeEarthFx:
+			out.draws += 1
+	get_tree().node_added.connect(on_add)
+	for i in ceili(secs / DT):
+		now[0] += DT
+		if hand and i % 14 == 0:
+			c.combo_tap()
+		atk.tick(DT, enemies)
+		c.tick(DT, now[0])
+		if i % 4 == 0:
+			await get_tree().physics_frame
+	get_tree().node_added.disconnect(on_add)
+	return out
+
+
+func test_one_drawing_for_each_cast_in_real_combos() -> void:
+	for name: String in STATES:
+		for hand in [false, true]:
+			var r := await _loop(STATES[name], hand, 9.0)
+			var gap := INF
+			for i in range(1, r.casts.size()):
+				gap = minf(gap, r.casts[i] - r.casts[i - 1])
+			print("[quake-once] %s %s 시전 %d 그림 %d 평타 %d 가장 짧은 시전 사이 %.2f초" % [name, "손" if hand else "자동", r.casts.size(), r.draws, r.swings, gap])
+			assert_int(r.casts.size()).is_greater(1)
+			assert_int(r.draws).override_failure_message("%s 시전 %d 그림 %d" % [name, r.casts.size(), r.draws]).is_between(r.casts.size() - 1, r.casts.size())
+			assert_float(gap).override_failure_message("%s 시전 사이 %.2f" % [name, gap]).is_greater(0.8)
+
+
+## 꺼 둔 짝 '땅울림 마무리'가 다시 켜지면 뇌진격이 또 울린다: 꺼진 채인지.
+func test_rumble_pair_is_off() -> void:
+	assert_int(GW.upgrade_pool.synergies.size()).is_equal(0)
+
+
+## 완성: 땅이 가운데서 바깥으로 이어 솟는다. 가까운 적이 먼저, 먼 적이 나중에, 저마다 한 번. 더해지는 피해는 예전 여진과 같고 (혼절 표시가 쌓이던 몫은 빼고), 다시 띄우거나 끌거나 기절시키지 않는다.
+func test_completion_is_one_quake_that_spreads() -> void:
+	var rb := _build(GW, STATES["완성"])
+	var q := rb.hero.kit.tap as QuakeSkill
+	var near := _foe(Vector2(70, 0))
+	var far := _foe(Vector2(-q.radius * 0.9, 0))
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = q
+	var run := QuakeSkill.AftershockRun.new(q, ctx, Vector2.ZERO)
+	var at := {}
+	var t := 0.0
+	while not run.finished and t < 3.0:
+		t += DT
+		run.tick(DT)
+		for e: Enemy in enemies:
+			if int(e.get_meta(&"n")) > 0 and not at.has(e):
+				at[e] = t
+	assert_float(t).is_equal_approx(q.aftershock_delay + q.heave_time, 0.05)
+	assert_float(at[near]).is_less(at[far] - 0.1)
+	for e: Enemy in enemies:
+		assert_int(int(e.get_meta(&"n"))).is_equal(1)
+		assert_int(int(e.get_meta(&"raw"))).is_equal(roundi(q.damage * q.aftershock_ratio))
+		assert_bool(e.is_stunned()).is_false()
+		assert_bool(e.launch.active()).is_false()
+
+
+## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금 위에서 돌이 솟는다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
+func test_stones_tell_the_cards_apart() -> void:
+	var most := {}
+	for name: String in STATES:
+		enemies.clear()
+		var rb := _build(GW, STATES[name])
+		_foe(Vector2(90, 0))
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		var d := rb.hero.kit.tap
+		ctx.skill = d
+		var run := d.cast(ctx, 1.0)
+		most[name] = 0
+		for i in 100:
+			await get_tree().physics_frame
+			if run and not run.finished:
+				run.tick(DT)
+			var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
+			most[name] = maxi(most[name], storm._rocks.live() if storm else 0)
+	print("[quake-once] 돌 %s" % [most])
+	assert_int(most["0장"]).is_equal(0)
+	assert_int(most["넓게3"]).is_equal(0)
+	assert_int(most["많이3"]).is_greater(most["많이1"])
+	assert_int(most["완성"]).is_greater(most["많이3"])
+	assert_int(most["완성"]).is_less(64)  # 자리(64)가 넘쳐 서로 덮지 않는다
+
+
+## 우두머리는 기절 대신 무력화가 깎인다: 솟음도 예전 여진만큼 기절 몫을 깎는다 (몸은 안 묶인다).
+func test_heave_still_chips_the_boss_gauge() -> void:
+	var rb := _build(GW, STATES["완성"])
+	var left := []
+	for stun: float in [0.0, 0.5]:
+		enemies.clear()
+		var b := _foe(Vector2(80, 0), UnframedBoss.of(MID))
+		b.phase_invuln = 0.0
+		assert_bool(BossBreak.immune(b)).is_true()
+		var q := rb.hero.kit.tap.duplicate() as QuakeSkill
+		q.stun_time = stun
+		ctx.skill = q
+		var run := QuakeSkill.AftershockRun.new(q, ctx, Vector2.ZERO)
+		for i in 60:
+			run.tick(DT)
+		assert_int(int(b.get_meta(&"n"))).is_equal(1)
+		assert_bool(b.is_stunned()).is_false()
+		left.append(BossBreak.ratio(b))
+	assert_float(left[1]).override_failure_message("남은 게이지 %s" % [left]).is_less(left[0])
