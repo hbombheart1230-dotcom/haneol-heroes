@@ -69,7 +69,7 @@ enum Kind { PINCER, SHIELD, RUSH, HERD }
 @export var third_max: float = 0.9
 ## 세 번째가 떨어진 뒤 둘 다 새 공격을 안 하는 초 (때릴 틈).
 @export var third_open: float = 1.5
-## 세 번째 예고 동안 치는 쪽을 이만큼 (틱) 때리면 끊긴다 (0 = 안 끊김): 방패와 활의 답. 그동안 몸이 금빛 (받아칠 틈의 빛과 같은 말).
+## 세 번째 예고 동안 치는 쪽을 이만큼 (틱) 때리면 끊긴다 (0 = 안 끊김): 방패와 활의 답. 그동안 몸 둘레 빛이 깜빡인다. 가장 느린 기본 공격 (세종)으로도 닿을 수여야 한다: 1.9초에 서너 번 (촬영 12-26).
 @export var third_cut: int = 0
 ## 번갈아 돌진: 둘째 기마가 영웅이 비킨 쪽으로 돌아가기를 기다리는 초 (어려움부터).
 @export var side_wait: float = 0.7

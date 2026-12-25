@@ -214,7 +214,7 @@ func test_hitting_the_shove_cuts_it() -> void:
 	var guard := pairs.herder
 	_step()
 	assert_bool(guard.has_meta(EnemySprite.TOLD) and guard.attack.data.has_meta(EnemySprite.CUT_ME)).is_true()
-	for i in 4:
+	for i in pairs.move.third_cut - 1:
 		guard.health.current -= 1
 		_step()
 	assert_int(pairs.step).override_failure_message("네 번으로는 안 끊김").is_equal(FoePairs.Step.THIRD)

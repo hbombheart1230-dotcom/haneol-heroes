@@ -45,4 +45,4 @@ third_from = 2
 third = SubResource("Shove")
 third_dist = 180.0
 third_reach = 140.0
-third_cut = 5
+third_cut = 3
