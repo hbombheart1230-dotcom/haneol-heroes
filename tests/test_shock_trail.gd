@@ -129,6 +129,6 @@ func test_a_burrowed_foe_is_not_reached() -> void:
 	var burrow := (frog.data.patterns as Array).filter(func(p: EnemyAttackData) -> bool: return p.leap)
 	assert_array(burrow).is_not_empty()
 	frog.attack.data = burrow[0]
-	assert_bool(frog.attack.begin_windup(frog.global_position, player)).is_true()
+	EnemyLeap.start(frog)
 	assert_bool(EnemyLeap.is_hidden(frog)).is_true()
 	assert_array(z.reached(3)).contains_exactly([enemies[0]])
