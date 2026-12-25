@@ -123,18 +123,30 @@ func test_the_star_is_a_plain_one_however_grown() -> void:
 	assert_float(s.radius).is_less(EDGE)
 
 
-## 떨어지는 동안만, 떨어질 자리 둘레의 적만 바늘 타격 그림을 쉰다. 끝나면 해시계는 제 것 그대로.
+## 떨어지는 동안과 닿은 직후, 바늘이 떨어질 자리 둘레를 지날 때만 바늘 타격 그림을 쉰다 (피해는 그대로). 끝나면 해시계는 제 것 그대로.
 func test_needle_art_rests_only_near_the_falling_star() -> void:
-	var run := _cast([[Vector2(-60, 0), UnframedBoss.of(BOSS)], [Vector2(275, 0), SOLDIER]])
-	var dial := ctx.skill
-	_spin(run, run.sweep * 0.5 + run.eff.rise_time + 0.06)
-	assert_object(ctx.skill).is_not_same(dial)
-	assert_int((ctx.skill as SundialSkill).damage).is_equal((dial as SundialSkill).damage)
-	assert_bool(ctx._vfx_hit_done.has(enemies[0].get_instance_id())).is_true()
-	assert_bool(ctx._vfx_hit_done.has(enemies[1].get_instance_id())).is_false()
-	_spin(run, 1.0)
+	var run := _cast([[Vector2(0, 250), BOSS]])
+	run.center = Vector2.ZERO
+	var dial := ctx.skill as SundialSkill
+	run.start = PI * 0.5 - run.way * TAU * 0.8  # 바늘이 한 바퀴의 0.8에서 적 쪽(아래)을 지난다
+	_spin(run, run.sweep * 0.5 + 0.02)
 	assert_object(ctx.skill).is_same(dial)
-	assert_bool(ctx._vfx_hit_done.is_empty()).is_true()
+	var hushed := 0
+	var loud := 0
+	for i in 40:
+		_spin(run, DT)
+		if run.finished:
+			break
+		if ctx.skill == dial:
+			loud += 1
+		else:
+			hushed += 1
+			assert_object(ctx.skill.vfx_hit).is_null()
+			assert_int((ctx.skill as SundialSkill).damage).is_equal(dial.damage)
+	assert_int(hushed).is_greater(3)
+	assert_int(loud).is_greater(3)
+	assert_bool(run.finished).is_true()
+	assert_object(ctx.skill).is_same(dial)
 
 
 func test_soldiers_around_are_pushed_out_but_not_the_boss() -> void:

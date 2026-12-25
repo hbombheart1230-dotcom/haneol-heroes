@@ -27,8 +27,8 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 ## 맞은 센 적이 젖혀지는 크기 (여느 타의 배, 그림만), 둘레 졸병이 밀리는 거리 (px, 반 걸음).
 @export var reel: float = 1.8
 @export var push_px: float = 36.0
-## 별이 떨어지는 동안 그 둘레 (맞는 넓이의 배) 적의 바늘 타격 그림을 내지 않는다 (피해·숫자는 그대로), 닿은 뒤 이만큼 더 (초).
-@export var hush_reach: float = 1.6
+## 별이 떨어지는 동안 바늘이 그 둘레 (맞는 넓이의 배)를 지나면 타격 그림을 내지 않는다 (피해·숫자는 그대로), 닿은 뒤 이만큼 더 (초).
+@export var hush_reach: float = 1.0
 @export var hush_after: float = 0.2
 @export_group("소리")
 @export var rise_sfx: StringName = &"gugak_pyeon"
@@ -81,6 +81,10 @@ class NoonRun extends SkillRun:
 	var fx: NoonStarFx
 	var dial_ctx: SkillContext  # 바늘이 치는 시전 (그림만 잠깐 재운다)
 	var loud: SkillDef
+	var quiet: SkillDef
+	var start: float  # 바늘이 떠난 각, 도는 쪽
+	var way: float
+	var _aim := Vector2.ZERO
 	var _t := 0.0
 	var _turn := 0
 	var foe_found := false
@@ -110,8 +114,10 @@ class NoonRun extends SkillRun:
 		fx.eff = eff
 		fx.center = center
 		fx.reach = radius * dial.zodiac_reach
-		fx.start = facing
-		fx.way = v.piece_dir if v else 1.0
+		start = facing
+		way = v.piece_dir if v else 1.0
+		fx.start = start
+		fx.way = way
 		fx.sweep = sweep
 		ctx.add_to_world(fx, Vector2.ZERO)
 		cancelled = true  # 해시계의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
@@ -144,26 +150,28 @@ class NoonRun extends SkillRun:
 			finished = true
 		return finished
 
-	## 별이 떨어지는 동안: 떨어질 자리 둘레 적의 바늘 타격 그림만 건너뛴다 (한 적에 한 번 그림이라는 있는 규칙으로).
+	## 별이 떨어지는 동안과 닿은 직후: 바늘이 떨어질 자리 둘레를 지나는 틀에는 타격 그림(금빛 부채·글자) 없는 해시계로 친다.
 	func _hush() -> bool:
 		if is_instance_valid(fx) and not fx.landed:
-			if fx._t >= fx.drop_at():
-				_until = _t + eff.hush_after
-				if dial_ctx.skill == loud:
-					dial_ctx.skill = loud.duplicate() as SkillDef
-					dial_ctx.skill.hit_vfx_once = true
-				for en in ctx.enemies_in_radius(fx.aim, star.radius * eff.hush_reach):
-					dial_ctx._vfx_hit_done[en.get_instance_id()] = true
-			return false
-		if _t >= _until or dial_ctx.skill == loud:
+			if fx._t < fx.drop_at():
+				return false
+			_aim = fx.aim
+			_until = _t + eff.hush_after
+		if _t >= _until or _until == INF:
 			_wake()
 			finished = true
-		return finished
+			return true
+		var tip := center + Vector2.from_angle(start + way * TAU * _t / sweep) * radius
+		var near := Geometry2D.get_closest_point_to_segment(_aim, center, tip).distance_to(_aim) <= star.radius * eff.hush_reach
+		if near and quiet == null:
+			quiet = loud.duplicate() as SkillDef
+			quiet.vfx_hit = null
+			quiet.hit_style = 6  # 줄기 없음 (SkillDef.hit_style "none")
+		dial_ctx.skill = quiet if near else loud
+		return false
 
 	func _wake() -> void:
-		if dial_ctx.skill != loud:
-			dial_ctx.skill = loud
-			dial_ctx._vfx_hit_done.clear()
+		dial_ctx.skill = loud
 
 	func _fade() -> void:
 		if is_instance_valid(fx):
