@@ -72,6 +72,11 @@ static func front_at(s: SnowSlideData, out: float, k: float) -> float:
 	return lerpf(-s.start_px, out - s.lip_px, pow(clampf(k, 0.0, 1.0), s.ease_in))
 
 
+## 눈이 화면을 덮어 온 몫 0~1: 붉은 바탕(PilsalRangeView)이 흰 눈을 분홍으로 물들이지 않게 그만큼 물러난다.
+func cover() -> float:
+	return smoothstep(0.4, 0.75, _t / _hit_at)
+
+
 ## 친 뒤 몸이 남은 길이 px (순수): 꼬리가 앞 끝까지 쓸려 온다.
 static func depth_after(s: SnowSlideData, after: float) -> float:
 	return s.depth_px * (1.0 - smoothstep(0.07, 0.07 + s.tail_sec, after))
@@ -91,6 +96,8 @@ func strike() -> void:
 				VfxRng.range_f(0.16, 0.36) * b.z, VfxRng.range_f(0.45, 0.75), 900.0, 0.6)
 	for i in d.burst:
 		_puff(slot(i, d.burst), VfxRng.range_f(0.0, 90.0), 1.35, 2.0)
+	if Feedback.instance:
+		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 	_show()
 
 
@@ -137,7 +144,7 @@ func _spot(b: Vector4, r: float) -> Vector2:
 
 
 func _show() -> void:
-	_mass.position = center + dir * _front
+	_mass.position = center + dir * (_front - d.body_lag_px)
 	var gone := _front + d.start_px
 	var m := _mass.material as ShaderMaterial
 	m.set_shader_parameter("scroll", gone * 0.3)
@@ -170,7 +177,7 @@ func _draw() -> void:
 		var r := b.z * lerpf(0.72, 1.0, clampf(gone / d.start_px, 0.0, 1.0)) * left  # 굴러오며 커진다
 		var at := _spot(b, r)
 		var hop := absf(sin(gone / (r * 2.2 + 1.0) + b.w * TAU)) * r * 0.16 * up if _after < 0.0 else 0.0
-		_balls.add(SnowBalls.Kind.SHADE, at + Vector2(0, r * 0.3), r * 1.12, 0.0, b.w, 0.0, 1.0)
+		_balls.add(SnowBalls.Kind.SHADE, at + Vector2(0, r * 0.15) - dir * r * 0.3, r * 1.12, 0.0, b.w, 0.0, 1.0)
 		_balls.add(SnowBalls.Kind.BALL, at + Vector2(0, -hop), r, gone / (TAU * b.z), b.w, glow)
 	for b in _small:
 		var r := b.z * left
