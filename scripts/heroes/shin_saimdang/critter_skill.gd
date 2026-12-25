@@ -43,11 +43,11 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var full_hop: float = 170.0
 @export var full_hops: int = 2  ## 한 입마다 옮겨 앉아 더 무는 수
 ## 옮겨 앉을 데가 없는 적에게는 한 입이 이만큼 크다 (고치기 전 완성과 같게): 정예 / 대장·중장 (boss_bite_scale 위에. 털기·12% 상한은 그대로).
-@export var full_again: int = 2  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
+@export var full_again: int = 1  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
 @export var full_slam_k: float = 1.35  ## 매화로 터지는 큰 나비가 대장·중장에게 (모인 벌레가 준 몫, 체력 상한은 그대로)
 @export var full_heavy_k: float = 1.4  ## 중장병 (갑옷 졸병)
 @export var full_elite_k: float = 2.85
-@export var full_boss_k: float = 3.0
+@export var full_boss_k: float = 1.0  ## 대장에게는 물기를 안 키운다 (사용자: 떼에는 세도 되고 대장에는 반값·털기 그대로, 세기는 큰 나비 터뜨리기로만)
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
 @export var extra_bites: int = 0
