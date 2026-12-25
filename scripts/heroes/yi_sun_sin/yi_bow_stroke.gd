@@ -6,6 +6,7 @@ extends Node2D
 
 const SEGS := 28
 const ACROSS := [0.0, 0.28, 0.6, 1.0]  ## 앞날(바깥)에서 안쪽으로: 앞 둘은 흰 물빛, 뒤 둘은 남색
+const THIN := [1.0, 1.0, 0.62, 0.34]  ## 줄마다 먹의 양: 안쪽일수록 붓결 틈으로 바닥이 비친다 (통짜 푸른 칼날로 안 읽히게)
 const FOAM := Color(0.93, 0.98, 1.0)
 
 static var _tinted: ShaderMaterial  ## 곧은 띠의 붓 재질에 "정점 색 그대로"만 켠 것 (획마다 새로 안 만든다)
@@ -127,7 +128,7 @@ func _draw() -> void:
 			var c := FOAM if j < 2 else ink
 			pts.append(at + n * front * (1.0 - 2.0 * across))
 			uvs.append(Vector2(1.0 - k + p, across if front > 0.0 else 1.0 - across))
-			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha))
+			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
 			if i > 0 and j > 0:
 				var q := i * row + j
 				idx.append_array([q - row - 1, q - row, q - 1, q - row, q, q - 1])
