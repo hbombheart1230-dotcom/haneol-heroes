@@ -4,12 +4,12 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_noon_star.gd" id="2_call"]
 [ext_resource type="Resource" path="res://data/vfx/hit/noon_star.tres" id="3_land"]
 
-; 짝패 정오의 별: 해시계 바늘이 정오에 서면 판 안의 가장 센 적에게 0장의 1.4배 유성 하나 (피해 50%, 3초에 한 번).
+; 짝패 정오의 별: 해시계 바늘이 정오에 서면 판 안의 가장 센 적에게 0장의 1.4배 유성 하나 (피해 40%, 3초에 한 번).
 [sub_resource type="Resource" id="Call_noon"]
 script = ExtResource("2_call")
 trigger_slot = &"counter"
 call_slot = &"dash"
-call_mult = 0.5
+call_mult = 0.4
 lock = 3.0
 land_hit = ExtResource("3_land")
 label = "정오의 별"

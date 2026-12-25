@@ -2,7 +2,7 @@ extends "res://tools/audit/card_loss_probe.gd"
 ## 세종 짝패 '정오의 별'의 몫 (32): 해시계 완성 + 유성 1장으로, 짝 없음 / 짝 있음을 같은 씨앗·같은 싸움으로 견준다 (해시계만 6초마다, 10초).
 ## 진짜 적 (걷고 치고 턴다). 자리: 떼 = 졸병 열넷 · 섞임 = 대장 + 졸병 열넷 · 혼자 = 대장 하나.
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/noon_star_probe.gd,  HH_AP_SEEDS=11_23
-## 줄: [noon] <자리> <짝 없음|있음> seed <씨앗>: 떼 a 대장 b …
+## 줄: [noon] <자리> <없음|있음> <씨앗>:<떼 피해>/<대장 피해> … (기록 끝 40줄만 남아도 다 보이게 한 줄에)
 
 var _foes := "14"
 
@@ -26,8 +26,11 @@ func _run() -> void:
 		_wear(pair)
 		for place: Array in [["떼", false, "14"], ["섞임", true, "14"], ["혼자", true, "0"]]:
 			_foes = place[2]
+			var row := PackedStringArray()
 			for sd: int in seeds:
-				print("[noon] %s %s seed %d: %s" % [place[0], "있음" if pair else "없음", sd, await _fight([&"counter"], place[1], sd)])
+				var got := (await _fight([&"counter"], place[1], sd)).split(" ")
+				row.append("%d:%s/%s" % [sd, got[1], got[3]])
+			print("[noon] %s %s %s" % [place[0], "있음" if pair else "없음", " ".join(row)])
 		main.free()
 		await _frame(2)
 	print("[noon-done]")
