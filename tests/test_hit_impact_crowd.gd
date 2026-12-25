@@ -47,7 +47,8 @@ func test_spark_is_never_lite() -> void:
 func test_thunder_hit_has_no_core_dot() -> void:
 	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
 	assert_float(HitImpactData.style_k(d.style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(0.0)
-	for s: int in [HitImpactLayer.Style.INK, HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+	assert_float(HitImpactData.style_k(d.style_core_alpha, HitImpactLayer.Style.WATER)).is_equal(0.0)  # 순신도 줄기만 (12-26)
+	for s: int in [HitImpactLayer.Style.INK, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
 		assert_float(HitImpactData.style_k(d.style_core_alpha, s)).is_equal(1.0)
 	assert_float(HitImpactData.style_k(d.style_core_scale, HitImpactLayer.Style.THUNDER)).is_greater(0.0)
 	assert_float(HitImpactData.style_k(HitImpactData.new().style_core_alpha, HitImpactLayer.Style.THUNDER)).is_equal(1.0)
@@ -81,7 +82,6 @@ func test_skill_hit_is_a_few_thick_strokes() -> void:
 	assert_int(d.burst_edges.size()).is_equal(HitImpactLayer.Style.size())
 	assert_float(d.burst_edges[HitImpactLayer.Style.THUNDER].a).is_equal(0.0)  # 광개토는 번개 그대로
 	assert_float(d.burst_edges[HitImpactLayer.Style.WATER].a).is_equal(0.0)  # 순신은 29의 물결 줄기 (뾰족한 푸른 조각 금지, 12-26)
-	assert_bool(HitImpactLayer.Style.WATER in d.no_flame).is_true()
 	for s: int in [HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
 		assert_float(d.burst_edges[s].a).is_equal(1.0)
 		assert_float(d.burst_edges[s].v).is_less(d.flame_colors[s].v)
@@ -98,6 +98,7 @@ func test_yi_hits_draw_waves_only() -> void:
 	for i in layer.data.crowd_full + 6:
 		layer._draw_one(i)
 	assert_int(layer._streak.points.size()).is_equal(0)
+	assert_int(layer._ring.points.size()).is_equal(0)  # 동그라미 없음
 	assert_int(layer._wave.points.size()).is_greater(0)
 	layer.add(Vector2.ZERO, Vector2.RIGHT, 3, Color.WHITE, HitImpactLayer.Style.GOLD)
 	layer._t[layer.data.crowd_full + 6] = 0.03
