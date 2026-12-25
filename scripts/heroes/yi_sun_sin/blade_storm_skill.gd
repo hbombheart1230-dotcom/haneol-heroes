@@ -35,11 +35,8 @@ extends SkillDef
 @export var invuln_tail: float = 0.1
 ## 시전 뒤 새로 이만큼(이동 입력 길이 0~1) 넘게 움직이면 영웅은 떠나고 그림자가 이어 벤다 (YiStormRun, 사용자 12-23). 0이면 끔.
 @export var leave_input: float = 0.1
-## 4단계 '하나 더': 막타의 붓 한 획이 resweep_gap초마다 반대쪽으로 한 번 더 훑으며 부채 안을 다시 벤다 (피해 = 총 피해 × resweep_ratio).
-## 12-25: 예전 덤(끝 해일 둘)은 막타를 한 획으로 바꾼 뒤 그림 없이 피해만 남아 있었다.
-@export var resweeps: int = 0
-@export var resweep_gap: float = 0.24
-@export var resweep_ratio: float = 0.35
+## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
+@export var last_sweep: int = 0
 ## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 부채 바깥 양옆으로 작은 칼질이 더 나간다. 앞 부채는 그대로, 뒤는 비운다.
 ## 옆 부채 폭(도), 한 칼 피해 배율, 칼줄 굵기 배율.
 @export var side_cuts: int = 0
@@ -218,25 +215,10 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		for d in wave_dirs(dir):
 			YiSwingStroke.wave(self, center, d)
 	_finish_wave(ctx, center, dir, 0)
-	for i in resweeps:
-		_resweep(ctx, center, dir, i, maxi(roundi(charge_scaling.damage_at(min_damage, max_damage, c) * resweep_ratio) if charge_scaling else 1, 1))
+	if last_sweep > 0:
+		YiLastSweep.storm(self, ctx, center, dir, charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else dmg)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
-
-
-## 막타 한 획 더: 보이는 획 = 맞는 때.
-func _resweep(ctx: SkillContext, center: Vector2, dir: Vector2, i: int, dmg: int) -> void:
-	var at := resweep_gap * (i + 1)
-	var n := YiSweepStroke.spawn(ctx, look, self, center, dir, at)
-	if n:
-		n.side = -1.0 if i % 2 == 0 else 1.0
-	TickDelay.after(ctx.player, at, func() -> void:
-		if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
-			return
-		ctx.blow_side = 0
-		for en in ctx.enemies_in_radius(center, radius * 1.1):
-			if in_cone(center, dir, en.global_position):
-				ctx.hit(en, dmg, false))
 
 
 ## 세 갈래의 옆 칼질이 향하는 쪽: 앞 부채 바로 바깥 (번갈아 왼·오른, 뒤 60도는 비운다).

@@ -4,7 +4,7 @@ extends SceneTree
 ## 찍는 것: <출력>/<칸>_<이름>_<틀>.jpg (마지막으로 쓴 때부터 두 틀마다),  [state] 칸|이름|장 수|떼 피해|대장 피해|떼 맞은 적|그리기 최고
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
-const LAST := {"tap": 120, "dash": 90, "charge": 150, "counter": 90}
+const LAST := {"tap": 120, "dash": 90, "charge": 150, "counter": 130}
 const GAP := 90
 const TAIL := 300
 

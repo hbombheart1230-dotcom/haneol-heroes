@@ -20,6 +20,11 @@ func _set_stage(b: RunBuild, u: UpgradeDef, stage: int) -> void:
 	var g := SkillGrowthData.get_default()
 	for m in u.mods:
 		var sk := b.target_of(m.target) as SkillDef
+		if sk and u.row != &"":  # 두 줄 셈: 단계가 없다 — 다른 줄이 stage장 찬 자리 (0~3)에서 시작 (30 시제품)
+			sk.set_meta(u.row, 0)
+			sk.set_meta(&"many" if u.row == &"wide" else &"wide", mini(stage, SkillRows.FULL))
+			sk.vfx_level = SkillRows.level_for(SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"))
+			return
 		if sk:
 			# 그 단계에 맞는 장수까지 (4단계 = 7장): 모습만 올리면 다음 한 장에 문턱으로 잘려 단계가 내려간다 — 게임에 없는 상태라
 			# 정복자·매화 넓게가 "커진 몫 = 내려간 배율"로 +0%가 됐다 (12-25). 진짜 4단계에서는 +8%쯤.

@@ -28,6 +28,8 @@ extends SkillDef
 @export var recut_trace_alpha: float = 0.4
 ## 덧타 그림이 모두 끝나는 때(초, 해룡참 시작부터).
 @export var beat_end: float = 0.45
+## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
+@export var last_sweep: int = 0
 @export_group("부채 겹")
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
@@ -136,6 +138,8 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	var frame := YiFinisherFrame.get_default()
+	if last_sweep > 0:
+		YiLastSweep.dragon(self, ctx, center, dir)
 	if dragon:  # 순신 4타 틀 사임당식 (12-18, 12-20 스위치 접음): 그림 층·판정 시각·멈춤 자리
 		return YiFinisherCast.cast(self, ctx, center, dir, targets, frame)
 	var head: InkDragonFx = null

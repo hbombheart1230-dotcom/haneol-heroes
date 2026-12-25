@@ -86,3 +86,32 @@ func test_only_the_sixth_card_is_gold() -> void:
 func test_other_heroes_keep_the_old_count() -> void:
 	for h in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		assert_bool(SkillRows.on(load("res://data/heroes/%s.tres" % h))).is_false()
+
+
+## 넓게 한 장은 어느 자리에서나 정말 커진다 (12-25: 옛 단계 값을 넣은 시험이 "1장째에 줄어든다"고 했다).
+func test_first_wide_card_never_shrinks() -> void:
+	var g := SkillGrowthData.get_default()
+	for many in 3:
+		var b := _build()
+		var sk := b.hero.kit.tap as HaeryongSkill
+		_put(b, &"haeryong_deep", many)
+		var last := (g.scaled_def(sk) as HaeryongSkill).radius
+		for i in 3:
+			_put(b, &"haeryong_wide", 1)
+			var now := (g.scaled_def(sk) as HaeryongSkill).radius
+			assert_float(now).override_failure_message("많이 %d장, 넓게 %d장째: %.1f → %.1f" % [many, i + 1, last, now]).is_greater(last * 1.01)
+			last = now
+
+
+## 마지막 한 번 더는 어려움·지옥의 완성에만 (보통 완성·한 줄만 찬 자리에는 없다).
+func test_last_sweep_only_at_hard_finish() -> void:
+	var g := SkillGrowthData.get_default()
+	for mode: int in [0, 1, 2]:
+		SkillGrowthData.mode = mode
+		for slot: StringName in WIDE:
+			var b := _build()
+			var sk := b.hero.kit.get(slot) as SkillDef
+			_put(b, WIDE[slot], 3)
+			assert_int(int(g.scaled_def(sk).get("last_sweep"))).is_equal(0)
+			_put(b, MANY[slot], 3)
+			assert_int(int(g.scaled_def(sk).get("last_sweep"))).override_failure_message("%s %d" % [slot, mode]).is_equal(0 if mode == 0 else 1)

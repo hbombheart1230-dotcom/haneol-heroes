@@ -31,6 +31,8 @@ extends SkillDef
 ## 켜면 이어 베기(완성)의 세 벰이 영웅을 지나 앞뒤로 뻗는 긴 줄 셋 (60도씩, 별 꼴): 보이는 줄 위의 적을 벤다. star_w = 칼줄 굵기 배율.
 @export var follow_star: bool = false
 @export var star_w: float = 1.5
+## 어려움·지옥의 완성: 0보다 크면 끝에 한 번 더 휩쓴다 (YiLastSweep, top_plus_props가 켠다).
+@export var last_sweep: int = 0
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
 ## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
 @export var invuln_tail: float = 0.1
@@ -164,6 +166,13 @@ func _follow_after(ctx: SkillContext) -> void:
 	TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap + 0.2, func() -> void:
 		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
 			d.follow_cuts(fc, ratio))
+	if last_sweep > 0:
+		YiLastSweep.line(self, fc, cut_at(cuts - 1) + cut_gap + 0.2 + d.cut_at(d.cuts - 1))
+
+
+## 별 꼴 줄의 굵기 (넓게 장 수만큼 굵어진다).
+func star_line_w() -> float:
+	return cut_w * star_w * GrowthStep.k(cut_w_by_stage, vfx_level)
 
 
 ## k번째 벰의 시각 (첫 벰 0).
@@ -237,12 +246,12 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			var ray := dir.rotated(PI / 3.0 * k) * (radius + ring_edge_px)
 			a = center - ray
 			b = center + ray
-			w = cut_w * star_w * GrowthStep.k(cut_w_by_stage, vfx_level)
+			w = star_line_w()
 		elif more_gap > 0.0 and k >= base_cuts:
 			var tilt := deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
 			a = mid + (a - mid).rotated(tilt)
 			b = mid + (b - mid).rotated(tilt)
-		_cut_line(ctx, a, b, w)
+		draw_cut(ctx, a, b, w)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
@@ -262,7 +271,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 
 
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
-func _cut_line(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
+func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 	var art := Feedback.feel_data().stroke_art
 	if YiSwingStroke.on() and art:
 		YiSwingStroke.strip(ctx, art, a, b, w * 2.4, cut_time, 0.05)
