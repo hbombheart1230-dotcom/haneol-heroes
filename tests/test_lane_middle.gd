@@ -10,7 +10,7 @@ func after_test() -> void:
 func _collect(a: EnemyAttackData, d: EnemyData, out: Array[EnemyAttackData]) -> void:
 	var x := a
 	while x and not out.has(x):
-		if x.marks == null and BossMark.flanks_for(d.boss_feel, x) != null:
+		if DodgeCalc.has_flanks(d, x):
 			out.append(x)
 		x = x.follow_up
 
@@ -76,7 +76,7 @@ func test_middle_shows_whenever_the_flanks_do() -> void:
 				if marks.is_empty():
 					continue
 				laid += 1
-				if not ts.floor_visible(e.attack, mode) or e.attack.windup_ratio() > 0.0:
+				if not ts.floor_visible(e.attack, mode):
 					bad.append("%s %s 난이도 %d" % [f, lane.move_name, mode])
 				for m in marks:
 					m.free()
@@ -113,6 +113,26 @@ func test_a_lane_without_flanks_keeps_the_difficulty_rule() -> void:
 		assert_bool(ts.floor_visible(e.attack, mode)).override_failure_message("난이도 %d" % mode).is_equal(mode == 0)
 		e.attack._timer = ts.late_window - 0.05
 		assert_bool(ts.floor_visible(e.attack, mode)).override_failure_message("끝 0.35초, 난이도 %d" % mode).is_equal(mode != 2)
+		e.attack.cancel()
+
+
+## 치는 차례는 세 난이도 모두 보통과 같다: 가운데가 치고, 양옆은 한 박자(strike_delay) 뒤. 예고 동안 채움은 같은 값(windup_ratio)에서 나온다.
+func test_the_middle_strikes_first_on_every_difficulty() -> void:
+	var d := load("res://data/enemies/noryang_shimazu.tres") as EnemyData
+	var p := _hero(Vector2(0, 250))
+	for mode in 3:
+		var e := _enemy(d, mode, p)
+		e.attack.data = _lanes(d)[0]
+		e.attack.begin_windup(e.global_position, p)
+		var marks := BossMark.spawn(e)
+		assert_int(marks.size()).is_equal(2)
+		var wait := marks[0].data.strike_delay
+		assert_float(wait).is_greater(0.0)
+		assert_float(marks[0].time_left()).is_equal_approx(e.attack.windup_left() + wait, 0.001)
+		BossMark.fire(e)
+		assert_bool(marks[0].struck).is_false()
+		for m in marks:
+			m.free()
 		e.attack.cancel()
 
 

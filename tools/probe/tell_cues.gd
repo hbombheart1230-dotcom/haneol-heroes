@@ -85,7 +85,7 @@ func _attack(stage: String, e: EnemyData, a: EnemyAttackData, mode: int, gap: fl
 		return
 	_seen[key] = true
 	var floor := "처음부터"
-	if not ts.keeps_floor(a) and not shown and (a.marks != null or BossMark.flanks_for(e.boss_feel, a) == null):  # 양옆 띠가 깔리는 줄은 처음부터
+	if not ts.keeps_floor(a) and not shown and not DodgeCalc.has_flanks(e, a):  # 양옆 띠가 깔리는 줄은 처음부터
 		match ts.mode_for(mode):
 			TellShowData.Mode.NONE:
 				floor = "없음"

@@ -28,6 +28,7 @@ func _run() -> void:
 		atk.set_physics_process(false)
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
+	var feel := sp.boss_data.boss_feel  # off에서도 같은 공격을 고르게 원래 것
 	if mode == "off":
 		var d := sp.boss_data.duplicate() as EnemyData
 		d.boss_feel = d.boss_feel.duplicate() as BossFeelData
@@ -46,7 +47,7 @@ func _run() -> void:
 	for p: EnemyAttackData in all:  # 양옆 띠가 붙는 첫 줄 공격
 		var x := p
 		while x and lane == null:
-			if x.marks == null and BossMark.flanks_for(sp.boss_data.boss_feel if mode != "off" else e.data.boss_feel, x):
+			if x.marks == null and BossMark.flanks_for(feel, x):
 				lane = x
 			x = x.follow_up
 	var only := lane.duplicate() as EnemyAttackData
