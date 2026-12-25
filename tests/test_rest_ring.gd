@@ -82,3 +82,46 @@ func test_default_data_is_on_from_normal_and_stays_on_the_phone() -> void:
 	assert_bool(EnemyAIData.on(ai.rest_ring_level, 0)).is_true()
 	assert_float(ai.hold_radius + ai.rest_row).is_less(300.0)  # 세로 폰 반너비 330 안
 	assert_float(ai.hold_radius + ai.rest_row).is_less(ai.engage_radius)  # 뒷줄이 다가오는 문턱 밖이면 들락거린다
+
+
+## 앞자리(공격권)가 없으면 뛰지 않고 걸어서 고리로 온다. 앞자리를 받은 적만 제 빠르기로.
+func test_waiters_walk_while_token_holders_run() -> void:
+	var ai := _ai()
+	ai.max_melee_tokens = 1
+	ai.wait_speed_k = 0.6
+	var holder := EnemyBrain.new(ai, null, 1, true)
+	var waiter := EnemyBrain.new(ai, null, 2, true)
+	assert_vector(holder.steer(Vector2.RIGHT, 270.0)).is_equal(Vector2.RIGHT)
+	assert_float(holder.speed_k).is_equal(1.0)
+	var d := waiter.steer(Vector2.RIGHT, 350.0)
+	assert_float(waiter.speed_k).is_equal_approx(0.6, 0.001)
+	assert_float(d.x).is_greater(0.5)  # 다가오되
+	assert_float(absf(d.y)).is_greater(0.1)  # 비스듬히
+	waiter.steer(Vector2.RIGHT, ai.release_radius + 1.0)
+	assert_float(waiter.speed_k).is_equal(1.0)  # 멀면 제 빠르기로 온다
+
+
+func test_walk_off_keeps_full_speed_outside_engage_radius() -> void:
+	var ai := _ai()
+	ai.max_melee_tokens = 0
+	var b := EnemyBrain.new(ai, null, 1, true)
+	assert_vector(b.steer(Vector2.RIGHT, 350.0)).is_equal(Vector2.RIGHT)
+	assert_float(b.speed_k).is_equal(1.0)
+
+
+## 졸병끼리 예고 시작 사이.
+func test_grunt_starts_are_spaced() -> void:
+	assert_bool(AttackTokens.too_soon(10.0, 0.3)).is_false()  # 아직 아무도
+	AttackTokens.note_start(10.0)
+	assert_bool(AttackTokens.too_soon(10.2, 0.3)).is_true()
+	assert_bool(AttackTokens.too_soon(10.31, 0.3)).is_false()
+	assert_bool(AttackTokens.too_soon(10.2, 0.0)).is_false()  # 끔
+	assert_bool(AttackTokens.too_soon(3.0, 0.3)).is_false()  # 새 판 (시각이 되돌아감)
+
+
+func test_overlap_counts_starts_within_a_second() -> void:
+	var at: Array[float] = [0.0, 0.1, 0.9, 5.0]
+	var o := CrowdTally.overlap(at)
+	assert_float(o[0]).is_equal_approx(3.0 / 4.0, 0.001)
+	assert_float(o[1]).is_equal_approx(1.0 / 4.0, 0.001)
+	assert_float(o[2]).is_equal_approx(1.0 / 4.0, 0.001)

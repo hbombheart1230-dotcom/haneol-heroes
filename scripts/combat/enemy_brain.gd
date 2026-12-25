@@ -62,15 +62,21 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
 	if not can_take:  # 쉬는 적은 공격권을 놓고, 둘레 고리로 비스듬히 빠져 돈다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
-		if not rests_on_ring() or dist > ai.engage_radius:
+		if not rests_on_ring() or dist > (ai.release_radius if ai.wait_speed_k < 1.0 else ai.engage_radius):
 			return dir
+		speed_k = ai.wait_speed_k
 		return _ring(dir, dist, ai.hold_radius + (ai.rest_row if id % 4 >= 2 else 0.0), ai.rest_back_k)
 	if dist <= ai.engage_radius and AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens)):
 		return dir
 	if dist > ai.release_radius:
 		AttackTokens.release(id)
-	if AttackTokens.has(id) or dist > ai.engage_radius:  # 멀면 그냥 다가온다
+	if AttackTokens.has(id) or dist > ai.release_radius:
 		return dir
+	var walks := rests_on_ring() and ai.wait_speed_k < 1.0  # 앞자리가 없으면 멀리서부터 걸어온다
+	if dist > ai.engage_radius and not walks:  # 멀면 그냥 다가온다
+		return dir
+	if walks:
+		speed_k = ai.wait_speed_k
 	return _ring(dir, dist, ai.hold_radius, 1.0)
 
 

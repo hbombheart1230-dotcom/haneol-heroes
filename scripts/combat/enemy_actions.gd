@@ -54,6 +54,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
+	if e.plain_melee():
+		AttackTokens.note_start(EnemyAttack.now_sec())  # 졸병끼리 예고 시작을 벌린다 (EnemyAIData.grunt_start_gap)
 	BufferMark.on_windup(e)
 	TraitTips.meet(e)  # 재주 적 처음 만남: 이름 + 한 줄 (처음 한 번)
 	if e.attack.data.lob:  # 포탄 포물선은 전장 층이 그린다

@@ -5,8 +5,8 @@ extends "res://tools/sim/game_autopilot.gd"
 var _crowd: CrowdTally
 
 
-## 글자 → 값: h 고리 거리 · r 뒷줄 · b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 고리 간격.
-const KEYS := {"h": &"hold_radius", "r": &"rest_row", "b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap"}
+## 글자 → 값: h 고리 거리 · r 뒷줄 · b 물러나는 몫 · l 공격권 앞당김 · t 공격권 수 · g 고리 간격 · w 기다리는 걸음 · s 졸병 예고 사이.
+const KEYS := {"h": &"hold_radius", "r": &"rest_row", "b": &"rest_back_k", "l": &"token_lead", "t": &"max_melee_tokens", "g": &"ring_gap", "w": &"wait_speed_k", "s": &"grunt_start_gap"}
 
 
 func _initialize() -> void:
@@ -14,6 +14,7 @@ func _initialize() -> void:
 	var ai: EnemyAIData = Enemy.AI
 	if v == "off":
 		ai.rest_ring_level = -1
+		ai.grunt_start_gap = 0.0
 	else:
 		for kv in v.split("_", false):
 			if not KEYS.has(kv[0]):
@@ -22,8 +23,8 @@ func _initialize() -> void:
 				return
 			var num := float(kv.substr(1))
 			ai.set(KEYS[kv[0]], int(num) if kv[0] == "t" else num)
-	print("[crowd-set] '%s' ring %d hold %.0f row %.0f back %.2f lead %.2f tokens %d" % [v, ai.rest_ring_level, ai.hold_radius, ai.rest_row,
-		ai.rest_back_k, ai.token_lead, ai.max_melee_tokens])
+	print("[crowd-set] '%s' ring %d hold %.0f row %.0f back %.2f lead %.2f tokens %d walk %.2f gap %.2f" % [v, ai.rest_ring_level, ai.hold_radius, ai.rest_row,
+		ai.rest_back_k, ai.token_lead, ai.max_melee_tokens, ai.wait_speed_k, ai.grunt_start_gap])
 	super()
 
 

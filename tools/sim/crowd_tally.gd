@@ -2,8 +2,8 @@ class_name CrowdTally
 extends RefCounted
 ## 적이 얼마나 한꺼번에 몰리나 재기 (사용자 12-25 "규칙없이 다 달려들어서 그러네 교통정리해"). 게임은 읽기만.
 ## EVERY 틱(0.25초)마다 센다. 한 판에 [crowd] 줄(JSON, 물결 wave · 대장이 있는 동안 boss · 그중 330px 안 졸병이 PACKED 이상인 붐빈 때 wave_packed·boss_packed, 틀 평균과 몫), [crowd-hit] 한 줄.
-##   w150 = 150 안 근접 졸병을 까닭으로 나눔: act 예고·회복 중 · tok 공격권 쥐고 다가옴 · want 칠 준비가 됐는데 공격권 없음 · rest 쉬는 중 · free 공격권을 안 쓰는 적 · form 대형 · far 거리 유지형
-##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당)
+##   w150 = 150 안 근접 졸병을 까닭으로 나눔: act 예고·회복 중 · tok 공격권 쥐고 다가옴 · want 칠 준비가 됐는데 공격권 없음 · rest 쉬는 중 · free 공격권을 안 쓰는 적 · form 대형 · hurt 맞아서 굳거나 밀림 · far 거리 유지형
+##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당), starts 졸병 예고 수, ov1 = 앞 1초 안에 시작한 다른 졸병 예고 수 평균, ov3 셋 이상 겹친 몫, ovq 0.25초 안에 이어진 몫
 ##   n150/n250 = 영웅 둘레 그 거리 안의 수 (tr 졸병 · el 정예 · mi 중장 · bo 대장), n250max 졸병 가장 많을 때
 ##   act = 화면 안 예고 중이거나 돌진 중인 적 수 평균, act3 = 셋 이상인 몫 · body = 250 안 졸병 가운데 몸이 다른 적과 겹친 몫
 ##   dirs = 250 안 적이 선 방향 수 (45도 여덟 칸) · free = 가장 넓은 빈 각(도)
@@ -29,6 +29,8 @@ var sits := {}
 var s: Dictionary
 var near: Dictionary
 var _strike_frame := -1
+var _began := {}
+var _start_at: Array[float] = []
 var _strikes := 0
 var _struck := 0
 
@@ -36,8 +38,8 @@ var _struck := 0
 static func _blank() -> Dictionary:
 	return {"n": 0, "act": 0.0, "act3": 0.0, "body": 0.0, "bodyn": 0.0, "dirs": 0.0, "dirsn": 0.0, "free": 0.0, "lane": 0.0, "lanen": 0.0, "out": 0.0, "outn": 0.0,
 		"big": 0.0, "bign": 0.0, "bigact": 0.0, "bigcall": 0, "evbig": 0.0, "ev": 0.0, "acts": 0, "alive": 0.0, "n250max": 0,
-		"w400": 0.0, "in": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "far": 0.0},
-		"w150": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "far": 0.0},
+		"w400": 0.0, "in": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "hurt": 0.0, "far": 0.0},
+		"w150": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "hurt": 0.0, "far": 0.0},
 		"near": {150: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}, 250: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}}}
 
 
@@ -73,6 +75,38 @@ func _watch(e: Variant) -> void:
 			_strike_frame = f)
 
 
+## 졸병 예고가 시작된 순간들 (틱마다): 1초 안에 겹쳐 시작한 수를 끝에서 센다.
+func _starts() -> void:
+	if not is_instance_valid(_p) or _tree.paused:
+		return
+	for x in EnemySteer.peers(_tree):
+		var e := x as Enemy
+		if not is_instance_valid(e) or e.attack == null or e.brain == null or not e.brain.melee or tier(e) != "tr" or e.formation:
+			continue
+		var id := e.get_instance_id()
+		if e.attack.windup_serial > int(_began.get(id, 0)):
+			_start_at.append(_t / 60.0)
+		_began[id] = e.attack.windup_serial
+
+
+## [1초 안에 (앞뒤) 함께 시작한 다른 졸병 수 평균, 셋 이상 겹친 시작의 몫, 0.25초 안에 이어진 몫]
+static func overlap(at: Array[float]) -> Array:
+	var more := 0
+	var three := 0
+	var quick := 0
+	for i in at.size():
+		var k := 0
+		for j in range(i - 1, -1, -1):
+			if at[i] - at[j] > 1.0:
+				break
+			k += 1
+		more += k
+		three += int(k >= 2)
+		quick += int(i > 0 and at[i] - at[i - 1] < 0.25)
+	var n := maxf(at.size(), 1.0)
+	return [more / n, three / n, quick / n]
+
+
 ## 근접 졸병이 영웅 곁에 있는 까닭.
 static func why(e: Enemy) -> String:
 	if e.formation:
@@ -81,6 +115,8 @@ static func why(e: Enemy) -> String:
 		return "far" if e.data.preferred_range > 0.0 else "free"
 	if e.attack and (e.attack.is_busy() or e.is_charging()):
 		return "act"
+	if e.is_stunned() or e.is_frozen() or (e.reaction and e.reaction.is_staggered()) or e.launch.active() or e.knockback.length() > 60.0:
+		return "hurt"  # 맞아서 굳었거나 밀리는 중
 	if AttackTokens.has(e._seed_id()):
 		return "tok"
 	return "want" if e.attack and e.attack.cooldown_left() <= Enemy.AI.token_lead else "rest"
@@ -96,6 +132,7 @@ static func acting(e: Enemy) -> bool:
 
 func _tick() -> void:
 	_t += 1
+	_starts()
 	if _t % EVERY != 0 or not is_instance_valid(_p) or _tree.paused:
 		return
 	var list: Array[Enemy] = []
@@ -265,5 +302,6 @@ func finish(label: String, sd: int, secs: float, kills: int) -> void:
 		for k: String in o:
 			o[k] = snappedf(float(o[k]), 0.001)
 		print("[crowd] %s %s seed %d %s" % [label, key, sd, JSON.stringify(o)])
+	var ov := overlap(_start_at)
 	print("[crowd-hit] %s seed %d %s" % [label, sd, JSON.stringify({"secs": snappedf(secs, 0.1), "kills": kills, "kps": snappedf(kills / maxf(secs, 1.0), 0.001),
-		"multi": snappedf(float(_struck) / maxf(_strikes, 1.0), 0.001), "strikes": _strikes, "taken": snappedf(_hits / maxf(secs / 60.0, 0.01), 0.01)})])
+		"multi": snappedf(float(_struck) / maxf(_strikes, 1.0), 0.001), "strikes": _strikes, "starts": _start_at.size(), "ov1": snappedf(ov[0], 0.001), "ov3": snappedf(ov[1], 0.001), "ovq": snappedf(ov[2], 0.001), "taken": snappedf(_hits / maxf(secs / 60.0, 0.01), 0.01)})])

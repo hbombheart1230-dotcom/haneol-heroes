@@ -133,6 +133,10 @@ extends Resource
 @export var rest_back_k: float = 0.45
 ## 고리에 선 적끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
 @export var ring_gap: float = 60.0
+## 공격권 없는 근접 적은 release_radius 안에서 뛰지 않고 이 빠르기 몫으로 걸어, 고리로 비스듬히 온다 (1 = 예전처럼 곧장 달려듦). 달려드는 것은 앞자리뿐.
+@export var wait_speed_k: float = 1.0
+## 졸병끼리 예고를 시작하는 사이 (초): 앞 졸병이 시작한 지 이만큼 안이면 다음은 기다렸다 바로 (한꺼번에 내려치지 않게). 0 = 끔.
+@export var grunt_start_gap: float = 0.0
 ## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
 @export var lead_aim_level: int = -1
 @export var lead_aim_k: float = 0.6
