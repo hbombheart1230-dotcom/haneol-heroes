@@ -53,15 +53,19 @@ func _run() -> void:
 		lead.health.max = 99999999  # 영웅의 자동 공격에 먼저 쓰러지지 않게 (쓰러지는 순간은 아래에서 kill)
 		lead.health.current = lead.health.max
 	var all: Array[Enemy] = crowd + old_crowd
+	var spots := {}
 	for c in all:
-		c.speed_mult = 0.0  # 띠가 끝날 때까지 (중장이 쓰러질 때까지) 서 있게: 솟는 동작은 그대로 끝남
+		spots[c] = c.global_position
 	if lead and mode == "flinch":
-		lead.speed_mult = 0.0
-	await create_timer(wait).timeout
-	if mode == "beat":
+		spots[lead] = lead.global_position
+	# 띠가 끝날 때까지 (flinch는 중장이 쓰러질 때까지) 제자리에 세워 둔다: 매 틀 처음 자리로 (솟는 동작은 그대로 끝남)
+	var hold_until := Time.get_ticks_msec() + int(wait * 1000.0)
+	while Time.get_ticks_msec() < hold_until:
+		await process_frame
+		_plant(spots)
+	if old_lead:
 		old_lead.set_physics_process(false)  # 예전: 박자 없이 늘 빠르게 (아래에서 매 틀 ×1.3)
-		for c in all:
-			c.speed_mult = 1.0
+	var hold := mode == "flinch"
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
@@ -70,12 +74,12 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await RenderingServer.frame_post_draw
 		var ms := Time.get_ticks_msec() - t0
+		if hold and not fired:
+			_plant(spots)
 		if mode == "flinch" and not fired and ms >= 1500 and is_instance_valid(lead):
 			fired = true
 			lead.health.kill()
-			for c in crowd:
-				if is_instance_valid(c):
-					c.speed_mult = 1.0  # 휘청인 뒤 다시 덤벼든다
+			hold = false  # 휘청인 뒤 다시 덤벼든다
 		for c in old_crowd:
 			if is_instance_valid(c):
 				c.boost(1.3, 0.25)
@@ -99,3 +103,9 @@ func _run() -> void:
 	fl.store_string("\n".join(lines))
 	fl.close()
 	quit()
+
+
+func _plant(spots: Dictionary) -> void:
+	for c: Variant in spots:
+		if is_instance_valid(c):
+			(c as Enemy).global_position = spots[c]
