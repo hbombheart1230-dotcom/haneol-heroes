@@ -42,9 +42,6 @@ func _run() -> void:
 	var a := sp.spawn_elite(p.global_position + Vector2(-60, -290), load("res://data/enemies/%s.tres" % c[2]) as EnemyData)
 	var b := sp.spawn_elite(p.global_position + Vector2(130, -290), load("res://data/enemies/%s.tres" % c[3]) as EnemyData)
 	print("[pair-clip] %s spawned %s %s level %d" % [kind, a != null, b != null, BossDraw.level_of(main)])
-	for i in grunts:  # 그 전장의 졸병 몇을 둘레에 (진짜 판처럼, 협공 동안 새 공격을 미룬다)
-		var w: WaveData = sp.waves.data.waves[0]
-		sp.spawn_at(w.enemies[i % w.enemies.size()], p.global_position + Vector2.from_angle(TAU * i / grunts + 0.4) * 330.0)
 	for i in 330:  # 등장 띠가 걷힐 때까지
 		await process_frame
 		_keep(main, p)
@@ -53,6 +50,9 @@ func _run() -> void:
 	var pairs := FoePairs.of(sp)
 	pairs.only = c[4]
 	pairs.last = -1
+	for i in grunts:  # 짝이 설 때 나온다 (먼저 나오면 다 쓰러진 뒤 찍힌다). 그 전장의 졸병 몇을 둘레에 (진짜 판처럼, 협공 동안 새 공격을 미룬다)
+		var w: WaveData = sp.waves.data.waves[0]
+		sp.spawn_at(w.enemies[i % w.enemies.size()], p.global_position + Vector2.from_angle(TAU * i / grunts + 0.4) * 420.0)
 	pairs.pair(a, b)
 	pairs.left = 0.5
 	for tip: TipData in TipList.get_default().tips:  # 다른 처음 안내는 본 것으로
