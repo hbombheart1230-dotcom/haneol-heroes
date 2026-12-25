@@ -1,0 +1,92 @@
+class_name InkForms
+extends RefCounted
+## 발묵 변형 (32): 완성의 먹 방울 넷 대신
+## 흩뿌린 먹 (spatter_ratio): 길 끝에서 먹 획이 사방으로 고르게 뻗어 떨어진 자리에서 또 바깥으로 튄다. 획과 얼룩에 닿은 적이 물결마다 한 번 맞고 느려진다.
+## 터지는 먹 (burst_ratio): 번진 먹이 가장 센 적의 발밑으로 모여 솟구친다. 바로 곁의 적은 BESIDE 몫.
+## 피해는 물리 틱(TickDelay)으로, 때는 그림(SaInkThrowFx)과 같은 셈.
+
+const ARMS := 6
+const NEAR := 195.0      ## 첫 방울이 떨어지는 거리
+const FAR := 300.0       ## 또 튄 방울이 떨어지는 거리 (얼룩까지 화면 끝 340 안)
+const FLAT := Vector2(1.0, 0.9)
+const SPATTER_AT := 0.2
+const WAVE := 0.42       ## 첫 물결과 둘째 물결 사이(초)
+const HALF := 42.0       ## 획 옆으로 닿는 폭
+const SLOW_TIME := 1.0
+const BURST_AT := 0.17
+const SEEK := 340.0
+const TALL := 250.0
+const BESIDE := 0.35
+
+
+static func on(s: InkBleedSkill) -> bool:
+	return s.spatter_ratio > 0.0 or s.burst_ratio > 0.0
+
+
+static func cast(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2) -> void:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	var host := ctx.player.get_parent()
+	if s.burst_ratio > 0.0:
+		TickDelay.after(host, BURST_AT, func() -> void: _gather(s, ctx, a, b))
+		return
+	var drops := drops_of(b, (b - a).angle())
+	var dmg := maxi(roundi(s.damage * s.spatter_ratio), 1)
+	TickDelay.after(host, SPATTER_AT, func() -> void:
+		if is_instance_valid(ctx.player):
+			SaInkThrowFx.spatter(ctx, b, drops))
+	for wave in 2:
+		var mine := drops.filter(func(d: Array) -> bool: return (float(d[2]) >= WAVE) == (wave == 1))
+		TickDelay.after(host, SPATTER_AT + WAVE * wave + SaInkThrowFx.FLY, _splash.bind(s, ctx, mine, dmg))
+
+
+## 획들 [[떠나는 자리, 떨어지는 자리, 떠나는 때, 굵기, 얼룩을 남기나], …]: 팔 ARMS개가 고르게, 저마다 떨어진 자리에서 바깥으로 또 하나.
+## 팔 사이에는 얼룩 없는 짧은 획 (사방이 비지 않게).
+static func drops_of(at: Vector2, face: float) -> Array:
+	var out: Array = []
+	for i in ARMS:
+		var way := face + TAU * i / ARMS
+		out.append([at, at + Vector2.from_angle(way) * FLAT * NEAR, 0.0, 70.0, true])
+		out.append([at, at + Vector2.from_angle(way + PI / ARMS) * FLAT * (NEAR + 45.0), 0.0, 46.0, false])
+	for i in ARMS:
+		var way := face + TAU * i / ARMS
+		out.append([out[i * 2][1], at + Vector2.from_angle(way + (0.16 if i % 2 == 0 else -0.16)) * FLAT * FAR, WAVE, 46.0, true])
+	return out
+
+
+## 물결 하나: 획에 닿은 적마다 한 번. 반환: 맞힌 수 (시험).
+static func _splash(s: InkBleedSkill, ctx: SkillContext, drops: Array, dmg: int) -> int:
+	if not is_instance_valid(ctx.player):
+		return 0
+	var done := {}
+	for d: Array in drops:
+		for en in ctx.enemies_near_segment(d[0], d[1], HALF):
+			if not done.has(en) and en.health.is_alive():
+				done[en] = true
+				en.slow(s.slow_factor, SLOW_TIME)
+				ctx.tick_hit(en, dmg, false)
+	return done.size()
+
+
+static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2) -> void:
+	if not is_instance_valid(ctx.player):
+		return
+	var foe := StrongestFoe.of(ctx.enemies_near_segment(a, b, SEEK * 0.6))
+	if foe == null:
+		return
+	var path := PackedVector2Array()
+	for i in 7:
+		path.append(a.lerp(b, i / 6.0) + Vector2(0, 45.0 if i % 2 == 0 else -45.0))
+	var body := foe.body_radius * foe.size_mult + 20.0
+	SaInkThrowFx.burst(ctx, foe, path, body, TALL)
+	var dmg := maxi(roundi(s.damage * s.burst_ratio), 1)
+	var ref: WeakRef = weakref(foe)
+	TickDelay.after(ctx.player.get_parent(), SaInkThrowFx.PULL + 0.06, func() -> void:
+		var f := ref.get_ref() as Enemy
+		if f == null or not is_instance_valid(ctx.player):
+			return
+		for en in ctx.enemies_in_radius(f.global_position, body + 30.0):
+			if en != f and en.health.is_alive():
+				ctx.hit(en, maxi(roundi(dmg * BESIDE), 1), false)
+		if f.health.is_alive():
+			ctx.hit(f, dmg))

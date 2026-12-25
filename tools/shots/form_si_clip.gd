@@ -1,7 +1,7 @@
 extends SceneTree
 ## 사임당 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash> [무대=chochungdo] [졸병 수=14]
-## 파일 <모드>_<쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 모습만 보는 도구: 변형은 그림 함수를 바로 부른다.
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash> [무대=chochungdo] [졸병 수=14] [fight = 대장이 실제로 공격한다 (예고가 보이나, 셋째 몰아치기만 길게)]
+## 파일 <모드>_<쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 변형은 패의 값을 넣어 게임과 같은 길로 나간다.
 
 const MODES := ["full", "sweep", "focus"]
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH}
@@ -19,6 +19,7 @@ func _run() -> void:
 	var slot := StringName(a[1])
 	var stage := StringName(a[2]) if a.size() > 2 else &"chochungdo"
 	var crowd := int(a[3]) if a.size() > 3 else 14
+	var fight := a.size() > 4 and a[4] == "fight"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/form_si_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -48,7 +49,7 @@ func _run() -> void:
 	ShotStage.move_hero(main, spot)
 	var lines := PackedStringArray()
 	FxLayer.numbers_hidden = true
-	for mode: String in MODES:
+	for mode: String in (["focus"] if fight else MODES):
 		for g in [Enemy.GROUP, CritterSkill.GROUP]:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
@@ -65,50 +66,31 @@ func _run() -> void:
 			d.xp = 0
 			foes.append(spawner.spawn_at(d, mid + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (175.0 + 85.0 * (i % 2))))
 		for e in foes:
-			e.speed_mult = 0.0
-			e.attack = null
-			e.set_physics_process(false)  # 제자리에 선 적 (셋을 같은 자리에서 견준다)
+			if not (fight and e == boss):
+				e.speed_mult = 0.0
+				e.attack = null
+				e.set_physics_process(false)  # 제자리에 선 적 (셋을 같은 자리에서 견준다)
 			e.health.max = 9999999
 			e.health.current = 9999999
 		for i in 20:
 			await process_frame
 		player.facing = Vector2.UP
 		var def := caster.def_of(SLOTS[slot])
-		if mode != "full":  # 완성의 번짐 대신 변형의 그림
-			def.set(&"spill", 0)
-			def.set(&"splash_drops", 0)
-		if mode == "focus":
-			def.set(&"long_cards", 0)  # 작은 나비 몫은 물결이 문다
-		def.set(&"one_target", 1 if mode == "focus" else 0)
-		if mode == "sweep" and slot == &"tap":  # 잘게 흩어지는 나비 조각을 반으로 (큰 나비가 주인공)
-			def.set(&"swarm_extra", 1)
-			for prop: StringName in [&"vfx_cast", &"vfx_impact", &"swarm_petal_vfx"]:
-				var v := (def.get(prop) as SkillVfxData).duplicate() as SkillVfxData
-				v.decal_size *= 0.6
-				v.count = maxi(v.count / 2, 1)
-				def.set(prop, v)
+		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"]]:
+			if row[0] in def:  # 패의 값 그대로 (게임과 같은 길)
+				def.set(row[0], _ratio(b, row[0], row[1]) if mode == row[2] else 0.0)
+		if &"one_target" in def:
+			def.set(&"one_target", 1 if mode == "focus" else 0)
 		VfxRng.seed_for_test(5)
 		seed(5)
-		var ctx := caster.context()
 		var clock := 0.0
-		for f in int(LEN[slot]):
-			if f == 0:
+		for f in int(LEN[slot]) * (3 if fight else 1):
+			if f % int(LEN[slot]) == 0:
 				caster.reset_cooldown(SLOTS[slot])
 				if slot == &"dash":
 					player.set("_dash_start_pos", spot + DASH[0])
 					player.global_position = spot + DASH[1]
 				caster.cast(SLOTS[slot], 0.0)
-			if slot == &"tap" and f == 14 and mode == "sweep":
-				_spread(ctx, foes)
-			if slot == &"tap" and f == 8 and mode == "focus":
-				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 8, 62.0)
-			if slot == &"dash" and f == 12 and mode == "sweep":
-				_spatter(ctx, player.global_position, foes)
-			if slot == &"dash" and f == 10 and mode == "focus":
-				var from := PackedVector2Array()
-				for i in 7:
-					from.append((spot + DASH[0]).lerp(spot + DASH[1], i / 6.0) + Vector2(0, 45.0 * (1 if i % 2 == 0 else -1)))
-				SaInkThrowFx.burst(ctx, boss, from, boss.body_radius * boss.size_mult + 20.0, 250.0)
 			await RenderingServer.frame_post_draw
 			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)
@@ -127,16 +109,11 @@ func _run() -> void:
 	quit()
 
 
-## 물린 적(떼 옆쪽) → 옆 다섯 → 그 바깥 하나씩.
-func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
-	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 4, 380.0), 112.0)
-
-
-func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
-	var drops: Array = []
-	for i in 6:
-		drops.append([at, at + Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(1.0, 0.85) * (165.0 + 45.0 * (i % 2)), 0.02 * i, 74.0])
-	for i in 6:
-		var d: Array = drops[i]
-		drops.append([d[1], (d[1] as Vector2) + Vector2.from_angle(TAU * i / 6.0 + (0.9 if i % 2 == 0 else -0.1)) * 135.0, SaInkThrowFx.FLY + 0.1 + 0.02 * i, 48.0])
-	SaInkThrowFx.spatter(ctx, at, drops)
+## 변형 패가 올리는 값.
+func _ratio(b: RunBuild, prop: StringName, id: StringName) -> float:
+	for u in b.hero.major_pool.upgrades:
+		if u.id == id:
+			for m in u.mods:
+				if m.property == prop:
+					return m.value
+	return 0.0

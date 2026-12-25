@@ -4,7 +4,7 @@ extends Node2D
 ## 번지는 나비(spread): 물린 적에게서 나비들이 옆 적들로 부채처럼 날아가고, 앉은 적에게서 또 다음 적들로 번진다.
 ## 한 놈 물기(prey): 나비들이 줄지어 한 물결로 굽이쳐 한 적에게만 쏟아져 들어가 문다. 닿은 뒤에는 다리 둘레를 넓게 돌다가
 ## 무는 순간에만 번갈아 다리께에 닿았다 떨어진다 (얼굴·가슴·예고를 안 덮는다).
-## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 때는 on_land가 알린다.
+## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 피해는 CritterForms가 같은 때에.
 
 const FLY := 0.3
 const NEAR := 190.0   ## 첫 나비가 고르는 가장 가까운 거리
@@ -18,7 +18,6 @@ const TRAIL := 0.5    ## 번지는 나비가 끄는 먹 길의 진하기
 const TRAIL_DRY := 0.2
 const DRY := 0.35
 
-var on_land: Callable  ## (번호) 나비가 닿는 순간
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
 var sizes := PackedFloat32Array()
@@ -26,7 +25,6 @@ var fly := FLY
 var focus := false
 var foe: Node2D
 var _t := 0.0
-var _landed := 0
 var _low: Node2D
 var _end := 0.0
 var _ring := Vector2.ZERO  ## 도는 타원 (반지름 둘)
@@ -137,10 +135,6 @@ func _process(delta: float) -> void:
 	_t += delta
 	if is_instance_valid(foe):
 		global_position = foe.global_position
-	while _landed < ways.size() and _t >= starts[_landed] + fly:
-		if on_land.is_valid():
-			on_land.call(_landed)
-		_landed += 1
 	if _t >= _end + _stay() + DRY:
 		queue_free()
 		return

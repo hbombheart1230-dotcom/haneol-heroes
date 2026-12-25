@@ -1,16 +1,15 @@
 class_name SaInkThrowFx
 extends Node2D
 ## 발묵 변형 그림 (32).
-## 흩뿌린 먹(spatter): 길 끝에서 먹 방울들이 높이 던져져 사방에 떨어져 번지고, 떨어진 자리에서 더 작은 방울이 또 튄다.
+## 흩뿌린 먹(spatter): 길 끝에서 먹 획들이 사방으로 고르게 뻗어 방울이 떨어져 번지고, 떨어진 자리에서 더 작은 방울이 또 바깥으로 튄다.
 ## 터지는 먹(burst): 번진 먹이 가장 센 적의 발밑으로 줄기줄기 모여들고, 다 모이면 그 뒤에서 먹 획들이 꽃처럼 솟구친다.
-## 바닥 먹은 몸 아래 층 (얼룩 한 번 · 획 한 번), 나는 방울만 위층 한 번. 그림만 — on_land가 때를 알린다.
+## 바닥 먹은 몸 아래 층 (얼룩 한 번 · 획 한 번), 나는 방울만 위층 한 번. 그림만 — 피해는 InkForms가 같은 때에.
 
 const FLY := 0.32
 const PULL := 0.34
 const HOLD := 0.55
 const DRY := 0.45
 
-var on_land: Callable
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
 var sizes := PackedFloat32Array()
@@ -19,19 +18,19 @@ var foe: Node2D
 var tall := 210.0
 var _t := 0.0
 var _end := 0.0
-var _landed := 0
+var _blots: Array[bool] = []  ## 떨어진 자리에 얼룩을 남기나
 var _low: Node2D
 var _flow: Node2D
 var _turns := PackedFloat32Array()
 
 
-## drops = [[떠나는 자리, 떨어지는 자리, 떠나는 때, 얼룩 반지름], …] (세계 좌표).
+## drops = InkForms.drops_of (세계 좌표).
 static func spatter(ctx: SkillContext, at: Vector2, drops: Array) -> SaInkThrowFx:
 	var n := _make(ctx, at)
 	if n == null:
 		return null
 	for d: Array in drops:
-		n._add(PackedVector2Array([(d[0] as Vector2) - at, (d[1] as Vector2) - at]), d[2], d[3], FLY)
+		n._add(PackedVector2Array([(d[0] as Vector2) - at, (d[1] as Vector2) - at]), d[2], d[3], FLY, d[4])
 	return n
 
 
@@ -65,26 +64,17 @@ static func _make(ctx: SkillContext, at: Vector2) -> SaInkThrowFx:
 	return n
 
 
-func _add(way: PackedVector2Array, start: float, size: float, took: float) -> void:
+func _add(way: PackedVector2Array, start: float, size: float, took: float, blot: bool = true) -> void:
 	ways.append(way)
 	starts.append(start)
 	sizes.append(size)
+	_blots.append(blot)
 	_turns.append(VfxRng.f() * TAU)
 	_end = maxf(_end, start + took)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if focus:
-		if _landed == 0 and _t >= _end:
-			_landed = 1
-			if on_land.is_valid():
-				on_land.call(0)
-	else:
-		while _landed < ways.size() and _t >= starts[_landed] + FLY:
-			if on_land.is_valid():
-				on_land.call(_landed)
-			_landed += 1
 	if _t >= _end + HOLD + DRY:
 		queue_free()
 		return
@@ -109,7 +99,7 @@ func _draw_low() -> void:
 			continue
 		for i in ways.size():
 			var s := _t - starts[i] - FLY
-			if s >= 0.0:
+			if s >= 0.0 and _blots[i]:
 				var big := sizes[i] * 1.7 * lerpf(0.4, 1.0, sqrt(clampf(s / 0.12, 0.0, 1.0)))
 				b.piece(ways[i][1], Vector2(1.0, 0.7 + 0.25 * (i % 3) * 0.5) * big * (0.84 if layer == 2 else 1.0), _turns[i] + 1.1 * layer, c)
 	b.flush(_low, SaBrushBatch.SPLAT)
@@ -123,7 +113,7 @@ func _draw_flow() -> void:
 			for i in ways.size():
 				var k := clampf((_t - starts[i]) / FLY, 0.0, 1.0)
 				if k > 0.0:
-					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.3 if i % 2 == 0 else -0.24)
+					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.1 if i % 2 == 0 else -0.1)
 					b.ribbon(way, sizes[i] * (1.5 if layer == 0 else 0.8), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade() * (1.0 if layer == 0 else 0.6)), (1.0 - _fade()) * 0.6, k)
 		b.flush(_flow, SaBrushBatch.STROKE)
 		return

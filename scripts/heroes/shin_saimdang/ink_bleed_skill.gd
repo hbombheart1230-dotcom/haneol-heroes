@@ -56,6 +56,10 @@ extends SkillDef
 @export var splash_px: float = 200.0
 @export var splash_scale: float = 1.0
 @export var splash_delay: float = 0.15
+@export_group("변형 (32, InkForms)")
+## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성의 먹 방울(splash)은 안 나온다.
+@export var spatter_ratio: float = 0.0
+@export var burst_ratio: float = 0.0
 
 
 ## 웅덩이를 놓는 간격 = 패 0장의 폭. 폭이 넓어져도 웅덩이 수가 줄지 않게
@@ -105,7 +109,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			wet.append(z)
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
-	splash(ctx, a, b)
+	if InkForms.on(self):
+		InkForms.cast(self, ctx, a, b)
+	else:
+		splash(ctx, a, b)
 	rebloom_waves(ctx, a, b, steps, wet)
 	if burst_damage > 0:
 		return BurstRun.new(self, ctx, a, b)

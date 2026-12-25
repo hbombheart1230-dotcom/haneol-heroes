@@ -1489,3 +1489,27 @@ msgstr "Blade Ring"
 
 msgid "글자가 더 멀리까지 돈다"
 msgstr "Letters spin farther out"
+
+msgid "모두 한 적만 문다"
+msgstr "All bite the same foe"
+
+msgid "먹이 걷힐 때 터진다"
+msgstr "Ink bursts as it fades"
+
+msgid "풀벌레 · 번지는 나비"
+msgstr "Swarm · Butterflies"
+
+msgid "발묵 · 흩뿌린 먹"
+msgstr "Ink Bloom · Ink Spatter"
+
+msgid "발묵 · 터지는 먹"
+msgstr "Ink Bloom · Ink Burst"
+
+msgid "물린 적에게서 나비들이 날아올라\n옆 적으로 거듭 번진다"
+msgstr "Butterflies rise from the bitten foe\nand spread from one to the next"
+
+msgid "먹이 사방으로 길게 뻗고\n떨어진 자리에서 또 튄다"
+msgstr "Ink shoots out on every side\nand splashes again where it lands"
+
+msgid "번진 먹이 가장 센 적에게 모여\n크게 터진다"
+msgstr "Spilled ink gathers under the\nstrongest foe and bursts"

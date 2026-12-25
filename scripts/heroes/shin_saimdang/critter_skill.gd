@@ -38,6 +38,9 @@ const LITTLE_SIZE := 0.8
 @export var spread_targets: bool = false
 ## 0보다 크면 부른 벌레가 모두 한 적만 문다 (패 v4 변형 한 놈 물기, 쓰러지면 다음 적). spread_targets보다 앞선다.
 @export var one_target: int = 0
+## 변형 (32, CritterForms): 번지는 나비 · 한 놈 물기의 나비 한 입 = 벌레 한 입의 이만큼 배 (0 = 끔). 켜지면 완성의 갈라지는 나비(spill)는 안 나온다.
+@export var flutter_ratio: float = 0.0
+@export var prey_ratio: float = 0.0
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
@@ -146,6 +149,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if max_alive > 0:
 		n = mini(n, max_alive)
 		_trim(ctx, max_alive - n)
+	var on_two := CritterForms.start(self, ctx)
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
@@ -153,10 +157,13 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		if i < count:
 			c.pile_bites = bites
 		c.add_to_group(GROUP)
-		if spill > 0:
+		if CritterForms.on(self):
+			c.on_second = on_two
+		elif spill > 0:
 			c.on_second = _spill.bind(ctx, life)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
-	_littles(ctx, mini(count, n), life)
+	if prey_ratio <= 0.0:  # 한 놈 물기: 작은 나비는 물결로 온다 (CritterForms)
+		_littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
 	if swarm_extra > 0:
