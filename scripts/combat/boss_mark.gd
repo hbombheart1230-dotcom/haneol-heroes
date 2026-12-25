@@ -209,6 +209,11 @@ static func fire(e: Enemy) -> void:
 				m.queue_free()
 
 
+## 아직 안 터졌고 화면에 보이는 예고인가 (불길이 비켜 줄 때, FireView): 주 공격 뒤 늦게 터지는 동안(strike_delay)도 참.
+func shown_warning() -> bool:
+	return not struck and not _must_hidden and (_fire_left >= 0.0 or owner_ok())
+
+
 ## 주인이 살아 있고, 기절·얼어붙음이 아니고, 그 예고가 아직 이어지는가.
 ## 보스는 기절(EnemyAIData.boss_cc_scale)해도 예고가 끊기지 않고 멈췄다 이어지므로 기절을 따로 본다 (Codex 3529f635).
 func owner_ok() -> bool:
@@ -279,6 +284,8 @@ func _strike() -> void:
 	player.hurt_beat.from_above = false
 	if hit:
 		_end_chain()
+		if is_instance_valid(jaws):
+			jaws.held()  # 다리가 언다 (그림만)
 	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
 

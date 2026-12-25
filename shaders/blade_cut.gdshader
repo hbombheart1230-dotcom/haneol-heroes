@@ -14,6 +14,10 @@ uniform float edge_px = 6.0;
 uniform float blunt = 0.0;  // 양 끝의 뭉툭함
 uniform float crack = 0.0;  // 남는 가는 금의 진하기
 uniform float crack_reach = 0.6; // 금이 안쪽으로 뻗는 길이 (띠 폭의 몫)
+uniform float drift = 0.0;  // 날 뒤로 따라붙는 눈발의 진하기
+uniform float drift_reach = 0.9;
+uniform float drift_time = 0.45;
+uniform float settled = 0.0; // 눈발이 가라앉은 몫
 uniform float cracked = 0.0; // 금이 사라진 몫
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
@@ -24,11 +28,26 @@ uniform float leaf_fly = 110.0;
 uniform float leaf_fat = 0.17;
 varying float leaf;
 varying vec3 leaf_c;
+varying vec2 flake;
 
 void vertex() {
 	leaf = 0.0;
 	leaf_c = vec3(0.0);
-	if (UV.x > 1.5) {
+	flake = vec2(0.0);
+	if (UV.x > 9.5) {  // 눈송이: UV.x = 10 + 귀, UV.y = 길에서 나온 자리, COLOR = (줄기, 흔들림, 밝기, 크기)
+		leaf = 2.0;
+		int k = int(floor(UV.x - 10.0 + 0.5));
+		float t = max(age - UV.y * draw_t, 0.0);
+		float lane = floor(COLOR.r * 2.99);
+		float go = 1.0 - exp(-t * 3.4);
+		// 휩쓸려 오른 뒤 느려져 바람에 떠간다 (튀고 떨어지는 물과 다르게)
+		vec2 p = vec2(len * 0.16 * go + 34.0 * t, -band_w * (0.10 + 0.25 * lane + 0.12 * COLOR.g) * go - 16.0 * t);
+		p += vec2(cos(t * 2.6 + COLOR.g * 6.28), sin(t * 3.3 + COLOR.g * 9.0)) * 10.0 * go;
+		float size = mix(1.8, 9.0, pow(COLOR.a, 3.5)) * smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(drift_time * 0.45, drift_time * 1.15, t));
+		flake = vec2(k == 0 || k == 3 ? -1.0 : 1.0, k < 2 ? -1.0 : 1.0);
+		VERTEX += p + flake * size;
+		leaf_c = mix(core_col.rgb, hot_col.rgb, 0.35 + 0.65 * COLOR.b);
+	} else if (UV.x > 1.5) {
 		leaf = 1.0;
 		int k = int(floor(UV.x - 2.0 + 0.5));
 		float t = max(age - UV.y * draw_t, 0.0);
@@ -45,7 +64,9 @@ void vertex() {
 }
 
 void fragment() {
-	if (leaf > 0.5) {
+	if (leaf > 1.5) {
+		COLOR = vec4(leaf_c, (1.0 - smoothstep(0.45, 1.0, length(flake))) * 0.95);
+	} else if (leaf > 0.5) {
 		COLOR = vec4(leaf_c, 1.0);
 	} else {
 		float s = UV.x;
@@ -71,21 +92,45 @@ void fragment() {
 		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
 		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
 		vec4 o = vec4(0.0);
-		if (crack > 0.0) {  // 언 금: 날에서 안쪽으로 비스듬히 뻗는 꺾인 가는 줄 몇 (자국보다 늦게 사라진다)
-			float cell = s * len / 46.0;
-			float id = floor(cell);
-			float r1 = fract(sin(id * 12.9898 + seed * 78.233) * 43758.5453);
-			float reach = band_w * crack_reach * (0.35 + 0.65 * r1) * hump;
-			float seg = d / mix(20.0, 34.0, r1);
-			float k0 = fract(sin((id * 7.3 + floor(seg)) * 45.164 + seed * 31.7) * 9341.77);  // 마디마다 다르게 꺾임
-			float k1 = fract(sin((id * 7.3 + floor(seg) + 1.0) * 45.164 + seed * 31.7) * 9341.77);
-			float bend = (mix(k0, k1, fract(seg)) - 0.5) * 0.42;
-			float lx = abs(fract(cell) - 0.5 - (r1 - 0.5) * 0.35 - bend - d * 0.0035 * (r1 > 0.5 ? 1.0 : -1.0)) * 46.0;
-			float w = mix(6.0, 1.2, clamp(d / max(reach, 1.0), 0.0, 1.0)) * step(0.2, r1);
-			float vein = (1.0 - smoothstep(w * 0.5, w + 0.6, lx)) * step(0.01, w) * step(0.0, d) * (1.0 - smoothstep(reach * 0.8, reach, d));
-			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.0 + 0.8 * (1.0 - smoothstep(w * 0.12, w * 0.34, lx))), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
+		if (crack > 0.0) {  // 언 바닥의 금 다섯: 획에서 비스듬히 누워 갈라진다. 뿌리는 굵고 끝은 가늘고, 한 번 꺾이며 가지 하나
+			float px = s * len;
+			for (int i = 0; i < 5; i++) {
+				float k = float(i);
+				float r1 = fract(sin(k * 12.99 + seed * 78.2) * 43758.5453);
+				float r2 = fract(sin(k * 39.35 + seed * 11.1) * 43758.5453);
+				float r3 = fract(sin(k * 73.16 + seed * 52.2) * 43758.5453);
+				float x0 = len * (k + 0.5 + (r1 - 0.5) * 0.6) / 5.0;
+				float reach = band_w * crack_reach * (0.55 + 0.45 * r2) * sin(PI * pow(x0 / len, 1.25));
+				float side = x0 < len * 0.5 ? -1.0 : 1.0;  // 가운데에서 양쪽으로 갈라져 나간다
+				float k1 = side * (0.7 + 0.6 * r3);
+				float knee = reach * (0.38 + 0.2 * r1);
+				for (int b = 0; b < 2; b++) {
+					float k2 = b == 0 ? k1 * 1.7 + side * 0.9 : k1 * (0.5 * r2 - 0.15);
+					float far = b == 0 ? reach : knee + (reach - knee) * 0.7;
+					float now = d < knee ? k1 : k2;
+					float off = d < knee ? k1 * d : k1 * knee + k2 * (d - knee);
+					float lx = abs(px - x0 - off) / sqrt(1.0 + now * now);
+					float w = (b == 0 ? 1.0 : 0.55) * (7.0 * (1.0 - clamp(d / max(far, 1.0), 0.0, 1.0)) + 0.9);
+					float vein = (1.0 - smoothstep(w * 0.5, w * 0.5 + 1.0, lx)) * step(b == 0 ? 0.0 : knee, d) * step(d, far) * step(x0 / len, head);
+					vec3 vc = mix(mix(ink_col.rgb, deep_col.rgb, 0.55), hot_col.rgb, 1.0 - smoothstep(w * 0.10, w * 0.28, lx));
+					o = over(o, vc, vein * crack * (1.0 - smoothstep(0.35, 1.0, cracked)));
+				}
+			}
 		}
 		o = over(o, c, al);
+		if (drift > 0.0) {  // 휘몰아치는 바람결 세 줄기: 날의 뒤쪽(꼬리)에만, 앞쪽은 비운다. 눈송이는 꼭짓점에서 따로 난다
+			float y = d / band_w;
+			float gust = 0.0;
+			for (int j = 0; j < 3; j++) {
+				float jf = float(j);
+				float mid = 0.13 + 0.24 * jf + 0.07 * sin(s * 7.0 + jf * 2.1 - age * 5.0) + (0.5 - s) * 0.28;
+				float wide = 0.050 + 0.012 * jf;
+				float tex = n(vec2(x * 0.085 - age * 0.45 + jf * 0.37 + seed, y * 2.6 + jf));
+				gust = max(gust, (1.0 - smoothstep(wide * 0.25, wide, abs(y - mid))) * smoothstep(0.42, 0.64, tex) * (1.0 - 0.22 * jf));
+			}
+			float back = smoothstep(-0.02, 0.10, head - s) * (1.0 - smoothstep(0.42, 0.74, s)) * smoothstep(0.02, 0.14, s) * step(0.0, d);
+			o = over(o, mix(core_col.rgb, hot_col.rgb, gust), gust * back * drift * 0.8 * (1.0 - smoothstep(0.15, 0.8, settled)));
+		}
 		o = over(o, ink_col.rgb, rim * 0.8);
 		COLOR = over(o, hot_col.rgb, line);
 	}

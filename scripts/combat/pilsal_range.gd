@@ -19,6 +19,7 @@ const RANGE_FOR := &"pilsal_answer_range_for"  # 범위 예고를 띄울 창 끝
 const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
 const VIEW := &"pilsal_range_view"
+const HIT_AT := &"pilsal_range_hit_at"  # [예고 번호, 가운데, 살 곳까지 px]: 걷힌 뒤에 그리는 그림이 읽는다 (struck)
 const DODGED := &"pilsal_range_dodged"  # 기록 (시험·영상)
 ## 작은 필살 '삼·이·일' (12-17): 이미 띄운 수 (남은 시간은 PilsalTime).
 const COUNTED := &"pilsal_range_counted"
@@ -207,6 +208,19 @@ static func hits(e: Enemy, p: Player) -> bool:
 	if not hit:
 		e.set_meta(DODGED, int(e.get_meta(DODGED, 0)) + 1)
 	return hit
+
+
+## 반드시 맞는 마지막 타가 지금 친다 (BossPilsalAnswer.forced, 범위를 걷기 직전): 뒤이어 그리는 치는 그림이 읽을 맞은 자리와 살 곳까지의 거리를 남긴다.
+## 늦은 타(PilsalLateBlow)는 적지 않는다 — 그때 예고 번호는 이미 다음 평소 공격의 것이다 (독립 검토 12-25).
+static func note_hit(e: Enemy) -> void:
+	if active(e) and e.attack:  # 못 나가는 필살은 굳은 범위 없이 가운데만 영웅 자리로 정해져 있다 (PilsalLateBlow.blow)
+		e.set_meta(HIT_AT, [e.attack.windup_serial, e.get_meta(CENTER), exit_of(e)])
+
+
+## 이번 타가 필살의 굳은 범위로 친 것이면 [가운데, 살 곳까지 px], 아니면 빈 배열.
+static func struck(e: Enemy) -> Array:
+	var was: Array = e.get_meta(HIT_AT, [])
+	return was.slice(1) if not was.is_empty() and e.attack and int(was[0]) == e.attack.windup_serial else []
 
 
 static func clear(e: Enemy) -> void:

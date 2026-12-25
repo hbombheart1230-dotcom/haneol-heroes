@@ -19,4 +19,4 @@ leaf_fat = 0.35
 leaf_fly = 130.0
 crack = 1.0
 crack_time = 0.42
-crack_reach = 0.9
+crack_reach = 0.46

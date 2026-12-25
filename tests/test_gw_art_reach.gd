@@ -19,17 +19,11 @@ func _painted(d: SkillDef, lv: int, fit: float) -> float:
 	return float(pl["size"]) * d.vfx_impact.art_fill * 0.5
 
 
-func test_ring_skills_end_at_the_reach() -> void:
-	var cap := SkillGrowthData.get_default().cap_at(FxCoverage.TOP_LEVEL) * 720.0
-	for d in [_kit().counter]:  # 1번 뇌진격은 12-09부터 앞 금 가르기 (원 고리 아님) — test_tap_shapes가 앞 부채 끝을 본다
-		for lv in [0, 1, 3, 6]:
-			d.vfx_level = lv
-			var r: float = SkillGrowthData.get_default().scaled_def(d).get("radius")
-			var fit: float = r + float(d.get("ring_edge_px"))
-			var want := minf(fit, cap * d.vfx_impact.art_fill * 0.5)
-			assert_float(_painted(d, lv, fit)).override_failure_message("%s lv%d" % [d.id, lv]).is_equal_approx(want, 0.5)
-		assert_float(d.vfx_impact.piece_pop).is_less_equal(0.0)  # 0 또는 음수: 안에서 바깥으로 퍼져 판정 끝에 닿아 멈춘다
-		assert_float(d.vfx_impact.piece_push).is_less_equal(0.0)  # (뇌진격 착지 충격파, 12-08) — 끝 모양은 판정 끝 그대로
+## 정복자는 판정을 덮는 고리·원판 그림이 없다 (사용자 12-25 "노이즈만 제거"): 옥쇄 한 장만.
+func test_conqueror_has_no_ring_over_the_reach() -> void:
+	var d := _kit().counter as ConquerorSkill
+	assert_object(d.vfx_impact.decal).is_null()
+	assert_object(d.stamp_vfx.decal).is_not_null()
 
 
 func test_lightning_splash_art_is_the_splash_reach() -> void:

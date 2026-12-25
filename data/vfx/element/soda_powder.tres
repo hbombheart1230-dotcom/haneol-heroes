@@ -199,7 +199,8 @@ cone_flow = ExtResource("flow_sweep")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
-gather_r = Vector2(130, 40)
+gather_lift = 150.0
+gather_r = Vector2(100, 16)
 art_own_colour = true
 art_swap = {
 "res://assets/vfx/enemy/tsushima_fx.png@0,0": SubResource("N_aura"),

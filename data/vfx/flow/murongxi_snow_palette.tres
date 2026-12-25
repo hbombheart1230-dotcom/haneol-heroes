@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 모용희 눈이 솟는 순간 (30): 눈은 하얗게, 그늘만 하늘빛 (blizzard_palette의 몸을 솟는 막에 쓰면 물처럼 읽혔다).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.97, 0.985, 1, 1)
+body = Color(0.86, 0.92, 0.965, 1)
+deep = Color(0.6, 0.74, 0.85, 1)
+ink = Color(0.46, 0.6, 0.72, 1)

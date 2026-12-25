@@ -38,6 +38,7 @@
 
 [sub_resource type="Resource" id="M_chop"]
 script = ExtResource("2_attack")
+resource_name = "hook_chop"
 kind = 0
 anim = &"attack"
 live_anim = &"l_chop"

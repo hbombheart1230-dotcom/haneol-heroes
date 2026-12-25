@@ -29,6 +29,8 @@ extends Resource
 @export var own_band: ElementStrokeData
 ## 끄면 own_band를 돌진에만 쓴다 (죽림공: 낫 움켜잡기 찌르기는 제 그림이 있음).
 @export var own_band_thrust: bool = true
+## 길을 따라 나는 효과 (RoadFx, 30): {공격 종류 (EnemyAttackData.Kind): RoadFxData}. 있으면 그 종류의 치는 그림은 이것만. 빌려 쓰는 정예·중장은 예전대로.
+@export var roads: Dictionary = {}
 ## 둘레 쓸기와 같이 그릴 그림 (없으면 획만).
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
@@ -130,6 +132,10 @@ extends Resource
 
 func move_time_k(tag: StringName) -> float:
 	return float(move_time.get(tag, move_time.get(String(tag), 1.0)))
+
+
+## 기술 이름 → 올가미 (LassoSnareData, 30 갈로한 올가미 낚기): 예고에 돌리고 치는 순간 조인다. 그 기술의 다른 치는 그림은 안 나온다.
+@export var snares: Dictionary = {}
 
 
 ## 이 기술의 벤 자국 (없으면 null).

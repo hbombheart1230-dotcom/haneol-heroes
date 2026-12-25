@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 모용희 내려찍기 (30): 하얗게 터지고, 눈덩이 몇이 튀어 떨어지고, 눈바람이 바닥에 낮게 깔려 퍼지며 가라앉는다.
+; 솟는 막(crown)은 쓰지 않는다 — 깨진 유리 사발로 보였고, 막은 물·먹의 것 (메인 12-25).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_snow_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+; 그늘 끔: 같은 이름의 첫째(가로 타) 예고 때도 준비돼 엉뚱한 원이 어두워진다. 바닥이 이미 어두운 언 땅.
+shade = false
+life = 1.1
+peak = 1.1
+fill = 0.5
+cool = 0.05
+fly = 0.7
+trail = 0.34
+from = 0.3
+rise = 0.14
+thick = 0.13
+reach = 1.05
+press = true
+press_run = 0.3
+press_wide = 0.022
+press_cracks = 0.45
+press_soft = 0.4
+press_fleck = 1.0
+chips = true
+chip_size = 0.24
+chip_rise = 0.75
+chip_from = 0.3
+chip_fly = 0.55
+chip_long = 1.0
+chip_dark = Color(0.74, 0.85, 0.93, 1)
+chip_light = Color(1, 1, 1, 1)

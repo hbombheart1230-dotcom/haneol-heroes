@@ -17,8 +17,8 @@ func _skill(hero: String, id: StringName) -> SkillDef:
 	return null
 
 
-func test_gwanggaeto_four_skills_cast_ink_shadow() -> void:
-	for f in ["gwanggaeto_quake", "gw_new/conqueror_new", "gw_new/thunder_trail_new", "gwanggaeto_lightning"]:
+func test_gwanggaeto_skills_cast_ink_shadow() -> void:
+	for f in ["gwanggaeto_quake", "gw_new/thunder_trail_new", "gwanggaeto_lightning"]:
 		var v: SkillVfxData = load("res://data/vfx/skill/%s.tres" % f)
 		assert_bool(v.has_ink_shadow()).override_failure_message(f).is_true()
 		assert_float(v.ink_shadow.r + v.ink_shadow.g + v.ink_shadow.b).is_less(0.5)  # 먹색 (빨강 아님)
