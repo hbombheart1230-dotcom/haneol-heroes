@@ -34,6 +34,7 @@ static var _now := -INF
 static var _out_at := -INF  # 마지막 무리가 물러난 시각
 static var _owed_at := -INF  # 무리 하나가 물러났고 이어받을 무리가 아직 안 들어온 때부터 (-INF = 다 이어받았다)
 static var _heard_at := -INF  # 졸병이 마지막으로 예고를 시작했거나, 곁에 졸병이 적거나, 모두 멈춰야 했던 시각 (GruntTurns.wake)
+static var _calm_until := -INF  # 이때까지 조용한 것은 영웅이 번 틈이다 (움찔, TroopFlinch): 안전장치가 쉰다
 static var _pair_at := -1.0  # 지옥: 함께 들어올 짝을 기다리기 시작한 시각 (-1 = 안 기다림)
 static var _hero := Vector2.ZERO
 static var _ground := PackedVector2Array()
@@ -47,6 +48,7 @@ static func clear() -> void:
 	_out_at = -INF
 	_owed_at = -INF
 	_heard_at = -INF
+	_calm_until = -INF
 	_pair_at = -1.0
 	_lines = []
 
@@ -66,6 +68,10 @@ static func forget(id: int) -> void:
 ## 모두 새 공격을 멈춰야 하는 때 (전장 띠, 큰 사건, 대장 큰 한 방)나 무리 밖의 졸병이 칠 때: 안전장치의 시계를 되돌린다.
 static func hush(now: float) -> void:
 	_heard_at = now
+
+
+static func calm(until: float) -> void:
+	_calm_until = maxf(_calm_until, until)
 
 
 static func quiet_for(now: float) -> float:

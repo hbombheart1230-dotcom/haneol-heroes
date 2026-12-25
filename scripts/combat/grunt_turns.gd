@@ -51,7 +51,7 @@ static func wake(sd: GruntSquadData, now: float) -> bool:
 	var close := 0
 	for id: int in GruntSquads._men:
 		close += int((GruntSquads._men[id] as GruntSquads.Man).at.distance_to(GruntSquads._hero) <= sd.far)
-	if sd.quiet <= 0.0 or close < sd.quiet_men:
+	if sd.quiet <= 0.0 or close < sd.quiet_men or now < GruntSquads._calm_until:
 		GruntSquads._heard_at = now
 		return false
 	if now - GruntSquads._heard_at < sd.quiet:

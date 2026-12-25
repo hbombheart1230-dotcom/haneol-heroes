@@ -73,6 +73,8 @@ func test_a_shudder_is_not_a_hit() -> void:
 		_sense(e)
 		assert_float(e.brain.hit_age).is_greater(sd.hit_stay)
 	GruntTurns.enter(GruntSquads.squad_of(s[0].brain.id), true, sd, now)
+	for e in s:
+		_sense(e)  # 들어온 뒤 다시 알린다 (줄에 있을 때는 맞은 것을 안 본다)
 	assert_int(GruntTurns.left(GruntSquads.squad_of(s[0].brain.id), sd)).is_equal(4)
 	s[0].reaction.on_hit(1, 10, Vector2.UP)  # 정말 맞은 것은 예전 그대로
 	_sense(s[0])
@@ -112,6 +114,37 @@ func test_the_flinch_is_not_a_quiet_crowd() -> void:
 	var s := _squad(Vector2(0, -260))
 	assert_int(s.size()).is_equal(4)
 	var el := _spawn(ELITE, Vector2(60, -260))
-	GruntSquads.hush(now - 1.0)
+	GruntSquads.hush(now - sd.quiet - 1.0)
 	el.health.kill()
-	assert_float(GruntSquads.quiet_for(now + d.flinch_lock)).is_less_equal(0.01)
+	var end := 0.0
+	for e in s:
+		end = maxf(end, float(e.get_meta(TroopFlinch.UNTIL)))
+		e.attack._cooldown = 0.0
+		e.attack.hold_left = 0.0
+		_sense(e)
+	assert_float(end).is_greater(now)
+	GruntSquads.hush(now)  # 바로 뒤에 다른 졸병이 하나 쳐도
+	assert_bool(GruntTurns.wake(sd, end - 0.01)).is_false()
+	assert_bool(GruntTurns.wake(sd, end + sd.quiet - 0.05)).is_false()
+	assert_bool(GruntTurns.wake(sd, end + sd.quiet + 0.05)).is_true()  # 다 풀리고도 조용하면 예전대로
+
+
+## 움찔한 동안은 남이 시켜도 치지 않는다: 다른 적장의 큰 공격에 맞춰 치기, 밀리면 되치기.
+func test_nobody_makes_a_flinched_one_strike() -> void:
+	var s := _spawn(SOLDIER, Vector2(0, -120))
+	var threat := CommanderKit.data()
+	var owner := _spawn(ELITE, Vector2(60, -160))
+	var aura := EnemyAuraData.new()
+	aura.push_return_cap = 3
+	aura.radius = 400.0
+	s.attack._cooldown = 0.0
+	assert_bool(CommanderBeat.can_join(s, player.global_position, threat)).is_true()
+	assert_bool(PushReturn.want(s, owner, aura, 9999.0, 0.0, true, 0)).is_true()
+	TroopFlinch.flinch(s, player.global_position, now, d)
+	s.attack.hold_left = 0.5
+	s.attack._cooldown = 0.0
+	assert_bool(CommanderBeat.can_join(s, player.global_position, threat)).is_false()
+	assert_bool(PushReturn.want(s, owner, aura, 9999.0, 0.0, true, 0)).is_false()
+	now += TroopFlinch.lock_of(s, d) + 0.01
+	s.attack._cooldown = 0.0
+	assert_bool(CommanderBeat.can_join(s, player.global_position, threat)).is_true()

@@ -94,7 +94,7 @@ static func pick(peers: Array, hero: Vector2, d: CommanderThreatData) -> Array[E
 static func can_join(o: Enemy, hero: Vector2, d: CommanderThreatData) -> bool:
 	if o.data == null or o.data.is_boss or o.data.is_elite or o.data.boss_feel or o.attack == null:
 		return false
-	if o.health == null or o.health.is_dead() or o.is_frozen() or o.is_stunned() or SpawnEntry.rising(o):
+	if o.health == null or o.health.is_dead() or o.is_frozen() or o.is_stunned() or SpawnEntry.rising(o) or TroopFlinch.flinching(o):
 		return false
 	var a := o.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.cooldown_left() > d.join_cooldown_slack:

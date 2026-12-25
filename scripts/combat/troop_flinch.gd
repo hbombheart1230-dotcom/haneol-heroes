@@ -30,6 +30,7 @@ static func is_soldier(o: Enemy) -> bool:
 
 ## Enemy._on_died가 부른다 (이미 무리에서 빠진 뒤). 가까운 순서로 wave_gap초씩 늦게 번져 파도처럼.
 static func on_died(e: Enemy) -> void:
+	BeatBuff.cut(e)  # 받던 힘 (북 박자)을 거둔다
 	if not triggers(e) or not e.is_inside_tree():
 		return
 	var d := data()
@@ -45,24 +46,34 @@ static func on_died(e: Enemy) -> void:
 		var dist := o.global_position.distance_squared_to(e.global_position)
 		if dist <= r2 and now >= float(o.get_meta(UNTIL, -1.0e9)):
 			hit.append([dist, o])
-	if not hit.is_empty():  # 기가 꺾인 틈은 영웅의 보상: 조용하다고 다음 무리를 앞당기지 않는다 (GruntTurns.wake)
-		GruntSquads.hush(now + d.flinch_lock)
 	hit.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for i in hit.size():
 		var o: Enemy = hit[i][1]
 		var wait := minf(i * d.wave_gap, d.wave_cap)
-		o.set_meta(UNTIL, now + wait + d.flinch_lock)  # 겹쳐 길어지지 않게 바로 잠근다
+		o.set_meta(UNTIL, now + wait + lock_of(o, d))  # 겹쳐 길어지지 않게 바로 잠근다
+		GruntSquads.calm(now + wait + lock_of(o, d))  # 기가 꺾인 틈은 영웅의 보상: 조용하다고 다음 무리를 앞당기지 않는다
 		if wait <= 0.0:
 			_act(o, from, d, i < d.dust_max)
 		else:
 			o.get_tree().create_timer(wait).timeout.connect(_act_later.bind(weakref(o), from, d, i < d.dust_max))
 
 
+## 이 졸병이 못 치는 초: 졸병마다 조금씩 다르게 (한꺼번에 풀리지 않게). 적 번호에서 뽑아 싸움 수열을 밀지 않는다.
+static func lock_of(o: Enemy, d: TroopMoraleData) -> float:
+	var k := posmod(o._seed_id(), 13) / 12.0
+	return d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k)
+
+
+## 움찔이 풀리지 않았나. 남이 예고를 시켜 주는 길 (적장과 함께 치기 CommanderBeat, 밀리면 되치기 PushReturn)도 이것을 본다.
+static func flinching(o: Enemy) -> bool:
+	return o.has_meta(UNTIL) and EnemyAttack.now_sec() < float(o.get_meta(UNTIL))
+
+
 ## 졸병 하나를 움찔시킨다. 이미 움찔 중이면 하지 않는다 (겹쳐 길어지지 않음). 했으면 true.
 static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> bool:
 	if now < float(o.get_meta(UNTIL, -1.0e9)):
 		return false
-	o.set_meta(UNTIL, now + d.flinch_lock)
+	o.set_meta(UNTIL, now + lock_of(o, d))
 	_act(o, from, d, false)
 	return true
 
@@ -80,8 +91,7 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		away = Vector2.DOWN
 	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
 		o.attack.cancel()
-		var k := float(o.get_instance_id() % 13) / 12.0  # 적 id에서 0~1 (싸움 수열을 밀지 않아 같은 씨앗 짝 비교가 됨)
-		o.attack.hold(d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k))
+		o.attack.hold(lock_of(o, d))
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)

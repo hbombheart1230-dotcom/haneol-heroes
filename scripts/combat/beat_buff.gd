@@ -30,7 +30,7 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 	var now := EnemyAttack.now_sec()
 	var s: Array = e.get_meta(META, [])
 	if s.is_empty():
-		s = [Phase.REST, now + d.first_delay + float(e.get_instance_id() % 7) / 7.0 * d.first_spread, [], 0, false]
+		s = [Phase.REST, now + d.first_delay + float(posmod(e._seed_id(), 7)) / 7.0 * d.first_spread, [], 0, false]
 		e.set_meta(META, s)
 	match int(s[0]):
 		Phase.REST:

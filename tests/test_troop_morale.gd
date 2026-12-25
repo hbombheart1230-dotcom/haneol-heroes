@@ -77,7 +77,7 @@ func test_many_deaths_do_not_stack() -> void:
 	now += 0.3
 	assert_bool(TroopFlinch.flinch(s, from, now, d)).is_false()  # 움찔 중이면 건너뜀
 	assert_float(float(s.get_meta(TroopFlinch.UNTIL))).is_equal(until)
-	now += d.flinch_lock
+	now += d.flinch_lock * (1.0 + d.lock_jitter)  # 가장 긴 졸병도 풀린 뒤
 	assert_bool(TroopFlinch.flinch(s, from, now, d)).is_true()  # 풀린 뒤에는 다시 걸린다
 
 
