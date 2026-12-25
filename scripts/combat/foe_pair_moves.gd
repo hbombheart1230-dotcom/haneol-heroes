@@ -67,11 +67,17 @@ static func begin(p: FoePairs, hero: Node2D) -> void:
 	if p.move.kind == FoePairMoveData.Kind.PINCER:
 		off.x *= p.move.axis_x
 	elif p.move.kind == FoePairMoveData.Kind.SHIELD:  # 쏘는 적이 있던 쪽으로 물러난다. 세로 화면: 옆으로는 자리가 좁아 눕지 않고 위아래로
-		off = p.waiter.global_position - hero.global_position
-		off.y = maxf(absf(off.y), absf(off.x) * 1.3) * (1.0 if off.y > 0.0 else -1.0)
+		off = retreat_dir(p.waiter.global_position - hero.global_position)
 	p.axis = off.normalized() if off.length_squared() > 1.0 else Vector2.UP
 	p.herder.set_meta(BossPilsalAnswer.STAND, true)
 	_to(p, p.waiter, back_spot(p, hero))
+
+
+## 순수: 쏘는 적이 물러날 쪽. 위면 비스듬히 (곧장 위는 체력 막대에 몸이 가린다), 아래면 되도록 곧게 (옆은 자리가 좁다).
+static func retreat_dir(off: Vector2) -> Vector2:
+	if off.y < -absf(off.x) * 0.3:
+		return Vector2(-1.0 if off.x < 0.0 else 1.0, -1.0).normalized()
+	return Vector2(off.x, maxf(absf(off.y), maxf(absf(off.x) * 1.3, 1.0))).normalized()
 
 
 static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:

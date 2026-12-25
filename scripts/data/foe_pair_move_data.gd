@@ -37,8 +37,8 @@ enum Kind { PINCER, SHIELD, RUSH }
 
 @export_group("방패와 활 (SHIELD)")
 ## 막는 쪽이 쏘는 쪽 앞에 서는 거리 (px) · 영웅이 쏘는 쪽에서 이보다 멀어야 시작 (px).
-@export var guard_dist: float = 230.0
-@export var min_range: float = 320.0
+@export var guard_dist: float = 205.0
+@export var min_range: float = 300.0
 ## 영웅이 쏘는 쪽에 이보다 가까우면 고르지 않는다 (px): 물러나 자리 잡을 틈이 없다.
 @export var room_px: float = 180.0
 ## 겨누는 동안 방패가 쏘는 쪽을 축으로 영웅을 따라 도는 빠르기 (도/초): 치면서 걸으면 막히고, 뛰거나 내달으면 앞질러 돌아간다.

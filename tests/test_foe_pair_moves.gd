@@ -181,7 +181,7 @@ func test_guard_turns_with_the_hero_but_a_run_gets_around() -> void:
 		var g := _shield(Vector2(0, -300))
 		var guard: Enemy = g[0]
 		var bow: Enemy = g[1]
-		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(190.0)
+		assert_float(guard.global_position.distance_to(bow.global_position)).is_greater(170.0)
 		var from := guard.global_position
 		_run(3.0, func() -> bool:
 			var off := player.global_position - bow.global_position
@@ -376,6 +376,14 @@ func test_chase_keeps_up_but_never_over_the_top_speed() -> void:
 			var out := FoePairMoves.chase(way, v, 440.0)
 			assert_float(out.length()).is_equal_approx(440.0, 0.5)
 			assert_float((out - v.limit_length(418.0)).dot(way)).is_greater(0.0)
+
+
+func test_shooter_never_backs_up_under_the_hud() -> void:
+	for i in 24:
+		var d := FoePairMoves.retreat_dir(Vector2.from_angle(TAU * i / 24.0) * 300.0)
+		assert_float(d.length()).is_equal_approx(1.0, 0.001)
+		assert_float(d.y).is_greater(-0.72)
+		assert_float(absf(d.x)).is_less(0.72)
 
 
 func test_passed_the_shield() -> void:
