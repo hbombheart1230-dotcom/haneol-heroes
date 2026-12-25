@@ -252,13 +252,13 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
 
 
-## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '반격하거나 내달려라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 글 없음 (창이 열릴 때 open_text, 12-25), 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
 func test_lock_text_matches_the_answer() -> void:
 	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
 	e.set_physics_process(false)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
 	e.set_meta(PilsalCounterAnswer.ON, true)
-	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("반격하거나 내달려라")
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("")
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
 
@@ -289,3 +289,38 @@ func test_dodged_word_twice_and_never_on_hell() -> void:
 	e.remove_meta(PilsalCounterAnswer.TOLD)
 	e.remove_meta(PilsalCounterAnswer.ON)
 	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
+
+
+## 돌진 예고 동안 반격은 창이 열릴 때까지 잠긴다 (12-25: 앞서 피해 열린 반격을 예고 중에 써 버려 창을 잃던 것). 잠긴 탭은 창을 안 없앤다.
+func test_counter_is_shut_until_the_window() -> void:
+	_hero("yi_sun_sin")
+	caster.open_counter(3.0)
+	assert_bool(caster.is_counter_open()).is_true()
+	var b := _boss()
+	_run(b, 0.8)
+	assert_bool(caster.is_counter_shut()).is_true()
+	assert_int(caster.preview_slot()).is_not_equal(SkillCaster.Slot.COUNTER)
+	caster.on_evade()  # 예고 중에 다른 적을 피해도
+	assert_bool(caster.is_counter_open()).is_false()
+	_run(b, 0.45)
+	assert_bool(caster.is_counter_open()).is_true()  # 창
+	assert_bool(b.has_meta(PilsalCounterAnswer.SPENT)).is_false()
+
+
+## 필살이 접히거나, 돌진이 끝나거나, 부르던 대장이 갑자기 사라져도 잠금은 풀린다.
+func test_shut_always_lets_go() -> void:
+	_hero("yi_sun_sin")
+	for how: String in ["clear", "strike", "gone"]:
+		var b := _boss()
+		_run(b, 0.5)
+		assert_bool(caster.is_counter_shut()).override_failure_message(how).is_true()
+		match how:
+			"clear":
+				PilsalCounterAnswer.clear(b)
+			"strike":
+				b.attack.state = EnemyAttack.State.RECOVER
+				PilsalCounterAnswer.tick(b)
+			"gone":
+				t += PilsalCounterAnswer.SHUT_KEEP + 0.01
+		assert_bool(caster.is_counter_shut()).override_failure_message(how).is_false()
+		b.free()

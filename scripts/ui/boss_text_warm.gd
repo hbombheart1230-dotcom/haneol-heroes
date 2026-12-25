@@ -66,7 +66,7 @@ static func _of(v: Resource, out: Array) -> void:
 		_put(out, d.cut_text, 92)
 		if d.hasty_sec > 0.0:
 			_put(out, d.hasty_text, PilsalCounterAnswer.LONG_PX)
-			_put(out, "반격하거나 내달려라", PilsalCounterAnswer.LONG_PX)
+			_put(out, d.hint, PilsalCounterAnswer.LONG_PX)
 			_put(out, d.fooled_text, 72)
 			_put(out, d.dodged_text, BigBeatCueView.TIP_PX, 10)
 	elif v is BossDebuffData:

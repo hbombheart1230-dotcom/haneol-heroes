@@ -262,7 +262,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.facing = to
 		c.set(&"hand_at", EnemyAttack.now_sec())
 		c.cast(SkillCaster.Slot.CHARGE, _rng.randf_range(0.35, 1.0))
-	elif f % 4 == 0:  # 탭 (손으로 친 때도 남긴다): 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
+	elif f % int(_env("HH_ACC_TAP", "4")) == 0:  # 탭 (손으로 친 때도 남긴다, HH_ACC_TAP = 몇 틀마다): 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
 		c.set(&"hand_at", EnemyAttack.now_sec())
 		var slot := c.preview_slot()
 		if slot == SkillCaster.Slot.COUNTER or slot == SkillCaster.Slot.DASH:

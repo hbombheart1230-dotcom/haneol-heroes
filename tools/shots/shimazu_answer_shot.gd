@@ -1,6 +1,6 @@
 extends SceneTree
 ## 시마즈 필살의 글이 읽히나 (사용자 12-25 "공격 피하는거 기꺽 뭐 안걸려"): 길이 차오를 때 안내 (hint) · 굳을 때 (lock) · 내닫기로 피한 바로 뒤와 한마디 (dodge·dodge_tip).
-## 이어서 화약 연기를 깔고 바로 필살을 걸어, 마지막 칼 예고·"지금 반격!" 동안 연기가 남는지 센다 ([smoke] 줄, smoke_*).
+## 이어서 화약 연기를 깔고 바로 필살을 걸어, 마지막 칼 예고·창이 열린 동안 연기가 남는지 센다 ([smoke] 줄, smoke_*).
 ## godot --path . --fixed-fps 60 --resolution 540x1260 -s res://tools/shots/shimazu_answer_shot.gd -- <out 폴더>
 
 const DODGE_AFTER := 0.3  # 굳은 뒤 내닫기까지 초
@@ -92,6 +92,8 @@ func _pilsal(tag: String, smoke: bool) -> void:
 			await _snap(tag + "lock")
 		if locked > 0.0 and not dashed and now - locked >= DODGE_AFTER:
 			dashed = p.request_dash(Vector2.RIGHT)
+		if began > 0.0 and not took.has("hint"):
+			(p.get_node("SkillCaster") as SkillCaster).open_counter(1.0)  # 앞서 피해서 열려 있던 반격: 예고 동안 흐려야 한다
 		var v := BigBeatCueView.of(e)
 		if v and v.done_dodge:
 			if dodged < 0.0:

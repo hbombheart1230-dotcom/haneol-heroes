@@ -1516,8 +1516,8 @@ msgstr "Cut it now!"
 msgid "못 숨었다!"
 msgstr "No cover!"
 
-msgid "반격하거나 내달려라"
-msgstr "Counter, or dash out"
+msgid "지금 반격하거나 내달려라"
+msgstr "Now! Counter, or dash out"
 
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate stopped"
