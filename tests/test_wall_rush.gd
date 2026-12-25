@@ -25,6 +25,15 @@ func _areas(st: StageTheme) -> Array[PackedVector2Array]:
 	return out
 
 
+## 이 적의 첫 돌진 (단계 공격 목록에서).
+static func _rush_of(d: EnemyData) -> EnemyAttackData:
+	for ph: BossPhaseData in d.phases:
+		for a: EnemyAttackData in ph.patterns:
+			if a.kind == EnemyAttackData.Kind.CHARGE:
+				return a
+	return null
+
+
 ## 모든 전장·구역: 걸을 수 있는 가장 바깥 자리(좌우)가 지도 끝에서 돌진 문턱보다 더 안쪽이다. 위아래는 카메라가 지도 밖까지 넓어 볼 것 없다.
 func test_every_side_wall_leaves_room_for_the_rush() -> void:
 	var inset := Enemy.ai_data().rush_screen_inset
@@ -81,6 +90,7 @@ func test_mantis_pinned_to_the_west_wall_still_rushes() -> void:
 			sp.add_child(auto_free(e))
 			e.set_physics_process(false)
 			e.global_position = wall
+			e.attack.data = _rush_of(e.data)  # 첫 공격은 땅굴이라 돌진을 쥐여 준다
 			assert_bool(PocketGuard.rushes(e)).is_true()
 			assert_bool(e.attack.begin_windup(wall, hero)).override_failure_message("%s 난이도 %d 벽에서 돌진 못 함" % [sid, mode]).is_true()
 			e.attack.cancel()
