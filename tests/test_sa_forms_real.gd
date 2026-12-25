@@ -59,7 +59,7 @@ func test_forms_in_a_real_fight() -> void:
 				var tune: Dictionary = row[1]
 				var sum := {"벌레": 0, "먹": 0}
 				for foe: String in FOES[ground]:
-					for s in [5, 6, 7, 8]:
+					for s in range(5, 17 if ground == "대장" and plum else 9):  # 대장 앞은 씨 넷이면 ±15% 흔들린다
 						var got: Dictionary = await _fight(ground, foe, form, plum, s, tune)
 						for k: String in sum:
 							sum[k] += got[k]
