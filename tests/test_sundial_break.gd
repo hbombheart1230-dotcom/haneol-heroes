@@ -43,7 +43,7 @@ func test_no_card_no_break() -> void:
 
 
 func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
-	for turns in [1, 3]:
+	for turns: int in [1, 3]:
 		var c := _ctx()
 		var s := c.player.hero.kit.counter as SundialSkill
 		c.skill = s
