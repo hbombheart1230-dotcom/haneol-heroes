@@ -53,7 +53,7 @@ void fragment() {
 		float core = 1.0 - smoothstep(0.0, 0.55, av + (hair - 0.5) * 0.25);  // 가운데 밝고 가장자리는 마른 획
 		vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.1, 0.55, edge + hair2 * 0.25));
 		c = mix(c, hot.rgb, smoothstep(0.35, 0.8, core) * 0.9);  // 심은 거의 흰 상아빛
-		c = mix(c, hot.rgb, core * smoothstep(0.2, 0.9, s) * 0.95);
+		c = mix(c, hot.rgb, clamp(core * smoothstep(0.1, 0.8, s) * 1.25, 0.0, 1.0));
 		c = mix(c, deep.rgb * 0.8, (1.0 - smoothstep(0.08, 0.3, edge)) * 0.6);  // 검은 테 없이 바깥은 짙은 금
 		COLOR = vec4(c * a, a);
 	}

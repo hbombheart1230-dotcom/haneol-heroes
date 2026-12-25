@@ -7,13 +7,13 @@ extends Resource
 @export var min_flair: int = 3
 ## 획 수, 길이(px), 굵기(px), 날아가는 힘(길이 = 힘 × 수명 × 0.45), 수명(초), 시작 어긋남(0~이 값 초).
 @export var strokes: int = 6
-@export var length: float = 150.0
-@export var width: float = 15.0
-@export var speed: float = 700.0
+@export var length: float = 200.0
+@export var width: float = 22.0
+@export var speed: float = 820.0
 @export var life: float = 0.4
 @export var stagger: float = 0.04
 ## 시작 자리 = 가운데에서 반지름 × 이만큼, 그림이 판정 밖으로 나가지 않는 한계 (반지름 배율, 90~105%).
-@export var start_k: float = 0.25
+@export var start_k: float = 0.42
 @export var clamp_out: float = 1.05
 ## 휘는 정도 (1/px, 음수 = 돌던 쪽에서 바깥으로 풀림).
 @export var curl: float = -0.004
