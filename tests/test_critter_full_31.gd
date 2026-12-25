@@ -8,7 +8,7 @@ const HANDS := {
 	"0장": {},
 	"많이1": {&"critter_long": 1},
 	"많이3": {&"critter_long": 3},
-	"완성": {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1},
+	"완성": {&"critter_more": 3, &"critter_long": 3},  # 보통은 세 장씩이면 완성이 저절로 붙는다
 }
 
 
@@ -83,7 +83,8 @@ func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
 ## 0장의 벌레는 넓이도 그림도 그대로다. 패가 있을 때의 그림은 사임당 몸을 비킨다.
 func test_bare_worms_stay_and_carded_worms_leave_her_body() -> void:
 	var c: SummonCritter = auto_free((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap.duplicate().make_critter(SkillContext.new(), SummonCritter.Kind.BUTTERFLY, null, 5.0, 4))
-	assert_float(c.reach).is_equal(1.0)
+	assert_float(c.hop).is_equal(0.0)
+	assert_float(c.boss_k).is_equal(1.0)
 	assert_bool(c.vary).is_false()  # 0장은 29 그대로
 	assert_vector(CritterLook.clear_of(Vector2(0, -50), Vector2.ZERO, 40.0)).is_not_equal(Vector2(0, -50))
 	assert_vector(CritterLook.clear_of(Vector2(300, 0), Vector2.ZERO, 40.0)).is_equal(Vector2(300, 0))

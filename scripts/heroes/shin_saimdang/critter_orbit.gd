@@ -48,7 +48,8 @@ static func offset(s: Vector3) -> Vector2:
 
 ## 보이는 자리: 고른 고리로 줄 서지 않게 마리마다 가깝고 먼 만큼이 다르고 천천히 드나든다 (고리 모양 금지, 31).
 static func loose(c: SummonCritter, s: Vector3) -> Vector2:
-	return offset(s) * Vector2(1.05, 0.85) * (1.0 + 0.2 * sin(c._wobble * 7.0) + 0.08 * sin(c.age() * 1.7 + c._wobble))
+	var apart := CritterSwat.is_boss_tier(c.target) if is_instance_valid(c.target) else false  # 대장 둘레에서는 간격도 다르게
+	return offset(s + Vector3(0.0, 0.5 * sin(c._wobble * 5.0) if apart else 0.0, 0.0)) * Vector2(1.05, 0.85) * (1.0 + (0.3 if apart else 0.2) * sin(c._wobble * 7.0) + 0.08 * sin(c.age() * 1.7 + c._wobble))
 
 
 static func _count(tree: SceneTree) -> void:
