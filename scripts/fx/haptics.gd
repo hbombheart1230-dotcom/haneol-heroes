@@ -4,6 +4,8 @@ extends RefCounted
 
 ## 마지막 진동 요청 (테스트·진단용): [밀리초, 세기].
 static var last: Array = []
+## 진동 부탁을 엿보는 곳 (tools/audit/hurt_overlap_trace.gd·시험만 채운다): (밀리초, 세기). 간격 규칙에 버려지기 전에 불러 삼켜진 것도 보인다.
+static var probe: Callable
 
 
 static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
@@ -12,6 +14,21 @@ static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
 	last = [ms, amplitude]
 	if not AndroidVibrator.pulse(ms, amplitude):  # 미디어(게임) 쓰임 — 터치 진동 설정에 막히지 않게
 		Input.vibrate_handheld(ms, clampf(amplitude, 0.0, 1.0))
+	return true
+
+
+## 이어진 무늬 하나 (HapticPattern.steps: [시작 초, 밀리초, 세기]…). 안드로이드 13부터는 한 번의 부름으로 (박자가 틀에 안 흔들림),
+## 그 밖은 첫 진동 + 실제 시간 타이머. 냈으면 true.
+static func wave(steps: Array) -> bool:
+	if not GameSettings.haptics_enabled or steps.is_empty():
+		return false
+	last = [int(steps[0][1]), float(steps[0][2])]
+	if AndroidVibrator.wave(steps):
+		return true
+	pulse(int(steps[0][1]), float(steps[0][2]))
+	var tree := Engine.get_main_loop() as SceneTree
+	for i in range(1, steps.size() if tree else 1):
+		tree.create_timer(float(steps[i][0]), true, false, true).timeout.connect(pulse.bind(int(steps[i][1]), float(steps[i][2])))
 	return true
 
 

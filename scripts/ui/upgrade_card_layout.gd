@@ -43,7 +43,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	var end := SkillRows.finish_of(c.build, u) if SkillRows.completes(c.build, u, c.steps_of(u)) else null
 	var word: String = end.word if end else (u.word if u.word != "" else (u.line if u.line != "" else u.description))
 	var parts := [[Role.SKILL, Loc.t(who), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1],
-		[Role.NAME, Loc.t(word).replace("\n", " "), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2]]
+		[Role.NAME, Loc.t(word, Loc.CARD).replace("\n", " "), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2]]
 	var d := FormPairUiData.get_default()
 	if FormPairArt.is_form(u):  # 변형: 어느 쪽인지 · 이름 · 한 줄
 		parts = [[Role.SKILL, Loc.t(d.side_word(u.side)), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1]]

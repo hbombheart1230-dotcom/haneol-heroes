@@ -15,10 +15,10 @@ const NEAR_R := 150.0
 const TELL_R := 600.0
 ## 파일 칸 차례 (header와 line이 같은 차례). 18.3: 뒤에 붙인 칸 — row(hit 맞음 / dash 내닫기, HitRecordDash)·
 ## hero·ch(지금 남은 내닫기, 내닫기 줄은 쓴 뒤)·ch_max·ch_before(내닫기 줄만, 쓰기 전)·tell_s·tell_rank·tell_dist(내닫기 줄만:
-## 가장 가까운 예고 중인 적의 예고까지 남은 초·급·거리). 31: 맨 뒤 insides (내닫기 줄만, HitRecordInside). 앞 칸 차례는 그대로 (18.1 표 스크립트가 이름으로 읽음).
+## 가장 가까운 예고 중인 적의 예고까지 남은 초·급·거리). 31: insides (내닫기 줄만, HitRecordInside)·맨 뒤 ang (내닫기 줄만: dist 칸의 그 적 쪽과 내닫는 쪽 사이 각도, 0 = 적에게로, 180 = 적에게서). 앞 칸 차례는 그대로 (18.1 표 스크립트가 이름으로 읽음).
 const COLUMNS := ["t", "wave", "dmg", "cause", "enemy", "rank", "kind", "tag", "ctr", "wind", "floor", "sfx",
 	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells",
-	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist", "insides"]
+	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist", "insides", "ang"]
 ## 기록 판 번호 (머리줄 rec=). 2 (31): sfx = 0 소리 없음 · 1 제 소리 · 2 공통 예고음. 번호가 없는 옛 기록의 sfx 0은 '없음'이 아니라 '없음이거나 공통음' (모름).
 const VERSION := 2
 ## 화면 꼬리표 (우리말): 원인 → 글자.

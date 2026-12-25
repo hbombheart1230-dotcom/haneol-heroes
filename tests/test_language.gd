@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const PLACEHOLDER := "%[-0-9.]*[dsf%]"
 
 var _path := ""
+const CTX := "\u0004"  # gettext가 자리와 원문 사이에 넣는 글자 (엔진 get_message_list)
 
 
 func before_test() -> void:
@@ -78,11 +79,13 @@ func test_english_has_every_message() -> void:
 	var hangul := RegEx.create_from_string("[가-힣]")
 	for tr in _translations():
 		for id in tr.get_message_list():
-			var en := Loc.t(String(id))
-			assert_str(en).override_failure_message("번역 없음: %s" % id).is_not_equal(String(id))
+			var key := String(id).split(CTX)  # 자리(msgctxt)가 붙은 열쇠 = 자리 + CTX + 원문
+			var ko := key[key.size() - 1]
+			var en := Loc.t(ko, StringName(key[0]) if key.size() > 1 else &"")
+			assert_str(en).override_failure_message("번역 없음: %s" % id).is_not_equal(ko)
 			assert_bool(hangul.search(en) == null).override_failure_message("한글 남음: %s → %s" % [id, en]).is_true()
 			assert_array(Array(_placeholders(en))).override_failure_message("자리 글자: %s → %s" % [id, en]) \
-				.is_equal(Array(_placeholders(String(id))))
+				.is_equal(Array(_placeholders(ko)))
 	assert_str(Josa.reul("Yi Sun-sin")).is_equal("")
 	assert_str(DefeatHint.object_particle("순신")).is_equal("")
 

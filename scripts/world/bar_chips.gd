@@ -12,7 +12,7 @@ func step(list: Array, delta: float) -> void:
 	for b: Array in list:
 		if not (b[2] or b[3]):
 			continue
-		var id: int = (b[5] as Object).get_instance_id()
+		var id: int = b[5].get_instance_id()
 		next[id] = _next(_at.get(id, [1.0, BossBarView.CHIP_DELAY]), b[1], delta)
 	_at = next
 

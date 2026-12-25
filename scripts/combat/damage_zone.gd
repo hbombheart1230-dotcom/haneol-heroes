@@ -29,6 +29,7 @@ var no_art: bool = false
 ## 웅덩이 그림의 진하기와 마르는 빠르기 (1 = 고르게, 크면 처음에 짙고 빨리 옅어진다. 끝까지 옅게 남아 자리를 알린다).
 var art_alpha: float = 0.8
 var art_dry: float = 1.0
+var art_share: float = 1.0  ## 겹치는 웅덩이의 그림 몫 (1 = 그대로, 작을수록 옅다. 판정과 상관없다)
 
 var ticks: int = 0
 var _age: float = 0.0
@@ -96,7 +97,7 @@ func _draw() -> void:
 	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
 		var s := cur_radius() * 2.2
 		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
-		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, art_shade(k)))
+		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, art_shade(k) * art_share))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var spin := _age * 6.0
