@@ -4,8 +4,8 @@ extends Node2D
 ## 꽃잎이 안에서 바깥으로 한 번 불며 닿는 적을 치고 졸병을 바깥으로 날린다. 0장은 예전 그림 그대로라 만들지 않는다.
 ## 가지와 꽃은 그 자리에서 그린다 (SaPlumBrush, 그리기 두 번). 적 아래 층 (SkillArtLayer). 수치는 PlumBlossomSkill의 tree_*와 wind_*.
 
-## 묶음 셋 [고리 위의 뿌리 각, 뻗는 쪽, 크기]: 크기와 각도를 달리해 고리 둘레에 (오른쪽도 비지 않게).
-const CLUMPS: Array[Vector3] = [Vector3(2.75, 1.0, 1.0), Vector3(5.35, 1.0, 0.72), Vector3(0.75, 1.0, 0.54)]
+## 묶음 셋 [고리 위의 뿌리 각, 뻗는 쪽, 크기]: 크기와 각도를 달리해 고리 둘레에 (오른쪽도 비지 않게, 세로 화면의 옆으로 잘리지 않게 위아래 쪽으로).
+const CLUMPS: Array[Vector3] = [Vector3(3.35, 1.0, 1.0), Vector3(5.25, 1.0, 0.72), Vector3(1.1, 1.0, 0.54)]
 const KNOTS := 6
 const WAVE: Array[float] = [0.0, -1.0, 1.1, -0.5, 1.2, -1.0, 0.3]    ## 꺾이는 자리가 고리에서 드나드는 몫
 const TWIGS: Array[float] = [0.0, 1.7, 1.15, 1.5, 0.9, 1.1]          ## 꺾인 자리마다 잔가지 길이 (마디의 몫)
@@ -158,7 +158,7 @@ func _draw() -> void:
 	var b := SaBrushBatch.new()
 	for c in _clumps:
 		for f: Array in c["flowers"]:
-			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.12 - float(f[4])) / 0.16, 0.0, 1.0)
+			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.06 - float(f[4])) / 0.16, 0.0, 1.0)
 			SaPlumBrush.bloom(b, f[0], f[1], f[2], f[3], open, _dry(), _calm())
 	for s in _seeds:
 		var k := (_t - sk.wind_at) / maxf(sk.wind_secs, 0.01) - s.y

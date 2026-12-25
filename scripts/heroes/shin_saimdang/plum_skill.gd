@@ -39,7 +39,7 @@ extends SkillDef
 @export_group("넓게 · 크게 피는 매화 (PlumTree, 32)")
 @export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
 @export var tree_impact: SkillVfxData     ## 넓게의 첫 타 그림: 0장과 같은 값, 그림만 끝이 잘리지 않은 매화 (비면 0장 것)
-@export var tree_at: float = 0.06         ## 고리가 지나간 뒤 가지가 뻗기 시작하는 때
+@export var tree_at: float = 0.05         ## 고리가 지나간 뒤 가지가 뻗기 시작하는 때
 @export var tree_rest: float = 0.6        ## 꽃자리로 가라앉은 뒤의 진하기
 @export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)
 @export var wind_at: float = 0.3          ## 꽃잎이 떠나는 때
