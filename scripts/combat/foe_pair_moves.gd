@@ -21,9 +21,9 @@ static func pick(p: FoePairs) -> Array:
 		if k == n:
 			return [null, false, k]
 		var m := all[k]
-		if fits(m, p.herder, p.waiter):
+		if fits(m, p.herder, p.waiter) and _room(p, m, p.waiter):
 			return [m, false, k]
-		if fits(m, p.waiter, p.herder):
+		if fits(m, p.waiter, p.herder) and _room(p, m, p.herder):
 			return [m, true, k]
 	return [null, false, n]
 
@@ -38,6 +38,12 @@ static func fits(m: FoePairMoveData, a: Enemy, b: Enemy) -> bool:
 		FoePairMoveData.Kind.RUSH:
 			return m.mounts.has(String(a.data.id)) and m.mounts.has(String(b.data.id))
 	return false
+
+
+## 지금 자리에서 할 수 있나: 영웅이 이미 쏘는 적 곁이면 방패를 세울 틈이 없다.
+static func _room(p: FoePairs, m: FoePairMoveData, b: Enemy) -> bool:
+	var hero := MetaRef.valid(p.sp.target) as Node2D
+	return m.kind != FoePairMoveData.Kind.SHIELD or hero == null or b.global_position.distance_to(hero.global_position) >= m.min_range
 
 
 ## 멀리서 쏘는 적 (칼도 쓰고 쏘기도 하는 적은 아님).
@@ -81,7 +87,9 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 		FoePairs.Step.PLACE:
 			_hold(p)
 			_place(p, hero)
-			if placed(p, hero):
+			if m.kind == FoePairMoveData.Kind.SHIELD and p.waiter.global_position.distance_to(hero.global_position) < m.min_range * 0.8:
+				p.delay()  # 방패가 서기 전에 영웅이 붙었다: 서서 맞지 않고 그만둔다
+			elif placed(p, hero) and quiet(p):
 				_first(p, hero)
 			elif p.left <= 0.0:
 				p.delay()
@@ -101,7 +109,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			_to(p, p.waiter, back_spot(p, hero))
 			if p.herder.is_charging():
 				p.left = m.gap
-			elif p.left <= 0.0 and apart(p, hero, m.angle_min) and _seen(p, p.waiter):
+			elif p.left <= 0.0 and apart(p, hero, m.angle_min) and _seen(p, p.waiter) and quiet(p):
 				_second(p, hero, Vector2.INF)
 			elif p.left <= -m.place_max:
 				p.delay()
@@ -129,6 +137,18 @@ static func _place(p: FoePairs, hero: Node2D) -> void:
 			_to(p, p.herder, guard_spot(p, hero))
 		FoePairMoveData.Kind.RUSH:
 			_to(p, p.waiter, back_spot(p, hero))
+			if p.herder.global_position.distance_to(hero.global_position) > p.move.first.length - p.move.near_px:  # 돌진이 닿는 데까지 다가선다
+				_to(p, p.herder, _in_view(p, hero.global_position + p.axis * p.move.back_dist))
+
+
+## 짝이 아닌 적장의 예고나 돌진이 없나 (외치기 전에 시작한 것이 남아 있으면 끝나기를 기다린다: 큰 예고·돌진은 한 번에 하나).
+static func quiet(p: FoePairs) -> bool:
+	for c in p.sp.get_children():
+		var o := c as Enemy
+		if o and o != p.herder and o != p.waiter and o.attack and CommanderSpacing.spaces(o) and not o.health.is_dead() \
+				and (o.attack.state == EnemyAttack.State.WINDUP or o.is_charging()):
+			return false
+	return true
 
 
 ## 다 섰나 (이제 예고를 그려도 되나): 둘 다 화면 안이고 제자리·제 각.
@@ -144,7 +164,7 @@ static func placed(p: FoePairs, hero: Node2D) -> bool:
 		FoePairMoveData.Kind.SHIELD:
 			return b >= m.min_range and p.herder.global_position.distance_to(guard_spot(p, hero)) <= m.near_px
 		FoePairMoveData.Kind.RUSH:
-			return b >= m.keep_px and apart(p, hero, m.angle_min)
+			return a <= m.first.length - m.near_px and b >= m.keep_px and apart(p, hero, m.angle_min)
 	return false
 
 
@@ -272,4 +292,4 @@ static func path(me: Vector2, at: Vector2, keep: float) -> Vector2:
 	if absf(turn) > 0.5 and me.length() > 1.0 and Geometry2D.get_closest_point_to_segment(Vector2.ZERO, me, at).length() < keep:
 		var out := me.normalized()
 		return (out.orthogonal() * -signf(turn) + out * clampf((maxf(keep, at.length()) - me.length()) / 60.0, -1.0, 1.0)).normalized()
-	return v * clampf(dist / 30.0, 0.35, 1.0)
+	return v * clampf(dist / 12.0, 0.35, 1.0)

@@ -175,6 +175,46 @@ func test_guard_stands_before_the_long_aim() -> void:
 	assert_bool(both_tell).override_failure_message("막는 동안 막는 적은 치지 않는다").is_false()
 
 
+## 쏘는 적이 다시 제 공격으로 돌아온 뒤, 첫 발 없이 이어 쏘기만 나오지 않는다.
+func test_no_stray_follow_up_after_the_aimed_shot() -> void:
+	var g := _shield()
+	var bow: Enemy = g[1]
+	_until(FoePairs.Step.REST)
+	_run(4.0, func() -> bool: return bow.attack.state == EnemyAttack.State.READY)
+	assert_bool(bow.attack.is_chaining()).is_false()
+
+
+func test_shield_is_not_chosen_beside_the_shooter() -> void:
+	var bow := _foe("jurchen_bow_captain", Vector2(0, -120))
+	var guard := _foe("jurchen_elite", Vector2(0, -300))
+	pairs.pair(guard, bow)
+	assert_bool(_kinds(6).has(SHIELD)).is_false()
+
+
+## 옆으로 뛰는 영웅 (가장 빠른 393px/초)의 앞뒤에도 선다.
+func test_pincer_forms_on_a_running_hero() -> void:
+	pairs.only = PINCER
+	pairs.pair(_foe("waegun_captain", Vector2(0, -300)), _foe("silla_spear", Vector2(260, -180)))
+	_until(FoePairs.Step.CALL)
+	_run(3.0, func() -> bool:
+		player.global_position += Vector2(393.0 * DT, 0)
+		return pairs.step == FoePairs.Step.HERD or pairs.delayed > 0)
+	assert_int(pairs.step).is_equal(FoePairs.Step.HERD)
+
+
+## 외치기 전에 시작한 다른 적장의 예고가 끝나야 시작한다.
+func test_waits_for_a_telegraph_already_up() -> void:
+	pairs.only = RUSH
+	var other := _foe("waegun_captain", Vector2(-300, 200))
+	pairs.pair(_foe("fg_rider", Vector2(0, -300)), _foe("gu_yan_rider", Vector2(260, -100)))
+	_until(FoePairs.Step.CALL)
+	other.attack.state = EnemyAttack.State.WINDUP
+	other.attack._timer = 1.5
+	_run(1.0)
+	assert_int(pairs.step).is_equal(FoePairs.Step.PLACE)
+	_until(FoePairs.Step.HERD, 2.0)
+
+
 func test_going_around_the_guard_cuts_the_aim() -> void:
 	var g := _shield()
 	var bow: Enemy = g[1]
@@ -265,7 +305,7 @@ func test_path_goes_around_the_hero() -> void:
 	var me := Vector2(20, -230)
 	var near := INF
 	for i in 400:
-		me += FoePairMoves.path(me, at, 120.0) * 330.0 * DT
+		me += FoePairMoves.path(me, at, 120.0) * 440.0 * DT
 		near = minf(near, me.length())
 	assert_float(near).override_failure_message("영웅을 뚫고 가지 않는다").is_greater(110.0)
 	assert_float(me.distance_to(at)).is_less(12.0)

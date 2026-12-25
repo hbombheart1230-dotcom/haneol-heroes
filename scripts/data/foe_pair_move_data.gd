@@ -14,8 +14,8 @@ enum Kind { PINCER, SHIELD, RUSH }
 @export var second: EnemyAttackData
 
 @export_group("자리")
-## 자리로 뛰는 빠르기 (px/초) · 이 안이면 다 온 것 (px) · 이 초 안에 못 서면 조용히 미룬다.
-@export var run_speed: float = 330.0
+## 자리로 뛰는 빠르기 (px/초, 영웅의 달리기 342~393보다 빨라야 옆으로 뛰는 영웅의 앞뒤에 선다) · 이 안이면 다 온 것 (px) · 이 초 안에 못 서면 조용히 미룬다.
+@export var run_speed: float = 440.0
 @export var near_px: float = 34.0
 @export var place_max: float = 2.4
 ## 영웅 곁을 돌아갈 때 영웅에게서 떨어지는 거리 · 화면 가장자리에서 떨어지는 거리 (px).

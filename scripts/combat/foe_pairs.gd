@@ -68,10 +68,6 @@ func paired(e) -> bool:
 	return _alive(e) and _both() and (e == herder or e == waiter)
 
 
-func live() -> bool:
-	return step != Step.REST
-
-
 func _physics_process(delta: float) -> void:
 	tick(delta)
 
@@ -209,6 +205,7 @@ func start_first(d: EnemyAttackData, hero: Node2D) -> bool:
 
 func restore_first() -> void:
 	_restore(herder, _was_herd)
+	_was_herd = null
 
 
 ## put_back: 끝나면 원래 공격으로 되돌리나 (제 쏘기는 제 공격 차례 그대로라 되돌릴 것 없음).
@@ -358,6 +355,8 @@ func rest(secs: float) -> void:
 	step = Step.REST
 	left = secs
 	move = null
+	_was_herd = null
+	_was_wait = null
 	for one in [herder, waiter]:
 		if _alive(one) and one != _dazed:
 			FoePairMoves.clear(one)
@@ -384,6 +383,7 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D, at: Vector2 = Vector2.IN
 
 static func _restore(e, was: EnemyAttackData) -> void:
 	if was and _alive(e) and e.attack and e.attack.state != EnemyAttack.State.WINDUP:
+		e.attack._skip_follow = e.attack.state == EnemyAttack.State.RECOVER  # 되돌린 공격의 이어치기가 첫 타 없이 나오지 않게
 		AttackSwap.restore(e.attack, was)
 
 
