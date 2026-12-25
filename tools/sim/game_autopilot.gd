@@ -193,8 +193,7 @@ func _clocks() -> void:
 	if _g0 < 0 or OS.get_environment("HH_AP_CLOCK") == "game":  # game: 판마다 0에서 (판 사이 남는 상태 찾기용)
 		_g0 = Engine.get_physics_frames()
 	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
-	EnemyFling.reset()
-	SimDeflect.reset()
+	EnemyFling.reset(); SimDeflect.reset()
 	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
 	CatchupOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_CATCHUP_OFF=1, 화면 밖 따라붙기 끔)
 	GgtTankOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_GGT_OFF=dash_rally_poise_smarts — 광개토 G안 조각 끄기)
@@ -326,6 +325,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전): 시뮬 루프와 같은 판단.
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	ApCutinClock.tick()  # 컷인 간격은 판 시계로 (고르는 중에도)
 	if _tr.on():
 		_tr.tick(m, bot, miss, _game_seed, root.get_camera_2d())
 	if paused or not m.state.is_playing() or m.is_choosing():
