@@ -76,9 +76,10 @@ static func sense(e: Enemy) -> void:
 	b.grunt = e.formation == null and (e.data == null or (not e.data.is_elite and e.data.boss_feel == null))
 	b.me = e.global_position
 	var t := MetaRef.valid(e.target) as Node2D
+	var sp := e.get_parent() as EnemySpawner
 	if e.attack and t and b.in_squad():
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, (t as Player).walk_area if t is Player else PackedVector2Array(),
-			b.me, b.ready_in, e.attack.windup_serial, b.hit_age)
+			b.me, b.ready_in, e.attack.windup_serial, sp.formations if sp else [])
 	else:
 		b.on_ring = false
 

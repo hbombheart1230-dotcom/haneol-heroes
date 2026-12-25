@@ -46,7 +46,7 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 	for b in men:
 		cool[b.id] = maxf(cool[b.id] - DT, 0.0)
 		b.ready_in = cool[b.id]
-		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id], INF)
+		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id])
 	for b in men:
 		if _swing.get(b.id, 0.0) > 0.0:
 			_swing[b.id] -= DT
@@ -97,7 +97,7 @@ func test_only_one_group_is_ever_inside() -> void:
 		assert_int(strikes[id]).is_greater_equal(1)
 
 
-## 기다리는 무리는 활꼴로: 영웅에게서 같은 거리, 이웃과 몸 하나 넘게, 멈춰 서지 않는다.
+## 기다리는 무리는 활꼴로: 때리지 못할 거리에서, 이웃과 몸 하나 넘게, 멈춰 서지 않는다.
 func test_waiting_group_stands_in_an_arc_and_keeps_moving() -> void:
 	for i in 4:
 		_add(i, HERO + Vector2(500, 30 * i - 45))
@@ -105,14 +105,30 @@ func test_waiting_group_stands_in_an_arc_and_keeps_moving() -> void:
 		cool[b.id] = 99.0  # 아직 칠 때가 아니다
 	_run(0.0, 4.0)
 	for b in men:
-		assert_float(b.me.distance_to(HERO)).is_between(sd.wait.radius - 25.0, sd.wait.radius + 25.0)
+		assert_float(b.me.distance_to(HERO)).is_between(sd.near - 20.0, sd.far + 30.0)
 		assert_bool(b.on_ring).is_true()
 		for o in men:
 			if o != b:
 				assert_float(o.me.distance_to(b.me)).is_greater(48.0)
 	var from := men[0].me
 	_run(4.0, 0.5)
-	assert_float(men[0].me.distance_to(from)).is_greater(8.0)
+	assert_float(men[0].me.distance_to(from)).is_greater(6.0)
+
+
+## 영웅이 조금 움직여도 줄은 따라 뛰지 않고 버틴다. 두 줄은 겹쳐 서지 않는다.
+func test_lines_hold_their_ground_and_stand_apart() -> void:
+	for i in 8:
+		_add(i, HERO + Vector2(480, 20 * i - 70))
+		cool[i] = 99.0
+	_run(0.0, 5.0)
+	var a := GruntSquads.squad_of(0)
+	var b: GruntSquads.Squad = _squads().filter(func(s: GruntSquads.Squad) -> bool: return s != a)[0]
+	assert_float(a.anchor.distance_to(b.anchor)).is_greater(200.0)
+	var from := a.anchor
+	var to := (a.anchor - HERO).normalized()
+	for t in 30:
+		_tick(5.0 + t * DT, HERO - to * 20.0)
+	assert_float(a.anchor.distance_to(from)).is_less(30.0)
 
 
 func test_a_group_leaves_once_all_have_struck() -> void:
@@ -196,8 +212,8 @@ func test_off_level_and_other_kinds_keep_their_own_moves() -> void:
 
 func test_default_data_keeps_waiting_groups_on_the_phone() -> void:
 	assert_bool(EnemyAIData.on(sd.level, 0)).is_true()
-	assert_float(sd.wait.radius).is_less(300.0)  # 세로 폰 반너비 330 안
-	assert_float(sd.wait.radius - sd.inside.radius).is_greater(120.0)  # 들어온 무리와 기다리는 무리가 눈에 갈린다
+	assert_float(sd.far).is_less_equal(330.0)  # 세로 폰 반너비 330 안
+	assert_float(sd.near - sd.inside.radius).is_greater(110.0)  # 들어온 무리와 기다리는 무리가 눈에 갈린다
 	assert_float(sd.wait.spacing).is_greater(sd.body_gap)
 
 
