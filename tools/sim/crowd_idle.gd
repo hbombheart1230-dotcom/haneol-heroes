@@ -40,7 +40,7 @@ func note(e: Enemy, on: bool, why: String) -> void:
 	var here := e.global_position.distance_to(_p.global_position) <= NEAR
 	_began = _began or on
 	_close += int(here)
-	_hush = _hush or e.has_meta(BossHush.HUSHED)
+	_hush = _hush or (_run > 1.0 and BossHush.holds(e))
 	if here:
 		var k := ("r_" if e.brain.on_ring else "") + why
 		_whys[k] = int(_whys.get(k, 0)) + 1

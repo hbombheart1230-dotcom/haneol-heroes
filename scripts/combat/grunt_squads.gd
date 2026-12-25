@@ -63,9 +63,13 @@ static func forget(id: int) -> void:
 	_men.erase(id)
 
 
-## 모두 새 공격을 멈춰야 하는 때 (전장 띠, 큰 사건, 대장 큰 한 방): 조용한 것이 맞으니 안전장치의 시계를 되돌린다.
+## 모두 새 공격을 멈춰야 하는 때 (전장 띠, 큰 사건, 대장 큰 한 방)나 무리 밖의 졸병이 칠 때: 안전장치의 시계를 되돌린다.
 static func hush(now: float) -> void:
 	_heard_at = now
+
+
+static func quiet_for(now: float) -> float:
+	return now - _heard_at
 
 
 static func is_inside(id: int) -> bool:

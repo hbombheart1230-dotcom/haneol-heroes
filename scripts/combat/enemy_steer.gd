@@ -79,11 +79,13 @@ static func sense(e: Enemy) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	# 막 맞아서 못 치는 것으로 치는 것은 들어온 졸병만: 줄에서 쏘이는 무리는 도리어 들어온다 (먼 데서 쏘는 세종, 4군)
 	if e.attack and t and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
-		if e.has_meta(BossHush.HUSHED) or TellUnderUi.banner_holding() or SetPieceHush.holding():
+		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
 			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
 	else:
+		if b.grunt and b.melee and e.attack and e.attack.state == EnemyAttack.State.WINDUP:  # 무리 밖의 졸병이 치는 것도 조용하지 않은 것
+			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.forget(b.id)
 		b.on_ring = false
 

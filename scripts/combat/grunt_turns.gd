@@ -14,7 +14,8 @@ static func run(sd: GruntSquadData, now: float) -> void:
 		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next:
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
-			GruntSquads._owed_at = now
+			if all.filter(func(o: GruntSquads.Squad) -> bool: return o.inside).size() < sd.at(sd.most):  # 앞당겨 들어와(wake) 넘친 몫이면 이어받을 것이 없다
+				GruntSquads._owed_at = now
 			break  # 한 틱에 한 무리만: 하나가 이어받는데 둘이 함께 빠지지 않게
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
 	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
