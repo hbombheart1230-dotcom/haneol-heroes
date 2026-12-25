@@ -116,6 +116,10 @@ static func _load() -> Dictionary:
 		OVER.append("dash_at=" + t)
 	if ANS_READER:
 		OVER.append("ans_react=reader")
+	if BotEliteStorm.ON:
+		OVER.append("storm=1")
+	if BotKegSee.ON:
+		OVER.append("keg=1")
 	if BotFocus.ON:
 		OVER.append("focus=%.2f%s" % [BotFocus.TOP, "" if BotFocus.ONE else "each"])
 	if BotHints.MEM != BotHints.PRIOR:
@@ -205,6 +209,9 @@ static func bind(bot: BossSim) -> bool:
 	BotArrow.reset()
 	BotAlly.reset()
 	BotTwoBoss.reset()
+	BotWorldLog.reset(bot as StageSim)
+	BotEliteStorm.reset()
+	BotKegSee.reset()
 	BotHitWhy.reset()
 	BotMood.reset(EnemyAttack.now_sec())
 	BotMetrics.begin(bot)

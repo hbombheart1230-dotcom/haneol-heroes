@@ -314,7 +314,8 @@ func _dodge_hazard() -> bool:
 			if ring_by_bot and lane is FrenzyRing:
 				continue
 			if lane.has_method(&"flee_dir"):  # 전장 사건·화약통: 예고 안이면 바깥으로 (BattleEvent·PowderKegs)
-				var fd: Vector2 = lane.call(&"flee_dir", player.global_position, player.body_radius)
+				var fd: Vector2 = BotKegSee.flee(lane as PowderKegs, player.global_position, player.body_radius, EnemyAttack.now_sec()) if BotKegSee.ON and lane is PowderKegs \
+					else lane.call(&"flee_dir", player.global_position, player.body_radius)
 				if fd != Vector2.ZERO:
 					player.set_move_input(fd)
 					return true

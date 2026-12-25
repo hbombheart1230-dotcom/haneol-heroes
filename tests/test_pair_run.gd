@@ -32,3 +32,10 @@ func test_cells() -> void:
 func test_people_go_round_by_seed() -> void:
 	assert_str(PairRun.hand_for("v20", 11, 11, 3)).is_equal("v20persona0")
 	assert_str(PairRun.hand_for("v20", 32, 11, 3)).is_equal("v20persona1")
+
+
+func test_asked_people_take_turns() -> void:
+	var who: Array = PairRun.who_of("21.24.20")
+	assert_str(PairRun.hand_for("v22", 11, 11, 1, who)).is_equal("v22persona21")
+	assert_str(PairRun.hand_for("v22", 25, 11, 1, who)).is_equal("v22persona20")
+	assert_array(PairRun.who_of("")).is_equal(BotPersona.PANEL)

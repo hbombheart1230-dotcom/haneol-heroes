@@ -26,6 +26,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
 	BotFloorLog.tick(bot, boss, DT)
+	BotWorldLog.tick(bot, list, boss, now)
 	BotPilsalLog.tick(boss, now)
 	BotGroggyLog.tick(boss, p, now)
 	BotFirstSight.watch(boss, now)
@@ -126,7 +127,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var countered := false if busy or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
-		bot.aim = null if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
+		bot.aim = BotEliteStorm.aim(bot, list, now) if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
