@@ -45,10 +45,10 @@ func test_hits_follow_the_foe_it_stands_on() -> void:
 		_foe(Vector2(130, 0), SOLDIER)
 		_foe(Vector2(-300, 40), SOLDIER)
 		(rb.hero.kit.charge as LightningSkill).cast(ctx, 1.0)
-		await _frames(60)
+		await _frames(45)
 		var boss: Enemy = enemies[0]
 		boss.global_position = Vector2(-300, 0)
-		await _frames(8)
+		await _frames(20)
 		var was := enemies.map(_hits)
 		await _frames(30)
 		assert_int(_hits(enemies[1])).is_equal(was[1])

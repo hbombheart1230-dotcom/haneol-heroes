@@ -328,7 +328,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"pillar_strikes"
 op = 0
-value = 4.0
+value = 3.0
 
 [sub_resource type="Resource" id="Mod_bolt_pillar_1"]
 script = ExtResource("3_mod")
