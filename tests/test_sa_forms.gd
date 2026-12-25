@@ -100,7 +100,7 @@ func test_forms_replace_the_finish() -> void:
 	var tap := rb.hero.kit.tap as CritterSkill
 	ctx.skill = tap
 	assert_bool(CritterForms.on(tap)).is_true()
-	assert_int(CritterForms.spread(tap, ctx, enemies[0])).is_between(4, 8)
+	assert_int(CritterForms.spread(tap, ctx, enemies[0])).is_equal(9)  # 물린 적 말고 모두 한 번씩 꿰인다
 	tap.cast(ctx, 0.0)
 	var spilled := 0
 	for i in 150:
@@ -119,17 +119,49 @@ func test_forms_replace_the_finish() -> void:
 	assert_int(get_children().filter(func(n: Node) -> bool: return n is DamageZone).size()).is_equal(path)  # 먹 방울 웅덩이가 따로 안 생긴다
 
 
-## 대장 곁에 졸병 하나뿐이어도 나비 넷이 다 문다 (모자란 만큼 대장에게 되돌아옴).
-func test_butterflies_come_back_when_few_are_near() -> void:
+## 번지는 나비는 대장을 건너뛰고 곁의 졸병만 꿴다. 홀로 선 정예는 셋이 돌아와 문다. 화면 밖 (340 너머)은 안 간다.
+func test_threads_skip_the_boss_and_stay_on_screen() -> void:
 	var rb := _build(SA, {&"critter_flutter": 1})
 	var boss := _foe(Vector2(100, 0), UnframedBoss.of(BOSS))
 	_foe(Vector2(300, 0), SOLDIER)
-	ctx.skill = rb.hero.kit.tap
-	assert_int(CritterForms.spread(rb.hero.kit.tap as CritterSkill, ctx, boss)).is_equal(CritterForms.BACK)
+	_foe(Vector2(420, 0), SOLDIER)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	assert_int(CritterForms.spread(tap, ctx, boss)).is_equal(1)
 	for i in 60:
 		await get_tree().physics_frame
-	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.BACK - 1)
+	assert_int(int(boss.get_meta(&"n"))).is_equal(0)
 	assert_int(int(enemies[1].get_meta(&"n"))).is_equal(1)
+	assert_int(int(enemies[2].get_meta(&"n"))).is_equal(0)
+
+
+## 나비 셋이 떼를 나눠 꿴다: 하나에 다섯까지, 같은 적은 두 번 안 간다.
+func test_three_threads_share_the_crowd() -> void:
+	_build(SA, {})
+	for f: Array in _crowd() + _crowd():
+		_foe((f[0] as Vector2) * 0.9 + Vector2(0, 9), f[1])
+	var chains := CritterForms.chains_of(Vector2.ZERO, enemies)
+	assert_int(chains.size()).is_equal(3)
+	var seen := {}
+	for c: Array in chains:
+		assert_int(c.size()).is_between(4, 5)
+		for e: Enemy in c:
+			assert_bool(seen.has(e)).is_false()
+			seen[e] = true
+
+
+## 대장이 물결을 떨쳐 내면 남은 입은 곁의 졸병이 받는다.
+func test_shaken_wave_settles_on_the_next_foe() -> void:
+	var rb := _build(SA, {&"critter_long": 2, &"major_focus": 1})
+	_foe(Vector2(120, 0), BOSS)
+	var near := _foe(Vector2(220, 60), SOLDIER)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	CritterForms.start(tap, ctx)
+	for i in 120:
+		await get_tree().physics_frame
+	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(CritterForms.PREY)
+	assert_int(int(near.get_meta(&"n"))).is_equal(CritterForms.PREY)
 
 
 ## 한 놈 물기는 졸병이 더 가까워도 대장을 문다. 물결이 가는 사이 대장이 사라져도 멈추지 않는다.
@@ -196,10 +228,10 @@ func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 	var boss := _foe(Vector2(120, 0), BOSS)
 	var tap := rb.hero.kit.tap as CritterSkill
 	ctx.skill = tap
-	CritterForms.spread(tap, ctx, boss)
+	assert_int(CritterForms.spread(tap, ctx, boss)).is_equal(0)
 	for i in 60:
 		await get_tree().physics_frame
-	assert_int(int(boss.get_meta(&"raw"))).is_less_equal(CritterForms.BACK * maxi(roundi(tap.damage * tap.bite_scale * tap.flutter_ratio * tap.flutter_to_boss * tap.boss_bite_scale), 1))
+	assert_int(int(boss.get_meta(&"raw"))).is_equal(0)
 	var was := int(boss.get_meta(&"raw"))
 	var ink := rb.hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
