@@ -119,7 +119,7 @@ func crack(at: Vector2, radius: float, lit: bool = true) -> void:
 	_spark.visible = false
 	var m := _jar.material as ShaderMaterial
 	m.set_shader_parameter("reach", radius * d.shard_reach * (1.0 if lit else 0.45))
-	m.set_shader_parameter("push", (at - from).limit_length(1.0) * radius * 0.16)
+	m.set_shader_parameter("push", (at - from).limit_length(1.0) * radius * 0.08)
 	_play(&"mat_blunt", 1.7)
 	if lit:
 		_play(&"mat_fire", 0.8)

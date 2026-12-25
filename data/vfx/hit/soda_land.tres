@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 소다 연막 낙하 착지 (30): 맞는 원 (140)이 거인의 옷자락에 거의 다 가린다. 진한 것 (흙알·막·짧은 금)은 원 안에서 멈추고, 그 밖은 옅은 먼지만 200px까지 반 초 (메인 12-25, 거인 착지만의 예외). 불·그을음 없음.
+; 소다 연막 낙하 착지 (30): 맞는 원 (140)이 거인의 옷자락에 거의 다 가린다. 진한 것 (흙알·막·짧은 금)은 원 안에서 멈추고, 그 밖은 옅은 먼지만 200px까지 반 초 (메인 12-25, 거인 착지만의 예외). 봉우리는 몸 뒤로 가장자리만 0.18초. 불·그을음 없음.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_sand_palette.tres" id="2_pal"]
 

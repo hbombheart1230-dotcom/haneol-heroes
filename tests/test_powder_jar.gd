@@ -46,6 +46,8 @@ func test_fire_and_shards_reach_the_edge() -> void:
 	var d := load(DATA) as PowderJarData
 	assert_float(d.shard_reach).is_between(0.9, 1.05)
 	assert_float(d.fire_reach).is_between(1.0, 1.25)  # 그물 끝 — 뜯겨 보이는 끝은 이보다 안쪽
+	assert_str(PowderJarFx.FIRE.code).contains("mix(0.55, reach, c0.g)")  # 아래 셈과 같은 식
+	assert_str(PowderJarFx.FIRE.code).contains("1.0 - 0.3 * rear")
 	assert_bool(d.hit.chips).is_true()  # 튀는 불씨 (0.55~1.05)
 	var longest := 0.0
 	for c: Color in PowderJarMesh.fire().surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
@@ -169,7 +171,7 @@ func test_cut_short_falls_without_fire() -> void:
 			0: e.attack.cancel()
 			1: e.attack.windup_serial += 1
 			2: e.free()
-		for i in 90:
+		for i in 150:
 			if not n.is_queued_for_deletion():
 				n._process(1.0 / 60.0)
 			if i == 40:

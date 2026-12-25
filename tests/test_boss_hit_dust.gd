@@ -15,8 +15,8 @@ func test_a_run_steps_along_the_lane_in_turn() -> void:
 	var d := load("res://data/vfx/hit/galohan_hoof.tres") as BossHitData
 	var most := 0
 	for c: Vector2 in [Vector2(300, 100), Vector2(560, 110), Vector2(165, 320), Vector2(308, 320)]:
-		var s := BossHitFx.steps(d, Vector2.ZERO, Vector2(c.x, 0), c.y)
-		var r := BossHitFx.step_radius(d, c.y)
+		var s := BossHitSteps.steps(d, Vector2.ZERO, Vector2(c.x, 0), c.y)
+		var r := BossHitSteps.step_radius(d, c.y)
 		most = maxi(most, s.size())
 		for v in s:
 			assert_float(v.x).is_between(r * 0.99, c.x - r * 0.99)

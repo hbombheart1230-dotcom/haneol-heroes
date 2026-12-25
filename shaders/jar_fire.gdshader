@@ -21,9 +21,10 @@ varying flat vec4 c0;
 vec2 spot(float q, float k) {
 	float run = 1.0 - exp(-age * 15.0);
 	float back = clamp((age - 0.05) / (life * 0.9), 0.0, 1.0);
-	float far = mix(0.55, reach, c0.g);
+	float rear = max(-sin(c0.r * TAU), 0.0);  // 위쪽(뒤)으로 뻗는 혀: 솟는 높이가 화면에서 더해지니 바닥에서는 덜 간다 (원 위로 넘지 않게)
+	float far = mix(0.55, reach, c0.g) * (1.0 - 0.3 * rear);
 	float d = mix(far * back * 0.82, far * run, q);
-	float h = c0.b * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run * (1.0 - 0.95 * max(sin(c0.r * TAU), 0.0));  // 앞쪽으로 뻗는 혀는 낮게 (솟으면 화면에서 짧아진다)
+	float h = c0.b * (1.0 - 0.3 * rear) * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run * (1.0 - 0.95 * max(sin(c0.r * TAU), 0.0));  // 앞쪽으로 뻗는 혀는 낮게 (솟으면 화면에서 짧아진다)
 	float sway = sin(q * 5.0 - age * 17.0 + c0.r * 40.0) * 0.045 * q * (0.4 + 2.0 * back);
 	vec2 dir = vec2(cos(c0.r * TAU), sin(c0.r * TAU));
 	vec2 p = dir * d * vec2(1.0, squash);
