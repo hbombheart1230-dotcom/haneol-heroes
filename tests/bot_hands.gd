@@ -111,8 +111,8 @@ static func _load() -> Dictionary:
 		OVER.append("ans_react=reader")
 	if BotFocus.ON:
 		OVER.append("focus=%.2f%s" % [BotFocus.TOP, "" if BotFocus.ONE else "each"])
-	if BotTarget.on():
-		OVER.append("target=" + BotTarget.STYLE)
+	if BotTarget.ASK != "":
+		OVER.append("target=" + BotTarget.ASK)
 	if BotHints.MEM != BotHints.PRIOR:
 		OVER.append("mem=%d" % BotHints.MEM)
 	if BotPose.ZERO:

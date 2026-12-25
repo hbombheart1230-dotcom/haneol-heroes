@@ -43,3 +43,14 @@ func test_no_style_leaves_the_old_choice() -> void:
 	var near: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
 	assert_object(BotTarget.pick(null, [], null, near, 1.0)).is_same(near)
 	assert_int(int(BotTarget.c["picks"])).is_equal(0)
+
+
+## mix: 여덟 가운데 둘만, 실력이 0의 위와 아래에 하나씩. 실력 층의 자(20·21·24)는 안 든다.
+func test_mix_is_one_above_and_one_below() -> void:
+	assert_int(BotTarget.MIX.size()).is_equal(2)
+	assert_float(BotPersona.factors(BotTarget.MIX[0]).x * BotPersona.factors(BotTarget.MIX[1]).x).is_less(0.0)
+	for i: int in BotTarget.MIX:
+		assert_bool(BotPersona.PANEL.has(i)).is_true()
+		assert_str(BotTarget.style_of(i)).is_equal("crowd")
+	for i: int in [20, 21, 24, -1]:
+		assert_str(BotTarget.style_of(i)).is_equal("")
