@@ -163,8 +163,8 @@ func _draw() -> void:
 		return
 	if _branches.is_empty():
 		_branches = PlumBranch.grow(spots, PlumBranch.tree_of(global_position, sk.radius * 1.2), sk.bud_radius)
-	var wood := PlumBranch.Mesh.new()
-	var bloom := PlumBranch.Mesh.new()
+	var wood := PlumBranch.Tris.new()
+	var bloom := PlumBranch.Tris.new()
 	for i in _branches.size():
 		var t := _t - open_at(i)
 		var k := clampf((t + STEM) / STEM, 0.0, 1.0)  # 꽃이 필 때 가지가 끝에 닿는다

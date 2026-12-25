@@ -14,7 +14,7 @@ const INK := Color(0.17, 0.12, 0.12, 0.95)
 const TWIGS: Array[Vector2] = [Vector2(0.55, 1.0), Vector2(0.76, -1.0)]  ## 잔가지 (가지의 몫, 옆)
 
 ## 한 번에 그릴 삼각형 모음.
-class Mesh:
+class Tris:
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -72,7 +72,7 @@ static func grow(spots: Array[Vector2], tree: Vector2, reach: float) -> Array[Pl
 
 
 ## 그어진 몫 k (0~1)까지의 획을 삼각형으로 보탠다.
-static func stroke(m: Mesh, pts: PackedVector2Array, k: float, w0: float, w1: float, alpha: float) -> void:
+static func stroke(m: Tris, pts: PackedVector2Array, k: float, w0: float, w1: float, alpha: float) -> void:
 	var n := pts.size() - 1
 	var upto := k * n
 	if upto <= 0.0:
@@ -94,7 +94,7 @@ static func stroke(m: Mesh, pts: PackedVector2Array, k: float, w0: float, w1: fl
 
 
 ## 그림의 꽃 하나 (둥글게 오린다)를 at에 지름 size로 보탠다.
-static func flower(m: Mesh, cut: Vector3, at: Vector2, size: float, turn: float, tint: Color) -> void:
+static func flower(m: Tris, cut: Vector3, at: Vector2, size: float, turn: float, tint: Color) -> void:
 	if size <= 0.0:
 		return
 	var base: int = m.pts.size()
@@ -110,6 +110,6 @@ static func flower(m: Mesh, cut: Vector3, at: Vector2, size: float, turn: float,
 		m.idx.append_array([base, base + 1 + s, base + 1 + (s + 1) % 12])
 
 
-static func put(m: Mesh, on: RID, tex: Texture2D) -> void:
+static func put(m: Tris, on: RID, tex: Texture2D) -> void:
 	if not m.idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(on, m.idx, m.pts, m.cols, m.uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
