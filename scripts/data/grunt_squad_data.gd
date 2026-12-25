@@ -27,7 +27,7 @@ extends Resource
 ## most = 한 번에 들어와 있는 무리 수, split = 함께 들어오는 두 무리 사이의 가장 작은 각(라디안, 0 = 한 무리씩).
 @export var next_left: PackedFloat32Array = [2.0, 3.0, 3.0]
 @export var next_after: PackedFloat32Array = [1.0, 0.8, 0.8]
-@export var most: PackedFloat32Array = [2.0, 2.0, 3.0]
+@export var most: PackedFloat32Array = [2.0, 3.0, 4.0]
 @export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
 ## 졸병 하나가 예고를 시작하면 다른 졸병은 이만큼(초) 뒤에 시작한다 (한순간에 겹치지 않고 차례로).
 @export var beat: PackedFloat32Array = [0.05, 0.05, 0.05]
