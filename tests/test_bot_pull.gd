@@ -50,7 +50,7 @@ func test_hit_lands_on_the_right_blow() -> void:
 
 
 func test_only_the_second_and_third_thrust_get_longer() -> void:
-	var d := (load(BotPull.SPEAR) as EnemyData).duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as EnemyData
+	var d := (load(BotPull.SPEAR) as EnemyData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as EnemyData
 	BotPull.lengthen(d, 0.6)
 	var one: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.draw_name == "3단 찌르기")[0]
 	assert_float(one.windup).is_equal_approx(0.8, 0.001)
