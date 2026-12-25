@@ -25,11 +25,11 @@ msgstr "Cracks close on the strongest foe\nand a great rock erupts"
 msgid "정복자의 일격 · 번지는 땅"
 msgstr "Conqueror's Blow · Spreading Ground"
 
-msgid "솟는 땅이 더 번진다"
-msgstr "The upheaval spreads"
+msgid "땅이 밖으로 밀려 나간다"
+msgstr "The ground surges outward"
 
-msgid "솟는 땅이 판에서 판으로\n더 멀리 번진다"
-msgstr "The upheaval spreads farther,\nplate by plate"
+msgid "깨진 땅이 물결처럼 번지며\n졸병을 바깥으로 밀어낸다"
+msgstr "Broken ground rolls outward,\nsweeping soldiers away"
 
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"

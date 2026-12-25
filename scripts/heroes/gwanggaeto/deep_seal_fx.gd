@@ -19,10 +19,6 @@ const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
 const AHEAD := 0.32   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
 const BRIGHT := 0.18  ## 찍힌 뒤 금빛으로 밝은 시간. 그 뒤 DIM초에 걸쳐 어두워진다
 const DIM := 0.22
-## 구덩이 앞 가장자리에 솟은 바위 조각 [옆 자리 (반 너비의 몫), 높이 px, 기울기].
-const ROCKS := [[-0.74, 40.0, -0.3], [0.86, 50.0, 0.24], [0.5, 27.0, -0.12]]
-const ROCK_INK := [Color(0.12, 0.08, 0.05), Color(0.62, 0.48, 0.35), Color(1.5, 1.16, 0.8)]  ## 바위 그림의 결에 곱하는 색: 먹 테 · 그늘진 면 · 밝은 면
-const GRAIN := Vector2(108, 70)  ## 바위 그림(RisingRockFx.ROCK)에서 결을 떠 오는 자리 (그림 px, 속이 꽉 찬 데)
 
 var foe: Enemy
 var size := 200.0
@@ -31,7 +27,6 @@ var _t := 0.0       # 찍힌 뒤
 var _sink_at := -1.0
 var _sink_time := 0.2
 var _mat: ShaderMaterial
-var _rocks: Node2D
 var _feet := Vector2.ZERO  # 적의 발 (옥새 가운데에서)
 var _given := 0.0
 
@@ -111,9 +106,6 @@ func sink(time: float) -> void:
 	land()
 	_sink_at = _t
 	_sink_time = maxf(time, 0.01)
-	_rocks = Node2D.new()  # 옥새와 같은 층 (몸 아래)
-	_rocks.draw.connect(_draw_rocks)
-	add_child(_rocks)
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
@@ -143,9 +135,6 @@ func _show() -> void:
 	_mat.set_shader_parameter("glow", 1.0 - clampf((_t - BRIGHT) / DIM, 0.0, 1.0))
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
-	if _rocks:
-		_rocks.queue_redraw()
-		_rocks.modulate.a = 1.0 - _gone()
 
 
 ## 박힌 채 쓰러지거나 그림이 먼저 사라지면 몸을 땅 위로 되돌린다.
@@ -177,38 +166,3 @@ func _draw() -> void:
 		return
 	var half := (Vector2(size, size * FLAT) * 0.5 + Vector2.ONE * EDGE) * 1.35
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
-
-
-## 앞 가장자리의 바위 조각 (그리기 하나): 꺼지는 땅에 밀려 솟는다.
-func _draw_rocks() -> void:
-	if _sink_at < 0.0:
-		return
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var uvs := PackedVector2Array()
-	var idx := PackedInt32Array()
-	for r: Array in ROCKS:
-		var h: float = float(r[1]) * RisingRockFx.risen(_t - _sink_at - _sink_time * 0.5) * (1.0 - 0.6 * _gone())
-		if h <= 1.0:
-			continue
-		var foot := Vector2(size * 0.5 * float(r[0]), size * FLAT * 0.5 + 9.0)
-		var w := float(r[1]) * 0.42
-		var tip := foot + Vector2(h * float(r[2]), -h)
-		var ridge := foot + Vector2(w * 0.12, 4.0)
-		var left := PackedVector2Array([tip, foot + Vector2(-w * 0.62 + h * float(r[2]) * 0.5, -h * 0.56), foot + Vector2(-w, -h * 0.1), foot + Vector2(-w * 0.7, 3.0), ridge])
-		var right := PackedVector2Array([tip, ridge, foot + Vector2(w * 0.8, 2.0), foot + Vector2(w, -h * 0.2), foot + Vector2(w * 0.5 + h * float(r[2]) * 0.6, -h * 0.66)])
-		var mid := foot + Vector2(0.0, -h * 0.4)
-		var rim := PackedVector2Array([left[0], left[1], left[2], left[3], ridge, right[2], right[3], right[4]])
-		for i in rim.size():
-			rim[i] += (rim[i] - mid).normalized() * 3.0
-		for part: Array in [[rim, 0], [right, 1], [left, 2]]:
-			var from := pts.size()
-			for p: Vector2 in part[0]:
-				pts.append(p)
-				uvs.append((GRAIN + (p - mid) * 0.8) / RisingRockFx.ROCK.get_size())
-				cols.append(ROCK_INK[part[1]])
-			for j in range(1, part[0].size() - 1):
-				idx.append_array([from, from + j, from + j + 1])
-	if not idx.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(_rocks.get_canvas_item(), idx, pts, cols, uvs,
-			PackedInt32Array(), PackedFloat32Array(), RisingRockFx.ROCK.get_rid())

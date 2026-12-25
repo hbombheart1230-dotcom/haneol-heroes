@@ -54,6 +54,8 @@ void fragment() {
 			vec2 q = (p - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
 			float hole = length(q) - socket.w * (1.0 + 0.7 * chip(atan(q.y, q.x) * 40.0, 31.4, 211.0));
 			c = mix(pit.rgb * 0.6, c, smoothstep(0.0, 0.07, hole));
+			float lip = smoothstep(0.0, 0.05, hole) * (1.0 - smoothstep(0.1, 0.2, hole)) * smoothstep(0.1, 0.5, q.y) * socket.w;  // 구멍 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
+			c = mix(c, sand.rgb, lip * 0.85);
 			o = vec4(c, 1.0);
 		} else if (p.y < top) {  // 드러난 흙벽: 위에서 아래로 쓸린 붓결, 아래로 갈수록 어둡다
 			float k = clamp((p.y + half_px.y) / max(depth, 1.0), 0.0, 1.0);
