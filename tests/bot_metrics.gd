@@ -147,6 +147,8 @@ static func _hurt(amount: int) -> void:
 		BotHitWhy.on_hit(_player, _player.hit_log.src, String(_player.hit_log.final_cause), amount, EnemyAttack.now_sec())
 		BotShadow.on_hit(_player.hit_log.src, amount)
 	BotAlly.on_hit(EnemyAttack.now_sec())
+	if BotWorldLog.ON and _player.hit_log:
+		BotWorldLog.on_hit(_player.hit_log.src, String(_player.hit_log.final_cause), amount)
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 
@@ -290,8 +292,14 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["focus"] = BotFocus.c
 	d["target"] = BotTarget.c
 	d["arrow"] = BotArrow.c
+	if BotFloorShown.ON:
+		d["shown"] = BotFloorShown.held
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c
+	if BotWorldLog.ON:
+		d["world"] = BotWorldLog.report()
+		d["storm"] = BotEliteStorm.c
+		d["keg"] = BotKegSee.c
 	d["crowd"] = BotHitWhy.crowd
 	d["relook"] = _relook
 	d["draw"] = BotFirstSight.draw

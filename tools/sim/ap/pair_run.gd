@@ -16,9 +16,13 @@ const ARMS := {
 	"mix": {"HH_BOT_TARGET": "mix"},
 	"arrow": {"HH_BOT_ARROW": "1"},
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
+	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
+	"shown": {"HH_BOT_SHOWN": "1"},  # 다른 판에 그 고침만
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
+	"storm": {"HH_BOT_STORM": "1"},  # 물결 정예에게 칼바람 (BotEliteStorm)
+	"keg": {"HH_BOT_KEG": "1"},  # 붙은 통을 알아챈 뒤 비킴 (BotKegSee)
 }
 const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[hunt]", "[hunt-dmg]", "[vs-surv]", "[vs-surv-lv]", "[vs-waves]", "[bot-hop]"]
 
@@ -30,10 +34,15 @@ var _bad := 0
 
 
 ## 순수: 이 씨앗을 맡은 손 이름.
-static func hand_for(ver: String, seed_no: int, base: int, per: int) -> String:
+static func hand_for(ver: String, seed_no: int, base: int, per: int, who: Array = BotPersona.PANEL) -> String:
 	@warning_ignore("integer_division")
 	var k := (seed_no - base) / (7 * maxi(per, 1))
-	return "%spersona%d" % [ver, BotPersona.PANEL[posmod(k, BotPersona.PANEL.size())]]
+	return "%spersona%d" % [ver, int(who[posmod(k, who.size())])]
+
+
+## 순수: 차례로 돌 사람들 (HH_PAIR_WHO=21.24.20 = 서툰·보통·능숙 층, 비면 기준 여덟).
+static func who_of(ask: String) -> Array:
+	return Array(ask.split(".", false)) if ask != "" else BotPersona.PANEL
 
 
 static func _env(key: String, other: String) -> String:
@@ -65,7 +74,7 @@ func _initialize() -> void:
 					push_error("[pair] 모르는 갈래나 도구: " + arm)
 					quit(1)
 					return
-				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3"))), cell])
+				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3")), who_of(OS.get_environment("HH_PAIR_WHO"))), cell])
 
 
 func _process(_dt: float) -> bool:
