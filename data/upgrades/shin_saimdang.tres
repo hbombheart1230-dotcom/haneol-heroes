@@ -52,7 +52,6 @@ icon = ExtResource("icon_critter_more")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0"), SubResource("Mod_critter_more_1")])
 
 [sub_resource type="Resource" id="Mod_critter_dmg_v0"]
@@ -86,7 +85,6 @@ icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 0.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_dmg_v0"), SubResource("Mod_critter_dmg_1"), SubResource("Mod_critter_dmg_2")])
 
 [sub_resource type="Resource" id="Mod_critter_long_0"]
@@ -115,7 +113,6 @@ icon = ExtResource("icon_critter_long")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0"), SubResource("Mod_critter_long_1")])
 
 [sub_resource type="Resource" id="Mod_critter_quick_0"]
@@ -148,7 +145,6 @@ icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 0.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 
 [sub_resource type="Resource" id="Mod_ink_long_0"]
@@ -170,7 +166,6 @@ icon = ExtResource("icon_ink_long")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_long_0")])
 
 [sub_resource type="Resource" id="Mod_ink_heavy_0"]
@@ -189,7 +184,6 @@ icon = ExtResource("icon_ink_heavy")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 2
 weight = 0.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 
 [sub_resource type="Resource" id="Mod_ink_dmg_v0"]
@@ -211,7 +205,6 @@ icon = ExtResource("icon_ink_dmg")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_canvas_wide_0"]
@@ -240,7 +233,6 @@ icon = ExtResource("icon_canvas_wide")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_wide_0"), SubResource("Mod_canvas_wide_1")])
 
 [sub_resource type="Resource" id="Mod_canvas_hold_0"]
@@ -259,7 +251,6 @@ icon = ExtResource("icon_canvas_hold")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 2
 weight = 0.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_hold_0")])
 
 [sub_resource type="Resource" id="Mod_canvas_dmg_v0"]
@@ -282,7 +273,6 @@ icon = ExtResource("icon_canvas_dmg")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_plum_heal_0"]
@@ -301,7 +291,6 @@ icon = ExtResource("icon_plum_heal")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 0.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_heal_0")])
 
 [sub_resource type="Resource" id="Mod_plum_dmg_v0"]
@@ -324,7 +313,6 @@ icon = ExtResource("icon_plum_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_vitality_v0"]
@@ -395,7 +383,6 @@ icon = ExtResource("icon_flower_bees")
 color = Color(0.62, 0.88, 0.48, 1)
 max_stacks = 1
 weight = 0.0
-branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_flower_bees_0")])
 
 [sub_resource type="Resource" id="Branch_ink"]

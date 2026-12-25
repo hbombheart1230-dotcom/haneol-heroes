@@ -89,6 +89,13 @@ func _lit() -> UpgradePool:
 			br.rule = row[1]
 			list.append(br)
 		_pool.branches = list
+		var cards: Array[UpgradeDef] = []
+		for u: UpgradeDef in _pool.upgrades:
+			u = u.duplicate() as UpgradeDef
+			var kind := String(u.id).split("_")[0]
+			u.branch = &"ink" if kind in ["ink", "canvas"] else (&"critter" if kind in ["critter", "plum", "flower"] else &"")
+			cards.append(u)
+		_pool.upgrades = cards
 	return _pool
 
 

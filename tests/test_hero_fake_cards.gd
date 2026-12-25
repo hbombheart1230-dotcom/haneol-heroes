@@ -123,7 +123,7 @@ func test_sundial_cards_have_different_tastes() -> void:
 	var strong := _props(_card("sj", "sejong", &"sundial_again"))
 	var long := _props(_card("sj", "sejong", &"sundial_long"))
 	assert_array(strong.keys()).contains_exactly(["more_sweeps"])  # 패 v4 (12-24): 숨은 받는 피해 %를 빼고 하나는 거듭, 하나는 오래
-	assert_array(long.keys()).contains_exactly(["slow_time", "mark_time", "mark_size"])  # 머리 위 시곗바늘도 그만큼 오래, 장마다 크게 (지름은 이미 화면 끝)
+	assert_array(long.keys()).contains_exactly(["radius", "slow_time", "mark_time", "mark_size"])  # 판이 넓어지고 (30: 0.85배에서 화면 끝까지) 시곗바늘도 그만큼 오래, 크게
 
 
 func test_sundial_marks_slowed_enemies_and_hero_hits_hurt_more() -> void:
