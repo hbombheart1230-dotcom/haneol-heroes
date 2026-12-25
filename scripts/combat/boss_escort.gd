@@ -63,9 +63,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var now := EnemyAttack.now_sec()
 	var a := boss.attack
 	_tidy(s)
+	_yield_follow(a, d, s)
 	var winding := a.state == EnemyAttack.State.WINDUP
 	var broken := BossBreak.broken(boss)
-	var idle := a.state == EnemyAttack.State.READY and not a.is_chaining()
+	var idle := a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())  # 평타를 끼우려는 참도 빈틈이 아니다
 	if winding and (BigHit.is_big(a.data) or named(a, d)):
 		s["big"] = true  # 사슬이 끝나 쉴 때까지 들고 있는다 (연속기 한가운데가 빈틈으로 보이지 않게)
 	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and idle and not broken):
@@ -83,6 +84,8 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 			s["serial"] = a.windup_serial  # 이 예고에는 한 번만 본다
 			if _go(sp, d, s, a):
 				s["over_at"] = now + d.overlap_every
+				s["cut"] = a.windup_serial
+				s["rested"] = false
 				_count("overlap")
 	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
 		if _go(sp, d, s, null):
@@ -97,16 +100,24 @@ static func quiet(boss: Enemy) -> bool:
 			or BossFrenzyRoar.roaring(boss) or boss.phase_invuln > 0.0
 
 
-## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 이어지는 타가 있으면 호위의 타 뒤로 넉넉히 늦다
-## (지옥은 기술 끝에 똑똑함 이어치기가 더 붙어, '끝 타'만 보면 겹침이 거의 안 나온다).
+## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 제 연속기의 마지막 타다 (늘 이어지는 같은 기술이 남았으면 아님).
+## 지옥은 기술 끝에 똑똑함 이어치기가 더 붙는데, 겹친 때에는 그것을 건너뛴다 (_yield_follow: 호위의 타가 그 자리를 대신한다).
 static func fits(a: EnemyAttack, d: BossEscortData) -> bool:
-	return a.data != null and not controls(a.data) and named(a, d) and next_strike(a) >= d.windup - d.lead + d.next_gap
-
-
-## 이 타가 떨어진 뒤 다음 타까지 (초, 이어치기가 없으면 INF).
-static func next_strike(a: EnemyAttack) -> float:
+	if a.data == null or controls(a.data) or not named(a, d):
+		return false
 	var f := a.data.follow_up
-	return INF if f == null else a.data.recovery + a.data.follow_gap + TellShowData.get_default().windup_for(f, a.tell_level)
+	return f == null or a.data.follow_if_evaded or StringName(f.move_name) != d.move
+
+
+## 겹친 대장의 타가 떨어지면 이어치기를 건너뛰고 잠깐 쉰다 (호위의 타와 대장의 다음 타가 한 순간에 오지 않게).
+static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> void:
+	if int(s.get("cut", -1)) != a.windup_serial:
+		return
+	if a.state == EnemyAttack.State.RECOVER:
+		a._skip_follow = true
+		if not bool(s.get("rested", false)):
+			s["rested"] = true
+			a._cooldown = maxf(a._cooldown, d.rest)
 
 
 ## 겹칠 예고 동안 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만).

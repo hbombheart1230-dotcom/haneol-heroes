@@ -174,6 +174,23 @@ func test_hell_overlap_starts_just_before_the_boss_strikes() -> void:
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)  # 한 예고에 한 번만
 
 
+## 겹친 대장의 타 뒤에는 이어치기 없이 쉰다.
+func test_the_boss_yields_its_follow_up() -> void:
+	var r := _pair("myeongnyang_1597", 2, Vector2(150, 100))
+	var b: Enemy = r[0]
+	_wind(b, r[2], 0.2)
+	b.attack.data = b.attack.data.duplicate()
+	b.attack.data.follow_up = EnemyAttackData.new()
+	BossEscort.tick(b, sp)
+	assert_int((r[1] as Enemy).attack.state).is_equal(EnemyAttack.State.WINDUP)
+	b.attack.state = EnemyAttack.State.RECOVER
+	b.attack._skip_follow = false
+	b.attack._cooldown = 0.2
+	BossEscort.tick(b, sp)
+	assert_bool(b.attack._skip_follow).is_true()
+	assert_float(b.attack._cooldown).is_equal_approx(0.9, 0.001)
+
+
 func test_normal_and_hard_never_overlap() -> void:
 	for mode in 2:
 		var r := _pair("myeongnyang_1597", mode, Vector2(150, 100))
@@ -197,11 +214,10 @@ func test_never_on_a_grab() -> void:
 	a.data.root_time = 0.8
 	assert_bool(BossEscort.fits(a, d)).is_false()
 	a.data.root_time = 0.0
-	a.data.follow_up = EnemyAttackData.new()  # 다음 타가 바로 이어지면 안 붙고, 넉넉히 늦으면 붙는다
-	a.data.follow_up.windup = 0.4
-	a.data.recovery = 0.2
+	a.data.follow_up = EnemyAttackData.new()  # 제 연속기가 남았으면 아니고, 뒤에 붙은 다른 수(똑똑함 이어치기)면 붙는다
+	a.data.follow_up.move_name = "묶기"
 	assert_bool(BossEscort.fits(a, d)).is_false()
-	a.data.follow_up.windup = 1.0
+	a.data.follow_up.move_name = ""
 	assert_bool(BossEscort.fits(a, d)).is_true()
 	a.data.kind = K.PULL
 	assert_bool(BossEscort.fits(a, d)).is_false()

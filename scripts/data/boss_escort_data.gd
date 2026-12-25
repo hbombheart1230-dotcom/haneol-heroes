@@ -28,5 +28,5 @@ extends Resource
 ## 대장이 치기 이만큼(초) 전에 호위가 예고를 시작한다.
 @export var lead: float = 0.3
 @export var overlap_every: float = 7.0
-## 대장의 다음 타는 호위의 타보다 이만큼(초) 넘게 늦어야 한다.
-@export var next_gap: float = 0.45
+## 겹친 타가 떨어진 뒤 대장이 쉬는 초 (이어치기는 건너뛴다): 다음 예고가 아무리 짧아도(0.45초) 호위의 타 뒤에 온다.
+@export var rest: float = 0.9
