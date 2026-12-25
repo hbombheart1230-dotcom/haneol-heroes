@@ -177,7 +177,7 @@ func test_guard_stands_before_the_long_aim() -> void:
 
 ## 방패와 활 사이가 한 몸 넘게 떨어지고, 치면서 걷는 영웅은 방패가 따라 돌아 막는다. 뛰면 앞질러 돌아간다.
 func test_guard_turns_with_the_hero_but_a_run_gets_around() -> void:
-	for speed: float in [120.0, 393.0]:
+	for speed: float in [240.0, 393.0]:
 		var g := _shield(Vector2(0, -300))
 		var guard: Enemy = g[0]
 		var bow: Enemy = g[1]
@@ -383,4 +383,5 @@ func test_passed_the_shield() -> void:
 	var guard := Vector2(0, -205)
 	assert_bool(FoePairMoves.passed(Vector2.ZERO, guard, bow, 48.0)).is_false()
 	assert_bool(FoePairMoves.passed(Vector2(200, -290), guard, bow, 48.0)).is_true()
-	assert_bool(FoePairMoves.passed(Vector2(0, -240), guard, bow, 48.0)).is_true()
+	assert_bool(FoePairMoves.passed(Vector2(0, -230), guard, bow, 48.0)).override_failure_message("방패로 곧장 걸어든 것은 돌아간 것이 아니다").is_false()
+	assert_bool(FoePairMoves.passed(Vector2(0, -260), guard, bow, 48.0)).is_true()

@@ -81,7 +81,11 @@ static func _count(kind: int, times: int) -> int:
 
 
 func _process(delta: float) -> void:
-	if _left > 0.0:
+	var hud := get_parent() as Hud
+	if hud and hud.state and not hud.state.is_playing() and _left > 0.0:  # 결과 화면 위에 남지 않게
+		_left = 0.0
+		queue_redraw()
+	if _left > 0.0 and not get_tree().paused:  # 패 고르기로 가려진 동안은 시간이 안 간다
 		_left = maxf(_left - delta, 0.0)
 		queue_redraw()
 

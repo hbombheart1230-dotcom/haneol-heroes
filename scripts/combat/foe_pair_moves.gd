@@ -212,11 +212,11 @@ static func guard_lost(p: FoePairs, hero: Node2D) -> bool:
 	return passed(hero.global_position, p.spot, p.waiter.global_position, p.move.around_deg)
 
 
-## 순수: 영웅이 방패를 돌아갔나 (쏘는 적에게서 방패보다 가깝거나, 방패에서 deg도 넘게 벗어남).
+## 순수: 영웅이 방패를 돌아갔나 (쏘는 적 코앞까지 파고들었거나 — 방패 앞으로 곧장 걸어든 것은 아님 —, 방패에서 deg도 넘게 벗어남).
 static func passed(hero: Vector2, guard: Vector2, shooter: Vector2, deg: float) -> bool:
 	var h := hero - shooter
 	var g := guard - shooter
-	return h.length() <= g.length() or absf(g.angle_to(h)) > deg_to_rad(deg)
+	return h.length() <= g.length() * 0.5 or absf(g.angle_to(h)) > deg_to_rad(deg)
 
 
 static func _first(p: FoePairs, hero: Node2D) -> void:
