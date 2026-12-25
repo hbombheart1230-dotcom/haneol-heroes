@@ -29,17 +29,20 @@ extends SynergyCall
 @export var slack: float = 40.0
 ## 글자마다 피해 (정음진 글자 한 타의 배). 센 적은 늘 끝 값.
 @export var hits: PackedFloat32Array = PackedFloat32Array([5, 5, 10])
-## 획의 반 굵기 (크기의 몫), 별이 되어 뜨는 높이 (px).
-@export var thick: float = 0.075
-@export var lift: float = 210.0
+## 획의 반 굵기 (크기의 몫), 그 밑에 까는 짙은 먹 테의 굵기 (획의 배: 누런 바닥에서도 글자가 읽히게), 별이 되어 뜨는 높이 (px).
+@export var thick: float = 0.085
+@export var rim: float = 1.55
+@export var lift: float = 95.0
 ## 적을 찾는 넓이 (성좌진의 별마다, px), 졸병이 밀리는 거리 (px), 글자마다 흔들림.
 @export var near: float = 200.0
 @export var push_px: float = 36.0
 @export var shakes: PackedFloat32Array = PackedFloat32Array([0.2, 0.2, 0.5])
 @export_group("별과 줄")
 @export var star_px: float = 26.0
-@export var ink_px: float = 14.0
-@export var light_px: float = 7.0
+@export var ink_px: float = 16.0
+@export var light_px: float = 24.0
+## 줄이 휘는 만큼 (길이의 몫): 곧으면 막대로 보인다.
+@export var bow: float = 0.14
 @export_group("소리")
 @export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]
 @export var pitches: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.0])

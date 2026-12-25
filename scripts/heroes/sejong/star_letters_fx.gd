@@ -3,9 +3,9 @@ extends Node2D
 ## 짝패 '별이 된 글자'의 그림과 한 방 (32): 큰 글자 셋이 한 박자에 하나씩 획이 모여 땅에 찍혀 '별' 한 글자가 되고, 잠깐 머문 뒤 차례로 오그라들며 떠올라 흰 별이 되고,
 ## 앞 별에서 뒤 별로 먹 선이 이어져 작은 별자리가 된다. 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별과 줄 = StarThread (성좌진 변형).
 ## 맞는 곳 = 찍힌 글자의 크기. 짜임은 첫 글자가 찍히기 lock_before초 전에, 센 적의 글자는 저마다 찍히기 lock_before초 전에 (slack 안에서만 따라가다) 못박는다 (비키면 빗나간다).
-## 땅의 글자는 몸 아래 층, 찍히는 순간과 셋이 다 모인 뒤(떼 속에서도 '별'로 읽히게 잠깐)만 몸 위 (적 예고 테 아래). 그리기 = 글자마다 하나 + 먹 선 + 빛.
+## 땅의 글자는 몸 아래 층, 찍히는 순간부터 몸 위 (떼 속에서도 '별'로 읽히게) (적 예고 테 아래). 그리기 = 글자마다 둘 (먹 테, 획) + 먹 선 + 빛.
 
-const PRESS := 0.08  ## 찍히는 순간 앞뒤로 몸 위에 있는 시간 (초)
+const PRESS := 0.08  ## 찍히기 이만큼 전부터 몸 위 (초)
 
 var ctx: SkillContext
 var eff: SynergyStarLetters
@@ -74,8 +74,17 @@ func _letter(i: int) -> MeshInstance2D:
 	mids.resize(12)
 	var pic := MeshInstance2D.new()
 	pic.mesh = SjBrushMesh.letter(ch, 1)
-	pic.material = SjBrushMesh.material({"kind": 0, "fly": eff.write * 0.4, "stamp_at": eff.write, "strokes": n, "from": from, "mids": mids,
-		"size": eff.sizes[i], "thick": eff.sizes[i] * eff.thick, "age": -1.0})
+	var look := {"kind": 0, "fly": eff.write * 0.4, "stamp_at": eff.write, "strokes": n, "from": from, "mids": mids,
+		"size": eff.sizes[i], "thick": eff.sizes[i] * eff.thick, "age": -1.0}
+	pic.material = SjBrushMesh.material(look)
+	var under := MeshInstance2D.new()  # 같은 획을 더 굵은 먹으로
+	under.mesh = pic.mesh
+	under.show_behind_parent = true
+	for c: String in ["hot", "gold", "deep", "ink"]:
+		look[c] = Color(StarThread.INK, 1.0)
+	look["thick"] *= eff.rim
+	under.material = SjBrushMesh.material(look)
+	pic.add_child(under)
 	pic.visible = false
 	add_child(pic)
 	return pic
@@ -156,11 +165,12 @@ func _show(i: int) -> void:
 	if not pic.visible:
 		return
 	pic.position = spots[i].lerp(star(i), up)
-	pic.scale = Vector2.ONE * lerpf(1.0, 0.1, up)
+	pic.scale = Vector2.ONE * lerpf(1.0, 0.16, up)
+	((pic.get_child(0) as MeshInstance2D).material as ShaderMaterial).set_shader_parameter("age", age)
 	var m := pic.material as ShaderMaterial
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("heat", maxf(exp(-(age - eff.write) * 7.0) if age >= eff.write else 0.0, up))  # 별에 가까울수록 희게
-	var over := 1 if age > eff.write - PRESS and (age < eff.write + PRESS or _t > stamp_at(spots.size() - 1) - PRESS) else 0
+	var over := 1 if age > eff.write - PRESS else 0
 	if over != _over[i]:
 		_over[i] = over
 		pic.z_as_relative = false
@@ -174,27 +184,32 @@ func shown() -> float:
 
 
 ## 앞 별에서 뒤 별로 이어진 줄들.
-func _lines(px: float, c: Color) -> StarThread:
+func _lines(px: float, c: Color, flash: bool) -> StarThread:
 	var out := StarThread.new()
 	for i in range(1, spots.size()):
 		var k := clampf((_t - star_at(i)) / eff.link, 0.0, 1.0)
 		if k > 0.0:
 			var a := star(i - 1)
-			var b := a.lerp(star(i), k)
-			out.line(PackedVector2Array([a, a.lerp(b, 0.5), b]), px, Color(c, c.a * shown()))
+			var b := star(i)
+			var side := (b - a).orthogonal() * eff.bow * (1.0 if i % 2 == 1 else -1.0)
+			var way := PackedVector2Array()
+			for q in 9:
+				var h := k * q / 8.0
+				way.append(a.lerp(b, h) + side * sin(PI * h))
+			out.line(way, px, Color(c, c.a * shown() * (exp(-maxf(_t - star_at(i) - eff.link, 0.0) * 12.0) if flash else 1.0)))
 	return out
 
 
 func _draw() -> void:
-	_lines(eff.ink_px, StarThread.INK).flush(self, StarThread.LINE)
+	_lines(eff.ink_px, StarThread.INK, false).flush(self, StarThread.LINE)
 
 
 func _draw_light(c: Node2D) -> void:
-	_lines(eff.light_px, StarThread.WHITE).flush(c, StarThread.LINE)
+	_lines(eff.light_px, StarThread.WHITE, true).flush(c, StarThread.LINE)
 	var out := StarThread.new()
 	for i in spots.size():
 		var since := _t - star_at(i)
-		var born := clampf(since / 0.06 + 1.0, 0.0, 1.0)
+		var born := clampf(since / 0.1 + 1.0, 0.0, 1.0)
 		if born > 0.0:  # 글자가 다 오그라들기 직전에 맺혀 한 번 크게 반짝인다
 			out.dot(star(i), eff.star_px * (1.0 + 1.5 * exp(-maxf(since, 0.0) * 10.0)), born * shown())
 	out.flush(c, StarThread.glow())
