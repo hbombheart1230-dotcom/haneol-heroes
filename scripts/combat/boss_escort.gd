@@ -9,6 +9,8 @@ extends RefCounted
 const STATE := &"boss_escort"
 const MINE := &"boss_escort_attack"
 const CAME := &"boss_escort_called"
+## 호위가 제 공격을 미루고 기다리는 중 (이때까지, 초): 이어 노리기 (LandingRead)도 이 적은 안 고른다.
+const WAIT := &"boss_escort_wait"
 ## 끼어든 수 (시험·시뮬 셈): cover · overlap · side (피하는 쪽이 달라 넘김).
 static var counts := {}
 ## 돌진·찌르기의 양옆 띠가 터지고 난 초 (BossFeelData.lane_flanks).
@@ -85,6 +87,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	if broken or quiet(boss):
 		s.erase("held")
 		_ready(sp, d, s, now)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
+		_twins_wait(sp, d, now)
 		if now < float(s["open"]):
 			s["open"] = maxf(float(s["open"]), now + KEEP)  # 쉼 동안 빈틈이 닫히지 않게
 		return
@@ -157,7 +160,26 @@ static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: floa
 		s["held"] = now
 	s["held_seen"] = now
 	if now - float(s["held"]) <= d.wait_max:
-		e.attack._cooldown = maxf(e.attack._cooldown, 0.2)
+		_wait(e, now)
+
+
+static func _wait(e: Enemy, now: float) -> void:
+	e.attack._cooldown = maxf(e.attack._cooldown, 0.2)
+	e.set_meta(WAIT, now + 0.1)
+
+
+static func waiting(e: Enemy) -> bool:
+	return e.has_meta(WAIT) and EnemyAttack.now_sec() < float(e.get_meta(WAIT))
+
+
+## 광폭이 같은 정예를 하나 더 부르는 전장 (만주·요동·쓰시마·4군·초충도): 메우는 것은 하나지만, 그로기와 쉼에는 그 짝도 가만히 있는다.
+static func _twins_wait(sp: EnemySpawner, d: BossEscortData, now: float) -> void:
+	var first := find(sp, d)
+	for c in sp.get_children():
+		var e := c as Enemy
+		if e and e != first and e.data and e.data.id == d.id and e.has_meta(BossFrenzyRoar.SUMMONED) and e.health and not e.health.is_dead() \
+				and e.attack and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
+			_wait(e, now)
 
 
 ## 빈틈을 메우는 동안 대장이 쉬는 초: 호위의 예고 + 돌진.

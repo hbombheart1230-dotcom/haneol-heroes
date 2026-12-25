@@ -52,3 +52,54 @@ func test_no_escort_ever_stands_in_a_line() -> void:
 		assert_object(GruntSquads.squad_of(e.brain.id)).override_failure_message(String(d.id)).is_null()
 		assert_bool(e.brain.squad_holds()).override_failure_message(String(d.id)).is_false()
 	assert_int(seen.size()).is_greater_equal(9)
+
+
+## 대장이 그로기인 동안 (영웅의 보상) 호위도, 광폭이 하나 더 부른 같은 정예도 기다리고, 이어 노리기도 이들을 고르지 않는다. 끝나면 다시 고른다.
+func test_nobody_spends_the_escort_during_groggy() -> void:
+	BossSim.reset_globals()
+	var now := [100.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 100)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	sp.horde_enabled = false
+	sp.difficulty_mode = 1
+	add_child(sp)
+	sp.set_physics_process(false)
+	var st := load("res://data/stages/manchuria_395.tres") as StageTheme
+	sp.elite_data = st.elite
+	var b := sp.spawn_at(BossModePick.apply(st.boss), Vector2.ZERO)
+	var d := BossEscort.data_of(b)
+	var pair: Array[Enemy] = []
+	for at: Vector2 in [Vector2(180, 100), Vector2(-180, 100)]:
+		pair.append(sp.spawn_at(load(ENEMIES + String(d.id) + ".tres"), at))
+	for e: Enemy in [b] + pair:
+		e.set_physics_process(false)
+		e.difficulty_mode = 1
+		e.phase_invuln = 0.0
+		e.attack.cancel()
+		e.attack.hold_left = 0.0
+		e.attack._cooldown = 0.0
+	for e in pair:
+		e.set_meta(BossFrenzyRoar.SUMMONED, true)
+	var reads := LandingRead.attach(sp)
+	reads.set_physics_process(false)
+	for e in pair:
+		assert_bool(reads.can_read(e)).is_true()
+	b.set_meta(BossBreak.UNTIL, now[0] + 1.0)
+	BossEscort.tick(b, sp)
+	for e in pair:
+		assert_float(e.attack._cooldown).is_greater_equal(0.2)
+		assert_bool(reads.can_read(e)).is_false()
+	now[0] += 1.2
+	for e in pair:
+		assert_bool(reads.can_read(e)).is_true()
+	EnemyAttack.clock = Callable()
+	BossSim.reset_globals()

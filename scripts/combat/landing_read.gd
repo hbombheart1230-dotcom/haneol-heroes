@@ -173,7 +173,7 @@ func _pick() -> void:
 func can_read(e: Enemy) -> bool:
 	return e != author and _alive(e) and CommanderSpacing.yields(e) and not FoePairs.helper(e.data) and e.formation == null and on_for(e) \
 		and e.attack != null and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and not e.is_stunned() \
-		and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
+		and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) and not BossEscort.waiting(e) \
 		and FightSense.on_screen(sp, e.global_position) != 0
 
 
