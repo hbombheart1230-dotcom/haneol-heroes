@@ -80,7 +80,7 @@ vec4 ground() {
 	if (sum.r + has.x + has.y < 0.001) {
 		return vec4(0.0);
 	}
-	float rag = (big(wp * 0.0085) - 0.5) * 46.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	float rag = (big(wp * 0.0065) - 0.5) * 80.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
 	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
 	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
