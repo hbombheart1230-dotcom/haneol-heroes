@@ -15,9 +15,9 @@ static func finish(s: JeongeumSkill, ctx: SkillContext, at: Vector2) -> void:
 	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 		return
 	if s.stamp_ratio > 0.0:
-		var foe := StrongestFoe.of(ctx.enemies_in_radius(at, reach(s)))
+		var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(at, reach(s)), at))
 		if foe:
-			StampLetterFx.spawn(ctx, foe, roundi(s.damage * s.stamp_ratio), s.over_z if s.over_z >= 0 else 5)
+			StampLetterFx.spawn(ctx, foe, roundi(s.damage * s.stamp_ratio), s.over_z if s.over_z >= 0 else 5, at)
 	else:
 		GaleLettersFx.spawn(ctx, s.letters, at, roundi(s.damage * s.gale_ratio))
 

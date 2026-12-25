@@ -169,6 +169,32 @@ func test_stamp_moves_on_when_the_foe_falls() -> void:
 	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1])
 
 
+## 찍히기 0.1초 전에 자리를 정한다: 그 앞의 움직임은 따라가고, 그 뒤에 크게 뛰면 빗나간다.
+func test_stamp_misses_a_foe_that_leaps_after_the_lock() -> void:
+	for late: bool in [false, true]:
+		var r := _finish(&"jeong_stamp", [[Vector2(40, 0), BOSS]])
+		var fx: StampLetterFx = r.fx.back()
+		fx.set_physics_process(false)
+		var foe: Enemy = r.foes[0]
+		_run(fx, fx._hit_at - (fx.d.stamp_lock * 0.5 if late else fx.d.stamp_lock + 0.2))
+		foe.global_position += Vector2(200, 0)
+		_run(fx, 3.0)
+		assert_bool(fx.stamped).is_true()
+		assert_int(int(foe.get_meta(&"n"))).override_failure_message("늦게 뜀 %s" % late).is_equal(0 if late else 1)
+		fx.free()
+
+
+## 고리 자리에서 PICK 밖의 적은 고르지도, 밖으로 따라가지도 않는다. 세운 것과 숨은 적도 고르지 않는다.
+func test_stamp_stays_in_reach() -> void:
+	assert_int(_finish(&"jeong_stamp", [[Vector2(StrongestFoe.PICK + 30, 0), BOSS]]).fx.size()).is_equal(0)
+	var r := _finish(&"jeong_stamp", [[Vector2(300, 0), BOSS]])
+	var fx: StampLetterFx = r.fx.back()
+	r.foes[0].global_position = Vector2(700, 0)
+	_run(fx, 3.0)
+	assert_float(fx.global_position.length()).is_less_equal(StrongestFoe.PICK + 0.1)
+	assert_int(int(r.foes[0].get_meta(&"n"))).is_equal(0)
+
+
 func test_cards_open_both_sides() -> void:
 	var two := FormSides.cards(SJ, &"tap")
 	assert_array(two.map(func(u: UpgradeDef) -> String: return String(u.id))).is_equal(["jeong_gale", "jeong_stamp"])
