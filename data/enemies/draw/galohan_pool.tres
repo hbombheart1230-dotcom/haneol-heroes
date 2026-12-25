@@ -22,6 +22,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Gu_charge_spin"]
 script = ExtResource("2_atk")
+resource_name = "ride_spin"
 kind = 4
 anim = &"run"
 live_anim = &"l1_attack"
@@ -39,6 +40,7 @@ draw_name = "돌진 회전 베기"
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_atk")
+resource_name = "chop_follow"
 drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"

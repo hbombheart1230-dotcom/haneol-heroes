@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 소다 거인이 밟고 떨어지는 대마도 모래와 화약 연기 (30): 바닥보다 밝은 모래 → 잿빛 연기. 그을음 없음.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 0.96, 0.86, 1)
+core = Color(0.93, 0.84, 0.68, 1)
+body = Color(0.76, 0.66, 0.53, 1)
+deep = Color(0.45, 0.37, 0.3, 1)
+ink = Color(0.16, 0.12, 0.09, 1)

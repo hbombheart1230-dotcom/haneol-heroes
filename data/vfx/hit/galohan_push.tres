@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 갈로한 밀어내기 (30): 발밑에서 흙바람이 둘레로 낮게 밀려난다. 판정이 온 둘레라 한쪽으로 긋지 않는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.36
+trail = 0.2
+life = 0.65
+jets = true
+from = 0.35
+rise = 0.42
+thick = 0.18
+chips = true
+chip_size = 0.09
+chip_from = 0.45
+chip_rise = 0.25
+chip_long = 1.2
+chip_dark = Color(0.42, 0.29, 0.17, 1)
+chip_light = Color(1, 0.86, 0.6, 1)
+dust = 22
+dust_size = 0.8
+dust_time = 0.6
+dust_rise = 0.14
+dust_alpha = 1.0
+cool = 0.0
+reach = 1.08

@@ -169,6 +169,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if w and far:
 			BossFlagFar.sturdy(w, far.flag_hp_mult)
 		if w:
+			PlantHit.on_plant(e, w)  # 솟으며 흙이 튐 (오시와케 방패벽)
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
 			BossPresence.on_plant(e, w)  # 보스 틀: 군기 크게 + 먹 튐
