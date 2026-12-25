@@ -232,7 +232,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			elif again:
 				storm.land_again(at, sr + splash_edge_px)
 			elif big:
-				storm.land_big(at, sr + splash_edge_px)
+				storm.land_big(at, sr + splash_edge_px, leap_count > 0)
 			else:
 				storm.land(at, sr + splash_edge_px)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)

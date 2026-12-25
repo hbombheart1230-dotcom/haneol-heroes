@@ -144,13 +144,14 @@ func land(at: Vector2, reach: float, faint: bool = false) -> void:
 
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
-func land_big(at: Vector2, reach: float) -> void:
+## soft = 땅의 빛만 0.1초 뒤 반으로 (튀는 벼락의 첫 줄이 묻히지 않게, 갈라진 땅은 그대로).
+func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 2.0, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
-	_light(at, reach * 3.2, 0.75)
+	_light(at, reach * 3.2, 0.3 if soft else 0.75)
 	var set_no := _pick(&"big_crack")
 	var ground := Transform2D(0.0, Vector2(reach, reach * SQUASH) * GROUND_K, 0.0, at)
-	_big_cracks.put(ground, _now, 0.0, set_no, 1.0, 1.6, 1.6)
-	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.62, 0.62)
+	_big_cracks.put(ground, _now, 0.0, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
+	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
 	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
