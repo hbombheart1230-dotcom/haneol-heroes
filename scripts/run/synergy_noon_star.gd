@@ -53,6 +53,7 @@ static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	c.radius_base *= k
 	c.radius = c.radius_base
 	c.fall_size *= k
+	c.hit_vfx_once = true  # 먹 튀김은 가장 센 적에게만 (NoonStarFx._land: 졸병 열둘이 한 틀에 맞으면 그리기가 40 늘었다)
 	c.vfx_hit = null  # 맞은 적마다의 금빛 부채는 바늘 타격과 같은 그림이라 발밑의 터짐을 덮었다
 	c.impact_sfx = &""
 	c.impact_sfx_early = &""

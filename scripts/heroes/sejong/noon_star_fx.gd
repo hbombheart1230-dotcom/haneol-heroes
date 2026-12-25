@@ -70,6 +70,9 @@ func _land() -> void:
 	var near := BeatHits.alive(ctx.enemies_in_radius(aim, star.radius))
 	if foe in near:
 		foe.health.damaged.connect(_reel, CONNECT_ONE_SHOT)
+	for en in near:
+		if en != foe:
+			ctx.plain_hit(en)
 	BossHitFx.play(eff.land_hit, aim, star.radius)
 	hits = star.strike(ctx, aim, star.damage, star.radius)
 	_sound(eff.land_sfx, eff.land_db, 1.0)
