@@ -298,7 +298,7 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 
 ## 고르기 (BossPatternPicker.pick + 다시 쓰기 기다림 used_at).
 func pick_next(dist: float) -> EnemyAttackData:
-	return BossPatternPicker.pick(patterns, last_kind, dist, FightRng.f(), used_at, age)
+	return BossPatternPicker.next_of(self, dist, FightRng.f())
 
 
 ## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리 (판정은 EnemyAttackHit).

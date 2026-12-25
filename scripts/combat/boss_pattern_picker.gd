@@ -5,6 +5,11 @@ extends RefCounted
 ## 닿는 것이 없으면 가장 멀리 닿는 것 (돌진처럼 거리를 좁히는 공격). min_range가 있는 공격은 영웅이 그보다 멀 때만.
 
 
+## 바로 앞 공격의 첫 타 (EnemyAttackPhase.begin), 그것을 되풀이하지 않는 적인가 (중장, BossStaging).
+const HEAD := &"attack_head"
+const FRESH_HEAD := &"attack_fresh_head"
+
+
 ## 공격 꼴 열쇠: 종류, 뛰어들기·솟기(leap)는 같은 내려치기 종류라도 다른 수로 (그림자가 따라와 내 자리에 떨어짐).
 ## 정예 바탕이 [내려치기, 뛰어들기]뿐일 때 둘 다 같은 종류로 빠져 같은 공격을 연달아 고르던 것 (1장 한 수, test_mid_boss_fights).
 ## 뛰지 않는 공격은 종류 번호 그대로 (옛 last_kind와 같음), leap은 100·200을 더한다.
@@ -39,6 +44,27 @@ static func _ready(a: EnemyAttackData, used_at: Dictionary, now: float) -> bool:
 ## used_at 열쇠: 기술 이름(move_name)이 있으면 그것 — 단계·난이도 사본으로 데이터가 바뀌어도 기다림이 이어진다 (검토 12-13). 없으면 데이터.
 static func key_of(a: EnemyAttackData) -> Variant:
 	return a.move_name if a.move_name != "" else a
+
+
+## 이 적의 다음 공격 (EnemyAttack.pick_next).
+static func next_of(a: EnemyAttack, dist: float, roll: float) -> EnemyAttackData:
+	if a.has_meta(FRESH_HEAD) and a.has_meta(HEAD):
+		return pick_fresh(a.patterns, a.last_kind, a.get_meta(HEAD), dist, roll, a.used_at, a.age)
+	return pick(a.patterns, a.last_kind, dist, roll, a.used_at, a.age)
+
+
+## 중장의 고르기 (12-25): 바로 앞 '타'의 종류만 보면 연발·이어치기의 끝 타가 첫 타와 달라서, 같은 연발이 잇달아 나오거나 (모리 칼 던지기 88%)
+## 오히려 그것밖에 안 남았다 (4군 기마: 베고 돌진 뒤엔 돌진이 빠져 또 베기). 바로 앞 공격의 첫 타 head를 먼저 뺀다.
+##   차례: 종류도 다르고 닿는 것 → 종류는 같아도 닿는 것 → 닿는 것이 head뿐이면 head (서서 기다리지 않는다) → 예전 고르기.
+static func pick_fresh(list: Array, last_kind: int, head: EnemyAttackData, dist: float, roll: float, used_at: Dictionary = {}, now: float = 0.0) -> EnemyAttackData:
+	var last_k := last_kind % 100 if last_kind >= 0 else -1
+	var near: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range and dist <= a.trigger_range and _ready(a, used_at, now))
+	var other: Array = near.filter(func(a: EnemyAttackData) -> bool: return a != head)
+	var kinds: Array = other.filter(func(a: EnemyAttackData) -> bool: return kind_of(a) != last_k)
+	for pool: Array in [kinds, other, near]:
+		if not pool.is_empty():
+			return pool[mini(int(roll * pool.size()), pool.size() - 1)]
+	return pick(list, last_kind, dist, roll, used_at, now)
 
 
 ## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.

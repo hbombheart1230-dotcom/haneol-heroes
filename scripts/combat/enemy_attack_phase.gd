@@ -36,6 +36,8 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a.windup_serial += 1
 	EnemyAttack.windups_started += 1
 	a._chain_hit = a._chained
+	if not a._chain_hit:
+		a.set_meta(BossPatternPicker.HEAD, a.data)  # 이번 공격의 첫 타 (다음 고르기가 본다)
 	a._chained = false
 	a.first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if a.guard_next:
