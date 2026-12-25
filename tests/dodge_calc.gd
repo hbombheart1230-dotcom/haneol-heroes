@@ -104,10 +104,15 @@ static func has_flanks(e: EnemyData, d: EnemyAttackData) -> bool:
 	return m != null and m.place == BossMarkData.Place.FLANKS
 
 
+## 가운데가 처음부터 보이는 공격인가 (TellShowData.middle_told와 같은 규칙): 양옆 띠, 또는 둘레 원이 깔리고 가운데도 친다.
+static func has_beside(e: EnemyData, d: EnemyAttackData) -> bool:
+	return has_flanks(e, d) or (d.marks != null and d.marks.place == BossMarkData.Place.AROUND and (d.kind != EnemyAttackData.Kind.SLAM or d.radius > 0.0))
+
+
 ## 바닥 예고 보이기 (TellShowData): now = 내내, late = 맞기 late_window초 전부터만, none = 바닥 없음 (몸짓·소리만).
-static func floor_mode(d: EnemyAttackData, diff: int, flanked := false) -> String:
-	if flanked:
-		return "now"  # 양옆 띠가 깔리는 줄은 가운데도 처음부터 (TellShowData.flanked)
+static func floor_mode(d: EnemyAttackData, diff: int, told := false) -> String:
+	if told:
+		return "now"  # 곁에 표시가 깔리면 가운데도 처음부터 (TellShowData.middle_told)
 	var ts := TellShowData.get_default()
 	var m := ts.mode_for(diff)
 	if m == TellShowData.Mode.LATE and not ts.keeps_floor(d):
@@ -138,7 +143,7 @@ static func row(e: EnemyData, d: EnemyAttackData, hero: HeroData, diff: int, dis
 		mh.append(maxf(DodgeGeom.margin(w, r, th), -9.99))
 	var dmg := damage(e, d, hero.max_hp, diff, pilsal)
 	return {"name": label(d), "idx": idx, "kind": d.kind, "windup": w, "px": px, "exit": t, "m": m, "m_hit": mh, "exit_hit": th, "dmg": dmg,
-		"hits": ceili(float(hero.max_hp) / maxf(dmg, 1.0)), "threat": px > 0.0 and dmg > 0, "floor": floor_mode(d, diff, has_flanks(e, d)),
+		"hits": ceili(float(hero.max_hp) / maxf(dmg, 1.0)), "threat": px > 0.0 and dmg > 0, "floor": floor_mode(d, diff, has_beside(e, d)),
 		"min_range": d.min_range, "marks": d.marks != null, "draw": d.draw_name != "", "rate": 0.0, "pilsal": pilsal,
 		"repeat": d.chain_repeat}
 

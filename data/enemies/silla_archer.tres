@@ -85,6 +85,31 @@ draw_tags = PackedStringArray("ranged")
 move_tag = &"원1"
 live_anim = &"l1_attack"
 
+[sub_resource type="Resource" id="Shot_open"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 480.0
+windup = 0.9
+damage = 12
+cooldown = 2.2
+recovery = 0.2
+bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("Shot_2")
+follow_gap = 0.2
+projectile_speed = 820.0
+projectile_range = 650.0
+projectile_radius = 14.0
+kite_while_aiming = 0.5
+strike_sfx = &"e_gun"
+fire_vfx = ExtResource("muzzle")
+smoke_vfx = ExtResource("smoke")
+shot_look = ExtResource("ball")
+draw_tags = PackedStringArray("ranged")
+move_tag = &"원1"
+live_anim = &"l1_attack"
+
 [sub_resource type="Resource" id="Plant"]
 script = ExtResource("2_attack")
 kind = 0
@@ -126,7 +151,8 @@ contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0
 color = Color(0.35, 0.75, 0.4, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("Plant")])
+; 둘째 공격 (12-25): 방패를 세우지 않고 바로 쏘는 3연발 — 방패 세우기 하나만 되풀이하던 것. Plant의 이어치기(Shot_1)와 다른 것이라야 번갈아 셈한다.
+patterns = Array[ExtResource("2_attack")]([SubResource("Plant"), SubResource("Shot_open")])
 preferred_range = 320.0
 knockback_scale = 0.15
 stun_scale = 0.5
