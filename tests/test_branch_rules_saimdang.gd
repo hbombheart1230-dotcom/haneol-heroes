@@ -93,7 +93,7 @@ func _lit() -> UpgradePool:
 		for u: UpgradeDef in _pool.upgrades:
 			u = u.duplicate() as UpgradeDef
 			var kind := String(u.id).split("_")[0]
-			u.branch = &"ink" if kind in ["ink", "canvas"] else (&"critter" if kind in ["critter", "plum", "flower"] else &"")
+			u.branch = &"ink" if kind in ["ink", "canvas"] else (&"critter" if kind in ["critter", "plum", "flower"] and u.id != &"plum_wide" else &"")
 			cards.append(u)
 		_pool.upgrades = cards
 	return _pool
