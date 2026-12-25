@@ -124,7 +124,8 @@ func _dodged() -> Enemy:
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e and _alive(e) and CommanderSpacing.yields(e) and e.attack and e.attack.state == EnemyAttack.State.WINDUP \
-				and not e.attack.is_shoot() and e.attack.contains(from):
+				and not e.attack.is_shoot() and not e.attack.is_chain_hit() \
+				and (e.attack._evaded or (e.attack.windup_left() <= 0.0 and e.attack.contains(from))):  # 이어 친 타를 피한 것은 안 센다 (셋이 됨)
 			return e
 	return null
 
@@ -212,7 +213,10 @@ func spare(e: Enemy, d: EnemyAttackData, at: Vector2) -> float:
 	var a := EnemyAttack.new(d)
 	_nail(a, e.global_position, at)
 	var px := walk_out(a, at, sp)
-	return TellShowData.get_default().windup_for(d, e.attack.tell_level) - data.react - px / maxf(_hero.move_speed * data.walk_k, 1.0)
+	if _hero.cc_guard.rooted() or _hero.cc_guard.pulling() or _hero.hinder.walk_blocked():
+		return -FAR
+	var speed := _hero.move_speed * minf(data.walk_k, PlayerMove.slow_factor(_hero))
+	return TellShowData.get_default().windup_for(d, e.attack.tell_level) - data.react - px / maxf(speed, 1.0)
 
 
 ## 겨눈 도형에서 걸어 나가는 가장 짧은 거리 (px, 16방향, 전장 안으로만). 길이 없으면 FAR.
@@ -241,14 +245,14 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	if not can_read(reader) or (_alive(author) and author.attack.is_chaining()):  # 피한 공격의 주인이 스스로 이어 치면 비켜 준다 (이어서 셋 없음)
+	if not _alive(reader) or not can_read(reader) or reader.attack.hold_left > 0.1 or not _hold_author():  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
 		drop()
 		return
 	_hush()
 	reader.attack.hold(0.1)
 	if left > 0.0:
 		return
-	if _hero.is_dashing() or _telling():  # 앞 예고가 끝난 뒤, 내닫는 중이 아닐 때만 시작
+	if _hero.is_dashing() or _telling() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중이 아닐 때만 시작
 		if left <= -data.wait_max:
 			drop()
 		return
@@ -282,6 +286,22 @@ func _start(at: Vector2) -> void:
 	step = Step.TELL
 
 
+## 피한 공격의 주인은 이번 '피한 자리 다시 치기'를 쉰다 (다른 적장이 대신 노린다 — 이어서 셋 없음). 못 말리는 이어치기 (연타)면 false = 이쪽이 비킨다.
+func _hold_author() -> bool:
+	if not _alive(author):
+		return true
+	var a := author.attack
+	if a.is_chaining():
+		return false
+	if a.state != EnemyAttack.State.RECOVER or a.data.follow_up == null or a._skip_follow:
+		return true
+	if not a.data.follow_if_evaded:
+		return false
+	a._skip_follow = true
+	a._cooldown = a.data.cooldown
+	return true
+
+
 ## 이번 한 번만 쓰는 사본: 이어치기·따라 겨눔 없음, 빗나가면 긴 빈틈.
 func once(src: EnemyAttackData) -> EnemyAttackData:
 	var d := src.duplicate() as EnemyAttackData
@@ -292,6 +312,7 @@ func once(src: EnemyAttackData) -> EnemyAttackData:
 	d.draw_name = ""
 	d.miss_recovery = maxf(maxf(src.recovery, src.miss_recovery), data.open_time)
 	d.set_meta(MINE, true)
+	d.remove_meta(CommanderKit.BIG)  # 졸병이 함께 치지 않게 (CommanderBeat.join): 걸어 나갈 길은 이 공격 하나로 셈했다
 	return d
 
 
@@ -335,6 +356,12 @@ func _pairs_busy() -> bool:
 	return p != null and p.step != FoePairs.Step.REST
 
 
+## 협공이 e를 세워 두었나 (기다리는 짝, 깨진 뒤의 머뭇거림).
+func _pair_stands(e: Enemy) -> bool:
+	var p := FoePairs.of(sp)
+	return p != null and (p._dazed == e or (p.step != FoePairs.Step.REST and p.waiter == e))
+
+
 func _restore() -> void:
 	if _was and _alive(reader) and reader.attack.data.has_meta(MINE):
 		reader.attack._skip_follow = reader.attack.state == EnemyAttack.State.RECOVER
@@ -354,7 +381,7 @@ func drop() -> void:
 
 
 func _end(used: bool = true) -> void:
-	if is_instance_valid(reader):
+	if is_instance_valid(reader) and not _pair_stands(reader):
 		reader.remove_meta(BossPilsalAnswer.STAND)
 	if used:
 		rest = data.every

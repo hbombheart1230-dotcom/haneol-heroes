@@ -49,7 +49,8 @@ func _tick() -> void:
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e and not e.health.is_dead():
-			e.attack._cooldown = maxf(e.attack._cooldown, 0.05)  # 제 공격은 시작하지 않는다 (이어 노리기만 본다)
+			if not e.attack.is_chaining():  # 이어치기는 막지 않는다
+				e.attack._cooldown = maxf(e.attack._cooldown, 0.05)  # 제 공격은 시작하지 않는다 (이어 노리기만 본다)
 			e.attack.tick(DT, e.global_position, player)
 
 
@@ -67,10 +68,9 @@ func _dodge(land: Vector2) -> void:
 	a.attack._cooldown = 0.0
 	a.attack.hold_left = 0.0
 	assert_bool(a.attack.begin_windup(a.global_position, player)).is_true()
-	a.attack.data = a.attack.data.duplicate()
-	a.attack.data.follow_up = null
 	player._dash_start_pos = player.global_position
 	player.global_position = land
+	a.attack._evaded = true  # EnemyAttackHit.check_escape가 하는 일
 	player.register_evade()
 
 
@@ -194,6 +194,51 @@ func test_foe_pairs_come_first() -> void:
 	_run(0.05)
 	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_false()
+
+
+## 피한 공격의 주인은 다시 치기를 쉰다: 노린 적장의 공격과 빈틈이 끝날 때까지 다른 예고가 없다 (이어서 셋 없음).
+func test_first_foe_does_not_strike_again() -> void:
+	a.attack.data = a.attack.patterns[0]
+	assert_bool(a.attack.data.follow_if_evaded).override_failure_message("중장의 큰 공격에는 다시 치기가 붙어 있다").is_true()
+	_dodge(Vector2(-60, 160))
+	_run(2.0, func() -> bool: return reads.step == LandingRead.Step.TELL)
+	player.global_position += b.attack.aim_dir.orthogonal() * 80.0
+	var again := [false]
+	_run(2.2, func() -> bool:
+		again[0] = again[0] or a.attack.state == EnemyAttack.State.WINDUP
+		return false)
+	assert_bool(again[0]).is_false()
+	assert_int(int(reads.counts["tell"])).is_equal(1)
+
+
+## 노려보던 적장이 죽어 사라져도 오류 없이 접는다.
+func test_reader_freed_while_looking() -> void:
+	_dodge(Vector2(-60, 160))
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.LOOK)
+	b.free()
+	_run(0.05)
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+
+
+## 묶였거나 아주 느려진 영웅은 노리지 않는다 (걸어서 못 나간다).
+func test_never_on_a_bound_or_slowed_hero() -> void:
+	player.slow_for(5.0, 0.1)
+	_dodge(Vector2(-60, 160))
+	_run(1.2)
+	assert_int(int(reads.counts["look"])).is_equal(0)
+
+
+## 졸병이 같은 박자로 끼지 않는다. 이어 친 타를 피한 것은 세지 않는다.
+func test_no_grunts_and_no_chain_hits() -> void:
+	var d := EnemyAttackData.new()
+	d.set_meta(CommanderKit.BIG, true)
+	assert_bool(reads.once(d).has_meta(CommanderKit.BIG)).is_false()
+	_tick()
+	a.attack._chained = true
+	a.attack._cooldown = 1.0
+	_dodge(Vector2(-60, 160))
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
 
 
 ## 예고가 이미 떴으면 협공이 시작해도 끝까지 친다. 협공의 차례는 막지 않는다.
