@@ -1,12 +1,13 @@
 class_name ConstellationSeam
 extends Node2D
 ## 성좌진 남는 별자리의 그림 (30, 사용자 12-25 고름. 굵은 붓 획을 겹쳐 두던 것은 끝에 나무줄기로 보였다):
-## 땅이 들쭉날쭉한 흙 조각으로 갈라져 그 틈으로 별빛이 새고, 고동마다 판의 가장자리까지 빛이 번지고, 끝에는 아물며 별가루 몇 점만 남는다 (star_plate).
+## 길의 땅이 갈라져 검은 먹선이 되고, 고동마다 틈에서 금빛이 터져 맞는 폭까지 번졌다 꺼지고, 끝에는 바깥부터 아물며 별가루 몇 점만 남는다 (star_plate).
 ## 별자리 하나 = 노드 하나 = 그리기 한 번, 꼭짓점은 처음 한 번. 판정은 읽기만, 난수는 VfxRng.
 
 const SHADER := preload("res://shaders/star_plate.gdshader")
 const CAP := 24  ## 셰이더의 CAP과 같게 (점 수)
 const MARGIN := 0.55  ## 네모가 맞는 반 폭보다 넓은 몫 (뜨는 별가루까지)
+const HEAL := 0.2  ## 먹선이 아무는 초: 남아 있으면 나뭇가지로 보인다 (사용자 12-25)
 const DUST := 0.85  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
 var width := 0.0  ## 맞는 폭 (적 몸까지)
@@ -88,7 +89,7 @@ func close(fade: float) -> void:
 	if shutting:
 		return
 	shutting = true
-	_shut_len = maxf(fade, 0.05)
+	_shut_len = clampf(fade, 0.05, HEAL)
 
 
 func _process(delta: float) -> void:
