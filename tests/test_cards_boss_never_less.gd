@@ -58,7 +58,7 @@ func _deal(hero: HeroData, slot: StringName, id: StringName, n: int, minions: Ar
 	for e: Enemy in enemies.slice(1):
 		out[1] += int(e.get_meta(&"raw"))
 	for c in get_children():
-		if c is DamageZone or c is SummonCritter or c is WaveRake or c is OrbitGlyphs or c is Projectile or c is PlumBuds or c is Enemy:
+		if c is DamageZone or c is SummonCritter or c is WaveRake or c is OrbitGlyphs or c is Projectile or c is PlumTree or c is Enemy:
 			c.free()
 	player.free()
 	return out

@@ -60,7 +60,7 @@ func _cast(hero: HeroData, slot: SkillCaster.Slot, level: int, s: int) -> Array:
 		for n in get_children():
 			if n is WaveRake:
 				(n as WaveRake)._physics_process(DT)
-			elif (n is SummonCritter or n is OrbitGlyphs or n is DamageZone or n is PlumBuds) and not n.is_queued_for_deletion():
+			elif (n is SummonCritter or n is OrbitGlyphs or n is DamageZone or n is PlumTree) and not n.is_queued_for_deletion():
 				n.set_physics_process(false)  # 내 편 소환물·장판도 굴린다
 				n._physics_process(DT)
 			elif n is Projectile and not n.is_queued_for_deletion():

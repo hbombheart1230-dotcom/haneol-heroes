@@ -36,19 +36,19 @@ extends SkillDef
 @export var field_k: float = 0.8
 @export var field_art: Texture2D
 
-@export_group("넓게 · 작은 매화 (PlumBuds, 32)")
-## 넓게 한 장마다 작은 매화 하나 (bud_max까지). 피해 = 매화 피해 × bud_share, 0이면 안 핀다.
-@export var bud_share: float = 0.4
-@export var bud_hits: int = 2         ## 한 적이 맞는 꽃 수의 끝 (한자리에 선 대장이 꽃 넷을 다 맞지 않게)
-@export var bud_max: int = 4
-@export var bud_radius: float = 110.0
-@export var bud_delay: float = 0.26  ## 첫 작은 꽃이 피는 때 (큰 꽃이 다 핀 뒤)
-@export var bud_gap: float = 0.07
-@export var bud_time: float = 1.2    ## 작은 꽃자리가 남는 초 (느림만)
-@export var bud_blow_secs: float = 0.3   ## 핀 꽃에서 꽃잎이 안으로 부는 초
-@export var bud_blow_width: float = 65.0 ## 부는 길의 반폭 px
-@export var bud_blow_to: float = 0.25    ## 길이 끝나는 자리 (큰 매화 반경의 몫)
-@export var bud_tint: Color = Color(1.2, 1.02, 1.08, 0.95)
+@export_group("넓게 · 크게 피는 매화 (PlumTree, 32)")
+@export var tree_over: float = 1.05       ## 보이는 매화의 반지름 (맞는 반경의 배)
+@export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
+@export var tree_draw: float = 0.34       ## 줄기에서 바깥으로 다 그어지는 초
+@export var tree_bloom: PackedFloat32Array = PackedFloat32Array([0.66, 0.78, 0.9, 1.3])  ## 넓게 1~4장에 꽃이 피는 끝 (밑동에서 가장 먼 꽃잎까지의 몫)
+@export var tree_tint: Color = Color(1.3, 1.08, 1.16, 0.95)
+@export var tree_rest: float = 0.6        ## 꽃자리로 가라앉은 뒤의 진하기
+@export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)
+@export var wind_at: float = 0.3          ## 꽃잎이 떠나는 때
+@export var wind_secs: float = 0.26
+@export var wind_launch: float = 110.0    ## 졸병이 바깥으로 튀는 px
+@export var wind_petals: int = 16
+@export var wind_petals_per_card: int = 8
 
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
@@ -117,11 +117,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.color = fx_color
 		ctx.add_to_world(z, center)
 	var wide := SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
-	var tree := _field(ctx, center)
-	if tree and wide > 0:
-		tree.art_spin = 0.0  # 가지가 뻗은 매화는 돌지 않는다
+	var field := _field(ctx, center)
 	bees(ctx, center)
-	PlumBuds.start(ctx, self, center, wide)
+	var tree := PlumTree.start(ctx, self, center, wide)
+	impact_art = tree == null  # 크게 핀 매화 한 장이 터짐 그림과 꽃자리 그림을 대신한다
+	if field:
+		field.no_art = tree != null
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)

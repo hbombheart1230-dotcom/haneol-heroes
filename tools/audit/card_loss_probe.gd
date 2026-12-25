@@ -107,7 +107,7 @@ func _clear() -> void:
 	for e in get_nodes_in_group(Enemy.GROUP):
 		e.free()
 	for n in main.find_children("*", "Node2D", true, false):
-		if is_instance_valid(n) and (n is DamageZone or n is SummonCritter or n is WaveRake or n is OrbitGlyphs or n is Projectile or n is PlumBuds):
+		if is_instance_valid(n) and (n is DamageZone or n is SummonCritter or n is WaveRake or n is OrbitGlyphs or n is Projectile or n is PlumTree):
 			n.queue_free()
 
 
