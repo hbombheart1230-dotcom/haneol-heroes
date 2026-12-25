@@ -6,6 +6,8 @@ extends RefCounted
 
 var _held := {}  # 경로 → Resource (이번 바퀴)
 var _asked := {}  # 경로 → true (뒤에서 읽는 중)
+var _ready := {}  # 경로 → Resource (다 읽혀 다음 바퀴를 기다리는 졸병 데이터: 그림 읽기를 뒤에서 시작한 것)
+var _warmed := {}  # 경로 → true (그 졸병의 시트 그림 읽기를 이미 부탁함)
 
 
 ## 다음 바퀴 것을 뒤에서 읽기 시작.
@@ -18,6 +20,27 @@ func prefetch(paths: Array) -> void:
 			_asked[s] = true
 
 
+## 다음 바퀴 졸병의 시트 그림을 뒤에서 읽기 시작 (한 번에 한 종류씩, 다 읽힌 졸병 데이터부터).
+## 그림은 SpriteSheetSet이 처음 쓸 때 load()로 읽는데 (종류마다 60~330ms, S20 12-25 재기), 뒤에서 부탁해 두면 그 load()가
+## 읽힌 것을 그대로 받는다 — 새 종류가 처음 나오는 틀의 멈춤이 사라진다.
+func warm_step(paths: Array) -> void:
+	for p in paths:
+		var s := String(p)
+		if s == "" or _warmed.has(s) or not _asked.has(s):
+			continue
+		if ResourceLoader.load_threaded_get_status(s) != ResourceLoader.THREAD_LOAD_LOADED:
+			continue
+		_warmed[s] = true
+		_asked.erase(s)
+		var r := ResourceLoader.load_threaded_get(s)
+		if r == null:
+			continue
+		_ready[s] = r
+		for tp in FoeHuntAhead.paths([r]):
+			ResourceLoader.load_threaded_request(tp)
+		return  # 한 틀에 한 종류 (자료 훑기가 몇 ms)
+
+
 ## 이번 바퀴 것을 쥔다 (미리 읽었으면 그것, 아니면 지금 읽기). 목록에 없는 지난 것은 놓는다.
 func hold(paths: Array) -> void:
 	var keep := {}
@@ -26,11 +49,15 @@ func hold(paths: Array) -> void:
 		if s != "":
 			keep[s] = get_res(s)
 	_held = keep
+	_ready.clear()
+	_warmed.clear()  # 지난 바퀴 표시는 버린다 (다음 prefetch가 새로 부탁)
 
 
 func get_res(path: String) -> Resource:
 	if _held.has(path):
 		return _held[path]
+	if _ready.has(path):
+		return _ready[path]
 	if _asked.has(path):
 		_asked.erase(path)
 		var r := ResourceLoader.load_threaded_get(path)
