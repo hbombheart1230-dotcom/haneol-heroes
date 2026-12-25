@@ -34,3 +34,5 @@ extends Resource
 @export var pre_lead: float = 0.18
 @export var pre_k: float = 0.6
 @export var pre_dry: float = 0.1
+## 먼저 스치는 획이 가져가는 막타 피해의 몫 (31: 그림은 대장을 베는데 피해가 없었다). 그만큼 큰 획에서 빼니 한 적이 받는 합은 같다.
+@export var pre_share: float = 0.3

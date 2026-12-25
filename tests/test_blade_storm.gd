@@ -135,6 +135,31 @@ func test_side_cuts_hit_the_front_flanks_only() -> void:
 	assert_int(back.health.max - back.health.current).is_equal(0)
 
 
+## 완성의 먼저 스치는 획 (31): 겨눈 대장 자리를 지나가니 막타보다 먼저 한 번 더 벤다. 한 적이 받는 합은 완성 전과 같고, 획 밖의 적은 막타를 온전히 맞는다.
+func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	assert_object(s.look.crescent).is_not_null()
+	var l := s.look.crescent
+	var near := _enemy_at(Vector2(0, -120))
+	var far := _enemy_at(Vector2(0, -s.radius * 0.95))
+	enemies = [near, far]
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	var sum := [_taken(near), _taken(far)]
+	near.health.current = near.health.max
+	far.health.current = far.health.max
+	s.side_cuts = 4
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - l.pre_lead - 0.02)
+	var before := [_taken(near), _taken(far)]
+	_run(0.05)
+	assert_int(_taken(near)).is_greater(before[0])
+	_run(l.pre_lead + 0.1)
+	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
+	assert_int(_taken(far)).is_equal(sum[1])
+
+
 ## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
 func test_path_reward_leaves_a_path_along_the_finish_wave() -> void:
 	var s := _storm()
