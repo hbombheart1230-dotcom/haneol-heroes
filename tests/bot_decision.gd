@@ -27,6 +27,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotGroggyLog.tick(boss, p, now)
 	BotFirstSight.watch(boss, now)
 	BotMood.tick(bot, now)
+	ApCutinClock.tick()  # 컷인 간격은 판 시계로 (HH_BOT_SAME=1에서만)
 	BotHitWhy.wave = wave
 	BotHitWhy.watch(p, list, DT)
 	BotShadow.watch(p, list, now)
