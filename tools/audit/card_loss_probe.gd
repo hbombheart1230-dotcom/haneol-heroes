@@ -70,7 +70,8 @@ func _run() -> void:
 			main.free()
 			await _frame(2)
 	print("[card-loss-done] ", hero)
-	quit()
+	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
+	quit(0)
 
 
 func _frame(n: int = 1) -> void:
