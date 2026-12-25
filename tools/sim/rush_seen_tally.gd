@@ -59,7 +59,7 @@ func _tick() -> void:
 				if not r.is_empty() and not bool(r["done"]) and a.strikes > int(r["strikes"]):  # 치자마자 이어치기 예고
 					_close(r)
 				r = {"serial": a.windup_serial, "strikes": a.strikes, "t0": _now, "seen": -1.0, "off": not body_in(e, view), "cue": false, "chain": a._chain_hit,
-					"id": String(e.data.id), "kind": String(EnemyAttackData.Kind.find_key(a.data.kind)), "dist": roundi(e.global_position.distance_to(_p.global_position)), "done": false}
+					"id": String(e.data.id), "kind": String(EnemyAttackData.Kind.find_key(a.data.kind)), "dist": roundi(e.global_position.distance_to(_p.global_position)), "done": false, "out": roundi(out_px(e.global_position, view))}
 				_live[id] = r
 			if float(r["seen"]) < 0.0 and (body_in(e, view) or tell_in(a, view)):
 				r["seen"] = _now
@@ -84,7 +84,7 @@ func _on_damaged(_entity: Node, _type: int, _amount: int, _inc: int, _mult: floa
 	s["hoff"] += int(r["off"])
 	s["hshort"] += int(float(r["had"]) < limit())
 	s["low"] = minf(s["low"], float(r["had"]))
-	if float(r["had"]) < limit():
+	if float(r["had"]) < limit() or bool(r["off"]):
 		_say(r, "hit %d" % applied)
 
 
@@ -99,20 +99,25 @@ func _close(r: Dictionary) -> void:
 	s["blind"] += int(float(r["seen"]) < 0.0)
 	s["short"] += int(float(r["had"]) < limit())
 	s["all"] = minf(s["all"], float(r["had"]))
-	if float(r["had"]) < limit():
+	if float(r["had"]) < limit() or bool(r["off"]):
 		_say(r, "struck")
 
 
 func _say(r: Dictionary, what: String) -> void:
 	_lines += 1
 	if _lines <= LINES:
-		print("[rush-short] %s %s %s 보인 초 %.2f 예고 %.2f 시작 거리 %d 화면 밖 시작 %s 알림 %s 이어치기 %s" % [r["id"], r["kind"], what, r["had"], _now - float(r["t0"]), r["dist"], r["off"], r["cue"], r["chain"]])
+		print("[rush-short] %s %s %s 보인 초 %.2f 예고 %.2f 시작 거리 %d 화면 밖 시작 %s (%d px) 알림 %s 이어치기 %s" % [r["id"], r["kind"], what, r["had"], _now - float(r["t0"]), r["dist"], r["off"], r["out"], r["cue"], r["chain"]])
 
 
 func _of(id: String) -> Dictionary:
 	if not sum.has(id):
 		sum[id] = {"n": 0, "off": 0, "cue": 0, "chain": 0, "blind": 0, "short": 0, "hit": 0, "hoff": 0, "hshort": 0, "low": 99.0, "all": 99.0}
 	return sum[id]
+
+
+## 발이 화면 가장자리에서 얼마나 밖인가 (안이면 0).
+static func out_px(p: Vector2, view: Rect2) -> float:
+	return p.distance_to(p.clamp(view.position, view.end))
 
 
 ## 발이나 몸 가운데가 화면 안.

@@ -51,7 +51,7 @@ func marks() -> Array:
 		var at := xf * e.global_position
 		if screen.has_point(at):
 			continue
-		out.append([edge_point(hero, at, screen.grow(-INSET)), (at - hero).angle(), a.windup_ratio()])
+		out.append([edge_point(hero, at, screen.grow(-INSET)), (at - hero).angle(), e.attack.windup_ratio()])
 	return out
 
 
