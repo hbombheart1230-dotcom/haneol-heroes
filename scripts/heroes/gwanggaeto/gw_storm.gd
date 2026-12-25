@@ -158,8 +158,9 @@ func arc(a: Vector2, b: Vector2) -> void:
 	_arcs.put(_along(a, b), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
 
 
-## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭. (길 둘레 그을음은 검은 연기 덩어리로 보여 뺐다, 31)
+## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
 func path_open(a: Vector2, b: Vector2, width: float) -> void:
+	_scorch(a, b, width * 0.8, 1.1, width)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b, side_k(&"trail", set_no, a.distance_to(b), width)), _now, 0.0, set_no, 0.0, 1.3, 1.3)
 
@@ -193,6 +194,7 @@ static func side_k(kind: StringName, set_no: int, length: float, width: float) -
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
 func path_burn(a: Vector2, b: Vector2, width: float) -> void:
+	_scorch(a, b, width * 1.15, 1.7, width)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b, side_k(&"trail", set_no, a.distance_to(b), width)), _now, 0.0, set_no, 1.0, 1.5, 1.5)
 	for k: float in [0.3, 0.65, 1.0]:
@@ -212,6 +214,14 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_light(spot, 110.0, 0.3)
 		_sparks.put(_at(spot), _now, 0.0, _pick(&"spark"), 0.8, 0.3, 0.3)
 		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.5, 0.0, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
+
+
+## 길 a→b를 따라 길쭉한 그을음 (반 폭 half). 넓은 벼락 패부터는 없다: 넓어질수록 검은 연기 덩어리로 보였다 (31).
+func _scorch(a: Vector2, b: Vector2, half: float, life: float, width: float) -> void:
+	if width >= FILL_FROM:
+		return
+	var d := b - a
+	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
 
 
 ## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 가운데 하나 + 둘레 n곳에서 (뇌진격 거듭 울림·여진, 정복자 되찍기). reach = 맞는 끝.
