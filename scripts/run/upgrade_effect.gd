@@ -42,7 +42,8 @@ static func real(build: RunBuild, obj: Object, prop: StringName, v: Variant, lev
 	var d := obj as SkillDef
 	var x: Variant = (as_def if as_def else d).effective(prop, v, kit)
 	if is_hit_prop(d, prop):
-		return minf(float(x) * SkillGrowthData.get_default().size_for(d, level, prop), SkillGrowthData.get_default().free_cap(d, prop))  # 곁 모드: 범위 끝까지만
+		var g := SkillGrowthData.get_default()
+		return minf(float(x) * g.size_for(d, level, prop), minf(g.free_cap(d, prop), g.width_cap(d, prop)))  # 곁 모드: 범위 끝까지만
 	if float(x) > SkillGrowthData.get_default().free_cap(d, prop):
 		return SkillGrowthData.get_default().free_cap(d, prop)
 	if is_damage(prop):

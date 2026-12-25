@@ -80,6 +80,29 @@ func test_width_ends_at_74_and_80_in_even_steps() -> void:
 	SkillGrowthData.mode = mode
 
 
+## 완성에 큰 패(변형)를 무엇이든 다 얹어도 그 끝을 안 넘는다 ('넓은 파도'는 폭 1.5배라 111까지 갔다, 32).
+func test_width_never_passes_the_end_with_every_form() -> void:
+	var g := SkillGrowthData.get_default()
+	var mode := SkillGrowthData.mode
+	for m in [0, 1, 2]:
+		SkillGrowthData.mode = m
+		var b := RunBuild.new()
+		b.own = false
+		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+			if u.id in [&"pado_long", &"pado_echo"]:
+				for i in g.row_full():
+					b.apply(u)
+		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal(74.1 if m == 0 else 80.1)
+		for u: UpgradeDef in b.hero.major_pool.upgrades:
+			if u.form_of == &"dash":
+				b.apply(u)
+				var w := (g.scaled_def(b.hero.kit.dash) as PadoSkill).width
+				print("[pado-end] 난이도 %d %s 폭 %.1f" % [m, u.id, w])
+				assert_float(w).override_failure_message("%s %.1f" % [u.id, w]).is_less_equal(74.1 if m == 0 else 80.1)
+	SkillGrowthData.mode = mode
+
+
 ## 넓게 0장이면 많이를 몇 장 모아도 띠 자리·굵기가 예전 셈 그대로.
 func test_bands_stay_as_they_were_without_wide_cards() -> void:
 	var g := SkillGrowthData.get_default()

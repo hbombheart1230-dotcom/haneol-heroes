@@ -205,10 +205,17 @@ func scaled_def(d: SkillDef) -> SkillDef:
 			continue
 		var v: Variant = c.get(n)
 		if typeof(v) == TYPE_FLOAT and float(v) > 0.0:
-			c.set(n, float(v) * (size_for(d, d.vfx_level, &"width") if n == "width" else k))
+			c.set(n, minf(float(v) * (size_for(d, d.vfx_level, &"width") if n == "width" else k), width_cap(d, StringName(n))))
 	if top:
 		add_top(c)
 	return _free_capped(c, d)
+
+
+## 폭의 끝 (SkillDef.width_max, 없으면 INF).
+func width_cap(d: SkillDef, prop: StringName) -> float:
+	if prop != &"width" or d == null or d.width_max == Vector2.ZERO:
+		return INF
+	return d.width_max.x if mode == 0 and not CardFree.on else d.width_max.y
 
 
 ## 곁 모드에서 이 속성 값의 끝 (그 밖이면 INF). d = 그 기술 (부채처럼 반지름보다 멀리 닿으면 그만큼 줄여 잡는다).

@@ -153,6 +153,7 @@ script = ExtResource("5_pado")
 growth_size = PackedFloat32Array(0.783, 0.883, 0.983, 1.075, 1.1667)
 width_growth = PackedFloat32Array(0.7830, 1.0530, 1.3141, 1.5666, 1.5415)
 width_growth_hard = PackedFloat32Array(0.7830, 1.0151, 1.2396, 1.4567, 1.6664)
+width_max = Vector2(74, 80)
 fx_beats = ExtResource("jr_pado")
 counter_tags = PackedStringArray("line")
 growth = true

@@ -85,6 +85,8 @@ extends Resource
 ## 폭(width)만 따로 크는 곡선 (넓게 0~4장, 비면 growth_size): 보통 · 어려움과 그 위. 끝 장이 정한 폭에 닿고 길이는 그대로 (파도격 굵기 끝 74·80, 32).
 @export var width_growth: PackedFloat32Array = PackedFloat32Array()
 @export var width_growth_hard: PackedFloat32Array = PackedFloat32Array()
+## 무엇이 붙어도 폭은 여기까지 (보통, 어려움과 그 위. 0이면 끝 없음).
+@export var width_max: Vector2 = Vector2.ZERO
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
 ## (SkillGrowthData.scaled_def — int 칸은 +top_plus, PackedInt32Array는 끝 칸 +top_plus, String은 top_plus_text를 덧붙임).
 ## 한 번 치는 피해 숫자는 그대로 (개수만).
