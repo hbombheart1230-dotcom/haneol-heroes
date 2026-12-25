@@ -139,6 +139,7 @@ func test_side_cuts_hit_the_front_flanks_only() -> void:
 func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	var s := _storm()
 	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look  # 획의 크기·각·몫이 여기 있다
 	assert_object(s.look.crescent).is_not_null()
 	var l := s.look.crescent
 	var near := _enemy_at(Vector2(0, -120))
