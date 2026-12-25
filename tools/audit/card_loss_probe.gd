@@ -14,6 +14,7 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const BOSS := "res://data/enemies/boss_general.tres"
 
 var hero := &""
+var _slot_now := &""
 var main: Node
 var player: Player
 var caster: SkillCaster
@@ -46,15 +47,21 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		for u: UpgradeDef in h.upgrade_pool.upgrades:
-			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
-				for n: int in counts:
-					if n > 0:
-						decks.append([u.id, n])
+		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+			decks = [[&"rows", 1]]
+			for fc in FormSides.cards(h, slot):
+				decks.append([fc.id, 1])
+		else:
+			for u: UpgradeDef in h.upgrade_pool.upgrades:
+				if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
+					for n: int in counts:
+						if n > 0:
+							decks.append([u.id, n])
 		var plans := {s: [slot]}
 		if hero == &"shin_saimdang" and slot == &"tap":
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
+			_slot_now = slot
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
 				for boss: bool in [false, true]:
@@ -94,10 +101,21 @@ func _open(id: StringName, n: int) -> void:
 	SkillGrowthData.mode = 1
 	spot = ShotStage.brazier_spot(main) + Vector2(0, 220)
 	var b := main.build as RunBuild
-	for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
-		if u.id == id:
-			for i in n:
-				b.apply(u)
+	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
+		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
+		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
+			for i in SkillRows.full():
+				b.apply(c)
+		if id != &"rows":
+			for u: UpgradeDef in b.hero.major_pool.upgrades:
+				if u.id == id:
+					b.apply(u)
+	else:
+		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+			if u.id == id:
+				for i in n:
+					b.apply(u)
 	SynergyState.announce.clear()
 
 
