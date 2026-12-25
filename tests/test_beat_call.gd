@@ -198,6 +198,7 @@ func test_the_short_relay_brings_the_next_group_sooner() -> void:
 	GruntTurns.enter(_of(a), true, sd, now)
 	for e in b:
 		_sense(e)
+	_of(b).since = now - 10.0  # 줄에 다 섰다
 	var t := now + sd.at(sd.next_after) * 0.75
 	GruntTurns.run(sd, t)
 	assert_bool(_of(b).inside).is_false()
@@ -224,3 +225,15 @@ func test_a_grunt_outside_any_group_may_ask() -> void:
 	assert_bool(GruntTurns.holds(-12345, sd, now + 10.0)).is_false()
 	(GruntSquads._men[s[0].brain.id] as GruntSquads.Man).struck_at = now + 10.0
 	assert_bool(GruntTurns.holds(-12345, sd, now + 10.0)).is_true()  # 다른 졸병이 막 쳤으면 기다린다
+
+
+## 듣던 졸병이 그사이 쓰러져 사라져도 오류 없이 이어진다.
+func test_a_listener_may_vanish_before_the_rush() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	_beat(0.0)
+	s[3].free()
+	_beat(d.cue_time + 0.01)
+	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
+	s[2].free()
+	_beat(d.rush_time + 0.01)
+	assert_float(s[0].speed_scale()).is_equal(1.0)

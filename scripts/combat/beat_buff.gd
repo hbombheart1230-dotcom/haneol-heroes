@@ -90,8 +90,8 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 
 static func _crouch(list: Array) -> void:
 	for o: Variant in list:
-		var en := o as Enemy
-		if en != null and is_instance_valid(en) and en.reaction:
+		var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병
+		if en != null and en.reaction:
 			en.reaction.jolt(Vector2.DOWN, TroopFlinch.data().crouch_deep)
 
 
@@ -101,8 +101,8 @@ static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:
 	BeatCall.go(s[5], now, d)
 	s[5] = []
 	for o: Variant in s[2]:
-		var en := o as Enemy
-		if en != null and is_instance_valid(en) and not en.health.is_dead() and not BeatCall.waits(en):  # 못 들어온 무리는 줄에 그대로
+		var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병
+		if en != null and not en.health.is_dead() and not BeatCall.waits(en):  # 못 들어온 무리는 줄에 그대로
 			en.boost(d.rush_mult, d.rush_time)
 
 
@@ -123,8 +123,8 @@ static func cut(e: Enemy) -> void:
 		if _owner and _owner.get_ref() == e:  # 늦게 깨어난 북잡이가 다른 북의 몰아침을 끊지 않게
 			BeatCall.stop()
 		for o: Variant in s[2]:
-			var en := o as Enemy
-			if en != null and is_instance_valid(en) and is_equal_approx(en._boost, d.rush_mult):
+			var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병
+			if en != null and is_equal_approx(en._boost, d.rush_mult):
 				en._boost_left = 0.0
 	s[0] = Phase.REST
 	s[2] = []
