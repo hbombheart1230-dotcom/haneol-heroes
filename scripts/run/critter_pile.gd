@@ -162,6 +162,9 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	for c in pile:
 		per += float(c.damage) * c.bite_scale
 	per = per / maxf(float(pile.size()), 1.0)
+	var tap := ctx.player.hero.kit.tap as CritterSkill
+	if tap.finished() and rank(en) >= 2:
+		per *= tap.full_slam_k
 	var dmg := slam_damage(r, full, per)
 	if dmg <= 0:
 		return 0

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 풀벌레 나비 수와 피해 (31): 진짜 연타 · 털기 속에서 잰다. [critter-full] 줄: 판|손|패|떼 피해|대장 피해|가장 많을 때|평균 마릿수.
-## 완성에서 서른이 화면을 덮던 것을 열 안팎으로. 많이는 장마다 는 것이 보이고, 줄인 몫은 옆 적 물기(대장급 제외)로 채워 대장에게는 안 세진다.
+## 완성에서 서른이 화면을 덮던 것을 29처럼 크고 적은 나비 여덟 (갈라지는 순간 열, 대장에게는 다섯)로. 줄인 몫은 옆 졸병으로 옮겨 앉아 문다.
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
 const SECS := 30.0
@@ -57,10 +57,18 @@ func _tough(id: String) -> EnemyData:
 	return d
 
 
-func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
+## 고치기 전 31 (81068f88, 보통): [벌레만, 매화 함께]
+const BOSS_WAS := [188, 1888]
+const ELITE_WAS := [2692, 9247]
+const CROWD_29 := [3695, 3167]
+
+
+func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
+	SkillGrowthData.mode = 0
 	for ground: String in ["떼", "섞임", "정예", "대장"]:
 		for plum: bool in [false, true]:
-			var last := {"dmg": 0, "mean": 0.0}
+			var last := {"dmg": 0, "boss": 0, "mean": 0.0}
+			var i := 1 if plum else 0
 			for hand: String in HANDS:
 				var sum := {"dmg": 0, "boss": 0, "most": 0, "mean": 0.0}
 				for s in [5, 6, 7, 8]:
@@ -70,14 +78,19 @@ func test_more_cards_show_more_worms_but_never_a_blanket() -> void:
 					sum["most"] = maxi(sum["most"], r["most"])
 					sum["mean"] += r["mean"] / 4.0
 				print("[critter-full] %s|%s|%s|%d|%d|%d|%.1f" % [ground, "매화" if plum else "벌레만", hand, sum["dmg"], sum["boss"], sum["most"], sum["mean"]])
-				assert_int(sum["most"]).override_failure_message(hand).is_less_equal(15)
-				assert_float(sum["mean"]).override_failure_message(hand).is_less_equal(11.0)
-				if ground == "대장" and hand == "완성":  # 고치기 전 (9a47aa08): 벌레만 188, 매화와 함께 1889. 대장에게는 안 세진다
-					assert_int(sum["boss"]).is_less_equal(roundi((1889 if plum else 188) * 1.05))
+				assert_int(sum["most"]).override_failure_message("%s %s" % [ground, hand]).is_less_equal(5 if ground == "대장" else 10)
 				if ground == "떼" and not plum:
 					assert_float(sum["mean"]).override_failure_message(hand).is_greater(last["mean"])
-					assert_int(sum["dmg"]).override_failure_message(hand).is_greater(last["dmg"])
+				if hand == "완성" and ground == "떼":
+					assert_int(sum["dmg"]).is_greater(last["dmg"])
+					assert_float(float(sum["dmg"]) / CROWD_29[i]).is_between(1.3, 2.0)
+				if hand == "완성" and ground == "정예":
+					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
+				if hand == "완성" and ground == "대장":  # 대장에게는 안 세지고, 안 아프지도 않다
+					assert_int(sum["boss"]).is_greater(last["boss"])
+					assert_float(float(sum["boss"]) / BOSS_WAS[i]).is_between(0.85, 1.05)
 				last = sum
+	SkillGrowthData.mode = -1
 
 
 ## 0장의 벌레는 넓이도 그림도 그대로다. 패가 있을 때의 그림은 사임당 몸을 비킨다.

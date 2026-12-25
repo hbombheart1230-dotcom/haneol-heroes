@@ -43,6 +43,7 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var full_hops: int = 2  ## 한 입마다 옮겨 앉아 더 무는 수
 ## 옮겨 앉을 데가 없는 적에게는 한 입이 이만큼 크다 (고치기 전 완성과 같게): 정예 / 대장·중장 (boss_bite_scale 위에. 털기·12% 상한은 그대로).
 @export var full_again: int = 2  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
+@export var full_slam_k: float = 1.35  ## 매화로 터지는 큰 나비가 대장·중장에게 (모인 벌레가 준 몫, 체력 상한은 그대로)
 @export var full_elite_k: float = 2.85
 @export var full_boss_k: float = 3.0
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
@@ -231,7 +232,7 @@ func _spill(from: Enemy, ctx: SkillContext, life: float, once: Array = [false]) 
 					TickDelay.after(ctx.player.get_parent(), AGAIN * (k + 1), func() -> void:
 						var to := ref.get_ref() as Enemy
 						if to and to.health.is_alive() and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
-							_split(to, ctx, life, seat_max - _alive_of(ctx.player), true))
+							_split(to, ctx, life, seat_max - k - _alive_of(ctx.player), true))
 			return 0
 		room = mini(spill, shown_max - _alive_of(ctx.player) if finished() else max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return _counts(n, ctx.player)).size())
 	if once[0] and finished():
