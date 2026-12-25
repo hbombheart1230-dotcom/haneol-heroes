@@ -37,6 +37,7 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	assert_bool(v.has_bolt()).is_false()  # 하늘 번개·금빛 알갱이 없이 지진만 (사용자 12-25 "번개가 너무 많아서 일부러 지진만")
 	assert_int(v.count).is_equal(0)
 	assert_bool(c.quake_ground).is_true()
+	assert_int(c.hit_style).is_equal(_kit().tap.hit_style)  # 맞은 자리도 번개 줄기 대신 뇌진격과 같은 흙빛
 	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)

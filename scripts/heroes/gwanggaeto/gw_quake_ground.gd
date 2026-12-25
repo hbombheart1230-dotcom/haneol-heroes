@@ -124,7 +124,7 @@ func _draw() -> void:
 ## 흙덩이 하나: 모난 윗면과 그 아래 어두운 옆면. 도장(반 130px)과 영웅을 비켜 바깥쪽에.
 func _clod(i: int, pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
 	var at := Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / _clods + 0.5) * reach * VfxRng.range_f(0.62, 0.84)
-	var half := VfxRng.range_f(13.0, 24.0)
+	var half := VfxRng.range_f(14.0, 27.0)
 	var top := PackedVector2Array()
 	var sides := 6
 	for j in sides:

@@ -14,7 +14,7 @@ uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 쾅 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
-uniform vec4 soil : source_color = vec4(0.23, 0.145, 0.085, 1.0);
+uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);
 uniform vec4 sand : source_color = vec4(0.66, 0.5, 0.32, 1.0);
 
 varying flat float kind;
@@ -72,8 +72,8 @@ void fragment() {
 	if (kind == 1.0) {
 		vec2 q = px / vec2(58.0, 30.0);
 		float n = texture(noise_tex, px / 150.0 + rnd * 7.0).r * 0.65 + texture(noise_tex, px / 60.0 - rnd * 3.0).r * 0.35;
-		float a = smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5) * 0.5 * ghost;
-		COLOR = vec4(mix(soil.rgb, sand.rgb, 0.62 + 0.25 * (n - 0.5) - 0.2 * q.y) * a, a);
+		float a = smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5) * 0.75 * ghost;
+		COLOR = vec4(mix(soil.rgb, sand.rgb, 0.7 + 0.3 * (n - 0.5) - 0.3 * q.y) * a, a);
 	} else if (kind >= 2.0) {
 		float n = texture(noise_tex, px / 70.0 + rnd).r - 0.5;
 		vec3 c = kind < 2.5 ? mix(soil.rgb, sand.rgb, 0.5 + 0.16 * rnd + n * 0.5) : mix(pit.rgb, soil.rgb, 0.75 + n * 0.6);
@@ -121,7 +121,7 @@ void fragment() {
 				float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / cell * (0.7 + 0.9 * jolt) * power;
 				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
 				float dark = clamp((0.2 * (1.0 - far) + 0.12 + 0.05 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.5 + grain * 0.14, 0.0, 0.5);
-				float lit = clamp(max(tilt, 0.0) * 0.42 + grain * 0.1, 0.0, 0.3);
+				float lit = clamp(max(tilt, 0.0) * 0.34 + grain * 0.1, 0.0, 0.3);
 				o = vec4(soil.rgb * dark, dark);
 				o = vec4(sand.rgb * lit, lit) + o * (1.0 - lit);
 				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * 0.55 * open;  // 틈 위쪽 턱이 빛을 받는다
