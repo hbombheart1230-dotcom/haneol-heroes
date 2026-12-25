@@ -8,6 +8,8 @@ var _held := {}  # 경로 → Resource (이번 바퀴)
 var _asked := {}  # 경로 → true (뒤에서 읽는 중)
 var _ready := {}  # 경로 → Resource (다 읽혀 다음 바퀴를 기다리는 졸병 데이터: 그림 읽기를 뒤에서 시작한 것)
 var _warmed := {}  # 경로 → true (그 졸병의 시트 그림 읽기를 이미 부탁함)
+var _tex_asked := {}  # 그림 경로 → true (뒤에서 읽는 중: 다 읽히면 reap이 거둔다)
+var _tex_held := {}  # 그림 경로 → Texture (거둔 것: 다음 hold()가 놓는다. 시트가 쓰면 시트가 따로 쥔다)
 
 
 ## 다음 바퀴 것을 뒤에서 읽기 시작.
@@ -37,8 +39,25 @@ func warm_step(paths: Array) -> void:
 			continue
 		_ready[s] = r
 		for tp in FoeHuntAhead.paths([r]):
-			ResourceLoader.load_threaded_request(tp)
+			if not _tex_asked.has(tp) and not _tex_held.has(tp) and ResourceLoader.load_threaded_request(tp) == OK:
+				_tex_asked[tp] = true
 		return  # 한 틀에 한 종류 (자료 훑기가 몇 ms)
+
+
+## 다 읽힌 그림을 거둬 쥔다 (부탁만 하고 거두지 않으면 엔진이 결과를 붙들고 있다). 읽는 중인 것은 기다리지 않는다.
+func reap() -> void:
+	for tp in _tex_asked.keys():
+		var st := ResourceLoader.load_threaded_get_status(tp)
+		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_tex_asked.erase(tp)
+		if st == ResourceLoader.THREAD_LOAD_LOADED:
+			_tex_held[tp] = ResourceLoader.load_threaded_get(tp)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		reap()  # 판을 나갈 때: 다 읽힌 것은 거둔다 (읽는 중인 것은 기다리지 않는다)
 
 
 ## 이번 바퀴 것을 쥔다 (미리 읽었으면 그것, 아니면 지금 읽기). 목록에 없는 지난 것은 놓는다.
@@ -50,6 +69,7 @@ func hold(paths: Array) -> void:
 			keep[s] = get_res(s)
 	_held = keep
 	_ready.clear()
+	_tex_held.clear()  # 지난 바퀴에 거둔 그림은 놓는다 (쓰인 것은 시트가 쥐고 있다)
 	_warmed.clear()  # 지난 바퀴 표시는 버린다 (다음 prefetch가 새로 부탁)
 
 
