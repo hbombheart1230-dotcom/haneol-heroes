@@ -248,7 +248,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"flutter_ratio"
 op = 0
-value = 22.0
+value = 27.0
 
 [sub_resource type="Resource" id="Up_critter_flutter"]
 script = ExtResource("2_up")

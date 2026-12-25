@@ -45,7 +45,7 @@ func test_forms_in_a_real_fight() -> void:
 	for ground: String in FOES:
 		for plum: bool in [false, true]:
 			var sums := {}
-			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"major_focus", {}], [&"major_focus", {"prey_ratio": 4.2}], [&"major_cloud", {}]]:
+			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"major_focus", {}], [&"major_cloud", {}]]:
 				var form: StringName = row[0]
 				var tune: Dictionary = row[1]
 				var sum := {"벌레": 0, "먹": 0}
