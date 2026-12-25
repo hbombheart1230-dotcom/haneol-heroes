@@ -73,10 +73,7 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	view_hero = h
 	progress = p
 	expedition = false
-	others = []
-	for o in all_heroes:
-		if o and o != h and o.playable and o.campaign:
-			others.append(o)
+	set_others(all_heroes)
 	_press_index = -1
 	_press_what = -99
 	notice = ""
@@ -85,6 +82,11 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	show()
 	queue_redraw()
 	StageSelectSide.on_open(self)
+
+
+## 원정에서 돌아볼 영웅들. 목록이 떠 있는 사이 사거나 환불되면 StartFlow가 다시 넣는다 (12-25: 산 뒤에도 원정에 잠겼던 영웅이 빠져 있었다).
+func set_others(all_heroes: Array[HeroData]) -> void:
+	others = all_heroes.filter(func(o: HeroData) -> bool: return o != null and o != hero and o.playable and o.campaign != null)
 
 
 func is_open() -> bool:
