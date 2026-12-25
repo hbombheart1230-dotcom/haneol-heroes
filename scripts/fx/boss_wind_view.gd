@@ -67,13 +67,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _a <= 0.0 or _from.distance_squared_to(_to) < 1.0:
 		return
-	_debris(look.dust, look.dusts, look.dust_size, 0.13, PI, 0.75)
+	_debris(look.dust, look.dusts, look.dust_size, 0.13, PI, 0.42)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)  # 획은 앞 조각의 자리·돌림을 물려받지 않게
 	_ink.clear()
 	for i in look.streams:
 		_stream(i)
 	_ink.flush(self)
-	_debris(look.spray, look.sprays, look.spray_size, 0.57, 0.0, 0.8)
+	_debris(look.spray, look.sprays, look.spray_size, 0.57, PI, 0.5)
 	_chips()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -102,7 +102,7 @@ func _stream(i: int) -> void:
 	_ink.ribbon(pts, wide, cols, float(i) * 71.0 + _flow * 90.0)
 
 
-## 모래·물보라: 길을 따라 기어가듯 끌려간다. face = 그림의 머리가 보는 쪽 (왼쪽이 머리면 PI).
+## 모래·물보라: 길을 따라 길게 늘어져 옅게 끌려간다 (진하면 덩어리로 보인다). face = 그림의 머리가 보는 쪽 (왼쪽이 머리면 PI).
 func _debris(tex: Texture2D, n: int, size: Vector2, ofs: float, face: float, a: float) -> void:
 	if tex == null:
 		return

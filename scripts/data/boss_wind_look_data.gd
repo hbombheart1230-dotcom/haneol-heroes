@@ -4,8 +4,8 @@ extends Resource
 ## 그림만 — 판정·끌림은 부른 쪽 (BossFarWind · PilsalMix).
 
 ## 획: 수 · 굵기 (px) · 길이 (길의 몫) · 진하기 · 빠르기 (길의 몫/초) · 색 둘 (번갈아).
-@export var streams: int = 9
-@export var width: float = 34.0
+@export var streams: int = 14
+@export var width: float = 52.0
 @export var length: float = 0.42
 @export var alpha: float = 0.6
 @export var speed: float = 0.9
@@ -22,10 +22,10 @@ extends Resource
 ## 모래 (왼쪽이 머리인 그림) · 물보라 · 나뭇조각 (chips 그림의 네모 칸들).
 @export var dust: Texture2D
 @export var dusts: int = 5
-@export var dust_size: Vector2 = Vector2(250, 74)
+@export var dust_size: Vector2 = Vector2(330, 66)
 @export var spray: Texture2D
-@export var sprays: int = 3
-@export var spray_size: Vector2 = Vector2(150, 50)
+@export var sprays: int = 4
+@export var spray_size: Vector2 = Vector2(230, 48)
 @export var chips: Texture2D
 @export var chip_rects: Array[Rect2] = []
 @export var chip_count: int = 6

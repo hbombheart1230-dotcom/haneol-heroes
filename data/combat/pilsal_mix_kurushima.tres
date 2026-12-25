@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="6_c"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="7_hc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/dash_spray.png" id="t_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_spray"]
 [ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="t_chip"]
 
 [sub_resource type="Resource" id="Sweep"]
@@ -48,8 +48,8 @@ hero_top_vfx = ExtResource("7_hc")
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_h")
-streams = 10
-width = 44.0
+streams = 14
+width = 58.0
 alpha = 0.7
 speed = 1.1
 tint_a = Color(0.86, 0.94, 0.94, 1)

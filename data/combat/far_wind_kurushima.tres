@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_far_wind_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="2_h"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/dash_spray.png" id="t_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_spray"]
 [ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="t_chip"]
 
 [sub_resource type="Resource" id="Look"]
