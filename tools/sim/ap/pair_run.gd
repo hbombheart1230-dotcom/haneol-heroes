@@ -12,6 +12,7 @@ const ARMS := {
 	"each": {"HH_BOT_FOCUS": "1", "HH_BOT_FOCUS_ONE": "0"},
 	"crowd": {"HH_BOT_TARGET": "crowd"},
 	"strong": {"HH_BOT_TARGET": "strong"},
+	"mix": {"HH_BOT_TARGET": "mix"},
 }
 const TAGS := ["[vs-game]", "[bot]", "[hit-share]", "[vs-rec]", "[vs-surv]", "[vs-surv-lv]"]
 

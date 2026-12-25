@@ -6,14 +6,19 @@ extends RefCounted
 ##  가는 길에 칼이 닿는 적은 두 방식 다 친다 (탭은 가장 가까운 적까지의 거리로 본다).
 ## 합격선 (12-26, 재기 전): 봇 20과 같은 씨앗 짝에서 ① 다시 정한 것의 20% 넘게 다른 적을 고르고 ② 대장까지 걸린 시간이나 피해/분이 한쪽으로 움직이고 (95% 어림이 0을 안 품음)
 ##  ③ 안 쓴 씨앗에서도 같은 쪽이고 ④ 멈춘 판이 없다. 이김은 결과로만 적는다. 솜씨를 바꾸는 고침이 아니라 사람 폭을 넓히는 고침이다.
+## 만주 보통에서만 합격 (24짝 둘: 대장까지 -7.2초, 안 쓴 씨앗 -9.1초). 명량 어려움·4군 보통은 모름. 이김은 안 달라짐.
+##  mix = 여덟 사람 가운데 MIX 둘만 crowd, 나머지는 가장 가까운 적 (메인 12-26): 모두에게 켤 근거가 없다 — 사람은 움직임을 아끼되 다음 몇을 내다본다
+##  (Diamond 외 2017, 손으로 목표 열다섯을 거두는 실험). 둘은 실력이 위아래로 하나씩이고, 실력 층의 자로 쓰는 20·21·24와 버릇 끝 22·23은 뺐다.
 ## 보이는 적만 고르고, LOOK초마다 다시 본다. 값은 모두 [짐작] (사람이 누구를 먼저 치는지 잰 자료를 못 찾음).
 
 const LOOK := 0.8  ## 누구에게 갈지 다시 정하는 사이 (초)
 const PACK := 150.0  ## 이 안에 함께 있으면 한 무리 (px)
 const WORTH := 120.0  ## 무리의 적 하나를 거리 이만큼(px)과 맞바꾼다
 const ADDS := 3  ## 대장전에서 졸개 무리로 치는 수
+const MIX := [2, 3]  ## 무리 먼저인 사람 (실력 +0.67 · -1.15) [둘이라는 수도 짐작]
 
-static var STYLE: String = OS.get_environment("HH_BOT_TARGET")
+static var ASK: String = OS.get_environment("HH_BOT_TARGET")
+static var STYLE: String = ASK  ## 이 사람의 방식 (mix면 판마다 reset에서 정함)
 static var c := {}
 static var _now_on: Enemy = null
 static var _at := -INF
@@ -22,10 +27,17 @@ static var _room_at := -INF
 
 ## 셈: picks 다시 정한 수 · far 가장 가까운 적이 아닌 적을 고른 수 · adds 대장 대신 졸개 무리를 고른 수
 static func reset() -> void:
+	if ASK == "mix":
+		STYLE = style_of(BotPersona.index_of(BotHands.NAME))
 	c = {"style": STYLE, "picks": 0, "far": 0, "adds": 0, "room": {}}
 	_room_at = -INF
 	_now_on = null
 	_at = -INF
+
+
+## 순수: mix에서 이 사람의 방식 (이름 붙은 손 = -1은 가장 가까운 적).
+static func style_of(person: int) -> String:
+	return "crowd" if MIX.has(person) else ""
 
 
 static func on() -> bool:
