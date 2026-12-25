@@ -89,7 +89,7 @@ func _run() -> void:
 			for c in crowd:
 				if is_instance_valid(c) and c.speed_scale() > 1.0:
 					rush += 1
-			lines.append("%d f rush %d beat %s" % [f, rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false])
+			lines.append("%d ms rush %d beat %s" % [int(f * 1000.0 / 60.0), rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
