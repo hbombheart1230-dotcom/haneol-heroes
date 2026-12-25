@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_light"]
+[ext_resource type="Resource" path="res://data/vfx/hit/sejong_star.tres" id="hit_star"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
@@ -129,6 +130,7 @@ vfx_cast = ExtResource("vs_jeongeum")
 vfx_hit = ExtResource("vfx_hit_jg")
 vfx_impact = ExtResource("vfx_impact")
 over_z = 5
+no_fans_from_flair = 3
 stroke_write = ExtResource("glyph_write")
 glyph_scale = 0.525
 burst_px = 40
@@ -176,6 +178,7 @@ vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_meteor")
 fall_art = ExtResource("fall_art")
+land_hit = ExtResource("hit_star")
 fall_size = 220.0
 impact_sfx = &"gugak_jing"
 impact_sfx_from_stage = 3

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EventArtData" format=3]
+
+; 만주 눈보라: 바람이 부는 쪽으로 땅을 쓰는 눈 줄기. (31)
+[ext_resource type="Script" path="res://scripts/data/event_art_data.gd" id="1_a"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_a")
+kind = 0
+palette = ExtResource("2_p")

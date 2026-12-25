@@ -1,0 +1,74 @@
+extends GdUnitTestSuite
+## 패의 큰 말 (UpgradeDef.word)의 영어: 패 "한 번 더"가 칭호 번역 "Faster Still"을 빌려 쓰던 것 (31). 말마다 패 글(upgrades.po)에 제 영어가 있고 칭호와 섞이지 않는다.
+## [card-word] 줄에 네 영웅 패가 실제로 그리는 영어를 남긴다.
+
+const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const CARD_PO := "res://data/i18n/en/upgrades.po"
+
+
+func after_test() -> void:
+	Loc.apply(Loc.KO)
+
+
+## [영웅, 패] 목록 (큰 말이 있는 것 모두, 완성 포함).
+func _words() -> Array:
+	var out: Array = []
+	for h: String in HEROES:
+		var hero := load("res://data/heroes/%s.tres" % h) as HeroData
+		for u: UpgradeDef in hero.upgrade_pool.upgrades + hero.major_pool.upgrades:
+			if u.word != "":
+				out.append([h, u])
+	return out
+
+
+func test_every_card_word_has_its_own_english() -> void:
+	var po := load(CARD_PO) as Translation
+	Loc.apply(Loc.EN)
+	var all := _words()
+	assert_int(all.size()).is_greater(40)
+	for row: Array in all:
+		var u: UpgradeDef = row[1]
+		var own := String(po.get_message(u.word, Loc.CARD))
+		if own == "":
+			own = String(po.get_message(u.word))
+		assert_str(own).override_failure_message("%s '%s': 패 글에 영어가 없다 (다른 화면의 번역을 빌려 쓴다)" % [u.id, u.word]).is_not_empty()
+		assert_str(Loc.t(u.word, Loc.CARD)).override_failure_message(String(u.id)).is_equal(own)
+
+
+func test_card_words_and_titles_keep_apart() -> void:
+	Loc.apply(Loc.EN)
+	assert_str(Loc.t("한 번 더", Loc.CARD)).is_equal("Once more")
+	assert_str(Loc.t("한 번 더")).is_equal("Faster Still")
+	for row: Array in _words():
+		for t in TitleList.get_default().titles:
+			if t.title == (row[1] as UpgradeDef).word:
+				assert_str(Loc.t(t.title)).override_failure_message("칭호와 패가 같은 영어: %s" % t.title).is_not_equal(Loc.t(t.title, Loc.CARD))
+	Loc.apply(Loc.KO)
+	assert_str(Loc.t("한 번 더", Loc.CARD)).is_equal("한 번 더")
+
+
+## 패가 실제로 그리는 큰 말 (한 장째): 한글이 남지 않고 두 줄 안이다.
+func test_cards_draw_the_card_english() -> void:
+	Loc.apply(Loc.EN)
+	var hangul := RegEx.create_from_string("[가-힣]")
+	for row: Array in _words():
+		var u: UpgradeDef = row[1]
+		var b := RunBuild.new()
+		b.own = false
+		b.hero = (load("res://data/heroes/%s.tres" % row[0]) as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		var c: UpgradeCards = auto_free(UpgradeCards.new())
+		c.size = Vector2(720, 1600)
+		c.build = b
+		var pick: Array[UpgradeDef] = [u, u, u]
+		c.open(pick, false, {})
+		var skill := PackedStringArray()
+		var big := PackedStringArray()
+		for r in UpgradeCardLayout.rows(c, u, c.card_rect(0)):
+			if r["role"] == UpgradeCardLayout.Role.NAME:
+				big.append(r["text"])
+			elif r["role"] == UpgradeCardLayout.Role.SKILL:
+				skill.append(r["text"])
+		print("[card-word] %s | %s | %s | %s | %s" % [row[0], u.id, " ".join(skill), u.word, " / ".join(big)])
+		assert_int(big.size()).override_failure_message(String(u.id)).is_between(1, 2)
+		assert_str(" ".join(big)).override_failure_message(String(u.id)).is_equal(Loc.t(u.word, Loc.CARD))
+		assert_object(hangul.search(" ".join(big))).override_failure_message(String(u.id)).is_null()

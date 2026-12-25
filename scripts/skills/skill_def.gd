@@ -174,6 +174,16 @@ func cast(_ctx: SkillContext, _charge: float) -> SkillRun:
 	return SkillRun.instant(0)
 
 
+## 맞은 적 충격 줄기 모양 (hit_style). 기술이 단계에 따라 바꿀 수 있게 (세종 정음진 완성은 곧은 줄기 없음).
+func effective_hit_style() -> int:
+	return hit_style
+
+
+## 켜면 시전 입자 터짐(vfx_cast)을 안 낸다 (그 자리에 기술이 다른 터짐을 따로 그릴 때, 세종 정음진 완성).
+func skips_cast_burst() -> bool:
+	return false
+
+
 ## 시전 연출(vfx_cast)이 터지는 자리. 기본은 영웅 몸, 적 자리에 펼쳐지는 기술(세종 정음진)은 그 자리.
 func cast_point(ctx: SkillContext) -> Vector2:
 	return ctx.player.global_position

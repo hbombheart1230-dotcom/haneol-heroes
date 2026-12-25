@@ -1,6 +1,7 @@
 extends SceneTree
 ## 광폭 기운만 보기 (메인 12-24): 졸병·기술·글 없이 대장 하나가 서기 → 걷기 (오른쪽·왼쪽) → 크게 휘두르기 → 서기.
 ## godot --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/aura_alone.gd -- <출력>
+## HH_LIGHT=0 몸빛 끔 (견주기), HH_ZOOM = 확대 % (비면 125).
 ## HH_ALONE = 대장 id.전장 id.휘두르기 동작 (예: noryang_shimazu.noryang_1598.l_combo). → <출력>/turn/f_*.png (720×720)
 
 const STAND := 110
@@ -38,7 +39,8 @@ func _run() -> void:
 	e.set_physics_process(false)
 	e.set_process(false)
 	var cam := Camera2D.new()
-	cam.zoom = Vector2.ONE * ZOOM
+	var zoom := OS.get_environment("HH_ZOOM")
+	cam.zoom = Vector2.ONE * (zoom.to_float() / 100.0 if zoom != "" else ZOOM)
 	cam.position = Vector2(126, -110)
 	world.add_child(cam)
 	cam.make_current()
@@ -49,7 +51,11 @@ func _run() -> void:
 		push_error("[alone] 3D 몸이 없음 %s" % p[0])
 		quit(1)
 		return
-	FrenzyAuraFx.attach(e, BossFrenzyAura.element_of(e).aura)
+	var el := BossFrenzyAura.element_of(e)
+	if OS.get_environment("HH_LIGHT") == "0":
+		el.body_rim = 0.0
+		el.body_gap = 0.0
+	FrenzyAuraFx.attach(e, el.aura)
 	var total := STAND + WALK * 2 + 30 + SWING + 60
 	for f in total + 60:
 		var i := f - 60  # 앞 1초는 기운이 다 차기까지

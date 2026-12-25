@@ -22,6 +22,16 @@ extends Resource
 @export var body_glow: Color = Color(0, 0, 0, 0)
 @export_range(0.0, 1.0) var body_glow_from: float = 0.45
 
+## 광폭 몸빛 (FrenzyBodyLight, 12-24 사용자 "모용희가 제일 좋아"): 몸 윤곽 안쪽을 핥아 오르는 원소 빛, 갑옷의 어두운 골에 스미는 불씨 (0 = 없음).
+## 색은 aura (main·light). body_rim_px = 빛이 드는 깊이 (구운 칸 px, 몸 너비 ~95).
+@export_range(0.0, 1.5) var body_rim: float = 0.0
+@export_range(0.0, 1.5) var body_gap: float = 0.0
+@export var body_rim_px: float = 5.0
+## 꺾을 수 있는 필살의 금빛 테 (PilsalBodyGold)가 켜진 동안 남는 몸빛의 몫: 금빛 신호가 원소색에 흐려지지 않게.
+@export_range(0.0, 1.0) var body_quiet: float = 0.15
+## 몸빛만 다른 색으로 (알파 0 = aura.main).
+@export var body_main: Color = Color(0, 0, 0, 0)
+
 @export_group("외침 붓 획")
 ## 외침 동안 몸에서 바깥으로 튀는 획 그림 (가로로 길고 오른쪽이 앞). null = 예전 먹 획.
 @export var burst_tex: Texture2D

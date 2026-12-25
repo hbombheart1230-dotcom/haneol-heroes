@@ -5,10 +5,12 @@ BS = chr(92)
 
 
 def parse(path):
-    entries = []; cur = None; key = None
+    entries = []; cur = None; key = None; ctx = ''
     for line in open(path, encoding='utf-8').read().split('\n'):
-        if line.startswith('msgid '):
-            cur = {'id': line[7:-1], 'str': ''}; key = 'id'; entries.append(cur)
+        if line.startswith('msgctxt '):
+            ctx = line[9:-1]; cur = None
+        elif line.startswith('msgid '):
+            cur = {'id': line[7:-1], 'str': '', 'ctx': ctx}; ctx = ''; key = 'id'; entries.append(cur)
         elif line.startswith('msgstr '):
             cur['str'] = line[8:-1]; key = 'str'
         elif line.startswith('"') and cur is not None:
@@ -18,15 +20,16 @@ def parse(path):
 
 PH = re.compile(r'%[-0-9.]*[dsf%]|\{[a-z_]+\}')
 bad = 0
-seen = {}  # msgid -> (file, msgstr): the same Korean key must not appear twice (which file wins is not defined)
+seen = {}  # (msgctxt, msgid) -> (file, msgstr): the same Korean key must not appear twice (which file wins is not defined)
 for p in sys.argv[1:]:
     es = parse(p)
     for e in es:
-        if e['id'] in seen:
+        k = (e['ctx'], e['id'])
+        if k in seen:
             bad += 1
-            print('%s: duplicate of %s: %s -> %s / %s' % (p, seen[e['id']][0], e['id'], seen[e['id']][1], e['str']))
+            print('%s: duplicate of %s: %s -> %s / %s' % (p, seen[k][0], e['id'], seen[k][1], e['str']))
         else:
-            seen[e['id']] = (p, e['str'])
+            seen[k] = (p, e['str'])
     for e in es:
         i, s = e['id'], e['str']
         prob = []
