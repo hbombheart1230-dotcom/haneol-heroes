@@ -20,15 +20,15 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 ## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
 static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
 	var l := s.look.crescent
+	if s.is_line() and not side:
+		return line_place(s, center, dir, k)
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
 	var turn: float = 0.0 if narrow else deg_to_rad(l.spread_deg) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
 	var a := dir.rotated(turn)
 	var out := a.rotated(deg_to_rad(l.lean_deg) * (0.4 if narrow else 1.0) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
-	var prog := clampf(k / 12.0, 0.0, 1.0) if s.is_line() and not side else -1.0  # 외줄기: 같은 줄 위로 초승달이 하나씩 앞으로 나아가며 길어진다
-	var rr := minf(s.radius, s.line_len) if prog >= 0.0 else s.radius  # 외줄기는 닿는 끝(line_len)까지만 그린다
-	var length := rr * (lerpf(0.35, 0.85, prog) if prog >= 0.0 else l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	var length := s.radius * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
-	var tip := center + a * (rr if prog >= 0.0 else s.radius) * (1.0 if side else lerpf(0.3, 0.95, prog) if prog >= 0.0 else l.reach_k[k % l.reach_k.size()])
+	var tip := center + a * s.radius * (1.0 if side else l.reach_k[k % l.reach_k.size()])
 	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞
 	var over := 0.0  # 기운 획의 어깨가 맞는 거리를 넘으면 그만큼 안으로
 	for i in 9:
@@ -37,6 +37,21 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 	mid -= a * over
 	var along := out.orthogonal() * length * 0.5 * (1.0 if k % 2 == 0 else -1.0)  # 오가는 칼
 	return [mid - along, mid + along, bend, out]
+
+
+const LINE_SIZES := [0.75, 0.9, 1.05]
+
+
+## 외줄기 앞 칼 (k = 0·6·12 → 첫·둘·셋째): 같은 줄 위로 배가 앞(진행 방향)인 가로로 누운 초승달이 하나씩 앞으로 커지며 나아간다.
+static func line_place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int) -> Array:
+	var l := s.look.crescent
+	var j := clampi(k / 6, 0, 2)
+	var length: float = s.line_crescent * LINE_SIZES[j]
+	var bend := length * (l.bend_k.x + l.bend_k.y) * 0.5
+	var tip := center + dir * minf(s.radius, s.line_len) * lerpf(0.35, 0.9, j / 2.0)
+	var mid := tip - dir * bend * 0.5
+	var along := dir.orthogonal() * length * 0.5
+	return [mid - along, mid + along, bend, dir]
 
 
 ## 막타: 가장 큰 초승달 한 획이 맞는 끝을 따라 부채를 훑는다 (판정 순간 = 다 그어진 때).

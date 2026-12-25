@@ -96,22 +96,6 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
-## 외줄기 막타 (32, 메인 12-26): 29 완성의 막타 붓 획(kalbaram_final_b: 뿌리 까맣고 굵게, 끝은 푸른 결로 갈라짐) 그림과 붓 값(swing_final)을
-## 그대로, 부채를 훑는 대신 곧은 한 줄로 칼끝(LINE_FROM)에서 닿는 끝(line_len)까지. 굵은 곳 폭 = 맞는 폭(line_w). 그림만.
-const LINE_FROM := 60.0
-const LINE_SOOT := Color(0.01, 0.03, 0.1, 0.9)  ## 뿌리가 까맣게 보이게 깔리는 밑 먹
-const LINE_ART_K := 2.2  ## 그림 띠 높이 = 맞는 폭 × 이 값 (찍어 보니 1.3배에서 보이는 몸이 맞는 폭의 절반이라 올림)
-
-
-static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
-	var l := s.look
-	if l == null or ctx == null or l.final_stroke_tex == null:
-		return
-	var f := YiFinisherFrame.get_default()
-	YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + dir * LINE_FROM, center + dir * s.line_len, s.line_w * LINE_ART_K,
-		l.final_stroke_bright * 1.25, hit_in, LINE_SOOT, 1.1)
-
-
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
 static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, strips := true) -> void:
 	var l := s.look

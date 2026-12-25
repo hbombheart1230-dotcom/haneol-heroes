@@ -42,8 +42,9 @@ extends SkillDef
 @export var line_k: int = 0
 ## 대장(우두머리)에게 주는 피해 배율 (32 변형: 번지는 바람은 떼에 강하고 대장에 약하게). 1 = 그대로.
 @export var boss_k: float = 1.0
-## 외줄기 막타가 맞는 폭 (px): 보이는 먹 획과 같게. 줄 위 적은 닿는 끝까지 모두 꿴다.
-@export var line_w: float = 66.0
+## 외줄기 막타가 맞는 폭 (px) = 마지막 초승달의 보이는 폭 (line_crescent × 1.05의 약 95%). 날아가는 초승달이 지나는 순간 줄 위 적을 꿴다.
+@export var line_crescent: float = 140.0
+@export var line_w: float = 132.0
 ## 외줄기 막타가 닿는 길이 (px, 보이는 획 길이와 같게).
 @export var line_len: float = 340.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
@@ -94,7 +95,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		if is_line():  # 외줄기: 앞으로 나가는 큰 초승달 셋 → 숨 한 번 → 막타 (보이는 칼만 줄임, 때리는 수·피해는 그대로)
 			for j in 3:
-				BladeStormFx.cut(ctx, self, center, dir, j * 6, n, maxf(total - LINE_BREATH - (2 - j) * 0.16, 0.0), 0.12)
+				BladeStormFx.cut(ctx, self, center, dir, j * 6, n, maxf(total - LINE_BREATH - (2 - j) * 0.1, 0.0), 0.1)
 		else:
 			for k in n - 1:
 				BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
@@ -102,9 +103,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
-	if _swing and is_line() and look != null:
-		BladeStormFx.line_blade(ctx, self, center, dir, total)  # 29 완성의 막타 붓 획 그대로 곧은 한 줄로
-	elif _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
@@ -255,8 +254,12 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일.
 func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float, pre := {}) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
+	if is_line():
+		BladeLineShot.fire(self, ctx, center, dir, dmg)
+		SkillMultiHit.finale(ctx)
+		return
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
-		if not (on_line(center, dir, en.global_position) if is_line() else in_cone(center, dir, en.global_position)):
+		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
