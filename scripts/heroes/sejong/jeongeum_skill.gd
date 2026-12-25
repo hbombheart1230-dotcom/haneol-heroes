@@ -40,9 +40,9 @@ extends SkillDef
 @export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
-@export_group("끝 터짐 (정음진 완성, 메인 12-25)")
-## 있으면 패를 다 채운 완성(burst.min_flair 이상)에서 시전 순간 곧은 별 부챗살(vfx_cast) 대신 바깥으로 풀려 휘며 끝이 갈라지는 붓 획이 터진다. 0장·중간은 그대로.
-@export var end_burst: JeongeumBurstData
+@export_group("완성 (정음진, 메인 12-25)")
+## 0보다 크면 이 경지(flair) 이상 완성에서 곧은 노란 부챗살을 뺀다: 시전 별 터짐(vfx_cast)과 맞는 자리 줄기(HitImpact 3줄). 판정·피해는 그대로. 0이면 끔.
+@export var no_fans_from_flair: int = 0
 @export_group("붓 글자 줄 (28)")
 ## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
 @export var letters: SjLetterData
@@ -116,8 +116,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var follow: Node2D = foe if aimed and foe and center.distance_to(foe.global_position) < 1.0 else null
 	if not aimed:
 		follow = ctx.player
-	if end_burst_on():
-		JeongeumBurstFx.make(ctx, end_burst, letters, radius, center)
 	if launch_px > 0.0:  # 글자 고리가 퍼지며 밀어낸다
 		for en in ctx.enemies_in_radius(center, radius):
 			if en != foe:
@@ -152,17 +150,17 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return _opened(ctx, center)
 
 
-func end_burst_on() -> bool:
-	return end_burst != null and letters != null and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= end_burst.min_flair
+func no_fans() -> bool:
+	return no_fans_from_flair > 0 and SkillRows.packed(vfx_level) and SkillRows.flair_of(vfx_level) >= no_fans_from_flair
 
 
-## 완성: 맞는 자리의 곧은 노란 줄기(HitImpact 3줄)를 빼고 끝 터짐의 붓 획이 맡는다 (판정·피해는 그대로).
+## 완성: 맞는 자리의 곧은 노란 줄기(HitImpact 3줄)를 뺀다 (판정·피해는 그대로).
 func effective_hit_style() -> int:
-	return 6 if end_burst_on() else hit_style
+	return 6 if no_fans() else hit_style
 
 
 func skips_cast_burst() -> bool:
-	return end_burst_on()
+	return no_fans()
 
 
 func _opened(ctx: SkillContext, center: Vector2) -> SkillRun:

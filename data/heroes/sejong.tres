@@ -24,7 +24,6 @@
 [ext_resource type="Resource" path="res://data/vfx/sejong_cast.tres" id="vfx_cast"]
 [ext_resource type="Resource" path="res://data/vfx/sejong_hit.tres" id="vfx_hit"]
 [ext_resource type="Resource" path="res://data/vfx/sejong_jeongeum_impact.tres" id="vfx_impact"]
-[ext_resource type="Resource" path="res://data/fx/jeongeum_burst.tres" id="jg_burst"]
 [ext_resource type="Resource" path="res://data/vfx/sejong_jeongeum_hit.tres" id="vfx_hit_jg"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_jeongeum.tres" id="vs_jeongeum"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_meteor.tres" id="vs_meteor"]
@@ -131,7 +130,7 @@ vfx_cast = ExtResource("vs_jeongeum")
 vfx_hit = ExtResource("vfx_hit_jg")
 vfx_impact = ExtResource("vfx_impact")
 over_z = 5
-end_burst = ExtResource("jg_burst")
+no_fans_from_flair = 3
 stroke_write = ExtResource("glyph_write")
 glyph_scale = 0.525
 burst_px = 40
