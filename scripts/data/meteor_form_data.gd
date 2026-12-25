@@ -35,14 +35,15 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var dive_fall: float = 0.12
 @export var dive_trail: float = 0.16
 @export var dive_lock: float = 0.1
-## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 흰 붓빛 꼬리 굵기 (px).
-@export var dive_from: Vector2 = Vector2(200, -390)
+## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 불빛 꼬리 굵기 (px), 닿은 뒤 불덩이가 스러지는 시간 (초).
+@export var dive_from: Vector2 = Vector2(170, -340)
 @export var dive_star_px: float = 90.0
 @export var dive_px: float = 200.0
 @export var dive_tail_px: float = 44.0
+@export var dive_sink: float = 0.06
 ## 닿은 자리에서 이 안(px, 몸 가운데까지)이면 맞는다: 그림이 솟는 폭 그대로.
 @export var dive_hit: float = 80.0
-## 발밑에서 좁고 높게 솟는 붓빛: 높이, 가운데 획 굵기, 바닥 먹 튐 크기 (px), 남는 시간 (초).
+## 발밑에서 좁고 높게 솟는 불빛: 높이, 가운데 획 굵기, 바닥 먹 튐 크기 (px), 남는 시간 (초).
 @export var dive_rise: float = 300.0
 @export var dive_rise_px: float = 40.0
 @export var dive_splat: float = 190.0

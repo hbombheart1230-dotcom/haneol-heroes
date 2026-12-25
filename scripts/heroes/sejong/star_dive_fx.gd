@@ -1,12 +1,14 @@
 class_name StarDiveFx
 extends Node2D
 ## 유성 몰아치기 '꽂히는 별' (32, 메인 12-26 다시): 영웅 둘레를 돌던 별 셋이 하늘로 솟아 하나로 뭉치고, 큰 유성 하나가 가장 센 적에게 내리꽂힌다.
-## 박자: 모임 0.25 → 짧은 숨 0.1 → 떨어짐 0.15 → 쾅. 쾅은 적 발밑에서 좁고 높게 솟는 흰 붓빛 한 번 + 바닥 먹 튐 (첫 유성의 둥근 터짐과 갈리게, 메인 12-26).
+## 박자: 모임 0.25 → 짧은 숨 0.1 → 떨어짐 0.15 → 쾅. 쾅은 적 발밑에서 좁고 높게 솟는 불빛 한 번 (주황 붓 획 + 먹 테) + 바닥 먹 튐: 첫 유성의 둥근 터짐과도, 성좌진의 흰 획과도 갈리게 (메인 12-26).
 ## 떨어지기 dive_lock초 전에 자리를 정한다 (뛰어 피하면 빗나간다). 피해는 그 적에게만 한 번. 그리기 몇 번뿐 (붓빛, 별, 유성, 바닥 먹 튐).
 
 const STARS := 3
 ## 솟는 획마다 (옆으로 벌어짐 -1~1, 높이 몫, 굵기 몫).
 const RISE: Array[Vector3] = [Vector3(-0.85, 0.42, 0.55), Vector3(-0.4, 0.68, 0.75), Vector3(0.0, 1.0, 1.6), Vector3(0.45, 0.8, 0.9), Vector3(0.9, 0.36, 0.5)]
+const FIRE := Color(1.0, 0.45, 0.08)
+const CORE := Color(1.0, 0.88, 0.5)
 const SPIN := 5.0  ## 솟으며 도는 빠르기 (라디안/초)
 
 var ctx: SkillContext
@@ -110,7 +112,7 @@ func spot(i: int, t: float) -> Vector2:
 
 func _fall(t: float) -> Vector2:
 	var k := clampf((t - drop_at()) / d.dive_fall, 0.0, 1.0)
-	return sky().lerp(_aim, k * k)
+	return sky().lerp(_aim, pow(k, 1.4))
 
 
 func _draw() -> void:
@@ -118,14 +120,33 @@ func _draw() -> void:
 	if out < 1.0:
 		for i in STARS:
 			StarTail.star(self, skill.orbit_art, spot(i, _t), Vector2.ONE * d.dive_star_px, Color(1, 1, 1, 1.0 - out))
-	if _t >= d.dive_gather and not landed:  # 별빛 속에서 유성이 부풀었다가 떨어진다
+	if landed:
+		_draw_fire()
+	if _t >= d.dive_gather and _t < land_at() + d.dive_sink:  # 별빛 속에서 유성이 부풀었다가 떨어지고, 닿은 뒤 잠깐 스러진다
 		var grow := smoothstep(0.0, 1.0, (_t - d.dive_gather) / d.dive_breath)
 		var tilt := (-d.dive_from).angle() - deg_to_rad(skill.fall_angle_deg)
-		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0))
+		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0) * clampf(1.0 - (_t - land_at()) / d.dive_sink, 0.0, 1.0))
 		draw_set_transform(Vector2.ZERO)
 
 
-## 떨어지는 꼬리: 성좌진의 하얀 붓빛처럼 가늘고 끝이 뾰족하게. 닿으면 발밑에서 붓빛이 좁고 높게 솟는다.
+## 발밑에서 한 뿌리로 솟는 불빛: 먹 테 → 주황 → 밝은 심. 저마다 다른 높이, 가운데 획이 으뜸.
+func _draw_fire() -> void:
+	var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
+	var up := 1.0 - pow(1.0 - minf(k * 2.2, 1.0), 3.0)
+	var out := StarThread.new()
+	for lay: Array in [[1.5, StarThread.INK], [1.0, FIRE], [0.4, CORE]]:
+		for r in RISE:
+			var foot := _aim + Vector2(r.x * d.dive_hit * 0.3, 8.0)
+			var top := _aim + Vector2(r.x * d.dive_hit, -d.dive_rise * r.y * up)
+			var way := PackedVector2Array()
+			for q in 7:
+				var f := q / 6.0
+				way.append(foot.lerp(top, f) + Vector2(r.x * d.dive_hit * -0.25, 0) * sin(PI * f))
+			out.line(way, d.dive_rise_px * r.z * (1.0 - 0.6 * k) * lay[0], Color(lay[1], (1.0 - k * k) * (lay[1] as Color).a), true)
+	out.flush(self, StarThread.LINE)
+
+
+## 떨어지는 꼬리: 가늘고 끝이 뾰족한 불빛 (머리는 불덩이).
 func _draw_light(c: Node2D) -> void:
 	var out := StarThread.new()
 	var way := PackedVector2Array()
@@ -141,19 +162,7 @@ func _draw_light(c: Node2D) -> void:
 	for q in 8:
 		way.append(_fall(_t - d.dive_trail * q / 7.0))
 	if way[0].distance_squared_to(way[7]) > 4.0:
-		out.line(way, d.dive_tail_px, Color(StarThread.WHITE, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0)), true)
-	if landed:
-		var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
-		var up := 1.0 - pow(1.0 - minf(k * 2.2, 1.0), 3.0)
-		for i in RISE.size():  # 한 뿌리에서 저마다 다른 높이로: 가운데 획이 으뜸
-			var foot := _aim + Vector2(RISE[i].x * d.dive_hit * 0.3, 8.0)
-			var top := _aim + Vector2(RISE[i].x * d.dive_hit, -d.dive_rise * RISE[i].y * up)
-			var bend := Vector2(RISE[i].x * d.dive_hit * -0.25, 0)
-			var way2 := PackedVector2Array()
-			for q in 7:
-				var f := q / 6.0
-				way2.append(foot.lerp(top, f) + bend * sin(PI * f))
-			out.line(way2, d.dive_rise_px * RISE[i].z * (1.0 - 0.6 * k), Color(StarThread.WHITE if RISE[i].z > 0.8 else StarThread.HALO, 1.0 - k * k), true)
+		out.line(way, d.dive_tail_px, Color(CORE, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0)), true)
 	out.flush(c, StarThread.LINE)
 
 

@@ -97,7 +97,7 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var ms := int((f - fire) * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f == fire - 6 or (f >= fire and (f - fire) % 5 == 0):
+			if f == fire - 6 or (f >= fire and ((f - fire) % 5 == 0 or (slot == "dash" and f - fire in range(22, 44, 2)) or (slot == "charge" and f - fire in range(66, 90, 2)))):  # 꽂히는 때는 촘촘히
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
 				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -150)) * k
