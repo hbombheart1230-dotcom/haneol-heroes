@@ -19,6 +19,7 @@ var player: Player
 var caster: SkillCaster
 var spot := Vector2.ZERO
 var _clock := 0.0
+var _fights := 0  ## 지금까지 싸움 수
 var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
 
 
@@ -118,7 +119,8 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	FightRng.seed_run(sd)
 	CritterSwat.reset()
 	BossShake.reset()
-	_clock = 1000000.0  # 싸움마다 같은 때에서 (불러오는 데 걸린 프레임 수와 상관없이)
+	_fights += 1
+	_clock = 2600000.0 * _fights  # 앞으로만 간다 (되감으면 앞 싸움이 적어 둔 때가 미래가 된다). 2.6초의 배수라 일제 사격 박자에서도 늘 같은 자리
 	_born = sd * 1000
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.rng.seed = sd
