@@ -39,7 +39,7 @@ func _ready() -> void:
 	var f := Feedback.instance
 	for front: bool in [false, true]:
 		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" else 0.0,
-			"stand": stand, "beat": beat, "grow": grow, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
+			"stand": stand, "stand_beat": beat, "grow": grow, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
 		l.z_as_relative = false
 		l.z_index = 5 if front else (f.feel.skill_art_z if f and f.feel else 0)
 		_layers.append(l)
