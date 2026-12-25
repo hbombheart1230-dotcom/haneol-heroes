@@ -342,3 +342,23 @@ func test_fire_is_warmed_and_ring_flames_stand_on_the_hit_circle() -> void:
 			assert_float(absf((t[0] as Vector2).x) + float(t[1]) * 0.5).is_less_equal(maxf(r * 1.05, float(t[1]) * 0.5 + 0.01))
 			if (t[0] as Vector2).y > r * 0.7:
 				assert_float(float(t[3])).is_less(40.0)  # 앞쪽은 발목까지
+
+
+## 불씨 예고 고리는 정말로 그려진다 (31: draw 밖에서 불러 엔진이 막던 것). 예고가 끝나면 더 안 그린다.
+func test_ember_ring_is_really_drawn() -> void:
+	var f := _setup(_line_fire())
+	f.ember = 0
+	f.clock.warn = 1.0
+	f.queue_redraw()
+	for i in 4:
+		await get_tree().process_frame
+	assert_int(f.view.rings).is_greater(0)
+	f.ember = -1
+	f.queue_redraw()
+	for i in 4:
+		await get_tree().process_frame
+	var n := f.view.rings
+	f.queue_redraw()
+	for i in 4:
+		await get_tree().process_frame
+	assert_int(f.view.rings).is_equal(n)
