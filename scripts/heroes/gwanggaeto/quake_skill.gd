@@ -133,7 +133,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
 				if b >= shown_beats and aftershock_delay <= 0.0 and made and is_instance_valid(made[0]):
-					(made[0] as QuakeEarthFx).throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
+					made[0].throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
