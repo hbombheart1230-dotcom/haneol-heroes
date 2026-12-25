@@ -1,0 +1,239 @@
+class_name CommanderFormation
+extends RefCounted
+## 적장 대형 (사용자 12-25 "너무 뭉쳐서 싸워. 간격 대형 최적화"): 적장이 둘 이상이면 싸우는 내내 제자리를 지킨다. 값은 CommanderSpacingData.
+##   앞줄 = 칼로 치는 적장 (영웅 칼 거리 밖 둘레), 뒷줄 = 쏘는·돕는 적장 (제 거리 preferred_range). 대장이 있으면 대장 쪽이 앞 한가운데.
+##   모두 영웅의 한쪽 반 안에만 선다 — 반대쪽은 늘 물러날 길. 세로 화면이라 앞 방향은 위아래로 눕힌다 (axis_x).
+##   영웅이 움직이면 앞 방향이 turn_deg/초로 따라 돌고, 적장은 제 걸음으로 걸어간다 (순간 이동 없음). 제자리에서도 조금씩 움직인다 (sway).
+##   몸 간격은 그려진 몸의 타원 (너비 × 키 몫)이고 모든 걸음의 맨 끝에 건다 (part): 붙기 차례·피하기 걸음이 덮어쓰지 못하게.
+## 자리 셈은 판 시각마다 한 번 (적장만, 졸병마다 도는 셈 없음). 영웅은 묶지 않는다.
+
+const SLOT_KEEP := 1.5  ## 자리 나누기를 다시 보는 사이 (초)
+
+static var _at := -INF
+static var _roster := -1
+static var _tree: SceneTree
+static var members: Array[Enemy] = []
+## 적 번호 → 자리 [앞 방향에서 각(라디안), 거리].
+static var _slots := {}
+static var _front := Vector2.ZERO
+static var _dealt := -INF
+static var _dealt_ids: Array = []
+static var _half := Vector2.INF
+
+
+static func reset() -> void:
+	_at = -INF
+	_roster = -1
+	_tree = null
+	members = []
+	_slots = {}
+	_front = Vector2.ZERO
+	_dealt = -INF
+	_dealt_ids = []
+	CommanderTurn.reset()
+
+
+## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
+static func refresh(tree: SceneTree, hero: Node2D) -> void:
+	var now := FightSense.now()
+	if now == _at and _roster == EnemySteer.roster and _tree == tree and members.all(func(e: Variant) -> bool: return is_instance_valid(e)):
+		return
+	var gap := now - _at
+	var fresh := gap > 0.5 or gap < 0.0 or _tree != tree
+	_at = now
+	_roster = EnemySteer.roster
+	_tree = tree
+	members = CommanderSpacing.commanders(tree)
+	CommanderTurn.watch(members, now, fresh)
+	if hero == null or members.size() < 2:
+		_slots = {}
+		_front = Vector2.ZERO
+		_dealt_ids = []
+		return
+	_half = view_half(hero)
+	var d := CommanderSpacing.data()
+	var want := front_of(members.map(func(e: Enemy) -> Vector2: return e.global_position - hero.global_position), _boss_off(hero), d.axis_x)
+	if fresh or _front == Vector2.ZERO or absf(_front.angle_to(want)) > deg_to_rad(d.front_flip_deg):
+		_front = want  # 영웅이 사이를 뚫고 지나갔다: 적장이 있는 쪽을 새 앞으로 (반대편으로 뛰어 돌지 않게)
+		_dealt = -INF
+	else:
+		var lim := deg_to_rad(d.turn_deg) * gap
+		_front = _front.rotated(clampf(_front.angle_to(want), -lim, lim))
+	var ids := members.map(func(e: Enemy) -> int: return e.get_instance_id())
+	if ids != _dealt_ids or now - _dealt > SLOT_KEEP:
+		_deal(hero, d)
+		_dealt = now
+		_dealt_ids = ids
+
+
+static func _boss_off(hero: Node2D) -> Vector2:
+	for e in members:
+		if e.data.is_boss:
+			return e.global_position - hero.global_position
+	return Vector2.ZERO
+
+
+## 순수: 앞 방향. 대장이 있으면 대장 쪽, 없으면 적장들 방향의 가운데. 가로는 axis_x만큼 줄여 위아래로 눕힌다.
+static func front_of(offs: Array, boss: Vector2, axis_x: float) -> Vector2:
+	var v := boss.normalized()
+	if boss == Vector2.ZERO:
+		for o: Vector2 in offs:
+			v += o.normalized()
+	v.x *= axis_x
+	return v.normalized() if v.length_squared() > 0.0001 else Vector2.UP
+
+
+## 자리 나누기: 지금 서 있는 각의 차례대로 (서로 엇갈려 지나가지 않게).
+static func _deal(hero: Node2D, d: CommanderSpacingData) -> void:
+	var near: Array[Enemy] = []
+	var far: Array[Enemy] = []
+	var boss := false
+	for e in members:
+		boss = boss or e.data.is_boss
+		if takes_slot(e):
+			(far if keeps_range(e) else near).append(e)
+	_slots = {}
+	for row: Array in [near, far]:
+		row.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+			var x := _front.angle_to(a.global_position - hero.global_position)
+			var y := _front.angle_to(b.global_position - hero.global_position)
+			return x < y or (x == y and a._seed_id() < b._seed_id()))
+	var p := hero as Player
+	var ring := CommanderEngage.ring_of(p, CommanderMoves.data()) if p else 200.0
+	var lean := 0.0  # 앞줄이 없거나 하나면 뒷줄 하나는 제가 있던 쪽으로 비켜 선다
+	if not far.is_empty():
+		lean = 1.0 if _front.angle_to(far[0].global_position - hero.global_position) >= 0.0 else -1.0
+	var a := row_angles(near.size(), boss, d.front_deg, 0.0)
+	var b := row_angles(far.size(), boss or near.size() % 2 == 1, d.back_deg, lean)
+	if boss and near.size() == 1:  # 대장 곁 하나: 제가 있던 쪽
+		a[0] = absf(a[0]) * (1.0 if _front.angle_to(near[0].global_position - hero.global_position) >= 0.0 else -1.0)
+	for i in near.size():
+		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), ring]
+	for i in far.size():
+		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), maxf(far[i].data.preferred_range, ring)]
+
+
+## 순수: 한 줄 n마리의 각 (도, 왼쪽부터). keep_mid = 한가운데는 비운다 (대장이나 앞줄 적장 뒤로 가려지지 않게). 모두 ±85도 안.
+static func row_angles(n: int, keep_mid: bool, step: float, lean: float) -> Array[float]:
+	var out: Array[float] = []
+	if n == 1:
+		out.append((lean if lean != 0.0 else 1.0) * step if keep_mid else 0.0)
+		return out
+	var span := minf(step * (n if keep_mid else n - 1), 170.0) if n > 2 or not keep_mid else step * 2.0
+	for i in n:
+		var u := float(i) / (n - 1)
+		var x := lerpf(-span * 0.5, span * 0.5, u)
+		out.append(x if not keep_mid or absf(x) > step * 0.45 else step * 0.5)
+	return out
+
+
+## 제자리를 받는 적장: 걸을 수 있고, 대형 구성원·기마 달리기가 아니다.
+static func takes_slot(e: Enemy) -> bool:
+	return CommanderSpacing.yields(e) and e.attack != null and e.formation == null and e.move_speed > 1.0 and GallopRun.data_of(e) == null
+
+
+static func keeps_range(e: Enemy) -> bool:
+	return e.data.preferred_range > 0.0 or e.attack.is_shoot()
+
+
+## 켜져 있고 이 적장의 자리가 있나.
+static func has_slot(e: Enemy, p: Player) -> bool:
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or not e.is_inside_tree():
+		return false
+	refresh(e.get_tree(), p)
+	return _slots.has(e.get_instance_id())
+
+
+## 제자리로 가는 걸음 (has_slot 뒤). speed = 제 걷는 빠르기.
+static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
+	var d := CommanderSpacing.data()
+	var s: Array = _slots[e.get_instance_id()]
+	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
+	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
+	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
+	return walk_dir(e.global_position - p.global_position, at, speed, d)
+
+
+## 순수: 영웅 둘레를 따라 자리 at으로 (둘 다 영웅에서). 각이 많이 남으면 둘레를 돌고 (영웅을 뚫지 않게), 가까우면 곧장·가까울수록 천천히.
+static func walk_dir(me: Vector2, at: Vector2, speed: float, d: CommanderSpacingData) -> Vector2:
+	var left := at - me
+	var dist := left.length()
+	if dist < 1.0:
+		return Vector2.ZERO
+	var v := left / dist
+	var turn := me.angle_to(at)
+	if absf(turn) > 0.6 and me.length() > 1.0:
+		var out := me.normalized()
+		v = (out.orthogonal() * -signf(turn) + out * clampf((at.length() - me.length()) / 80.0, -1.0, 1.0)).normalized()
+	return v * speed * (d.run_mult if dist > d.run_from else clampf(dist / d.slow_px, 0.0, 1.0))
+
+
+## 순수: 화면 밖 자리는 안으로 — 옆으로 넘치면 거리를 앞뒤 (세로)로 옮긴다.
+static func fit(at: Vector2, half: Vector2, pad: float) -> Vector2:
+	if half == Vector2.INF:
+		return at
+	var lim := half - Vector2(pad, pad)
+	if absf(at.x) <= lim.x:
+		return Vector2(at.x, clampf(at.y, -lim.y, lim.y))
+	var r := at.length()
+	var y := sqrt(maxf(r * r - lim.x * lim.x, 0.0)) * (1.0 if at.y >= 0.0 else -1.0)
+	return Vector2(lim.x * signf(at.x), clampf(y, -lim.y, lim.y))
+
+
+static func view_half(n: Node2D) -> Vector2:
+	var cam := n.get_viewport().get_camera_2d() if n.is_inside_tree() else null
+	return n.get_viewport().get_visible_rect().size / cam.zoom * 0.5 if cam else Vector2.INF
+
+
+## 모든 걸음의 끝: 다른 적장과 그려진 몸이 겹치면 벌어지는 쪽으로 (겹친 쪽으로 다가가는 몫은 뺀다).
+static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
+		return v
+	refresh(e.get_tree(), p)
+	var push := parting(e)
+	if push == Vector2.ZERO:
+		return v
+	var n := push.normalized()
+	v -= n * minf(v.dot(n), 0.0)
+	return (v + push * speed).limit_length(maxf(speed, v.length()))
+
+
+## 공격이 끝난 뒤 (회복 중): 겹친 채 서 있지 않게 조금씩 벌어진다.
+static func settle(e: Enemy) -> Vector2:
+	var d := CommanderSpacing.data()
+	if not d.form_on or e.attack == null or e.attack.state != EnemyAttack.State.RECOVER or not CommanderSpacing.yields(e) or not e.is_inside_tree():
+		return Vector2.ZERO
+	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
+	return parting(e).limit_length(1.0) * d.settle_speed
+
+
+## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
+static func parting(e: Enemy) -> Vector2:
+	var out := Vector2.ZERO
+	for o in members:
+		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
+			continue
+		out += part_push(e.global_position - o.global_position, gap_of(e, o), e._seed_id() < o._seed_id())
+	return out * CommanderSpacing.data().part_push
+
+
+## 두 적장이 두어야 할 사이 (가로, 세로): 너비 합의 절반 × gap_x, 키 합의 절반 × gap_y.
+static func gap_of(a: Enemy, b: Enemy) -> Vector2:
+	var d := CommanderSpacing.data()
+	var x := CommanderSpacing.drawn(a)
+	var y := CommanderSpacing.drawn(b)
+	return Vector2((x.x + y.x) * 0.5 * d.gap_x, (x.y + y.y) * 0.5 * d.gap_y)
+
+
+## 순수: 타원 gap 안이면 벌어지는 쪽 (0~1, 타원이라 좁은 가로로 먼저 빠진다). 같은 자리면 tie로 좌우를 가른다.
+static func part_push(off: Vector2, gap: Vector2, tie: bool) -> Vector2:
+	if gap.x <= 0.0 or gap.y <= 0.0:
+		return Vector2.ZERO
+	var q := off / gap
+	var k := q.length()
+	if k >= 1.0:
+		return Vector2.ZERO
+	var dir := q / gap
+	if absf(q.x) < 0.05:
+		dir.x = (0.5 if tie else -0.5) / gap.x  # 똑바로 앞뒤: 옆으로 갈라 선다
+	return dir.normalized() * (1.0 - k)

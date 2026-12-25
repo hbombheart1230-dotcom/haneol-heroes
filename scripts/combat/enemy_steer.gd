@@ -127,7 +127,7 @@ static func busy(e: Enemy) -> Vector2:
 	var step := AttackTrack.step_velocity(e)  # 따라 겨눔: 굳기 전까지 내딛는다
 	if step != Vector2.ZERO:
 		return step
-	return e.brain.busy_dir(e.attack, dir_to_target(e)) * e.move_speed * e.speed_scale()
+	return e.brain.busy_dir(e.attack, dir_to_target(e)) * e.move_speed * e.speed_scale() + CommanderFormation.settle(e)
 
 
 ## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.

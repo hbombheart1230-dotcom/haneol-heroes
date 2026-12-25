@@ -80,7 +80,7 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	if quiet(e):
 		CommanderMovesActs.drop_all(e)
 		return chase
-	return CommanderMovesActs.tick(e, p, r, data(), chase)
+	return CommanderFormation.part(e, CommanderMovesActs.tick(e, p, r, data(), chase), p, CommanderMovesActs.own_speed(e))  # 간격은 맨 끝에 (12-25)
 
 
 ## --- 읽기 셈 (행동 넷이 같이 쓴다) ---

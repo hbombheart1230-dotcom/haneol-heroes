@@ -17,6 +17,8 @@ static func data() -> CommanderSpacingData:
 		return override
 	if _data == null:
 		_data = load(PATH) as CommanderSpacingData
+		if OS.get_environment("HH_CMD_FORM") == "0" and _data:
+			_data.form_on = false  # 시뮬 짝 '전' (12-25 대형·차례 끔 = 12-10 간격 그대로)
 	return _data
 
 
@@ -51,7 +53,7 @@ static func drawn(e: Enemy) -> Vector3:
 ## EnemySteer.chase: 이동 방향(길이 1 기준)에 더할 밀어내기. 우두머리 아닌 적장만, 꺼져 있으면 ZERO.
 static func push(e: Enemy) -> Vector2:
 	var d := data()
-	if not d.spread_on or not yields(e) or not e.is_inside_tree():
+	if not d.spread_on or d.form_on or not yields(e) or not e.is_inside_tree():  # 대형이 켜지면 CommanderFormation.part가 맨 끝에 건다
 		return Vector2.ZERO
 	var hero := e.target.global_position if e.target and is_instance_valid(e.target) else Vector2.INF
 	var out := Vector2.ZERO
@@ -94,6 +96,8 @@ static func holds(e: Enemy) -> bool:
 	var d := data()
 	if not d.stagger_on or not yields(e) or e.attack == null or not e.is_inside_tree():
 		return false
+	if d.form_on:
+		return CommanderTurn.holds(e)
 	var mine := strike_in_new(e.attack)
 	for o in commanders(e.get_tree()):
 		if o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP and clashes(mine, strike_in(o.attack), d.strike_gap):
