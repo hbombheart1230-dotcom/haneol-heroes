@@ -19,5 +19,5 @@ extends Resource
 @export var pose: String = ""
 @export var pose_to: float = 0.5
 @export var pose_raise: float = 0.9
-## ㉯ 시작부터 덮치는 쪽에 모이는 바람·물살 (PilsalTyphoonView 그림 자료).
-@export var look: PilsalHindranceData
+## ㉯ 시작부터 덮치는 쪽에 모이는 바람·물살 (BossWindView 그림 자료).
+@export var look: BossWindLookData

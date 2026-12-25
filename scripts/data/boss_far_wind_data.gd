@@ -35,9 +35,10 @@ extends Resource
 @export var pose_to: float = 1.2
 @export var tell_moment: StringName = &"far_wind"
 @export var blow_sfx: StringName = &"mat_water"
-@export var lean: Vector2 = Vector2(8.0, 0.5)
-## 바람 획 (PilsalTyphoonView와 같은 그림 자료: 예고 = 모이는 바람, 부는 동안 = 획 + 빗줄기 + 물보라).
-@export var look: PilsalHindranceData
+## 끌려오는 동안 영웅 몸 (각도, 초): 무릎을 굽혀 버틴다 (HeroCcReact, 있는 몸짓).
+@export var lean: Vector2 = Vector2(8.0, 1.3)
+## 바람 그림 (BossWindView): 휘어 빨려 드는 붓결 + 모래·물보라·나뭇조각.
+@export var look: BossWindLookData
 
 
 static func at(list: PackedFloat32Array, mode: int) -> float:

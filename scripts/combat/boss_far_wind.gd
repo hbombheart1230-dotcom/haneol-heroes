@@ -59,13 +59,14 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 		return
 	left -= delta
 	if state == State.TELL:
-		_feed(e, p, PilsalHindrance.Phase.GATHER)
+		_feed(e, p, false)
 		if left <= 0.0:
 			_blow(e, d)
 		return
-	_feed(e, p, PilsalHindrance.Phase.GUST)
+	_feed(e, p, true)
 	if in_way(p.global_position, from, dir, d.half_width) and p.global_position.distance_to(e.global_position) > d.stop_px:
 		p.hinder.hold(dir * d.pull_px / maxf(d.blow, 0.1), false, 1.0, HOLD, d.lean)
+		p.hinder.braced = true
 	if left <= 0.0:
 		_end(e, d, p)
 
@@ -105,7 +106,7 @@ func _begin(e: Enemy, d: BossFarWindData, p: Player) -> void:
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.tell * 0.8, d.tell + d.blow)
 	BigMoment.fire(d.tell_moment)
 	if d.look:
-		var v := PilsalTyphoonView.make(e, d.look)
+		var v := BossWindView.make(e, d.look)
 		_view = weakref(v) if v else null
 
 
@@ -151,19 +152,14 @@ func _stop(e: Enemy, p: Player) -> void:
 	BossHeldPose.drop(e)
 	var v: Variant = _view.get_ref() if _view else null
 	if v:
-		(v as PilsalTyphoonView).release()
+		(v as BossWindView).release()
 	_view = null
 	if p and blew:
 		p.hinder.hold(Vector2.ZERO, false, 1.0, 0.0)
 
 
-func _feed(e: Enemy, p: Player, phase: int) -> void:
+func _feed(e: Enemy, p: Player, strong: bool) -> void:
 	var v: Variant = _view.get_ref() if _view else null
 	if v == null:
 		return
-	var mouth := e.global_position - dir * (e.body_radius * 1.6 + 160.0)
-	var tail := from - dir * 60.0
-	if phase == PilsalHindrance.Phase.GATHER:  # 영웅 너머에서 대장에게로, 갈수록 좁게 (들숨)
-		(v as PilsalTyphoonView).feed(phase, -dir, mouth, tail)
-	else:
-		(v as PilsalTyphoonView).feed(phase, dir, tail, mouth)
+	(v as BossWindView).feed(from - dir * 90.0, e.global_position - dir * e.body_radius * 1.2, strong)

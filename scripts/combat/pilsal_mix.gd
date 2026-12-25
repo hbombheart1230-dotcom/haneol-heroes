@@ -51,7 +51,7 @@ static func begin(e: Enemy, seconds: float) -> void:
 	if d.pose != "":
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.pose_raise, seconds)
 	if d.look:
-		var v := PilsalTyphoonView.make(e, d.look)
+		var v := BossWindView.make(e, d.look)
 		if v:
 			e.set_meta(VIEW, v)
 
@@ -66,13 +66,13 @@ static func tick(e: Enemy) -> void:
 		_drop_view(e)
 		e.remove_meta(SHELLS)
 		return
-	var v := MetaRef.live(e, VIEW) as PilsalTyphoonView
+	var v := MetaRef.live(e, VIEW) as BossWindView
 	if v:
 		if PilsalRange.active(e):  # 덮치는 쪽 (살 곳 반대)에서 물살이 줄을 따라 흐른다
 			var out: Vector2 = e.get_meta(PilsalRange.DIR)
 			var way := out.orthogonal() if out.orthogonal().y > 0.0 else -out.orthogonal()
 			var mid := (e.get_meta(PilsalRange.CENTER) as Vector2) - out * 150.0
-			v.feed(PilsalHindrance.Phase.GUST if e.has_meta(PilsalRange.LOCKED) else PilsalHindrance.Phase.TELL, way, mid - way * 260.0, mid + way * 60.0)
+			v.feed(mid - way * 560.0, mid + way * 560.0, e.has_meta(PilsalRange.LOCKED))
 		elif not BossPilsalAnswer.answering(e) and not e.has_meta(BossPilsalAnswer.MUST_HIT):
 			_drop_view(e)
 	if not e.has_meta(SHELLS):
@@ -119,7 +119,7 @@ static func give_back(e: Enemy) -> void:
 
 
 static func _drop_view(e: Enemy) -> void:
-	var v := MetaRef.live(e, VIEW) as PilsalTyphoonView
+	var v := MetaRef.live(e, VIEW) as BossWindView
 	e.remove_meta(VIEW)
 	if v:
 		v.release()

@@ -8,12 +8,12 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="2_b"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="4_k"]
-[ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="5_h"]
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="5_h"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="6_c"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="7_hc"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="8_wind"]
-[ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="9_rain"]
-[ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="10_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/dash_spray.png" id="t_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="t_chip"]
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("3_a")
@@ -48,19 +48,22 @@ hero_top_vfx = ExtResource("7_hc")
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_h")
-streak = ExtResource("8_wind")
-streaks = 6
-streak_size = Vector2(300, 54)
-streak_alpha = 0.7
-flow_px = 640.0
-tint = Color(0.62, 0.86, 0.86, 1)
-lane_min = 0.0
-lane_max = 120.0
-rain = ExtResource("9_rain")
-rains = 8
-rain_lane_max = 130.0
-spray = ExtResource("10_spray")
-tell_alpha = 0.9
+streams = 10
+width = 44.0
+alpha = 0.7
+speed = 1.1
+tint_a = Color(0.86, 0.94, 0.94, 1)
+tint_b = Color(0.42, 0.66, 0.68, 1)
+spread = 130.0
+narrow = 0.85
+bend = 46.0
+tell_alpha = 0.8
+dusts = 0
+sprays = 5
+dust = ExtResource("t_dust")
+spray = ExtResource("t_spray")
+chips = ExtResource("t_chip")
+chip_rects = Array[Rect2]([Rect2(664, 12, 68, 70), Rect2(540, 42, 68, 62), Rect2(696, 103, 60, 38)])
 
 [resource]
 script = ExtResource("1_m")
