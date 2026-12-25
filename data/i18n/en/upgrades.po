@@ -1477,3 +1477,6 @@ msgstr "Petals hop"
 msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
+
+msgid "글자가 더 멀리까지 돈다"
+msgstr "Letters spin farther out"
