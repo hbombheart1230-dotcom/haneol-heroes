@@ -38,6 +38,8 @@ extends SkillDef
 ## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
 ## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 길이·굵기 배율, 한 칼 피해 배율.
 @export var side_cuts: int = 0
+## 외줄기 패(32)가 1로 켠다: 부채 각과 상관없이 곧은 한 줄 (넓게 줄이 부채를 넓혀도 줄 모습 그대로).
+@export var line_k: int = 0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 @export var side_at: float = 50.0
@@ -154,9 +156,9 @@ static func _rank(e: Enemy) -> float:
 	return float(e.health.max) + (1.0e12 if e.data != null and e.data.is_boss else 0.0)
 
 
-## 곧게 뻗는 한 줄(외줄기)인가: 칼줄을 가로 대신 줄을 따라 긋는다 (보이는 획 = 맞는 줄).
+## 곧게 뻗는 한 줄(외줄기)인가: 칼줄을 가로 대신 줄을 따라 긋는다 (보이는 획 = 맞는 줄). 줄 가득이 부채를 넓혀도 패가 line_k로 켠다.
 func is_line() -> bool:
-	return cone_deg < 60.0
+	return line_k > 0 or cone_deg < 60.0
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
