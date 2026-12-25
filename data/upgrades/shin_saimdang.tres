@@ -93,6 +93,13 @@ property = &"bites"
 op = 0
 value = 2.0
 
+[sub_resource type="Resource" id="Mod_critter_long_1"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"long_cards"
+op = 0
+value = 1.0
+
 [sub_resource type="Resource" id="Up_critter_long"]
 script = ExtResource("2_up")
 id = &"critter_long"
@@ -103,7 +110,7 @@ color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
 branch = &"critter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0"), SubResource("Mod_critter_long_1")])
 
 [sub_resource type="Resource" id="Mod_critter_quick_0"]
 script = ExtResource("3_mod")
