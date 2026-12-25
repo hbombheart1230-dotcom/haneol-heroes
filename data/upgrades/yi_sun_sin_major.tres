@@ -267,7 +267,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 1.2
+value = 1.0
 
 [sub_resource type="Resource" id="Up_major_lance"]
 script = ExtResource("2_up")
