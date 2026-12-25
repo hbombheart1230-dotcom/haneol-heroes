@@ -66,9 +66,8 @@ static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var was := done(sk)
 	sk.set_meta(u.row, count(sk, u.row) + 1)
 	sk.vfx_level = level_for(count(sk, &"wide"), count(sk, &"many"))
-	if done(sk) and not was and FormSides.sided(b.hero, u.mods[0].target):  # 32: 저절로 붙이지 않고 변형 두 장 중 하나를 고른다
+	if done(sk) and not was and FormSides.sided(b.hero, u.mods[0].target):  # 32: 완성은 저절로 붙고, 그 위에서 변형을 고른다 (손에 세 장)
 		b.pending_forms.append(u.mods[0].target)
-		return null
 	return finish_of(b, u) if done(sk) and not was else null
 
 

@@ -39,3 +39,36 @@ static func chosen(hero: HeroData, slot: StringName, stacks: Dictionary) -> bool
 		if int(stacks.get(u.id, 0)) > 0:
 			return true
 	return false
+
+
+## 저절로 붙는 그 칸의 완성 (auto 변형 하나, 없으면 null).
+static func auto_of(hero: HeroData, slot: StringName) -> UpgradeDef:
+	for u in cards(hero, slot):
+		if u.auto:
+			return u
+	return null
+
+
+const SHOWN := 3  ## 변형 두 장이 손에 나오는 최대 횟수 (고를 때까지 두 번 더 = 모두 세 번)
+
+
+## 손(choices)을 변형 손으로 바꾼다: [쓸어버리기, 몰아치기, 평소 패 하나(원래 손의 첫 평소 패)]. 바꿨으면 그 기술 칸, 아니면 &"".
+## 변형을 고르면 닫히고, 평소 패를 고르면 다음 손에 다시 (SHOWN번까지). 변형과 짝패가 겹치면 변형이 먼저.
+static func mix(b: RunBuild, choices: Array[UpgradeDef]) -> StringName:
+	if b == null or choices.is_empty():
+		return &""
+	for slot in b.pending_forms:
+		if int(b.form_shown.get(slot, 0)) >= SHOWN or b.form_taken.has(slot):
+			continue
+		var two := cards(b.hero, slot)
+		if two.is_empty():
+			continue
+		var normal: UpgradeDef = choices.filter(func(c: UpgradeDef) -> bool: return c.side == &"" and c.pair.is_empty()).front() if choices.any(func(c: UpgradeDef) -> bool: return c.side == &"" and c.pair.is_empty()) else null
+		choices.clear()
+		choices.append(two[0])
+		choices.append(two[1])
+		if normal:
+			choices.append(normal)
+		b.form_shown[slot] = int(b.form_shown.get(slot, 0)) + 1
+		return slot
+	return &""

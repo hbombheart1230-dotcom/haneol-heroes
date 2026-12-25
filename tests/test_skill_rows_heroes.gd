@@ -40,9 +40,8 @@ func _card(b: RunBuild, slot: StringName, row: StringName) -> UpgradeDef:
 func test_each_skill_has_wide_many_and_one_finish() -> void:
 	for b in _builds():
 		for slot in SLOTS:
-			var sided := FormSides.sided(b.hero, slot)
-			var ends := b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return (m.side != &"" if sided else m.auto) and m.form_of == slot)
-			assert_int(ends.size()).override_failure_message("%s %s 완성 %d" % [b.hero.id, slot, ends.size()]).is_equal(2 if sided else 1)
+			var ends := b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)
+			assert_int(ends.size()).override_failure_message("%s %s 완성 %d" % [b.hero.id, slot, ends.size()]).is_equal(1)
 			for u: UpgradeDef in [_card(b, slot, &"wide"), _card(b, slot, &"many")] + ends:
 				assert_str(u.word).override_failure_message("%s 큰 말 없음" % u.id).is_not_empty()
 				assert_int(u.word.length()).override_failure_message("%s '%s' 김" % [u.id, u.word]).is_less_equal(12)
@@ -63,9 +62,6 @@ func test_finish_comes_once_when_both_rows_are_full() -> void:
 			for i in SkillRows.full():
 				b.apply(_card(b, slot, &"many"))
 			assert_bool(SkillRows.done(sk)).is_true()
-			if FormSides.sided(b.hero, slot):  # 32: 변형 두 장 중 하나를 고르기를 기다린다
-				assert_array(b.pending_forms).override_failure_message("%s %s" % [b.hero.id, slot]).contains([slot])
-				continue
 			var end: UpgradeDef = b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)[0]
 			assert_int(int(b.picked.get(end.id, 0))).override_failure_message("%s %s" % [b.hero.id, end.id]).is_equal(1)
 
