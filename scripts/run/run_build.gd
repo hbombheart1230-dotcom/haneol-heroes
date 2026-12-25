@@ -85,7 +85,8 @@ func apply(u: UpgradeDef) -> bool:
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
-	order.append(u.id)
+	if not u.auto:  # 저절로 붙는 큰 변형은 여섯째 장을 다시 입힐 때 또 붙는다 (적장 사냥의 다음 전장)
+		order.append(u.id)
 	SynergyState.refresh(hero.upgrade_pool, picked)
 	if own:
 		BranchRules.refresh(hero.upgrade_pool, picked)  # 갈래 고유 규칙 (잠긴 갈래, 12-14 '다')

@@ -77,7 +77,12 @@ static func pick_gain(m: Node, major: bool) -> int:
 	return 1 if major or not one_pick(m) else m.levels.current_gain(maxi(m.spawner.waves.data.pick_stacks, 1))
 
 
-## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 고를 것이 없으면 그 대기를 버린다.
+## 이 판은 보통 패를 다 고른 뒤에 큰 변형 (대장 바로 직접 고르기, RushPath.by_hand).
+const MAJORS_LAST := &"majors_last"
+
+
+## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 큰 변형이 없으면 (두 줄 셈 SkillRows: 둘 다 차면 저절로 붙는다) 이번 숨의
+## 보통 패를 먼저 고르고 다시 본다. 그래도 안 되면 정예의 몫은 보통 패 고르기 한 번이 된다 (12-25, 몫이 사라지지 않게).
 static func offer_next(m: Node) -> void:
 	var seal: SealChoice = m.seal_choice
 	var player: Player = m.player
@@ -91,14 +96,22 @@ static func offer_next(m: Node) -> void:
 		return
 	if m.major_pending > 0:
 		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, build.hero.upgrade_pool) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
-		if not majors.is_empty():
+		var normals_left: bool = one and m.break_picks > m.major_pending
+		if not majors.is_empty() and not (normals_left and m.has_meta(MAJORS_LAST)):
 			seal.open(majors, player.global_position, true, progress.stacks)
 			return
-		if one and not SkillRows.on(build.hero):  # 큰 강화가 다 찼다: 그 몫으로 센 고르기를 빼야 패가 한 장 더 나오지 않는다
-			m.break_picks = maxi(m.break_picks - m.major_pending, 0)
-		m.major_pending = 0
-		if one and m.break_picks <= 0:
-			return
+		if CardFree.on and not SkillRows.on(build.hero):  # 곁 모드: 다 익혔으면 그 몫을 버린다 (예전 그대로)
+			if one:
+				m.break_picks = maxi(m.break_picks - m.major_pending, 0)
+			m.major_pending = 0
+			if one and m.break_picks <= 0:
+				return
+		elif not normals_left:
+			m.major_pending -= 1
+			if one:  # break_picks에는 이미 들어 있다: 한 단계짜리 고르기 하나로
+				m.levels.gains.append(1)
+			else:
+				progress.pending += 1
 	if progress.pending > 0 or one:  # 물결 모드: 숨 고르기 계획(break_picks)만큼
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
