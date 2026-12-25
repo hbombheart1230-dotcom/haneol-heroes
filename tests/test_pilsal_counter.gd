@@ -324,3 +324,11 @@ func test_shut_always_lets_go() -> void:
 				t += PilsalCounterAnswer.SHUT_KEEP + 0.01
 		assert_bool(caster.is_counter_shut()).override_failure_message(how).is_false()
 		b.free()
+
+
+## 이 답의 글들은 720 너비 화면에 잘리지 않고 들어간다 (12-25 사진: "지금 반격하거나 내달"에서 잘림).
+func test_words_fit_the_screen() -> void:
+	var d := load("res://data/combat/pilsal_answer/shimazu_counter.tres") as PilsalAnswerData
+	for row: Array in [[d.hint, PilsalCounterAnswer.LONG_PX], [d.open_text, PilsalCounterAnswer.open_px(d.open_text)], [d.hasty_text, PilsalCounterAnswer.LONG_PX], [d.dodged_text, BigBeatCueView.TIP_PX]]:
+		var w := UiStyle.TITLE_FONT.get_string_size(row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row[1]).x
+		assert_float(w).override_failure_message("%s %.0f" % [row[0], w]).is_less(720.0 * BigBeatCueView.FIT)

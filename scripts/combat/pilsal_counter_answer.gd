@@ -257,11 +257,16 @@ static func _open(e: Enemy, secs: float) -> void:
 	BossCounter.flash(e, secs)
 
 
+## 순수: 창 글의 크기 — 두 마디 글은 화면 너비 안에 (12-25: 크게 쓰니 '내달려라'가 잘렸다).
+static func open_px(text: String) -> int:
+	return OPEN_PX if text.length() < 7 else LONG_PX
+
+
 ## 창이 열린 순간의 글: 반격과 내닫기 둘 다 (내닫기도 살 길인데 몰랐다, 사용자 23).
 static func _say_now(e: Enemy, secs: float) -> void:
 	var d := BossPilsalAnswer.data_of(e)
 	if d and d.open_text != "":
-		BigBeatCueView.stagger(e, d.open_text, secs, OPEN_PX, 0.2)
+		BigBeatCueView.stagger(e, d.open_text, secs, open_px(d.open_text), 0.2)
 
 
 ## 가짜 다리: 페인트는 조금 내딛다 멈춤, 꺾임은 영웅까지 bend_frac 달림. 움직임이 끝나면 다시 겨눔 (_next_leg).

@@ -51,7 +51,7 @@ static func _of(v: Resource, out: Array) -> void:
 		_put(out, d.hint, d.hint_px)
 		if d.count_text != "":
 			_put(out, d.count_text + COUNTS, d.hint_px)
-		_put(out, d.open_text, PilsalCounterAnswer.OPEN_PX)
+		_put(out, d.open_text, PilsalCounterAnswer.open_px(d.open_text))
 		if d.kind == PilsalAnswerData.Kind.COUNTER:
 			_put(out, d.hint, 60)
 		_put(out, d.missed_text, 96)
