@@ -69,7 +69,7 @@ func _run() -> void:
 			if not (fight and e == boss):
 				e.speed_mult = 0.0
 				e.attack = null
-				e.set_physics_process(false)  # 제자리에 선 적 (셋을 같은 자리에서 견준다)
+				e.set_physics_process(slot in [&"charge", &"counter"] and e != boss)  # 화폭·매화는 졸병이 튕기는 것까지 본다. 제자리에 선 적 (셋을 같은 자리에서 견준다)
 			e.health.max = 9999999
 			e.health.current = 9999999
 		for i in 20:
@@ -99,7 +99,7 @@ func _run() -> void:
 			if f % 5 == 0:
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
-				var at := root.get_canvas_transform() * mid * k
+				var at := root.get_canvas_transform() * (mid.lerp(spot, 0.6) if slot in [&"charge", &"counter"] else mid) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%04d.jpg" % [out, mode, ms], 0.9)
 		print("[박자] %s 틀 %d = %.2f초" % [mode, int(LEN[slot]), clock])

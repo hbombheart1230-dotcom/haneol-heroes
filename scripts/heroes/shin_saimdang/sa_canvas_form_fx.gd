@@ -85,8 +85,8 @@ func _paint_arms(b: SaBrushBatch) -> void:
 			var way := PackedVector2Array()
 			for j in 19:
 				var u := j / 18.0
-				way.append(Vector2.from_angle(_spin + ARMS[i].x - TURN * u) * lerpf(reach * 0.16, far, pow(u, 0.8)))
-			b.ribbon(way, reach * [0.52, 0.34, 0.11][layer], Color(INKS[layer], (1.0 - dry) * [1.0, 0.85, 0.7][layer]), maxf(out - 0.7, dry * 0.75), out)
+				way.append(Vector2.from_angle(_spin + ARMS[i].x - TURN * u) * lerpf(reach * 0.12, far, u))
+			b.ribbon(way, reach * [0.8, 0.6, 0.2][layer], Color(INKS[layer], (1.0 - dry * dry) * [1.0, 0.9, 0.8][layer]), maxf(out - 0.95, dry * 0.6), out)
 
 
 ## 병풍의 지금 틈 (몸 옆 px).
@@ -103,12 +103,13 @@ func _paint_screen(b: SaBrushBatch) -> void:
 	var last := CanvasForms.BEATS[-1]
 	var dry := clampf((_t - last - 0.08) / DRY, 0.0, 1.0)
 	var g := gap(_t)
+	var shut := clampf(-g / 26.0, 0.0, 1.0)  # 마지막 맞부딪침: 획이 몸을 지나 반대쪽으로 길게 엇갈린다
 	for layer in 3:
 		for i in PANELS * 2:
 			var side := -1.0 if i % 2 == 0 else 1.0
 			var row := i / 2
-			var root := Vector2(side * (half * 0.55 + maxf(g, 0.0) * (1.0 + 0.32 * row) + 26.0 * row) + side * minf(g, 0.0), 34.0 - 30.0 * row)
-			var tip := root + Vector2(-side * (30.0 + 40.0 * (1.0 - clampf(g / GAPS[0], 0.0, 1.0)) + (-g * 3.0 if g < 0.0 else 0.0)), -TALL * (1.0 - 0.1 * row))
+			var root := Vector2(side * (half * 0.55 + maxf(g, 0.0) * (1.0 + 0.32 * row) + 26.0 * row) + side * minf(g, 0.0), 84.0 - 34.0 * row)
+			var tip := root + Vector2(-side * (30.0 + 40.0 * (1.0 - clampf(g / GAPS[0], 0.0, 1.0)) + shut * (half * 1.5 + 130.0 + 46.0 * row)), -TALL * (1.0 - 0.1 * row) * (1.0 - 0.12 * shut * row))
 			if _t < CanvasForms.STAND + 0.1 and layer < 2:  # 흘러드는 먹 줄기
 				b.ribbon(SaBrushBatch.arc(_from[i], root, 0.2 * side), 80.0 if layer == 0 else 44.0, Color(INKS[layer], 1.0), clampf((_t - 0.1) / CanvasForms.STAND, 0.0, 1.0), up)
-			b.ribbon(SaBrushBatch.arc(root, tip, -0.26 * side), [118.0, 78.0, 26.0][layer], Color(INKS[layer], (1.0 - dry) * [1.0, 0.9, 0.75][layer]), dry * 0.7, sqrt(clampf((_t - 0.06) / CanvasForms.STAND, 0.0, 1.0)))
+			b.ribbon(SaBrushBatch.arc(root, tip, -0.26 * side * (1.0 - 0.6 * shut)), [118.0, 78.0, 26.0][layer] * (1.0 + 0.35 * shut), Color(INKS[layer], (1.0 - dry) * [1.0, 0.9, 0.75][layer]), dry * 0.7, sqrt(clampf((_t - 0.06) / CanvasForms.STAND, 0.0, 1.0)))
