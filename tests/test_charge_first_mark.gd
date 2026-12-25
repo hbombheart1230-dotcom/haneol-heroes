@@ -70,3 +70,19 @@ func test_later_marks_keep_their_time() -> void:
 			assert_int(sc.stage_of(k)).override_failure_message("%s %s" % [id, row]).is_equal(row[2])
 		r.caster.input.reset()
 		_free_hero()
+
+
+## 내닫기 연계(반격) 안에서 첫 칸이 찬 뒤 뗐어도, 첫 1/3 안이면 예전처럼 반격이 나간다 (첫 칸이 빼앗지 않게).
+func test_early_release_in_counter_window_still_counters() -> void:
+	for id: String in Rig.HEROES:
+		r.setup(id)
+		r.ctrl.touch_input.apply(r.ctrl.move_data)
+		r.touch(Rig.AT, true)
+		var at := r.caster.input.threshold() + 0.15
+		r.t = at
+		r.caster.tick(Rig.DT, at)
+		r.caster.open_counter(1.0)
+		r.player._since_dash_end = 0.0  # 내닫기가 막 끝남 (연계 안)
+		r.touch(Rig.AT, false)
+		assert_array(r.casts).override_failure_message(id).is_equal([SkillCaster.Slot.COUNTER])
+		_free_hero()

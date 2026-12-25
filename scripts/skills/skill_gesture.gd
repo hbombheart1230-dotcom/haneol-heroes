@@ -85,14 +85,18 @@ func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED:
 		last_tap = time
-	elif c.input.state == SkillInput.State.CHARGING and too_short(c, time):
-		c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
-		var linked := link_slot(c)  # 내닫기 연계 안이면 예전처럼 파도격·반격 (시작 0.35 < 연계 0.45, 검토 12-08)
+	elif c.input.state == SkillInput.State.CHARGING:
+		# 모으기 첫 1/stages 안에 뗐고 내닫기 연계 안이면 예전처럼 파도격·반격 (첫 칸이 일찍 차도 연계를 빼앗지 않는다)
+		var early := c.kit.gesture_min_stage > 0 and c.input.charged_time(time) < drag_cancel_time(c)
+		var linked := link_slot(c) if early else SkillCaster.Slot.NONE
 		if linked != SkillCaster.Slot.NONE:
+			c.input.reset()
 			c.cast(linked)
-		else:
+			return linked
+		if too_short(c, time):
+			c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
 			c.scatter.burst(c)  # 안 나감이 보이게 (12-13)
-		return linked
+			return SkillCaster.Slot.NONE
 	return c.on_release(index, time)
 
 
