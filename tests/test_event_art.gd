@@ -56,7 +56,7 @@ func test_picture_lives_from_warning_to_the_cleared_tail() -> void:
 		assert_bool(ev.art.visible).is_true()
 		var m := ev.art.material as ShaderMaterial
 		assert_float(float(m.get_shader_parameter("grow"))).is_less(0.1)
-		ev.clock.warn = 0.0
+		ev.clock.warn = -1.0
 		ev.strike()
 		ev.art._process(0.01)
 		assert_float(float(m.get_shader_parameter("hit"))).is_equal(1.0)
@@ -70,7 +70,7 @@ func test_picture_lives_from_warning_to_the_cleared_tail() -> void:
 		ev.art._process(0.1)
 		assert_bool(ev.art.visible).is_false()
 		ev.begin_warn()
-		ev.clock.warn = 0.0
+		ev.clock.warn = -1.0  # 치지 않고 접힘
 		ev.art._process(0.01)
 		assert_bool(ev.art.visible).is_false()
 
