@@ -42,6 +42,7 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
+var _low_stones: GwStormLayer  # 벼락 기둥이 서 있는 동안 몸 뒤에서 튀는 돌
 var _trails: GwStormLayer
 var _runs: GwStormLayer
 
@@ -98,7 +99,8 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
-	_stones = _layer(_over, &"stone", DEBRIS, 5, {"stones": true})
+	_low_stones = _layer(_under, &"stone", DEBRIS, 4, {"stones": true})
+	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
@@ -115,7 +117,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _low_stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
 		for l: GwStormLayer in [_big, _live_top]:
@@ -161,13 +163,13 @@ func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 
 
 ## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (여덟 번이 쌓여 화면이 하얘지지 않게).
-## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커지고, 셋에 한 번 튀는 돌도 점점 높고 멀리 난다 (몸 아래에서도 세지는 것이 보이게).
+## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커지고, 셋에 한 번 튀는 돌도 점점 높고 멀리 난다 (몸들 뒤에서: 앞에 두면 맞는 적 위에 돌이 덩어리로 쌓인다).
 func land_again(at: Vector2, reach: float, swell: float = 1.0) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
 	_light(at, reach * 1.1 * swell, 0.08 if swell <= 1.0 else 0.13)
 	_count += 1
 	if swell > 1.0 and _count % 3 == 0:
-		_stones.put(_at(at), _now, 0.0, 0, 0.35 * swell, 1.0, 1.0)
+		_low_stones.put(_at(at), _now, 0.0, 0, 0.55 * swell, 0.8, 0.8)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
