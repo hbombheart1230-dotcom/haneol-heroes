@@ -6,6 +6,7 @@ extends Object
 
 ## 마리마다: 안쪽 자리 (닿는 끝 대비), 뒤따르는 시각(초), 물결 배율, 부채 기울기(도), 굵기 (beat_look에 더 곱함).
 const PLACE: Array[float] = [0.76, 0.56, 0.88, 0.44, 0.66]
+const GRAND_PLACE: Array[float] = [0.9, 0.74, 0.58, 0.44, 0.66]
 const LATE: Array[float] = [0.04, 0.09, 0.13, 0.17, 0.2]
 const WAVE: Array[float] = [-1.0, 1.7, 0.5, -1.5, 1.2]
 const LEAN: Array[float] = [-7.0, 8.0, -13.0, 12.0, -4.0]
@@ -35,3 +36,10 @@ static func _one(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.wave_k = WAVE[k]
 	fx.size_k *= look * THIN[k]
 	fx.modulate.a = lerpf(0.45, 1.0, look)
+	if s.grand and s.finish_blades > 0:  # 완성의 발전 안: 마리마다 좌우로 엇갈려 휘감고, 넓게 벌려, 꼬리가 천천히 마른다
+		if i % 2 == 0:
+			fx.side = -fx.side
+		fx.reach = (s.fan_reach() + s.ring_edge_px) * GRAND_PLACE[k]
+		fx.swell_to = 1.2
+		fx.swell_in = 0.12
+		fx.linger = 0.16

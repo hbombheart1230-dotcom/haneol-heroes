@@ -13,6 +13,8 @@ extends SkillDef
 ## 덧타를 이만큼(도) 번갈아 비켜 긋는다 (길의 more_pivot 자리를 축으로, 맞는 줄도 같이 비킨다).
 @export var more_tilt: float = 0.0
 @export var more_pivot: float = 0.35
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
@@ -105,10 +107,13 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	var dmg := maxi(roundi(damage_per_hit * hit_count * echo_ratio), 1)
 	var w := width
 	var tex: Texture2D = vfx_impact.strip if vfx_impact else null
+	var big := grand and leave_path_time > 0.0  # 완성
+	if big:
+		YiGrandFinish.wave_back(self, ctx, a, b, echo_at())
 	TickDelay.after(ctx.player, echo_at(), func() -> void:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
 			return
-		if tex:
+		if tex and not big:
 			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
 		var first := true
 		ctx.remove_meta(HOLD_PUSH)

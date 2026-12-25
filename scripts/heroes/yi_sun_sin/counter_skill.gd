@@ -26,6 +26,8 @@ extends SkillDef
 @export var base_cuts: int = 3
 @export var more_gap: float = 0.0
 @export var more_tilt: float = 9.0
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
@@ -156,6 +158,11 @@ func _follow_after(ctx: SkillContext) -> void:
 	fc.hit_stop_enabled = ctx.hit_stop_enabled
 	fc.skill = d
 	var ratio := follow_after_ratio
+	if grand:
+		TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap, func() -> void:
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
+				YiGrandFinish.lines(d, fc, maxi(roundi(damage * ratio), 3), 0.2))
+		return
 	TickDelay.after(ctx.player, cut_at(cuts - 1) + cut_gap + 0.2, func() -> void:
 		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
 			d.follow_cuts(fc, ratio))

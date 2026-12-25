@@ -38,6 +38,8 @@ extends SkillDef
 ## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
 ## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 길이·굵기 배율, 한 칼 피해 배율.
 @export var side_cuts: int = 0
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 @export var side_at: float = 50.0
 @export var side_deg: float = 40.0
 @export var side_len_k: float = 0.42
@@ -87,7 +89,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k])
-	if _swing and _stroke_final():
+	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+		YiGrandFinish.storm(self, ctx, center, dir, total)
+	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
 	elif _swing:
 		YiSwingStroke.waves_ahead(ctx, self, center, dir, total + (look.flurry_wave_after if flurry else 0.0))  # 큰 칼 먼저, 해일은 뒤 (astra)

@@ -21,6 +21,8 @@ extends SkillDef
 @export_group("겹물결 (판 안 패)")
 ## 켜면 더해진 베기가 같은 자리의 메아리 대신 큰 용 곁에 살짝 벌려 따라붙는 작은 용 (YiDragonRibs).
 @export var ribs: bool = false
+## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var grand: bool = false
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
 @export var beat_interval: float = 0.10
