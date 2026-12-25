@@ -32,7 +32,7 @@ class OldSound(unittest.TestCase):
 
 class RunScore(unittest.TestCase):
     LINE = "[vs-game] %sst_1/yi miss 0%% seed %d: %s total 120.0, boss_at %s, boss 5.0, hp %d/100, taken 60, level 9, potions 0, died %s, over 0"
-    BOT = '[bot] %sst_1/yi miss 0 seed %d: bot=x | {"attr_diff":1,"boss_hp_left":25,"boss_hp_max":100}'
+    BOT = '[bot] %sst_1/yi miss 0 seed %d: bot=x | {"arrow":{"seen":1},"attr_diff":1,"boss_hp_left":25,"boss_hp_max":100}'
 
     def test_order_of_outcomes(self):
         s = [rs.score(False, 0, 100, -1, 1, "w1"), rs.score(False, 0, 100, -1, 1, "w6"), rs.score(False, 0, 100, 90, 1, "boss"),

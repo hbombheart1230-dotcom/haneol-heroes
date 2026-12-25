@@ -23,9 +23,9 @@ def score(win, hp, hp_max, boss_at, boss_left, died):
 
 
 def _tail(line):
-    i = line.find('{"attr_diff"')
+    i = line.find(' | {"')  # 손 값 칸 뒤의 셈 (열쇠 차례에 기대지 않는다)
     try:
-        return json.JSONDecoder().raw_decode(line[i:])[0] if i >= 0 else {}
+        return json.JSONDecoder().raw_decode(line[i + 3:])[0] if i >= 0 else {}
     except ValueError:
         return {}
 
