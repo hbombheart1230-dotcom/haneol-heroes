@@ -1,6 +1,6 @@
 extends SceneTree
 ## 패를 받았는데 약해지는 칸 찾기 (31, 메인 12-25): 기술마다 0장, 넓게 1~4장, 많이 1~4장을 SECS초 동안 되풀이해 쓴 피해.
-## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 체력만 끝없이. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
+## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 졸병은 체력이 끝없고 대장은 틀마다 가득 채운다. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
 ## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
 ## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
@@ -102,6 +102,8 @@ func _open(id: StringName, n: int) -> void:
 
 
 func _clear() -> void:
+	for d in get_nodes_in_group(TickDelay.GROUP):  # 앞 싸움이 걸어 둔 것 (거듭 번짐)이 다음 싸움에 떨어지지 않게
+		d.free()
 	for e in get_nodes_in_group(Enemy.GROUP):
 		e.free()
 	for n in main.find_children("*", "Node2D", true, false):
@@ -112,6 +114,8 @@ func _clear() -> void:
 func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	_clear()
 	await _frame(90)
+	_clear()
+	await _frame(2)
 	ShotStage.move_hero(main, spot)
 	player.facing = Vector2.RIGHT
 	seed(sd)
@@ -131,6 +135,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var turn := randf() * TAU
 	var foes := int(_env("HH_LOSS_FOES", "14"))
 	var body: Array[Enemy] = []
+	var boss: Enemy = null
 	for i in foes + (1 if with_boss else 0):
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
@@ -139,8 +144,11 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		if e == null:
 			continue
 		body.append(e)
-		e.health.max = 99999999
-		e.health.current = 99999999
+		if is_boss:  # 대장은 제 체력 그대로 틀마다 채운다 (큰 나비 한 방의 상한이 최대 체력의 몫이라)
+			boss = e
+		else:
+			e.health.max = 99999999
+			e.health.current = 99999999
 		var side := "boss" if is_boss else "crowd"
 		e.health.damaged.connect(func(_e: Node, _k: int, a: int, _i: int, _m: float, _p: int) -> void:
 			log["n"] += 1
@@ -158,10 +166,12 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 				next[i] += float(EVERY[plan[i]])
 				casts += 1
 				if plan[i] == &"dash":
-					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60))
+					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60).normalized() * player.hero.dash_distance)
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
 		await _frame()
 		player.global_position = spot
+		if is_instance_valid(boss):
+			boss.health.current = boss.health.max
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
