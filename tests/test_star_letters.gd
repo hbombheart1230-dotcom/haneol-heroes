@@ -164,6 +164,28 @@ func test_seats_are_apart_and_near() -> void:
 				assert_float(at[i].distance_to(at[j])).is_greater(run.eff.apart * 0.75)
 
 
+## 글자가 찍히는 사이 구역을 넘으면 (진행을 그만두면) 남은 글자는 안 찍힌다.
+func test_leaving_mid_letters_drops_the_rest() -> void:
+	var run := _cast([[Vector2(0, -200), BOSS]])
+	var fx := _until_called(run)
+	_spin(run, run.eff.write + 0.05)
+	assert_int(fx.struck).is_equal(1)
+	assert_bool(run.finished).is_false()
+	run.cancel()
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+	assert_int(_n(0)).is_equal(0)
+
+
+func test_a_waiting_constellation_keeps_the_lock() -> void:
+	var one := _cast([[Vector2(0, -200), BOSS]])
+	var two := _eff().on_cast(ctx, 1.0) as SynergyStarLetters.LettersRun
+	two.chain = one.chain
+	_until_called(one)
+	_spin(two, 4.0)
+	assert_bool(two.finished).is_true()
+	assert_object(two.fx).is_null()
+
+
 func test_leaving_drops_the_letters() -> void:
 	var run := _cast([[Vector2(0, -200), BOSS]])
 	run.chain.cancel()

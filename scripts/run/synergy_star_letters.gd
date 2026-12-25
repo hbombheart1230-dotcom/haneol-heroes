@@ -106,6 +106,7 @@ class LettersRun extends SkillRun:
 	var _before: Array = []
 	var _t := 0.0
 	var _go := INF
+	var _called := false
 
 	func _init(p_eff: SynergyStarLetters, c: SkillContext, p_glyph: JeongeumSkill) -> void:
 		eff = p_eff
@@ -131,6 +132,9 @@ class LettersRun extends SkillRun:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()
 		_t += delta
+		if _called:  # 글자가 다 찍힐 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
+			finished = not is_instance_valid(fx) or fx.struck >= fx.spots.size() or _t > _go + eff.write + eff.beat * eff.word.length() + 0.5
+			return finished
 		if chain == null:
 			for r in _chains():
 				if not _before.has(r):
@@ -142,11 +146,13 @@ class LettersRun extends SkillRun:
 		if _go == INF and (chain.next >= chain.pts.size() or chain.again > 0):
 			_go = _t + eff.wait_after(chain.skill, chain.pts.size())
 		if _t >= _go:
+			_called = true
 			_call()
-			finished = true
 		return finished
 
 	func _call() -> void:
+		if float(ctx.player.get_meta(eff._key(), -INF)) > SynergyMark.now():  # 기다리는 사이 다른 별자리가 불렀다
+			return
 		var spots := eff.seats(ctx, chain.pts)
 		if spots.is_empty():
 			return
