@@ -25,7 +25,8 @@ var rest := 0.0
 var author: Enemy
 var reader: Enemy
 ## 셈 (시험·재기): 피함을 봄 · 노려봄 · 예고 · 맞힘 · 접음. 못 고른 까닭 = 혼자 · 다 바쁨 · 안 닿음 (또는 걸어 나갈 여유 없음).
-var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0}
+var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0,
+		"l_reader": 0, "l_held": 0, "l_author": 0, "l_wait": 0, "l_reach": 0, "l_walk": 0}  # l_* = 노려보다 접은 까닭
 var _plan: EnemyAttackData
 var _was: EnemyAttackData
 var _strikes := 0
@@ -245,8 +246,9 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	if not _alive(reader) or not can_read(reader) or reader.attack.hold_left > 0.1 or not _hold_author():  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
-		drop()
+	var why := "l_reader" if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else "" if _hold_author() else "l_author"
+	if why != "":  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
+		drop(why)
 		return
 	_hush()
 	reader.attack.hold(0.1)
@@ -254,11 +256,11 @@ func _look() -> void:
 		return
 	if _hero.is_dashing() or _telling() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중이 아닐 때만 시작
 		if left <= -data.wait_max:
-			drop()
+			drop("l_wait")
 		return
 	var at := _hero.global_position
 	if not reaches(reader, _plan, at) or spare(reader, _plan, at) < data.spare:
-		drop()
+		drop("l_walk" if reaches(reader, _plan, at) else "l_reach")
 		return
 	_start(at)
 
@@ -370,7 +372,9 @@ func _restore() -> void:
 
 
 ## 접는다: 떠 있던 제 예고는 거두고 원래 공격으로.
-func drop() -> void:
+func drop(why: String = "") -> void:
+	if why != "":
+		counts[why] += 1
 	if step != Step.IDLE:
 		counts["drop"] += 1
 	if _alive(reader):
