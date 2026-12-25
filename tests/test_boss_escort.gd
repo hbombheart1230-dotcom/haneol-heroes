@@ -52,6 +52,33 @@ func _lists(d: EnemyData) -> Array:
 	return out
 
 
+## 어려움·지옥은 호위가 체력 문턱에서 먼저 오고, 광폭에는 다른 중장이 온다. 보통은 예전 차례.
+func _calls(id: String, mode: int) -> Array:
+	var st := _stage(id)
+	sp.elite_data = st.elite
+	sp.set_waves(st.waves)
+	sp.difficulty_mode = mode
+	var b := sp.spawn_at(BossModePick.apply(st.boss), Vector2.ZERO)
+	b.set_physics_process(false)
+	var c := BossFrameCalls.data_of(b)
+	var pool := BossFrenzyRoar.mid_pool(sp)
+	var out := [c, String(BossFrameCalls.entrance_mid(sp, c).id), String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)]
+	b.free()
+	return out
+
+
+func test_the_escort_comes_first_from_hard_on() -> void:
+	for id: String in STAGES:
+		for mode in 3:
+			var r := _calls(id, mode)
+			var c: BossFrameCallsData = r[0]
+			if c.entrance_hp <= 0.0:
+				continue  # 문턱에 아무도 안 부르는 대장 (오시와케·묵포공)은 광폭에
+			assert_str(r[1]).override_failure_message("%s %d: 같은 중장이 두 번" % [id, mode]).is_not_equal(r[2])
+			if mode >= 1:
+				assert_str(r[1]).override_failure_message("%s %d" % [id, mode]).is_equal(String(c.escort.id))
+
+
 ## 화면에 둘: 대장 b, 광폭이 부른 호위 e (영웅 옆쪽).
 func _pair(id: String, mode: int, at: Vector2) -> Array:
 	var st := _stage(id)
@@ -164,12 +191,18 @@ func test_never_on_a_grab() -> void:
 	var d := BossEscortData.new()
 	d.move = &"묶기"
 	a._timer = 0.2
-	assert_bool(BossEscort.overlap_now(a, d)).is_true()
+	assert_bool(BossEscort.fits(a, d)).is_true()
 	a.data.root_time = 0.8
-	assert_bool(BossEscort.overlap_now(a, d)).is_false()
+	assert_bool(BossEscort.fits(a, d)).is_false()
 	a.data.root_time = 0.0
+	a.data.follow_up = EnemyAttackData.new()  # 다음 타가 바로 이어지면 안 붙고, 넉넉히 늦으면 붙는다
+	a.data.follow_up.windup = 0.4
+	a.data.recovery = 0.2
+	assert_bool(BossEscort.fits(a, d)).is_false()
+	a.data.follow_up.windup = 1.0
+	assert_bool(BossEscort.fits(a, d)).is_true()
 	a.data.kind = K.PULL
-	assert_bool(BossEscort.overlap_now(a, d)).is_false()
+	assert_bool(BossEscort.fits(a, d)).is_false()
 
 
 ## 피하는 쪽: 대장의 세로 줄은 옆으로 피한다 → 세로 줄은 되고 옆에서 오는 줄은 안 된다.

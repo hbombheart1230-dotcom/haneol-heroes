@@ -61,7 +61,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	if broken or quiet(boss):
 		return
 	if winding:
-		if DifficultyGate.hell(boss.difficulty_mode) and now >= float(s["over_at"]) and int(s["serial"]) != a.windup_serial and overlap_now(a, d):
+		if not DifficultyGate.hell(boss.difficulty_mode) or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d):
+			return
+		_ready(sp, d, CommanderSpacing.strike_in(a))
+		if CommanderSpacing.strike_in(a) <= d.lead:
 			s["serial"] = a.windup_serial  # 이 예고에는 한 번만 본다
 			if _go(sp, d, s, a):
 				s["over_at"] = now + d.overlap_every
@@ -79,11 +82,23 @@ static func quiet(boss: Enemy) -> bool:
 			or BossFrenzyRoar.roaring(boss) or boss.phase_invuln > 0.0
 
 
-## 순수: 지금이 정해진 겹침을 시작할 때인가 — 그 기술의 끝 타이고, 묶거나 끄는 수가 아니고, 치기 lead초 전.
-static func overlap_now(a: EnemyAttack, d: BossEscortData) -> bool:
-	if a.data == null or a.data.follow_up != null or controls(a.data):
-		return false
-	return named(a, d) and CommanderSpacing.strike_in(a) <= d.lead
+## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 이어지는 타가 있으면 호위의 타 뒤로 넉넉히 늦다
+## (지옥은 기술 끝에 똑똑함 이어치기가 더 붙어, '끝 타'만 보면 겹침이 거의 안 나온다).
+static func fits(a: EnemyAttack, d: BossEscortData) -> bool:
+	return a.data != null and not controls(a.data) and named(a, d) and next_strike(a) >= d.windup - d.lead + d.next_gap
+
+
+## 이 타가 떨어진 뒤 다음 타까지 (초, 이어치기가 없으면 INF).
+static func next_strike(a: EnemyAttack) -> float:
+	var f := a.data.follow_up
+	return INF if f == null else a.data.recovery + a.data.follow_gap + TellShowData.get_default().windup_for(f, a.tell_level)
+
+
+## 겹칠 예고 동안 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만).
+static func _ready(sp: EnemySpawner, d: BossEscortData, secs: float) -> void:
+	var e := find(sp, d)
+	if e and e.attack and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
+		e.attack._cooldown = maxf(e.attack._cooldown, secs + 0.1)
 
 
 ## 순수: 지금 공격(사슬이면 그 첫 타)이 정해 둔 그 기술인가.
@@ -103,7 +118,7 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	if e == null or p == null or not _free(e, sp):
 		return false
 	var shot := strike_of(e, d)
-	if shot == null or e.global_position.distance_to(p.global_position) > shot.trigger_range:
+	if shot == null or e.global_position.distance_to(p.global_position) > (shot.trigger_range if shot.kind == EnemyAttackData.Kind.SHOOT else shot.length):
 		return false
 	if not has_room(sp, p.global_position, e.global_position) or (over and not same_way(over, p.global_position, e.global_position)):
 		_count("side")

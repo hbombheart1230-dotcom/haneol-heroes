@@ -127,8 +127,20 @@ static func on_damaged(e: Enemy) -> void:
 		BossFallBack.start(b, c))
 
 
+## 호위(BossFrameCallsData.escort)를 체력 문턱에서 먼저 부르나: 어려움부터, 문턱이 있는 대장만.
+static func escort_first(sp: EnemySpawner, c: BossFrameCallsData) -> bool:
+	return sp != null and sp.difficulty_mode >= 1 and c.escort != null and c.entrance_hp > 0.0
+
+
 ## 등장 중간 우두머리 (entrance_elite면 그 전장 정예): 광폭 외침이 부르는 것(중간 우두머리 차례 0째)과 다른 것.
 static func entrance_mid(sp: EnemySpawner, c: BossFrameCallsData) -> EnemyData:
+	if escort_first(sp, c):  # 어려움·지옥: 호위가 먼저 온다 — 광폭에야 오면 끝 십몇 초만 함께 싸운다 (12-25)
+		var own := BossFrenzyRoar.stage_elite(sp)
+		if own and own.id == c.escort.id:
+			return own
+		for m in BossFrenzyRoar.mid_pool(sp):
+			if m.id == c.escort.id:
+				return m
 	if c.entrance_elite:
 		var e := BossFrenzyRoar.stage_elite(sp)
 		if e:
@@ -176,6 +188,11 @@ static func mix_at(c: BossFrameCallsData, i: int, d: EnemyData) -> EnemyData:
 ## 광폭·단계 넘김 중간 우두머리 차례의 시작 (틀 무리 부르기 frenzy_mid_slot, 없으면 0).
 static func mid_offset(e: Enemy) -> int:
 	var c := data_of(e)
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if c and escort_first(sp, c):  # 호위 중장이 먼저 왔으면 광폭에는 다른 중장 (적 수는 그대로)
+		var own := pick_mid(BossFrenzyRoar.mid_pool(sp), c.frenzy_mid_slot)
+		if own and own.id == c.escort.id:
+			return c.entrance_mid_slot
 	return c.frenzy_mid_slot if c else 0
 
 
