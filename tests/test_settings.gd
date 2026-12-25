@@ -68,6 +68,24 @@ func test_sliders_set_bus_volume_and_zero_mutes() -> void:
 	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal_approx(linear_to_db(0.5), 0.01)
 
 
+## 낮은 화면(줄이 좁음): 노랫소리 단추 윗부분은 음량을 안 건드리고, 효과음 손잡이 아랫부분은 음악을 안 건드린다.
+func test_slider_touch_stays_in_its_row() -> void:
+	screen.size = Vector2(720, 1280)
+	screen.open()
+	GameSettings.music_volume = 0.8
+	GameSettings.sfx_volume = 0.8
+	var vocals := screen.toggle_rect(SettingsScreen.ROWS.find(&"vocals"))
+	var on := bool(screen.value_of(&"vocals"))
+	_tap(Vector2(vocals.get_center().x, vocals.position.y + 1.0))
+	assert_bool(bool(screen.value_of(&"vocals"))).is_not_equal(on)
+	assert_float(GameSettings.music_volume).is_equal_approx(0.8, 0.001)
+	var i := SettingsScreen.ROWS.find(&"sfx")
+	var s := screen.slider_rect(i)
+	_tap(Vector2(s.position.x + s.size.x * 0.5, screen.row_rect(i).end.y - 1.0))
+	assert_float(GameSettings.sfx_volume).is_equal_approx(0.5, 0.001)
+	assert_float(GameSettings.music_volume).is_equal_approx(0.8, 0.001)
+
+
 func test_toggles_flip_and_persist() -> void:
 	screen.open()
 	GameSettings.tutorial_enabled = true

@@ -95,7 +95,7 @@ func frame(p: Variant) -> void:
 func hold_to_charge() -> bool:
 	touch(AT, true)
 	# 모으기 시작(0.45초) + 첫 마디까지 (12-08부터 첫 마디 전에 떼면 안 나감)
-	var need := caster.input.threshold() + SkillGesture.min_charge_time(caster) + 0.05
+	var need := caster.input.threshold() + SkillGesture.drag_cancel_time(caster) + 0.05
 	for i in ceili(need / DT):
 		t += DT
 		tick()

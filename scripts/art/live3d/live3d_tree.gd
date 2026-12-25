@@ -7,6 +7,10 @@ extends RefCounted
 ## (Transition의 되돌리기가 seek보다 나중이라 기술 동작을 맞닿는 칸 앞부터 틀 수 없었다).
 
 
+## 쌍둥이 입력 이름 꼬리: 같은 동작을 처음부터 다시 틀 때 번갈아 써서 끝 자세 → 첫 자세가 뚝 튀지 않고 섞인다.
+const AGAIN := "_again"
+
+
 static func seek_param(branch: String, anim: String) -> String:
 	return "parameters/%s_%s_seek/seek_request" % [branch, anim]
 
@@ -18,19 +22,23 @@ static func build(model: Node, d: Live3DHeroData, lib: AnimationLibrary) -> Anim
 	t.root_node = NodePath("..")
 	t.add_animation_library(&"live", lib)
 	var bt := AnimationNodeBlendTree.new()
-	var keys := lib.get_animation_list()
+	var names: Array[String] = []
+	for k in lib.get_animation_list():
+		names.append(String(k))
+		if bool(d.clip(String(k)).get("again", false)):
+			names.append(String(k) + AGAIN)
 	for branch in ["body", "upper"]:
 		var tr := AnimationNodeTransition.new()
 		tr.xfade_time = d.blend_time if branch == "body" else d.upper_blend_time
 		tr.allow_transition_to_self = true
-		for k in keys:
-			tr.add_input(String(k))
+		for k in names:
+			tr.add_input(k)
 		bt.add_node(branch, tr)
-		for i in keys.size():
+		for i in names.size():
 			tr.set_input_reset(i, false)
 			var an := AnimationNodeAnimation.new()
-			an.animation = StringName("live/%s" % keys[i])
-			var node := "%s_%s" % [branch, keys[i]]
+			an.animation = StringName("live/%s" % names[i].trim_suffix(AGAIN))
+			var node := "%s_%s" % [branch, names[i]]
 			bt.add_node(node, an)
 			bt.add_node(node + "_seek", AnimationNodeTimeSeek.new())
 			bt.connect_node(node + "_seek", 0, node)

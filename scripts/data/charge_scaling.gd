@@ -13,6 +13,9 @@ extends Resource
 @export var exponent: float = 1.5
 ## 눈에 보이는 마디 수 (표시 눈금·마디 소리). 1이면 다 모았을 때만.
 @export var stages: int = 3
+## 첫 마디가 차는 때 (모으기 시작 뒤 초, 사용자 12-25 '시작하자마자 놔도 나가게'). 그때 모은 비율이 1/stages로 뛰어 첫 마디 세기로 나간다.
+## 둘째 마디·다 모으는 때와 세기는 그대로. 0이면 예전 (full_charge_time / stages). SkillInput이 읽는다.
+@export var first_stage_time: float = 0.08
 ## 사거리 배율 (수명 × 이 값).
 @export var reach: Vector2 = Vector2(0.75, 1.15)
 ## 넉백 (px/s, 0이면 없음).
