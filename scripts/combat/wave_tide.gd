@@ -86,7 +86,7 @@ func may(front: Variant, alive: int) -> bool:
 	if front == null or (front is FormationData and (front as FormationData).when_left >= 0):
 		return true
 	if front is FormationData:
-		return age >= data.tide_crest_time and alive <= data.tide_crest_left
+		return alive <= data.tide_next_left or (age >= data.tide_crest_time and alive <= data.tide_crest_left)  # 일찍 쓸었으면 바로 (비어 보이지 않게)
 	return left > 0 or index < 0 or alive <= data.tide_next_left
 
 

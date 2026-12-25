@@ -89,13 +89,21 @@ func test_one_tide_at_a_time_then_waits_for_the_ebb() -> void:
 func test_formation_stands_at_the_crest() -> void:
 	var r := _runner(28, 14, PackedInt32Array([8, 9]))
 	assert_array(_drain(r, 0)).is_equal([14, 0])
-	assert_array(_drain(r, 5)).is_equal([0, 0])  # 정점 전에는 대형도, 대형을 건너뛴 다음 밀물도 없음
+	assert_array(_drain(r, 7)).is_equal([0, 0])  # 정점 전
 	r.tick(r.data.tide_crest_time, 14, false)
 	assert_array(_drain(r, r.data.tide_crest_left + 1)).is_equal([0, 0])
 	assert_array(_drain(r, r.data.tide_crest_left)).is_equal([0, 1])  # 대형 하나, 둘째 대형은 다음 밀물 몫
 	assert_array(_drain(r, 6)).is_equal([14, 0])
 	r.tick(r.data.tide_crest_time, 14, false)
 	assert_array(_drain(r, 0)).is_equal([0, 1])
+
+
+## 밀물을 3초 안에 쓸어버리면 빈 바닥에서 기다리지 않고 대형이 바로 선다. 그래도 대형을 건너뛰어 다음 밀물이 먼저 오지는 않는다.
+func test_formation_comes_early_when_the_tide_is_swept() -> void:
+	var r := _runner(28, 14, PackedInt32Array([8]))
+	_drain(r, 0)
+	assert_float(r.tide.age).is_less(r.data.tide_crest_time)
+	assert_array(_drain(r, r.data.tide_next_left)).is_equal([0, 1])
 
 
 ## 정예 자리(null)와 when_left 대형은 맨 뒤, 졸병이 없으면 밀물도 없음 (적장 사냥 칸).

@@ -41,7 +41,7 @@ extends Resource
 @export_group("물결의 숨 (WaveData.tide가 0보다 큰 물결만)")
 ## 남은 적이 이 수 이하면 다음 밀물이 걸어 들어오기 시작한다. 들어오는 동안이 숨 (비어 보이지 않게 몇은 남아 있다).
 @export var tide_next_left: int = 6
-## 정점: 밀물이 시작되고 이만큼(초) 지나고 남은 적이 tide_crest_left 이하면 그 밀물의 대형이 선다.
+## 정점: 밀물이 시작되고 이만큼(초) 지나고 남은 적이 tide_crest_left 이하면 그 밀물의 대형이 선다 (tide_next_left까지 일찍 쓸면 바로).
 @export var tide_crest_time: float = 3.0
 @export var tide_crest_left: int = 8
 ## 한 밀물이 오는 부채의 크기(도).
