@@ -1,0 +1,26 @@
+extends GdUnitTestSuite
+## 정음진 넓게 바깥 띠 (31, 메인 12-25): 고리는 안 옮기고 띠만 두꺼워진다 — 순수 셈만.
+
+
+func after_test() -> void:
+	CardFree.cap_all = false
+
+
+func test_band_sits_just_outside_the_inner_ring() -> void:
+	assert_float(GlyphWideBand.layout_r(110.0, 30.0, 48.0)).is_equal_approx(164.0, 0.01)
+	assert_float(GlyphWideBand.layout_r(110.0, 30.0, 144.0)).is_equal_approx(212.0, 0.01)
+
+
+func test_spot_count_covers_the_ring_and_is_bounded() -> void:
+	assert_int(GlyphWideBand.spots(164.0, 24.0)).is_between(6, GlyphWideBand.MAX_SPOTS)
+	assert_int(GlyphWideBand.spots(300.0, 1.0)).is_equal(GlyphWideBand.MAX_SPOTS)
+	assert_int(GlyphWideBand.spots(10.0, 40.0)).is_equal(6)
+
+
+func test_cap_limits_reach_only_when_range_is_capped() -> void:
+	CardFree.cap_all = false
+	assert_float(GlyphWideBand.capped(193.0, 30.0, 192.0)).is_equal(192.0)
+	CardFree.cap_all = true
+	var cap := SkillGrowthData.get_default().free_radius_cap
+	assert_float(193.0 + 30.0 + GlyphWideBand.capped(193.0, 30.0, 192.0)).is_equal_approx(cap, 0.01)
+	assert_float(GlyphWideBand.capped(100.0, 30.0, 20.0)).is_equal(20.0)

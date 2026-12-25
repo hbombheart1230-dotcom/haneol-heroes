@@ -48,7 +48,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"wide_px"
 op = 0
-value = 40.0
+value = 48.0
 
 [sub_resource type="Resource" id="Up_jeong_wide"]
 script = ExtResource("2_up")
@@ -57,7 +57,7 @@ word = "더 넓게"
 row = &"wide"
 line = "정음진 고리가 넓어진다"
 title = "정음진 · 넓은 고리"
-description = "글자 고리의 바깥 띠가 40 넓어진다"
+description = "글자 고리의 바깥 띠가 48 넓어진다"
 icon = ExtResource("icon_jeong_wide")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3

@@ -19,6 +19,7 @@ var _n := 0
 static func attach(ring: OrbitGlyphs, w: float) -> void:
 	if ring == null or not is_instance_valid(ring):
 		return
+	w = capped(ring.radius, ring.glyph_radius, w)
 	var old := MetaRef.valid(ring.get_meta(&"wide_band", null)) as GlyphWideBand
 	if w <= 0.0:
 		if old:
@@ -38,6 +39,14 @@ func set_width(w: float) -> void:
 	_h = w * 0.5
 	_r = layout_r(inner.radius, inner.glyph_radius, w)
 	_n = spots(_r, _h)
+
+
+## 순수: 맞는 범위의 끝(free_radius_cap)이 걸린 판이면 닿는 끝(반지름 + 글자 반지름 + 띠 폭)이 그 끝을 넘지 않게 띠 폭을 줄인다.
+static func capped(radius: float, glyph_radius: float, w: float) -> float:
+	var cap := SkillGrowthData.get_default().free_radius_cap
+	if CardFree.range_capped() and cap > 0.0:
+		return clampf(cap - radius - glyph_radius, 0.0, w)
+	return w
 
 
 ## 순수: 띠 가운데 반지름 = 안쪽 고리 맞는 끝(반지름 + 글자 반지름) + 반폭.
