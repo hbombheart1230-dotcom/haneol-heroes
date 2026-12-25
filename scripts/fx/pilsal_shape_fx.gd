@@ -55,6 +55,9 @@ static func drop(e: Enemy) -> void:
 	e.remove_meta(CREEP)
 	if v:
 		v.queue_free()
+	var slide := MetaRef.live(e, SWEEP) as SnowSlide
+	if slide:
+		slide.let_go()
 	e.remove_meta(SWEEP)  # 치기 전이면 범위가 걷힌 것을 보고 제 손으로 걷힌다
 	var paper := MetaRef.live(e, PAPER) as PilsalPaper
 	e.remove_meta(PAPER)

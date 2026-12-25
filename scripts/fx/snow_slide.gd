@@ -94,6 +94,12 @@ func strike() -> void:
 	_show()
 
 
+## 범위가 걷혔다: 치기 전이면 거둔다. 친 뒤에는 제 손으로 쓸려 없어진다.
+func let_go() -> void:
+	if _after < 0.0:
+		queue_free()
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var e := _e.get_ref() as Enemy if _e else null

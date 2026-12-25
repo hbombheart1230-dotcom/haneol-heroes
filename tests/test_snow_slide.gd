@@ -86,5 +86,15 @@ func test_chunks_land_together() -> void:
 		assert_float(PilsalSnowView.chunk_k(late, late)).is_equal_approx(0.0, 0.001)
 
 
+## 떨어지는 덩이는 몸 양옆을 지나 발치에서야 안으로 든다.
+func test_chunks_pass_beside_the_body() -> void:
+	var to := Vector2(0, 40)
+	for i in 21:
+		var at := PilsalSnowView.chunk_at(Vector2(100, -400), to, i / 20.0)
+		if at.y < -90.0:
+			assert_float(at.x).is_equal_approx(100.0, 0.01)
+	assert_vector(PilsalSnowView.chunk_at(Vector2(100, -400), to, 1.0)).is_equal_approx(to, Vector2.ONE * 0.01)
+
+
 func test_snow_shaders_are_warmed() -> void:
 	assert_array(FxWarmup.collect([load(FRAME)])["flow"]).contains([SnowBalls.SHADER, SnowBalls.MASS])

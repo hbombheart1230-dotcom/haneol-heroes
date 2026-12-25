@@ -83,13 +83,13 @@ void fragment() {
 	float rr = length(bd);
 	float lam = on ? dot(vec3(bd, sqrt(max(1.0 - rr * rr, 0.0))), light) : 0.05;
 	float grain = (texture(noise_tex, p / 150.0 + 0.3).r - 0.5) * 0.55 + (texture(noise_tex, vec2(p.x / 70.0, p.y / 300.0)).r - 0.5) * 0.3;
-	float t = lam + grain;
+	float t = lam * mix(1.0, 0.5, under) + grain + under * 0.42;  // 처마눈은 뭉치보다 켜: 구름처럼 동글동글하지 않게
 	vec3 col = mix(deep.rgb, body.rgb, smoothstep(-0.4, 0.02, t));
 	col = mix(col, core.rgb, smoothstep(0.12, 0.36, t));
 	col = mix(col, hot.rgb, smoothstep(0.5, 0.72, t));
 	float dark = on ? smoothstep(1.0 - 5.0 / br, 1.0 - 1.5 / br, rr) * smoothstep(0.25, -0.1, lam) * smoothstep(0.35, 0.55, texture(noise_tex, p / 190.0 + 0.61).r) : 0.0;
 	col = mix(col, ink.rgb, dark * 0.5);
-	col = mix(col, mix(deep.rgb, body.rgb, 0.45), under * (1.0 - smoothstep(4.0, 74.0, p.y)) * 0.62);  // 처마 밑
+	col = mix(col, mix(deep.rgb, body.rgb, 0.45), under * (1.0 - smoothstep(4.0, 60.0, p.y + (texture(noise_tex, vec2(p.x / 240.0, 0.2)).r - 0.5) * 60.0)) * 0.7);  // 처마 밑
 	col = mix(col, hot.rgb, max(flash * 0.65, lip * 0.8));
 	float a = on ? 1.0 - smoothstep(1.0 - 2.0 / br, 1.0, rr) : 0.0;
 	a = max(a, hold);

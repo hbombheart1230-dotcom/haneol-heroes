@@ -51,6 +51,7 @@ static func make(e: Enemy, a: PilsalStillAnswer) -> PilsalSnowView:
 	v._mass.show_behind_parent = true
 	v._mass.material = v.d.material(SnowBalls.MASS)
 	(v._mass.material as ShaderMaterial).set_shader_parameter("under", 1.0)
+	(v._mass.material as ShaderMaterial).set_shader_parameter("cell", Vector2(190, 92))
 	(v._mass.material as ShaderMaterial).set_shader_parameter("depth", TALL * 3.0)
 	v._mass.draw.connect(v._draw_mass)
 	v.add_child(v._mass)
@@ -97,9 +98,9 @@ func fall(secs: float) -> void:
 	var ring := boss.body_radius * EnemySprite.look(boss)
 	for i in d.chunks:
 		var u := (i + VfxRng.range_f(0.2, 0.8)) / d.chunks
-		_from.append(Vector2(boss.global_position.x + (u - 0.5) * 520.0, position.y - VfxRng.range_f(0.0, 90.0)))
+		_from.append(Vector2(boss.global_position.x + (-1.0 if u < 0.5 else 1.0) * ring * VfxRng.range_f(1.3, 2.8), position.y - VfxRng.range_f(0.0, 120.0)))
 		_to.append(boss.global_position + heap_spot(u, ring, VfxRng.f()))
-		_how.append(Vector3(VfxRng.range_f(d.chunk_px.x, d.chunk_px.y), VfxRng.range_f(0.0, 0.3), VfxRng.f()))
+		_how.append(Vector3(VfxRng.range_f(d.chunk_px.x, d.chunk_px.y), VfxRng.range_f(0.0, 0.5), VfxRng.f()))
 
 
 ## i번째 덩이가 쌓일 자리 (순수, 발에서): 발 둘레의 납작한 반 고리 — 옆과 앞에 두껍고 몸통 자리는 비운다. u·far = 0~1.
@@ -222,6 +223,11 @@ static func chunk_k(fell: float, late: float) -> float:
 	return k * k
 
 
+## 떨어지는 덩이의 자리 (순수): 몸 양옆으로 떨어져 발치에서야 안으로 굴러든다 (몸을 가리지 않게).
+static func chunk_at(from: Vector2, to: Vector2, ck: float) -> Vector2:
+	return Vector2(lerpf(from.x, to.x, smoothstep(0.72, 1.0, ck)), lerpf(from.y, to.y, ck))
+
+
 func _draw_bits() -> void:
 	_balls.add_bits(SnowBalls.Kind.PUFF)
 	if _fall > 0.0 and _after < 0.0:
@@ -231,7 +237,7 @@ func _draw_bits() -> void:
 			_balls.add(SnowBalls.Kind.SHADE, _to[i], _how[i].x * (0.5 + 0.7 * ck), 0.0, _how[i].z, 0.0, ck, 0.5)
 		for i in _to.size():
 			var ck := chunk_k(k, _how[i].y)
-			_balls.add(SnowBalls.Kind.BALL, _from[i].lerp(_to[i], ck), _how[i].x * minf(k * 6.0, 1.0), ck * 0.6 + _how[i].z, _how[i].z)
+			_balls.add(SnowBalls.Kind.BALL, chunk_at(_from[i], _to[i], ck), _how[i].x * minf(k * 6.0, 1.0), ck * 0.6 + _how[i].z, _how[i].z)
 	_balls.add_bits(SnowBalls.Kind.BALL)
 	_balls.flush(_bits)
 
