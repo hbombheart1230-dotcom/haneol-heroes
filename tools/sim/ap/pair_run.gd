@@ -19,6 +19,8 @@ const ARMS := {
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
+	"storm": {"HH_BOT_STORM": "1"},  # 물결 정예에게 칼바람 (BotEliteStorm)
+	"keg": {"HH_BOT_KEG": "1"},  # 붙은 통을 알아챈 뒤 비킴 (BotKegSee)
 }
 const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[hunt]", "[hunt-dmg]", "[vs-surv]", "[vs-surv-lv]", "[vs-waves]", "[bot-hop]"]
 

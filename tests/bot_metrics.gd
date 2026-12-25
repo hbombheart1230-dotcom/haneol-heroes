@@ -296,6 +296,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["two"] = BotTwoBoss.c
 	if BotWorldLog.ON:
 		d["world"] = BotWorldLog.report()
+		d["storm"] = BotEliteStorm.c
+		d["keg"] = BotKegSee.c
 	d["crowd"] = BotHitWhy.crowd
 	d["relook"] = _relook
 	d["draw"] = BotFirstSight.draw
