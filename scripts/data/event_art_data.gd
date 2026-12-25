@@ -1,0 +1,33 @@
+class_name EventArtData
+extends Resource
+## 전장 사건의 바닥 그림 (EventArt, 31): 먹 번짐·테 대신 그 사건이 보이는 그림 — 눈보라·눈사태·소용돌이. 그림만, 자리·때·판정은 BattleEventData.
+
+enum Kind { BLIZZARD, AVALANCHE, WHIRL }
+
+@export var kind: Kind = Kind.BLIZZARD
+@export var palette: FlowPaletteData
+## 끝난 뒤 꼬리부터 걷히는 초.
+@export var clear_time: float = 0.6
+@export_group("눈보라")
+## 바람 줄기의 빠르기 px/s: 예고 처음 → 부는 동안.
+@export var speed: Vector2 = Vector2(260, 620)
+@export_group("눈사태")
+@export var slide: SnowSlideData
+## 치기 전 이 초 동안 눈의 앞 끝이 자리 위 끝에서 아래 끝까지 내려온다 (칠 때 닿는다). 친 뒤 덮여 있는 초.
+@export var fall_time: float = 0.45
+@export var stay_time: float = 0.35
+## 앞에서 구르는 눈덩이 수와 반지름 px.
+@export var balls: int = 11
+@export var ball_px: Vector2 = Vector2(20, 38)
+@export_group("소용돌이")
+## 도는 빠르기 (초당 라디안): 예고 처음 → 끄는 동안.
+@export var spin: Vector2 = Vector2(0.7, 2.6)
+
+
+func shader() -> Shader:
+	match kind:
+		Kind.BLIZZARD:
+			return EventArt.WIND
+		Kind.AVALANCHE:
+			return EventArt.SHADE
+	return EventArt.WHIRL

@@ -1,0 +1,127 @@
+class_name EventArt
+extends Node2D
+## 전장 사건의 바닥 그림 (EventArtData, 31): 예고 동안 "여기"가 차오르고 → 친 뒤(남는 동안) 온 힘 → 끝나면 꼬리부터 걷힌다.
+## 그림의 자리 = 맞는 자리 (둘레만 들쭉날쭉: 바깥 8px, 안 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
+## 그리기: 자리마다 바닥 하나 (눈사태는 EventSlide가 둘 더). 난수는 VfxRng.
+
+const WIND := preload("res://shaders/event_wind.gdshader")
+const SHADE := preload("res://shaders/event_snowfall.gdshader")
+const WHIRL := preload("res://shaders/event_whirl.gdshader")
+const OUT := 10.0  ## 들쭉날쭉한 둘레 몫의 여유 px
+
+var ev: BattleEvent
+var d: EventArtData
+var struck := false
+var after := 0.0  ## 끝난 뒤(남는 자리가 다한 뒤) 흐른 초
+var _run := 0.0
+var _live := false
+var _slides: Array[EventSlide] = []
+
+
+static func make(e: BattleEvent) -> EventArt:
+	if e.data.art == null or GameTime.clock.is_valid():
+		return null
+	var v := EventArt.new()
+	v.ev = e
+	v.d = e.data.art
+	v.material = v.d.palette.material(v.d.shader())
+	v.visible = false
+	return v
+
+
+## 예고가 시작됐다 (BattleEvent.begin_warn: 자리와 방향은 정해졌다).
+func begin() -> void:
+	_live = true
+	struck = false
+	after = 0.0
+	_run = VfxRng.range_f(0.0, 40.0)
+	visible = true
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("half_px", half())
+	m.set_shader_parameter("way", ev.data.linger_wind.rotated(ev.angle).normalized() if ev.data.linger_wind != Vector2.ZERO else Vector2.DOWN)
+	for s in _slides:
+		s.queue_free()
+	_slides.clear()
+	if d.kind == EventArtData.Kind.AVALANCHE and d.slide:
+		for at in ev.spots:
+			var s := EventSlide.make(d, at, half())
+			add_child(s)
+			_slides.append(s)
+	_show()
+	queue_redraw()
+
+
+func strike() -> void:
+	struck = true
+	for s in _slides:
+		s.strike()
+
+
+func half() -> Vector2:
+	return half_of(ev.data)
+
+
+## 맞는 넓이의 절반 (순수): 원은 반지름, 영역은 크기의 절반.
+static func half_of(b: BattleEventData) -> Vector2:
+	return Vector2(b.radius, b.radius) if b.shape == BattleEventData.Shape.CIRCLE else b.area_size * 0.5
+
+
+func _process(delta: float) -> void:
+	if not _live:
+		return
+	var grow := 1.0
+	if not struck:
+		if not ev.clock.warning():  # 치지 않고 접혔다
+			_end()
+			return
+		grow = ev.clock.warn_ratio()
+		for s in _slides:
+			s.fall(ev.data.warn_time * (1.0 - grow))
+	elif not ev.lingering():
+		after += delta
+		if after >= life(d):
+			_end()
+			return
+	if d.kind == EventArtData.Kind.WHIRL:
+		_run += delta * lerpf(d.spin.x, d.spin.y, grow)
+	else:
+		_run += delta * lerpf(d.speed.x, d.speed.y, grow)
+	_show(grow)
+
+
+## 끝난 뒤 다 걷힐 때까지 (순수): 눈사태는 덮여 있다가 걷힌다.
+static func life(a: EventArtData) -> float:
+	return a.clear_time + (a.stay_time if a.kind == EventArtData.Kind.AVALANCHE else 0.0)
+
+
+func _show(grow: float = 0.0) -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("run", _run)
+	m.set_shader_parameter("grow", grow)
+	m.set_shader_parameter("hit", 1.0 if struck else 0.0)
+	var wait := d.stay_time if d.kind == EventArtData.Kind.AVALANCHE else 0.0
+	m.set_shader_parameter("gone", clampf((after - wait) / maxf(d.clear_time, 0.01), 0.0, 1.0))
+
+
+func _end() -> void:
+	_live = false
+	visible = false
+	for s in _slides:
+		s.queue_free()
+	_slides.clear()
+
+
+func _draw() -> void:
+	var h := half() + Vector2(OUT, OUT)
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for at in ev.spots:
+		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			pts.append(at + c * h)
+			uvs.append(c * h)
+	if pts.is_empty():
+		return
+	var cols := PackedColorArray()
+	cols.resize(pts.size())
+	cols.fill(Color.WHITE)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), InkBatch.quad_run(pts.size() / 4), pts, cols, uvs)
