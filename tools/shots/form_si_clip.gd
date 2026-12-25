@@ -97,7 +97,7 @@ func _run() -> void:
 				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 9, 74.0)
 			if slot == &"dash" and f == 12 and mode == "sweep":
 				_spatter(ctx, player.global_position, foes)
-			if slot == &"dash" and f == 45 and mode == "focus":
+			if slot == &"dash" and f == 10 and mode == "focus":
 				var from := PackedVector2Array()
 				for i in 7:
 					from.append((spot + DASH[0]).lerp(spot + DASH[1], i / 6.0) + Vector2(0, 45.0 * (1 if i % 2 == 0 else -1)))

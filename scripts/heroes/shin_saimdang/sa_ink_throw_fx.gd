@@ -6,7 +6,7 @@ extends Node2D
 ## 바닥 먹은 몸 아래 층 (얼룩 한 번 · 획 한 번), 나는 방울만 위층 한 번. 그림만 — on_land가 때를 알린다.
 
 const FLY := 0.32
-const PULL := 0.45
+const PULL := 0.34
 const HOLD := 0.55
 const DRY := 0.45
 
