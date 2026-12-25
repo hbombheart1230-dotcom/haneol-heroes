@@ -50,11 +50,14 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	_tidy(s)
 	var winding := a.state == EnemyAttack.State.WINDUP
 	var broken := BossBreak.broken(boss)
-	var big := winding and BigHit.is_big(a.data)
-	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and not winding and not broken):
+	var idle := a.state == EnemyAttack.State.READY and not a.is_chaining()
+	if winding and (BigHit.is_big(a.data) or named(a, d)):
+		s["big"] = true  # 사슬이 끝나 쉴 때까지 들고 있는다 (연속기 한가운데가 빈틈으로 보이지 않게)
+	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and idle and not broken):
 		s["open"] = now + d.cover_time
+	if idle or broken:
+		s["big"] = false
 	s["broken"] = broken
-	s["big"] = big
 	if broken or quiet(boss):
 		return
 	if winding:
@@ -63,7 +66,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 			if _go(sp, d, s, a):
 				s["over_at"] = now + d.overlap_every
 				_count("overlap")
-	elif now < float(s["open"]) and now >= float(s["cover_at"]) and not a.is_chaining():
+	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
 		if _go(sp, d, s, null):
 			s["cover_at"] = now + d.cover_every
 			s["open"] = -INF
@@ -78,10 +81,15 @@ static func quiet(boss: Enemy) -> bool:
 
 ## 순수: 지금이 정해진 겹침을 시작할 때인가 — 그 기술의 끝 타이고, 묶거나 끄는 수가 아니고, 치기 lead초 전.
 static func overlap_now(a: EnemyAttack, d: BossEscortData) -> bool:
-	if a.data == null or a.data.follow_up != null or controls(a.data) or d.move == &"":
+	if a.data == null or a.data.follow_up != null or controls(a.data):
 		return false
+	return named(a, d) and CommanderSpacing.strike_in(a) <= d.lead
+
+
+## 순수: 지금 공격(사슬이면 그 첫 타)이 정해 둔 그 기술인가.
+static func named(a: EnemyAttack, d: BossEscortData) -> bool:
 	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else a.data
-	return head != null and StringName(head.move_name) == d.move and CommanderSpacing.strike_in(a) <= d.lead
+	return head != null and d.move != &"" and StringName(head.move_name) == d.move
 
 
 static func controls(d: EnemyAttackData) -> bool:
@@ -97,14 +105,13 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	var shot := strike_of(e, d)
 	if shot == null or e.global_position.distance_to(p.global_position) > shot.trigger_range:
 		return false
-	if over and not same_way(over, p.global_position, e.global_position):
+	if not has_room(sp, p.global_position, e.global_position) or (over and not same_way(over, p.global_position, e.global_position)):
 		_count("side")
 		return false
 	var a := e.attack
 	var was := a.data
 	if not AttackSwap.pair(a, shot):
 		return false
-	a.hold_left = 0.0
 	a._cooldown = 0.0
 	var lead := [a.lead_k, a.shot_lead_k]  # 앞질러 겨누지 않는다: 피한 자리로 휘어 들어오면 피하는 쪽이 달라진다
 	a.lead_k = 0.0
@@ -139,11 +146,11 @@ static func _tidy(s: Dictionary) -> void:
 
 static func _free(e: Enemy, sp: EnemySpawner) -> bool:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or e.is_stunned() or e.is_frozen() or SpawnEntry.rising(e) \
+	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or a.hold_left > 0.0 or e.is_stunned() or e.is_frozen() or SpawnEntry.rising(e) \
 			or FightSense.on_screen(sp, e.global_position) == 0:
 		return false
 	var pairs := FoePairs.of(sp)
-	if pairs and pairs.live() and pairs.paired(e):
+	if pairs and pairs.live():  # 협공 외침부터 짝의 공격까지는 다른 적 모두 새 공격 없음
 		return false
 	for o in CommanderSpacing.commanders(e.get_tree()):  # 다른 적장이 예고 중이면 안 한다 (대장은 따로 본다)
 		if o != e and not o.data.is_boss and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
@@ -181,6 +188,15 @@ static func cut(src: EnemyAttackData, d: BossEscortData) -> EnemyAttackData:
 		c.set_meta(&"damage_base", 0)
 	c.set_meta(MINE, true)
 	return c
+
+
+## 줄 옆으로 걸어 나갈 자리가 한쪽이라도 있나 (구석에서는 끼어들지 않는다).
+static func has_room(sp: EnemySpawner, hero: Vector2, from: Vector2) -> bool:
+	var side := (hero - from).normalized().orthogonal() * 75.0
+	for q: Vector2 in [hero + side, hero - side]:
+		if sp.bounded(q).distance_to(q) <= 2.0 and not (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(q, 0.0))):
+			return true
+	return false
 
 
 ## 순수: 대장 공격 a를 피하는 쪽이 from에서 hero로 오는 줄도 피하는 쪽인가. 가장 가까운 빠질 쪽들 가운데 절반이 넘게 줄을 가로지르면 참.

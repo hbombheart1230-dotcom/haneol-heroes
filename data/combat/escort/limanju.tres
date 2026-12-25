@@ -7,4 +7,4 @@ script = ExtResource("1_e")
 id = &"fg_rider"
 weakness = "멀리 서서 붙는 힘이 약하다"
 kind = 4
-move = &"사냥 도약"
+move = &"칼 베기"

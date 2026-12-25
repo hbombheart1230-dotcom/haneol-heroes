@@ -195,9 +195,15 @@ func test_hard_escort_covers_the_gap() -> void:
 		_wind(b, r[2], 0.2)
 		assert_bool(BigHit.is_big(b.attack.data)).is_true()
 		BossEscort.tick(b, sp)
-		b.attack.cancel()
-		now += 0.5
+		b.attack.state = EnemyAttack.State.RECOVER  # 막 떨어졌다: 아직 빈틈이 아니다
 		BossEscort.tick(b, sp)
+		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+		b.attack.state = EnemyAttack.State.READY
+		b.attack._chained = true  # 다음 타가 남았다
+		BossEscort.tick(b, sp)
+		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+		b.attack._chained = false
+		now += 0.5
 		BossEscort.tick(b, sp)
 		assert_int(e.attack.state).override_failure_message("난이도 %d" % mode).is_equal(EnemyAttack.State.WINDUP if mode == 1 else EnemyAttack.State.READY)
 		if mode == 1:
@@ -208,6 +214,26 @@ func test_hard_escort_covers_the_gap() -> void:
 		for x: Enemy in [b, e]:
 			x.attack.cancel()
 			x.free()
+
+
+## 어려움부터의 부채 성질이 켜져 있어도 호위의 한 발은 한 줄이고, 예고한 때에 쏜다.
+func test_the_single_shot_is_one_line() -> void:
+	var r := _pair("gyeongbokgung_1433", 2, Vector2(150, 100))
+	var e: Enemy = r[1]
+	e.attack.fan_count = 3
+	e.attack.fan_deg = 15.0
+	e.attack.data = BossEscort.strike_of(e, r[2])
+	assert_int(SmartMoves.shot_dirs(e.attack).size()).is_equal(1)
+	assert_bool(BossFairGate.fire_held(e)).is_false()
+
+
+## 등장 뒤 쉼은 지우지 않는다.
+func test_entrance_rest_is_kept() -> void:
+	var r := _pair("myeongnyang_1597", 2, Vector2(150, 100))
+	(r[1] as Enemy).attack.hold(1.0)
+	_wind(r[0], r[2], 0.2)
+	BossEscort.tick(r[0], sp)
+	assert_int((r[1] as Enemy).attack.state).is_equal(EnemyAttack.State.READY)
 
 
 ## 다른 적장이 예고 중이면 끼어들지 않는다 (큰 예고는 하나씩).

@@ -87,4 +87,6 @@ static func capped(b: Enemy, key: StringName, on: bool, why: String, max_s: floa
 
 ## 적 e의 사격을 지금 쏘지 말고 기다릴까 (EnemyAttack.fire_hold, 우두머리 아닌 적): 큰 수·필살 예고 동안만.
 static func fire_held(e: Enemy) -> bool:
+	if e and is_instance_valid(e) and e.attack and e.attack.data and e.attack.data.has_meta(BossEscort.MINE):
+		return false  # 호위의 한 발은 예고한 때에 쏜다 (붙잡으면 대장의 다음 타와 같은 순간이 된다)
 	return e != null and is_instance_valid(e) and crowd_held(e.get_parent(), false)
