@@ -140,3 +140,18 @@ func test_hard_follows_up() -> void:
 func test_only_kurushima() -> void:
 	for d in _bosses():
 		assert_bool(d.boss_feel.far_wind != null).override_failure_message(String(d.id)).is_equal(d.id == &"myeongnyang_kurushima")
+
+
+## 화면 밖이라 못 치는 갈고리를 끼운 채 서 있지 않는다: 1초 뒤 화포로 바꾼다 (FixedGiant._take_offscreen).
+func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
+	var b := _far()
+	for d: EnemyAttackData in b.attack.patterns:
+		if String(d.resource_name) == "hook":
+			b.attack.data = d
+	assert_str(String(b.attack.data.resource_name)).is_equal("hook")
+	assert_bool(BossStaging.of(b).on_screen(b.global_position)).is_false()
+	for i in 90:
+		FixedGiant.of(b).tick(DT)
+		now += DT
+	assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
+	_drop()

@@ -2,10 +2,11 @@
 
 ; 구루시마의 끌어당기는 바람 (12-25 사용자 "멀리 있으면 멍때리지 않게 바람으로 끌어들이게"): 칼을 치켜들고 숨을 들이켠 뒤 1초, 영웅을 300px쯤.
 ; 피해 없음. 내닫기로 버티거나 옆으로 비키면 (길 반 너비 150px) 안 끌린다. 뱃칼이 닿는 286px 안까지는 안 끌고 온다 (stop_px 380).
+; 획은 옅은 바람 획 (wind_stroke_c) — 첫 판의 물살 획(sea_stroke)은 진초록이라 풀잎처럼 보였다.
 ; 색 = 물빛과 청회색 (순신의 맑은 물빛·붉은 예고와 다르게).
 [ext_resource type="Script" path="res://scripts/data/boss_far_wind_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="2_h"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="3_wind"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="3_wind"]
 [ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="4_rain"]
 [ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="5_spray"]
 
@@ -13,10 +14,10 @@
 script = ExtResource("2_h")
 streak = ExtResource("3_wind")
 streaks = 7
-streak_size = Vector2(330, 52)
+streak_size = Vector2(400, 56)
 streak_alpha = 0.8
 flow_px = 760.0
-tint = Color(0.6, 0.74, 0.8, 1)
+tint = Color(0.84, 0.9, 1, 1)
 lane_min = 60.0
 lane_max = 150.0
 rain = ExtResource("4_rain")

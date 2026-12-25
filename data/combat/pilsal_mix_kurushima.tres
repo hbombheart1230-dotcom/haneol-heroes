@@ -60,7 +60,7 @@ rain = ExtResource("9_rain")
 rains = 8
 rain_lane_max = 130.0
 spray = ExtResource("10_spray")
-tell_alpha = 0.6
+tell_alpha = 0.9
 
 [resource]
 script = ExtResource("1_m")
