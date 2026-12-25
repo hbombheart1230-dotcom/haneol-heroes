@@ -45,7 +45,8 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 	var body := hero as Player
 	var ready: bool = p.left <= 0.0 and not (body and body.is_dashing()) and FoePairMoves.quiet(p)
 	if p.beat == 2:
-		if ready:
+		follow(p, hero)
+		if ready and FoePairMoves._seen(p, p.waiter):
 			FoePairMoves._second(p, hero, hero.global_position)
 			tell_whole(p.waiter)
 		elif p.left <= -p.move.look_max:
@@ -63,6 +64,13 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			p.finish()
 	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
 		p.finish()
+
+
+## 뒤에 치는 쪽이 비킨 영웅을 따라 자리를 옮긴다: 지금 있는 쪽에서 back_dist, 화면 안 (서 있으면 영웅이 비킨 만큼 화면 밖으로 밀려 둘째가 안 나왔다, 촬영 12-25).
+static func follow(p: FoePairs, hero: Node2D) -> void:
+	var off := p.waiter.global_position - hero.global_position
+	var dir := off.normalized() if off.length_squared() > 1.0 else -p.axis
+	FoePairMoves._to(p, p.waiter, FoePairMoves._in_view(p, hero.global_position + dir * p.move.back_dist))
 
 
 ## 바닥 예고를 처음부터 끝까지 (어려움의 늦은 예고·지옥의 숨은 예고를 안 씀). 지금 예고 중일 때만.

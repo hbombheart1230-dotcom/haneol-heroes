@@ -124,6 +124,8 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 				p.delay()
 		FoePairs.Step.HERD:
 			p.waiter.attack.hold(0.3)
+			if FoePairLadder.reaims(p):
+				FoePairLadder.follow(p, hero)
 			if p.struck(p.herder):
 				p.restore_first()
 				if FoePairLadder.reaims(p):

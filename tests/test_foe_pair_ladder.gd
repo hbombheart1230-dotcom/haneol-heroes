@@ -6,7 +6,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const DT := 1.0 / 60.0
 const WALK := 216.0  # 치면서 걷는 느린 빠르기
 const REACT := 0.35
-const DUOS := [["waegun_captain", "silla_spear"], ["fg_forest_brave", "fg_rider"], ["cc_mantis_captain", "cc_hopper_captain"], ["my_raid_warrior", "ny_ironclad_elite"]]
+const DUOS := [["waegun_captain", "silla_spear"], ["fg_forest_brave", "fg_rider"], ["cc_mantis_captain", "silla_spear"], ["my_raid_warrior", "ny_ironclad_elite"]]
 enum { PINCER, SHIELD, RUSH, HERD }
 
 var player: Player
@@ -267,6 +267,27 @@ func test_the_first_stage_on_normal_sees_the_easy_one_once() -> void:
 	assert_bool(pairs.open()).is_false()
 	pairs.calm = false
 	assert_bool(pairs.open()).is_true()
+
+
+## 영웅이 옆으로 비켜 화면이 따라가도 뒤에 치는 쪽이 화면 안으로 따라와 둘째가 나온다.
+func test_the_second_follows_into_view() -> void:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	var a := _foe("waegun_captain", Vector2(0, -300), 1)
+	var b := _foe("silla_spear", Vector2(260, -180), 1)
+	pairs.pair(a, b)
+	_until(FoePairs.Step.HERD, a, b)
+	var half := sp.view_half()
+	b.global_position = Vector2(-half.x + 10.0, 200)
+	while pairs.step == FoePairs.Step.HERD:
+		player.global_position.x += 200.0 * DT
+		cam.global_position = player.global_position
+		cam.force_update_scroll()
+		_step(a, b)
+	_until(FoePairs.Step.AMBUSH, a, b)
+	assert_int(FightSense.on_screen(sp, b.global_position)).is_not_equal(0)
+	assert_int(pairs.delayed).is_equal(0)
 
 
 ## 외칠 채비: 쉼이 끝나기 직전 1초는 준비된 제 공격을 시작하지 않고, 멍하니 서지 않고 서로 벌어지며 걷는다. 외침은 제때 (첫 4초 그대로).
