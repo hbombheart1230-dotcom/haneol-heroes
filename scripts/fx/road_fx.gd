@@ -39,7 +39,7 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 ## 당김의 (걸린 자리, 끄는 거리) px. 판정은 이미 났다 (EnemyAttackPhase.land의 last_hit) — 막음·무적으로 빗나갔으면 갈고리는 길 끝까지 갔다 되감긴다.
 ## 버팀(CcGuard) 중이면 걸리되 안 끌리고, 버티는 힘(cc_taken_scale)만큼 덜 끌린다 (EnemyActions.control과 같은 셈).
 static func grab(e: Enemy, d: EnemyAttackData, from: Vector2, aim: Vector2) -> Vector2:
-	var p: Player = e.target as Player if is_instance_valid(e.target) else null
+	var p: Player = MetaRef.valid(e.target) as Player
 	if p == null or not e.attack.last_hit:
 		return Vector2(d.length, d.length)
 	var at := clampf((p.global_position - from).dot(aim), 0.0, d.length)

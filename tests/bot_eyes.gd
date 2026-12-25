@@ -120,6 +120,8 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 	if BotPose.on() and not inf.has("pose"):
 		return true  # 봇 15: 어림할 것이 아니다 = 바닥이 보인다 (눈보라 속·남기는 규칙까지)
 	var ts := TellShowData.get_default()
+	if TellShowData.flanked(a):
+		return true  # 양옆 띠가 깔린 줄은 가운데도 처음부터 보인다
 	match ts.mode_for(a.tell_level):
 		TellShowData.Mode.NONE:
 			return ts.keeps_floor(a.data)
