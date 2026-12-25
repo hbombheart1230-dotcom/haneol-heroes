@@ -23,7 +23,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 	if ready.is_empty():
 		GruntSquads._pair_at = -1.0
 		return
-	ready.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return GruntSquads._near(a) < GruntSquads._near(b))
+	ready.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return a.since < b.since if a.since != b.since else GruntSquads._near(a) < GruntSquads._near(b))  # 가장 오래 기다린 무리부터
 	var first: GruntSquads.Squad = ready[0]
 	var split := sd.at(sd.split)
 	if split > 0.0:  # 두 무리가 서로 다른 쪽에서: 들어와 있는 무리의 맞은쪽이거나, 짝과 함께. 짝이 될 무리가 줄에 있으면 조금 기다린다
