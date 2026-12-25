@@ -9,6 +9,7 @@ const ARC := 0.22    ## 많이 한 장마다 뒤에 끌리는 붓 호의 길이 
 
 static var _at := -1
 static var _by: Dictionary = {}  ## 이 물리 틱의 적 id → 그 적을 노리는 풀벌레 (한 틱에 한 번만 센다)
+static var _size: Dictionary = {}  ## 적 id → 그 무리에서 가장 큰 그림 크기
 
 
 ## 이 풀벌레의 자리 (반지름, 각, 도는 쪽). 혼자면 반지름 0.
@@ -20,7 +21,8 @@ static func seat(c: SummonCritter) -> Vector3:
 	var i := mates.find(c)
 	if i < 0 or mates.size() < 2:
 		return Vector3.ZERO
-	return place(i, mates.size(), maxf(c.target.body_radius * c.target.size_mult * 1.4, 34.0) + c.art_size * 0.55, c.art_size, Engine.get_physics_frames() / 60.0)
+	var size: float = _size[c.target.get_instance_id()]  # 모두 가장 큰 벌레의 크기로 칸을 센다 (작은 나비와 칸이 어긋나 겹치지 않게)
+	return place(i, mates.size(), maxf(c.target.body_radius * c.target.size_mult * 1.4, 34.0) + size * 0.55, size, Engine.get_physics_frames() / 60.0)
 
 
 ## 순수: n마리 가운데 i번째의 자리. 안쪽 줄부터 채우고, 줄마다 고르게 벌려 선다.
@@ -65,6 +67,7 @@ static func _count(tree: SceneTree) -> void:
 		return
 	_at = Engine.get_physics_frames()
 	_by.clear()
+	_size.clear()
 	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
 		var c := n as SummonCritter
 		if c and c.perch > 0.0 and not c.is_queued_for_deletion() and is_instance_valid(c.target):
@@ -72,3 +75,4 @@ static func _count(tree: SceneTree) -> void:
 			if not _by.has(id):
 				_by[id] = []
 			(_by[id] as Array).append(c)
+			_size[id] = maxf(float(_size.get(id, 0.0)), c.art_size)

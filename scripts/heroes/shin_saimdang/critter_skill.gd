@@ -169,6 +169,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 큰 벌레 하나가 길게 물면 다음 부름에 밀려나거나 털려 셋째 장부터 헛패였다 (31).
 func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var many := long_cards * LITTLES
+	_trim(ctx, many, true)  # 물 적이 없을 때 쌓이지 않게: 두 번 부른 몫까지만
 	for i in many:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(long_bites * worms) / LITTLES), 1))
 		c.little = true
@@ -253,18 +254,18 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	return c
 
 
-## 마릿수 상한에 드는 이 영웅의 풀벌레인지 (작은 나비는 안 든다).
-static func _counts(n: Node, player: Node) -> bool:
+## 마릿수 상한에 드는 이 영웅의 풀벌레인지 (작은 나비는 저희끼리 따로 센다).
+static func _counts(n: Node, player: Node, little: bool = false) -> bool:
 	var c := n as SummonCritter
-	return c != null and c.owner_node == player and not c.little and not c.is_queued_for_deletion()
+	return c != null and c.owner_node == player and c.little == little and not c.is_queued_for_deletion()
 
 
 ## 남아 있는 이 영웅의 풀벌레를 keep마리만 남기고 오래된 것부터 지운다.
-func _trim(ctx: SkillContext, keep: int) -> void:
+func _trim(ctx: SkillContext, keep: int, little: bool = false) -> void:
 	if ctx.player == null or not ctx.player.is_inside_tree():
 		return
 	var mine: Array = ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
-		return _counts(n, ctx.player))
+		return _counts(n, ctx.player, little))
 	mine.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool: return a.age() > b.age())
 	for i in maxi(mine.size() - maxi(keep, 0), 0):
 		(mine[i] as SummonCritter).queue_free()

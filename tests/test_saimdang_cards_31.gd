@@ -219,6 +219,40 @@ func test_small_butterflies_go_for_the_crowd_and_never_pile() -> void:
 		w.free()
 
 
+## 물던 적이 풀린 바로 그 틱에 털려도 풀린 적을 건드리지 않는다 (출시 엔진은 풀린 것을 형 있는 인자로 넘기면 죽는다).
+func test_shaken_right_after_its_foe_is_freed() -> void:
+	var c := _ctx()
+	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(100, 0))
+	c.enemy_source = func() -> Array: return [boss]
+	var s := c.player.hero.kit.tap as CritterSkill
+	for cards in [0, 2]:
+		s.long_cards = cards
+		var gone := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+		gone.data = load("res://data/enemies/waegun_soldier.tres")
+		add_child(gone)
+		var w := s.make_critter(c, SummonCritter.Kind.BUTTERFLY, null, 9.0, 4)
+		add_child(w)
+		w.set_physics_process(false)
+		w.global_position = boss.global_position
+		w.target = gone
+		gone.free()
+		w.shaken(boss)
+		assert_bool(w.is_queued_for_deletion()).override_failure_message("%d장" % cards).is_true()
+		w.free()
+
+
+## 부를 때마다 작은 나비가 끝없이 쌓이지 않는다: 두 번 부른 몫까지.
+func test_small_butterflies_do_not_pile_up_without_foes() -> void:
+	var c := _ctx()
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.long_cards = 3
+	for i in 5:
+		s.cast(c, 0.0)
+	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES * 2)
+	for w: Node in _worms():
+		w.free()
+
+
 ## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 넷에서 둘로 줄어 두 장이 한 장보다 약하던 것).
 func test_wide_ink_keeps_the_number_of_pools() -> void:
 	var c := _ctx()

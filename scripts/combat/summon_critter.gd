@@ -119,7 +119,7 @@ func bite_damage(t: Enemy) -> int:
 	return maxi(1, nt)
 
 
-## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
+## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격)
 func is_last_bite() -> bool:
 	return (bites > 0 and hits + 1 >= bites) or _age + bite_gap(target) > lifetime
 
@@ -231,13 +231,15 @@ func swatted() -> void:
 ## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 흩어져 남은 입을 둘레 졸병에게 쓴다
 ## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 대장 곁 졸병을 물다 또 털려도 입이 남은 동안은 다시 흩어진다. 옆에 졸병이 없으면 예전처럼 사라진다.
 func shaken(from: Enemy) -> void:
-	if (scattered or CritterSwat.is_boss_tier(target)) and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null:
+	var piled := scattered or (is_instance_valid(target) and CritterSwat.is_boss_tier(target))  # 물던 적이 이 틱에 풀렸을 수 있다 (풀린 적을 형 있는 인자로 넘기지 않게)
+	if piled and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null:
+		var first := not scattered
 		scattered = true
 		shy = true
 		roam = true
 		var to := pick_target()
 		if to and not CritterSwat.is_boss_tier(to):
-			if swat_vfx:
+			if swat_vfx and first:  # 먹 튐은 처음 떨쳐질 때만
 				Feedback.vfx_burst(swat_vfx, global_position)
 			global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + shake_margin + 10.0)
 			_trail.clear()
