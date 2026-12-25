@@ -10,6 +10,8 @@ extends Resource
 @export var flinch_anim: float = 0.45
 ## 예고를 풀고 새 예고를 못 하는 시간(초). 이 동안 다시 걸리지 않는다 (여럿이 겹쳐 쓰러져도 길어지지 않게).
 @export var flinch_lock: float = 0.9
+## 졸병마다 못 치는 시간을 이만큼(±비율) 어긋나게: 풀리는 순간 한꺼번에 내려치지 않게 (만주 24판에서 0.9초 멈춤이 한꺼번에 풀려 더 아팠음, 12-25).
+@export var lock_jitter: float = 0.45
 ## 쓰러진 자리 반대로 크게 밀려나는 힘 (몸짓이 크게 보이게).
 @export var flinch_push: float = 640.0
 ## 맞는 동작·몸 기울기를 평소 맞을 때의 몇 배로 깊게.

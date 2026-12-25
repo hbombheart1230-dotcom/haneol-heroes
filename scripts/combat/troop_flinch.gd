@@ -75,7 +75,8 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		away = Vector2.DOWN
 	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
 		o.attack.cancel()
-		o.attack.hold(d.flinch_lock)
+		var k := float(o.get_instance_id() % 13) / 12.0  # 0~1, 졸병마다 고정
+		o.attack.hold(d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k))
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
