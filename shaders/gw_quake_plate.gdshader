@@ -13,7 +13,7 @@ uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로
 uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
-uniform float core = 1.7;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
+uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float cell = 86.0;                 // 판 하나의 크기 px
@@ -58,7 +58,7 @@ float swell(float at) {
 // 쿵에 가운데 판이 확 들렸다 앉는다 (첫 쿵이 가장 크다)
 float buck(float at) {
 	float h = max(leap(beat_age.x, 0.24), 0.55 * leap(beat_age.y, 0.18));
-	return h * (1.0 - smoothstep(0.3, 0.55, at));
+	return h * (1.0 - smoothstep(0.4, 0.75, at));
 }
 
 void vertex() {
@@ -133,7 +133,7 @@ void fragment() {
 			if (on) {
 				float up = swell(far);
 				float lift = buck(far);
-				float open_at = mix(open, core, 1.0 - smoothstep(0.12, 0.5, far));  // 이 판의 틈: 가운데가 굵다
+				float open_at = mix(open, core, 1.0 - smoothstep(0.25, 0.75, far));  // 이 판의 틈: 가운데가 굵다
 				float jolt = heave_at(beat_age) + 1.3 * up;
 				float left = 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, rest);
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);

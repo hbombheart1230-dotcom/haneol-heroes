@@ -113,7 +113,7 @@ func test_completion_is_one_quake_that_spreads() -> void:
 		assert_bool(e.launch.active()).is_false()
 
 
-## 땅 조각은 몸 아래 층에서 0.25초 만에 솟았다 떨어지고, 여섯까지만 나온다 (12-26 메인: 돌이 적과 체력 줄을 덮지 않게).
+## 흙먼지는 몸 아래 층에서 여섯까지만, 땅은 칠 때마다 벌컥 벌어졌다 앉는다 (12-26 메인: 돌이 적과 체력 줄을 덮지 않게).
 func test_dust_stays_low_short_and_few() -> void:
 	var g: GroundDust = auto_free(GroundDust.new())
 	for i in 20:
@@ -154,6 +154,8 @@ func test_stones_tell_the_cards_apart() -> void:
 
 ## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수 (작은 돌은 하나도 없다).
 func _stones(cards: Dictionary, seed: int) -> int:
+	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
+		q.free()  # 앞 시험의 땅 그림이 섞이지 않게
 	enemies.clear()
 	var rb := _build(GW, cards)
 	_foe(Vector2(90, 0))
