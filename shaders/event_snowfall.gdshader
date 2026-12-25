@@ -38,12 +38,12 @@ void fragment() {
 	vec4 o = over(vec4(0.0), mix(ink_col.rgb, deep_col.rgb, 0.45), dark);
 	// 흘러내리는 잔눈: 줄기마다 앞 끝이 다르다
 	float down = smoothstep(0.0, 0.08, grow * 1.25 - e * 0.9 - lag * 0.7);
-	float vein = at_px(vec2(p.x + (at_px(p, 60.0) - 0.5) * 40.0, (p.y - run * 0.35) * 0.16), 13.0);
+	float vein = at_px(vec2(p.x + (at_px(p, 60.0) - 0.5) * 18.0, (p.y - run * 0.35) * 0.07), 12.0);
 	float grain = at_px(p - vec2(0.0, run * 0.35), 5.0);
 	float roll = smoothstep(0.56, 0.68, vein) * smoothstep(0.36, 0.56, grain) * down * cover * (1.0 - hit);
 	o = over(o, mix(core_col.rgb, hot_col.rgb, grain), roll * 0.92);
 	// 덮친 뒤 땅에 앉은 눈
-	float film = smoothstep(0.40, 0.60, at_px(p, 34.0) * 0.6 + hair * 0.4);
-	o = over(o, mix(body_col.rgb, hot_col.rgb, film), hit * cover * left * (0.35 + 0.45 * film));
+	float film = smoothstep(0.44, 0.60, at_px(p, 60.0) * 0.45 + at_px(p, 9.0) * 0.25 + hair * 0.3);
+	o = over(o, mix(body_col.rgb, hot_col.rgb, film), hit * cover * left * (0.18 + 0.42 * film));
 	COLOR = o;
 }

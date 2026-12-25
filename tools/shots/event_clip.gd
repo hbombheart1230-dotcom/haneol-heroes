@@ -51,10 +51,10 @@ func _run() -> void:
 	for f in 330:
 		p.grant_invulnerability(9999.0)
 		if f == 30:
+			if ev.data.aim == BattleEventData.Aim.VIEW:
+				ev.data.aim = BattleEventData.Aim.HERO
 			ev.begin_warn()
 			ev.clock.warn = ev.data.warn_time
-			if ev.data.aim == BattleEventData.Aim.VIEW:
-				ev.spots[0] = p.global_position + Vector2(0, -60)
 			print("EVAT %s hero %s" % [ev.spots[0], p.global_position])
 		await RenderingServer.frame_post_draw
 		print("EV %d %s draws %d prims %d" % [f, "warn" if ev.clock.warning() else ("on" if ev.strikes > 0 else "idle"),
