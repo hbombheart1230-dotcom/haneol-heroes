@@ -101,4 +101,4 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 			if t == null or not is_instance_valid(t):
 				return
 			ComboSteps.push_out(t, center, s.shatter_launch, s.knockback)
-			ctx.hit(t, maxi(roundi(s.damage * s.shatter_ratio), 1), false))
+			ctx.hit(t, maxi(roundi(s.damage * s.shatter_ratio * (s.shatter_boss_k if t.data != null and t.data.is_boss else 1.0)), 1), false))
