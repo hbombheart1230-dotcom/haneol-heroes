@@ -73,16 +73,16 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	if restamp_delay > 0.0 and seal_ratio > 0.0:
 		var foe := StrongestFoe.of(BeatHits.alive(ctx.enemies_in_radius(center, radius)))
-		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, foe))
-	var n := strike(ctx, center, damage, null, wave_push > 0.0 and restamp_delay > 0.0)
+		var pin := {}  # 박힐 적: 먼저 쓰러지면 DeepSealRun이 다시 골라 바꾼다
+		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, pin), pin)
+	var n := strike(ctx, center, damage, {}, wave_push > 0.0 and restamp_delay > 0.0)
 	if restamp_delay > 0.0:
 		return HeaveRun.new(self, ctx, center, n)
 	return SkillRun.instant(n)  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
 
 
-## 내리찍기 한 번 (쿵-쿵-쾅). stay = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
-func strike(ctx: SkillContext, center: Vector2, dmg: int, stay: Enemy = null, ground_foot: bool = false) -> int:
-	var pinned := stay.get_instance_id() if stay else 0
+## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
@@ -96,7 +96,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, stay: Enemy = null, gr
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void:
-				if en.get_instance_id() == pinned or (ground_foot and StrongestFoe.rank(en) == 0):
+				if en.get_instance_id() == int(pin.get("id", 0)) or (ground_foot and StrongestFoe.rank(en) == 0):
 					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)

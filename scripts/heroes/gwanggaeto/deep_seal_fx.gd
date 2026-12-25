@@ -29,6 +29,7 @@ var _sink_time := 0.2
 var _mat: ShaderMaterial
 var _feet := Vector2.ZERO  # 적의 발 (옥새 가운데에서)
 var _given := 0.0
+var _cut: ShaderMaterial  # 마지막으로 가린 재질
 
 
 static func spawn(ctx: SkillContext, p_foe: Enemy, at: Vector2, p_size: float) -> DeepSealFx:
@@ -41,6 +42,16 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, at: Vector2, p_size: float) -
 	return fx
 
 
+## 박힐 적을 바꾼다 (먼저 쓰러졌다): 앞의 몸은 땅 위로 되돌린다.
+func aim(p_foe: Enemy) -> void:
+	if is_same(foe, p_foe):
+		return
+	_free_body()
+	foe = p_foe
+	if _sink_at >= 0.0 and foe:
+		foe.set_meta(META, self)
+
+
 static func warm(parent: Node) -> void:
 	var fx := DeepSealFx.new()
 	fx.size = 40.0
@@ -50,7 +61,7 @@ static func warm(parent: Node) -> void:
 
 ## 지금 몸 그림을 내릴 px (EnemySprite). 땅 아래를 가릴 수 있는 3D 그림만.
 static func depth(e: Enemy) -> float:
-	if not e.has_meta(META):
+	if not e.has_meta(META) or e.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 내린다
 		return 0.0
 	var n := MetaRef.live(e, META) as DeepSealFx
 	if n == null or EnemySprite3D.rig_of(e) == null:
@@ -117,7 +128,7 @@ func _process(delta: float) -> void:
 			global_position = foe.global_position
 		return
 	_t += delta
-	if is_instance_valid(foe) and foe.has_meta(META):
+	if is_instance_valid(foe) and MetaRef.live(foe, META) == self:  # 새 옥새가 찍히면 그쪽이 맡는다
 		if foe.health.is_dead():
 			_free_body()
 		else:
@@ -159,9 +170,13 @@ func _uv() -> float:
 func _line(uv: float) -> void:
 	if not foe.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 가린다
 		PilsalIceSink._water_line(foe, uv)
-		var m := foe.sprite.material as ShaderMaterial if is_instance_valid(foe.sprite) else null
-		if m:
-			m.set_shader_parameter(&"soil_cut", held() if uv < 1.5 else 0.0)
+	var m := foe.sprite.material as ShaderMaterial if is_instance_valid(foe.sprite) else null
+	if _cut and _cut != m:  # 표시(AnswerMark)가 재질을 갈아 끼웠다: 되돌아올 재질에 가린 자리가 남지 않게
+		_cut.set_shader_parameter(&"water_uv", 2.0)
+		_cut.set_shader_parameter(&"soil_cut", 0.0)
+	_cut = m
+	if m:
+		m.set_shader_parameter(&"soil_cut", held() if uv < 1.5 and not foe.has_meta(PilsalIceSink.META) else 0.0)
 
 
 func _draw() -> void:

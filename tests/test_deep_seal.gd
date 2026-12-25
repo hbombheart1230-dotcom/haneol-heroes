@@ -41,12 +41,45 @@ func test_only_the_strongest_is_hit_once_more() -> void:
 		run.tick(DT)
 		if landed < 0.0 and run.fx.landed:
 			landed = t
-	assert_float(landed).is_equal_approx(c.beat_interval * (c.beats - 1), 0.04)  # 마지막 쾅에
+	assert_float(landed).is_equal_approx(c.beat_interval * (c.beats - 1) + DeepSealRun.AFTER, 0.03)  # 마지막 쾅 바로 뒤에
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(c.damage * c.seal_ratio))
 	assert_vector(run.fx.global_position - enemies[1].global_position).is_equal_approx(Vector2(0, c.seal_size * DeepSealFx.FLAT * DeepSealFx.AHEAD), Vector2(0.5, 0.5))  # 발보다 앞
+	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_true()
 	run.fx.free()
 	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_false()  # 그림이 사라지면 몸은 땅 위로
+
+
+## 고른 적이 먼저 쓰러지면 (찍히기 전 · 찍힌 뒤) 다시 고른다. 새로 고른 적도 마지막 쾅에 안 날아가게 바꿔 적는다 (검토 12-26).
+func test_target_dying_first_moves_the_seal() -> void:
+	for late in [false, true]:
+		var c := _open([[Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(-60, 40), MID], [Vector2(170, 0), SOLDIER]])
+		var pin := {}
+		var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0, pin)
+		assert_int(pin["id"]).is_equal(enemies[0].get_instance_id())
+		var t := 0.0
+		while not run.finished and t < 3.0:
+			t += DT
+			if enemies[0].health.current > 0 and (run.fx.landed if late else t > 0.1):
+				enemies[0].health.current = 0
+			run.tick(DT)
+		assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
+		assert_int(pin["id"]).is_equal(enemies[1].get_instance_id())
+		assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_true()
+		run.fx.free()
+
+
+## 같은 적에게 두 번 찍히면 새 옥새가 몸을 맡고, 앞의 것이 사라져도 그대로다.
+func test_second_seal_takes_over() -> void:
+	var c := _open([[Vector2(60, 0), BOSS]])
+	var a := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+	a.sink(0.1)
+	var b := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+	b.sink(0.1)
+	a.free()
+	assert_object(enemies[0].get_meta(DeepSealFx.META)).is_same(b)
+	b.free()
+	assert_bool(enemies[0].has_meta(DeepSealFx.META)).is_false()
 
 
 ## 졸병뿐이면 고른 졸병이 박혀 못 움직인다.
