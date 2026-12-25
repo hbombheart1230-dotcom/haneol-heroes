@@ -260,7 +260,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	ticker.g0 = _g0
 	p.add_child(ticker)
 	p.move_child(ticker, caster.get_index() + 1)
-	FoePairs.sim_off = OS.get_environment("HH_AP_NO_PAIR") == "1"; var tc := m.get_node_or_null("TouchController")
+	FoePairs.sim_off = OS.get_environment("HH_AP_NO_PAIR") == "1"; FoePairHerd.no_wait = OS.get_environment("HH_AP_PAIR_NOWAIT") == "1"; var tc := m.get_node_or_null("TouchController")
 	if tc:
 		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	var bot := StageSim.new(m)  # 판단만 빌린다 (setup 없이 게임 노드를 꽂는다)

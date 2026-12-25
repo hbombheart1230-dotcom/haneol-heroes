@@ -31,6 +31,8 @@ extends Resource
 @export var give_up: float = 2.0
 ## 외침부터 짝의 공격까지 (약 2.3초) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 쉬는 동안은 평소대로.
 @export var hush: float = 0.2
+## 다른 적장의 예고가 이 초를 넘게 잇달아 외치지 못하면, 다른 적의 새 공격을 막아 외칠 차례를 만든다.
+@export var quiet_wait: float = 1.8
 ## 묶임·예고 끊김으로 못 나간 협공을 다시 해 보기까지 (초).
 @export var retry: float = 2.0
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.

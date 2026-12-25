@@ -278,3 +278,63 @@ func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -
 	assert_bool(pairs._bosses()).is_false()
 	FoeHunt._active = true
 	assert_bool(pairs._bosses()).is_true()
+
+
+## 셋째 적장의 예고가 떠 있으면 외치지 않고 (거짓 외침 없음), 끝나면 곧 외친다 (메인 12-25).
+func test_the_shout_waits_for_another_commanders_warning() -> void:
+	var other := _foe(Vector2(-400, 200))
+	pairs.pair(a, b)
+	_run(pairs.data.first_wait - 0.3)
+	other.attack.state = EnemyAttack.State.WINDUP
+	_run(1.5)
+	assert_int(pairs.step).override_failure_message("다른 예고가 떠 있는 동안은 외치지 않는다").is_equal(FoePairs.Step.REST)
+	assert_float(other.attack.hold_left).override_failure_message("짧게 기다리는 동안은 아무도 막지 않는다").is_equal(0.0)
+	other.attack.state = EnemyAttack.State.READY
+	_run(0.1, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).override_failure_message("끝나면 곧 외친다").is_equal(FoePairs.Step.CALL)
+	assert_int(pairs.delayed).is_equal(0)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.REST)
+	assert_int(pairs.done).is_equal(1)
+	assert_int(int(pairs.calls.get(pairs.last, 0))).is_equal(1)
+	other.free()
+
+
+## 다른 적장들이 쉬지 않고 번갈아 예고해도 quiet_wait 뒤에는 새 공격을 막아 외칠 차례가 온다.
+func test_nonstop_warnings_cannot_starve_the_pair() -> void:
+	var others: Array[Enemy] = [_foe(Vector2(-400, 200)), _foe(Vector2(-420, -200))]
+	pairs.pair(a, b)
+	pairs.left = 0.0
+	others[0].attack.state = EnemyAttack.State.WINDUP
+	var clock := [0.0, 0.0]
+	var t := _run(8.0, func() -> bool:
+		for i in 2:
+			var o := others[i]
+			o.attack.hold_left = maxf(0.0, o.attack.hold_left - DT)
+			clock[i] += DT
+			if o.attack.state == EnemyAttack.State.WINDUP and clock[i] > 1.0:
+				o.attack.state = EnemyAttack.State.READY
+				clock[i] = 0.0
+			elif o.attack.state == EnemyAttack.State.READY and o.attack.hold_left <= 0.0 and (i == 0 or clock[0] > 0.5):
+				o.attack.state = EnemyAttack.State.WINDUP
+				clock[i] = 0.0
+		return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).override_failure_message("외칠 차례가 온다").is_equal(FoePairs.Step.CALL)
+	assert_float(t).override_failure_message("기다린 뒤 막아서 온 것 (%.1f초)" % t).is_between(pairs.data.quiet_wait, pairs.data.quiet_wait + pairs.data.give_up)
+	for o in others:
+		o.free()
+
+
+## 외친 뒤 막지 않는 대장이 예고를 내면 몰이는 그것이 끝난 뒤 시작한다. 끝내 안 비면 버리지 않고 retry초 뒤 다시.
+func test_the_herd_waits_after_the_shout_and_tries_again() -> void:
+	var other := _foe(Vector2(-400, 200))
+	pairs.pair(a, b)
+	_run(8.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	other.attack.state = EnemyAttack.State.WINDUP
+	_run(pairs.data.call_time + 0.5)
+	assert_int(pairs.step).override_failure_message("예고 둘이 겹치지 않는다").is_equal(FoePairs.Step.CALL)
+	_run(pairs.data.give_up + 0.2, func() -> bool: return pairs.step == FoePairs.Step.REST)
+	assert_int(pairs.delayed).is_equal(1)
+	other.attack.state = EnemyAttack.State.READY
+	_run(pairs.data.retry + 0.3, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).override_failure_message("짧게 쉬고 다시 외친다").is_equal(FoePairs.Step.CALL)
+	other.free()

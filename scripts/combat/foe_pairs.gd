@@ -28,8 +28,9 @@ var left := 0.0
 var broken := 0
 var done := 0
 var kinds := {}  # 차례 번호 → 끝난 수 (재기용)
-## 묶임·예고 끊김으로 조용히 미뤄진 수.
-var delayed := 0
+var delayed := 0  # 묶임·예고 끊김으로 조용히 미뤄진 수
+var waited := 0.0  # 다른 예고가 끝나기를 기다린 초 (FoePairHerd.clear_to_call)
+var calls := {}  # 차례 번호 → 외친 수 (재기용)
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
@@ -97,13 +98,11 @@ func tick(delta: float) -> void:
 		return
 	left -= delta
 	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
-		for c in sp.get_children():
-			var o := c as Enemy
-			if o and o != herder and o != waiter and o.attack and not (o.data and o.data.is_boss):
-				o.attack.hold(data.hush)
+		FoePairHerd.hush(self)
 	if step == Step.REST:
 		if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
-				and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
+				and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0 \
+				and FoePairHerd.clear_to_call(self, delta):  # 둘 다 화면 안일 때만 (외침이 보이게), 다른 적장의 예고가 끝난 뒤
 			_choose()
 			_call(hero)
 	elif move:
@@ -347,6 +346,7 @@ func _call(hero: Node2D) -> void:
 	step = Step.CALL
 	left = data.call_time
 	_called = true
+	calls[last] = int(calls.get(last, 0)) + 1
 	for e: Enemy in [herder, waiter]: e.attack.hold(0.2)  # 외친 그 틱에 제 공격을 시작해 협공이 미뤄지던 것 (12-25 촬영)
 	waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
 	if move:
