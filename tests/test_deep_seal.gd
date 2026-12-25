@@ -55,9 +55,9 @@ func test_target_dying_first_moves_the_seal() -> void:
 	for late in [false, true]:
 		var c := _open([[Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(-60, 40), MID], [Vector2(170, 0), SOLDIER]])
 		var pin := {}
-		var first := enemies[0]
-		var mid := enemies[1]
-		var far := enemies[2]
+		var first: Enemy = enemies[0]
+		var mid: Enemy = enemies[1]
+		var far: Enemy = enemies[2]
 		var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0, pin)
 		assert_int(pin["id"]).is_equal(enemies[0].get_instance_id())
 		var gone := false
@@ -95,7 +95,7 @@ func test_leaving_the_spot_is_a_miss() -> void:
 ## 중장: 짧게 묶이고, 떨쳐내면 곧장 풀리고, 이어서 다시 안 묶인다. 대장은 안 묶이고 몸도 다 꺼지자마자 올라선다.
 func test_mid_commander_is_held_briefly_and_not_again() -> void:
 	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
-	var e := enemies[0]
+	var e: Enemy = enemies[0]
 	assert_int(StrongestFoe.rank(e)).is_equal(2)
 	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
 	while not run.finished:
@@ -119,7 +119,7 @@ func test_mid_commander_is_held_briefly_and_not_again() -> void:
 ## 떨쳐내기는 남이 건 긴 기절을 지우지 않는다. 기절이 안 걸리면 묶인 것으로 치지 않는다 (재검토 12-26).
 func test_shaking_off_keeps_other_stuns() -> void:
 	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
-	var e := enemies[0]
+	var e: Enemy = enemies[0]
 	e._stun_left = 2.0
 	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
 	while not run.finished:
@@ -149,7 +149,7 @@ func test_who_is_held() -> void:
 func test_body_is_never_left_cut() -> void:
 	for how: String in ["다 걷힘", "죽음", "사라짐", "재질"]:
 		var c := _open([[Vector2(60, 0), BOSS]])
-		var e := enemies[0]
+		var e: Enemy = enemies[0]
 		var old := ShaderMaterial.new()
 		old.shader = preload("res://shaders/enemy_live.gdshader")
 		e.sprite.material = old
