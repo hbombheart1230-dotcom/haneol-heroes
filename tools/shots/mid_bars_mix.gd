@@ -1,7 +1,7 @@
 extends SceneTree
-## 중장 막대 시안판 (사용자 12-25 "체력 게이지가 너무 커"): 중장 셋을 벌려 세우고(겨눈 하나) 뭉쳐 세워 시안마다 한 장씩.
-## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_board.gd -- <출력 앞이름> <h|m> now
-## 지금 = 코드 그대로 (옛 커밋에서도 돎). 시안 가·나는 mid_bars_board_ab.gd. 출력: <앞이름>_<시안>_spread.png, _tight.png
+## 중장 막대 = 졸병과 같은 크기·같은 규칙 (사용자 12-25): 세 칸 ① 아직 안 맞은 중장 셋 ② 하나만 맞음 ③ 셋 다 맞고 졸병·정예와 섞임.
+## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_mix.gd -- <출력 앞이름> <h|m>
+## 출력: <앞이름>_1.png ~ _3.png
 
 
 func _initialize() -> void:
@@ -40,25 +40,31 @@ func _run() -> void:
 		if e.attack:
 			e.attack.hold(9999.0)
 		mids.append(e)
-	for i in 6:
-		sp.spawn_at(load("res://data/enemies/waegun_soldier.tres") as EnemyData, o + Vector2(-220 + 90 * i, 170)).speed_mult = 0.0
+	var crowd: Array[Enemy] = []
+	for i in 7:
+		crowd.append(sp.spawn_at(load("res://data/enemies/waegun_soldier.tres") as EnemyData, o + Vector2(-240 + 80 * i, 150 + 30 * (i % 3))))
+	var elite := sp.spawn_at(load("res://data/enemies/waegun_captain.tres") as EnemyData, o + Vector2(-120, 40))
 	var aa := p.get_node("AutoAttack") as AutoAttack
 	aa.set_physics_process(false)
+	for e in crowd + [elite]:
+		e.speed_mult = 0.0
 	for i in 90:
 		await process_frame
-	for i in 3:
-		mids[i].health.current = roundi(mids[i].health.max * [0.75, 0.45, 0.9][i])
-	var styles: Array = [-1] if a[2] == "now" else [0, 1]
-	for st: int in styles:
-		if st >= 0:
-			pass  # 시안(가·나)은 mid_bars_board_ab.gd
-		for shot in 2:  # 0 벌려 섬 (둘째를 겨눔) · 1 뭉침 (첫째를 겨눔)
-			var at: Array = [Vector2(-190, -170), Vector2(20, -260), Vector2(200, -120)] if shot == 0 else [Vector2(-60, -210), Vector2(30, -190), Vector2(80, -240)]
-			aa.keep.commit(p, aa.stats(), mids[1 if shot == 0 else 0])
-			for f in 40:
-				for i in 3:
-					mids[i].global_position = o + at[i]
-				await RenderingServer.frame_post_draw
-			var tag := "now" if st < 0 else ("ga" if st == 0 else "na")
-			root.get_texture().get_image().save_png("%s_%s_%s.png" % [out, tag, "spread" if shot == 0 else "tight"])
+	var at: Array = [Vector2(-170, -200), Vector2(20, -270), Vector2(190, -150)]
+	for phase in 3:
+		if phase == 1:
+			mids[1].health.current = roundi(mids[1].health.max * 0.55)
+		elif phase == 2:
+			mids[0].health.current = roundi(mids[0].health.max * 0.75)
+			mids[2].health.current = roundi(mids[2].health.max * 0.4)
+			for k in crowd.size():
+				if k % 2 == 0:
+					crowd[k].health.current = roundi(crowd[k].health.max * 0.6)
+			elite.health.current = roundi(elite.health.max * 0.7)
+		aa.keep.commit(p, aa.stats(), mids[1])
+		for f in 40:
+			for i in 3:
+				mids[i].global_position = o + at[i]
+			await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s_%d.png" % [out, phase + 1])
 	quit()

@@ -16,7 +16,7 @@ const BOSS_COLOR := Color(1.0, 0.55, 0.35)
 ## 중장의 막대 윗변 높이 (적 기준 y, EnemyBars가 적는다): 그림 머리 위. 예전 자리(몸 반지름 × 3.2)는 큰 그림의 가슴에 걸려 이름이 몸 뒤로 숨었다.
 const TAG_Y := &"name_tag_y"
 ## 중장 머리 위 막대 + 이름의 높이 (px): 방패·북 같은 머리 위 표식은 이만큼 더 위로.
-const STACK := 36.0
+const STACK := 44.0
 
 
 static func base_y(e: Enemy) -> float:

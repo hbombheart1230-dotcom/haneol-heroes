@@ -2,21 +2,17 @@ class_name EnemyBars
 extends Node2D
 ## 적 머리 위 체력 막대 (설정 "적 체력"). 다친 적만, 보스는 빼고 (보스는 HUD 위쪽 막대).
 ## 중장은 다치기 전부터 저마다 막대 (사용자 12-24 "중장 셋이 뭉뚱그려져 타게팅이 어렵네"). 12-25 "체력 게이지가 너무 커, 가리지 않게":
-## 짧고 가늘게 (몸 너비 절반쯤, 4.5px) 머리 바로 위에, 쌓지 않는다. 겨눈 것만 금빛 테 한 줄, 나머지는 옅게, 서로 겹치면 더 옅게.
+## 사용자 12-25 결정: 중장도 졸병·정예와 같은 크기·같은 규칙 (다치면 나타남), 머리 바로 위, 쌓지 않는다. 겨눈 중장만 금빛 테 한 줄, 나머지는 옅게, 겹치면 더 옅게.
 ## 이름은 겨눈 중장만 (작게), 나머지는 처음 나올 때 잠깐만. 영웅이 막대 자리에 서면 막대·이름이 옅어진다.
 ## 적 스크립트를 건드리지 않고 한 노드에서 모두 그린다.
 
 @export var width: float = 64.0
 
 const PAD := 3.0
-## 중장 막대 (px): 길이·굵기·둘레 여백. 여럿일 때 겨누지 않은 중장 · 서로 겹친 막대 · 영웅이 서 있는 자리의 진하기.
-@export var mid_length: float = 60.0
-@export var mid_thick: float = 6.0
-@export var mid_pad: float = 1.2
+## 여럿일 때 겨누지 않은 중장 · 서로 겹친 막대 · 영웅이 서 있는 자리의 막대 진하기.
 const FADED := 0.9
 const OVERLAP_FADED := 0.3
 const HERO_FADED := 0.35
-const MID_INK := Color(0.07, 0.05, 0.04, 0.55)
 ## 겨누지 않은 중장 이름: 처음 나온 뒤 이만큼 (ms) 보이고 마지막 NAME_OUT에 걸쳐 사라진다.
 const NAME_SHOW_MS := 1500
 const NAME_OUT_MS := 400
@@ -65,7 +61,7 @@ func bars() -> Array:
 			_mids.append(e)
 			if not e.has_meta(SEEN):
 				e.set_meta(SEEN, GameTime.now_ms())
-		if r >= 1.0 and not mid:
+		if r >= 1.0:  # 졸병과 같은 규칙: 다치기 전에는 막대 없음 (중장은 이름만)
 			continue
 		if mid and EnemyLeap.is_hidden(e):
 			continue
@@ -85,7 +81,7 @@ func _seat_all() -> void:
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var top := ((vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0) - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM
 	for e: Enemy in _mids:
-		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - mid_thick - HEAD_GAP, top) - e.global_position.y
+		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - InkUiStyle.default().enemy_bar_height - HEAD_GAP, top) - e.global_position.y
 		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 2.0:
 			e.set_meta(EnemyNameTag.TAG_Y, y)
 			e.queue_redraw()
@@ -134,29 +130,24 @@ func _draw() -> void:
 	var st := InkUiStyle.default()
 	var list := bars()
 	if list.is_empty():
+		_draw_names()  # 막대가 없어도 중장 이름은
 		return
 	var rects: Array[Rect2] = []
 	var many := _mids.size() > 1
-	for b in list:
-		if b[3]:
-			rects.append(Rect2(b[0] - Vector2(mid_length * 0.5, 0), Vector2(mid_length, mid_thick)))
-		else:
-			rects.append(Rect2(b[0] - Vector2(width * (1.4 if b[2] else 1.0) * 0.5, 0), Vector2(width * (1.4 if b[2] else 1.0), st.enemy_bar_height)))
+	for b in list:  # 졸병·정예·중장 모두 같은 크기 (구분은 색과 겨눔 표시로만, 사용자 12-25)
+		rects.append(Rect2(b[0] - Vector2(width * 0.5, 0), Vector2(width, st.enemy_bar_height)))
 	var alpha := _alphas(list, rects, many)
 	# InkPaint.bar와 같은 크기·색·차례 (밑칠 → 바탕 → 찬 획)
 	if st.bar_under.a > 0.0:
 		for i in rects.size():
-			var pad := mid_pad if list[i][3] else PAD
+			var pad := PAD
 			var r := rects[i]
 			_add(r.grow_individual(pad * InkPaint.UNDER_GROW, pad * 1.6, pad * InkPaint.UNDER_GROW, pad * 1.6), _faded(st.bar_under, alpha[i]))
 			if many and list[i][3] and list[i][4]:  # 겨눈 중장: 금빛 테 한 줄 (같은 밑칠 묶음, 그리기 수 그대로)
 				_add(r.grow_individual(pad * 3.0, pad * 2.4, pad * 3.0, pad * 2.4), RIM)
 		_batch.flush(self, InkPaint.WASH_RECT)
 	for i in rects.size():
-		var pad := mid_pad if list[i][3] else PAD
-		if list[i][3]:  # 중장: 바탕 아래 옅은 먹 테 한 겹 (밝은 바닥에서도 읽히게)
-			_add(rects[i].grow_individual(pad * 3.4, pad * 2.2, pad * 3.4, pad * 2.2), _faded(MID_INK, alpha[i]))
-		_add(rects[i].grow_individual(pad * 2.0, pad, pad * 2.0, pad), _faded(Color(st.bar_back, 1.0) if list[i][3] else st.bar_back, alpha[i]))
+		_add(rects[i].grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), _faded(st.bar_back, alpha[i]))
 	_batch.flush(self, InkPaint.BAR_BACK)
 	for i in rects.size():
 		var ratio := clampf(list[i][1], 0.0, 1.0)
@@ -164,6 +155,10 @@ func _draw() -> void:
 			var r := rects[i]
 			_add(Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y)), _faded(st.elite_fill if list[i][2] else st.enemy_fill, alpha[i]))
 	_batch.flush(self, InkPaint.BAR_FILL)
+	_draw_names()
+
+
+func _draw_names() -> void:
 	for e in _mids:  # 중장 이름은 여기서 (적 몸 그림 위로): 겨눈 것만 또렷, 나머지는 처음 나올 때 잠깐
 		if e != _aimed:
 			var a := name_alpha(e, false)

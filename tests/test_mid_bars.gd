@@ -91,17 +91,18 @@ func test_chip_starts_from_the_new_owner() -> void:
 func test_a_commander_always_owns_the_band() -> void:
 	var m := _three()
 	var boss := _foe("waegun_commander", Vector2(0, -400))
+	m[1].health.current = m[1].health.max / 2
 	aa.keep.commit(p, aa.stats(), m[1])
 	assert_object(hud.boss()).is_same(boss)
 	assert_array(_bar_of(boss)).is_empty()  # 대장은 위쪽 띠만
 	assert_bool(_bar_of(m[1])[4]).is_true()  # 겨눈 중장은 머리 위에서 보인다
 
 
-## 저마다 제 막대: 다치기 전에도 있고, 저마다 줄고, 겨눈 것 하나만 테.
+## 저마다 제 막대: 다치면 나타나고, 저마다 줄고, 겨눈 것 하나만 테.
 func test_each_has_its_own_bar_before_and_after_damage() -> void:
 	var m := _three()
 	for e in m:
-		assert_float(_bar_of(e)[1]).is_equal(1.0)
+		assert_array(_bar_of(e)).is_empty()  # 졸병과 같은 규칙: 다치기 전엔 막대 없음 (이름만)
 	for i in 3:
 		m[i].health.current = roundi(m[i].health.max * (0.8 - 0.25 * i))
 	aa.keep.commit(p, aa.stats(), m[2])
@@ -126,10 +127,8 @@ func test_only_the_aimed_name_stays() -> void:
 	assert_float(EnemyBars.name_alpha(m[0], true)).is_equal(1.0)
 
 
-## 막대는 짧고 가늘다 (몸 너비 절반쯤), 쌓지 않고 머리 바로 위: 뭉쳐도 한 자리에서 안 올라간다.
-func test_bars_are_small_and_never_stack() -> void:
-	assert_float(bars.mid_length).is_between(56.0, 64.0)
-	assert_float(bars.mid_thick).is_between(5.5, 6.5)
+## 막대는 졸병과 같은 크기, 쌓지 않고 머리 바로 위: 뭉쳐도 한 자리에서 안 올라간다.
+func test_bars_are_trash_size_and_never_stack() -> void:
 	var m := _three()
 	var alone: Array[float] = []
 	for e in m:
@@ -147,11 +146,12 @@ func test_overlapping_unaimed_bars_are_fainter() -> void:
 	var m := _three()
 	for i in 3:
 		m[i].global_position = Vector2(4.0 * i, -200)
+		m[i].health.current = m[i].health.max / 2
 	aa.keep.commit(p, aa.stats(), m[0])
 	var list := bars.bars()
 	var rects: Array[Rect2] = []
 	for b: Array in list:
-		rects.append(Rect2((b[0] as Vector2) - Vector2(bars.mid_length * 0.5, 0), Vector2(bars.mid_length, bars.mid_thick)))
+		rects.append(Rect2((b[0] as Vector2) - Vector2(bars.width * 0.5, 0), Vector2(bars.width, InkUiStyle.default().enemy_bar_height)))
 	var a := bars._alphas(list, rects, true)
 	var ai := list.find_custom(func(b: Array) -> bool: return b[4])
 	for i in 3:
