@@ -125,6 +125,26 @@ func test_one_melee_tell_at_a_time() -> void:
 	assert_bool(CommanderSpacing.holds(b)).is_false()
 
 
+## 이어치기·대장과 때가 겹치면 나중에 칠 중장의 예고가 느리게 찬다. 대장 예고는 그대로.
+func test_clashing_tells_drift_apart() -> void:
+	var w := _world()
+	var mid := _foe("waegun_elite", Vector2(-150, -150), w[1], w[0])
+	var boss := _foe("waegun_commander", Vector2(0, -250), w[1], w[0])
+	for e: Enemy in [mid, boss]:
+		e.attack.state = EnemyAttack.State.WINDUP
+		e.attack._windup_total = 1.0
+	mid.attack._timer = 0.9
+	boss.attack._timer = 0.8
+	CommanderFormation.refresh(get_tree(), w[1])
+	for i in 6:
+		_now += 0.1
+		CommanderFormation.refresh(get_tree(), w[1])
+	assert_float(boss.attack._timer).is_equal_approx(0.8, 0.001)
+	assert_float(mid.attack._timer).is_greater(1.0)
+	mid.attack.cancel()
+	boss.attack.cancel()
+
+
 ## 한 바퀴: 둘 다 한 번씩 치면 round_rest초 새 예고가 없다가 풀린다.
 func test_round_ends_with_a_short_rest() -> void:
 	var w := _world()
@@ -149,7 +169,9 @@ func test_mid_entrance_places() -> void:
 		var st := load("res://data/stages/" + f.trim_suffix(".remap")) as StageTheme if f.contains(".tres") else null
 		if st == null or st.waves == null:
 			continue
-		var g: Array = st.waves.elite_group
+		var g: Array = []
+		for wd: WaveData in st.waves.waves:
+			g = wd.elite_group if wd.elite_group.size() >= 2 else g
 		if g.size() < 2:
 			continue
 		var out := MidEntrance.offsets(g, Vector2.UP, d).map(func(o: Vector2) -> Vector2: return CommanderFormation.fit(o, Vector2(330, 587), d.view_pad))

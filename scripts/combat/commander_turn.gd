@@ -2,8 +2,9 @@ class_name CommanderTurn
 extends RefCounted
 ## 적장 공격 차례 (사용자 12-25 "예고나 공격 순서도 맞춰 달라"): 하나 예고 → 침 → 다음. 값은 CommanderSpacingData.
 ##   근접 예고는 한 번에 하나: 다른 적장의 근접 예고 (이어치기 포함)가 떠 있으면 기다린다. 근접 공격은 모두 영웅을 겨눠 둘이 뜨면 도형이 거의 겹친다.
-##     앞 예고 도형과 안 겹치고 앞 것이 친 뒤 beat초 넘게 지나 치는 수면 함께 떠도 된다.
+##     어려움·지옥은 앞 예고 도형과 안 겹치고 앞 것이 친 뒤 beat초 넘게 지나 치는 수면 함께 떠도 된다.
 ##   사격은 바닥 도형이 아니라 줄이라 치는 사이(strike_gap)만 본다 (12-10 그대로).
+##   이어치기·대장과 때가 겹치면 (둘 다 기다리지 않는다) 나중에 칠 중장의 예고가 느리게 찬다 (stagger).
 ##   한 바퀴: 살아 있는 적장이 저마다 한 번씩 치면 round_rest초 새 예고가 없다 — 반격할 틈.
 ## 졸병·대장은 기다리지 않는다. 미룸은 앞 예고가 끝날 때까지뿐.
 
@@ -22,7 +23,7 @@ static func reset() -> void:
 
 
 ## CommanderFormation.refresh가 시각마다 한 번: 누가 쳤나 보고 한 바퀴를 센다.
-static func watch(members: Array[Enemy], now: float, fresh: bool) -> void:
+static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) -> void:
 	if fresh:
 		_strikes = {}
 		_struck = {}
@@ -39,6 +40,8 @@ static func watch(members: Array[Enemy], now: float, fresh: bool) -> void:
 		_strikes[id] = n
 		alive += 1
 		done += int(_struck.has(id))
+	if not fresh:
+		stagger(members, delta)
 	if alive >= 2 and done >= alive:
 		_struck = {}
 		_rest_until = now + CommanderSpacing.data().round_rest
@@ -51,6 +54,8 @@ static func holds(e: Enemy) -> bool:
 	CommanderFormation.refresh(e.get_tree(), p)
 	var d := CommanderSpacing.data()
 	if FightSense.now() < _rest_until:
+		return _wait()
+	if _crowd_wait(e, d):
 		return _wait()
 	var a := e.attack
 	var mine := CommanderSpacing.strike_in_new(a)
@@ -65,9 +70,45 @@ static func holds(e: Enemy) -> bool:
 			continue
 		if b.is_chaining() and b.since_strike() < d.chain_wait:
 			return _wait()  # 이어치기 사이
-		if telling and (mine - CommanderSpacing.strike_in(b) < d.beat or p == null or overlaps(e, p, b)):
+		if telling and (mine - CommanderSpacing.strike_in(b) < d.beat or p == null or e.difficulty_mode < 1 or overlaps(e, p, b)):
 			return _wait()
 	return false
+
+
+## 치는 때가 겹친 두 예고: 비켜 주는 쪽 (대장 아님) 가운데 나중에 칠 것의 예고 시계를 늦춘다. 그림·동작도 같은 시계라 함께 느려진다.
+static func stagger(members: Array[Enemy], delta: float) -> void:
+	var d := CommanderSpacing.data()
+	if not d.form_on or d.stall <= 0.0:
+		return
+	var tells := members.filter(func(e: Enemy) -> bool: return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and not e.is_frozen())
+	for i in tells.size():
+		for j in range(i + 1, tells.size()):
+			var a: Enemy = tells[i]
+			var b: Enemy = tells[j]
+			var x := CommanderSpacing.strike_in(a.attack)
+			var y := CommanderSpacing.strike_in(b.attack)
+			if not CommanderSpacing.clashes(x, y, d.strike_gap):
+				continue
+			var late := a if x > y or (x == y and a._seed_id() > b._seed_id()) else b
+			if not CommanderSpacing.yields(late):
+				late = b if late == a else a
+			if CommanderSpacing.yields(late) and not late.attack._holding and late.attack.windup_ratio() < d.stall_until:
+				late.attack._timer += delta * d.stall
+				counts["stall"] = int(counts.get("stall", 0)) + 1
+
+
+const CROWD := &"turn_crowd_from"
+
+
+## 겹친 채 서서 예고하지 않게: 벌어질 틈을 crowd_wait초까지 준다.
+static func _crowd_wait(e: Enemy, d: CommanderSpacingData) -> bool:
+	if not CommanderFormation.crowded(e, d.crowd_k):
+		e.remove_meta(CROWD)
+		return false
+	var now := FightSense.now()
+	if not e.has_meta(CROWD):
+		e.set_meta(CROWD, now)
+	return now - float(e.get_meta(CROWD)) < d.crowd_wait
 
 
 static func _wait() -> bool:

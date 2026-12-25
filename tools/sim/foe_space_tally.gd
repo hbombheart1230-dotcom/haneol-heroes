@@ -21,7 +21,7 @@ var sits := {}
 var _serial := {}
 var _strikes := {}
 var _pos := {}
-var _last_strike := {"t": -INF, "id": 0}
+var _last_strike := {"t": -INF, "id": 0, "kind": ""}
 
 
 static func begin(tree: SceneTree, p: Player) -> FoeSpaceTally:
@@ -35,7 +35,7 @@ static func begin(tree: SceneTree, p: Player) -> FoeSpaceTally:
 
 static func _blank() -> Dictionary:
 	return {"t": 0.0, "over": 0.0, "cover": 0.0, "body": 0.0, "pair": 0.0, "ratio": 0.0, "free": 0.0, "num": 0.0, "win": 0, "tell1": 0.0, "tell2": 0.0, "tovl": 0.0,
-		"g45": 0, "g80": 0, "gall": 0, "still": 0.0, "ready": 0.0, "by": {}}
+		"g45": 0, "g80": 0, "gall": 0, "still": 0.0, "ready": 0.0, "by": {}, "fast": {}}
 
 
 func _tick() -> void:
@@ -118,15 +118,29 @@ func _note(list: Array[Enemy], s: Dictionary, dt: float) -> void:
 				if int(_last_strike["id"]) != id and int(_last_strike["id"]) != 0:
 					var g := now - float(_last_strike["t"])
 					s["g45"] += int(g < 0.45)
+					if g < 0.45:
+						var kind := _strike_kind(e)
+						var pair := [kind, String(_last_strike["kind"])]
+						pair.sort()
+						var gk := "+".join(pair)
+						s["fast"][gk] = int(s["fast"].get(gk, 0)) + 1
 					s["g80"] += int(g < 0.8)
 					s["gall"] += 1
-				_last_strike = {"t": now, "id": id}
+				_last_strike = {"t": now, "id": id, "kind": _strike_kind(e)}
 			if a.state == EnemyAttack.State.READY and CommanderMovesTally.state_of(e) == "" and _pos.has(id):
 				s["ready"] += dt
 				s["still"] += dt if e.global_position.distance_to(_pos[id]) < 15.0 * dt else 0.0
 		_serial[id] = a.windup_serial
 		_strikes[id] = a.strikes
 		_pos[id] = e.global_position
+
+
+## 친 것의 갈래: boss · chain (이어치기 다음 타) · shoot · melee.
+static func _strike_kind(e: Enemy) -> String:
+	if e.data.is_boss:
+		return "boss"
+	var a := e.attack
+	return "chain" if a.is_chain_hit() else ("shoot" if a.last_struck and a.last_struck.kind == EnemyAttackData.Kind.SHOOT else "melee")
 
 
 static func _what(e: Enemy) -> String:

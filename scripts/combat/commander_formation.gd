@@ -44,7 +44,7 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	_roster = EnemySteer.roster
 	_tree = tree
 	members = CommanderSpacing.commanders(tree)
-	CommanderTurn.watch(members, now, fresh)
+	CommanderTurn.watch(members, now, fresh, gap)
 	if hero == null or members.size() < 2:
 		_slots = {}
 		_front = Vector2.ZERO
@@ -103,27 +103,31 @@ static func _deal(hero: Node2D, d: CommanderSpacingData) -> void:
 	var lean := 0.0  # 앞줄이 없거나 하나면 뒷줄 하나는 제가 있던 쪽으로 비켜 선다
 	if not far.is_empty():
 		lean = 1.0 if _front.angle_to(far[0].global_position - hero.global_position) >= 0.0 else -1.0
-	var a := row_angles(near.size(), boss, d.front_deg, 0.0)
+	var side := 1.0
+	if not near.is_empty():
+		side = 1.0 if _front.angle_to(near[0].global_position - hero.global_position) >= 0.0 else -1.0
+	var a := row_angles(near.size(), boss, d.front_deg, side)
 	var b := row_angles(far.size(), boss or near.size() % 2 == 1, d.back_deg, lean)
-	if boss and near.size() == 1:  # 대장 곁 하나: 제가 있던 쪽
-		a[0] = absf(a[0]) * (1.0 if _front.angle_to(near[0].global_position - hero.global_position) >= 0.0 else -1.0)
 	for i in near.size():
 		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), ring]
 	for i in far.size():
 		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), maxf(far[i].data.preferred_range, ring)]
 
 
-## 순수: 한 줄 n마리의 각 (도, 왼쪽부터). keep_mid = 한가운데는 비운다 (대장이나 앞줄 적장 뒤로 가려지지 않게). 모두 ±85도 안.
+## 순수: 한 줄 n마리의 각 (도, 왼쪽부터). keep_mid = 한가운데는 비운다 (대장이나 앞줄 적장 뒤로 가려지지 않게), 홀수면 lean 쪽에 하나 더. 모두 ±85도 안.
 static func row_angles(n: int, keep_mid: bool, step: float, lean: float) -> Array[float]:
 	var out: Array[float] = []
-	if n == 1:
-		out.append((lean if lean != 0.0 else 1.0) * step if keep_mid else 0.0)
+	if not keep_mid:
+		var gap := minf(step, 170.0 / maxi(n - 1, 1))
+		for i in n:
+			out.append((i - (n - 1) * 0.5) * gap)
 		return out
-	var span := minf(step * (n if keep_mid else n - 1), 170.0) if n > 2 or not keep_mid else step * 2.0
-	for i in n:
-		var u := float(i) / (n - 1)
-		var x := lerpf(-span * 0.5, span * 0.5, u)
-		out.append(x if not keep_mid or absf(x) > step * 0.45 else step * 0.5)
+	@warning_ignore("integer_division")
+	var left := (n + (1 if lean < 0.0 else 0)) / 2
+	for i in range(left, 0, -1):
+		out.append(-i * minf(step, 85.0 / left))
+	for i in range(1, n - left + 1):
+		out.append(i * minf(step, 85.0 / (n - left)))
 	return out
 
 
@@ -195,7 +199,7 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 		return v
 	var n := push.normalized()
 	v -= n * minf(v.dot(n), 0.0)
-	return (v + push * speed).limit_length(maxf(speed, v.length()))
+	return (v + push * speed).limit_length(maxf(speed * CommanderSpacing.data().part_run, v.length()))
 
 
 ## 공격이 끝난 뒤 (회복 중): 겹친 채 서 있지 않게 조금씩 벌어진다.
@@ -215,6 +219,14 @@ static func parting(e: Enemy) -> Vector2:
 			continue
 		out += part_push(e.global_position - o.global_position, gap_of(e, o), e._seed_id() < o._seed_id())
 	return out * CommanderSpacing.data().part_push
+
+
+## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
+static func crowded(e: Enemy, k: float) -> bool:
+	for o in members:
+		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
+			return true
+	return false
 
 
 ## 두 적장이 두어야 할 사이 (가로, 세로): 너비 합의 절반 × gap_x, 키 합의 절반 × gap_y.
