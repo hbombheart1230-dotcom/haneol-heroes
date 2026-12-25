@@ -240,7 +240,7 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 ## 벼락 밴 길 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
 func path_live(a: Vector2, b: Vector2, beats: int) -> void:
 	var xf: Transform2D = _last_run[0] if _last_run else _along(a, b)
-	_live.put(xf, _now, 0.0, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)
+	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)
 
 
 ## 번쩍이는 순간 줄기의 k(0~1) 자리에서 to(맞는 적)까지 가지 하나. over = 몸 위로 지나간다 (환한 0.1초만), last = 마지막 굵은 한 번.

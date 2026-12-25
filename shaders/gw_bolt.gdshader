@@ -98,7 +98,7 @@ void vertex() {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
-		base = run_px * (k > 5.5 ? 0.62 : 0.85) * mix(1.0, 1.55, live.y);
+		base = run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -156,7 +156,7 @@ void fragment() {
 	if (k > 4.5) {
 		t = age - (k > 5.5 ? 0.03 : fall);
 		lit = live_at(k, t, inst.w).x;
-		fresh = sm(0.7, 1.0, lit);
+		fresh = sm(0.7, 1.0, lit) * 0.5;  // 가운데만 희게, 둘레는 금빛
 		cut = 1.0;
 		tip = 0.0;
 		if (k > 5.5) {

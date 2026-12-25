@@ -143,7 +143,7 @@ static func _live(b: Ribbons, n: int) -> void:
 	if n < 3:
 		b.ribbon(_trunks[n], 0.7, 0.9, 0.0, 1.0, 1.0)
 		return
-	var limb := jag(Vector2.ZERO, Vector2.RIGHT, 0.17, 5)
+	var limb := jag(Vector2.ZERO, Vector2.RIGHT, 0.15, 4)
 	b.ribbon(limb, 1.0, 0.5, 0.0, 1.0, 1.0)
 	for k: float in [0.3, 0.6]:  # 가지에서 갈라지는 잔가지
 		var at := int(limb.size() * k)

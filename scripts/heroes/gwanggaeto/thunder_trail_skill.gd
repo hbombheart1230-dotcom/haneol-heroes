@@ -237,6 +237,7 @@ class TrailRun extends SkillRun:
 			if z is ShockTrailZone:
 				z.no_art = true
 				z.counts = skill.field_limbs
+				z.wait = skill.beat_interval * maxi(skill.beats - 1, 0) + 0.42
 				z.a = a
 				z.b = b
 				z.spread = skill.field_spread

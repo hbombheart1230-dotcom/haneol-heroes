@@ -12,6 +12,7 @@ var a: Vector2  # 길 (세계 좌표)
 var b: Vector2
 var spread: float = 250.0  ## 가지가 길에서 닿는 거리 (px)
 var counts := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 뻗는 가지 수
+var wait := 0.5  ## 달려간 벼락이 꺼질 때까지 기다리는 시간 (초): 그 뒤에 같은 획이 다시 번쩍인다
 var storm: GwStorm
 var _times := {}  # 적마다 맞은 수 (덜 맞은 적부터 고른다: 번쩍일 때마다 다른 데로 뻗는다)
 
@@ -54,9 +55,7 @@ func _off(en: Enemy) -> float:
 
 func _ready() -> void:
 	super()
-	if is_instance_valid(storm):
-		storm.path_live(a, b, counts.size())
-	_next = GwStorm.FALL
+	_next = wait
 
 
 func _physics_process(delta: float) -> void:
@@ -74,6 +73,8 @@ func _flash(n: int) -> void:
 	var last := n == counts.size() - 1
 	var foes := reached(n)
 	if is_instance_valid(storm):
+		if n == 0:
+			storm.path_live(a, b, counts.size())
 		_draw_limbs(foes, last)
 	if last:
 		for en in on_trunk():
@@ -81,7 +82,9 @@ func _flash(n: int) -> void:
 				foes.append(en)
 	for en in foes:
 		_times[en.get_instance_id()] = _hit_times(en) + 1
-		ctx.tick_hit(en, damage, last)
+		ctx.tick_hit(en, damage)  # 마지막도 적마다의 큰 타격 획은 안 낸다 (한꺼번에 겹쳐 낙서로 보였다): 크기는 줄기가 낸다
+	if last:
+		ctx.shake(0.2)
 
 
 func _draw_limbs(foes: Array[Enemy], last: bool) -> void:
