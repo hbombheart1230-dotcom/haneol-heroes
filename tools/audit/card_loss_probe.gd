@@ -34,6 +34,8 @@ func _env(k: String, d: String) -> String:
 
 
 func _run() -> void:
+	var nf := int(_env("HH_LOSS_FOES", "14"))
+	print("[card-loss-head] 졸병 %d마리%s (0이면 대장만: 떼 줄은 0이 맞다)" % [nf, " · 한 줄" if _env("HH_LOSS_LINE", "") != "" else ""])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
 	GameTime.clock = func() -> int: return int(_clock)
 	EnemyAttack.clock = func() -> float: return _clock / 1000.0
@@ -74,7 +76,8 @@ func _run() -> void:
 			main.free()
 			await _frame(2)
 	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
-	quit()
+	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
+	quit(0)
 
 
 func _frame(n: int = 1) -> void:

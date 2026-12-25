@@ -34,7 +34,8 @@ func _run() -> void:
 		main.free()
 		await _frame(2)
 	print("[noon-done]")
-	quit()
+	await _frame(3)
+	quit(0)
 
 
 func _wear(pair: bool) -> void:

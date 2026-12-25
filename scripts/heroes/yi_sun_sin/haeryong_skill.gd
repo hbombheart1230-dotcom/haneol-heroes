@@ -48,11 +48,13 @@ extends SkillDef
 @export_group("32 변형 · 무는 용 / 부서지는 용 (HaeryongForms)")
 ## 0보다 크면 휘감은 뒤 이 거리(px) 안 가장 센 적을 용이 한 번 문다 (피해 = damage × bite_ratio).
 @export var bite_reach: float = 0.0
-@export var bite_ratio: float = 2.4
+@export var bite_ratio: float = 1.3
 ## 0보다 크면 휘감은 끝에서 물마루가 앞 부채(200도) 가득 한 번 터진다 (닿는 끝 = fan_reach × shatter_k, 피해 = damage × shatter_ratio, 바깥으로 shatter_launch px).
 @export var shatter_k: float = 0.0
 @export var shatter_ratio: float = 0.6
 @export var shatter_launch: float = 150.0
+## 부서지는 물마루가 대장에게 줄 몫 배 (졸병은 그대로).
+@export var shatter_boss_k: float = 1.0
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
