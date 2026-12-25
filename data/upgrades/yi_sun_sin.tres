@@ -30,18 +30,18 @@
 [sub_resource type="Resource" id="Mod_haeryong_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"radius"
+property = &"cone_deg"
 op = 0
-value = 14.0
+value = 22.5
 
 [sub_resource type="Resource" id="Up_haeryong_wide"]
 script = ExtResource("2_up")
 id = &"haeryong_wide"
-word = "더 멀리"
+word = "더 넓게"
 row = &"wide"
-line = "해룡참이 더 멀리 닿는다"
+line = "해룡참이 더 넓게 휘감는다"
 title = "해룡참 · 넓은 물결"
-description = "베기 범위 +12%"
+description = "해룡참이 더 넓게 휘감는다"
 icon = ExtResource("icon_haeryong_wide")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -86,12 +86,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_haeryong_deep"]
 script = ExtResource("2_up")
 id = &"haeryong_deep"
-word = "한 번 더"
+word = "용 한 마리 더"
 row = &"many"
-line = "해룡참이 한 번 더 벤다"
+line = "용이 한 마리 더 나간다"
 title = "해룡참 · 겹물결"
-description = "뒤따르는 물결이 한 번 더 벤다
-(피해 절반)"
+description = "용이 한 마리 더 나간다"
 icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -157,7 +156,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.0155
+value = 1.0163
 
 [sub_resource type="Resource" id="Mod_pado_long_2"]
 script = ExtResource("3_mod")
@@ -185,7 +184,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_deg"
 op = 0
-value = 5.0
+value = 10.0
 
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
 script = ExtResource("3_mod")

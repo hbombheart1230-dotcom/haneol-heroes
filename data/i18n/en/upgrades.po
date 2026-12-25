@@ -1307,3 +1307,15 @@ msgstr "Cuts both sides"
 
 msgid "세 번 더 벤다"
 msgstr "3 more cuts"
+
+msgid "더 넓게"
+msgstr "Wider"
+
+msgid "용 한 마리 더"
+msgstr "1 more dragon"
+
+msgid "해룡참이 더 넓게 휘감는다"
+msgstr "Dragon Cleave sweeps wider"
+
+msgid "용이 한 마리 더 나간다"
+msgstr "One more dragon flies out"

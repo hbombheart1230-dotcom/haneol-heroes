@@ -36,12 +36,13 @@ extends SkillDef
 ## 시전 뒤 새로 이만큼(이동 입력 길이 0~1) 넘게 움직이면 영웅은 떠나고 그림자가 이어 벤다 (YiStormRun, 사용자 12-23). 0이면 끔.
 @export var leave_input: float = 0.1
 ## 큰 변형 · 세 갈래 (12-25 메인): 한쪽에 이 수만큼, 잔 칼과 번갈아 앞쪽 양옆으로 작은 칼질이 더 나간다. 앞으로만 — 뒤로는 안 나간다 (12-08).
-## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 자리(반경 비율)·길이·굵기 배율, 한 칼 피해 배율.
+## 옆 칼질이 향하는 각도(겨눈 쪽에서 ±도), 그 부채 폭(도), 획 길이·굵기 배율, 한 칼 피해 배율.
 @export var side_cuts: int = 0
-@export var side_at: float = 60.0
+@export var side_at: float = 50.0
 @export var side_deg: float = 40.0
-@export var side_at_k: Vector2 = Vector2(0.55, 0.75)
-@export var side_len_k: float = 0.6
+@export var side_len_k: float = 0.42
+## 획이 놓이는 자리 배율 (앞 부채 획보다 조금 바깥).
+@export var side_out: float = 1.2
 @export var side_ratio: float = 0.8
 @export var side_look_k: float = 0.75
 ## 갈래 변형 · 물길 (카드 개편 4a): 0보다 크면 끝 해일이 간 길에 물길이 이 시간(초) 남아 파도격이 따라 친다 (YiWaterPath).
@@ -243,13 +244,11 @@ func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int,
 func _side_look() -> BladeStormSkill:
 	var d := duplicate() as BladeStormSkill
 	d.cone_deg = side_deg
-	d.cut_len_k *= side_len_k
+	d.radius *= side_out
 	if look:
 		d.look = look.duplicate() as BladeStormLook
-		d.look.flurry_w *= side_look_k
-		d.look.flurry_spread_deg = side_deg * 0.25
-		d.look.flurry_side_every = 0
-		d.look.flurry_at_k = side_at_k
+		d.look.streak_w *= side_look_k
+		d.look.streak_len_k *= side_len_k  # 짧게: 획 끝이 영웅 뒤로 넘어가지 않게
 	return d
 
 

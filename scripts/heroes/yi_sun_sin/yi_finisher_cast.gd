@@ -8,13 +8,15 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var reach := s.fan_reach()
 	var r := reach + s.ring_edge_px
 	var path := Callable()
-	var head := YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan.deg, s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
+	var head := YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
 	Feedback.impact_haptic()
-	for b in range(1, s.beats):
+	if s.ribs:
+		YiDragonRibs.play(s, ctx, center, dir)
+	for b in (range(1, s.beats) if not s.ribs else []):
 		s.fan_again(ctx, center, dir, s.beat_interval * b, b)
 	s.recut(ctx, center, dir)
 	var delays := delays_of(s, f, center, dir, targets)
@@ -37,7 +39,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 ## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 붓끝·용 머리가 그 각도를 지날 때 — 모두 hit_window 안.
 static func delays_of(s: HaeryongSkill, f: YiFinisherFrame, center: Vector2, dir: Vector2, targets: Array[Enemy]) -> PackedFloat32Array:
 	var dd := f.timing()
-	var half := deg_to_rad(s.fan.deg) * 0.5
+	var half := deg_to_rad(s.fan_deg()) * 0.5
 	var out := PackedFloat32Array()
 	for en in targets:
 		var dist := en.global_position.distance_to(center)

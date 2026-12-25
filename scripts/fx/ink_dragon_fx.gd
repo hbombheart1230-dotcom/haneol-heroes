@@ -22,6 +22,8 @@ var linger: float = 0.0
 var body_in: float = 0.0
 ## 사임당식 몸이 한 번에 보이는 길이 (길 비율, 0 = body_len 그대로): 꼬리부터 바로 말라 짧게 이어짐 (12-20 메인).
 var body_keep: float = 0.0
+## 켜면 부채를 휘감지 않고 dir로 곧게 뻗는다 (부챗살 용, YiDragonRibs): 물결치며 나아가고 끝에서 잦아든다.
+var ray: bool = false
 var _t: float = 0.0
 
 
@@ -94,6 +96,9 @@ func body_p() -> float:
 
 ## 길 위 점 p의 자리 (center 기준).
 func point(p: float) -> Vector2:
+	if ray:
+		var far := reach * (lerpf(0.12, 1.0, p) if p <= 1.0 else 1.0 + 0.1 * (p - 1.0))
+		return dir * far + dir.orthogonal() * sin(p * TAU) * reach * 0.05
 	var r := reach * data.radius_k
 	var rad := r
 	if p < data.rise:
