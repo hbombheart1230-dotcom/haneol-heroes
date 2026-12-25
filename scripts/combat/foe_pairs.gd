@@ -88,7 +88,7 @@ func tick(delta: float) -> void:
 	if hero == null:
 		return
 	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
-		if move and step in [Step.AMBUSH, Step.THIRD] and FoePairMoves.open_to_stun(self, herder) and _shaken(herder):
+		if move and step in [Step.AMBUSH, Step.TURN, Step.THIRD] and FoePairMoves.open_to_stun(self, herder) and _shaken(herder):
 			break_by_hero()
 		else:
 			delay()

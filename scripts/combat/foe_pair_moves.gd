@@ -176,7 +176,7 @@ static func tick(p: FoePairs, hero: Node2D, delta: float) -> void:
 			elif p.waiter.attack.state == EnemyAttack.State.READY:
 				p.delay()
 			elif shield:
-				if p.beat == 1 and guard_lost(p, hero):
+				if guard_lost(p, hero) if p.beat == 1 else pushed(p):  # 다시 겨눌 때는 돌아가는 것으로는 안 끊기고 밀치면 끊긴다
 					p.break_by_hero()
 				else:
 					_turn_guard(p, hero, delta)
@@ -269,10 +269,12 @@ static func _turn_guard(p: FoePairs, hero: Node2D, delta: float) -> void:
 	_to(p, p.herder, p.spot, false)
 
 
+static func pushed(p: FoePairs) -> bool:
+	return p.herder.global_position.distance_to(p.spot) > p.move.push_px
+
+
 static func guard_lost(p: FoePairs, hero: Node2D) -> bool:
-	if p.herder.global_position.distance_to(p.spot) > p.move.push_px:
-		return true  # 밀쳤다
-	return passed(hero.global_position, p.spot, p.waiter.global_position, p.move.around_deg)
+	return pushed(p) or passed(hero.global_position, p.spot, p.waiter.global_position, p.move.around_deg)
 
 
 ## 순수: 영웅이 방패를 돌아갔나 (쏘는 적 코앞까지 파고들었거나 — 방패 앞으로 곧장 걸어든 것은 아님 —, 방패에서 deg도 넘게 벗어남).

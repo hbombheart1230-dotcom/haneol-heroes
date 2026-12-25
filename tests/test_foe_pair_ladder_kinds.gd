@@ -222,9 +222,31 @@ func test_hitting_the_shove_cuts_it() -> void:
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_int(pairs.broken).is_equal(1)
 	assert_int(guard.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_bool(BossCounter.other_glow(guard)).override_failure_message("끊기면 금빛도 꺼진다").is_false()
 	assert_bool(guard.attack.data.has_meta(FoePairs.MINE)).is_false()
 	for e: Enemy in [pairs.herder, pairs.waiter]:
 		assert_float(e.attack.hold_left).is_greater(pairs.data.daze_long - 0.2)
+	pairs.waiter.health.current = 0
+	_step()
+	assert_float(pairs.daze_left).override_failure_message("휘청이는 중에 짝이 쓰러져도 짧아지지 않는다").is_greater(pairs.data.daze_long - 0.3)
+
+
+## 어려움·지옥의 다시 겨눔 앞뒤에서도 방패를 휘청이게 하거나 밀치면 끊긴다 (맞는 답이 손해가 되지 않게).
+func test_stun_or_push_breaks_the_second_aim_too() -> void:
+	for how in 3:
+		_set_up(SHIELD, DUOS[SHIELD][0], 2)
+		_until(FoePairs.Step.AMBUSH)
+		_until(FoePairs.Step.TURN)
+		if how > 0:
+			_until(FoePairs.Step.AMBUSH)
+			_step()
+		if how < 2:
+			pairs.herder._stun_left = 0.5
+		else:
+			pairs.herder.global_position += Vector2(pairs.data.moves[SHIELD].push_px + 10.0, 0)
+		_step()
+		assert_int(pairs.step).override_failure_message("경우 %d" % how).is_equal(FoePairs.Step.REST)
+		assert_int(pairs.broken).override_failure_message("경우 %d: 미룬 것이 아니라 깨진 것" % how).is_equal(1)
 
 
 ## 방패를 돌아가면: 보통은 끊긴다. 어려움부터는 겨눔이 끊긴 뒤 간 쪽으로 한 번 더 — 밀치면 어느 난이도든 끊긴다.
@@ -272,6 +294,24 @@ func test_the_archer_keeps_room_for_the_shield() -> void:
 	_until(FoePairs.Step.CALL)
 	assert_float(bow.global_position.length()).is_greater(pairs.data.moves[SHIELD].room_px)
 	assert_int(int(pairs.move.kind)).is_equal(FoePairMoveData.Kind.SHIELD)
+
+
+## 몸 둘레 빛은 예고 도중에 미뤄지거나 깨지거나 쓰러져도 꺼진다.
+func test_the_body_light_never_stays_on() -> void:
+	for how in 3:
+		_set_up(PINCER, ["waegun_captain", "silla_spear"], 2)
+		_until(FoePairs.Step.HERD)
+		_step()
+		var e := pairs.herder
+		assert_bool(e.has_meta(EnemySprite.TOLD)).is_true()
+		match how:
+			0: pairs.delay()
+			1: pairs.break_by_hero()
+			2:
+				pairs.waiter.health.current = 0
+				_step()
+		assert_bool(e.has_meta(EnemySprite.TOLD)).override_failure_message("경우 %d" % how).is_false()
+		assert_int(e.z_index).is_equal(0)
 
 
 func test_normal_herd_is_the_old_one() -> void:

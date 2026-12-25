@@ -45,7 +45,7 @@ static func on_dodged_side(p: FoePairs, hero: Node2D) -> bool:
 
 ## 방패를 밀친 것이 아니라 돌아갔나.
 static func went_around(p: FoePairs, hero: Node2D) -> bool:
-	return p.herder.global_position.distance_to(p.spot) <= p.move.push_px and FoePairMoves.guard_lost(p, hero)
+	return not FoePairMoves.pushed(p) and FoePairMoves.guard_lost(p, hero)
 
 
 ## 몸 둘레 빛 (메인 12-25): 바닥 예고가 없는 협공 예고 (지옥의 첫 찌르기)는 창을 뒤로 뺀 동안 몸 둘레가 호박빛이고, 졸병·기술 그림 위로 올라온다.
@@ -103,7 +103,8 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 		follow(p, hero)
 		if ready and FoePairMoves._seen(p, p.waiter) and FoePairs._ready_for(p.waiter):
 			if p.move.kind == FoePairMoveData.Kind.SHIELD:
-				p.axis = p.herder.global_position - p.waiter.global_position  # 방패는 새 자리 앞으로 따라간다
+				p.spot = p.herder.global_position
+				p.axis = p.spot - p.waiter.global_position  # 방패는 새 자리 앞으로 따라간다
 			FoePairMoves._second(p, hero, hero.global_position)
 			tell_whole(p.waiter)
 		elif p.left <= -p.move.look_max:
@@ -121,7 +122,7 @@ static func tick(p: FoePairs, hero: Node2D) -> void:
 			p.cuts = 0
 			p.cut_hp = p.herder.health.current
 			if m.third_cut > 0:
-				BossCounter.flash(p.herder, m.third.windup - 0.45)  # 금빛 = 지금 때려라. 치기 직전 번쩍은 가리지 않게 먼저 끈다
+				BossCounter.flash(p.herder, m.third.windup - m.cut_glow_off)  # 금빛 = 지금 때려라. 치기 직전 번쩍은 가리지 않게 먼저 끈다
 			tell_whole(p.herder)  # 못 냈으면 (안내 띠 등) third_max까지 다시 해 본다
 	elif p.left <= -m.third_max:  # 멀리 벗어났다: 세 번째 없이 끝 (그것도 답이다)
 		p.finish()
@@ -202,6 +203,8 @@ static func room(p: FoePairs, at: Vector2, dir: Vector2) -> float:
 ## 줄을 푼다 (협공이 끝나거나 깨지거나 미뤄질 때).
 static func release(p: FoePairs) -> void:
 	p.open_side = Vector2.ZERO
+	if p.move and p.move.third_cut > 0 and FoePairs._alive(p.herder):
+		p.herder.remove_meta(BossCounter.GLOW_UNTIL)  # 끊겼으면 금빛도 바로 끈다
 	for one in [p.herder, p.waiter]:
 		if one != null and is_instance_valid(one):
 			light(one, false)
@@ -221,6 +224,8 @@ static func daze(p: FoePairs, who: Enemy) -> void:
 	var secs := d.daze_long if paid else d.hesitate
 	if not p.step in [FoePairs.Step.REST, FoePairs.Step.CALL, FoePairs.Step.PLACE]:
 		p.set_meta(CUT, int(p.get_meta(CUT, 0)) + 1)
+	if p.dazed.has(who):  # 길게 휘청이는 중에 짝이 쓰러졌다: 남은 만큼은 그대로
+		secs = maxf(secs, p.daze_left)
 	p.dazed = [who]
 	if paid:
 		p.dazed = [p.herder, p.waiter]

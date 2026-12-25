@@ -71,6 +71,8 @@ enum Kind { PINCER, SHIELD, RUSH, HERD }
 @export var third_open: float = 1.5
 ## 세 번째 예고 동안 치는 쪽을 이만큼 (틱) 때리면 끊긴다 (0 = 안 끊김): 방패와 활의 답. 그동안 몸이 금빛 (받아칠 틈의 빛과 같은 말).
 @export var third_cut: int = 0
+## 금빛을 치기 이만큼 (초) 전에 끈다 (치기 직전 번쩍을 가리지 않게).
+@export var cut_glow_off: float = 0.45
 ## 번갈아 돌진: 둘째 기마가 영웅이 비킨 쪽으로 돌아가기를 기다리는 초 (어려움부터).
 @export var side_wait: float = 0.7
 @export_subgroup("졸병 줄")
