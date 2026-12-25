@@ -15,6 +15,8 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: 
 
 static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int) -> void:
 	var first := true
+	var was := ctx.origin
+	ctx.origin = center  # 튐과 밀림도 판에서 바깥으로 (그사이 영웅이 내달렸어도)
 	for en in ctx.enemies_in_radius(center, s.radius):
 		var now: float = en._damage_mult
 		if not en.health.is_alive() or now <= 0.0 or en.data.is_boss or en.data.boss_feel != null:
@@ -31,3 +33,4 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 			first = false
 		else:
 			HitImpact.on_enemy(en, ctx.from_pos(), SkillMultiHit.data().tick_step, ctx.spark_color(), ctx.hit_style())
+	ctx.origin = was
