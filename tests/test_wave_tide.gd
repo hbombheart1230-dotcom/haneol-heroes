@@ -148,4 +148,4 @@ func test_first_tide_picks_the_open_side() -> void:
 		sp.waves = _runner(14, 14)
 		sp.waves.next_spawn(0, 14)
 		SpawnTide.rise_point(sp, Vector2.ZERO)
-		assert_float(absf(sp.waves.tide.dir)).is_less_equal(PI * 0.25 + 0.01)
+		assert_float(absf(angle_difference(0.0, sp.waves.tide.dir))).is_less_equal(PI * 0.25 + 0.01)
