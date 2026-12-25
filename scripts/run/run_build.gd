@@ -13,6 +13,8 @@ var picked: Dictionary = {}
 var order: Array[StringName] = []
 ## 두 줄이 다 차서 변형 고르기를 기다리는 기술 칸들 (FormSides, 32).
 var pending_forms: Array[StringName] = []
+## 짝패(PairCards)가 손에 나온 횟수 (UpgradeDef.id → 횟수).
+var pair_shown: Dictionary = {}
 ## 고른 영웅의 판인지 (같이 싸우는 영웅이면 거짓 — 판 상태를 건드리지 않음).
 var own: bool = true
 
@@ -28,6 +30,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 	picked.clear()
 	order.clear()
 	pending_forms.clear()
+	pair_shown.clear()
 	if own_run:
 		SynergyState.reset()
 	if player == null or player.hero == null:

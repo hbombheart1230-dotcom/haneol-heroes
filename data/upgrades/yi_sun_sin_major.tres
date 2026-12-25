@@ -255,6 +255,30 @@ color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
 
+[sub_resource type="Resource" id="Up_pair_wave"]
+script = ExtResource("2_up")
+id = &"pair_wave"
+line = "파도 끝에 칼바람 한 번 더"
+title = "물결 탄 칼바람"
+description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다 (피해 50%)"
+pair = Array[StringName]([&"dash", &"charge"])
+icon = ExtResource("icon_major_burst")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
+[sub_resource type="Resource" id="Up_pair_dragon"]
+script = ExtResource("2_up")
+id = &"pair_dragon"
+line = "반격하면 해룡이 솟는다"
+title = "울돌목의 용"
+description = "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다 (피해 50%)"
+pair = Array[StringName]([&"counter", &"tap"])
+icon = ExtResource("icon_major_burst")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_sign_storm"), SubResource("Up_major_triple"), SubResource("Up_major_lance"), SubResource("Up_major_follow"), SubResource("Up_major_radial"), SubResource("Up_major_trail"), SubResource("Up_major_tide")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_sign_storm"), SubResource("Up_major_triple"), SubResource("Up_major_lance"), SubResource("Up_major_follow"), SubResource("Up_major_radial"), SubResource("Up_major_trail"), SubResource("Up_major_tide"), SubResource("Up_pair_wave"), SubResource("Up_pair_dragon")])
