@@ -8,6 +8,8 @@ extends RefCounted
 
 const KO := "ko"
 const EN := "en"
+## 패의 큰 말 (UpgradeDef.word): 칭호 "한 번 더"(Faster Still)와 패 "한 번 더"(Once more)는 다른 말이다.
+const CARD := &"card"
 const EN_DIR := "res://data/i18n/en"
 
 ## 촬영·시험용: 환경 변수 HH_LANG=en이면 처음부터 영어 (폰에서는 비어 있음).
@@ -18,11 +20,16 @@ static var _added: Array[Translation] = []
 
 
 ## 화면에 그릴 글. 한국어면 그대로, 영어면 번역 (없으면 그대로).
-static func t(s: String) -> String:
+## ctx = 뜻이 갈리는 자리 (PO의 msgctxt, 예: CARD). 그 자리 번역이 따로 없으면 보통 번역.
+static func t(s: String, ctx: StringName = &"") -> String:
 	if not english or s == "":
 		return s
 	if _added.is_empty():
 		apply(EN)  # HH_LANG=en으로 시작했을 때 처음 한 번 번역을 얹는다
+	if ctx != &"":
+		var own := String(TranslationServer.translate(s, ctx))
+		if own != s:
+			return own
 	return String(TranslationServer.translate(s))
 
 

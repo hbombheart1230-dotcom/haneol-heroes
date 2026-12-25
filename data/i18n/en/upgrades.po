@@ -1056,9 +1056,6 @@ msgstr "Every strike sparks once more"
 msgid "빠른 기 모으기"
 msgstr "Quick Charge"
 
-msgid "기를 더 빨리 모은다"
-msgstr "Charge up faster"
-
 msgid "한 번 더 내리찍는다"
 msgstr "Slam down once more"
 
@@ -1163,9 +1160,6 @@ msgstr "Sundial · Lingering Shade"
 
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
-
-msgid "칼바람이 세 번 더 벤다"
-msgstr "Blade Gale cuts 3 more times"
 
 msgid "파도격 · 굵은 물길"
 msgstr "Tide Strike · Broad Wake"
@@ -1475,3 +1469,8 @@ msgstr "Petals hop to others"
 
 msgid "꽃잎이 튄다"
 msgstr "Petals hop"
+
+#: 패의 큰 말 (칭호 "한 번 더"와 다름, Loc.CARD)
+msgctxt "card"
+msgid "한 번 더"
+msgstr "Once more"
