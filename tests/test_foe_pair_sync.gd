@@ -143,11 +143,15 @@ func test_aim_by_difficulty() -> void:
 	sp.arena_rect = was
 
 
-## 걸어 나갈 자리가 없으면 한 번 늦추고, 그래도 없으면 안 한다.
+## 걸어 나갈 자리가 없으면 한 번 늦추고 (늦춰서 자리가 나면 한다), 그래도 없으면 안 한다.
 func test_no_combo_without_a_way_out() -> void:
 	var was := sp.arena_rect
 	sp.arena_rect = Rect2(-30, -600, 60, 660)  # 좌우 벽
-	_duo(0)
+	_duo(0)  # 보통: 0.3초 늦추면 앞 것이 친 뒤에 예고가 떠서 뒤로 걸을 수 있다
+	_begin()
+	_strikes(3.0)
+	assert_int(sync.counts.late).override_failure_message(str(sync.counts)).is_equal(1)
+	_duo(2)  # 지옥: 늦춰도 겹치고 비울 쪽이 없다
 	_begin()
 	_strikes(3.0)
 	assert_int(sync.counts.go).is_equal(0)
