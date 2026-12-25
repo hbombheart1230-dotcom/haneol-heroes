@@ -11,6 +11,10 @@ const MINE := &"boss_escort_attack"
 const CAME := &"boss_escort_called"
 ## 끼어든 수 (시험·시뮬 셈): cover · overlap · side (피하는 쪽이 달라 넘김).
 static var counts := {}
+## 돌진·찌르기의 양옆 띠가 터지고 난 초 (BossFeelData.lane_flanks).
+const AFTER_BANDS := 0.15
+## 표시로 끄는 수(묵포공 접기)는 BossFairGate가 몰라서, 친 뒤 이만큼(초) 메우지 않는다.
+const AFTER_PULL := 1.0
 
 
 static func data_of(boss: Enemy) -> BossEscortData:
@@ -71,6 +75,8 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 		s["big"] = true  # 사슬이 끝나 쉴 때까지 들고 있는다 (연속기 한가운데가 빈틈으로 보이지 않게)
 	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and idle and not broken):
 		s["open"] = now + d.cover_time
+	if a.state == EnemyAttack.State.RECOVER and controls(a.data):
+		s["cover_at"] = maxf(float(s["cover_at"]), now + AFTER_PULL)
 	if idle or broken:
 		s["big"] = false
 	s["broken"] = broken
@@ -107,7 +113,7 @@ static func quiet(boss: Enemy) -> bool:
 ## 순수: 대장이 쉬는 때인가 — 이어질 타가 없는 회복 중이거나, 다음 공격을 기다리는 중 (평타를 끼우려는 참은 아님).
 static func resting(a: EnemyAttack) -> bool:
 	if a.state == EnemyAttack.State.RECOVER:
-		return a.data.follow_up == null or a._skip_follow
+		return a.data.marks == null and a.since_strike() >= AFTER_BANDS and (a.data.follow_up == null or a._skip_follow)  # 늦게 터지는 표시·양옆 띠가 끝난 뒤
 	return a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())
 
 

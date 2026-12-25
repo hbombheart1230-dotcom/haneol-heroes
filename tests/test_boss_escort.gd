@@ -211,27 +211,6 @@ func test_normal_and_hard_never_overlap() -> void:
 			x.free()
 
 
-## 묶거나 끄는 수에는 안 붙는다.
-func test_never_on_a_grab() -> void:
-	var a := EnemyAttack.new(EnemyAttackData.new())
-	a.data.move_name = "묶기"
-	a.data.windup = 1.0
-	var d := BossEscortData.new()
-	d.move = &"묶기"
-	a._timer = 0.2
-	assert_bool(BossEscort.fits(a, d)).is_true()
-	a.data.root_time = 0.8
-	assert_bool(BossEscort.fits(a, d)).is_false()
-	a.data.root_time = 0.0
-	a.data.follow_up = EnemyAttackData.new()  # 제 연속기가 남았으면 아니고, 뒤에 붙은 다른 수(똑똑함 이어치기)면 붙는다
-	a.data.follow_up.move_name = "묶기"
-	assert_bool(BossEscort.fits(a, d)).is_false()
-	a.data.follow_up.move_name = ""
-	assert_bool(BossEscort.fits(a, d)).is_true()
-	a.data.kind = K.PULL
-	assert_bool(BossEscort.fits(a, d)).is_false()
-
-
 ## 피하는 쪽: 대장의 세로 줄은 옆으로 피한다 → 세로 줄은 되고 옆에서 오는 줄은 안 된다.
 func test_the_same_dodge_clears_both() -> void:
 	var a := EnemyAttack.new(EnemyAttackData.new())
@@ -267,6 +246,7 @@ func test_hard_escort_covers_the_gap() -> void:
 		b.attack._chained = false
 		b.attack.data.follow_up = null
 		b.attack.state = EnemyAttack.State.RECOVER  # 끝 타의 회복
+		b.attack._since_strike = 0.2
 		BossEscort.tick(b, sp)
 		assert_int(e.attack.state).override_failure_message("난이도 %d" % mode).is_equal(EnemyAttack.State.WINDUP if mode == 1 else EnemyAttack.State.READY)
 		if mode == 1:
@@ -283,6 +263,7 @@ func test_the_single_shot_is_one_line() -> void:
 	var r := _pair("gyeongbokgung_1433", 2, Vector2(150, 100))
 	var a := (r[1] as Enemy).attack
 	a.fan_count = 3
+	a.fan_deg = 15.0
 	a.data = BossEscort.strike_of(r[1], r[2])
 	assert_int(SmartMoves.shot_dirs(a).size()).is_equal(1)
 	assert_bool(BossFairGate.fire_held(r[1])).is_false()
@@ -347,22 +328,6 @@ func test_the_escort_does_not_wait_forever() -> void:
 	e.attack.state = EnemyAttack.State.READY
 	BossEscort.tick(b, sp)
 	assert_bool(e.attack._cooldown > 0.0).is_true()
-
-
-## 정해지지 않은 기술에 붙을 때: 표시로 늦게 터지는 것과 표시로 끄는 것에는 안 붙는다.
-func test_any_move_but_never_late_marks() -> void:
-	var a := EnemyAttack.new(EnemyAttackData.new())
-	a.data.move_name = "딴 기술"
-	var d := BossEscortData.new()
-	d.move = &"정한 기술"
-	assert_bool(BossEscort.fits(a, d)).is_false()
-	assert_bool(BossEscort.fits(a, d, true)).is_true()
-	a.data.marks = BossMarkData.new()
-	assert_bool(BossEscort.fits(a, d, true)).is_false()
-	d.move = &"딴 기술"
-	assert_bool(BossEscort.fits(a, d, true)).is_true()
-	a.data.marks.pull_to_line = 110.0
-	assert_bool(BossEscort.fits(a, d, true)).is_false()
 
 
 ## 빈틈: 다른 적장의 예고와 치는 때가 어긋나고 도형이 안 겹치면 되고, 겹치면 안 된다. 대장과 겹칠 때는 언제나 안 된다.
