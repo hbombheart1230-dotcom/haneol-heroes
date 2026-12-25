@@ -14,6 +14,12 @@ func test_arms_and_tools() -> void:
 		assert_bool(FileAccess.file_exists("res://tools/sim/" + t)).is_true()
 
 
+func test_cells() -> void:
+	assert_array(Array(PairRun.cells_of("", "tsushima_1419", ""))).is_equal(["tsushima_1419-"])
+	assert_array(Array(PairRun.cells_of("", "tsushima_1419", "sejong-yi_sun_sin"))).is_equal(["tsushima_1419-sejong", "tsushima_1419-yi_sun_sin"])
+	assert_array(Array(PairRun.cells_of("a-b.c-", "x", "y"))).is_equal(["a-b", "c-"])
+
+
 func test_people_go_round_by_seed() -> void:
 	assert_str(PairRun.hand_for("v20", 11, 11, 3)).is_equal("v20persona0")
 	assert_str(PairRun.hand_for("v20", 32, 11, 3)).is_equal("v20persona1")

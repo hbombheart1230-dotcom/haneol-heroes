@@ -39,6 +39,16 @@ static func _env(key: String, other: String) -> String:
 	return OS.get_environment(key) if OS.get_environment(key) != "" else other
 
 
+## 순수: 돌릴 칸들. 칸을 안 적었으면 전장 하나 × 영웅마다 (HH_AP_HERO는 '-'로 여럿, 비면 전장 주인).
+static func cells_of(ask: String, stage: String, heroes: String) -> PackedStringArray:
+	if ask != "":
+		return ask.split(".", false)
+	var out := PackedStringArray()
+	for h in heroes.split("-", heroes == ""):
+		out.append(stage + "-" + h)
+	return out
+
+
 ## 순수: 이 칸을 돌릴 도구 (청한 것이 먼저, 끝없는 싸움 전장은 버틴 시간 줄까지 내는 surv).
 static func tool_for(ask: String, cell: String) -> String:
 	return SCRIPTS["surv" if ask == "" and cell.get_slice("-", 0) == "survival_field" else ask]
@@ -48,7 +58,7 @@ func _initialize() -> void:
 	var base := int(OS.get_environment("HH_AP_SEED_BASE"))
 	for k in int(_env("HH_AP_SEED_N", "1")):
 		var s := base + 7 * k
-		for cell in _env("HH_PAIR_CELLS", OS.get_environment("HH_AP_STAGE") + "-" + OS.get_environment("HH_AP_HERO")).split(".", false):
+		for cell in cells_of(OS.get_environment("HH_PAIR_CELLS"), OS.get_environment("HH_AP_STAGE"), OS.get_environment("HH_AP_HERO")):
 			for arm in _env("HH_PAIR_ARMS", "base.focus").split(".", false):
 				if not ARMS.has(arm) or not SCRIPTS.has(OS.get_environment("HH_PAIR_SCRIPT")):
 					push_error("[pair] 모르는 갈래나 도구: " + arm)
