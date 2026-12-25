@@ -12,10 +12,16 @@ static func rank_of(e: Enemy) -> String:
 	return "boss" if e.data.is_boss else ("elite" if e.data.is_elite else "grunt")
 
 
+## 순수: 내닫는 쪽 dir과 적까지 to 사이 각도 (0~180도, 적과 겹쳤거나 방향이 없으면 빈칸).
+static func angle(dir: Vector2, to: Vector2) -> Variant:
+	return "" if dir.length_squared() < 0.0001 or to.length_squared() < 1.0 else roundi(rad_to_deg(absf(dir.angle_to(to))))
+
+
 ## 내닫기 한 번. p.dash_started 때 부른다 (그때는 이미 한 칸을 썼다: 쓰기 전 = 지금 + 1).
 static func row(p: Player, now: float, wave: String, level: int, list: Array) -> Dictionary:
 	var pp := p.global_position
 	var near_d := INF
+	var near_to := Vector2.ZERO
 	var tell_d := INF
 	var tell: Enemy = null
 	var near := 0
@@ -25,7 +31,9 @@ static func row(p: Player, now: float, wave: String, level: int, list: Array) ->
 		if en == null or not is_instance_valid(en) or en.data == null:
 			continue
 		var d := en.global_position.distance_to(pp)
-		near_d = minf(near_d, d)
+		if d < near_d:
+			near_d = d
+			near_to = en.global_position - pp
 		if d <= HitRecord.NEAR_R:
 			near += 1
 		if en.attack and en.attack.state == EnemyAttack.State.WINDUP:
@@ -39,7 +47,8 @@ static func row(p: Player, now: float, wave: String, level: int, list: Array) ->
 	var h := {"row": "dash", "t": now, "wave": wave, "lv": level, "hero": String(p.hero.id) if p.hero else "-",
 		"ch_before": after + 1, "ch": after, "ch_max": cap,
 		"dist": roundi(near_d) if near_d < INF else "", "near": near, "tells": tells,
-		"tell_s": "", "tell_rank": "-", "tell_dist": "", "enemy": "-", "kind": "-"}
+		"tell_s": "", "tell_rank": "-", "tell_dist": "", "enemy": "-", "kind": "-", "insides": HitRecordInside.cell(p, list),
+		"ang": angle(p.get_dash_direction(), near_to)}
 	if tell:
 		h["tell_s"] = maxf(tell.attack.windup_left(), 0.0)
 		h["tell_rank"] = rank_of(tell)

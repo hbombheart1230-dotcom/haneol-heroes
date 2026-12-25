@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## 영웅 동작 빠르기 (12-24 "빨리감기 느낌", 순신·세종): 원본을 통째로 빨리 돌리지 않는다 — 박자표(beats)가
-## 맞닿는 순간까지 2배 아래, 맞는 자세를 3칸 넘게 붙잡고, 맞닿는 시각(피해)은 시트 그대로.
+## 영웅 동작 빠르기 (12-24 "빨리감기 느낌", 순신·세종): 원본을 통째로 빨리 돌리지 않는다. 세종은 박자표(beats)가
+## 맞닿는 순간까지 2배 아래, 맞는 자세를 3칸 넘게 붙잡는다. 순신은 빼기 느리게 → 맞는 칸이 가장 빠르게. 맞닿는 시각(피해)은 시트 그대로.
 
 const FRAME := 1.0 / 60.0
 const SWINGS := {"yi_sun_sin": ["attack", "attack2", "attack3"], "sejong": ["throw", "throw2", "throw3"]}
@@ -24,8 +24,8 @@ func test_beat_source_holds_and_interpolates() -> void:
 	assert_float(ClipSlicer.beat_source(9.0, b)).is_equal_approx(1.5, 0.0001)
 
 
-func test_swings_play_near_source_speed_and_hold_the_hit() -> void:
-	for id: String in SWINGS:
+func test_sejong_throws_play_near_source_speed_and_hold_the_hit() -> void:
+	for id: String in ["sejong"]:
 		var h: HeroData = load("res://data/heroes/%s.tres" % id)
 		var sheet := h.sprite_sheet
 		for k: String in SWINGS[id]:
@@ -39,6 +39,44 @@ func test_swings_play_near_source_speed_and_hold_the_hit() -> void:
 			var hold := (float(beats[2][0]) - contact) / _speed(h)
 			assert_float(hold).override_failure_message("%s 붙잡기 %.3f" % [why, hold]).is_greater_equal(3.0 * FRAME - 0.002)
 			assert_float(float(beats[2][1]) - float(beats[1][1])).override_failure_message(why).is_less(0.03)
+
+
+## 순신 리듬 (12-25 "빨리감기 작업하면서 리듬이 망가졌어"): 고르게 빠르지 않고 빼기는 느리게, 맞는 칸이 가장 빠르게, 닿은 뒤에도 흐른다.
+## 칼끝이 한 칸(시트 0.025초 = 실제 1/60초)에 간 거리로 잰다. 맞닿는 시각은 시트 그대로.
+func test_yi_swings_are_fastest_at_the_hit() -> void:
+	var h: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var d := _live("yi_sun_sin")
+	var rig: Node = auto_free((load("res://scripts/art/live3d/live3d_rig.gd") as GDScript).new())
+	add_child(rig)
+	rig.setup(d, (load("res://scripts/player/player_view_3d.gd") as GDScript).call("durations", h.sprite_sheet))
+	rig.tree.active = false
+	var sk := rig.pivot.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var tip: Vector3 = BladeTrailFx.load_data().heroes["yi_sun_sin"]["tip"]
+	for k: String in SWINGS["yi_sun_sin"]:
+		var contact := h.sprite_sheet.strike_frame(k) / h.sprite_sheet.fps[h.sprite_sheet.anim_names.find(k)]
+		assert_bool((d.clip(k)["beats"] as Array).any(func(b: Array) -> bool: return is_equal_approx(b[0], contact))).override_failure_message(k + " 맞닿는 시각").is_true()
+		var an: Animation = rig.tree.get_animation_library(&"live").get_animation(k)
+		var step := PackedFloat32Array()
+		var was := Vector3.INF
+		for i in 16:
+			var at := _tip_at(sk, an, i * _speed(h) * FRAME, tip)
+			if was != Vector3.INF:
+				step.append(at.distance_to(was))
+			was = at
+		var hit := maxf(step[5], step[6])  # 닿는 자세(0.175초)로 들어가는 두 칸: 화면에서 맞는 순간(실제 0.125초 = 7.5칸)에 보이는 칸
+		assert_float(maxf(step[4], step[7])).override_failure_message(k + " 맞는 칸이 가장 빠르게").is_less(hit)
+		for i in 4:
+			assert_float(step[i]).override_failure_message("%s 빼기 %d칸 %.0f, 맞는 칸 %.0f" % [k, i, step[i], hit]).is_less(hit * 0.6)
+		for i in range(8, 14):
+			assert_float(step[i]).override_failure_message("%s 거두기 %d칸 %.0f" % [k, i, step[i]]).is_between(1.0, hit)
+
+
+func _tip_at(sk: Skeleton3D, an: Animation, t: float, tip: Vector3) -> Vector3:
+	for i in an.get_track_count():
+		var b := sk.find_bone(an.track_get_path(i).get_concatenated_subnames())
+		if b >= 0 and an.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+			sk.set_bone_pose_rotation(b, an.rotation_track_interpolate(i, t))
+	return sk.get_bone_global_pose(sk.find_bone("RightHand")) * tip
 
 
 func test_every_beat_table_moves_forward() -> void:
@@ -63,7 +101,8 @@ func test_run_steps_match_the_ground_sideways() -> void:
 func test_yi_third_hop_lands_on_the_hit() -> void:
 	var c := _live("yi_sun_sin").clip("attack3")
 	var hop: Array = c["hop"]
-	var contact := float(c["beats"][1][0])
+	var sheet: SpriteSheetSet = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).sprite_sheet
+	var contact := sheet.strike_frame("attack3") / sheet.fps[sheet.anim_names.find("attack3")]
 	assert_float(ClipSlicer.beat_source(0.0, hop)).is_equal(0.0)
 	assert_float(ClipSlicer.beat_source(contact, hop)).is_equal(0.0)
 	assert_float(ClipSlicer.beat_source(0.08, hop)).is_between(15.0, 45.0)

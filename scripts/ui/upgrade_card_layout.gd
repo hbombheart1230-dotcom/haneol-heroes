@@ -39,7 +39,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var y := icon_rect(c, r).end.y + c.icon_gap
 	var sk := c.build.target_of(u.mods[0].target) as SkillDef if c.build and not u.mods.is_empty() else null
-	var who: String = u.who if u.who != "" else (sk.display_name if sk else u.title.split(" · ")[-1])
+	var who: String = u.who if u.who != "" else (sk.display_name if sk else Loc.t(u.title).split(" · ")[-1])  # 옮긴 뒤에 자른다 (잘라 놓으면 영어에서 안 옮겨짐)
 	var end := SkillRows.finish_of(c.build, u) if SkillRows.completes(c.build, u, c.steps_of(u)) else null
 	var word: String = end.word if end else (u.word if u.word != "" else (u.line if u.line != "" else u.description))
 	var parts := [[Role.SKILL, Loc.t(who), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1],

@@ -24,6 +24,7 @@ const ALLOWED := {
 	"res://scripts/game/frame_log.gd": "기록",
 	"res://scripts/data/frame_cap.gd": "그리기 상한 걸림·풀림 기록 줄의 시각 (판정·시뮬 안 닿음, 12-23)",
 	"res://scripts/data/frame_cap_watch.gd": "화면 주사율을 실제 시간 간격으로 다시 보는 것 (그리기 상한만, 판 결과 안 닿음, 12-23)",
+	"res://scripts/game/focus_watch.gd": "창 초점을 실제 0.2초마다 보기 (멈춤만, 안드로이드에서만 붙음, 판 결과에 안 닿음, 12-25)",
 	"res://scripts/game/earphone_watch.gd": "이어폰이 빠졌나 실제 1초마다 보기 (소리·멈춤만, 안드로이드에서만 붙음, 12-24)",
 	"res://scripts/game/screen_awake.gd": "화면 꺼짐 막기를 멈춘 뒤 5초 더 두는 실제 시간 (폰 화면만, 판 결과에 안 닿음, 12-24)",
 	"res://scripts/game/hit_record_log.gd": "맞은 기록 파일 이름 (시험판만, 판 결과에 안 닿음)",

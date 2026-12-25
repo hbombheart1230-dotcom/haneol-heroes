@@ -89,7 +89,7 @@ func show_boss(b: Enemy) -> void:
 		b.killed.connect(_on_boss_killed.bind(b.data.boss_feel), CONNECT_ONE_SHOT)
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.8)
-		Feedback.instance.haptic(120, 1.0)
+		HapticPlayer.request(Feedback.instance, 120, 1.0, true)
 		Feedback.instance.play(&"counter")
 
 

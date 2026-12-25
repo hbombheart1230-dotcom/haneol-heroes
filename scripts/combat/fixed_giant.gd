@@ -13,6 +13,7 @@ const OPENS := &"giant_opens"
 
 ## 끼운 공격이 닿지 않은 채 흐른 시간 (_repick).
 var _far_left: float = 0.0
+var _off_left: float = 0.0  # 화면 밖이라 못 치는 수를 끼운 채 지난 초
 var data: FixedGiantData
 var boss: Enemy
 var spawner: EnemySpawner
@@ -131,6 +132,7 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 		_far_left = 0.0
 		return
 	var dist := boss.global_position.distance_to((p as Node2D).global_position)
+	_take_offscreen(a, dist, delta)
 	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and _reach(a) >= dist  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음)
 	_far_left = (_far_left + delta) if far else 0.0
 	if _far_left >= data.repick_after:
@@ -138,6 +140,23 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 		a._next_pattern(dist, false)
 		if dist > a.data.trigger_range:
 			_take_reaching(a, dist)
+
+
+## 닿지만 화면 밖이라 시작 못 하는 수(갈고리 850px, 세로 화면 반 587px)를 끼운 채 repick_after초: 화면 밖에서도 되는 수(화포)로 바꾼다.
+## 안 바꾸면 영웅이 돌아올 때까지 서 있었다 (12-25 재기: 어려움 멍한 가장 긴 시간 가운데 값 4.2초, 거의 다 갈고리).
+func _take_offscreen(a: EnemyAttack, dist: float, delta: float) -> void:
+	var s := BossStaging.of(boss)
+	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 \
+		and not a.has_meta(BossBigBeat.LOCK) and not s.offscreen_ok(a.data) and not s.on_screen(boss.global_position)
+	_off_left = (_off_left + delta) if stuck else 0.0
+	if _off_left < data.repick_after:
+		return
+	_off_left = 0.0
+	for d: EnemyAttackData in a.patterns:
+		if s.offscreen_ok(d) and dist <= d.trigger_range and dist >= d.min_range:
+			if not AttackSwap.to(a, d):
+				AttackSwap.basic(a, d)  # 바로 전도 화포였다: 그것밖에 없으니 한 번 더
+			return
 
 
 ## 다시 골라도 닿지 않을 때: 닿는 다른 수를 다시 쓰기 기다림(reuse_after)을 넘어 바로 쓴다. 걷는 대장은 닿지 않는 수를 골라도 다가가지만 거인은 못 간다 —

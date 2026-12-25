@@ -1,6 +1,7 @@
 class_name HurtVignette
 extends Control
-## 영웅이 맞으면 화면 가장자리가 잠깐 물든다 (R3, 색은 먹빛: vignette_ink). 실제 시간으로 줄어든다 (타격 멈춤·슬로에 늘어지지 않게).
+## 화면 가장자리 물듦: 가벼운 맞음(불·독)·필살 맞음(원소 빛)·장면 끝 번짐. 보통 맞음은 12-25에 뺐다 — 금빛 바닥·기술에 묻히고
+## 멈춤 첫 틀에 바로 꺼졌다 (맞은 순간은 HurtCue가 알린다). 실제 시간으로 줄어든다 (타격 멈춤·슬로에 늘어지지 않게).
 ## 수치는 CombatFeelData.reaction (vignette_*).
 
 @export var player: Player
@@ -19,7 +20,6 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	if player:
-		player.hurt.connect(func(_a: int) -> void: flash())
 		player.light_hurt.connect(func(_a: int) -> void: flash(DeathBeatData.get_default().light_vignette_mult))
 
 
@@ -83,10 +83,8 @@ func step(real_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var real := delta / maxf(Engine.time_scale, 0.001)
-	if _tint.a > 0.0:  # 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.8초로 셈해져 물듦이 나오자마자 꺼진다 (평소 맞음도 그렇다: 세기를 새로 정할 때 같이)
-		real = minf(real, 1.0 / 30.0)
-	step(real)
+	# 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.3초 넘게 셈해져 물듦이 나오자마자 꺼진다: 한 틀은 1/30초까지만
+	step(minf(delta / maxf(Engine.time_scale, 0.001), 1.0 / 30.0))
 
 
 func _draw() -> void:

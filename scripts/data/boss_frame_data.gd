@@ -104,6 +104,8 @@ extends Resource
 @export var pilsal_dodge_groggy: bool = false
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
+## 답이 있는 필살과 문제 없는 필살을 섞는다 (PilsalMix, 12-25 구루시마부터). 비면 답 자료의 큰 것·작은 것 규칙 그대로.
+@export var pilsal_mix: PilsalMixData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·

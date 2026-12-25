@@ -143,7 +143,8 @@ func can_shoot(p: Vector2) -> bool:
 
 
 ## 보이는 화면 안 (가장자리 밖 shot_screen_margin px까지, 음수 = 끔).
-func on_view(p: Vector2) -> bool:
+## inset > 0이면 가장자리에서 그만큼 안쪽까지만.
+func on_view(p: Vector2, inset: float = 0.0) -> bool:
 	var margin := Enemy.ai_data().shot_screen_margin
 	if margin < 0.0 or spawner == null or not spawner.is_inside_tree():
 		return true
@@ -151,6 +152,8 @@ func on_view(p: Vector2) -> bool:
 	var cam := spawner.get_viewport().get_camera_2d()
 	if half == Vector2.INF or cam == null:
 		return true
+	if inset > 0.0:
+		margin = -inset
 	var d := p - CameraView.center(cam)  # 흔들림 뺀 화면 (판정)
 	return absf(d.x) <= half.x + margin and absf(d.y) <= half.y + margin
 
@@ -163,8 +166,14 @@ static func shot_ok(p: Vector2, e: Enemy) -> bool:
 	if sp == null:
 		return true
 	if not e.attack.is_shoot():
-		return free_offscreen(e) or sp.pockets.on_view(p)
+		return free_offscreen(e) or sp.pockets.on_view(p, Enemy.ai_data().rush_screen_inset if rushes(e) else 0.0)
 	return CritterSwat.is_boss_tier(e) or sp.pockets.can_shoot(p)
+
+
+## 적장(중장·정예)·기마의 돌진·찌르기인가: 멀리서 한 번에 닿으므로 몸이 보인 뒤에 시작한다.
+static func rushes(e: Enemy) -> bool:
+	return e.attack.data.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST] \
+			and (CommanderMoves.tier_of(e) != CommanderMoves.Tier.NONE or MountStride.is_mount(e))
 
 
 ## 화면 밖에서도 시작해도 되는 근접 (12-25: 정예의 '피한 자리 이어치기'가 743px 밖에서 영웅 자리를 치던 구멍): 우두머리 (BossStaging이 본다) ·

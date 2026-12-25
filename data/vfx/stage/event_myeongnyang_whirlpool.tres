@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EventArtData" format=3]
+
+; 울돌목 소용돌이: 안으로 감기는 물살. (31)
+[ext_resource type="Script" path="res://scripts/data/event_art_data.gd" id="1_a"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sea_palette.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_a")
+kind = 2
+palette = ExtResource("2_p")

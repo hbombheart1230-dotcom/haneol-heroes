@@ -159,7 +159,7 @@ func test_cast_keeps_the_old_push_except_for_the_swept_margin() -> void:
 		var pushed: Array = (rakes[0] as WaveRake)._push.map(func(p: PackedFloat32Array) -> bool: return p[p.size() - 1] > 0.0)
 		assert_array(pushed).is_equal([cards == 0, true, true])
 		for n: Node in get_children():
-			if n is CanvasSwirl or n is WaveRake or n is CanvasBranches or n is DamageZone:
+			if n is CanvasSwirl or n is WaveRake or n is DamageZone:
 				n.free()
 
 

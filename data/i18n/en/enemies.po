@@ -1659,3 +1659,7 @@ msgstr "Belly Bounce"
 #: data/enemies/frenzy_skill/oidang.tres
 msgid "날아갈 때 내달아라!"
 msgstr "Dash while he's in the air!"
+
+#: data/combat/pilsal_mix_kurushima.tres:label
+msgid "태풍 물살"
+msgstr "Typhoon Tide"

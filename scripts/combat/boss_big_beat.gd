@@ -19,6 +19,7 @@ const COUNT := &"big_beats"
 const DOWNS := &"big_beat_downs"
 
 var data: BigBeatData
+var base: BigBeatData  # 자료의 큰 박자 (data는 이번 필살의 것: 섞은 필살이면 PilsalMix가 고른다)
 var boss: Enemy
 var state: State = State.WAIT
 ## 다음 큰 박자까지 (WAIT) / 쓰러짐 창 남은 시간 (DOWN).
@@ -52,6 +53,7 @@ static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
 		return null
 	var b := BossBigBeat.new()
 	b.data = d
+	b.base = d
 	b.boss = e
 	b.left = d.first if d.first >= 0.0 else d.every
 	var f := BossFrame.of(e)
@@ -205,11 +207,13 @@ func _can_start(a: EnemyAttack) -> bool:
 		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
 		and not BossFlag.pilsal_blocked(boss) \
 		and not BossFrame.resting(boss) \
+		and not BossFarWind.blowing(boss) \
 		and PilsalQuiet.ready_to_open(boss)
 	# 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14). 조용해지기 기다림(갈다합)은 맨 끝: 다른 까닭으로 못 걸 땐 졸병을 세우지 않음
 
 
 func _arm(a: EnemyAttack) -> void:
+	data = PilsalMix.pick(boss, base)
 	var first := data.start_attack()
 	a.set_meta(LOCK, first)
 	if not AttackSwap.to(a, first):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시
@@ -227,6 +231,7 @@ func _arm(a: EnemyAttack) -> void:
 	BossChaseDash.interrupt(boss)
 	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
 	_cue = maxf(_cue, BossPilsalAnswer.start(boss, data.label))  # 틀: 우두머리마다 제 답 (12-17, 없으면 0)
+	PilsalMix.begin(boss, _cue)  # 문제 없는 필살의 몸짓 (12-25)
 	if not BossBreakCheck.checking(boss) and not BossPilsalAnswer.answering(boss) and not PilsalBodyGold.on(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
 		BigBeatCueView.shout(boss, data.label)
 	var ad := BossPilsalAnswer.data_of(boss)
@@ -238,7 +243,7 @@ func _arm(a: EnemyAttack) -> void:
 			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
 	if fb:
-		if not BigMoment.fire(&"big_beat"):
+		if not BigMoment.fire(PilsalMix.arm_sound(boss)):
 			fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "" and not PilsalTell.plain(boss):  # 그냥 필살은 이름을 외치지 않는다 (12-24)
@@ -290,7 +295,9 @@ func finish_now() -> void:
 func _note_last(a: EnemyAttack) -> void:
 	if a.data.follow_up == null and in_chain(a.data):
 		_last_wind = _last_wind or a.state == EnemyAttack.State.WINDUP
-		_landed = _landed or a.state == EnemyAttack.State.RECOVER
+		if not _landed and a.state == EnemyAttack.State.RECOVER:
+			_landed = true
+			PilsalMix.on_struck(boss)
 
 
 ## 마지막 타를 쳤나. 끝까지 휘두르는 틀(SwingThrough)은 예고가 떴으면 반드시 친다: 예고 중에 찬 휘청은 친 바로 그 틀에
@@ -331,6 +338,7 @@ func _finish(a: EnemyAttack) -> void:
 	if failed:
 		a.hold(data.fail_recover)
 		return
+	PilsalMix.tired(boss, data.down_time)
 	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
 
 
@@ -347,6 +355,7 @@ func _abort(a: EnemyAttack, restore: bool, fled := false) -> void:
 		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
 	if not fled and (clock == null or clock.pending):  # 걸어 도망한 것·버린 것(광폭)이 아니라 다시 걸릴 것만
 		BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
+		PilsalMix.give_back(boss)
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()
