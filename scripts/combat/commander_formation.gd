@@ -33,17 +33,24 @@ static func reset() -> void:
 	CommanderTurn.reset()
 
 
+## 적장마다 틱마다 (대장·예고 중도): 모두 예고 중일 때도 차례·돌진·늦추기 셈이 멎지 않게 (EnemySteer.busy·CommanderMoves.tick, 독립 검토 12-25).
+static func tick(e: Enemy) -> void:
+	if CommanderSpacing.spaces(e) and CommanderSpacing.data().form_on and e.is_inside_tree():
+		refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
+
+
 ## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
 static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	var now := FightSense.now()
 	if now == _at and _roster == EnemySteer.roster and _tree == tree and members.all(func(e: Variant) -> bool: return is_instance_valid(e)):
 		return
 	var gap := now - _at
-	var fresh := gap > 0.5 or gap < 0.0 or _tree != tree
+	var fresh := gap > 3.0 or gap < 0.0 or _tree != tree
 	_at = now
 	_roster = EnemySteer.roster
 	_tree = tree
-	members = CommanderSpacing.commanders(tree)
+	members = []
+	members.assign(CommanderSpacing.commanders(tree).filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
 	CommanderTurn.watch(members, now, fresh, gap)
 	if hero == null or members.size() < 2:
 		_slots = {}
@@ -111,7 +118,13 @@ static func _deal(hero: Node2D, d: CommanderSpacingData) -> void:
 	for i in near.size():
 		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), ring]
 	for i in far.size():
-		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), maxf(far[i].data.preferred_range, ring)]
+		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), back_dist(far[i], ring)]
+
+
+## 뒷줄 거리: 제 거리를 지키되 앞줄보다 가깝지 않게, 다만 쥔 공격이 닿는 데까지만 (사임당 칼 거리 230: 북잡이 사거리 210 밖에 서서 안 치던 것).
+static func back_dist(e: Enemy, ring: float) -> float:
+	var reach := e.attack.data.trigger_range - CommanderSpacing.data().sway_px - 10.0
+	return maxf(e.data.preferred_range, minf(ring, reach))
 
 
 ## 순수: 한 줄 n마리의 각 (도, 왼쪽부터). keep_mid = 한가운데는 비운다 (대장이나 앞줄 적장 뒤로 가려지지 않게), 홀수면 lean 쪽에 하나 더. 모두 ±85도 안.
@@ -226,7 +239,7 @@ static func view_half(n: Node2D) -> Vector2:
 
 ## 모든 걸음의 끝: 다른 적장과 그려진 몸이 겹치면 벌어지는 쪽으로 (겹친 쪽으로 다가가는 몫은 뺀다).
 static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
-	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or e.formation != null or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
 		return v
 	refresh(e.get_tree(), p)
 	var push := parting(e)
@@ -244,7 +257,7 @@ static func settle(e: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
 	var a := e.attack
 	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.recover_ratio() < d.settle_from or a.is_chaining() \
-			or e.is_charging() or not CommanderSpacing.yields(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
+			or e.is_charging() or e.formation != null or not CommanderSpacing.yields(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
 		return Vector2.ZERO
 	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
 	var push := parting(e)
@@ -253,7 +266,7 @@ static func settle(e: Enemy) -> Vector2:
 	var old: Array = e.get_meta(&"pose", [])
 	if old.is_empty() or old[0] == "run":
 		e.set_meta(&"pose", ["run", EnemyAttack.now_sec() + 0.1])  # EnemySprite.pose_anim: 공격 자세 대신 걸음
-	return push.normalized() * d.settle_speed
+	return push.normalized() * d.settle_speed * e.speed_scale()
 
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).

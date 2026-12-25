@@ -108,6 +108,7 @@ static func guard_goal(e: Enemy) -> Vector2:
 
 ## 공격 중 움직임 (물러나며 쏘기만, 나머지는 제자리).
 static func busy(e: Enemy) -> Vector2:
+	CommanderFormation.tick(e)
 	if e.brain == null:
 		return Vector2.ZERO
 	var a := e.attack

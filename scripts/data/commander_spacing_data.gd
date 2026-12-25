@@ -51,6 +51,8 @@ extends Resource
 ## 지옥의 beat_over (beat과 같으면 도형은 안 보고 때만 어긋나면 된다).
 @export var beat_over_hell: float = 0.55
 @export var chain_wait: float = 1.0
+## 이어서 이만큼(초) 기다린 적장은 때 겹침·돌진만 보고 나간다.
+@export var hold_max: float = 2.0
 @export var round_rest: float = 0.6
 ## 난이도(보통·어려움·지옥)마다 round_rest의 몫.
 @export var round_rest_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.0])

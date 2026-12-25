@@ -74,6 +74,7 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	var r := row_of(e)
 	if r == null or e.attack == null:
 		return chase
+	CommanderFormation.tick(e)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead():
 		return chase

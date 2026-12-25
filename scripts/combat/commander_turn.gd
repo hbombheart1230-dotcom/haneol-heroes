@@ -49,7 +49,7 @@ static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) 
 		alive += 1
 		done += int(_struck.has(id))
 	if not fresh:
-		stagger(members, delta)
+		stagger(members, minf(delta, 1.0 / 30.0))  # 한꺼번에 되감기지 않게
 	if alive >= 2 and done >= alive:
 		_struck = {}
 		_rest_until = now + (0.0 if boss else CommanderSpacing.data().rest_for(members[0].difficulty_mode))  # 대장 싸움은 대장의 틈(그로기·박자)이 따로 있다
@@ -61,9 +61,8 @@ static func holds(e: Enemy) -> bool:
 	var p := MetaRef.valid(e.target) as Player
 	CommanderFormation.refresh(e.get_tree(), p)
 	var d := CommanderSpacing.data()
-	if FightSense.now() < _rest_until:
-		return _wait()
-	if _crowd_wait(e, d):
+	var long := _waited(e) > d.hold_max  # 오래 기다렸다: 때 겹침·돌진만 보고 나간다 (영영 못 치는 적장이 없게)
+	if not long and (FightSense.now() < _rest_until or _crowd_wait(e, d) or _owes(e, p)):
 		return _wait()
 	var a := e.attack
 	if is_rush(e) and rush_busy(e, FightSense.now()):
@@ -82,6 +81,10 @@ static func holds(e: Enemy) -> bool:
 			return _wait()  # 이어치기 사이
 		if not telling:
 			continue
+		if long:
+			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap):
+				return _wait()
+			continue
 		if o.data.is_boss and e.difficulty_mode >= 1:  # 어려움·지옥의 대장 예고 중: 치는 때만 어긋나게 (중장이 다 멈춰 대장 싸움이 느슨해지지 않게)
 			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap):
 				return _wait()
@@ -97,7 +100,7 @@ static func stagger(members: Array[Enemy], delta: float) -> void:
 	var d := CommanderSpacing.data()
 	if not d.form_on or d.stall <= 0.0:
 		return
-	var tells := members.filter(func(e: Enemy) -> bool: return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and not e.is_frozen())
+	var tells := members.filter(func(e: Enemy) -> bool: return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and not e.is_frozen() and not e.is_stunned())
 	for i in tells.size():
 		for j in range(i + 1, tells.size()):
 			var a: Enemy = tells[i]
@@ -126,6 +129,32 @@ static func _crowd_wait(e: Enemy, d: CommanderSpacingData) -> bool:
 	if not e.has_meta(CROWD):
 		e.set_meta(CROWD, now)
 	return now - float(e.get_meta(CROWD)) < d.crowd_wait * d.mode_mult(e.difficulty_mode)
+
+
+const WAIT := &"turn_wait"
+
+
+## 이어서 기다린 시간 (문을 물은 틈이 0.3초 넘으면 새로 셈: 그사이 쳤거나 사거리 밖).
+static func _waited(e: Enemy) -> float:
+	var now := FightSense.now()
+	var m: Array = e.get_meta(WAIT, [now, now])
+	if now - float(m[1]) > 0.3 or now < float(m[1]):
+		m = [now, now]
+	e.set_meta(WAIT, [m[0], now])
+	return now - float(m[0])
+
+
+## 이번 바퀴에 이미 쳤고, 아직 못 친 적장이 칠 채비가 됐으면 차례를 내준다.
+static func _owes(e: Enemy, p: Player) -> bool:
+	if p == null or not _struck.has(e.get_instance_id()):
+		return false
+	for o in CommanderFormation.members:
+		if o == e or not is_instance_valid(o) or o.attack == null or not CommanderSpacing.yields(o) or _struck.has(o.get_instance_id()):
+			continue
+		if o.attack.state == EnemyAttack.State.READY and o.attack.cooldown_left() <= 0.0 and not o.is_stunned() and not o.is_frozen() \
+				and o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range:
+			return true
+	return false
 
 
 ## 지금 쥔 공격이 돌진인가 (길게 달려드는 것: 돌진, 기마의 찌르기).

@@ -191,6 +191,48 @@ func test_clashing_tells_drift_apart() -> void:
 	boss.attack.cancel()
 
 
+## 진짜 틱: 대장과 중장 하나가 둘 다 예고 중이어도 셈이 돈다 (EnemySteer.busy가 부른다).
+func test_stagger_runs_when_all_are_winding_up() -> void:
+	var w := _world()
+	var mid := _foe("waegun_elite", Vector2(-150, -150), w[1], w[0])
+	var boss := _foe("waegun_commander", Vector2(0, -250), w[1], w[0])
+	for e: Enemy in [mid, boss]:
+		e.attack.state = EnemyAttack.State.WINDUP
+		e.attack._windup_total = 1.0
+	mid.attack._timer = 0.9
+	boss.attack._timer = 0.8
+	for i in 6:
+		_now += 1.0 / 60.0
+		EnemySteer.busy(mid)
+		EnemySteer.busy(boss)
+	assert_float(mid.attack._timer).is_greater(0.93)
+	assert_float(boss.attack._timer).is_equal_approx(0.8, 0.001)
+
+
+## 뒷줄 자리는 쥔 공격이 닿는 거리 안 (사임당 칼 거리 230, 북잡이 사거리 210).
+func test_back_row_stays_in_reach() -> void:
+	var w := _world()
+	for id: String in ["cc_beetle_drummer", "waegun_drummer", "waegun_gunner_captain"]:
+		var e := _foe(id, Vector2(0, -200), w[1], w[0])
+		assert_float(CommanderFormation.back_dist(e, 275.0)).override_failure_message(id).is_less_equal(maxf(e.attack.data.trigger_range - 20.0, e.data.preferred_range))
+
+
+## 아무리 막혀도 hold_max초 뒤에는 나간다 (때만 안 겹치면).
+func test_nobody_waits_forever() -> void:
+	var w := _world()
+	var a := _foe("waegun_elite", Vector2(-150, -150), w[1], w[0])
+	var b := _foe("jurchen_elite", Vector2(150, -150), w[1], w[0])
+	a.attack.state = EnemyAttack.State.WINDUP
+	a.attack._timer = 9.0
+	var out := -1.0
+	for i in 200:
+		_now += 1.0 / 60.0
+		if not CommanderSpacing.holds(b):
+			out = i / 60.0
+			break
+	assert_float(out).is_between(1.5, 2.3)
+
+
 ## 한 바퀴: 둘 다 한 번씩 치면 round_rest초 새 예고가 없다가 풀린다.
 func test_round_ends_with_a_short_rest() -> void:
 	var w := _world()
