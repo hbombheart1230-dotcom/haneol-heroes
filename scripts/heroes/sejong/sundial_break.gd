@@ -1,7 +1,7 @@
 class_name SundialBreak
 extends RefCounted
 ## 해시계 넓게 (32): 해시계 판 하나가 장마다 더 커지고, 바늘이 다 돌아 판이 깨질 때 조각이 더 멀리 튀며 (SkillVfxData.wide_scatter)
-## 판 위의 떼를 바깥으로 한 번 더 친다 (해시계 피해 × break_share × 장 수, 적마다 한 번, 장마다 더 멀리). 대장·중장은 빼고 (넓게는 떼의 몫). 0장에는 없다. 새 그림·새 겹 없음.
+## 판 위의 떼를 한 번 더 친다 (해시계 피해 × break_share × 장 수, 적마다 한 번). 졸병은 날아가지 않고 제자리에서 크게 움찔한다. 대장·중장은 빼고 (넓게는 떼의 몫). 0장에는 없다. 새 그림·새 겹 없음.
 
 
 static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: Array[Enemy], turns: int, cards: int) -> TickDelay:
@@ -26,9 +26,8 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 			k = now
 		if not ctx.hit(en, maxi(roundi(s.damage * s.break_share * cards * k / now), 1), false):
 			continue
-		var px := minf(s.break_launch + s.break_launch_per_card * cards, s.radius - en.global_position.distance_to(center))
-		if en.health.is_alive() and px > 8.0:  # 판 끝까지만: 가둔 떼가 판 밖으로 나가 다음 기술(유성·성좌진)이 헛나가지 않게
-			ComboSteps.push_out(en, center, px, 0.0)
+		if en.reaction:  # 날리지 않고 제자리에서 크게 움찔: 가둔 떼를 유성·성좌진으로 이어 치기 좋은 것이 해시계의 맛
+			en.reaction.swell(s.break_flinch)
 		if first:
 			SkillMultiHit.tick(ctx, en)  # 화면 밀림과 퍽은 한 번
 			first = false

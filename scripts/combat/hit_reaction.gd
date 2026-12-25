@@ -83,6 +83,12 @@ func jolt(dir: Vector2) -> void:
 	_sq_k = _k
 
 
+## 방금 맞은 움찔을 k배로 크게 (그림만: 경직·자리는 그대로). 맞은 바로 뒤에 부른다.
+func swell(k: float) -> void:
+	_k *= k
+	_sq_k *= k
+
+
 ## 밀쳐짐 (영웅의 숨 돌릴 틈 등): 잡몹만 잠깐 경직.
 func on_shove() -> void:
 	if tier == Tier.TRASH:

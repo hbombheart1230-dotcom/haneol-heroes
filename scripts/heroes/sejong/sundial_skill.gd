@@ -21,8 +21,7 @@ extends SkillDef
 @export_group("넓게 · 깨지는 판 (SundialBreak, 32)")
 @export var break_share: float = 0.1    ## 판이 깨질 때의 피해 = 해시계 피해 × 이 값 × 넓게 장 수 (0이면 끔)
 @export var break_after: float = 0.05   ## 바늘이 다 돌고 나서 초
-@export var break_launch: float = 40.0  ## 졸병이 바깥으로 튀는 px = break_launch + 장마다 break_launch_per_card
-@export var break_launch_per_card: float = 20.0
+@export var break_flinch: float = 1.6   ## 깨질 때 졸병의 움찔 크기 (여느 기술 타의 배, 그림만: 자리는 그대로)
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0

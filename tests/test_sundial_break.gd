@@ -65,7 +65,9 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 		assert_int(99999 - on[1].health.current).is_equal(roundi(s.damage * s.break_share * 2))
 		for e: Enemy in [out, big[0], big[1]]:
 			assert_int(e.health.current).is_equal(99999)
-		assert_bool(on[0].launch.active()).is_true()
-		assert_float(on[0].launch.dir().x).is_greater(0.9)
-		assert_int(rim.health.current).is_less(99999)  # 판 끝의 적은 맞되 판 밖으로 날아가지 않는다
-		assert_bool(rim.launch.active()).is_false()
+		assert_int(rim.health.current).is_less(99999)
+		var plain := _soldier(Vector2(0, s.radius + 400.0))  # 여느 기술 타를 맞은 졸병
+		c.hit(plain, 1, false)
+		for e: Enemy in [on[0], rim]:  # 제자리에서 크게 움찔만 (유성·성좌진으로 이어 치게)
+			assert_bool(e.launch.active()).is_false()
+			assert_float(e.reaction._k).is_equal_approx(plain.reaction._k * s.break_flinch, 0.001)
