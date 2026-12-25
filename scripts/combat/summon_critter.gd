@@ -343,7 +343,7 @@ func _draw() -> void:
 	var flap := sin(_age * 22.0)
 	var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 	var blot := Feedback.feel_data().splat_art
-	if _trail.size() >= 2:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다)
+	if _trail.size() >= 2 and _seat.x <= 0.0:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다). 둘레를 돌 때는 없음 (적 한가운데서 나비까지 줄이 그어진다)
 		var pts := PackedVector2Array()
 		for q in _trail:
 			pts.append(to_local(q))

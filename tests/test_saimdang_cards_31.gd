@@ -91,3 +91,35 @@ func test_branches_sit_under_enemies_and_ink_stays_visible_while_it_hits() -> vo
 	z.art_dry = 2.2
 	assert_float(z.art_shade(0.2)).is_greater_equal(DamageZone.ART_FLOOR - 0.001)
 	assert_float(z.art_shade(0.0)).is_equal_approx(0.0, 0.001)
+
+
+## 진짜 벌레 셋이 한 적을 노리면 저마다 다른 자리를 받고, 혼자거나 패가 없으면 (perch 0) 받지 않는다.
+func test_worms_on_one_foe_get_their_own_seats() -> void:
+	var c := _ctx()
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.long_cards = 2
+	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	foe.data = load("res://data/enemies/heavy.tres")
+	add_child(foe)
+	foe.set_physics_process(false)
+	var worms: Array[SummonCritter] = []
+	for i in 3:
+		var w: SummonCritter = auto_free(s.make_critter(c, SummonCritter.Kind.BUTTERFLY, s.butterfly_art, 5.0, s.bites))
+		add_child(w)
+		w.set_physics_process(false)
+		w.add_to_group(CritterSkill.GROUP)
+		w.target = foe
+		worms.append(w)
+	CritterOrbit._at = -1
+	var seen := {}
+	for w in worms:
+		var seat := CritterOrbit.seat(w)
+		assert_float(seat.x).is_greater(foe.body_radius)
+		seen[CritterOrbit.offset(seat).round()] = true
+	assert_int(seen.size()).is_equal(3)
+	worms[1].perch = 0.0
+	worms[2].target = null
+	CritterOrbit._at = -1
+	for w in worms:
+		assert_float(CritterOrbit.seat(w).x).is_equal(0.0)
+	CritterOrbit._at = -1

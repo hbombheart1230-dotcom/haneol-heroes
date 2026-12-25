@@ -49,11 +49,15 @@ static func offset(s: Vector3) -> Vector2:
 static func ribbon(c: SummonCritter, s: Vector3, arc: float, a: float) -> void:
 	if s.x <= 0.0 or arc <= 0.0 or not is_instance_valid(c.target):
 		return
+	var out := c.global_position + c._sit - c.target.global_position  # 지금 보이는 자리에서 (자리가 바뀌는 동안 호가 나비와 떨어지지 않게)
+	var on := 1.0 - clampf(absf(out.length() - s.x) / (s.x * 0.5), 0.0, 1.0)  # 줄에 다 오를수록 진하게
+	if on <= 0.0:
+		return
 	var pts := PackedVector2Array()
 	for j in 7:
 		var back := arc * (1.0 - j / 6.0)
-		pts.append(c.to_local(c.target.global_position + Vector2.from_angle(s.y - s.z * back) * s.x))
-	InkPaint.path(c, InkPaint.STREAK, pts, c.trail_width, Color(c.trail_color, c.trail_color.a * a))
+		pts.append(c.to_local(c.target.global_position + Vector2.from_angle(out.angle() - s.z * back) * out.length()))
+	InkPaint.path(c, InkPaint.STREAK, pts, c.trail_width, Color(c.trail_color, c.trail_color.a * a * on))
 
 
 static func _count(tree: SceneTree) -> void:
