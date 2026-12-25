@@ -37,6 +37,8 @@ static var _flee_at := INF
 
 ## 한 프로세스의 첫 판이 시작한 틱 (-1 = 아직)과 이 판이 그보다 늦게 시작한 틱 수. 판 시계는 판 사이에 이어 흐르므로 (game_autopilot._wall_ms),
 ## 빼지 않으면 같은 씨앗이라도 몇 번째 판이냐에 따라 주사위가 달랐다 (12-26: 같은 씨앗 두 번이 갈림).
+## HH_BOT_SAME=1에서만 (봇 22 후보): 비우면 봇 20 그대로 — 이미 잰 표와 견줄 수 있게. game_autopilot의 판 시작 박자 맞춤도 이 스위치.
+static var SAME: bool = OS.get_environment("HH_BOT_SAME") == "1"
 static var _first := -1
 static var _shift := 0
 
@@ -57,7 +59,7 @@ static func slot_of(now: float, shift: int) -> int:
 static func reset() -> void:
 	var t := ticks_of(EnemyAttack.now_sec())
 	_first = t if _first < 0 else _first
-	_shift = t - _first
+	_shift = t - _first if SAME else 0
 	c = {"go": 0, "leave": 0, "flee": 0, "blocked": 0, "out_s": 0.0, "stuck": 0}
 	_on = parts_of(OS.get_environment("HH_BOT_DASH"))
 	_slot = -1

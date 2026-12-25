@@ -90,6 +90,8 @@ static func _load() -> Dictionary:
 	BotAlly.add_axes(p, BotPersona.index_of(NAME))
 	if BotAlly.MODE != "":
 		OVER.append("ally=" + BotAlly.MODE)
+	if BotDashHabit.SAME:
+		OVER.append("same=1")
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
 	if BotTwoBoss.ON:
 		OVER.append("two=1")
