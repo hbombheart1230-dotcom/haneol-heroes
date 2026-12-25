@@ -181,10 +181,44 @@ func test_bands_are_lifted_when_the_locked_lane_leaves_no_way() -> void:
 	assert_bool(TellShowData.get_default().floor_visible(_e.attack, 2)).is_true()
 
 
-## 띠가 영웅 위로 옮겨 오거나 지나간 것은 회피가 아니다.
-func test_a_band_passing_over_a_walking_hero_is_no_evade() -> void:
+## 거둔 띠가 지워진 뒤 가운데 줄에서 내달아 나가면 그대로 회피다 (지워진 띠를 훑다 멈추지 않는다).
+func test_dashing_out_after_the_bands_are_lifted_is_an_evade() -> void:
 	_lay(load("res://data/enemies/silla_relief_chief.tres"), _spear())
-	_to_lock()
-	for m in _marks:
-		assert_bool(m._evaded).is_false()
-		assert_bool(m._was_inside).is_equal(m.contains(_p.global_position))
+	(_e.get_parent() as EnemySpawner).arena_rect = Rect2(-400, 200, 800, 100)
+	while not _e.attack.has_meta(AttackTrack.LOCKED):
+		_step(Vector2.ZERO)
+	_marks = []
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var a := _e.attack
+	assert_bool(a.escape_blocked.is_valid()).is_true()
+	assert_bool(bool(a.escape_blocked.call(Vector2(200, 250)))).is_false()
+	a._was_inside = true
+	_dash_to(Vector2(200, 250), Vector2.RIGHT)
+	a.tick(DT, Vector2.ZERO, _p)
+	assert_bool(a._evaded).is_true()
+
+
+func _dash_to(at: Vector2, dir: Vector2) -> void:
+	_p._dash_start_pos = _p.global_position
+	_p._dash_dir = dir
+	_p._since_dash_start = 0.0
+	_p._dash_time_left = 0.1
+	_p.global_position = at
+
+
+## 띠가 영웅 위로 옮겨 온 것은 회피가 아니고, 앞서 나갔던 회피도 무른다 (그림 안이면 맞는다). 움직인 띠에서 내달아 나가면 회피.
+func test_a_moved_band_resets_the_evade_and_a_dash_out_of_it_counts() -> void:
+	_lay(load("res://data/enemies/silla_relief_chief.tres"), _spear())
+	var m := _marks[0]
+	_p.global_position = m.global_position
+	m._was_inside = false
+	m._evaded = true
+	_e.attack.aim_dir = _e.attack.aim_dir.rotated(0.02)
+	m.follow()
+	assert_bool(m._evaded).is_false()
+	assert_bool(m._was_inside).is_true()
+	_e.attack.aim_dir = _e.attack.aim_dir.rotated(0.02)  # 띠가 옮겨 가는 바로 그 틱에 내달아 나간다
+	_dash_to(m.global_position + m.dir.orthogonal() * m.data.band_width * 3.0, m.dir.orthogonal())
+	m._check_escape()
+	assert_bool(m._evaded).is_true()

@@ -109,8 +109,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 	if d.place == BossMarkData.Place.FLANKS:  # 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 옆 띠를 덮지 않게)
 		var marks := out.duplicate()
 		a.escape_blocked = func(pos: Vector2) -> bool:
-			for m: BossMark in marks:
-				if is_instance_valid(m) and not m.struck and m.contains(pos):
+			for m: Variant in marks:  # 거둔 띠(_settle)는 이미 지워졌을 수 있다: 꼴을 정하지 않고 돌아야 한다
+				if is_instance_valid(m) and not (m as BossMark).struck and (m as BossMark).contains(pos):
 					return true
 			return false
 	return out
@@ -175,6 +175,7 @@ func follow() -> void:
 		global_position = to
 		dir = a.aim_dir
 		_was_inside = player != null and is_instance_valid(player) and contains(player.global_position)  # 띠가 옮겨 간 것은 영웅이 빠져나간 것이 아니다
+		_evaded = false  # 앞서 내달아 나갔어도 옮겨 온 띠 안이면 맞는다 (그림 자리 = 치는 자리)
 
 
 ## 따라가던 줄이 굳은 자리에서 빠질 길이 하나도 없으면 두 띠를 거둔다 (깔 때와 같은 규칙, leaves_way). 짝 가운데 먼저 본 띠가 한 번만.
@@ -265,13 +266,13 @@ func _physics_process(delta: float) -> void:
 		struck = true
 		queue_free()
 		return
+	_check_escape()  # 보이던 자리에서 먼저 (EnemyAttackPhase도 회피를 본 뒤 겨눔을 돌린다)
 	follow()
 	_settle()
 	if struck:
 		return
 	if PilsalThreat.hides_tell(source.attack):  # 물리 틱에서 붙잡는다 (그리기가 없는 시뮬에서도 같게)
 		_must_hidden = true
-	_check_escape()
 	TelegraphTop.redraw(self, _top)
 
 
