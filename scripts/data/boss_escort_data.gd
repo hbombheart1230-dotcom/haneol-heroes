@@ -23,6 +23,8 @@ extends Resource
 ## 그로기가 끝난 뒤·큰 공격이 지나간 뒤 이 초 안에 대장이 쉬는 때 끼어들고 (호위가 맞아 비틀거리는 동안 놓치지 않게 길다), 한 번 끼어들면 이 초 동안 쉰다.
 @export var cover_time: float = 5.0
 @export var cover_every: float = 6.0
+## 끼어들 때를 이만큼(초)까지만 기다린다 (제 공격을 미루는 동안). 넘으면 제 공격을 한 번 한다.
+@export var wait_max: float = 3.0
 
 @export_group("지옥: 정해진 겹침")
 ## 대장이 치기 이만큼(초) 전에 호위가 예고를 시작한다.

@@ -74,9 +74,8 @@ func test_the_escort_comes_first_from_hard_on() -> void:
 			if mode >= 1:
 				assert_str(String(BossEscort.enemy_of(sp, c.escort).id)).is_equal(String(c.escort.id))
 				assert_object(BossFrameCalls.entrance_mid(sp, c)).is_null()
-				var early := BossEscort.find(sp, c.escort)  # 부르는 줄이 비어 있으면 바로 온다
-				if early:
-					early.free()
+				if BossEscort.find(sp, c.escort):  # 부르는 줄이 비어 있으면 바로 온다
+					BossEscort.find(sp, c.escort).free()
 				var mid := pool.any(func(m: EnemyData) -> bool: return m.id == c.escort.id)
 				var pick := func() -> String: return String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)
 				assert_bool(pick.call() == String(c.escort.id)).override_failure_message(note).is_equal(mid)  # 쓰러졌으면 광폭에 다시
@@ -308,6 +307,8 @@ func test_a_rushing_escort_waits_its_turn() -> void:
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_bool(e.attack.data.has_meta(BossEscort.MINE)).is_false()
 	CommanderTurn.reset()
+	BossEscort.tick(r[0], sp)
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 돌진이 비면 간다
 
 
 ## 빈틈은 호위가 쉬는 중이라 놓쳐도 5초 안의 다음 쉬는 때에 메운다.
@@ -325,6 +326,42 @@ func test_a_missed_gap_is_kept() -> void:
 	now += 4.0
 	BossEscort.tick(b, sp)
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_float(b.attack._cooldown).is_greater_equal(1.1 + e.attack.data.charge_time)  # 메우는 동안 대장은 새 예고도 돌진도 안 한다
+
+
+## 끼어들 때를 3초까지만 기다리고, 그 뒤에는 제 공격을 하게 둔다. 한 번 공격하면 다시 기다릴 수 있다.
+func test_the_escort_does_not_wait_forever() -> void:
+	var r := _pair("manchuria_395", 1, Vector2(180, 100))
+	var b: Enemy = r[0]
+	var e: Enemy = r[1]
+	_wind(b, r[2], 9.0)
+	for step: Array in [[0.0, true], [2.9, true], [0.2, false]]:
+		now += float(step[0])
+		e.attack._cooldown = 0.0
+		BossEscort.tick(b, sp)
+		assert_bool(e.attack._cooldown > 0.0).override_failure_message(str(step)).is_equal(bool(step[1]))
+	e.attack.state = EnemyAttack.State.RECOVER
+	BossEscort.tick(b, sp)
+	e.attack.state = EnemyAttack.State.READY
+	BossEscort.tick(b, sp)
+	assert_bool(e.attack._cooldown > 0.0).is_true()
+
+
+## 정해지지 않은 기술에 붙을 때: 표시로 늦게 터지는 것과 표시로 끄는 것에는 안 붙는다.
+func test_any_move_but_never_late_marks() -> void:
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	a.data.move_name = "딴 기술"
+	a.data.damage = 10
+	var d := BossEscortData.new()
+	d.move = &"정한 기술"
+	assert_bool(BossEscort.fits(a, d)).is_false()
+	assert_bool(BossEscort.fits(a, d, true)).is_true()
+	a.data.marks = BossMarkData.new()
+	assert_bool(BossEscort.fits(a, d, true)).is_false()
+	d.move = &"딴 기술"
+	assert_bool(BossEscort.fits(a, d, true)).is_true()
+	a.data.marks.pull_to_line = 110.0
+	assert_bool(BossEscort.fits(a, d, true)).is_false()
 
 
 ## 빈틈: 다른 적장의 예고와 치는 때가 어긋나고 도형이 안 겹치면 되고, 겹치면 안 된다. 대장과 겹칠 때는 언제나 안 된다.
@@ -344,6 +381,9 @@ func test_cover_follows_the_commander_turn() -> void:
 	assert_bool(BossEscort.turn_free(e, player, false)).is_equal(not CommanderTurn.overlaps(e, player, o.attack))
 	assert_bool(BossEscort.turn_free(e, player, true)).is_false()
 	o.attack.cancel()
+	assert_bool(BossEscort.turn_free(e, player, true)).is_true()
+	o.attack._chained = true  # 연속기 사이
+	assert_bool(BossEscort.turn_free(e, player, true)).is_false()
 
 
 ## 다른 적장이 예고 중이면 겹치지 않는다 (예고 셋은 없다).

@@ -79,11 +79,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var hell := DifficultyGate.hell(boss.difficulty_mode)
 	var gap := (bool(s["big"]) or now < float(s["open"])) and now >= float(s["cover_at"])
 	if not idle and (gap or (hell and now >= float(s["over_at"]))):
-		_ready(sp, d, 0.1)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
+		_ready(sp, d, s, now)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
 		if not hell or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
-		_ready(sp, d, CommanderSpacing.strike_in(a))
 		if CommanderSpacing.strike_in(a) <= d.lead:
 			if _go(sp, d, s, a):  # 못 했으면 대장이 칠 때까지 다시 본다 (호위의 타는 늘 0.7초 넘게 뒤)
 				s["serial"] = a.windup_serial  # 한 예고에는 한 번만
@@ -93,6 +92,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 				_count("overlap")
 	elif idle and now < float(s["open"]) and now >= float(s["cover_at"]):
 		if _go(sp, d, s, null):
+			a._cooldown = maxf(a._cooldown, cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩
 			s["cover_at"] = now + d.cover_every
 			s["open"] = -INF
 			_count("cover")
@@ -107,7 +107,7 @@ static func quiet(boss: Enemy) -> bool:
 ## 순수: 정해진 겹침을 붙일 타인가 — 그 기술이고, 묶거나 끄는 수가 아니고, 연속기면 둘째 타부터 (첫 타만 보고 끊기지 않게).
 ## 남은 이어치기는 건너뛴다 (_yield_follow: 호위의 타가 그 자리를 대신한다). any = 정해진 기술이 오래 안 나왔다: 아무 기술에나.
 static func fits(a: EnemyAttack, d: BossEscortData, any: bool = false) -> bool:
-	if a.data == null or a.data.damage <= 0 or controls(a.data) or not (any or named(a, d)):
+	if a.data == null or a.data.damage <= 0 or controls(a.data) or not (named(a, d) or (any and a.data.marks == null)):  # 늦게 터지는 표시는 피하는 쪽을 못 본다
 		return false
 	return a._chain_hit or a.data.follow_up == null or a.data.follow_if_evaded or StringName(a.data.follow_up.move_name) != StringName(a.data.move_name)
 
@@ -123,11 +123,22 @@ static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> v
 			a._cooldown = maxf(a._cooldown, d.rest)
 
 
-## 겹칠 예고 동안 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만).
-static func _ready(sp: EnemySpawner, d: BossEscortData, secs: float) -> void:
+## 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만). wait_max초를 기다리고도 못 끼어들었으면 풀어서 제 공격을 한 번 하게 한다.
+static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float) -> void:
 	var e := find(sp, d)
-	if e and e.attack and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
-		e.attack._cooldown = maxf(e.attack._cooldown, secs + 0.1)
+	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
+		s.erase("held")
+		return
+	if not s.has("held"):
+		s["held"] = now
+	if now - float(s["held"]) <= d.wait_max:
+		e.attack._cooldown = maxf(e.attack._cooldown, 0.2)
+
+
+## 빈틈을 메우는 동안 대장이 쉬는 초: 호위의 예고 + 돌진.
+static func cover_rest(sp: EnemySpawner, d: BossEscortData) -> float:
+	var e := find(sp, d)
+	return d.windup + 0.1 + (e.attack.data.charge_time if e and e.attack and e.attack.data.kind == EnemyAttackData.Kind.CHARGE else 0.0)
 
 
 ## 순수: 지금 공격(사슬이면 그 첫 타)이 정해 둔 그 기술인가.
@@ -137,7 +148,7 @@ static func named(a: EnemyAttack, d: BossEscortData) -> bool:
 
 
 static func controls(d: EnemyAttackData) -> bool:
-	return d.kind == EnemyAttackData.Kind.PULL or d.pull_distance > 0.0 or d.push_distance > 0.0 or d.root_time > 0.0
+	return (d.marks != null and d.marks.pull_to_line > 0.0) or d.kind == EnemyAttackData.Kind.PULL or d.pull_distance > 0.0 or d.push_distance > 0.0 or d.root_time > 0.0
 
 
 ## 호위의 한 타를 지금 예고부터. over = 겹칠 대장의 공격 (null = 빈틈 메우기).
@@ -160,6 +171,7 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	if (CommanderTurn.is_rush(e) and CommanderTurn.rush_busy(e, FightSense.now())) or not turn_free(e, p, over != null):
 		AttackSwap.restore(a, was)
 		return false
+	var cool := a._cooldown
 	a._cooldown = 0.0
 	var lead := [a.lead_k, a.shot_lead_k]  # 앞질러 겨누지 않는다: 피한 자리로 휘어 들어오면 피하는 쪽이 달라진다
 	a.lead_k = 0.0
@@ -168,6 +180,7 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	a.lead_k = lead[0]
 	a.shot_lead_k = lead[1]
 	if not on:
+		a._cooldown = cool
 		AttackSwap.restore(a, was)
 		return false
 	EnemyActions.on_windup(e)
@@ -175,6 +188,7 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	a.set_meta(TellShowData.RINGED, a.data)  # 바닥 줄은 처음부터 보인다 (대장 예고에 가려 놓치지 않게)
 	s["who"] = weakref(e)
 	s["was"] = was
+	s.erase("held")
 	return true
 
 
@@ -208,7 +222,11 @@ static func _free(e: Enemy, sp: EnemySpawner) -> bool:
 static func turn_free(e: Enemy, p: Player, over: bool) -> bool:
 	var mine := CommanderSpacing.strike_in_new(e.attack)
 	for o in CommanderSpacing.commanders(e.get_tree()):
-		if o == e or o.data.is_boss or o.attack == null or o.attack.state != EnemyAttack.State.WINDUP:
+		if o == e or o.data.is_boss or o.attack == null:
+			continue
+		if over and (o.attack.is_chaining() or (o.attack.state == EnemyAttack.State.RECOVER and o.attack.data.follow_up and not o.attack._skip_follow)):
+			return false  # 연속기 사이: 다음 타의 예고가 곧 셋째로 뜬다
+		if o.attack.state != EnemyAttack.State.WINDUP:
 			continue
 		if over or CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(o.attack), CommanderSpacing.data().strike_gap):
 			return false
