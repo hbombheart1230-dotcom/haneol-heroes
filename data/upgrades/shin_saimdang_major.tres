@@ -299,7 +299,7 @@ script = ExtResource("2_up")
 id = &"canvas_unroll"
 form_of = &"charge"
 side = &"sweep"
-line = "감긴 먹이 또 펼쳐진다"
+line = "감긴 먹이 휘몰아쳐 풀린다"
 title = "화폭 · 겹화폭"
 description = "감겼던 먹이 도로 풀리며
 바깥까지 휩쓴다"
@@ -321,10 +321,10 @@ script = ExtResource("2_up")
 id = &"canvas_clamp"
 form_of = &"charge"
 side = &"focus"
-line = "가둔 적을 더 조인다"
-title = "화폭 · 조이는 병풍"
-description = "먹 병풍이 가장 센 적 곁에 서서
-세 번 더 조인다"
+line = "감긴 먹이 센 적을 조인다"
+title = "화폭 · 조이는 화폭"
+description = "먹이 가장 센 적을 감아 돌며
+꽉 조인다"
 icon = ExtResource("icon_major_screen")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1

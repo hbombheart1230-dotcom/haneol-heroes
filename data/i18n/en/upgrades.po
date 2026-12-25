@@ -1513,3 +1513,18 @@ msgstr "Ink shoots out on every side\nand splashes again where it lands"
 
 msgid "번진 먹이 가장 센 적에게 모여\n크게 터진다"
 msgstr "Spilled ink gathers under the\nstrongest foe and bursts"
+
+msgid "감긴 먹이 휘몰아쳐 풀린다"
+msgstr "Coiled ink whirls loose"
+
+msgid "감겼던 먹이 도로 풀리며\n바깥까지 휩쓴다"
+msgstr "The coiled ink unwinds\nand sweeps to the edge"
+
+msgid "화폭 · 조이는 화폭"
+msgstr "Scroll · Closing Scroll"
+
+msgid "감긴 먹이 센 적을 조인다"
+msgstr "Ink coils the strongest foe"
+
+msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
+msgstr "Ink winds around the strongest foe\nand squeezes tight"

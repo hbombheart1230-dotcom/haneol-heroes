@@ -57,7 +57,7 @@ extends SkillDef
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
 @export_group("변형 (32, CanvasForms)")
-## 겹화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 병풍: 가장 센 적을 세 번 더 조이는 피해 모두. 둘 다 0이면 완성 그대로.
+## 겹화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 화폭: 가장 센 적을 감아 조이는 피해 모두. 둘 다 0이면 완성 그대로.
 @export var unroll_ratio: float = 0.0
 @export var clamp_ratio: float = 0.0
 @export_group("넓게 · 먹이 안으로 감긴다 (CanvasSwirl, 32)")

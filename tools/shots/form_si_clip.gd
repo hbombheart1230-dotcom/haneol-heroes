@@ -49,7 +49,7 @@ func _run() -> void:
 	ShotStage.move_hero(main, spot)
 	var lines := PackedStringArray()
 	FxLayer.numbers_hidden = true
-	for mode: String in (["focus"] if fight else MODES):
+	for mode: String in (["focus"] if fight else MODES + (["chase"] if slot in [&"charge", &"counter"] else [])):  # chase = 몰아치기를 진짜로 움직이는 대장에게
 		for g in [Enemy.GROUP, CritterSkill.GROUP]:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
@@ -66,7 +66,7 @@ func _run() -> void:
 			d.xp = 0
 			foes.append(spawner.spawn_at(d, mid + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (175.0 + 85.0 * (i % 2))))
 		for e in foes:
-			if not (fight and e == boss):
+			if not ((fight or mode == "chase") and e == boss):
 				e.speed_mult = 0.0
 				e.attack = null
 				e.set_physics_process(slot in [&"charge", &"counter"] and e != boss)  # 화폭·매화는 졸병이 튕기는 것까지 본다. 제자리에 선 적 (셋을 같은 자리에서 견준다)
@@ -79,7 +79,7 @@ func _run() -> void:
 		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"],
 				[&"unroll_ratio", &"canvas_unroll", "sweep"], [&"clamp_ratio", &"canvas_clamp", "focus"], [&"branch_ratio", &"plum_branch", "sweep"], [&"rain_ratio", &"plum_rain", "focus"]]:
 			if row[0] in def:  # 패의 값 그대로 (게임과 같은 길)
-				def.set(row[0], _ratio(b, row[0], row[1]) if mode == row[2] else 0.0)
+				def.set(row[0], _ratio(b, row[0], row[1]) if row[2] == ("focus" if mode == "chase" else mode) else 0.0)
 		if &"one_target" in def:
 			def.set(&"one_target", 1 if mode == "focus" else 0)
 		VfxRng.seed_for_test(5)

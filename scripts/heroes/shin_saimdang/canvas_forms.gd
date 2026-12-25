@@ -2,16 +2,15 @@ class_name CanvasForms
 extends RefCounted
 ## 화폭 변형 (32): 완성의 작은 화폭(twin) 대신, 큰 화폭의 마지막 조임과 먹 휘감김이 끝난 자리에서
 ## 겹화폭 (unroll_ratio): 안으로 감겼던 먹이 반대로 풀리며 바깥 끝까지 휩쓴다. 먹의 앞이 지나는 적마다 한 번 맞고 졸병은 바깥으로 튄다.
-## 조이는 병풍 (clamp_ratio): 먹 획이 가장 센 적의 양옆에 병풍처럼 서서 세 번 좁혀 들고, 마지막에 맞부딪친다. 바로 곁의 적은 BESIDE 몫.
+## 조이는 화폭 (clamp_ratio): 풀림의 정반대. 먹 획 셋이 가장 센 적의 둘레를 돌며 감겨 들고, 다 조여진 순간 크게 죈다. 바로 곁의 적은 BESIDE 몫.
 ## 피해는 물리 틱(TickDelay)으로, 때와 자리는 그림(SaCanvasFormFx)과 같은 셈.
 
 const SPREAD := 0.36                      ## 먹이 끝까지 풀리는 초
 const WAVES := 12                         ## 풀리는 동안 맞는지 보는 횟수
 const PUSH := 90.0
 const TO_BOSS := 0.3                      ## 겹화폭이 대장급에게 주는 몫 (쓸어버리기의 자리는 떼)
-const STAND := 0.18                       ## 병풍이 다 서는 초
-const BEATS: Array[float] = [0.3, 0.52, 0.7]  ## 조이는 때 (서기 시작하고부터)
-const SHARE: Array[float] = [0.22, 0.28, 0.5]
+const BEATS: Array[float] = [0.3, 0.52, 0.7]  ## 맞는 때 (감기 시작하고부터)
+const SHARE: Array[float] = [0.15, 0.2, 0.65]
 const BESIDE := 0.2
 
 
@@ -70,7 +69,7 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float)
 	var spot := FoeSpot.pick(ctx, center, r, 24.0)
 	if spot == null:
 		return
-	SaCanvasFormFx.clamp_on(ctx, spot, center, r)
+	SaCanvasFormFx.clamp_on(ctx, spot)
 	for i in BEATS.size():
 		var last := i == BEATS.size() - 1
 		spot.strike(ctx, BEATS[i], maxi(roundi(s.damage * s.damage_mult * s.clamp_ratio * SHARE[i]), 1), BESIDE, last)

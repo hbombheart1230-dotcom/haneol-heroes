@@ -2,24 +2,27 @@ class_name SaCanvasFormFx
 extends Node2D
 ## 화폭 변형 그림 (32). 모두 있는 붓 획 한 장(SaBrushBatch.STROKE: 뾰족한 끝과 말린 꼬리)을 휜 길에 편 것, 그리기 한 번, 적 아래 층.
 ## 풀림(unroll): 안으로 감긴 먹이 반대로 돌며 긴 가닥들로 바깥까지 풀려 나간다.
-## 병풍(clamp_on): 화폭의 먹이 가장 센 적에게 흘러들어 양옆에 획이 서고, 세 번 좁혀 들다 맞부딪쳐 엇갈린다.
+## 감아 조임(clamp_on): 풀림의 정반대. 같은 획 셋이 가장 센 적의 둘레에서 사이를 띄우고 나타나 돌수록 좁게 감겨 들고, 다 감긴 순간 비틀리며 죄었다가 아래로 번져 꺼진다.
 
 const INKS: Array[Color] = [SaBrushBatch.INK, SaBrushBatch.VIOLET, SaBrushBatch.LIGHT]
 const ARMS: Array[Vector2] = [Vector2(0.1, 1.0), Vector2(1.45, 0.86), Vector2(2.5, 1.0), Vector2(3.85, 0.9), Vector2(5.05, 0.98)]  ## 자리 각, 닿는 몫 (고르지 않게)
 const TURN := 2.2       ## 가닥이 바깥까지 도는 각
 const DRY := 0.4
-const TALL := 300.0     ## 병풍 획의 키
-const GAPS: Array[float] = [150.0, 96.0, 48.0, -26.0]  ## 몸 옆에서 떨어진 틈: 선 때, 한 번, 두 번, 세 번 조인 뒤 (음수 = 엇갈림)
-const SNAP := 0.06
-const PANELS := 3
+const COILS := 3
+const WIDE: Array[float] = [110.0, 24.0, -12.0]  ## 감는 반지름: 적 몸 끝에서 (나타날 때, 둘째로 맞을 때, 다 조였을 때)
+const ROUND := 4.2      ## 조이는 동안 도는 각 (한 바퀴의 3분의 2)
+const TWIST := 0.9      ## 다 조인 순간 마저 비틀리는 각
+const SPAN := 1.5       ## 획 하나가 덮는 각 (셋 사이가 뜬다)
+const FLAT := Vector2(1.0, 0.72)
+const FOOT := 0.75      ## 감는 가운데는 발치 쪽 (맞는 반경의 몫만큼 아래)
 
 var reach := 0.0
 var half := 0.0
 var spot: FoeSpot       ## 조이는 자리 (피해와 같은 것)
-var _from := PackedVector2Array()
 var _spin := 0.0
 var _t := 0.0
 var _low: Node2D
+var _top: Node2D  ## 마지막 조임의 앞쪽 획 하나 (다리 앞, 0.1초)
 
 
 static func unroll(ctx: SkillContext, at: Vector2, p_reach: float) -> SaCanvasFormFx:
@@ -30,13 +33,16 @@ static func unroll(ctx: SkillContext, at: Vector2, p_reach: float) -> SaCanvasFo
 	return n
 
 
-static func clamp_on(ctx: SkillContext, p_spot: FoeSpot, center: Vector2, r: float) -> SaCanvasFormFx:
+static func clamp_on(ctx: SkillContext, p_spot: FoeSpot) -> SaCanvasFormFx:
 	var n := _make(ctx, p_spot.at)
 	if n:
 		n.spot = p_spot
 		n.half = p_spot.half
-		for i in PANELS * 2:  # 화폭 가장자리에서 흘러드는 먹의 처음 자리
-			n._from.append(center + Vector2.from_angle(TAU * (i + 0.5) / (PANELS * 2.0)) * r * 0.8 - n.global_position)
+		n._spin = VfxRng.range_f(0.0, TAU)
+		n._top = Node2D.new()
+		n._top.z_index = 6
+		n.add_child(n._top)
+		n._top.draw.connect(n._paint_front)
 	return n
 
 
@@ -60,6 +66,8 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	_low.queue_redraw()
+	if _top:
+		_top.queue_redraw()
 
 
 func life() -> float:
@@ -89,27 +97,51 @@ func _paint_arms(b: SaBrushBatch) -> void:
 			b.ribbon(way, reach * [0.8, 0.6, 0.2][layer], Color(INKS[layer], (1.0 - dry * dry) * [1.0, 0.9, 0.8][layer]), maxf(out - 0.95, dry * 0.6), out)
 
 
-## 병풍의 지금 틈 (몸 옆 px).
-func gap(t: float) -> float:
-	var g := GAPS[0]
-	for i in CanvasForms.BEATS.size():
-		var k := clampf((t - CanvasForms.BEATS[i] + SNAP) / SNAP, 0.0, 1.0)  # 닿는 순간에 다 좁혀져 있다
-		g = lerpf(g, GAPS[i + 1], k * k)
-	return g
+## 감는 반지름 (px): 맞을 때마다의 좁기를 지나 멈추지 않고 줄어든다.
+func coil(t: float) -> float:
+	var b := CanvasForms.BEATS
+	if t < b[1]:
+		return half + lerpf(WIDE[0], WIDE[1], pow(clampf(t / b[1], 0.0, 1.0), 1.4))
+	return half + lerpf(WIDE[1], WIDE[2], pow(clampf((t - b[1]) / (b[2] - b[1]), 0.0, 1.0), 2.0))
 
 
 func _paint_screen(b: SaBrushBatch) -> void:
-	var up := clampf(_t / CanvasForms.STAND, 0.0, 1.0)
-	var last := CanvasForms.BEATS[-1]
-	var dry := clampf((_t - last - 0.08) / DRY, 0.0, 1.0)
-	var g := gap(_t)
-	var shut := clampf(-g / 26.0, 0.0, 1.0)  # 마지막 맞부딪침: 획이 몸을 지나 반대쪽으로 길게 엇갈린다
 	for layer in 3:
-		for i in PANELS * 2:
-			var side := -1.0 if i % 2 == 0 else 1.0
-			var row := i / 2
-			var root := Vector2(side * (half * 0.55 + maxf(g, 0.0) * (1.0 + 0.32 * row) + 26.0 * row) + side * minf(g, 0.0), 84.0 - 34.0 * row)
-			var tip := root + Vector2(-side * (30.0 + 40.0 * (1.0 - clampf(g / GAPS[0], 0.0, 1.0)) + shut * (half * 1.5 + 130.0 + 46.0 * row)), -TALL * (1.0 - 0.1 * row) * (1.0 - 0.12 * shut * row))
-			if _t < CanvasForms.STAND + 0.1 and layer < 2:  # 흘러드는 먹 줄기
-				b.ribbon(SaBrushBatch.arc(_from[i], root, 0.2 * side), 80.0 if layer == 0 else 44.0, Color(INKS[layer], 1.0), clampf((_t - 0.1) / CanvasForms.STAND, 0.0, 1.0), up)
-			b.ribbon(SaBrushBatch.arc(root, tip, -0.26 * side * (1.0 - 0.6 * shut)), [118.0, 78.0, 26.0][layer] * (1.0 + 0.35 * shut), Color(INKS[layer], (1.0 - dry) * [1.0, 0.9, 0.75][layer]), dry * 0.7, sqrt(clampf((_t - 0.06) / CanvasForms.STAND, 0.0, 1.0)))
+		for i in COILS:
+			_stroke(b, i, layer)
+
+
+func _paint_front() -> void:
+	var last := CanvasForms.BEATS[-1]
+	if _t < last - 0.05 or _t > last + 0.05:
+		return
+	var b := SaBrushBatch.new()
+	var best := 0
+	for i in COILS:  # 가장 앞(아래)을 지나는 획
+		if sin(_turn(i) - SPAN * 0.5) > sin(_turn(best) - SPAN * 0.5):
+			best = i
+	for layer in 3:
+		_stroke(b, best, layer, 0.55)
+	b.flush(_top, SaBrushBatch.STROKE)
+
+
+## 획 i의 앞끝이 있는 각.
+func _turn(i: int) -> float:
+	var last := CanvasForms.BEATS[-1]
+	return _spin + TAU * i / COILS + ROUND * pow(minf(_t / last, 1.0), 1.25) + TWIST * sqrt(clampf((_t - last) / 0.09, 0.0, 1.0))
+
+
+## 감기는 획 하나: 뾰족한 끝이 안쪽에서 앞장서고 꼬리는 바깥에 끌린다.
+func _stroke(b: SaBrushBatch, i: int, layer: int, thin: float = 1.0) -> void:
+	var last := CanvasForms.BEATS[-1]
+	var dry := clampf((_t - last - 0.12) / DRY, 0.0, 1.0)
+	var pinch := clampf(1.0 - absf(_t - last - 0.03) / 0.09, 0.0, 1.0)
+	var r := coil(_t)
+	var head := _turn(i)
+	var way := PackedVector2Array()
+	for j in 15:
+		var u := j / 14.0
+		way.append(Vector2.from_angle(head - SPAN * (1.0 - u)) * FLAT * r * (1.0 + 0.55 * (1.0 - u)) + Vector2(0, half * FOOT + 55.0 * dry * (0.5 + 0.5 * u)))
+	var thick := minf(130.0, r * 1.15) * (1.0 + 0.4 * pinch) * [1.0, 0.72, 0.25][layer] * thin
+	var a := (1.0 - dry) * [1.0, 0.92, 0.8][layer]
+	b.ribbon(way, thick, Color(INKS[layer], a), dry * 0.5, clampf(_t / 0.16, 0.0, 1.0))
