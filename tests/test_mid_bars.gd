@@ -128,8 +128,8 @@ func test_only_the_aimed_name_stays() -> void:
 
 ## 막대는 짧고 가늘다 (몸 너비 절반쯤), 쌓지 않고 머리 바로 위: 뭉쳐도 한 자리에서 안 올라간다.
 func test_bars_are_small_and_never_stack() -> void:
-	assert_float(EnemyBars.new().mid_length).is_between(56.0, 64.0)
-	assert_float(EnemyBars.new().mid_thick).is_between(4.0, 5.0)
+	assert_float(bars.mid_length).is_between(56.0, 64.0)
+	assert_float(bars.mid_thick).is_between(4.0, 5.0)
 	var m := _three()
 	var alone: Array[float] = []
 	for e in m:

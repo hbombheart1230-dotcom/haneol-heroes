@@ -1,6 +1,6 @@
 extends SceneTree
 ## 중장 막대 시안판 (사용자 12-25 "체력 게이지가 너무 커"): 중장 셋을 벌려 세우고(겨눈 하나) 뭉쳐 세워 시안마다 한 장씩.
-## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_board.gd -- <출력 앞이름> <한산|명량> <지금|가나>
+## godot --path . --resolution 540x1200 --fixed-fps 60 -s res://tools/shots/mid_bars_board.gd -- <출력 앞이름> <h|m> <now|ab>
 ## 지금 = 코드 그대로 (옛 커밋에서도 돎), 가나 = EnemyBars.style 0, 1 을 차례로. 출력: <앞이름>_<시안>_spread.png, _tight.png
 
 
@@ -11,7 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
-	var myeong := a[1] == "명량"
+	var myeong := a[1] == "m"
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	GameSettings.settings_path = OS.get_user_data_dir() + "/mid_bars_%d.cfg" % OS.get_process_id()
 	seed(3)
@@ -48,7 +48,7 @@ func _run() -> void:
 		await process_frame
 	for i in 3:
 		mids[i].health.current = roundi(mids[i].health.max * [0.75, 0.45, 0.9][i])
-	var styles: Array = [-1] if a[2] == "지금" else [0, 1]
+	var styles: Array = [-1] if a[2] == "now" else [0, 1]
 	for st: int in styles:
 		if st >= 0:
 			EnemyBars.set("style", st)
@@ -59,6 +59,6 @@ func _run() -> void:
 				for i in 3:
 					mids[i].global_position = o + at[i]
 				await RenderingServer.frame_post_draw
-			var tag := "지금" if st < 0 else ("가" if st == 0 else "나")
+			var tag := "now" if st < 0 else ("ga" if st == 0 else "na")
 			root.get_texture().get_image().save_png("%s_%s_%s.png" % [out, tag, "spread" if shot == 0 else "tight"])
 	quit()
