@@ -20,9 +20,9 @@ extends Resource
 ## 이만큼(px) 안이면 자리에 가까워 느려지고, 이 각(라디안) 넘게 옆이면 영웅을 가로지르지 않고 둘레로 돈다.
 @export var arrive: float = 40.0
 @export var around: float = 0.7
-## 다 섰다고 보는 자리 오차 평균(px), 못 서도 이만큼(초) 지나면 들어간다.
+## 다 섰다고 보는 자리 오차 평균(px), 다 못 서도 이만큼(초) 지나면 선 만큼으로 들어간다 (길면 먼 데서 쏘는 세종에게 줄에서 죽는다: 4군 12-26).
 @export var formed: float = 80.0
-@export var wait_max: float = 2.5
+@export var wait_max: float = 1.2
 ## 난이도별 [보통, 어려움, 지옥]: 앞 무리에 안 친 졸병이 next_left 이하로 남거나 들어온 지 next_after(초)가 지나면 다음 무리가 들어온다.
 ## most = 한 번에 들어와 있는 무리 수, split = 함께 들어오는 두 무리 사이의 가장 작은 각(라디안, 0 = 한 무리씩).
 @export var next_left: PackedFloat32Array = [2.0, 3.0, 3.0]
