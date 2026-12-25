@@ -27,8 +27,8 @@ var art_size: float = 64.0
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
 var roam: bool = false  ## 켜면 센 적에 몰리지 않고 남는 옆 적을 문다 (화접도에서 갈라진 나비)
-## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
-var target: Enemy
+var spilled: bool = false  ## 화접도에서 갈라진 나비: 털려도 무력화 게이지를 안 깎고 (BossShake), 대장을 무는 한 입은 줄이지 않는다
+var target: Enemy  ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준)
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
 static var _claims: Dictionary = {}
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
@@ -106,7 +106,7 @@ func soft_bite(t: Enemy) -> bool:
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
 	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
-	if scale >= 1.0 or t == null:
+	if scale >= 1.0 or t == null or (spilled and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
 		var id := t.get_instance_id()
