@@ -33,22 +33,38 @@ static func struck(r: LandingRead, age: float) -> bool:
 	return false
 
 
-## 노리는 적장의 예고가 섰다: 주인은 이번 다시 치기를 쉰다.
-static func rest(author) -> void:
-	if not LandingRead._alive(author):
-		return
-	var a: EnemyAttack = author.attack
-	if waits(a):
+## 노리는 적장의 예고가 섰다: 주인도 다른 적장도 남은 이어치기를 쉰다 (붙잡아 두었다가 한참 뒤 셋째로 나오지 않게).
+static func rest_all(r: LandingRead) -> void:
+	for c in r.sp.get_children():
+		var e := c as Enemy
+		if e and e != r.reader and LandingRead._alive(e) and e.attack and CommanderSpacing.yields(e):
+			rest(e.attack)
+
+
+static func rest(a: EnemyAttack) -> void:
+	if a.is_chaining() and a.state == EnemyAttack.State.READY:
 		_give_up(a)
-	elif a.state == EnemyAttack.State.RECOVER and a.data.follow_up != null and a.data.follow_if_evaded and not a._skip_follow:
+	elif a.state == EnemyAttack.State.RECOVER and a.data.follow_up != null and not a._skip_follow:
 		a._skip_follow = true
 		a._cooldown = a.data.cooldown
 
 
-## 접었다: 주인이 다시 친다. 너무 묵었으면 (EnemyAttackPhase.STALE_CHAIN) 버린다 — 한참 뒤 불쑥 나오지 않게.
-static func release(author) -> void:
-	if LandingRead._alive(author) and waits(author.attack) and author.attack.since_strike() > author.attack._recover_total + EnemyAttackPhase.STALE_CHAIN:
-		_give_up(author.attack)
+## 접었다: 주인이 다시 친다. 그 사이 다른 적장이 쳤거나 (second: 그것이 둘째다) 너무 묵었으면 (EnemyAttackPhase.STALE_CHAIN) 다시 치기를 버린다.
+static func release(author, second: bool) -> void:
+	if not LandingRead._alive(author):
+		return
+	var a: EnemyAttack = author.attack
+	if second and (waits(a) or (a.state == EnemyAttack.State.RECOVER and a.data.follow_if_evaded)):
+		rest(a)
+	elif waits(a) and a.since_strike() > a._recover_total + EnemyAttackPhase.STALE_CHAIN:
+		_give_up(a)
+
+
+## 이어 노리는 동안과 그 빈틈에는 다른 정예의 털어내기 (Brace)도 기다린다: 셋째 공격이 되고, 영웅을 예고 안으로 도로 민다. 대장은 그대로.
+static func quiet(e: Enemy) -> bool:
+	var r := LandingRead.of(e.get_parent())
+	return r != null and e != r.reader and CommanderSpacing.yields(e) \
+		and (r.step == LandingRead.Step.LOOK or r.step == LandingRead.Step.TELL or (r.step == LandingRead.Step.AFTER and r.left > 0.0))
 
 
 static func _give_up(a: EnemyAttack) -> void:

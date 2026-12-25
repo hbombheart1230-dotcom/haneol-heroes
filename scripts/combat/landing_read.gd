@@ -225,13 +225,19 @@ static func walk_out(a: EnemyAttack, at: Vector2, spawner: EnemySpawner) -> floa
 		var px := 0.0
 		while px < minf(best, 400.0):
 			var to := at + dir * px
-			if spawner and spawner.bounded(to).distance_to(to) > 2.0:
+			if spawner and (spawner.bounded(to).distance_to(to) > 2.0 or (px > 0.0 and _rock(spawner, to))):
 				break
 			if not a.contains(to):
 				best = px
 				break
 			px += 8.0
 	return best
+
+
+## 막는 소품에 걸리나 (4 = 소품에 붙어 선 영웅이 옆으로 도는 길은 연다).
+static func _rock(spawner: EnemySpawner, to: Vector2) -> bool:
+	var o := spawner.pockets.obstacles if spawner.pockets else null
+	return o != null and is_instance_valid(o) and o.blocks(to, Enemy.ai_data().pocket_hero_r - 4.0)
 
 
 ## 자리를 at에 못 박는다 (앞질러 겨누기·걸어 들어가기 없이).
@@ -282,7 +288,7 @@ func _start(at: Vector2) -> void:
 	_strikes = a.strikes
 	reader.remove_meta(BossPilsalAnswer.STAND)
 	counts["tell"] += 1
-	LandingReadAuthor.rest(author)
+	LandingReadAuthor.rest_all(self)
 	step = Step.TELL
 
 
@@ -360,7 +366,7 @@ func drop(why: String = "") -> void:
 	if step != Step.IDLE:
 		counts["drop"] += 1
 	if step == Step.WATCH or step == Step.LOOK:
-		LandingReadAuthor.release(author)
+		LandingReadAuthor.release(author, why.ends_with("struck"))
 	if _alive(reader):
 		if reader.attack.state == EnemyAttack.State.WINDUP and reader.attack.data.has_meta(MINE):
 			reader.attack.cancel()
