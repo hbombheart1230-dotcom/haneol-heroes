@@ -119,6 +119,7 @@ class NoonRun extends SkillRun:
 		fx.star = star
 		fx.eff = eff
 		fx.center = center
+		fx.plate = radius
 		fx.reach = radius * dial.zodiac_reach
 		start = facing
 		way = v.piece_dir if v else 1.0
