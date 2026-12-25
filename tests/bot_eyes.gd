@@ -29,6 +29,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 		var inf: Dictionary = _info[a]
 		if a.state != EnemyAttack.State.WINDUP or not is_instance_valid(inf["e"]):
 			BotMetrics.telegraph_end(inf, a, p)
+			BotHitWhy.ended(inf, p, now)
 			_info.erase(a)
 	var out: Array = []
 	for e: Enemy in list:

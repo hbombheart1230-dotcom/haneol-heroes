@@ -77,12 +77,12 @@ func test_off_in_headless_unless_forced() -> void:
 
 func test_old_files_are_pruned() -> void:
 	DirAccess.make_dir_recursive_absolute(TEST_DIR)
-	for i in FrameLog.KEEP + 3:
+	for i in LogPrune.KEEP + 3:
 		FileAccess.open("%s/run_%03d.csv" % [TEST_DIR, i], FileAccess.WRITE).store_string("a")
 	FrameLog.prune()
 	var left := Array(DirAccess.get_files_at(TEST_DIR))
 	left.sort()
-	assert_int(left.size()).is_equal(FrameLog.KEEP)
+	assert_int(left.size()).is_equal(LogPrune.KEEP)
 	assert_str(left[0]).is_equal("run_003.csv")
 
 

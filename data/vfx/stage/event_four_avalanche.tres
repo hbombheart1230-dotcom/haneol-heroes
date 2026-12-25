@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventArtData" format=3]
+
+; 4군 눈사태: 그늘과 잔눈 → 위에서 쏟아지는 눈. (31)
+[ext_resource type="Script" path="res://scripts/data/event_art_data.gd" id="1_a"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="2_p"]
+[ext_resource type="Resource" path="res://data/vfx/pilsal/galdahap_avalanche.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_a")
+kind = 1
+palette = ExtResource("2_p")
+slide = ExtResource("3_s")
+clear_time = 0.5

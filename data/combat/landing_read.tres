@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LandingReadData" format=3]
+
+; 내린 자리 이어 노리기 (12-25, 메인): 보통 없음, 어려움·지옥만. 뜻은 스크립트에.
+[ext_resource type="Script" path="res://scripts/data/landing_read_data.gd" id="1_lr"]
+
+[resource]
+script = ExtResource("1_lr")
+on_by_mode = PackedInt32Array(0, 1, 1)
+every = 5.0
+look_time = 0.35
+wait_max = 0.8

@@ -18,6 +18,7 @@ size_end = 0.8
 spin = 1.0
 color = Color(0.8, 0.5, 0.05, 1)
 color_end = Color(0.95, 0.7, 0.2, 0)
-hit_mark_size = 96.0
+; 31: 누런 연둣빛 초승달 자국을 뺌 (맞은 자리는 HitImpact 붓 획이 맡는다, 메인 12-25)
+hit_mark_size = 0.0
 hit_mark_time = 0.25
-hit_mark_color = Color(1, 0.86, 0.42, 0.95)
+hit_mark_color = Color(1, 0.7, 0.26, 0.95)

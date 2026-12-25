@@ -15,10 +15,12 @@ const NEAR_R := 150.0
 const TELL_R := 600.0
 ## 파일 칸 차례 (header와 line이 같은 차례). 18.3: 뒤에 붙인 칸 — row(hit 맞음 / dash 내닫기, HitRecordDash)·
 ## hero·ch(지금 남은 내닫기, 내닫기 줄은 쓴 뒤)·ch_max·ch_before(내닫기 줄만, 쓰기 전)·tell_s·tell_rank·tell_dist(내닫기 줄만:
-## 가장 가까운 예고 중인 적의 예고까지 남은 초·급·거리). 앞 칸 차례는 그대로 (18.1 표 스크립트가 이름으로 읽음).
+## 가장 가까운 예고 중인 적의 예고까지 남은 초·급·거리). 31: insides (내닫기 줄만, HitRecordInside)·맨 뒤 ang (내닫기 줄만: dist 칸의 그 적 쪽과 내닫는 쪽 사이 각도, 0 = 적에게로, 180 = 적에게서). 앞 칸 차례는 그대로 (18.1 표 스크립트가 이름으로 읽음).
 const COLUMNS := ["t", "wave", "dmg", "cause", "enemy", "rank", "kind", "tag", "ctr", "wind", "floor", "sfx",
 	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells",
-	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist"]
+	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist", "insides", "ang"]
+## 기록 판 번호 (머리줄 rec=). 2 (31): sfx = 0 소리 없음 · 1 제 소리 · 2 공통 예고음. 번호가 없는 옛 기록의 sfx 0은 '없음'이 아니라 '없음이거나 공통음' (모름).
+const VERSION := 2
 ## 화면 꼬리표 (우리말): 원인 → 글자.
 const TAGS := {&"contact": "몸통", &"arrow": "화살", &"poison": "장판", &"fire": "불길", &"mark": "우두머리 표시",
 	&"lane": "함포", &"attack": "근접"}
@@ -40,7 +42,7 @@ func tick(list: Array, p: Node2D, view: Rect2, now: float) -> void:
 		var vis := view.has_point(e.global_position)
 		if r.is_empty() or float(r["t0"]) < now - float(r["total"]) - 0.1 or r.get("a_ref") != a.data:
 			r = {"t0": now, "total": a._windup_total if a._windup_total > 0.0 else a.data.windup, "vis": false, "vis0": vis,
-				"floor": false, "sfx": _has_sfx(a), "hid": false, "kind": String(EnemyAttackData.Kind.find_key(a.data.kind)).to_lower(),
+				"floor": false, "sfx": sfx_code(a), "hid": false, "kind": String(EnemyAttackData.Kind.find_key(a.data.kind)).to_lower(),
 				"a_ref": a.data, "ctr": _ctr(a)}
 			rec[e] = r
 		if e.has_meta(&"ctr_tag"):  # 반격 버릇은 예고 도중(재촉)에도 붙는다
@@ -59,8 +61,11 @@ func tick(list: Array, p: Node2D, view: Rect2, now: float) -> void:
 		rec.clear()
 
 
-static func _has_sfx(a: EnemyAttack) -> bool:
-	return a.data.windup_sfx != &"" or TellShowData.get_default().windup_sfx_for(a.data, a.tell_level) != &""
+## 예고 소리: 1 제 소리(공격에 적힌 것·지옥의 종류별), 2 공통 예고음(EnemyAIData.attack_sfx 기본값), 0 없음. EnemyActions가 예고를 열 때 고르는 차례와 같다.
+static func sfx_code(a: EnemyAttack) -> int:
+	if a.data.windup_sfx != &"" or TellShowData.get_default().windup_sfx_for(a.data, a.tell_level) != &"":
+		return 1
+	return 2 if EnemyActions.sfx_for(a.data, true) != &"" else 0
 
 
 ## 영웅 그림 밑(영웅보다 위쪽, 가까이), 또는 앞(아래)에 그려지는 다른 적 밑.
@@ -132,7 +137,7 @@ func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wav
 	var ctr := String(r.get("ctr", "-"))
 	return {"t": now, "wave": wave, "dmg": amount, "cause": String(cause), "enemy": String(e.data.id) if e and e.data else "-",
 		"rank": rank, "kind": String(r.get("kind", "-")), "tag": tag_of(cause, ctr, e != null and not view.has_point(e.global_position)),
-		"ctr": ctr, "wind": float(r.get("total", 0.0)), "floor": int(r.get("floor", false)), "sfx": int(r.get("sfx", false)),
+		"ctr": ctr, "wind": float(r.get("total", 0.0)), "floor": int(r.get("floor", false)), "sfx": int(r.get("sfx", 0)),
 		"vis0": int(r.get("vis0", false)), "vis": int(r.get("vis", false)), "hid": int(r.get("hid", false)), "behind": int(behind),
 		"state": state_of(p), "multi": int(multi), "dist": roundi(to_src.length()), "lv": level, "near": near, "tells": tells,
 		"dir": to_src.normalized() if e else Vector2.ZERO, "row": "hit", "hero": String(p.hero.id) if p.hero else "-",

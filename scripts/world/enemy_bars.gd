@@ -2,7 +2,8 @@ class_name EnemyBars
 extends Node2D
 ## 적 머리 위 체력 막대 (설정 "적 체력"). 다친 적만, 보스는 빼고 (보스는 HUD 위쪽 막대).
 ## 중장은 다치기 전부터 저마다 막대 (사용자 12-24 "중장 셋이 뭉뚱그려져 타게팅이 어렵네"). 12-25 "체력 게이지가 너무 커, 가리지 않게":
-## 사용자 12-25 결정: 중장도 졸병·정예와 같은 크기·같은 규칙 (다치면 나타남), 머리 바로 위, 쌓지 않는다. 겨눈 중장만 금빛 테 한 줄, 나머지는 옅게, 겹치면 더 옅게.
+## 사용자 12-25 결정: 중장도 졸병·정예와 같은 크기·같은 규칙 (다치면 나타남), 머리 바로 위, 쌓지 않는다. 겨눈 중장만 금빛 테 한 줄, 겹친 나머지는 옅게.
+## 사용자 12-25 "중장 피통 잘 안보여": 체력은 모두 빨강, 정예·중장은 짙은 먹 바탕 + 한지 테, 겨눈 중장은 늘 또렷하게 맨 위에 (크기는 그대로).
 ## 이름은 겨눈 중장만 (작게), 나머지는 처음 나올 때 잠깐만. 영웅이 막대 자리에 서면 막대·이름이 옅어진다.
 ## 적 스크립트를 건드리지 않고 한 노드에서 모두 그린다.
 
@@ -11,13 +12,16 @@ extends Node2D
 const PAD := 3.0
 ## 여럿일 때 겨누지 않은 중장 · 서로 겹친 막대 · 영웅이 서 있는 자리의 막대 진하기.
 const FADED := 0.9
-const OVERLAP_FADED := 0.3
-const HERO_FADED := 0.35
+const OVERLAP_FADED := 0.6
+const HERO_FADED := 0.6
+## 겨눈 중장 막대는 무엇과 겹쳐도 이보다 옅어지지 않는다.
+const AIMED_MIN := 0.85
+## 영웅이 이름 자리에 설 때 이름 진하기.
+const HERO_NAME_FADED := 0.35
 ## 겨누지 않은 중장 이름: 처음 나온 뒤 이만큼 (ms) 보이고 마지막 NAME_OUT에 걸쳐 사라진다.
 const NAME_SHOW_MS := 1500
 const NAME_OUT_MS := 400
 const SEEN := &"mid_seen_ms"
-const RIM := Color(1.0, 0.86, 0.42)
 ## 막대 아랫변과 그림 머리 사이 (px), 그림 칸 위 끝 → 진짜 머리 (3D 그림 칸은 머리 위가 비어 있다).
 const HEAD_GAP := 4.0
 const HEAD_K := 0.76
@@ -34,6 +38,8 @@ var _elites: Array[Enemy] = []
 
 ## 겹(밑칠·바탕·찬 획)마다 그림 한 장이라 모아서 한 번씩: 막대마다 세 번이던 그리기 호출이 통틀어 세 번 (적이 많을 때 끊김).
 var _batch := InkBatch.new()
+## 정예·중장마다 방금 깎인 자국.
+var _chips := BarChips.new()
 
 
 func _ready() -> void:
@@ -82,13 +88,15 @@ func bars() -> Array:
 	return out
 
 
-## 중장들의 막대·이름 자리: 그림 머리 바로 위, 화면 위 칸(HUD) 아래. 쌓지 않는다 (겹치면 옅게 — _alphas).
+## 정예·중장의 막대·이름 자리: 그림 머리에서 heavy_bar_lift만큼 위, 화면 위 칸(HUD) 아래 (위가 모자라면 덜 올린다). 쌓지 않는다 (겹치면 옅게 — _alphas).
 func _seat_all() -> void:
 	var vp := get_viewport()
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var top := ((vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0) - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM
+	var st := InkUiStyle.default()
+	var up := st.enemy_bar_height + HEAD_GAP + st.heavy_bar_lift
 	for e: Enemy in _mids + _elites:
-		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - InkUiStyle.default().enemy_bar_height - HEAD_GAP, top) - e.global_position.y
+		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - up, top) - e.global_position.y
 		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 2.0:
 			e.set_meta(EnemyNameTag.TAG_Y, y)
 			e.queue_redraw()
@@ -129,7 +137,7 @@ func _alphas(list: Array, rects: Array[Rect2], many: bool) -> Array[float]:
 						a = OVERLAP_FADED
 						break
 			if hero and rects[i].grow(14.0).has_point(hero.global_position):
-				a = minf(a, HERO_FADED)
+				a = minf(a, AIMED_MIN if b[4] else HERO_FADED)
 		out.append(a)
 	return out
 
@@ -145,25 +153,61 @@ func _draw() -> void:
 	for b in list:  # 졸병·정예·중장 모두 같은 크기 (구분은 색과 겨눔 표시로만, 사용자 12-25)
 		rects.append(Rect2(b[0] - Vector2(width * 0.5, 0), Vector2(width, st.enemy_bar_height)))
 	var alpha := _alphas(list, rects, many)
-	# InkPaint.bar와 같은 크기·색·차례 (밑칠 → 바탕 → 찬 획)
-	if st.bar_under.a > 0.0:
-		for i in rects.size():
-			var pad := PAD
-			var r := rects[i]
-			_add(r.grow_individual(pad * InkPaint.UNDER_GROW, pad * 1.6, pad * InkPaint.UNDER_GROW, pad * 1.6), _faded(st.bar_under, alpha[i]))
-			if many and list[i][3] and list[i][4]:  # 겨눈 중장: 금빛 테 한 줄 (같은 밑칠 묶음, 그리기 수 그대로)
-				_add(r.grow_individual(pad * 3.0, pad * 2.4, pad * 3.0, pad * 2.4), RIM)
-		_batch.flush(self, InkPaint.WASH_RECT)
-	for i in rects.size():
-		_add(rects[i].grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), _faded(st.bar_back, alpha[i]))
-	_batch.flush(self, InkPaint.BAR_BACK)
-	for i in rects.size():
-		var ratio := clampf(list[i][1], 0.0, 1.0)
-		if ratio > 0.0:
-			var r := rects[i]
-			_add(Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y)), _faded(st.elite_fill if list[i][2] else st.enemy_fill, alpha[i]))
-	_batch.flush(self, InkPaint.BAR_FILL)
+	_chips.step(list, get_process_delta_time())
+	var top := _aimed_on_top(list, rects)
+	var rest: Array[int] = []
+	for i in list.size():
+		if i != top:
+			rest.append(i)
+	_paint(rest, list, rects, alpha, st, many)
+	if top >= 0:
+		_paint([top] as Array[int], list, rects, alpha, st, many)
 	_draw_names()
+
+
+## 다른 막대와 겹친 겨눈 중장의 차례 (맨 위에 따로 그린다). 안 겹쳤으면 -1: 함께 모아 그려 그리기 수 그대로.
+func _aimed_on_top(list: Array, rects: Array[Rect2]) -> int:
+	for i in list.size():
+		if list[i][3] and list[i][4]:
+			for j in list.size():
+				if j != i and rects[i].grow(PAD * 2.0).intersects(rects[j].grow(PAD * 2.0)):
+					return i
+	return -1
+
+
+## 막대 묶음 하나: InkPaint.bar와 같은 크기·차례 (밑칠 → 바탕 → 찬 획). 정예·중장은 밑칠 자리에 한지 테(겨눈 중장은 금빛)와 짙은 먹.
+func _paint(which: Array[int], list: Array, rects: Array[Rect2], alpha: Array[float], st: InkUiStyle, many: bool) -> void:
+	for i in which:
+		var r := rects[i]
+		if _heavy(list[i]):
+			var aimed: bool = many and list[i][3] and list[i][4]
+			_add(r.grow_individual(PAD * 3.0, PAD * 2.3, PAD * 3.0, PAD * 2.3), _faded(st.heavy_rim_aimed if aimed else st.heavy_rim, alpha[i]))
+			_add(r.grow_individual(PAD * 2.1, PAD * 1.4, PAD * 2.1, PAD * 1.4), _faded(st.heavy_ink, alpha[i]))
+		elif st.bar_under.a > 0.0:
+			_add(r.grow_individual(PAD * InkPaint.UNDER_GROW, PAD * 1.6, PAD * InkPaint.UNDER_GROW, PAD * 1.6), _faded(st.bar_under, alpha[i]))
+	_batch.flush(self, InkPaint.WASH_RECT)
+	for i in which:
+		_add(rects[i].grow_individual(PAD * 2.0, PAD, PAD * 2.0, PAD), _faded(st.heavy_back if _heavy(list[i]) else st.bar_back, alpha[i]))
+	_batch.flush(self, InkPaint.BAR_BACK)
+	for i in which:
+		var ratio := clampf(list[i][1], 0.0, 1.0)
+		if ratio <= 0.0:
+			continue
+		var chip := _chips.of(list[i][5]) if _heavy(list[i]) else 0.0
+		for k in 2 if _heavy(list[i]) else 1:  # 짙은 먹 위에서는 마른 붓 결 사이가 어두워 두 번 칠한다. 같은 그림이라 그리기 수 그대로
+			if chip > ratio:  # 방금 깎인 자국
+				_add(_part(rects[i], chip), _faded(BossBarDrawer.CHIP, alpha[i]))
+			_add(_part(rects[i], ratio), _faded(st.enemy_fill, alpha[i]))
+	_batch.flush(self, InkPaint.BAR_FILL)
+
+
+static func _part(r: Rect2, ratio: float) -> Rect2:
+	return Rect2(r.position, Vector2(maxf(r.size.x * ratio, r.size.y * 0.8), r.size.y))
+
+
+## 정예·중장 막대인지.
+static func _heavy(b: Array) -> bool:
+	return b[2] or b[3]
 
 
 func _draw_names() -> void:
@@ -185,7 +229,7 @@ func _draw_names() -> void:
 ## 영웅이 이름 자리에 서면 이름을 옅게.
 func _hero_name_alpha(e: Enemy) -> float:
 	var hero := MetaRef.valid(e.target) as Player
-	return HERO_FADED if hero and EnemyNameTag.rect(e).grow(10.0).has_point(hero.global_position) else 1.0
+	return HERO_NAME_FADED if hero and EnemyNameTag.rect(e).grow(10.0).has_point(hero.global_position) else 1.0
 
 
 ## 막대를 끈 설정: 이름은 다시 적이 스스로 그린다 (그때는 정예·중장 이름이 늘 뜬다).

@@ -79,10 +79,10 @@ void fragment() {
 			// 끝까지 남은 길: 뿌리 지도의 끝(fd.x = 0)이나 칸 끝에 닿기 전에 혀마다 제 높이에서 좁아져 뾰족하게 끝난다
 			// (12-25 사용자 "불꽃 끝이 잘린다": 껍질·걷힘 동안은 len이 1을 넘어 혀가 지도 끝에서 평평하게 끊겼다).
 			float side = min(UV.x, 1.0 - UV.x) * span.x;
-			float tn = x * 2.1 * cells + top * 2.0;  // 혀의 번호와 그 안의 자리 (가운데 0, 골 1): 넓은 덩어리도 뾰족한 혀 여럿으로 갈라져 끝난다
-			float tip_h = 0.2 + 0.32 * hash(vec2(floor(tn), 3.0));  // 혀마다 끝나는 키가 다르다
+			float tn = x * 2.1 * cells + top * 1.0;  // 혀의 번호와 그 안의 자리 (가운데 0, 골 1): 넓은 덩어리도 뾰족한 혀 여럿으로 갈라져 끝난다
+			float tip_h = 0.2 + 0.32 * hash(vec2(floor(tn), 3.0));  // 혀마다 끝나는 키가 다르다. 칸 위(-0.16)는 더 일찍: 총을 머리 위로 들면 뿌리가 칸 위까지 닿는다 (시마즈)
 			float gap_end = mix(tip_h, 0.92, pow(abs(fract(tn) - 0.5) * 2.0, 0.6)) * mix(0.55, 1.0, tongue);
-			float room = min(min(fd.x, UV.y * span.y) * 1.8 - gap_end, side * 1.8 - mix(0.2, 0.38, tongue));
+			float room = min(min(fd.x, UV.y * span.y - 0.16) * 1.8 - gap_end, side * 1.8 - mix(0.2, 0.38, tongue));
 			float e = min(len - s, room) / 0.24 + (lick - 0.5) * 3.2 * tongue * smoothstep(0.05, 0.5, s) * (1.0 - 0.3 * shell) + (br - 0.5) * 1.6;
 			float a = smoothstep(0.0, 0.25 + 0.6 * wisp, e) * smoothstep(0.012, 0.07, fd.x);
 			a *= mix(0.55, 1.0, smoothstep(0.0, 0.14, s));  // 뿌리는 옅게
