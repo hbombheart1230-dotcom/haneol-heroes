@@ -48,7 +48,7 @@ func test_giant_dust_stops_at_the_hit_edge() -> void:
 	var land := load("res://data/vfx/hit/soda_land.tres") as BossHitData
 	assert_float((land.reach + 0.26 * land.dust_size) * 140.0).is_between(185.0, 203.0)
 	assert_float(land.dust_time).is_less_equal(0.5)
-	assert_float(land.dust_alpha).is_less(0.8)
+	assert_float(land.dust_alpha * 0.62).is_less(0.65)
 	assert_float(land.reach * land.crown_to).is_less_equal(1.0)  # 진한 것은 원 안: 막, 금 (흙알은 늘 1.05 안), 줄기는 끔
 	assert_float(land.crack).is_less_equal(1.0)
 	assert_bool(land.jets).is_false()

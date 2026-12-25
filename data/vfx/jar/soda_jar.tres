@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Flash"]
 script = ExtResource("2_h")
 palette = ExtResource("pal")
-peak = 1.05
+peak = 0.96
 fill = 0.45
 peak_time = 0.15
 jets = false
