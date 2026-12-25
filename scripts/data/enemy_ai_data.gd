@@ -124,6 +124,15 @@ extends Resource
 ## ㉮ 공격권 돌려주기: 공격이 한참 남은(쿨다운 token_lead초 넘게) 근접 적은 공격권을 쥐지 않는다 → 쉬는 3마리가 자리를 막지 않고 다음 적이 바로 든다.
 @export var token_return_level: int = -1
 @export var token_lead: float = 0.5
+## 쉬는 근접 적도 둘레 고리에서 (사용자 12-25 "규칙없이 다 달려들어서"): 공격권을 돌려준 적이 영웅에게 붙어 서 있지 않고 hold_radius 고리로
+## 비스듬히 빠져 돌다가, 칠 때가 되면 (token_lead 앞) 공격권을 받아 들어온다. 이 난이도 단계부터 (-1 = 끔, 예전처럼 붙어 섬).
+@export var rest_ring_level: int = -1
+## 쉬는 적의 뒷줄: 둘 중 하나는 이만큼(px) 더 바깥 (고리 두 겹).
+@export var rest_row: float = 45.0
+## 뒤로 빠지는 빠르기 몫 (갑자기 뒷걸음쳐 겁먹은 듯 보이지 않게).
+@export var rest_back_k: float = 0.45
+## 고리에 선 적끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥).
+@export var ring_gap: float = 60.0
 ## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
 @export var lead_aim_level: int = -1
 @export var lead_aim_k: float = 0.6

@@ -23,6 +23,8 @@ var speed_k: float = 1.0
 var level: int = 0
 var ready_in: float = 0.0
 var hero_vel: Vector2 = Vector2.ZERO
+## 이번 걸음에 둘레 고리에 서 있나 (EnemySteer가 고리 간격을 벌린다).
+var on_ring: bool = false
 
 
 func _init(p_ai: EnemyAIData, p_beh: EnemyBehaviourData, p_id: int, p_melee: bool) -> void:
@@ -45,6 +47,7 @@ func style() -> EnemyBehaviourData.Style:
 ## 반환: 방향(길이 ≤ 1). 속도 배율은 speed_k에.
 func steer(dir: Vector2, dist: float) -> Vector2:
 	speed_k = 1.0
+	on_ring = false
 	if sweep_left > 0.0:
 		speed_k = ai.wall_speed_mult
 		return sweep_dir
@@ -57,17 +60,29 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	if not melee:
 		return dir
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
-	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
+	if not can_take:  # 쉬는 적은 공격권을 놓고, 둘레 고리로 비스듬히 빠져 돈다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
-		return dir
+		if not rests_on_ring() or dist > ai.engage_radius:
+			return dir
+		return _ring(dir, dist, ai.hold_radius + (ai.rest_row if id % 4 >= 2 else 0.0), ai.rest_back_k)
 	if dist <= ai.engage_radius and AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens)):
 		return dir
 	if dist > ai.release_radius:
 		AttackTokens.release(id)
 	if AttackTokens.has(id) or dist > ai.engage_radius:  # 멀면 그냥 다가온다
 		return dir
-	# 공격권 없음: hold_radius 고리로 가서 옆걸음으로 돈다.
-	var radial := dir * clampf((dist - ai.hold_radius) / ai.hold_band, -1.0, 1.0)
+	return _ring(dir, dist, ai.hold_radius, 1.0)
+
+
+## 쉬는 동안 고리로 빠지는 적인지: 곧장 쫓는 근접만 (매복·뛰기는 제 움직임 그대로).
+func rests_on_ring() -> bool:
+	return EnemyAIData.on(ai.rest_ring_level, level) and style() == EnemyBehaviourData.Style.CHASE
+
+
+## 공격권 없음: radius 고리로 가서 옆걸음으로 돈다. 안쪽이면 back_k 빠르기로 물러난다.
+func _ring(dir: Vector2, dist: float, radius: float, back_k: float) -> Vector2:
+	on_ring = true
+	var radial := dir * clampf((dist - radius) / ai.hold_band, -back_k, 1.0)
 	var side := dir.orthogonal() * _strafe_side * ai.strafe_ratio
 	if EnemyAIData.on(ai.flank_level, level) and hero_vel.length() > ai.flank_min_speed:  # ㉰ 영웅이 가는 쪽 둘레로 돌아 들어간다
 		var along := dir.orthogonal().dot(hero_vel.normalized())

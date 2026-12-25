@@ -49,6 +49,7 @@ stand_off_margin = -8.0
 stand_off_band = 24.0
 token_return_level = 0
 token_lead = 0.5
+rest_ring_level = 0
 lead_aim_level = 0
 lead_aim_k = 0.6
 lead_aim_max = 150.0

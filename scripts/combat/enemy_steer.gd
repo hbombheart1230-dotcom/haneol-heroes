@@ -51,7 +51,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
 	var push := Vector2.ZERO
 	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
-	var r := e.separation_radius
+	var r := maxf(e.separation_radius, Enemy.AI.ring_gap) if e.brain and e.brain.on_ring and e.brain.rests_on_ring() else e.separation_radius  # 고리에 선 적은 넓게 벌린다 (12-25)
 	var gate := r * r * 1.0001  # 거름은 넉넉히 — 아래 원래 판정(d < r)이 그대로 정한다 (값 그대로, 끊김 12-07)
 	for n in neighbors:
 		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
