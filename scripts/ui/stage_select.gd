@@ -59,6 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	purchase_panel = PurchasePanel.new()
+	visibility_changed.connect(StageSelectSide.on_visibility.bind(self), CONNECT_DEFERRED)
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
 	purchase_panel.closed.connect(_refresh_seals)  # 샀으면 자물쇠 인장이 풀린다
@@ -193,8 +194,8 @@ func what_at(pos: Vector2) -> int:
 		return -4
 	if StageSelectRush.what_at(pos, _vp(), not expedition) != -99:
 		return StageSelectRush.what_at(pos, _vp(), not expedition)  # 대장 바로 -5, 그 패의 길 -7 (시험판)
-	if StageSelectSide.shown(self) and StageSelectSide.hit(_vp(), pos):
-		return StageSelectSide.WHAT
+	if StageSelectSide.shown(self) and StageSelectSide.at(_vp(), pos) >= 0:
+		return StageSelectSide.WHAT - StageSelectSide.at(_vp(), pos)
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
 	if expedition and (head_rect().has_point(pos) or next_rect().has_point(pos)):
@@ -225,11 +226,14 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -8·-9 갈래, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -8·-9 갈래, -60-i 무한 갈래 i째 패, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
 func press(w: int) -> bool:
 	if w <= -100:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
 		var id: StringName = view_hero.campaign.slots[-100 - w].id
 		scroll.open(id, shown_level(-100 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
+		return true
+	if w <= StageSelectSide.WHAT:
+		StageSelectSide.press(self, StageSelectSide.WHAT - w)
 		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
@@ -279,9 +283,6 @@ func press(w: int) -> bool:
 			return true
 		-7:
 			StageSelectRush.press_path()
-			return true
-		StageSelectSide.WHAT:
-			StageSelectSide.press(self)
 			return true
 		StageSelectTabs.WHAT_STAGES, StageSelectTabs.WHAT_SIDE:
 			StageSelectTabs.press(self, w)

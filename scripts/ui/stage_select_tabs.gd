@@ -9,13 +9,14 @@ extends RefCounted
 const WHAT_STAGES := -8
 const WHAT_SIDE := -9
 const NAMES: Array[String] = ["전장", "무한"]
-const H := 68.0
+## 손가락 크기 (menu_check TAP_MIN 84).
+const H := 84.0
 const GAP := 12.0
 const PX := 44
 ## 갈래 단추 아래 끝과 첫 패 사이 (안내 한 줄이 들어간다).
-const OVER := 46.0
-## 가장 낮은 화면(1280)에서 첫 패가 올라갈 수 있는 높이 (이름·성장 줄 + 갈래 단추 + 안내 줄 밑).
-const FIELD_TOP := 312.0
+const OVER := 42.0
+## 가장 낮은 화면(1280)에서 첫 패가 올라갈 수 있는 높이 (초상 아래 끝 212 + 갈래 단추 + 안내 줄 밑).
+const FIELD_TOP := 344.0
 ## 패 자리 아래 끝 = 화면 아래에서 이만큼 위 (난이도 잠김 안내 한 줄이 그 사이에 뜬다).
 const FIELD_BOTTOM := 190.0
 ## 전장 패가 커질 수 있는 높이.
@@ -91,7 +92,7 @@ static func press(sel: StageSelect, w: int) -> void:
 static func choose(to_side: bool) -> void:
 	side = to_side
 	if not side:
-		StageSelectSide.drop_art()
+		StageSelectSide.drop_art()  # 그림은 볼 때만 들고 있는다
 
 
 ## 뒤로 단추: 무한 갈래면 전장 갈래로 돌아간다 → true.
@@ -136,4 +137,4 @@ static func _tab(s: StageSelect, r: Rect2, i: int) -> void:
 	UiStyle.text(s, UiStyle.TITLE_FONT, r.position + Vector2(0, r.size.y * 0.5 + px * 0.34), word, px, ON_INK if on else UiStyle.GOLD_DIM, r.size.x)
 	if i == 1 and fresh():
 		var w := UiStyle.TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		Ink.blob(s, Vector2(r.get_center().x + w * 0.5 + 15.0, r.position.y + 20.0), 7.5, ON_INK, 1.7, 0.2)
+		Ink.blob(s, Vector2(r.get_center().x + w * 0.5 + 15.0, r.position.y + 28.0), 7.5, ON_INK, 1.7, 0.2)

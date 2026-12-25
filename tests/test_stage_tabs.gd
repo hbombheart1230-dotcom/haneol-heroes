@@ -52,7 +52,7 @@ func test_one_tap_switches_and_only_that_side_can_be_pressed() -> void:
 	assert_array(_picked).is_empty()  # 갈래만 바뀐다
 	for i in sel.slot_count():  # 전장 패·인장·기록 줄은 무한 갈래에서 안 눌린다
 		for at: Vector2 in [sel.card_rect(i).position + Vector2(100, 60), StageCardSeal.rect(sel.card_rect(i)).get_center(), StageCardRecord.rect(sel.card_rect(i)).get_center()]:
-			assert_bool(sel.what_at(at) in [StageSelectSide.WHAT, -99]).is_true()
+			assert_bool(sel.what_at(at) in [StageSelectSide.WHAT, StageSelectSide.WHAT - 1, -99]).is_true()
 	_tab(sel, 1)  # 고른 갈래를 또 눌러도 그대로
 	assert_bool(StageSelectTabs.side_on(sel)).is_true()
 	_tab(sel, 0)
@@ -127,8 +127,8 @@ func test_nothing_overlaps_on_any_screen() -> void:
 			var b := StageSelectTabs.rect(vp, 1)
 			var why := "%s %s" % [vp, test_build]
 			assert_bool(a.intersects(b)).override_failure_message(why).is_false()
-			assert_float(a.position.y).override_failure_message(why).is_greater_equal(190.0)  # 성장 줄 아래
-			assert_float(minf(a.size.x, a.size.y)).override_failure_message(why).is_greater_equal(64.0)
+			assert_float(a.position.y).override_failure_message(why).is_greater_equal(StageSelect.HEAD.y + StageSelect.HEAD_R + 8.0)  # 초상·성장 줄 아래
+			assert_float(minf(a.size.x, a.size.y)).override_failure_message(why).is_greater_equal(84.0)  # 손가락 크기
 			assert_float(b.end.x).override_failure_message(why).is_less_equal(vp.x - 23.0)
 			assert_float(sel.card_rect(0).position.y - a.end.y).override_failure_message(why).is_greater_equal(40.0)  # 안내 한 줄
 			for r: Rect2 in [StageSelectRush.rect(vp), StageSelectRush.path_rect(vp)]:

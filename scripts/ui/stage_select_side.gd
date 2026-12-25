@@ -16,11 +16,9 @@ const WIDE := 0.8
 ## 그림 밝기: 열림 · 잠김.
 const LIT := 1.0
 const SHUT := 0.4
-## StageSelect.press 번호.
-const WHAT := -6
+## StageSelect.press 번호: i째 패 = WHAT - i (패마다 달라야 한 패에서 짚고 다른 패에서 떼면 아무 일 없다).
+const WHAT := -60
 
-## 마지막에 짚은 패 (몇째 모드): 눌린 빛·시작할 모드.
-static var last := 0
 ## 읽어 둔 그림 (경로 → 그림). 무한 갈래를 볼 때만 들고 있는다 (판 안 메모리에 남지 않게).
 static var _art := {}
 
@@ -45,13 +43,12 @@ static func rect_of(vp: Vector2, i: int, n: int = -1) -> Rect2:
 	return Rect2(f.position.x, f.position.y + i * (h + StageSelect.GAP), f.size.x, h)
 
 
-## 이 자리가 패인가 (패 사이 틈은 아님). 짚은 패를 last에 적는다.
-static func hit(vp: Vector2, pos: Vector2) -> bool:
+## 이 자리의 패 번호 (패 사이 틈·밖이면 -1).
+static func at(vp: Vector2, pos: Vector2) -> int:
 	for i in SideMode.shown().size():
 		if rect_of(vp, i).has_point(pos):
-			last = i
-			return true
-	return false
+			return i
+	return -1
 
 
 ## 선 패 (높이가 더 김, 나란히 놓일 때)인가: 글을 가운데로 모으고 출전 단추를 맨 아래에.
@@ -78,7 +75,7 @@ static func draw(sel: Control, vp: Vector2) -> void:
 		return
 	var list := SideMode.shown()
 	for i in list.size():
-		_card(sel, list[i], rect_of(vp, i, list.size()), sel.press_what() == WHAT and last == i)
+		_card(sel, list[i], rect_of(vp, i, list.size()), sel.press_what() == WHAT - i)
 
 
 static func _card(sel: Control, d: SideModeData, r: Rect2, down: bool) -> void:
@@ -130,6 +127,12 @@ static func art_of(d: SideModeData) -> Texture2D:
 	return _art.get(d.art_path)
 
 
+## 전장 고르기가 숨으면 (판이 열림·영웅 고르기) 그림을 놓는다. 다음 틈에 부른다: 전장을 기다리며 바로 다시 보이는 때엔 그대로.
+static func on_visibility(sel: Variant) -> void:
+	if not is_instance_valid(sel) or not sel.visible:
+		drop_art()
+
+
 static func drop_art() -> void:
 	_art.clear()
 
@@ -160,18 +163,17 @@ static func _fit(s: String, px: int, w: float, least: int) -> int:
 
 
 ## 패를 누름: 그 모드가 지금 영웅으로 바로 시작한다. 전체판에서 열리는 모드면 구매 창 (전장 고르기 위에 뜨니 닫으면 같은 영웅 자리).
-static func press(sel: Control) -> void:
+static func press(sel: Control, i: int) -> void:
 	var list := SideMode.shown()
-	if last < 0 or last >= list.size():
+	if i < 0 or i >= list.size():
 		return
-	var d := list[last]
+	var d := list[i]
 	Feedback.ui()
 	if SideMode.locked(d.id):
 		sel._ask_to_buy(Loc.t("%s은 전체판에서 열립니다") % Loc.t(d.title))
 		return
 	if not SideMode.start(d.id, sel.hero):
 		return
-	drop_art()  # 판 안에서는 안 쓴다
 	var st := d.stage_for(sel.hero.id)
 	if st == &"":
 		begin_flow(sel, d.id)
@@ -185,8 +187,7 @@ static func pick(sel: Control, mode: StringName) -> bool:
 	var list := SideMode.shown()
 	for i in list.size():
 		if list[i].id == mode:
-			last = i
-			press(sel)
+			press(sel, i)
 			return true
 	return false
 

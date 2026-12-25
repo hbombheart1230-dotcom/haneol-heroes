@@ -77,11 +77,9 @@ func test_one_big_card_for_every_ready_mode() -> void:
 		assert_bool(ResourceLoader.exists(d.art_path)).override_failure_message(d.art_path).is_true()
 	var a := StageSelectSide.rect_of(VIEW, 0)
 	var b := StageSelectSide.rect_of(VIEW, 1)
-	assert_bool(StageSelectSide.hit(VIEW, b.get_center())).is_true()  # 짚은 단추를 기억: 그 모드가 시작한다
-	assert_int(StageSelectSide.last).is_equal(1)
-	assert_bool(StageSelectSide.hit(VIEW, a.get_center())).is_true()
-	assert_int(StageSelectSide.last).is_equal(0)
-	assert_bool(StageSelectSide.hit(VIEW, Vector2(a.get_center().x, a.end.y + StageSelect.GAP * 0.5))).is_false()  # 틈
+	assert_int(StageSelectSide.at(VIEW, b.get_center())).is_equal(1)
+	assert_int(StageSelectSide.at(VIEW, a.get_center())).is_equal(0)
+	assert_int(StageSelectSide.at(VIEW, Vector2(a.get_center().x, a.end.y + StageSelect.GAP * 0.5))).is_equal(-1)  # 틈
 	SideMode.data(SideMode.HUNT).ready = was
 
 
@@ -137,6 +135,11 @@ func test_card_starts_the_mode_at_once() -> void:
 func test_each_card_starts_its_own_mode() -> void:
 	SideMode.data(SideMode.HUNT).ready = true
 	var sel := _select()
+	sel.handle_touch(0, StageSelectSide.rect_of(VIEW, 1).get_center(), true)  # 한 패에서 짚고 다른 패에서 떼면 아무 일 없다
+	sel.handle_touch(0, StageSelectSide.rect_of(VIEW, 0).get_center(), false)
+	assert_array(_picked).is_empty()
+	assert_str(String(SideMode.active)).is_equal("")
+	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 1).get_center())).is_equal(StageSelectSide.WHAT - 1)
 	_tap(sel, StageSelectSide.rect_of(VIEW, 0).get_center())
 	assert_array(_picked).is_equal([&"survival_field"])
 	assert_str(String(SideMode.active)).is_equal("endless")
