@@ -49,10 +49,10 @@ const LITTLE_SIZE := 0.9
 @export var flutter_ratio: float = 0.0
 @export var prey_ratio: float = 0.0
 ## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 그 한 입이 매화를 위해 남기는 힘 (입 수, CritterPile.keep).
-@export var prey_to_boss: float = 1.0
+@export var prey_to_boss: float = 0.3
 ## 번지는 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에. 쓸어버리기의 자리는 떼).
-@export var flutter_to_boss: float = 0.45
-@export var prey_hold: float = 1.0
+@export var flutter_to_boss: float = 0.2
+@export var prey_hold: float = 0.8
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).

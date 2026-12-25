@@ -18,7 +18,7 @@ const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
 const PREY := 8          ## 물결의 나비 수, 저마다 PREY_BITES번 문다 (SaFlutterFx.BITE초마다)
 const PREY_BITES := 2
 const PREY_SIZE := 62.0
-const TO_TROOP := 0.33   ## 가장 센 적이 졸병뿐이면 이 몫만 (몰아치기의 자리는 센 적)
+const TO_TROOP := 1.0   ## 가장 센 적이 졸병뿐이면 이 몫만 (몰아치기의 자리는 센 적)
 
 
 static func on(s: CritterSkill) -> bool:

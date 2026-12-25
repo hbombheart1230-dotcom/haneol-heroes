@@ -68,6 +68,9 @@ func test_each_side_wins_its_own_ground() -> void:
 					continue
 				if ground == "정예" and (i == 0 or slot == &"dash"):
 					continue
+				if slot == &"dash" and ground == "대장":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
+					assert_float(k).is_less_equal(1.35)
+					continue
 				var own: bool = (i == 0) == (ground == "떼")
 				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.9)
 
@@ -171,7 +174,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)  # 둘째 입 전에 떨쳐 낸다
-	assert_float(CritterPile.held(player, boss)).is_equal(float(CritterForms.PREY))
+	assert_float(CritterPile.held(player, boss)).is_equal_approx(CritterForms.PREY * tap.prey_hold, 0.01)
 	CritterForms.start(tap, ctx)
 	for i in 10:
 		await get_tree().physics_frame
