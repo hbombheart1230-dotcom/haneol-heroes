@@ -35,7 +35,7 @@ func test_each_event_has_its_own_picture_and_warms_it() -> void:
 		assert_array(FxWarmup.collect([d])["flow"]).contains([d.art.shader()])
 	assert_int(seen.size()).is_equal(3)
 	assert_object(_data("four_avalanche").art.slide).is_not_null()
-	assert_array(FxWarmup.collect([_data("four_avalanche")])["flow"]).contains([SnowBalls.SHADER, SnowBalls.MASS])
+	assert_array(FxWarmup.collect([_data("four_avalanche")])["flow"]).contains([SnowBalls.SHADER])
 
 
 func test_picture_covers_the_hit_area() -> void:
@@ -75,13 +75,11 @@ func test_picture_lives_from_warning_to_the_cleared_tail() -> void:
 		assert_bool(ev.art.visible).is_false()
 
 
-## 눈의 앞 끝은 칠 때 맞는 띠의 아래 끝에 닿고, 걷힐 때는 위부터 짧아진다. 눈덩이는 옆 끝을 넘지 않는다.
+## 눈의 앞 끝은 칠 때 맞는 띠의 아래 끝에 닿는다. 눈덩이는 옆 끝을 넘지 않는다.
 func test_snow_reaches_the_far_edge_at_the_strike() -> void:
 	var a := _data("four_avalanche").art
 	assert_float(EventSlide.fell(a, a.fall_time)).is_equal(0.0)
 	assert_float(EventSlide.fell(a, 0.0)).is_equal(1.0)
-	assert_float(EventSlide.left_px(a, 200.0, a.stay_time)).is_equal(200.0)
-	assert_float(EventSlide.left_px(a, 200.0, a.stay_time + a.clear_time)).is_equal(0.0)
 	var s := EventSlide.make(a, Vector2.ZERO, Vector2(320, 100))
 	add_child(auto_free(s))
 	s.fall(0.0)
@@ -111,3 +109,12 @@ func test_smashed_snow_stays_inside_the_band() -> void:
 		for b in s._balls.bits:
 			assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
 			assert_float(b.at.y + b.r).is_less_equal(100.01)
+
+
+## 눈덩이는 큰 것 서넛과 잔 것이 섞인다 (줄지어 선 솜뭉치가 아니게).
+func test_snow_lumps_mix_big_and_small() -> void:
+	var a := _data("four_avalanche").art
+	assert_int(a.big).is_between(3, 4)
+	assert_float(a.big_px.x).is_greater(a.small_px.y * 2.0)
+	var s: EventSlide = auto_free(EventSlide.make(a, Vector2.ZERO, Vector2(320, 100)))
+	assert_int(s._big.filter(func(b: Vector4) -> bool: return b.z >= a.big_px.x).size()).is_equal(a.big)

@@ -5,6 +5,7 @@ shader_type canvas_item;
 
 uniform vec2 half_px = vec2(300.0, 200.0);  // 맞는 넓이의 절반
 uniform vec2 way = vec2(0.0, 1.0);
+uniform vec2 bodies[12];  // 영웅과 적의 발 자리 (가운데에서 px, 없으면 아주 멀리)
 uniform float run = 0.0;   // 흐른 px (소용돌이는 라디안)
 uniform float grow = 0.0;  // 예고 0 → 1
 uniform float hit = 0.0;   // 쳤다
@@ -53,8 +54,10 @@ void fragment() {
 	float b = sd + 20.0 * sin(a * 0.0105 - run * 0.004 + seed * 6.0) + 9.0 * sin(a * 0.021 + sd * 0.008 - run * 0.007);  // 줄기가 함께 너울진다
 	float lag = (at_px(vec2(b * 0.4, seed * 700.0), 30.0) - 0.5) * 0.7;  // 줄기마다 앞서거나 뒤처진다
 	float left = smoothstep(-2.0, 6.0, d) * smoothstep(0.0, 0.15, e + lag * 0.6 + 0.3 - gone * 1.6);
-	float here = left * smoothstep(0.0, 0.14, grow);  // 맞는 넓이 전체의 옅은 그늘: 예고 처음부터 (1초 전에 "여기"가 읽힘)
 	float on = left * smoothstep(0.0, 0.15, grow * 2.0 - e - lag * 0.8);
+	float comb = at_px(vec2(a * 0.10, b), 9.0);  // 바람결
+	left *= smoothstep(-6.0, 44.0, d + (comb - 0.5) * 90.0 - 4.0);  // 바탕의 둘레는 바람결을 따라 풀린다
+	float here = left * smoothstep(0.0, 0.14, grow);  // 맞는 넓이 전체의 옅은 그늘: 예고 처음부터 (1초 전에 "여기"가 읽힘)
 	float power = mix(0.8, 1.0, hit);
 	float few = mix(0.45, 0.22, hit);
 	float wide = gusts(a, b, 330.0, 46.0, run, few + 0.12, 3.0, d);
@@ -62,9 +65,14 @@ void fragment() {
 	float mid = gusts(a, b + 13.0, 230.0, 27.0, run * 1.25, few + 0.1, 11.0, d);
 	float fine = gusts(a, b + 5.0, 150.0, 12.0, run * 1.5, few + 0.3, 23.0, d);
 	float film = smoothstep(0.42, 0.62, at_px(vec2(a * 0.45, b), 46.0));  // 바람 쪽으로 쓸린 땅의 눈
-	vec4 o = over(vec4(0.0), deep_col.rgb, 0.24 * here + 0.40 * under * on);
-	o = over(o, core_col.rgb, (0.08 + 0.34 * film) * mix(here * 0.5, on, on) * power);
-	o = over(o, mix(body_col.rgb, core_col.rgb, 0.75), wide * 0.88 * on * power);
-	o = over(o, hot_col.rgb, max(mid * 0.95, fine * 0.85) * on * power);
+	float near = 1.0;  // 몸 앞에서는 획이 옅다
+	for (int i = 0; i < 12; i++) {
+		near = min(near, smoothstep(34.0, 104.0, length((p - bodies[i] + vec2(0.0, 26.0)) * vec2(1.0, 0.8))));
+	}
+	float ink = on * power * mix(0.28, 1.0, near);
+	vec4 o = over(vec4(0.0), deep_col.rgb, 0.24 * here + 0.40 * under * on * mix(0.4, 1.0, near));
+	o = over(o, core_col.rgb, (0.08 + 0.34 * film) * max(here * 0.5, on * left) * power);
+	o = over(o, mix(body_col.rgb, core_col.rgb, 0.75), wide * 0.88 * ink);
+	o = over(o, hot_col.rgb, max(mid * 0.95, fine * 0.85) * ink);
 	COLOR = o;
 }

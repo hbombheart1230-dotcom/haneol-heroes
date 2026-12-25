@@ -2,11 +2,12 @@ class_name EventArt
 extends Node2D
 ## 전장 사건의 바닥 그림 (EventArtData, 31): 예고 동안 "여기"가 차오르고 → 친 뒤(남는 동안) 온 힘 → 끝나면 꼬리부터 걷힌다.
 ## 그림의 자리 = 맞는 자리 (둘레만 들쭉날쭉: 바깥 8px, 안 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
-## 그리기: 자리마다 바닥 하나 (눈사태는 EventSlide가 둘 더). 난수는 VfxRng.
+## 그리기: 자리마다 바닥 하나 (눈사태는 EventSlide가 하나 더). 난수는 VfxRng.
 
 const WIND := preload("res://shaders/event_wind.gdshader")
 const SHADE := preload("res://shaders/event_snowfall.gdshader")
 const WHIRL := preload("res://shaders/event_whirl.gdshader")
+const BODIES := 12  ## event_wind의 bodies 수
 const OUT := 10.0  ## 들쭉날쭉한 둘레 몫의 여유 px
 
 var ev: BattleEvent
@@ -16,6 +17,7 @@ var after := 0.0  ## 끝난 뒤(남는 자리가 다한 뒤) 흐른 초
 var _run := 0.0
 var _live := false
 var _slides: Array[EventSlide] = []
+var _next_look := 0.0
 
 
 static func make(e: BattleEvent) -> EventArt:
@@ -35,6 +37,7 @@ func begin() -> void:
 	struck = false
 	after = 0.0
 	_run = VfxRng.range_f(0.0, 40.0)
+	_next_look = 0.0
 	visible = true
 	RenderingServer.canvas_item_set_draw_index(ev.get_canvas_item(), -1)  # 다른 장치(들불·불씨 예고) 아래에 (노드 차례는 그대로)
 	var m := material as ShaderMaterial
@@ -87,7 +90,33 @@ func _process(delta: float) -> void:
 		_run += delta * lerpf(d.spin.x, d.spin.y, grow)
 	else:
 		_run += delta * lerpf(d.speed.x, d.speed.y, grow)
+	if d.kind == EventArtData.Kind.BLIZZARD:
+		_look(delta)
+	elif d.kind == EventArtData.Kind.AVALANCHE:
+		(material as ShaderMaterial).set_shader_parameter("fall", 1.0 if struck else EventSlide.fell(d, ev.data.warn_time * (1.0 - grow)))
 	_show(grow)
+
+
+## 바람 줄기가 옅어질 몸들: 영웅과 자리 안팎의 적 (초당 15번, 한 자리 사건).
+func _look(delta: float) -> void:
+	_next_look -= delta
+	if _next_look > 0.0 or ev.host == null or ev.spots.is_empty():
+		return
+	_next_look = 1.0 / 15.0
+	var at := PackedVector2Array()
+	var p := ev.host.player
+	if p and is_instance_valid(p):
+		at.append(p.global_position - ev.spots[0])
+	var box := Rect2(-half(), half() * 2.0).grow(60.0)
+	for e in ev.host.enemies():
+		if at.size() >= BODIES:
+			break
+		var q := (e as Node2D).global_position - ev.spots[0]
+		if box.has_point(q):
+			at.append(q)
+	while at.size() < BODIES:
+		at.append(Vector2(99999, 99999))
+	(material as ShaderMaterial).set_shader_parameter("bodies", at)
 
 
 ## 끝난 뒤 다 걷힐 때까지 (순수): 눈사태는 덮여 있다가 걷힌다.

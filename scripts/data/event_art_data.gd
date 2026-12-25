@@ -16,9 +16,12 @@ enum Kind { BLIZZARD, AVALANCHE, WHIRL }
 ## 치기 전 이 초 동안 눈의 앞 끝이 자리 위 끝에서 아래 끝까지 내려온다 (칠 때 닿는다). 친 뒤 덮여 있는 초.
 @export var fall_time: float = 0.45
 @export var stay_time: float = 0.35
-## 앞에서 구르는 눈덩이 수와 반지름 px.
-@export var balls: int = 11
-@export var ball_px: Vector2 = Vector2(20, 38)
+## 앞머리에서 구르는 큰 덩이와 잔 덩이의 수와 반지름 px, 뒤로 피는 가루의 초당 수.
+@export var big: int = 4
+@export var big_px: Vector2 = Vector2(42, 62)
+@export var small: int = 16
+@export var small_px: Vector2 = Vector2(5, 20)
+@export var powder: float = 60.0
 @export_group("소용돌이")
 ## 도는 빠르기 (초당 라디안): 예고 처음 → 끄는 동안.
 @export var spin: Vector2 = Vector2(0.7, 2.6)
