@@ -81,13 +81,18 @@ static func hurt(fb: Feedback, big: bool) -> bool:
 	return true
 
 
+## 맞음 진동 뒤 쉬는 중인가.
+static func resting(fb: Feedback) -> bool:
+	return fb != null and Time.get_ticks_msec() / 1000.0 < fb._haptic_rest
+
+
 ## 진동 하나 부탁 (Feedback.haptic): haptic_min_gap 안에 다시 오면 무시 (더 센 진동만 덮어씀, Haptics.passes_gap). 진동했으면 true.
 ## notice = 알림(필살 예고·우두머리 등장…): 맞은 뒤 쉼(hurt)에도 나간다. 그 밖(내 공격·내닫기·처치)은 쉰다.
 static func request(fb: Feedback, ms: int, amplitude: float, notice: bool = false) -> bool:
 	if Haptics.probe.is_valid():
 		Haptics.probe.call(ms, amplitude)
 	var now := Time.get_ticks_msec() / 1000.0
-	if now < fb._haptic_rest and not notice:
+	if resting(fb) and not notice:
 		return false
 	if not Haptics.passes_gap(now - fb._last_haptic, fb.feel.haptic_min_gap, ms * amplitude, fb._last_haptic_power):
 		return false

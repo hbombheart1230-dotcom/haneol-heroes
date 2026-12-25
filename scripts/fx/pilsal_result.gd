@@ -153,6 +153,7 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 	if not BigMoment.fire(&"pilsal_hit"):
 		fb.play(&"thud", 0.0, 0.55)
 		fb.play(&"gugak_big", 0.0, 0.7)
+	fb._last_haptic = -INF  # 방금 나간 평소 맞음 진동을 이 진동이 대신한다 (간격 규칙에 안 걸리게)
 	HapticPlayer.request(fb, d.haptic_ms, d.haptic_amp, true)
 
 

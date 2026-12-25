@@ -10,6 +10,8 @@ const PATH := "res://data/feel/hurt_cue.tres"
 @export var veil: Color = Color(0.04, 0.04, 0.06, 0.58)
 ## 큰 적에 가린 채 맞으면 (HeroOcclusion): 영웅을 못 올리므로 옅게.
 @export var covered_mult: float = 0.55
+## 막 아래 층의 필살 범위·답 표식(HurtCue.LIT)이 보이는 동안: 그것을 읽어야 하므로 아주 옅게.
+@export var lit_mult: float = 0.25
 ## 그대로 머무는 시간 → 걷히는 시간 (실제 초).
 @export var hold: float = 0.12
 @export var hold_big: float = 0.20

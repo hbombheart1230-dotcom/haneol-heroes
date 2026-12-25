@@ -224,3 +224,25 @@ func test_normal_hit_no_longer_uses_the_gold_edge() -> void:
 	assert_float(v.strength()).is_equal(0.0)
 	p.light_hurt.emit(1)
 	assert_float(v.strength()).is_greater(0.0)
+
+
+## 필살 범위·답 표식은 막보다 아래 층이라, 떠 있는 동안은 막이 아주 옅다.
+func test_pilsal_warnings_keep_the_veil_thin() -> void:
+	var c := _cue(_player())
+	var warn: Node2D = auto_free(Node2D.new())
+	add_child(warn)
+	warn.add_to_group(HurtCue.LIT)
+	c.show_hit(true, Vector2.LEFT)
+	assert_float(c.self_modulate.a).is_equal_approx(c.data.lit_mult, 0.001)
+	warn.visible = false
+	c._step()
+	assert_float(c.self_modulate.a).is_equal(1.0)
+
+
+## 맞음 진동 뒤 쉼을 알 수 있다 (위험 진동은 그 뒤로 밀린다).
+func test_resting_covers_the_whole_pattern() -> void:
+	var fb := _feedback()
+	assert_bool(HapticPlayer.resting(fb)).is_false()
+	assert_bool(HapticPlayer.resting(null)).is_false()
+	HapticPlayer.hurt(fb, true)
+	assert_bool(HapticPlayer.resting(fb)).is_true()

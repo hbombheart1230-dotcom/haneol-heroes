@@ -7,6 +7,10 @@ extends Node2D
 
 ## 막이 떠 있어 영웅을 올려 그릴 층 (0 = 안 올림). PlayerSpriteLook·HeroHpBar가 읽는다.
 static var lift_z := 0
+## 맞은 순간 올린 것을 뺀 영웅 그림의 제 층 (HeroOcclusion이 "기술 그림 위의 영웅"인지 볼 때).
+static var own_z := 0
+## 막 아래 층에 그려지지만 어두워지면 안 되는 예고 (필살 범위·답 표식).
+const LIT := &"hurt_cue_lit"
 static var _live: HurtCue
 
 var player: Player
@@ -119,11 +123,22 @@ func _step() -> void:
 	lift_z = data.hero_z if k > 0.0 else 0
 	var cam := get_viewport().get_camera_2d()
 	global_position = cam.get_screen_center_position() if cam else player.global_position
-	self_modulate.a = k * (data.covered_mult if HeroOcclusion.hero_covered else 1.0)
+	k *= _thin()
+	self_modulate.a = k
 	_dim(k)
 	_mark.global_position = player.global_position - Vector2(0, data.body_up)
 	queue_redraw()
 	_mark.queue_redraw()
+
+
+## 막을 옅게 하는 몫: 큰 적에 가렸거나, 막 아래 예고가 떠 있을 때.
+func _thin() -> float:
+	var m := data.covered_mult if HeroOcclusion.hero_covered else 1.0
+	for n in get_tree().get_nodes_in_group(LIT):
+		var c := n as CanvasItem
+		if c and c.is_visible_in_tree():
+			return minf(m, data.lit_mult)
+	return m
 
 
 func _clear() -> void:

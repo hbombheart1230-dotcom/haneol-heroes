@@ -43,6 +43,9 @@ func on_level_up(_level: int) -> void:
 	card_pulse = 0.6
 
 
+var _buzz := false  # 위험 진동이 맞음 진동 뒤로 밀려 기다림
+
+
 func on_cards_used() -> void:
 	card_pulse = 0.4
 
@@ -63,8 +66,11 @@ func tick(delta: float) -> void:
 			big.on_hp(_last_hp, hp, player.health.max)
 		_last_hp = hp
 		var real := delta / maxf(Engine.time_scale, 0.001)  # 타격 멈춤·느려짐과 상관없이 실제 시간
-		if low.tick(real, hp_ratio()) and not player.health.is_dead():
-			Haptics.pulse(low.data.low_buzz_ms, low.data.low_buzz_amp)  # '타격 진동' 끔이면 Haptics가 막는다
+		_buzz = low.tick(real, hp_ratio()) or _buzz
+		if _buzz and not HapticPlayer.resting(Feedback.instance):  # 맞음 두 박자를 덮지 않게 그 뒤에 (HurtCueData.rest)
+			_buzz = false
+			if not player.health.is_dead():
+				Haptics.pulse(low.data.low_buzz_ms, low.data.low_buzz_amp)  # '타격 진동' 끔이면 Haptics가 막는다
 
 
 func hp_ratio() -> float:

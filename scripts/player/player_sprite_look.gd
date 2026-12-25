@@ -24,6 +24,7 @@ static func apply(v: PlayerView, delta: float, feel: CombatFeelData) -> void:
 			v.player.hurt_beat.over_left = 0.0
 		else:
 			z = maxi(z, HurtFeelData.get_default().over_fx_z)
+	HurtCue.own_z = z
 	if HurtCue.lift_z > 0 and not HeroOcclusion.hero_covered:  # 맞은 순간 세상이 어두워질 때 영웅만 그대로 (HurtCue)
 		z = maxi(z, HurtCue.lift_z)
 	if v.z_index != z:
