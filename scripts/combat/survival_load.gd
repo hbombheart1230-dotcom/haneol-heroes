@@ -55,11 +55,6 @@ func reap() -> void:
 			_tex_held[tp] = ResourceLoader.load_threaded_get(tp)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		reap()  # 판을 나갈 때: 다 읽힌 것은 거둔다 (읽는 중인 것은 기다리지 않는다)
-
-
 ## 이번 바퀴 것을 쥔다 (미리 읽었으면 그것, 아니면 지금 읽기). 목록에 없는 지난 것은 놓는다.
 func hold(paths: Array) -> void:
 	var keep := {}
