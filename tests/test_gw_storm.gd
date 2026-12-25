@@ -159,25 +159,3 @@ func test_dash_numbers_are_unchanged() -> void:
 	assert_int(t.beats).is_equal(2)
 	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
 	assert_float(t.gather_radius).is_equal(200.0)
-
-
-## 넓은 길 (31): 그을음은 패 0장의 폭까지만, 넓어진 몫은 옆 줄의 갈라진 땅이 맞는 폭 끝까지 채운다.
-func test_wide_dash_adds_cracks_not_soot() -> void:
-	var s := _storm()
-	s.path_burn(Vector2.ZERO, Vector2(200, 0), 275.0)
-	assert_float(GwStorm.soot_half(275.0)).is_equal(GwStorm.soot_half(110.0))
-	assert_float(GwStorm.soot_half(97.0)).is_equal(97.0)
-	assert_int(s._trails.live()).is_equal(1 + GwStorm.run_lanes(275.0).size())
-	assert_float(GwStorm.run_lanes(275.0)[1]).is_between(275.0 * 0.5 * 0.7, 275.0 * 0.5)
-
-
-## 완성의 두 번째 울림 (31): 흙과 돌만 솟고 번개 겹은 안 켜진다, 다 살면 비워진다.
-func test_erupt_is_earth_only_and_empties() -> void:
-	var s := _storm()
-	s.erupt(Vector2.ZERO, 200.0, 0.1)
-	assert_int(s._clods.live()).is_equal(GwStorm.ERUPTS)
-	for l: GwStormLayer in [s._bolts, s._big, s._arcs, s._runs, s._sparks, s._glow]:
-		assert_int(l.live()).is_equal(0)
-	for i in 90:
-		s._process(1.0 / 60.0)
-	assert_int(s._clods.live()).is_equal(0)

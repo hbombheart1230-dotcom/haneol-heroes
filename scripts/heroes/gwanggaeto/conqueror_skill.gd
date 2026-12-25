@@ -84,9 +84,6 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, again: bool = false) -
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
 					_burst(ctx, center)
-					var storm := GwStorm.of(ctx.fx) if again and is_instance_valid(ctx.fx) else null
-					if storm:  # 되찍기의 쾅: 땅이 솟는다 (31)
-						storm.erupt(center, radius)
 					ctx.shake(0.5 * sk)
 					if not again:
 						_core_stop(ctx, center, targets))

@@ -150,7 +150,7 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 		var d := _build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef
 		var w := float(g.scaled_def(d).get("width"))
 		var lanes := GwStorm.run_lanes(w)
-		assert_int(lanes.size()).is_equal(4 if w >= 200.0 else 2)
+		assert_int(lanes.size()).is_equal(2)
 		assert_float(lanes[1]).is_between(was + 5.0, w * 0.5)
 		was = lanes[1]
 

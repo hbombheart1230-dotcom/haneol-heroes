@@ -254,9 +254,6 @@ class AftershockRun extends SkillRun:
 		left -= delta
 		if left <= 0.0 and not finished:
 			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir)
-			var storm := GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
-			if storm:  # 완성은 두 번째 울림에 땅이 솟는다 (31: 넓게 패와 같아 보였다)
-				storm.erupt(center, skill.radius, skill.beat_interval * maxi(skill.beats - 1, 0))
 			finished = true
 		return finished
 
