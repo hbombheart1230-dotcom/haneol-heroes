@@ -65,7 +65,7 @@ func test_hit_and_dash_line_format_unchanged() -> void:
 		"tag": "화살", "ctr": "-", "wind": 0.5, "floor": 1, "sfx": 0, "vis0": 1, "vis": 1, "hid": 0, "behind": 0, "state": "-",
 		"multi": 0, "dist": 100, "lv": 2, "near": 1, "tells": 0, "row": "hit", "hero": "yi_sun_sin", "ch": 2, "ch_max": 4}
 	assert_str(HitRecord.line(h)).is_equal(
-		"1.00,w1,2,arrow,archer,grunt,projectile,화살,-,0.50,1,0,1,1,0,0,-,0,100,2,1,0,hit,yi_sun_sin,2,4,,,,")
+		"1.00,w1,2,arrow,archer,grunt,projectile,화살,-,0.50,1,0,1,1,0,0,-,0,100,2,1,0,hit,yi_sun_sin,2,4,,,,,")  # 맨 뒤 빈칸 하나 = insides (31)
 
 
 ## 진짜 판: skill_cast(COUNTER)·패 고르기가 줄이 된다. 반격 아닌 칸은 줄이 없다.

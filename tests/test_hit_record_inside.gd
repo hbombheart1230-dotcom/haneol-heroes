@@ -119,11 +119,9 @@ func test_shot_has_no_area() -> void:
 
 func test_reads_only() -> void:
 	var e := _foe(Vector2(0, -200), EnemyAttackData.Kind.CHARGE, Vector2.DOWN)
-	seed(7)
+	FightRng.seed_run(5)  # 전역 난수도 같은 씨앗
 	var want := randi()
-	FightRng.seed_run(5)
 	var fight := FightRng.f()
-	seed(7)
 	FightRng.seed_run(5)
 	HitRecordInside.cell(_p, [e])
 	assert_int(randi()).is_equal(want)
