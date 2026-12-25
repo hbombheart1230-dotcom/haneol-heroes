@@ -5,12 +5,12 @@ extends RefCounted
 ##  - 많이: 한 줄이 칠 때마다 가운데에서 판정 고리까지 퍼지는 글자 물결이 된다.
 ##  - 작은 글자는 둘 중 하나라도 고르면 성기게. 줄 수(그리기)는 늘지 않는다.
 
-const BIG := 0.35        ## 넓게 한 장마다 바깥 글자가 커지는 몫 (4장 2.4배)
-const EDGE_IN := 22.0    ## 큰 글자 줄을 안으로 당기는 px (4장 기준): 글자 끝이 맞는 끝을 크게 넘지 않게
+const BIG := 0.55        ## 넓게 한 장마다 바깥 글자가 커지는 몫 (4장 3.2배)
+const EDGE_IN := 32.0    ## 큰 글자 줄을 안으로 당기는 px (4장 기준): 글자 끝이 맞는 끝을 크게 넘지 않게
 const THIN := 1.6        ## 작은 글자의 성긴 정도
-const WAVE_SIZE := 1.5
+const WAVE_SIZE := 2.0
 const WAVE_FROM := 0.42   ## 물결이 태어나는 자리 (판정 반지름의 몫)
-const WAVE_GAP := 58.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
+const WAVE_GAP := 84.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
 
 
 ## 패를 하나라도 골랐나.
@@ -50,6 +50,7 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		var size := 1.0 + BIG * wide
 		o.glyph_scale *= size
 		o.glyph_color.a = 1.0
+		consonants(o, inner)
 		o.draw_offset = -EDGE_IN * minf(wide / 4.0, 1.0)
 		thin(o, size)
 	elif many > 0 and k == (1 if wide > 0 else 0):
@@ -57,14 +58,24 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		o.draw_offset = o.wave_r * WAVE_FROM - o.radius
 		o.glyph_scale *= WAVE_SIZE
 		o.glyph_color.a = 1.0
+		consonants(o, inner)
 		thin(o, maxf(o.glyphs.length() * WAVE_GAP / (TAU * inner.radius), 1.0))
+
+
+## 큰 줄은 가운데 줄과 같은 닿소리로 (홀소리 ㅡㅣ는 크게 쓰면 글자가 아니라 막대로 읽힌다).
+static func consonants(o: OrbitGlyphs, inner: OrbitGlyphs) -> void:
+	var base := inner.glyphs.substr(0, inner.hit_count) if inner.hit_count > 0 else inner.glyphs
+	var s := ""
+	for i in o.glyphs.length():
+		s += base[i % base.length()]
+	o.glyphs = s
 
 
 ## 글자를 1/by로 성기게 (판정 점 수 hit_count는 그대로). 고르게 다시 둘러선다.
 static func thin(o: OrbitGlyphs, by: float) -> void:
 	if o._band:  # 이미 그린 줄은 글자 수를 못 바꾼다
 		return
-	var n := maxi(roundi(o.glyphs.length() / maxf(by, 1.0)), 6)
+	var n := maxi(roundi(o.glyphs.length() / maxf(by, 1.0)), maxi(o.hit_count, 6))
 	if n >= o.glyphs.length():
 		return
 	o.glyph_stagger *= float(o.glyphs.length()) / n
