@@ -48,10 +48,12 @@ extends Resource
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
 @export var beat: float = 0.55
 @export var beat_over: float = 0.8
+## 지옥의 beat_over (beat과 같으면 도형은 안 보고 때만 어긋나면 된다).
+@export var beat_over_hell: float = 0.55
 @export var chain_wait: float = 1.0
 @export var round_rest: float = 0.6
 ## 난이도(보통·어려움·지옥)마다 round_rest의 몫.
-@export var round_rest_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.3])
+@export var round_rest_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.0])
 ## 앞 적장의 돌진이 끝나고 다음 적장의 돌진 예고까지 (초) · 기다리는 기마가 도는 거리 (px).
 @export var rush_gap: float = 0.8
 @export var rush_orbit: float = 300.0

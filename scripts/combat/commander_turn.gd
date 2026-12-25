@@ -82,8 +82,12 @@ static func holds(e: Enemy) -> bool:
 			return _wait()  # 이어치기 사이
 		if not telling:
 			continue
+		if o.data.is_boss and e.difficulty_mode >= 1:  # 어려움·지옥의 대장 예고 중: 치는 때만 어긋나게 (중장이 다 멈춰 대장 싸움이 느슨해지지 않게)
+			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap):
+				return _wait()
+			continue
 		var after := mine - CommanderSpacing.strike_in(b)
-		if after < d.beat or p == null or e.difficulty_mode < 1 or (after < d.beat_over and overlaps(e, p, b)):
+		if after < d.beat or p == null or e.difficulty_mode < 1 or (after < (d.beat_over if e.difficulty_mode < 2 else d.beat_over_hell) and overlaps(e, p, b)):
 			return _wait()
 	return false
 
