@@ -106,5 +106,5 @@ func _grab() -> void:
 	f.store_string("\n".join(_lines))
 	f.close()
 	print("[ring-movie] done %d" % _n)
-	BossSim.reset_globals()
-	quit()
+	RenderingServer.frame_post_draw.disconnect(_grab)
+	_limit = 0.0  # 판을 시간 끝으로 마치고 game_autopilot이 끝낸다 (장면을 내리고 정적 시계를 푼 뒤 quit). 여기서 바로 quit하면 판이 쥔 람다가 남아 종료코드 134가 났다
