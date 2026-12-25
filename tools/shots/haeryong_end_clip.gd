@@ -45,7 +45,7 @@ func _rows(b: RunBuild, slot: StringName, wide: int, many: int) -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
-	var card: StringName = StringName(a[1]) if a.size() > 1 else &"major_trail"
+	var slot_name: String = a[1] if a.size() > 1 else "tap"  # tap(해룡참 완성) | counter(울돌목 완성)
 	var stage: StringName = StringName(a[2]) if a.size() > 2 else &"myeongnyang_1597"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
@@ -70,7 +70,7 @@ func _run() -> void:
 		await process_frame
 	_clear()
 	await process_frame
-	_rows(b, &"tap", SkillRows.full(), SkillRows.full())
+	_rows(b, StringName(slot_name), SkillRows.full(), SkillRows.full())
 	var boss: EnemyData = load("res://data/enemies/boss_general.tres")
 	_spawn(spawner, player, soldier, 8, 230.0, 0.3)
 	_spawn(spawner, player, boss, 1, 330.0, -PI / 2.0)
@@ -81,10 +81,13 @@ func _run() -> void:
 	var lines := PackedStringArray()
 	var total := int(SECS * 60.0)
 	for f in total:
-		if f == 30 or f == 110 or f == 190:
+		if f == 30 or ((f == 110 or f == 190) and slot_name == "tap"):
 			caster.aim.dir = Vector2.UP
-			caster.reset_cooldown(SkillCaster.Slot.TAP)
-			caster.cast(SkillCaster.Slot.TAP, 0.0)
+			var sl := SkillCaster.Slot.TAP if slot_name == "tap" else SkillCaster.Slot.COUNTER
+			caster.reset_cooldown(sl)
+			if sl == SkillCaster.Slot.COUNTER:
+				caster.open_counter(1.0)
+			caster.cast(sl, 0.0)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
