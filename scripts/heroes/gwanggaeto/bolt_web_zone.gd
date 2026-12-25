@@ -7,12 +7,15 @@ extends DamageZone
 const AFTER := 0.16  ## 큰 벼락이 걷히고 첫 줄이 튀기까지 (초)
 const STEP := 0.1    ## 한 번 튀는 간격 (초)
 const WAVES := [2, 3, 3, 3]  ## 튈 때마다 이어지는 줄 수
+const SHORT := 55.0  ## 이보다 짧은 줄이 가장 세고
+const LONG := 105.0  ## 이보다 긴 줄은 제 몫만 (px)
 const HOLD := 0.16   ## 다 이어진 뒤 함께 번쩍이기까지 (초)
 const SFX := &"mat_lightning"
 
 var wait: float = 0.0   ## 큰 벼락이 꽂힐 때까지 (초)
 var first: Enemy        # 큰 벼락이 꽂히는 적
 var at: Vector2         # 그 자리 (먼저 쓰러져도 거기서 잇는다)
+var near_k: float = 1.0  ## 짧은 줄의 배율
 var root_damage: int = 0  ## 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 피해
 var count: int = 11     ## 이어지는 적의 상한
 var link: float = 190.0  ## 한 칸의 길이 (px)
@@ -61,8 +64,8 @@ func _spread(n: int) -> bool:
 		var to: Enemy = best[2]
 		foes.erase(to)
 		var set_no := storm.web_link(_root(best[1]), to.global_position) if is_instance_valid(storm) else 0
-		links.append({"from": best[1], "to": to, "b": to.global_position, "set": set_no})
-		ctx.tick_hit(to, damage)
+		links.append({"from": best[1], "to": to, "b": to.global_position, "set": set_no, "hit": amount(best[0])})
+		ctx.tick_hit(to, links[-1].hit)
 		got += 1
 	if got > 0 and Feedback.instance:
 		Feedback.instance.play(SFX, 0.0, 1.0 + 0.08 * ticks)
@@ -87,7 +90,12 @@ func _flash() -> void:
 		ctx.tick_hit(first, root_damage)
 	for l: Dictionary in links:
 		if _here(l.to):
-			ctx.tick_hit(l.to, damage)
+			ctx.tick_hit(l.to, l.hit)
+
+
+## 길이 px인 줄 하나가 한 번에 주는 피해 (짧을수록 세다).
+func amount(px: float) -> int:
+	return maxi(roundi(damage * lerpf(near_k, 1.0, clampf((px - SHORT) / (LONG - SHORT), 0.0, 1.0))), 1)
 
 
 ## i번째 이어진 적의 발밑 (-1 = 큰 벼락 자리).
