@@ -294,7 +294,7 @@ func web_link(a: Vector2, b: Vector2) -> int:
 func web_flash(a: Vector2, b: Vector2, set_no: int) -> void:
 	var xf := _along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0, 1.0)
 	_live_top.put(xf, _now, 0.03, set_no, 6.0, 6.0, 0.3)
-	_live.put(xf, _now, 0.03, set_no, 6.0, 2.0, 0.3)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 2.0, 0.3)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).
