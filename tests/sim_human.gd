@@ -131,8 +131,8 @@ static func believed_pos(a: EnemyAttack, p: Vector2) -> Vector2:
 ## 바닥을 아는가: 가(없음)는 남기는 공격만, 다(늦게 뜸)는 뜬 뒤 반응 지연만큼 지났을 때, 그 밖은 늘.
 static func floor_known(a: EnemyAttack) -> bool:
 	var ts := TellShowData.get_default()
-	if TellShowData.flanked(a):
-		return true  # 양옆 띠가 깔린 줄은 가운데도 처음부터 보인다
+	if TellShowData.middle_told(a):
+		return true  # 양옆 띠·둘레 원이 깔린 공격은 가운데도 처음부터 보인다
 	match ts.mode_for(a.tell_level):
 		TellShowData.Mode.NONE:
 			return ts.keeps_floor(a.data)
