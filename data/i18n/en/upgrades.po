@@ -1170,8 +1170,8 @@ msgstr "Blade Gale width +10%"
 msgid "충전 시간 -16%"
 msgstr "Charge time -16%"
 
-msgid "반격 범위 +8%\n검기가 10% 더 멀리"
-msgstr "Counter range +8%\nSword waves fly 10% farther"
+msgid "반격이 더 넓게 벤다\n검기가 10% 더 멀리"
+msgstr "Counter cuts wider\nSword waves fly 10% farther"
 
 msgid "울돌목 · 거듭 칼"
 msgstr "Roaring Strait · Second Blade"
@@ -1212,8 +1212,8 @@ msgstr "Blade Gale: 3 more cuts"
 msgid "기를 더 빨리 모은다"
 msgstr "Charge faster"
 
-msgid "울돌목이 더 멀리 닿는다"
-msgstr "Roaring Strait reaches farther"
+msgid "울돌목이 더 넓게 벤다"
+msgstr "Roaring Strait cuts wider"
 
 msgid "울돌목이 한 번 더 벤다"
 msgstr "Roaring Strait cuts again"

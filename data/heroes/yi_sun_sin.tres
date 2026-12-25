@@ -262,6 +262,7 @@ radius = 260.0
 damage = 60
 knockback = 520.0
 cone_deg = 140.0
+straight_deg = 140.0
 cuts = 3
 cut_gap = 0.08
 more_gap = 0.08
