@@ -40,6 +40,9 @@ extends SkillDef
 @export var pair_free: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("넓게 바깥 띠 (31, 메인 12-25)")
+## 넓게 패가 쌓는 바깥 띠 폭(px). 고리는 밖으로 옮기지 않고 안쪽 자리는 그대로, 이만큼 바깥으로 맞는 띠가 두꺼워진다 (GlyphWideBand).
+@export var wide_px: float = 0.0
 @export_group("완성 (정음진, 메인 12-25)")
 ## 0보다 크면 이 경지(flair) 이상 완성에서 곧은 노란 부챗살을 뺀다: 시전 별 터짐(vfx_cast)과 맞는 자리 줄기(HitImpact 3줄). 판정·피해는 그대로. 0이면 끔.
 @export var no_fans_from_flair: int = 0
@@ -124,6 +127,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		var old := GlyphSingle.same(GlyphSingle.live(ctx.player.get_tree()), self, follow, center)
 		if old:
 			GlyphSingle.renew(old, self, ctx)
+			GlyphWideBand.attach(old, wide_px)
 			return _opened(ctx, center)
 	var gone: Array[OrbitGlyphs] = []
 	if max_rings > 0:
@@ -224,6 +228,7 @@ static func echo_age(inner_age: float, late: float) -> float:
 
 
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
+	GlyphWideBand.attach(inner, wide_px)  # 줄 그림이 띠 폭을 읽는다 (GlyphRows.dress)
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
 	inner.set_meta(&"level", vfx_level)
 	if band_gap > 0.0 and GlyphRows.picked(vfx_level):
@@ -232,6 +237,8 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 	if band_gap > 0.0:
 		offs = GlyphRows.seats(offs, vfx_level)
 		n = offs.size()
+		if not inner.has_meta(&"boosted") and GlyphRows.boost_inner(inner, vfx_level, n + 1):  # 31: 안쪽 줄 글자도 키워 두 줄이 한 기술로 보이게
+			inner.set_meta(&"boosted", true)
 	for k in n:
 		var o := OrbitGlyphs.new()
 		o.ctx = ctx
