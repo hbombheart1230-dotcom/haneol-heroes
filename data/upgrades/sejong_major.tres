@@ -203,7 +203,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"gale_ratio"
 op = 0
-value = 2.0
+value = 1.5
 
 [sub_resource type="Resource" id="Up_jeong_gale"]
 script = ExtResource("2_up")

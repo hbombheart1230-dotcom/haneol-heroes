@@ -5,6 +5,9 @@ const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
 const FULL := {&"jeong_wide": 3, &"jeong_dmg": 3, &"glyph_burst": 1}
 
+var _was: Feedback
+var _swapped := false
+
 
 func _finish(form: StringName, foes: Array) -> Dictionary:
 	var cards := FULL.duplicate()
@@ -36,8 +39,21 @@ func _run(fx: Node, secs: float) -> void:
 			fx._physics_process(DT)
 
 
+## 층을 보는 시험만: 바닥 층 값을 아는 Feedback (트리에 넣지 않는다).
+func _feedback() -> void:
+	_was = Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	Feedback.instance = fb
+	_swapped = true
+
+
 func after_test() -> void:
 	super.after_test()
+	if _swapped:
+		Feedback.instance = _was
+		_swapped = false
 	for n in get_children():
 		if n is StampLetterFx or n is GaleLettersFx or n is GlyphWriter or n is Projectile or n is OrbitGlyphs:
 			n.free()
@@ -55,6 +71,7 @@ func test_stamp_hits_only_the_strongest_once() -> void:
 
 ## 내려찍는 0.15초만 도는 글자 층, 그때도 적 예고(테와 그 밑 채움)보다 아래. 앞뒤로는 바닥 층.
 func test_stamp_is_over_bodies_only_while_it_lands() -> void:
+	_feedback()
 	var r := _finish(&"jeong_stamp", [[Vector2(40, 0), BOSS]])
 	var fx: StampLetterFx = r.fx[0]
 	fx.set_physics_process(false)
@@ -62,6 +79,9 @@ func test_stamp_is_over_bodies_only_while_it_lands() -> void:
 	while not fx.is_queued_for_deletion():
 		fx._physics_process(DT)
 		up += 1 if fx._up else 0
+		assert_bool(fx.z_index == fx.over).is_equal(fx._up)  # 그 밖에는 늘 바닥 층
+		if not fx._up:
+			assert_int(fx.z_index).is_equal(Feedback.instance.feel.skill_art_z)
 		assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 	assert_float(up * DT).is_equal_approx(fx.d.stamp_down + fx.d.stamp_press, 0.03)
 	assert_bool(fx._up).is_false()
@@ -110,14 +130,43 @@ func test_recast_brings_the_form_and_dries_the_last_letter() -> void:
 	var s := _build(SJ, {&"jeong_wide": 3, &"jeong_dmg": 3, &"jeong_stamp": 1}).hero.kit.tap as JeongeumSkill
 	var foe := _foe(Vector2(120, 0), BOSS)
 	ctx.skill = s
+	ctx.projectile_scene = preload("res://scenes/projectile.tscn")
 	s.cast(ctx, 0.0)
+	assert_int(_fx().size()).is_equal(0)  # 고리가 도는 동안은 아직
 	s.cast(ctx, 0.0)
+	assert_int(_letters()).is_equal(0)
 	assert_int(_fx().size()).is_equal(1)
 	var first: StampLetterFx = _fx()[0]
 	_run(first, 0.6)
 	assert_bool(first.stamped).is_true()
 	StampLetterFx.spawn(ctx, foe, 1)
 	assert_float(first._t).is_greater_equal(first._hit_at + first.d.stamp_stay)
+
+
+## 고리가 다 돌아 끝날 때 (실제 길): 고른 변형만 한 번, 스물여덟 자는 없다.
+func test_ring_end_fires_the_picked_form_once() -> void:
+	for form: StringName in [&"jeong_gale", &"jeong_stamp"]:
+		var s := _build(SJ, {&"jeong_wide": 3, &"jeong_dmg": 3, &"glyph_burst": 1, form: 1}).hero.kit.tap as JeongeumSkill
+		enemies.clear()
+		_foe(Vector2(120, 0), BOSS)
+		ctx.skill = s
+		ctx.projectile_scene = preload("res://scenes/projectile.tscn")
+		s.cast(ctx, 0.0)
+		var ring: OrbitGlyphs = get_children().filter(func(n: Node) -> bool: return n is OrbitGlyphs and not (n as OrbitGlyphs).show_only)[0]
+		ring.end_now()
+		assert_int(_fx().size()).override_failure_message(String(form)).is_equal(1)
+		assert_int(_letters()).is_equal(0)
+		for n in get_children():
+			if n is OrbitGlyphs or n is StampLetterFx or n is GaleLettersFx:
+				n.free()
+
+
+## 날아오는 사이 고른 적이 쓰러지면 둘레의 다음 센 적에게 옮겨 가 찍힌다.
+func test_stamp_moves_on_when_the_foe_falls() -> void:
+	var r := _finish(&"jeong_stamp", [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])
+	r.foes[0].health.current = 0
+	_run(r.fx[0], 3.0)
+	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1])
 
 
 func test_cards_open_both_sides() -> void:

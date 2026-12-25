@@ -7,6 +7,7 @@ extends Node2D
 const COPIES := 2      ## 획마다 날아오는 조각 수 (닿으며 하나로 스민다)
 const FEET := -0.42    ## 글자 가운데 = 발밑에서 적 키의 이만큼 위
 const GROUP := &"sj_stamp"
+const CHASE := 1500.0  ## 새로 고른 적에게 옮겨 가는 빠르기 (px/초)
 
 var ctx: SkillContext
 var foe: Enemy
@@ -20,6 +21,7 @@ var _t := 0.0
 var _hit_at := 0.0
 var _up := false
 var _mat: ShaderMaterial
+var _pic: MeshInstance2D
 
 
 static func spawn(p_ctx: SkillContext, p_foe: Enemy, p_damage: int, p_over: int = 5) -> StampLetterFx:
@@ -33,7 +35,6 @@ static func spawn(p_ctx: SkillContext, p_foe: Enemy, p_damage: int, p_over: int 
 	fx.damage = p_damage
 	fx.over = p_over
 	fx.d = JeongFormData.get_default()
-	fx.tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), 45.0, 170.0)
 	p_ctx.add_to_world(fx, p_foe.global_position)
 	SjBrushMesh.under(fx)
 	return fx
@@ -59,20 +60,38 @@ func _ready() -> void:
 			mids.append(mid[i])
 	from.resize(12)
 	mids.resize(12)
-	var px := size()
-	_mat = SjBrushMesh.material({"kind": 0, "size": px, "thick": px * d.stamp_thick, "fly": d.stamp_fly, "stamp_at": _hit_at,
+	_mat = SjBrushMesh.material({"kind": 0, "fly": d.stamp_fly, "stamp_at": _hit_at,
 		"strokes": n, "from": from, "mids": mids})
-	var m := MeshInstance2D.new()
-	m.mesh = SjBrushMesh.letter(d.stamp_letter, COPIES)
-	m.material = _mat
-	m.position = Vector2(0, tall * FEET)
-	add_child(m)
+	_pic = MeshInstance2D.new()
+	_pic.mesh = SjBrushMesh.letter(d.stamp_letter, COPIES)
+	_pic.material = _mat
+	add_child(_pic)
+	_fit()
+
+
+## 글자를 고른 적의 키와 급에 맞춘다.
+func _fit() -> void:
+	tall = clampf(-GuardIcon.head_top(foe, GuardIconData.get_default()), 45.0, 170.0)
+	_mat.set_shader_parameter("size", size())
+	_mat.set_shader_parameter("thick", size() * d.stamp_thick)
+	_pic.position = Vector2(0, tall * FEET)
+
+
+## 획이 날아오는 사이 고른 적이 쓰러지면, 둘레(획이 떠나는 둘레 안)에서 다시 가장 센 적으로. 없으면 그 자리에 찍힌다.
+func _aim(delta: float) -> void:
+	if not (is_instance_valid(foe) and foe.health.is_alive()):
+		var next: Enemy = StrongestFoe.of(ctx.enemies_in_radius(global_position, d.stamp_ring)) if ctx.player and is_instance_valid(ctx.player) else null
+		if next == null:
+			return
+		foe = next
+		_fit()
+	global_position = global_position.move_toward(foe.global_position, CHASE * delta)
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if not stamped and is_instance_valid(foe):
-		global_position = foe.global_position
+	if not stamped:
+		_aim(delta)
 	if not stamped and _t >= _hit_at:
 		stamped = true
 		if ctx.player and is_instance_valid(ctx.player) and is_instance_valid(foe) and JeongForms.strike(ctx, foe, damage, true):
