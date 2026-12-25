@@ -187,26 +187,27 @@ void fragment() {
 		fz_edge = lick * min(fz_light.x, 1.0);
 		if (src.a > 0.02) {
 			float deep = fz_px * (0.45 + 1.25 * lick) * (1.0 + 1.2 * fz_light.z);  // 혀가 핥는 데만 깊이 든다
-			float spin = vnoise(cell * 0.5) * 0.7854;  // 여덟 표본의 층계를 붓결로 흩는다
+			float spin = vnoise(cell * 0.5) * 1.5708;  // 네 방향씩 두 겹 (읽기 8번): 방향을 붓결로 흩어 층계를 감춘다
 			float near_in = 0.0;
 			float far_in = 0.0;
 			float around = 0.0;
-			for (int i = 0; i < 8; i++) {
-				float ang = float(i) * 0.7854 + spin;
-				vec2 d = vec2(cos(ang), sin(ang)) * deep * px;
+			vec2 d = vec2(cos(spin), sin(spin)) * deep * px;
+			for (int i = 0; i < 4; i++) {
 				vec4 n1 = texture(TEXTURE, UV + d * 0.5);
 				near_in += a_in(UV + d * 0.5, n1.a);
 				around += lum(n1.rgb);
-				far_in += a_in(UV + d, texture(TEXTURE, UV + d).a);
+				vec2 o = (d + vec2(-d.y * px.x / px.y, d.x * px.y / px.x)) * 0.7071;  // 바깥 겹은 45도 엇갈려
+				far_in += a_in(UV + o, texture(TEXTURE, UV + o).a);
+				d = vec2(-d.y * px.x / px.y, d.x * px.y / px.x);  // 90도 (칸이 정사각이 아니어도)
 			}
 			// 윤곽에서만: 둘레가 다 몸이면 0 (면이 어느 쪽을 보든 가운데는 제 색)
-			float line = clamp((1.0 - near_in * 0.125) * 2.0, 0.0, 1.0);
-			float wash_in = clamp((1.0 - far_in * 0.125) * 2.0, 0.0, 1.0);
+			float line = clamp((1.0 - near_in * 0.25) * 2.0, 0.0, 1.0);
+			float wash_in = clamp((1.0 - far_in * 0.25) * 2.0, 0.0, 1.0);
 			float rim_l = (line * 0.75 + wash_in * wash_in * 0.45) * mix(0.35, 1.0, lick) * fz_light.x * (1.0 + 0.5 * fz_light.z);
 			float dark = lum(src.rgb);
-			float seam = smoothstep(0.03, 0.12, around * 0.125 - dark) * (1.0 - smoothstep(0.14, 0.32, dark)) * step(7.6, near_in);
+			float seam = smoothstep(0.03, 0.12, around * 0.25 - dark) * (1.0 - smoothstep(0.14, 0.32, dark)) * step(3.8, near_in);
 			float gap_l = seam * lick * fz_light.y * (1.0 + 0.6 * fz_light.z);
-			rim_l *= mix(0.5, 1.0, smoothstep(0.15, 0.45, far_in * 0.125));  // 칼·깃대·발끝처럼 가는 데는 통째로 물들지 않게 반만
+			rim_l *= mix(0.32, 1.0, smoothstep(0.2, 0.6, far_in * 0.25));  // 칼·깃대·총 끝·발끝처럼 가는 데는 통째로 물들지 않게 옅게
 			float a = clamp(max(rim_l, gap_l), 0.0, 0.88);
 			vec3 hot = mix(fz_main.rgb, fz_core.rgb, smoothstep(0.7, 1.0, line) * lick * 0.75);  // 몸은 원소색, 밝은 속은 맨 가장자리만
 			hot *= 0.9 + 0.4 * dark;  // 원래 명암이 비친다 (빛판이 되지 않게)
