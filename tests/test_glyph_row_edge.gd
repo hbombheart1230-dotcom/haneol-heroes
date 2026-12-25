@@ -52,3 +52,25 @@ func test_outermost_letters_stay_inside_the_hit_edge() -> void:
 func test_hit_edge_is_unchanged() -> void:
 	for many in [1, 2, 3, 4]:
 		assert_float(_edges(0, many, 2).y).is_equal_approx(156.0, 0.01)
+
+
+## 줄을 뺀 뒤에도 많이는 장마다 보이는 글자가 는다 (맞는 글자 수는 그대로).
+func test_each_many_card_shows_more_letters() -> void:
+	var last := 0
+	for many in [1, 2, 3, 4]:
+		_build(SEJONG)
+		var s := SEJONG.kit.tap.duplicate() as JeongeumSkill
+		s.vfx_level = SkillRows.pack(maxi(many, 1), 0, many)
+		ctx.skill = s
+		var inner := s._ring(ctx, s.radius, s.spin, Vector2.ZERO, null)
+		var hits := inner.hit_count
+		s.echo_rings(ctx, inner, Vector2.ZERO, null)
+		var seen := inner.glyphs.length()
+		for o in inner.echoes:
+			seen += o.glyphs.length()
+		print("[sj-row] 많이 %d장 보이는 글자 %d" % [many, seen])
+		assert_int(seen).is_greater(last)
+		assert_int(inner.hit_count).is_equal(hits)
+		last = seen
+		for x in inner.echoes + [inner]:
+			x.free()
