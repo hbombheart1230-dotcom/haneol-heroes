@@ -29,13 +29,13 @@ const LITTLE_SIZE := 0.9
 ## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입 (대장급은 첫 입)을 무는 순간 그 적에게서 나비 이만큼이 갈라져
 ## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
-@export var spill_bites: int = 3
+@export var spill_bites: int = 5  ## 31: 셋이던 것 (갈라진 나비가 열다섯에서 서넛으로 준 몫)
 ## 벌레 패가 있을 때 화면에 함께 있는 풀벌레 수 (작은 나비·갈라진 나비까지): 갈라짐은 이 안에서만 (31, 메인 12-26 '열 안팎').
 @export var shown_max: int = 10
 ## 줄인 나비의 몫은 한 입을 키우지 않고 옆 적 물기로 채운다 (대장급은 옆 적 물기에서 빠지니 그대로): bite_radius 배율 (작은 나비 / 갈라진 나비 / 완성의 큰 벌레).
-@export var little_reach: float = 2.2
-@export var spill_reach: float = 2.2
-@export var full_reach: float = 2.0
+@export var little_reach: float = 1.9
+@export var spill_reach: float = 3.0
+@export var full_reach: float = 3.0
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
 ## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
 @export var extra_bites: int = 0
@@ -52,7 +52,7 @@ const LITTLE_SIZE := 0.9
 ## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
 @export var long_cards: int = 0
 @export var long_bites: int = 2
-## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (29처럼 크고 적은 나비, 메인 12-26). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles) 큰 벌레가 도는 뒤의 붓 호가 길어진다 (CritterOrbit.ARC).
+## 그림만 (31): 벌레 패가 있으면 나비 그림이 이 크기(px)를 넘지 않는다 (29처럼 크고 적은 나비, 메인 12-26). '두 입 더'는 작은 나비가 나와 그 입을 물고 (_littles).
 @export var art_max: float = 90.0
 ## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
 @export var perch_px: float = 36.0
@@ -186,7 +186,6 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 		c.roam = true
 		c.shy = true
 		c.art_size *= LITTLE_SIZE
-		c.arc = 0.0
 		c.trail_points = 0
 		c.reveal_time = 0.0
 		c.add_to_group(GROUP)
@@ -248,7 +247,6 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.art_size = minf(critter_size, art_max) if worm_cards() > 0 else critter_size
 	c.vary = worm_cards() > 0
 	c.perch = perch_px if worm_cards() > 0 else 0.0
-	c.arc = CritterOrbit.ARC * long_cards
 	c.bite_radius = bite_radius
 	c.touch_radius = touch_radius
 	c.trail_slow_radius = trail_slow_radius

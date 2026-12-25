@@ -67,7 +67,6 @@ static func draw(c: SummonCritter) -> void:
 			pts.append(c.to_local(q))
 		pts.append(at)
 		InkPaint.path(c, InkPaint.STREAK, pts, c.trail_width, Color(c.trail_color, c.trail_color.a * a))
-	CritterOrbit.ribbon(c, c._seat, c.arc, a)
 	if blot and not c.little and age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)

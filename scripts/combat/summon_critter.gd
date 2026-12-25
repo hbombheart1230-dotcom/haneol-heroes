@@ -22,8 +22,7 @@ var color: Color = Color(0.85, 0.4, 0.55)
 ## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
-var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼
-var arc := 0.0
+var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat). _sit = 지금 비킨 만큼
 var vary := false  ## 그림만: 벌레 패가 있으면 마리마다 크기·날갯짓이 조금씩 다르고 영웅 몸을 비킨다 (CritterLook)
 var reach := 1.0  ## 옆 적까지 무는 반경(bite_radius)의 배율: 작은·갈라진 나비는 수가 적은 대신 떼를 넓게 문다. 대장급은 그 반경에서 늘 빠진다
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
@@ -281,7 +280,7 @@ func _physics_process(delta: float) -> void:
 	if perch > 0.0:
 		var near := to.length() <= touch_radius + 40.0
 		_seat = CritterOrbit.seat(self) if near else Vector3.ZERO
-		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
+		_sit = _sit.lerp(to + CritterOrbit.loose(self, _seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
