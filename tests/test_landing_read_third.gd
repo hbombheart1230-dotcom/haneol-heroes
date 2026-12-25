@@ -136,6 +136,25 @@ func test_no_second_strike_after_another_commander_struck() -> void:
 	assert_bool(_strikes_again(a, 3.0)).is_false()
 
 
+## 처음 적장의 예고가 덜 끝난 채 다른 적장이 먼저 쳐도 같다. 한 번만 쉰다.
+func test_no_second_strike_when_the_other_struck_first() -> void:
+	var a := _foe(INFERNO, Vector2(0, -150))
+	_foe(SHADOW, Vector2(200, 60))
+	var c := _foe(SHADOW, Vector2(-900, 160))
+	_dodge(a, a.attack.patterns[0])
+	a.attack._timer = 0.4
+	_run(0.05)
+	c.attack.strikes += 1
+	c.attack._since_strike = 0.0
+	_tick()
+	assert_int(reads.step).is_equal(LandingRead.Step.IDLE)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	_run(1.0, func() -> bool: return a.attack.state == EnemyAttack.State.RECOVER)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.RECOVER)
+	assert_bool(_strikes_again(a, 3.0)).is_false()
+	assert_bool(a.attack.has_meta(LandingReadAuthor.DONE)).is_false()
+
+
 ## 이어 노리는 동안 다른 정예는 털어내지 않는다. 노리는 적장과 평소의 정예는 그대로.
 func test_elites_do_not_shove_meanwhile() -> void:
 	var a := _foe(INFERNO, Vector2(0, -150))
@@ -166,7 +185,7 @@ func test_walk_out_goes_around_rocks() -> void:
 	add_child(o)
 	sp.pockets.obstacles = o
 	o.build(PackedVector3Array([Vector3(0, 60, 40), Vector3(0, -60, 40)]))
-	assert_float(LandingRead.walk_out(k, Vector2.ZERO, sp)).is_greater(open)
+	assert_float(LandingRead.walk_out(k, Vector2.ZERO, sp)).is_between(open + 1.0, LandingRead.FAR - 1.0)
 
 
 ## 쏘기만 하는 적장뿐이면 찾느라 기다리지 않는다.

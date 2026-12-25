@@ -4,6 +4,8 @@ extends RefCounted
 ## 찾는 동안 주인의 다시 치기는 채비된 채 기다린다 (빈틈 자세가 아니라 피해 덤이 없다). 노리는 적장이 정말 예고를 시작할 때만 쉰다.
 ## author는 풀려 있을 수 있어 꼴을 적지 않는다.
 
+const DONE := &"landing_read_done"  # 이번에 치고 나면 다시 치기 없음 (한 번)
+
 
 ## 둘째 공격이 벌써 나왔거나 못 말리나: "" = 아직. again = 주인이 이어 치는 중, struck = 피한 뒤 다른 적장·대장이 이미 쳤다.
 ## 아직이면 주인의 다시 치기를 붙잡아 둔다.
@@ -54,7 +56,9 @@ static func release(author, second: bool) -> void:
 	if not LandingRead._alive(author):
 		return
 	var a: EnemyAttack = author.attack
-	if second and (waits(a) or (a.state == EnemyAttack.State.RECOVER and a.data.follow_if_evaded)):
+	if second and a.state == EnemyAttack.State.WINDUP and a.data.follow_if_evaded:
+		a.set_meta(DONE, true)  # 피한 예고가 아직 안 쳤다: 치고 나서 쉰다 (EnemyAttackPhase.land)
+	elif second and (waits(a) or (a.state == EnemyAttack.State.RECOVER and a.data.follow_if_evaded)):
 		rest(a)
 	elif waits(a) and a.since_strike() > a._recover_total + EnemyAttackPhase.STALE_CHAIN:
 		_give_up(a)
