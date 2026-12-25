@@ -102,19 +102,6 @@ const LINE_W := 66.0
 const LINE_FROM := 60.0
 
 
-## 29 완성의 막타 붓 획(끝 해일 띠: 뿌리 까맣고 굵게, 끝은 푸른 결로 갈라짐)을 곧은 한 줄로: 칼끝에서 시작해 닿는 끝(line_len)까지.
-## 굵은 곳 폭 = 맞는 폭(LINE_W). 같은 그림·같은 붓 값(swing_wave), 길이만 늘려 쓴다 (판정 순간 머리가 끝에 닿음).
-static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, total: float) -> void:
-	var f := YiFinisherFrame.get_default()
-	if ctx == null or f.swing_wave == null or f.swing_wave_tex == null:
-		return
-	var a := center + dir * LINE_FROM
-	var b := center + dir * s.line_len
-	YiSwingStroke.later(ctx, total - f.swing_wave.peak_t(), func() -> void:
-		Feedback.vfx_swing(f.swing_wave_tex, a, b + dir * LINE_W * 0.05, LINE_W * f.swing_wave_rim_k, f.swing_wave_rim_bright, f.swing_wave)
-		Feedback.vfx_swing(f.swing_wave_tex, a, b, LINE_W, 1.0, f.swing_wave))
-
-
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
 static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, strips := true) -> void:
 	var l := s.look

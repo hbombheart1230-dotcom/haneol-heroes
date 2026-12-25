@@ -71,6 +71,8 @@ extends SkillDef
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 ## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만).
+const LINE_FROM := 60.0  ## 외줄기 막타 획이 시작하는 칼끝 자리 (영웅에서 px)
+const LINE_LIFE := 0.32
 const LINE_BREATH := 0.12  ## 외줄기: 마지막 초승달 뒤 숨 한 번(초)
 var _swing := false
 
@@ -102,9 +104,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)
-	if _swing and is_line():
-		BladeStormFx.line_blade(ctx, self, center, dir, total)  # 29 완성 막타 붓 획 그대로 곧은 한 줄로
-	elif _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
+	if _swing and _stroke_final() and grand and side_cuts > 0 and look.final_sweep:
 		YiGrandFinish.storm(self, ctx, center, dir, total)
 	elif _swing and _stroke_final():
 		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
@@ -341,7 +341,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		return
 	var band := YiSwingStroke.wave_on()
 	var s := finish_scale * radius / 250.0
-	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
+	var shot := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
 		pr.speed = finish_speed
 		pr.lifetime = finish_life * (GrowthStep.k(finish_tail_by_stage, vfx_level) if finish_harm > 0.0 else 1.0)  # 꼬리는 판정 끈 뒤만
@@ -352,11 +352,18 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		pr.size_scale = s
 		pr.art = finish_wave
 		pr.art_size = finish_wave_size
+		if is_line():  # 외줄기 (32): 29 완성의 끝 해일 그림·셰이더 그대로 곧은 한 줄로 — 영웅 앞에서 닿는 끝(line_len)까지 깔린다, 뿌리는 영웅 쪽
+			pr.size_scale = 1.0
+			pr.art_size = Vector2(line_len - LINE_FROM, line_w)
+			pr.speed = 120.0
+			pr.lifetime = LINE_LIFE
 		pr.wave_style = true
 		pr.visible = not band and not _stroke_final()  # 한 장 파도 대신 물 띠·검기 한 획 (판정은 그대로)
 		if dmg <= 0:
 			pr.ignore_collisions = true
 			pr.monitoring = false)
+	if is_line() and shot != null:  # 그림이 영웅 앞 LINE_FROM ~ line_len 사이에 깔리게 가운데로 옮긴다
+		shot.global_position = center + dir * (LINE_FROM + (line_len - LINE_FROM) * 0.5)
 
 
 ## 조준: 칼끝 반경까지의 부채 (영웅 발밑 기준 먹 꺾은선).
