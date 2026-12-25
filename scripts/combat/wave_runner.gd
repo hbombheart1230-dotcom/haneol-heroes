@@ -122,6 +122,10 @@ func is_elite_wave() -> bool:
 
 ## 이번 물결의 화면 최대: 물결 값(있으면) + 난이도 추가분 (cap − 무대 기본 최대), cap을 넘지 않게.
 func wave_cap(cap: int) -> int:
+	return maxi(roundi(_wave_cap(cap) * RulerProbe.CAP), 1)
+
+
+func _wave_cap(cap: int) -> int:
 	if index < 0 or index >= data.waves.size():
 		return cap
 	var w: WaveData = data.waves[index]
@@ -148,7 +152,7 @@ func _start(i: int) -> void:
 	phase = Phase.RUN
 	var w: WaveData = data.waves[i]
 	_queue = []  # 타입 없는 배열에 옮긴다 (떼가 아닌 물결은 Array[EnemyData] 복사본이라 대형을 끼울 수 없다)
-	_queue.append_array(WaveSwarm.expand(w.enemies, data.melee_count_mult if w.swarm else 1.0))
+	_queue.append_array(RulerProbe.wave(WaveSwarm.expand(w.enemies, data.melee_count_mult if w.swarm else 1.0)))
 	var forms := w.formations_at(smarts)
 	for k in forms.size():
 		forms[k].append(k)
