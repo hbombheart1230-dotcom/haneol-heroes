@@ -324,7 +324,10 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 				pr.art = art
 				pr.art_size = art_size
 				pr.modulate = tint
-				pr.ghosts = 2)
+				pr.ghosts = 2
+			elif tint != Color.WHITE:  # 곧은 획 머리에만 물빛 (순백 쐐기로 안 보이게). 자취는 modulate에 곱해지니 나눠 두어 29 색 그대로
+				pr.modulate = tint
+				pr.trail_color = Color(blade_trail_color.r / maxf(tint.r, 0.01), blade_trail_color.g / maxf(tint.g, 0.01), blade_trail_color.b / maxf(tint.b, 0.01), blade_trail_color.a))
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
 			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
 				blade_rake_interval, 24)
