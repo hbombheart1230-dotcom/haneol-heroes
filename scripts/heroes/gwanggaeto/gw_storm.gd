@@ -28,6 +28,7 @@ var _bolts: GwStormLayer
 var _big: GwStormLayer
 var _arcs: GwStormLayer
 var _crawl: GwStormLayer
+var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
 var _shafts: GwStormLayer
@@ -64,6 +65,7 @@ static func warm(parent: Node) -> void:
 	s.arc(Vector2.ZERO, Vector2(40, 0))
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
+	s.field_tick(Vector2.ZERO, 40.0)
 	s.rocks(Vector2.ZERO, 40.0, 1, 0.5, 0.7)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 
@@ -82,6 +84,7 @@ func _ready() -> void:
 	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
+	_low = _layer(_under, &"run", BOLT, 3, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_rocks = _layer(_over, &"rock", DEBRIS, 64, {"stones": true, "glint": 0.0})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
@@ -99,7 +102,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _runs, _shafts, _stones, _rocks, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _runs, _shafts, _stones, _rocks, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
 		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
@@ -207,27 +210,33 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
 ## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
-## 맞는 곳은 둥근데 그림은 길 위에만 있었다: 넓은 벼락부터는 칠 때마다 가로지르는 쪽을 돌리고, 튀는 자리를 원 안에 고르게 흩는다 (31).
+## 모두 몸 아래 땅에, 길 방향으로만 흐른다 (12-25 메인: 돌려 가며 가로지르던 큰 벼락이 적을 덮었다). 맞는 곳은 둥그니
+## 넓은 벼락부터는 칠 때마다 길과 나란히 옆으로 옮긴 줄 하나 (field_lane)와 원 안에 흩은 갈라짐 셋으로 채운다.
 func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 110.0) -> void:
 	var fill := width >= FILL_FROM
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
-	if fill:
-		dir = dir.rotated(TAU / 6.0 * _count)
-		_count += 1
-	_run(at - dir * r, at + dir * r, width, _pick(&"run"), 3.0, 0.4)  # 길 전체에 낮은 전기가 한 번 달린다
+	var lane := field_lane(_count) * r if fill else Vector2(r, 0.0)
+	_count += 1
+	var mid := at + dir.orthogonal() * lane.y
+	_low.put(_along(mid - dir * lane.x, mid + dir * lane.x), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
 		if fill:
 			spot = at + field_spot(turn, i, VfxRng.f()) * r
 		_cracks.put(Transform2D(0.0, Vector2(70.0, 70.0 * SQUASH), 0.0, spot), _now, 0.0, _pick(&"crack"), 0.0, 0.8, 0.45)
 		_light(spot, 110.0, 0.3)
-		_sparks.put(_at(spot), _now, 0.0, _pick(&"spark"), 0.8, 0.3, 0.3)
-		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.5, 0.0, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
+		_crawl.put(Transform2D(dir * r * 0.5, dir.orthogonal() * r * 0.16, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).
 static func field_spot(turn: float, i: int, roll: float) -> Vector2:
 	return Vector2.from_angle(turn + TAU * i / 3.0) * lerpf(0.5, 0.85, roll)
+
+
+## n번째로 칠 때 길과 나란한 줄 (반경 1 원 안): x = 반 길이, y = 옆으로 비킨 거리. 끝은 원 안 (시험).
+static func field_lane(n: int) -> Vector2:
+	var off: float = [0.0, 0.3, -0.3, 0.15, -0.15][n % 5]  # 이보다 멀면 길에서 떨어져 따로 노는 벼락으로 읽혔다 (메인 12-25)
+	return Vector2(sqrt(1.0 - off * off), off)
 
 
 ## 길 a→b를 따라 길쭉한 그을음 (반 폭 half). 넓은 벼락 패부터는 없다: 넓어질수록 검은 연기 덩어리로 보였다 (31).

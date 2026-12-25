@@ -25,10 +25,11 @@ var rest := 0.0
 var author: Enemy
 var reader: Enemy
 ## 셈 (시험·재기): 피함을 봄 · 노려봄 · 예고 · 맞힘 · 접음. 못 고른 까닭 = 혼자 · 다 바쁨 · 안 닿음 (또는 걸어 나갈 여유 없음).
-var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0}
+var counts := {"seen": 0, "look": 0, "tell": 0, "hit": 0, "drop": 0, "alone": 0, "busy": 0, "far": 0}  # l_* = 노려보다 접은 까닭 (LandingReadWhy)
 var _plan: EnemyAttackData
 var _was: EnemyAttackData
 var _strikes := 0
+var _age := 0.0  # 피한 뒤 지난 초
 var _hero: Player
 
 
@@ -69,14 +70,19 @@ func tick(delta: float) -> void:
 	if step == Step.IDLE:
 		return
 	if _hero == null or _hero.is_dead() or (_pairs_busy() and step < Step.TELL):  # 이미 뜬 예고는 끝까지 친다 (떴다 사라지면 못 읽음)
-		drop()
+		drop("pair" if _pairs_busy() else "")
 		return
 	left -= delta
+	_age += delta
 	match step:
 		Step.WATCH:
-			if not _hero.is_dashing():
+			_hush()  # 찾는 동안 새 공격은 없다 (이미 뜬 예고는 그대로 치고, 그러면 그것이 둘째다)
+			var why := LandingReadAuthor.taken(self, _age)
+			if why != "":
+				drop("w_" + why)
+			elif not _hero.is_dashing():
 				_pick()
-			elif left <= -data.wait_max:
+			elif left <= -data.pick_wait:
 				drop()
 		Step.LOOK:
 			_look()
@@ -111,6 +117,7 @@ func _on_evaded() -> void:
 	counts["seen"] += 1
 	step = Step.WATCH
 	left = 0.0
+	_age = 0.0
 
 
 func on_for(e: Enemy) -> bool:
@@ -136,7 +143,7 @@ func _pick() -> void:
 	var best := INF
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e == null or not can_read(e) or e.has_meta(BossPilsalAnswer.STAND) or e.attack.hold_left > 0.0:  # 머뭇거리는 적장 (협공이 깨진 뒤의 틈)은 안 고른다
+		if e == null or not can_read(e) or e.has_meta(BossPilsalAnswer.STAND) or e.attack.hold_left > 0.1:  # 머뭇거리는 적장 (협공이 깨진 뒤의 틈)은 안 고른다
 			continue
 		var d := e.global_position.distance_to(at)
 		if d >= best:
@@ -146,36 +153,27 @@ func _pick() -> void:
 			best = d
 			reader = e
 			_plan = a
-	if reader == null:  # 적장이 다가오는 틈: wait_max까지 다시 본다
-		if left <= -data.wait_max:
-			counts[_why_none()] += 1
+	if reader == null:  # 적장이 채비하거나 다가오는 틈: pick_wait까지 다시 본다
+		var why := LandingReadWhy.none(self)
+		if why == "alone" or left <= -data.pick_wait:  # 다른 적장이 없으면 바로 접는다 (주인이 다시 친다)
+			LandingReadWhy.add(self, why)
 			drop()
 		return
 	counts["look"] += 1
 	step = Step.LOOK
 	left = data.look_time
 	reader.set_meta(BossPilsalAnswer.STAND, true)
+	reader.attack.hold(0.1)  # 이 틱 안에 제 공격을 시작하지 않게 (다음 틱부터는 _look이)
 	var now := FightSense.now()  # 몸을 낮춤: 적장 행동의 티와 같은 길 (CommanderMoves.tell_squash)
 	reader.set_meta(CommanderMoves.TELL_FROM, now)
 	reader.set_meta(CommanderMoves.TELL_UNTIL, now + data.look_time)
 
 
-func _why_none() -> String:
-	var why := "alone"
-	for c in sp.get_children():
-		var e := c as Enemy
-		if e and e != author and _alive(e) and CommanderSpacing.yields(e):
-			if can_read(e):
-				return "far"
-			why = "busy"
-	return why
-
-
-## 이어 노릴 수 있는 적장인가: 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.
+## 이어 노릴 수 있는 적장인가 (맞아서 짧게 멈칫한 것은 괜찮다 — 예고는 풀린 뒤에): 피한 공격의 주인도 대장도 아니고, 지금 칠 채비가 되어 있고, 화면에 보인다.
 func can_read(e: Enemy) -> bool:
 	return e != author and _alive(e) and CommanderSpacing.yields(e) and not FoePairs.helper(e.data) and e.formation == null and on_for(e) \
 		and e.attack != null and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and not e.is_stunned() \
-		and not e.is_frozen() and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
+		and not e.is_charging() and not SpawnEntry.rising(e) and not EnemyClones.is_decoy(e) \
 		and FightSense.on_screen(sp, e.global_position) != 0
 
 
@@ -227,13 +225,19 @@ static func walk_out(a: EnemyAttack, at: Vector2, spawner: EnemySpawner) -> floa
 		var px := 0.0
 		while px < minf(best, 400.0):
 			var to := at + dir * px
-			if spawner and spawner.bounded(to).distance_to(to) > 2.0:
+			if spawner and (spawner.bounded(to).distance_to(to) > 2.0 or (px > 0.0 and _rock(spawner, to))):
 				break
 			if not a.contains(to):
 				best = px
 				break
 			px += 8.0
 	return best
+
+
+## 막는 소품에 걸리나 (4 = 소품에 붙어 선 영웅이 옆으로 도는 길은 연다).
+static func _rock(spawner: EnemySpawner, to: Vector2) -> bool:
+	var o := spawner.pockets.obstacles if spawner.pockets else null
+	return o != null and is_instance_valid(o) and o.blocks(to, Enemy.ai_data().pocket_hero_r - 4.0)
 
 
 ## 자리를 at에 못 박는다 (앞질러 겨누기·걸어 들어가기 없이).
@@ -245,20 +249,21 @@ static func _nail(a: EnemyAttack, from: Vector2, at: Vector2) -> void:
 
 
 func _look() -> void:
-	if not _alive(reader) or not can_read(reader) or reader.attack.hold_left > 0.1 or not _hold_author():  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
-		drop()
+	var why := LandingReadWhy.lost(reader) if not _alive(reader) or not can_read(reader) else "l_held" if reader.attack.hold_left > 0.1 else LandingReadAuthor.taken(self, _age)
+	if why != "":  # 0.1 = 아래 제 멈춤, 더 길면 남의 것 (협공이 깨진 틈·단계 외침)
+		drop(why)
 		return
 	_hush()
 	reader.attack.hold(0.1)
 	if left > 0.0:
 		return
-	if _hero.is_dashing() or _telling() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중이 아닐 때만 시작
+	if _hero.is_dashing() or _telling() or reader.is_frozen() or BossHush.holds(reader):  # 앞 예고가 끝난 뒤, 내닫는 중도 맞아 멈칫한 중도 아닐 때만 시작
 		if left <= -data.wait_max:
-			drop()
+			drop("l_wait")
 		return
 	var at := _hero.global_position
 	if not reaches(reader, _plan, at) or spare(reader, _plan, at) < data.spare:
-		drop()
+		drop("l_walk" if reaches(reader, _plan, at) else "l_reach")
 		return
 	_start(at)
 
@@ -283,23 +288,8 @@ func _start(at: Vector2) -> void:
 	_strikes = a.strikes
 	reader.remove_meta(BossPilsalAnswer.STAND)
 	counts["tell"] += 1
+	LandingReadAuthor.rest_all(self)
 	step = Step.TELL
-
-
-## 피한 공격의 주인은 이번 '피한 자리 다시 치기'를 쉰다 (다른 적장이 대신 노린다 — 이어서 셋 없음). 못 말리는 이어치기 (연타)면 false = 이쪽이 비킨다.
-func _hold_author() -> bool:
-	if not _alive(author):
-		return true
-	var a := author.attack
-	if a.is_chaining():
-		return false
-	if a.state != EnemyAttack.State.RECOVER or a.data.follow_up == null or a._skip_follow:
-		return true
-	if not a.data.follow_if_evaded:
-		return false
-	a._skip_follow = true
-	a._cooldown = a.data.cooldown
-	return true
 
 
 ## 이번 한 번만 쓰는 사본: 이어치기·따라 겨눔 없음, 빗나가면 긴 빈틈.
@@ -370,9 +360,13 @@ func _restore() -> void:
 
 
 ## 접는다: 떠 있던 제 예고는 거두고 원래 공격으로.
-func drop() -> void:
+func drop(why: String = "") -> void:
+	if why != "":
+		LandingReadWhy.add(self, why)
 	if step != Step.IDLE:
 		counts["drop"] += 1
+	if step == Step.WATCH or step == Step.LOOK:
+		LandingReadAuthor.release(author, why.ends_with("struck") or why == "pair")
 	if _alive(reader):
 		if reader.attack.state == EnemyAttack.State.WINDUP and reader.attack.data.has_meta(MINE):
 			reader.attack.cancel()

@@ -7,6 +7,25 @@ const STATES := {"0장": {}, "많이1": {&"quake_heavy": 1}, "많이3": {&"quake
 	"완성": {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1}}
 
 
+var _free := false
+
+
+## 앞 묶음이 남긴 난이도·끝 단계·곁 모드·그림 난수를 읽지 않게 제 것을 놓고 시작한다 (돌 수가 24 = 24로 실패했다, 12-25).
+func before_test() -> void:
+	super.before_test()
+	_free = CardFree.on
+	CardFree.on = false
+	SkillGrowthData.mode = 0
+	SkillGrowthData.top_open = false
+	VfxRng.seed_for_test(7)
+
+
+func after_test() -> void:
+	super.after_test()
+	CardFree.on = _free
+	VfxRng.reset()
+
+
 ## secs초 동안 연타. 반환: {casts: 시전 시각들, draws: 지진 그림 수, swings: 평타 수}.
 func _loop(cards: Dictionary, hand: bool, secs: float) -> Dictionary:
 	enemies.clear()
@@ -94,31 +113,70 @@ func test_completion_is_one_quake_that_spreads() -> void:
 		assert_bool(e.launch.active()).is_false()
 
 
-## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금 위에서 돌이 솟는다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
+## 흙먼지는 몸 아래 층에서 여섯까지만, 땅은 칠 때마다 벌컥 벌어졌다 앉는다 (12-26 메인: 돌이 적과 체력 줄을 덮지 않게).
+func test_dust_stays_low_short_and_few() -> void:
+	var g: GroundDust = auto_free(GroundDust.new())
+	for i in 20:
+		g.pop(Vector2(80, 0), Vector2.RIGHT, 30.0)
+	assert_int(g.made).is_equal(GroundDust.MOST)
+	g._process(GroundDust.TIME + 0.01)
+	assert_int(g.live()).is_equal(0)
+	var q: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+	assert_float(q.jolt()).is_equal(0.0)
+	q.kick()
+	assert_float(q.jolt()).is_equal(1.0)
+	q._t = QuakeEarthFx.KICK
+	assert_float(q.jolt()).is_equal(0.0)
+	var fx: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+	assert_bool(SkillArtLayer.lowers(fx)).is_true()
+
+
+## 많이는 한 지진 안에서 읽힌다: 는 타마다 같은 금이 벌컥 벌어지며 흙먼지가 쓸린다. 0장에는 없다 (사용자가 좋아한 그림 그대로).
+## 완성은 여섯이 바깥으로 차례로, 많이보다 큰 조각이다.
 func test_stones_tell_the_cards_apart() -> void:
-	var most := {}
-	for name: String in STATES:
-		enemies.clear()
-		var rb := _build(GW, STATES[name])
-		_foe(Vector2(90, 0))
-		ctx.fx = auto_free(FxLayer.new())
-		add_child(ctx.fx)
-		var d := rb.hero.kit.tap
-		ctx.skill = d
-		var run := d.cast(ctx, 1.0)
-		most[name] = 0
-		for i in 100:
-			await get_tree().physics_frame
-			if run and not run.finished:
-				run.tick(DT)
-			var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
-			most[name] = maxi(most[name], storm._rocks.live() if storm else 0)
-	print("[quake-once] 돌 %s" % [most])
-	assert_int(most["0장"]).is_equal(0)
-	assert_int(most["넓게3"]).is_equal(0)
-	assert_int(most["많이3"]).is_greater(most["많이1"])
-	assert_int(most["완성"]).is_greater(most["많이3"])
-	assert_int(most["완성"]).is_less(64)  # 자리(64)가 넘쳐 서로 덮지 않는다
+	for mode in [0, 1, 2]:
+		SkillGrowthData.mode = mode
+		var full := SkillRows.full()
+		for seed in 4:
+			var most := {}
+			most["0장"] = await _stones({}, seed)
+			most["넓게"] = await _stones({&"quake_wide": full}, seed)
+			most["많이1"] = await _stones({&"quake_heavy": 1}, seed)
+			most["많이"] = await _stones({&"quake_heavy": full}, seed)
+			most["완성"] = await _stones({&"quake_heavy": full, &"quake_wide": full, &"major_aftershock": 1}, seed)
+			print("[quake-once] 난이도 %d 난수 %d 돌 %s" % [mode, seed, most])
+			assert_int(most["0장"]).is_equal(0)
+			assert_int(most["넓게"]).is_equal(0)
+			assert_int(most["많이"]).is_greater(most["많이1"])
+			assert_int(most["완성"]).is_greater_equal(most["많이"])
+			assert_int(most["완성"]).is_less_equal(GroundDust.MOST)
+
+
+## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수 (작은 돌은 하나도 없다).
+func _stones(cards: Dictionary, seed: int) -> int:
+	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
+		q.free()  # 앞 시험의 땅 그림이 섞이지 않게
+	enemies.clear()
+	var rb := _build(GW, cards)
+	_foe(Vector2(90, 0))
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var d := rb.hero.kit.tap
+	ctx.skill = d
+	VfxRng.seed_for_test(seed)
+	var run := d.cast(ctx, 1.0)
+	var most := 0
+	for i in 100:
+		await get_tree().physics_frame
+		if run and not run.finished:
+			run.tick(DT)
+		var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
+		assert_int(storm._rocks.live() if storm else 0).is_equal(0)
+		for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx and not c.is_queued_for_deletion()):
+			most = maxi(most, (q as QuakeEarthFx).dust.made)
+	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
+		q.free()  # 다음 셈에 섞이지 않게
+	return most
 
 
 ## 우두머리는 기절 대신 무력화가 깎인다: 솟음도 예전 여진만큼 기절 몫을 깎는다 (몸은 안 묶인다).

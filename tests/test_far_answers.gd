@@ -64,6 +64,70 @@ func test_rush_only_when_hit_from_far() -> void:
 	assert_float(v.normalized().dot(Vector2.DOWN)).is_greater(0.99)  # 영웅 쪽으로 곧장
 
 
+## 졸병 무리의 줄 (GruntSquads): 먼 데서 맞고 내닫는 졸병은 차례를 기다리지 않고, 치고 나면 줄로 돌아간다 (12-25 4군).
+func test_a_rushing_one_leaves_the_line_until_it_has_struck() -> void:
+	var e := _spawn("fg_soldier", Vector2(0, -500), "sejong_far_rush")
+	e.brain.ready_in = 0.0
+	EnemySteer.sense(e)
+	assert_object(GruntSquads.squad_of(e.brain.id)).is_not_null()
+	e.health.damage(1)
+	EnemySteer.sense(e)
+	assert_object(GruntSquads.squad_of(e.brain.id)).is_null()
+	assert_bool(e.brain.on_ring).is_false()
+	e.brain.ready_in = 1.8  # 쳤다
+	EnemySteer.sense(e)
+	assert_object(GruntSquads.squad_of(e.brain.id)).is_not_null()
+
+
+## 무리 밖에서 내달아 온 졸병이 치면 조용한 것으로 세지 않는다 (GruntTurns.wake).
+func test_the_quiet_clock_hears_rushers() -> void:
+	var e := _spawn("fg_soldier", Vector2(0, -500), "sejong_far_rush")
+	var now := EnemyAttack.now_sec()
+	e.brain.ready_in = 0.0
+	e.health.damage(1)
+	GruntSquads.hush(now - 5.0)
+	EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(now)).is_greater(4.0)
+	e.attack.state = EnemyAttack.State.WINDUP
+	EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(now)).is_less(0.5)
+
+
+## 멈춤은 지금 멈춰야 하는지로만 본다: 대장 큰 기술이 남긴 옛 표시(HUSHED)로는 안전장치의 시계가 서지 않는다 (독립 검토 12-26).
+func test_the_quiet_clock_ignores_a_stale_hush_mark() -> void:
+	var sd: GruntSquadData = GruntSquadData.get_default().duplicate()
+	sd.quiet = 99.0  # 시계만 본다 (들이지는 않게)
+	var men: Array[Enemy] = []
+	for i in 3:  # 셋이 곁에 있어야 시계가 간다
+		var e := _spawn("fg_soldier", Vector2(60.0 * i, -250), "sejong_far_rush")
+		e.brain.squads = sd
+		e.brain.ready_in = 1.8
+		men.append(e)
+		EnemySteer.sense(e)
+	men[0].set_meta(BossHush.HUSHED, true)
+	GruntSquads.hush(EnemyAttack.now_sec() - 5.0)
+	for e in men:
+		EnemySteer.sense(e)
+	assert_float(GruntSquads.quiet_for(EnemyAttack.now_sec())).is_greater(4.0)
+	SetPieceHush.until_sec = EnemyAttack.now_sec() + 5.0
+	EnemySteer.sense(men[1])
+	SetPieceHush.reset()
+	assert_float(GruntSquads.quiet_for(EnemyAttack.now_sec())).is_less(0.5)
+
+
+## 줄에서 쏘이는 졸병도 칠 준비가 된 것으로 센다. 들어와 맞고 있는 졸병은 아니다 (차례가 그 졸병을 기다리지 않게).
+func test_one_shot_at_in_the_line_still_counts_as_ready() -> void:
+	var e := _spawn("fg_soldier", Vector2(0, -300), "sejong_far_rush")
+	e.brain.ready_in = 0.0
+	e.health.damage(1)
+	e.brain.on_ring = true
+	EnemySteer.sense(e)
+	assert_float((GruntSquads._men[e.brain.id] as GruntSquads.Man).ready_in).is_equal(0.0)
+	e.brain.on_ring = false
+	EnemySteer.sense(e)
+	assert_float((GruntSquads._men[e.brain.id] as GruntSquads.Man).ready_in).is_greater(1.0)
+
+
 func test_shield_blocks_letters_from_the_front_only() -> void:
 	var s := _spawn("fg_shieldman", Vector2(0, -500), "sejong_far_shield")
 	assert_bool(FarAnswers.shield_blocks(s, Vector2.UP)).is_false()  # 답 전엔 안 막음

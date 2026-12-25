@@ -8,5 +8,6 @@
 script = ExtResource("1_hr")
 word_first_from = 1
 answer_first_from = 2
+until_solved = PackedStringArray("myeongnyang_kurushima")
 arrow_wait = PackedFloat32Array(0, 0.5, -1)
 arrow_wait_part = 0.4

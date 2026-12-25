@@ -221,6 +221,42 @@ func test_a_hit_leaves_a_short_mark_on_heavy_bars() -> void:
 	assert_float(chips.of(m[0])).is_equal(0.0)  # 죽으면 잊는다
 
 
+## 뛰느라 숨은 중장은 자국을 들고 있다가 그대로 다시 나타난다 (가득에서 방금 깎인 척하지 않는다). 숨은 채 죽거나 사라지면 잊는다.
+func test_a_leap_keeps_the_mark_and_death_or_removal_drops_it() -> void:
+	var m := _three()
+	var leap := EnemyAttackData.new()
+	leap.leap = true
+	var chips := BarChips.new()
+	for e in m:
+		e.health.current = e.health.max / 2
+	for i in 120:
+		chips.step(bars.bars(), 1.0 / 60.0)
+	var half := m[0].health.percent()
+	for i in 2:
+		m[i].attack.data = leap
+		EnemyLeap.start(m[i])
+		assert_bool(EnemyLeap.is_hidden(m[i])).is_true()
+	assert_int(bars.bars().size()).is_equal(1)  # 남은 하나 때문에 목록은 비지 않는다
+	for i in 30:
+		chips.step(bars.bars(), 1.0 / 60.0)
+	assert_float(chips.of(m[0])).is_equal_approx(half, 0.001)
+	EnemyLeap.of(m[0])._restore()
+	chips.step(bars.bars(), 1.0 / 60.0)
+	assert_float(chips.of(m[0])).is_equal_approx(half, 0.001)
+	m[1].health.current = 0  # 숨은 채 죽음
+	chips.step(bars.bars(), 1.0 / 60.0)
+	assert_float(chips.of(m[1])).is_equal(0.0)
+	EnemyLeap.start(m[0])  # 숨은 채 사라짐
+	assert_bool(EnemyLeap.is_hidden(m[0])).is_true()
+	chips.step(bars.bars(), 1.0 / 60.0)
+	var id := m[0].get_instance_id()
+	assert_bool(chips._at.has(id)).is_true()
+	m[0].free()
+	chips.step(bars.bars(), 1.0 / 60.0)
+	assert_bool(chips._at.has(id)).is_false()
+	EnemyLeap.live = 0
+
+
 ## 짙은 막대가 투구·얼굴을 덮지 않게 머리에서 띄운다. 이름과 머리 위 표식은 그 위로, 화면 위가 모자라면 그 끝까지만.
 func test_heavy_bars_sit_above_the_head_with_name_and_mark_on_top() -> void:
 	var g := GuardIconData.get_default()

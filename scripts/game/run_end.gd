@@ -12,6 +12,7 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
+	WinHold.put_back(main)  # 대장이 쓰러진 순간 남긴 도중 기록은 없던 것으로 하고 여기서 한 번만 적는다
 	if not won and main.hud and RunRecords.recording and not guiding(main.tutorial_director) and SideMode.of(main) == &"":  # 진 판: 칭호 없이 다음 목표만
 		var g := TitleBook.goal_text()
 		if g != "":
@@ -56,8 +57,19 @@ static func guiding(d: TutorialDirector) -> bool:
 ## 맞음 = 이 판에 맞은 수. 조작 안내로 시작한 첫 판도 넣는다 (사용자·메인 12-24: 처음 바로 이긴 사람이 칭호·이름을 못 받던 것.
 ## 안내 동안은 시간이 안 가고 연습 상대는 피해가 없어 값이 섞이지 않는다). 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
 static func _record_time(main: Node, hero: HeroData, stage_id: StringName, difficulty: int, won: bool) -> void:
-	if not won or guiding(main.tutorial_director) or main.hud == null or not RunRecords.recording:
+	var r := _time_record(main, hero, stage_id, difficulty) if won else {}
+	if r.is_empty():
 		return
+	r["title_at"] = Time.get_ticks_msec()
+	main.hud.run_record = r
+	if int(r["rank"]) >= 0:
+		main.hud.add_child(InitialsCarve.make(main.hud, r))
+
+
+## 이긴 판의 시간·칭호를 적는다 (화면 없이). 적지 않는 판이면 {}.
+static func _time_record(main: Node, hero: HeroData, stage_id: StringName, difficulty: int) -> Dictionary:
+	if guiding(main.tutorial_director) or main.hud == null or not RunRecords.recording:
+		return {}
 	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
 	var prev := RunRecords.best(hero.id, stage_id, difficulty)  # 앞 개인 기록 (칭호 '첫 승전'·'한 번 더')
 	var r := RunRecords.submit(hero.id, stage_id, difficulty, main.state.elapsed, falls, main.player.hit_log.total)
@@ -66,10 +78,17 @@ static func _record_time(main: Node, hero: HeroData, stage_id: StringName, diffi
 	TitleBook.award(TitleBook.ctx_for(hero, difficulty, r, prev), r)  # 판 끝 칭호 한 줄·다음 목표
 	if r.has("title") and int(r["rank"]) >= 0:
 		RunRecords.tag_entry(stage_id, difficulty, int(r["rank"]), String(r["title"]))
-	r["title_at"] = Time.get_ticks_msec()
-	main.hud.run_record = r
-	if int(r["rank"]) >= 0:
-		main.hud.add_child(InitialsCarve.make(main.hud, r))
+	return r
+
+
+## 이긴 것을 기록에만 적는다 (화면·소리·저장 없이, WinHold): record의 이긴 판과 같은 차례.
+static func mark_win(main: Node, hero: HeroData, stage_id: StringName) -> void:
+	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0)
+	var was_open := HeroUnlock.open_ids(main.heroes)
+	apply(hero, stage_id, main.progress.level if main.progress else 0, true, main.state.elapsed, difficulty)
+	HeroUnlock.after_record(was_open, main.heroes)
+	_time_record(main, hero, stage_id, difficulty)
+	DefeatLesson.record(DefeatLesson.key(hero.id, stage_id, difficulty), true, guiding(main.tutorial_director), main.lesson_skipped)
 
 
 ## 기록만 (저장 없이): 이긴 전장·난이도 단계·경지와 시간. difficulty = 이번 판 난이도 (0 보통·1 어려움·2 지옥):

@@ -1,0 +1,45 @@
+extends GdUnitTestSuite
+## 졸병 무리의 안전장치 (GruntTurns.wake, 12-26): 누구를 들이고 누구와 바꾸나.
+
+const HERO := Vector2(1000, 1000)
+
+var sd: GruntSquadData
+var a: GruntSquads.Squad
+var b: GruntSquads.Squad
+
+
+## 두 무리: a는 영웅 곁, b는 줄의 거리 맞은쪽. 모두 칠 준비가 됐다.
+func before_test() -> void:
+	AttackTokens.clear()
+	sd = GruntSquadData.get_default().duplicate()
+	sd.most = PackedFloat32Array([1.0])
+	for i in 8:
+		var at := HERO + (Vector2(110, 0) if i < 4 else Vector2(-265, 0)).rotated((i % 4 - 1.5) * 0.27)
+		GruntSquads.report(i, sd, 0.0, HERO, PackedVector2Array(), at, 0.0, 0)
+	a = GruntSquads.squad_of(0)
+	b = GruntSquads.squad_of(7)
+	assert_object(a).is_not_same(b)
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+
+
+## 막 물러난 무리가 더 가까워도 기다리던 무리가 들어온다.
+func test_the_one_that_waited_goes_in_not_the_one_that_just_left() -> void:
+	GruntTurns.enter(a, false, sd, 5.0)
+	GruntSquads.hush(3.0)
+	assert_bool(GruntTurns.wake(sd, 5.0)).is_true()
+	assert_bool(b.inside).is_true()
+	assert_bool(a.inside).is_false()
+
+
+## 더 들일 수 없으면 quiet_swap초 뒤에 바꾸되, 막 들어온 무리는 내보내지 않는다.
+func test_a_swap_waits_for_the_group_that_just_came_in() -> void:
+	sd.most = PackedFloat32Array([0.0])
+	GruntTurns.enter(a, true, sd, 5.0)
+	GruntSquads.hush(5.1 - sd.quiet_swap)
+	assert_bool(GruntTurns.wake(sd, 5.1)).is_false()
+	assert_bool(a.inside and not b.inside).is_true()
+	assert_bool(GruntTurns.wake(sd, 5.0 + sd.in_min + 0.01)).is_true()
+	assert_bool(b.inside and not a.inside).is_true()
