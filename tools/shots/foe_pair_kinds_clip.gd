@@ -3,7 +3,7 @@ extends SceneTree
 ##   pincer 요동 (돌격 기병 + 명궁): 영웅이 옆으로 걸어 둘 다 피한다 · shield 경복궁 (용사 + 명궁): 영웅이 방패를 돌아가 겨눔을 끊는다
 ##   rush 4군 (여진 기마 + 후연 기병): 영웅이 옆으로 걸어 두 돌진을 피한다
 ## 그리기 두 프레임마다 f_NNN.png + times.txt (capture.yml fixed_fps=60 → 초당 30장), 고비마다 key_*.png.
-## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush>
+## godot --path . --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/foe_pair_kinds_clip.gd -- <출력 폴더> <pincer|shield|rush> [normal|hard|hell] [졸병 수]
 
 const CASES := {
 	"pincer": [&"yodong_402", &"gwanggaeto", "yodong_rider", "yodong_archer", 0],
@@ -21,11 +21,15 @@ func _run() -> void:
 	var dir := args[0] if args.size() > 0 else "user://"
 	var kind := args[1] if args.size() > 1 else "pincer"
 	var c: Array = CASES[kind]
+	var level := args[2] if args.size() > 2 else "normal"
+	var grunts := int(args[3]) if args.size() > 3 else 0
 	var film := dir.path_join("film")
 	DirAccess.make_dir_recursive_absolute(film)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false  # 안내 띠가 외침을 가리지 않게
 	seed(5)
+	DifficultyList.get_default().all_open = true  # 이 촬영에서만: 깬 전장 없이도 고른 난이도
+	GameSettings.difficulty_id = StringName(level)
 	var main: Node = await ShotStage.open(self, c[0], c[1])
 	for i in 90:
 		await process_frame
@@ -37,7 +41,10 @@ func _run() -> void:
 			e.queue_free()
 	var a := sp.spawn_elite(p.global_position + Vector2(-60, -290), load("res://data/enemies/%s.tres" % c[2]) as EnemyData)
 	var b := sp.spawn_elite(p.global_position + Vector2(130, -290), load("res://data/enemies/%s.tres" % c[3]) as EnemyData)
-	print("[pair-clip] %s spawned %s %s" % [kind, a != null, b != null])
+	print("[pair-clip] %s spawned %s %s level %d" % [kind, a != null, b != null, BossDraw.level_of(main)])
+	for i in grunts:  # 그 전장의 졸병 몇을 둘레에 (진짜 판처럼, 협공 동안 새 공격을 미룬다)
+		var w: WaveData = sp.waves.data.waves[0]
+		sp.spawn_at(w.enemies[i % w.enemies.size()], p.global_position + Vector2.from_angle(TAU * i / grunts + 0.4) * 330.0)
 	for i in 330:  # 등장 띠가 걷힐 때까지
 		await process_frame
 		_keep(main, p)
