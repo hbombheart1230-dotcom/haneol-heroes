@@ -49,7 +49,7 @@ func test_elite_death_makes_near_soldiers_flinch_far_ones_not() -> void:
 	var near := _spawn(SOLDIER, Vector2(150, -200))
 	var far := _spawn(SOLDIER, Vector2(d.flinch_radius + 200.0, -200))
 	el.health.kill()
-	assert_float(near.attack.hold_left).is_greater_equal(d.flinch_lock - 0.01)
+	assert_float(near.attack.hold_left).is_greater_equal(d.flinch_lock * (1.0 - d.lock_jitter) - 0.01)
 	assert_float(near.reaction.anim_left).is_greater_equal(d.flinch_anim - 0.01)
 	assert_bool(near.reaction.is_staggered()).is_true()
 	assert_float(near.knockback.x).is_greater(0.0)  # 쓰러진 쪽 반대로 밀려남
