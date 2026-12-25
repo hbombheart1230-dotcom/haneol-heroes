@@ -195,7 +195,7 @@ func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 	CritterForms.spread(tap, ctx, boss)
 	for i in 60:
 		await get_tree().physics_frame
-	assert_int(int(boss.get_meta(&"raw"))).is_less_equal(CritterForms.BACK * maxi(roundi(tap.damage * tap.bite_scale * tap.flutter_ratio * CritterForms.TO_BOSS * tap.boss_bite_scale), 1))
+	assert_int(int(boss.get_meta(&"raw"))).is_less_equal(CritterForms.BACK * maxi(roundi(tap.damage * tap.bite_scale * tap.flutter_ratio * tap.flutter_to_boss * tap.boss_bite_scale), 1))
 	var was := int(boss.get_meta(&"raw"))
 	var ink := rb.hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
