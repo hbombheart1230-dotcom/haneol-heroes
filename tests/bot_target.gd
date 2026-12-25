@@ -73,7 +73,7 @@ static func pick(bot: StageSim, list: Array, boss: Enemy, near: Enemy, now: floa
 	var i := choose(STYLE, spots, tough, bot.player.global_position)
 	_at = now
 	_now_on = near if i < 0 or (boss and pack_of(spots, i) < ADDS) else seen[i]
-	c["picks"] += 1
+	c["picks"] += 1 if near != null else 0  # 적이 없는 동안은 틱마다 여기 오므로 세지 않는다
 	c["far"] += 1 if _now_on != near else 0
 	c["adds"] += 1 if boss and _now_on != boss else 0
 	return _now_on
