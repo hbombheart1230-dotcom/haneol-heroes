@@ -86,6 +86,29 @@ func test_the_window_always_opens_with_three() -> void:
 		b.free()
 
 
+## 진짜 길 (BossBigBeat): 필살이 걸리면 셋으로 열리고, 창 길이·몸짓 동안 쉼이 그대로 남고, 창 동안 평소 꽂기로 늘지 않는다.
+func test_the_real_start_refills_and_never_grows_during_the_window() -> void:
+	var b := _boss()
+	EnemyActions.plant(b, BossFlag.plant_attack(b))
+	_fell(BossFlag.live(b)[0])
+	_fell(BossFlag.live(b)[0])
+	b.set_meta(BossFrenzy.META, true)
+	b.attack.hold_left = 0.0
+	var bb := BossBigBeat.of(b)
+	bb._arm(b.attack)
+	assert_bool(BossPilsalAnswer.answering(b)).is_true()
+	assert_int(BossFlag.live(b).size()).is_equal(3)
+	assert_int(BossPilsalAnswer.left(b)).is_equal(3)
+	assert_float(b.attack.hold_left).is_equal(BossFlagFar.REFILL_POSE)
+	assert_bool(BossFlagFar.posing(b)).is_true()
+	var d := BossPilsalAnswer.data_of(b)
+	assert_float(float(b.get_meta(BossPilsalAnswer.UNTIL)) - now).is_equal_approx(d.time_for(0, 1), 0.01)
+	var flag := BossFlag.plant_attack(b)
+	assert_bool(BossPatternPicker._ready(flag, b.attack.used_at, b.attack.age + d.time_for(0, 1))).is_false()
+	now += BossFlagFar.REFILL_POSE + 0.01
+	assert_bool(BossFlagFar.posing(b)).is_false()
+
+
 ## 난이도 배율이 군기 자료를 복사해도 셋을 넘지 않는다 (예전 셈은 복사된 자료를 못 알아봐 0으로 셌다).
 func test_scaled_flags_never_pile_past_three() -> void:
 	sp.band_scaler = func(d: EnemyData, _only: bool) -> EnemyData: return d.duplicate()

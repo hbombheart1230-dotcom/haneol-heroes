@@ -87,19 +87,29 @@ static func room(at: PackedVector2Array, center: Vector2) -> float:
 ## 그동안 공격하지 않는다 — 다시 꽂는 것이 보이게. 다 꺾여 하나도 없을 때는 필살 자체가 안 열리니(BossFlag.pilsal_blocked) 여기 오지 않는다.
 const REFILL_POSE := 0.7
 const REFILL := &"flag_refill"
+const POSING := &"flag_refill_pose"  # 이때까지 제자리 (EnemyAttack.now_sec)
 
 static func refill(e: Enemy) -> void:
 	var d := BossFlag.plant_attack(e)
 	var f := frame_for(e, d)
-	if f == null or BossFlag.live(e).size() >= f.flag_count:
+	if f == null:
+		return
+	e.attack.used_at[BossPatternPicker.key_of(d)] = e.attack.age  # 답 창 동안 평소 군기 꽂기로 더 늘지 않게 (다시 쓰기 기다림 40초 > 창 12초)
+	if BossFlag.live(e).size() >= f.flag_count:
 		return
 	e.set_meta(REFILL, true)  # 필살 글과 겹치지 않게 '깃발을 꺾어라' 글은 뺀다 (BossFlag.on_plant)
 	EnemyActions.plant(e, d)
 	e.remove_meta(REFILL)
 	EnemySprite.show_pose(e, d.anim, REFILL_POSE)
 	e.attack.hold_left = maxf(e.attack.hold_left, REFILL_POSE)
+	e.set_meta(POSING, EnemyAttack.now_sec() + REFILL_POSE)
 	if Feedback.instance and f.flag:
 		Feedback.instance.play(f.flag.prompt_sound, 0.0)
+
+
+## 채우는 몸짓 동안은 제자리 (Enemy — 외치는 모습으로 미끄러지지 않게).
+static func posing(e: Enemy) -> bool:
+	return e.has_meta(POSING) and EnemyAttack.now_sec() < float(e.get_meta(POSING))
 
 
 ## 싸움 자리: 영웅 (없으면 예고 자리 → 우두머리).
