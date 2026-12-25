@@ -44,6 +44,12 @@ func cancel() -> void:
 	_dash_pending = false
 
 
+## 새 동작이 시작된다: 앞 타의 되찾기(풀림)가 다음 타 앞머리까지 빨리 돌리지 않게 끊는다 (12-25: 3타 뒤 1타의 맞는 자세가 한 칸 먼저 왔다).
+func end_release() -> void:
+	if _stop_left <= 0.0:
+		_release_left = 0.0
+
+
 ## 멈춘 중 대시 요청: 기억하면 true (풀릴 때 on_release가 낸다). can = 대시 충전이 있는지.
 func hold_dash(dir: Vector2, can: bool) -> bool:
 	if _stop_left <= 0.0 or data == null or not data.buffer_dash or not can:
