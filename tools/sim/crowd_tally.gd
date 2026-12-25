@@ -1,7 +1,7 @@
 class_name CrowdTally
 extends RefCounted
 ## 적이 얼마나 한꺼번에 몰리나 재기 (사용자 12-25 "규칙없이 다 달려들어서 그러네 교통정리해"). 게임은 읽기만.
-## EVERY 틱(0.25초)마다 센다. 한 판에 [crowd] 두 줄(JSON, 물결 wave · 대장이 있는 동안 boss, 틀 평균과 몫), [crowd-hit] 한 줄.
+## EVERY 틱(0.25초)마다 센다. 한 판에 [crowd] 줄(JSON, 물결 wave · 대장이 있는 동안 boss · 그중 330px 안 졸병이 PACKED 이상인 붐빈 때 wave_packed·boss_packed, 틀 평균과 몫), [crowd-hit] 한 줄.
 ##   w150 = 150 안 근접 졸병을 까닭으로 나눔: act 예고·회복 중 · tok 공격권 쥐고 다가옴 · want 칠 준비가 됐는데 공격권 없음 · rest 쉬는 중 · free 공격권을 안 쓰는 적 · form 대형 · far 거리 유지형
 ##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당)
 ##   n150/n250 = 영웅 둘레 그 거리 안의 수 (tr 졸병 · el 정예 · mi 중장 · bo 대장), n250max 졸병 가장 많을 때
@@ -12,6 +12,7 @@ extends RefCounted
 
 const EVERY := 15
 const LANE := 70.0
+const PACKED := 6
 const TIERS := ["tr", "el", "mi", "bo"]
 
 var _tree: SceneTree
@@ -20,6 +21,7 @@ var _step: Callable
 var _t := 0
 var _seen := {}
 var _serial := {}
+var _serial_pk := {}
 var _call := {"n": 0, "t": 0.0, "big": false, "ev": false, "angs": []}
 var _hits := 0
 var n := 0
@@ -34,6 +36,7 @@ var _struck := 0
 static func _blank() -> Dictionary:
 	return {"n": 0, "act": 0.0, "act3": 0.0, "body": 0.0, "bodyn": 0.0, "dirs": 0.0, "dirsn": 0.0, "free": 0.0, "lane": 0.0, "lanen": 0.0, "out": 0.0, "outn": 0.0,
 		"big": 0.0, "bign": 0.0, "bigact": 0.0, "bigcall": 0, "evbig": 0.0, "ev": 0.0, "acts": 0, "alive": 0.0, "n250max": 0,
+		"w400": 0.0, "in": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "far": 0.0},
 		"w150": {"act": 0.0, "tok": 0.0, "want": 0.0, "rest": 0.0, "free": 0.0, "form": 0.0, "far": 0.0},
 		"near": {150: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}, 250: {"tr": 0.0, "el": 0.0, "mi": 0.0, "bo": 0.0}}}
 
@@ -105,6 +108,13 @@ func _tick() -> void:
 		boss = e if e.data.is_boss else boss
 	n += 1
 	var key := "boss" if boss else "wave"
+	_count(key, list, boss)
+	var here := _p.global_position
+	if list.filter(func(e: Enemy) -> bool: return tier(e) == "tr" and e.global_position.distance_to(here) <= 330.0).size() >= PACKED:
+		_count(key + "_packed", list, boss)
+
+
+func _count(key: String, list: Array[Enemy], boss: Enemy) -> void:
 	if not sits.has(key):
 		sits[key] = _blank()
 	s = sits[key]
@@ -115,7 +125,8 @@ func _tick() -> void:
 	var ev := _event_warning()
 	s["alive"] += list.size()
 	s["ev"] += int(ev)
-	_calls(list, big, ev, hero)
+	if not key.ends_with("_packed"):
+		_calls(list, big, ev, hero)
 	var half := _half()
 	var act := 0
 	var foe_act := 0
@@ -135,6 +146,11 @@ func _tick() -> void:
 		tr150 += int(k == "tr" and d <= 150.0)
 		if k == "tr" and d <= 150.0:
 			s["w150"][why(e)] += 1.0
+		if k == "tr" and d <= 400.0:  # 영웅 쪽으로 곧장 달려드는 졸병 (까닭별)
+			var v := e.velocity
+			if v.length() > e.move_speed * 0.5 and v.normalized().dot((hero - e.global_position).normalized()) > 0.8:
+				s["in"][why(e)] += 1.0
+			s["w400"] += 1.0
 		var off := (e.global_position - hero).abs()
 		if k == "tr" and d <= 330.0:  # 고리에 선 적이 화면 밖으로 나가나
 			s["outn"] += 1
@@ -144,8 +160,9 @@ func _tick() -> void:
 			foe_act += int(e != boss)
 		if e.attack:
 			var id := e.get_instance_id()
-			s["acts"] += maxi(e.attack.windup_serial - int(_serial.get(id, e.attack.windup_serial)), 0)
-			_serial[id] = e.attack.windup_serial
+			var seen := _serial_pk if key.ends_with("_packed") else _serial
+			s["acts"] += maxi(e.attack.windup_serial - int(seen.get(id, e.attack.windup_serial)), 0)
+			seen[id] = e.attack.windup_serial
 		if e != boss and way.length() > 90.0:
 			var rel := e.global_position - hero
 			var along := rel.dot(way.normalized())
@@ -243,6 +260,8 @@ func finish(label: String, sd: int, secs: float, kills: int) -> void:
 				o["n%d%s" % [r, k]] = s["near"][r][k] / f
 		for k: String in s["w150"]:
 			o["w_" + k] = s["w150"][k] / f
+			o["in_" + k] = s["in"][k] / f
+		o["n400"] = s["w400"] / f
 		for k: String in o:
 			o[k] = snappedf(float(o[k]), 0.001)
 		print("[crowd] %s %s seed %d %s" % [label, key, sd, JSON.stringify(o)])
