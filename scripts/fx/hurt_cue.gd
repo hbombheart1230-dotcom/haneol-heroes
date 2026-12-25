@@ -82,7 +82,7 @@ func show_hit(big: bool, from: Vector2) -> void:
 func _side() -> Vector2:
 	if player.hurt_beat.from_above:
 		return Vector2.UP
-	var by := player.hit_log.src as Node2D if is_instance_valid(player.hit_log.src) else null
+	var by := MetaRef.valid(player.hit_log.src) as Node2D
 	return by.global_position - player.global_position if by else Vector2.ZERO
 
 
