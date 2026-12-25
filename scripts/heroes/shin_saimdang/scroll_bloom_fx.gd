@@ -17,6 +17,7 @@ const VEIN := Color(0.86, 0.25, 0.47)
 const GOLD := Color(0.98, 0.78, 0.26)
 const FLAT := Rect2(0.045, 0.32, 0.08, 0.1)  ## 붓 결 그림에서 고르게 흰 자리 (칠)
 const VEINS: Array[float] = [-0.5, -0.12, 0.3, 0.62]
+const WIPES: Array[Vector3] = [Vector3(-0.58, 0.2, 0.34), Vector3(0.05, 0.26, 0.42), Vector3(0.6, 0.17, 0.3)]  ## 갈필 자국: 옆 자리, 굵기, 시작
 const ROWS := 6
 const COLS := 5
 const MARK := 0.2      ## 적 위의 획이 머무는 초
@@ -44,7 +45,7 @@ static func start(ctx: SkillContext, center: Vector2, canvas_r: float, foes: Arr
 		var away := en.global_position - center
 		var dir := away.normalized() if away.length_squared() > 1.0 else Vector2.UP
 		n._marks.append({"ref": weakref(en), "at": away, "late": float(late.call(en)), "dir": dir.rotated(VfxRng.range_f(-0.35, 0.35)),
-			"size": 128.0 if StrongestFoe.rank(en) >= 2 else VfxRng.range_f(78.0, 98.0),
+			"size": 104.0 if StrongestFoe.rank(en) >= 2 else VfxRng.range_f(54.0, 72.0),
 			"bits": [[VfxRng.range_f(-0.7, -0.2), VfxRng.range_f(0.6, 1.0)], [VfxRng.range_f(0.2, 0.7), VfxRng.range_f(0.6, 1.0)]]})
 	ctx.add_to_world(n, center)
 	n._low = Node2D.new()
@@ -116,6 +117,9 @@ func _petal(b: SaBrushBatch, p: Vector3, fly: Vector2, ink: float, fill: float, 
 				if i < ROWS and j < COLS:
 					var q := base + i * (COLS + 1) + j
 					b.idx.append_array([q, q + 1, q + COLS + 1, q + 1, q + COLS + 2, q + COLS + 1])
+		for q in WIPES:  # 꽃잎 끝으로 갈라지는 마른 붓 자국 (매끈한 칠로 보이지 않게)
+			b.ribbon(_edge(p, fly, q.x * thin, q.z, 0.98, 5), r * q.y, Color(1.0, 0.95, 0.96, 0.5 * (1.0 - gone)), 0.0, fill)
+			b.ribbon(_edge(p, fly, (q.x + 0.2) * thin, 0.12, q.z + 0.4, 5), r * q.y * 0.7, Color(DEEP, 0.4 * (1.0 - gone)), 0.0, fill)
 		for w0 in VEINS:  # 밑동에서 뻗는 짙은 결
 			b.ribbon(_edge(p, fly, w0 * thin, 0.08, 0.72, 5), r * 0.045, Color(VEIN, 0.55 * (1.0 - gone)), 0.0, minf(fill * 1.2, 1.0))
 	var dark := 1.0 - minf(gone * 2.2, 1.0)
@@ -124,7 +128,7 @@ func _petal(b: SaBrushBatch, p: Vector3, fly: Vector2, ink: float, fill: float, 
 			var way := _edge(p, fly, side * thin, 0.3, 1.0, 9)
 			for w: float in [0.7, 0.35, 0.0]:
 				way.append(petal_at(r, p, 1.0, side * w * thin) + fly)
-			b.ribbon(way, r * (0.075 if side > 0.0 else 0.05), Color(SaBrushBatch.INK, dark), 0.0, ink)
+			b.ribbon(way, r * (0.085 if side > 0.0 else 0.1), Color(SaBrushBatch.INK, dark), 0.0, ink, side < 0.0)  # 한 획은 밑동이, 한 획은 끝이 굵다
 
 
 func _edge(p: Vector3, fly: Vector2, w: float, from: float, to: float, n: int) -> PackedVector2Array:
@@ -160,8 +164,8 @@ func _draw() -> void:
 		var way := SaBrushBatch.arc(at - go * 0.6, at + go * 0.6, 0.14, 7)
 		var from := clampf(k * 1.6 - 0.7, 0.0, 0.9)
 		var to := minf(k * 4.0, 1.0)
-		_slash(b, way, float(m["size"]) * 0.2, Color(VEIN, 1.0 - k * k), from, to)
-		_slash(b, way, float(m["size"]) * 0.1, Color(PALE, 1.0 - k * k), from, to)
+		_slash(b, way, float(m["size"]) * 0.15, Color(VEIN, 1.0 - k * k), from, to)
+		_slash(b, way, float(m["size"]) * 0.06, Color(PALE, 1.0 - k * k), from, to)
 	b.flush(self, SaBrushBatch.STREAK)
 
 
