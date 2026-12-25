@@ -11,6 +11,7 @@ const LEAP := 190.0        ## 한 번에 건너는 끝 px
 const TO_BOSS := 0.3
 const RAIN: Array[float] = [0.34, 0.54, 0.72, 0.88, 1.02, 1.3]  ## 꽃비가 치는 때 (모이기 시작하고부터)
 const RAIN_SHARE: Array[float] = [0.12, 0.12, 0.13, 0.14, 0.14, 0.35]
+const ROOM := 60.0         ## 비가 쏟아지는 폭: 적 몸에서 이만큼 더 (맞는 곳과 같다)
 const BESIDE := 0.15
 
 
@@ -43,15 +44,17 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> vo
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 
-## 건너뛰는 차례 [[어디서, 갈 적, 몇 번째], …]: 매화 가운데서 다섯 갈래로 떠나 가까운 적으로 이어 간다. 한 적은 한 번만. 순수 계산.
+## 건너뛰는 차례 [[어디서, 갈 적, 몇 번째, 앞 꽃의 번호], …]: 매화 가운데서 다섯 갈래로 떠나 가까운 적으로 이어 간다. 한 적은 한 번만. 순수 계산.
 static func plan(foes: Array[Enemy], center: Vector2) -> Array:
 	var left: Array[Enemy] = []
 	for en in foes:
 		if en.health.is_alive() and not EnemyLeap.is_hidden(en):
 			left.append(en)
 	var heads: Array[Vector2] = []
+	var last := PackedInt32Array()
 	for i in CHAINS:
 		heads.append(center)
+		last.append(-1)
 	var out: Array = []
 	for hop in HOPS:
 		for i in CHAINS:
@@ -65,14 +68,15 @@ static func plan(foes: Array[Enemy], center: Vector2) -> Array:
 					near = d
 					best = en
 			if best:
-				out.append([heads[i], best, hop])
+				out.append([heads[i], best, hop, last[i]])
+				last[i] = out.size() - 1
 				heads[i] = best.global_position
 				left.erase(best)
 	return out
 
 
 static func _rain(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> void:
-	var spot := FoeSpot.pick(ctx, center, FoeSpot.SEEK, 26.0)
+	var spot := FoeSpot.pick(ctx, center, FoeSpot.SEEK, ROOM)
 	if spot == null:
 		return
 	SaPlumFormFx.rain(ctx, spot, center)

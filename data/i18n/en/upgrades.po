@@ -1528,3 +1528,15 @@ msgstr "Ink coils the strongest foe"
 
 msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
 msgstr "Ink winds around the strongest foe\nand squeezes tight"
+
+msgid "매화 · 튀는 꽃잎"
+msgstr "Plum · Leaping Petals"
+
+msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
+msgstr "Plum branches leap foe to foe\nand bloom on each"
+
+msgid "꽃잎이 가장 센 적 위로 모여\n비처럼 쏟아진다"
+msgstr "Petals gather over the strongest foe\nand pour down like rain"
+
+msgid "꽃잎이 남아 계속 친다"
+msgstr "Petals linger and strike"
