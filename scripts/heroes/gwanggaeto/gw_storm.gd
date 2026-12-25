@@ -267,7 +267,7 @@ func path_lance(a: Vector2, to: Vector2) -> void:
 func path_plant(to: Vector2) -> void:
 	_light(to, 260.0, 0.3)
 	_big_cracks.put(Transform2D(0.0, Vector2(80.0, 80.0 * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
-	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 1.8, 0.42, 0.42)
+	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
 	for i in 3:
 		_crawl.put(Transform2D(0.0, Vector2(130, 130 * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, to), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.6)
 

@@ -24,7 +24,7 @@ extends SkillDef
 @export var field_shares := PackedFloat32Array([10.0, 6.0, 3.0, 1.2])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
-@export var field_final_hits: float = 6.0
+@export var field_final_hits: float = 15.0
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0

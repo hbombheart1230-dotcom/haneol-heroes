@@ -4,7 +4,8 @@ extends DamageZone
 ## 길 끝 둘레에서 가장 센 적 하나의 몸에 창처럼 한 번 박힌다. 완성의 감전 지대 대신이다 (하늘 벼락 없음: 그것은 짝 '벼락 길').
 ## 그림은 GwStorm.path_ember (불씨) · path_lance (달려와 박힘) · path_plant (땅).
 
-const EMBER := 0.3   ## 불씨로 남아 있는 시간 (초)
+const SFX := &"mat_lightning"
+const EMBER := 0.2   ## 불씨로 남아 있는 시간 (초)
 const NEAR := 60.0   ## 꽂히는 자리에서 이 둘레(px)의 적도 조금 맞는다 (땅이 갈라지는 만큼)
 
 var a: Vector2  # 길 (세계 좌표)
@@ -48,6 +49,8 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 				return
 			_next += GwStorm.GATHER
+			if Feedback.instance:  # 달려오는 소리 하나 (박힐 때 크게 하나)
+				Feedback.instance.play(SFX, 0.0, 1.25)
 			spot = foe.global_position
 			if is_instance_valid(storm):
 				storm.path_lance(a, spot + Vector2(0, -24))
@@ -59,6 +62,8 @@ func _physics_process(delta: float) -> void:
 ## 창이 박힌 자리(spot)의 적만 맞는다: 달려오는 사이 비킨 적은 빗나간다. 가장 센 적 하나에게 큰 것, 둘레에는 조금.
 func _plant() -> void:
 	ticks = 1
+	if Feedback.instance:
+		Feedback.instance.play_db(SFX, 6.0, 0.72)
 	if is_instance_valid(storm):
 		storm.path_plant(spot)
 	ctx.shake(0.35)

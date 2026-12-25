@@ -1,0 +1,84 @@
+extends TrailDamageRig
+## 벽력돌파 몰아치기 '꽂히는 벼락' (32): 길에 남은 벼락이 달려와 길 끝 둘레의 가장 센 적에게 한 번 박힌다.
+
+
+func _zone() -> FinalBoltZone:
+	var z := FinalBoltZone.new()
+	z.ctx = ctx
+	z.a = Vector2(-260, 0)
+	z.b = Vector2.ZERO
+	z.damage = 100
+	z.wait = 0.1
+	add_child(auto_free(z))
+	z.set_physics_process(false)
+	return z
+
+
+func _run(z: FinalBoltZone, at_aim: Callable = Callable()) -> void:
+	for i in 120:
+		var was := z._step
+		z._physics_process(DT)
+		if was < 2 and z._step == 2 and at_aim.is_valid():
+			at_aim.call()
+		if z.is_queued_for_deletion():
+			return
+
+
+func _raw(e: Enemy) -> int:
+	return int(e.get_meta(&"raw"))
+
+
+func test_the_strongest_near_the_end_takes_the_one_big_hit() -> void:
+	_build(GW)
+	var boss := _foe(Vector2(150, 0), BOSS)
+	var by := _foe(Vector2(170, 20), SOLDIER)
+	var near := _foe(Vector2(-60, 0), SOLDIER)
+	_run(_zone())
+	assert_int(_raw(boss)).is_equal(100)
+	assert_int(_raw(by)).is_equal(35)
+	assert_int(_raw(near)).is_equal(0)  # 창이 지나간 자리는 안 맞는다: 박힌 자리만
+
+
+func test_a_foe_that_steps_aside_is_missed() -> void:
+	_build(GW)
+	var boss := _foe(Vector2(120, 0), BOSS)
+	_run(_zone(), func() -> void: boss.global_position = Vector2(120, 200))
+	assert_int(_raw(boss)).is_equal(0)
+
+
+func test_nobody_in_reach_ends_quietly() -> void:
+	_build(GW)
+	var far := _foe(Vector2(420, 0), BOSS)
+	var z := _zone()
+	_run(z)
+	assert_bool(z.is_queued_for_deletion()).is_true()
+	assert_int(_raw(far)).is_equal(0)
+
+
+## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85. 움직이는 진짜 대장에게 절반 넘게 빗나가면 안 된다.
+func test_wins_on_a_boss_and_loses_on_a_crowd() -> void:
+	SkillGrowthData.mode = 0
+	var crowd := []
+	for i in 10:
+		crowd.append([Vector2(-240.0 + 24.0 * i, (60.0 + 35.0 * (i % 4)) * (1.0 if i % 2 == 0 else -1.0)), SOLDIER])
+	var k := {}
+	var missed := 0
+	var sum := [0, 0]
+	for i in 6:  # 영웅은 옆으로 걷고 대장은 쫓아온다
+		var foes := [[Vector2.from_angle(TAU * i / 6.0 + 0.3) * (90.0 + 25.0 * (i % 3)), BOSS]]
+		var walk := Vector2.from_angle(TAU * i / 6.0 + 1.9) * 190.0
+		sum[0] += await _total(&"", foes, walk)
+		var got := await _total(&"trail_final", foes, walk)
+		sum[1] += got
+		missed += 1 if got - _thunder <= 0 else 0
+		print("[form-dmg] trail_final 대장 %d째 천둥 %d 창 %d" % [i, _thunder, got - _thunder])
+	k["대장 하나"] = float(sum[1]) / maxi(sum[0], 1)
+	print("[form-dmg] trail_final 대장 하나 (움직임) 완성 %d 변형 %d %.2f배 · 빗나감 %d/6" % [sum[0], sum[1], k["대장 하나"], missed])
+	for row: Array in [["떼 열", crowd], ["대장과 떼", [[Vector2(60, 30), BOSS]] + crowd]]:
+		var full := await _total(&"", row[1])
+		var form := await _total(&"trail_final", row[1])
+		k[row[0]] = float(form) / maxi(full, 1)
+		print("[form-dmg] trail_final %s 완성 %d 변형 %d %.2f배" % [row[0], full, form, k[row[0]]])
+	assert_int(missed).is_less_equal(3)
+	assert_float(k["대장 하나"]).is_between(1.2, 1.3)
+	assert_float(k["떼 열"]).is_between(0.7, 0.85)
