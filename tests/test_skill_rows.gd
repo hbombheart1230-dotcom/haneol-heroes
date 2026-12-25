@@ -69,7 +69,7 @@ func test_both_rows_full_finish_once() -> void:
 			assert_bool(FormSides.sided(b.hero, slot)).is_true()  # 순신 (32): 저절로 붙지 않고 변형 두 장 중 하나를 고른다
 			assert_bool(b.pending_forms.has(slot)).is_true()
 			var two := FormSides.cards(b.hero, slot)
-			assert_int(two[0].side == FormSides.SWEEP and two[1].side == FormSides.FOCUS).is_equal(1)
+			assert_bool(two[0].side == FormSides.SWEEP and two[1].side == FormSides.FOCUS).is_true()
 			assert_int(int(b.picked.get(two[0].id, 0)) + int(b.picked.get(two[1].id, 0))).is_equal(0)
 			b.apply(two[1])
 			assert_bool(b.pending_forms.has(slot)).is_false()
@@ -155,6 +155,7 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		for slot: StringName in WIDE:
 			_put(b, WIDE[slot], n)
 			_put(b, MANY[slot], n)
+			b.apply(FormSides.cards(b.hero, slot)[0])  # 32: 완성은 쓸어버리기를 고른 모습으로
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
 		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 폭이 넓어진다
 		assert_float(tap.fan_deg()).is_less_equal(240.5)
