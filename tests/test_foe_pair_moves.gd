@@ -191,14 +191,14 @@ func test_shield_is_not_chosen_beside_the_shooter() -> void:
 	assert_bool(_kinds(6).has(SHIELD)).is_false()
 
 
-## 옆으로 뛰는 영웅 (가장 빠른 393px/초)의 앞뒤에도 선다.
+## 치면서 옆으로 걷는 영웅 (260px/초)의 앞뒤에 선다. 곧장 내달려 벗어나면 (393) 짧게 쫓다 조용히 그만둔다.
 func test_pincer_forms_on_a_running_hero() -> void:
 	pairs.only = PINCER
 	pairs.pair(_foe("waegun_captain", Vector2(0, -300)), _foe("silla_spear", Vector2(260, -180)))
 	_until(FoePairs.Step.CALL)
-	player.velocity = Vector2(393.0, 0)
+	player.velocity = Vector2(260.0, 0)
 	_run(3.0, func() -> bool:
-		player.global_position += Vector2(393.0 * DT, 0)
+		player.global_position += Vector2(260.0 * DT, 0)
 		return pairs.step == FoePairs.Step.HERD or pairs.delayed > 0)
 	assert_int(pairs.step).is_equal(FoePairs.Step.HERD)
 

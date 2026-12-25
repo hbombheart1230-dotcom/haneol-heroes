@@ -70,6 +70,8 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		if was != FoePairs.Step.REST and is_equal_approx(snappedf(step_t, 1.0 / 60.0), 0.5):
 			root.get_texture().get_image().save_png(dir.path_join("key_%s_%s.png" % [kind, String(FoePairs.Step.keys()[was]).to_lower()]))
+		if was == FoePairs.Step.REST and pairs.done + pairs.broken == 0:
+			continue  # 외침부터 찍는다
 		f += 1
 		if f % 2 == 0:
 			var im := root.get_texture().get_image()
