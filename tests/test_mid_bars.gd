@@ -219,3 +219,20 @@ func test_a_hit_leaves_a_short_mark_on_heavy_bars() -> void:
 	m[0].health.current = 0
 	chips.step(bars.bars(), 0.01)
 	assert_float(chips.of(m[0])).is_equal(0.0)  # 죽으면 잊는다
+
+
+## 짙은 막대가 투구·얼굴을 덮지 않게 머리에서 띄운다. 이름과 머리 위 표식은 그 위로, 화면 위가 모자라면 그 끝까지만.
+func test_heavy_bars_sit_above_the_head_with_name_and_mark_on_top() -> void:
+	var g := GuardIconData.get_default()
+	var st := InkUiStyle.default()
+	for id: String in MIDS + ["waegun_captain"]:
+		var e := _foe(id, Vector2(200, 2000))
+		bars.bars()
+		var head := GuardIcon.head_top(e, g) * EnemyBars.HEAD_K
+		var y := EnemyNameTag.base_y(e)
+		assert_float(head - (y + st.enemy_bar_height)).is_equal_approx(EnemyBars.HEAD_GAP + st.heavy_bar_lift, 2.1)
+		var name_top := y - 10.0 - EnemyNameTag.name_px(e)
+		assert_float(GuardIcon.head_y(e, g) + g.size_px * 0.5).is_less(name_top)
+		e.global_position.y = -3000.0
+		bars.bars()
+		assert_float(e.global_position.y + EnemyNameTag.base_y(e)).is_greater(0.0)

@@ -88,13 +88,15 @@ func bars() -> Array:
 	return out
 
 
-## 중장들의 막대·이름 자리: 그림 머리 바로 위, 화면 위 칸(HUD) 아래. 쌓지 않는다 (겹치면 옅게 — _alphas).
+## 정예·중장의 막대·이름 자리: 그림 머리에서 heavy_bar_lift만큼 위, 화면 위 칸(HUD) 아래 (위가 모자라면 덜 올린다). 쌓지 않는다 (겹치면 옅게 — _alphas).
 func _seat_all() -> void:
 	var vp := get_viewport()
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var top := ((vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0) - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM
+	var st := InkUiStyle.default()
+	var up := st.enemy_bar_height + HEAD_GAP + st.heavy_bar_lift
 	for e: Enemy in _mids + _elites:
-		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - InkUiStyle.default().enemy_bar_height - HEAD_GAP, top) - e.global_position.y
+		var y := maxf(e.global_position.y + GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - up, top) - e.global_position.y
 		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 2.0:
 			e.set_meta(EnemyNameTag.TAG_Y, y)
 			e.queue_redraw()
