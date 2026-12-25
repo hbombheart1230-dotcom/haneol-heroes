@@ -65,7 +65,7 @@ static func draw(sel: Control, vp: Vector2) -> void:
 		var px := int(UiStyle.fit_px(UiStyle.TITLE_FONT, s, PX, w, 20) * 0.78)
 		UiStyle.state_text(sel, r.position + Vector2(0, 46.0), s, px, on, UiStyle.GOLD_DIM if shut else UiStyle.GOLD, r.size.x)
 		var sub := sub_line(list[i], sel.hero)
-		UiStyle.state_text(sel, r.position + Vector2(0, 78.0), sub, sub_px(sub, w), on, Color(UiStyle.PAPER, 0.85), r.size.x)
+		UiStyle.state_text(sel, r.position + Vector2(0, 78.0), sub, sub_px(sub, w), on, Color(UiStyle.PAPER, 0.55 if shut else 0.85), r.size.x)  # 잠김은 원정 단추와 같은 흐린 글
 
 
 ## 이름 아래 작은 한 줄: 잠겼으면 왜, 기록이 있으면 으뜸 기록 (난이도마다 따로인 모드는 지금 고른 난이도 것),
@@ -136,4 +136,4 @@ static func on_open(sel: Control) -> void:
 	var d := SideMode.data(SideMode.ask_buy)
 	SideMode.ask_buy = &""
 	if d:
-		sel._ask_to_buy(Loc.t("%s의 나머지는 전체판에서 열립니다") % Loc.t(d.title))
+		sel._ask_to_buy(Loc.t("%s은 전체판에서 열립니다" if SideMode.locked(d.id) else "%s의 나머지는 전체판에서 열립니다") % Loc.t(d.title))
