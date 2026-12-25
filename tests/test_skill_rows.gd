@@ -66,9 +66,16 @@ func test_both_rows_full_finish_once() -> void:
 			var sk := b.hero.kit.get(slot) as SkillDef
 			assert_bool(SkillRows.done(sk)).is_false()
 			_put(b, MANY[slot], 1)
-			var end: UpgradeDef = b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)[0]
+			assert_bool(FormSides.sided(b.hero, slot)).is_true()  # 순신 (32): 저절로 붙지 않고 변형 두 장 중 하나를 고른다
+			assert_bool(b.pending_forms.has(slot)).is_true()
+			var two := FormSides.cards(b.hero, slot)
+			assert_int(two[0].side == FormSides.SWEEP and two[1].side == FormSides.FOCUS).is_equal(1)
+			assert_int(int(b.picked.get(two[0].id, 0)) + int(b.picked.get(two[1].id, 0))).is_equal(0)
+			b.apply(two[1])
+			assert_bool(b.pending_forms.has(slot)).is_false()
+			var end: UpgradeDef = two[1]
 			assert_int(int(b.picked.get(end.id, 0))).is_equal(1)
-			assert_bool(b.order.has(end.id)).is_false()
+			assert_bool(b.order.has(end.id)).is_true()  # 고른 변형은 다음 전장에도 입힌다
 			assert_int(SkillGrowthData.get_default().stage_of(sk.vfx_level)).is_equal(3 if mode == 0 else 4)
 
 

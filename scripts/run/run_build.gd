@@ -11,6 +11,8 @@ var attack: AutoAttack
 var picked: Dictionary = {}
 ## 입은 차례 그대로 (경지 오름 능력치 포함): 적장 사냥이 다음 전장에서 다시 입힌다.
 var order: Array[StringName] = []
+## 두 줄이 다 차서 변형 고르기를 기다리는 기술 칸들 (FormSides, 32).
+var pending_forms: Array[StringName] = []
 ## 고른 영웅의 판인지 (같이 싸우는 영웅이면 거짓 — 판 상태를 건드리지 않음).
 var own: bool = true
 
@@ -25,6 +27,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 	own = own_run
 	picked.clear()
 	order.clear()
+	pending_forms.clear()
 	if own_run:
 		SynergyState.reset()
 	if player == null or player.hero == null:
@@ -79,6 +82,8 @@ func apply(u: UpgradeDef) -> bool:
 				sk.set_meta(&"cards", cards_of(sk) + 1)
 			if not SkillRows.on(hero):
 				_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
+	if u.side != &"":
+		pending_forms.erase(u.form_of)
 	var finish := SkillRows.add(self, u)
 	if finish:  # 넓게 셋 + 많이 셋: 큰 변형이 저절로
 		apply(finish)

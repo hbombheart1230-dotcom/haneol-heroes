@@ -90,6 +90,12 @@ static func offer_next(m: Node) -> void:
 	var progress: RunProgress = m.progress
 	if seal == null or player == null or build.hero == null or BossNoCards.fighting(m):  # 대장 싸움 중엔 어느 길로도 안 연다
 		return
+	if not build.pending_forms.is_empty():  # 32: 두 줄이 찬 기술의 변형 두 장 (고르기 횟수를 쓰지 않는다)
+		var pair := FormSides.cards(build.hero, build.pending_forms[0])
+		if not pair.is_empty():
+			seal.open(pair, player.global_position, true, progress.stacks)
+			return
+		build.pending_forms.remove_at(0)
 	var count: int = m.run_config.choice_count if m.run_config else 3
 	var one := one_pick(m)
 	if one and m.break_picks <= 0:
@@ -192,6 +198,11 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	build.apply(u)
 	if u is FillerCard:
 		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
+	if u.side != &"":  # 변형 고르기 (32): 평소 고르기 횟수·큰 변형 몫을 쓰지 않는다
+		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+		if m.state.is_playing():
+			offer_next(m)
+		return
 	if major:
 		if CardFree.on and m.major_pending <= 0:  # 곁 모드: 경지 오름 몫으로 낸 큰 변형 → 그 몫을 쓴다 (한 번에 줄줄이 나오지 않게)
 			if m.levels.gains.is_empty():
