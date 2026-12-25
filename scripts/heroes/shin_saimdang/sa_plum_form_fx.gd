@@ -29,7 +29,7 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormF
 	if n == null:
 		return null
 	for h: Array in hops:
-		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "bend": VfxRng.range_f(0.14, 0.24) * (1.0 if n._hops.size() % 2 == 0 else -1.0),
+		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "bend": VfxRng.range_f(0.22, 0.36) * (1.0 if n._hops.size() % 2 == 0 else -1.0),
 			"at": (h[1] as Enemy).global_position - center, "from": Vector2.ZERO})
 	return n
 
@@ -139,9 +139,11 @@ func _fall(b: SaBrushBatch, behind: bool) -> void:
 	for d: Array in _drops:
 		var k := (_t - float(d[0])) / FALL
 		var side: float = d[1]
-		if k <= 0.0 or (absf(side) < spot.half - PlumForms.ROOM + 10.0) != behind:
+		if k <= 0.0:
 			continue
 		var land := Vector2(side, float(d[2]))
+		if k < 1.0 and _over_body(side) != behind:
+			continue
 		var size := 70.0 * float(d[4])
 		if k < 1.0:  # 떨어지는 동안은 비낀 쪽으로 길쭉하다
 			b.piece(land + Vector2(LEAN, -TALL) * (1.0 - k), Vector2(1.6, 0.6) * size, tilt, Color(PALE, minf(k * 5.0, 1.0)))
@@ -150,7 +152,14 @@ func _fall(b: SaBrushBatch, behind: bool) -> void:
 			var lift := sqrt(off) * (120.0 + 230.0 * fposmod(float(d[3]), 1.0))
 			var spin := float(d[3]) + off * 4.0
 			var at := land.lerp(Vector2(cos(spin) * spot.half * 0.9, 46.0 + sin(spin) * 30.0), minf(off * 5.0, 1.0)) - Vector2(0, lift)
+			if _over_body(at.x) != behind:
+				continue
 			b.piece(at, Vector2(1.0 + 0.5 * minf(off * 4.0, 1.0), 0.65) * size * 0.8, float(d[3]) if off <= 0.0 else spin * 1.5, Color(PINK if i_of(d) else PALE, 1.0 - off * off))
+
+
+## 몸 앞을 지나는 자리인가 (그런 꽃잎은 적 아래 층에 그려 몸을 덮지 않는다).
+func _over_body(x: float) -> bool:
+	return absf(x) < spot.half - PlumForms.ROOM + 26.0
 
 
 static func i_of(d: Array) -> bool:
