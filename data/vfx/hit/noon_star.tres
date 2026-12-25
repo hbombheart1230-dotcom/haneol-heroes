@@ -2,16 +2,20 @@
 
 ; 세종 짝패 '정오의 별'이 닿는 순간 (32, 메인 12-26): 적의 발밑에서 속흙 줄기와 먼지가 낮게 옆으로 퍼진다 (적 아래 층). 높이 솟지 않게 rise를 낮추고, 졸병 사이로 보이게 맞는 끝까지.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/dug_soil_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/noon_soil_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 shade = false
+peak = 0.8
+fill = 0.3
+peak_time = 0.16
+cool = 0.15
 rise = 0.35
 fly = 0.3
 trail = 0.16
-thick = 0.13
+thick = 0.16
 from = 0.2
 reach = 1.1
 life = 0.55

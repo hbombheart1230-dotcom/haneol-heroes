@@ -53,6 +53,7 @@ static func plain(s: MeteorSkill, mult: float, k: float = 1.0) -> MeteorSkill:
 	c.radius_base *= k
 	c.radius = c.radius_base
 	c.fall_size *= k
+	c.vfx_hit = null  # 맞은 적마다의 금빛 부채는 바늘 타격과 같은 그림이라 발밑의 터짐을 덮었다
 	c.impact_sfx = &""
 	c.impact_sfx_early = &""
 	c.beats = mini(c.beats, c.tremor_beats)
