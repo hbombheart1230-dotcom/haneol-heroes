@@ -51,7 +51,7 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 	if state == State.WAIT:
 		cool = maxf(cool - delta, 0.0)
 		far = far + delta if p.global_position.distance_to(e.global_position) >= d.far_px else 0.0
-		if cool <= 0.0 and far >= BossFarWindData.at(d.far_time, e.difficulty_mode) and free(e, d):
+		if cool <= 0.0 and far >= BossFarWindData.at(d.far_time, e.difficulty_mode) and may_start(e, d):
 			_begin(e, d, p)
 		return
 	if broken_off(e):
@@ -71,7 +71,7 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 
 
 ## 지금 시작해도 되는 틈인가: 쉬는 중이고, 더 큰 것이 돌거나 곧 열리지 않는다.
-static func free(e: Enemy, d: BossFarWindData) -> bool:
+static func may_start(e: Enemy, d: BossFarWindData) -> bool:
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.has_meta(BossBigBeat.LOCK) or a.hold_left > 0.0 or broken_off(e):
 		return false
