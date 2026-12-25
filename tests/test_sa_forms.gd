@@ -66,7 +66,7 @@ func test_each_side_wins_its_own_ground() -> void:
 				if slot == &"tap" and ground == "대장":
 					assert_float(k).override_failure_message("%s 대장 %.2f" % [FORMS[slot][i], k]).is_less_equal(1.02)
 					continue
-				if ground == "정예" and (i == 0 or slot == &"dash"):
+				if ground == "정예":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					continue
 				if slot == &"dash" and ground == "대장":  # 진짜 싸움에서 잰다 (test_sa_forms_real)
 					assert_float(k).is_less_equal(1.35)

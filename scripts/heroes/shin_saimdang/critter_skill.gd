@@ -49,10 +49,10 @@ const LITTLE_SIZE := 0.9
 @export var flutter_ratio: float = 0.0
 @export var prey_ratio: float = 0.0
 ## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 그 한 입이 매화를 위해 남기는 힘 (입 수, CritterPile.keep).
-@export var prey_to_boss: float = 0.3
+@export var prey_to_boss: float = 0.4
 ## 번지는 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에. 쓸어버리기의 자리는 떼).
-@export var flutter_to_boss: float = 0.2
-@export var prey_hold: float = 0.8
+@export var flutter_to_boss: float = 0.06
+@export var prey_hold: float = 0.85
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
@@ -172,7 +172,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.add_to_group(GROUP)
 		if CritterForms.on(self):
 			c.on_second = on_two
-			c.reach = full_reach if flutter_ratio > 0.0 else 1.0  # 쓸어버리기는 완성처럼 옆 적까지 넓게
+			c.reach = full_reach  # 완성처럼 옆 적까지 넓게
 		elif spill > 0:
 			c.on_second = _spill.bind(ctx, life, once)
 			c.reach = full_reach

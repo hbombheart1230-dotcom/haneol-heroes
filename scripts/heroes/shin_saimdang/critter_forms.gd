@@ -12,13 +12,13 @@ const JUMP := 380.0
 const BACK := 4          ## 옆 적이 이보다 적으면 모자란 만큼은 물린 적에게 되돌아와 문다 (대장 곁에 졸병 하나뿐이어도 헛되지 않게)
 const ALONE := 1.3       ## 되돌아온 한 입의 몫 (졸병)
 const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
-const TO_ELITE := 0.5    ## 정예에게는 이 몫만
+const TO_ELITE := 0.35    ## 정예에게는 이 몫만
 const SIZE := 112.0
 const PREY_AT := 0.13    ## 부른 뒤 물결이 떠나는 때
 const PREY := 8          ## 물결의 나비 수, 저마다 PREY_BITES번 문다 (SaFlutterFx.BITE초마다)
 const PREY_BITES := 2
 const PREY_SIZE := 62.0
-const TO_TROOP := 1.0   ## 가장 센 적이 졸병뿐이면 이 몫만 (몰아치기의 자리는 센 적)
+const TO_TROOP := 1.6    ## 가장 센 적이 졸병뿐일 때 (물결이 하나에만 쏟아져, 떼에서 완성의 0.7~0.85배가 되게)
 
 
 static func on(s: CritterSkill) -> bool:

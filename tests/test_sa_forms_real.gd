@@ -45,8 +45,7 @@ func test_forms_in_a_real_fight() -> void:
 	for ground: String in FOES:
 		for plum: bool in [false, true]:
 			var sums := {}
-			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"critter_flutter", {"flutter_to_boss": 0.28}], [&"major_focus", {}], [&"major_focus", {"prey_hold": 1.0}],
-					[&"major_cloud", {}], [&"major_cloud", {"burst_ratio": 19.0}]]:
+			for row: Array in [[&"", {}], [&"critter_flutter", {}], [&"major_focus", {}], [&"major_focus", {"prey_ratio": 4.2}], [&"major_cloud", {}]]:
 				var form: StringName = row[0]
 				var tune: Dictionary = row[1]
 				var sum := {"벌레": 0, "먹": 0}
@@ -55,5 +54,16 @@ func test_forms_in_a_real_fight() -> void:
 						var got: Dictionary = await _fight(foe, form, plum, s, tune)
 						for k: String in sum:
 							sum[k] += got[k]
-				sums[form] = sum
+				if tune.is_empty():
+					sums[form] = sum
 				print("[forms-real] %s|%s|%s%s|%s" % [ground, "매화" if plum else "벌레만", form if form else &"완성", tune, sum])
+			var bug := func(f: StringName) -> float: return float(sums[f]["벌레"]) / maxf(sums[&""]["벌레"], 1.0)
+			if ground == "대장" and not plum:  # 붙어 물기만으로는 어느 변형도 완성보다 세지 않다
+				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
+				assert_float(bug.call(&"major_focus")).is_less_equal(1.02)
+			elif ground == "대장":
+				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
+				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
+				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
+			elif not plum:
+				assert_float(bug.call(&"major_focus")).is_between(1.1, 1.4)
