@@ -35,7 +35,7 @@ func _run() -> void:
 	var old_crowd: Array[Enemy] = []
 	var old_lead: Enemy = null
 	if mode == "flinch":
-		lead = sp.spawn_at(load("res://data/enemies/waegun_commander.tres"), home + Vector2(0, -170))
+		lead = sp.spawn_at(load("res://data/enemies/waegun_elite.tres"), home + Vector2(0, -170))
 		for i in 12:
 			var ang := TAU * (float(i) + 0.5) / 12.0
 			var r := 150.0 + 170.0 * float((i * 5) % 12) / 11.0
@@ -48,18 +48,17 @@ func _run() -> void:
 			var y := -120.0 - 60.0 * i
 			old_crowd.append(sp.spawn_at(soldier, home + Vector2(-210 - 30.0 * (i % 2), y)))
 			crowd.append(sp.spawn_at(soldier, home + Vector2(210 + 30.0 * (i % 2), y)))
-		old_lead.set_physics_process(false)  # 예전: 박자 없이 늘 빠르게 (아래에서 매 틀 ×1.3)
 	player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅의 자동 공격이 버퍼를 치지 않게
 	var all: Array[Enemy] = crowd + old_crowd
 	for c in all:
-		c.set_physics_process(false)  # 띠가 끝날 때까지 서 있게
-	if lead:
-		lead.set_physics_process(mode == "flinch" and false)
+		c.speed_mult = 0.0  # 띠가 끝날 때까지 (중장이 쓰러질 때까지) 서 있게: 솟는 동작은 그대로 끝남
+	if lead and mode == "flinch":
+		lead.speed_mult = 0.0
 	await create_timer(wait).timeout
-	for c in all:
-		c.set_physics_process(true)
-	if lead and mode == "beat":
-		lead.set_physics_process(true)
+	if mode == "beat":
+		old_lead.set_physics_process(false)  # 예전: 박자 없이 늘 빠르게 (아래에서 매 틀 ×1.3)
+		for c in all:
+			c.speed_mult = 1.0
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
@@ -71,6 +70,9 @@ func _run() -> void:
 		if mode == "flinch" and not fired and ms >= 1500 and is_instance_valid(lead):
 			fired = true
 			lead.health.kill()
+			for c in crowd:
+				if is_instance_valid(c):
+					c.speed_mult = 1.0  # 휘청인 뒤 다시 덤벼든다
 		for c in old_crowd:
 			if is_instance_valid(c):
 				c.boost(1.3, 0.25)
