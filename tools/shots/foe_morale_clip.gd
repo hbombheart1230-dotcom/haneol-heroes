@@ -58,7 +58,10 @@ func _run() -> void:
 			for c in crowd:
 				if is_instance_valid(c) and c.speed_scale() > 1.0:
 					rush += 1
-			lines.append("%d ms rush %d beat %s" % [ms, rush, BeatBuff.busy(lead) if is_instance_valid(lead) else false])
+			var lv := is_instance_valid(lead)
+			lines.append("%d ms rush %d beat %s stun %s frz %s stg %s hp %d" % [ms, rush, BeatBuff.busy(lead) if lv else false,
+				lead.is_stunned() if lv else false, lead.is_frozen() if lv else false,
+				lead.reaction.is_staggered() if lv and lead.reaction else false, lead.health.current if lv else 0])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
