@@ -287,7 +287,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"pop_ratio"
 op = 0
-value = 9.0
+value = 6.1
 
 [sub_resource type="Resource" id="Up_star_pop"]
 script = ExtResource("2_up")
@@ -308,7 +308,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"gather_ratio"
 op = 0
-value = 10.0
+value = 7.2
 
 [sub_resource type="Resource" id="Up_star_gather"]
 script = ExtResource("2_up")
