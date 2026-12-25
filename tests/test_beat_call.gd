@@ -147,6 +147,8 @@ func test_a_full_house_only_walks_faster() -> void:
 	assert_int(int(sd.at(sd.most))).is_equal(2)
 	var age := a[0].reaction._age
 	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_false()  # 부를 무리가 생기기를 조금 기다린다
+	_beat(d.call_wait)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 	assert_float(a[0].reaction._age).is_equal(age)  # 몸짓 없음
 	_beat(d.cue_time + 0.01)
@@ -237,3 +239,17 @@ func test_a_listener_may_vanish_before_the_rush() -> void:
 	s[2].free()
 	_beat(d.rush_time + 0.01)
 	assert_float(s[0].speed_scale()).is_equal(1.0)
+
+
+## 북은 부를 무리가 생기는 때를 기다렸다 친다. 걸음 둘레보다 먼 무리도 듣고 들어온다.
+func test_the_drum_waits_for_someone_to_call() -> void:
+	aura.radius = 100.0
+	_beat(0.5)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	var s := _squad(Vector2(0, -260), 0)
+	_beat(0.1)
+	assert_bool(BeatBuff.busy(drum)).is_true()
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
+	_beat(d.cue_time + 0.01)
+	assert_bool(_of(s).inside).is_true()
+	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)

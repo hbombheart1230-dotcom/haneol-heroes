@@ -35,11 +35,9 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 		e.set_meta(META, s)
 	match int(s[0]):
 		Phase.REST:
-			if now >= float(s[1]):
-				if _can_begin(e, now):
-					_begin_cue(e, a, s, now, d)
-				else:
-					s[1] = now + 0.3
+			# 부를 무리가 생기는 때를 call_wait초까지 기다렸다 친다 (울려도 아무 일이 없는 북이 되지 않게)
+			if now >= float(s[1]) and _can_begin(e, now) and (now >= float(s[1]) + d.call_wait or BeatCall.any(e, now, d)):
+				_begin_cue(e, a, s, now, d)
 		Phase.CUE:
 			if _broken(e, int(s[3])) or now > float(s[1]) + 0.3:  # 얼어 있다 늦게 깨어난 몸짓도 끊긴 것
 				_to_rest(e, s, now, d)
@@ -66,16 +64,21 @@ static func _broken(e: Enemy, hp0: int) -> bool:
 
 static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: TroopMoraleData) -> void:
 	var near: Array = []
+	var heard: Array = []  # 북소리는 몸짓이 닿는 둘레보다 멀리 들린다
 	var r2 := a.radius * a.radius
+	var h2 := maxf(r2, d.call_radius * d.call_radius)
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o != null and o != e and not o.health.is_dead() and o.data != null and not o.data.is_boss \
-				and o.global_position.distance_squared_to(e.global_position) <= r2:
-			near.append(o)
+		if o != null and o != e and not o.health.is_dead() and o.data != null and not o.data.is_boss:
+			var far := o.global_position.distance_squared_to(e.global_position)
+			if far <= h2:
+				heard.append(o)
+			if far <= r2:
+				near.append(o)
 	s[0] = Phase.CUE
 	s[1] = now + d.cue_time
-	var called := BeatCall.pick(near, now, d)
-	near = near.filter(func(o: Enemy) -> bool: return not BeatCall.waits(o) or called.has(GruntSquads.squad_of(o.brain.id)))
+	var called := BeatCall.pick(heard, now, d)
+	near = heard.filter(func(o: Enemy) -> bool: return called.has(GruntSquads.squad_of(o.brain.id)) if BeatCall.waits(o) else near.has(o))
 	s[2] = near
 	s[3] = e.health.current
 	s[4] = false

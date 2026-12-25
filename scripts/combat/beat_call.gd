@@ -11,6 +11,17 @@ static func waits(o: Enemy) -> bool:
 	return s != null and not s.inside
 
 
+## 북잡이가 지금 치면 부를 무리가 있나 (BeatBuff가 칠 때를 고른다).
+static func any(e: Enemy, now: float, d: TroopMoraleData) -> bool:
+	var sd := GruntSquadData.get_default()
+	if _room(sd) <= 0 or sd.at(d.call_squads) < 1.0:
+		return false
+	for s in GruntSquads._squads:
+		if not s.inside and GruntSquads._mid(s).distance_to(e.global_position) <= d.call_radius and _fits(s, sd, now):
+			return true
+	return false
+
+
 ## 북소리가 난 순간: 북소리를 들은 (heard) 기다리는 무리 가운데 부를 무리. 부른 무리는 call_lead초 동안 예고를 시작하지 않는다 (사람이 듣고 준비할 틈).
 static func pick(heard: Array, now: float, d: TroopMoraleData) -> Array:
 	var sd := GruntSquadData.get_default()

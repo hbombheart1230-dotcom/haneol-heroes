@@ -42,3 +42,6 @@ extends Resource
 @export var relay_mult: PackedFloat32Array = [1.0, 0.5, 1.0]
 ## 북소리(몸짓 시작)에서 부른 무리의 첫 예고까지 적어도 이만큼(초): 사람이 듣고 준비할 틈.
 @export var call_lead: float = 0.5
+## 북소리가 들리는 거리(px, 걸음이 빨라지는 둘레보다 멀다)와, 부를 무리가 생기기를 기다렸다 치는 가장 긴 초 (지나면 그냥 친다).
+@export var call_radius: float = 600.0
+@export var call_wait: float = 2.5

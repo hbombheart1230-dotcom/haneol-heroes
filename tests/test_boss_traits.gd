@@ -86,7 +86,7 @@ func test_flag_slows_hero_inside_and_speeds_allies() -> void:
 	f._physics_process(DT)
 	assert_float(ally.speed_scale()).is_equal(1.0)  # 걸음 힘은 늘 켜져 있지 않고 박자로 (BeatBuff)
 	var d := TroopFlinch.data()
-	for i in 80:
+	for i in 120:  # 부를 무리를 기다리는 몫 (call_wait)까지
 		clk[0] += 0.05
 		BeatBuff.tick(f, FLAG.aura)
 		if ally.speed_scale() > 1.0:
