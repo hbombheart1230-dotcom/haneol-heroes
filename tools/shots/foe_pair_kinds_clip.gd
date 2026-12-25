@@ -60,6 +60,7 @@ func _run() -> void:
 		GameSettings.mark_tip_seen(tip.id)
 	GameSettings.tips_enabled = true  # 협공 안내 띠는 뜨게
 	var times: PackedStringArray = []
+	var draws := {}  # 칸마다 그리기 수 [가운데값용 모음] (메인 12-26: 협공이 가장 빽빽한 순간)
 	var was := -1
 	var t := 0.0
 	var step_t := 0.0
@@ -81,6 +82,10 @@ func _run() -> void:
 			(p.get_node("SkillCaster") as SkillCaster)._cd[SkillCaster.Slot.DASH] = 9.0
 		p.set_move_input(_hero_move(kind, pairs, p, step_t))
 		await RenderingServer.frame_post_draw
+		var key: String = FoePairs.Step.keys()[was]
+		if not draws.has(key):
+			draws[key] = []
+		draws[key].append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		if was != FoePairs.Step.REST and is_equal_approx(snappedf(step_t, 1.0 / 60.0), 0.5):
 			root.get_texture().get_image().save_png(dir.path_join("key_%s_%s.png" % [kind, String(FoePairs.Step.keys()[was]).to_lower()]))
 		if was == FoePairs.Step.REST and pairs.done + pairs.broken == 0:
@@ -93,6 +98,10 @@ func _run() -> void:
 			times.append("%d" % roundi(t * 1000.0))
 			n += 1
 	FileAccess.open(film + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
+	for key: String in draws:
+		var all: Array = draws[key]
+		all.sort()
+		print("[pair-draw] %s %s %s frames %d mid %d max %d" % [kind, level, key, all.size(), all[all.size() / 2], all[-1]])
 	print("[pair-clip] end %s %.2fs frames %d done %d broken %d" % [kind, t, n, pairs.done, pairs.broken])
 	quit()
 

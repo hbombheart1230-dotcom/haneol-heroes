@@ -4,8 +4,20 @@ extends RefCounted
 ## [vs-pair] 전장/영웅 seed 씨앗 done 끝난 수 broken 깨진 수 delayed 미룬 수 kinds {종류 번호: 끝난 수} calls {종류 번호: 외친 수} (마지막 번호 = 몰고 기다렸다 치기).
 ## [pair-why] 전장/영웅 seed 씨앗 {물결: 칸} — 물결마다 왜 안 외쳤나 (메인 12-25): why 까닭 (아래 why()) · calls 외친 수 · seen 나온 적장 수 · most 함께 산 적장 수
 ##   lives 외치지 못하고 끝난 짝이 산 초들 · firsts 짝이 선 뒤 첫 외침까지 초들 · gate 쉼이 끝났는데 못 외친 초 (문마다) · open 물결이 끝나기 전에 판이 끝남
+## [pair-end] 전장/영웅 seed 씨앗 난이도 [외침 하나하나가 어떻게 끝났나] (메인 12-26):
+##   k 종류 번호 (kinds와 같음) · beat 시작한 박자 수 · at 끝난 칸 · hits 그 협공에 맞은 수 · end 까닭 (end_of) · slot 끝나기 1초 안에 낸 기술 (0 없음) · near 끝날 때 영웅에게 가장 가까운 적이 그 적장인가
+##   near가 false인 stun·cut = 노리지 않고 광역 기술에 휩쓸려 깨진 것 (자동 봇에는 '노림'이 없어 가장 가까운 적으로 가른다)
 
 static var _now: PairTally
+
+const SHOT_FLY := 0.6  ## 끝난 뒤에도 날아오는 살은 그 협공의 것 (초)
+const CAST_KEEP := 1.0
+var ends: Array = []
+var _run: Dictionary = {}
+var _clock := 0.0
+var _cast := 0
+var _cast_at := -INF
+var _hero: Node2D
 
 var waves := {}
 var _tree: SceneTree
@@ -41,6 +53,7 @@ static func write(sp: EnemySpawner, who: String, s: int) -> void:
 		print("[vs-pair] %s seed %d off %s done %d broken %d delayed %d kinds %s calls %s" % [who, s, FoePairs.sim_off, p.done, p.broken, p.delayed, str(p.kinds).replace(" ", ""), str(p.calls).replace(" ", "")])
 	if _now:
 		print("[pair-why] %s seed %d %s" % [who, s, JSON.stringify(_now.report())])
+		print("[pair-end] %s seed %d %s %s" % [who, s, GameSettings.difficulty_id, JSON.stringify(_now.ended())])
 	stop()
 
 
@@ -56,6 +69,8 @@ func _step() -> void:
 func tick(p: FoePairs, wave: String, dt: float) -> void:
 	if p == null:
 		return
+	_clock += dt
+	_follow(p)
 	if wave != _at:
 		if waves.has(_at):
 			waves[_at].open = false
@@ -91,6 +106,85 @@ func tick(p: FoePairs, wave: String, dt: float) -> void:
 		var g := gate(p)
 		r.gate[g] = snappedf(float(r.gate.get(g, 0.0)) + dt, 0.001)
 	_was = p.step
+
+
+## 외침부터 끝까지 따라간다.
+func _follow(p: FoePairs) -> void:
+	_watch_hero(MetaRef.valid(p.sp.target) as Node2D)
+	if p.step != FoePairs.Step.REST:
+		if _run.is_empty() or p.step == FoePairs.Step.CALL and int(_run.at) != FoePairs.Step.CALL:
+			_run = {"k": p.last, "beat": 0, "at": p.step, "hits": 0, "done": p.done, "delayed": p.delayed, "duo": [p.herder, p.waiter], "near": -1}
+			ends.append(_run)
+		if p.step != _run.at and p.step in [FoePairs.Step.HERD, FoePairs.Step.AMBUSH, FoePairs.Step.THIRD]:
+			_run.beat += 1
+		_run.at = p.step
+		_run.near = _nearest(p)
+	elif not _run.is_empty() and not _run.has("end"):
+		_run.end = end_of(p, _run)
+		_run.over = _clock
+		_run.slot = _cast if _clock - _cast_at <= CAST_KEEP else 0
+		_run.at = FoePairs.Step.keys()[_run.at]
+		var who: Variant = _run.duo[0]
+		_run.near = is_instance_valid(who) and int(_run.near) == (who as Object).get_instance_id()
+	elif _run.has("over") and _clock - float(_run.over) > SHOT_FLY:
+		_run = {}
+
+
+## 끝난 까닭: done 끝까지 · dead 짝 하나가 쓰러짐 · late 못 나가고 미뤄짐 · stun 먼저 치는 쪽이 휘청 · cut 셋째를 때려서 끊음 · push 밀침 · around 방패를 돌아감.
+static func end_of(p: FoePairs, r: Dictionary) -> String:
+	if p.done > int(r.done):
+		return "done"
+	for one: Variant in r.duo:
+		if not FoePairs._alive(one):
+			return "dead"
+	if p.delayed > int(r.delayed):
+		return "late"
+	var guard: Enemy = r.duo[0]
+	if FoePairs._shaken(guard):
+		return "stun"
+	if int(r.at) == FoePairs.Step.THIRD:
+		return "cut"
+	return "push" if p.move and FoePairMoves.pushed(p) else "around"
+
+
+func _nearest(p: FoePairs) -> int:
+	var best := INF
+	var id := -1
+	if _hero == null:
+		return id
+	for c in p.sp.get_children():
+		var e := c as Enemy
+		if e and FoePairs._alive(e) and not SpawnEntry.rising(e) and e.global_position.distance_squared_to(_hero.global_position) < best:
+			best = e.global_position.distance_squared_to(_hero.global_position)
+			id = e.get_instance_id()
+	return id
+
+
+func _watch_hero(h: Node2D) -> void:
+	if h == _hero or h == null:
+		return
+	_hero = h
+	var body := h as Player
+	if body and body.health:
+		body.health.damaged.connect(_on_hurt)
+	var caster := h.get_node_or_null("SkillCaster") as SkillCaster
+	if caster:
+		caster.skill_started.connect(func(slot: SkillCaster.Slot, _def: SkillDef) -> void:
+			_cast = slot
+			_cast_at = _clock)
+
+
+func _on_hurt(_e: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
+	if applied > 0 and not _run.is_empty() and is_instance_valid(HitLog.cur) and HitLog.cur in _run.duo:
+		_run.hits += 1
+
+
+## 적은 것만 (노드 없이).
+func ended() -> Array:
+	var out: Array = []
+	for r: Dictionary in ends:
+		out.append({"k": r.k, "beat": r.beat, "at": r.at if r.has("end") else FoePairs.Step.keys()[r.at], "hits": r.hits, "end": r.get("end", "open"), "slot": r.get("slot", 0), "near": r.near if r.has("end") else false})
+	return out
 
 
 ## 쉼이 끝난 짝이 지금 못 외치는 문 (FoePairs.tick과 같은 차례): boss 대장이 살아 있음 · busy 제 공격·묶임 · far 영웅이 멂 · off 화면 밖 · tell 다른 예고 · none.

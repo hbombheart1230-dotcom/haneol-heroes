@@ -78,3 +78,25 @@ func test_the_tally_names_the_gate_that_held_the_shout() -> void:
 	assert_str(tally.report().w1.why).override_failure_message("영웅이 멀어서").is_equal("gate_far")
 	assert_str(PairTally.why({"calls": 0, "seen": 2, "most": 1, "gate": {}})).is_equal("apart")
 	assert_str(PairTally.why({"calls": 0, "seen": 2, "most": 2, "gate": {"tell": 0.4, "boss": 9.0}})).is_equal("gate_boss")
+
+
+## 외침이 어떻게 끝났는지 (메인 12-26): 끝까지·쓰러짐·미뤄짐·휘청.
+func test_the_tally_tells_how_each_shout_ended() -> void:
+	for how: String in ["done", "dead", "late", "stun"]:
+		before_test()
+		var a := _foe(Vector2(0, -160))
+		var b := _foe(Vector2(300, 60))
+		pairs.only = FoePairMoveData.Kind.PINCER
+		_run(pairs.data.first_wait + 0.4)
+		assert_int(tally.ends.size()).override_failure_message(how).is_equal(1)
+		match how:
+			"done": pairs.finish()
+			"dead": b.health.kill()
+			"late": pairs.delay()
+			"stun":
+				a._stun_left = 5.0
+				pairs.break_by_hero()
+		_run(0.1)
+		var r: Dictionary = tally.ended()[0]
+		assert_str(r.end).is_equal(how)
+		assert_int(r.hits).is_equal(0)
