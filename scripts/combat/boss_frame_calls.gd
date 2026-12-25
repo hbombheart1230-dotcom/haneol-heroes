@@ -190,9 +190,10 @@ static func mid_offset(e: Enemy) -> int:
 	var c := data_of(e)
 	var sp := e.get_parent() as EnemySpawner if e else null
 	if c and escort_first(sp, c):  # 호위 중장이 먼저 왔으면 광폭에는 다른 중장 (적 수는 그대로)
-		var own := pick_mid(BossFrenzyRoar.mid_pool(sp), c.frenzy_mid_slot)
-		if own and own.id == c.escort.id:
-			return c.entrance_mid_slot
+		var pool := BossFrenzyRoar.mid_pool(sp)
+		for i in pool.size():
+			if pool[(c.frenzy_mid_slot + i) % pool.size()].id != c.escort.id:
+				return c.frenzy_mid_slot + i
 	return c.frenzy_mid_slot if c else 0
 
 
