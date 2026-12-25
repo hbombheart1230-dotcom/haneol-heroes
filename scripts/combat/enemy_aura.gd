@@ -12,10 +12,7 @@ static func tick(e: Enemy) -> void:
 	if a == null or e.health.is_dead():
 		return
 	if a.ally_speed_mult > 1.0:
-		for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
-			var o := n as Enemy
-			if o and o != e and not o.health.is_dead() and o.global_position.distance_to(e.global_position) <= a.radius:
-				o.boost(a.ally_speed_mult, HOLD)
+		BeatBuff.tick(e, a)  # 늘 켜진 걸음 대신 박자 (몸짓 → 몰려옴 → 쉼)
 	if a.push_return:
 		PushReturn.tick(e, a) if MoveTier.reads(e) else PushReturn.rhythm(e, a)  # 보통: 밀림을 안 보고 박자마다 졸병 하나
 	if a.dry_marks:

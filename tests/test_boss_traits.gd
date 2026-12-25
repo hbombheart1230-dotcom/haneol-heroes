@@ -81,8 +81,18 @@ func test_rage_triple_charge_reaims_each_time() -> void:
 func test_flag_slows_hero_inside_and_speeds_allies() -> void:
 	var f := sp.spawn_at(FLAG, Vector2(0, -50))
 	var ally := sp.spawn_at(SOLDIER, Vector2(60, -50))
+	var now := 100.0
+	EnemyAttack.clock = func() -> float: return now
 	f._physics_process(DT)
-	assert_float(ally.speed_scale()).is_equal_approx(FLAG.aura.ally_speed_mult, 0.01)
+	assert_float(ally.speed_scale()).is_equal(1.0)  # 걸음 힘은 늘 켜져 있지 않고 박자로 (BeatBuff)
+	var d := TroopFlinch.data()
+	for i in 80:
+		now += 0.05
+		BeatBuff.tick(f, FLAG.aura)
+		if ally.speed_scale() > 1.0:
+			break
+	EnemyAttack.clock = Callable()
+	assert_float(ally.speed_scale()).is_equal_approx(d.rush_mult, 0.01)
 	assert_float(player._swing_mult).is_equal_approx(FLAG.aura.field_slow_mult, 0.01)  # 장판 안 영웅은 느려짐 (피해 없음)
 	assert_int(player.health.current).is_equal(player.health.max)
 

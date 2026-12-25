@@ -1,0 +1,119 @@
+class_name BeatBuff
+extends RefCounted
+## ② 늘 켜진 걸음 ×1.3 대신 박자 (EnemyAura가 ally_speed_mult가 있는 버퍼마다 매 틱 부른다):
+## 몸짓 0.5초 → 받는 졸병이 함께 몸을 낮춤 → 1.5초 ×1.5로 몰려옴 → 쉼. 몸짓 중에 버퍼를 치면 끊긴다.
+## 화면에 박자형 힘은 한 번에 하나 (몸짓·몰려옴 중인 버퍼가 있으면 다른 버퍼는 기다림). 받는 졸병은 몸짓 시작에 한 번만 모은다.
+
+enum Phase { REST, CUE, RUSH }
+const META := &"beat_state"  ## [단계, 끝 시각, 받는 졸병들, 몸짓 시작 체력, 낮춤 두 번째 했나]
+static var _owner: WeakRef = null
+
+
+## 이 버퍼가 지금 박자형 힘을 쥐고 있는지 (몸짓·몰려옴 중).
+static func busy(e: Enemy) -> bool:
+	var s: Array = e.get_meta(META, [])
+	return not s.is_empty() and int(s[0]) != Phase.REST
+
+
+static func _other_busy(e: Enemy, now: float) -> bool:
+	var o: Enemy = _owner.get_ref() as Enemy if _owner else null
+	if o == null or o == e or not is_instance_valid(o) or o.health.is_dead() or not busy(o):
+		return false
+	var s: Array = o.get_meta(META)
+	var d := TroopFlinch.data()
+	return float(s[1]) - now <= d.cue_time + d.rush_time + 0.1  # 시계가 되감겼으면 묵은 기록으로 본다
+
+
+static func tick(e: Enemy, a: EnemyAuraData) -> void:
+	var d := TroopFlinch.data()
+	var now := EnemyAttack.now_sec()
+	var s: Array = e.get_meta(META, [])
+	if s.is_empty():
+		s = [Phase.REST, now + d.first_delay + float(e.get_instance_id() % 7) / 7.0 * d.first_spread, [], 0, false]
+		e.set_meta(META, s)
+	match int(s[0]):
+		Phase.REST:
+			if now >= float(s[1]):
+				if _can_begin(e, now):
+					_begin_cue(e, a, s, now, d)
+				else:
+					s[1] = now + 0.3
+		Phase.CUE:
+			if _broken(e, int(s[3])):
+				_to_rest(e, s, now, d)
+			else:
+				if not bool(s[4]) and now >= float(s[1]) - d.cue_time * 0.5:
+					s[4] = true
+					_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
+				if now >= float(s[1]):
+					_begin_rush(s, now, d)
+		Phase.RUSH:
+			if now >= float(s[1]):
+				_to_rest(e, s, now, d)
+
+
+static func _can_begin(e: Enemy, now: float) -> bool:
+	return not (e.is_stunned() or e.is_frozen() or (e.reaction and e.reaction.is_staggered()) or _other_busy(e, now))
+
+
+## 몸짓 중에 맞았거나 묶였으면 끊김.
+static func _broken(e: Enemy, hp0: int) -> bool:
+	return e.is_stunned() or e.is_frozen() or e.health.current < hp0 or (e.reaction != null and e.reaction.is_staggered())
+
+
+static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: TroopMoraleData) -> void:
+	var near: Array = []
+	var r2 := a.radius * a.radius
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o != null and o != e and not o.health.is_dead() and o.data != null and not o.data.is_boss \
+				and o.global_position.distance_squared_to(e.global_position) <= r2:
+			near.append(o)
+	s[0] = Phase.CUE
+	s[1] = now + d.cue_time
+	s[2] = near
+	s[3] = e.health.current
+	s[4] = false
+	_owner = weakref(e)
+	TroopLink.pose(e)  # 북 치는 몸짓 (북 멘 적만), 나머지는 움찔로 몸짓
+	if e.reaction:
+		e.reaction.jolt(Vector2.UP)
+	_crouch(near)
+
+
+static func _crouch(list: Array) -> void:
+	for o: Variant in list:
+		var en := o as Enemy
+		if en != null and is_instance_valid(en) and en.reaction:
+			en.reaction.jolt(Vector2.DOWN)
+
+
+static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:
+	s[0] = Phase.RUSH
+	s[1] = now + d.rush_time
+	for o: Variant in s[2]:
+		var en := o as Enemy
+		if en != null and is_instance_valid(en) and not en.health.is_dead():
+			en.boost(d.rush_mult, d.rush_time)
+
+
+static func _to_rest(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
+	cut(e)
+	s[0] = Phase.REST
+	s[1] = now + d.rest_time
+	s[2] = []
+
+
+## 몰려옴을 바로 끊는다 (버퍼가 쓰러졌거나 끊김): 받던 졸병의 빨라짐을 거둔다.
+static func cut(e: Enemy) -> void:
+	var s: Array = e.get_meta(META, [])
+	if s.is_empty():
+		return
+	var d := TroopFlinch.data()
+	if int(s[0]) == Phase.RUSH:
+		for o: Variant in s[2]:
+			var en := o as Enemy
+			if en != null and is_instance_valid(en) and is_equal_approx(en._boost, d.rush_mult):
+				en._boost_left = 0.0
+	s[0] = Phase.REST
+	s[2] = []
