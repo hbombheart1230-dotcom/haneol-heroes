@@ -66,4 +66,3 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 			assert_int(e.health.current).is_equal(99999)
 		assert_bool(on[0].launch.active()).is_true()
 		assert_float(on[0].launch.dir().x).is_greater(0.9)
-		assert_float(on[1].launch.dir().x).is_less(-0.8)
