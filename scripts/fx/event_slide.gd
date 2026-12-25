@@ -22,7 +22,7 @@ static func make(a: EventArtData, at: Vector2, half: Vector2) -> EventSlide:
 	v.material = a.slide.material(SnowBalls.SHADER)
 	v._mass.show_behind_parent = true
 	v._mass.material = a.slide.material(SnowBalls.MASS)
-	(v._mass.material as ShaderMaterial).set_shader_parameter("cell", Vector2(72, 58))  # 필살보다 낮은 눈
+	(v._mass.material as ShaderMaterial).set_shader_parameter("cell", Vector2(58, 44))  # 필살보다 낮은 눈
 	v._mass.draw.connect(v._draw_mass)
 	v.add_child(v._mass)
 	for i in a.balls:

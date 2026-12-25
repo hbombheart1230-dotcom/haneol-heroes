@@ -26,38 +26,42 @@ float ragged(vec2 p) {
 	return clamp(soft + rag, hard - 14.0, hard + 8.0);
 }
 
+// 바람 줄기 한 겹: 길 len px, 골 lane px. 줄기마다 머리(가는 쪽)는 뭉툭하고 꼬리는 가늘다. go = 흐른 px, few = 드문 정도.
+float gusts(float a, float b, float len, float lane, float go, float few, float salt) {
+	float row = floor(b / lane);
+	float hr = fract(sin(row * 41.37 + salt + seed * 17.0) * 43758.5453);
+	float g = (a - go * (0.85 + 0.3 * hr)) / len + hr * 9.0;
+	float k = floor(g);
+	vec3 h = fract(sin(vec3(k * 12.9898 + row * 78.233, k * 39.346 + row * 11.135, k * 73.156 + row * 52.235) + salt) * 43758.5453);
+	float f = (g - k) / mix(0.6, 1.0, h.y);  // 0 꼬리 → 1 머리
+	float w = lane * 0.46 * mix(0.45, 1.0, h.z) * smoothstep(0.0, 0.8, f) * (1.0 - smoothstep(0.90, 1.0, f));
+	float y = abs((b / lane - row - 0.5) * lane + (h.z - 0.5) * lane * 0.1);
+	float dry = at_px(vec2(a * 0.06 + salt * 50.0, b * 1.4), 7.0);  // 마른 붓: 꼬리로 갈수록 갈라진다
+	float body = 1.0 - smoothstep(w * 0.55, w + 0.6, y);
+	return body * step(few, h.x) * smoothstep(0.30, 0.52, dry + f * 0.32) * step(0.8, w);
+}
+
 void fragment() {
 	vec2 p = UV;
 	float d = ragged(p);
 	vec2 side = vec2(-way.y, way.x);
 	float a = dot(p, way);
+	float sd = dot(p, side);
 	float reach = dot(half_px, abs(way));
 	float e = (a + reach) / (2.0 * reach);  // 0 = 바람이 오는 끝 → 1 = 가는 끝
-	float sd = dot(p, side);
-	float wave = (at_px(vec2((a - run * 0.35) * 0.42, sd * 0.12), 120.0) - 0.5) * 110.0;
-	float b = sd + wave;  // 줄기가 크게 한 번 휜다
-	float lag = (at_px(vec2(b, seed * 700.0), 30.0) - 0.5) * 0.7;  // 줄기마다 앞서거나 뒤처진다
-	float cover = smoothstep(-2.0, 6.0, d);
-	float on = cover * smoothstep(0.0, 0.15, grow * 1.7 - e - lag * 0.8) * smoothstep(0.0, 0.15, e + lag * 0.6 + 0.3 - gone * 1.6);
-	float ends = smoothstep(0.0, 1.0, (d + 4.0) / (12.0 + 60.0 * at_px(vec2(b * 1.0, seed * 300.0 + 50.0), 14.0)));  // 둘레에서 줄기 끝이 들고 난다
-	float power = mix(0.75, 1.0, hit);
-	float s1 = at_px(vec2((a - run) * 0.045, b), 13.0);
-	float s2 = at_px(vec2((a - run * 1.4) * 0.03 + 300.0, b + 90.0), 6.0);
-	float low = at_px(vec2((a - run) * 0.045, b - 5.0), 13.0);  // 줄기 아래 그늘
-	float gust = 0.45 + 0.75 * smoothstep(0.35, 0.65, at_px(vec2((a - run * 0.8) * 0.35, sd * 0.5), 90.0));  // 센 바람과 약한 바람
-	float thick = smoothstep(0.60, 0.70, s1) * ends * gust;
-	float thin = smoothstep(0.64, 0.74, s2) * ends;
-	float film = smoothstep(0.40, 0.66, at_px(p + vec2(seed * 300.0), 80.0));  // 땅에 앉은 눈
-	vec4 o = over(vec4(0.0), deep_col.rgb, (0.24 + 0.24 * smoothstep(0.56, 0.68, low)) * on);
-	o = over(o, core_col.rgb, (0.10 + 0.22 * film) * on * power);
-	o = over(o, mix(core_col.rgb, hot_col.rgb, thick), min(thick, 1.0) * 0.9 * on * power);
-	o = over(o, hot_col.rgb, thin * 0.75 * on * power);
-	// 날리는 눈송이: 바람 쪽으로 길쭉한 점
-	vec2 g = vec2((a - run * 1.7) / 92.0, b / 34.0);
-	vec2 k = floor(g);
-	vec2 h = fract(sin(vec2(dot(k, vec2(12.9898, 78.233)), dot(k, vec2(39.346, 11.135))) + seed * 9.0) * 43758.5453);
-	vec2 f = (g - k - 0.25 - 0.5 * h) * vec2(92.0, 34.0);
-	float flake = 1.0 - smoothstep(0.7, 1.0, length(f / vec2(6.0 + 10.0 * h.x, 2.2 + 1.8 * h.y)));
-	o = over(o, hot_col.rgb, flake * step(0.35, h.x) * on);
+	float b = sd + 20.0 * sin(a * 0.0105 - run * 0.004 + seed * 6.0) + 9.0 * sin(a * 0.021 + sd * 0.008 - run * 0.007);  // 줄기가 함께 너울진다
+	float lag = (at_px(vec2(b * 0.4, seed * 700.0), 30.0) - 0.5) * 0.7;  // 줄기마다 앞서거나 뒤처진다
+	float on = smoothstep(-2.0, 6.0, d) * smoothstep(0.0, 0.15, grow * 1.7 - e - lag * 0.8) * smoothstep(0.0, 0.15, e + lag * 0.6 + 0.3 - gone * 1.6);
+	float power = mix(0.8, 1.0, hit);
+	float few = mix(0.45, 0.22, hit);
+	float wide = gusts(a, b, 330.0, 46.0, run, few + 0.12, 3.0);
+	float under = gusts(a, b - 7.0, 330.0, 46.0, run, few + 0.12, 3.0);  // 줄기 아래 그늘
+	float mid = gusts(a, b + 13.0, 230.0, 27.0, run * 1.25, few + 0.1, 11.0);
+	float fine = gusts(a, b + 5.0, 150.0, 12.0, run * 1.5, few + 0.3, 23.0);
+	float film = smoothstep(0.42, 0.62, at_px(vec2(a * 0.45, b), 46.0));  // 바람 쪽으로 쓸린 땅의 눈
+	vec4 o = over(vec4(0.0), deep_col.rgb, (0.20 + 0.42 * under) * on);
+	o = over(o, core_col.rgb, (0.08 + 0.34 * film) * on * power);
+	o = over(o, mix(body_col.rgb, core_col.rgb, 0.75), wide * 0.88 * on * power);
+	o = over(o, hot_col.rgb, max(mid * 0.95, fine * 0.85) * on * power);
 	COLOR = o;
 }
