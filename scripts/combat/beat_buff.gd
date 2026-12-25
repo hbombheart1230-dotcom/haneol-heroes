@@ -41,7 +41,7 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 				else:
 					s[1] = now + 0.3
 		Phase.CUE:
-			if _broken(e, int(s[3])):
+			if _broken(e, int(s[3])) or now > float(s[1]) + 0.3:  # 얼어 있다 늦게 깨어난 몸짓도 끊긴 것
 				_to_rest(e, s, now, d)
 			else:
 				if not bool(s[4]) and now >= float(s[1]) - d.cue_time * 0.5:
@@ -98,12 +98,12 @@ static func _crouch(list: Array) -> void:
 static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:
 	s[0] = Phase.RUSH
 	s[1] = now + d.rush_time
-	for o: Variant in s[2]:
-		var en := o as Enemy
-		if en != null and is_instance_valid(en) and not en.health.is_dead():
-			en.boost(d.rush_mult, d.rush_time)
 	BeatCall.go(s[5], now, d)
 	s[5] = []
+	for o: Variant in s[2]:
+		var en := o as Enemy
+		if en != null and is_instance_valid(en) and not en.health.is_dead() and not BeatCall.waits(en):  # 못 들어온 무리는 줄에 그대로
+			en.boost(d.rush_mult, d.rush_time)
 
 
 static func _to_rest(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:

@@ -83,7 +83,8 @@ static func wake(sd: GruntSquadData, now: float) -> bool:
 ## 들어온 무리의 졸병이 지금 치면 안 되나: 다른 졸병이 예고를 시작한 지 beat(초)가 안 지났으면 참 (넷이 한순간에 말고 차례로 치게).
 ## 묻기만 하고 아무것도 적지 않는다 (CommanderBeat도 미리 물어본다). 진짜 시작한 예고 수만 본다: 이번 틱에 막 시작한 것까지.
 static func holds(id: int, sd: GruntSquadData, now: float) -> bool:
-	if now < GruntSquads.squad_of(id).tell_at:  # 북소리를 듣고 준비할 틈 (BeatCall)
+	var mine := GruntSquads.squad_of(id)  # 휩쓸거나 먼 데서 내닫는 동안은 무리 밖 (null)
+	if mine and now < mine.tell_at:  # 북소리를 듣고 준비할 틈 (BeatCall)
 		return true
 	for o: int in GruntSquads._men:
 		var m: GruntSquads.Man = GruntSquads._men[o]

@@ -167,3 +167,54 @@ func test_the_limit_holds_when_the_place_filled_meanwhile() -> void:
 		e.attack.hold(1.0)
 		_sense(e)
 	assert_array(BeatCall.pick(s, now, d)).is_empty()
+
+
+## 몸짓 중에 맞거나 북잡이가 쓰러지면 아무도 들어오지 않고, 이어받는 사이도 그대로다.
+func test_a_broken_drum_calls_nobody() -> void:
+	var s := _squad(Vector2(0, -260), 1)
+	_beat(0.0)
+	drum.health.damage(1)
+	_beat(d.cue_time + 0.01)
+	assert_bool(_of(s).inside).is_false()
+	assert_float(BeatCall.relay(now)).is_equal(1.0)
+	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+	_beat(0.0)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).is_not_empty()
+	drum.health.kill()
+	now += d.cue_time + 0.01
+	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
+	assert_bool(_of(s).inside).is_false()
+	assert_float(BeatCall.relay(now)).is_equal(1.0)
+
+
+## 어려움의 짧아진 사이는 정말 다음 무리를 앞당긴다 (GruntTurns.run).
+func test_the_short_relay_brings_the_next_group_sooner() -> void:
+	var a := _squad(Vector2(0, -110), 1)
+	var b := _squad(Vector2(0, 260), 1)
+	GruntTurns.enter(_of(a), true, sd, now)
+	for e in b:
+		_sense(e)
+	var t := now + sd.at(sd.next_after) * 0.75
+	GruntTurns.run(sd, t)
+	assert_bool(_of(b).inside).is_false()
+	BeatCall.go([], t, d)
+	GruntTurns.run(sd, t)
+	assert_bool(_of(b).inside).is_true()
+
+
+## 지옥이라도 자리가 하나면 하나만. 하나라도 움찔한 무리는 부르지 않는다.
+func test_one_free_place_and_a_shaken_group() -> void:
+	var s := _squad(Vector2(0, -260), 2)
+	var o := _squad(Vector2(0, 260), 2)
+	sd.most = PackedFloat32Array([1.0, 1.0, 1.0])
+	var one := BeatCall.pick(s + o, now, d).size()
+	sd.most = PackedFloat32Array([2.0, 3.0, 4.0])
+	assert_int(one).is_equal(1)
+	TroopFlinch.flinch(s[0], player.global_position, now, d)
+	assert_array(BeatCall.pick(s + o, now, d)).contains_exactly([_of(o)])
+
+
+## 무리 밖의 졸병 (먼 데서 맞고 내닫거나 휩쓰는 중)도 차례를 물을 수 있다.
+func test_a_grunt_outside_any_group_may_ask() -> void:
+	_squad(Vector2(0, -260), 0)
+	assert_bool(GruntTurns.holds(-12345, sd, now + 10.0)).is_false()

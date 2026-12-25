@@ -15,9 +15,13 @@ static func waits(o: Enemy) -> bool:
 static func pick(heard: Array, now: float, d: TroopMoraleData) -> Array:
 	var sd := GruntSquadData.get_default()
 	var able: Array = []
+	var shaken: Array = []  # 움찔한 졸병이 든 무리는 부르지 않는다
+	for o: Enemy in heard:
+		if o.brain and TroopFlinch.flinching(o):
+			shaken.append(GruntSquads.squad_of(o.brain.id))
 	for o: Enemy in heard:
 		var s := GruntSquads.squad_of(o.brain.id) if o.brain else null
-		if s and not able.has(s) and _fits(s, sd, now):
+		if s and not able.has(s) and not shaken.has(s) and _fits(s, sd, now):
 			able.append(s)
 	able.sort_custom(func(a: GruntSquads.Squad, b: GruntSquads.Squad) -> bool: return a.since < b.since if a.since != b.since else GruntSquads._near(a) < GruntSquads._near(b))  # 가장 오래 기다린 무리부터
 	var room := mini(_room(sd), int(sd.at(d.call_squads)))
@@ -55,6 +59,10 @@ static func _room(sd: GruntSquadData) -> int:
 
 
 static func _fits(s: GruntSquads.Squad, sd: GruntSquadData, now: float) -> bool:
+	for id in s.ids:
+		var a := (GruntSquads._men[id] as GruntSquads.Man).attack
+		if is_instance_valid(a) and TroopFlinch.holds_back(a):
+			return false
 	return GruntTurns._can_go(s, sd, now, true) and GruntTurns.has_room(s, sd)
 
 
