@@ -95,7 +95,7 @@ func threshold(c: SkillCaster, time: float) -> float:
 	var t := c.kit.gesture_hold_threshold + off
 	if time - last_tap <= c.kit.gesture_mash_window:
 		t = maxf(t, c.kit.gesture_mash_hold_threshold + off)
-	return maxf(t, 0.05)
+	return maxf(t, InputSensitivity.hold_floor())
 
 
 ## 제스처 모으기가 아직 gesture_min_stage 마디 전인지 (그때 떼면 아무것도 안 나감). 마디 정보가 없는 기술은 예전대로.

@@ -15,15 +15,19 @@ static func draw(s: SettingsScreen) -> void:
 	for i in SettingsScreen.ROWS.size():
 		var row := SettingsScreen.ROWS[i]
 		var r := s.row_rect(i)
-		UiStyle.text(s, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 50), SettingsScreen.LABELS[row], 34, UiStyle.PAPER)
-		if SettingsScreen.SLIDERS.has(row):
+		var sense := SettingsScreen.SENSE_ROWS.has(row)
+		var base := r.position.y + 34.0 if sense else r.get_center().y + 12.0
+		UiStyle.text(s, UiStyle.BODY_FONT, Vector2(r.position.x, base), SettingsScreen.LABELS[row], 34, UiStyle.PAPER)
+		if sense:
+			SettingsSense.draw(s, r, int(s.value_of(row)))
+		elif SettingsScreen.SLIDERS.has(row):
 			_slider(s, s.slider_rect(i), float(s.value_of(row)))
 		else:
-			var on := bool(s.value_of(row)) or s.is_cycle(row)  # 언어·감도는 켬/끔이 아니라 어느 값이든 밝게
+			var on := bool(s.value_of(row)) or s.is_cycle(row)  # 언어는 켬/끔이 아니라 어느 값이든 밝게
 			var t := s.toggle_rect(i)
 			var word: String = s.cycle_word(row) if s.is_cycle(row) else ("켬" if on else "끔")
 			UiStyle.state_panel(s, t, on)
-			UiStyle.state_text(s, t.position + Vector2(0, 41), word, 32, on, Color(UiStyle.PAPER, 0.6), t.size.x)
+			UiStyle.state_text(s, t.position + Vector2(0, t.size.y * 0.5 + 12.0), word, 32, on, Color(UiStyle.PAPER, 0.6), t.size.x)
 	var rp := s.replay_rect()
 	UiStyle.button(s, rp, "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, rp.size.x - 16.0))
 	UiStyle.button(s, s.close_rect(), "닫기", 40)
