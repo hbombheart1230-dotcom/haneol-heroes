@@ -19,7 +19,7 @@ static var c := {}
 static var _mirror: ShadowMirror
 static var _id := 0
 static var _since := 0.0
-static var _spots: Array = []  # [자리, 끝난 때, 걸음 뗄 때, 비킬 거리, 방향, 번호, 치켜듦을 봤나]
+static var _spots: Array = []  # [자리, 끝난 때 (사본의 시계 — 멈칫·느린 시간에 함께 느려진다), 걸음 뗄 때, 비킬 거리, 방향, 번호, 치켜듦을 봤나]
 static var _was := false
 static var _last := Vector2.ZERO
 static var _dash_t := INF
@@ -69,7 +69,7 @@ static func watch(p: Player, list: Array, now: float) -> void:
 		c["alive_s"] += BotDecision.DT
 		if ended:
 			_note(p.global_position if not p.is_dashing() else _last, now)
-		while not _spots.is_empty() and now > float(_spots[0][1]) + _mirror.data.delay + 0.05:
+		while not _spots.is_empty() and _mirror._t > float(_spots[0][1]) + _mirror.data.delay + 0.05:
 			_spots.pop_front()
 	_was = p.is_dashing()
 	_dash_t = p._since_dash_start
@@ -83,15 +83,15 @@ static func _note(at: Vector2, now: float) -> void:
 	if knows() and BotRng.f(&"sh_plan", [_n]) < BotHands.f("sh_plan"):
 		go = now + BotHands.f("sh_lag") * BotRng.range_f(&"sh_lag", [_n], 0.6, 1.4)
 		c["plan"] += 1
-	_spots.append([at, now, go, _mirror.data.hit_radius * BotRng.range_f(&"sh_step", [_n], STEP.x, STEP.y), Vector2.ZERO, _n, false])
+	_spots.append([at, _mirror._t, go, _mirror.data.hit_radius * BotRng.range_f(&"sh_step", [_n], STEP.x, STEP.y), Vector2.ZERO, _n, false])
 
 
-## 사본에 맞았나 (기록에는 그림자 중장이 그때 하던 공격 이름으로 적힌다): 제가 내닫은 자리가 되풀이될 때 사본의 피해만큼.
-static func on_hit(src: Variant, amount: int, now: float) -> void:
-	if _mirror == null or not is_instance_valid(_mirror) or not is_instance_valid(src) or src != _mirror.enemy or amount != _mirror.data.damage:
+## 사본에 맞았나 (기록에는 그림자 중장이 그때 하던 공격 이름으로 적힌다): 제가 내닫은 자리가 되풀이될 때 사본의 피해까지 (버팀으로 줄 수 있다).
+static func on_hit(src: Variant, amount: int) -> void:
+	if _mirror == null or not is_instance_valid(_mirror) or not is_instance_valid(src) or src != _mirror.enemy or amount > _mirror.data.damage:
 		return
 	for s: Array in _spots:
-		if absf(now - float(s[1]) - _mirror.data.delay) < 0.06:
+		if absf(_mirror._t - float(s[1]) - _mirror.data.delay) < 0.06:
 			c["hits"] += 1
 			return
 
@@ -101,11 +101,12 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 	var p := bot.player
 	if _mirror == null or not is_instance_valid(_mirror) or not free or act != "" or p.is_dashing() or p.walk_locked or not knows():
 		return ""
-	for s: Array in _spots:
+	var wait := false
+	for s: Array in _spots:  # 아직 밟고 있는 자리가 하나라도 있으면 그것이 먼저
 		var at: Vector2 = s[0]
 		if now - _since < _mirror.data.delay or FightSense.on_screen(bot.spawner, at) == 0:
 			continue  # 사본이 아직 안 나왔거나 화면 밖
-		if not bool(s[6]) and _mirror._cue > 0.0:
+		if not bool(s[6]) and _mirror._cue > 0.0 and _mirror._t - float(s[1]) >= _mirror.data.delay - _mirror.data.cue_lead:
 			s[6] = true
 			if float(s[2]) == INF:  # 작정하지 않았다: 치켜드는 것을 보고
 				var re: Array = BotHands.P["react"]
@@ -115,7 +116,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 			continue
 		if p.global_position.distance_to(at) >= float(s[3]):
 			if near and near.global_position.distance_to(p.global_position) <= bot.tap_range:
-				return "hold"
+				wait = true
 			continue
 		if s[4] == Vector2.ZERO:
 			s[4] = _way(bot, p, near, boss, seen, at, float(s[3]), int(s[5]))
@@ -123,7 +124,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 		if s[4] != Vector2.ZERO:
 			p.set_move_input(s[4])
 			return "walk"
-	return ""
+	return "hold" if wait else ""
 
 
 ## 비킬 쪽: 이미 벗어난 쪽으로 더, 거의 그 자리면 적의 옆으로 (치던 거리를 지킴). 막혔으면 돌려 보고, 다 막혔으면 ZERO.

@@ -145,7 +145,7 @@ static func _hurt(amount: int) -> void:
 	BotFloorLog.on_hit(_player, name, amount, _boss if is_instance_valid(_boss) else null, _frenzy, _bot != null and _bot.floor_bot.target != null)
 	if _player.hit_log:
 		BotHitWhy.on_hit(_player, _player.hit_log.src, String(_player.hit_log.final_cause), amount, EnemyAttack.now_sec())
-		BotShadow.on_hit(_player.hit_log.src, amount, EnemyAttack.now_sec())
+		BotShadow.on_hit(_player.hit_log.src, amount)
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 

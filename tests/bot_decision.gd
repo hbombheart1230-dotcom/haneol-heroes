@@ -71,11 +71,13 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		hz = true
 		BotFloorSee.moving = true
 	var target: Enemy = boss if boss else bot._nearest(list)
+	var hop := ""
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
-		var hop := BotDashHabit.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
+		hop = BotDashHabit.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
 		act = hop if hop != "" else act
-	if BotShadow.on():  # 봇 20: 그림자 사본이 되풀이할 자리에서 비킨다 (피할 일·빠지기가 먼저)
-		act = BotShadow.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now) if act == "" else act
+	if BotShadow.on():  # 봇 20: 그림자 사본이 되풀이할 자리에서 비킨다 (피할 일이 먼저). 빠진 뒤 밖에서 숨 고르는 자리도 사본이 친다
+		var off_spot := BotShadow.tick(bot, target, boss, seen, "" if hop == "hold" else act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
+		act = off_spot if off_spot != "" else act
 	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
 	if act == "" and not hz:
 		if ans:

@@ -5,17 +5,21 @@ const SHADOW := preload("res://data/enemies/myeong_shadow.tres")
 const DT := 1.0 / 60.0
 
 var _keep: Dictionary
+var _seed: int
 
 
 func before_test() -> void:
 	BossSim.reset_globals()
 	_keep = BotHands.P
+	_seed = BotRng.game_seed
+	BotRng.game_seed = 11
 	BotHands.P = BotProfile.of("human")
 	BotShadow.reset()
 
 
 func after_test() -> void:
 	BotHands.P = _keep
+	BotRng.game_seed = _seed
 	BotShadow.reset()
 	BossSim.reset_globals()
 
@@ -39,15 +43,17 @@ func test_need_spans_knowing_to_never() -> void:
 
 ## 처음부터 아는 손은 비켜서 안 맞고, 끝까지 모르는 손은 맞고, 배우는 손은 맞아 본 뒤에 비킨다.
 func test_knows_steps_off_and_never_does_not() -> void:
-	assert_array(_rounds(0.0, 3)).is_equal([false, false, false])
-	assert_array(_rounds(1.0, 3)).is_equal([true, true, true])
-	assert_array(_rounds(0.35, 4)).is_equal([true, true, false, false])  # 두 번 맞아 보고 안다
+	assert_int(_rounds(0.0, 12).count(true)).is_less(6)  # 덜 비켜 맞는 때도 있다 (STEP의 아래 끝)
+	assert_int(_rounds(1.0, 12).count(true)).is_equal(12)
+	var v := _rounds(0.35, 12)
+	assert_array(v.slice(0, 2)).is_equal([true, true])  # 두 번 맞아 보고 안다
+	assert_int(v.slice(2).count(true)).is_less(6)
 
 
 ## 작정을 안 했으면 치켜드는 것을 보고: 반응이 느리면 못 비키고, 아주 빠르면 비킨다.
 func test_cue_is_read_with_own_reaction() -> void:
-	assert_array(_rounds(0.0, 2, 0.0, 0.5)).is_equal([true, true])
-	assert_array(_rounds(0.0, 2, 0.0, 0.02)).is_equal([false, false])
+	assert_int(_rounds(0.0, 12, 0.0, 0.5).count(true)).is_equal(12)
+	assert_int(_rounds(0.0, 12, 0.0, 0.02).count(true)).is_less(6)
 
 
 func test_leaves_the_turn_to_dodging_and_answers() -> void:
@@ -57,6 +63,30 @@ func test_leaves_the_turn_to_dodging_and_answers() -> void:
 	assert_str(BotShadow.tick(w["bot"], w["e"], null, [], "walk", true, 5.1)).is_equal("")
 	assert_str(BotShadow.tick(w["bot"], w["e"], null, [], "", false, 5.1)).is_equal("")
 	assert_str(BotShadow.tick(w["bot"], w["e"], null, [], "", true, 5.1)).is_equal("walk")
+
+
+## 잇달아 내달으면 벗어난 첫 자리가 아니라 지금 밟은 둘째 자리에서 비킨다. 다 벗어났으면 서서 친다.
+func test_stands_on_the_second_spot_walks_first() -> void:
+	var w := _world(0.0, 1.0, 0.3)
+	BotShadow._note(Vector2(-300, 0), 5.0)
+	BotShadow._note(Vector2.ZERO, 5.0)
+	assert_str(BotShadow.tick(w["bot"], w["e"], null, [], "", true, 5.1)).is_equal("walk")
+	BotShadow._spots.pop_back()
+	assert_str(BotShadow.tick(w["bot"], w["e"], null, [], "", true, 5.1)).is_equal("hold")
+
+
+## 줄어든 피해도 센다. 때가 어긋난 맞음·다른 적은 세지 않는다.
+func test_counts_only_copy_hits() -> void:
+	var w := _world(1.0, 1.0, 0.3)
+	var m: ShadowMirror = w["m"]
+	BotShadow._note(Vector2.ZERO, 5.0)
+	BotShadow.on_hit(w["e"], 6)
+	m._t += m.data.delay
+	BotShadow.on_hit(null, 6)
+	BotShadow.on_hit(w["e"], 20)
+	assert_int(int(BotShadow.c["hits"])).is_equal(0)
+	BotShadow.on_hit(w["e"], 5)
+	assert_int(int(BotShadow.c["hits"])).is_equal(1)
 
 
 func _world(need: float, plan: float, react: float) -> Dictionary:
@@ -104,7 +134,7 @@ func _rounds(need: float, n: int, plan := 1.0, react := 0.3) -> Array:
 			var was := p.health.current
 			m._physics_process(DT)
 			if p.health.current < was:
-				BotShadow.on_hit(w["e"], was - p.health.current, now)
+				BotShadow.on_hit(w["e"], was - p.health.current)
 			BotShadow.watch(p, [w["e"]], now)
 			p.set_move_input(Vector2.ZERO)
 			if BotShadow.tick(w["bot"], w["e"], null, [], "", true, now) == "walk":
