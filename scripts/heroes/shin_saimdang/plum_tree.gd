@@ -71,10 +71,10 @@ func _clump(c: Dictionary, late: float) -> Dictionary:
 	var span := float(c["span"]) * (0.8 + 0.25 * cards)
 	var knots := PackedVector2Array()
 	for i in last + 1:
-		knots.append(Vector2.from_angle(at + dir * span * i / last) * reach * float(rings[i]))
+		knots.append(Vector2.from_angle(at + dir * span * i / last) * reach * 0.95 * float(rings[i]))
 	var root := PackedVector2Array([knots[0].lerp(knots[1], 0.45), knots[0]])  # 고리를 따라 가늘게 빠지는 밑동
 	for back: float in [0.17, 0.36, 0.55]:
-		root.append(Vector2.from_angle(at - dir * back * sqrt(size)) * reach * (float(rings[0]) + 0.02 - 0.06 * back))
+		root.append(Vector2.from_angle(at - dir * back * sqrt(size)) * reach * 0.95 * (float(rings[0]) + 0.02 - 0.06 * back))
 	var big := pow(size, 0.35)
 	var twigs := []
 	var flowers := []
@@ -82,6 +82,8 @@ func _clump(c: Dictionary, late: float) -> Dictionary:
 		var q: int = t[0]
 		var u := float(q) / last
 		var go := (knots[q] - knots[q - 1]).normalized().rotated(float(t[2]) * dir) * (93.0 + 10.0 * cards) * pow(size, 0.4) * float(t[1])
+		if (knots[q] + go * 0.8).length() > reach:  # 꽃이 맞는 끝보다 멀리 나가지 않게
+			go *= 0.6
 		var bend := 1.0 if float(t[2]) * dir < 0.0 else -1.0
 		twigs.append([knots[q], go, bend, 0.55 - 0.3 * u, u])
 		if int(t[3]) != BARE:  # 획이 끝에서 옅어지므로 꽃은 보이는 끝 (8할)에
