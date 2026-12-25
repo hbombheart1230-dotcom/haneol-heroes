@@ -96,10 +96,18 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
-## 외줄기 (32, 메인 12-26): 막타 한 획 = 칼끝에서 시작해 0.08초에 끝까지 뻗는 붓 획. 짙은 쪽빛 몸 + 밝은 날 한 줄, 앞(영웅 쪽)은 굵고
-## 끝은 갈라지며, 판정 순간(hit_in) 뒤 먹이 뒤에서부터 마른다. 맞는 폭(LINE_W)과 보이는 폭이 같다. 그림만.
-const LINE_W := 66.0
+## 외줄기 막타 (32, 메인 12-26): 29 완성의 막타 붓 획(kalbaram_final_b: 뿌리 까맣고 굵게, 끝은 푸른 결로 갈라짐) 그림과 붓 값(swing_final)을
+## 그대로, 부채를 훑는 대신 곧은 한 줄로 칼끝(LINE_FROM)에서 닿는 끝(line_len)까지. 굵은 곳 폭 = 맞는 폭(line_w). 그림만.
 const LINE_FROM := 60.0
+
+
+static func line_blade(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
+	var l := s.look
+	if l == null or ctx == null or l.final_stroke_tex == null:
+		return
+	var f := YiFinisherFrame.get_default()
+	YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + dir * LINE_FROM, center + dir * s.line_len, s.line_w,
+		l.final_stroke_bright, hit_in, l.final_soot, l.final_soot_k)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
