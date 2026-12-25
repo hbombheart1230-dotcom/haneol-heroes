@@ -145,6 +145,10 @@ func test_nobody_makes_a_flinched_one_strike() -> void:
 	s.attack._cooldown = 0.0
 	assert_bool(CommanderBeat.can_join(s, player.global_position, threat)).is_false()
 	assert_bool(PushReturn.want(s, owner, aura, 9999.0, 0.0, true, 0)).is_false()
+	s.attack.hold_left = 0.0  # 멈춤을 풀고 시키는 길 (GroupCharge)도
+	assert_bool(s.attack.begin_windup(s.global_position, player)).is_false()
+	assert_int(s.attack.state).is_equal(EnemyAttack.State.READY)
 	now += TroopFlinch.lock_of(s, d) + 0.01
 	s.attack._cooldown = 0.0
 	assert_bool(CommanderBeat.can_join(s, player.global_position, threat)).is_true()
+	assert_bool(s.attack.begin_windup(s.global_position, player)).is_true()

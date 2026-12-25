@@ -7,6 +7,7 @@ extends RefCounted
 
 const PATH := "res://data/combat/troop_morale.tres"
 const UNTIL := &"flinch_until"
+const HELD := &"flinch_held"  # 공격(EnemyAttack)에 거는 끝 시각: 모든 예고가 지나는 EnemyAttackPhase.begin이 본다
 static var _data: TroopMoraleData = null
 
 
@@ -64,7 +65,11 @@ static func lock_of(o: Enemy, d: TroopMoraleData) -> float:
 	return d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k)
 
 
-## 움찔이 풀리지 않았나. 남이 예고를 시켜 주는 길 (적장과 함께 치기 CommanderBeat, 밀리면 되치기 PushReturn)도 이것을 본다.
+static func holds_back(a: EnemyAttack) -> bool:
+	return a.has_meta(HELD) and EnemyAttack.now_sec() < float(a.get_meta(HELD))
+
+
+## 움찔이 풀리지 않았나. 몇을 골라 시키는 길 (CommanderBeat, PushReturn)은 헛자리를 안 쓰게 미리 본다.
 static func flinching(o: Enemy) -> bool:
 	return o.has_meta(UNTIL) and EnemyAttack.now_sec() < float(o.get_meta(UNTIL))
 
@@ -92,6 +97,7 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 	if o.attack and o.formation == null:  # 대형 줄은 제 박자(북·줄 순서)가 쏘는 때를 정한다: 예고를 건드리지 않고 몸짓만
 		o.attack.cancel()
 		o.attack.hold(lock_of(o, d))
+		o.attack.set_meta(HELD, EnemyAttack.now_sec() + lock_of(o, d))
 	if o.reaction:
 		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
