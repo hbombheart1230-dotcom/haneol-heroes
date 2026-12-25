@@ -81,9 +81,25 @@ func test_skill_hit_is_a_few_thick_strokes() -> void:
 	assert_int(d.burst_edges.size()).is_equal(HitImpactLayer.Style.size())
 	assert_float(d.burst_edges[HitImpactLayer.Style.THUNDER].a).is_equal(0.0)  # 광개토는 번개 그대로
 	assert_float(d.burst_edges[HitImpactLayer.Style.WATER].a).is_equal(0.0)  # 순신은 29의 물결 줄기 (뾰족한 푸른 조각 금지, 12-26)
-	assert_bool(HitImpactLayer.Style.WATER in d.heavy_no_flame).is_true()
+	assert_bool(HitImpactLayer.Style.WATER in d.no_flame).is_true()
 	for s: int in [HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
 		assert_float(d.burst_edges[s].a).is_equal(1.0)
 		assert_float(d.burst_edges[s].v).is_less(d.flame_colors[s].v)
 	for c: Color in [d.burst_edges[HitImpactLayer.Style.GOLD], d.flame_colors[HitImpactLayer.Style.GOLD]]:
 		assert_float(c.h).is_between(0.03, 0.125)
+
+
+## 순신은 어느 타든 (칼바람 잔 타격 1타, 기술 명중 3타, 붐빌 때도) 뾰족한 획·불꽃이 하나도 안 나오고 물결 줄기만. 세종은 획이 그대로 (12-26).
+func test_yi_hits_draw_waves_only() -> void:
+	var layer := auto_free(HitImpactLayer.new(load("res://data/feel/hit_impact.tres"))) as HitImpactLayer
+	add_child(layer)
+	for i in layer.data.crowd_full + 6:
+		layer.add(Vector2(i * 40, 0), Vector2.RIGHT, 1 + i % 3, Color.WHITE, HitImpactLayer.Style.WATER)
+	for i in layer.data.crowd_full + 6:
+		layer._draw_one(i)
+	assert_int(layer._streak.points.size()).is_equal(0)
+	assert_int(layer._wave.points.size()).is_greater(0)
+	layer.add(Vector2.ZERO, Vector2.RIGHT, 3, Color.WHITE, HitImpactLayer.Style.GOLD)
+	layer._t[layer.data.crowd_full + 6] = 0.03
+	layer._draw_one(layer.data.crowd_full + 6)
+	assert_int(layer._streak.points.size()).is_greater(0)
