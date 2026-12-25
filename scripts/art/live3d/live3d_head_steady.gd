@@ -24,9 +24,11 @@ static func attach(sk: Skeleton3D, d: Live3DHeroData) -> Node:
 	return m
 
 
-## 지금 몸 동작에서 머리를 잡나.
-func follow(anim: String) -> void:
+## 지금 몸 동작에서 머리를 잡나. snap = 몸도 섞지 않고 바로 바뀜 (맞아 날아감): 머리도 바로 놓는다.
+func follow(anim: String, snap: bool = false) -> void:
 	_on = 1.0 if holds(anim, keys) else 0.0
+	if snap and _on == 0.0:
+		_w = 0.0
 
 
 static func holds(anim: String, p_keys: PackedStringArray) -> bool:

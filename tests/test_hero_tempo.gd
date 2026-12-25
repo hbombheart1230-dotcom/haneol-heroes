@@ -80,14 +80,15 @@ func test_yi_wide_view_keeps_body_size() -> void:
 	assert_float(d.frame / d.ortho_size).is_equal_approx(256.0 / 2.0, 0.001)
 
 
-## 쉬는 동작은 원본 빠르기 (12-25 "머리 건들거림": 4초짜리를 1초에 눌러 담아 머리가 좌우로 홱홱 돌았다).
-func test_idle_plays_at_source_speed() -> void:
+## 쉬는 동작은 원본보다 빠르지 않게 (12-25 "머리 건들거림": 1.4배라 머리가 좌우로 홱홱 돌았다).
+func test_idle_is_calm() -> void:
+	var play := Feedback.feel_data().idle_anim_speed
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
 		var c := _live(id).clip("idle")
 		var src := load(c["file"]) as Animation
 		var beats: Array = c.get("beats", [])
 		assert_int(beats.size()).override_failure_message(id).is_equal(2)
-		assert_float(float(beats[1][0])).override_failure_message(id).is_equal_approx(src.length, 0.02)
+		assert_float(src.length / float(beats[1][0]) * play).override_failure_message(id).is_between(0.5, 1.0)
 		assert_float(float(beats[1][1])).override_failure_message(id).is_equal_approx(src.length, 0.02)
 
 

@@ -14,7 +14,7 @@ ortho_size = 2.5
 run_side_mult = 0.8
 head_keep = 0.4
 clips = Array[Dictionary]([{
-"beats": [[0.0, 0.0], [4.0, 4.0]],
+"beats": [[0.0, 0.0], [2.0, 4.0]],
 "file": "res://assets/live3d/yi_sun_sin/anims/idle.res",
 "key": "idle",
 "loop": true

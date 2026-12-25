@@ -290,7 +290,7 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 		tree.set("parameters/body/transition_request", _body_in)
 		_body = anim
 		if _head:
-			_head.follow(anim)
+			_head.follow(anim, speed <= 0.0)
 		seek = maxf(seek, 0.0)  # 입력을 되돌리지 않으므로 시작 시각을 늘 준다
 	if seek >= 0.0:
 		tree.set(TreeBuilder.seek_param("body", _body_in), seek)

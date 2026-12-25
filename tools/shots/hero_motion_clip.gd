@@ -6,7 +6,7 @@ extends SceneTree
 ## 28 = 12-24 동작 자료 (tools/shots/motion_old/), 26 = 그 앞. 머리 잡기는 꺼진다. 같은 씨·같은 틀 수.
 
 const FPS := 60.0
-const FRAMES := 640
+const FRAMES := 700
 const STAGES := {&"yi_sun_sin": &"hansan_1592", &"sejong": &"gyeongbokgung_1433", &"gwanggaeto": &"manchuria_395"}
 const BONES: Array[StringName] = [&"Head", &"Spine", &"Hips"]
 
@@ -92,10 +92,10 @@ func _old_data(hero: StringName, build: String) -> Live3DHeroData:
 
 ## 틀 번호 → 손 입력. 구간마다 손 수를 세어 셋(또는 마무리까지 넷)에서 멈춘다.
 func _step(f: int, player: Player, caster: SkillCaster, atk: AutoAttack, foe: Enemy, far: float) -> void:
-	if f < 520:
-		atk.hold_auto(0.2)  # 520부터는 자동 평타 (같은 던지기가 이어질 때 튀는지)
+	if f < 580:
+		atk.hold_auto(0.2)  # 580부터는 자동 평타 (같은 던지기가 이어질 때 튀는지)
 	player.move_input = Vector2.ZERO
-	var part := "stand" if f < 95 else "walk_hit" if f < 200 else "run" if f < 310 else "finish" if f < 460 else "idle" if f < 520 else "auto"
+	var part := "stand" if f < 95 else "walk_hit" if f < 200 else "run" if f < 310 else "finish" if f < 460 else "idle" if f < 580 else "auto"
 	if part != _part:
 		_part = part
 		_hits = 0
