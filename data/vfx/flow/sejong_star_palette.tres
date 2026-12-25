@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 세종 별이 떨어진 자리 (30): 지금 유성의 금빛 그대로.
+; 세종 별이 떨어진 자리 (31, 메인 12-25): 가운데 흰 금 → 주황 → 붉은 먹 끝 (겨자색 흙벽으로 보이던 것).
 [ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
 
 [resource]
 script = ExtResource("1_p")
 hot = Color(1, 0.98, 0.88, 1)
-core = Color(1, 0.86, 0.45, 1)
-body = Color(0.95, 0.66, 0.2, 1)
-deep = Color(0.5, 0.29, 0.08, 1)
-ink = Color(0.08, 0.05, 0.03, 1)
+core = Color(1, 0.84, 0.42, 1)
+body = Color(1, 0.5, 0.12, 1)
+deep = Color(0.66, 0.17, 0.05, 1)
+ink = Color(0.24, 0.04, 0.03, 1)

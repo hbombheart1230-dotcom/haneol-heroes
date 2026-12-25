@@ -70,3 +70,18 @@ func test_no_glow_disc_around_the_flame() -> void:
 	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
 	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
 		assert_float(HitImpactData.style_k(d.style_glow_scale, s)).is_equal(0.0)
+
+
+## 기술 명중은 짧고 굵은 붓 획 서넛 (31, 메인 12-25 "볏짚처럼"): 순신·세종·사임당만, 바로 사라지고, 초록 기 없는 금 → 주황 끝.
+func test_skill_hit_is_a_few_thick_strokes() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	assert_int(d.burst_strokes).is_between(3, 4)
+	assert_float(d.burst_len / d.burst_thick).is_less(3.0)
+	assert_float(d.burst_time).is_less_equal(0.14)
+	assert_int(d.burst_edges.size()).is_equal(HitImpactLayer.Style.size())
+	assert_float(d.burst_edges[HitImpactLayer.Style.THUNDER].a).is_equal(0.0)  # 광개토는 번개 그대로
+	for s: int in [HitImpactLayer.Style.WATER, HitImpactLayer.Style.GOLD, HitImpactLayer.Style.PETAL]:
+		assert_float(d.burst_edges[s].a).is_equal(1.0)
+		assert_float(d.burst_edges[s].v).is_less(d.flame_colors[s].v)
+	for c: Color in [d.burst_edges[HitImpactLayer.Style.GOLD], d.flame_colors[HitImpactLayer.Style.GOLD]]:
+		assert_float(c.h).is_between(0.03, 0.125)

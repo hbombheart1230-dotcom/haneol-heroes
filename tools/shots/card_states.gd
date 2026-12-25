@@ -19,7 +19,7 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec in ["close", "far", "pair"]:
+		if spec in ["close", "far", "pair", "tell"] or spec.begins_with("at="):
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
@@ -55,7 +55,10 @@ func _pair(out: String, slot: String) -> void:
 func _one(out: String, hero: StringName, spec: String) -> Array:
 	var parts := spec.split(":")
 	seed(4)
-	var main: Node = await ShotStage.open(self, {&"yi_sun_sin": &"hansan_1592", &"gwanggaeto": &"manchuria_395", &"sejong": &"gyeongbokgung_1433"}.get(hero, &"chochungdo"), hero)
+	var stage: StringName = {&"yi_sun_sin": &"hansan_1592", &"gwanggaeto": &"manchuria_395", &"sejong": &"gyeongbokgung_1433"}.get(hero, &"chochungdo")
+	for w in OS.get_cmdline_user_args():  # 다른 바닥에서: at=<판 이름>
+		stage = StringName(w.substr(3)) if w.begins_with("at=") else stage
+	var main: Node = await ShotStage.open(self, stage, hero)
 	for n in main.find_children("*", "Node", true, false):
 		if n is StageHazards or n is BattleEvent or n is AllyShow:
 			n.process_mode = Node.PROCESS_MODE_DISABLED
@@ -106,6 +109,7 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		cam.position_smoothing_enabled = false
 		cam.zoom *= 0.62
 		cam.global_position = spot + Vector2(0, 200)
+	var tell := OS.get_cmdline_user_args().has("tell")
 	for i in (6 if close or far else 15):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
@@ -117,8 +121,11 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		if far:
 			at = Vector2([20, -25, 30, -20, 25, -30][i], 110 + 105 * i)
 		var e := sp.spawn_at(d, spot + at)
-		e.target = null
-		e.attack = null
+		if tell and i < 4:  # 예고가 기술 그림 위에 보이나: 대장과 졸병 셋이 실제로 겨눈다
+			e.target = player
+		else:
+			e.target = null
+			e.attack = null
 		e.health.max = 9999999
 		e.health.current = 9999999
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
@@ -143,6 +150,10 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 					if f > 0:
 						player.facing = Vector2.from_angle(deg_to_rad(90.0 if far else 70.0))
 				caster.cast(SLOTS[c[0]], 1.0 if c[0] == "charge" else 0.0, 1.0, 0.0)
+		if tell:
+			for e in foes.slice(0, 4):
+				if is_instance_valid(e) and e.attack and e.attack.state == EnemyAttack.State.READY and f >= last:
+					e.attack.begin_windup(e.global_position, player)
 		await process_frame
 		for e in foes:
 			if is_instance_valid(e):

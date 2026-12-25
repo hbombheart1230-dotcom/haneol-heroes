@@ -87,7 +87,7 @@ static func drawn_edge(o: OrbitGlyphs) -> float:
 	var r := o.radius + o.draw_offset
 	for e in o.echoes:
 		if is_instance_valid(e):
-			r = maxf(r, e.radius + e.draw_offset)
+			r = maxf(r, e.radius + (e.draw_offset if e.wave_r <= 0.0 and e.draw_offset > 0.0 else 0.0))
 	return r + OrbitGlyphs.GLYPH_PX * o.glyph_scale * 0.5
 
 

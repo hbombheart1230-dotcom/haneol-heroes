@@ -160,6 +160,10 @@ func _draw_one(i: int) -> void:
 	var p := _pos[i]
 	var d := _dir[i]
 	var style := _style[i]
+	if s >= 3 and style < data.burst_edges.size() and data.burst_edges[style].a > 0.0:
+		if _t[i] < data.burst_time:
+			_draw_burst(i, _t[i] / data.burst_time, style)
+		return
 	var core := HitImpactData.at_f(data.core_radius, s, 24.0) * HitImpactData.style_k(data.style_core_scale, style)  # 영웅별 모양은 1·2타부터 (3타는 같은 모양이 더 굵고 크다)
 	var n := HitImpactData.at_i(data.streak_count, s, 5)
 	_lite = _is_crowded(i)  # 한 번에 많이 맞을 때 오래된 충격은 간단히 (그리기 호출 급증 상한, 2026-12-02)
@@ -213,6 +217,28 @@ func _draw_one(i: int) -> void:
 		var fa := (1.0 - ck) * m * core_a
 		_flame(p, d, core * lite_k, ck, Color(data.flame_colors[style] if style < data.flame_colors.size() else _color[i], fa),
 			Color(data.core_color.lerp(_color[i], data.core_tint), fa), _seed[i])
+
+
+## 3타·기술 명중 (31, 메인 12-25 '볏짚 다발'): 가는 줄기 아홉 대신 짧고 굵은 붓 획 burst_strokes개가 맞은 쪽으로 확 터지고, 뿌리부터 떨어져 나가며 바로 사라진다.
+## 획마다 짙은 끝 색 → 영웅 색 → (앞 두 획만) 밝은 속. 공·고리·방울 없음. 붐비면 두 획, 속 없이. 줄기와 같은 겹 하나.
+func _draw_burst(i: int, k: float, style: int) -> void:
+	_lite = _is_crowded(i)
+	var d := _dir[i]
+	var grow := 1.0 - pow(1.0 - clampf(k / 0.35, 0.0, 1.0), 3.0)
+	var go := clampf((k - 0.35) / 0.65, 0.0, 1.0)
+	var a := (1.0 - go * go) * _clear_k(i)
+	var n := 2 if _lite else data.burst_strokes
+	for j in n:
+		var side := (j + 0.5) / n * 2.0 - 1.0  # -1 → 1
+		var v := d.rotated(side * deg_to_rad(data.burst_spread_deg) * 0.5 + 0.16 * sin(_seed[i] * 2.0 + j * 2.4))
+		var long := data.burst_len * (1.0 - 0.35 * absf(side)) * (0.85 + 0.15 * sin(_seed[i] + j * 1.9)) * grow * (0.7 if _lite else 1.0)
+		var thick := data.burst_thick * (1.0 - 0.7 * go) * (0.75 if _lite else 1.0)
+		var xf := Transform2D(v.angle(), _pos[i] + v * (6.0 + long * 0.55 * go))
+		var left := long * (1.0 - 0.45 * go)
+		_streak.stamp(xf, Rect2(-3.0, -thick * 0.5, left + 8.0, thick), Color(data.burst_edges[style], a))
+		_streak.stamp(xf, Rect2(0.0, -thick * 0.34, left * 0.86, thick * 0.68), Color(data.flame_colors[style], a))
+		if not _lite and absf(side) < 0.6:
+			_streak.stamp(xf, Rect2(0.0, -thick * 0.17, left * 0.55, thick * 0.34), Color(data.core_color, a * (1.0 - go)))
 
 
 ## 우두머리 몸 원과 겹친 충격의 진하기 배율 (고리 지름 기준). 우두머리 없으면 1.

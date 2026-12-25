@@ -14,7 +14,7 @@ extends SkillDef
 @export var fall_size: float = 220.0
 @export var fall_from: Vector2 = Vector2(320, -620)
 @export var fall_angle_deg: float = 135.0
-## 떨어진 자리 (30, BossHitFx): 땅이 갈라지며 달아올랐다 식고, 금빛 줄기와 돌이 솟는다. 비면 예전 터짐 그림과 고리.
+## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 흰 금 심이 터지고 주황 불길이 치솟았다 부서진다. 0장은 예전 터짐 그림 그대로 (기본 모습, 메인 12-25).
 @export var land_hit: BossHitData
 @export_group("박자 (BeatHits, 본 충격 + 여진)")
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
@@ -51,12 +51,15 @@ func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
 
+## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
+func grown() -> bool:
+	return SkillRows.packed(vfx_level) and SkillRows.wide_of(vfx_level) + SkillRows.many_of(vfx_level) > 0
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var at := SkillAim.point(ctx) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 겨눈 적 자리에
 	ctx.foretell(at)  # 떨어질 자리로 불기운이 모인다
 	if ctx.fx:  # 떨어질 자리는 내려오는 별과 불기운(foretell)이 알린다 (31: 흰 범위 고리 뺌)
-		if land_hit == null:
-			ctx.fx.add_ring(at, radius, delay, Color(fx_color, 0.4), true)
 		SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(fall_art, at + fall_from, at, delay, fall_size, fall_angle_deg))  # 하늘에서 내려오는 유성
 	return StarRun.new(self, ctx, at)
 
@@ -81,7 +84,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 				en.stun(stun_time)
 				n += 1
 	var keep := vfx_impact
-	var drawn := BossHitFx.play(land_hit, at, r + ring_edge_px) != null
+	var drawn := grown() and BossHitFx.play(land_hit, at, r + ring_edge_px) != null
 	vfx_impact = GwStorm.quiet(vfx_impact) if drawn else SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
 	vfx_impact = keep
@@ -134,7 +137,7 @@ func orbit(ctx: SkillContext) -> OrbitStars:
 
 ## 여진: 떨어진 자리에서 작은 고리 + 살짝 흔들림.
 func _tremor(ctx: SkillContext, at: Vector2, r: float) -> void:
-	if ctx.fx and range_rings and land_hit == null:
+	if ctx.fx and range_rings and not grown():
 		ctx.fx.add_ring(at, r * 0.8, 0.3, Color(fx_color, 0.7))
 	if shake_once <= 0.0:
 		ctx.shake(0.1)

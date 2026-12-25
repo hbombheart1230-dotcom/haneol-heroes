@@ -66,7 +66,7 @@ var row := 0
 var rows := 1
 var row_late := 0.0
 var _band: SjBand
-
+var wave_r := 0.0  ## 0보다 크면 칠 때마다 가운데에서 여기까지 퍼지는 물결 줄 (GlyphRows)
 ## 글자 띠 (사용자 12-18 "글자 크기 확 줄이고 띠를 늘려줘"): 판정 점 수 (0 = 글자 수). 그림 글자를 촘촘히 늘려도 판정은 예전 자리·수 그대로.
 var hit_count: int = 0
 ## 그림 글자만 고리에서 바깥(+)·안(-)으로 이만큼(px) 옮겨 그린다 (판정 점은 radius 그대로, 띠의 한 줄).
@@ -79,10 +79,8 @@ var arcs: int = 0
 var arc_step: float = 0.0
 var arc_phase: float = 0.0
 var tangent: bool = false
-
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
-
 ## 큰 변형 되울림 (GlyphEcho): 맞힌 자리와 그 글자를 알려 준다. 비면 없음.
 var echo: GlyphEcho
 ## 겹치지 않는 고리 (GlyphSingle, 세종 정음진): 켜면 다른 고리와 적을 나눠 치고, 새 고리와 가까워지면 스러진다.
@@ -243,6 +241,8 @@ func _physics_process(delta: float) -> void:
 	if _age >= duration:
 		end_now()
 	if band_on():
+		if wave_r > 0.0:
+			GlyphRows.ripple(self)
 		_show_band()
 		return
 	if _strokes_on():
