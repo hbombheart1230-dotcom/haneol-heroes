@@ -25,7 +25,7 @@ static func step(e: Enemy, el: FrenzyElementData, level: float, t: float) -> voi
 		return
 	m.set_shader_parameter("fz_light", Vector3(el.body_rim, el.body_gap, flare(t)) * Vector3(level, level, 1.0))
 	m.set_shader_parameter("fz_px", el.body_rim_px)
-	m.set_shader_parameter("fz_main", el.aura.main)
+	m.set_shader_parameter("fz_main", el.body_main if el.body_main.a > 0.0 else el.aura.main)
 	m.set_shader_parameter("fz_core", el.aura.light)
 
 

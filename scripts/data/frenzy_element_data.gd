@@ -27,6 +27,8 @@ extends Resource
 @export_range(0.0, 1.5) var body_rim: float = 0.0
 @export_range(0.0, 1.5) var body_gap: float = 0.0
 @export var body_rim_px: float = 5.0
+## 몸빛만 다른 색으로 (알파 0 = aura.main).
+@export var body_main: Color = Color(0, 0, 0, 0)
 
 @export_group("외침 붓 획")
 ## 외침 동안 몸에서 바깥으로 튀는 획 그림 (가로로 길고 오른쪽이 앞). null = 예전 먹 획.
