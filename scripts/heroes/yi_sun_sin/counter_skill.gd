@@ -324,7 +324,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 				pr.flicker = blade_flicker
 			if art:
 				pr.art = art
-				pr.art_size = art_size * v.y
+				pr.art_size = art_size * v.y * (1.2 if art != null else 1.0)  # 칼 쏟기는 조금 크게: 29의 흰 가시만큼 한눈에
 				pr.modulate = tint
 				pr.ghosts = 2)
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
