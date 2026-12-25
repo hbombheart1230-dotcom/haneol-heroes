@@ -116,7 +116,7 @@ func _branch(b: SaBrushBatch, h: Dictionary, k: float, c: Color) -> void:
 	var a: Vector2 = h["from"]
 	var go: Vector2 = (h["at"] as Vector2) - a
 	var kinks: PackedFloat32Array = h["kinks"]
-	var thick := 46.0 * pow(0.8, float(h["hop"]))
+	var thick := 36.0 * pow(0.8, float(h["hop"]))
 	var way := PackedVector2Array([a])
 	var knots := PackedVector2Array([a])
 	for i in range(1, KNOTS + 1):
@@ -156,7 +156,7 @@ func _bloom(b: SaBrushBatch, h: Dictionary, age: float) -> void:
 
 ## 머리 위 덩이의 가운데 (적 몸 크기대로).
 func ball_at() -> Vector2:
-	return Vector2(0.0, -4.0 * (spot.half - PlumForms.ROOM) - 70.0)
+	return Vector2(0.0, -3.4 * (spot.half - PlumForms.ROOM) - 60.0)
 
 
 ## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. low = 적 아래 층의 몫.
