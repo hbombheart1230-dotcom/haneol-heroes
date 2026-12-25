@@ -132,12 +132,29 @@ func step(dt: float) -> PackedInt32Array:
 
 ## 곧 불이 옮겨붙을 마른 칸인가 (이웃 불이 smoke_time 안에 번진다) — 연기로 미리 보인다.
 func smoking(i: int) -> bool:
+	return smoke_part(i) >= 0.0
+
+
+## 곧 붙을 칸이 얼마나 그을렸나 (0 = 연기가 막 오름 → 1 = 붙기 직전), 아니면 -1.
+func smoke_part(i: int) -> float:
+	var most := -1.0
 	if state[i] != State.DRY:
-		return false
+		return most
 	for j in _near[i]:
 		if state[j] == State.BURNING and age[j] >= data.spread_delay - data.smoke_time and age[j] < data.spread_delay:
-			return true
-	return false
+			most = maxf(most, 1.0 - (data.spread_delay - age[j]) / maxf(data.smoke_time, 0.01))
+	return most
+
+
+## 칸 i의 네 이웃 가운데 같은 땅이 아닌 쪽 (FireArt.LEFT·RIGHT·UP·DOWN의 합): 불은 불끼리, 재는 불·재와 이어진다.
+func open_sides(i: int) -> int:
+	var out := 0
+	var k := _key(at[i])
+	for s: Array in [[Vector2i(-1, 0), 1], [Vector2i(1, 0), 2], [Vector2i(0, -1), 4], [Vector2i(0, 1), 8]]:
+		var j: int = _index.get(k + (s[0] as Vector2i), -1)
+		if j < 0 or state[j] == State.DRY or (state[i] == State.BURNING and state[j] != State.BURNING):
+			out += int(s[1])
+	return out
 
 
 ## 불씨 자리: 화면 안 마른 칸 중 반경 안 적이 가장 많은 칸 (같으면 영웅에게 가까운 칸). 화면 안에 없으면 -1.

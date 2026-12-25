@@ -1,0 +1,66 @@
+class_name FireArt
+extends RefCounted
+## 바닥에 번지는 불의 그물 (30: 들불·불붙은 갑판 GrassFire, 화약통 둘레 PilsalFireRing): 탄 땅·재·불씨 테·붓 불길·연기 가닥을 한 묶음에 모아
+## 그리기 한 번. 맞는 칸과 그림의 자리가 같다 (칸마다 비틀지 않음). 그림만 — 판정은 FireGrid. 움직임은 셰이더의 t로 (그물은 상태가 바뀔 때만 다시).
+
+const SHADER := preload("res://shaders/ground_fire.gdshader")
+const PALETTE := preload("res://data/vfx/flow/grass_fire_palette.tres")
+
+enum Kind { SCORCH, ASH, CATCH, FLAME, WISP }
+## 트인 쪽 (이웃 불과 닿지 않은 쪽).
+const LEFT := 1
+const RIGHT := 2
+const UP := 4
+const DOWN := 8
+
+const EDGE := 0.04  ## 땅 그림이 칸을 넘는 몫 (고르지 않은 붓 가장자리의 여유)
+const TALL := 66.0  ## 불길의 가장 큰 키 (px, 보통은 이 6~7할: 영웅의 무릎~허리)
+const WISP := Vector2(38.0, 92.0)
+
+var points := PackedVector2Array()
+var uvs := PackedVector2Array()
+var colors := PackedColorArray()
+var indices := PackedInt32Array()
+
+
+static func material(cell: float) -> ShaderMaterial:
+	var m := PALETTE.material(SHADER)
+	m.set_shader_parameter("cell", cell)
+	return m
+
+
+func clear() -> void:
+	points.clear()
+	uvs.clear()
+	colors.clear()
+	indices.clear()
+
+
+## 땅 한 칸 (SCORCH·ASH·CATCH): 가운데 at, 한 변 cell.
+func ground(kind: Kind, at: Vector2, cell: float, amount: float, open: int, seed: float) -> void:
+	var h := cell * (0.5 + EDGE)
+	_quad(Rect2(at - Vector2(h, h), Vector2(h, h) * 2.0), Rect2(-EDGE, -EDGE, 1.0 + EDGE * 2.0, 1.0 + EDGE * 2.0), kind, amount, open, seed)
+
+
+## 불길 한 줄: 밑동 가운데 base, 너비 wide, 키 tall.
+func flame(base: Vector2, wide: float, tall: float, amount: float, open: int, seed: float) -> void:
+	_quad(Rect2(base.x - wide * 0.5, base.y - tall, wide, tall * 1.08), Rect2(0, 0, 1, 1), Kind.FLAME, amount, open, seed)
+
+
+func wisp(base: Vector2, amount: float, seed: float) -> void:
+	_quad(Rect2(base.x - WISP.x * 0.5, base.y - WISP.y, WISP.x, WISP.y), Rect2(0, 0, 1, 1), Kind.WISP, amount, 0, seed)
+
+
+func _quad(r: Rect2, uv: Rect2, kind: Kind, amount: float, open: int, seed: float) -> void:
+	var i := points.size()
+	points.append_array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	uvs.append_array([uv.position, Vector2(uv.end.x, uv.position.y), uv.end, Vector2(uv.position.x, uv.end.y)])
+	var c := Color(kind * 0.25, clampf(amount, 0.0, 1.0), open / 15.0, fposmod(seed, 1.0))
+	colors.append_array([c, c, c, c])
+	indices.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+
+
+func flush(canvas: CanvasItem) -> void:
+	if not indices.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), indices, points, colors, uvs)
+	clear()

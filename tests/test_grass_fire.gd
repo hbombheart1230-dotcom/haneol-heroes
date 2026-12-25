@@ -208,3 +208,60 @@ func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
 			assert_float((r as FireData).ash_fade).is_greater(0.0)
 			assert_float((r as FireData).ash_fade).is_less((r as FireData).regrow_time)
 	assert_int(n).is_greater(0)
+
+
+## 30: 그림의 자리 = 데는 칸. 땅 그림은 칸을 5% 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
+func test_fire_picture_sits_on_the_burning_cells() -> void:
+	var f := _setup(_line_fire())
+	var h := f.host
+	f.host = null
+	f.grid.ignite(f.grid.at[0], 10.0)
+	_steps(f.grid, f.data.spread_delay + 0.3)
+	assert_int(f.grid.burning).is_equal(2)
+	var art := FireArt.new()
+	art.ground(FireArt.Kind.SCORCH, f.grid.at[0], f.data.cell, 1.0, f.grid.open_sides(0), 0.0)
+	var box := Rect2(art.points[0], art.points[2] - art.points[0])
+	assert_vector(box.get_center()).is_equal_approx(f.grid.at[0], Vector2(0.01, 0.01))
+	assert_float(box.size.x / f.data.cell).is_between(1.0, 1.1)
+	assert_int(f.grid.open_sides(0)).is_equal(FireArt.LEFT | FireArt.UP | FireArt.DOWN)  # 오른쪽 이웃도 타므로 이어진다
+	assert_int(f.grid.open_sides(1)).is_equal(FireArt.RIGHT | FireArt.UP | FireArt.DOWN)
+	for k: float in GrassFire.ROWS:
+		assert_float(k).is_between(0.05, 0.95)
+	f._art = art  # 그리기가 끝나면 비워진다
+	f._draw()
+	assert_int(art.points.size()).is_equal(0)
+	f.host = h
+
+
+## 번지기 전 연기의 정도: 1초 동안 0 → 1, 붙으면 -1. 자료는 읽기만 한다.
+func test_smoke_part_climbs_until_the_cell_catches() -> void:
+	var g := FireGrid.new(_line_fire())
+	g.ignite(g.at[0], 10.0)
+	_steps(g, g.data.spread_delay - g.data.smoke_time + 0.1)
+	var early := g.smoke_part(1)
+	assert_float(early).is_between(0.0, 0.25)
+	_steps(g, g.data.smoke_time - 0.2)
+	assert_float(g.smoke_part(1)).is_between(0.8, 1.0)
+	_steps(g, 0.2)
+	assert_float(g.smoke_part(1)).is_equal(-1.0)
+	assert_int(g.state[1]).is_equal(FireGrid.State.BURNING)
+
+
+## 영웅 앞 불길은 발목까지이고 타는 칸 밖으로 나가지 않는다.
+func test_front_flames_stay_low_and_inside() -> void:
+	var f := _setup(_line_fire())
+	f.grid.ignite(f.grid.at[1], 10.0)  # 가운데 칸만 (480~560)
+	assert_float(GrassFire.FRONT_TALL).is_less(35.0)
+	for x: float in [482.0, 520.0, 558.0]:
+		var r := f.front_row(Vector2(x, 78.0))
+		assert_float((r[0] as Vector2).x - float(r[1]) * 0.5).is_greater_equal(479.9)
+		assert_float((r[0] as Vector2).x + float(r[1]) * 0.5).is_less_equal(560.1)
+		assert_float((r[0] as Vector2).y).is_less_equal(80.0)
+
+
+func test_fire_is_warmed_and_ring_flames_stand_on_the_hit_circle() -> void:
+	assert_array(FxWarmup.collect([FIRE])["flow"]).contains([FireArt.SHADER])
+	var all := PilsalFireRing.tongues(150.0, 1.0, 0.0)
+	assert_int(all.size()).is_between(6, 20)
+	for t: Array in all:
+		assert_float((t[0] as Vector2).length()).is_equal_approx(150.0, 0.01)
