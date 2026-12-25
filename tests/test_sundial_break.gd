@@ -24,9 +24,9 @@ func _ctx() -> SkillContext:
 	return c
 
 
-func _soldier(at: Vector2) -> Enemy:
+func _soldier(at: Vector2, data := "waegun_soldier") -> Enemy:
 	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
-	e.data = load("res://data/enemies/waegun_soldier.tres")
+	e.data = load("res://data/enemies/%s.tres" % data)
 	add_child(e)
 	e.set_physics_process(false)
 	e.global_position = at
@@ -49,6 +49,7 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 		c.skill = s
 		var on: Array[Enemy] = [_soldier(Vector2(150, 0)), _soldier(Vector2(-150, 60))]
 		var out := _soldier(Vector2(s.radius + 200.0, 0))
+		var big: Array[Enemy] = [_soldier(Vector2(60, 60), "boss_general"), _soldier(Vector2(-60, 60), "waegun_commander")]
 		on[0]._damage_mult = 2.0
 		var d := SundialBreak.start(c, s, Vector2.ZERO, on, turns, 2)
 		on[0]._damage_mult = 1.0
@@ -61,7 +62,8 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_last_turn() -> void:
 			d.tick(DT)
 		assert_int(99999 - on[0].health.current).is_equal(roundi(s.damage * s.break_share * 2 * 2.0))
 		assert_int(99999 - on[1].health.current).is_equal(roundi(s.damage * s.break_share * 2))
-		assert_int(out.health.current).is_equal(99999)
+		for e: Enemy in [out, big[0], big[1]]:
+			assert_int(e.health.current).is_equal(99999)
 		assert_bool(on[0].launch.active()).is_true()
 		assert_float(on[0].launch.dir().x).is_greater(0.9)
 		assert_float(on[1].launch.dir().x).is_less(-0.8)
