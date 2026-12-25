@@ -330,6 +330,28 @@ func test_the_escort_does_not_wait_forever() -> void:
 	assert_bool(e.attack._cooldown > 0.0).is_true()
 
 
+## 묶은 뒤의 쉼 동안: 호위는 제 공격도 안 하고, 들고 있던 빈틈은 쉼이 끝난 뒤 메운다.
+func test_the_escort_rests_with_the_boss() -> void:
+	var r := _pair("manchuria_395", 1, Vector2(180, 100))
+	var b: Enemy = r[0]
+	var e: Enemy = r[1]
+	_wind(b, r[2], 0.2)
+	BossEscort.tick(b, sp)
+	b.attack.state = EnemyAttack.State.READY
+	e.attack.hold_left = 1.0
+	BossEscort.tick(b, sp)  # 빈틈이 열렸지만 호위가 쉬는 중
+	e.attack.hold_left = 0.0
+	b.set_meta(BossFairGate.GRACE, now + 6.0)
+	for i in 12:
+		e.attack._cooldown = 0.0
+		BossEscort.tick(b, sp)
+		assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+		assert_float(e.attack._cooldown).is_greater(0.0)
+		now += 0.5
+	BossEscort.tick(b, sp)
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+
+
 ## 빈틈: 다른 적장의 예고와 치는 때가 어긋나고 도형이 안 겹치면 되고, 겹치면 안 된다. 대장과 겹칠 때는 언제나 안 된다.
 func test_cover_follows_the_commander_turn() -> void:
 	var r := _pair("myeongnyang_1597", 1, Vector2(150, 100))

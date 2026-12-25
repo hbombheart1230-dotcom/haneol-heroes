@@ -13,8 +13,10 @@ const CAME := &"boss_escort_called"
 static var counts := {}
 ## 돌진·찌르기의 양옆 띠가 터지고 난 초 (BossFeelData.lane_flanks).
 const AFTER_BANDS := 0.15
-## 표시로 끄는 수(묵포공 접기)는 BossFairGate가 몰라서, 친 뒤 이만큼(초) 메우지 않는다.
+## 표시로 끄는 수(묵포공 접기)는 BossFairGate가 몰라서, 회복이 끝나고 이만큼(초) 메우지 않는다.
 const AFTER_PULL := 1.0
+## 묶기·필살 뒤 쉼이 끝나고도 빈틈을 이만큼(초)은 들고 있는다.
+const KEEP := 2.0
 
 
 static func data_of(boss: Enemy) -> BossEscortData:
@@ -81,6 +83,10 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 		s["big"] = false
 	s["broken"] = broken
 	if broken or quiet(boss):
+		s.erase("held")
+		_ready(sp, d, s, now)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
+		if now < float(s["open"]):
+			s["open"] = maxf(float(s["open"]), now + KEEP)  # 쉼 동안 빈틈이 닫히지 않게
 		return
 	var hell := DifficultyGate.hell(boss.difficulty_mode)
 	var gap := (bool(s["big"]) or now < float(s["open"])) and now >= float(s["cover_at"])
