@@ -46,6 +46,7 @@ func _run() -> void:
 	var out: String = a[0]
 	var id := StringName(a[1])
 	var stage: StringName = StringName(a[2]) if a.size() > 2 else &"hansan_1592"
+	var full := a.size() > 3 and a[3] == "full"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -88,7 +89,7 @@ func _run() -> void:
 			if f == 0:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
-				_spawn(spawner, player, boss, 1, 140.0, -PI / 2.0)
+				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 2.0)
 				_spawn(spawner, player, soldier, 5, 170.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:
@@ -99,9 +100,14 @@ func _run() -> void:
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
 		var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
-		var side := int(CROP * vk)
-		var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y) - side / 2, 0, img.get_height() - side))
-		shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
+		if full:  # 세로 화면 전체
+			var im2 := img.duplicate() as Image
+			im2.resize(360, int(360.0 * img.get_height() / img.get_width()))
+			shots.append(im2)
+		else:
+			var side := int(CROP * vk)
+			var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y) - side / 2, 0, img.get_height() - side))
+			shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
 		lines.append("%d ms draws %d" % [int(f * 1000.0 / 60.0), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])

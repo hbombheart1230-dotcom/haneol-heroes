@@ -14,8 +14,8 @@ const CUT := 0.25       ## 베는 동작이 흐르는 시간
 const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
 const STAND := 65.0     ## 적 앞에 서는 거리
 const REACH := 150.0    ## 물길 끝 너머로 찾는 거리
-const BODY := Color(0.36, 0.46, 0.82, 0.92)   ## 깊은 먹남색 몸 (곱해 그린다: 갑옷 무늬가 산다, 순신 갑옷 남색보다 어둡게)
-const EDGE := Color(0.5, 0.85, 1.0, 0.7)  ## 테만 물빛
+const BODY := Color(0.17, 0.2, 0.34, 0.92)   ## 먹빛이 바탕인 몸 (곱해 그린다: 갑옷 무늬는 어렴풋, 명량 적 그림자처럼 어둡고 덜 선명하게)
+const EDGE := Color(0.45, 0.78, 1.0, 0.7)  ## 남색·물빛은 가장자리 테에만
 
 var ctx: SkillContext
 var dmg := 10
@@ -27,6 +27,7 @@ var _foe: Enemy
 var _pos := Vector2.ZERO
 var skill: PadoSkill
 var _cut := false
+var _traced := false
 var _cut_t := 0.0
 var _tex: Texture2D
 var _rect := Rect2()
@@ -94,8 +95,10 @@ func _physics_process(delta: float) -> void:
 	if run_t > 0.0:
 		var k := clampf(run_t / RUN, 0.0, 1.0)
 		_pos = _from.lerp(_to, 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k))  # 달려 나가 멈춘다
-		if k < 1.0 and _pos.distance_to(prev) > 3.0:
-			Feedback.vfx_stroke(prev, _pos - (_pos - prev).normalized() * 60.0, 10.0, 0.25, Color(EDGE, 0.5))  # 뒤로 끌리는 붓결
+		if k >= 1.0 and not _traced:  # 달려온 길 한 줄: 파도격 물결 띠 (발 뒤 물길 자국)
+			_traced = true
+			if skill != null and skill.vfx_impact and skill.vfx_impact.strip:
+				YiSwingStroke.strip(ctx, skill.vfx_impact.strip, _from, _to, 18.0, 0.4, 0.0, 0.5)
 		if run_t >= RUN + BREATH and not _cut:
 			_slash()
 	_alpha = clampf(_t / APPEAR, 0.0, 1.0) * clampf((APPEAR + RUN + BREATH + CUT + FADE - _t) / FADE, 0.0, 1.0)
@@ -111,9 +114,7 @@ func _slash() -> void:
 	var c := _pos + _dir * 55.0
 	var side := _dir.orthogonal() * 85.0
 	if skill != null and skill.brush_swing and skill.vfx_impact and skill.vfx_impact.strip:
-		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 46.0, 0.9)
-	else:
-		Feedback.vfx_stroke(c - side, c + side, 24.0, 0.3, Color(0.85, 0.96, 1.0, 0.9))
+		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
 	for en in ctx.enemies_in_radius(c, 90.0):
 		if en.health.is_alive():
 			ctx.hit(en, roundi(dmg * (STRONG_K if en == _foe else 1.0)))
@@ -152,6 +153,7 @@ func _draw() -> void:
 		lift = 6.0
 	var col := Color(BODY.r, BODY.g, BODY.b, BODY.a * _alpha)
 	var r := Rect2(_rect.position - Vector2(0.0, lift), _rect.size)
-	draw_texture_rect(pose, Rect2(r.position + Vector2(0, 2), r.size), false, Color(EDGE.r, EDGE.g, EDGE.b, 0.3 * _alpha))  # 물빛 테 (살짝 비껴 한 겹)
+	for o in [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -3)]:  # 가장자리 테: 비껴 세 겹 (몸은 위에 먹빛으로)
+		draw_texture_rect(pose, Rect2(r.position + o, r.size), false, Color(EDGE.r, EDGE.g, EDGE.b, 0.4 * _alpha))
 	draw_texture_rect(pose, r, false, col)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
