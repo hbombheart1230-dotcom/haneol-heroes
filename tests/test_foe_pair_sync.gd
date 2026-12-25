@@ -181,6 +181,51 @@ func test_same_two_wait_and_the_old_combo_is_off() -> void:
 func test_room() -> void:
 	var one := EnemyAttack.new(_attack(EnemyAttackData.Kind.SLAM, 0.9))
 	LandingRead._nail(one, Vector2(0, -100), Vector2.ZERO)
-	assert_bool(FoePairRoom.can_walk(null, Vector2.ZERO, 250.0, [[one, 0.9]], 10.0)).is_true()
-	assert_bool(FoePairRoom.can_walk(null, Vector2.ZERO, 50.0, [[one, 0.9]], 10.0)).is_false()
+	assert_bool(FoePairRoom.can_leave(null, Vector2.ZERO, 250.0, [[one, 0.9, 0.35]], 10.0)).is_true()
+	assert_bool(FoePairRoom.can_leave(null, Vector2.ZERO, 50.0, [[one, 0.9, 0.35]], 10.0)).is_false()
+	assert_bool(FoePairRoom.can_leave(null, Vector2.ZERO, 50.0, [[one, 0.9, 0.35]], 10.0, 150.0)).is_true()
 	assert_float(FoePairRoom.exit_px(null, one, Vector2.ZERO, Vector2.RIGHT, 0.0)).is_between(90.0, 104.0)
+
+
+## 진짜 정예 (큰 것과 작은 것이 같은 꼴)는 한 번 친 뒤에도 짝이 된다. 끊기면 제 차례의 공격으로 돌아온다.
+func test_a_real_elite_pairs_again_after_its_first_strike() -> void:
+	_duo(1)
+	b.free()
+	b = _foe(Vector2(120, 60), 1, _attack(EnemyAttackData.Kind.SLAM, 0.9))
+	var big := _attack(EnemyAttackData.Kind.SLAM, 0.9)
+	var small := _attack(EnemyAttackData.Kind.SLAM, 0.6)
+	big.min_range = 9999.0  # 큰 것은 지금 못 쓴다: 바로 앞에 친 작은 것과 같은 꼴만 남는다
+	b.attack.set_patterns([big, small])
+	b.attack.data = small
+	b.attack._pattern_index = 1
+	b.attack.last_kind = EnemyAttackData.Kind.SLAM
+	b.attack.set_meta(BossPatternPicker.HEAD, big)
+	assert_bool(FoePairPick.again(b.attack, small)).is_false()
+	assert_bool(FoePairPick.again(b.attack, big)).is_true()
+	_begin()
+	var t := 0.0
+	while not sync.tied and t < 2.0:
+		sync.tick(DT)
+		a.attack.tick(DT, a.global_position, player)
+		t += DT
+	assert_bool(sync.tied).override_failure_message(str(sync.counts)).is_true()
+	assert_object(b.attack.data).is_same(small)
+	b.attack.cancel()
+	sync.tick(DT)
+	assert_int(sync.counts.lost).is_equal(1)
+	assert_bool(sync.tied or b.has_meta(FoePairSync.TIED) or a.has_meta(FoePairSync.TIED)).is_false()
+	assert_object(b.attack.data).is_same(small)
+
+
+## ㄱ의 이어치기가 먼저 떴으면 둘째를 얹지 않는다.
+func test_no_combo_on_top_of_a_follow_up() -> void:
+	_duo(0, 0.5)
+	_begin()
+	while a.attack.state == EnemyAttack.State.WINDUP:
+		sync.tick(DT)
+		a.attack.tick(DT, a.global_position, player)
+	sync.tick(DT)
+	a.attack.state = EnemyAttack.State.WINDUP
+	sync.tick(DT)
+	assert_int(sync.counts.chain).override_failure_message(str(sync.counts)).is_equal(1)
+	assert_int(sync.counts.go).is_equal(0)

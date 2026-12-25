@@ -4,12 +4,12 @@ extends Node
 ## 예전 협공 (FoePairs)은 채비·외침·자리 잡기 동안 센 적 둘이 쉬어, 켠 쪽이 끈 쪽보다 덜 아팠다 (지옥 192쌍, 분당 피해 -6.3).
 ## 적장 ㄱ이 제 공격을 시작하면, 그 순간부터 매 틱 다른 적장들을 본다: 지금 칠 수 있고, 지금 예고를 시작하면 ㄱ이 친 gap초 뒤에 떨어지는 제 공격이
 ## 있으면 그것을 시작한다 (ㄴ). 그런 적장이 없으면 협공은 그냥 없다 — 기다리게 하지 않는다. 난이도는 gap과 ㄴ의 겨눔 (FoePairSyncData).
-## 예고 길이와 피해는 원래 공격 그대로. 걸어 나갈 자리가 없으면 (FoePairRoom) late초 늦춰 한 번 더 보고, 그래도 없으면 안 한다.
+## 예고 길이와 피해는 원래 공격 그대로. 피할 자리가 없으면 (FoePairRoom: 떠 있는 모든 예고를 걸어서) late초 늦춰 한 번 더 보고, 그래도 없으면 안 한다.
 ## 생성기의 자식 노드 하나. 난수 없음.
 
 const NODE_NAME := "FoePairSync"
 const PATH := "res://data/pairs/sync.tres"
-const TIED := &"foe_pair_sync"  # ㄴ에게: 지금 예고는 때를 맞춘 것 (적장 차례의 시계 늦추기·졸병 함께 치기에서 뺌)
+const TIED := &"foe_pair_sync"  # 때를 맞춘 둘에게 서로의 번호 (둘 사이의 시계 늦추기·ㄴ과 졸병 함께 치기를 뺌)
 
 static var _table: FoePairSyncData
 static var sim_on := false  # 재기용 (HH_AP_PAIR_SYNC=1)
@@ -19,9 +19,10 @@ var sp: EnemySpawner
 var first: Enemy
 var second: Enemy
 var calm := false  # 첫 전장의 보통: 한 판에 calm_times번
-## 셈: lead ㄱ이 시작 · go 맞춤 · hit ㄴ이 맞힘 · late 늦춰서 맞춤 · 못 맞춘 까닭 = alone 혼자 · busy 다 바쁨 · far 닿거나 때가 맞는 공격 없음 · room 걸을 자리 없음 · cut 예고가 끊김.
-## trap = ㄴ의 예고가 뜬 순간, 떠 있는 모든 예고 (졸병까지)를 두고 걸어 나갈 길이 없던 수.
-var counts := {"lead": 0, "go": 0, "hit": 0, "late": 0, "alone": 0, "busy": 0, "far": 0, "room": 0, "cut": 0, "trap": 0}
+## 셈: lead ㄱ이 시작 (맞추는 중이 아닐 때) = go 맞춤 + 못 맞춘 까닭 (alone 혼자 · rest 같은 짝이 막 했음 · busy 다 바쁨 · far 닿거나 때가 맞는 공격 없음
+## · room 피할 자리 없음 · chain ㄱ의 이어치기가 먼저 뜸 · cut ㄱ의 예고가 끊김). go 가운데: late 늦춰서 맞춤 · hit ㄴ이 맞힘 (쏘기는 안 셈) · lost ㄴ의 예고가 끊김
+## · trap ㄴ의 예고가 뜬 순간 떠 있는 모든 예고를 두고 내닫기 한 번으로도 못 피함 · foot 걷기만으로 다 피함. leap 걸을 자리는 없어 안 했지만 내닫기 한 번이면 피할 수 있었음 (자리를 본 번수, 셋은 재기에서만).
+var counts := {"lead": 0, "go": 0, "alone": 0, "rest": 0, "busy": 0, "far": 0, "room": 0, "chain": 0, "cut": 0, "late": 0, "hit": 0, "lost": 0, "trap": 0, "foot": 0, "leap": 0}
 var _now := 0.0
 var _serials := {}
 var _since := {}  # 짝 → 마지막으로 맞춘 때
@@ -30,6 +31,9 @@ var _extra := 0.0
 var _hit_in := INF  # ㄱ이 칠 때까지 (지났으면 음수)
 var _why := "alone"
 var _strikes_b := 0
+var tied := false  # ㄴ의 예고가 떠 있다
+var _tried := {}
+var _undo: Array = []  # ㄴ이 쥐고 있던 공격과 차례 (끊기면 되돌린다)
 var _thin := Vector2.INF  # 지옥에서 비워 두는 좁은 쪽의 자리
 
 
@@ -67,7 +71,7 @@ static func begin(m: Node) -> void:
 ## 때를 맞춘 짝이 치는 중인가 (LandingRead: 셋째가 없게 이어 노리지 않는다).
 static func busy(spawner: Node) -> bool:
 	var s := of(spawner)
-	return s != null and s.second != null
+	return s != null and s.tied
 
 
 func _physics_process(delta: float) -> void:
@@ -82,7 +86,7 @@ func tick(delta: float) -> void:
 	if hero == null or hero.is_dead():
 		_end()
 		return
-	if second != null:
+	if tied:
 		_follow()
 	elif first != null:
 		_match(hero, delta)
@@ -111,7 +115,7 @@ func _lead() -> void:
 		return
 	for e in _foes():
 		var a := e.attack
-		if a.state != EnemyAttack.State.WINDUP or a.windup_serial == int(_serials.get(e.get_instance_id(), -1)) or a.is_chain_hit() or not usable(a.data) \
+		if a.state != EnemyAttack.State.WINDUP or a.windup_serial == int(_serials.get(e.get_instance_id(), -1)) or a.is_chain_hit() or not FoePairPick.usable(a.data) \
 				or (not _hunt_boss() and not BossTurns.others(e).is_empty()):
 			continue
 		first = e
@@ -127,13 +131,6 @@ func _reading() -> bool:
 	return r != null and r.step != LandingRead.Step.IDLE
 
 
-## 때와 자리를 맞출 수 있는 공격인가: 바닥 도형이나 쏘기. 끌기·묶기·뛰기·부르기·제자리 표시는 아님.
-static func usable(d: EnemyAttackData) -> bool:
-	if d == null or d.strike_at_self or d.aim_frac < 1.0 or d.lob or (d.kind == EnemyAttackData.Kind.SLAM and d.radius <= 1.0):
-		return false
-	return LandingRead.fits(d) or (d.kind == EnemyAttackData.Kind.SHOOT and d.damage > 0 and d.debuff == null and d.marks == null and d.patch == null and d.reuse_after <= 0.0)
-
-
 ## ㄱ이 치기를 기다리는 동안 (매 틱): 지금 시작하면 때가 맞는 적장을 찾는다.
 func _match(hero: Player, delta: float) -> void:
 	if not is_instance_valid(first) or first.attack == null:
@@ -147,51 +144,49 @@ func _match(hero: Player, delta: float) -> void:
 	else:
 		_miss("cut")
 		return
+	if a.strikes != _strikes and a.state == EnemyAttack.State.WINDUP:  # ㄱ의 이어치기가 이미 떴다: 겹쳐 떨어지지 않게 이번은 없다
+		_miss("chain")
+		return
 	var gap := _gap() + _extra
 	if _hit_in + gap <= 0.2 or _reading():
 		_miss(_why)
 		return
+	var hero_at := hero.global_position
 	for e in _foes():
-		if e == first or _now - float(_since.get(_key(first, e), -INF)) < data.every:
+		if e == first:
 			continue
-		if not can_strike(e):
+		if _now - float(_since.get(_key(first, e), -INF)) < data.every:
+			_note("rest")
+			continue
+		if not FoePairPick.ready(sp, e):
 			_note("busy")
 			continue
 		for d: EnemyAttackData in (e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]):
-			if not usable(d):
+			if not FoePairPick.usable(d) or _tried.has([e, d]):
 				continue
-			var start := _hit_in + gap - TellShowData.get_default().windup_for(d, e.attack.tell_level)
+			var start := _hit_in + gap - TellShowData.get_default().windup_for(d, e.attack.tell_level) - FoePairPick.fly(d, e.global_position, hero_at)
 			if start > 0.0:
 				continue
-			if start < -data.slack or not _go(e, d, hero, gap):
-				_note("far")
-				continue
-			return
-		if _why == "room" and _extra <= 0.0:
-			_extra = data.late
-			_why = "far"
-			return
+			_tried[[e, d]] = true  # 한 적의 한 공격은 한 번만 본다 (늦춘 뒤 한 번 더): 자리 셈이 틱마다 되풀이되지 않게
+			if start >= -data.slack and _go(e, d, hero, gap):
+				return
+			_note("far")
+	if _why == "room" and _extra <= 0.0:
+		_extra = data.late
+		_tried = {}
+		_why = "far"
 
 
 ## 못 맞춘 까닭은 가장 나중 문까지 간 것으로.
 func _note(why: String) -> void:
-	const ORDER := ["alone", "busy", "far", "room"]
+	const ORDER := ["alone", "rest", "busy", "far", "room"]
 	if ORDER.find(why) > ORDER.find(_why):
 		_why = why
 
 
-## 지금 바로 칠 수 있나 (쉬는 시간이 끝났고, 묶임·멈춤·달리기·이어치기 아님, 화면 안).
-func can_strike(e: Enemy) -> bool:
-	var a := e.attack
-	return a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 and not e.is_stunned() and not e.is_frozen() \
-		and not e.is_charging() and e.formation == null and not SpawnEntry.rising(e) and not e.has_meta(BossPilsalAnswer.STAND) and not BossHush.holds(e) \
-		and FightSense.on_screen(sp, e.global_position) != 0
-
-
 func _go(e: Enemy, d: EnemyAttackData, hero: Player, gap: float) -> bool:
 	var a := e.attack
-	if AttackSwap.blocked(a, d) or (d.kind == EnemyAttackData.Kind.CHARGE and CommanderTurn.rush_busy(e, FightSense.now())) \
-			or EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
+	if not FoePairPick.open(e, d) or hero.cc_guard.rooted() or hero.cc_guard.pulling() or hero.hinder.walk_blocked():
 		return false
 	var at := aim_at(e, hero)
 	if at == Vector2.INF:
@@ -199,19 +194,28 @@ func _go(e: Enemy, d: EnemyAttackData, hero: Player, gap: float) -> bool:
 		return false
 	var try_a := EnemyAttack.new(d)
 	LandingRead._nail(try_a, e.global_position, at)
-	if e.global_position.distance_to(at) < d.min_range or not reaches(try_a, at):
+	try_a.fan_count = a.fan_count
+	try_a.fan_deg = a.fan_deg
+	if not FoePairPick.reaches(try_a, at):
 		return false
-	var speed := hero.move_speed * data.walk_k
-	var tells: Array = [[try_a, _hit_in + gap]]
-	if _hit_in > 0.0:  # ㄱ은 처음부터 보였다: 그 예고 전부 (반응 빼고)만큼 걸을 수 있었던 것으로 친다
-		tells = [[first.attack, _shown()], [try_a, _shown() + gap]]
-	if (_thin != Vector2.INF and FoePairRoom.inside(try_a, _thin, data.clear_px)) or not FoePairRoom.can_walk(sp, hero.global_position, speed, tells, data.clear_px):
+	var speed := hero.move_speed * minf(data.walk_k, PlayerMove.slow_factor(hero))
+	var h := hero.global_position
+	var tells := _tells()
+	if not FoePairRoom.can_leave(sp, h, speed, tells, data.clear_px):  # ㄱ을 걸어서 못 비킬 만큼 늦게까지 서 있었다 (ㄴ 탓이 아님): ㄴ이 칠 때까지 둘 다 비운 자리에 닿나로 본다
+		for t: Array in tells:
+			t[1] = _hit_in + gap if t[0] == first.attack else t[1]
+	tells.append([try_a, _hit_in + gap, data.react])
+	var dash := PlayerDash.reach_now(hero) if hero.dash == null or hero.dash.charges > 0 else 0.0
+	var thin_shut := _thin != Vector2.INF and FoePairRoom.inside(try_a, _thin, data.clear_px)
+	if thin_shut or not FoePairRoom.can_leave(sp, h, speed, tells, data.clear_px):
+		counts.leap += int(GameTime.clock.is_valid() and not thin_shut and FoePairRoom.can_leave(sp, h, speed, tells, data.clear_px, dash))
 		_note("room")
 		return false
 	var was := a.data
-	if not AttackSwap.to(a, d):
+	var turn := a._pattern_index
+	if not AttackSwap.pair(a, d):
 		return false
-	e.set_meta(TIED, true)
+	e.set_meta(TIED, first.get_instance_id())
 	if not a.begin_windup(e.global_position, hero):
 		e.remove_meta(TIED)
 		AttackSwap.restore(a, was)
@@ -220,35 +224,34 @@ func _go(e: Enemy, d: EnemyAttackData, hero: Player, gap: float) -> bool:
 	a._was_inside = a.contains(hero.global_position)
 	EnemyActions.on_windup(e)
 	a.late_hold = 0.0  # 때를 맞춘 공격은 늦게 치지 않는다 (예고 길이는 그대로)
+	if a.patterns.has(d):
+		a._pattern_index = a.patterns.find(d)  # 다음은 이 공격 뒤의 차례
+	_undo = [was, turn, d]
+	first.set_meta(TIED, e.get_instance_id())
+	tied = true
 	second = e
 	_strikes_b = a.strikes
 	_since[_key(first, e)] = _now
 	counts.go += 1
 	counts.late += int(_extra > 0.0)
-	counts.trap += int(not FoePairRoom.can_walk(sp, hero.global_position, speed, _all_tells(), data.clear_px))
+	if GameTime.clock.is_valid():  # 재기에서만 (폰에서는 안 센다)
+		tells = _tells()
+		counts.trap += int(not FoePairRoom.can_leave(sp, h, speed, tells, data.clear_px, dash))
+		counts.foot += int(FoePairRoom.can_leave(sp, h, speed, tells, data.clear_px))
 	if not GameTime.clock.is_valid():  # 시뮬에서는 안 그린다
 		for x: Enemy in [first, e]:
 			HeadMark.put(x, HeadMark.Kind.PAIR, data.mark_time)
 	return true
 
 
-## ㄱ의 예고를 보고 걸을 수 있던 초.
-func _shown() -> float:
-	return maxf(_hit_in, first.attack._windup_total - data.react)
-
-
-func _all_tells() -> Array:
+## 지금 떠 있는 모든 예고 (졸병·다른 적장까지), 진짜 칠 때까지 남은 초로.
+func _tells() -> Array:
 	var out: Array = []
 	for c in sp.get_children():
 		var o := c as Enemy
 		if o and FoePairs._alive(o) and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
-			out.append([o.attack, _shown() if o == first else CommanderSpacing.strike_in(o.attack)])
+			out.append([o.attack, CommanderSpacing.strike_in(o.attack), data.react if o == second else 0.0])
 	return out
-
-
-## 순수: 못 박은 예고가 at에 닿나 (걸어 들어가지 않는다).
-static func reaches(a: EnemyAttack, at: Vector2) -> bool:
-	return a.aim_origin.distance_to(at) <= a.data.trigger_range if a.is_shoot() else a.contains(at) and (a.data.kind != EnemyAttackData.Kind.SLAM or a.aim_origin.distance_to(at) <= a.data.trigger_range)
 
 
 ## ㄴ이 겨눌 자리. 지옥에서 막을 넓은 쪽·비울 좁은 쪽이 서지 않으면 INF.
@@ -280,15 +283,17 @@ func aim_at(e: Enemy, hero: Player) -> Vector2:
 ## ㄴ이 치는 것을 보고 끝낸다. 그동안 ㄱ의 이어치기는 ㄴ이 친 뒤로.
 func _follow() -> void:
 	if not FoePairs._alive(second) or second.attack == null:
-		counts.cut += 1
+		counts.lost += 1
 		_end()
 		return
 	var b := second.attack
 	if b.strikes != _strikes_b:
 		counts.hit += int(b.last_hit)
 		_end()
-	elif b.state != EnemyAttack.State.WINDUP:
-		counts.cut += 1
+	elif b.state != EnemyAttack.State.WINDUP:  # 끊겼다: 제 차례의 공격으로 되돌린다
+		counts.lost += 1
+		if b.state == EnemyAttack.State.READY and _undo[0] != _undo[2] and AttackSwap.pair(b, _undo[0]):
+			b._pattern_index = _undo[1]
 		_end()
 	elif FoePairs._alive(first) and first.attack.is_chaining():
 		var f := first.attack
@@ -311,8 +316,11 @@ func _miss(why: String) -> void:
 
 
 func _end() -> void:
-	if second != null and is_instance_valid(second):
-		second.remove_meta(TIED)
+	for e in [first, second]:
+		if is_instance_valid(e):
+			e.remove_meta(TIED)
+	tied = false
+	_tried = {}
 	first = null
 	second = null
 	_hit_in = INF
