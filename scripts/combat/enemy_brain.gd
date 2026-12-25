@@ -25,6 +25,7 @@ var ready_in: float = 0.0
 var hero_vel: Vector2 = Vector2.ZERO
 var hit_age: float = INF  # 마지막으로 맞은 뒤 지난 초
 ## 작은 대형 (GruntSquads, EnemySteer.sense가 매 틱 알려 준다): 졸병인가 (정예·중장은 제 규칙), 내 자리.
+var squads: GruntSquadData = GruntSquadData.get_default()
 var grunt: bool = true
 var me: Vector2 = Vector2.ZERO
 var on_ring: bool = false  # 내 무리가 둘레에서 차례를 기다리는 중 (스스로 예고를 시작하지 않는다, EnemySetup)
@@ -86,7 +87,7 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 
 ## 작은 대형으로 다니는 적인지: 곧장 쫓는 근접 졸병만 (매복·뛰기·정예·중장은 제 움직임 그대로).
 func in_squad() -> bool:
-	return grunt and melee and EnemyAIData.on(ai.squad_level, level) and style() == EnemyBehaviourData.Style.CHASE
+	return grunt and melee and EnemyAIData.on(squads.level, level) and style() == EnemyBehaviourData.Style.CHASE
 
 
 ## 무리의 제 자리로. 차례가 온 무리만 공격권을 쥔다. 막 맞은 적은 예전처럼 다가선다 (연타가 이어지는 맛).
@@ -96,7 +97,7 @@ func _squad_steer(dir: Vector2) -> Vector2:
 		AttackTokens.release(id)
 	else:
 		AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens))
-	return dir if hit_age < ai.rest_hit_stay else GruntSquads.walk(id, ai, me)
+	return dir if hit_age < squads.hit_stay else GruntSquads.walk(id, squads, me)
 
 
 ## 거리 유지 고리 (C1): 대상 쪽으로 파고드는 성분을 stop_dist 앞 band부터 줄여 stop_dist에서 0으로,

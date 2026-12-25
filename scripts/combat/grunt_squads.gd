@@ -63,18 +63,18 @@ static func squad_of(id: int) -> Squad:
 
 
 ## 졸병 하나의 지금 (매 틱): 처음이면 무리에 넣는다. 그 틱의 첫 부름이 무리들을 돌린다.
-static func report(id: int, ai: EnemyAIData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, hit_age: float) -> void:
+static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, hit_age: float) -> void:
 	_hero = hero
 	_ground = ground
 	if now != _now:
-		_tick(ai, now)
+		_tick(sd, now)
 	var m: Man = _men.get(id)
 	if m == null:
 		m = Man.new()
 		m.at = at
 		m.serial = serial
 		_men[id] = m
-		_enlist(id, m, ai, now)
+		_enlist(id, m, sd, now)
 	if serial > m.serial:
 		m.squad.struck[id] = true
 	m.at = at
@@ -85,44 +85,44 @@ static func report(id: int, ai: EnemyAIData, now: float, hero: Vector2, ground: 
 
 
 ## 이 졸병이 갈 자리.
-static func goal(id: int, ai: EnemyAIData) -> Vector2:
+static func goal(id: int, sd: GruntSquadData) -> Vector2:
 	var s := squad_of(id)
-	return _spot(s, s.ids.find(id), ai, s.theta)
+	return _spot(s, s.ids.find(id), sd, s.theta)
 
 
-static func radius(s: Squad, ai: EnemyAIData) -> float:
-	return ai.squad_in.radius if s.inside else ai.squad_wait.radius + ai.squad_row_gap * s.row
+static func radius(s: Squad, sd: GruntSquadData) -> float:
+	return sd.inside.radius if s.inside else sd.wait.radius + sd.row_gap * s.row
 
 
-static func _spot(s: Squad, i: int, ai: EnemyAIData, theta: float) -> Vector2:
-	var d: FormationData = ai.squad_in if s.inside else ai.squad_wait
+static func _spot(s: Squad, i: int, sd: GruntSquadData, theta: float) -> Vector2:
+	var d: FormationData = sd.inside if s.inside else sd.wait
 	var out := Vector2.from_angle(theta)
 	var p := out * d.radius + FormationLayout.offsets(d, s.ids.size(), -out)[i]  # 활꼴의 가운데 = 영웅
-	return s.center + p * radius(s, ai) / d.radius
+	return s.center + p * radius(s, sd) / d.radius
 
 
 ## 자리로 가는 걸음 (길이 ≤ 1): 영웅 건너편이면 가로지르지 않고 둘레로 돌고, 닿으면 자리가 옮는 만큼만, 뒷걸음은 천천히.
-static func walk(id: int, ai: EnemyAIData, me: Vector2) -> Vector2:
+static func walk(id: int, sd: GruntSquadData, me: Vector2) -> Vector2:
 	var s := squad_of(id)
-	var to := goal(id, ai)
-	var way := (to - me) / maxf(me.distance_to(to), ai.squad_arrive)
+	var to := goal(id, sd)
+	var way := (to - me) / maxf(me.distance_to(to), sd.arrive)
 	var out := me - s.center
 	var r := out.length()
 	if r <= 1.0:
 		return way
 	var rad := out / r
 	var turn := angle_difference(rad.angle(), (to - s.center).angle())
-	var ring := radius(s, ai)
-	if absf(turn) > ai.squad_round and r < ring + ai.squad_row_gap:
-		way = (rad.orthogonal() * -signf(turn) + rad * clampf((maxf(ring, ai.squad_wait.radius * 0.7) - r) / ai.hold_band, -1.0, 1.0)).limit_length(1.0)
-	return way - rad * maxf(way.dot(rad) - ai.rest_back_k, 0.0)
+	var ring := radius(s, sd)
+	if absf(turn) > sd.around and r < ring + sd.row_gap:
+		way = (rad.orthogonal() * -signf(turn) + rad * clampf((maxf(ring, sd.wait.radius * 0.7) - r) / sd.band, -1.0, 1.0)).limit_length(1.0)
+	return way - rad * maxf(way.dot(rad) - sd.back_k, 0.0)
 
 
 ## 빈자리가 있는 기다리는 무리 가운데 가까운 곳에, 없으면 새 무리.
-static func _enlist(id: int, m: Man, ai: EnemyAIData, now: float) -> void:
+static func _enlist(id: int, m: Man, sd: GruntSquadData, now: float) -> void:
 	var best: Squad = null
 	for s in _squads:
-		if not s.inside and s.ids.size() < ai.squad_wait.count and (best == null or _mid(s).distance_squared_to(m.at) < _mid(best).distance_squared_to(m.at)):
+		if not s.inside and s.ids.size() < sd.wait.count and (best == null or _mid(s).distance_squared_to(m.at) < _mid(best).distance_squared_to(m.at)):
 			best = s
 	if best == null:
 		best = Squad.new()
@@ -152,7 +152,7 @@ static func _line_up(s: Squad) -> void:
 		return angle_difference(from, ((_men[a] as Man).at - c).angle()) < angle_difference(from, ((_men[b] as Man).at - c).angle()))
 
 
-static func _tick(ai: EnemyAIData, now: float) -> void:
+static func _tick(sd: GruntSquadData, now: float) -> void:
 	var dt := clampf(now - _now, 0.0, 0.25)
 	_now = now
 	for id: int in _men.keys():  # 대형에 든 적·사라진 적: 소식이 끊기면 뺀다
@@ -162,25 +162,25 @@ static func _tick(ai: EnemyAIData, now: float) -> void:
 		var s := _squads[i]
 		if s.center.distance_to(_hero) > 600.0:  # 구역을 건너뛰었다
 			s.center = _hero
-		s.center = s.center.lerp(_hero, 1.0 - exp(-dt / maxf(ai.squad_lag * (0.7 + 0.3 * (i % 3)), 0.01)))
+		s.center = s.center.lerp(_hero, 1.0 - exp(-dt / maxf(sd.lag * (0.7 + 0.3 * (i % 3)), 0.01)))
 		if s.inside:  # 영웅이 움직이면 온 쪽을 따라 고친다 (영웅 둘레를 빙 돌지 않게)
 			s.theta = lerp_angle(s.theta, (_mid(s) - s.center).angle(), 1.0 - exp(-3.0 * dt))
 			continue
-		s.theta += s.spin * dt * ai.squad_drift / radius(s, ai)
+		s.theta += s.spin * dt * sd.drift / radius(s, sd)
 		if now >= s.look_at:
-			s.look_at = now + ai.squad_look
-			_find_place(s, ai)
-	_merge(ai)
-	_turns(ai, now)
+			s.look_at = now + sd.look
+			_find_place(s, sd)
+	_merge(sd)
+	_turns(sd, now)
 
 
 ## 혼자 남은 졸병은 자리가 있는 다른 기다리는 무리로.
-static func _merge(ai: EnemyAIData) -> void:
+static func _merge(sd: GruntSquadData) -> void:
 	for s in _squads:
 		if s.inside or s.ids.size() > 1:
 			continue
 		for o in _squads:
-			if o != s and not o.inside and o.ids.size() < ai.squad_wait.count:
+			if o != s and not o.inside and o.ids.size() < sd.wait.count:
 				var id := s.ids[0]
 				_squads.erase(s)
 				(_men[id] as Man).squad = o
@@ -191,29 +191,29 @@ static func _merge(ai: EnemyAIData) -> void:
 
 
 ## 차례: 친 무리는 물러나고, 다음은 활꼴로 다 선 무리 가운데 칠 준비가 된 가까운 무리. 영웅이 기다리는 무리로 파고들면 그 무리가 맞선다.
-static func _turns(ai: EnemyAIData, now: float) -> void:
+static func _turns(sd: GruntSquadData, now: float) -> void:
 	var front: Squad = null
 	for s in _squads:
 		if s.inside:
 			front = s
-	if front and now - front.since >= ai.squad_in_min and (now - front.since > ai.squad_in_max or front.ids.all(func(id: int) -> bool: return front.struck.has(id))):
+	if front and now - front.since >= sd.in_min and (now - front.since > sd.in_max or front.ids.all(func(id: int) -> bool: return front.struck.has(id))):
 		_set_inside(front, false, now)
 		_out_at = now
 		front = null
 	var pressed: Squad = null
 	for s in _squads:
-		if not s.inside and _near(s) < ai.squad_pressed and (pressed == null or _near(s) < _near(pressed)):
+		if not s.inside and _near(s) < sd.pressed and (pressed == null or _near(s) < _near(pressed)):
 			pressed = s
-	if pressed and (front == null or (now - front.since >= ai.squad_in_min and _near(front) > _near(pressed) + 60.0)):
+	if pressed and (front == null or (now - front.since >= sd.in_min and _near(front) > _near(pressed) + 60.0)):
 		if front:
 			_set_inside(front, false, now)
 		_set_inside(pressed, true, now)
 		return
-	if front or now - _out_at < ai.squad_gap:
+	if front or now - _out_at < sd.gap:
 		return
 	var best: Squad = null
 	for s in _squads:
-		if _can_go(s, ai, now) and (best == null or _near(s) < _near(best)):
+		if _can_go(s, sd, now) and (best == null or _near(s) < _near(best)):
 			best = s
 	if best:
 		_set_inside(best, true, now)
@@ -226,17 +226,17 @@ static func _near(s: Squad) -> float:
 	return low
 
 
-static func _can_go(s: Squad, ai: EnemyAIData, now: float) -> bool:
+static func _can_go(s: Squad, sd: GruntSquadData, now: float) -> bool:
 	if s.inside:
 		return false
 	var ok := 0
 	var off := 0.0
 	for i in s.ids.size():
 		var m: Man = _men[s.ids[i]]
-		ok += int(m.ready_in <= ai.token_lead)
-		off += m.at.distance_to(_spot(s, i, ai, s.theta))
-	return ok * 2 >= s.ids.size() and (off / s.ids.size() < ai.squad_formed or now - s.since > ai.squad_wait_max) \
-			and _near(s) < ai.release_radius
+		ok += int(m.ready_in <= sd.lead)
+		off += m.at.distance_to(_spot(s, i, sd, s.theta))
+	return ok * 2 >= s.ids.size() and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max) \
+			and _near(s) < sd.reach
 
 
 static func _set_inside(s: Squad, on: bool, now: float) -> void:
@@ -249,20 +249,20 @@ static func _set_inside(s: Squad, on: bool, now: float) -> void:
 
 
 ## 설 곳: 지금 선 쪽에서 가장 가까운 열린 각 (걸을 수 있는 곳, 다른 무리와 겹치지 않게). 다 막혔으면 뒷줄.
-static func _find_place(s: Squad, ai: EnemyAIData) -> void:
-	var ahead := s.theta + s.spin * ai.squad_look * ai.squad_drift / radius(s, ai)
-	if s.row == 0 and _open(s, ai, s.theta) and not _open(s, ai, ahead):
+static func _find_place(s: Squad, sd: GruntSquadData) -> void:
+	var ahead := s.theta + s.spin * sd.look * sd.drift / radius(s, sd)
+	if s.row == 0 and _open(s, sd, s.theta) and not _open(s, sd, ahead):
 		s.spin = -s.spin
 		return
-	if s.row == 0 and _open(s, ai, s.theta):
+	if s.row == 0 and _open(s, sd, s.theta):
 		return
 	var from := (_mid(s) - s.center).angle()
-	for row in ai.squad_rows:
+	for row in sd.rows:
 		s.row = row
 		for k in 13:
 			for side: float in [1.0, -1.0]:
 				var a := from + side * k * PI / 12.0
-				if _open(s, ai, a):
+				if _open(s, sd, a):
 					s.theta = a
 					_line_up(s)
 					return
@@ -270,16 +270,16 @@ static func _find_place(s: Squad, ai: EnemyAIData) -> void:
 	s.theta = from
 
 
-static func _open(s: Squad, ai: EnemyAIData, theta: float) -> bool:
+static func _open(s: Squad, sd: GruntSquadData, theta: float) -> bool:
 	for o in _squads:
-		if o != s and (o.inside or o.row == s.row) and absf(angle_difference(theta, o.theta)) < (_half(s, ai) + _half(o, ai) + ai.squad_apart):
+		if o != s and (o.inside or o.row == s.row) and absf(angle_difference(theta, o.theta)) < (_half(s, sd) + _half(o, sd) + sd.apart):
 			return false
 	for i: int in [0, s.ids.size() / 2, s.ids.size() - 1]:
-		if not WalkArea.contains(_ground, _spot(s, i, ai, theta)):
+		if not WalkArea.contains(_ground, _spot(s, i, sd, theta)):
 			return false
 	return true
 
 
 ## 활꼴 반의 각 (기다리는 자리 기준).
-static func _half(s: Squad, ai: EnemyAIData) -> float:
-	return 0.5 * (s.ids.size() - 1) * ai.squad_wait.spacing / ai.squad_wait.radius
+static func _half(s: Squad, sd: GruntSquadData) -> float:
+	return 0.5 * (s.ids.size() - 1) * sd.wait.spacing / sd.wait.radius

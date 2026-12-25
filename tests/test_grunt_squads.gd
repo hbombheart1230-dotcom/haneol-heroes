@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const HERO := Vector2(1000, 1000)
 const DT := 1.0 / 60.0
 
-var ai: EnemyAIData
+var sd: GruntSquadData
 var men: Array[EnemyBrain] = []
 var strikes := {}  # 적 → 친 횟수
 var cool := {}
@@ -14,7 +14,7 @@ var _swing := {}
 
 func before_test() -> void:
 	AttackTokens.clear()
-	ai = (load("res://data/enemies/enemy_ai.tres") as EnemyAIData).duplicate()
+	sd = GruntSquadData.get_default().duplicate()
 	men.clear()
 	strikes.clear()
 	cool.clear()
@@ -26,8 +26,14 @@ func after_test() -> void:
 	AttackTokens.clear()
 
 
+func _brain(beh: EnemyBehaviourData, id: int, melee: bool) -> EnemyBrain:
+	var b := EnemyBrain.new(Enemy.AI, beh, id, melee)
+	b.squads = sd
+	return b
+
+
 func _add(id: int, at: Vector2) -> EnemyBrain:
-	var b := EnemyBrain.new(ai, null, id, true)
+	var b := _brain(null, id, true)
 	b.me = at
 	strikes[id] = 0
 	cool[id] = 0.0
@@ -40,7 +46,7 @@ func _tick(now: float, hero: Vector2 = HERO) -> void:
 	for b in men:
 		cool[b.id] = maxf(cool[b.id] - DT, 0.0)
 		b.ready_in = cool[b.id]
-		GruntSquads.report(b.id, ai, now, hero, ground, b.me, b.ready_in, strikes[b.id], INF)
+		GruntSquads.report(b.id, sd, now, hero, ground, b.me, b.ready_in, strikes[b.id], INF)
 	for b in men:
 		if _swing.get(b.id, 0.0) > 0.0:
 			_swing[b.id] -= DT
@@ -73,7 +79,7 @@ func test_strays_gather_in_small_groups() -> void:
 	_tick(0.0)
 	assert_int(_squads().size()).is_equal(3)  # 4 + 4 + 2
 	for s: GruntSquads.Squad in _squads():
-		assert_int(s.ids.size()).is_between(2, ai.squad_wait.count)
+		assert_int(s.ids.size()).is_between(2, sd.wait.count)
 
 
 func test_only_one_group_is_ever_inside() -> void:
@@ -99,7 +105,7 @@ func test_waiting_group_stands_in_an_arc_and_keeps_moving() -> void:
 		cool[b.id] = 99.0  # 아직 칠 때가 아니다
 	_run(0.0, 4.0)
 	for b in men:
-		assert_float(b.me.distance_to(HERO)).is_between(ai.squad_wait.radius - 25.0, ai.squad_wait.radius + 25.0)
+		assert_float(b.me.distance_to(HERO)).is_between(sd.wait.radius - 25.0, sd.wait.radius + 25.0)
 		assert_bool(b.on_ring).is_true()
 		for o in men:
 			if o != b:
@@ -179,20 +185,20 @@ func test_off_level_and_other_kinds_keep_their_own_moves() -> void:
 	var hide := EnemyBehaviourData.new()
 	hide.style = EnemyBehaviourData.Style.AMBUSH
 	for beh: EnemyBehaviourData in [swarm, hop, hide]:
-		assert_bool(EnemyBrain.new(ai, beh, 1, true).in_squad()).is_false()
-	var plain := EnemyBrain.new(ai, null, 1, true)
+		assert_bool(_brain(beh, 1, true).in_squad()).is_false()
+	var plain := _brain(null, 1, true)
 	assert_bool(plain.in_squad()).is_true()
 	plain.grunt = false  # 정예·중장·대형 구성원
 	assert_bool(plain.in_squad()).is_false()
-	ai.squad_level = 1
-	assert_bool(EnemyBrain.new(ai, null, 1, true).in_squad()).is_false()  # 보통은 끔
+	sd.level = 1
+	assert_bool(_brain(null, 1, true).in_squad()).is_false()  # 보통은 끔
 
 
 func test_default_data_keeps_waiting_groups_on_the_phone() -> void:
-	assert_bool(EnemyAIData.on(ai.squad_level, 0)).is_true()
-	assert_float(ai.squad_wait.radius).is_less(300.0)  # 세로 폰 반너비 330 안
-	assert_float(ai.squad_wait.radius - ai.squad_in.radius).is_greater(120.0)  # 들어온 무리와 기다리는 무리가 눈에 갈린다
-	assert_float(ai.squad_wait.spacing).is_greater(ai.ring_gap)
+	assert_bool(EnemyAIData.on(sd.level, 0)).is_true()
+	assert_float(sd.wait.radius).is_less(300.0)  # 세로 폰 반너비 330 안
+	assert_float(sd.wait.radius - sd.inside.radius).is_greater(120.0)  # 들어온 무리와 기다리는 무리가 눈에 갈린다
+	assert_float(sd.wait.spacing).is_greater(sd.body_gap)
 
 
 ## 진짜 적: 기다리는 동안 스스로 예고를 시작하지 않는다.

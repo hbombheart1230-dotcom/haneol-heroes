@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_ai_data.gd" id="1_ai"]
 [ext_resource type="Script" path="res://scripts/data/elite_affix_data.gd" id="2_affix"]
-[ext_resource type="Resource" path="res://data/formations/grunt_squad_wait.tres" id="3_squad_wait"]
-[ext_resource type="Resource" path="res://data/formations/grunt_squad_in.tres" id="4_squad_in"]
 
 [sub_resource type="Resource" id="Armored"]
 script = ExtResource("2_affix")
@@ -51,9 +49,6 @@ stand_off_margin = -8.0
 stand_off_band = 24.0
 token_return_level = 0
 token_lead = 0.5
-squad_level = 0
-squad_wait = ExtResource("3_squad_wait")
-squad_in = ExtResource("4_squad_in")
 lead_aim_level = 0
 lead_aim_k = 0.6
 lead_aim_max = 150.0
