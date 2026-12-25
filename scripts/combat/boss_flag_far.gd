@@ -26,6 +26,82 @@ static func points(center: Vector2, boss: Vector2, far: float, n: int) -> Packed
 	return out
 
 
+## 군기 사이·군기와 영웅 사이가 이보다 가깝지 않게 (px). 벽에서 당겨져 둘이 하나처럼 보이던 것 (12-25 사용자 "깃발 수가 들쑥날쑥").
+const MIN_GAP := 200.0
+## 벽 근처면 이만큼씩 돌려 본다 (도).
+const TURN := 15.0
+
+
+## 순수: 살아 있는 군기 taken에 더해 모두 n개가 되게 꽂을 자리들. safe(자리) → 전장 안으로 당긴 자리.
+## 하나도 없으면 고른 세 자리(points)를 벽에 안 눌리는 각도까지 돌려서, 남은 것이 있으면 (또는 구석이면) 가장 빈 쪽부터 하나씩.
+static func places(center: Vector2, boss: Vector2, far: float, n: int, taken: PackedVector2Array, safe: Callable) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if taken.is_empty():
+		var even := points(center, boss, far, n)
+		for t in turns(60.0):
+			var at := PackedVector2Array()
+			for v in even:
+				at.append(safe.call(center + (v - center).rotated(t)))
+			if room(at, center) >= MIN_GAP:
+				return at
+	var first := points(center, boss, far, 1)[0] - center
+	while taken.size() + out.size() < n:
+		var best := Vector2.ZERO
+		var score := -1.0
+		for t in turns(180.0):
+			var p: Vector2 = safe.call(center + first.rotated(t))
+			var s := p.distance_to(center)
+			if s >= MIN_GAP:
+				s = 100000.0
+				for o: Vector2 in taken + out:
+					s = minf(s, p.distance_to(o))
+			if s > score + 1.0:
+				score = s
+				best = p
+		out.append(best)
+	return out
+
+
+## 순수: 0, +15, -15, +30 … ±most도 (라디안).
+static func turns(most: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array([0.0])
+	var a := TURN
+	while a <= most + 0.1:
+		out.append(deg_to_rad(a))
+		out.append(deg_to_rad(-a))
+		a += TURN
+	return out
+
+
+## 순수: 자리들끼리, 또 영웅과 가장 가까운 거리.
+static func room(at: PackedVector2Array, center: Vector2) -> float:
+	var out := INF
+	for i in at.size():
+		out = minf(out, at[i].distance_to(center))
+		for j in i:
+			out = minf(out, at[i].distance_to(at[j]))
+	return out
+
+
+## 필살을 모으기 시작할 때 (PilsalAnswerStart, 군기 답): 미리 꺾여 모자란 만큼 채워 늘 flag_count개로 연다. 우두머리가 꽂는 몸짓을 하고
+## 그동안 공격하지 않는다 — 다시 꽂는 것이 보이게. 다 꺾여 하나도 없을 때는 필살 자체가 안 열리니(BossFlag.pilsal_blocked) 여기 오지 않는다.
+const REFILL_POSE := 0.7
+const REFILL := &"flag_refill"
+
+static func refill(e: Enemy) -> void:
+	var d := BossFlag.plant_attack(e)
+	var f := frame_for(e, d)
+	if f == null or BossFlag.live(e).size() >= f.flag_count:
+		return
+	e.set_meta(REFILL, true)  # 필살 글과 겹치지 않게 '깃발을 꺾어라' 글은 뺀다 (BossFlag.on_plant)
+	EnemyActions.plant(e, d)
+	e.remove_meta(REFILL)
+	EnemySprite.show_pose(e, d.anim, REFILL_POSE)
+	e.attack.hold_left = maxf(e.attack.hold_left, REFILL_POSE)
+	if Feedback.instance and f.flag:
+		Feedback.instance.play(f.flag.prompt_sound, 0.0)
+
+
 ## 싸움 자리: 영웅 (없으면 예고 자리 → 우두머리).
 static func fight_center(e: Enemy) -> Vector2:
 	var p := MetaRef.valid(e.target) as Player
