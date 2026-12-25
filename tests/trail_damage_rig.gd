@@ -4,10 +4,14 @@ extends CardsV4Rig
 
 const DT := 1.0 / 60.0
 const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1}
+const BODY := 120  ## 쓰러지는 때를 어림할 졸병 체력
 const PATH := 260.0  ## 내달린 길의 길이 (px, 끝 = 원점)
 
 var _dealt := 0
-var _thunder := 0
+var _thunder := 0  # 변형 쪽만 맞다: 완성의 지대는 천둥이 다 치기 전에 돌기 시작한다
+var _worn := {}  # 적 → 받은 피해
+var _down_at := PackedFloat32Array()  # 졸병 체력이 BODY였다면 쓰러졌을 때 (초)
+var _clock := 0.0
 
 
 ## 길 옆 여섯 자리에 선 대장 하나 (내달려 지나친 대장). 영웅은 자리마다 다른 쪽으로 걷고 대장은 쫓아온다. 반환: 자리마다 [총 피해, 천둥 몫].
@@ -27,7 +31,15 @@ static func _sum(rows: Array) -> int:
 
 ## form = 변형 패 (빈 이름이면 완성). walk = 영웅이 걷는 속도 (대장이 쫓아온다).
 func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
+	for e: Variant in enemies:  # 앞 판의 적과 영웅이 새 판의 적을 막거나 밀지 않게 치운다
+		if is_instance_valid(e):
+			e.free()
 	enemies.clear()
+	if is_instance_valid(player):
+		player.free()
+	_worn.clear()
+	_down_at = PackedFloat32Array()
+	_clock = 0.0
 	var all := CARDS.duplicate()
 	if form != &"":
 		all[form] = 1
@@ -41,7 +53,12 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 		if not e.data.is_boss:
 			e.attack = null
 		e.set_physics_process(true)
-		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void: _dealt += applied)
+		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void:
+			_dealt += applied
+			var was := int(_worn.get(e, 0))
+			_worn[e] = was + applied
+			if was < BODY and was + applied >= BODY:
+				_down_at.append(_clock))
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
 	var d := SkillGrowthData.get_default().scaled_def(rb.hero.kit.dash) as ThunderTrailSkill
@@ -54,6 +71,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	var zone: DamageZone = null
 	for i in 600:
 		await get_tree().physics_frame
+		_clock += DT
 		player.global_position += walk * DT
 		if not run.finished:
 			run.tick(DT)
