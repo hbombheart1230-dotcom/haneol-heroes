@@ -164,7 +164,7 @@ func test_story_6_english() -> void:
 	assert_bool(Loc.english).is_true()
 	var lines: Array[String] = []
 	var note := func() -> void:
-		lines.append_array([_panel().reason, _panel().condition, _panel().status_line(), _panel().price_line(), _sel().notice, _sel().locked_line()])
+		lines.append_array([_panel().reason, _panel().condition, _panel().status_line(), _panel().price_line(), _sel().notice, Loc.t(_sel().locked_line())])
 	for at: Vector2 in [_sel().card_rect(1).position + Vector2(100, 60), _sel().expedition_rect().get_center(), DifficultyPick.rect(_sel()._vp()).get_center()]:
 		_tap(_sel(), at)
 		assert_bool(_panel().visible).is_true()
