@@ -19,6 +19,8 @@ extends SkillDef
 @export var strip_edge_px: float = 20.0
 ## 넓은 물길 (31): 판정 폭이 spread_from.x → .y로 자라는 동안 띠들이 벌어져 바깥 띠의 끝이 맞는 끝(폭의 절반 + 이만큼)에 닿는다. 0 = 끔. x까지는 예전 그대로.
 @export var spread_edge_px: float = 0.0
+## 다 벌어졌을 때 띠 굵기 배율: 띠 사이가 비지 않고 한 물결로 이어지게.
+@export var spread_thick: float = 1.0
 @export var spread_from: Vector2 = Vector2(36.0, 50.0)
 ## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
 @export var brush_w_k: float = 1.0
@@ -190,7 +192,8 @@ func spread() -> float:
 
 ## n째 띠의 굵기와 가운데에서 비킨 px (부호 = 옆).
 func band_w(n: int) -> float:
-	return width * hit_band_k * (1.0 + hit_band_grow * n)
+	var w := width * hit_band_k * (1.0 + hit_band_grow * n)
+	return maxf(w, minf(w * lerpf(1.0, spread_thick, spread()), (width * 0.5 + spread_edge_px) * 1.5)) if spread() > 0.0 else w
 
 
 func band_off(n: int) -> float:
