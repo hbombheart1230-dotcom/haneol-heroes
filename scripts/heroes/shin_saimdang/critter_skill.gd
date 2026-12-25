@@ -7,6 +7,7 @@ const GROUP := &"hero_critters"
 const LITTLES := 1      ## 많이 한 장 = 작은 나비 하나 더 (벌레 수와 상관없이). 31: 둘씩 겹쳐 서른이 되던 것을 줄임 (29처럼 크고 적은 나비)
 const LITTLE_SIZE := 0.9  ## 많이의 작은 나비 (완성에서는 29처럼 모두 큰 나비)
 const LITTLE_REACH := 1.9 ## 작은 나비가 옆 적까지 무는 넓이 (bite_radius 배율, REACH 안에서)
+const ART_MAX := 90.0     ## 완성 전 벌레 패의 그림은 이 크기(px)를 넘지 않는다 (몸보다 커지지 않게)
 const FULL_SIZE := 121.0  ## 완성의 풀벌레 그림 크기 (px, 29의 완성에서 잰 값)
 const AGAIN := 0.45       ## 대장뿐일 때 떨쳐진 뒤 갈라진 나비들이 다시 날아드는 사이 (초)
 const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의 끝 (px, 메인 12-26: 나비가 없는 곳의 졸병이 튀지 않게)
@@ -295,7 +296,7 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.speed = speed
 	c.color = fx_color
 	c.art = p_art
-	c.art_size = critter_size
+	c.art_size = minf(critter_size, ART_MAX) if worm_cards() > 0 else critter_size
 	c.vary = worm_cards() > 0
 	c.perch = perch_px if worm_cards() > 0 else 0.0
 	c.bite_radius = bite_radius

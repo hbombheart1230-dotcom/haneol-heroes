@@ -8,7 +8,7 @@ const HANDS := {
 	"0장": {},
 	"많이1": {&"critter_long": 1},
 	"많이3": {&"critter_long": 3},
-	"완성": {&"critter_more": 3, &"critter_long": 3},  # 보통은 세 장씩이면 완성이 저절로 붙는다
+	"완성": {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1},
 }
 
 
