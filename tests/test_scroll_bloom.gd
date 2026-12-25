@@ -52,11 +52,11 @@ func test_picking_the_pair_turns_it_on_and_it_needs_a_finished_canvas() -> void:
 
 func test_only_the_captives_bloom_when_the_scroll_closes() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-200, 40), UnframedBoss.of(BOSS)], [Vector2(700, 0), SOLDIER]])
-	var close := (player.hero.kit.charge as CanvasSkill).delay
+	var close := (player.hero.kit.charge as CanvasSkill).done_at()
 	enemies[2].global_position = Vector2(60, 60)  # 펼친 뒤에 들어온 적은 가둔 적이 아니다
 	await _spin(run, close)
 	assert_int(_n(0)).is_equal(0)  # 닫히기 전에는 안 핀다
-	await _spin(run, 1.0)
+	await _spin(run, 1.4)
 	var plum := run.ctx.skill as PlumBlossomSkill
 	assert_array([_n(0), _n(1), _n(2)]).is_equal([plum.beats, plum.beats, 0])
 	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(plum.damage)
@@ -75,7 +75,7 @@ func test_a_captive_that_dies_first_is_skipped() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-90, 0), SOLDIER]])
 	var gone: Enemy = enemies.pop_front()
 	gone.free()
-	await _spin(run, 1.6)
+	await _spin(run, 2.4)
 	assert_int(run.hits).is_equal(1)
 	assert_int(_n(0)).is_equal((run.ctx.skill as PlumBlossomSkill).beats)
 
@@ -83,9 +83,21 @@ func test_a_captive_that_dies_first_is_skipped() -> void:
 func test_a_captive_that_hid_meanwhile_is_not_struck() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-90, 0), SOLDIER]])
 	enemies[0].health.damageable = false
-	await _spin(run, 1.6)
+	await _spin(run, 2.4)
 	assert_int(run.hits).is_equal(1)
 	assert_int(_n(0)).is_equal(0)
+
+
+func test_the_bloom_waits_for_the_whole_scroll() -> void:
+	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
+	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
+	s.twin = 1
+	assert_float(s.done_at()).is_equal_approx(s.twin_gap + s.delay, 0.001)  # 작은 화폭까지
+	s.unroll_ratio = 1.0
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs + CanvasForms.SPREAD, 0.001)
+	s.unroll_ratio = 0.0
+	s.clamp_ratio = 1.0
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs * 0.8 + CanvasForms.BEATS[-1], 0.001)
 
 
 func test_the_ink_clears_without_a_jump() -> void:
@@ -114,7 +126,7 @@ func test_the_pair_adds_a_measured_share() -> void:
 	for g: Array in [["떼", _ring(12, 110.0)], ["대장", [[Vector2(110, 0), UnframedBoss.of(BOSS)]]]]:
 		var full := await _dealt(&"charge", &"", g[1])
 		var run := _start(g[1])
-		await _spin(run, 1.8)
+		await _spin(run, 2.6)
 		var more := 0
 		for e: Enemy in enemies:
 			more += int(e.get_meta(&"raw"))

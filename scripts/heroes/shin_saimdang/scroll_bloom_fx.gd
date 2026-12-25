@@ -50,6 +50,7 @@ static func start(ctx: SkillContext, center: Vector2, canvas_r: float, foes: Arr
 	n._low = Node2D.new()
 	n.add_child(n._low)
 	SaBrushBatch.under(n._low)
+	SaBrushBatch.above_pools(n)
 	n._low.draw.connect(n._paint)
 	n._bits = Node2D.new()
 	n.add_child(n._bits)
@@ -156,9 +157,28 @@ func _draw() -> void:
 		var k := age / MARK
 		var go: Vector2 = (m["dir"] as Vector2) * float(m["size"])
 		var at: Vector2 = (m["at"] as Vector2) + Vector2(0.0, -26.0)
-		b.ribbon(SaBrushBatch.arc(at - go * 0.55, at + go * 0.55, 0.12, 5), float(m["size"]) * 0.3, Color(1.0, 0.5, 0.7, 1.0 - k * k),
-			clampf(k * 1.6 - 0.7, 0.0, 0.9), minf(k * 4.0, 1.0), true)
+		var way := SaBrushBatch.arc(at - go * 0.6, at + go * 0.6, 0.14, 7)
+		var from := clampf(k * 1.6 - 0.7, 0.0, 0.9)
+		var to := minf(k * 4.0, 1.0)
+		_slash(b, way, float(m["size"]) * 0.2, Color(VEIN, 1.0 - k * k), from, to)
+		_slash(b, way, float(m["size"]) * 0.1, Color(PALE, 1.0 - k * k), from, to)
 	b.flush(self, SaBrushBatch.STREAK)
+
+
+## 두 끝이 뾰족한 획 (가운데가 가장 굵다).
+static func _slash(b: SaBrushBatch, way: PackedVector2Array, wide: float, c: Color, from: float, to: float) -> void:
+	var base := b.pts.size()
+	for i in 9:
+		var u := i / 8.0
+		var at := SaBrushBatch.along(way, lerpf(from, to, u))
+		var side := (SaBrushBatch.along(way, lerpf(from, to, minf(u + 0.06, 1.0))) - SaBrushBatch.along(way, lerpf(from, to, maxf(u - 0.06, 0.0)))).orthogonal().normalized()
+		for w: float in [-0.5, 0.5]:
+			b.pts.append(at + side * wide * w * pow(maxf(sin(u * PI), 0.0), 0.8))
+			b.uvs.append(FLAT.get_center() + FLAT.size * Vector2(w, 0.0))
+			b.cols.append(c)
+		if i > 0:
+			var j := base + i * 2
+			b.idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
 
 
 func _paint_bits() -> void:

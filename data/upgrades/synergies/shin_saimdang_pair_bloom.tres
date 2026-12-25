@@ -8,7 +8,7 @@
 script = ExtResource("2_call")
 trigger_slot = &"charge"
 call_slot = &"counter"
-delay = 0.06
+delay = 0.02
 call_mult = 0.5
 lock = 3.0
 label = "피어난 그림"
