@@ -35,7 +35,9 @@ extends Resource
 ## 대장과 중장 사이의 세로 몫 (대장은 커서 조금만 겹쳐도 중장이 가린다).
 @export var gap_y_boss: float = 0.88
 @export var part_push: float = 2.2
-@export var settle_speed: float = 80.0
+@export var settle_speed: float = 110.0
+## 회복의 이 몫이 지난 뒤부터 걷는다 (그 앞은 친 자세를 보인다).
+@export var settle_from: float = 0.45
 ## 겹쳤을 때 벌어지는 걸음의 상한 (제 빠르기의 배). 뛰는 만큼 발도 빨라진다.
 @export var part_run: float = 1.5
 

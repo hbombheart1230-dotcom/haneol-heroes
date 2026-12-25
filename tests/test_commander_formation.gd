@@ -125,6 +125,20 @@ func test_three_spread_from_a_pile() -> void:
 			assert_float(((foes[i].global_position - foes[j].global_position) / gap).length()).is_greater(0.9)
 
 
+## 공격 뒤 벌어지기: 회복 앞 절반은 친 자세로 서 있고, 뒤에는 걷는 그림으로 벌어진다 (자세 그대로 밀리지 않게).
+func test_settle_walks_not_slides() -> void:
+	var w := _world()
+	var a := _foe("waegun_elite", Vector2(0, -200), w[1], w[0])
+	_foe("jurchen_elite", Vector2(30, -200), w[1], w[0])
+	a.attack.state = EnemyAttack.State.RECOVER
+	a.attack._recover_total = 1.0
+	a.attack._timer = 0.9
+	assert_vector(CommanderFormation.settle(a)).is_equal(Vector2.ZERO)
+	a.attack._timer = 0.3
+	assert_float(CommanderFormation.settle(a).x).is_less(-50.0)
+	assert_str(EnemySprite.pose_anim(a)).is_equal("run")
+
+
 ## 차례: 다른 적장이 근접 예고 중이면 새 근접 예고를 미루고, 끝나면 푼다. 대장은 기다리지 않는다.
 func test_one_melee_tell_at_a_time() -> void:
 	var w := _world()

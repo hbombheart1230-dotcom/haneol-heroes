@@ -237,13 +237,21 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 	return (v + push * speed).limit_length(maxf(speed * CommanderSpacing.data().part_run, v.length()))
 
 
-## 공격이 끝난 뒤 (회복 중): 겹친 채 서 있지 않게 조금씩 벌어진다.
+## 공격이 끝난 뒤 (회복의 settle_from 뒤, 이어치기 아님): 겹친 채 서 있지 않게 걸어서 벌어진다. 걷는 그림으로 (친 자세 그대로 밀리면 미끄러져 보인다, 12-25 영상).
 static func settle(e: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
-	if not d.form_on or e.attack == null or e.attack.state != EnemyAttack.State.RECOVER or not CommanderSpacing.yields(e) or not e.is_inside_tree():
+	var a := e.attack
+	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.recover_ratio() < d.settle_from or a.is_chaining() \
+			or e.is_charging() or not CommanderSpacing.yields(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
 		return Vector2.ZERO
 	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
-	return parting(e).limit_length(1.0) * d.settle_speed
+	var push := parting(e)
+	if push.length() < 0.3:
+		return Vector2.ZERO
+	var old: Array = e.get_meta(&"pose", [])
+	if old.is_empty() or old[0] == "run":
+		e.set_meta(&"pose", ["run", EnemyAttack.now_sec() + 0.1])  # EnemySprite.pose_anim: 공격 자세 대신 걸음
+	return push.normalized() * d.settle_speed
 
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
