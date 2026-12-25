@@ -65,6 +65,7 @@ extends SkillDef
 @export var curl_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
 @export var curl_secs: float = 0.34
 @export var curl_turn: float = 0.4    ## 끌려오며 비껴 도는 각 (라디안, 적마다 0.3~1배)
+@export var curl_turn_at: float = 0.3 ## 이만큼(반경의 몫) 안으로 끌릴 때 다 돈다, 덜 끌리면 덜
 @export var curl_width: float = 0.66   ## 먹 가닥의 폭 (반경의 몫)
 @export var curl_tint: Color = Color(0.7, 0.6, 0.85)  ## 가운데 먹 소용돌이만큼 짙게
 @export_group("")
@@ -143,8 +144,8 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
 			return
 		var t := small_one(c)
 		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
-		if spot == center and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
-			t.final_push = 0.0  # 같은 자리에 겹치면 막 쓸려 온 적을 도로 밀지 않는다
+		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
+			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
 		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
 

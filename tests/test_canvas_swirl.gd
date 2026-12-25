@@ -139,3 +139,47 @@ func test_no_jump_when_the_hero_steps_aside_and_freed_foes_are_safe() -> void:
 			gone.free()
 		if i == int((n.wait + 0.2) * 60.0):
 			_p.global_position = Vector2(0, 2000)
+	assert_float(a.global_position.length()).is_less(280.0)  # 비킨 뒤에는 마저 끌려 온다
+
+
+## 진짜로 펼친다: 0장은 휘감기가 없고 모두 밖으로 밀린다. 넓게면 가장자리 졸병만 밀지 않고, 안쪽 졸병과 대장은 전처럼 밀린다.
+func test_cast_keeps_the_old_push_except_for_the_swept_margin() -> void:
+	var c := _ctx()
+	var s := _p.hero.kit.charge as CanvasSkill
+	_soldier(Vector2(255, 0))
+	_soldier(Vector2(0, 60))
+	_foe("res://data/enemies/boss_general.tres", Vector2(0, -250))
+	for cards: int in [0, 4]:
+		s.vfx_level = SkillRows.pack(1, cards, 0) if cards > 0 else 0
+		s.cast(c, 1.0)
+		var swirls := get_children().filter(func(n: Node) -> bool: return n is CanvasSwirl)
+		var rakes := get_children().filter(func(n: Node) -> bool: return n is WaveRake)
+		assert_int(swirls.size()).is_equal(1 if cards > 0 else 0)
+		assert_int(rakes.size()).is_equal(1)
+		var pushed: Array = (rakes[0] as WaveRake)._push.map(func(p: PackedFloat32Array) -> bool: return p[p.size() - 1] > 0.0)
+		assert_array(pushed).is_equal([cards == 0, true, true])
+		for n: Node in get_children():
+			if n is CanvasSwirl or n is WaveRake or n is CanvasBranches or n is DamageZone:
+				n.free()
+
+
+## 벽은 뚫지 않고, 적의 충돌 설정은 그대로 돌아온다.
+func test_walls_stop_the_pull() -> void:
+	var c := _ctx()
+	_p.global_position = Vector2(0, 2000)
+	var a := _soldier(Vector2(290, 0))
+	var mask := a.collision_mask
+	var wall: StaticBody2D = auto_free(StaticBody2D.new())
+	wall.collision_layer = 16
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(20, 600)
+	shape.shape = box
+	wall.add_child(shape)
+	add_child(wall)
+	wall.global_position = Vector2(230, 0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_play(auto_free(CanvasSwirl.start(c, _p.hero.kit.charge as CanvasSkill, Vector2.ZERO, R, 4)))
+	assert_float(a.global_position.x).is_greater(240.0)
+	assert_int(a.collision_mask).is_equal(mask)

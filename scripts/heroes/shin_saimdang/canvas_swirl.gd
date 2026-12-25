@@ -91,9 +91,9 @@ func _pick() -> void:
 		if not en.health.is_alive() or SpawnEntry.rising(en) or not under(rel, r, land):
 			continue
 		var from := rel.length()
-		_foes.append({"id": en.get_instance_id(), "from": from, "ang": rel.angle(), "hit": false,
-				"stop": minf(stop_at(from) + r * FightRng.range_f(-0.04, 0.1), from),  # 자로 잰 줄로 서지 않게
-				"turn": sk.curl_turn * FightRng.range_f(0.3, 1.0)})
+		var stop := minf(stop_at(from) + r * FightRng.range_f(-0.04, 0.1), from)  # 자로 잰 줄로 서지 않게
+		var turn := sk.curl_turn * FightRng.range_f(0.3, 1.0) * clampf((from - stop) / (r * sk.curl_turn_at), 0.0, 1.0)  # 조금 끌리면 조금만 돈다
+		_foes.append({"id": en.get_instance_id(), "from": from, "ang": rel.angle(), "hit": false, "gone": false, "stop": stop, "turn": turn})
 
 
 func _sweep(delta: float) -> void:
@@ -108,10 +108,13 @@ func _sweep(delta: float) -> void:
 			continue
 		if not bool(f["hit"]):
 			f["hit"] = true
+			if en.global_position.distance_to(global_position) > r + SkillContext.edge_of(en):
+				f["gone"] = true  # 그사이 화폭 밖으로 나갔다 (돌진한 대장)
+				continue
 			_strike(en)
 			if not is_instance_valid(en) or not en.health.is_alive():
 				continue
-		if not draggable(en):
+		if bool(f["gone"]) or not draggable(en):
 			continue
 		var stop: float = f["stop"]
 		var far := clampf(at, stop, from)
