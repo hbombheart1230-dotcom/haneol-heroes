@@ -11,6 +11,9 @@ extends Resource
 ## 지옥 겹침: 대장의 이 기술(첫 타 move_name)의 끝 타에만.
 @export var move: StringName = &""
 
+## 어려움부터: 대장 체력이 이 비율 아래로 내려가면 호위가 온다 (보통은 광폭에). 문턱에서 오던 중장 몫을 앞당긴 것이라 적 수는 그대로.
+@export var arrive_hp: float = 0.9
+
 @export_group("끼어드는 한 타")
 ## 예고(초)와 폭 상한(px): 앞 공격을 피한 뒤 걸어서 나갈 수 있게 (반응 0.35초를 빼고 약 75px).
 @export var windup: float = 1.0

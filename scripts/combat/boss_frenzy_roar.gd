@@ -152,7 +152,7 @@ static func _call_mids(e: Enemy, d: BossFrenzyData) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if sp == null or d.mid_by_level.is_empty():
 		return
-	queue_mids(e, d.mid_by_level[clampi(sp.difficulty_mode, 0, d.mid_by_level.size() - 1)])
+	queue_mids(e, d.mid_by_level[clampi(sp.difficulty_mode, 0, d.mid_by_level.size() - 1)] - BossFrameCalls.mid_paid(e))
 
 
 ## 그 전장의 중간 우두머리 n을 공용 부르기 줄에 (광폭 외침·체력 문턱·단계 넘김이 함께 쓴다).

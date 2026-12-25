@@ -8,6 +8,7 @@ extends RefCounted
 
 const STATE := &"boss_escort"
 const MINE := &"boss_escort_attack"
+const CAME := &"boss_escort_called"
 ## 끼어든 수 (시험·시뮬 셈): cover · overlap · side (피하는 쪽이 달라 넘김).
 static var counts := {}
 
@@ -28,6 +29,17 @@ static func is_escort(e: Enemy) -> bool:
 	return false
 
 
+## 이 전장의 호위 자료 (정예 또는 중장, 배율 전). 없으면 null.
+static func enemy_of(sp: EnemySpawner, d: BossEscortData) -> EnemyData:
+	var own := BossFrenzyRoar.stage_elite(sp)
+	if own and own.id == d.id:
+		return own
+	for m in BossFrenzyRoar.mid_pool(sp):
+		if m.id == d.id:
+			return m
+	return null
+
+
 static func find(sp: EnemySpawner, d: BossEscortData) -> Enemy:
 	for c in sp.get_children():
 		var e := c as Enemy
@@ -42,6 +54,9 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var d := data_of(boss)
 	if d == null:
 		return
+	if not boss.has_meta(CAME) and boss.health.percent() <= d.arrive_hp and boss.phase_invuln <= 0.0:
+		boss.set_meta(CAME, true)
+		BossFrenzyRoar.queue_mid(boss, enemy_of(sp, d), 1)
 	if not boss.has_meta(STATE):
 		boss.set_meta(STATE, {"broken": false, "big": false, "open": -INF, "cover_at": -INF, "over_at": -INF, "serial": -1})
 	var s: Dictionary = boss.get_meta(STATE)

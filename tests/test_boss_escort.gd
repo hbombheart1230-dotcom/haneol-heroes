@@ -52,31 +52,33 @@ func _lists(d: EnemyData) -> Array:
 	return out
 
 
-## 어려움·지옥은 호위가 체력 문턱에서 먼저 오고, 광폭에는 다른 중장이 온다. 보통은 예전 차례.
-func _calls(id: String, mode: int) -> Array:
-	var st := _stage(id)
-	sp.elite_data = st.elite
-	sp.set_waves(st.waves)
-	sp.difficulty_mode = mode
-	var b := sp.spawn_at(BossModePick.apply(st.boss), Vector2.ZERO)
-	b.set_physics_process(false)
-	var c := BossFrameCalls.data_of(b)
-	var pool := BossFrenzyRoar.mid_pool(sp)
-	var out := [c, String(BossFrameCalls.entrance_mid(sp, c).id), String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)]
-	b.free()
-	return out
-
-
+## 어려움·지옥은 호위가 대장 체력 90%에서 먼저 오고 (문턱 중장 몫을 앞당김), 광폭에는 다른 중장이 온다. 보통은 예전 차례.
 func test_the_escort_comes_first_from_hard_on() -> void:
 	for id: String in STAGES:
+		var st := _stage(id)
+		sp.elite_data = st.elite
+		sp.set_waves(st.waves)
 		for mode in 3:
-			var r := _calls(id, mode)
-			var c: BossFrameCallsData = r[0]
-			if c.entrance_hp <= 0.0:
-				continue  # 문턱에 아무도 안 부르는 대장 (오시와케·묵포공)은 광폭에
-			assert_str(r[1]).override_failure_message("%s %d: 같은 중장이 두 번" % [id, mode]).is_not_equal(r[2])
+			sp.difficulty_mode = mode
+			var b := sp.spawn_at(BossModePick.apply(st.boss), Vector2.ZERO)
+			b.set_physics_process(false)
+			b.difficulty_mode = mode
+			var c := BossFrameCalls.data_of(b)
+			var pool := BossFrenzyRoar.mid_pool(sp)
+			var note := "%s 난이도 %d" % [id, mode]
+			BossEscort.tick(b, sp)
+			assert_bool(b.has_meta(BossEscort.CAME)).override_failure_message(note).is_false()  # 아직 90% 위
+			b.health.current = int(b.health.max * 0.85)
+			BossEscort.tick(b, sp)
+			assert_bool(b.has_meta(BossEscort.CAME)).override_failure_message(note).is_equal(mode >= 1)
 			if mode >= 1:
-				assert_str(r[1]).override_failure_message("%s %d" % [id, mode]).is_equal(String(c.escort.id))
+				assert_str(String(BossEscort.enemy_of(sp, c.escort).id)).is_equal(String(c.escort.id))
+				assert_object(BossFrameCalls.entrance_mid(sp, c)).is_null()
+				assert_str(String(pool[BossFrameCalls.mid_offset(b) % pool.size()].id)).override_failure_message(note).is_not_equal(String(c.escort.id))
+				assert_int(BossFrameCalls.mid_paid(b)).is_equal(int(c.entrance_hp <= 0.0))
+			else:
+				assert_int(BossFrameCalls.mid_paid(b)).is_equal(0)
+			b.free()
 
 
 ## 화면에 둘: 대장 b, 광폭이 부른 호위 e (영웅 옆쪽).
