@@ -158,3 +158,13 @@ func test_a_real_push_breaks_the_second_aim() -> void:
 			_step()
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_int(pairs.broken).is_equal(1)
+
+
+## 외침부터 끝까지 졸병 무리의 차례도 멈춘다 (GruntSquads.stand_by).
+func test_grunt_turns_stand_by_through_the_combo() -> void:
+	_set_up(2)
+	GruntSquads.clear()
+	assert_bool(GruntSquads.standing(EnemyAttack.now_sec())).is_false()
+	for step: FoePairs.Step in [FoePairs.Step.PLACE, FoePairs.Step.AMBUSH, FoePairs.Step.TURN, FoePairs.Step.THIRD]:
+		_until(step)
+		assert_bool(GruntSquads.standing(EnemyAttack.now_sec())).override_failure_message(str(step)).is_true()

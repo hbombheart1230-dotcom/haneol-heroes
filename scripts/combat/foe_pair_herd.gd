@@ -53,6 +53,7 @@ static func stop_ready(p: FoePairs) -> void:
 
 ## 짝이 아닌 적 (대장 빼고)은 새 공격을 미룬다. 이미 뜬 예고는 그대로 친다.
 static func hush(p: FoePairs) -> void:
+	GruntSquads.stand_by(EnemyAttack.now_sec())  # 졸병 무리의 차례도 멈춘다 (안 그러면 조용하다고 못 칠 무리를 들여보낸다)
 	for c in p.sp.get_children():
 		var o := c as Enemy
 		if o and o != p.herder and o != p.waiter and o.attack and not (o.data and o.data.is_boss):

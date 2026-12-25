@@ -43,3 +43,18 @@ func test_a_swap_waits_for_the_group_that_just_came_in() -> void:
 	assert_bool(a.inside and not b.inside).is_true()
 	assert_bool(GruntTurns.wake(sd, 5.0 + sd.in_min + 0.01)).is_true()
 	assert_bool(b.inside and not a.inside).is_true()
+
+
+## 협공 동안 (stand_by를 매 틱 부르는 동안)은 아무 무리도 드나들지 않고, 끝나면 이어서 돈다.
+func test_no_squad_goes_in_while_standing_by() -> void:
+	var went := [false, false]
+	for part in 2:
+		for i in 120:
+			var now := 1.0 + part * 2.0 + i / 60.0
+			if part == 0:
+				GruntSquads.stand_by(now)
+			for k in 8:
+				GruntSquads.report(k, sd, now, HERO, PackedVector2Array(), (GruntSquads._men[k] as GruntSquads.Man).at, 0.0, 0)
+			went[part] = went[part] or a.inside or b.inside
+	assert_bool(went[0]).is_false()
+	assert_bool(went[1]).override_failure_message("끝난 뒤에는 들어온다").is_true()
