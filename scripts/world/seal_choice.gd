@@ -54,7 +54,7 @@ func open(p_choices: Array[UpgradeDef], _center: Vector2, p_major: bool, p_stack
 		name_brush.skip()
 	if not is_open():
 		_was_paused = get_tree().paused if is_inside_tree() else false
-	choices = FormPairArt.ordered(p_choices) if p_major else p_choices
+	choices = FormPairArt.ordered(p_choices)
 	major = p_major
 	stacks = p_stacks
 	if is_inside_tree():
@@ -125,12 +125,13 @@ func pick(i: int) -> void:
 
 func _take(u: UpgradeDef) -> void:
 	var was_major := major
+	var grand := major and not choices.any(FormPairArt.is_form)  # 변형 손에서 고른 평소 패는 평소대로
 	close()
 	var where := player.global_position if player else global_position
 	var special := FormPairArt.special(u)  # 변형·짝패: 고리·빛줄기 대신 방금 쓴 이름
 	if fx and not special:
-		fx.add_ring(where, 100.0, 0.35, Ink.GOLD if was_major else u.color)
+		fx.add_ring(where, 100.0, 0.35, Ink.GOLD if grand else u.color)
 	if reward_fx and not special:
-		reward_fx.pickup(where, Ink.GOLD if was_major else u.color, u.title, Loc.t(u.description).split("\n")[0],
-			&"gugak_jing" if was_major else &"gugak_buk")  # 강화 고르기 = 북 한 번, 큰 변형(정예·보스 보상) = 징
+		reward_fx.pickup(where, Ink.GOLD if grand else u.color, u.title, Loc.t(u.description).split("\n")[0],
+			&"gugak_jing" if grand else &"gugak_buk")  # 강화 고르기 = 북 한 번, 큰 변형(정예·보스 보상) = 징
 	chosen.emit(u, was_major)

@@ -26,8 +26,10 @@ func _run() -> void:
 	(m.player as Player).grant_invulnerability(99999.0)
 	for i in 240:
 		await process_frame
+	var third := func() -> UpgradeDef:  # 변형 손의 셋째 = 그 영웅의 평소 패
+		return m.seal_choice.cards.build.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.icon != null and u.row == &"wide")[-1]
 	for slot: StringName in FORMS:
-		await _open(m, out, "form_%s" % slot, [_form(slot, 1), _form(slot, 0)], true)  # 거꾸로 넣어도 쓸어버리기가 왼쪽
+		await _open(m, out, "form_%s" % slot, [third.call(), _form(slot, 1), _form(slot, 0)], true)  # 거꾸로 넣어도 쓸어버리기가 왼쪽
 		m.seal_choice.close()
 	var normal: Array = m.build.hero.upgrade_pool.upgrades
 	for i in PAIRS.size():
@@ -38,15 +40,17 @@ func _run() -> void:
 		hand.insert(1 + i, _pair(PAIRS[i]))
 		await _open(m, out, "pair_%d" % i, hand, false)
 		m.seal_choice.close()
+	await _open(m, out, "plain", normal.filter(func(u: UpgradeDef) -> bool: return u.id in [&"haeryong_wide", &"swift", &"haeil_more"]), false)
+	m.seal_choice.close()
 	await _name_over_a_crowd(m, out)
 	for id: String in OTHERS:
 		_hero(m, id)
-		await _open(m, out, "hero_" + id, [_fake(OTHERS[id][0], 0), _fake(OTHERS[id][1], 1)], true)
+		await _open(m, out, "hero_" + id, [_fake(OTHERS[id][0], 0), _fake(OTHERS[id][1], 1), third.call()], true)
 		m.seal_choice.close()
 	_hero(m, "yi_sun_sin")
 	Loc.english = true
 	Loc.apply(Loc.EN)
-	await _open(m, out, "en_form", [_fake(["Storm of Blades", "Blades flood the field", &"tap"], 0), _fake(["Second Cut", "The wound is cut again", &"tap"], 1)], true)
+	await _open(m, out, "en_form", [_fake(["Storm of Blades", "Blades flood the field", &"tap"], 0), _fake(["Second Cut", "The wound is cut again", &"tap"], 1), third.call()], true)
 	m.seal_choice.close()
 	var hand: Array = normal.filter(func(u: UpgradeDef) -> bool: return u.id in [&"haeryong_wide", &"swift"])
 	hand.insert(1, _pair(["Blades on the Wave", "The wave cuts once more", &"dash", &"charge"]))

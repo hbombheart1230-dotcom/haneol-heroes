@@ -4,6 +4,5 @@
 
 [resource]
 script = ExtResource("1_fp")
-form_gap = 44.0
 name_px = 104
 name_y = 0.5

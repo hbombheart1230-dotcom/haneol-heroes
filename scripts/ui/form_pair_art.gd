@@ -33,11 +33,15 @@ static func skill_at(b: RunBuild, slot: StringName) -> SkillDef:
 	return b.target_of(slot) as SkillDef if b and slot != &"" else null
 
 
-## 변형 둘은 늘 쓸어버리기가 왼쪽. 다른 패는 그대로.
+## 변형이 있는 손은 늘 쓸어버리기 · 몰아치기 · 평소 패 차례. 다른 손은 그대로.
 static func ordered(list: Array[UpgradeDef]) -> Array[UpgradeDef]:
-	if list.size() != 2 or not is_form(list[0]) or list[0].side == FormPairUiData.SWEEP:
+	if not list.any(is_form):
 		return list
-	return [list[1], list[0]] as Array[UpgradeDef]
+	var out: Array[UpgradeDef] = []
+	out.append_array(list.filter(func(u: UpgradeDef) -> bool: return is_form(u) and u.side == FormPairUiData.SWEEP))
+	out.append_array(list.filter(func(u: UpgradeDef) -> bool: return is_form(u) and u.side != FormPairUiData.SWEEP))
+	out.append_array(list.filter(func(u: UpgradeDef) -> bool: return not is_form(u)))
+	return out
 
 
 ## 패 그림. 그릴 것이 없으면 false (부르는 쪽이 평소대로).
@@ -74,7 +78,7 @@ static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a:
 		var tex := InkPaint.ARROW_HEAD
 		_piece(c, tex, _strip(r.position + r.size * d.focus_from, r.position + r.size * d.focus_to, d.focus_width * r.size.x), clip,
 			Color(tint, d.focus_alpha * a), Transform2D().scaled(Vector2.ONE / tex.get_size()) * _strip(SLASH_FROM, SLASH_TO, SLASH_WIDE))
-	_edge(c, clip, a)
+	_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR), a))
 
 
 static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: float) -> void:
@@ -92,11 +96,12 @@ static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: fl
 		var xf := Transform2D(Vector2(r.size.x * d.pair_scale, 0), Vector2(0, r.size.y * d.pair_scale), r.position + r.size * (half[2] as Vector2))
 		for part in Geometry2D.intersect_polygons(half[1], clip):
 			_piece(c, half[0], xf, part, Color(1, 1, 1, a), _uv(inner))
+	var col := CardTierData.get_default().color_of(CardTier.Tier.PAIR)
 	var lines := InkBatch.new()
 	_ribbon(lines, cut, d.cut_px * 2.2, Color(UiStyle.INK, a))
-	_ribbon(lines, cut, d.cut_px, Color(UiStyle.GOLD.lightened(0.15), a))
+	_ribbon(lines, cut, d.cut_px, Color(col, a))
 	lines.flush(c)
-	_edge(c, clip, a)
+	_edge(c, clip, Color(col, a))
 
 
 ## 두 그림이 맞물리는 물결 (위 → 아래).
@@ -161,8 +166,8 @@ static func _ribbon(b: InkBatch, pts: PackedVector2Array, px: float, col: Color)
 		b.line(pts[i] - ext, pts[i + 1] + ext, w, col)
 
 
-static func _edge(c: CanvasItem, clip: PackedVector2Array, a: float) -> void:
+static func _edge(c: CanvasItem, clip: PackedVector2Array, col: Color) -> void:
 	var b := InkBatch.new()
 	for i in clip.size():
-		b.line(clip[i], clip[(i + 1) % clip.size()], 3.0, Color(UiStyle.GOLD, a))
+		b.line(clip[i], clip[(i + 1) % clip.size()], 3.0, col)
 	b.flush(c)

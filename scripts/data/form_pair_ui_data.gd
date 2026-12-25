@@ -13,8 +13,6 @@ const FOCUS := &"focus"
 @export var focus_word: String = "몰아치기"
 
 @export_group("변형 그림")
-## 두 장 사이 (화면 px).
-@export var form_gap: float = 44.0
 ## 기술 그림의 금테를 잘라 내는 몫 (한쪽).
 @export var icon_trim: float = 0.086
 @export var stroke_color: Color = Color(1.0, 0.97, 0.89)
@@ -43,7 +41,7 @@ const FOCUS := &"focus"
 @export var pair_first: Vector2 = Vector2(-0.22, -0.05)
 @export var pair_second: Vector2 = Vector2(0.18, 0.0)
 
-## 짝패 글 크기: 한 줄 더 있어도 평소 손과 같은 높이가 되게.
+## 변형·짝패 글 크기: 한 줄 더 있어도 평소 손과 같은 높이가 되게.
 @export var pair_name_px: int = 38
 @export var pair_line_px: int = 24
 @export var pair_who_min_px: int = 20

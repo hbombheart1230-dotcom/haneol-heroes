@@ -46,8 +46,9 @@ func test_sweep_is_always_left_and_the_picked_one_comes_back() -> void:
 	var focus := _form(&"tap", FormPairUiData.FOCUS)
 	var got: Array = []
 	s.chosen.connect(func(u: UpgradeDef, _major: bool) -> void: got.append(u))
-	s.open([focus, sweep] as Array[UpgradeDef], Vector2.ZERO, true, {})
-	assert_object(s.cards.choices[0]).is_same(sweep)
+	var third := UpgradeDef.new()
+	s.open([third, focus, sweep] as Array[UpgradeDef], Vector2.ZERO, true, {})
+	assert_array(s.cards.choices).is_equal([sweep, focus, third])
 	s.pick(1)
 	s.name_brush.skip()
 	assert_array(got).contains_exactly([focus])
@@ -63,6 +64,7 @@ func test_words_fit_and_every_skill_has_a_picture() -> void:
 				var c := _cards(id, vp)
 				assert_object(FormPairArt.skill_at(c.build, slot).icon).is_not_null()
 				var two: Array[UpgradeDef] = [_form(slot, FormPairUiData.SWEEP), _form(slot, FormPairUiData.FOCUS)]
+				two.append(c.build.hero.upgrade_pool.upgrades[0])
 				c.open(two, true, {})
 				_fit(c, bad)
 				var p := _pair(slot, SLOTS[(SLOTS.find(slot) + 1) % 4])
@@ -85,7 +87,7 @@ func _fit(c: UpgradeCards, bad: PackedStringArray) -> void:
 					bad.append("%s '%s' 겹침" % [c.choices[i].id, rows[a]["text"]])
 
 
-func test_pair_is_gold_and_form_words_have_no_numbers_or_dots() -> void:
+func test_pair_is_marked_and_form_words_have_no_numbers_or_dots() -> void:
 	var c := _cards("yi_sun_sin", Vector2(720, 1600))
 	var p := _pair(&"dash", &"charge")
 	assert_int(c.tier_of(p)).is_equal(CardTier.Tier.PAIR)
@@ -97,8 +99,8 @@ func test_pair_is_gold_and_form_words_have_no_numbers_or_dots() -> void:
 	assert_str(c.head_text()).contains("해룡참")
 
 
-## 짝패가 섞여도 손의 높이는 평소와 같고, 이름과 한 줄은 저마다 한 줄이다.
-func test_a_hand_with_a_pair_is_as_tall_as_usual() -> void:
+## 변형·짝패가 섞여도 손의 크기는 평소와 같고, 이름과 한 줄은 저마다 한 줄이다.
+func test_a_special_hand_is_the_usual_size() -> void:
 	for vp: Vector2 in [Vector2(720, 1600), Vector2(1420, 1280)]:
 		var c := _cards("yi_sun_sin", vp)
 		var plain: Array[UpgradeDef] = []
@@ -106,10 +108,30 @@ func test_a_hand_with_a_pair_is_as_tall_as_usual() -> void:
 			if u.id in [&"haeryong_wide", &"swift", &"haeil_more"]:
 				plain.append(u)
 		c.open(plain, false, {})
-		var usual := c.card_rect(0).size.y
+		var usual := c.card_rect(0).size
 		c.open([plain[0], _pair(&"dash", &"charge"), plain[1]] as Array[UpgradeDef], false, {})
-		assert_float(c.card_rect(1).size.y).is_equal_approx(usual, 1.0)
+		assert_vector(c.card_rect(1).size).is_equal_approx(usual, Vector2.ONE)
 		assert_int(UpgradeCardLayout.rows(c, c.choices[1], c.card_rect(1)).size()).is_equal(3)
+		for major: bool in [true, false]:  # 큰 변형으로 열어도 평소 크기
+			c.open([_form(&"tap", FormPairUiData.SWEEP), _form(&"tap", FormPairUiData.FOCUS), plain[0]] as Array[UpgradeDef], major, {})
+			assert_vector(c.card_rect(1).size).is_equal_approx(usual, Vector2.ONE)
+			assert_int(UpgradeCardLayout.rows(c, c.choices[1], c.card_rect(1)).size()).is_equal(3)
+			assert_int(c.tier_of(plain[0])).is_equal(CardTier.Tier.SKILL)
+			assert_str(c.head_text()).contains("해룡참")
+
+
+## 변형은 구릿빛, 짝패는 밝은 노랑, 평소 패는 그대로 (테두리 · 이름 글씨).
+func test_tier_colours_tell_forms_and_pairs_apart() -> void:
+	var c := _cards("yi_sun_sin", Vector2(720, 1600))
+	var d := CardTierData.get_default()
+	var form := _form(&"tap", FormPairUiData.SWEEP)
+	var pair := _pair(&"dash", &"charge")
+	var plain := c.build.hero.upgrade_pool.upgrades[0]
+	c.open([form, pair, plain] as Array[UpgradeDef], false, {})
+	var cols: Array = c.choices.map(func(u: UpgradeDef) -> Color:
+		return UpgradeCardLayout.rows(c, u, c.card_rect(0)).filter(func(x: Dictionary) -> bool: return x["role"] == UpgradeCardLayout.Role.NAME)[0]["color"])
+	assert_array(cols).is_equal([d.color_of(CardTier.Tier.MAJOR), d.color_of(CardTier.Tier.PAIR), UiStyle.GOLD])
+	assert_that(CardTier.tint(plain, UiStyle.PAPER)).is_equal(UiStyle.PAPER)
 
 
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.

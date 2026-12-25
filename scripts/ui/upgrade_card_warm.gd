@@ -72,7 +72,6 @@ static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) 
 			_add(sets, UiStyle.TITLE_FONT, nm, FormNameBrush.fit(nm, w), FormNameBrush.OUTLINE)
 			if FormPairArt.is_form(u):
 				c.choices = [u] as Array[UpgradeDef]
-				c.major = true
 				var head := c.head_text()
 				_add(sets, UiStyle.TITLE_FONT, head, UiStyle.fit_px(UiStyle.TITLE_FONT, head, 46, w - 32.0), 8)
 
@@ -80,10 +79,10 @@ static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) 
 ## 패 u 한 장 (가진 패 stacks)의 글을 UpgradeCards._draw_card와 같은 크기·테두리로 모은다.
 static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary) -> void:
 	var list: Array[UpgradeDef] = []
-	for i in 2 if FormPairArt.is_form(u) else CARDS:  # 변형은 두 장이라 패가 넓다
+	for i in CARDS:
 		list.append(u)
 	c.choices = list
-	c.major = major
+	c.major = major and not FormPairArt.is_form(u)  # 변형 손은 평소 크기
 	c.stacks = stacks
 	c.gain = 1
 	var r := c.card_rect(0)

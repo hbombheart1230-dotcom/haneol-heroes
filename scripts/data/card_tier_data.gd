@@ -8,7 +8,7 @@ const PATH := "res://data/ui/card_tier.tres"
 
 @export var names: PackedStringArray = PackedStringArray(["보통", "솜씨", "짝", "큰 변형", "비움"])
 @export var colors: Array[Color] = [Color(0.92, 0.91, 0.86), Color(0.43, 0.67, 1.0), Color(1.0, 0.84, 0.25),
-	Color(0.69, 0.47, 0.27), Color(0.7, 0.47, 0.9)]
+	Color(0.88, 0.56, 0.31), Color(0.7, 0.47, 0.9)]
 ## 등급마다 바깥 빛 (0이면 없음: 보통).
 @export var glow: PackedFloat32Array = PackedFloat32Array([0.0, 0.55, 0.6, 0.55, 0.55])
 ## 빛 두께(px), 테두리 굵기(px).

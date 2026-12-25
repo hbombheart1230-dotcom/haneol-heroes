@@ -61,7 +61,7 @@ func _ready() -> void:
 func open(p_choices: Array[UpgradeDef], p_major: bool, p_stacks: Dictionary, p_gain: int = 1) -> void:
 	gain = maxi(p_gain, 1)
 	choices = p_choices
-	major = p_major
+	major = p_major and not _has_forms()  # 변형 손은 평소 손과 같은 크기 (쓸어버리기 · 몰아치기 · 평소 패)
 	stacks = p_stacks
 	for u in choices:  # 짝이 맞는 패가 처음 후보에 뜨면 한 번 알린다 (FirstTimeTip)
 		if pair_of(u):
@@ -88,7 +88,6 @@ func _vp() -> Vector2:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(choices.size(), 1)
-	var gap := FormPairUiData.get_default().form_gap if major and FormPairArt.is_form(choices[0] if not choices.is_empty() else null) else self.gap  # 금테 둘이 맞닿지 않게
 	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - 48.0 - gap * (n - 1)) / n)
 	var total := w * n + gap * (n - 1)
 	var x0 := (vp.x - total) * 0.5
@@ -216,9 +215,10 @@ func _draw() -> void:
 		var t := tier_of(choices[i])
 		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR] or SkillRows.completes(build, choices[i], steps_of(choices[i]))  # 금빛 테 = 다 모으는 여섯째 장
 		if gold:
-			CardTier.draw_glow(self, fr, t, k, UiStyle.GOLD)
-			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD, k))
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD if gold else UiStyle.PAPER.darkened(0.35), k))
+			var edge := CardTier.tint(choices[i], UiStyle.GOLD)
+			CardTier.draw_glow(self, fr, t, k, edge)
+			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(edge, k))
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTier.tint(choices[i], UiStyle.GOLD) if gold else UiStyle.PAPER.darkened(0.35), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
@@ -226,10 +226,14 @@ func _draw() -> void:
 
 ## 화면 제목. 변형 고르기면 완성한 기술 이름과 함께.
 func head_text() -> String:
-	var sk := FormPairArt.skill_at(build, choices[0].form_of) if major and not choices.is_empty() and FormPairArt.is_form(choices[0]) else null
+	var sk := FormPairArt.skill_at(build, choices[0].form_of) if _has_forms() else null
 	if sk:
 		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
 	return "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+
+
+func _has_forms() -> bool:
+	return not choices.is_empty() and FormPairArt.is_form(choices[0])
 
 
 ## 이번 영웅의 강화 패 더미 (갈래가 있는 곳). 없으면 null.
