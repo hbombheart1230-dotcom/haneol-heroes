@@ -30,8 +30,8 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_boss: float = 0.35
 @export_group("모이는 별빛 (몰아치기)")
 ## 빛점이 별에서 적 머리 위까지 가는 시간, 뒤 점이 늦는 몫, 꽂힌 뒤 먹 튐이 남는 시간 (초).
-@export var gather_flow: float = 0.42
-@export var gather_late: float = 0.18
+@export var gather_flow: float = 0.38
+@export var gather_late: float = 0.12
 @export var gather_glow: float = 0.55
 ## 빛점 지름, 먹 선 굵기, 모이는 점의 높이 (머리 위 px), 가는 길이 옆으로 휘는 몫.
 @export var gather_dot: float = 18.0

@@ -93,7 +93,7 @@ func _strike() -> void:
 func came(i: int) -> float:
 	var late := d.gather_late * i / maxf(pts.size() - 1, 1)
 	var k := clampf((_t - d.wait - late) / (d.gather_flow - d.gather_lock), 0.0, 1.0)
-	return k * k * (3.0 - 2.0 * k)
+	return k * k  # 갈수록 빨라진다: 다 모인 빛이 오래 떠 있지 않게 (메인 12-26)
 
 
 func heart() -> Vector2:
@@ -115,6 +115,7 @@ func _draw() -> void:
 	if _t < d.wait:
 		return
 	var out := StarThread.new()
+	var ways: Array[PackedVector2Array] = []
 	for i in pts.size() - 1:
 		var a := spot(i)
 		var b := spot(i + 1)
@@ -123,6 +124,9 @@ func _draw() -> void:
 		for q in SEG:
 			var f := float(q) / (SEG - 1)
 			way.append(a.lerp(b, f) + slack * sin(PI * f))
+		ways.append(way)
+		out.line(way, d.gather_ink_px * StarThread.VEIL_K, StarThread.VEIL)
+	for way in ways:
 		out.line(way, d.gather_ink_px, StarThread.INK)
 	out.flush(self, StarThread.LINE)
 

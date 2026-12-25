@@ -49,10 +49,13 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 ## 떨어질 자리와 닿는 때 (순수): 물결마다 둘레에 고르게, 물결은 안에서 밖으로. 닿는 차례대로.
 static func plan(r: float, f: MeteorFormData, turn: float) -> Array[Vector4]:
 	var out: Array[Vector4] = []
+	var fit := 1.0
+	for w in f.rain_waves.size():
+		fit = minf(fit, (f.rain_edge - f.rain_radius * f.rain_sizes[w]) / (r * f.rain_rings[w]))
 	for w in f.rain_waves.size():
 		var n := f.rain_waves[w]
 		for i in n:
-			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * (1.0 if i % 2 == 0 else 0.88)
+			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * fit * (1.0 if i % 2 == 0 else 0.88)
 			out.append(Vector4(p.x, p.y, f.rain_wait + f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0), f.rain_sizes[w]))
 	out.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z < b.z)
 	return out
@@ -78,7 +81,7 @@ func _land(at: Vector2, size: float) -> void:
 	if ctx.player == null or not is_instance_valid(ctx.player):
 		return
 	ctx.shake(d.rain_shake)
-	for en in ctx.enemies_in_radius(at, d.rain_radius * size):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, d.rain_radius * size), global_position):  # 화면 안의 적만
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true

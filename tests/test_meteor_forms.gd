@@ -107,6 +107,26 @@ func test_dive_misses_a_foe_that_leaps_after_the_lock() -> void:
 	assert_array(_hits(r)).is_equal([0])
 
 
+## 터짐이 좁다: 자리를 정한 뒤 100px만 비켜도 빗나가고, 살짝(40) 밀린 것은 맞는다.
+func test_dive_misses_a_foe_a_step_away() -> void:
+	for step: float in [40.0, 100.0]:
+		var r := _finish(&"meteor_dive", [[Vector2(40, 0), BOSS]])
+		var fx: StarDiveFx = r.fx[0]
+		_run(fx, fx.land_at() - fx.d.dive_lock * 0.5)
+		r.foes[0].global_position += Vector2(step, 0)
+		_run(fx, 3.0)
+		assert_array(_hits(r)).override_failure_message("비킨 거리 %.0f" % step).is_equal([1 if step < 80.0 else 0])
+
+
+## 쏟아지는 별의 맞는 끝은 떨어진 자리에서 340 안 (넓게를 다 골라도).
+func test_rain_stays_inside_the_edge() -> void:
+	var d := MeteorFormData.get_default()
+	for r: float in [130.0, 200.0, 254.0, 320.0]:
+		for s in StarRainFx.plan(r, d, 0.4):
+			assert_float(Vector2(s.x, s.y).length() + d.rain_radius * s.w).is_less_equal(StrongestFoe.PICK + 0.01)
+	assert_float(d.rain_edge).is_less_equal(StrongestFoe.PICK)
+
+
 ## 고른 적이 쓰러지면 남은 별은 다음 센 적에게.
 func test_dive_moves_on_when_the_foe_falls() -> void:
 	var r := _finish(&"meteor_dive", [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])

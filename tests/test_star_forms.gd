@@ -4,7 +4,7 @@ extends CardsV4Rig
 const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
 const FULL := {&"star_dmg": 3, &"star_more": 3, &"star_redraw": 1}
-const PTS: Array[Vector2] = [Vector2(-150, 0), Vector2(0, -60), Vector2(150, 0)]
+const PTS: Array[Vector2] = [Vector2(-110, 0), Vector2(0, -60), Vector2(110, 0)]
 
 
 func _finish(form: StringName, foes: Array) -> Dictionary:
@@ -101,15 +101,30 @@ func test_dots_sit_on_foes_and_link_the_near_ones() -> void:
 	assert_int(r.fx.nodes.size()).is_greater(1)
 
 
+## 빛점과 선의 맞는 끝은 마지막 별에서 340 안.
+func test_pop_stays_inside_the_edge() -> void:
+	var foes := []
+	for i in 12:
+		foes.append([PTS[-1] + Vector2.from_angle(TAU * i / 12.0) * (200.0 + 30.0 * (i % 6)), SOLDIER])
+	var r := _finish(&"star_pop", foes)
+	_run(r.fx, r.fx.pop_at() - DT)
+	for p: Vector2 in r.fx.nodes:
+		assert_float(p.distance_to(PTS[-1]) + r.fx.d.pop_line).is_less_equal(StrongestFoe.PICK + 0.01)
+	_run(r.fx, 4.0)
+	for i in foes.size():
+		if (foes[i][0] as Vector2).distance_to(PTS[-1]) > StrongestFoe.PICK:
+			assert_int(_hits(r)[i]).is_equal(0)
+
+
 ## 선에서 먼 적은 맞지 않는다.
 func test_pop_misses_foes_off_the_line() -> void:
-	var r := _finish(&"star_pop", [[Vector2(-150, 0), SOLDIER], [Vector2(150, 0), SOLDIER], [Vector2(0, 420), SOLDIER]])
+	var r := _finish(&"star_pop", [[Vector2(-110, 0), SOLDIER], [Vector2(110, 0), SOLDIER], [Vector2(0, 420), SOLDIER]])
 	_run(r.fx, 4.0)
 	assert_array(_hits(r)).is_equal([1, 1, 0])
 
 
 ## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.
 func test_pop_is_weaker_on_bosses() -> void:
-	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(150, 0), SOLDIER]])
+	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(110, 0), SOLDIER]])
 	_run(r.fx, 4.0)
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)

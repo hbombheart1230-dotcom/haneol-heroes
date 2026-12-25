@@ -7,6 +7,8 @@ const LINE := preload("res://assets/vfx/brush_line.png")
 const INK := Color(0.055, 0.04, 0.032, 0.95)
 const WHITE := Color(1.0, 0.99, 0.94)
 const HALO := Color(1.0, 0.84, 0.45)
+const VEIL := Color(1.0, 0.99, 0.94, 0.26)  ## 먹 선 밑에 까는 옅은 흰빛 (선 폭의 VEIL_K배): 어두운 바닥에서도 선이 보이게 (메인 12-26)
+const VEIL_K := 1.5
 
 static var _glow: GradientTexture2D
 var _pts := PackedVector2Array()
@@ -42,16 +44,17 @@ static func glow() -> Texture2D:
 	return _glow
 
 
-## 길 하나를 붓 한 획으로: 양 끝은 가늘고 가운데가 굵다.
-func line(way: PackedVector2Array, px: float, c: Color) -> void:
+## 길 하나를 붓 한 획으로. tail = 머리(처음)가 굵고 뒤로 갈수록 뾰족하게 스러진다 (떨어지는 것의 꼬리, 솟는 획).
+func line(way: PackedVector2Array, px: float, c: Color, tail := false) -> void:
 	if way.size() < 2 or c.a <= 0.0 or px <= 0.0:
 		return
 	for k in way.size():
 		var f := float(k) / (way.size() - 1)
-		var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5
+		var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5 * (1.0 - f if tail else 1.0)
 		var n := _pts.size()
 		_pts.append_array([way[k] - side, way[k] + side])
-		_cols.append_array([c, c])
+		var shade := Color(c, c.a * (1.0 - f * f)) if tail else c
+		_cols.append_array([shade, shade])
 		_uvs.append_array([Vector2(f, 0), Vector2(f, 1)])
 		if k > 0:
 			_idx.append_array([n - 2, n - 1, n, n - 1, n + 1, n])
