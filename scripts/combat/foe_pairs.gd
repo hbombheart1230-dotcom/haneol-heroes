@@ -41,6 +41,7 @@ var made := {}  # 협공 공격의 사본들 (배율·한 발 쏘기)
 ## 이번 협공의 종류 (null = 몰고 기다렸다 치기) · 지난 차례 번호 · 시험·촬영용으로 하나만 (-1 = 모두) · 앞뒤 축 · 겨눈 자리나 방패가 선 자리.
 var move: FoePairMoveData
 var last := -1
+var pick_wave := -99  # 지난 외침의 물결 (새 물결의 첫 협공은 덜 나온 종류로)
 var only := -1
 var axis := Vector2.UP
 var spot := Vector2.ZERO

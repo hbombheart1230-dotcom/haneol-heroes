@@ -90,6 +90,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource
 first_count = 14
 max_alive = 14
 elite_last = false
+partner = ExtResource("e_yodong_rider")
+partner_hp = 450
 formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
 formation_after = PackedInt32Array(5, 17, 29)
 

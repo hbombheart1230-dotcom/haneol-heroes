@@ -100,6 +100,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResou
 first_count = 14
 max_alive = 14
 elite_last = false
+partner = ExtResource("e_mk_beast")
+partner_hp = 450
 formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
 formation_after = PackedInt32Array(8, 26, 44)
 

@@ -47,13 +47,22 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			if w.first_rise and (d == null or waves.in_first_group()):  # 첫 무리·정예: 먹 번짐에서 솟아오름
 				SpawnEntry.rise(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null, w)
 			elif w.rest_walk_in and d != null:  # 이어 나오는 잡몹: 화면 밖에서 걸어 들어옴 (예고 박자 없이 바로)
-				var at := SpawnEntry.walk_in_point(sp, center, w, waves.data, d)
-				if at == Vector2.INF:  # 화면 밖 자리가 없음 (벽에 붙은 영웅): 예전처럼 예고 뒤 등장
-					warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), false)
-				else:
-					sp.spawn_at(sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d, at)
+				walk_in(sp, w, d)
 			else:
 				warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null)
+			if d:
+				WavePartner.follow(sp, w, d)  # 어려움·지옥: 이 물결의 적장 뒤에 둘째 적장
+
+
+## 화면 밖에서 걸어 들어온다 (이어 나오는 잡몹·둘째 적장).
+static func walk_in(sp: EnemySpawner, w: WaveData, d: EnemyData) -> void:
+	var ws := sp.waves.data
+	var center := sp.target.global_position
+	var at := SpawnEntry.walk_in_point(sp, center, w, ws, d)
+	if at == Vector2.INF:  # 화면 밖 자리가 없음 (벽에 붙은 영웅): 예전처럼 예고 뒤 등장
+		warn(sp, d, sp.near_point(center, ws.spawn_min, ws.spawn_max), false)
+	else:
+		sp.spawn_at(sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d, at)
 
 
 ## 예고 뒤 등장 (물결·보스 부하·대형). 예고 중에도 화면 최대에 센다. extra: 예고를 이만큼(초) 더 길게 (group_spread).

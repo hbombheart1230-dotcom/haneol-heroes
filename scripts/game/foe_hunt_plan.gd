@@ -195,6 +195,7 @@ static func bare(src: WaveData, number: int) -> WaveData:
 	w.swarm = false  # 수를 정해 뒀으니 배율로 늘리지 않는다
 	w.elite_last = false
 	w.elite_group = none.duplicate()
+	w.partner = null
 	return w
 
 

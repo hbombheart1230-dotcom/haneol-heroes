@@ -10,22 +10,39 @@ extends RefCounted
 const GOAL := &"foe_pair_goal"
 
 
+## 새 물결의 첫 협공은 이 판에서 가장 덜 외친 종류 (같은 수면 지난번 다음 차례) — 3물결에서 본 것이 4물결에서 되풀이되지 않게 (메인 12-25).
 ## 다음 협공: [종류 (null = 몰고 기다렸다 치기), 몰이와 짝을 바꾸나, 차례 번호].
 static func pick(p: FoePairs) -> Array:
 	var all := p.data.moves
 	var n := all.size()
+	var wave := p.sp.waves.index if p.sp.waves else -1
+	var fresh := wave != p.pick_wave
+	p.pick_wave = wave
+	var best: Array = []
 	for i in range(1, n + 2):
 		var k := (p.last + i) % (n + 1)
 		if p.only >= 0 and k != p.only:
 			continue
-		if k == n:
-			return [null, false, k]
-		var m := all[k]
-		if fits(m, p.herder, p.waiter) and _room(p, m, p.waiter):
-			return [m, false, k]
-		if fits(m, p.waiter, p.herder) and _room(p, m, p.herder):
-			return [m, true, k]
-	return [null, false, n]
+		var one := _option(p, k)
+		if one.is_empty():
+			continue
+		if not fresh:
+			return one
+		if best.is_empty() or int(p.calls.get(k, 0)) < int(p.calls.get(best[2], 0)):
+			best = one
+	return best if not best.is_empty() else [null, false, n]
+
+
+## 차례 번호 k의 협공을 지금 할 수 있으면 pick의 답 꼴로, 아니면 빈 배열.
+static func _option(p: FoePairs, k: int) -> Array:
+	if k == p.data.moves.size():
+		return [null, false, k]
+	var m := p.data.moves[k]
+	if fits(m, p.herder, p.waiter) and _room(p, m, p.waiter):
+		return [m, false, k]
+	if fits(m, p.waiter, p.herder) and _room(p, m, p.herder):
+		return [m, true, k]
+	return []
 
 
 ## 이 두 적이 이 협공을 할 수 있나 (a 먼저·막는 쪽, b 뒤에 치는 쪽).
