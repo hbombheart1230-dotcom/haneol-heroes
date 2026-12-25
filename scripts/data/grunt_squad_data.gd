@@ -34,6 +34,7 @@ extends Resource
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
 @export var pair_wait: float = 1.2
 @export var spread: float = 90.0
+@export var split_slack: float = 0.2  # 줄은 split보다 이만큼 더 벌어져 선다
 ## 앞 무리가 있을 때 새 무리는 들어가 설 자리의 이 몫이 비어야 들어온다 (구석에서 뒤엉키지 않게).
 @export var room: float = 0.6
 ## 들어온 무리: 모두 한 번씩 치면 물러난다. 적어도·길어도 이만큼(초). 아무도 없을 때 다음 무리까지 사이(초).
@@ -43,10 +44,17 @@ extends Resource
 ## 영웅이 기다리는 무리에 이만큼(px) 안으로 파고들면 그 무리가 바로 맞선다. 기다리기 시작한 지 settle초 뒤부터 (막 물러난 무리가 곧장 되돌아오지 않게).
 @export var pressed: float = 125.0
 @export var settle: float = 1.5
+## 앞 무리가 파고든 무리보다 이만큼(px) 넘게 멀면 둘을 바꾼다.
+@export var swap: float = 60.0
 ## 뒤로 빠지는 빠르기 몫.
 @export var back_k: float = 0.6
 ## 맞은 지 이만큼(초) 안인 적은 자리로 빠지지 않고 예전처럼 다가선다 (연타가 이어지는 맛).
 @export var hit_stay: float = 0.8
+## 막 맞은 적은 이만큼(초) 뒤에나 칠 수 있는 것으로 친다 (차례가 그 적을 기다리지 않게). 진짜 쿨다운은 그대로.
+@export var beaten: float = 9.0
+## 소식이 끊긴 적을 빼는 초, 자리를 부탁한 적(ask_place)이 다시 안 부르면 놓는 초.
+@export var silent: float = 3.0
+@export var guest_hold: float = 0.5
 ## 떠돌이 졸병끼리 벌리는 간격 (px, 서로 밀어내는 반경의 바닥)과 기다릴 때 밀어내는 세기 (달리는 힘 = 1).
 @export var body_gap: float = 60.0
 @export var body_push: float = 2.0

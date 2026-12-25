@@ -13,6 +13,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next.any(func(o: GruntSquads.Squad) -> bool: return o != s):
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
+			break  # 한 틱에 한 무리만: 서로를 이어받을 무리로 보고 함께 빠지지 않게
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
 	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
 		return
@@ -75,7 +76,7 @@ static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 	if p == null:
 		return false
 	for f: GruntSquads.Squad in fronts:
-		if now - f.since >= sd.in_min and GruntSquads._near(f) > GruntSquads._near(p) + 60.0:
+		if now - f.since >= sd.in_min and GruntSquads._near(f) > GruntSquads._near(p) + sd.swap:
 			enter(f, false, sd, now)
 			enter(p, true, sd, now)
 			return true

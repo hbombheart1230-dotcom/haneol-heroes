@@ -98,7 +98,7 @@ func squad_holds() -> bool:
 ## 무리의 제 자리로. 차례가 온 무리만 공격권을 쥔다. 막 맞은 적은 예전처럼 다가선다 (연타가 이어지는 맛).
 func _squad_steer(dir: Vector2) -> Vector2:
 	on_ring = not GruntSquads.is_inside(id)
-	if on_ring:
+	if on_ring or ready_in > squads.lead:  # 쉬는 졸병은 공격권을 쥐지 않는다
 		AttackTokens.release(id)
 	else:
 		AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens))

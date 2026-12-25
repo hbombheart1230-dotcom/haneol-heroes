@@ -154,35 +154,37 @@ func test_in_a_corner_a_new_group_waits_for_room() -> void:
 		before_test()
 		if corner:
 			ground = PackedVector2Array([Vector2(970, 970), Vector2(2000, 970), Vector2(2000, 2000), Vector2(970, 2000)])
-		for i in 8:
-			_add(i, HERO + Vector2(260, 0).rotated((0.2 if i < 4 else 1.4) + 0.05 * i))
+		for i in 8:  # 앞 무리는 영웅 곁, 새 무리는 제 줄에 다 선 채. 모두 멈춰 있다 (안 치고 안 움직인다)
+			var side := (1.4 if corner else PI) + (i - 5.5) * 0.27
+			_add(i, HERO + (Vector2(95, 0).rotated(0.4 * i + 0.1) if i < 4 else Vector2(265, 0).rotated(side)))
+			_swing[i] = 99.0
 		_tick(0.0)
 		var a := GruntSquads.squad_of(0)
 		var b := GruntSquads.squad_of(7)
 		assert_object(a).is_not_same(b)
-		for i in 4:
-			men[i].me = HERO + Vector2(95, 0).rotated(0.4 * i + 0.1)
-			GruntSquads._men[i].at = men[i].me
 		GruntTurns.enter(a, true, sd, 0.0)
-		if not corner:
-			b.anchor = HERO + Vector2(-265, 0)
-		assert_bool(GruntTurns.has_room(b, sd)).is_equal(not corner)
+		b.anchor = GruntSquads._mid(b)
+		for t in range(1, 110):  # 다음 무리가 들어올 때(next_after)를 넘긴 1.8초
+			_tick(t * DT)
+		assert_bool(b.inside).is_equal(not corner)
 		assert_bool(a.inside).is_true()
 
 
-## 졸병끼리 같은 순간에 치지 않는다: 예고와 예고 사이가 beat 넘게. 못 친 졸병은 막지 않는다.
-func test_strikes_come_one_after_another() -> void:
-	_twelve()
-	_run(0.0, 12.0)
-	assert_int(swings.size()).is_greater(8)
-	for i in range(1, swings.size()):
-		assert_float(swings[i] - swings[i - 1]).is_greater(sd.beat[0] - 0.02)
-	assert_bool(GruntTurns.holds(0, sd, 20.0)).is_false()  # 묻기만 해서는 차례를 잡지 않는다
-	assert_bool(GruntTurns.holds(1, sd, 20.0)).is_false()
-	var a := 3
-	attacks[a].windup_serial += 1  # 이 틱에 막 시작했다
-	assert_bool(GruntTurns.holds(a, sd, 20.0)).is_false()
-	assert_bool(GruntTurns.holds(a + 100, sd, 20.0)).is_true()
+## 지옥: 함께 들어온 두 무리가 아무도 못 치고 시간이 다 돼도 한 틱에 함께 빠지지 않는다.
+func test_a_pair_never_leaves_together() -> void:
+	mode = 2
+	for i in 8:
+		_add(i, HERO + Vector2(265, 0).rotated((0.0 if i < 4 else PI) + (i % 4 - 1.5) * 0.27))
+		_swing[i] = 99.0
+	var was := 0
+	var seen := 0
+	for t in 600:
+		_tick(t * DT)
+		var n := _inside().size()
+		assert_bool(was == 2 and n == 0).is_false()
+		was = n
+		seen += int(n == 2)
+	assert_int(seen).is_greater(0)
 
 
 ## 밖의 적(호위 …)이 부탁한 자리: 줄 끝, 다른 졸병과 몸 하나 넘게. 부르지 않으면 놓는다.

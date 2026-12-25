@@ -99,7 +99,7 @@ static func goal(id: int, sd: GruntSquadData) -> Vector2:
 
 
 ## 줄에 자리를 부탁한다: 떠돌이 졸병이 아닌 적(호위 …)이 매 틱 부르면, 가까운 기다리는 줄 끝에 제 자리를 지켜 주고 그 자리(전장 좌표)를 돌려준다.
-## 줄은 그만큼 넓어져 다른 줄과 겹치지 않는다. 기다리는 줄이 없으면 Vector2.INF (부른 쪽이 제 뜻대로). 0.5초 안 부르면 자리를 놓는다.
+## 줄은 그만큼 넓어져 다른 줄과 겹치지 않는다. 기다리는 줄이 없으면 Vector2.INF (부른 쪽이 제 뜻대로). guest_hold초 안 부르면 자리를 놓는다.
 ## 차례와는 상관없다: 부른 적은 무리와 함께 들어가지 않고, 줄이 들어가면 다른 줄로 옮긴다.
 static func ask_place(id: int, at: Vector2) -> Vector2:
 	var best: Squad = null
@@ -177,7 +177,7 @@ static func _tick(sd: GruntSquadData, now: float) -> void:
 	var dt := clampf(now - _now, 0.0, 0.25)
 	_now = now
 	for id: int in _men.keys():  # 대형에 든 적·사라진 적: 소식이 끊기면 뺀다
-		if now - (_men[id] as Man).seen_at > 3.0:
+		if now - (_men[id] as Man).seen_at > sd.silent:
 			forget(id)
 	for i in _squads.size():
 		var s := _squads[i]
@@ -186,7 +186,7 @@ static func _tick(sd: GruntSquadData, now: float) -> void:
 			s.theta = lerp_angle(s.theta, (_mid(s) - s.center).angle(), 1.0 - exp(-3.0 * dt))
 		else:
 			for g: int in s.guests.keys():
-				if now - s.guests[g] > 0.5:
+				if now - s.guests[g] > sd.guest_hold:
 					s.guests.erase(g)
 			_hold_line(s, sd, dt)
 	_merge(sd)
@@ -237,7 +237,7 @@ static func _hold_line(s: Squad, sd: GruntSquadData, dt: float) -> void:
 		if o != s and not o.inside:
 			v += _aside(s, o.anchor, _width(s, sd) + _width(o, sd), sd)
 			var apart := angle_difference(o.theta, s.theta)
-			if sd.at(sd.split) > 0.0 and absf(apart) < sd.at(sd.split) + 0.2:  # 지옥: 함께 들어올 무리끼리 다른 쪽에 서게
+			if sd.at(sd.split) > 0.0 and absf(apart) < sd.at(sd.split) + sd.split_slack:  # 지옥: 함께 들어올 무리끼리 다른 쪽에 서게
 				v += to.orthogonal() * (sd.spread if apart >= 0.0 else -sd.spread)
 	for f: FormationBrain in _lines:
 		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
