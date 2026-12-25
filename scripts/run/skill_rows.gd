@@ -114,8 +114,15 @@ static func pull_of(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> flo
 	var k := g.row_pull()
 	if u.row == &"" or u.mods.is_empty() or is_equal_approx(k, 1.0):
 		return 1.0
-	var n := 0
+	var filled := {}  # 기술 칸 → 찬 점
 	for c in pool.upgrades:
-		if c and c.row != &"" and not c.mods.is_empty() and c.mods[0].target == u.mods[0].target:
-			n += int(stacks.get(c.id, 0))
-	return k if n >= g.row_pull_from else 1.0
+		if c and c.row != &"" and not c.mods.is_empty():
+			filled[c.mods[0].target] = int(filled.get(c.mods[0].target, 0)) + int(stacks.get(c.id, 0))
+	var n := int(filled.get(u.mods[0].target, 0))
+	if n < g.row_pull_from:
+		return 1.0
+	if g.row_pull_top:
+		for slot in filled:
+			if int(filled[slot]) > n and int(filled[slot]) < full() * 2:
+				return 1.0
+	return k

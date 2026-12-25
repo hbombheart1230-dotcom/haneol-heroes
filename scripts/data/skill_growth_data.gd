@@ -47,6 +47,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 ## 1이면 끔. 새 기술·속도·생존 패의 가중치는 그대로라 계속 뜨고, 한 기술의 패는 넓게·많이 둘뿐이라 세 장이 한 기술로 차지 않는다.
 @export var row_pull_by_mode: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
 @export var row_pull_from: int = 2
+## 켜면 아직 안 끝난 기술 가운데 가장 많이 모은 것에만 (같으면 함께). 끝나면 다음 기술로 넘어간다.
+@export var row_pull_top: bool = false
 
 @export_group("곁 모드 범위 끝 (사용자 12-23)")
 ## 곁 모드(끝없는 싸움·적장 사냥, CardFree.on)에서만: 모든 패를 끝까지 익혀도 맞는 범위의 끝은 보이는 화면까지.

@@ -116,6 +116,11 @@ func test_pull_only_lifts_the_started_skill() -> void:
 		for u in pool.upgrades:
 			if u.weight > 0.0 and u != wide and u != many:
 				assert_float(pool.weight_of(u, {wide.id: 2})).override_failure_message(String(u.id)).is_equal(u.weight)
+		g.row_pull_top = true  # 가장 많이 모은 기술에만, 다 채운 기술은 빼고 셈
+		var other := _card(b, &"dash", &"wide")
+		assert_float(pool.weight_of(many, {wide.id: 2, other.id: 3})).is_equal(many.weight)
+		assert_float(pool.weight_of(many, {wide.id: 2, other.id: 4, _card(b, &"dash", &"many").id: 4})).is_equal_approx(many.weight * 3.0, 0.001)
+		g.row_pull_top = false
 		g.row_pull_by_mode = PackedFloat32Array([1.0, 1.0, 1.0])
 		assert_float(pool.weight_of(many, {wide.id: 2})).is_equal(many.weight)
 	g.row_pull_by_mode = keep[0]

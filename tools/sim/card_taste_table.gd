@@ -24,6 +24,7 @@ func _init() -> void:
 			var k := float(pull.get_slice("_", 0)) / 10.0
 			g.row_pull_by_mode = PackedFloat32Array([k, k, k])
 			g.row_pull_from = int(pull.get_slice("_", 1))
+			g.row_pull_top = pull.get_slice_count("_") > 2  # 예: 50_2_top
 		_tag = pull
 		for mode in _env("HH_OR_MODE", "0.1").split(".", false):
 			SkillGrowthData.mode = int(mode)
