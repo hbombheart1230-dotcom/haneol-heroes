@@ -167,14 +167,14 @@ func _spill(from: Enemy, ctx: SkillContext, life: float) -> int:
 	var hops: Array = []
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		c.spilled = true
 		c.roam = i > 0 or not CritterSwat.is_boss_tier(from)  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
-		if CritterSwat.is_boss_tier(from):  # 대장급에게서 갈라진 나비는 곧 털려 한 입뿐: 그 한 입은 줄이지 않는다 (줄이면 1이라 0으로 깎여 안 먹던 것, 30)
-			c.boss_scale = 1.0
-			c.bite_scale = 1.0
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)
 		var to := c.pick_target()
 		if to:
+			if to != from and CritterSwat.is_boss_tier(from):  # 대장 몸의 털기 범위 밖에서 날아오른다 (안에서 태어나면 가다가 털린다)
+				c.global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + boss_shake_margin + 10.0)
 			hops.append([from.global_position, to])
 	PetalHop.show_hops(ctx, hops)  # 물린 적에게서 옆 적으로 꽃잎 줄기: 번지는 것이 보이게
 	if room > 0 and swarm_petal_vfx:
