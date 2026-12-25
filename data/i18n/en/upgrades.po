@@ -1501,3 +1501,15 @@ msgstr "Strokes form a letter"
 #: data/upgrades/sejong_major.tres
 msgid "흩어진 획이 가장 센 적에게 모여\n한 글자로 찍힌다"
 msgstr "Scattered strokes meet on the strongest foe\nand stamp a single letter"
+
+msgid "글자가 더 멀리까지 돈다"
+msgstr "Letters spin farther out"
+
+msgid "거듭 베기"
+msgstr "Recut"
+
+msgid "외줄기"
+msgstr "Single Line"
+
+msgid "사방 검기"
+msgstr "Blade Ring"

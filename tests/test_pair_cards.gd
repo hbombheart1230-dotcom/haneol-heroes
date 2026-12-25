@@ -80,7 +80,7 @@ func test_shade_stands_clear_of_the_hero_and_picks_the_strongest() -> void:
 	assert_float((p[0] as Vector2).distance_to(Vector2(300, 0))).is_greater_equal(HeroShade.GAP - 0.01)
 	assert_object(p[1]).is_null()
 	assert_float(HeroShade.STRONG_K).is_greater(1.0)
-	var total := HeroShade.APPEAR + HeroShade.RUN + HeroShade.BREATH + 0.12 + HeroShade.FADE
+	var total := HeroShade.APPEAR + HeroShade.RUN + HeroShade.BREATH + HeroShade.CUT + HeroShade.FADE
 	assert_float(total).is_between(0.7, 0.9)
 
 
