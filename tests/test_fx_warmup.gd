@@ -220,7 +220,7 @@ func test_summoned_hero_joins_the_warmup() -> void:
 ## 그림 없이 그리는 효과의 셰이더도 판 시작에 데운다 — 그 대장이 나오는 무대에서만 (12-23).
 func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var soda: Array = FxWarmup.collect([_stage("tsushima_1419")])["flow"]
-	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER, FlowPieceFx.SHADER])  # 쓸기와 불길 바닥
+	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER, PowderJarFx.JAR])  # 쓸기, 불길 바닥, 던지는 옹기 (30)
 	assert_array(soda).contains([FlowBurstFx.SHADER])  # 착지 흙먼지 (12-24)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly_in_any_order([FlowFlames.SHADER, BossHitFx.JET, BladeCutFx.SHADER])  # 필살에 맞은 영웅을 휩싸는 것 (모든 대장), 중장의 맞는 순간과 벤 자국 (30)

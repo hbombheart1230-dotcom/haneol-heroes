@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 깊은 흙 (30): 밝은 금빛 들판에서 도끼가 파낸 자리가 읽히게 속흙 빛.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.9, 0.74, 0.5, 1)
+core = Color(0.62, 0.45, 0.28, 1)
+body = Color(0.44, 0.3, 0.175, 1)
+deep = Color(0.24, 0.155, 0.09, 1)
+ink = Color(0.1, 0.06, 0.035, 1)

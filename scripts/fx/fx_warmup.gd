@@ -35,7 +35,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
 	prepare(found)
-	if found["flow"].has(PowderSmoke.SMOKE):
+	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
@@ -131,6 +131,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(TideBandFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
+	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
+		found["flow"].append(PowderJarFx.JAR)
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)
@@ -176,6 +178,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is PushStrokeData:
+		return PushStrokeFx.SHADER
 	if r is FireData or (r is PilsalAnswerData and (r as PilsalAnswerData).fire_from_level < 3):  # 들불·화약통 둘레 불 (30)
 		return FireArt.SHADER
 	if r is RoadFxData:
@@ -200,6 +204,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return PatchFloor.SHADER
 	if r is EnemyAttackData and (r as EnemyAttackData).curtain_px > 0.0:  # 먹비 장막 (30)
 		return RainCurtain.RAIN
+	if r is ConstellationSkill:  # 세종 남는 별자리의 갈라진 땅 (30)
+		return ConstellationSeam.SHADER if not (r as ConstellationSkill).hold_by_stage.is_empty() else null
 	if r is SjLetterData:  # 세종 붓 글자 (28): 표시만 — 그물째 SjBand가 데운다
 		return SjBand.SHADER
 	if r is FlowFlamesData:
