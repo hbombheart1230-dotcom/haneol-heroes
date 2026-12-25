@@ -158,19 +158,29 @@ func _process(delta: float) -> void:
 	VfxDecals.redraw_if(self, _pts.size() >= 2)  # 띠가 없으면 다시 그리지 않는다 (끊김 12-18)
 
 
-func _sample() -> void:
+## 손뼈의 지금 자리 (월드 좌표, 못 읽으면 INF): 줄을 쥔 손 (모용희 갈고리 30).
+func hand_at() -> Vector2:
+	return _to_world((_skel.global_transform * _skel.get_bone_global_pose(_bone)).origin) if _boned() else Vector2.INF
+
+
+## 뼈를 찾아 둔다 (한 번). 읽을 수 있으면 true.
+func _boned() -> bool:
 	if not is_instance_valid(rig) or not is_instance_valid(sprite):
-		return
+		return false
 	if not is_instance_valid(_skel):
 		var pivot := MetaRef.valid(rig.get("pivot")) as Node
 		if pivot == null:
-			return
+			return false
 		var found: Array = pivot.find_children("*", "Skeleton3D", true, false)
 		if found.is_empty():
-			return
+			return false
 		_skel = found[0]
 		_bone = _skel.find_bone(String(get_meta(&"bone_name")))
-	if _bone < 0:
+	return _bone >= 0
+
+
+func _sample() -> void:
+	if not _boned():
 		return
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)

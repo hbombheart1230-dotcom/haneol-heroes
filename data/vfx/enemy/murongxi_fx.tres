@@ -14,6 +14,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/band/murongxi.tres" id="band_piece"]
+[ext_resource type="Resource" path="res://data/vfx/hit/murongxi_plant.tres" id="hit_plant"]
+[ext_resource type="Resource" path="res://data/vfx/hit/murongxi_chop.tres" id="hit_chop"]
+[ext_resource type="Resource" path="res://data/vfx/hit/murongxi_wall.tres" id="hit_wall"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -136,3 +139,10 @@ windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
 element = ExtResource("element")
+hits = {
+"방패 성벽": ExtResource("hit_wall"),
+"방패 성벽+세우기": ExtResource("hit_plant"),
+"칼 휘두르기": ExtResource("hit_chop"),
+"hook_chop": ExtResource("hit_chop"),
+"draw_chop": ExtResource("hit_chop")
+}

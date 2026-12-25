@@ -7,6 +7,7 @@ const CENTER := &"trap_snap"  # 우두머리 meta: 주 공격 자리의 덫 (Wea
 const JAW := 0.72  # 쇠 테두리 ÷ 맞는 반지름
 const HOLD := 0.4
 const FADE := 0.22
+const GLINT := 0.13  # 다물리는 순간 쇠가 한 번 번쩍이는 초 (30: 봉우리가 약하던 것)
 
 var r := 80.0
 var hit_r := 95.0
@@ -15,6 +16,7 @@ var _t := 0.0
 var _snap := INF
 var _gone := -1.0
 var _trap: SteelTrap
+var _frost: TrapFrost
 
 
 static func lay(parent: Node, at: Vector2, radius: float, still: Callable) -> TrapSnapFx:
@@ -45,12 +47,21 @@ static func hit(e: Enemy) -> bool:
 	if f == null or f._snap < INF:
 		return false
 	f.snap()
+	if e.attack.last_hit:
+		f.held()
 	return true
 
 
 func snap() -> void:
 	_snap = _t
 	_trap.snap_burst(Vector2.DOWN, true)
+	_frost = TrapFrost.bite(self, r)
+
+
+## 정말 물었다 (피해가 들어감): 다리가 언다. 다물린 바로 그 틀에 부른다.
+func held() -> void:
+	if is_instance_valid(_frost):
+		_frost.legs = true
 
 
 func _ready() -> void:
@@ -67,6 +78,8 @@ func _process(delta: float) -> void:
 		if _gone >= FADE:
 			queue_free()
 			return
+	if _snap < INF:
+		_trap.heat(glint(_t - _snap), _t)
 	_trap.pose(_open())
 	modulate.a = 1.0 - clampf(_gone / FADE, 0.0, 1.0)
 
@@ -76,3 +89,8 @@ func _open() -> float:
 		return SteelTrap.snap(_t - _snap)
 	var up := clampf(_t / 0.28, 0.0, 1.0)
 	return up * (1.0 + 0.25 * sin(up * PI))
+
+
+## 순수: 다물린 뒤 t초의 쇠 번쩍임 0~1 (바로 가장 밝고 GLINT 안에 꺼진다).
+static func glint(t: float) -> float:
+	return pow(clampf(1.0 - t / GLINT, 0.0, 1.0), 1.5) if t >= 0.0 else 0.0

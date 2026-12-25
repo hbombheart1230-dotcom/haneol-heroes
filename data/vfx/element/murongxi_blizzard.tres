@@ -31,6 +31,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="t_ground"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/murongxi.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_cut.tres" id="own_cut"]
+[ext_resource type="Resource" path="res://data/vfx/road/murongxi_pull.tres" id="road"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -253,7 +255,13 @@ motions = {
 
 [resource]
 script = ExtResource("1_set")
+; 30: 갈고리 당기기 (종류 5) = 줄·쇠갈고리와 손으로 모이는 눈바람 (pull 획·물결 그림 대신)
+roads = {
+5: ExtResource("road")
+}
 sweep_flow = ExtResource("sweep_flow")
+; 30: 칼 휘두르기 = 벤 자국 + 따라붙는 눈발 (sweep_flow의 흰 줄 뭉치 대신)
+own_cut = ExtResource("own_cut")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.86, 1.0, 1)
 element = &"blizzard"
@@ -261,7 +269,8 @@ pull = SubResource("Hook")
 slam = SubResource("Slam")
 cone = SubResource("Cone")
 gather = SubResource("Gather")
-gather_r = Vector2(170, 84)
+gather_lift = 140.0
+gather_r = Vector2(95, 16)
 keep_art = true
 slam_art = SubResource("V_chop")
 art_own_colour = true

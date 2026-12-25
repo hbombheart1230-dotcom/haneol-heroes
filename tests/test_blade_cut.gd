@@ -165,6 +165,19 @@ func test_mantis_beat_claws_are_alternating_cuts() -> void:
 	Feedback.instance = was
 
 
+## 모용희: 눈발이 따라붙는 네 번째 꼴. 다른 셋에는 눈발이 없다.
+func test_murong_blade_trails_snow() -> void:
+	var m: BladeCutData = (load("res://data/vfx/element/murongxi_blizzard.tres") as BossElementSet).own_cut
+	assert_object(m).is_not_null()
+	assert_float(m.drift).is_greater(0.5)
+	assert_int(m.big_flakes).is_between(3, 5)  # 큰 것 몇, 잔 것 많이 (메인 12-25)
+	assert_int(m.flakes).is_greater(m.big_flakes * 5)
+	assert_float(m.cover).is_less(0.0)
+	assert_float(m.life()).is_greater_equal(m.draw + m.hold + m.drift_time)
+	for f: String in [CUT, "res://data/vfx/flow/galdahap_cut.tres", "res://data/vfx/flow/limanju_blade.tres"]:
+		assert_float((load(f) as BladeCutData).drift).is_equal(0.0)
+
+
 ## 창의 긴 후리기: 양 끝은 판정 끝 그대로, 가운데만 곧게 펴진다 (판정 밖으로 안 나감).
 func test_straight_cone_keeps_its_ends() -> void:
 	var d := load("res://data/vfx/flow/mid_spear.tres") as BladeCutData
@@ -176,3 +189,39 @@ func test_straight_cone_keeps_its_ends() -> void:
 	assert_float(fx.at(0.0, 0.0).length()).is_equal_approx(240.0, 0.5)
 	assert_float(fx.at(1.0, 0.0).length()).is_equal_approx(240.0, 0.5)
 	assert_float(fx.at(0.5, 0.0).x).is_between(240.0 * cos(deg_to_rad(55.0)), 200.0)
+
+
+## 모용희 내려찍기 (칼 휘두르기 둘째·갈고리 뒤): 눈 터짐. 첫째 가로 타는 벤 자국이 먼저 잡아가 겹치지 않는다.
+func test_murong_chops_burst_snow() -> void:
+	var chop := load("res://data/vfx/hit/murongxi_chop.tres")
+	var e := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
+	var chops: Array[EnemyAttackData] = []  # 칼 휘두르기 둘째 · 멀리 서 있기 벌 갈고리의 끝 · 뽑힌 갈고리의 끝 · 뽑힌 내려찍기
+	for p: EnemyAttackData in e.patterns:
+		if p.move_name == "칼 휘두르기":
+			chops.append(p.follow_up)
+	for tr: EnemyTraitData in e.traits:
+		if tr.habit_far_attack:
+			chops.append(tr.habit_far_attack.follow_up)
+	var drawn: Resource = load("res://data/enemies/draw/murongxi_four_pool.tres")
+	for list: Variant in drawn.get_property_list().map(func(q: Dictionary) -> Variant: return drawn.get(q["name"])):
+		if list is Array:
+			for x: Variant in list:
+				if x is EnemyAttackData and (x as EnemyAttackData).kind == EnemyAttackData.Kind.PULL:
+					chops.append((x as EnemyAttackData).follow_up)
+				elif x is EnemyAttackData and (x as EnemyAttackData).resource_name == "draw_chop":
+					chops.append(x)
+	assert_int(chops.size()).is_equal(4)
+	for c in chops:
+		assert_object(BossHitFx.found(e.attack_fx, BossElementFx.move_id(c))).is_same(chop)
+	var spin: EnemyAttackData = e.patterns.filter(func(x: EnemyAttackData) -> bool: return x.move_name == "칼 휘두르기")[0]
+	assert_object(e.attack_fx.element_set().cut_for(BossElementFx.move_id(spin), spin)).is_not_null()
+
+
+## 모용희 방패 성벽: 방패는 비껴 서지만 눈은 맞는 원에서 터진다. 솟는 막은 물·먹의 것이라 눈에는 안 쓴다 (메인 12-25).
+func test_murong_wall_bursts_on_the_hit_circle() -> void:
+	var fx := load("res://data/vfx/enemy/murongxi_fx.tres") as EnemyFxSet
+	var wall := BossHitFx.found(fx, "방패 성벽") as BossHitData
+	assert_object(wall).is_not_null()
+	assert_int(wall.at).is_equal(1)
+	for n: String in ["방패 성벽", "방패 성벽+세우기", "칼 휘두르기"]:
+		assert_bool((BossHitFx.found(fx, n) as BossHitData).crown).override_failure_message(n).is_false()
