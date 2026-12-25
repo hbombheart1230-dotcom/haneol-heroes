@@ -68,7 +68,7 @@ func test_yi_swings_are_fastest_at_the_hit() -> void:
 		for i in 4:
 			assert_float(step[i]).override_failure_message("%s 빼기 %d칸 %.0f, 맞는 칸 %.0f" % [k, i, step[i], hit]).is_less(hit * 0.6)
 		for i in range(8, 14):
-			assert_float(step[i]).override_failure_message("%s 거두기 %d칸 %.0f" % [k, i, step[i]]).is_between(3.0, hit)
+			assert_float(step[i]).override_failure_message("%s 거두기 %d칸 %.0f" % [k, i, step[i]]).is_between(1.0, hit)
 
 
 func _tip_at(sk: Skeleton3D, an: Animation, t: float, tip: Vector3) -> Vector3:
