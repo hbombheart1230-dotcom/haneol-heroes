@@ -60,7 +60,7 @@ func _pop() -> void:
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			done[en.get_instance_id()] = true
-			if JeongForms.strike(ctx, en, damage, false):
+			if JeongForms.strike(ctx, en, roundi(damage * (d.pop_boss if CritterSwat.is_boss_tier(en) else 1.0)), false):
 				hits += 1
 				if not CritterSwat.is_boss_tier(en) and en.health.is_alive() and en.launch and not en.launch.active():
 					var way := en.global_position - p

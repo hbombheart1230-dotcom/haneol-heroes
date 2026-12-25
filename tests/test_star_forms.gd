@@ -90,8 +90,15 @@ func test_no_foe_no_gather() -> void:
 
 ## 별마다 획의 각도와 길이가 다르고, 같은 별은 틀이 바뀌어도 그대로다 (떨리지 않게).
 func test_stars_are_drawn_a_little_different() -> void:
-	assert_vector(StarBrush.stroke(0, 1.0)).is_equal(StarBrush.stroke(0, 1.0))
+	assert_bool(StarBrush.stroke(0, 1.0) == StarBrush.stroke(0, 1.0)).is_true()
 	assert_float(StarBrush.stroke(0, 1.0).y).is_not_equal(StarBrush.stroke(0, 3.4).y)
 	var one := StarBrush.new()
 	one.add(Vector2.ZERO, 100.0, 1.0, 1.0, 1.0)
-	assert_int(one._idx.size()).is_equal(StarBrush.LONG.size() * 6)
+	assert_int(one._idx.size()).is_equal(StarBrush.LONG.size() * (StarBrush.CUTS - 1) * 6 * 2)
+
+
+## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.
+func test_pop_is_weaker_on_bosses() -> void:
+	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(150, 0), SOLDIER]])
+	_run(r.fx, 4.0)
+	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
