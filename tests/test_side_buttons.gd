@@ -123,10 +123,10 @@ func test_button_row_sits_between_cards_and_bottom_row() -> void:
 	assert_float(r.end.y).is_less_equal(sel.change_rect().position.y)
 	assert_float(r.size.y).is_greater_equal(96.0)  # 큰 단추 (사용자 12-24)
 	assert_float(sel.card_rect(0).position.y - 62.0 - 60.0).is_greater_equal(178.0)  # 제목 글자 위 끝이 성장 줄 아래
-	assert_int(sel.what_at(r.get_center())).is_equal(StageSelectSide.WHAT)
+	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_equal(StageSelectSide.WHAT)
 	sel.set_expedition(true)  # 원정 보기: 다른 영웅의 전장 목록이라 단추 없음
 	assert_bool(StageSelectSide.shown(sel)).is_false()
-	assert_int(sel.what_at(r.get_center())).is_not_equal(StageSelectSide.WHAT)
+	assert_int(sel.what_at(StageSelectSide.rect_of(VIEW, 0).get_center())).is_not_equal(StageSelectSide.WHAT)
 
 
 ## 단추를 누르면 고르는 창 없이 그 모드가 지금 영웅으로 바로 시작한다 (사용자 12-24).
