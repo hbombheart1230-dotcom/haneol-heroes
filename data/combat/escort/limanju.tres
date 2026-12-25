@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossEscortData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_escort_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"fg_rider"
+weakness = "멀리 서서 붙는 힘이 약하다"
+kind = 4
+move = &"사냥 도약"

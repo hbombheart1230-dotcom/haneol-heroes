@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="BossFrameCallsData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/kurushima.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="2_ashigaru"]
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_ashigaru")
 groggy_melee_count = 10
 shout_label = "막아라!"

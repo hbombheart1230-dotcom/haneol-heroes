@@ -1,0 +1,27 @@
+class_name BossEscortData
+extends Resource
+## 대장의 약점을 메우는 호위 하나 (BossEscort, 12-25 — 설계 build/plan/enemy_group_rules_12-23.md 6장). BossFrameCallsData.escort에 건다.
+## 호위는 광폭이 부르는 정예나 중장 가운데 하나이고 (적 수는 그대로), 쓰는 공격은 그 호위의 제 공격 한 타뿐이다.
+
+## 호위 적 번호 (EnemyData.id)와 약점 한 줄 (사람이 읽는 말, 화면에는 안 나옴).
+@export var id: StringName = &""
+@export_multiline var weakness: String = ""
+## 끼어들 때 쓰는 제 공격의 종류 (EnemyAttackData.Kind): 줄이라야 한다 — 1 사격 한 발, 4 돌진, 6 찌르기.
+@export var kind: EnemyAttackData.Kind = EnemyAttackData.Kind.SHOOT
+## 지옥 겹침: 대장의 이 기술(첫 타 move_name)의 끝 타에만.
+@export var move: StringName = &""
+
+@export_group("끼어드는 한 타")
+## 예고(초)와 폭 상한(px): 앞 공격을 피한 뒤 걸어서 나갈 수 있게 (반응 0.35초를 빼고 약 75px).
+@export var windup: float = 1.0
+@export var max_width: float = 100.0
+
+@export_group("어려움: 빈틈 메우기")
+## 그로기가 끝난 뒤·큰 공격이 지나간 뒤 이 초 안에 끼어들고, 한 번 끼어들면 이 초 동안 쉰다.
+@export var cover_time: float = 1.5
+@export var cover_every: float = 7.0
+
+@export_group("지옥: 정해진 겹침")
+## 대장이 치기 이만큼(초) 전에 호위가 예고를 시작한다.
+@export var lead: float = 0.3
+@export var overlap_every: float = 7.0

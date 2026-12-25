@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BossFrameCallsData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/soda.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="2_ashigaru"]
 [ext_resource type="Resource" path="res://data/formations/soda_groggy_archers.tres" id="3_gg"]
 [ext_resource type="Resource" path="res://data/formations/soda_entrance_archers.tres" id="4_eg"]
@@ -8,6 +9,7 @@
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_ashigaru")
 groggy_melee_count = 10
 groggy_gunners = ExtResource("3_gg")

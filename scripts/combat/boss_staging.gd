@@ -209,6 +209,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(boss):
 		BossBreak.tick(boss, delta)  # 무력화 게이지 다시 차기·끝
 		BossCounter.tick(boss, spawner)  # 카운터 신호 금빛 창
+		BossEscort.tick(boss, spawner)  # 호위: 어려움 빈틈 메우기 · 지옥 정해진 겹침
 		BossShake.tick(boss)  # 몸에 걸린 글자 고리·풀벌레 떨쳐내기
 	if big_beat:
 		big_beat.tick(delta)

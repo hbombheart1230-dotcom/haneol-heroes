@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BossFrameCallsData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/shimazu.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_ashigaru.tres" id="2_ashigaru"]
 [ext_resource type="Resource" path="res://data/formations/shimazu_groggy_gunners.tres" id="3_gg"]
 [ext_resource type="Resource" path="res://data/formations/shimazu_entrance_gunners.tres" id="4_eg"]
@@ -8,6 +9,7 @@
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_ashigaru")
 groggy_melee_count = 10
 groggy_gunners = ExtResource("3_gg")
@@ -18,8 +20,8 @@ entrance_hp = 0.75
 entrance_melee = ExtResource("2_ashigaru")
 entrance_melee_count = 12
 entrance_gunners = ExtResource("4_eg")
-entrance_mid_slot = 0
-frenzy_mid_slot = 1
+entrance_mid_slot = 1
+frenzy_mid_slot = 0
 fall_back_px = 270.0
 fall_back_time = 4.0
 fall_back_speed_mult = 1.6

@@ -193,12 +193,13 @@ func test_summons_and_volleys_wait_out_big_windups() -> void:
 	assert_int(ran[0]).is_equal(1)  # 끝나면 바로
 
 
-func test_summon_lineup_entrance_captain_frenzy_drummer_heavy_mixed() -> void:
+## 12-25: 광폭의 중장은 호위 조총 명수로 (BossEscort), 북잡이는 체력 문턱으로 바꿈.
+func test_summon_lineup_entrance_drummer_frenzy_captain_heavy_mixed() -> void:
 	var pool: Array[EnemyData] = [load("res://data/enemies/waegun_gunner_captain.tres"), load("res://data/enemies/waegun_drummer.tres")]
-	assert_str(String(BossFrameCalls.pick_mid(pool, CALLS.entrance_mid_slot).id)).is_equal("waegun_gunner_captain")
-	assert_str(String(pool[(0 + CALLS.frenzy_mid_slot) % pool.size()].id)).is_equal("waegun_drummer")
+	assert_str(String(BossFrameCalls.pick_mid(pool, CALLS.entrance_mid_slot).id)).is_equal("waegun_drummer")
+	assert_str(String(pool[(0 + CALLS.frenzy_mid_slot) % pool.size()].id)).is_equal("waegun_gunner_captain")
 	var b := rig.boss()
-	assert_int(BossFrameCalls.mid_offset(b)).is_equal(1)
+	assert_int(BossFrameCalls.mid_offset(b)).is_equal(0)
 	assert_int(BossFrameCallsData.new().frenzy_mid_slot).is_equal(0)  # 다른 틀은 예전 차례
 	var heavy := 0
 	for i in CALLS.entrance_melee_count:

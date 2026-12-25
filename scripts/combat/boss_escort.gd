@@ -1,0 +1,214 @@
+class_name BossEscort
+extends RefCounted
+## 대장과 호위 (BossEscortData, 12-25): 광폭이 부른 호위 하나가 대장의 약점을 메운다. BossStaging이 매 틱 tick.
+##   보통: 끼어들지 않는다. 대장이 큰 공격을 할 때는 광폭 중에도 비켜선다 (BossHush.keep_dist).
+##   어려움: 대장의 빈틈 — 그로기가 끝난 직후, 큰 공격이 지나간 뒤 — 에 제 줄 공격 한 타.
+##   지옥: 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
+## 묶기·끌기·디버프·필살 동안과 뒤에는 안 하고, 다른 적장이 예고 중이면 안 한다 (큰 예고는 하나씩). 바닥 줄은 어느 난이도든 보인다.
+
+const STATE := &"boss_escort"
+const MINE := &"boss_escort_attack"
+## 끼어든 수 (시험·시뮬 셈): cover · overlap · side (피하는 쪽이 달라 넘김).
+static var counts := {}
+
+
+static func data_of(boss: Enemy) -> BossEscortData:
+	var c := BossFrameCalls.data_of(boss) if boss and boss.data and boss.data.is_boss else null
+	return c.escort if c else null
+
+
+## 광폭이 부른 이 적이 살아 있는 대장의 호위인가.
+static func is_escort(e: Enemy) -> bool:
+	if e == null or e.data == null or not e.has_meta(BossFrenzyRoar.SUMMONED) or not e.is_inside_tree():
+		return false
+	for b: Enemy in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		var d := data_of(b)
+		if d and d.id == e.data.id and b.health and not b.health.is_dead():
+			return true
+	return false
+
+
+static func find(sp: EnemySpawner, d: BossEscortData) -> Enemy:
+	for c in sp.get_children():
+		var e := c as Enemy
+		if e and e.data and e.data.id == d.id and e.has_meta(BossFrenzyRoar.SUMMONED) and e.health and not e.health.is_dead() and not e.is_queued_for_deletion():
+			return e
+	return null
+
+
+static func tick(boss: Enemy, sp: EnemySpawner) -> void:
+	if boss.difficulty_mode < 1 or sp == null or boss.attack == null or boss.health == null or boss.health.is_dead():
+		return
+	var d := data_of(boss)
+	if d == null:
+		return
+	if not boss.has_meta(STATE):
+		boss.set_meta(STATE, {"broken": false, "big": false, "open": -INF, "cover_at": -INF, "over_at": -INF, "serial": -1})
+	var s: Dictionary = boss.get_meta(STATE)
+	var now := EnemyAttack.now_sec()
+	var a := boss.attack
+	_tidy(s)
+	var winding := a.state == EnemyAttack.State.WINDUP
+	var broken := BossBreak.broken(boss)
+	var big := winding and BigHit.is_big(a.data)
+	if (bool(s["broken"]) and not broken) or (bool(s["big"]) and not winding and not broken):
+		s["open"] = now + d.cover_time
+	s["broken"] = broken
+	s["big"] = big
+	if broken or quiet(boss):
+		return
+	if winding:
+		if DifficultyGate.hell(boss.difficulty_mode) and now >= float(s["over_at"]) and int(s["serial"]) != a.windup_serial and overlap_now(a, d):
+			s["serial"] = a.windup_serial  # 이 예고에는 한 번만 본다
+			if _go(sp, d, s, a):
+				s["over_at"] = now + d.overlap_every
+				_count("overlap")
+	elif now < float(s["open"]) and now >= float(s["cover_at"]) and not a.is_chaining():
+		if _go(sp, d, s, null):
+			s["cover_at"] = now + d.cover_every
+			s["open"] = -INF
+			_count("cover")
+
+
+## 묶기·끌기·디버프 동안과 그 뒤 쉼, 필살·광폭 첫 기술, 광폭 외침: 호위도 가만히.
+static func quiet(boss: Enemy) -> bool:
+	return BossFairGate.resting(boss) or BossDebuff.quiet(boss) or BossBigBeat.active(boss) or BossFrenzySkill.running(boss) or BossFrenzySkill.quiet(boss) \
+			or BossFrenzyRoar.roaring(boss) or boss.phase_invuln > 0.0
+
+
+## 순수: 지금이 정해진 겹침을 시작할 때인가 — 그 기술의 끝 타이고, 묶거나 끄는 수가 아니고, 치기 lead초 전.
+static func overlap_now(a: EnemyAttack, d: BossEscortData) -> bool:
+	if a.data == null or a.data.follow_up != null or controls(a.data) or d.move == &"":
+		return false
+	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else a.data
+	return head != null and StringName(head.move_name) == d.move and CommanderSpacing.strike_in(a) <= d.lead
+
+
+static func controls(d: EnemyAttackData) -> bool:
+	return d.kind == EnemyAttackData.Kind.PULL or d.pull_distance > 0.0 or d.push_distance > 0.0 or d.root_time > 0.0
+
+
+## 호위의 한 타를 지금 예고부터. over = 겹칠 대장의 공격 (null = 빈틈 메우기).
+static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyAttack) -> bool:
+	var e := find(sp, d)
+	var p := MetaRef.valid(sp.target) as Player
+	if e == null or p == null or not _free(e, sp):
+		return false
+	var shot := strike_of(e, d)
+	if shot == null or e.global_position.distance_to(p.global_position) > shot.trigger_range:
+		return false
+	if over and not same_way(over, p.global_position, e.global_position):
+		_count("side")
+		return false
+	var a := e.attack
+	var was := a.data
+	if not AttackSwap.pair(a, shot):
+		return false
+	a.hold_left = 0.0
+	a._cooldown = 0.0
+	var lead := [a.lead_k, a.shot_lead_k]  # 앞질러 겨누지 않는다: 피한 자리로 휘어 들어오면 피하는 쪽이 달라진다
+	a.lead_k = 0.0
+	a.shot_lead_k = 0.0
+	var on := a.begin_windup(e.global_position, p)
+	a.lead_k = lead[0]
+	a.shot_lead_k = lead[1]
+	if not on:
+		AttackSwap.restore(a, was)
+		return false
+	EnemyActions.on_windup(e)
+	a.late_hold = 0.0
+	a.set_meta(TellShowData.RINGED, a.data)  # 바닥 줄은 처음부터 보인다 (대장 예고에 가려 놓치지 않게)
+	s["who"] = weakref(e)
+	s["was"] = was
+	return true
+
+
+## 끊긴 뒤 그 한 타가 남아 제 차례처럼 다시 나가지 않게 되돌린다.
+static func _tidy(s: Dictionary) -> void:
+	if not s.has("who"):
+		return
+	var e := (s["who"] as WeakRef).get_ref() as Enemy
+	if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+		return
+	if e and e.attack and e.attack.state == EnemyAttack.State.READY and e.attack.data and e.attack.data.has_meta(MINE):
+		AttackSwap.restore(e.attack, s["was"])
+	if e == null or e.attack == null or e.attack.state == EnemyAttack.State.READY:
+		s.erase("who")
+		s.erase("was")
+
+
+static func _free(e: Enemy, sp: EnemySpawner) -> bool:
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or e.is_stunned() or e.is_frozen() or SpawnEntry.rising(e) \
+			or FightSense.on_screen(sp, e.global_position) == 0:
+		return false
+	var pairs := FoePairs.of(sp)
+	if pairs and pairs.live() and pairs.paired(e):
+		return false
+	for o in CommanderSpacing.commanders(e.get_tree()):  # 다른 적장이 예고 중이면 안 한다 (대장은 따로 본다)
+		if o != e and not o.data.is_boss and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
+			return false
+	return true
+
+
+## 호위의 제 공격에서 줄 한 타를 뽑은 사본 (난이도 배율은 이미 입은 것, 피해는 적장의 작은 공격 몫). 없으면 null.
+static func strike_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
+	for src: EnemyAttackData in e.attack.patterns:
+		if src and src.kind == d.kind and src.damage > 0 and not controls(src):
+			return cut(src, d)
+	return null
+
+
+static func cut(src: EnemyAttackData, d: BossEscortData) -> EnemyAttackData:
+	var c := src.duplicate() as EnemyAttackData
+	c.windup = d.windup
+	c.follow_up = null
+	c.follow_if_evaded = false
+	c.follow_if_hit = false
+	c.chain_restart = false
+	c.marks = null
+	c.patch = null
+	c.min_range = 0.0
+	c.late_hold = 0.0
+	c.draw_name = ""
+	c.no_lane_flanks = true
+	c.width = minf(src.width, d.max_width)
+	for m: StringName in [CommanderKit.BIG, CommanderKit.READ]:
+		if c.has_meta(m):
+			c.remove_meta(m)
+	if c.kind != EnemyAttackData.Kind.SHOOT:
+		c.set_meta(CommanderKit.FRAC, CommanderKit.data().small_frac_by_level)
+		c.set_meta(&"damage_base", 0)
+	c.set_meta(MINE, true)
+	return c
+
+
+## 순수: 대장 공격 a를 피하는 쪽이 from에서 hero로 오는 줄도 피하는 쪽인가. 가장 가까운 빠질 쪽들 가운데 절반이 넘게 줄을 가로지르면 참.
+## 이미 밖에 있으면 줄의 옆 가운데 한쪽이라도 대장 공격 밖이면 참.
+static func same_way(a: EnemyAttack, hero: Vector2, from: Vector2) -> bool:
+	var line := (hero - from).normalized()
+	if line == Vector2.ZERO:
+		return false
+	if not a.contains(hero):
+		var side := line.orthogonal() * 75.0
+		return not a.contains(hero + side) or not a.contains(hero - side)
+	var outs := {}
+	var near := INF
+	for i in 16:
+		var u := Vector2.from_angle(TAU * i / 16.0)
+		for k in range(1, 21):
+			if not a.contains(hero + u * 25.0 * k):
+				outs[u] = 25.0 * k
+				near = minf(near, 25.0 * k)
+				break
+	var all := 0
+	var good := 0
+	for u: Vector2 in outs:
+		if float(outs[u]) <= near + 25.0:
+			all += 1
+			good += int(absf(line.cross(u)) >= 0.7)
+	return all > 0 and good * 2 >= all
+
+
+static func _count(k: String) -> void:
+	counts[k] = int(counts.get(k, 0)) + 1
