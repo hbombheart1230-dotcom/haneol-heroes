@@ -147,7 +147,7 @@ func _hit(en: Enemy) -> void:
 	if data.hit_vfx:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.hit_sfx, 0.0, 1.0 + data.hop_pitch_step * hop_i)  # 이음마다 높아짐
+		Feedback.instance.play(data.hit_sfx, data.sfx_gap, 1.0 + data.hop_pitch_step * hop_i)  # hop_pitch_step 0 = 계단 없음
 	DeflectCue.on_hit(data, ctx, en, dir, hop_i)
 
 
