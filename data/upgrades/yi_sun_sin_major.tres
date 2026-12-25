@@ -105,14 +105,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.7
+value = 0.77
 
 [sub_resource type="Resource" id="Mod_major_triple_c5"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.7
+value = 0.77
 
 [sub_resource type="Resource" id="Mod_major_triple_c6"]
 script = ExtResource("3_mod")
@@ -120,6 +120,13 @@ target = &"charge"
 property = &"extra_cuts"
 op = 0
 value = 8
+
+[sub_resource type="Resource" id="Mod_major_triple_c7"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"boss_k"
+op = 1
+value = 0.72
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
@@ -137,7 +144,7 @@ weight = 0.0
 auto = true
 word = "양옆도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_0")])
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_c0"), SubResource("Mod_major_triple_c1"), SubResource("Mod_major_triple_c2"), SubResource("Mod_major_triple_c3"), SubResource("Mod_major_triple_c4"), SubResource("Mod_major_triple_c5"), SubResource("Mod_major_triple_c6")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_c0"), SubResource("Mod_major_triple_c1"), SubResource("Mod_major_triple_c2"), SubResource("Mod_major_triple_c3"), SubResource("Mod_major_triple_c4"), SubResource("Mod_major_triple_c5"), SubResource("Mod_major_triple_c6"), SubResource("Mod_major_triple_c7")])
 
 [sub_resource type="Resource" id="Mod_major_radial_0"]
 script = ExtResource("3_mod")
@@ -218,7 +225,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_deg"
 op = 1
-value = 0.26
+value = 0.32
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")
@@ -232,21 +239,21 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"extra_cuts"
 op = 0
-value = 5
+value = 8
 
 [sub_resource type="Resource" id="Mod_major_lance_c1"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 1.3
+value = 0.93
 
 [sub_resource type="Resource" id="Mod_major_lance_c2"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 1.3
+value = 0.93
 
 [sub_resource type="Resource" id="Mod_major_lance_c3"]
 script = ExtResource("3_mod")

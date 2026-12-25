@@ -40,6 +40,8 @@ extends SkillDef
 @export var side_cuts: int = 0
 ## 외줄기 패(32)가 1로 켠다: 부채 각과 상관없이 곧은 한 줄 (넓게 줄이 부채를 넓혀도 줄 모습 그대로).
 @export var line_k: int = 0
+## 대장(우두머리)에게 주는 피해 배율 (32 변형: 번지는 바람은 떼에 강하고 대장에 약하게). 1 = 그대로.
+@export var boss_k: float = 1.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 @export var side_at: float = 50.0
@@ -152,6 +154,11 @@ func aim(ctx: SkillContext) -> Vector2:
 	return (best.global_position - from).normalized() if best != null and best.global_position.distance_squared_to(from) > 1.0 else dir
 
 
+## 맞는 적에 따른 피해 (대장이면 boss_k배).
+func _vs(en: Node, dmg: int) -> int:
+	return maxi(roundi(dmg * boss_k), 1) if boss_k != 1.0 and en is Enemy and (en as Enemy).data != null and (en as Enemy).data.is_boss else dmg
+
+
 static func _rank(e: Enemy) -> float:
 	return float(e.health.max) + (1.0e12 if e.data != null and e.data.is_boss else 0.0)
 
@@ -174,7 +181,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		if not in_cone(center, dir, en.global_position):
 			continue
 		_hold(en, k, gap, n)
-		if ctx.hit(en, dmg, k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
+		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -237,7 +244,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1), true)
+		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
@@ -284,7 +291,7 @@ func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int,
 		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
 			continue
 		_hold(en, k, gap, n)
-		if ctx.hit(en, dmg, false, HitReaction.Power.LIGHT):
+		if ctx.hit(en, _vs(en, dmg), false, HitReaction.Power.LIGHT):
 			hits += 1
 	return hits
 
