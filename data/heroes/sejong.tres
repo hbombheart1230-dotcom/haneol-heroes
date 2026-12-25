@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_light"]
-[ext_resource type="Script" path="res://scripts/data/constellation_hold_look.gd" id="hold_look_s"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
@@ -185,13 +184,6 @@ cast_anim = &"cast_dash"
 range_rings = false
 cast_lead = 0.08
 
-[sub_resource type="Resource" id="HoldLook_constellation"]
-script = ExtResource("hold_look_s")
-ink_k = 1.7
-twinkle_k = 2.2
-flow_steps = 3
-flow_time = 0.24
-
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
 blow = 2
@@ -273,10 +265,6 @@ line_width = 62.0
 spread_by_stage = PackedFloat32Array(70, 100, 115, 130)
 spacing_by_stage = PackedFloat32Array(0.75, 0.9, 1.05, 1.2)
 hold_by_stage = PackedFloat32Array(0.2, 0.5, 0.8, 1.2)
-hold_core_k = 3.2
-hold_band_k = 2.0
-hold_look = SubResource("HoldLook_constellation")
-hold_star_px = 34.0
 near_core_scale = 0.6
 line_core = 14.0
 line_ref = 62.0
