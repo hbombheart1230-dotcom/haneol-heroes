@@ -16,9 +16,12 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var now := EnemyAttack.now_sec()
 	var p := bot.player
 	var boss: Enemy = null
+	var bosses: Array[Enemy] = []
 	for e: Enemy in list:
 		if e.data and e.data.is_boss:
 			boss = e
+			bosses.append(e)
+	boss = BotTwoBoss.boss_of(bosses, boss, p, now)  # 대장 둘 (적장 사냥): HH_BOT_TWO=1에서만 바꾼다
 	if boss:
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
@@ -43,6 +46,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if off:
 		p.set_move_input(Vector2.ZERO)
 		BotMetrics.walk_step(false, p)
+		return true
+	if BotAlly.pressing(now):  # 부르기 단추를 누르는 동안 엄지는 하나 (HH_BOT_ALLY=1)
+		p.set_move_input(Vector2.ZERO)
+		BotMetrics.walk_step(false, p)
+		tap[0] -= DT
 		return true
 	# 9판: 굳은 필살 범위(새 모양)에서 살 곳으로 나가는 것이 먼저 — 고리·장판보다 (맞으면 가장 크다). 그 틱은 바닥 판단을 쉰다.
 	var act := BotPilsalOut.tick(bot, boss, now) if BotHands.b("dodge") and not p.is_dashing() else ""
@@ -73,6 +81,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		act = ""
 		hz = true
 		BotFloorSee.moving = true
+	if act == "" and not hz and not p.is_dashing() and not bot.charge.holding() and not BotAnswer.solving and not BotAnswer.walking \
+			and BotAlly.consider(bot, list, wave, now):
+		p.set_move_input(Vector2.ZERO)
+		BotMetrics.walk_step(false, p)
+		return true
 	var target: Enemy = BotTarget.pick(bot, list, boss, boss if boss else bot._nearest(list), now)  # 봇 22-사람: 누구에게 가나 (방식이 없으면 앞 봇 그대로)
 	var hop := ""
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)

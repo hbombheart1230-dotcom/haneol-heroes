@@ -8,7 +8,6 @@ extends SceneTree
 ## (히트스톱 GameTime, 적 EnemyAttack.now_sec, 내닫기 모습 DashStyleRunner, 기술 제스처 SkillCaster)는 '실제 시각 × K'로 바꿔
 ## 사람이 보는 시간 흐름과 같게 둔다. K=1이면 게임 그대로 (느림: 한 판 3~6분).
 ## 고르기 화면은 열리자마자 첫 장 (시뮬 RunGrowth와 같음). 조작 손가락(TouchController)은 끈다 (봇이 대신).
-##
 ## env: HH_AP_STAGE (기본 hansan_1592), HH_AP_SEEDS (_ 또는 쉼표, 기본 11_23_37), HH_AP_MISS (기본 0_0.2), HH_AP_SPEED, HH_AP_LIMIT (초, 기본 600)
 ## 클라우드 gdunit.yml의 scripts 칸은 HH_ 환경을 넘기지 않는다 → 묶음마다 작은 감싼 스크립트 (tools/sim/ap/*.gd: plan()만 덮음).
 ## 돌리기: godot --headless --path . -s res://tools/sim/game_autopilot.gd
@@ -94,6 +93,7 @@ func _list(name: String, fallback: Array) -> Array:
 ## 판마다 같게 (결정 모드, 시험 판만 — 게임 코드는 그대로): 적 버릇 씨앗 = 나온 차례 (시뮬 BossSim._on_spawned와 같음,
 ## 없으면 FirstWait가 섞고 EnemyBrain이 인스턴스 id를 씀), 생성기 난수 = 판 씨앗 (_ready 전에, 첫 등장보다 먼저).
 func _on_node_added(n: Node) -> void:
+	BotAlly.on_node(n)  # HH_BOT_ALLY (12-26): 저절로 누르던 아군 장면 단추를 봇 손에 맡긴다
 	if n is Enemy and (n as Enemy).ai_seed < 0:
 		_spawned += 1
 		(n as Enemy).ai_seed = _spawned
