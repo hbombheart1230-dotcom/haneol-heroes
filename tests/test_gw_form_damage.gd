@@ -19,6 +19,9 @@ func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) 
 	_dealt = 0
 	for f in foes:
 		var e := _foe(f[0], f[1])
+		if e.data.is_boss:  # 대장은 진짜로 움직인다 (다가오고 예고하고 떨쳐낸다)
+			e.target = player
+			e.set_physics_process(true)
 		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void: _dealt += applied)
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
@@ -48,7 +51,12 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 		var got := {}
 		for name: String in {"하나": one, "하나와 졸병 둘": few, "떼 열": many}:
 			var foes: Array = {"하나": one, "하나와 졸병 둘": few, "떼 열": many}[name]
-			got[name] = [await _total(row[0], row[1], &"", foes), await _total(row[0], row[1], row[2], foes)]
+			var turns := 1 if name == "떼 열" else 4  # 움직이는 대장은 네 방향의 합으로
+			got[name] = [0, 0]
+			for k in turns:
+				var placed := foes.map(func(f: Array) -> Array: return [(f[0] as Vector2).rotated(TAU * k / turns) * (1.0 + 0.2 * k), f[1]])
+				got[name][0] += await _total(row[0], row[1], &"", placed)
+				got[name][1] += await _total(row[0], row[1], row[2], placed)
 			print("[form-dmg] %s %s 완성 %d 몰아치기 %d (%.2f배)" % [row[2], name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
 		assert_int(got["하나"][0]).is_greater(0)
 		if row[2] == &"conq_spread":  # 떼에 쓰는 쪽
