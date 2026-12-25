@@ -42,8 +42,11 @@ extends Resource
 @export_group("공격 차례 (12-25, CommanderTurn)")
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
 @export var beat: float = 0.55
+@export var beat_over: float = 0.8
 @export var chain_wait: float = 1.0
 @export var round_rest: float = 0.6
+## 난이도(보통·어려움·지옥)마다 round_rest의 몫.
+@export var round_rest_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.3])
 ## 앞 적장의 돌진이 끝나고 다음 적장의 돌진 예고까지 (초) · 기다리는 기마가 도는 거리 (px).
 @export var rush_gap: float = 0.8
 @export var rush_orbit: float = 300.0
@@ -84,3 +87,7 @@ extends Resource
 @export_group("차례 엇갈림 (몰매 막기)")
 ## 다른 적장의 치는 순간과 이만큼(초) 안에 겹치게 될 새 예고는 시작을 미룬다 (이어치기는 그대로, 미룸은 상대 예고가 남은 만큼뿐).
 @export var strike_gap: float = 0.45
+
+
+func rest_for(mode: int) -> float:
+	return round_rest * (round_rest_mult[clampi(mode, 0, round_rest_mult.size() - 1)] if not round_rest_mult.is_empty() else 1.0)

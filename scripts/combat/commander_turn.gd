@@ -2,7 +2,7 @@ class_name CommanderTurn
 extends RefCounted
 ## 적장 공격 차례 (사용자 12-25 "예고나 공격 순서도 맞춰 달라"): 하나 예고 → 침 → 다음. 값은 CommanderSpacingData.
 ##   근접 예고는 한 번에 하나: 다른 적장의 근접 예고 (이어치기 포함)가 떠 있으면 기다린다. 근접 공격은 모두 영웅을 겨눠 둘이 뜨면 도형이 거의 겹친다.
-##     어려움·지옥은 앞 예고 도형과 안 겹치고 앞 것이 친 뒤 beat초 넘게 지나 치는 수면 함께 떠도 된다.
+##     어려움·지옥은 앞 예고 도형과 안 겹치고 앞 것이 친 뒤 beat초 넘게 지나 치는 수면 함께 떠도 된다 (beat_over초 넘게 지나면 도형이 겹쳐도: 앞 것이 치고 나면 비는 자리).
 ##   사격은 바닥 도형이 아니라 줄이라 치는 사이(strike_gap)만 본다 (12-10 그대로).
 ##   이어치기·대장과 때가 겹치면 (둘 다 기다리지 않는다) 나중에 칠 중장의 예고가 느리게 찬다 (stagger).
 ##   한 바퀴: 살아 있는 적장이 저마다 한 번씩 치면 round_rest초 새 예고가 없다 — 반격할 틈.
@@ -50,7 +50,7 @@ static func watch(members: Array[Enemy], now: float, fresh: bool, delta: float) 
 		stagger(members, delta)
 	if alive >= 2 and done >= alive:
 		_struck = {}
-		_rest_until = now + CommanderSpacing.data().round_rest
+		_rest_until = now + CommanderSpacing.data().rest_for(members[0].difficulty_mode)
 		counts["round"] = int(counts.get("round", 0)) + 1
 
 
@@ -78,7 +78,10 @@ static func holds(e: Enemy) -> bool:
 			continue
 		if b.is_chaining() and b.since_strike() < d.chain_wait:
 			return _wait()  # 이어치기 사이
-		if telling and (mine - CommanderSpacing.strike_in(b) < d.beat or p == null or e.difficulty_mode < 1 or overlaps(e, p, b)):
+		if not telling:
+			continue
+		var after := mine - CommanderSpacing.strike_in(b)
+		if after < d.beat or p == null or e.difficulty_mode < 1 or (after < d.beat_over and overlaps(e, p, b)):
 			return _wait()
 	return false
 
@@ -138,6 +141,9 @@ static func watch_rush(members: Array[Enemy], now: float) -> void:
 static func rush_busy(e: Enemy, now: float) -> bool:
 	for id: int in _rush:
 		if id != e.get_instance_id() and now < float(_rush[id]):
+			return true
+	for o in CommanderFormation.members:  # 같은 틱에 먼저 시작한 돌진 (watch_rush는 시각마다 한 번)
+		if o != e and is_instance_valid(o) and o.attack and o.attack.state == EnemyAttack.State.WINDUP and is_rush(o):
 			return true
 	return false
 
