@@ -31,7 +31,6 @@ var tall := 90.0
 var data: EarthCrackData
 var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = 발밑이 원점)
 var _t := 0.0
-var _storm: GwStorm
 var _stopped := false
 var _rock: MeshInstance2D
 var _mat: ShaderMaterial
@@ -47,7 +46,6 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	fx.aim(p_foe)
 	var at := p_foe.global_position
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
-	fx._storm = GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 	ctx.add_to_world(fx, at)
 	return fx
 
@@ -140,16 +138,17 @@ func _burst() -> void:
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	_mat.set_shader_parameter("tall", tall)
+	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 바위 뒤 (잔돌은 뺐다: 똑같은 갈색 돌, 12-26)
+	add_child(dust)
+	for i in 4:
+		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
+		dust.pop(out * tall * 0.3, out, tall * 0.3)
 	_rock = MeshInstance2D.new()
 	_rock.mesh = mesh(tall)
 	_rock.texture = ROCK
 	_rock.material = _mat
 	_rock.position = Vector2(0, 5)  # 발밑에서 (몸 아래 층이라 몸은 안 덮는다)
 	add_child(_rock)
-	if is_instance_valid(_storm):
-		_storm.rocks(global_position, tall * 0.5, 7, 0.55, 0.9)  # 밀려 올라온 흙과 돌
-		for i in 4:  # 발 둘레로 튀는 잔돌 (몸 위로 날지 않게 양옆에서)
-			_storm.rock(global_position + Vector2((1.0 if i % 2 == 0 else -1.0) * tall * VfxRng.range_f(0.45, 0.7), VfxRng.range_f(-4.0, 10.0)), 0.6)
 
 
 func _draw() -> void:

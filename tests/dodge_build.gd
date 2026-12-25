@@ -101,12 +101,12 @@ static func commanders(st: StageTheme) -> Array[EnemyData]:
 
 
 ## 적장 공격 목록 (CommanderKit.shape: 두 속도·피한 자리 이어치기). 중장은 첫 단계만 (단계는 아래 phase_lists가 본다).
-static func commander_list(e: EnemyData, list: Array) -> Array:
+static func commander_list(e: EnemyData, list: Array, diff: int = -1) -> Array:
 	var t := CommanderKit.Tier.MID if e.boss_feel else (CommanderKit.Tier.ELITE if e.is_elite else CommanderKit.Tier.NONE)
 	var d := CommanderKit.data()
 	if t == CommanderKit.Tier.NONE or not (d.two_speed_on or d.read_on):
 		return list
-	return CommanderKit.shape(list, t, d)
+	return CommanderKit.shape(list, t, d, diff)
 
 
 ## 체력 구간별 공격 목록: [{lo, hi, list}] (BossPhases: 단계 문턱, 빈 단계는 앞 목록, 단계 쿨 배율).

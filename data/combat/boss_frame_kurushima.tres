@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/combat/kurushima_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/kurushima_hook.tres" id="pa_answer"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_mix_kurushima.tres" id="pa_mix"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -107,3 +108,4 @@ pilsal_range_prefer = PackedFloat32Array(0, 180)
 pilsal_blow_early = 0.16
 pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
+pilsal_mix = ExtResource("pa_mix")

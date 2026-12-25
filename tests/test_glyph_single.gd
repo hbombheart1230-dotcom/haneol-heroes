@@ -125,6 +125,28 @@ func test_wide_ring_hits_the_inside_once_per_cast() -> void:
 	assert_float(_rings()[-1].open_time).is_equal(0.0)
 
 
+## 넓게 4장 고리가 옆 졸병에 걸려도 안쪽의 대장은 0장만큼 맞는다 (쓰러진 대장 옆에 걸릴 때 26 → 6이던 것, 31). 졸병은 쓸 때마다 한 번 그대로.
+func test_wide_ring_on_a_neighbour_still_hits_the_boss_inside() -> void:
+	var got := []
+	for cards: int in [0, 4]:
+		var at := Vector2(0, 4000.0 * cards)
+		var s := _skill()
+		if cards > 0:
+			s.vfx_level = SkillRows.level_for(cards, 0)
+			s.radius = 283.0
+		_enemy(at + Vector2(300, 0))
+		var big := _enemy(at + Vector2(300, 110))
+		big.data = SOLDIER.duplicate()
+		big.data.is_boss = true
+		var n := [0]
+		big.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: n[0] += 1)
+		s.cast(_ctx(at, s), 0.0)
+		_run(2.0)
+		got.append(n[0])
+	assert_int(got[0]).is_greater(1)  # 견줄 값이 있다
+	assert_int(got[1]).is_between(got[0] - 1, got[0] + 1)
+
+
 func test_rings_that_would_overlap_become_one() -> void:
 	var s := _skill()
 	var a := _enemy(Vector2(300, 0))
@@ -261,3 +283,27 @@ func test_trimmed_ring_hands_over_its_hits() -> void:
 	_run(0.3)
 	assert_int(_rings().size()).is_equal(1)
 	assert_int(a.health.max - a.health.current).is_equal(hurt)
+
+
+## 고리가 도는 동안 많이 패를 골라도 이어 쓸 때 물결이 보인다. 넓게와 함께면 큰 글자 줄과 물결이 같이, 판정 고리는 그대로 하나 (31).
+func test_many_card_picked_while_the_ring_turns_shows_the_wave() -> void:
+	var s := _skill()
+	_enemy(Vector2(300, 0))
+	var c := _ctx(Vector2.ZERO, s)
+	s.cast(c, 0.0)
+	_run(0.5)
+	var o := _rings()[0]
+	var edge := GlyphSingle.drawn_edge(o)
+	var waves := func(x: OrbitGlyphs) -> int: return x.echoes.filter(func(e: OrbitGlyphs) -> bool: return e.wave_r > 0.0).size()
+	assert_int(waves.call(o)).is_equal(0)
+	s.vfx_level = SkillRows.pack(1, 0, 1)
+	s.cast(c, 0.0)
+	assert_object(_rings()[0]).is_same(o)
+	assert_int(waves.call(o)).is_equal(1)
+	s.vfx_level = SkillRows.pack(1, 1, 1)
+	s.cast(c, 0.0)
+	_run(0.1)
+	assert_int(_rings().size()).is_equal(1)
+	assert_int(waves.call(o)).is_equal(1)
+	assert_int(o.echoes.size()).is_equal(2)
+	assert_float(GlyphSingle.drawn_edge(o)).is_equal_approx(edge, 0.01)

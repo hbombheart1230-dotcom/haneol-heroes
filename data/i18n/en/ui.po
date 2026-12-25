@@ -966,6 +966,10 @@ msgstr "Story"
 msgid "만든 이들"
 msgstr "Credits"
 
+#: scripts/ui/settings_foot.gd:9
+msgid "개인정보처리방침"
+msgstr "Privacy Policy"
+
 #: scripts/ui/settings_screen.gd:15
 msgid "언어"
 msgstr "Language"
@@ -1775,3 +1779,7 @@ msgstr "Splits into %s butterflies"
 
 msgid "번짐 범위 +%s"
 msgstr "Blast reach +%s"
+
+#: data/ui/upgrade_readout.tres:
+msgid "띠 폭"
+msgstr "Band Width"

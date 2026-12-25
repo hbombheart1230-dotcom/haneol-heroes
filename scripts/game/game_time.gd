@@ -23,6 +23,8 @@ static var _start_ms: int = 0
 ## 시각(ms) 공급자: 비면 실제 시각. 시뮬레이션은 판 시각을 넣는다 (실제 시각이면 기계 속도에 따라 멈춤 길이가 달라져
 ## 같은 씨앗이 다른 판이 됐다: 멈춤 중이면 칼 박힘이 안 걸리는 등).
 static var clock: Callable
+## 영상 찍기 도구만: 그린 칸으로 세는 시각 (ms). clock과 달리 시뮬 표시가 아니라 그림·소리는 그대로 난다. -1 = 안 씀 (HeroHitFlash.fake_ms와 같은 쓰임).
+static var film_ms := -1
 ## 멈춤 기록 (점검 도구만 켠다: tools/shots/stop_audit.gd, tools/perf/cast_stop_probe.gd; 출시판에선 꺼 둠):
 ## [시각 ms, 건 길이 초, 배율, 부른 곳(디버그만), 묶임, 출처 tag, 기술 표(CastFreeze, 0 = 기술 밖), 청한 길이 초, 안 건 까닭].
 ## 안 건 까닭: "" 걸림 · "enemy_only" 맞은 적만 멈춤 · "once_per_cast" 기술 한 번에 한 번 · "merged" 묶임·예산.
@@ -41,7 +43,9 @@ static var merge_keep_s: float = 0.2
 
 ## 지금 시각(ms): 멈춤·멈춤 간격을 재는 모든 곳이 이것을 쓴다 (BladeBite·SkillHitStop·SkillMultiHit).
 static func now_ms() -> int:
-	return int(clock.call()) if clock.is_valid() else Time.get_ticks_msec()
+	if clock.is_valid():
+		return int(clock.call())
+	return film_ms if film_ms >= 0 else Time.get_ticks_msec()
 
 
 ## 기준 배율 바꾸기 (인장 고르기 느린 시간). 걸려 있던 멈춤은 지우지 않고 새 기준 위에서 이어 간다

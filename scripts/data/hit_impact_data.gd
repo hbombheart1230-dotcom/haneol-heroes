@@ -69,6 +69,8 @@ extends Resource
 @export var style_glow_scale: PackedFloat32Array = PackedFloat32Array()
 ## 모양별 붓 고리와 밝은 심 (먹 방울) 진하기 배율 (비면 1). 0이면 둘 다 안 그린다 — 줄기 뿌리 자리 (core_radius)는 그대로.
 @export var style_core_alpha: PackedFloat32Array = PackedFloat32Array()
+## 모양별 붓 불꽃 색 (밝은 심 자리, 31): 영웅 색의 불꽃 안에 밝은 심 한 줄 (core_color)만 가늘게. 비면 영웅색.
+@export var flame_colors: PackedColorArray = PackedColorArray()
 @export var water_thick: float = 2.6
 
 @export_group("3타·큰 기술 줄기 색")

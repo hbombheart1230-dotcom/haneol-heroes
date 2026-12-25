@@ -69,8 +69,8 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 			if c.global_position.distance_to(at) > body + c.shake_margin:  # 몸 위에 머무는 것만 (졸병을 무는 것도, 12-22), 지나가는 것은 그대로
 				_seen.erase(id)  # 벗어나면 다시 들어올 때 0.25초부터
 			elif _dwelt(id, now, d.shake_delay):
-				c.swatted()
-				n += 0 if c.spilled else 1  # 화접도에서 갈라진 나비는 게이지 몫이 없다 (한 번 부름에 세 배로 깎이던 것, 검토 30)
+				n += 0 if c.spilled or c.little or c.scattered else 1  # 작은 나비·이미 흩어진 벌레도 (31). 화접도에서 갈라진 나비는 게이지 몫이 없다 (한 번 부름에 세 배로 깎이던 것, 검토 30)
+				c.shaken(e)
 	var seal := MetaRef.live(e, DeepSealFx.META) as DeepSealFx
 	if seal and seal.bound() >= d.shake_delay:
 		seal.shake_off()

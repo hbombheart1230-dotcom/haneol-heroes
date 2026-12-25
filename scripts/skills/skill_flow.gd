@@ -105,7 +105,7 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	elif slot == SkillCaster.Slot.DASH and c.dash_aim != Vector2.ZERO:  # 내닫기 뒤 자동이 뒤·옆 적 쪽으로 (DashAutoSkill.fallback)
 		ctx.set_meta(&"dash_aim", c.dash_aim)  # 다른 겨눔(aim_dir, 집 소환 등)과 섞이지 않는 따로 된 칸 (검토 12-08)
 	c.dash_aim = Vector2.ZERO
-	if d.vfx_cast:
+	if d.vfx_cast and not d.skips_cast_burst():
 		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
 	SkillStageFx.on_cast(c.get_tree() if c.is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
 	LookTier.cast_layer(player.hero)  # 기술 모습 성장 4단계: 소리 겹

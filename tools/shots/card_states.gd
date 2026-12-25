@@ -9,6 +9,9 @@ const GAP := 90
 const TAIL := 300
 
 
+var _told := 0
+
+
 func _initialize() -> void:
 	_run()
 
@@ -19,17 +22,58 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/states_%d.cfg" % OS.get_process_id()
 	GameSettings.hero_stages = {}
 	for spec in a.slice(2):
-		if spec in ["close", "far"]:
+		if spec in ["close", "far", "pair", "tell"] or spec.begins_with("at=") or spec.begins_with("tell="):
 			continue
 		var g := await _one(a[0], StringName(a[1]), spec)
 		print("[state] %s|%s|%d|%d|%d|%d|%d" % [spec.split(":")[0], spec.split(":")[1], g[5], g[0], g[1], g[2].size(), g[6]])
+	if a.has("pair"):
+		for slot: String in LAST:
+			_pair(a[0], slot)
 	quit()
+
+
+## 이 대장이 가진 공격 (뒤 단계 것까지) 가운데 이 꼴의 첫 공격.
+func _of_kind(d: EnemyData, kind: int) -> EnemyAttackData:
+	var all: Array = d.patterns.duplicate()
+	for ph: BossPhaseData in d.phases:
+		all.append_array(ph.patterns)
+	for q: EnemyAttackData in all:
+		if q.kind == kind:
+			return q
+	push_error("이 꼴의 공격이 없음: %d" % kind)
+	return d.patterns[0]
+
+
+## 끝말 pair: 기술마다 0장 (왼쪽, 이름 s0)과 완성 (오른쪽, 이름 doneH)을 나란히 붙인 틀 묶음. 영상은 촬영 뒤 encode_frames.py가 만든다.
+func _pair(out: String, slot: String) -> void:
+	var dir := "%s/%s_0_done" % [out, slot]
+	var times := PackedStringArray()
+	for f in range(0, int(LAST[slot]) + 1, 2):
+		var l := "%s/%s_s0_%03d.jpg" % [out, slot, f]
+		var rt := "%s/%s_doneH_%03d.jpg" % [out, slot, f]
+		if not FileAccess.file_exists(l) or not FileAccess.file_exists(rt):
+			return
+		DirAccess.make_dir_recursive_absolute(dir)
+		var both := Image.create(724, 360, false, Image.FORMAT_RGB8)
+		var x := 0
+		for q: String in [l, rt]:
+			var im := Image.load_from_file(q)
+			im.convert(Image.FORMAT_RGB8)
+			both.blit_rect(im, Rect2i(0, 0, 360, 360), Vector2i(x, 0))
+			x += 364
+		both.save_png("%s/f_%03d.png" % [dir, times.size()])
+		times.append("%d %s" % [roundi(f * 1000.0 / 60.0), slot])
+	var fa := FileAccess.open(dir + "/times.txt", FileAccess.WRITE)
+	fa.store_string("\n".join(times))
 
 
 func _one(out: String, hero: StringName, spec: String) -> Array:
 	var parts := spec.split(":")
 	seed(4)
-	var main: Node = await ShotStage.open(self, {&"yi_sun_sin": &"hansan_1592", &"gwanggaeto": &"manchuria_395", &"sejong": &"gyeongbokgung_1433"}.get(hero, &"chochungdo"), hero)
+	var stage: StringName = {&"yi_sun_sin": &"hansan_1592", &"gwanggaeto": &"manchuria_395", &"sejong": &"gyeongbokgung_1433"}.get(hero, &"chochungdo")
+	for w in OS.get_cmdline_user_args():  # 다른 바닥에서: at=<판 이름>
+		stage = StringName(w.substr(3)) if w.begins_with("at=") else stage
+	var main: Node = await ShotStage.open(self, stage, hero)
 	for n in main.find_children("*", "Node", true, false):
 		if n is StageHazards or n is BattleEvent or n is AllyShow:
 			n.process_mode = Node.PROCESS_MODE_DISABLED
@@ -80,6 +124,13 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		cam.position_smoothing_enabled = false
 		cam.zoom *= 0.62
 		cam.global_position = spot + Vector2(0, 200)
+	var tell := OS.get_cmdline_user_args().has("tell")
+	var shape := -1  # tell=0_3: 상태마다 대장 혼자 이 꼴로 겨눈다 (EnemyAttackData.Kind, 0 둥글게 · 3 부채꼴)
+	for w in OS.get_cmdline_user_args():
+		if w.begins_with("tell="):
+			var kinds := w.substr(5).split("_")
+			shape = int(kinds[_told % kinds.size()])
+			_told += 1
 	for i in (6 if close or far else 15):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
@@ -91,8 +142,11 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		if far:
 			at = Vector2([20, -25, 30, -20, 25, -30][i], 110 + 105 * i)
 		var e := sp.spawn_at(d, spot + at)
-		e.target = null
-		e.attack = null
+		if (tell and i < 4) or (shape >= 0 and i == 0):  # 예고가 기술 그림 위에 보이나: 대장과 졸병 셋이 실제로 겨눈다
+			e.target = player
+		else:
+			e.target = null
+			e.attack = null
 		e.health.max = 9999999
 		e.health.current = 9999999
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
@@ -117,6 +171,14 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 					if f > 0:
 						player.facing = Vector2.from_angle(deg_to_rad(90.0 if far else 70.0))
 				caster.cast(SLOTS[c[0]], 1.0 if c[0] == "charge" else 0.0, 1.0, 0.0)
+		if tell or shape >= 0:
+			for e in foes.slice(0, 4):
+				if shape >= 0 and f == last + 8 and is_instance_valid(e) and e.attack:
+					e.attack.cancel()  # 먹이 가장 짙을 때 새로 겨눈다
+				if is_instance_valid(e) and e.attack and e.attack.state == EnemyAttack.State.READY and f >= last + (8 if shape >= 0 else 0):
+					if shape >= 0:
+						e.attack.data = _of_kind(e.data, shape)
+					e.attack.begin_windup(e.global_position, player)
 		await process_frame
 		for e in foes:
 			if is_instance_valid(e):

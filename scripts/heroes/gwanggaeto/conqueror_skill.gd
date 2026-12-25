@@ -43,8 +43,6 @@ extends SkillDef
 ## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤부터 갈라진 판이 바깥으로 이어 솟는다 (옥새·소리·흔들림을 또 내지 않는다). 지나가는 적에게 피해 restamp_ratio배 한 번.
 @export var restamp_delay: float = 0.0
 @export var restamp_ratio: float = 0.7
-## 갈라진 판 사이로 솟는 돌의 세기 (0 = 없음, 31).
-@export var restamp_rocks: float = 1.1
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
@@ -70,7 +68,7 @@ extends SkillDef
 @export var seal_rest: float = 3.0
 @export var seal_shake: float = 0.35
 
-const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
+const DUST_RINGS := [0.5, 0.68, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 양쪽에서 흙먼지 한 번씩
 
 
 func wide_k() -> float:
@@ -194,6 +192,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
+	var _dust: GroundDust
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -226,15 +225,17 @@ class HeaveRun extends GroundHeaveRun:
 				ground.ripple(time)
 			else:
 				ground.heave(time)
+				_dust = GroundDust.new()
+				ground.add_child(_dust)
 
-	## 솟는 앞이 지나는 자리마다 흙과 돌 (옥새 도장 밖).
+	## 솟는 앞이 지나는 자리마다 낮은 흙먼지 (돌은 뺐다: 똑같은 갈색 돌이 적을 덮었다, 12-26).
 	func _passed(k: float) -> void:
-		if skill.wave_push > 0.0:
+		if not is_instance_valid(_dust):
 			return
-		while _thrown < ROCK_RINGS.size() and k >= ROCK_RINGS[_thrown]:
-			var storm := GwStorm.of(ctx.fx) if skill.restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
-			if storm:
-				storm.rocks(center, skill.radius, 5, skill.restamp_rocks, ROCK_RINGS[_thrown])
+		while _thrown < DUST_RINGS.size() and k >= DUST_RINGS[_thrown]:
+			for i in 2:
+				var out := Vector2.from_angle(PI * i + 1.15 * _thrown + 0.5)
+				_dust.pop(out * Vector2(1.0, 0.85) * skill.radius * DUST_RINGS[_thrown], out, 40.0 + 10.0 * _thrown)
 			_thrown += 1
 
 	func _calm() -> void:

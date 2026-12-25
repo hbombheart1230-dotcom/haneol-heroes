@@ -1,7 +1,8 @@
 class_name SundialShade
 extends DamageZone
 ## 해시계 큰 변형 '남는 그늘' (패 v4, 메인 12-24): 바늘이 쓸고 간 부채 자리가 shade_time초 남아, 그 안의 적과 새로 들어온 적을 느리게 한다 (피해 없음).
-## 새 그림 없음: 해시계 판 그림(vfx_impact.decal)을 먹빛으로 옅게, 바늘이 지난 조각부터 차례로 깔리고 차례로 걷힌다. 테두리·붉은빛 없음 (예고로 읽히지 않게).
+## 새 그림 없음: 해시계 판 그림(vfx_impact.decal)을 바늘이 지난 조각부터 차례로 깔고 차례로 걷는다. 속은 옅은 그늘, 테의 구름무늬는 금빛 그대로 남는다
+## (31: 판 전체를 먹빛으로 깔아 완성이 패 0장보다 칙칙해 보였다). 해시계 판보다 아래에 깔아 도는 금빛 판을 덮지 않는다. 붉은빛 없음 (예고로 읽히지 않게).
 
 const TICK := 0.1
 const HOLD := 0.3  # 한 번에 거는 느려짐(초): 나가면 곧 풀린다
@@ -29,6 +30,12 @@ static func lay(p_ctx: SkillContext, s: SundialSkill, center: Vector2, p_turns: 
 	z.start_ang = p_ctx.player.facing.angle() if p_ctx.player.facing.length_squared() > 0.0001 else -PI * 0.5
 	z.duration = z.sweep * p_turns + s.shade_time
 	p_ctx.add_to_world(z, center)
+	var f := Feedback.instance
+	if f and is_instance_valid(f.decals) and f.decals.is_inside_tree():  # 판 그림(VfxDecals)보다 먼저 그린다
+		z.reparent(f.decals.get_parent())
+		z.z_as_relative = f.decals.z_as_relative
+		z.z_index = f.decals.z_index
+		z.get_parent().move_child(z, f.decals.get_index())
 	return z
 
 
@@ -73,15 +80,18 @@ func _draw() -> void:
 		var d0 := Vector2.from_angle(a0)
 		var d1 := Vector2.from_angle(a0 + dir_sign * TAU / PIECES)
 		var c := Color(skill.shade_color, skill.shade_color.a * a)
-		var m := pts.size()  # 가운데 옅게 → 띠에서 짙게 → 끝은 풀린다 (칼로 자른 원이 아니라 번진 그늘)
+		var rim := Color(skill.shade_rim, skill.shade_rim.a * a)
+		var m := pts.size()  # 가운데 옅게 → 눈금까지 그늘 → 구름무늬 테는 금빛 (칼로 자른 원이 되지 않게 맨 끝만 풀린다)
 		pts.append(Vector2.ZERO)
 		uvs.append(Vector2.ONE * 0.5)
 		cols.append(Color(c, c.a * 0.5))
-		for ring: Vector2 in [Vector2(0.78, 1.0), Vector2(1.0, 0.0)]:
+		for ring: Array in [[0.7, c], [0.8, rim], [0.96, rim], [1.0, Color(rim, 0.0)]]:
 			for d: Vector2 in [d0, d1]:
-				pts.append(d * r * ring.x)
-				uvs.append(Vector2.ONE * 0.5 + d * 0.5 * ring.x)
-				cols.append(Color(c, c.a * ring.y))
-		idx.append_array([m, m + 1, m + 2, m + 1, m + 3, m + 2, m + 2, m + 3, m + 4])
+				pts.append(d * r * float(ring[0]))
+				uvs.append(Vector2.ONE * 0.5 + d * 0.5 * float(ring[0]))
+				cols.append(ring[1])
+		idx.append_array([m, m + 1, m + 2])
+		for j in [m + 1, m + 3, m + 5]:
+			idx.append_array([j, j + 2, j + 1, j + 1, j + 2, j + 3])
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())

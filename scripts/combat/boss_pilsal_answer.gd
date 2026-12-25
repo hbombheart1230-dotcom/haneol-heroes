@@ -75,6 +75,7 @@ static func start(e: Enemy, label: String) -> float:
 
 ## 이번 필살이 큰 것인가 (COUNT = 이번이 몇 번째, BossBigBeat._arm이 먼저 셈).
 static func big(e: Enemy, d: PilsalAnswerData) -> bool:
+	if PilsalMix.data_of(e): return not PilsalMix.on(e) and _note_big(e)  # 섞은 필살: 차례가 정한다 (12-25)
 	if d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= d.big_count:
 		return _note_big(e)
 	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and (d.big_frenzy_every or not e.has_meta(BIG_FRENZY)):
@@ -246,7 +247,7 @@ static func tick(e: Enemy) -> void:
 		if PilsalFinishRush.hold(e, data_of(e)) or PilsalFireRun.hold(e, data_of(e)):
 			return
 		e.remove_meta(UNTIL)
-		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
+		PilsalMix.answered(e, true)
 		if PilsalHookAnswer.on(e):
 			PilsalHookAnswer.snapped(e)  # 사슬 끊김 그림 (기꺾 앞)
 		_clear(e)
@@ -256,7 +257,7 @@ static func tick(e: Enemy) -> void:
 		e.remove_meta(UNTIL)
 		var big_missed := not e.has_meta(SMALL)
 		if big_missed:
-			e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
+			PilsalMix.answered(e, false)
 		_clear(e)
 		fail(e, big_missed)
 

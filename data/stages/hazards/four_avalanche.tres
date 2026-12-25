@@ -3,7 +3,7 @@
 ; 4군 6진 눈사태 (전장 사건 12-08, 양날): 화면 안 넓은 띠에 눈이 쏟아진다 — 그 띠의 적·영웅 모두, 먹빛 예고.
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/stage/event_four_avalanche.tres" id="2_art"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -27,7 +27,7 @@ enemy_push = 180.0
 hero_push = 100.0
 hero_push_time = 0.25
 shake = 0.5
-strike_vfx = ExtResource("2_hit")
+art = ExtResource("2_art")
 warn_sfx = &"gugak_buk"
 strike_sfx = &"e_heavy"
 strike_pitch = 0.5

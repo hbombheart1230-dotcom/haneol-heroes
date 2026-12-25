@@ -19,7 +19,7 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"rock": 6}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3}
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
 static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물, 부호 = 어느 쪽)
@@ -52,8 +52,6 @@ static func _make(kind: StringName) -> ArrayMesh:
 				_sparks(b, 15)
 			&"stone":
 				_stones(b, 40)
-			&"rock":
-				_stones(b, 3, 1)  # 한 자리에 돌 하나와 부스러기 둘: 여럿이 한 점에서 나오면 뭉쳐 보인다
 			&"shaft":
 				of(&"big_crack")  # 길을 먼저 정한다
 				for way: PackedVector2Array in _ways[i]:

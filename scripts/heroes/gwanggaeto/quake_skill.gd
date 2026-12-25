@@ -64,9 +64,9 @@ extends SkillDef
 @export var rock_ratio: float = 0.0
 @export var gather_time: float = 0.34
 @export_group("많은 진동 그림 (31)")
-## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금 위에서 돌이 더 솟는다 (갈수록 바깥, 땅을 또 가르지 않는다).
+## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
-@export var rock_power: float = 0.6
+@export var dust_px: float = 38.0
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
 ## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
@@ -139,7 +139,9 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
 				if b >= shown_beats and aftershock_delay <= 0.0 and made and is_instance_valid(made[0]):
-					(made[0] as QuakeEarthFx).throw_at(0.3 + 0.65 * float(b - shown_beats + 1) / (beats - shown_beats), rock_power)
+					made[0].kick()
+					for i in 2:
+						made[0].pop((b - shown_beats) * 2 + i * 3, 0.35 + 0.5 * float(b - shown_beats + 1) / (beats - shown_beats), dust_px)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:

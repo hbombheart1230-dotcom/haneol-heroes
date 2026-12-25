@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="PilsalMixData" format=3]
+
+; 구루시마 필살 섞기 (12-25, 어려움부터 — from_mode): ㉮ 사슬 끊기 (pilsal_answer/kurushima_hook) · ㉯ 태풍 물살 (여기) — 갑판 반쪽을 물살이 쓸고 물때 포격 세 발이 따라온다.
+; 반대쪽으로 피하기만 하면 되고, 끝나면 3초 지쳐 뱃전이 낮아진다 (기꺾 아님).
+; 피해: 물살 0.35 + 포격 0.05 x 3 = 0.5 (사용자 12-14 '다 맞으면 50%' 그대로).
+; 물살 뒤 회복 1.75초 = 마지막 포탄이 떨어질 때까지 (0.35 x 2 + 예고 1.0). 지침은 그 뒤부터.
+[ext_resource type="Script" path="res://scripts/data/pilsal_mix_data.gd" id="1_m"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="2_b"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="4_k"]
+[ext_resource type="Script" path="res://scripts/data/boss_wind_look_data.gd" id="5_h"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="6_c"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="7_hc"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="t_chip"]
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("3_a")
+hero_knock = 3
+kind = 0
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 2000.0
+windup = 2.0
+radius = 110.0
+damage = 22
+cooldown = 2.4
+recovery = 1.75
+bypass_cap = true
+resource_name = "tide_sweep"
+frame_hp_frac = 0.35
+
+[sub_resource type="Resource" id="Tide"]
+script = ExtResource("2_b")
+attack = SubResource("Sweep")
+label = "태풍 물살"
+cue_anim = &""
+down_time = 3.0
+
+[sub_resource type="Resource" id="Shell"]
+script = ExtResource("4_k")
+count = 1
+spread = 0.0
+radius = 95.0
+top_vfx = ExtResource("6_c")
+hero_top_vfx = ExtResource("7_hc")
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_h")
+streams = 10
+width = 10.0
+alpha = 0.9
+speed = 1.1
+tint_a = Color(0.86, 0.94, 0.94, 1)
+tint_b = Color(0.42, 0.66, 0.68, 1)
+spread = 130.0
+narrow = 0.85
+bend = 46.0
+tell_alpha = 0.8
+dusts = 0
+sprays = 5
+dust = ExtResource("t_dust")
+spray = ExtResource("t_spray")
+chips = ExtResource("t_chip")
+chip_rects = Array[Rect2]([Rect2(664, 12, 68, 70), Rect2(540, 42, 68, 62), Rect2(696, 103, 60, 38)])
+
+[resource]
+script = ExtResource("1_m")
+plain = SubResource("Tide")
+shell = SubResource("Shell")
+pose = "l_slash"
+pose_to = 0.55
+look = SubResource("Look")

@@ -36,7 +36,6 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
-var _rocks: GwStormLayer
 var _trails: GwStormLayer
 var _runs: GwStormLayer
 
@@ -66,7 +65,6 @@ static func warm(parent: Node) -> void:
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 	s.field_tick(Vector2.ZERO, 40.0)
-	s.rocks(Vector2.ZERO, 40.0, 1, 0.5, 0.7)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
 	DeepSealFx.warm(parent)
@@ -88,7 +86,6 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
-	_rocks = _layer(_over, &"rock", DEBRIS, 64, {"stones": true, "glint": 0.0})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
@@ -104,7 +101,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _runs, _shafts, _stones, _rocks, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
 		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
@@ -247,19 +244,6 @@ func _scorch(a: Vector2, b: Vector2, half: float, life: float, width: float) -> 
 		return
 	var d := b - a
 	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
-
-
-## 돌 하나 (뇌진격 금 위에서 솟는 돌, QuakeEarthFx).
-func rock(at: Vector2, power: float) -> void:
-	_rocks.put(_at(at), _now, VfxRng.range_f(0.0, 0.03), _pick(&"rock"), power, 0.6, 0.6)
-
-
-## 땅이 울릴 때 솟는 흙·돌 (벼락 빛 없이): 영웅을 비켜 둘레 n곳에서 하나씩, 맞는 끝(reach)의 k배쯤에서 (정복자 완성).
-func rocks(at: Vector2, reach: float, n: int, power: float, k: float) -> void:
-	var turn := VfxRng.f() * TAU
-	for i in n:
-		var off := Vector2.from_angle(turn + TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * reach * (k + VfxRng.range_f(-0.09, 0.09))
-		rock(at + off * Vector2(1.0, 0.85), power)
 
 
 ## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다). wide = 옆으로만 더 벌리는 배율 (굵기는 셰이더가 px로 지킨다).
