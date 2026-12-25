@@ -13,9 +13,10 @@ extends Resource
 @export var fuse: float = 170.0  ## 다 안 탄 심지. 남은 길이 = 남은 때
 @export_group("깨진 조각")
 @export var shard_life: float = 1.1
-@export var shard_reach: float = 0.92  ## 판정 반지름의 몫
+@export var shard_reach: float = 0.98  ## 판정 반지름의 몫
 @export_group("불과 연기")
 @export var fire_life: float = 0.5
+@export var fire_reach: float = 1.12  ## 가장 긴 혀의 그물 끝 (판정 반지름의 몫). 눈에 보이는 끝은 이보다 조금 안쪽 — 원 끝(90~105%)에 닿게
 @export var smoke_life: float = 0.95
 @export_range(0.0, 1.0) var smoke_thick: float = 0.72
 @export var smoke_dark: Color = Color(0.19, 0.18, 0.18)

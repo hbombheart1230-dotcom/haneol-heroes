@@ -7,6 +7,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float age = 0.0;
 uniform float life = 0.5;
 uniform float seed = 0.0;
+uniform float reach = 1.12;  // 가장 긴 혀의 그물 끝 (끝이 뜯겨 보이는 것은 조금 안쪽)
 uniform float squash = 1.0;  // 맞는 원 그대로 (눌리면 원 아래쪽이 빈다)
 uniform vec4 hot_col : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 uniform vec4 core_col : source_color = vec4(1.0, 0.68, 0.26, 1.0);
@@ -20,7 +21,7 @@ varying flat vec4 c0;
 vec2 spot(float q, float k) {
 	float run = 1.0 - exp(-age * 15.0);
 	float back = clamp((age - 0.05) / (life * 0.9), 0.0, 1.0);
-	float far = mix(0.55, 1.0, c0.g);
+	float far = mix(0.55, reach, c0.g);
 	float d = mix(far * back * 0.82, far * run, q);
 	float h = c0.b * (0.16 + 0.55 * smoothstep(0.0, 0.22, age)) * pow(q, 1.35) * run * (1.0 - 0.75 * max(sin(c0.r * TAU), 0.0));  // 앞쪽으로 뻗는 혀는 낮게 (솟으면 화면에서 짧아진다)
 	float sway = sin(q * 5.0 - age * 17.0 + c0.r * 40.0) * 0.045 * q * (0.4 + 2.0 * back);
@@ -46,7 +47,7 @@ void fragment() {
 	float big = texture(noise_tex, vec2(s * 0.42 - age * 1.5 + lane, side * 0.20 + lane * 1.3)).r;
 	float fine = texture(noise_tex, vec2(s * 1.1 - age * 2.6 + lane, side * 0.55 + lane)).r;
 	float edge = 1.0 - abs(side);
-	float eat = smoothstep(0.18, 1.0, k) * 0.95 + s * s * 0.20;  // 끝과 나이 든 불부터 뜯긴다
+	float eat = smoothstep(0.18, 1.0, k) * 0.95 + s * s * 0.08;  // 끝과 나이 든 불부터 뜯긴다
 	float body = edge + 0.35 - eat - (big - 0.42) * 1.5 - (fine - 0.5) * 0.55;
 	float cover = smoothstep(0.0, 0.10, body);
 	float heat = body * 1.15 + 0.30 - k * 0.55 - s * 0.25;

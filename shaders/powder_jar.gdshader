@@ -65,9 +65,9 @@ void vertex() {
 		float t2 = max(broke - land, 0.0);
 		float v2 = v * 0.34;
 		float h = broke < land ? v * broke - 0.5 * FALL * broke * broke : max(v2 * t2 - 0.5 * FALL * t2 * t2, 0.0);
-		float still = 1.0 - exp(-broke * 7.5);
+		float still = 1.0 - exp(-broke * 11.0);
 		vec2 way = normalize(mid.xy + vec2(cos(w * TAU), sin(w * TAU)) * 0.35);
-		vec2 go = (way * reach * mix(0.5, 1.0, w3) + push * (0.4 + 0.6 * w)) * still;
+		vec2 go = (way * reach * mix(0.55, 1.0, w3) + push * (0.4 + 0.6 * w)) * still;
 		vec3 ax = normalize(vec3(cos(w3 * TAU), sin(w3 * TAU), 0.35));
 		float turn = (w - 0.5) * 2.0 * 11.0 * (1.0 - exp(-broke * 3.4)) + sign(w - 0.5) * broke * 2.0 * (1.0 - step(land, broke));
 		vec3 p = spun(rot * (at - c.xyz), ax, turn) + mid * exp(-broke * 9.0) * 1.0;

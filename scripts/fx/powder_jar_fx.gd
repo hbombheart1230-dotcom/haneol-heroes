@@ -128,7 +128,7 @@ func crack(at: Vector2, radius: float, lit: bool = true) -> void:
 		var salt := VfxRng.f()
 		_smoke = _on_floor(PowderJarMesh.smoke(), SMOKE, {"puff_tex": PowderSmoke.pattern(), "life": d.smoke_life, "thick": d.smoke_thick, "seed": salt,
 			"dark": d.smoke_dark, "light": d.smoke_light, "fire": pal.body}, at, radius)
-		_fire = _on_floor(PowderJarMesh.fire(), FIRE, {"noise_tex": InkNoise.texture(), "life": d.fire_life, "seed": salt,
+		_fire = _on_floor(PowderJarMesh.fire(), FIRE, {"noise_tex": InkNoise.texture(), "life": d.fire_life, "reach": d.fire_reach, "seed": salt,
 			"hot_col": pal.hot, "core_col": pal.core, "body_col": pal.body, "deep_col": pal.deep}, at, radius)
 	_show()
 
