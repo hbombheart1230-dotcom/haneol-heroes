@@ -78,8 +78,8 @@ func _one(out: String, hero: StringName, spec: String) -> Array:
 		var cam := root.get_camera_2d()
 		cam.top_level = true
 		cam.position_smoothing_enabled = false
-		cam.zoom *= 0.42
-		cam.global_position = spot + Vector2(0, 330)
+		cam.zoom *= 0.62
+		cam.global_position = spot + Vector2(0, 200)
 	for i in (6 if close or far else 15):
 		var boss := i == 0 and not close and not far
 		var d := load("res://data/enemies/%s.tres" % ("boss_general" if boss else "waegun_soldier")).duplicate() as EnemyData
