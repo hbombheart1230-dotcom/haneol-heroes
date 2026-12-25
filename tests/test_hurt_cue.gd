@@ -49,7 +49,6 @@ func test_veil_is_instant_short_and_two_sizes() -> void:
 	assert_float(d.veil_at(d.hold + d.fade + 0.001, false)).is_equal(0.0)
 	assert_float(d.veil_at(d.hold + 0.01, true)).is_greater(d.veil_at(d.hold + 0.01 + d.fade * 0.5, false))  # 큰 맞음이 더 오래
 	assert_float(d.hold_big + d.fade).is_less_equal(0.4)  # 싸움을 가리지 않게 짧다
-	assert_float(d.gap).is_greater(d.hold_big + d.fade)  # 이어 맞아도 걷힌 틈이 있다
 	assert_float(d.veil.get_luminance()).is_less(0.1)
 
 
@@ -59,7 +58,8 @@ func test_layers_keep_warnings_bright() -> void:
 	assert_int(d.veil_z).is_greater(HurtFeelData.get_default().over_fx_z)
 	assert_int(d.veil_z).is_less(ShotTrailData.default().shot_z)
 	assert_int(d.hero_z).is_greater(d.veil_z)
-	assert_int(d.stroke_z).is_greater(d.hero_z)
+	assert_int(d.stroke_z).is_greater_equal(d.veil_z)  # 막 위 (막의 아이라 뒤에 그림)
+	assert_int(d.stroke_z).is_less(d.hero_z)  # 영웅 뒤: 몸을 안 가린다
 	assert_int(d.hero_z).is_less(21)  # 예고 채움(21)·테(22) 아래
 
 
@@ -76,16 +76,59 @@ func test_hit_shows_then_clears_and_lifts_hero() -> void:
 	assert_int(HurtCue.lift_z).is_equal(0)
 
 
-func test_second_hit_soon_does_not_darken_again() -> void:
-	var c := _cue(_player())
-	c.show_hit(false, Vector2.LEFT)
-	GameTime.film_ms += 400
-	c.show_hit(false, Vector2.LEFT)
-	assert_float(c.veil_now()).is_equal(0.0)  # 깜빡임 없음
-	assert_bool(c.visible).is_true()  # 획은 난다
-	GameTime.film_ms += 300
-	c.show_hit(true, Vector2.LEFT)
-	assert_float(c.veil_now()).is_equal(1.0)
+## 이어 맞기 (1초에 두세 번): 완전히 어두워지는 것은 처음 한 번, 그 뒤로는 옅은 어두움이 끊기지 않고 이어진다.
+func test_chained_hits_stay_dim_without_flicker() -> void:
+	for step_ms: int in [300, 420, 600]:
+		GameTime.film_ms += 5000
+		var c := _cue(_player())
+		var full := 0
+		var was := 0.0
+		for t in range(0, 4000, 10):
+			if t % step_ms == 0:
+				c.show_hit(t % (step_ms * 3) == 0, Vector2.LEFT)
+			else:
+				c._step()
+			var k := c.veil_now()
+			if k >= 0.99 and was < 0.99:
+				full += 1
+			elif t > 0:
+				assert_float(absf(k - was)).is_less(0.12)  # 한 틀에 튀지 않는다
+			if t > step_ms + 200:
+				assert_float(k).is_equal_approx(c.data.chain_level, 0.001)
+			was = k
+			GameTime.film_ms += 10
+		assert_int(full).is_equal(1)
+		GameTime.film_ms += int((c.data.gap + c.data.fade) * 1000.0) + 10
+		c._step()
+		assert_float(c.veil_now()).is_equal(0.0)
+		c.show_hit(false, Vector2.LEFT)
+		assert_float(c.veil_now()).is_equal(1.0)  # 쉬었다 맞으면 다시 제대로
+
+
+## 가장 짧은 맞는 간격(맞은 뒤 무적)보다 진동 무늬·소리가 짧아 이어 맞아도 겹쳐 울리지 않는다.
+func test_haptic_and_sound_end_before_the_next_hit_can_land() -> void:
+	var d := HurtCueData.get_default()
+	for id: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+		var h: HeroData = load("res://data/heroes/%s.tres" % id)
+		var gap := HurtResponse.invuln_for(1, 100, h.hurt_invuln_time, Feedback.feel_data().reaction_data())
+		assert_float(d.haptic_big.length()).is_less(gap)
+		assert_float(d.gap).is_greater(h.hurt_invuln_time)  # 이어 맞기로 알아본다
+		for n: String in ["sfx/hurt_1", "sfx/hurt_2", "sfx_rich/hurt_1", "sfx_rich/hurt_2"]:
+			assert_float((load("res://assets/audio/%s.wav" % n) as AudioStream).get_length()).is_less(gap)
+
+
+## 휜 획: 때린 쪽에서 들어와 몸 가운데를 비켜 반대쪽으로 빠지고 0.12초 안에 사라진다. 발밑으로는 안 휜다.
+func test_stroke_bends_past_the_body_and_is_gone_fast() -> void:
+	var d := HurtCueData.get_default()
+	assert_object(d.stroke_tex).is_not_null()
+	assert_float(d.stroke_end).is_less_equal(0.12)
+	assert_vector(d.stroke_at(d.stroke_end)).is_equal(Vector2.ZERO)
+	for from: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2(-1, 1).normalized()]:
+		var pts := d.stroke_points(from, false, 14)
+		assert_float(pts[0].dot(from)).is_greater(100.0)
+		assert_float(pts[14].dot(from)).is_less(-100.0)
+		assert_float(pts[7].length()).is_greater(d.stroke_thick * 0.75)
+		assert_float((pts[7] - (pts[0] + pts[14]) * 0.5).y).is_less_equal(0.01)
 
 
 func test_sim_guard_and_light_hits_show_nothing() -> void:

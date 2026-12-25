@@ -5,6 +5,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ##   hh_env=HH_AP_STAGE=manchuria_395,HH_AP_HERO=gwanggaeto,HH_AP_SEEDS=11,HH_AP_MISS=0.5,HH_BOT=v17sloppy,HH_HR_CARDS=1
 ## HH_HR_HITS=<씨앗>: 다 익힌 영웅은 15초에 한 번도 안 맞을 만큼 세서, 막기를 빼고 불규칙한 때(0.8~2.8초)에 가장 가까운 적의 타를 넣는다
 ##   (진짜 맞는 길 Player.apply_hit, 넷에 하나는 큰 맞음; 무적이면 게임 규칙대로 안 맞고 다음 틀에 다시). 때는 씨앗이 정해 찍는 사람도 모른다.
+## HH_HR_FAST=1: 무적이 끝나는 대로 바로 또 (1초에 두 번 남짓, 규칙에서 가장 잦은 맞음 — 지옥처럼 몰아 맞는 장면).
 ## 결과: <OUT>/clip/f_0000.png + times.txt (영상) · <OUT>/truth/hits.csv (맞은 칸·피해·원인) · draws.csv (칸마다 그리기 횟수)
 ##   · truth/h<번호>_<칸>.png (맞기 바로 앞 -1, 맞은 칸 0, 0.05·0.1·0.2·0.35초). truth는 영상에서 맞은 수를 센 뒤에 연다.
 
@@ -110,7 +111,7 @@ func _force(p: Player, bot: StageSim) -> void:
 	HitLog.cur = by
 	p.apply_hit(roundi(p.health.max * (0.26 if _dice.randf() < 0.25 else 0.11)), &"melee")
 	HitLog.cur = was
-	_next_hit = _n + _dice.randi_range(48, 168)
+	_next_hit = _n + (_dice.randi_range(12, 30) if OS.get_environment("HH_HR_FAST") == "1" else _dice.randi_range(48, 168))
 
 
 func _on_hurt(kind: String, amount: int) -> void:

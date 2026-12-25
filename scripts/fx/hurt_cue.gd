@@ -1,7 +1,8 @@
 class_name HurtCue
 extends Node2D
 ## 영웅이 맞은 순간 (HurtCueData, 12-25): 화면 가득 먹빛 막을 한 장 깔아 바닥·적·내 효과를 잠깐 가라앉히고 (영웅·예고·탄은 막 위라 그대로),
-## 때린 적 쪽에서 영웅으로 붓 획 하나를 꽂는다. 화면을 읽는 셰이더 없이 네모 한 장 + 획 두 장 (그리기 +3, 맞은 0.3초만).
+## 때린 적 쪽에서 휜 붓 획 하나가 영웅 뒤를 스치고 지나간다 (0.12초). 화면을 읽는 셰이더 없이 네모 한 장 + 획 한 장 (그리기 +2).
+## 이어 맞으면 (HurtCueData.gap) 다시 어두워지지 않고 옅은 어두움이 이어진다.
 ## 그림만: 시뮬(GameTime.clock)에서는 아무것도 안 한다. 막기로 막은 것·가벼운 맞음(불·독)·쓰러지는 타·필살 맞음(PilsalResult가 맡음)은 안 뜬다.
 
 ## 막이 떠 있어 영웅을 올려 그릴 층 (0 = 안 올림). PlayerSpriteLook·HeroHpBar가 읽는다.
@@ -12,10 +13,13 @@ var player: Player
 var data: HurtCueData
 var _veil_ms := -1000000
 var _veil_big := false
+var _chain_ms := -1000000  # 이어 맞기가 시작된 때
 var _hit_ms := -1000000
 var _big := false
 var _from := Vector2.ZERO  # 영웅에서 때린 쪽 (모르면 0 = 획 없음)
 var _mark: Node2D
+var _batch := InkBatch.new()
+const SEGS := 14
 var _dimmed := false
 
 
@@ -68,12 +72,16 @@ func _on_hurt(amount: int) -> void:
 ## 맞음 하나 (from = 영웅에서 때린 쪽, 모르면 0).
 func show_hit(big: bool, from: Vector2) -> void:
 	var now := GameTime.now_ms()
+	var chained := now - _hit_ms < int(data.gap * 1000.0)
 	_hit_ms = now
 	_big = big
 	_from = from.normalized()
-	if now - _veil_ms >= int(data.gap * 1000.0):
+	if not chained:
 		_veil_ms = now
 		_veil_big = big
+		_chain_ms = -1000000
+	elif _chain_ms < _veil_ms:
+		_chain_ms = now
 	visible = true
 	set_process(true)
 	_step()
@@ -88,7 +96,11 @@ func _side() -> Vector2:
 
 ## 지금 막 진하기 (0~1).
 func veil_now() -> float:
-	return data.veil_at((GameTime.now_ms() - _veil_ms) / 1000.0, _veil_big)
+	var now := GameTime.now_ms()
+	var k := data.veil_at((now - _veil_ms) / 1000.0, _veil_big)
+	if _chain_ms >= _veil_ms:
+		k = maxf(k, data.chain_at((now - _chain_ms) / 1000.0, (now - _hit_ms) / 1000.0))
+	return k
 
 
 func _process(_delta: float) -> void:
@@ -98,8 +110,11 @@ func _process(_delta: float) -> void:
 func _step() -> void:
 	var s := data.stroke_at((GameTime.now_ms() - _hit_ms) / 1000.0)
 	var k := veil_now()
-	if (s.y <= 0.0 and k <= 0.0) or not is_instance_valid(player) or player.is_dead():
+	if not is_instance_valid(player) or player.is_dead():
 		_clear()
+		return
+	if s.y <= 0.0 and k <= 0.0:
+		_hide()
 		return
 	lift_z = data.hero_z if k > 0.0 else 0
 	var cam := get_viewport().get_camera_2d()
@@ -112,9 +127,16 @@ func _step() -> void:
 
 
 func _clear() -> void:
+	_hit_ms = -1000000
+	_veil_ms = -1000000
+	_chain_ms = -1000000
+	_hide()
+
+
+## 그림만 걷는다 (맞은 때는 남겨 이어 맞기를 알아본다).
+func _hide() -> void:
 	lift_z = 0
 	visible = false
-	_hit_ms = -1000000
 	set_process(false)
 	_dim(0.0)
 
@@ -135,13 +157,27 @@ func _draw() -> void:
 	draw_rect(Rect2(-half, half * 2.0), data.veil)  # 화면 밖까지 덮는 막 (모양이 보이는 도형이 아님)
 
 
+## 휜 획: 붓 그림을 등뼈를 따라 마디로 휘어 한 번에 그린다.
 func _draw_mark() -> void:
 	var s := data.stroke_at((GameTime.now_ms() - _hit_ms) / 1000.0)
-	if s.y <= 0.0 or _from == Vector2.ZERO:
+	if s.y <= s.x or _from == Vector2.ZERO or data.stroke_tex == null:
 		return
-	var size := data.stroke_size_big if _big else data.stroke_size
-	var tip := _from * player.body_radius * data.stop_short
-	var far := tip + _from * size.x
-	var to := far.lerp(tip, s.x)
-	InkPaint.along(_mark, InkPaint.STROKE, far + _from * 8.0, to, size.y * 1.35, Color(data.stroke_ink, data.stroke_ink.a * s.y))
-	InkPaint.along(_mark, InkPaint.STROKE, far, to, size.y, Color(data.stroke_color, data.stroke_color.a * s.y))
+	var pts := data.stroke_points(_from, _big, SEGS)
+	var half := data.stroke_thick * (data.big_scale if _big else 1.0) * 0.5
+	var atlas := data.stroke_tex as AtlasTexture
+	var tex := atlas.atlas if atlas else data.stroke_tex
+	var r := Rect2(atlas.region.position / tex.get_size(), atlas.region.size / tex.get_size()) if atlas else Rect2(0, 0, 1, 1)
+	for i in SEGS + 1:
+		var side := (pts[mini(i + 1, SEGS)] - pts[maxi(i - 1, 0)]).orthogonal().normalized() * half
+		var u := float(i) / SEGS
+		var x := r.end.x - r.size.x * u
+		_batch.points.append(pts[i] + side)
+		_batch.points.append(pts[i] - side)
+		_batch.uvs.append(Vector2(x, r.position.y))
+		_batch.uvs.append(Vector2(x, r.end.y))
+		var c := Color(data.stroke_color, data.stroke_color.a if u >= s.x and u <= s.y else 0.0)
+		_batch.colors.append(c)
+		_batch.colors.append(c)
+		if i < SEGS:
+			_batch.indices.append_array(InkBatch.ribbon_idx(i * 2))
+	_batch.flush(_mark, tex)
