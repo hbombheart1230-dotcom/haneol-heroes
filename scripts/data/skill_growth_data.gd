@@ -130,7 +130,11 @@ func judge_size(d: SkillDef) -> float:
 
 
 ## 그 기술의 그 경지(level)에서의 크기 배율: growth_size가 있으면 그 단계 값 (judge_size와 같은 셈), 없으면 공통 size_at. 읽는 글·조준 길 폭용.
-func size_for(d: SkillDef, level: int) -> float:
+## prop = 그 속성 (폭만 따로 크는 기술이 있다: SkillDef.width_growth).
+func size_for(d: SkillDef, level: int, prop: StringName = &"") -> float:
+	if prop == &"width" and d != null and not d.width_growth.is_empty():
+		var w := d.width_growth if mode == 0 and not CardFree.on or d.width_growth_hard.is_empty() else d.width_growth_hard
+		return w[mini(_wide(level), w.size() - 1)]
 	if d != null and not d.growth_size.is_empty():
 		return d.growth_size[mini(_wide(level), d.growth_size.size() - 1)]
 	return size_at(level)
@@ -193,7 +197,7 @@ func scaled_def(d: SkillDef) -> SkillDef:
 		return _free_capped(d, d)
 	var k := judge_size(d)
 	var top := is_top(d)
-	if is_equal_approx(k, 1.0) and not top:
+	if is_equal_approx(k, 1.0) and not top and d.width_growth.is_empty():
 		return _free_capped(d, d)
 	var c := d.duplicate() as SkillDef
 	for n in hit_props:
@@ -201,7 +205,7 @@ func scaled_def(d: SkillDef) -> SkillDef:
 			continue
 		var v: Variant = c.get(n)
 		if typeof(v) == TYPE_FLOAT and float(v) > 0.0:
-			c.set(n, float(v) * k)
+			c.set(n, float(v) * (size_for(d, d.vfx_level, &"width") if n == "width" else k))
 	if top:
 		add_top(c)
 	return _free_capped(c, d)

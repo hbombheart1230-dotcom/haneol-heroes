@@ -55,6 +55,31 @@ func test_wide_cards_spread_the_bands_to_the_hit_edge() -> void:
 	assert_float(was).is_greater(40.0)
 
 
+## 굵기의 끝은 보통 74 · 어려움 80 (사용자 12-21, 29의 끝), 장마다 고르게 굵어지고 길이는 예전 곡선 그대로 (32).
+func test_width_ends_at_74_and_80_in_even_steps() -> void:
+	var g := SkillGrowthData.get_default()
+	var mode := SkillGrowthData.mode
+	var card: UpgradeDef = YI.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pado_long")[0]
+	for m in [0, 1, 2]:
+		SkillGrowthData.mode = m
+		var top := g.row_full()
+		var last := 0.0
+		for k in top + 1:
+			var d := (YI.kit.dash as PadoSkill).duplicate() as PadoSkill
+			for i in k:
+				d.width *= card.mods[0].value
+			d.vfx_level = SkillRows.level_for(k, 0)
+			var s := g.scaled_def(d) as PadoSkill
+			assert_float(s.length).is_equal_approx(d.length * d.growth_size[k], 0.1)
+			if k > 0:
+				assert_float(s.width - last).is_equal_approx((74.0 - 35.2) / 3.0 if m == 0 else (80.0 - 35.2) / 4.0, 0.2)
+			else:
+				assert_float(s.width).is_equal_approx(35.2, 0.1)
+			last = s.width
+		assert_float(last).is_equal_approx(74.0 if m == 0 else 80.0, 0.1)
+	SkillGrowthData.mode = mode
+
+
 ## 넓게 0장이면 많이를 몇 장 모아도 띠 자리·굵기가 예전 셈 그대로.
 func test_bands_stay_as_they_were_without_wide_cards() -> void:
 	var g := SkillGrowthData.get_default()
