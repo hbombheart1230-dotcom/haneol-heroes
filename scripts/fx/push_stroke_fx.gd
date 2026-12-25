@@ -14,7 +14,7 @@ var _t := 0.0
 
 ## 치는 순간 (EnemyAttackFx.strike): 미는 찌르기이고 그 대장에 자료가 있으면 이것만 긋고 true.
 static func strike(e: Enemy, d: EnemyAttackData) -> bool:
-	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
+	var s := e.data.attack_fx.element if e.data and e.data.attack_fx else null  # 제 원소만: 무대 원소를 빌려 쓰는 중장·졸병에게는 안 번지게
 	var f := Feedback.instance
 	if s == null or s.push == null or not pushes(d) or e.attack == null or f == null or f.fx == null:
 		return false

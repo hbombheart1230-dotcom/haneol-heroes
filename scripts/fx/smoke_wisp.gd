@@ -6,11 +6,16 @@ extends RefCounted
 
 const N := 13  ## 마디 수
 const STEPS := 24
-## 두 가닥의 굽이 (둘이 서로 꼬이지 않는 짝) · 바닥에서 옆으로 · 높이 몫 · 굵기 몫. 셋째부터(정예)는 다시 처음부터.
-const PAIR := [[1.8, -7.0, 1.0, 1.0], [0.4, 8.0, 0.68, 0.78]]
+const AGES := 64  ## 나이를 이만큼으로 나눠 만들어 둔다 (한 칸 = 한 틀 남짓)
+const UNITS_MAX := 1024
+## 두 가닥의 굽이 (둘이 서로 꼬이지 않는 짝) · 바닥에서 옆으로 · 높이 몫 · 굵기 ÷ 높이. 셋째부터(정예)는 다시 처음부터.
+const PAIR := [[1.8, -7.0, 1.0, 0.12], [0.4, 8.0, 0.68, 0.138]]
 const ASH := Color(0.77, 0.79, 0.81)
 
 static var _ways: Dictionary = {}
+static var _units: Dictionary = {}
+static var _ladders: Dictionary = {}
+static var _tint := Color.TRANSPARENT
 
 
 ## 굽이 bend의 길 (높이 1, 순수): 위로 갈수록 크게 굽이치다 끝에서 말린다.
@@ -46,27 +51,57 @@ static func half(v: float, k: float, width: float) -> float:
 	return width * 0.5 * pow(maxf(sin(PI * pow(v, 0.75)), 0.0), 0.7) * (0.8 + 0.8 * k)
 
 
-static func add(into: InkBatch, foot: Vector2, k: float, height: float, width: float, bend: float, side: float, color: Color) -> void:
+## 높이 1짜리 한 가닥의 [점, 색] — 굽이·나이 칸마다 한 번만 만들어 두고, 그릴 때는 옮겨 붙이기만 한다 (한꺼번에 서른이 쓰러져도 마디 셈이 없게).
+static func unit(step: int, aspect: float, bend: float, color: Color) -> Array:
+	if color != _tint:  # 색은 느낌 자료 하나라 늘 같다
+		_tint = color
+		_units.clear()
+	var key := step + 100 * (roundi(aspect * 1000.0) + 1000 * roundi(bend * 100.0))
+	var got: Variant = _units.get(key)
+	if got != null:
+		return got
+	var k := float(step) / AGES
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
 	var s := span(k)
-	if s.y - s.x < 0.03:
-		return
-	var path := way(bend)
-	var a := color.a * (1.0 - smoothstep(0.5, 1.0, k))
-	var base := into.points.size()
-	for i in N:
-		var v := float(i) / (N - 1)
-		var u := lerpf(s.x, s.y, v)
-		var p := foot + at(path, u, k, height, side)
-		var o := (at(path, u + 0.03, k, height, side) - at(path, u - 0.03, k, height, side)).normalized().orthogonal() * half(v, k, width) * side
-		into.points.append(p - o)
-		into.points.append(p - o * 0.45)
-		into.points.append(p + o * 0.15)
-		into.points.append(p + o)
-		into.colors.append(Color(ASH, 0.0))
-		into.colors.append(Color(ASH, a * 0.55))
-		into.colors.append(Color(color, a * (0.7 + 0.3 * sin(u * 15.0 + bend * 9.0))))  # 붓결처럼 짙고 옅게
-		into.colors.append(Color(color, 0.0))
-		if i > 0:
+	if s.y - s.x >= 0.03:
+		var path := way(bend)
+		var a := color.a * (1.0 - smoothstep(0.5, 1.0, k))
+		for i in N:
+			var v := float(i) / (N - 1)
+			var u := lerpf(s.x, s.y, v)
+			var p := at(path, u, k, 1.0, 1.0)
+			var o := (at(path, u + 0.03, k, 1.0, 1.0) - at(path, u - 0.03, k, 1.0, 1.0)).normalized().orthogonal() * half(v, k, aspect)
+			pts.append_array([p - o, p - o * 0.45, p + o * 0.15, p + o])
+			cols.append_array([Color(ASH, 0.0), Color(ASH, a * 0.55), Color(color, a * (0.7 + 0.3 * sin(u * 15.0 + bend * 9.0))), Color(color, 0.0)])  # 붓결처럼 짙고 옅게
+	if _units.size() >= UNITS_MAX:
+		_units.clear()
+	_units[key] = [pts, cols]
+	return _units[key]
+
+
+## 첫 점 번호 → 한 가닥의 세모 차례 (늘 같은 값이라 한 번만).
+static func _ladder(base: int) -> PackedInt32Array:
+	var got: Variant = _ladders.get(base)
+	if got == null:
+		var out := PackedInt32Array()
+		for i in N - 1:
 			for j in 3:
-				var q := base + (i - 1) * 4 + j
-				into.indices.append_array(PackedInt32Array([q, q + 1, q + 5, q, q + 5, q + 4]))
+				var q := base + i * 4 + j
+				out.append_array([q, q + 1, q + 5, q, q + 5, q + 4])
+		got = out
+		if _ladders.size() < UNITS_MAX:
+			_ladders[base] = out
+	return got
+
+
+## aspect = 굵기 ÷ 높이, side = ±1 (좌우 뒤집기).
+static func add(into: InkBatch, foot: Vector2, k: float, height: float, aspect: float, bend: float, side: float, color: Color) -> void:
+	var m := unit(roundi(clampf(k, 0.0, 1.0) * AGES), aspect, bend, color)
+	var pts: PackedVector2Array = m[0]
+	if pts.is_empty():
+		return
+	var base := into.points.size()
+	into.points.append_array(Transform2D(Vector2(height * side, 0.0), Vector2(0.0, height), foot) * pts)
+	into.colors.append_array(m[1])
+	into.indices.append_array(_ladder(base))

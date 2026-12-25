@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 이만주 사냥 도약 착지 (30): 내려찍은 땅이 같은 얼음판으로 깨진다. 필살의 끝(limanju_finale)보다 확실히 작고, 멈칫 없이 바로.
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+disc = true
+run = 0.1
+life = 0.75

@@ -42,7 +42,6 @@ smoke_count = 2
 smoke_drift_x = 10.0
 smoke_rise = Vector2(-16, -8)
 smoke_life = Vector2(0.8, 1)
-smoke_size = Vector2(12, 15)
 smoke_height = Vector2(100, 124)
 smoke_alpha = 0.85
 ring_time = 0.5

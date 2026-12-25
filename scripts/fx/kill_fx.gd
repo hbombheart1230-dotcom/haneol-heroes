@@ -81,7 +81,7 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 			var w: Array = SmokeWisp.PAIR[i % SmokeWisp.PAIR.size()]
 			_bits.append({"kind": "smoke", "pos": pos + Vector2(side * float(w[1]) * (1.0 + i / 2), 0.0), "t": 0.0,
 				"vel": Vector2(side * signf(float(w[1])) * _b.smoke_drift_x, _rand(_b.smoke_rise)), "life": _rand(_b.smoke_life),
-				"r": _rand(_b.smoke_size) * float(w[3]), "h": _rand(_b.smoke_height) * float(w[2]),
+				"r": float(w[3]), "h": _rand(_b.smoke_height) * float(w[2]),
 				"seed": float(w[0]) + 0.1 * VfxRng.range_i(-1, 1), "side": side if i < 2 else -side})
 	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
 		_bits.pop_front()

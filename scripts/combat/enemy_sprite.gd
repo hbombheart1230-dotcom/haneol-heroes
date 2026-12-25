@@ -5,6 +5,7 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+const STRIKE_BASE := 4.0  ## 치기 직전 호박빛의 양도 알파에 (셰이더 strike_v)
 ## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
 ## 순신 기술에 맞으며 예고하는 대장이 흰 실루엣이 되어 예고가 묻히던 것). 보이는 것만, 판정·시간 그대로.
 const TELL_HIT_FLASH := 0.3
@@ -298,6 +299,10 @@ static func flash_color(e: Enemy) -> Color:
 		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
 	elif striking:  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
+		if e.sprite and e.sprite.material and BossCounter.glow(e) == Color.WHITE and e.modulate.a >= 0.99:  # 호박빛: 양을 알파에 실어 셰이더로 (맞은 번쩍과 같은 길). 비치는 가짜 분신은 부모 알파가 곱해져 양이 깨지니 예전 길
+			var ts := TellShowData.get_default()
+			var since := ts.flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time) - (e.attack.strike_left() if ts.no_floor(e.difficulty_mode) else e.attack.windup_left())
+			return Color(base, STRIKE_BASE + ts.strike_body(since))
 		c = base * Enemy.ai_data().strike_flash
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0

@@ -12,7 +12,7 @@ bosses = {
 "myeongnyang_kurushima": {"flame": 0.0, "n": 14, "px": Vector2(5, 12), "drop": 1300.0, "up": Vector2(240, 420), "reach": Vector2(0.30, 0.90)},
 "jurchen_chieftain": {"flame": 0.0, "n": 14, "px": Vector2(4, 10), "drop": 160.0, "up": Vector2(50, 150), "reach": Vector2(0.30, 0.90)},
 "yodong_murongxi": {"flame": 0.0, "n": 11, "px": Vector2(8, 20), "drop": 1100.0, "up": Vector2(200, 360), "reach": Vector2(0.40, 1.00)},
-"four_garrisons_chief": {"flame": 0.0, "n": 11, "px": Vector2(8, 20), "drop": 1100.0, "up": Vector2(200, 360), "reach": Vector2(0.40, 1.00)},
+"four_garrisons_chief": {"flame": 0.0, "n": 5, "px": Vector2(8, 20), "drop": 1100.0, "up": Vector2(200, 360), "reach": Vector2(0.40, 1.00)},
 "boss_general": {"flame": 0.0, "n": 11, "px": Vector2(8, 19), "drop": 1200.0, "up": Vector2(200, 340), "reach": Vector2(0.30, 0.90)},
 "silla_relief_chief": {"flame": 0.0, "n": 11, "px": Vector2(8, 19), "drop": 1200.0, "up": Vector2(200, 340), "reach": Vector2(0.30, 0.90)},
 "chochungdo2_mantis": {"flame": 0.0, "n": 12, "px": Vector2(7, 15), "drop": 200.0, "up": Vector2(70, 190), "reach": Vector2(0.40, 1.10)},

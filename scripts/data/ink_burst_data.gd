@@ -43,7 +43,6 @@ extends Resource
 @export var smoke_drift_x: float = 10.0
 @export var smoke_rise: Vector2 = Vector2(-16.0, -8.0)
 @export var smoke_life: Vector2 = Vector2(0.8, 1.0)
-@export var smoke_size: Vector2 = Vector2(12.0, 15.0)
 @export var smoke_height: Vector2 = Vector2(100.0, 124.0)
 @export var smoke_alpha: float = 0.85
 ## 정예·보스 금빛 고리.

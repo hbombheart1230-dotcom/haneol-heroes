@@ -10,6 +10,8 @@ extends SceneTree
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름 | resource_name | sub_resource id(M_hook 등)> = 그 기술만 (판의 기술 번호 0). HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_FXVOL=1 = 기술마다 효과 볼륨·영웅 단계 대비 % 줄 (FXVOL, docs/fx_volume.md). HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
+## HH_BOARD_FAR=1 = 예고 직전 대장을 HH_BOARD_SPOT만큼 떨어뜨림 (30).
+## HH_BOARD_ROOT=1 = 묶는 기술이면 치는 순간 정말 묶음 (30).
 ## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
 ##
 ## 주의 (12-25): 이 도구는 시계(GameTime.clock)를 묶어 같은 칸 = 같은 순간으로 만든다. 그런데 GameTime.clock이 묶이면 안 그리는 그림이 많아
@@ -151,14 +153,25 @@ func _run() -> void:
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
-		for again in 900:  # 아군 장면의 고요(29) 동안은 예고가 안 선다: 설 때까지 다시
-			if e.attack.begin_windup(e.global_position, player):
-				break
-			player.global_position = at
-			await process_frame
-			e.attack.hold_left = 0.0
-			e.attack.data = m[1]
-			e.attack.state = EnemyAttack.State.READY
+		if OS.get_environment("HH_BOARD_FAR") == "1":  # 사이가 보여야 하는 기술 (줄·탄): 예고가 정말 시작될 때까지 (안내 띠·이름 띠 동안은 안 시작돼 그새 걸어왔다) 거리를 붙든다
+			e.global_position = at - spot
+			for i in 600:
+				if e.attack.begin_windup(e.global_position, player):
+					break
+				e.attack.hold(1.0)
+				await process_frame
+				player.global_position = at
+				e.global_position = at - spot
+				e.attack.data = m[1]
+		else:
+			for again in 900:  # 아군 장면의 고요(29) 동안은 예고가 안 선다: 설 때까지 다시
+				if e.attack.begin_windup(e.global_position, player):
+					break
+				player.global_position = at
+				await process_frame
+				e.attack.hold_left = 0.0
+				e.attack.data = m[1]
+				e.attack.state = EnemyAttack.State.READY
 		EnemyActions.on_windup(e)
 		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
 			FxVolumeMeter.show_tell(e, false)
@@ -176,6 +189,8 @@ func _run() -> void:
 			await (RenderingServer.frame_post_draw if clip or vol else process_frame)
 			_clip(clip, cdir, cn)
 			_vol(tell, vbase, vn)
+		if OS.get_environment("HH_BOARD_ROOT") == "1" and (m[1] as EnemyAttackData).root_time > 0.0:  # 무적이라 안 걸리는 묶기를 건다 (걸린 뒤의 그림)
+			player.cc_guard.root(e, (m[1] as EnemyAttackData).root_time, 0.5)
 		if clip:  # 친 순간 = 예고 고리의 마지막 칸(상태가 바뀐 뒤 찍힘): 전후 판이 칸 이름(ms)을 맞추게 (12-21)
 			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
 			fh.store_string(str(int(cn[0]) - 1))

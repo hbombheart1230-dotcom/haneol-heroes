@@ -89,6 +89,9 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 		play(m, fx, pos, dir, length)
 	elif has_own(m, fx):
 		return false
+	elif piece_of(fx) and piece_of(fx).road:
+		var l := road_line(pos, dir, length, m.band_width)
+		RoadFx.play(piece_of(fx).road, l["a"], l["a"] + (l["aim"] as Vector2) * float(l["len"]), l["w"])
 	else:
 		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
 	return true
@@ -133,6 +136,11 @@ static func line(pos: Vector2, dir: Vector2, length: float, width: float, from: 
 		aim = -aim
 	var n := maxf(length, width)
 	return {"a": pos - aim * n * 0.5, "aim": aim, "len": n, "w": minf(length, width)}
+
+
+## 길 효과의 길: 늘 띠가 놓인 쪽(dir)으로 달린다. 돌진 양옆 띠는 0.15초 늦게 터져 그때 대장은 이미 저쪽 끝이라, 가까운 끝에서 그으면 금이 거꾸로 달렸다.
+static func road_line(pos: Vector2, dir: Vector2, length: float, width: float) -> Dictionary:
+	return line(pos, dir, length, width, pos - (dir.normalized() if length >= width else dir.normalized().orthogonal()) * 10.0)
 
 
 ## 네모 띠의 획 (순수, 시험용): 쏜 적에 가까운 구석 → 맞은편 구석. 획 비율이 그림 그대로라 뭉개지지 않는다. 띠 밖으로 안 나간다.
