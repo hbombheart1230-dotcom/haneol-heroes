@@ -125,7 +125,7 @@ func test_the_star_is_a_plain_one_however_grown() -> void:
 
 ## 떨어지는 동안만, 떨어질 자리 둘레의 적만 바늘 타격 그림을 쉰다. 끝나면 해시계는 제 것 그대로.
 func test_needle_art_rests_only_near_the_falling_star() -> void:
-	var run := _cast([[Vector2(-60, 0), UnframedBoss.of(BOSS)], [Vector2(295, 0), SOLDIER]])
+	var run := _cast([[Vector2(-60, 0), UnframedBoss.of(BOSS)], [Vector2(275, 0), SOLDIER]])
 	var dial := ctx.skill
 	_spin(run, run.sweep * 0.5 + run.eff.rise_time + 0.06)
 	assert_object(ctx.skill).is_not_same(dial)
