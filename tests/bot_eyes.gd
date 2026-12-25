@@ -60,6 +60,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_info[a]["notice"] += BotFocus.meet(_info[a], a, p, sim.player.dash_distance, now)  # 봇 22-사람: 앞 판단이 안 끝났으면 밀린다
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
+		BotFloorShown.tick(inf, a, now)
 		var blind := bool(inf["missed"])
 		_relook(inf, now)
 		if blind and not bool(inf["missed"]):
@@ -131,7 +132,7 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 		TellShowData.Mode.NONE:
 			return ts.keeps_floor(a.data)
 		TellShowData.Mode.LATE:
-			return ts.keeps_floor(a.data) or ts.late_window - a.windup_left() >= float(inf["delay"])
+			return ts.keeps_floor(a.data) or ts.late_window - a.windup_left() >= float(inf["delay"]) or BotFloorShown.known(inf, a, now)
 	return true
 
 

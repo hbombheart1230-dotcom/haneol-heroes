@@ -292,6 +292,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["focus"] = BotFocus.c
 	d["target"] = BotTarget.c
 	d["arrow"] = BotArrow.c
+	if BotFloorShown.ON:
+		d["shown"] = BotFloorShown.held
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c
 	if BotWorldLog.ON:
