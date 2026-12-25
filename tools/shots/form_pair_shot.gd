@@ -82,12 +82,17 @@ func _name_over_a_crowd(m: Node, out: String) -> void:
 		var a := list[i].attack
 		a.state = EnemyAttack.State.READY
 		a.begin_windup(list[i].global_position, p)
-		a.tick(0.04 * (list.size() - i), list[i].global_position, p)
-		list[i].queue_redraw()
+		a.tick(0.03 * (list.size() - i), list[i].global_position, p)
 	for f in 80:
+		for e in list:
+			e.queue_redraw()
+			for c in e.get_children():
+				if c is TelegraphRim:
+					c.queue_redraw()
 		await RenderingServer.frame_post_draw
 		if f in [6, 14, 34, 66, 78]:
 			root.get_texture().get_image().save_png("%s/name_%02d.png" % [out, f])
+	print("[글] 겨누는 적 %d / %d, 첫 띠 멈춤 %s" % [list.filter(func(e: Enemy) -> bool: return e.attack.state == EnemyAttack.State.WINDUP).size(), list.size(), TellUnderUi.banner_holding()])
 	for e in list:
 		e.queue_free()
 

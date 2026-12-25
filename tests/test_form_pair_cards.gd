@@ -111,6 +111,28 @@ func test_a_hand_with_a_pair_is_as_tall_as_usual() -> void:
 		assert_int(UpgradeCardLayout.rows(c, c.choices[1], c.card_rect(1)).size()).is_equal(3)
 
 
+## 밑에서 적이 겨누면 붓글씨의 먹이 걷히고, 끝나면 다시 짙어진다.
+func test_the_brush_name_thins_over_a_warning() -> void:
+	var b: FormNameBrush = auto_free(FormNameBrush.new())
+	add_child(b)
+	b.size = Vector2(720, 1600)
+	b.write("검기 폭풍")
+	b.step(0.2)
+	assert_float(b._dim).is_equal(1.0)
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/chaser.tres")
+	add_child(e)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	e.global_position = b.get_viewport().get_canvas_transform().affine_inverse() * b._band().get_center()
+	e.attack.target_point = e.global_position
+	e.attack.state = EnemyAttack.State.WINDUP
+	b.step(0.2)
+	assert_float(b._dim).is_equal_approx(TellUnderUi.DIM, 0.01)
+	e.attack.state = EnemyAttack.State.READY
+	b.step(0.2)
+	assert_float(b._dim).is_equal(1.0)
+
+
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.
 func test_the_cut_runs_top_to_bottom() -> void:
 	var r := Rect2(10, 20, 184, 184)

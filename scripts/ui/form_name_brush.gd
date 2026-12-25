@@ -1,12 +1,14 @@
 class_name FormNameBrush
 extends Control
 ## 변형·짝패를 고르고 싸움으로 돌아갈 때 그 이름이 붓글씨로 한 번 짧게 써진다 (32). 다른 패 화면이 이어 뜨면 닫힐 때까지 기다린다.
-## 입력을 막지 않는다. 크기·시간은 FormPairUiData.
+## 입력을 막지 않는다. 밑에 적 예고가 있으면 먹은 걷히고 글자도 옅어진다 (TellUnderUi). 크기·시간은 FormPairUiData.
 
 const OUTLINE := 12
 
 var text: String = ""
 var _t := 0.0
+## 예고 위에서 옅어진 정도 (1 = 그대로).
+var _dim := 1.0
 var _clip: Control
 var _pen: Control
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 func write(p_text: String) -> void:
 	text = p_text
 	_t = 0.0
+	_dim = 1.0
 
 
 ## 지금 쓰는 중인가.
@@ -51,6 +54,7 @@ func step(real_delta: float) -> void:
 		text = ""
 	_clip.visible = text != ""
 	var r := _band()
+	_dim = move_toward(_dim, TellUnderUi.alpha_for(self, r), real_delta / maxf(d.name_dim_time, 0.01))
 	_clip.size = Vector2(r.position.x + r.size.x * written() - _px() * 0.6 * (1.0 - written()), size.y)  # 글자는 붓끝 바로 뒤까지
 	queue_redraw()
 	_pen.queue_redraw()
@@ -87,12 +91,13 @@ func _draw() -> void:
 	var ts := tex.get_size()
 	for grow: float in [1.0, 0.7]:  # 두 번 겹쳐 가운데를 짙게
 		var h := r.size.y * grow
-		draw_texture_rect_region(tex, Rect2(r.position.x, r.get_center().y - h * 0.5, r.size.x * k, h), Rect2(ts.x * (1.0 - k), 0, ts.x * k, ts.y), Color(UiStyle.INK, 0.7 * alpha()))
+		draw_texture_rect_region(tex, Rect2(r.position.x, r.get_center().y - h * 0.5, r.size.x * k, h), Rect2(ts.x * (1.0 - k), 0, ts.x * k, ts.y), Color(UiStyle.INK, 0.7 * alpha() * _dim))
 
 
 func _draw_name() -> void:
 	if text == "":
 		return
 	var px := _px()
-	UiStyle.text(_pen, UiStyle.TITLE_FONT, Vector2(0, size.y * FormPairUiData.get_default().name_y + px * 0.36), text, px, Color(UiStyle.PAPER, alpha()), size.x,
-		Color(0, 0, 0, 0.9 * alpha()), OUTLINE)
+	var a := alpha() * maxf(_dim, FormPairUiData.get_default().name_dim_floor)
+	UiStyle.text(_pen, UiStyle.TITLE_FONT, Vector2(0, size.y * FormPairUiData.get_default().name_y + px * 0.36), text, px, Color(UiStyle.PAPER, a), size.x,
+		Color(0, 0, 0, 0.9 * a), OUTLINE)
