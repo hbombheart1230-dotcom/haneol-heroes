@@ -6,6 +6,8 @@ extends Node2D
 ## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 때는 on_land가 알린다.
 
 const FLY := 0.3
+const NEAR := 110.0   ## 첫 나비가 고르는 가장 가까운 거리
+const APART := 0.6    ## 첫 나비 길 사이 각 (라디안)
 const FLY_IN := 0.42
 const STAY := 0.5
 const DRY := 0.35
@@ -30,7 +32,7 @@ static func spread(ctx: SkillContext, at: Vector2, hops: Array, size: float) -> 
 		return null
 	for i in hops.size():
 		var h: Array = hops[i]
-		n._add(SaBrushBatch.arc((h[0] as Vector2) - at, (h[1] as Vector2) - at, 0.26 if i % 2 == 0 else -0.26), h[2], size * (1.0 if float(h[2]) <= 0.01 else 0.8))
+		n._add(SaBrushBatch.arc((h[0] as Vector2) - at, (h[1] as Vector2) - at, 0.26 if i % 2 == 0 else -0.26), h[2], size * (1.0 if float(h[2]) <= 0.01 else 0.75))
 	n._ready_fx()
 	return n
 
@@ -42,8 +44,13 @@ static func hops_of(from: Node2D, foes: Array, first: int, jump: float) -> Array
 	left.sort_custom(func(x: Node2D, y: Node2D) -> bool: return x.global_position.distance_squared_to(c) < y.global_position.distance_squared_to(c))
 	var hops: Array = []
 	var seats: Array = []
-	for e: Node2D in left.slice(0, first):
-		if e.global_position.distance_to(c) <= jump:
+	for near: float in [NEAR, 0.0]:  # 먼저 조금 떨어진 적에게 (날아가는 것이 보이게), 모자라면 바로 옆도
+		for e: Node2D in left.duplicate():
+			var way := e.global_position - c
+			if hops.size() >= first or way.length() > jump or way.length() < near:
+				continue
+			if seats.any(func(o: Node2D) -> bool: return absf(way.angle_to(o.global_position - c)) < APART):
+				continue  # 방향이 겹치지 않게: 부채로 퍼진다
 			hops.append([c, e.global_position, 0.0, e])
 			seats.append(e)
 			left.erase(e)
@@ -135,7 +142,7 @@ func _draw_low() -> void:
 			var head := 1.0 - pow(1.0 - k, 1.7)
 			var tail := clampf((_t - starts[i] - fly * 0.6) / 0.75, 0.0, 1.0)
 			var w := sizes[i] * (1.15 if pass_i == 0 else 0.62)
-			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, (1.0 - tail * 0.6) * (1.0 if pass_i == 0 else 0.7)), tail * 0.96, head, true)
+			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, (1.0 - tail * 0.6) * (1.0 if pass_i == 0 else 0.85)), tail * 0.96, head, true)
 	b.flush(_low, SaBrushBatch.STROKE)
 
 

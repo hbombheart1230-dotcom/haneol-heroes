@@ -91,7 +91,7 @@ func _run() -> void:
 					player.set("_dash_start_pos", spot + DASH[0])
 					player.global_position = spot + DASH[1]
 				caster.cast(SLOTS[slot], 0.0)
-			if slot == &"tap" and f == 30 and mode == "sweep":
+			if slot == &"tap" and f == 14 and mode == "sweep":
 				_spread(ctx, foes)
 			if slot == &"tap" and f == 8 and mode == "focus":
 				SaFlutterFx.prey(ctx, boss, boss.body_radius * boss.size_mult + 26.0, 9, 74.0)
@@ -122,7 +122,7 @@ func _run() -> void:
 
 ## 물린 적(떼 옆쪽) → 옆 다섯 → 그 바깥 하나씩.
 func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
-	SaFlutterFx.spread(ctx, foes[3].global_position, SaFlutterFx.hops_of(foes[3], foes, 5, 300.0), 70.0)
+	SaFlutterFx.spread(ctx, foes[4].global_position, SaFlutterFx.hops_of(foes[4], foes, 5, 330.0), 104.0)
 
 
 func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
