@@ -159,9 +159,9 @@ func _paint_bark() -> void:
 			continue
 		var thick: float = c["thick"]
 		for t: Array in c["twigs"]:
-			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, _gone() * 0.7, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
-		SaPlumBrush.branch(b, c["knots"], thick, a, _gone() * 0.7, minf(k, 1.0))
-		SaPlumBrush.branch(b, c["root"], thick, a, _gone() * 0.7, minf(k * 3.0, 1.0))
+			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, 0.0, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
+		SaPlumBrush.branch(b, c["knots"], thick, a, 0.0, minf(k, 1.0))
+		SaPlumBrush.branch(b, c["root"], thick, a, 0.0, minf(k * 3.0, 1.0))
 	b.flush(_bark, SaBrushBatch.STREAK)
 
 
