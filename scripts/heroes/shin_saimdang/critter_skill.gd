@@ -238,7 +238,7 @@ func _spill(from: Enemy, ctx: SkillContext, life: float, once: Array = [false]) 
 		room = mini(spill, shown_max - _alive_of(ctx.player) if finished() else max_alive - ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return _counts(n, ctx.player)).size())
 	if once[0] and finished():
 		once[0] = false
-		room = spill
+		room = mini(spill, shown_max + 2 - _alive_of(ctx.player))  # 어느 순간에도 열까지
 	return _split(from, ctx, life, room, false)
 
 
@@ -253,6 +253,7 @@ func _split(from: Enemy, ctx: SkillContext, life: float, room: int, back: bool) 
 	for i in room:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
 		c.spilled = true
+		c.back = back
 		c.roam = not back and (i > 0 or not CritterSwat.is_boss_tier(from))  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, from.global_position + Vector2.from_angle(PI * (0.25 + 0.5 * i)) * -36.0)

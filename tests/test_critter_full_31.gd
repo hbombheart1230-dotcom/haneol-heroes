@@ -26,6 +26,8 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 			b.apply(u)
 	if ground == "정예":
 		rig.list.append(rig.enemy(_tough("elite_warrior_captain"), Vector2(0, -120)))
+	if ground == "중장병":
+		rig.list.append(rig.enemy(_tough("waegun_heavy"), Vector2(0, -120)))
 	if ground in ["떼", "섞임"]:
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))

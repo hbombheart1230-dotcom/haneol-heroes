@@ -28,8 +28,9 @@ var hop := 0.0  ## 0보다 크면 졸병을 한 입 문 뒤 이 거리(px) 안 �
 var hops := 1  ## 한 입마다 옮겨 앉는 수
 var _hopping := false
 var _hopped := 0
+var back := false  ## 떨쳐진 뒤 대장에게 되돌아온 나비: 갈라진 나비와 달리 한 입이 boss_scale을 받는다
 var seat_max := 0  ## 0보다 크면 대장급 하나에 같은 주인의 풀벌레가 이만큼까지만 앉는다
-var elite_k := 1.0  ## 정예 / 대장급을 무는 한 입의 배율 (완성: 줄인 나비의 몫)
+var elite_k := 1.0  ## 정예·중장병 / 대장급을 무는 한 입의 배율 (완성: 줄인 나비의 몫)
 var boss_k := 1.0
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
 var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고른다 (작은 나비, 털려 흩어진 벌레)
@@ -106,8 +107,8 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * (boss_k if boss else elite_k if CritterPile.rank(t) == 1 else 1.0)
-	if is_equal_approx(scale, 1.0) or t == null or (spilled and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * (boss_k if boss else elite_k if CritterPile.rank(t) >= 1 else 1.0)
+	if is_equal_approx(scale, 1.0) or t == null or (spilled and not back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
 		var id := t.get_instance_id()
