@@ -138,6 +138,7 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 	var chest := Vector2(0, -46)
 	if SkillCaster.hit_stop_on_for(p.get_tree(), p):  # 1: 세상이 멈추고 영웅만 희다
 		GameTime.stop_world(p.get_tree(), d.stop, 0.02, 0.0, true, 0.0, &"pilsal_hit")
+	HurtCue.cancel()  # 평소 맞음 신호는 물러난다 (이 연출이 맡음)
 	HeroHitFlash.hold_white(d.stop)
 	fb.kick(away, d.kick_px)  # 2: 맞은 쪽으로 한 번
 	fb.add_trauma(d.trauma, away)
@@ -158,7 +159,8 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 	if not BigMoment.fire(&"pilsal_hit"):
 		fb.play(&"thud", 0.0, 0.55)
 		fb.play(&"gugak_big", 0.0, 0.7)
-	fb.haptic(d.haptic_ms, d.haptic_amp)
+	fb._last_haptic = -INF  # 방금 나간 평소 맞음 진동을 이 진동이 대신한다 (간격 규칙에 안 걸리게)
+	HapticPlayer.request(fb, d.haptic_ms, d.haptic_amp, true)
 
 
 static func _blocked(p: Player, fb: Feedback, d: PilsalHitLookData) -> void:

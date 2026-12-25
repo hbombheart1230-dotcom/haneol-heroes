@@ -52,6 +52,8 @@ var _kick: Vector2 = Vector2.ZERO
 var _last_kill_freeze: float = -INF
 var _last_haptic: float = -INF
 var _last_haptic_power: float = 0.0  # 마지막 진동 세기 (ms × 세기, Haptics.passes_gap)
+## 맞은 뒤 내 공격 진동이 쉬는 때까지 (실제 초, HapticPlayer.hurt).
+var _haptic_rest: float = -INF
 ## 음악 재생기는 장면 밖(트리 루트)에 하나만 두어, 다시 시작(장면 다시 불러오기)해도 곡이 이어진다.
 static var _music: AudioStreamPlayer
 static var _music_tween: Tween
@@ -253,16 +255,9 @@ static func poise_broken(_pos: Vector2, armor: bool) -> void:
 	instance.haptic(instance.feel.haptic_impact_ms, instance.feel.haptic_impact_amp)
 
 
-## 타격 진동 (Haptics → 설정 "타격 진동"을 따름). haptic_min_gap 안에 다시 오면 무시 (더 센 진동만 덮어씀). 진동했으면 true.
+## 타격 진동 (HapticPlayer.request → 설정 "타격 진동"을 따름). 진동했으면 true.
 func haptic(ms: int, amplitude: float) -> bool:
-	var now := Time.get_ticks_msec() / 1000.0
-	if not Haptics.passes_gap(now - _last_haptic, feel.haptic_min_gap, ms * amplitude, _last_haptic_power):
-		return false
-	if not Haptics.pulse(ms, amplitude):
-		return false
-	_last_haptic = now
-	_last_haptic_power = ms * amplitude
-	return true
+	return HapticPlayer.request(self, ms, amplitude)
 
 
 ## 기술이 내리꽂는 순간 짧은 진동.
@@ -393,6 +388,7 @@ static func player_light_hurt() -> void:
 static func player_hurt(share: float = 0.0) -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
-		BigMoment.fire(&"hurt_big" if share >= BigMomentData.get_default().hurt_big_share else &"hurt")
+		var big := share >= BigMomentData.get_default().hurt_big_share
+		BigMoment.fire(&"hurt_big" if big else &"hurt")
 		instance.add_trauma(instance.feel.hurt_trauma)
-		HapticPlayer.cue(instance, &"hurt", instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)
+		HapticPlayer.hurt(instance, big)

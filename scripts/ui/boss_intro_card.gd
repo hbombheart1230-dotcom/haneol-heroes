@@ -65,7 +65,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.5)
-		Feedback.instance.haptic(90, 0.8)
+		HapticPlayer.request(Feedback.instance, 90, 0.8, true)
 	return true
 
 
