@@ -24,8 +24,6 @@ func _run() -> void:
 	var c: Array = CASES[kind]
 	var level := args[2] if args.size() > 2 else "normal"
 	var grunts := int(args[3]) if args.size() > 3 else 0
-	if args.has("en"):
-		Loc.apply(Loc.EN)
 	var split_on := args.has("split")  # 그리기 가르기 (영상은 못 쓴다)
 	var film := dir.path_join("film")
 	DirAccess.make_dir_recursive_absolute(film)
@@ -35,6 +33,8 @@ func _run() -> void:
 	DifficultyList.get_default().all_open = true  # 이 촬영에서만: 깬 전장 없이도 고른 난이도
 	GameSettings.difficulty_id = StringName(level)
 	var main: Node = await ShotStage.open(self, c[0], c[1])
+	if args.has("en"):
+		Loc.apply(Loc.EN)  # 연 뒤에: 설정을 읽을 때 저장된 언어로 되돌아간다
 	for i in 90:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
