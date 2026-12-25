@@ -23,6 +23,7 @@ var _wide := 900.0
 var _fall := 0.0  # 떨어지는 데 걸리는 시간 (0 = 매달림)
 var _fell := 0.0
 var _after := -1.0  # 닿은 뒤 초
+var _cut := false  # 떨어지는 사이 끊겼다
 var _left := -1.0  # 못 풀고 창이 끝난 뒤
 var _gone := -1.0  # 처마가 부서지기 시작한 뒤 초
 var _break := 0.3  # 처마가 다 부서지는 초
@@ -34,6 +35,7 @@ var _balls := SnowBalls.new()
 var _heap := SnowBalls.new()
 var _from := PackedVector2Array()  # 떨어지는 덩이: 떠난 자리 → 닿을 자리, (반지름, 늦음, 씨)
 var _to := PackedVector2Array()
+var _feet := Vector2.ZERO  # 닿을 때 대장의 발
 var _how: Array[Vector3] = []
 
 
@@ -109,15 +111,19 @@ static func heap_spot(u: float, ring: float, far: float) -> Vector2:
 	return Vector2(cos(a) * ring * lerpf(1.05, 1.75, far), sin(a) * ring * lerpf(0.42, 0.72, far) + ring * 0.1)
 
 
+## 답이 끝났다. 이미 무너지던 눈은 (떨어지는 사이 필살이 끊겨도) 마저 떨어져 쌓인다.
 func release(solved: bool) -> void:
-	if not solved:
-		_left = 0.0
-	elif _after < 0.0:
+	if solved and _after < 0.0:
 		_land()
+	elif not solved and _fall > 0.0:
+		_cut = true
+	elif not solved:
+		_left = 0.0
 
 
 func _land() -> void:
 	_after = 0.0
+	_feet = boss.global_position if is_instance_valid(boss) else Vector2.ZERO
 	for i in _to.size():  # 닿는 자리마다 가루가 낮게 퍼지고 조각이 튄다
 		var out := (_to[i] - boss.global_position).normalized() if is_instance_valid(boss) else Vector2.DOWN
 		_balls.toss(SnowBalls.Kind.PUFF, _to[i], out * VfxRng.range_f(60.0, 190.0) + Vector2(0, -VfxRng.range_f(20.0, 60.0)), VfxRng.range_f(0.5, 0.8) * d.puff_px.x, VfxRng.range_f(0.4, 0.7), 0.0, 2.4, 0.8)
@@ -152,12 +158,14 @@ func _spill(i: int, n: int) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_shake = move_toward(_shake, 0.0, delta * 30.0)
-	var done := _after > d.pile_sec if _fall > 0.0 and _left < 0.0 else _gone > _break and _balls.bits.is_empty()
+	var done := _after > d.pile_sec if _fall > 0.0 else _gone > _break and _balls.bits.is_empty()
 	if not is_instance_valid(boss) or done or _t > 40.0:
 		queue_free()
 		return
 	if _fall > 0.0 and _after < 0.0:  # 싸움 시계로: 타격 멈춤이 끼어도 닿는 순간과 기꺾이 같은 때
 		_fell = _fall - maxf(answer.fall_at - EnemyAttack.now_sec(), 0.0)
+		if _cut and _fell >= _fall:
+			_land()
 	if _left >= 0.0:
 		_left += delta
 		if boss.has_meta(PilsalShapeFx.SWEEP) or not PilsalRange.active(boss) or _left > 9.0:  # 영웅 쪽 눈사태가 이어받았다 · 필살이 접혔다
@@ -205,6 +213,7 @@ func _place() -> void:
 	queue_redraw()
 	_bits.queue_redraw()
 	if is_instance_valid(_pile):
+		_pile.global_position = boss.global_position - _feet  # 휘청이며 밀려가는 대장을 눈이 따라간다 (PilsalSlumpIn)
 		_pile.queue_redraw()
 
 

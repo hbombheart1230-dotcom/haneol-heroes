@@ -96,6 +96,8 @@ func strike() -> void:
 				VfxRng.range_f(0.16, 0.36) * b.z, VfxRng.range_f(0.45, 0.75), 900.0, 0.6)
 	for i in d.burst:
 		_puff(slot(i, d.burst), VfxRng.range_f(0.0, 90.0), 1.35, 2.0)
+	if Feedback.instance:
+		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 	_show()
 
 
@@ -175,7 +177,7 @@ func _draw() -> void:
 		var r := b.z * lerpf(0.72, 1.0, clampf(gone / d.start_px, 0.0, 1.0)) * left  # 굴러오며 커진다
 		var at := _spot(b, r)
 		var hop := absf(sin(gone / (r * 2.2 + 1.0) + b.w * TAU)) * r * 0.16 * up if _after < 0.0 else 0.0
-		_balls.add(SnowBalls.Kind.SHADE, at + Vector2(0, r * 0.3), r * 1.12, 0.0, b.w, 0.0, 1.0)
+		_balls.add(SnowBalls.Kind.SHADE, at + Vector2(0, r * 0.15) - dir * r * 0.3, r * 1.12, 0.0, b.w, 0.0, 1.0)
 		_balls.add(SnowBalls.Kind.BALL, at + Vector2(0, -hop), r, gone / (TAU * b.z), b.w, glow)
 	for b in _small:
 		var r := b.z * left
