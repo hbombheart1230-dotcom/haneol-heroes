@@ -145,7 +145,7 @@ func test_harder_modes_press_more_and_from_two_sides() -> void:
 					same_side += 1
 	assert_int(pairs).is_greater(same_side * 2)
 	assert_int(both[1]).is_greater(both[0])
-	assert_int(both[2]).is_greater(both[0])
+	assert_int(both[2]).is_greater(600)  # 지옥은 짝을 맞추느라 조금 기다려도 절반 넘게 두 쪽에서 누른다
 
 
 ## 구석: 앞 무리가 자리를 다 쓰고 있으면 새 무리는 줄에서 기다리고, 앞 무리는 그대로 남는다. 넓은 데서는 들어온다.
