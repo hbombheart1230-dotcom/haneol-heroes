@@ -111,7 +111,7 @@ func _draw_low() -> void:
 			var s := _t - starts[i] - FLY
 			if s >= 0.0:
 				var big := sizes[i] * 1.7 * lerpf(0.4, 1.0, sqrt(clampf(s / 0.12, 0.0, 1.0)))
-				b.piece(ways[i][1], Vector2(1.0, 0.8) * big * (0.84 if layer == 2 else 1.0), _turns[i] + 1.1 * layer, c)
+				b.piece(ways[i][1], Vector2(1.0, 0.7 + 0.25 * (i % 3) * 0.5) * big * (0.84 if layer == 2 else 1.0), _turns[i] + 1.1 * layer, c)
 	b.flush(_low, SaBrushBatch.SPLAT)
 
 
@@ -123,8 +123,8 @@ func _draw_flow() -> void:
 			for i in ways.size():
 				var k := clampf((_t - starts[i]) / FLY, 0.0, 1.0)
 				if k > 0.0:
-					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.16 if i % 2 == 0 else -0.16)
-					b.ribbon(way, sizes[i] * (1.05 if layer == 0 else 0.5), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade()), (1.0 - _fade()) * 0.6, k)
+					var way := SaBrushBatch.arc(ways[i][0], ways[i][1], 0.3 if i % 2 == 0 else -0.24)
+					b.ribbon(way, sizes[i] * (1.5 if layer == 0 else 0.8), Color(SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _fade() * (1.0 if layer == 0 else 0.6)), (1.0 - _fade()) * 0.6, k)
 		b.flush(_flow, SaBrushBatch.STROKE)
 		return
 	if _t < _end + 0.2:
@@ -132,7 +132,7 @@ func _draw_flow() -> void:
 			for i in ways.size():
 				var k := clampf((_t - starts[i]) / PULL, 0.0, 1.0)
 				if k > 0.0:
-					b.ribbon(ways[i], 58.0 if layer == 0 else 30.0, SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET,
+					b.ribbon(ways[i], 88.0 if layer == 0 else 46.0, SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET,
 						clampf((_t - starts[i] - PULL * 0.35) / (PULL * 0.8), 0.0, 1.0), k * (2.0 - k))
 	var up := clampf((_t - _end) / 0.16, 0.0, 1.0)
 	if up > 0.0:
@@ -148,7 +148,7 @@ func _draw_flow() -> void:
 	b.flush(_flow, SaBrushBatch.STROKE)
 
 
-## 나는 방울: 높이 던져져 떨어진다 (흩뿌린 먹만). 앞은 둥근 먹 방울, 뒤로 가는 꼬리.
+## 나는 방울: 높이 던져져 떨어진다 (흩뿌린 먹만). 앞은 튄 먹, 뒤로 가는 꼬리.
 func _draw() -> void:
 	if focus:
 		return
@@ -164,8 +164,7 @@ func _draw() -> void:
 			way.append(ways[i][0].lerp(ways[i][1], u) + Vector2(0, -ways[i][0].distance_to(ways[i][1]) * 1.7 * u * (1.0 - u)))
 		tails.ribbon(way, sizes[i] * 0.34, SaBrushBatch.INK, maxf(k - 0.3, 0.0), k, true)
 		var at := SaBrushBatch.along(way, k)
-		var big := Vector2.ONE * sizes[i] * 0.62
-		beads.piece(at, big, _turns[i], SaBrushBatch.INK)
-		beads.piece(at + big * Vector2(-0.08, -0.12), big * 0.62, _turns[i] + 1.0, SaBrushBatch.VIOLET)
+		var go := (SaBrushBatch.along(way, k + 0.04) - SaBrushBatch.along(way, k - 0.04)).angle()
+		beads.piece(at, Vector2(0.95, 0.5) * sizes[i], go, SaBrushBatch.INK)  # 나는 쪽으로 길쭉한 튄 먹 (둥근 공이 아니게)
 	tails.flush(self, SaBrushBatch.LINE)
-	beads.flush(self, SaBrushBatch.DOT)
+	beads.flush(self, SaBrushBatch.SPLAT)

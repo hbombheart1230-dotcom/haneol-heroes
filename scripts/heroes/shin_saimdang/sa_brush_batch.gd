@@ -8,7 +8,6 @@ const LIGHT := Color(0.86, 0.74, 0.98)
 const LINE := preload("res://assets/vfx/brush_line.png")
 const STROKE := preload("res://assets/vfx/brush_stroke.png")
 const SPLAT := preload("res://assets/vfx/brush_splat.png")
-const DOT := preload("res://assets/vfx/brush_dot.png")
 const WING := preload("res://assets/vfx/butterfly.png")
 
 var pts := PackedVector2Array()

@@ -35,6 +35,31 @@ static func spread(ctx: SkillContext, at: Vector2, hops: Array, size: float) -> 
 	return n
 
 
+## 번질 길 고르기: from에서 가까운 first명, 그다음 앉은 적마다 아직 안 간 적 가운데 바깥쪽으로 가장 가까운 하나 (길이 안 엉키게).
+static func hops_of(from: Node2D, foes: Array, first: int, jump: float) -> Array:
+	var c := from.global_position
+	var left := foes.filter(func(e: Node2D) -> bool: return e != from and is_instance_valid(e))
+	left.sort_custom(func(x: Node2D, y: Node2D) -> bool: return x.global_position.distance_squared_to(c) < y.global_position.distance_squared_to(c))
+	var hops: Array = []
+	var seats: Array = []
+	for e: Node2D in left.slice(0, first):
+		if e.global_position.distance_to(c) <= jump:
+			hops.append([c, e.global_position, 0.0, e])
+			seats.append(e)
+			left.erase(e)
+	for seat: Node2D in seats:
+		var p := seat.global_position
+		var best: Node2D = null
+		for e: Node2D in left:
+			var way := e.global_position - p
+			if way.length() <= jump and way.dot(p - c) > 0.0 and (best == null or way.length() < best.global_position.distance_to(p)):
+				best = e
+		if best:
+			left.erase(best)
+			hops.append([p, best.global_position, FLY + 0.06 + 0.02 * hops.size(), best])
+	return hops
+
+
 static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size: float) -> SaFlutterFx:
 	var n := _make(ctx, p_foe.global_position)
 	if n == null:
@@ -108,10 +133,10 @@ func _draw_low() -> void:
 			if k <= 0.0:
 				continue
 			var head := 1.0 - pow(1.0 - k, 1.7)
-			var tail := clampf((_t - starts[i] - fly * 0.6) / 0.45, 0.0, 1.0)
-			var w := sizes[i] * (0.62 if pass_i == 0 else 0.34)
-			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, (1.0 - tail * 0.6)), tail * 0.96, head, true)
-	b.flush(_low, SaBrushBatch.LINE)
+			var tail := clampf((_t - starts[i] - fly * 0.6) / 0.75, 0.0, 1.0)
+			var w := sizes[i] * (1.15 if pass_i == 0 else 0.62)
+			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, (1.0 - tail * 0.6) * (1.0 if pass_i == 0 else 0.7)), tail * 0.96, head, true)
+	b.flush(_low, SaBrushBatch.STROKE)
 
 
 func _draw() -> void:

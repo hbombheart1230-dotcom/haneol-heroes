@@ -120,17 +120,9 @@ func _run() -> void:
 	quit()
 
 
-## 물린 적(앞줄 가운데) → 옆 다섯 → 그 옆 하나씩.
+## 물린 적(떼 옆쪽) → 옆 다섯 → 그 바깥 하나씩.
 func _spread(ctx: SkillContext, foes: Array[Enemy]) -> void:
-	var from := foes[4]
-	var near := foes.filter(func(e: Enemy) -> bool: return e != from)
-	near.sort_custom(func(x: Enemy, y: Enemy) -> bool: return x.global_position.distance_to(from.global_position) < y.global_position.distance_to(from.global_position))
-	var hops: Array = []
-	for i in 5:
-		hops.append([from.global_position, near[i].global_position, 0.0])
-	for i in 5:
-		hops.append([near[i].global_position, near[5 + i].global_position, SaFlutterFx.FLY + 0.08 + 0.02 * i])
-	SaFlutterFx.spread(ctx, from.global_position, hops, 70.0)
+	SaFlutterFx.spread(ctx, foes[3].global_position, SaFlutterFx.hops_of(foes[3], foes, 5, 300.0), 70.0)
 
 
 func _spatter(ctx: SkillContext, at: Vector2, foes: Array[Enemy]) -> void:
