@@ -307,7 +307,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"leap_count"
 op = 0
-value = 10.0
+value = 11.0
 
 [sub_resource type="Resource" id="Up_bolt_leap"]
 script = ExtResource("2_up")

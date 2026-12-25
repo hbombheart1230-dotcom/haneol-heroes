@@ -97,7 +97,7 @@ func _ready() -> void:
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
-	_live = _layer(_under, &"live", BOLT, 16, hot.merged({"pulse": LIVE_BEAT}))
+	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
@@ -280,19 +280,21 @@ func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
 	if _last_run:
 		var trunk := GwStormMesh.trunk(_last_run[1])
 		from = (_last_run[0] as Transform2D) * trunk[roundi(k * (trunk.size() - 1))]
-	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1), 6.0, w, 0.34)
+	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(GwStormMesh.LIMBS.x, GwStormMesh.LIMBS.y), 6.0, w, 0.34)
 
 
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
 func web_link(a: Vector2, b: Vector2) -> int:
-	var set_no := VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1)
-	_live.put(_along(a, b, 1.0, 1.0), _now, 0.0, set_no, 5.0, 3.0, LIVE_BEAT)
+	var set_no := VfxRng.range_i(GwStormMesh.LINKS.x, GwStormMesh.LINKS.y)
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 1.0, 0.5)
 	return set_no
 
 
 ## 2: 이어진 그 줄들이 함께 한 번 번쩍인다 (몸 위로 0.1초만).
 func web_flash(a: Vector2, b: Vector2, set_no: int) -> void:
-	_live_top.put(_along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0, 1.0), _now, 0.05, set_no, 6.0, 2.0, 0.3)
+	var xf := _along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0, 1.0)
+	_live_top.put(xf, _now, 0.03, set_no, 6.0, 6.0, 0.3)
+	_live.put(xf, _now, 0.03, set_no, 6.0, 2.0, 0.3)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).

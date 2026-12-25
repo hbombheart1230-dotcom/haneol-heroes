@@ -247,7 +247,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 
 ## 한 기둥이 꽂힌 뒤 서 있는 시간 (again = 둘째부터).
 func pillar_stay(again: bool) -> float:
-	return minf(pillar_gap - 0.02, 0.1) if again else pillar_first_stay
+	return minf(pillar_gap - 0.02, 0.1) if again or leap_count > 0 else pillar_first_stay
 
 
 ## 벼락 갈래 간판 (벽력돌파 · 벼락 길, ThunderTrailSkill.path_strike): 길 a→b를 n칸으로 나눈 가운데마다 벼락 하나씩 beat초 간격.
@@ -312,7 +312,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	var z := BoltWebZone.new()
 	z.ctx = ctx
 	z.no_art = true
-	z.wait = when
+	z.wait = when + BoltWebZone.AFTER
 	z.first = foe
 	z.at = foe.global_position
 	z.count = leap_count

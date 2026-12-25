@@ -19,7 +19,9 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"live": 8}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3, &"live": 11}
+const LIMBS := Vector2i(3, 7)  ## live 가운데 길에서 뻗는 가지 벌
+const LINKS := Vector2i(8, 10)  ## live 가운데 적과 적을 잇는 줄 벌 (잔가지 없음: 갈래는 그물이 낸다)
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
 static var _trunks: Dictionary = {}  # 길을 달리는 벼락 벌 → 줄기 길 (길에 밴 벼락이 같은 획을 쓴다)
@@ -142,6 +144,9 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 static func _live(b: Ribbons, n: int) -> void:
 	if n < 3:
 		b.ribbon(_trunks[n], 0.7, 0.9, 0.0, 1.0, 1.0)
+		return
+	if n >= LINKS.x:
+		b.ribbon(jag(Vector2.ZERO, Vector2.RIGHT, 0.12, 4), 0.8, 0.6, 0.0, 1.0, 1.0)
 		return
 	var limb := jag(Vector2.ZERO, Vector2.RIGHT, 0.15, 4)
 	b.ribbon(limb, 1.0, 0.5, 0.0, 1.0, 1.0)
