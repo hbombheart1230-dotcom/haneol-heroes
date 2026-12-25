@@ -208,6 +208,7 @@ static func guard_spot(p: FoePairs, hero: Node2D) -> Vector2:
 static func _turn_guard(p: FoePairs, hero: Node2D, delta: float) -> void:
 	var top := deg_to_rad(p.move.guard_turn) * delta
 	p.axis = p.axis.rotated(clampf(p.axis.angle_to(hero.global_position - p.waiter.global_position), -top, top))
+	p.axis = p.axis.normalized() * move_toward(p.axis.length(), p.move.guard_dist, 120.0 * delta)  # 덜 벌어진 채 겨누기 시작했으면 마저 벌린다
 	p.spot = p.waiter.global_position + p.axis
 	_to(p, p.herder, p.spot, false)
 
