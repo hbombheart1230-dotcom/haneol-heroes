@@ -27,6 +27,8 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotGroggyLog.tick(boss, p, now)
 	BotFirstSight.watch(boss, now)
 	BotMood.tick(bot, now)
+	BotHitWhy.wave = wave
+	BotHitWhy.watch(p, list, DT)
 	var seen := BotEyes.update(bot, list, now)
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
 	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)
@@ -68,6 +70,9 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		hz = true
 		BotFloorSee.moving = true
 	var target: Enemy = boss if boss else bot._nearest(list)
+	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
+		var hop := BotDashHabit.tick(bot, target, boss, seen, act, not hz and not BotAnswer.solving and not BotAnswer.walking and not BotFloorSee.keep_out, now)
+		act = hop if hop != "" else act
 	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
 	if act == "" and not hz:
 		if ans:
@@ -84,15 +89,18 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if bot.dash_attack and target and may_dash_attack(BotAnswer.solving, BotAnswer.walking, BotFloorSee.keep_out):
-			bot._dash_attack(target)
+		if target and may_dash_attack(BotAnswer.solving, BotAnswer.walking, BotFloorSee.keep_out):
+			if BotDashHabit.on():
+				BotDashHabit.approach(bot, target, now)
+			elif bot.dash_attack:
+				bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
 		p.facing = (target.global_position - p.global_position).normalized()
 	BotMetrics.walk_step(act == "walk", p)
 	# 한 엄지 (astra 12-23 2번, 2차): 답을 풀러 실제로 걷는 동안만 (낙관·침 자리, 답 물체·군기로) 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음,
 	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
-	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz)
+	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz) or (BotDashHabit.on() and BotDashHabit.busy(now))
 	var hush := BotCounterHold.hold(boss, now)  # 11판: 시마즈 '참았다가' — 박자 띠가 보이는 동안 아는 손은 손을 뗀다
 	var countered := false if busy or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()

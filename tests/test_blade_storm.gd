@@ -135,6 +135,87 @@ func test_side_cuts_hit_the_front_flanks_only() -> void:
 	assert_int(back.health.max - back.health.current).is_equal(0)
 
 
+## 완성의 먼저 스치는 획 (31): 겨눈 대장 자리를 지나가니 막타보다 먼저 한 번 더 벤다. 한 적이 받는 합은 완성 전과 같고, 획 밖의 적은 막타를 온전히 맞는다.
+func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look  # 획의 크기·각·몫이 여기 있다
+	assert_object(s.look.crescent).is_not_null()
+	var l := s.look.crescent
+	var near := _enemy_at(Vector2(0, -120))
+	var far := _enemy_at(Vector2(0, -s.radius * 0.95))
+	enemies = [near, far]
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	var sum := [_taken(near), _taken(far)]
+	near.health.current = near.health.max
+	far.health.current = far.health.max
+	s.side_cuts = 4
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - l.pre_lead - 0.02)
+	var before := [_taken(near), _taken(far)]
+	_run(0.05)
+	var part := roundi(_last_of(s) * l.pre_share)
+	assert_int(part).is_greater(1)
+	assert_int((_taken(near) - before[0]) - (_taken(far) - before[1])).is_equal(part)  # 잔 칼은 둘 다 맞으니 차이 = 스치는 획 하나
+	_run(l.pre_lead + 0.1)
+	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
+	assert_int(_taken(far)).is_equal(sum[1])
+
+
+## 다 모은 막타의 몫 (BladeStormSkill.cast와 같은 셈).
+func _last_of(s: BladeStormSkill) -> int:
+	var dmg := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)
+	var n := s.cut_count(1.0) - s.extra_cuts
+	return dmg - maxi(roundi(dmg * (1.0 - s.final_share) / float(n - 1)), 1) * (n - 1)
+
+
+## 스치는 획 때 피해가 안 들어가는 적(무적·막힘)에게는 막타에서 빼지 않는다.
+func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	s.side_cuts = 4
+	var e := _enemy_at(Vector2(0, -120))
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) - s.look.crescent.pre_lead - 0.02)
+	var keep := e.health.modifiers.duplicate()
+	for k in [HealthActionType.Enum.NONE, HealthActionType.Enum.KINETIC]:
+		e.health.modifiers[k] = HealthModifier.new(0, 0.0)
+	_run(0.05)
+	e.health.modifiers = keep
+	_run(s.look.crescent.pre_lead - 0.03 - 0.02)
+	var before := _taken(e)
+	_run(0.1)
+	assert_int(_taken(e) - before).is_greater_equal(_last_of(s))
+
+
+## 대장의 무력화 게이지: 스치는 획으로 나뉘어도 깎는 합은 완성 전과 같다 (획이 가벼운 타면 줄어든다).
+func test_finish_small_stroke_keeps_the_boss_break_sum() -> void:
+	var s := _storm()
+	s.grand = true
+	s.look = (HERO.kit.charge as BladeStormSkill).look
+	var gauge: Array[float] = []
+	for cuts: int in [0, 4]:
+		s.side_cuts = cuts
+		var b: Enemy = ENEMY_SCENE.instantiate()
+		b.data = UnframedBoss.of(preload("res://data/enemies/waegun_commander.tres"))
+		add_child(auto_free(b))
+		b.set_physics_process(false)
+		b.global_position = Vector2(0, -120)
+		b.health.max = 99999
+		b.health.current = 99999
+		b.phase_invuln = 0.0
+		b.poise.gauge_max = 99999.0  # 다 깎여 잘리지 않게
+		assert_bool(BossBreak.applies(b)).is_true()
+		enemies = [b]
+		s.cast(ctx, 1.0)
+		_run(s.cut_total(1.0) + 0.1)
+		gauge.append(b.poise.gauge)
+	assert_float(gauge[0]).is_greater(0.0)
+	assert_float(gauge[1]).is_equal_approx(gauge[0], 0.01)
+
+
 ## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
 func test_path_reward_leaves_a_path_along_the_finish_wave() -> void:
 	var s := _storm()

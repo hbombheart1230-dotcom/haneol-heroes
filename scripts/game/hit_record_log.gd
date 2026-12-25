@@ -174,8 +174,8 @@ func header() -> PackedStringArray:
 	var hero: HeroData = _main.player.hero if _main.player else null
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
-		"# hero=%s stage=%s difficulty=%d result=%s device=%s toggles=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), TestToggles.applied_summary],
+		"# hero=%s stage=%s difficulty=%d result=%s device=%s rec=%d toggles=%s" % [hero.id if hero else &"-",
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary],
 		HitRecord.header(),
 	])
 

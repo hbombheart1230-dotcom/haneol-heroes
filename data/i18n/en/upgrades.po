@@ -1110,8 +1110,8 @@ msgstr "Slams the same spot again\na moment later (70% damage)"
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "벌레가 두 입 더 문다"
-msgstr "Insects bite twice more"
+msgid "작은 나비가 따라와 두 입 더 문다"
+msgstr "Small butterflies join: 2 extra bites"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"

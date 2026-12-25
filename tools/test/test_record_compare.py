@@ -18,5 +18,16 @@ class Relabel(unittest.TestCase):
         self.assertEqual(self.waves(["boss", "boss"]), ["boss", "boss"])
 
 
+class OldSound(unittest.TestCase):
+    HEAD = "# hero=x stage=y difficulty=1 result=z device=d d%s toggles=a"
+
+    def sfx(self, rec):
+        return [r["sfx"] for r in rc.game([self.HEAD % rec, "t,wave,sfx", "1,w1,0", "2,w1,1", "3,w1,2"])["rows"]]
+
+    def test_old_zero_is_unknown_new_zero_is_silent(self):
+        self.assertEqual(self.sfx(""), ["", "1", "2"])
+        self.assertEqual(self.sfx(" rec=2"), ["0", "1", "2"])
+
+
 if __name__ == "__main__":
     unittest.main()
