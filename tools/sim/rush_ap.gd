@@ -27,14 +27,14 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	WakiRelief.reset(tree, game_seed)  # 와키 군기 완화 후보 HH_AP_WAKI_RELIEF (12-22 제안용)
 	_seed = game_seed
 	_meet_build = ""
+	_diff_got = -1
+	if OS.get_environment("HH_AP_DIFF_HOLD") != "0":  # 본편 재기도 (12-25: 예전엔 아래에서 먼저 돌아가 첫 판이 보통)
+		_diff_hold = DifficultyList.get_default()
+		_diff_hold.all_open = true
 	var rush := OS.get_environment("HH_AP_RUSH") == "1"
 	var state := OS.get_environment("HH_AP_STATE") == "1"
 	if not rush and not state:
 		return
-	_diff_got = -1
-	if OS.get_environment("HH_AP_DIFF_HOLD") != "0":
-		_diff_hold = DifficultyList.get_default()
-		_diff_hold.all_open = true
 	HitRecordLog.force = true
 	BossRush.armed = rush
 	RushPath.extra = OS.get_environment("HH_AP_RUSH_EXTRA") == "1"
