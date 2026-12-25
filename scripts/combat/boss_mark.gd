@@ -24,6 +24,8 @@ var _evaded: bool = false
 var _seed: float = 0.0
 ## 늦게 터질 남은 초 (strike_delay, 음수면 아직 주 공격 전). 그동안 꽉 찬 번쩍임으로 그린다.
 var _fire_left: float = -1.0
+## 주 공격 없이 혼자 떨어지는 표시 (drop): 그 예고 길이. 0이면 아님.
+var _fuse: float = 0.0
 ## 테 층 (TelegraphTop, 영웅 기술 효과 위). 채움은 이 노드(바닥)에.
 var _top: Node2D
 ## 주인 공격이 답 못 한 '반드시 맞는' 마지막 칼이라 감춘 표시 (PilsalThreat.hides_tell): 그림도 피해도 없음 — 주 공격이 반드시 맞으니
@@ -116,6 +118,23 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 					return true
 			return false
 	return out
+
+
+## 공격 예고와 상관없이 at에 표시 하나를 떨어뜨린다: secs초 차오른 뒤 터진다 (필살 뒤따르는 포격, PilsalMix). 주인이 쓰러지면 사라진다.
+static func drop(e: Enemy, d: BossMarkData, at: Vector2, secs: float, dmg: int) -> BossMark:
+	var m := BossMark.new()
+	m.data = d
+	m.source = e
+	m.damage = dmg
+	m.player = MetaRef.valid(e.target) as Player
+	m._fuse = maxf(secs, 0.05)
+	m._fire_left = m._fuse
+	m._seed = at.x * 0.013 + at.y * 0.007
+	e.get_parent().add_child(m)
+	e.get_parent().move_child(m, 0)
+	m.global_position = at
+	m._was_inside = m.player != null and m.contains(m.player.global_position)
+	return m
 
 
 ## 영웅 자리에서 내닫기 한 번(24방향, 끝 미끄러짐까지 PlayerDash.reach)으로 닿는 곳 가운데, 걸을 수 있고(생성기 걸을 수 있는 곳·
@@ -261,6 +280,10 @@ func owner_ok() -> bool:
 func _physics_process(delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
 		return
+	if _fuse > 0.0 and (not is_instance_valid(source) or source.health == null or source.health.is_dead()):
+		struck = true
+		queue_free()
+		return
 	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
 		_check_escape()
 		_fire_left -= delta
@@ -355,8 +378,8 @@ func _paint(c: CanvasItem, fill: bool, rim: bool) -> void:
 		return
 	if _must_hidden:
 		return
-	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
-	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍
+	var k := 1.0 - _fire_left / _fuse if _fuse > 0.0 else 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
+	var flash := _fire_left < Enemy.ai_data().strike_flash_time if _fuse > 0.0 else _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(c, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, fill, rim)

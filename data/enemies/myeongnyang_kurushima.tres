@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/draw/kurushima_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_kurushima.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/combat/far_wind_kurushima.tres" id="far_wind"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
@@ -214,6 +215,7 @@ frame = ExtResource("frame")
 fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
 frenzy_skill = ExtResource("fz_skill")
+far_wind = ExtResource("far_wind")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 onscreen_free = PackedStringArray("cannon")
