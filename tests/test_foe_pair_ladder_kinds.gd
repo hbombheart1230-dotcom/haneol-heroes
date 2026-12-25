@@ -245,7 +245,7 @@ func test_stun_or_push_breaks_the_second_aim_too() -> void:
 		if how < 2:
 			pairs.herder._stun_left = 0.5
 		else:
-			pairs.herder.apply_knockback(Vector2(600.0, 0) / maxf(pairs.herder.data.knockback_scale, 0.01))
+			pairs.herder.knockback = Vector2(600.0, 0)  # 실제로 밀려나는 속도
 			for i in 12:
 				if pairs.step != FoePairs.Step.REST:
 					_step()
