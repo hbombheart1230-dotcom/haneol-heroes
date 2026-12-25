@@ -49,6 +49,7 @@ void fragment() {
 			lip = max(lip, crack[i] * (1.0 - smoothstep(w + 2.0, w + 8.0, abs(side))));
 		}
 	}
+	p.y -= (1.0 - under) * 95.0 * smoothstep(0.3, 0.7, texture(noise_tex, vec2(p.x / 620.0 + seed, seed)).r);  // 앞가장자리가 자로 댄 듯 고르지 않게
 	vec2 warp = vec2(texture(noise_tex, p / 260.0 + seed).r, texture(noise_tex, p.yx / 240.0 - seed).r) - 0.5;
 	vec2 q = p + warp * 26.0 * smoothstep(0.0, 40.0, p.y);
 	vec2 u = (q - vec2(0.0, scroll)) / cell;

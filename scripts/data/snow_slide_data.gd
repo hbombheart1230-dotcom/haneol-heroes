@@ -14,7 +14,9 @@ extends Resource
 @export var tail_sec: float = 0.5
 ## 앞에서 구르는 큰 눈덩이 수와 반지름 px, 사이의 작은 덩이 수와 반지름.
 @export var boulders: int = 4
-@export var boulder_px: Vector2 = Vector2(84, 124)
+@export var boulder_px: Vector2 = Vector2(98, 140)
+## 눈의 몸은 앞 끝에서 이만큼 뒤처진다: 큰 눈덩이가 몸에 묻히지 않고 앞에서 구르게.
+@export var body_lag_px: float = 125.0
 @export var clods: int = 14
 @export var clod_px: Vector2 = Vector2(16, 38)
 ## 피어오르는 가루: 초당 수, 반지름 px, 칠 때 한꺼번에.

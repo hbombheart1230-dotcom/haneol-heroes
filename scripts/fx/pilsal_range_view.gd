@@ -78,7 +78,8 @@ func _draw() -> void:
 
 ## 새 모양 (PilsalShape.zones = 판정과 같은 다각형): 속은 옅게, 하나로 합친 둘레만 붓 획. 화살은 트인 살 곳만 가리킨다.
 func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs: PackedVector2Array, col: Color, wash: Color) -> void:
-	var fill := Color(wash, wash.a * 2.4)
+	var slide := MetaRef.live(boss.get_ref(), PilsalShapeFx.SWEEP) as SnowSlide
+	var fill := Color(wash, wash.a * 2.4 * (1.0 - 0.85 * slide.cover() if slide else 1.0))
 	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN:
 		_wash_around(kind, c, dir, exit, size, fill)
 	else:

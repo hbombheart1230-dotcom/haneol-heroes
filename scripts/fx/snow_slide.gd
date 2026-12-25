@@ -72,6 +72,11 @@ static func front_at(s: SnowSlideData, out: float, k: float) -> float:
 	return lerpf(-s.start_px, out - s.lip_px, pow(clampf(k, 0.0, 1.0), s.ease_in))
 
 
+## 눈이 화면을 덮어 온 몫 0~1: 붉은 바탕(PilsalRangeView)이 흰 눈을 분홍으로 물들이지 않게 그만큼 물러난다.
+func cover() -> float:
+	return smoothstep(0.4, 0.75, _t / _hit_at)
+
+
 ## 친 뒤 몸이 남은 길이 px (순수): 꼬리가 앞 끝까지 쓸려 온다.
 static func depth_after(s: SnowSlideData, after: float) -> float:
 	return s.depth_px * (1.0 - smoothstep(0.07, 0.07 + s.tail_sec, after))
@@ -137,7 +142,7 @@ func _spot(b: Vector4, r: float) -> Vector2:
 
 
 func _show() -> void:
-	_mass.position = center + dir * _front
+	_mass.position = center + dir * (_front - d.body_lag_px)
 	var gone := _front + d.start_px
 	var m := _mass.material as ShaderMaterial
 	m.set_shader_parameter("scroll", gone * 0.3)

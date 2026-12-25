@@ -58,9 +58,9 @@ void fragment() {
 			float gone = 1.0 - tone.a;
 			a = smoothstep(gone, gone + 0.22, (1.0 - r * r) * 0.75 + (n - 0.35) * 0.6) * 0.92 * min(tone.a * 3.0, 1.0);
 		} else {
-			col = mix(deep.rgb, body.rgb, smoothstep(-0.55, -0.05, t));
-			col = mix(col, core.rgb, smoothstep(0.08, 0.34, t));
-			col = mix(col, hot.rgb, smoothstep(0.46, 0.7, t));
+			col = mix(deep.rgb, body.rgb, smoothstep(-0.4, 0.05, t));
+			col = mix(col, core.rgb, smoothstep(0.14, 0.42, t));
+			col = mix(col, hot.rgb, smoothstep(0.52, 0.78, t));
 			float rim = smoothstep(0.86, 0.96, r) * smoothstep(0.2, -0.25, lam);  // 그늘 쪽에만 가는 먹
 			col = mix(col, ink.rgb, rim * 0.6);
 			a = (1.0 - smoothstep(0.95, 1.0, r)) * min(tone.a * 4.0, 1.0);
