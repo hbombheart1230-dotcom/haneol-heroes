@@ -10,8 +10,8 @@ const STAND := 0.42  ## 솟은 채 서 있는 시간
 const SINK := 0.3    ## 다시 가라앉는 시간
 const MIN_CRACKS := 5
 const JOINTS := 7
-const CRACK_W := 30.0
-const TALL := 1.35   ## 바위 높이 = 적 키의 이 배
+const CRACK_W := 46.0
+const TALL := 1.7   ## 바위 높이 = 적 키의 이 배
 const ROCK := preload("res://assets/props/manchuria/rock_sharp.png")  ## 만주 무대의 뾰족한 바위 그림 (풀은 도려 쓴다)
 ## 그림에서 바위만 도린 윤곽 (그림 px)과 땅 높이·가운데·옆으로 줄이는 몫 (더 곧추선 모습).
 const CUT := [Vector2(40, 114), Vector2(56, 96), Vector2(70, 66), Vector2(82, 44), Vector2(98, 26), Vector2(114, 9), Vector2(137, 0), Vector2(143, 10), Vector2(147, 26),
@@ -164,7 +164,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> vo
 		var f := minf(float(i), shown)
 		var j := clampi(int(f), 0, segs - 1)
 		var at := pts[j].lerp(pts[j + 1], f - j)
-		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.45, 1.0, f / segs)
+		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs)
 		s.pair(at - n, at + n, 1.0 - f / segs, tint, tint)
 		if float(i) >= shown:
 			break
