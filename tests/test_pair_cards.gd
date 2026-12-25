@@ -76,13 +76,9 @@ func test_call_fires_only_from_the_trigger_skill() -> void:
 
 
 func test_shade_strikes_the_strongest_enemy_hardest() -> void:
-	var weak := auto_free(Enemy.new())
-	var strong := auto_free(Enemy.new())
 	assert_object(HeroShade.strongest([])).is_null()
 	assert_float(HeroShade.STRONG_K).is_greater(1.0)
 	assert_float(HeroShade.TAIL).is_greater(0.0)
-	assert_object(weak).is_not_null()
-	assert_object(strong).is_not_null()
 
 
 func test_trail_form_gives_the_dash_a_shade() -> void:
