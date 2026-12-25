@@ -57,6 +57,9 @@ extends SkillDef
 ## 큰 변형 "거듭 별자리" (v4): 다 그은 뒤 처음부터 이만큼 더 긋는다 (선 피해만 다시, 별비·큰 별은 한 번). redraw_k = 다시 그을 때 별 사이 시간 배.
 @export var redraws: int = 0
 @export var redraw_k: float = 0.35
+## 변형 (32, StarForms): 0보다 크면 거듭 긋는 대신 별이 한꺼번에 터짐 / 별빛이 가장 센 적에게 모임. 피해 = damage × 이 비율.
+@export var pop_ratio: float = 0.0
+@export var gather_ratio: float = 0.0
 @export_group("남는 별자리 (사용자 2026-12-07 '성좌진 더 시간 늘려줘, 비루해')")
 ## 별이 다 박힌 뒤 별자리가 더 남는 시간(초), 모으기 마디(0 조금·1 반·2 거의·3 다)마다 (비면 0 = 예전처럼 바로 끝).
 ## 그동안 hold_pulse초마다 선에 닿은 적에게 한 타 (damage × hold_hit_ratio = 별빛 한 타 몫), 끝나면 hold_fade초 여운 (ConstellationHold).
@@ -293,6 +296,7 @@ class StarChainRun extends SkillRun:
 	var near := false
 	## 별이 다 박힌 뒤 남는 별자리 (ConstellationHold), 영웅 자리(첫 선 시작), 모은 정도.
 	var hold: ConstellationHold = null
+	var form: Node2D = null  # 변형의 끝마무리
 	var again := 0  # 지금 몇 번째 다시 긋는 중인가 (0 = 처음)
 	var boom := INF  # 북두칠성: 다음 별이 터지기까지 남은 초, 터진 별 수
 	var boomed := 0
@@ -310,7 +314,7 @@ class StarChainRun extends SkillRun:
 		charge = p_charge
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx); rake.along = true  # 별 줄이 가는 쪽으로
-			rake.schedule_fx(p_skill.star_step * p_pts.size() * (1.0 + p_skill.redraws * p_skill.redraw_k) + 0.02 + p_skill.more_gap * p_skill.more_twinkles, Callable())  # 별이 다 박힐 때까지 열어 둔다
+			rake.schedule_fx(p_skill.star_step * p_pts.size() * (1.0 + (0 if StarForms.picked(p_skill) else p_skill.redraws) * p_skill.redraw_k) + 0.02 + p_skill.more_gap * p_skill.more_twinkles, Callable())  # 별이 다 박힐 때까지 열어 둔다
 		if p_skill.shower:
 			shower = StarShower.new(p_skill, p_ctx, p_charge)
 			if full and rake:
@@ -321,6 +325,7 @@ class StarChainRun extends SkillRun:
 			hold.cancel()
 		if shower:
 			shower.cancel()
+		if is_instance_valid(form): form.queue_free()
 		if rake and is_instance_valid(rake):
 			rake.cancel()
 		rake = null
@@ -340,7 +345,7 @@ class StarChainRun extends SkillRun:
 		if shower:
 			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
-			if next >= pts.size() and again < skill.redraws:  # 거듭 별자리: 처음 별부터 다시
+			if next >= pts.size() and again < skill.redraws and not StarForms.picked(skill):  # 거듭 별자리: 처음 별부터 다시
 				again += 1
 				next = 0
 				prev = origin
@@ -368,6 +373,7 @@ class StarChainRun extends SkillRun:
 				skill.link_light.on_done(origin, pts, skill.vfx_level)
 			prev = pts[next]
 			next += 1
+			if next == pts.size() and again == 0: form = StarForms.finish(skill, ctx, pts)
 			if next == pts.size() and again == 0 and skill.star_burst_radius > 0.0:
 				boom = skill.star_burst_wait
 			wait += skill.star_step * (skill.redraw_k if again > 0 else 1.0)

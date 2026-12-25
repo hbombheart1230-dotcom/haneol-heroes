@@ -1,16 +1,16 @@
 extends SceneTree
 ## 세종 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash] [센 적=boss_general]
-## 0 ms = 정음진은 고리가 끝나는 때, 유성은 별이 땅에 닿는 때.
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_sj_clip.gd -- <out 폴더> [무대=manchuria_395] [졸병 수=14] [기술=tap|dash|charge] [센 적=boss_general]
+## 0 ms = 정음진은 고리가 끝나는 때, 유성은 별이 땅에 닿는 때, 성좌진은 마지막 별이 박힌 때 (다 모아 놓음).
 ## 파일 <모드>_<마무리 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N").
 
 const MODES := ["full", "sweep", "focus"]
-const FIRE := 70  ## 이 틀에 마무리 (그림 이름의 0 ms)
-const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH}
+const FIRES := {"tap": 70, "dash": 70, "charge": 250}  ## 이 틀에 마무리 (그림 이름의 0 ms)
+const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE}
 const CAST := {"tap": 0, "dash": 55}
-const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars"}
-const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"]}
-const RATIO := {"tap": [1.5, 4.0], "dash": [0.4, 0.6]}
+const AUTO := {"tap": &"glyph_burst", "dash": &"orbit_stars", "charge": &"star_redraw"}
+const PROPS := {"tap": [&"gale_ratio", &"stamp_ratio"], "dash": [&"rain_ratio", &"dive_ratio"], "charge": [&"pop_ratio", &"gather_ratio"]}
+const RATIO := {"tap": [1.5, 4.0], "dash": [0.4, 0.6], "charge": [1.5, 4.0]}
 
 
 func _initialize() -> void:
@@ -50,6 +50,11 @@ func _run() -> void:
 		await process_frame
 	var lines := PackedStringArray()
 	var sk := b.hero.kit.get(slot) as SkillDef
+	var fire: int = FIRES[slot]
+	var go: int = CAST.get(slot, 0)
+	if sk is ConstellationSkill:
+		go = fire - 3 - roundi((sk as ConstellationSkill).star_step * 60.0 * ((sk as ConstellationSkill).star_count(1.0) - 1))
+		print("[글] 별 %d" % (sk as ConstellationSkill).star_count(1.0))
 	for mode: String in MODES:
 		sk.set(PROPS[slot][0], RATIO[slot][0] if mode == "sweep" else 0.0)
 		sk.set(PROPS[slot][1], RATIO[slot][1] if mode == "focus" else 0.0)
@@ -68,11 +73,11 @@ func _run() -> void:
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
-		for f in FIRE + 120:
-			if f == CAST[slot]:
+		for f in fire + 120:
+			if f == go:
 				caster.reset_cooldown(SLOTS[slot])
-				caster.cast(SLOTS[slot], 0.0)
-			if f == FIRE and slot == "tap":
+				caster.cast(SLOTS[slot], 1.0 if slot == "charge" else 0.0)
+			if f == fire and slot == "tap":
 				var rings := get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)
 				print("[글] %s 고리 %d" % [mode, rings.size()])
 				for e in foes:
@@ -80,14 +85,14 @@ func _run() -> void:
 				var ring := rings[0] as OrbitGlyphs
 				ring.end_now()
 			await RenderingServer.frame_post_draw
-			var ms := int((f - FIRE) * 1000.0 / 60.0)
+			var ms := int((f - fire) * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f == FIRE - 6 or (f >= FIRE and (f - FIRE) % 5 == 0):
+			if f == fire - 6 or (f >= fire and (f - fire) % 5 == 0):
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
 				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -150)) * k
 				var side := img.get_width()
-				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms) if f >= FIRE else "before"], 0.9)
+				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms) if f >= fire else "before"], 0.9)
 		print("[글] %s 대장 -%d 졸병 합 -%d (%d명)" % [mode, _lost(foes.slice(0, 1)), _lost(foes.slice(1)), crowd])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines))

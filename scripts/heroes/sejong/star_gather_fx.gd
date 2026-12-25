@@ -1,0 +1,111 @@
+class_name StarGatherFx
+extends Node2D
+## 성좌진 몰아치기 '모이는 별빛' (32): 별마다 빛줄기가 흘러나와 가장 센 적 하나에 모이고, 다 모이면 하늘에서 빛 한 줄기가 그 적에게 내리꽂힌다.
+## 모두 바닥 층 (적의 등 뒤) — 몸을 덮지 않는다. 그 적만 한 번 맞는다. 그리기 둘 (빛줄기, 별).
+
+const SEG := 9
+
+var ctx: SkillContext
+var pts := PackedVector2Array()  # 세계 자리
+var foe: Enemy
+var damage := 0
+var d: StarFormData
+var hits := 0
+var struck := false
+var _t := 0.0
+var _far := 1.0
+var _tall := 90.0
+
+
+static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_foe: Enemy, p_damage: int) -> StarGatherFx:
+	var fx := StarGatherFx.new()
+	fx.ctx = p_ctx
+	fx.pts = p_pts
+	fx.foe = p_foe
+	fx.damage = p_damage
+	fx.d = StarFormData.get_default()
+	for p in p_pts:
+		fx._far = maxf(fx._far, p.distance_to(p_foe.global_position))
+	p_ctx.add_to_world(fx, p_foe.global_position)
+	SjBrushMesh.under(fx)
+	return fx
+
+
+func strike_at() -> float:
+	return d.wait + d.gather_late + d.gather_flow
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	if not struck:
+		_track()
+		if _t >= strike_at():
+			struck = true
+			_strike()
+	queue_redraw()
+	if _t >= strike_at() + d.gather_glow:
+		queue_free()
+
+
+## 고른 적을 따라간다. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
+func _track() -> void:
+	if not is_instance_valid(ctx.player):
+		return
+	if not (is_instance_valid(foe) and foe.health.is_alive()):
+		var next := StrongestFoe.of(ctx.enemies_in_radius(global_position, d.gather_reach))
+		if next == null:
+			return
+		foe = next
+	_tall = clampf(-GuardIcon.head_top(foe, GuardIconData.get_default()), 45.0, 170.0)
+	global_position = foe.global_position
+
+
+func _strike() -> void:
+	if not is_instance_valid(ctx.player) or ctx.player.is_dead() or not is_instance_valid(foe) or not foe.health.is_alive():
+		return
+	if JeongForms.strike(ctx, foe, damage, true):
+		hits += 1
+	ctx.shake(d.gather_shake)
+	if Feedback.instance:
+		Feedback.instance.play(&"gugak_big", 0.0)
+
+
+## 별 p에서 적까지 가는 길의 k 자리 (노드 기준): 옆으로 살짝 휜다.
+func _way(p: Vector2, side: float, k: float) -> Vector2:
+	var from := p - global_position
+	var to := Vector2(0, -_tall * 0.4)
+	var mid := (from + to) * 0.5 + (to - from).orthogonal() * d.gather_bow * side
+	return from.lerp(mid, k).lerp(mid.lerp(to, k), k)
+
+
+func _draw() -> void:
+	if _t < d.wait:
+		return
+	var lines := StarTail.new()
+	var heart := Vector2(0, -_tall * 0.4)
+	if not struck:
+		var came := 0
+		for i in pts.size():
+			var late := d.gather_late * pts[i].distance_to(global_position) / _far
+			var k := (_t - d.wait - late) / d.gather_flow * (1.0 + d.gather_len)  # 머리가 닿은 뒤 꼬리까지 빨려 든다
+			if k <= 0.0:
+				continue
+			var head := clampf(k, 0.0, 1.0)
+			var tail := clampf(k - d.gather_len, 0.0, 1.0)
+			came += 1 if k >= 1.0 else 0
+			if head - tail < 0.02:
+				continue
+			var way := PackedVector2Array()
+			for q in SEG:
+				way.append(_way(pts[i], 1.0 if i % 2 == 0 else -1.0, lerpf(head, tail, float(q) / (SEG - 1))))
+			lines.add(way, d.gather_px, 1.0)
+		lines.flush(self)
+		if came > 0:
+			StarTail.star(self, StarForms.STAR, heart, Vector2.ONE * _tall * d.gather_star * 0.5 * came / pts.size(), Color.WHITE)
+		return
+	var k := clampf((_t - strike_at()) / d.gather_glow, 0.0, 1.0)
+	var a := 1.0 - k * k
+	lines.add(PackedVector2Array([Vector2(0, 8), Vector2(0, -d.gather_fall * 0.3), Vector2(0, -d.gather_fall * 0.65), Vector2(0, -d.gather_fall)]),
+		d.gather_fall_px * lerpf(1.0, 0.35, k), a)
+	lines.flush(self)
+	StarTail.star(self, StarForms.STAR, heart, Vector2.ONE * _tall * d.gather_star * lerpf(0.75, 1.0, 1.0 - pow(1.0 - k, 4.0)), Color(1, 1, 1, a))
