@@ -9,6 +9,12 @@ var _was: Feedback
 var _swapped := false
 
 
+## 앞 시험이 남긴 난이도(보통이면 석 장에 완성이 저절로 얹혀 스물여덟 자가 두 번)에 기대지 않게.
+func before_test() -> void:
+	super.before_test()
+	SkillGrowthData.mode = -1
+
+
 func _finish(form: StringName, foes: Array) -> Dictionary:
 	var cards := FULL.duplicate()
 	if form != &"":
@@ -106,7 +112,7 @@ func test_no_foe_no_stamp_and_a_dead_foe_is_not_hit() -> void:
 
 
 func test_gale_hits_everyone_once_and_pushes_grunts_out() -> void:
-	var r := _finish(&"jeong_gale", [[Vector2(60, 0), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(0, 300), SOLDIER], [Vector2(0, -120), BOSS], [Vector2(900, 0), SOLDIER]])
+	var r := _finish(&"jeong_gale", [[Vector2(60, 0), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(0, 240), SOLDIER], [Vector2(0, -120), BOSS], [Vector2(900, 0), SOLDIER]])
 	assert_int(r.fx.size()).is_equal(1)
 	assert_int(_letters()).is_equal(0)
 	_run(r.fx[0], 3.0)
@@ -239,8 +245,8 @@ func test_cards_open_both_sides() -> void:
 ## 저마다 제 자리에서 이긴다 (메인 12-26): 떼에서는 쓸어버리기 > 완성, 대장에게는 몰아치기 > 완성 > 쓸어버리기. 표 줄 [sj-form].
 func test_each_side_wins_in_its_own_place() -> void:
 	var crowd := []
-	for i in 24:  # 가운데에서 340px까지 고르게
-		crowd.append([Vector2.from_angle(i * 2.4) * lerpf(40.0, 340.0, sqrt(i / 23.0)), SOLDIER])
+	for i in 24:  # 가운데에서 넓게 4장의 맞는 끝까지 고르게
+		crowd.append([Vector2.from_angle(i * 2.4) * lerpf(40.0, 272.0, sqrt(i / 23.0)), SOLDIER])
 	var raw := {}
 	for form: StringName in [&"", &"jeong_gale", &"jeong_stamp"]:
 		var got := []
