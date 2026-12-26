@@ -139,7 +139,10 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 					var n := (b - a).orthogonal()
 					if n.dot((a + b) * 0.5 - p.at) < 0.0:
 						n = -n
-					if n.y <= 0.35 * n.length():
+					var run := (shape[(j + 1) % shape.size()] - shape[i - 1]).orthogonal()  # 이빨 하나가 아니라 그 변이 보는 쪽
+					if run.dot((a + b) * 0.5 - p.at) < 0.0:
+						run = -run
+					if n.y <= 0.0 or run.y <= 0.4 * run.length():
 						continue  # 뒤쪽 옆면은 안 보이고, 거의 세로로 선 옆면은 검은 말뚝처럼 서서 뺀다
 					var at := pts.size()
 					var lean := n.normalized().x

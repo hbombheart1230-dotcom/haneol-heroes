@@ -99,7 +99,7 @@ void fragment() {
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
 			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
-			vec3 c = lip.rgb * min(0.4 + 1.9 * v, 0.92) * (1.0 + 0.12 * mark);
+			vec3 c = lip.rgb * mix(0.36, 1.0, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 돌
 			c = mix(c, lip.rgb, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
