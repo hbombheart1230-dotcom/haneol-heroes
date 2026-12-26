@@ -105,6 +105,13 @@ func test_a_game_counts_only_with_the_right_hand() -> void:
 	assert_bool(PairRun.seated("[bot] x seed 11: bot=v24persona3 parts=a | {}", "v24persona3")).is_true()
 
 
+## 걷고 싶은데 30초 넘게 이어서 선 판은 오류다.
+func test_a_frozen_hand_is_an_error() -> void:
+	var line := "[bot] x seed 11: bot=v25persona3 parts=a | {\"lift\":{\"hand\":{\"stand_max\":%d}}}"
+	assert_float(PairRun.frozen(line % 1800)).is_equal(0.0)
+	assert_float(PairRun.frozen(line % 1860)).is_equal_approx(31.0, 0.001)
+
+
 ## 적히는 것은 봇이 쓰는 값이다: 멈춤을 다르게 걸면 ok가 꺼진다.
 func test_the_record_shows_the_hand_in_use() -> void:
 	var keep := [BotPeople.ON, BotHands.NAME, BotPace._pause, BotPace._gap, BotPace.WALK_TAP, BotPace.FLICK, BotTarget.STYLE, BotHands.P]

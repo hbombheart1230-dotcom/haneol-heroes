@@ -216,6 +216,7 @@ static func bind(bot: BossSim) -> bool:
 	BotLift.reset()
 	BotTapSense.reset()
 	BotGuess.reset()
+	BotTapAir.reset()
 	BotDashHabit.reset()
 	BotShadow.reset()
 	BotFocus.reset()

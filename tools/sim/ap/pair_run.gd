@@ -164,6 +164,17 @@ static func seated(line: String, hand: String) -> bool:
 	return bool(who.get("ok", false)) and int(who["who"]) == int(hand.trim_prefix("v25persona"))
 
 
+## 순수: 걷고 싶은데 톡 때문에 이만큼(초) 넘게 이어서 섰으면 손이 굳은 판이다 (12-26 관문이 찾음). 자리 잡고 치는 것은 안 센다.
+const FROZEN := 30.0
+
+
+static func frozen(line: String) -> float:
+	var d: Variant = JSON.parse_string(line.substr(line.find(" | {") + 3))
+	var hand: Dictionary = d["lift"].get("hand", {}) if d is Dictionary and d.has("lift") else {}
+	var s := float(hand.get("stand_max", 0)) / 60.0
+	return s if s > FROZEN else 0.0
+
+
 func _done(x: Array) -> void:
 	var games := 0
 	var errs := 0
@@ -175,6 +186,9 @@ func _done(x: Array) -> void:
 				games += 1 if t == "[vs-game]" and l.contains(": WIN ") or t == "[vs-game]" and l.contains(": LOSE ") or t in ["[hunt]", "[vs-surv]"] else 0
 		if l.begins_with("[bot] ") and seated(l, x[6]):
 			seats += 1
+			if (x[6] as String).begins_with("v25") and frozen(l) > 0.0:
+				errs += 1
+				print("[pair-err] %s seed %d %s: 손이 굳음, 걷고 싶은데 %.0f초를 이어 섰다 (%s)" % [x[1], x[2], x[4], frozen(l), x[6]])
 		if l.contains("SCRIPT ERROR") or l.contains("Parse Error"):
 			errs += 1
 			print("[pair-err] %s seed %d: %s" % [x[1], x[2], l])

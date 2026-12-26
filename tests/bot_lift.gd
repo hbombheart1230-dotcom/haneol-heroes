@@ -65,7 +65,9 @@ static func finish(bot: BossSim, now: float) -> void:
 	c["n"] += 1
 	c["tap_n"] += 1 if now < _tap_end else 0
 	var wants := bot.player.move_input != Vector2.ZERO
-	BotLiftCount.tick(wants and not away(now) and not bot.player.is_dashing(), wants and tap_pause(now))
+	var walks := wants and not away(now) and not bot.player.is_dashing()
+	BotLiftCount.tick(walks, wants and tap_pause(now))
+	BotTapAir.tick(walks)
 	if away(now):
 		c["still"] += 1 if wants else 0
 		c["tap_still"] += 1 if wants and now < _tap_end else 0
