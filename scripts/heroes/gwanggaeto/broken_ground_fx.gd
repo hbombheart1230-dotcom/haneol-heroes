@@ -139,8 +139,8 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 					var n := (b - a).orthogonal()
 					if n.dot((a + b) * 0.5 - p.at) < 0.0:
 						n = -n
-					if n.y <= 0.0:
-						continue  # 뒤쪽 옆면은 안 보인다
+					if n.y <= 0.35 * n.length():
+						continue  # 뒤쪽 옆면은 안 보이고, 거의 세로로 선 옆면은 검은 말뚝처럼 서서 뺀다
 					var at := pts.size()
 					var lean := n.normalized().x
 					for q: Array in [[a, lifts[i], 0.0], [b, lifts[j], 0.0], [b, 0.0, 1.0], [a, 0.0, 1.0]]:
