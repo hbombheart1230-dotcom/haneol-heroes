@@ -1,0 +1,172 @@
+extends GdUnitTestSuite
+## 봇 23 눈 (BotSight): 보이는 것은 같고 숨은 값만 다른 두 판에서 드러나기 전까지 결정이 같다. 끄면 앞 봇 그대로 (숨은 값에 갈린다).
+
+const STAGE := "res://data/stages/hansan_1592.tres"
+const ME := Vector2(100, 0)
+
+var _p: Dictionary
+var _was: Array
+
+
+func before_test() -> void:
+	_p = BotHands.P
+	_was = [BotSight.HIDE, BotSight.TRACK]
+	BotHands.P = BotProfile.of("human").duplicate()
+	BotHands.P["pose_learn"] = 0.1
+	BotHands.P["pose_react"] = 0.3
+	BotSight.HIDE = false
+	BotSight.TRACK = false
+	BotSight.reset()
+	BotPose.reset()
+
+
+func after_test() -> void:
+	BotSight.reset()
+	BotSight.HIDE = _was[0]
+	BotSight.TRACK = _was[1]
+	BotHands.P = _p
+	BotPose.reset()
+
+
+func _attack(kind: EnemyAttackData.Kind, level: int, left: float, target := ME) -> EnemyAttack:
+	var d := EnemyAttackData.new()
+	d.kind = kind
+	d.windup = 0.9
+	d.radius = 120.0
+	d.length = 380.0
+	d.width = 90.0
+	var a := EnemyAttack.new(d)
+	a.tell_level = level
+	a.state = EnemyAttack.State.WINDUP
+	a._timer = left
+	a.target_point = target
+	return a
+
+
+func _inf(a: EnemyAttack, late := 0.0, n := 0) -> Dictionary:
+	return {"a": a, "e": null, "serial": [7, n], "name": "t", "delay": 0.3, "edge": 1.0, "plan": "", "me": ME, "body": Vector2.ZERO,
+		"pose": {"m": 0.0, "turn": 0.3, "far": 1.0, "late": late}}
+
+
+func _same(x: Array, y: Array) -> bool:
+	return str(x) == str(y)
+
+
+## 넓이 판단을 격자로: 어디가 맞을 자리로 보이나.
+func _map(inf: Dictionary) -> Array:
+	var out := []
+	for x in range(-200, 400, 40):
+		for y in range(-200, 240, 40):
+			out.append(BotSight.inside(inf, Vector2(x, y), 5.0))
+	return out
+
+
+func test_hidden_landing_spot_does_not_leak_until_the_floor_shows() -> void:
+	var one := _inf(_attack(EnemyAttackData.Kind.SLAM, 2, 0.5, ME))
+	var two := _inf(_attack(EnemyAttackData.Kind.SLAM, 2, 0.5, ME + Vector2(80, 0)))
+	assert_bool(BotPose.guessing(one, 5.0)).is_true()
+	assert_bool(_same(_map(one), _map(two))).is_false()  # 앞 봇: 샌다
+	BotSight.HIDE = true
+	assert_bool(_same(_map(one), _map(two))).is_true()
+	(two["a"] as EnemyAttack).tell_level = 0  # 바닥이 보이면 진짜 자리
+	(one["a"] as EnemyAttack).tell_level = 0
+	assert_bool(_same(_map(one), _map(two))).is_false()
+
+
+func test_falling_weight_and_leap_shadow_show_the_spot() -> void:
+	var a := _attack(EnemyAttackData.Kind.SLAM, 2, 0.5)
+	assert_bool(BotSight.blind_slam(a)).is_true()
+	a.data.leap = true
+	assert_bool(BotSight.blind_slam(a)).is_false()
+	a.data.leap = false
+	a.data.drop_weight = SlamWeightData.new()
+	assert_bool(BotSight.blind_slam(a)).is_false()
+	assert_bool(BotSight.blind_slam(_attack(EnemyAttackData.Kind.CONE, 2, 0.5))).is_false()
+
+
+func test_guess_follows_the_attacks_habit() -> void:
+	var d := EnemyAttackData.new()
+	assert_vector(BotSight.guess_center(d, Vector2.ZERO, ME)).is_equal(ME)
+	d.aim_frac = 0.5
+	assert_vector(BotSight.guess_center(d, Vector2.ZERO, ME)).is_equal(ME * 0.5)
+	d.strike_at_self = true
+	assert_vector(BotSight.guess_center(d, Vector2.ZERO, ME)).is_equal(Vector2.ZERO)
+
+
+func test_order_follows_the_felt_time_not_the_true_time() -> void:
+	for world: Array in [[0.5, 0.1], [0.7, -0.1]]:  # 진짜 남은 시간은 다르고 느낀 것은 같다 (0.6)
+		var x := _inf(_attack(EnemyAttackData.Kind.CONE, 2, world[0]), world[1], 1)
+		var y := _inf(_attack(EnemyAttackData.Kind.CONE, 2, 0.55), 0.0, 2)
+		var out := [x, y]
+		BotSight.sort(out, 5.0)
+		assert_bool(is_same(out[0], y)).is_true()
+
+
+## 겨눔이 도는 예고: now 5.0부터 틱마다 담고, turn_at에 90도 돈다. 반환 = 틱마다 아는 방향.
+func _aims(turn: bool, eye_until := INF) -> Array:
+	var a := _attack(EnemyAttackData.Kind.CHARGE, 0, 9.0)
+	a.aim_dir = Vector2.RIGHT
+	var inf := _inf(a)
+	var out := []
+	for i in 60:
+		var now := 5.0 + i / 60.0
+		if turn and i == 20:
+			a.aim_dir = Vector2.DOWN
+		BotSight.keep(inf, a, now < eye_until, now)
+		out.append(BotSight.view(inf, now)[1])
+	return out
+
+
+func test_aim_change_reaches_the_hand_after_one_human_lag() -> void:
+	assert_int(_aims(true).find(Vector2.DOWN)).is_equal(20)  # 앞 봇: 바로
+	BotSight.TRACK = true
+	var first := _aims(true).find(Vector2.DOWN)
+	assert_int(first).is_between(26, 32)  # 0.1~0.2초
+	assert_bool(_same(_aims(true).slice(0, first), _aims(false).slice(0, first))).is_true()  # 드러나기 전까지 같다
+	assert_bool(_same(_aims(false), _aims(false).map(func(_v: Vector2) -> Vector2: return Vector2.RIGHT))).is_true()  # 안 움직이는 겨눔은 안 늦는다
+
+
+func test_aim_change_off_screen_is_not_known() -> void:
+	BotSight.TRACK = true
+	assert_int(_aims(true, 5.0 + 15 / 60.0).find(Vector2.DOWN)).is_equal(-1)
+
+
+func test_lag_stays_in_the_human_range() -> void:
+	assert_float(BotSight.lag_of([0.0, 0.0], 0.3)).is_equal_approx(0.1, 0.001)
+	assert_float(BotSight.lag_of([0.9, 1.0], 0.3)).is_equal_approx(0.2, 0.001)
+	assert_float(BotSight.lag_of([0.0, 0.0], 0.0)).is_equal(0.0)
+
+
+func test_true_values_come_back() -> void:
+	BotSight.HIDE = true
+	var a := _attack(EnemyAttackData.Kind.SLAM, 2, 0.5, ME + Vector2(80, 0))
+	var inf := _inf(a)
+	BotSight.put([inf], 5.0)
+	assert_vector(a.target_point).is_equal(ME)
+	assert_vector(BotSight.truth(func() -> Vector2: return a.target_point)).is_equal(ME + Vector2(80, 0))
+	assert_vector(a.target_point).is_equal(ME)
+	BotSight.back()
+	assert_vector(a.target_point).is_equal(ME + Vector2(80, 0))
+
+
+## 진짜 전장에서 피하기 한 틱 전체: 내닫기가 없어 걸어 피하는 방향이 숨은 자리에 갈리나.
+func test_whole_dodge_step_is_blind_to_the_hidden_spot() -> void:
+	BossSim.reset_globals()
+	var sim := StageSim.new(self)
+	await sim.setup_stage(ResourceLoader.load(STAGE, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme, 11)
+	BotMetrics.begin(sim)  # 셈 칸 (앞 시험이 남긴 것에 기대지 않게)
+	var foe := sim.spawner.spawn_at(preload("res://data/enemies/waegun_soldier.tres"), sim.player.global_position + Vector2(90.0, 0.0))
+	var me := sim.player.global_position
+	for on: bool in [false, true]:
+		BotSight.HIDE = on
+		var ways := []
+		for off: Vector2 in [Vector2(30, 0), Vector2(-30, 40)]:
+			var inf := _inf(_attack(EnemyAttackData.Kind.SLAM, 2, 0.1, me + off))
+			inf.merge({"e": foe, "me": me + Vector2(5, 0), "body": foe.global_position, "plan": "now", "no_dash": true}, true)
+			sim.player.set_move_input(Vector2.ZERO)
+			assert_str(BotDecision._dodge(sim, [inf], 5.0)).is_equal("walk")
+			assert_vector((inf["a"] as EnemyAttack).target_point).is_equal(me + off)
+			ways.append(sim.player.move_input)
+		assert_bool((ways[0] as Vector2).is_equal_approx(ways[1])).is_equal(on)
+	sim.free_all()
+	BossSim.reset_globals()

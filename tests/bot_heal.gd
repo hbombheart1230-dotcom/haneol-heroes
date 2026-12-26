@@ -167,7 +167,7 @@ static func tick(bot: BossSim, p: Player, seen: Array, boss: Enemy, act: String,
 	c["hold_s"] += BotDecision.DT if act == "hold" else 0.0
 	c["ring_s"] += BotDecision.DT if BotFloorSee.keep_out else 0.0
 	p.set_move_input(free)
-	if jar and free == dir and dist <= DASH_IN and act == "" and not p.is_dashing() and p.dash.can_consume() and p.request_dash(dir):
+	if jar and free == dir and dist <= DASH_IN and act == "" and not p.is_dashing() and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 	return true
 
@@ -176,11 +176,8 @@ static func tick(bot: BossSim, p: Player, seen: Array, boss: Enemy, act: String,
 static func _clear(bot: BossSim, p: Player, seen: Array, boss: Enemy, q: Vector2) -> bool:
 	var pos := p.global_position
 	for inf: Dictionary in seen:
-		var a: EnemyAttack = inf["a"]
-		if BotPose.guessing(inf, EnemyAttack.now_sec()):
-			if BotPose.covers(inf, q) and not BotPose.covers(inf, pos):
-				return false
-		elif a.contains(q) and not a.contains(pos):
+		var now := EnemyAttack.now_sec()
+		if BotSight.inside(inf, q, now) and not BotSight.inside(inf, pos, now):
 			return false
 		if is_instance_valid(inf["e"]):
 			var mk := SimDodge._marks_of(bot, inf["e"])

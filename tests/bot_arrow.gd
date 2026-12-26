@@ -99,7 +99,7 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	var far := p.dash_distance
 	if not _clear(p, p.global_position + out * far, best, known, seen) and _clear(p, p.global_position - out * far, best, known, seen):
 		out = -out  # 내닫아 설 자리도 본다. 둘 다 나쁘면 가까운 쪽
-	if not p.request_dash(out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
+	if not BotLift.dash(p, out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 		return ""
 	_once(inf, "dash")
 	return "dash"
@@ -114,7 +114,9 @@ static func _clear(p: Player, to: Vector2, own: EnemyArrow, known: Array, seen: 
 	if not SimFloor.walkable(p, to) or SimFloor.danger(p.get_tree(), to, p.body_radius):
 		return false
 	for x: Dictionary in seen:
-		if (x["a"] as EnemyAttack).contains(to):
+		if BotSight.HIDE and BotPose.guessing(x, EnemyAttack.now_sec()):
+			BotSight.did("cover")
+		if BotSight.inside(x, to, EnemyAttack.now_sec(), not BotSight.HIDE):
 			return false
 	for a: EnemyArrow in known:
 		if a != own:
