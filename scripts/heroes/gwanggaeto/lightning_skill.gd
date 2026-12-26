@@ -92,7 +92,7 @@ func bolt_count(charge: float) -> int:
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	ChargeRelease.play(ctx, self, charge, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
-	var r := search_radius
+	var r := minf(search_radius, StrongestFoe.PICK) if FoeMark.form(self) else search_radius
 	var cap := SkillGrowthData.get_default().free_radius_cap
 	var capped := CardFree.range_capped() and cap > 0.0
 	if capped:  # 화면 안 적만 (끝 상한)
@@ -104,7 +104,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			r = minf(r, maxf(cap - aim_edge_px - steer_reach, 40.0))
 	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
 	var targets: Array[Enemy] = []
-	for en in ctx.enemies_in_radius(center, r):
+	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx.player.global_position):
 		if en.health.is_alive():
 			targets.append(en)
 	targets.sort_custom(func(x: Enemy, y: Enemy) -> bool:
@@ -118,7 +118,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 	var pillar := maxi(pillar_strikes, 1) if full and not targets.is_empty() else 1
 	if pillar > 1:  # 한 기둥은 가장 센 적에게 (30): 큰 벼락 자리 = targets의 첫 칸
-		var top := FoeMark.pick(targets, ctx.player.global_position, leap_count > 0 or pillar_grow > 1.0)
+		var top := FoeMark.pick(targets, ctx.player.global_position, FoeMark.form(self))
 		if top:
 			targets.erase(top)
 			targets.push_front(top)
@@ -157,7 +157,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			for k in range(1, pillar):  # 한 기둥: 같은 자리에 거듭
 				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, true, k < pillar - 1, post, mark)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
-			if pillar > 0 and pillar_grow <= 1.0:
+			if pillar > 0 and not FoeMark.form(self):
 				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1), mark)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
@@ -264,15 +264,16 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			ChargeBuildupFx.boom(ctx.player)  # 쾅 번쩍 + 하늘이 밝아진다
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
+	var from := ctx.player.global_position  # 기술을 낸 자리
 	for en in ctx.enemies_in_radius(spot, sr):
 		n += 1
-		if mark == null and leap_count <= 0 and pillar_grow <= 1.0:  # 기본기와 완성: 29 그대로, 누를 때 둘레였던 적이 맞는다
+		if mark == null and not FoeMark.form(self):  # 기본기와 완성: 29 그대로, 누를 때 둘레였던 적이 맞는다
 			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		elif mark == null:
 			var id := en.get_instance_id()
-			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어난 적은 안 맞는다
+			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 340·화면 밖인 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
-				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)):
+				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.fair([foe] as Array[Enemy], from).is_empty():
 					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
 		else:
 			mark.known[en.get_instance_id()] = true
@@ -285,10 +286,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 ## 쫓던 적의 지금 자리에 꽂혀 그 둘레의 적이 맞는다 (기둥이 옮겨 간 뒤 옛 자리의 적이 맞지 않게, 검토 12-26).
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
 	var at := mark.now()
-	var foes := ctx.enemies_in_radius(at, r)
-	if leap_count > 0 or pillar_grow > 1.0:  # 변형: 기술을 낸 자리에서 340 안, 화면 안의 적만
-		foes = StrongestFoe.fair(foes, mark.from)
-	for en in foes:
+	for en in FoeMark.within(self, ctx.enemies_in_radius(at, r), mark.from):
 		if not FoeMark.here(en):
 			continue
 		rake.schedule(en, NOW, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)
@@ -381,7 +379,7 @@ func _no_push() -> PackedFloat32Array:
 func _nearest_unstruck(ctx: SkillContext, from: Vector2, struck: Dictionary) -> Enemy:
 	var best: Enemy = null
 	var best_d := chain_range
-	for en in ctx.enemies_in_radius(from, chain_range):
+	for en in FoeMark.within(self, ctx.enemies_in_radius(from, chain_range), ctx.player.global_position):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		var d := en.global_position.distance_to(from)
