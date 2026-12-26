@@ -46,7 +46,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	var at := from.global_position
 	var home := ctx.player.global_position
 	var foes := ctx.enemies_in_radius(home, REACH).filter(func(e: Enemy) -> bool:
-		return e != from and _alive(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(home) <= REACH and e.global_position.distance_to(at) <= REACH)
+		return e != from and _open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(home) <= REACH and e.global_position.distance_to(at) <= REACH)
 	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
 	var bitten := 0
@@ -71,11 +71,13 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 ## 번지는 나비는 대장급을 물지 않는 대신, 한 부름에 한 번 그 대장에게 모인 힘 (flutter_hold)을 남긴다: 매화를 내면 큰 나비로 돌아온다 (CritterPile.keep, 12% 상한 그대로).
 ## 꿸 적이 없는 대장 혼자인 판에서도 (거기서 패가 헛것이 되지 않게).
 static func _store(s: CritterSkill, ctx: SkillContext, from: Enemy) -> void:
-	var to: Enemy = from if CritterSwat.is_boss_tier(from) else null
-	for e: Enemy in ctx.enemies_in_radius(ctx.player.global_position, REACH):
-		if _alive(e) and CritterSwat.is_boss_tier(e) and not EnemyLeap.is_hidden(e) and (to == null or CritterPile.rank(e) > CritterPile.rank(to)):
+	var to: Enemy = null
+	for e: Enemy in [from] + ctx.enemies_in_radius(ctx.player.global_position, REACH):
+		if not _open(e) or not CritterSwat.is_boss_tier(e) or not e.health.damageable:
+			continue
+		if to == null or CritterPile.rank(e) > CritterPile.rank(to) or (CritterPile.rank(e) == CritterPile.rank(to) and CritterPile.held(ctx.player, e) > CritterPile.held(ctx.player, to)):  # 계급이 같으면 모으던 쪽에 이어서
 			to = e
-	if to and to.health.damageable:
+	if to:
 		CritterPile.keep(ctx.player, to, s.flutter_hold)
 
 
@@ -171,7 +173,7 @@ static func _scatter(ctx: SkillContext, f: Enemy, wave: Dictionary) -> void:
 	wave["off"] = true
 	var to: Enemy = null
 	for e: Enemy in ctx.enemies_in_radius(f.global_position, BESIDE):
-		if e != f and _alive(e) and not CritterSwat.is_boss_tier(e) and (to == null or e.global_position.distance_squared_to(f.global_position) < to.global_position.distance_squared_to(f.global_position)):
+		if e != f and _open(e) and not CritterSwat.is_boss_tier(e) and (to == null or e.global_position.distance_squared_to(f.global_position) < to.global_position.distance_squared_to(f.global_position)):
 			to = e
 	if to:
 		wave["to"] = weakref(to)
@@ -199,6 +201,11 @@ static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int) -> bool:
 
 static func _alive(e: Enemy) -> bool:
 	return e.health.is_alive()
+
+
+## 나비가 갈 만한 적: 살아 있고, 숨지 않았고, 목책 같은 세움 것이 아니다 (StrongestFoe와 같게).
+static func _open(e: Enemy) -> bool:
+	return _alive(e) and not EnemyLeap.is_hidden(e) and (e.data == null or e.data.auto_target)
 
 
 static func _host(ctx: SkillContext) -> Node:

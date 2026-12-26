@@ -298,6 +298,15 @@ func test_bite_on_a_heavy_reaches_the_soldiers_beside_it() -> void:
 			took[[t, k]] = sum
 	assert_float(float(took[[heavy, 3.0]]) / took[[heavy, 1.0]]).is_equal_approx(3.0, 0.4)
 	assert_int(absi(took[[elite, 3.0]] - took[[elite, 1.0]])).is_less_equal(1)
+	w.troop_k = 3.0  # 번지는 나비의 큰 한 입과 곱해지지 않는다
+	foes.assign([heavy, soldier])
+	soldier.global_position = heavy.global_position + Vector2(40, 0)
+	var both := 0
+	for i in 10:
+		soldier.health.current = soldier.health.max
+		CritterBite.area(w, heavy)
+		both += soldier.health.max - soldier.health.current
+	assert_float(float(both) / took[[heavy, 1.0]]).is_equal_approx(3.0, 0.4)
 	w.free()
 
 

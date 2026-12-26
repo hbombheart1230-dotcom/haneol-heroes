@@ -21,32 +21,52 @@ const ONE_FAR := 700.0
 const ONE := &"critter_one_target"
 
 
-## 한 놈 물기 (32): 털려 흩어진 작은 나비가 문 입이 그 적에게 모인 힘으로 남는다 (HELD_FOR초, 매화를 내면 쓰고 비운다). 영웅 메타 {ref, n, at}.
+## 변형 (32): 물지 못하거나 털려 흩어진 나비의 입이 그 적에게 모인 힘으로 남는다 (HELD_FOR초, 매화를 내면 쓰고 비운다).
+## 영웅 메타 {적 id: {ref, n, at, watch}}: 적마다 따로라, 대장이 숨은 사이 다른 적을 물어도 대장에게 모은 힘은 남는다.
 const HELD := &"critter_held"
 const HELD_FOR := 6.0
 
 
 static func keep(player: Node, en: Enemy, bites: float) -> void:
-	if player and is_instance_valid(en):
-		var fresh := held(player, en) <= 0.0
-		player.set_meta(HELD, {"ref": weakref(en), "n": held(player, en) + bites, "at": EnemyAttack.now_sec()})
-		if fresh:
-			_watch(player, weakref(en))
+	if player == null or not is_instance_valid(en):
+		return
+	if not player.has_meta(HELD):
+		player.set_meta(HELD, {})
+	var all: Dictionary = player.get_meta(HELD)
+	for k: int in all.keys():
+		if all[k]["ref"].get_ref() == null:
+			all.erase(k)
+	var id := en.get_instance_id()
+	var n := held(player, en) + bites
+	if not all.has(id):
+		all[id] = {"ref": weakref(en), "watch": false}
+	all[id]["n"] = n
+	all[id]["at"] = EnemyAttack.now_sec()
+	if not all[id]["watch"]:
+		all[id]["watch"] = true
+		_watch(player, id)
 
 
-## 벌레가 다 털린 뒤에도 남은 힘이 있는 동안 문턱 표식과 매화 창을 이어 준다 (붙은 벌레가 하던 일).
-static func _watch(player: Node, ref: WeakRef) -> void:
+## 벌레가 다 털린 뒤에도 남은 힘이 있는 동안 문턱 표식과 매화 창을 이어 준다 (붙은 벌레가 하던 일). 적마다 하나만 돈다.
+static func _watch(player: Node, id: int) -> void:
 	TickDelay.after(player, 0.2, func() -> void:
-		var en := ref.get_ref() as Enemy
+		var all: Dictionary = player.get_meta(HELD, {})
+		if not all.has(id):
+			return
+		var en := all[id]["ref"].get_ref() as Enemy
 		if en and en.health.is_alive() and held(player, en) > 0.0:
 			open_on_stagger(player, en)
 			note_stack(player as Node2D)
-			_watch(player, ref))
+			_watch(player, id)
+		else:
+			all.erase(id))
 
 
 static func held(player: Node, en: Enemy) -> float:
-	var h: Dictionary = player.get_meta(HELD, {}) if player else {}
-	return float(h["n"]) if not h.is_empty() and en != null and h["ref"].get_ref() == en and EnemyAttack.now_sec() - float(h["at"]) <= HELD_FOR else 0.0
+	if player == null or en == null or not player.has_meta(HELD):
+		return 0.0
+	var h: Dictionary = (player.get_meta(HELD) as Dictionary).get(en.get_instance_id(), {})
+	return float(h["n"]) if not h.is_empty() and h["ref"].get_ref() == en and EnemyAttack.now_sec() - float(h["at"]) <= HELD_FOR else 0.0
 
 
 ## 이 적에게 모인 힘 전부: 붙은 벌레 + 남은 입.
@@ -89,8 +109,8 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 		if k > best_n:
 			best_n = k
 			best = en
-	if player and player.has_meta(HELD):  # 남은 힘이 더 큰 적이 있으면 그쪽 (정예에 한 마리 붙었다고 대장에게 모은 힘을 잃지 않게)
-		var en := (player.get_meta(HELD) as Dictionary)["ref"].get_ref() as Enemy
+	for h: Dictionary in (player.get_meta(HELD) as Dictionary).values() if player and player.has_meta(HELD) else []:  # 남은 힘이 더 큰 적이 있으면 그쪽 (정예에 한 마리 붙었다고 대장에게 모은 힘을 잃지 않게)
+		var en := h["ref"].get_ref() as Enemy
 		if en and en != best and en.health.is_alive() and held(player, en) > 0.0 and not EnemyLeap.is_hidden(en) \
 				and player.global_position.distance_to(en.global_position) <= ONE_FAR and (best == null or power(tree, player, en) > power(tree, player, best)):
 			best = en
@@ -217,7 +237,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		from.append(pile[i].global_position + pile[i]._sit)  # 보이는 자리에서 날아오른다
 		pile[i].queue_free()
 	if held(ctx.player, en) > 0.0:
-		ctx.player.remove_meta(HELD)
+		(ctx.player.get_meta(HELD) as Dictionary)[en.get_instance_id()]["n"] = 0.0
 		for i in range(from.size(), mini(n, 5)):  # 남은 힘은 그 적 둘레에서 날아오른다
 			from.append(en.global_position + Vector2.from_angle(TAU * i / 5.0) * (en.body_radius * en.size_mult + 30.0))
 	if on_launch.is_valid():

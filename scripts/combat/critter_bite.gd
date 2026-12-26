@@ -93,7 +93,7 @@ static func area(c: SummonCritter, t: Enemy) -> int:
 		en.soft_hit = soft(c, en)
 		var dmg := damage(c, en)
 		if on_heavy and CritterPile.rank(en) == 0:
-			dmg = roundi(dmg * c.side_k)
+			dmg = roundi(dmg * maxf(c.side_k / c.troop_k, 1.0))  # 이미 큰 한 입 (troop_k)과는 겹치지 않고 큰 쪽만
 		if c.ctx.tick_hit(en, dmg, false):
 			n += 1
 		en.soft_hit = false

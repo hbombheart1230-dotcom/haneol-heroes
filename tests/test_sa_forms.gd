@@ -242,3 +242,35 @@ func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 		if i == 27:  # 터질 자리가 정해진 바로 뒤, 터지기 앞
 			boss.global_position = Vector2(900, 0)
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(was)
+
+
+## 모인 힘은 적마다 따로: 대장이 숨은 사이 정예를 물거나 다른 대장에게 남겨도 먼저 모은 힘이 산다. 매화는 그 적 몫만 비운다.
+func test_stored_force_survives_another_target() -> void:
+	_build(SA, {&"critter_long": 2})
+	var boss := _foe(Vector2(120, 0), BOSS)
+	var elite := _foe(Vector2(-120, 0), ELITE)
+	CritterPile.keep(player, boss, 30.0)
+	CritterPile.keep(player, elite, 1.5)
+	CritterPile.keep(player, boss, 4.0)
+	assert_float(CritterPile.held(player, boss)).is_equal(34.0)
+	assert_float(CritterPile.held(player, elite)).is_equal(1.5)
+	assert_object(CritterPile.fullest(get_tree(), player)).is_same(boss)
+	assert_int(CritterPile.slam(ctx)).is_greater(0)
+	assert_float(CritterPile.held(player, boss)).is_equal(0.0)
+	assert_float(CritterPile.held(player, elite)).is_equal(1.5)
+
+
+## 번지는 나비의 매화 몫: 못 맞히는 대장은 건너뛰고 맞힐 수 있는 대장급에게, 계급이 같으면 모으던 쪽에.
+func test_thread_store_skips_a_boss_that_cannot_be_hit() -> void:
+	var rb := _build(SA, {&"critter_flutter": 1})
+	var gone := _foe(Vector2(120, 0), BOSS)
+	var other := _foe(Vector2(-120, 0), BOSS)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	gone.health.damageable = false
+	CritterForms.spread(tap, ctx, gone)
+	assert_float(CritterPile.held(player, gone)).is_equal(0.0)
+	assert_float(CritterPile.held(player, other)).is_equal(tap.flutter_hold)
+	gone.health.damageable = true
+	CritterForms.spread(tap, ctx, gone)
+	assert_float(CritterPile.held(player, other)).is_equal(tap.flutter_hold * 2.0)
