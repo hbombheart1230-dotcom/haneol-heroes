@@ -5,7 +5,9 @@ extends Node2D
 ## 새 그림 없음, 늘인 그림도 없음: 꽃잎 다섯이 그리기 한 번, 꽃술 한 번, 적 위의 획·꽃잎이 둘.
 
 const BLOOM := preload("res://shaders/sa_bloom.gdshader")  ## FxWarmupLayer가 미리 데운다
-const WASH_ON := 0.15  ## 꽃잎 하나가 번지는 초
+const WASH_ON := 0.14  ## 꽃잎 하나가 번지는 초
+const STEP := 0.025    ## 찍는 차례(ORDER)마다 늦게 열리는 초 (함께 열리면 기계 같다, 그래픽 검토 12-26)
+const LOOSE := 0.018   ## 터질 때도 차례마다 이만큼 늦게 떨어진다 (끝나는 때는 같다, 맞는 때와 상관없다)
 const OPEN := 0.24     ## 꽃잎이 터지기 시작하는 초
 const BURST := 0.36
 const SIZE := 0.7      ## 꽃의 반지름 (화폭 반경의 몫)
@@ -15,7 +17,7 @@ const VEIN := Color(0.86, 0.25, 0.47)
 const GOLD := Color(0.98, 0.78, 0.26)
 const FLAT := Rect2(0.045, 0.32, 0.08, 0.1)  ## 붓 결 그림에서 고르게 흰 자리 (점·획)
 ## 꽃잎 다섯 [각, 길이, 휨, 너비]와 찍는 차례: 크기와 기울기가 저마다 다르다.
-const PETALS: Array[Vector4] = [Vector4(-1.60, 1.0, 0.05, 1.0), Vector4(-0.28, 0.9, -0.09, 1.12), Vector4(0.86, 1.07, 0.07, 0.92), Vector4(2.27, 0.88, -0.05, 1.1), Vector4(3.42, 1.03, 0.1, 0.96)]
+const PETALS: Array[Vector4] = [Vector4(-1.62, 1.0, 0.05, 1.0), Vector4(-0.24, 0.86, -0.09, 1.14), Vector4(0.84, 1.08, 0.07, 0.9), Vector4(2.29, 0.81, -0.05, 1.14), Vector4(3.4, 1.03, 0.1, 0.95)]
 const ORDER: Array[int] = [0, 3, 1, 4, 2]
 const ROWS := 9
 const COLS := 6
@@ -105,17 +107,19 @@ func _paint() -> void:
 	var off := gone()
 	if off >= 1.0:
 		return
-	var out := 1.0 - (1.0 - off) * (1.0 - off)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for i in ORDER:
+	for turn in ORDER.size():
+		var i := ORDER[turn]
+		off = clampf((_t - OPEN - turn * LOOSE) / (BURST - turn * LOOSE), 0.0, 1.0)
+		var out := 1.0 - (1.0 - off) * (1.0 - off)
 		var p := PETALS[i]
 		p.x += _turn
 		var fly := Vector2.from_angle(p.x) * r * FLY * out
 		p.x += 0.3 * out  # 돌며 날아간다
-		var c := Color((i + 1) / 8.0, clampf((_t - i * 0.018) / WASH_ON, 0.0, 1.0), off)
+		var c := Color((i + 1) / 8.0, clampf((_t - turn * STEP) / WASH_ON, 0.0, 1.0), off)
 		var base := pts.size()
 		for y in ROWS + 1:
 			for x in COLS + 1:

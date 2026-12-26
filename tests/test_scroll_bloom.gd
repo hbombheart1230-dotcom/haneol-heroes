@@ -143,9 +143,10 @@ func test_the_petals_differ_and_stay_inside_the_flower() -> void:
 	for p in ScrollBloomFx.PETALS:
 		wide[snappedf(ScrollBloomFx.petal_at(100.0, p, 0.6, 1.0).distance_to(ScrollBloomFx.petal_at(100.0, p, 0.6, -1.0)), 0.1)] = true
 		for w: float in [-1.0, 0.0, 1.0]:
-			assert_float(ScrollBloomFx.petal_at(100.0, p, 1.0, w).length()).is_between(55.0, 112.0)
+			assert_float(ScrollBloomFx.petal_at(100.0, p, 1.0, w).length()).is_between(55.0, 114.0)
 		assert_float(ScrollBloomFx.petal_at(100.0, p, 0.0, 1.0).length()).is_less(20.0)
 	assert_int(wide.size()).is_equal(5)  # 똑같은 꽃잎이 없다
+	assert_float(ScrollBloomFx.STEP * 4 + ScrollBloomFx.WASH_ON).is_less_equal(ScrollBloomFx.OPEN + 0.001)  # 마지막 꽃잎도 터지기 전에 다 열린다
 
 
 func test_the_plum_is_a_plain_one_however_grown() -> void:
