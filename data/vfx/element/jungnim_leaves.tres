@@ -57,8 +57,8 @@ dust_life = Vector2(0.4, 0.7)
 [sub_resource type="Resource" id="V_reap"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_reap")
-paint_sweep = 0.85
-paint_from = 0.25
+paint_sweep = 0.895
+paint_from = 0.205
 paint_out = false
 glow = 0.0
 glow_color = Color(0.42, 0.33, 0.2, 1)
@@ -85,8 +85,8 @@ sizes = PackedFloat32Array(1.0)
 [sub_resource type="Resource" id="V_cres"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_cres")
-paint_sweep = 0.36
-paint_from = -0.19
+paint_sweep = 0.795
+paint_from = -0.405
 paint_out = false
 glow = 0.0
 

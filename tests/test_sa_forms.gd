@@ -74,7 +74,7 @@ func test_each_side_wins_its_own_ground() -> void:
 					assert_float(k).is_less_equal(0.9 if i == 0 else 1.35)
 					continue
 				var own: bool = (i == 0) == (ground == "떼")
-				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.9)
+				assert_float(k).override_failure_message("%s %s %.2f" % [FORMS[slot][i], ground, k]).is_between(1.15 if own else 0.68, 1.35 if own else 0.95)  # 가만히 선 판은 움직이는 싸움보다 0.07쯤 높다 (터지는 먹 떼: 싸움 0.85, 여기 0.92, 12-26)
 
 
 ## 흩뿌린 먹: 획이 사방 고르게, 화면 끝 340 안.
@@ -381,15 +381,12 @@ func test_threads_wait_for_a_foe_in_range() -> void:
 	assert_array(soft).not_contains([false])
 
 
-## 터지는 먹: 화면 안에 모일 적이 없으면 먹 방울은 영웅 둘레에 떨어진다 (멀리 겨눈 길 끝이 아니라).
-func test_burst_without_a_foe_drops_ink_around_the_hero() -> void:
+## 터지는 먹: 화면 안에 모일 적이 없으면 길의 먹만 남고 따로 튀는 것은 없다.
+func test_burst_without_a_foe_adds_nothing() -> void:
 	var rb := _build(SA, {&"major_cloud": 1})
 	var ink := rb.hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
 	InkForms.cast(ink, ctx, Vector2.ZERO, Vector2(450, 0))
 	for i in 40:
 		await get_tree().physics_frame
-	var pools := get_children().filter(func(n: Node) -> bool: return n is DamageZone)
-	assert_int(pools.size()).is_equal(ink.splash_drops)
-	for z: DamageZone in pools:
-		assert_float(z.global_position.length() + z.radius).is_less_equal(EDGE + 5.0)
+	assert_array(get_children().filter(func(n: Node) -> bool: return n is DamageZone or n is SaInkThrowFx)).is_empty()

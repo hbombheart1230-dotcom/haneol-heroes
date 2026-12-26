@@ -110,8 +110,8 @@ piece_count = 4
 [sub_resource type="Resource" id="V_fan"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_fan")
-paint_sweep = 0.36
-paint_from = -0.19
+paint_sweep = 0.455
+paint_from = -0.255
 paint_out = false
 glow = 0.0
 glow_color = Color(0.34, 0.37, 0.24, 1)
@@ -120,7 +120,7 @@ piece_count = 4
 [sub_resource type="Resource" id="V_land"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_land")
-paint_sweep = 0.95
+paint_sweep = 1
 paint_from = 0.125
 paint_out = false
 glow = 0.0
