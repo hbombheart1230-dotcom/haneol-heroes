@@ -34,6 +34,8 @@ extends SkillDef
 @export var more_tilt: float = 9.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
+## 완성의 마지막 벰 획을 이만큼 굵게 (따로 긋던 완성 줄 셋을 없애고 마지막 한 획을 같은 붓으로 더 크게).
+@export var grand_last_k: float = 1.35
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
@@ -231,13 +233,13 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			n += 1
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
-		var side := 0.5 if k % 2 == 0 else -0.5
+		var side := 0.5 * [-1.0, 1.0, -1.0][k % 3]  # 칼이 가는 쪽 = 몸이 번쩍여 나타나는 쪽 (body_dirs: 왼 끝 → 오른 끝 → 가운데): 획은 칼이 오는 쪽에서 몸이 닿는 쪽으로 그어진다
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
 		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
 		a = mid + (a - mid) * cut_span_k
 		b = mid + (b - mid) * cut_span_k
-		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level)
+		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level) * (grand_last_k if grand and last else 1.0)
 		var tilt := 0.0
 		if more_gap > 0.0 and k >= base_cuts:
 			tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
