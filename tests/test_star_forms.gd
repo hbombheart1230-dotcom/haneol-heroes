@@ -45,7 +45,7 @@ func test_completion_without_a_form_still_redraws() -> void:
 	assert_bool(StarForms.picked(r.s)).is_false()
 
 
-## 줄이 가늘어진 몫: 졸병만 넓게 장 수마다, 거듭 긋는 완성은 조금 더. 대장· 0장과 많이만은 그대로.
+## 줄이 가늘어진 몫: 졸병만 넓게 장 수마다, 거듭 긋는 완성은 조금 더. 대장·0장과 많이만은 그대로.
 func test_the_thin_line_keeps_its_share() -> void:
 	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
 	var one := PackedInt32Array([1000])

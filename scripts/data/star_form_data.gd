@@ -31,7 +31,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_push: float = 90.0
 @export var pop_shake: float = 0.5
 ## 대장·중장은 이 몫만 (떼를 쓰는 기술: 대장에게는 완성보다 약하게).
-@export var pop_boss: float = 0.25
+@export var pop_boss: float = 0.35
 @export_group("모이는 별빛 (몰아치기)")
 ## 빛점이 별에서 적 머리 위까지 가는 시간, 뒤 점이 늦는 몫, 꽂힌 뒤 먹 튐이 남는 시간 (초).
 @export var gather_flow: float = 0.38
