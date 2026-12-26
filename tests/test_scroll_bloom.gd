@@ -60,6 +60,7 @@ func test_only_the_captives_bloom_when_the_scroll_closes() -> void:
 	var plum := run.ctx.skill as PlumBlossomSkill
 	assert_array([_n(0), _n(1), _n(2)]).is_equal([plum.beats, plum.beats, 0])
 	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(plum.damage)
+	assert_float(float(enemies[1].get_meta(&"raw"))).is_equal_approx(plum.damage * _eff().boss_mult / _eff().call_mult, plum.beats)
 
 
 func test_no_captive_no_bloom_and_no_lock() -> void:

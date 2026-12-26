@@ -4,6 +4,8 @@ extends SynergyCall
 ## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 꽃이 놓인 자리에서 340 안, 화면 안만, 타마다 다시 본다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
 ## 갇힌 적이 없으면 안 피고 잠기지도 않는다. delay = 화폭이 다 끝난 뒤로 늦는 초.
 
+## 대장급에게 주는 몫 (call_mult는 졸병).
+@export var boss_mult: float = 0.5
 @export_group("꽃 (ScrollBloomFx)")
 ## 화폭의 먹을 걷는 초.
 @export var clear_secs: float = 0.1
@@ -101,7 +103,8 @@ class BloomRun extends SkillRun:
 			if (n is CanvasSwirl or n is SaCanvasFormFx) and (n as Node2D).global_position.distance_to(center) <= radius:  # 마르던 먹 가닥도 함께
 				n.create_tween().tween_property(n, ^"modulate:a", 0.0, eff.clear_secs)
 		ScrollBloomFx.start(ctx, center, radius, foes, late, _open.bind(ctx, center))
-		var rake := BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late)
+		var rake := BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late,
+			func(en: Enemy) -> float: return eff.boss_mult / maxf(eff.call_mult, 0.01) if StrongestFoe.rank(en) >= 2 else 1.0)
 		rake.can_hit = _open.bind(ctx, center)
 
 	## 지금 이 타가 들어가나: 영웅이 서 있고, 적이 340 안·화면 안.

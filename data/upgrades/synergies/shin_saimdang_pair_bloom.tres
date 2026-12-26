@@ -10,6 +10,7 @@ trigger_slot = &"charge"
 call_slot = &"counter"
 delay = 0.02
 call_mult = 0.5
+boss_mult = 1.7
 lock = 3.0
 label = "피어난 그림"
 color = Color(1, 0.62, 0.78, 1)
