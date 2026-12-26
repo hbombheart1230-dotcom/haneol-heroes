@@ -264,9 +264,11 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(spot, sr):
 		n += 1
-		if mark == null:
+		if mark == null and leap_count <= 0 and pillar_grow <= 1.0:  # 기본기와 완성: 29 그대로, 누를 때 둘레였던 적이 맞는다
+			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
+		elif mark == null:
 			var id := en.get_instance_id()
-			rake.schedule_fx(delay, func() -> void:  # 떨어질 때 벼락에서 LEFT px 넘게 벗어난 적은 안 맞는다
+			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어난 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
 				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)):
 					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
