@@ -5,6 +5,7 @@ extends RefCounted
 
 var foe: Enemy
 var at: Vector2
+var from := Vector2.ZERO  ## 기술을 낸 자리 (변형이 닿는 340의 가운데)
 var known := {}  ## 누를 때 기둥 둘레였던 적들 (번호)
 var big := false  ## 정예부터 (쓰러진 뒤에도 안다)
 
@@ -40,6 +41,16 @@ func share(l: LightningSkill, en: Enemy, spot: Vector2) -> float:
 	if big:
 		return l.stand_side
 	return 1.0 if known.has(en.get_instance_id()) or StrongestFoe.rank(en) > 0 else l.stand_late
+
+
+## 벼락 기둥이나 튀는 벼락을 고른 낙뢰인가 (완성과 0장은 범위 규칙 밖, 31 그대로).
+static func form(l: LightningSkill) -> bool:
+	return l.leap_count > 0 or l.pillar_grow > 1.0
+
+
+## 변형이 고르고 칠 수 있는 적만: 기술을 낸 자리(from)에서 340 안, 지금 화면 안. 변형이 아니면 그대로.
+static func within(l: LightningSkill, foes: Array[Enemy], from: Vector2) -> Array[Enemy]:
+	return StrongestFoe.fair(foes, from) if form(l) else foes
 
 
 ## 살아서 보이는 적인가 (땅굴·뛰어오른 적은 아니다).

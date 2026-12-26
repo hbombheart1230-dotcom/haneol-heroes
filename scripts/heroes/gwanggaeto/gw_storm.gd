@@ -127,10 +127,10 @@ func _process(delta: float) -> void:
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
 ## strands = 큰 기둥으로 끌려드는 곁줄기 수 (0~8), thick = 기둥 굵기 배율 — 자료(LightningSkill.big_strands·big_thick)에서 와서 패가 키울 수 있다.
-func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49) -> void:
+func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49, dim_at: float = 0.0) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		_big.put(_at(at), _now, early, _pick(&"big"), 1.0,
+		_big.put(_at(at), _now, early, _pick(&"big"), 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
 			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
 	var main := not faint and _count % MAIN_EVERY == 0

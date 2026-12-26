@@ -212,7 +212,8 @@ class HeaveRun extends GroundHeaveRun:
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func _targets() -> Array[Enemy]:
-		return ctx.enemies_in_radius(center, _reach())
+		var foes := ctx.enemies_in_radius(center, _reach())
+		return StrongestFoe.fair(foes, center) if skill.wave_push > 0.0 else foes  # 번지는 땅: 340 안, 화면 안의 적만
 
 	func _reach() -> float:
 		return skill.radius

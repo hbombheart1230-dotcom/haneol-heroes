@@ -366,6 +366,19 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_pillar_0"), SubResource("Mod_bolt_pillar_1"), SubResource("Mod_bolt_pillar_2")])
 
+[sub_resource type="Resource" id="Up_pair_road"]
+script = ExtResource("2_up")
+id = &"pair_road"
+line = "길 따라 낙뢰가 친다"
+title = "벼락 길"
+description = "벽력돌파로 내달린 길을 따라
+낙뢰가 차례로 떨어진다"
+pair = Array[StringName]([&"dash", &"charge"])
+icon = ExtResource("icon_path_bolts")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread"), SubResource("Up_trail_final"), SubResource("Up_bolt_leap"), SubResource("Up_bolt_pillar")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread"), SubResource("Up_trail_final"), SubResource("Up_bolt_leap"), SubResource("Up_bolt_pillar"), SubResource("Up_pair_road")])

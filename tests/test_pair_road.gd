@@ -1,0 +1,72 @@
+extends TrailDamageRig
+## 짝패 '벼락 길'의 틀과 몫 (32): 벽력돌파를 완성하고 낙뢰에 점이 있으면 뜨고, 고르면 돌파가 낙뢰를 부른다. 짝이 없는 완성과 견준다.
+
+
+func _row(b: RunBuild, slot_name: StringName, row: StringName) -> UpgradeDef:
+	return b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot_name)[0]
+
+
+func test_card_comes_after_the_finished_dash_and_turns_the_call_on() -> void:
+	SkillGrowthData.mode = 0
+	var rb := _build(GW, cards)
+	assert_array(PairCards.ready(rb, {})).is_empty()  # 낙뢰에 점이 없다
+	rb.apply(_row(rb, &"charge", &"many"))
+	var ok := PairCards.ready(rb, {})
+	assert_int(ok.size()).is_equal(1)
+	assert_str(String(ok[0].id)).is_equal("pair_road")
+	assert_int(ok[0].line.replace(" ", "").length()).is_less_equal(12)
+	rb.apply(ok[0])
+	assert_bool(SynergyState.is_active(&"gw_pair_road")).is_true()
+
+
+func test_calls_once_in_three_seconds_and_only_from_the_dash() -> void:
+	var rb := _build(GW, {&"pair_road": 1})
+	ctx.skill = rb.hero.kit.tap
+	SynergyState.on_cast(ctx, 1.0)
+	assert_object(SynergyThunderRoad.take(ctx)).is_null()
+	ctx.skill = rb.hero.kit.dash
+	SynergyState.on_cast(ctx, 1.0)
+	var bolt := SynergyThunderRoad.take(ctx)
+	assert_int(bolt.damage).is_less((rb.hero.kit.dash as ThunderTrailSkill).damage)
+	assert_object(SynergyThunderRoad.take(ctx)).is_null()  # 한 번만 꺼낸다
+	SynergyState.on_cast(ctx, 1.0)
+	assert_object(SynergyThunderRoad.take(ctx)).is_null()  # 3초 동안은 다시 안 부른다
+
+
+func test_nothing_falls_or_hits_beyond_340() -> void:
+	var rb := _build(GW)
+	var far := _foe(Vector2(-600, 0), SOLDIER)
+	var near := _foe(Vector2(-200, 0), SOLDIER)
+	ThunderRoad.strike(rb.hero.kit.charge, ctx, Vector2(-600, 0), Vector2.ZERO, 5, 0.1, 0.1)
+	for i in 80:
+		await get_tree().physics_frame
+	assert_int(int(far.get_meta(&"n"))).is_equal(0)
+	assert_int(int(near.get_meta(&"n"))).is_greater(0)
+
+
+func test_pair_adds_a_little_to_the_finished_dash() -> void:
+	SkillGrowthData.mode = 0
+	var tight := []
+	var broad := []
+	for i in 10:
+		var x := -240.0 + 24.0 * i
+		tight.append([Vector2(x, (30.0 + 12.0 * (i % 3)) * (1.0 if i % 2 == 0 else -1.0)), SOLDIER])
+		broad.append([Vector2(x, (110.0 + 40.0 * (i % 4)) * (1.0 if i % 2 == 0 else -1.0)), SOLDIER])
+	for few: bool in [true, false]:
+		cards = CARDS.duplicate()
+		cards.merge({&"bolt_more": 1} if few else {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1})
+		var k := {}
+		var rows := [["흩어진 떼 열", broad], ["뭉친 떼 열", tight], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + tight]]
+		for row: Array in rows if few else rows.slice(0, 1):  # 낙뢰를 다 키워도 몫은 같다
+			var full := await _total(&"", row[1])
+			var pair := await _total(&"pair_road", row[1])
+			k[row[0]] = float(pair) / maxi(full, 1)
+			print("[form-dmg] pair_road 낙뢰 %s %s 완성 %d 짝 %d %.2f배" % ["한 장" if few else "완성", row[0], full, pair, k[row[0]]])
+		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
+		if not few:
+			break
+		k["대장 하나"] = float(_sum(await _on_boss(&"pair_road"))) / maxi(_sum(await _on_boss(&"")), 1)
+		print("[form-dmg] pair_road 낙뢰 %s 대장 하나 %.2f배" % ["한 장" if few else "완성", k["대장 하나"]])
+		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
+		assert_float(k["대장 하나"]).is_between(1.1, 1.2)
+	cards = CARDS

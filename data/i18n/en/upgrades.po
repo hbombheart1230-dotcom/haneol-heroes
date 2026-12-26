@@ -1790,3 +1790,12 @@ msgstr "Where Tide Strike ends, Blade Gale strikes once more"
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
 msgstr "When a counter lands, Dragon Cleave rises there and coils around"
+
+msgid "벼락 길"
+msgstr "Thunder Road"
+
+msgid "길 따라 낙뢰가 친다"
+msgstr "Bolts trace your path"
+
+msgid "벽력돌파로 내달린 길을 따라\n낙뢰가 차례로 떨어진다"
+msgstr "Thunderfall strikes in turn\nalong the path of Bolt Rush"

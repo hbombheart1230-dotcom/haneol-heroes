@@ -42,6 +42,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	_worn.clear()
 	_down_at = PackedFloat32Array()
 	_clock = 0.0
+	SynergyState.reset()
 	var all := cards.duplicate()
 	if form != &"":
 		all[form] = 1
@@ -70,6 +71,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	VfxRng.seed_for_test(3)
 	seed(3)
 	await get_tree().physics_frame
+	SynergyState.on_cast(ctx, 1.0)  # 짝패
 	var run := d.cast(ctx, 1.0)
 	var zone: DamageZone = null
 	for i in 600 if slot == &"dash" else 200:

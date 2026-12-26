@@ -5,6 +5,7 @@ extends Node2D
 ## 같은 그물 한 벌을 앞·뒤 두 겹이 때를 나눠 그린다 (한 번에 그리기 하나). 그림뿐, 판정과 피해는 LightningSkill.
 
 const FRONT := 0.1   ## 몸 앞에 있는 시간 (초)
+const NARROW := 0.62  ## 벼락 기둥(변형)은 완성보다 좁은 한 줄로 서고, 굵기 대신 흰 심이 자란다
 const FADE := 0.14   ## 다 선 뒤 꺼지는 시간
 
 var foe: Enemy
@@ -27,15 +28,15 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 	s.wait = p_wait
 	s.stand = p_stand
 	s.beat = p_beat
-	s.strands = p_strands
-	s.thick = p_thick
+	s.strands = p_strands if p_grow <= 1.0 else 0
+	s.thick = p_thick * (NARROW if p_grow > 1.0 else 1.0)
 	s.grow = p_grow
 	ctx.fx.add_child(s)  # GwStorm과 같은 자리: 적들보다 먼저 그려져 뒤 겹이 몸에 가린다
 	s.global_position = p_foe.global_position
 	return s
 
 
-## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛과 돌이 함께 자란다). 셰이더 grow와 같은 셈.
+## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛과 돌이 자라는 몫. 변형의 기둥 그림은 굵기 대신 흰 심이 자란다).
 func swell() -> float:
 	return lerpf(1.0, grow, clampf((_t - wait) / maxf(stand, 0.01), 0.0, 1.0))
 
@@ -44,8 +45,8 @@ func _ready() -> void:
 	z_as_relative = false
 	var f := Feedback.instance
 	for front: bool in [false, true]:
-		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" else 0.0,
-			"stand": stand, "stand_beat": beat, "grow": grow, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
+		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" or grow > 1.0 else 0.0,
+			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
 		l.z_as_relative = false
 		l.z_index = 5 if front else (f.feel.skill_art_z if f and f.feel else 0)
 		_layers.append(l)

@@ -15,6 +15,7 @@ const SFX := &"mat_lightning"
 var wait: float = 0.0   ## 큰 벼락이 꽂힐 때까지 (초)
 var first: Enemy        # 큰 벼락이 꽂히는 적
 var at: Vector2         # 그 자리 (먼저 쓰러져도 거기서 잇는다)
+var from := Vector2.ZERO  ## 기술을 낸 자리
 var near_k: float = 1.0  ## 짧은 줄의 배율
 var root_damage: int = 0  ## 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 피해
 var count: int = 11     ## 이어지는 적의 상한
@@ -87,10 +88,10 @@ func _flash() -> void:
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 5.0, 0.8)
 	ctx.shake(0.25)
-	if root_damage > 0 and _here(first):
+	if root_damage > 0 and _here(first) and _near(first):
 		ctx.tick_hit(first, root_damage)
 	for l: Dictionary in links:
-		if _here(l.to):
+		if _here(l.to) and _near(l.to):
 			ctx.tick_hit(l.to, l.hit)
 
 
@@ -113,11 +114,16 @@ func _foot(i: int) -> Vector2:
 	return links[i].b
 
 
+## 기술을 낸 자리에서 340 안, 지금 화면 안 (32 범위 규칙).
+func _near(en: Enemy) -> bool:
+	return not StrongestFoe.fair([en] as Array[Enemy], from).is_empty()
+
+
 func _here(en: Variant) -> bool:
 	return FoeMark.here(en)
 
 
-## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 화면 안). 목책 같은 세움 것과 숨은 적은 빼고.
+## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 기술을 낸 자리에서 340 안, 화면 안). 목책 같은 세움 것과 숨은 적은 빼고.
 func _open() -> Array[Enemy]:
 	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(at, reach)), at).filter(func(en: Enemy) -> bool:
-		return en != first and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))
+		return en != first and _near(en) and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))
