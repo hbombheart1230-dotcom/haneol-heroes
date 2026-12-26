@@ -90,13 +90,13 @@ class Run extends SkillRun:
 			return true
 		wait -= delta
 		while wait <= 0.0 and sent < d.across.size():
-			blades.append(WaveBladeFx.launch(ctx, d, from, dir, sent, WaveBlades.damage_of(skill, d, sent), sent == d.across.size() - 1))
+			var b := WaveBladeFx.launch(ctx, d, from, dir, sent, WaveBlades.damage_of(skill, d, sent), sent == d.across.size() - 1)
+			b.run = self
+			blades.append(b)
 			sent += 1
 			wait += d.gap
-		hits = 0
 		finished = sent >= d.across.size()
 		for b in blades:
 			if is_instance_valid(b):
-				hits += b.hits
 				finished = finished and b.done
 		return finished

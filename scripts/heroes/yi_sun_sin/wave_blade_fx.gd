@@ -12,7 +12,8 @@ var across := 100.0
 var length := 340.0
 ## 물결 끝: 여기 맺혀 있다 떨어져 나간다.
 var lift := 0.0
-var hits := 0
+## 맞힌 수를 세는 곳 (초승달은 먼저 사라진다).
+var run: SkillRun
 ## 길 끝에 닿았다 (더 치지 않는다).
 var done := false
 var _t := 0.0
@@ -139,7 +140,8 @@ func _strike() -> void:
 		_seen[id] = true
 		var big := CritterSwat.is_boss_tier(en)
 		if ctx.hit(en, damage if big else roundi(damage * d.crowd_k), last and not _touched, HitReaction.Power.BIG if last and big else HitReaction.Power.LIGHT):
-			hits += 1
+			if run:
+				run.hits += 1
 			_touched = true
 
 
