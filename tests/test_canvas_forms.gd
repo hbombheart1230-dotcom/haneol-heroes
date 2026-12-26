@@ -85,7 +85,7 @@ func _run_off(rb: RunBuild, how: String) -> int:
 		if run and not run.finished:
 			run.tick(1.0 / 60.0)
 	VfxRng.reset()
-	return int((enemies[0] as Enemy).get_meta(&"n"))
+	return int((enemies[0] as Enemy).get_meta(&"raw"))
 
 
 ## 끌어 조준해 옆에 펼친 화폭도 영웅에서 340 안에서 끝난다: 그 너머는 안 맞고 그림도 안 나간다.

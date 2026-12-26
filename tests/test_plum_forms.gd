@@ -119,4 +119,4 @@ func _run_off(rb: RunBuild, how: String) -> int:
 		if run and not run.finished:
 			run.tick(1.0 / 60.0)
 	VfxRng.reset()
-	return int((enemies[0] as Enemy).get_meta(&"n"))
+	return int((enemies[0] as Enemy).get_meta(&"raw"))
