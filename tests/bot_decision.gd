@@ -13,7 +13,7 @@ const DT := 1.0 / 60.0
 ## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
 static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
 	var n := BotSwap.mark()
-	var done := _tick(bot, list, wave, tap, r)
+	var done: bool = _tick(bot, list, wave, tap, r)
 	BotSwap.back_to(n)
 	return done
 
@@ -21,7 +21,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
 	BotHands.bind(bot)
 	BotLift.begin(bot)
-	var done := _tick(bot, list, wave, tap, r)
+	var done: bool = _tick(bot, list, wave, tap, r)
 	BotLift.finish(bot, EnemyAttack.now_sec())
 	return done
 

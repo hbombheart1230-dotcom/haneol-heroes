@@ -23,7 +23,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var w := world(bot, list)
 	var n := BotSwap.mark()
 	shake(bot, list, MODE)
-	var done := BotDecision.tick(bot, list, wave, tap, r)
+	var done: bool = BotDecision.tick(bot, list, wave, tap, r)
 	BotSwap.back_to(n)
 	_trace(bot, list, wave, tap, w)
 	return done
