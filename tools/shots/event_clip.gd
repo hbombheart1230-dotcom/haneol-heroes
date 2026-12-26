@@ -1,7 +1,7 @@
 extends SceneTree
 ## 전장 사건(눈보라·눈사태·소용돌이) 영상: 제 전장의 진짜 main에서 사건 하나를 부르고 5초. 적 셋은 서 있고 하나는 친다 (예고와 겹친 모습).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/event_clip.gd -- <out 폴더> <전장 id> <영웅 id> <사건 자료 이름> <적>…
-## 사건 이름 뒤 @각도 = 바람 방향 (도). HH_EVENT_AT=69.200.392 = 이 틀만 f_069.png로 (예고는 30틀부터), 비면 모두.
+## 사건 이름 뒤 :각도 = 바람 방향 (도). HH_EVENT_AT=69.200.392 = 이 틀만 f_069.png로 (예고는 30틀부터), 비면 모두.
 ## f_000.png (30분의 1초마다). 줄: EV <틀> <때> draws <n> prims <n>, 사건 자리는 EVAT
 
 
@@ -38,7 +38,7 @@ func _run() -> void:
 	var fire := a[3].ends_with("+fire")  # 들불도 함께: 불과 불씨 예고가 위에 보이는지
 	if fire:
 		list.append(load("res://data/stages/hazards/manchuria_fire.tres"))
-	var id := a[3].trim_suffix("+fire").split("@")
+	var id := a[3].trim_suffix("+fire").split(":")
 	var d := load("res://data/stages/hazards/%s.tres" % id[0]) as BattleEventData
 	if id.size() > 1:
 		d.angle_deg = float(id[1])
