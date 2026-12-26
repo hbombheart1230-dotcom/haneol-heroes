@@ -143,6 +143,7 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_earth_split_0")])
 form_of = &"tap"
+side = &"sweep"
 
 [sub_resource type="Resource" id="Mod_major_pillar_0"]
 script = ExtResource("3_mod")
@@ -201,6 +202,7 @@ value = 1.2
 script = ExtResource("2_up")
 id = &"quake_rock"
 form_of = &"tap"
+side = &"focus"
 line = "센 적 밑에서 땅이 솟는다"
 title = "뇌진격 · 솟는 바위"
 description = "금이 가장 센 적에게 모여
@@ -222,6 +224,7 @@ value = 1.6
 script = ExtResource("2_up")
 id = &"conq_seal"
 form_of = &"counter"
+side = &"focus"
 line = "센 적을 땅에 박는다"
 title = "정복자의 일격 · 깊은 옥새"
 description = "옥새가 좁고 깊게 찍혀
@@ -243,6 +246,7 @@ value = 130.0
 script = ExtResource("2_up")
 id = &"conq_spread"
 form_of = &"counter"
+side = &"sweep"
 line = "솟는 땅이 멀리 번진다"
 title = "정복자의 일격 · 번지는 땅"
 description = "깨진 땅이 물결처럼 번지며
@@ -271,6 +275,7 @@ value = 0.4
 script = ExtResource("2_up")
 id = &"trail_spread"
 form_of = &"dash"
+side = &"sweep"
 line = "길에 벼락이 남아 친다"
 title = "벽력돌파 · 남은 벼락"
 description = "길에 남은 벼락이 번쩍이며
@@ -281,6 +286,86 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_spread_0"), SubResource("Mod_trail_spread_1")])
 
+[sub_resource type="Resource" id="Mod_trail_final_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"field_final"
+op = 0
+value = 240.0
+
+[sub_resource type="Resource" id="Up_trail_final"]
+script = ExtResource("2_up")
+id = &"trail_final"
+form_of = &"dash"
+side = &"focus"
+line = "길 끝에 벼락이 몰린다"
+title = "벽력돌파 · 꽂히는 벼락"
+description = "길에 남은 벼락이 몰려와
+가장 센 적에게 꽂힌다"
+icon = ExtResource("icon_major_field")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_final_0")])
+
+[sub_resource type="Resource" id="Mod_bolt_leap_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"leap_count"
+op = 0
+value = 11.0
+
+[sub_resource type="Resource" id="Up_bolt_leap"]
+script = ExtResource("2_up")
+id = &"bolt_leap"
+form_of = &"charge"
+side = &"sweep"
+line = "벼락이 옆 적에게 튄다"
+title = "낙뢰 · 튀는 벼락"
+description = "벼락이 꽂힌 적에게서
+옆 적으로 이어 튄다"
+icon = ExtResource("icon_major_chain")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_leap_0")])
+
+[sub_resource type="Resource" id="Mod_bolt_pillar_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_strikes"
+op = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Mod_bolt_pillar_1"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_grow"
+op = 0
+value = 1.1
+
+[sub_resource type="Resource" id="Mod_bolt_pillar_2"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"pillar_thick"
+op = 0
+value = -0.45
+
+[sub_resource type="Resource" id="Up_bolt_pillar"]
+script = ExtResource("2_up")
+id = &"bolt_pillar"
+form_of = &"charge"
+side = &"focus"
+line = "한 적에게 거듭 꽂힌다"
+title = "낙뢰 · 벼락 기둥"
+description = "기둥이 한 적 위에 서서
+점점 굵어지다 땅을 가른다"
+icon = ExtResource("icon_major_pillar")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_pillar_0"), SubResource("Mod_bolt_pillar_1"), SubResource("Mod_bolt_pillar_2")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread"), SubResource("Up_trail_final"), SubResource("Up_bolt_leap"), SubResource("Up_bolt_pillar")])
