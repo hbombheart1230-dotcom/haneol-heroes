@@ -107,10 +107,14 @@ func test_the_ink_clears_without_a_jump() -> void:
 	assert_vector(VfxClear.rushed(0.5, 0.55, 0.1)).is_equal(Vector2(0.5, 0.55))  # 곧 끝날 것은 그대로
 
 
-func test_the_petals_are_round_and_stay_inside_the_flower() -> void:
-	for w: float in [-1.0, 0.0, 1.0]:
-		assert_float(ScrollBloomFx.petal_at(100.0, Vector3(0, 1, 0), 1.0, w).length()).is_between(70.0, 101.0)
-	assert_float(ScrollBloomFx.petal_at(100.0, Vector3(0, 1, 0), 0.0, 1.0).length()).is_less(20.0)
+func test_the_petals_differ_and_stay_inside_the_flower() -> void:
+	var wide := {}
+	for p in ScrollBloomFx.PETALS:
+		wide[snappedf(ScrollBloomFx.petal_at(100.0, p, 0.6, 1.0).distance_to(ScrollBloomFx.petal_at(100.0, p, 0.6, -1.0)), 0.1)] = true
+		for w: float in [-1.0, 0.0, 1.0]:
+			assert_float(ScrollBloomFx.petal_at(100.0, p, 1.0, w).length()).is_between(55.0, 112.0)
+		assert_float(ScrollBloomFx.petal_at(100.0, p, 0.0, 1.0).length()).is_less(20.0)
+	assert_int(wide.size()).is_equal(5)  # 똑같은 꽃잎이 없다
 
 
 func test_the_plum_is_a_plain_one_however_grown() -> void:
