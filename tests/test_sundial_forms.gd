@@ -109,14 +109,16 @@ func test_stab_misses_a_foe_that_leaps_after_the_lock() -> void:
 		assert_array(_hits(r)).override_failure_message("late %s" % late).is_equal([0 if late else 1])
 
 
-## 그림자는 돌다가 적을 가리키며 멎고, 금빛 획은 바깥에서 발밑으로. 몸 위 빛은 적 예고 테와 그 밑 채움보다 아래.
-func test_shadow_stops_on_the_foe_and_the_stroke_lands_at_the_feet() -> void:
+## 바늘은 돌다가 적을 가리키며 멎고, 들렸다가 끝이 발밑에 꽂힌다. 몸 위 바늘은 적 예고 테와 그 밑 채움보다 아래.
+func test_the_needle_stops_on_the_foe_and_lands_at_the_feet() -> void:
 	var r := _finish(&"sundial_stab", [[Vector2(150, 0), BOSS]])
 	var fx: SundialStabFx = r.fx
 	assert_float(fx.left(0.0)).is_greater(1.0)
 	assert_float(absf(fx.left(fx.land_at()))).is_less(0.02)
 	assert_vector(fx._way).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)
-	assert_float(fx.tip(0.0).length()).is_greater(300.0)
+	assert_float(fx.lifted(fx.d.stab_rise)).is_equal(0.0)
+	assert_float(fx.lifted(fx.d.stab_rise + fx.d.stab_hold)).is_equal_approx(1.0, 0.001)
+	assert_float(fx.lifted(fx.land_at())).is_equal(0.0)
 	assert_float(fx.tip(fx.land_at()).length()).is_less(1.0)
 	assert_float(fx.global_position.distance_to(r.foes[0].global_position)).is_less(1.0)
 	assert_int(fx._over.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
