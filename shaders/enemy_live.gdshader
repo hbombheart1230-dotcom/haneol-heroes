@@ -95,28 +95,36 @@ float a_in(vec2 p, float a) {
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
 	vec4 src = texture(TEXTURE, UV);
+	// 꽉 찬 몸 안(알파 정확히 1)은 바깥 먹선·테두리·먼 테두리가 식으로 0이다 (outer = reach - 1 ≤ 0, 나머지는 모두 (1 - inked.a) = 0이 곱해진다):
+	// 그 읽기를 건너뛴다. 결과는 같다 — S20에서 큰 대장은 몸 안 화소가 절반쯤이라 읽기 수가 반 가까이 준다 (12-26).
+	bool solid = src.a >= 1.0;
 	vec2 cell = UV / px;
 	// 붓 굵기 흔들림
 	float w = line_px * (0.7 + 0.6 * vnoise(cell * 0.15));
 	float reach = 0.0;
-	for (int i = 0; i < 12; i++) {
-		float ang = float(i) * 0.5236;
-		vec2 o = vec2(cos(ang), sin(ang)) * w * px;
-		reach = max(reach, texture(TEXTURE, UV + o).a);
+	if (!solid) {
+		for (int i = 0; i < 12; i++) {
+			float ang = float(i) * 0.5236;
+			vec2 o = vec2(cos(ang), sin(ang)) * w * px;
+			reach = max(reach, textureLod(TEXTURE, UV + o, 0.0).a);
+		}
 	}
 	float outer = clamp(reach - src.a, 0.0, 1.0);
 	// 안쪽 먹선: 밝기 소벨
-	float tl = lum(texture(TEXTURE, UV + vec2(-px.x, -px.y)).rgb);
-	float t = lum(texture(TEXTURE, UV + vec2(0.0, -px.y)).rgb);
-	float tr = lum(texture(TEXTURE, UV + vec2(px.x, -px.y)).rgb);
-	float l = lum(texture(TEXTURE, UV + vec2(-px.x, 0.0)).rgb);
-	float r = lum(texture(TEXTURE, UV + vec2(px.x, 0.0)).rgb);
-	float bl = lum(texture(TEXTURE, UV + vec2(-px.x, px.y)).rgb);
-	float b = lum(texture(TEXTURE, UV + vec2(0.0, px.y)).rgb);
-	float br = lum(texture(TEXTURE, UV + vec2(px.x, px.y)).rgb);
-	float gx = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);
-	float gy = (bl + 2.0 * b + br) - (tl + 2.0 * t + tr);
-	float edge = smoothstep(0.25, 0.6, length(vec2(gx, gy))) * inner_line * src.a;
+	float edge = 0.0;
+	if (src.a > 0.0) {  // 빈 화소는 edge가 src.a = 0을 곱해 0이다
+		float tl = lum(textureLod(TEXTURE, UV + vec2(-px.x, -px.y), 0.0).rgb);
+		float t = lum(textureLod(TEXTURE, UV + vec2(0.0, -px.y), 0.0).rgb);
+		float tr = lum(textureLod(TEXTURE, UV + vec2(px.x, -px.y), 0.0).rgb);
+		float l = lum(textureLod(TEXTURE, UV + vec2(-px.x, 0.0), 0.0).rgb);
+		float r = lum(textureLod(TEXTURE, UV + vec2(px.x, 0.0), 0.0).rgb);
+		float bl = lum(textureLod(TEXTURE, UV + vec2(-px.x, px.y), 0.0).rgb);
+		float b = lum(textureLod(TEXTURE, UV + vec2(0.0, px.y), 0.0).rgb);
+		float br = lum(textureLod(TEXTURE, UV + vec2(px.x, px.y), 0.0).rgb);
+		float gx = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);
+		float gy = (bl + 2.0 * b + br) - (tl + 2.0 * t + tr);
+		edge = smoothstep(0.25, 0.6, length(vec2(gx, gy))) * inner_line * src.a;
+	}
 	// 담채: 3단 농담, 경계는 잡음으로 번지게 (먹이 종이에 스민 느낌)
 	float n = vnoise(cell * 0.07) - 0.5;
 	float L = lum(src.rgb) + n * grain * 0.3;
@@ -141,7 +149,7 @@ void fragment() {
 	// 먹 테두리 폭은 폭·진하기 둘 다 0보다 클 때만 (끄면 망령 테두리 자리가 예전 그대로).
 	float ink_px = (ink_outline_alpha > 0.0 && ink_outline_px > 0.0) ? ink_outline_px : 0.0;
 	float ink_band = 0.0;
-	if (ink_px > 0.0) {  // 우두머리 먹 테두리: 바깥 먹선 바로 바깥
+	if (ink_px > 0.0 && !solid) {  // 우두머리 먹 테두리 (몸 안은 (1 - inked.a) = 0): 바깥 먹선 바로 바깥
 		vec2 k = px * (ink_px + line_px);
 		vec2 k5 = k * 0.7071;
 		vec2 k7 = vec2(k.x, -k.y) * 0.7071;
@@ -157,15 +165,21 @@ void fragment() {
 	vec2 rx = vec2(ro.x, 0.0);
 	vec2 ry = vec2(0.0, ro.y);
 	vec2 rd = vec2(ro.x, -ro.y);
-	float rn = a_in(UV + rx, texture(TEXTURE, UV + rx).a) + a_in(UV - rx, texture(TEXTURE, UV - rx).a)
-		+ a_in(UV + ry, texture(TEXTURE, UV + ry).a) + a_in(UV - ry, texture(TEXTURE, UV - ry).a)
-		+ a_in(UV + ro, texture(TEXTURE, UV + ro).a) + a_in(UV - ro, texture(TEXTURE, UV - ro).a)
-		+ a_in(UV + rd, texture(TEXTURE, UV + rd).a) + a_in(UV - rd, texture(TEXTURE, UV - rd).a);
+	float rn = 0.0;
+	if (!solid || glow_color.a > 0.0) {  // 몸 안에서는 광폭 불빛(glow_color)만 rn을 쓴다
+		rn = a_in(UV + rx, textureLod(TEXTURE, UV + rx, 0.0).a) + a_in(UV - rx, textureLod(TEXTURE, UV - rx, 0.0).a)
+			+ a_in(UV + ry, textureLod(TEXTURE, UV + ry, 0.0).a) + a_in(UV - ry, textureLod(TEXTURE, UV - ry, 0.0).a)
+			+ a_in(UV + ro, textureLod(TEXTURE, UV + ro, 0.0).a) + a_in(UV - ro, textureLod(TEXTURE, UV - ro, 0.0).a)
+			+ a_in(UV + rd, textureLod(TEXTURE, UV + rd, 0.0).a) + a_in(UV - rd, textureLod(TEXTURE, UV - rd, 0.0).a);
+	}
 	float outside = (ink_px > 0.0 ? 1.0 - strike_on : 1.0) * clamp(rn * mix(0.25, 0.5, strike_on), 0.0, 1.0) * (1.0 - inked.a);
 	vec2 fx = rx * 2.0;
 	vec2 fy = ry * 2.0;
-	float far = a_in(UV + fx, texture(TEXTURE, UV + fx).a) + a_in(UV - fx, texture(TEXTURE, UV - fx).a)
-		+ a_in(UV + fy, texture(TEXTURE, UV + fy).a) + a_in(UV - fy, texture(TEXTURE, UV - fy).a);
+	float far = 0.0;
+	if (!solid) {  // far는 halo·edge_ink에만 쓰이고 둘 다 (1 - inked.a)가 곱해진다
+		far = a_in(UV + fx, textureLod(TEXTURE, UV + fx, 0.0).a) + a_in(UV - fx, textureLod(TEXTURE, UV - fx, 0.0).a)
+			+ a_in(UV + fy, textureLod(TEXTURE, UV + fy, 0.0).a) + a_in(UV - fy, textureLod(TEXTURE, UV - fy, 0.0).a);
+	}
 	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * halo_alpha * (1.0 - strike_on);
 	vec3 rbody = (inked.rgb - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
