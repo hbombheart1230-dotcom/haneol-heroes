@@ -39,6 +39,9 @@ func _run() -> void:
 	var spot := hero.global_position
 	for s in a.slice(3):
 		var id := s.split(":")
+		if id[0] == "event":
+			await _event(main, sp, hero, spot, id[1], a[0])
+			continue
 		var home := load("res://data/stages/%s.tres" % id[1]) as StageTheme
 		EnemyFxSet.stage_now = home.element
 		await _enemy(main, sp, hero, spot, id[0], a[0], id[2].split(".") if id.size() > 2 else PackedStringArray())
@@ -57,6 +60,45 @@ func _enemy(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, id: Strin
 		if not only.is_empty() and not only.has(str(k)):
 			continue
 		await _move(main, sp, hero, spot, d, list[k], "%s/%s_%02d" % [out, id, k], id, k)
+
+
+## 전장 사건 하나 (event:<자료 이름>): 예고 처음부터 친 뒤 1.6초까지.
+func _event(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, id: String, out: String) -> void:
+	sp.active = false
+	for c in sp.get_children():
+		if c is Enemy:
+			c.free()
+	var d := load("res://data/stages/hazards/%s.tres" % id) as BattleEventData
+	d.aim = BattleEventData.Aim.HERO
+	var host := (main.get_node("Arena") as Arena).hazards
+	host.setup([d] as Array[StageHazardData])
+	FxVolumeMeter.freeze_view(main, spot)
+	for i in 40:
+		hero.global_position = spot
+		_hide_hero(hero)
+		await RenderingServer.frame_post_draw
+	_shot("%s/event-%s_base.jpg" % [out, id])
+	var ev := host.get_child(host.get_child_count() - 1) as BattleEvent
+	ev.begin_warn()
+	ev.clock.warn = d.warn_time
+	var n := int(d.warn_time * 60.0) + 96
+	for f in n:
+		hero.global_position = spot
+		_hide_hero(hero)
+		await RenderingServer.frame_post_draw
+		if f % 8 == 4:
+			_shot("%s/event-%s_%02d.jpg" % [out, id, mini(f / 8, 99)])
+	print("CUT event %s strikes %d ok" % [id, ev.strikes])
+	host.setup([] as Array[StageHazardData])
+	for i in 60:
+		await process_frame
+
+
+func _hide_hero(hero: Player) -> void:
+	FxLayer.numbers_hidden = true
+	FxVolumeMeter.hold_view()
+	hero.grant_invulnerability(9999.0)
+	FxVolumeMeter.hide_body(hero)
 
 
 ## 이 적이 쓰는 기술 모두 (같은 자료는 한 번).
