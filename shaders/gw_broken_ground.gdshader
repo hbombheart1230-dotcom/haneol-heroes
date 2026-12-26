@@ -102,7 +102,7 @@ void fragment() {
 			// 결은 구덩이 그림의 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
-			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
+			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / mix(130.0, 260.0, stone), 1.0)))).rgb, LUMA);
 			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
 			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.35, 0.65, 1.0 - near.b / max(near.r, 0.004)) * smoothstep(0.02, 0.08, near.r));  // 흙빛 바닥만: 푸르거나 바랜 나무판을 섞으면 잿빛이다
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
@@ -110,7 +110,7 @@ void fragment() {
 			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
 			c *= mix(0.5, 1.1, face) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
 			c = mix(c, top * 1.12, edge);
-			vec3 rock = mix(lip.rgb * mix(0.36, 1.0, face) * (0.92 + 0.22 * mark), lip.rgb, edge);
+			vec3 rock = mix(lip.rgb * mix(0.2, 0.95, face) * (0.92 + 0.22 * mark), lip.rgb * 1.2, edge);  // 어두운 틈과 밝은 모서리: 잿빛 한 장이면 널빤지로 읽힌다 (12-27)
 			c = mix(c, rock, min(stone * 1.25, 1.0));  // 솟는 바위의 옆면은 돌
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
