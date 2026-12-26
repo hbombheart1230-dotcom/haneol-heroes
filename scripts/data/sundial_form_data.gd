@@ -13,6 +13,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_fade: float = 0.2
 ## 그늘의 끝 (px), 굵기 (px), 끝이 뒤로 휘는 각 (라디안), 뒤에 끌리는 마른 붓결의 수와 사이 각.
 @export var turn_reach: float = 340.0
+## 그늘 획의 두께만큼 뒤까지 맞는 각 (라디안): 획에 막 밟힌 적도 맞는다.
+@export var turn_band: float = 0.3
 @export var turn_px: float = 92.0
 @export var turn_bend: float = 0.34
 @export var turn_trails: int = 4
