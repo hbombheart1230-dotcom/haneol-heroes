@@ -48,7 +48,7 @@ static func start(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, 
 	var count := p_sk.wind_petals + p_sk.wind_petals_per_card * p_cards
 	for i in count:
 		n._seeds.append(Vector4(TAU * (i + VfxRng.range_f(-0.4, 0.4)) / count, VfxRng.range_f(0.0, 0.35), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.55, 1.0)))
-	for i in CLUMPS.size():
+	for i in CLUMPS.size() if p_sk.branch_ratio <= 0.0 else 0:  # 튀는 꽃잎을 고르면 가지와 꽃은 그 변형의 셋뿐 (꽃잎 바람과 그 타는 그대로)
 		n._clumps.append(n._clump(CLUMPS[i], 0.05 * i))
 	p_ctx.add_to_world(n, center)
 	return n
