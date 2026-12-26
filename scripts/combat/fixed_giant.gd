@@ -135,7 +135,7 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 		return
 	var dist := boss.global_position.distance_to((p as Node2D).global_position)
 	_take_offscreen(a, dist, delta)
-	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and _reach(a) >= dist  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음)
+	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and (a.is_chaining() or _reach(a) >= dist)  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음). 이어치기는 다 밖이어도 버린다: 쥐고 있으면 끌어오는 바람(BossFarWind)까지 막혀 10초를 섰다 (12-26)
 	_far_left = (_far_left + delta) if far else 0.0
 	if _far_left >= data.repick_after:
 		_far_left = 0.0
