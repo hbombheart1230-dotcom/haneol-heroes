@@ -51,7 +51,7 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormF
 ## 꽃이 필 자리 (순수, 시험): 더 뻗지 않는 가지 끝 가운데 서로 가장 먼 셋까지.
 static func tips(hops: Array) -> PackedInt32Array:
 	var left := range(hops.size()).filter(func(i: int) -> bool: return hops.all(func(h: Array) -> bool: return int(h[3]) != i))
-	var at := func(i: int) -> Vector2: return (hops[i][1] as Enemy).global_position
+	var at := func(i: int) -> Vector2: return (MetaRef.valid(hops[i][1]) as Enemy).global_position
 	var out := PackedInt32Array()
 	while out.size() < BLOOMS.size() and not left.is_empty():
 		var best: int = left[0]
