@@ -23,16 +23,16 @@ var linger: float = 0.0
 var body_in: float = 0.0
 ## 사임당식 몸이 한 번에 보이는 길이 (길 비율, 0 = body_len 그대로): 꼬리부터 바로 말라 짧게 이어짐 (12-20 메인).
 var body_keep: float = 0.0
-## 물결치는 크기 배율 (곁에 붙는 작은 용마다 조금씩 다르게, YiDragonRibs). 음수면 반대로 휜다.
+## 물결치는 크기 배율 (용마다 조금씩 다르게). 음수면 반대로 휜다.
 var wave_k: float = 1.0
 var _t: float = 0.0
 
 
-static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0) -> InkDragonFx:
+static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0, made: InkDragonFx = null) -> InkDragonFx:
 	d = d.live() if d else null  # 순신 효과 새로: 손그림 판 (길·박자 같음)
 	if d == null or d.body_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return null
-	var fx := InkDragonFx.new()
+	var fx := made if made else InkDragonFx.new()  # made = 꽈배기 (YiDragonBraid)
 	fx.data = d
 	fx.dir = p_dir.normalized()
 	fx.reach = p_reach

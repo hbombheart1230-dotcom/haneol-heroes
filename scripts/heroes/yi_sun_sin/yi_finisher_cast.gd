@@ -8,14 +8,13 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var reach := s.fan_reach()
 	var r := reach + s.ring_edge_px
 	var path := Callable()
-	var head := YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
+	var braided := s.ribs and s.beats > 1
+	var head: InkDragonFx = YiDragonBraid.play(s, ctx, center, dir) if braided else YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
 	Feedback.impact_haptic()
-	if s.ribs:
-		YiDragonRibs.play(s, ctx, center, dir)
 	for b in (range(1, s.beats) if not s.ribs else []):
 		s.fan_again(ctx, center, dir, s.beat_interval * b, b)
 	s.recut(ctx, center, dir)
