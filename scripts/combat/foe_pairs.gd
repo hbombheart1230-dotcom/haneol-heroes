@@ -27,6 +27,7 @@ var broken := 0
 var done := 0
 ## 묶임·예고 끊김으로 조용히 미뤄진 수.
 var delayed := 0
+var wide := FoePairWide.new(self)
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
@@ -103,7 +104,7 @@ func tick(delta: float) -> void:
 			herder.attack.hold(0.1)
 			if left <= 0.0:
 				_was_herd = herder.attack.data
-				if _start(herder, _sized(data.herd, herder), hero):
+				if _start(herder, wide.pick(data.herd, herder, hero, data.herd_wide if shot_of(waiter) else PackedFloat32Array()), hero):
 					_strikes = herder.attack.strikes
 					step = Step.HERD
 				elif left <= -data.give_up:
@@ -111,11 +112,12 @@ func tick(delta: float) -> void:
 		Step.HERD:
 			waiter.attack.hold(0.3)
 			if herder.attack.strikes != _strikes or herder.attack.state == EnemyAttack.State.RECOVER:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
+				wide.struck(herder)
 				_restore(herder, _was_herd)
 				var hit := ambush_for(waiter)
 				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
 				waiter.remove_meta(BossPilsalAnswer.STAND)
-				if _start(waiter, _sized(hit, waiter) if hit == data.ambush else hit, hero):
+				if _start(waiter, wide.pick(hit, waiter, hero, data.ambush_wide) if hit == data.ambush else hit, hero):
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
@@ -124,6 +126,7 @@ func tick(delta: float) -> void:
 				_delay()
 		Step.AMBUSH:
 			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.RECOVER:  # 쳤다·쐈다
+				wide.struck(waiter)
 				_restore(waiter, _was_wait)
 				done += 1
 				_rest(data.every)
@@ -193,13 +196,14 @@ func _boss_ok() -> bool:
 
 
 ## 협공 공격을 그 적의 피해 배율로 (난이도·사냥 칸: StatBands가 그 적의 공격에 적어 둔 배율 — 다른 공격과 같은 길).
-func _sized(src: EnemyAttackData, e: Enemy) -> EnemyAttackData:
+func _sized(src: EnemyAttackData, e: Enemy, broad: float = 1.0) -> EnemyAttackData:
 	var own: EnemyAttackData = e.attack.patterns[0] if not e.attack.patterns.is_empty() else e.attack.data
 	var k := float(own.get_meta(StatBands.BAND, 1.0)) if own else 1.0
-	var key := [src, k]
+	var key := [src, k, broad]
 	if not _made.has(key):
 		var c := src.duplicate() as EnemyAttackData
 		c.damage = roundi(src.damage * k)
+		c.width = src.width * broad
 		c.set_meta(MINE, true)
 		_made[key] = c
 	return _made[key]
@@ -329,6 +333,7 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D) -> bool:
 	a._cooldown = 0.0
 	if a.begin_windup(e.global_position, hero):
 		EnemyActions.on_windup(e)
+		wide.shown(hero as Player)
 		return true
 	AttackSwap.restore(a, was)
 	return false

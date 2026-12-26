@@ -27,6 +27,10 @@ extends Resource
 ## 짝의 공격은 몰이의 공격이 떨어진 순간 예고를 그린다. 짝이 쏘는 적이면 찌르기 대신 제 쏘기를 쓴다.
 @export var herd: EnemyAttackData
 @export var ambush: EnemyAttackData
+## 폭을 넓히는 배율 [보통, 어려움, 지옥] (메인 12-26, 1 = 그대로). 협공마다 하나만: 짝이 찌르면 찌르기, 짝이 쏘면 몰이의 쓸기.
+## 예고 그림도 같은 폭으로 커진다. 걷거나 내닫기 한 번으로 나갈 자리가 없으면 그 협공은 원래 폭.
+@export var ambush_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
+@export var herd_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
 ## 외침이 막혀 (알림 띠 등) 시작 못 하면 이 초 뒤 그만둔다.
 @export var give_up: float = 2.0
 ## 외침부터 짝의 공격까지 (약 2.3초) 다른 적 (대장 빼고)이 새 공격을 미루는 초 (틱마다 다시 건다). 쉬는 동안은 평소대로.
