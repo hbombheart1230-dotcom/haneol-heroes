@@ -49,8 +49,11 @@ var _stroke: Dictionary = {}
 var overshoot: float = 0.0
 ## 새 판에서만 평타 휘두를 때 띠를 그리는 초 (heroes[id].fresh.basic, 0 = 없음).
 var fresh_basic: float = 0.0
-## 반격을 휘두르는 동안 띠 폭 몫 (heroes[id].parry_share, 0 = 여느 띠와 같음): 색은 반격 칼자국 색(ParryFeelData.slash_color).
+## 반격을 휘두르는 동안 띠 폭 몫 (heroes[id].parry_share, 0 = 여느 띠와 같음). parry_gold = 색은 반격 칼자국 색(ParryFeelData.slash_color).
 var parry_share: float = 0.0
+var parry_gold := false
+## 반격 띠가 도는 가장 큰 각(라디안, 0 = 안 자름): 몸을 도는 휘두름이 고리로 닫히지 않게 꼬리부터 마른다.
+var parry_sweep: float = 0.0
 var _parry := false
 
 
@@ -76,6 +79,8 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx.share = float(h.get("blade_share", d.blade_share))
 	fx.life = float(h.get("life", d.life))
 	fx.parry_share = float(h.get("parry_share", 0.0))
+	fx.parry_gold = bool(h.get("parry_gold", false))
+	fx.parry_sweep = deg_to_rad(float(h.get("parry_sweep", 0.0)))
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
 	fx._fresh(h.get("fresh", {}))
 	fx.name = "BladeTrailFx"
@@ -229,10 +234,13 @@ func _draw() -> void:
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
 	var src := BladeCrestFx.smooth(_pts) if two or _pts[-1].get("parry", false) else _pts  # 반격 칼자국: 빠른 휘두름이 각져 보이지 않게 둥글린다
 	n = src.size()
-	var gold := ParryFeelData.get_default().slash_color if parry_share > 0.0 else color
+	var gold := ParryFeelData.get_default().slash_color if parry_gold else color
+	var turned := dry_by_turn(src, parry_sweep) if _pts[-1].get("parry", false) else PackedFloat32Array()
 	for i in n:
 		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
 		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
+		if not turned.is_empty():
+			age = maxf(age, turned[n - 1 - i])
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
@@ -244,6 +252,25 @@ func _draw() -> void:
 		s.pair(to_local(tip), to_local(tip.lerp(base, w)), float(i) / float(n - 1),
 			Color(outer, outer.a * fade) if two else c, Color(inner, inner.a * fade) if two else c)
 	s.flush(self, data.tex)
+
+
+## 점마다 마른 몫 (0 = 젖음, 1 = 다 마름): 새 점에서 거슬러 획이 꺾인 각이 sweep에 이르면 다 마른다. sweep 0이면 빈 것.
+static func dry_by_turn(src: Array[Dictionary], sweep: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if sweep <= 0.0:
+		return out
+	out.resize(src.size())
+	var turn := 0.0
+	var way := Vector2.ZERO
+	for i in range(src.size() - 2, -1, -1):
+		var step: Vector2 = (src[i]["tip"] as Vector2) - (src[i + 1]["tip"] as Vector2)
+		if step.length_squared() > 0.01:
+			if way != Vector2.ZERO:
+				turn += way.angle_to(step)
+			way = step
+		var k := clampf(absf(turn) / sweep, 0.0, 1.0)
+		out[i] = maxf(k * k, out[i + 1])  # 한번 마른 뒤쪽은 다시 젖지 않는다
+	return out
 
 
 ## 시험용: 지금 띠 점 수.

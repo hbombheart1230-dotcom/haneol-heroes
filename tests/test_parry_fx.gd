@@ -335,6 +335,22 @@ func test_weapon_trail_is_the_counter_slash_where_there_is_one() -> void:
 	assert_bool(t.draws_counter()).is_false()  # 손뼈를 못 읽으면 막은 적까지의 획으로
 
 
+## 반격 띠 색: 사임당은 제 남보라 먹 (영웅마다 붓 하나), 광개토만 금빛. 한 바퀴 돌아도 고리로 닫히지 않는다.
+func test_parry_trail_keeps_the_hero_ink_and_never_closes_a_ring() -> void:
+	var h := BladeTrailFx.load_data().heroes
+	assert_bool(bool(h["gwanggaeto"].get("parry_gold", false))).is_true()
+	assert_bool((h["shin_saimdang"] as Dictionary).has("parry_gold")).is_false()
+	var ring: Array[Dictionary] = []
+	for i in 41:  # 한 바퀴 (오래된 점이 앞)
+		ring.append({"tip": Vector2.from_angle(TAU * i / 40.0) * 80.0})
+	var sweep := deg_to_rad(float(h["shin_saimdang"]["parry_sweep"]))
+	var dry := BladeTrailFx.dry_by_turn(ring, sweep)
+	assert_float(dry[40]).is_equal(0.0)  # 붓끝은 젖어 있고
+	assert_float(dry[8]).is_equal(1.0)  # 꼬리(279도 뒤)는 다 마른다
+	assert_float(dry[20]).is_between(0.2, 0.8)
+	assert_int(BladeTrailFx.dry_by_turn(ring, 0.0).size()).is_equal(0)
+
+
 ## 화면 번쩍: 기본값은 꺼짐, 켜면 한지색 판이 바로 진해졌다가 머문 뒤 걷힌다 (붉은색 아님, Ink.SEAL은 적 위험 전용).
 func test_screen_flash_off_by_default_and_hanji_when_on() -> void:
 	assert_float(ParryFeelData.new().screen_flash_alpha).is_equal(0.0)
