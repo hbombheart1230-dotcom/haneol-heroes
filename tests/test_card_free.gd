@@ -137,7 +137,7 @@ func test_side_mode_reach_ends_at_the_screen() -> void:
 					continue
 				var why := "%s %s.%s" % [h.id, sk.id, n]
 				if n in g.free_radius_props:
-					assert_float(float(side.get(n)) * k).override_failure_message(why).is_less_equal(g.free_radius_cap + 0.01)
+					assert_float(float(side.get(n)) * k).override_failure_message(why).is_less_equal((sk.range_end if sk.range_end > 0.0 else g.free_radius_cap) + 0.01)
 				elif n in g.free_length_props:
 					assert_float(float(side.get(n))).override_failure_message(why).is_less_equal(g.free_length_cap + 0.01)
 				else:

@@ -93,18 +93,19 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	ChargeRelease.play(ctx, self, charge, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	var r := minf(search_radius, reach_end() - aim_edge_px) if FoeMark.form(self) else search_radius
+	var ring := minf(r, StrongestFoe.PICK) if FoeMark.form(self) else r  # 바닥 벼락은 화면을 벗어나지 않게 모두의 끝(340) 안에만
 	var cap := SkillGrowthData.get_default().free_radius_cap
 	var capped := CardFree.range_capped() and cap > 0.0
-	var ring := minf(r, cap - aim_edge_px) if capped else r  # 바닥 벼락은 화면을 벗어나지 않게 모두의 끝(340) 안에만
-	if capped:  # 고르는 끝: 이 기술의 끝 (range_end, 24판의 460 + 적 몸). 화면 밖의 적은 아래에서 뺀다
-		cap = maxf(cap, range_end)
-		r = minf(r, cap - aim_edge_px)
+	var far := maxf(cap, range_end) - aim_edge_px  # 고르는 끝: 이 기술의 끝 (range_end, 24판의 460 + 적 몸). 화면 밖의 적은 아래에서 뺀다
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_reach
 		r = steer_radius
-		if capped:
-			r = minf(r, maxf(cap - aim_edge_px - steer_reach, 40.0))
 		ring = r
+		cap -= steer_reach
+		far = maxf(far - steer_reach, 40.0)
+	if capped:
+		r = minf(r, far)
+		ring = minf(ring, maxf(cap - aim_edge_px, 40.0))
 	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
 	var targets: Array[Enemy] = []
 	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx.player.global_position):
