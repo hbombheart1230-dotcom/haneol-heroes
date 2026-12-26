@@ -232,3 +232,28 @@ func test_sejong_chosen_form_is_carried() -> void:
 
 func test_saimdang_chosen_form_is_carried() -> void:
 	_carry_keeps_the_auto_side("shin_saimdang")
+
+
+## 고른 변형이 저절로 붙은 완성과 같아 아무것도 안 바뀌는 패가 없다 (이어 베기·되짚어 베기에서 걸림, 메인 12-26).
+func test_every_form_card_changes_something_when_chosen() -> void:
+	var dead: Array[String] = []
+	for id: String in ["yi_sun_sin", "sejong", "shin_saimdang", "gwanggaeto"]:
+		var seen := 0
+		for slot: StringName in SLOTS:
+			for card: UpgradeDef in FormSides.cards(_hero(id), slot):
+				var b := _build_of(id)
+				if not SkillRows.on(b.hero):
+					continue
+				_finish(b, slot)
+				var mine: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == card.id)[0]
+				var auto := FormSides.auto_of(b.hero, slot)
+				var mods: Array = mine.mods + mine.chosen_mods + (auto.mods if auto else [])
+				var was := mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property))
+				b.apply(mine)
+				seen += 1
+				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
+					dead.append("%s %s" % [id, mine.id])
+		print("[form-change] %s 변형 %d장" % [id, seen])
+		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 4, "gwanggaeto": 0}[id]  # 사임당은 풀벌레·발묵, 광개토는 새 SHA가 오면 8
+		assert_int(seen).is_greater_equal(least)
+	assert_array(dead).override_failure_message("골라도 아무것도 안 바뀌는 변형: %s" % str(dead)).is_empty()
