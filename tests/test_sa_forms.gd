@@ -274,3 +274,38 @@ func test_thread_store_skips_a_boss_that_cannot_be_hit() -> void:
 	gone.health.damageable = true
 	CritterForms.spread(tap, ctx, gone)
 	assert_float(CritterPile.held(player, other)).is_equal(tap.flutter_hold * 2.0)
+
+
+## 범위 규칙 (메인 12-26): 영웅에게서 340 안이라도 화면 밖의 적은 고르지도 때리지도 않는다. 벌레가 멀리 가서 문 적에게서는 번지지 않고 범위 안의 적에게서 시작한다.
+func test_forms_leave_foes_off_the_screen_alone() -> void:
+	for row: Array in [[&"tap", &"critter_flutter"], [&"tap", &"major_focus"], [&"dash", &"ink_spatter"], [&"dash", &"major_cloud"]]:
+		enemies.clear()
+		var rb := _build(SA, {row[1]: 1})
+		var cam := Camera2D.new()
+		add_child(cam)
+		cam.make_current()
+		var half := get_viewport().get_visible_rect().size.x * 0.5
+		cam.global_position = Vector2(half - 200.0, 0)  # 왼쪽 끝이 -200
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var away := _foe(Vector2(-290, 0), ELITE)
+		var near := _foe(Vector2(90, 0), SOLDIER)
+		var far := _foe(Vector2(600, 0), SOLDIER)
+		var d := rb.hero.kit.get(row[0]) as SkillDef
+		ctx.skill = d
+		if d is InkBleedSkill:
+			InkForms.cast(d as InkBleedSkill, ctx, Vector2(-100, 0), Vector2.ZERO)
+		else:
+			var second := CritterForms.start(d as CritterSkill, ctx)
+			if second.is_valid():
+				second.call(far)
+		for i in 75:
+			await get_tree().physics_frame
+		assert_int(int(away.get_meta(&"n"))).override_failure_message("%s 화면 밖" % row[1]).is_equal(0)
+		assert_int(int(far.get_meta(&"n"))).override_failure_message("%s 340 밖" % row[1]).is_equal(0)
+		assert_int(int(near.get_meta(&"n"))).override_failure_message("%s 화면 안" % row[1]).is_greater(0)
+		cam.free()
+		for e: Enemy in enemies:
+			e.free()
+		player.free()

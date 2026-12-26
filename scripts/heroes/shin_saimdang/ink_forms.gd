@@ -38,7 +38,7 @@ static func cast(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2) ->
 			SaInkThrowFx.spatter(ctx, b, drops))
 	for wave in 2:
 		var mine := drops.filter(func(d: Array) -> bool: return (float(d[2]) >= WAVE) == (wave == 1))
-		TickDelay.after(host, SPATTER_AT + WAVE * wave + SaInkThrowFx.FLY, _splash.bind(s, ctx, mine, dmg))
+		TickDelay.after(host, SPATTER_AT + WAVE * wave + SaInkThrowFx.FLY, _splash.bind(s, ctx, mine, dmg, b))
 
 
 ## 획들 [[떠나는 자리, 떨어지는 자리, 떠나는 때, 굵기], …]: 팔 ARMS개가 고르게, 저마다 떨어진 자리에서 바깥으로 또 하나.
@@ -55,13 +55,13 @@ static func drops_of(at: Vector2, face: float) -> Array:
 	return out
 
 
-## 물결 하나: 획에 닿은 적마다 한 번. 반환: 맞힌 수 (시험).
-static func _splash(s: InkBleedSkill, ctx: SkillContext, drops: Array, dmg: int) -> int:
+## 물결 하나: 획에 닿은 적마다 한 번 (home = 내닫기가 끝난 자리에서 SEEK 안, 화면 안의 적만). 반환: 맞힌 수 (시험).
+static func _splash(s: InkBleedSkill, ctx: SkillContext, drops: Array, dmg: int, home: Vector2) -> int:
 	if not is_instance_valid(ctx.player):
 		return 0
 	var done := {}
 	for d: Array in drops:
-		for en in ctx.enemies_near_segment(d[0], d[1], HALF):
+		for en in StrongestFoe.fair(ctx.enemies_near_segment(d[0], d[1], HALF), home):
 			if not done.has(en) and en.health.is_alive():
 				done[en] = true
 				en.slow(s.slow_factor, SLOW_TIME)
@@ -73,11 +73,7 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	if not is_instance_valid(ctx.player):
 		return
 	var home := ctx.player.global_position
-	var near: Array[Enemy] = []
-	for e in ctx.enemies_near_segment(a, b, SEEK * 0.6):
-		if e.global_position.distance_to(home) <= SEEK:  # 터지는 자리가 닿는 적만 (긴 내닫기 뒤쪽의 적은 안 고른다)
-			near.append(e)
-	var foe := StrongestFoe.of(near)
+	var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_near_segment(a, b, SEEK * 0.6), home))  # 터지는 자리가 닿고 보이는 적만 (긴 내닫기 뒤쪽의 적은 안 고른다)
 	if foe == null:  # 모일 적이 없으면 완성의 먹 방울
 		s.splash(ctx, a, b)
 		return
@@ -94,7 +90,7 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 		if not is_instance_valid(ctx.player):
 			return
 		var f := ref.get_ref() as Enemy
-		for en in ctx.enemies_in_radius(spot[0], body + 30.0):
+		for en in StrongestFoe.fair(ctx.enemies_in_radius(spot[0], body + 30.0), home):
 			if en.health.is_alive():
 				ctx.hit(en, dmg if en == f else maxi(roundi(dmg * BESIDE), 1), en == f))
 
