@@ -209,7 +209,7 @@ func on_cast(d: SkillDef) -> void:
 func scaled_def(d: SkillDef) -> SkillDef:
 	var c := _scaled_def(d)
 	if c is BladeStormSkill:
-		return BladeStormSkill.staged(c)
+		return BladeStormStages.apply(c)
 	return CounterSlashSkill.staged(c) if c is CounterSlashSkill else c
 
 

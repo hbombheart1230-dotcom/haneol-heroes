@@ -12,14 +12,14 @@ func test_stage_table_sets_reach_and_angle() -> void:
 	for stage in 5:
 		var d := _def()
 		d.vfx_level = SkillRows.level_for(stage, 0)
-		var c := BladeStormSkill.staged(d)
+		var c := BladeStormStages.apply(d)
 		assert_float(c.radius).is_equal_approx(d.stage_reach[stage], 0.01)
 		assert_float(c.cone_deg).is_equal_approx(d.stage_deg[stage], 0.01)
 
 
 func test_empty_table_keeps_the_def() -> void:
 	var d := BladeStormSkill.new()
-	assert_object(BladeStormSkill.staged(d)).is_same(d)
+	assert_object(BladeStormStages.apply(d)).is_same(d)
 
 
 func test_side_cuts_stay_inside_the_cone() -> void:
@@ -38,32 +38,39 @@ func test_damage_fill_by_wide_stage() -> void:
 		d.stage_dmg_k = PackedFloat32Array(want)
 		d.done_dmg_k = 1.1
 		d.vfx_level = SkillRows.level_for(stage, 0)
-		var c := BladeStormSkill.staged(d)
+		var c := BladeStormStages.apply(d)
 		assert_int(c.max_damage).is_equal(roundi(200 * want[stage]))
 	var done := _def()
 	done.max_damage = 200
 	done.stage_dmg_k = PackedFloat32Array(want)
 	done.done_dmg_k = 1.1
 	done.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
-	assert_int(BladeStormSkill.staged(done).max_damage).is_equal(220)
+	assert_int(BladeStormStages.apply(done).max_damage).is_equal(220)
 
 
 func test_crowd_fill_only_when_done_and_only_soldiers() -> void:
 	var d := _def()
 	d.done_crowd_k = 1.08
 	d.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
-	var c := BladeStormSkill.staged(d)
+	var c := BladeStormStages.apply(d)
 	assert_float(c.crowd_k).is_equal_approx(1.08, 0.001)
 	var half := _def()
 	half.done_crowd_k = 1.08
 	half.vfx_level = SkillRows.level_for(SkillRows.full(), 0)
-	assert_float(BladeStormSkill.staged(half).crowd_k).is_equal_approx(1.0, 0.001)
+	assert_float(BladeStormStages.apply(half).crowd_k).is_equal_approx(1.0, 0.001)
 
 
 func test_stage_crowd_fill_grows_with_wide_rows() -> void:
 	var d := _def()
 	d.stage_crowd_k = PackedFloat32Array([1.0, 1.0, 1.05, 1.12, 1.12])
 	d.vfx_level = SkillRows.level_for(2, 0)
-	assert_float(BladeStormSkill.staged(d).crowd_k).is_equal_approx(1.05, 0.001)
+	assert_float(BladeStormStages.apply(d).crowd_k).is_equal_approx(1.05, 0.001)
 	d.vfx_level = SkillRows.level_for(0, 0)
-	assert_float(BladeStormSkill.staged(d).crowd_k).is_equal_approx(1.0, 0.001)
+	assert_float(BladeStormStages.apply(d).crowd_k).is_equal_approx(1.0, 0.001)
+
+
+func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
+	var d := BladeStormSkill.new()
+	assert_float(d.side_reach_max).is_equal(340.0)
+	d.radius = 450.0
+	assert_float(d._side_look().radius).is_equal_approx(340.0, 0.01)

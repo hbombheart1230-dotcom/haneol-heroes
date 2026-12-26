@@ -360,6 +360,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 			if look_k < 1.0:
 				pr.modulate = Color(look_k, look_k, lerpf(look_k, 1.0, 0.3))
 			pr.pierce = true
+			pr.view_only = n < 0  # 뻗는 검(큰 변형): 화면 안의 적만
 			pr.damage = blade_damage
 			pr.knockback = blade_push
 			pr.size_scale = 1.3

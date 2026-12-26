@@ -17,9 +17,9 @@ extends SkillDef
 ## 각이 좁아진 만큼 칼 한 번의 피해를 채우는 배율 (넓게 장 수마다, 0장 = 1). 완성(둘 다 끝)은 done_dmg_k. 31과 대장 ±5% (32 재기, 12-26).
 @export var stage_dmg_k: PackedFloat32Array = PackedFloat32Array()
 @export var done_dmg_k: float = 0.0
-## 완성에서 졸병(대장·중장 아닌 적)만 더 얹는 배율 (붙은 떼를 뚫는 힘이 줄어든 몫, 대장 몫은 그대로).
+## 완성에서 졸병(대장·중장 아닌 적)만 더 얹는 배율 (대장 몫 그대로).
 @export var done_crowd_k: float = 1.0
-## 넓게 장 수마다 졸병(대장·중장 아닌 적)만 더 얹는 배율: 부채가 좁아져 붙은 떼를 덜 훑는 몫 (대장 몫은 그대로). 비면 1.
+## 넓게 장 수마다 졸병만 더 얹는 배율 (좁아진 부채가 붙은 떼를 덜 훑는 몫). 비면 1.
 @export var stage_crowd_k: PackedFloat32Array = PackedFloat32Array()
 var crowd_k: float = 1.0
 ## 모은 만큼 (charge_scaling 곡선 k): 칼 수 x~y, 걸리는 시간 x~y초 (첫 칼 ~ 마지막 큰 칼).
@@ -61,6 +61,8 @@ var crowd_k: float = 1.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 @export var side_at: float = 50.0
+## 옆 칼질(번지는 바람) 닿는 끝 한계 (둥근 것 340)
+@export var side_reach_max: float = 340.0
 @export var side_deg: float = 40.0
 @export var side_len_k: float = 0.42
 ## 획이 놓이는 자리 배율 (앞 부채 획보다 조금 바깥).
@@ -318,7 +320,7 @@ func side_dir(dir: Vector2, k: int) -> Vector2:
 func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	var a := side_dir(dir, k)
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, minf(radius, side_reach_max))):
 		var off := en.global_position - center
 		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
 			continue
@@ -332,6 +334,7 @@ func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int,
 func _side_look() -> BladeStormSkill:
 	var d := duplicate() as BladeStormSkill
 	d.cone_deg = side_deg
+	d.radius = minf(radius, side_reach_max)
 	if look == null or look.crescent == null:  # 초승달은 맞는 끝에 그대로 놓인다
 		d.radius *= side_out
 	if look:
@@ -394,7 +397,3 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _
 	ChargeAim.draw_polyline_aim(canvas, pts, 6.0, c, d)
 	return true
 
-
-## 넓게 장 수에 맞는 끝·각·피해를 얹은 사본 (표가 비면 d 그대로). SkillGrowthData.scaled_def의 마지막 단계 (셈은 BladeStormStages).
-static func staged(d: BladeStormSkill) -> BladeStormSkill:
-	return BladeStormStages.apply(d)

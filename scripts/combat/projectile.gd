@@ -23,6 +23,8 @@ var fade_ink := Color.WHITE
 var splash_fork: BasicAttackData
 ## true면 적중 후에도 사라지지 않고 계속 관통한다.
 @export var pierce: bool = false
+## 곧게 뻗는 기술의 규칙 (32): 화면 밖 적은 맞히지 않고 지나친다.
+@export var view_only: bool = false
 ## 영웅 평타 탄 (RangedShot.spawn이 켬): 평타를 막는 적(EnemyData.blocks_basic_shots, 목책)에 닿으면 피해 없이 사라진다.
 var basic := false
 ## 쏜 영웅 (RangedShot·SkillContext가 넣는다): 맞힌 피해·번짐을 되찾기(HeroRally)에 센다 — 근접과 같게 (12-20: 예전엔 탄 피해가 빠졌다).
@@ -138,6 +140,8 @@ func _physics_process(delta: float) -> void:
 
 ## 맞기 전에 (HitBox2D가 피해를 넣기 전): 평타 탄이 엄폐 적(목책)에 닿으면 피해 없이 막힌다 — 맞은 몸만 번쩍, 둔탁한 소리.
 func _on_area_entered(area: Area2D) -> void:
+	if view_only and area is HurtBox2D and area.get_parent() is Enemy and not StrongestFoe.in_view(area.get_parent() as Enemy):
+		return
 	if basic and not ignore_collisions and area is HurtBox2D:
 		var en := area.get_parent() as Enemy
 		if en and en.data and (en.data.blocks_basic_shots or FarAnswers.shield_blocks(en, direction)):  # 목책·방패 답 (세종 전장)
