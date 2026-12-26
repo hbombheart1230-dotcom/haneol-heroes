@@ -31,6 +31,7 @@ func test_the_fill_goes_to_soldiers_only() -> void:
 		got.append(foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"raw"))))
 	assert_int(got[0][0]).is_greater(0)
 	assert_float(float(got[1][0]) / got[0][0]).is_between(1.25, 1.45)  # 셋째 장 1.35
+	assert_int(got[0][1]).is_greater(0)
 	assert_int(got[1][1]).is_equal(got[0][1])
 
 

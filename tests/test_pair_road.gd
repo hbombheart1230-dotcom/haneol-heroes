@@ -70,3 +70,21 @@ func test_pair_adds_a_little_to_the_finished_dash() -> void:
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
 		assert_float(k["대장 하나"]).is_between(1.1, 1.2)
 	cards = CARDS
+
+
+## 하늘 벼락에는 벽력돌파의 졸병 채움이 안 곱해진다 (좁아진 것은 길뿐): 채움이 있든 없든 같은 피해.
+func test_the_dash_fill_does_not_reach_the_road() -> void:
+	var got := []
+	for fill: float in [1.0, 2.0]:
+		enemies.clear()
+		var rb := _build(GW, CARDS)
+		var dash := (rb.hero.kit.dash as SkillDef).duplicate() as SkillDef
+		dash.soldier_fill = PackedFloat32Array([fill, fill, fill, fill, fill])
+		ctx.skill = dash
+		var foe := _foe(Vector2(-60, 0), SOLDIER)
+		ThunderRoad.strike(rb.hero.kit.charge, ctx, Vector2(-200, 0), Vector2.ZERO, 5, 0.1, 0.1)
+		for i in 80:
+			await get_tree().physics_frame
+		got.append(int(foe.get_meta(&"raw")))
+	assert_int(got[0]).is_greater(0)
+	assert_int(got[1]).is_equal(got[0])
