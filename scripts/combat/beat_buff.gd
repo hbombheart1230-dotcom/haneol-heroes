@@ -35,8 +35,9 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 		e.set_meta(META, s)
 	match int(s[0]):
 		Phase.REST:
-			# 부를 무리가 생기는 때를 call_wait초까지 기다렸다 친다 (울려도 아무 일이 없는 북이 되지 않게)
-			if now >= float(s[1]) and _can_begin(e, now) and not _pair_first(e, now - float(s[1]), d) and (now >= float(s[1]) + d.call_wait or BeatCall.any(e, now, d)):
+			# 부를 무리가 곧 준비되면 call_wait초까지 기다렸다 친다 (울려도 아무 일이 없는 북이 되지 않게). 준비될 무리가 없으면 바로 친다
+			var waited := now - float(s[1])
+			if waited >= 0.0 and _can_begin(e, now) and not _pair_first(e, waited, d) and (waited >= d.call_wait or not BeatCall.waits_for(e, now, d.call_wait - waited, d)):
 				_begin_cue(e, a, s, now, d)
 		Phase.CUE:
 			if _broken(e, int(s[3])) or now > float(s[1]) + 0.3:  # 얼어 있다 늦게 깨어난 몸짓도 끊긴 것

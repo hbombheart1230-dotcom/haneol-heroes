@@ -147,8 +147,7 @@ func test_a_full_house_only_walks_faster() -> void:
 	assert_int(int(sd.at(sd.most))).is_equal(2)
 	var age := a[0].reaction._age
 	_beat(0.0)
-	assert_bool(BeatBuff.busy(drum)).is_false()  # 부를 무리가 생기기를 조금 기다린다
-	_beat(d.call_wait)
+	assert_bool(BeatBuff.busy(drum)).is_true()  # 부를 수 없으니 기다리지 않고 제 주기대로
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 	assert_float(a[0].reaction._age).is_equal(age)  # 몸짓 없음
 	_beat(d.cue_time + 0.01)
@@ -241,12 +240,58 @@ func test_a_listener_may_vanish_before_the_rush() -> void:
 	assert_float(s[0].speed_scale()).is_equal(1.0)
 
 
-## 북은 부를 무리가 생기는 때를 기다렸다 친다. 걸음 둘레보다 먼 무리도 듣고 들어온다.
+## 무리의 졸병이 모두 cool초 뒤에 칠 수 있다.
+func _cool(s: Array[Enemy], cool: float) -> void:
+	for e in s:
+		e.attack._cooldown = cool
+		_sense(e)
+
+
+## 준비될 무리가 아예 없으면 기다리지 않는다 (제 주기 그대로).
+func test_the_drum_does_not_wait_for_nobody() -> void:
+	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_true()
+	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+	_cool(_squad(Vector2(0, -260), 0), d.call_wait + sd.lead + 1.0)  # 2.5초 안에는 준비되지 않는다
+	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_true()
+	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
+
+
+## 지옥: 한 무리가 준비됐어도 곧 준비될 다른 쪽을 기다려 둘을 부른다. 끝내 안 되면 하나로 울린다.
+func test_hell_waits_for_the_other_side() -> void:
+	var s := _squad(Vector2(0, -260), 2)
+	var o := _squad(Vector2(0, 260), 2)
+	_cool(o, 1.5)
+	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	_cool(o, 0.0)
+	_beat(1.0)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly_in_any_order([_of(s), _of(o)])
+	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+	_cool(o, 1.5)
+	_beat(d.call_wait - 0.1)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	_beat(0.2)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
+
+
+## 지옥이라도 짝이 될 무리가 없으면 바로 하나로 울린다.
+func test_hell_does_not_wait_for_a_pair_that_cannot_come() -> void:
+	var s := _squad(Vector2(0, -260), 2)
+	_cool(_squad(Vector2(0, 260), 2), 9.0)
+	_beat(0.0)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
+
+
+## 북은 곧 준비될 무리를 기다렸다 친다. 걸음 둘레보다 먼 무리도 듣고 들어온다.
 func test_the_drum_waits_for_someone_to_call() -> void:
 	aura.radius = 100.0
+	var s := _squad(Vector2(0, -260), 0)
+	_cool(s, 1.5)
 	_beat(0.5)
 	assert_bool(BeatBuff.busy(drum)).is_false()
-	var s := _squad(Vector2(0, -260), 0)
+	_cool(s, 0.0)
 	_beat(0.1)
 	assert_bool(BeatBuff.busy(drum)).is_true()
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])

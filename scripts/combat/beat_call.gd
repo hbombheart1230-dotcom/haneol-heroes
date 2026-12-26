@@ -11,15 +11,32 @@ static func waits(o: Enemy) -> bool:
 	return s != null and not s.inside
 
 
-## 북잡이가 지금 치면 부를 무리가 있나 (BeatBuff가 칠 때를 고른다).
-static func any(e: Enemy, now: float, d: TroopMoraleData) -> bool:
+## 북잡이가 더 기다릴 까닭이 있나 (BeatBuff): 앞으로 left초 안에 부를 무리가 준비될 때만. 준비될 무리가 아예 없으면 거짓 — 바로 쳐서 제 주기를 지킨다.
+## 둘을 부르는 난이도 (지옥)는 한 무리가 준비됐어도 다른 쪽의 짝을 기다린다 (메인 12-26).
+static func waits_for(e: Enemy, now: float, left: float, d: TroopMoraleData) -> bool:
 	var sd := GruntSquadData.get_default()
-	if _room(sd) <= 0 or sd.at(d.call_squads) < 1.0:
+	var want := mini(_room(sd), int(sd.at(d.call_squads)))
+	if want <= 0:
 		return false
+	var able: Array = []
+	var soon := 0
 	for s in GruntSquads._squads:
-		if not s.inside and GruntSquads._mid(s).distance_to(e.global_position) <= d.call_radius and _fits(s, sd, now):
-			return true
-	return false
+		if not s.inside and GruntSquads._mid(s).distance_to(e.global_position) <= d.call_radius:
+			if _fits(s, sd, now):
+				able.append(s)
+			elif not _soon(s, sd, now, left):
+				continue
+			soon += 1
+	if able.is_empty():
+		return soon > 0
+	return want > 1 and soon > 1 and _two_sides(able, sd).is_empty()
+
+
+## left초 안에 하나라도 칠 수 있게 되나 (맞고 있거나 오래 쉬는 무리, 멀리 선 무리는 아님).
+static func _soon(s: GruntSquads.Squad, sd: GruntSquadData, now: float, left: float) -> bool:
+	return GruntSquads._near(s) < sd.reach and s.ids.any(func(id: int) -> bool:
+		var m: GruntSquads.Man = GruntSquads._men[id]
+		return m.ready_in <= sd.lead + left and not (is_instance_valid(m.attack) and TroopFlinch.holds_back(m.attack, now + left)))
 
 
 ## 북소리가 난 순간: 북소리를 들은 (heard) 기다리는 무리 가운데 부를 무리. 부른 무리는 call_lead초 동안 예고를 시작하지 않는다 (사람이 듣고 준비할 틈).

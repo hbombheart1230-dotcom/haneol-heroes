@@ -65,8 +65,9 @@ static func lock_of(o: Enemy, d: TroopMoraleData) -> float:
 	return d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k)
 
 
-static func holds_back(a: EnemyAttack) -> bool:
-	return a.has_meta(HELD) and EnemyAttack.now_sec() < float(a.get_meta(HELD))
+## at = 그때 (비우면 지금).
+static func holds_back(a: EnemyAttack, at: float = -1.0) -> bool:
+	return a.has_meta(HELD) and (EnemyAttack.now_sec() if at < 0.0 else at) < float(a.get_meta(HELD))
 
 
 ## 움찔이 풀리지 않았나. 몇을 골라 시키는 길 (CommanderBeat, PushReturn)은 헛자리를 안 쓰게 미리 본다.
