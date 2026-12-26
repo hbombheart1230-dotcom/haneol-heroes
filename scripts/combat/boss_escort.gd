@@ -202,7 +202,7 @@ static func controls(d: EnemyAttackData) -> bool:
 static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyAttack) -> bool:
 	var e := find(sp, d)
 	var p := MetaRef.valid(sp.target) as Player
-	if e == null or p == null or not _free(e, sp):
+	if e == null or p == null or not _free(e, sp, d):
 		return false
 	var shot := strike_of(e, d)
 	if shot == null or e.global_position.distance_to(p.global_position) > (shot.trigger_range if shot.kind == EnemyAttackData.Kind.SHOOT else shot.length):
@@ -253,10 +253,10 @@ static func _tidy(s: Dictionary) -> void:
 		s.erase("was")
 
 
-static func _free(e: Enemy, sp: EnemySpawner) -> bool:
+static func _free(e: Enemy, sp: EnemySpawner, d: BossEscortData) -> bool:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or a.hold_left > 0.0 or e.is_stunned() or e.is_frozen() or SpawnEntry.rising(e) \
-			or FightSense.on_screen(sp, e.global_position) == 0:
+			or FightSense.on_screen(sp, e.global_position, d.edge) == 0:  # 몸이 화면 끝에 잘린 채로는 안 친다 (누가 치는지 보이게)
 		return false
 	var pairs := FoePairs.of(sp)
 	if pairs and pairs.step != FoePairs.Step.REST:  # 협공 외침부터 짝의 공격까지는 다른 적 모두 새 공격 없음

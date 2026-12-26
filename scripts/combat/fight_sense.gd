@@ -63,8 +63,8 @@ static func once(holder: Object, key: StringName, at: float) -> bool:
 	return true
 
 
-## 화면 안에 보이는가 (봇·측정 같은 기준: 카메라 화면 가운데 ± spawner.view_half). 1 보임, 0 안 보임, -1 잴 수 없음 (카메라·화면 없음).
-static func on_screen(spawner: Node, pos: Vector2) -> int:
+## 화면 안에 보이는가 (봇·측정 같은 기준: 카메라 화면 가운데 ± spawner.view_half, edge = 가장자리에서 이만큼(px) 안쪽일 때만). 1 보임, 0 안 보임, -1 잴 수 없음 (카메라·화면 없음).
+static func on_screen(spawner: Node, pos: Vector2, edge := 0.0) -> int:
 	if spawner == null or not is_instance_valid(spawner) or not spawner.is_inside_tree() or not spawner.has_method(&"view_half"):
 		return -1
 	var half: Vector2 = spawner.call(&"view_half")
@@ -72,7 +72,7 @@ static func on_screen(spawner: Node, pos: Vector2) -> int:
 	if half == Vector2.INF or cam == null:
 		return -1
 	var d := pos - CameraView.center(cam)  # 흔들림 뺀 중심 (12-21)
-	return 1 if absf(d.x) <= half.x and absf(d.y) <= half.y else 0
+	return 1 if absf(d.x) <= half.x - edge and absf(d.y) <= half.y - edge else 0
 
 
 ## --- 영웅 읽기 (적장·우두머리·봇이 같은 뜻으로) ---
