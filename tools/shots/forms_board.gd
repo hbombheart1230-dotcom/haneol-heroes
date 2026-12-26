@@ -1,6 +1,6 @@
 extends SceneTree
 ## 변형 점검판 (32, 12-26): 네 영웅의 완성과 변형을 모두 같은 조건으로 — 한산 바닥, 졸병 열넷 + 대장 하나, 같은 카메라, 두 줄 다 채움.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/forms_board.gd -- <out> <영웅,영웅|all> <full|forms|all>
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/forms_board.gd -- <out> <영웅+영웅|all> <full|forms|all>
 ## 장면마다 새로 띄운다 (앞 장면의 장판·벌레가 남지 않게). 파일: <영웅>_<칸>_<full|sweep|focus>.jpg (치는 순간 앞뒤 여섯 틀), _all.jpg (0.1초마다), _hit.jpg (가장 세게 칠 때 맞은 적에 점), .txt
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 func _all(a: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(a[0])
-	for hero: String in (HEROES if a[1] == "all" else Array(a[1].split(","))):
+	for hero: String in (HEROES if a[1] == "all" else Array(a[1].split("+"))):
 		var h: HeroData = load("res://data/heroes/%s.tres" % hero)
 		for slot: StringName in SLOTS:
 			var ids: Array[String] = []
