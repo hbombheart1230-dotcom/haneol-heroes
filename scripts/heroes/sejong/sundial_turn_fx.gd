@@ -112,7 +112,7 @@ class ShadeStroke:
 	var _idx := PackedInt32Array()
 
 	## soft = 도는 뒤쪽 가장자리의 진하기 몫 (앞쪽은 1).
-	func add(way: PackedVector2Array, px: float, c: Color, soft: float, turn: float) -> void:
+	func add(way: PackedVector2Array, px: float, c: Color, soft := 1.0, turn := 1.0) -> void:
 		var back := Color(c, c.a * soft)
 		for k in way.size():
 			var f := float(k) / (way.size() - 1)
