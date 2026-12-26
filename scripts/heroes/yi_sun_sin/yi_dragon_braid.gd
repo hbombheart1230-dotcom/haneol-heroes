@@ -28,11 +28,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
 	fx.lift(b.over_z, 0.0, 0.0)  # 마리마다의 때는 over가 정한다
 	if fx.all_at_once:
-		var crest := HaeryongForms.completed(s) and b.finish_crest == 1
-		TickDelay.after(ctx.player, b.bite_all, func() -> void:
-			Feedback.shake(b.shake_all)
-			if crest and is_instance_valid(fx):
-				fx.crests(ctx))
+		TickDelay.after(ctx.player, b.bite_all, func() -> void: Feedback.shake(b.shake_all))
 	return fx
 
 
@@ -41,23 +37,10 @@ static func together(s: HaeryongSkill) -> bool:
 	return s.beats > YiBraidData.get_default().most or HaeryongForms.completed(s)
 
 
-## 문 자리마다 흰 물마루 하나 (쪽빛 물 몸통 없음).
-func crests(ctx: SkillContext) -> void:
-	var fx := YiBiteCrest.new()
-	fx.braid = braid
-	fx.tex = data.body_tex
-	fx.size = head_px().y * braid.crest_k
-	for i in n:
-		var p := end_of(i)
-		var to := (strand_at(i, p) - strand_at(i, p - 0.02)).normalized()
-		fx.spots.append(Transform2D(to.angle(), strand_at(i, p) + to * head_px().x * (1.0 - data.head_neck)))
-	ctx.add_to_world(fx, global_position)
-
-
 func _process(delta: float) -> void:
 	super(delta)
 	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		(material as ShaderMaterial).set_shader_parameter("erode", 0.0)
+		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + braid.split) / maxf(braid.split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
@@ -72,11 +55,15 @@ func _col() -> Color:
 
 ## i째 용이 무는 시각(초).
 func bite_at(i: int) -> float:
-	return braid.bite_all if all_at_once else braid.bite[mini(i, braid.bite.size() - 1)]
+	return braid.bite_all - braid.bite_early[i % 4] if all_at_once else braid.bite[mini(i, braid.bite.size() - 1)]
 
 
 func life() -> float:
-	return bite_at(n - 1) + braid.gone
+	return last_bite() + braid.gone
+
+
+func last_bite() -> float:
+	return braid.bite_all if all_at_once else bite_at(n - 1)
 
 
 ## 한 마리의 몸 굵기(px).
@@ -110,10 +97,16 @@ func strand_p(i: int, t: float) -> float:
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 
-## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 gone초에 머리까지 걷힌다.
+## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 꼬리부터 걷히되 목은 남는다.
 func tail_p(i: int, h: float, t: float) -> float:
 	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
-	return lerpf(tail, h, clampf((t - bite_at(n - 1)) / maxf(braid.gone, 0.001), 0.0, 1.0))
+	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
+	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
+
+
+## 길 비율 1의 길이(px).
+func run_px() -> float:
+	return half * 2.0 * (reach - body_px()) * braid.run_k
 
 
 ## i째 용의 길 (center 기준). 길이 끝을 조금 넘어가도 그대로 이어진다.
@@ -146,7 +139,7 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var order := PackedInt32Array()
 	var w := body_px()
-	var run := half * 2.0 * (reach - w) * braid.run_k  # 길 비율 1의 길이(px)
+	var run := run_px()
 	for i in n:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
@@ -191,7 +184,8 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 	if h <= 0.0:
 		return
 	var tan := strand_at(i, h + 0.01) - strand_at(i, h - 0.01)
-	on.draw_set_transform(strand_at(i, h), tan.angle() - data.head_angle * side, Vector2(1.0, side))
+	var fan := deg_to_rad(braid.fan_deg) * smoothstep(0.5, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)) * sin(YiBraidData.at(braid.ang, n, i))
+	on.draw_set_transform(strand_at(i, h), tan.angle() - (data.head_angle + fan) * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	var s := head_px() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size

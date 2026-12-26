@@ -40,14 +40,15 @@ func test_damage_sum() -> void:
 			(beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
-## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 같은 틀.
+## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 거의 한꺼번에 (0.03초 안).
 func test_bites_one_by_one() -> void:
 	var fx := _fx(4)
 	for i in range(1, 4):
 		assert_float(fx.bite_at(i) - fx.bite_at(i - 1)).is_greater_equal(0.02)
 		assert_float(fx.strand_p(i, fx.bite_at(i))).is_equal_approx(fx.end_of(i), 0.001)
 	var g := _fx(5)
-	assert_float(g.bite_at(0)).is_equal(g.bite_at(3))
+	for i in 4:
+		assert_float(g.bite_at(i)).is_between(g.braid.bite_all - 0.031, g.braid.bite_all)
 
 
 ## 멈춘 틀에서 머리를 셀 수 있다: 무는 자리의 머리끼리 머리 높이의 0.7배 넘게 떨어진다. 모두 길의 앞쪽 3분의 1에 있고 앞(가는 쪽)을 본다.
@@ -82,15 +83,16 @@ func test_braid_band_and_over_under() -> void:
 	assert_int(front.size()).is_equal(2)
 
 
-## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 꼬리부터 머리까지 다 걷힌다 (0.3초에는 없다).
+## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 다 사라지고 (0.3초에는 없다), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1001)
 		assert_float(fx.life()).is_less(0.3)
-		assert_float(fx.life() - fx.bite_at(fx.n - 1)).is_less_equal(0.0801)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.0801)
 		var h := fx.end_of(0)
-		assert_float(fx.tail_p(0, h, fx.life())).is_equal_approx(h, 0.001)
+		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
+		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
 
 
 ## 비늘을 되짚어도 그림의 반투명한 두 끝은 다시 쓰지 않는다 (잿빛 비늘).

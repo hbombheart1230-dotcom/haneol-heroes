@@ -28,32 +28,26 @@ static var _d: YiBraidData
 @export var calm: float = 0.3  ## 끝에서 이 길 동안 감김이 잦아들어 머리가 앞을 본다
 @export var lane_k: float = 0.82  ## 물 때 머리끼리 나란히 서는 사이 (머리 높이 대비). 벌어지는 것은 머리 하나 폭 안
 @export var out_k: float = 0.25  ## 물 때 맨 바깥 머리가 닿는 끝을 넘는 몫 (머리 높이 대비): 영웅에게 가리지 않게 앞으로
+## 같은 그림을 나란히 매단 것처럼 보이지 않게: 바깥 머리는 바깥, 안쪽 머리는 안쪽을 향해 벌어지는 각(도), 마리마다 크기(가로·세로 따로: 세로가 크면 입이 더 벌어져 보인다).
+@export var fan_deg: float = 17.0
+@export var head_x: PackedFloat32Array = PackedFloat32Array([1.05, 0.95, 1.0, 0.94])
+@export var head_y: PackedFloat32Array = PackedFloat32Array([1.0, 1.08, 0.93, 1.02])
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
 @export var lunge_k: float = 0.45  ## 그 가운데 멈칫하는 동안 나아가는 몫
 @export_group("박자")
 @export var late: float = 0.02  ## 뒤 용이 뒤따르는 시각(초)
 @export var bite: PackedFloat32Array = PackedFloat32Array([0.14, 0.165, 0.19, 0.215])  ## 마리마다 무는 시각(초)
-@export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각
+@export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
+@export var bite_early: PackedFloat32Array = PackedFloat32Array([0.02, 0.0, 0.03, 0.01])  ## 한꺼번에 물 때 마리마다 먼저 무는 초
 @export var shake_all: float = 6.0
 @export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
-@export var gone: float = 0.08  ## 마지막으로 문 뒤 꼬리부터 머리까지 걷히는 시간(초)
+@export var gone: float = 0.08  ## 마지막으로 문 뒤 다 사라지기까지(초)
+@export var split: float = 0.045  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
+@export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
 ## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
 @export var over_before: float = 0.04
 @export var over_after: float = 0.06
 @export var over_z: int = 12
-@export_group("완성 (두 줄 가득)")
-## 0 = 함께 무는 것과 흔들림만, 1 = 문 자리마다 흰 물마루가 crest_time초 (쪽빛 물 몸통 없음).
-@export var finish_crest: int = 0
-@export var crest_time: float = 0.15
-@export var crest_px: float = 34.0  ## 물마루가 이빨 앞에서 나아가는 거리
-@export var crest_k: float = 2.2  ## 물마루 너비 (머리 높이 대비)
-## 용 등 그림에서 잘라 쓰는 물마루: 첫 자리·다음 자리까지·너비·높이 (그림 대비).
-@export var crest_from: float = 0.2
-@export var crest_step: float = 0.125
-@export var crest_span: float = 0.16
-@export var crest_top: float = 0.46
-@export var crest_bend: float = 0.22  ## 초승달로 휘는 정도 (너비 대비)
-
 
 static func get_default() -> YiBraidData:
 	if _d == null:
