@@ -45,6 +45,18 @@ func test_completion_without_a_form_still_redraws() -> void:
 	assert_bool(StarForms.picked(r.s)).is_false()
 
 
+## 줄이 가늘어진 몫은 거듭 긋는 완성의 졸병만 (대장·변형·덜 찬 줄은 그대로).
+func test_the_thin_finish_line_hits_only_troops_harder() -> void:
+	var one := PackedInt32Array([100])
+	var r := _finish(&"", [[Vector2(40, 0), SOLDIER], [Vector2(-40, 0), BOSS]])
+	assert_array(StarForms.troop_share(r.s, r.foes[0], one)).is_equal(PackedInt32Array([roundi(100 * StarFormData.get_default().line_crowd)]))
+	assert_array(StarForms.troop_share(r.s, r.foes[1], one)).is_equal(one)
+	var pop := _finish(&"star_pop", [[Vector2(40, 0), SOLDIER]])
+	assert_array(StarForms.troop_share(pop.s, pop.foes[0], one)).is_equal(one)
+	var two := _build(SJ, {&"star_dmg": 2, &"star_more": 2}).hero.kit.charge as ConstellationSkill
+	assert_array(StarForms.troop_share(two, pop.foes[0], one)).is_equal(one)
+
+
 ## 완성의 그림 (메인 12-26): 금빛 살·갈색 조각 없이, 흰 붓빛은 절반 넓이로 영웅 밖에서. 0장은 29 그대로, 변형도 짝패의 사본도 완성.
 func test_the_finish_drops_the_fans_and_shards() -> void:
 	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
