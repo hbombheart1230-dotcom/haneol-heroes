@@ -171,12 +171,12 @@ static func bite_k(t: Enemy, player: Variant = null) -> float:
 	return r.boost_bite_k if t.has_meta(BOOST) else r.focus_bite_k
 
 
-## '한 놈 물기' (패 v4 변형, CritterSkill.one_target): 영웅의 벌레가 모두 무는 적 하나. 살아 있는 동안 그 적, 쓰러지면 pick으로 바꾼다.
+## '한 놈 물기' (패 v4 변형, CritterSkill.one_target): 영웅의 벌레가 모두 무는 적 하나. 살아 있는 동안 그 적, 쓰러지거나 ONE_FAR 밖·화면 밖으로 나가면 pick으로 바꾼다.
 static func one_target(player: Variant, pick: Enemy) -> Enemy:
 	if not is_instance_valid(player):
 		return pick
 	var held: Variant = player.get_meta(ONE) if player.has_meta(ONE) else null  # get_meta의 기본값이 null이면 오류를 적는다
-	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and (pick == null or rank(held) >= rank(pick)):
+	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and StrongestFoe.seen(held) and (pick == null or rank(held) >= rank(pick)):
 		return held
 	if pick:
 		player.set_meta(ONE, pick)
