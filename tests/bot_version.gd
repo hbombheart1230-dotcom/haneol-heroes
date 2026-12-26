@@ -12,6 +12,8 @@ const AT_23 := {"HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH
 	"HH_BOT_RESEE": "1", "HH_BOT_WALKHAND": "1", "HH_BOT_FINGER": "1"}
 ## 봇 24 = v24<손> (12-26): 사람보다 빠르던 손 둘을 잰 값으로 (BotPace).
 const AT_24 := {"HH_BOT_FLICKGAP": "1", "HH_BOT_WALKTAP": "1"}
+## 봇 25 = v25<손> (12-26): 손 버릇도 사람마다 (BotPeople).
+const AT_25 := {"HH_BOT_PEOPLE": "1"}
 
 
 ## 이 프로세스의 봇이 22판인가 (목록이 있으면 목록이 정한다).
@@ -31,7 +33,12 @@ static func is_23() -> bool:
 
 ## 24판인가 (23판의 것도 모두 켜진다).
 static func is_24() -> bool:
-	return _raw().begins_with("v24")
+	return _raw().begins_with("v24") or is_25()
+
+
+## 25판인가 (24판의 것도 모두 켜진다).
+static func is_25() -> bool:
+	return _raw().begins_with("v25")
 
 
 static func _raw() -> String:
@@ -40,13 +47,15 @@ static func _raw() -> String:
 
 
 static func ask(key: String) -> String:
-	return pick(OS.get_environment(key), key, is_22(), is_221(), is_23(), is_24())
+	return pick(OS.get_environment(key), key, is_22(), is_221(), is_23(), is_24(), is_25())
 
 
 ## 순수: 적은 값이 먼저, 안 적었으면 그 판의 값.
-static func pick(asked: String, key: String, at_22: bool, at_221 := false, at_23 := false, at_24 := false) -> String:
+static func pick(asked: String, key: String, at_22: bool, at_221 := false, at_23 := false, at_24 := false, at_25 := false) -> String:
 	if asked != "":
 		return asked
+	if at_25 and AT_25.has(key):
+		return String(AT_25[key])
 	if at_24 and AT_24.has(key):
 		return String(AT_24[key])
 	if at_23 and AT_23.has(key):

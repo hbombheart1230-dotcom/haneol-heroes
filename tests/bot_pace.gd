@@ -16,6 +16,7 @@ const CYCLE := 0.176
 static var FLICK: bool = BotVersion.ask("HH_BOT_FLICKGAP") == "1"
 static var WALK_TAP: bool = BotVersion.ask("HH_BOT_WALKTAP") == "1"
 static var _gap := -1.0
+static var _pause := -1.0
 
 
 ## 튕김 사이 (초). 꺼졌으면 other 그대로.
@@ -27,11 +28,20 @@ static func flick_gap(other: float) -> float:
 	return _gap
 
 
+## 걷다 톡을 치면 못 걷고 못 튕기는 시간 (초): 봇 24는 모두 CYCLE, 봇 25는 사람마다 (BotPeople).
+static func cycle() -> float:
+	if not BotPeople.ON:
+		return CYCLE
+	if _pause < 0.0:
+		_pause = BotPeople.pause_of(BotPeople.me())
+	return _pause
+
+
 ## 순수: i번째 사람의 튕김 사이. 끝 사람(20~23)과 가운데 사람은 고유 잡음 0 (BotPersona와 같게), 이름 붙은 손은 평균.
 static func gap_of(i: int) -> float:
 	var g := BotPersona.factors(i).x if i >= 0 else 0.0
 	var e := 0.0
-	if i >= 0 and i < 20:
+	if BotPersona.drawn(i):
 		var r := RandomNumberGenerator.new()
 		r.seed = hash(["persona", i, "flick_gap"])
 		e = clampf(BotPersona.probit(r.randf()), -2.0, 2.0)

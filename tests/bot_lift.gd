@@ -18,7 +18,7 @@ static var REDASH: bool = BotVersion.ask("HH_BOT_REDASH") == "1"
 ## all 모으는 중 내달은 수 (켜면 0이어야 한다), in 그 가운데 맞을 예고 안에 서 있던 것, tight 그 예고가 GAP + 한 틱 안쪽에 남았던 것 (손을 뗐다 대면 늦었을 것),
 ## pressed 모으기가 시작되기 전 누른 채 내달은 것 (게임에서도 된다), lift 내닫으려고 모으기를 뗀 수, redash 다시 튕겨 본 수, walk_tap 걷는 틱에 친 톡 (한 손가락이면 떼었다 다시 밀어야 한다),
 ## still 걷고 싶었는데 손가락이 떠 있어 선 틱.
-## 걷다 친 톡 뒤 BotPace.CYCLE 동안 (멈추지 않는 봇도 같은 창으로 센다): tap_n 그 창의 틱 (n = 모든 틱), tap_still 그 가운데 걷고 싶었는데 선 틱, tap_hits 그 창에서 맞은 수 (hits = 모든 맞음).
+## 걷다 친 톡 뒤 BotPace.cycle() 동안 (멈추지 않는 봇도 같은 창으로 센다): tap_n 그 창의 틱 (n = 모든 틱), tap_still 그 가운데 걷고 싶었는데 선 틱, tap_hits 그 창에서 맞은 수 (hits = 모든 맞음).
 static var c := {}
 ## 시험용 기록 (null이면 안 적음): 틱마다 [시각, 걷기, [손짓…]] — 진짜 TouchController로 되풀이한다 (test_bot_touch_replay).
 static var tape: Variant = null
@@ -75,6 +75,11 @@ static func finish(bot: BossSim, now: float) -> void:
 
 static func away(now: float) -> bool:
 	return ON and now < _until
+
+
+## 두드려도 되나. 봇 25: 톡 때문에 뜬 손은 서서 이어 두드릴 수 있다 (멈춤이 톡 사이보다 긴 사람의 두드림이 재지도 않은 값으로 느려지지 않게).
+static func may_combo(now: float) -> bool:
+	return not away(now) or (BotPeople.ON and _until <= _tap_end)
 
 
 ## 모으는 중인가 (급하지 않은 내닫기는 이때 시작하지 않는다).
@@ -134,9 +139,9 @@ static func tapped(caster: SkillCaster) -> void:
 	note("tap")
 	if caster.player.move_input != Vector2.ZERO:
 		c["walk_tap"] += 1
-		_tap_end = EnemyAttack.now_sec() + BotPace.CYCLE
+		_tap_end = EnemyAttack.now_sec() + BotPace.cycle()
 		if ON and BotPace.WALK_TAP and _bot != null and caster == _bot.caster:
-			_until = maxf(_until, EnemyAttack.now_sec() + BotPace.CYCLE)  # 봇 24: 걷던 손가락을 떼어 쳤다
+			_until = maxf(_until, EnemyAttack.now_sec() + BotPace.cycle())  # 봇 24: 걷던 손가락을 떼어 쳤다
 	if TAP and _bot != null and caster == _bot.caster:
 		caster.gesture.last_tap = _bot._t
 
@@ -179,4 +184,6 @@ static func report(bot: BossSim) -> Dictionary:
 	d["casts"] = bot.charge.casts if bot else 0
 	if BotPace.FLICK:
 		d["gap"] = snappedf(BotPace.flick_gap(GAP), 0.001)  # 이 사람의 튕김 사이
+	if BotPeople.ON:
+		d["people"] = BotPeople.report()
 	return d

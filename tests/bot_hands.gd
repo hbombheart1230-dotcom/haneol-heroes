@@ -22,7 +22,9 @@ static var RAW: String = _raw()
 ## 봇 22.1 = v221<손>: 봇 22 + 늦게 뜬 바닥을 치기까지 잊지 않음 (BotFloorShown). 바닥이 처음부터 보이는 보통 판은 봇 22와 똑같다.
 ## 봇 23 = v23<손>: 봇 22.1 + 손과 눈 바로잡기 여덟 (BotVersion.AT_23: BotLift 셋 · BotSight 둘 · BotHear · 자세 새로 알아챔 · BotWalkHand).
 ## 봇 24 = v24<손>: 봇 23 + 사람보다 빠르던 손 둘 (BotPace).
-static var V24: bool = RAW.begins_with("v24")
+## 봇 25 = v25<손>: 봇 24 + 손 버릇도 사람마다, 스물네 사람 (BotPeople).
+static var V25: bool = RAW.begins_with("v25")
+static var V24: bool = RAW.begins_with("v24") or V25
 static var V23: bool = RAW.begins_with("v23") or V24
 static var V221: bool = RAW.begins_with("v221") or V23
 static var V22: bool = RAW.begins_with("v22") or V23
@@ -49,7 +51,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20").trim_prefix("v221").trim_prefix("v22").trim_prefix("v23").trim_prefix("v24")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20").trim_prefix("v221").trim_prefix("v22").trim_prefix("v23").trim_prefix("v24").trim_prefix("v25")
 
 
 static func _raw() -> String:
@@ -83,7 +85,8 @@ static func _load() -> Dictionary:
 	if V15:
 		for k: String in BotPose.AXES:
 			p[k] = snappedf(BotPersona.axis_of(BotPersona.index_of(NAME), k, BotPose.AXES[k]), 0.001)
-		p["ear"] = 1.0 if BotCue.ears(BotPersona.index_of(NAME)) else 0.0
+		var hears := not BotPeople.has(BotPersona.index_of(NAME), BotPeople.DEAF) if BotPeople.ON else BotCue.ears(BotPersona.index_of(NAME))
+		p["ear"] = 1.0 if hears else 0.0
 	if V17 and BotPersona.index_of(NAME) >= 0:
 		p.merge(BotCardTaste.sample(BotPersona.index_of(NAME)), true)
 		p["cards"] = "taste"
@@ -100,7 +103,7 @@ static func _load() -> Dictionary:
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
 	BotWalkHand.add_axes(p, BotPersona.index_of(NAME))
-	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + BotVersion.AT_24.keys() + ["HH_BOT_GAP", "HH_BOT_TAPSENSE"]:
+	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + BotVersion.AT_24.keys() + BotVersion.AT_25.keys() + ["HH_BOT_GAP", "HH_BOT_TAPSENSE"]:
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")
