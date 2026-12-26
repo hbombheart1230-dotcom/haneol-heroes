@@ -24,6 +24,11 @@ const ARMS := {
 	"hands10": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_GAP": "0.10"},
 	"hands20": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_GAP": "0.20"},
 	"shown": {"HH_BOT_SHOWN": "1"},  # 다른 판에 그 고침만
+	"resee": {"HH_BOT_RESEE": "1"},  # 봇 23 조각: 자세가 반격으로 바뀌면 새로 알아챔 (BotEyes.swapped)
+	"hidden": {"HH_BOT_HIDDEN": "1"},  # 봇 23 눈: 숨은 정보가 비키기에 안 샘 (BotSight)
+	"track": {"HH_BOT_TRACK": "1"},  # 겨눔을 늦게 따라가고 화면 밖은 모름 (BotSight)
+	"hear": {"HH_BOT_HEAR": "1"},  # 난 소리만 들음 (BotHear)
+	"eyes": {"HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1", "HH_BOT_RESEE": "1"},  # 넷 다
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},

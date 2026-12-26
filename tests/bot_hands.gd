@@ -98,6 +98,9 @@ static func _load() -> Dictionary:
 	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.TRY:
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
+	for k: String in ["HH_BOT_HIDDEN", "HH_BOT_TRACK", "HH_BOT_HEAR", "HH_BOT_RESEE"]:  # 봇 23 눈
+		if OS.get_environment(k) != "":
+			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
@@ -188,6 +191,8 @@ static func bind(bot: BossSim) -> bool:
 	SimSkilled.reset()
 	BotEyes.reset()
 	BotFloorShown.held = 0
+	BotSight.reset()
+	BotHear.reset()
 	BotAnswer.reset()
 	BotFloorSee.reset()
 	BotFirstSight.reset()

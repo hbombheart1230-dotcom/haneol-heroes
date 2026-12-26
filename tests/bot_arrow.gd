@@ -114,7 +114,7 @@ static func _clear(p: Player, to: Vector2, own: EnemyArrow, known: Array, seen: 
 	if not SimFloor.walkable(p, to) or SimFloor.danger(p.get_tree(), to, p.body_radius):
 		return false
 	for x: Dictionary in seen:
-		if (x["a"] as EnemyAttack).contains(to):
+		if BotSight.inside(x, to, EnemyAttack.now_sec(), not BotSight.HIDE):
 			return false
 	for a: EnemyArrow in known:
 		if a != own:
