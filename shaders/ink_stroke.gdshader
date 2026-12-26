@@ -40,6 +40,10 @@ uniform vec4 light_col : source_color = vec4(1.0);
 // 테 두께 (그림 px), 밝은 결 문턱 (낮을수록 많다).
 uniform float rim_px = 9.0;
 uniform float light_cut = 0.62;
+// --- 나무처럼 자람 (32 PlumTree): root.xy(UV)에서 바깥으로 그어진다, root.z = 가장 먼 끝까지. 가지 먼저 꽃(분홍) 나중. root.z 0 = 끔.
+uniform vec3 root = vec3(0.0);
+// 꽃이 피는 끝 (root.z의 몫). 그 밖은 먹 가지와 꽃 윤곽만 남는다.
+uniform float bloom_to = 2.0;
 
 varying vec4 vcol;
 
@@ -80,7 +84,14 @@ void fragment() {
 	float n = texture(noise_tex, uv * noise_uv).r;
 	float u = clamp(dot(UV - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float rv = reveal;
-	if (paint > 0.0) {
+	if (root.z > 0.0) {
+		u = clamp(distance(UV, root.xy) / root.z, 0.0, 1.0);
+		vec3 raw = texture(TEXTURE, uv).rgb;
+		float pink = smoothstep(0.08, 0.2, raw.r - raw.g);
+		rv = clamp((reveal - pink * paint) / max(1.0 - paint, 0.001), 0.0, 1.0);
+		float far = bloom_to + (n - 0.5) * jitter;
+		c.a *= 1.0 - pink * smoothstep(far - 0.08, far + 0.08, u);
+	} else if (paint > 0.0) {
 		float rank = smoothstep(0.08, 0.75, dot(c.rgb, vec3(0.299, 0.587, 0.114)));
 		rv = clamp((reveal - rank * paint) / max(1.0 - paint, 0.001), 0.0, 1.0);
 	}
