@@ -34,7 +34,7 @@ extends SkillDef
 @export_group("넓은 먹의 붓길 (32, SaInkPathFx: 사용자 12-26 \"너무 두꺼워지면 멋이 없더라\")")
 ## 넓게 1장부터 진한 먹은 붓길 한 줄이고, 웅덩이의 그림은 이만큼만 옅게 깔린다 (양옆의 번짐 = 맞는 자리). 판정은 그대로.
 @export var wide_side_ink: float = 0.4
-## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 마무리 한 번에 채우는 몫 (넓게 0~4장, 1 = 그대로).
+## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 채우는 배율: 타마다와 마무리에 같이 (넓게 0~4장, 비면 1).
 @export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
 ## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
@@ -74,9 +74,14 @@ func wide_cards() -> int:
 	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
-## 마무리 한 번의 배율: 좁아진 폭의 채움 × 완성의 몫.
+## 좁아진 폭의 채움 (wide_fill).
+func fill_k() -> float:
+	return wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0
+
+
+## 마무리 한 번의 배율: 채움 × 완성의 몫.
 func finale_k() -> float:
-	return (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0) * (wash_finale if washed() else 1.0)
+	return fill_k() * (wash_finale if washed() else 1.0)
 
 
 ## 길의 먹: 29의 그 띠, 넓게 1장부터는 그 위에 붓길 한 줄. 앞 번짐의 붓길(line[0])은 걷힌다.
@@ -100,7 +105,7 @@ func _pool(ctx: SkillContext, dmg: float) -> DamageZone:
 		z.radius_end = width * grow_to
 	z.duration = duration
 	z.interval = interval
-	z.damage = maxi(roundi(dmg * (wash_hit if washed() else 1.0)), 1)
+	z.damage = maxi(roundi(dmg * fill_k() * (wash_hit if washed() else 1.0)), 1)
 	z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
 	if slow_start >= 0.0:
 		z.slow_end = slow_factor
@@ -115,7 +120,7 @@ func art_k() -> float:
 	return width / _lay_width() if wide_cards() > 0 else 1.0
 
 
-## 넓게를 고른 먹 꽃: 공통 성장 배율 대신 0장 크기 × 폭의 배율. stay = 완성의 길 끝 꽃 (오래 핀다). 장 수마다 한 벌만 만들어 둔다.
+## 넓게를 고른 먹 꽃: 공통 성장 배율 대신 0장 크기 × 폭 배율의 제곱근 (둥근 번짐보다 긴 붓길이 읽히게). stay = 완성의 길 끝 꽃 (오래 핀다). 장 수마다 한 벌만 만들어 둔다.
 func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
 	var long := stay and washed()
 	if v == null or (wide_cards() == 0 and not long):
@@ -124,10 +129,12 @@ func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
 	if not _grown.has(key):
 		var g := v.duplicate() as SkillVfxData
 		if wide_cards() > 0:
-			g.decal_size *= art_k() * v.size_mult(0) / maxf(v.size_mult(vfx_level), 0.01)
+			g.decal_size *= sqrt(art_k()) * v.size_mult(0) / maxf(v.size_mult(vfx_level), 0.01)
 		if long:
 			g.decal_time *= wash_stay
 		_grown[key] = g
+	if StrokeReveal.hero_of(v) != "":
+		StrokeReveal.adopt(_grown[key], StrokeReveal.hero_of(v))  # 베낀 그림도 원래 그림처럼 붓으로 그어지며 나타난다 (판마다 다시 들인다)
 	return _grown[key]
 
 

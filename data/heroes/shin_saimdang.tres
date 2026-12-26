@@ -180,6 +180,7 @@ end_bloom_shake = 0.15
 end_bloom_sfx = &"mat_brush"
 damage = 3
 slow_factor = 0.4
+wide_fill = PackedFloat32Array(1, 1.15, 1.39, 1.61, 1.9)
 grow_from = 0.45
 grow_to = 0.8
 slow_start = 0.8

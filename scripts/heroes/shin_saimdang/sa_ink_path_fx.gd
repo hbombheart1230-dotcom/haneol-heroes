@@ -8,8 +8,8 @@ const DRAW := 0.18          ## 붓이 끝까지 가는 초
 const SIDE := 0.34          ## 옅은 먹의 진하기
 const DARK := 0.86
 const TAILS: Array[int] = [0, 2, 3, 4]  ## 넓게 1~4장: 끝에서 갈라지는 가는 획
-const FAN: Array[float] = [-0.34, 0.27, -0.13, 0.46, -0.52, 0.1]  ## 갈라지는 각
-const OUT: Array[float] = [0.8, 0.95, 1.1, 0.75, 0.7, 1.25]       ## 갈라진 획의 길이 (폭에 견줌)
+const FAN: Array[float] = [-0.15, 0.13, -0.05, 0.24, -0.27, 0.05]  ## 갈라지는 각
+const OUT: Array[float] = [0.85, 0.95, 1.1, 0.75, 0.7, 1.2]       ## 갈라진 획의 길이 (폭에 견줌)
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 
 var way := PackedVector2Array()
@@ -42,8 +42,8 @@ static func start(ctx: SkillContext, a: Vector2, b: Vector2, p_wide: float, card
 ## 길을 정한다: 폭의 반쯤 앞뒤로 더 빠지고 (장마다 조금 더), 살짝 휜다.
 func _plan(to: Vector2, cards: int, bloom: bool) -> void:
 	var dir := to.normalized()
-	var tip := to + dir * wide * (0.35 + 0.08 * cards)
-	way = SaBrushBatch.arc(-dir * wide * 0.4, tip, VfxRng.range_f(0.03, 0.06) * (1.0 if VfxRng.f() < 0.5 else -1.0), 16)
+	var tip := to + dir * wide * (0.6 + 0.08 * cards)
+	way = SaBrushBatch.arc(-dir * wide * 0.55, tip, VfxRng.range_f(0.03, 0.06) * (1.0 if VfxRng.f() < 0.5 else -1.0), 16)
 	var root := SaBrushBatch.along(way, 0.86)
 	for i in TAILS[mini(cards, TAILS.size()) - 1] + (2 if bloom else 0):
 		var out := dir.rotated(FAN[i] + VfxRng.range_f(-0.05, 0.05)) * wide * OUT[i]
