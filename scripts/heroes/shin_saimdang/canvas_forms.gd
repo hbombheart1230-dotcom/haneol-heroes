@@ -41,7 +41,7 @@ static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: f
 	if FoeSpot.over(ctx):
 		return
 	SaCanvasFormFx.unroll(ctx, center, reach)
-	var dmg := maxi(roundi(s.damage * s.damage_mult * s.unroll_ratio), 1)
+	var dmg := maxi(roundi(s.power() * s.unroll_ratio), 1)
 	var done := {}
 	for i in range(1, WAVES + 1):
 		var k := float(i) / WAVES
@@ -85,7 +85,7 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float)
 			ComboSteps.push_out(en, spot.at, CLEAR, 0.0)
 	for i in BEATS.size():
 		var last := i == BEATS.size() - 1
-		spot.strike(ctx, BEATS[i], maxi(roundi(s.damage * s.damage_mult * s.clamp_ratio * SHARE[i]), 1), BESIDE, last)
+		spot.strike(ctx, BEATS[i], maxi(roundi(s.power() * s.clamp_ratio * SHARE[i]), 1), BESIDE, last)
 	TickDelay.after(ctx.player.get_parent(), BEATS[-1], func() -> void:
 		if not FoeSpot.over(ctx):
 			ctx.shake(0.25))

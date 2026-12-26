@@ -129,7 +129,7 @@ func stop_at(from: float) -> float:
 
 func _strike(en: Enemy) -> void:
 	var big := CritterSwat.is_boss_tier(en)
-	ctx.tick_hit(en, maxi(roundi(sk.damage * sk.damage_mult * (sk.curl_boss if big else sk.curl_share)), 1))
+	ctx.tick_hit(en, maxi(roundi(sk.power() * (sk.curl_boss if big else sk.curl_share)), 1))
 	if is_instance_valid(en) and en.health.is_alive() and not big and en._stun_left < sk.curl_stun:
 		en.stun(sk.curl_stun)  # 이어 칠 틈
 

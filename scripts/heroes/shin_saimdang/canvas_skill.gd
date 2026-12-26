@@ -48,6 +48,8 @@ extends SkillDef
 @export var aim_edge_px: float = 20.0
 ## 피해 배율.
 @export var damage_mult: float = 1.0
+## 크기가 31과 달라진 만큼 한 번의 피해를 맞추는 몫 (넓게 0~4장, 비면 1): 장 수마다 31과 ±5% (메인 12-26).
+@export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("큰 변형 · 긴 가둠 (패 v4)")
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
@@ -134,6 +136,11 @@ func done_at() -> float:
 	if unroll_ratio > 0.0:
 		return delay + curl_secs + CanvasForms.SPREAD
 	return maxf(curled, twin_gap + delay + TWIN_LATE if twin > 0 else 0.0)
+
+
+## 다 모은 한 번의 피해 (작은 화폭·감김·변형도 여기서 몫을 뗀다).
+func power() -> float:
+	return damage * damage_mult * (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0)
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
@@ -256,7 +263,7 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	var beats := beat_vfx != null or final_vfx != null
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
-	var dmg := roundi(damage * damage_mult)
+	var dmg := roundi(power())
 	var inner := ctx.enemies_in_radius(center, r * core) if core > 0.0 else []
 	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
@@ -312,7 +319,7 @@ class TrapRun extends SkillRun:
 			for en in trapped:
 				if squeezed:
 					hits += 1
-				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.damage * skill.damage_mult)):
+				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.power())):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
 			_mark()

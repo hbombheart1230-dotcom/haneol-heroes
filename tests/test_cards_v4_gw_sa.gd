@@ -76,7 +76,7 @@ func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
 
 
 ## 넓게는 눈에 보여야 한다 (메인 12-24): 4장이면 맞는 지름도 그림 지름도 25% 넘게 커진다.
-## 화폭은 65%: 0장 282px에서 24의 3·4단계 크기 416·464px까지 (사용자 12-26 "범위만 그 정도로").
+## 화폭은 93%: 24판 그대로 240 / 282 / 320 / 416 / 464 (사용자 12-26).
 func test_three_wide_cards_grow_hit_and_picture() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
@@ -117,13 +117,13 @@ func _picture(d: SkillDef, r: float, edge: float) -> float:
 	return size
 
 
-## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다.
+## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다. 화폭만은 24판의 1단계 240 (사용자 12-26).
 func test_bare_reach_is_not_smaller_than_build_26() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
 	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 80.0], [GW, &"counter", "radius", 250.0],
-			[SA, &"dash", "width", 120.0], [SA, &"charge", "max_radius", 320.0], [SA, &"charge", "min_radius", 160.0], [SA, &"counter", "radius", 260.0]]:
+			[SA, &"dash", "width", 120.0], [SA, &"counter", "radius", 260.0]]:
 		var bare := float(g.scaled_def(_build(row[0]).hero.kit.get(row[1]) as SkillDef).get(row[2]))  # 크기는 넓게 패로만 자란다 (30)
 		assert_float(bare).override_failure_message("%s %.1f" % [row[1], bare]).is_greater_equal(float(row[3]) * 0.88 - 0.01)
 
