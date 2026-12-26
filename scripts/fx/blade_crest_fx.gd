@@ -83,7 +83,7 @@ static func smooth(pts: Array[Dictionary], rounds: int = 2) -> Array[Dictionary]
 
 static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	return {"tip": (a["tip"] as Vector2).lerp(b["tip"], k), "base": (a["base"] as Vector2).lerp(b["base"], k),
-		"t": lerpf(float(a["t"]), float(b["t"]), k)}
+		"t": lerpf(float(a["t"]), float(b["t"]), k), "parry": a.get("parry", false)}
 
 
 ## 빛 한 겹 (가산): 띠 바깥 가장자리를 따라 가는 밝은 선 — 물마루 윗선에 빛이 맺힌다 (fx_methods_research '가산 하이라이트 층').

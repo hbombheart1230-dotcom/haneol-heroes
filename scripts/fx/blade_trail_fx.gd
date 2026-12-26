@@ -227,7 +227,7 @@ func _draw() -> void:
 		return
 	var s := BrushStrip.new()
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
-	var src := BladeCrestFx.smooth(_pts) if two else _pts
+	var src := BladeCrestFx.smooth(_pts) if two or _pts[-1].get("parry", false) else _pts  # 반격 칼자국: 빠른 휘두름이 각져 보이지 않게 둥글린다
 	n = src.size()
 	for i in n:
 		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)

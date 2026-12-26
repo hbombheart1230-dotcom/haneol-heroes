@@ -5,7 +5,7 @@ extends SceneTree
 
 const HEROES := ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]
 const DIRS := {"up": Vector2(0, -170), "side": Vector2(-190, 0), "down": Vector2(0, 170)}
-const AT := [1, 3, 5, 8, 12, 18, 25, 34]
+const AT := [2, 4, 7, 11, 15, 18, 21, 26]
 const SIZE := 360
 
 
@@ -77,7 +77,7 @@ func _one(out: String, hero: String, way: String) -> void:
 			var img := root.get_texture().get_image()
 			var k := img.get_width() / root.get_visible_rect().size.x
 			var c: Vector2 = root.get_canvas_transform() * at * k
-			var half := img.get_width() * 0.4
+			var half := img.get_width() * 0.22
 			img = img.get_region(Rect2i(int(c.x - half), int(c.y - half), int(half * 2), int(half * 2)))
 			img.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
 			img.convert(Image.FORMAT_RGB8)
