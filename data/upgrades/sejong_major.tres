@@ -308,7 +308,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"gather_ratio"
 op = 0
-value = 6.35
+value = 7.2
 
 [sub_resource type="Resource" id="Up_star_gather"]
 script = ExtResource("2_up")

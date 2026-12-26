@@ -73,7 +73,7 @@ static func warm(parent: Node) -> void:
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 	s.field_tick(Vector2.ZERO, 40.0)
-	s.path_live(s.path_stroke(Vector2.ZERO, Vector2(40, 0)), 97.0, 2)
+	s.path_live(s.path_stroke(Vector2.ZERO, Vector2(40, 0)), 2)
 	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
 	s.path_lance(Vector2.ZERO, Vector2(40, 0))
 	s.path_plant(Vector2.ZERO)
@@ -302,9 +302,9 @@ static func widen(stroke: Array, length: float, from: float, to: float) -> Array
 
 
 ## 남은 벼락 (벽력돌파 변형): 길을 달려간 그 획이 몸 아래에 가는 줄로 남아 beats번 다시 환해진다 (마지막 뒤에는 남지 않는다).
-## 굵기는 번쩍이는 획(beat_w)의 0.6 (정수로만 싣는다): 남은 줄은 가늘고 환해지는 순간이 굵다. 넓게 패를 따라 굵어진다.
-func path_live(stroke: Array, width: float, beats: int) -> void:
-	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * maxf(roundf(beat_w(width) * 0.6), 1.0) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
+## 남은 줄은 늘 가장 가늘고(8 = 굵기 1) 환해지는 순간이 굵다.
+func path_live(stroke: Array, beats: int) -> void:
+	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.
