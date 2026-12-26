@@ -191,7 +191,7 @@ func path_open(a: Vector2, b: Vector2, width: float) -> void:
 
 
 ## 길을 달리는 벼락 한 획 (한 번 쓸 때 하나): 타마다 이 획이 같은 길에서 번쩍인다. 반환 [자리, 벌].
-## width를 주면 가지 끝이 맞는 폭(+ 적 몸)을 넘지 않게 옆으로 모은다 (줄기 굵기는 그대로).
+## width를 주면 가지 끝이 맞는 끝(길 반 폭 + 적 몸)에 닿게 옆으로 벌리거나 모은다 (줄기 굵기는 그대로).
 func path_stroke(a: Vector2, b: Vector2, width: float = 0.0) -> Array:
 	var n := VfxRng.range_i(0, GwStormMesh.RUNS - 1)
 	var xf := _along(a, b)
@@ -202,25 +202,34 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0) -> Array:
 
 static func _fit(n: int, length: float, width: float) -> float:
 	var far := absf(GwStormMesh.half(&"run", _look(n, width))) * length
-	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.15)
+	return clampf((width * 0.5 + remap(clampf(width, 110.0, 160.0), 110.0, 160.0, 8.0, 20.0)) / maxf(far, 1.0), 0.3, 2.5)
+
+
+## 거듭 칠 때의 i번째 획: 같은 길, 다른 모양 (벌 셋을 돌려쓰고 뒤집는다). 같은 획이 거듭 나오면 밋밋했다 (메인 12-26).
+static func path_again(stroke: Array, i: int, width: float) -> Array:
+	var xf: Transform2D = stroke[0]
+	var n := (int(stroke[1]) + i) % GwStormMesh.RUNS
+	var side := (1.0 if xf.y.dot(xf.x.orthogonal()) > 0.0 else -1.0) * (1.0 if i % 2 == 0 else -1.0)
+	return [Transform2D(xf.x, xf.x.orthogonal() * side * (_fit(n, xf.x.length(), width) if width >= FILL_FROM else 1.0), xf.origin), n]
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐
 ## (32, 사용자 "29의 붓 하나": 그물을 옆으로 벌려 채우면 줄기가 길 밖에 따로 눕고, 줄 셋은 따로 노는 벼락으로 읽혔다).
-func path_run(a: Vector2, b: Vector2, width: float = 110.0, stroke: Array = []) -> void:
+func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
 	_run_until = _now + 0.5
-	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(run_w(width), width), 0.5)
+	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(run_w(width), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
 
 
 ## 거듭 치는 벼락 (한 번 더): 쾅에 앞서 타마다 같은 획이 가늘게 번쩍이고, 다음 타 전에 꺼져 졸병이 보인다. 맞기 BEAT_LEAD초 앞서 부른다.
 const BEAT_LEAD := 0.03
+const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 0.1초 동안 줄기가 맞는 폭의 30%까지
 
 
 func path_beat(stroke: Array, width: float) -> void:
 	_last_run = stroke
 	_run_until = _now + 0.2  # 다음 타까지는 전기 지대가 그 위에 겹쳐 그리지 않는다
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, _thick(beat_w(width), width), FALL + 0.045)
+	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, _thick(beat_w(width), width), FALL + 0.02)
 
 
 ## 길을 달리는 벼락의 굵기 (4 = 29의 0장, 1 = 10.5px). 넓은 벼락 패부터 진한 줄기는 맞는 폭의 19% (12-26, 4분의 1씩),
@@ -243,10 +252,11 @@ static func beat_w(width: float) -> float:
 	return maxf(roundf(run_w(width) * 0.5), 2.0) if width < FILL_FROM else maxf(run_w(width) * 0.5, 1.0)
 
 
-## 그 벼락의 그림이 길에서 옆으로 닿는 데 (px, 시험): 가장 먼 가지 끝 + 줄기의 반 굵기.
+## 그 벼락의 그림이 길에서 옆으로 닿는 데 (px, 시험): 가장 먼 가지 끝 (0장은 + 줄기의 반 굵기).
 static func run_reach(set_no: int, length: float, width: float) -> float:
-	var k := _fit(set_no, length, width) if width >= FILL_FROM else 1.0
-	return absf(GwStormMesh.half(&"run", _look(set_no, width))) * length * k + 21.0 * run_w(width) * 0.25
+	if width >= FILL_FROM:
+		return absf(GwStormMesh.half(&"run", _look(set_no, width))) * length * _fit(set_no, length, width)
+	return absf(GwStormMesh.half(&"run", _look(set_no, width))) * length + 21.0 * run_w(width) * 0.25
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
@@ -265,7 +275,7 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 ## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
 ## 모두 몸 아래 땅에, 길 방향으로만 흐른다 (12-25 메인: 돌려 가며 가로지르던 큰 벼락이 적을 덮었다). 맞는 곳은 둥그니
 ## 넓은 벼락부터는 칠 때마다 달려간 그 획이 같은 길에서 다시 번쩍이고, 원 안은 흩은 갈라짐 셋으로 채운다.
-func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 110.0) -> void:
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0) -> void:
 	var fill := width >= FILL_FROM
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
 	_count += 1

@@ -17,6 +17,7 @@ extends SkillDef
 @export_group("큰 변형 · 감전 지대")
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
+@export var field_reach: PackedFloat32Array = PackedFloat32Array()  ## 넓게 0~4장의 지대 반지름 (px, 비면 길 폭). 줄이려던 것은 줄기의 폭이지 지대가 아니다 (12-26)
 @export var field_damage: int = 6
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
@@ -64,6 +65,11 @@ extends SkillDef
 @export var path_bolts: int = 0
 @export var path_bolt_beat: float = 0.1
 @export var path_bolt_wait: float = 0.34  ## 천둥이 길을 태운 뒤 첫 벼락까지 (초)
+
+
+## 감전 지대의 반지름 (길 폭과 따로, 넓게 장 수마다).
+func field_wide() -> float:
+	return width if field_reach.is_empty() else field_reach[mini(SkillGrowthData.get_default().wide_cards(vfx_level), field_reach.size() - 1)]
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -230,13 +236,13 @@ class TrailRun extends SkillRun:
 			var pa := a
 			var pb := b
 			var boom := skill.beat_interval * (skill.beats - 1)
-			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 같은 획이 한 번 (두 타면 예전 그대로)
+			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 다른 모양의 획이 한 번 (두 타면 예전 그대로)
 				rake.schedule_fx(maxf(skill.beat_interval * i - GwStorm.BEAT_LEAD, 0.0), func() -> void:
 					if is_instance_valid(storm):
-						storm.path_beat(stroke, s.width))
+						storm.path_beat(GwStorm.path_again(stroke, i, s.width), s.width))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width, stroke))
+					storm.path_run(pa, pb, s.width, GwStorm.path_again(stroke, s.beats - 1, s.width) if s.beats > 2 else stroke, s.beats > 2))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:
@@ -248,7 +254,7 @@ class TrailRun extends SkillRun:
 			else:
 				z = DamageZone.new()
 			z.ctx = ctx
-			z.radius = maxf(a.distance_to(b) * 0.5, skill.width)
+			z.radius = maxf(a.distance_to(b) * 0.5, skill.field_wide())
 			z.duration = skill.field_time
 			z.interval = 0.35
 			z.damage = skill.field_damage
