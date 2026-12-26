@@ -113,8 +113,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var pillar := maxi(pillar_strikes, 1) if full and not targets.is_empty() else 1
 	if pillar > 1:  # 한 기둥은 가장 센 적에게 (30): 큰 벼락 자리 = targets의 첫 칸
 		var top := FoeMark.pick(targets, ctx.player.global_position, leap_count > 0 or pillar_grow > 1.0)
-		targets.erase(top)
-		targets.push_front(top)
+		if top:
+			targets.erase(top)
+			targets.push_front(top)
+		else:
+			pillar = 1
 	var want := bolt_count(charge) if pillar <= 1 else maxi(ceili(bolt_count(charge) * pillar_scatter), 1)  # 한 기둥: 흩어지던 벼락을 한 적에게 모은다
 	var spots := bolt_spots(targets, want, center, r) if spread_bolts else []
 	var count := spots.size() if spread_bolts else mini(want, targets.size())

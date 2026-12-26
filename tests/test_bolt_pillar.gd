@@ -65,6 +65,17 @@ func test_hits_follow_the_foe_it_stands_on() -> void:
 		await _frames(90)
 
 
+## 꽂히기 전에 옮겨 가다 쓰러진 적: 시전 때 자리가 아니라 마지막으로 보인 자리에 꽂힌다 (그림이 서는 곳, 검토 12-26).
+func test_a_foe_that_falls_first_leaves_its_last_place() -> void:
+	_build(GW)
+	var en := _foe(Vector2(90, 0), SOLDIER)
+	var mark := FoeMark.on(en)
+	en.global_position = Vector2(-120, 30)
+	await _frames(2)
+	en.free()
+	assert_vector(mark.now()).is_equal(Vector2(-120, 30))
+
+
 ## 변형은 340 안에서 고른다: 더 먼 대장에게 기술이 통째로 가지 않는다.
 func test_picks_within_reach() -> void:
 	_build(GW)
@@ -73,6 +84,8 @@ func test_picks_within_reach() -> void:
 	var all: Array[Enemy] = [near, far]
 	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(near)
 	assert_object(FoeMark.pick(all, Vector2.ZERO, false)).is_same(far)
+	var only: Array[Enemy] = [far]
+	assert_object(FoeMark.pick(only, Vector2.ZERO, true)).is_null()  # 닿는 데에 아무도 없으면 기둥을 세우지 않는다
 	far.global_position = Vector2(300, 0)
 	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(far)
 

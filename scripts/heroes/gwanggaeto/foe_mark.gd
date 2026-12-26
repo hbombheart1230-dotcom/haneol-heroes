@@ -11,7 +11,13 @@ static func on(en: Enemy) -> FoeMark:
 	var m := FoeMark.new()
 	m.foe = en
 	m.at = en.global_position
+	if en.is_inside_tree():  # 틱마다 적어 둔다: 꽂히기 전에 쓰러지거나 숨어도 마지막으로 보인 자리 (그림과 같은 곳)
+		en.get_tree().physics_frame.connect(m._step)
 	return m
+
+
+func _step() -> void:
+	now()
 
 
 func now() -> Vector2:
@@ -25,8 +31,11 @@ static func here(en: Variant) -> bool:
 	return is_instance_valid(en) and not en.is_queued_for_deletion() and en.health.is_alive() and not EnemyLeap.is_hidden(en)
 
 
-## 기둥이 꽂힐 적 (targets는 가까운 순, 비지 않음). form = 변형: 공통 규칙대로 화면 안 340 안에서 가장 센 적.
+## 기둥이 꽂힐 적 (targets는 가까운 순, 비지 않음). form = 변형: 공통 규칙대로 화면 안 340 안에서 가장 센 적, 없으면 null (기둥 없이 여느 벼락).
+## 완성은 거리와 상관없이 가장 센 적, 목책 같은 세움 것은 다른 적이 없을 때만.
 static func pick(targets: Array[Enemy], from: Vector2, form: bool) -> Enemy:
 	var seen := targets.filter(func(en: Enemy) -> bool: return here(en))
-	var best := StrongestFoe.of(StrongestFoe.fair(seen, from)) if form else null
-	return best if best else LightningSkill.strongest(seen if not seen.is_empty() else targets)
+	if form:
+		return StrongestFoe.of(StrongestFoe.fair(seen, from))
+	var foes := seen.filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target)
+	return LightningSkill.strongest(foes if not foes.is_empty() else (seen if not seen.is_empty() else targets))
