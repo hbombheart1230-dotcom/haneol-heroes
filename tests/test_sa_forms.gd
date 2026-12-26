@@ -309,3 +309,40 @@ func test_forms_leave_foes_off_the_screen_alone() -> void:
 		for e: Enemy in enemies:
 			e.free()
 		player.free()
+
+
+## 피하는 내닫기 뒤 멀리 겨눈 길 (dash_aim)에서도 흩뿌린 먹은 영웅 둘레에만 떨어진다.
+func test_spatter_stays_around_the_hero_when_the_dash_aims_far() -> void:
+	var rb := _build(SA, {&"ink_spatter": 1})
+	var far := _foe(Vector2(480, 0), SOLDIER)
+	var near := _foe(Vector2(200, 0), SOLDIER)
+	var ink := rb.hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	InkForms.cast(ink, ctx, Vector2.ZERO, Vector2(450, 0))
+	for i in 75:
+		await get_tree().physics_frame
+	assert_int(int(far.get_meta(&"n"))).is_equal(0)
+	assert_int(int(near.get_meta(&"n"))).is_greater(0)
+
+
+## 영웅이 쓰러지면 네 변형 모두 남은 타가 없다.
+func test_forms_stop_when_the_hero_falls() -> void:
+	for row: Array in [[&"tap", &"critter_flutter"], [&"tap", &"major_focus"], [&"dash", &"ink_spatter"], [&"dash", &"major_cloud"]]:
+		enemies.clear()
+		var rb := _build(SA, {row[1]: 1})
+		var foe := _foe(Vector2(90, 0), ELITE)
+		var d := rb.hero.kit.get(row[0]) as SkillDef
+		ctx.skill = d
+		if d is InkBleedSkill:
+			InkForms.cast(d as InkBleedSkill, ctx, Vector2(-100, 0), Vector2.ZERO)
+		else:
+			var second := CritterForms.start(d as CritterSkill, ctx)
+			if second.is_valid():
+				second.call(foe)
+		(player.get_node("Health") as Health).current = 0
+		assert_bool(player.is_dead()).is_true()
+		for i in 75:
+			await get_tree().physics_frame
+		assert_int(int(foe.get_meta(&"n"))).override_failure_message(String(row[1])).is_equal(0)
+		foe.free()
+		player.free()

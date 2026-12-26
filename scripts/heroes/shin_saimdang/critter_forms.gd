@@ -204,12 +204,12 @@ static func _dmg(s: CritterSkill, ratio: float) -> int:
 	return maxi(roundi(s.damage * s.bite_scale * ratio), 1)
 
 
-## 나비 한 입: 졸병만 움찔 (정예 이상은 벌레의 사이 입처럼 피해만). home = 기술을 낸 자리: 그새 범위나 화면을 벗어난 적은 안 문다.
+## 나비 한 입: 졸병만 움찔 (중장병·정예 이상은 벌레의 사이 입처럼 피해만). 영웅이 쓰러지면 남은 입은 없다. home = 기술을 낸 자리: 그새 범위나 화면을 벗어난 적은 안 문다.
 static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int, home: Vector2) -> bool:
 	var t := ref.get_ref() as Enemy
-	if t == null or not is_instance_valid(ctx.player) or not t.health.is_alive() or not _fair(t, home):
+	if t == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or not t.health.is_alive() or not _fair(t, home):
 		return false
-	t.soft_hit = StrongestFoe.rank(t) > 0
+	t.soft_hit = CritterPile.rank(t) > 0
 	var ok := ctx.tick_hit(t, dmg, false)
 	t.soft_hit = false
 	return ok
