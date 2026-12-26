@@ -57,9 +57,10 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 		var along := (en.global_position - center).dot(dir)
 		if along < 0.0 or along > s.line_len:
 			continue
-		var who := en
+		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
 		TickDelay.after(ctx.player, maxf(along - FROM, 0.0) / speed, func() -> void:
-			if ctx.stopped or not is_instance_valid(who) or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
+			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if not s.on_line(center, dir, who.global_position):
 				return  # 비켜섰다
