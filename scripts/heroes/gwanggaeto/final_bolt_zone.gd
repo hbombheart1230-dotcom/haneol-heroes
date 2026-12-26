@@ -24,8 +24,11 @@ func aim() -> Enemy:
 	return StrongestFoe.of(_fair(ctx.enemies_in_radius(b, reach)))
 
 
+## 칠 수 있는 적: 지금 영웅에서 340 안, 화면 안 (고를 때도 박힐 때도).
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(foes), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
+	if not is_instance_valid(ctx.player):
+		return []
+	return StrongestFoe.fair(BeatHits.alive(foes), ctx.player.global_position).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:
