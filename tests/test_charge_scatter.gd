@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 4번 기 모으기가 안 나가고 사라질 때 (메인 12-13 사용자 결정 M1 + "맞아서 캔슬이면 티가 좀 더 나게"):
-## M1 첫 마디 전 멀리 끌기 = 모으기 버리고 걷기 (첫 마디 뒤·다 모은 조준은 그대로), 사라지는 모든 길에서 흩어짐(ChargeScatter) 한 번,
+## M1(12-26부터 꺼짐, 시험이 90을 넣어 켠다) 첫 마디 전 멀리 끌기 = 모으기 버리고 걷기 (첫 마디 뒤·다 모은 조준은 그대로), 사라지는 모든 길에서 흩어짐(ChargeScatter) 한 번,
 ## 나가는 길과 화면이 덮는 취소(cancel_all)는 흩어짐 없음, 날며 살아 있는 모으기는 고리 깜빡임. 틀은 charge_cancel_rig.gd.
 
 const Rig := preload("res://tests/charge_cancel_rig.gd")
@@ -52,6 +52,7 @@ func _knock() -> void:
 func test_far_drag_before_first_stage_cancels_and_walks() -> void:
 	for id in HEROES:
 		_setup(id)
+		r.m1_on()
 		_start_charge()
 		assert_bool(r.caster.is_gesture_charging()).override_failure_message(id).is_true()
 		var p := AT
@@ -72,6 +73,7 @@ func test_far_drag_before_first_stage_cancels_and_walks() -> void:
 ## 첫 마디 전이라도 90px 안에서 끌면 (조준 흔들림) 모으기는 이어진다.
 func test_short_drag_before_first_stage_keeps_charge() -> void:
 	_setup("yi_sun_sin")
+	r.m1_on()
 	_start_charge()
 	var p := AT
 	for i in 6:
@@ -87,6 +89,7 @@ func test_far_drag_after_first_stage_only_aims() -> void:
 	for id in HEROES:
 		for full: bool in [false, true]:
 			_setup(id)
+			r.m1_on()
 			assert_bool(r.hold_to_charge()).is_true()  # 첫 마디까지
 			while full and r.caster.input.charge_ratio(r.t) < 1.0:
 				r.frame(null)
@@ -101,17 +104,62 @@ func test_far_drag_after_first_stage_only_aims() -> void:
 			_free_hero()
 
 
-## 값 0이면 M1 끔 (예전처럼 끌기는 조준만).
-func test_cancel_drag_zero_turns_m1_off() -> void:
-	_setup("sejong")
-	r.caster.kit = r.caster.kit.duplicate()
-	r.caster.kit.gesture_charge_cancel_drag = 0.0
-	_start_charge()
-	var p := AT
-	for i in 9:
-		p += Vector2(12, 0)
-		r.frame(p)
-	assert_bool(r.caster.is_gesture_charging()).is_true()
+## 기본값 = M1 끔 (12-26 사용자 결정): 모으기 시작 뒤 0.1초에 120px 끌어도 안 풀리고 서서 조준만, 첫 칸이 찬 뒤 떼면 한 번 나간다 (네 영웅).
+func test_default_fast_drag_keeps_charge_and_fires_once() -> void:
+	for id in HEROES:
+		_setup(id)
+		_start_charge()
+		var p := AT
+		for i in 6:
+			p += Vector2(0, 20)
+			r.frame(p)
+			assert_bool(r.caster.is_gesture_charging()).override_failure_message(id + ": 끄는 중 풀림").is_true()
+		assert_float(r.caster.input.charged_time(r.t)).override_failure_message(id + ": M1이 보던 시간 안").is_less(SkillGesture.drag_cancel_time(r.caster))
+		assert_bool(r.player.walk_locked).override_failure_message(id + ": 서서 조준만").is_true()
+		assert_int(r.caster.scatter.count).override_failure_message(id).is_equal(0)
+		while _stage() < 1:
+			r.frame(null)
+		r.touch(p, false)
+		r.tick()
+		assert_array(r.casts).override_failure_message(id).is_equal([SkillCaster.Slot.CHARGE])
+		assert_bool(r.player.is_dashing()).override_failure_message(id + ": 내닫기 아님").is_false()
+		_free_hero()
+
+
+## 기본값: 120px 끌고 첫 칸 전에 떼면 지금처럼 안 나가고 흩어짐 한 번, 내닫지도 않는다 (네 영웅).
+func test_default_fast_drag_released_before_first_stage_does_not_fire() -> void:
+	for id in HEROES:
+		_setup(id)
+		_start_charge()
+		var p := AT
+		for i in 3:
+			p += Vector2(0, 40)
+			r.frame(p)
+		assert_bool(r.caster.is_gesture_charging()).override_failure_message(id + ": 떼기 전엔 안 풀림").is_true()
+		assert_int(_stage()).override_failure_message(id + ": 첫 칸 전").is_equal(0)
+		r.touch(p, false)
+		r.tick()
+		assert_array(r.casts).override_failure_message(id).is_empty()
+		assert_int(r.caster.scatter.count).override_failure_message(id).is_equal(1)
+		assert_bool(r.player.is_dashing()).override_failure_message(id + ": 내닫기 아님").is_false()
+		_free_hero()
+
+
+## 기본값: 누르고 바로 끄는 손은 지금처럼 걷는다 (모으기 시작 전 판정은 그대로, 네 영웅).
+func test_default_drag_right_after_press_still_walks() -> void:
+	for id in HEROES:
+		_setup(id)
+		r.touch(AT, true)
+		var p := AT
+		for i in 45:  # 0.75초: 모으기 시작 시간을 넘겨도 걷기
+			p += Vector2(5, 0)
+			r.frame(p)
+		assert_bool(r.caster.is_gesture_charging()).override_failure_message(id).is_false()
+		assert_bool(r.player.walk_locked).override_failure_message(id).is_false()
+		assert_float(r.player.move_input.x).override_failure_message(id + ": 오른쪽으로 걷는다").is_greater(0.3)
+		r.touch(p, false)
+		assert_array(r.casts).override_failure_message(id).not_contains([SkillCaster.Slot.CHARGE])
+		_free_hero()
 
 
 ## 보통으로 나가면 흩어짐 없음.
@@ -241,6 +289,7 @@ func test_scatter_look_is_not_red_or_gold() -> void:
 ## 날거나 쓰러진 동안엔 첫 마디 전 멀리 끌어도 M1 없음 (걸을 수 없고, 쥔 모으기는 깜빡이며 살아 있음).
 func test_no_m1_while_knocked() -> void:
 	_setup("gwanggaeto")
+	r.m1_on()
 	_start_charge()
 	_knock()
 	var p := AT
