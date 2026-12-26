@@ -94,7 +94,7 @@ static func may_tap() -> bool:
 static func dash(p: Player, dir: Vector2) -> bool:
 	if _bot != null and p == _bot.player and wait():
 		return false
-	var ok := p.request_dash(dir)
+	var ok: bool = BotBlind.real(p.request_dash.bind(dir))
 	if ok:
 		note("dash", dir)
 		if ON and _bot != null and p == _bot.player and _bot.charge.holding():

@@ -1,12 +1,13 @@
 extends "res://tools/sim/ap/pair_run.gd"
 ## 봇 관문 (12-26): 숨은 값만 흔든 판의 입력이 안 흔든 판과 끝까지 같은가 (tests/bot_blind.gd). 새 봇 판은 이것을 지나야 표준이 된다.
 ## env는 pair_run과 같다. HH_PAIR_ARMS = 견줄 것 (기본 trace.again.slam.late.next.off.arrow), HH_PAIR_HAND = 재는 판 번호. trace가 바탕, again은 같은 씨앗이 같은 판인지.
+## 갈린 까닭 둘: "봇"은 세계가 같은데 입력이 달라진 것 = 샌 것. "관문"은 입력보다 세계가 먼저 달라진 것 = 관문의 흠 (통과도 샘도 아니다).
 ## 줄: "[blind] <갈래> <칸> seed N: 같음 줄 M" 또는 "… 갈림 n번째 줄 (t초)" + 두 줄. 하나라도 갈리면 1로 끝난다 (빨강).
 
 const WAYS := ["trace", "again", "slam", "late", "next", "off", "arrow", "all"]
 
 var _files := {}  # [칸, 씨앗] → {갈래: 파일}
-var _split := {}  # 갈래 → [견준 판, 갈린 판]
+var _split := {}  # 갈래 → [견준 판, 봇이 샌 판, 관문의 흠]
 
 
 func _initialize() -> void:
@@ -41,14 +42,16 @@ func _compare(arm: String, cell: String, seed_no: int, one: String, two: String)
 	var a := FileAccess.get_file_as_string(one).split("\n", false)
 	var b := FileAccess.get_file_as_string(two).split("\n", false)
 	var at := BotBlind.first_split(a, b)
-	var n: Array = _split.get_or_add(arm, [0, 0])
+	var n: Array = _split.get_or_add(arm, [0, 0, 0])
 	n[0] += 1
 	if at < 0 and not a.is_empty():
 		print("[blind] %s %s seed %d: 같음 줄 %d" % [arm, cell, seed_no, a.size()])
 		return
-	n[1] += 1
+	var w := BotBlind.first_world(a, b)
+	var mine := w < 0 or w > at
+	n[1 if mine else 2] += 1
 	_bad += 1
-	print("[blind] %s %s seed %d: 갈림 %d번째 줄 (%.1f초)" % [arm, cell, seed_no, at, at / 60.0])
+	print("[blind] %s %s seed %d: 갈림(%s) %d번째 줄 (%.1f초)" % [arm, cell, seed_no, "봇" if mine else "관문", at, at / 60.0])
 	for i in [at - 1, at]:
 		print("[blind-a] %s" % (a[i] if i >= 0 and i < a.size() else "-"))
 		print("[blind-b] %s" % (b[i] if i >= 0 and i < b.size() else "-"))
@@ -56,4 +59,4 @@ func _compare(arm: String, cell: String, seed_no: int, one: String, two: String)
 
 func _finish() -> void:
 	for arm: String in _split:
-		print("[blind-sum] %s 갈린 판 %d/%d" % [arm, _split[arm][1], _split[arm][0]])
+		print("[blind-sum] %s 봇이 샌 판 %d/%d, 관문의 흠 %d" % [arm, _split[arm][1], _split[arm][0], _split[arm][2]])

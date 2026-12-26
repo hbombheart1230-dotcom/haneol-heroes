@@ -169,9 +169,9 @@ static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
 	if instant != SkillCaster.Slot.NONE:
 		if &"hand_at" in c:  # 손이 닿은 때 (SkillCaster.on_release가 적는 값 — main 22.1에는 이 칸이 없다)
 			c.set(&"hand_at", EnemyAttack.now_sec())
-		c.cast(instant)
+		BotBlind.real(c.cast.bind(instant))
 		return instant
-	return c.combo_tap()
+	return BotBlind.real(c.combo_tap)
 
 
 ## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).

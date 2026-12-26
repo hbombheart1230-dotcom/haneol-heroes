@@ -56,3 +56,25 @@ func test_split_reads_only_the_input_part() -> void:
 
 func test_outward_stays_away_from_the_hero() -> void:
 	assert_vector(BotBlind.outward(Vector2(400, 0), Vector2.ZERO)).is_equal(Vector2(560, 0))
+
+
+func test_hands_touch_the_real_game() -> void:
+	var a := _attack(2, 0.5)
+	a.target_point = Vector2(5, 6)
+	a._cooldown = 1.0
+	BotBlind._swap(a, &"target_point", Vector2(70, 0))
+	BotBlind._swap(a, &"_cooldown", 1.7)
+	var saw: Variant = BotBlind.real(func() -> Vector2:
+		a._cooldown = 3.0  # 게임이 손의 결과로 바꾼 값
+		return a.target_point)
+	assert_vector(saw).is_equal(Vector2(5, 6))
+	assert_vector(a.target_point).is_equal(Vector2(70, 0))
+	BotBlind.restore()
+	assert_vector(a.target_point).is_equal(Vector2(5, 6))
+	assert_float(a._cooldown).is_equal_approx(3.0, 0.0001)
+
+
+func test_world_split_tells_bot_from_gate() -> void:
+	var one := PackedStringArray(["1 a | 77 w1", "2 b | 88 w1"])
+	assert_int(BotBlind.first_world(one, PackedStringArray(["1 a | 77 w1", "2 c | 88 w1"]))).is_equal(-1)
+	assert_int(BotBlind.first_world(one, PackedStringArray(["1 a | 77 w1", "2 c | 99 w1"]))).is_equal(1)

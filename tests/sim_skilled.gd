@@ -40,7 +40,7 @@ static func tick(c: SkillCaster, may := Callable()) -> bool:
 		return false
 	if may.is_valid() and not may.call():
 		return false  # 손가락이 아직 못 친다 (BotLift.may_tap): 창이 열려 있으면 다음 틱에 다시
-	c.cast(SkillCaster.Slot.COUNTER)
+	BotBlind.real(c.cast.bind(SkillCaster.Slot.COUNTER))
 	_open_at = -1.0
 	return true
 
