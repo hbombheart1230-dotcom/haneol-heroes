@@ -36,6 +36,11 @@ static func _sum(rows: Array) -> int:
 	return rows.reduce(func(n: int, r: Array) -> int: return n + int(r[0]), 0)
 
 
+## 다 맞은 자리의 피해: 자리 여덟의 합은 대장이 어느 타를 피했나에 0.8~1.25배로 흔들린다 (12-26). 합은 24자리로 잴 때만 본다.
+static func _best(rows: Array) -> int:
+	return rows.reduce(func(n: int, r: Array) -> int: return maxi(n, int(r[0])), 0)
+
+
 ## form = 변형 패 (빈 이름이면 완성). walk = 영웅이 걷는 속도 (대장이 쫓아온다).
 func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	for e: Variant in enemies:  # 앞 판의 적과 영웅이 새 판의 적을 막거나 밀지 않게 치운다
