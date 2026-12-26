@@ -154,6 +154,7 @@ func test_whole_dodge_step_is_blind_to_the_hidden_spot() -> void:
 	BossSim.reset_globals()
 	var sim := StageSim.new(self)
 	await sim.setup_stage(ResourceLoader.load(STAGE, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme, 11)
+	BotMetrics.begin(sim)  # 셈 칸 (앞 시험이 남긴 것에 기대지 않게)
 	var foe := sim.spawner.spawn_at(preload("res://data/enemies/waegun_soldier.tres"), sim.player.global_position + Vector2(90.0, 0.0))
 	var me := sim.player.global_position
 	for on: bool in [false, true]:
