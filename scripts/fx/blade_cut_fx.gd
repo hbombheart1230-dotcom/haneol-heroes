@@ -75,6 +75,9 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("draw_t", d.draw)
 	for k: String in ["depth", "edge_px", "cover", "inner_fade", "bristle", "bristle_n", "span", "blunt", "crack", "crack_reach", "drift", "drift_time", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
+	if d.brush and d.brush_k > 0.0:
+		m.set_shader_parameter("brush_tex", d.brush)
+		m.set_shader_parameter("brush_k", d.brush_k)
 	material = m
 	z_as_relative = false
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0

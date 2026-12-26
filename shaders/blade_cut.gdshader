@@ -25,6 +25,8 @@ uniform float inner_fade = 0.7; // 안쪽으로 갈수록 비치는 몫
 uniform float bristle = 0.0;    // 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)
 uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
+uniform sampler2D brush_tex : source_color, repeat_disable, filter_linear;  // 순신 기술 붓 (파도격 wave_band): 모양은 그대로 두고 색·붓결만 읽는다 (길이 따라 한 번 늘림)
+uniform float brush_k = 0.0;
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;
 uniform float leaf_fly = 110.0;
@@ -90,6 +92,11 @@ void fragment() {
 		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5 + hair * 1.5;
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
+		if (brush_k > 0.0) {  // 앞날 흰 물마루 → 쪽빛 몸 → 옅은 붓결. 투명도로는 모양을 끊지 않고 안쪽 꼬리에서만 틈
+			vec4 bt = texture(brush_tex, vec2(clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));
+			c = mix(c, bt.rgb, brush_k);
+			al *= mix(1.0, bt.a, brush_k * smoothstep(0.55, 1.0, q));
+		}
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
 		float taper = pow(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0), mix(0.5, 0.18, blunt));
 		float ew = max(edge_px * taper * mix(0.7, 1.25, s) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게

@@ -98,29 +98,15 @@ static func wave() -> Texture2D:
 	return load("res://assets/vfx/wave_band.png") as Texture2D
 
 
-## 파도 붓 재료: 울돌목 휜 획과 같은 붓 그림·띠 값. 없으면 (붓 값이 없는 판·시험) null → 예전 벤 자국 부품.
-static func brush() -> Array:
-	var art := wave() if Feedback.instance else null
-	var hit := YiFinisherFrame.get_default().swing_hit
-	return [art, hit] if art != null and hit != null and YiSwingStroke.on() else []
+## 잔 칼 한 획 (p = place()): 31의 이어진 초승달 모양 (BladeCutFx), 색·붓결만 파도 붓 (BladeCutData.brush).
+static func _brush_cut(_ctx: SkillContext, parent: Node, _l: YiCrescentData, d: BladeCutData, p: Array, _age: float) -> Node2D:
+	return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
 
 
-## 잔 칼 한 획 (p = place()): 파도 붓 휜 획. 29의 쪽빛 붓결 + 흰 물마루 앞날, 단색 파랑 면 없음.
-static func _brush_cut(ctx: SkillContext, parent: Node, l: YiCrescentData, d: BladeCutData, p: Array, age: float) -> Node2D:
-	var b := brush()
-	if b.is_empty():
-		return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
-	return YiArcStroke.cut(ctx, b[0], YiArcStroke.timed(b[1], maxf(d.draw, 0.06), d.dry), p[0], p[1], p[2], p[3], p[2] * l.brush_w, l.brush_ink, age)
-
-
-## 막타·날아가는 초승달: 부채를 도는 파도 붓 한 획 (같은 붓, 크기만 다르다).
-static func cone(ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float,
-		l: YiCrescentData) -> Node2D:
-	var b := brush()
-	if b.is_empty() or l == null:
-		return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
-	return YiArcStroke.sweep(ctx, b[0], YiArcStroke.timed(b[1], maxf(d.draw, 0.07), d.dry), origin, aim, radius, deg, side, radius * l.last_w,
-		d.spiral, l.brush_ink)
+## 막타·날아가는 초승달: 부채를 도는 한 획 (같은 모양·같은 붓, 크기만 다르다).
+static func cone(_ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float,
+		_l: YiCrescentData) -> Node2D:
+	return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
 
 
 static func _aged(fx: Node2D, age: float) -> void:
