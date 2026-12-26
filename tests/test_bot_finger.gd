@@ -66,7 +66,7 @@ func _reads(id: String) -> void:
 	var n: Dictionary = d["n"]
 	assert_int(int(n.get("톡", 0))).override_failure_message(str(d)).is_greater(5)
 	assert_int(int(n.get("걷기", 0))).override_failure_message(str(d)).is_greater(30)
-	for k in ["내닫기: 안 읽힘", "내닫기: 모으는 중", "내닫기: 방향", "톡: 안 읽힘", "걷기: 방향", "모으기: 안 받음"]:
+	for k in ["내닫기: 안 읽힘", "내닫기: 모으는 중", "내닫기: 방향", "톡: 안 읽힘", "걷기: 방향", "걷기가 튕김으로 읽힘", "손을 안 거친 내닫기", "모으기: 안 받음"]:
 		assert_int(int((d["bad"] as Dictionary).get(k, 0))).override_failure_message("%s %s" % [k, d]).is_equal(0)
 
 
@@ -96,6 +96,19 @@ func test_wiped_hand_is_noticed() -> void:
 	BotLift.begin(_sim)
 	assert_bool(_sim.charge.holding()).is_false()
 	assert_int(int(BotFinger.c["bad"].get("쥔 모으기 없음", 0))).is_equal(1)
+
+
+## 걷는 쪽을 매 틱 꺾어도 튕김으로 읽히지 않는다 (다시 댄 자리가 앞 손짓의 줄 위면 게임이 잇는다).
+func test_turning_every_tick_is_not_a_flick() -> void:
+	await _open(STAGES[0])
+	for i in 240:
+		_sim._t += DT
+		BotLift.begin(_sim)
+		_sim.player.set_move_input(Vector2.from_angle(float(i * i % 17) * 0.37))
+		BotLift.finish(_sim, EnemyAttack.now_sec())
+		_sim.caster.tick(DT, _sim._t)
+	assert_dict(BotFinger.c["bad"]).override_failure_message(str(BotFinger.report())).is_empty()
+	assert_bool(_sim.player.is_dashing()).is_false()
 
 
 ## 끄면 손 받는 곳을 건드리지 않는다.

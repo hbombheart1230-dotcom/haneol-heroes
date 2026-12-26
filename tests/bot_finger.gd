@@ -12,7 +12,7 @@ const SETTLE := 0.11  ## 댄 뒤 이만큼(초)은 더 밀지 않는다 (판정 
 const SLIDE := 10.0  ## 한 틱에 이만큼까지는 쥔 채로 방향을 돌리고, 더 크게 꺾으면 떼고 다시 댄다
 const FLICK := 200.0
 const E := 0.002
-const SPOTS := [Vector2(300, 800), Vector2(450, 800)]  ## 걷기·튕기기: 다시 댈 때 번갈아 (앞 손짓에 이어지지 않게)
+const SPOTS := [Vector2(220, 700), Vector2(480, 700), Vector2(220, 940), Vector2(480, 940)]  ## 걷기·튕기기: 다시 댈 자리 (_clear_spot)
 const TAP_AT := Vector2(300, 1050)  ## 톡·모으기는 늘 한자리 (옮겨 찍으면 적을 고른다, TapTarget)
 const STATES := ["삼킴", "날아감", "큰밀기", "끌림", "묶임", "칼박힘", "넘기", "필살", "대장", "물결"]
 
@@ -28,7 +28,6 @@ static var _caster: SkillCaster
 static var _t := 0.0
 static var _k := 0
 static var _down := false
-static var _spot := 0
 static var _at := Vector2.ZERO
 static var _dir := Vector2.ZERO  ## 걷는 손가락이 민 방향 (0 = 톡·모으기, INF = 튕긴 뒤)
 static var _far := 0.0
@@ -37,6 +36,7 @@ static var _rest_at := -INF
 static var _casts: Array = []
 static var _state := ""
 static var _hot := false
+static var _owed := false
 
 
 static func reset() -> void:
@@ -66,6 +66,7 @@ static func begin(bot: BossSim) -> void:
 		_ctrl = bot.player.get_parent().get_node_or_null("TouchController") as TouchController if bot.player.get_parent() else null
 		if _ctrl and not _caster.skill_started.is_connected(_cast):
 			_caster.skill_started.connect(_cast)
+			bot.player.dash_started.connect(_dashed)
 	if not active():
 		return
 	_t = maxf(_t, bot._t - 0.015)
@@ -81,6 +82,13 @@ static func begin(bot: BossSim) -> void:
 
 static func _cast(slot: SkillCaster.Slot, _d: SkillDef) -> void:
 	_casts.append(slot)
+
+
+## 내닫기가 시작됐다. 튕기지 않았는데 시작했으면 손을 안 거친 샛길이다.
+static func _dashed(_d: Vector2) -> void:
+	if active() and not _owed:
+		_miss("손을 안 거친 내닫기")
+	_owed = false
 
 
 static func state_of(bot: BossSim) -> String:
@@ -142,9 +150,11 @@ static func flick(dir: Vector2) -> bool:
 		_press(-1.0, Vector2.INF, "튕기려고")
 	var was := _ctrl.last_flick_time
 	_ctrl.touch_input.last_check = {}
+	_owed = true
 	var from: Vector2 = TouchTrail.point_at(_ctrl.touch_input._samples, _t + E - _ctrl.touch_input.flick_window)[1]  # 게임이 재는 시작 자리: 걷던 손가락이면 0.1초 앞
 	_drag(from + dir.normalized() * FLICK)
 	if _ctrl.last_flick_time == was:
+		_owed = false
 		_dir = Vector2.INF
 		_miss("내닫기: 모으는 중" if charging else "내닫기: 안 읽힘", "%s 누름 %d" % [_ctrl.touch_input.last_check.get("result", ""), _caster.input.state])
 		return false
@@ -311,8 +321,7 @@ static func _linked() -> bool:
 
 static func _press(at := -1.0, spot := Vector2.INF, why := "다시 댐") -> void:
 	_up(why)
-	_spot = 1 - _spot
-	_at = spot if spot != Vector2.INF else SPOTS[_spot]
+	_at = spot if spot != Vector2.INF else _clear_spot()
 	_send(true, at)
 	_down = true
 	_dir = Vector2.ZERO
@@ -328,6 +337,23 @@ static func _up(why := "") -> void:
 	if not _casts.is_empty():
 		_miss("떼기만 했는데 기술", why)
 	_casts = keep
+
+
+## 게임은 뗀 자리에서 가던 쪽으로 바로 다시 누르면 한 손짓으로 잇는다 (TouchMoveInput._bridge: 뗀 빠르기로 앞을 넓게 본다).
+## 그 줄에서 가장 먼 자리를 고른다: 두 자리만 번갈아 쓰던 때는 걷기가 튕김으로 읽혔다 (어려움 12판에 171번, 12-26).
+static func _clear_spot() -> Vector2:
+	var l: Dictionary = _ctrl.touch_input._lift
+	if l.is_empty():
+		return SPOTS[0]
+	var ahead: Vector2 = (l["pos"] as Vector2) + (l["vel"] as Vector2) * _ctrl.touch_input.bridge_time * 1.5
+	var best: Vector2 = SPOTS[0]
+	var far := -1.0
+	for q: Vector2 in SPOTS:
+		var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, l["pos"], ahead))
+		if d > far:
+			far = d
+			best = q
+	return best
 
 
 static func _lift(at := -1.0) -> void:

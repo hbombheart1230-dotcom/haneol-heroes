@@ -97,7 +97,7 @@ static func may_tap() -> bool:
 static func dash(p: Player, dir: Vector2) -> bool:
 	if _bot != null and p == _bot.player and wait():
 		return false
-	var ok := BotFinger.flick(dir) if BotFinger.active() else p.request_dash(dir)  # 꺼짐: 예전처럼 곧장
+	var ok := BotFinger.flick(dir) if BotFinger.active() and p == _bot.player else p.request_dash(dir)  # 꺼짐: 예전처럼 곧장
 	if ok:
 		note("dash", dir)
 		if ON and _bot != null and p == _bot.player and _bot.charge.holding():
