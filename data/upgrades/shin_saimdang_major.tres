@@ -100,7 +100,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"curl_share"
 op = 0
-value = 2.2
+value = 3.7
 
 [sub_resource type="Resource" id="Mod_major_twin_2"]
 script = ExtResource("3_mod")
@@ -327,7 +327,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.35
+value = 1.2
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")

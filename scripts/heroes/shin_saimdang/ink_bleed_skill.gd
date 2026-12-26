@@ -56,6 +56,7 @@ extends SkillDef
 ## 완성의 마지막 타: 치켜 올라간 붓끝 자리에서 먹이 한 번 진하게 번지며 반경 폭 × wash_reach의 적을 친다 (마무리 피해 × wash_burst).
 @export var wash_burst: float = 0.0
 @export var wash_reach: float = 1.3
+@export var wash_crowd: float = 0.78 ## 졸병·정예가 그 타에서 받는 몫 (대장·중장은 온전히)
 @export_group("변형 (32, InkForms)")
 ## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성(wash)은 안 나온다.
 @export var spatter_ratio: float = 0.0
@@ -219,7 +220,7 @@ func _last_stroke(ctx: SkillContext, at: Vector2, home: Vector2) -> int:
 		return 0
 	var n := 0
 	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, width * wash_reach), home):
-		if en.health.is_alive() and ctx.hit(en, maxi(roundi(finale_damage * fill_k() * wash_burst), 1), false):
+		if en.health.is_alive() and ctx.hit(en, maxi(roundi(finale_damage * fill_k() * wash_burst * (1.0 if StrongestFoe.rank(en) >= 2 else wash_crowd)), 1), false):
 			n += 1
 	return n
 
