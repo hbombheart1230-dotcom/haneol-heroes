@@ -230,6 +230,23 @@ func test_shaken_right_after_its_foe_is_freed() -> void:
 		w.free()
 
 
+## 갈라진 나비의 다섯 입은 완성만: 벌레 패 없는 화접도는 예전처럼 세 입.
+func test_five_bite_split_is_only_for_the_finish() -> void:
+	var c := _ctx()
+	var foe := _foe("res://data/enemies/waegun_soldier.tres", Vector2(100, 0))
+	c.enemy_source = func() -> Array: return [foe]
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.spill = 2
+	for cards in [0, 3]:
+		s.long_cards = cards
+		s.bites = s.bites_base + cards * s.long_bites
+		s._split(foe, c, 5.0, 2, false)
+		assert_int(_worms().size()).is_equal(2)
+		for w: SummonCritter in _worms():
+			assert_int(w.bites).is_equal(5 if cards > 0 else 3)
+			w.free()
+
+
 ## 부를 때마다 작은 나비가 쌓이지 않는다: 한 번 부른 몫까지.
 func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	var c := _ctx()
