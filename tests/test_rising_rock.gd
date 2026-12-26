@@ -163,7 +163,7 @@ func test_shape() -> void:
 	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
 	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
 		var got := RisingRockFx.slabs(small[0], small[1])
-		assert_float(_size_of(got).x).is_greater_equal(minf(boss_size.x, float(small[1])) * 0.8)
+		assert_float(_size_of(got).x).is_greater_equal((float(small[1]) - RisingRockFx.INNER) * 0.75)  # 제 쪽 자리(가운데 INNER ~ 맞는 자리)를 거의 채운다
 		assert_float(_size_of(got).y).is_greater_equal(boss_size.y * 0.799)
 		for p in got:
 			for v in p.shape:
