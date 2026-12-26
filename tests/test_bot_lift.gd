@@ -133,9 +133,9 @@ func _charge() -> void:
 
 
 ## 봇 23 = 봇 22.1의 것 + 바로잡기 여덟. 적은 값이 먼저.
-func test_bot_23_turns_on_the_eight() -> void:
+func test_bot_23_turns_on_the_nine() -> void:
 	assert_str(BotHands.base_of("v23persona7")).is_equal("persona7")
-	for k: String in ["HH_BOT_LIFT", "HH_BOT_TAP", "HH_BOT_REDASH", "HH_BOT_HIDDEN", "HH_BOT_TRACK", "HH_BOT_HEAR", "HH_BOT_RESEE", "HH_BOT_WALKHAND"]:
+	for k: String in ["HH_BOT_LIFT", "HH_BOT_TAP", "HH_BOT_REDASH", "HH_BOT_HIDDEN", "HH_BOT_TRACK", "HH_BOT_HEAR", "HH_BOT_RESEE", "HH_BOT_WALKHAND", "HH_BOT_FINGER"]:
 		assert_str(BotVersion.pick("", k, true, true, true)).is_equal("1")
 		assert_str(BotVersion.pick("", k, true, true)).is_equal("")
 		assert_str(BotVersion.pick("0", k, true, true, true)).is_equal("0")

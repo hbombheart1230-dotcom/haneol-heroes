@@ -165,6 +165,8 @@ static func one_thumb(has_boss: bool, answer_walking: bool, act: String, hazard:
 ## 탭 하나를 사람 손가락과 같은 길로 (astra 12-23 4번, SkillFlow.on_release의 "tap" 갈래 그대로): 반격 창·내닫기 연계가 열려 있으면 그 기술, 아니면 평타 연타.
 ## 마구 치는 손(반격 칸 0)의 탭도 반격 창에서는 반격이 된다 — 게임 규칙. 반격 쓰는 손은 창이 열린 동안 탭하지 않으니 (위) 달라지지 않는다.
 static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
+	if BotFinger.active():
+		return BotFinger.tap()
 	var instant := c._instant_slot()
 	if instant != SkillCaster.Slot.NONE:
 		if &"hand_at" in c:  # 손이 닿은 때 (SkillCaster.on_release가 적는 값 — main 22.1에는 이 칸이 없다)
