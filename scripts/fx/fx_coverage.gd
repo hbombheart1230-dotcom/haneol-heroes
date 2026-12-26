@@ -88,5 +88,5 @@ static func plan(d: SkillVfxData, level: int, fit_radius: float, st: SkillStageF
 			ground *= lim
 	var c := cover(d, size, grow, glow_k, flash_k, ground)
 	return {"size": size, "raw": raw, "grow": grow, "glow_k": glow_k, "flash_k": flash_k, "ground_k": ground_k,
-		"big": big, "time": st.big_time if big else 1.0, "light": st.big_light if big else 1.0,
-		"core": st.big_core if big else 1.0, "cover": c, "frac": c / maxf(view_w, 1.0), "exact": exact}
+		"big": big, "time": st.big_time if big and not d.decal_stays else 1.0, "light": st.big_light if big else 1.0,
+		"core": st.big_core if big and not d.decal_stays else 1.0, "cover": c, "frac": c / maxf(view_w, 1.0), "exact": exact}

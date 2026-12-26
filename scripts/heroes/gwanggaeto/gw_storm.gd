@@ -183,8 +183,9 @@ func arc(a: Vector2, b: Vector2) -> void:
 
 
 ## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
-func path_open(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 0.8, 1.1, width)
+func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+	if soot:
+		_scorch(a, b, width, 0.8, 1.1)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, 1.3, 1.3)
 
@@ -219,8 +220,9 @@ func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
-func path_burn(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 1.15, 1.7, width)
+func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+	if soot:
+		_scorch(a, b, width, 1.15, 1.7)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, 1.5, 1.5)
 	for k: float in [0.3, 0.65, 1.0]:
@@ -299,10 +301,9 @@ static func field_spot(turn: float, i: int, roll: float) -> Vector2:
 	return Vector2.from_angle(turn + TAU * i / 3.0) * lerpf(0.5, 0.85, roll)
 
 
-## 길 a→b를 따라 길쭉한 그을음 (반 폭 half). 넓은 벼락 패부터는 없다: 넓어질수록 검은 연기 덩어리로 보였다 (31).
-func _scorch(a: Vector2, b: Vector2, half: float, life: float, width: float) -> void:
-	if width >= FILL_FROM:
-		return
+## 길 a→b를 따라 길쭉한 그을음 (반 폭 = 폭 × k). 넓은 벼락 패도 0장의 크기 그대로 (메인 12-27): 폭을 따라 넓히면 검은 연기 덩어리로 보였다 (31).
+func _scorch(a: Vector2, b: Vector2, width: float, k: float, life: float) -> void:
+	var half := minf(width, GwStroke.BASE) * k
 	var d := b - a
 	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
 

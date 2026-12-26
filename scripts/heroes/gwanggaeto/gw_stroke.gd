@@ -1,7 +1,7 @@
 class_name GwStroke
 extends RefCounted
 ## 벽력돌파의 벼락 한 획 [자리, 벌]의 셈 (GwStorm이 그린다): 벌 고르기 · 폭에 맞춰 펴기 · 굵기.
-## 벌 0~2 = 0장의 벼락 (29). 패는 그 벼락이 폭과 함께 넓어지고 굵어지며 옆가지가 하나씩 는다. FULL + 0~2 = 완성: 폭을 채우는 벼락 (31의 밀도). (메인 12-27)
+## 벌 0~2 = 0장의 벼락 (29). 패는 그 벼락이 폭과 함께 넓어지고 굵어지며 옆가지가 하나씩 는다. FULL + 0~2 = 완성: 넷째 장의 그 벼락에 굵은 가지 넷이 폭 끝까지. (메인 12-27)
 
 const FILL_FROM := 105.0  ## 이 폭부터 넓은 벼락 패의 획
 const FULL := GwStormMesh.RUNS * 2
@@ -13,7 +13,7 @@ static func is_full(stroke: Array) -> bool:
 	return not stroke.is_empty() and stroke[1] >= FULL
 
 
-## 그 벌의 그림 (그물 run의 벌).
+## 셰이더에 주는 벌: 나머지 = 그물 run의 벌, 몫 = 0장 · 넓은 벼락 패 · 완성.
 static func look(n: int, width: float) -> int:
 	return n if n >= FULL else n + (GwStormMesh.RUNS if width >= FILL_FROM else 0)
 

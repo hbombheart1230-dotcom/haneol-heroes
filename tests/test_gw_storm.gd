@@ -221,7 +221,7 @@ func test_the_trunk_stays_between_the_beats() -> void:
 	assert_int(s._runs.live()).is_equal(0)
 
 
-## 완성은 31처럼 폭을 채운 벼락 한 벌이고, 가지 끝까지 맞는 폭 안이다. 줄기는 넷째 장보다 가늘지 않다 (메인 12-27).
+## 완성은 넷째 장의 그 벼락에 굵은 가지 넷을 더한 한 벌이고, 가지 끝까지 맞는 폭 안이다. 줄기는 넷째 장보다 가늘지 않다 (메인 12-27).
 func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 	var s := _storm()
 	for w: float in [160.0, 190.0]:
@@ -243,6 +243,37 @@ func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 		assert_int(s._low.live()).is_between(1, 2)
 		s._process(0.35)
 		assert_int(s._low.live()).is_equal(1)
+
+
+## 완성도 0장의 그물을 쓴다: 가는 가지로 채우지 않는다 (멀리서 꼬불꼬불한 덩이로 보였다, 메인 12-27).
+func test_the_finished_bolt_is_the_same_mesh() -> void:
+	assert_int(int(GwStormMesh.SETS[&"run"])).is_equal(GwStormMesh.RUNS)
+	assert_int(GwStormMesh.of(&"run").surface_get_array_len(0)).is_less(1200)
+	for i in GwStormMesh.RUNS:
+		assert_float(GwStormMesh.half(&"run", GwStroke.FULL + i)).is_equal(GwStormMesh.half(&"run", i))
+
+
+## 땅의 먹 얼룩은 넓은 벼락 패에도 0장의 크기 그대로 이어지고, 완성에는 없다 (메인 12-27).
+func test_the_soot_stays_with_the_wide_cards() -> void:
+	var s := _storm()
+	s.path_burn(Vector2.ZERO, Vector2(200, 0), 97.0)
+	var bare := _soot(s)
+	assert_int(bare).is_equal(1)
+	for w: float in [110.0, 125.0, 142.0, 160.0]:
+		var t := _storm()
+		t.path_open(Vector2.ZERO, Vector2(200, 0), w)
+		t.path_burn(Vector2.ZERO, Vector2(200, 0), w)
+		assert_int(_soot(t)).is_equal(bare + 1)
+	var full := _storm()
+	full.path_open(Vector2.ZERO, Vector2(200, 0), 160.0, false)
+	full.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false)
+	assert_int(_soot(full)).is_equal(0)
+	assert_bool(((load(GW) as HeroData).kit.dash as ThunderTrailSkill).filled()).is_false()
+
+
+## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
+func _soot(s: GwStorm) -> int:
+	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.0)).size()
 
 
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
