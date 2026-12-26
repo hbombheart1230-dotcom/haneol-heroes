@@ -15,6 +15,8 @@ func before_test() -> void:
 	GameSettings.stage_picked = true
 	GameSettings.save_settings()
 	FrameLog.dir = TEST_DIR
+	HitRecordLog.dir = TEST_DIR + "_hit"  # 묶음은 세 폴더를 읽는다: 앞 시험이 남긴 맞은 기록·손 기록이 섞이지 않게
+	TouchLog.dir = TEST_DIR + "_touch"
 	_clear()
 
 
@@ -22,14 +24,18 @@ func after_test() -> void:
 	_clear()
 	FrameLog.force = false
 	FrameLog.dir = FrameLog.DIR
+	HitRecordLog.dir = HitRecordLog.DIR
+	TouchLog.dir = TouchLog.DIR
 	GameSettings.lesson_heroes = PackedStringArray()  # 쓰러진 판의 가르침 패가 뒤 시험에 뜨지 않게
 	get_tree().paused = false
 	GameTime.reset()
 
 
 func _clear() -> void:
-	for n in DirAccess.get_files_at(TEST_DIR):
-		DirAccess.remove_absolute(TEST_DIR.path_join(n))
+	for d: String in [FrameLog.dir, HitRecordLog.dir, TouchLog.dir]:
+		DirAccess.make_dir_recursive_absolute(d)
+		for n in DirAccess.get_files_at(d):
+			DirAccess.remove_absolute(d.path_join(n))
 
 
 func test_only_slow_frames_get_a_row_and_info_is_not_asked_for_fast_ones() -> void:
