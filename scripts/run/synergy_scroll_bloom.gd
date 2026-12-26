@@ -89,6 +89,7 @@ class BloomRun extends SkillRun:
 			var en := w.get_ref() as Enemy
 			if en and en.health.is_alive() and en.health.damageable and en.damage_mult() > 0.0 and en.global_position.distance_to(center) <= radius * eff.reach_k:
 				foes.append(en)
+		foes = StrongestFoe.fair(foes, center)  # 화면 밖이거나 꽃에서 340 넘게 멀면 안 친다 (독립 재검토 12-26)
 		if foes.is_empty():
 			return
 		hits = foes.size()

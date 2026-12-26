@@ -88,6 +88,15 @@ func test_a_captive_that_hid_meanwhile_is_not_struck() -> void:
 	assert_int(_n(0)).is_equal(0)
 
 
+func test_a_captive_blown_past_340_is_not_struck() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(-90, 0), SOLDIER]])
+	run.radius = 400.0
+	enemies[0].global_position = run.center + Vector2(StrongestFoe.PICK + 30.0, 0)
+	await _spin(run, 2.4)
+	assert_int(run.hits).is_equal(1)
+	assert_int(_n(0)).is_equal(0)
+
+
 func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
 	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
