@@ -1,0 +1,299 @@
+extends GdUnitTestSuite
+## 해룡참 많이의 꽈배기 용 (32, 사용자 12-26 "4마리까지 꽈배기 어때?"): 마리 수·꼬임 폭·갈라져 물기·피해 합.
+
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+
+
+func _fx(beats: int, reach := 188.0, deg := 150.0, wide := 0) -> YiDragonBraid:
+	var fx := YiDragonBraid.new()
+	fx.braid = YiBraidData.get_default()
+	fx.data = YiFinisherFrame.get_default().clean_dragon
+	fx.size_k = fx.data.size_by_stage[wide]
+	fx.wide_k = fx.braid.body_k[wide]
+	fx.n = clampi(beats, 2, fx.braid.most)
+	fx.all_at_once = beats > fx.braid.most
+	fx.reach = reach
+	fx.half = deg_to_rad(deg) * 0.5
+	auto_free(fx)
+	return fx
+
+
+func _tip(fx: YiDragonBraid, i: int) -> Vector2:
+	return fx.strand_at(i, fx.end_of(i))
+
+
+## 0장은 예전 용 하나, 1·2·3장은 둘·셋·넷, 넷째 장은 넷 그대로이고 한꺼번에 문다.
+func test_count_follows_cards() -> void:
+	for beats in [1, 2, 3, 4, 5]:
+		var r: Dictionary = await _cast(beats)
+		assert_int(r["plain"]).override_failure_message("beats %d" % beats).is_equal(1 if beats == 1 else 0)
+		assert_int(r["n"]).override_failure_message("beats %d" % beats).is_equal([0, 0, 2, 3, 4, 4][beats])
+		assert_bool(r["all"]).is_equal(beats == 5)
+
+
+## 더해진 용의 피해 = 마리마다 절반 (첫 벰은 시전기가 틀마다 치므로 여기 안 든다), 넷째 장의 덧용은 all_damage배.
+func test_damage_sum() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	for beats in [1, 2, 4, 5]:
+		var got := int((await _cast(beats))["damage"])
+		assert_int(got).override_failure_message("beats %d: %d" % [beats, got]).is_equal(
+			(beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
+
+
+## 완성의 마지막 용은 졸병에게 finish_ratio, 대장에게 finish_boss_ratio만큼 더 세게 문다.
+func test_finish_bites_harder_last() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	for boss in [false, true]:
+		var more := int((await _cast(5, 0.1, boss))["damage"]) - int((await _cast(5, 0.0, boss))["damage"])
+		assert_float(float(more)).override_failure_message("대장 %s: %d" % [boss, more]).is_equal_approx(
+			s.damage * (s.finish_boss_ratio * s.boss_k if boss else 0.1), 2.0)
+
+
+## 밀어내는 용보다 늦게 무는 용은 없다 (먼저 밀면 뒤 용이 헛문다).
+func test_push_comes_with_the_last_bite() -> void:
+	for beats in [2, 3, 4, 5]:
+		for together in [false, true]:
+			var fx := _fx(beats)
+			fx.all_at_once = together or beats == 5
+			for i in range(1, beats):
+				assert_float(fx.bite_at(fx.last_biter(beats))).override_failure_message("%d마리 %s 용 %d" % [beats, together, i]).is_greater_equal(fx.bite_at(i))
+
+
+## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 거의 한꺼번에 (0.03초 안).
+func test_bites_one_by_one() -> void:
+	var fx := _fx(4)
+	for i in range(1, 4):
+		assert_float(fx.bite_at(i) - fx.bite_at(i - 1)).is_greater_equal(0.02)
+		assert_float(fx.strand_p(i, fx.bite_at(i))).is_equal_approx(fx.end_of(i), 0.001)
+	var g := _fx(5)
+	for i in 4:
+		assert_float(g.bite_at(i)).is_between(g.braid.bite_all - 0.031, g.braid.bite_all)
+
+
+## 멈춘 틀에서 머리를 셀 수 있다: 무는 자리의 머리끼리 머리 높이의 0.7배 넘게 떨어진다. 모두 길의 앞쪽 3분의 1에 있고 앞(가는 쪽)을 본다.
+func test_heads_gather_in_front_and_stand_apart() -> void:
+	for beats in [2, 3, 4]:
+		for wide in [0, 4]:
+			var fx := _fx(beats, [188.0, 230.0][wide / 4], [150.0, 180.0][wide / 4], wide)
+			for i in fx.n:
+				assert_float(fx.end_of(i)).is_greater(0.66)
+				var ahead := fx.dir.angle() + fx.side * (fx.half + PI * 0.5)
+				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(20.1)
+			var wide_open := absf(rad_to_deg(angle_difference(fx.head_turn(0, fx.end_of(0)), fx.head_turn(fx.n - 1, fx.end_of(fx.n - 1)))))
+			assert_float(wide_open).is_between(20.0, 40.1)  # 나란히 매단 것처럼 보이지 않게 벌어진다
+			for i in fx.n:
+				for k in i:
+					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
+
+
+## 꼬인 몸 전체의 폭은 175px 안, 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
+func test_braid_band_and_over_under() -> void:
+	for beats in [2, 3, 4]:
+		for wide in 5:
+			var f := _fx(beats, 188.0, 150.0, wide)
+			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(175.1)
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		var hi := -INF
+		var swaps := 0
+		var was := 0
+		for k in 121:
+			var p := lerpf(fx.data.rise, fx.end_of(1) - fx.braid.part, k / 120.0)
+			for i in fx.n:
+				hi = maxf(hi, fx.strand_at(i, p, 2.0).length())
+			var now := 1 if cos(fx.wind(0, p)) > cos(fx.wind(1, p)) else -1
+			swaps += 1 if was != 0 and now != was else 0
+			was = now
+		assert_float(hi + fx.body_px() * 0.5).is_between(fx.reach * 0.9, fx.reach + 0.5)
+		assert_int(swaps).override_failure_message("%d마리 교차 %d" % [beats, swaps]).is_greater_equal(2)
+
+
+## 가는 동안 머리들은 한데 모여 가고, 마지막 4분의 1에서만 갈라진다.
+func test_heads_part_only_in_the_last_quarter() -> void:
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		var p := fx.end_of(1) - fx.braid.part
+		assert_float(fx.braid.part).is_less_equal(0.25)
+		for i in fx.n:
+			for k in i:
+				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 0.6)
+
+
+## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 다 사라지고 (0.3초에는 없다), 그때까지 목이 붙어 있다.
+func test_short_and_gone_after_the_bite() -> void:
+	for beats in [2, 3, 4, 5]:
+		var fx := _fx(beats)
+		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1001)
+		assert_float(fx.life()).is_less(0.3)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.0801)
+		var h := fx.end_of(0)
+		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
+		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
+
+
+## 대장은 몸이 그림 끝에 닿으면 맞고, 그 밖은 안 맞는다. 졸병의 닿는 끝은 그대로.
+func test_boss_is_hit_up_to_the_drawn_end() -> void:
+	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	for boss: bool in [true, false]:
+		var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+		e.data = load("res://data/enemies/boss_general.tres" if boss else "res://data/enemies/heavy.tres")
+		add_child(e)
+		e.set_physics_process(false)
+		var ctx := SkillContext.new()
+		ctx.enemy_source = func() -> Array: return [e]
+		var edge := s.fan_reach() + SkillContext.edge_of(e)
+		for case in [[-2.0, true], [s.ring_edge_px - 2.0, boss], [s.ring_edge_px + 2.0, false]]:
+			e.global_position = Vector2(edge + float(case[0]), 0.0)
+			assert_bool(s.fan_targets(ctx, Vector2.ZERO, Vector2.RIGHT).has(e)).override_failure_message("대장 %s, 끝에서 %s" % [boss, case[0]]).is_equal(case[1])
+		assert_int(s.dmg_on(e, 100)).is_equal(roundi(100 * s.boss_k) if boss else 100)
+		e.free()
+
+
+## 부서지는 용의 판정은 그림 끝까지만: 용이 둘 이상이면 터져 나간 끝, 한 마리면 그 용의 끝. 맞는 때는 그림이 사라지기 전.
+func test_burst_hits_end_with_the_picture() -> void:
+	assert_float(HaeryongForms.BURST_HIT).is_less(1.0)
+	for beats in [1, 4]:
+		for case in [[1.15, beats > 1], [1.45, false]]:
+			var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+			s.beats = beats
+			s.shatter_k = 1.3
+			s.shatter_ratio = 2.7
+			s.shatter_launch = 0.0
+			var player := Player.new()
+			var hp := Health.new()
+			hp.name = "Health"
+			player.add_child(hp)
+			player.hero = YI
+			add_child(player)
+			var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+			e.data = load("res://data/enemies/heavy.tres")
+			add_child(e)
+			e.set_physics_process(false)
+			e.health.max = 100000
+			e.health.current = 100000
+			var ctx := SkillContext.new()
+			ctx.player = player
+			ctx.world = self
+			ctx.hit_stop_enabled = false
+			ctx.enemy_source = func() -> Array: return [e]
+			e.global_position = Vector2(s.fan_reach() * float(case[0]) + s.ring_edge_px + SkillContext.edge_of(e), 0.0)
+			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT)
+			await get_tree().create_timer(0.3).timeout
+			assert_bool(e.health.current < 100000).override_failure_message("%d마리, 끝의 %s배" % [beats, case[0]]).is_equal(case[1])
+			player.queue_free()
+			e.queue_free()
+			await get_tree().process_frame
+
+
+## 완성은 꽈배기 용들이 함께 무는 것까지: 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
+func test_forms_only_when_chosen() -> void:
+	var keep := SkillGrowthData.mode
+	for mode in [0, 1]:  # 보통은 한 줄 셋, 어려움부터 넷
+		SkillGrowthData.mode = mode
+		_forms_only_when_chosen()
+	SkillGrowthData.mode = keep
+
+
+func _forms_only_when_chosen() -> void:
+	for want in [[&"", 0, 0, true], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
+		var b := RunBuild.new()
+		b.own = false
+		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		for row: StringName in [&"wide", &"many"]:
+			var c: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == &"tap")[0]
+			for i in SkillRows.full():
+				b.apply(c)
+		for u: UpgradeDef in b.hero.major_pool.upgrades:
+			if u.id == want[0]:
+				b.apply(u)
+		var s := b.hero.kit.tap as HaeryongSkill
+		var tag := "완성" if want[0] == &"" else String(want[0])
+		assert_int(int(s.shatter_k > 0.0)).override_failure_message(tag).is_equal(want[1])
+		assert_int(int(s.bite_reach > 0.0)).override_failure_message(tag).is_equal(want[2])
+		assert_bool(YiDragonBraid.together(s)).override_failure_message(tag).is_equal(want[3])
+
+
+## 비늘을 되짚어도 그림의 반투명한 두 끝은 다시 쓰지 않는다 (잿빛 비늘).
+func test_skin_repeats_only_the_solid_part() -> void:
+	for k in 200:
+		var u := InkDragonFx.skin_u(60.0 + k * 10.0, 96.0)
+		assert_float(u).is_between(InkDragonFx.SKIN_LOW - 0.001, InkDragonFx.SKIN_HEAD)
+		if k * 10.0 > 96.0 * InkDragonFx.SKIN_RUN:
+			assert_float(u).is_less_equal(InkDragonFx.SKIN_HIGH + 0.001)
+
+
+## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 터져 나가고 burst_time에 끝난다. 물기 전에는 꽈배기 그대로.
+func test_burst_goes_out_with_heads_on() -> void:
+	var fx := _fx(4)
+	fx.all_at_once = true
+	fx.burst_px = 50.0
+	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
+	fx._t = fx.last_bite()
+	assert_float(fx.burst_at(0, 1.0)).is_equal(0.0)
+	fx._t = fx.life()
+	for i in fx.n:
+		assert_float(fx.burst_at(i, 1.0)).is_equal_approx(50.0, 0.01)
+		for k in 19:
+			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
+
+
+## 넓게 = 두께: 61 → 96px, 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
+func test_wide_is_thickness() -> void:
+	var d := YiFinisherFrame.get_default().clean_dragon
+	for i in 5:
+		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([61.0, 69.0, 78.0, 87.0, 96.0][i], 1.0)
+	var fx := InkDragonFx.new()
+	fx.data = d
+	fx.size_k = d.size_by_stage[4]
+	fx.reach = 230.0
+	fx.edge_fit = true
+	assert_float(fx.mid() + 48.0).is_between(218.0, 230.0)
+	fx.free()
+	assert_float(InkDragonFx.skin_u(0.0, 60.0)).is_equal(InkDragonFx.SKIN_HEAD)
+	assert_float(InkDragonFx.skin_u(100.0, 60.0)).is_equal_approx(InkDragonFx.skin_u(160.0, 96.0), 0.001)
+
+
+func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
+	GameTime.reset()
+	var before := get_children()  # 시험 틀이 붙여 둔 노드(시계)는 지우지 않는다
+	var player := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = YI
+	add_child(player)
+	player.global_position = Vector2(400, 300)
+	player.facing = Vector2.RIGHT
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = (load("res://data/enemies/heavy.tres") as EnemyData).duplicate()
+	add_child(e)
+	e.data.is_boss = boss  # 붙은 뒤에: 대장 등장 준비 없이 피해만
+	e.set_physics_process(false)
+	e.global_position = player.global_position + Vector2(120, 0)
+	e.health.max = 100000
+	e.health.current = 100000
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return [e]
+	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	s.beats = beats
+	s.finish_ratio = finish
+	s.launch_px = 0.0
+	s.knockback = 0.0
+	s.cast(ctx, 0.0)
+	var out := {"plain": 0, "n": 0, "all": false}
+	for c in get_children():
+		if c is YiDragonBraid:
+			out["n"] = (c as YiDragonBraid).n
+			out["all"] = (c as YiDragonBraid).all_at_once
+		elif c is InkDragonFx:
+			out["plain"] += 1
+	await get_tree().create_timer(0.6).timeout
+	out["damage"] = 100000 - e.health.current
+	for c in get_children():
+		if not c in before:
+			c.queue_free()
+	await get_tree().process_frame
+	return out

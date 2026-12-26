@@ -95,7 +95,7 @@ func test_first_wide_card_never_shrinks() -> void:
 		for i in 3:
 			_put(b, &"haeryong_wide", 1)
 			var now := (g.scaled_def(sk) as HaeryongSkill).fan_deg()
-			assert_float(now).override_failure_message("많이 %d장, 넓게 %d장째: %.1f → %.1f" % [many, i + 1, last, now]).is_greater(last * 1.01)
+			assert_float(now).override_failure_message("많이 %d장, 넓게 %d장째: %.1f → %.1f" % [many, i + 1, last, now]).is_greater(last * 1.01)  # 각은 150 → 180도까지만, 크게 자라는 것은 두께 (32)
 			last = now
 
 
@@ -124,14 +124,14 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 	g.row_full_by_mode = keep
 
 
-## x = 눈에 보이는 크기 (해룡참 휘감는 폭, 울돌목 닿는 거리, 파도격 굵기, 칼바람 부채 넓이), y = 닿는 끝.
+## x = 눈에 보이는 크기 (해룡참 용의 두께, 울돌목 닿는 거리, 파도격 굵기, 칼바람 부채 넓이), y = 닿는 끝.
 func _wide_of(d: SkillDef) -> Vector2:
 	if d is PadoSkill:
 		return Vector2(d.width, d.length)
 	if d is BladeStormSkill:
 		return Vector2(d.cone_deg * d.radius * d.radius / 100000.0, d.radius)
 	if d is HaeryongSkill:
-		return Vector2(d.fan_deg(), d.fan_reach())
+		return Vector2(GrowthStep.k(YiFinisherFrame.get_default().clean_dragon.size_by_stage, d.vfx_level), d.fan_reach())  # 넓게 = 용의 두께 (32)
 	var reach: float = float(d.get("radius"))
 	return Vector2(reach, reach)
 
@@ -149,8 +149,8 @@ func test_rules_yi_reach_and_forward_only() -> void:
 			_put(b, WIDE[slot], n)
 			_put(b, MANY[slot], n)
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
-		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 폭이 넓어진다
-		assert_float(tap.fan_deg()).is_less_equal(240.5)
+		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 용이 굵어진다
+		assert_float(tap.fan_deg()).is_less_equal(180.5)
 		assert_int(tap.beats).is_equal(1 + n)  # 용 한 장에 한 마리
 		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.1, 80.1][mode])
