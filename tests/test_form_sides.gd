@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 대신 쓸어버리기·몰아치기 두 장. 순신만 켜짐, 다른 영웅은 예전 완성 그대로.
 
 const SLOTS := [&"tap", &"dash", &"charge", &"counter"]
-const READY := [["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"charge"], ["sejong", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
+const READY := [["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"charge"], ["sejong", &"counter"],
+	["shin_saimdang", &"charge"], ["shin_saimdang", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
 
 
 func _hero(id: String) -> HeroData:
@@ -25,8 +26,7 @@ func test_other_heroes_keep_the_auto_finish() -> void:
 	for id: String in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		var h := _hero(id)
 		for slot: StringName in SLOTS:
-			if not READY.has([id, slot]):
-				assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_false()
+			assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_equal(READY.has([id, slot]))
 			assert_int(h.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot).size()).is_equal(1)
 
 

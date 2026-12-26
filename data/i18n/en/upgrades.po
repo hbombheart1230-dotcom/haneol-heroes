@@ -1505,6 +1505,8 @@ msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
 
+
+
 #: data/upgrades/sejong_major.tres
 msgid "정음진 · 흩날리는 글자"
 msgstr "True Sounds · Flying Letters"
@@ -1549,6 +1551,36 @@ msgstr "Single Line"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
+
+msgid "화폭 · 풀리는 화폭"
+msgstr "Scroll · Unrolling Scroll"
+
+msgid "감긴 먹이 휘몰아쳐 풀린다"
+msgstr "Coiled ink whirls loose"
+
+msgid "감겼던 먹이 도로 풀리며\n바깥까지 휩쓴다"
+msgstr "The coiled ink unwinds\nand sweeps to the edge"
+
+msgid "화폭 · 조이는 화폭"
+msgstr "Scroll · Closing Scroll"
+
+msgid "감긴 먹이 센 적을 조인다"
+msgstr "Ink coils the strongest foe"
+
+msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
+msgstr "Ink winds around the strongest foe\nand squeezes tight"
+
+msgid "매화 · 튀는 꽃잎"
+msgstr "Plum · Leaping Petals"
+
+msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
+msgstr "Plum branches leap foe to foe\nand bloom on each"
+
+msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
+msgstr "Petals gather over the strongest foe\nand pour down like rain"
+
+msgid "꽃잎이 센 적에게 쏟아진다"
+msgstr "Petals pour on the strongest"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 쏟아지는 별"
