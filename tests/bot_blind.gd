@@ -50,7 +50,7 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 			if has(mode, "off") and out:
 				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
 				_swap(a, &"target_point", a.target_point + Vector2(0, 90))
-		if has(mode, "off") and out and not ringed(bot, e):
+		if has(mode, "off") and out and not BotSight.ring_seen(bot, e):
 			BotSwap.move(e, outward(e.global_position, bot.player.global_position))
 			shaken += 1
 	if has(mode, "arrow") and bot.spawner != null:
@@ -69,26 +69,6 @@ static func outward(at: Vector2, from: Vector2) -> Vector2:
 		if snappedf((to - from).angle(), step) == snappedf((at - from).angle(), step):
 			return to
 	return at
-
-
-## 광폭 고리의 선이 지금 화면 안에 그려져 있는 대장: 휜 선이 가운데를 알려 주므로 대장이 화면 밖이라도 숨은 자리가 아니다. 선도 화면 밖이면 숨은 자리다. (고리와 고리 사이 0.06초 빈 틈은 보던 것으로 친다)
-static func ringed(bot: StageSim, e: Enemy) -> bool:
-	var m: Variant = e.get_meta(FrenzyRing.META) if e.has_meta(FrenzyRing.META) else null
-	var ring: FrenzyRing = m as FrenzyRing if is_instance_valid(m) else null
-	var half: Vector2 = bot.spawner.view_half() if bot.spawner and bot.spawner.is_inside_tree() else Vector2.INF
-	var cam := bot.spawner.get_viewport().get_camera_2d() if half != Vector2.INF else null
-	if ring == null or cam == null:
-		return false
-	var view := Rect2(CameraView.center(cam) - half, half * 2.0)
-	return ring.pulses.any(func(q: Dictionary) -> bool:
-		return float(q["t"]) < maxf(ring.data.art_time(), ring.data.every) and line_in(view, q["c"], FrenzyRing.radius_at(float(q["r"]), float(q["t"]), ring.data)))
-
-
-## 순수: 가운데 c, 반지름 r인 원의 선이 이 네모 안을 지나나 (가장 가까운 점은 선 안쪽, 가장 먼 모서리는 바깥쪽).
-static func line_in(view: Rect2, c: Vector2, r: float) -> bool:
-	var near := c.clamp(view.position, view.end)
-	var far := Vector2(maxf(absf(view.position.x - c.x), absf(view.end.x - c.x)), maxf(absf(view.position.y - c.y), absf(view.end.y - c.y)))
-	return c.distance_to(near) <= r and far.length() >= r
 
 
 ## 늦게 칠 것이 아직 안 드러났나.
@@ -125,7 +105,7 @@ static func _trace(bot: StageSim, list: Array, wave: String, tap: Array, w: int)
 			what.append("%s@%s" % ["앎" if BotEyes.floor_known(see, EnemyAttack.now_sec()) else "모름", (BotSight.view(see, EnemyAttack.now_sec())[2] as Vector2).round()])
 	for e: Enemy in list:
 		if e.has_meta(FrenzyRing.META):
-			what.append("고리[대장 %.0fpx %s, 선 %s]" % [e.global_position.distance_to(p.global_position), "화면 안" if SimHuman.visible(bot, e) else "화면 밖", "보임" if ringed(bot, e) else "안 보임"])
+			what.append("고리[대장 %.0fpx %s, 선 %s]" % [e.global_position.distance_to(p.global_position), "화면 안" if SimHuman.visible(bot, e) else "화면 밖", "보임" if BotSight.ring_seen(bot, e) else "안 보임"])
 	_n += 1
 	_out.store_line("%d %.3f %.3f %.3f %.3f %.2f %.2f %s %s %d %.3f %s | %d %s 적 %d %s" % [_n, p.global_position.x, p.global_position.y, p.move_input.x, p.move_input.y,
 		p.facing.x, p.facing.y, p.is_dashing(), bot.charge.holding(), bot.charge.casts, float(tap[0]), bot.caster.is_counter_open(), w, wave, list.size(), " ".join(what) + " " + BotDecision.said])

@@ -83,6 +83,6 @@ func test_world_split_tells_bot_from_gate() -> void:
 ## 고리는 선이 화면을 지날 때만 드러난 것이다: 다 화면 밖이거나, 화면이 통째로 고리 안이면 아니다.
 func test_a_ring_shows_its_middle_only_when_its_line_is_on_screen() -> void:
 	var view := Rect2(-100, -200, 200, 400)
-	assert_bool(BotBlind.line_in(view, Vector2(300, 0), 250.0)).is_true()
-	assert_bool(BotBlind.line_in(view, Vector2(300, 0), 150.0)).is_false()
-	assert_bool(BotBlind.line_in(view, Vector2(300, 0), 700.0)).is_false()
+	assert_bool(BotSight.line_in(view, Vector2(300, 0), 250.0)).is_true()
+	assert_bool(BotSight.line_in(view, Vector2(300, 0), 150.0)).is_false()
+	assert_bool(BotSight.line_in(view, Vector2(300, 0), 700.0)).is_false()

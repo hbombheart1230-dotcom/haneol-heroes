@@ -204,3 +204,23 @@ static func shown(bot: StageSim, list: Array) -> Array:
 	if out.size() < list.size() and not out.has(bot._nearest(list)):
 		did("far")
 	return out
+
+
+## 광폭 고리의 선이 지금 화면 안에 그려져 있는 대장: 휜 선이 가운데를 알려 주므로 대장이 화면 밖이라도 숨은 자리가 아니다. 선도 화면 밖이면 숨은 자리다. (고리와 고리 사이 0.06초 빈 틈은 보던 것으로 친다)
+static func ring_seen(bot: BossSim, e: Enemy) -> bool:
+	var m: Variant = e.get_meta(FrenzyRing.META) if e.has_meta(FrenzyRing.META) else null
+	var ring: FrenzyRing = m as FrenzyRing if is_instance_valid(m) else null
+	var half: Vector2 = bot.spawner.view_half() if bot.spawner and bot.spawner.is_inside_tree() else Vector2.INF
+	var cam := bot.spawner.get_viewport().get_camera_2d() if half != Vector2.INF else null
+	if ring == null or cam == null:
+		return false
+	var view := Rect2(CameraView.center(cam) - half, half * 2.0)
+	return ring.pulses.any(func(q: Dictionary) -> bool:
+		return float(q["t"]) < maxf(ring.data.art_time(), ring.data.every) and line_in(view, q["c"], FrenzyRing.radius_at(float(q["r"]), float(q["t"]), ring.data)))
+
+
+## 순수: 가운데 c, 반지름 r인 원의 선이 이 네모 안을 지나나 (가장 가까운 점은 선 안쪽, 가장 먼 모서리는 바깥쪽).
+static func line_in(view: Rect2, c: Vector2, r: float) -> bool:
+	var near := c.clamp(view.position, view.end)
+	var far := Vector2(maxf(absf(view.position.x - c.x), absf(view.end.x - c.x)), maxf(absf(view.position.y - c.y), absf(view.end.y - c.y)))
+	return c.distance_to(near) <= r and far.length() >= r
