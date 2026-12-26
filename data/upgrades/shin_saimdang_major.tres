@@ -145,7 +145,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"wash_finale"
 op = 1
-value = 1.5
+value = 0.8
 
 [sub_resource type="Resource" id="Up_ink_splash"]
 script = ExtResource("2_up")
