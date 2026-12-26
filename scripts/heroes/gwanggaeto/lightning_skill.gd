@@ -2,6 +2,8 @@ class_name LightningSkill
 extends SkillDef
 ## 광개토대왕 · 낙뢰(가칭): 충전할수록 많은 벼락이 주변 적에게 떨어진다 (가까운 적부터, 겹치지 않게).
 
+const LEFT := 60.0  ## 벼락이 떨어진 자리에서 넓이 + 이만큼 벗어났으면 비킨 것 (px)
+
 @export var min_bolts: int = 1
 @export var max_bolts: int = 6
 @export var search_radius: float = 460.0
@@ -261,7 +263,11 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 	for en in ctx.enemies_in_radius(spot, sr):
 		n += 1
 		if mark == null:
-			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
+			var id := en.get_instance_id()
+			rake.schedule_fx(delay, func() -> void:  # 떨어질 때 벼락에서 LEFT px 넘게 벗어난 적은 안 맞는다
+				var foe := instance_from_id(id) as Enemy
+				if foe and foe.global_position.distance_to(spot) <= sr + LEFT:
+					rake.schedule(foe, 0.0, _crackle(dmg), _no_push(), Vector2.DOWN))
 	if mark:
 		rake.schedule_fx(delay, func() -> void: _strike_at(ctx, rake, mark, sr, dmg))
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)

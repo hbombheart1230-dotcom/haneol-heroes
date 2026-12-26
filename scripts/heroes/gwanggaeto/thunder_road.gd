@@ -39,7 +39,7 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 				return
 			shown[i] = true
 			if is_instance_valid(storm):
-				storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY if k < 1.0 else STAY_LAST))
+				storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY if k < 1.0 else STAY_LAST, maxf(beat - GwStorm.FALL, 0.02) if k < 1.0 else 0.0))  # 다음 벼락이 떨어지기 시작하면 앞의 것은 반으로
 		rake.schedule_fx(start + beat * i, func() -> void:
 			if shown.has(i):
 				_land(l, ctx, rake, storm, at, k, struck))
