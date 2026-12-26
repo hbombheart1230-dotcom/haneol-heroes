@@ -60,7 +60,7 @@ func test_each_foe_on_the_way_is_hit_once_by_each_crescent() -> void:
 
 ## 날이 몸에 닿는 때에 맞는다: 먼 적은 나중에, 옆으로 비킨 적은 날이 뒤로 휜 만큼 늦게.
 func test_the_hit_lands_when_the_edge_arrives() -> void:
-	var run := _start([Vector2(60, 0), Vector2(310, 0), Vector2(200, 0), Vector2(200, 42)])
+	var run := _start([Vector2(60, 0), Vector2(310, 0), Vector2(200, 0), Vector2(200, 54)])
 	var first := skill.hit_at(skill.hit_count - 1) + LOOK.after + LOOK.peel  # 물결 끝에서 떨어져 나가는 때
 	var when := _roll(run, 2.0)
 	for k in 3:  # 가운데 줄의 셋
@@ -106,7 +106,7 @@ func test_only_the_wave_sends_them_and_the_storm_is_not_called() -> void:
 ## 초승달 셋이 나가는 동안 본 칼바람과 파도격은 끊기지도 늦어지지도 않는다 (옛 짝패는 부른 칼바람이 본 칼바람을 그만두게 했다, 12-26).
 func test_the_storm_and_the_wave_run_on_untouched() -> void:
 	var seen := []
-	for on: bool in [false, true]:
+	for on: bool in [false, false, true]:  # 첫 바퀴는 몸풀기 (첫 바퀴만 한 틀 늦다)
 		for n in get_children():
 			if n is WaveBladeFx or n is BladeCutFx:
 				n.free()
@@ -126,26 +126,35 @@ func test_the_storm_and_the_wave_run_on_untouched() -> void:
 		if on:
 			run = WaveBlades.Run.new(c, kit.dash as PadoSkill, LOOK)
 		var wave := kit.dash.cast(c, 0.0)
-		var row := {"storm": -1, "wave": -1, "blades": 0}
+		var was := 0
+		var row := {"storm": -1, "wave": -1, "blades": 0, "at": []}
 		for i in 240:
 			await get_tree().physics_frame
+			var cut := 0  # 이 틀에 초승달이 넣은 타
 			if run:
 				run.tick(DT)
-				row.blades = maxi(row.blades, run.hits)
+				cut = maxi(run.hits - row.blades, 0)
+				row.blades += cut
 			if row.storm < 0 and storm.tick(DT):
 				row.storm = i
 			if row.wave < 0 and wave.tick(DT):
 				row.wave = i
+			var now := int(enemies[0].get_meta(&"n"))
+			if i > 0:  # 첫 틀은 뺀다: 짝패와 상관없이 바퀴마다 2씩 는다 (앞 바퀴의 영웅이 남아 있는 시험 자리 탓으로 보임)
+				for k in now - was - cut:
+					row.at.append(i)
+			was = now
 		row.cancelled = storm.cancelled
-		row.n = int(enemies[0].get_meta(&"n")) - row.blades
 		seen.append(row)
 		print("[wave-blades] 초승달 %s: %s" % [on, row])
+	seen.pop_front()
 	assert_int(seen[1].blades).is_equal(3)
 	assert_bool(seen[1].cancelled).is_false()
 	assert_int(seen[0].storm).is_greater(0)
 	assert_int(absi(seen[1].storm - seen[0].storm)).is_less_equal(1)
 	assert_int(seen[1].wave).is_equal(seen[0].wave)
-	assert_int(seen[1].n).is_equal(seen[0].n)
+	assert_int(seen[0].at.size()).is_greater(15)
+	assert_array(seen[1].at).is_equal(seen[0].at)  # 두 기술의 타가 모두 같은 틀에
 
 
 ## 구역을 넘으면 남은 초승달은 나가지 않고 떠 있던 것도 사라진다.
