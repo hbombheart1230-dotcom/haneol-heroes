@@ -9,7 +9,7 @@
 
 [resource]
 script = ExtResource("1_cover")
-pieces = PackedVector3Array(-330, -800, 0, 330, -800, 0, -620, -380, 1, 620, -380, 1, -330, 380, 1, 330, 380, 1, -620, 780, 0, 620, 780, 0)
+pieces = PackedVector3Array(-300, -840, 0, 300, -840, 0, -620, -380, 1, 620, -380, 1, -330, 380, 1, 330, 380, 1, -620, 780, 0, 620, 780, 0)
 intact = Array[Texture2D]([ExtResource("2_pillar"), ExtResource("4_rank")])
 broken = Array[Texture2D]([ExtResource("3_pillar_broken"), null])
 heights = PackedFloat32Array(200, 118)
