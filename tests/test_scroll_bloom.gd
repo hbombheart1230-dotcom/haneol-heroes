@@ -97,6 +97,53 @@ func test_a_captive_blown_past_340_is_not_struck() -> void:
 	assert_int(_n(0)).is_equal(0)
 
 
+## 끌어 조준한 화폭 (가운데가 영웅에서 200)에서도 기술을 낸 자리에서 340 안만 (통합 검토 12-26).
+func test_a_steered_bloom_ends_340_from_the_hero() -> void:
+	var rb := _build(SA, {})
+	enemies.clear()
+	var s := rb.hero.kit.charge as CanvasSkill
+	_foe(Vector2(s.steer_offset + s.radius_for(1.0) - 5.0, 0), SOLDIER)
+	_foe(Vector2(120, 0), SOLDIER)
+	ctx.skill = s
+	ctx.aim_steered = true
+	ctx.aim_dir = Vector2.RIGHT
+	var run := _eff().on_cast(ctx, 1.0) as SynergyScrollBloom.BloomRun
+	assert_float(run.center.x).is_equal_approx(s.steer_offset, 0.1)
+	assert_float(enemies[0].global_position.x).is_greater(StrongestFoe.PICK + 40.0)
+	await _spin(run, 2.4)
+	assert_int(_n(0)).is_equal(0)
+	assert_int(_n(1)).is_greater(0)
+
+
+## 첫 타 뒤에 영웅이 쓰러지면 남은 타는 없다.
+func test_a_fallen_hero_ends_the_later_beats() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER]])
+	assert_int((run.ctx.skill as PlumBlossomSkill).beats).is_greater(1)
+	await _to_first_beat(run)
+	player.health.current = 0
+	await _spin(run, 1.0)
+	assert_int(_n(0)).is_equal(1)
+
+
+## 첫 타 뒤에 340 밖으로 나간 적은 남은 타를 안 맞는다 (화면 밖도 같은 검사 StrongestFoe.fair).
+func test_a_foe_gone_far_misses_the_later_beats() -> void:
+	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(80, 30), SOLDIER]])
+	await _to_first_beat(run)
+	enemies[0].global_position = Vector2(500, 0)
+	await _spin(run, 1.0)
+	assert_int(_n(0)).is_equal(1)
+	assert_int(_n(1)).is_equal((run.ctx.skill as PlumBlossomSkill).beats)
+
+
+func _to_first_beat(run: SkillRun) -> void:
+	for i in 200:
+		if _n(0) > 0:
+			break
+		run.tick(DT)
+		await get_tree().physics_frame
+	assert_int(_n(0)).is_equal(1)
+
+
 func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
 	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
@@ -147,6 +194,24 @@ func test_the_petals_differ_and_stay_inside_the_flower() -> void:
 		assert_float(ScrollBloomFx.petal_at(100.0, p, 0.0, 1.0).length()).is_less(20.0)
 	assert_int(wide.size()).is_equal(5)  # 똑같은 꽃잎이 없다
 	assert_float(ScrollBloomFx.STEP * 4 + ScrollBloomFx.WASH_ON).is_less_equal(ScrollBloomFx.OPEN + 0.001)  # 마지막 꽃잎도 터지기 전에 다 열린다
+
+
+## 끌어 펼친 화폭의 꽃잎도 맞는 끝(영웅에서 340)에서 끝난다. 영웅 자리에 펼치면 줄지 않는다.
+func test_the_petals_end_where_the_strike_ends() -> void:
+	var r := 190.0
+	for i in 24:
+		var way := TAU * i / 24.0
+		assert_float(ScrollBloomFx.far_of(Vector2.ZERO, Vector2.ZERO, way, r * 1.75)).is_greater(r * (1.08 * 1.1 + ScrollBloomFx.FLY) - 32.0)
+		var far := ScrollBloomFx.far_of(Vector2(200, 0), Vector2.ZERO, way, r * 1.8)
+		for p in ScrollBloomFx.PETALS:
+			var big := r * minf(1.0, far / (r * p.y * 1.1))
+			var fly := Vector2.from_angle(way) * clampf(far - big * p.y * 1.1, 0.0, r * ScrollBloomFx.FLY)
+			var q := p
+			for turn: float in [0.0, 0.3]:
+				q.x = way + turn
+				for w: float in [-1.0, 0.0, 1.0]:
+					for s: float in [0.5, 1.0]:
+						assert_float((Vector2(200, 0) + fly * (turn / 0.3) + ScrollBloomFx.petal_at(big, q, s, w)).length()).is_less(StrongestFoe.PICK + 12.0)
 
 
 func test_the_plum_is_a_plain_one_however_grown() -> void:

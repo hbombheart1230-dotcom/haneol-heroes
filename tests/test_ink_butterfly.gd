@@ -29,7 +29,7 @@ func _rise(foes: Array) -> bool:
 	for f: Array in foes:
 		_foe(f[0], f[1])
 	ctx.skill = rb.hero.kit.dash
-	return _eff().rise(ctx, PackedVector2Array(LINE))
+	return _eff().rise(ctx, PackedVector2Array(LINE), player.global_position)
 
 
 func _wait(secs: float) -> void:
@@ -75,6 +75,21 @@ func test_a_lone_far_foe_is_not_missed() -> void:
 	assert_int(_n(0)).is_equal(1)
 
 
+## 내달리고 멈춘 자리에서 340 안만: 먹 길 가운데에서 재면 뒤쪽 450까지 맞았다 (통합 검토 12-26).
+func test_only_foes_within_340_of_where_the_dash_stopped() -> void:
+	var rb := _build(SA, {})
+	enemies.clear()
+	_foe(Vector2(-400, 0), SOLDIER)
+	ctx.skill = rb.hero.kit.dash
+	player.set("_dash_start_pos", Vector2(-240, 0))
+	_eff().on_cast(ctx, 0.0)
+	await _wait((ctx.skill as InkBleedSkill).duration + 1.4)
+	assert_int(_n(0)).is_equal(0)
+	for i in 16:  # 나비 그림도 거기서 끝난다
+		var dir := Vector2.from_angle(TAU * i / 16.0)
+		assert_float((Vector2(-120, 0) + dir * _eff().room(Vector2(-120, 0), Vector2.ZERO, dir)).length()).is_less(StrongestFoe.PICK + 0.5)
+
+
 func test_a_fallen_hero_ends_the_flight() -> void:
 	assert_bool(_rise([[Vector2(200, 0), SOLDIER]])).is_true()
 	await _wait(0.2)
@@ -87,7 +102,7 @@ func test_nobody_near_or_only_hidden_foes_means_no_butterfly() -> void:
 	assert_bool(_rise([[Vector2(0, 600), SOLDIER]])).is_false()
 	var e := _foe(Vector2(90, 0), SOLDIER)
 	e.health.damageable = false
-	assert_bool(_eff().rise(ctx, PackedVector2Array(LINE))).is_false()
+	assert_bool(_eff().rise(ctx, PackedVector2Array(LINE), player.global_position)).is_false()
 
 
 func test_it_waits_for_the_ink_and_rests_three_seconds() -> void:
