@@ -17,6 +17,10 @@ const ARMS := {
 	"arrow": {"HH_BOT_ARROW": "1"},
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
+	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
+	"tap": {"ver": "v221", "HH_BOT_TAP": "1"},  # 톡이 모으기 시작을 늦춘다
+	"redash": {"ver": "v221", "HH_BOT_REDASH": "1"},  # 못 나간 내닫기를 다시
+	"hands": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1"},
 	"shown": {"HH_BOT_SHOWN": "1"},  # 다른 판에 그 고침만
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)

@@ -106,7 +106,7 @@ static func _lob(boss: Enemy, p: Player, now: float) -> bool:
 	var left := float(g["land"]) + t_err([BotAnswer.windows, gi]) - now  # 보이는 그림으로 어림한 남은 때 (받는 창 길이는 모름)
 	var at := _go(p, spot, l.data.lob_radius * STAND, left > LOB_FAR)  # 늦으면 내닫기를 아낀다 (되받는 데 써야 함)
 	if at and left <= LOB_LEAD and not p.is_dashing() and p.dash.can_consume():
-		p.request_dash(aim((boss.global_position - p.global_position).normalized(), [BotAnswer.windows, gi]))
+		BotLift.dash(p, aim((boss.global_position - p.global_position).normalized(), [BotAnswer.windows, gi]))
 	return true
 
 
@@ -119,7 +119,7 @@ static func _go(p: Player, spot: Vector2, near: float, may_dash: bool) -> bool:
 		return true
 	p.set_move_input(to.normalized())
 	if may_dash and d > DASH_FROM and not p.is_dashing() and p.dash.can_consume():
-		p.request_dash(to.normalized())
+		BotLift.dash(p, to.normalized())
 	return false
 
 
@@ -166,7 +166,7 @@ static func _lasso(boss: Enemy, p: Player, now: float) -> bool:
 		_lasso_side = -_lasso_side
 		along = -along
 	p.set_move_input((along + out * clampf((222.0 - off.length()) / 30.0, -1.0, 1.0)).normalized())
-	if off.length() > 205.0 and not _lasso_dashed and not p.is_dashing() and p.request_dash(aim(along, [BotAnswer.windows, 1])):
+	if off.length() > 205.0 and not _lasso_dashed and not p.is_dashing() and BotLift.dash(p, aim(along, [BotAnswer.windows, 1])):
 		_lasso_dashed = true
 	return true
 
@@ -192,7 +192,7 @@ static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 		if not noticed("arrow%d" % id, k, now) or not clear_way or p.is_dashing():
 			continue
 		if (n as Node2D).global_position.distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
-			p.request_dash(aim((spot - pos).normalized(), k))
+			BotLift.dash(p, aim((spot - pos).normalized(), k))
 	return true
 
 
@@ -225,7 +225,7 @@ static func _reflect(boss: Enemy, p: Player, now: float) -> bool:
 			continue
 		var lift: float = a.call(&"lift") if a.has_method(&"lift") else 0.0
 		if reflect_due(a.global_position.distance_to(pos), lift, ARROW_NEAR - a.speed * t_err(k)) and p.dash.can_consume():
-			p.request_dash(aim((a.global_position - pos).normalized(), k))
+			BotLift.dash(p, aim((a.global_position - pos).normalized(), k))
 			return true
 	var to := pos - boss.global_position
 	if to.length() < REFLECT_BACK:

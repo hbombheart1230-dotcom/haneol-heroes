@@ -60,14 +60,14 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 		_go_at = INF
 	_was_leap = leap
 	var feint := float(t.get(&"feint_at"))
-	if not leap and not _fooled and now >= feint and now < feint + 0.3 and BotFirstSight.wrong("덫 움찔", [BotAnswer.windows, _leap_n, 9]):
+	if not leap and not _fooled and now >= feint and now < feint + 0.3 and not BotLift.wait() and BotFirstSight.wrong("덫 움찔", [BotAnswer.windows, _leap_n, 9]):
 		_fooled = true  # 움찔에 속았다: 내달아 버린다 (게임이 노림마다 내닫기 한 칸은 채워 준다)
 		c["fooled"] += 1
-		p.request_dash(BotAnswerMove.aim(t.call(&"escape", pos), [BotAnswer.windows, _leap_n, 8]))
+		BotLift.dash(p, BotAnswerMove.aim(t.call(&"escape", pos), [BotAnswer.windows, _leap_n, 8]))
 		return true
 	if leap:
 		if now >= _go_at and not p.is_dashing():
-			if p.request_dash(BotAnswerMove.aim(t.call(&"escape", pos), [BotAnswer.windows, _leap_n, 1])):
+			if BotLift.dash(p, BotAnswerMove.aim(t.call(&"escape", pos), [BotAnswer.windows, _leap_n, 1])):
 				c["dash"] += 1
 				_go_at = INF
 			else:

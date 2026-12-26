@@ -45,7 +45,7 @@ static func why(inf: Dictionary, now: float) -> String:
 	if float(inf["notice"]) > now:
 		return "late"
 	if bool(inf.get("no_dash", false)):
-		return "empty"
+		return "held" if bool(inf.get("nd_full", false)) else "empty"
 	match String(inf["plan"]):
 		"dashed":
 			return "dashed"

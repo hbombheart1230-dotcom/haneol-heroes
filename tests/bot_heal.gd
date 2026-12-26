@@ -167,7 +167,7 @@ static func tick(bot: BossSim, p: Player, seen: Array, boss: Enemy, act: String,
 	c["hold_s"] += BotDecision.DT if act == "hold" else 0.0
 	c["ring_s"] += BotDecision.DT if BotFloorSee.keep_out else 0.0
 	p.set_move_input(free)
-	if jar and free == dir and dist <= DASH_IN and act == "" and not p.is_dashing() and p.dash.can_consume() and p.request_dash(dir):
+	if jar and free == dir and dist <= DASH_IN and act == "" and not p.is_dashing() and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 	return true
 

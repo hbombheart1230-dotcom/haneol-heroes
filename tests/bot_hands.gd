@@ -95,7 +95,7 @@ static func _load() -> Dictionary:
 	if BotAlly.MODE != "":
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
-	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys():
+	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.TRY:
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")

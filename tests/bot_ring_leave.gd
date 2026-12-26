@@ -157,7 +157,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 		c["stuck"] += DT
 		out = true
 		return false
-	if not p.is_dashing() and want_dash(d, safe, p.move_speed * p.press_walk_mult) and p.dash.can_consume() and p.request_dash(dir):
+	if not p.is_dashing() and want_dash(d, safe, p.move_speed * p.press_walk_mult) and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 	p.set_move_input(dir)
 	return true
