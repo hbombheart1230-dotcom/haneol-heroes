@@ -249,7 +249,7 @@ static func _look(n: int, width: float) -> int:
 
 
 static func beat_w(width: float) -> float:
-	return maxf(roundf(run_w(width) * 0.5), 2.0) if width < FILL_FROM else maxf(run_w(width) * 0.5, 1.0)
+	return maxf(roundf(run_w(width) * 0.5), 2.0) if width < FILL_FROM else maxf(run_w(width) * 0.65, 1.0)
 
 
 ## 그 벼락의 그림이 길에서 옆으로 닿는 데 (px, 시험): 가장 먼 가지 끝 (0장은 + 줄기의 반 굵기).
