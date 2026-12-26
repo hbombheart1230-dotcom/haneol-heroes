@@ -5,7 +5,7 @@ extends RefCounted
 
 const PLATES := 9
 const WAVE := 0.36   ## 첫 판에서 마지막 판까지 (초)
-const LAST := 7200.0  ## 마지막 판을 더 크게 (판 가르기의 덤, px²)
+const LAST := 13000.0  ## 마지막 판을 더 크게 (판 가르기의 덤, px²)
 const GAP := 5.0     ## 판 사이 틈의 절반 (px)
 const SIDES := 28
 

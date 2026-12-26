@@ -8,8 +8,8 @@
 script = ExtResource("2_call")
 trigger_slot = &"counter"
 call_slot = &"tap"
-call_mult = 0.1
-strong_mult = 0.3
+call_mult = 0.25
+strong_mult = 1.05
 label = "무너지는 땅"
 color = Color(1, 0.84, 0.4, 1)
 

@@ -134,7 +134,7 @@ func test_who_is_hit() -> void:
 	called[0].skill = q
 	var run := SynergyState.on_cast(called[0], 1.0)
 	assert_object(run).is_not_null()
-	await _run([run], 12)
+	await _run([run], 18)
 	assert_int(int(near.get_meta(&"n"))).is_equal(1)
 	assert_int(int(boss.get_meta(&"n"))).is_equal(0)
 	assert_bool(AirJuggle._air_of(near).active()).is_true()

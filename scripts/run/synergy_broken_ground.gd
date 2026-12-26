@@ -7,7 +7,7 @@ extends SynergyCall
 
 const META := &"broken_ground"
 
-@export var strong_mult: float = 0.3
+@export var strong_mult: float = 1.05
 @export var ground_time: float = 5.0  ## 갈라 놓은 땅이 남는 시간 (초): 짝이 없으면 2초도 안 남아 이어 치기 어렵다
 @export var lift_px: float = 90.0
 @export var push_px: float = 70.0
