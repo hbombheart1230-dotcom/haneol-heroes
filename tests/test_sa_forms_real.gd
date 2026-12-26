@@ -68,8 +68,8 @@ func test_forms_in_a_real_fight() -> void:
 				print("[forms-real] %s|%s|%s%s|%s" % [ground, "매화" if plum else "벌레만", form if form else &"완성", tune, sum])
 			var bug := func(f: StringName) -> float: return float(sums[f]["벌레"]) / maxf(sums[&""]["벌레"], 1.0)
 			if ground == "대장" and not plum:  # 붙어 물기만으로는 어느 변형도 완성보다 세지 않다
-				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (30초)에 스물 아래
-					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(20 * 4 * FOES[ground].size())
+				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (45초)에 서른 아래
+					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(30 * 4 * FOES[ground].size())
 			elif ground == "대장":
 				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
 				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
