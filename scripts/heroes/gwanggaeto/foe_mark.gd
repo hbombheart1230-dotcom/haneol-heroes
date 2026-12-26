@@ -1,0 +1,57 @@
+class_name FoeMark
+extends RefCounted
+## 거듭 꽂히는 벼락이 쫓는 적의 자리 (32): 살아 있고 보이면 지금 발밑, 쓰러졌거나 숨었으면 마지막으로 본 자리.
+## 판정(물리 틱)이 읽는다 — 그림(StandBoltFx)은 따로 쫓아, 그림이 없어도 맞는 곳이 같다.
+
+var foe: Enemy
+var at: Vector2
+var known := {}  ## 누를 때 기둥 둘레였던 적들 (번호)
+var big := false  ## 정예부터 (쓰러진 뒤에도 안다)
+
+
+static func on(en: Enemy) -> FoeMark:
+	var m := FoeMark.new()
+	m.foe = en
+	m.at = en.global_position
+	m.big = StrongestFoe.rank(en) > 0
+	if en.is_inside_tree():  # 틱마다 적어 둔다: 꽂히기 전에 쓰러지거나 숨어도 마지막으로 보인 자리 (그림과 같은 곳)
+		en.get_tree().physics_frame.connect(m._step)
+	return m
+
+
+func _step() -> void:
+	now()
+
+
+func now() -> Vector2:
+	if here(foe):
+		at = foe.global_position
+	return at
+
+
+## 기둥이 칠 때 이 적의 몫 (at = 지금 꽂힌 자리). 꽂힌 적은 늘 제 몫.
+func share(l: LightningSkill, en: Enemy, spot: Vector2) -> float:
+	if l.leap_count > 0:
+		return 1.0
+	if l.pillar_grow > 1.0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
+		return l.pillar_hit if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
+	if en == foe:
+		return 1.0
+	if big:
+		return l.stand_side
+	return 1.0 if known.has(en.get_instance_id()) or StrongestFoe.rank(en) > 0 else l.stand_late
+
+
+## 살아서 보이는 적인가 (땅굴·뛰어오른 적은 아니다).
+static func here(en: Variant) -> bool:
+	return is_instance_valid(en) and not en.is_queued_for_deletion() and en.health.is_alive() and not EnemyLeap.is_hidden(en)
+
+
+## 기둥이 꽂힐 적 (targets는 가까운 순, 비지 않음). form = 변형: 공통 규칙대로 화면 안 340 안에서 가장 센 적, 없으면 null (기둥 없이 여느 벼락).
+## 완성은 거리와 상관없이 가장 센 적, 목책 같은 세움 것은 다른 적이 없을 때만.
+static func pick(targets: Array[Enemy], from: Vector2, form: bool) -> Enemy:
+	var seen := targets.filter(func(en: Enemy) -> bool: return here(en))
+	if form:
+		return StrongestFoe.of(StrongestFoe.fair(seen, from))
+	var foes := seen.filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target)
+	return LightningSkill.strongest(foes if not foes.is_empty() else (seen if not seen.is_empty() else targets))

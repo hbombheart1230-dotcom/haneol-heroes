@@ -7,6 +7,8 @@ const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1}
 const BODY := 120  ## 쓰러지는 때를 어림할 졸병 체력
 const PATH := 260.0  ## 내달린 길의 길이 (px, 끝 = 원점)
 
+var slot := &"dash"
+var cards := CARDS
 var _dealt := 0
 var _thunder := 0  # 변형 쪽만 맞다: 완성의 지대는 천둥이 다 치기 전에 돌기 시작한다
 var _worn := {}  # 적 → 받은 피해
@@ -40,7 +42,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	_worn.clear()
 	_down_at = PackedFloat32Array()
 	_clock = 0.0
-	var all := CARDS.duplicate()
+	var all := cards.duplicate()
 	if form != &"":
 		all[form] = 1
 	var rb := _build(GW, all)
@@ -61,15 +63,16 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 				_down_at.append(_clock))
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
-	var d := SkillGrowthData.get_default().scaled_def(rb.hero.kit.dash) as ThunderTrailSkill
-	d.min_length = PATH
+	var d := SkillGrowthData.get_default().scaled_def(rb.hero.kit.get(slot) as SkillDef)
+	if d is ThunderTrailSkill:
+		d.min_length = PATH
 	ctx.skill = d
 	VfxRng.seed_for_test(3)
 	seed(3)
 	await get_tree().physics_frame
 	var run := d.cast(ctx, 1.0)
 	var zone: DamageZone = null
-	for i in 600:
+	for i in 600 if slot == &"dash" else 200:
 		await get_tree().physics_frame
 		_clock += DT
 		player.global_position += walk * DT

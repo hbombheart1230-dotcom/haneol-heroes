@@ -1,0 +1,104 @@
+extends TrailDamageRig
+## 낙뢰 몰아치기 '벼락 기둥' (32): 기둥 하나가 가장 센 적 위에 서서 점점 굵어지며 거듭 치고, 둘레 적은 덜 맞는다.
+
+
+## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85.
+func test_wins_on_a_boss_and_is_weaker_on_a_crowd() -> void:
+	SkillGrowthData.mode = 0
+	slot = &"charge"
+	cards = {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}
+	var tight := []
+	var broad := []
+	for i in 10:
+		tight.append([Vector2.from_angle(TAU * i / 10.0) * (60.0 + 20.0 * (i % 3)), SOLDIER])
+		broad.append([Vector2.from_angle(TAU * i / 10.0) * (120.0 + 50.0 * (i % 4)), SOLDIER])
+	var k := {}
+	for row: Array in [["흩어진 떼 열", broad], ["뭉친 떼 열", tight], ["대장과 떼", [[Vector2(90, 30), BOSS]] + broad]]:
+		var full := await _total(&"", row[1])
+		var form := await _total(&"bolt_pillar", row[1])
+		k[row[0]] = float(form) / maxi(full, 1)
+		print("[form-dmg] bolt_pillar %s 완성 %d 변형 %d %.2f배" % [row[0], full, form, k[row[0]]])
+	k["대장 하나"] = float(_sum(await _on_boss(&"bolt_pillar"))) / maxi(_sum(await _on_boss(&"")), 1)
+	print("[form-dmg] bolt_pillar 대장 하나 %.2f배" % k["대장 하나"])
+	assert_float(k["대장 하나"]).is_between(1.2, 1.3)
+	assert_float(k["흩어진 떼 열"]).is_between(0.7, 0.85)
+	assert_float(k["뭉친 떼 열"]).is_between(0.7, 0.85)
+
+
+func _hits(e: Enemy) -> int:
+	return int(e.get_meta(&"n", 0))
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+## 맞는 곳 = 보이는 그림 (검토 12-26): 기둥이 꽂힌 적이 옮겨 가면 옛 자리의 적은 안 맞고 새 자리의 적이 맞는다. 완성도 같다.
+func test_hits_follow_the_foe_it_stands_on() -> void:
+	for form: Dictionary in [{}, {&"bolt_pillar": 1}]:
+		enemies.clear()
+		var all := {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}
+		all.merge(form)
+		var rb := _build(GW, all)
+		_foe(Vector2(90, 0), BOSS)
+		_foe(Vector2(130, 0), SOLDIER)
+		_foe(Vector2(-300, 40), SOLDIER)
+		ctx.skill = rb.hero.kit.charge
+		ctx.skill.cast(ctx, 1.0)
+		await _frames(45)
+		var boss: Enemy = enemies[0]
+		boss.global_position = Vector2(-300, 0)
+		await _frames(20)
+		var was := enemies.map(_hits)
+		var at := PackedVector2Array()  # 화약통·들불이 듣는 자리 (메인 12-26: 기둥이 실제로 닿을 때만)
+		var hear := func(e: StringName, pos: Vector2, _r: float) -> void:
+			if e != SkillContext.STRIKE:  # 친 적마다 그 자리에서 나는 소식은 따로 (31)
+				at.append(pos)
+		ElementEvents.listen(hear)
+		await _frames(30)
+		ElementEvents.unlisten(hear)
+		assert_int(at.size()).is_greater(0)
+		for pos in at:
+			assert_float(pos.distance_to(boss.global_position)).is_less(1.0)
+		assert_int(_hits(enemies[1])).is_equal(was[1])
+		assert_int(_hits(enemies[2])).is_greater(was[2])
+		assert_int(_hits(boss)).is_greater(was[0])
+		await _frames(90)
+
+
+## 꽂히기 전에 옮겨 가다 쓰러진 적: 시전 때 자리가 아니라 마지막으로 보인 자리에 꽂힌다 (그림이 서는 곳, 검토 12-26).
+func test_a_foe_that_falls_first_leaves_its_last_place() -> void:
+	_build(GW)
+	var en := _foe(Vector2(90, 0), SOLDIER)
+	var mark := FoeMark.on(en)
+	en.global_position = Vector2(-120, 30)
+	await _frames(2)
+	en.free()
+	assert_vector(mark.now()).is_equal(Vector2(-120, 30))
+
+
+## 변형은 340 안에서 고른다: 더 먼 대장에게 기술이 통째로 가지 않는다.
+func test_picks_within_reach() -> void:
+	_build(GW)
+	var near := _foe(Vector2(90, 0), SOLDIER)
+	var far := _foe(Vector2(420, 0), BOSS)
+	var all: Array[Enemy] = [near, far]
+	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(near)
+	assert_object(FoeMark.pick(all, Vector2.ZERO, false)).is_same(far)
+	var only: Array[Enemy] = [far]
+	assert_object(FoeMark.pick(only, Vector2.ZERO, true)).is_null()  # 닿는 데에 아무도 없으면 기둥을 세우지 않는다
+	far.global_position = Vector2(300, 0)
+	assert_object(FoeMark.pick(all, Vector2.ZERO, true)).is_same(far)
+
+
+func test_the_pillar_swells_and_the_ground_with_it() -> void:
+	var p: StandBoltFx = auto_free(StandBoltFx.new())
+	p.wait = 0.2
+	p.stand = 1.0
+	p.grow = 2.0
+	assert_float(p.swell()).is_equal(1.0)
+	p._t = 0.7
+	assert_float(p.swell()).is_equal_approx(1.5, 0.001)
+	p._t = 5.0
+	assert_float(p.swell()).is_equal(2.0)
