@@ -12,6 +12,8 @@ extends SynergyEffect
 @export var arc_deg: float = 330.0
 @export var sweep: float = 0.5
 @export var ratio: float = 0.5
+## 대장 몫 배 (대장은 한 번만 맞아 졸병 떼보다 몫이 작다).
+@export var boss_k: float = 1.0
 @export var lock: float = 3.0
 @export var label: String = ""
 @export var color: Color = Color(0.55, 0.85, 1.0)
@@ -111,7 +113,7 @@ func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
 				return
 			var t := instance_from_id(who) as Enemy
 			if t != null and is_instance_valid(t):
-				ctx.hit(t, dmg, lead))
+				ctx.hit(t, maxi(roundi(dmg * (boss_k if t.data != null and t.data.is_boss else 1.0)), 1), lead))
 	TickDelay.after(ctx.player, sweep, func() -> void: _burst(ctx, tap, center, dir))
 
 
