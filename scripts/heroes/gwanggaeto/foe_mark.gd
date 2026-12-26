@@ -5,12 +5,14 @@ extends RefCounted
 
 var foe: Enemy
 var at: Vector2
+var big := false  ## 정예부터 (쓰러진 뒤에도 안다)
 
 
 static func on(en: Enemy) -> FoeMark:
 	var m := FoeMark.new()
 	m.foe = en
 	m.at = en.global_position
+	m.big = StrongestFoe.rank(en) > 0
 	if en.is_inside_tree():  # 틱마다 적어 둔다: 꽂히기 전에 쓰러지거나 숨어도 마지막으로 보인 자리 (그림과 같은 곳)
 		en.get_tree().physics_frame.connect(m._step)
 	return m

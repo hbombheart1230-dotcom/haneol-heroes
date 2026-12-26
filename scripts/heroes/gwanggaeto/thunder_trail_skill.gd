@@ -137,8 +137,8 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 	return n
 
 
-## pair = 짝패 벼락 길이 부른 낙뢰 (SynergyThunderRoad), 없으면 패 path_bolts.
 ## 벼락 갈래 간판: 길 a→b 위에 낙뢰 벼락 path_bolts개 (낙뢰가 다른 기술이면 없음). 반환: 맞을 적 수 (시험).
+## pair = 짝패 벼락 길이 부른 낙뢰 (SynergyThunderRoad), 없으면 패 path_bolts.
 func path_strike(ctx: SkillContext, a: Vector2, b: Vector2, pair: LightningSkill = null) -> int:
 	if ctx == null or ctx.player == null:
 		return 0
