@@ -36,6 +36,8 @@ static func heavy_near(c: SummonCritter) -> bool:
 static func soft(c: SummonCritter, t: Enemy) -> bool:
 	if c.boss_soft and CritterSwat.is_boss_tier(t):
 		return true
+	if c.one and CritterPile.rank(t) == 2:  # 한 놈 물기: 한 적에게 붙어 되풀이되니 중장·중장병은 마지막 입에도 움찔하지 않는다
+		return true
 	if c.flinch == 0 or c.is_last_bite():
 		return false
 	if c.flinch == 1:
@@ -95,7 +97,7 @@ static func area(c: SummonCritter, t: Enemy) -> int:
 		return 0
 	var n := 0
 	for en in c.ctx.enemies_in_radius(t.global_position, c.bite_radius):
-		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
+		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en) or (c.one and not StrongestFoe.seen(en)):
 			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
 		en.soft_hit = soft(c, en)
 		if c.ctx.tick_hit(en, damage(c, en), false):

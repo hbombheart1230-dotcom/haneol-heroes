@@ -14,8 +14,11 @@ static func pick(c: SummonCritter) -> Enemy:
 	var best_d := c.seek_radius
 	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
 	var any_d := c.seek_radius
+	var foes := c.ctx.enemies_in_radius(c.global_position, c.seek_radius)
+	if c.one and is_instance_valid(c.owner_node):  # 한 놈 물기 (변형): 새로 고를 때는 영웅 둘레, 화면 안의 적만
+		foes = StrongestFoe.fair(foes, c.owner_node.global_position)
 	var top_tier: Enemy = null  # shy: 다른 적이 하나도 없을 때만
-	for en in c.ctx.enemies_in_radius(c.global_position, c.seek_radius):
+	for en in foes:
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(c.global_position)
 			if CritterBossRules.seated_out(c, en):
@@ -34,7 +37,7 @@ static func pick(c: SummonCritter) -> Enemy:
 	if rule != null and rule.focus and not c.roam:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
 		var top := 0
 		var focus_pick: Enemy = null
-		for en in c.ctx.enemies_in_radius(c.global_position, c.seek_radius):
+		for en in foes:
 			var rk := CritterPile.rank(en)
 			if en.health.is_alive() and rk >= 1 and not CritterBossRules.seated_out(c, en) and (rk > top or (rk == top and en.global_position.distance_to(c.global_position) < focus_pick.global_position.distance_to(c.global_position))):
 				top = rk
@@ -58,7 +61,7 @@ static func hop_on(c: SummonCritter, t: Enemy) -> bool:
 	var best: Enemy = null
 	var best_d := INF
 	for en in c.ctx.enemies_in_radius(t.global_position, c.hop):
-		if en == t or not en.health.is_alive() or CritterPile.rank(en) > 0:
+		if en == t or not en.health.is_alive() or CritterPile.rank(en) > 0 or (c.one and not StrongestFoe.seen(en)):
 			continue
 		var d := en.global_position.distance_to(t.global_position) + (1000.0 if taken_by_other(c, en) else 0.0)
 		if d < best_d:
