@@ -68,6 +68,7 @@ static func begin(bot: BossSim) -> void:
 
 static func _dash_started(_d: Vector2) -> void:
 	_c["dash_all"] += 1
+	BotLift.on_dash(_caster, _live, _player.global_position)
 
 
 static func _evaded() -> void:
@@ -292,6 +293,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["arrow"] = BotArrow.c
 	if BotFloorShown.ON:
 		d["shown"] = BotFloorShown.held
+	d["lift"] = BotLift.report(_bot)
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c
 	d["crowd"] = BotHitWhy.crowd
