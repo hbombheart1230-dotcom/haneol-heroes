@@ -1,7 +1,7 @@
 class_name SynergyScrollBloom
 extends SynergyCall
 ## 사임당 짝패 '피어난 그림' (32, 메인 12-26): 화폭(charge)이 작은 화폭·변형까지 다 끝나면 남은 먹이 큰 매화(counter) 한 송이로 피어나고, 터진 꽃잎이 가둔 적을 훑는다 (ScrollBloomFx).
-## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 기술을 낸 영웅 자리에서 340 안, 화면 안만, 타마다 다시 본다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
+## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 꽃이 놓인 자리에서 340 안, 화면 안만, 타마다 다시 본다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
 ## 갇힌 적이 없으면 안 피고 잠기지도 않는다. delay = 화폭이 다 끝난 뒤로 늦는 초.
 
 @export_group("꽃 (ScrollBloomFx)")
@@ -24,9 +24,7 @@ func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if held.is_empty():
 		return null
 	ctx.player.set_meta(_key(), SynergyMark.now() + lock)
-	var run := BloomRun.new(self, SynergyEcho.fresh(ctx, plain(plum, call_mult)), center, r, held, canvas.done_at() + delay, inks(canvas))
-	run.home = ctx.player.global_position
-	return run
+	return BloomRun.new(self, SynergyEcho.fresh(ctx, plain(plum, call_mult)), center, r, held, canvas.done_at() + delay, inks(canvas))
 
 
 ## 패 없는 매화 (0장의 크기), 피해 × mult.
@@ -51,7 +49,6 @@ class BloomRun extends SkillRun:
 	var eff: SynergyScrollBloom
 	var ctx: SkillContext
 	var center: Vector2
-	var home: Vector2  ## 기술을 낸 영웅 자리
 	var radius: float
 	var _held: Array[WeakRef] = []
 	var _wait: float
@@ -92,7 +89,7 @@ class BloomRun extends SkillRun:
 			var en := w.get_ref() as Enemy
 			if en and en.health.is_alive() and en.health.damageable and en.damage_mult() > 0.0 and en.global_position.distance_to(center) <= radius * eff.reach_k:
 				foes.append(en)
-		foes = StrongestFoe.fair(foes, home)  # 화면 밖이거나 기술을 낸 자리에서 340 넘게 멀면 안 친다 (통합 검토 12-26)
+		foes = StrongestFoe.fair(foes, center)  # 화면 밖이거나 꽃에서 340 넘게 멀면 안 친다 (놓는 기술 = 놓인 자리 기준, 메인 12-26)
 		if foes.is_empty():
 			return
 		hits = foes.size()
@@ -103,9 +100,9 @@ class BloomRun extends SkillRun:
 		for n in ctx.player.get_parent().get_children():
 			if (n is CanvasSwirl or n is SaCanvasFormFx) and (n as Node2D).global_position.distance_to(center) <= radius:  # 마르던 먹 가닥도 함께
 				n.create_tween().tween_property(n, ^"modulate:a", 0.0, eff.clear_secs)
-		ScrollBloomFx.start(ctx, center, radius, foes, late, home, _open.bind(ctx, home))
+		ScrollBloomFx.start(ctx, center, radius, foes, late, _open.bind(ctx, center))
 		var rake := BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late)
-		rake.can_hit = _open.bind(ctx, home)
+		rake.can_hit = _open.bind(ctx, center)
 
 	## 지금 이 타가 들어가나: 영웅이 서 있고, 적이 340 안·화면 안.
 	static func _open(en: Enemy, c: SkillContext, from: Vector2) -> bool:

@@ -97,8 +97,8 @@ func test_a_captive_blown_past_340_is_not_struck() -> void:
 	assert_int(_n(0)).is_equal(0)
 
 
-## 끌어 조준한 화폭 (가운데가 영웅에서 200)에서도 기술을 낸 자리에서 340 안만 (통합 검토 12-26).
-func test_a_steered_bloom_ends_340_from_the_hero() -> void:
+## 놓는 기술: 끌어 조준한 화폭 (가운데가 영웅에서 200)은 꽃이 놓인 자리에서 340을 잰다 (메인 12-26).
+func test_a_steered_bloom_measures_340_from_where_it_lies() -> void:
 	var rb := _build(SA, {})
 	enemies.clear()
 	var s := rb.hero.kit.charge as CanvasSkill
@@ -109,10 +109,11 @@ func test_a_steered_bloom_ends_340_from_the_hero() -> void:
 	ctx.aim_dir = Vector2.RIGHT
 	var run := _eff().on_cast(ctx, 1.0) as SynergyScrollBloom.BloomRun
 	assert_float(run.center.x).is_equal_approx(s.steer_offset, 0.1)
-	assert_float(enemies[0].global_position.x).is_greater(StrongestFoe.PICK + 40.0)
+	run.radius = 400.0
+	enemies[1].global_position = run.center + Vector2(-StrongestFoe.PICK - 20.0, 0)  # 영웅에게는 가깝지만 꽃에서 멀다
 	await _spin(run, 2.4)
-	assert_int(_n(0)).is_equal(0)
-	assert_int(_n(1)).is_greater(0)
+	assert_int(_n(0)).is_equal((run.ctx.skill as PlumBlossomSkill).beats)
+	assert_int(_n(1)).is_equal(0)
 
 
 ## 첫 타 뒤에 영웅이 쓰러지면 남은 타는 없다.
@@ -194,24 +195,6 @@ func test_the_petals_differ_and_stay_inside_the_flower() -> void:
 		assert_float(ScrollBloomFx.petal_at(100.0, p, 0.0, 1.0).length()).is_less(20.0)
 	assert_int(wide.size()).is_equal(5)  # 똑같은 꽃잎이 없다
 	assert_float(ScrollBloomFx.STEP * 4 + ScrollBloomFx.WASH_ON).is_less_equal(ScrollBloomFx.OPEN + 0.001)  # 마지막 꽃잎도 터지기 전에 다 열린다
-
-
-## 끌어 펼친 화폭의 꽃잎도 맞는 끝(영웅에서 340)에서 끝난다. 영웅 자리에 펼치면 줄지 않는다.
-func test_the_petals_end_where_the_strike_ends() -> void:
-	var r := 190.0
-	for i in 24:
-		var way := TAU * i / 24.0
-		assert_float(ScrollBloomFx.far_of(Vector2.ZERO, Vector2.ZERO, way, r * 1.75)).is_greater(r * (1.08 * 1.1 + ScrollBloomFx.FLY) - 32.0)
-		var far := ScrollBloomFx.far_of(Vector2(200, 0), Vector2.ZERO, way, r * 1.8)
-		for p in ScrollBloomFx.PETALS:
-			var big := r * minf(1.0, far / (r * p.y * 1.1))
-			var fly := Vector2.from_angle(way) * clampf(far - big * p.y * 1.1, 0.0, r * ScrollBloomFx.FLY)
-			var q := p
-			for turn: float in [0.0, 0.3]:
-				q.x = way + turn
-				for w: float in [-1.0, 0.0, 1.0]:
-					for s: float in [0.5, 1.0]:
-						assert_float((Vector2(200, 0) + fly * (turn / 0.3) + ScrollBloomFx.petal_at(big, q, s, w)).length()).is_less(StrongestFoe.PICK + 12.0)
 
 
 func test_the_plum_is_a_plain_one_however_grown() -> void:

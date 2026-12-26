@@ -31,12 +31,11 @@ var _marks: Array[Dictionary] = []  ## {ref 적, at, late, cut 획을 긋나, di
 var _low: Node2D
 var _core: Node2D
 var _bits: Node2D
-var _far := PackedFloat32Array()  ## 꽃잎마다 뻗을 수 있는 길이 (맞는 끝 340에서 함께 끝난다)
-var _struck: Callable  ## (적) -> 맞았나
+var _struck: Callable  ## (적) -> 그 타가 들어가나
 
 
-## late(적) = 그 적이 맞는 때 (꽃이 그려지기 시작하고부터의 초). home = 기술을 낸 영웅 자리, struck(적) = 그 타가 들어가나 (안 들어가면 획도 없다).
-static func start(ctx: SkillContext, center: Vector2, canvas_r: float, foes: Array[Enemy], late: Callable, home: Vector2, struck: Callable) -> ScrollBloomFx:
+## late(적) = 그 적이 맞는 때 (꽃이 그려지기 시작하고부터의 초). struck(적) = 그 타가 들어가나 (안 들어가면 획도 없다).
+static func start(ctx: SkillContext, center: Vector2, canvas_r: float, foes: Array[Enemy], late: Callable, struck: Callable) -> ScrollBloomFx:
 	if ctx == null or not is_instance_valid(ctx.fx):
 		return null
 	var n := ScrollBloomFx.new()
@@ -44,8 +43,6 @@ static func start(ctx: SkillContext, center: Vector2, canvas_r: float, foes: Arr
 	n.z_index = 6  # 획과 작은 꽃잎은 적 위 (꽃은 _low, 몸 아래)
 	n._turn = VfxRng.range_f(-0.2, 0.2)
 	n._struck = struck
-	for p in PETALS:
-		n._far.append(far_of(center, home, p.x + n._turn, n.r * 1.8))
 	var near: Array[Enemy] = foes.duplicate()
 	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center))
 	var left := STROKES
@@ -107,14 +104,6 @@ static func petal_at(big: float, p: Vector4, s: float, w: float) -> Vector2:
 	return Vector2((0.05 + 0.95 * s * (1.0 - 0.22 * w * w + p.z * 1.3 * w)) * big * p.y, w * half + p.z * big * s * s).rotated(p.x)
 
 
-## 꽃잎이 way 쪽으로 뻗고 날아갈 수 있는 길이: 끌어 펼친 화폭에서도 home에서 340 안 (넓은 옆과 도는 몫까지). 순수 계산.
-static func far_of(center: Vector2, home: Vector2, way: float, want: float) -> float:
-	var k := 1.0
-	for turn: float in [-0.45, 0.0, 0.3, 0.75]:
-		k = minf(k, CanvasForms.room(center, home, Vector2.from_angle(way + turn), want))
-	return want * k
-
-
 func gone() -> float:
 	return clampf((_t - OPEN) / BURST, 0.0, 1.0)
 
@@ -133,15 +122,14 @@ func _paint() -> void:
 		var out := 1.0 - (1.0 - off) * (1.0 - off)
 		var p := PETALS[i]
 		p.x += _turn
-		var big := r * minf(1.0, _far[i] / (r * p.y * 1.1))
-		var fly := Vector2.from_angle(p.x) * clampf(_far[i] - big * p.y * 1.1, 0.0, r * FLY) * out
+		var fly := Vector2.from_angle(p.x) * r * FLY * out
 		p.x += 0.3 * out  # 돌며 날아간다
 		var c := Color((i + 1) / 8.0, clampf((_t - turn * STEP) / WASH_ON, 0.0, 1.0), off)
 		var base := pts.size()
 		for y in ROWS + 1:
 			for x in COLS + 1:
 				var uv := Vector2(float(y) / ROWS, float(x) / COLS)
-				pts.append(petal_at(big, p, uv.x, (uv.y * 2.0 - 1.0) * (1.0 - 0.25 * out)) + fly)
+				pts.append(petal_at(r, p, uv.x, (uv.y * 2.0 - 1.0) * (1.0 - 0.25 * out)) + fly)
 				uvs.append(uv)
 				cols.append(c)
 				if y < ROWS and x < COLS:
