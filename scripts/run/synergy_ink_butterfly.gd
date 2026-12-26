@@ -28,7 +28,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	TickDelay.after(ctx.player.get_parent(), ink.duration + delay, func() -> void:
 		if rise(mine, line, home):
 			lift_ink(ctx)
-			VfxClear.hurry([ink.finale_vfx], (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
+			VfxClear.hurry([ink._bloom_of(ink.finale_vfx)], (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
 	return null
 
 
@@ -98,6 +98,8 @@ static func lift_ink(ctx: SkillContext) -> int:
 			if z is DamageZone and (z as DamageZone).ctx == ctx and (z as DamageZone)._age > 0.5:
 				(z as DamageZone).art_share *= LEFT
 				n += 1
+			elif z is SaInkPathFx and (z as SaInkPathFx).ctx == ctx and (z as SaInkPathFx)._t > 0.5:  # 주된 먹은 붓길이다: 나비로 접혀 올라간다
+				(z as SaInkPathFx).leave()
 	return n
 
 

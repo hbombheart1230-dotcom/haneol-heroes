@@ -39,7 +39,7 @@ static func plain(s: PlumBlossomSkill, mult: float) -> PlumBlossomSkill:
 
 ## 걷을 먹: 화폭이 펼칠 때·조일 때·닫힐 때의 그림과 높은 단계에서 얹히는 그림.
 static func inks(s: CanvasSkill) -> Array:
-	var out: Array = [s.vfx_impact, s.beat_vfx, s.final_vfx]
+	var out: Array = [s.vfx_impact, s.beat_vfx, s.final_vfx, s._ink_only(s.beat_vfx), s._ink_only(s.final_vfx)]  # 완성은 베낀 그림으로 터진다
 	if s.vfx_impact and s.vfx_impact.stage_look:
 		for a in s.vfx_impact.stage_look.chosen():
 			out.append(a.vfx)

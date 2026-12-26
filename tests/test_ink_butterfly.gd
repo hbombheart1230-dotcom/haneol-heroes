@@ -137,6 +137,29 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 	assert_int(SynergyInkButterfly.lift_ink(ctx)).is_equal(0)  # 갓 번진 먹은 그대로
 
 
+## 넓게를 고른 먹은 붓길과 베낀 꽃으로 그린다: 나비가 떠나면 제 붓길이 걷히고, 완성의 마지막 타는 붓끝의 적을 친다 (독립 검토 12-26).
+func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
+	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	assert_bool(ink.washed()).is_true()
+	assert_object(ink._bloom_of(ink.finale_vfx)).is_not_same(ink.finale_vfx)
+	var a := player.global_position
+	var path := SaInkPathFx.start(ctx, a, a + Vector2(200, 0), ink.width, ink.wide_cards(), true, 3.0)
+	SynergyInkButterfly.lift_ink(ctx)
+	assert_float(path._off).is_less(0.0)  # 갓 그은 획은 그대로
+	path._t = 1.0
+	SynergyInkButterfly.lift_ink(ctx)
+	assert_float(path._off).is_greater_equal(0.0)
+	path.free()
+	enemies.clear()
+	_foe(a + Vector2(60, 0), SOLDIER)
+	_foe(a + Vector2(90, 20), UnframedBoss.of(BOSS))
+	assert_int(ink._last_stroke(ctx, a + Vector2(70, 0), a)).is_equal(2)
+	var whole := roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst)
+	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(whole)  # 대장급은 온전히
+	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd))
+
+
 func test_it_folds_shut_and_opens_as_wings() -> void:
 	assert_float(InkButterflyFx.spread_at(0.0)).is_equal_approx(1.0, 0.001)
 	assert_float(InkButterflyFx.spread_at(InkButterflyFx.SHUT)).is_less(0.2)

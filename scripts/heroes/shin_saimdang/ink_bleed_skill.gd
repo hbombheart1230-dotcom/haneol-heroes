@@ -214,7 +214,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 	return n
 
 
-## 완성의 마지막 타: 붓끝이 치켜 올라간 자리의 적을 한 번 (home = 쓴 자리에서 340 안, 화면 안의 적만). 반환: 맞힌 수 (시험).
+## 완성의 마지막 타: 붓끝이 치켜 올라간 자리의 적을 한 번 (home = 길 끝에서 340 안, 화면 안의 적만: 피하는 내닫기 뒤에는 길이 영웅에서 적 쪽으로 뻗는다). 반환: 맞힌 수 (시험).
 func _last_stroke(ctx: SkillContext, at: Vector2, home: Vector2) -> int:
 	if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		return 0

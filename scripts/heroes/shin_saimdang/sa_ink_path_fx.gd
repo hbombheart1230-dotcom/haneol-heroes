@@ -27,6 +27,7 @@ const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 var way := PackedVector2Array()
 var tails: Array[PackedVector2Array] = []
 var forks: Array[PackedVector2Array] = []
+var ctx: SkillContext       ## 이 획을 그은 시전 (짝패 나비가 제 먹만 걷는다)
 var wide := 100.0
 var life := 3.0
 var _hairs: Array = []      ## 붓결: [길, 굵기, 색, 어디서, 어디까지, 어느 갈래 (-1 = 몸)]
@@ -43,6 +44,7 @@ static func start(ctx: SkillContext, a: Vector2, b: Vector2, p_wide: float, card
 	var n := SaInkPathFx.new()
 	ctx.add_to_world(n, a)
 	n.wide = p_wide
+	n.ctx = ctx
 	n.life = p_life
 	n._plan(b - a, cards, whole)
 	n._low = Node2D.new()
