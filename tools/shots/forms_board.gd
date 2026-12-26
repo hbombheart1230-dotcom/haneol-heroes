@@ -8,6 +8,7 @@ const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"
 const LEN := {&"tap": 270, &"dash": 210, &"charge": 330, &"counter": 330}
 const LEAD := 12  ## 쓰기 전 틀
 const SIZE := 480
+const TALL := 600
 
 
 func _initialize() -> void:
@@ -70,7 +71,7 @@ func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
 			b.apply(u)
 	for i in 200:
 		await process_frame
-	var spot := ShotStage.brazier_spot(main) + Vector2(0, 120)
+	var spot := ShotStage.brazier_spot(main) + Vector2(0, 260)
 	ShotStage.move_hero(main, spot)
 	FxLayer.numbers_hidden = true
 	var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), spot + Vector2(0, -190))
@@ -94,7 +95,7 @@ func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
 	caster.aim.dir = Vector2.UP
 	if slot == &"dash":
 		ShotStage.move_hero(main, spot - Vector2(player.dash_distance * 0.5, 0))
-	var mid := spot + Vector2(0, -60)
+	var mid := spot + Vector2(0, -80)
 	var shots: Array[Image] = []
 	var lost: Array[int] = []
 	var hits: Array = []
@@ -118,9 +119,10 @@ func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
 		var k := img.get_width() / root.get_visible_rect().size.x
 		var to := root.get_canvas_transform()
 		var w := img.get_width()
-		var top := clampi(int((to * mid).y * k) - w / 2, 0, img.get_height() - w)
-		img = img.get_region(Rect2i(0, top, w, w))
-		img.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
+		var tall := w * TALL / SIZE
+		var top := clampi(int((to * mid).y * k) - tall / 2, 0, img.get_height() - tall)
+		img = img.get_region(Rect2i(0, top, w, tall))
+		img.resize(SIZE, TALL, Image.INTERPOLATE_LANCZOS)
 		img.convert(Image.FORMAT_RGB8)
 		shots.append(img)
 		var sum := 0
@@ -158,23 +160,24 @@ func _save(out: String, tag: String, shots: Array[Image], lost: Array[int], hits
 	if peak - first > 20:  # 첫 타와 가장 센 때가 따로인 기술: 둘 다
 		at = [first + 2, (first + peak) / 2, peak - 6, peak + 2, peak + 10, peak + 28]
 	at = at.map(func(f: int) -> int: return clampi(f, 0, shots.size() - 1))
-	var strip := Image.create(SIZE * 6, SIZE, false, Image.FORMAT_RGB8)
+	var strip := Image.create(SIZE * 6, TALL, false, Image.FORMAT_RGB8)
 	for i in 6:
-		strip.blit_rect(shots[at[i]], Rect2i(0, 0, SIZE, SIZE), Vector2i(SIZE * i, 0))
+		strip.blit_rect(shots[at[i]], Rect2i(0, 0, SIZE, TALL), Vector2i(SIZE * i, 0))
 	strip.save_jpg("%s/%s.jpg" % [out, tag], 0.88)
 	var cells := range(maxi(cast_f - 6, 0), shots.size(), 6)
 	var small := 240
-	var grid := Image.create(small * 10, small * ceili(cells.size() / 10.0), false, Image.FORMAT_RGB8)
+	var high := 300
+	var grid := Image.create(small * 10, high * ceili(cells.size() / 10.0), false, Image.FORMAT_RGB8)
 	for i in cells.size():
 		var s := shots[cells[i]].duplicate() as Image
-		s.resize(small, small, Image.INTERPOLATE_BILINEAR)
-		grid.blit_rect(s, Rect2i(0, 0, small, small), Vector2i(small * (i % 10), small * (i / 10)))
+		s.resize(small, high, Image.INTERPOLATE_BILINEAR)
+		grid.blit_rect(s, Rect2i(0, 0, small, high), Vector2i(small * (i % 10), high * (i / 10)))
 	grid.save_jpg("%s/%s_all.jpg" % [out, tag], 0.82)
-	var fast := Image.create(small * 10, small * 3, false, Image.FORMAT_RGB8)  # 몸짓과 획이 함께인가: 쓴 뒤 0.03초마다
+	var fast := Image.create(small * 10, high * 3, false, Image.FORMAT_RGB8)  # 몸짓과 획이 함께인가: 쓴 뒤 0.03초마다
 	for i in 30:
 		var s := shots[mini(cast_f - 2 + i * 2, shots.size() - 1)].duplicate() as Image
-		s.resize(small, small, Image.INTERPOLATE_BILINEAR)
-		fast.blit_rect(s, Rect2i(0, 0, small, small), Vector2i(small * (i % 10), small * (i / 10)))
+		s.resize(small, high, Image.INTERPOLATE_BILINEAR)
+		fast.blit_rect(s, Rect2i(0, 0, small, high), Vector2i(small * (i % 10), high * (i / 10)))
 	fast.save_jpg("%s/%s_fast.jpg" % [out, tag], 0.85)
 	var mark := shots[mini(peak + 2, shots.size() - 1)].duplicate() as Image
 	for h: Array in hits:
