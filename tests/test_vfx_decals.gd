@@ -224,3 +224,15 @@ func test_reveal_front_starts_at_the_middle_of_an_atlas_cell() -> void:
 	var code := (load("res://shaders/ink_decal.gdshader") as Shader).code
 	assert_str(code).contains("from_mid = sign(VERTEX)")
 	assert_str(code).contains("float r = length(from_mid)")
+
+
+## 묶음 그림의 한 칸은 감기지 않고, 일렁임은 칸 크기만큼만 (칸 밖으로 밀리면 테두리에서 곧게 잘린다). 한 장짜리 그림은 그대로.
+func test_atlas_cell_is_not_twisted_out_of_its_cell() -> void:
+	var v := MoveVfxTable.data().vfx(&"칼3").duplicate() as SkillVfxData
+	v.twist = 0.6
+	v.flicker = 0.8
+	assert_float(v.cell_share()).is_equal_approx(0.25, 0.001)
+	assert_that(v.ink_color(1.0, 0.5)).is_equal(VfxRamp.pack(1.0, 0.2, 0.0, 0.5, v.ramp))
+	v.decal = InkNoise.texture()
+	assert_float(v.cell_share()).is_equal(1.0)
+	assert_that(v.ink_color(1.0, 0.5)).is_equal(VfxRamp.pack(1.0, 0.8, 0.6, 0.5, v.ramp))
