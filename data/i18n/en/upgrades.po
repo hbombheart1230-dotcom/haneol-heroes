@@ -1505,6 +1505,32 @@ msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
 
+
+
+#: data/upgrades/sejong_major.tres
+msgid "정음진 · 흩날리는 글자"
+msgstr "True Sounds · Flying Letters"
+
+#: data/upgrades/sejong_major.tres
+msgid "글자가 사방으로 난다"
+msgstr "Letters burst all around"
+
+#: data/upgrades/sejong_major.tres
+msgid "고리가 끝날 때 큰 글자들이\n휘돌며 졸병을 쓸어 낸다"
+msgstr "As the ring ends, great letters\nswirl out and sweep grunts away"
+
+#: data/upgrades/sejong_major.tres
+msgid "정음진 · 찍히는 글자"
+msgstr "True Sounds · Stamped Letter"
+
+#: data/upgrades/sejong_major.tres
+msgid "획이 모여 글자로 찍힌다"
+msgstr "Strokes form a letter"
+
+#: data/upgrades/sejong_major.tres
+msgid "흩어진 획이 가장 센 적에게 모여\n한 글자로 찍힌다"
+msgstr "Scattered strokes meet on the strongest foe\nand stamp a single letter"
+
 msgid "글자가 더 멀리까지 돈다"
 msgstr "Letters spin farther out"
 
@@ -1555,3 +1581,75 @@ msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
 msgid "꽃잎이 센 적에게 쏟아진다"
 msgstr "Petals pour on the strongest"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성 · 쏟아지는 별"
+msgstr "Meteor · Star Shower"
+
+#: data/upgrades/sejong_major.tres
+msgid "작은 별이 더 떨어진다"
+msgstr "More small stars fall"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성이 떨어진 자리에서 바깥으로\n작은 별이 쏟아져 졸병을 쓸어 낸다"
+msgstr "Small stars pour outward from the impact\nand sweep grunts away"
+
+#: data/upgrades/sejong_major.tres
+msgid "유성 · 꽂히는 별"
+msgstr "Meteor · Homing Stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "별 셋이 큰 유성이 된다"
+msgstr "Three stars become one"
+
+#: data/upgrades/sejong_major.tres
+msgid "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
+msgstr "Circling stars merge into one meteor\nand crash on the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "성좌진 · 터지는 별"
+msgstr "Constellation · Bursting Stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "별자리가 떼를 꿰고 터진다"
+msgstr "Star lines burst the crowd"
+
+#: data/upgrades/sejong_major.tres
+msgid "별빛이 적들을 줄줄이 이은 뒤 한꺼번에 터져\n졸병을 바깥으로 튕겨 낸다"
+msgstr "Starlight links foe to foe, then bursts\nand throws grunts outward"
+
+#: data/upgrades/sejong_major.tres
+msgid "성좌진 · 모이는 별빛"
+msgstr "Constellation · Gathered Light"
+
+#: data/upgrades/sejong_major.tres
+msgid "별빛이 센 적에게 모인다"
+msgstr "Starlight hits one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "별마다 빛이 가장 센 적에게 모여\n한 줄기로 내리꽂힌다"
+msgstr "Light from each star gathers\nand strikes the strongest foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 도는 그늘"
+msgstr "Sundial · Sweeping Shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "긴 그늘이 한 바퀴 쓴다"
+msgstr "A long shade sweeps round"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+msgstr "The hand casts a long shade that sweeps round,\nhitting and slowing grunts"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 · 멎은 바늘"
+msgstr "Sundial · Stopped Hand"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 센 적에게 꽂힌다"
+msgstr "The hand stabs one foe"
+
+#: data/upgrades/sejong_major.tres
+msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
+msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"

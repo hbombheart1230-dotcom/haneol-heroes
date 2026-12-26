@@ -5,6 +5,7 @@ extends Node2D
 ## 시간은 _process (멈춤·느린 시간 그대로).
 
 const SEGS := 18
+const GROUP := &"ink_dragon"
 
 var data: InkDragonData
 var dir: Vector2 = Vector2.RIGHT
@@ -39,6 +40,7 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.size_k = GrowthStep.k(d.size_by_stage, level)
 	fx.side = sweep_side(fx.dir, fx.half)
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
+	fx.add_to_group(GROUP)
 	ctx.add_to_world(fx, center)
 	StrokeReveal.attach(fx, Vector2.RIGHT, StrokeReveal.data().dragon_tail_dry)  # 붓 획 그어짐 (12-16 '가'): 몸 띠 꼬리부터 마름
 	var fr := YiFinisherFrame.get_default()

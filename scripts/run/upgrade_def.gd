@@ -25,6 +25,8 @@ extends Resource
 ## 갈래 (UpgradePool.branches의 BranchDef.id, 사용자 12-08 카드 개편 '가'). 비면 공용 (발놀림·막기 등).
 @export var branch: StringName = &""
 @export var mods: Array[StatMod] = []
+## 변형(side)을 직접 골랐을 때만 mods 위에 더 얹는 값 (32, 메인 12-26: 저절로 붙는 쪽을 골라도 아무 일 없으면 쓸모없는 패). 저절로 붙을 때는 안 얹는다.
+@export var chosen_mods: Array[StatMod] = []
 ## 이 성장이 건드린 기술의 이펙트 강화 단계를 얼마나 올리는지 (큰 변형은 크게).
 @export var vfx_level_gain: int = 1
 ## 형 (사용자 12-13 '추천' 1): 같은 기술 칸(tap·dash·charge·counter)의 큰 변형끼리 하나만. 하나를 고르면 그 칸의 다른 형은

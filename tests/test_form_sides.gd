@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 대신 쓸어버리기·몰아치기 두 장. 순신만 켜짐, 다른 영웅은 예전 완성 그대로.
 
 const SLOTS := [&"tap", &"dash", &"charge", &"counter"]
-const READY := [["sejong", &"tap"], ["shin_saimdang", &"charge"], ["shin_saimdang", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
+const READY := [["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"charge"], ["sejong", &"counter"],
+	["shin_saimdang", &"charge"], ["shin_saimdang", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
 
 
 func _hero(id: String) -> HeroData:
@@ -25,8 +26,7 @@ func test_other_heroes_keep_the_auto_finish() -> void:
 	for id: String in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		var h := _hero(id)
 		for slot: StringName in SLOTS:
-			if not (id == "sejong" and READY.has([id, slot])):  # 세종은 제 가지에서 켠다
-				assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_equal(READY.has([id, slot]))
+			assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_equal(READY.has([id, slot]))
 			assert_int(h.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot).size()).is_equal(1)
 
 
@@ -112,3 +112,73 @@ func test_form_comes_before_pair_in_a_row_of_picks() -> void:
 			PairCards.mix(b, {}, hand, rng)
 		assert_str(String(hand[0].side)).is_equal("sweep")
 		assert_bool(hand.any(func(u: UpgradeDef) -> bool: return u.pair.size() == 2)).is_false()
+
+
+## 광개토식 틀 (완성은 side가 빈 셋째 패, 변형 둘은 그 위에 얹힘): 순신 자료를 본떠 가짜로 만든다.
+func _third_card_build() -> Array:
+	var b := _build()
+	b.hero.major_pool = b.hero.major_pool.duplicate(true)
+	var fin: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"sign_storm")[0]
+	fin.side = &""  # 완성 = 쓸어버리기도 몰아치기도 아닌 셋째 패
+	var two: Array[UpgradeDef] = []
+	for s: StringName in [&"sweep", &"focus"]:
+		var u := UpgradeDef.new()
+		u.id = StringName("fake_" + String(s))
+		u.title = "가짜 " + String(s)
+		u.side = s
+		u.form_of = &"tap"
+		u.weight = 0.0
+		u.max_stacks = 1
+		var m := StatMod.new()
+		m.target = &"tap"
+		m.property = &"recut_time"
+		m.op = StatMod.Op.ADD
+		m.value = 1.0
+		u.mods = [m]
+		two.append(u)
+		b.hero.major_pool.upgrades.append(u)
+	return [b, fin, two]
+
+
+func test_third_card_finish_stays_and_both_forms_still_come() -> void:
+	var parts := _third_card_build()
+	var b: RunBuild = parts[0]
+	var fin: UpgradeDef = parts[1]
+	var two: Array = parts[2]
+	_finish(b, &"tap")
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 그대로 붙음
+	assert_bool(b.pending_forms.has(&"tap")).is_true()
+	assert_object(FormSides.auto_of(b.hero, &"tap")).is_null()  # side 없는 완성은 걷을 대상이 아님
+	var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
+	var hand: Array[UpgradeDef] = [normal, normal, normal]
+	assert_str(String(FormSides.mix(b, hand))).is_equal("tap")
+	assert_str(String(hand[0].side)).is_equal("sweep")
+	assert_str(String(hand[1].side)).is_equal("focus")
+	assert_object(hand[2]).is_same(normal)
+	var before := float(b.hero.kit.tap.recut_time)
+	b.apply(two[1])
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 남고
+	assert_float(float(b.hero.kit.tap.recut_time) - before).is_equal_approx(1.0, 0.0001)  # 고른 변형 값이 얹힘
+	assert_bool(b.pending_forms.has(&"tap")).is_false()
+
+
+## 고른 몫 (chosen_mods): 저절로 붙은 쪽을 골라도 값이 더 얹힌다 (32, 메인 12-26: 골라도 1.00배면 쓸모없는 패).
+func test_choosing_the_auto_side_adds_the_chosen_share() -> void:
+	var b := _build()
+	_finish(b, &"charge")
+	var sk := b.hero.kit.charge as BladeStormSkill
+	var auto_deg := sk.side_deg
+	var auto_cuts := sk.side_cuts
+	assert_int(auto_cuts).is_greater(0)  # 완성 = 번지는 바람이 저절로
+	var sweep: UpgradeDef = FormSides.cards(b.hero, &"charge")[0]
+	b.apply(sweep)
+	assert_int(sk.side_cuts).is_equal(auto_cuts)  # 완성 값은 두 번 얹히지 않고
+	assert_float(sk.side_deg).is_greater(auto_deg)  # 고른 몫만 더 얹힌다
+	var b2 := _build()
+	_finish(b2, &"charge")
+	var focus: UpgradeDef = FormSides.cards(b2.hero, &"charge")[1]
+	var sk2 := b2.hero.kit.charge as BladeStormSkill
+	var extra_before := sk2.extra_cuts
+	b2.apply(focus)
+	assert_int(sk2.side_cuts).is_equal(0)  # 번지는 바람은 걷히고
+	assert_int(sk2.extra_cuts).is_greater(extra_before)  # 외줄기의 고른 몫이 얹힌다

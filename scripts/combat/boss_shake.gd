@@ -52,11 +52,11 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 			continue
 		if on_me:
 			if o.age() >= d.shake_delay:
-				o.shatter()
+				o.shatter(e)
 				n += 1
 		elif o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k:  # 누구에게 붙었든 대장 몸을 덮으면 (실측 12-22)
 			if _dwelt([e.get_instance_id(), o.get_instance_id()], now, d.shake_delay):
-				o.shatter()
+				o.shatter(e)
 				n += 1
 		else:
 			_seen.erase([e.get_instance_id(), o.get_instance_id()])

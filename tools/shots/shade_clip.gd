@@ -75,6 +75,11 @@ func _run() -> void:
 	var boss: EnemyData = load("res://data/enemies/boss_general.tres")
 	_spawn(spawner, player, soldier, 8, 230.0, 0.3)
 	_spawn(spawner, player, boss, 1, 330.0, -PI / 2.0)
+	var shade_foe: EnemyData = load("res://data/enemies/myeong_shadow.tres")  # 나란히 비교: 명량 적 그림자 사본 (먹빛)
+	var sf := spawner.spawn_at(shade_foe, player.global_position + Vector2(-150, -20))
+	if sf:
+		sf.health.max = 9999999
+		sf.health.current = 9999999
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
