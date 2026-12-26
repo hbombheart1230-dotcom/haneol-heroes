@@ -236,6 +236,22 @@ func test_others_hold_while_the_pair_attacks() -> void:
 	other.free()
 
 
+## 쉬게 하는 것은 어려움까지: 지옥에서는 협공 동안에도 다른 적이 친다 (메인 12-26, FoePairData.hush_until).
+func test_others_keep_attacking_in_hell() -> void:
+	for mode in 3:
+		a.difficulty_mode = mode
+		b.difficulty_mode = mode
+		var other := _foe(Vector2(-400, 200))
+		pairs.pair(a, b)
+		for step: FoePairs.Step in [FoePairs.Step.CALL, FoePairs.Step.HERD, FoePairs.Step.AMBUSH]:
+			_run(8.0, func() -> bool: return pairs.step == step)
+			assert_int(pairs.step).is_equal(step)
+			_run(0.05)
+			assert_bool(other.attack.hold_left > 0.0).override_failure_message("난이도 %d 차례 %d" % [mode, step]).is_equal(mode < 2)
+		_run(4.0, func() -> bool: return pairs.step == FoePairs.Step.REST)
+		other.free()
+
+
 ## 한 번도 외치지 않은 짝이 쓰러진 것은 깨진 협공이 아니다 (글 없음, 머뭇거림만).
 func test_no_break_text_before_the_first_shout() -> void:
 	pairs.pair(a, b)

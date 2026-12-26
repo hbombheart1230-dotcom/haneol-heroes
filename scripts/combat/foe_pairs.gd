@@ -88,7 +88,7 @@ func tick(delta: float) -> void:
 		_delay()
 		return
 	left -= delta
-	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
+	if step != Step.REST and herder.difficulty_mode < data.hush_until:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
 		for c in sp.get_children():
 			var o := c as Enemy
 			if o and o != herder and o != waiter and o.attack and not (o.data and o.data.is_boss):
