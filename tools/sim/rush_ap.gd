@@ -256,7 +256,7 @@ static var course := false
 ## 고른 난이도의 단계 (0 보통 · 1 어려움 · 2 지옥). 없는 이름이면 -1 (목록은 조용히 보통을 주므로, 그 판도 WRONGDIFF가 되게).
 static func diff_want() -> int:
 	if course:
-		return FoeHunt.level() if FoeHunt.on() else last_ran
+		return int(FoeHunt.rung(FoeHunt.stage_index)["level"]) if FoeHunt.on() else last_ran
 	var e := DifficultyList.get_default().entry(GameSettings.difficulty_id)
 	return e.level if e and e.id == GameSettings.difficulty_id else -1
 
