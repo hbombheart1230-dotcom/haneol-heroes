@@ -28,8 +28,13 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	TickDelay.after(ctx.player.get_parent(), ink.duration + delay, func() -> void:
 		if rise(mine, line, home):
 			lift_ink(ctx)
-			VfxClear.hurry([ink._bloom_of(ink.finale_vfx)], (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
+			VfxClear.hurry(inks(ink), (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
 	return null
+
+
+## 걷을 먹: 끝에 터진 꽃 (완성은 베낀 그림으로 터진다).
+static func inks(s: InkBleedSkill) -> Array:
+	return [s._bloom_of(s.finale_vfx)]
 
 
 ## 적마다 붙는 맞음 그림이 없는 발묵 (나비의 한 번은 나비가 긋는 획 몇만 보인다).

@@ -187,6 +187,32 @@ func test_the_ink_runs_forward_and_never_repaints() -> void:
 	assert_array(d._items).is_equal([other, far])
 
 
+## 완성은 베낀 그림으로 터진다: 화폭과 발묵 모두 화면에 나간 그 그림이 걷힌다 (독립 검토 12-26).
+func test_the_finished_bursts_are_cleared_too() -> void:
+	var canvas := _full(&"charge", &"").hero.kit.charge as CanvasSkill
+	assert_object(canvas._ink_only(canvas.final_vfx)).is_not_same(canvas.final_vfx)
+	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
+	var f: Feedback = auto_free(Feedback.new())
+	var d: VfxDecals = auto_free(VfxDecals.new())
+	d.visible = false
+	add_child(d)
+	d.set_process(false)
+	var was := Feedback.instance
+	Feedback.instance = f
+	f.decals = d
+	for pair: Array in [[canvas._ink_only(canvas.final_vfx), SynergyScrollBloom.inks(canvas)], [canvas._ink_only(canvas.beat_vfx), SynergyScrollBloom.inks(canvas)],
+			[ink._bloom_of(ink.finale_vfx), SynergyInkButterfly.inks(ink)]]:
+		d._items.clear()
+		d._items.append({"data": pair[0], "pos": Vector2.ZERO, "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0})
+		var c := VfxClear.hurry(pair[1], Vector2.ZERO, 150.0, 0.1)
+		c.set_process(false)
+		for i in 9:
+			c.step(DT)
+			d.step(DT)
+		assert_array(d._items).is_empty()
+	Feedback.instance = was
+
+
 func test_the_petals_differ_and_stay_inside_the_flower() -> void:
 	var wide := {}
 	for p in ScrollBloomFx.PETALS:
