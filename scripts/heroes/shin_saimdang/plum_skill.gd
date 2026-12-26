@@ -52,7 +52,7 @@ extends SkillDef
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
 @export var petal_hops: int = 0
 @export_group("변형 (32, PlumForms)")
-## 튀는 꽃잎: 가지가 적에서 적으로 뻗으며 치는 피해 (매화 피해의 몫). 꽃비: 가장 센 적에게 쏟아지는 피해 모두. 둘 다 0이면 완성 그대로.
+## 튀는 꽃잎: 꽃잎이 가지 테에서 떠나 적에서 적으로 튀며 치는 피해 (매화 피해의 몫). 꽃비: 가장 센 적에게 쏟아지는 피해 모두. 둘 다 0이면 완성 그대로.
 @export var branch_ratio: float = 0.0
 @export var rain_ratio: float = 0.0
 @export_group("큰 변형 · 꽃비")
@@ -93,6 +93,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	CritterPile.slam(ctx, beats)  # 늘 있는 능력: 쌓인 벌레가 문턱을 넘었으면 큰 나비 한 방 (아니면 지금 그대로)
 	var hits := 0
+	var shown := []  # 넓게의 가지 테: 튀는 꽃잎이 여기서 떠난다
 	if beats <= 1:
 		for en in ctx.enemies_in_radius(center, radius):
 			if ctx.hit(en, damage):
@@ -105,7 +106,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
 		if PlumForms.on(self):  # 고른 변형이 완성의 튀는 꽃잎을 대신한다
-			PlumForms.after(self, ctx, center, beat_interval * beats + petal_travel)
+			PlumForms.after(self, ctx, center, beat_interval * beats + petal_travel, shown)
 		else:
 			PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
 	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
@@ -125,6 +126,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var field := _field(ctx, center)
 	bees(ctx, center)
 	var tree := PlumTree.start(ctx, self, center, wide)
+	if tree:
+		shown.append(tree)
 	if field:
 		field.no_art = tree != null  # 넓게의 꽃자리는 바람에 날린 꽃잎이 내려앉은 것 (늘린 그림 한 장을 깔지 않는다)
 	var plain := vfx_impact

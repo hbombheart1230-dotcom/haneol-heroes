@@ -274,7 +274,8 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 				var was := mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property))
 				b.apply(mine)
 				seen += 1
-				if mine.id == &"major_tide":  # 물살의 일은 시너지 자료(yi_sun_sin_tide_form)가 맡고, 고른 몫은 완성의 지난 길을 31 그대로 지키는 것뿐
+				if mine.id == &"major_tide":  # 물살의 일은 시너지(yi_form_tide)가 맡는다: 고르면 켜진다 (값은 안 바뀜)
+					assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
 					continue
 				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
 					dead.append("%s %s" % [id, mine.id])
@@ -308,3 +309,32 @@ func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
 	assert_float(sk3.shade_ratio).is_equal(0.0)
 	assert_float(sk3.leave_path_time).is_equal(4.0)
 
+
+## 물살: 고르기 전·다른 변형(그림자 베기)을 고르면 꺼져 있고, 물살을 고르면 켜진다 (안 고른 사람에겐 변화 없음).
+func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
+	SynergyState.reset()
+	var b := _build()
+	_finish(b, &"dash")
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
+	var two := FormSides.cards(b.hero, &"dash")
+	b.apply(two[1])  # 그림자 베기
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
+	SynergyState.reset()
+	var b2 := _build()
+	_finish(b2, &"dash")
+	b2.apply(two[0])  # 물살
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	SynergyState.reset()
+
+
+## 물살은 변형이라 켜질 때 '짝이 맞았다' 띠가 뜨지 않는다 (짝패 둘에는 그대로 뜬다).
+func test_tide_form_shows_no_pair_banner_but_pair_cards_do() -> void:
+	SynergyState.reset()
+	var b := _build()
+	_finish(b, &"dash")
+	b.apply(FormSides.cards(b.hero, &"dash")[0])
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	assert_int(SynergyState.announce.size()).is_equal(0)
+	b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_wave")[0])
+	assert_int(SynergyState.announce.size()).is_equal(1)
+	SynergyState.reset()

@@ -51,6 +51,10 @@ func _one(base: String, spec: String) -> void:
 				for i in (int(pair[1]) if "row" in u else mini(int(pair[1]), 3)):
 					build.apply(u)
 				break
+	if a.size() > 5:  # 여섯째 칸 = 변형 카드 id (큰 변형 더미): 완성 뒤 그 변형을 고른다
+		for u: UpgradeDef in build.hero.major_pool.upgrades:
+			if String(u.id) == a[5]:
+				build.apply(u)
 	var ang := deg_to_rad(-90.0)
 	player.facing = Vector2.from_angle(ang)
 	for i in 12:

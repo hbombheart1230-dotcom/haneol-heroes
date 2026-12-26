@@ -89,6 +89,8 @@ extends SkillDef
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 완전한 원은 안 씀(12-18): 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 줄로.
 @export var radial_blades: int = 0
+## 졸병(대장·중장 아닌 적)이 부채에 맞는 몫 배 (뻗는 검: 검기 몫이 작아 떼 쪽을 이 값으로 맞춤). 1 = 같게.
+@export var crowd_k: float = 1.0
 ## 검기 줄이 퍼지는 부채 (도). 360이면 예전 사방 바퀴.
 @export var blade_fan_deg: float = 120.0
 ## 검기 한 줄이 날아가는 시간 (초) × 760px/s = 길이 (12-18: 0.6 → 0.75, 길이 ×1.25). 칼물결이 겹마다 ×1.1.
@@ -241,6 +243,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var m0: float = mults.get(en.get_instance_id(), 0.0)
 		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:
 			amount = roundi(dmg * m0 / en._damage_mult)
+		if crowd_k != 1.0 and StrongestFoe.rank(en) < 2:
+			amount = maxi(roundi(amount * crowd_k), 1)
 		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
 			n += 1
 			hit_en.append(en)
@@ -340,56 +344,14 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 			TAU * k / float(maxi(jet_strands, 1)), jet_depth))
 
 
-## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형; 해룡참 칼 갈래 간판도 부른다). 반환: 쏜 수.
-## art: 있으면 곧은 획 대신 이 그림 (해룡참 완성의 초승달 검기). look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
+## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형; 해룡참 칼 갈래 간판도 부른다). 반환: 쏜 수. 셈은 CounterBlades.
 func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0,
 		art: Texture2D = null, art_size: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> int:
-	var count := radial_blades if n < 0 else n
-	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
-	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
-	for i in count:
-		var dir := blade_dir(aim, i, count)
-		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
-			pr.direction = dir
-			pr.speed = 760.0
-			pr.lifetime = blade_life
-			pr.trail_len = blade_trail_px if trail_px < 0.0 else trail_px
-			pr.trail_color = blade_trail_color
-			pr.emerge_px = blade_emerge_px + [0.0, 0.1, 0.05][i % 3] * radius  # 나오는 자리를 앞뒤로 엇갈려 부채살처럼 붙지 않게 (astra)
-			if look_k < 1.0:
-				pr.modulate = Color(look_k, look_k, lerpf(look_k, 1.0, 0.3))
-			pr.pierce = true
-			pr.view_only = n < 0  # 뻗는 검(큰 변형): 화면 안의 적만
-			pr.damage = blade_damage
-			pr.knockback = blade_push
-			pr.size_scale = 1.3
-			if blade_art:  # 가늘고 짧은 먹 검기 한 획 + 흰 붓결 심 (사용자 12-22 "물방울 덩어리 별로": 물마루 그림 뺌)
-				pr.art = blade_art
-				pr.art_size = blade_art_size * Vector2(1.0, look_k * (0.85 if count > 2 and (i == 0 or i == count - 1) else 1.0))  # 양 끝은 가늘게 (가운데 전진 강조)
-				pr.wave_style = true
-				pr.flicker = blade_flicker
-			if art:
-				pr.art = art
-				pr.art_size = art_size
-				pr.modulate = tint
-				pr.ghosts = 2
-			elif tint != Color.WHITE:  # 곧은 획 머리에만 물빛 (순백 쐐기로 안 보이게). 자취는 modulate에 곱해지니 나눠 두어 29 색 그대로
-				pr.modulate = tint
-				pr.trail_color = Color(blade_trail_color.r / maxf(tint.r, 0.01), blade_trail_color.g / maxf(tint.g, 0.01), blade_trail_color.b / maxf(tint.b, 0.01), blade_trail_color.a))
-		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
-			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
-				blade_rake_interval, 24)
-			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)
-	return count
+	return CounterBlades.fire(self, ctx, n, look_k, trail_px, art, art_size, tint)
 
 
-## 검기 i번째 방향: 겨눈 쪽 부채 blade_fan_deg를 count칸으로 나눈 칸 가운데. 360 이상이면 예전 사방 고르게.
 func blade_dir(aim: Vector2, i: int, count: int) -> Vector2:
-	if blade_fan_deg >= 360.0:
-		return Vector2.from_angle(aim.angle() + TAU * i / float(count))
-	var half := deg_to_rad(blade_fan_deg) * 0.5
-	var t := (float(i) + 0.5) / float(count)  # 칸 가운데 (8줄 ±52.5°, 2줄 ±30°)
-	return Vector2.from_angle(aim.angle() + lerpf(-half, half, t))
+	return CounterBlades.blade_dir(self, aim, i, count)
 
 
 static func staged(d: CounterSlashSkill) -> CounterSlashSkill:

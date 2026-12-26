@@ -181,6 +181,13 @@ property = &"blade_fan_deg"
 op = 0
 value = 40.0
 
+[sub_resource type="Resource" id="Mod_major_radial_3"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"crowd_k"
+op = 1
+value = 1.1
+
 [sub_resource type="Resource" id="Up_major_radial"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -196,7 +203,7 @@ icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1"), SubResource("Mod_major_radial_2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1"), SubResource("Mod_major_radial_2"), SubResource("Mod_major_radial_3")])
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")

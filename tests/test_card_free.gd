@@ -145,11 +145,17 @@ func test_side_mode_reach_ends_at_the_screen() -> void:
 	CardFree.on = false
 
 
-## 보통 전장: 범위 끝이 걸리지 않는다 (같은 기술을 같은 값으로).
+## 보통 전장: 범위 끝이 걸리지 않는다 (같은 기술을 같은 값으로). 칼바람·울돌목은 크기를 단계표에서 읽으니(32 한 붓) 그 밖의 반지름 기술로 본다.
 func test_normal_stage_reach_is_not_capped() -> void:
 	var g := SkillGrowthData.get_default()
 	assert_float(g.free_cap(HEROES[0].kit.tap, &"radius")).is_equal(INF)
-	var sk := HEROES[0].kit.charge.duplicate() as SkillDef
+	var sk: SkillDef = null
+	for h: HeroData in HEROES.slice(1):
+		for s: Variant in [h.kit.tap, h.kit.charge, h.kit.dash, h.kit.counter]:
+			if sk == null and s is SkillDef and "radius" in s and float(s.get("radius")) > 0.0 and g.applies(s):
+				sk = s
+	assert_object(sk).is_not_null()
+	sk = sk.duplicate() as SkillDef
 	sk.set("radius", 5000.0)
 	sk.vfx_level = 0
 	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.judge_size(sk))
