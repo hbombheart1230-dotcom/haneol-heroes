@@ -6,6 +6,14 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 
 ## 마지막 바퀴가 끝난 뒤 시작까지 (초): 판이 깨져 흩어질 때.
 @export var wait: float = 0.05
+@export_group("미리 알림 (판이 도는 동안, SundialForms.Omen)")
+## 바늘의 끝과 축 뒤 뿌리 (px), 도는 내내 굵어지는 바늘의 굵기 (px, 처음 → 끝), 도는 그늘이 바늘 뒤로 벌어지는 각 (라디안, 끝).
+@export var needle_reach: float = 360.0  ## 맞는 끝 340 + 졸병 몸 20
+@export var needle_back: float = 60.0
+@export var omen_thick: Vector2 = Vector2(220, 300)
+@export var omen_wake: float = 1.2
+## 멎은 바늘: 판에서 떠오르듯 그림자가 처지는 거리 (px, 끝).
+@export var omen_lift: float = 26.0
 @export_group("도는 그늘 (쓸어버리기)")
 ## 한 바퀴 도는 시간, 처음 뻗는 시간, 다 돌고 걷히는 시간 (초).
 @export var turn_time: float = 0.62
@@ -15,7 +23,10 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_reach: float = 340.0
 ## 바늘의 두께만큼 뒤까지 맞는 각 (라디안): 바늘에 막 밟힌 적도 맞는다.
 @export var turn_band: float = 0.3
-@export var turn_trails: int = 3
+## 바늘 뒤로 끌리는 그늘 (해시계 판 그림의 눈금 자리): 벌어지는 각 (라디안), 짙기.
+@export var turn_wake: float = 2.4
+@export var wake_color: Color = Color(1, 1, 1, 0.85)
+@export var turn_trails: int = 2
 @export var turn_gap: float = 0.13
 ## 닿은 졸병이 느려지는 정도와 시간 (초), 제자리에서 젖혀지는 크기, 흔들림. 대장·중장은 맞지 않는다 (떼의 몫, 메인 12-26).
 @export var turn_slow: float = 0.35
@@ -27,19 +38,22 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_rise: float = 0.28
 @export var stab_hold: float = 0.12
 @export var stab_fall: float = 0.08
-@export var stab_stay: float = 0.3
+@export var stab_stay: float = 0.5
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var stab_lock: float = 0.1
 @export var stab_hit: float = 60.0
-## 바늘이 도는 각, 멎으며 되튀는 각 (라디안), 바늘 길이 (px), 꽂히기 전 물러나는 거리와 들리는 높이 (px).
-@export var stab_swing: float = 2.8
+## 바늘이 적어도 도는 각, 멎으며 되튀는 각 (라디안), 꽂히기 전 들리는 거리 (px), 내려꽂히는 쪽 (1 아래마다 옆으로).
+@export var stab_swing: float = 1.2
 @export var stab_kick: float = 0.09
-@export var stab_needle: float = 230.0
-@export var stab_back: float = 70.0
-@export var stab_lift: float = 110.0
+@export var stab_lift: float = 170.0
+@export var stab_lean: float = 0.42
+## 꽂히는 순간 바늘에 도는 금빛과 그 시간 (초), 바닥에 눕는 그림자의 길이 (바늘의 몫).
+@export var stab_gold: Color = Color(1.0, 0.8, 0.36)
+@export var stab_gold_time: float = 0.22
+@export var stab_shadow: float = 0.6
 ## 꽂힌 뒤 몸 위로 보이는 시간 (초), 꽂힌 자리의 돌·금 크기 (px), 흔들림, 짧은 멎음 (초).
-@export var stab_over: float = 0.12
-@export var stab_land: float = 200.0
+@export var stab_over: float = 0.05
+@export var stab_land: float = 240.0
 @export var stab_shake: float = 0.5
 @export var stab_stop: float = 0.08
 ## 닿은 뒤 멈칫하고 더 박히는 거리 (px)와 그 시간 (초).

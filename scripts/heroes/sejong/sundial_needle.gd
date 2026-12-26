@@ -7,7 +7,7 @@ const ART := preload("res://assets/vfx/sundial_hand.png")
 const ROOT := 0.01   ## 그림에서 바늘의 뿌리와 끝이 놓인 자리 (폭의 몫), 곧은 날은 높이의 가운데
 const TIP := 0.8
 const EDGE := 0.505
-const THICK := 160.0  ## 그림 높이 (px): 완성의 바늘과 같은 굵기
+const THICK := 300.0  ## 그림 높이 (px)
 const SHADOW := Color(0.08, 0.05, 0.03, 0.45)
 
 var _pts := PackedVector2Array()

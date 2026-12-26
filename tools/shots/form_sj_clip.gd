@@ -80,7 +80,7 @@ func _run() -> void:
 		player.facing = Vector2.UP
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
-		for f in fire + 120:
+		for f in fire + (180 if slot == "counter" else 120):
 			if f == fire + (63 if slot == "charge" else 0) and slot in ["charge", "counter"]:  # 튕기고 멎는 것이 보이게
 				for e in foes.slice(1):
 					e.set_physics_process(true)
@@ -97,12 +97,13 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var ms := int((f - fire) * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f == fire - 6 or (f >= fire and ((f - fire) % 5 == 0 or (slot == "dash" and f - fire in range(22, 44, 2)) or (slot == "charge" and f - fire in range(66, 90, 2)))):  # 꽂히는 때는 촘촘히
+			var ms0 := roundi((f - go) * 1000.0 / 60.0)  # 해시계는 누른 때부터 (판이 도는 동안도)
+			if (slot == "counter" and f >= go + 48 and (f - go) % 6 == 0) or f == fire - 6 or (f >= fire and ((f - fire) % 5 == 0 or (slot == "dash" and f - fire in range(22, 44, 2)) or (slot == "charge" and f - fire in range(66, 90, 2)))):  # 꽂히는 때는 촘촘히
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
 				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -150)) * k
 				var side := img.get_width()
-				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms) if f >= fire else "before"], 0.9)
+				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms0) if slot == "counter" else ("%04d" % ms) if f >= fire else "before"], 0.9)
 		print("[글] %s 대장 -%d 졸병 합 -%d (%d명)" % [mode, _lost(foes.slice(0, 1)), _lost(foes.slice(1)), crowd])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines))

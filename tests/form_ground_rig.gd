@@ -61,7 +61,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 		sum += int(e.get_meta(&"raw"))
 		e.free()
 	for c in get_children():
-		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter or c is TickDelay or c is SundialShade or c is SundialTurnFx or c is SundialStabFx or c is StarPopFx or c is StarGatherFx:
+		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter or c is TickDelay or c is SundialShade or c is SundialTurnFx or c is SundialStabFx or c is SundialForms.Omen or c is StarPopFx or c is StarGatherFx:
 			c.free()
 	player.free()
 	return {"모두": sum, "대장": first}
