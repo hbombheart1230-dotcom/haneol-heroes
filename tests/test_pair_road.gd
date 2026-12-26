@@ -70,7 +70,13 @@ func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 		var with_pair := await _on_boss(&"pair_road")
 		var alone := await _on_boss(&"")
 		k["대장 하나"] = float(_sum(with_pair)) / maxi(_sum(alone), 1)
-		k["다 맞음"] = float(_best(with_pair)) / maxi(_best(alone), 1)
+		pinned = true  # 움직이는 대장은 어느 타를 피하나에 따라 1.17~1.30배로 흔들렸다 (test_final_bolt와 같게, 12-27)
+		var still := [[Vector2(-105, 52), BOSS]]
+		var alone_hit := await _total(&"", still)
+		var pair_hit := await _total(&"pair_road", still)
+		pinned = false
+		k["다 맞음"] = float(pair_hit) / maxi(alone_hit, 1)
+		print("[form-dmg] pair_road 붙든 대장 완성 %d 짝 %d" % [alone_hit, pair_hit])
 		print("[form-dmg] pair_road 낙뢰 한 장 대장 하나 %.2f배 · 다 맞은 자리 %.2f배" % [k["대장 하나"], k["다 맞음"]])
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
 		assert_float(k["다 맞음"]).is_between(1.08, 1.25)
