@@ -25,6 +25,8 @@ const KEY := &"tide_until"
 @export var min_damage: int = 1
 ## 대장·중장 정예가 이 규칙의 기술에 맞는 몫 배 (밀리지 않는 대신 변형 '물살'은 떼 몫으로 센 변형이라 대장 몫을 낮춘다, 1 = 같게).
 @export var commander_k: float = 1.0
+## 졸병이 이 규칙의 기술에 맞는 몫 배 (1 = 같게).
+@export var crowd_k: float = 1.0
 
 ## 지금 미끄러지는 적들이 멈출 판 시각.
 static var _ends: Array[float] = []
@@ -35,9 +37,10 @@ static func clear_live() -> void:
 
 
 func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
-	if commander_k != 1.0 and mine(ctx) and (boss(en) or commander(en)):
-		return maxi(roundi(dmg * commander_k), 1)
-	return dmg
+	if not mine(ctx):
+		return dmg
+	var k := commander_k if boss(en) or commander(en) else crowd_k
+	return maxi(roundi(dmg * k), 1) if k != 1.0 else dmg
 
 
 ## 피해가 들어간 뒤 (살아남은 적만 — 죽은 몸은 처치 날림 몫). 밀었으면 이 기술의 날림 주사위는 쉰다 (한 기술 한 날림).
