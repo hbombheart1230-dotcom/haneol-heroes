@@ -47,6 +47,7 @@ func test_completion_without_a_form_still_redraws() -> void:
 
 ## 완성의 그림 (메인 12-26): 금빛 살·갈색 조각 없이, 흰 붓빛은 절반 넓이로 영웅 밖에서. 0장은 29 그대로, 변형도 짝패의 사본도 완성.
 func test_the_finish_drops_the_fans_and_shards() -> void:
+	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
 	var bare := _build(SJ, {}).hero.kit.charge as ConstellationSkill
 	assert_bool(StarForms.finished(bare)).is_false()
 	assert_int(bare.effective_hit_style()).is_equal(bare.hit_style)

@@ -7,20 +7,20 @@
 
 [sub_resource type="Resource" id="light"]
 script = ExtResource("sl_script")
-core = Color(1, 0.98, 0.9, 1)
-core_k = 0.35
+core = Color(1, 0.95, 0.75, 0.5)
+core_k = 0.18
 core_fade = 1.2
-bleed = Color(1, 0.88, 0.5, 0.35)
+bleed = Color(1, 0.88, 0.5, 0.2)
 bleed_k = 1.5
 
-; 완성 성좌진의 별 줄 (메인 12-26): link_light와 같은 붓 띠, 흰 번짐만 넓이 절반·옅게 — 땅을 하얗게 덮던 것.
+; 완성 성좌진의 별 줄 (메인 12-26): link_light와 같은 붓 띠, 흰 번짐만 넓이 절반·옅게. 거듭 그을 때 겹쳐 흰 덩어리가 되지 않게 빨리 진다.
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
 count = 0
 strip = ExtResource("2_tex")
 strip_width = 60.0
-strip_time = 1.0
+strip_time = 0.45
 strip_reveal = 0.15
 strip_light = SubResource("light")
 gold_ring = false
