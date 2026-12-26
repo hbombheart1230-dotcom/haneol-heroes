@@ -249,6 +249,25 @@ func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
 	_drop()
 
 
+## 뱃칼 이어치기(닿는 거리 286)를 쥔 채 영웅이 모든 수의 밖으로 나가면 버리고 바람을 부른다 (순신 씨앗 11: 바람이 7초 넘게 막혀 10.23초 서 있었다).
+func test_a_leftover_chain_does_not_block_the_wind() -> void:
+	var b := _far()
+	player.global_position = Vector2(0, 1100)
+	var near: EnemyAttackData
+	for d: EnemyAttackData in b.attack.patterns:
+		if d.trigger_range < 300.0:
+			near = d
+	b.attack.data = near
+	b.attack._chained = true
+	var t := 0.0
+	while t < 5.0 and not BossFarWind.blowing(b):
+		FixedGiant.of(b).tick(DT)
+		t += _run(b, DT)
+	assert_bool(b.attack.is_chaining()).is_false()
+	assert_float(t).override_failure_message("바람까지 %.2f초" % t).is_between(2.9, 3.2)
+	_drop()
+
+
 ## 만든 틀에 그리기가 먼저 돌아도 바람 그림이 지워지지 않는다 (60fps 폰에서 안 보이던 것). 갱신이 끊기면 저절로 걷힌다.
 func test_the_wind_picture_survives_its_first_frame() -> void:
 	var b := _far()
