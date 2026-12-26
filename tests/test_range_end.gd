@@ -1,0 +1,76 @@
+extends CardsV4Rig
+## 기술마다의 범위 끝 (SkillDef.range_end, 12-26): 0이면 모두의 끝 340 그대로, 정하면 상한도 고르기도 그 값. 340보다 멀리 닿는 기술은 맞는 순간 화면 안의 적만.
+
+const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+
+
+func before_test() -> void:
+	super()
+	CardFree.cap_all = true
+
+
+func after_test() -> void:
+	CardFree.cap_all = false
+	super()
+
+
+## 끝을 안 정한 기술은 상한도 고르는 끝도 화면 규칙도 예전과 같다.
+func test_skills_without_an_end_are_as_before() -> void:
+	var g := SkillGrowthData.get_default()
+	var seen := 0
+	for id: String in HEROES:
+		var kit := (load("res://data/heroes/%s.tres" % id) as HeroData).kit
+		for d: SkillDef in [kit.tap, kit.dash, kit.charge, kit.counter]:
+			if d.range_end > 0.0:
+				continue
+			seen += 1
+			assert_float(d.reach_end()).is_equal(340.0)
+			assert_bool(d.only_seen()).is_false()
+			for n in g.free_radius_props:
+				var narrow: bool = "cone_deg" in d and float(d.get("cone_deg")) <= g.narrow_cone_deg
+				var k := float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0
+				assert_float(g.free_cap(d, StringName(n))).is_equal_approx((g.free_length_cap if narrow else 340.0) / maxf(k, 0.01), 0.001)
+	assert_int(seen).is_greater_equal(12)
+
+
+func test_an_end_moves_both_the_cap_and_the_pick() -> void:
+	var g := SkillGrowthData.get_default()
+	var s := ConquerorSkill.new()
+	s.radius = 500.0
+	assert_float((g.scaled_def(s) as ConquerorSkill).radius).is_equal(340.0)
+	s.range_end = 363.0
+	assert_float((g.scaled_def(s) as ConquerorSkill).radius).is_equal(363.0)
+	assert_float(g.free_cap(s, &"length")).is_equal(g.free_length_cap)  # 긴 것의 끝은 그대로
+	_build(GW)
+	var foes: Array[Enemy] = [_foe(Vector2(350, 0), SOLDIER), _foe(Vector2(370, 0), SOLDIER)]
+	assert_int(StrongestFoe.fair(foes, Vector2.ZERO).size()).is_equal(0)
+	assert_int(StrongestFoe.fair(foes, Vector2.ZERO, s.reach_end()).size()).is_equal(1)
+
+
+## 곧은 기술로 좁아진 부채는 끝을 정해도 긴 것의 끝 그대로 (칼바람 외줄기).
+func test_a_narrow_cone_keeps_the_long_end() -> void:
+	var g := SkillGrowthData.get_default()
+	var s := BladeStormSkill.new()
+	s.range_end = 450.0
+	s.cone_deg = 220.0
+	assert_float(g.free_cap(s, &"radius")).is_equal(450.0)
+	s.cone_deg = 44.0
+	assert_float(g.free_cap(s, &"radius")).is_equal(g.free_length_cap)
+
+
+## 340보다 멀리 닿는 기술만 화면 밖의 적을 못 맞힌다.
+func test_only_far_skills_need_the_foe_on_screen() -> void:
+	_build(GW)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var out := _foe(CameraView.rect(get_viewport()).end + Vector2(400, 400), SOLDIER)
+	var inside := _foe(CameraView.rect(get_viewport()).get_center(), SOLDIER)
+	assert_bool(StrongestFoe.seen(out)).is_false()
+	for row: Array in [[0.0, true], [340.0, true], [363.0, false]]:
+		var s := ConquerorSkill.new()
+		s.range_end = row[0]
+		ctx.skill = s
+		assert_bool(ctx.hit(inside, 1)).is_true()
+		assert_bool(ctx.hit(out, 1)).override_failure_message("끝 %.0f" % row[0]).is_equal(row[1])

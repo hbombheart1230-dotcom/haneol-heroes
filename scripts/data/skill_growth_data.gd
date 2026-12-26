@@ -241,7 +241,8 @@ func free_cap(d: Object, prop: StringName) -> float:
 	if free_radius_cap > 0.0 and String(prop) in free_radius_props:
 		if free_length_cap > 0.0 and narrow_cone_deg > 0.0 and d != null and "cone_deg" in d and float(d.get("cone_deg")) <= narrow_cone_deg:
 			return free_length_cap / maxf(float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0, 0.01)  # 곧게 뻗는 좁은 부채: 긴 것의 끝
-		return free_radius_cap / maxf(float(d.call(&"reach_scale")) if d and d.has_method(&"reach_scale") else 1.0, 0.01)
+		var end := float(d.get("range_end")) if d != null and "range_end" in d else 0.0  # 기술마다의 끝 (0 = 모두의 끝)
+		return (end if end > 0.0 else free_radius_cap) / maxf(float(d.call(&"reach_scale")) if d and d.has_method(&"reach_scale") else 1.0, 0.01)
 	return INF
 
 
