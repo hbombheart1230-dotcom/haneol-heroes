@@ -36,9 +36,6 @@ extends SkillDef
 @export var wide_mid_ink: float = 0.35
 ## 넓어질수록 이 남보라로 물든다 (0장 = fx_color 그대로).
 @export var wide_color: Color = Color(0.33, 0.22, 0.46)
-@export_group("큰 변형 · 먹구름")
-## 0보다 크면 번진 먹이 끝날 때 한 번 터진다 (피해).
-@export var burst_damage: int = 0
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
 ## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
 ## 그림·소리만 (판정·피해는 그대로 웅덩이).
@@ -56,6 +53,10 @@ extends SkillDef
 @export var splash_px: float = 200.0
 @export var splash_scale: float = 1.0
 @export var splash_delay: float = 0.15
+@export_group("변형 (32, InkForms)")
+## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성의 먹 방울(splash)은 안 나온다.
+@export var spatter_ratio: float = 0.0
+@export var burst_ratio: float = 0.0
 
 
 ## 웅덩이를 놓는 간격 = 패 0장의 폭. 폭이 넓어져도 웅덩이 수가 줄지 않게
@@ -105,10 +106,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			wet.append(z)
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
-	splash(ctx, a, b)
+	if InkForms.on(self):
+		InkForms.cast(self, ctx, a, b)
+	else:
+		splash(ctx, a, b)
 	rebloom_waves(ctx, a, b, steps, wet)
-	if burst_damage > 0:
-		return BurstRun.new(self, ctx, a, b)
 	return SkillRun.instant(0)
 
 
@@ -187,7 +189,7 @@ func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 		if ctx.fx:
 			ctx.fx.add_slash(b, at, 10.0, splash_delay, Color(fx_color, 0.6))  # 튀어 나가는 먹 줄기
 		TickDelay.after(host, splash_delay, func() -> void:
-			if not is_instance_valid(ctx.player):
+			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			var z := DamageZone.new()
 			z.ctx = ctx
@@ -226,31 +228,3 @@ func blooms(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 			if end_bloom_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(end_bloom_sfx, 0.0))
 	return n + (1 if end_bloom_vfx else 0)
-
-
-class BurstRun extends SkillRun:
-	var skill: InkBleedSkill
-	var ctx: SkillContext
-	var a: Vector2
-	var b: Vector2
-	var left: float
-
-	func _init(p_skill: InkBleedSkill, p_ctx: SkillContext, p_a: Vector2, p_b: Vector2) -> void:
-		skill = p_skill
-		ctx = p_ctx
-		a = p_a
-		b = p_b
-		ctx.blow_flight = b - a  # 붓이 그어진 쪽
-		left = p_skill.duration
-
-	func tick(delta: float) -> bool:
-		left -= delta
-		if left <= 0.0 and not finished:
-			for en in ctx.enemies_near_segment(a, b, skill.width * 0.6):
-				if ctx.hit(en, skill.burst_damage):
-					hits += 1
-			for k in 3:  # 길을 따라 속이 찬 먹 얼룩 셋이 한꺼번에 크게 터진다 (맞는 폭 끝까지). 흰 조각 하나만 튀던 것 (12-25)
-				InkSplat.spawn(ctx, a.lerp(b, k * 0.5), skill.width * 0.6 + 20.0)
-			ctx.impact(b, b - a)
-			finished = true
-		return finished

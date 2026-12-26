@@ -32,6 +32,8 @@ var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 벼락 밴 길: 길에 남은 한 획
 var _live_top: GwStormLayer  # 그 가지 가운데 떼 위로 지나가는 한둘
+const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
+const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
@@ -40,6 +42,7 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
+var _low_stones: GwStormLayer  # 벼락 기둥이 서 있는 동안 몸 뒤에서 튀는 돌
 var _trails: GwStormLayer
 var _runs: GwStormLayer
 
@@ -70,6 +73,10 @@ static func warm(parent: Node) -> void:
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 	s.field_tick(Vector2.ZERO, 40.0)
 	s.path_live(Vector2.ZERO, Vector2(40, 0), 2)
+	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
+	s.path_lance(Vector2.ZERO, Vector2(40, 0))
+	s.path_plant(Vector2.ZERO)
+	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
 	s.path_limb(0.5, Vector2(40, 0), true, false)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
@@ -91,14 +98,15 @@ func _ready() -> void:
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 3, hot)
-	_live = _layer(_under, &"live", BOLT, 16, hot.merged({"pulse": LIVE_BEAT}))
+	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
+	_low_stones = _layer(_under, &"stone", DEBRIS, 4, {"stones": true})
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_runs = _layer(_over, &"run", BOLT, 9, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
-	_live_top = _layer(_over, &"live", BOLT, 6, hot)
+	_live_top = _layer(_over, &"live", BOLT, 14, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
 
@@ -109,10 +117,12 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _low_stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
-	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
-		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
+	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
+		for l: GwStormLayer in [_big, _live_top]:
+			if l.live() > 0:
+				(l.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
@@ -136,13 +146,14 @@ func land(at: Vector2, reach: float, faint: bool = false) -> void:
 
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
-func land_big(at: Vector2, reach: float) -> void:
+## soft = 땅의 빛만 0.1초 뒤 반으로 (튀는 벼락의 첫 줄이 묻히지 않게, 갈라진 땅은 그대로).
+func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 2.0, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
-	_light(at, reach * 3.2, 0.75)
+	_light(at, reach * 3.2, 0.3 if soft else 0.75)
 	var set_no := _pick(&"big_crack")
 	var ground := Transform2D(0.0, Vector2(reach, reach * SQUASH) * GROUND_K, 0.0, at)
-	_big_cracks.put(ground, _now, 0.0, set_no, 1.0, 1.6, 1.6)
-	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.62, 0.62)
+	_big_cracks.put(ground, _now, 0.0, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
+	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
 	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
@@ -152,9 +163,13 @@ func land_big(at: Vector2, reach: float) -> void:
 
 
 ## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (여덟 번이 쌓여 화면이 하얘지지 않게).
-func land_again(at: Vector2, reach: float) -> void:
+## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커지고, 셋에 한 번 튀는 돌도 점점 높고 멀리 난다 (몸들 뒤에서: 앞에 두면 맞는 적 위에 돌이 덩어리로 쌓인다).
+func land_again(at: Vector2, reach: float, swell: float = 1.0) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
-	_light(at, reach * 1.1, 0.08)
+	_light(at, reach * 1.1 * swell, 0.08 if swell <= 1.0 else 0.13)
+	_count += 1
+	if swell > 1.0 and _count % 3 == 0:
+		_low_stones.put(_at(at), _now, 0.0, 0, 0.55 * swell, 0.8, 0.8)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
@@ -243,6 +258,28 @@ func path_live(a: Vector2, b: Vector2, beats: int) -> void:
 	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)
 
 
+## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.
+func path_ember(a: Vector2, b: Vector2, time: float) -> void:
+	_live.put(_last_run[0] if _last_run else _along(a, b), _now, FALL, _last_run[1] if _last_run else 0, 5.0, 2.0, FALL + time)
+
+
+## 2: 그 획이 뒤에서 앞으로 달려와 (GATHER초, 갈수록 빠르고 굵게) to의 몸을 꿰고 박힌다. 박힌 채 0.1초 희게, 그 뒤 앞으로 빨려 들며 꺼진다.
+## 짧은 토막을 따로 그리지 않는다: 달려온 그 획 하나가 그대로 꽂힌 창이 된다.
+func path_lance(a: Vector2, to: Vector2) -> void:
+	var way := (to - a).normalized() if a.distance_to(to) > 1.0 else Vector2.RIGHT
+	var from := to - way * maxf(a.distance_to(to), LANCE_MIN)
+	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
+
+
+## 3: 박히는 순간 그 발밑이 크게 갈라지고 전기가 땅을 기며 흩어진다.
+func path_plant(to: Vector2) -> void:
+	_light(to, 260.0, 0.3)
+	_big_cracks.put(Transform2D(0.0, Vector2(80.0, 80.0 * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
+	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
+	for i in 3:
+		_crawl.put(Transform2D(0.0, Vector2(130, 130 * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, to), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.6)
+
+
 ## 번쩍이는 순간 줄기의 k(0~1) 자리에서 to(맞는 적)까지 가지 하나. over = 몸 위로 지나간다 (환한 0.1초만), last = 마지막 굵은 한 번.
 func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
 	var w := (2.0 if last else 1.0) + (4.0 if over else 0.0) + VfxRng.f() * 0.99
@@ -250,7 +287,21 @@ func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
 	if _last_run:
 		var trunk := GwStormMesh.trunk(_last_run[1])
 		from = (_last_run[0] as Transform2D) * trunk[roundi(k * (trunk.size() - 1))]
-	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(3, int(GwStormMesh.SETS[&"live"]) - 1), 6.0, w, 0.34)
+	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(GwStormMesh.LIMBS.x, GwStormMesh.LIMBS.y), 6.0, w, 0.34)
+
+
+## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
+func web_link(a: Vector2, b: Vector2) -> int:
+	var set_no := VfxRng.range_i(GwStormMesh.LINKS.x, GwStormMesh.LINKS.y)
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 8.0, 0.55)
+	return set_no
+
+
+## 2: 이어진 그 줄들이 함께 한 번 번쩍인다 (몸 위로 0.1초만).
+func web_flash(a: Vector2, b: Vector2, set_no: int) -> void:
+	var xf := _along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0, 1.0)
+	_live_top.put(xf, _now, 0.03, set_no, 6.0, 6.0, 0.3)
+	_live.put(_along(a, b, 1.0, 1.0), _now, 0.03, set_no, 6.0, 2.0, 0.3)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).
