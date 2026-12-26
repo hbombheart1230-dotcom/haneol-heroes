@@ -196,6 +196,8 @@ func test_soldiers_around_are_pushed_out_but_not_the_boss() -> void:
 ## 별이 닿은 둘레라도 판 가운데에서 340 밖의 졸병은 맞지도 밀리지도 않는다. 뒤이은 기술은 모든 적을 다시 본다.
 func test_the_landing_stays_within_340_of_the_dial() -> void:
 	var run := _cast([[Vector2(250, 0), UnframedBoss.of(BOSS)], [Vector2(320, 0), SOLDIER], [Vector2(375, 0), SOLDIER]])
+	for i in 3:  # 해시계는 겨눈 자리에 놓인다: 판 가운데에서 잰 자리로 옮긴다
+		enemies[i].global_position = run.center + Vector2([250, 320, 375][i], 0)
 	_spin(run, 1.2)
 	await _settle()
 	assert_array([_n(0), _n(1), _n(2)]).is_equal([1, 1, 0])
