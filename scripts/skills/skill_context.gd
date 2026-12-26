@@ -33,6 +33,8 @@ var finisher_bite: BladeBiteData
 var bite_done: bool = false
 ## hit_vfx_once 기술: 이 시전에서 맞음 그림을 이미 낸 적.
 var _vfx_hit_done: Dictionary = {}
+## 있으면 한 번에 끊어 치는 명중의 맞은 자국은 기술의 vfx_hit 대신 이것.
+var mark_vfx: SkillVfxData
 ## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
@@ -151,7 +153,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		var dir := en.global_position - from_pos()
 		HitSpread.put(en, Feedback.vfx_burst.bind(skill.vfx_hit, en.global_position, dir, skill.vfx_level))
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
-			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
+			SkillStageFx.on_hit(mark_vfx if mark_vfx else skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
 
 

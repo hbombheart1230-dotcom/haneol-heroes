@@ -53,6 +53,8 @@ extends SkillDef
 @export var splash_px: float = 200.0
 @export var splash_scale: float = 1.0
 @export var splash_delay: float = 0.15
+## 먹 방울이 끝날 때 적에게 남는 자국 (완성에서만, 적마다 한 번. 비면 기술의 맞음 그림).
+@export var splash_mark: SkillVfxData
 @export_group("변형 (32, InkForms)")
 ## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성의 먹 방울(splash)은 안 나온다.
 @export var spatter_ratio: float = 0.0
@@ -185,6 +187,8 @@ func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 		return 0
 	var host: Node = ctx.player.get_parent()
 	var face := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
+	var big := {}
+	ctx.mark_vfx = splash_mark
 	for i in splash_drops:
 		var at := b + face.rotated(TAU * i / float(splash_drops)) * splash_px
 		if ctx.fx:
@@ -202,6 +206,7 @@ func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 			if slow_start >= 0.0:
 				z.slow_end = slow_factor
 			z.color = fx_color
+			z.big_done = big
 			ctx.add_to_world(z, at)
 			InkSplat.spawn(ctx, at, z.radius + 20.0))  # 맞는 끝 (적 몸까지)
 	return splash_drops

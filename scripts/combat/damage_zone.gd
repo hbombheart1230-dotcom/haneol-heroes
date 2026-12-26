@@ -22,6 +22,8 @@ var on_end: Callable
 var on_tick: Callable
 ## true = 마지막 틱도 작은 틱 (끝 멈춤·큰 진동 없음, 사임당 먹 독처럼 늦게 끝나는 약한 영역)
 var quiet_end: bool = false
+## 큰 마지막 타를 이미 맞은 적 {적 id: true}: 여러 영역이 같은 사전을 나눠 가지면 적마다 한 번만 크게 (완성 발묵의 먹 방울).
+var big_done := {}
 ## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
 var art: Texture2D
 ## 켜면 웅덩이 그림을 그리지 않는다 (그림은 따로, 예: 순신 소용돌이 = 둥근 붓획 BrushArcFx, 12-18).
@@ -80,7 +82,10 @@ func _physics_process(delta: float) -> void:
 				HeroCues.note_pull(en, ctx.skill)  # 끌어당기는 영역 (요동 돌격 기병)
 				en.apply_knockback((global_position - en.global_position).normalized() * pull)
 			if damage > 0:  # 피해 0 = 느려짐·끌기만 (사임당 그림 속 먹)
-				ctx.tick_hit(en, damage, last)
+				var big := last and not big_done.has(en.get_instance_id())
+				if big:
+					big_done[en.get_instance_id()] = true
+				ctx.tick_hit(en, damage, big)
 	if _age >= duration:
 		if on_end.is_valid():
 			on_end.call(self)

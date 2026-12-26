@@ -73,6 +73,25 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 		z.free()
 
 
+## 완성 발묵의 먹 방울 넷이 겹쳐 끝나도 큰 한 방(자국)은 적마다 한 번, 0장은 방울도 자국도 없다.
+func test_overlapping_drops_mark_each_foe_once() -> void:
+	var c := _ctx()
+	var ink := c.player.hero.kit.dash as InkBleedSkill
+	ink.splash(c, Vector2.ZERO, Vector2(240, 0))
+	assert_object(c.mark_vfx).is_null()
+	ink.splash_drops = 4
+	ink.splash(c, Vector2.ZERO, Vector2(240, 0))
+	assert_object(c.mark_vfx).is_same(ink.splash_mark)
+	for i in 20:
+		await get_tree().physics_frame
+	var drops := get_children().filter(func(n: Node) -> bool: return n is DamageZone and not n.is_queued_for_deletion())
+	assert_int(drops.size()).is_equal(4)
+	(drops[0] as DamageZone).big_done[7] = true
+	for z: DamageZone in drops:
+		assert_bool(z.big_done.has(7)).is_true()
+		z.free()
+
+
 ## 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
 func test_ink_stays_visible_while_it_hits() -> void:
 	var z: DamageZone = auto_free(DamageZone.new())
