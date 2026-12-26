@@ -23,6 +23,9 @@ var spot := Vector2.ZERO
 var _clock := 0.0
 var _fights := 0  ## 지금까지 싸움 수
 var _foes_now := -1  ## 두 줄 셈 재기에서 졸병 수 (-1 = 환경값)
+var _guard := {}  ## 칸/기술/자리 → 차례(패 장 수)마다 총 피해 (씨앗 합)
+var _deck_i := 0
+var _last_total := 0
 var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
 
 
@@ -77,6 +80,7 @@ func _run() -> void:
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
 			_slot_now = slot
+			_deck_i = decks.find(deck)
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
 				var targets: Array = [[false, 14, "떼"], [true, 14, "섞임"], [true, 0, "대장"]] if _env("HH_LOSS_ROWS", "") != "" else [[false, -1, "떼"], [true, -1, "섞임"]]
@@ -84,11 +88,35 @@ func _run() -> void:
 					_foes_now = tg[1]
 					for sd: int in seeds:
 						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, tg[2], deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], tg[0], sd)])
+						var gk := "%s/%s/%s" % [s, plan, tg[2]]  # 안 약해짐 확인 (HH_LOSS_GUARD): 같은 칸·자리의 차례마다 씨앗 합
+						if not _guard.has(gk):
+							_guard[gk] = []
+						var rows: Array = _guard[gk]
+						if rows.size() <= _deck_i:
+							rows.append(0)
+						rows[_deck_i] += _last_total
 			main.free()
 			await _frame(2)
+	var worst := _guard_check(float(_env("HH_LOSS_GUARD", "0")))
 	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
 	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
-	quit(0)
+	quit(1 if worst else 0)
+
+
+## HH_LOSS_GUARD=0.97: 앞 차례보다 총 피해가 이 비율 아래로 내려간 칸이 있으면 [guard-fail]을 찍고 true (패를 고르면 어느 자리에서도 약해지지 않는다, 32).
+func _guard_check(k: float) -> bool:
+	if k <= 0.0:
+		return false
+	var bad := false
+	for gk: String in _guard:
+		var rows: Array = _guard[gk]
+		for i in range(1, rows.size()):
+			var ratio := float(rows[i]) / maxf(float(rows[i - 1]), 1.0)
+			print("[guard] %s 차례 %d 총 %d (앞의 %.2f)" % [gk, i, rows[i], ratio])
+			if ratio < k:
+				print("[guard-fail] %s 차례 %d: %.2f < %.2f" % [gk, i, ratio, k])
+				bad = true
+	return bad
 
 
 func _frame(n: int = 1) -> void:
@@ -252,4 +280,5 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
+	_last_total = int(log["crowd"]) + int(log["boss"])
 	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]
