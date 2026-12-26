@@ -45,6 +45,33 @@ func test_completion_without_a_form_still_redraws() -> void:
 	assert_bool(StarForms.picked(r.s)).is_false()
 
 
+## 완성의 그림 (메인 12-26): 금빛 살·갈색 조각 없이, 흰 붓빛은 절반 넓이로 영웅 밖에서. 0장은 29 그대로, 변형도 짝패의 사본도 완성.
+func test_the_finish_drops_the_fans_and_shards() -> void:
+	var bare := _build(SJ, {}).hero.kit.charge as ConstellationSkill
+	assert_bool(StarForms.finished(bare)).is_false()
+	assert_int(bare.effective_hit_style()).is_equal(bare.hit_style)
+	for form: StringName in [&"", &"star_pop", &"star_gather"]:
+		var s := _finish(form, []).s as ConstellationSkill
+		assert_bool(StarForms.finished(s)).is_true()
+		assert_bool(StarForms.finished(s.duplicate())).is_true()
+		assert_int(s.effective_hit_style()).is_equal(6)
+	var l := bare.link_light
+	assert_float(l.finish_link.strip_light.bleed_k).is_equal_approx(l.link.strip_light.bleed_k * 0.5, 0.01)
+	assert_bool(l.on_link(Vector2.ZERO, Vector2(80, 0), 0, 1.0, Vector2.ZERO, true)).is_false()
+	assert_bool(l.on_link(Vector2.ZERO, Vector2(200, 0), 0, 1.0, Vector2.ZERO, true)).is_true()
+	var fx: StarRayFx = auto_free(StarRayFx.new())
+	fx.add(Vector2.ZERO, 100.0, 0.0, false)
+	assert_int(fx.ray_count()).is_equal(0)
+	assert_int(fx.spark_count()).is_greater(0)
+
+
+## 유성 완성: 곧게 솟는 금빛 줄기 없음, 돌은 그대로.
+func test_the_meteor_lands_without_straight_streaks() -> void:
+	var m := SJ.kit.dash as MeteorSkill
+	assert_bool(m.land_hit.jets).is_false()
+	assert_bool(m.land_hit.chips).is_true()
+
+
 func test_pop_hits_many_once_each() -> void:
 	var foes := []
 	for p in PTS:

@@ -14,7 +14,7 @@ extends SkillDef
 @export var fall_size: float = 220.0
 @export var fall_from: Vector2 = Vector2(320, -620)
 @export var fall_angle_deg: float = 135.0
-## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 0장의 금·먹 터짐 그림이 그대로 커지고, 그 위로 가는 금빛 줄기와 돌이 솟는다 (메인 12-26).
+## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 0장의 금·먹 터짐 그림이 그대로 커지고, 돌이 튄다 (곧은 금빛 줄기는 뺌, 메인 12-26).
 @export var land_hit: BossHitData
 @export_group("박자 (BeatHits, 본 충격 + 여진)")
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.

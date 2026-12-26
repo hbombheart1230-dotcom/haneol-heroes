@@ -7,24 +7,34 @@ extends Resource
 @export var link: SkillVfxData
 ## 띠 폭 (px, 단계 띠 배율은 link.strip_light.band_by_stage).
 @export var link_width: float = 46.0
+## 완성의 띠 (메인 12-26): 흰 붓 번짐이 별 줄 위에만, 넓이 절반. 영웅에서 이만큼 안에는 긋지 않는다 (px). 비면 link 그대로.
+@export var finish_link: SkillVfxData
+@export var finish_clear: float = 95.0
 @export var flash: SkillVfxData
 ## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯).
 @export var flash_radius: float = 60.0
 
 
-## 별 하나를 이었다 (prev → p). thick = 맞는 폭이 굵어진 배. 반환: 그었는지 (시험).
-func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0) -> bool:
+## 별 하나를 이었다 (prev → p). thick = 맞는 폭이 굵어진 배, hero = 영웅 자리, done = 완성 (StarForms.finished). 반환: 그었는지 (시험).
+func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := Vector2.INF, done := false) -> bool:
 	if link == null or prev.distance_squared_to(p) < 1.0:
 		return false
+	if done and finish_link:
+		var in_body := finish_clear - prev.distance_to(hero)
+		if in_body >= prev.distance_to(p):
+			return false
+		Feedback.vfx_strip_for(finish_link, prev.move_toward(p, maxf(in_body, 0.0)), p, level, link_width * thick)
+		return true
 	Feedback.vfx_strip_for(link, prev, p, level, link_width * thick)
 	return true
 
 
 ## 별자리가 다 이어짐: 별마다 번쩍. 반환: 번쩍 수 (시험).
-func on_done(origin: Vector2, pts: PackedVector2Array, level: int) -> int:
+func on_done(origin: Vector2, pts: PackedVector2Array, level: int, done := false) -> int:
 	if flash == null:
 		return 0
-	Feedback.vfx_burst(flash, origin, Vector2.ZERO, level, flash_radius)
+	if not done:  # 완성: 영웅 몸 위에는 번쩍이지 않는다
+		Feedback.vfx_burst(flash, origin, Vector2.ZERO, level, flash_radius)
 	for p in pts:
 		Feedback.vfx_burst(flash, p, Vector2.ZERO, level, flash_radius)
-	return pts.size() + 1
+	return pts.size() + (0 if done else 1)

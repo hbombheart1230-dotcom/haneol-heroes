@@ -7,6 +7,12 @@ static func picked(s: ConstellationSkill) -> bool:
 	return s.pop_ratio > 0.0 or s.gather_ratio > 0.0
 
 
+## 두 줄을 다 채운 성좌진인가 (변형을 골라도 참). 완성은 맞은 적의 금빛 살과 갈색 조각 없이, 흰 붓빛은 별 줄 위에만 —
+## 주인공은 떨어지는 별과 마지막 금 고리 (메인 12-26 '한때 큰 획 하나'). 짝패가 거듭 긋기를 빼도 그대로.
+static func finished(s: ConstellationSkill) -> bool:
+	return SkillRows.packed(s.vfx_level) and mini(SkillRows.wide_of(s.vfx_level), SkillRows.many_of(s.vfx_level)) >= SkillRows.full()
+
+
 ## 반환: 만든 그림 (없으면 null). 구역을 넘거나 쓰러지면 부른 쪽이 지운다.
 static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> Node2D:
 	if not picked(s) or pts.is_empty() or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():

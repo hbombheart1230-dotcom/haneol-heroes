@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_light"]
-[ext_resource type="Resource" path="res://data/vfx/hit/sejong_star.tres" id="hit_star"]
+[ext_resource type="Resource" path="res://data/vfx/hit/sejong_meteor_land.tres" id="hit_star"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
@@ -159,7 +159,7 @@ script = ExtResource("s1")
 blow = 2
 orbit_art = ExtResource("t_orbit_star")
 orbit_art_px = 110.0
-orbit_tail = 0.9
+orbit_tail = 0.4
 counter_tags = PackedStringArray("auto")
 growth = true
 top_plus_props = PackedStringArray("extra_stars")

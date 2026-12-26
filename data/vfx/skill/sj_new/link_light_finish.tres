@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
+[ext_resource type="Script" path="res://scripts/data/strip_light_data.gd" id="sl_script"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("sl_script")
+core = Color(1, 0.98, 0.9, 1)
+core_k = 0.35
+core_fade = 1.2
+bleed = Color(1, 0.88, 0.5, 0.35)
+bleed_k = 1.5
+
+; 완성 성좌진의 별 줄 (메인 12-26): link_light와 같은 붓 띠, 흰 번짐만 넓이 절반·옅게 — 땅을 하얗게 덮던 것.
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
+count = 0
+strip = ExtResource("2_tex")
+strip_width = 60.0
+strip_time = 1.0
+strip_reveal = 0.15
+strip_light = SubResource("light")
+gold_ring = false
