@@ -1,7 +1,7 @@
 class_name StarLettersFx
 extends Node2D
 ## 짝패 '별이 된 글자'의 그림과 한 방 (32): 자모 셋이 한 박자에 하나씩 획이 모여 적을 찍고, 바로 떠올라 센 적의 머리 위 하늘에서 '별' 한 글자로 모인다.
-## 잠깐 머문 뒤 획이 풀리며 흰 별 셋이 되어 떼 사이로 내려앉고, 그 셋을 이은 갈라진 땅의 먹선(ConstellationSeam, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
+## 잠깐 머문 뒤 획이 한 점으로 모여 큰 별 하나가 되고, 거기서 흰 별 셋이 떼 사이로 퍼져 내려앉고, 그 셋을 이은 갈라진 땅의 먹선(ConstellationSeam, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
 ## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별 = StarThread (성좌진 변형), 줄 = 성좌진의 남는 별자리 그대로.
 ## 몸을 덮지 않는다: 자모는 찍히는 순간 앞뒤 0.1초만 몸 위, 써질 때와 떠오르는 동안은 몸 아래 층, 하늘에 다 와서 다시 위 (적 예고 테 아래).
 ## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 별빛.
@@ -237,7 +237,18 @@ func risen(i: int) -> float:
 	return 1.0 - (1.0 - k) * (1.0 - k)
 
 
-## 획이 풀려 별이 되어 가는 정도 0~1.
+## 획이 큰 별 하나로 모이는 정도 0~1 (머무는 끝 merge초).
+func merged() -> float:
+	var k := clampf((_t - part_at() + eff.merge) / eff.merge, 0.0, 1.0)
+	return k * k
+
+
+## 큰 별의 자리: 모인 글자의 한가운데.
+func core() -> Vector2:
+	return sky + eff.sky_box().get_center()
+
+
+## 큰 별에서 세 별로 퍼지는 정도 0~1.
 func parted() -> float:
 	var k := clampf((_t - part_at()) / eff.part, 0.0, 1.0)
 	return k * k * (3.0 - 2.0 * k)
@@ -247,9 +258,9 @@ func seat(i: int) -> Vector2:
 	return sky + eff.layout[i] * eff.sky_scale
 
 
-## 지금 자모(또는 그것이 풀린 별) i의 자리.
+## 지금 자모(또는 큰 별에서 나온 별) i의 자리.
 func place(i: int) -> Vector2:
-	var at := spots[i].lerp(seat(i), risen(i))
+	var at := spots[i].lerp(seat(i), risen(i)).lerp(core(), merged())
 	return at.lerp(stars[i] - Vector2(0, eff.star_lift), parted()) if not stars.is_empty() else at
 
 
@@ -262,17 +273,17 @@ func over(i: int) -> bool:
 func _show(i: int) -> void:
 	var pic := _pics[i]
 	var age := _t - stamp_at(i) + eff.write
-	var gone := clampf(parted() * 1.6, 0.0, 1.0)
+	var gone := merged()
 	pic.visible = age > 0.0 and gone < 1.0
 	if not pic.visible:
 		return
 	pic.position = place(i)
-	pic.scale = Vector2.ONE * lerpf(1.0, eff.sky_scale, risen(i)) * lerpf(1.0, 0.3, gone)
+	pic.scale = Vector2.ONE * lerpf(1.0, eff.sky_scale, risen(i)) * lerpf(1.0, 0.12, gone)
 	var heat := maxf(exp(-(age - eff.write) * 7.0) if age >= eff.write else 0.0, maxf(gone, risen(i) * eff.sky_heat))  # 별에 가까울수록 희게
 	for m: ShaderMaterial in [pic.material, (pic.get_child(0) as MeshInstance2D).material]:
 		m.set_shader_parameter("age", age)
 		m.set_shader_parameter("heat", heat)
-		m.set_shader_parameter("gone", gone * 0.8)  # 획이 결을 따라 풀린다
+		m.set_shader_parameter("gone", gone * 0.45)  # 획이 결을 따라 풀린다
 	var up := 1 if over(i) else 0
 	if up != _over[i]:
 		_over[i] = up
@@ -288,7 +299,10 @@ func shown() -> float:
 
 func _draw_light(c: Node2D) -> void:
 	var out := StarThread.new()
-	var born := clampf(parted() * 2.0, 0.0, 1.0)
+	var born := clampf(parted() * 5.0, 0.0, 1.0)
+	var big := merged() * clampf(1.0 - parted() * 2.5, 0.0, 1.0)  # 큰 별: 획이 모이며 부풀고, 세 별을 내보내며 꺼진다
+	if big > 0.0:
+		out.dot(core(), eff.core_px * lerpf(0.4, 1.0, big), big)
 	for i in stars.size():
 		var pop := exp(-maxf(_t - star_at(), 0.0) * 10.0) if _t >= star_at() else 0.0
 		out.dot(place(i), eff.star_px * (1.0 + pop), born * shown())

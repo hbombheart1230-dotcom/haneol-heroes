@@ -20,6 +20,9 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_trails: int = 4
 @export var turn_gap: float = 0.13
 @export var shade_color: Color = Color(0.17, 0.11, 0.06, 0.82)
+## 그늘의 뒤쪽 진하기 몫 (앞은 짙고 뒤는 풀린다), 앞 가장자리 금빛 마른 붓 결의 굵기 (그늘 굵기의 배).
+@export var turn_soft: float = 0.3
+@export var edge_px: float = 0.24
 @export var edge_color: Color = Color(1.0, 0.84, 0.36, 1.0)
 ## 닿은 졸병이 느려지는 정도와 시간 (초), 제자리에서 젖혀지는 크기, 흔들림. 대장·중장은 맞지 않는다 (떼의 몫, 메인 12-26).
 @export var turn_slow: float = 0.35

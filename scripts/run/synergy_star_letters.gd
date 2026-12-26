@@ -13,6 +13,9 @@ extends SynergyCall
 @export var write: float = 0.22
 @export var press: float = 0.05
 @export var rise: float = 0.2
+## 머무는 끝에 획이 한 점으로 모여 큰 별 하나가 되는 시간 (초, stay 안에서), 그 별의 크기 (px).
+@export var merge: float = 0.15
+@export var core_px: float = 64.0
 @export var stay: float = 0.3
 @export var part: float = 0.2
 ## ㄹ과 별의 자리는 찍히기·닿기 이만큼 전에 못박는다.
