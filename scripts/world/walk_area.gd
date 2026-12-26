@@ -10,13 +10,13 @@ const NUDGE := 1.0
 
 
 static func contains(poly: PackedVector2Array, p: Vector2) -> bool:
-	return poly.size() < 3 or Geometry2D.is_point_in_polygon(p, poly) or _crossed(poly, p)
+	return poly.size() < 3 or Geometry2D.is_point_in_polygon(p, poly) or crossed(poly, p)
 
 
 ## 엔진이 밖이라고 한 점을 한 번 더 본다. 엔진은 점에서 먼 한 점까지 선을 그어 만난 변을 세는데, 그 선이 꼭짓점을 스치면
 ## 한가운데 점도 밖이 되어 clamp_point가 몸을 몇백 px 떨어진 경계로 옮겼다 (사용자 12-26 "막 차원이동하더라").
 ## 여기서는 가로선으로 세고, 변마다 위 끝은 넣고 아래 끝은 빼서 꼭짓점을 두 번 세거나 빠뜨리지 않는다.
-static func _crossed(poly: PackedVector2Array, p: Vector2) -> bool:
+static func crossed(poly: PackedVector2Array, p: Vector2) -> bool:
 	var inside := false
 	var a := poly[poly.size() - 1]
 	for b in poly:
