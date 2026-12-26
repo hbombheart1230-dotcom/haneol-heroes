@@ -90,7 +90,7 @@ void fragment() {
 		float f = 0.74 + cover - q * 1.75 + (st - 0.5) * 2.3 + (fi - 0.5) * 1.5 + hair * 3.4;
 		float keep = st * 0.6 + fi * 0.4 + 0.05 - (burn * 1.7 - 0.75 * s - 0.25 * (1.0 - q));
 		float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * tip * step(0.0, q) * (1.0 - smoothstep(0.92, 1.0, q));
-		al *= 1.0 - inner_fade * smoothstep(0.08, 0.8, q);
+		al *= 1.0 - inner_fade * (1.0 - 0.6 * brush_k) * smoothstep(0.08, 0.8, q);  // 붓 모드: 몸이 바닥에 덜 비침 (어두운 바닥에서 묻히지 않게)
 		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5 + hair * 1.5;
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
@@ -102,7 +102,7 @@ void fragment() {
 			float streak = smoothstep(0.62, 0.8, n(vec2(x * 0.02 + seed * 3.0, q * 4.2 + seed)));  // 길이로 흐르는 옅은 밝은 결 두세 줄
 			wc = mix(wc, min(wc * 1.35, vec3(1.0)), streak * 0.8 * smoothstep(0.1, 0.3, q));
 			if (q < crest_w) {  // 앞날: 울돌목 물마루 그림의 위쪽 가장자리 (말린 거품) 를 길이 방향으로. 바깥 모양도 그림의 알파를 따른다 (판정은 그대로)
-				float u = clamp(0.40 - 0.1 * fract(seed * 7.3) + 0.58 * clamp(s, 0.0, 1.0), 0.0, 1.0);
+				float u = clamp(0.56 - 0.1 * fract(seed * 7.3) + 0.42 * clamp(s, 0.0, 1.0), 0.0, 1.0);  // 거품이 촘촘한 머리 쪽 구간: 앞날을 따라 끊김 적게
 				vec4 ct = texture(crest_tex, vec2(u, clamp(q / crest_w, 0.0, 1.0)));
 				wc = mix(wc, ct.rgb, ct.a);
 				al *= mix(1.0, smoothstep(0.2, 0.7, ct.a), 1.0 - smoothstep(0.0, 0.5, q / crest_w));
