@@ -25,3 +25,13 @@ func test_stage_table_sets_reach() -> void:
 func test_empty_table_keeps_the_def() -> void:
 	var d := CounterSlashSkill.new()
 	assert_object(CounterSlashSkill.staged(d)).is_same(d)
+
+
+func test_blade_fan_splits_evenly_around_the_aim() -> void:
+	var s := CounterSlashSkill.new()
+	s.blade_fan_deg = 120.0
+	var first := CounterBlades.blade_dir(s, Vector2.RIGHT, 0, 8).angle()
+	var last := CounterBlades.blade_dir(s, Vector2.RIGHT, 7, 8).angle()
+	assert_float(first).is_equal_approx(-last, 0.001)
+	assert_float(rad_to_deg(last - first)).is_equal_approx(105.0, 0.1)  # 8줄 ±52.5도
+	assert_float(s.crowd_k).is_equal(1.0)
