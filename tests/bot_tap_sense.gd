@@ -77,11 +77,11 @@ static func _why(bot: StageSim, list: Array, seen: Array, arrows: Array, now: fl
 	if tell:
 		return "tell"
 	for a: EnemyArrow in arrows:
-		var w := BotArrow.path(a.global_position, a.direction, a.speed, me, BotArrow._wide(a))  # 참자리: 알아챈 화살만 (화면에 보인다)
+		var w := BotArrow.path(a.global_position, BotGuess.dir(a), BotGuess.speed(a), me, BotGuess.wide(a, bot.player))  # 참자리: 알아챈 화살만 (화면에 보인다)
 		if bool(w[0]) and float(w[1]) <= BotPace.cycle():
 			return "arrow"
 	for e: Enemy in list:
-		if _closing.has(e.get_instance_id()) and e.contact_damage > 0 and not (e.data and e.data.contact_only_attacking) \
-				and touches(BotSight.at(e).distance_to(me), _closing[e.get_instance_id()], BotPace.cycle(), BossSim.SENSOR + SimWorld.body_r(e)):
+		if _closing.has(e.get_instance_id()) and BotGuess.sore(e) \
+				and touches(BotSight.at(e).distance_to(me), _closing[e.get_instance_id()], BotPace.cycle(), BotGuess.reach(e, bot.player)):
 			return "touch"
 	return ""

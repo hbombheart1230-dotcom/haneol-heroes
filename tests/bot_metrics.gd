@@ -142,6 +142,8 @@ static func _hurt(amount: int) -> void:
 	_c["attr_same" if BotAttr.same(BotAttr.guess(live), name) else "attr_diff"] += 1
 	_c["hits"] += 1
 	BotLift.on_hurt()
+	if name.ends_with(":contact"):
+		BotGuess.felt(_player.hit_log.src if _player.hit_log else null)
 	_c["dmg"] += amount
 	if _boss_t0 >= 0.0:
 		_c["hits_fz" if _frenzy else "hits_pre"] += 1

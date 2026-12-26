@@ -50,8 +50,17 @@ static func me() -> int:
 	return BotPersona.index_of(BotHands.NAME)
 
 
-## [bot] 줄: 이 판의 사람.
+## 순수: 이 사람이 가져야 할 손.
+static func want(i: int) -> Dictionary:
+	var s := seat_of(i)
+	return {"who": i, "group": s[0] if not s.is_empty() else -1, "pause": snappedf(pause_of(i), 0.001), "gap": snappedf(BotPace.gap_of(i), 0.001),
+		"knows": has(i, KNOWS), "crowd": has(i, CROWD), "deaf": has(i, DEAF)}
+
+
+## [bot] 줄: 이 판에 실제로 걸린 손 (자리 표가 아니라 봇이 쓰는 값). ok = 자리 표와 같다. 다르면 pair_run이 그 판을 오류로 센다.
 static func report() -> Dictionary:
 	var i := me()
-	var s := seat_of(i)
-	return {"who": i, "group": s[0] if not s.is_empty() else -1, "pause": snappedf(pause_of(i), 0.001), "knows": has(i, KNOWS), "crowd": has(i, CROWD), "deaf": has(i, DEAF)}
+	var d := {"who": i, "group": want(i)["group"], "pause": snappedf(BotPace.cycle(), 0.001) if BotPace.WALK_TAP else 0.0, "gap": snappedf(BotPace.flick_gap(0.0), 0.001),
+		"knows": BotTapSense.on(), "crowd": BotTarget.STYLE == "crowd", "deaf": float(BotHands.P.get("ear", 1.0)) == 0.0}
+	d["ok"] = not seat_of(i).is_empty() and d == want(i)
+	return d

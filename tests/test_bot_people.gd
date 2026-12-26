@@ -66,12 +66,68 @@ func test_the_added_four_are_new_people() -> void:
 
 ## 전장마다 스물넷이 한 판씩, 전장이 다르면 같은 씨앗을 다른 사람이 한다.
 func test_everyone_plays_every_stage_once() -> void:
-	for cell: String in ["hansan_1592-", "manchuria_395-"]:
+	for cell: String in ["hansan_1592-", "myeongnyang_1597-", "noryang_1598-", "manchuria_395-", "silla_relief_400-", "yodong_402-", "tsushima_1419-", "four_garrisons_1443-",
+			"gyeongbokgung_1433-", "chochungdo-", "hansan_1592-shin_saimdang", "manchuria_395-sejong"]:
 		var seen := {}
 		for k in 24:
 			seen[PairRun.hand_for("v25", 11 + 7 * (k + PairRun.turn_of(cell, true, "v25")), 11, 1)] = true
 		assert_int(seen.size()).is_equal(24)
 	assert_str(PairRun.hand_for("v24", 11, 11, 3)).is_equal("v24persona0")
+
+
+## 목록으로 앉혀도 (v25panel) 옛 여덟이 아니라 스물넷이 한 번씩.
+func test_the_panel_list_seats_all_twenty_four() -> void:
+	var seen := {}
+	for k in 24:
+		seen[BotHands.hand_of("v25panel", 11 + 7 * k, 1)] = true
+	assert_int(seen.size()).is_equal(24)
+	for i in BotPeople.ALL:
+		assert_bool(seen.has("v25persona%d" % i)).is_true()
+	assert_str(BotHands.hand_of("v25panel", 11 + 7 * 24, 1)).is_equal("")
+	assert_str(BotHands.hand_of("v24panel", 11 + 7 * 8, 1)).is_equal("")  # 앞 봇은 기준 여덟 그대로
+
+
+## 관문 72판의 씨앗 (난이도마다 [처음 둘, 새 여섯]): 스물넷이 모두 앉는다.
+func test_the_gate_seats_everyone() -> void:
+	var seen := {}
+	for from: Array in [[11, 2], [25, 2], [39, 2], [53, 6], [95, 6], [137, 6]]:
+		for k in int(from[1]):
+			seen[PairRun.hand_for("v25", int(from[0]) + 7 * k, 11, 1)] = true
+	assert_int(seen.size()).is_equal(24)
+
+
+## 판 줄의 손이 맡긴 사람의 것이 아니거나 자리 표와 다르면 그 판은 안 센다.
+func test_a_game_counts_only_with_the_right_hand() -> void:
+	var line := "[bot] x seed 11: bot=v25persona3 parts=a start= build= | {\"lift\":{\"people\":{\"who\":3,\"ok\":%s}}}"
+	assert_bool(PairRun.seated(line % "true", "v25persona3")).is_true()
+	assert_bool(PairRun.seated(line % "false", "v25persona3")).is_false()
+	assert_bool(PairRun.seated(line % "true", "v25persona4")).is_false()
+	assert_bool(PairRun.seated("[bot] x seed 11: bot=v24persona3 parts=a | {}", "v24persona3")).is_true()
+
+
+## 적히는 것은 봇이 쓰는 값이다: 멈춤을 다르게 걸면 ok가 꺼진다.
+func test_the_record_shows_the_hand_in_use() -> void:
+	var keep := [BotPeople.ON, BotHands.NAME, BotPace._pause, BotPace._gap, BotPace.WALK_TAP, BotPace.FLICK, BotTarget.STYLE, BotHands.P]
+	BotPeople.ON = true
+	BotPace.WALK_TAP = true
+	BotPace.FLICK = true
+	for i in BotPeople.ALL:
+		BotHands.NAME = "persona%d" % i
+		BotPace._pause = -1.0
+		BotPace._gap = -1.0
+		BotTarget.STYLE = "crowd" if BotPeople.has(i, BotPeople.CROWD) else ""
+		BotHands.P = {"ear": 0.0 if BotPeople.has(i, BotPeople.DEAF) else 1.0}
+		assert_bool(BotPeople.report()["ok"]).is_true()
+	BotPace._pause = 0.5
+	assert_bool(BotPeople.report()["ok"]).is_false()
+	BotPeople.ON = keep[0]
+	BotHands.NAME = keep[1]
+	BotPace._pause = keep[2]
+	BotPace._gap = keep[3]
+	BotPace.WALK_TAP = keep[4]
+	BotPace.FLICK = keep[5]
+	BotTarget.STYLE = keep[6]
+	BotHands.P = keep[7]
 
 
 ## 톡 때문에 뜬 손은 서서 이어 두드리고, 모으기를 떼어 뜬 손은 아직 못 친다.

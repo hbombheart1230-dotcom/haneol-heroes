@@ -61,11 +61,12 @@ static func _raw() -> String:
 	return OS.get_environment("HH_BOT")
 
 
-## 순수: 이 씨앗을 맡은 사람 (per개씩, HH_BOT_PER 기본 넷). 목록 밖이면 빈 이름 (allowed가 거절). 목록이 <판 번호>panel이면 기준 여덟 (BotPersona.PANEL).
+## 순수: 이 씨앗을 맡은 사람 (per개씩, HH_BOT_PER 기본 넷). 목록 밖이면 빈 이름 (allowed가 거절). 목록이 <판 번호>panel이면 기준 여덟 (BotPersona.PANEL), v25panel이면 스물넷 (BotPeople.ALL).
 static func hand_of(list: String, base: int, per: int = 4) -> String:
 	var a := list.split(".", false)
 	if list.ends_with("panel"):
-		a = PackedStringArray(BotPersona.PANEL.map(func(i: int) -> String: return "%spersona%d" % [list.trim_suffix("panel"), i]))
+		var who: Array[int] = BotPeople.ALL if list == "v25panel" else BotPersona.PANEL
+		a = PackedStringArray(who.map(func(i: int) -> String: return "%spersona%d" % [list.trim_suffix("panel"), i]))
 	@warning_ignore("integer_division")
 	var k := (base - 11) / (7 * per)
 	return a[k] if base >= 11 and k < a.size() else ""
@@ -214,6 +215,7 @@ static func bind(bot: BossSim) -> bool:
 	BotThumb.reset()
 	BotLift.reset()
 	BotTapSense.reset()
+	BotGuess.reset()
 	BotDashHabit.reset()
 	BotShadow.reset()
 	BotFocus.reset()
@@ -249,7 +251,7 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((24 if V24 else 23 if V23 else 221 if V221 else 22 if V22 else 20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((25 if V25 else 24 if V24 else 23 if V23 else 221 if V221 else 22 if V22 else 20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

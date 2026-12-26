@@ -1,12 +1,12 @@
 extends "res://tools/sim/ap/pair_run.gd"
 ## 봇 관문 (12-26): 숨은 값만 흔든 판의 입력이 안 흔든 판과 끝까지 같은가 (tests/bot_blind.gd). 새 봇 판은 이것을 지나야 표준이 된다.
-## env는 pair_run과 같다. HH_PAIR_ARMS = 견줄 것 (기본 trace.again.swap.slam.late.next.off.arrow.body), HH_PAIR_HAND = 재는 판 번호. trace가 바탕, again은 같은 씨앗이 같은 판인지.
+## env는 pair_run과 같다. HH_PAIR_ARMS = 견줄 것 (기본 trace.again.swap.slam.late.next.off.arrow.size.body), HH_PAIR_HAND = 재는 판 번호. trace가 바탕, again은 같은 씨앗이 같은 판인지.
 ## 갈린 까닭 둘: "봇"은 세계가 같은데 입력이 달라진 것 = 샌 것. "관문"은 입력보다 세계가 먼저 달라진 것 = 관문의 흠 (통과도 샘도 아니다).
 ## swap = 봇에게 안 보이고 예고의 값을 바꿨다 되돌리기만 한 판: 세계까지 trace와 같아야 한다.
 ## body = 화면 밖 적을 진짜로 옮긴 판: 입력이 먼저 갈리면 샌 것, 세계가 먼저 갈리면 옮긴 탓이라 '거기까지 안 샘' (흠이 아니다). 마지막에 본 틀 수를 적는다.
 ## 줄: "[blind] <갈래> <칸> seed N: 같음 줄 M" 또는 "… 갈림 n번째 줄 (t초)" + 두 줄. 하나라도 갈리면 1로 끝난다 (빨강).
 
-const WAYS := ["trace", "again", "slam", "late", "next", "off", "arrow", "all", "swap", "body"]
+const WAYS := ["trace", "again", "slam", "late", "next", "off", "arrow", "size", "all", "swap", "body"]
 
 var _files := {}  # [칸, 씨앗] → {갈래: 파일}
 var _looked := [0, 0]  # body가 샘을 볼 수 있던 틀, 전체 틀
@@ -15,7 +15,7 @@ var _split := {}  # 갈래 → [견준 판, 봇이 샌 판, 관문의 흠]
 
 func _initialize() -> void:
 	if OS.get_environment("HH_PAIR_ARMS") == "":
-		OS.set_environment("HH_PAIR_ARMS", "trace.again.swap.slam.late.next.off.arrow.body")
+		OS.set_environment("HH_PAIR_ARMS", "trace.again.swap.slam.late.next.off.arrow.size.body")
 	super()
 
 

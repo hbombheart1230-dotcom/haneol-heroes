@@ -39,6 +39,7 @@ static func reset() -> void:
 	_flicked = -INF
 	_tap_end = -INF
 	_acts = []
+	BotLiftCount.reset()
 	BotFinger.reset()
 
 
@@ -63,8 +64,9 @@ static func finish(bot: BossSim, now: float) -> void:
 	let_go(bot, now)
 	c["n"] += 1
 	c["tap_n"] += 1 if now < _tap_end else 0
+	var wants := bot.player.move_input != Vector2.ZERO
+	BotLiftCount.tick(wants and not away(now) and not bot.player.is_dashing(), wants and tap_pause(now))
 	if away(now):
-		var wants := bot.player.move_input != Vector2.ZERO
 		c["still"] += 1 if wants else 0
 		c["tap_still"] += 1 if wants and now < _tap_end else 0
 		bot.player.set_move_input(Vector2.ZERO)
@@ -77,9 +79,14 @@ static func away(now: float) -> bool:
 	return ON and now < _until
 
 
+## 톡 때문에 뜬 손인가.
+static func tap_pause(now: float) -> bool:
+	return away(now) and _until <= _tap_end
+
+
 ## 두드려도 되나. 봇 25: 톡 때문에 뜬 손은 서서 이어 두드릴 수 있다 (멈춤이 톡 사이보다 긴 사람의 두드림이 재지도 않은 값으로 느려지지 않게).
 static func may_combo(now: float) -> bool:
-	return not away(now) or (BotPeople.ON and _until <= _tap_end)
+	return not away(now) or (BotPeople.ON and tap_pause(now))
 
 
 ## 모으는 중인가 (급하지 않은 내닫기는 이때 시작하지 않는다).
@@ -88,10 +95,12 @@ static func charging() -> bool:
 
 
 ## 내닫고 싶은데 손가락이 모으기에 쓰이고 있으면 뗀다. true = 이 틱은 못 튕긴다 (방금 뗐거나 아직 떠 있다).
-static func wait() -> bool:
+static func wait(flick := true) -> bool:
 	if not ON or _bot == null:
 		return false
 	var now := EnemyAttack.now_sec()
+	if flick and tap_pause(now):
+		BotLiftCount.blocked(now)
 	if _bot.caster.is_gesture_charging():
 		_bot.charge.release(_bot)
 		_until = now + GAP
@@ -102,7 +111,7 @@ static func wait() -> bool:
 
 ## 손가락이 톡(반격·두드림)을 칠 수 있나. 모으던 중이면 먼저 떼고 (모은 만큼 나간다) GAP 뒤에. 막 누른 손가락이면 그 손을 떼는 것이 곧 톡이다.
 static func may_tap() -> bool:
-	if wait():
+	if wait(false):
 		return false
 	if ON and _bot != null and _bot.charge.holding():
 		_bot.charge.stop(_bot)
@@ -137,6 +146,7 @@ static func note(what: String, arg: Variant = null) -> void:
 ## 톡 하나를 게임처럼 적는다. 시각은 bot._t (SimCharge가 gesture_down에 넣는 것과 같은 시계).
 static func tapped(caster: SkillCaster) -> void:
 	note("tap")
+	BotLiftCount.tap(EnemyAttack.now_sec())
 	if caster.player.move_input != Vector2.ZERO:
 		c["walk_tap"] += 1
 		_tap_end = EnemyAttack.now_sec() + BotPace.cycle()
@@ -181,6 +191,7 @@ static func on_dash(caster: SkillCaster, live: Dictionary, pos: Vector2) -> void
 ## [bot] 줄: 셈 + 모으기를 시작한 수.
 static func report(bot: BossSim) -> Dictionary:
 	var d := c.duplicate()
+	d["hand"] = BotLiftCount.report()
 	d["casts"] = bot.charge.casts if bot else 0
 	if BotPace.FLICK:
 		d["gap"] = snappedf(BotPace.flick_gap(GAP), 0.001)  # 이 사람의 튕김 사이

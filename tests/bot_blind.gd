@@ -1,12 +1,13 @@
 class_name BotBlind
 extends RefCounted
-## 봇 관문 (12-26): 숨은 값을 읽나. HH_BOT_BLIND=trace|swap|slam|late|next|off|arrow|body|all — 봇이 판단하는 한 틱 동안만 화면에 안 드러난 값을 흔들고 곧바로 되돌린다.
+## 봇 관문 (12-26): 숨은 값을 읽나. HH_BOT_BLIND=trace|swap|slam|late|next|off|arrow|size|body|all — 봇이 판단하는 한 틱 동안만 화면에 안 드러난 값을 흔들고 곧바로 되돌린다.
 ## 봇이 드러난 것만 본다면 흔든 판과 안 흔든 판(trace)의 입력이 같은 씨앗에서 끝까지 같다. 견주기: tools/sim/ap/blind_gate.gd.
 ##  slam  안 보이는 내려치기의 떨어질 자리 (바닥·추·그림자가 없는 동안만)
 ##  late  늦게 칠지·얼마나 (고리가 다 차기 전, 그 난이도의 번쩍이 미리 알려 주지 않을 때만)
 ##  next  예고 중이 아닌 적의 다음 공격까지 남은 시간·겨눔
 ##  off   화면 밖 적의 자리(같은 쪽으로 더 멀리)·겨눔. 어느 쪽인지는 안 흔든다: 봇은 대략의 방향은 아는 것으로 둔다. 자리는 BotSight.at의 답에만 흔든다 (물체는 안 옮긴다)
 ##  arrow 화면 밖 화살의 자리(같은 길)·방향
+##  size  화살의 판정 반지름·빠르기·방향, 적의 접촉 피해와 그 규칙, 적 충돌체의 크기 (화면에 보이는 것도): 봇은 그려진 크기와 보인 움직임만 쓴다 (BotGuess)
 ##  body  화면 밖 적·화살을 진짜로 더 멀리 옮겨 둔다: BotSight를 안 거치고 (게임의 도움 함수 등) 읽는 것까지 찾는다. 옮기기는 그 자체로 판을 갈라놓으므로 (12-26),
 ##        입력이 먼저 갈린 것만 샘이고 세계가 먼저 갈리면 거기까지만 본 것이다 (흠이 아니다)
 ##  swap  예고의 값을 모두 바꿨다 되돌리기만 (봇은 못 본다): 관문의 바꾸기가 판을 안 바꾸는지
@@ -30,6 +31,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	shake(bot, list, MODE)
 	var done: bool = BotDecision.tick(bot, list, wave, tap, r)
 	BotSight.shake = Callable()
+	SimWorld.body_shake = 0.0
 	BotSwap.back_to(n)
 	_trace(bot, list, wave, tap, w)
 	return done
@@ -73,6 +75,8 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 		if mode == "body" and out and not BotSight.ring_seen(bot, e):
 			BotSwap.move(e, outward(e.global_position, bot.player.global_position))  # 참자리: 관문이 흔드는 곳
 			shaken += 1
+	if has(mode, "size"):
+		_sizes(bot, list)
 	if has(mode, "off") or has(mode, "arrow"):
 		BotSight.shake = _farther.bind(mode)
 	if mode in ["arrow", "body", "all"] and bot.spawner != null:
@@ -81,6 +85,22 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 				if mode == "body":
 					BotSwap.move(n, outward((n as Node2D).global_position, bot.player.global_position))  # 참자리: 관문이 흔드는 곳
 				_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
+
+
+static func _sizes(bot: StageSim, list: Array) -> void:
+	var done := {}  # 적 자료는 여럿이 함께 쓴다: 두 번 뒤집으면 제자리다
+	for e: Enemy in list:
+		_swap(e, &"contact_damage", 0 if e.contact_damage > 0 else 10)
+		if e.data != null and not done.has(e.data):
+			done[e.data] = true
+			_swap(e.data, &"contact_only_attacking", not e.data.contact_only_attacking)
+	SimWorld.body_shake = 25.0
+	for n in (bot.spawner.get_children() if bot.spawner != null else []):
+		if n is EnemyArrow:
+			_swap(n, &"radius", (n as EnemyArrow).radius + 30.0)
+			_swap(n, &"player_radius", (n as EnemyArrow).player_radius + 10.0)
+			_swap(n, &"speed", (n as EnemyArrow).speed * 1.6)
+			_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
 
 
 ## BotSight.at이 화면 밖 물체의 진짜 자리로 쓸 값을 더 바깥으로 (물체는 그대로).

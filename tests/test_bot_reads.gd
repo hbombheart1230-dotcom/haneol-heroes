@@ -10,6 +10,8 @@ const OPEN := ["p", "player", "_player", "bot.player", "sim.player", "bot_player
 const HELPERS := ["t.call(&\"escape\""]  # PilsalTrapAnswer.escape
 ## 물체의 자리를 바꾸는 말. 관문(bot_blind)과 그 도구(bot_swap)만 쓴다.
 const MOVES := "BotSwap\\.move\\(|\\.(global_)?position\\s*[+*-]?=[^=]"
+## 화면에 안 적힌 판정값 (12-26 아스트라 2차 1번): 화살의 판정 반지름·빠르기·방향, 접촉 피해와 그 규칙, 충돌체 크기. 봇은 BotGuess로 어림한다. 꼭 읽는 줄에는 "참값: <까닭>".
+const RULES := "\\b(a|n|best|arrow)\\.(speed|direction|radius|player_radius)\\b|as EnemyArrow\\)\\.(speed|direction|radius|player_radius)\\b|\\bcontact_damage\\b|contact_only_attacking|\\bbody_r\\(|CollisionShape"
 const TOUCH := ["bot_finger.gd", "bot_touch_replay.gd"]  ## e.position이 손가락 자리인 파일
 
 
@@ -34,6 +36,28 @@ static func bad(line: String, touch := false) -> bool:
 
 static func moves(line: String) -> bool:
 	return RegEx.create_from_string(MOVES).search(line.get_slice("#", 0)) != null
+
+
+static func reads_rule(line: String) -> bool:
+	return not line.contains("참값:") and RegEx.create_from_string(RULES).search(line.get_slice("#", 0)) != null
+
+
+func test_bot_code_guesses_what_the_screen_does_not_say() -> void:
+	assert_bool(reads_rule("	var w := path(a.global_position, a.direction, 1.0)")).is_true()
+	assert_bool(reads_rule("	if e.contact_damage > 0:")).is_true()
+	assert_bool(reads_rule("	x((n as EnemyArrow).speed)")).is_true()
+	assert_bool(reads_rule("	x(BotGuess.speed(a), SimWorld.body_r(e))")).is_true()
+	assert_bool(reads_rule("	x(BotGuess.speed(a), a.data.radius)")).is_false()
+	var found := PackedStringArray()
+	for f in _files():
+		if f in ["bot_blind.gd", "stage_sim.gd"]:  # 관문이 흔드는 곳, 세계를 굴리는 곳
+			continue
+		var n := 0
+		for line in FileAccess.get_file_as_string("res://tests/" + f).split("\n"):
+			n += 1
+			if reads_rule(line):
+				found.append("%s:%d %s" % [f, n, line.strip_edges()])
+	assert_array(Array(found)).override_failure_message("BotGuess로 어림하거나 그 줄에 '참값: <까닭>'을 적는다:\n" + "\n".join(found)).is_empty()
 
 
 func test_the_finder_finds() -> void:

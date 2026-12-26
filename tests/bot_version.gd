@@ -12,8 +12,8 @@ const AT_23 := {"HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH
 	"HH_BOT_RESEE": "1", "HH_BOT_WALKHAND": "1", "HH_BOT_FINGER": "1"}
 ## 봇 24 = v24<손> (12-26): 사람보다 빠르던 손 둘을 잰 값으로 (BotPace).
 const AT_24 := {"HH_BOT_FLICKGAP": "1", "HH_BOT_WALKTAP": "1"}
-## 봇 25 = v25<손> (12-26): 손 버릇도 사람마다 (BotPeople).
-const AT_25 := {"HH_BOT_PEOPLE": "1"}
+## 봇 25 = v25<손> (12-26): 손 버릇도 사람마다 (BotPeople), 화살·몸의 판정값은 본 것으로 어림 (BotGuess).
+const AT_25 := {"HH_BOT_PEOPLE": "1", "HH_BOT_GUESS": "1"}
 
 
 ## 이 프로세스의 봇이 22판인가 (목록이 있으면 목록이 정한다).

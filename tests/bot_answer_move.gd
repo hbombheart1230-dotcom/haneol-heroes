@@ -191,7 +191,7 @@ static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 		var k := [BotAnswer.windows, int(_order[id])]
 		if not noticed("arrow%d" % id, k, now) or not clear_way or p.is_dashing():
 			continue
-		if BotSight.at(n).distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
+		if BotSight.at(n).distance_to(pos) < ARROW_NEAR - BotGuess.speed(n as EnemyArrow) * t_err(k):
 			BotLift.dash(p, aim((spot - pos).normalized(), k))
 	return true
 
@@ -224,7 +224,7 @@ static func _reflect(boss: Enemy, p: Player, now: float) -> bool:
 		if not noticed("arrow%d" % id, k, now):
 			continue
 		var lift: float = a.call(&"lift") if a.has_method(&"lift") else 0.0
-		if reflect_due(BotSight.at(a).distance_to(pos), lift, ARROW_NEAR - a.speed * t_err(k)) and p.dash.can_consume():
+		if reflect_due(BotSight.at(a).distance_to(pos), lift, ARROW_NEAR - BotGuess.speed(a) * t_err(k)) and p.dash.can_consume():
 			BotLift.dash(p, aim((BotSight.at(a) - pos).normalized(), k))
 			return true
 	var to := pos - BotSight.at(boss)

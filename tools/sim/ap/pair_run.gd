@@ -50,7 +50,7 @@ const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[h
 const SCRIPTS := {"": "game_autopilot.gd", "surv": "surv_sim.gd", "hunt": "ap/hunt_run.gd"}
 
 var _wait: Array = []  # [갈래, 씨앗, 손, 칸]
-var _run: Array = []  # [pid, 갈래, 씨앗, 기록 파일, 칸, 시작]
+var _run: Array = []  # [pid, 갈래, 씨앗, 기록 파일, 칸, 시작, 손]
 var _bad := 0
 
 
@@ -150,20 +150,37 @@ func _start(g: Array) -> Array:
 	var fps := OS.get_environment("HH_FIXED_FPS")
 	var cmd := "%s timeout -k 30s %sm '%s' --headless --path '%s' %s -s res://tools/sim/%s > '%s' 2>&1" % [head, _env("HH_PAIR_MIN", "15"), OS.get_executable_path(),
 		ProjectSettings.globalize_path("res://"), "--fixed-fps " + fps if fps != "" else "", tool_for(OS.get_environment("HH_PAIR_SCRIPT"), g[3]), file]
-	return [OS.create_process("bash", ["-c", cmd]), g[0], g[1], file, g[3], Time.get_ticks_msec()]
+	return [OS.create_process("bash", ["-c", cmd]), g[0], g[1], file, g[3], Time.get_ticks_msec(), env["HH_BOT"]]
+
+
+## 순수: 이 [bot] 줄이 맡긴 사람의 판이고, 그 사람의 손이 정말 걸렸나 (봇 25: 줄의 lift.people).
+static func seated(line: String, hand: String) -> bool:
+	if not line.contains(" bot=%s " % hand):
+		return false
+	if not hand.begins_with("v25"):
+		return true
+	var d: Variant = JSON.parse_string(line.substr(line.find(" | {") + 3))
+	var who: Dictionary = d["lift"].get("people", {}) if d is Dictionary and d.has("lift") else {}
+	return bool(who.get("ok", false)) and int(who["who"]) == int(hand.trim_prefix("v25persona"))
 
 
 func _done(x: Array) -> void:
 	var games := 0
 	var errs := 0
+	var seats := 0
 	for l in FileAccess.get_file_as_string(x[3]).split("\n"):
 		for t: String in TAGS:
 			if l.begins_with(t):
 				print("%s %s%s" % [t, x[1], l.trim_prefix(t)])
 				games += 1 if t == "[vs-game]" and l.contains(": WIN ") or t == "[vs-game]" and l.contains(": LOSE ") or t in ["[hunt]", "[vs-surv]"] else 0
+		if l.begins_with("[bot] ") and seated(l, x[6]):
+			seats += 1
 		if l.contains("SCRIPT ERROR") or l.contains("Parse Error"):
 			errs += 1
 			print("[pair-err] %s seed %d: %s" % [x[1], x[2], l])
 	games = mini(games, 1) if tool_for(OS.get_environment("HH_PAIR_SCRIPT"), x[4]) != SCRIPTS[""] else games  # 끝없는 싸움·사냥은 한 판에 줄이 여럿
+	if (x[6] as String).begins_with("v25") and tool_for(OS.get_environment("HH_PAIR_SCRIPT"), x[4]) == SCRIPTS[""] and seats != 1:
+		errs += 1
+		print("[pair-err] %s seed %d %s: 맡긴 사람의 손이 안 걸렸다 (%s)" % [x[1], x[2], x[4], x[6]])
 	_bad += 1 if games != 1 or errs > 0 else 0
 	print("[pair] %s seed %d: 판 %d, 오류 %d, %d초" % [x[1], x[2], games, errs, (Time.get_ticks_msec() - int(x[5])) / 1000])
