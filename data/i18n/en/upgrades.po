@@ -1561,3 +1561,5 @@ msgstr "Bolts trace your path"
 
 msgid "벽력돌파로 내달린 길을 따라\n낙뢰가 차례로 떨어진다"
 msgstr "Thunderfall strikes in turn\nalong the path of Bolt Rush"
+
+
