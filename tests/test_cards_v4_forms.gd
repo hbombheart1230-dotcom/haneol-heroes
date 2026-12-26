@@ -141,7 +141,7 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 장마다 그 벼락 한 획이 맞는 폭과 같은 비로 굵어지고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
+## 넓은 벼락: 장마다 그 벼락 한 획이 한 단계씩 굵어지고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
 func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
@@ -153,8 +153,8 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
 		var thick := GwStorm.run_w(w)
 		assert_float(thick).is_greater(was)
-		assert_float(thick / 4.0).is_equal_approx(w / 110.0, 0.13)
-		for i in int(GwStormMesh.SETS[&"run"]):  # 여느 내닫기 길 (270px)
+		assert_float(thick).is_equal(4.0 + k)
+		for i in GwStormMesh.RUNS:  # 여느 내닫기 길 (270px)
 			assert_float(GwStorm.run_reach(i, 270.0, w)).is_less(w * 0.5 + 30.0)
 		was = thick
 
