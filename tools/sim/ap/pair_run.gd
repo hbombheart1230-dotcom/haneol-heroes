@@ -18,6 +18,9 @@ const ARMS := {
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
 	"bot23": {"ver": "v23"},  # 봇 23: 손과 눈 바로잡기 여덟 (BotVersion.AT_23)
+	"bot24": {"ver": "v24"},  # 봇 24: 사람보다 빠르던 손 둘을 잰 값으로 (BotPace)
+	"noflickgap": {"ver": "v24", "HH_BOT_FLICKGAP": "0"},  # 봇 24에서 하나씩 뺌
+	"nowalktap": {"ver": "v24", "HH_BOT_WALKTAP": "0"},
 	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
 	"tap": {"ver": "v221", "HH_BOT_TAP": "1"},  # 톡이 모으기 시작을 늦춘다
 	"redash": {"ver": "v221", "HH_BOT_REDASH": "1"},  # 못 나간 내닫기를 다시
