@@ -23,6 +23,8 @@ extends Resource
 @export var first_range: float = 0.0
 ## 첫 번째를 이 초 안에 못 시작하면 (영웅이 계속 멀리) 기다리던 졸병·정예를 풀어 주고 다음 차례로.
 @export var first_wait: float = 6.0
+## 필살 바로 뒤라 다른 종류의 평소 공격을 먼저 치게 비켜 줄 때 (BossFrenzySkill._yields), 그것이 안 닿아도 이 초까지만 기다린다.
+@export var yield_max: float = 1.5
 ## 첫 번째가 혼자인 동안의 상한 (초): 사슬이 화면 밖 등으로 멎어도 여기까지만 다른 적이 기다린다.
 @export var alone_max: float = 12.0
 ## 포효가 끝나기 이 초 전부터 다른 적이 새로 겨누지 않는다 (그 전에 날린 화살이 첫 기술과 겹치지 않게).

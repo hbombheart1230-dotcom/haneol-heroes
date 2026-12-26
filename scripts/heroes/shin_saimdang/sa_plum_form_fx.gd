@@ -35,7 +35,7 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array) -> SaPlumFormF
 		for i in KNOTS - 1:
 			kinks.append(VfxRng.range_f(0.05, 0.1) * (1.0 if (i + n._hops.size()) % 2 == 0 else -1.0))
 		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "size": VfxRng.range_f(0.7, 1.2), "squash": VfxRng.range_f(0.72, 1.0),
-			"kinks": kinks, "at": (h[1] as Enemy).global_position - center, "from": Vector2.ZERO})
+			"kinks": kinks, "at": (MetaRef.valid(h[1]) as Enemy).global_position - center, "from": Vector2.ZERO})
 	return n
 
 

@@ -1148,9 +1148,6 @@ msgstr "The blossom opens wider"
 msgid "가둔 적을 세 번 더 조인다"
 msgstr "Crushes trapped foes 3 more times"
 
-msgid "먹이 사라질 때\n한 번 크게 터진다"
-msgstr "The ink explodes\nas it fades"
-
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
@@ -1160,8 +1157,8 @@ msgstr "Four drops leap from the ink\nand bloom where they land"
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
 
-msgid "벌레가 모두 한 적만 물고\n두 입 더 문다"
-msgstr "The whole swarm goes for one foe,\nwith 2 extra bites each"
+msgid "벌레가 모두 한 적만 물고\n작은 나비가 몰려가 문다"
+msgstr "All critters bite one enemy,\nand small butterflies swarm it"
 
 msgid "화폭 · 긴 가둠"
 msgstr "Scroll · Long Hold"
@@ -1501,8 +1498,6 @@ msgctxt "card"
 msgid "한 번 더"
 msgstr "Once more"
 
-
-
 #: data/upgrades/sejong_major.tres
 msgid "정음진 · 흩날리는 글자"
 msgstr "True Sounds · Flying Letters"
@@ -1539,6 +1534,32 @@ msgstr "Bolt Rush · Shock Trail"
 msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
 msgstr "The lingering bolt flashes\nand reaches for foes"
 
+msgid "길 끝에 벼락이 몰린다"
+msgstr "Bolts hit one spot"
+
+msgid "벽력돌파 · 꽂히는 벼락"
+msgstr "Bolt Rush · Final Bolt"
+
+msgid "길에 남은 벼락이 몰려와\n가장 센 적에게 꽂힌다"
+msgstr "The lingering bolt gathers\nand strikes the toughest foe"
+
+msgid "벼락이 옆 적에게 튄다"
+msgstr "Bolts jump to others"
+
+msgid "낙뢰 · 튀는 벼락"
+msgstr "Thunderfall · Leaping Bolts"
+
+msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
+msgstr "The bolt leaps from the struck\nfoe to those nearby"
+
+msgid "한 적에게 거듭 꽂힌다"
+msgstr "Bolts hammer one foe"
+
+msgid "낙뢰 · 벼락 기둥"
+msgstr "Thunderfall · Thunder Pillar"
+
+msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
+msgstr "A pillar stands on one foe,\nswells, and splits the ground"
 msgid "거듭 베기"
 msgstr "Recut"
 
@@ -1547,6 +1568,30 @@ msgstr "Narrow Gale"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
+
+msgid "모두 한 적만 문다"
+msgstr "All bite the same foe"
+
+msgid "먹이 모여 크게 터진다"
+msgstr "Ink gathers and bursts"
+
+msgid "풀벌레 · 번지는 나비"
+msgstr "Swarm · Butterflies"
+
+msgid "발묵 · 흩뿌린 먹"
+msgstr "Ink Bloom · Ink Spatter"
+
+msgid "발묵 · 터지는 먹"
+msgstr "Ink Bloom · Ink Burst"
+
+msgid "큰 나비 셋이 적에서 적으로 건너가며\n먹 줄로 떼를 꿰어 문다"
+msgstr "Three great butterflies cross foe to foe\nand thread the crowd on ink"
+
+msgid "먹이 사방으로 길게 뻗고\n떨어진 자리에서 또 튄다"
+msgstr "Ink shoots out on every side\nand splashes again where it lands"
+
+msgid "번진 먹이 가장 센 적에게 모여\n크게 터진다"
+msgstr "Spilled ink gathers under the\nstrongest foe and bursts"
 
 msgid "화폭 · 풀리는 화폭"
 msgstr "Scroll · Unrolling Scroll"

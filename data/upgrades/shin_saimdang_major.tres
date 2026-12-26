@@ -47,17 +47,19 @@ form_of = &"tap"
 [sub_resource type="Resource" id="Mod_major_cloud_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"burst_damage"
+property = &"burst_ratio"
 op = 0
-value = 40.0
+value = 17.0
 
 [sub_resource type="Resource" id="Up_major_cloud"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_cloud"
-title = "발묵 · 먹구름"
-description = "먹이 사라질 때
-한 번 크게 터진다"
+side = &"focus"
+line = "먹이 모여 크게 터진다"
+title = "발묵 · 터지는 먹"
+description = "번진 먹이 가장 센 적에게 모여
+크게 터진다"
 icon = ExtResource("icon_major_cloud")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 1
@@ -162,25 +164,27 @@ property = &"one_target"
 op = 0
 value = 1.0
 
-[sub_resource type="Resource" id="Mod_major_focus_1"]
+[sub_resource type="Resource" id="Mod_major_focus_2"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"bites"
+property = &"prey_ratio"
 op = 0
-value = 2.0
+value = 3.4
 
 [sub_resource type="Resource" id="Up_major_focus"]
 script = ExtResource("2_up")
 id = &"major_focus"
 form_of = &"tap"
+side = &"focus"
+line = "모두 한 적만 문다"
 title = "풀벌레 · 한 놈 물기"
 description = "벌레가 모두 한 적만 물고
-두 입 더 문다"
+작은 나비가 몰려가 문다"
 icon = ExtResource("icon_major_focus")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_focus_0"), SubResource("Mod_major_focus_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_focus_0"), SubResource("Mod_major_focus_2")])
 
 [sub_resource type="Resource" id="Mod_major_long_hold_0"]
 script = ExtResource("3_mod")
@@ -238,6 +242,50 @@ color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_petal_hop_0")])
+
+[sub_resource type="Resource" id="Mod_critter_flutter_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"flutter_ratio"
+op = 0
+value = 14.0
+
+[sub_resource type="Resource" id="Up_critter_flutter"]
+script = ExtResource("2_up")
+id = &"critter_flutter"
+form_of = &"tap"
+side = &"sweep"
+line = "나비가 옆 적에게 번진다"
+title = "풀벌레 · 번지는 나비"
+description = "큰 나비 셋이 적에서 적으로 건너가며
+먹 줄로 떼를 꿰어 문다"
+icon = ExtResource("icon_major_butterflies")
+color = Color(0.85, 0.4, 0.55, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_flutter_0")])
+
+[sub_resource type="Resource" id="Mod_ink_spatter_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"spatter_ratio"
+op = 0
+value = 7.4
+
+[sub_resource type="Resource" id="Up_ink_spatter"]
+script = ExtResource("2_up")
+id = &"ink_spatter"
+form_of = &"dash"
+side = &"sweep"
+line = "먹 방울이 튀어 번진다"
+title = "발묵 · 흩뿌린 먹"
+description = "먹이 사방으로 길게 뻗고
+떨어진 자리에서 또 튄다"
+icon = ExtResource("icon_ink_splash")
+color = Color(0.78, 0.8, 0.86, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_spatter_0")])
 
 [sub_resource type="Resource" id="Mod_canvas_unroll_0"]
 script = ExtResource("3_mod")
@@ -329,4 +377,4 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_rain_0")])
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain")])

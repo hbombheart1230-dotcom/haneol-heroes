@@ -30,6 +30,7 @@ var _first_head: EnemyAttackData
 var _now: EnemyAttackData  # 지금 끼운 머리
 var _serial := 0
 var _strikes := 0
+var _gave := -1.0  # 필살 뒤 평소 공격에 자리를 비켜 준 때 (_waited 값, 음수 = 아직)
 var _waited := 0.0  # 포효가 끝난 뒤 (첫 번째) / 끼운 뒤 (그 다음)
 
 
@@ -185,6 +186,10 @@ func _yields(a: EnemyAttack, next: EnemyAttackData) -> bool:
 	if not first or b == null or a.last_struck == null or not b.in_chain(a.last_struck) or not AttackSwap.blocked(a, next):
 		return false
 	if not a.patterns.any(func(p: EnemyAttackData) -> bool: return not AttackSwap.blocked(a, p)):
+		return false
+	if _gave < 0.0:
+		_gave = _waited
+	if _waited - _gave >= data.yield_max:  # 고른 것이 영웅에게 안 닿는다: 더 미루지 않고 긴 거리의 첫 번째를 낸다
 		return false
 	if AttackSwap.blocked(a, a.data):
 		AttackSwap.restore(a, a.data)
