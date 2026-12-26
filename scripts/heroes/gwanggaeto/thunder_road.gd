@@ -59,6 +59,7 @@ static func _bare(ctx: SkillContext) -> SkillContext:
 			c.set(p.name, ctx.get(p.name))
 	c.skill = ctx.skill.duplicate() as SkillDef
 	c.skill.soldier_fill = PackedFloat32Array()
+	c.skill.elite_fill = PackedFloat32Array()
 	return c
 
 

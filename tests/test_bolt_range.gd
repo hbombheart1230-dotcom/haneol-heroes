@@ -68,3 +68,26 @@ func test_foes_off_the_screen_are_not_picked() -> void:
 	ElementEvents.unlisten(hear)
 	assert_int(int(foe.get_meta(&"raw"))).is_equal(0)
 	assert_array(at).override_failure_message("화면 밖의 적 자리에 벼락").not_contains([foe.global_position])
+
+
+## 바로 앞의 대장은 벼락 크기와 상관없이 다 맞는다: 채우는 몫 때문에 넓게 패가 손해가 되지 않게 0~4장이 줄지 않는다.
+func test_wide_cards_never_cost_a_near_boss() -> void:
+	SkillGrowthData.mode = 1
+	SkillGrowthData.top_open = true
+	var out := []
+	for k in 5:
+		enemies.clear()
+		seed(7)
+		VfxRng.seed_for_test(7)
+		var rb := _build(GW, {&"bolt_wide": k} if k > 0 else {})
+		var boss := _foe(Vector2(150, 0), BOSS)
+		ctx.skill = SkillGrowthData.get_default().scaled_def(rb.hero.kit.charge)
+		ctx.skill.cast(ctx, 1.0)
+		for i in 150:
+			await get_tree().physics_frame
+		out.append(int(boss.get_meta(&"raw")))
+	VfxRng.reset()
+	print("[form-dmg] 낙뢰 넓게 0~4장, 앞의 대장 하나 %s" % [out])
+	assert_int(out[0]).is_greater(0)
+	for k in range(1, 5):
+		assert_int(out[k]).override_failure_message("넓게 %d장 %s" % [k, out]).is_greater_equal(out[k - 1])
