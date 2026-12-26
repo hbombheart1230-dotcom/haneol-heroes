@@ -72,6 +72,6 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 	if _tap <= 0.0 and BotLift.may_tap():
 		_tap = BossSim.TAP_GAP
 		BotLift.note("tap")
-		BotBlind.real(bot.caster.combo_tap)  # 삼켜진 동안의 탭은 두드림 한 번이 된다 (SkillCaster.combo_tap → HeroHinder.struggle)
+		BotSwap.real(bot.caster.combo_tap)  # 삼켜진 동안의 탭은 두드림 한 번이 된다 (SkillCaster.combo_tap → HeroHinder.struggle)
 		c["taps"] += 1
 	return kind

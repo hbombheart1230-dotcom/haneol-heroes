@@ -170,3 +170,29 @@ func test_whole_dodge_step_is_blind_to_the_hidden_spot() -> void:
 		assert_bool((ways[0] as Vector2).is_equal_approx(ways[1])).is_equal(on)
 	sim.free_all()
 	BossSim.reset_globals()
+
+
+func test_the_edge_spot_says_which_way_but_not_how_far() -> void:
+	var half := Vector2(165, 293)
+	for at: Vector2 in [Vector2(400, 30), Vector2(-260, 700), Vector2(10, -900)]:
+		var near := BotSight.edge_spot(Vector2(20, 10), at, Vector2.ZERO, half)
+		var far := BotSight.edge_spot(Vector2(20, 10), BotBlind.outward(at, Vector2(20, 10)), Vector2.ZERO, half)
+		assert_vector(near).is_equal(far)
+		assert_bool(absf(near.x) > half.x or absf(near.y) > half.y).is_true()  # 여전히 화면 밖
+		assert_float(absf((near - Vector2(20, 10)).angle_to(at - Vector2(20, 10)))).is_less(deg_to_rad(3.0))
+
+
+func test_moved_enemies_come_back_to_the_very_same_spot() -> void:
+	var up: Node2D = auto_free(Node2D.new())
+	up.position = Vector2(13.7, -211.3)
+	up.rotation = 0.3
+	add_child(up)
+	var n := Node2D.new()
+	up.add_child(n)
+	n.position = Vector2(101.123, 77.77)
+	var was := n.position
+	var k := BotSwap.mark()
+	BotSwap.put(n, &"position", Vector2(900.1, -3.3))
+	assert_vector(BotSwap.real(func() -> Vector2: return n.position)).is_equal(was)
+	BotSwap.back_to(k)
+	assert_bool(n.position == was).is_true()

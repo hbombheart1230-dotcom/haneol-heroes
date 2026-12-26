@@ -5,15 +5,14 @@ extends RefCounted
 ##  slam  안 보이는 내려치기의 떨어질 자리 (바닥·추·그림자가 없는 동안만)
 ##  late  늦게 칠지·얼마나 (고리가 다 차기 전, 그 난이도의 번쩍이 미리 알려 주지 않을 때만)
 ##  next  예고 중이 아닌 적의 다음 공격까지 남은 시간·겨눔
-##  off   화면 밖 적의 자리(더 바깥으로)·겨눔 (한 명이라도 보일 때만: 아무도 안 보이면 봇은 아직 가까운 적을 찾아간다)
+##  off   화면 밖 적의 자리(같은 쪽으로 더 멀리)·겨눔. 어느 쪽인지는 안 흔든다: 봇은 대략의 방향은 아는 것으로 둔다 (BotSight.veil)
 ##  arrow 화면 밖 화살의 자리·방향
-## 판단하는 도중에 손이 게임을 건드리는 순간 (내닫기·톡·반격·모으기 = real)은 진짜 값이다: 게임이 흔든 값으로 회피와 타격을 셈하면 봇이 안 새도 판이 갈린다 (12-26 첫 관문의 흠).
+## 판단하는 도중에 손이 게임을 건드리는 순간 (내닫기·톡·반격·모으기 = BotSwap.real)은 진짜 값이다: 게임이 흔든 값으로 회피와 타격을 셈하면 봇이 안 새도 판이 갈린다 (12-26 첫 관문의 흠).
 ## 봇이 쓰는 값만 본다. 고리가 차는 시간·대장 체력처럼 화면에 있는 것은 안 흔든다. 난수를 안 쓴다.
 
 static var MODE: String = OS.get_environment("HH_BOT_BLIND")
 static var FILE: String = OS.get_environment("HH_BOT_BLIND_FILE")  ## 틱마다의 입력을 적을 파일
 static var shaken := 0
-static var _undo: Array = []  # [물체, 이름, 진짜 값, 흔든 값]
 static var _out: FileAccess = null
 static var _n := 0
 
@@ -22,9 +21,10 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if MODE == "":
 		return BotDecision.tick(bot, list, wave, tap, r)
 	var w := world(bot, list)
+	var n := BotSwap.mark()
 	shake(bot, list, MODE)
 	var done := BotDecision.tick(bot, list, wave, tap, r)
-	restore()
+	BotSwap.back_to(n)
 	_trace(bot, list, wave, tap, w)
 	return done
 
@@ -34,10 +34,9 @@ static func has(mode: String, what: String) -> bool:
 
 
 static func shake(bot: StageSim, list: Array, mode: String) -> void:
-	var eyes := list.any(func(e: Enemy) -> bool: return SimHuman.visible(bot, e))
 	for e: Enemy in list:
 		var a := e.attack
-		var out := eyes and not SimHuman.visible(bot, e)
+		var out := not SimHuman.visible(bot, e)
 		if a != null:
 			if has(mode, "slam") and hidden_spot(a):
 				_swap(a, &"target_point", a.target_point + Vector2(70, 0).rotated(a.windup_serial))
@@ -52,11 +51,13 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
 				_swap(a, &"target_point", a.target_point + Vector2(0, 90))
 		if has(mode, "off") and out:
-			_swap(e, &"global_position", outward(e.global_position, bot.player.global_position))
+			BotSwap.move(e, outward(e.global_position, bot.player.global_position))
+			shaken += 1
 	if has(mode, "arrow") and bot.spawner != null:
 		for n in bot.spawner.get_children():
 			if n is EnemyArrow and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) == 0:
-				_swap(n, &"global_position", outward((n as Node2D).global_position, bot.player.global_position))
+				BotSwap.move(n, outward((n as Node2D).global_position, bot.player.global_position))
+				shaken += 1
 				_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
 
 
@@ -76,24 +77,8 @@ static func hidden_hold(a: EnemyAttack) -> bool:
 
 
 static func _swap(o: Object, key: StringName, v: Variant) -> void:
-	_undo.append([o, key, o.get(key), v])
-	o.set(key, v)
+	BotSwap.put(o, key, v)
 	shaken += 1
-
-
-## 진짜 값으로 되돌린 채 손이 게임을 건드린다. 게임이 그 사이 바꾼 값은 살린다.
-static func real(act: Callable) -> Variant:
-	if _undo.is_empty():
-		return act.call()
-	for i in range(_undo.size() - 1, -1, -1):
-		if is_instance_valid(_undo[i][0]):
-			(_undo[i][0] as Object).set(_undo[i][1], _undo[i][2])
-	var got: Variant = act.call()
-	for u: Array in _undo:
-		if is_instance_valid(u[0]):
-			u[2] = (u[0] as Object).get(u[1])
-			(u[0] as Object).set(u[1], u[3])
-	return got
 
 
 ## 판단하기 앞의 세계 (적의 자리·체력, 영웅 체력) 도장: 입력보다 이것이 먼저 갈리면 봇이 아니라 관문이 판을 바꾼 것이다.
@@ -102,13 +87,6 @@ static func world(bot: StageSim, list: Array) -> int:
 	for e: Enemy in list:
 		s.append_array([e.global_position, e.health.current])
 	return s.hash()
-
-
-static func restore() -> void:
-	for i in range(_undo.size() - 1, -1, -1):
-		if is_instance_valid(_undo[i][0]):
-			(_undo[i][0] as Object).set(_undo[i][1], _undo[i][2])
-	_undo.clear()
 
 
 ## 틱 하나의 입력 한 줄: 앞은 견주는 값 (자리·걷기·바라봄·내닫기·탭·4번), "|" 뒤는 어디서 갈렸는지 읽을 글.

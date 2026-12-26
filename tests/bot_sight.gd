@@ -8,12 +8,14 @@ extends RefCounted
 ## 늦음은 이것 하나다: 처음 알아채기(react)는 그대로고, 안 움직이는 겨눔은 늦게 봐도 같은 값이라 더 늦어지지 않는다.
 ## 예고의 자리 값(aim_origin·aim_dir·target_point)을 판단하는 동안만 '본 값'으로 바꿔 두고(put) 곧바로 되돌린다(back). 내닫는 순간에는 진짜 값이다. 난수를 안 쓴다.
 
+const EDGE := 30.0  ## 화면 밖 적은 화면 끝에서 이만큼 바깥에 있는 것으로 안다 (몸 반 치수쯤) [짐작]
+const TURN := 5.0  ## 그쪽 방향은 이 각도(도)로 뭉뚱그려 안다 [짐작]
 const LAG := Vector2(0.1, 0.2)  ## 눈-손 늦음 (초): 반응이 가장 빠른 사람 · 가장 느린 사람 [메인이 준 범위]
 
 static var HIDE: bool = BotVersion.ask("HH_BOT_HIDDEN") == "1"
 static var TRACK: bool = BotVersion.ask("HH_BOT_TRACK") == "1"
 ## 실제로 일한 수: HIDDEN = order 차례가 바뀐 틱 · center 안 보이는 가운데를 짚어 쓴 판단 · cover 화살 비킬 자리를 어림 넓이로 본 수.
-## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱).
+## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱) · veil 화면 밖 적의 거리를 모르고 정한 틱.
 static var c := {}
 static var _seen: Array = []
 static var _now := 0.0
@@ -23,7 +25,7 @@ static var _real: Array = []  # [공격, 출발점, 방향, 떨어질 자리]
 static func reset() -> void:
 	back()
 	_seen = []
-	c = {"order": 0, "center": 0, "cover": 0, "lag": 0, "frozen": 0, "far": 0, "flash": 0}
+	c = {"order": 0, "center": 0, "cover": 0, "lag": 0, "frozen": 0, "far": 0, "flash": 0, "veil": 0}
 
 
 static func on() -> bool:
@@ -158,6 +160,33 @@ static func sort(out: Array, now: float) -> void:
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["felt"]) < float(y["felt"]))
 	if first != null and not is_same(first, out[0]):
 		did("order")
+
+
+## 누구에게 가고 언제 칠지 정하는 동안 화면 밖 적은 '그쪽 화면 끝 바로 바깥'에 있는 것으로 둔다: 어느 쪽인지는 대략 알아도 얼마나 먼지는 모른다
+## (게임은 예고 중인 화면 밖 적만 가장자리 쐐기로 알린다). 되돌리기는 BotDecision.tick이.
+static func veil(bot: StageSim, list: Array) -> void:
+	if not TRACK or BotHands.b("offscreen"):
+		return
+	var half: Vector2 = bot.spawner.view_half() if bot.spawner and bot.spawner.is_inside_tree() else Vector2.INF
+	var cam := bot.spawner.get_viewport().get_camera_2d() if half != Vector2.INF else null
+	if cam == null:
+		return
+	var n := BotSwap.mark()
+	for e: Enemy in list:
+		if not SimHuman.visible(bot, e):
+			BotSwap.move(e, edge_spot(bot.player.global_position, e.global_position, CameraView.center(cam), half))
+	if BotSwap.mark() > n:
+		did("veil")
+
+
+## 순수: me에서 at 쪽 (TURN도로 뭉뚱그림)으로 화면(가운데 mid, 반 half)을 막 벗어난 자리.
+static func edge_spot(me: Vector2, at: Vector2, mid: Vector2, half: Vector2) -> Vector2:
+	var dir := Vector2.from_angle(snappedf((at - me).angle(), deg_to_rad(TURN)))
+	var t := INF
+	for k in 2:
+		if absf(dir[k]) > 0.0001:
+			t = minf(t, (mid[k] + signf(dir[k]) * half[k] - me[k]) / dir[k])
+	return me + dir * (maxf(t, 0.0) + EDGE)
 
 
 ## 화면에 보이는 적들 (아무도 안 보이면 받은 그대로). 꺼졌으면 받은 그대로.

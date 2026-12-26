@@ -12,6 +12,13 @@ const DT := 1.0 / 60.0
 
 ## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
 static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
+	var n := BotSwap.mark()
+	var done := _tick(bot, list, wave, tap, r)
+	BotSwap.back_to(n)
+	return done
+
+
+static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
 	BotHands.bind(bot)
 	BotLift.begin(bot)
 	var done := _tick(bot, list, wave, tap, r)
@@ -93,6 +100,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 		p.set_move_input(Vector2.ZERO)
 		BotMetrics.walk_step(false, p)
 		return true
+	BotSight.veil(bot, list)  # 봇 23: 여기부터 화면 밖 적은 얼마나 먼지 모른다
 	var target: Enemy = BotTarget.pick(bot, list, boss, boss if boss else bot._nearest(BotSight.shown(bot, list)), now)  # 봇 22-사람: 누구에게 가나 (방식이 없으면 앞 봇 그대로)
 	var hop := ""
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
@@ -169,9 +177,9 @@ static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
 	if instant != SkillCaster.Slot.NONE:
 		if &"hand_at" in c:  # 손이 닿은 때 (SkillCaster.on_release가 적는 값 — main 22.1에는 이 칸이 없다)
 			c.set(&"hand_at", EnemyAttack.now_sec())
-		BotBlind.real(c.cast.bind(instant))
+		BotSwap.real(c.cast.bind(instant))
 		return instant
-	return BotBlind.real(c.combo_tap)
+	return BotSwap.real(c.combo_tap)
 
 
 ## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).

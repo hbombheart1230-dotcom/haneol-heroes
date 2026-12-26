@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func after_test() -> void:
-	BotBlind.restore()
+	BotSwap.back_to(0)
 
 
 func _attack(level: int, left: float) -> EnemyAttack:
@@ -42,7 +42,7 @@ func test_everything_comes_back() -> void:
 	BotBlind._swap(a, &"target_point", Vector2(90, 0))
 	BotBlind._swap(a, &"late_hold", 0.9)
 	assert_vector(a.target_point).is_equal(Vector2(90, 0))
-	BotBlind.restore()
+	BotSwap.back_to(0)
 	assert_vector(a.target_point).is_equal(Vector2(5, 6))
 	assert_float(a.late_hold).is_equal_approx(0.3, 0.0001)
 
@@ -64,12 +64,12 @@ func test_hands_touch_the_real_game() -> void:
 	a._cooldown = 1.0
 	BotBlind._swap(a, &"target_point", Vector2(70, 0))
 	BotBlind._swap(a, &"_cooldown", 1.7)
-	var saw: Variant = BotBlind.real(func() -> Vector2:
+	var saw: Variant = BotSwap.real(func() -> Vector2:
 		a._cooldown = 3.0  # 게임이 손의 결과로 바꾼 값
 		return a.target_point)
 	assert_vector(saw).is_equal(Vector2(5, 6))
 	assert_vector(a.target_point).is_equal(Vector2(70, 0))
-	BotBlind.restore()
+	BotSwap.back_to(0)
 	assert_vector(a.target_point).is_equal(Vector2(5, 6))
 	assert_float(a._cooldown).is_equal_approx(3.0, 0.0001)
 
