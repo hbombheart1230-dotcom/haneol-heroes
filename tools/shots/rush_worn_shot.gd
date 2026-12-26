@@ -1,6 +1,7 @@
 extends SceneTree
 ## 대장 바로 입은 패 화면 사진 (시험판 12-24): 입은 패 목록(RushWorn)과 길 묻기(RushPathAsk, 섞어서 이름) 한 장씩.
-## godot --path . --resolution 720x1280 -s res://tools/shots/rush_worn_shot.gd -- <출력 폴더> <영웅 id> <전장 id> <길 id>
+## godot --path . --resolution 720x1280 -s res://tools/shots/rush_worn_shot.gd -- <출력 폴더> <영웅 id> <전장 id> <길 id> [forms]
+## forms = 입은 것 대신 그 영웅의 변형과 짝패를 모두 한 장씩 (그림 견주기)
 
 func _initialize() -> void:
 	_run()
@@ -20,6 +21,12 @@ func _run() -> void:
 	RushPath.ask = true
 	var row: Dictionary = BossRush.table().row(hero, stage)
 	BossRush.dress(main, row, way)
+	if a.size() > 4 and a[4] == "forms":
+		var all := {}
+		for u: UpgradeDef in (RushWorn.last["hero"] as HeroData).major_pool.upgrades:
+			if FormPairArt.special(u):
+				all[u.id] = 1
+		RushWorn.last["stacks"] = all
 	await _wait(1.2)
 	root.get_texture().get_image().save_png("%s/worn.png" % out)
 	for c in main.get_children():  # 입은 패 화면 닫기
