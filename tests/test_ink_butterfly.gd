@@ -167,9 +167,9 @@ func test_the_boss_body_stays_clear() -> void:
 	assert_float(InkButterflyFx._seen(Vector2(150, 0), skip)).is_equal(1.0)
 
 
-## 완성한 발묵과 견준 몫: 떼 1.05~1.15, 대장 1.1 언저리 (메인). [form-ground] 줄에 수를 남긴다.
+## 가만히 선 판에서 완성한 발묵과 견준 몫: 떼 1.05~1.15. 대장 몫은 움직이는 판의 1.1~1.2배에 맞춰 (메인 12-26), 서면 1.4배까지. [form-ground] 줄에 수를 남긴다.
 func test_the_pair_adds_a_measured_share() -> void:
-	for g: Array in [["떼", _ring(12, 110.0), 1.05, 1.15], ["대장", [[Vector2(-60, 0), UnframedBoss.of(BOSS)]], 1.06, 1.14]]:
+	for g: Array in [["떼", _ring(12, 110.0), 1.05, 1.15], ["대장", [[Vector2(-60, 0), UnframedBoss.of(BOSS)]], 1.06, 1.4]]:
 		var sums := []
 		for on: bool in [false, true]:
 			var rb := _full(&"dash", &"")

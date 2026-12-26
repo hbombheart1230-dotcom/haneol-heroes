@@ -206,9 +206,9 @@ func test_the_plum_is_a_plain_one_however_grown() -> void:
 	assert_float((player.hero.kit.counter as PlumBlossomSkill).radius).is_greater(s.radius)  # 진짜 매화는 그대로
 
 
-## 완성한 화폭과 견준 몫 (떼·대장): 는 만큼이 보이되 1.25배 안. [form-ground] 줄에 수를 남긴다.
+## 가만히 선 판에서 완성한 화폭 하나와 견준 몫: 떼는 1.25배 안. 대장 몫은 움직이는 판(화폭 + 매화를 합친 피해와 견줌)의 1.1~1.2배에 맞춰, 화폭만과 견주면 1.6배까지. [form-ground] 줄에 수를 남긴다.
 func test_the_pair_adds_a_measured_share() -> void:
-	for g: Array in [["떼", _ring(12, 110.0)], ["대장", [[Vector2(110, 0), UnframedBoss.of(BOSS)]]]]:
+	for g: Array in [["떼", _ring(12, 110.0), 1.25], ["대장", [[Vector2(110, 0), UnframedBoss.of(BOSS)]], 1.6]]:
 		var full := await _dealt(&"charge", &"", g[1])
 		var run := _start(g[1])
 		await _spin(run, 2.6)
@@ -217,4 +217,4 @@ func test_the_pair_adds_a_measured_share() -> void:
 			more += int(e.get_meta(&"raw"))
 		var k := 1.0 + float(more) / maxf(full["모두"], 1.0)
 		print("[form-ground] 피어난 그림 %s: 화폭 %s + 꽃 %d (%.2f배)" % [g[0], full, more, k])
-		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(1.05, 1.25)
+		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(1.05, g[2])
