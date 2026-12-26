@@ -3,12 +3,17 @@ extends Node2D
 ## 발묵 '넓은 먹'(1장부터)의 붓길 (32, 사용자 12-26 "너무 두꺼워지면 멋이 없더라"): 지나간 길에 남는 한 획.
 ## 획의 몸이 폭을 거의 채우고 (붓털 몇 줄이 겹친 옅은 먹, 가장자리와 끝은 마른 결), 가운데 CORE만 짙다. 장마다 폭이 커지고 끝이 더 갈라진다.
 ## 완성은 같은 획의 끝이 크게 치켜 올라가며 세 갈래로 갈라진다. 그 자리의 먹 꽃과 마지막 타는 InkBleedSkill.
-## 그림은 있는 붓 획 한 장 (SaBrushBatch.LINE), 그리기 한 번, 몸 아래 층. 맞는 자리는 InkBleedSkill의 웅덩이.
+## 획 안은 짙기가 다른 가는 붓결 (_comb): 가운데는 0장 꽃과 같은 먹빛, 바깥은 옅게, 붓끝 3분의 1은 마른 붓 (메인 12-26 "고른 보라로 납작하다").
+## 그림은 있는 붓 획 한 장 (SaBrushBatch.LINE), 그리기 한 번, 몸 아래 층. 다 그은 뒤로는 다시 그리지 않고 옅어지기만 한다. 맞는 자리는 InkBleedSkill의 웅덩이.
 
 const CORE := 0.3           ## 짙은 먹의 폭 (그림의 빈 가장자리를 빼면 25%)
 const DRAW := 0.18          ## 붓이 끝까지 가는 초
 const FLICK := 0.28         ## 완성: 붓끝이 다 올라가 먹이 번지는 때
 const DARK := 0.9
+const PALE := Color(0.29, 0.18, 0.38)     ## 옅은 먹 (채도를 조금 낮춘 남보라)
+const WET := Color(0.1, 0.05, 0.145)      ## 젖은 먹
+const BLACK := Color(0.05, 0.03, 0.08)    ## 0장 먹 꽃의 짙은 곳
+const GLINT := Color(0.4, 0.33, 0.47)     ## 붓이 마른 가는 결
 ## 붓털 줄: 가운데에서 옆으로 (폭의 몫), 굵기, 시작을 늦춤, 끝이 더 나감, 진하기
 const HAIRS := [[-0.36, 0.26, 0.22, -0.3, 0.5], [0.37, 0.24, 0.3, -0.12, 0.46], [-0.2, 0.36, 0.05, 0.12, 0.5],
 	[0.2, 0.36, 0.1, 0.28, 0.5], [0.0, 0.42, 0.0, 0.1, 0.4]]
@@ -24,7 +29,9 @@ var tails: Array[PackedVector2Array] = []
 var forks: Array[PackedVector2Array] = []
 var wide := 100.0
 var life := 3.0
+var _hairs: Array = []      ## 붓결: [길, 굵기, 색, 어디서, 어디까지, 어느 갈래 (-1 = 몸)]
 var _t := 0.0
+var _set := false
 var _off := -1.0
 var _low: Node2D
 
@@ -61,6 +68,7 @@ func _plan(to: Vector2, cards: int, whole: bool) -> void:
 	var dir := to.normalized()
 	var bend := 0.05 * (1.0 if VfxRng.f() < 0.5 else -1.0)
 	way = SaBrushBatch.arc(-dir * wide * 0.4, to + dir * wide * (0.3 + 0.05 * cards), bend, 16)
+	_comb(way, wide, 17, -1)
 	if whole:
 		var up := lift(dir)
 		for f in FORKS:
@@ -70,10 +78,26 @@ func _plan(to: Vector2, cards: int, whole: bool) -> void:
 			else:
 				var root := SaBrushBatch.along(forks[0], f.w)
 				forks.append(SaBrushBatch.arc(root - dir * wide * 0.12, tip, 0.14 * signf(dir.cross(up)), 10))
+		for i in forks.size():
+			_comb(forks[i], wide * FORKS[i].z, 11 if i == 0 else 7, i)
 		return
 	for i in TAILS[mini(cards, TAILS.size()) - 1]:
 		var root := to + dir * wide * 0.05
 		tails.append(SaBrushBatch.arc(root, root + dir.rotated(FAN[i] + VfxRng.range_f(-0.04, 0.04)) * wide * (OUT[i] + 0.3), 0.1 * signf(FAN[i]), 8))
+
+
+## 획 안의 붓결 n줄: 가운데는 검고 굵게, 바깥은 옅고 가늘게, 넷에 하나는 마른 밝은 결. 떠난 자리와 멈춘 자리가 저마다 다르다.
+func _comb(line: PackedVector2Array, w: float, n: int, fork: int) -> void:
+	for i in n:
+		var x := (i + 0.5) / n * 2.0 - 1.0 + VfxRng.range_f(-0.6, 0.6) / n
+		var e := absf(x)
+		var glint := i % 4 == 2
+		var c := Color(GLINT, 0.34) if glint else Color(BLACK.lerp(PALE, minf(e, 1.0) * VfxRng.range_f(0.6, 1.0)), 0.85 - 0.4 * e)
+		var thick := (0.03 if glint else VfxRng.range_f(0.05, 0.12) * (1.0 - 0.45 * e)) * w
+		var from := VfxRng.range_f(0.0, 0.12) + e * VfxRng.range_f(0.0, 0.3)
+		var to := VfxRng.range_f(0.72, 1.0) - e * VfxRng.range_f(0.0, 0.25) if fork < 0 else VfxRng.range_f(0.78, 1.0)
+		var way_i := SaBrushBatch.beside(line, x * 0.42 * w, 0.35, 1.0) if fork < 0 else SaBrushBatch.beside(line, x * 0.42 * w, 1.0, 0.1)
+		_hairs.append([way_i, thick, c, from, to, fork])
 
 
 ## 다음 번짐이 같은 길을 새로 긋는다: 이 붓길은 걷힌다.
@@ -87,7 +111,10 @@ func _process(delta: float) -> void:
 	if _t >= life or (_off >= 0.0 and _t >= _off + GONE):
 		queue_free()
 		return
-	_low.queue_redraw()
+	_low.modulate.a = shade()
+	if not _set:
+		_set = _t >= maxf(DRAW, FLICK)
+		_low.queue_redraw()
 
 
 ## 지금 진하기: 짙게 그어 반쯤까지 버티고 마른다.
@@ -99,23 +126,32 @@ func shade() -> float:
 func _paint() -> void:
 	var b := SaBrushBatch.new()
 	var go := sqrt(clampf(_t / DRAW, 0.0, 1.0))
-	var a := shade()
 	var side := (way[-1] - way[0]).orthogonal().normalized() * wide
 	var fwd := (way[-1] - way[0]).normalized() * wide
-	var pale := SaBrushBatch.INK.lerp(SaBrushBatch.VIOLET, 0.55)
-	var wet := SaBrushBatch.INK.lerp(SaBrushBatch.VIOLET, 0.18)  # 검은 그림자가 아니라 젖은 남보라 먹
 	for h in HAIRS:
 		var line := PackedVector2Array()
 		for i in way.size():
 			var u := float(i) / (way.size() - 1)
 			line.append(way[i] + side * h[0] + fwd * lerpf(h[2], h[3], u))
-		b.ribbon(line, wide * h[1], Color(pale, h[4] * a), 0.0, go, true, 1.0, 2.4)
-	b.ribbon(way, wide * CORE, Color(wet, DARK * a), 0.0, go, true, 1.0, 2.0)
+		b.ribbon(line, wide * h[1], Color(PALE, h[4]), 0.0, go, true, 1.0, 2.4)
+	b.ribbon(way, wide * CORE, Color(WET, 0.8), 0.0, go, true, 1.0, 2.0)
+	_lines(b, -1, go)
 	var late := clampf((_t - DRAW * 0.7) / (FLICK - DRAW * 0.7), 0.0, 1.0)
 	for t in tails:
-		b.ribbon(t, wide * 0.16, Color(wet, DARK * 0.8 * a), 0.0, late)
+		b.ribbon(t, wide * 0.16, Color(WET, DARK * 0.8), 0.0, late)
 	for i in forks.size():
 		var grow := sqrt(late) if i == 0 else clampf(late * 2.0 - 1.0, 0.0, 1.0)  # 첫 획이 오른 뒤 갈라진다
-		b.ribbon(forks[i], wide * FORKS[i].z, Color(pale, 0.62 * a), 0.0, grow)  # 옅은 붓결 위에 짙은 심
-		b.ribbon(forks[i], wide * FORKS[i].z * 0.5, Color(wet, DARK * a), 0.0, grow * 0.94)
+		b.soak = 0.16  # 몸과 이어지는 자리가 뭉툭하지 않게
+		b.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
+		b.ribbon(forks[i], wide * FORKS[i].z, Color(PALE, 0.62), 0.0, grow)
+		b.dry = 0.85
+		b.ribbon(forks[i], wide * FORKS[i].z * 0.5, Color(WET, DARK), 0.0, grow * 0.94)
+		b.dry = 0.0
+		_lines(b, i, grow)
 	b.flush(_low, SaBrushBatch.LINE)
+
+
+func _lines(b: SaBrushBatch, fork: int, grown: float) -> void:
+	for h in _hairs:
+		if h[5] == fork:
+			b.ribbon(h[0], h[1], h[2], h[3], minf(h[4], grown), fork < 0, 1.0, 2.0)
