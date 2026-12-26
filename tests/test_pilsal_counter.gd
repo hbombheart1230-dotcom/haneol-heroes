@@ -168,7 +168,7 @@ func test_no_counter_dash_out_of_path_is_dodged() -> void:
 	assert_bool(PilsalRange.active(b)).is_true()
 	b.attack.set_meta(BossPilsalAnswer.ATTACK_MUST, b.get_instance_id())
 	player.global_position = Vector2(400, 320)  # 길 옆으로 내달아 나감
-	assert_int(int(BossPilsalAnswer.forced(b.attack, player))).is_equal(EnemyAttack.Result.EVADED)
+	assert_int(int(PilsalAnswerMiss.forced(b.attack, player))).is_equal(EnemyAttack.Result.EVADED)
 
 
 func test_hard_feint_fools_and_real_charge_has_no_window() -> void:
