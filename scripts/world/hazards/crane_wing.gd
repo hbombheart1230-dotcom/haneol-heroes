@@ -44,6 +44,12 @@ func _ready() -> void:
 	show.add_child.call_deferred(_pil)
 
 
+## 붙기 전에 장면이 먼저 사라지면 물기둥 노드를 직접 치운다 (홀로 남지 않게).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_pil) and _pil.get_parent() == null:
+		_pil.free()
+
+
 func _physics_process(_delta: float) -> void:
 	if show == null:
 		return
