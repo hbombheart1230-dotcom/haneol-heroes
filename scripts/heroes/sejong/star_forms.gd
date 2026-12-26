@@ -55,9 +55,11 @@ static func link_k(s: ConstellationSkill) -> float:
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share * 2.0 / s.link_light.link_width
 
 
-## 거듭 긋는 별 띠 한 마디 (그림만): 완성이 다시 긋는 그 줄 그대로.
+## 거듭 긋는 별 띠 한 마디 (그림만): 완성이 다시 긋는 넓은 띠·가운데 줄·흰 붓빛 (별마다 터지는 것은 없이).
 static func band(s: ConstellationSkill, ctx: SkillContext, a: Vector2, b: Vector2, from: Vector2) -> void:
 	if ctx.fx and is_instance_valid(ctx.fx):
+		if s.band_alpha > 0.0:
+			ctx.fx.add_slash(a, b, (s.line_width + s.line_edge_px * 2.0) / 2.4, 0.5, Color(s.fx_color, s.band_alpha))
 		ctx.fx.add_slash(a, b, core_px(s), 0.5, s.fx_color)
 	if s.link_light:
 		s.link_light.on_link(a, b, s.vfx_level, link_k(s), from, true)

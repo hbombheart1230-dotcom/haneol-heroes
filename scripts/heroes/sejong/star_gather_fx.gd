@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	while _linked + 1 < _band.size() and _t >= _skill.star_step * (1.0 + _linked * _skill.redraw_k):  # 완성이 거듭 긋는 그 박자
-		StarForms.band(_skill, ctx, _band[_linked], _band[_linked + 1], _band[0])
+		StarForms.band(_skill, ctx, _band[_linked], _band[_linked + 1], ctx.player.global_position)
 		_linked += 1
 	if not _locked:
 		_track()

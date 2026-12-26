@@ -182,7 +182,7 @@ func test_pop_is_weaker_on_bosses() -> void:
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
 
 
-## 고른 것은 완성에 더해진다 (메인 12-27): 갈라진 땅은 두 변형에도 같은 폭·같은 때로 남되 그림만, 아무도 안 맞는다.
+## 고른 것은 완성에 더해진다 (메인 12-27): 갈라진 땅은 두 변형에도 같은 폭·같은 길이로 남되 그림만, 아무도 안 맞는다.
 func test_the_cracked_ground_stays_as_a_picture() -> void:
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
@@ -203,6 +203,30 @@ func test_the_cracked_ground_stays_as_a_picture() -> void:
 		assert_bool(hold.done()).is_true()
 		assert_bool(hold._art.shutting).is_true()
 		full.cancel()
+
+
+## 실제로 쏜 길에서도: 땅은 완성만큼 남되 그림만, 별 띠는 모이는 별빛에만 떠난 자리부터 끝 별까지, 알림은 땅을 기다리지 않는다.
+func test_a_real_cast_keeps_the_ground_and_the_band() -> void:
+	for form: StringName in [&"star_pop", &"star_gather"]:
+		var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
+		enemies.clear()
+		_foe(Vector2(120, 0), BOSS)
+		ctx.skill = s
+		var run := s.cast(ctx, 1.0) as ConstellationSkill.StarChainRun
+		var t := 0.0
+		while run.hold == null and t < 8.0:
+			run.tick(DT)
+			t += DT
+		assert_object(run.hold).override_failure_message(form).is_not_null()
+		assert_bool(run.hold.quiet).override_failure_message(form).is_true()
+		assert_float(run.hold.left).is_equal_approx(s.hold_for(1.0), DT * 2.0)
+		assert_int(run.hold.total).is_greater(0)
+		assert_bool(run.announce_early).is_true()
+		if form == &"star_gather":
+			assert_int((run.form as StarGatherFx)._band.size()).is_equal(run.pts.size() + 1)
+			assert_vector((run.form as StarGatherFx)._band[0]).is_equal(run.origin)
+		run.cancel()
+		await get_tree().process_frame
 
 
 ## 모이는 별빛 밑에 완성의 별 띠가 처음 별부터 끝 별까지 다시 그어진다 (그림만), 때리기 전에 다 그어진다.
