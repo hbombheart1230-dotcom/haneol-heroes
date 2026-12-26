@@ -46,7 +46,6 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 	BotHitWhy.wave = wave
 	BotHitWhy.watch(p, list, DT)
 	BotShadow.watch(p, list, now)
-	BotSight.veil(bot, list)  # 여기부터 화면 밖 적은 아는 자리에 있다 (위는 셈뿐)
 	var seen := BotEyes.update(bot, list, now)
 	var arrows := BotArrow.look(bot, list, seen.size(), now) if BotArrow.ON and BotHands.b("dodge") else []  # 봇 22: 다른 일을 하는 동안에도 화살은 본다
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다

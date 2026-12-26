@@ -225,3 +225,16 @@ func test_a_veiled_spot_keeps_no_trace_of_the_true_one() -> void:
 		got[n.global_position] = true
 		BotSwap.back_to(k)
 	assert_int(got.size()).is_equal(1)
+
+
+## 관문이 자리를 흔들면 (BotSight.shake) 물체는 그대로고 답만 바뀐다: 같은 쪽 더 먼 자리라 봇이 아는 자리는 같다.
+func test_the_gate_shakes_the_answer_not_the_body() -> void:
+	var n := auto_free(Node2D.new()) as Node2D
+	add_child(n)
+	n.position = Vector2(700, 20)
+	var got := BotBlind._farther(n, n.global_position, Vector2.ZERO, "off")
+	assert_float(got.length()).is_greater(n.global_position.length() + 100.0)
+	assert_vector(n.position).is_equal(Vector2(700, 20))
+	assert_vector(BotBlind._farther(n, Vector2(700, 20), Vector2.ZERO, "arrow")).is_equal(Vector2(700, 20))
+	var half := Vector2(165, 293)
+	assert_vector(BotSight.edge_spot(Vector2.ZERO, got, Vector2.ZERO, half)).is_equal(BotSight.edge_spot(Vector2.ZERO, Vector2(700, 20), Vector2.ZERO, half))

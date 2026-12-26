@@ -15,11 +15,13 @@ const LAG := Vector2(0.1, 0.2)  ## 눈-손 늦음 (초): 반응이 가장 빠른
 static var HIDE: bool = BotVersion.ask("HH_BOT_HIDDEN") == "1"
 static var TRACK: bool = BotVersion.ask("HH_BOT_TRACK") == "1"
 ## 실제로 일한 수: HIDDEN = order 차례가 바뀐 틱 · center 안 보이는 가운데를 짚어 쓴 판단 · cover 화살 비킬 자리를 어림 넓이로 본 수.
-## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱) · veil 화면 밖 적의 거리를 모르고 정한 틱.
+## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱) · veil 화면 밖 적의 진짜 자리를 모르고 정한 틱.
 static var c := {}
 static var _bot: StageSim = null  ## 지금 판단하는 봇 (판단 밖에서는 null: at은 진짜 자리)
 static var _spot := {}  ## 이 틱에 아는 자리: 물체 번호 → 자리
 static var _last := {}  ## 마지막에 본 자리: 물체 번호 → [자리, 때]
+## 관문만 넣는다 (BotBlind): (물체, 진짜 자리, 영웅 자리) → 화면 밖 물체의 자리로 대신 넣을 값. 물체는 안 옮긴다: 옮겼다 되돌리기만 해도 판이 갈린다 (12-26).
+static var shake := Callable()
 static var _seen: Array = []
 static var _now := 0.0
 static var _now_at := 0.0
@@ -200,7 +202,9 @@ static func _know(n: Node2D, id: int) -> Vector2:
 		return _last[id][0]
 	_last.erase(id)
 	var cam := _bot.spawner.get_viewport().get_camera_2d()
-	return edge_spot(_bot.player.global_position, n.global_position, CameraView.center(cam), _bot.spawner.view_half())  # 참자리: 방향만 쓴다
+	var me := _bot.player.global_position
+	var to: Vector2 = shake.call(n, n.global_position, me) if shake.is_valid() else n.global_position  # 참자리: 방향만 쓴다
+	return edge_spot(me, to, CameraView.center(cam), _bot.spawner.view_half())
 
 
 ## 판단을 시작한다 (BotDecision): 이 틱의 화면으로 모두 다시 본다.
@@ -208,26 +212,17 @@ static func look(bot: StageSim, list: Array, now: float) -> void:
 	_spot = {}
 	_bot = bot if TRACK and not BotHands.b("offscreen") else null
 	_now_at = now
+	var dim := false
 	for e: Enemy in list:
 		at(e)
+		dim = dim or not SimHuman.visible(bot, e)
+	if _bot != null and dim:
+		did("veil")
 
 
 ## 판단이 끝났다.
 static func close() -> void:
 	_bot = null
-
-
-## 게임의 도움 함수를 거쳐 읽는 것까지 막는다: 판단하는 동안 화면 밖 적을 통째로 '아는 자리'에 놓아 둔다. 되돌리기는 BotDecision.tick이,
-## 손이 게임을 건드리는 순간의 진짜 값은 BotSwap.real이.
-static func veil(bot: StageSim, list: Array) -> void:
-	if _bot == null:
-		return
-	var n := BotSwap.mark()
-	for e: Enemy in list:
-		if not SimHuman.visible(bot, e):
-			BotSwap.move(e, at(e))
-	if BotSwap.mark() > n:
-		did("veil")
 
 
 ## 순수: me에서 at 쪽 (TURN도로 뭉뚱그림)으로 화면(가운데 mid, 반 half)을 막 벗어난 자리.
