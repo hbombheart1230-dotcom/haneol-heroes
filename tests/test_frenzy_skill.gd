@@ -74,6 +74,14 @@ func test_first_attack_after_the_roar_is_the_skill_with_its_name() -> void:
 			_drop()
 
 
+## 와키는 게임에서 결 셋 가운데 하나로 나오고, 그 필살은 셋 다 돌진으로 끝난다 (바탕 자료의 필살은 충격파).
+func _waki_modes() -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for m: String in ["normal", "fast", "vfast"]:
+		out.append(BossModePick.with_mode(load(WAKI), load("res://data/enemies/waki/mode_%s.tres" % m)))
+	return out
+
+
 ## 필살의 마지막 타를 막 친 것으로.
 func _just_finished(b: Enemy) -> EnemyAttackData:
 	var x := BossBigBeat.of(b).data.attack
@@ -87,7 +95,7 @@ func _just_finished(b: Enemy) -> EnemyAttackData:
 ## 필살의 마지막 타 바로 뒤에 광폭이 켜져도 같은 종류가 이어지지 않는다: 다른 공격 하나를 곧장 치고, 간판 기술은 그 뒤에 나온다.
 func test_first_attack_after_the_finisher_is_another_kind() -> void:
 	var gave_way := 0
-	for d in _with_skill():
+	for d in _with_skill() + _waki_modes():
 		for mode in 3:
 			var b := _open(d, false, false)
 			b.difficulty_mode = mode
@@ -112,12 +120,12 @@ func test_first_attack_after_the_finisher_is_another_kind() -> void:
 			assert_int(seen.skill).override_failure_message(why).is_greater_equal(0)
 			gave_way += int(seen.skill > 0)
 			_drop()
-	assert_int(gave_way).is_greater(0)
+	assert_int(gave_way).is_greater_equal(7 * 3)  # 와키 결 셋(돌진) + 묵포공·4군·신라·대마도(내려치기), 난이도마다
 
 
 ## 다른 종류가 하나도 없으면 멍하니 서지 않고 간판 기술을 그대로 낸다.
 func test_the_skill_still_comes_when_there_is_nothing_else() -> void:
-	var b := _open(load(WAKI), false, false)
+	var b := _open(_waki_modes()[0], false, false)
 	_roar_out(b)
 	var r := BossFrenzySkill.of(b)
 	b.attack.remove_meta(BossBigBeat.LOCK)
