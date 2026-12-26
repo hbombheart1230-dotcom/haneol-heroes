@@ -35,7 +35,8 @@ func test_count_follows_cards() -> void:
 func test_damage_sum() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	for beats in [1, 2, 4, 5]:
-		assert_int((await _cast(beats))["damage"]).override_failure_message("beats %d" % beats).is_equal(
+		var got := int((await _cast(beats))["damage"])
+		assert_int(got).override_failure_message("beats %d: %d" % [beats, got]).is_equal(
 			s.damage + (beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
