@@ -31,7 +31,7 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 		var s := rb.hero.kit.charge as CanvasSkill
 		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
 		ctx.skill = s
-		CanvasForms._clamp(s, ctx, Vector2.ZERO, 340.0)
+		CanvasForms._clamp(s, ctx, Vector2.ZERO, 340.0, Vector2.ZERO)
 		var t := 0.0
 		for i in 60:
 			await get_tree().physics_frame
@@ -40,3 +40,42 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 				boss.global_position = Vector2(-300, 0)
 		assert_int(int(boss.get_meta(&"n"))).is_equal(2 if leaves else 3)
 		player.free()
+
+
+## 기술을 내고 멀리 내달려도 낸 자리에서 재니 빈손이 아니고, 쓰러지면 남은 타가 안 나간다.
+func test_running_off_keeps_the_strike_and_dying_ends_it() -> void:
+	var got := []
+	for how: String in ["서서", "내달려", "쓰러져"]:
+		enemies.clear()
+		var plain := _full(&"charge", &"")
+		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		var base := await _run_off(plain, how)
+		boss.free()
+		player.free()
+		enemies.clear()
+		var rb := _full(&"charge", FOCUS)
+		_foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		got.append([base, await _run_off(rb, how)])
+		enemies[0].free()
+		player.free()
+	assert_int(got[0][1]).is_greater(got[0][0])
+	assert_int(got[1][1]).is_equal(got[0][1])
+	assert_int(got[2][1]).is_less(got[0][1])
+
+
+func _run_off(rb: RunBuild, how: String) -> int:
+	VfxRng.seed_for_test(3)
+	FightRng.seed_run(3)
+	var d := rb.hero.kit.charge as SkillDef
+	ctx.skill = d
+	var run := d.cast(ctx, 1.0)
+	for i in 156:
+		await get_tree().physics_frame
+		if i == 6 and how == "내달려":
+			player.global_position = Vector2(-420, 0)
+		if i == 6 and how == "쓰러져":
+			player.health.current = 0
+		if run and not run.finished:
+			run.tick(1.0 / 60.0)
+	VfxRng.reset()
+	return int((enemies[0] as Enemy).get_meta(&"n"))

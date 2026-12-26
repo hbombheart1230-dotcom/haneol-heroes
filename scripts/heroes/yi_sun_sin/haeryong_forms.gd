@@ -7,11 +7,13 @@ extends RefCounted
 
 const BITE_BREATH := 0.08
 const BITE_FLY := 0.15
-const BITE_PULL := 0.06  ## 뒤로 당긴 자리에서 튀어 나오는 시간 (당김 PULL_PX)
-const PULL_PX := 20.0
 const BITE_HEAD_K := 1.3
 const BITE_ARC_DEG := 0.0  ## 길이 곧음: 끝 근처에서 길이 완만해 호가 조금이라도 있으면 머리가 옆(호 방향)으로 눕는다 (InkDragonFx.point 접선)
-const BITE_STAY := 0.08
+const BITE_STAY := 0.05
+const BITE_PULL := 0.06  ## 뒤로 당긴 자리에서 튀어 나오는 시간 (당김 PULL_PX)
+const PULL_PX := 20.0
+const BITE_LUNGE := 0.06  ## 마지막에 발 앞에서 허리께로 쑥 무는 시간 (덮는 0.1초 안)
+const SCATTER_TIME := 0.2
 const BITE_T0 := 0.04  ## 처음부터 보이게 한 나이
 const SHATTER_DEG := 200.0
 const SHATTER_TIME := 0.2
@@ -25,24 +27,26 @@ static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vec
 	var wrap := YiFinisherFrame.get_default().hit_window
 	if s.bite_reach > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void:  # 휘감은 용이 옅어지는 동안 새 용이 어깨 옆에서 머리를 쳐든다
-			_scatter(ctx)
-			_bite(s, ctx))
+			_bite(s, ctx, _scatter(ctx)))
 	if s.shatter_k > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
 
 
-## 휘감은 용을 먹으로 흩어 걷는다 (새 용이 겹쳐 두 번째 용으로 안 읽히는 것 방지).
-static func _scatter(ctx: SkillContext) -> void:
+## 휘감은 용을 꼬리부터 걷는다 (새 용이 머리 끝에서 이어 솟는 동안 천천히 옅어짐). 반환: 그 용 머리의 끝 자리 (없으면 zero).
+static func _scatter(ctx: SkillContext) -> Vector2:
+	var head := Vector2.ZERO
 	if ctx == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
-		return
+		return head
 	for n in ctx.player.get_tree().get_nodes_in_group(InkDragonFx.GROUP):
 		var d := n as InkDragonFx
 		if d == null or not is_instance_valid(d):
 			continue
 		d.remove_from_group(InkDragonFx.GROUP)
+		head = d.global_position + d.point(1.0)
 		var tw := d.create_tween()
-		tw.tween_property(d, "modulate:a", 0.0, 0.08)
+		tw.tween_property(d, "modulate:a", 0.0, SCATTER_TIME)
 		tw.tween_callback(d.queue_free)
+	return head
 
 
 ## 무는 용의 용 자료: 길이 끝까지 곧게 솟고(rise 1) 끝에서 더 안 눕는다 (머리 방향 = 길의 방향, 끝 뒤도 바깥으로 조금).
@@ -88,7 +92,7 @@ static func pick(ctx: SkillContext, center: Vector2, reach: float) -> Enemy:
 	return best
 
 
-static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
+static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> void:
 	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		return
 	var center := ctx.player.global_position
@@ -97,12 +101,16 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
 		return
 	var at := en.global_position  # 쳐든 순간 자리를 못박는다
 	var who := en.get_instance_id()
-	var to := at - center
+	var origin := center  # 영웅 곁에서 대장 발 앞까지 곧게 (감던 용은 겹쳐 옅어진다 — 빈 틈 없이)
+	var waist := Vector2(0.0, -en.body_radius * en.size_mult * 0.5)  # 마지막 0.1초에 발 앞에서 허리께로 쑥 문다
+	var aim := at
+	var to := aim - origin
 	var dist := to.length()
 	var dir := to / maxf(dist, 1.0)
 	var d := bite_data()
-	var plan := bite_plan(d, s.vfx_level, center, at, en.body_radius * en.size_mult)
-	var fx := InkDragonFx.spawn(ctx, d, center, dir, plan["reach"], BITE_ARC_DEG, s.vfx_level)
+	var plan := bite_plan(d, s.vfx_level, origin, aim, en.body_radius * en.size_mult)
+	var fx := InkDragonFx.spawn(ctx, d, origin, dir, plan["reach"], BITE_ARC_DEG, s.vfx_level)
+	var lunge_at := BITE_BREATH + BITE_FLY - BITE_T0 - BITE_LUNGE
 	if fx:
 		fx.remove_from_group(InkDragonFx.GROUP)
 		fx.side = side_of(dir)
@@ -118,6 +126,9 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
 				return
 			fx.set_process(true)  # 머리부터 온전히 보이며 날아간다 (몸이 따라오고 뒤쪽부터 풀림)
 			fx.create_tween().tween_property(fx, "global_position", center, BITE_PULL).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD))
+		TickDelay.after(ctx.player, lunge_at, func() -> void:
+			if is_instance_valid(fx):
+				fx.create_tween().tween_property(fx, "global_position", center + waist, BITE_LUNGE).set_ease(Tween.EASE_IN))
 		TickDelay.after(ctx.player, BITE_BREATH + BITE_FLY - BITE_T0 - 0.1, func() -> void:
 			if is_instance_valid(fx):
 				fx.z_index = 12)  # 닿는 0.1초만 대장 앞 층
@@ -131,7 +142,7 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext) -> void:
 		ctx.hit(t, maxi(roundi(s.damage * s.bite_ratio), 1), true)
 		Feedback.shake(6.0)
 		if s.fan != null:
-			var foot := t.global_position + Vector2(0.0, t.body_radius * t.size_mult * 0.5)  # 대장 발밑
+			var foot := t.global_position + waist  # 무는 자리 (허리께)
 			Feedback.vfx_burst(s.fan.burst_vfx, foot, dir, s.vfx_level, 180.0))
 
 
@@ -150,15 +161,15 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		f.start_px = reach * 0.4
 		f.crest_start_scale = 0.5
 		f.crest_size = s.fan.crest_size * VfxRng.range_f(2.2, 3.0)
-		f.tint = Color(0.13, 0.22, 0.5, 0.97)  # 용 비늘에서 집은 짙은 남색, 채도 낮춤 (흰 마루는 아래 덧그림)
+		f.tint = Color(0.2, 0.33, 0.62, 0.85)  # 용 비늘 쪽빛 (그림에 곱해지므로 밝게), 반투명이라 결이 비침; 흰 마루는 앞 가장자리에 덧그림
 		var span := deg_to_rad(SHATTER_DEG * 0.8)
 		var a := dir.rotated(lerpf(-span, span, (i + 0.5) / float(LUMPS)) * 0.5 + VfxRng.range_f(-0.12, 0.12))
 		var rr := reach * VfxRng.range_f(0.82, 1.0) + s.ring_edge_px
 		FanWaveFx.spawn(ctx, f, center, a, rr, s.vfx_level)
 		var top := f.duplicate() as FanWaveData  # 마루 위쪽 셋째쯤에만 물들이지 않은 흰 마루
-		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.42)
+		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.6)
 		top.tint = Color(1, 1, 1, 0.92)
-		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.3, s.vfx_level)
+		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.32, s.vfx_level)
 	if s.fan.burst_vfx != null:
 		Feedback.vfx_burst(s.fan.burst_vfx, center + dir * reach * 0.6, dir, s.vfx_level, reach * 0.4)
 	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1

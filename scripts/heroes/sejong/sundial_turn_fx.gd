@@ -13,6 +13,7 @@ var dir_sign := 1.0
 var hits := 0
 var _t := 0.0
 var _done := {}
+var _from := 0.0  # 지난 틱까지 돈 각
 
 
 static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, p_damage: int) -> SundialTurnFx:
@@ -45,7 +46,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-## 이미 지난 각 안의 적 (적마다 한 번). 끝은 뒤로 휘어 있으니 먼 적은 조금 늦게.
+## 그늘이 지금 지나는 각의 적 (적마다 한 번): 지난 틱부터 돈 만큼 + 그늘의 두께(turn_band)만큼 뒤까지. 이미 지나간 자리로 들어온 적은 안 맞는다.
+## 끝은 뒤로 휘어 있으니 먼 적은 조금 늦게.
 func _cut(gone: float) -> void:
 	var fresh := 0
 	for en in ctx.enemies_in_radius(global_position, d.turn_reach):
@@ -56,7 +58,9 @@ func _cut(gone: float) -> void:
 		if off.length() > d.turn_reach:  # 다른 변형과 같은 자: 몸 가운데까지
 			continue
 		var late := d.turn_bend * pow(clampf(off.length() / d.turn_reach, 0.0, 1.0), 2.0)
-		if SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, TAU) > gone - late and gone < TAU:
+		var at := SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, TAU)
+		var under := off.length() <= en.body_radius * en.size_mult  # 바늘 뿌리를 밟고 선 적은 각과 상관없이
+		if not under and ((at > gone - late and gone < TAU) or at < _from - late - d.turn_band):
 			continue
 		_done[id] = true
 		if CritterSwat.is_boss_tier(en) or not JeongForms.strike(ctx, en, damage, false):  # 떼의 몫: 대장·중장은 지나간다
@@ -67,6 +71,7 @@ func _cut(gone: float) -> void:
 			en.slow(d.turn_slow, d.turn_slow_time)
 			if en.reaction:
 				en.reaction.swell(d.turn_flinch, off.orthogonal() * -dir_sign)
+	_from = gone
 	if fresh > 0:
 		ctx.shake(d.turn_shake)
 

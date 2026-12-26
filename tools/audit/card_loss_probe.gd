@@ -5,6 +5,7 @@ extends SceneTree
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
 ## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
 ## HH_LOSS_PLAN=charge-counter-dash: 여러 기술을 HH_LOSS_GAP초(기본 3) 사이로 이어 쓴다 (칸의 패만 바뀐다). HH_LOSS_PLUS=critter_more.3: 늘 같이 끼우는 패. HH_LOSS_SET=counter.break_share.0: 기술 값 바꿔 재기.
+## HH_LOSS_RUN=1: 영웅이 서 있지 않고 걷다가 기술을 낸 0.3초 뒤 내달린다 (한 번은 저쪽, 한 번은 이쪽. 32 변형을 움직이며 견줌).
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
@@ -50,7 +51,9 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
+			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
+		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
 			for fc in FormSides.cards(h, slot):
 				decks.append([fc.id, 1])
@@ -61,7 +64,9 @@ func _run() -> void:
 						if n > 0:
 							decks.append([u.id, n])
 		var plans := {s: [slot]}
-		if _env("HH_LOSS_PLAN", "") != "":
+		if _env("HH_LOSS_PAIR", "") != "":
+			plans = {"짝": _pair_slots()}
+		elif _env("HH_LOSS_PLAN", "") != "":
 			var p := Array(_env("HH_LOSS_PLAN", "").split("-")).map(func(x: String) -> StringName: return StringName(x))
 			plans = {"+".join(p): p}
 		elif hero == &"shin_saimdang" and slot == &"tap":
@@ -84,6 +89,17 @@ func _frame(n: int = 1) -> void:
 	for i in n:
 		_clock += 1000.0 / 60.0
 		await process_frame
+
+
+## 짝패의 두 칸 (HH_LOSS_PAIR=<카드 id>).
+func _pair_slots() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var h := load("res://data/heroes/%s.tres" % hero) as HeroData
+	for u: UpgradeDef in h.major_pool.upgrades:
+		if String(u.id) == _env("HH_LOSS_PAIR", ""):
+			for p in u.pair:
+				out.append(p)
+	return out
 
 
 func _open(id: StringName, n: int) -> void:
@@ -110,10 +126,11 @@ func _open(id: StringName, n: int) -> void:
 	var b := main.build as RunBuild
 	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
 		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
-		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
-			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
-			for i in SkillRows.full():
-				b.apply(c)
+		for sl: StringName in (_pair_slots() if _env("HH_LOSS_PAIR", "") != "" else [slot]):
+			for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+				var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == sl)[0] as UpgradeDef
+				for i in SkillRows.full():
+					b.apply(c)
 		if id != &"rows":
 			for u: UpgradeDef in b.hero.major_pool.upgrades:
 				if u.id == id:
@@ -133,6 +150,15 @@ func _open(id: StringName, n: int) -> void:
 		var c := change.split(".", true, 2)
 		(player.hero.kit.get(c[0]) as SkillDef).set(c[1], float(c[2]))
 	SynergyState.announce.clear()
+
+
+## 움직이는 영웅의 자리: 기술을 낸 0.3초 뒤 0.2초에 260을 내달려 건너편으로, 그 사이에는 위아래로 걷는다.
+func _strafe(f: int, every: float) -> Vector2:
+	var t := f / 60.0
+	var turn := int(t / every)
+	var k := clampf((fmod(t, every) - 0.3) / 0.2, 0.0, 1.0)
+	var side := lerpf(-1.0, 1.0, k) * (1.0 if turn % 2 == 0 else -1.0)
+	return Vector2(130.0 * side, 70.0 * sin(t * 2.4))
 
 
 func _clear() -> void:
@@ -211,7 +237,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60).normalized() * player.hero.dash_distance)
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
 		await _frame()
-		player.global_position = spot
+		player.global_position = spot + (_strafe(f, float(EVERY[plan[0]])) if _env("HH_LOSS_RUN", "") != "" else Vector2.ZERO)
 		if is_instance_valid(boss):
 			boss.health.current = boss.health.max
 			if f >= 240 and f < 540 and hero == &"shin_saimdang" and CritterPile.strength(CritterPile.on_body(self, player, boss), player) >= 3.0:
