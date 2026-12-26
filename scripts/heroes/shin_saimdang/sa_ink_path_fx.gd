@@ -211,9 +211,10 @@ func _build_tips() -> void:
 
 ## 끝의 획 하나: 옅은 먹, 짙은 심, 붓결. soak = 몸에서 떠나는 쪽이 이만큼 스며들며 짙어진다 (이어지는 자리가 네모나거나 뭉툭하지 않게).
 func _tip(line: PackedVector2Array, w: float, soak: float, by: int, id: int) -> void:
-	_ink.soak = soak
+	_ink.soak = 0.7 if by == TAIL else soak  # 옅은 먹은 몸을 벗어날 때쯤 온다 (검은 심 위에 옅은 얼룩으로 얹히지 않게)
 	_ink.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
 	_add(line, wide * w, Color(PALE, 0.62), 0.0, 1.0, 0.0, by)
+	_ink.soak = soak
 	_ink.dry = 0.85
 	_add(line, wide * w * 0.5, Color(WET, DARK), 0.0, 1.0, 0.0, by, 0.94)
 	_ink.dry = 0.0
@@ -245,4 +246,4 @@ func _add(line: PackedVector2Array, w: float, c: Color, from: float, to: float, 
 	same.fill(c)
 	_raw.append_array(same)
 	_reach.append(Vector4(from, to, fat, by))
-	_edge.append(Vector4(k, _ink.soak, _ink.dry, 0.0))
+	_edge.append(Vector4(k, _ink.soak, _ink.dry, 1.0 if by == TAIL else 0.0))
