@@ -19,6 +19,7 @@ static func shaken(c: SummonCritter, from: Enemy) -> void:
 	if piled and not c.little and not c.one and c.hits < c.bites and is_instance_valid(c.owner_node) and CritterPile.rule(c.owner_node) != null:
 		var first := not c.scattered
 		c.scattered = true
+		c.troop_k = 1.0
 		c.shy = true
 		c.roam = true
 		var to := c.pick_target()

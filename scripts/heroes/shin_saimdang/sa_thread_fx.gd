@@ -8,6 +8,7 @@ const WIPE := 0.3
 const DRY := 0.22   ## 나비가 날아올라 사라지는 데
 const STEPS := 8    ## 한 다리의 점 수
 const LAP := 4      ## 획 꼬리가 다음 다리로 넘어가는 점 수
+const LAG := 0.18   ## 걷힐 때 획과 획 사이의 늦음
 const WIDE := 62.0
 const BRUSH := preload("res://assets/vfx/enemy/element/iron_stroke.png")  ## 마른 붓 결과 짙고 옅음이 있는 회색 획 (색은 아래 것을 입힘)
 const EDGE := Color(0.24, 0.12, 0.34)
@@ -75,10 +76,10 @@ func _draw_low() -> void:
 			for i in n:
 				var way := w.slice(i * STEPS, mini((i + 1) * STEPS + LAP, w.size() - 1) + 1)
 				var k := float(STEPS) / (way.size() - 1)
-				var from := clampf((gone * n - i) * k, 0.0, 1.0)
+				var from := clampf(gone * (1.0 + LAG * (n - 1)) - LAG * i, 0.0, 1.0)  # 앞 획부터, 그러나 거의 함께 걷힌다 (끝 획이 홀로 안 남게)
 				var to := clampf((_t / LEG - i) * k, 0.0, 1.0)
 				var thick := 1.0 if i % 2 == 0 else 0.8  # 짙은 획과 옅은 획이 번갈아
-				var c := Color(EDGE if layer == 0 else BODY, (1.0 - 0.8 * from) * (1.0 - smoothstep(0.35, 1.0, gone)) * (0.75 + 0.25 * thick))
+				var c := Color(EDGE if layer == 0 else BODY, (1.0 - 0.8 * from) * (1.0 - smoothstep(0.15, 0.95, gone)) * (0.75 + 0.25 * thick))
 				b.ribbon(way, WIDE * thick * (1.0 if layer == 0 else 0.7), c, from, to)
 	b.flush(_low, BRUSH)
 

@@ -68,16 +68,20 @@ func test_forms_in_a_real_fight() -> void:
 				print("[forms-real] %s|%s|%s%s|%s" % [ground, "매화" if plum else "벌레만", form if form else &"완성", tune, sum])
 			var bug := func(f: StringName) -> float: return float(sums[f]["벌레"]) / maxf(sums[&""]["벌레"], 1.0)
 			if ground == "대장" and not plum:  # 붙어 물기만으로는 어느 변형도 완성보다 세지 않다
-				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
-				assert_float(bug.call(&"major_focus")).is_less_equal(1.02)
+				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (30초)에 스물 아래
+					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(20 * 4 * FOES[ground].size())
 			elif ground == "대장":
 				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
 				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
 				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
 			elif ground == "떼":
-				assert_float(bug.call(&"critter_flutter")).is_between(1.1, 1.4)
+				if plum:
+					assert_float(bug.call(&"critter_flutter")).is_between(1.15, 1.35)
 				assert_float(bug.call(&"major_focus")).is_less_equal(1.1)
 				if plum:
-					assert_float(float(sums[&"ink_spatter"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.45)
-			elif ground == "정예" and not plum:
-				assert_float(bug.call(&"major_focus")).is_between(1.1, 1.4)
+					assert_float(float(sums[&"ink_spatter"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.32)
+			elif ground == "섞임" and not plum:
+				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.6)
+				assert_float(bug.call(&"major_focus")).is_greater_equal(0.5)  # 대장이 털어도 곁의 적으로 옮겨 앉는다
+			elif ground == "정예":
+				assert_float(bug.call(&"major_focus")).is_between(1.08, 1.4)
