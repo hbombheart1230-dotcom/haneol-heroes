@@ -117,6 +117,7 @@ func test_the_needle_stops_on_the_foe_and_lands_at_the_feet() -> void:
 	assert_float(absf(fx.left(fx.land_at()))).is_less(0.02)
 	assert_vector(fx._way).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)
 	assert_float(fx.lifted(fx.d.stab_rise)).is_equal(0.0)
+	assert_float(fx.tip(fx.land_at() + fx.d.stab_dig_time).distance_to(fx.tip(fx.land_at()))).is_equal_approx(fx.d.stab_dig, 0.5)  # 닿은 뒤 더 박힌다
 	assert_float(fx.lifted(fx.d.stab_rise + fx.d.stab_hold)).is_equal_approx(1.0, 0.001)
 	assert_float(fx.lifted(fx.land_at())).is_equal(0.0)
 	assert_float(fx.tip(fx.land_at()).length()).is_less(1.0)
