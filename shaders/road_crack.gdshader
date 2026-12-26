@@ -98,6 +98,10 @@ void fragment() {
 			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
 			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
 			rim = half_px.y - 1.5 - min(half_px.y * 0.2, 14.0) * bite - abs(px.y);
+			// 짧은 두 끝도 곧게 잘리지 않게 (12-26): 안쪽으로만 최대 8px
+			float nick = px.y / 23.0 + (mid.x > 0.0 ? 80.0 : 60.0);
+			float notch = mix(h1(floor(nick) * 4.17 + seed * 23.0), h1((floor(nick) + 1.0) * 4.17 + seed * 23.0), fract(nick));
+			rim = min(rim, half_px.x - 1.0 - 7.0 * notch - abs(mid.x));
 		}
 		vec2 p = px + (vec2(texture(noise_tex, px / 210.0 + seed).r, texture(noise_tex, px.yx / 190.0 - seed).r) - 0.5) * 7.0;
 		vec2 u;
