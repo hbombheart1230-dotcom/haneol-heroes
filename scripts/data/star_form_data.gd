@@ -6,8 +6,10 @@ const PATH := "res://data/vfx/star_forms.tres"
 
 ## 마지막 별이 박힌 뒤 시작까지 (초): 큰 별이 떨어진 다음이라야 따로 보인다.
 @export var wait: float = 0.8
-## 거듭 긋는 완성의 별 줄이 졸병에게 더 주는 몫 (줄 폭 197 → 110, 31의 떼 피해만큼).
-@export var line_crowd: float = 1.23
+## 별 줄에 맞은 한 타의 몫, 넓게 장 수마다 (줄 폭 197 → 110: 닿는 적이 준 만큼, 31의 같은 장 수). 별 터짐·큰 별은 그대로.
+@export var line_by_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.05, 1.15, 1.18, 1.22])
+## 거듭 긋는 완성의 별 줄이 졸병에게 그 위에 더 주는 몫 (31의 떼 피해만큼).
+@export var line_crowd: float = 1.25
 @export_group("터지는 별 (쓸어버리기)")
 ## 빛점이 튀어 나가 선까지 다 이어지는 시간, 그 가운데 선이 이어지는 몫, 하얗게 번쩍하는 시간, 번쩍부터 다 사라지기까지 (초).
 @export var pop_swell: float = 0.32
@@ -29,7 +31,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_push: float = 90.0
 @export var pop_shake: float = 0.5
 ## 대장·중장은 이 몫만 (떼를 쓰는 기술: 대장에게는 완성보다 약하게).
-@export var pop_boss: float = 0.35
+@export var pop_boss: float = 0.25
 @export_group("모이는 별빛 (몰아치기)")
 ## 별이 제자리에서 적에게 가는 시간, 뒤 별이 늦는 몫, 터진 뒤 다 사라지기까지 (초).
 @export var gather_flow: float = 0.38
