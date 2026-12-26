@@ -50,17 +50,24 @@ func test_running_off_keeps_the_strike_and_dying_ends_it() -> void:
 		var plain := _full(&"charge", &"")
 		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
 		var base := await _run_off(plain, how)
-		boss.free()
-		player.free()
+		_sweep(boss)
 		enemies.clear()
 		var rb := _full(&"charge", FOCUS)
 		_foe(Vector2(110, 0), UnframedBoss.of(BOSS))
 		got.append([base, await _run_off(rb, how)])
-		enemies[0].free()
-		player.free()
+		_sweep(enemies[0])
 	assert_int(got[0][1]).is_greater(got[0][0])
 	assert_int(got[1][1]).is_equal(got[0][1])
 	assert_int(got[2][1]).is_less(got[0][1])
+
+
+## 판을 치운다: 남은 표식·늦은 타가 다음 판에 섞이지 않게.
+func _sweep(boss: Enemy) -> void:
+	for c in get_children():
+		if c is DamageZone or c is TickDelay:
+			c.free()
+	boss.free()
+	player.free()
 
 
 func _run_off(rb: RunBuild, how: String) -> int:
