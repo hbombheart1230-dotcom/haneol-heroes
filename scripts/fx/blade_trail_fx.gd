@@ -6,6 +6,8 @@ extends Node2D
 ## 영웅 그림 바로 뒤에 그리는 자식 (같은 y 정렬): 영웅 앞(아래쪽)에 선 적은 띠를 덮고, 뒤의 적 위로는 칼 반경 안만 — 적을 덮지 않는다.
 ## 점은 세계 자리로 모으고 그릴 때 이 노드 자리로 옮긴다. heroes에 없는 영웅에는 붙지 않는다 (영웅이 늘면 칼끝만 적는다).
 
+## 영웅에 붙는 표시: 그 영웅의 칼끝 띠 (ParryFx가 찾는다).
+const META := &"blade_trail"
 const PATH := "res://data/vfx/blade_trail.tres"
 const INK_SHADER := preload("res://shaders/ink_vfx.gdshader")
 ## 새 판 띠 재질: 붓 획 셰이더 (흰 물마루 가장자리 그라디언트·끊어 치기·선 떨림·마르며 사라짐, 12-17).
@@ -47,6 +49,9 @@ var _stroke: Dictionary = {}
 var overshoot: float = 0.0
 ## 새 판에서만 평타 휘두를 때 띠를 그리는 초 (heroes[id].fresh.basic, 0 = 없음).
 var fresh_basic: float = 0.0
+## 반격을 휘두르는 동안 띠 폭 몫 (heroes[id].parry_share, 0 = 여느 띠와 같음): 색은 반격 칼자국 색(ParryFeelData.slash_color).
+var parry_share: float = 0.0
+var _parry := false
 
 
 static func load_data() -> BladeTrailData:
@@ -70,11 +75,14 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx.rim_ink = float(h.get("rim_ink", 0.0))
 	fx.share = float(h.get("blade_share", d.blade_share))
 	fx.life = float(h.get("life", d.life))
+	fx.parry_share = float(h.get("parry_share", 0.0))
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
 	fx._fresh(h.get("fresh", {}))
 	fx.name = "BladeTrailFx"
 	view.add_child(fx)
 	var pl := MetaRef.valid(view.get("player")) as Node  # 풀린 객체 as 금지 (출시 엔진 SIGSEGV)
+	if pl:
+		pl.set_meta(META, fx)
 	var caster := pl.get_node_or_null("SkillCaster") if pl else null
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
@@ -82,6 +90,16 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0) and aa.has_signal(&"melee_windup"):
 		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
+
+
+## 이 영웅의 칼끝 띠 (없으면 null).
+static func of(p: Player) -> BladeTrailFx:
+	return MetaRef.live(p, META) as BladeTrailFx
+
+
+## 반격을 이 띠가 그리나 (칸이 있고 손뼈를 읽을 수 있을 때).
+func draws_counter() -> bool:
+	return enabled and _slots.has("COUNTER") and _boned()
 
 
 ## 새 판 설정 (비면 없음): 띠 색 사이 + 흰 물마루 자식.
@@ -113,6 +131,7 @@ func fresh_on() -> bool:
 
 
 func _on_basic(_dir: Vector2) -> void:
+	_parry = false
 	var secs := float(_slots.get("BASIC", 0.0))
 	if fresh_on():  # 새 판: 평타 휘두름에도 물마루 띠 (12-17 '기본 탭부터')
 		secs = maxf(secs, fresh_basic)
@@ -123,6 +142,7 @@ func _on_cast(slot: int, _hits: int) -> void:
 	var key: String = SkillCaster.Slot.keys()[slot]
 	if _slots.has(key):
 		_left = float(_slots[key])
+		_parry = parry_share > 0.0 and slot == SkillCaster.Slot.COUNTER
 
 
 func _ready() -> void:
@@ -184,10 +204,10 @@ func _sample() -> void:
 		return
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)
-	var base := _to_world(hand * (_tip * (1.0 - share)))
+	var base := _to_world(hand * (_tip * (1.0 - (parry_share if _parry else share))))
 	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
 		return
-	_pts.append({"tip": tip, "base": base, "t": _clock})
+	_pts.append({"tip": tip, "base": base, "t": _clock, "parry": _parry})
 
 
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
@@ -218,10 +238,15 @@ func _draw() -> void:
 		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
 			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
 		var fade := 1.0 - age * age
-		var c := Color(color, color.a * fade)
+		var hue := _parry_color() if p.get("parry", false) else color
+		var c := Color(hue, hue.a * fade)
 		s.pair(to_local(tip), to_local(tip.lerp(base, w)), float(i) / float(n - 1),
 			Color(outer, outer.a * fade) if two else c, Color(inner, inner.a * fade) if two else c)
 	s.flush(self, data.tex)
+
+
+static func _parry_color() -> Color:
+	return ParryFeelData.get_default().slash_color
 
 
 ## 시험용: 지금 띠 점 수.

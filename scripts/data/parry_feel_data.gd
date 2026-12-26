@@ -30,7 +30,8 @@ const PATH := "res://data/feel/parry_feel.tres"
 @export var screen_flash_fade: float = 0.3
 
 @export_group("반격 (한칼)")
-## 가장 가까운 적 쪽으로 긋는 칼자국: 길이(px, 한 화면 폭의 반 ≈ 360), 굵기, 사라지는 시간(초), 색. 길이 0이면 없음.
+## 영웅에게서 막아 낸 적까지 긋는 칼자국: 가장 긴 길이(px), 굵기, 사라지는 시간(초), 색. 길이 0이면 없음.
+## 반격 칼끝 띠가 있는 영웅(BladeTrailData parry_share)은 이 획 대신 띠가 이 색으로 보인다 (12-26).
 @export var slash_len: float = 0.0
 @export var slash_width: float = 26.0
 @export var slash_time: float = 0.5

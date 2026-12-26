@@ -140,6 +140,7 @@ heroes = {
 "color": Color(1, 0.95, 0.58, 0.92),
 "edge": Color(0.95, 0.52, 0.12, 1),
 "life": 0.22,
+"parry_share": 0.55,
 "rim_ink": 0.85,
 "slots": {
 "CHARGE": 0.6,
@@ -155,6 +156,7 @@ heroes = {
 "color": Color(0.17, 0.1, 0.24, 0.8),
 "edge": Color(0.06, 0.04, 0.08, 1),
 "life": 0.15,
+"parry_share": 0.4,
 "slots": {
 "BASIC": 0.3,
 "CHARGE": 0.6,
