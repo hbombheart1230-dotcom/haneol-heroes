@@ -212,3 +212,15 @@ func test_empty_decals_skip_draw() -> void:
 	v._process(0.016)
 	await await_idle_frame()
 	assert_int(draws[0]).is_greater_equal(1)  # 제 _process도 돈다
+
+
+## 칠함 앞머리는 그림 제 가운데에서 잰다: 묶음 그림의 한 칸을 UV 가운데로 재면 앞머리가 직선처럼 잘랐다 (12-26 청록 고리).
+## 그 칸이 정말 묶음 한쪽에 있는 그림(칼3)이 있고, 셰이더는 네모의 꼭짓점(가운데 0)으로 잰다.
+func test_reveal_front_starts_at_the_middle_of_an_atlas_cell() -> void:
+	var cell := MoveVfxTable.data().vfx(&"칼3").decal as AtlasTexture
+	assert_object(cell).is_not_null()
+	var mid := cell.region.get_center() / cell.atlas.get_size()
+	assert_float(mid.distance_to(Vector2(0.5, 0.5))).is_greater(0.2)
+	var code := (load("res://shaders/ink_decal.gdshader") as Shader).code
+	assert_str(code).contains("from_mid = sign(VERTEX)")
+	assert_str(code).contains("float r = length(from_mid)")
