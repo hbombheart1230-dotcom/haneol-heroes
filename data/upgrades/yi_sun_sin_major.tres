@@ -158,7 +158,14 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"blade_damage"
 op = 1
-value = 1.23
+value = 1.4
+
+[sub_resource type="Resource" id="Mod_major_radial_2"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"blade_fan_deg"
+op = 0
+value = 40.0
 
 [sub_resource type="Resource" id="Up_major_radial"]
 script = ExtResource("2_up")
@@ -175,7 +182,7 @@ icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1"), SubResource("Mod_major_radial_2")])
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")

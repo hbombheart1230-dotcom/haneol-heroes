@@ -133,7 +133,7 @@ func _slash() -> void:
 		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(c, 90.0)):
 		if en.health.is_alive():
-			var k := (skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe else (skill.shade_crowd_k if skill != null else 1.0)
+			var k := (skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe and StrongestFoe.rank(en) >= 1 else (skill.shade_crowd_k if skill != null else 1.0)
 			ctx.hit(en, maxi(roundi(dmg * k), 1))
 
 
