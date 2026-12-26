@@ -305,7 +305,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 11.7
+value = 8.7
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")
