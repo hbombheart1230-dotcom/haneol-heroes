@@ -102,6 +102,8 @@ func over(_i: int, t: float) -> bool:
 
 
 func life() -> float:
+	if edge_fit:  # 짙은 채로 오래 남지 않게: 끝에서 문 뒤 꼬리부터 바로 마른다 (31이 옅어져 안 보이던 때와 같게)
+		return data.sweep_time * 1.6 + 0.08 + linger
 	return data.sweep_time * (1.0 + data.body_len) + data.fade_time + linger
 
 
@@ -171,13 +173,16 @@ func _draw() -> void:
 		var uvs := PackedVector2Array()
 		var cols := PackedColorArray()
 		var idx := PackedInt32Array()
-		for i in SEGS + 1:
-			var q := lerpf(tail, hb, float(i) / SEGS)
+		var segs := SEGS * 2 if edge_fit else SEGS  # 그림을 되짚는 자리가 한 칸 안에서 늘어나 보이지 않게
+		for i in segs + 1:
+			var q := lerpf(tail, hb, float(i) / segs)
 			var at := point(q)
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
 			var u := 1.0 - (hb - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
+			if edge_fit:
+				w *= lerpf(0.25, 1.0, minf(float(i) / segs * 5.0, 1.0))  # 꼬리 끝은 뾰족하게
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
 			var su := skin_u((hb - q) * half * 2.0 * mid(), data.body_width * _size()) if edge_fit else u

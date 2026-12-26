@@ -4,7 +4,7 @@ extends InkDragonFx
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
 ## 0장(한 마리)은 InkDragonFx 그대로. 피해는 예전 곁 용과 같은 수·같은 크기이고, 때만 무는 틀에 맞춘다.
 
-const BODY_SEGS := 14
+const BODY_SEGS := 20
 
 var braid: YiBraidData
 var n: int = 2
