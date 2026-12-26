@@ -229,6 +229,48 @@ func test_one_target_lets_go_when_far() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
+## 한 놈 물기: 문 적이 화면 밖으로 나가면 700 안이라도 놓고, 새로 고르는 것은 화면 안의 적만. 이 패가 없는 벌레는 예전 그대로 먼 적도 찾는다.
+func test_one_target_lets_go_off_the_screen() -> void:
+	for on: bool in [true, false]:
+		enemies.clear()
+		var rb := _build(SA, {&"major_focus": 1} if on else {})
+		var cam := Camera2D.new()
+		add_child(cam)
+		cam.make_current()
+		cam.global_position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 200.0, 0)  # 왼쪽 끝이 -200
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var big := _foe(Vector2(120, 0), preload("res://data/enemies/waegun_heavy.tres"))
+		var tap := rb.hero.kit.tap as CritterSkill
+		ctx.skill = tap
+		var w := tap.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, 9)
+		add_child(w)
+		w.set_physics_process(false)
+		w.global_position = Vector2.ZERO
+		assert_object(w.pick_target()).is_same(big)
+		big.global_position = Vector2(-300, 0)
+		assert_object(w.pick_target()).is_same(null if on else big)
+		if on:
+			var small := _foe(Vector2(150, 0), SOLDIER)
+			assert_object(w.pick_target()).is_same(small)
+		cam.free()
+		w.free()
+
+
+## 한 놈 물기의 벌레는 중장병을 마지막 한 입에도 움찔하게 하지 않는다. 다른 벌레의 마지막 한 입은 예전 그대로.
+func test_one_target_never_flinches_a_heavy() -> void:
+	for on: bool in [true, false]:
+		var rb := _build(SA, {&"major_focus": 1} if on else {})
+		var heavy := _foe(Vector2(60, 0), preload("res://data/enemies/waegun_heavy.tres"))
+		var w := (rb.hero.kit.tap as CritterSkill).make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, 1)
+		add_child(w)
+		w.set_physics_process(false)
+		assert_bool(w.is_last_bite()).is_true()
+		assert_bool(CritterBite.soft(w, heavy)).is_equal(on)
+		w.free()
+
+
 ## 영웅이 먼저 지워지고 벌레만 남아도 오류 없이 돈다.
 func test_critter_outlives_its_hero() -> void:
 	var rb := _build(SA)
