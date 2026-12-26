@@ -13,7 +13,7 @@ static func tick_rakes(s: BossSim) -> void:
 		if c is WaveRake and not c.is_queued_for_deletion():
 			c.set_physics_process(false)
 			(c as WaveRake)._physics_process(BossSim.DT)
-		elif BossSim.TICK_SUMMONS and (c is SummonCritter or c is OrbitGlyphs or c is DamageZone) and not c.is_queued_for_deletion():
+		elif BossSim.TICK_SUMMONS and (c is SummonCritter or c is OrbitGlyphs or c is DamageZone or c is CanvasSwirl) and not c.is_queued_for_deletion():
 			c.set_physics_process(false)  # 내 편 소환물·장판 (사임당 풀벌레, 세종 정음진 글자 고리, 먹 웅덩이)
 			c._physics_process(BossSim.DT)
 			if c.is_queued_for_deletion():
