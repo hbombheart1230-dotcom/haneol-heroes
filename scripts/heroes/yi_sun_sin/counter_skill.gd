@@ -263,13 +263,16 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 
 
 ## 벰 k의 칼자국 한 획 (그림만): 칼이 앞 자리에서 이번 자리로 지나는 길 (BodyMotion과 같은 순서). 완성의 이어 베기도 같은 붓으로 부른다.
-func draw_stroke(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, last: bool) -> void:
+func draw_stroke(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, last: bool, cur_a := NAN, prev_a := NAN) -> void:
 	if not (cut_lines and is_instance_valid(ctx.fx)):
 		return
 	var half := deg_to_rad(cone_deg) * 0.5
 	var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]
 	var cur: float = [-half, half, 0.0][k % 3]  # 이번 칼이 나타나는 쪽 (body_dirs)
 	var prev: float = [half, -half, half][k % 3] if k % 3 != 0 or k == 0 else 0.0  # 앞 칼이 있던 쪽 (첫 칼은 반대쪽에서)
+	if not is_nan(cur_a):  # 이어 베기: 그 벰이 실제로 때리는 쪽 (cur_a) ← 앞 벰 쪽 (prev_a)
+		cur = cur_a
+		prev = prev_a if not is_nan(prev_a) else -cur_a
 	var a := center + dir.rotated(prev) * (radius + ring_edge_px)  # 획 = 칼이 앞 자리에서 이번 자리로 지나는 길 (벰마다 새로, 앞 획은 곧 사라진다)
 	var b := center + dir.rotated(cur) * (radius + ring_edge_px)
 	var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
