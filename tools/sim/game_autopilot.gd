@@ -127,6 +127,7 @@ func _wall_ms() -> int:
 
 
 func _run() -> void:
+	BotPull.prepare()  # 재기 가지 전용: 정예 자료를 베끼기 전에
 	if plan().has("learned"):
 		SimDodge.LEARNED = bool(plan()["learned"])  # 배우는 봇 (표시도 봄) — miss 측정 가지의 기본
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
