@@ -25,6 +25,15 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	return n
 
 
+## 완성 모습을 켜는가: 완성 모습을 허락한 기술이고 두 줄(넓게·많이)이 다 찼을 때만. 0장·성장 중은 29·31 그대로.
+## 모습 값(vfx_level)에 담긴 두 줄 장 수를 읽는다 (성장 복사본에도 실려 있다, SkillRows.level_for 와 같은 셈).
+static func grand_look(s: HaeryongSkill) -> bool:
+	if s == null or not s.grand or not SkillRows.packed(s.vfx_level):
+		return false
+	var n := SkillRows.full()
+	return SkillRows.wide_of(s.vfx_level) >= n and SkillRows.many_of(s.vfx_level) >= n
+
+
 static func _one(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2, i: int, k: int) -> void:
 	var look := s.beat_look_of(i + 1)
 	var fx := InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir.rotated(deg_to_rad(LEAN[k])),
@@ -36,7 +45,7 @@ static func _one(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.wave_k = WAVE[k]
 	fx.size_k *= look * THIN[k]
 	fx.modulate.a = lerpf(0.45, 1.0, look)
-	if s.grand:  # 완성: 넓게 벌려 나란히 휘감고 꼬리가 천천히 마른다 (마주 휘감으면 완전한 원이 되어 안 씀)
+	if grand_look(s):  # 완성: 넓게 벌려 나란히 휘감고 꼬리가 천천히 마른다 (마주 휘감으면 완전한 원이 되어 안 씀)
 		fx.reach = (s.fan_reach() + s.ring_edge_px) * GRAND_PLACE[k]
 		fx.swell_to = 1.2
 		fx.swell_in = 0.12
