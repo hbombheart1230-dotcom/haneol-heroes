@@ -100,7 +100,7 @@ static func _load() -> Dictionary:
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
 	BotWalkHand.add_axes(p, BotPersona.index_of(NAME))
-	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + BotVersion.AT_24.keys() + ["HH_BOT_GAP"]:
+	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + BotVersion.AT_24.keys() + ["HH_BOT_GAP", "HH_BOT_TAPSENSE"]:
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")
@@ -210,6 +210,7 @@ static func bind(bot: BossSim) -> bool:
 	BotCounterHold.reset()
 	BotThumb.reset()
 	BotLift.reset()
+	BotTapSense.reset()
 	BotDashHabit.reset()
 	BotShadow.reset()
 	BotFocus.reset()

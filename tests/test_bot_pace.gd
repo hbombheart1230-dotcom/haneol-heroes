@@ -7,7 +7,7 @@ var _keep: Array
 
 
 func before_test() -> void:
-	_keep = [BotLift.ON, BotPace.FLICK, BotPace.WALK_TAP, BotPace._gap]
+	_keep = [BotLift.ON, BotPace.FLICK, BotPace.WALK_TAP, BotPace._gap, BotTapSense.ON]
 	_sim = BossSim.new(self)
 	_sim.use_hero("res://data/heroes/yi_sun_sin.tres", 90.0, 170.0)
 	await _sim.setup(ResourceLoader.load("res://data/enemies/waegun_elite.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData, 11)
@@ -21,6 +21,8 @@ func after_test() -> void:
 	BotPace.FLICK = _keep[1]
 	BotPace.WALK_TAP = _keep[2]
 	BotPace._gap = _keep[3]
+	BotTapSense.ON = _keep[4]
+	BotTapSense.reset()
 	BotLift.reset()
 	_sim.free_all()
 
@@ -87,3 +89,52 @@ func test_bot_24_is_bot_23_and_two_more() -> void:
 		assert_str(BotVersion.pick("", k, true, true, true)).is_equal("")
 		assert_str(BotVersion.pick("0", k, true, true, true, true)).is_equal("0")
 	assert_str(BotVersion.pick("", "HH_BOT_FINGER", true, true, true, true)).is_equal("1")
+
+
+## 봇 24b: 멈춘 사이 닿을 것이면 걷고, 아니면 친다.
+func test_the_three_dangers() -> void:
+	assert_bool(BotTapSense.touches(80.0, 100.0, 0.176, 46.0)).is_false()  # 17.6px 다가와도 62px
+	assert_bool(BotTapSense.touches(80.0, 250.0, 0.176, 46.0)).is_true()
+	assert_bool(BotTapSense.touches(40.0, -50.0, 0.176, 46.0)).is_true()  # 이미 닿아 있다
+	assert_bool(BotTapSense.touches(60.0, -300.0, 0.176, 46.0)).is_false()  # 물러가는 적
+	assert_float(BotTapSense.closing(Vector2(100, 0), Vector2(90, 0), Vector2.ZERO, 0.1)).is_equal_approx(100.0, 0.001)
+	assert_bool(BotTapSense.too_late(0.45, 0.32)).is_true()  # 치고 나면 0.27초: 튕길 때를 놓친다
+	assert_bool(BotTapSense.too_late(0.60, 0.32)).is_false()
+
+
+func test_walks_first_only_when_a_foe_would_arrive() -> void:
+	var stage := StageSim.new(self)
+	stage.player = _sim.player
+	stage.spawner = _sim.spawner
+	var foe := _sim.boss
+	foe.contact_damage = 10
+	foe.data.contact_only_attacking = false
+	var me := _sim.player.global_position
+	for on: bool in [false, true]:
+		BotTapSense.ON = on
+		for step: float in [2.0, 0.1]:  # 한 틱에 다가온 px: 초당 120 · 6
+			BotTapSense.reset()
+			var reach := BossSim.SENSOR + SimWorld.body_r(foe)
+			foe.global_position = me + Vector2(reach + 10.0 + step, 0)
+			BotTapSense.watch(stage, [foe], 1.0)
+			foe.global_position = me + Vector2(reach + 10.0, 0)
+			BotTapSense.watch(stage, [foe], 1.0 + DT)
+			_sim.player.set_move_input(Vector2.RIGHT)
+			assert_bool(BotTapSense.walk_first(stage, [foe], [], [], 1.0 + DT)).is_equal(on and step > 1.0)
+			_sim.player.set_move_input(Vector2.ZERO)
+			assert_bool(BotTapSense.walk_first(stage, [foe], [], [], 1.0 + DT)).is_false()  # 서서 치는 톡은 값이 없다
+	stage.player = null
+	stage.spawner = null
+
+
+## 멈춘 창에서 맞은 수와 틱.
+func test_counts_the_hits_taken_while_stopped() -> void:
+	BotPace.WALK_TAP = true
+	_sim.player.set_move_input(Vector2.RIGHT)
+	BotLift.tapped(_sim.caster)
+	BotLift.finish(_sim, EnemyAttack.now_sec())
+	BotLift.on_hurt()
+	_sim._t += BotPace.CYCLE + DT
+	BotLift.finish(_sim, EnemyAttack.now_sec())
+	BotLift.on_hurt()
+	assert_array([BotLift.c["n"], BotLift.c["tap_n"], BotLift.c["tap_still"], BotLift.c["hits"], BotLift.c["tap_hits"]]).is_equal([2, 1, 1, 2, 1])

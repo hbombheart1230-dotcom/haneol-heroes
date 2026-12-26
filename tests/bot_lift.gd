@@ -18,6 +18,7 @@ static var REDASH: bool = BotVersion.ask("HH_BOT_REDASH") == "1"
 ## all 모으는 중 내달은 수 (켜면 0이어야 한다), in 그 가운데 맞을 예고 안에 서 있던 것, tight 그 예고가 GAP + 한 틱 안쪽에 남았던 것 (손을 뗐다 대면 늦었을 것),
 ## pressed 모으기가 시작되기 전 누른 채 내달은 것 (게임에서도 된다), lift 내닫으려고 모으기를 뗀 수, redash 다시 튕겨 본 수, walk_tap 걷는 틱에 친 톡 (한 손가락이면 떼었다 다시 밀어야 한다),
 ## still 걷고 싶었는데 손가락이 떠 있어 선 틱.
+## 걷다 친 톡 뒤 BotPace.CYCLE 동안 (멈추지 않는 봇도 같은 창으로 센다): tap_n 그 창의 틱 (n = 모든 틱), tap_still 그 가운데 걷고 싶었는데 선 틱, tap_hits 그 창에서 맞은 수 (hits = 모든 맞음).
 static var c := {}
 ## 시험용 기록 (null이면 안 적음): 틱마다 [시각, 걷기, [손짓…]] — 진짜 TouchController로 되풀이한다 (test_bot_touch_replay).
 static var tape: Variant = null
@@ -27,14 +28,16 @@ static var _was := false
 static var _until := -INF
 static var _flicked := -INF
 static var _acts: Array = []
+static var _tap_end := -INF
 
 
 static func reset() -> void:
-	c = {"all": 0, "in": 0, "tight": 0, "pressed": 0, "lift": 0, "redash": 0, "walk_tap": 0, "still": 0}
+	c = {"all": 0, "in": 0, "tight": 0, "pressed": 0, "lift": 0, "redash": 0, "walk_tap": 0, "still": 0, "n": 0, "tap_n": 0, "tap_still": 0, "hits": 0, "tap_hits": 0}
 	_bot = null
 	_was = false
 	_until = -INF
 	_flicked = -INF
+	_tap_end = -INF
 	_acts = []
 	BotFinger.reset()
 
@@ -58,8 +61,12 @@ static func let_go(bot: BossSim, now: float) -> void:
 ## 봇 틱의 맨 뒤: 떠 있는 동안은 걷지 않는다.
 static func finish(bot: BossSim, now: float) -> void:
 	let_go(bot, now)
+	c["n"] += 1
+	c["tap_n"] += 1 if now < _tap_end else 0
 	if away(now):
-		c["still"] += 1 if bot.player.move_input != Vector2.ZERO else 0
+		var wants := bot.player.move_input != Vector2.ZERO
+		c["still"] += 1 if wants else 0
+		c["tap_still"] += 1 if wants and now < _tap_end else 0
 		bot.player.set_move_input(Vector2.ZERO)
 	BotFinger.finish(bot.player.move_input, away(now))
 	if tape != null:
@@ -127,10 +134,19 @@ static func tapped(caster: SkillCaster) -> void:
 	note("tap")
 	if caster.player.move_input != Vector2.ZERO:
 		c["walk_tap"] += 1
+		_tap_end = EnemyAttack.now_sec() + BotPace.CYCLE
 		if ON and BotPace.WALK_TAP and _bot != null and caster == _bot.caster:
 			_until = maxf(_until, EnemyAttack.now_sec() + BotPace.CYCLE)  # 봇 24: 걷던 손가락을 떼어 쳤다
 	if TAP and _bot != null and caster == _bot.caster:
 		caster.gesture.last_tap = _bot._t
+
+
+## 맞은 순간 (BotMetrics).
+static func on_hurt() -> void:
+	if c.is_empty():
+		return
+	c["hits"] += 1
+	c["tap_hits"] += 1 if EnemyAttack.now_sec() < _tap_end else 0
 
 
 ## 이 예고에 못 나간 내닫기를 다시 튕겨도 되나 (칸이 찼고 앞 시도에서 GAP이 지났다).

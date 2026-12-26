@@ -141,6 +141,7 @@ static func _hurt(amount: int) -> void:
 		name = BotAttr.late_name(String(_boss.data.id) if _boss.data else "?")
 	_c["attr_same" if BotAttr.same(BotAttr.guess(live), name) else "attr_diff"] += 1
 	_c["hits"] += 1
+	BotLift.on_hurt()
 	_c["dmg"] += amount
 	if _boss_t0 >= 0.0:
 		_c["hits_fz" if _frenzy else "hits_pre"] += 1
@@ -308,6 +309,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 		d["finger"] = BotFinger.report()
 	if BotWalkHand.ON:
 		d["walk_hand"] = BotWalkHand.c
+	if BotTapSense.ON:
+		d["tap_sense"] = BotTapSense.c
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c
 	d["crowd"] = BotHitWhy.crowd
