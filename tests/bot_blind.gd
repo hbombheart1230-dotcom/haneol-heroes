@@ -38,24 +38,24 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 		var out := eyes and not SimHuman.visible(bot, e)
 		if a != null:
 			if has(mode, "slam") and hidden_spot(a):
-				_set(a, &"target_point", a.target_point + Vector2(70, 0).rotated(a.windup_serial))
+				_swap(a, &"target_point", a.target_point + Vector2(70, 0).rotated(a.windup_serial))
 			if has(mode, "late") and hidden_hold(a):
-				_set(a, &"late_hold", a.late_hold + 0.25)
+				_swap(a, &"late_hold", a.late_hold + 0.25)
 			if has(mode, "next") and a.state != EnemyAttack.State.WINDUP:
-				_set(a, &"_cooldown", a._cooldown + 0.7)
-				_set(a, &"hold_left", a.hold_left + 0.7)
-				_set(a, &"aim_dir", a.aim_dir.orthogonal())
-				_set(a, &"target_point", a.target_point + Vector2(70, 0))
+				_swap(a, &"_cooldown", a._cooldown + 0.7)
+				_swap(a, &"hold_left", a.hold_left + 0.7)
+				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
+				_swap(a, &"target_point", a.target_point + Vector2(70, 0))
 			if has(mode, "off") and out:
-				_set(a, &"aim_dir", a.aim_dir.orthogonal())
-				_set(a, &"target_point", a.target_point + Vector2(0, 90))
+				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
+				_swap(a, &"target_point", a.target_point + Vector2(0, 90))
 		if has(mode, "off") and out:
-			_set(e, &"global_position", outward(e.global_position, bot.player.global_position))
+			_swap(e, &"global_position", outward(e.global_position, bot.player.global_position))
 	if has(mode, "arrow") and bot.spawner != null:
 		for n in bot.spawner.get_children():
 			if n is EnemyArrow and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) == 0:
-				_set(n, &"global_position", outward((n as Node2D).global_position, bot.player.global_position))
-				_set(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
+				_swap(n, &"global_position", outward((n as Node2D).global_position, bot.player.global_position))
+				_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
 
 
 ## 순수: 더 바깥으로 (여전히 화면 밖).
@@ -73,7 +73,7 @@ static func hidden_hold(a: EnemyAttack) -> bool:
 	return a.state == EnemyAttack.State.WINDUP and not a._holding and not a._chain_hit and not a.is_shoot() and not TellShowData.get_default().no_floor(a.tell_level)
 
 
-static func _set(o: Object, key: StringName, v: Variant) -> void:
+static func _swap(o: Object, key: StringName, v: Variant) -> void:
 	_undo.append([o, key, o.get(key)])
 	o.set(key, v)
 	shaken += 1
