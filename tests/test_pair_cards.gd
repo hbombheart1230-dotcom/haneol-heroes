@@ -63,14 +63,18 @@ func test_picking_the_pair_turns_on_its_call() -> void:
 	SynergyState.reset()
 
 
+func _effect(b: RunBuild, id: StringName) -> SynergyEffect:
+	return b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == id)[0].effect
+
+
 func test_call_fires_only_from_the_trigger_skill() -> void:
 	var b := _build()
-	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_wave")[0].effect as SynergyCall
+	var eff := _effect(b, &"yi_pair_dragon") as SynergyCall
 	var ctx := SkillContext.new()
 	ctx.player = auto_free(Player.new())
 	ctx.player.hero = b.hero
-	ctx.skill = b.hero.kit.dash
-	assert_object(eff.call_def(ctx)).is_same(b.hero.kit.charge)
+	ctx.skill = b.hero.kit.counter
+	assert_object(eff.call_def(ctx)).is_same(b.hero.kit.tap)
 	ctx.skill = b.hero.kit.tap
 	assert_object(eff.call_def(ctx)).is_null()
 

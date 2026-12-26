@@ -3,7 +3,7 @@ extends SynergyEffect
 ## 짝패의 효과 (32, 메인 12-25): 앞 기술이 뒷 기술을 부른다. trigger_slot의 기술이 나가면 delay초 뒤 영웅 자리에서
 ## call_slot의 기술이 0장 크기 그대로 한 번 더 나간다 (피해 × call_mult). 새 그림은 없고 있는 두 기술의 그림이 이어진다.
 ## 한 번 부르면 lock초는 다시 안 부른다. 쉬는 시간은 뒷 기술과 따로 (캐스터를 거치지 않고 진행을 바로 낸다).
-## 순신 물결 탄 칼바람 = 파도격(dash) 뒤 칼바람(charge), 울돌목의 용 = 울돌목(counter) 뒤 해룡참(tap).
+## 순신 울돌목의 용 = 울돌목(counter) 뒤 해룡참(tap).
 
 @export var trigger_slot: StringName = &"dash"
 @export var call_slot: StringName = &"charge"

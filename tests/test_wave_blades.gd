@@ -1,0 +1,101 @@
+extends CardsV4Rig
+## 짝패 '물결 탄 칼바람' (32, 메인 12-26): 파도격이 밀려간 끝에서 큰 초승달 셋이 같은 길을 타고 나간다. 칼바람을 다시 부르지 않는다.
+
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const LOOK := preload("res://data/heroes/blade_storm/wave_blades.tres")
+const DT := 1.0 / 60.0
+
+var skill: PadoSkill
+
+
+func after_test() -> void:
+	super.after_test()
+	for n in get_children():
+		if n is WaveBladeFx or n is BladeCutFx:
+			n.free()
+
+
+func _start(foes: Array) -> WaveBlades.Run:
+	skill = _build(YI, {&"pado_long": 3, &"pado_more": 3}).hero.kit.dash as PadoSkill
+	enemies.clear()
+	for f: Vector2 in foes:
+		_foe(f, SOLDIER)
+	ctx.skill = skill
+	ctx.player.facing = Vector2.RIGHT
+	var run := WaveBlades.Run.new(ctx, skill, LOOK)
+	run.from = Vector2.ZERO
+	run.dir = Vector2.RIGHT
+	return run
+
+
+func _blades() -> Array:
+	return get_children().filter(func(n: Node) -> bool: return n is WaveBladeFx)
+
+
+## 굴린다. 반환: 적마다 맞은 때들.
+func _roll(run: WaveBlades.Run, secs: float) -> Array:
+	var when := enemies.map(func(_e: Enemy) -> Array: return [])
+	var had := enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))
+	for i in ceili(secs / DT):
+		run.tick(DT)
+		for b: WaveBladeFx in _blades():
+			b.set_physics_process(false)
+			if not b.is_queued_for_deletion():
+				b._physics_process(DT)
+		for k in enemies.size():
+			var n := int(enemies[k].get_meta(&"n"))
+			if n > had[k]:
+				had[k] = n
+				when[k].append((i + 1) * DT)
+	return when
+
+
+func test_each_foe_on_the_way_is_hit_once_by_each_crescent() -> void:
+	var run := _start([Vector2(60, 0), Vector2(200, 30), Vector2(330, 0), Vector2(200, 160), Vector2(-90, 0), Vector2(430, 0)])
+	var when := _roll(run, 2.0)
+	assert_array(when.map(func(w: Array) -> int: return w.size())).is_equal([3, 3, 3, 0, 0, 0])
+	assert_bool(run.finished).is_true()
+	assert_int(run.hits).is_greater_equal(0)
+
+
+## 날이 몸에 닿는 때에 맞는다: 먼 적은 나중에, 옆으로 비킨 적은 날이 뒤로 휜 만큼 늦게.
+func test_the_hit_lands_when_the_edge_arrives() -> void:
+	var run := _start([Vector2(60, 0), Vector2(310, 0), Vector2(200, 0), Vector2(200, 42)])
+	var first := skill.hit_at(skill.hit_count - 1) + LOOK.after
+	var when := _roll(run, 2.0)
+	for k in 3:
+		var due := first + enemies[k].global_position.x / LOOK.speed
+		assert_float(when[k][0]).is_between(due - 0.001, due + 3.0 * DT)
+	assert_float(when[3][0]).is_greater(when[2][0])
+
+
+## 파도격의 마지막 타가 끝난 뒤에 나가고, 셋째가 가장 크고 가장 세다. 맞는 폭은 보이는 폭의 0.9~1.05배, 길은 340 안.
+func test_three_crescents_the_last_is_the_biggest() -> void:
+	assert_int(LOOK.across.size()).is_equal(3)
+	assert_float(LOOK.after).is_greater(0.0)
+	for i in 2:
+		assert_float(LOOK.across[2]).is_greater(LOOK.across[i])
+	var s := _build(YI, {}).hero.kit.dash as PadoSkill
+	assert_int(WaveBlades.damage_of(s, LOOK, 2)).is_greater(WaveBlades.damage_of(s, LOOK, 0))
+	assert_float(LOOK.hit_k).is_between(0.9, 1.05)
+	assert_float(LOOK.reach).is_less_equal(340.0)
+
+
+## 대장 몸(폭 110) 위를 날이 지나는 시간.
+func test_the_crescent_passes_a_boss_quickly() -> void:
+	var thick: float = LOOK.across[2] * LOOK.bend_k * LOOK.cut.depth
+	assert_float(thick / LOOK.speed).is_less(0.05)
+	assert_float(110.0 / LOOK.speed).is_less_equal(0.1)
+
+
+func test_only_the_wave_sends_them_and_the_storm_is_not_called() -> void:
+	var b := _build(YI, {})
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_wave")[0].effect as WaveBlades
+	assert_object(eff).is_not_null()
+	var c := SkillContext.new()
+	c.player = auto_free(Player.new())
+	c.player.hero = b.hero
+	c.skill = b.hero.kit.dash
+	assert_object(eff.trigger(c)).is_same(b.hero.kit.dash)
+	c.skill = b.hero.kit.charge
+	assert_object(eff.trigger(c)).is_null()

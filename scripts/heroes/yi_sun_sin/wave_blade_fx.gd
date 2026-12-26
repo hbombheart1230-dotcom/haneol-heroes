@@ -1,0 +1,149 @@
+class_name WaveBladeFx
+extends Node2D
+## 물결을 타고 나가는 큰 초승달 하나 (32, WaveBladeData). 초승달 = 칼바람과 같은 한 획(BladeCutFx)이 길을 미끄러지고, 이 노드는 지나간 자리에
+## 갈라지는 흰 물보라를 그린다. 그리기 둘, 몸 아래. 날이 몸 가운데에 닿는 틀에 맞는다 (적마다 한 번). 고리·띠 없음.
+
+const SHADER := preload("res://shaders/wave_blade.gdshader")
+
+var ctx: SkillContext
+var d: WaveBladeData
+var dir := Vector2.RIGHT
+var damage := 0
+var last := false
+var across := 100.0
+var length := 340.0
+var hits := 0
+## 길 끝에 닿았다 (더 치지 않는다).
+var done := false
+var _t := 0.0
+var _seen := {}
+var _blade: BladeCutFx
+
+
+static func launch(p_ctx: SkillContext, p_d: WaveBladeData, from: Vector2, p_dir: Vector2, i: int, dmg: int, is_last: bool) -> WaveBladeFx:
+	var fx := WaveBladeFx.new()
+	fx.ctx = p_ctx
+	fx.d = p_d
+	fx.dir = p_dir
+	fx.damage = dmg
+	fx.last = is_last
+	fx.across = p_d.across[i]
+	p_ctx.add_to_world(fx, from)
+	fx.length = fx._way(from)
+	fx._dress(i)
+	return fx
+
+
+## 길이: 파도격의 길 · 영웅에서 reach · 화면 안, 가운데 가장 짧은 것.
+func _way(from: Vector2) -> float:
+	var out := d.reach
+	var s := ctx.skill as PadoSkill
+	if s:
+		out = minf(out, s.length)
+	var view := get_viewport()
+	if view == null:
+		return out
+	var inv := view.get_canvas_transform().affine_inverse()
+	var r := view.get_visible_rect().grow(-d.edge_margin)
+	var box := Rect2(inv * r.position, Vector2.ZERO).expand(inv * r.end)
+	if box.has_point(from):
+		for ax in 2:
+			if absf(dir[ax]) > 0.0001:
+				out = minf(out, ((box.end[ax] if dir[ax] > 0.0 else box.position[ax]) - from[ax]) / dir[ax])
+	return maxf(out, 1.0)
+
+
+func _dress(i: int) -> void:
+	rotation = dir.angle()
+	z_as_relative = false
+	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	var m := d.cut.palette.material(SHADER)
+	m.set_shader_parameter("half_w", across * 0.5)
+	m.set_shader_parameter("lag", across * d.bend_k * d.cut.bow)
+	for k: String in ["speed", "spray_dry", "spray_open", "spray_a"]:
+		m.set_shader_parameter(k, d.get(k))
+	material = m
+	var c := d.cut.duplicate() as BladeCutData
+	c.hold = maxf(length / d.speed - c.draw, 0.0)
+	_blade = _cut(self, c, global_position, i % 2 == 0)
+	_blade.rotation -= rotation  # 획은 세계 각으로 놓이는데 이 노드가 이미 길 쪽으로 돌아 있다
+	_step()
+
+
+## 날이 at에 닿는 초승달 한 획, 번갈아 반대 끝에서 긋는다.
+func _cut(parent: Node, c: BladeCutData, at: Vector2, flip: bool) -> BladeCutFx:
+	var bend := across * d.bend_k
+	var side := dir.orthogonal() * across * 0.5 * (1.0 if flip else -1.0)
+	var mid := at - dir * bend * 0.5
+	return BladeCutFx.play(parent, c, mid - side, mid + side, bend, dir)
+
+
+## 날이 간 거리 (순수).
+func front() -> float:
+	return minf(_t * d.speed, length)
+
+
+## 옆으로 off만큼 비킨 자리의 날은 가운데보다 이만큼 뒤에 있다 (순수, BladeCutFx.edge와 같은 휨).
+func lag(off: float) -> float:
+	var u := clampf(off / (across * 0.5), -1.0, 1.0)
+	return across * d.bend_k * d.cut.bow * u * u
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	if ctx.player == null or not is_instance_valid(ctx.player):
+		queue_free()
+		return
+	if not done:
+		_strike()
+		if _t * d.speed >= length:
+			done = true
+			if last:
+				_crash()
+	if _t >= length / d.speed + d.spray_dry + 0.1:
+		queue_free()
+
+
+func _process(_delta: float) -> void:
+	_step()
+
+
+func _step() -> void:
+	(material as ShaderMaterial).set_shader_parameter("gone", _t * d.speed)
+	if is_instance_valid(_blade):
+		_blade.position.x = front() - across * d.bend_k * 0.5
+	queue_redraw()
+
+
+func _strike() -> void:
+	var fresh := false
+	for en in ctx.enemies_near_segment(global_position - dir * d.back, global_position + dir * length, across * 0.5):
+		var id := en.get_instance_id()
+		var off := (en.global_position - global_position).rotated(-dir.angle())
+		if _seen.has(id) or absf(off.y) > across * 0.5 * d.hit_k or off.x < -d.back or off.x > length or off.x > front() - lag(off.y):
+			continue
+		_seen[id] = true
+		ctx.set_meta(PadoSkill.HOLD_PUSH, true)  # 앞의 둘은 밀지 않는다: 밀려나면 다음 초승달이 헛친다
+		if last:
+			ctx.remove_meta(PadoSkill.HOLD_PUSH)
+		if ctx.hit(en, damage, last and not fresh, HitReaction.Power.BIG if last else HitReaction.Power.LIGHT):
+			hits += 1
+			fresh = true
+
+
+## 셋째: 길 끝에서 초승달이 물방울로 부서진다 (그림·흔들림·소리만, 피해는 날이 이미 넣었다).
+func _crash() -> void:
+	if is_instance_valid(_blade):
+		_blade.queue_free()
+	_cut(get_parent(), d.crash, global_position + dir * length, true)
+	ctx.shake(d.crash_shake)
+	if d.crash_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(d.crash_sfx, 0.0)
+
+
+func _draw() -> void:
+	var h := across * 0.5
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]),
+		PackedVector2Array([Vector2(0, -h), Vector2(length, -h), Vector2(length, h), Vector2(0, h)]),
+		PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]),
+		PackedVector2Array([Vector2(0, -h), Vector2(length, -h), Vector2(length, h), Vector2(0, h)]))
