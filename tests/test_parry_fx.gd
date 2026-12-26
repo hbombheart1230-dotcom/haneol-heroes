@@ -181,6 +181,17 @@ func test_counter_slash_sits_between_the_burst_and_the_telegraph_and_fades() -> 
 	assert_bool(s.is_queued_for_deletion()).is_true()
 
 
+## 반격 멈칫이 막 걸린 틀 (delta는 여느 빠르기, 배율은 이미 0.05): 짧은 획이 그려지기 전에 사라지지 않는다.
+func test_short_slash_survives_the_frame_the_stop_starts() -> void:
+	var fp := _feedback_with_player()
+	var s := ParrySlash.spawn((fp[0] as Feedback).fx, Vector2.ZERO, Vector2(100, 0), 30.0, 0.15, Color.WHITE)
+	Engine.time_scale = 0.05
+	s._process(1.0 / 60.0)
+	Engine.time_scale = 1.0
+	assert_bool(s.is_queued_for_deletion()).is_false()
+	assert_float(s._t).is_less(s.life * 0.5)
+
+
 func test_counter_slash_count_is_capped() -> void:
 	var fp := _feedback_with_player()
 	var f: Feedback = fp[0]
