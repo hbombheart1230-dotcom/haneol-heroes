@@ -91,4 +91,6 @@ func slice_alpha(t: float, head: float, seed: int) -> float:
 		return 1.0
 	var noise := fposmod(sin(float(seed) * 12.9898) * 43758.5453, 1.0)
 	var thr := 0.08 + 0.92 * (head * tail_lead + noise * chew) / maxf(tail_lead + chew, 0.001)
+	if joined:  # 넓은 chew_edge만큼 일찍 옅어지지 않게 (남은 넓이를 예전 토막과 비슷하게)
+		thr += chew_edge * 0.5 * (1.0 - dry_k)
 	return clampf((thr - dry_k) / maxf(chew_edge, 0.001), 0.0, 1.0)

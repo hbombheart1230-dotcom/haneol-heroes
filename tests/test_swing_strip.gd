@@ -177,3 +177,46 @@ func test_boss_strip_is_joined_and_dries_without_steps() -> void:
 	for f in DirAccess.get_files_at("res://data/heroes/look"):
 		if f.begins_with("yi_swing_"):
 			assert_bool((load("res://data/heroes/look/" + f.trim_suffix(".remap")) as SwingStripData).joined).is_false()
+
+
+## 이어 그린 띠가 남는 넓이는 예전 토막과 비슷하다 (일찍 옅어지지 않음).
+func test_joined_strip_lasts_as_long() -> void:
+	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
+	var old := sw.duplicate() as SwingStripData
+	old.joined = false
+	old.chew = 0.45
+	old.chew_edge = 0.12
+	for dry: float in [0.05, 0.3, 0.5, 0.7]:
+		var t := sw.draw + sw.hold + sw.dry * dry
+		var a := 0.0
+		var b := 0.0
+		for i in 600:
+			a += sw.slice_alpha(t, float(i % 15) / 14.0, i)
+			b += old.slice_alpha(t, float(i % 14 + 1) / 14.0, i)
+		assert_float(a / 600.0).is_equal_approx(b / 600.0, 0.1)
+
+
+## 묶음 그림(AtlasTexture)은 제 칸만 (통째 시트가 띠에 눌려 나오지 않게).
+func test_ribbon_uses_only_its_cell() -> void:
+	var at := AtlasTexture.new()
+	at.atlas = ImageTexture.create_from_image(Image.create_empty(64, 64, false, Image.FORMAT_RGBA8))
+	at.region = Rect2(16, 32, 32, 8)
+	assert_object(BossBrush.art_uv(at)).is_equal(Rect2(0.25, 0.5, 0.5, 0.125))
+	assert_object(BossBrush.art_uv(at.atlas)).is_equal(Rect2(0, 0, 1, 1))
+
+
+## 띠를 그려도 부채가 간직한 세모가 비지 않는다 (배열은 함께 쓰이는 참조).
+func test_ribbon_leaves_the_fan_cache() -> void:
+	var node := auto_free(Node2D.new()) as Node2D
+	add_child(node)
+	var tex := ImageTexture.create_from_image(Image.create_empty(8, 8, false, Image.FORMAT_RGBA8))
+	var d := SkillVfxData.new()
+	d.paint_out = true
+	d.paint_sweep = 1.0
+	BossBrush.fan(node.get_canvas_item(), tex, d, Vector2.ZERO, 100.0, 0.0, 1.0, Color.WHITE)
+	var g := BossBrush._grain(32, BossBrush.OUT_RINGS, TAU, 1.0, d.paint_from)
+	var n := g.idx.size()
+	assert_int(n).is_greater(0)
+	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
+	BossBrush.ribbon(node.get_canvas_item(), tex, 120.0, 1.0, 40.0, sw, 0.1, 3, Color.WHITE)
+	assert_int(g.idx.size()).is_equal(n)

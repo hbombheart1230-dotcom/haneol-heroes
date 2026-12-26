@@ -156,10 +156,11 @@ static func _swing_of(v: SkillVfxData) -> SwingStripData:
 ## 갉는 문턱이라 끝이 붓결로 풀린다. 원점 = 띠 시작, +x = 띠 방향. 꼬리는 뾰족하게 시작 (profile(0)).
 static func ribbon(ci: RID, tex: Texture2D, length: float, k: float, w: float, sw: SwingStripData, t: float, seed: int, col: Color) -> void:
 	var n := maxi(sw.slices, 1)
-	_pts.resize(0)
-	_uvs.resize(0)
-	_cols.resize(0)
-	_idx.resize(0)
+	var on := art_uv(tex)
+	var pts := PackedVector2Array()  # _idx를 비워 쓰면 부채가 돌려준 간직한 세모(Grain.idx)까지 비워진다: 제 배열로
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
 	for i in n + 1:
 		var u := float(i) / n
 		var alpha := sw.slice_alpha(t, u, seed + i)
@@ -168,14 +169,23 @@ static func ribbon(ci: RID, tex: Texture2D, length: float, k: float, w: float, s
 		if StripTip.px > 0.0:  # 곁 모드: 띠 끝을 옅게
 			alpha *= clampf((length - x) / StripTip.px, 0.0, 1.0)
 		for s: float in [-1.0, 1.0]:
-			_pts.append(Vector2(x, half * s))
-			_uvs.append(Vector2(1.0 - k + k * u, 0.5 + 0.5 * s))
-			_cols.append(Color(col, alpha))
+			pts.append(Vector2(x, half * s))
+			uvs.append(on.position + on.size * Vector2(1.0 - k + k * u, 0.5 + 0.5 * s))
+			cols.append(Color(col, alpha))
 		if i < n:
 			var q := i * 2
-			_idx.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
+			idx.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
 	if k > 0.0:
-		RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(ci, idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## 그림이 텍스처에서 차지하는 자리 (0~1): 묶음 그림(AtlasTexture)은 제 칸만, 아니면 전부. RID로 바로 그릴 때.
+static func art_uv(tex: Texture2D) -> Rect2:
+	var at := tex as AtlasTexture
+	if at == null or at.atlas == null or at.region.size.x <= 0.0 or at.region.size.y <= 0.0:
+		return Rect2(0, 0, 1, 1)
+	var whole := at.atlas.get_size()
+	return Rect2(at.region.position / whole, at.region.size / whole)
 
 
 ## 결 부채로 그린다 (칠함 층 ci): 가운데 pos, 지름 size, 그림 돌림 rot, 진행 k(0~1, 칠함 곡선 지난 값).
@@ -189,7 +199,9 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	var band := float(StrokeReveal.paint_of(d).get("band", 0.15))
 	var front := k * (1.0 + band)
 	var out := d.paint_out
-	var from := rot + deg_to_rad(d.decal_angle_deg) if out or aim == INF else aim
+	# 덜 도는 대장 그림은 늘 그림의 각에 붙인다 (아무 각으로 돌려 놓은 조각은 겨눈 쪽에서 재면 그림 한가운데가 곧게 잘렸다)
+	var by_art := out or aim == INF or (d.paint_sweep < 1.0 and StrokeReveal.hero_of(d) == KEY)
+	var from := rot + deg_to_rad(d.decal_angle_deg) if by_art else aim
 	if not out:
 		from += d.paint_from * TAU
 	var span := TAU if out else d.paint_sweep * TAU
