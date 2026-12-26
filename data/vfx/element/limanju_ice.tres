@@ -157,6 +157,7 @@ decal_align = true
 decal_layers = 1
 paint_sweep = 0.86
 paint_from = -0.43
+paint_ends = 0.12
 glow = 0.15
 glow_color = Color(0.62, 0.7, 0.76, 1)
 glow_size = 0.8
@@ -202,6 +203,7 @@ script = ExtResource("3_vfx")
 decal = ExtResource("i_cut")
 paint_sweep = 0.86
 paint_from = -0.43
+paint_ends = 0.12
 glow = 0.15
 glow_color = Color(0.62, 0.7, 0.76, 1)
 

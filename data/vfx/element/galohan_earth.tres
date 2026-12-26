@@ -192,6 +192,7 @@ script = ExtResource("3_vfx")
 decal = ExtResource("n_chop")
 paint_sweep = 0.86
 paint_from = -0.43
+paint_ends = 0.12
 
 [sub_resource type="Resource" id="N_lasso"]
 script = ExtResource("3_vfx")

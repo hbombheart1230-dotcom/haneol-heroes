@@ -174,7 +174,7 @@ var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 i
 ## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
 const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
-const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral", "whole_fade"]  # whole_fade 12-22: 원소 본이 통째 사라짐이면 갈아 끼운 그림도
+const GRAIN := ["paint_sweep", "paint_from", "paint_ends", "paint_out", "paint_spiral", "whole_fade"]  # whole_fade 12-22: 원소 본이 통째 사라짐이면 갈아 끼운 그림도
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
 const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 ## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹. 안 적으면 원래 그림 것 (크기·시간은 원래대로).

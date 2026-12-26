@@ -180,6 +180,7 @@ script = ExtResource("3_vfx")
 decal = ExtResource("t_gale")
 paint_sweep = 0.92
 paint_from = -0.25
+paint_ends = 0.12
 glow = 0.1
 glow_color = Color(0.71, 0.75, 0.79, 1)
 decal_layers = 1

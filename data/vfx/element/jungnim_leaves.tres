@@ -59,6 +59,7 @@ script = ExtResource("3_vfx")
 decal = ExtResource("t_reap")
 paint_sweep = 0.85
 paint_from = 0.25
+paint_ends = 0.12
 paint_out = false
 glow = 0.0
 glow_color = Color(0.42, 0.33, 0.2, 1)
@@ -87,6 +88,7 @@ script = ExtResource("3_vfx")
 decal = ExtResource("t_cres")
 paint_sweep = 0.36
 paint_from = -0.19
+paint_ends = 0.12
 paint_out = false
 glow = 0.0
 

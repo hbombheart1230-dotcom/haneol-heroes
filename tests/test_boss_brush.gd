@@ -77,6 +77,22 @@ func test_fan_front_runs_around() -> void:
 	RenderingServer.free_rid(ci)
 
 
+## 덜 도는 부채 (12-26 신라 대장 쇠 터짐: 한쪽이 290px 곧게 잘림): 켠 그림은 다 그은 뒤에도 양 끝이 0이고 가운데는 다 칠함. 안 켜면 예전 그대로.
+func test_partial_fan_ends_are_brushed() -> void:
+	var v: SkillVfxData = _waki().strike[3].duplicate()
+	BossBrush.adopt(v, _waki())
+	v.paint_sweep = 0.5
+	var ci := RenderingServer.canvas_item_create()
+	for ends: float in [0.0, 0.12]:
+		v.paint_ends = ends
+		BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
+		var edge := 1.0 if ends == 0.0 else 0.0
+		assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(edge, 0.001)
+		assert_float(BossBrush._cols[BossBrush._idx[-1]].a if edge == 1.0 else BossBrush._cols[BossBrush._idx[-2]].a).is_equal_approx(edge, 0.001)
+		assert_float(BossBrush._cols[BossBrush._idx[BossBrush._idx.size() / 2]].a).is_equal_approx(1.0, 0.001)
+	RenderingServer.free_rid(ci)
+
+
 ## 바깥 결 (깃발 터짐 고리): 붓 튐 끝이 가운데에서 밖으로 달려간다 — 덜 그었을 땐 바깥 고리가 아직 없다.
 func test_fan_runs_outward() -> void:
 	var v: SkillVfxData = _waki().strike[0].duplicate()
