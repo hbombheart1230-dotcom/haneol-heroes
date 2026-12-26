@@ -56,6 +56,15 @@ static func plan(a: Vector2, dir: Vector2, length: float, width: float, hero: Ve
 	return [stand, best]
 
 
+## 점을 화면 안(가장자리 40px 안쪽)으로. 카메라가 없으면 그대로 (시험·시뮬).
+static func clamp_view(p: Vector2, c: SkillContext) -> Vector2:
+	var vp := c.player.get_viewport() if c != null and c.player != null and c.player.is_inside_tree() else null
+	if vp == null or vp.get_camera_2d() == null:
+		return p
+	var r := CameraView.rect(vp).grow(-40.0)
+	return Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
+
+
 ## 영웅이 a에서 dir로 내달린 직후 부른다.
 static func spawn(c: SkillContext, a: Vector2, dir: Vector2, length: float, w: float, damage: int, d: MirrorCopyData, sk: PadoSkill = null) -> HeroShade:
 	if c == null or c.player == null or not c.player.is_inside_tree() or d == null:
@@ -69,8 +78,8 @@ static func spawn(c: SkillContext, a: Vector2, dir: Vector2, length: float, w: f
 	s.width = w
 	s._dir = dir
 	s._from = a
-	var p := plan(a, dir, length, w, c.player.global_position + dir * length, c.enemies())
-	s._to = p[0]
+	var p := plan(a, dir, length, w, c.player.global_position + dir * length, StrongestFoe.seen(c.enemies()))
+	s._to = clamp_view(p[0], c)  # 서는 자리도 화면 안
 	s._foe = p[1]
 	s._pos = a
 	s.z_index = 3
@@ -122,7 +131,7 @@ func _slash() -> void:
 	var side := _dir.orthogonal() * 85.0
 	if skill != null and skill.brush_swing and skill.vfx_impact and skill.vfx_impact.strip:
 		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
-	for en in ctx.enemies_in_radius(c, 90.0):
+	for en in StrongestFoe.seen(ctx.enemies_in_radius(c, 90.0)):
 		if en.health.is_alive():
 			ctx.hit(en, roundi(dmg * (STRONG_K if en == _foe else 1.0)))
 

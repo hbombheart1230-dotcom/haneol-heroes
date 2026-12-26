@@ -48,7 +48,7 @@ func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
 func can_push(en: Enemy) -> bool:
 	if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive():
 		return false
-	if boss(en) or commander(en) or en.launch == null or en.launch.active() or EnemyLeap.is_hidden(en):
+	if boss(en) or commander(en) or en.launch == null or en.launch.active() or EnemyLeap.is_hidden(en) or not StrongestFoe.in_view(en):  # 화면 안만 민다
 		return false
 	return true
 

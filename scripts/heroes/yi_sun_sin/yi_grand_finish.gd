@@ -49,7 +49,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			for en in ctx.enemies_in_radius(mid, ray.length()):
+			for en in StrongestFoe.seen(ctx.enemies_in_radius(mid, ray.length())):  # 화면 안만
 				if absf((en.global_position - mid).cross(ray.normalized())) > w * 1.2 + SkillContext.edge_of(en):
 					continue
 				if i == 2:

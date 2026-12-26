@@ -56,7 +56,7 @@ static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: 
 static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, dmg_hit: Callable) -> void:
 	var speed := (s.line_len - FROM) / FINAL_FLY
 	var splashed := [false]
-	for en in ctx.enemies_in_radius(center, s.line_len + 40.0):
+	for en in StrongestFoe.seen(ctx.enemies_in_radius(center, s.line_len + 40.0)):
 		var rel := en.global_position - center
 		var along := rel.dot(dir)
 		if along < 0.0 or along > s.line_len:

@@ -77,19 +77,11 @@ static func bite_plan(d: InkDragonData, level: int, from: Vector2, target: Vecto
 
 
 static func pick(ctx: SkillContext, center: Vector2, reach: float) -> Enemy:
-	var best: Enemy = null
-	var best_rank := -1.0
-	var best_d := 0.0
+	var near: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, reach):
-		if en.health == null:
-			continue
-		var rank := float(en.health.max) + (1.0e12 if en.data != null and en.data.is_boss else 0.0)
-		var d := en.global_position.distance_to(center)
-		if best == null or rank > best_rank or (is_equal_approx(rank, best_rank) and d < best_d):
-			best = en
-			best_rank = rank
-			best_d = d
-	return best
+		if en.health != null:
+			near.append(en)
+	return StrongestFoe.of(StrongestFoe.fair(near, center))  # 340 안·화면 안의 가장 센 적 (숨은·세운 것은 안 고름)
 
 
 static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> void:
@@ -136,8 +128,8 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> voi
 		if ctx.stopped or not is_instance_valid(ctx.player):
 			return
 		var t := instance_from_id(who) as Enemy
-		if t == null or not is_instance_valid(t) or t.global_position.distance_to(at) > 70.0:
-			return  # 비켜섰다
+		if t == null or not is_instance_valid(t) or t.global_position.distance_to(at) > 70.0 or not StrongestFoe.fair([t] as Array[Enemy], center).has(t):
+			return  # 비켜섰거나 화면 밖으로 나갔다
 		ComboSteps.push_out(t, center, 0.0, s.knockback * 0.3)
 		ctx.hit(t, maxi(roundi(s.damage * s.bite_ratio), 1), true)
 		Feedback.shake(6.0)
