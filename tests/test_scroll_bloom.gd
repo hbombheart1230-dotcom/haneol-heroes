@@ -92,7 +92,7 @@ func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
 	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
 	s.twin = 1
-	assert_float(s.done_at()).is_equal_approx(s.twin_gap + s.delay, 0.001)  # 작은 화폭까지
+	assert_float(s.done_at()).is_equal_approx(s.twin_gap + s.delay + CanvasSkill.TWIN_LATE, 0.001)  # 작은 화폭까지
 	s.unroll_ratio = 1.0
 	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs + CanvasForms.SPREAD, 0.001)
 	s.unroll_ratio = 0.0
@@ -100,11 +100,32 @@ func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs * 0.8 + CanvasForms.BEATS[-1], 0.001)
 
 
-func test_the_ink_clears_without_a_jump() -> void:
-	var to := VfxClear.rushed(0.3, 1.1, 0.1)
-	assert_float(to.y - to.x).is_equal_approx(0.1, 0.0001)
-	assert_float(to.x / to.y).is_equal_approx(0.3 / 1.1, 0.0001)  # 진하기 = 남은 몫
-	assert_vector(VfxClear.rushed(0.5, 0.55, 0.1)).is_equal(Vector2(0.5, 0.55))  # 곧 끝날 것은 그대로
+func test_the_ink_runs_forward_and_never_repaints() -> void:
+	var f: Feedback = auto_free(Feedback.new())
+	var d: VfxDecals = auto_free(VfxDecals.new())
+	add_child(d)
+	d.set_process(false)
+	var was := Feedback.instance
+	Feedback.instance = f
+	f.decals = d
+	var mine := (player.hero.kit.charge as CanvasSkill).final_vfx
+	var young := {"data": mine, "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
+	var other := {"data": SkillVfxData.new(), "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
+	var far := {"data": mine, "pos": Vector2(900, 0), "t": 0.02, "life": 0.55}
+	for it: Dictionary in [young, other, far]:
+		d._items.append(it)
+	var c := VfxClear.hurry([mine], Vector2.ZERO, 150.0, 0.1)
+	c.set_process(false)
+	var late := {"data": mine, "pos": Vector2.ZERO, "t": 0.0, "life": 0.55}
+	d._items.append(late)  # 한 틱 늦게 터진 먹
+	var last := 0.02
+	for i in 13:
+		c.step(DT)
+		d.step(DT)
+		assert_float(young["t"]).is_greater_equal(last)
+		last = young["t"]
+	Feedback.instance = was
+	assert_array(d._items).is_equal([other, far])
 
 
 func test_the_petals_differ_and_stay_inside_the_flower() -> void:

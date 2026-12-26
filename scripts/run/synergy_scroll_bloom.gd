@@ -97,7 +97,7 @@ class BloomRun extends SkillRun:
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
 		VfxClear.hurry(_inks, center, radius * 0.5, eff.clear_secs)
 		for n in ctx.player.get_parent().get_children():
-			if n is CanvasSwirl or n is SaCanvasFormFx:  # 마르던 먹 가닥도 함께
+			if (n is CanvasSwirl or n is SaCanvasFormFx) and (n as Node2D).global_position.distance_to(center) <= radius:  # 마르던 먹 가닥도 함께
 				n.create_tween().tween_property(n, ^"modulate:a", 0.0, eff.clear_secs)
 		ScrollBloomFx.start(ctx, center, radius, foes, late)
 		BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late)

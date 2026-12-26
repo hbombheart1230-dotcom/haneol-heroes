@@ -115,6 +115,9 @@ func center_of(ctx: SkillContext) -> Vector2:
 	return ctx.player.global_position + (aim(ctx) * steer_offset if charge_aim and ctx.aim_steered else Vector2.ZERO)
 
 
+const TWIN_LATE := 0.05  ## 작은 화폭은 물리 틱을 두 번 건너 열려 마지막 타가 조금 늦다
+
+
 ## 펼치고부터 화폭의 먹이 다 끝나는 초: 마지막 조임, 감김(넓게), 작은 화폭(twin)이나 변형까지.
 func done_at() -> float:
 	var curled := delay + (curl_secs if CanvasSwirl.land_of(self, wide_cards()) < 1.0 else 0.0)
@@ -122,7 +125,7 @@ func done_at() -> float:
 		return maxf(curled, delay + curl_secs * 0.8 + CanvasForms.BEATS[-1])
 	if unroll_ratio > 0.0:
 		return delay + curl_secs + CanvasForms.SPREAD
-	return maxf(curled, twin_gap + delay if twin > 0 else 0.0)
+	return maxf(curled, twin_gap + delay + TWIN_LATE if twin > 0 else 0.0)
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
