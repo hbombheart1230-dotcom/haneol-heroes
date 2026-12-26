@@ -157,3 +157,23 @@ func test_brush_node_swells_and_lingers_only_in_brush() -> void:
 	assert_float(b.swell_to).is_equal(f.brush_grow)
 	assert_float(b.swell_in).is_equal(f.brush_draw)
 	assert_float(b.linger).is_equal_approx(f.brush_after + f.brush_node_extra, 0.0001)
+
+
+## 대장·중장 띠 (12-26 '회오리' 윗변이 곧게 잘림): 토막을 이어 그리고, 마르는 동안 이웃 경계끼리 남음이 확 뛰지 않는다. 영웅 띠는 예전 토막 그대로.
+func test_boss_strip_is_joined_and_dries_without_steps() -> void:
+	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
+	assert_bool(sw.joined).is_true()
+	assert_float(sw.life()).is_equal_approx(0.68, 0.001)
+	for step in 12:
+		var t := sw.draw + sw.hold + sw.dry * step / 11.0
+		for seed in [0, 7, 991]:
+			for i in sw.slices:
+				var a := sw.slice_alpha(t, float(i) / sw.slices, seed + i)
+				var b := sw.slice_alpha(t, float(i + 1) / sw.slices, seed + i + 1)
+				assert_float(absf(a - b)).is_less_equal(0.85)
+	for i in sw.slices + 1:
+		assert_float(sw.slice_alpha(sw.life(), float(i) / sw.slices, i)).is_equal_approx(0.0, 0.001)
+	assert_float(sw.profile(0.0)).is_less(0.1)
+	for f in DirAccess.get_files_at("res://data/heroes/look"):
+		if f.begins_with("yi_swing_"):
+			assert_bool((load("res://data/heroes/look/" + f.trim_suffix(".remap")) as SwingStripData).joined).is_false()

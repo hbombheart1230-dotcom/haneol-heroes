@@ -33,6 +33,9 @@ extends Resource
 @export var head_round: float = 0.0
 @export var head_min: float = 0.2
 
+## 토막 사이를 이어 그린다 (12-26, BossBrush.ribbon): 네모 토막은 하나씩 빠질 때 가운데가 곧게 비고 끝이 자로 자른 듯했다. false = 예전 토막.
+@export var joined: bool = false
+
 
 ## 머리 끝 굵기 배율 (u = 보인 길이 중 자리, 1 = 머리 끝).
 func head_cap(u: float) -> float:

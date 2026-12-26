@@ -152,6 +152,32 @@ static func _swing_of(v: SkillVfxData) -> SwingStripData:
 	return _swing
 
 
+## 띠 한 장을 이어진 그물로 (SwingStripData.joined): 토막 경계의 굵기·남음을 꼭짓점에 두어 사이가 이어진다. 남음은 셰이더에서
+## 갉는 문턱이라 끝이 붓결로 풀린다. 원점 = 띠 시작, +x = 띠 방향. 꼬리는 뾰족하게 시작 (profile(0)).
+static func ribbon(ci: RID, tex: Texture2D, length: float, k: float, w: float, sw: SwingStripData, t: float, seed: int, col: Color) -> void:
+	var n := maxi(sw.slices, 1)
+	_pts.resize(0)
+	_uvs.resize(0)
+	_cols.resize(0)
+	_idx.resize(0)
+	for i in n + 1:
+		var u := float(i) / n
+		var alpha := sw.slice_alpha(t, u, seed + i)
+		var x := length * k * u
+		var half := w * 0.5 * sw.profile(u * k) * lerpf(0.45, 1.0, alpha) * sw.head_cap(u)
+		if StripTip.px > 0.0:  # 곁 모드: 띠 끝을 옅게
+			alpha *= clampf((length - x) / StripTip.px, 0.0, 1.0)
+		for s: float in [-1.0, 1.0]:
+			_pts.append(Vector2(x, half * s))
+			_uvs.append(Vector2(1.0 - k + k * u, 0.5 + 0.5 * s))
+			_cols.append(Color(col, alpha))
+		if i < n:
+			var q := i * 2
+			_idx.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
+	if k > 0.0:
+		RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
 ## 결 부채로 그린다 (칠함 층 ci): 가운데 pos, 지름 size, 그림 돌림 rot, 진행 k(0~1, 칠함 곡선 지난 값).
 ## 결: 둘레(paint_sweep 바퀴, aim 또는 그림 +x에서 시작 — 초승달 한 끝 → 다른 끝) 또는 바깥(paint_out — 터짐 고리의 붓 튐은
 ## 가운데에서 바깥으로 그어진 것이라 끝이 밖으로 달려감, paint_from = 달리기 시작하는 반지름 몫). aim(라디안)이 있으면 둘레 결 시작.
