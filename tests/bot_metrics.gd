@@ -292,6 +292,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["arrow"] = BotArrow.c
 	if BotSight.on():
 		d["sight"] = BotSight.c
+	if BotEyes.RESEE:
+		d["reseen"] = BotEyes.reseen
 	if BotHear.ON:
 		d["hear"] = BotHear.c
 	if BotFloorShown.ON:

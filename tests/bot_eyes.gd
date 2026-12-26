@@ -16,11 +16,13 @@ static var _count := {}
 ## 봇 23 조각 (HH_BOT_RESEE=1): 한 틱 안에 다른 예고로 바뀐 공격(받아치기 자세 HitCounter)은 새로 본 것으로 친다.
 ## 앞 봇은 예고가 끊긴 틈을 못 봐, 자세를 알아챈 것으로 반격까지 곧장 알았다 (사람보다 빠름).
 static var RESEE: bool = BotVersion.ask("HH_BOT_RESEE") == "1"
+static var reseen := 0  ## 새로 알아챈 수 ([bot] 줄)
 
 
 static func reset() -> void:
 	_info.clear()
 	_count.clear()
+	reseen = 0
 
 
 static func name_of(e: Enemy, a: EnemyAttack) -> String:
@@ -37,6 +39,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			BotHitWhy.ended(inf, p, now)
 			_info.erase(a)
 		elif RESEE and swapped(inf, a):
+			reseen += 1
 			_info.erase(a)  # 자세는 치지 않고 거뒀다: 걷기 성공·맞은 까닭에 안 센다
 	BotHear.tick(list, now)
 	var out: Array = []

@@ -12,6 +12,8 @@ const LAG := Vector2(0.1, 0.2)  ## 눈-손 늦음 (초): 반응이 가장 빠른
 
 static var HIDE: bool = BotVersion.ask("HH_BOT_HIDDEN") == "1"
 static var TRACK: bool = BotVersion.ask("HH_BOT_TRACK") == "1"
+## 실제로 일한 수: HIDDEN = order 차례가 바뀐 틱 · center 안 보이는 가운데를 짚어 쓴 판단 · cover 화살 비킬 자리를 어림 넓이로 본 수.
+## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱).
 static var c := {}
 static var _seen: Array = []
 static var _now := 0.0
@@ -21,11 +23,15 @@ static var _real: Array = []  # [공격, 출발점, 방향, 떨어질 자리]
 static func reset() -> void:
 	back()
 	_seen = []
-	c = {"order": 0, "center": 0, "frozen": 0, "stale": 0, "far": 0}
+	c = {"order": 0, "center": 0, "cover": 0, "lag": 0, "frozen": 0, "far": 0, "flash": 0}
 
 
 static func on() -> bool:
 	return HIDE or TRACK
+
+
+static func did(key: String) -> void:
+	c[key] = int(c.get(key, 0)) + 1
 
 
 ## 순수: 이 손의 눈-손 늦음. react = 손의 반응 [이른 끝, 늦은 끝]. 끝을 안 틀리는 손(기계)은 0.
@@ -54,7 +60,7 @@ static func keep(inf: Dictionary, a: EnemyAttack, eye: bool, now: float) -> void
 	if eye or h.is_empty():
 		h.append([now, a.aim_origin, a.aim_dir, a.target_point])
 	else:
-		c["frozen"] = int(c.get("frozen", 0)) + 1
+		did("frozen")
 	while h.size() > 1 and float(h[1][0]) <= now - LAG.y - 0.05:
 		h.pop_front()
 
@@ -105,7 +111,7 @@ static func put(seen: Array, now: float) -> void:
 		a.aim_origin = v[0]
 		a.aim_dir = v[1]
 		a.target_point = v[2]
-		c["stale"] = int(c.get("stale", 0)) + 1
+		did("center" if HIDE and inf.has("me") and blind_slam(a) and BotPose.guessing(inf, now) else "lag")
 
 
 static func back() -> void:
@@ -151,12 +157,16 @@ static func sort(out: Array, now: float) -> void:
 	var first: Variant = null if out.is_empty() else out.reduce(func(x: Dictionary, y: Dictionary) -> Dictionary: return y if (y["a"] as EnemyAttack).windup_left() < (x["a"] as EnemyAttack).windup_left() else x)
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["felt"]) < float(y["felt"]))
 	if first != null and not is_same(first, out[0]):
-		c["order"] = int(c.get("order", 0)) + 1
+		did("order")
 
 
 ## 화면에 보이는 적들 (아무도 안 보이면 받은 그대로). 꺼졌으면 받은 그대로.
-static func shown(bot: BossSim, list: Array) -> Array:
+static func shown(bot: StageSim, list: Array) -> Array:
 	if not TRACK or BotHands.b("offscreen"):
 		return list
 	var out := list.filter(func(e: Enemy) -> bool: return SimHuman.visible(bot, e))
-	return list if out.is_empty() else out
+	if out.is_empty():
+		return list
+	if out.size() < list.size() and not out.has(bot._nearest(list)):
+		did("far")
+	return out
