@@ -84,7 +84,7 @@ func _run() -> void:
 		if &"one_target" in def:
 			def.set(&"one_target", 1 if mode == "focus" else 0)
 		if mode == "pair":
-			b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_bloom")[0])
+			b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == (&"pair_ink" if slot == &"dash" else &"pair_bloom"))[0])
 		if pair:  # 고른 알림 띠가 걷히고 나서, 대장은 휘청하지 않게
 			for i in 150:
 				await process_frame
@@ -93,8 +93,9 @@ func _run() -> void:
 		VfxRng.seed_for_test(5)
 		seed(5)
 		var clock := 0.0
-		for f in int(LEN[slot]) * (3 if fight else 1):
-			if f % int(LEN[slot]) == 0:
+		var late := pair and slot == &"dash"  # 먹이 걷힐 때(3초) 난다: 그 언저리만 찍는다
+		for f in 270 if late else int(LEN[slot]) * (3 if fight else 1):
+			if f == 0 if late else f % int(LEN[slot]) == 0:
 				caster.reset_cooldown(SLOTS[slot])
 				if slot == &"dash":
 					player.set("_dash_start_pos", spot + DASH[0])
@@ -104,7 +105,7 @@ func _run() -> void:
 			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)
 			lines.append("%s %d draws %d" % [mode, ms, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
-			if f % (2 if pair else 5) == 0:
+			if f % (2 if pair else 5) == 0 and (not late or f >= 170):
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
 				var at := root.get_canvas_transform() * (mid.lerp(spot, 0.45 if pair else 0.6) + Vector2(0, -110.0 if slot == &"counter" and mode in ["focus", "chase"] else 0.0) if slot in [&"charge", &"counter"] else mid) * k

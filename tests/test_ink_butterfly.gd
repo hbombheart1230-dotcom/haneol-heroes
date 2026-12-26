@@ -1,0 +1,149 @@
+extends FormGroundRig
+## 사임당 짝패 '먹에서 난 나비' (32): 발묵의 먹이 걷힐 때 큰 나비 한 마리가 떼 위를 한 번 쓴다. 적마다 한 번, 벌레가 아니다, 3초에 한 번.
+
+const PAIR := &"pair_ink"
+const LINE: Array[Vector2] = [Vector2(-100, 0), Vector2(100, 0)]
+
+var _clock := 0.0
+
+
+func before_test() -> void:
+	super()
+	_clock = 100.0
+	EnemyAttack.clock = func() -> float: return _clock
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	super()
+
+
+func _eff() -> SynergyInkButterfly:
+	return player.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sa_pair_ink")[0].effect
+
+
+## 먹 없이 나비만 낸다.
+func _rise(foes: Array) -> bool:
+	var rb := _build(SA, {})
+	enemies.clear()
+	for f: Array in foes:
+		_foe(f[0], f[1])
+	ctx.skill = rb.hero.kit.dash
+	return _eff().rise(ctx, PackedVector2Array(LINE))
+
+
+func _wait(secs: float) -> void:
+	for i in ceili(secs * 60.0):
+		await get_tree().physics_frame
+
+
+func _n(i: int) -> int:
+	return int(enemies[i].get_meta(&"n"))
+
+
+func test_the_pair_needs_a_finished_ink_and_a_critter_card() -> void:
+	var rb := _full(&"dash", &"")
+	assert_int(PairCards.ready(rb, {}).size()).is_equal(0)
+	rb.apply(_card(rb.hero, &"critter_more"))
+	assert_array(PairCards.ready(rb, {}).map(func(u: UpgradeDef) -> String: return String(u.id))).is_equal(["pair_ink"])
+	rb.apply(_card(rb.hero, PAIR))
+	assert_bool(SynergyState.is_active(&"sa_pair_ink")).is_true()
+
+
+func test_it_sweeps_the_crowd_once_each() -> void:
+	assert_bool(_rise([[Vector2(90, 30), SOLDIER], [Vector2(190, -40), SOLDIER], [Vector2(230, 20), UnframedBoss.of(BOSS)], [Vector2(-230, 0), SOLDIER], [Vector2(0, 600), SOLDIER]])).is_true()
+	await _wait(0.1)
+	assert_int(_n(0) + _n(1) + _n(2)).is_equal(0)  # 접히는 동안은 안 친다
+	await _wait(1.0)
+	assert_array([_n(0), _n(1), _n(2), _n(3), _n(4)]).is_equal([1, 1, 1, 0, 0])
+	var ink := ctx.skill as InkBleedSkill
+	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(_eff().damage_to(ink, enemies[0]))
+	assert_int(int(enemies[2].get_meta(&"raw"))).is_equal(_eff().damage_to(ink, enemies[2]))
+	assert_int(get_children().filter(func(c: Node) -> bool: return c is SummonCritter).size()).is_equal(0)  # 붙는 벌레가 아니다
+
+
+func test_nobody_near_or_only_hidden_foes_means_no_butterfly() -> void:
+	assert_bool(_rise([[Vector2(0, 600), SOLDIER]])).is_false()
+	var e := _foe(Vector2(90, 0), SOLDIER)
+	e.health.damageable = false
+	assert_bool(_eff().rise(ctx, PackedVector2Array(LINE))).is_false()
+
+
+func test_it_waits_for_the_ink_and_rests_three_seconds() -> void:
+	var rb := _build(SA, {})
+	enemies.clear()
+	_foe(Vector2(60, 0), SOLDIER)
+	ctx.skill = rb.hero.kit.dash
+	var ink := ctx.skill as InkBleedSkill
+	_eff().on_cast(ctx, 1.0)
+	_eff().on_cast(ctx, 1.0)  # 쉬는 동안은 또 안 부른다
+	await _wait(ink.duration - 0.2)
+	assert_int(_n(0)).is_equal(0)
+	await _wait(1.4)
+	assert_int(_n(0)).is_equal(1)
+	_clock += _eff().lock + 0.05
+	_eff().on_cast(ctx, 1.0)
+	await _wait(ink.duration + 1.2)
+	assert_int(_n(0)).is_equal(2)
+
+
+func test_the_ink_lands_where_the_skill_lays_it() -> void:
+	var rb := _build(SA, {})
+	var ink := rb.hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	var line := SynergyInkButterfly.path_of(ctx, ink)
+	ink.cast(ctx, 0.0)
+	var pools := get_children().filter(func(c: Node) -> bool: return c is DamageZone)
+	assert_vector((pools[0] as Node2D).global_position).is_equal_approx(line[0], Vector2.ONE)
+	assert_vector((pools[-1] as Node2D).global_position).is_equal_approx(line[1], Vector2.ONE)
+	assert_int(SynergyInkButterfly.lift_ink(ctx)).is_equal(0)  # 갓 번진 먹은 그대로
+
+
+func test_it_folds_shut_and_opens_as_wings() -> void:
+	assert_float(InkButterflyFx.spread_at(0.0)).is_equal_approx(1.0, 0.001)
+	assert_float(InkButterflyFx.spread_at(InkButterflyFx.SHUT)).is_less(0.1)
+	assert_float(InkButterflyFx.spread_at(InkButterflyFx.LIFT)).is_equal_approx(1.0, 0.03)
+	assert_float(InkButterflyFx.LIFT).is_between(0.25, 0.4)
+	for wing in 2:
+		for s: float in [0.0, 0.5, 1.0]:
+			for w: float in [-1.0, 0.0, 1.0]:
+				var wet := InkButterflyFx.point_at(wing, s, w, 0.0, 240.0)
+				assert_float(wet.y).is_between(-0.01, InkButterflyFx.POOL * 1.1)
+				assert_float(absf(wet.x)).is_less(125.0)
+				assert_float(InkButterflyFx.point_at(wing, s, w, 1.0, 240.0).length()).is_less(InkButterflyFx.SIZE * 1.25)
+
+
+func test_the_boss_body_stays_clear() -> void:
+	var skip := [[Vector2(50, 0), Vector2(40, 60)]]
+	assert_float(InkButterflyFx._seen(Vector2(50, 0), skip)).is_equal(0.0)
+	assert_float(InkButterflyFx._seen(Vector2(150, 0), skip)).is_equal(1.0)
+
+
+## 완성한 발묵과 견준 몫: 떼 1.05~1.15, 대장 1.1 언저리 (메인). [form-ground] 줄에 수를 남긴다.
+func test_the_pair_adds_a_measured_share() -> void:
+	for g: Array in [["떼", _ring(12, 110.0), 1.05, 1.15], ["대장", [[Vector2(-60, 0), UnframedBoss.of(BOSS)]], 1.06, 1.14]]:
+		var sums := []
+		for on: bool in [false, true]:
+			var rb := _full(&"dash", &"")
+			enemies.clear()
+			for f: Array in g[1]:
+				_foe(f[0], f[1])
+			VfxRng.seed_for_test(3)
+			FightRng.seed_run(3)
+			ctx.skill = rb.hero.kit.dash
+			ctx.skill.cast(ctx, 0.0)
+			if on:
+				_clock += 10.0
+				_eff().on_cast(ctx, 0.0)
+			await _wait(6.0)
+			sums.append(enemies.reduce(func(n: int, e: Enemy) -> int: return n + int(e.get_meta(&"raw")), 0))
+			for e: Enemy in enemies:
+				e.free()
+			player.free()
+			for c in get_children():
+				if c is DamageZone or c is TickDelay:
+					c.free()
+		VfxRng.reset()
+		var k := float(sums[1]) / maxf(sums[0], 1.0)
+		print("[form-ground] 먹에서 난 나비 %s: %s (%.2f배)" % [g[0], sums, k])
+		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(g[2], g[3])

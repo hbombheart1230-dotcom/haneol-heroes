@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_ink_butterfly.gd" id="2_call"]
+
+; 짝패 먹에서 난 나비: 발묵의 먹이 걷힐 때 큰 나비 한 마리가 되어 떼 위를 한 번 쓴다 (한 번 피해, 3초에 한 번).
+[sub_resource type="Resource" id="Call_ink"]
+script = ExtResource("2_call")
+trigger_slot = &"dash"
+call_slot = &"tap"
+delay = 0.0
+call_mult = 0.5
+boss_mult = 0.5
+lock = 2.9
+label = "먹에서 난 나비"
+color = Color(0.78, 0.62, 0.95, 1)
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"sa_pair_ink"
+line = "먹이 나비가 되어 난다"
+title = "먹에서 난 나비"
+description = "번진 먹이 걷힐 때
+큰 나비가 되어 떼를 쓸고 간다"
+needs = Array[StringName]([&"pair_ink"])
+partner_weight = 1.0
+effect = SubResource("Call_ink")

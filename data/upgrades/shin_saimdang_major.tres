@@ -340,6 +340,19 @@ color = Color(0.9, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
 
+[sub_resource type="Resource" id="Up_pair_ink"]
+script = ExtResource("2_up")
+id = &"pair_ink"
+line = "먹이 나비가 되어 난다"
+title = "먹에서 난 나비"
+description = "번진 먹이 걷힐 때
+큰 나비가 되어 떼를 쓸고 간다"
+pair = Array[StringName]([&"dash", &"tap"])
+icon = ExtResource("icon_major_butterflies")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain"), SubResource("Up_pair_bloom")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain"), SubResource("Up_pair_bloom"), SubResource("Up_pair_ink")])

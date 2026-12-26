@@ -11,9 +11,11 @@ uniform vec4 paper : source_color = vec4(0.985, 0.90, 0.875, 1.0);
 uniform vec4 pool : source_color = vec4(0.86, 0.36, 0.53, 1.0);  // 물이 고인 가장자리
 
 varying flat vec3 st;  // 씨앗이 경계 값이라 점마다 흔들리지 않게
+varying float seen;    // COLOR.a = 보이는 몫 (대장 몸 자리를 비울 때)
 
 void vertex() {
 	st = COLOR.rgb;
+	seen = COLOR.a;
 }
 
 void fragment() {
@@ -38,5 +40,5 @@ void fragment() {
 	a *= smoothstep(-0.02, 0.16, st.g * 1.4 - s - (grain - 0.5) * 0.5);
 	float cut = gone * 1.05;
 	a *= gone > 0.0 ? smoothstep(cut - 0.12, cut + 0.04, grain * 0.6 + fine * 0.4 + (s - 0.5) * 0.15) * (1.0 - gone * gone * gone) : 1.0;
-	COLOR = vec4(col, a);
+	COLOR = vec4(col, a * seen);
 }
