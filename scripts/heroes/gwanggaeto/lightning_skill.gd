@@ -52,8 +52,8 @@ extends SkillDef
 @export var pillar_thick: float = 1.4
 ## 첫 기둥이 꽂힌 뒤 서 있는 시간(초). 0.1초면 번쩍하고 사라져 29보다 약했다 (12-26). 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다.
 @export var pillar_first_stay: float = 0.28
-## 완성: 기둥 둘레의 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 기둥이 실제로 닿은 적만 맞아 줄어든 몫 (12-26 실측).
-@export var stand_side: float = 1.0
+## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측).
+@export var stand_side: float = 1.5
 ## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
 @export var pillar_grow: float = 1.0
 @export var pillar_hit: float = 1.0  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
@@ -278,7 +278,7 @@ func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg:
 	for en in ctx.enemies_in_radius(at, r):
 		if not FoeMark.here(en):
 			continue
-		var k := 1.0 if en == mark.foe or pillar_grow > 1.0 or leap_count > 0 else stand_side
+		var k := stand_side if mark.big and en != mark.foe and pillar_grow <= 1.0 and leap_count <= 0 else 1.0
 		if pillar_grow > 1.0 and leap_count <= 0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
 			k = pillar_hit if en == mark.foe else lerpf(pillar_near, pillar_side, clampf(en.global_position.distance_to(at) / 50.0 - 1.0, 0.0, 1.0))
 		rake.schedule(en, 0.0, _crackle(roundi(dmg * k)), _no_push(), Vector2.DOWN)
