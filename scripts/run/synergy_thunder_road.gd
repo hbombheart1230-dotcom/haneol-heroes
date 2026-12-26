@@ -8,7 +8,7 @@ extends SynergyCall
 const META := &"thunder_road"
 const STRONG := &"strong_mult"  ## 부른 낙뢰에 적어 두는 값: 정예부터는 졸병의 몇 배
 
-@export var strong_mult: float = 0.29
+@export var strong_mult: float = 0.42
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
