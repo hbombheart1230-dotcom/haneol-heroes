@@ -172,7 +172,7 @@ func test_special_spikes_rise_where_it_hits() -> void:
 	e.set_meta(BossPilsalAnswer.SURE, true)
 	e.attack.data = (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
 	e.attack.set_meta(BossPilsalAnswer.ATTACK_MUST, e.get_instance_id())
-	assert_that(BossPilsalAnswer.forced(e.attack, p)).is_not_null()
+	assert_that(PilsalAnswerMiss.forced(e.attack, p)).is_not_null()
 	assert_bool(PilsalRange.active(e)).is_false()
 	var got := BossElementFx.spikes(e, land, 150.0, Vector2.DOWN)
 	assert_vector(got[0]).is_equal(p.global_position)

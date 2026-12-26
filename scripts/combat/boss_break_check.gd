@@ -50,7 +50,7 @@ static func tick(e: Enemy) -> void:
 		e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		BossCheckWindows.stop(e)
 		BigBeatCueView.fail(e)
-		BossPilsalAnswer.fail(e)  # 틀이 pilsal_must_hit이면 마지막 칼은 반드시 맞는다 (12-17)
+		PilsalAnswerMiss.fail(e)  # 틀이 pilsal_must_hit이면 마지막 칼은 반드시 맞는다 (12-17)
 	elif checking(e):
 		BossCheckWindows.tick(e, BossFrame.of(e))
 

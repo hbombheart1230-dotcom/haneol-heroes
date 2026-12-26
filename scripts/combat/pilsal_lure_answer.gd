@@ -45,7 +45,7 @@ static func start(e: Enemy, d: PilsalAnswerData, window: float) -> void:
 	var hero := BossFlagFar.fight_center(e)
 	var p := MetaRef.valid(e.target) as Player
 	run.area = p.walk_area if p else PackedVector2Array()
-	run.spots = place(e.global_position, hero, d, BossPilsalAnswer.view_rect(), run.area)
+	run.spots = place(e.global_position, hero, d, PilsalAnswerSpots.view_rect(), run.area)
 	var sp := e.get_parent() as EnemySpawner
 	for i in run.spots.size():
 		if sp:
@@ -183,7 +183,7 @@ func _shift(p: Player, now: float) -> void:
 			if p.global_position.distance_to(s) < p.global_position.distance_to(near):
 				near = s
 		shift_from = home
-		var view := BossPilsalAnswer.view_rect()
+		var view := PilsalAnswerSpots.view_rect()
 		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, view, p.global_position)
 		if hides(shift_to, p.global_position):  # 돌아 선 자리가 저절로 숨겨 주면 반대쪽으로
 			var other := mirror(shift_to, near, home)
