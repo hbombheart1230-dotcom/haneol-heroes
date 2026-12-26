@@ -344,6 +344,9 @@ func _draw_strip(s: Dictionary) -> void:
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
 	draw_set_transform(a, d.angle(), Vector2.ONE)
+	if sw and sw.joined:
+		BossBrush.ribbon(get_canvas_item(), tex, d.length(), k, w, sw, t, seed, data.ink_color(br, 1.0) if data else Color(br, 0.0, 0.0))
+		return
 	for i in n:
 		var u0 := float(i) / n  # 보이는 길이 중 이 조각의 시작 (0 = 꼬리)
 		var u1 := float(i + 1) / n
