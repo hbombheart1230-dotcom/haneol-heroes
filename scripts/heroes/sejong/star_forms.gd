@@ -55,18 +55,13 @@ static func link_k(s: ConstellationSkill) -> float:
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share * 2.0 / s.link_light.link_width
 
 
-## 거듭 긋는 별 띠 한 마디 (그림만): 완성이 다시 긋는 넓은 띠·가운데 줄·흰 붓빛 (별마다 터지는 것은 없이).
-static func band(s: ConstellationSkill, ctx: SkillContext, a: Vector2, b: Vector2, from: Vector2) -> void:
-	if ctx.fx and is_instance_valid(ctx.fx):
-		if s.band_alpha > 0.0:
-			ctx.fx.add_slash(a, b, (s.line_width + s.line_edge_px * 2.0) / 2.4, 0.5, Color(s.fx_color, s.band_alpha))
-		ctx.fx.add_slash(a, b, core_px(s), 0.5, s.fx_color)
-	if s.link_light:
-		s.link_light.on_link(a, b, s.vfx_level, link_k(s), from, true)
+## 변형의 한 방이 터졌나 (갈라진 땅이 그때 한 번 더 빛난다).
+static func landed(form: Node2D) -> bool:
+	return (form as StarGatherFx).struck if form is StarGatherFx else form is StarPopFx and (form as StarPopFx).popped
 
 
-## 반환: 만든 그림 (없으면 null). origin = 별 줄이 떠난 자리 (모이는 별빛이 완성의 별 띠를 거기서부터 다시 긋는다). 구역을 넘거나 쓰러지면 부른 쪽이 지운다.
-static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array, origin := Vector2.INF) -> Node2D:
+## 반환: 만든 그림 (없으면 null). 구역을 넘거나 쓰러지면 부른 쪽이 지운다.
+static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> Node2D:
 	if not picked(s) or pts.is_empty() or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 		return null
 	if s.gather_ratio <= 0.0:
@@ -77,4 +72,4 @@ static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2A
 			if not near.has(en):
 				near.append(en)
 	var foe := StrongestFoe.of(StrongestFoe.fair(near, pts[-1]))
-	return StarGatherFx.spawn(ctx, s, pts, foe, roundi(s.damage * s.gather_ratio), origin) if foe else null
+	return StarGatherFx.spawn(ctx, s, pts, foe, roundi(s.damage * s.gather_ratio)) if foe else null

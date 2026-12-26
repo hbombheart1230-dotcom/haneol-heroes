@@ -182,63 +182,49 @@ func test_pop_is_weaker_on_bosses() -> void:
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
 
 
-## 고른 것은 완성에 더해진다 (메인 12-27): 갈라진 땅은 두 변형에도 같은 폭·같은 길이로 남되 그림만, 아무도 안 맞는다.
-func test_the_cracked_ground_stays_as_a_picture() -> void:
+## 고른 것은 완성에 더해진다 (메인 12-27): 실제로 쏘면 갈라진 땅이 완성과 같은 폭으로 남되 그림만. 금빛 고동은 한 방이 터질 때 한 번, 그 뒤 옅어지며 걷힌다. 조금 모아도 한 방까지는 기다린다.
+func test_the_cracked_ground_stays_and_glows_with_the_blow() -> void:
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
+	var was := ctx
 	for form: StringName in [&"star_pop", &"star_gather"]:
-		var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
-		enemies.clear()
-		var foe := _foe(Vector2(20, -40), SOLDIER)
-		var full := ConstellationHold.new(s, ctx, PackedVector2Array(PTS), 1.2)
-		var hold := ConstellationHold.new(s, ctx, PackedVector2Array(PTS), 1.2, true)
-		assert_object(hold._art).is_not_null()
-		assert_float(hold._art.width).is_equal(full._art.width)
-		var hits := 0
-		for i in 90:
-			hits += hold.tick(DT)
-		assert_int(hits).is_equal(0)
-		assert_int(int(foe.get_meta(&"n"))).is_equal(0)
-		assert_int(hold.pulses).is_equal(full.total)  # 고동은 완성만큼
-		assert_bool(hold.done()).is_true()
-		assert_bool(hold._art.shutting).is_true()
-		full.cancel()
-
-
-## 실제로 쏜 길에서도: 땅은 완성만큼 남되 그림만, 별 띠는 모이는 별빛에만 떠난 자리부터 끝 별까지, 알림은 땅을 기다리지 않는다.
-func test_a_real_cast_keeps_the_ground_and_the_band() -> void:
-	for form: StringName in [&"star_pop", &"star_gather"]:
-		var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
-		enemies.clear()
-		_foe(Vector2(120, 0), BOSS)
-		ctx.skill = s
-		var run := s.cast(ctx, 1.0) as ConstellationSkill.StarChainRun
-		var t := 0.0
-		while run.hold == null and t < 8.0:
-			run.tick(DT)
-			t += DT
-		assert_object(run.hold).override_failure_message(form).is_not_null()
-		assert_bool(run.hold.quiet).override_failure_message(form).is_true()
-		assert_float(run.hold.left).is_equal_approx(s.hold_for(1.0), DT * 2.0)
-		assert_int(run.hold.total).is_greater(0)
-		assert_bool(run.announce_early).is_true()
-		if form == &"star_gather":
-			assert_int((run.form as StarGatherFx)._band.size()).is_equal(run.pts.size() + 1)
-			assert_vector((run.form as StarGatherFx)._band[0]).is_equal(run.origin)
-		run.cancel()
-		await get_tree().process_frame
-
-
-## 모이는 별빛 밑에 완성의 별 띠가 처음 별부터 끝 별까지 다시 그어진다 (그림만), 때리기 전에 다 그어진다.
-func test_the_band_is_drawn_again_under_the_gathering() -> void:
-	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
-	r.fx.free()
-	var fx := StarForms.finish(r.s, ctx, PackedVector2Array(PTS), Vector2(-160, 60)) as StarGatherFx
-	_run(fx, fx.strike_at() - DT * 2.0)
-	assert_int(fx._linked).is_equal(PTS.size())
-	assert_array(_hits(r)).is_equal([0])
-	_run(fx, 4.0)
-	assert_array(_hits(r)).is_equal([1])
+		for charge: float in [1.0, 0.0]:
+			var why := "%s %.0f" % [form, charge]
+			var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
+			ctx.fx = was.fx
+			enemies.clear()
+			var foe := _foe(Vector2(120, 0), BOSS)
+			ctx.skill = s
+			var run := s.cast(ctx, charge) as ConstellationSkill.StarChainRun
+			var t := 0.0
+			while run.hold == null and t < 8.0:
+				run.tick(DT)
+				t += DT
+			assert_object(run.hold).override_failure_message(why).is_not_null()
+			assert_bool(run.hold.quiet and run.announce_early).override_failure_message(why).is_true()
+			assert_object(run.hold._art).override_failure_message(why).is_not_null()
+			assert_float(run.hold._art.width).is_equal_approx(StarForms.seam_width(s) + s.line_edge_px * 2.0, 0.1)
+			assert_object(run.form).override_failure_message(why).is_not_null()
+			run.form.set_physics_process(false)
+			var n := int(foe.get_meta(&"n"))
+			var glow := []
+			var beat := run.hold._art._beat
+			t = 0.0
+			while not run.hold.done() and t < 6.0:
+				var hits := run.hold.tick(DT)
+				assert_int(hits).is_equal(0)
+				if is_instance_valid(run.hold._art) and run.hold._art._beat < beat:
+					glow.append(StarForms.landed(run.form))
+					run.hold._art._beat = beat
+				if not run.hold.flashed:
+					assert_int(int(foe.get_meta(&"n"))).override_failure_message(why).is_equal(n)  # 땅은 아무도 안 친다
+					run.form._physics_process(DT)
+				t += DT
+			assert_array(glow).override_failure_message(why).is_equal([true])
+			assert_int(run.hold.pulses).is_equal(0)
+			assert_float(t).override_failure_message(why).is_less(3.0)
+			run.cancel()
+			await get_tree().process_frame
 
 
 ## 모일수록 줄은 짧아지고, 닿는 순간 별이 모두 그 적의 몸에 있다.
