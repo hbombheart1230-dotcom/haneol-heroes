@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 한산 학익진 (33): 날개 모양(펴짐·오므라듦·거울), 쏘는 차례(왼쪽 끝 → 오른쪽 끝), 화면 안 졸병 모두 쓰러짐 · 정예 몫 · 우두머리 0.
+## 한산 학익진 (33): 배 자리(노 저어 들어옴·넓은 V·오므라듦·거울), 쏘는 차례(왼쪽 끝 → 오른쪽 끝), 화면 안 졸병 모두 쓰러짐 · 정예 몫 · 우두머리 0.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
@@ -47,28 +47,29 @@ func _enemy(at: Vector2, boss: bool = false, elite: bool = false, hp: int = 5000
 	return e
 
 
-func test_wings_mirror_open_wide_and_close() -> void:
+func test_ships_row_in_open_wide_v_then_close() -> void:
 	var d := EVENT.show.wing
 	var warn := EVENT.warn_time
-	for slot in d.ships:
-		var open_l := CraneWingPlan.ship_at(d, slot, -1.0, -0.3, warn, VIEW)
-		var open_r := CraneWingPlan.ship_at(d, slot, 1.0, -0.3, warn, VIEW)
-		assert_float(open_l.x).is_equal_approx(-open_r.x, 0.01)
-		assert_float(open_l.y).is_equal_approx(open_r.y, 0.01)
-		assert_float(open_r.x).override_failure_message("배 %d 펴짐" % slot).is_greater(VIEW.x * 0.25)
-	var tip := d.ships - 1  # 날개 끝이 가장 높고, 오므라들면 가운데로 온다
-	var open_tip := CraneWingPlan.ship_at(d, tip, 1.0, -0.3, warn, VIEW)
-	var shut_tip := CraneWingPlan.ship_at(d, tip, 1.0, 0.15, warn, VIEW)
-	assert_float(open_tip.y).is_less(CraneWingPlan.ship_at(d, 0, 1.0, -0.3, warn, VIEW).y - VIEW.y * 0.4)
-	assert_float(shut_tip.x).is_less(open_tip.x - VIEW.x * 0.1)
-	assert_float(CraneWingPlan.gone(d, 0.0)).is_equal(0.0)
-	assert_float(CraneWingPlan.gone(d, d.leave.y)).is_equal(1.0)
+	var last := Vector2(0, INF)
+	for slot in d.slots.size():
+		var l := CraneWingPlan.ship_at(d, slot, -1.0, -0.4, warn, VIEW)
+		var r := CraneWingPlan.ship_at(d, slot, 1.0, -0.4, warn, VIEW)
+		assert_float(l.x).is_equal_approx(-r.x, 0.01)
+		assert_float(r.x).override_failure_message("배 %d: 밖으로 벌어짐" % slot).is_greater(last.x)
+		assert_float(r.y).override_failure_message("배 %d: 앞섬" % slot).is_less(last.y)
+		last = r
+		assert_float(CraneWingPlan.ship_at(d, slot, 1.0, -warn, warn, VIEW).y).override_failure_message("화면 아래에서").is_greater(VIEW.y * 0.5)
+	assert_float(CraneWingPlan.ship_at(d, d.slots.size() - 1, 1.0, 0.0, warn, VIEW).x).is_less(last.x - VIEW.x * 0.08)
+	assert_float(d.smoke_life).is_less_equal(0.5)
+	assert_float(d.hold).is_less_equal(2.0 / 60.0)
+	assert_int(CraneWingPlan.pillar_cell(d, -0.01)).is_equal(-1)
+	assert_int(CraneWingPlan.pillar_cell(d, 0.0)).is_equal(0)
 
 
 func test_guns_run_from_left_tip_to_right_tip_then_middle_last() -> void:
 	var d := EVENT.show.wing
-	assert_that(CraneWingPlan.ship_of(d, 0)).is_equal(Vector2i(d.ships - 1, -1))
-	assert_that(CraneWingPlan.ship_of(d, d.ships * 2 - 1)).is_equal(Vector2i(d.ships - 1, 1))
+	assert_that(CraneWingPlan.ship_of(d, 0)).is_equal(Vector2i(d.slots.size() - 1, -1))
+	assert_that(CraneWingPlan.ship_of(d, d.slots.size() * 2 - 1)).is_equal(Vector2i(d.slots.size() - 1, 1))
 	var s := EVENT.sweep
 	var last := -INF
 	for x: float in [0.0, 0.1, 0.2, 0.3, 0.7, 0.8, 0.9, 1.0]:
@@ -121,6 +122,7 @@ func test_wing_draws_whole_scene_then_rests() -> void:
 		await get_tree().process_frame
 		assert_int(show.stamps).override_failure_message("u %.2f" % u).is_greater(0)
 		assert_int(wing._idx.size()).override_failure_message("날개 u %.2f" % u).is_greater(0)
+	assert_float(show.after_time()).is_greater_equal(EVENT.show.wing.ship_leave.y)
 	ev.clock.warn = -1.0
 	ev.strike()
 	for i in 60:

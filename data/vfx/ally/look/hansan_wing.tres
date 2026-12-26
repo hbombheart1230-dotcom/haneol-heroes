@@ -8,9 +8,9 @@
 script = ExtResource("1_l")
 on = true
 part_tex = ExtResource("2_p")
-reveal_time = 0.7
+reveal_time = 0.01
 reveal_axis = Vector2(0, 1)
-dry_time = 0.5
+dry_time = 0.3
 trail_time = 0.5
 trail_steps = 10
 trail_width = Vector2(44, 4)

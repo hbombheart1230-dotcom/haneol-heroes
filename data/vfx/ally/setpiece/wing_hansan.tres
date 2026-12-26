@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CraneWingData" format=3]
 
-; 한산 학익진 날개 (33): 순신 물마루 붓 획 한 장으로 팔과 깃을 그린다. 값은 crane_wing_data.gd 기본값.
+; 한산 학익진 날개 (33): 순신 물마루 붓 획 한 장을 날개마다 한 번씩, 물기둥은 순신 낱장. 값은 crane_wing_data.gd 기본값.
 [ext_resource type="Script" path="res://scripts/data/crane_wing_data.gd" id="1_w"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/yi_water_pillar.png" id="3_p"]
 
 [resource]
 script = ExtResource("1_w")
 tex = ExtResource("2_t")
+pillar_tex = ExtResource("3_p")
