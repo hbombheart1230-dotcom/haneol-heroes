@@ -18,7 +18,7 @@ extends SkillDef
 @export var ring_edge_px: float = 20.0
 ## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
 @export var stamp_vfx: SkillVfxData
-## 도장이 찍히기 시작하는 성장 단계 (사용자 12-15 '가': 2단계부터, SkillFxGate). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
+## 도장이 찍히기 시작하는 성장 단계 (SkillFxGate, 12-26: 패 첫 장부터). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
 @export var stamp_from_stage: int = 0
 ## 켜면 쿵·쿵·쾅마다 땅이 판으로 갈라져 눌린다 (GwQuakeGround): 맞는 넓이를 지진으로 보인다. 그림뿐.
 @export var quake_ground: bool = false
