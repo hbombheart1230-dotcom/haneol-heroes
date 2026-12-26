@@ -81,10 +81,10 @@ func strand_p(i: int, t: float) -> float:
 func strand_at(i: int, p: float) -> Vector2:
 	var e := exit_p(i)
 	var q := clampf((p - e) / maxf(braid.out_len, 0.001), 0.0, 1.0)
-	var r := reach * braid.radius_k
+	var w := data.body_width * size_k * YiBraidData.of(braid.body_k, n)
+	var amp := YiBraidData.of(braid.swing_px, n)
+	var r := reach - amp - w * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var up := smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001))
-	var wide := data.body_width * size_k
-	var amp := wide * maxf(braid.band_k - YiBraidData.of(braid.body_k, n), 0.0) * 0.5
 	var rad := lerpf(r * data.rise_from, r, up) + amp * up * sin(_turn(i, p))
 	var out := maxf(reach * braid.out_k - data.head_size.x * size_k * YiBraidData.of(braid.head_k, n) * (1.0 - data.head_neck), r)
 	rad = lerpf(rad, out, q * q)  # 끝에서 바깥을 향한다
@@ -108,6 +108,7 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var order := PackedInt32Array()
 	var w := data.body_width * size_k * YiBraidData.of(braid.body_k, n)
+	var run := half * 2.0 * (reach - w) * 1.15  # 길 비율 1의 길이(px), 감기는 몫 1.15
 	for i in n:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
@@ -119,7 +120,7 @@ func _draw() -> void:
 			var at := strand_at(i, p)
 			var tan := (strand_at(i, p + 0.01) - strand_at(i, p - 0.01)).normalized()
 			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(0.3, 1.0, minf(v * 3.0, 1.0))
-			var u := 1.0 - (h - p) / maxf(braid.body_len, 0.001)
+			var u := skin_u((h - p) * run, w)
 			pts.append(at - nn)
 			pts.append(at + nn)
 			uvs.append(Vector2(u, 0.0))

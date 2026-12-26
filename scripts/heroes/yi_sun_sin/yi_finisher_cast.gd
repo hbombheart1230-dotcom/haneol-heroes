@@ -11,6 +11,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var braided := s.ribs and s.beats > 1
 	var head: InkDragonFx = YiDragonBraid.play(s, ctx, center, dir) if braided else YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
+		head.edge_fit = true
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)

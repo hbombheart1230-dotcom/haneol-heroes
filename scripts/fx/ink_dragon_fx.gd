@@ -6,6 +6,8 @@ extends Node2D
 
 const SEGS := 18
 const GROUP := &"ink_dragon"
+## 몸 그림 한 장이 놓이는 길이 (몸 굵기의 배, edge_fit): 31의 큰 용에서 비늘이 놓인 비율.
+const SKIN_RUN := 4.2
 
 var data: InkDragonData
 var dir: Vector2 = Vector2.RIGHT
@@ -25,6 +27,8 @@ var body_in: float = 0.0
 var body_keep: float = 0.0
 ## 물결치는 크기 배율 (용마다 조금씩 다르게). 음수면 반대로 휜다.
 var wave_k: float = 1.0
+## 켜면 radius_k 대신 몸의 바깥 끝이 닿는 끝에 오게 돈다 (32: 두께가 곧 닿는 끝). 비늘·붓결도 늘리지 않고 굵기에 맞춰 되풀이한다.
+var edge_fit: bool = false
 var _t: float = 0.0
 
 
@@ -96,9 +100,20 @@ func body_p() -> float:
 	return minf(h, (1.0 - (1.0 - k) * (1.0 - k)) + maxf(_t - body_in, 0.0) / maxf(data.sweep_time, 0.001))
 
 
+## 길의 가운데 반지름.
+func mid() -> float:
+	return reach - data.body_width * _size() * 0.5 - data.wobble_px * 0.5 if edge_fit else reach * data.radius_k
+
+
+## 머리에서 back(px) 뒤 자리의 몸 그림 가로 자리 (w = 몸 굵기): 그림 끝에서 되짚어 이어 비늘 크기가 굵기를 따른다.
+static func skin_u(back: float, w: float) -> float:
+	var s := fposmod(back / maxf(w * SKIN_RUN, 1.0), 1.6)
+	return 1.0 - minf(s, 1.6 - s)
+
+
 ## 길 위 점 p의 자리 (center 기준).
 func point(p: float) -> Vector2:
-	var r := reach * data.radius_k
+	var r := mid()
 	var rad := r
 	if p < data.rise:
 		rad = lerpf(r * data.rise_from, r, smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001)))
@@ -139,8 +154,9 @@ func _draw() -> void:
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
-			uvs.append(Vector2(u, 0.0))
-			uvs.append(Vector2(u, 1.0))
+			var su := skin_u((hb - q) * half * 2.0 * mid(), data.body_width * _size()) if edge_fit else u
+			uvs.append(Vector2(su, 0.0))
+			uvs.append(Vector2(su, 1.0))
 			cols.append(col)
 			cols.append(col)
 			if i > 0:

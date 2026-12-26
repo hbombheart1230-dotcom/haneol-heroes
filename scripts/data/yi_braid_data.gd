@@ -7,13 +7,12 @@ static var _d: YiBraidData
 
 @export var most: int = 4  ## 용은 이만큼까지. 그 위의 장은 끝에서 한꺼번에 무는 것으로
 @export_group("꼬임")
-## 마리 수(2부터)마다 한 마리의 몸 굵기·머리 크기 (지금 큰 용 = 1). 같은 묶음 안에서는 모두 같다.
+## 마리 수(2부터)마다 한 마리의 몸 굵기·머리 크기 (같은 넓게 장 수의 큰 용 = 1). 같은 묶음 안에서는 모두 같다.
 @export var body_k: PackedFloat32Array = PackedFloat32Array([0.74, 0.6, 0.5])
 @export var head_k: PackedFloat32Array = PackedFloat32Array([0.66, 0.55, 0.47])
-## 꼬인 몸 전체의 폭 (지금 큰 용의 몸 폭 대비).
-@export var band_k: float = 1.6
-## 가운데 줄의 반지름 (닿는 끝 대비)·부채 끝에서 끝까지 감기는 바퀴 수·마리마다 물결 때를 더 미는 몫(바퀴).
-@export var radius_k: float = 0.6
+## 가운데 줄에서 좌우로 흔들리는 폭(px): 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기.
+@export var swing_px: PackedFloat32Array = PackedFloat32Array([42.0, 46.0, 49.0])
+## 부채 끝에서 끝까지 감기는 바퀴 수·마리마다 물결 때를 더 미는 몫(바퀴).
 @export var turns: float = 1.25
 @export var phase: PackedFloat32Array = PackedFloat32Array([0.25, 0.28, 0.21, 0.27])
 ## 한 마리가 보이는 몸 길이 (길 대비). 문 뒤에도 남는 길이.

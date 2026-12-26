@@ -459,8 +459,8 @@ msgid "꽃잎이 3초간 남아 계속 피해"
 msgstr "Petals hang for 3s and keep cutting"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해룡참 · 넓은 물결"
-msgstr "Dragon Cleave · Wide Wave"
+msgid "해룡참 · 굵은 용"
+msgstr "Dragon Cleave · Thick Dragon"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "베기 범위 +12%"
@@ -1325,8 +1325,8 @@ msgstr "Wider"
 msgid "용 한 마리 더"
 msgstr "1 more dragon"
 
-msgid "해룡참이 더 넓게 휘감는다"
-msgstr "Dragon Cleave sweeps wider"
+msgid "용이 더 굵어진다"
+msgstr "The dragon grows thicker"
 
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"

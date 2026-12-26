@@ -21,8 +21,9 @@ func test_judge_size_uses_own_table() -> void:
 		SkillGrowthData.top_open = top
 
 
-func test_wide_opens_the_arc_and_keeps_the_reach() -> void:
+## 넓게 0~4장의 닿는 끝 168 → 210 (32): 4장이 31의 4장과 같다.
+func test_wide_reach_ends_where_31_ended() -> void:
 	var d := _tap().duplicate() as HaeryongSkill
-	d.vfx_level = SkillRows.pack(1, 3, 0)
-	var c := G.scaled_def(d) as HaeryongSkill
-	assert_float(c.fan_reach()).is_between(184.0, 212.0)  # 30: 길이는 거의 그대로, 넓게는 폭 (cone_deg)
+	for i in 5:
+		d.vfx_level = SkillRows.pack(1, i, 0)
+		assert_float((G.scaled_def(d) as HaeryongSkill).fan_reach()).is_equal_approx([168.0, 178.0, 189.0, 199.0, 210.0][i], 0.6)

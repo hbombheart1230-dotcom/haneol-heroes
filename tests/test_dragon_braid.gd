@@ -57,11 +57,13 @@ func test_heads_stand_apart_at_the_bite() -> void:
 			assert_float(_tip(fx, i).distance_to(_tip(fx, i - 1))).override_failure_message("beats %d 머리 %d" % [beats, i]).is_greater(tall * 0.7)
 
 
-## 꼬인 몸 전체의 폭은 큰 용의 1.6배 안, 굵기는 모두 같고, 두 용은 앞뒤를 바꿔 가며 지난다.
+## 다 채운 꼬인 몸 전체의 폭은 175px(31의 큰 용 96px의 1.8배) 안, 바깥 끝은 닿는 끝, 두 용은 앞뒤를 바꿔 가며 지난다.
 func test_braid_band_and_over_under() -> void:
+	for beats in [2, 3, 4]:
+		var f := _fx(beats)
+		assert_float(YiBraidData.of(f.braid.swing_px, f.n) * 2.0 + f.data.body_width * 1.3 * YiBraidData.of(f.braid.body_k, f.n)).is_less_equal(176.0)
 	var fx := _fx(2)
-	var wide := fx.data.body_width * fx.size_k
-	assert_float(fx.braid.band_k).is_less_equal(1.6)
+	var body := fx.data.body_width * fx.size_k * YiBraidData.of(fx.braid.body_k, 2)
 	var lo := INF
 	var hi := -INF
 	var front := {}
@@ -72,7 +74,8 @@ func test_braid_band_and_over_under() -> void:
 			lo = minf(lo, d)
 			hi = maxf(hi, d)
 		front[cos(fx._turn(0, p)) > cos(fx._turn(1, p))] = true
-	assert_float(hi - lo + wide * YiBraidData.of(fx.braid.body_k, 2)).is_less_equal(wide * 1.6 + 0.5)
+	assert_float(hi + body * 0.5).is_between(fx.reach * 0.93, fx.reach + 0.5)
+	assert_float(hi - lo).is_less_equal(YiBraidData.of(fx.braid.swing_px, 2) * 2.0 + 0.5)
 	assert_int(front.size()).is_equal(2)
 
 
@@ -84,6 +87,22 @@ func test_short_and_never_a_ring() -> void:
 		assert_float(fx.life()).is_less(0.65)
 		var span := absf(_tip(fx, 0).angle_to(fx.strand_at(fx.n - 1, 0.0)))
 		assert_float(span).is_greater(0.6)
+
+
+## 넓게 = 두께: 61 → 96px, 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
+func test_wide_is_thickness() -> void:
+	var d := YiFinisherFrame.get_default().clean_dragon
+	for i in 5:
+		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([61.0, 69.0, 78.0, 87.0, 96.0][i], 1.0)
+	var fx := InkDragonFx.new()
+	fx.data = d
+	fx.size_k = d.size_by_stage[4]
+	fx.reach = 230.0
+	fx.edge_fit = true
+	assert_float(fx.mid() + 48.0).is_between(218.0, 230.0)
+	fx.free()
+	assert_float(InkDragonFx.skin_u(0.0, 60.0)).is_equal(1.0)
+	assert_float(InkDragonFx.skin_u(100.0, 60.0)).is_equal_approx(InkDragonFx.skin_u(160.0, 96.0), 0.001)
 
 
 func _cast(beats: int) -> Dictionary:
