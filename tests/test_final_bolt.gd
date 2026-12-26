@@ -67,7 +67,8 @@ func test_nobody_in_reach_ends_quietly() -> void:
 
 
 ## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85. 움직이는 진짜 대장에게 절반 넘게 빗나가면 안 된다.
-func test_wins_on_a_boss_and_loses_on_a_crowd() -> void:
+@warning_ignore("unused_parameter")
+func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	SkillGrowthData.mode = 0
 	var crowd := []
 	for i in 10:

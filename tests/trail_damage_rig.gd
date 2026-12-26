@@ -3,7 +3,6 @@ extends CardsV4Rig
 ## 도우미 (시험 없음): 벽력돌파 변형의 총 피해. 끌어오기가 승패를 가르므로 졸병도 진짜로 끌려오게 (물리 켬, 쫓지는 않음). 지대가 다 사라질 때까지 돌린다.
 
 const DT := 1.0 / 60.0
-const FAST := 8  ## 기다리는 시간만 줄인다: 한 틀의 길이(DT)는 그대로
 const SPOTS := 12  ## 대장이 서는 자리 수 (여섯이면 한 자리에 배율이 크게 흔들렸다)
 const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1}
 const BODY := 120  ## 쓰러지는 때를 어림할 졸병 체력
@@ -18,20 +17,6 @@ var _thunder := 0  # 변형 쪽만 맞다: 완성의 지대는 천둥이 다 치
 var _worn := {}  # 적 → 받은 피해
 var _down_at := PackedFloat32Array()  # 졸병 체력이 BODY였다면 쓰러졌을 때 (초)
 var _clock := 0.0
-
-
-func before_test() -> void:
-	super()
-	Engine.physics_ticks_per_second = 60 * FAST
-	Engine.max_physics_steps_per_frame = 64
-	Engine.time_scale = FAST
-
-
-func after_test() -> void:
-	Engine.time_scale = 1.0
-	Engine.physics_ticks_per_second = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
-	Engine.max_physics_steps_per_frame = ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8)
-	super()
 
 
 ## 길 옆 열두 자리에 선 대장 하나 (내달려 지나친 대장). 영웅은 자리마다 다른 쪽으로 걷고 대장은 쫓아온다. 반환: 자리마다 [총 피해, 천둥 몫].
@@ -55,6 +40,9 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 		if is_instance_valid(e):
 			e.free()
 	enemies.clear()
+	for c in get_children():
+		if c is DamageZone:
+			c.free()  # 시간이 다 되어 끊긴 앞 판의 지대
 	if is_instance_valid(player):
 		player.free()
 	_worn.clear()
