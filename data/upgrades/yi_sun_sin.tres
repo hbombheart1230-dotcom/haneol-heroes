@@ -25,22 +25,23 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/blade.png" id="icon_blade"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/swift.png" id="icon_swift"]
 
-; 넓은 물결 (12-23 메인): 곱 1.25 → 더하기 +12%씩 (기본 반경 170의 12% = 20.4px, 세 장 1.36배). 뜻은 조금 더 넓게.
+; 넓게 = 용의 두께 (32, 사용자 12-26 "해룡참의 넓게는 용의 두께로" · "좀 작게 시작해서 지금 크기랑 비슷한 최종이 좋을 듯"):
+; 두께는 clean_dragon.size_by_stage, 닿는 끝은 growth_size가 넓게 장 수로 키운다. 각은 150 → 180도까지만.
 [sub_resource type="Resource" id="Mod_haeryong_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
 property = &"cone_deg"
 op = 0
-value = 22.5
+value = 7.5
 
 [sub_resource type="Resource" id="Up_haeryong_wide"]
 script = ExtResource("2_up")
 id = &"haeryong_wide"
-word = "더 넓게"
+word = "더 굵게"
 row = &"wide"
-line = "해룡참이 더 넓게 휘감는다"
-title = "해룡참 · 넓은 물결"
-description = "해룡참이 더 넓게 휘감는다"
+line = "용이 더 굵어진다"
+title = "해룡참 · 굵은 용"
+description = "용이 더 굵어진다"
 icon = ExtResource("icon_haeryong_wide")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3

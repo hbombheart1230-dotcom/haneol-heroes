@@ -8,14 +8,17 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var reach := s.fan_reach()
 	var r := reach + s.ring_edge_px
 	var path := Callable()
-	var head := YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
+	var braided := s.ribs and s.beats > 1
+	var head: InkDragonFx = YiDragonBraid.play(s, ctx, center, dir) if braided else YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
+		head.edge_fit = true
+		if not braided:  # 한 마리도 끝에서 머리만 0.1초 적 위로
+			var b := YiBraidData.get_default()
+			head.lift(b.over_z, f.timing().sweep_time - b.over_before, f.timing().sweep_time + b.over_after)
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
 	Feedback.impact_haptic()
-	if s.ribs:
-		YiDragonRibs.play(s, ctx, center, dir)
 	for b in (range(1, s.beats) if not s.ribs else []):
 		s.fan_again(ctx, center, dir, s.beat_interval * b, b)
 	s.recut(ctx, center, dir)
@@ -32,8 +35,9 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
-		ComboSteps.push_out(en, center, s.launch_px, s.knockback)
-		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.damage)), f.hit_window, delays)
+		if not braided:  # 꽈배기는 마지막 용이 민다
+			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), f.hit_window, delays)
 
 
 ## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 붓끝·용 머리가 그 각도를 지날 때 — 모두 hit_window 안.
