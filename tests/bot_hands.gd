@@ -201,6 +201,7 @@ static func bind(bot: BossSim) -> bool:
 	BotDebuffOut.reset()
 	BotCounterHold.reset()
 	BotThumb.reset()
+	BotLift.reset()
 	BotDashHabit.reset()
 	BotShadow.reset()
 	BotFocus.reset()
