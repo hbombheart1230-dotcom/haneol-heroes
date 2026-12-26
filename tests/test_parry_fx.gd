@@ -24,7 +24,8 @@ func test_active_feel_loads_and_adds_only_visuals() -> void:
 	assert_float(d.screen_flash_hold).is_equal_approx(0.15, 0.001)
 	assert_float(d.screen_flash_fade).is_equal_approx(0.3, 0.001)
 	assert_float(d.slash_len).is_greater(0.0)  # 한칼도 켜짐 (사용자 결정 12-01)
-	assert_float(d.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초
+	assert_float(d.slash_time).is_between(0.1, 0.2)  # 12-26: 짧게 (예전 0.55초)
+	assert_float(d.slash_len).is_less_equal(260.0)  # 영웅과 막은 적 사이만 (예전 640px = 화면을 가로지름)
 
 
 func test_comparison_presets_load_and_none_is_all_zero() -> void:
@@ -122,6 +123,7 @@ func _feedback_with_player() -> Array:
 func after_test() -> void:
 	GameTime.reset()
 	Feedback.instance = null
+	HitLog.cur = null
 	EnemyAttack.clock = Callable()  # 시계를 바꾼 시험이 실패해도 남지 않게
 
 
@@ -170,13 +172,24 @@ func test_counter_slash_sits_between_the_burst_and_the_telegraph_and_fades() -> 
 	var rim_z: int = Enemy.ai_data().telegraph_rim_z
 	assert_int(s.z_index).is_greater(20)  # 폭발 그림·접점 섬광(20) 위
 	assert_int(s.z_index).is_less(rim_z)  # 적 위험 예고 고리 아래 (예고는 가려지지 않는다)
-	assert_float(s.a.distance_to(s.b)).is_equal_approx(d.slash_len, 1.0)
+	assert_float(s.a.distance_to(s.b)).is_equal_approx(ParryFx.MIN_LEN, 1.0)  # 적이 없으면 짧게
 	assert_float(ParrySlash.fade_at(0.1)).is_greater(ParrySlash.fade_at(0.5))  # 시간이 흐르며 옅어짐
 	assert_float(ParrySlash.fade_at(0.5)).is_greater(ParrySlash.fade_at(0.95))
 	assert_float(ParrySlash.fade_at(1.0)).is_equal(0.0)
 	s._t = s.life  # 시간이 다 되면 사라진다
 	s._process(0.016)
 	assert_bool(s.is_queued_for_deletion()).is_true()
+
+
+## 반격 멈칫이 막 걸린 틀 (delta는 여느 빠르기, 배율은 이미 0.05): 짧은 획이 그려지기 전에 사라지지 않는다.
+func test_short_slash_survives_the_frame_the_stop_starts() -> void:
+	var fp := _feedback_with_player()
+	var s := ParrySlash.spawn((fp[0] as Feedback).fx, Vector2.ZERO, Vector2(100, 0), 30.0, 0.15, Color.WHITE)
+	Engine.time_scale = 0.05
+	s._process(1.0 / 60.0)
+	Engine.time_scale = 1.0
+	assert_bool(s.is_queued_for_deletion()).is_false()
+	assert_float(s._t).is_less(s.life * 0.5)
 
 
 func test_counter_slash_count_is_capped() -> void:
@@ -208,11 +221,134 @@ func test_blade_polygon_is_skipped_when_it_would_be_degenerate() -> void:
 	assert_array(buf_before).is_equal(pts)
 
 
-func test_slash_direction_falls_back_to_right_when_the_enemy_is_on_top_of_the_hero() -> void:
-	var e := _enemy_at(Vector2(50, 50))
-	var dir: Vector2 = ParryFx._toward_nearest(get_tree(), Vector2(50, 50))
-	assert_vector(dir).is_equal(Vector2.RIGHT)  # 방향 0이면 오른쪽
-	assert_object(e).is_not_null()
+## 칼자국은 막아 낸 적까지만 (12-26 사용자 "칼질하고 상관이 없다"): 더 가까운 딴 적이 있어도 회피한 그 적 쪽.
+func test_slash_goes_to_the_parried_foe_not_the_nearest() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var foe := _enemy_at(Vector2(0, -170))
+	_enemy_at(Vector2(80, 60))
+	HitLog.cur = foe
+	ParryFx.on_evade(f, ParryFeelData.new())
+	HitLog.cur = null
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(foe)
+	ParryFx.on_counter(f, ParryFeelData.get_default())
+	var s: ParrySlash = f.fx.get_children().filter(func(n: Node) -> bool: return n is ParrySlash)[0]
+	assert_vector(s.a).is_equal_approx(Vector2.ZERO, Vector2.ONE)
+	assert_vector(s.b).is_equal_approx(Vector2(0, -170), Vector2.ONE)
+
+
+func test_parried_foe_note_ends_with_the_counter_window_and_survives_a_freed_foe() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var t := [10.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	var foe := ENEMY.instantiate() as Enemy
+	foe.data = load("res://data/enemies/waegun_gunner.tres")
+	add_child(foe)
+	foe.global_position = Vector2(0, -170)
+	var near := _enemy_at(Vector2(80, 60))
+	HitLog.cur = foe
+	ParryFx.on_evade(f, ParryFeelData.new())
+	HitLog.cur = null
+	t[0] = 11.5  # 반격 시간(1초)이 지남
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(near)
+	t[0] = 10.5
+	foe.free()
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(near)
+
+
+## 제 틱에서 치는 표시·화약통: 곁에서 다른 적이 공격 중이어도 표시 주인 쪽. 쓰고 나면 지워진다.
+func test_mark_evade_notes_the_mark_owner_and_counter_spends_the_note() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var p: Player = fp[1]
+	var boss := _enemy_at(Vector2(0, -170))
+	var near := _enemy_at(Vector2(80, 60))
+	var on_evade := func() -> void: ParryFx.on_evade(f, ParryFeelData.new())
+	p.evaded.connect(on_evade)
+	HitLog.evade_from(boss, p, true)
+	assert_object(HitLog.cur).is_null()
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(boss)
+	ParryFx.on_counter(f, ParryFeelData.get_default())
+	assert_bool(p.has_meta(ParryFx.FOE)).is_false()
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(near)
+
+
+## 손뼈를 읽는 띠가 반격을 그리면 공통 획은 안 뜬다 (칼자국은 하나).
+func test_no_common_slash_when_the_weapon_trail_draws_the_counter() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var t: BonedTrail = auto_free(BonedTrail.new())
+	t._slots = {"COUNTER": 0.5}
+	(fp[1] as Player).set_meta(BladeTrailFx.META, t)
+	assert_bool(t.draws_counter()).is_true()
+	ParryFx.on_counter(f, ParryFeelData.get_default())
+	assert_int(f.fx.get_children().filter(func(n: Node) -> bool: return n is ParrySlash).size()).is_equal(0)
+
+
+class BonedTrail extends BladeTrailFx:
+	func _boned() -> bool:
+		return true
+
+	func _process(_delta: float) -> void:
+		pass
+
+	func _ready() -> void:
+		pass
+
+
+func test_ranged_evade_notes_no_foe() -> void:
+	var fp := _feedback_with_player()
+	var foe := _enemy_at(Vector2(0, -170))
+	(fp[1] as Player).last_evade_ranged = true
+	HitLog.cur = foe
+	ParryFx.on_evade(fp[0], ParryFeelData.new())
+	HitLog.cur = null
+	assert_bool((fp[1] as Player).has_meta(ParryFx.FOE)).is_false()
+
+
+func test_reach_is_capped_and_never_zero() -> void:
+	var p: Player = _feedback_with_player()[1]
+	var far := _enemy_at(Vector2(900, 0))
+	assert_vector(ParryFx.reach(p, far, 240.0)).is_equal_approx(Vector2(240, 0), Vector2.ONE)
+	far.global_position = Vector2.ZERO  # 영웅과 같은 자리: 몸이 보는 쪽으로 짧게
+	assert_float(ParryFx.reach(p, far, 240.0).length()).is_equal_approx(ParryFx.MIN_LEN, 1.0)
+
+
+## 칼끝 띠가 반격을 그리는 영웅은 띠가 칼자국이다 (광개토 창·사임당 붓). 순신은 울돌목 그림만.
+func test_weapon_trail_is_the_counter_slash_where_there_is_one() -> void:
+	var heroes := BladeTrailFx.load_data().heroes
+	for id in ["gwanggaeto", "shin_saimdang"]:
+		assert_float(float(heroes[id].get("parry_share", 0.0))).is_greater(0.0)
+		assert_bool((heroes[id]["slots"] as Dictionary).has("COUNTER")).is_true()
+	assert_bool((heroes["yi_sun_sin"] as Dictionary).has("parry_share")).is_false()
+	var t: BladeTrailFx = auto_free(BladeTrailFx.new())
+	t._slots = heroes["shin_saimdang"]["slots"]
+	t.parry_share = 0.4
+	t._on_cast(SkillCaster.Slot.COUNTER, 1)
+	assert_bool(t._parry).is_true()
+	t._on_cast(SkillCaster.Slot.TAP, 1)
+	assert_bool(t._parry).is_false()  # 다른 기술의 띠는 제 색
+	t._on_cast(SkillCaster.Slot.COUNTER, 1)
+	t._on_basic(Vector2.RIGHT)
+	assert_bool(t._parry).is_false()  # 이어진 평타도 제 색
+	assert_bool(t.draws_counter()).is_false()  # 손뼈를 못 읽으면 막은 적까지의 획으로
+
+
+## 반격 띠 색: 사임당은 제 남보라 먹 (영웅마다 붓 하나), 광개토만 금빛. 한 바퀴 돌아도 고리로 닫히지 않는다.
+func test_parry_trail_keeps_the_hero_ink_and_never_closes_a_ring() -> void:
+	var h := BladeTrailFx.load_data().heroes
+	assert_bool(bool(h["gwanggaeto"].get("parry_gold", false))).is_true()
+	assert_bool((h["shin_saimdang"] as Dictionary).has("parry_gold")).is_false()
+	var ring: Array[Dictionary] = []
+	for i in 41:  # 한 바퀴 (오래된 점이 앞)
+		ring.append({"tip": Vector2.from_angle(TAU * i / 40.0) * 80.0})
+	var sweep := deg_to_rad(float(h["shin_saimdang"]["parry_sweep"]))
+	var dry := BladeTrailFx.dry_by_turn(ring, sweep)
+	assert_float(dry[40]).is_equal(0.0)  # 붓끝은 젖어 있고
+	assert_float(dry[8]).is_equal(1.0)  # 꼬리(279도 뒤)는 다 마른다
+	assert_float(dry[20]).is_between(0.2, 0.8)
+	assert_int(BladeTrailFx.dry_by_turn(ring, 0.0).size()).is_equal(0)
 
 
 ## 화면 번쩍: 기본값은 꺼짐, 켜면 한지색 판이 바로 진해졌다가 머문 뒤 걷힌다 (붉은색 아님, Ink.SEAL은 적 위험 전용).
