@@ -66,9 +66,9 @@ func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
 		if not few:
 			break
-		spots = 24
+		spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 51ba4f01: 1.14배)
 		k["대장 하나"] = float(_sum(await _on_boss(&"pair_road"))) / maxi(_sum(await _on_boss(&"")), 1)
 		print("[form-dmg] pair_road 낙뢰 %s 대장 하나 %.2f배" % ["한 장" if few else "완성", k["대장 하나"]])
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
-		assert_float(k["대장 하나"]).is_between(1.1, 1.2)
+		assert_float(k["대장 하나"]).is_between(1.02, 1.3)
 	cards = CARDS

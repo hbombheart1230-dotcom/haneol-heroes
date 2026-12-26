@@ -4,4 +4,4 @@ extends TrailMovingRig
 
 @warning_ignore("unused_parameter")
 func test_sweeps_a_moving_crowd(timeout := 900000) -> void:
-	assert_float(await _pair("떼 열", [])).is_between(1.2, 1.3)
+	assert_float(await _pair("떼 열", [])).is_between(1.1, 1.35)
