@@ -362,7 +362,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 				bot.player.set_move_input(dir)
 			return
 	r["_await"] = 0.0
-	if BotHands.ON and BotDecision.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
+	if BotHands.ON and BotBlind.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
 		return
 	var boss: Enemy = null
 	for e: Enemy in list:

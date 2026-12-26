@@ -1,0 +1,59 @@
+extends "res://tools/sim/ap/pair_run.gd"
+## 봇 관문 (12-26): 숨은 값만 흔든 판의 입력이 안 흔든 판과 끝까지 같은가 (tests/bot_blind.gd). 새 봇 판은 이것을 지나야 표준이 된다.
+## env는 pair_run과 같다. HH_PAIR_ARMS = 견줄 것 (기본 trace.again.slam.late.next.off.arrow), HH_PAIR_HAND = 재는 판 번호. trace가 바탕, again은 같은 씨앗이 같은 판인지.
+## 줄: "[blind] <갈래> <칸> seed N: 같음 줄 M" 또는 "… 갈림 n번째 줄 (t초)" + 두 줄. 하나라도 갈리면 1로 끝난다 (빨강).
+
+const WAYS := ["trace", "again", "slam", "late", "next", "off", "arrow", "all"]
+
+var _files := {}  # [칸, 씨앗] → {갈래: 파일}
+var _split := {}  # 갈래 → [견준 판, 갈린 판]
+
+
+func _initialize() -> void:
+	if OS.get_environment("HH_PAIR_ARMS") == "":
+		OS.set_environment("HH_PAIR_ARMS", "trace.again.slam.late.next.off.arrow")
+	super()
+
+
+func _known(arm: String) -> bool:
+	return WAYS.has(arm)
+
+
+func _arm(arm: String, seed_no: int, cell: String) -> Dictionary:
+	var f := OS.get_user_data_dir().path_join("blind_%s_%d_%s.txt" % [arm, seed_no, cell])
+	(_files.get_or_add([cell, seed_no], {}) as Dictionary)[arm] = f
+	return {"HH_BOT_BLIND": "trace" if arm == "again" else arm, "HH_BOT_BLIND_FILE": f}
+
+
+func _done(x: Array) -> void:
+	super(x)
+	var got: Dictionary = _files[[x[4], x[2]]]
+	got["_ok"] = (got.get("_ok", []) as Array) + [x[1]]
+	if not (got["_ok"] as Array).has("trace"):
+		return
+	for arm: String in got["_ok"]:
+		if arm != "trace" and not got.has("_" + arm):
+			got["_" + arm] = true
+			_compare(arm, x[4], x[2], got["trace"], got[arm])
+
+
+func _compare(arm: String, cell: String, seed_no: int, one: String, two: String) -> void:
+	var a := FileAccess.get_file_as_string(one).split("\n", false)
+	var b := FileAccess.get_file_as_string(two).split("\n", false)
+	var at := BotBlind.first_split(a, b)
+	var n: Array = _split.get_or_add(arm, [0, 0])
+	n[0] += 1
+	if at < 0 and not a.is_empty():
+		print("[blind] %s %s seed %d: 같음 줄 %d" % [arm, cell, seed_no, a.size()])
+		return
+	n[1] += 1
+	_bad += 1
+	print("[blind] %s %s seed %d: 갈림 %d번째 줄 (%.1f초)" % [arm, cell, seed_no, at, at / 60.0])
+	for i in [at - 1, at]:
+		print("[blind-a] %s" % (a[i] if i >= 0 and i < a.size() else "-"))
+		print("[blind-b] %s" % (b[i] if i >= 0 and i < b.size() else "-"))
+
+
+func _finish() -> void:
+	for arm: String in _split:
+		print("[blind-sum] %s 갈린 판 %d/%d" % [arm, _split[arm][1], _split[arm][0]])

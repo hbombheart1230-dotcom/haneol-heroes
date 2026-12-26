@@ -1,0 +1,58 @@
+extends GdUnitTestSuite
+## 봇 관문 (BotBlind): 안 드러난 값만 흔들고, 흔든 것은 모두 되돌린다. 판을 통째로 견주는 것은 tools/sim/ap/blind_gate.gd.
+
+
+func after_test() -> void:
+	BotBlind.restore()
+
+
+func _attack(level: int, left: float) -> EnemyAttack:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.windup = 0.9
+	var a := EnemyAttack.new(d)
+	a.tell_level = level
+	a.state = EnemyAttack.State.WINDUP
+	a._timer = left
+	return a
+
+
+func test_only_undisclosed_spots_are_shaken() -> void:
+	assert_bool(BotBlind.hidden_spot(_attack(0, 0.8))).is_false()  # 보통: 바닥이 처음부터 보인다
+	assert_bool(BotBlind.hidden_spot(_attack(1, 0.8))).is_true()  # 어려움: 아직 안 떴다
+	assert_bool(BotBlind.hidden_spot(_attack(1, 0.1))).is_false()  # 떴다
+	assert_bool(BotBlind.hidden_spot(_attack(2, 0.1))).is_true()  # 지옥
+	var leap := _attack(2, 0.5)
+	leap.data.leap = true
+	assert_bool(BotBlind.hidden_spot(leap)).is_false()  # 그림자가 보인다
+
+
+func test_the_hold_is_hidden_until_the_ring_is_full() -> void:
+	var a := _attack(1, 0.5)
+	assert_bool(BotBlind.hidden_hold(a)).is_true()
+	a._holding = true
+	assert_bool(BotBlind.hidden_hold(a)).is_false()
+
+
+func test_everything_comes_back() -> void:
+	var a := _attack(2, 0.5)
+	a.target_point = Vector2(5, 6)
+	a.late_hold = 0.3
+	BotBlind._set(a, &"target_point", Vector2(70, 0))
+	BotBlind._set(a, &"target_point", Vector2(90, 0))
+	BotBlind._set(a, &"late_hold", 0.9)
+	assert_vector(a.target_point).is_equal(Vector2(90, 0))
+	BotBlind.restore()
+	assert_vector(a.target_point).is_equal(Vector2(5, 6))
+	assert_float(a.late_hold).is_equal_approx(0.3, 0.0001)
+
+
+func test_split_reads_only_the_input_part() -> void:
+	var one := PackedStringArray(["1 a | x", "2 b | x"])
+	assert_int(BotBlind.first_split(one, PackedStringArray(["1 a | y", "2 b | y"]))).is_equal(-1)
+	assert_int(BotBlind.first_split(one, PackedStringArray(["1 a | x", "2 c | x"]))).is_equal(1)
+	assert_int(BotBlind.first_split(one, PackedStringArray(["1 a | x"]))).is_equal(1)
+
+
+func test_outward_stays_away_from_the_hero() -> void:
+	assert_vector(BotBlind.outward(Vector2(400, 0), Vector2.ZERO)).is_equal(Vector2(560, 0))

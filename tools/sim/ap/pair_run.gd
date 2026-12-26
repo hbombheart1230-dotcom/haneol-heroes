@@ -68,7 +68,7 @@ func _initialize() -> void:
 		var s := base + 7 * k
 		for cell in cells_of(OS.get_environment("HH_PAIR_CELLS"), OS.get_environment("HH_AP_STAGE"), OS.get_environment("HH_AP_HERO")):
 			for arm in _env("HH_PAIR_ARMS", "base.focus").split(".", false):
-				if not ARMS.has(arm) or not SCRIPTS.has(OS.get_environment("HH_PAIR_SCRIPT")):
+				if not _known(arm) or not SCRIPTS.has(OS.get_environment("HH_PAIR_SCRIPT")):
 					push_error("[pair] 모르는 갈래나 도구: " + arm)
 					quit(1)
 					return
@@ -83,6 +83,7 @@ func _process(_dt: float) -> bool:
 	while _run.size() < int(_env("HH_PAIR_JOBS", "4")) and not _wait.is_empty():
 		_run.append(_start(_wait.pop_front()))
 	if _run.is_empty() and _wait.is_empty():
+		_finish()
 		print("[pair] 끝, 줄이 없거나 오류 난 판 %d" % _bad)
 		quit(1 if _bad > 0 else 0)
 		return true
@@ -90,12 +91,25 @@ func _process(_dt: float) -> bool:
 	return false
 
 
+## 갈래가 있나 · 갈래의 환경 · 다 끝나고 할 일 (blind_gate.gd가 바꾼다).
+func _known(arm: String) -> bool:
+	return ARMS.has(arm)
+
+
+func _arm(arm: String, _seed_no: int, _cell: String) -> Dictionary:
+	return ARMS[arm]
+
+
+func _finish() -> void:
+	pass
+
+
 func _start(g: Array) -> Array:
 	var file := OS.get_user_data_dir().path_join("pair_%s_%d_%s.txt" % [g[0], g[1], g[3]])
 	var env := {"HH_BOT_LIST": "", "HH_BOT": g[2], "HH_AP_SEED_BASE": str(g[1]), "HH_AP_SEED_N": "1",
 		"XDG_DATA_HOME": OS.get_user_data_dir().path_join("home_%s_%d_%s" % [g[0], g[1], g[3]]),
 		"HH_AP_STAGE": (g[3] as String).get_slice("-", 0), "HH_AP_HERO": (g[3] as String).get_slice("-", 1)}  # 저장 파일이 판끼리 안 섞이게
-	env.merge(ARMS[g[0]], true)
+	env.merge(_arm(g[0], g[1], g[3]), true)
 	if env.has("ver"):
 		env["HH_BOT"] = String(env["ver"]) + BotHands.base_of(g[2])
 		env.erase("ver")
