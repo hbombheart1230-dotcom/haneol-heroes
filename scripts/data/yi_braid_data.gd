@@ -12,20 +12,25 @@ static var _d: YiBraidData
 ## 마리 수(2부터)마다 머리 크기 (큰 용의 머리 × body_k ÷ 0.8에 곱함).
 @export var head_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.74, 0.66])
 ## 가운데 줄에서 좌우로 흔들리는 폭(px, 마리 수마다). 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기, band_max까지.
-@export var swing_px: PackedFloat32Array = PackedFloat32Array([46.0, 54.0, 60.0])
+@export var swing_px: PackedFloat32Array = PackedFloat32Array([34.0, 38.0, 44.0])
+## 마리 수마다 꼬인 몸의 굵기 몫 (사용자 12-26 "더 꼬이게": 많을수록 가늘게, 가닥이 한 덩어리로 뭉치지 않게). 머리 크기는 그대로.
+@export var thin: PackedFloat32Array = PackedFloat32Array([0.9, 0.78, 0.68])
 @export var band_max: float = 175.0
-@export var turns: float = 1.35  ## 부채 끝에서 끝까지 감기는 바퀴 수
+@export var turns: float = 2.1  ## 부채 끝에서 끝까지 감기는 바퀴 수 (두 가닥은 바퀴마다 두 번 교차)
+@export var shade: float = 0.8  ## 뒤로 지나가는 가닥의 밝기 (앞 가닥이 앞에 있음이 보이게, 색은 그대로 짙게만)
+@export var tight: float = 0.35  ## 나아가는 동안 머리 자리의 흔들림 몫 (머리들이 한데 모여 간다)
+@export var tight_len: float = 0.22  ## 머리 뒤 이 길 동안 제 폭으로 벌어진다
 @export var body_len: float = 1.0  ## 한 마리가 보이는 몸 길이 (길 대비)
-@export var keep_len: float = 0.6  ## 물 때까지 남는 몸 길이
+@export var keep_len: float = 0.75  ## 물 때까지 남는 몸 길이
 @export var run_k: float = 1.15  ## 감기는 만큼 길어진 몸 길이 배 (비늘 되풀이)
 @export var tail_w: float = 0.25  ## 꼬리 끝 굵기 몫
 @export_group("앞에 모여 엇갈려 물기")
 ## 맨 앞 머리가 서는 길 자리, 마리마다 그 뒤로 물러난 길 (둘·셋·넷마다 넷씩). 모두 길의 앞쪽 3분의 1 안.
 @export var end_p: float = 1.06
 @export var back: PackedFloat32Array = PackedFloat32Array([0.0, 0.05, 0.0, 0.0, 0.0, 0.08, 0.02, 0.0, 0.0, 0.07, 0.02, 0.1])
-## 무는 순간 마리마다 꼬임의 각(라디안): 여기서 거꾸로 감아 올라가므로 꼬임이 무는 순간까지 이어진다.
+## 무는 순간 마리마다 서는 쪽 (sin 1 = 맨 바깥, -1 = 맨 안쪽).
 @export var ang: PackedFloat32Array = PackedFloat32Array([1.57, 4.71, 0.0, 0.0, 1.57, 3.14, 4.71, 0.0, 1.57, 0.34, 3.48, 4.71])
-@export var calm: float = 0.3  ## 끝에서 이 길 동안 감김이 잦아들어 머리가 앞을 본다
+@export var part: float = 0.25  ## 끝에서 이 길 동안만 꼬임이 풀려 머리가 저마다의 자리로 갈라진다 (마지막 4분의 1)
 @export var lane_k: float = 0.82  ## 물 때 머리끼리 나란히 서는 사이 (머리 높이 대비). 벌어지는 것은 머리 하나 폭 안
 @export var out_k: float = 0.25  ## 물 때 맨 바깥 머리가 닿는 끝을 넘는 몫 (머리 높이 대비): 영웅에게 가리지 않게 앞으로
 ## 같은 그림을 나란히 매단 것처럼 보이지 않게: 바깥 머리는 바깥, 안쪽 머리는 안쪽을 향해 벌어지는 각(도), 마리마다 크기(가로·세로 따로: 세로가 크면 입이 더 벌어져 보인다).
@@ -43,7 +48,7 @@ static var _d: YiBraidData
 @export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
 @export var gone: float = 0.08  ## 마지막으로 문 뒤 다 사라지기까지(초)
 @export var split: float = 0.045  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
-@export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
+@export var stay: float = 0.5  ## 걷혀도 머리 뒤에 남는 몸 길이 (길 대비): 꼬인 채로 머리와 같이 갈라진다
 ## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
 @export var over_before: float = 0.04
 @export var over_after: float = 0.06

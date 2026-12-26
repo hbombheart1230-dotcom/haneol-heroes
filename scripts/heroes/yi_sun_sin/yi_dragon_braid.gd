@@ -4,7 +4,7 @@ extends InkDragonFx
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
 ## 0장(한 마리)은 InkDragonFx 그대로. 때는 무는 틀에 맞추고, 밀어내기는 마지막 용이 한다 (먼저 밀면 뒤 용이 헛문다).
 
-const BODY_SEGS := 18
+const BODY_SEGS := 24
 
 var braid: YiBraidData
 var n: int = 2
@@ -78,7 +78,7 @@ func last_bite() -> float:
 
 ## 한 마리의 몸 굵기(px).
 func body_px() -> float:
-	return data.body_width * size_k * wide_k
+	return data.body_width * size_k * wide_k * YiBraidData.of(braid.thin, n)
 
 
 func head_px() -> Vector2:
@@ -110,7 +110,7 @@ func strand_p(i: int, t: float) -> float:
 ## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 꼬리부터 걷히되 목은 남는다.
 func tail_p(i: int, h: float, t: float) -> float:
 	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
-	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
+	var neck := maxf(h - braid.stay, 0.0)
 	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
 
 
@@ -119,36 +119,36 @@ func run_px() -> float:
 	return half * 2.0 * (reach - body_px()) * braid.run_k
 
 
-## i째 용의 길 (center 기준). 길이 끝을 조금 넘어가도 그대로 이어진다.
-func strand_at(i: int, p: float) -> Vector2:
-	return _path(i, p, p, 0)[0]
+## i째 머리가 h까지 갔을 때 몸 자리 p (center 기준). h를 안 주면 머리 자리. 길이 끝을 조금 넘어가도 그대로 이어진다.
+func strand_at(i: int, p: float, h: float = -1.0) -> Vector2:
+	return _path(i, p, p, 0, p if h < 0.0 else h)[0]
 
 
 ## i째 용의 길을 from부터 to까지 segs마디로 (용마다 안 바뀌는 값은 한 번만 계산한다).
-func _path(i: int, from: float, to: float, segs: int) -> PackedVector2Array:
+## 한 밧줄처럼 같은 간격으로 감기다가, 마지막 part 동안 풀려 머리마다의 자리로 갈라진다.
+func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2Array:
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var low := r * data.rise_from
 	var tall := head_px().y
 	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
-	var out := reach + tall * braid.out_k - amp_out
+	var out := reach + tall * braid.out_k - amp_out + amp_out * sin(YiBraidData.at(braid.ang, n, i))
 	var rise := maxf(data.rise, 0.001)
-	var lunge := maxf(braid.lunge, 0.001)
-	var e := end_of(i)
+	var part := maxf(braid.part, 0.001)
+	var from_part := end_of(i) - part
 	var at := PackedVector2Array()
 	for k in segs + 1:
 		var p := lerpf(from, to, float(k) / maxi(segs, 1))
 		var up := smoothstep(0.0, 1.0, p / rise)
-		var bite := smoothstep(0.0, 1.0, (p - e + braid.lunge) / lunge)
-		var rad := lerpf(lerpf(low, r, up), out, bite) + lerpf(amp * up, amp_out, bite) * sin(_turn(i, p))
+		var near := lerpf(braid.tight, 1.0, smoothstep(0.0, 1.0, (h - p) / braid.tight_len))
+		var rad := lerpf(lerpf(low, r, up) + amp * up * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
 		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
 	return at
 
 
-func _turn(i: int, p: float) -> float:
-	var x := maxf(end_of(i) - p, 0.0)
-	x = x * x * 0.5 / braid.calm if x < braid.calm else x - braid.calm * 0.5
-	return YiBraidData.at(braid.ang, n, i) - TAU * braid.turns * x
+## 길 p에서 i째 가닥이 감긴 각(라디안): 마리끼리 늘 같은 간격이라 앞뒤로 고르게 번갈아 지나간다. cos = 깊이 (1 = 맨 앞).
+func wind(i: int, p: float) -> float:
+	return TAU * (braid.turns * (1.0 - p) + float(i) / n)
 
 
 ## 머리 길을 묻는 곳(정점 박자·변형)에는 맨 앞 용의 길을 준다.
@@ -169,7 +169,7 @@ func _draw() -> void:
 		if h <= 0.0:
 			continue
 		var tail := tail_p(i, h, _t)
-		var way := _path(i, tail, h, BODY_SEGS)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
+		var way := _path(i, tail, h, BODY_SEGS, h)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)
@@ -181,10 +181,13 @@ func _draw() -> void:
 			pts.append(at + nn)
 			uvs.append(Vector2(u, 0.0))
 			uvs.append(Vector2(u, 1.0))
-			cols.append(col)
-			cols.append(col)
+			var front := cos(wind(i, p)) * 0.5 + 0.5
+			var c := col * lerpf(braid.shade, 1.0, front)
+			c.a = col.a
+			cols.append(c)
+			cols.append(c)
 			if k > 0:  # 깊이(위) + 꼭짓점 번호(아래)를 한 수에 담아 정렬
-				order.append((int((cos(_turn(i, p)) + 1.0) * 1000.0) << 10) | (pts.size() - 4))
+				order.append((int(front * 2000.0) << 10) | (pts.size() - 4))
 	if order.is_empty():
 		return
 	order.sort()
@@ -206,7 +209,7 @@ func _heads(on: Node2D, up: bool) -> void:
 
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).
 func head_turn(i: int, h: float) -> float:
-	var way := (strand_at(i, h + 0.01) - strand_at(i, h - 0.01)).angle()
+	var way := (strand_at(i, h + 0.01, h) - strand_at(i, h - 0.01, h)).angle()
 	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(braid.fan_deg) * sin(YiBraidData.at(braid.ang, n, i))
 	return lerp_angle(way, ahead, smoothstep(0.3, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
 

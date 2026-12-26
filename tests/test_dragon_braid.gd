@@ -83,16 +83,31 @@ func test_braid_band_and_over_under() -> void:
 		for wide in 5:
 			var f := _fx(beats, 188.0, 150.0, wide)
 			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(175.1)
-	var fx := _fx(2)
-	var hi := -INF
-	var front := {}
-	for k in 60:
-		var p := lerpf(fx.data.rise * 1.1, fx.end_of(1) - fx.braid.lunge, k / 59.0)
-		for i in 2:
-			hi = maxf(hi, fx.strand_at(i, p).length())
-		front[cos(fx._turn(0, p)) > cos(fx._turn(1, p))] = true
-	assert_float(hi + fx.body_px() * 0.5).is_between(fx.reach * 0.9, fx.reach + 0.5)
-	assert_int(front.size()).is_equal(2)
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		var hi := -INF
+		var swaps := 0
+		var was := 0
+		for k in 121:
+			var p := lerpf(fx.data.rise, fx.end_of(1) - fx.braid.part, k / 120.0)
+			for i in fx.n:
+				hi = maxf(hi, fx.strand_at(i, p, 2.0).length())
+			var now := 1 if cos(fx.wind(0, p)) > cos(fx.wind(1, p)) else -1
+			swaps += 1 if was != 0 and now != was else 0
+			was = now
+		assert_float(hi + fx.body_px() * 0.5).is_between(fx.reach * 0.9, fx.reach + 0.5)
+		assert_int(swaps).override_failure_message("%d마리 교차 %d" % [beats, swaps]).is_greater_equal(2)
+
+
+## 가는 동안 머리들은 한데 모여 가고, 마지막 4분의 1에서만 갈라진다.
+func test_heads_part_only_in_the_last_quarter() -> void:
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		var p := fx.end_of(1) - fx.braid.part
+		assert_float(fx.braid.part).is_less_equal(0.25)
+		for i in fx.n:
+			for k in i:
+				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 0.6)
 
 
 ## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 다 사라지고 (0.3초에는 없다), 그때까지 목이 붙어 있다.
