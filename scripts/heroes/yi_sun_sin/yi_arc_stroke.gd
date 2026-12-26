@@ -5,6 +5,9 @@ extends YiBowStroke
 ## 길 = pts (노드 기준 좌표), 앞날 쪽 = dir. 그림만, 판정 없음.
 
 var pts := PackedVector2Array()
+## 0보다 크면 한쪽이 무거운 그림(파도격 물결: 가는 꼬리 → 큰 물마루)을 접어 입힌다: 길의 fold 자리에 물마루, 양 끝은 가는 꼬리 (초승달).
+var fold := 0.0
+var fold_art := Vector2(0.06, 0.88)  ## 접을 때 쓰는 그림의 꼬리 ~ 물마루 자리
 
 
 ## 두 끝 from→to를 잇는 휜 날: out 쪽으로 가운데가 bend만큼 불룩 (BladeCutFx.play와 같은 길). w = 획 굵기.
@@ -55,6 +58,12 @@ static func _make(ctx: SkillContext, tex: Texture2D, p_sw: SwingStripData, world
 	n.global_position = world_pts[0]
 	n._t = age
 	return n
+
+
+func art_x(p: float, k: float) -> float:
+	if fold <= 0.0:
+		return super.art_x(p, k)
+	return lerpf(fold_art.x, fold_art.y, p / fold if p < fold else (1.0 - p) / (1.0 - fold))
 
 
 func point(p: float) -> Vector2:

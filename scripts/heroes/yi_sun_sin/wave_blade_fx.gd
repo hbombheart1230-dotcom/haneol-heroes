@@ -98,6 +98,7 @@ func _cut(at: Vector2, flip: bool) -> Node2D:
 	var out := YiArcStroke.cut(ctx, wave if wave else b[0], sw, mid - side, mid + side, bend, dir, w, Color.WHITE if wave else d.storm.brush_ink)
 	if out:
 		out.bow = d.thin
+		out.fold = d.fold if wave else 0.0
 	return out
 
 

@@ -96,6 +96,11 @@ func point(p: float) -> Vector2:
 	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) * fit + dir * back * fit
 
 
+## 길 위 p의 자리에 붓 그림의 가로 어디를 입히나 (0~1). k = 그어진 몫.
+func art_x(p: float, k: float) -> float:
+	return 1.0 - k + p
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _t >= sw.life():
@@ -127,7 +132,7 @@ func _draw() -> void:
 			var across: float = ACROSS[j]
 			var c := FOAM if j < 2 else ink
 			pts.append(at + n * front * (1.0 - 2.0 * across))
-			uvs.append(Vector2(1.0 - k + p, across if front > 0.0 else 1.0 - across))
+			uvs.append(Vector2(art_x(p, k), across if front > 0.0 else 1.0 - across))
 			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
 			if i > 0 and j > 0:
 				var q := i * row + j

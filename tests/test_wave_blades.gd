@@ -229,6 +229,16 @@ func test_nobody_past_the_reach_is_hit() -> void:
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 3])
 
 
+## 물결 그림을 접으면 물마루는 가운데, 양 끝은 가는 꼬리.
+func test_the_wave_art_folds_into_a_crescent() -> void:
+	var s: YiArcStroke = auto_free(YiArcStroke.new())
+	assert_float(s.art_x(0.3, 1.0)).is_equal_approx(0.3, 0.001)
+	s.fold = LOOK.fold
+	assert_float(s.art_x(LOOK.fold, 1.0)).is_equal_approx(s.fold_art.y, 0.001)
+	assert_float(s.art_x(0.0, 1.0)).is_equal_approx(s.fold_art.x, 0.001)
+	assert_float(s.art_x(1.0, 1.0)).is_equal_approx(s.fold_art.x, 0.001)
+
+
 ## 층은 셋뿐: 초승달마다 한 획. 물보라도 부서지는 조각도 없다 (사용자 12-26).
 func test_one_stroke_for_each_crescent_and_nothing_else() -> void:
 	var run := _start([])
