@@ -92,20 +92,23 @@ func bolt_count(charge: float) -> int:
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	ChargeRelease.play(ctx, self, charge, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
-	var r := minf(search_radius, StrongestFoe.PICK) if FoeMark.form(self) else search_radius
+	var r := minf(search_radius, reach_end() - aim_edge_px) if FoeMark.form(self) else search_radius
 	var cap := SkillGrowthData.get_default().free_radius_cap
 	var capped := CardFree.range_capped() and cap > 0.0
-	if capped:  # 화면 안 적만 (끝 상한)
+	var ring := minf(r, cap - aim_edge_px) if capped else r  # 바닥 벼락은 화면을 벗어나지 않게 모두의 끝(340) 안에만
+	if capped:  # 고르는 끝: 이 기술의 끝 (range_end, 24판의 460 + 적 몸). 화면 밖의 적은 아래에서 뺀다
+		cap = maxf(cap, range_end)
 		r = minf(r, cap - aim_edge_px)
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_reach
 		r = steer_radius
 		if capped:
 			r = minf(r, maxf(cap - aim_edge_px - steer_reach, 40.0))
+		ring = r
 	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
 	var targets: Array[Enemy] = []
 	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx.player.global_position):
-		if en.health.is_alive():
+		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):
 			targets.append(en)
 	targets.sort_custom(func(x: Enemy, y: Enemy) -> bool:
 		return x.global_position.distance_squared_to(center) < y.global_position.distance_squared_to(center))
@@ -118,14 +121,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 	var pillar := maxi(pillar_strikes, 1) if full and not targets.is_empty() else 1
 	if pillar > 1:  # 한 기둥은 가장 센 적에게 (30): 큰 벼락 자리 = targets의 첫 칸
-		var top := FoeMark.pick(targets, ctx.player.global_position, FoeMark.form(self))
+		var top := FoeMark.pick(targets, ctx.player.global_position, FoeMark.form(self), reach_end())
 		if top:
 			targets.erase(top)
 			targets.push_front(top)
 		else:
 			pillar = 1
 	var want := bolt_count(charge) if pillar <= 1 else maxi(ceili(bolt_count(charge) * pillar_scatter), 1)  # 한 기둥: 흩어지던 벼락을 한 적에게 모은다
-	var spots := bolt_spots(targets, want, center, r) if spread_bolts else []
+	var spots := bolt_spots(targets, want, center, ring) if spread_bolts else []
 	var count := spots.size() if spread_bolts else mini(want, targets.size())
 	var has_big := full and last_radius_mult > 1.0 and count > 0 and (not spread_bolts or not targets.is_empty())
 	var big_at := bolt_beat * (count - 1) + last_gap
@@ -177,7 +180,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		t += bolt_beat
 	if hits > 0:
 		ctx.shake(0.3)
-	play_beats(center, ctx.player.facing, r, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * r * 0.5,
+	play_beats(center, ctx.player.facing, ring, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring * 0.5,
 		beat_hits)
 	return SkillRun.instant(hits)
 
@@ -271,9 +274,9 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		elif mark == null:
 			var id := en.get_instance_id()
-			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 340·화면 밖인 적은 안 맞는다
+			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 기술의 끝·화면 밖인 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
-				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.fair([foe] as Array[Enemy], from).is_empty():
+				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.fair([foe] as Array[Enemy], from, reach_end()).is_empty():
 					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
 		else:
 			mark.known[en.get_instance_id()] = true
@@ -351,6 +354,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.first = foe
 	z.at = foe.global_position
 	z.from = ctx.player.global_position
+	z.end = reach_end()
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near
