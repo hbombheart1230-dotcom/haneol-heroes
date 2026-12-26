@@ -24,8 +24,9 @@ static func on(s: PlumBlossomSkill) -> bool:
 static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait: float) -> void:
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return
+	var gen := CastLife.zone_of(ctx)
 	TickDelay.after(ctx.player.get_parent(), wait, func() -> void:
-		if not is_instance_valid(ctx.player):
+		if not CastLife.alive(ctx) or CastLife.zone_of(ctx) != gen:  # 쓰러지거나 구역을 넘기면 나오지도 치지도 않는다
 			return
 		if s.rain_ratio > 0.0:
 			_rain(s, ctx, center)
@@ -37,11 +38,12 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> vo
 	var hops := plan(ctx.enemies_in_radius(center, FoeSpot.SEEK), center)
 	SaPlumFormFx.leap(ctx, center, hops)
 	var dmg := maxi(roundi(s.damage * s.branch_ratio), 1)
+	var gen := CastLife.zone_of(ctx)
 	for h: Array in hops:
 		var ref: WeakRef = weakref(h[1])
 		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
 			var en := ref.get_ref() as Enemy
-			if en and en.health.is_alive() and is_instance_valid(ctx.player):
+			if en and en.health.is_alive() and CastLife.alive(ctx) and CastLife.zone_of(ctx) == gen:
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 

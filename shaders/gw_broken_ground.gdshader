@@ -126,6 +126,6 @@ void fragment() {
 			o = vec4(c * a, a);
 		}
 	}
-	o.rgb *= mix(1.0, 0.5 + 0.5 * smoothstep(0.04, 0.4, dot(ground(px), LUMA)), min(stone * 1.25, 1.0));  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다)
+	if (stone > 0.0) o.rgb *= mix(1.0, 0.5 + 0.5 * smoothstep(0.04, 0.4, dot(ground(px), LUMA)), min(stone * 1.25, 1.0));  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다)
 	COLOR = o;
 }
