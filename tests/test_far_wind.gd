@@ -168,6 +168,46 @@ func test_a_stun_ends_it() -> void:
 	_drop()
 
 
+## 끊긴 뒤 묶임이 풀리면 0.3초 안에 다음 공격을 시작한다 (전에는 바람 몫의 멈춤이 남아 2.6초까지 멍하니 섰다). 예고 중에 끊겨도, 끌다가 끊겨도.
+func test_after_a_stun_it_acts_at_once() -> void:
+	for into: float in [0.1, 1.2]:
+		var b := _far()
+		for d: EnemyAttackData in b.attack.patterns:
+			if String(d.resource_name) == "cannon":
+				b.attack.data = d
+		_run(b, 6.0, _blowing(b))
+		_run(b, into)
+		assert_bool(BossFarWind.blowing(b)).is_true()
+		b.attack._cooldown = 1.5  # 앞 공격의 쉼이 남아 있어도
+		b._stun_left = 1.0
+		var free := 0.0
+		while free < 3.0 and b.attack.state == EnemyAttack.State.READY:
+			BossFarWind.tick(b, DT)
+			if b._stun_left > 0.0:  # 게임과 같이 묶인 동안은 공격 시계가 안 간다
+				b._stun_left = maxf(b._stun_left - DT, 0.0)
+			else:
+				b.attack.tick(DT, b.global_position, player)
+				free += DT
+			now += DT
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		assert_float(free).override_failure_message("바람 %.1f초째에 끊김: %.2f초 뒤" % [into, free]).is_less_equal(0.3)
+		b.attack.cancel()
+		_drop()
+
+
+## 끊겨도 다른 까닭의 멈춤 (단계 넘김·외침)은 그대로 남는다.
+func test_a_cut_keeps_other_holds() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	b.attack.hold(1.0)
+	b.phase_invuln = 1.0
+	_run(b, DT)
+	assert_bool(BossFarWind.blowing(b)).is_false()
+	assert_float(b.attack.hold_left).is_between(0.9, 1.0)
+	b.phase_invuln = 0.0
+	_drop()
+
+
 ## 어려움은 바람 뒤에 화포나 갈고리를 골라 둔다 (예고는 평소대로).
 func test_hard_follows_up() -> void:
 	var b := _far(1)

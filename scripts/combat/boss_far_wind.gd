@@ -60,6 +60,8 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 		return
 	if broken_off(e):
 		_stop(e, p)
+		if e.is_stunned() or BossBreak.broken(e):
+			e.attack.hurry(d.after_cut)  # 묶인 동안은 공격 시계가 멈춘다: 풀린 뒤 이만큼만 쉬고 다음 행동
 		return
 	left -= delta
 	if state == State.TELL:
@@ -103,7 +105,7 @@ func _begin(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	from = p.global_position
 	dir = (e.global_position - from).normalized()
 	e.set_meta(NOW, true)
-	e.attack.hold(d.tell + d.blow + BossFarWindData.at(d.settle, e.difficulty_mode))
+	e.attack.hold_cue(d.tell + d.blow + BossFarWindData.at(d.settle, e.difficulty_mode))  # 바람 몫의 멈춤: 그치면 (_stop) 이 몫만 풀린다
 	if d.pose != "":
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.tell * 0.8, d.tell + d.blow)
 	BigMoment.fire(d.tell_moment)
@@ -139,6 +141,7 @@ func _end(e: Enemy, d: BossFarWindData, p: Player) -> void:
 				break
 	var rest := BossFarWindData.at(d.every, e.difficulty_mode)
 	_stop(e, p)
+	e.attack.hold(BossFarWindData.at(d.settle, e.difficulty_mode))  # 끝까지 불었을 때만 숨 고르기
 	cool = rest
 
 
@@ -151,6 +154,8 @@ func _stop(e: Enemy, p: Player) -> void:
 	far = 0.0
 	cool = 3.0
 	e.remove_meta(NOW)
+	if e.attack and not BossBigBeat.active(e):  # 필살이 걸렸으면 그 멈춤은 필살이 푼다
+		e.attack.release_cue()
 	BossHeldPose.drop(e)
 	var v: Variant = _view.get_ref() if _view else null
 	if v:
