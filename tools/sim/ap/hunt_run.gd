@@ -7,9 +7,10 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 줄: [hunt] 영웅 miss % seed s from 시작 싸움 steps n at 난이도 secs t end LOSE|TIMEOUT|LAST died 적장 | 싸움마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
 ## 줄: [hunt-left] 싸움이 시작될 때마다: 생성기 밑의 것·노드·자료 수와 메모리 (앞 적장 것이 쌓이면 여기서 늘어난다)
 
-## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
+## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 싸움마다 더하는 적립 (중장_대장) · HH_HUNT_CARDS 한 번에 쓰는 적립 (중장_대장) · HH_HUNT_HEAL 채움 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
 const Held := preload("res://tools/sim/ap/held_art.gd")
-const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
+const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth",
+	"HH_HUNT_CARDS": &"cards", "HH_HUNT_HEAL": &"heal"}
 var _kept: FoeHuntData  # 쥐고 있어야 바꾼 값이 남는다 (load는 아무도 안 쥐면 새로 읽는다)
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
@@ -43,8 +44,9 @@ func _run() -> void:
 	_kept = FoeHunt.data()
 	for k: String in SETS:
 		if OS.get_environment(k) != "":
-			FoeHunt.data().set(SETS[k], float(OS.get_environment(k)))
-	print("[hunt-set] hand %s armor %s start %s rung %s dmg %s" % [BotHands.RAW, FoeHunt.data().armor, FoeHunt.data().start_picks, FoeHunt.data().rung_cards, FoeHunt.data().damage_growth])
+			var v := OS.get_environment(k)  # 두 칸 값 (중장 뒤 · 대장 뒤)은 2_1처럼
+			FoeHunt.data().set(SETS[k], Vector2i(int(v.get_slice("_", 0)), int(v.get_slice("_", 1))) if v.contains("_") else float(v))
+	print("[hunt-set] hand %s armor %s start %s rung %s cards %s heal %s dmg %s" % [BotHands.RAW, FoeHunt.data().armor, FoeHunt.data().start_picks, FoeHunt.data().rung_cards, FoeHunt.data().cards, FoeHunt.data().heal, FoeHunt.data().damage_growth])
 	if OS.get_environment("HH_HUNT_FILM") == "1":
 		var args := OS.get_cmdline_user_args()
 		_film = (args[0] if args.size() > 0 else "user://") + "/film"
