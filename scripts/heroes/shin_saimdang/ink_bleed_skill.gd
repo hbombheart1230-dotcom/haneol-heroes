@@ -35,7 +35,7 @@ extends SkillDef
 ## 넓게 1장부터 진한 먹은 붓길 한 줄이고, 웅덩이의 그림은 이만큼만 옅게 깔린다 (양옆의 번짐 = 맞는 자리). 판정은 그대로.
 @export var wide_side_ink: float = 0.2
 ## 길을 따라 번지는 먹 꽃 크기 (넓게 0~4장, 0장 꽃에 견줌. 완성은 끝 값): 획의 가장자리로 튀는 먹이 이것이다. 모두 0.62면 1장이 0장보다 좁아 보이고, 모두 1이면 4장이 획이 아니라 덩어리로 보인다 (메인 12-27): 획이 넓어질수록 덜 튀되, 덮는 넓이는 앞 장보다 넓게.
-@export var wide_bloom: PackedFloat32Array = PackedFloat32Array([1.0, 0.85, 0.77, 0.7, 0.62])
+@export var wide_bloom: PackedFloat32Array = PackedFloat32Array([1.0, 0.85, 0.8, 0.77, 0.62])
 ## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 채우는 배율: 타마다와 마무리에 같이 (넓게 0~4장, 비면 1).
 @export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
