@@ -5,6 +5,7 @@ extends RefCounted
 
 var foe: Enemy
 var at: Vector2
+var from := Vector2.ZERO  ## 기술을 낸 자리 (변형이 닿는 340의 가운데)
 var known := {}  ## 누를 때 기둥 둘레였던 적들 (번호)
 var big := false  ## 정예부터 (쓰러진 뒤에도 안다)
 
