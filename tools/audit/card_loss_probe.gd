@@ -22,6 +22,7 @@ var caster: SkillCaster
 var spot := Vector2.ZERO
 var _clock := 0.0
 var _fights := 0  ## 지금까지 싸움 수
+var _foes_now := -1  ## 두 줄 셈 재기에서 졸병 수 (-1 = 환경값)
 var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
 
 
@@ -52,6 +53,10 @@ func _run() -> void:
 		var decks: Array = [[&"", 0]] if 0 in counts else []
 		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
 			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
+		elif _env("HH_LOSS_ROWS", "") != "":  # 두 줄 셈 (재기 전용): HH_LOSS_ROWS=0:0,2:0,4:0,3:3,4:4,0:1 = 넓게:많이 장 수를 정확히 끼운다
+			decks = []
+			for wm: String in _env("HH_LOSS_ROWS", "").split(",", false):
+				decks.append([StringName("w" + wm), 1])
 		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
 			for fc in FormSides.cards(h, slot):
@@ -74,9 +79,11 @@ func _run() -> void:
 			_slot_now = slot
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
-				for boss: bool in [false, true]:
+				var targets: Array = [[false, 14, "떼"], [true, 14, "섞임"], [true, 0, "대장"]] if _env("HH_LOSS_ROWS", "") != "" else [[false, -1, "떼"], [true, -1, "섞임"]]
+				for tg: Array in targets:
+					_foes_now = tg[1]
 					for sd: int in seeds:
-						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, "섞임" if boss else "떼", deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], boss, sd)])
+						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, tg[2], deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], tg[0], sd)])
 			main.free()
 			await _frame(2)
 	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
@@ -134,6 +141,15 @@ func _open(id: StringName, n: int) -> void:
 			for u: UpgradeDef in b.hero.major_pool.upgrades:
 				if u.id == id:
 					b.apply(u)
+	elif String(id).begins_with("w") and _env("HH_LOSS_ROWS", "") != "":
+		var wm := String(id).substr(1).split(":")
+		var sl2 := _slot_now
+		for pair: Array in [[&"wide", int(wm[0])], [&"many", int(wm[1])]]:
+			var cs := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == pair[0] and u.weight > 0.0 and u.mods[0].target == sl2)
+			for i in int(pair[1]):
+				b.apply(cs[0])
+		var sk := player.hero.kit.get(sl2) as SkillDef
+		print("[rows-check] %s %s 넓게 %d 많이 %d (원함 %s)" % [hero, sl2, SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"), id])
 	else:
 		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
 			if u.id == id:
@@ -183,7 +199,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		Feedback.instance._shake_rng.seed = sd + 37
 	var log := {"crowd": 0, "boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
 	var turn := randf() * TAU
-	var foes := int(_env("HH_LOSS_FOES", "14"))
+	var foes := int(_env("HH_LOSS_FOES", "14")) if _foes_now < 0 else _foes_now
 	var body: Array[Enemy] = []
 	var boss: Enemy = null
 	for i in foes + (1 if with_boss else 0):
