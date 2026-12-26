@@ -1,6 +1,6 @@
 class_name InkForms
 extends RefCounted
-## 발묵 변형 (32): 완성의 먹 방울 넷 대신
+## 발묵 변형 (32): 완성의 넓은 먹 대신
 ## 흩뿌린 먹 (spatter_ratio): 길 끝에서 먹 획이 사방으로 고르게 뻗어 떨어진 자리에서 또 바깥으로 튄다. 획에 닿은 적이 물결마다 한 번 맞고 느려진다.
 ## 터지는 먹 (burst_ratio): 번진 먹이 가장 센 적의 발밑으로 모여 솟구친다. 바로 곁의 적은 BESIDE 몫.
 ## 피해는 물리 틱(TickDelay)으로, 때는 그림(SaInkThrowFx)과 같은 셈.
@@ -75,8 +75,7 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 		return
 	var home := ctx.player.global_position
 	var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_near_segment(a, b, SEEK * 0.6), home))  # 터지는 자리가 닿고 보이는 적만 (긴 내닫기 뒤쪽의 적은 안 고른다)
-	if foe == null:  # 모일 적이 없으면 완성의 먹 방울을 영웅 둘레에 (길 끝은 멀 수 있다)
-		s.splash(ctx, home - (b - a), home)
+	if foe == null:  # 모일 적이 없으면 길의 먹만 남는다
 		return
 	var body := foe.body_radius * foe.size_mult + 20.0
 	SaInkThrowFx.burst(ctx, foe, body, TALL, home)

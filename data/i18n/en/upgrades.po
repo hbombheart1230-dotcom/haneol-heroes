@@ -955,8 +955,8 @@ msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간�
 msgstr "As the ring ends, all 28 letters\nof his alphabet burst outward"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 먹 튀김"
-msgstr "Ink Bloom · Ink Spatter"
+msgid "발묵 · 온 길이 먹빛"
+msgstr "Ink Bloom · Flooded Path"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
@@ -1151,8 +1151,8 @@ msgstr "Crushes trapped foes 3 more times"
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
-msgid "먹 방울 넷이 튀어\n떨어진 자리에도 번진다"
-msgstr "Four drops leap from the ink\nand bloom where they land"
+msgid "같은 길의 먹이 훨씬 넓고 짙게\n번져 더 세게 친다"
+msgstr "The same path floods far wider\nand darker, and hits harder"
 
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
@@ -1208,8 +1208,8 @@ msgstr "Grunts you hit slide\nand crash into other foes"
 msgid "화폭 · 겹화폭"
 msgstr "Scroll · Twin Scroll"
 
-msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
-msgstr "A smaller canvas also opens\non the crowd beside it"
+msgid "떨어진 무리에 작은 화폭이 펼쳐지고\n없으면 큰 화폭이 더 세게 조인다"
+msgstr "A small canvas opens on a crowd\nfarther off, or yours grips harder"
 
 msgid "해룡참이 더 멀리 닿는다"
 msgstr "Dragon Cleave reaches farther"
@@ -1475,14 +1475,17 @@ msgstr "Butterflies spread to others"
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
 
+msgid "먹이 더 넓고 짙게 번진다"
+msgstr "Ink spreads wider and darker"
+
 msgid "먹 방울이 튀어 번진다"
 msgstr "Ink drops splash out"
 
-msgid "먹 방울이 튄다"
-msgstr "Ink splashes out"
+msgid "온 길이 먹빛"
+msgstr "The path floods"
 
-msgid "작은 화폭이 하나 더"
-msgstr "A second small scroll"
+msgid "떨어진 무리에 화폭 하나 더"
+msgstr "A second scroll on a far crowd"
 
 msgid "화폭이 하나 더"
 msgstr "1 more scroll"

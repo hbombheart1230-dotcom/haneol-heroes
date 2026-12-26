@@ -52,10 +52,13 @@ extends SkillDef
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
 @export_group("큰 변형 · 겹화폭 (패 v4)")
-## 0보다 크면 옆 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
+## 0보다 크면 큰 화폭 밖에 따로 모인 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
+## 따로 모인 무리가 없으면 그리지 않고, 그 피해는 큰 화폭의 타에 합친다 (32: 큰 고리 안의 작은 고리가 대장 예고를 둘로 보이게 했다).
 @export var twin: int = 0
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
+@export var twin_crowd: int = 3    ## 이만큼 모여야 무리다 (대장·중장은 혼자여도)
+@export var twin_apart: float = 0.35  ## 작은 화폭의 가운데는 큰 화폭 끝에서 제 반경의 이만큼 밖
 @export_group("변형 (32, CanvasForms)")
 ## 풀리는 화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 화폭: 가장 센 적을 감아 조이는 피해 모두. 둘 다 0이면 완성 그대로.
 @export var unroll_ratio: float = 0.0
@@ -108,7 +111,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if CanvasForms.on(self):  # 고른 변형이 완성의 작은 화폭을 대신한다
 		CanvasForms.after(self, ctx, center, radius_for(c))
 	elif twin > 0:
-		_twin_after(ctx, c, center)
+		var spot := twin_spot(ctx, center, radius_for(c), radius_for(c) * twin_k)
+		if spot.is_finite():
+			_twin_after(ctx, c, center, spot)
+		else:
+			return open(ctx, c, center, twin_k)
 	return open(ctx, c, center)
 
 
@@ -117,8 +124,8 @@ func wide_cards() -> int:
 	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
-## center에 화폭 하나를 펼친다 (가두고 조인다).
-func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
+## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 가운데 (반경의 core배) 적은 펼치지 않은 작은 화폭의 피해(core배)까지 받는다.
+func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> TrapRun:
 	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
@@ -135,7 +142,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r, n)
+		_squeeze(ctx, trapped, center, r, n, core)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
 	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
@@ -143,12 +150,14 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 
 
 ## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
-func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
+func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) -> void:
 	TickDelay.after(ctx.player, twin_gap, func() -> void:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return
 		var t := small_one(c)
 		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
+		if not spot.is_finite():
+			spot = seen  # 그새 흩어졌으면 처음 본 자리에
 		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
 			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
@@ -166,6 +175,7 @@ func small_one(c: float) -> CanvasSkill:
 	t.min_hold = t.max_hold
 	t.damage = maxi(roundi(damage * twin_k), 1)
 	t.beat_stop = 0.0
+	t.beat_vfx = null  # 흰 터짐은 큰 화폭에만 (29만큼)
 	t.final_stop = 0.0
 	t.beat_shake *= 0.5
 	t.final_shake *= 0.5
@@ -173,21 +183,24 @@ func small_one(c: float) -> CanvasSkill:
 	return t
 
 
-## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 곳 (맞닿는 거리까지, 화면 끝 안). 밖에 아무도 없으면 같은 자리에 겹친다.
+## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 무리의 가운데 (맞닿는 거리까지, 화면 끝 안). 따로 모인 무리가 없으면 Vector2.INF.
 func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Vector2:
-	var best := center
-	var most := 0
+	var out: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r + small):
-		if not en.health.is_alive() or en.global_position.distance_to(center) <= r:
+		if en.health.is_alive() and en.global_position.distance_to(center) > r and absf(en.global_position.x - ctx.player.global_position.x) <= SCREEN_HALF_W:
+			out.append(en)
+	var best := Vector2.INF
+	var most := 0
+	for en in out:
+		var crowd := out.filter(func(o: Enemy) -> bool: return o.global_position.distance_to(en.global_position) <= small * 0.8)
+		if crowd.size() <= most or (crowd.size() < twin_crowd and not crowd.any(func(o: Enemy) -> bool: return StrongestFoe.rank(o) >= 2)):
 			continue
-		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
-			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
-		var crowd := ctx.enemies_in_radius(en.global_position, small * 0.8)
-		if crowd.size() > most:
-			most = crowd.size()
-			best = Vector2.ZERO
-			for o in crowd:
-				best += o.global_position / float(most)  # 무리의 가운데
+		most = crowd.size()
+		best = Vector2.ZERO
+		for o: Enemy in crowd:
+			best += o.global_position / float(most)  # 무리의 가운데
+	if best.is_finite():  # 큰 고리와 겹쳐 보이지 않게 밖으로
+		best = center + (best - center).normalized() * maxf(best.distance_to(center), r + small * twin_apart)
 	return best
 
 
@@ -219,7 +232,7 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
@@ -227,11 +240,12 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(damage * damage_mult)
+	var inner := ctx.enemies_in_radius(center, r * core) if core > 0.0 else []
 	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
+		var pl := WaveRake.plan(dmg + (roundi(dmg * core) if en in inner else 0), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start

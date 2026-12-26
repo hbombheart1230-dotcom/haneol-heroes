@@ -121,14 +121,6 @@ func test_glyph_burst_fires_twenty_eight_letters() -> void:
 	assert_int(j.burst_letters.length()).is_equal(28)
 
 
-func test_ink_splash_throws_four_drops() -> void:
-	var c := _ctx(SA)
-	var ink: InkBleedSkill = player.hero.kit.dash
-	assert_int(ink.splash(c, Vector2.ZERO, Vector2(200, 0))).is_equal(0)
-	ink.splash_drops = 4
-	assert_int(ink.splash(c, Vector2.ZERO, Vector2(200, 0))).is_equal(4)
-
-
 func test_flower_bees_fly_from_the_plum() -> void:
 	var c := _ctx(SA)
 	var plum: PlumBlossomSkill = player.hero.kit.counter

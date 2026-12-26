@@ -14,7 +14,7 @@ const CARDS := {
 		[&"orbit_stars", SkillCaster.Slot.DASH, &"orbit_stars", 3],
 		[&"glyph_burst", SkillCaster.Slot.TAP, &"burst_glyphs", 28, 300]]],
 	"shin_saimdang": [&"chochungdo", [
-		[&"ink_splash", SkillCaster.Slot.DASH, &"splash_drops", 4],
+		[&"ink_splash", SkillCaster.Slot.DASH, &"wash_hit", 1.34],
 		[&"flower_bees", SkillCaster.Slot.COUNTER, &"flower_bees", 4]]],
 }
 

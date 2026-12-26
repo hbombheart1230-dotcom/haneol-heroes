@@ -68,8 +68,34 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 	assert_int(wet.size()).is_equal(3)
 	for z in wet:
 		assert_bool(z.no_art).is_false()
+		assert_bool(z.quiet_end).is_true()  # 끝날 때 큰 한 방(검은 자국)은 29처럼 없다
 	for z in wet:
 		z.free()
+
+
+## 완성 (32): 따로 튀는 얼룩 없이 같은 길의 같은 웅덩이가 더 넓고 더 세다. 고른 변형이 있으면 0장 폭 그대로.
+func test_finished_ink_is_the_same_path_wider() -> void:
+	var c := _ctx()
+	var got := []
+	for k in 3:  # 완성 전 · 완성 · 변형
+		var ink := c.player.hero.kit.dash.duplicate() as InkBleedSkill
+		ink.wash_hit = 0.0 if k == 0 else 1.5
+		ink.spatter_ratio = 1.0 if k == 2 else 0.0
+		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)
+		c.player.set("_dash_start_pos", Vector2.ZERO)
+		c.skill = ink
+		ink.cast(c, 0.0)
+		for i in 15:
+			await get_tree().physics_frame
+		var zones := get_children().filter(func(z: Node) -> bool: return z is DamageZone)
+		got.append([zones.size(), (zones[0] as DamageZone).radius, (zones[0] as DamageZone).damage, zones.map(func(z: DamageZone) -> Vector2: return z.global_position)])
+		for z: Node in zones:
+			z.free()
+	assert_int(got[1][0]).is_equal(got[0][0])
+	assert_array(got[1][3]).is_equal(got[0][3])
+	assert_float(got[1][1]).is_equal_approx(float(got[0][1]) * (c.player.hero.kit.dash as InkBleedSkill).wash_wide, 0.01)
+	assert_int(got[1][2]).is_greater(got[0][2])
+	assert_array(got[2]).is_equal(got[0])
 
 
 ## 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
@@ -353,7 +379,8 @@ func test_wide_ink_keeps_the_number_of_pools() -> void:
 		var zones: Array = get_children().filter(func(z: Node) -> bool: return z is DamageZone)
 		# 그림: 0장은 그대로, 크게 겹치는 2장부터 가운데만 옅게
 		assert_array(zones.map(func(z: DamageZone) -> float: return z.art_share)).is_equal([1.0, d.wide_mid_ink if n >= 2 else 1.0, 1.0])
-		assert_bool((zones[0] as DamageZone).color.is_equal_approx(ink.fx_color)).is_equal(n == 0)
+		for z: DamageZone in zones:
+			assert_bool(z.color.is_equal_approx(ink.fx_color)).is_true()  # 먹 색은 늘 29의 그 색 (32)
 	assert_array(many).is_equal([3, 3, 3, 3, 3])
 	for z in get_children():
 		if z is DamageZone:
