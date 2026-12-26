@@ -194,6 +194,8 @@ func _open(id: StringName, n: int) -> void:
 				for i in int(part[1]):
 					b.apply(u)
 	for change in _env("HH_LOSS_SET", "").split("-", false):
+		if _env("HH_LOSS_SETDECK", "") != "" and _env("HH_LOSS_SETDECK", "") != String(id):  # SETDECK=<패 id>: 그 패에만 값을 바꾼다 (완성 줄 가득과 견줄 때)
+			continue
 		var c := change.split(".", true, 2)
 		(player.hero.kit.get(c[0]) as SkillDef).set(c[1], float(c[2]))
 	SynergyState.announce.clear()
