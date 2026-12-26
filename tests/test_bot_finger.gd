@@ -41,8 +41,24 @@ func after_test() -> void:
 	BossSim.reset_globals()
 
 
-@warning_ignore("unused_parameter")
-func test_every_hero_is_read(id: String, test_parameters := [[STAGES[0]], [STAGES[1]], [STAGES[2]], [STAGES[3]]]) -> void:
+## 영웅마다 하나씩 (시험 돌리는 도구가 test_parameters를 못 센다).
+func test_yi_sun_sin_is_read() -> void:
+	await _reads(STAGES[0])
+
+
+func test_gwanggaeto_is_read() -> void:
+	await _reads(STAGES[1])
+
+
+func test_sejong_is_read() -> void:
+	await _reads(STAGES[2])
+
+
+func test_saimdang_is_read() -> void:
+	await _reads(STAGES[3])
+
+
+func _reads(id: String) -> void:
 	await _open(id)
 	_play(20.0)
 	var d := BotFinger.report()

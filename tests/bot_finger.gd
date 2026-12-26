@@ -82,7 +82,7 @@ static func _cast(slot: SkillCaster.Slot, _d: SkillDef) -> void:
 
 static func state_of(bot: BossSim) -> String:
 	var p := bot.player
-	if not p.is_physics_processing():
+	if bot.caster.process_mode == Node.PROCESS_MODE_DISABLED:  # ZoneHop._freeze_input
 		return "넘기"
 	if p.hinder.locked():
 		return "삼킴"
