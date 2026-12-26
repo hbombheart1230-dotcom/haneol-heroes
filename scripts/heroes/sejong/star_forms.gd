@@ -13,13 +13,13 @@ static func finished(s: ConstellationSkill) -> bool:
 	return SkillRows.packed(s.vfx_level) and mini(SkillRows.wide_of(s.vfx_level), SkillRows.many_of(s.vfx_level)) >= SkillRows.full()
 
 
-## 별 줄에 맞은 적이 받는 피해: 넓게 장 수의 line_by_wide배, 거듭 긋는 완성은 졸병만 line_crowd배 더 (줄이 가늘어진 몫, 메인 12-26).
+## 별 줄에 맞은 적이 받는 피해: 졸병만 넓게 장 수의 line_by_wide배, 거듭 긋는 완성은 line_crowd배 더 (줄이 가늘어진 몫, 메인 12-26).
 static func line_k(s: ConstellationSkill, en: Enemy) -> float:
-	if not SkillRows.packed(s.vfx_level):
+	if not SkillRows.packed(s.vfx_level) or StrongestFoe.rank(en) > 0:  # 줄에서 안 벗어나는 대장 혼자면 폭이 줄어도 그대로 맞는다
 		return 1.0
 	var d0 := StarFormData.get_default()
 	var k := d0.line_by_wide[mini(SkillRows.wide_of(s.vfx_level), d0.line_by_wide.size() - 1)]
-	if finished(s) and not picked(s) and StrongestFoe.rank(en) == 0:
+	if finished(s) and not picked(s):
 		k *= d0.line_crowd
 	return k
 

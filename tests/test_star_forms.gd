@@ -45,14 +45,14 @@ func test_completion_without_a_form_still_redraws() -> void:
 	assert_bool(StarForms.picked(r.s)).is_false()
 
 
-## 줄이 가늘어진 몫: 넓게 장 수마다 별 줄 한 타만, 거듭 긋는 완성은 졸병만 더. 0장과 많이만은 그대로.
+## 줄이 가늘어진 몫: 졸병만 넓게 장 수마다, 거듭 긋는 완성은 조금 더. 대장· 0장과 많이만은 그대로.
 func test_the_thin_line_keeps_its_share() -> void:
 	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
 	var one := PackedInt32Array([1000])
 	var d := StarFormData.get_default()
 	var r := _finish(&"", [[Vector2(40, 0), SOLDIER], [Vector2(-40, 0), BOSS]])
 	assert_int(StarForms.line_share(r.s, r.foes[0], one)[0]).is_equal(roundi(1000 * d.line_by_wide[3] * d.line_crowd))
-	assert_int(StarForms.line_share(r.s, r.foes[1], one)[0]).is_equal(roundi(1000 * d.line_by_wide[3]))
+	assert_int(StarForms.line_share(r.s, r.foes[1], one)[0]).is_equal(1000)
 	for cards: Dictionary in [{}, {&"star_more": 2}]:
 		assert_array(StarForms.line_share(_build(SJ, cards).hero.kit.charge as ConstellationSkill, r.foes[0], one)).is_equal(one)
 
