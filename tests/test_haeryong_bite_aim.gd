@@ -32,6 +32,38 @@ func test_tooth_lands_on_the_target_from_every_side() -> void:
 				assert_float(fx.line_way(u).dot(dir)).is_greater(0.5)
 
 
+## 함께 문 뒤 모이라는 말이 한두 틀 늦어도 꼬리가 당겨졌다 되돌아오지 않는다 (기다림이 없으면 뛴다).
+func test_tail_does_not_jump_before_the_gather() -> void:
+	for n in [2, 3, 4]:
+		for late in [0, 1, 2]:
+			assert_float(_tail_jump(n, late, YiBraidData.get_default().bite_wait)).override_failure_message("%d마리 %d틀 늦게" % [n, late]).is_less(60.0)
+		assert_float(_tail_jump(n, 2, 0.0)).override_failure_message("%d마리: 기다림 없이도 안 뛰면 이 시험은 헛것" % n).is_greater(100.0)
+
+
+## 마지막 용이 문 뒤부터 모이기 두 틀째까지, 틀 사이 꼬리가 가장 크게 움직인 거리(px).
+func _tail_jump(n: int, late: int, wait: float) -> float:
+	var fx := _braid(n, Vector2.UP)
+	fx.all_at_once = true
+	fx.tail_wait = wait
+	var most := 0.0
+	var was := PackedVector2Array()
+	for f in late + 3:
+		fx._t = fx.last_bite() + 0.0067 + f / 60.0  # 60틀에서 문 바로 뒤 첫 틀
+		if f == late:
+			fx.gather(Vector2(40, -190), BODY, HaeryongForms.BITE_AT)
+		for i in n:
+			var h := fx.strand_p(i, fx._t)
+			var way := fx._path(i, fx.tail_p(i, h, fx.tail_t()), h, fx.BODY_SEGS, h)
+			if not fx.line.is_empty():
+				way = fx._gathered(i, way)
+			if f > 0:
+				most = maxf(most, way[0].distance_to(was[i]))
+				was[i] = way[0]
+			else:
+				was.append(way[0])
+	return most
+
+
 func test_dragon_stays_until_the_bite() -> void:
 	for n in [1, 3, 4]:
 		var fx := _braid(n, Vector2.UP)

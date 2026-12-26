@@ -14,6 +14,7 @@ var burst_px: float = 0.0  ## 0보다 크면 부서지는 용: 문 뒤 몸째 �
 var line := PackedVector2Array()  ## 무는 용: 모인 용이 과녁을 무는 길 (꼬리·굽이·목, center 기준). 비면 안 문다
 var gather_from: float = 0.0
 var hit_at: float = 0.0
+var tail_wait: float = 0.0  ## 무는 용: 모이기 전 꼬리를 걷지 않고 기다리는 시간(초)
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -26,6 +27,8 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.all_at_once = together(s)
 	if s.shatter_k > 0.0:
 		fx.burst_px = s.fan_reach() * (s.shatter_k - 1.0)
+	if s.bite_reach > 0.0:
+		fx.tail_wait = b.bite_wait
 	var pusher := fx.last_biter(s.beats)
 	for i in range(1, s.beats):
 		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0)
@@ -151,7 +154,7 @@ func last_biter(beats: int) -> int:
 func life() -> float:
 	if not line.is_empty():
 		return hit_at + braid.bite_stay + braid.split
-	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone)
+	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone) + tail_wait
 
 
 func last_bite() -> float:
@@ -189,6 +192,11 @@ func strand_p(i: int, t: float) -> float:
 	var te := from + e * data.sweep_time
 	var q := clampf((t - te) / maxf(bite_at(i) - te, 0.001), 0.0, 1.0)
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
+
+
+## 꼬리의 때: 모인 뒤에는 더 안 걷히고, 무는 용은 모이라는 말이 올 때까지(tail_wait) 걷기를 미룬다 (한 틀 당겨졌다 되돌아오지 않게).
+func tail_t() -> float:
+	return minf(_t, last_bite() if not line.is_empty() else maxf(last_bite(), _t - tail_wait))
 
 
 ## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤 빨리 걷히되 목은 남는다.
@@ -268,7 +276,7 @@ func _draw() -> void:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
 			continue
-		var tail := tail_p(i, h, _t if line.is_empty() else minf(_t, last_bite()))
+		var tail := tail_p(i, h, tail_t())
 		var way := _path(i, tail, h, BODY_SEGS, h)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
 		if burst_px > 0.0 and _t > last_bite():
 			for k in way.size():
