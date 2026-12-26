@@ -18,6 +18,14 @@ const SECS := 10.0
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const BOSS := "res://data/enemies/boss_general.tres"
 
+## 일부러 앞 차례보다 낮게 두는 칸 (메인 12-27): "영웅 칸/기술/자리 앞줄>뒷줄" → 이 비율까지는 봐준다. 그보다 더 내려가면 여전히 [guard-fail].
+## 발묵 혼자 대장 하나만 때릴 때뿐이다. 풀벌레는 대장에게 혼자서는 약하고, 모아서 매화로 터뜨릴 때 세다 (사용자 규칙).
+## 두 장째는 한 마리가 무는 몫이 반 (focus_bite_k 0.5), 완성은 대장 몸에 다섯까지만 앉고 작은 나비가 없다 (full_boss_k 1.0). 떼와 매화를 낀 자리는 봐주지 않는다.
+const LOW_ON_PURPOSE := {
+	"shin_saimdang tap/tap/대장 1m0>2m0": 0.85,  # 잰 값 0.91
+	"shin_saimdang tap/tap/대장 4m0>4m4": 0.58,  # 잰 값 0.63
+}
+
 var hero := &""
 var _slot_now := &""
 var main: Node
@@ -116,6 +124,7 @@ func _guard_check(k: float) -> bool:
 	if k <= 0.0:
 		return false
 	var bad := false
+	var steps := _env("HH_LOSS_ROWS", "").split("-", false)
 	for gk: String in _guard:
 		var rows: Array = _guard[gk]
 		for i in range(1, rows.size()):
@@ -124,7 +133,10 @@ func _guard_check(k: float) -> bool:
 				print("[guard-skip] %s 차례 %d: 앞 총 %d 너무 작음" % [gk, i, rows[i - 1]])
 				continue
 			print("[guard] %s 차례 %d 총 %d (앞의 %.2f)" % [gk, i, rows[i], ratio])
-			if ratio < k:
+			var low := float(LOW_ON_PURPOSE.get("%s %s %s>%s" % [hero, gk, steps[i - 1], steps[i]], k)) if i < steps.size() else k
+			if ratio < k and ratio >= low:
+				print("[guard-known] %s 차례 %d: %.2f (일부러, 봐주는 끝 %.2f)" % [gk, i, ratio, low])
+			elif ratio < k:
 				print("[guard-fail] %s 차례 %d: %.2f < %.2f" % [gk, i, ratio, k])
 				bad = true
 	return bad
