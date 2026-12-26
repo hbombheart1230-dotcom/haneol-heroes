@@ -21,6 +21,8 @@ var defer_stop: bool = false
 var aim_dir: Vector2 = Vector2.ZERO
 ## 모으는 동안 끌어서 잡았는지 (끌지 않았으면 자동인 기술은 예전처럼, SkillDef.charge_aim_auto).
 var aim_steered: bool = false
+## 졸병(계급 0)이 이번 기술에 받는 몫: 길이 좁아져 덜 걸리는 만큼만 채운다 (벽력돌파 crowd_fill). 정예부터는 그대로.
+var crowd_k: float = 1.0
 ## 끈 세기 0~1 (ChargeAim.power): 거리를 고르는 기술(세종 성좌진)이 끝점 거리로.
 var aim_power: float = 1.0
 ## 손가락으로 끌어 거리까지 골랐는지 (SkillFlow 모으기만).
@@ -106,6 +108,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	dmg = DamageMark.adjust(en, dmg)  # 해시계 표 같은 '받는 피해 늘림' (12-23)
+	if crowd_k != 1.0 and dmg > 0 and StrongestFoe.rank(en) == 0:
+		dmg = maxi(roundi(dmg * crowd_k), 1)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
 	if summon:
 		BossFrame.summon_begin(en)  # 깬 벌레: 갑옷 없이 제 몫, 그로기 상한 안에서

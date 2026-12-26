@@ -203,12 +203,12 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0) -> Array:
 
 static func _fit(n: int, length: float, width: float) -> float:
 	var far := absf(GwStormMesh.half(&"run", _look(n, width))) * length
-	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.15)
+	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.6)
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐
 ## (32, 사용자 "29의 붓 하나": 그물을 옆으로 벌려 채우면 줄기가 길 밖에 따로 눕고, 줄 셋은 따로 노는 벼락으로 읽혔다).
-func path_run(a: Vector2, b: Vector2, width: float = 110.0, stroke: Array = []) -> void:
+func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = []) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
 	_run_until = _now + 0.5
 	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(run_w(width), width), 0.5)
@@ -221,7 +221,7 @@ const BEAT_LEAD := 0.03
 func path_beat(stroke: Array, width: float) -> void:
 	_last_run = stroke
 	_run_until = _now + 0.2  # 다음 타까지는 전기 지대가 그 위에 겹쳐 그리지 않는다
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, _thick(beat_w(width), width), FALL + 0.045)
+	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, _thick(beat_w(width), width), FALL + 0.02)
 
 
 ## 길을 달리는 벼락의 굵기 (4 = 29의 0장, 1 = 10.5px). 넓은 벼락 패부터 진한 줄기는 맞는 폭의 19% (12-26, 4분의 1씩),
@@ -266,7 +266,7 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 ## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
 ## 모두 몸 아래 땅에, 길 방향으로만 흐른다 (12-25 메인: 돌려 가며 가로지르던 큰 벼락이 적을 덮었다). 맞는 곳은 둥그니
 ## 넓은 벼락부터는 칠 때마다 달려간 그 획이 같은 길에서 다시 번쩍이고, 원 안은 흩은 갈라짐 셋으로 채운다.
-func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 110.0) -> void:
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0) -> void:
 	var fill := width >= FILL_FROM
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
 	_count += 1
