@@ -208,7 +208,7 @@ class TrailRun extends SkillRun:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		var storm := skill._storm(ctx)
-		var stroke := storm.path_stroke(a, b) if storm else []  # 이 돌파의 벼락 한 획: 남은 벼락까지 이것 하나
+		var stroke := storm.path_stroke(a, b, skill.width) if storm else []  # 이 돌파의 벼락 한 획: 남은 벼락까지 이것 하나
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)
@@ -270,7 +270,7 @@ class TrailRun extends SkillRun:
 				z.a = a
 				z.b = b
 				z.width = ShockTrailZone.wide(skill)
-				z.stroke = stroke
+				z.stroke = GwStorm.widen(stroke, a.distance_to(b), skill.width, z.width)
 				z.storm = storm
 			elif storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
 				z.no_art = true
