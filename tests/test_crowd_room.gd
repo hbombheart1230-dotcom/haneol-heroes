@@ -56,4 +56,4 @@ func test_four_tells_make_one_record() -> void:
 	c.tick(1.2, HERO, live, none)
 	c.tick(1.3, HERO, [], none)
 	assert_int(c._out.size()).is_equal(1)
-	assert_str(c._out[0]).starts_with("1.10:0.20:65:80:65:80:65:tr.0.s0.0.0.1,")
+	assert_str(c._out[0]).starts_with("1.10:0.20:65:80:65:80:65:2:0:0:0:0:tr.0.s0.0.0.1,")

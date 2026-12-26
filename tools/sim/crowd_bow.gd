@@ -71,7 +71,7 @@ func tick(p: Player, list: Array[Node], half: Vector2) -> void:
 			_bow.erase(id)
 	_fly(here)
 	_squads()
-	_room.tick(now(), here, live, bodies)
+	_room.tick(now(), here, live, bodies, p)
 
 
 func _bowman(id: int, e: Enemy, on: bool) -> void:
