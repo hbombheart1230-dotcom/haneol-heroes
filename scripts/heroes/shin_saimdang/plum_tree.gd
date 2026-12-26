@@ -2,6 +2,7 @@ class_name PlumTree
 extends Node2D
 ## 매화 '더 넓게' (32): 첫 타는 29의 붓 고리와 휘도는 먹이 패만큼 커진 것 그대로 (PlumBlossomSkill). 그 고리가 지나간 자리에서 가지 묶음 셋이 붓으로 그어지고 꽃이 핀 뒤,
 ## 꽃잎이 안에서 바깥으로 한 번 불며 닿는 적을 치고 졸병을 바깥으로 날린다. 가지와 꽃은 바로 지고, 꽃잎 몇 장만 느려지는 자리에 내려앉는다. 0장은 예전 그림 그대로라 만들지 않는다.
+## 완성은 마지막에 가지의 꽃이 한꺼번에 크게 피었다가 꽃잎이 바깥으로 흩어진다 (burst_at). 튀는 꽃잎 변형은 이 가지 테 위에서 꽃잎이 튀고, 마지막 타와 함께 그렇게 진다.
 ## 가지와 꽃은 그 자리에서 그린다 (SaPlumBrush, 그리기 두 번). 적 아래 층 (SkillArtLayer). 수치는 PlumBlossomSkill의 tree_*와 wind_*.
 
 enum { BARE, BIG, SIDE, BUD }  ## 잔가지 끝에 핀 것: 없음, 큰 꽃, 옆을 보는 작은 꽃, 봉오리
@@ -16,6 +17,11 @@ const CLUMPS: Array[Dictionary] = [
 		"twigs": [[2, 0.9, -0.7, SIDE], [3, 0.45, 0.8, BIG], [4, 0.9, -0.6, BUD]]},
 ]
 const FLOWER: Array[float] = [0.0, 140.0, 96.0, 68.0]  ## 핀 것마다 크기
+const FULL: Array[float] = [0.0, 1.5, 1.9, 2.3]       ## 완성: 마지막에 한꺼번에 피는 크기 (핀 것마다 제 크기의 배)
+const SWELL := 0.13      ## 완성: 한꺼번에 커지는 초
+const HOLD := 0.09       ## 활짝 핀 채 멎는 초
+const SCATTER := 0.42    ## 꽃잎이 바깥으로 흩어지는 초
+const FLING := 170.0     ## 흩어지는 끝 px
 const GROW := 0.2
 const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
@@ -25,7 +31,9 @@ var sk: PlumBlossomSkill
 var cards := 0
 var reach := 0.0  ## 꽃잎이 치는 끝 (큰 매화의 맞는 반경, 화면 안)
 var _clumps: Array[Dictionary] = []  ## {knots, root, twigs [[자리, 뻗음, 휘는 쪽, 굵기 몫, 마디 몫]], thick, late, flowers [[자리, 핀 것, 크기, 돌림, 향한 각, 늦음]]}
+var burst_at := INF  ## 완성: 꽃이 한꺼번에 커지기 시작하는 때 (INF = 완성이 아니다)
 var _bark: Node2D
+var _grown := false  ## 가지가 다 뻗었다: 다시 셈하지 않고 옅어지기만 한다
 var _mults := {}  ## 누른 순간의 받는 피해 배율 (반격·처벌 배율이 큰 꽃에서 끊겨도 그대로 받게, BeatHits keep_cast_mult와 같다)
 var _hit := {}    ## 꽃잎에 이미 맞은 적의 id
 var _held := {}   ## 누를 때 이미 묶였거나 느려진 적의 id (화폭·발묵으로 모아 둔 떼는 흩지 않는다)
@@ -48,7 +56,9 @@ static func start(p_ctx: SkillContext, p_sk: PlumBlossomSkill, center: Vector2, 
 	var count := p_sk.wind_petals + p_sk.wind_petals_per_card * p_cards
 	for i in count:
 		n._seeds.append(Vector4(TAU * (i + VfxRng.range_f(-0.4, 0.4)) / count, VfxRng.range_f(0.0, 0.35), VfxRng.range_f(0.0, TAU), VfxRng.range_f(0.55, 1.0)))
-	for i in CLUMPS.size() if p_sk.branch_ratio <= 0.0 else 0:  # 튀는 꽃잎을 고르면 가지와 꽃은 그 변형의 셋뿐 (꽃잎 바람과 그 타는 그대로)
+	if p_sk.petal_hops > 0 and p_sk.rain_ratio <= 0.0:  # 꽃비는 꽃잎이 센 적에게 모이는 그림이라 흩지 않는다
+		n.burst_at = p_sk.wind_at + 0.2 if p_sk.branch_ratio <= 0.0 else p_sk.beat_interval * p_sk.beats + p_sk.petal_travel + PlumForms.HOP * PlumForms.HOPS
+	for i in CLUMPS.size():
 		n._clumps.append(n._clump(CLUMPS[i], 0.05 * i))
 	p_ctx.add_to_world(n, center)
 	return n
@@ -99,7 +109,27 @@ func front(t: float) -> float:
 
 
 func life() -> float:
-	return maxf(sk.field_time, sk.wind_at + sk.wind_secs + 0.3)
+	return maxf(sk.field_time, _bare())
+
+
+## 가지와 꽃이 다 걷히는 때.
+func _bare() -> float:
+	return burst_at + SWELL + HOLD + SCATTER if burst_at < INF else sk.wind_at + sk.wind_secs + 0.3
+
+
+## 핀 꽃들의 자리 (판의 자리): 튀는 꽃잎이 여기서 떠난다.
+func blossoms() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for c in _clumps:
+		for f: Array in c["flowers"]:
+			out.append(global_position + (f[0] as Vector2))
+	return out
+
+
+## 지금부터 wait초 뒤에 한꺼번에 핀다 (튀는 꽃잎의 마지막 타).
+func burst_in(wait: float) -> void:
+	if burst_at < INF:
+		burst_at = _t + wait
 
 
 func _physics_process(delta: float) -> void:
@@ -112,8 +142,10 @@ func _physics_process(delta: float) -> void:
 		ctx.origin = was
 	if _t >= life():
 		queue_free()
-	if _t < sk.wind_at + sk.wind_secs + 0.5 or _dry() > 0.0:  # 내려앉은 꽃잎은 마르기 전까지 그대로라 다시 그리지 않는다
+	_bark.modulate.a = 1.0 - _gone()
+	if not _grown:
 		_bark.queue_redraw()
+	if _t < maxf(sk.wind_at + sk.wind_secs + 0.5, _bare() + 0.05) or _dry() > 0.0:  # 내려앉은 꽃잎은 마르기 전까지 그대로라 다시 그리지 않는다
 		queue_redraw()
 
 
@@ -139,9 +171,9 @@ func _strike(en: Enemy) -> void:
 		HitImpact.on_enemy(en, ctx.from_pos(), SkillMultiHit.data().tick_step, ctx.spark_color(), ctx.hit_style())
 
 
-## 가지와 꽃이 함께 지는 몫 (0~1): 꽃잎이 다 떠나면 바로 (누르고 55틀 안).
+## 가지와 꽃이 함께 지는 몫 (0~1): 꽃잎이 다 떠나면 바로 (누르고 55틀 안). 완성은 활짝 피었다가.
 func _gone() -> float:
-	return clampf((_t - sk.wind_at - sk.wind_secs) / 0.3, 0.0, 1.0)
+	return clampf((_t - (burst_at + SWELL + HOLD if burst_at < INF else sk.wind_at + sk.wind_secs)) / 0.3, 0.0, 1.0)
 
 
 ## 내려앉은 꽃잎이 마르는 몫 (0~1).
@@ -149,19 +181,20 @@ func _dry() -> float:
 	return clampf((_t - life() + 0.4) / 0.4, 0.0, 1.0)
 
 
-## 가지: 묶음마다 조금씩 늦게, 뿌리에서 끝으로 그어지고 붓이 지나간 마디에서 잔가지가 난다.
+## 가지: 묶음마다 조금씩 늦게, 뿌리에서 끝으로 그어지고 붓이 지나간 마디에서 잔가지가 난다. 다 뻗은 뒤로는 다시 셈하지 않는다 (_grown).
 func _paint_bark() -> void:
 	var b := SaBrushBatch.new()
-	var a := 1.0 - _gone()
+	_grown = true
 	for c in _clumps:
 		var k := (_t - sk.tree_at - float(c["late"])) / GROW  # 1을 넘어서도 간다: 끝 쪽 잔가지까지 다 뻗게
+		_grown = _grown and k >= 1.34  # 가장 늦은 잔가지까지
 		if k <= 0.0:
 			continue
 		var thick: float = c["thick"]
 		for t: Array in c["twigs"]:
-			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), a, 0.0, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
-		SaPlumBrush.branch(b, c["knots"], thick, a, 0.0, minf(k, 1.0))
-		SaPlumBrush.branch(b, c["root"], thick, a, 0.0, minf(k * 3.0, 1.0))
+			SaPlumBrush.twig(b, t[0], t[1], t[2], thick * float(t[3]), 1.0, 0.0, clampf((k - float(t[4])) * 3.0, 0.0, 1.0))
+		SaPlumBrush.branch(b, c["knots"], thick, 1.0, 0.0, minf(k, 1.0))
+		SaPlumBrush.branch(b, c["root"], thick, 1.0, 0.0, minf(k * 3.0, 1.0))
 	b.flush(_bark, SaBrushBatch.STREAK)
 
 
@@ -170,8 +203,13 @@ func _draw() -> void:
 	if sk == null:
 		return
 	var b := SaBrushBatch.new()
+	var swell := clampf((_t - burst_at) / SWELL, 0.0, 1.0)
+	var fling := clampf((_t - burst_at - SWELL - HOLD) / SCATTER, 0.0, 1.0)
 	for c in _clumps:
 		for f: Array in c["flowers"]:
+			if swell > 0.0:
+				_burst(b, f, swell, fling)
+				continue
 			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.07 - float(f[5])) / 0.16, 0.0, 1.0)
 			if int(f[1]) == BUD:
 				SaPlumBrush.bud(b, f[0], f[2], f[4], open, _gone())
@@ -191,3 +229,20 @@ func _draw() -> void:
 			a = lerpf(sk.tree_rest, 1.0, a) * (1.0 - _dry())
 		b.piece(Vector2.from_angle(s.x + 0.5 * k) * far, Vector2(1.0, 0.5 + 0.5 * absf(cos(k * 6.0 + s.z))) * PETAL_SIZE * (s.w if lands else 1.0), s.z + k * 5.0, Color(PETAL_LIT, a))
 	b.flush(self, SaPlumBrush.PETAL)
+
+
+## 완성의 마지막: 꽃 하나가 (봉오리도) 활짝 커졌다가 (swell), 다섯 꽃잎이 저마다 바깥으로 날아가며 옅어진다 (fling).
+func _burst(b: SaBrushBatch, f: Array, swell: float, fling: float) -> void:
+	var at: Vector2 = f[0]
+	var size := float(f[2]) * lerpf(1.0, FULL[f[1]], sin(swell * PI * 0.62) / sin(PI * 0.62))  # 살짝 넘쳤다가 멎는다
+	var turn := float(f[3]) + 0.5 * swell
+	if fling <= 0.0:
+		SaPlumBrush.bloom(b, at, size, turn, 0.92, 1.0, 0.0)
+		return
+	var go := StrokeReveal.ease_out(fling)
+	var away := at.normalized()
+	for i in 5:
+		var out := Vector2.from_angle(turn + TAU * i / 5.0)
+		var way := away * (0.7 + 0.12 * ((i * 3) % 5)) + out * 0.5
+		b.piece(at + out * size * 0.27 + way * FLING * go, Vector2(0.56, 0.58 * lerpf(1.0, 0.55 + 0.45 * absf(cos(fling * 7.0 + i)), fling)) * size * lerpf(1.0, 0.6, go),
+			turn + TAU * i / 5.0 + go * (2.4 if i % 2 == 0 else -1.8), Color(SaPlumBrush.PINK if i % 2 == 0 else SaPlumBrush.PALE, 1.0 - fling * fling))

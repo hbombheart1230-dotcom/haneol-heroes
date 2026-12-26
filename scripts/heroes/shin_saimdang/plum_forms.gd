@@ -1,7 +1,7 @@
 class_name PlumForms
 extends RefCounted
 ## 매화 변형 (32): 완성의 튀는 꽃잎(PetalHop) 대신, 매화가 다 닿은 뒤
-## 튀는 꽃잎 (branch_ratio): 먹빛 매화 가지가 적에서 적으로 건너뛰며 치고, 가지 끝에서 꽃 셋이 핀다. 적마다 한 번.
+## 튀는 꽃잎 (branch_ratio): 넓게의 가지 테에 핀 꽃에서 꽃잎이 떠나 적에서 적으로 튀며 치고, 끝에서 꽃 셋이 핀다. 적마다 한 번.
 ## 꽃비 (rain_ratio): 가장 센 적 머리 위로 꽃잎이 모여들어 한 덩이로 돌다가 기둥 하나로 쏟아져 크게 친다. 비킨 적은 안 맞는다.
 
 const CHAINS := 5
@@ -20,8 +20,8 @@ static func on(s: PlumBlossomSkill) -> bool:
 	return s.branch_ratio > 0.0 or s.rain_ratio > 0.0
 
 
-## 매화를 낸 순간 부른다 (wait = 꽃잎이 다 닿는 때).
-static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait: float) -> void:
+## 매화를 낸 순간 부른다 (wait = 꽃잎이 다 닿는 때). shown = 이번에 선 가지 테 [PlumTree] (부른 뒤에 채워진다).
+static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait: float, shown: Array = []) -> void:
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return
 	var home := ctx.player.global_position
@@ -32,12 +32,14 @@ static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait:
 		if s.rain_ratio > 0.0:
 			_rain(s, ctx, center, home)
 		else:
-			_leap(s, ctx, center, home))
+			_leap(s, ctx, center, home, MetaRef.valid(shown[0]) as PlumTree if not shown.is_empty() else null))
 
 
-static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home: Vector2) -> void:
+static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home: Vector2, tree: PlumTree = null) -> void:
 	var hops := plan(StrongestFoe.fair(ctx.enemies_in_radius(center, FoeSpot.SEEK), home), center)
-	SaPlumFormFx.leap(ctx, center, hops)
+	var fx := SaPlumFormFx.leap(ctx, center, hops, tree.blossoms() if tree else PackedVector2Array())
+	if tree:
+		tree.burst_in(maxf(fx.last_hit() - 0.05, 0.0) if fx else 0.0)
 	var dmg := maxi(roundi(s.damage * s.branch_ratio), 1)
 	var gen := CastLife.zone_of(ctx)
 	for h: Array in hops:

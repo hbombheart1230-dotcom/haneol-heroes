@@ -92,10 +92,28 @@ func test_three_blooms_at_most_open_by_the_hit() -> void:
 	assert_float(SaPlumFormFx.OPEN).is_less(PlumForms.HOP)
 	var sk := PlumBlossomSkill.new()
 	sk.wind_share = 0.3
-	for ratio: float in [0.0, 1.0]:  # 튀는 꽃잎이면 넓게의 가지와 꽃은 서지 않는다
+	assert_float(PlumTree.start(ctx, sk, Vector2.ZERO, 2).burst_at).is_equal(INF)  # 완성 전에는 한꺼번에 피지 않는다
+	sk.petal_hops = 2
+	for ratio: float in [0.0, 1.0]:  # 완성과 튀는 꽃잎: 가지 테가 그대로 서고, 마지막에 한꺼번에 피었다가 자리의 수명 안에 걷힌다
 		sk.branch_ratio = ratio
-		assert_int(PlumTree.start(ctx, sk, Vector2.ZERO, 2)._clumps.size()).is_equal(0 if ratio > 0.0 else 3)
+		var tree := PlumTree.start(ctx, sk, Vector2.ZERO, 2)
+		assert_int(tree._clumps.size()).is_equal(3)
+		assert_float(tree.burst_at).is_greater(sk.wind_at)
+		assert_float(tree._bare()).is_less(1.75)
+		assert_float(tree.life()).is_greater_equal(tree._bare())
+		assert_int(tree.blossoms().size()).is_equal(12)
+	sk.rain_ratio = 1.0  # 꽃비는 꽃잎이 센 적에게 모인다: 흩지 않는다
+	sk.branch_ratio = 0.0
+	assert_float(PlumTree.start(ctx, sk, Vector2.ZERO, 2).burst_at).is_equal(INF)
 	assert_float(SaPlumFormFx.LEAP_DRY).is_less(0.4)
+
+
+## 첫 줄기는 그 적에게 가장 가까운 꽃에서 떠나되 코앞의 꽃은 건너뛴다. 가지 테가 없으면 매화 가운데.
+func test_the_petals_leave_from_the_ring() -> void:
+	var roots := PackedVector2Array([Vector2(300, 0), Vector2(0, 300), Vector2(-300, 0)])
+	assert_vector(SaPlumFormFx.root_of(Vector2(150, 20), Vector2.ZERO, roots)).is_equal(Vector2(300, 0))
+	assert_vector(SaPlumFormFx.root_of(Vector2(280, 0), Vector2.ZERO, roots)).is_equal(Vector2(0, 300))
+	assert_vector(SaPlumFormFx.root_of(Vector2(280, 0), Vector2(5, 5), PackedVector2Array())).is_equal(Vector2(5, 5))
 
 
 ## 영웅이 쓰러지거나 구역을 넘기면 두 변형 모두 남은 타가 없다: 꽃잎이 닿기 전 (0틀)에도, 치는 가운데에도.
