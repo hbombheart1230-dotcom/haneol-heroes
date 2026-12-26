@@ -257,7 +257,7 @@ func _draw() -> void:
 		for i in _spray.size():
 			var way := _spray[i].rotated(turn)
 			var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
-			ScrollBloomFx._slash(b, SaBrushBatch.arc(at + way * 0.2, at + way, 0.1 if i % 2 == 0 else -0.1, 7), 15.0 + 5.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.3 - 0.4, 0.0, 0.85), maxf(u2, 0.05))
+			b.ribbon(SaBrushBatch.arc(at + way * 0.1, at + way, 0.16 if i % 2 == 0 else -0.16, 8), 20.0 + 9.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.2 - 0.45, 0.0, 0.8), maxf(u2, 0.05))  # 마른 붓결
 	_spare(b)
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
