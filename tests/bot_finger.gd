@@ -33,6 +33,7 @@ static var _at := Vector2.ZERO
 static var _dir := Vector2.ZERO  ## 걷는 손가락이 민 방향 (0 = 톡·모으기, INF = 튕긴 뒤)
 static var _far := 0.0
 static var _push_at := -INF
+static var _rest_at := -INF
 static var _casts: Array = []
 static var _state := ""
 static var _hot := false
@@ -45,6 +46,8 @@ static func reset() -> void:
 	_bot = null
 	_down = false
 	_t = -INF
+	_push_at = -INF
+	_rest_at = -INF
 
 
 ## 이 판에 진짜 손 받는 곳이 있나.
@@ -234,14 +237,22 @@ static func finish(want: Vector2, away: bool) -> void:
 			_up("쉼")
 		elif _dir != Vector2.INF and _slide(_ctrl.touch_input.get_anchor()):
 			_dir = Vector2.INF
+			_rest_at = _t
 		_bot.player.set_move_input(Vector2.ZERO)
 		return
 	var d := want.normalized()
+	var flicked := _ctrl.last_flick_time
+	var why := "댄 지 %.2f 튕긴 지 %.2f" % [_t - _push_at, _t - flicked]
 	var there := _push(d)
+	there = there or _ctrl.last_flick_time != flicked
 	var got := Vector2.ZERO if _held() else _ctrl.touch_input.get_move_vector()
 	_bot.player.set_move_input(got)
 	if there:  # 돌리는 중은 어긋남이 아니다
 		_count("걷기")
+		if _ctrl.last_flick_time != flicked:  # 걷던 손가락이 튕김으로 읽혀 봇이 바라지 않은 내닫기가 나갔다
+			_miss("걷기가 튕김으로 읽힘", why)
+			_dir = Vector2.INF
+			return
 		if got.length() < 0.01 or got.normalized().dot(d) < 0.97:
 			_miss("걷기: 방향", "%.2f %.0f도" % [got.length(), rad_to_deg(got.angle_to(d))])
 
@@ -251,6 +262,8 @@ static func _push(d: Vector2) -> bool:
 	var a := _ctrl.touch_input.get_anchor()
 	if _down and _dir == Vector2.INF:  # 튕긴 뒤: 앵커가 손가락 자리로 옮겨 왔다
 		_set_walk(d)
+		if _t - _rest_at <= SETTLE:  # 방금 가운데로 모은 손가락: 확 밀면 튕김이다
+			return _slide(a + d * WALK)
 		_drag(a + d * WALK)
 		return true
 	if _down and _dir != Vector2.ZERO:
@@ -272,9 +285,11 @@ static func _set_walk(d: Vector2) -> void:
 	_push_at = _t
 
 
-## 한 틱에 옮길 수 있는 만큼만. 방금 튕긴 뒤(꺾어 잇는 튕김이 쉬울 때)는 반만.
+## 한 틱에 옮길 수 있는 만큼만: 막 민 뒤(그 거리가 아직 판정 창 안)는 거의 그대로, 튕긴 뒤 0.8초(다시 대서 튕김이 쉬울 때)는 반만.
 static func _step() -> float:
-	return SLIDE * 0.5 if _t - _ctrl.last_flick_time < 0.55 else SLIDE
+	if _t - _push_at <= SETTLE:
+		return 1.0
+	return SLIDE * 0.5 if _t - _ctrl.last_flick_time < 0.85 else SLIDE
 
 
 static func _slide(to: Vector2) -> bool:
