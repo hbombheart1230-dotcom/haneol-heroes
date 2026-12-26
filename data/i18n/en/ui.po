@@ -1641,8 +1641,11 @@ msgstr "Endless"
 msgid "쓰러질 때까지 몰려온다"
 msgstr "They come until you fall"
 
-msgid "중장과 대장만 끝없이 온다"
-msgstr "Captains and commanders, no end"
+msgid "보통에서 지옥까지 이어 싸운다"
+msgstr "Normal to Hell, one long hunt"
+
+msgid "끝없는 싸움 난이도"
+msgstr "Endless difficulty"
 
 msgid "아직 기록 없음"
 msgstr "No record yet"

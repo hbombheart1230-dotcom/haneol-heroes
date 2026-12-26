@@ -1,9 +1,11 @@
 extends "res://tools/sim/game_autopilot.gd"
 ## 적장 사냥 자동 진행 (메인 12-23): 진짜 게임 판으로 적장 사냥을 쓰러질 때까지, 몇 칸까지 가는지와 칸마다 걸린 시간을 적는다.
-## 영웅 HH_AP_HERO (- 로 여럿, 비면 넷), 씨앗 HH_AP_SEED_BASE·HH_AP_SEED_N, HH_AP_MISS, HH_AP_DIFFICULTY. 세로 HH_AP_PORTRAIT=1.
-## 촬영: HH_HUNT_FILM=1 + 인자 <출력 폴더> — HH_HUNT_AT째 칸 (0부터)에서 시작해 HH_HUNT_FILM_SECS초 (기본 30)를 그리기 두 프레임마다 한 장
-## (HH_HUNT_BOSSES=전장-전장 이면 그 칸의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
-## 줄: [hunt] 영웅 diff 난이도 miss % seed s steps n secs t end WIN|LOSE|TIMEOUT died 자리 | 칸마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
+## 영웅 HH_AP_HERO (- 로 여럿, 비면 넷), 씨앗 HH_AP_SEED_BASE·HH_AP_SEED_N, HH_AP_MISS. 세로 HH_AP_PORTRAIT=1. 난이도는 차례가 정한다 (늘 보통에서 시작, 12-26).
+## HH_HUNT_AT=k: k째 싸움 (0부터)에서 시작. HH_HUNT_LAST=k: k째 싸움까지 이기면 끝. HH_HUNT_FELL=초: 싸움마다 그 초 뒤 적장을 쓰러뜨리고 영웅 체력은 채운다 (오류·남는 것 찾기 전용, 세기 재기 아님).
+## 촬영: HH_HUNT_FILM=1 + 인자 <출력 폴더> — HH_HUNT_AT째 싸움에서 시작해 HH_HUNT_FILM_SECS초 (기본 30)를 그리기 두 프레임마다 한 장
+## (HH_HUNT_BOSSES=전장-전장 이면 그 싸움의 대장을 정해서) <출력>/film/f_NNN.png + times.txt (capture.yml fixed_fps=60, HH_AP_SPEED=1 → 초당 30장 제 속도). 찍는 동안 영웅 체력은 채워 둔다.
+## 줄: [hunt] 영웅 miss % seed s from 시작 싸움 steps n at 난이도 secs t end LOSE|TIMEOUT|LAST died 적장 | 싸움마다 이긴 시각:남은 체력%:경지:입은 패 수 ...
+## 줄: [hunt-left] 싸움이 시작될 때마다: 생성기 밑의 것·노드·자료 수와 메모리 (앞 적장 것이 쌓이면 여기서 늘어난다)
 
 ## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
 const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
@@ -11,7 +13,9 @@ var _kept: FoeHuntData  # 쥐고 있어야 바꾼 값이 남는다 (load는 아�
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 var _marks: Array = []
-var _go_next := false
+var _at_step := -1
+var _full := 0.0  # 원래 시간 한도 (HH_HUNT_LAST로 끝낸 판 뒤 되돌린다)
+var _fight_from := 0.0
 ## 이 전장에서 잃은 체력: "적:까닭" → [합, 번 수, 거리 합]. 마지막에 맞은 것과 그때 거리.
 var _dmg := {}
 var _hp := -1
@@ -57,7 +61,6 @@ func _run() -> void:
 		print("[hunt] film frames %d" % _frames)
 	print("[hunt] done")
 	FoeHunt.stop()
-	FoeHuntRun.reload = Callable()
 	if current_scene:
 		current_scene.queue_free()
 	await _wait(5)
@@ -76,30 +79,27 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 		for slot in h.campaign.slots:
 			have.append(slot.id)
 	FoeHunt.setup(hero, heroes, have, s)
-	FoeHunt.difficulty_id = StringName(plan().get("difficulty", "normal"))
 	SideMode.active = SideMode.HUNT
+	FoeHunt.stage_index = int(OS.get_environment("HH_HUNT_AT"))
+	FoeHunt._aim()
 	if _film != "":
-		FoeHunt.stage_index = int(OS.get_environment("HH_HUNT_AT"))
 		var g := FoeHunt.rung(FoeHunt.stage_index)
 		var want := OS.get_environment("HH_HUNT_BOSSES").split("-", false)  # 찍을 대장을 정한다 (전장 id, - 로 여럿)
 		if not want.is_empty():
-			g = {"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}
+			g = g.merged({"host": StringName(want[0]), "bosses": Array(want).map(func(x: String) -> StringName: return StringName(x)), "mids": []}, true)
 			FoeHunt.rungs[FoeHunt.stage_index] = g
 		print("[hunt] film 칸 %d 대장 %s 중장 %s" % [FoeHunt.stage_index, g["bosses"], FoeHuntPlan.mids(g).map(func(e: EnemyData) -> StringName: return e.id)])
-	FoeHuntRun.reload = func() -> void:  # 장면 새로 열기 대신: 이 판을 닫고 다음 _one이 연다
-		_go_next = true
-		current_scene.state.boss_defeated()
-	while true:
-		_go_next = false
-		_dmg = {}
-		_hp = -1
-		_last = "-"
-		_stage = String(FoeHunt.stage_id())
-		r = await _one(load("res://data/stages/%s.tres" % _stage) as StageTheme, hero_path, s + 100 * FoeHunt.stage_index, miss)
-		if not _go_next:
-			break
-	print("[hunt] %s diff %s miss %d seed %d steps %d secs %.0f end %s died %s | %s" % [hero.id, FoeHunt.difficulty_id, roundi(miss * 100.0), s,
-		_marks.size(), float(r["total"]), r["result"], "%s/%s" % [_stage, r["died"]] if r["result"] != "WIN" else "-", " ".join(_marks)])
+	_full = maxf(_full, _limit)
+	_limit = _full
+	_at_step = -1
+	_dmg = {}
+	_hp = -1
+	_last = "-"
+	_stage = String(FoeHunt.stage_id())
+	var from := FoeHunt.stage_index
+	r = await _one(load("res://data/stages/%s.tres" % _stage) as StageTheme, hero_path, s, miss)
+	print("[hunt] %s miss %d seed %d from %d steps %d at %s secs %.0f end %s died %s | %s" % [hero.id, roundi(miss * 100.0), s, from,
+		_marks.size(), FoeHunt.difficulty_id, float(r["total"]), r["result"], ",".join(FoeHuntPlan.names(FoeHunt.rung(FoeHunt.stage_index))), " ".join(_marks)])
 	print("[hunt-dmg] %s seed %d %s/%s %s" % [hero.id, s, _stage, r["died"], _dmg_line()])
 	var t := maxf(_f["secs"], 0.001)  # 대장이 살아 있던 동안: 붙어 있던 몫 · 휘청 수와 시간 · 깎은 양
 	print("[hunt-fight] %s seed %d boss_secs %.0f near %d%% stag_n %d stag_secs %.1f dealt %d per_sec %.1f per_near_sec %.1f" % [hero.id, s, _f["secs"],
@@ -170,8 +170,6 @@ func _cards(m: Node) -> int:
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
-	if _go_next:  # 이미 다음 전장으로 넘긴 뒤: 이 판으로 칸을 세지 않는다
-		return
 	_note_damage(bot.player)
 	_note_fight(m, bot.player)
 	if _film != "":
@@ -183,12 +181,36 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			m.state.player_died()
 			return
 	var run := FoeHuntRun.of(m)
-	var n := FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage)
+	if run == null:
+		return
+	if run.step == FoeHuntRun.Step.FIGHT and _at_step != FoeHunt.stage_index:
+		_at_step = FoeHunt.stage_index
+		_fight_from = m.state.elapsed
+		_dmg = {}
+		_stage = String(FoeHunt.stage_id())
+		_left_line(m, run)
+	var n := FoeHunt.steps_won(m.spawner.waves, run.won_stage) - int(OS.get_environment("HH_HUNT_AT"))
 	while _marks.size() < n:
 		_marks.append("%.0f:%d:%d:%d" % [m.state.elapsed, roundi(100.0 * bot.player.health.current / maxf(bot.player.health.max, 1.0)), m.progress.level, _cards(m)])
-	if run and run.won_stage:  # 떠나는 중: 봇은 쉰다 (패는 _one이 고른다)
+	var last := OS.get_environment("HH_HUNT_LAST")
+	if last != "" and run.won_stage and FoeHunt.stage_index >= int(last):
+		_limit = 0.0
 		return
+	var fell := OS.get_environment("HH_HUNT_FELL")
+	if fell != "":
+		bot.player.health.current = bot.player.health.max
+		if run.step == FoeHuntRun.Step.FIGHT and run._queue.is_empty() and m.state.elapsed - _fight_from > float(fell):
+			for e: Enemy in bot.enemies():
+				if e.data.is_boss or e.data.boss_feel:
+					e.health.kill()
 	super(m, bot, zh, tally, tap, miss, r)
+
+
+## 싸움이 시작될 때 남아 있는 것: 앞 적장 것이 쌓이지 않나.
+func _left_line(m: Node, run: FoeHuntRun) -> void:
+	print("[hunt-left] step %d level %d/%d draws %s foes %s | under %d nodes %d res %d objects %d mem %.0fMB t %.0f" % [FoeHunt.stage_index, int(run.rung["level"]),
+		m.spawner.difficulty_mode, run.rung["draws"], ",".join(FoeHuntPlan.names(run.rung)), m.spawner.get_child_count(), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), OS.get_static_memory_usage() / 1048576.0, m.state.elapsed])
 
 
 ## 촬영: 그리기 두 프레임마다 한 장 (세로 반 크기).

@@ -51,6 +51,22 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	return found
 
 
+## 판 도중에 적이 바뀔 때 (적장 사냥의 다음 싸움): 그 적들의 효과만 더 예열한다. 설정 자원·글자는 판 시작에 했다.
+static func more(parent: Node, foes: Array) -> void:
+	if not enabled or parent == null or foes.is_empty():
+		return
+	var found := collect(foes)
+	prepare(found)
+	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
+		PowderSmoke.warm()
+	if skip.has("draw"):
+		return
+	var layer := FxWarmupLayer.new()
+	layer.textures = found["textures"]
+	layer.flow = found["flow"]
+	parent.add_child(layer)
+
+
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
 ## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고 새 글자마다 다시 올린다 — 싸우는 중이면 폰(S20)이 그 틀에 멈칫했다 (끊김 12-05).
 static func warm_texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:

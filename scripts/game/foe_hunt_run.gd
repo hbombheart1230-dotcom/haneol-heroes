@@ -1,54 +1,48 @@
 class_name FoeHuntRun
 extends Node
-## 적장 사냥 한 칸의 진행 (FoeHunt.begin이 Main에 붙인다): 넘겨받은 것 입히기, 같이 오는 적장 세우기,
-## 칸의 적장이 모두 쓰러진 뒤 회복·패 → 먹 덮기 → 다음 칸.
-## 칸의 끝 = 그 칸의 적장 (중장·대장)이 모두 쓰러짐 (메인 12-24: 대장 하나가 쓰러졌다고 끝나지 않는다).
+## 적장 사냥의 진행 (FoeHunt.begin이 Main에 붙인다): 한 판이 끊기지 않고 이어진다 (사용자 12-26 "이어 싸우게").
+## 싸움 → 적장이 모두 쓰러짐 → 짧은 처치 연출 → 그 자리에서 패 → 닫히고 rest_time 뒤 다음 적장이 화면 밖에서 걸어 들어옴.
+## 장면을 다시 열지 않으므로 앞 적장의 것은 FoeHuntSweep이, 난이도와 적 자료는 FoeHuntLevel이 바꾼다.
+## 물결 흐름은 쓰지 않는다: 싸우는 동안 WaveRunner는 BOSS, 그 사이는 끝나지 않는 BOSS_WAIT (패를 고를 수 있는 때).
 
 const NODE_NAME := "FoeHuntRun"
 
+enum Step { OPEN, REST, FIGHT, FALL, CARDS }
+
 var main: Node
-## 이 칸의 적장을 모두 잡았는지.
+var step := Step.OPEN
+## 이 싸움을 이겼는지 (마지막 적장이 쓰러진 때부터 다음 차례로 넘어갈 때까지 참: 기록의 이긴 수가 여기서 하나 는다).
 var won_stage := false
-## 이 칸 (FoeHunt.rung).
+## 이 싸움 (FoeHunt.rung).
 var rung := {}
-var _seen := false
-var _ending := false
-var _joined := false
-var _base := 0
-var _leaving := false
-var _waiting := false
-var _started := false
+var words: FoeHuntWords
+var _left_s := 0.0
+## 아직 안 나온 적장: [남은 초, 자료, 대장인가].
+var _queue: Array = []
+var _last: Enemy
 var _fetch_in := 0.0
-## 장면을 새로 여는 일 (시뮬·시험은 바꿔 끼운다).
-static var reload: Callable
 
 
 static func attach(m: Node) -> FoeHuntRun:
 	var r := FoeHuntRun.new()
 	r.name = NODE_NAME
 	r.main = m
-	r._base = m.build.order.size()
+	r.process_mode = Node.PROCESS_MODE_PAUSABLE  # main은 ALWAYS: 패·설정으로 멈춘 동안 다음 적장이 나오지 않게
 	m.add_child(r)
 	if m.run_config and m.run_config.levels:  # 이 판 몫 사본 (Main이 run_config를 판마다 복사한다)
-		m.run_config.levels = levels_for(m.run_config.levels, FoeHunt.data())
-	FoeHuntCarry.give(m, FoeHunt.carry)
+		m.run_config.levels = levels_for(m.run_config.levels, FoeHunt.data(), true)
 	r.rung = FoeHunt.rung(FoeHunt.stage_index)
-	var sp: EnemySpawner = m.spawner
-	if sp and (r.rung.get("bosses", []) as Array).is_empty():
-		sp.boss_data = null  # 중장만 오는 칸: 대장 자리 비움
-	elif sp:
-		if sp.waves:
-			sp.waves.jump_to_boss()  # 대장이 있는 칸: 빈 물결을 건너 바로
-		sp.boss_spawned.connect(r._join)
-	r._arrive()
+	r.words = FoeHuntWords.attach(m)
+	r._wait()
 	return r
 
 
-static func levels_for(src: LevelRules, d: FoeHuntData) -> LevelRules:
+## 싸움 뒤 숨 고르기의 패 규칙 (사본). had_boss: 대장을 이긴 뒤인가.
+static func levels_for(src: LevelRules, d: FoeHuntData, had_boss: bool) -> LevelRules:
 	var l := src.duplicate() as LevelRules
-	l.picks_per_break = d.picks_per_break
-	l.cards_per_break = d.cards_per_break
-	l.last_break_picks = d.last_break_picks
+	l.picks_per_break = FoeHuntData.of(d.picks, had_boss)
+	l.cards_per_break = FoeHuntData.of(d.cards, had_boss)
+	l.last_break_picks = l.picks_per_break
 	l.boss_extra_cards = 0  # 대장을 잡은 뒤에 고르니 미리 줄 몫이 없다 (BossNoCards)
 	return l
 
@@ -57,157 +51,166 @@ static func of(m: Node) -> FoeHuntRun:
 	return m.get_node_or_null(NODE_NAME) as FoeHuntRun if m else null
 
 
-## 주인 대장이 나타남: 같이 오는 다른 전장의 대장·중장을 세운다 (대장은 바로 곁에, 중장은 예고를 거쳐 조금 뒤).
-func _join(host: Enemy) -> void:
-	var sp: EnemySpawner = main.spawner
-	if _joined or sp == null or not is_instance_valid(host):
+func _physics_process(delta: float) -> void:
+	if not main.state.is_playing():
 		return
-	_joined = true
+	_ahead(delta)
+	match step:
+		Step.OPEN:  # 첫 싸움 앞: 패 몇 장 (장면이 다 선 뒤)
+			if not main.is_choosing():
+				RunOffers.offer_lesson(main, 0, FoeHunt.data().start_picks)
+				_rest()
+		Step.REST:
+			if main.is_choosing():
+				return
+			_left_s -= delta
+			if _left_s <= 0.0:
+				_fight()
+		Step.FIGHT:
+			_enter(delta)
+			if _queue.is_empty() and FoeHunt.commanders_left(main.spawner) == 0:
+				_fall()
+		Step.FALL:
+			_left_s -= delta
+			if _left_s <= 0.0:
+				_cards()
+		Step.CARDS:
+			if not main.is_choosing():
+				_next()
+
+
+func had_boss() -> bool:
+	return not (rung.get("bosses", []) as Array).is_empty()
+
+
+## 물결 흐름을 세워 둔다: 저절로 아무것도 안 나오고 패는 고를 수 있다.
+func _wait() -> void:
+	var w: WaveRunner = main.spawner.waves if main.spawner else null
+	if w:
+		w.jump_to_boss()
+		w._timer = INF
+
+
+func _rest() -> void:
+	step = Step.REST
+	_left_s = FoeHunt.data().rest_time
+
+
+## 싸움 시작: 적장들을 join_gap씩 띄워 들인다.
+func _fight() -> void:
+	var sp: EnemySpawner = main.spawner
 	var d := FoeHunt.data()
-	var at := host.global_position
+	step = Step.FIGHT
+	_fetch_in = 0.0
+	_last = null
+	sp.active = true
+	if sp.waves:
+		sp.waves.phase = WaveRunner.Phase.BOSS
+		sp.waves.data.boss_xp_mult = sp.waves.data.xp_mult * d.xp_of(FoeHunt.stage_index)
+	_queue = []
 	var ids: Array = rung.get("bosses", [])
-	for k in range(1, ids.size()):
-		var src := FoeHuntPlan.boss(ids[k])
-		if src == null:
-			continue
-		var kit: EnemyData = StageApply.boss_kit(main, src)
-		var e := sp.spawn_at(sp.data_scaler.call(kit) if sp.data_scaler.is_valid() else kit, sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2))
-		if e:
-			BossStaging.attach(sp, e)
-			var banner := main.get_node_or_null("HUD/BossBanner") as BossBanner
-			if banner:
-				banner.join(e)  # 둘째 대장 이름도 등장 띠에 (메인 12-24)
-	var mids := FoeHuntPlan.mids(rung)
-	for k in mids.size():
-		SpawnWaves.warn(sp, mids[k], sp.near_point(at, d.join_apart * 0.8, d.join_apart * 1.2), true, d.join_gap * (k + 1))
+	for k in ids.size():
+		var kit: EnemyData = sp.boss_data
+		if k > 0:
+			kit = StageApply.boss_kit(main, FoeHuntPlan.boss(ids[k]))
+			kit = sp.data_scaler.call(kit)
+		_queue.append([d.join_gap * _queue.size(), kit, true])
+	for e in FoeHuntPlan.mids(rung):
+		_queue.append([d.join_gap * _queue.size(), sp.elite_scaler.call(e), false])
+	if words:
+		words.names(FoeHuntPlan.names(rung))
+		if bool(rung.get("opens", false)):
+			words.level(int(rung["level"]))
+	_enter(0.0)
 
 
-## 대장 하나가 쓰러짐 (RunOffers): 남은 적장이 있으면 싸움이 이어지고, 마지막이면 처치 연출 → 승리 동작 → 칸 끝.
-func commander_down(e: Enemy) -> void:
-	if _ending or won_stage or _left(e) > 0:
-		return
-	_ending = true
-	BossStaging.finish(e, func() -> void: HeroVictory.play(main, main.player, boss_down))
-
-
-## 살아 있는 적장 + 나타나는 중인 적장 (예고).
-func _left(except: Enemy = null) -> int:
+## 차례가 된 적장을 화면 밖에 세운다 (걸어 들어온다. 화면 밖 자리가 없으면 화면 안 먼 곳).
+func _enter(delta: float) -> void:
 	var sp: EnemySpawner = main.spawner
-	return FoeHunt.commanders_left(sp, except) + (sp._warnings if sp else 0)
-
-
-## 마지막 적장이 중장이었거나 중장만 오는 칸: 모두 쓰러지면 칸 끝 (대장이 있던 칸은 승리 동작을 거쳐).
-func _watch() -> void:
-	if won_stage or _ending or main.spawner == null or not main.state.is_playing():
-		return
-	if _left() > 0:
-		_seen = true
-	elif _seen:
-		_ending = true
-		if (rung.get("bosses", []) as Array).is_empty():
-			boss_down()
+	for q in _queue:
+		q[0] -= delta
+	while not _queue.is_empty() and _queue[0][0] <= 0.0:
+		var q: Array = _queue.pop_front()
+		var kit: EnemyData = q[1]
+		var at := entry_point(sp, kit)
+		if q[2]:
+			var e := sp.spawn_at(kit, at)
+			if e:
+				sp.boss_spawned_once = true  # BossNoCards: 살아 있는 대장을 본다
+				BossStaging.attach(sp, e)
+				sp.boss_spawned.emit(e)
 		else:
-			HeroVictory.play(main, main.player, boss_down)
+			sp.spawn_elite(at, kit)
 
 
-## 칸의 적장이 모두 쓰러진 뒤: 다음이 잠겼으면(맛보기 끝) 판을 끝내고, 아니면 채우고 고른 뒤 떠난다.
-func boss_down() -> void:
-	if won_stage or not main.state.is_playing():
-		return
+static func entry_point(sp: EnemySpawner, kit: EnemyData) -> Vector2:
+	var center := sp.target.global_position
+	var ws: WaveSetData = sp.waves.data if sp.waves else WaveSetData.new()
+	var at := SpawnEntry.walk_in_point(sp, center, WaveData.new(), ws, kit)
+	return at if at != Vector2.INF else sp.near_point(center, sp.ring_min, sp.ring_max)
+
+
+## 대장 하나가 쓰러짐 (RunOffers). 끝은 _physics_process가 본다 (남은 적장이 없을 때).
+func commander_down(e: Enemy) -> void:
+	_last = e
+
+
+## 마지막 적장이 쓰러짐: 남은 물건을 거두고 잠깐 느려졌다가 패. 조작은 멈추지 않는다.
+func _fall() -> void:
+	var d := FoeHunt.data()
+	step = Step.FALL
+	_left_s = d.fall_time
 	won_stage = true
+	_wait()
+	var s := BossStaging.of(_last) if is_instance_valid(_last) else null
+	if s:
+		s.play_finale(Callable(), false)  # 남은 물건·화살 정리만 (승리 연출 없음)
+	main.spawner.finale_until_ms = 0
+	FoeHuntSweep.danger(main)
+	var p: Player = main.player
+	p.grant_invulnerability(d.fall_time)
+	if is_inside_tree():
+		GameTime.stop_world(get_tree(), d.fall_slow, d.fall_slow_scale, d.fall_slow, false, 0.0, &"hunt_fall")
+	RunLevels.heal_by(p, roundi(p.health.max * d.heal), true)
+
+
+## 그 자리에서 패. 다음이 잠겼으면(맛보기 끝) 판을 끝낸다. 고르는 동안 다음 적장의 난이도와 그림을 바꾼다.
+func _cards() -> void:
+	var d := FoeHunt.data()
+	step = Step.CARDS
 	if FoeHunt.next_locked():
 		main.state.boss_defeated()
 		return
-	if main.spawner:
-		main.spawner.active = false
-	var p: Player = main.player
-	var tc: Node = main.get_node_or_null("TouchController")
-	if tc:  # 승리 동작(HeroVictory)이 잠근 조작을 되돌린다: 떠나기 전 패를 고르고 걸을 수 있게
-		tc.set_process_unhandled_input(true)
-		tc.set_physics_process(true)
-	p.grant_invulnerability(3600.0)  # 떠날 때까지: 남은 졸개·탄에 쓰러지지 않게 (다음 전장은 새 영웅 노드)
-	RunLevels.heal_by(p, roundi(p.health.max * FoeHunt.data().heal), true)
-	main.major_pending = mini(main.major_pending + 1, 2)  # 칸을 깨면 큰 변형 하나 (중장 몫까지 한 칸에 둘까지)
-	main.progress.pending += maxi(FoeHunt.data().rung_cards, 0)  # 칸마다 더 고르기 (힘, 메인 12-24)
-	main.break_picks = main.levels.plan_break(true) + main.major_pending
-	_waiting = true
+	var boss := had_boss()
+	if main.run_config and main.run_config.levels:
+		main.run_config.levels = levels_for(main.run_config.levels, d, boss)
+	main.major_pending = FoeHuntData.of(d.majors, boss)
+	main.progress.pending += FoeHuntData.of(d.rung_cards, boss)
+	main.break_picks = main.levels.plan_break(false) + main.major_pending
 	RunOffers.offer_after_beat(main)
+	FoeHuntLevel.warm(main, FoeHunt.rung(FoeHunt.stage_index + 1))
 
 
-func _process(_delta: float) -> void:
-	_one_text_at_a_time()
-	_ahead(_delta)
-	if not _started and main.state.is_playing() and not main.is_choosing():  # 첫 칸: 싸우기 전에 패 몇 장 (장면이 다 선 뒤)
-		_started = true
-		if FoeHunt.stage_index == 0:
-			RunOffers.offer_lesson(main, 0, FoeHunt.data().start_picks)
-	_watch()
-	if _waiting and not _leaving and not main.is_choosing():
-		_leave()
+func _next() -> void:
+	FoeHunt.advance()
+	won_stage = false
+	rung = FoeHunt.rung(FoeHunt.stage_index)
+	FoeHuntSweep.all(main)
+	FoeHuntLevel.apply(main, rung)
+	SheetPreload.foes(FoeHuntPlan.foes(rung))
+	_wait()
+	_rest()
 
 
-## 두 대장의 예고 엇갈림 + 다음 칸 미리 읽기 (싸우는 동안 뒤에서).
+## 두 대장의 예고 엇갈림 + 다음 적장 미리 읽기 (싸우는 동안 뒤에서).
 func _ahead(delta: float) -> void:
 	var d := FoeHunt.data()
-	if (rung.get("bosses", []) as Array).size() > 1:
+	if step == Step.FIGHT and int((rung.get("bosses", []) as Array).size()) > 1:
 		BossTurns.stagger(get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).filter(func(e: Enemy) -> bool: return e.data and e.data.is_boss), d.tell_gap)
 	if _fetch_in < 0.0:
 		FoeHuntAhead.poll()
-		return
-	if not main.state.is_playing() or main.is_choosing():
-		return
-	_fetch_in += delta
-	if _fetch_in >= d.ahead_after:
-		_fetch_in = -1.0
-		FoeHuntAhead.fetch(FoeHuntPlan.files(FoeHunt.rung(FoeHunt.stage_index + 1)))
-
-
-func _leave() -> void:
-	_leaving = true
-	var next := FoeHuntCarry.take(main, _base)
-	var view := _view()
-	var go := func() -> void:
-		FoeHunt.advance(next)
-		if reload.is_valid():
-			reload.call()
-		else:
-			main.restart()
-	if view == null:
-		go.call()
-		return
-	var t := create_tween()
-	t.tween_property(view, "cover", 1.0, FoeHunt.data().cover_time)
-	t.tween_callback(go)
-
-
-## 글은 한 번에 하나: 구역 이름·처음 안내가 떠 있는 동안 칸 알림을 미루고, 패를 고르기 시작하면 '물결 끝' 띠를 거둔다
-## (고른 패 이름이 같은 자리에 떠오른다).
-func _one_text_at_a_time() -> void:
-	if main.hud == null:
-		return
-	var view := _view()
-	var tip := FirstTimeTip.instance if is_instance_valid(FirstTimeTip.instance) else null
-	main.hud.banner_hold = (view != null and view.title_showing()) or (tip != null and tip.is_showing())
-	if tip:
-		tip.wait = main.hud.stage_title_alpha() > 0.0 or main.hud.wave_banner_busy()
-	if main.seal_choice and main.seal_choice.is_open():
-		main.hud.drop_wave_clear()
-
-
-## 새 전장에 닿음: 둘째 전장부터 먹이 걷히며 전장 이름.
-func _arrive() -> void:
-	var view := _view()
-	if view == null or FoeHunt.stage_index == 0:
-		return
-	var d := FoeHunt.data()
-	view.cover = 1.0
-	create_tween().tween_property(view, "cover", 0.0, d.uncover_time)
-	if main.hud:  # 전장 이름 띠를 새 전장에서도 처음처럼 (판 시각은 이어지므로 여기서부터 센다)
-		main.hud.stage_title_from = main.state.elapsed
-
-
-func _view() -> ZoneHopView:
-	for c in main.get_children():
-		if c is ZoneHop:
-			return (c as ZoneHop).view
-	return null
+	elif step == Step.FIGHT:
+		_fetch_in += delta
+		if _fetch_in >= d.ahead_after:
+			_fetch_in = -1.0
+			FoeHuntAhead.fetch(FoeHuntPlan.files(FoeHunt.rung(FoeHunt.stage_index + 1)))

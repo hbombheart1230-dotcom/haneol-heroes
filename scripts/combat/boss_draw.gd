@@ -44,8 +44,9 @@ static func level_of(m: Object) -> int:
 
 
 ## 묶음에서 n개 (씨앗 고정, 제어 상한·금지 짝을 지킨다). 묶음이 작아 다 못 채우면 채운 만큼.
+## loose: 제어 기술 수를 안 가린다 (적장 사냥의 대장: 갈수록 제 기술이 다 나온다. 셋 다 제어인 대장이 있어, 12-27).
 ## base: 보스 바탕 공격 (뽑기 아닌 것). 그 draw_tags와도 금지 짝이면 뽑지 않는다 (바탕 장치 ↔ 뽑기, 0.4.4).
-static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = []) -> Array[EnemyAttackData]:
+static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = [], loose: bool = false) -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []
 	if pool == null or n <= 0:
 		return out
@@ -60,26 +61,26 @@ static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = []) -> Arr
 	for s in order:
 		if out.size() >= n:
 			break
-		if s is EnemyAttackData and allowed(pool, out, s, base):
+		if s is EnemyAttackData and allowed(pool, out, s, base, loose):
 			out.append(s)
 	return out
 
 
 ## chosen에 s를 더해도 되나: 같은 기술 아님, 제어 상한, 금지 짝 (뽑은 것끼리, 그리고 바탕 공격 base와도).
-static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData, base: Array = []) -> bool:
+static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData, base: Array = [], loose: bool = false) -> bool:
 	if FoeHuntOnly.skips(s):  # 적장 사냥: 졸병을 부르기만 하는 기술은 안 뽑는다 (그 자리에 다른 기술)
 		return false
 	if s in chosen:
 		return false
-	if "control" in s.draw_tags:
+	if "control" in s.draw_tags and not loose:
 		var controls := chosen.filter(func(c: EnemyAttackData) -> bool: return "control" in c.draw_tags).size()
 		if controls >= pool.max_control:
 			return false
 	for c in chosen:
-		if forbidden_pair(pool, c, s):
+		if forbidden_pair(pool, c, s, loose):
 			return false
 	for b in base:
-		if b is EnemyAttackData and not b.draw_tags.is_empty() and forbidden_pair(pool, b, s):
+		if b is EnemyAttackData and not b.draw_tags.is_empty() and forbidden_pair(pool, b, s, loose):
 			return false
 	return true
 
@@ -101,10 +102,12 @@ static func base_attacks(boss: EnemyData) -> Array[EnemyAttackData]:
 	return out
 
 
-static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttackData) -> bool:
+static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttackData, loose: bool = false) -> bool:
 	for f in pool.forbidden:
 		var ab := f.split("+")
 		if ab.size() != 2:
+			continue
+		if loose and ab[0] == "control" and ab[1] == "control":
 			continue
 		if (ab[0] in a.draw_tags and ab[1] in b.draw_tags) or (ab[1] in a.draw_tags and ab[0] in b.draw_tags):
 			return true
@@ -123,7 +126,7 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode:
 	if feel.draw_pool:
 		var base := base_attacks(boss)
 		base.append_array(group)
-		picks = pick(feel.draw_pool, n if n >= 0 else draws_on(feel.draw_pool, level, mode), seed, base)
+		picks = pick(feel.draw_pool, n if n >= 0 else draws_on(feel.draw_pool, level, mode), seed, base, FoeHunt.on() and boss.is_boss)
 	var extra := feel.extra_phase if feel.extra_phase and (mode if mode >= 0 else level) >= feel.extra_phase_from else null
 	var follow := feel.smarts_follow if feel.smarts_follow and level >= feel.smarts_follow_from else null
 	# 둘째 고리는 지옥만 (난이도를 알면): 똑똑함 칸은 보통에서도 3까지 올라 읽는 수가 새던 것 (boss_difficulty_tools_12-04)
