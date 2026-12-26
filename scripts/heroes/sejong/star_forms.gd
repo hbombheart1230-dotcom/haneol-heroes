@@ -55,6 +55,11 @@ static func link_k(s: ConstellationSkill) -> float:
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share * 2.0 / s.link_light.link_width
 
 
+## 변형의 한 방이 터졌나 (갈라진 땅이 그때 한 번 더 빛난다).
+static func landed(form: Node2D) -> bool:
+	return (form as StarGatherFx).struck if form is StarGatherFx else form is StarPopFx and (form as StarPopFx).popped
+
+
 ## 반환: 만든 그림 (없으면 null). 구역을 넘거나 쓰러지면 부른 쪽이 지운다.
 static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> Node2D:
 	if not picked(s) or pts.is_empty() or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
