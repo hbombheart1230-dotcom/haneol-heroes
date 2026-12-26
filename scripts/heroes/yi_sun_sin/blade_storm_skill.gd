@@ -17,6 +17,9 @@ extends SkillDef
 ## 각이 좁아진 만큼 칼 한 번의 피해를 채우는 배율 (넓게 장 수마다, 0장 = 1). 완성(둘 다 끝)은 done_dmg_k. 31과 대장 ±5% (32 재기, 12-26).
 @export var stage_dmg_k: PackedFloat32Array = PackedFloat32Array()
 @export var done_dmg_k: float = 0.0
+## 완성에서 졸병(대장·중장 아닌 적)만 더 얹는 배율 (붙은 떼를 뚫는 힘이 줄어든 몫, 대장 몫은 그대로).
+@export var done_crowd_k: float = 1.0
+var crowd_k: float = 1.0
 ## 모은 만큼 (charge_scaling 곡선 k): 칼 수 x~y, 걸리는 시간 x~y초 (첫 칼 ~ 마지막 큰 칼).
 @export var cuts: Vector2i = Vector2i(8, 18)
 @export var cut_time: Vector2 = Vector2(0.6, 1.1)
@@ -171,6 +174,8 @@ func aim(ctx: SkillContext) -> Vector2:
 
 ## 맞는 적에 따른 피해 (대장이면 boss_k배).
 func _vs(en: Node, dmg: int) -> int:
+	if crowd_k != 1.0 and en is Enemy and StrongestFoe.rank(en as Enemy) < 2:
+		dmg = maxi(roundi(dmg * crowd_k), 1)
 	return maxi(roundi(dmg * boss_k), 1) if boss_k != 1.0 and en is Enemy and (en as Enemy).data != null and (en as Enemy).data.is_boss else dmg
 
 
@@ -388,21 +393,6 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _
 	return true
 
 
-## 넓게 장 수에 맞는 끝·각을 얹은 사본 (stage_* 가 비면 d 그대로). SkillGrowthData.scaled_def의 마지막 단계.
+## 넓게 장 수에 맞는 끝·각·피해를 얹은 사본 (표가 비면 d 그대로). SkillGrowthData.scaled_def의 마지막 단계 (셈은 BladeStormStages).
 static func staged(d: BladeStormSkill) -> BladeStormSkill:
-	if d == null or (d.stage_reach.is_empty() and d.stage_deg.is_empty() and d.stage_dmg_k.is_empty()):
-		return d
-	var c := d.duplicate() as BladeStormSkill
-	if not d.stage_reach.is_empty():
-		c.radius = GrowthStep.k(d.stage_reach, d.vfx_level, d.radius)
-	if not d.stage_deg.is_empty():
-		c.cone_deg = GrowthStep.k(d.stage_deg, d.vfx_level, d.cone_deg)
-	var k := 1.0
-	if d.done_dmg_k > 0.0 and SkillRows.wide_of(d.vfx_level) >= SkillRows.full() and SkillRows.many_of(d.vfx_level) >= SkillRows.full():
-		k = d.done_dmg_k
-	elif not d.stage_dmg_k.is_empty():
-		k = GrowthStep.k(d.stage_dmg_k, d.vfx_level, 1.0)
-	if k != 1.0:
-		c.min_damage = roundi(d.min_damage * k)
-		c.max_damage = roundi(d.max_damage * k)
-	return c
+	return BladeStormStages.apply(d)

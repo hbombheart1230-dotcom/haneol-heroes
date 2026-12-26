@@ -252,6 +252,7 @@ range_end = 450.0
 stage_deg = PackedFloat32Array(200, 180, 160, 145, 130)
 stage_dmg_k = PackedFloat32Array(1.0, 1.1, 1.2, 1.25, 1.3)
 done_dmg_k = 1.1
+done_crowd_k = 1.08
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")

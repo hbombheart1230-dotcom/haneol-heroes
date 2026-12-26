@@ -46,3 +46,15 @@ func test_damage_fill_by_wide_stage() -> void:
 	done.done_dmg_k = 1.1
 	done.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	assert_int(BladeStormSkill.staged(done).max_damage).is_equal(220)
+
+
+func test_crowd_fill_only_when_done_and_only_soldiers() -> void:
+	var d := _def()
+	d.done_crowd_k = 1.08
+	d.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
+	var c := BladeStormSkill.staged(d)
+	assert_float(c.crowd_k).is_equal_approx(1.08, 0.001)
+	var half := _def()
+	half.done_crowd_k = 1.08
+	half.vfx_level = SkillRows.level_for(SkillRows.full(), 0)
+	assert_float(BladeStormSkill.staged(half).crowd_k).is_equal_approx(1.0, 0.001)
