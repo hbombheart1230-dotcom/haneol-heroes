@@ -9,7 +9,7 @@ const META := &"thunder_road"
 const RUN := &"run"  ## 부른 낙뢰에 적어 두는 진행 (RoadRun)
 const STRONG := &"strong_mult"  ## 부른 낙뢰에 적어 두는 값: 정예부터는 졸병의 몇 배
 
-@export var strong_mult: float = 0.42
+@export var strong_mult: float = 0.3
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
