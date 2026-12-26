@@ -39,7 +39,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 	if held > 0.0:
 		for i in 2:
 			rb.apply(_card(rb.hero, &"critter_more"))
-		CritterPile.keep(player, enemies[0], held)
+		_seat(rb.hero.kit.tap as CritterSkill, enemies[0], held)
 	VfxRng.seed_for_test(3)
 	FightRng.seed_run(3)
 	var d := rb.hero.kit.get(slot) as SkillDef
@@ -62,6 +62,18 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 			c.free()
 	player.free()
 	return {"모두": sum, "대장": first}
+
+
+## 풀벌레 둘을 적의 몸에 앉힌다 (물지는 않는다): 둘의 입을 더하면 held.
+func _seat(s: CritterSkill, en: Enemy, held: float) -> void:
+	for i in 2:
+		var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
+		c.pile_bites = roundi(held / 2.0)
+		c.add_to_group(CritterSkill.GROUP)
+		add_child(c)
+		c.set_physics_process(false)
+		c.global_position = en.global_position
+		c.target = en
 
 
 ## 떼·대장·섞임·걷는 대장에서 견준다. 떼와 대장은 정한 배수 안이어야 한다.
