@@ -9,7 +9,6 @@ const BODY_SEGS := 14
 var braid: YiBraidData
 var n: int = 2
 var all_at_once: bool = false  ## 넷째 장: 네 머리가 한꺼번에
-var _over: Node2D  ## 무는 머리만 그리는 위층
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -27,19 +26,8 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		fx.free()
 		return null
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
-	fx._over = Node2D.new()
-	fx._over.z_as_relative = false
-	fx._over.z_index = b.over_z
-	fx._over.use_parent_material = true
-	fx.add_child(fx._over)
-	fx._over.draw.connect(fx._heads.bind(fx._over, true))
+	fx.lift(b.over_z, 0.0, 0.0)  # 마리마다의 때는 over가 정한다
 	return fx
-
-
-func _process(delta: float) -> void:
-	super(delta)
-	if _over:
-		_over.queue_redraw()
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).

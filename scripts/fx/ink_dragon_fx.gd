@@ -29,6 +29,10 @@ var body_keep: float = 0.0
 var wave_k: float = 1.0
 ## 켜면 radius_k 대신 몸의 바깥 끝이 닿는 끝에 오게 돈다 (32: 두께가 곧 닿는 끝). 비늘·붓결도 늘리지 않고 굵기에 맞춰 되풀이한다.
 var edge_fit: bool = false
+## 무는 머리만 그리는 위층 (lift를 부른 용만): 머리가 적 위로 올라오는 때(초)는 over가 정한다.
+var _over: Node2D
+var _over_from: float = 0.0
+var _over_to: float = 0.0
 var _t: float = 0.0
 
 
@@ -75,6 +79,25 @@ func _process(delta: float) -> void:
 	elif swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
 	queue_redraw()
+	if _over:
+		_over.queue_redraw()
+
+
+## from ~ to초 동안 머리를 적 위(z)로 올린다. 몸은 늘 적 아래.
+func lift(z: int, from: float, to: float) -> void:
+	_over_from = from
+	_over_to = to
+	_over = Node2D.new()
+	_over.z_as_relative = false
+	_over.z_index = z
+	_over.use_parent_material = true
+	add_child(_over)
+	_over.draw.connect(func() -> void: _heads(_over, true))
+
+
+## i째 머리가 t초에 적 위에 있는가.
+func over(_i: int, t: float) -> bool:
+	return _over != null and t >= _over_from and t < _over_to
 
 
 func life() -> float:
@@ -164,14 +187,21 @@ func _draw() -> void:
 				idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
 			PackedFloat32Array(), data.body_tex.get_rid())
-	if data.head_tex:
+	_heads(self, false)
+
+
+## up인 머리만 (또는 아닌 머리만) on에 그린다.
+func _heads(on: Node2D, up: bool) -> void:
+	var h := minf(head_p(), 1.0 + data.body_len)
+	var col := Color(data.tint, _alpha())
+	if data.head_tex and over(0, _t) == up:
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
-		draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
+		on.draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
 		var s := data.head_size * _size() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
 			var o := s * data.head_rim_size
-			draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
+			on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
 				Color(data.head_rim, data.head_rim.a * _alpha()))
-		draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+		on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
