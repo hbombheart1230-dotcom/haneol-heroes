@@ -32,3 +32,10 @@ func test_other_materials_keep_their_shader() -> void:
 	m.shader = other
 	DeepSealFx._soil(m, 0.5)
 	assert_object(m.shader).is_same(other)
+
+
+func test_both_shaders_include_the_one_body() -> void:
+	for p: String in ["res://shaders/enemy_live.gdshader", "res://shaders/enemy_live_soil.gdshader"]:
+		assert_bool(FileAccess.get_file_as_string(p).contains("#include \"res://shaders/enemy_live_body.gdshaderinc\"")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://shaders/enemy_live_soil.gdshader").contains("#define SOIL_CUT")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://shaders/enemy_live.gdshader").contains("SOIL_CUT")).is_false()
