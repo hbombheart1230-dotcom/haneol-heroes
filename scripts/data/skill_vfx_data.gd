@@ -324,7 +324,17 @@ func fitted_size(radius: float) -> float:
 
 ## 정점 색: r = 밝기, g = 일렁임(+색 띠 켬), b = 감김(+색 띠 줄), a = 남은 수명 (VfxRamp.pack, shaders/ink_decal.gdshader).
 func ink_color(bright: float, life: float) -> Color:
-	return VfxRamp.pack(bright, flicker, twist, life, ramp)
+	var cell := cell_share()
+	return VfxRamp.pack(bright, flicker * cell, twist if cell >= 1.0 else 0.0, life, ramp)
+
+
+## 이 그림이 묶음 그림에서 차지하는 몫 (한 장짜리 그림 = 1). 셰이더의 일렁임·감김은 묶음 전체의 UV로 셈해, 한 칸짜리 그림을 칸 밖으로
+## 밀어 칸 테두리에서 곧게 잘랐다 (12-26 청록 고리): 일렁임은 칸 크기만큼 줄이고, 가운데가 묶음 가운데인 감김은 안 쓴다.
+func cell_share() -> float:
+	var t := (decal if decal else strip) as AtlasTexture
+	if t == null or sheet or t.atlas == null:
+		return 1.0
+	return minf(t.region.size.x / t.atlas.get_width(), t.region.size.y / t.atlas.get_height())
 
 
 ## t초 때 그릴 그림 (시트가 있으면 그 장, 없으면 decal).
