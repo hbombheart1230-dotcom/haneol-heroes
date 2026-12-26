@@ -76,7 +76,6 @@ func paint(part: int) -> void:
 			var wave := (u + i) * TAU * a.bob.y
 			var at := _ship(i, u) + Vector2(w.y * d.recoil.x * kick, sin(wave) * a.bob.x)
 			var ang := w.y * deg_to_rad(a.recoil_tilt) * kick + cos(wave) * deg_to_rad(a.rock_tilt)
-			show._shadow(at + Vector2(0, size.y * a.shadow_drop), size.x, alpha)
 			_rowing(at, ang, size, Color(a.body_color, a.body_color.a * alpha), w.y > 0, i)
 	if part == AllyShow.Part.HULL:
 		return

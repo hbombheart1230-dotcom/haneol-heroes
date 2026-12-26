@@ -4,13 +4,14 @@ extends Resource
 ## 길이는 모두 화면 몫 (x = 화면 폭, y = 화면 높이, 가운데 0, 오른 날개 기준 — 왼 날개는 거울). 시간 u는 AllyShow와 같다 (치는 순간 0).
 
 @export var tex: Texture2D  ## 꼬리는 가늘고 머리에 흰 물마루가 선 붓 획
-@export var tint: Color = Color(0.84, 0.9, 1.0, 1.0)
+@export var tint: Color = Color(0.94, 0.97, 1.0, 1.0)
 
 @export_group("팔 (굽은 줄의 네 점)")
 @export var arm_fold: PackedVector2Array = PackedVector2Array([Vector2(0, 0.36), Vector2(0.22, 0.42), Vector2(0.30, 0.38), Vector2(0.34, 0.32)])
 @export var arm_open: PackedVector2Array = PackedVector2Array([Vector2(0, 0.36), Vector2(0.34, 0.36), Vector2(0.20, 0.08), Vector2(0.27, -0.12)])
 @export var arm_shut: PackedVector2Array = PackedVector2Array([Vector2(0, 0.36), Vector2(0.34, 0.32), Vector2(0.24, 0.06), Vector2(0.10, -0.06)])
 @export var arm_width: float = 0.10
+@export var arm_taper: float = 0.3  ## 팔 끝이 가늘어지는 몫 (끝 깃 속으로)
 @export var arm_uv: Vector2 = Vector2(0.05, 0.62)
 
 @export_group("깃")
@@ -33,7 +34,7 @@ extends Resource
 
 @export_group("판옥선")
 @export var ships: int = 5  ## 날개 하나에
-@export var ship_width: float = 0.23
+@export var ship_width: float = 0.27
 @export var ship_edge: float = 0.3  ## 배가 화면 옆으로 나가도 되는 몫 (배 폭 대비)
 @export var recoil: Vector2 = Vector2(16, 0.3)  ## 쏠 때 밀리는 거리(px), 돌아오는 시간(초)
 @export var flight: float = 0.28  ## 포탄이 나는 시간

@@ -6,8 +6,8 @@
 ; 한산 학익진 (33): 날개가 큰 획이라 물결 줄·붓 고리·검은 튐·자리 섬광은 없음. 가장자리 어둠과, 두 날개가 맞닿는 순간 옅은 흰 붓 빛 한 번만.
 [resource]
 script = ExtResource("1_m")
-vignette_color = Color(0.03, 0.04, 0.08, 0.5)
-vignette_width = 0.26
+vignette_color = Color(0.03, 0.04, 0.08, 0.32)
+vignette_width = 0.12
 wave_rows = 0
 wave_time = 0.5
 splat_count = 0

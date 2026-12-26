@@ -93,16 +93,16 @@ func _build(u: float, size: Vector2) -> void:
 		for j in ARM_SEGS + 1:
 			var p := CraneWingPlan.arm_at(a, float(j) / ARM_SEGS * minf(g * 1.1, 1.0)) * size
 			way.append(Vector2(p.x * side, p.y))
-		_strip(way, d.arm_width * size.x, side, d.arm_uv)
+		_strip(way, d.arm_width * size.x, side, d.arm_uv, d.arm_taper)
 
 
-## 길을 따라가는 붓 띠: 그림 위쪽(흰 물마루)이 늘 화면 가운데 쪽.
-func _strip(way: PackedVector2Array, w: float, side: float, uv: Vector2) -> void:
+## 길을 따라가는 붓 띠: 그림 위쪽(흰 물마루)이 늘 화면 가운데 쪽. taper = 끝에서 이 몫만큼 가늘어져 뾰족하게.
+func _strip(way: PackedVector2Array, w: float, side: float, uv: Vector2, taper: float = 0.0) -> void:
 	var n := way.size() - 1
 	var at := _pts.size()
 	for k in n + 1:
 		var t := (way[mini(k + 1, n)] - way[maxi(k - 1, 0)]).normalized()
-		var nn := Vector2(-t.y, t.x) * side * w * 0.5
+		var nn := Vector2(-t.y, t.x) * side * w * 0.5 * (1.0 if taper <= 0.0 else minf(1.0, (1.0 - float(k) / n) / taper))
 		var x := lerpf(uv.x, uv.y, float(k) / n)
 		_pts.append(way[k] - nn)
 		_pts.append(way[k] + nn)
