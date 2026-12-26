@@ -1,18 +1,14 @@
 class_name BrokenGroundFx
 extends Node2D
-## 짝패 '무너지는 땅'의 그림 (32): 정복자가 갈라 놓은 땅의 큰 판들이 뇌진격이 닿은 데서부터 물결처럼 솟구쳤다가 제자리로 무너져 내린다.
+## 짝패 '무너지는 땅'의 그림 (32): 정복자가 갈라 놓은 땅의 큰 판 다섯이 뇌진격이 닿은 데서부터 세 박자로 솟구쳐 머물다가 제자리로 꽂힌다.
 ## 윗면은 그 자리의 무대 바닥 그림 그대로다 (새 그림 없음).
-## 그물 하나 (판마다 구덩이 · 보이는 옆면 · 윗면)와 gw_broken_ground 셰이더, 마지막 판에서 흙먼지 한 번. 모두 몸 아래 층. 그림뿐, 판정은 SynergyBrokenGround.
+## 그물 하나 (판마다 구덩이 · 보이는 옆면 · 윗면)와 gw_broken_ground 셰이더, 마지막 두 판이 꽂힐 때 흙먼지 한 번. 모두 몸 아래 층. 그림뿐, 판정은 SynergyBrokenGround.
 
 const SHADER := preload("res://shaders/gw_broken_ground.gdshader")
 const LIFE := 1.15     ## 첫 판이 솟은 뒤 다 걷히는 때 (초)
-const UP := 0.21       ## 판 하나가 솟아 버티는 동안 (초, 셰이더의 up_time + stand)
-const HIGH := 50.0     ## 첫 판이 솟는 높이 (px), 뒤로 갈수록 커진다
-const HIGH_END := 76.0
-const HIGH_LAST := 124.0
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
-const TOP := 200.0     ## 색에 담는 높이의 끝
+const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
 
 const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
 
@@ -22,12 +18,12 @@ var _mat: ShaderMaterial
 var _dusted := false
 
 
-static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], from: Vector2) -> BrokenGroundFx:
+static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var decals := GwQuakeGround._decals()
 	var host: Node = decals.get_parent() if decals else fx
-	var g := _make(p_plates, from)
+	var g := _make(p_plates)
 	_floor(g._mat, fx, at)
 	host.add_child(g)
 	if decals:
@@ -38,15 +34,17 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], fr
 	return g
 
 
-static func _make(p_plates: Array[BrokenGround.Plate], from: Vector2) -> BrokenGroundFx:
+static func _make(p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
 	var g := BrokenGroundFx.new()
 	g.plates = p_plates
 	g._mat = ShaderMaterial.new()
 	g._mat.shader = SHADER
 	g._mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	g._mat.set_shader_parameter("seed", VfxRng.f())
+	for k: Array in [["up_time", BrokenGround.RISE], ["stand", BrokenGround.STAND], ["down_time", BrokenGround.DROP]]:
+		g._mat.set_shader_parameter(k[0], k[1])
 	var m := MeshInstance2D.new()
-	m.mesh = mesh(p_plates, from)
+	m.mesh = mesh(p_plates)
 	m.material = g._mat
 	g.add_child(m)
 	return g
@@ -54,7 +52,7 @@ static func _make(p_plates: Array[BrokenGround.Plate], from: Vector2) -> BrokenG
 
 ## 판 시작 예열 (GwStorm.warm이 부른다): 같은 그물 짜임으로 셰이더를 미리 짠다.
 static func warm(parent: Node) -> void:
-	var g := _make(BrokenGround.plan(40.0, Vector2.ZERO), Vector2.ZERO)
+	var g := _make(BrokenGround.plan(60.0, Vector2.ZERO))
 	g._t = 0.1
 	parent.add_child(g)
 
@@ -108,20 +106,20 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
-	var last: BrokenGround.Plate = plates[plates.find_custom(func(p: BrokenGround.Plate) -> bool: return p.last)] if not _dusted else null
-	if not _dusted and _t >= last.when + 0.05:
+	if not _dusted and _t >= BrokenGround.DOWN_AT:
 		_dusted = true
 		var dust := GroundDust.new()
 		add_child(dust)
-		for i in 4:
-			var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.4, 0.4))
-			dust.pop(last.at + out * 60.0, out, 46.0)
+		for p in plates:
+			for side: float in [0.0, PI] if p.last else []:
+				var out := Vector2.from_angle(side + VfxRng.range_f(-0.3, 0.3))
+				dust.pop(p.at + Vector2(0, p.size * 0.5) + out * 80.0, out, 60.0)
 	if _t >= LIFE:
 		queue_free()
 
 
 ## 판들의 그물. COLOR = (솟는 때, 높이, 갈래: 0 구덩이 · 0.5 옆면 · 1 윗면, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (가장자리에서 얼마나 안쪽, 판 번호).
-static func mesh(p_plates: Array[BrokenGround.Plate], from: Vector2) -> ArrayMesh:
+static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 	var pts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var more := PackedFloat32Array()
@@ -132,19 +130,14 @@ static func mesh(p_plates: Array[BrokenGround.Plate], from: Vector2) -> ArrayMes
 	var order := p_plates.duplicate()
 	order.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.y < y.at.y)  # 먼 판부터 그린다
 	for p: BrokenGround.Plate in order:
-		if not p.on or p.shape.size() < 3:
+		if p.shape.size() < 3:
 			continue
-		var k := p.when / BrokenGround.WAVE
-		var high := (HIGH_LAST if p.last else lerpf(HIGH, HIGH_END, k)) / TOP
+		var high := p.high / TOP
 		var id := float(p_plates.find(p))
-		var way := from.direction_to(p.at)
 		var shape := _ragged(p.shape, p.at, rng)
-		var size := 1.0
-		for v in shape:
-			size = maxf(size, absf((v - p.at).dot(way)))
 		var lifts := PackedFloat32Array()  # 밀고 온 쪽이 더 높이 들린다
 		for v in shape:
-			lifts.append(clampf(0.62 - 0.38 * (v - p.at).dot(way) / size, 0.24, 1.0))
+			lifts.append(p.tilt(v))
 		var tone := func(kind: float, lift: float) -> Color: return Color(p.when, high, kind, lift)
 		for kind: float in [0.0, 0.5, 1.0]:
 			if kind == 0.5:
@@ -170,7 +163,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate], from: Vector2) -> ArrayMes
 			pts.append(Vector3(p.at.x, p.at.y, 0.0))
 			uvs.append(p.at)
 			more.append_array([1.0, id])
-			cols.append(tone.call(kind, 0.62 * kind))
+			cols.append(tone.call(kind, p.tilt(p.at) * kind))
 			for i in shape.size():
 				pts.append(Vector3(shape[i].x, shape[i].y, 0.0))
 				uvs.append(shape[i])
