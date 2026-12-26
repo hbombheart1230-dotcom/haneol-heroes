@@ -18,13 +18,18 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 
 
 ## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
+static func _len_r(s: BladeStormSkill) -> float:
+	var l := s.look.crescent
+	return minf(s.radius, l.len_radius) if l.len_radius > 0.0 else s.radius
+
+
 static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
 	var l := s.look.crescent
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
 	var turn: float = 0.0 if narrow else deg_to_rad(l.spread_deg) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
 	var a := dir.rotated(turn)
 	var out := a.rotated(deg_to_rad(l.lean_deg) * (0.4 if narrow else 1.0) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
-	var length := s.radius * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	var length := _len_r(s) * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var tip := center + a * s.radius * (1.0 if side else l.reach_k[k % l.reach_k.size()])
 	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞

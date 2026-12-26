@@ -1,0 +1,29 @@
+extends GdUnitTestSuite
+## 칼바람 넓게 장 수마다 닿는 끝·각 (32): 앞으로 넓어지고 각은 좁아진다.
+
+func _def() -> BladeStormSkill:
+	var d := BladeStormSkill.new()
+	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
+	d.stage_deg = PackedFloat32Array([200, 180, 160, 145, 130])
+	return d
+
+
+func test_stage_table_sets_reach_and_angle() -> void:
+	for stage in 5:
+		var d := _def()
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		var c := BladeStormSkill.staged(d)
+		assert_float(c.radius).is_equal_approx(d.stage_reach[stage], 0.01)
+		assert_float(c.cone_deg).is_equal_approx(d.stage_deg[stage], 0.01)
+
+
+func test_empty_table_keeps_the_def() -> void:
+	var d := BladeStormSkill.new()
+	assert_object(BladeStormSkill.staged(d)).is_same(d)
+
+
+func test_side_cuts_stay_inside_the_cone() -> void:
+	var d := _def()
+	d.cone_deg = 130.0
+	var a := d.side_dir(Vector2.RIGHT, 0)
+	assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(65.0 + 0.01)

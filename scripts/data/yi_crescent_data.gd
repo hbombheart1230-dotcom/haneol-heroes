@@ -41,3 +41,5 @@ extends Resource
 @export var brush_w: float = 0.9
 @export var last_w: float = 0.2
 @export var brush_ink: Color = Color.WHITE
+## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
+@export var len_radius: float = 261.0

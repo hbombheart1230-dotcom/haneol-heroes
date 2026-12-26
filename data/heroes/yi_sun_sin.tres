@@ -247,6 +247,8 @@ finish_tail_by_stage = PackedFloat32Array(1, 1, 1, 1, 1.6)
 look = ExtResource("storm_look")
 accel = Vector2(1.3, 0.65)
 final_pause_s = 0.115
+stage_reach = PackedFloat32Array(261, 300, 345, 395, 450)
+stage_deg = PackedFloat32Array(200, 180, 160, 145, 130)
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
