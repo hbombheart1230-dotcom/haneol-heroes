@@ -61,12 +61,12 @@ func _ready() -> void:
 	if ctx and ctx.skill and "linger" in ctx.skill.counter_tags:
 		add_to_group(GROUP)
 	if ctx:
-		_gen = SundialForms.zone_of(ctx)
+		_gen = CastLife.zone_of(ctx)
 
 
 ## 변형의 남은 타가 끝나야 하나: 영웅이 쓰러졌거나 구역을 넘겼다.
 func over() -> bool:
-	return not JeongForms.alive(ctx) or SundialForms.zone_of(ctx) != _gen
+	return not CastLife.alive(ctx) or CastLife.zone_of(ctx) != _gen
 
 
 func _physics_process(delta: float) -> void:

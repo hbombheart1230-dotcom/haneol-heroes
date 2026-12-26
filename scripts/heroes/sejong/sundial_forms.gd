@@ -18,8 +18,7 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, turns: in
 
 ## 지금 구역의 번호 (EnemySpawner.zone_gen): 옛 구역에서 걸어 둔 것이 새 구역에서 치지 않게 견준다. 구역이 없는 판은 0.
 static func zone_of(ctx: SkillContext) -> int:
-	var sp: Variant = ctx.world.get("spawner") if is_instance_valid(ctx.world) else null
-	return (sp as EnemySpawner).zone_gen if is_instance_valid(sp) and sp is EnemySpawner else 0
+	return CastLife.zone_of(ctx)
 
 
 static func finish(ctx: SkillContext, s: SundialSkill, center: Vector2) -> Node2D:
