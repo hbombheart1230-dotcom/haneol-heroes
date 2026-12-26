@@ -207,6 +207,7 @@ growth = true
 growth_size = PackedFloat32Array(0.75, 0.8102, 0.8573, 1.032, 1.066)
 range_end = 480.0
 soldier_fill = PackedFloat32Array(1.17, 1.15, 1.2, 1, 1)
+elite_fill = PackedFloat32Array(1.08, 1.08, 1.08, 1, 1)
 pillar_gap = 0.12
 pillar_scatter = 0.3
 top_plus_props = PackedStringArray("max_bolts")
