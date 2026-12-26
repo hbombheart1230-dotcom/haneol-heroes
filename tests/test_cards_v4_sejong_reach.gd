@@ -98,14 +98,14 @@ func test_the_meteor_grows_to_the_24_size() -> void:
 		assert_float(float((await _def("dash", 4, n)).get("radius"))).is_equal_approx(want[n], 0.5)
 
 
-## 줄어든 별은 졸병에게만 더 세다: 대장·중장·정예와 0장은 그대로.
-func test_the_smaller_meteor_hits_only_troops_harder() -> void:
+## 줄어든 별의 몫은 졸병과 대장이 따로 받는다. 0장은 그대로.
+func test_the_smaller_meteor_makes_up_for_its_size() -> void:
 	for n in 5:
 		var s := await _def("dash", 0, n) as MeteorSkill
 		for foe: Array in [["waegun_soldier", true], ["boss_general", false]]:
 			var e: Enemy = auto_free(Enemy.new())
 			e.data = load("res://data/enemies/%s.tres" % foe[0])
-			assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_by_wide[n] if foe[1] else 1.0, 0.001)
+			assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_by_wide[n] if foe[1] else s.boss_by_wide[n], 0.001)
 		assert_bool(s.crowd_by_wide[n] > 1.0).is_equal(n > 0)
 
 
@@ -116,6 +116,9 @@ func test_the_worn_orbit_uses_its_own_troop_share() -> void:
 	e.data = load("res://data/enemies/waegun_soldier.tres")
 	s.orbit_stars = 3
 	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_orbit, 0.001)
+	var boss: Enemy = auto_free(Enemy.new())
+	boss.data = load("res://data/enemies/boss_general.tres")
+	assert_float(s.crowd_share(boss)).is_equal(1.0)  # 완성의 대장은 더하지 않는다
 	s.rain_ratio = 0.8
 	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_by_wide[4], 0.001)
 
