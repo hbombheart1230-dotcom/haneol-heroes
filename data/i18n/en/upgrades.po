@@ -1543,3 +1543,12 @@ msgstr "Thunderfall · Thunder Pillar"
 
 msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
 msgstr "A pillar stands on one foe,\nswells, and splits the ground"
+
+msgid "거듭 베기"
+msgstr "Recut"
+
+msgid "외줄기"
+msgstr "Single Line"
+
+msgid "사방 검기"
+msgstr "Blade Ring"

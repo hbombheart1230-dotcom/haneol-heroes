@@ -14,6 +14,7 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const BOSS := "res://data/enemies/boss_general.tres"
 
 var hero := &""
+var _slot_now := &""
 var main: Node
 var player: Player
 var caster: SkillCaster
@@ -32,6 +33,8 @@ func _env(k: String, d: String) -> String:
 
 
 func _run() -> void:
+	var nf := int(_env("HH_LOSS_FOES", "14"))
+	print("[card-loss-head] 졸병 %d마리%s (0이면 대장만: 떼 줄은 0이 맞다)" % [nf, " · 한 줄" if _env("HH_LOSS_LINE", "") != "" else ""])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
 	GameTime.clock = func() -> int: return int(_clock)
 	EnemyAttack.clock = func() -> float: return _clock / 1000.0
@@ -46,15 +49,21 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		for u: UpgradeDef in h.upgrade_pool.upgrades:
-			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
-				for n: int in counts:
-					if n > 0:
-						decks.append([u.id, n])
+		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+			decks = [[&"rows", 1]]
+			for fc in FormSides.cards(h, slot):
+				decks.append([fc.id, 1])
+		else:
+			for u: UpgradeDef in h.upgrade_pool.upgrades:
+				if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
+					for n: int in counts:
+						if n > 0:
+							decks.append([u.id, n])
 		var plans := {s: [slot]}
 		if hero == &"shin_saimdang" and slot == &"tap":
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
+			_slot_now = slot
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
 				for boss: bool in [false, true]:
@@ -63,7 +72,8 @@ func _run() -> void:
 			main.free()
 			await _frame(2)
 	print("[card-loss-done] ", hero)
-	quit()
+	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
+	quit(0)
 
 
 func _frame(n: int = 1) -> void:
@@ -94,10 +104,21 @@ func _open(id: StringName, n: int) -> void:
 	SkillGrowthData.mode = 1
 	spot = ShotStage.brazier_spot(main) + Vector2(0, 220)
 	var b := main.build as RunBuild
-	for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
-		if u.id == id:
-			for i in n:
-				b.apply(u)
+	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
+		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
+		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
+			for i in SkillRows.full():
+				b.apply(c)
+		if id != &"rows":
+			for u: UpgradeDef in b.hero.major_pool.upgrades:
+				if u.id == id:
+					b.apply(u)
+	else:
+		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+			if u.id == id:
+				for i in n:
+					b.apply(u)
 	SynergyState.announce.clear()
 
 
@@ -140,7 +161,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))
+		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
 		if e == null:
 			continue
 		body.append(e)
