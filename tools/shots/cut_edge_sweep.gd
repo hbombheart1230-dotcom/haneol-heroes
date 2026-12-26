@@ -42,6 +42,10 @@ func _run() -> void:
 		var home := load("res://data/stages/%s.tres" % id[1]) as StageTheme
 		EnemyFxSet.stage_now = home.element
 		await _enemy(main, sp, hero, spot, id[0], a[0])
+	if OS.get_environment("HH_CUT_RAW") != "1":
+		var said: Array = []
+		OS.execute("python3", [ProjectSettings.globalize_path("res://tools/shots/cut_edge_diff.py"), ProjectSettings.globalize_path(a[0])], said, true)
+		print("".join(said))
 	print("CUT done")
 	quit()
 
@@ -127,7 +131,7 @@ func _move(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, d: EnemyDa
 
 
 func _shot(path: String) -> void:
-	root.get_texture().get_image().save_jpg(path, 0.88)
+	root.get_texture().get_image().save_jpg(path, 0.95)
 
 
 func _hide(e: Enemy, hero: Player) -> void:
