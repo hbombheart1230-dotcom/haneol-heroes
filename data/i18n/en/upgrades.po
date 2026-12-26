@@ -1161,8 +1161,8 @@ msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
 msgid "파도격 · 굵은 물길"
 msgstr "Tide Strike · Broad Wake"
 
-msgid "물길 두께 +15%"
-msgstr "Wake width +15%"
+msgid "물길이 더 굵어진다"
+msgstr "The wake grows thicker"
 
 msgid "칼바람 베는 폭 +10%"
 msgstr "Blade Gale width +10%"
