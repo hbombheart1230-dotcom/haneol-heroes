@@ -50,11 +50,13 @@ func foe() -> Enemy:
 ## 지금부터 when초 뒤에 친다: 그 LOCK초 전에 자리를 못박고, 치고 나서 푼다.
 func strike(ctx: SkillContext, when: float, dmg: int, beside: float, last: bool) -> void:
 	var host := ctx.player.get_parent()
+	var gen := CastLife.zone_of(ctx)
 	TickDelay.after(host, when - LOCK, func() -> void:
 		_keep()
 		_locks += 1)
 	TickDelay.after(host, when, func() -> void:
-		_hit(ctx, dmg, beside, last)
+		if CastLife.zone_of(ctx) == gen:  # 구역을 넘기면 안 친다 (쓰러짐은 _hit이 본다)
+			_hit(ctx, dmg, beside, last)
 		_locks -= 1)
 
 
