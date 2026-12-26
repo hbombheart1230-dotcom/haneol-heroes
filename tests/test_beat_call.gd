@@ -253,3 +253,27 @@ func test_the_drum_waits_for_someone_to_call() -> void:
 	_beat(d.cue_time + 0.01)
 	assert_bool(_of(s).inside).is_true()
 	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
+
+
+## 협공이 먼저: 적장 둘이 협공하는 동안은 기다렸다가 끝나면 부른다. pair_wait초가 지나도 안 끝나면 그냥 울린다.
+func test_the_drum_waits_for_a_pair_to_finish() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	var foes := FoePairs.attach(sp)
+	foes.set_physics_process(false)
+	foes.step = FoePairs.Step.HERD
+	_beat(d.call_wait + 0.1)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	foes.step = FoePairs.Step.REST
+	_beat(0.1)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
+
+
+func test_the_drum_does_not_wait_for_a_pair_forever() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	var foes := FoePairs.attach(sp)
+	foes.set_physics_process(false)
+	foes.step = FoePairs.Step.HERD
+	_beat(d.pair_wait - 0.1)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	_beat(0.2)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])

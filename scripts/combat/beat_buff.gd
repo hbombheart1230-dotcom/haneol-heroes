@@ -36,7 +36,7 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 	match int(s[0]):
 		Phase.REST:
 			# 부를 무리가 생기는 때를 call_wait초까지 기다렸다 친다 (울려도 아무 일이 없는 북이 되지 않게)
-			if now >= float(s[1]) and _can_begin(e, now) and (now >= float(s[1]) + d.call_wait or BeatCall.any(e, now, d)):
+			if now >= float(s[1]) and _can_begin(e, now) and not _pair_first(e, now - float(s[1]), d) and (now >= float(s[1]) + d.call_wait or BeatCall.any(e, now, d)):
 				_begin_cue(e, a, s, now, d)
 		Phase.CUE:
 			if _broken(e, int(s[3])) or now > float(s[1]) + 0.3:  # 얼어 있다 늦게 깨어난 몸짓도 끊긴 것
@@ -51,6 +51,12 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 		Phase.RUSH:
 			if now >= float(s[1]):
 				_to_rest(e, s, now, d)
+
+
+## 협공이 먼저: 적장 둘이 협공하는 동안은 불러들여도 못 치니, pair_wait초까지 끝나기를 기다린다.
+static func _pair_first(e: Enemy, waited: float, d: TroopMoraleData) -> bool:
+	var pairs := FoePairs.of(e.get_parent())
+	return pairs != null and pairs.live() and waited < d.pair_wait
 
 
 static func _can_begin(e: Enemy, now: float) -> bool:

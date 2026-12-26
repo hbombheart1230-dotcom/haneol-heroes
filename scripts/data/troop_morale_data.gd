@@ -45,3 +45,5 @@ extends Resource
 ## 북소리가 들리는 거리(px, 걸음이 빨라지는 둘레보다 멀다)와, 부를 무리가 생기기를 기다렸다 치는 가장 긴 초 (지나면 그냥 친다).
 @export var call_radius: float = 600.0
 @export var call_wait: float = 2.5
+## 적장 둘이 협공하는 동안은 (다른 적의 새 공격이 모두 쉰다) 끝날 때까지 이 초까지 기다렸다 친다. 넘으면 그냥 울린다.
+@export var pair_wait: float = 4.0
