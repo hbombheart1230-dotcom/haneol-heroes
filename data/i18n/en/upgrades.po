@@ -12,6 +12,39 @@ msgstr "Thunderquake · Wide Quake"
 msgid "충격파 범위 +25%"
 msgstr "Shockwave area +25%"
 
+msgid "센 적 밑에서 땅이 솟는다"
+msgstr "Earth erupts under one"
+
+msgid "뇌진격 · 솟는 바위"
+msgstr "Thunderquake · Rising Rock"
+
+msgid "금이 가장 센 적에게 모여\n큰 바위가 솟는다"
+msgstr "Cracks close on the strongest foe\nand a great rock erupts"
+
+msgid "땅이 길게 갈라진다"
+msgstr "Long cracks strike foes"
+
+msgid "솟던 땅이 멈추지 않고\n앞과 옆으로 길게 갈라진다"
+msgstr "The heave runs on, splitting\nlong cracks ahead and aside"
+
+msgid "정복자의 일격 · 번지는 땅"
+msgstr "Conqueror's Blow · Rolling Earth"
+
+msgid "솟는 땅이 멀리 번진다"
+msgstr "Earth erupts far out"
+
+msgid "깨진 땅이 물결처럼 번지며\n졸병을 바깥으로 밀어낸다"
+msgstr "Broken ground rolls outward,\nsweeping soldiers away"
+
+msgid "정복자의 일격 · 깊은 옥새"
+msgstr "Conqueror's Blow · Deep Seal"
+
+msgid "센 적이 땅에 박힌다"
+msgstr "Pins the strongest foe"
+
+msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
+msgstr "The seal strikes narrow and deep,\npinning the strongest foe"
+
 #: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 솟는 돌"
 msgstr "Thunderquake · Bursting Rocks"
@@ -909,9 +942,6 @@ msgid "뇌진격 · 땅 가르기"
 msgstr "Thunderquake · Earth Split"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "내리칠 때마다 땅이 네 갈래로\n멀리 갈라지며 줄 위 적을 친다"
-msgstr "Each slam cracks the earth four ways,\nhitting foes along the cracks"
-
 #: data/upgrades/sejong.tres:title
 msgid "유성 · 떠도는 별"
 msgstr "Meteor · Wandering Stars"
@@ -1085,9 +1115,6 @@ msgstr "The slam spot keeps quaking for 3s,\nstriking foes on it"
 
 msgid "길을 따라 벼락 다섯이\n차례로 떨어진다"
 msgstr "Five bolts crash down in turn\nalong your path"
-
-msgid "땅이 네 갈래로 길게 갈라져\n그 위의 적을 친다"
-msgstr "The earth cracks four ways,\nhitting foes along the cracks"
 
 msgid "낙뢰 · 한 기둥"
 msgstr "Thunderfall · One Pillar"
@@ -1480,3 +1507,12 @@ msgstr "Once more"
 
 msgid "글자가 더 멀리까지 돈다"
 msgstr "Letters spin farther out"
+
+msgid "길에 벼락이 남아 친다"
+msgstr "Lightning lingers"
+
+msgid "벽력돌파 · 벼락 밴 길"
+msgstr "Bolt Rush · Shock Trail"
+
+msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
+msgstr "The lingering bolt flashes\nand reaches for foes"
