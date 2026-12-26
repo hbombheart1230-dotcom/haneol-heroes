@@ -38,6 +38,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_info.erase(a)
 		elif RESEE and swapped(inf, a):
 			_info.erase(a)  # 자세는 치지 않고 거뒀다: 걷기 성공·맞은 까닭에 안 센다
+	BotHear.tick(list, now)
 	var out: Array = []
 	for e: Enemy in list:
 		var a: EnemyAttack = e.attack
@@ -68,6 +69,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
 		BotFloorShown.tick(inf, a, now)
+		BotSight.note(sim, e, a, inf, now)
 		var blind := bool(inf["missed"])
 		_relook(inf, now)
 		if blind and not bool(inf["missed"]):
@@ -76,6 +78,9 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)
+	if BotSight.HIDE:
+		BotSight.sort(out, now)
+		return out
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as EnemyAttack).windup_left() < (y["a"] as EnemyAttack).windup_left())
 	return out
 

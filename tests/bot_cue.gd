@@ -40,7 +40,7 @@ static func plan(e: Enemy, a: EnemyAttack, info: Dictionary, confuse: float, now
 	var own := TellShowData.get_default().windup_sfx_for(a.data, a.tell_level) != &""
 	var silent := not own and EnemyActions.sfx_for(a.data, true) == &""
 	info["sound_at"] = INF
-	if hears(BotHands.f("ear") > 0.0, silent, TellSound.rank(e), own, tells):
+	if BotHear.heard(a) and hears(BotHands.f("ear") > 0.0, silent, TellSound.rank(e), own, tells):
 		var eye := BotRng.range_f(&"ear", s, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
 		info["sound_at"] = now + maxf(eye, pose + 0.1 * (BotRng.f(&"ear_pose", s) - 0.5)) - EAR_FASTER + confuse
 	info["flash_react"] = pose + 0.1 * (BotRng.f(&"flash", s) - 0.5)
@@ -51,7 +51,7 @@ static func tick(e: Enemy, a: EnemyAttack, info: Dictionary, now: float) -> void
 	if not info.has("sound_at") or bool(info.get("misread", false)):
 		return
 	var flash := TellShowData.get_default().flash_time_for(a.tell_level, Enemy.ai_data().strike_flash_time)
-	if not info.has("flash_at") and a.is_flashing(flash) and not EnemyLeap.is_hidden(e):
+	if not info.has("flash_at") and a.is_flashing(flash) and (not BotSight.TRACK or bool(info.get("eye", true))) and not EnemyLeap.is_hidden(e):
 		info["flash_at"] = now + float(info["flash_react"])
 	var best := first(float(info["sound_at"]), float(info.get("flash_at", INF)))
 	if bool(info["missed"]):

@@ -176,11 +176,8 @@ static func tick(bot: BossSim, p: Player, seen: Array, boss: Enemy, act: String,
 static func _clear(bot: BossSim, p: Player, seen: Array, boss: Enemy, q: Vector2) -> bool:
 	var pos := p.global_position
 	for inf: Dictionary in seen:
-		var a: EnemyAttack = inf["a"]
-		if BotPose.guessing(inf, EnemyAttack.now_sec()):
-			if BotPose.covers(inf, q) and not BotPose.covers(inf, pos):
-				return false
-		elif a.contains(q) and not a.contains(pos):
+		var now := EnemyAttack.now_sec()
+		if BotSight.inside(inf, q, now) and not BotSight.inside(inf, pos, now):
 			return false
 		if is_instance_valid(inf["e"]):
 			var mk := SimDodge._marks_of(bot, inf["e"])

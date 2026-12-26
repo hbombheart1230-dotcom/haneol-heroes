@@ -102,7 +102,7 @@ static func tally(inf: Dictionary, guess: bool, p: Vector2) -> void:
 	if bool(inf["pose"].get("told", false)):
 		return
 	inf["pose"]["told"] = true
-	var real := SimDodge.sees(inf["a"], p)
+	var real := bool(BotSight.truth(SimDodge.sees.bind(inf["a"], p)))
 	c["guess_hit" if guess else "guess_safe"] += 1
 	if guess != real:
 		c["wrong_hit" if guess else "wrong_safe"] += 1
