@@ -32,11 +32,11 @@ func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, li
 ## 띠 하나의 그림자 a→b (폭 w). reveal > 0이면 본획과 같이 reveal초 동안 꼬리 → 머리로 자란다
 ## (ease = 사임당 칠함 곡선 1-(1-k)^2; GPT-6.3 검토 12-19 '그림자가 처음부터 전체 길이').
 func add_strip(tex: Texture2D, a: Vector2, b: Vector2, w: float, color: Color, life: float, decor: bool = false,
-		reveal: float = 0.0, ease: bool = false, together := false) -> void:
+		reveal: float = 0.0, ease: bool = false) -> void:
 	if tex == null or color.a <= 0.0 or a.distance_squared_to(b) < 1.0:
 		return
 	_items.append({"tex": tex, "a": a, "b": b, "w": w, "color": color, "t": 0.0, "life": maxf(life, 0.01), "strip": true,
-		"decor": decor, "reveal": reveal, "ease": ease, "together": together})
+		"decor": decor, "reveal": reveal, "ease": ease})
 	_trim()
 
 
@@ -81,8 +81,7 @@ func _draw() -> void:
 		var c: Color = it["color"]
 		var fi := float(it.get("in", 0.0))
 		var ti := float(it["t"]) - float(it.get("delay", 0.0))  # delay: 붓 그림이 얼추 그어진 뒤부터 (12-20 구루시마 화포: 그림자가 통째 모양을 먼저 보임)
-		var fade := (1.0 - k) * (1.0 - k) if it.get("together", false) else 1.0 - k  # together: 본 띠가 꼬리부터 마르는 동안 먹이 남아 가는 검은 줄로 보이지 않게 (파도격 32)
-		var col := Color(c.r, c.g, c.b, c.a * fade * (clampf(ti / fi, 0.0, 1.0) if fi > 0.0 else (1.0 if ti >= 0.0 else 0.0)))
+		var col := Color(c.r, c.g, c.b, c.a * (1.0 - k) * (clampf(ti / fi, 0.0, 1.0) if fi > 0.0 else (1.0 if ti >= 0.0 else 0.0)))
 		var tex: Texture2D = it["tex"]
 		if it["strip"]:
 			var a: Vector2 = it["a"]
