@@ -5,6 +5,7 @@ extends Node2D
 
 const START := 0.03  # 맞는 칸에 이미 달리기 시작
 const SHARD_MAX := 28
+const FOOT := 0.13  # 솟는 조각의 밑동이 뾰족해지는 몫 (조각 높이 대비)
 const FLAKE := 1000.0  # 눈송이 꼭짓점의 표시 (UV.x = -(이 값 + 귀)): 네모의 px 자리와 절대 안 겹치게 멀리 (road_pull.gdshader와 같은 값)
 const HAND := Vector2(120, 130)  # 손이 길 가운데 줄에서 벗어나는 한도 px (길 쪽, 옆). 당김의 네모는 이만큼 넓다
 
@@ -185,21 +186,23 @@ func born(at: Vector2) -> float:
 	return at.x / length
 
 
-## 조각 하나 = 면 셋 (먹 테·그늘·빛). UV = (-(10 + 면), 솟는 때의 몫), COLOR = (부서져 나는 쪽, 밝기, 날아가는 힘, 높이 ÷ 100).
+## 조각 하나 = 면 셋 (먹 테·그늘·빛), 면마다 솟는 세모 + 땅에 박힌 밑동 세모 (12-26: 밑동이 곧은 변이라 잘린 그림으로 보였다). UV = (-(10 + 면), 솟는 때의 몫), COLOR = (부서져 나는 쪽, 밝기, 날아가는 힘, 높이 ÷ 100).
 func _shard(s: Dictionary, pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
 	var at: Vector2 = s["at"]
 	var tall: float = s["h"]
 	var tip: Vector2 = at + (s["lean"] as Vector2)
-	var across := ((material as ShaderMaterial).get_shader_parameter("up") as Vector2).orthogonal() * tall * 0.2
+	var up := (material as ShaderMaterial).get_shader_parameter("up") as Vector2
+	var across := up.orthogonal() * tall * 0.2
+	var foot := at + across * 0.1 - up * tall * FOOT  # 등줄(빛·그늘 면이 만나는 곳) 아래
 	var when := born(at)
 	for face in 3:
 		var a := at - across * (1.25 if face == 0 else (1.0 if face == 1 else 0.1))
 		var b := at + across * (1.25 if face == 0 else (0.1 if face == 1 else 1.0))
 		var c := Color(VfxRng.f(), VfxRng.f(), VfxRng.f(), 0.0)
 		var n := pts.size()
-		pts.append_array([a, b, tip])
-		for j in 3:
+		pts.append_array([a, b, tip, foot - up * tall * 0.03 if face == 0 else foot])
+		for j in 4:
 			uvs.append(Vector2(-10.0 - face, when))
 			c.a = tall * (1.08 if face == 0 else 1.0) / 100.0 if j == 2 else 0.0
 			cols.append(c)
-		idx.append_array([n, n + 1, n + 2])
+		idx.append_array([n, n + 1, n + 2, n, n + 3, n + 1])

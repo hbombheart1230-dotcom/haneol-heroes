@@ -162,8 +162,8 @@ paint_from = -0.22
 [sub_resource type="Resource" id="N_burst"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_burst")
-paint_sweep = 0.75
-paint_from = 0.3
+paint_sweep = 0.79
+paint_from = 0.26
 
 [sub_resource type="Resource" id="N_cres"]
 script = ExtResource("3_vfx")
@@ -181,7 +181,7 @@ paint_from = 0.0
 [sub_resource type="Resource" id="N_cut"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_cut")
-paint_sweep = 0.86
+paint_sweep = 1
 paint_from = -0.43
 
 [sub_resource type="Resource" id="N_slash"]

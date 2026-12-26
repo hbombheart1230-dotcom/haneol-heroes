@@ -178,13 +178,13 @@ paint_from = 0.0
 [sub_resource type="Resource" id="N_cres"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_cres")
-paint_sweep = 0.55
-paint_from = -0.13
+paint_sweep = 0.665
+paint_from = -0.245
 
 [sub_resource type="Resource" id="N_mark"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_mark")
-paint_sweep = 0.86
+paint_sweep = 0.955
 paint_from = -0.43
 
 [resource]
