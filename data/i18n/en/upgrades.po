@@ -1626,6 +1626,24 @@ msgstr "Petals gather over the strongest foe\nand pour down like rain"
 msgid "꽃잎이 센 적에게 쏟아진다"
 msgstr "Petals pour on the strongest"
 
+msgid "피어난 그림"
+msgstr "Scroll Bloom"
+
+msgid "가둔 적에 꽃이 터진다"
+msgstr "Plum bursts on captives"
+
+msgid "화폭이 닫히는 순간\n큰 매화가 피어 가둔 적을 친다"
+msgstr "When the scroll closes,\na great plum blooms\nand strikes the captives"
+
+msgid "먹에서 난 나비"
+msgstr "Ink Butterfly"
+
+msgid "먹이 나비가 되어 난다"
+msgstr "Ink takes wing"
+
+msgid "번진 먹이 걷힐 때\n큰 나비가 되어 떼를 쓸고 간다"
+msgstr "As the ink dries, it folds into\na great butterfly that sweeps the crowd"
+
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 쏟아지는 별"
 msgstr "Meteor · Star Shower"

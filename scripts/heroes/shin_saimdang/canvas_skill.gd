@@ -103,9 +103,7 @@ func wide_k() -> float:
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
-	var center := ctx.player.global_position
-	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
-		center += aim(ctx) * steer_offset
+	var center := center_of(ctx)
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	if SkillRows.packed(vfx_level):
 		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
@@ -118,6 +116,24 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		else:
 			return open(ctx, c, center, twin_k)
 	return open(ctx, c, center)
+
+
+## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
+func center_of(ctx: SkillContext) -> Vector2:
+	return ctx.player.global_position + (aim(ctx) * steer_offset if charge_aim and ctx.aim_steered else Vector2.ZERO)
+
+
+const TWIN_LATE := 0.05  ## 작은 화폭은 물리 틱을 두 번 건너 열려 마지막 타가 조금 늦다
+
+
+## 펼치고부터 화폭의 먹이 다 끝나는 초: 마지막 조임, 감김(넓게), 작은 화폭(twin)이나 변형까지.
+func done_at() -> float:
+	var curled := delay + (curl_secs if CanvasSwirl.land_of(self, wide_cards()) < 1.0 else 0.0)
+	if clamp_ratio > 0.0:
+		return maxf(curled, delay + curl_secs * 0.8 + CanvasForms.BEATS[-1])
+	if unroll_ratio > 0.0:
+		return delay + curl_secs + CanvasForms.SPREAD
+	return maxf(curled, twin_gap + delay + TWIN_LATE if twin > 0 else 0.0)
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).

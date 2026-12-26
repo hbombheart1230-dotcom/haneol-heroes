@@ -9,7 +9,7 @@ func test_each_side_wins_its_own_ground() -> void:
 	await _compare(&"charge", SWEEP, FOCUS)
 
 
-## 풀리는 먹은 끝(340 안)까지만, 한 적은 한 번만.
+## 풀리는 먹은 끝까지만, 한 적은 한 번만.
 func test_unroll_hits_each_foe_once_inside_the_picture() -> void:
 	var rb := _full(&"charge", SWEEP)
 	var s := rb.hero.kit.charge as CanvasSkill
@@ -17,7 +17,7 @@ func test_unroll_hits_each_foe_once_inside_the_picture() -> void:
 	_foe(Vector2(0, -300), SOLDIER)
 	_foe(Vector2(-390, 0), SOLDIER)
 	ctx.skill = s
-	CanvasForms._unroll(s, ctx, Vector2.ZERO, minf(s.radius_for(1.0), FoeSpot.SEEK))
+	CanvasForms._unroll(s, ctx, Vector2.ZERO, 340.0)
 	for i in 40:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
@@ -40,3 +40,65 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 				boss.global_position = Vector2(-300, 0)
 		assert_int(int(boss.get_meta(&"n"))).is_equal(2 if leaves else 3)
 		player.free()
+
+
+## 기술을 내고 멀리 내달려도 낸 자리에서 재니 빈손이 아니고, 쓰러지면 남은 타가 안 나간다.
+func test_running_off_keeps_the_strike_and_dying_ends_it() -> void:
+	var got := []
+	for how: String in ["서서", "내달려", "쓰러져"]:
+		enemies.clear()
+		var plain := _full(&"charge", &"")
+		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		var base := await _run_off(plain, how)
+		_sweep(boss)
+		enemies.clear()
+		var rb := _full(&"charge", FOCUS)
+		_foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		got.append([base, await _run_off(rb, how)])
+		_sweep(enemies[0])
+	assert_int(got[0][1]).is_greater(got[0][0])
+	assert_int(got[1][1]).is_equal(got[0][1])
+	assert_int(got[2][1]).is_less(got[0][1])
+
+
+## 판을 치운다: 남은 표식·늦은 타가 다음 판에 섞이지 않게.
+func _sweep(boss: Enemy) -> void:
+	for c in get_children():
+		if c is DamageZone or c is TickDelay:
+			c.free()
+	boss.free()
+	player.free()
+
+
+func _run_off(rb: RunBuild, how: String) -> int:
+	VfxRng.seed_for_test(3)
+	FightRng.seed_run(3)
+	var d := rb.hero.kit.charge as SkillDef
+	ctx.skill = d
+	var run := d.cast(ctx, 1.0)
+	for i in 156:
+		await get_tree().physics_frame
+		if i == 6 and how == "내달려":
+			player.global_position = Vector2(-420, 0)
+		if i == 6 and how == "쓰러져":
+			player.health.current = 0
+		if run and not run.finished:
+			run.tick(1.0 / 60.0)
+	VfxRng.reset()
+	return int((enemies[0] as Enemy).get_meta(&"raw"))
+
+
+## 놓는 기술: 끝은 화폭이 놓인 가운데에서 잰다 (메인 12-26). 끌어 조준해 옆에 펼쳐도 둘레 어디나 464까지 맞는다.
+func test_a_steered_scroll_reaches_its_end_from_where_it_lies() -> void:
+	var rb := _full(&"charge", SWEEP)
+	var s := rb.hero.kit.charge as CanvasSkill
+	assert_float(s.reach_end()).is_equal(464.0)
+	var center := Vector2(200, 0)
+	_foe(center + Vector2(445, 0), SOLDIER)
+	_foe(center + Vector2(540, 0), SOLDIER)
+	_foe(center + Vector2(-445, 0), SOLDIER)
+	ctx.skill = s
+	CanvasForms._unroll(s, ctx, center, s.reach_end())
+	for i in 40:
+		await get_tree().physics_frame
+	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 0, 1])

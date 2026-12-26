@@ -31,7 +31,7 @@ func test_the_branch_blooms_once_on_each_foe() -> void:
 	_foe(Vector2(250, 40), SOLDIER)
 	_foe(Vector2(-420, 0), SOLDIER)
 	ctx.skill = s
-	PlumForms._leap(s, ctx, Vector2.ZERO)
+	PlumForms._leap(s, ctx, Vector2.ZERO, Vector2.ZERO)
 	for i in 70:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
@@ -45,7 +45,7 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 		var s := rb.hero.kit.counter as PlumBlossomSkill
 		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
 		ctx.skill = s
-		PlumForms._rain(s, ctx, Vector2.ZERO)
+		PlumForms._rain(s, ctx, Vector2.ZERO, Vector2.ZERO)
 		var t := 0.0
 		for i in 60:
 			await get_tree().physics_frame
@@ -63,7 +63,7 @@ func test_a_vanished_foe_leaves_the_same_spot_whether_drawn_or_not() -> void:
 		enemies.clear()
 		_full(&"counter", FOCUS)
 		var f := _foe(Vector2(100, 0), SOLDIER)
-		var spot := FoeSpot.pick(ctx, Vector2.ZERO, 300.0, 40.0)
+		var spot := FoeSpot.pick(ctx, Vector2.ZERO, 300.0, 40.0, Vector2.ZERO)
 		f.global_position = Vector2(140, 30)
 		if drawn:
 			assert_vector(spot.at).is_equal(Vector2(140, 30))
@@ -74,3 +74,49 @@ func test_a_vanished_foe_leaves_the_same_spot_whether_drawn_or_not() -> void:
 		player.free()
 	assert_vector(spots[0]).is_equal(Vector2(180, 60))
 	assert_vector(spots[1]).is_equal(spots[0])
+
+
+## 기술을 내고 멀리 내달려도 낸 자리에서 재니 빈손이 아니고, 쓰러지면 남은 타가 안 나간다.
+func test_running_off_keeps_the_strike_and_dying_ends_it() -> void:
+	var got := []
+	for how: String in ["서서", "내달려", "쓰러져"]:
+		enemies.clear()
+		var plain := _full(&"counter", &"")
+		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		var base := await _run_off(plain, how)
+		_sweep(boss)
+		enemies.clear()
+		var rb := _full(&"counter", FOCUS)
+		_foe(Vector2(110, 0), UnframedBoss.of(BOSS))
+		got.append([base, await _run_off(rb, how)])
+		_sweep(enemies[0])
+	assert_int(got[0][1]).is_greater(got[0][0])
+	assert_int(got[1][1]).is_equal(got[0][1])
+	assert_int(got[2][1]).is_less(got[0][1])
+
+
+## 판을 치운다: 남은 표식·늦은 타가 다음 판에 섞이지 않게.
+func _sweep(boss: Enemy) -> void:
+	for c in get_children():
+		if c is DamageZone or c is TickDelay:
+			c.free()
+	boss.free()
+	player.free()
+
+
+func _run_off(rb: RunBuild, how: String) -> int:
+	VfxRng.seed_for_test(3)
+	FightRng.seed_run(3)
+	var d := rb.hero.kit.counter as SkillDef
+	ctx.skill = d
+	var run := d.cast(ctx, 1.0)
+	for i in 192:
+		await get_tree().physics_frame
+		if i == 6 and how == "내달려":
+			player.global_position = Vector2(-420, 0)
+		if i == 6 and how == "쓰러져":
+			player.health.current = 0
+		if run and not run.finished:
+			run.tick(1.0 / 60.0)
+	VfxRng.reset()
+	return int((enemies[0] as Enemy).get_meta(&"raw"))

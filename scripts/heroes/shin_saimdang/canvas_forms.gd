@@ -38,22 +38,30 @@ static func front(k: float) -> float:
 
 
 static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: float) -> void:
-	if not is_instance_valid(ctx.player):
+	if FoeSpot.over(ctx):
 		return
 	SaCanvasFormFx.unroll(ctx, center, reach)
 	var dmg := maxi(roundi(s.damage * s.damage_mult * s.unroll_ratio), 1)
 	var done := {}
 	for i in range(1, WAVES + 1):
 		var k := float(i) / WAVES
-		TickDelay.after(ctx.player.get_parent(), SPREAD * k, func() -> void: _wash(ctx, center, reach * front(k), dmg, done))
+		TickDelay.after(ctx.player.get_parent(), SPREAD * k, func() -> void: _wash(ctx, center, reach, front(k), dmg, done))
 
 
-## 먹의 앞 안쪽의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
-static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done: Dictionary) -> int:
-	if not is_instance_valid(ctx.player):
+## center에서 way 쪽으로 뻗을 수 있는 몫 (0~1): 영웅(home)에서 340 안에서 끝난다. 짝패 먹에서 난 나비의 그림과 피해가 같이 쓴다 (화폭은 놓인 가운데에서 재니 안 쓴다). 순수 계산.
+static func room(center: Vector2, home: Vector2, way: Vector2, reach: float) -> float:
+	var off := center - home
+	var along := off.dot(way)
+	var inside := along * along - off.length_squared() + FoeSpot.SEEK * FoeSpot.SEEK
+	return clampf((sqrt(maxf(inside, 0.0)) - along) / maxf(reach, 1.0), 0.0, 1.0)
+
+
+## 먹의 앞(k = 끝까지의 몫) 안쪽, 화면 안의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
+static func _wash(ctx: SkillContext, center: Vector2, reach: float, k: float, dmg: int, done: Dictionary) -> int:
+	if FoeSpot.over(ctx):
 		return 0
 	var n := 0
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(center, at), center, ctx.skill.reach_end() if ctx.skill else StrongestFoe.PICK):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(center, reach * k), center, reach + 60.0):  # 여유 = 적 몸
 		if done.has(en.get_instance_id()) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable:  # 지금 무적이면 몫을 쓰지 않는다
 			continue
 		done[en.get_instance_id()] = true
@@ -66,9 +74,9 @@ static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done:
 
 
 static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) -> void:
-	if not is_instance_valid(ctx.player):
+	if FoeSpot.over(ctx):
 		return
-	var spot := FoeSpot.pick(ctx, center, r, ROOM, s.reach_end())
+	var spot := FoeSpot.pick(ctx, center, r, ROOM, center, s.reach_end())
 	if spot == null:
 		return
 	SaCanvasFormFx.clamp_on(ctx, spot)
@@ -78,4 +86,6 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float)
 	for i in BEATS.size():
 		var last := i == BEATS.size() - 1
 		spot.strike(ctx, BEATS[i], maxi(roundi(s.damage * s.damage_mult * s.clamp_ratio * SHARE[i]), 1), BESIDE, last)
-	TickDelay.after(ctx.player.get_parent(), BEATS[-1], func() -> void: ctx.shake(0.25))
+	TickDelay.after(ctx.player.get_parent(), BEATS[-1], func() -> void:
+		if not FoeSpot.over(ctx):
+			ctx.shake(0.25))

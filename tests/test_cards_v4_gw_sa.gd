@@ -66,23 +66,23 @@ func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	for row: Array in [[SA, &"canvas_wide", &"charge", "max_radius"], [SA, &"plum_wide", &"counter", "radius"]]:
+	for row: Array in [[SA, &"canvas_wide", &"charge", "max_radius", 464.0], [SA, &"plum_wide", &"counter", "radius", EDGE]]:
 		var bare := _build(row[0]).hero.kit.get(row[2]) as SkillDef
 		var full := _build(row[0], {row[1]: 4}).hero.kit.get(row[2]) as SkillDef
 		var r0 := float(g.scaled_def(bare).get(row[3]))
 		var r3 := float(g.scaled_def(full).get(row[3]))
-		assert_float(r3).override_failure_message("%s 끝 %s" % [row[1], r3]).is_between(EDGE - 8.0, EDGE + 2.0)
-		assert_float(r0).override_failure_message("%s 없이 %s" % [row[1], r0]).is_less(EDGE - 30.0)
+		assert_float(r3).override_failure_message("%s 끝 %s" % [row[1], r3]).is_between(row[4] - 8.0, row[4] + 2.0)
+		assert_float(r0).override_failure_message("%s 없이 %s" % [row[1], r0]).is_less(row[4] - 30.0)
 
 
 ## 넓게는 눈에 보여야 한다 (메인 12-24): 4장이면 맞는 지름도 그림 지름도 25% 넘게 커진다.
-## 화폭만 19%: 패 0장(26 첫 물결 282px)과 화면 끝(340px) 사이가 그만큼뿐이다 (덜 모은 화폭은 60% 넘게 커진다).
+## 화폭은 65%: 0장 282px에서 24의 3·4단계 크기 416·464px까지 (사용자 12-26 "범위만 그 정도로").
 func test_three_wide_cards_grow_hit_and_picture() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
 	for row: Array in [[GW, &"quake_wide", &"tap", "radius", 20.0, 1.25], [GW, &"trail_wide", &"dash", "width", 0.0, 1.25], [GW, &"conq_wide", &"counter", "radius", 20.0, 1.25],
-			[SA, &"ink_dmg", &"dash", "width", 0.0, 1.25], [SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.19], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
+			[SA, &"ink_dmg", &"dash", "width", 0.0, 1.25], [SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.6], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
 			[SA, &"plum_wide", &"counter", "radius", 20.0, 1.25]]:
 		var hit := []
 		var pic := []
@@ -94,7 +94,7 @@ func test_three_wide_cards_grow_hit_and_picture() -> void:
 			pic.append(roundi(_picture(d, r, float(row[4]))))
 		print("[wide] %s %s 맞는 지름 0·1·4장 %s (×%.2f), 그림 %s (×%.2f)" % [row[1], row[3], hit, float(hit[2]) / hit[0], pic, float(pic[2]) / pic[0]])
 		assert_float(float(hit[2]) / hit[0]).override_failure_message("%s 맞는 자리 %s" % [row[1], hit]).is_greater_equal(row[5])
-		assert_float(float(pic[2]) / pic[0]).override_failure_message("%s 그림 %s" % [row[1], pic]).is_greater_equal(minf(row[5], 1.19) if row[1] == &"canvas_wide" else 1.24)
+		assert_float(float(pic[2]) / pic[0]).override_failure_message("%s 그림 %s" % [row[1], pic]).is_greater_equal(1.5 if row[1] == &"canvas_wide" else 1.24)
 
 
 ## 이 기술의 가장 넓은 그림 지름 (폰 화면 세계 너비 660px, 화면 상한까지 셈).
@@ -153,8 +153,8 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 	for hero: HeroData in [GW, SA]:
 		for s: SynergyDef in hero.upgrade_pool.synergies:
 			for id in s.needs:
-				var u := _card(hero, id)  # 짝패(32)는 PairCards가 내놓는다
-				assert_bool(u.weight > 0.0 or u.pair.size() == 2).override_failure_message("%s → %s" % [s.id, id]).is_true()
+				var u := _card(hero, id)
+				assert_bool(u.weight > 0.0 or u.pair.size() == 2).override_failure_message("%s → %s" % [s.id, id]).is_true()  # 32 짝패는 가중치 0, 완성하면 손에 뜬다 (PairCards)
 
 
 # --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)

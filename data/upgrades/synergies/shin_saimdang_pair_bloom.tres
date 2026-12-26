@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_scroll_bloom.gd" id="2_call"]
+
+; 짝패 피어난 그림: 화폭이 닫히면 남은 먹이 큰 매화로 피어나 가둔 적을 훑는다 (피해 50%, 3초에 한 번).
+[sub_resource type="Resource" id="Call_bloom"]
+script = ExtResource("2_call")
+trigger_slot = &"charge"
+call_slot = &"counter"
+delay = 0.02
+call_mult = 0.5
+boss_mult = 1.7
+lock = 3.0
+label = "피어난 그림"
+color = Color(1, 0.62, 0.78, 1)
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"sa_pair_bloom"
+line = "가둔 적에 꽃이 터진다"
+title = "피어난 그림"
+description = "화폭이 닫히는 순간
+큰 매화가 피어 가둔 적을 친다"
+needs = Array[StringName]([&"pair_bloom"])
+partner_weight = 1.0
+effect = SubResource("Call_bloom")
