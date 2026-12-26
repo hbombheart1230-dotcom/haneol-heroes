@@ -11,6 +11,15 @@ var attack: AutoAttack
 var picked: Dictionary = {}
 ## 입은 차례 그대로 (경지 오름 능력치 포함): 적장 사냥이 다음 전장에서 다시 입힌다.
 var order: Array[StringName] = []
+## 두 줄이 다 차서 변형 고르기를 기다리는 기술 칸들 (FormSides, 32).
+var pending_forms: Array[StringName] = []
+## 짝패(PairCards)가 손에 나온 횟수 (UpgradeDef.id → 횟수).
+var pair_shown: Dictionary = {}
+## 변형 두 장이 손에 나온 횟수 (기술 칸 → 횟수, FormSides).
+var form_shown: Dictionary = {}
+## 손으로 고른 변형 (기술 칸 → UpgradeDef.id).
+var form_taken: Dictionary = {}
+var _finishing := false
 ## 고른 영웅의 판인지 (같이 싸우는 영웅이면 거짓 — 판 상태를 건드리지 않음).
 var own: bool = true
 
@@ -25,6 +34,10 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 	own = own_run
 	picked.clear()
 	order.clear()
+	pending_forms.clear()
+	pair_shown.clear()
+	form_shown.clear()
+	form_taken.clear()
 	if own_run:
 		SynergyState.reset()
 	if player == null or player.hero == null:
@@ -57,11 +70,26 @@ func target_of(name: StringName) -> Object:
 
 ## 성장 하나를 적용한다. 알 수 없는 대상·속성은 건너뛰고 false.
 func apply(u: UpgradeDef) -> bool:
+	var chosen := u.side != &"" and not _finishing
+	if chosen:  # 32: 변형을 고르면 저절로 붙은 완성이 고른 쪽으로 바뀐다
+		pending_forms.erase(u.form_of)
+		form_shown.erase(u.form_of)
+		form_taken[u.form_of] = u.id
+		var base := FormSides.auto_of(hero, u.form_of)
+		if base != null and int(picked.get(base.id, 0)) > 0:
+			if base == u:  # 이미 붙은 완성을 그대로 고름: 값은 다시 얹지 않고 고른 몫(chosen_mods)만 더한다
+				_apply_mods(u.chosen_mods)
+				picked[u.id] = int(picked.get(u.id, 0)) + 1
+				if caster:
+					caster.apply_kit(hero.kit)
+				return true
+			revert(base)
 	var ok := true
 	var old_max_hp := hero.max_hp if hero else 0
 	var touches_hero := false
 	var leveled := {}
-	for m in u.mods:
+	var mods: Array[StatMod] = u.mods + u.chosen_mods if chosen else u.mods
+	for m in mods:
 		var obj := target_of(m.target)
 		if obj == null or not (m.property in obj):
 			push_error("RunBuild: %s.%s 없음 (%s)" % [m.target, m.property, u.id])
@@ -81,7 +109,9 @@ func apply(u: UpgradeDef) -> bool:
 				_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
 	var finish := SkillRows.add(self, u)
 	if finish:  # 넓게 셋 + 많이 셋: 큰 변형이 저절로
+		_finishing = true
 		apply(finish)
+		_finishing = false
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
@@ -93,6 +123,25 @@ func apply(u: UpgradeDef) -> bool:
 	if caster:
 		caster.apply_kit(hero.kit)  # 입력 판정 시간(충전 등)은 캐시되므로 다시 읽힌다
 	return ok
+
+
+## 값만 얹는다 (변형을 그대로 고를 때 고른 몫).
+func _apply_mods(list: Array[StatMod]) -> void:
+	for m in list:
+		var obj := target_of(m.target)
+		if obj != null and m.property in obj:
+			obj.set(m.property, m.apply_to(obj.get(m.property)))
+
+
+## 적용한 성장 u의 수치 변화를 되돌린다 (저절로 붙은 완성을 다른 변형으로 바꿀 때).
+func revert(u: UpgradeDef) -> void:
+	for m in u.mods:
+		var obj := target_of(m.target)
+		if obj != null and m.property in obj:
+			obj.set(m.property, m.revert_to(obj.get(m.property)))
+	picked[u.id] = maxi(int(picked.get(u.id, 0)) - 1, 0)
+	if caster:
+		caster.apply_kit(hero.kit)
 
 
 ## 레벨이 올려 준 기술 모습 단계 (판 안 레벨 → LevelRules.vfx_bonus). 강화로 오른 단계와 더해진다.

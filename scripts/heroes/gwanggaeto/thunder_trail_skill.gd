@@ -137,15 +137,20 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 	return n
 
 
-## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
+## pair = 짝패 벼락 길이 부른 낙뢰 (SynergyThunderRoad), 없으면 패 path_bolts.
 ## 벼락 갈래 간판: 길 a→b 위에 낙뢰 벼락 path_bolts개 (낙뢰가 다른 기술이면 없음). 반환: 맞을 적 수 (시험).
-func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
-	if path_bolts <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
+func path_strike(ctx: SkillContext, a: Vector2, b: Vector2, pair: LightningSkill = null) -> int:
+	if ctx == null or ctx.player == null:
 		return 0
-	var l := ctx.player.hero.kit.charge as LightningSkill
-	return ThunderRoad.strike(l, ctx, a, b, path_bolts, path_bolt_beat, beat_interval * maxi(beats - 1, 0) + path_bolt_wait) if l else 0
+	var l: LightningSkill = null
+	if pair:
+		l = pair
+	elif path_bolts > 0 and ctx.player.hero and ctx.player.hero.kit:
+		l = ctx.player.hero.kit.charge as LightningSkill
+	return ThunderRoad.strike(l, ctx, a, b, ThunderRoad.BOLTS if pair else path_bolts, path_bolt_beat, beat_interval * maxi(beats - 1, 0) + path_bolt_wait) if l else 0
 
 
+## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
 	var storm := _storm(ctx)
@@ -168,6 +173,7 @@ class TrailRun extends SkillRun:
 	## 끌린 적 (wait_landing): 내려앉는 순간까지 남은 초 (음수면 이미 내려앉음·안 기다림).
 	var pulled: Array = []
 	var land_left: float = -1.0
+	var road: LightningSkill  # 짝패 벼락 길이 이 돌파에 부른 낙뢰 (없으면 null)
 
 	func _init(p_skill: ThunderTrailSkill, p_ctx: SkillContext, p_a: Vector2, p_b: Vector2) -> void:
 		skill = p_skill
@@ -176,6 +182,7 @@ class TrailRun extends SkillRun:
 		b = p_b
 		ctx.blow_flight = b - a  # 내달린 쪽
 		left = p_skill.delay
+		road = SynergyThunderRoad.take(p_ctx)
 
 	## 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs)·영웅이 쓰러지면: 아직 안 친 천둥과 끌린 적 묶기를 버린다
 	## (넘은 뒤 새 구역에서 묶거나 치지 않게, 통합 검토 4f0bb8ab). 이미 친 뒤면 그만둘 것이 없다.
@@ -230,7 +237,7 @@ class TrailRun extends SkillRun:
 				if is_instance_valid(storm):
 					storm.path_run(pa, pb, s.width))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
-		hits += skill.path_strike(ctx, a, b)
+		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:
 			var z: DamageZone
 			if skill.field_final > 0.0:

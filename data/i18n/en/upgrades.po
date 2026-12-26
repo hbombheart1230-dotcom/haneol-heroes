@@ -1543,3 +1543,21 @@ msgstr "Thunderfall · Thunder Pillar"
 
 msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
 msgstr "A pillar stands on one foe,\nswells, and splits the ground"
+
+msgid "거듭 베기"
+msgstr "Recut"
+
+msgid "외줄기"
+msgstr "Single Line"
+
+msgid "사방 검기"
+msgstr "Blade Ring"
+
+msgid "벼락 길"
+msgstr "Thunder Road"
+
+msgid "길 따라 낙뢰가 친다"
+msgstr "Bolts trace your path"
+
+msgid "벽력돌파로 내달린 길을 따라\n낙뢰가 차례로 떨어진다"
+msgstr "Thunderfall strikes in turn\nalong the path of Bolt Rush"

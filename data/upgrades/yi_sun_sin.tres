@@ -5,9 +5,8 @@
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="4_syn"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_wet.tres" id="syn_wet"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_surge.tres" id="syn_surge"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_tide_form.tres" id="syn_tide_form"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_pair_wave.tres" id="syn_pair_wave"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_pair_dragon.tres" id="syn_pair_dragon"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_tide.tres" id="rule_tide"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_cut.tres" id="rule_cut"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
@@ -469,6 +468,6 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_more_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_haeryong_wide"), SubResource("Up_haeil_more"), SubResource("Up_haeryong_deep"), SubResource("Up_haeryong_finish"), SubResource("Up_pado_more"), SubResource("Up_pado_long"), SubResource("Up_haeil_big"), SubResource("Up_haeil_fast"), SubResource("Up_counter_power"), SubResource("Up_counter_more"), SubResource("Up_counter_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade"), SubResource("Up_swift")])
-; 짝 셋은 꺼 둠 (30 시제품): syn_wet, syn_surge, syn_tide_form
-synergies = Array[ExtResource("4_syn")]([])
+; 짝패 둘 (32): 짝패 카드는 큰 변형 더미(yi_sun_sin_major)에 있고 고르면 이 짝이 켜진다
+synergies = Array[ExtResource("4_syn")]([ExtResource("syn_pair_wave"), ExtResource("syn_pair_dragon")])
 branches = Array[ExtResource("5_branch")]([])
