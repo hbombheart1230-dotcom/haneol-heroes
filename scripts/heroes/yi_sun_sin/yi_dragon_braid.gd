@@ -9,6 +9,7 @@ const BODY_SEGS := 14
 var braid: YiBraidData
 var n: int = 2
 var all_at_once: bool = false  ## 넷째 장: 네 머리가 한꺼번에
+var _over: Node2D  ## 무는 머리만 그리는 위층
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -26,7 +27,28 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		fx.free()
 		return null
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
+	fx._over = Node2D.new()
+	fx._over.z_as_relative = false
+	fx._over.z_index = b.over_z
+	fx._over.use_parent_material = true
+	fx.add_child(fx._over)
+	fx._over.draw.connect(fx._heads.bind(fx._over, true))
 	return fx
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _over:
+		_over.queue_redraw()
+
+
+## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
+func over(i: int, t: float) -> bool:
+	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
+
+
+func _col() -> Color:
+	return Color(data.tint, data.tint.a * clampf((life() - _t) / maxf(braid.fade, 0.001), 0.0, 1.0))
 
 
 ## i째 용이 무는 시각(초).
@@ -52,7 +74,7 @@ func strand_p(i: int, t: float) -> float:
 		return p
 	var te := from + e * data.sweep_time
 	var q := clampf((t - te) / maxf(bite_at(i) - te, 0.001), 0.0, 1.0)
-	return e + braid.out_len * (0.4 * q + 0.6 * q * q * q)
+	return e + braid.out_len * (0.55 * q + 0.45 * q * q * q)
 
 
 ## i째 용의 길 (center 기준).
@@ -65,7 +87,7 @@ func strand_at(i: int, p: float) -> Vector2:
 	var amp := wide * maxf(braid.band_k - YiBraidData.of(braid.body_k, n), 0.0) * 0.5
 	var rad := lerpf(r * data.rise_from, r, up) + amp * up * sin(_turn(i, p))
 	var out := maxf(reach * braid.out_k - data.head_size.x * size_k * YiBraidData.of(braid.head_k, n) * (1.0 - data.head_neck), r)
-	rad = lerpf(rad, out, smoothstep(0.0, 1.0, q))
+	rad = lerpf(rad, out, q * q)  # 끝에서 바깥을 향한다
 	var ap := minf(p, e) + braid.out_len * (q - q * q * 0.5)
 	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, ap)) * rad
 
@@ -80,7 +102,7 @@ func point(p: float) -> Vector2:
 
 
 func _draw() -> void:
-	var col := Color(data.tint, data.tint.a * clampf((life() - _t) / maxf(braid.fade, 0.001), 0.0, 1.0))
+	var col := _col()
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -115,20 +137,26 @@ func _draw() -> void:
 		idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
 		PackedFloat32Array(), data.body_tex.get_rid())
-	for i in range(n - 1, -1, -1):  # 앞선 머리가 맨 위
-		_head(i, col)
+	_heads(self, false)
 
 
-func _head(i: int, col: Color) -> void:
+## up인 머리만 (또는 아닌 머리만) on에 그린다. 앞선 머리가 맨 위.
+func _heads(on: Node2D, up: bool) -> void:
+	for i in range(n - 1, -1, -1):
+		if over(i, _t) == up:
+			_head(on, i, _col())
+
+
+func _head(on: Node2D, i: int, col: Color) -> void:
 	var h := strand_p(i, _t)
 	if h <= 0.0:
 		return
 	var tan := strand_at(i, h + 0.01) - strand_at(i, h - 0.01)
-	draw_set_transform(strand_at(i, h), tan.angle() - data.head_angle * side, Vector2(1.0, side))
+	on.draw_set_transform(strand_at(i, h), tan.angle() - data.head_angle * side, Vector2(1.0, side))
 	var s := data.head_size * size_k * YiBraidData.of(braid.head_k, n) * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size
-		draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
+		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
 			Color(data.head_rim, data.head_rim.a * col.a))
-	draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

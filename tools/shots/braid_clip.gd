@@ -1,10 +1,10 @@
 extends SceneTree
-## 해룡참 많이 낱장 (32): 0·1·2·3장, 완성, 어려움 완성을 차례로 한 번씩. 대장 하나 + 졸병 열넷, 영웅 둘레 560px.
+## 해룡참 많이 낱장 (32): 0·1·2·3장, 완성, 어려움 완성을 차례로 한 번씩. 대장 하나 + 졸병 열, 영웅 둘레 560px. 셋째 인자 empty = 멀리 있는 졸병 하나만.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/braid_clip.gd -- <out 폴더> [무대]. 한 벌 = 틀 SHOTS장 (쓰는 틀부터).
 ## 줄 (times.txt): "<벌> <틀> draws N process_ms M"
 
 const CROP := 560
-const SHOTS := 36
+const SHOTS := 30
 const SETS := ["0", "1", "2", "3", "full", "hard"]
 
 
@@ -36,6 +36,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var stage: StringName = StringName(a[1]) if a.size() > 1 else &"hansan_1592"
+	var empty := a.size() > 2 and a[2] == "empty"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -66,9 +67,9 @@ func _run() -> void:
 			_put(b, &"many", 1)
 		_clear()
 		await process_frame
-		_spawn(spawner, load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(40, -190))
-		for i in 14:
-			_spawn(spawner, soldier, player.global_position + Vector2.from_angle(TAU * i / 14.0) * (130.0 + 50.0 * (i % 3)))
+		_spawn(spawner, load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(40, -190) * (1.0 if not empty else 4.0))
+		for i in (0 if empty else 10):
+			_spawn(spawner, soldier, player.global_position + Vector2.from_angle(TAU * i / 10.0) * (150.0 + 60.0 * (i % 2)))
 		for i in 40:
 			await process_frame
 		player.facing = Vector2.UP
