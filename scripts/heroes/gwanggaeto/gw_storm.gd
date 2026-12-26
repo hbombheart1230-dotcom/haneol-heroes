@@ -14,7 +14,7 @@ const DEBRIS := preload("res://shaders/gw_debris.gdshader")
 const FALL := 0.06
 const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
 const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지 뻗나 (기둥 폭의 두세 배, 끝은 가늘다)
-const FILL_FROM := GwStroke.FILL_FROM  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장) 크게 꺾인 벼락
+const FILL_FROM := GwStroke.FILL_FROM  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장)
 const LIVE_BEAT := 0.35  ## 길에 밴 벼락이 다시 번쩍이는 사이 (초). 판정(ShockTrailZone)과 같다
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
@@ -203,7 +203,7 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0, full: bool = false)
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐 (32, 사용자 "29의 붓 하나").
 func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
-	_runs.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), 4.0, GwStroke.thick(GwStroke.run_w(width, _last_run[1]), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
+	_runs.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), GwStroke.kind(width, _last_run[1]), GwStroke.thick(GwStroke.run_w(width, _last_run[1]), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
 
 
 ## 거듭 치는 벼락 (한 번 더): 쾅에 앞서 타마다 같은 획이 가늘게 번쩍인다. 맞기 BEAT_LEAD초 앞서 부른다.
@@ -215,7 +215,7 @@ const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 
 
 func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 	_last_run = stroke
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), 4.0, GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
+	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]), GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
@@ -241,7 +241,7 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 	if not fill:
 		_low.put(_along(at - dir * r, at + dir * r), _now, 0.0, VfxRng.range_i(0, GwStormMesh.RUNS - 1), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)
 	elif stroke:
-		_low.put(stroke[0], _now, 0.0, GwStroke.look(stroke[1], width), 4.0,
+		_low.put(stroke[0], _now, 0.0, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]),
 			GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), hold + FALL if hold > 0.0 else 0.42)
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)

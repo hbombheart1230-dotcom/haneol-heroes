@@ -20,8 +20,7 @@ static func of(kind: StringName) -> ArrayMesh:
 
 
 const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 9, &"trail": 3, &"live": 6}
-const RUNS := 3  ## RUNS × 2 + 0~2 = 완성: 넓은 벼락의 그 줄기에 폭을 채우는 가지 (_full)
-## run의 벌 0~2 = 0장의 벼락 (29), RUNS + 0~2 = 넓은 벼락 패부터: 낙뢰처럼 꺾인 줄기 하나와 옆가지 셋
+const RUNS := 3  ## run의 벌 0~2 = 0장의 벼락 (29) · RUNS + 0~2 = 넓은 벼락 패: 바로 그 벼락에 장마다 옆가지 하나씩 더 · RUNS × 2 + 0~2 = 완성 (_full)
 const LINKS := Vector2i(3, 5)  ## live 가운데 적과 적을 잇는 줄 벌 (잔가지 없음: 갈래는 그물이 낸다)
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
@@ -45,10 +44,13 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"arc":  # 길이 1인 사슬: (0,0) → (1,0)
 				b.ribbon(jag(Vector2.ZERO, Vector2.RIGHT, 0.16, 4), 0.7, 0.7, 0.0, 1.0, 1.0)
 			&"run":
-				if i < RUNS * 2:
-					_trunks[i] = _run(b, 0.07, 7, 0.2, 0.42) if i < RUNS else _wild(b)
+				if i < RUNS:
+					_trunks[i] = _run(b, 0.07, 7, 0.2, 0.42)
+				elif i < RUNS * 2:
+					_more(b, i - RUNS, _trunks[i - RUNS])
 				else:
-					_full(b, _trunks[i - RUNS])
+					_trunks[i] = _wild()
+					_full(b, _trunks[i])
 			&"live":
 				of(&"run")
 				_live(b, i)
@@ -76,7 +78,7 @@ static func _make(kind: StringName) -> ArrayMesh:
 ## 길을 달리는 벼락 set_no번(0~2) 벌의 줄기 길 (길이 1). 다 채운 벼락의 것: 변형은 완성 위에만 붙는다.
 static func trunk(set_no: int) -> PackedVector2Array:
 	of(&"run")
-	return _trunks[RUNS + set_no % RUNS]
+	return _trunks[RUNS * 2 + set_no % RUNS]
 
 
 ## 길이 1인 길 그물(run·trail)의 set_no번 벌이 옆으로 얼마나 뻗었나.
@@ -139,12 +141,36 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 	return trunk
 
 
-## 넓은 벼락 패의 벼락: 낙뢰처럼 들쭉날쭉 꺾인 줄기 하나가 또렷하고, 길이가 다른 가지 셋이 옆으로 뻗는다: 긴 것 둘은 길 양쪽으로 하나씩 맞는 끝까지, 하나는 짧게.
-## 꺾임이 고르면 그물로, 줄기로 폭을 채우면 노란 판으로 읽혔다 (메인 12-26).
-const LIMB := 0.27  ## 긴 가지가 옆으로 닿는 데 (길이 1인 길에서)
+## 넓은 벼락 패 1~4장 (메인 12-27 "0장의 그 벼락이 자란다"): 0장 벌 n을 그대로 옮기고 옆가지 넷을 더한다. 셰이더가 장 수만큼만 그린다 (COLOR.a = 0.1 × 몇째 장).
+static func _more(b: Ribbons, n: int, main: PackedVector2Array) -> void:
+	var far := absf(b.half_of(n))
+	b.copy(n)
+	for k in 4:
+		var at := int(main.size() * [0.3, 0.55, 0.14, 0.7][k])
+		var way := 1.0 if k % 2 == 0 else -1.0
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(40.0, 60.0)))
+		var rise := maxf(far * VfxRng.range_f(0.85, 1.0) - way * main[at].y, far * 0.4)
+		var s0 := float(at) / (main.size() - 1)
+		b.ribbon(_limb(main[at], dir, rise), 0.42, 0.0, s0, minf(s0 + rise, 1.0), 0.1 * (k + 1))
 
 
-static func _wild(b: Ribbons) -> PackedVector2Array:
+## from에서 dir 쪽으로 들쭉날쭉 뻗는 가지. 옆으로 가장 먼 꺾임이 꼭 rise만큼 (넘어서 폭 밖으로 나가지 않게).
+static func _limb(from: Vector2, dir: Vector2, rise: float) -> PackedVector2Array:
+	var limb := jag(from, from + dir * rise / absf(dir.y), 0.17, 3)
+	var way := signf(dir.y)
+	var top := 0.001
+	for q in limb:
+		top = maxf(top, way * (q.y - from.y))
+	for i in limb.size():
+		limb[i].y = from.y + (limb[i].y - from.y) * rise / top
+	return limb
+
+
+## 완성의 줄기: 낙뢰처럼 크게 꺾인다.
+const LIMB := 0.27  ## 완성의 긴 가지가 옆으로 닿는 데 (길이 1인 길에서)
+
+
+static func _wild() -> PackedVector2Array:
 	var pts := jag(Vector2.ZERO, Vector2.RIGHT, 0.17, 5)
 	var far := 0.01
 	for p in pts:
@@ -152,20 +178,6 @@ static func _wild(b: Ribbons) -> PackedVector2Array:
 	var k := VfxRng.range_f(0.085, 0.115) / far  # 줄기는 길에서 안 벗어난다
 	for i in pts.size():
 		pts[i].y *= k
-	b.ribbon(pts.slice(0, 5), 0.2, 0.9, 0.0, 4.0 / (pts.size() - 1), 1.0)
-	b.ribbon(pts.slice(4), 0.9, 1.0, 4.0 / (pts.size() - 1), 1.0, 1.0)
-	var way := 1.0 if VfxRng.f() < 0.5 else -1.0
-	var short := VfxRng.range_i(0, 2)
-	for i in 3:
-		var at := clampi(int((0.12 + 0.27 * i + VfxRng.range_f(0.0, 0.16)) * pts.size()), 2, pts.size() - 3)
-		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(44.0, 60.0)))
-		var length := VfxRng.range_f(0.13, 0.17) if i == short else (LIMB - way * pts[at].y) / absf(dir.y)
-		var s0 := float(at) / (pts.size() - 1)
-		var limb := jag(pts[at], pts[at] + dir * length, 0.17, 4)
-		b.ribbon(limb, 0.5, 0.0, s0, minf(s0 + length, 1.0), 0.0)
-		if i != short:
-			b.ribbon(jag(limb[7], limb[7] + dir.rotated(-way * 0.75) * length * 0.45, 0.17, 3), 0.28, 0.0, minf(s0 + length * 0.45, 1.0), minf(s0 + length, 1.0), 0.0)
-			way = -way
 	return pts
 
 
@@ -204,13 +216,7 @@ static func _full(b: Ribbons, main: PackedVector2Array) -> void:
 			tip = LIMB
 		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(38.0, 64.0)))
 		var rise := maxf(tip - way * from[at].y, 0.06)
-		var limb := jag(from[at], from[at] + dir * rise / absf(dir.y), 0.17, 3)
-		var top := 0.01
-		for q in limb:
-			top = maxf(top, way * (q.y - from[at].y))
-		for q in limb.size():  # 가장 먼 꺾임이 tip에 (넘어서 잘리지 않게)
-			limb[q].y = from[at].y + (limb[q].y - from[at].y) * rise / top
-		b.ribbon(limb, 0.4, 0.0, s0, minf(s0 + rise * 0.6, 1.0), 0.0)
+		b.ribbon(_limb(from[at], dir, rise), 0.4, 0.0, s0, minf(s0 + rise * 0.6, 1.0), 0.0)
 
 
 ## 길에 밴 벼락 (남은 벼락): 벌 0~2 = 달려간 벼락의 그 줄기, 3~5 = 튀는 벼락이 적과 적을 잇는 줄 (길이 1).
@@ -304,6 +310,19 @@ class Ribbons:
 			if floorf((_u[i].x + 2.0) / 4.0) == n:
 				far = _p[i].y if absf(_p[i].y) > absf(far) else far
 		return far
+
+	## 벌 n을 지금 벌로 그대로 옮긴다.
+	func copy(n: int) -> void:
+		var to := {}
+		for i in _p.size():
+			if floorf((_u[i].x + 2.0) / 4.0) == n:
+				to[i] = _p.size()
+				_p.append(_p[i])
+				_u.append(_u[i] + Vector2(4.0 * (set_no - n), 0.0))
+				_c.append(_c[i])
+		for i in _i.size():
+			if to.has(_i[i]):
+				_i.append(to[_i[i]])
 
 	## 길 pts에 띠: 굵기 몫 w0 → w1 (끝 0 = 뾰족), 길 몫 s0 → s1.
 	func ribbon(pts: PackedVector2Array, w0: float, w1: float, s0: float, s1: float, trunk: float, miter: float = 1.7) -> void:

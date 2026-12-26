@@ -146,7 +146,7 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 길 폭 97 → 110 · 125 · 142 (넷째 장 160). 진한 가운데는 폭의 5분의 1쯤이고, 가지 끝은 맞는 폭(적 몸 끝) 밖으로 안 나간다. 0장은 예전 그대로.
+## 넓은 벼락: 길 폭 97 → 110 · 125 · 142 (넷째 장 160). 0장의 그 벼락이 장마다 굵어지고 넓어지며 옆가지가 하나씩 는다 (메인 12-27: 첫 장에서 가는 줄기로 바뀌어 약해 보였다).
 func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
@@ -154,15 +154,20 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	var bare := float(g.scaled_def(_build(GW).hero.kit.dash as SkillDef).get("width"))
 	assert_float(GwStroke.run_w(bare)).is_equal(4.0)
 	var was := 4.0
+	var wide := [0, 1, 2].map(func(i: int) -> float: return GwStroke.reach(i, 200.0, bare))
+	assert_float(GwStroke.kind(bare, 0)).is_equal(4.0)
 	for k in [1, 2, 3]:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
 		var thick := GwStroke.run_w(w)
 		assert_float(w).is_equal_approx([110.0, 125.0, 142.0][k - 1], 0.6)
-		if k > 1:
-			assert_float(thick).is_greater(was)
-		assert_float(thick * 10.5 / w).is_between(0.16, 0.22)
+		assert_float(thick).is_greater(was)
+		assert_float(GwStroke.beat_w(w)).is_greater(2.0)  # 0장에 거듭 치는 타의 굵기
+		assert_float(GwStroke.kind(w, 0)).is_equal_approx(4.0 + 0.1 * k, 0.001)
 		for i in GwStormMesh.RUNS:  # 내닫기 길 (200px)
-			assert_float(GwStroke.reach(i, 200.0, w)).is_between(w * 0.5 + 6.0, w * 0.5 + 21.0)
+			var far := GwStroke.reach(i, 200.0, w)
+			assert_float(far).is_greater(wide[i])
+			assert_float(far - 21.0 * thick * 0.25).is_less_equal(maxf(w * 0.5 + 8.0, wide[i]) + 0.1)
+			wide[i] = far
 		was = thick
 
 

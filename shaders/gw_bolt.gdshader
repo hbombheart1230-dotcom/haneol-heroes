@@ -131,8 +131,11 @@ void vertex() {
 		lit = live.x;
 	}
 	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 32.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
-	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (맞는 폭의 19 -> 30%)
-		base *= mix(inst.y > 5.5 ? 1.3 : 1.6, 1.0, sm(0.09, 0.15, age - fall));
+	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (한 뼘)
+		base *= mix(1.1, 1.0, sm(0.09, 0.15, age - fall));
+	}
+	if (k > 3.5 && k < 4.5 && trunk > 0.05 && trunk < 0.45) {  // 넓은 벼락 패: 옆가지는 장 수만큼
+		on *= step(trunk, fract(inst.z) + 0.05);
 	}
 	float thin = held(k, age - fall);
 	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, trunk > 0.5 ? 0.65 : 0.45, thin) : mix(base, min(base, run_px * 0.25), thin);
@@ -238,7 +241,7 @@ void fragment() {
 		line *= ends;
 	}
 	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
-		ends = clamp((head - s) / 0.12, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
+		ends = clamp((head - s) / (inst.y > 5.5 ? 0.12 : 0.05), 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
 		b *= ends;
 		line *= ends;
 	}
@@ -266,7 +269,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
-	glow *= k > 3.5 && k < 4.5 && inst.y > 2.5 ? (inst.y > 5.5 && trunk > 0.5 ? 0.8 : 0.35) : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
+	glow *= k > 3.5 && k < 4.5 && inst.y > 5.5 ? (trunk > 0.5 ? 0.8 : 0.35) : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);

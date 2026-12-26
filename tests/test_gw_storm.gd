@@ -221,14 +221,14 @@ func test_the_trunk_stays_between_the_beats() -> void:
 	assert_int(s._runs.live()).is_equal(0)
 
 
-## 완성은 31처럼 폭을 채운 벼락 한 벌이고, 가지 끝까지 맞는 폭 안이다. 쾅은 넷째 장보다 굵다 (메인 12-27).
+## 완성은 31처럼 폭을 채운 벼락 한 벌이고, 가지 끝까지 맞는 폭 안이다. 줄기는 넷째 장보다 가늘지 않다 (메인 12-27).
 func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 	var s := _storm()
 	for w: float in [160.0, 190.0]:
 		for length: float in [200.0, 300.0]:
 			for i in GwStormMesh.RUNS:
 				assert_float(GwStroke.reach(GwStroke.FULL + i, length, w)).is_between(w * 0.5 - 12.0, w * 0.5 - 4.0)
-	assert_float(GwStroke.run_w(160.0, GwStroke.FULL)).is_greater(GwStroke.run_w(160.0) * 1.2)
+	assert_float(GwStroke.run_w(160.0, GwStroke.FULL)).is_greater_equal(GwStroke.run_w(160.0))
 	assert_float(GwStroke.beat_w(160.0, GwStroke.FULL)).is_greater(GwStroke.beat_w(160.0) * 1.2)
 	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0, true)
 	assert_bool(GwStroke.is_full(stroke)).is_true()
