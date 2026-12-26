@@ -7,7 +7,7 @@ extends RefCounted
 ##   nn = 400 안 졸병이 가장 가까운 이웃 졸병과 떨어진 거리 평균 · pairs = 몸이 겹친 쌍 수
 ##   [crowd-hit] multi = 영웅이 한 순간(물리 틱)에 맞힌 적 수 평균, kps = 초당 처치, taken = 영웅이 맞은 수 (분당), starts 졸병 예고 수, ov1 = 앞 1초 안에 시작한 다른 졸병 예고 수 평균, ov3 셋 이상 겹친 몫, ovq 0.25초 안에 이어진 몫
 ##   [crowd-starts] 졸병 예고가 시작된 초를 모두 (꼭대기 겹침을 나중에 세게)
-##   nears·gap2·gapmax와 [crowd-foe]·[crowd-gap] 줄은 CrowdIdle
+##   nears·gap2·gapmax와 [crowd-foe]·[crowd-gap] 줄은 CrowdIdle, 활과 모든 예고의 시각은 CrowdBow
 ##   n150/n250 = 영웅 둘레 그 거리 안의 수 (tr 졸병 · el 정예 · mi 중장 · bo 대장), n250max 졸병 가장 많을 때
 ##   act = 화면 안 예고 중이거나 돌진 중인 적 수 평균, act3 = 셋 이상인 몫 · body = 250 안 졸병 가운데 몸이 다른 적과 겹친 몫
 ##   dirs = 250 안 적이 선 방향 수 (45도 여덟 칸) · free = 가장 넓은 빈 각(도)
@@ -37,6 +37,7 @@ var _began := {}
 var _start_at: Array[float] = []
 var _strikes := 0
 var _idle := CrowdIdle.new()
+var _bow := CrowdBow.new()
 var _struck := 0
 
 
@@ -65,6 +66,7 @@ func _on_damaged(_entity: Node, _type: int, _amount: int, _inc: int, _mult: floa
 
 ## 영웅이 한 순간에 맞힌 적 수: 같은 물리 틱에 맞은 적을 한 번으로 묶는다.
 func _on_added(x: Node) -> void:
+	_bow.added(x)
 	if x is Enemy:
 		_watch.call_deferred(x)
 
@@ -85,6 +87,7 @@ func _starts() -> void:
 	if not is_instance_valid(_p) or _tree.paused:
 		return
 	_idle.open(_p, _t)
+	_bow.tick(_p, EnemySteer.peers(_tree), _half())
 	for x in EnemySteer.peers(_tree):
 		var e := x as Enemy
 		if not is_instance_valid(e) or e.attack == null or e.brain == null or not e.brain.melee or tier(e) != "tr" or e.formation:
@@ -344,6 +347,7 @@ func finish(label: String, sd: int, secs: float, kills: int) -> void:
 		print("[crowd] %s %s seed %d %s" % [label, key, sd, JSON.stringify(o)])
 	var ov := overlap(_start_at)
 	_idle.finish(label, sd)
+	_bow.finish(label, sd)
 	print("[crowd-starts] %s seed %d %s" % [label, sd, ",".join(_start_at.map(func(x: float) -> String: return "%.2f" % x))])
 	print("[crowd-hit] %s seed %d %s" % [label, sd, JSON.stringify({"secs": snappedf(secs, 0.1), "kills": kills, "kps": snappedf(kills / maxf(secs, 1.0), 0.001),
 		"multi": snappedf(float(_struck) / maxf(_strikes, 1.0), 0.001), "strikes": _strikes, "starts": _start_at.size(), "ov1": snappedf(ov[0], 0.001), "ov3": snappedf(ov[1], 0.001), "ovq": snappedf(ov[2], 0.001), "nears": snappedf(_idle.nears, 0.1), "gap2": snappedf(_idle.gap2, 0.1), "gapmax": snappedf(_idle.gapmax, 0.1), "taken": snappedf(_hits / maxf(secs / 60.0, 0.01), 0.01)})])
