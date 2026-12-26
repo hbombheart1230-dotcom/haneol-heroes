@@ -44,8 +44,12 @@ static func in_view(en: Enemy) -> bool:
 
 
 ## 화면 안 적만 (곧게 뻗는 기술이 칠 수 있는 적).
-static func seen(foes: Array) -> Array:
-	return foes.filter(func(en: Variant) -> bool: return in_view(en as Enemy))
+static func seen(foes: Array) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for en in foes:
+		if in_view(en as Enemy):
+			out.append(en as Enemy)
+	return out
 
 
 static func crowd(en: Enemy, foes: Array[Enemy]) -> int:
