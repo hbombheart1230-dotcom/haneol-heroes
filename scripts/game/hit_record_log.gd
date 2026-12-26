@@ -30,6 +30,8 @@ var _hits := 0
 ## 우두머리마다 필살 답 기억 (HitRecordAnswer.step).
 var _answer_st := {}
 var _heal: HitRecordHeal
+## 자리 줄 (32): 몸·보이는 몸·화면·적이 튄 때.
+var pos := HitRecordPos.new()
 
 
 static func enabled() -> bool:
@@ -49,6 +51,7 @@ static func attach(m: Node) -> HitRecordLog:
 
 
 func _ready() -> void:
+	process_physics_priority = 1000
 	process_priority = 1000  # 그 프레임 적의 움직임이 끝난 뒤에 본다
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
@@ -71,6 +74,22 @@ func _process(delta: float) -> void:
 	record.tick(_enemies(), _main.player, view_rect(), now)
 	_poll_answers()
 	_heal.poll()
+	var p := MetaRef.valid(_main.player) as Player
+	if p:
+		_add_pos(pos.look(p, view_rect().get_center(), delta))
+
+
+func _physics_process(_delta: float) -> void:
+	var p := MetaRef.valid(_main.player) as Player
+	if p and _main.state != null and _main.state.is_playing():
+		_add_pos(pos.step(_main, p, _enemies(), view_rect))
+
+
+## 자리 줄 (HitRecordPos). 구역 넘기 말고 튄 것이 있으면 맞음이 없던 판도 파일로 남긴다.
+func _add_pos(rows: Array[Dictionary]) -> void:
+	for h in rows:
+		_hits += int(h["kind"] != "hop")
+		_on_heal(h)
 
 
 func _enemies() -> Array:
@@ -113,7 +132,9 @@ func _on_dash(_dir: Vector2) -> void:
 	if p == null:
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
-	lines.append(HitRecord.line(HitRecordDash.row(p, now, _wave(), lv, _enemies())))
+	var h := HitRecordDash.row(p, now, _wave(), lv, _enemies())
+	h["zone"] = pos.zone(_main)
+	lines.append(HitRecord.line(h))
 	_dirty = true
 
 
@@ -206,6 +227,11 @@ static func prune() -> void:
 func _on_ended(r: GameState.Result) -> void:
 	result = "이김" if r == GameState.Result.VICTORY else "짐"
 	_dirty = true
+	var p := MetaRef.valid(_main.player) as Player
+	if p:
+		var h := pos.last_row(p)
+		h.merge({"t": now, "wave": _wave()})
+		lines.append(HitRecord.line(h))
 	write.call_deferred()  # 마지막 맞음(_flush, 먼저 줄 섬)을 적은 뒤에
 
 

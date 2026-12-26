@@ -162,7 +162,7 @@ static func _quad(c: Vector2, along: Vector2, half_len: float, half_width: float
 
 static func inside(kind: int, c: Vector2, dir: Vector2, exit: float, p: Vector2, size: float = 0.0) -> bool:
 	for z in zones(kind, c, dir, exit, FAR, size):
-		if Geometry2D.is_point_in_polygon(p, z):
+		if WalkArea.crossed(z, p):  # 엔진 판정은 드물게 틀린다: 안전한 자리에서 맞거나 위험한 자리에서 안 맞는다 (걸을 곳과 같은 까닭, 12-26)
 			return true
 	return false
 
