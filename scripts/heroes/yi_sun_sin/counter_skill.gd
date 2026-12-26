@@ -35,6 +35,7 @@ extends SkillDef
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 ## 완성의 마지막 벰 획을 이만큼 굵게 (따로 긋던 완성 줄 셋을 없애고 마지막 한 획을 같은 붓으로 더 크게).
+@export var impact_draw: bool = false
 @export var grand_last_k: float = 1.35
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
@@ -234,8 +235,10 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
 		var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]  # 칼이 가는 쪽 = 몸이 번쩍여 나타나는 쪽 (body_dirs: 왼 끝 → 오른 끝 → 가운데): 획은 칼이 오는 쪽에서 몸이 닿는 쪽으로 그어진다
-		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
-		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
+		var cur: float = [-half, half, 0.0][k % 3]  # 이번 칼이 나타나는 쪽 (body_dirs)
+		var prev: float = [half, -half, half][k % 3] if k % 3 != 0 or k == 0 else 0.0  # 앞 칼이 있던 쪽 (첫 칼은 반대쪽에서)
+		var a := center + dir.rotated(prev) * (radius + ring_edge_px)  # 획 = 칼이 앞 자리에서 이번 자리로 지나는 길 (벰마다 새로, 앞 획은 곧 사라진다)
+		var b := center + dir.rotated(cur) * (radius + ring_edge_px)
 		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
 		a = mid + (a - mid) * cut_span_k
 		b = mid + (b - mid) * cut_span_k
@@ -245,12 +248,13 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
 			a = mid + (a - mid).rotated(tilt)
 			b = mid + (b - mid).rotated(tilt)
-		if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt)):
+		if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt + cur * 0.55)):
 			draw_cut(ctx, a, b, w)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
-		ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
+		if impact_draw:  # 획에 안 붙은 외따로 흰 물보라는 뺀다 (32 한 붓, 12-26)
+			ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
 		if jet_tex and jet_draw:
 			_jet(ctx, center, dir)
 		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
@@ -281,7 +285,7 @@ func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: 
 	if not YiSwingStroke.on() or art == null or hit == null:
 		return false
 	var bow := YiBowStroke.bow_of(cone_deg, straight_deg)
-	return YiBowStroke.spawn(ctx, art, YiSwingStroke.fit_life(hit, cut_time), center, dir, side, radius + ring_edge_px,
+	return YiBowStroke.spawn(ctx, art, YiArcStroke.timed(hit, cut_time * 0.5, cut_time * 0.5), center, dir, side, radius + ring_edge_px,
 		bow, w * 2.4, tilt, bow_ink, radius * lerpf(bow_edge_k.x, bow_edge_k.y, bow)) != null
 
 
