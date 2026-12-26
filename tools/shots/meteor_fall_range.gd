@@ -96,7 +96,4 @@ func _one(out: String, stage: StringName, id: String) -> void:
 			strip.blit_rect(img, Rect2i(0, 0, 270, 480), Vector2i(270 * k, 0))
 	strip.save_jpg("%s/%s_%s.jpg" % [out, stage, whole], 0.9)
 	print("[별] %s 타수 %d 유성우 %d" % [whole, sk.get("beats"), sk.get("extra_stars")])
-	for p in ["res://scripts/heroes/sejong/meteor_falls.gd", "res://tests/test_meteor_falls.gd", "res://tools/shots/meteor_fall_range.gd"]:
-		if FileAccess.file_exists(p + ".uid"):
-			print("[별] uid %s %s" % [p, FileAccess.get_file_as_string(p + ".uid").strip_edges()])
 	quit()
