@@ -94,7 +94,7 @@ func _run() -> void:
 			if f == 0:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
-				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 4.0 if full else -PI / 2.0)
+				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 4.0 if full and slot != &"dash" else -PI / 2.0)  # 줄 기술은 대장도 길 위에
 				_spawn(spawner, player, soldier, crowd, 170.0 if not full else 190.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:
@@ -111,7 +111,7 @@ func _run() -> void:
 		var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
 		if full:  # 세로 화면 전체
 			var im2 := img.duplicate() as Image
-			im2.resize(360, int(360.0 * img.get_height() / img.get_width()))
+			im2.resize(480, int(480.0 * img.get_height() / img.get_width()))
 			shots.append(im2)
 		else:
 			var side := int(CROP * vk)
