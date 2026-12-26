@@ -54,8 +54,9 @@ extends SkillDef
 @export var pillar_first_stay: float = 0.28
 ## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
 @export var pillar_grow: float = 1.0
-@export var pillar_hit: float = 0.96  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
-@export var pillar_side: float = 0.51  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
+@export var pillar_hit: float = 1.0  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
+@export var pillar_side: float = 0.48  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
+@export var pillar_near: float = 0.7  ## 기둥에 바로 붙은 적(50px 안)의 배율, 100px부터 pillar_side
 ## 변형 튀는 벼락: 0보다 크면 기둥은 한 번만 꽂히고, 거기서 이만큼의 적에게 번갯줄이 이어진다 (BoltWebZone). 한 번 = damage × leap_ratio.
 @export var leap_count: int = 0
 @export var leap_ratio: float = 1.2
@@ -264,12 +265,13 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 
 ## 쫓던 적의 지금 자리에 꽂혀 그 둘레의 적이 맞는다 (기둥이 옮겨 간 뒤 옛 자리의 적이 맞지 않게, 검토 12-26).
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
-	for en in ctx.enemies_in_radius(mark.now(), r):
+	var at := mark.now()
+	for en in ctx.enemies_in_radius(at, r):
 		if not FoeMark.here(en):
 			continue
 		var k := 1.0
 		if pillar_grow > 1.0 and leap_count <= 0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
-			k = pillar_hit if en == mark.foe else pillar_side
+			k = pillar_hit if en == mark.foe else lerpf(pillar_near, pillar_side, clampf(en.global_position.distance_to(at) / 50.0 - 1.0, 0.0, 1.0))
 		rake.schedule(en, 0.0, _crackle(roundi(dmg * k)), _no_push(), Vector2.DOWN)
 
 
