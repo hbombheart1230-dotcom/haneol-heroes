@@ -123,6 +123,31 @@ func test_first_attack_after_the_finisher_is_another_kind() -> void:
 	assert_int(gave_way).is_greater_equal(7 * 3)  # 와키 결 셋(돌진) + 묵포공·4군·신라·대마도(내려치기), 난이도마다
 
 
+## 먼저 치려던 평소 공격이 영웅에게 안 닿으면 1.5초만 기다리고, 간판 기술이 '첫 번째'의 긴 거리 그대로 나온다 (12-26).
+func test_a_normal_attack_out_of_reach_holds_the_skill_only_briefly() -> void:
+	for d in _waki_modes():
+		var b := _open(d, false, false)
+		var a := b.attack
+		_just_finished(b)
+		_roar_out(b)
+		var short: Array[EnemyAttackData] = []
+		for p in a.patterns:
+			var c := p.duplicate() as EnemyAttackData
+			c.trigger_range = 0.0
+			short.append(c)
+		a.patterns = short
+		a.data = short[0]
+		a.state = EnemyAttack.State.READY
+		var r := BossFrenzySkill.of(b)
+		var at := _until(b, 6.0, func() -> bool: return a.state == EnemyAttack.State.WINDUP)
+		print("[frenzy-yield] %s: %.2f초 뒤 '%s'" % [d.id, at, a.data.move_name])
+		assert_float(at).is_between(1.0, r.data.yield_max + 0.4)
+		assert_object(a.data).is_same(r._first_head)
+		assert_float(a.data.trigger_range).is_greater_equal(r.data.first_range)
+		assert_bool(r.first).is_true()
+		_drop()
+
+
 ## 다른 종류가 하나도 없으면 멍하니 서지 않고 간판 기술을 그대로 낸다.
 func test_the_skill_still_comes_when_there_is_nothing_else() -> void:
 	var b := _open(_waki_modes()[0], false, false)
