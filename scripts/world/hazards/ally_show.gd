@@ -11,6 +11,7 @@ enum Part { ALL, HULL, FIRE }
 ## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
+const WING_PAINTER := "res://scripts/world/hazards/crane_wing_painter.gd"
 const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
 ## 판이 움직이는 장면 (12-16): 삼족오 / 고구려 원군 — paint·tick·begin을 가진다.
 const ACT_PAINTERS := {AllyShowData.Kind.CROW: "res://scripts/world/hazards/set_piece_crow.gd",
@@ -60,7 +61,7 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
 	if d.kind == AllyShowData.Kind.SHIPS:
-		_ships = load(SHIP_PAINTER).new(self)
+		_ships = load(WING_PAINTER if d.wing else SHIP_PAINTER).new(self)
 	elif d.kind == AllyShowData.Kind.DRAGON:
 		_ships = load(DRAGON_PAINTER).new(self)
 	elif ACT_PAINTERS.has(d.kind) and d.act:
@@ -96,6 +97,11 @@ func _ready() -> void:
 ## 지금 무엇이든 그리는 중인가 (시험·그리기 비용 도구).
 func active() -> bool:
 	return u != INF
+
+
+## 지금 화면 (흔들림 뺀).
+func view_now() -> Rect2:
+	return ev.host.view_rect() if ev and ev.host else _view
 
 
 ## 친 뒤 모습이 끝나기까지(초) (그리기 비용 도구가 잴 구간).
@@ -140,7 +146,7 @@ func begin() -> void:
 		_moment.begin(ev.spots)
 	_seen_strikes = ev.strikes
 	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
-	if _ships and ACT_PAINTERS.has(data.kind):
+	if _ships and (ACT_PAINTERS.has(data.kind) or data.wing):
 		_ships.call(&"begin")
 	if _beats:
 		_beats.call(&"begin")

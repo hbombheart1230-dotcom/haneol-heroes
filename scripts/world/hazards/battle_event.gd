@@ -27,6 +27,8 @@ var show_node: AllyShow
 var art: EventArt
 ## 판마다 한 번 역사 장면의 때 (data.trigger가 CLOCK이 아닐 때만, 12-16 안 가).
 var set_piece: SetPieceTrigger
+## 화면을 쓰는 판정 (data.sweep이 있을 때만).
+var sweep: SetPieceSweep
 ## 판마다 한 번 역사 장면 사건 (AllyCallButton이 찾는다).
 const SET_PIECE_GROUP := &"set_piece_events"
 
@@ -46,6 +48,8 @@ func _init(d: BattleEventData) -> void:
 	if d.show:
 		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
 		add_child(show_node)
+	if d.sweep:
+		sweep = SetPieceSweep.new(self, d.sweep)
 	add_to_group(StepGuard.GROUP)
 	if d.is_set_piece():
 		set_piece = SetPieceTrigger.new(d)
@@ -89,6 +93,8 @@ func _physics_process(delta: float) -> void:
 			begin_warn()
 		HazardClock.Event.STRIKE:
 			strike()
+	if sweep and clock.warning():
+		sweep.tick(clock.warn_elapsed() - data.warn_time)
 	_flash = maxf(_flash - delta, 0.0)
 	if _linger > 0.0:
 		EventField.apply(data, spots, angle, host, delta)
@@ -115,6 +121,8 @@ func begin_warn() -> void:
 			if b is Node2D and is_instance_valid(b):
 				bosses.append((b as Node2D).global_position)
 		spots = EventPlan.keep_off(spots, bosses, data.boss_clear, view)
+	if sweep:
+		sweep.felled = 0
 	angle = deg_to_rad(data.angle_deg + rng.randf_range(-data.angle_jitter_deg, data.angle_jitter_deg))
 	if show_node:
 		show_node.begin()
@@ -134,7 +142,9 @@ func strike() -> void:
 	strikes += 1
 	if art:
 		art.strike()
-	if data.hits_enemies():
+	if sweep:
+		last_enemy_hits = sweep.strike()
+	elif data.hits_enemies():
 		for e in host.enemies():
 			var en := e as Enemy
 			if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive():
