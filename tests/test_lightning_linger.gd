@@ -79,7 +79,7 @@ func test_linger_hits_after_big_bolt() -> void:
 	var sk: LightningSkill = b[2]
 	_step(3.0)
 	var lost_on: int = (b[1] as Enemy).health.max - (b[1] as Enemy).health.current
-	assert_int(lost_on - lost_off).is_equal(sk.linger_pulses * maxi(roundi(sk.damage * sk.linger_hit_ratio), 1))
+	assert_int(lost_on - lost_off).is_equal(sk.linger_pulses * sk.filled(maxi(roundi(sk.damage * sk.linger_hit_ratio), 1), b[1] as Enemy))  # 졸병 몫 (soldier_fill)까지
 	await get_tree().process_frame
 
 

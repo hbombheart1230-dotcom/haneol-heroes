@@ -100,25 +100,25 @@ paint_from = -0.22
 [sub_resource type="Resource" id="N_wall"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_wall")
-paint_sweep = 0.6
-paint_from = -0.05
+paint_sweep = 0.625
+paint_from = -0.075
 
 [sub_resource type="Resource" id="N_burst"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_burst")
-paint_sweep = 0.5
-paint_from = -0.4
+paint_sweep = 0.585
+paint_from = -0.475
 
 [sub_resource type="Resource" id="N_cres"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_cres")
-paint_sweep = 0.75
-paint_from = -0.3
+paint_sweep = 0.8
+paint_from = -0.35
 
 [sub_resource type="Resource" id="N_cut"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_cut")
-paint_sweep = 0.86
+paint_sweep = 1
 paint_from = -0.43
 
 [sub_resource type="Resource" id="Trim"]

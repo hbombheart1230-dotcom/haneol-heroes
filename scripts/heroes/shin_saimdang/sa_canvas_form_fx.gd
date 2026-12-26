@@ -90,7 +90,8 @@ func _paint_arms(b: SaBrushBatch) -> void:
 			var way := PackedVector2Array()
 			for j in 19:
 				var u := j / 18.0
-				way.append(Vector2.from_angle(_spin + ARMS[i].x - TURN * u) * lerpf(reach * 0.12, far, u))
+				var dir := Vector2.from_angle(_spin + ARMS[i].x - TURN * u)
+				way.append(dir * lerpf(reach * 0.12, far, u))
 			b.ribbon(way, reach * [0.8, 0.6, 0.2][layer], Color(INKS[layer], (1.0 - dry * dry) * [1.0, 0.9, 0.8][layer]), maxf(out - 0.95, dry * 0.6), out)
 
 
