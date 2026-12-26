@@ -1795,3 +1795,7 @@ msgstr "Sweep the crowd"
 #: scripts/data/form_pair_ui_data.gd
 msgid "몰아치기"
 msgstr "Strike one foe"
+
+#: scripts/ui/rush_worn.gd
+msgid "변형"
+msgstr "Form"

@@ -3,7 +3,7 @@ extends Node2D
 ## 필살 답 공용 표식 (12-18 메인 '하나의 묶음'): 답 창 동안 답 대상마다
 ##   발밑 숨쉬는 한지빛 고리 (가장 가까운 것은 크게) · 몸 한지빛 테 · 가장 가까운 것 위 화살 · 화면 밖이면 가장자리 화살 ·
 ##   영웅에서 가장 가까운 대상까지 흐르는 옅은 먹 번짐 길 · 대장 몸을 조금 낮춤.
-## 남은 수 띠는 BossPilsalAnswer._top_text (PilsalAnswerData.count_text). 수치는 AnswerMarkData. 대장마다 하나, 답 창이 끝나면 걷힌다.
+## 남은 수 띠는 PilsalAnswerText.top_text (PilsalAnswerData.count_text). 수치는 AnswerMarkData. 대장마다 하나, 답 창이 끝나면 걷힌다.
 
 const META := &"answer_mark"
 const SMALL := 0.5  # 작은 화살 (대숲 화살과 같은 크기)

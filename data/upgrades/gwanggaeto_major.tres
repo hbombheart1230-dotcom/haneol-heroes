@@ -225,7 +225,7 @@ script = ExtResource("2_up")
 id = &"conq_seal"
 form_of = &"counter"
 side = &"focus"
-line = "센 적이 땅에 박힌다"
+line = "센 적을 땅에 박는다"
 title = "정복자의 일격 · 깊은 옥새"
 description = "옥새가 좁고 깊게 찍혀
 가장 센 적이 땅에 박힌다"
@@ -277,7 +277,7 @@ id = &"trail_spread"
 form_of = &"dash"
 side = &"sweep"
 line = "길에 벼락이 남아 친다"
-title = "벽력돌파 · 벼락 밴 길"
+title = "벽력돌파 · 남은 벼락"
 description = "길에 남은 벼락이 번쩍이며
 가까운 적에게 뻗는다"
 icon = ExtResource("icon_major_field")

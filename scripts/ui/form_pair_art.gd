@@ -1,6 +1,6 @@
 class_name FormPairArt
 extends RefCounted
-## 변형 패(쓸어버리기 · 몰아치기)와 짝패의 그림: 있는 기술 그림에 붓 획만 얹는다. UpgradeCards가 부른다.
+## 변형 패(쓸어버리기 · 몰아치기)와 짝패의 그림: 제 그림(FormPairUiData.art)이 있으면 그것, 없으면 기술 그림에 붓 획만 얹는다. UpgradeCards·RushWorn이 부른다.
 ##   쓸어버리기 = 그림 전체 + 넓게 퍼지는 획 · 몰아치기 = 바싹 당긴 그림 + 곧은 한 획 · 짝 = 두 그림이 물결로 맞물림
 
 const ROUND := 0.09
@@ -46,6 +46,12 @@ static func ordered(list: Array[UpgradeDef]) -> Array[UpgradeDef]:
 
 ## 패 그림. 그릴 것이 없으면 false (부르는 쪽이 평소대로).
 static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) -> bool:
+	var own := FormPairUiData.get_default().art.get(u.id) as Texture2D if special(u) else null
+	if own:
+		var clip := rounded(r)
+		_piece(c, own, Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.position), clip, _shade(1.0, a))
+		_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR if is_form(u) else CardTier.Tier.PAIR), a))
+		return true
 	if is_form(u):
 		var sk := skill_at(b, u.form_of)
 		if sk == null or sk.icon == null:

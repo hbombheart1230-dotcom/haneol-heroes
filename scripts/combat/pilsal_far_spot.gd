@@ -45,7 +45,7 @@ static func _scan(from: Vector2, dir: Vector2, px: float, min_boss: float, view:
 static func spread(center: Vector2, hero: Vector2, boss_at: Vector2, d: PilsalAnswerData, r: Rect2) -> PackedVector2Array:
 	var all := PackedVector2Array()
 	for i in 16:
-		var p := BossPilsalAnswer.clamp_into(center + Vector2.from_angle(TAU * i / 16.0) * d.far_px, r)
+		var p := PilsalAnswerSpots.clamp_into(center + Vector2.from_angle(TAU * i / 16.0) * d.far_px, r)
 		if p.distance_to(hero) >= d.spread_gap and p.distance_to(boss_at) >= d.spread_gap:
 			all.append(p)
 	var out := PackedVector2Array()
