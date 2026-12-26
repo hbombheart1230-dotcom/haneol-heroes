@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 벽력돌파 길 폭 (12-26): 넓게 0~4장 = 97 / 110 / 125 / 142 / 160. 대장이 받는 피해는 그대로, 졸병만 crowd_fill만큼 채운다.
+## 벽력돌파 길 폭 (12-26): 넓게 0~4장 = 97 / 110 / 125 / 142 / 160. 대장이 받는 피해는 그대로, 졸병만 soldier_fill만큼 채운다.
 
 
 func test_each_card_widens_the_path() -> void:
@@ -18,7 +18,7 @@ func test_the_fill_goes_to_soldiers_only() -> void:
 		enemies.clear()
 		var s := SkillGrowthData.get_default().scaled_def(_build(GW, {&"trail_wide": 3}).hero.kit.dash as SkillDef).duplicate() as ThunderTrailSkill
 		if not fill:
-			s.crowd_fill = PackedFloat32Array()
+			s.soldier_fill = PackedFloat32Array()
 		ctx.skill = s
 		player.facing = Vector2.RIGHT
 		var foes := [_foe(Vector2(-60, 0), SOLDIER), _foe(Vector2(-120, 0), BOSS)]

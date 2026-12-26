@@ -3,8 +3,6 @@ extends SkillDef
 ## 광개토대왕 · 벽력돌파(가칭): 방금 돌격한 경로를 한 박자 뒤 천둥이 따라 내리친다.
 ## 천둥은 우르릉-쾅 (beats번, BeatHits): 가는 번개가 먼저 긁고 굵은 벼락이 크게. 총 피해는 그대로 나눔.
 
-## 넓게 장 수(0~4)마다 졸병이 받는 몫 (길이 275 → 160으로 좁아져 덜 걸리는 만큼, 12-26). 비면 그대로.
-@export var crowd_fill: PackedFloat32Array = PackedFloat32Array()
 @export var delay: float = 0.3
 @export var width: float = 110.0
 @export var damage: int = 35
@@ -71,7 +69,6 @@ extends SkillDef
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
-	ctx.crowd_k = 1.0 if crowd_fill.is_empty() else crowd_fill[mini(SkillGrowthData.get_default().wide_cards(vfx_level), crowd_fill.size() - 1)]
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
 	if a.distance_to(b) < min_length:
