@@ -114,6 +114,12 @@ func add_stagger(seconds: float) -> bool:
 	return true
 
 
+## 기가 꺾여 이만큼 멈춰 선다 (TroopFlinch): 맞은 경직이 아니라서 이어진 경직 상한과 쉼에 걸리지 않고, 끝난 뒤의 쉼은 같다.
+func stand(seconds: float) -> void:
+	stagger_left = maxf(stagger_left, seconds)
+	_chain = minf(_chain, data.stagger_chain_max - stagger_left - 0.05)
+
+
 ## 잡몹 경직 길이: 적 데이터 값(0 이상)이 있으면 그것, 없으면 공통값.
 func stagger_time() -> float:
 	return stagger_override if stagger_override >= 0.0 else data.stagger_time

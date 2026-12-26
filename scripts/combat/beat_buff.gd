@@ -84,7 +84,7 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 				near.append(o)
 	s[0] = Phase.CUE
 	s[1] = now + d.cue_time
-	var called := BeatCall.pick(heard, now, d)
+	var called := BeatCall.pick(heard, now, d) if BeatCall.seen(e, d) else []
 	near = heard.filter(func(o: Enemy) -> bool: return called.has(GruntSquads.squad_of(o.brain.id)) if BeatCall.waits(o) else near.has(o))
 	s[2] = near
 	s[3] = e.health.current
