@@ -31,6 +31,7 @@ func test_points_in_line_with_corners_are_judged_right() -> void:
 		assert_int(bad).override_failure_message("%s: 거꾸로 답한 점 %d" % [path, bad]).is_equal(0)
 	print("[walk] 필살 꼭짓점 선 위 점 %d, 엔진이 거꾸로 답한 점 %d" % [tried, engine_wrong])
 	assert_int(tried).is_greater(300)
+	assert_int(engine_wrong).is_greater(0)  # 시험이 그 까닭을 정말 건드리는지
 
 
 ## 변에서 3px 넘게 떨어졌나.

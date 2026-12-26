@@ -4,12 +4,12 @@ extends RefCounted
 ## 같은 파일·같은 칸(HitRecord.COLUMNS), row=jump. kind = body 영웅 몸 · hop 구역 넘기 · view 보이는 몸(3D 엉덩이 뼈)이 몸 자리에서 벗어남 ·
 ## cam 화면 · foe 화면 안의 적. 판 끝에 row=viewmax 한 줄 (보이는 몸이 가장 벗어난 거리와 그때 동작). HitRecordLog가 켜질 때만(시험판) 있고 읽기만 한다.
 
-## 한 틱에 이만큼(px) 넘게 옮겨지면 튄 것. 내닫는 틱은 순신이 61px까지 가므로 따로.
+## 한 틱에 이만큼(px) 넘게 옮겨지면 튄 것. 내닫거나 날아가는 틱은 60px을 넘기도 하므로 따로 (순신 내닫기 61px, 긴 날아감 86px).
 const BODY := 60.0
 const BODY_DASH := 100.0
 const FOE := 200.0
-## 보이는 몸: 순신의 순간이동 벰이 그림만 210px까지 나간다. 화면: 60분의 1초마다.
-const VIEW := 240.0
+## 보이는 몸: 순신의 순간이동 벰이 그림만 210px까지 나가고, 날아가면 240px 뜬다. 화면: 60분의 1초마다.
+const VIEW := 300.0
 const CAM := 120.0
 ## 한 판 줄 수 (적 / 나머지).
 const FOE_LINES := 30
@@ -37,6 +37,10 @@ func zone(main: Node) -> Variant:
 		for c in main.get_children():
 			if c is ZoneHop:
 				zone_hop = c
+	return _zone()
+
+
+func _zone() -> Variant:
 	return zone_hop.plan.current if zone_hop and zone_hop.plan.active() else ""
 
 
@@ -49,7 +53,7 @@ func step(main: Node, p: Player, foes: Array, view: Callable) -> Array[Dictionar
 	var out: Array[Dictionary] = []
 	var z: Variant = zone(main)
 	var at := p.global_position
-	var dash := p.is_dashing()
+	var dash := p.is_dashing() or p.knock.active()
 	if _last != Vector2.INF:
 		var d := at.distance_to(_last)
 		if d > (BODY_DASH if dash or _last_dash else BODY) and hero_lines < LINES:
@@ -101,11 +105,11 @@ func look(p: Player, cam: Vector2, delta: float) -> Array[Dictionary]:
 		worst = {"d": far, "off": off, "anim": anim_of(p), "state": state_of(p)}
 	if far > VIEW and not _out and hero_lines < LINES:  # 나간 순간 한 번
 		hero_lines += 1
-		out.append(_row(p, "view", far, p.global_position, p.global_position, zone_hop.plan.current if zone_hop else "", off))
+		out.append(_row(p, "view", far, p.global_position, p.global_position, _zone(), off))
 	_out = far > VIEW
 	if was != Vector2.INF and was.distance_to(cam) > CAM * maxf(delta * 60.0, 1.0) and hero_lines < LINES:
 		hero_lines += 1
-		out.append(_row(p, "cam", was.distance_to(cam), p.global_position, was, zone_hop.plan.current if zone_hop else "", off))
+		out.append(_row(p, "cam", was.distance_to(cam), p.global_position, was, _zone(), off))
 	return out
 
 

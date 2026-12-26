@@ -118,10 +118,10 @@ func test_picture_leaving_the_body_is_one_line_and_the_worst_is_kept() -> void:
 	assert_array(pos.look(p, cam, 1.0 / 60.0)).is_empty()
 	var v := p.get_node("PlayerView") as Node2D
 	var keep := v.position
-	v.position = keep + Vector2(300, 0)
+	v.position = keep + Vector2(310, 0)
 	assert_array(pos.look(p, cam, 1.0 / 60.0).map(func(h: Dictionary) -> String: return h["kind"])).is_equal(["view"])
 	assert_array(pos.look(p, cam, 1.0 / 60.0)).is_empty()  # 나가 있는 동안 되풀이하지 않는다
 	v.position = keep
 	pos.look(p, cam, 1.0 / 60.0)
 	assert_array(pos.look(p, cam + Vector2(400, 0), 1.0 / 60.0).map(func(h: Dictionary) -> String: return h["kind"])).is_equal(["cam"])
-	assert_int(pos.last_row(p)["dist"]).is_between(290, 310)
+	assert_int(pos.last_row(p)["dist"]).is_between(300, 320)

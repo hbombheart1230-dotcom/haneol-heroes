@@ -75,13 +75,13 @@ func _process(delta: float) -> void:
 	_poll_answers()
 	_heal.poll()
 	var p := MetaRef.valid(_main.player) as Player
-	if p:
+	if p and not _main.waiting_pick:
 		_add_pos(pos.look(p, view_rect().get_center(), delta))
 
 
 func _physics_process(_delta: float) -> void:
 	var p := MetaRef.valid(_main.player) as Player
-	if p and _main.state != null and _main.state.is_playing():
+	if p and _main.state != null and _main.state.is_playing() and not _main.waiting_pick:  # 고르는 화면 뒤 첫 자리로 옮기는 것은 튄 것이 아니다
 		_add_pos(pos.step(_main, p, _enemies(), view_rect))
 
 
@@ -230,7 +230,7 @@ func _on_ended(r: GameState.Result) -> void:
 	var p := MetaRef.valid(_main.player) as Player
 	if p:
 		var h := pos.last_row(p)
-		h.merge({"t": now, "wave": _wave()})
+		h["t"] = now  # 물결 칸은 비운다: 끝에는 우두머리가 없어 앞 물결로 적히고, 읽는 도구가 물결 길이를 잘못 센다
 		lines.append(HitRecord.line(h))
 	write.call_deferred()  # 마지막 맞음(_flush, 먼저 줄 섬)을 적은 뒤에
 
