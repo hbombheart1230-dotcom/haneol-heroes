@@ -19,7 +19,7 @@ color = Color(1, 0.84, 0.4, 1)
 script = ExtResource("1_def")
 min_level = 0
 id = &"sj_pair_noon"
-line = "그늘에 별이 떨어진다"
+line = "그늘 속 적을 별이 친다"
 title = "정오의 별"
 description = "해시계 바늘이 정오에 서면
 그늘에 든 가장 센 적에게 유성이 떨어진다"

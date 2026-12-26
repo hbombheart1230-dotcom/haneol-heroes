@@ -1655,8 +1655,8 @@ msgid "정오의 별"
 msgstr "Noon Star"
 
 #: data/upgrades/sejong_major.tres
-msgid "그늘에 별이 떨어진다"
-msgstr "Stars fall in shade"
+msgid "그늘 속 적을 별이 친다"
+msgstr "A star hits shaded foes"
 
 #: data/upgrades/sejong_major.tres
 msgid "해시계 바늘이 정오에 서면\n그늘에 든 가장 센 적에게 유성이 떨어진다"
