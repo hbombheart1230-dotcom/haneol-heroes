@@ -17,4 +17,4 @@ func test_star_forms_win_their_own_ground(timeout := 900000) -> void:
 
 @warning_ignore("unused_parameter")
 func test_sundial_forms_win_their_own_ground(timeout := 900000) -> void:
-	await _compare(&"counter", &"sundial_turn", &"sundial_stab")
+	await _compare(&"counter", &"sundial_turn", &"sundial_stab", true)
