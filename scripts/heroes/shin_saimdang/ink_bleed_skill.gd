@@ -34,8 +34,8 @@ extends SkillDef
 @export_group("넓은 먹의 붓길 (32, SaInkPathFx: 사용자 12-26 \"너무 두꺼워지면 멋이 없더라\")")
 ## 넓게 1장부터 진한 먹은 붓길 한 줄이고, 웅덩이의 그림은 이만큼만 옅게 깔린다 (양옆의 번짐 = 맞는 자리). 판정은 그대로.
 @export var wide_side_ink: float = 0.2
-## 길을 따라 번지는 먹 꽃 크기 (넓게 0~4장, 0장 꽃에 견줌): 획의 가장자리로 튀는 먹이 이것이다. 0.62배로 줄였더니 1장이 0장보다 좁아 보였다 (메인 12-27): 어느 장도 앞 장보다 작지 않게.
-@export var wide_bloom: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.05, 1.1, 1.15])
+## 길을 따라 번지는 먹 꽃 크기 (넓게를 고른 뒤, 0장 꽃에 견줌): 획의 가장자리로 튀는 먹이 이것이다. 0.62배로 줄였더니 1장이 0장보다 좁아 보였다 (메인 12-27): 0장만큼 튄다.
+@export var wide_bloom: float = 1.0
 ## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 채우는 배율: 타마다와 마무리에 같이 (넓게 0~4장, 비면 1).
 @export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
@@ -141,7 +141,7 @@ func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
 	if not _grown.has(key):
 		var g := v.duplicate() as SkillVfxData
 		if wide_cards() > 0:
-			g.decal_size *= wide_bloom[mini(wide_cards(), wide_bloom.size() - 1)] * v.size_mult(0) / maxf(v.size_mult(SkillRows.calm(vfx_level)), 0.01)
+			g.decal_size *= wide_bloom * v.size_mult(0) / maxf(v.size_mult(SkillRows.calm(vfx_level)), 0.01)
 		if long:
 			g.decal_time *= wash_stay
 			g.decal_size = 2.0 * wash_reach * width / maxf(g.decal_grow * g.art_fill * g.size_mult(SkillRows.calm(vfx_level)), 0.01)  # 다 번진 끝 = 맞는 반경

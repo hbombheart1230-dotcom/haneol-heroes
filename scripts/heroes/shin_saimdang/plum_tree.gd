@@ -17,11 +17,11 @@ const CLUMPS: Array[Dictionary] = [
 		"twigs": [[2, 0.9, -0.7, SIDE], [3, 0.45, 0.8, BIG], [4, 0.9, -0.6, BUD]]},
 ]
 const FLOWER: Array[float] = [0.0, 140.0, 96.0, 68.0]  ## 핀 것마다 크기
-const FULL: Array[float] = [0.0, 1.5, 1.9, 2.3]       ## 완성: 마지막에 한꺼번에 피는 크기 (핀 것마다 제 크기의 배)
+const FULL: Array[float] = [0.0, 1.45, 1.5, 1.55]      ## 완성: 마지막에 한꺼번에 피는 크기 (핀 것마다 제 크기의 배)
 const SWELL := 0.13      ## 완성: 한꺼번에 커지는 초
 const HOLD := 0.09       ## 활짝 핀 채 멎는 초
 const SCATTER := 0.42    ## 꽃잎이 바깥으로 흩어지는 초
-const FLING := 170.0     ## 흩어지는 끝 px
+const FLING := 145.0     ## 흩어지는 끝 px
 const GROW := 0.2
 const PETAL_SIZE := 58.0
 const PETAL_LIT := Color(1.9, 1.6, 1.75)  ## 짙은 꽃잎 그림을 밝은 매화빛으로
