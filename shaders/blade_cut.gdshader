@@ -156,6 +156,6 @@ void fragment() {
 			o = over(o, mix(core_col.rgb, hot_col.rgb, gust), gust * back * drift * 0.8 * (1.0 - smoothstep(0.15, 0.8, settled)));
 		}
 		o = over(o, ink_col.rgb, rim * mix(0.8, 0.35, brush_k));
-		COLOR = over(o, hot_col.rgb, line);
+		COLOR = over(o, hot_col.rgb, line * (1.0 - brush_k));  // 붓 모드: 매끈한 흰 날 선 없음 (바깥 끝은 거품 그림의 알파가 끝낸다)
 	}
 }
