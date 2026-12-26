@@ -139,7 +139,7 @@ func test_numbers_stack_on_one_label() -> void:
 	assert_int(int(l._fx[0]["hits"])).is_equal(3)
 
 
-## 낙뢰 사슬: 벼락 맞은 적 → 한 박자 뒤 다음 적 (건너뛰는 박자), 적마다 지지직 여러 번, 피해 합은 그대로.
+## 낙뢰 사슬: 벼락 맞은 적 → 한 박자 뒤 다음 적 (건너뛰는 박자), 적마다 지지직 여러 번, 피해 합은 그대로 (타마다 졸병 몫 soldier_fill).
 func test_lightning_chain_hops_on_a_beat() -> void:
 	var ctx := _ctx()
 	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")
@@ -164,8 +164,10 @@ func test_lightning_chain_hops_on_a_beat() -> void:
 		if hit_b < 0.0 and b.health.current < 9999:
 			hit_b = t
 	assert_float(hit_b - hit_a).is_greater_equal(s.chain_beat - DT)  # 한 박자 뒤
-	assert_int(9999 - a.health.current).is_equal(s.damage)
-	assert_int(9999 - b.health.current).is_equal(roundi(s.damage * s.chain_ratio))
+	var whole := func(dmg: int, en: Enemy) -> int:  # 나눈 타마다 졸병 몫을 곱해 반올림한 합
+		return Array(s._crackle(dmg)).reduce(func(sum: int, d: int) -> int: return sum + s.filled(d, en), 0)
+	assert_int(9999 - a.health.current).is_equal(whole.call(s.damage, a))
+	assert_int(9999 - b.health.current).is_equal(whole.call(roundi(s.damage * s.chain_ratio), b))
 	assert_int(hits_b[0]).is_equal(s.crackle_hits)
 
 
