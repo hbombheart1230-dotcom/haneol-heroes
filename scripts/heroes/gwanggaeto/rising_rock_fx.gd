@@ -14,9 +14,12 @@ const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
 const LEAST := 92.0  ## 졸병에게도 중장에게 솟는 크기로
-const FOOT := 1.65  ## 판이 깔린 반지름 = 맞는 둘레(RisingRockRun.HIT)의 이 배: 몸 끝까지 맞으니 그만큼 넓다
-## 판 셋 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 양옆의 둘이 크게, 앞의 하나는 낮게 (몸을 안 가린다).
-const SLABS := [[163.0, 40.0, 0.8], [12.0, 40.0, 0.74], [92.0, 26.0, 0.3]]
+const BODY := 0.52  ## 몸의 반 폭 = 키의 이 몫: 판은 그 바깥에 선다 (몸에 가리는 판은 그리지 않는다, 메인 12-26)
+const WIDE := 0.38  ## 판 하나의 폭 = 키의 이 몫 (WIDE_LEAST에서 WIDE_MOST까지)
+const WIDE_LEAST := 44.0
+const WIDE_MOST := 76.0
+## 판 둘 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 몸의 왼쪽과 오른쪽.
+const SLABS := [[166.0, 40.0, 0.76], [12.0, 40.0, 0.66]]
 
 
 ## 앞쪽 바깥 모서리가 높이 들리고 뒤쪽은 땅에 물린 판: 갈라진 돌 옆면이 보는 쪽으로 선다 (뒤 끝이 들리면 바닥과 같은 윗면만 보여 솟은 줄 몰랐다, 12-26).
@@ -129,21 +132,22 @@ func _burst() -> void:
 	add_child(_slabs)
 
 
-## 솟는 판 셋 (순수, 시험): 발밑(원점)을 둘러 부채꼴로, 앞쪽 바깥 모서리가 high만큼 든다.
+## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로, 앞쪽 바깥 모서리가 든다.
 static func slabs(high: float) -> Array[BrokenGround.Plate]:
 	var out: Array[BrokenGround.Plate] = []
-	var r := RisingRockRun.HIT * FOOT
+	var r := clampf(high * WIDE, WIDE_LEAST, WIDE_MOST)
 	for sl: Array in SLABS:
 		var p := Slab.new()
 		var mid := deg_to_rad(sl[0])
 		var half := deg_to_rad(sl[1])
 		p.way = Vector2.from_angle(mid)
-		p.at = p.way * r * 0.6
+		var foot := p.way * maxf(high * BODY - r * 0.4, 0.0)  # 안쪽 끝만 몸 밑에 물린다
+		p.at = foot + p.way * r * 0.6
 		p.high = high * float(sl[2])
-		p.shape = PackedVector2Array([p.way * r * 0.12])
+		p.shape = PackedVector2Array([foot + p.way * r * 0.12])
 		for i in 5:
 			var k := i / 2.0 - 1.0
-			p.shape.append(Vector2.from_angle(mid + half * k) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
+			p.shape.append(foot + Vector2.from_angle(mid + half * k) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
 		for v in p.shape:
 			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
 		out.append(p)

@@ -131,7 +131,7 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 셋은 맞는 둘레 안에서 바깥 끝이 들리고, 0.35초 안에 끝난다.
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 바깥 끝이 들리고, 0.35초 안에 끝난다.
 func test_shape() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
@@ -140,14 +140,17 @@ func test_shape() -> void:
 	for p in paths:
 		assert_vector(p[p.size() - 1]).is_equal_approx(Vector2.ZERO, Vector2(0.1, 0.1))
 		assert_float(p[0].length()).is_greater(180.0 * 0.4)
-	var plates := RisingRockFx.slabs(130.0)
-	assert_int(plates.size()).is_equal(3)
+	var body := 200.0 * RisingRockFx.BODY
+	var plates := RisingRockFx.slabs(200.0)
+	assert_int(plates.size()).is_equal(2)
+	assert_float(plates[0].at.x * plates[1].at.x).is_less(0.0)  # 왼쪽과 오른쪽
 	for p in plates:
+		var far := 0.0
 		for v in p.shape:
-			assert_float(v.length()).is_less_equal(RisingRockRun.HIT * RisingRockFx.FOOT + 0.1)
+			far = maxf(far, absf(v.x))
+		assert_float(far).is_between(body + 25.0, body + 60.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
 		var lifts := Array(p.shape).map(p.tilt)
 		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
 		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
-	assert_float(plates[2].high).is_less(plates[1].high)  # 앞의 판이 가장 낮다
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
 	assert_float(fx.life() - fx.gather).is_less_equal(0.3501)

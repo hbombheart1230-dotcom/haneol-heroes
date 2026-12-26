@@ -114,7 +114,13 @@ func tip(age: float) -> Vector2:
 	var way := _way.rotated(-_dir_sign * left(age))
 	var spun := home - global_position + way * d.stab_needle
 	var aimed := _way * -d.stab_back * lifted(age)
-	return spun.lerp(aimed, smoothstep(0.0, 1.0, (age - d.stab_rise) / d.stab_hold))
+	return spun.lerp(aimed, smoothstep(0.0, 1.0, (age - d.stab_rise) / d.stab_hold)) + _way * d.stab_dig * dug(age)
+
+
+## 닿고 나서 더 박힌 몫 (0~1): 닿는 순간의 멈칫(stab_stop)이 풀리며 한 번에 쑥.
+func dug(age: float) -> float:
+	var k := clampf((age - land_at()) / d.stab_dig_time, 0.0, 1.0)
+	return 1.0 - (1.0 - k) * (1.0 - k)
 
 
 func _needle(c: Node2D, height: float, color: Color) -> void:

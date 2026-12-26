@@ -38,10 +38,13 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var stab_back: float = 70.0
 @export var stab_lift: float = 110.0
 ## 꽂힌 뒤 몸 위로 보이는 시간 (초), 꽂힌 자리의 돌·금 크기 (px), 흔들림, 짧은 멎음 (초).
-@export var stab_over: float = 0.05
+@export var stab_over: float = 0.12
 @export var stab_land: float = 200.0
 @export var stab_shake: float = 0.5
-@export var stab_stop: float = 0.05
+@export var stab_stop: float = 0.08
+## 닿은 뒤 멈칫하고 더 박히는 거리 (px)와 그 시간 (초).
+@export var stab_dig: float = 22.0
+@export var stab_dig_time: float = 0.05
 ## 꽂히는 순간 둘레 졸병이 멎는 반경 (px)과 시간 (초). 대장·중장은 멎지 않는다.
 @export var stop_reach: float = 340.0
 @export var stop_time: float = 0.8
