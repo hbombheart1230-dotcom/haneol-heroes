@@ -23,6 +23,7 @@ const OUT: Array[float] = [0.75, 0.62, 0.95]
 ## 완성의 붓끝: 첫 획이 크게 치켜 올라가고, 그 끝에서 둘이 갈라져 나온다. 앞으로, 위로 (폭의 몫), 굵기, 갈라지는 자리 (첫 획의 몫)
 const FORKS: Array[Vector4] = [Vector4(1.6, 1.3, 0.78, 0.0), Vector4(1.95, 0.9, 0.42, 0.45), Vector4(1.2, 1.45, 0.28, 0.55)]
 const GROW := preload("res://shaders/sa_ink_grow.gdshader")
+const TIP := 0.1            ## 끝의 획은 이때 셈한다 (자라기 시작하는 DRAW × 0.7 전): 처음 한 틀에 몰리지 않게
 const MOST := 64            ## 띠 수의 끝 (GROW의 배열)
 enum { BODY, FIRST, SPLIT, TAIL }  ## 띠가 따라 자라는 것 (grown의 칸)
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
@@ -45,6 +46,7 @@ var _uv := PackedVector2Array()        ## 그어지는 동안의 [길의 몫, �
 var _raw := PackedColorArray()
 var _reach := PackedVector4Array()
 var _edge := PackedVector4Array()
+var _tips := false          ## 끝의 획까지 셈했나
 
 
 ## a → b의 붓길. cards = 넓게 몇 장, whole = 완성 (끝이 치켜 올라간다).
@@ -59,7 +61,9 @@ static func start(ctx: SkillContext, a: Vector2, b: Vector2, p_wide: float, card
 	n._plan(b - a, cards, whole)
 	n._build()
 	n._low = Node2D.new()
-	n._low.material = n._growing()
+	n._low.material = ShaderMaterial.new()
+	(n._low.material as ShaderMaterial).shader = GROW
+	n._hand()
 	n.add_child(n._low)
 	SaBrushBatch.under(n._low)
 	n._low.draw.connect(n._paint)
@@ -135,6 +139,10 @@ func _process(delta: float) -> void:
 	_low.modulate.a = shade()
 	if _set:
 		return
+	if not _tips and _t >= TIP:
+		_build_tips()
+		_hand()
+		_low.queue_redraw()
 	_set = _t >= maxf(DRAW, FLICK)
 	if _set:
 		_low.material = null
@@ -164,9 +172,9 @@ func _paint() -> void:
 		RenderingServer.canvas_item_add_triangle_array(_low.get_canvas_item(), _ink.idx, _ink.pts, _raw, _uv, PackedInt32Array(), PackedFloat32Array(), SaBrushBatch.LINE.get_rid())
 
 
-func _growing() -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = GROW
+## 셈한 띠를 셰이더에 넘긴다.
+func _hand() -> void:
+	var m := _low.material as ShaderMaterial
 	var reach := _reach.duplicate()
 	var edge := _edge.duplicate()
 	reach.resize(MOST)
@@ -174,10 +182,9 @@ func _growing() -> ShaderMaterial:
 	m.set_shader_parameter(&"reach", reach)
 	m.set_shader_parameter(&"edge", edge)
 	m.set_shader_parameter(&"grow", grown(_t))
-	return m
 
 
-## 획의 모든 띠를 다 그은 모습으로 한 번만.
+## 획의 몸을 다 그은 모습으로 한 번만.
 func _build() -> void:
 	var side := (way[-1] - way[0]).orthogonal().normalized() * wide
 	var fwd := (way[-1] - way[0]).normalized() * wide
@@ -189,6 +196,11 @@ func _build() -> void:
 		_add(line, wide * h[1], Color(PALE, h[4]), 0.0, 1.0, 2.4, BODY)
 	_add(way, wide * CORE, Color(WET, 0.8), 0.0, 1.0, 2.0, BODY)
 	_lines(-1, BODY)
+
+
+## 끝의 획도 한 번만.
+func _build_tips() -> void:
+	_tips = true
 	for t in tails:
 		_add(t, wide * 0.16, Color(WET, DARK * 0.8), 0.0, 1.0, 0.0, TAIL)
 	for i in forks.size():
@@ -221,7 +233,9 @@ func _add(line: PackedVector2Array, w: float, c: Color, from: float, to: float, 
 		var t := lerpf(from, end, float(i) / (n - 1))
 		_uv.append(Vector2(t, id))
 		_uv.append(Vector2(t, id + 1.0))
-		_raw.append(c)
-		_raw.append(c)
+	var same := PackedColorArray()
+	same.resize(n * 2)
+	same.fill(c)
+	_raw.append_array(same)
 	_reach.append(Vector4(from, to, fat, by))
 	_edge.append(Vector4(k, _ink.soak, _ink.dry, 0.0))
