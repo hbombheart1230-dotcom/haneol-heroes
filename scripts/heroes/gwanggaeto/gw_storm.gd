@@ -14,7 +14,7 @@ const DEBRIS := preload("res://shaders/gw_debris.gdshader")
 const FALL := 0.06
 const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
 const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지 뻗나 (기둥 폭의 두세 배, 끝은 가늘다)
-const FILL_FROM := 115.0  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장) 그 벼락이 폭만큼 굵어진다
+const FILL_FROM := 105.0  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장) 크게 꺾인 벼락. 진한 가운데는 폭의 5분의 1쯤, 나머지는 가지
 const LIVE_BEAT := 0.35  ## 길에 밴 벼락이 다시 번쩍이는 사이 (초). 판정(ShockTrailZone)과 같다
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
@@ -192,14 +192,24 @@ func path_open(a: Vector2, b: Vector2, width: float) -> void:
 
 
 ## 길을 달리는 벼락 한 획 (한 번 쓸 때 하나): 타마다 이 획이 같은 길에서 번쩍인다. 반환 [자리, 벌].
-func path_stroke(a: Vector2, b: Vector2) -> Array:
-	return [_along(a, b), VfxRng.range_i(0, GwStormMesh.RUNS - 1)]
+## width를 주면 가지 끝이 맞는 폭(+ 적 몸)을 넘지 않게 옆으로 모은다 (줄기 굵기는 그대로).
+func path_stroke(a: Vector2, b: Vector2, width: float = 0.0) -> Array:
+	var n := VfxRng.range_i(0, GwStormMesh.RUNS - 1)
+	var xf := _along(a, b)
+	if width >= FILL_FROM:
+		xf.y *= _fit(n, a.distance_to(b), width)
+	return [xf, n]
+
+
+static func _fit(n: int, length: float, width: float) -> float:
+	var far := absf(GwStormMesh.half(&"run", _look(n, width))) * length
+	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.0)
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐
 ## (32, 사용자 "29의 붓 하나": 그물을 옆으로 벌려 채우면 줄기가 길 밖에 따로 눕고, 줄 셋은 따로 노는 벼락으로 읽혔다).
 func path_run(a: Vector2, b: Vector2, width: float = 110.0, stroke: Array = []) -> void:
-	_last_run = stroke if stroke else path_stroke(a, b)
+	_last_run = stroke if stroke else path_stroke(a, b, width)
 	_run_until = _now + 0.5
 	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, run_w(width) + VfxRng.f() * 0.99, 0.5)
 
@@ -214,10 +224,10 @@ func path_beat(stroke: Array, width: float) -> void:
 	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, beat_w(width) + VfxRng.f() * 0.99, FALL + 0.045)
 
 
-## 길을 달리는 벼락의 굵기 (4 = 29의 0장): 넓은 벼락 패는 장마다 한 단계씩 굵어진다 (5·6·7). 맞는 끝까지는 가지와 빛이 채운다:
-## 줄기만으로 채우면 벼락이 아니라 노란 막대로 읽혔다.
+## 길을 달리는 벼락의 굵기 (4 = 29의 0장): 진한 가운데는 맞는 폭의 19%쯤 (4·4·5·5·6, 12-26). 맞는 끝까지는 가지와 짧은 균열:
+## 줄기로 채우면 벼락이 아니라 노란 판으로 읽혔다.
 static func run_w(width: float) -> float:
-	return clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0) if width < FILL_FROM else clampf(roundf(4.0 + (width - 97.0) / 38.0), 5.0, 8.0)
+	return clampf(roundf(width / 110.0 * 4.0), 3.0, 4.0) if width < FILL_FROM else clampf(roundf(width * 0.19 / 5.2), 4.0, 8.0)
 
 
 ## 그 벌의 그림: 넓은 벼락 패부터는 크게 꺾인 것.
@@ -231,7 +241,8 @@ static func beat_w(width: float) -> float:
 
 ## 그 벼락의 그림이 길에서 옆으로 닿는 데 (px, 시험): 가장 먼 가지 끝 + 줄기의 반 굵기.
 static func run_reach(set_no: int, length: float, width: float) -> float:
-	return GwStormMesh.half(&"run", _look(set_no, width)) * length + 21.0 * run_w(width) * 0.25
+	var k := _fit(set_no, length, width) if width >= FILL_FROM else 1.0
+	return absf(GwStormMesh.half(&"run", _look(set_no, width))) * length * k + 21.0 * run_w(width) * 0.25
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.

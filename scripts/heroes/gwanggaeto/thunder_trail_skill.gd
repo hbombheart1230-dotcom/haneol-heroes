@@ -221,7 +221,7 @@ class TrailRun extends SkillRun:
 			var rake := BeatHits.start(ctx, (a + b) * 0.5, targets, skill.damage, skill.beats, skill.beat_interval,
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
-			var stroke := storm.path_stroke(a, b) if storm else []
+			var stroke := storm.path_stroke(a, b, skill.width) if storm else []
 			if storm and (skill.beats > 2 or skill.width >= GwStorm.FILL_FROM):
 				storm.path_beat(stroke, skill.width)  # 패: 첫 타도 같은 획
 			elif storm:
