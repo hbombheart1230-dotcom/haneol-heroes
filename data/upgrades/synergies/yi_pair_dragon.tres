@@ -1,19 +1,21 @@
 [gd_resource type="Resource" script_class="SynergyDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
-[ext_resource type="Script" path="res://scripts/run/synergy_call.gd" id="2_call"]
+[ext_resource type="Script" path="res://scripts/run/synergy_dragon_coil.gd" id="2_call"]
 
-; 짝패 울돌목의 용: 울돌목 뒤 해룡참이 용처럼 솟아 둘레를 휘감는다 (피해 50%, 3초에 한 번).
-[sub_resource type="Resource" id="Call_dragon"]
+; 짝패 울돌목의 용: 반격이 성공하면 흰 물살이 모이고 해룡 한 마리가 솟아 반지름 300을 나선으로 휘감고 물로 부서진다 (해룡참 피해 50%, 3초에 한 번).
+[sub_resource type="Resource" id="Coil_dragon"]
 script = ExtResource("2_call")
 trigger_slot = &"counter"
-call_slot = &"tap"
-delay = 0.35
-call_mult = 0.5
+delay = 0.3
+gather = 0.2
+reach = 300.0
+arc_deg = 330.0
+sweep = 0.5
+ratio = 0.5
 lock = 3.0
 label = "울돌목의 용"
 color = Color(0.55, 0.85, 1, 1)
-call_charge = 0.0
 
 [resource]
 script = ExtResource("1_def")
@@ -24,4 +26,4 @@ title = "울돌목의 용"
 description = "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
 needs = Array[StringName]([&"pair_dragon"])
 partner_weight = 1.0
-effect = SubResource("Call_dragon")
+effect = SubResource("Coil_dragon")
