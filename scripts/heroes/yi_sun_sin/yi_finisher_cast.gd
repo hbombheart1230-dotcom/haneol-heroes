@@ -37,7 +37,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 				ctx.finisher_bite = bite
 		if not braided:  # 꽈배기는 마지막 용이 민다
 			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
-		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.damage)), f.hit_window, delays)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), f.hit_window, delays)
 
 
 ## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 붓끝·용 머리가 그 각도를 지날 때 — 모두 hit_window 안.

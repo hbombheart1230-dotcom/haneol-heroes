@@ -26,6 +26,7 @@ extends SkillDef
 @export var beat_interval: float = 0.10
 ## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var beat_ratio: float = 0.5
+@export var boss_k: float = 1.0  ## 벰과 더해진 용이 대장에게 주는 피해 배율 (거듭 베기·변형은 아님)
 ## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
 @export var beat_look: PackedFloat32Array = PackedFloat32Array([0.8, 0.65, 0.5, 0.4])
 ## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
@@ -225,7 +226,17 @@ func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 
 ## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
 func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
-	return fan.targets(ctx, center, dir, fan_reach(), fan_deg())
+	var out := fan.targets(ctx, center, dir, fan_reach(), fan_deg())
+	if ribs:  # 대장은 그림의 끝(ring_edge_px 밖)에 몸이 닿으면 맞는다: 용이 몸에 닿았는데 빗나가지 않게 (32, 졸병은 그대로)
+		for en in fan.targets(ctx, center, dir, fan_reach() + ring_edge_px, fan_deg()):
+			if en.data != null and en.data.is_boss and not en in out:
+				out.append(en)
+	return out
+
+
+## 용 한 마리가 en에게 주는 피해 (대장은 boss_k배).
+func dmg_on(en: Enemy, dmg: int) -> int:
+	return maxi(roundi(dmg * boss_k), 1) if en.data != null and en.data.is_boss else dmg
 
 
 ## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로). 밀어내기는 마지막 용만 (첫 벰 몫까지).
@@ -302,4 +313,4 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		for en in hits:
 			if push > 0.0:
 				ComboSteps.push_out(en, center, launch, push)
-			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg), stop))
+			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, dmg) if look <= 0.0 else dmg), stop))

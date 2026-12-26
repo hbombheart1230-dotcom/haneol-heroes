@@ -116,6 +116,7 @@ beat_interval = 0.08
 cone_deg = 150.0
 ribs = true
 beat_ratio = 0.45
+boss_k = 0.92
 shake_once = 0.66
 shake_on_contact = true
 storm_look_k = 1.9

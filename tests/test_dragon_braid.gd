@@ -122,6 +122,24 @@ func test_short_and_gone_after_the_bite() -> void:
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
 
 
+## 대장은 몸이 그림 끝에 닿으면 맞고, 그 밖은 안 맞는다. 졸병의 닿는 끝은 그대로.
+func test_boss_is_hit_up_to_the_drawn_end() -> void:
+	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	for boss: bool in [true, false]:
+		var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+		e.data = load("res://data/enemies/boss_general.tres" if boss else "res://data/enemies/heavy.tres")
+		add_child(e)
+		e.set_physics_process(false)
+		var ctx := SkillContext.new()
+		ctx.enemy_source = func() -> Array: return [e]
+		var edge := s.fan_reach() + SkillContext.edge_of(e)
+		for case in [[-2.0, true], [s.ring_edge_px - 2.0, boss], [s.ring_edge_px + 2.0, false]]:
+			e.global_position = Vector2(edge + float(case[0]), 0.0)
+			assert_bool(s.fan_targets(ctx, Vector2.ZERO, Vector2.RIGHT).has(e)).override_failure_message("대장 %s, 끝에서 %s" % [boss, case[0]]).is_equal(case[1])
+		assert_int(s.dmg_on(e, 100)).is_equal(roundi(100 * s.boss_k) if boss else 100)
+		e.free()
+
+
 ## 비늘을 되짚어도 그림의 반투명한 두 끝은 다시 쓰지 않는다 (잿빛 비늘).
 func test_skin_repeats_only_the_solid_part() -> void:
 	for k in 200:
