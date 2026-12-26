@@ -180,6 +180,13 @@ property = &"splash_radius"
 op = 1
 value = 1.068
 
+[sub_resource type="Resource" id="Mod_star_dmg_keep"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"damage"
+op = 1
+value = 1.033
+
 [sub_resource type="Resource" id="Up_star_dmg"]
 script = ExtResource("2_up")
 id = &"star_dmg"
@@ -192,7 +199,7 @@ icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0"), SubResource("Mod_star_dmg_wide")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0"), SubResource("Mod_star_dmg_wide"), SubResource("Mod_star_dmg_keep")])
 
 [sub_resource type="Resource" id="Mod_star_fast_0"]
 script = ExtResource("3_mod")
