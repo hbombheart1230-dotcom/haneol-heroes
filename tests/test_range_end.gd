@@ -74,3 +74,27 @@ func test_only_far_skills_need_the_foe_on_screen() -> void:
 		ctx.skill = s
 		assert_bool(ctx.hit(inside, 1)).is_true()
 		assert_bool(ctx.hit(out, 1)).override_failure_message("끝 %.0f" % row[0]).is_equal(row[1])
+
+
+## 여러 타 기술: 한 타 동안 화면 밖에 있던 적은 그 타만 빗나가고 남은 타는 맞는다.
+func test_a_beat_off_screen_only_misses_that_beat() -> void:
+	_build(GW)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var inside := CameraView.rect(get_viewport()).get_center()
+	var foe := _foe(inside, SOLDIER)
+	var s := ConquerorSkill.new()
+	s.range_end = 363.0
+	ctx.skill = s
+	var rake := BeatHits.start(ctx, inside, [foe] as Array[Enemy], 30, 3, 0.1, 1.0)
+	rake.set_physics_process(false)
+	rake._physics_process(0.01)
+	assert_int(int(foe.get_meta(&"n"))).is_equal(1)
+	foe.global_position = CameraView.rect(get_viewport()).end + Vector2(400, 400)
+	rake._physics_process(0.1)
+	assert_int(int(foe.get_meta(&"n"))).is_equal(1)
+	foe.global_position = inside
+	rake._physics_process(0.1)
+	assert_int(int(foe.get_meta(&"n"))).is_equal(2)
