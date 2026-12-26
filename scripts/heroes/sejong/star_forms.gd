@@ -13,6 +13,13 @@ static func finished(s: ConstellationSkill) -> bool:
 	return SkillRows.packed(s.vfx_level) and mini(SkillRows.wide_of(s.vfx_level), SkillRows.many_of(s.vfx_level)) >= SkillRows.full()
 
 
+## 별 사이 진한 가운데 줄의 굵기 (FxLayer 붓 획 폭: 그려지는 폭은 2.4배, 그 절반쯤이 진하다). 0장은 29 그대로.
+static func core_px(s: ConstellationSkill) -> float:
+	if s.core_share <= 0.0 or not GlyphRows.picked(s.vfx_level):
+		return s.line_core * s.thick()
+	return (s.line_width + s.line_edge_px * 2.0) * s.core_share / 1.2
+
+
 ## 반환: 만든 그림 (없으면 null). 구역을 넘거나 쓰러지면 부른 쪽이 지운다.
 static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2Array) -> Node2D:
 	if not picked(s) or pts.is_empty() or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():

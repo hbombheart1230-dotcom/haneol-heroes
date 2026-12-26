@@ -29,7 +29,9 @@ func _def(slot: String, stage: int, n: int) -> SkillDef:
 
 ## 넓게가 키우는 값.
 func _main(slot: String, d: SkillDef) -> float:
-	return float(d.get({"tap": "radius", "dash": "radius", "charge": "line_width", "counter": "slow_time"}[slot]))
+	if slot == "tap":  # 정음진은 바깥 끝 (고리 + 글자 + 띠)
+		return float(d.get("radius")) + float(d.get("glyph_hit_radius")) + float(d.get("wide_px"))
+	return float(d.get({"dash": "radius", "charge": "line_width", "counter": "slow_time"}[slot]))
 
 
 func test_size_table() -> void:
@@ -85,13 +87,13 @@ func test_top_with_wide_reaches_the_edge() -> void:
 	var tap := await _def("tap", 4, 4)  # 정음진 넓게는 고리를 옮기지 않고 바깥 띠(wide_px)가 두꺼워진다 (31): 끝 = 반지름 + 글자 + 띠
 	var r := float(tap.get("radius"))
 	var g := float(tap.get("glyph_hit_radius"))
-	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_between(335.0, 340.5)
+	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_equal_approx(272.0, 1.0)
 	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_between(335.0, 340.5)
 
 
-## 유성은 화면 끝까지 가지 않는다 (사용자 12-26): 넓게 장마다 24판 크기 130·140·153·169·188.
+## 유성은 화면 끝까지 가지 않는다 (사용자 12-26): 넓게 장마다 130·143·157·172·188.
 func test_the_meteor_grows_to_the_24_size() -> void:
-	var want := [130.0, 140.0, 153.0, 169.0, 188.0]
+	var want := [130.0, 143.0, 157.0, 172.0, 188.0]
 	for n in 5:
 		assert_float(float((await _def("dash", 4, n)).get("radius"))).is_equal_approx(want[n], 0.5)
 
@@ -116,6 +118,16 @@ func test_the_worn_orbit_uses_its_own_troop_share() -> void:
 	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_orbit, 0.001)
 	s.rain_ratio = 0.8
 	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_by_wide[4], 0.001)
+
+
+## 정음진 바깥 끝 156·180·207·238·272, 성좌진 줄 폭 62·72·83·96·110 (별 터짐은 31 그대로), 메인 12-26.
+func test_ring_edge_and_line_width_by_wide_card() -> void:
+	var ends := [156.0, 180.0, 207.0, 238.0, 272.0]
+	var lines := [62.0, 72.0, 83.0, 96.0, 110.0]
+	for n in 5:
+		var tap := await _def("tap", 4, n) as JeongeumSkill
+		assert_float(tap.radius + tap.glyph_hit_radius + tap.wide_px).is_equal_approx(ends[n], 0.6)
+		assert_float((await _def("charge", 4, n) as ConstellationSkill).line_width).is_equal_approx(lines[n], 0.6)
 
 
 func test_wide_card_never_wasted() -> void:
