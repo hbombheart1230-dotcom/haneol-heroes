@@ -1,51 +1,63 @@
 class_name SynergyStarLetters
 extends SynergyCall
-## 세종 짝패 '별이 된 글자' (32, 메인 12-26): 성좌진(charge)의 별자리가 다 이어지면 큰 글자 셋이 한 박자에 하나씩 땅에 찍혀 '별' 한 글자로 모이고 (ㅂ·ㅕ 위, ㄹ 아래),
-## 떠올라 별이 되어 먹 선으로 이어진다 (StarLettersFx). 끝 글자가 가장 크고, 가장 센 적에게 찍힌다. 한 번에 한 적은 한 글자에만 맞는다.
-## 별자리 둘레에 적이 없으면 안 나온다. 피해 = 정음진 글자 한 타 × hits[i] × call_mult. 성좌진·정음진 파일은 그대로 둔다.
+## 세종 짝패 '별이 된 글자' (32, 메인 12-26): 성좌진(charge)의 별자리가 다 이어지면 자모 셋이 한 박자에 하나씩 적을 찍고 (ㅂ·ㅕ = 떼가 많은 자리, ㄹ = 가장 센 적),
+## 저마다 하늘(센 적의 머리 위 빈 곳)로 떠올라 '별' 한 글자로 모였다가, 획이 풀려 별 셋이 되고, 그 셋을 이은 먹 줄이 떼를 한 번 더 친다 (StarLettersFx).
+## 완성의 '거듭 긋기'는 이 줄이 대신한다 (짝을 고른 시전에서만). 별자리 둘레에 적이 없으면 안 나온다.
+## 피해 = 정음진 글자 한 타 × (hits[i], line_hit) × call_mult. 자모는 한 적에 하나만. 성좌진·정음진 파일은 그대로 둔다.
 
 @export_group("박자 (초)")
-## 별자리가 다 이어진 뒤 끝마무리(큰 별·거듭 긋기·변형)가 지나고 이만큼 쉰 다음 첫 글자.
-@export var rest: float = 0.1
-## 글자 사이, 획이 다 모여 찍히기까지, 셋이 다 찍혀 '별'로 머무름, 하나가 떠올라 별이 되기까지, 떠오르는 차례 사이.
-@export var beat: float = 0.32
+## 별자리가 다 이어진 뒤 큰 별(또는 고른 변형의 한 방)이 지나고 이만큼 뒤에 첫 자모가 찍힌다.
+@export var rest: float = 0.12
+## 자모 사이, 획이 다 모여 찍히기까지, 찍힌 뒤 몸 위에 있는 시간, 하늘까지, 셋이 다 모여 '별'로 머무름, 풀려 별이 되어 제자리로 가기까지.
+@export var beat: float = 0.24
 @export var write: float = 0.22
-@export var stay: float = 0.28
-@export var rise: float = 0.24
-@export var rise_step: float = 0.1
-## 짜임은 첫 글자가, 센 적의 글자는 그 글자가 찍히기 이만큼 전에 못박는다.
+@export var press: float = 0.05
+@export var rise: float = 0.2
+@export var stay: float = 0.3
+@export var part: float = 0.2
+## ㄹ과 별의 자리는 찍히기·닿기 이만큼 전에 못박는다.
 @export var lock_before: float = 0.1
-## 별 둘 사이의 줄이 이어지는 시간, 다 이어진 뒤 별자리가 머무는 시간, 스러지는 시간.
+## 별 둘 사이의 줄이 이어지는 시간, 다 이어진 뒤 머무는 시간, 스러지는 시간.
 @export var link: float = 0.12
 @export var glow: float = 0.3
 @export var fade: float = 0.25
 @export_group("글자")
 @export var word: String = "ㅂㅕㄹ"
-## 글자마다 크기 (px, 맞는 지름과 같다)
+## 자모마다 크기 (px, 맞는 지름과 같다).
 @export var sizes: PackedFloat32Array = PackedFloat32Array([170, 170, 230])
-## 글자마다 자리 (px, 서로의 사이만 쓴다): 한글 짜임 그대로라 셋이 '별'로 읽힌다. 다 합쳐 화면 반 너비(360) 안.
+## 하늘에 모일 때 자모의 자리 (한글 짜임, ㄹ 기준 px)와 크기 (sizes의 몫). 짜임도 같은 몫으로 준다.
 @export var layout: PackedVector2Array = PackedVector2Array([Vector2(-70, -140), Vector2(68, -140), Vector2(0, 0)])
-## 첫 글자가 찍힌 뒤 센 적의 글자가 적을 따라 짜임에서 벗어나는 한도 (px).
-@export var slack: float = 40.0
-## 글자마다 피해 (정음진 글자 한 타의 배). 센 적은 늘 끝 값.
+@export var sky_scale: float = 0.62
+## 머리와 글자 사이, 화면 위에서 비우는 폭 (체력 줄·시간), 화면 옆에서 비우는 폭 (px).
+@export var sky_gap: float = 16.0
+@export var sky_top: float = 160.0
+@export var sky_side: float = 24.0
+## 자모마다 피해와 별을 이은 줄의 피해 (정음진 글자 한 타의 배). 대장·중장은 줄 피해를 line_boss 몫만.
 @export var hits: PackedFloat32Array = PackedFloat32Array([5, 5, 10])
-## 획의 반 굵기 (크기의 몫), 그 밑에 까는 짙은 먹 테의 굵기 (획의 배: 누런 바닥에서도 글자가 읽히게), 별이 되어 뜨는 높이 (px).
+@export var line_hit: float = 5.0
+@export var line_boss: float = 0.35
+## 획의 반 굵기 (크기의 몫), 그 밑에 까는 짙은 먹 테의 굵기 (획의 배: 누런 바닥에서도 글자가 읽히게).
 @export var thick: float = 0.085
 @export var rim: float = 1.55
-@export var lift: float = 95.0
-## 적을 찾는 넓이 (성좌진의 별마다, px), 졸병이 밀리는 거리 (px), 글자마다 흔들림.
+## 적을 찾는 넓이 (성좌진의 별마다, px), 자모끼리·별끼리 가장 가까운 거리 (px), 졸병이 밀리는 거리 (px), 자모마다 흔들림.
 @export var near: float = 200.0
+@export var apart: float = 170.0
 @export var push_px: float = 36.0
 @export var shakes: PackedFloat32Array = PackedFloat32Array([0.2, 0.2, 0.5])
 @export_group("별과 줄")
 @export var star_px: float = 26.0
-@export var ink_px: float = 16.0
-@export var light_px: float = 24.0
-## 줄이 휘는 만큼 (길이의 몫): 곧으면 막대로 보인다.
-@export var bow: float = 0.14
+## 별이 앉는 높이 (발에서 px), 줄에서 이만큼 안의 적이 맞는다 (px, 몸은 따로).
+@export var star_lift: float = 30.0
+@export var line_reach: float = 48.0
+## 먹 줄의 굵기, 그 속의 가는 흰빛 (px), 줄이 휘는 만큼 (길이의 몫: 곧으면 막대로 보인다).
+@export var ink_px: float = 18.0
+@export var core_px: float = 4.0
+@export var bow: float = 0.08
 @export_group("소리")
 @export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]
 @export var pitches: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.0])
+@export var line_sfx: StringName = &"gugak_pyeon"
+@export var line_pitch: float = 1.3
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -55,44 +67,66 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return LettersRun.new(self, ctx, glyph)
 
 
-## 별자리가 다 이어진 때부터 첫 글자까지 (초): 큰 별, 거듭 긋기, 고른 변형의 한 방이 지난 다음이라야 따로 보인다.
-func wait_after(s: ConstellationSkill, stars: int) -> float:
+## 별자리가 다 이어진 때부터 글자가 써지기 시작할 때까지 (초): 큰 별이나 고른 변형의 한 방 바로 다음에 첫 자모가 찍힌다.
+func wait_after(s: ConstellationSkill) -> float:
 	var f := StarFormData.get_default()
+	var last := s.fall_delay + s.core_delay
 	if s.gather_ratio > 0.0:
-		return f.wait + f.gather_late + f.gather_flow + f.gather_flash + rest
-	if s.pop_ratio > 0.0:
-		return f.wait + f.pop_swell + f.pop_flash + rest
-	return maxf(s.fall_delay + s.core_delay, s.star_step * s.redraw_k * stars * s.redraws) + rest
+		last = f.wait + f.gather_late + f.gather_flow + f.gather_flash
+	elif s.pop_ratio > 0.0:
+		last = f.wait + f.pop_swell + f.pop_flash
+	return maxf(last + rest - write, 0.0)
 
 
-## 별자리 둘레에서 가장 센 적 (없으면 null).
-func pick(ctx: SkillContext, pts: PackedVector2Array) -> Enemy:
+## 별자리 둘레의 적들 (화면 안, 마지막 별에서 PICK 안).
+func around(ctx: SkillContext, pts: PackedVector2Array) -> Array[Enemy]:
 	var foes: Array[Enemy] = []
 	for p in pts:
 		for en in ctx.enemies_in_radius(p, near):
 			if not foes.has(en):
 				foes.append(en)
-	return StrongestFoe.of(StrongestFoe.fair(foes, pts[-1])) if not pts.is_empty() else null
+	return StrongestFoe.fair(foes, pts[-1]) if not pts.is_empty() else foes
 
 
-## 센 적이 at에 있을 때 몇째 글자를 그 적에게 놓나: 끝 글자부터, 세 글자가 모두 보이는 화면(view) 안에 드는 것. 다 넘치면 가장 덜 넘치는 것.
-## 화면 위쪽 적이면 윗글자가 그 적에게 가고 짜임은 아래로 놓인다.
-func main_letter(at: Vector2, view: Rect2) -> int:
-	var last := word.length() - 1
+## 자모가 찍힐 자리: 끝 = 센 적(last), 앞의 둘 = 거기서도 서로도 apart 밖의 가장 빽빽한 자리 (모자라면 한글 짜임 자리), 왼쪽부터.
+func seats(foes: Array[Enemy], last: Vector2) -> PackedVector2Array:
+	var packed := foes.map(func(en: Enemy) -> Array: return [StrongestFoe.crowd(en, foes), en.global_position])
+	packed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var spots := packed.map(func(a: Array) -> Vector2: return a[1])
+	for i in word.length() - 1:
+		spots.append(last + layout[i] * 1.3)
+	var out: Array = []
+	for p: Vector2 in spots:
+		if out.size() < word.length() - 1 and p.distance_to(last) >= apart and p.distance_to(last) <= StrongestFoe.PICK \
+				and not out.any(func(q: Vector2) -> bool: return q.distance_to(p) < apart):
+			out.append(p)
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	out.append(last)
+	return PackedVector2Array(out)
+
+
+## 하늘에 모인 글자의 자리 (ㄹ의 가운데): 센 적의 머리(head) 위. 화면(view) 위쪽 줄을 가릴 만큼 높으면 그 아래로 내리고, 몸을 덮게 되면 넓은 쪽 옆으로 비킨다.
+func sky(head: Vector2, half_body: float, view: Rect2) -> Vector2:
+	var box := sky_box()
+	var at := Vector2(head.x - box.get_center().x, head.y - sky_gap - box.end.y)
 	if not view.has_area():
-		return last
-	var best := last
-	var least := INF
-	for m in range(last, -1, -1):
-		var over := 0.0
-		for i in word.length():
-			var p := at + layout[i] - layout[m]
-			var r := Vector2.ONE * sizes[i] * 0.4
-			over += (view.position - (p - r)).max(Vector2.ZERO).length() + ((p + r) - view.end).max(Vector2.ZERO).length()
-		if over < least - 0.5:
-			least = over
-			best = m
-	return best
+		return at
+	var top := view.position.y + sky_top - box.position.y
+	if at.y < top:
+		at.y = top
+		var right := head.x < view.get_center().x
+		at.x = head.x + half_body + sky_gap - box.position.x if right else head.x - half_body - sky_gap - box.end.x
+	at.x = clampf(at.x, view.position.x + sky_side - box.position.x, view.end.x - sky_side - box.end.x)
+	return at
+
+
+## 모인 글자가 차지하는 네모 (ㄹ의 가운데 기준).
+func sky_box() -> Rect2:
+	var box := Rect2(layout[0] * sky_scale, Vector2.ZERO)
+	for i in word.length():
+		var r := Vector2.ONE * sizes[i] * 0.42 * sky_scale
+		box = box.merge(Rect2(layout[i] * sky_scale - r, r * 2.0))
+	return box
 
 
 ## 성좌진의 진행을 지켜보다가 다 이어지면 글자를 부른다.
@@ -134,34 +168,42 @@ class LettersRun extends SkillRun:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()
 		_t += delta
-		if _called:  # 글자가 다 찍힐 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
-			finished = not is_instance_valid(fx) or fx.struck >= fx.spots.size() or _t > _go + eff.write + eff.beat * eff.word.length() + 0.5
+		if _called:  # 별 셋의 줄이 다 이어질 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
+			finished = not is_instance_valid(fx) or fx.linked >= fx.spots.size() - 1 or _t > _go + fx.over_at() + 0.5
 			return finished
 		if chain == null:
 			for r in _chains():
 				if not _before.has(r):
 					chain = r
+					_take_redraw()
 			finished = chain == null and _t > PATIENCE
 			return finished
 		if chain.cancelled:
 			return cancel()
-		if _go == INF and (chain.next >= chain.pts.size() or chain.again > 0):
-			_go = _t + eff.wait_after(chain.skill, chain.pts.size())
+		if _go == INF and chain.next >= chain.pts.size():
+			_go = _t + eff.wait_after(chain.skill)
 		if _t >= _go:
 			_called = true
 			_call()
 		return finished
 
+	## 완성의 거듭 긋기를 이 시전에서만 뺀다 (기술 자료는 그대로): 별이 된 글자의 줄이 대신 긋는다.
+	func _take_redraw() -> void:
+		if chain.skill.redraws > 0 and not StarForms.picked(chain.skill):
+			chain.skill = chain.skill.duplicate() as ConstellationSkill
+			chain.skill.redraws = 0
+
 	func _call() -> void:
 		if float(ctx.player.get_meta(eff._key(), -INF)) > SynergyMark.now():  # 기다리는 사이 다른 별자리가 불렀다
 			return
-		var foe := eff.pick(ctx, chain.pts)
+		var foes := eff.around(ctx, chain.pts)
+		var foe := StrongestFoe.of(foes)
 		if foe == null:
 			return
 		ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
-		fx = StarLettersFx.spawn(ctx, eff, foe, maxi(roundi(glyph.damage * eff.call_mult), 1))
+		fx = StarLettersFx.spawn(ctx, eff, foe, foes, maxi(roundi(glyph.damage * eff.call_mult), 1))
 
 	func cancel() -> bool:
 		if is_instance_valid(fx):

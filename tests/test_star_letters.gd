@@ -71,7 +71,7 @@ func test_letters_wait_for_the_whole_constellation() -> void:
 
 
 func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
-	var run := _cast([[Vector2(-70, -340), SOLDIER], [Vector2(0, -200), UnframedBoss.of(BOSS)], [Vector2(68, -340), SOLDIER]])
+	var run := _cast([[Vector2(-200, -330), SOLDIER], [Vector2(0, -200), UnframedBoss.of(BOSS)], [Vector2(200, -330), SOLDIER]])
 	var fx := _until_called(run)
 	assert_object(fx.foe).is_same(enemies[1])
 	assert_vector(fx.spots[2]).is_equal_approx(enemies[1].global_position, Vector2.ONE)
@@ -86,16 +86,26 @@ func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(fx.unit * run.eff.hits[2]))
 
 
-func test_each_foe_is_hit_once_at_most() -> void:
+## 자모는 한 적에 하나, 별 셋의 줄도 한 적에 한 번.
+func test_each_foe_is_hit_once_by_letters_and_once_by_the_line() -> void:
 	var foes := [[Vector2(0, -200), UnframedBoss.of(BOSS)]]
 	for i in 14:
 		foes.append([Vector2(0, -200) + Vector2.from_angle(i * 2.4) * (60.0 + 16.0 * i), SOLDIER])
 	var run := _cast(foes)
-	_until_called(run)
-	_spin(run, 1.2)
+	var fx := _until_called(run)
+	_spin(run, fx.part_at() - 0.05)
+	var before := []
 	for i in foes.size():
+		before.append(_n(i))
 		assert_int(_n(i)).is_less_equal(1)
 	assert_int(_n(0)).is_equal(1)
+	_spin(run, 0.8)
+	var lined := 0
+	for i in foes.size():
+		assert_int(_n(i) - int(before[i])).is_between(0, 1)
+		lined += _n(i) - int(before[i])
+	assert_int(lined).is_greater(1)
+	assert_bool(run.finished).is_true()
 
 
 func test_a_foe_that_leaps_after_the_lock_is_missed() -> void:
@@ -136,47 +146,64 @@ func test_three_seconds_between_calls_and_only_the_constellation_calls() -> void
 	assert_object(_eff().on_cast(ctx, 1.0)).is_null()
 
 
-## 큰 별, 거듭 긋기, 고른 변형의 한 방이 다 지난 다음에 나온다.
+## 첫 자모는 큰 별이나 고른 변형의 한 방 바로 다음에 찍힌다.
 func test_letters_come_after_the_finish_of_the_constellation() -> void:
 	_build(SJ)
 	var s := player.hero.kit.charge.duplicate() as ConstellationSkill
+	var eff := _eff()
 	var f := StarFormData.get_default()
-	assert_float(_eff().wait_after(s, 10)).is_greater(s.fall_delay + s.core_delay)
-	s.redraws = 1
-	assert_float(_eff().wait_after(s, 10)).is_greater(s.star_step * s.redraw_k * 10)
+	assert_float(eff.wait_after(s) + eff.write).is_greater(s.fall_delay + s.core_delay)
 	s.pop_ratio = 1.0
-	assert_float(_eff().wait_after(s, 10)).is_greater(f.wait + f.pop_swell)
+	assert_float(eff.wait_after(s) + eff.write).is_greater(f.wait + f.pop_swell)
 	s.pop_ratio = 0.0
 	s.gather_ratio = 1.0
-	assert_float(_eff().wait_after(s, 10)).is_greater(f.wait + f.gather_late + f.gather_flow)
+	assert_float(eff.wait_after(s) + eff.write).is_greater(f.wait + f.gather_late + f.gather_flow)
 
 
-## 셋이 한글 짜임대로 '별'로 모인다: ㅂ 왼쪽 위, ㅕ 오른쪽 위, ㄹ 아래. 다 합쳐 화면 반 너비 안, 셋이 다 찍힌 뒤에야 떠오른다.
-func test_three_letters_make_one_word() -> void:
-	var run := _cast([[Vector2(0, -200), UnframedBoss.of(BOSS)]])
-	var fx := _until_called(run)
-	assert_float(fx.spots[0].x).is_less(fx.spots[1].x)
-	assert_float(fx.spots[2].y).is_greater(fx.spots[0].y + 60.0)
-	var wide := Rect2(fx.spots[0], Vector2.ZERO)
-	for i in 3:
-		var r := Vector2.ONE * run.eff.sizes[i] * 0.4
-		wide = wide.merge(Rect2(fx.spots[i] - r, r * 2.0))
-	assert_float(wide.size.x).is_less(360.0)
-	for i in 3:
-		assert_float(fx.rise_at(i)).is_greater(fx.stamp_at(2) + 0.15)
+## 짝을 고른 시전에서만 거듭 긋기를 뺀다: 기술 자료는 그대로다.
+func test_the_line_takes_the_place_of_the_redraw() -> void:
+	var run := _cast([[Vector2(0, -200), BOSS]])
+	var s := player.hero.kit.charge as ConstellationSkill
+	s.redraws = 1
+	run.chain.skill = s
+	run._take_redraw()
+	assert_int(run.chain.skill.redraws).is_equal(0)
+	assert_int(s.redraws).is_equal(1)
+	s.pop_ratio = 1.0  # 변형은 거듭 긋지 않으니 그대로 둔다
+	run.chain.skill = s
+	run._take_redraw()
+	assert_object(run.chain.skill).is_same(s)
 
 
-## 화면 위쪽의 센 적이면 윗글자가 그 적에게 가서 셋이 다 화면 안에 든다.
-func test_letters_stay_on_screen() -> void:
+## 하늘에서 한글 짜임대로 '별'로 모인다: 화면 반 너비 안, 센 적의 머리 위, 화면 위 줄 아래. 자리가 없으면 몸 옆으로 비킨다.
+func test_the_word_gathers_in_the_sky() -> void:
 	_build(SJ)
 	var eff := _eff()
+	var box := eff.sky_box()
 	var view := Rect2(-360, -640, 720, 1280)
-	assert_int(eff.main_letter(Vector2.ZERO, view)).is_equal(2)
-	for at: Vector2 in [Vector2(0, -540), Vector2(-250, -540), Vector2(250, -540)]:
-		var m := eff.main_letter(at, view)
-		assert_int(m).is_not_equal(2)
+	assert_float(box.size.x).is_less(360.0)
+	for head: Vector2 in [Vector2(0, 0), Vector2(-250, -100), Vector2(300, -200), Vector2(0, -420), Vector2(-250, -560), Vector2(260, -560)]:
+		var at := eff.sky(head, 60.0, view)
+		var word := Rect2(at + box.position, box.size)
+		assert_float(word.position.y).is_greater_equal(view.position.y + eff.sky_top - 0.5)
+		assert_bool(view.encloses(word)).is_true()
+		assert_bool(word.intersects(Rect2(head + Vector2(-60, 0), Vector2(120, 150)))).is_false()
+
+
+## 몸 위에는 찍히는 순간 0.1초까지만: 그 밖에는 몸 아래거나 하늘에 있다.
+func test_letters_cover_bodies_only_for_the_stamp() -> void:
+	var run := _cast([[Vector2(0, -200), UnframedBoss.of(BOSS)]])
+	var fx := _until_called(run)
+	var on_body := [0, 0, 0]
+	while fx._t < fx.part_at():
+		_spin(run, DT)
 		for i in 3:
-			assert_bool(view.has_point(at + eff.layout[i] - eff.layout[m])).is_true()
+			if fx.over(i) and fx.risen(i) < StarLettersFx.CLEAR:
+				on_body[i] += 1
+	for i in 3:
+		assert_int(on_body[i]).is_between(3, 6)
+	for i in 3:
+		assert_vector(fx.place(i)).is_equal_approx(fx.seat(i), Vector2.ONE)
 
 
 ## 글자가 찍히는 사이 구역을 넘으면 (진행을 그만두면) 남은 글자는 안 찍힌다.
