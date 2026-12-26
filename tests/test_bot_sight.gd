@@ -196,3 +196,32 @@ func test_moved_enemies_come_back_to_the_very_same_spot() -> void:
 	assert_vector(BotSwap.real(func() -> Vector2: return n.position)).is_equal(was)
 	BotSwap.back_to(k)
 	assert_bool(n.position == was).is_true()
+
+
+## 막 뜬 바닥을 늦게 볼 때: 뜨기 앞에는 짚은 자리만 눈에 담긴다 (숨은 자리가 나중에도 안 샌다).
+func test_the_eye_never_keeps_a_spot_the_floor_did_not_show() -> void:
+	BotSight.HIDE = true
+	BotSight.TRACK = true
+	var a := _attack(EnemyAttackData.Kind.SLAM, 1, 0.8, ME + Vector2(70, 0))
+	var inf := {"a": a, "me": ME, "body": Vector2.ZERO}
+	BotSight.keep(inf, a, true, 5.0)
+	assert_vector(inf["hist"][0][3]).is_equal(BotSight.guess_center(a.data, Vector2.ZERO, ME))
+	a._timer = 0.1  # 바닥이 떴다
+	BotSight.keep(inf, a, true, 5.7)
+	assert_vector(inf["hist"][-1][3]).is_equal(ME + Vector2(70, 0))
+
+
+## 가려 놓은 자리에는 진짜 거리가 끝자리로도 안 남는다: 어디서 옮겨도 똑같은 자리다.
+func test_a_veiled_spot_keeps_no_trace_of_the_true_one() -> void:
+	var up := auto_free(Node2D.new()) as Node2D
+	add_child(up)
+	var n := Node2D.new()
+	up.add_child(n)
+	var got := {}
+	for i in 40:
+		n.position = Vector2(311.37 * i, -97.13 * i)
+		var k := BotSwap.mark()
+		BotSwap.move(n, Vector2(812.3456, -433.217))
+		got[n.global_position] = true
+		BotSwap.back_to(k)
+	assert_int(got.size()).is_equal(1)

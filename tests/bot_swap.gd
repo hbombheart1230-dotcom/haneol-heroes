@@ -12,8 +12,10 @@ static func put(o: Object, key: StringName, v: Variant) -> void:
 	o.set(key, v)
 
 
+## to에 꼭 놓는다: 있던 자리에서 재면 끝자리에 진짜 거리가 묻어, 거리가 똑같은 두 적 가운데 누구를 고르나로 샌다 (12-26 셋째 관문).
 static func move(n: Node2D, to: Vector2) -> void:
-	put(n, &"position", n.position + (to - n.global_position))
+	var up := n.get_parent() as Node2D
+	put(n, &"position", up.to_local(to) if up else to)
 
 
 static func mark() -> int:

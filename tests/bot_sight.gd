@@ -60,7 +60,7 @@ static func keep(inf: Dictionary, a: EnemyAttack, eye: bool, now: float) -> void
 	inf["eye"] = eye
 	var h: Array = inf.get_or_add("hist", [])
 	if eye or h.is_empty():
-		h.append([now, a.aim_origin, a.aim_dir, a.target_point])
+		h.append([now, a.aim_origin, a.aim_dir, guess_center(a.data, inf["body"], inf["me"]) if HIDE and inf.has("me") and unseen_spot(a) else a.target_point])
 	else:
 		did("frozen")
 	while h.size() > 1 and float(h[1][0]) <= now - LAG.y - 0.05:
@@ -88,6 +88,11 @@ static func view(inf: Dictionary, now: float) -> Array:
 ## 순수: 떨어질 자리가 화면 어디에도 안 드러나는 내려치기인가 (추·뛰기 그림자가 없는 것. 바닥이 보이면 guessing이 거짓).
 static func blind_slam(a: EnemyAttack) -> bool:
 	return a.data.kind == EnemyAttackData.Kind.SLAM and a.data.drop_weight == null and not a.data.leap
+
+
+## 이 틱에 떨어질 자리가 아직 안 드러났나. 눈에 담을 때도 본다: 막 뜬 바닥을 늦게(LAG) 보면 뜨기 앞의 숨은 자리를 읽었다 (12-26 셋째 관문).
+static func unseen_spot(a: EnemyAttack) -> bool:
+	return a.state == EnemyAttack.State.WINDUP and BotPose.hidden(a) and blind_slam(a) and not TellShowData.get_default().floor_visible(a, a.tell_level)
 
 
 ## 순수: 그 공격의 버릇으로 짚은 자리: 나를 겨눈다 / 제 발밑 / 그 사이.

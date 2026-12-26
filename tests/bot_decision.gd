@@ -9,6 +9,8 @@ extends RefCounted
 
 const DT := 1.0 / 60.0
 
+static var said := ""  ## 이 틱에 무엇을 왜 했나 (관문이 갈린 자리를 읽는 글, BotBlind가 켤 때만 적는다)
+
 
 ## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
 static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
@@ -137,6 +139,8 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 	if countered:
 		BotLift.tapped(bot.caster)  # 반격도 톡이다
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
+	if BotBlind.FILE != "":
+		said = "할일 %s 바닥 %s 회복 %s 고리밖 %s 답 %s 바쁨 %s 갈적 %s" % [act, hz, heal, BotFloorSee.keep_out, BotAnswer.walking, busy, BotEyes.name_of(target, target.attack) if target and target.attack else "-"]
 	if BotHands.CHARGE_BOSS:
 		bot.aim = null if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and not BotLift.away(now) and BotHands.b("charge") and bot.charge.tick(bot, BotSight.shown(bot, list), false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)

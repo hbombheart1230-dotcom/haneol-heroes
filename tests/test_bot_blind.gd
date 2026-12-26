@@ -18,13 +18,13 @@ func _attack(level: int, left: float) -> EnemyAttack:
 
 
 func test_only_undisclosed_spots_are_shaken() -> void:
-	assert_bool(BotBlind.hidden_spot(_attack(0, 0.8))).is_false()  # 보통: 바닥이 처음부터 보인다
-	assert_bool(BotBlind.hidden_spot(_attack(1, 0.8))).is_true()  # 어려움: 아직 안 떴다
-	assert_bool(BotBlind.hidden_spot(_attack(1, 0.1))).is_false()  # 떴다
-	assert_bool(BotBlind.hidden_spot(_attack(2, 0.1))).is_true()  # 지옥
+	assert_bool(BotSight.unseen_spot(_attack(0, 0.8))).is_false()  # 보통: 바닥이 처음부터 보인다
+	assert_bool(BotSight.unseen_spot(_attack(1, 0.8))).is_true()  # 어려움: 아직 안 떴다
+	assert_bool(BotSight.unseen_spot(_attack(1, 0.1))).is_false()  # 떴다
+	assert_bool(BotSight.unseen_spot(_attack(2, 0.1))).is_true()  # 지옥
 	var leap := _attack(2, 0.5)
 	leap.data.leap = true
-	assert_bool(BotBlind.hidden_spot(leap)).is_false()  # 그림자가 보인다
+	assert_bool(BotSight.unseen_spot(leap)).is_false()  # 그림자가 보인다
 
 
 func test_the_hold_is_hidden_until_the_ring_is_full() -> void:

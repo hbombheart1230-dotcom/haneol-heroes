@@ -38,7 +38,7 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 		var a := e.attack
 		var out := not SimHuman.visible(bot, e)
 		if a != null:
-			if has(mode, "slam") and hidden_spot(a):
+			if has(mode, "slam") and BotSight.unseen_spot(a):
 				_swap(a, &"target_point", a.target_point + Vector2(70, 0).rotated(a.windup_serial))
 			if has(mode, "late") and hidden_hold(a):
 				_swap(a, &"late_hold", a.late_hold + 0.25)
@@ -50,7 +50,7 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 			if has(mode, "off") and out:
 				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
 				_swap(a, &"target_point", a.target_point + Vector2(0, 90))
-		if has(mode, "off") and out:
+		if has(mode, "off") and out and not ringed(e):
 			BotSwap.move(e, outward(e.global_position, bot.player.global_position))
 			shaken += 1
 	if has(mode, "arrow") and bot.spawner != null:
@@ -61,14 +61,19 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 				_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
 
 
-## 순수: 더 바깥으로 (여전히 화면 밖).
+## 순수: 더 바깥으로 (여전히 화면 밖). 봇이 아는 방향(BotSight.TURN으로 뭉뚱그린 것)이 끝자리 때문에 넘어가면 조금 더 민다: 드러난 것은 같아야 한다.
 static func outward(at: Vector2, from: Vector2) -> Vector2:
-	return at + (at - from).normalized() * 160.0
+	var step := deg_to_rad(BotSight.TURN)
+	for k in 8:
+		var to := at + (at - from).normalized() * (160.0 + 7.0 * k)
+		if snappedf((to - from).angle(), step) == snappedf((at - from).angle(), step):
+			return to
+	return at
 
 
-## 이 틱에 떨어질 자리가 안 드러났나.
-static func hidden_spot(a: EnemyAttack) -> bool:
-	return a.state == EnemyAttack.State.WINDUP and BotPose.hidden(a) and BotSight.blind_slam(a) and not TellShowData.get_default().floor_visible(a, a.tell_level)
+## 광폭 고리가 바닥에 그려진 대장: 고리가 가운데를 알려 주므로 화면 밖이라도 숨은 자리가 아니다.
+static func ringed(e: Enemy) -> bool:
+	return BossFrenzyRoar.roaring(e) or BotRingLeave.ring_r(e) > 0.0
 
 
 ## 늦게 칠 것이 아직 안 드러났나.
@@ -102,7 +107,7 @@ static func _trace(bot: StageSim, list: Array, wave: String, tap: Array, w: int)
 		what.append("%s:%s%s" % [inf["name"], inf["plan"], "(화면 밖)" if not SimHuman.visible(bot, inf["e"]) else ""])
 	_n += 1
 	_out.store_line("%d %.3f %.3f %.3f %.3f %.2f %.2f %s %s %d %.3f %s | %d %s 적 %d %s" % [_n, p.global_position.x, p.global_position.y, p.move_input.x, p.move_input.y,
-		p.facing.x, p.facing.y, p.is_dashing(), bot.charge.holding(), bot.charge.casts, float(tap[0]), bot.caster.is_counter_open(), w, wave, list.size(), " ".join(what)])
+		p.facing.x, p.facing.y, p.is_dashing(), bot.charge.holding(), bot.charge.casts, float(tap[0]), bot.caster.is_counter_open(), w, wave, list.size(), " ".join(what) + " " + BotDecision.said])
 	if _n % 60 == 0:
 		_out.flush()
 
