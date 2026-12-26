@@ -86,11 +86,15 @@ static func area(c: SummonCritter, t: Enemy) -> int:
 	if c.bite_radius <= 0.0 or c.ctx == null or not is_instance_valid(t):
 		return 0
 	var n := 0
+	var on_heavy := CritterPile.rank(t) == 2 and not CritterSwat.is_boss_tier(t)
 	for en in c.ctx.enemies_in_radius(t.global_position, c.bite_radius):
 		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
 			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
 		en.soft_hit = soft(c, en)
-		if c.ctx.tick_hit(en, damage(c, en), false):
+		var dmg := damage(c, en)
+		if on_heavy and CritterPile.rank(en) == 0:
+			dmg = roundi(dmg * c.side_k)
+		if c.ctx.tick_hit(en, dmg, false):
 			n += 1
 		en.soft_hit = false
 	return n
