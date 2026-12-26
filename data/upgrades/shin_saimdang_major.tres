@@ -147,6 +147,13 @@ property = &"wash_finale"
 op = 1
 value = 0.8
 
+[sub_resource type="Resource" id="Mod_ink_splash_2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"wash_burst"
+op = 0
+value = 1.0
+
 [sub_resource type="Resource" id="Up_ink_splash"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -161,7 +168,7 @@ icon = ExtResource("icon_ink_splash")
 color = Color(0.78, 0.8, 0.86, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0"), SubResource("Mod_ink_splash_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0"), SubResource("Mod_ink_splash_1"), SubResource("Mod_ink_splash_2")])
 form_of = &"dash"
 
 [sub_resource type="Resource" id="Mod_major_focus_0"]

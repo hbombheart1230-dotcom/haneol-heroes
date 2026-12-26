@@ -11,6 +11,10 @@ const KEEP_ROWS := 0.3   ## 쓸려 온 적이 한 줄로 겹치지 않게 남기
 const LATE := 0.06       ## 다 감긴 뒤에도 마저 끌어 주는 초
 const ENEMY_BODY := 2    ## 적 몸의 충돌 층 (적끼리는 비집고 지나간다, 벽은 막는다)
 const DRY := 0.3         ## 다 감긴 뒤 번지며 마르는 초
+const DONE_DRY := 0.5    ## 완성의 먹은 더 오래 남아 마른다
+const DONE_WIDE := 1.35  ## 완성: 같은 먹 가닥이 더 굵고 진하게, 한 바퀴를 이어 돈다 (화폭 완성의 무게, 메인 12-26)
+const DONE_TAIL := 2.3
+const DONE_DARK := 0.72
 const STEPS := 18        ## 가닥 하나의 마디
 const TURN := 2.0        ## 가닥 머리가 도는 각
 const ARMS: Array[Vector3] = [Vector3(0.2, 1.0, 0.0), Vector3(2.35, 1.12, 0.02), Vector3(4.3, 0.88, 0.04), Vector3(1.3, 0.8, 0.05), Vector3(5.4, 0.74, 0.03)]  ## 자리 각, 크기, 늦음 (고르지 않게)
@@ -21,6 +25,7 @@ var r := 300.0
 var land := 1.0  ## 먹이 닿는 끝 (반경의 몫)
 var arms := 3
 var wait := 0.84
+var whole := false  ## 완성
 var _t := 0.0
 var _spin := 0.0
 var _picked := false
@@ -38,6 +43,7 @@ static func start(p_ctx: SkillContext, p_sk: CanvasSkill, center: Vector2, p_r: 
 	n.land = to
 	n.arms = clampi(cards + 2, 3, ARMS.size())
 	n.wait = p_sk.delay
+	n.whole = SkillRows.flair_of(p_sk.vfx_level) > 2
 	n.material = ShaderMaterial.new()
 	(n.material as ShaderMaterial).shader = PETAL_INK
 	n._spin = VfxRng.range_f(0.0, TAU)
@@ -68,6 +74,10 @@ func curled(late: float = 0.0) -> float:
 	return 1.0 - (1.0 - k) * (1.0 - k)
 
 
+func dry_secs() -> float:
+	return DONE_DRY if whole else DRY
+
+
 ## 먹의 앞 (가운데에서 px).
 func front() -> float:
 	return r * lerpf(1.0, land, curled())
@@ -79,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		_pick()
 	if _picked and _t >= wait and _t <= wait + sk.curl_secs + LATE:
 		_sweep(delta)
-	if _t >= wait + sk.curl_secs + DRY + 0.05:
+	if _t >= wait + sk.curl_secs + dry_secs() + 0.05:
 		queue_free()
 	queue_redraw()
 
@@ -165,18 +175,19 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
+	var tint := Color(sk.curl_tint.r * DONE_DARK, sk.curl_tint.g * DONE_DARK, sk.curl_tint.b * DONE_DARK) if whole else sk.curl_tint
 	for i in arms:
 		var late := ARMS[i].z
 		var e := curled(late)
 		if e <= 0.0:
 			continue
 		var size := ARMS[i].y
-		var dry := clampf((_t - wait - late - sk.curl_secs) / DRY, 0.0, 1.0)
-		var wide := r * sk.curl_width * size * lerpf(0.55, 1.0, minf(e * 2.0, 1.0)) * (1.0 + 0.25 * dry)
+		var dry := clampf((_t - wait - late - sk.curl_secs) / dry_secs(), 0.0, 1.0)
+		var wide := r * sk.curl_width * size * lerpf(0.55, 1.0, minf(e * 2.0, 1.0)) * (1.0 + 0.25 * dry) * (DONE_WIDE if whole else 1.0)
 		var base := pts.size()
 		for j in STEPS + 1:
 			var u := float(j) / STEPS  # 0 꼬리 → 1 머리
-			var back := (1.0 - u) * 1.75 * size
+			var back := (1.0 - u) * (DONE_TAIL if whole else 1.75) * size
 			var s := e - back / TURN  # 길 위의 자리 (0 아래 = 아직 가장자리 밖)
 			var far := r * (1.0 - (1.0 - land) * pow(maxf(s, 0.0), 1.15) + 0.1 * maxf(-s, 0.0))
 			var dir := Vector2.from_angle(_spin + ARMS[i].x + TURN * e - back)
@@ -184,7 +195,7 @@ func _draw() -> void:
 			for side in 2:
 				pts.append(dir * (far + wide * (0.5 - side)))
 				uvs.append(Vector2(u, side))
-				cols.append(Color(sk.curl_tint, a))
+				cols.append(Color(tint, a))
 			if j < STEPS:
 				var q := base + j * 2
 				idx.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])

@@ -286,7 +286,7 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r)
+	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, SkillRows.calm(vfx_level), r)
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)

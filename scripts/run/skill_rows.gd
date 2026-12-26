@@ -34,6 +34,11 @@ static func many_of(level: int) -> int:
 	return (level >> 16) & 0xf
 
 
+## 완성의 그림도 네 장 끝의 밝기와 겹으로 (끝 칸은 세 겹에 밝기까지 올라 먹이 흰빛·하늘빛으로 떴다, 메인 12-26). 크기 칸은 그대로.
+static func calm(level: int) -> int:
+	return pack(mini(flair_of(level), 2), wide_of(level), many_of(level)) if packed(level) else level
+
+
 static func count(sk: SkillDef, row: StringName) -> int:
 	return int(sk.get_meta(row, 0)) if sk else 0
 
