@@ -123,10 +123,10 @@ func q_end(run: EarthSplitRun) -> float:
 	return run.skill.aftershock_delay + run.time + 0.05
 
 
-## 어려움에서 넓게를 다 모으면 원이 벌써 340이다: 줄이 340을 넘지 않고, 한순간에 바뀌지 않고 차츰 굵어진다 (검토 12-26).
+## 어려움에서 넓게를 다 모으면 원이 261이다 (12-26 전에는 340): 줄이 340을 넘지 않고, 한순간에 바뀌지 않고 차츰 굵어진다 (검토 12-26).
 func test_full_width_on_hard_still_grows_smoothly() -> void:
 	var q := _q(true)
-	assert_float(q.reach()).is_between(330.0, 341.0)
+	assert_float(q.reach()).is_between(258.0, 264.0)
 	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 	var inside := _foe(Vector2(200, 0), SOLDIER)
 	var past := _foe(Vector2(430, 0), SOLDIER)
