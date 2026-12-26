@@ -18,6 +18,7 @@ var ctx: SkillContext
 var _top := false
 var _mode := -1
 var _rules := []
+var _caps := []
 
 
 func before_test() -> void:
@@ -25,6 +26,11 @@ func before_test() -> void:
 	enemies = []
 	_top = SkillGrowthData.top_open
 	_mode = SkillGrowthData.mode
+	_caps = [CardFree.on, CardFree.cap_all]
+	SkillGrowthData.top_open = false  # 앞 시험이 남긴 판 상태에 흔들리지 않게: 늘 보통 전장과 같은 상태에서 (범위 상한 340 켜짐, StageApply)
+	SkillGrowthData.mode = -1
+	CardFree.on = false
+	CardFree.cap_all = SkillGrowthData.get_default().cap_normal
 	var f := UpgradeFormsData.get_default()
 	_rules = [f.rules_on, f.lock_on]
 
@@ -32,6 +38,8 @@ func before_test() -> void:
 func after_test() -> void:
 	SkillGrowthData.top_open = _top
 	SkillGrowthData.mode = _mode
+	CardFree.on = _caps[0]
+	CardFree.cap_all = _caps[1]
 	var f := UpgradeFormsData.get_default()
 	f.rules_on = _rules[0]
 	f.lock_on = _rules[1]
