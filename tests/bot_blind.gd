@@ -121,7 +121,8 @@ static func _trace(bot: StageSim, list: Array, wave: String, tap: Array, w: int)
 		var inf: Dictionary = BotEyes._info[a]
 		what.append("%s:%s%s" % [inf["name"], inf["plan"], "(화면 밖)" if not SimHuman.visible(bot, inf["e"]) else ""])
 		if inf.has("me") and BotSight.HIDE:
-			what.append("%s@%s" % ["앎" if BotEyes.floor_known(inf, EnemyAttack.now_sec()) else "모름", BotSight.view(inf.merged({"a": a}), EnemyAttack.now_sec())[2].round()])
+			var see := inf.merged({"a": a})  # 아직 못 알아챈 예고에는 "a"가 없다. 베낀 것이라 봇의 기억은 안 바뀐다
+			what.append("%s@%s" % ["앎" if BotEyes.floor_known(see, EnemyAttack.now_sec()) else "모름", (BotSight.view(see, EnemyAttack.now_sec())[2] as Vector2).round()])
 	for e: Enemy in list:
 		if e.has_meta(FrenzyRing.META):
 			what.append("고리[대장 %.0fpx %s, 선 %s]" % [e.global_position.distance_to(p.global_position), "화면 안" if SimHuman.visible(bot, e) else "화면 밖", "보임" if ringed(bot, e) else "안 보임"])
