@@ -254,7 +254,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
 	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
 	for i in more_twinkles if rake and link_light else 0:
-		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, thick(), from, done))
+		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
@@ -275,7 +275,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
 		ctx.fx.add_slash(prev, p, StarForms.core_px(self), 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
-	if link_light: link_light.on_link(prev, p, vfx_level, thick(), from, done)
+	if link_light: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done)
 	return hits
 
 

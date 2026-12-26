@@ -7,7 +7,7 @@ extends Resource
 @export var link: SkillVfxData
 ## 띠 폭 (px, 단계 띠 배율은 link.strip_light.band_by_stage).
 @export var link_width: float = 46.0
-## 완성의 띠 (메인 12-26): 흰 붓 번짐이 별 줄 위에만, 넓이 절반. 영웅에서 이만큼 안에는 긋지 않는다 (px). 비면 link 그대로.
+## 패를 고른 성좌진의 띠 (메인 12-26): 흰 붓 번짐이 별 줄 위에만, 넓이 절반. 완성은 영웅에서 finish_clear 안에는 긋지 않는다 (px). 비면 link 그대로.
 @export var finish_link: SkillVfxData
 @export var finish_clear: float = 95.0
 @export var flash: SkillVfxData
@@ -25,7 +25,7 @@ func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := 
 			return false
 		Feedback.vfx_strip_for(finish_link, prev.move_toward(p, maxf(in_body, 0.0)), p, level, link_width * thick)
 		return true
-	Feedback.vfx_strip_for(link, prev, p, level, link_width * thick)
+	Feedback.vfx_strip_for(finish_link if finish_link and GlyphRows.picked(level) else link, prev, p, level, link_width * thick)
 	return true
 
 
