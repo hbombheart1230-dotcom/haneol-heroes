@@ -54,6 +54,7 @@ extends SkillDef
 @export var pillar_first_stay: float = 0.28
 ## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측).
 @export var stand_side: float = 1.5
+@export var stand_late: float = 0.25  ## 완성: 졸병에게 꽂힌 기둥에 나중에 들어온 졸병의 배율. 31은 아예 안 맞았다 (쫓아오는 떼가 31의 1.37배였다)
 ## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
 @export var pillar_grow: float = 1.0
 @export var pillar_hit: float = 1.0  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
@@ -266,6 +267,8 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 		n += 1
 		if mark == null:
 			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
+		else:
+			mark.known[en.get_instance_id()] = true
 	if mark:
 		rake.schedule_fx(delay, func() -> void: _strike_at(ctx, rake, mark, sr, dmg))
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
@@ -278,10 +281,7 @@ func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg:
 	for en in ctx.enemies_in_radius(at, r):
 		if not FoeMark.here(en):
 			continue
-		var k := stand_side if mark.big and en != mark.foe and pillar_grow <= 1.0 and leap_count <= 0 else 1.0
-		if pillar_grow > 1.0 and leap_count <= 0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
-			k = pillar_hit if en == mark.foe else lerpf(pillar_near, pillar_side, clampf(en.global_position.distance_to(at) / 50.0 - 1.0, 0.0, 1.0))
-		rake.schedule(en, 0.0, _crackle(roundi(dmg * k)), _no_push(), Vector2.DOWN)
+		rake.schedule(en, 0.0, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)
 
 
 ## 한 기둥이 꽂힌 뒤 서 있는 시간 (again = 둘째부터).
