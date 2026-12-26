@@ -1,7 +1,7 @@
 class_name EventArt
 extends Node2D
 ## 전장 사건의 바닥 그림 (EventArtData, 31): 예고 동안 "여기"가 차오르고 → 친 뒤(남는 동안) 온 힘 → 끝나면 꼬리부터 걷힌다.
-## 그림의 자리 = 맞는 자리 (눈보라는 같은 타원 식에 둘레 3할이 바람결로 풀림, 나머지는 둘레만 들쭉날쭉: 바깥 8px, 안 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
+## 그림의 자리 = 맞는 자리 (눈보라는 같은 타원 식에 둘레 3할이 바람결로 풀림, 소용돌이는 둘레만 들쭉날쭉: 바깥 8px, 안 14px까지, 눈사태는 바깥으로 40px까지 부풀고 안은 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
 ## 그리기: 자리마다 바닥 하나 (눈사태는 EventSlide가 하나 더). 난수는 VfxRng.
 
 const WIND := preload("res://shaders/event_wind.gdshader")
@@ -9,6 +9,7 @@ const SHADE := preload("res://shaders/event_snowfall.gdshader")
 const WHIRL := preload("res://shaders/event_whirl.gdshader")
 const BODIES := 12  ## event_wind의 bodies 수
 const OUT := 10.0  ## 들쭉날쭉한 둘레 몫의 여유 px
+const OUT_SNOW := 44.0  ## 눈사태: 둘레가 맞는 자리 밖으로 부푼다 (event_snowfall의 OUT 40)
 
 var ev: BattleEvent
 var d: EventArtData
@@ -148,7 +149,7 @@ func _end() -> void:
 
 
 func _draw() -> void:
-	var h := half() + Vector2(OUT, OUT)
+	var h := half() + Vector2.ONE * (OUT_SNOW if d.kind == EventArtData.Kind.AVALANCHE else OUT)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for at in ev.spots:
