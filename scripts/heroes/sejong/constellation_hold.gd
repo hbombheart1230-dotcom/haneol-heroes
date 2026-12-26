@@ -17,9 +17,12 @@ var total := 0
 var _t := 0.0
 ## 그림 (화면이 없으면 null).
 var _art: ConstellationSeam = null
+## 그림만 (변형: 이 몫의 피해는 변형의 한 타가 가져갔다): 맞히지 않고 소리도 없다.
+var quiet := false
 
 
-func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
+func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float, p_quiet := false) -> void:
+	quiet = p_quiet
 	skill = p_skill
 	ctx = p_ctx
 	pts = p_pts
@@ -64,6 +67,10 @@ func tick(delta: float) -> int:
 ## 별빛 한 번: 선마다 닿은 적에게 한 타 (한 번에 적마다 한 번), 빛이 맞는 폭까지 번짐, 별빛 소리.
 func _pulse() -> int:
 	pulses += 1
+	if is_instance_valid(_art):
+		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))
+	if quiet:
+		return 0
 	var dmg := maxi(roundi(skill.damage * skill.hold_hit_ratio), 1)
 	var wide := StarForms.seam_width(skill) * 0.5
 	var seen := {}
@@ -75,8 +82,6 @@ func _pulse() -> int:
 			seen[en.get_instance_id()] = true
 			if ctx.hit(en, dmg, false):
 				hits += 1
-	if is_instance_valid(_art):
-		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
