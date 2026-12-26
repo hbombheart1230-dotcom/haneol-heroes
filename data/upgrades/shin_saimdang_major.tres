@@ -327,6 +327,19 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_rain_0")])
 
+[sub_resource type="Resource" id="Up_pair_bloom"]
+script = ExtResource("2_up")
+id = &"pair_bloom"
+line = "가둔 적에 꽃이 터진다"
+title = "피어난 그림"
+description = "화폭이 닫히는 순간
+큰 매화가 피어 가둔 적을 친다"
+pair = Array[StringName]([&"charge", &"counter"])
+icon = ExtResource("icon_major_petals")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain"), SubResource("Up_pair_bloom")])

@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_inked.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_ink_trap.tres" id="syn_b"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_pair_bloom.tres" id="syn_pair_bloom"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_egg.tres" id="rule_egg"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_pool.tres" id="rule_pool"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
@@ -427,6 +428,6 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_wide_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush"), SubResource("Up_plum_wide"), SubResource("Up_flower_bees")])
-; 짝 둘과 갈래는 꺼 둠 (30 두 줄 셈): syn_a, syn_b
-synergies = Array[ExtResource("9_syn")]([])
+; 옛 짝 둘과 갈래는 꺼 둠 (30 두 줄 셈): syn_a, syn_b
+synergies = Array[ExtResource("9_syn")]([ExtResource("syn_pair_bloom")])
 branches = Array[ExtResource("5_branch")]([])
