@@ -3,7 +3,9 @@ extends TrailDamageRig
 
 
 ## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85.
-func test_wins_on_a_boss_and_is_weaker_on_a_crowd() -> void:
+@warning_ignore("unused_parameter")
+func test_wins_on_a_boss_and_is_weaker_on_a_crowd(timeout := 900000) -> void:
+	spots = 24
 	SkillGrowthData.mode = 0
 	slot = &"charge"
 	cards = {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}

@@ -35,7 +35,7 @@ func share(l: LightningSkill, en: Enemy, spot: Vector2) -> float:
 	if l.leap_count > 0:
 		return 1.0
 	if l.pillar_grow > 1.0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
-		return l.pillar_hit if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
+		return l.pillar_hit * (l.form_boss.x if big else 1.0) if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
 	if en == foe:
 		return 1.0
 	if big:

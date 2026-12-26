@@ -58,8 +58,8 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 ## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측).
 @export var stand_side: float = 1.5
 @export var stand_late: float = 0.25  ## 완성: 졸병에게 꽂힌 기둥에 나중에 들어온 졸병의 배율. 31은 아예 안 맞았다 (쫓아오는 떼가 31의 1.37배였다)
-## 변형 벼락 기둥: 1보다 크면 선 기둥이 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음).
-@export var pillar_grow: float = 1.0
+@export var pillar_grow: float = 1.0  ## 변형 벼락 기둥: 1보다 크면 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음)
+@export var form_boss: Vector2 = Vector2(1.13, 1.25)  ## 변형 둘이 정예부터 더 주는 몫 (기둥에 꽂힘 · 그물이 번쩍임): 졸병 몫은 그대로 두고 대장만 (12-26)
 @export var pillar_hit: float = 0.94  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
 @export var pillar_side: float = 0.48  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
 @export var pillar_near: float = 0.7  ## 기둥에 바로 붙은 적(50px 안)의 배율, 100px부터 pillar_side
@@ -359,7 +359,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near
-	z.root_damage = roundi(damage * leap_root)
+	z.root_damage = roundi(damage * leap_root * (form_boss.y if StrongestFoe.rank(foe) > 0 else 1.0))
 	z.storm = GwStorm.of(ctx.fx) if vfx_impact else null
 	ctx.add_to_world(z, z.at)
 

@@ -17,7 +17,7 @@ func test_finds_foes_up_to_460_with_the_cap_on() -> void:
 	assert_bool(CardFree.range_capped()).is_true()
 	var rb := _build(GW)
 	var near := _foe(Vector2(450, 0), BOSS)
-	var far := _foe(Vector2(-520, 0), BOSS)
+	var far := _foe(Vector2(-560, 0), BOSS)  # 몸 반지름(46)과 끝 여유(20)까지 넣어도 밖
 	ctx.skill = SkillGrowthData.get_default().scaled_def(rb.hero.kit.charge)
 	ctx.skill.cast(ctx, 1.0)
 	for i in 150:
