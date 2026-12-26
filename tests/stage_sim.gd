@@ -156,7 +156,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	var on_hurt := SimCounters.count_hurt(player, res)
 	spawner.breather.connect(func(_slow: bool) -> void: res["cleared"].append(snappedf(_t - t0, 0.1)))
 	spawner.child_entered_tree.connect(func(n: Node) -> void:
-		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):
+		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):  # 참자리: 시험판이 나올 자리를 고른다
 			res["blocked"] += 1)
 	# 중간 우두머리(정예) 첫 등장 시각과 싸운 시간 = 무리 중 하나라도 살아 있던 시간의 합 (2026-12-01: 전엔 나올 때마다 mid_at을
 	# 덮어써 셋(한산 정예·조총 대장·북잡이) 중 마지막 하나의 싸움만 쟀다 — test_stage_sim이 "중간 우두머리 싸움을 뺀다"고 적은 뜻대로).
@@ -196,7 +196,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
-		if near and not charging and tap_t <= 0.0 and player.global_position.distance_to(near.global_position) <= tap_range:
+		if near and not charging and tap_t <= 0.0 and player.global_position.distance_to(BotSight.at(near)) <= tap_range:
 			tap_t = TAP_GAP
 			caster.combo_tap()
 		atk.tick(DT, list)
@@ -338,8 +338,8 @@ func _effects() -> Array:
 func _nearest(list: Array) -> Enemy:
 	var best: Enemy = null
 	for e: Enemy in list:
-		if best == null or e.global_position.distance_squared_to(player.global_position) \
-				< best.global_position.distance_squared_to(player.global_position):
+		if best == null or BotSight.at(e).distance_squared_to(player.global_position) \
+				< BotSight.at(best).distance_squared_to(player.global_position):
 			best = e
 	return best
 
@@ -348,7 +348,7 @@ func _approach(e: Enemy) -> void:
 	if e == null:
 		player.set_move_input(Vector2.ZERO)
 		return
-	var to := e.global_position - player.global_position
+	var to := BotSight.at(e) - player.global_position
 	if to.length() > want:
 		player.set_move_input(to.normalized())
 	else:
@@ -367,11 +367,11 @@ func _count_walk(res: Dictionary) -> void:
 
 
 func _dash_attack(e: Enemy) -> void:
-	if not dash_attack or e == null or player.is_dashing() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
+	if not dash_attack or e == null or player.is_dashing() or BotLift.charging() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
 		return
-	var to := e.global_position - player.global_position
+	var to := BotSight.at(e) - player.global_position
 	if to.length() >= dash_attack_range.x and to.length() <= dash_attack_range.y:
-		player.request_dash(to.normalized())
+		BotLift.dash(player, to.normalized())  # 봇의 손을 거친다 (봇이 없으면 request_dash 그대로)
 
 
 ## 결과 한 줄 (로그용).

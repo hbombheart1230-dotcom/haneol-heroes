@@ -8,7 +8,7 @@
 대장 바로로 연 기록 (w1~w5 줄이 없음)은 물결 구간에 안 든다. 사람 기록은 읽기만, 공개 저장소에 올리지 않는다. 사람 판이 적으면 표는 참고만.
 27.1까지의 기록에는 heal 줄이 없다 → 회복 칸은 '-'.
 """
-import argparse, csv, glob, re
+import argparse, csv, glob, os, re, sys
 from collections import Counter, defaultdict
 
 SEGS = ["w1", "w2", "w3", "w4", "w5", "w6", "boss"]
@@ -123,7 +123,13 @@ if __name__ == "__main__":
     ap.add_argument("--human", nargs="*", default=[])
     ap.add_argument("--stage", default="")
     ap.add_argument("--diff", default="")
+    ap.add_argument("--score", nargs="*", default=[], help="판 점수 짝 차이 (첫 파일 = 바탕, tools/sim/run_score.py)")
     a = ap.parse_args()
+    if a.score:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import run_score
+        run_score.report(a.score)
+        sys.exit(0)
     ok = lambda g: a.stage in g["head"].get("stage", "") and (not a.diff or g["head"].get("difficulty") == a.diff)
     table("사람", [g for g in humans(a.human) if ok(g)])
     table("봇", [g for g in bots(a.bot) if ok(g)])

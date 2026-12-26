@@ -115,7 +115,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 		if now < float(s[2]):
 			continue
 		if p.global_position.distance_to(at) >= float(s[3]):
-			if near and near.global_position.distance_to(p.global_position) <= bot.tap_range:
+			if near and BotSight.at(near).distance_to(p.global_position) <= bot.tap_range:
 				wait = true
 			continue
 		if s[4] == Vector2.ZERO:
@@ -131,7 +131,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 static func _way(bot: StageSim, p: Player, near: Enemy, boss: Enemy, seen: Array, at: Vector2, far: float, n: int) -> Vector2:
 	var v := p.global_position - at
 	if v.length() < 20.0:
-		v = (near.global_position - p.global_position).orthogonal() if near else Vector2.RIGHT
+		v = (BotSight.at(near) - p.global_position).orthogonal() if near else Vector2.RIGHT
 		v *= -1.0 if BotRng.f(&"sh_side", [n]) < 0.5 else 1.0
 	v = v.normalized() if v != Vector2.ZERO else Vector2.RIGHT
 	for deg in TURNS:

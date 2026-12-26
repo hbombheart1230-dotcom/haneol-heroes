@@ -13,9 +13,16 @@ static var _info := {}
 static var _count := {}
 
 
+## 봇 23 조각 (HH_BOT_RESEE=1): 한 틱 안에 다른 예고로 바뀐 공격(받아치기 자세 HitCounter)은 새로 본 것으로 친다.
+## 앞 봇은 예고가 끊긴 틈을 못 봐, 자세를 알아챈 것으로 반격까지 곧장 알았다 (사람보다 빠름).
+static var RESEE: bool = BotVersion.ask("HH_BOT_RESEE") == "1"
+static var reseen := 0  ## 새로 알아챈 수 ([bot] 줄)
+
+
 static func reset() -> void:
 	_info.clear()
 	_count.clear()
+	reseen = 0
 
 
 static func name_of(e: Enemy, a: EnemyAttack) -> String:
@@ -31,6 +38,10 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			BotMetrics.telegraph_end(inf, a, p)
 			BotHitWhy.ended(inf, p, now)
 			_info.erase(a)
+		elif RESEE and swapped(inf, a):
+			reseen += 1
+			_info.erase(a)  # 자세는 치지 않고 거뒀다: 걷기 성공·맞은 까닭에 안 센다
+	BotHear.tick(list, now)
 	var out: Array = []
 	for e: Enemy in list:
 		var a: EnemyAttack = e.attack
@@ -50,22 +61,36 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			if BotHands.PAD:  # 난수 분리 시험: 봇 주사위만 더 굴림 (값은 안 씀)
 				for k in 5:
 					BotRng.f(&"pad", serial + [k])
-			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
+			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "wserial": a.windup_serial, "seen": now, "notice": now + d, "delay": d,
 				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
 				"missed": BotRng.f(&"miss", serial) < minf(miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list)) * BotMood.miss_mult(now), maxf(BotProfile.MISS_CAP, BotHands.f("miss")))}
 			_info[a]["notice"] = now + BotPose.meet(e, a, _info[a], d, _visible_tells(sim, list))  # 봇 15: 바닥이 안 보이면 몸짓으로 늦게 (늦게 뜬 바닥은 원래 반응 delay로)
 			if (BotFirstSight.wrong(_info[a]["name"], serial, BotHints.prior(e, a.data)) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial, BotHints.prior(e, a.data))):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
 				_info[a]["misread"] = true
+			_info[a]["notice"] += BotFocus.meet(_info[a], a, p, sim.player.dash_distance, now)  # 봇 22-사람: 앞 판단이 안 끝났으면 밀린다
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
+		BotFloorShown.tick(inf, a, now)
+		BotSight.note(sim, e, a, inf, now)
+		var blind := bool(inf["missed"])
 		_relook(inf, now)
+		if blind and not bool(inf["missed"]):
+			inf["notice"] += BotFocus.meet(inf, a, p, sim.player.dash_distance, now)
 		BotCue.tick(e, a, inf, now)  # 봇 15: 소리·번쩍을 먼저 알아챘으면 그때로
 		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)
+	if BotSight.HIDE:
+		BotSight.sort(out, now)
+		return out
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as EnemyAttack).windup_left() < (y["a"] as EnemyAttack).windup_left())
 	return out
+
+
+## 순수: 본 예고가 끊김 없이 다른 예고로 바뀌었나.
+static func swapped(inf: Dictionary, a: EnemyAttack) -> bool:
+	return int(inf.get("wserial", a.windup_serial)) != a.windup_serial
 
 
 ## 봇 12: 놓친 예고를 relook초마다 다시 본다 (잘못 짚은 수는 아님) — 늦게라도 알아채는 사람.
@@ -127,7 +152,7 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 		TellShowData.Mode.NONE:
 			return ts.keeps_floor(a.data)
 		TellShowData.Mode.LATE:
-			return ts.keeps_floor(a.data) or ts.late_window - a.windup_left() >= float(inf["delay"])
+			return ts.keeps_floor(a.data) or ts.late_window - a.windup_left() >= float(inf["delay"]) or BotFloorShown.known(inf, a, now)
 	return true
 
 

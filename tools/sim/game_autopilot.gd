@@ -8,7 +8,6 @@ extends SceneTree
 ## (히트스톱 GameTime, 적 EnemyAttack.now_sec, 내닫기 모습 DashStyleRunner, 기술 제스처 SkillCaster)는 '실제 시각 × K'로 바꿔
 ## 사람이 보는 시간 흐름과 같게 둔다. K=1이면 게임 그대로 (느림: 한 판 3~6분).
 ## 고르기 화면은 열리자마자 첫 장 (시뮬 RunGrowth와 같음). 조작 손가락(TouchController)은 끈다 (봇이 대신).
-##
 ## env: HH_AP_STAGE (기본 hansan_1592), HH_AP_SEEDS (_ 또는 쉼표, 기본 11_23_37), HH_AP_MISS (기본 0_0.2), HH_AP_SPEED, HH_AP_LIMIT (초, 기본 600)
 ## 클라우드 gdunit.yml의 scripts 칸은 HH_ 환경을 넘기지 않는다 → 묶음마다 작은 감싼 스크립트 (tools/sim/ap/*.gd: plan()만 덮음).
 ## 돌리기: godot --headless --path . -s res://tools/sim/game_autopilot.gd
@@ -94,6 +93,7 @@ func _list(name: String, fallback: Array) -> Array:
 ## 판마다 같게 (결정 모드, 시험 판만 — 게임 코드는 그대로): 적 버릇 씨앗 = 나온 차례 (시뮬 BossSim._on_spawned와 같음,
 ## 없으면 FirstWait가 섞고 EnemyBrain이 인스턴스 id를 씀), 생성기 난수 = 판 씨앗 (_ready 전에, 첫 등장보다 먼저).
 func _on_node_added(n: Node) -> void:
+	BotAlly.on_node(n)  # HH_BOT_ALLY (12-26): 저절로 누르던 아군 장면 단추를 봇 손에 맡긴다
 	if n is Enemy and (n as Enemy).ai_seed < 0:
 		_spawned += 1
 		(n as Enemy).ai_seed = _spawned
@@ -193,8 +193,7 @@ func _clocks() -> void:
 	if _g0 < 0 or OS.get_environment("HH_AP_CLOCK") == "game":  # game: 판마다 0에서 (판 사이 남는 상태 찾기용)
 		_g0 = Engine.get_physics_frames()
 	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
-	EnemyFling.reset()
-	SimDeflect.reset()
+	EnemyFling.reset(); SimDeflect.reset()
 	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
 	CatchupOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_CATCHUP_OFF=1, 화면 밖 따라붙기 끔)
 	GgtTankOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_GGT_OFF=dash_rally_poise_smarts — 광개토 G안 조각 끄기)
@@ -326,6 +325,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전): 시뮬 루프와 같은 판단.
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	ApCutinClock.tick()  # 컷인 간격은 판 시계로 (고르는 중에도)
 	if _tr.on():
 		_tr.tick(m, bot, miss, _game_seed, root.get_camera_2d())
 	if paused or not m.state.is_playing() or m.is_choosing():
@@ -356,13 +356,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
 			var dir: Vector2 = BotHop.steer(zh._exit_dir(p), p.distance_to(ex), reach, dt)
 			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or (float(r["_await"]) > 3.0 and not BotHop.walking()):  # 길을 찾아 돌아가는 동안은 걷는다
-				if not bot.player.is_dashing():
-					bot.player.request_dash(dir)
+				if not bot.player.is_dashing() and not BotFinger.hop(bot, dir, true) and float(r["_await"]) > BotHop.LATE:
+					BotFinger.hop(bot, dir, false)  # 칸이 찰 때까지 난간 쪽으로 (옛 입력대로 걸어 멀어지면 끝내 못 넘는다, 경복궁 씨앗 6077)
 			else:
-				bot.player.set_move_input(dir)
+				BotFinger.hop(bot, dir, false)
 			return
 	r["_await"] = 0.0
-	if BotHands.ON and BotDecision.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
+	if BotHands.ON and BotBlind.tick(bot, list, tally.wave, tap, r):  # 손 봇 (HH_BOT, 12-22): 마지막 입력을 한 곳에서
 		return
 	var boss: Enemy = null
 	for e: Enemy in list:

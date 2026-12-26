@@ -45,7 +45,7 @@ static func why(inf: Dictionary, now: float) -> String:
 	if float(inf["notice"]) > now:
 		return "late"
 	if bool(inf.get("no_dash", false)):
-		return "empty"
+		return "held" if bool(inf.get("nd_full", false)) else "empty"
 	match String(inf["plan"]):
 		"dashed":
 			return "dashed"
@@ -79,6 +79,8 @@ static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: flo
 		var e := inf["e"] as Enemy
 		var live := not inf.has("end_pos")  # 예고가 막 끝난 틱에 맞음: 지금 자리로 본다
 		k = calm((not e.attack.is_shoot() and e.attack.contains(p.global_position)) if live else bool(inf["end_in"]), p._since_dash_start, 0.0 if live else p.global_position.distance_to(inf["end_pos"]))
+	elif k == "late":
+		BotFocus.on_late(inf, amount, at)
 	elif k == "none" and cause != "attack":
 		k = "none_" + cause
 	var w: Dictionary = c.get_or_add(wave, {})
@@ -107,9 +109,9 @@ static func watch(p: Player, list: Array, dt: float) -> void:
 	for e: Enemy in list:
 		if e.data == null or not e.data.is_elite or e.data.is_boss:
 			continue
-		var d := e.global_position.distance_to(pos)
+		var d := e.global_position.distance_to(pos)  # 참자리: 셈만
 		n += 1
-		mid += e.global_position
+		mid += e.global_position  # 참자리: 셈만
 		close += 1 if d <= CLOSE else 0
 		if d < low:
 			low = d

@@ -135,8 +135,8 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 	_st = "off" if not on else ("miss" if _ring_miss else ("unseen" if now < _ring_see else ("dashing" if p.is_dashing() else "")))
 	if on:
 		c["ring_s"] += 1.0 / 60.0
-		c["boss_move"] += boss.global_position.distance_to(_boss_at) if _boss_at != Vector2.INF else 0.0
-		_boss_at = boss.global_position
+		c["boss_move"] += BotSight.at(boss).distance_to(_boss_at) if _boss_at != Vector2.INF else 0.0
+		_boss_at = BotSight.at(boss)
 	else:
 		_boss_at = Vector2.INF
 	if _st != "":
@@ -146,7 +146,7 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if inn < boss.body_radius * EnemySprite.look(boss) + p.body_radius + 10.0:
 		inn = 0.0  # 띠 안쪽이 대장 몸에 막혀 설 자리가 없다 (보통 몸집 대장) → 늘 밖으로
 	var out := r * ring.data.band_out + p.body_radius + MARGIN
-	var to := p.global_position - boss.global_position
+	var to := p.global_position - BotSight.at(boss)
 	var d := to.length()
 	var dir := to.normalized() if d > 1.0 else Vector2.DOWN
 	var dasher := not BotHands.b("walk")
@@ -155,17 +155,17 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if plan == "in":
 		return false
 	if plan == "out":
-		if dasher and inn > THROUGH_MIN and p.dash_distance >= d - inn and p.dash.can_consume() and p.request_dash(-dir):
+		if dasher and inn > THROUGH_MIN and p.dash_distance >= d - inn and p.dash.can_consume() and BotLift.dash(p, -dir):
 			c["ring_dash"] += 1  # 내닫아 띠를 건넘
 			return true
 		keep_out = true
 		c["ring_wait"] += 1.0 / 60.0
 		return false
 	var go := -dir if plan == "go_in" else dir
-	if plan == "go_out" and not SimFloor.walkable(p, boss.global_position + dir * out) and inn > THROUGH_MIN:
+	if plan == "go_out" and not SimFloor.walkable(p, BotSight.at(boss) + dir * out) and inn > THROUGH_MIN:
 		go = -dir  # 바깥이 전장 밖이면 안쪽으로
 	if dasher and p.dash.can_consume():
-		p.request_dash(go)
+		BotLift.dash(p, go)
 	p.set_move_input(go)
 	return true
 
@@ -192,7 +192,7 @@ static func _fire(bot: StageSim, now: float) -> bool:
 		if dir == Vector2.ZERO:
 			return false
 		if not BotHands.b("walk") and p.dash.can_consume():
-			p.request_dash(dir)
+			BotLift.dash(p, dir)
 		p.set_move_input(dir)
 		return true
 	_fire_on = false

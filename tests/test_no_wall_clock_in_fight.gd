@@ -40,6 +40,16 @@ const ALLOWED := {
 	"res://scripts/skills/skill_caster.gd": "기술 제스처 시각 (#10, 자동 조작은 '실제 × K'로 바꿈)",
 	"res://scripts/skills/skill_hit_stop.gd": "멈춤 풀기 (시뮬은 멈춤 끔)",
 }
+## 그림·UI라도 게임 빠르기를 바꾸는 파일은 실제 시각을 못 쓴다 (12-26: skill_cutin이 8초 간격을 실제 시각으로 재고 게임을 느리게 해
+## 광개토 만주 시뮬 24판 중 10판이 같은 씨앗인데 갈렸다. 그림이라고 통째로 빼 줘서 못 잡았다).
+const SPEED := ["GameTime.stop(", "GameTime.stop_world(", "GameTime.set_base(", "Engine.time_scale ="]
+const WALL := "Time.get_"
+## 알고 두는 것: [실제 시각을 쓰는 줄 수, 까닭]. 줄이 늘거나 줄면 다시 보고 고친다.
+const SPEED_OK := {
+	"res://scripts/fx/skill_cutin.gd": [3, "폰에서는 실제 8초가 맞음. 시뮬은 ApCutinClock이 간격을 판 시계로 바꿔 줌, 나머지 두 줄은 그림 진행"],
+	"res://scripts/fx/impact_fx.gd": [1, "반격·뒤치기 글자 사이만 (hit_label). 느려짐(heavy_slow)은 다른 함수이고 간격을 안 봄"],
+	"res://scripts/ui/boss_intro_card.gd": [1, "카드 그림 진행만 (느려짐은 카드가 뜰 때 늘 한 번)"],
+}
 
 
 func test_fight_code_has_no_new_wall_clock() -> void:
@@ -53,6 +63,42 @@ func test_fight_code_has_no_new_wall_clock() -> void:
 				if code.contains(p):
 					bad.append("%s: %s" % [path, line.strip_edges()])
 	assert_array(bad).override_failure_message("싸움 코드에 SceneTree 타이머·실제 시각 — TickDelay.after / EnemyAttack.now_sec()를 쓰거나, 판 결과에 안 닿으면 ALLOWED에 까닭과 함께:\n%s" % "\n".join(bad)).is_empty()
+
+
+func test_speed_changers_do_not_read_the_wall_clock() -> void:
+	var bad: Array = []
+	var seen := 0
+	for dir: String in FREE_DIRS:
+		for path in _scripts(dir):
+			var src := FileAccess.get_file_as_string(path)
+			seen += 1 if changes_speed(src) else 0
+			var n := wall_lines(src) if changes_speed(src) else 0
+			var ok: int = SPEED_OK[path][0] if SPEED_OK.has(path) else 0
+			if n != ok:
+				bad.append("%s: 실제 시각 %d줄 (알고 두는 것 %d줄)" % [path, n, ok])
+	assert_int(seen).is_greater(SPEED_OK.size())  # 찾는 말이 낡아 아무것도 안 보는 일이 없게
+	assert_array(bad).override_failure_message("게임 빠르기를 바꾸는 그림·UI 파일의 실제 시각 — GameTime.now_ms()를 쓰거나, 싸움에 안 닿으면 SPEED_OK에 까닭과 함께:\n%s" % "\n".join(bad)).is_empty()
+
+
+## 잣대 자체: 컷인 같은 파일은 잡고, 멈춤만 걸거나 시각만 읽거나 주석에만 있으면 안 잡는다.
+func test_the_speed_check_catches_a_cutin() -> void:
+	var stop := "\tGameTime.stop(tree, 0.2)\n"
+	assert_bool(changes_speed(stop)).is_true()
+	assert_int(wall_lines("\tvar now := Time.get_ticks_msec()\n" + stop)).is_equal(1)
+	assert_int(wall_lines("\tvar now := GameTime.now_ms()  # Time.get_ticks_msec 아님\n" + stop)).is_equal(0)
+	assert_bool(changes_speed("\tvar now := Time.get_ticks_msec()  # GameTime.stop( 아님\n")).is_false()
+
+
+static func changes_speed(src: String) -> bool:
+	return _code(src).any(func(c: String) -> bool: return SPEED.any(func(k: String) -> bool: return c.contains(k)))
+
+
+static func wall_lines(src: String) -> int:
+	return _code(src).filter(func(c: String) -> bool: return c.contains(WALL)).size()
+
+
+static func _code(src: String) -> Array:
+	return Array(src.split("\n")).map(func(l: String) -> String: return l.split("#", true, 1)[0])
 
 
 ## 목록이 낡지 않게: 목록에 있는데 더는 안 쓰는 파일은 빼라고 알린다.

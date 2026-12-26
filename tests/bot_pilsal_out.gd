@@ -115,7 +115,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 	if to == Vector2.INF:
 		return ""
 	var d := (to - p.global_position).normalized()
-	if p.request_dash(d.rotated(deg_to_rad(BotRng.range_f(&"po_aim", [_serial, int(c["dash"])], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
+	if BotLift.dash(p, d.rotated(deg_to_rad(BotRng.range_f(&"po_aim", [_serial, int(c["dash"])], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 		c["dash"] += 1
 		return "dash"
 	p.set_move_input(d)
