@@ -179,16 +179,15 @@ class StarRun extends SkillRun:
 		left = p_skill.delay
 		extra = p_skill.extra_stars
 		_view = AimView.rect(p_ctx.player, 0.0) if p_ctx and p_ctx.player else Rect2()
-		if ctx.fx and skill.fall_art:  # 거듭 별: 타마다 하나씩 더
-			for b in range(skill.tremor_beats, skill.beats):
+		if ctx.fx and skill.fall_art:  # 닿는 때에 맞춰 늦게 출발한다 (MeteorFalls)
+			var stars: Array[Vector4] = []
+			for b in range(skill.tremor_beats, skill.beats):  # 거듭 별: 타마다 하나씩 더
 				var to := MeteorSkill.again_spot(at, b, skill.radius)
-				SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * skill.again_scale, to,
-					skill.delay + skill.beat_interval * b, skill.fall_size * skill.again_scale, skill.fall_angle_deg))
-		if ctx.fx and skill.fall_art:  # 작은 별도 하늘에서 떨어진다 (본 별 뒤로 시차를 두고)
-			for i in extra:
-				var d := skill.delay + skill.extra_stagger * (i + 1)
-				SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, _extra_at(i) + skill.fall_from * skill.extra_fall_scale, _extra_at(i), d,
-					skill.fall_size * skill.extra_fall_scale, skill.fall_angle_deg))
+				stars.append(Vector4(to.x, to.y, skill.delay + skill.beat_interval * b, skill.again_scale))
+			for i in extra:  # 유성우: 본 별 뒤로 시차를 두고
+				var to := _extra_at(i)
+				stars.append(Vector4(to.x, to.y, skill.delay + skill.extra_stagger * (i + 1), skill.extra_fall_scale))
+			MeteorFalls.start(ctx, skill, stars)
 
 	func _extra_at(i: int) -> Vector2:
 		return MeteorSkill.extra_spot(at, i, extra, skill.radius, _view)
