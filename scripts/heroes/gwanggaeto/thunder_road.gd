@@ -25,24 +25,39 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	a = b + (a - b).limit_length(maxf(StrongestFoe.PICK - l.splash_radius, 0.0))  # 340 밖에는 그림도 안 떨어진다
 	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), l.crackle_interval)
 	rake.sfx = SFX
+	if l.has_meta(SynergyThunderRoad.RUN):  # 구역을 넘거나 쓰러지면 함께 그만둔다
+		(l.get_meta(SynergyThunderRoad.RUN) as SynergyThunderRoad.RoadRun).rake = rake
 	var storm := GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 	var struck := {}
 	var near := {}
+	var shown := {}  # 떨어지기로 한 벼락: 그사이 영웅이 멀리 갔으면 그림도 피해도 없다
 	for i in n:
 		var at := spot(a, b, i, n)
 		var k := float(i) / maxi(n - 1, 1)
-		if storm:
-			rake.schedule_fx(maxf(start + beat * i - GwStorm.FALL, 0.0), func() -> void:
-				if is_instance_valid(storm):
-					storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY if k < 1.0 else STAY_LAST))
-		rake.schedule_fx(start + beat * i, func() -> void: _land(l, ctx, rake, storm, at, k, struck))
+		rake.schedule_fx(maxf(start + beat * i - GwStorm.FALL, 0.0), func() -> void:
+			if not _near(ctx, at, l.splash_radius):
+				return
+			shown[i] = true
+			if is_instance_valid(storm):
+				storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY if k < 1.0 else STAY_LAST))
+		rake.schedule_fx(start + beat * i, func() -> void:
+			if shown.has(i):
+				_land(l, ctx, rake, storm, at, k, struck))
 		for en in ctx.enemies_in_radius(at, l.splash_radius):
 			near[en.get_instance_id()] = true
 	return near.size()
 
 
+## 지금 떨어뜨릴 자리인가: 영웅이 살아 있고, 그 자리가 영웅에게서 340 안이고, 화면에 보인다.
+static func _near(ctx: SkillContext, at: Vector2, r: float) -> bool:
+	var p := ctx.player
+	if not is_instance_valid(p) or not p.is_inside_tree() or p.is_dead() or p.global_position.distance_to(at) > StrongestFoe.PICK - r * 0.5:
+		return false
+	return p.get_viewport().get_camera_2d() == null or CameraView.rect(p.get_viewport()).has_point(at)
+
+
 static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: GwStorm, at: Vector2, k: float, struck: Dictionary) -> void:
-	if not is_instance_valid(ctx.player):
+	if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		return
 	var reach := l.splash_radius + l.splash_edge_px
 	if is_instance_valid(storm):
