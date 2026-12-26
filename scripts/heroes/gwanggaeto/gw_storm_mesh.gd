@@ -136,8 +136,11 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 	return trunk
 
 
-## 넓은 벼락 패의 벼락: 낙뢰처럼 들쭉날쭉 꺾인 줄기 하나가 또렷하고, 길이가 다른 가지 셋이 옆으로 뻗어 맞는 끝까지 닿는다.
+## 넓은 벼락 패의 벼락: 낙뢰처럼 들쭉날쭉 꺾인 줄기 하나가 또렷하고, 길이가 다른 가지 셋이 옆으로 뻗는다: 긴 것 둘은 길 양쪽으로 하나씩 맞는 끝까지, 하나는 짧게.
 ## 꺾임이 고르면 그물로, 줄기로 폭을 채우면 노란 판으로 읽혔다 (메인 12-26).
+const LIMB := 0.27  ## 긴 가지가 옆으로 닿는 데 (길이 1인 길에서)
+
+
 static func _wild(b: Ribbons) -> PackedVector2Array:
 	var pts := jag(Vector2.ZERO, Vector2.RIGHT, 0.17, 5)
 	var far := 0.01
@@ -149,18 +152,17 @@ static func _wild(b: Ribbons) -> PackedVector2Array:
 	b.ribbon(pts.slice(0, 5), 0.2, 0.9, 0.0, 4.0 / (pts.size() - 1), 1.0)
 	b.ribbon(pts.slice(4), 0.9, 1.0, 4.0 / (pts.size() - 1), 1.0, 1.0)
 	var way := 1.0 if VfxRng.f() < 0.5 else -1.0
-	var long: Array[float] = [0.36, 0.27, 0.15]
-	var turn := VfxRng.range_i(0, 2)
+	var short := VfxRng.range_i(0, 2)
 	for i in 3:
-		var length := long[(i + turn) % 3] * VfxRng.range_f(0.9, 1.1)
 		var at := clampi(int((0.12 + 0.27 * i + VfxRng.range_f(0.0, 0.16)) * pts.size()), 2, pts.size() - 3)
-		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(46.0, 62.0)))
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(44.0, 60.0)))
+		var length := VfxRng.range_f(0.13, 0.17) if i == short else (LIMB - way * pts[at].y) / absf(dir.y)
 		var s0 := float(at) / (pts.size() - 1)
 		var limb := jag(pts[at], pts[at] + dir * length, 0.17, 4)
 		b.ribbon(limb, 0.5, 0.0, s0, minf(s0 + length, 1.0), 0.0)
 		if length > 0.2:
 			b.ribbon(jag(limb[7], limb[7] + dir.rotated(-way * 0.75) * length * 0.45, 0.17, 3), 0.28, 0.0, minf(s0 + length * 0.45, 1.0), minf(s0 + length, 1.0), 0.0)
-		way = -way
+			way = -way
 	return pts
 
 
