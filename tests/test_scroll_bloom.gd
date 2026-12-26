@@ -112,6 +112,7 @@ func test_the_bloom_waits_for_the_whole_scroll() -> void:
 func test_the_ink_runs_forward_and_never_repaints() -> void:
 	var f: Feedback = auto_free(Feedback.new())
 	var d: VfxDecals = auto_free(VfxDecals.new())
+	d.visible = false  # 때만 본다 (그리기 칸은 비어 있다)
 	add_child(d)
 	d.set_process(false)
 	var was := Feedback.instance
