@@ -75,6 +75,7 @@ func test_stands_and_keeps_hitting_a_foe_in_reach() -> void:
 func _play(i: int, on: bool, can: float) -> Dictionary:
 	var foe: Enemy = _sim.spawner.spawn_at(preload("res://data/enemies/waegun_soldier.tres"), _sim.player.global_position + Vector2(160.0, 0.0))
 	foe.set_physics_process(false)
+	foe.health.max = 100000  # 먼저: current는 max에서 잘린다
 	foe.health.current = 100000
 	BotHands.NAME = "persona%d" % i
 	BotHands.P = BotProfile.of("persona%d" % i)
