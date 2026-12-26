@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 대신 쓸어버리기·몰아치기 두 장. 순신만 켜짐, 다른 영웅은 예전 완성 그대로.
+## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 대신 쓸어버리기·몰아치기 두 장. 순신과 광개토만 켜짐, 다른 영웅은 예전 완성 그대로.
 
 const SLOTS := [&"tap", &"dash", &"charge", &"counter"]
 const READY := [["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"charge"], ["sejong", &"counter"],
-	["shin_saimdang", &"charge"], ["shin_saimdang", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
+	["shin_saimdang", &"tap"], ["shin_saimdang", &"dash"], ["shin_saimdang", &"charge"], ["shin_saimdang", &"counter"]]  ## 순신 말고 변형 둘이 갖춰진 칸 (저절로 붙는 완성은 그대로 하나)
 
 
 func _hero(id: String) -> HeroData:
@@ -23,7 +23,7 @@ func test_yi_has_a_sweep_and_a_focus_for_each_skill() -> void:
 
 
 func test_other_heroes_keep_the_auto_finish() -> void:
-	for id: String in ["gwanggaeto", "sejong", "shin_saimdang"]:
+	for id: String in ["sejong", "shin_saimdang"]:
 		var h := _hero(id)
 		for slot: StringName in SLOTS:
 			assert_bool(FormSides.sided(h, slot)).override_failure_message("%s %s" % [id, slot]).is_equal(READY.has([id, slot]))
@@ -73,6 +73,25 @@ func test_hand_is_sweep_focus_and_a_normal_card_then_repeats_twice() -> void:
 		assert_object(hand[2]).is_same(normal)
 	var again: Array[UpgradeDef] = [normal]
 	assert_str(String(FormSides.mix(b, again))).is_equal("")  # 세 번 뒤엔 그만
+
+
+## 사임당: 풀벌레와 발묵의 두 줄이 차면 완성은 저절로 붙고, 다음 손에 제 변형 둘이 뜬다. 고르면 그 칸은 닫힌다.
+func test_saimdang_critters_and_ink_offer_their_forms() -> void:
+	for row: Array in [[&"tap", &"critter_flutter", &"major_focus", &"major_butterflies"], [&"dash", &"ink_spatter", &"major_cloud", &"ink_splash"]]:
+		for pick in 2:
+			var b := _build_of("shin_saimdang")
+			_finish(b, row[0])
+			assert_int(int(b.picked.get(row[3], 0))).override_failure_message(String(row[3])).is_equal(1)
+			var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
+			var hand: Array[UpgradeDef] = [normal, normal, normal]
+			assert_str(String(FormSides.mix(b, hand))).is_equal(String(row[0]))
+			assert_str(String(hand[0].id)).is_equal(String(row[1]))
+			assert_str(String(hand[1].id)).is_equal(String(row[2]))
+			b.apply(hand[pick])
+			var again: Array[UpgradeDef] = [normal]
+			assert_str(String(FormSides.mix(b, again))).is_equal("")
+			var sk: SkillDef = b.hero.kit.tap if row[0] == &"tap" else b.hero.kit.dash
+			assert_bool(CritterForms.on(sk) if sk is CritterSkill else InkForms.on(sk)).override_failure_message(String(row[1 + pick])).is_true()
 
 
 func test_choosing_a_form_swaps_the_finish_and_closes_the_offer() -> void:
@@ -207,7 +226,7 @@ func _carry_keeps_the_auto_side(id: String) -> void:
 		for m in auto.mods + auto.chosen_mods:
 			assert_that(again.target_of(m.target).get(m.property)).override_failure_message("%s %s.%s" % [id, slot, m.property]).is_equal(b.target_of(m.target).get(m.property))
 	print("[form-carry] %s 변형 칸 %d" % [id, seen])
-	var least: int = {"yi_sun_sin": 4, "sejong": 4, "shin_saimdang": 2, "gwanggaeto": 0}[id]  # 뜨는 칸 (빈 통과 금지). 사임당은 풀벌레·발묵이 오면 4, 광개토는 새 SHA가 오면 4
+	var least: int = {"yi_sun_sin": 4, "sejong": 4, "shin_saimdang": 4, "gwanggaeto": 4}[id]  # 뜨는 칸 (빈 통과 금지)
 	assert_int(seen).is_greater_equal(least)
 
 
@@ -254,6 +273,6 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
 					dead.append("%s %s" % [id, mine.id])
 		print("[form-change] %s 변형 %d장" % [id, seen])
-		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 4, "gwanggaeto": 0}[id]  # 사임당은 풀벌레·발묵, 광개토는 새 SHA가 오면 8
+		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 8, "gwanggaeto": 8}[id]
 		assert_int(seen).is_greater_equal(least)
 	assert_array(dead).override_failure_message("골라도 아무것도 안 바뀌는 변형: %s" % str(dead)).is_empty()

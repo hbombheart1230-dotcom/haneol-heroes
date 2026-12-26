@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
 // 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게).
 // 종류 6 = 그 줄기에서 적에게 뻗는 가지: w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
+// 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -19,7 +20,12 @@ uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 �
 uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
+uniform float gather_time = 0.24;  // 종류 7이 길 끝으로 몰려오는 초
 uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
+uniform float stand = 0.0;  // 0보다 크면 큰 기둥이 이만큼 서 있다 (StandBoltFx): stand_beat초마다 굵게 뛰고 끝에는 grow배로 굵다
+uniform float stand_beat = 0.12;
+uniform float grow = 1.0;
+uniform vec2 part = vec2(-1.0, 9.0);  // 꽂힌 뒤 이 사이(초)에만 그린다 (몸 앞 겹과 뒤 겹이 때를 나눈다)
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -48,7 +54,14 @@ float ember_at(float q, bool last) {
 
 // x = 밝기, y = 마지막 번쩍임인가.
 vec2 live_at(float k, float t, float w) {
+	if (k > 6.5) {
+		float in_foe = t + 0.03 - gather_time;  // 박힌 뒤 지난 초
+		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe, true), 0.0);
+	}
 	if (k > 5.5) {
+		if (w >= 8.0) {  // 튀는 벼락의 줄: 그물이 번쩍일 때까지 남는다
+			return vec2(t < 0.1 ? 1.0 : mix(0.7, 0.0, sm(0.38, 0.5, t)), 0.0);
+		}
 		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}
@@ -63,6 +76,12 @@ float kind_of(float z) {
 
 // 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
 float light_at(float k, float t) {
+	if (stand > 0.0) {
+		if (t < part.x || t >= part.y) {
+			return 0.0;
+		}
+		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand) / 0.14, 0.0, 1.0);
+	}
 	if (t < 0.0) {
 		return 1.0;
 	}
@@ -98,12 +117,13 @@ void vertex() {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
-		base = run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) : 0.8 * mix(1.0, 1.7, live.y));
+		float come = clamp(age / gather_time, 0.0, 1.0);
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : 0.8 * mix(1.0, 1.7, live.y));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
 	if (k > 0.5 && k < 1.5) {
-		base *= fract(inst.w) * 8.0;
+		base *= fract(inst.w) * 8.0 * (stand > 0.0 ? mix(1.0, grow, clamp((age - fall) / stand, 0.0, 1.0)) : 1.0);
 		if (strand >= 0.0) {
 			pull = sm(0.0, gather, age - fall);
 			on *= step(strand + 0.5, floor(inst.w)) * step(pull, 0.999);  // 수만큼만, 다 끌려들면 기둥의 것
@@ -159,12 +179,16 @@ void fragment() {
 		fresh = sm(0.7, 1.0, lit) * 0.5;  // 가운데만 희게, 둘레는 금빛
 		cut = 1.0;
 		tip = 0.0;
-		if (k > 5.5) {
+		if (k > 5.5 && k < 6.5) {
 			float to = clamp(age / 0.05, 0.0, 1.0);
 			show = sm(to + 0.004, to - 0.004, s);
 		}
 	}
 	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
+	if (stand > 0.0 && t > 0.0) {  // 서 있는 동안: 가장자리가 지직이고, 뛸 때마다 희게
+		along -= floor(t * 16.0) * 0.37;
+		fresh = max(fresh, 0.7 * exp(-mod(t, stand_beat) * 20.0));
+	}
 	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
 	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
 	float d = abs(u) * ext;
@@ -172,8 +196,19 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
-	if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
+	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
+		float come = clamp(age / gather_time, 0.0, 1.0);
+		float in_foe = age - gather_time;
+		float tipp = come * come;  // 갈수록 빠르게
+		float tail = in_foe < 0.0 ? max(tipp - 0.6, 0.0) : mix(0.25, 0.8, sm(0.1, 0.24, in_foe));
+		show = step(tail, s) * step(s, tipp) * step(0.5, trunk);
+		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
+		ends = pow(q, 0.7) * min((1.0 - q) / 0.22, 1.0);
+		b *= ends;
+		line *= ends;
+	} else if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
 		ends = sqrt(sm(0.0, 0.13, s) * sm(1.0, 0.88, s));
 		b *= ends;
 		line *= ends;
@@ -204,6 +239,11 @@ void fragment() {
 		float near = sm(105.0, 48.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
 		paint *= 1.0 - near * 0.88;
 		cover *= 1.0 - near * 0.88;
+	}
+	if (k > 6.5) {  // 창이 영웅을 지나갈 때 영웅 몸이 조금 비친다 (더 비치면 창이 두 토막으로 끊겨 보인다)
+		float body_near = sm(62.0, 30.0, length((world - hero + vec2(0.0, 34.0)) * vec2(1.0, 0.72)));
+		paint *= 1.0 - body_near * 0.25;
+		cover *= 1.0 - body_near * 0.25;
 	}
 	COLOR = vec4(paint, cover);
 }

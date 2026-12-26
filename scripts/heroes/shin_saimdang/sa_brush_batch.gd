@@ -18,7 +18,7 @@ var idx := PackedInt32Array()
 
 
 ## 길 way를 따라 그림 한 장을 편 띠. wide = 굵기, from~to = 길의 보이는 몫 (0~1), back = 그림을 뒤집음 (뾰족한 끝이 떠난 곳).
-func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, to: float = 1.0, back: bool = false) -> void:
+func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, to: float = 1.0, back: bool = false, root: float = 1.0) -> void:  # root = 떠나는 쪽 굵기 배율 (절반쯤에서 1로)
 	if way.size() < 2 or to - from < 0.01 or c.a <= 0.01:
 		return
 	var base := pts.size()
@@ -26,7 +26,7 @@ func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, t
 	for i in n:
 		var u := float(i) / (n - 1)
 		var at := along(way, lerpf(from, to, u))
-		var side := (along(way, lerpf(from, to, minf(u + 0.03, 1.0))) - along(way, lerpf(from, to, maxf(u - 0.03, 0.0)))).orthogonal().normalized() * wide * 0.5
+		var side := (along(way, lerpf(from, to, minf(u + 0.03, 1.0))) - along(way, lerpf(from, to, maxf(u - 0.03, 0.0)))).orthogonal().normalized() * wide * 0.5 * lerpf(root, 1.0, minf(u / 0.55, 1.0))
 		var x := 1.0 - u if back else u
 		pts.append(at + side)
 		pts.append(at - side)

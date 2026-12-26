@@ -87,6 +87,7 @@ void fragment() {
 	float aa = fwidth(d) + 0.0001;
 	float fill = sm(b + aa, b - aa, d);
 	float heat = exp(-max(age - mix(0.02, 0.16, big) - 0.2 * big * (1.0 - s), 0.0) * mix(8.0, 2.6, big));  // 끝부터 식는다
+	heat *= 1.0 - 0.5 * step(1.2, inst.z) * sm(0.08, 0.16, age);  // z = 1.3: 빛만 일찍 반으로 (튀는 벼락의 첫 줄이 보이게)
 	float seam = sm(b * 0.72, b * 0.3, d);
 	vec3 lava = mix(mix(deep.rgb, gold.rgb, seam), hot.rgb, sm(b * 0.4, 0.0, d) * mix(0.35, 0.8, core) * heat);
 	float keep = sm(0.0, 0.12, (1.0 - k) * 1.35 - s * 0.35 - n2 * 0.2);  // 끝부터 아묾
