@@ -1,0 +1,121 @@
+class_name BrokenGroundFx
+extends Node2D
+## 짝패 '무너지는 땅'의 그림 (32): 정복자가 갈라 놓은 땅의 큰 판들이 뇌진격이 닿은 데서부터 물결처럼 솟구쳤다가 제자리로 무너져 내린다.
+## 그물 하나 (판마다 구덩이 · 보이는 옆면 · 윗면)와 gw_broken_ground 셰이더, 마지막 판에서 흙먼지 한 번. 모두 몸 아래 층. 그림뿐, 판정은 SynergyBrokenGround.
+
+const SHADER := preload("res://shaders/gw_broken_ground.gdshader")
+const LIFE := 1.15     ## 첫 판이 솟은 뒤 다 걷히는 때 (초)
+const HIGH := 46.0     ## 첫 판이 솟는 높이 (px), 뒤로 갈수록 커진다
+const HIGH_END := 66.0
+const HIGH_LAST := 104.0
+const TOP := 200.0     ## 색에 담는 높이의 끝
+
+var plates: Array[BrokenGround.Plate] = []
+var _t := 0.0
+var _mat: ShaderMaterial
+var _dusted := false
+
+
+static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], from: Vector2) -> BrokenGroundFx:
+	if fx == null or not fx.is_inside_tree():
+		return null
+	var decals := GwQuakeGround._decals()
+	var host: Node = decals.get_parent() if decals else fx
+	var g := BrokenGroundFx.new()
+	g.plates = p_plates
+	g._mat = ShaderMaterial.new()
+	g._mat.shader = SHADER
+	g._mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	g._mat.set_shader_parameter("seed", VfxRng.f())
+	var m := MeshInstance2D.new()
+	m.mesh = mesh(p_plates, from)
+	m.material = g._mat
+	g.add_child(m)
+	host.add_child(g)
+	if decals:
+		g.z_as_relative = decals.z_as_relative
+		g.z_index = decals.z_index
+		host.move_child(g, decals.get_index())  # 갈라진 땅 다음, 도장보다 먼저
+	g.global_position = at
+	return g
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_mat.set_shader_parameter("t", _t)
+	var last: BrokenGround.Plate = plates[-1]
+	if not _dusted and _t >= last.when + 0.05:
+		_dusted = true
+		var dust := GroundDust.new()
+		add_child(dust)
+		for i in 4:
+			var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.4, 0.4))
+			dust.pop(last.at + out * 60.0, out, 46.0)
+	if _t >= LIFE:
+		queue_free()
+
+
+## 판들의 그물. COLOR = (솟는 때, 높이, 갈래: 0 구덩이 · 0.5 옆면 · 1 윗면, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (가장자리에서 얼마나 안쪽, 판 번호).
+static func mesh(p_plates: Array[BrokenGround.Plate], from: Vector2) -> ArrayMesh:
+	var pts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var more := PackedFloat32Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var order := p_plates.duplicate()
+	order.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.y < y.at.y)  # 먼 판부터 그린다
+	for p: BrokenGround.Plate in order:
+		if p.shape.size() < 3:
+			continue
+		var k := p.when / BrokenGround.WAVE
+		var high := (HIGH_LAST if p.last else lerpf(HIGH, HIGH_END, k)) / TOP
+		var id := float(p_plates.find(p))
+		var way := from.direction_to(p.at)
+		var size := 1.0
+		for v in p.shape:
+			size = maxf(size, absf((v - p.at).dot(way)))
+		var lifts := PackedFloat32Array()  # 밀고 온 쪽이 더 높이 들린다
+		for v in p.shape:
+			lifts.append(clampf(0.72 - 0.28 * (v - p.at).dot(way) / size, 0.4, 1.0))
+		var tone := func(kind: float, lift: float) -> Color: return Color(p.when, high, kind, lift)
+		for kind: float in [0.0, 0.5, 1.0]:
+			if kind == 0.5:
+				for i in p.shape.size():
+					var j := (i + 1) % p.shape.size()
+					var a := p.shape[i]
+					var b := p.shape[j]
+					var n := (b - a).orthogonal()
+					if n.dot((a + b) * 0.5 - p.at) < 0.0:
+						n = -n
+					if n.y <= 0.0:
+						continue  # 뒤쪽 옆면은 안 보인다
+					var at := pts.size()
+					var lean := n.normalized().x
+					for q: Array in [[a, lifts[i], 0.0], [b, lifts[j], 0.0], [b, 0.0, 1.0], [a, 0.0, 1.0]]:
+						pts.append(Vector3(q[0].x, q[0].y, 0.0))
+						uvs.append(q[0])
+						more.append_array([q[2], lean])
+						cols.append(tone.call(kind, q[1]))
+					idx.append_array([at, at + 1, at + 2, at, at + 2, at + 3])
+				continue
+			var hub := pts.size()
+			pts.append(Vector3(p.at.x, p.at.y, 0.0))
+			uvs.append(p.at)
+			more.append_array([1.0, id])
+			cols.append(tone.call(kind, 0.72 * kind))
+			for i in p.shape.size():
+				pts.append(Vector3(p.shape[i].x, p.shape[i].y, 0.0))
+				uvs.append(p.shape[i])
+				more.append_array([0.0, id])
+				cols.append(tone.call(kind, lifts[i] * kind))
+				idx.append_array([hub, hub + 1 + i, hub + 1 + (i + 1) % p.shape.size()])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pts
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_CUSTOM0] = more
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	return m

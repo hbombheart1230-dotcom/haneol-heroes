@@ -1563,3 +1563,12 @@ msgid "벽력돌파로 내달린 길을 따라\n낙뢰가 차례로 떨어진다
 msgstr "Thunderfall strikes in turn\nalong the path of Bolt Rush"
 
 
+
+msgid "무너지는 땅"
+msgstr "Broken Earth"
+
+msgid "갈라진 땅이 솟구친다"
+msgstr "Cracked ground erupts"
+
+msgid "정복자의 일격으로 가른 땅에\n뇌진격을 치면 판이 솟구쳐 무너진다"
+msgstr "Quake the ground the Conqueror\ncracked: slabs heave and cave in"

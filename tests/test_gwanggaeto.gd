@@ -78,7 +78,7 @@ func test_pools_target_real_properties() -> void:
 				var obj := b.target_of(m.target)
 				assert_object(obj).is_not_null()
 				assert_bool(m.property in obj).override_failure_message("%s %s.%s" % [u.id, m.target, m.property]).is_true()
-	assert_int(GW.major_pool.upgrades.size()).is_equal(16)  # 기술마다 둘 (패 v4) + 솟는 바위 · 깊은 옥새 · 번지는 땅 · 땅 가르기 · 벼락 밴 길 · 꽂히는 벼락 · 튀는 벼락 · 벼락 기둥 · 짝패 벼락 길 (32)
+	assert_int(GW.major_pool.upgrades.size()).is_equal(17)  # 기술마다 둘 (패 v4) + 솟는 바위 · 깊은 옥새 · 번지는 땅 · 땅 가르기 · 벼락 밴 길 · 꽂히는 벼락 · 튀는 벼락 · 벼락 기둥 · 짝패 벼락 길 · 무너지는 땅 (32)
 
 
 # --- 기절 ---
