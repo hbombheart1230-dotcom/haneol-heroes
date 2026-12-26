@@ -176,8 +176,11 @@ const SIDE_LIMBS := 9
 
 
 static func _full(b: Ribbons, main: PackedVector2Array) -> void:
-	b.ribbon(main.slice(0, 5), 0.2, 0.9, 0.0, 4.0 / (main.size() - 1), 1.0)
-	b.ribbon(main.slice(4), 0.9, 1.0, 4.0 / (main.size() - 1), 1.0, 1.0)
+	var bold := PackedVector2Array()  # 굵은 줄기는 마디를 넷에 하나만: 마디가 굵기보다 짧으면 꺾인 데서 노란 뿔이 폭 밖으로 솟았다
+	for i in range(0, main.size(), 4):
+		bold.append(main[i])
+	b.ribbon(bold.slice(0, 2), 0.2, 0.9, 0.0, 1.0 / (bold.size() - 1), 1.0, 1.15)
+	b.ribbon(bold.slice(1), 0.9, 1.0, 1.0 / (bold.size() - 1), 1.0, 1.0, 1.15)
 	var ways: Array[PackedVector2Array] = [main]
 	for side: float in [1.0, -1.0]:  # 줄기를 넘나들며 꼬인다
 		var pts := jag(Vector2.ZERO, Vector2.RIGHT, 0.12, 5)
@@ -303,7 +306,7 @@ class Ribbons:
 		return far
 
 	## 길 pts에 띠: 굵기 몫 w0 → w1 (끝 0 = 뾰족), 길 몫 s0 → s1.
-	func ribbon(pts: PackedVector2Array, w0: float, w1: float, s0: float, s1: float, trunk: float) -> void:
+	func ribbon(pts: PackedVector2Array, w0: float, w1: float, s0: float, s1: float, trunk: float, miter: float = 1.7) -> void:
 		var n := pts.size() - 1
 		for i in n + 1:
 			var a := (pts[i] - pts[maxi(i - 1, 0)]).normalized()
@@ -314,7 +317,7 @@ class Ribbons:
 				z = a
 			var way := (a + z).normalized() if (a + z).length_squared() > 0.01 else a
 			var side := Vector2(-way.y, way.x)
-			side *= minf(1.0 / maxf(absf(side.dot(Vector2(-a.y, a.x))), 0.4), 1.7)  # 꺾인 데서도 굵기가 그대로
+			side *= minf(1.0 / maxf(absf(side.dot(Vector2(-a.y, a.x))), 0.4), miter)  # 꺾인 데서도 굵기가 그대로
 			var k := float(i) / n
 			var w := lerpf(w0, w1, k) * (VfxRng.range_f(0.72, 1.0) if i > 0 and i < n else 1.0)
 			var col := Color(side.x * 0.25 + 0.5, side.y * 0.25 + 0.5, clampf(w, 0.0, 1.0), trunk)
