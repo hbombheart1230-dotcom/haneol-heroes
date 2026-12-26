@@ -152,17 +152,17 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
 	var bare := float(g.scaled_def(_build(GW).hero.kit.dash as SkillDef).get("width"))
-	assert_float(GwStorm.run_w(bare)).is_equal(4.0)
+	assert_float(GwStroke.run_w(bare)).is_equal(4.0)
 	var was := 4.0
 	for k in [1, 2, 3]:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
-		var thick := GwStorm.run_w(w)
+		var thick := GwStroke.run_w(w)
 		assert_float(w).is_equal_approx([110.0, 125.0, 142.0][k - 1], 0.6)
 		if k > 1:
 			assert_float(thick).is_greater(was)
 		assert_float(thick * 10.5 / w).is_between(0.16, 0.22)
 		for i in GwStormMesh.RUNS:  # 내닫기 길 (200px)
-			assert_float(GwStorm.run_reach(i, 200.0, w)).is_between(w * 0.5 + 6.0, w * 0.5 + 21.0)
+			assert_float(GwStroke.reach(i, 200.0, w)).is_between(w * 0.5 + 6.0, w * 0.5 + 21.0)
 		was = thick
 
 

@@ -53,9 +53,9 @@ func _flash(n: int) -> void:
 		if n == 0:
 			storm.path_live(stroke, BEATS)
 		if last:
-			storm.path_run(a, b, width, stroke)
+			storm.path_run(a, b, width, stroke, true)
 		else:
-			storm.path_beat(stroke, width)
+			storm.path_beat(stroke, width, 0.12)
 	for en in on_road():
 		ctx.tick_hit(en, amount(en))  # 마지막도 적마다의 큰 타격 획은 안 낸다 (한꺼번에 겹쳐 낙서로 보였다): 크기는 굵어진 줄이 낸다
 	if last:

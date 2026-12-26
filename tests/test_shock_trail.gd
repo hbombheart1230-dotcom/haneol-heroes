@@ -133,7 +133,7 @@ class CountStorm extends GwStorm:
 	func path_live(stroke: Array, _beats: int) -> void:
 		drawn.append([&"live", stroke])
 
-	func path_beat(stroke: Array, _width: float) -> void:
+	func path_beat(stroke: Array, _width: float, _hold: float = 0.0) -> void:
 		drawn.append([&"beat", stroke])
 
 	func path_run(_a: Vector2, _b: Vector2, _width: float = 97.0, stroke: Array = [], _big: bool = false) -> void:
