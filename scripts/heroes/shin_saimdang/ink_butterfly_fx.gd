@@ -4,8 +4,8 @@ extends Node2D
 ## 날개 넷은 한 그물 (피어난 그림의 몰골 셰이더 sa_bloom에 먹빛): 그물의 점마다 '번진 먹의 자리'와 '날개의 자리'를 두고, 접혀 있는 동안 옮긴다. 새 그림 없음.
 ## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 대장·중장의 몸은 덮지 않는다 (그 뒤로 지나가는 것처럼 비운다).
 
-const SHUT := 0.14     ## 먹이 다 접힌 초
-const LIFT := 0.34     ## 날개가 되어 떠나는 초 (여기부터 길을 난다)
+const SHUT := 0.17     ## 먹이 다 접힌 초
+const LIFT := 0.37     ## 날개가 되어 떠나는 초 (여기부터 길을 난다)
 const FLY := 0.46
 const FADE := 0.3
 const HIGH := 62.0     ## 나는 높이 px
@@ -14,9 +14,9 @@ const SIZE := 158.0    ## 날개 하나의 길이 px
 const WINGS: Array[Vector4] = [Vector4(1.0, 1.0, 0.1, 1.2), Vector4(2.2, 0.74, -0.05, 1.32)]
 const ROWS := 9
 const COLS := 6
-const POOL := 78.0     ## 번진 먹의 옆 폭 px
+const POOL := 135.0     ## 번진 먹의 옆 폭 px
 const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Color(0.25, 0.16, 0.34), Color(0.1, 0.05, 0.15)]    ## 땅의 먹 [밑동, 가운데, 끝, 고인 가장자리]
-const DRY: Array[Color] = [Color(0.15, 0.07, 0.23), Color(0.47, 0.24, 0.66), Color(0.9, 0.8, 0.98), Color(0.22, 0.1, 0.34)]
+const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.76, 0.58, 0.95), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
 const MARK := 0.2
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
@@ -47,7 +47,7 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 	n._axis = (line[1] - line[0]).angle()
 	if absf(angle_difference(n._axis, go)) > PI * 0.5:  # 머리는 날아갈 쪽
 		n._axis += PI
-	n._long = clampf(line[0].distance_to(line[1]), 180.0, 300.0)
+	n._long = clampf(line[0].distance_to(line[1]) + POOL, 260.0, 420.0)
 	for e in ctx.enemies_in_radius(way[0], 700.0):
 		if StrongestFoe.rank(e) >= 2:
 			n._big.append(weakref(e))

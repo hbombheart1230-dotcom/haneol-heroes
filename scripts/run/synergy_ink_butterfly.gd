@@ -26,7 +26,8 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var mine := SynergyEcho.fresh(ctx, ink)
 	TickDelay.after(ctx.player.get_parent(), ink.duration + delay, func() -> void:
 		if rise(mine, line):
-			lift_ink(ctx))
+			lift_ink(ctx)
+			VfxClear.hurry([ink.finale_vfx], (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
 	return null
 
 
