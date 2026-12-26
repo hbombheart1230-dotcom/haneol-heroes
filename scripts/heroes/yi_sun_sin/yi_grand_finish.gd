@@ -50,7 +50,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 				return
 			var reach := s.radius + s.ring_edge_px
 			var half := deg_to_rad(s.cone_deg) * 0.5 + 0.15
-			for en in StrongestFoe.seen(ctx.enemies_in_radius(mid, ray.length())):
+			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(mid, ray.length())):
 				if absf((en.global_position - mid).cross(ray.normalized())) > w * 1.2 + SkillContext.edge_of(en):
 					continue
 				var off := en.global_position - c  # 그림 끝 = 맞는 끝: 부채 안(닿는 끝까지)만 (32 판정 줄 줄임)

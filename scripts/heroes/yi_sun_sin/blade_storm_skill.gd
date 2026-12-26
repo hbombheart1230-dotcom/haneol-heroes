@@ -117,7 +117,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
-		var cone := StrongestFoe.seen(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
+		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
 	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
@@ -161,7 +161,7 @@ func aim(ctx: SkillContext) -> Vector2:
 		return dir
 	var from := ctx.player.global_position
 	var best: Node2D = null
-	for en in StrongestFoe.seen(ctx.enemies_in_radius(from, radius)):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(from, radius)):
 		if en is Enemy and (en as Enemy).health != null and (best == null or _rank(en as Enemy) > _rank(best as Enemy)):
 			best = en
 	return (best.global_position - from).normalized() if best != null and best.global_position.distance_squared_to(from) > 1.0 else dir
@@ -196,7 +196,7 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
-	for en in StrongestFoe.seen(ctx.enemies_in_radius(center, radius)):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		if not in_cone(center, dir, en.global_position):
 			continue
 		_hold(en, k, gap, n)
@@ -262,7 +262,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
-	for en in StrongestFoe.seen(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
 		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
@@ -287,7 +287,7 @@ func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: D
 	var half := deg_to_rad(YiCrescentFx.last_deg(self)) * 0.5
 	var hits := 0
 	ctx.blow_side = 1  # 막타와 반대쪽에서
-	for en in StrongestFoe.seen(ctx.enemies_in_radius(center, radius * l.pre_k)):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * l.pre_k)):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
 		var was: int = en.health.current
@@ -309,7 +309,7 @@ func side_dir(dir: Vector2, k: int) -> Vector2:
 func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	var a := side_dir(dir, k)
-	for en in StrongestFoe.seen(ctx.enemies_in_radius(center, radius)):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		var off := en.global_position - center
 		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
 			continue

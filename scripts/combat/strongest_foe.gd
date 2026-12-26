@@ -39,6 +39,15 @@ static func seen(en: Enemy) -> bool:
 	return not view.has_area() or AimKeep.on_screen(en, view)
 
 
+## 화면 안 적만 (곧게 뻗는 기술·칼바람이 칠 수 있는 적).
+static func in_sight(foes: Array) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for en in foes:
+		if en is Enemy and seen(en as Enemy):
+			out.append(en as Enemy)
+	return out
+
+
 static func _view(foes: Array[Enemy]) -> Rect2:
 	for en in foes:
 		if en != null and en.is_inside_tree():
