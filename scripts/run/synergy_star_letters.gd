@@ -54,10 +54,16 @@ extends SynergyCall
 @export var star_clear: float = 100.0
 @export var line_reach: float = 56.0
 @export_group("소리")
-@export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]
-@export var pitches: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.0])
-@export var line_sfx: StringName = &"gugak_pyeon"
-@export var line_pitch: float = 1.3
+## 둔하게 눌러 찍는 소리만 (맑은 음의 gugak_pyeon은 오락실 소리로 들린다, 12-26). db = 원래 크기에 더함.
+@export var stamp_sfx: Array[StringName] = [&"mat_brush", &"mat_brush", &"card_seal"]
+@export var pitches: PackedFloat32Array = PackedFloat32Array([0.8, 0.74, 0.7])
+@export var stamp_db: PackedFloat32Array = PackedFloat32Array([4.0, 4.0, 0.0])
+## '별'이 하늘에 모인 때.
+@export var word_sfx: StringName = &"skill_drum"
+@export var word_pitch: float = 0.7
+@export var word_db: float = 2.0
+@export var line_sfx: StringName = &"mat_ink"
+@export var line_pitch: float = 0.7
 
 
 func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:

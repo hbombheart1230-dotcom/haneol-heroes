@@ -31,9 +31,9 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var hush_reach: float = 1.0
 @export var hush_after: float = 0.2
 @export_group("소리")
-@export var rise_sfx: StringName = &"gugak_pyeon"
-@export var rise_db: float = 0.0
-@export var rise_pitch: float = 1.5
+@export var rise_sfx: StringName = &"mat_brush"
+@export var rise_db: float = 2.0
+@export var rise_pitch: float = 0.8
 @export var land_sfx: StringName = &"gugak_jing"
 @export var land_db: float = 6.0
 

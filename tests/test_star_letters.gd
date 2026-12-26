@@ -236,3 +236,14 @@ func test_leaving_drops_the_letters() -> void:
 	assert_bool(run.finished).is_true()
 	assert_object(run.fx).is_null()
 	assert_int(_n(0)).is_equal(0)
+
+
+## 소리: 맑은 음(편경 따위)은 쓰지 않는다 (오락실 소리로 들린다, 12-26). 모두 소리 은행에 있다.
+func test_sounds_are_dull_and_real() -> void:
+	var bank := load("res://data/audio/sfx_bank.tres") as SoundBank
+	var eff := SynergyStarLetters.new()
+	assert_int(eff.stamp_sfx.size()).is_equal(eff.stamp_db.size())
+	assert_int(eff.stamp_sfx.size()).is_equal(eff.pitches.size())
+	for k: StringName in eff.stamp_sfx + ([eff.word_sfx, eff.line_sfx, SynergyNoonStar.new().rise_sfx] as Array[StringName]):
+		assert_bool(bank.sounds.has(k)).override_failure_message(k).is_true()
+		assert_bool(k in bank.tonal).override_failure_message(k).is_false()

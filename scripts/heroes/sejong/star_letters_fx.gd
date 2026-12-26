@@ -17,6 +17,7 @@ var sky := Vector2.ZERO            # 하늘에 모인 글자의 ㄹ 자리
 var unit := 1                      # 정음진 글자 한 타의 피해
 var foe: Enemy
 var struck := 0                    # 찍힌 자모 수
+var worded := false                # '별'이 다 모였나
 var inked := 0                     # 갈라지기 시작한 줄 수
 var linked := 0                    # 이어진 줄 수
 var hits := 0
@@ -123,6 +124,9 @@ func _physics_process(delta: float) -> void:
 	while struck <= last and _t >= stamp_at(struck):
 		_stamp(struck)
 		struck += 1
+	if not worded and _t >= sky_at(last):
+		worded = true
+		_sound(eff.word_sfx, eff.word_pitch, eff.word_db)
 	if stars.is_empty() and _t >= part_at():
 		_seat_stars()
 	while inked < last and _t >= line_at(inked) - eff.link:
@@ -181,7 +185,7 @@ func _stamp(i: int) -> void:
 		_done[id] = true
 		_hit(en, eff.hits[i], en == foe, en.global_position - spots[i])
 	ctx.shake(eff.shakes[i])
-	_sound(eff.stamp_sfx[i], eff.pitches[i])
+	_sound(eff.stamp_sfx[i], eff.pitches[i], eff.stamp_db[i])
 
 
 ## 줄 i가 다 이어진 순간: 틈에서 빛이 맞는 폭까지 번지며 그 줄에 닿은 적을 한 번 (세 별의 줄 전체에서 한 적은 한 번만).
@@ -195,7 +199,7 @@ func _line(i: int) -> void:
 		_lined[id] = true
 		_hit(en, eff.line_hit * (eff.line_boss if CritterSwat.is_boss_tier(en) else 1.0), false,
 			en.global_position - Geometry2D.get_closest_point_to_segment(en.global_position, stars[i], stars[i + 1]))
-	_sound(eff.line_sfx, eff.line_pitch + 0.12 * i)
+	_sound(eff.line_sfx, eff.line_pitch - 0.05 * i)
 
 
 func _hit(en: Enemy, k: float, last: bool, out: Vector2) -> void:
@@ -206,9 +210,9 @@ func _hit(en: Enemy, k: float, last: bool, out: Vector2) -> void:
 		ComboSteps.launch(en, out.normalized() if out.length_squared() > 0.01 else Vector2.UP, eff.push_px)
 
 
-static func _sound(kind: StringName, pitch: float) -> void:
+static func _sound(kind: StringName, pitch: float, db := 0.0) -> void:
 	if kind != &"" and Feedback.instance:
-		Feedback.instance.play_db(kind, 0.0, pitch)
+		Feedback.instance.play_db(kind, db, pitch)
 
 
 ## 하늘로 오른 정도 0~1 (처음에 빠르게 몸을 벗어난다).
