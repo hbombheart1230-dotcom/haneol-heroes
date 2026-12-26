@@ -8,6 +8,7 @@ const SEGS := 18
 const GROUP := &"ink_dragon"
 ## 몸 그림 한 장이 놓이는 길이 (몸 굵기의 배, edge_fit): 31의 큰 용에서 비늘이 놓인 비율.
 const SKIN_RUN := 4.2
+const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
 var dir: Vector2 = Vector2.RIGHT
@@ -131,7 +132,7 @@ func mid() -> float:
 ## 머리에서 back(px) 뒤 자리의 몸 그림 가로 자리 (w = 몸 굵기): 그림 끝에서 되짚어 이어 비늘 크기가 굵기를 따른다.
 static func skin_u(back: float, w: float) -> float:
 	var s := fposmod(back / maxf(w * SKIN_RUN, 1.0), 1.6)
-	return 1.0 - minf(s, 1.6 - s)
+	return SKIN_HEAD - minf(s, 1.6 - s)
 
 
 ## 길 위 점 p의 자리 (center 기준).
@@ -151,6 +152,8 @@ func point(p: float) -> Vector2:
 
 func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
+	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르는 것(StrokeReveal)으로만 사라진다
+		return data.tint.a * fade_in * clampf((life() - _t) / 0.05, 0.0, 1.0)
 	var end := data.sweep_time * (1.0 + data.body_len)
 	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time + linger, 0.001), 0.0, 1.0)  # 사임당식: 머무는 만큼 천천히 (먹이 마름, StrokeReveal)
 	var leave := 1.0 - (0.8 if linger <= 0.0 else 0.35) * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐

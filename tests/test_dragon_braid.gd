@@ -101,7 +101,7 @@ func test_wide_is_thickness() -> void:
 	fx.edge_fit = true
 	assert_float(fx.mid() + 48.0).is_between(218.0, 230.0)
 	fx.free()
-	assert_float(InkDragonFx.skin_u(0.0, 60.0)).is_equal(1.0)
+	assert_float(InkDragonFx.skin_u(0.0, 60.0)).is_equal(InkDragonFx.SKIN_HEAD)
 	assert_float(InkDragonFx.skin_u(100.0, 60.0)).is_equal_approx(InkDragonFx.skin_u(160.0, 96.0), 0.001)
 
 
