@@ -16,7 +16,7 @@ const TAILS: Array[int] = [0, 1, 2, 3]  ## 넓게 1~4장: 끝에서 갈라지는
 const FAN: Array[float] = [-0.16, 0.14, -0.04]
 const OUT: Array[float] = [0.75, 0.62, 0.95]
 ## 완성의 붓끝: 첫 획이 크게 치켜 올라가고, 그 끝에서 둘이 갈라져 나온다. 앞으로, 위로 (폭의 몫), 굵기, 갈라지는 자리 (첫 획의 몫)
-const FORKS: Array[Vector4] = [Vector4(1.4, 1.1, 0.62, 0.0), Vector4(1.62, 0.74, 0.34, 0.5), Vector4(1.08, 1.2, 0.22, 0.58)]
+const FORKS: Array[Vector4] = [Vector4(1.6, 1.3, 0.78, 0.0), Vector4(1.95, 0.9, 0.42, 0.45), Vector4(1.2, 1.45, 0.28, 0.55)]
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 
 var way := PackedVector2Array()
