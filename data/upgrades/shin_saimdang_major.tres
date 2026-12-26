@@ -49,7 +49,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"burst_ratio"
 op = 0
-value = 17.0
+value = 25.7
 
 [sub_resource type="Resource" id="Up_major_cloud"]
 script = ExtResource("2_up")
@@ -95,6 +95,27 @@ property = &"twin"
 op = 0
 value = 1.0
 
+[sub_resource type="Resource" id="Mod_major_twin_1"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"curl_share"
+op = 0
+value = 2.2
+
+[sub_resource type="Resource" id="Mod_major_twin_2"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"curl_boss"
+op = 0
+value = -0.2
+
+[sub_resource type="Resource" id="Mod_major_twin_3"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"damage_mult"
+op = 1
+value = 0.823
+
 [sub_resource type="Resource" id="Up_major_twin"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -110,7 +131,7 @@ icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_1"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
@@ -145,14 +166,14 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"wash_finale"
 op = 1
-value = 0.8
+value = 0.5
 
 [sub_resource type="Resource" id="Mod_ink_splash_2"]
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"wash_burst"
 op = 0
-value = 1.0
+value = 1.7
 
 [sub_resource type="Resource" id="Up_ink_splash"]
 script = ExtResource("2_up")
@@ -284,7 +305,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 7.4
+value = 11.7
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")
@@ -306,7 +327,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.2
+value = 1.35
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")
@@ -328,7 +349,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"clamp_ratio"
 op = 0
-value = 1.15
+value = 1.2
 
 [sub_resource type="Resource" id="Up_canvas_clamp"]
 script = ExtResource("2_up")

@@ -214,6 +214,7 @@ vfx_impact = ExtResource("vs_canvas")
 sfx_layers = Array[StringName]([&"gugak_gaya"])
 cast_anim = &"cast_charge"
 charge_scaling = ExtResource("charge_steps")
+wide_fill = PackedFloat32Array(1.12, 1.1, 1.09, 1.16, 1.24)
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.05
