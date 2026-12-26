@@ -80,6 +80,7 @@ func apply(u: UpgradeDef) -> bool:
 			if base == u:  # 이미 붙은 완성을 그대로 고름: 값은 다시 얹지 않고 고른 몫(chosen_mods)만 더한다
 				_apply_mods(u.chosen_mods)
 				picked[u.id] = int(picked.get(u.id, 0)) + 1
+				order.append(u.id)  # 고른 것은 남긴다: 다음 전장에서 완성이 저절로 붙은 뒤 이 차례에 고른 몫이 다시 온다
 				if caster:
 					caster.apply_kit(hero.kit)
 				return true
@@ -115,7 +116,7 @@ func apply(u: UpgradeDef) -> bool:
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
-	if not u.auto:  # 저절로 붙는 큰 변형은 여섯째 장을 다시 입힐 때 또 붙는다 (적장 사냥의 다음 전장)
+	if chosen or not u.auto:  # 저절로 붙는 큰 변형은 여섯째 장을 다시 입힐 때 또 붙는다 (적장 사냥의 다음 전장)
 		order.append(u.id)
 	SynergyState.refresh(hero.upgrade_pool, picked)
 	if own:

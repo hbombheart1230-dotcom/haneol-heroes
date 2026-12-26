@@ -58,21 +58,35 @@ extends SkillDef
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
+@export_group("몰아치기 · 솟는 바위 (32)")
+## 0보다 크면 완성의 바깥으로 이어 솟는 땅 대신, 금이 가장 센 적에게 모여들어 그 밑에서 바위가 한 번 솟는다 (RisingRockRun).
+## 피해는 그 적에게만 damage × 이 비율.
+@export var rock_ratio: float = 0.0
+@export var gather_time: float = 0.34
+## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
+@export var rock_crowd_strike: float = 1.1
+@export_group("쓸어버리기 · 땅 가르기 (32)")
+## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위(폭 rift_width)의 적도 한 번 맞는다.
+@export var rift_len: float = 0.0
+@export var rift_lines: int = 3
+@export var rift_fan: float = 78.0  ## 줄 사이 (도)
+@export var rift_width: float = 28.0  ## 보이는 금의 평균 굵기와 같다 (QuakeEarthFx.grain)
+## 땅 가르기에서 대장이 받는 몫 (내리치기와 솟음 모두) · 졸병이 솟음에서 받는 몫.
+@export var rift_boss: float = 0.8
+@export var rift_crowd: float = 1.6
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
 @export var dust_px: float = 38.0
 
-@export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
-## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
-## 길이는 split_len, 뇌진격이 넓어지면 맞는 원보다 split_over만큼 더 나간다 (12-24: 원이 갈래보다 커지고 이미 맞은 적은 건너뛰어
-## 3단계부터 거의, 4단계에선 아무 일도 없었다).
-@export var split_lines: int = 0
-@export var split_len: float = 320.0
-@export var split_over: float = 80.0
-@export var split_width: float = 44.0
-@export var split_ratio: float = 0.6
-@export var split_art: FanWaveData
+
+## 변형을 고르면 이 적이 내리치기에서 받는 몫.
+func _share(en: Enemy) -> float:
+	if aftershock_delay <= 0.0:
+		return 1.0
+	if rock_ratio > 0.0:
+		return rock_crowd_strike if StrongestFoe.rank(en) == 0 else 1.0
+	return rift_boss if rift_len > 0.0 and StrongestFoe.rank(en) == 3 else 1.0
 
 
 func wide_k() -> float:
@@ -105,7 +119,14 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 			(func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * 0.6 * p - PI * 0.5) * r * lerpf(1.0, 0.35, p)),
 			FxBeatPlay.hits_of(targets_at(ctx, center, dir), land))
 	if aftershock_delay > 0.0:
-		var run := AftershockRun.new(self, ctx, center, dir, made[0] if made else null)
+		var quake: QuakeEarthFx = made[0] if made else null
+		var run: GroundHeaveRun
+		if rock_ratio > 0.0:
+			run = RisingRockRun.new(self, ctx, center, dir, quake)
+		elif rift_len > 0.0:
+			run = EarthSplitRun.new(self, ctx, center, dir, quake)
+		else:
+			run = AftershockRun.new(self, ctx, center, dir, quake)
 		run.hits = hits
 		return run
 	return SkillRun.instant(hits)
@@ -126,7 +147,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: _move(en, center))
+			func(en: Enemy) -> void: _move(en, center), Callable(),
+			_share)
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
@@ -141,7 +163,6 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for en in targets:
 			DamageMark.put(en, daze_expose, daze_time)  # 표시는 머리 위 표식 (HeadMark) — 발밑 돌무더기는 몸을 덮어 뺌 (메인 12-24)
 	_gather(ctx, center, targets)
-	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
@@ -157,30 +178,6 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
-
-
-## 땅 가르기 변형: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적을 (이미 맞았어도) 한 번씩 더. 반환: 맞힌 수 (시험).
-func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0, art: bool = true) -> int:
-	if split_lines <= 0 or ctx == null or ctx.player == null:
-		return 0
-	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
-	if face.length_squared() < 0.0001:
-		face = Vector2.RIGHT
-	var done := {}
-	var n := 0
-	var far := maxf(split_len, radius + split_over)
-	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
-	for i in split_lines:
-		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
-		for en in ctx.enemies_near_segment(center, center + d * far, split_width * 0.5):
-			if done.has(en.get_instance_id()) or not en.health.is_alive():
-				continue
-			done[en.get_instance_id()] = true
-			if ctx.hit(en, dmg, false):
-				n += 1
-	if split_art and art:
-		FanWaveFx.spawn(ctx, split_art, center, face, far, 0)
-	return n
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
@@ -263,9 +260,6 @@ class AftershockRun extends GroundHeaveRun:
 
 	func _reach() -> float:
 		return skill.reach()
-
-	func _end() -> void:
-		skill.split(ctx, center, [], dir, skill.aftershock_ratio, false)
 
 	func _calm() -> void:
 		if is_instance_valid(quake):

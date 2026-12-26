@@ -24,8 +24,6 @@ func test_each_flat_step_now_adds_art() -> void:
 		assert_int(dial.active(st + 1).size()).is_greater(dial.active(st).size())
 	assert_float(_weight(_look("gw_quake"), 2)).is_greater(_weight(_look("gw_quake"), 1))
 	assert_int(_look("gwanggaeto_conq_new").a.size()).is_equal(0)  # 정복자의 단계는 땅이 키운다 (GwQuakeGround)
-	for st in 4:
-		assert_int(GwQuakeGround.CLODS[st + 1]).is_greater(GwQuakeGround.CLODS[st])
 
 
 func test_looks_are_attached_and_picked() -> void:

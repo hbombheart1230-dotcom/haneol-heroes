@@ -91,12 +91,12 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var flurry := look != null and look.flurry
 	var at := cut_times(n, total)
 	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
+	if is_line():  # 외줄기 (32): 초승달 넷이 한 줄로 날아간다 (BladeLineFly). 피해는 붓 그림이 꺼져 있어도 늘 들어가고, 그림만 _swing일 때 띄운다
+		BladeLineFly.fire(self, ctx, center, dir, total, func(en: Enemy) -> void:
+			ComboSteps.push_out(en, center, final_launch, final_knockback)
+			ctx.hit(en, _vs(en, last), true), _swing)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
-		if is_line():  # 외줄기 (32): 초승달 넷이 한 줄로 날아간다 (BladeLineFly) — 판정은 _final, 그림은 막타 순간 쪽에서 미리 띄운다
-			BladeLineFly.fire(self, ctx, center, dir, total, func(en: Enemy) -> void:
-				ComboSteps.push_out(en, center, final_launch, final_knockback)
-				ctx.hit(en, _vs(en, last), true))
-		else:
+		if not is_line():
 			for k in n - 1:
 				BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
 		if side_cuts > 0:
@@ -181,7 +181,7 @@ func is_line() -> bool:
 ## 외줄기 막타의 줄 안인가: 영웅 앞 닿는 끝까지, 폭 line_w (+몸 반쪽).
 func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
-	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= line_w * 0.5 + 14.0
+	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= (BladeLineFly.visible_width(self) * BladeLineFly.WIDTH_K if look != null and look.crescent != null else line_w) * 0.5 + BladeLineFly.ON_LINE_PAD
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:

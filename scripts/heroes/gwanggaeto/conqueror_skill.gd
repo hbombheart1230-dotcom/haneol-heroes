@@ -43,13 +43,41 @@ extends SkillDef
 ## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤부터 갈라진 판이 바깥으로 이어 솟는다 (옥새·소리·흔들림을 또 내지 않는다). 지나가는 적에게 피해 restamp_ratio배 한 번.
 @export var restamp_delay: float = 0.0
 @export var restamp_ratio: float = 0.7
-## 갈라진 판 사이로 솟는 돌의 세기 (0 = 없음, 31).
-@export var restamp_rocks: float = 1.1
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
+@export_group("쓸어버리기 · 번지는 땅 (32)")
+## 0보다 크면 완성처럼 그 자리에서 솟지 않고, 깔린 판이 안에서 밖으로 한 줄씩 들썩이며 밀려 나간다. 물결이 지나는 졸병은 이만큼(px) 바깥으로 밀려 넘어진다.
+## 맞는 넓이는 완성 그대로, 돌은 안 튄다. 졸병은 쾅에 띄우지 않고 땅에 둔다 (물결이 데려간다).
+@export var wave_push: float = 0.0
+@export var wave_time: float = 0.7
+## 물결 한 번의 피해 (damage의 배): 졸병 · 대장과 중장. 정예는 완성(restamp_ratio) 그대로. 기술 전체로 떼에서 완성의 1.25배, 대장에게 0.78배쯤.
+@export var wave_crowd: float = 1.125
+@export var wave_boss: float = 0.33
+## 번지는 땅에서 대장이 내리찍기에서 받는 몫: 대장은 마지막 물결만 줄여서는 완성의 0.86배 밑으로 안 내려간다 (12-26 실측).
+@export var wave_boss_strike: float = 0.8
+@export_group("몰아치기 · 깊은 옥새 (32)")
+## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
+@export var seal_ratio: float = 0.0
+## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
+@export var seal_crowd_strike: float = 1.1
+@export var seal_size: float = 200.0
+@export var seal_time: float = 0.14
+## 졸병·정예가 박혀 못 움직이는 시간 (초).
+@export var seal_hold: float = 0.8
+## 중장은 모두 합쳐 이만큼만, 그 전에 떨쳐낼 수 있고 (BossShake), 한 번 묶이면 seal_rest초 동안 다시 안 묶인다. 대장은 안 묶인다.
+@export var seal_hold_mid: float = 0.4
+@export var seal_rest: float = 3.0
+@export var seal_shake: float = 0.35
 
-const ROCK_RINGS := [0.55, 0.7, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 돌 다섯씩
+const DUST_RINGS := [0.5, 0.68, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 양쪽에서 흙먼지 한 번씩
+
+
+## 변형마다 내리찍기에서 이 적이 받는 몫 (1 = 완성 그대로).
+func _share(en: Enemy, ground_foot: bool) -> float:
+	if ground_foot:
+		return wave_boss_strike if StrongestFoe.rank(en) == 3 else 1.0
+	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
 func wide_k() -> float:
@@ -58,14 +86,18 @@ func wide_k() -> float:
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
-	var n := strike(ctx, center, damage)
+	if restamp_delay > 0.0 and seal_ratio > 0.0:
+		var foe := StrongestFoe.of(StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, radius)), center))
+		var pin := {}  # 박힐 적: 먼저 쓰러지면 DeepSealRun이 다시 골라 바꾼다
+		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, pin), pin)
+	var n := strike(ctx, center, damage, {}, wave_push > 0.0 and restamp_delay > 0.0)
 	if restamp_delay > 0.0:
 		return HeaveRun.new(self, ctx, center, n)
 	return SkillRun.instant(n)  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
 
 
-## 내리찍기 한 번 (쿵-쿵-쾅). 반환: 맞을 적 수.
-func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
+## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
@@ -79,8 +111,11 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void:
+				if en.get_instance_id() == int(pin.get("id", 0)) or (ground_foot and StrongestFoe.rank(en) == 0):
+					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-				AirJuggle.launch(en, air_launch_px))  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				AirJuggle.launch(en, air_launch_px),  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+			Callable(), func(en: Enemy) -> float: return _share(en, ground_foot))
 		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
@@ -154,7 +189,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
 	if stamp_vfx:
-		if SkillFxGate.open(self, stamp_from_stage):
+		if (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
 			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
 		return
 	for i in 6:
@@ -166,32 +201,50 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
+	var _dust: GroundDust
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
 		skill = p_skill
 		hits = first
 		announce_hits = first  # 반격 성공 알림은 첫 내리찍기에 바로
-		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.heave_time,
+		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.wave_time if p_skill.wave_push > 0.0 else p_skill.heave_time,
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func _targets() -> Array[Enemy]:
-		return ctx.enemies_in_radius(center, skill.radius)
+		return ctx.enemies_in_radius(center, _reach())
 
 	func _reach() -> float:
 		return skill.radius
 
+	func _amount(en: Enemy) -> int:
+		var rank := StrongestFoe.rank(en)
+		if skill.wave_push <= 0.0 or rank == 1:
+			return amount
+		return roundi(skill.damage * (skill.wave_crowd if rank == 0 else skill.wave_boss))
+
+	func _struck(en: Enemy) -> void:
+		if skill.wave_push > 0.0 and is_instance_valid(en) and en.health.is_alive() and StrongestFoe.rank(en) == 0:
+			ComboSteps.launch(en, center.direction_to(en.global_position), skill.wave_push, 20.0)  # 낮게 떠 바깥으로 구른다
+
 	func _begin() -> void:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
-			ground.heave(time)
+			if skill.wave_push > 0.0:
+				ground.ripple(time)
+			else:
+				ground.heave(time)
+				_dust = GroundDust.new()
+				ground.add_child(_dust)
 
-	## 솟는 앞이 지나는 자리마다 흙과 돌 (옥새 도장 밖).
+	## 솟는 앞이 지나는 자리마다 낮은 흙먼지 (돌은 뺐다: 똑같은 갈색 돌이 적을 덮었다, 12-26).
 	func _passed(k: float) -> void:
-		while _thrown < ROCK_RINGS.size() and k >= ROCK_RINGS[_thrown]:
-			var storm := GwStorm.of(ctx.fx) if skill.restamp_rocks > 0.0 and is_instance_valid(ctx.fx) else null
-			if storm:
-				storm.rocks(center, skill.radius, 5, skill.restamp_rocks, ROCK_RINGS[_thrown])
+		if not is_instance_valid(_dust):
+			return
+		while _thrown < DUST_RINGS.size() and k >= DUST_RINGS[_thrown]:
+			for i in 2:
+				var out := Vector2.from_angle(PI * i + 1.15 * _thrown + 0.5)
+				_dust.pop(out * Vector2(1.0, 0.85) * skill.radius * DUST_RINGS[_thrown], out, 40.0 + 10.0 * _thrown)
 			_thrown += 1
 
 	func _calm() -> void:

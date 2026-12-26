@@ -6,7 +6,7 @@ extends RefCounted
 ## BossPilsalAnswer.forced · PilsalLateBlow가 타격 결과로 부른다. 판정·피해는 그대로. 값은 PilsalHitLookData.
 
 const TOOK := &"pilsal_result_took"  # 우두머리 meta: 이 예고의 타는 몸의 제어를 여기서 끝냈다 (windup_serial)
-const GUST := preload("res://assets/vfx/enemy/waki/wind/wind_stroke_c.png")  # 스쳐 가는 바람 (있는 그림)
+const GUST := preload("res://data/vfx/pass_wind.tres")  # 스쳐 가는 바람: 넓은 획 하나는 칼날로 보여 붓털 다발로 (32)
 const WORD := Color(0.98, 0.95, 0.86)
 const PLAIN := Color(0.86, 0.84, 0.78)
 
@@ -70,10 +70,7 @@ static func dodged(e: Enemy, p: Player) -> void:
 		along = -along
 	var at := p.global_position + Vector2(0, -46)
 	var ans := BossPilsalAnswer.data_of(e)
-	if ans and ans.hindrance and ans.hindrance.look:  # 바람을 부리는 대장 (구루시마): 곧은 획 대신 그 바람의 붓털 다발 (12-25)
-		WindPassFx.add(p.get_parent(), ans.hindrance.look, at + along * 40.0, along)
-	else:
-		fb.fx.add_brush(GUST, at + along * 40.0, along, 430.0, 74.0, 0.42, Color(WORD, 0.95))
+	WindPassFx.add(p.get_parent(), ans.hindrance.look if ans and ans.hindrance and ans.hindrance.look else GUST, at + along * 40.0, along)  # 바람을 부리는 대장(구루시마)은 제 바람
 	if not BigMoment.fire(&"pilsal_dodge"):
 		fb.play(&"evade", 0.0, 0.75)
 

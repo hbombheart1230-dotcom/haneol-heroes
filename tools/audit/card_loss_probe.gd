@@ -50,7 +50,9 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
+			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
+		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
 			for fc in FormSides.cards(h, slot):
 				decks.append([fc.id, 1])
@@ -61,7 +63,9 @@ func _run() -> void:
 						if n > 0:
 							decks.append([u.id, n])
 		var plans := {s: [slot]}
-		if _env("HH_LOSS_PLAN", "") != "":
+		if _env("HH_LOSS_PAIR", "") != "":
+			plans = {"짝": _pair_slots()}
+		elif _env("HH_LOSS_PLAN", "") != "":
 			var p := Array(_env("HH_LOSS_PLAN", "").split("-")).map(func(x: String) -> StringName: return StringName(x))
 			plans = {"+".join(p): p}
 		elif hero == &"shin_saimdang" and slot == &"tap":
@@ -84,6 +88,17 @@ func _frame(n: int = 1) -> void:
 	for i in n:
 		_clock += 1000.0 / 60.0
 		await process_frame
+
+
+## 짝패의 두 칸 (HH_LOSS_PAIR=<카드 id>).
+func _pair_slots() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var h := load("res://data/heroes/%s.tres" % hero) as HeroData
+	for u: UpgradeDef in h.major_pool.upgrades:
+		if String(u.id) == _env("HH_LOSS_PAIR", ""):
+			for p in u.pair:
+				out.append(p)
+	return out
 
 
 func _open(id: StringName, n: int) -> void:
@@ -110,10 +125,11 @@ func _open(id: StringName, n: int) -> void:
 	var b := main.build as RunBuild
 	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
 		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
-		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
-			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
-			for i in SkillRows.full():
-				b.apply(c)
+		for sl: StringName in (_pair_slots() if _env("HH_LOSS_PAIR", "") != "" else [slot]):
+			for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+				var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == sl)[0] as UpgradeDef
+				for i in SkillRows.full():
+					b.apply(c)
 		if id != &"rows":
 			for u: UpgradeDef in b.hero.major_pool.upgrades:
 				if u.id == id:
@@ -141,7 +157,7 @@ func _clear() -> void:
 	for e in get_nodes_in_group(Enemy.GROUP):
 		e.free()
 	for n in main.find_children("*", "Node2D", true, false):
-		if is_instance_valid(n) and (n is DamageZone or n is SummonCritter or n is WaveRake or n is OrbitGlyphs or n is Projectile):
+		if is_instance_valid(n) and (n is DamageZone or n is SummonCritter or n is WaveRake or n is OrbitGlyphs or n is Projectile or n is PlumTree):
 			n.queue_free()
 
 
@@ -165,7 +181,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	if Feedback.instance:  # 흔들린 화면 중심을 적 자리가 쓴다 (game_autopilot과 같게)
 		Feedback.instance._rng.seed = sd + 31
 		Feedback.instance._shake_rng.seed = sd + 37
-	var log := {"crowd": 0, "boss": 0, "n": 0}
+	var log := {"crowd": 0, "boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
 	var turn := randf() * TAU
 	var foes := int(_env("HH_LOSS_FOES", "14"))
 	var body: Array[Enemy] = []
@@ -186,7 +202,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var side := "boss" if is_boss else "crowd"
 		e.health.damaged.connect(func(_e: Node, _k: int, a: int, _i: int, _m: float, _p: int) -> void:
 			log["n"] += 1
-			log[side] += a)
+			log[side] += a
+			if is_boss and a >= 100:
+				log["big"].append("%.2f" % (log["f"] / 60.0)))
 	await _frame(20)
 	for s in caster._cd:
 		caster._cd[s] = 0.0
@@ -196,11 +214,15 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var casts := 0
 	var slow_top := 0
 	var slow_sum := 0
+	var full := 0  # 첫 매화 뒤 4~9초에 대장의 쌓임이 문턱을 넘어 있던 틀 (매화를 언제 눌러도 큰 나비가 나올 몫, 누르는 때와 상관없이)
 	for f in roundi(SECS * 60.0):
+		log["f"] = f
 		for i in plan.size():
 			if f / 60.0 >= next[i]:
 				next[i] += float(EVERY[plan[i]])
 				casts += 1
+				if plan[i] == &"counter" and is_instance_valid(boss):
+					log["pile"].append("%.1f" % CritterPile.strength(CritterPile.on_body(self, player, boss), player))
 				if plan[i] == &"dash":
 					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60).normalized() * player.hero.dash_distance)
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
@@ -208,7 +230,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		player.global_position = spot
 		if is_instance_valid(boss):
 			boss.health.current = boss.health.max
+			if f >= 240 and f < 540 and hero == &"shin_saimdang" and CritterPile.strength(CritterPile.on_body(self, player, boss), player) >= 3.0:
+				full += 1
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
-	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0]
+	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]
