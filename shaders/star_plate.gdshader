@@ -149,7 +149,7 @@ void fragment() {
 		float lip = smoothstep(w * 0.5 + 2.5, w * 0.5 + 5.0, torn) * (1.0 - smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, torn)) * max(0.2 - up * 0.8, 0.0) * 0.6 * gate;
 		o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 		float run_at = -dot(a.xy + b.xy, line_way) * 0.5;  // 이 틈의 가운데에서 획을 따라 px
-		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * (0.7 + 0.6 * press) * (1.0 + 0.5 * whole * (1.0 - smoothstep(0.1, 0.45, far))) * open, 0.01);
+		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * (0.7 + 0.6 * press) * (1.0 + 0.15 * whole * (1.0 - smoothstep(0.1, 0.45, far))) * open, 0.01);
 		vec2 uv = vec2(max(0.4 + (pair < 0.5 ? 1.0 : -1.0) * run_at / (big * 1.4), 0.04), 0.5 + turn * edge / (2.0 * thick));
 		vec4 hairs = textureLod(brush_tex, uv, 0.0);
 		float line = uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? hairs.a * 0.95 * smoothstep(0.2, 1.5, thick) * soak : 0.0;

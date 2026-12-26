@@ -57,6 +57,18 @@ func test_the_thin_line_keeps_its_share() -> void:
 		assert_array(StarForms.line_share(_build(SJ, cards).hero.kit.charge as ConstellationSkill, r.foes[0], one)).is_equal(one)
 
 
+## 별 줄은 가늘어도 마지막 땅 갈라짐은 31 크기 그대로 (사용자 12-26), 그림과 맞는 곳이 같다. 0장은 별 줄과 같다.
+func test_the_cracked_ground_keeps_its_31_size() -> void:
+	SkillGrowthData.mode = 1
+	var want := [62.0, 83.0, 111.0, 148.0, 197.0]
+	for n in 5:
+		var s := SkillGrowthData.get_default().scaled_def(_build(SJ, {&"star_dmg": n} if n > 0 else {}).hero.kit.charge) as ConstellationSkill
+		assert_float(StarForms.seam_width(s)).is_equal_approx(want[n], 0.6)
+		var hold := ConstellationHold.new(s, ctx, PackedVector2Array(PTS), 1.2)
+		if hold._art:
+			assert_float(hold._art.width).is_equal_approx(want[n] + s.line_edge_px * 2.0, 0.6)
+
+
 ## 완성의 그림 (메인 12-26): 금빛 살·갈색 조각 없이, 흰 붓빛은 절반 넓이로 영웅 밖에서. 0장은 29 그대로, 변형도 짝패의 사본도 완성.
 func test_the_finish_drops_the_fans_and_shards() -> void:
 	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
