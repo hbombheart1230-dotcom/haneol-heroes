@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_c")
 brush = ExtResource("wb")
-brush_k = 0.9
+brush_k = 1.0
 palette = ExtResource("pal")
 draw = 0.055
 hold = 0.01

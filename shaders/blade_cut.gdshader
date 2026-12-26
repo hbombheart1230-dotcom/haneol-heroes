@@ -92,10 +92,14 @@ void fragment() {
 		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5 + hair * 1.5;
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
-		if (brush_k > 0.0) {  // 앞날 흰 물마루 → 쪽빛 몸 → 옅은 붓결. 투명도로는 모양을 끊지 않고 안쪽 꼬리에서만 틈
-			vec4 bt = texture(brush_tex, vec2(clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));
-			c = mix(c, bt.rgb, brush_k);
-			al *= mix(1.0, bt.a, brush_k * smoothstep(0.55, 1.0, q));
+		if (brush_k > 0.0) {  // 파도격과 같은 색: wave_band의 밝고 어두움만 읽어 쪽빛 ↔ 흰색 사이로 입힌다 (잿빛·검정 없음, 불투명). 무늬는 길이 전체에 고르게
+			vec4 bt = texture(brush_tex, vec2(0.5 + 0.4 * clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));
+			float L = mix(0.3, clamp(dot(bt.rgb, vec3(0.333)) * 1.25, 0.0, 1.0), bt.a);
+			vec3 wc = mix(deep_col.rgb, body_col.rgb, smoothstep(0.05, 0.5, L));
+			wc = mix(wc, hot_col.rgb, smoothstep(0.55, 0.9, L));
+			wc = mix(wc, hot_col.rgb, (1.0 - smoothstep(0.0, 0.18, q)) * 0.9);  // 앞날 15~20%는 흰 물마루
+			c = mix(c, wc, brush_k);
+			al = mix(al, al * (1.0 - 0.6 * smoothstep(0.82, 1.0, q) * (1.0 - bt.a)) + (1.0 - al) * 0.0, brush_k);  // 바닥이 비치는 곳은 꼬리 끝만
 		}
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
 		float taper = pow(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0), mix(0.5, 0.18, blunt));
@@ -142,7 +146,7 @@ void fragment() {
 			float back = smoothstep(-0.02, 0.10, head - s) * (1.0 - smoothstep(0.42, 0.74, s)) * smoothstep(0.02, 0.14, s) * step(0.0, d);
 			o = over(o, mix(core_col.rgb, hot_col.rgb, gust), gust * back * drift * 0.8 * (1.0 - smoothstep(0.15, 0.8, settled)));
 		}
-		o = over(o, ink_col.rgb, rim * 0.8);
+		o = over(o, ink_col.rgb, rim * mix(0.8, 0.35, brush_k));
 		COLOR = over(o, hot_col.rgb, line);
 	}
 }
