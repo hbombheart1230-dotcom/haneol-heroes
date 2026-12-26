@@ -81,6 +81,15 @@ func test_the_seal_stays_as_long_at_any_size() -> void:
 		assert_float(float(pl["time"])).is_equal(1.0)
 		assert_float(float(pl["core"])).is_equal(1.0)
 	assert_int(big).is_greater(0)
+	# 대장이 어디 서 있든, 커진 옥새가 처음 크기보다 먼저 걷히지 않는다 (BossClearView)
+	var ink := BossInk.data()
+	for x in range(0, 400, 20):
+		var feet := PackedVector3Array([Vector3(x, 0, 40)])
+		var base := BossClearView.decal_alpha(Vector2.ZERO, d.decal_size, 0.6, feet, ink)
+		for level in 13:
+			var size := float(FxCoverage.plan(d, level, 0.0, _st(), 400.0)["size"])
+			assert_float(BossClearView.decal_alpha(Vector2.ZERO, VfxDecals.cover_size(d, size), 0.6, feet, ink)).is_greater_equal(base)
+	assert_float(VfxDecals.cover_size(_decal(8), 900.0)).is_equal(900.0)  # 다른 그림은 그대로
 
 
 func test_glow_and_ground_capped_too() -> void:

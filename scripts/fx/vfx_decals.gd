@@ -263,13 +263,19 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 우두머리를 덮었는지 따질 지름: 머무는 그림(decal_stays)은 처음 크기로 (장이 늘어 커졌다고 먼저 걷히지 않게, 12-27).
+static func cover_size(d: SkillVfxData, size: float) -> float:
+	return minf(size, d.decal_size) if d.decal_stays else size
+
+
 ## 그림 하나 (to = 이 층 또는 _whole 층). feet = 우두머리 발밑 (BossClearView).
 func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
 	var d: SkillVfxData = it["data"]
 	var sh := _shape(it)
 	if not feet.is_empty():
-		sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
-			BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
+		var over := cover_size(d, sh.y)
+		sh.z *= minf(BossClearView.decal_alpha(it["pos"], over, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
+			BossClearView.body_alpha(it["pos"], over, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
 	if StrokeReveal.wants(d, float(it["t"])):
 		return  # 칠함 층에서 (_draw_stroke)
 	var tex := d.decal_at(float(it["t"]))

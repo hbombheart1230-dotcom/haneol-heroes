@@ -64,7 +64,7 @@ func has_bolt() -> bool:
 @export var decal_grow: float = 1.35
 @export var decal_time: float = 0.55
 @export var decal_fade_in: float = 0.08
-## 화면을 크게 덮어도 짧아지거나 가운데부터 비지 않는다 (FxCoverage의 큰 이펙트 규칙 예외: 커질수록 먼저 사라지던 정복자 옥새, 12-27).
+## 화면을 크게 덮어도 짧아지거나 가운데부터 비지 않는다 (FxCoverage의 큰 이펙트 규칙 예외), 우두머리를 가렸는지도 처음 크기로 따진다 (VfxDecals.cover_size): 커질수록 먼저 사라지던 정복자 옥새, 12-27.
 @export var decal_stays: bool = false
 ## 회전 속도(라디안/초). true면 방향(dir) 쪽으로 돌려 놓는다 (베기·유성·벼락길).
 @export var decal_spin: float = 0.0
