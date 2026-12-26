@@ -89,6 +89,12 @@ func finale_k() -> float:
 	return fill_k() * (wash_finale if washed() else 1.0)
 
 
+## 채운 타가 정수로 깎이거나 올라간 몫 (한 웅덩이의 타 수만큼): 마무리에서 맞춘다. 채움이 없으면 0.
+func carry() -> float:
+	var each := damage * fill_k()
+	return (each - roundf(each)) * duration / maxf(interval, 0.05) if fill_k() != 1.0 else 0.0
+
+
 ## 길의 먹: 29의 그 띠, 넓게 1장부터는 그 위에 붓길 한 줄. 앞 번짐의 붓길(line[0])은 걷힌다.
 func _strip(ctx: SkillContext, a: Vector2, b: Vector2, line: Array) -> void:
 	ctx.strip(a, b, vfx_impact.strip_width * vfx_impact.size_mult(0) * art_k() if vfx_impact and wide_cards() > 0 else -1.0)
@@ -191,7 +197,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if done.has(id) or not en.health.is_alive():
 				continue  # 넓어진 웅덩이가 겹쳐도 마무리는 적마다 한 번 (검토: 끝 반경에서 길 90%가 두 웅덩이 안)
 			done[id] = true
-			if ctx.hit(en, roundi(finale_damage * finale_k()), false):
+			if ctx.hit(en, roundi(finale_damage * finale_k() + carry()), false):
 				n += 1
 	if finale_vfx:
 		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, SkillRows.calm(vfx_level), z.cur_radius() * (wide_bloom if wide_cards() > 0 else 1.0))
