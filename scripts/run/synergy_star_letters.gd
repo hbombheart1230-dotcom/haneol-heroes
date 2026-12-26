@@ -94,21 +94,37 @@ func around(ctx: SkillContext, pts: PackedVector2Array) -> Array[Enemy]:
 	return StrongestFoe.fair(foes, pts[-1]) if not pts.is_empty() else foes
 
 
-## 자모가 찍힐 자리: 끝 = 센 적(last), 앞의 둘 = 거기서도 서로도 apart 밖의 가장 빽빽한 자리 (모자라면 한글 짜임 자리), 왼쪽부터.
-func seats(foes: Array[Enemy], last: Vector2) -> PackedVector2Array:
+## 자모가 찍힐 자리 (늘 셋): 끝 = 센 적(last), 앞의 둘 = 거기서도 서로도 apart 밖의 가장 빽빽한 자리 (모자라면 한글 짜임 자리, 둘레), 왼쪽부터.
+func seats(foes: Array[Enemy], last: Vector2, view := Rect2()) -> PackedVector2Array:
 	var packed := foes.map(func(en: Enemy) -> Array: return [StrongestFoe.crowd(en, foes), en.global_position])
 	packed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	var spots := packed.map(func(a: Array) -> Vector2: return a[1])
+	var spots := PackedVector2Array(packed.map(func(a: Array) -> Vector2: return a[1]).filter(func(p: Vector2) -> bool: return p.distance_to(last) <= StrongestFoe.PICK))
 	for i in word.length() - 1:
 		spots.append(last + layout[i] * 1.3)
-	var out: Array = []
-	for p: Vector2 in spots:
-		if out.size() < word.length() - 1 and p.distance_to(last) >= apart and p.distance_to(last) <= StrongestFoe.PICK \
-				and not out.any(func(q: Vector2) -> bool: return q.distance_to(p) < apart):
-			out.append(p)
+	spots.append_array(ring(last))
+	var out := Array(fill(PackedVector2Array([last]), spots, func(p: Vector2) -> bool: return not view.has_area() or view.has_point(p))).slice(1)
 	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 	out.append(last)
 	return PackedVector2Array(out)
+
+
+## 둘레의 빈 자리들 (가까운 고리부터, 위쪽부터).
+func ring(at: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for r: float in [1.2, 1.65]:
+		for i in 12:
+			out.append(at + Vector2.UP.rotated(TAU * i / 12.0) * apart * r)
+	return out
+
+
+## picked에 more를 차례로 보태 글자 수만큼 채운다: 서로 apart 밖이고 ok인 자리, 그래도 모자라면 ok가 아닌 자리도.
+func fill(picked: PackedVector2Array, more: PackedVector2Array, ok: Callable) -> PackedVector2Array:
+	var out := picked.duplicate()
+	for loose: bool in [false, true]:
+		for p in more:
+			if out.size() < word.length() and (loose or ok.call(p)) and Array(out).all(func(q: Vector2) -> bool: return q.distance_to(p) >= apart):
+				out.append(p)
+	return out
 
 
 ## 하늘에 모인 글자의 자리 (ㄹ의 가운데): 센 적의 머리(head) 위. 화면(view) 위쪽 줄을 가릴 만큼 높으면 그 아래로 내리고, 몸을 덮게 되면 넓은 쪽 옆으로 비킨다.

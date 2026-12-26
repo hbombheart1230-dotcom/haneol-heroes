@@ -38,8 +38,8 @@ static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, 
 	fx.foe = p_foe
 	fx.unit = p_unit
 	fx._home = p_foe.global_position
-	fx.spots = p_eff.seats(foes, fx._home)
 	p_ctx.add_to_world(fx, Vector2.ZERO)
+	fx.spots = p_eff.seats(foes, fx._home, fx._view())
 	SjBrushMesh.under(fx)  # 땅의 글자가 몸 아래에 놓이는 자리
 	fx.z_as_relative = false
 	fx.z_index = 5  # 별은 몸 위
@@ -120,7 +120,9 @@ func _physics_process(delta: float) -> void:
 	if _t < stamp_at(last) - eff.lock_before:
 		_track(last)
 	if struck == 0 and _t >= stamp_at(0):
-		_seat_sky()
+		sky = _over_foe()
+	elif struck > 0 and _t < stamp_at(last) - eff.lock_before:  # 센 적이 걸으면 하늘의 글자도 부드럽게 따라간다
+		sky = sky.lerp(_over_foe(), 1.0 - exp(-10.0 * delta))
 	while struck <= last and _t >= stamp_at(struck):
 		_stamp(struck)
 		struck += 1
@@ -149,36 +151,50 @@ func _physics_process(delta: float) -> void:
 ## 센 적을 따라간다. 쓰러졌으면 둘레의 다음 센 적, 없으면 그 자리.
 func _track(i: int) -> void:
 	if not (is_instance_valid(foe) and foe.health.is_alive()):
-		foe = StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(spots[i], eff.near), _home))
+		var next := StrongestFoe.fair(ctx.enemies_in_radius(spots[i], eff.near), _home)
+		foe = StrongestFoe.of(next.filter(func(en: Enemy) -> bool: return not _done.has(en.get_instance_id())))  # 아직 안 맞은 적부터
+		if foe == null:
+			foe = StrongestFoe.of(next)
 	if foe:
 		spots[i] = _home + (foe.global_position - _home).limit_length(StrongestFoe.PICK)
 
 
-## 글자가 모일 하늘을 정한다 (한 번): 센 적의 머리 위.
-func _seat_sky() -> void:
+## 글자가 모일 하늘: 센 적의 머리 위.
+func _over_foe() -> Vector2:
 	var tall := 90.0
 	var wide := 40.0
 	if is_instance_valid(foe):
 		tall = clampf(-GuardIcon.head_top(foe, GuardIconData.get_default()), 45.0, 200.0)
 		wide = foe.body_radius * EnemySprite.look(foe)
-	sky = eff.sky(spots[-1] + Vector2(0, -tall), wide, CameraView.rect(get_viewport()) if is_inside_tree() else Rect2())
+	return eff.sky(spots[-1] + Vector2(0, -tall), wide, _view())
 
 
-## 별이 앉을 자리를 정한다 (획이 풀릴 때, 닿기 part초 전): 서로 떨어진 적들의 발밑, 모자라면 자모가 찍힌 자리. 왼쪽부터 가까운 차례로 잇는다.
+func _view() -> Rect2:
+	return CameraView.rect(get_viewport()) if is_inside_tree() and get_viewport().get_camera_2d() else Rect2()
+
+
+## 칠 수 있는 적만: 센 적 자리에서 PICK 안, 화면 안.
+func _fair(foes: Array[Enemy]) -> Array[Enemy]:
+	return StrongestFoe.fair(foes, spots[-1])
+
+
+## 별이 앉을 자리를 정한다 (획이 풀릴 때, 닿기 part초 전): 서로 떨어진 적들의 발밑, 모자라면 자모가 찍힌 자리나 둘레 (늘 셋, 서로 떨어져). 왼쪽부터 가까운 차례로 잇는다.
 func _seat_stars() -> void:
+	var view := _view()
+	var hero := ctx.player.global_position
+	var ok := func(p: Vector2) -> bool:
+		return p.distance_to(hero) >= eff.star_clear and p.distance_to(spots[-1]) <= StrongestFoe.PICK - eff.line_reach and (not view.has_area() or view.has_point(p))
 	var feet := PackedVector2Array()
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(spots[-1], StrongestFoe.PICK), spots[-1]):
-		if en.health.is_alive() and en.global_position.distance_to(ctx.player.global_position) >= eff.star_clear:
+	for en in _fair(ctx.enemies_in_radius(spots[-1], StrongestFoe.PICK)):
+		if en.health.is_alive() and ok.call(en.global_position):
 			feet.append(en.global_position)
-	var out := StarPopFx.spread(feet, eff.apart, spots.size())
-	for p in spots:
-		if out.size() < spots.size():
-			out.append(p)
-	stars = StarPopFx.chain(out)
+	var more := spots.duplicate()
+	more.append_array(eff.ring(spots[-1]))
+	stars = StarPopFx.chain(eff.fill(StarPopFx.spread(feet, eff.apart, spots.size()), more, ok))
 
 
 func _stamp(i: int) -> void:
-	for en in ctx.enemies_in_radius(spots[i], eff.sizes[i] * 0.5):
+	for en in _fair(ctx.enemies_in_radius(spots[i], eff.sizes[i] * 0.5)):
 		var id := en.get_instance_id()
 		if _done.has(id) or not en.health.is_alive() or (en == foe and i != spots.size() - 1):  # 센 적의 몫은 ㄹ
 			continue
@@ -192,7 +208,7 @@ func _stamp(i: int) -> void:
 func _line(i: int) -> void:
 	if is_instance_valid(_seams[i]):
 		_seams[i].pulse(1.0)
-	for en in ctx.enemies_near_segment(stars[i], stars[i + 1], eff.line_reach):
+	for en in _fair(ctx.enemies_near_segment(stars[i], stars[i + 1], eff.line_reach)):
 		var id := en.get_instance_id()
 		if _lined.has(id) or not en.health.is_alive():
 			continue

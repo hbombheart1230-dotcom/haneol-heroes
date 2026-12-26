@@ -247,3 +247,31 @@ func test_sounds_are_dull_and_real() -> void:
 	for k: StringName in eff.stamp_sfx + ([eff.word_sfx, eff.line_sfx, SynergyNoonStar.new().rise_sfx] as Array[StringName]):
 		assert_bool(bank.sounds.has(k)).override_failure_message(k).is_true()
 		assert_bool(k in bank.tonal).override_failure_message(k).is_false()
+
+
+## 센 적 바로 위에 졸병이 있어도 (짜임 자리 둘을 다 막는다) 자모와 별은 늘 셋이고 서로 떨어져 있다.
+func test_always_three_letters_and_three_stars_apart() -> void:
+	for at: Vector2 in [Vector2(0, -400), Vector2(30, -480), Vector2(-60, -380), Vector2(0, -20), Vector2(180, -200)]:
+		var run := _cast([[Vector2(0, -200), UnframedBoss.of(BOSS)], [at, UnframedBoss.of(BOSS)]])
+		_clock += 10.0
+		var fx := _until_called(run)
+		_spin(run, fx.part_at() + 0.03)
+		for pts: PackedVector2Array in [fx.spots, fx.stars]:
+			assert_int(pts.size()).override_failure_message(str(at)).is_equal(3)
+			for i in 3:
+				for j in i:
+					assert_float(pts[i].distance_to(pts[j])).override_failure_message("%s %s" % [at, pts]).is_greater_equal(run.eff.apart - 1.0)
+		run.cancel()
+
+
+## 340 밖의 적은 줄이 스쳐도 맞지 않는다.
+func test_nobody_beyond_the_reach_is_hit() -> void:
+	var foes := [[Vector2(0, -200), UnframedBoss.of(BOSS)]]
+	for i in 24:
+		foes.append([Vector2(0, -200) + Vector2.from_angle(TAU * i / 24.0) * (330.0 if i % 2 == 0 else 365.0), SOLDIER])
+	var run := _cast(foes)
+	var fx := _until_called(run)
+	_spin(run, fx.over_at() - 0.02)
+	for i in range(1, foes.size()):
+		if i % 2 == 0:
+			assert_int(_n(i)).is_equal(0)
