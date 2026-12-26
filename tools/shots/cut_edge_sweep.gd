@@ -68,7 +68,7 @@ func _event(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, id: Strin
 	for c in sp.get_children():
 		if c is Enemy:
 			c.free()
-	var d := load("res://data/stages/hazards/%s.tres" % id) as BattleEventData
+	var d := load(("res://data/stages/setpieces/%s.tres" if ResourceLoader.exists("res://data/stages/setpieces/%s.tres" % id) else "res://data/stages/hazards/%s.tres") % id) as BattleEventData
 	d.aim = BattleEventData.Aim.HERO
 	var host := (main.get_node("Arena") as Arena).hazards
 	host.setup([d] as Array[StageHazardData])
