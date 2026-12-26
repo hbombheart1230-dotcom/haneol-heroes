@@ -68,9 +68,11 @@ func test_last_breather_spends_every_card() -> void:
 	await get_tree().process_frame
 	main.spawner.waves.phase = WaveRunner.Phase.BOSS_WAIT  # 마지막 물결 뒤 = 보스 직전
 	main.progress.pending = 5
+	seed(1)
+	main.rng.seed = 1
 	main._on_breather(false)
 	var gains := _pick_all(main)
-	assert_int(gains.size()).is_equal(3)
+	assert_int(gains.size()).is_between(3, 4)  # 세 번, 줄이 먼저 차서 남은 단계가 있으면 고르기 하나 더 (30)
 	assert_int(main.progress.pending).is_equal(0)
 
 
