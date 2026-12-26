@@ -35,6 +35,8 @@ extends SkillDef
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
 ## 완성의 마지막 벰 획을 이만큼 굵게 (따로 긋던 완성 줄 셋을 없애고 마지막 한 획을 같은 붓으로 더 크게).
+## 넓게 장 수마다 닿는 끝(px) (32, 사용자 24판 크기): 비면 끔. 성장·한계가 다 정해진 뒤 SkillGrowthData가 덮는다.
+@export var stage_reach: PackedFloat32Array = PackedFloat32Array()
 @export var impact_draw: bool = false
 @export var grand_last_k: float = 1.35
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
@@ -386,3 +388,11 @@ func blade_dir(aim: Vector2, i: int, count: int) -> Vector2:
 	var half := deg_to_rad(blade_fan_deg) * 0.5
 	var t := (float(i) + 0.5) / float(count)  # 칸 가운데 (8줄 ±52.5°, 2줄 ±30°)
 	return Vector2.from_angle(aim.angle() + lerpf(-half, half, t))
+
+
+static func staged(d: CounterSlashSkill) -> CounterSlashSkill:
+	if d == null or d.stage_reach.is_empty():
+		return d
+	var c := d.duplicate() as CounterSlashSkill
+	c.radius = GrowthStep.k(d.stage_reach, d.vfx_level, d.radius)
+	return c

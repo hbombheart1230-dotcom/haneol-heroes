@@ -208,7 +208,9 @@ func on_cast(d: SkillDef) -> void:
 ## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로. 곁 모드면 범위 끝까지만 (free_cap).
 func scaled_def(d: SkillDef) -> SkillDef:
 	var c := _scaled_def(d)
-	return BladeStormSkill.staged(c) if c is BladeStormSkill else c
+	if c is BladeStormSkill:
+		return BladeStormSkill.staged(c)
+	return CounterSlashSkill.staged(c) if c is CounterSlashSkill else c
 
 
 func _scaled_def(d: SkillDef) -> SkillDef:

@@ -1,0 +1,15 @@
+extends GdUnitTestSuite
+## 울돌목 넓게 장 수마다 닿는 끝 (32, 사용자 24판 크기): 229 → 377, 칼바람처럼 성장·한계 뒤에 덮는다.
+
+func test_stage_table_sets_reach() -> void:
+	var want := [229.0, 261.0, 297.0, 338.0, 377.0]
+	for stage in 5:
+		var d := CounterSlashSkill.new()
+		d.stage_reach = PackedFloat32Array(want)
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		assert_float(CounterSlashSkill.staged(d).radius).is_equal_approx(want[stage], 0.01)
+
+
+func test_empty_table_keeps_the_def() -> void:
+	var d := CounterSlashSkill.new()
+	assert_object(CounterSlashSkill.staged(d)).is_same(d)
