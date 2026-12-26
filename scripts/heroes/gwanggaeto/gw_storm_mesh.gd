@@ -25,7 +25,7 @@ const LINKS := Vector2i(8, 10)  ## live 가운데 적과 적을 잇는 줄 벌 (
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
 static var _trunks: Dictionary = {}  # 길을 달리는 벼락 벌 → 줄기 길 (길에 밴 벼락이 같은 획을 쓴다)
-static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물, 부호 = 어느 쪽)
+static var _half: Dictionary = {}  # 이름 → 벌마다 옆으로 가장 멀리 뻗은 데 (길이 1 그물)
 static var _ways: Dictionary = {}  # 큰 갈라짐 벌 → 갈래 길들 (틈에서 솟는 빛이 같은 길을 탄다)
 
 
@@ -79,12 +79,6 @@ static func trunk(set_no: int) -> PackedVector2Array:
 static func half(kind: StringName, set_no: int) -> float:
 	of(kind)
 	return absf(_half[kind][set_no])
-
-
-## 가장 먼 가지가 난 쪽 (+1 / -1).
-static func long_side(kind: StringName, set_no: int) -> float:
-	of(kind)
-	return 1.0 if _half[kind][set_no] >= 0.0 else -1.0
 
 
 ## 들쭉날쭉한 길: a → b를 가운데 밀기로 deep번 쪼갠다. amp = 첫 밀기 (길이 몫), 쪼갤 때마다 절반 남짓. 끝점은 그대로.

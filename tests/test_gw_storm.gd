@@ -171,26 +171,30 @@ func test_wide_field_sparks_cover_the_circle() -> void:
 			assert_float(at.length()).is_between(0.49, 0.86)
 			quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
 	assert_int(quarters.size()).is_equal(4)
-	var sides := {}
-	for n in 5:  # 전기 줄은 길과 나란히 옆으로만 비키고 (가로지르지 않는다) 끝은 맞는 원 안
-		var lane := GwStorm.field_lane(n)
-		assert_float(lane.length()).is_equal_approx(1.0, 0.001)
-		assert_float(lane.x).is_greater(0.7)
-		sides[signf(lane.y)] = true
-	assert_int(sides.size()).is_equal(3)
 
 
-## 넓은 벼락 길: 굵은 벼락과 가는 벼락의 먼 가지가 길 양옆 맞는 끝에 다 닿는다 (한쪽만 닿았다, 31).
-func test_wide_path_reaches_both_edges() -> void:
-	var s: GwStorm = auto_free(GwStorm.new())
-	add_child(s)
-	for i in int(GwStormMesh.SETS[&"run"]):
-		var k := GwStorm.side_k(&"run", i, 200.0, 170.0)
-		var tip := Vector2(0.5, GwStormMesh.half(&"run", i) * GwStormMesh.long_side(&"run", i))
-		for side: float in [1.0, -1.0]:
-			var y := (s._along(Vector2.ZERO, Vector2(200, 0), k, side * GwStormMesh.long_side(&"run", i)) * tip).y * side
-			assert_float(absf(y)).is_between(76.0, 105.0)
-			assert_bool(y * (s._along(Vector2.ZERO, Vector2(200, 0), k, GwStormMesh.long_side(&"run", i)) * tip).y > 0.0).is_true()
+## 다 채운 벽력돌파: 타마다 같은 획이 같은 길에서만 번쩍이고, 사이에는 꺼지고, 한때 화면에 벼락은 하나 (32).
+func test_full_dash_is_one_stroke_on_its_path() -> void:
+	var s := _storm()
+	var a := Vector2.ZERO
+	var b := Vector2(200, 0)
+	var stroke := s.path_stroke(a, b)
+	for i in 4:
+		s.path_beat(stroke, 212.0)
+		assert_int(s._runs.live()).is_equal(1)
+		assert_float(s._runs.data[i].g).is_equal(float(stroke[1]))
+		s._process(0.09)
+		assert_int(s._runs.live()).is_equal(0)  # 다음 타(0.12초) 전에 졸병이 보인다
+	s.path_run(a, b, 212.0, stroke)
+	assert_array(s._last_run).is_equal(stroke)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
+	assert_int(s._runs.live() + s._low.live()).is_equal(1)
+	s._process(0.51)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
+	assert_int(s._runs.live() + s._low.live()).is_equal(1)
+	assert_float(s._low.data[0].g).is_equal(float(stroke[1]))
+	for p: Vector2 in GwStormMesh.trunk(stroke[1]):  # 줄기는 길에서 안 벗어난다
+		assert_float(absf(((stroke[0] as Transform2D) * p).y)).is_less(GwStorm.run_w(212.0) * 0.25 * 21.0)
 
 
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.

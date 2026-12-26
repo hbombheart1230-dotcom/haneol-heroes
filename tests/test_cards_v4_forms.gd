@@ -141,22 +141,22 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 장마다 벼락 가지가 맞는 끝까지 더 뻗고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
-func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
+## 넓은 벼락: 장마다 그 벼락 한 획이 맞는 폭과 같은 비로 굵어지고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
+func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
 	var bare := float(g.scaled_def(_build(GW).hero.kit.dash as SkillDef).get("width"))
-	assert_float(GwStorm.side_k(&"run", 0, 300.0, bare)).is_equal(1.0)
-	var was := 0.0
+	assert_float(GwStorm.run_w(bare)).is_equal(4.0)
+	var was := 4.0
 	for k in [1, 2, 3]:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
-		for kind: StringName in [&"run", &"trail"]:  # 벼락도 갈라진 땅도, 가장 짧은 길(200px)에서도
-			for i in int(GwStormMesh.SETS[kind]):
-				var reach := GwStorm.side_k(kind, i, 200.0, w) * GwStormMesh.half(kind, i) * 200.0
-				assert_float(reach).override_failure_message("%s %d 폭 %.0f 닿음 %.0f" % [kind, i, w, reach]).is_between(w * 0.45, w * 0.5 + 20.0)
-		assert_float(w).is_greater(was + 5.0)
-		was = w
+		var thick := GwStorm.run_w(w)
+		assert_float(thick).is_greater(was)
+		assert_float(thick / 4.0).is_equal_approx(w / 110.0, 0.13)
+		for i in int(GwStormMesh.SETS[&"run"]):  # 여느 내닫기 길 (270px)
+			assert_float(GwStorm.run_reach(i, 270.0, w)).is_less(w * 0.5 + 30.0)
+		was = thick
 
 
 ## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
