@@ -34,6 +34,12 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
 			_card(c, u, major, held, sets)
 			_name_bands(c, u, sets)
+			if FormPairArt.is_pair(u):  # 짝패는 변형 손에 섞이면 패 폭이 조금 좁아져 글자 크기가 다르다
+				for f in pool.upgrades:
+					if FormPairArt.is_form(f):
+						_card(c, u, major, {}, sets, f)
+						_card(c, u, major, held, sets, f)
+						break
 		for br in pool.branches:  # 한 갈래로 잠긴 판 ("○○ 갈래 변형 닫힘"·"갈래로 잠김" 줄, 12-16 간판이 4영웅 모두에)
 			var lock := {}
 			for u in pool.upgrades:
@@ -77,10 +83,12 @@ static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) 
 
 
 ## 패 u 한 장 (가진 패 stacks)의 글을 UpgradeCards._draw_card와 같은 크기·테두리로 모은다.
-static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary) -> void:
+static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary, first: UpgradeDef = null) -> void:
 	var list: Array[UpgradeDef] = []
 	for i in CARDS:
 		list.append(u)
+	if first:  # 손의 첫 장이 변형일 때의 폭
+		list[0] = first
 	c.choices = list
 	c.major = major and not FormPairArt.is_form(u)  # 변형 손은 평소 크기
 	c.stacks = stacks
