@@ -44,9 +44,9 @@ extends Resource
 
 @export_group("③ 북이 부르면 (BeatCall)")
 ## 난이도별 [보통, 어려움, 지옥]: 줄에서 기다리다 차례를 앞당겨 들어오는 무리 수 (지옥의 둘은 서로 다른 쪽).
-@export var call_squads: PackedFloat32Array = [1.0, 1.0, 2.0]
+@export var call_squads: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 2.0])
 ## 몰려오는 동안 앞 무리에서 다음 무리까지의 사이(GruntSquadData.next_after)에 곱한다.
-@export var relay_mult: PackedFloat32Array = [1.0, 0.5, 1.0]
+@export var relay_mult: PackedFloat32Array = PackedFloat32Array([1.0, 0.5, 1.0])
 ## 북소리(몸짓 시작)에서 부른 무리의 첫 예고까지 적어도 이만큼(초): 사람이 듣고 준비할 틈.
 @export var call_lead: float = 0.5
 ## 북소리가 들리는 거리(px, 걸음이 빨라지는 둘레보다 멀다)와, 곧 준비될 무리 (지옥은 다른 쪽의 둘)를 기다렸다 치는 가장 긴 초. 준비될 무리가 없으면 안 기다린다.
