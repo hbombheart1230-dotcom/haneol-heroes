@@ -81,6 +81,10 @@ func test_three_wide_cards_grow_hit_and_picture() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
+	GwStormMesh._made.clear(); GwStormMesh._half.clear(); GwStormMesh._trunks.clear()  # 0장 벼락의 가지 끝은 그물을 지을 때의 난수: 늘 같은 것으로
+	VfxRng.seed_for_test(3)
+	GwStormMesh.of(&"run")
+	VfxRng.reset()
 	for row: Array in [[GW, &"quake_wide", &"tap", "radius", 20.0, 1.25], [GW, &"trail_wide", &"dash", "width", 0.0, 1.25], [GW, &"conq_wide", &"counter", "radius", 20.0, 1.25],
 			[SA, &"ink_dmg", &"dash", "width", 0.0, 1.25], [SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.19], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
 			[SA, &"plum_wide", &"counter", "radius", 20.0, 1.25]]:

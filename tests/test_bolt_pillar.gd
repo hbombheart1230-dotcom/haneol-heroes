@@ -122,6 +122,7 @@ func test_bystander_past_340_is_safe() -> void:
 ## 범위 규칙 (32): 변형은 잔벼락도 기술을 낸 자리에서 340 안에만 떨어지고, 떨어지는 순간에도 340 밖의 적은 안 맞는다. 340 안에 아무도 없으면 밖으로 안 간다.
 ## 완성은 31 그대로 460까지 닿는다.
 func test_small_bolts_of_the_forms_stay_within_340() -> void:
+	CardFree.cap_all = false  # 끝 상한이 꺼진 판에서도 변형은 340 안 (켜진 판은 완성도 340 안이라 견줄 수 없다)
 	for form: StringName in [&"", &"bolt_pillar", &"bolt_leap"]:
 		for with_boss: bool in [true, false]:
 			enemies.clear()

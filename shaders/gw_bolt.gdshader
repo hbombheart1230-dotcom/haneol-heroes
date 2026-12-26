@@ -120,7 +120,10 @@ void vertex() {
 	if (k > 4.5) {
 		lit = live.x;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 64.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
+	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (맞는 폭의 19 -> 30%)
+		base *= mix(1.6, 1.0, sm(0.09, 0.15, age - fall));
+	}
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}

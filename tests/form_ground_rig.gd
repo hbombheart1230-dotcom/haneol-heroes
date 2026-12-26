@@ -5,6 +5,9 @@ extends CardsV4Rig
 
 const WALK := 150.0  ## 대장이 옆으로 걷는 px/초 (boss_general 걸음)
 
+var hero: HeroData = SA
+var frames := 270  ## 한 판의 틀 수
+
 
 func before_test() -> void:
 	super()
@@ -20,7 +23,7 @@ func _ring(n: int, near: float) -> Array:
 
 ## 두 줄을 다 채운 화폭 (완성이 저절로 붙는다)에 변형 하나.
 func _full(slot: StringName, form: StringName) -> RunBuild:
-	var rb := _build(SA)
+	var rb := _build(hero)
 	for row in [&"wide", &"many"]:
 		var c := rb.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
 		for i in SkillRows.full():
@@ -45,7 +48,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 	var d := rb.hero.kit.get(slot) as SkillDef
 	ctx.skill = d
 	var run := d.cast(ctx, 1.0)
-	for i in 270:
+	for i in frames:
 		await get_tree().physics_frame
 		if walk > 0.0 and not (enemies[0] as Enemy).is_stunned():
 			(enemies[0] as Enemy).global_position.x += walk / 60.0
@@ -58,7 +61,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 		sum += int(e.get_meta(&"raw"))
 		e.free()
 	for c in get_children():
-		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter:
+		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter or c is TickDelay or c is SundialShade or c is SundialTurnFx or c is SundialStabFx or c is StarPopFx or c is StarGatherFx:
 			c.free()
 	player.free()
 	return {"모두": sum, "대장": first}
@@ -77,7 +80,8 @@ func _seat(s: CritterSkill, en: Enemy, held: float) -> void:
 
 
 ## 떼·대장·섞임·걷는 대장에서 견준다. 떼와 대장은 정한 배수 안이어야 한다.
-func _compare(slot: StringName, sweep: StringName, focus: StringName) -> void:
+## no_loss = 완성의 끝마무리에 피해가 없는 기술 (해시계의 남는 그늘은 느리게만): 반대쪽은 완성과 같다 (잃는 것은 느려짐).
+func _compare(slot: StringName, sweep: StringName, focus: StringName, no_loss := false) -> void:
 	var boss := [Vector2(110, 0), UnframedBoss.of(BOSS)]
 	var grounds := {"떼": _ring(12, 110.0), "대장": [boss], "섞임": [boss] + _ring(12, 110.0), "걷는 대장": [boss]}
 	for g: String in grounds:
@@ -90,4 +94,4 @@ func _compare(slot: StringName, sweep: StringName, focus: StringName) -> void:
 			if g != "떼" and g != "대장":
 				continue
 			var own: bool = (form == sweep) == (g == "떼")
-			assert_float(k).override_failure_message("%s %s %.2f" % [form, g, k]).is_between(1.18 if own else 0.68, 1.32 if own else 0.87)
+			assert_float(k).override_failure_message("%s %s %.2f" % [form, g, k]).is_between(1.18 if own else (0.98 if no_loss else 0.68), 1.32 if own else (1.05 if no_loss else 0.87))

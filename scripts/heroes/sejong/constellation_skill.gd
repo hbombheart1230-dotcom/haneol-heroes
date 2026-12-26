@@ -28,9 +28,9 @@ extends SkillDef
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
-## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
-## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
+## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음. line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
+@export var core_share: float = 0.0  # 패를 고른 성좌진의 진한 가운데 줄 = 맞는 띠(적 몸까지)의 이 몫 (0 = line_core가 같이 굵어짐, 메인 12-26 "가늘고 길게")
 @export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 맞는 띠(적 몸까지)와 같은 배로 굵어진다 (0 = 안 따라감)
 @export var link_light: ConstellationLightData  # 별 사이 빛 선·다 이으면 별마다 번쩍 (12-17 '새로', 비면 없음)
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
@@ -254,16 +254,16 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
 	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
 	for i in more_twinkles if rake and link_light else 0:
-		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, thick(), from, done))
+		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		if rake:
 			struck[en.get_instance_id()] = true
-			rake.schedule(en, 0.0, pl[0], pl[1], (p - prev).normalized())
+			rake.schedule(en, 0.0, StarForms.troop_share(self, en, pl[0]), pl[1], (p - prev).normalized())
 			for i in more_twinkles:
-				rake.schedule(en, more_gap * (i + 1), each, PackedFloat32Array([0.0]), (p - prev).normalized())
+				rake.schedule(en, more_gap * (i + 1), StarForms.troop_share(self, en, each), PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
 		elif ctx.hit(en, damage):
 			struck[en.get_instance_id()] = true
@@ -273,9 +273,9 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
-		ctx.fx.add_slash(prev, p, line_core * thick(), 0.5, fx_color)
+		ctx.fx.add_slash(prev, p, StarForms.core_px(self), 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
-	if link_light: link_light.on_link(prev, p, vfx_level, thick(), from, done)
+	if link_light: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done)
 	return hits
 
 
