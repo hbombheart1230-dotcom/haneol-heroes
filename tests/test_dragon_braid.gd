@@ -140,6 +140,42 @@ func test_boss_is_hit_up_to_the_drawn_end() -> void:
 		e.free()
 
 
+## 부서지는 용의 판정은 그림 끝까지만: 용이 둘 이상이면 터져 나간 끝, 한 마리면 그 용의 끝. 맞는 때는 그림이 사라지기 전.
+func test_burst_hits_end_with_the_picture() -> void:
+	assert_float(HaeryongForms.BURST_HIT).is_less(1.0)
+	for beats in [1, 4]:
+		for case in [[1.15, beats > 1], [1.45, false]]:
+			var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+			s.beats = beats
+			s.shatter_k = 1.3
+			s.shatter_ratio = 2.7
+			s.shatter_launch = 0.0
+			var player := Player.new()
+			var hp := Health.new()
+			hp.name = "Health"
+			player.add_child(hp)
+			player.hero = YI
+			add_child(player)
+			var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+			e.data = load("res://data/enemies/heavy.tres")
+			add_child(e)
+			e.set_physics_process(false)
+			e.health.max = 100000
+			e.health.current = 100000
+			var ctx := SkillContext.new()
+			ctx.player = player
+			ctx.world = self
+			ctx.hit_stop_enabled = false
+			ctx.enemy_source = func() -> Array: return [e]
+			e.global_position = Vector2(s.fan_reach() * float(case[0]) + s.ring_edge_px + SkillContext.edge_of(e), 0.0)
+			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT)
+			await get_tree().create_timer(0.3).timeout
+			assert_bool(e.health.current < 100000).override_failure_message("%d마리, 끝의 %s배" % [beats, case[0]]).is_equal(case[1])
+			player.queue_free()
+			e.queue_free()
+			await get_tree().process_frame
+
+
 ## 비늘을 되짚어도 그림의 반투명한 두 끝은 다시 쓰지 않는다 (잿빛 비늘).
 func test_skin_repeats_only_the_solid_part() -> void:
 	for k in 200:

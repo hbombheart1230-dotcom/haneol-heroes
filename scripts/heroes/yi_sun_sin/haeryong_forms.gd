@@ -3,7 +3,7 @@ extends RefCounted
 ## 순신 해룡참 변형 둘 (32, 메인 12-26): 둘 다 '휘감기 한 번 + 큰 것 한 번'. 있는 용 그림만 쓴다.
 ## 무는 용 (bite_reach > 0): 휘감은 뒤 숨 BITE_BREATH초, 그 안 가장 센 적에게 용 한 마리가 곧장 뻗어 BITE_FLY초에 문다. 머리가 1.3배로 커지며
 ##  크게 한 번 맞고 물보라 한 번, 몸은 꼬리부터 풀린다. 닿기 BITE_LOCK초 전에 자리를 못박아 비킨 적은 빗나간다. 센 적이 없으면 가장 가까운 적.
-## 부서지는 용 (shatter_k > 0): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채(SHATTER_DEG도)로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
+## 부서지는 용 (shatter_k > 0): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
 
 const BITE_BREATH := 0.08
 const BITE_FLY := 0.15
@@ -15,8 +15,7 @@ const PULL_PX := 20.0
 const BITE_LUNGE := 0.06  ## 마지막에 발 앞에서 허리께로 쑥 무는 시간 (덮는 0.1초 안)
 const SCATTER_TIME := 0.2
 const BITE_T0 := 0.04  ## 처음부터 보이게 한 나이
-const SHATTER_DEG := 200.0
-const SHATTER_TIME := 0.2
+const BURST_HIT := 0.7  ## 부서지는 용: 맨 끝의 적이 맞는 때 (터져 나가는 시간 대비. 이때 그림은 10분의 9까지 나갔다)
 const BITE_SIZE := 1.3  ## 무는 용의 굵기 (넓게 장 수와 상관없이 31 그대로)
 
 
@@ -158,13 +157,14 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		return
 	center = ctx.player.global_position
 	var done := completed(s)  # 그림이 용뿐이니 닿는 끝도 용의 끝
-	var reach := s.fan_reach() * (1.0 if done else s.shatter_k)
-	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1
+	var burst := not done and s.beats > 1  # 한 마리면 터져 나가는 그림이 없으니 용의 끝까지만
+	var reach := s.fan_reach() * (s.shatter_k if burst else 1.0)
+	var half := deg_to_rad(s.fan_deg()) * 0.5 + 0.15  # 부채 판정과 같은 각
 	for en in ctx.enemies_in_radius(center, reach + s.ring_edge_px):
 		var off := en.global_position - center
 		if absf(dir.angle_to(off)) > half:
 			continue
-		var delay := 0.0 if done else SHATTER_TIME * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
+		var delay := 0.0 if not burst else YiBraidData.get_default().burst_time * BURST_HIT * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
 		var who := en.get_instance_id()
 		TickDelay.after(ctx.player, delay, func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player):
