@@ -258,7 +258,7 @@ func test_the_drum_does_not_wait_for_nobody() -> void:
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 
 
-## 지옥: 한 무리가 준비됐어도 곧 준비될 다른 쪽을 기다려 둘을 부른다. 끝내 안 되면 하나로 울린다.
+## 지옥: 한 무리가 준비됐어도 곧 준비될 다른 쪽을 기다려 둘을 부른다.
 func test_hell_waits_for_the_other_side() -> void:
 	var s := _squad(Vector2(0, -260), 2)
 	var o := _squad(Vector2(0, 260), 2)
@@ -268,11 +268,25 @@ func test_hell_waits_for_the_other_side() -> void:
 	_cool(o, 0.0)
 	_beat(1.0)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly_in_any_order([_of(s), _of(o)])
-	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
-	_cool(o, 1.5)
+
+
+## 기다려도 다른 쪽이 끝내 안 되면 하나로 울린다.
+func test_hell_beats_with_one_after_the_wait() -> void:
+	var s := _squad(Vector2(0, -260), 2)
+	_cool(_squad(Vector2(0, 260), 2), 1.5)
 	_beat(d.call_wait - 0.1)
 	assert_bool(BeatBuff.busy(drum)).is_false()
 	_beat(0.2)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
+
+
+## 움찔이 번져 오는 무리는 (몸짓 전이라도) 아직 부르지 않고, 풀리기를 기다린다.
+func test_the_drum_waits_for_a_shaken_group() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	TroopFlinch._lock(s[0], now + 1.0)
+	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	_beat(1.1)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
 
 

@@ -51,7 +51,7 @@ static func on_died(e: Enemy) -> void:
 	for i in hit.size():
 		var o: Enemy = hit[i][1]
 		var wait := minf(i * d.wave_gap, d.wave_cap)
-		o.set_meta(UNTIL, now + wait + lock_of(o, d))  # 겹쳐 길어지지 않게 바로 잠근다
+		_lock(o, now + wait + lock_of(o, d))  # 겹쳐 길어지지 않게 바로 잠근다
 		GruntSquads.calm(now + wait + lock_of(o, d))  # 기가 꺾인 틈은 영웅의 보상: 조용하다고 다음 무리를 앞당기지 않는다
 		if wait <= 0.0:
 			_act(o, from, d, i < d.dust_max)
@@ -65,9 +65,19 @@ static func lock_of(o: Enemy, d: TroopMoraleData) -> float:
 	return d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k)
 
 
-## at = 그때 (비우면 지금).
-static func holds_back(a: EnemyAttack, at: float = -1.0) -> bool:
-	return a.has_meta(HELD) and (EnemyAttack.now_sec() if at < 0.0 else at) < float(a.get_meta(HELD))
+static func holds_back(a: EnemyAttack) -> bool:
+	return a.has_meta(HELD) and EnemyAttack.now_sec() < float(a.get_meta(HELD))
+
+
+## at 때에 아직 움찔이 안 풀렸을 졸병의 공격인가 (늦게 번져 오는 움찔은 몸짓 전부터 센다). 북이 부를 무리를 고를 때 (BeatCall).
+static func shaken(a: EnemyAttack, at: float) -> bool:
+	return a.has_meta(UNTIL) and at < float(a.get_meta(UNTIL))
+
+
+static func _lock(o: Enemy, until: float) -> void:
+	o.set_meta(UNTIL, until)
+	if o.attack:
+		o.attack.set_meta(UNTIL, until)
 
 
 ## 움찔이 풀리지 않았나. 몇을 골라 시키는 길 (CommanderBeat, PushReturn)은 헛자리를 안 쓰게 미리 본다.
@@ -79,7 +89,7 @@ static func flinching(o: Enemy) -> bool:
 static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> bool:
 	if now < float(o.get_meta(UNTIL, -1.0e9)):
 		return false
-	o.set_meta(UNTIL, now + lock_of(o, d))
+	_lock(o, now + lock_of(o, d))
 	_act(o, from, d, false)
 	return true
 

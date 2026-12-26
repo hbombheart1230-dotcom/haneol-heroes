@@ -19,24 +19,23 @@ static func waits_for(e: Enemy, now: float, left: float, d: TroopMoraleData) -> 
 	if want <= 0:
 		return false
 	var able: Array = []
-	var soon := 0
+	var soon: Array = []  # 준비된 무리까지
 	for s in GruntSquads._squads:
 		if not s.inside and GruntSquads._mid(s).distance_to(e.global_position) <= d.call_radius:
 			if _fits(s, sd, now):
 				able.append(s)
 			elif not _soon(s, sd, now, left):
 				continue
-			soon += 1
+			soon.append(s)
 	if able.is_empty():
-		return soon > 0
-	return want > 1 and soon > 1 and _two_sides(able, sd).is_empty()
+		return not soon.is_empty()
+	return want > 1 and _two_sides(able, sd).is_empty() and not _two_sides(soon, sd).is_empty()
 
 
-## left초 안에 하나라도 칠 수 있게 되나 (맞고 있거나 오래 쉬는 무리, 멀리 선 무리는 아님).
+## left초 안에 하나라도 칠 수 있게 되나 (오래 쉬는 무리, 멀리 선 무리, 들어와 설 자리가 없는 무리, 그때도 움찔해 있을 무리는 아님).
 static func _soon(s: GruntSquads.Squad, sd: GruntSquadData, now: float, left: float) -> bool:
-	return GruntSquads._near(s) < sd.reach and s.ids.any(func(id: int) -> bool:
-		var m: GruntSquads.Man = GruntSquads._men[id]
-		return m.ready_in <= sd.lead + left and not (is_instance_valid(m.attack) and TroopFlinch.holds_back(m.attack, now + left)))
+	return GruntSquads._near(s) < sd.reach and not _shaken(s, now + left) \
+			and s.ids.any(func(id: int) -> bool: return (GruntSquads._men[id] as GruntSquads.Man).ready_in <= sd.lead + left) and GruntTurns.has_room(s, sd)
 
 
 ## 북소리가 난 순간: 북소리를 들은 (heard) 기다리는 무리 가운데 부를 무리. 부른 무리는 call_lead초 동안 예고를 시작하지 않는다 (사람이 듣고 준비할 틈).
@@ -87,11 +86,14 @@ static func _room(sd: GruntSquadData) -> int:
 
 
 static func _fits(s: GruntSquads.Squad, sd: GruntSquadData, now: float) -> bool:
-	for id in s.ids:
+	return not _shaken(s, now) and GruntTurns._can_go(s, sd, now, true) and GruntTurns.has_room(s, sd)
+
+
+## at 때에 움찔이 안 풀렸을 졸병이 하나라도 있는 무리인가.
+static func _shaken(s: GruntSquads.Squad, at: float) -> bool:
+	return s.ids.any(func(id: int) -> bool:
 		var a := (GruntSquads._men[id] as GruntSquads.Man).attack
-		if is_instance_valid(a) and TroopFlinch.holds_back(a):
-			return false
-	return GruntTurns._can_go(s, sd, now, true) and GruntTurns.has_room(s, sd)
+		return is_instance_valid(a) and TroopFlinch.shaken(a, at))
 
 
 ## 서로 다른 쪽(split 넘게)에 선 두 무리: 오래 기다린 무리가 든 짝부터.
