@@ -31,18 +31,18 @@ static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait:
 		if s.rain_ratio > 0.0:
 			_rain(s, ctx, center, home)
 		else:
-			_leap(s, ctx, center))
+			_leap(s, ctx, center, home))
 
 
-static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> void:
-	var hops := plan(ctx.enemies_in_radius(center, FoeSpot.SEEK), center)
+static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home: Vector2) -> void:
+	var hops := plan(StrongestFoe.fair(ctx.enemies_in_radius(center, FoeSpot.SEEK), home), center)
 	SaPlumFormFx.leap(ctx, center, hops)
 	var dmg := maxi(roundi(s.damage * s.branch_ratio), 1)
 	for h: Array in hops:
 		var ref: WeakRef = weakref(h[1])
 		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
 			var en := ref.get_ref() as Enemy
-			if en and en.health.is_alive() and not FoeSpot.over(ctx):
+			if en and en.health.is_alive() and not FoeSpot.over(ctx) and not StrongestFoe.fair([en] as Array[Enemy], home).is_empty():
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 

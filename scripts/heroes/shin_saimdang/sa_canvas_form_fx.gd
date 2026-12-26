@@ -19,15 +19,17 @@ const FOOT := 0.45      ## 감는 가운데는 발치 쪽 (적 몸 + 60의 몫�
 var reach := 0.0
 var half := 0.0
 var spot: FoeSpot       ## 조이는 자리 (피해와 같은 것)
+var _home := Vector2.ZERO  ## 기술을 낸 영웅 자리 (이 노드 기준): 가닥은 여기서 340 안에서 끝난다
 var _spin := 0.0
 var _t := 0.0
 var _low: Node2D
 
 
-static func unroll(ctx: SkillContext, at: Vector2, p_reach: float) -> SaCanvasFormFx:
+static func unroll(ctx: SkillContext, at: Vector2, p_reach: float, home: Vector2) -> SaCanvasFormFx:
 	var n := _make(ctx, at)
 	if n:
 		n.reach = p_reach
+		n._home = home - at
 		n._spin = VfxRng.range_f(0.0, TAU)
 	return n
 
@@ -90,7 +92,8 @@ func _paint_arms(b: SaBrushBatch) -> void:
 			var way := PackedVector2Array()
 			for j in 19:
 				var u := j / 18.0
-				way.append(Vector2.from_angle(_spin + ARMS[i].x - TURN * u) * lerpf(reach * 0.12, far, u))
+				var dir := Vector2.from_angle(_spin + ARMS[i].x - TURN * u)
+				way.append(dir * lerpf(reach * 0.12, far, u) * CanvasForms.room(Vector2.ZERO, _home, dir, reach))
 			b.ribbon(way, reach * [0.8, 0.6, 0.2][layer], Color(INKS[layer], (1.0 - dry * dry) * [1.0, 0.9, 0.8][layer]), maxf(out - 0.95, dry * 0.6), out)
 
 

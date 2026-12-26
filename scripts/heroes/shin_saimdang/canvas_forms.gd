@@ -29,7 +29,7 @@ static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) 
 	if s.clamp_ratio > 0.0:
 		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r, home))
 	else:
-		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, FoeSpot.SEEK)))
+		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, FoeSpot.SEEK), home))
 
 
 ## 풀리는 먹의 앞 (끝의 몫, 0~1). 처음에 확 나가 끝에서 눌러앉는다. 그림과 피해가 같이 쓴다.
@@ -38,23 +38,33 @@ static func front(k: float) -> float:
 	return 1.0 - u * u
 
 
-static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: float) -> void:
+static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: float, home: Vector2) -> void:
 	if FoeSpot.over(ctx):
 		return
-	SaCanvasFormFx.unroll(ctx, center, reach)
+	SaCanvasFormFx.unroll(ctx, center, reach, home)
 	var dmg := maxi(roundi(s.damage * s.damage_mult * s.unroll_ratio), 1)
 	var done := {}
 	for i in range(1, WAVES + 1):
 		var k := float(i) / WAVES
-		TickDelay.after(ctx.player.get_parent(), SPREAD * k, func() -> void: _wash(ctx, center, reach * front(k), dmg, done))
+		TickDelay.after(ctx.player.get_parent(), SPREAD * k, func() -> void: _wash(ctx, center, reach, front(k), dmg, done, home))
 
 
-## 먹의 앞 안쪽의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
-static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done: Dictionary) -> int:
+## center에서 way 쪽으로 뻗을 수 있는 몫 (0~1): 끌어 조준한 화폭도 영웅(home)에서 340 안에서 끝난다. 그림과 피해가 같이 쓴다. 순수 계산.
+static func room(center: Vector2, home: Vector2, way: Vector2, reach: float) -> float:
+	var off := center - home
+	var along := off.dot(way)
+	var inside := along * along - off.length_squared() + FoeSpot.SEEK * FoeSpot.SEEK
+	return clampf((sqrt(maxf(inside, 0.0)) - along) / maxf(reach, 1.0), 0.0, 1.0)
+
+
+## 먹의 앞(k = 끝까지의 몫) 안쪽, 화면 안의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
+static func _wash(ctx: SkillContext, center: Vector2, reach: float, k: float, dmg: int, done: Dictionary, home: Vector2) -> int:
 	if FoeSpot.over(ctx):
 		return 0
 	var n := 0
-	for en in ctx.enemies_in_radius(center, at):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(center, reach * k), home):
+		if en.global_position.distance_to(center) - ctx.edge_of(en) > reach * k * room(center, home, center.direction_to(en.global_position), reach):
+			continue
 		if done.has(en.get_instance_id()) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable:  # 지금 무적이면 몫을 쓰지 않는다
 			continue
 		done[en.get_instance_id()] = true

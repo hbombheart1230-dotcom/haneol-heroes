@@ -17,7 +17,7 @@ func test_unroll_hits_each_foe_once_inside_the_picture() -> void:
 	_foe(Vector2(0, -300), SOLDIER)
 	_foe(Vector2(-390, 0), SOLDIER)
 	ctx.skill = s
-	CanvasForms._unroll(s, ctx, Vector2.ZERO, minf(s.radius_for(1.0), FoeSpot.SEEK))
+	CanvasForms._unroll(s, ctx, Vector2.ZERO, minf(s.radius_for(1.0), FoeSpot.SEEK), Vector2.ZERO)
 	for i in 40:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
@@ -86,3 +86,22 @@ func _run_off(rb: RunBuild, how: String) -> int:
 			run.tick(1.0 / 60.0)
 	VfxRng.reset()
 	return int((enemies[0] as Enemy).get_meta(&"n"))
+
+
+## 끌어 조준해 옆에 펼친 화폭도 영웅에서 340 안에서 끝난다: 그 너머는 안 맞고 그림도 안 나간다.
+func test_a_steered_scroll_ends_340_from_the_hero() -> void:
+	var rb := _full(&"charge", SWEEP)
+	var s := rb.hero.kit.charge as CanvasSkill
+	var center := Vector2(200, 0)
+	_foe(Vector2(300, 0), SOLDIER)
+	_foe(Vector2(430, 0), SOLDIER)
+	_foe(Vector2(-100, 0), SOLDIER)
+	ctx.skill = s
+	CanvasForms._unroll(s, ctx, center, FoeSpot.SEEK, Vector2.ZERO)
+	for i in 40:
+		await get_tree().physics_frame
+	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 0, 1])
+	for i in 24:
+		var way := Vector2.from_angle(TAU * i / 24.0)
+		assert_float((center + way * FoeSpot.SEEK * CanvasForms.room(center, Vector2.ZERO, way, FoeSpot.SEEK)).length()).is_less(FoeSpot.SEEK + 0.5)
+		assert_float(CanvasForms.room(center, center, way, FoeSpot.SEEK)).is_equal_approx(1.0, 0.001)
