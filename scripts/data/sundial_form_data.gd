@@ -10,7 +10,7 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 ## 바늘의 끝과 축 뒤 뿌리 (px), 도는 내내 굵어지는 바늘의 굵기 (px, 처음 → 끝), 도는 그늘이 바늘 뒤로 벌어지는 각 (라디안, 끝).
 @export var needle_reach: float = 360.0  ## 맞는 끝 340 + 졸병 몸 20
 @export var needle_back: float = 60.0
-@export var omen_thick: Vector2 = Vector2(220, 300)
+@export var omen_thick: Vector2 = Vector2(220, 340)
 @export var omen_wake: float = 1.2
 ## 멎은 바늘: 판에서 떠오르듯 그림자가 처지는 거리 (px, 끝).
 @export var omen_lift: float = 26.0
@@ -42,17 +42,18 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var stab_lock: float = 0.1
 @export var stab_hit: float = 60.0
-## 바늘이 적어도 도는 각, 멎으며 되튀는 각 (라디안), 꽂히기 전 들리는 거리 (px), 내려꽂히는 쪽 (1 아래마다 옆으로).
+## 바늘이 적어도 도는 각, 멎으며 되튀는 각 (라디안), 꽂히기 전 들리는 거리 (px, 몸 반지름의 stab_lift_body배를 더함), 내려꽂히는 쪽 (1 아래마다 옆으로).
 @export var stab_swing: float = 1.2
 @export var stab_kick: float = 0.09
-@export var stab_lift: float = 170.0
-@export var stab_lean: float = 0.42
+@export var stab_lift: float = 150.0
+@export var stab_lift_body: float = 1.5
+@export var stab_lean: float = 0.75
 ## 꽂히는 순간 바늘에 도는 금빛과 그 시간 (초), 바닥에 눕는 그림자의 길이 (바늘의 몫).
 @export var stab_gold: Color = Color(1.0, 0.8, 0.36)
 @export var stab_gold_time: float = 0.22
 @export var stab_shadow: float = 0.6
 ## 꽂힌 뒤 몸 위로 보이는 시간 (초), 꽂힌 자리의 돌·금 크기 (px), 흔들림, 짧은 멎음 (초).
-@export var stab_over: float = 0.05
+@export var stab_over: float = 0.24
 @export var stab_land: float = 240.0
 @export var stab_shake: float = 0.5
 @export var stab_stop: float = 0.08

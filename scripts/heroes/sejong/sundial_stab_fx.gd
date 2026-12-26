@@ -121,9 +121,9 @@ func raised(age: float) -> float:
 	return smoothstep(0.0, 1.0, (age - d.stab_rise) / d.stab_hold)
 
 
-## 내려꽂히는 쪽: 판 쪽 어깨 위에서 비스듬히 아래로.
+## 내려꽂히는 쪽: 늘 왼쪽 어깨 위에서 비스듬히 아래로 (바늘의 두꺼운 배가 몸 바깥을 보고, 몸은 가는 끝만 가린다).
 func plunge() -> Vector2:
-	return Vector2(d.stab_lean * (1.0 if _way.x >= 0.0 else -1.0), 1.0).normalized()
+	return Vector2(d.stab_lean, 1.0).normalized()
 
 
 ## 바늘이 가리키는 쪽: 도는 동안은 판을 돌고, 들리며 아래로 돌아선다.
@@ -134,7 +134,8 @@ func way(age: float) -> Vector2:
 ## 바늘 끝의 자리 (노드 기준, 노드 = 적의 발밑). 도는 동안은 판 가운데에 박힌 채, 들리며 적 머리 위로 옮겨 와, 발밑 (0, 0)에 꽂힌다.
 func tip(age: float) -> Vector2:
 	var spun := home - global_position + way(age) * d.needle_reach
-	return spun.lerp(plunge() * -d.stab_lift * lifted(age), raised(age)) + plunge() * d.stab_dig * dug(age)
+	var high := d.stab_lift + (foe.body_radius * foe.size_mult * d.stab_lift_body if is_instance_valid(foe) else 0.0)
+	return spun.lerp(plunge() * -high * lifted(age), raised(age)) + plunge() * d.stab_dig * dug(age)
 
 
 ## 닿고 나서 더 박힌 몫 (0~1): 닿는 순간의 멈칫(stab_stop)이 풀리며 한 번에 쑥.
