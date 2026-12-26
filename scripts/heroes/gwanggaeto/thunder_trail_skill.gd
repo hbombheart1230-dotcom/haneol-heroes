@@ -214,7 +214,7 @@ class TrailRun extends SkillRun:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		var storm := skill._storm(ctx)
-		var stroke := storm.path_stroke(a, b, skill.width, skill.field_time > 0.0) if storm else []  # 이 돌파의 벼락 한 획
+		var stroke := storm.path_stroke(a, b, skill.width, skill.field_time > 0.0 and skill.width >= GwStroke.FILL_FROM) if storm else []  # 이 돌파의 벼락 한 획
 		var boom_stroke := GwStroke.again(stroke, skill.beats - 1, skill.width) if storm and skill.beats > 2 else stroke  # 마지막 쾅의 획: 남은 벼락은 이것이 길에 남은 것
 		if skill.beats <= 1:
 			for en in targets:
@@ -284,9 +284,11 @@ class TrailRun extends SkillRun:
 				var r := z.radius
 				var along := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
 				var wide := skill.width
+				var boom_at := skill.beat_interval * maxi(skill.beats - 1, 0) + 0.15  # 쾅이 식기 시작하면 감전 지대가 몸 아래에서 이어받는다
 				z.on_tick = func(_n: int) -> void:
 					if is_instance_valid(storm):
-						storm.field_tick(at, r, along, wide, z.interval if z._age + z.interval <= z.duration else 0.0)  # 마지막 뒤에는 남지 않는다
+						storm.field_tick(at, r, along, wide, z.interval if z._age + z.interval <= z.duration else 0.0,  # 마지막 뒤에는 남지 않는다
+							boom_stroke if z._age > boom_at else [])
 			ctx.add_to_world(z, at)
 		finished = true
 		return finished

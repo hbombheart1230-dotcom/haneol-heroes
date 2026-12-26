@@ -183,7 +183,7 @@ func test_full_dash_is_one_stroke_on_its_path() -> void:
 		s.path_beat(stroke, 160.0)
 		assert_int(s._runs.live()).is_equal(1)
 		assert_float(s._runs.data[i].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
-		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
+		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)  # 쾅이 식기 전 (획 없이)
 		assert_int(s._low.live()).is_equal(0)  # 타 사이에 전기 지대가 겹쳐 그리지 않는다
 		s._process(0.09)
 		assert_int(s._runs.live()).is_equal(0)  # 다음 타(0.12초) 전에 졸병이 보인다
@@ -192,7 +192,7 @@ func test_full_dash_is_one_stroke_on_its_path() -> void:
 	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
 	assert_int(s._runs.live() + s._low.live()).is_equal(1)
 	s._process(0.51)
-	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0, 0.0, stroke)
 	assert_int(s._runs.live() + s._low.live()).is_equal(1)
 	assert_float(s._low.data[0].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
 	var looks := {}
@@ -219,19 +219,6 @@ func test_the_trunk_stays_between_the_beats() -> void:
 			assert_int(s._runs.live()).is_between(1, 2)
 	s._process(0.1)
 	assert_int(s._runs.live()).is_equal(0)
-	s.path_run(Vector2.ZERO, Vector2(200, 0), 160.0, stroke, true)
-	s._process(0.3)
-	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35)  # 쾅이 서 있는 동안 친 지대: 꺼질 때 가는 줄이 이어받는다
-	assert_int(s._low.live()).is_equal(0)
-	for f in 10:
-		s._process(0.033)
-		assert_int(s._runs.live() + s._low.live()).is_between(1, 2)
-	s._process(0.03)
-	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35)
-	s._process(0.34)
-	assert_int(s._low.live()).is_equal(1)  # 다음에 칠 때까지
-	s._process(0.1)
-	assert_int(s._low.live()).is_equal(0)
 
 
 ## 완성은 31처럼 폭을 채운 벼락 한 벌이고, 가지 끝까지 맞는 폭 안이다. 쾅은 넷째 장보다 굵다 (메인 12-27).
@@ -251,7 +238,7 @@ func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 	assert_int(s._runs.live()).is_equal(1)  # 31은 셋을 겹쳐 그렸다
 	s._process(0.25)
 	for n in 3:  # 감전 지대: 다음에 칠 때까지 끊기지 않는다
-		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35)
+		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35, stroke)
 		assert_int(s._low.live()).is_between(1, 2)
 		s._process(0.35)
 		assert_int(s._low.live()).is_equal(1)

@@ -256,8 +256,8 @@ void fragment() {
 		col = mix(col, hot.rgb, max(tip * 0.7, flash * 0.75) * sm(b, b * 0.3, d));
 		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * sm(3.0, 6.0, body) * (1.0 - flash * 0.7));
 	} else {  // 나: 가운데만 뜨겁게
-		float wide = k > 3.5 && k < 4.5 && inst.y > 5.5 && trunk > 0.5 ? 0.85 : 0.6;  // 완성: 가운데 줄기가 굵고 희다
-		float c = sm(b * mix(wide, 0.95, flash), b * 0.16, d);
+		float full = k > 3.5 && k < 4.5 && inst.y > 5.5 ? (trunk > 0.5 ? 1.0 : -1.0) : 0.0;  // 완성: 가운데 줄기만 굵고 희게, 가지는 금빛 (모두 희면 판이 된다)
+		float c = full < 0.0 ? 0.6 * sm(b * 0.45, b * 0.1, d) : sm(b * mix(0.6 + 0.25 * full, 0.95, flash), b * 0.16, d);
 		if (heart > 0.5) {
 			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(stand / stand_beat + 0.05), 1.0), 0.0, 1.0);
 			float w = b * mix(0.1, 0.9, hits) * (1.0 + 0.25 * flash);
@@ -266,7 +266,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
-	glow *= k > 3.5 && k < 4.5 && inst.y > 2.5 ? (inst.y > 5.5 ? 0.7 : 0.35) : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
+	glow *= k > 3.5 && k < 4.5 && inst.y > 2.5 ? (inst.y > 5.5 && trunk > 0.5 ? 0.8 : 0.35) : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);

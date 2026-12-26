@@ -35,8 +35,6 @@ var _live_top: GwStormLayer  # 몸 위로 지나가는 것 (꽂히는 창, 튀�
 const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
-var _run_until := -1.0  # 그 벼락이 다 꺼지는 때
-var _rest := Vector3.ZERO  # 가는 줄이 이어받는 때, 그때부터 남는 때까지, 길의 폭
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
 var _shafts: GwStormLayer
@@ -98,7 +96,7 @@ func _ready() -> void:
 	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
 	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
-	_low = _layer(_under, &"run", BOLT, 3, hot.merged({"ebb": Vector2(0.12, 0.3)}))
+	_low = _layer(_under, &"run", BOLT, 6, hot.merged({"ebb": Vector2(0.12, 0.3)}))
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
 	_low_stones = _layer(_under, &"stone", DEBRIS, 4, {"stones": true})
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
@@ -118,10 +116,6 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	if _now >= _rest.x and _now < _rest.y:  # 식는 벼락의 줄기를 가는 줄이 이어받는다 (처음부터 가늘게)
-		var early := FALL + (0.3 if GwStroke.is_full(_last_run) else 0.05)
-		_low.put(_last_run[0], _now, early, GwStroke.look(_last_run[1], _rest.z), 4.0, GwStroke.thick(GwStroke.beat_w(_rest.z, _last_run[1]), _rest.z) + HOLD, early + _rest.y - _now)
-		_rest = Vector3.ZERO
 	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _low_stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
@@ -209,7 +203,6 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0, full: bool = false)
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐 (32, 사용자 "29의 붓 하나").
 func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
-	_run_until = _now + (0.24 if GwStroke.is_full(_last_run) else 0.5)  # 완성: 번쩍임이 식기 시작하면 감전 지대가 몸 아래에서 이어받는다
 	_runs.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), 4.0, GwStroke.thick(GwStroke.run_w(width, _last_run[1]), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
 
 
@@ -222,7 +215,6 @@ const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 
 
 func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 	_last_run = stroke
-	_run_until = _now + 0.2  # 다음 타까지는 전기 지대가 그 위에 겹쳐 그리지 않는다
 	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), 4.0, GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
 
 
@@ -240,20 +232,17 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
 ## (그것은 '벼락 길'). at = 길 가운데, r = 지대 반경, dir = 길 방향. 모두 몸 아래 땅에, 길 방향으로만 흐른다 (가로지르면 적을 덮었다).
-## 맞는 곳은 둥그니 넓은 벼락부터는 칠 때마다 달려간 그 획이 다시 번쩍이고, 원 안은 흩은 갈라짐 셋으로 채운다.
-## hold = 다음에 칠 때까지 (초): 벼락이 식으면 그 줄기가 가는 줄로 이어받는다 (path_beat와 같다).
-func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0, hold: float = 0.0) -> void:
+## 맞는 곳은 둥그니 넓은 벼락부터는 원 안을 흩은 갈라짐 셋으로 채운다.
+## stroke = 그 길을 달려간 완성의 획: 칠 때마다 몸 아래에서 폭을 채워 번쩍였다가, 가운데 줄기로 줄며 다음에 칠 때(hold초)까지 이어진다. 비면 쾅이 아직 서 있어 안 그린다.
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0, hold: float = 0.0, stroke: Array = []) -> void:
 	var fill := width >= FILL_FROM
-	var keep := hold > 0.0 and GwStroke.is_full(_last_run)  # 완성: 칠 때마다 폭을 채웠다가 가운데 줄기로 줄며 다음 타까지
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
 	_count += 1
-	if not fill or _last_run.is_empty():
+	if not fill:
 		_low.put(_along(at - dir * r, at + dir * r), _now, 0.0, VfxRng.range_i(0, GwStormMesh.RUNS - 1), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)
-	elif _now >= _run_until:  # 달려간 그 획이 몸 아래에서 다시 (아직 서 있으면 겹치지 않는다: 한때 벼락은 하나)
-		_low.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), 4.0,
-			GwStroke.thick(GwStroke.beat_w(width, _last_run[1]), width) + (HOLD if keep else 0.0), hold + FALL if keep else (0.42 if GwStroke.is_full(_last_run) else 0.3))
-	if fill and _last_run and not (keep and _now >= _run_until):
-		_rest = Vector3(_run_until - 0.04 if _now < _run_until else _now + 0.26, _now + hold + FALL, width)
+	elif stroke:
+		_low.put(stroke[0], _now, 0.0, GwStroke.look(stroke[1], width), 4.0,
+			GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), hold + FALL if hold > 0.0 else 0.42)
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
 		if fill:

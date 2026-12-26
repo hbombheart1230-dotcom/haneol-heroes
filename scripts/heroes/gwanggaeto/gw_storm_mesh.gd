@@ -171,37 +171,43 @@ static func _wild(b: Ribbons) -> PackedVector2Array:
 
 ## 완성의 벼락 (메인 12-27 "31 완성의 밀도를 폭 160 안에"): 넓은 벼락의 그 줄기 + 31처럼 곁에서 꼬이는 가는 벼락 둘 + 셋에서 폭 끝까지 뻗는 가지.
 ## 31은 세 벌을 겹쳐 그렸다: 여기서는 한 벌이라 그리는 수가 3분의 1이다.
-const SIDE_LIMBS := 14
+## 줄기가 가장 굵고 가지는 가늘게, 두 끝으로 갈수록 짧게: 고르게 채우면 네모난 노란 판이 됐다.
+const SIDE_LIMBS := 9
 
 
 static func _full(b: Ribbons, main: PackedVector2Array) -> void:
 	b.ribbon(main.slice(0, 5), 0.2, 0.9, 0.0, 4.0 / (main.size() - 1), 1.0)
 	b.ribbon(main.slice(4), 0.9, 1.0, 4.0 / (main.size() - 1), 1.0, 1.0)
 	var ways: Array[PackedVector2Array] = [main]
-	for side: float in [-1.0, 1.0]:  # 줄기를 넘나들며 꼬인다
+	for side: float in [1.0, -1.0]:  # 줄기를 넘나들며 꼬인다
 		var pts := jag(Vector2.ZERO, Vector2.RIGHT, 0.12, 5)
 		var far := 0.01
 		for p in pts:
-			far = maxf(far, p.y * side)
-		var k := LIMB * VfxRng.range_f(0.6, 0.75) / far
+			far = maxf(far, absf(p.y))
+		var k := LIMB * VfxRng.range_f(0.5, 0.65) / far * (side if pts[pts.size() / 2].y > 0.0 else -side)
 		for i in pts.size():
-			pts[i].y = clampf(pts[i].y * k, -LIMB * 0.8, LIMB * 0.8)
+			pts[i].y *= k
 		var half_way := pts.size() / 2
-		b.ribbon(pts.slice(0, half_way + 1), 0.08, 0.46, 0.0, 0.5, 0.0)
-		b.ribbon(pts.slice(half_way), 0.46, 0.08, 0.5, 1.0, 0.0)
+		b.ribbon(pts.slice(0, half_way + 1), 0.06, 0.32, 0.0, 0.5, 0.0)
+		b.ribbon(pts.slice(half_way), 0.32, 0.06, 0.5, 1.0, 0.0)
 		ways.append(pts)
-	for i in SIDE_LIMBS:  # 길을 따라 고르게, 양옆 번갈아. 둘에 하나는 폭 끝까지
-		var from := ways[i % 3]
-		var at := clampi(int((0.04 + 0.8 * (i + VfxRng.f()) / SIDE_LIMBS) * from.size()), 1, from.size() - 2)
+	for i in SIDE_LIMBS:  # 길을 따라 양옆 번갈아. 가운데의 긴 것이 폭 끝까지
 		var way := 1.0 if i % 2 == 0 else -1.0
-		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(42.0, 66.0)))
-		var tip := LIMB * (1.0 if i % 4 < 2 else VfxRng.range_f(0.7, 0.9))
-		var length := maxf(tip - way * from[at].y, 0.05) / absf(dir.y)
+		var from := ways[0] if i % 3 < 2 else ways[1 if way > 0.0 else 2]
+		var at := clampi(int((0.05 + 0.8 * (i + VfxRng.range_f(0.2, 0.8)) / SIDE_LIMBS) * from.size()), 1, from.size() - 2)
 		var s0 := float(at) / (from.size() - 1)
-		var limb := jag(from[at], from[at] + dir * length, 0.16, 3)
-		for q in limb.size():
-			limb[q].y = clampf(limb[q].y, -LIMB, LIMB)
-		b.ribbon(limb, 0.4, 0.0, s0, minf(s0 + length * 0.5, 1.0), 0.0)
+		var tip := LIMB * lerpf(0.45, 1.0, sin(PI * clampf(s0 + 0.1, 0.0, 1.0))) * (1.0 if i in [4, 5] else VfxRng.range_f(0.6, 0.95))
+		if i in [4, 5]:
+			tip = LIMB
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(38.0, 64.0)))
+		var rise := maxf(tip - way * from[at].y, 0.06)
+		var limb := jag(from[at], from[at] + dir * rise / absf(dir.y), 0.17, 3)
+		var top := 0.01
+		for q in limb:
+			top = maxf(top, way * (q.y - from[at].y))
+		for q in limb.size():  # 가장 먼 꺾임이 tip에 (넘어서 잘리지 않게)
+			limb[q].y = from[at].y + (limb[q].y - from[at].y) * rise / top
+		b.ribbon(limb, 0.34, 0.0, s0, minf(s0 + rise * 0.6, 1.0), 0.0)
 
 
 ## 길에 밴 벼락 (남은 벼락): 벌 0~2 = 달려간 벼락의 그 줄기, 3~5 = 튀는 벼락이 적과 적을 잇는 줄 (길이 1).
