@@ -94,8 +94,12 @@ func test_choosing_the_attached_finish_does_not_double_it() -> void:
 	_finish(b, &"counter")
 	var auto := FormSides.auto_of(b.hero, &"counter")
 	var before := float(b.hero.kit.counter.get(auto.mods[0].property))
+	var expect := before  # 저절로 붙은 쪽을 골라도 완성 값은 두 번 얹히지 않고, 고른 몫(chosen_mods)만 더해진다
+	for m in auto.chosen_mods:
+		if m.target == &"counter" and m.property == auto.mods[0].property:
+			expect = expect * m.value if m.op == 1 else expect + m.value
 	b.apply(auto)
-	assert_float(float(b.hero.kit.counter.get(auto.mods[0].property))).is_equal_approx(before, 0.0001)
+	assert_float(float(b.hero.kit.counter.get(auto.mods[0].property))).is_equal_approx(expect, 0.0001)
 	assert_bool(b.pending_forms.has(&"counter")).is_false()
 
 
