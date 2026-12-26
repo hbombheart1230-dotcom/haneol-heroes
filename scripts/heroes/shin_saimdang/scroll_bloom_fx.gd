@@ -142,19 +142,19 @@ func _paint_core() -> void:
 		var way := TAU * i / 11.0 + 0.25 * sin(i * 5.0) + _turn
 		var far := r * (0.3 + 0.075 * sin(i * 3.3)) * k * (1.0 + 0.6 * off)
 		var tip := Vector2.from_angle(way + 0.2 * sin(i * 2.1)) * far
-		b.ribbon(PackedVector2Array([tip, Vector2.from_angle(way + 0.12 * sin(i * 2.1)) * far * 0.6, Vector2.from_angle(way) * far * 0.25]), r * 0.034, Color(ink, 0.9 * a))
-		_dot(b, tip, r * 0.036, ink, i)
-		_dot(b, tip - Vector2(0.006, 0.008) * r, r * 0.023, Color(GOLD, a), i)
+		b.ribbon(PackedVector2Array([tip, Vector2.from_angle(way + 0.12 * sin(i * 2.1)) * far * 0.6, Vector2.from_angle(way) * far * 0.25]), r * 0.046, Color(ink, 0.9 * a))
+		_dot(b, tip, r * 0.031, ink, i)
+		_dot(b, tip - Vector2(0.006, 0.008) * r, r * 0.02, Color(GOLD, a), i)
 	for i in 5:
 		_dot(b, Vector2.from_angle(TAU * i / 5.0 + 0.5 + _turn) * r * 0.09, r * 0.022, Color(ink, a * k), i)
 	b.flush(_core, SaBrushBatch.STREAK)
 
 
-## 붓끝으로 찍은 점 (고르지 않은 일곱모).
+## 붓끝으로 찍은 점 (조금 고르지 않은 둥근 점).
 static func _dot(b: SaBrushBatch, at: Vector2, size: float, c: Color, i: int) -> void:
 	var base := b.pts.size()
-	for j in 7:
-		b.pts.append(at + Vector2.from_angle(TAU * j / 7.0) * size * (1.0 + 0.16 * sin(j * 2.6 + i * 1.7)))
+	for j in 12:
+		b.pts.append(at + Vector2.from_angle(TAU * j / 12.0) * size * (1.0 + 0.1 * sin(TAU * j / 6.0 + i * 1.7)))
 		b.uvs.append(FLAT.get_center())
 		b.cols.append(c)
 		if j > 1:

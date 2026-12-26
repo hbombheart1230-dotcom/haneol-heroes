@@ -34,7 +34,7 @@ void fragment() {
 	vec3 col = mix(mix(deep.rgb, mid.rgb, smoothstep(0.05, 0.45, t)), paper.rgb, smoothstep(0.4, 0.95, t));
 	float rim = (1.0 - smoothstep(0.0, 0.10, inside - wob)) * 0.75 * smoothstep(0.3, 0.6, blot) * (1.0 - smoothstep(0.8, 1.0, s));
 	col = mix(col, pool.rgb, rim);
-	a *= 0.96 - 0.22 * smoothstep(0.5, 1.0, t);
+	a *= 0.97 - 0.07 * smoothstep(0.5, 1.0, t);  // 옅은 끝도 바닥의 웅덩이가 비쳐 탁해지지 않게
 	a *= smoothstep(-0.02, 0.16, st.g * 1.4 - s - (grain - 0.5) * 0.5);
 	float cut = gone * 1.05;
 	a *= gone > 0.0 ? smoothstep(cut - 0.12, cut + 0.04, grain * 0.6 + fine * 0.4 + (s - 0.5) * 0.15) * (1.0 - gone * gone * gone) : 1.0;

@@ -108,7 +108,7 @@ func test_the_ink_runs_forward_and_never_repaints() -> void:
 	var was := Feedback.instance
 	Feedback.instance = f
 	f.decals = d
-	var mine := (player.hero.kit.charge as CanvasSkill).final_vfx
+	var mine := (_build(SA, {}).hero.kit.charge as CanvasSkill).final_vfx
 	var young := {"data": mine, "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
 	var other := {"data": SkillVfxData.new(), "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
 	var far := {"data": mine, "pos": Vector2(900, 0), "t": 0.02, "life": 0.55}
