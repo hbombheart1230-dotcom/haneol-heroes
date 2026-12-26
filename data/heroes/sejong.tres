@@ -101,7 +101,7 @@ melee_delay = -1.0
 engage_mult = 1.0
 melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
-; 네 기술의 growth_size (패 v4, 12-24): 패 0장 = 26에서 패 없이 저절로 오르던 크기 (1.0, 해시계는 둥근 끝 340), 4단계 + 넓게 3장 = 둥근 끝 340 (정음진은 고리 + 글자 판정, 성좌진은 줄·별 크기만).
+; 네 기술의 growth_size (패 v4, 12-26): 패 0장 = 1.0 (해시계는 둥근 끝 340), 넓게 장마다의 끝은 test_cards_v4_sejong_reach의 표 (유성 130~188, 정음진 156~272, 성좌진 줄 62~110).
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
 blow = 1
@@ -165,7 +165,7 @@ growth = true
 top_plus_props = PackedStringArray("extra_stars")
 sfx = &"magic"
 icon = ExtResource("i_meteor")
-growth_size = PackedFloat32Array(1, 0.88, 0.77292, 0.67742, 0.59235)
+growth_size = PackedFloat32Array(1, 1, 0.9981, 0.9941, 0.9878)
 crowd_by_wide = PackedFloat32Array(1, 1.31, 1.31, 1.35, 1.35)
 crowd_orbit = 1.07
 boss_by_wide = PackedFloat32Array(1, 1.13, 1.13, 1.1, 1.13)

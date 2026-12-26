@@ -265,7 +265,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			for i in more_twinkles:
 				rake.schedule(en, more_gap * (i + 1), StarForms.line_share(self, en, each), PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
-		elif ctx.hit(en, damage):
+		elif ctx.hit(en, roundi(damage * StarForms.line_k(self, en))):
 			struck[en.get_instance_id()] = true
 			hits += 1
 	ctx.blow_flight = Vector2.ZERO

@@ -95,7 +95,9 @@ func test_top_with_wide_reaches_the_edge() -> void:
 func test_the_meteor_grows_to_the_24_size() -> void:
 	var want := [130.0, 143.0, 157.0, 172.0, 188.0]
 	for n in 5:
-		assert_float(float((await _def("dash", 4, n)).get("radius"))).is_equal_approx(want[n], 0.5)
+		var s := await _def("dash", 4, n)
+		assert_float(float(s.get("radius"))).is_equal_approx(want[n], 0.5)
+		assert_float(float(s.get("fall_size"))).override_failure_message("넓게 %d: 떨어지는 별 그림" % n).is_between(215.0, 236.0)  # 넓게 골라도 그림이 줄지 않는다
 
 
 ## 줄어든 별의 몫은 졸병과 대장이 따로 받는다. 0장은 그대로.

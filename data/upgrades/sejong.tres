@@ -129,7 +129,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"radius"
 op = 1
-value = 1.25
+value = 1.1
 
 [sub_resource type="Resource" id="Up_meteor_wide"]
 script = ExtResource("2_up")
@@ -138,7 +138,7 @@ word = "더 넓게"
 row = &"wide"
 line = "유성이 더 넓게 터진다"
 title = "유성 · 큰 별"
-description = "떨어지는 자리가 25% 넓어진다"
+description = "떨어지는 자리가 10% 넓어진다"
 icon = ExtResource("icon_meteor_wide")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 3
