@@ -89,7 +89,7 @@ func test_twin_canvas_opens_only_on_a_crowd_apart() -> void:
 	for cards: Dictionary in [{}, {&"major_twin": 1}]:
 		enemies.clear()
 		var alone := _build(SA, cards)
-		var e := _foe(Vector2(60, 0), SOLDIER)
+		var e := _foe(Vector2(60, 0))  # 밀려나 먹 자국을 벗어나지 않는 무거운 적
 		var hp := e.health.current
 		var n := await _use(alone, &"charge", 2.4)
 		got.append([n, hp - e.health.current])
