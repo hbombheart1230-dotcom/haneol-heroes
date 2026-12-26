@@ -1516,3 +1516,12 @@ msgstr "Bolt Rush · Shock Trail"
 
 msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
 msgstr "The lingering bolt flashes\nand reaches for foes"
+
+msgid "거듭 베기"
+msgstr "Recut"
+
+msgid "외줄기"
+msgstr "Single Line"
+
+msgid "사방 검기"
+msgstr "Blade Ring"
