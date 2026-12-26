@@ -62,6 +62,17 @@ static var _d: YiBraidData
 @export var burst_keep: float = 0.35  ## 끝에 남는 몸 길이 (길 몫). 꼬리는 앞으로 딸려 간다
 @export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
 
+@export_group("무는 용 (변형): 꼬인 몸들이 물러나 모여 한 마리가 되고, 그 용이 옆에서 파고들어 문다")
+@export var merge_at: float = 0.5  ## 모이는 때 (문 뒤부터 무는 순간까지 가운데 몫). 그 뒤 달려든다
+@export var bite_back: float = 0.74  ## 모였을 때 머리가 물러난 자리 (무는 길 대비)
+@export var bite_len: float = 235.0  ## 무는 길의 길이(px): 과녁이 가까워도 용이 짧아지지 않게
+@export var bite_side: float = 50.0  ## 과녁에 옆에서 파고드는 각(도): 벌린 입이 옆모습으로 보이게
+@export var bite_bend: float = 60.0  ## 몸이 휘는 각(도)
+@export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
+@export var bite_head: float = 1.08  ## 모인 용의 머리 (head_size 배)
+@export var bite_weave: float = 1.3  ## 모이는 동안 남는 꼬임(바퀴)
+@export var bite_stay: float = 0.05  ## 문 채 머무는 시간(초). 그 뒤 split초에 갈라진다
+
 
 static func get_default() -> YiBraidData:
 	if _d == null:

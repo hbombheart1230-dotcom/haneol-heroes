@@ -11,6 +11,9 @@ var n: int = 2
 var wide_k: float = 0.8  ## 넓게 장 수의 한 마리 굵기 몫
 var all_at_once: bool = false  ## 넷째 장·완성: 머리들이 한꺼번에
 var burst_px: float = 0.0  ## 0보다 크면 부서지는 용: 문 뒤 몸째 이만큼 앞으로 터져 나간다
+var line := PackedVector2Array()  ## 무는 용: 모인 용이 과녁을 무는 길 (꼬리·굽이·목, center 기준). 비면 안 문다
+var gather_from: float = 0.0
+var hit_at: float = 0.0
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -36,9 +39,80 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	return fx
 
 
+## 넓게만 채운 무는 용: 휘감은 한 마리 자리에서 바로 이어 그린다 (다 휘감은 때부터).
+static func lone(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> YiDragonBraid:
+	var fx := YiDragonBraid.new()
+	fx.braid = YiBraidData.get_default()
+	fx.n = 1
+	fx.wide_k = 1.0 / YiBraidData.of(fx.braid.thin, 1)
+	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:
+		fx.free()
+		return null
+	fx.body_in = 0.001
+	fx.lift(fx.braid.over_z, 0.0, 0.0)
+	fx._t = fx.last_bite()
+	fx._process(0.0)
+	return fx
+
+
 ## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성, 부서지는 용.
 static func together(s: HaeryongSkill) -> bool:
 	return s.beats > YiBraidData.get_default().most or s.shatter_k > 0.0
+
+
+## 무는 용: 지금부터 after초 뒤 aim(center 기준)을 물도록 몸들이 모인다.
+func gather(aim: Vector2, body_r: float, after: float) -> void:
+	gather_from = _t
+	hit_at = _t + after
+	line = bite_line(braid, aim, body_r, side, data.head_size.x * braid.bite_head * (1.0 - data.head_neck))
+
+
+## 무는 길 (꼬리·굽이·목): 이빨이 과녁 몸 가장자리 안쪽에 닿고, 길이는 늘 같다. head_len = 목에서 이빨까지.
+static func bite_line(b: YiBraidData, aim: Vector2, body_r: float, turn: float, head_len: float) -> PackedVector2Array:
+	var way := bite_way(b, aim, turn)
+	var neck := aim - way * (body_r * 0.4 + head_len)
+	var tail := neck - way.rotated(-turn * deg_to_rad(b.bite_bend)) * b.bite_len
+	return PackedVector2Array([tail, neck - way * b.bite_len * 0.5, neck])
+
+
+static func bite_way(b: YiBraidData, aim: Vector2, turn: float) -> Vector2:
+	return (aim.normalized() if aim.length() > 1.0 else Vector2.RIGHT).rotated(turn * deg_to_rad(b.bite_side))
+
+
+func line_at(u: float) -> Vector2:
+	return line[0].lerp(line[1], u).lerp(line[1].lerp(line[2], u), u)
+
+
+func line_way(u: float) -> Vector2:
+	return (line[1] - line[0]).lerp(line[2] - line[1], u).normalized()
+
+
+## 모이기 시작 0 ~ 무는 순간 1.
+func gather_q() -> float:
+	return clampf((_t - gather_from) / maxf(hit_at - gather_from, 0.001), 0.0, 1.0)
+
+
+## 모인 용의 머리가 무는 길에서 있는 자리: 물러나 있다가 달려든다.
+func lunge_u(q: float) -> float:
+	return lerpf(braid.bite_back, 1.0, pow(smoothstep(braid.merge_at, 1.0, q), 1.5))
+
+
+## 꼬인 몸 way를 무는 길로 옮긴다 (마디마다, 모이는 동안은 아직 감겨 있다).
+func _gathered(i: int, way: PackedVector2Array) -> PackedVector2Array:
+	var q := gather_q()
+	var m := smoothstep(0.0, braid.merge_at, q)
+	var from := 0.45 * clampf((_t - hit_at) / maxf(braid.bite_stay + braid.split, 0.001), 0.0, 1.0)
+	var loose := swing() * (1.0 - smoothstep(0.45, 0.95, q))
+	for k in way.size():
+		var v := float(k) / (way.size() - 1)
+		var u := lerpf(from, lunge_u(q), v)
+		var off := line_way(u).orthogonal() * -loose * sin(weave(i, v)) * smoothstep(0.0, 0.2, v) * smoothstep(0.0, 0.25, 1.0 - v)
+		way[k] = way[k].lerp(line_at(u) + off, m)
+	return way
+
+
+func weave(i: int, v: float) -> float:
+	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
 func _process(delta: float) -> void:
@@ -51,6 +125,8 @@ func _process(delta: float) -> void:
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
 func over(i: int, t: float) -> bool:
+	if not line.is_empty():
+		return t >= hit_at - braid.over_before and t < hit_at + braid.over_after
 	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
 
 
@@ -73,6 +149,8 @@ func last_biter(beats: int) -> int:
 
 
 func life() -> float:
+	if not line.is_empty():
+		return hit_at + braid.bite_stay + braid.split
 	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone)
 
 
@@ -91,6 +169,8 @@ func head_px() -> Vector2:
 
 ## 가운데 줄에서 흔들리는 폭(px).
 func swing() -> float:
+	if n < 2:  # 넓게만 채운 무는 용: 한 마리
+		return 0.0
 	return minf(YiBraidData.of(braid.swing_px, n), (braid.band_max - body_px()) * 0.5)
 
 
@@ -181,28 +261,38 @@ func _draw() -> void:
 	var order := PackedInt32Array()
 	var w := body_px()
 	var run := run_px()
+	var q := gather_q() if not line.is_empty() else 0.0
+	var m := smoothstep(0.0, braid.merge_at, q)
+	w = lerpf(w, braid.bite_body, smoothstep(0.2, 1.0, q))
 	for i in n:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
 			continue
-		var tail := tail_p(i, h, _t)
+		var tail := tail_p(i, h, _t if line.is_empty() else minf(_t, last_bite()))
 		var way := _path(i, tail, h, BODY_SEGS, h)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
 		if burst_px > 0.0 and _t > last_bite():
 			for k in way.size():
 				way[k] += way[k].normalized() * burst_at(i, float(k) / BODY_SEGS)
+		var long := (h - tail) * run
+		if not line.is_empty():
+			way = _gathered(i, way)
+			var real := 0.0
+			for k in BODY_SEGS:
+				real += way[k].distance_to(way[k + 1])
+			long = lerpf(long, real, m)
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)
 			var at := way[k]
 			var tan := (way[mini(k + 1, BODY_SEGS)] - way[maxi(k - 1, 0)]).normalized()
 			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0))
-			var u := skin_u((h - p) * run, w, (h - tail) * run / BODY_SEGS)
+			var u := skin_u((1.0 - v) * long, w, long / BODY_SEGS)
 			pts.append(at - nn)
 			pts.append(at + nn)
 			uvs.append(Vector2(u, 0.0))
 			uvs.append(Vector2(u, 1.0))
-			var front := cos(wind(i, p)) * 0.5 + 0.5
-			var c := col * lerpf(braid.shade, 1.0, front)
+			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
+			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
 			c.a = col.a
 			cols.append(c)
 			cols.append(c)
@@ -222,7 +312,8 @@ func _draw() -> void:
 
 ## up인 머리만 (또는 아닌 머리만) on에 그린다. 뒤에 선 머리가 위 (앞 머리의 목 위로 얼굴이 보여 셀 수 있게).
 func _heads(on: Node2D, up: bool) -> void:
-	for i in n:
+	for k in n:
+		var i := k if line.is_empty() else n - 1 - k  # 모일 때는 앞장선 머리 하나가 맨 위에 남는다
 		if over(i, _t) == up:
 			_head(on, i, _col())
 
@@ -239,8 +330,18 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 	if h <= 0.0:
 		return
 	var at := strand_at(i, h)
-	on.draw_set_transform(at + at.normalized() * burst_at(i, 1.0), head_turn(i, h) - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
+	at += at.normalized() * burst_at(i, 1.0)
+	var turn := head_turn(i, h)
 	var s := head_px() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+	if not line.is_empty():
+		var q := gather_q()
+		if i > 0 and q > braid.merge_at + 0.1:  # 앞장선 머리 뒤로 다 숨었다
+			return
+		var m := smoothstep(0.0, braid.merge_at, q)
+		at = at.lerp(line_at(lunge_u(q)), m)
+		turn = lerp_angle(turn, line_way(lunge_u(q)).angle(), m)
+		s = s.lerp(data.head_size * braid.bite_head, smoothstep(0.2, 1.0, q)) if i == 0 else s * lerpf(1.0, 0.6, m)
+	on.draw_set_transform(at, turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
