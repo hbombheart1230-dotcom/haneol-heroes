@@ -1,0 +1,33 @@
+extends CardsV4Rig
+## 벽력돌파 길 폭 (12-26): 넓게 0~4장 = 97 / 110 / 125 / 142 / 160. 대장이 받는 피해는 그대로, 졸병만 soldier_fill만큼 채운다.
+
+
+func test_each_card_widens_the_path() -> void:
+	SkillGrowthData.mode = 1
+	SkillGrowthData.top_open = true
+	var g := SkillGrowthData.get_default()
+	for k in 5:
+		var s := g.scaled_def(_build(GW, {&"trail_wide": k} if k > 0 else {}).hero.kit.dash as SkillDef) as ThunderTrailSkill
+		assert_float(s.width).override_failure_message("넓게 %d장 %.1f" % [k, s.width]).is_equal_approx([97.0, 110.0, 125.0, 142.0, 160.0][k], 0.6)
+
+
+func test_the_fill_goes_to_soldiers_only() -> void:
+	SkillGrowthData.mode = 0
+	var got := []
+	for fill: bool in [false, true]:
+		enemies.clear()
+		var s := SkillGrowthData.get_default().scaled_def(_build(GW, {&"trail_wide": 3}).hero.kit.dash as SkillDef).duplicate() as ThunderTrailSkill
+		if not fill:
+			s.soldier_fill = PackedFloat32Array()
+		ctx.skill = s
+		player.facing = Vector2.RIGHT
+		var foes := [_foe(Vector2(-60, 0), SOLDIER), _foe(Vector2(-120, 0), BOSS)]
+		var run := s.cast(ctx, 0.0)
+		for i in 120:
+			await get_tree().physics_frame
+			if run and not run.finished:
+				run.tick(1.0 / 60.0)
+		got.append(foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"raw"))))
+	assert_int(got[0][0]).is_greater(0)
+	assert_float(float(got[1][0]) / got[0][0]).is_between(1.3, 1.5)
+	assert_int(got[1][1]).is_equal(got[0][1])
