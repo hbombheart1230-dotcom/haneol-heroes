@@ -24,8 +24,10 @@ func _on_boss(form: StringName) -> Array:
 	var out := []
 	for i in SPOTS:
 		var at := Vector2(-220.0 + 200.0 * i / (SPOTS - 1), (40.0 + 12.0 * (i % 3)) * (1.0 if i % 2 == 0 else -1.0))
+		run_seed = 101 + i
 		var got := await _total(form, [[at, BOSS]], Vector2.from_angle(TAU * i / SPOTS + 1.9) * 190.0)
 		out.append([got, _thunder])
+	run_seed = 3
 	print("[form-dmg] %s 대장 자리마다 %s" % [form if form != &"" else &"완성", out])
 	return out
 
@@ -59,8 +61,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	for f in foes:
 		var e := _foe(f[0], f[1])
 		e.target = player if e.data.is_boss or chase else null
-		if chase:
-			e.ai_seed = run_seed * 31 + enemies.size()
+		e.ai_seed = run_seed * 31 + enemies.size()  # 완성과 변형이 같은 싸움을 하게 (박지 않으면 같은 자리도 돌릴 때마다 달랐다)
 		if not e.data.is_boss and not chase:
 			e.attack = null
 		e.set_physics_process(true)
@@ -78,7 +79,7 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	ctx.skill = d
 	if chase:
 		player.grant_invulnerability(1000.0)
-		FightRng.seed_run(run_seed)
+	FightRng.seed_run(run_seed)
 	VfxRng.seed_for_test(run_seed)
 	seed(run_seed)
 	await get_tree().physics_frame
