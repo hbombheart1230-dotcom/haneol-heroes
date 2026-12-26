@@ -111,3 +111,122 @@ func test_form_comes_before_pair_in_a_row_of_picks() -> void:
 			PairCards.mix(b, {}, hand, rng)
 		assert_str(String(hand[0].side)).is_equal("sweep")
 		assert_bool(hand.any(func(u: UpgradeDef) -> bool: return u.pair.size() == 2)).is_false()
+
+
+## 광개토식 틀 (완성은 side가 빈 셋째 패, 변형 둘은 그 위에 얹힘): 순신 자료를 본떠 가짜로 만든다.
+func _third_card_build() -> Array:
+	var b := _build()
+	b.hero.major_pool = b.hero.major_pool.duplicate(true)
+	var fin: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"sign_storm")[0]
+	fin.side = &""  # 완성 = 쓸어버리기도 몰아치기도 아닌 셋째 패
+	var two: Array[UpgradeDef] = []
+	for s: StringName in [&"sweep", &"focus"]:
+		var u := UpgradeDef.new()
+		u.id = StringName("fake_" + String(s))
+		u.title = "가짜 " + String(s)
+		u.side = s
+		u.form_of = &"tap"
+		u.weight = 0.0
+		u.max_stacks = 1
+		var m := StatMod.new()
+		m.target = &"tap"
+		m.property = &"recut_time"
+		m.op = StatMod.Op.ADD
+		m.value = 1.0
+		u.mods = [m]
+		two.append(u)
+		b.hero.major_pool.upgrades.append(u)
+	return [b, fin, two]
+
+
+func test_third_card_finish_stays_and_both_forms_still_come() -> void:
+	var parts := _third_card_build()
+	var b: RunBuild = parts[0]
+	var fin: UpgradeDef = parts[1]
+	var two: Array = parts[2]
+	_finish(b, &"tap")
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 그대로 붙음
+	assert_bool(b.pending_forms.has(&"tap")).is_true()
+	assert_object(FormSides.auto_of(b.hero, &"tap")).is_null()  # side 없는 완성은 걷을 대상이 아님
+	var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
+	var hand: Array[UpgradeDef] = [normal, normal, normal]
+	assert_str(String(FormSides.mix(b, hand))).is_equal("tap")
+	assert_str(String(hand[0].side)).is_equal("sweep")
+	assert_str(String(hand[1].side)).is_equal("focus")
+	assert_object(hand[2]).is_same(normal)
+	var before := float(b.hero.kit.tap.recut_time)
+	b.apply(two[1])
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 남고
+	assert_float(float(b.hero.kit.tap.recut_time) - before).is_equal_approx(1.0, 0.0001)  # 고른 변형 값이 얹힘
+	assert_bool(b.pending_forms.has(&"tap")).is_false()
+
+
+## 고른 몫 (chosen_mods): 저절로 붙은 쪽을 골라도 값이 더 얹힌다 (32, 메인 12-26: 골라도 1.00배면 쓸모없는 패).
+func test_choosing_the_auto_side_adds_the_chosen_share() -> void:
+	var b := _build()
+	_finish(b, &"charge")
+	var sk := b.hero.kit.charge as BladeStormSkill
+	var auto_deg := sk.side_deg
+	var auto_cuts := sk.side_cuts
+	assert_int(auto_cuts).is_greater(0)  # 완성 = 번지는 바람이 저절로
+	var sweep: UpgradeDef = FormSides.cards(b.hero, &"charge")[0]
+	b.apply(sweep)
+	assert_int(sk.side_cuts).is_equal(auto_cuts)  # 완성 값은 두 번 얹히지 않고
+	assert_float(sk.side_deg).is_greater(auto_deg)  # 고른 몫만 더 얹힌다
+	var b2 := _build()
+	_finish(b2, &"charge")
+	var focus: UpgradeDef = FormSides.cards(b2.hero, &"charge")[1]
+	var sk2 := b2.hero.kit.charge as BladeStormSkill
+	var extra_before := sk2.extra_cuts
+	b2.apply(focus)
+	assert_int(sk2.side_cuts).is_equal(0)  # 번지는 바람은 걷히고
+	assert_int(sk2.extra_cuts).is_greater(extra_before)  # 외줄기의 고른 몫이 얹힌다
+
+
+## 고른 변형 (저절로 붙은 쪽을 그대로 고른 것도) 입은 차례에 남아, 새 사본에 다시 입히면 (적장 사냥의 다음 전장) 고른 몫이 살고 같은 손이 다시 안 뜬다.
+func _carry_keeps_the_auto_side(id: String) -> void:
+	var seen := 0
+	for slot: StringName in SLOTS:
+		var b := _build_of(id)
+		var two := FormSides.cards(b.hero, slot)
+		if two.is_empty() or not SkillRows.on(b.hero):
+			continue
+		var auto := FormSides.auto_of(b.hero, slot)
+		if auto == null:
+			auto = two[0]  # 세종처럼 저절로 붙는 완성이 따로인 영웅: 쓸어버리기를 고른다
+		seen += 1
+		_finish(b, slot)
+		b.apply(auto)
+		assert_bool(b.order.has(auto.id)).override_failure_message("%s %s 차례에 없음" % [id, slot]).is_true()
+		var again := _build_of(id)
+		for card: StringName in b.order:
+			again.apply(FoeHuntCarry.find(again.hero, card))
+		assert_str(String(again.form_taken.get(slot, &""))).is_equal(String(auto.id))
+		assert_bool(again.pending_forms.has(slot)).is_false()
+		for m in auto.mods + auto.chosen_mods:
+			assert_that(again.target_of(m.target).get(m.property)).override_failure_message("%s %s.%s" % [id, slot, m.property]).is_equal(b.target_of(m.target).get(m.property))
+	print("[form-carry] %s 변형 칸 %d" % [id, seen])
+	assert_int(seen).is_equal(4 if id in ["yi_sun_sin", "sejong"] else seen)  # 광개토·사임당은 손에 뜨는 표시가 들어오면 칸이 생긴다
+
+
+func _build_of(id: String) -> RunBuild:
+	var b := RunBuild.new()
+	b.own = false
+	b.hero = _hero(id).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	return b
+
+
+func test_yi_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("yi_sun_sin")
+
+
+func test_gwanggaeto_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("gwanggaeto")
+
+
+func test_sejong_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("sejong")
+
+
+func test_saimdang_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("shin_saimdang")

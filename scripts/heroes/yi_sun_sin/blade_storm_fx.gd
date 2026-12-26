@@ -23,7 +23,10 @@ static func body_dirs(s: BladeStormSkill, m: BodyMotionData, dir: Vector2, total
 	var half := deg_to_rad(s.cone_deg) * 0.35
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
-		dirs.append(dir if s.look and s.look.flurry else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
+		dirs.append(dir if (s.look and s.look.flurry) or s.is_line() else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
+	if s.is_line() and dirs.size() >= 2:  # 외줄기: 막타 때 크게 당겼다 내지르기
+		dirs[dirs.size() - 2] = -dir
+		dirs[dirs.size() - 1] = dir
 	return dirs
 
 
