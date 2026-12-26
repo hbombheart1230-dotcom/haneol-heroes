@@ -5,7 +5,7 @@ extends TrailDamageRig
 
 const ELITE := preload("res://data/enemies/waegun_captain.tres")
 const CHIEF := preload("res://data/enemies/elite_warrior.tres")  # 중장
-const SEEDS := 4  ## 수치를 바꾸면 16으로 다시 잰다 (12-26, 93eabfc3: 떼 1.25 · 대장 0.81 · 대장과 떼 1.19 · 정예 0.94 · 중장 0.88배). 평소에는 넷, 자는 조금 넓게
+const SEEDS := 4  ## 수치를 바꾸면 16으로 다시 잰다 (12-27: 끌기를 완성과 같게 하고 졸병 몫 7 → 5.7). 평소에는 넷, 자는 조금 넓게
 
 
 ## 졸병 열: 내달린 길 둘레 (옆으로 170까지) 흩어져 선다.
