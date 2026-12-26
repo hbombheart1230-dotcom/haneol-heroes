@@ -210,7 +210,7 @@ func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], b
 ## hold = 다음 타까지 (초): 가지는 걷히고 가운데 줄기만 옅고 가늘게 남는다 (통째로 꺼지면 끊겨 보였다, 메인 12-27). 0이면 다음 타 전에 꺼진다.
 const BEAT_LEAD := 0.03
 const HOLD := 32.0  ## 굵기에 더하면 (셰이더): 번쩍인 뒤 줄기만 가는 줄로 남는다
-const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 0.1초 동안 줄기가 맞는 폭의 30%까지
+const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 0.1초 동안 한 뼘 더 굵다
 
 
 func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:

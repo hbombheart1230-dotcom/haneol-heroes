@@ -198,7 +198,8 @@ void fragment() {
 		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
 		tip = 0.0;
 	}
-	float fresh = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	bool filled = k > 3.5 && k < 4.5 && inst.y > 5.5;  // 벽력돌파 완성
+	float fresh = t < 0.0 ? 0.0 : exp(-t * (filled ? 12.0 : 26.0));  // 완성은 타마다 폭 전체가 확 밝아졌다 가라앉는다 (4장보다 어두웠다, 메인 12-27)
 	float cut = 0.0;  // 길에 밴 벼락: 금빛 땅에서 떨어져 보이게 먹 테를 또렷이
 	if (k > 4.5) {
 		t = age - (k > 5.5 ? 0.03 : fall);
@@ -223,6 +224,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= filled ? 1.0 - 0.5 * fresh : 1.0;
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -259,8 +261,8 @@ void fragment() {
 		col = mix(col, hot.rgb, max(tip * 0.7, flash * 0.75) * sm(b, b * 0.3, d));
 		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * sm(3.0, 6.0, body) * (1.0 - flash * 0.7));
 	} else {  // 나: 가운데만 뜨겁게
-		float full = k > 3.5 && k < 4.5 && inst.y > 5.5 ? (trunk > 0.5 ? 1.0 : -1.0) : 0.0;  // 완성: 가운데 줄기만 굵고 희게, 가지는 금빛 (모두 희면 판이 된다)
-		float c = full < 0.0 ? 0.6 * sm(b * 0.45, b * 0.1, d) : sm(b * mix(0.6 + 0.25 * full, 0.95, flash), b * 0.16, d);
+		float full = filled ? (trunk > 0.5 ? 1.0 : -1.0) : 0.0;  // 완성: 가운데 줄기만 굵고 희게, 가지는 금빛 (모두 희면 판이 된다)
+		float c = full < 0.0 ? mix(0.6 * sm(b * 0.45, b * 0.1, d), sm(b * 0.95, b * 0.16, d), flash) : sm(b * mix(0.6 + 0.25 * full, 0.95, flash), b * 0.16, d);
 		if (heart > 0.5) {
 			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(stand / stand_beat + 0.05), 1.0), 0.0, 1.0);
 			float w = b * mix(0.1, 0.9, hits) * (1.0 + 0.25 * flash);
@@ -269,7 +271,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
-	glow *= k > 3.5 && k < 4.5 && inst.y > 5.5 ? (trunk > 0.5 ? 0.8 : 0.35) : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
+	glow *= filled ? mix(trunk > 0.5 ? 0.8 : 0.4, 1.0, flash) : 1.0;  // 완성: 가지마다의 번짐이 늘 겹치면 노란 판이 된다. 치는 순간에만 다 켠다
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
