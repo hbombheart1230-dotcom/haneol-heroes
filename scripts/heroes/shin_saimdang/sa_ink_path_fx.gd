@@ -74,9 +74,10 @@ func _paint() -> void:
 	var b := SaBrushBatch.new()
 	var go := sqrt(clampf(_t / DRAW, 0.0, 1.0))
 	var a := shade()
+	var wet := SaBrushBatch.INK.lerp(SaBrushBatch.VIOLET, 0.3)  # 검은 그림자가 아니라 젖은 보라 먹으로
 	b.ribbon(way, wide, Color(tint, SIDE * a), 0.0, go, true)
 	var late := clampf((_t - DRAW * 0.7) / 0.14, 0.0, 1.0)
 	for t in tails:
-		b.ribbon(t, wide * CORE * 0.7, Color(SaBrushBatch.INK, DARK * a), 0.0, late)
-	b.ribbon(way, wide * CORE, Color(SaBrushBatch.INK, DARK * a), 0.0, go, true)
+		b.ribbon(t, wide * CORE * 0.45, Color(wet, DARK * 0.85 * a), 0.0, late)
+	b.ribbon(way, wide * CORE, Color(wet, DARK * a), 0.0, go, true)
 	b.flush(_low, SaBrushBatch.LINE)

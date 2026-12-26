@@ -264,7 +264,9 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(power())
-	var inner := ctx.enemies_in_radius(center, r * core) if core > 0.0 else []
+	var inner: Array[Enemy] = []
+	if core > 0.0:
+		inner = ctx.enemies_in_radius(center, r * core)
 	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
 		var out := en.global_position - center
