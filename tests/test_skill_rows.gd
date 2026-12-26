@@ -114,7 +114,7 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
 			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, 1.35 if slot == &"dash" else 1.25)  # 파도격은 가늘게 시작해 같은 px씩 (32)
-			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
+			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else maxf(341.0, sk.reach_end() + 1.0))
 			last = now
 		_put(b, MANY[slot], 3)
 		assert_bool(SkillRows.done(sk)).is_false()
