@@ -5,6 +5,8 @@ const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
 const FULL := {&"sundial_long": 3, &"sundial_again": 3, &"sundial_shade": 1}
 
+var spawner: EnemySpawner  ## 구역 번호를 보는 시험만 (SundialForms.zone_of)
+
 
 func _finish(form: StringName, foes: Array) -> Dictionary:
 	var s := _build(SJ, {&"sundial_long": 3, &"sundial_again": 3, &"sundial_shade": 1, form: 1}).hero.kit.counter as SundialSkill
@@ -29,6 +31,7 @@ func _run(fx: Node, secs: float) -> void:
 
 func after_test() -> void:
 	super.after_test()
+	spawner = null
 	for n in get_children():
 		if n is SundialTurnFx or n is SundialStabFx or n is SundialShade or n is TickDelay:
 			n.free()
@@ -78,10 +81,10 @@ func test_turn_goes_round() -> void:
 	assert_array(_hits(r)).is_equal([1, 1, 1])
 
 
-func test_turn_is_weaker_on_bosses() -> void:
+func test_turn_passes_bosses_by() -> void:
 	var r := _finish(&"sundial_turn", [[Vector2(0, 100), BOSS], [Vector2(0, -100), SOLDIER]])
 	_run(r.fx, 3.0)
-	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
+	assert_array(_hits(r)).is_equal([0, 1])
 
 
 func test_stab_hits_only_the_strongest_and_stops_soldiers() -> void:
@@ -106,16 +109,48 @@ func test_stab_misses_a_foe_that_leaps_after_the_lock() -> void:
 		assert_array(_hits(r)).override_failure_message("late %s" % late).is_equal([0 if late else 1])
 
 
-## 바늘은 판 가운데서 떠올라 적의 발밑에 꽂힌다. 층은 적 예고 테와 그 밑 채움보다 아래.
-func test_hand_flies_from_the_plate_to_the_feet() -> void:
+## 그림자는 돌다가 적을 가리키며 멎고, 금빛 획은 바깥에서 발밑으로. 몸 위 빛은 적 예고 테와 그 밑 채움보다 아래.
+func test_shadow_stops_on_the_foe_and_the_stroke_lands_at_the_feet() -> void:
 	var r := _finish(&"sundial_stab", [[Vector2(150, 0), BOSS]])
 	var fx: SundialStabFx = r.fx
-	var a := fx.pose(0.0)
-	assert_float((fx.global_position + Vector2(a.x, a.y)).length()).is_less(1.0)
-	assert_float(fx.pose(fx.land_at()).z).is_equal_approx(PI * 0.5, 0.001)
-	assert_float(absf(fx.pose(fx.land_at()).y)).is_less(30.0)
-	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	assert_float(fx.left(0.0)).is_greater(1.0)
+	assert_float(absf(fx.left(fx.land_at()))).is_less(0.02)
+	assert_vector(fx._way).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)
+	assert_float(fx.tip(0.0).length()).is_greater(300.0)
+	assert_float(fx.tip(fx.land_at()).length()).is_less(1.0)
+	assert_float(fx.global_position.distance_to(r.foes[0].global_position)).is_less(1.0)
+	assert_int(fx._over.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 
 
 func test_no_foe_no_stab() -> void:
 	assert_object(_finish(&"sundial_stab", []).fx).is_null()
+
+
+## 닿는 끝은 몸 가운데까지 340px (몸 너비는 더하지 않는다).
+func test_turn_stops_at_its_reach() -> void:
+	var r := _finish(&"sundial_turn", [[Vector2(336, 0), SOLDIER], [Vector2(344, 0), SOLDIER]])
+	_run(r.fx, 3.0)
+	assert_array(_hits(r)).is_equal([1, 0])
+
+
+## 바늘이 도는 사이 쓰러지거나 구역을 넘기면 변형도, 판이 깨지는 한 방도 나오지 않는다.
+func test_nothing_comes_after_a_fall_or_a_new_zone() -> void:
+	for what: String in ["그대로", "구역", "쓰러짐"]:
+		var s := _build(SJ, {&"sundial_long": 3, &"sundial_again": 3, &"sundial_shade": 1, &"sundial_turn": 1}).hero.kit.counter as SundialSkill
+		spawner = auto_free(EnemySpawner.new())
+		enemies.clear()
+		var foe := _foe(Vector2(60, 0), SOLDIER)
+		ctx.skill = s
+		var waits: Array[TickDelay] = [SundialForms.start(ctx, s, Vector2.ZERO, 1), SundialBreak.start(ctx, s, Vector2.ZERO, {}, 1, 2)]
+		if what == "구역":
+			spawner.zone_gen += 1
+		elif what == "쓰러짐":
+			player.health.current = 0
+		for w in waits:
+			w.set_physics_process(false)
+			w.tick(10.0)
+		var fx := get_children().filter(func(n: Node) -> bool: return n is SundialTurnFx)
+		assert_int(fx.size()).override_failure_message(what).is_equal(1 if what == "그대로" else 0)
+		assert_int(int(foe.get_meta(&"n"))).override_failure_message(what).is_equal(1 if what == "그대로" else 0)
+		for n in fx:
+			n.free()

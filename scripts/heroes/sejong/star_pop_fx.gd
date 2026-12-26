@@ -72,15 +72,20 @@ func pop_at() -> float:
 	return d.wait + d.pop_swell
 
 
+## 빛점이 앉아도 되는 자리: 선의 맞는 폭까지 넣어 마지막 별에서 PICK 안 (메인 12-26).
+func within(p: Vector2) -> bool:
+	return p.distance_to(pts[-1]) <= StrongestFoe.PICK - d.pop_line
+
+
 func _open() -> void:
 	var feet := PackedVector2Array()
 	for p in pts:
-		for en in ctx.enemies_in_radius(p, d.pop_radius):
-			if en.health.is_alive() and not feet.has(en.global_position):
+		for en in StrongestFoe.fair(ctx.enemies_in_radius(p, d.pop_radius), pts[-1]):
+			if en.health.is_alive() and within(en.global_position) and not feet.has(en.global_position):
 				feet.append(en.global_position)
 	nodes = spread(feet, d.pop_apart, d.pop_dots)
 	for p in spread(pts, d.pop_apart, d.pop_dots):  # 적이 적으면 별자리의 별로 채운다
-		if nodes.size() < d.pop_least and spread(PackedVector2Array([p]) + nodes, d.pop_apart, 99).size() > nodes.size():
+		if within(p) and nodes.size() < d.pop_least and spread(PackedVector2Array([p]) + nodes, d.pop_apart, 99).size() > nodes.size():
 			nodes.append(p)
 	nodes = chain(nodes)
 
@@ -106,7 +111,7 @@ func _pop() -> void:
 	var done := {}
 	for i in nodes.size():
 		var a := nodes[maxi(i - 1, 0)]
-		for en in ctx.enemies_near_segment(a, nodes[i], d.pop_line):
+		for en in StrongestFoe.fair(ctx.enemies_near_segment(a, nodes[i], d.pop_line), pts[-1]):  # 화면 안의 적만
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			done[en.get_instance_id()] = true
@@ -115,7 +120,7 @@ func _pop() -> void:
 				hits += 1
 				if not big and en.health.is_alive() and en.launch and not en.launch.active():
 					var way := en.global_position - Geometry2D.get_closest_point_to_segment(en.global_position, a, nodes[i])
-					ComboSteps.launch(en, way.normalized() if way.length_squared() > 1.0 else (nodes[i] - a).orthogonal().normalized(), d.pop_push)
+					ComboSteps.launch(en, way.normalized() if way.length_squared() > 1.0 else ((nodes[i] - a).orthogonal().normalized() if i > 0 else Vector2.UP), d.pop_push)
 	ctx.shake(d.pop_shake)
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_big", 0.0)
@@ -133,8 +138,7 @@ func spot(i: int) -> Vector2:
 
 
 ## 선들: 이어지는 동안은 차례로 뻗고, 번쩍한 뒤에는 가운데가 끊어져 양쪽 점으로 말려 든다.
-func _threads(px: float, c: Color) -> StarThread:
-	var out := StarThread.new()
+func _threads(px: float, c: Color, out := StarThread.new()) -> StarThread:
 	var n := nodes.size() - 1
 	var drawn := clampf((_t - (pop_at() - d.pop_link)) / d.pop_link, 0.0, 1.0) * n
 	var snap := clampf((_t - pop_at() - d.pop_flash) / maxf(d.pop_glow - d.pop_flash, 0.01), 0.0, 1.0)
@@ -156,7 +160,7 @@ func _threads(px: float, c: Color) -> StarThread:
 
 func _draw() -> void:
 	if nodes.size() > 1:
-		_threads(d.pop_ink_px, StarThread.INK).flush(self, StarThread.LINE)
+		_threads(d.pop_ink_px, StarThread.INK, _threads(d.pop_ink_px * StarThread.VEIL_K, StarThread.VEIL)).flush(self, StarThread.LINE)
 
 
 func _draw_light(c: Node2D) -> void:

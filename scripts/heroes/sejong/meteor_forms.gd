@@ -7,7 +7,7 @@ static func finish(s: MeteorSkill, ctx: SkillContext, at: Vector2) -> void:
 	if s.rain_ratio <= 0.0 and s.dive_ratio <= 0.0:
 		s.orbit(ctx)
 		return
-	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+	if not JeongForms.alive(ctx):
 		return
 	if s.dive_ratio > 0.0:
 		var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(at, StrongestFoe.PICK), at))

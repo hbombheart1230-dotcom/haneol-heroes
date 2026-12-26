@@ -19,6 +19,7 @@ var _t := 0.0
 var _end := 0.0
 var _done := {}
 var _ground := Node2D.new()
+var _light: Node2D
 var _ramp: VfxRamp
 
 
@@ -37,6 +38,8 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 	fx.z_as_relative = false
 	fx.z_index = 5
 	p_ctx.add_to_world(fx, at)
+	fx._light = StarThread.light(fx, fx._draw_tails)
+	fx._light.show_behind_parent = true
 	p_ctx.add_to_world(fx._ground, at)
 	SjBrushMesh.under(fx._ground)
 	fx._ramp = s.vfx_impact.ramp if s.vfx_impact else null
@@ -49,10 +52,13 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 ## 떨어질 자리와 닿는 때 (순수): 물결마다 둘레에 고르게, 물결은 안에서 밖으로. 닿는 차례대로.
 static func plan(r: float, f: MeteorFormData, turn: float) -> Array[Vector4]:
 	var out: Array[Vector4] = []
+	var fit := 1.0
+	for w in f.rain_waves.size():
+		fit = minf(fit, (f.rain_edge - f.rain_radius * f.rain_sizes[w]) / (r * f.rain_rings[w]))
 	for w in f.rain_waves.size():
 		var n := f.rain_waves[w]
 		for i in n:
-			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * (1.0 if i % 2 == 0 else 0.88)
+			var p := Vector2.from_angle(turn + w * 0.5 + TAU * i / n) * r * f.rain_rings[w] * fit * (1.0 if i % 2 == 0 else 0.88)
 			out.append(Vector4(p.x, p.y, f.rain_wait + f.rain_fall + f.rain_wave_gap * w + f.rain_scatter * fposmod(i * 0.618, 1.0), f.rain_sizes[w]))
 	out.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z < b.z)
 	return out
@@ -69,16 +75,17 @@ func _physics_process(delta: float) -> void:
 		_land(global_position + Vector2(stars[_landed].x, stars[_landed].y), stars[_landed].w)
 		_landed += 1
 	queue_redraw()
+	_light.queue_redraw()
 	_ground.queue_redraw()
 	if _t >= _end:
 		queue_free()
 
 
 func _land(at: Vector2, size: float) -> void:
-	if ctx.player == null or not is_instance_valid(ctx.player):
+	if not JeongForms.alive(ctx):
 		return
 	ctx.shake(d.rain_shake)
-	for en in ctx.enemies_in_radius(at, d.rain_radius * size):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, d.rain_radius * size), global_position):  # 화면 안의 적만
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true
@@ -94,25 +101,27 @@ func _fall(s: Vector4, k: float) -> Vector2:
 	return Vector2(s.x, s.y) + d.rain_from * (1.0 - k * k)
 
 
-func _draw() -> void:
-	var tails := StarTail.new()
-	var heads: Array[Vector4] = []
+## 꼬리: 가늘고 끝이 뾰족한 흰 붓빛 (꽂히는 별과 같은 결, 메인 12-26 "나무 널빤지"). 닿은 뒤에는 머리까지 따라붙으며 사라진다.
+func _draw_tails(c: Node2D) -> void:
+	var out := StarThread.new()
+	var lag := d.rain_trail / d.rain_fall
 	for s in stars:
 		var k := 1.0 - (s.z - _t) / d.rain_fall
-		if k <= 0.0 or k >= 1.0 + d.rain_trail / d.rain_fall:
+		if k <= 0.0 or k >= 1.0 + lag:
 			continue
-		var lag := d.rain_trail / d.rain_fall
 		var way := PackedVector2Array()
-		for q in 6:  # 닿은 뒤에는 꼬리가 머리까지 따라붙으며 사라진다
+		for q in 6:
 			way.append(_fall(s, clampf(k - lag * q / 5.0, 0.0, 1.0)))
 		if way[0].distance_squared_to(way[5]) > 4.0:
-			tails.add(way, d.rain_tail_px * s.w, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0), false, d.tail_color)
-		if k < 1.0:
-			var at := _fall(s, k)
-			heads.append(Vector4(at.x, at.y, minf(k * 4.0, 1.0), s.w))
-	tails.flush(self)
-	for h in heads:
-		ball(self, art, Vector2(h.x, h.y), tilt, d.rain_px * h.w, h.z)
+			out.line(way, d.rain_tail_px * s.w, Color(StarThread.WHITE, minf(k * 4.0, 1.0) * clampf(1.0 - (k - 1.0) / lag, 0.0, 1.0)), true)
+	out.flush(c, StarThread.LINE)
+
+
+func _draw() -> void:
+	for s in stars:
+		var k := 1.0 - (s.z - _t) / d.rain_fall
+		if k > 0.0 and k < 1.0:
+			ball(self, art, _fall(s, k), tilt, d.rain_px * s.w, minf(k * 4.0, 1.0))
 	draw_set_transform(Vector2.ZERO)
 
 

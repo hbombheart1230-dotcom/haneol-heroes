@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		_aim(delta)
 	if not stamped and _t >= _hit_at:
 		stamped = true
-		if ctx.player and is_instance_valid(ctx.player) and lands() and JeongForms.strike(ctx, foe, damage, true):
+		if JeongForms.alive(ctx) and lands() and JeongForms.strike(ctx, foe, damage, true):
 			hits += 1
 			ctx.shake(d.stamp_shake)
 	var up := _t >= _hit_at - d.stamp_down and _t < _hit_at + d.stamp_press

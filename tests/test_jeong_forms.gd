@@ -251,3 +251,31 @@ func test_each_side_wins_in_its_own_place() -> void:
 	assert_int(raw[&"jeong_stamp"][0]).is_less(raw[&""][0])
 	assert_float(raw[&"jeong_stamp"][1]).is_greater(raw[&""][1])
 	assert_float(raw[&"jeong_gale"][1]).is_less(raw[&""][1])
+
+
+## 영웅이 쓰러진 뒤에는 이미 나온 글자도 치지 않고, 새로 나오지도 않는다.
+func test_forms_stop_when_the_hero_falls() -> void:
+	for form: StringName in [&"jeong_gale", &"jeong_stamp"]:
+		var r := _finish(form, [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])
+		player.health.current = 0
+		_run(r.fx[0], 3.0)
+		assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).override_failure_message(String(form)).is_equal([0, 0])
+		JeongForms.finish(r.s, ctx, Vector2.ZERO)
+		assert_int(_fx().size()).is_equal(0)
+
+
+## 끝마무리를 이미 찍은 고리가 스러지는 사이 대장이 떨쳐도 한 번 더 찍지 않는다.
+func test_a_fading_ring_does_not_stamp_twice() -> void:
+	var s := _build(SJ, {&"jeong_wide": 3, &"jeong_dmg": 3, &"glyph_burst": 1, &"jeong_stamp": 1}).hero.kit.tap as JeongeumSkill
+	enemies.clear()
+	var foe := _foe(Vector2(40, 0), BOSS)
+	ctx.skill = s
+	var o := OrbitGlyphs.new()
+	o.show_only = true
+	o.set_physics_process(false)
+	add_child(o)
+	JeongForms.arm(o, s, ctx)
+	o.fade_out(0.15)
+	assert_int(_fx().size()).is_equal(1)
+	o.shatter(foe)
+	assert_int(_fx().size()).is_equal(1)
