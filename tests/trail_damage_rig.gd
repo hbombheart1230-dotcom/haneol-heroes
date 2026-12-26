@@ -3,7 +3,7 @@ extends CardsV4Rig
 ## 도우미 (시험 없음): 벽력돌파 변형의 총 피해. 끌어오기가 승패를 가르므로 졸병도 진짜로 끌려오게 (물리 켬, 쫓지는 않음). 지대가 다 사라질 때까지 돌린다.
 
 const DT := 1.0 / 60.0
-const SPOTS := 12  ## 대장이 서는 자리 수 (여섯이면 한 자리에 배율이 크게 흔들렸다)
+const SPOTS := 24  ## 대장이 서는 자리 수 (여섯·열둘이면 한 자리에 배율이 크게 흔들렸다)
 const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1}
 const BODY := 120  ## 쓰러지는 때를 어림할 졸병 체력
 const PATH := 260.0  ## 내달린 길의 길이 (px, 끝 = 원점)
@@ -19,7 +19,7 @@ var _down_at := PackedFloat32Array()  # 졸병 체력이 BODY였다면 쓰러졌
 var _clock := 0.0
 
 
-## 길 옆 열두 자리에 선 대장 하나 (내달려 지나친 대장). 영웅은 자리마다 다른 쪽으로 걷고 대장은 쫓아온다. 반환: 자리마다 [총 피해, 천둥 몫].
+## 길 옆 여러 자리(SPOTS)에 선 대장 하나 (내달려 지나친 대장). 영웅은 자리마다 다른 쪽으로 걷고 대장은 쫓아온다. 반환: 자리마다 [총 피해, 천둥 몫].
 func _on_boss(form: StringName) -> Array:
 	var out := []
 	for i in SPOTS:

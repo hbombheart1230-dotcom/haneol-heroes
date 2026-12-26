@@ -19,6 +19,7 @@ static func _crowd(rng: RandomNumberGenerator) -> Array:
 ## 그 판의 [완성, 변형] 합과 변형/완성 배율, 씨앗마다의 배율.
 func _pair(what: String, lone: Array) -> float:
 	var sums := [0, 0]
+	var first := 0  # 변형의 천둥 몫: 나머지가 남은 길의 몫
 	var each := []
 	for s in SEEDS:
 		run_seed = 101 + s
@@ -31,11 +32,12 @@ func _pair(what: String, lone: Array) -> float:
 		var walk := Vector2.from_angle(rng.randf() * TAU) * 190.0
 		var full := await _total(&"", foes, walk)
 		var form := await _total(&"trail_spread", foes, walk)
+		first += _thunder
 		sums[0] += full
 		sums[1] += form
 		each.append(snappedf(float(form) / maxi(full, 1), 0.01))
 	var k := float(sums[1]) / maxi(sums[0], 1)
-	print("[form-dmg] 움직이는 %s 완성 %d 변형 %d %.2f배 씨앗마다 %s" % [what, sums[0], sums[1], k, each])
+	print("[form-dmg] 움직이는 %s 완성 %d 변형 %d (천둥 %d) %.2f배 씨앗마다 %s" % [what, sums[0], sums[1], first, k, each])
 	return k
 
 
