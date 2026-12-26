@@ -95,7 +95,7 @@ static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> 
 
 ## 순신 기술의 한 붓: 파도격이 쓰는 물결 그림 (흰 물마루 + 쪽빛 몸). 회색 매화 붓(brush_stroke)이 아니다 (12-26 잿빛).
 static func wave() -> Texture2D:
-	return load("res://assets/vfx/wave_band.png") as Texture2D
+	return load("res://assets/vfx/wave_band_indigo.png") as Texture2D
 
 
 ## 잔 칼 한 획 (p = place()): 31의 이어진 초승달 모양 (BladeCutFx), 색·붓결만 파도 붓 (BladeCutData.brush).
