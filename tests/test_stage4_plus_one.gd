@@ -71,8 +71,9 @@ func test_every_skill_adds_one_at_top() -> void:
 						assert_bool(false).override_failure_message("%s %s %s: 개수 칸 아님" % [id, d.id, p]).is_true()
 			for p in DAMAGE_PROPS:  # 한 번 치는 피해 숫자는 그대로
 				if p in d:
-					if d is BladeStormSkill and p in ["min_damage", "max_damage"]:  # 32 한 붓: 칼바람은 넓게 장 수마다 칼 피해 몫이 표(stage_dmg_k)로 오른다 — 4단계 '하나 더'가 숫자를 바꾸는 게 아니라 단계표 몫. 약해지지만 않으면 된다
-						assert_int(int(hi.get(p))).override_failure_message("%s %s %s" % [id, d.id, p]).is_greater_equal(int(d.get(p)))
+					if d is BladeStormSkill and p in ["min_damage", "max_damage"]:  # 32 한 붓: 칼바람은 넓게 장 수마다 칼 피해 몫이 표(stage_dmg_k, 완성은 done_dmg_k)로 오른다 — 4단계 '하나 더'가 바꾸는 게 아니라 단계표 몫이라, 표의 값과 같은지로 본다 (표와 게임이 어긋나면 여기서 잡힌다)
+						var want := [roundi(float(d.get(p)) * (d as BladeStormSkill).done_dmg_k), roundi(float(d.get(p)) * (d as BladeStormSkill).stage_dmg_k[-1])]  # 맨 위 단계 몫: 완성(done_dmg_k) 또는 단계표 끝
+						assert_bool(int(hi.get(p)) in want).override_failure_message("%s %s %s: %s 가 표의 값 %s 와 다름" % [id, d.id, p, hi.get(p), want]).is_true()
 						continue
 					assert_int(int(hi.get(p))).override_failure_message("%s %s %s" % [id, d.id, p]).is_equal(int(d.get(p)))
 
