@@ -1,6 +1,7 @@
 extends SceneTree
 ## 전장 사건(눈보라·눈사태·소용돌이) 영상: 제 전장의 진짜 main에서 사건 하나를 부르고 5초. 적 셋은 서 있고 하나는 친다 (예고와 겹친 모습).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/event_clip.gd -- <out 폴더> <전장 id> <영웅 id> <사건 자료 이름> <적>…
+## 사건 이름 뒤 @각도 = 바람 방향 (도). HH_EVENT_AT=69.200.392 = 이 틀만 f_069.png로 (예고는 30틀부터), 비면 모두.
 ## f_000.png (30분의 1초마다). 줄: EV <틀> <때> draws <n> prims <n>, 사건 자리는 EVAT
 
 
@@ -37,7 +38,12 @@ func _run() -> void:
 	var fire := a[3].ends_with("+fire")  # 들불도 함께: 불과 불씨 예고가 위에 보이는지
 	if fire:
 		list.append(load("res://data/stages/hazards/manchuria_fire.tres"))
-	list.append(load("res://data/stages/hazards/%s.tres" % a[3].trim_suffix("+fire")))
+	var id := a[3].trim_suffix("+fire").split("@")
+	var d := load("res://data/stages/hazards/%s.tres" % id[0]) as BattleEventData
+	if id.size() > 1:
+		d.angle_deg = float(id[1])
+		d.angle_jitter_deg = 0.0
+	list.append(d)
 	host.setup(list)
 	for i in 4:
 		await process_frame
@@ -54,7 +60,8 @@ func _run() -> void:
 				e.attack.hold(9999.0)
 	for i in 50:
 		await process_frame
-	for f in 330:
+	var at := OS.get_environment("HH_EVENT_AT").split(".", false)
+	for f in (int(at[-1]) + 1 if at else 330):
 		p.grant_invulnerability(9999.0)
 		if fire and f == 60:
 			var g := host.get_child(0) as GrassFire
@@ -70,6 +77,9 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		print("EV %d %s draws %d prims %d" % [f, "warn" if ev.clock.warning() else ("on" if ev.strikes > 0 else "idle"),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
-		if f % 2 == 0:
+		if at:
+			if at.has(str(f)):
+				root.get_texture().get_image().save_png("%s/f_%03d.png" % [a[0], f])
+		elif f % 2 == 0:
 			root.get_texture().get_image().save_png("%s/f_%03d.png" % [a[0], f / 2])
 	quit()
