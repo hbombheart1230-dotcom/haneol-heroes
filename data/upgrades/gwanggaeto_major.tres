@@ -262,7 +262,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"field_spread"
 op = 0
-value = 1.0
+value = 1.1875
 
 [sub_resource type="Resource" id="Mod_trail_spread_1"]
 script = ExtResource("3_mod")
