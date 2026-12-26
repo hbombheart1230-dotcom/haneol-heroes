@@ -9,7 +9,7 @@ const SIDE := 0.34          ## 옅은 먹의 진하기
 const DARK := 0.86
 const TAILS: Array[int] = [0, 2, 3, 4]  ## 넓게 1~4장: 끝에서 갈라지는 가는 획
 const FAN: Array[float] = [-0.34, 0.27, -0.13, 0.46, -0.52, 0.1]  ## 갈라지는 각
-const OUT: Array[float] = [0.62, 0.72, 0.9, 0.55, 0.5, 1.0]       ## 갈라진 획의 길이 (폭에 견줌)
+const OUT: Array[float] = [0.8, 0.95, 1.1, 0.75, 0.7, 1.25]       ## 갈라진 획의 길이 (폭에 견줌)
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 
 var way := PackedVector2Array()
@@ -77,6 +77,6 @@ func _paint() -> void:
 	b.ribbon(way, wide, Color(tint, SIDE * a), 0.0, go, true)
 	var late := clampf((_t - DRAW * 0.7) / 0.14, 0.0, 1.0)
 	for t in tails:
-		b.ribbon(t, wide * CORE * 0.55, Color(SaBrushBatch.INK, DARK * 0.8 * a), 0.0, late)
+		b.ribbon(t, wide * CORE * 0.7, Color(SaBrushBatch.INK, DARK * a), 0.0, late)
 	b.ribbon(way, wide * CORE, Color(SaBrushBatch.INK, DARK * a), 0.0, go, true)
 	b.flush(_low, SaBrushBatch.LINE)

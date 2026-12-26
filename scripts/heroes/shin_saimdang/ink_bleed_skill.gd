@@ -81,7 +81,7 @@ func finale_k() -> float:
 
 ## 길의 먹: 29의 그 띠, 넓게 1장부터는 그 위에 붓길 한 줄. 앞 번짐의 붓길(line[0])은 걷힌다.
 func _strip(ctx: SkillContext, a: Vector2, b: Vector2, line: Array) -> void:
-	ctx.strip(a, b)
+	ctx.strip(a, b, vfx_impact.strip_width * vfx_impact.size_mult(0) * art_k() if vfx_impact and wide_cards() > 0 else -1.0)
 	for old: Variant in line:
 		if is_instance_valid(old):
 			(old as SaInkPathFx).leave()
@@ -110,18 +110,28 @@ func _pool(ctx: SkillContext, dmg: float) -> DamageZone:
 	return z
 
 
-## 완성이면 길 끝의 같은 먹 꽃이 오래 핀다 (그림 한 벌만 미리 만들어 둔다).
-func _bloom_of(v: SkillVfxData) -> SkillVfxData:
-	if v == null or not washed():
+## 0장보다 몇 배 넓은 먹인가 (띠와 꽃 그림도 맞는 폭만큼만 커진다).
+func art_k() -> float:
+	return width / _lay_width() if wide_cards() > 0 else 1.0
+
+
+## 넓게를 고른 먹 꽃: 공통 성장 배율 대신 0장 크기 × 폭의 배율. stay = 완성의 길 끝 꽃 (오래 핀다). 장 수마다 한 벌만 만들어 둔다.
+func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
+	var long := stay and washed()
+	if v == null or (wide_cards() == 0 and not long):
 		return v
-	if not _grown.has(v):
+	var key := [v, vfx_level, long]
+	if not _grown.has(key):
 		var g := v.duplicate() as SkillVfxData
-		g.decal_time *= wash_stay
-		_grown[v] = g
-	return _grown[v]
+		if wide_cards() > 0:
+			g.decal_size *= art_k() * v.size_mult(0) / maxf(v.size_mult(vfx_level), 0.01)
+		if long:
+			g.decal_time *= wash_stay
+		_grown[key] = g
+	return _grown[key]
 
 
-var _grown := {}
+static var _grown := {}
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -169,7 +179,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if ctx.hit(en, roundi(finale_damage * finale_k()), false):
 				n += 1
 	if finale_vfx:
-		Feedback.vfx_burst(finale_vfx, at, Vector2.ZERO, vfx_level, z.cur_radius())
+		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, vfx_level, z.cur_radius())
 	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
 		ctx.hit_stop(finale_stop)
@@ -214,12 +224,13 @@ func blooms(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 	var host: Node = ctx.player.get_parent()  # 판 동안 남는 무대 (틱 시계: 멈춤·느려짐과 같이)
 	var n := maxi(bloom_count, 1)
 	var lv := vfx_level
-	var big := _bloom_of(end_bloom_vfx)
+	var small := _bloom_of(bloom_vfx)
+	var big := _bloom_of(end_bloom_vfx, true)
 	for i in n:
 		var at := a.lerp(b, (i + 0.5) / n)
 		var k := i
 		TickDelay.after(host, bloom_gap * i, func() -> void:
-			Feedback.vfx_burst(bloom_vfx, at, b - a, lv)
+			Feedback.vfx_burst(small, at, b - a, lv)
 			if bloom_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(bloom_sfx, 0.0, 1.0 + 0.06 * k))
 	if end_bloom_vfx:
