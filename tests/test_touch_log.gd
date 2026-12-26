@@ -90,6 +90,55 @@ func test_refused_dash_is_logged_as_refused() -> void:
 	assert_str(str(l.rows[1].back())).is_equal("나감")
 
 
+
+## 누름·뗌 줄에만 다섯 칸이 더 붙는다: 걸린 시작 시간(톡 뒤엔 길다), 설정, 내닫기 칸, 모으기 쿨, 영웅 상태. 뗌은 나가기 전 값. 끌기 줄은 13칸 그대로.
+## 기록을 붙인 판과 안 붙인 판의 기술은 같다. 옛 읽기(앞 13칸)는 그대로 읽힌다.
+func test_press_rows_carry_hold_sense_charges_cooldown_state() -> void:
+	var casts: Array = []
+	for logged: bool in [false, true]:
+		var r: Node = auto_free(preload("res://tests/charge_cancel_rig.gd").new())
+		add_child(r)
+		r.setup("yi_sun_sin")
+		var send := func(e: InputEvent, t: float) -> void:
+			if logged:
+				l.before(e, r.ctrl)
+			r.ctrl.handle_event(e, t)
+			if logged:
+				l.note(e, t, "-", {}, r.caster)
+		for step: Array in [[true, 1.0], [false, 1.08], [true, 1.2], [false, 2.6], [true, 4.0], [null, 4.02], [false, 4.3]]:
+			if step[1] == 4.0:
+				r.player.knock.start(HeroKnockData.Knock.FLY, Vector2.LEFT, HeroKnockData.new())
+				r.player.dash.charges = 1
+			var e: InputEvent
+			if step[0] == null:
+				e = InputEventScreenDrag.new()
+				e.position = Vector2(440, 900)  # 걷기로 바뀜
+			else:
+				e = InputEventScreenTouch.new()
+				e.position = Vector2(400, 900)
+				e.pressed = step[0]
+			send.call(e, step[1])
+		casts.append(r.casts)
+	assert_array(casts[1]).is_equal(casts[0])
+	assert_array(casts[1]).contains([SkillCaster.Slot.CHARGE])
+	assert_array(l.rows.map(func(x: Array) -> int: return x.size())).is_equal([18, 18, 18, 18, 18, 13, 18])
+	var kit: SkillKit = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit
+	assert_float(float(l.rows[0][13])).is_equal_approx(kit.gesture_hold_threshold, 0.001)
+	assert_float(float(l.rows[2][13])).is_equal_approx(kit.gesture_mash_hold_threshold, 0.001)
+	assert_float(float(l.rows[3][13])).is_equal_approx(kit.gesture_mash_hold_threshold, 0.001)
+	assert_int(l.rows[2][14]).is_equal(GameSettings.charge_start)
+	assert_float(l.rows[3][16]).is_equal(0.0)  # 떼면서 쓴 쿨은 그다음 누름부터
+	assert_float(l.rows[4][16]).is_greater(0.0)
+	assert_int(l.rows[4][15]).is_equal(1)
+	assert_str(l.rows[3][17]).is_equal("-")
+	assert_str(l.rows[4][17]).is_equal("날림")
+	assert_str(l.rows[6][13]).is_equal("")  # 걷기로 바뀐 누름
+	l.write()
+	var lines := Array(FileAccess.get_file_as_string(l.path).split("\n", false)).filter(func(x: String) -> bool: return not x.begins_with("#"))
+	assert_str(lines[0]).starts_with("ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev,dash,")
+	assert_array(lines.map(func(x: String) -> int: return x.split(",").size())).is_equal([18, 18, 18, 18, 18, 18, 13, 18])
+
+
 ## headless(시뮬·시험)에선 HitRecordLog.force를 켠 판에서도 붙지 않는다: 노드도 기록도 없다.
 func test_never_attaches_headless_even_when_forced() -> void:
 	if DisplayServer.get_name() != "headless":

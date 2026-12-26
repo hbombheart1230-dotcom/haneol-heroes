@@ -10,17 +10,22 @@ extends Node
 const DIR := "user://touchlog"
 ## 고리 버퍼 줄 수 (60Hz로 계속 끌어도 2분, 약 500KB).
 const MAX_ROWS := 8000
-const COLUMNS := "ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev,dash"
+const COLUMNS := "ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev,dash,hold,sense,ch,cd,hero"
+## 누름·뗌·취소 줄(d·u·c)에만 더 붙는 다섯 칸 (12-26 '모으기가 안 된 까닭'): 이번 누름에 걸린 모으기 시작 시간(초, 빈칸 = 손짓 누름이 아님·이미 걷기로 바뀜),
+## 설정 '기 모으기 시작' 단계(0부터), 찬 내닫기 칸, 모으기 쿨 남은 초, 영웅 상태(쓰러짐·삼킴·날림·맞음, 없으면 -).
+## 뗌·취소 줄은 그 이벤트를 다루기 전 값이다 (떼면서 나간 모으기·내닫기가 쿨과 칸을 바꾸기 전). 끌기·고르기 줄은 예전처럼 13칸.
+const PRESS_FORMAT := ",%s,%d,%d,%.2f,%s"
 
 static var dir := DIR
 
-## [시각 ms, 앞 프레임부터 지난 ms, 종류 d/m/u/c, 손가락, x, y, 상태, 판정, 거리, 속도, 필요 속도, 직전 속도, 내닫기 나감/막힘]
+## [시각 ms, 앞 프레임부터 지난 ms, 종류 d/m/u/c, 손가락, x, y, 상태, 판정, 거리, 속도, 필요 속도, 직전 속도, 내닫기 나감/막힘] + 누름·뗌 줄은 PRESS_FORMAT 다섯 칸
 var rows: Array = []
 var path := ""
 var _at := 0
 var _frame_ms := 0.0
 var _dirty := false
 var _main: Node
+var _press: Array = []
 
 
 ## HitRecordLog.force(시뮬이 켠다)와 상관없이 headless에선 늘 꺼짐: 시뮬 판에 노드 하나도 더하지 않는다.
@@ -50,8 +55,37 @@ func _process(_delta: float) -> void:
 	_frame_ms = Time.get_ticks_usec() / 1000.0
 
 
+## 이벤트를 다루기 전에 TouchController가 부른다: 누름·뗌이면 다섯 칸을 떠 둔다 (끌기는 아무것도 안 함, 읽기만).
+func before(event: InputEvent, tc: TouchController) -> void:
+	_press = []
+	if not event is InputEventScreenTouch:
+		return
+	var c := tc.skill_caster
+	_press = [hold_of(c, (event as InputEventScreenTouch).index), GameSettings.charge_start,
+		tc.player.dash.charges if tc.player and tc.player.dash else -1,
+		c.cooldown_left(SkillCaster.Slot.CHARGE) if c else 0.0, hero_state(tc.player)]
+
+
+## 그 손가락의 손짓 누름에 걸린 모으기 시작 시간 (없으면 빈 글).
+static func hold_of(c: SkillCaster, index: int) -> String:
+	return "%.3f" % c.input.threshold() if c and c.input.is_from(SkillInput.Source.GESTURE) and c.input.index == index else ""
+
+
+static func hero_state(p: Player) -> String:
+	if p == null:
+		return "-"
+	if p.is_dead():
+		return "쓰러짐"
+	if p.hinder.locked():
+		return "삼킴"
+	if p.knock.active():
+		return "날림"
+	return "맞음" if p.hurt_time_left() > 0.0 else "-"
+
+
 ## 이벤트를 다 처리한 뒤 TouchController가 부른다. check = 이번 이벤트에서 새로 난 판정 (없으면 빈 것), state = 손짓 상태 글자.
-func note(event: InputEvent, time: float, state: String, check: Dictionary) -> void:
+## caster = 누름 줄의 시작 시간을 읽을 곳 (누른 뒤에야 정해진다).
+func note(event: InputEvent, time: float, state: String, check: Dictionary, caster: SkillCaster = null) -> void:
 	var ms := time * 1000.0
 	var row := [ms, ms - _frame_ms if _frame_ms > 0.0 else 0.0, "m", 0, 0.0, 0.0, state, check.get("result", ""),
 		check.get("dist", 0.0), check.get("speed", 0.0), check.get("need", 0.0), check.get("prev", 0.0), check.get("dash", "")]
@@ -61,6 +95,11 @@ func note(event: InputEvent, time: float, state: String, check: Dictionary) -> v
 		row[3] = t.index
 		row[4] = t.position.x
 		row[5] = t.position.y
+		if not _press.is_empty():
+			if t.pressed:
+				_press[0] = hold_of(caster, t.index)
+			row.append_array(_press)
+			_press = []
 	elif event is InputEventScreenDrag:
 		var g := event as InputEventScreenDrag
 		row[3] = g.index
@@ -115,7 +154,7 @@ func write() -> void:
 		f.store_line("# " + s)
 	f.store_line(COLUMNS)
 	for r: Array in all:
-		f.store_line("%.1f,%.1f,%s,%d,%.1f,%.1f,%s,%s,%.0f,%.0f,%.0f,%.0f,%s" % r)
+		f.store_line("%.1f,%.1f,%s,%d,%.1f,%.1f,%s,%s,%.0f,%.0f,%.0f,%.0f,%s" % r.slice(0, 13) + (PRESS_FORMAT % r.slice(13) if r.size() > 13 else ""))
 	f.close()
 	_dirty = false
 	_prune()
