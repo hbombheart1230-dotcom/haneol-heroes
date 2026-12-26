@@ -249,20 +249,28 @@ property = &"blade_life"
 op = 1
 value = 1.1
 
+; 32: 장마다 10도씩 더 벌린다 (140 → 180도, 등 뒤로는 안 감). 획은 YiBowStroke로 휜다.
+[sub_resource type="Resource" id="Mod_counter_power_v3"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"cone_deg"
+op = 0
+value = 10.0
+
 [sub_resource type="Resource" id="Up_counter_power"]
 script = ExtResource("2_up")
 id = &"counter_power"
-word = "더 멀리"
+word = "더 넓게"
 row = &"wide"
-line = "울돌목이 더 멀리 닿는다"
+line = "울돌목이 더 넓게 벤다"
 title = "울돌목 · 칼물결"
-description = "반격 범위 +8%
+description = "반격이 더 넓게 벤다
 검기가 10% 더 멀리"
 icon = ExtResource("icon_counter_power")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_power_v1"), SubResource("Mod_counter_power_v2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_power_v1"), SubResource("Mod_counter_power_v2"), SubResource("Mod_counter_power_v3")])
 
 [sub_resource type="Resource" id="Mod_counter_window_0"]
 script = ExtResource("3_mod")
