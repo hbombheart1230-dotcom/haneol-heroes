@@ -66,7 +66,7 @@ func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
 		if not few:
 			break
-		spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 55078c19: 1.16배)
+		spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 93eabfc3: 1.11배)
 		var with_pair := await _on_boss(&"pair_road")
 		var alone := await _on_boss(&"")
 		k["대장 하나"] = float(_sum(with_pair)) / maxi(_sum(alone), 1)
