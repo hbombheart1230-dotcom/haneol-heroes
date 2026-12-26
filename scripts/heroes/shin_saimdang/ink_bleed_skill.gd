@@ -189,7 +189,7 @@ func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 		if ctx.fx:
 			ctx.fx.add_slash(b, at, 10.0, splash_delay, Color(fx_color, 0.6))  # 튀어 나가는 먹 줄기
 		TickDelay.after(host, splash_delay, func() -> void:
-			if not is_instance_valid(ctx.player):
+			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			var z := DamageZone.new()
 			z.ctx = ctx

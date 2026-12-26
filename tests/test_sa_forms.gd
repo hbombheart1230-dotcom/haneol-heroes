@@ -325,12 +325,15 @@ func test_spatter_stays_around_the_hero_when_the_dash_aims_far() -> void:
 	assert_int(int(near.get_meta(&"n"))).is_greater(0)
 
 
-## 영웅이 쓰러지면 네 변형 모두 남은 타가 없다.
+## 영웅이 쓰러지면 네 변형 모두 남은 타가 없다: 내자마자 쓰러져도, 도는 가운데 (late 틀 뒤) 쓰러져도.
 func test_forms_stop_when_the_hero_falls() -> void:
-	for row: Array in [[&"tap", &"critter_flutter"], [&"tap", &"major_focus"], [&"dash", &"ink_spatter"], [&"dash", &"major_cloud"]]:
+	for row: Array in [[&"tap", &"critter_flutter", 0], [&"tap", &"critter_flutter", 14], [&"tap", &"major_focus", 0], [&"tap", &"major_focus", 14], [&"dash", &"ink_spatter", 0], [&"dash", &"ink_spatter", 34], [&"dash", &"major_cloud", 0], [&"dash", &"major_cloud", 14]]:
+		var late: int = row[2]
 		enemies.clear()
 		var rb := _build(SA, {row[1]: 1})
 		var foe := _foe(Vector2(90, 0), ELITE)
+		if late > 0:
+			_foe(Vector2(170, 0), ELITE)
 		var d := rb.hero.kit.get(row[0]) as SkillDef
 		ctx.skill = d
 		if d is InkBleedSkill:
@@ -339,10 +342,54 @@ func test_forms_stop_when_the_hero_falls() -> void:
 			var second := CritterForms.start(d as CritterSkill, ctx)
 			if second.is_valid():
 				second.call(foe)
+		for i in late:
+			await get_tree().physics_frame
+		var was: int = enemies.reduce(func(n: int, e: Enemy) -> int: return n + int(e.get_meta(&"n")), 0)
 		(player.get_node("Health") as Health).current = 0
 		assert_bool(player.is_dead()).is_true()
 		for i in 75:
 			await get_tree().physics_frame
-		assert_int(int(foe.get_meta(&"n"))).override_failure_message(String(row[1])).is_equal(0)
-		foe.free()
+		assert_int(enemies.reduce(func(n: int, e: Enemy) -> int: return n + int(e.get_meta(&"n")), 0)).override_failure_message("%s %d틀" % [row[1], late]).is_equal(was)
+		assert_int(int(foe.get_meta(&"n"))).is_less_equal(CritterForms.PREY)
+		for e: Enemy in enemies:
+			e.free()
 		player.free()
+
+
+## 벌레가 범위 밖에서 물면 번지지 않고 기다렸다가, 범위 안에 적이 생긴 뒤의 입에 번진다. 중장병은 나비에게 물려도 움찔하지 않는다.
+func test_threads_wait_for_a_foe_in_range() -> void:
+	var rb := _build(SA, {&"critter_flutter": 1})
+	var far := _foe(Vector2(500, 0), SOLDIER)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	var w := tap.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, 99)
+	add_child(w)
+	w.set_physics_process(false)
+	w.on_second = CritterForms.start(tap, ctx)
+	for i in 3:
+		CritterBite.bite(w, far)
+	assert_bool(w.on_second.is_valid()).is_true()
+	var heavy := _foe(Vector2(120, 0), preload("res://data/enemies/waegun_heavy.tres"))
+	var soft := []
+	heavy.health.damaged.connect(func(_e: Node, _t: HealthActionType.Enum, _a: int, _i: int, _m: float, _ap: int) -> void: soft.append(heavy.soft_hit))
+	CritterBite.bite(w, far)
+	assert_bool(w.on_second.is_valid()).is_false()
+	w.free()
+	for i in 40:
+		await get_tree().physics_frame
+	assert_array(soft).is_not_empty()
+	assert_array(soft).not_contains([false])
+
+
+## 터지는 먹: 화면 안에 모일 적이 없으면 먹 방울은 영웅 둘레에 떨어진다 (멀리 겨눈 길 끝이 아니라).
+func test_burst_without_a_foe_drops_ink_around_the_hero() -> void:
+	var rb := _build(SA, {&"major_cloud": 1})
+	var ink := rb.hero.kit.dash as InkBleedSkill
+	ctx.skill = ink
+	InkForms.cast(ink, ctx, Vector2.ZERO, Vector2(450, 0))
+	for i in 40:
+		await get_tree().physics_frame
+	var pools := get_children().filter(func(n: Node) -> bool: return n is DamageZone)
+	assert_int(pools.size()).is_equal(ink.splash_drops)
+	for z: DamageZone in pools:
+		assert_float(z.global_position.length() + z.radius).is_less_equal(EDGE + 5.0)

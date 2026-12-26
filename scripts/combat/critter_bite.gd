@@ -12,9 +12,10 @@ static func bite(c: SummonCritter, t: Enemy) -> void:
 	t.soft_hit = false
 	if bit:  # 사라지기 전 마지막 물기는 크게
 		c.hits += 0 if free else 1
-		if c.on_second.is_valid() and (c.hits == 2 or CritterSwat.is_boss_tier(t)):  # 대장급은 둘째 입 전에 털어 낸다 (BossShake 0.25초): 첫 입에
-			c.on_second.call(t)
-			c.on_second = Callable()
+		if c.on_second.is_valid() and (c.hits >= 2 or CritterSwat.is_boss_tier(t)):  # 대장급은 둘째 입 전에 털어 낸다 (BossShake 0.25초): 첫 입에
+			var went: Variant = c.on_second.call(t)
+			if not (went is bool and not went):  # false = 번질 적이 아직 범위에 없다: 다음 입에 다시
+				c.on_second = Callable()
 		CritterBossRules.slow_on_bite(c, t)
 		area(c, t)
 		if c.pop_dmg > 0 and c.bites > 0 and c.hits >= c.bites:

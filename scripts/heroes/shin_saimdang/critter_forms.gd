@@ -31,11 +31,15 @@ static func start(s: CritterSkill, ctx: SkillContext) -> Callable:
 		_prey(s, ctx)
 	elif s.flutter_ratio > 0.0:
 		var used := [false]
-		return func(from: Enemy) -> void:
-			var root := _root(ctx, from) if not used[0] else null
-			if root:
-				used[0] = true
-				spread(s, ctx, root)
+		return func(from: Enemy) -> bool:  # false = 못 번졌으니 그 벌레의 다음 입에 다시 (CritterBite.bite)
+			if used[0]:
+				return true
+			var root := _root(ctx, from)
+			if root == null:
+				return false
+			used[0] = true
+			spread(s, ctx, root)
+			return true
 	return Callable()
 
 
@@ -155,7 +159,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 	for i in PREY:
 		for k in PREY_BITES:
 			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
-				if tier and _shaken(ctx, ref, wave):
+				if tier and _shaken(ctx, ref, wave, home):
 					if wave["to"]:  # 떨쳐진 나비는 곁의 다른 적으로 옮겨 앉아 마저 문다
 						_bite(ctx, wave["to"], _dmg(s, s.prey_ratio * TO_TROOP), home)
 					return
@@ -171,24 +175,24 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 		TickDelay.after(host, PREY_AT + 0.045 * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
 			var f := ref.get_ref() as Enemy
 			if f and not BossBreak.broken(f):
-				_scatter(ctx, f, wave))
+				_scatter(ctx, f, wave, home))
 
 
 ## 대장급이 이 물결을 떨쳐 냈나: 물결이 떠난 뒤 털거나 한 방을 쳤으면 (CritterSwat.SHOOK) 그 자리에서 흩어진다.
-static func _shaken(ctx: SkillContext, ref: WeakRef, wave: Dictionary) -> bool:
+static func _shaken(ctx: SkillContext, ref: WeakRef, wave: Dictionary, home: Vector2) -> bool:
 	var f := ref.get_ref() as Enemy
 	if f and not wave["off"] and float(f.get_meta(CritterSwat.SHOOK, -INF)) > float(wave["from"]):
-		_scatter(ctx, f, wave)
+		_scatter(ctx, f, wave, home)
 	return wave["off"]
 
 
 ## 떨쳐진 물결: 곁(BESIDE)에 대장급 아닌 적이 있으면 그리로 옮겨 앉고, 없으면 흩어진다.
-static func _scatter(ctx: SkillContext, f: Enemy, wave: Dictionary) -> void:
+static func _scatter(ctx: SkillContext, f: Enemy, wave: Dictionary, home: Vector2) -> void:
 	if wave["off"]:
 		return
 	wave["off"] = true
 	var to: Enemy = null
-	for e: Enemy in StrongestFoe.fair(ctx.enemies_in_radius(f.global_position, BESIDE), ctx.player.global_position):
+	for e: Enemy in StrongestFoe.fair(ctx.enemies_in_radius(f.global_position, BESIDE), home):
 		if e != f and _open(e) and not CritterSwat.is_boss_tier(e) and (to == null or e.global_position.distance_squared_to(f.global_position) < to.global_position.distance_squared_to(f.global_position)):
 			to = e
 	if to:

@@ -75,8 +75,8 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 		return
 	var home := ctx.player.global_position
 	var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_near_segment(a, b, SEEK * 0.6), home))  # 터지는 자리가 닿고 보이는 적만 (긴 내닫기 뒤쪽의 적은 안 고른다)
-	if foe == null:  # 모일 적이 없으면 완성의 먹 방울
-		s.splash(ctx, a, b)
+	if foe == null:  # 모일 적이 없으면 완성의 먹 방울을 영웅 둘레에 (길 끝은 멀 수 있다)
+		s.splash(ctx, home - (b - a), home)
 		return
 	var body := foe.body_radius * foe.size_mult + 20.0
 	SaInkThrowFx.burst(ctx, foe, body, TALL, home)
