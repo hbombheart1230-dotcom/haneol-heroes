@@ -87,10 +87,10 @@ func _flash() -> void:
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 5.0, 0.8)
 	ctx.shake(0.25)
-	if root_damage > 0 and _here(first):
+	if root_damage > 0 and _here(first) and _near(first):
 		ctx.tick_hit(first, root_damage)
 	for l: Dictionary in links:
-		if _here(l.to):
+		if _here(l.to) and _near(l.to):
 			ctx.tick_hit(l.to, l.hit)
 
 
@@ -113,11 +113,16 @@ func _foot(i: int) -> Vector2:
 	return links[i].b
 
 
+## 영웅에서 340 안, 화면 안 (32 범위 규칙).
+func _near(en: Enemy) -> bool:
+	return is_instance_valid(ctx.player) and not StrongestFoe.fair([en] as Array[Enemy], ctx.player.global_position).is_empty()
+
+
 func _here(en: Variant) -> bool:
 	return FoeMark.here(en)
 
 
-## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 화면 안). 목책 같은 세움 것과 숨은 적은 빼고.
+## 아직 안 이어진 적 (큰 벼락 자리에서 reach 안, 영웅에서 340 안, 화면 안). 목책 같은 세움 것과 숨은 적은 빼고.
 func _open() -> Array[Enemy]:
 	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(at, reach)), at).filter(func(en: Enemy) -> bool:
-		return en != first and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))
+		return en != first and _near(en) and not (en.data and not en.data.auto_target) and not EnemyLeap.is_hidden(en) and not links.any(func(l: Dictionary) -> bool: return is_same(l.to, en)))

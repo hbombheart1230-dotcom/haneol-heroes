@@ -2,7 +2,8 @@ class_name LightningSkill
 extends SkillDef
 ## 광개토대왕 · 낙뢰(가칭): 충전할수록 많은 벼락이 주변 적에게 떨어진다 (가까운 적부터, 겹치지 않게).
 
-const LEFT := 60.0  ## 벼락이 떨어진 자리에서 넓이 + 이만큼 벗어났으면 비킨 것 (px)
+const LEFT := 60.0  ## 벼락이 떨어진 자리에서 넓이 + 이만큼 벗어났으면 비킨 것 (px, 몸이 더 크면 몸만큼)
+const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각 반올림으로 절반은 한 틱 늦어, 멈칫 뒤에 숫자가 떴다)
 
 @export var min_bolts: int = 1
 @export var max_bolts: int = 6
@@ -267,8 +268,8 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			var id := en.get_instance_id()
 			rake.schedule_fx(delay, func() -> void:  # 떨어질 때 벼락에서 LEFT px 넘게 벗어난 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
-				if foe and foe.global_position.distance_to(spot) <= sr + LEFT:
-					rake.schedule(foe, 0.0, _crackle(dmg), _no_push(), Vector2.DOWN))
+				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)):
+					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
 		else:
 			mark.known[en.get_instance_id()] = true
 	if mark:
@@ -280,10 +281,13 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 ## 쫓던 적의 지금 자리에 꽂혀 그 둘레의 적이 맞는다 (기둥이 옮겨 간 뒤 옛 자리의 적이 맞지 않게, 검토 12-26).
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
 	var at := mark.now()
-	for en in ctx.enemies_in_radius(at, r):
+	var foes := ctx.enemies_in_radius(at, r)
+	if leap_count > 0 or pillar_grow > 1.0:  # 변형: 영웅에서 340 안, 화면 안의 적만
+		foes = StrongestFoe.fair(foes, ctx.player.global_position)
+	for en in foes:
 		if not FoeMark.here(en):
 			continue
-		rake.schedule(en, 0.0, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)
+		rake.schedule(en, NOW, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)
 
 
 ## 한 기둥이 꽂힌 뒤 서 있는 시간 (again = 둘째부터).

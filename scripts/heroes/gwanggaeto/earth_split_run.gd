@@ -57,7 +57,7 @@ func _on(tried: PackedVector2Array) -> Array[Enemy]:
 
 
 func _targets() -> Array[Enemy]:
-	var out := skill.targets_at(ctx, center, dir)
+	var out := StrongestFoe.fair(skill.targets_at(ctx, center, dir), center)  # 원 안도 화면 안의 적만
 	for en in _on(ways):
 		if not out.has(en):
 			out.append(en)

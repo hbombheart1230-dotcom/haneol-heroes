@@ -74,4 +74,4 @@ static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: G
 			continue
 		struck[en.get_instance_id()] = true
 		var dmg := l.damage if StrongestFoe.rank(en) == 0 else roundi(l.damage * float(l.get_meta(SynergyThunderRoad.STRONG, 1.0)))
-		rake.schedule(en, 0.0, l._crackle(dmg), l._no_push(), Vector2.DOWN)
+		rake.schedule(en, LightningSkill.NOW, l._crackle(dmg), l._no_push(), Vector2.DOWN)
