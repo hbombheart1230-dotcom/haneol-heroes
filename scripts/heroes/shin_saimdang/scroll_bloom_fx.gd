@@ -129,7 +129,7 @@ func _paint() -> void:
 	RenderingServer.canvas_item_add_triangle_array(_low.get_canvas_item(), idx, pts, cols, uvs)
 
 
-## 꽃술: 가는 먹 획 열하나와 그 끝의 금빛 점, 한가운데의 먹 점 다섯.
+## 꽃술: 가는 먹 획 열하나와 그 끝에 톡 찍은 금빛 꽃가루, 한가운데의 먹 점 다섯.
 func _paint_core() -> void:
 	var off := gone()
 	var k := clampf((_t - 0.12) / 0.08, 0.0, 1.0)
@@ -143,8 +143,7 @@ func _paint_core() -> void:
 		var far := r * (0.3 + 0.075 * sin(i * 3.3)) * k * (1.0 + 0.6 * off)
 		var tip := Vector2.from_angle(way + 0.2 * sin(i * 2.1)) * far
 		b.ribbon(PackedVector2Array([tip, Vector2.from_angle(way + 0.12 * sin(i * 2.1)) * far * 0.6, Vector2.from_angle(way) * far * 0.25]), r * 0.046, Color(ink, 0.9 * a))
-		_dot(b, tip, r * 0.031, ink, i)
-		_dot(b, tip - Vector2(0.006, 0.008) * r, r * 0.02, Color(GOLD, a), i)
+		_dab(b, tip, way + 0.9 * sin(i * 4.1), r * (0.0145 + 0.0045 * sin(i * 2.7)), Color(GOLD, a), i)
 	for i in 5:
 		_dot(b, Vector2.from_angle(TAU * i / 5.0 + 0.5 + _turn) * r * 0.09, r * 0.022, Color(ink, a * k), i)
 	b.flush(_core, SaBrushBatch.STREAK)
@@ -155,6 +154,19 @@ static func _dot(b: SaBrushBatch, at: Vector2, size: float, c: Color, i: int) ->
 	var base := b.pts.size()
 	for j in 12:
 		b.pts.append(at + Vector2.from_angle(TAU * j / 12.0) * size * (1.0 + 0.1 * sin(TAU * j / 6.0 + i * 1.7)))
+		b.uvs.append(FLAT.get_center())
+		b.cols.append(c)
+		if j > 1:
+			b.idx.append_array([base, base + j - 1, base + j])
+
+
+## 붓 끝으로 톡 찍은 꽃가루: way 쪽은 뾰족하고 반대쪽은 눌린, 테 없는 고르지 않은 점.
+static func _dab(b: SaBrushBatch, at: Vector2, way: float, size: float, c: Color, i: int) -> void:
+	var base := b.pts.size()
+	for j in 14:
+		var u := TAU * j / 14.0
+		var long := size * (1.0 + 0.95 * pow(maxf(cos(u), 0.0), 5.0) + 0.16 * sin(u * 3.0 + i * 2.3) + 0.1 * sin(u * 5.0 + i))
+		b.pts.append(at + Vector2(cos(u) * long, sin(u) * long * 0.74).rotated(way))
 		b.uvs.append(FLAT.get_center())
 		b.cols.append(c)
 		if j > 1:
