@@ -3,7 +3,7 @@ extends RefCounted
 ## 순신 해룡참 변형 둘 (32, 메인 12-26): 둘 다 '휘감기 한 번 + 큰 것 한 번'. 있는 용 그림만 쓴다.
 ## 무는 용 (bite_reach > 0): 휘감은 뒤 그 용들이 모여 한 마리가 되어 그 안 가장 센 적을 BITE_AT초 뒤에 크게 문다. 모이기 시작할 때 자리를 못박아
 ##  비킨 적은 빗나간다. 센 적이 없으면 가장 가까운 적.
-## 부서지는 용 (shatter_k > 0): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
+## 부서지는 용 (shatter_k > 0, 고른 때만 — 완성은 안 부서진다): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
 
 const BITE_AT := 0.19  ## 다 휘감은 뒤 이빨이 닿기까지(초)
 const BURST_HIT := 0.7  ## 부서지는 용: 맨 끝의 적이 맞는 때 (터져 나가는 시간 대비. 이때 그림은 10분의 9까지 나갔다)
@@ -18,11 +18,6 @@ static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vec
 			_bite(s, ctx, center, dir))
 	if s.shatter_k > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
-
-
-## 두 줄을 다 채운 완성 (변형 '부서지는 용'을 고르면 물마루 몫이 커져 여기 안 든다): 용들이 함께 물기만 한다.
-static func completed(s: HaeryongSkill) -> bool:
-	return s.shatter_k > 0.0 and s.shatter_ratio < 1.0
 
 
 ## 물러 갈 용: 방금 문 꽈배기, 한 마리였으면 그 자리에서 이어 그린 용.
@@ -87,8 +82,7 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead() or s.fan == null:
 		return
 	center = ctx.player.global_position
-	var done := completed(s)  # 그림이 용뿐이니 닿는 끝도 용의 끝
-	var burst := not done and s.beats > 1  # 한 마리면 터져 나가는 그림이 없으니 용의 끝까지만
+	var burst := s.beats > 1  # 한 마리면 터져 나가는 그림이 없으니 용의 끝까지만
 	var reach := s.fan_reach() * (s.shatter_k if burst else 1.0)
 	var half := deg_to_rad(s.fan_deg()) * 0.5 + 0.15  # 부채 판정과 같은 각
 	for en in ctx.enemies_in_radius(center, reach + s.ring_edge_px):

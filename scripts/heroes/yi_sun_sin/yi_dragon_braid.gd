@@ -24,7 +24,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.n = clampi(s.beats, 2, b.most)
 	fx.wide_k = GrowthStep.k(b.body_k, s.vfx_level)
 	fx.all_at_once = together(s)
-	if s.shatter_k > 0.0 and not HaeryongForms.completed(s):
+	if s.shatter_k > 0.0:
 		fx.burst_px = s.fan_reach() * (s.shatter_k - 1.0)
 	var pusher := fx.last_biter(s.beats)
 	for i in range(1, s.beats):
@@ -57,7 +57,7 @@ static func lone(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 
 ## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성, 부서지는 용.
 static func together(s: HaeryongSkill) -> bool:
-	return s.beats > YiBraidData.get_default().most or s.shatter_k > 0.0
+	return s.beats > YiBraidData.get_default().most or s.finish_ratio > 0.0 or s.shatter_k > 0.0
 
 
 ## 무는 용: 지금부터 after초 뒤 aim(center 기준)을 물도록 몸들이 모인다.

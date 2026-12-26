@@ -48,9 +48,12 @@ extends SkillDef
 ## 0보다 크면 휘감은 뒤 이 거리(px) 안 가장 센 적을 용이 한 번 문다 (피해 = damage × bite_ratio).
 @export var bite_reach: float = 0.0
 @export var bite_ratio: float = 1.3
-## 0보다 크면 휘감은 끝에서 물마루가 앞 부채(200도) 가득 한 번 터진다 (닿는 끝 = fan_reach × shatter_k, 피해 = damage × shatter_ratio, 바깥으로 shatter_launch px).
+## 완성 (두 줄 가득, 0보다 크면): 용들이 함께 물고, 마지막에 무는 용이 이만큼 더 세게 문다 (damage 대비, 대장은 finish_boss_ratio). 부서짐은 없다.
+@export var finish_ratio: float = 0.0
+@export var finish_boss_ratio: float = 0.5
+## 부서지는 용을 고른 때만 (완성은 0): 문 뒤 용들이 앞 부채 가득 한 번 터진다 (닿는 끝 = fan_reach × shatter_k, 피해 = damage × shatter_ratio, 바깥으로 shatter_launch px).
 @export var shatter_k: float = 0.0
-@export var shatter_ratio: float = 0.6
+@export var shatter_ratio: float = 2.0
 @export var shatter_launch: float = 150.0
 ## 부서지는 물마루가 대장에게 줄 몫 배 (졸병은 그대로).
 @export var shatter_boss_k: float = 1.0
@@ -234,15 +237,17 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 	return out
 
 
-## 용 한 마리가 en에게 주는 피해 (대장은 boss_k배).
-func dmg_on(en: Enemy, dmg: int) -> int:
-	return maxi(roundi(dmg * boss_k), 1) if en.data != null and en.data.is_boss else dmg
+## 용 한 마리가 en에게 주는 피해 (대장은 on_boss를 더하고 boss_k배).
+func dmg_on(en: Enemy, dmg: int, on_boss: int = 0) -> int:
+	return maxi(roundi((dmg + on_boss) * boss_k), 1) if en.data != null and en.data.is_boss else dmg
 
 
 ## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로). 밀어내기는 마지막 용만 (첫 벰 몫까지).
 func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, last: bool = false, more: float = 1.0) -> void:
 	var together := YiDragonBraid.together(self)
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio * more), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0)
+	var extra := finish_ratio if last else 0.0
+	var on_boss := roundi(damage * (finish_boss_ratio - finish_ratio)) if extra > 0.0 else 0
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * (beat_ratio * more + extra)), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0, on_boss)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
@@ -282,7 +287,7 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 
 
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0, on_boss: int = 0) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -313,4 +318,4 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		for en in hits:
 			if push > 0.0:
 				ComboSteps.push_out(en, center, launch, push)
-			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, dmg) if look <= 0.0 else dmg), stop))
+			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, dmg, on_boss) if look <= 0.0 else dmg), stop))

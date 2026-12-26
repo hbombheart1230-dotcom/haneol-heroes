@@ -176,6 +176,26 @@ func test_burst_hits_end_with_the_picture() -> void:
 			await get_tree().process_frame
 
 
+## 완성은 꽈배기 용들이 함께 무는 것까지: 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
+func test_forms_only_when_chosen() -> void:
+	for want in [[&"", 0, 0, true], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
+		var b := RunBuild.new()
+		b.own = false
+		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+		for row: StringName in [&"wide", &"many"]:
+			var c: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == &"tap")[0]
+			for i in SkillRows.full():
+				b.apply(c)
+		for u: UpgradeDef in b.hero.major_pool.upgrades:
+			if u.id == want[0]:
+				b.apply(u)
+		var s := b.hero.kit.tap as HaeryongSkill
+		var tag := "완성" if want[0] == &"" else String(want[0])
+		assert_int(int(s.shatter_k > 0.0)).override_failure_message(tag).is_equal(want[1])
+		assert_int(int(s.bite_reach > 0.0)).override_failure_message(tag).is_equal(want[2])
+		assert_bool(YiDragonBraid.together(s)).override_failure_message(tag).is_equal(want[3])
+
+
 ## 비늘을 되짚어도 그림의 반투명한 두 끝은 다시 쓰지 않는다 (잿빛 비늘).
 func test_skin_repeats_only_the_solid_part() -> void:
 	for k in 200:
