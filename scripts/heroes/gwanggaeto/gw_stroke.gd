@@ -22,7 +22,7 @@ static func look(n: int, width: float) -> int:
 static func fit(n: int, length: float, width: float) -> float:
 	var far := maxf(GwStormMesh.half(&"run", look(n, width)) * length, 1.0)
 	if n >= FULL:
-		return clampf((width * 0.5 - EDGE) / far, 0.1, 3.5)
+		return clampf((width * 0.5 - EDGE) / far, 0.1, 5.0)
 	return maxf(minf(width / BASE, (width * 0.5 + 8.0) / far), 1.0 + (width - BASE) * 0.002)
 
 
