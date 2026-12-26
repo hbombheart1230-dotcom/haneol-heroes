@@ -52,7 +52,9 @@ func test_hits_follow_the_foe_it_stands_on() -> void:
 		await _frames(20)
 		var was := enemies.map(_hits)
 		var at := PackedVector2Array()  # 화약통·들불이 듣는 자리 (메인 12-26: 기둥이 실제로 닿을 때만)
-		var hear := func(_e: StringName, pos: Vector2, _r: float) -> void: at.append(pos)
+		var hear := func(e: StringName, pos: Vector2, _r: float) -> void:
+			if e != SkillContext.STRIKE:  # 친 적마다 그 자리에서 나는 소식은 따로 (31)
+				at.append(pos)
 		ElementEvents.listen(hear)
 		await _frames(30)
 		ElementEvents.unlisten(hear)
