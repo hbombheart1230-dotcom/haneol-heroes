@@ -6,6 +6,7 @@ const Rig := preload("res://tests/boss_check_windows_rig.gd")
 var rig: Rig
 var _on: bool
 var _p: Dictionary
+var _c: Dictionary
 
 
 func before_test() -> void:
@@ -13,6 +14,8 @@ func before_test() -> void:
 	rig.setup(self)
 	_on = BotEyes.RESEE
 	_p = BotHands.P
+	_c = BotMetrics._c
+	BotMetrics._c = {"seen": 0, "missed": 0, "panic": 0}  # 판을 안 여는 시험: 셈 칸만
 	BotHands.P = BotProfile.of("human").duplicate()
 	BotHands.P["offscreen"] = true
 	BotEyes.reset()
@@ -21,6 +24,7 @@ func before_test() -> void:
 func after_test() -> void:
 	BotEyes.RESEE = _on
 	BotHands.P = _p
+	BotMetrics._c = _c
 	BotEyes.reset()
 	Rig.teardown()
 

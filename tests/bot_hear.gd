@@ -15,7 +15,7 @@ static var _met := {}  # 공격 → [예고 번호, 들렸나]
 
 
 static func reset() -> void:
-	c = {"asked": 0, "cut": 0, "tells": 0, "silent": 0}
+	c = {"asked": 0, "cut": 0, "tells": 0, "silent": 0, "lost": 0}
 	_last = {}
 	_free = {}
 	_met = {}
