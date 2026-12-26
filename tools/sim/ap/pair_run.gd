@@ -18,6 +18,7 @@ const ARMS := {
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
 	"shown": {"HH_BOT_SHOWN": "1"},  # 다른 판에 그 고침만
+	"resee": {"HH_BOT_RESEE": "1"},  # 봇 23 조각: 자세가 반격으로 바뀌면 새로 알아챔 (BotEyes.swapped)
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
