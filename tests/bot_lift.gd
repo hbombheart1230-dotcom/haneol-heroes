@@ -8,7 +8,8 @@ extends RefCounted
 ##  HH_BOT_REDASH=1 못 나간 내닫기를 그 예고 내내 포기하지 않는다: 칸이 차면 GAP 간격으로 다시 튕긴다.
 ## 끄면 셈만 한다 ([bot] 줄 lift): 판은 앞 봇과 줄까지 같다.
 
-const GAP := 0.15  ## 손을 떼고 다시 대기까지 (초). BotThumb.RETRY와 같은 값 [짐작: 잰 사람 값이 아니다]
+## 손을 떼고 다시 대기까지 (초). BotThumb.RETRY와 같은 값 [짐작: 잰 사람 값이 아니다]. HH_BOT_GAP으로 바꿔 결론이 이 값에 매달리는지 본다.
+static var GAP: float = float(OS.get_environment("HH_BOT_GAP")) if OS.get_environment("HH_BOT_GAP") != "" else 0.15
 
 static var ON: bool = BotVersion.ask("HH_BOT_LIFT") == "1"
 static var TAP: bool = BotVersion.ask("HH_BOT_TAP") == "1"

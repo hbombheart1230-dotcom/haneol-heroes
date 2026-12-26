@@ -8,7 +8,7 @@ extends RefCounted
 const AT_22 := {"HH_BOT_ARROW": "1", "HH_BOT_TARGET": "mix", "HH_BOT_TWO": "1"}
 const AT_221 := {"HH_BOT_SHOWN": "1"}
 ## 봇 23에 넣으려고 재는 칸 (아직 어느 판도 스스로 켜지 않는다).
-const TRY := ["HH_BOT_LIFT", "HH_BOT_TAP", "HH_BOT_REDASH"]
+const TRY := ["HH_BOT_LIFT", "HH_BOT_TAP", "HH_BOT_REDASH", "HH_BOT_GAP"]
 
 
 ## 이 프로세스의 봇이 22판인가 (목록이 있으면 목록이 정한다).
