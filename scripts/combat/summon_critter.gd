@@ -31,6 +31,7 @@ var _hopped := 0
 var back := false  ## 떨쳐진 뒤 대장에게 되돌아온 나비: 갈라진 나비와 달리 한 입이 boss_scale을 받는다
 var seat_max := 0  ## 0보다 크면 대장급 하나에 같은 주인의 풀벌레가 이만큼까지만 앉는다
 var heavy_k := 1.0  ## 중장병 (갑옷)
+var troop_k := 1.0  ## 졸병 (자리가 모자라 못 나온 작은 나비의 몫, CritterSkill._littles)
 var elite_k := 1.0  ## 정예 / 대장급을 무는 한 입의 배율 (완성: 줄인 나비의 몫)
 var boss_k := 1.0
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
@@ -45,8 +46,6 @@ var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 �
 var roam: bool = false  ## 켜면 센 적에 몰리지 않고 남는 옆 적을 문다 (화접도에서 갈라진 나비)
 var spilled: bool = false  ## 화접도에서 갈라진 나비: 털려도 무력화 게이지를 안 깎고 (BossShake), 대장을 무는 한 입은 줄이지 않는다
 var target: Enemy  ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준)
-## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
-static var _claims: Dictionary = {}
 var boss_scale: float = 1.0  ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale)
 var bite_scale: float = 1.0  ## 모든 물기 피해 배율 (CritterSkill.bite_scale, 남는 소수는 다음 물기로 넘김 — 우두머리급이면 boss_scale과 곱한다)
 var swat_max: int = 0  ## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다
@@ -92,38 +91,31 @@ func age() -> float:
 
 var boss_soft: bool = false  ## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게)
 
-## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
+## 규칙은 셋으로 나눠 둔다: 어디로 가나 CritterAim, 한 입 CritterBite, 대장급 CritterBossRules.
 func soft_bite(t: Enemy) -> bool:
-	if boss_soft and CritterSwat.is_boss_tier(t):
-		return true
-	if flinch == 0 or is_last_bite():
-		return false
-	if flinch == 1:
-		return hits > 0
-	return t.reaction != null and t.reaction.tier != HitReaction.Tier.TRASH
+	return CritterBite.soft(self, t)
 
 
-## 이 적을 물 때 피해: 우두머리(is_boss)나 중간 우두머리(boss_feel이 있는 정예 — 스포너가 박자·연출을 붙이는 쪽)면 boss_scale배
-## (남은 소수는 다음 물기로 넘겨 평균이 정확히 배율, 최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
-## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
-	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * (boss_k if boss else heavy_k if CritterPile.rank(t) == 2 else elite_k if CritterPile.rank(t) == 1 else 1.0)
-	if is_equal_approx(scale, 1.0) or t == null or (spilled and not back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
-		return damage  # 갈라진 나비는 안 무너진 대장에게 반값을 안 거친다 (29·30부터: 갑옷 뒤 한 입 1)
-	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
-		var id := t.get_instance_id()
-		if id != _carry_id:
-			_carry_id = id
-			_scale_carry = 0.0
-		_scale_carry += damage * scale
-		var nb := floori(_scale_carry + 0.0001)
-		_scale_carry -= nb
-		return maxi(1, nb)
-	_trash_carry += damage * scale  # 잡몹·물결 정예: 대상이 바뀌어도 이어 간다 (매번 바꿔 물면 내림만 되어 ×0.4가 되던 것, 독립 검토 8cd7cd3f)
-	var nt := floori(_trash_carry + 0.0001)
-	_trash_carry -= nt
-	return maxi(1, nt)
+	return CritterBite.damage(self, t)
+
+
+func pick_target() -> Enemy:
+	return CritterAim.pick(self)
+
+
+func shaken(from: Enemy) -> void:
+	CritterBossRules.shaken(self, from)
+
+
+## 우두머리급에게 맞거나 털려 사라짐 (CritterSwat): 먹물 튀김 하나 남기고 바로 지운다
+## (ctx.impact는 기술 속성 사건(불 붙이기 등)까지 내므로 쓰지 않는다).
+func swatted() -> void:
+	if is_queued_for_deletion():
+		return
+	if swat_vfx:
+		Feedback.vfx_burst(swat_vfx, global_position)
+	queue_free()
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격)
@@ -134,6 +126,11 @@ func is_last_bite() -> bool:
 ## 다음 물기까지 (초): 모으는 센 적은 같은 세기로 천천히 문다 (CritterPileData.focus_bite_k) — 모두 문 피해는 같고 오래 붙어 쌓인다.
 func bite_gap(t: Enemy) -> float:
 	return hit_interval / maxf(CritterPile.bite_k(t, owner_node), 0.05)
+
+
+func _exit_tree() -> void:
+	CritterAim.release(self)
+	CritterAim.sweep()
 
 
 func _ready() -> void:
@@ -160,132 +157,6 @@ func _draw_paint(node: Node2D) -> void:
 	CritterLook.paint(self, node)
 
 
-## 다음 목표 (가장 가까운 산 적). 없으면 null.
-func pick_target() -> Enemy:
-	if ctx == null:
-		return null
-	var best: Enemy = null
-	var best_d := seek_radius
-	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
-	var any_d := seek_radius
-	var top_tier: Enemy = null  # shy: 다른 적이 하나도 없을 때만
-	for en in ctx.enemies_in_radius(global_position, seek_radius):
-		if en.health.is_alive():
-			var d := en.global_position.distance_to(global_position)
-			if _seated_out(en):
-				continue
-			if shy and CritterSwat.is_boss_tier(en):
-				top_tier = en
-				continue
-			if d < any_d:
-				any_d = d
-				any = en
-			if d < best_d and not (spread and _taken_by_other(en)):
-				best_d = d
-				best = en
-	var pick := best if best else (any if any else top_tier)
-	var rule := CritterPile.rule(owner_node)
-	if rule != null and rule.focus and not roam:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
-		var top := 0
-		var focus_pick: Enemy = null
-		for en in ctx.enemies_in_radius(global_position, seek_radius):
-			var rk := CritterPile.rank(en)
-			if en.health.is_alive() and rk >= 1 and not _seated_out(en) and (rk > top or (rk == top and en.global_position.distance_to(global_position) < focus_pick.global_position.distance_to(global_position))):
-				top = rk
-				focus_pick = en
-		if focus_pick != null:
-			pick = focus_pick
-	if one:
-		pick = CritterPile.one_target(owner_node, pick)
-	if spread and pick != target:
-		_release_claim()
-		if pick and not _taken_by_other(pick):
-			_claims[pick] = self
-	target = pick
-	return target
-
-
-## 이 대장급에 자리가 없는지 (seat_max): 이미 앉은 벌레는 그대로.
-func _seated_out(en: Enemy) -> bool:
-	if seat_max <= 0 or en == target or not CritterSwat.is_boss_tier(en):
-		return false
-	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(n: Node) -> bool:
-		var c := n as SummonCritter
-		return c != null and c != self and c.owner_node == owner_node and not c.is_queued_for_deletion() and is_instance_valid(c.target) and c.target == en).size() >= seat_max
-
-
-## 문 졸병 t에서 hop 안의 옆 졸병으로 옮겨 앉는다 (다른 벌레가 안 맡은 적부터, 가까운 순). 반환: 옮길 데가 있었나.
-func _hop_on(t: Enemy) -> bool:
-	if hop <= 0.0 or CritterPile.rank(t) > 0:
-		return false
-	var best: Enemy = null
-	var best_d := INF
-	for en in ctx.enemies_in_radius(t.global_position, hop):
-		if en == t or not en.health.is_alive() or CritterPile.rank(en) > 0:
-			continue
-		var d := en.global_position.distance_to(t.global_position) + (1000.0 if _taken_by_other(en) else 0.0)
-		if d < best_d:
-			best_d = d
-			best = en
-	if best == null:
-		return false
-	_release_claim()
-	target = best
-	if spread and not _taken_by_other(best):
-		_claims[best] = self
-	return true
-
-
-## 같은 주인의 다른 (살아 있는) 풀벌레가 이 적을 맡았는지.
-func _taken_by_other(en: Enemy) -> bool:
-	var c: Variant = _claims.get(en)
-	if c == null or not is_instance_valid(c) or c == self:
-		return false
-	var o := c as SummonCritter
-	return o.owner_node == owner_node and not o.is_queued_for_deletion() and o.target == en
-
-
-func _release_claim() -> void:
-	if is_instance_valid(target) and _claims.get(target) == self:
-		_claims.erase(target)
-
-
-## 우두머리급에게 맞거나 털려 사라짐 (CritterSwat): 먹물 튀김 하나 남기고 바로 지운다
-## (ctx.impact는 기술 속성 사건(불 붙이기 등)까지 내므로 쓰지 않는다).
-func swatted() -> void:
-	if is_queued_for_deletion():
-		return
-	if swat_vfx:
-		Feedback.vfx_burst(swat_vfx, global_position)
-	queue_free()
-
-
-## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 흩어져 남은 입을 둘레 졸병에게 쓴다
-## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 대장 곁 졸병을 물다 또 털려도 입이 남은 동안은 다시 흩어진다. 옆에 졸병이 없으면 예전처럼 사라진다.
-func shaken(from: Enemy) -> void:
-	var piled := scattered or (is_instance_valid(target) and CritterSwat.is_boss_tier(target))  # 물던 적이 이 틱에 풀렸을 수 있다 (풀린 적을 형 있는 인자로 넘기지 않게)
-	if piled and not little and not one and hits < bites and is_instance_valid(owner_node) and CritterPile.rule(owner_node) != null:
-		var first := not scattered
-		scattered = true
-		shy = true
-		roam = true
-		var to := pick_target()
-		if to and not CritterSwat.is_boss_tier(to):
-			if swat_vfx and first:  # 먹 튐은 처음 떨쳐질 때만
-				Feedback.vfx_burst(swat_vfx, global_position)
-			global_position = from.global_position + from.global_position.direction_to(to.global_position) * (from.body_radius * from.size_mult + shake_margin + 10.0)
-			_trail.clear()
-			_cd = 0.0
-			return
-	swatted()
-
-
-func _exit_tree() -> void:
-	_release_claim()
-	for k in _claims.keys().filter(func(x: Variant) -> bool: return not is_instance_valid(x)):  # 풀린 적 열쇠 (적이 먼저 지워짐)
-		_claims.erase(k)
-
-
 func _physics_process(delta: float) -> void:
 	_age += delta
 	_tick_paint()
@@ -301,27 +172,7 @@ func _physics_process(delta: float) -> void:
 	if t and ctx and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius + 12.0:
 		HeroCues.note_attach(t, ctx.skill)  # 붙어 있는 풀벌레 (물기 사이도, 대마도 녹슨 낭인)
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
-		var free := _hopping and CritterPile.rank(t) == 0  # 옮겨 앉아 무는 한 입: 졸병만
-		t.soft_hit = soft_bite(t)
-		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
-		t.soft_hit = false
-		if bit:  # 사라지기 전 마지막 물기는 크게
-			hits += 0 if free else 1
-			if on_second.is_valid() and (hits == 2 or CritterSwat.is_boss_tier(t)):  # 대장급은 둘째 입 전에 털어 낸다 (BossShake 0.25초): 첫 입에
-				on_second.call(t)
-				on_second = Callable()
-			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
-				var by_was := BossBreak.by
-				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)
-				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
-				BossBreak.by = by_was
-			_bite_area(t)
-			if pop_dmg > 0 and bites > 0 and hits >= bites:
-				_pop(t)
-			CritterBiteFx.play(self, t)
-		_hopped = _hopped + 1 if free else 0
-		_hopping = bit and _hopped < hops and (bites <= 0 or hits < bites) and _hop_on(t)
-		_cd = 0.0 if _hopping else bite_gap(t)
+		CritterBite.bite(self, t)
 	if perch > 0.0:
 		var near := to.length() <= touch_radius + 40.0
 		_seat = CritterOrbit.seat(self) if near else Vector3.ZERO
@@ -333,44 +184,6 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## 마지막 한 입에 톡 터짐: 문 적 둘레 pop_radius 안 살아 있는 적 모두(대장 포함)에게 pop_dmg, 먹물 한 번 튐. 반환: 맞힌 수 (시험).
-func _pop(t: Enemy) -> int:
-	var n := 0
-	for en in ctx.enemies_in_radius(t.global_position, pop_radius):
-		if en.health.is_alive() and ctx.hit(en, pop_dmg, false):
-			n += 1
-	if swat_vfx:
-		Feedback.vfx_burst(swat_vfx, t.global_position, Vector2.ZERO, 0, pop_radius)
-	return n
-
-
-## 지나간 자리 느림: 이 자리 반경 안 살아 있는 적을 잠깐 느리게 (피해 없음). 반환: 느리게 한 수 (시험).
-func _trail_slow_at(at: Vector2) -> int:
-	if trail_slow_radius <= 0.0 or trail_slow >= 1.0 or ctx == null:
-		return 0
-	var n := 0
-	for en in ctx.enemies_in_radius(at, trail_slow_radius):
-		if en.health.is_alive() and not CritterSwat.is_boss_tier(en):  # 우두머리급은 물 때 느림만 (꼬리로 늘 느려지지 않게)
-			en.slow(trail_slow, trail_slow_time)
-			n += 1
-	return n
-
-
-## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적(우두머리급 빼고)에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
-func _bite_area(t: Enemy) -> int:
-	if bite_radius <= 0.0 or ctx == null or not is_instance_valid(t):
-		return 0
-	var n := 0
-	for en in ctx.enemies_in_radius(t.global_position, bite_radius):
-		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
-			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
-		en.soft_hit = soft_bite(en)
-		if ctx.tick_hit(en, bite_damage(en), false):
-			n += 1
-		en.soft_hit = false
-	return n
-
-
 ## 먹 꼬리 점 (전역 좌표, 오래된 것부터). 그림만.
 func _trail_step(delta: float) -> void:
 	if trail_points <= 0:
@@ -380,7 +193,7 @@ func _trail_step(delta: float) -> void:
 		_trail_t = 0.0
 		_trail.append(global_position)
 		if _trail.size() < 2 or _trail[_trail.size() - 2].distance_to(global_position) >= trail_fly_min:
-			_trail_slow_at(global_position)  # 날아갈 때만 (물고 머무는 동안은 끔: 같은 적이 계속 느려지던 것, 검토 12-06)
+			CritterBite.trail_slow_at(self, global_position)  # 날아갈 때만 (물고 머무는 동안은 끔: 같은 적이 계속 느려지던 것, 검토 12-06)
 		while _trail.size() > trail_points:
 			_trail.remove_at(0)
 

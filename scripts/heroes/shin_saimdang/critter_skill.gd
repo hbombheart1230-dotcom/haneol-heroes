@@ -34,7 +34,8 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 ## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입 (대장급은 첫 입)을 무는 순간 그 적에게서 나비 이만큼이 갈라져
 ## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
-@export var spill_bites: int = 5  ## 31: 셋이던 것 (갈라진 나비가 열다섯에서 둘로 준 몫)
+@export var spill_bites: int = 3
+@export var full_spill_bites: int = 5  ## 완성 (finished)에서만: 갈라진 나비가 열다섯에서 둘로 준 몫 (31)
 ## 완성에서 한 화면에 보이는 풀벌레 (31, 메인 12-26 '29처럼 크고 적은 나비, 일고여덟'): 부를 때마다 큰 벌레와 작은 나비를 더해 이만큼으로 맞추고,
 ## 갈라지는 나비는 부름마다 첫 번 (spill)만 이 위로 나온다 (그 순간이 가장 많다: 열).
 @export var shown_max: int = 8
@@ -222,9 +223,10 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var sum := many * long_bites * worms / LITTLES
 	if finished():
 		many = 0 if _only_bosses(ctx) else clampi(shown_max - worms, 0, many)
-	for i in many:
+	for i in many:  # 자리가 모자라 (어려움·지옥: 큰 벌레 여섯) 나비가 덜 나오면 졸병을 무는 한 입이 그만큼 크다: 다음 부름에 밀려나 남는 입은 헛것이라 (32)
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(sum) / many), 1))
 		c.little = true
+		c.troop_k = maxf(float(long_cards * LITTLES) / many, 1.0)
 		c.bite_radius = maxf(c.bite_radius, minf(bite_radius * LITTLE_REACH, REACH))
 		c.roam = true
 		c.shy = true
@@ -267,7 +269,7 @@ func _alive_of(player: Node) -> int:
 func _split(from: Enemy, ctx: SkillContext, life: float, room: int, back: bool) -> int:
 	var hops: Array = []
 	for i in room:
-		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, full_spill_bites if finished() else spill_bites)
 		c.spilled = true
 		c.back = back
 		c.roam = not back and (i > 0 or not CritterSwat.is_boss_tier(from))  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
