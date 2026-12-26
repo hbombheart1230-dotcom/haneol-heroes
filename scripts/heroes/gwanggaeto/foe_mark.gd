@@ -5,6 +5,7 @@ extends RefCounted
 
 var foe: Enemy
 var at: Vector2
+var known := {}  ## 누를 때 기둥 둘레였던 적들 (번호)
 var big := false  ## 정예부터 (쓰러진 뒤에도 안다)
 
 
@@ -26,6 +27,19 @@ func now() -> Vector2:
 	if here(foe):
 		at = foe.global_position
 	return at
+
+
+## 기둥이 칠 때 이 적의 몫 (at = 지금 꽂힌 자리). 꽂힌 적은 늘 제 몫.
+func share(l: LightningSkill, en: Enemy, spot: Vector2) -> float:
+	if l.leap_count > 0:
+		return 1.0
+	if l.pillar_grow > 1.0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
+		return l.pillar_hit if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
+	if en == foe:
+		return 1.0
+	if big:
+		return l.stand_side
+	return 1.0 if known.has(en.get_instance_id()) or StrongestFoe.rank(en) > 0 else l.stand_late
 
 
 ## 살아서 보이는 적인가 (땅굴·뛰어오른 적은 아니다).

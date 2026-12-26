@@ -26,6 +26,7 @@ func _run(b: Enemy, secs: float, stop := Callable()) -> float:
 			return t
 		BossFarWind.tick(b, DT)
 		b.attack.hold_left = maxf(b.attack.hold_left - DT, 0.0)
+		b.attack._rest_hold = maxf(b.attack._rest_hold - DT, 0.0)
 		player.global_position += player.hinder.drift() * DT
 		player.hinder.tick(DT)
 		now += DT
@@ -168,6 +169,75 @@ func test_a_stun_ends_it() -> void:
 	_drop()
 
 
+## 끊긴 뒤에는 바람 몫의 멈춤 (남은 2.6초)을 안 쉰다: 쉬는 시간이 다 찼으면 깨자마자, 아니어도 1초 안에 다음 예고. 다른 까닭의 멈춤은 남는다.
+func test_a_stunned_wind_can_strike_at_once() -> void:
+	for blown: float in [0.3, 1.2]:
+		var b := _far()
+		_run(b, 6.0, _blowing(b))
+		b.attack._cooldown = 0.0
+		player.global_position = Vector2(0, 250)
+		var t := 0.0
+		while t < blown:  # 도는 동안은 다 차 있어도 안 친다
+			BossFarWind.tick(b, DT)
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_bool(BossFarWind.blowing(b)).is_true()
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+		b._stun_left = 1.0  # 기절 중에는 attack.tick이 안 돌아 hold_left가 줄지 않는다
+		BossFarWind.tick(b, DT)
+		b._stun_left = 0.0
+		t = 0.0
+		while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		assert_float(t).is_less(0.2)
+		_drop()
+
+
+func test_a_cut_wind_acts_within_a_second() -> void:
+	for blown: float in [0.3, 1.2]:  # 예고 때 · 부는 때
+		var b := _far()
+		_run(b, 6.0, _blowing(b))
+		_run(b, blown)
+		assert_float(b.attack.hold_left).is_between(0.01, 0.11)  # 도는 동안은 매 틱 짧게만 건다
+		b.attack._cooldown = 2.0
+		b._stun_left = 1.0
+		_run(b, DT)
+		b._stun_left = 0.0
+		assert_float(b.attack.cooldown_left()).is_less_equal(0.61)
+		player.global_position = Vector2(0, 250)
+		var t := 0.0
+		while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		assert_float(t).is_less(1.0)
+		_drop()
+
+
+func test_a_cut_wind_keeps_other_holds() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	b.attack.hold(1.8)
+	b._stun_left = 1.0
+	_run(b, DT)
+	assert_float(b.attack.hold_left).is_between(1.7, 1.81)
+	_drop()
+
+
+## 끝까지 분 바람은 예전처럼 settle초를 쉰다.
+func test_a_whole_wind_still_settles() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	_run(b, 3.0, func() -> bool: return not BossFarWind.blowing(b))
+	assert_float(b.attack.hold_left).is_between(0.7, 0.81)
+	_drop()
+
+
 ## 어려움은 바람 뒤에 화포나 갈고리를 골라 둔다 (예고는 평소대로).
 func test_hard_follows_up() -> void:
 	var b := _far(1)
@@ -206,6 +276,33 @@ func test_an_offscreen_hook_gives_way_to_the_cannon() -> void:
 		FixedGiant.of(b).tick(DT)
 		now += DT
 	assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
+	_drop()
+
+
+## 화면 밖에서 갈고리를 쥔 채 바람이 끊겨도 1초 안에 화포로 친다 (32 검토).
+func test_a_cut_wind_offscreen_still_acts_within_a_second() -> void:
+	var b := _far()
+	_run(b, 6.0, _blowing(b))
+	for d: EnemyAttackData in b.attack.patterns:
+		if String(d.resource_name) == "hook":
+			b.attack.data = d
+	var cam := Camera2D.new()
+	player.add_child(cam)
+	cam.zoom = Vector2.ONE * cam.get_viewport_rect().size.x / 600.0
+	cam.make_current()
+	player.global_position = b.global_position + Vector2(700, 0)
+	b.attack._cooldown = 2.0
+	b._stun_left = 1.0
+	BossFarWind.tick(b, DT)
+	b._stun_left = 0.0
+	var t := 0.0
+	while b.attack.state == EnemyAttack.State.READY and t < 3.0:
+		FixedGiant.of(b).tick(DT)
+		b.attack.tick(DT, b.global_position, player)
+		now += DT
+		t += DT
+	assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
+	assert_float(t).is_less(1.0)
 	_drop()
 
 

@@ -37,7 +37,7 @@ func after_test() -> void:
 	f.lock_on = _rules[1]
 	SynergyState.reset()
 	for c in get_children():
-		if c is DamageZone or c is SummonCritter or c is WaveRake:
+		if c is DamageZone or c is SummonCritter or c is WaveRake or c is PlumTree:
 			c.free()
 
 
