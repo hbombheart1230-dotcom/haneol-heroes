@@ -83,7 +83,7 @@ func _row(chars: int) -> OrbitGlyphs:
 	return o
 
 
-func test_card_rows_put_big_letters_in_front() -> void:
+func test_card_rows_spread_the_letters() -> void:
 	var inner := _row(20)
 	var plain := _row(24)
 	GlyphRows.dress(plain, inner, 0, 0)
@@ -96,7 +96,7 @@ func test_card_rows_put_big_letters_in_front() -> void:
 		assert_float(o.glyph_scale).is_greater(last)
 		assert_int(o.glyphs.length()).is_less(24)
 		last = o.glyph_scale
-	assert_float(last).is_greater(1.0)
+	assert_float(last).is_less(0.5 * 1.5)  # 크게 뭉개지 않는다
 	var done := SkillRows.pack(4, 4, 4)
 	var big := _row(24)
 	var wave := _row(24)

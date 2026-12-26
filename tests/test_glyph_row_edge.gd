@@ -16,7 +16,7 @@ func _edges(wide: int, many: int, flair: int) -> Vector2:
 	_build(SEJONG)
 	var s := SEJONG.kit.tap.duplicate() as JeongeumSkill
 	s.vfx_level = SkillRows.pack(flair, wide, many)
-	s.wide_px = 48.0 * wide
+	s.wide_px = 24.0 * wide
 	s = SkillGrowthData.get_default().scaled_def(s) as JeongeumSkill
 	ctx.skill = s
 	var inner := s._ring(ctx, s.radius, s.spin, Vector2.ZERO, null)
