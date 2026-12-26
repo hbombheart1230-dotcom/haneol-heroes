@@ -63,6 +63,7 @@ func test_pressed_finger_may_flick() -> void:
 	assert_bool(_sim.charge.tick(_sim, [_sim.boss], false, 1.0 / 60.0, false)).is_true()
 	assert_bool(_sim.caster.is_gesture_charging()).is_false()
 	assert_bool(BotLift.dash(_sim.player, Vector2.RIGHT)).is_true()
+	assert_bool(_sim.charge.holding()).is_false()  # 튕긴 손가락은 더는 누름이 아니다
 
 
 ## 제때 뗀 모으기도 손가락은 뜬다.

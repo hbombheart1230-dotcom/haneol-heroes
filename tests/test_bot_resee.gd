@@ -41,7 +41,7 @@ func _stance() -> EnemyAttackData:
 func _seen_after_counter(on: bool, hit: bool) -> Dictionary:
 	BotEyes.RESEE = on
 	BotEyes.reset()
-	var sim := BossSim.new()
+	var sim := BossSim.new(self)
 	sim.player = rig.player
 	var b := rig.boss()
 	b.attack.set_patterns([_stance()])

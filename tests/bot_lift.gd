@@ -88,6 +88,8 @@ static func dash(p: Player, dir: Vector2) -> bool:
 	var ok := p.request_dash(dir)
 	if ok:
 		note("dash", dir)
+		if ON and _bot != null and p == _bot.player and _bot.charge.holding():
+			_bot.charge.stop(_bot)  # 누르던 손가락으로 튕겼으니 모으기는 없다 (칼이 박혀 내닫기가 미뤄질 때 봇은 계속 모았다: 되풀이 시험이 찾음)
 	return ok
 
 
