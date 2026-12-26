@@ -232,14 +232,15 @@ func _draw() -> void:
 		return
 	var s := BrushStrip.new()
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
-	var src := BladeCrestFx.smooth(_pts) if two or _pts[-1].get("parry", false) else _pts  # 반격 칼자국: 빠른 휘두름이 각져 보이지 않게 둥글린다
+	var hit_back := parry_share > 0.0 and _pts.any(func(q: Dictionary) -> bool: return q.get("parry", false))  # 평타가 이어져도 남은 반격 띠는 그대로
+	var src := BladeCrestFx.smooth(_pts) if two or hit_back else _pts  # 반격 칼자국: 빠른 휘두름이 각져 보이지 않게 둥글린다
 	n = src.size()
 	var gold := ParryFeelData.get_default().slash_color if parry_gold else color
-	var turned := dry_by_turn(src, parry_sweep) if _pts[-1].get("parry", false) else PackedFloat32Array()
+	var turned := dry_by_turn(src, parry_sweep) if hit_back else PackedFloat32Array()
 	for i in n:
 		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
 		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
-		if not turned.is_empty():
+		if not turned.is_empty() and p.get("parry", false):
 			age = maxf(age, turned[n - 1 - i])
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]

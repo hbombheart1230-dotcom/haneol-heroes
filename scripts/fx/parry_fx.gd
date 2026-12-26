@@ -3,11 +3,13 @@ extends RefCounted
 ## 회피 성공(튕김)·반격(한칼) 연출 (ParryFeelData): 흰 불꽃, 튕김 소리, 멈춤, 화면 번쩍, 칼자국.
 ## 둘레 적 휘청은 연출이 아니라 전투 쪽 (SkillCaster.on_evade → EnemyHits.parry_near): 시뮬에도 들어가고 우두머리·정예 규칙을 거친다.
 ## 피해·체력은 건드리지 않는다. 둘레 적 휘청은 여기가 아니라 전투 쪽 (EnemyHits.parry_near).
-## 칼자국은 무기가 지나간 길로만 (12-26 사용자 "칼질하고 상관이 없다"): 칼끝 띠가 반격을 그리는 영웅은 그 띠가 금빛 칼자국이고,
+## 칼자국은 무기가 지나간 길로만 (12-26 사용자 "칼질하고 상관이 없다"): 칼끝 띠가 반격을 그리는 영웅은 그 띠가 칼자국이고 (광개토 금빛, 사임당 제 먹색),
 ## 띠가 없는 영웅(세종)은 영웅에게서 막아 낸 적까지 짧은 획 하나. 몸 그림도 막아 낸 적을 본다. 순신은 울돌목 그림만 (own_jet).
 
 ## 막아 낸 적 [instance id, 이 판 시각까지] (영웅에 붙는 표시). 노드 대신 번호: 풀린 적을 붙들지 않는다.
 const FOE := &"parry_foe"
+## 반격이 돌려 둔 몸 쪽 (영웅에 붙는 표시): 평타가 나가면 놓는다.
+const LOOK := &"parry_look"
 ## 칼자국이 아주 짧아 안 보이지 않게 하는 길이(px): 막아 낸 적이 몸에 붙어 있어도 이만큼은 긋는다.
 const MIN_LEN := 90.0
 
@@ -44,9 +46,7 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 		var view := BodyMotion.view_of(fb.player)
 		if view and fb.player.hero and fb.player.hero.attack:
 			BodyMotion.look(view, to - pos, fb.player.hero.attack.skill_face_time)
-			var aa := fb.player.get_node_or_null("AutoAttack") as AutoAttack
-			if aa:  # 바로 평타가 나가면 몸은 평타 쪽
-				aa.melee_windup.connect(_free_look.bind(view.get_instance_id(), view.body_look), CONNECT_ONE_SHOT)
+			_hold_look(fb.player, view)
 		var trail := BladeTrailFx.of(fb.player)
 		if fb.fx and not (trail and trail.draws_counter()):  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
 			ParrySlash.spawn(fb.fx, pos, to, d.slash_width, d.slash_time, d.slash_color)
@@ -56,10 +56,26 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 
 
 ## 반격 때 돌려 둔 몸을 놓는다 (그 뒤 다른 기술이 돌린 몸은 두고).
-static func _free_look(_dir: Vector2, view_id: int, mine: Vector2) -> void:
-	var view := instance_from_id(view_id) as PlayerView if is_instance_id_valid(view_id) else null
-	if view and view.body_look.is_equal_approx(mine):
+static func _free_look(_dir: Vector2, player_id: int) -> void:
+	var p := instance_from_id(player_id) as Player if is_instance_id_valid(player_id) else null
+	if p == null or not p.has_meta(LOOK):
+		return
+	var view := BodyMotion.view_of(p)
+	if view and view.body_look.is_equal_approx(p.get_meta(LOOK)):
 		view.body_look_left = 0.0
+	p.remove_meta(LOOK)
+
+
+## 바로 평타가 나가면 몸은 평타 쪽: 돌린 쪽을 적어 두고 평타 신호(근접·원거리)에 한 번만 잇는다.
+static func _hold_look(p: Player, view: PlayerView) -> void:
+	p.set_meta(LOOK, view.body_look)
+	var aa := p.get_node_or_null("AutoAttack") as AutoAttack
+	if aa == null:
+		return
+	var free := _free_look.bind(p.get_instance_id())
+	for sig: Signal in [aa.melee_windup, aa.ranged_windup]:
+		if not sig.is_connected(free):
+			sig.connect(free)
 
 
 ## 반격 기술이 제 물줄기 그림(jet_tex, 순신 울돌목 12-09 '금빛을 물총처럼')을 쏘면 공통 금빛 칼자국 대신 그것만.
