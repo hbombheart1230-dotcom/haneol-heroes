@@ -228,7 +228,8 @@ func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 		for length: float in [200.0, 300.0]:
 			for i in GwStormMesh.RUNS:
 				assert_float(GwStroke.reach(GwStroke.FULL + i, length, w)).is_between(w * 0.5 - 12.0, w * 0.5 - 4.0)
-	assert_float(GwStroke.run_w(160.0, GwStroke.FULL)).is_greater_equal(GwStroke.run_w(160.0))
+	for w: float in [110.0, 125.0, 142.0, 160.0]:  # 보통 난이도는 142에서 완성된다
+		assert_float(GwStroke.run_w(w, GwStroke.FULL)).is_greater_equal(GwStroke.run_w(w))
 	assert_float(GwStroke.beat_w(160.0, GwStroke.FULL)).is_greater(GwStroke.beat_w(160.0) * 1.2)
 	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0, true)
 	assert_bool(GwStroke.is_full(stroke)).is_true()

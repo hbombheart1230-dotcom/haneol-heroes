@@ -43,11 +43,12 @@ static func widen(stroke: Array, length: float, from: float, to: float) -> Array
 	return [xf, stroke[1]]
 
 
-## 길을 달리는 벼락의 굵기 (4 = 29의 0장 = 42px). 패 한 장마다 4분의 1씩 (폭 160에서 5), 완성은 폭을 따라 더.
+## 길을 달리는 벼락의 굵기 (4 = 29의 0장 = 42px). 패 한 장마다 4분의 1씩 (폭 160에서 5), 완성은 폭을 따라 더 (보통은 142에서 완성: 앞 장보다 가늘지 않게).
 static func run_w(width: float, n: int = 0) -> float:
 	if width < FILL_FROM:
 		return clampf(roundf(width / 110.0 * 4.0), 3.0, 4.0)
-	return roundf((width / 32.0 if n >= FULL else 4.0 + (width - BASE) / 63.0) * 4.0) / 4.0
+	var grown := 4.0 + (width - BASE) / 63.0
+	return roundf((maxf(grown, width / 32.0) if n >= FULL else grown) * 4.0) / 4.0
 
 
 ## 쾅에 앞서 거듭 치는 타의 굵기.
