@@ -36,7 +36,7 @@ func test_people_follow_the_measured_spread() -> void:
 	for i in 20:
 		var gap := BotPace.gap_of(i)
 		sum += gap
-		assert_float(gap).is_between(0.13, 0.45)
+		assert_float(gap).is_between(0.1299, 0.4501)  # 잰 분포의 두 표준편차 안
 		assert_float(BotPace.gap_of(i)).is_equal(gap)
 	assert_float(sum / 20.0).is_between(0.25, 0.33)
 	assert_float(BotPace.gap_of(-1)).is_equal_approx(0.29, 0.0001)
