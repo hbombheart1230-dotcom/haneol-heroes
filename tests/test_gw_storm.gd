@@ -173,7 +173,7 @@ func test_wide_field_sparks_cover_the_circle() -> void:
 	assert_int(quarters.size()).is_equal(4)
 
 
-## 다 채운 벽력돌파: 타마다 같은 획이 같은 길에서만 번쩍이고, 사이에는 꺼지고, 한때 화면에 벼락은 하나 (32).
+## 다 채운 벽력돌파: 타마다 다른 모양의 획이 같은 길에서만 번쩍이고, 사이에는 꺼지고, 한때 화면에 벼락은 하나 (32).
 func test_full_dash_is_one_stroke_on_its_path() -> void:
 	var s := _storm()
 	var a := Vector2.ZERO
@@ -195,6 +195,13 @@ func test_full_dash_is_one_stroke_on_its_path() -> void:
 	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
 	assert_int(s._runs.live() + s._low.live()).is_equal(1)
 	assert_float(s._low.data[0].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
+	var looks := {}
+	for i in 3:  # 타마다 다른 모양, 같은 자리와 길이
+		var again := GwStorm.path_again(stroke, i, 160.0)
+		looks[again[1]] = true
+		assert_vector((again[0] as Transform2D).x).is_equal((stroke[0] as Transform2D).x)
+		assert_vector((again[0] as Transform2D).origin).is_equal((stroke[0] as Transform2D).origin)
+	assert_int(looks.size()).is_equal(3)
 	for p: Vector2 in GwStormMesh.trunk(stroke[1]):  # 줄기는 길에서 안 벗어난다
 		assert_float(absf(((stroke[0] as Transform2D) * p).y)).is_less(50.0)
 

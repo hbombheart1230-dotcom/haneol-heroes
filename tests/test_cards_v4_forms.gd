@@ -157,7 +157,7 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 			assert_float(thick).is_greater(was)
 		assert_float(thick * 10.5 / w).is_between(0.16, 0.22)
 		for i in GwStormMesh.RUNS:  # 내닫기 길 (200px)
-			assert_float(GwStorm.run_reach(i, 200.0, w)).is_between(w * 0.5, w * 0.5 + 21.0)
+			assert_float(GwStorm.run_reach(i, 200.0, w)).is_between(w * 0.5 + 6.0, w * 0.5 + 21.0)
 		was = thick
 
 

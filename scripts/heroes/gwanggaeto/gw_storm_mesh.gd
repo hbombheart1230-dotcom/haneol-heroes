@@ -20,7 +20,7 @@ static func of(kind: StringName) -> ArrayMesh:
 
 
 const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 6, &"trail": 3, &"live": 11}
-const RUNS := 3  ## run의 벌 0~2 = 0장의 벼락 (29), RUNS + 0~2 = 넓은 벼락 패부터: 가는 줄기가 크게 꺾이고, 꺾이는 데마다 가지가 옆으로 뻗어 폭을 채운다
+const RUNS := 3  ## run의 벌 0~2 = 0장의 벼락 (29), RUNS + 0~2 = 넓은 벼락 패부터: 낙뢰처럼 꺾인 줄기 하나와 옆가지 셋
 const LIMBS := Vector2i(3, 7)  ## live 가운데 길에서 뻗는 가지 벌
 const LINKS := Vector2i(8, 10)  ## live 가운데 적과 적을 잇는 줄 벌 (잔가지 없음: 갈래는 그물이 낸다)
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
@@ -45,7 +45,7 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"arc":  # 길이 1인 사슬: (0,0) → (1,0)
 				b.ribbon(jag(Vector2.ZERO, Vector2.RIGHT, 0.16, 4), 0.7, 0.7, 0.0, 1.0, 1.0)
 			&"run":
-				_trunks[i] = _run(b, 0.07, 7, 0.2, 0.42) if i < RUNS else _zigzag(b)
+				_trunks[i] = _run(b, 0.07, 7, 0.2, 0.42) if i < RUNS else _wild(b)
 			&"live":
 				of(&"run")
 				_live(b, i)
@@ -136,28 +136,31 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 	return trunk
 
 
-## 넓은 벼락 패의 벼락: 가는 줄기가 여섯 번 크게 꺾이고, 꺾인 바깥쪽으로 가지가 하나씩 (끝은 가늘게). 굵은 줄기로 채우면 노란 판으로 읽혔다.
-static func _zigzag(b: Ribbons) -> PackedVector2Array:
-	var knee := PackedVector2Array([Vector2.ZERO])
-	var way := 1.0 if VfxRng.f() < 0.5 else -1.0
-	for i in 6:
-		knee.append(Vector2((i + VfxRng.range_f(0.75, 1.15)) / 7.0, way * VfxRng.range_f(0.045, 0.085)))
-		way = -way
-	knee.append(Vector2.RIGHT)
-	var pts := PackedVector2Array()
-	for i in knee.size() - 1:
-		var bit := jag(knee[i], knee[i + 1], 0.09, 2)
-		pts.append_array(bit if i == knee.size() - 2 else bit.slice(0, bit.size() - 1))
+## 넓은 벼락 패의 벼락: 낙뢰처럼 들쭉날쭉 꺾인 줄기 하나가 또렷하고, 길이가 다른 가지 셋이 옆으로 뻗어 맞는 끝까지 닿는다.
+## 꺾임이 고르면 그물로, 줄기로 폭을 채우면 노란 판으로 읽혔다 (메인 12-26).
+static func _wild(b: Ribbons) -> PackedVector2Array:
+	var pts := jag(Vector2.ZERO, Vector2.RIGHT, 0.17, 5)
+	var far := 0.01
+	for p in pts:
+		far = maxf(far, absf(p.y))
+	var k := VfxRng.range_f(0.085, 0.115) / far  # 줄기는 길에서 안 벗어난다
+	for i in pts.size():
+		pts[i].y *= k
 	b.ribbon(pts.slice(0, 5), 0.2, 0.9, 0.0, 4.0 / (pts.size() - 1), 1.0)
 	b.ribbon(pts.slice(4), 0.9, 1.0, 4.0 / (pts.size() - 1), 1.0, 1.0)
-	for i in range(1, 7):  # 가지: 꺾인 바깥으로, 달리는 쪽으로 비스듬히
-		var out := signf(knee[i].y)
-		var dir := Vector2.RIGHT.rotated(out * deg_to_rad(VfxRng.range_f(32.0, 55.0)))
-		var length := VfxRng.range_f(0.2, 0.29)
-		var s0 := float(i * 4) / (pts.size() - 1)
-		var limb := jag(knee[i], knee[i] + dir * length, 0.15, 3)
-		b.ribbon(limb, 0.6, 0.0, s0, minf(s0 + length, 1.0), 0.0)
-		b.ribbon(jag(limb[4], limb[4] + dir.rotated(-out * 0.7) * length * 0.5, 0.16, 2), 0.35, 0.0, minf(s0 + length * 0.5, 1.0), minf(s0 + length, 1.0), 0.0)
+	var way := 1.0 if VfxRng.f() < 0.5 else -1.0
+	var long: Array[float] = [0.36, 0.27, 0.15]
+	var turn := VfxRng.range_i(0, 2)
+	for i in 3:
+		var length := long[(i + turn) % 3] * VfxRng.range_f(0.9, 1.1)
+		var at := clampi(int((0.12 + 0.27 * i + VfxRng.range_f(0.0, 0.16)) * pts.size()), 2, pts.size() - 3)
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(46.0, 62.0)))
+		var s0 := float(at) / (pts.size() - 1)
+		var limb := jag(pts[at], pts[at] + dir * length, 0.17, 4)
+		b.ribbon(limb, 0.5, 0.0, s0, minf(s0 + length, 1.0), 0.0)
+		if length > 0.2:
+			b.ribbon(jag(limb[7], limb[7] + dir.rotated(-way * 0.75) * length * 0.45, 0.17, 3), 0.28, 0.0, minf(s0 + length * 0.45, 1.0), minf(s0 + length, 1.0), 0.0)
+		way = -way
 	return pts
 
 
