@@ -159,30 +159,26 @@ func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
 		was = w
 
 
-## 정복자 완성에는 돌이 솟고 (뇌진격은 test_quake_once), 0장에는 없다. 돌 하나 자리에는 제 벌만 그려진다 (여섯 벌이 겹쳐 뭉쳤다, 31).
-func test_second_strikes_throw_stones() -> void:
-	for row: Array in [[{}, &"counter", 0], [{&"major_restamp": 1}, &"counter", 15]]:
+## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
+func test_second_strikes_raise_low_dust() -> void:
+	for row: Array in [[{}, 0], [{&"major_restamp": 1}, GroundDust.MOST]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)
 		var most := 0
-		var run := (rb.hero.kit.get(row[1]) as SkillDef)
-		ctx.skill = run
-		var r := run.cast(ctx, 1.0)
+		var skill := rb.hero.kit.counter as SkillDef
+		ctx.skill = skill
+		var r := skill.cast(ctx, 1.0)
 		for i in 90:
 			await get_tree().physics_frame
 			if r and not r.finished:
 				r.tick(1.0 / 60.0)
-			var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
-			most = maxi(most, storm._rocks.live() if storm else 0)
-		assert_int(most).override_failure_message("%s %s 돌 %d" % [row[0], row[1], most]).is_equal(row[2])
+			var heave := r as ConquerorSkill.HeaveRun
+			if heave and is_instance_valid(heave._dust):
+				most = maxi(most, heave._dust.made)
+		assert_int(most).override_failure_message("%s 흙먼지 %d" % [row[0], most]).is_equal(row[1])
 		enemies.clear()
-	var u: PackedVector2Array = GwStormMesh.of(&"rock").surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
-	var sets := {}
-	for v in u:
-		sets[floorf((v.x + 2.0) / 4.0)] = true
-	assert_int(sets.size()).is_equal(int(GwStormMesh.SETS[&"rock"]))
 
 
 ## 화접도: 두 번째 입에 물린 적에게서 나비 둘이 옆 적으로 번진다 (갈라진 나비는 또 갈라지지 않는다).
@@ -251,11 +247,7 @@ func test_quake_ground_beats_widen() -> void:
 		last = g.front
 	assert_float(last).is_equal(1.0)
 	first._process(0.4)
-	var born := first._born
-	GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)  # 되찍기: 같은 땅이 다시 울려도 흙덩이는 사라졌다 나오지 않는다
-	assert_vector(first._born).is_equal(born)
+	GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 0.0, 2)  # 되찍기: 같은 땅이 다시 울린다
 	assert_float(first._ages.x).is_equal(0.0)
 	assert_float(first.front).is_equal(1.0)
-	var one := GwQuakeGround.stamp(fx, Vector2(900, 0), 270.0, 1.0, 0)  # 한 번에 치면 (타가 하나) 모든 흙덩이가 그때
-	assert_vector(one._born).is_equal(Vector3.ZERO)
 	assert_object(GwQuakeGround.stamp(null, Vector2.ZERO, 270.0, 0.0, 0)).is_null()

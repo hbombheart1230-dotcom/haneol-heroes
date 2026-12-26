@@ -24,6 +24,8 @@ extends Resource
 @export var stop_px: float = 380.0
 ## 바람이 그친 뒤 대장이 새 예고를 시작하지 않는 초.
 @export var settle: PackedFloat32Array = PackedFloat32Array([0.8, 0.5, 0.45])
+## 바람이 끊긴 뒤 (기절·휘청) 다음 수까지 길어야 이만큼 쉰다 (초, 몸이 풀린 때부터).
+@export var cut_rest: float = 0.6
 ## 길 위 졸병도 이 힘으로 한 번 쓸린다 (밀림, 정예·대장 빼고).
 @export var mob_shove: float = 260.0
 ## 이 난이도부터 바람 뒤 곧장 잇는 수 (EnemyAttackData.resource_name 차례로, 예고는 평소 길이).

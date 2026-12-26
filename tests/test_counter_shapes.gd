@@ -176,3 +176,45 @@ func test_yi_uldolmok_invulnerable_while_cutting() -> void:
 	player._skill_invuln = 0.0
 	s.follow_cuts(ctx, 0.5)
 	assert_float(player.skill_invuln_left()).is_equal_approx(0.34, 0.0001)
+
+
+## 32: 울돌목 넓게는 장마다 10도 벌어져 넷이면 180도. 0장은 곧은 줄 그대로, 벌어지면 휜 획이고 등 뒤로는 안 간다.
+func test_yi_wide_cards_open_the_fan_with_a_bowed_stroke() -> void:
+	var b := RunBuild.new()
+	b.own = false
+	b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_power")[0]
+	var s := b.hero.kit.counter as CounterSlashSkill
+	assert_float(s.cone_deg).is_equal(s.straight_deg)
+	for i in 4:
+		card.mods.map(func(m: StatMod) -> void: if m.property == &"cone_deg": s.cone_deg += m.value)
+		assert_float(s.cone_deg).is_equal_approx(150.0 + 10.0 * i, 0.01)
+		var n: YiBowStroke = auto_free(YiBowStroke.new())
+		n.reach = 300.0
+		n.bow = YiBowStroke.bow_of(s.cone_deg, s.straight_deg)
+		assert_float(n.point(0.5).x).is_greater(n.point(0.0).x + 40.0)  # 가운데가 앞으로 휜다
+		for side: float in [1.0, -1.0]:
+			n.side = side
+			n.tilt = 0.0
+			assert_float(n.point(0.0).y * side).is_less(-100.0)  # 곧은 칼자국과 같은 쪽에서 긋기 시작
+			for tilt: float in [0.0, s.more_tilt, -s.more_tilt]:  # 한 번 더로 기운 획까지
+				n.tilt = deg_to_rad(tilt)
+				for k in 21:
+					assert_float(n.point(k / 20.0).x).is_greater_equal(-0.5)  # 등 뒤로 안 감
+	var full: YiBowStroke = auto_free(YiBowStroke.new())  # 180도: 그림 = 맞는 크기 (기운 벰도)
+	full.sw = YiFinisherFrame.get_default().swing_hit
+	full.reach = 360.0
+	full.bow = 1.0
+	full.width = 36.0 * 2.0 * 2.4
+	for tilt: float in [0.0, s.more_tilt, -s.more_tilt]:
+		full.tilt = deg_to_rad(tilt)
+		full.fit_to(340.0 * s.bow_edge_k.y)
+		var far := 0.0
+		for k in 101:
+			far = maxf(far, full.point(k / 100.0).length() + full._half(k / 100.0))
+			assert_float(full.point(k / 100.0).x).is_greater_equal(-0.5)
+		assert_float(far).is_between(340.0 * 0.9, 340.0 * 1.06)
+	var flat: YiBowStroke = auto_free(YiBowStroke.new())
+	flat.reach = 300.0
+	assert_float(flat.point(0.5).x).is_equal_approx(flat.point(0.0).x, 0.01)
+	assert_float(YiBowStroke.bow_of(180.0, 140.0)).is_equal(1.0)

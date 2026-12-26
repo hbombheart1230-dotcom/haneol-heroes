@@ -125,17 +125,18 @@ form_of = &"dash"
 [sub_resource type="Resource" id="Mod_earth_split_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"split_lines"
+property = &"rift_len"
 op = 0
-value = 4.0
+value = 340.0
 
 [sub_resource type="Resource" id="Up_earth_split"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"earth_split"
+line = "땅이 길게 갈라진다"
 title = "뇌진격 · 땅 가르기"
-description = "땅이 네 갈래로 길게 갈라져
-그 위의 적을 친다"
+description = "솟던 땅이 멈추지 않고
+앞과 옆으로 길게 갈라진다"
 icon = ExtResource("icon_earth_split")
 color = Color(0.88, 0.7, 0.42, 1)
 max_stacks = 1
@@ -189,6 +190,97 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_restamp_0")])
 
+[sub_resource type="Resource" id="Mod_quake_rock_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"rock_ratio"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Up_quake_rock"]
+script = ExtResource("2_up")
+id = &"quake_rock"
+form_of = &"tap"
+line = "센 적 밑에서 땅이 솟는다"
+title = "뇌진격 · 솟는 바위"
+description = "금이 가장 센 적에게 모여
+큰 바위가 솟는다"
+icon = ExtResource("icon_major_aftershock")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_rock_0")])
+
+[sub_resource type="Resource" id="Mod_conq_seal_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"seal_ratio"
+op = 0
+value = 1.6
+
+[sub_resource type="Resource" id="Up_conq_seal"]
+script = ExtResource("2_up")
+id = &"conq_seal"
+form_of = &"counter"
+line = "센 적이 땅에 박힌다"
+title = "정복자의 일격 · 깊은 옥새"
+description = "옥새가 좁고 깊게 찍혀
+가장 센 적이 땅에 박힌다"
+icon = ExtResource("icon_major_restamp")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_seal_0")])
+
+[sub_resource type="Resource" id="Mod_conq_spread_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"wave_push"
+op = 0
+value = 130.0
+
+[sub_resource type="Resource" id="Up_conq_spread"]
+script = ExtResource("2_up")
+id = &"conq_spread"
+form_of = &"counter"
+line = "솟는 땅이 멀리 번진다"
+title = "정복자의 일격 · 번지는 땅"
+description = "깨진 땅이 물결처럼 번지며
+졸병을 바깥으로 밀어낸다"
+icon = ExtResource("icon_major_restamp")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_spread_0")])
+
+[sub_resource type="Resource" id="Mod_trail_spread_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"field_spread"
+op = 0
+value = 250.0
+
+[sub_resource type="Resource" id="Mod_trail_spread_1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"gather_radius"
+op = 1
+value = 0.4
+
+[sub_resource type="Resource" id="Up_trail_spread"]
+script = ExtResource("2_up")
+id = &"trail_spread"
+form_of = &"dash"
+line = "길에 벼락이 남아 친다"
+title = "벽력돌파 · 벼락 밴 길"
+description = "길에 남은 벼락이 번쩍이며
+가까운 적에게 뻗는다"
+icon = ExtResource("icon_major_field")
+color = Color(0.85, 0.7, 0.2, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_spread_0"), SubResource("Mod_trail_spread_1")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_aftershock"), SubResource("Up_major_field"), SubResource("Up_major_chain"), SubResource("Up_major_reign"), SubResource("Up_path_bolts"), SubResource("Up_earth_split"), SubResource("Up_major_pillar"), SubResource("Up_major_restamp"), SubResource("Up_quake_rock"), SubResource("Up_conq_seal"), SubResource("Up_conq_spread"), SubResource("Up_trail_spread")])

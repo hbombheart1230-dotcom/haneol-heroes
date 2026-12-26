@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 정복자가 찍은 땅 (GwQuakeGround, 30): 바닥이 판으로 갈라져 눌려 꺼지고, 낮은 흙먼지가 밀려나고, 흙덩이 몇이 들썩인다.
+// 정복자가 찍은 땅 (GwQuakeGround, 30): 바닥이 판으로 갈라져 눌려 꺼지고, 낮은 흙먼지가 밀려난다.
 // 금은 가지 뻗는 줄이 아니라 판과 판 사이의 틈 (이만주 얼음판 road_crack과 같은 방법). 흙의 어두운 갈색과 바닥 색만.
 // 정점: UV = 제 가운데에서의 px (그래서 가운데 = VERTEX - UV), COLOR = (갈래, 제멋대로 값, 나오는 박자, 1).
 
@@ -10,9 +10,11 @@ uniform float seed = 0.0;
 uniform float front = 0.0;                 // 갈라짐이 간 데까지 (몫)
 uniform float open = 0.0;                  // 틈이 벌어진 정도 0~1
 uniform vec3 beat_age = vec3(-1.0);        // 첫 쿵, 가운데 쿵, 쾅 뒤로 흐른 시간 (아직이면 음수)
-uniform vec3 born = vec3(-1.0);            // 그 박자의 흙덩이가 처음 나온 뒤 흐른 시간 (다시 울려도 사라졌다 나오지 않게)
 uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (사라짐)
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
+uniform float ripple = -1.0;               // 판이 한 줄씩 밀려 나가는 물결이 간 데까지 (몫, 번지는 땅). 음수 = 없음
+uniform vec2 sink_at = vec2(0.0);            // 판이 기우는 곳 (깊은 옥새, 가운데에서의 px)
+uniform float sink = 0.0;                  // 기운 몫
 uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
@@ -55,6 +57,12 @@ float swell(float at) {
 	return exp(-d * d) * min(wave / 0.14, 1.0) + (d < 0.0 ? 0.3 * min(-d, 1.0) : 0.0);
 }
 
+// 밀려 나가는 물결: 가운데에서 다섯 줄, 줄마다 차례로 들렸다 앉는다. 지나간 줄은 도로 눕는다
+float roll(float at) {
+	float t = (ripple * 5.2 - floor(at * 5.0)) / 1.5;
+	return ripple < 0.0 || t <= 0.0 || t >= 1.0 ? 0.0 : sin(PI * t);
+}
+
 // 쿵에 가운데 판이 확 들렸다 앉는다 (첫 쿵이 가장 크다)
 float buck(float at) {
 	float h = max(leap(beat_age.x, 0.24), 0.55 * leap(beat_age.y, 0.18));
@@ -78,14 +86,6 @@ void vertex() {
 			VERTEX = mid + normalize(mid) * reach * 0.24 * go + UV * (0.55 + 0.75 * go) - vec2(0.0, 10.0 * go);
 			ghost = min(k / 0.08, 1.0) * (1.0 - k) * (1.0 - k * 0.4);
 		}
-	} else if (kind >= 2.0) {  // 흙덩이: 솟아 나와 쿵마다 튀고 다시 묻힌다
-		float up = 5.0 * leap(beat_age.y - 0.01, 0.12) + (13.0 + 12.0 * rnd) * power * leap(beat_age.z - 0.01, 0.2 + 0.08 * rnd) + 5.0 * leap(beat_age.z - 0.23 - 0.08 * rnd, 0.12);
-		up += 34.0 * swell(length(mid) / reach) * power;
-		float down = clamp((rest - hold - 0.25 * rnd) / 0.3, 0.0, 1.0);
-		float b = slot < 0.5 ? born.x : (slot < 1.5 ? born.y : born.z);
-		float s = b <= 0.0 ? 0.0 : min(b / 0.05, 1.0) * (1.0 - 0.35 * down);
-		VERTEX = mid + UV * s - vec2(0.0, up);
-		ghost = 1.0 - down;
 	}
 }
 
@@ -95,10 +95,6 @@ void fragment() {
 		float n = texture(noise_tex, px / 150.0 + rnd * 7.0).r * 0.65 + texture(noise_tex, px / 60.0 - rnd * 3.0).r * 0.35;
 		float a = smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5) * 0.75 * ghost;
 		COLOR = vec4(mix(soil.rgb, sand.rgb, 0.7 + 0.3 * (n - 0.5) - 0.3 * q.y) * a, a);
-	} else if (kind >= 2.0) {
-		float n = texture(noise_tex, px / 70.0 + rnd).r - 0.5;
-		vec3 c = kind < 2.5 ? mix(soil.rgb, sand.rgb, 0.5 + 0.16 * rnd + n * 0.5) : mix(pit.rgb, soil.rgb, 0.75 + n * 0.6);
-		COLOR = vec4(c * ghost, ghost);
 	} else {
 		float r = length(px) / reach;
 		vec4 o = vec4(0.0);
@@ -132,17 +128,22 @@ void fragment() {
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
 				float up = swell(far);
-				float lift = buck(far);
+				float rolled = roll(far);
+				float bucked = buck(far);
+				float lift = max(rolled, bucked);
 				float open_at = mix(open, core, 1.0 - smoothstep(0.25, 0.75, far));  // 이 판의 틈: 가운데가 굵다
 				float jolt = heave_at(beat_age) + 1.3 * up;
 				float left = 1.0 - smoothstep(hold + 0.3 * ra, hold + 0.3 * ra + 0.3, rest);
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
-				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt) : 2.0;
+				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
-				float tilt = dot(-a.xy, vec2(cos(lean), sin(lean))) / cell * (0.7 + 0.9 * jolt) * power;
+				vec2 off = px + a.xy - sink_at;
+				float near = sink * exp(-max(length(off) - 90.0, 0.0) / 70.0);  // 옥새 가까운 판일수록 그쪽 끝이 내려앉는다
+				vec2 way = normalize(mix(vec2(cos(lean), sin(lean)), off / max(length(off), 1.0), min(near * 1.4, 1.0)));
+				float tilt = dot(-a.xy, way) / cell * (0.7 + 0.9 * jolt + 1.1 * near) * power;
 				float grain = texture(noise_tex, px / 95.0 + ra).r - 0.5;
 				float dark = clamp((0.12 * (1.0 - far) + 0.035 + 0.03 * rb) * (0.5 + 0.5 * open) + max(-tilt, 0.0) * 0.3 + grain * 0.08, 0.0, 0.34);
 				float lit = clamp(max(tilt, 0.0) * 0.34 + grain * 0.1, 0.0, 0.3);
@@ -153,12 +154,12 @@ void fragment() {
 				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
-				// 들린 판: 이쪽(아래)을 보는 옆면이 드러나고 윗면이 조금 밝다
-				float tall = 24.0 * lift * power;
-				float near = smoothstep(0.15, 0.3, n.y);
-				float face = near * (1.0 - smoothstep(tall - 1.0, tall + 1.0, edge)) * step(0.03, lift);
-				float brink = near * smoothstep(tall - 1.0, tall + 0.5, edge) * (1.0 - smoothstep(tall + 2.0, tall + 4.5, edge)) * min(lift * 2.0, 1.0);
-				o.rgb += vec3(0.22, 0.15, 0.06) * lift * (1.0 - face);
+				// 들린 판: 이쪽(아래)을 보는 옆면이 드러나고 윗면이 밝아진다 (물결이 쿵보다 높다)
+				float tall = max(30.0 * rolled, 24.0 * bucked * power);
+				float down = smoothstep(0.15, 0.3, n.y);
+				float face = down * (1.0 - smoothstep(tall - 1.0, tall + 1.0, edge)) * step(0.03, lift);
+				float brink = down * smoothstep(tall - 1.0, tall + 0.5, edge) * (1.0 - smoothstep(tall + 2.0, tall + 5.0, edge)) * min(lift * 2.0, 1.0);
+				o.rgb += vec3(0.3, 0.2, 0.08) * max(rolled, 0.73 * bucked) * (1.0 - face);
 				o = vec4(mix(pit.rgb, soil.rgb * 1.25, clamp(edge / max(tall, 1.0), 0.0, 1.0)) * face, face) + o * (1.0 - face);
 				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
 				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5);
