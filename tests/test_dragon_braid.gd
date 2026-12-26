@@ -31,13 +31,13 @@ func test_count_follows_cards() -> void:
 		assert_bool(r["all"]).is_equal(beats == 5)
 
 
-## 한 번 쓴 피해 = 첫 벰 + 더해진 용마다 절반, 넷째 장의 덧용은 all_damage배.
+## 더해진 용의 피해 = 마리마다 절반 (첫 벰은 시전기가 틀마다 치므로 여기 안 든다), 넷째 장의 덧용은 all_damage배.
 func test_damage_sum() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	for beats in [1, 2, 4, 5]:
 		var got := int((await _cast(beats))["damage"])
 		assert_int(got).override_failure_message("beats %d: %d" % [beats, got]).is_equal(
-			s.damage + (beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
+			(beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
 ## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 같은 틀.
