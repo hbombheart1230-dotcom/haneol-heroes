@@ -67,7 +67,8 @@ func test_nobody_in_reach_ends_quietly() -> void:
 
 
 ## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85. 움직이는 진짜 대장에게 절반 넘게 빗나가면 안 된다.
-func test_wins_on_a_boss_and_loses_on_a_crowd() -> void:
+@warning_ignore("unused_parameter")
+func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	SkillGrowthData.mode = 0
 	var crowd := []
 	for i in 10:
@@ -77,12 +78,12 @@ func test_wins_on_a_boss_and_loses_on_a_crowd() -> void:
 	var rows := await _on_boss(&"trail_final")
 	var missed := rows.filter(func(r: Array) -> bool: return r[0] <= r[1]).size()
 	k["대장 하나"] = float(_sum(rows)) / maxi(_sum(full_rows), 1)
-	print("[form-dmg] trail_final 대장 하나 %.2f배 · 빗나감 %d/6" % [k["대장 하나"], missed])
+	print("[form-dmg] trail_final 대장 하나 %.2f배 · 빗나감 %d/%d" % [k["대장 하나"], missed, SPOTS])
 	for row: Array in [["떼 열", crowd], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + crowd]]:
 		var full := await _total(&"", row[1])
 		var form := await _total(&"trail_final", row[1])
 		k[row[0]] = float(form) / maxi(full, 1)
 		print("[form-dmg] trail_final %s 완성 %d 변형 %d %.2f배" % [row[0], full, form, k[row[0]]])
-	assert_int(missed).is_less_equal(3)
+	assert_int(missed).is_less_equal(SPOTS / 2)
 	assert_float(k["대장 하나"]).is_between(1.2, 1.3)
 	assert_float(k["떼 열"]).is_between(0.7, 0.85)

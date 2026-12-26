@@ -202,7 +202,7 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0) -> Array:
 
 static func _fit(n: int, length: float, width: float) -> float:
 	var far := absf(GwStormMesh.half(&"run", _look(n, width))) * length
-	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.0)
+	return clampf((width * 0.5 + 20.0 - 21.0 * run_w(width) * 0.25) / maxf(far, 1.0), 0.3, 1.15)
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐
@@ -210,7 +210,7 @@ static func _fit(n: int, length: float, width: float) -> float:
 func path_run(a: Vector2, b: Vector2, width: float = 110.0, stroke: Array = []) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
 	_run_until = _now + 0.5
-	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, run_w(width) + VfxRng.f() * 0.99, 0.5)
+	_runs.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(run_w(width), width), 0.5)
 
 
 ## 거듭 치는 벼락 (한 번 더): 쾅에 앞서 타마다 같은 획이 가늘게 번쩍이고, 다음 타 전에 꺼져 졸병이 보인다. 맞기 BEAT_LEAD초 앞서 부른다.
@@ -220,13 +220,18 @@ const BEAT_LEAD := 0.03
 func path_beat(stroke: Array, width: float) -> void:
 	_last_run = stroke
 	_run_until = _now + 0.2  # 다음 타까지는 전기 지대가 그 위에 겹쳐 그리지 않는다
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, beat_w(width) + VfxRng.f() * 0.99, FALL + 0.045)
+	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, _look(stroke[1], width), 4.0, _thick(beat_w(width), width), FALL + 0.045)
 
 
-## 길을 달리는 벼락의 굵기 (4 = 29의 0장): 진한 가운데는 맞는 폭의 19%쯤 (4·4·5·5·6, 12-26). 맞는 끝까지는 가지와 짧은 균열:
-## 줄기로 채우면 벼락이 아니라 노란 판으로 읽혔다.
+## 길을 달리는 벼락의 굵기 (4 = 29의 0장, 1 = 10.5px). 넓은 벼락 패부터 진한 줄기는 맞는 폭의 19% (12-26, 4분의 1씩),
+## 맞는 끝까지는 꺾임과 가지가 채운다: 줄기로 채우면 벼락이 아니라 노란 판으로 읽혔다.
 static func run_w(width: float) -> float:
-	return clampf(roundf(width / 110.0 * 4.0), 3.0, 4.0) if width < FILL_FROM else clampf(roundf(width * 0.19 / 5.2), 4.0, 8.0)
+	return clampf(roundf(width / 110.0 * 4.0), 3.0, 4.0) if width < FILL_FROM else maxf(roundf(width * 0.19 / 10.5 * 4.0) / 4.0, 1.5)
+
+
+## 셰이더에 주는 굵기: 넓은 벼락 패의 벌은 4분의 1 단위의 정수.
+static func _thick(w: float, width: float) -> float:
+	return (roundf(w * 4.0) if width >= FILL_FROM else w) + VfxRng.f() * 0.99
 
 
 ## 그 벌의 그림: 넓은 벼락 패부터는 크게 꺾인 것.
@@ -235,7 +240,7 @@ static func _look(n: int, width: float) -> int:
 
 
 static func beat_w(width: float) -> float:
-	return maxf(roundf(run_w(width) * 0.5), 2.0)
+	return maxf(roundf(run_w(width) * 0.5), 2.0) if width < FILL_FROM else maxf(run_w(width) * 0.5, 1.0)
 
 
 ## 그 벼락의 그림이 길에서 옆으로 닿는 데 (px, 시험): 가장 먼 가지 끝 + 줄기의 반 굵기.
@@ -267,7 +272,7 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 	if not fill or _last_run.is_empty():
 		_low.put(_along(at - dir * r, at + dir * r), _now, 0.0, VfxRng.range_i(0, GwStormMesh.RUNS - 1), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)
 	elif _now >= _run_until:  # 달려간 그 획이 몸 아래에서 다시 (아직 서 있으면 겹치지 않는다: 한때 벼락은 하나)
-		_low.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, beat_w(width) + VfxRng.f() * 0.99, 0.3)
+		_low.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(beat_w(width), width), 0.3)
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
 		if fill:
@@ -287,9 +292,9 @@ static func widen(stroke: Array, length: float, from: float, to: float) -> Array
 
 
 ## 남은 벼락 (벽력돌파 변형): 길을 달려간 그 획이 몸 아래에 가는 줄로 남아 beats번 다시 환해진다 (마지막 뒤에는 남지 않는다).
-## 굵기는 달려간 벼락의 절반(beat_w): 남은 줄은 가늘고 환해지는 순간이 굵다. 넓게 패를 따라 굵어진다.
+## 굵기는 번쩍이는 획(beat_w)의 0.6 (정수로만 싣는다): 남은 줄은 가늘고 환해지는 순간이 굵다. 넓게 패를 따라 굵어진다.
 func path_live(stroke: Array, width: float, beats: int) -> void:
-	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * beat_w(width) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
+	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * maxf(roundf(beat_w(width) * 0.6), 1.0) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.

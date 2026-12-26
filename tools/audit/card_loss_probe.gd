@@ -3,6 +3,7 @@ extends SceneTree
 ## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 졸병은 체력이 끝없고 대장은 틀마다 가득 채운다. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
 ## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
+## HH_LOSS_MODE=0: 보통 (한 줄 세 장이면 가득).
 ## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
 ## HH_LOSS_PLAN=charge-counter-dash: 여러 기술을 HH_LOSS_GAP초(기본 3) 사이로 이어 쓴다 (칸의 패만 바뀐다). HH_LOSS_PLUS=critter_more.3: 늘 같이 끼우는 패. HH_LOSS_SET=counter.break_share.0: 기술 값 바꿔 재기.
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
@@ -104,7 +105,7 @@ func _pair_slots() -> Array[StringName]:
 func _open(id: StringName, n: int) -> void:
 	seed(4)
 	GameSettings.hero_stages = {}
-	SkillGrowthData.mode = 1
+	SkillGrowthData.mode = int(_env("HH_LOSS_MODE", "1"))
 	SkillGrowthData.top_open = true
 	main = await ShotStage.open(self, (load("res://data/heroes/%s.tres" % hero) as HeroData).home_stage, hero)
 	for m in main.find_children("*", "Node", true, false):
@@ -120,7 +121,7 @@ func _open(id: StringName, n: int) -> void:
 	sp.max_alive = 999
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	await _frame(60)
-	SkillGrowthData.mode = 1
+	SkillGrowthData.mode = int(_env("HH_LOSS_MODE", "1"))
 	spot = ShotStage.brazier_spot(main) + Vector2(0, 220)
 	var b := main.build as RunBuild
 	if _env("HH_LOSS_FORMS", "") != "" and n > 0:

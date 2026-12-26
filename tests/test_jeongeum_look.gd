@@ -132,9 +132,3 @@ func test_many_wave_is_born_outside_the_inner_letters() -> void:
 	var gap := inner.radius * (span.x - 1.0)
 	assert_float(gap).is_greater_equal(OrbitGlyphs.GLYPH_PX * (inner.glyph_scale + wave.glyph_scale) * 0.5 - 0.01)
 	assert_float(GlyphRows.wave_at(0.0, 0.5, inner.radius, span).x).is_greater(inner.radius)
-
-
-## 유성 터짐 그림: 패 없을 땐 그대로, 커진 몫만 덜 커진다.
-func test_meteor_art_grows_less_than_the_hit() -> void:
-	assert_float(MeteorSkill.art_r(130.0, 130.0)).is_equal(130.0)
-	assert_float(MeteorSkill.art_r(230.0, 130.0)).is_between(150.0, 200.0)

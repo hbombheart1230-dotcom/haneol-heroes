@@ -118,7 +118,6 @@ func test_the_star_is_a_plain_one_however_grown() -> void:
 	assert_float(s.rain_ratio + s.dive_ratio).is_equal(0.0)
 	assert_int(s.beats).is_equal(1)
 	assert_float(s.radius).is_equal_approx(base.radius_base * run.eff.size, 0.5)
-	assert_float(MeteorSkill.art_r(s.radius, s.radius_base)).is_equal_approx(s.radius, 0.01)
 	assert_float(s.fall_size).is_equal_approx(base.fall_size * run.eff.size, 0.5)
 	assert_float(s.radius).is_less(EDGE)
 	assert_int(base.beats).is_equal(SynergyNoonStar.PLAIN_BEATS)

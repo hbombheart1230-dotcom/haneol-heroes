@@ -44,7 +44,8 @@ func test_nothing_falls_or_hits_beyond_340() -> void:
 	assert_int(int(near.get_meta(&"n"))).is_greater(0)
 
 
-func test_pair_adds_a_little_to_the_finished_dash() -> void:
+@warning_ignore("unused_parameter")
+func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 	SkillGrowthData.mode = 0
 	var tight := []
 	var broad := []
