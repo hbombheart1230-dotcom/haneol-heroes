@@ -66,7 +66,7 @@ func _targets() -> Array[Enemy]:
 
 func _amount(en: Enemy) -> int:
 	var tier := StrongestFoe.rank(en)
-	return maxi(roundi(amount * (skill.rift_boss if tier == 3 else (skill.rift_crowd if tier == 0 else 1.0))), 1)
+	return maxi(roundi(amount * (skill.rift_boss if tier == 3 else (skill.rift_crowd * skill.fill_of(en) if tier == 0 else 1.0))), 1)
 
 
 func _begin() -> void:
