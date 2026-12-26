@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://scripts/run/synergy_thunder_road.gd" id="2_call"]
 
-; 짝패 벼락 길: 벽력돌파의 천둥이 지난 길에 낙뢰 벼락 다섯이 차례로 (3초에 한 번).
+; 짝패 벼락 길: 벽력돌파의 천둥이 지난 길에 낙뢰 벼락 다섯이 차례로 (한 줄기 = 돌파 피해의 27%, 정예부터 69%, 3초에 한 번).
 [sub_resource type="Resource" id="Call_road"]
 script = ExtResource("2_call")
 trigger_slot = &"dash"
 call_slot = &"charge"
-call_mult = 0.5
+call_mult = 0.27
+strong_mult = 0.69
 lock = 3.0
 label = "벼락 길"
 color = Color(1, 0.84, 0.4, 1)

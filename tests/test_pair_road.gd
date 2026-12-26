@@ -7,6 +7,7 @@ func _row(b: RunBuild, slot_name: StringName, row: StringName) -> UpgradeDef:
 
 
 func test_card_comes_after_the_finished_dash_and_turns_the_call_on() -> void:
+	SkillGrowthData.mode = 0
 	var rb := _build(GW, cards)
 	assert_array(PairCards.ready(rb, {})).is_empty()  # 낙뢰에 점이 없다
 	rb.apply(_row(rb, &"charge", &"many"))
@@ -26,7 +27,7 @@ func test_calls_once_in_three_seconds_and_only_from_the_dash() -> void:
 	ctx.skill = rb.hero.kit.dash
 	SynergyState.on_cast(ctx, 1.0)
 	var bolt := SynergyThunderRoad.take(ctx)
-	assert_int(bolt.damage).is_less((rb.hero.kit.charge as LightningSkill).damage)
+	assert_int(bolt.damage).is_less((rb.hero.kit.dash as ThunderTrailSkill).damage)
 	assert_object(SynergyThunderRoad.take(ctx)).is_null()  # 한 번만 꺼낸다
 	SynergyState.on_cast(ctx, 1.0)
 	assert_object(SynergyThunderRoad.take(ctx)).is_null()  # 3초 동안은 다시 안 부른다

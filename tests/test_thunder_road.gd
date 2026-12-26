@@ -1,8 +1,8 @@
 extends CardsV4Rig
 ## 짝패 '벼락 길' (32): 천둥이 지난 길에 하늘 벼락 다섯이 처음부터 끝까지 차례로, 그 순간 그 자리의 적이 한 번씩 맞는다.
 
-const A := Vector2(-250, 0)
-const B := Vector2(250, 0)
+const A := Vector2(-240, 0)  # 끝 = 영웅 (원점)
+const B := Vector2.ZERO
 
 
 func _n(e: Enemy) -> int:
