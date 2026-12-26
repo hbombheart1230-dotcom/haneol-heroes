@@ -131,7 +131,7 @@ func rest_to(next: EnemyAttackData, hit: bool, speed: float) -> float:
 		r = maxf(r, data.tight_rest)
 	if hit:
 		r = maxf(r, data.after_hit - next.windup)
-	return r
+	return RulerProbe.rest(r)
 
 
 func _plan(a: EnemyAttack) -> bool:
@@ -142,7 +142,7 @@ func _plan(a: EnemyAttack) -> bool:
 	_turn += 1
 	counts["plan"] += 1
 	var now := FightSense.now()
-	var r := data.rest(frenzy(), true)
+	var r := RulerProbe.rest(data.rest(frenzy(), true))
 	if a.last_hit:
 		r = maxf(r, data.after_hit - _now.windup)
 	if _free_at - now < 5.0:  # 판이 바뀌어 시계가 되감겼으면 버린다

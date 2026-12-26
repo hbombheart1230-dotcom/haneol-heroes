@@ -122,6 +122,10 @@ func is_elite_wave() -> bool:
 
 ## 이번 물결의 화면 최대: 물결 값(있으면) + 난이도 추가분 (cap − 무대 기본 최대), cap을 넘지 않게.
 func wave_cap(cap: int) -> int:
+	return RulerProbe.cap(_wave_cap(cap))
+
+
+func _wave_cap(cap: int) -> int:
 	if index < 0 or index >= data.waves.size():
 		return cap
 	var w: WaveData = data.waves[index]

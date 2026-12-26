@@ -50,6 +50,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	if a.data.volley:
 		a.mark_volley()
 	var w := TellShowData.get_default().windup_for(a.data, a.tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 a.data.windup 그대로)
+	w = RulerProbe.windup(w)
 	a._timer = w
 	if a.data.draw_name != "" and a.first_use.has(a.data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
 		a._timer += float(a.first_use[a.data.draw_name])
@@ -140,7 +141,7 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._recover_total = a._timer
 	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
 		a._skip_follow = true
-	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
+	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else RulerProbe.rest(a.data.cooldown)
 	a._since_strike = 0.0
 	if a.basic:
 		a.basic.on_strike(a.age)

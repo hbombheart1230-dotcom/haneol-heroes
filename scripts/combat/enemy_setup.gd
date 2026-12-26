@@ -17,7 +17,7 @@ static func apply(e: Enemy) -> void:
 		e.size_mult *= duel.size_mult if duel else (Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0))  # 우두머리 크게
 		e.art_mult = CommanderSize.look(data)  # 크기 기준표: 그림만 (판정 그대로)
 		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
-		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
+		e.health.max = maxi(roundi(RulerProbe.hp(data.max_hp) * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
 		e.health.current = e.health.max
 		FrenzyRoll.setup(e)  # 우두머리 광폭 시작 뽑기: 총량 고정 체력·문턱 멈춤 (12-22)
 		_attack(e, data)
