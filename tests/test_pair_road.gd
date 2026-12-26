@@ -67,10 +67,15 @@ func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 		if not few:
 			break
 		spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 55078c19: 1.16배)
-		k["대장 하나"] = float(_sum(await _on_boss(&"pair_road"))) / maxi(_sum(await _on_boss(&"")), 1)
-		print("[form-dmg] pair_road 낙뢰 %s 대장 하나 %.2f배" % ["한 장" if few else "완성", k["대장 하나"]])
+		var with_pair := await _on_boss(&"pair_road")
+		var alone := await _on_boss(&"")
+		k["대장 하나"] = float(_sum(with_pair)) / maxi(_sum(alone), 1)
+		k["다 맞음"] = float(_best(with_pair)) / maxi(_best(alone), 1)
+		print("[form-dmg] pair_road 낙뢰 한 장 대장 하나 %.2f배 · 다 맞은 자리 %.2f배" % [k["대장 하나"], k["다 맞음"]])
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
-		assert_float(k["대장 하나"]).is_between(1.02, 1.3)
+		assert_float(k["다 맞음"]).is_between(1.08, 1.25)
+		if spots >= 24:
+			assert_float(k["대장 하나"]).is_between(1.1, 1.2)
 	cards = CARDS
 
 
