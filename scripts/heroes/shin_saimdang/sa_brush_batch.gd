@@ -15,10 +15,12 @@ var pts := PackedVector2Array()
 var uvs := PackedVector2Array()
 var cols := PackedColorArray()
 var idx := PackedInt32Array()
+var soak := 0.0  ## 다음 ribbon부터: 떠나는 쪽이 이 몫 안에서 스며들며 짙어진다 (0 = 처음부터 짙게)
+var dry := 0.0   ## 다음 ribbon부터: 끝 3분의 1에서 잃는 진하기 (마른 붓)
 
 
 ## 길 way를 따라 그림 한 장을 편 띠. wide = 굵기, from~to = 길의 보이는 몫 (0~1), back = 그림을 뒤집음 (뾰족한 끝이 떠난 곳).
-func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, to: float = 1.0, back: bool = false, root: float = 1.0) -> void:  # root = 떠나는 쪽 굵기 배율 (절반쯤에서 1로)
+func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, to: float = 1.0, back: bool = false, root: float = 1.0, fat: float = 1.0) -> void:  # root = 떠나는 쪽 굵기 배율 (절반쯤에서 1로), fat > 1 = 뾰족한 끝을 짧게 지나 몸이 길게 (back일 때)
 	if way.size() < 2 or to - from < 0.01 or c.a <= 0.01:
 		return
 	var base := pts.size()
@@ -27,13 +29,16 @@ func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, t
 		var u := float(i) / (n - 1)
 		var at := along(way, lerpf(from, to, u))
 		var side := (along(way, lerpf(from, to, minf(u + 0.03, 1.0))) - along(way, lerpf(from, to, maxf(u - 0.03, 0.0)))).orthogonal().normalized() * wide * 0.5 * lerpf(root, 1.0, minf(u / 0.55, 1.0))
-		var x := 1.0 - u if back else u
+		var x := pow(1.0 - u, fat) if back else u
 		pts.append(at + side)
 		pts.append(at - side)
 		uvs.append(Vector2(x, 0.0))
 		uvs.append(Vector2(x, 1.0))
-		cols.append(c)
-		cols.append(c)
+		var v := c
+		if soak > 0.0 or dry > 0.0:
+			v.a *= (minf(u / soak, 1.0) if soak > 0.0 else 1.0) * (1.0 - dry * clampf((u - 0.6) / 0.4, 0.0, 1.0))
+		cols.append(v)
+		cols.append(v)
 		if i > 0:
 			var j := base + i * 2
 			idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
@@ -72,6 +77,15 @@ static func arc(a: Vector2, b: Vector2, bend: float, n: int = 12) -> PackedVecto
 	return out
 
 
+## 길에서 옆으로 off만큼 비켜 나란히 가는 길. 비킨 만큼은 from_k → to_k로 바뀐다 (붓이 모이거나 벌어지는 결).
+static func beside(way: PackedVector2Array, off: float, from_k: float = 1.0, to_k: float = 1.0) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in way.size():
+		var d := (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]).normalized()
+		out.append(way[i] + d.orthogonal() * off * lerpf(from_k, to_k, minf(float(i) / (way.size() - 1) * (2.5 if to_k > from_k else 1.0), 1.0)))
+	return out
+
+
 ## 점들을 부드럽게 잇는 휜 길 (Catmull-Rom).
 static func curve(p: PackedVector2Array, n: int = 5) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -100,3 +114,11 @@ static func under(n: Node2D) -> void:
 	var top := n.get_parent()  # 그림 노드째 FxLayer 바로 뒤로 (같은 층에서는 나무 순서대로 그려진다: 적보다 먼저)
 	if f.fx and top and top.get_parent() == f.fx.get_parent():
 		top.get_parent().move_child(top, f.fx.get_index() + 1)
+
+
+## under로 내린 그림 노드 top을 같은 층의 맨 위로 (느린 자리의 웅덩이·먹 가닥 위, 적과 영웅 아래).
+static func above_pools(top: Node2D) -> void:
+	for s in top.get_parent().get_children():
+		if s is EnemySpawner and s.get_index() > top.get_index():
+			top.get_parent().move_child(top, s.get_index() - 1)
+			return

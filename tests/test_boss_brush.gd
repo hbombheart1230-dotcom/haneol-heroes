@@ -68,11 +68,44 @@ func test_fan_front_runs_around() -> void:
 	var part := BossBrush._idx.size()
 	assert_int(part).is_greater(0)
 	assert_int(part).is_less(BossBrush.SEGS * 6)
-	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(1.0, 0.001)  # 꼬리 (처음 칠한 자리)
+	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal(0.0)  # 시작 끝: 곧은 변이 아니라 붓결 (12-26)
+	assert_float(BossBrush._cols[BossBrush._idx[1] + 5].a).is_equal_approx(1.0, 0.001)  # 그 안쪽은 다 칠함
 	assert_float(BossBrush._cols[BossBrush._idx[part - 2]].a).is_less(0.5)  # 앞끝 = 먹만
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
 	assert_int(BossBrush._idx.size()).is_equal(BossBrush.SEGS * 6)
+	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(1.0, 0.001)  # 다 그으면 시작 끝까지 이어짐
 	RenderingServer.free_rid(ci)
+
+
+## 둘레 결은 그림이 빈 각도에서 시작해 빈 각도에서 끝난다 (12-26: 신라 대장 쇠 터짐은 그림 한가운데서 시작해 0.24초 동안 290px 곧게 잘려 보였다).
+## 한 바퀴 다 도는 것은 시작 끝을 붓결로 푼다 (StrokeReveal의 start).
+func test_partial_sweeps_start_and_end_where_the_picture_is_empty() -> void:
+	var seen := 0
+	for f in DirAccess.get_files_at("res://data/vfx/element"):
+		var el := load("res://data/vfx/element/" + f.trim_suffix(".remap")) as BossElementSet
+		if el == null:
+			continue
+		for v in el.art_swap.values():
+			var d := v as SkillVfxData
+			if d == null or d.decal == null or d.paint_out or d.paint_spiral > 0.0 or d.paint_sweep <= 0.0 or d.paint_sweep >= 1.0:
+				continue
+			seen += 1
+			var img := d.decal.get_image()
+			if img.is_compressed():
+				img.decompress()
+			for turn: float in [d.paint_from, d.paint_from + d.paint_sweep]:
+				assert_float(_ink_along(img, deg_to_rad(d.decal_angle_deg) + turn * TAU)).override_failure_message("%s %s %.3f" % [f, d.decal.resource_path, turn]).is_less(0.04)
+	assert_int(seen).is_greater(5)
+
+
+## 가운데에서 이 각도로 나가는 줄 위에 먹이 있는 길이 (그림 몫).
+func _ink_along(img: Image, a: float) -> float:
+	var n := 0
+	for i in range(8, 140):
+		var p := Vector2(0.5, 0.5) + Vector2.from_angle(a) * i / 200.0
+		if p.x >= 0.0 and p.y >= 0.0 and p.x < 1.0 and p.y < 1.0:
+			n += int(img.get_pixelv(Vector2i(p * Vector2(img.get_size()))).a > 0.3)
+	return n / 200.0
 
 
 ## 바깥 결 (깃발 터짐 고리): 붓 튐 끝이 가운데에서 밖으로 달려간다 — 덜 그었을 땐 바깥 고리가 아직 없다.

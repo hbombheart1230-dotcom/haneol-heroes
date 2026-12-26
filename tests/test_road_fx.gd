@@ -50,6 +50,26 @@ func test_shards_stand_inside_the_band() -> void:
 			last = at.x
 
 
+## 솟는 조각의 밑동은 곧은 변이 아니라 화면 아래로 뾰족하다 (12-26: 잘린 그림처럼 보였다). 길이 어느 쪽으로 누워도 같다.
+func test_shard_foot_points_down() -> void:
+	for turn: float in [0.0, 1.2, PI * 0.5]:
+		var n: RoadFx = auto_free(RoadFx.make(load(CRACK), 620.0, 110.0, turn))
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		n._shard({"at": Vector2(100, 40), "h": 60.0, "lean": Vector2.ZERO}, pts, uvs, cols, idx)
+		assert_int(pts.size()).is_equal(12)
+		assert_int(idx.size()).is_equal(18)
+		var down := Vector2.DOWN.rotated(-turn)
+		for face in 3:
+			var foot := pts[face * 4 + 3]
+			for j in 2:
+				assert_float((foot - pts[face * 4 + j]).dot(down)).is_greater(5.0)
+			assert_float(cols[face * 4 + 3].a).is_equal(0.0)  # 밑동은 솟지 않는다
+			assert_vector(uvs[face * 4 + 3]).is_equal(uvs[face * 4])
+
+
 func test_leaves_by_itself_and_keeps_global_random() -> void:
 	seed(5)
 	var want := randi()

@@ -33,6 +33,9 @@ extends Resource
 @export var head_round: float = 0.0
 @export var head_min: float = 0.2
 
+## 토막 사이를 이어 그린다 (12-26, BossBrush.ribbon): 네모 토막은 하나씩 빠질 때 가운데가 곧게 비고 끝이 자로 자른 듯했다. false = 예전 토막.
+@export var joined: bool = false
+
 
 ## 머리 끝 굵기 배율 (u = 보인 길이 중 자리, 1 = 머리 끝).
 func head_cap(u: float) -> float:
@@ -88,4 +91,6 @@ func slice_alpha(t: float, head: float, seed: int) -> float:
 		return 1.0
 	var noise := fposmod(sin(float(seed) * 12.9898) * 43758.5453, 1.0)
 	var thr := 0.08 + 0.92 * (head * tail_lead + noise * chew) / maxf(tail_lead + chew, 0.001)
+	if joined:  # 넓은 chew_edge만큼 일찍 옅어지지 않게 (남은 넓이를 예전 토막과 비슷하게)
+		thr += chew_edge * 0.5 * (1.0 - dry_k)
 	return clampf((thr - dry_k) / maxf(chew_edge, 0.001), 0.0, 1.0)
