@@ -307,3 +307,17 @@ func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
 	var sk3 := b3.hero.kit.dash as PadoSkill
 	assert_float(sk3.shade_ratio).is_equal(0.0)
 	assert_float(sk3.leave_path_time).is_equal(4.0)
+
+
+## 물살은 값을 안 바꾸고 시너지 자료(yi_form_tide)가 일을 한다: 고르기 전엔 꺼져 있고 고르면 켜진다 (안 먹으면 여기서 걸린다).
+func test_choosing_the_tide_form_turns_its_synergy_on() -> void:
+	var b := _build()
+	_finish(b, &"dash")
+	var syn: SynergyDef
+	for sy: SynergyDef in b.hero.upgrade_pool.synergies:
+		if sy.id == &"yi_form_tide":
+			syn = sy
+	assert_object(syn).is_not_null()
+	assert_bool(syn.met(b.picked)).is_false()
+	b.apply(FormSides.cards(b.hero, &"dash")[0])
+	assert_bool(syn.met(b.picked)).is_true()
