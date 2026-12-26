@@ -153,6 +153,13 @@ property = &"radial_blades"
 op = 0
 value = 8.0
 
+[sub_resource type="Resource" id="Mod_major_radial_1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"blade_damage"
+op = 1
+value = 1.13
+
 [sub_resource type="Resource" id="Up_major_radial"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -168,7 +175,7 @@ icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1")])
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")
@@ -182,28 +189,35 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"follow_after_ratio"
 op = 1
-value = 0.6
+value = 0.2
 
 [sub_resource type="Resource" id="Mod_major_follow_c1"]
 script = ExtResource("3_mod")
 target = &"counter"
 property = &"follow_boss_k"
 op = 1
-value = 2.2
+value = 8.0
 
 [sub_resource type="Resource" id="Mod_major_trail_c0"]
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_ratio"
 op = 1
-value = 0.6
+value = 0.5
 
 [sub_resource type="Resource" id="Mod_major_trail_c1"]
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_strong_k"
 op = 0
-value = 3.2
+value = 10.0
+
+[sub_resource type="Resource" id="Mod_major_follow_c2"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"damage"
+op = 1
+value = 0.92
 
 [sub_resource type="Resource" id="Up_major_follow"]
 script = ExtResource("2_up")
@@ -222,7 +236,7 @@ weight = 0.0
 auto = true
 word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
