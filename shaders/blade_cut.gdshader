@@ -97,7 +97,11 @@ void fragment() {
 			float L = mix(0.3, clamp(dot(bt.rgb, vec3(0.333)) * 1.25, 0.0, 1.0), bt.a);
 			vec3 wc = mix(deep_col.rgb, body_col.rgb, smoothstep(0.05, 0.45, L));
 			wc = mix(wc, hot_col.rgb, smoothstep(0.82, 0.98, L) * 0.85);  // 흰 결은 아주 밝은 곳에만 (몸의 25% 이하)
-			wc = mix(wc, hot_col.rgb, 1.0 - smoothstep(0.0, 0.05 + 0.07 * st, q));  // 앞날 흰 물마루: 굵기가 조금씩 다른 붓 자국
+			float streak = smoothstep(0.62, 0.8, n(vec2(x * 0.02 + seed * 3.0, q * 4.2 + seed)));  // 길이로 흐르는 옅은 밝은 결 두세 줄
+			wc = mix(wc, min(wc * 1.35, vec3(1.0)), streak * 0.8 * smoothstep(0.1, 0.3, q));
+			float jag = 0.04 + 0.12 * n(vec2(s * 7.0 + seed * 5.0, seed));  // 앞날 흰 물마루: 안쪽 경계가 들쭉날쭉 (폭 0.04~0.16, 길이 따라 5~8번)
+			wc = mix(wc, hot_col.rgb, 1.0 - smoothstep(jag * 0.55, jag, q));
+			al *= smoothstep(0.0, 2.2, d + (n(vec2(s * 60.0 + seed, 1.7)) - 0.5) * 5.0);  // 바깥 가장자리 1~3px 흔들림
 			c = mix(c, wc, brush_k);
 			al = mix(al, al * (1.0 - 0.6 * smoothstep(0.82, 1.0, q) * (1.0 - bt.a)) + (1.0 - al) * 0.0, brush_k);  // 바닥이 비치는 곳은 꼬리 끝만
 		}
