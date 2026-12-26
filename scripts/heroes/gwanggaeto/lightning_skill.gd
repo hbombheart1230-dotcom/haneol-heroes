@@ -141,8 +141,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			t += bolt_beat
 			continue
 		var tg: Enemy = spots[i] if spread_bolts else targets[i]
-		var post: StandBoltFx = null
 		var mark := FoeMark.on(tg) if big and pillar > 1 else null  # 거듭 꽂힘은 적을 따라가고, 그 자리의 적이 맞는다
+		var post: StandBoltFx = null
+		if mark:
+			mark.from = ctx.player.global_position
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
 			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
 		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
@@ -284,8 +286,8 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
 	var at := mark.now()
 	var foes := ctx.enemies_in_radius(at, r)
-	if leap_count > 0 or pillar_grow > 1.0:  # 변형: 영웅에서 340 안, 화면 안의 적만
-		foes = StrongestFoe.fair(foes, ctx.player.global_position)
+	if leap_count > 0 or pillar_grow > 1.0:  # 변형: 기술을 낸 자리에서 340 안, 화면 안의 적만
+		foes = StrongestFoe.fair(foes, mark.from)
 	for en in foes:
 		if not FoeMark.here(en):
 			continue
@@ -350,6 +352,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.wait = when + BoltWebZone.AFTER
 	z.first = foe
 	z.at = foe.global_position
+	z.from = ctx.player.global_position
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near

@@ -30,33 +30,33 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	var storm := GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 	var struck := {}
 	var near := {}
-	var shown := {}  # 떨어지기로 한 벼락: 그사이 영웅이 멀리 갔으면 그림도 피해도 없다
+	var shown := {}  # 떨어지기로 한 벼락: 그 자리가 화면 밖이면 그림도 피해도 없다
 	for i in n:
 		var at := spot(a, b, i, n)
 		var k := float(i) / maxi(n - 1, 1)
 		rake.schedule_fx(maxf(start + beat * i - GwStorm.FALL, 0.0), func() -> void:
-			if not _near(ctx, at, l.splash_radius):
+			if not _seen(ctx, at):
 				return
 			shown[i] = true
 			if is_instance_valid(storm):
 				storm.fall(at, GwStorm.FALL, true, false, 0, lerpf(THIN, THICK, k), STAY if k < 1.0 else STAY_LAST, maxf(beat - GwStorm.FALL, 0.02) if k < 1.0 else 0.0))  # 다음 벼락이 떨어지기 시작하면 앞의 것은 반으로
 		rake.schedule_fx(start + beat * i, func() -> void:
 			if shown.has(i):
-				_land(l, ctx, rake, storm, at, k, struck))
+				_land(l, ctx, rake, storm, at, b, k, struck))
 		for en in ctx.enemies_in_radius(at, l.splash_radius):
 			near[en.get_instance_id()] = true
 	return near.size()
 
 
-## 지금 떨어뜨릴 자리인가: 영웅이 살아 있고, 그 자리가 영웅에게서 340 안이고, 화면에 보인다.
-static func _near(ctx: SkillContext, at: Vector2, r: float) -> bool:
+## 지금 떨어뜨릴 자리인가: 영웅이 살아 있고 그 자리가 화면에 보인다 (340은 strike가 길 끝에서 잰다).
+static func _seen(ctx: SkillContext, at: Vector2) -> bool:
 	var p := ctx.player
-	if not is_instance_valid(p) or not p.is_inside_tree() or p.is_dead() or p.global_position.distance_to(at) > StrongestFoe.PICK - r * 0.5:
+	if not is_instance_valid(p) or not p.is_inside_tree() or p.is_dead():
 		return false
 	return p.get_viewport().get_camera_2d() == null or CameraView.rect(p.get_viewport()).has_point(at)
 
 
-static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: GwStorm, at: Vector2, k: float, struck: Dictionary) -> void:
+static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: GwStorm, at: Vector2, from: Vector2, k: float, struck: Dictionary) -> void:
 	if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		return
 	var reach := l.splash_radius + l.splash_edge_px
@@ -69,7 +69,7 @@ static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: G
 	ctx.shake(lerpf(0.08, 0.25, k))
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 4.0 * k, lerpf(1.2, 0.8, k))
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, l.splash_radius), ctx.player.global_position):  # 화면 안, 340 안
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, l.splash_radius), from):  # 길 끝(기술을 낸 자리)에서 340 안, 화면 안
 		if struck.has(en.get_instance_id()) or not FoeMark.here(en):
 			continue
 		struck[en.get_instance_id()] = true

@@ -26,28 +26,17 @@ func test_bolts_land_one_after_another_along_the_path() -> void:
 	assert_int(_n(tail)).is_equal(_n(head))
 
 
-## 치고 멀리 달아난 영웅: 안 맞을 벼락은 그림도 안 떨어진다 (검토 12-26). 떨어진 것은 맞는다.
-func test_far_hero_gets_neither_picture_nor_hit() -> void:
+## 쓰고 비켜도 손해가 아니다: 영웅이 달아나도 길 끝에서 잰 다섯 벼락이 다 떨어지고 다 맞는다 (화면 밖만 빠진다).
+func test_a_hero_who_runs_on_still_gets_every_bolt() -> void:
 	var rb := _build(GW)
-	ctx.fx = auto_free(FxLayer.new())
-	add_child(ctx.fx)
 	var foes := []
 	for i in 5:
 		foes.append(_foe(ThunderRoad.spot(A, B, i, 5), SOLDIER))
-	var heard := PackedVector2Array()
-	var hear := func(e: StringName, pos: Vector2, _r: float) -> void:
-		if e != SkillContext.STRIKE:
-			heard.append(pos)
-	ElementEvents.listen(hear)
 	ThunderRoad.strike(rb.hero.kit.charge, ctx, A, B, 5, 0.2, 0.4)
 	for i in 100:
 		player.global_position += Vector2(342.0 / 60.0, 0)
 		await get_tree().physics_frame
-	ElementEvents.unlisten(hear)
-	var hit := foes.filter(func(e: Enemy) -> bool: return _n(e) > 0).size()
-	assert_int(_n(foes[0])).is_equal(0)
-	assert_int(hit).is_between(1, 4)
-	assert_int(heard.size()).is_less_equal(hit)
+	assert_int(foes.filter(func(e: Enemy) -> bool: return _n(e) > 0).size()).is_equal(5)
 
 
 ## 구역을 넘거나 쓰러지면 남은 벼락이 없다.

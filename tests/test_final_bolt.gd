@@ -41,16 +41,13 @@ func test_the_strongest_near_the_end_takes_the_one_big_hit() -> void:
 	assert_int(_raw(off)).is_equal(0)
 
 
-## 범위 (32): 지금 영웅에서 340 안만. 고른 뒤 영웅이 걸어 나가면 박힐 때도 안 맞는다.
-func test_a_hero_who_walked_away_does_not_hit_from_afar() -> void:
+## 범위 (32): 기준은 기술을 낸 자리(길 끝). 쓰고 비켜도 창은 박힌다.
+func test_a_hero_who_walked_away_still_lands_the_spear() -> void:
 	_build(GW)
 	var boss := _foe(Vector2(150, 0), BOSS)
 	player.global_position = Vector2(-300, 0)
 	_run(_zone())
-	assert_int(_raw(boss)).is_equal(0)
-	player.global_position = Vector2.ZERO
-	_run(_zone(), func() -> void: player.global_position = Vector2(-300, 0))
-	assert_int(_raw(boss)).is_equal(0)
+	assert_int(_raw(boss)).is_equal(100)
 
 
 func test_a_foe_that_steps_aside_is_missed() -> void:
