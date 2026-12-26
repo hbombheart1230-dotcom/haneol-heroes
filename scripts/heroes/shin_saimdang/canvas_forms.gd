@@ -25,8 +25,9 @@ static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) 
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return
 	var host := ctx.player.get_parent()
+	var home := ctx.player.global_position
 	if s.clamp_ratio > 0.0:
-		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r))
+		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r, home))
 	else:
 		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, FoeSpot.SEEK)))
 
@@ -38,7 +39,7 @@ static func front(k: float) -> float:
 
 
 static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: float) -> void:
-	if not is_instance_valid(ctx.player):
+	if FoeSpot.over(ctx):
 		return
 	SaCanvasFormFx.unroll(ctx, center, reach)
 	var dmg := maxi(roundi(s.damage * s.damage_mult * s.unroll_ratio), 1)
@@ -50,7 +51,7 @@ static func _unroll(s: CanvasSkill, ctx: SkillContext, center: Vector2, reach: f
 
 ## 먹의 앞 안쪽의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
 static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done: Dictionary) -> int:
-	if not is_instance_valid(ctx.player):
+	if FoeSpot.over(ctx):
 		return 0
 	var n := 0
 	for en in ctx.enemies_in_radius(center, at):
@@ -65,10 +66,10 @@ static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done:
 	return n
 
 
-static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) -> void:
-	if not is_instance_valid(ctx.player):
+static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float, home: Vector2) -> void:
+	if FoeSpot.over(ctx):
 		return
-	var spot := FoeSpot.pick(ctx, center, r, ROOM)
+	var spot := FoeSpot.pick(ctx, center, r, ROOM, home)
 	if spot == null:
 		return
 	SaCanvasFormFx.clamp_on(ctx, spot)
@@ -78,4 +79,6 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float)
 	for i in BEATS.size():
 		var last := i == BEATS.size() - 1
 		spot.strike(ctx, BEATS[i], maxi(roundi(s.damage * s.damage_mult * s.clamp_ratio * SHARE[i]), 1), BESIDE, last)
-	TickDelay.after(ctx.player.get_parent(), BEATS[-1], func() -> void: ctx.shake(0.25))
+	TickDelay.after(ctx.player.get_parent(), BEATS[-1], func() -> void:
+		if not FoeSpot.over(ctx):
+			ctx.shake(0.25))

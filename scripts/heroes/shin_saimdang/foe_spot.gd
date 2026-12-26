@@ -1,6 +1,6 @@
 class_name FoeSpot
 extends RefCounted
-## 몰아치기 변형이 노리는 적 하나와 맞는 자리 (32): 영웅에게서 SEEK 안의 가장 센 적을 고르고, 닿기 LOCK초 전에 자리를 못박는다 (그 뒤로 비키면 안 맞는다).
+## 몰아치기 변형이 노리는 적 하나와 맞는 자리 (32): 기술을 낸 자리에서 SEEK 안, 화면 안의 가장 센 적을 고르고, 닿기 LOCK초 전에 자리를 못박는다 (그 뒤로 비키면 안 맞는다).
 ## 그림은 at을 따라가면 된다: 못박힌 동안은 그대로 서고, 아니면 적을 따라간다 (기술을 낸 자리에서 SEEK 안까지만).
 
 const SEEK := 340.0
@@ -17,14 +17,14 @@ var _held := Vector2.ZERO
 var _locks := 0
 
 
-## center에서 r 안의 가장 센 적 (없으면 null).
-static func pick(ctx: SkillContext, center: Vector2, r: float, p_margin: float) -> FoeSpot:
-	var p_home := ctx.player.global_position
-	var near: Array[Enemy] = []
-	for e in ctx.enemies_in_radius(center, r):
-		if e.global_position.distance_to(p_home) <= SEEK:
-			near.append(e)
-	var f := StrongestFoe.of(near)
+## 영웅이 없거나 쓰러졌나: 남은 타를 내지 않는다.
+static func over(ctx: SkillContext) -> bool:
+	return not is_instance_valid(ctx.player) or ctx.player.is_dead()
+
+
+## center에서 r 안의 가장 센 적 (없으면 null). p_home = 기술을 낸 때의 영웅 자리 (그 뒤 내달려도 340은 여기서 잰다).
+static func pick(ctx: SkillContext, center: Vector2, r: float, p_margin: float, p_home: Vector2) -> FoeSpot:
+	var f := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(center, r), p_home))
 	if f == null:
 		return null
 	var s := FoeSpot.new()
@@ -58,7 +58,7 @@ func strike(ctx: SkillContext, when: float, dmg: int, beside: float, last: bool)
 
 ## 못박은 자리에 있는 적만 맞는다. 반환: 맞힌 수 (시험).
 func _hit(ctx: SkillContext, dmg: int, beside: float, last: bool) -> int:
-	if not is_instance_valid(ctx.player):
+	if over(ctx):
 		return 0
 	var f := foe()
 	var n := 0

@@ -24,11 +24,12 @@ static func on(s: PlumBlossomSkill) -> bool:
 static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait: float) -> void:
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return
+	var home := ctx.player.global_position
 	TickDelay.after(ctx.player.get_parent(), wait, func() -> void:
-		if not is_instance_valid(ctx.player):
+		if FoeSpot.over(ctx):
 			return
 		if s.rain_ratio > 0.0:
-			_rain(s, ctx, center)
+			_rain(s, ctx, center, home)
 		else:
 			_leap(s, ctx, center))
 
@@ -41,7 +42,7 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> vo
 		var ref: WeakRef = weakref(h[1])
 		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
 			var en := ref.get_ref() as Enemy
-			if en and en.health.is_alive() and is_instance_valid(ctx.player):
+			if en and en.health.is_alive() and not FoeSpot.over(ctx):
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 
@@ -76,11 +77,13 @@ static func plan(foes: Array[Enemy], center: Vector2) -> Array:
 	return out
 
 
-static func _rain(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> void:
-	var spot := FoeSpot.pick(ctx, center, FoeSpot.SEEK, ROOM)
+static func _rain(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home: Vector2) -> void:
+	var spot := FoeSpot.pick(ctx, center, FoeSpot.SEEK, ROOM, home)
 	if spot == null:
 		return
 	SaPlumFormFx.rain(ctx, spot, center)
 	for i in RAIN.size():
 		spot.strike(ctx, RAIN[i], maxi(roundi(s.damage * s.rain_ratio * RAIN_SHARE[i]), 1), BESIDE, i == RAIN.size() - 1)
-	TickDelay.after(ctx.player.get_parent(), RAIN[-1], func() -> void: ctx.shake(0.25))
+	TickDelay.after(ctx.player.get_parent(), RAIN[-1], func() -> void:
+		if not FoeSpot.over(ctx):
+			ctx.shake(0.25))
