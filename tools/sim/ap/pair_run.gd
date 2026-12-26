@@ -32,6 +32,7 @@ const ARMS := {
 	"eyes": {"HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1", "HH_BOT_RESEE": "1"},  # 넷 다
 	"walkhand": {"HH_BOT_WALKHAND": "1"},  # 걷는 손: 쥐는 시간·방향·끝 짐작 오차 (BotWalkHand)
 	"finger": {"HH_BOT_FINGER": "1"},  # 손짓이 모두 진짜 TouchController를 거친다 (BotFinger)
+	"nofinger": {"HH_BOT_FINGER": "0"},  # 봇 23에서 이것만 끔
 	"f21": {"HH_BOT_FINGER": "1", "HH_BOT": "v23persona21"},  # 서툰·보통·능숙 (12-26 합격 시험)
 	"f24": {"HH_BOT_FINGER": "1", "HH_BOT": "v23persona24"},
 	"f20": {"HH_BOT_FINGER": "1", "HH_BOT": "v23persona20"},
