@@ -16,7 +16,7 @@ static func _crowd(rng: RandomNumberGenerator) -> Array:
 	return out
 
 
-## 그 판의 [완성, 변형] 합과 변형/완성 배율, 씨앗마다의 배율.
+## 그 판의 변형/완성 배율: 떼는 합끼리, 적 하나는 씨앗마다 잰 배율의 가운데 값.
 func _pair(what: String, lone: Array) -> float:
 	var sums := [0, 0]
 	var first := 0  # 변형의 천둥 몫: 나머지가 남은 길의 몫
@@ -37,6 +37,10 @@ func _pair(what: String, lone: Array) -> float:
 		sums[1] += form
 		each.append(snappedf(float(form) / maxi(full, 1), 0.01))
 	var k := float(sums[1]) / maxi(sums[0], 1)
+	if not lone.is_empty() and lone[-1] != null:  # 적 하나: 한 판만 피해도 합이 0.78 → 0.65로 흔들려, 씨앗들의 가운데 값으로 (12-27)
+		var by := each.duplicate()
+		by.sort()
+		k = (float(by[(by.size() - 1) / 2]) + float(by[by.size() / 2])) * 0.5
 	print("[form-dmg] 움직이는 %s 완성 %d 변형 %d (천둥 %d) %.2f배 씨앗마다 %s" % [what, sums[0], sums[1], first, k, each])
 	return k
 
