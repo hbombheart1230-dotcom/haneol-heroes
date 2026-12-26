@@ -2,7 +2,7 @@ class_name RushWorn
 extends Control
 ## 대장 바로: 입은 패를 한눈에 (시험판 전용, 사용자 12-24 "패가 먹는 건지 모르겠다"): 길 이름 + 패 그림·이름·장 수.
 ## 싸움 시작 전에 한 번 (손으로 켠 판만, 누르면 시작) · 싸움 중 멈춤 화면의 시험 설정에서 다시 볼 수 있다.
-## 그림은 패 카드의 그림(UpgradeDef.icon)을 그대로 쓴다.
+## 그림은 고르는 화면과 같다: 변형·짝패는 FormPairArt, 나머지는 패의 그림(UpgradeDef.icon).
 
 ## 마지막으로 입힌 것 (BossRush.dress가 채움): hero, way(길 이름), stacks(판의 패 장 수, 살아 있는 참조).
 static var last: Dictionary = {}
@@ -28,7 +28,7 @@ static func reset() -> void:
 	last = {}
 
 
-## 갈래마다 묶어 [머리 줄(header), 큰 패, 일반 패]… 차례 (갈래 차례, 마지막이 공용). 줄 = {id, icon, skill(기술 이름, 작게), title, count, color, major}.
+## 갈래마다 묶어 [머리 줄(header), 큰 패, 일반 패]… 차례 (갈래 차례, 마지막이 공용). 줄 = {id, def(패), icon, skill(기술 이름, 작게), title, count, color, major}. 짝패의 skill은 두 기술 이름.
 ## 머리 줄은 {header: 갈래 이름, count: 0}. 이름은 "기술 · 이름"을 나눠 앞이 기술 이름.
 static func entries(h: HeroData, stacks: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -49,7 +49,7 @@ static func entries(h: HeroData, stacks: Dictionary) -> Array[Dictionary]:
 				var n := int(stacks.get(u.id, 0)) if u else 0
 				if n > 0 and u.branch == b and not rows.any(func(e: Dictionary) -> bool: return e["id"] == u.id):
 					var parts := Loc.t(u.title).split(" · ")
-					rows.append({"id": u.id, "icon": u.icon, "skill": parts[0] if parts.size() > 1 else "", "title": parts[-1], "count": n,
+					rows.append({"id": u.id, "def": u, "icon": u.icon, "skill": parts[0] if parts.size() > 1 else _both(h, u), "title": parts[-1], "count": n,
 						"color": u.color, "major": major})
 		if rows.is_empty():
 			continue
@@ -57,6 +57,24 @@ static func entries(h: HeroData, stacks: Dictionary) -> Array[Dictionary]:
 		out.append({"header": Loc.t(br.title) if br else Loc.t("공용"), "count": 0, "color": br.color if br else Color(UiStyle.GOLD)})
 		out.append_array(rows)
 	return out
+
+
+## 짝패의 두 기술 이름 (다른 패는 빈 글).
+static func _both(h: HeroData, u: UpgradeDef) -> String:
+	if not FormPairArt.is_pair(u):
+		return ""
+	var b := look(h)
+	return " + ".join(u.pair.map(func(slot: StringName) -> String:
+		var s := FormPairArt.skill_at(b, slot)
+		return Loc.t(s.display_name) if s else ""))
+
+
+## 그림을 그릴 때 읽기만 하는 판 (기술 그림과 영웅 색).
+static func look(h: HeroData) -> RunBuild:
+	var b := RunBuild.new()
+	b.own = false
+	b.hero = h
+	return b
 
 
 static func _branch(h: HeroData, id: StringName) -> BranchDef:
@@ -138,6 +156,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.8 * k))
 	var h: HeroData = last["hero"]
 	var list := entries(h, last["stacks"])
+	var b := look(h)
 	var total := 0
 	var kinds := 0
 	for e in list:
@@ -158,7 +177,10 @@ func _draw() -> void:
 			continue
 		InkPaint.wash_rect(self, r, Color(0.05, 0.05, 0.07, 0.85 * k))
 		var ir := Rect2(r.position + Vector2(8, 8), Vector2.ONE * (r.size.y - 16.0))
-		if e["icon"]:
+		var u: UpgradeDef = e["def"]
+		if FormPairArt.draw(self, b, u, ir, k):
+			pass
+		elif e["icon"]:
 			draw_texture_rect(e["icon"], ir, false, Color(1, 1, 1, k))
 		else:
 			draw_rect(ir, Color(e["color"], 0.5 * k))
@@ -166,11 +188,12 @@ func _draw() -> void:
 		var px := UiStyle.fit_px(UiStyle.BODY_FONT, e["title"], 26, r.end.x - nx - 70.0, 16)
 		var mid := r.position.y + r.size.y * 0.5
 		if String(e["skill"]) != "":  # 기술 이름은 작게 위에
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 8.0), e["skill"], 19, Color(UiStyle.PAPER, 0.62 * k), -1.0, Color(0, 0, 0, 0.9 * k), 4)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 8.0), e["skill"], UiStyle.fit_px(UiStyle.BODY_FONT, e["skill"], 19, r.end.x - nx - 70.0, 13), Color(UiStyle.PAPER, 0.62 * k), -1.0, Color(0, 0, 0, 0.9 * k), 4)
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 22.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
 		else:
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 9.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
-		if bool(e["major"]):  # 큰 패 표시
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), "큰 패", UiStyle.fit_px(UiStyle.BODY_FONT, "큰 패", 18, 56.0), Color(UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
+		if bool(e["major"]):  # 큰 패 표시 (변형·짝패는 제 색으로)
+			var tag := "변형" if FormPairArt.is_form(u) else ("짝" if FormPairArt.is_pair(u) else "큰 패")
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.fit_px(UiStyle.BODY_FONT, tag, 18, 56.0), Color(CardTier.tint(u, UiStyle.GOLD) if FormPairArt.special(u) else UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)

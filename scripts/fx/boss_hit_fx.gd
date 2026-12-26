@@ -336,7 +336,7 @@ func _draw_dust() -> void:
 				var px := h.z * d.dust_size * lerpf(0.75, 1.15, out) * (0.8 + 0.2 * sin(i * 3.7))
 				var up := h.z * d.dust_rise * out * (0.7 + 0.3 * cos(i * 1.7)) + px * 0.1
 				var warm := p.core.lerp(p.hot, 0.45 * (1.0 - smoothstep(0.0, 0.2, k))).lerp(p.body, smoothstep(0.2, 0.8, k))
-				_strand.puff(at + Vector2(0, px * 0.16 if low else -up), px * (1.18 if low else 1.0), Color(p.deep.lerp(p.ink, 0.35), fade * 0.5) if low else Color(warm, fade * 0.62))
+				_strand.puff(at + Vector2(0, px * 0.16 if low else -up), px * (lerpf(1.18, 1.34, d.dust_rim) if low else 1.0), Color(p.deep.lerp(p.ink, lerpf(0.35, 1.0, d.dust_rim)), fade * lerpf(0.5, 1.2, d.dust_rim)) if low else Color(warm, fade * 0.62))
 	_strand.flush(_dust)
 
 

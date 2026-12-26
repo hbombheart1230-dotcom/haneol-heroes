@@ -137,8 +137,8 @@ static func _side_lines(d: UpgradeReadoutData, build: RunBuild, u: UpgradeDef, o
 	var hp := UpgradeEffect.main_hit_prop(obj, func(p: StringName) -> bool: return d.label(p) != "")
 	var g := SkillGrowthData.get_default()
 	if hp != &"" and d.label(hp) != "" and not said.any(func(p: StringName) -> bool: return UpgradeEffect.is_hit_prop(obj, p)):
-		var k0 := g.size_for(obj as SkillDef, lv.x)
-		var k1 := g.size_for(obj as SkillDef, lv.y)
+		var k0 := g.size_for(obj as SkillDef, lv.x, hp)
+		var k1 := g.size_for(obj as SkillDef, lv.y, hp)
 		var line := {"label": d.label(hp), "text": pct(k0, k1)}
 		if not _flat(line):
 			out.append(line)

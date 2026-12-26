@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func test_ring_spreads_from_the_top() -> void:
-	var pts := BossPilsalAnswer.ring(Vector2.ZERO, 100.0, 3)
+	var pts := PilsalAnswerSpots.ring(Vector2.ZERO, 100.0, 3)
 	assert_int(pts.size()).is_equal(3)
 	assert_vector(pts[0]).is_equal_approx(Vector2(0, -100), Vector2(0.01, 0.01))
 	for i in 3:
@@ -12,8 +12,8 @@ func test_ring_spreads_from_the_top() -> void:
 
 func test_clamp_into_view() -> void:
 	var r := Rect2(Vector2(-100, -200), Vector2(200, 400))
-	assert_vector(BossPilsalAnswer.clamp_into(Vector2(300, 0), r)).is_equal(Vector2(100, 0))
-	assert_vector(BossPilsalAnswer.clamp_into(Vector2(300, 0), Rect2())).is_equal(Vector2(300, 0))
+	assert_vector(PilsalAnswerSpots.clamp_into(Vector2(300, 0), r)).is_equal(Vector2(100, 0))
+	assert_vector(PilsalAnswerSpots.clamp_into(Vector2(300, 0), Rect2())).is_equal(Vector2(300, 0))
 
 
 func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
@@ -36,9 +36,9 @@ func test_default_frames_are_unchanged() -> void:
 
 func test_forced_strike_only_when_marked() -> void:
 	var a := EnemyAttack.new(EnemyAttackData.new())
-	assert_object(BossPilsalAnswer.forced(a, null)).is_null()  # 표시 없으면 평소 판정
+	assert_object(PilsalAnswerMiss.forced(a, null)).is_null()  # 표시 없으면 평소 판정
 	a.set_meta(BossPilsalAnswer.ATTACK_MUST, true)
-	assert_int(int(BossPilsalAnswer.forced(a, null))).is_equal(EnemyAttack.Result.MISSED)  # 영웅 없음
+	assert_int(int(PilsalAnswerMiss.forced(a, null))).is_equal(EnemyAttack.Result.MISSED)  # 영웅 없음
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
@@ -189,18 +189,18 @@ func test_recount_ref_skips_freed_boss() -> void:
 	var e := Enemy.new()
 	var ref: WeakRef = weakref(e)
 	e.free()
-	BossPilsalAnswer.recount_ref(ref)
-	BossPilsalAnswer.recount_ref(null)
+	PilsalAnswerText.recount_ref(ref)
+	PilsalAnswerText.recount_ref(null)
 	assert_object(ref.get_ref()).is_null()
 
 
 ## 12-18: 화면 안에 넣은 먼 답 물체가 영웅 곁이면 gap까지 밀어낸다 (서 있기만 해도 베이지 않게).
 func test_away_from_hero_keeps_gap() -> void:
 	var r := Rect2(-200, -300, 400, 600)
-	var q := BossPilsalAnswer.away_from(Vector2(-110, 189), Vector2(-75, 214), 200.0, r)
+	var q := PilsalAnswerSpots.away_from(Vector2(-110, 189), Vector2(-75, 214), 200.0, r)
 	assert_float(q.distance_to(Vector2(-75, 214))).is_greater_equal(160.0)
 	assert_bool(r.grow(1.0).has_point(q)).is_true()
-	assert_vector(BossPilsalAnswer.away_from(Vector2(0, -250), Vector2(0, 200), 200.0, r)).is_equal(Vector2(0, -250))
+	assert_vector(PilsalAnswerSpots.away_from(Vector2(0, -250), Vector2(0, 200), 200.0, r)).is_equal(Vector2(0, -250))
 	var dd := load("res://data/combat/pilsal_answer/soda_keg.tres") as PilsalAnswerData
 	assert_bool(dd.mark_targets).is_true()
 

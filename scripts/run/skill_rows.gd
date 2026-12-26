@@ -66,6 +66,8 @@ static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var was := done(sk)
 	sk.set_meta(u.row, count(sk, u.row) + 1)
 	sk.vfx_level = level_for(count(sk, &"wide"), count(sk, &"many"))
+	if done(sk) and not was and FormSides.sided(b.hero, u.mods[0].target):  # 32: 완성은 저절로 붙고, 그 위에서 변형을 고른다 (손에 세 장)
+		b.pending_forms.append(u.mods[0].target)
 	return finish_of(b, u) if done(sk) and not was else null
 
 
@@ -90,7 +92,7 @@ static func completes(b: RunBuild, u: UpgradeDef, steps: int) -> bool:
 
 ## 이 영웅이 두 줄 셈인가 (저절로 붙는 큰 변형이 있으면).
 static func on(h: HeroData) -> bool:
-	return h != null and h.major_pool != null and h.major_pool.upgrades.any(func(m: UpgradeDef) -> bool: return m and m.auto)
+	return h != null and h.major_pool != null and h.major_pool.upgrades.any(func(m: UpgradeDef) -> bool: return m and (m.auto or m.side != &""))  # 변형 고르기(32)로 완성하는 영웅도 두 줄 셈
 
 
 ## 적힌 패 u를 이 판의 두 줄에 맞춘다 (적장 연전 표처럼 옛 틀로 적힌 것): 큰 변형·꺼 둔 패이거나 줄이 찼으면 그 기술의 다른 줄,

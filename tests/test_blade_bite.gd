@@ -220,7 +220,13 @@ func test_release_does_not_leak_into_the_next_swing() -> void:
 	b.start(YI.blade_bite, 0.05)
 	b.end_release()
 	assert_bool(b.active()).is_true()  # 멈춤은 끊지 않는다
-	b.start(load("res://data/heroes/gwanggaeto.tres").blade_bite, 0.05)
+	var gw: BladeBiteData = load("res://data/heroes/gwanggaeto.tres").blade_bite  # 광개토: 지진의 뛰는 동작이 두 칸 일찍 끝나던 것 (12-25)
+	b.start(gw, gw.stop_for(3))
+	b.tick(gw.stop_for(3) + 0.01)
+	assert_bool(b.releasing()).is_true()
+	b.end_release()
+	assert_bool(b.releasing()).is_false()
+	b.start(load("res://data/heroes/shin_saimdang.tres").blade_bite, 0.05)
 	b.tick(0.06)
 	b.end_release()
 	assert_bool(b.releasing()).is_true()  # 켜지 않은 영웅은 예전 그대로

@@ -158,7 +158,6 @@ major_labels = {
 &"redraws": "별자리 +%s",
 &"more_sweeps": "한 바퀴 +%s",
 &"aftershock_delay": "땅이 이어 솟음 (%s초 뒤)",
-&"burst_damage": "터짐 피해 %s",
 &"chain_count": "사슬 +%s",
 &"damage_mult": "피해 ×%s",
 &"last_bonus_damage": "마지막 타 피해 +%s",

@@ -132,6 +132,8 @@ static func offer_next(m: Node) -> void:
 			else:
 				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
+			if FormSides.mix(build, choices) == &"":  # 변형 (32): 완성한 기술의 손은 [쓸어버리기, 몰아치기, 평소 패]. 겹치면 변형이 먼저
+				PairCards.mix(build, progress.stacks, choices, m.rng)  # 짝패 (32): 세 장 가운데 한 장
 			if not CardAuto.take(m, choices, false):
 				seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return

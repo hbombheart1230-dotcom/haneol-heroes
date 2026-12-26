@@ -36,7 +36,7 @@ static func _one(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.wave_k = WAVE[k]
 	fx.size_k *= look * THIN[k]
 	fx.modulate.a = lerpf(0.45, 1.0, look)
-	if s.grand and s.finish_blades > 0:  # 완성: 넓게 벌려 나란히 휘감고 꼬리가 천천히 마른다 (마주 휘감으면 완전한 원이 되어 안 씀)
+	if s.grand:  # 완성: 넓게 벌려 나란히 휘감고 꼬리가 천천히 마른다 (마주 휘감으면 완전한 원이 되어 안 씀)
 		fx.reach = (s.fan_reach() + s.ring_edge_px) * GRAND_PLACE[k]
 		fx.swell_to = 1.2
 		fx.swell_in = 0.12

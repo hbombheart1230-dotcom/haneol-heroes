@@ -13,6 +13,8 @@ extends Resource
 @export var speed: float = 0.9
 @export var tint_a: Color = Color(0.93, 0.93, 0.88)
 @export var tint_b: Color = Color(0.72, 0.84, 0.86)
+## 스쳐 가는 바람(WindPassFx) 가운데 다발의 색. 알파 0 = tint_a 그대로.
+@export var pass_mid: Color = Color(0, 0, 0, 0)
 ## 길 모양: 시작 쪽 반 너비 (px) · 끝에서 남는 몫 (0에 가까울수록 한 점으로 빨려 든다) · 휘는 폭 (px).
 @export var spread: float = 210.0
 @export var narrow: float = 0.14

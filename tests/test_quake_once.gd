@@ -83,7 +83,7 @@ func test_one_drawing_for_each_cast_in_real_combos() -> void:
 
 ## 꺼 둔 짝 '땅울림 마무리'가 다시 켜지면 뇌진격이 또 울린다: 꺼진 채인지.
 func test_rumble_pair_is_off() -> void:
-	assert_int(GW.upgrade_pool.synergies.size()).is_equal(0)
+	assert_bool(GW.upgrade_pool.synergies.any(func(s: SynergyDef) -> bool: return s.effect is SynergyAftershock)).is_false()
 
 
 ## 완성: 땅이 가운데서 바깥으로 이어 솟는다. 가까운 적이 먼저, 먼 적이 나중에, 저마다 한 번. 더해지는 피해는 예전 여진과 같고 (혼절 표시가 쌓이던 몫은 빼고), 다시 띄우거나 끌거나 기절시키지 않는다.
@@ -152,7 +152,7 @@ func test_stones_tell_the_cards_apart() -> void:
 			assert_int(most["완성"]).is_less_equal(GroundDust.MOST)
 
 
-## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수 (작은 돌은 하나도 없다).
+## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수.
 func _stones(cards: Dictionary, seed: int) -> int:
 	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
 		q.free()  # 앞 시험의 땅 그림이 섞이지 않게
@@ -170,8 +170,6 @@ func _stones(cards: Dictionary, seed: int) -> int:
 		await get_tree().physics_frame
 		if run and not run.finished:
 			run.tick(DT)
-		var storm := ctx.fx.get_node_or_null(NodePath(GwStorm.NAME)) as GwStorm
-		assert_int(storm._rocks.live() if storm else 0).is_equal(0)
 		for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx and not c.is_queued_for_deletion()):
 			most = maxi(most, (q as QuakeEarthFx).dust.made)
 	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):

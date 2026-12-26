@@ -25,12 +25,12 @@ extends Resource
 @export var wait_max: float = 1.2
 ## 난이도별 [보통, 어려움, 지옥]: 앞 무리에 안 친 졸병이 next_left 이하로 남거나 들어온 지 next_after(초)가 지나면 다음 무리가 들어온다.
 ## most = 한 번에 들어와 있는 무리 수, split = 함께 들어오는 두 무리 사이의 가장 작은 각(라디안, 0 = 한 무리씩).
-@export var next_left: PackedFloat32Array = [2.0, 3.0, 3.0]
-@export var next_after: PackedFloat32Array = [1.0, 0.8, 0.8]
-@export var most: PackedFloat32Array = [2.0, 3.0, 4.0]
-@export var split: PackedFloat32Array = [0.0, 0.0, 1.6]
+@export var next_left: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 3.0])
+@export var next_after: PackedFloat32Array = PackedFloat32Array([1.0, 0.8, 0.8])
+@export var most: PackedFloat32Array = PackedFloat32Array([2.0, 3.0, 4.0])
+@export var split: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 1.6])
 ## 졸병 하나가 예고를 시작하면 다른 졸병은 이만큼(초) 뒤에 시작한다 (한순간에 겹치지 않고 차례로).
-@export var beat: PackedFloat32Array = [0.05, 0.05, 0.05]
+@export var beat: PackedFloat32Array = PackedFloat32Array([0.05, 0.05, 0.05])
 ## 짝이 될 무리가 설 때까지 기다리는 가장 긴 초, 짝이 될 줄끼리 벌어지는 빠르기(px/초).
 @export var pair_wait: float = 1.2
 @export var spread: float = 90.0

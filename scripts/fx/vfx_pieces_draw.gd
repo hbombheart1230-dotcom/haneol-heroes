@@ -4,6 +4,8 @@ extends RefCounted
 ## 띠 두께 고정 조각 (BandFan), 두루마리 펼침. 그리기 버퍼를 이 객체가 한 번 만들어 채워 쓴다 (그릴 때 새 배열 없음).
 ## vfx_pieces.gd에서 나눔 (400줄, 동작 같음). 바늘·빛·베인 자국·모이는 기운은 VfxPieces에.
 
+const WIDE_PUSH := 0.12  ## 넓게 몫이 튀어 나가는 초 (wide_push)
+
 var _pts := PackedVector2Array()
 ## 조각을 가운데에서 펼친 부채꼴 삼각형으로 그리는 순서 (0, j+1, j+2). draw_polygon은 제멋대로 삼각형을 나눠서
 ## 양 끝의 투명한 꼭짓점이 안쪽 띠까지 번져, 고리 모양 그림(가운데가 빈 용)이 통째로 갉혔다.
@@ -39,6 +41,12 @@ func _init(arc_steps: int) -> void:
 	_bcols.resize(2 * n - 1)
 
 
+## 넓게로 더 튀는 px: 깨지는 한 방 전에는 0, 그 순간부터 WIDE_PUSH초에 확 튀어 나가 멎는다.
+static func wide_push(d: SkillVfxData, far: float, t: float) -> float:
+	var x := clampf((t - d.piece_sweep - d.wide_scatter_after) / WIDE_PUSH, 0.0, 1.0)
+	return far * (1.0 - pow(1.0 - x, 3.0))
+
+
 ## paint_k ≥ 0: 조각·두루마리 그림을 칠하는 중 (StrokeReveal 화가 차례, 사임당) — canvas(칠함 층)에 꼭짓점 알파 = 칠함 진행으로.
 func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: float = -1.0) -> void:
 	var d: SkillVfxData = st["data"]
@@ -49,7 +57,7 @@ func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: 
 	var all_in := clampf(t / maxf(d.piece_sweep + settle, 0.001), 0.0, 1.0)
 	var rot := float(st["rot"]) - d.piece_dir * d.piece_spin_in * pow(1.0 - all_in, 3.0)
 	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0))
-	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0)
+	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0) + wide_push(d, float(st.get("scatter", 0.0)), t)
 	var b := float(st["bright"])
 	var center: Vector2 = st["pos"]
 	var radius := size * 0.53

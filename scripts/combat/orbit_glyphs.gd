@@ -103,6 +103,8 @@ var open_paid := false
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
 var finale: Callable = Callable()
+## 우두머리급이 떨쳐 깰 때 finale 대신 on_shaken.call(떨친 적) (찍히는 글자, 32).
+var on_shaken: Callable = Callable()
 var _age: float = 0.0
 var _last_hit: Dictionary = {}
 
@@ -382,7 +384,9 @@ func _glyph_angle(i: int, n: int) -> float:
 
 
 ## 우두머리급이 떨쳐 깬다 (BossShake): 겹 줄까지 같이 지우고 끝마무리(finale)는 없다.
-func shatter() -> void:
+func shatter(by: Enemy = null) -> void:
+	if by and on_shaken.is_valid():
+		on_shaken.call(by)
 	for e in echoes:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -392,9 +396,5 @@ func shatter() -> void:
 
 ## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).
 func end_now() -> void:
-	for e in echoes:
-		if is_instance_valid(e):
-			e.queue_free()
-	echoes.clear()
 	fire_finale()
-	queue_free()
+	shatter()

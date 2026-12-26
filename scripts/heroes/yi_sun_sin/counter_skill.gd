@@ -21,6 +21,12 @@ extends SkillDef
 ## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
 @export var cone_deg: float = 0.0
 @export var cuts: int = 1
+## 부채가 이 각보다 벌어지면 칼 획이 앞으로 휜다 (YiBowStroke, 넓게 장마다). 이 각이면 예전 곧은 줄 그대로. 0 = 늘 곧은 줄.
+@export var straight_deg: float = 0.0
+## 휜 획 안쪽 물빛 (넓게를 고를수록 짙어진다, 앞날은 흰 물빛).
+@export var bow_ink: Color = Color.WHITE
+## 휜 획 바깥 가장자리 = 맞는 반경 × (x: 곧은 획에 가까울 때 → y: 180도). 0장 곧은 획의 1.3배에서 이어진다.
+@export var bow_edge_k: Vector2 = Vector2(1.3, 1.05)
 @export var cut_gap: float = 0.08
 ## 이 벰 수까지는 cut_gap, 그 위 (한 번 더 패)는 more_gap초씩 벌려 more_tilt(도)씩 번갈아 기울인다: 하나씩 세어지게 (30).
 @export var base_cuts: int = 3
@@ -232,11 +238,13 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		a = mid + (a - mid) * cut_span_k
 		b = mid + (b - mid) * cut_span_k
 		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level)
+		var tilt := 0.0
 		if more_gap > 0.0 and k >= base_cuts:
-			var tilt := deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
+			tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
 			a = mid + (a - mid).rotated(tilt)
 			b = mid + (b - mid).rotated(tilt)
-		draw_cut(ctx, a, b, w)
+		if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt)):
+			draw_cut(ctx, a, b, w)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
@@ -262,6 +270,17 @@ func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 		YiSwingStroke.strip(ctx, art, a, b, w * 2.4, cut_time, 0.05)
 	else:
 		ctx.fx.add_slash(a, b, w, cut_time, fx_color)
+
+
+## 벌어진 부채의 휜 칼 획. 못 그리면 (붓 띠 값이 없는 판) false → 곧은 줄.
+func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: float, tilt: float) -> bool:
+	var art := Feedback.feel_data().stroke_art
+	var hit := YiFinisherFrame.get_default().swing_hit
+	if not YiSwingStroke.on() or art == null or hit == null:
+		return false
+	var bow := YiBowStroke.bow_of(cone_deg, straight_deg)
+	return YiBowStroke.spawn(ctx, art, YiSwingStroke.fit_life(hit, cut_time), center, dir, side, radius + ring_edge_px,
+		bow, w * 2.4, tilt, bow_ink, radius * lerpf(bow_edge_k.x, bow_edge_k.y, bow)) != null
 
 
 ## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).

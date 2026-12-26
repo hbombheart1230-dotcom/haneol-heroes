@@ -90,7 +90,7 @@ static func scaled_def(d: SkillDef, mult: float) -> SkillDef:
 			continue
 		var v: Variant = c.get(n)
 		if typeof(v) == TYPE_INT:
-			if int(v) > 0:  # 0 = 꺼진 효과 (예: 발묵 먹구름 burst_damage): 배율이 걸려도 1로 켜지지 않게
+			if int(v) > 0:  # 0 = 꺼진 효과 (예: 꽃으로 터지는 끝이 없는 finale_damage): 배율이 걸려도 1로 켜지지 않게
 				c.set(n, maxi(roundi(v * mult), 1))
 		elif typeof(v) == TYPE_FLOAT:
 			c.set(n, v * mult)

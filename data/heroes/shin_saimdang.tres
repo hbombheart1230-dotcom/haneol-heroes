@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_beat.tres" id="vs_canvas_beat"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_final.tres" id="vs_canvas_final"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_plum.tres" id="vs_plum"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_plum_wide.tres" id="vs_plum_wide"]
 [ext_resource type="Resource" path="res://data/heroes/dash/shin_saimdang.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_ink.png" id="proj_art"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_hit.tres" id="vs_critter_hit"]
@@ -245,6 +246,7 @@ display_name = "매화 만개"
 field_time = 2.5
 field_slow = 0.8
 field_art = ExtResource("t_plum_field")
+tree_impact = ExtResource("vs_plum_wide")
 spoke_count = 8
 spoke_width = 22.0
 spoke_len_min = 0.55

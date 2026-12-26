@@ -34,6 +34,12 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
 			_card(c, u, major, held, sets)
 			_name_bands(c, u, sets)
+			if FormPairArt.is_pair(u):  # 짝패는 변형 손에 섞이면 패 폭이 조금 좁아져 글자 크기가 다르다
+				for f in pool.upgrades:
+					if FormPairArt.is_form(f):
+						_card(c, u, major, {}, sets, f)
+						_card(c, u, major, held, sets, f)
+						break
 		for br in pool.branches:  # 한 갈래로 잠긴 판 ("○○ 갈래 변형 닫힘"·"갈래로 잠김" 줄, 12-16 간판이 4영웅 모두에)
 			var lock := {}
 			for u in pool.upgrades:
@@ -47,6 +53,7 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
 	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
 	_add(sets, UiStyle.TITLE_FONT, "강화를 하나 고르세요", 46, 8)
+	_forms(c, b.hero, w, sets)
 	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
 	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
 	for st in g.size.size():
@@ -61,13 +68,29 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 	return out
 
 
+## 변형 고르기 제목과, 고른 뒤 붓글씨 이름 (FormNameBrush).
+static func _forms(c: UpgradeCards, hero: HeroData, w: float, sets: Dictionary) -> void:
+	for pool: UpgradePool in [hero.major_pool, hero.upgrade_pool]:
+		for u in pool.upgrades if pool else ([] as Array[UpgradeDef]):
+			if not FormPairArt.special(u):
+				continue
+			var nm := FormPairArt.name_of(u)
+			_add(sets, UiStyle.TITLE_FONT, nm, FormNameBrush.fit(nm, w), FormNameBrush.OUTLINE)
+			if FormPairArt.is_form(u):
+				c.choices = [u] as Array[UpgradeDef]
+				var head := c.head_text()
+				_add(sets, UiStyle.TITLE_FONT, head, UiStyle.fit_px(UiStyle.TITLE_FONT, head, 46, w - 32.0), 8)
+
+
 ## 패 u 한 장 (가진 패 stacks)의 글을 UpgradeCards._draw_card와 같은 크기·테두리로 모은다.
-static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary) -> void:
+static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary, first: UpgradeDef = null) -> void:
 	var list: Array[UpgradeDef] = []
 	for i in CARDS:
 		list.append(u)
+	if first:  # 손의 첫 장이 변형일 때의 폭
+		list[0] = first
 	c.choices = list
-	c.major = major
+	c.major = major and not FormPairArt.is_form(u)  # 변형 손은 평소 크기
 	c.stacks = stacks
 	c.gain = 1
 	var r := c.card_rect(0)

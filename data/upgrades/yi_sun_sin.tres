@@ -5,9 +5,8 @@
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="4_syn"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_wet.tres" id="syn_wet"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_surge.tres" id="syn_surge"]
-[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_tide_form.tres" id="syn_tide_form"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_pair_wave.tres" id="syn_pair_wave"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_pair_dragon.tres" id="syn_pair_dragon"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_tide.tres" id="rule_tide"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_cut.tres" id="rule_cut"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
@@ -172,7 +171,7 @@ word = "더 굵게"
 row = &"wide"
 line = "파도격이 더 굵어진다"
 title = "파도격 · 굵은 물길"
-description = "물길 두께 +15%"
+description = "물길이 더 굵어진다"
 icon = ExtResource("icon_pado_long")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 3
@@ -249,20 +248,28 @@ property = &"blade_life"
 op = 1
 value = 1.1
 
+; 32: 장마다 10도씩 더 벌린다 (140 → 180도, 등 뒤로는 안 감). 획은 YiBowStroke로 휜다.
+[sub_resource type="Resource" id="Mod_counter_power_v3"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"cone_deg"
+op = 0
+value = 10.0
+
 [sub_resource type="Resource" id="Up_counter_power"]
 script = ExtResource("2_up")
 id = &"counter_power"
-word = "더 멀리"
+word = "더 넓게"
 row = &"wide"
-line = "울돌목이 더 멀리 닿는다"
+line = "울돌목이 더 넓게 벤다"
 title = "울돌목 · 칼물결"
-description = "반격 범위 +8%
+description = "반격이 더 넓게 벤다
 검기가 10% 더 멀리"
 icon = ExtResource("icon_counter_power")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_power_v1"), SubResource("Mod_counter_power_v2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_power_v1"), SubResource("Mod_counter_power_v2"), SubResource("Mod_counter_power_v3")])
 
 [sub_resource type="Resource" id="Mod_counter_window_0"]
 script = ExtResource("3_mod")
@@ -469,6 +476,6 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_more_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_haeryong_wide"), SubResource("Up_haeil_more"), SubResource("Up_haeryong_deep"), SubResource("Up_haeryong_finish"), SubResource("Up_pado_more"), SubResource("Up_pado_long"), SubResource("Up_haeil_big"), SubResource("Up_haeil_fast"), SubResource("Up_counter_power"), SubResource("Up_counter_more"), SubResource("Up_counter_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade"), SubResource("Up_swift")])
-; 짝 셋은 꺼 둠 (30 시제품): syn_wet, syn_surge, syn_tide_form
-synergies = Array[ExtResource("4_syn")]([])
+; 짝패 둘 (32): 짝패 카드는 큰 변형 더미(yi_sun_sin_major)에 있고 고르면 이 짝이 켜진다
+synergies = Array[ExtResource("4_syn")]([ExtResource("syn_pair_wave"), ExtResource("syn_pair_dragon")])
 branches = Array[ExtResource("5_branch")]([])

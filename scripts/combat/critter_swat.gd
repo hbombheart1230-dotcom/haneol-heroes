@@ -10,6 +10,9 @@ extends RefCounted
 ## 한 방 몫(swat)과 따로 센다. 사라질 때 먹물 튀김 (SummonCritter.swatted).
 
 ## 공격과 상관없는 몸 털기 (사용자 2026-12-01 "못 털어 낸다"): 우두머리급 몸 둘레에 풀벌레가 shake_every초 넘게 붙어 있으면 털기.
+## 이 적이 마지막으로 털거나 쳐 낸 판 시각 (메타). 노드가 아닌 나비 물결 (CritterForms 한 놈 물기)도 이때 흩어진다.
+const SHOOK := &"critter_shook"
+
 ## 적 instance id → 지난 털기(또는 처음 붙은) 시각 (EnemyAttack.now_sec).
 static var _last_shake: Dictionary = {}
 
@@ -34,6 +37,7 @@ static func is_boss_tier(e: Enemy) -> bool:
 static func shake(e: Enemy) -> int:
 	if not is_boss_tier(e) or not e.is_inside_tree():
 		return 0
+	e.set_meta(SHOOK, EnemyAttack.now_sec())
 	var at := e.global_position
 	var r := e.body_radius * e.size_mult
 	return _take(e, func(c: SummonCritter) -> bool: return c.global_position.distance_to(at) <= r + c.shake_margin, true)
@@ -64,6 +68,7 @@ static func tick(e: Enemy) -> int:
 	if now - float(_last_shake[id]) < every:
 		return 0
 	_last_shake[id] = now
+	e.set_meta(SHOOK, now)
 	return _take(e, func(c: SummonCritter) -> bool: return c.global_position.distance_to(at) <= r + c.shake_margin, true)
 
 
@@ -71,6 +76,8 @@ static func tick(e: Enemy) -> int:
 static func swat(e: Enemy, contains: Callable) -> int:
 	if not is_boss_tier(e) or not e.is_inside_tree() or not contains.is_valid():
 		return 0
+	if bool(contains.call(e.global_position)):
+		e.set_meta(SHOOK, EnemyAttack.now_sec())
 	return _take(e, func(c: SummonCritter) -> bool: return bool(contains.call(c.global_position)), false)
 
 

@@ -27,8 +27,7 @@ var _seed := VfxRng.f()
 var _front_on := false
 var _clock := 0.0
 var _last := 0.0
-var _next_look := 0.0
-var _hush := PackedByteArray()
+var hush := PackedByteArray()  ## 칸마다 지금 예고가 덮었나 (look이 적고 GrassFire가 데는 판정에 쓴다)
 var _spot := PackedVector2Array()
 var _first := PackedByteArray()  # 칸마다 꼭 서는 불길 (제비가 가장 큰 것)
 var _blank := false
@@ -61,7 +60,7 @@ func _build() -> void:
 	var n := g.size()
 	var c := fire.data.cell
 	quiet.resize(n)
-	_hush.resize(n)
+	hush.resize(n)
 	heat.resize(n * TUFTS)
 	heat.fill(-1.0)
 	_spot.resize(n * TUFTS)
@@ -118,8 +117,6 @@ func show_fire(seen: Rect2) -> void:
 	_blank = idle
 	var dt := clampf(_clock - _last, 0.0, 0.2)
 	_last = _clock
-	if g.burning > 0:
-		_look(seen)
 	ash_drawn = 0
 	var data := PackedByteArray()
 	data.resize(_size.x * _size.y * 4)
@@ -136,7 +133,7 @@ func show_fire(seen: Rect2) -> void:
 		var px := _cell[i] * 4
 		if on:
 			data[px] = 255
-			quiet[i] = move_toward(quiet[i], float(_hush[i]), dt * 5.0)
+			quiet[i] = move_toward(quiet[i], float(hush[i]), dt * 5.0)
 			data[px + 3] = int(quiet[i] * 255.0)
 		elif g.state[i] == FireGrid.State.ASH:
 			var k := GrassFire.ash_alpha(g.age[i], fire.data.ash_fade)
@@ -227,18 +224,16 @@ func _raise(tufts: Array, next: PackedInt32Array) -> void:
 
 
 ## 적의 예고가 덮은 칸은 불이 낮아지고 숯불도 어두워진다: 예고의 붉은 모양이 먼저 읽히게.
-func _look(seen: Rect2) -> void:
-	if _clock < _next_look and _next_look - _clock <= LOOK:
-		return
-	_next_look = _clock + LOOK
-	_hush.fill(0)
+## GrassFire가 LOOK초마다 부른다 (그림과 데는 판정이 같은 것을 본다).
+func look(seen: Rect2) -> void:
+	hush.fill(0)
 	var shapes := warnings(seen)
 	if shapes.is_empty():
 		return
 	var g := fire.grid
 	for i in g.size():
 		if g.state[i] == FireGrid.State.BURNING and seen.has_point(g.at[i]):
-			_hush[i] = int(covered(shapes, g.at[i]))
+			hush[i] = int(covered(shapes, g.at[i]))
 
 
 ## 지금 화면에 그려진 예고의 모양들 (자리 → 안인가): 표시와 우두머리 먼저. 겨눔 줄뿐인 사격과 일부러 감춘 예고는 뺀다.
@@ -276,10 +271,10 @@ static func covered(shapes: Array[Callable], at: Vector2) -> bool:
 	return false
 
 
-## 영웅이 타는 칸에 섰으면 발밑 앞쪽에 낮은 불길 한 줄 (발목까지: 몸은 안 가린다).
+## 영웅이 데는 자리에 섰으면 발밑 앞쪽에 낮은 불길 한 줄 (발목까지: 몸은 안 가린다).
 func _lick_feet() -> void:
 	var p := fire.host.player if fire.host else null
-	var on := p != null and is_instance_valid(p) and not p.is_dead() and fire.grid.burning_at(p.global_position)
+	var on := p != null and is_instance_valid(p) and not p.is_dead() and fire.grid.burns_hero(p.global_position)
 	if not on and not _front_on:
 		return
 	_front_on = on

@@ -22,7 +22,10 @@ var major: bool = false
 ## UpgradeDef.id → 이미 고른 횟수 (카드 아래 표시).
 var stacks: Dictionary = {}
 var cards: UpgradeCards
+var name_brush: FormNameBrush
 var _was_paused := false
+## 고른 변형·짝패: 이름이 써지는 동안 화면은 아직 열린 채 (멈춤 그대로), 다 써지면 _take.
+var _naming: UpgradeDef
 var _hidden: Array[CanvasItem] = []
 
 
@@ -34,6 +37,9 @@ func _ready() -> void:
 	add_child(layer)
 	cards = UpgradeCards.new()
 	layer.add_child(cards)
+	name_brush = FormNameBrush.new()
+	layer.add_child(name_brush)
+	name_brush.done.connect(func() -> void: _take(_naming))
 	cards.card_picked.connect(pick)
 
 
@@ -44,9 +50,11 @@ func is_open() -> bool:
 func open(p_choices: Array[UpgradeDef], _center: Vector2, p_major: bool, p_stacks: Dictionary, gain: int = 1) -> void:
 	if p_choices.is_empty():
 		return
+	if _naming:
+		name_brush.skip()
 	if not is_open():
 		_was_paused = get_tree().paused if is_inside_tree() else false
-	choices = p_choices
+	choices = FormPairArt.ordered(p_choices)
 	major = p_major
 	stacks = p_stacks
 	if is_inside_tree():
@@ -63,6 +71,9 @@ func close() -> void:
 	if not is_open():
 		return
 	choices = []
+	_naming = null
+	if name_brush:
+		name_brush.stop()
 	if cards:
 		cards.close()
 	if is_inside_tree():
@@ -91,19 +102,36 @@ func _exit_tree() -> void:
 	FxLayer.numbers_hidden = false
 
 
+## 고른다. 변형·짝패는 어두운 채로 이름이 한 번 써진 뒤에 받는다 (그 사이 또 부르면 바로 넘어간다).
 func pick(i: int) -> void:
+	if _naming:
+		name_brush.skip()
+		return
 	if i < 0 or i >= choices.size():
 		return
 	var u := choices[i]
-	var was_major := major
-	close()
-	var where := player.global_position if player else global_position
-	if fx:
-		fx.add_ring(where, 100.0, 0.35, Ink.GOLD if was_major else u.color)
-	if reward_fx:
-		reward_fx.pickup(where, Ink.GOLD if was_major else u.color, u.title, Loc.t(u.description).split("\n")[0],
-			&"gugak_jing" if was_major else &"gugak_buk")  # 강화 고르기 = 북 한 번, 큰 변형(정예·보스 보상) = 징
 	if Feedback.instance:
 		Feedback.instance.play(&"magic")
 		Feedback.instance.haptic(60, 0.8)
+	if not FormPairArt.special(u) or name_brush == null:
+		_take(u)
+		return
+	if reward_fx:
+		reward_fx.sound(&"gugak_jing")
+	_naming = u
+	cards.close()
+	name_brush.write(FormPairArt.name_of(u), cards.dim, CardTier.tint(u, UiStyle.GOLD))
+
+
+func _take(u: UpgradeDef) -> void:
+	var was_major := major
+	var grand := major and not choices.any(FormPairArt.is_form)  # 변형 손에서 고른 평소 패는 평소대로
+	close()
+	var where := player.global_position if player else global_position
+	var special := FormPairArt.special(u)  # 변형·짝패: 고리·빛줄기 대신 방금 쓴 이름
+	if fx and not special:
+		fx.add_ring(where, 100.0, 0.35, Ink.GOLD if grand else u.color)
+	if reward_fx and not special:
+		reward_fx.pickup(where, Ink.GOLD if grand else u.color, u.title, Loc.t(u.description).split("\n")[0],
+			&"gugak_jing" if grand else &"gugak_buk")  # 강화 고르기 = 북 한 번, 큰 변형(정예·보스 보상) = 징
 	chosen.emit(u, was_major)

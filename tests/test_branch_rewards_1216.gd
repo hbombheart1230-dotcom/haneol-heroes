@@ -91,20 +91,6 @@ func test_path_bolts_strike_along_the_dash_path() -> void:
 	assert_int(trail.path_strike(c, Vector2.ZERO, Vector2(200, 0))).is_equal(2)
 
 
-func test_earth_split_hits_enemies_on_the_cracks_outside_the_ring() -> void:
-	var c := _ctx(GW)
-	var q: QuakeSkill = player.hero.kit.tap
-	var on_line := _enemy_at(Vector2.from_angle(PI * 0.25) * 280.0)  # 바라보는 쪽(오른쪽) 기준 +45도 줄 위, 원 바깥
-	var off_line := _enemy_at(Vector2(280, 0))  # 줄 사이
-	var hp_on: int = on_line.health.current
-	var hp_off: int = off_line.health.current
-	assert_int(q.split(c, Vector2.ZERO, [] as Array[Enemy])).is_equal(0)
-	q.split_lines = 4
-	assert_int(q.split(c, Vector2.ZERO, [] as Array[Enemy])).is_equal(1)
-	assert_int(on_line.health.current).is_less(hp_on)
-	assert_int(off_line.health.current).is_equal(hp_off)
-
-
 func test_orbit_stars_circle_the_hero_and_replace_old_ones() -> void:
 	var c := _ctx(SJ)
 	var m: MeteorSkill = player.hero.kit.dash

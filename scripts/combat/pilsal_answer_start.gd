@@ -45,7 +45,7 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 	if d.one_by_one and hero:  # 하나씩, 깨면 반대편에 다음 것 (모용희 도장 12-22)
 		list = PilsalSequence.start(e, d, sp, hero)
 	else:
-		for at in BossPilsalAnswer.spots(d, e, sp):
+		for at in PilsalAnswerSpots.spots(d, e, sp):
 			var w := sp.spawn_at(d.target, at)
 			if w:
 				dress(e, w, d)
@@ -84,7 +84,7 @@ static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
 			if d.ice_sink:
 				PilsalIceSink.crack(be, d.ice_sink)
 		if d.count_text != "":  # 쓰러질 때마다 남은 수 글 (시마즈 북수 12-18)
-			BossPilsalAnswer.recount_ref.call_deferred(er))
+			PilsalAnswerText.recount_ref.call_deferred(er))
 
 
 ## 답 물체 둘레 px 안의 졸병을 바깥으로 한 번 민다 (죽이지 않음, 대장·답 물체는 그대로). 민 수.

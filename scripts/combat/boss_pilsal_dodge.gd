@@ -71,7 +71,7 @@ static func on_windup(e: Enemy) -> void:
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)
 	e.remove_meta(WAS_DASH)
-	BossPilsalAnswer.on_final_windup(e)  # 답을 못 했으면 이 칼은 반드시 맞는다 (12-17)
+	PilsalAnswerMiss.on_final_windup(e)  # 답을 못 했으면 이 칼은 반드시 맞는다 (12-17)
 
 
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.

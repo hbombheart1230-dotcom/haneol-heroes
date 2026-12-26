@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="MirrorCopyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mirror_copy_data.gd" id="1_mc"]
+
+[resource]
+script = ExtResource("1_mc")
+delay = 0.5

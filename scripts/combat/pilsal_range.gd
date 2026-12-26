@@ -119,7 +119,7 @@ static func _dir(e: Enemy, p: Player) -> Vector2:
 	return (p.global_position - e.global_position).normalized()
 
 
-## 마지막 타 예고 (BossPilsalAnswer.on_final_windup): left초 뒤 친다 → lock초 전에 굳힌다.
+## 마지막 타 예고 (PilsalAnswerMiss.on_final_windup): left초 뒤 친다 → lock초 전에 굳힌다.
 static func lock_before(e: Enemy, left: float) -> void:
 	if not active(e):
 		return
@@ -178,7 +178,7 @@ static func lock_now(e: Enemy) -> void:
 		tick(e)
 
 
-## 답을 놓친 큰 필살도 센다 (BossPilsalAnswer.fail). told = 까닭 글이 떠 있음.
+## 답을 놓친 큰 필살도 센다 (PilsalAnswerMiss.fail). told = 까닭 글이 떠 있음.
 static func count(e: Enemy, told: bool) -> void:
 	e.set_meta(COUNTED, 0)
 	e.set_meta(COUNT_FROM, EnemyAttack.now_sec() + (READ if told else 0.0))
@@ -200,7 +200,7 @@ static func _countdown(e: Enemy) -> void:
 			Feedback.instance.play_db(&"gugak_buk", 9.0, 0.9 + 0.1 * float(n))
 
 
-## 반드시 맞는 타가 칠 때 (BossPilsalAnswer.forced): 영웅이 범위 안이면 true. 범위가 없으면 늘 true.
+## 반드시 맞는 타가 칠 때 (PilsalAnswerMiss.forced): 영웅이 범위 안이면 true. 범위가 없으면 늘 true.
 static func hits(e: Enemy, p: Player) -> bool:
 	if not active(e) or p == null:
 		return true
@@ -210,7 +210,7 @@ static func hits(e: Enemy, p: Player) -> bool:
 	return hit
 
 
-## 반드시 맞는 마지막 타가 지금 친다 (BossPilsalAnswer.forced, 범위를 걷기 직전): 뒤이어 그리는 치는 그림이 읽을 맞은 자리와 살 곳까지의 거리를 남긴다.
+## 반드시 맞는 마지막 타가 지금 친다 (PilsalAnswerMiss.forced, 범위를 걷기 직전): 뒤이어 그리는 치는 그림이 읽을 맞은 자리와 살 곳까지의 거리를 남긴다.
 ## 늦은 타(PilsalLateBlow)는 적지 않는다 — 그때 예고 번호는 이미 다음 평소 공격의 것이다 (독립 검토 12-25).
 static func note_hit(e: Enemy) -> void:
 	if active(e) and e.attack:  # 못 나가는 필살은 굳은 범위 없이 가운데만 영웅 자리로 정해져 있다 (PilsalLateBlow.blow)

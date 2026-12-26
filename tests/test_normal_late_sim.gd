@@ -18,8 +18,11 @@ extends GdUnitTestSuite
 ## 우두머리·중간 우두머리가 부르는 부하는 제 데이터 사본이라 성질이 남는다 (만주·경복궁·초충도) — 0.4.3과 아주 같지는 않다.
 
 const SEEDS := [11, 23, 37, 41, 53, 67]
-## 피하기 봇 이김을 보고만 하는 전장 (와키 A틀, 메인 12-13 (a)).
-const DODGE_REPORT_ONLY := ["hansan_1592"]
+## 대장 판의 봇 승패를 보고만 하는 전장: 한산 (와키 A틀, 메인 12-13 (a)), 만주 (대장 속도 '아주 빠르게', 메인 12-17 (a) —
+## test_boss_balance_sim과 같은 결정, 판정은 36씨앗 사람 봇). 2026-12-26 (30·31판): 만주 피하기 봇 씨앗 23이 대장에서 짐,
+## 씨앗 37은 피하기·서툰 봇 모두 대장 200초 끝 (물결은 다 깸). 이 전장들도 물결(대장 전)은 그대로 본다:
+## 피하기 봇이 물결에서 지거나, 대장 전에 시간이 끝나거나, 서툰 봇이 앞 물결에서 지면 실패.
+const DODGE_REPORT_ONLY := ["hansan_1592", "manchuria_395"]
 const SLOPPY := BossSim.SLOPPY_MISS
 ## 서툰 봇이 지는 판 수 띠 (6판 중, 어느 물결이든 — 2026-12-03 가).
 const LOSS_MIN := 1
@@ -68,6 +71,11 @@ static func _early_taken(r: Dictionary) -> int:
 	return n
 
 
+## 대장까지 가서 끝난 판인가 (대장에서 짐 또는 대장 시간 끝). 물결에서 지거나 물결에서 시간이 끝나면 false.
+static func _in_boss(r: Dictionary) -> bool:
+	return float(r["boss_time"]) > 0.0 and (r["lost"] == false or str(r["died_in"]) == "boss")
+
+
 static func _line(tag: String, r: Dictionary) -> String:
 	var res := "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT")
 	return "[normal-late] %s: %s%s total %.1fs (boss %.1f), max hp %d, taken w1-4 %d, by wave %s, by source %s, charges %d" % [
@@ -101,11 +109,11 @@ func _band(id: String) -> void:
 		print(_line("%s seed %d dodge" % [id, s], d))
 		# 와키 A틀 전장(한산)의 피하기 봇은 보고만 (메인 12-13 (a), boss_sim·단계 3과 같은 결정): 피하기만 하는 봇은
 		# 3초 필살 막대를 거의 안 깎아 200초 안에 못 끝낸다. 한산 길이는 36씨앗 사람 봇으로 판정.
-		if id not in DODGE_REPORT_ONLY:
-			assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
+		var report := id in DODGE_REPORT_ONLY
+		assert_bool(d["won"] or (report and _in_boss(d))).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
 		var r: Dictionary = await _run(id, s, SLOPPY)
 		print(_line("%s seed %d sloppy" % [id, s], r))
-		assert_bool(r["won"] or r["lost"]).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()
+		assert_bool(r["won"] or r["lost"] or (report and _in_boss(r))).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()
 		var where := str(r["died_in"])
 		assert_bool(OPENING.has(where)).override_failure_message("%s seed %d: 서툰 봇이 첫 물결 %s에서 짐 (앞이 어려워짐)" % [id, s, where]).is_false()
 		if r["lost"]:

@@ -53,6 +53,8 @@ func test_cards_draw_the_card_english() -> void:
 	var hangul := RegEx.create_from_string("[가-힣]")
 	for row: Array in _words():
 		var u: UpgradeDef = row[1]
+		if FormPairArt.special(u):  # 변형·짝패는 큰 말 대신 이름과 한 줄을 그린다 (test_form_pair_cards)
+			continue
 		var b := RunBuild.new()
 		b.own = false
 		b.hero = (load("res://data/heroes/%s.tres" % row[0]) as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)

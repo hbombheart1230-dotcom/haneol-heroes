@@ -18,6 +18,10 @@ extends SkillDef
 @export var more_sweeps: int = 0
 @export var more_frac: float = 0.4
 @export var more_number: float = 0.75
+@export_group("넓게 · 깨지는 판 (SundialBreak, 32)")
+@export var break_share: float = 0.1    ## 판이 깨질 때의 피해 = 해시계 피해 × 이 값 × 넓게 장 수 (0이면 끔)
+@export var break_after: float = 0.05   ## 바늘이 다 돌고 나서 초
+@export var break_flinch: float = 1.35  ## 깨질 때 졸병이 젖혀지는 크기 (여느 기술 타의 배, 그림만: 자리는 그대로)
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
@@ -26,6 +30,10 @@ extends SkillDef
 @export var shade_time: float = 0.0
 @export var shade_color: Color = Color(0.5, 0.42, 0.3, 0.5)
 @export var shade_rim: Color = Color(0.42, 0.37, 0.32, 0.55)  ## 남는 그늘의 구름무늬 테: 29의 밝기 (금빛 테는 해시계가 둘로 보였다, 메인 12-26)
+@export_group("변형 (32, SundialForms·SundialFormData)")
+## 0보다 크면 남는 그늘 대신: 긴 그늘이 한 바퀴 쓺 / 바늘이 가장 센 적에게 꽂힘. 피해 = damage × 이 비율.
+@export var turn_ratio: float = 0.0
+@export var stab_ratio: float = 0.0
 @export_group("")
 ## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
 ## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
@@ -76,7 +84,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		DamageMark.put(en, expose_bonus, expose_time)
 		DamageMark.put(en, expose_steady, slow_time)
 		targets.append(en)
+	var mults := SundialBreak.mults_of(targets)
+	VfxPieces.wide_k = 0.0 if more_sweeps > 0 else 1.0  # 넓게의 큰 흩어짐은 깨지는 한 방이 오는 마지막 판에만
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	VfxPieces.wide_k = 1.0
 	if pulse_ripple:
 		ImpactExtras.ripple(ctx, center, radius)
 	if ctx.fx and range_rings:
@@ -84,14 +95,20 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
-	if shade_time > 0.0:
+	if SkillRows.packed(vfx_level):
+		SundialBreak.start(ctx, self, center, mults, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
+	if SundialForms.picked(self):
+		SundialForms.start(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
+	elif shade_time > 0.0:
 		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact
 	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
 		var dir := ctx.player.facing
 		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
 			FxCoverage.cap_k = wide_k()  # 첫 바퀴 판과 같은 크기로
+			VfxPieces.wide_k = 1.0 if k == more_sweeps - 1 else 0.0
 			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius)
+			VfxPieces.wide_k = 1.0
 			FxCoverage.cap_k = 1.0)
 	return run
 

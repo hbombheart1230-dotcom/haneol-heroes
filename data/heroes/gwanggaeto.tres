@@ -56,7 +56,6 @@
 [ext_resource type="Resource" path="res://data/heroes/pull/gwanggaeto_third.tres" id="melee_pull"]
 [ext_resource type="Resource" path="res://data/heroes/rally/gwanggaeto.tres" id="rally"]
 [ext_resource type="Resource" path="res://data/heroes/poise/gwanggaeto.tres" id="hurt_poise"]
-[ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_split_art.tres" id="quake_split_art"]
 
 [sub_resource type="Resource" id="HardHit_gw"]
 script = ExtResource("hh_script")
@@ -116,7 +115,6 @@ heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_quake"]
 script = ExtResource("4_quake")
 blow = 2
-split_art = ExtResource("quake_split_art")
 growth = true
 growth_size = PackedFloat32Array(0.88, 0.967, 1.073, 1.2, 1.349)
 top_plus_props = PackedStringArray("beats")

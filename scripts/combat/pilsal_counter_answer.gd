@@ -4,7 +4,7 @@ extends RefCounted
 ## 마지막 칼(일직선 돌진)의 길이 바닥에 보이고 (PilsalRange 돌진 띠), 닿기 직전 창(counter_window)에 반격 기술을 내면
 ## 받아침 → 기세를 꺾었다 + 그로기 (BossPilsalAnswer.break_now) + 시마즈만의 그림 (PilsalBlockBurst, Codex image_gen).
 ## 판정은 '창 안에 냄' (맞힘 아님 — 세종·사임당 반격은 피해가 약하거나 둘레라, 메인 12-20). 넷 다 반격 쿨 0: 창은 open_counter로 연다.
-## 창 앞에 반격을 냈으면 헛나감 (SPENT): 이 돌진엔 창을 다시 안 연다 → 내닫기로 길 밖이 살 길 ('피했다', BossPilsalAnswer.forced).
+## 창 앞에 반격을 냈으면 헛나감 (SPENT): 이 돌진엔 창을 다시 안 연다 → 내닫기로 길 밖이 살 길 ('피했다', PilsalAnswerMiss.forced).
 ## 어려움: 페인트 (첫 다리는 feint_px만 내딛다 멈춤) — 거기 반격하면 '속았다 — 피하라' + 진짜 돌진엔 창 없음.
 ## 지옥: 진짜 돌진이 한 번 꺾임 (영웅까지 bend_frac 달리고 멈춰 새 길) — 꺾임 다리엔 창 없음, 창은 마지막 다리 닿기 직전.
 ## 다리마다 EnemyAttack 예고 시간에 PAD를 덧대어 가짜 다리가 진짜로 치지 않게 하고, 남은 예고가 PAD가 되는 때 가짜 동작을 한다.

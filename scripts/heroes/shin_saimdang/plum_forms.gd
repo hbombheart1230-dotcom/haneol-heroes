@@ -1,0 +1,86 @@
+class_name PlumForms
+extends RefCounted
+## 매화 변형 (32): 완성의 튀는 꽃잎(PetalHop) 대신, 매화가 다 닿은 뒤
+## 튀는 꽃잎 (branch_ratio): 맞은 적에게서 매화 가지가 뻗어 옆 적에게 꽃을 피우고, 그 꽃잎이 또 다음 적으로 건너뛴다. 적마다 한 번.
+## 꽃비 (rain_ratio): 가장 센 적 머리 위로 꽃잎이 모여들어 한 덩이로 돌다가 기둥 하나로 쏟아져 크게 친다. 비킨 적은 안 맞는다.
+
+const CHAINS := 5
+const HOPS := 5
+const HOP := 0.13          ## 한 번 건너는 초
+const LEAP := 190.0        ## 한 번에 건너는 끝 px
+const TO_BOSS := 0.08
+const RAIN: Array[float] = [0.18, 0.35, 0.55]  ## 꽃비: 모이며 두 번 스치고, 기둥으로 쏟아져 크게 한 번 (모이기 시작하고부터)
+const RAIN_SHARE: Array[float] = [0.15, 0.15, 0.7]
+const POUR := 0.35         ## 쏟아지기 시작하는 때
+const ROOM := 40.0         ## 맞는 폭: 적 몸에서 이만큼 더
+const BESIDE := 0.1
+
+
+static func on(s: PlumBlossomSkill) -> bool:
+	return s.branch_ratio > 0.0 or s.rain_ratio > 0.0
+
+
+## 매화를 낸 순간 부른다 (wait = 꽃잎이 다 닿는 때).
+static func after(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, wait: float) -> void:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	TickDelay.after(ctx.player.get_parent(), wait, func() -> void:
+		if not is_instance_valid(ctx.player):
+			return
+		if s.rain_ratio > 0.0:
+			_rain(s, ctx, center)
+		else:
+			_leap(s, ctx, center))
+
+
+static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> void:
+	var hops := plan(ctx.enemies_in_radius(center, FoeSpot.SEEK), center)
+	SaPlumFormFx.leap(ctx, center, hops)
+	var dmg := maxi(roundi(s.damage * s.branch_ratio), 1)
+	for h: Array in hops:
+		var ref: WeakRef = weakref(h[1])
+		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
+			var en := ref.get_ref() as Enemy
+			if en and en.health.is_alive() and is_instance_valid(ctx.player):
+				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
+
+
+## 건너뛰는 차례 [[어디서, 갈 적, 몇 번째, 앞 꽃의 번호], …]: 매화 가운데서 다섯 갈래로 떠나 가까운 적으로 이어 간다. 한 적은 한 번만. 순수 계산.
+static func plan(foes: Array[Enemy], center: Vector2) -> Array:
+	var left: Array[Enemy] = []
+	for en in foes:
+		if en.health.is_alive() and not EnemyLeap.is_hidden(en):
+			left.append(en)
+	var heads: Array[Vector2] = []
+	var last := PackedInt32Array()
+	for i in CHAINS:
+		heads.append(center)
+		last.append(-1)
+	var out: Array = []
+	for hop in HOPS:
+		for i in CHAINS:
+			var best: Enemy = null
+			var near := INF
+			for en in left:
+				var d := en.global_position.distance_to(heads[i])
+				if hop == 0:  # 첫걸음은 갈래마다 제 방향의 적
+					d *= 1.0 + absf(angle_difference((en.global_position - center).angle(), TAU * i / CHAINS))
+				if d < near and en.global_position.distance_to(heads[i]) <= (FoeSpot.SEEK if hop == 0 else LEAP):
+					near = d
+					best = en
+			if best:
+				out.append([heads[i], best, hop, last[i]])
+				last[i] = out.size() - 1
+				heads[i] = best.global_position
+				left.erase(best)
+	return out
+
+
+static func _rain(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2) -> void:
+	var spot := FoeSpot.pick(ctx, center, FoeSpot.SEEK, ROOM)
+	if spot == null:
+		return
+	SaPlumFormFx.rain(ctx, spot, center)
+	for i in RAIN.size():
+		spot.strike(ctx, RAIN[i], maxi(roundi(s.damage * s.rain_ratio * RAIN_SHARE[i]), 1), BESIDE, i == RAIN.size() - 1)
+	TickDelay.after(ctx.player.get_parent(), RAIN[-1], func() -> void: ctx.shake(0.25))

@@ -10,7 +10,7 @@ extends RefCounted
 ## heavy: 앞 타들도 묵직한 한 타 충격. on_last.call(enemy): 마지막 타 뒤 (살아 있을 때, 날리기 등). 반환: 칠 적 수.
 static func start(ctx: SkillContext, at: Vector2, targets: Array[Enemy], dmg: int, beats: int, interval: float,
 		last_weight: float, heavy: bool = false, sfx: StringName = &"", on_last: Callable = Callable(),
-		delay_of: Callable = Callable()) -> WaveRake:
+		delay_of: Callable = Callable(), share_of: Callable = Callable()) -> WaveRake:
 	var rake := open(ctx, at, interval, heavy, sfx)
 	rake.on_last = on_last
 	var pl := WaveRake.plan(dmg, maxi(beats, 1), last_weight, 0.0, 0.0)
@@ -24,7 +24,13 @@ static func start(ctx: SkillContext, at: Vector2, targets: Array[Enemy], dmg: in
 			continue
 		var delay: float = delay_of.call(en) if delay_of.is_valid() else 0.0
 		var d := en.global_position - at
-		rake.schedule(en, delay, pl[0], pl[1], d.normalized() if d.length_squared() > 0.01 else Vector2.DOWN)
+		var ticks: PackedInt32Array = pl[0]
+		var share: float = share_of.call(en) if share_of.is_valid() else 1.0  # 이 적이 받는 몫 (1 = 그대로)
+		if share != 1.0:
+			ticks = ticks.duplicate()
+			for i in ticks.size():
+				ticks[i] = roundi(ticks[i] * share)
+		rake.schedule(en, delay, ticks, pl[1], d.normalized() if d.length_squared() > 0.01 else Vector2.DOWN)
 	return rake
 
 

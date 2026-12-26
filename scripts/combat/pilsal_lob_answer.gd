@@ -44,7 +44,7 @@ static func spot(from: Vector2, hero: Vector2, n: int, r: Rect2, d: PilsalAnswer
 	var best := from + Vector2(0, d.lob_front)
 	var score := INF
 	for deg in d.lob_degs:
-		var p := BossPilsalAnswer.clamp_into(from + Vector2.DOWN.rotated(deg_to_rad(deg) * side) * d.lob_front, r)
+		var p := PilsalAnswerSpots.clamp_into(from + Vector2.DOWN.rotated(deg_to_rad(deg) * side) * d.lob_front, r)
 		var gap := p.distance_to(hero)
 		var bad := absf(gap - d.lob_px) + (1000.0 if gap < d.lob_px * 0.8 else 0.0) + maxf(d.lob_front * 0.55 - (p.y - from.y), 0.0) * 4.0
 		if bad < score - 1.0:
@@ -120,7 +120,7 @@ func _note_soon(g: Dictionary, p: Player, left: float) -> void:
 
 func _fire(p: Player, now: float) -> void:
 	var sp := boss.get_parent() as EnemySpawner
-	var at := spot(boss.global_position, p.global_position, fired, BossPilsalAnswer.view_rect(), data)
+	var at := spot(boss.global_position, p.global_position, fired, PilsalAnswerSpots.view_rect(), data)
 	at = sp.safe_point(at, at, 40.0, 160.0) if sp else at
 	fired += 1
 	next_at = now + data.shot_every

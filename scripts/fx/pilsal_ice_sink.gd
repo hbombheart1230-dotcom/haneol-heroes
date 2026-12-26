@@ -142,14 +142,14 @@ func _process(delta: float) -> void:
 	elif rose_at >= 0.0 and _t - rose_at > data.rise_time + data.fade_time:
 		queue_free()
 		return
-	_water_line(e, _line_uv(e) if fell_at >= 0.0 and k_now() > 0.01 else 2.0)
+	_water_line(e, line_uv(e) if fell_at >= 0.0 and k_now() > 0.01 else 2.0)
 	queue_redraw()
 	if is_instance_valid(_back):
 		_back.queue_redraw()
 
 
 ## 물 높이가 몸 그림의 어디쯤인가 (UV.y).
-func _line_uv(e: Enemy) -> float:
+static func line_uv(e: Enemy) -> float:
 	var s := e.sprite
 	if not is_instance_valid(s) or s.sprite_frames == null:
 		return 2.0

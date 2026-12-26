@@ -9,8 +9,7 @@ const WINDOW := 150  # 낸 뒤 물리 프레임 (떠도는 별 4초·벌 수명 
 ## 영웅: 무대, [카드, 칸, 속성, 켠 값, (재는 프레임 — 없으면 WINDOW; 스물여덟 자는 고리 3.2초가 끝난 뒤라 길게)]
 const CARDS := {
 	"gwanggaeto": [&"manchuria_395", [
-		[&"path_bolts", SkillCaster.Slot.DASH, &"path_bolts", 5],
-		[&"earth_split", SkillCaster.Slot.TAP, &"split_lines", 4]]],
+		[&"path_bolts", SkillCaster.Slot.DASH, &"path_bolts", 5]]],
 	"sejong": [&"gyeongbokgung_1433", [
 		[&"orbit_stars", SkillCaster.Slot.DASH, &"orbit_stars", 3],
 		[&"glyph_burst", SkillCaster.Slot.TAP, &"burst_glyphs", 28, 300]]],

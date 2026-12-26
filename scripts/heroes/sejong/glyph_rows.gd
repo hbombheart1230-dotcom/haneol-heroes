@@ -10,13 +10,14 @@ const EDGE_IN := 32.0    ## 큰 글자 줄을 안으로 당기는 px (4장 기�
 const THIN := 1.6        ## 작은 글자의 성긴 정도
 const WAVE_SIZE := 1.3      ## 메인 12-26: 2배는 가운데에서 겹쳐 한 덩어리로 적을 덮었다
 const WAVE_FROM := 0.65   ## 물결이 태어나는 자리 (판정 반지름의 몫)
-const WAVE_OUT := Vector2(32, 54)  ## 많이만 골랐을 때: 물결이 판정 고리 글자 바로 바깥(px)에서 태어나 맞는 끝까지 (포개진 글자가 다른 글자로 보였다, 메인 12-26)
+const WAVE_OUT := Vector2(32, 53)  ## 많이만 골랐을 때: 물결이 판정 고리 글자 바로 바깥(px)에서 태어나 맞는 끝까지 (포개진 글자가 다른 글자로 보였다, 메인 12-26)
 const ZIG := 0.22         ## 넓게 두 줄 지그재그: 띠 가운데에서 안·바깥으로 벌어지는 띠 폭의 몫
 const ZIG_SIZE := 0.67    ## 지그재그 줄의 글자 크기 (한 줄일 때의 몫)
 const INNER_K := 1.7      ## 넓게 3·4장에서 안쪽(판정) 줄 글자 크기 배율 (메인 12-26: 콩알만 하지 않게)
 const INNER_PUSH := 10.0  ## 안쪽 줄을 바깥으로 미는 px (두 줄 사이 빈 띠를 줄인다, 그림만)
 const OUTER_MAX_K := 1.5  ## 바깥 줄 글자는 안쪽 줄의 이 배를 넘지 않는다
 const WAVE_GAP := 84.0   ## 물결 글자 사이 (px, 다 퍼졌을 때)
+const WAVE_MORE := 3     ## 많이만 골랐을 때 한 장마다 물결에 더 서는 글자 수 (8·11·14·17: 줄은 그대로, 장마다 늘어 보이게, 메인 12-26)
 
 
 ## 패를 하나라도 골랐나.
@@ -25,9 +26,12 @@ static func picked(level: int) -> bool:
 
 
 ## 보이는 줄 자리: 넓게와 많이를 함께 골랐는데 줄이 하나뿐이면 물결이 설 줄을 판정 고리 자리에 더한다 (끝은 안 넓어진다).
+## 많이만 골랐으면 물결 한 줄뿐: 더 바깥 줄은 맞는 끝보다 훨씬 밖에 서서, 글자에 닿아도 안 맞았다 (메인 12-26).
 static func seats(offs: PackedFloat32Array, level: int) -> PackedFloat32Array:
 	if picked(level) and SkillRows.wide_of(level) > 0 and SkillRows.many_of(level) > 0 and offs.size() == 1:
 		offs.append(0.0)
+	if picked(level) and SkillRows.wide_of(level) == 0 and offs.size() > 1:
+		return offs.slice(0, 1)
 	return offs
 
 
@@ -91,7 +95,8 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 		o.glyph_scale *= WAVE_SIZE
 		o.glyph_color.a = 1.0
 		consonants(o, inner)
-		thin(o, maxf(o.glyphs.length() * WAVE_GAP / (TAU * inner.radius), 1.0))
+		var more := WAVE_MORE * (many - 1) if wide == 0 else 0
+		thin(o, maxf(o.glyphs.length() / (TAU * inner.radius / WAVE_GAP + more), 1.0))
 
 
 ## 넓게만 3장 이상(둘째 줄이 있는 모습)이면 안쪽 판정 줄 글자를 키우고 살짝 바깥으로 민다 (그림만, 글자 수·판정 그대로). 바꿨으면 true.

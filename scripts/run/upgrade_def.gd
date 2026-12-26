@@ -25,6 +25,8 @@ extends Resource
 ## 갈래 (UpgradePool.branches의 BranchDef.id, 사용자 12-08 카드 개편 '가'). 비면 공용 (발놀림·막기 등).
 @export var branch: StringName = &""
 @export var mods: Array[StatMod] = []
+## 변형(side)을 직접 골랐을 때만 mods 위에 더 얹는 값 (32, 메인 12-26: 저절로 붙는 쪽을 골라도 아무 일 없으면 쓸모없는 패). 저절로 붙을 때는 안 얹는다.
+@export var chosen_mods: Array[StatMod] = []
 ## 이 성장이 건드린 기술의 이펙트 강화 단계를 얼마나 올리는지 (큰 변형은 크게).
 @export var vfx_level_gain: int = 1
 ## 형 (사용자 12-13 '추천' 1): 같은 기술 칸(tap·dash·charge·counter)의 큰 변형끼리 하나만. 하나를 고르면 그 칸의 다른 형은
@@ -32,3 +34,7 @@ extends Resource
 @export var form_of: StringName = &""
 ## 갈래 성격 작은 글 ("한 방" / "범위"): 카드와 입은 패 목록의 기술 이름 줄에 붙는다 (12-24 메인). 비면 없음.
 @export var style_tag: String = ""
+## 변형의 쪽 (32): sweep = 쓸어버리기 (왼쪽), focus = 몰아치기 (오른쪽). 비면 변형 고르기 패가 아님.
+@export var side: StringName = &""
+## 짝패 (32): [부르는 기술 칸, 불리는 기술 칸]. 비면 짝패가 아님.
+@export var pair: Array[StringName] = []

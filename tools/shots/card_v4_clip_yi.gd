@@ -44,7 +44,10 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	ShotStage.move_hero(main, spot)
 	var build := main.get("build") as RunBuild
 	for u: UpgradeDef in build.hero.upgrade_pool.upgrades + build.hero.major_pool.upgrades:
-		if String(u.id) == parts[1]:
+		if parts[1].contains("+") and String(u.id) in parts[1].split("+").slice(1):  # 첫 패+다른 패 (다른 패는 두 장씩)
+			build.apply(u)
+			build.apply(u)
+		if String(u.id) == parts[1].get_slice("+", 0):
 			for i in (int(parts[2]) if parts.size() > 2 else 1):
 				build.apply(u)
 	player.facing = Vector2.RIGHT

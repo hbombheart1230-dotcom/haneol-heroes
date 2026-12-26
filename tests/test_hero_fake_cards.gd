@@ -67,7 +67,7 @@ func test_pado_long_card_only_thickens() -> void:
 	assert_float((p["width"] as StatMod).value).is_greater(1.0)  # 두께만 (길이는 growth_size 몫)
 	assert_bool(p.has("echo_ratio")).is_false()
 	assert_bool(p.has("length")).is_false()
-	assert_str(u.description).contains("두께")
+	assert_str(u.description).contains("굵어진다")
 
 
 func test_pado_echo_cuts_the_path_again() -> void:

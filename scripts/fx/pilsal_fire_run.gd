@@ -59,7 +59,7 @@ static func _blow(e: Enemy, d: PilsalAnswerData) -> void:
 		var keg := fuse.blast_at()
 		at = keg if keg.distance_to(fuse.global_position) > 1.0 else at
 		fuse.set_off()
-	at = on_screen(at, BossPilsalAnswer.view_rect())
+	at = on_screen(at, PilsalAnswerSpots.view_rect())
 	PilsalKegBlast.play_art(e.get_parent(), at, d.blast_art, d.blast_px * 1.9, 0.75, 0.9)
 	if Feedback.instance and not SoundSlots.play_key(SoundSlots.BLAST, 0.9):
 		Feedback.instance.play_db(&"boom_low", 4.0, 0.9)  # 예전 이름 e_explode는 묶음에 없어 소리가 안 났다

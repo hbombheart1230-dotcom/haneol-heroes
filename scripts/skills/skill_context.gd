@@ -155,6 +155,11 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	return true
 
 
+## 이 적의 맞음 그림(먹 튀김·터짐)은 이미 낸 셈으로 친다 (hit_vfx_once 기술만; 피해·숫자·반응은 그대로).
+func plain_hit(en: Enemy) -> void:
+	_vfx_hit_done[en.get_instance_id()] = true
+
+
 ## 계속 닿는 장판·도는 글자·벌레·여러 번 치는 기술의 한 번 닿음 (SkillMultiHit): 평소엔 가벼운 타격(멈춤 없음),
 ## last = 그 원천의 마지막 타 → 한 번에 끊어 치는 명중 + 큰 멈춤 한 번.
 func tick_hit(en: Enemy, dmg: int, last: bool = false) -> bool:

@@ -139,7 +139,7 @@ func test_area_bite_hits_neighbours() -> void:
 	c.bite_radius = 50.0
 	add_child(c)
 	var hp := [near.health.current, far.health.current]
-	assert_int(c._bite_area(t)).is_equal(1)
+	assert_int(CritterBite.area(c, t)).is_equal(1)
 	assert_int(near.health.current).is_less(hp[0])
 	assert_int(far.health.current).is_equal(hp[1])
 
@@ -184,7 +184,7 @@ func test_area_bite_skips_boss_tier() -> void:
 	c.bite_radius = 50.0
 	add_child(c)
 	var hp := boss.health.current
-	assert_int(c._bite_area(t)).is_equal(0)
+	assert_int(CritterBite.area(c, t)).is_equal(0)
 	assert_int(boss.health.current).is_equal(hp)
 
 
@@ -206,7 +206,7 @@ func test_stage_scaled_reach_and_trail_slow() -> void:
 	c.ctx = ctx
 	c.trail_slow_radius = 40.0
 	add_child(c)
-	assert_int(c._trail_slow_at(Vector2(10, 0))).is_equal(1)
+	assert_int(CritterBite.trail_slow_at(c, Vector2(10, 0))).is_equal(1)
 	assert_float(en.speed_scale()).is_less(1.0)
 
 
@@ -224,6 +224,6 @@ func test_trail_slow_only_when_flying_and_not_boss() -> void:
 	c.ctx = ctx
 	c.trail_slow_radius = 60.0
 	add_child(c)
-	assert_int(c._trail_slow_at(Vector2.ZERO)).is_equal(0)  # 우두머리급은 꼬리 느림 없음
+	assert_int(CritterBite.trail_slow_at(c, Vector2.ZERO)).is_equal(0)  # 우두머리급은 꼬리 느림 없음
 	var src := FileAccess.get_file_as_string("res://scripts/combat/summon_critter.gd")
 	assert_bool(src.contains("trail_fly_min")).is_true()  # 머무는 동안은 끔

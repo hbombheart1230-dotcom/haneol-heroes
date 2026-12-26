@@ -185,3 +185,27 @@ func test_result_path_button_is_clear_and_the_chosen_way_is_worn() -> void:
 		BossRush.dress(m2, _row(k), RushPath.way_for(m2.build.hero))
 		assert_str(String(BranchLock.locked(m2.build.hero.upgrade_pool, m2.progress.stacks))).is_equal(String(br.id))
 	HitRecordLog.force = false
+
+
+## 변형과 짝패는 고르는 화면과 같은 그림으로 그린다: 줄마다 패가 달려 있고, 기술 그림이 다 있어 FormPairArt가 그릴 수 있다. 짝패는 두 기술 이름이 붙는다.
+func test_forms_and_pairs_use_the_choice_screen_picture() -> void:
+	for k in ["yi_sun_sin/", "sejong/"]:
+		var h := _hero(k)
+		var stacks := {}
+		for u: UpgradeDef in h.major_pool.upgrades:
+			if FormPairArt.special(u):
+				stacks[u.id] = 1
+		var b := RushWorn.look(h)
+		var n := 0
+		for e in RushWorn.entries(h, stacks):
+			if e.has("header"):
+				continue
+			var u: UpgradeDef = e["def"]
+			n += 1
+			assert_bool(FormPairArt.special(u)).is_true()
+			assert_str(String(e["skill"])).override_failure_message(String(u.id)).is_not_empty()
+			for slot: StringName in (u.pair if FormPairArt.is_pair(u) else [u.form_of] as Array[StringName]):
+				assert_object(FormPairArt.skill_at(b, slot).icon).override_failure_message(String(u.id)).is_not_null()
+			if FormPairArt.is_pair(u):
+				assert_str(String(e["skill"])).contains(" + ")
+		assert_int(n).is_greater_equal(8)

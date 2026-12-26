@@ -27,6 +27,13 @@ func apply_to(current: Variant) -> Variant:
 	return result
 
 
+## apply_to를 되돌린 값 (완성 모습을 다른 변형으로 바꿀 때, 32).
+func revert_to(current: Variant) -> Variant:
+	var f := float(current)
+	var result := f - value if op == Op.ADD else f / (value if absf(value) > 0.0001 else 1.0)
+	return roundi(result) if typeof(current) == TYPE_INT else result
+
+
 ## scale_with 속성의 새 값 (old_count → new_count만큼 늘림). 셀 수 없으면 그대로.
 static func scaled(current: Variant, old_count: float, new_count: float) -> Variant:
 	if old_count <= 0.0 or is_equal_approx(old_count, new_count):
