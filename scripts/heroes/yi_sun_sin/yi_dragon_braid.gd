@@ -114,8 +114,8 @@ func strand_p(i: int, t: float) -> float:
 ## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 꼬리부터 걷히되 목은 남는다.
 func tail_p(i: int, h: float, t: float) -> float:
 	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
-	if burst_px > 0.0:
-		return tail  # 걷히지 않고 몸째 터진다
+	if burst_px > 0.0:  # 꼬리가 앞으로 딸려 가며 몸째 터진다
+		return lerpf(tail, maxf(tail, h - braid.burst_keep), clampf((t - last_bite()) / maxf(braid.burst_time, 0.001), 0.0, 1.0))
 	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
 	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
 
@@ -135,14 +135,28 @@ func run_px() -> float:
 
 ## i째 용의 길 (center 기준). 길이 끝을 조금 넘어가도 그대로 이어진다.
 func strand_at(i: int, p: float) -> Vector2:
+	return _path(i, p, p, 0)[0]
+
+
+## i째 용의 길을 from부터 to까지 segs마디로 (용마다 안 바뀌는 값은 한 번만 계산한다).
+func _path(i: int, from: float, to: float, segs: int) -> PackedVector2Array:
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
-	var up := smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001))
-	var bite := smoothstep(0.0, 1.0, (p - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001))
+	var low := r * data.rise_from
 	var tall := head_px().y
 	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
-	var rad := lerpf(lerpf(r * data.rise_from, r, up), reach + tall * braid.out_k - amp_out, bite) + lerpf(amp * up, amp_out, bite) * sin(_turn(i, p))
-	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad
+	var out := reach + tall * braid.out_k - amp_out
+	var rise := maxf(data.rise, 0.001)
+	var lunge := maxf(braid.lunge, 0.001)
+	var e := end_of(i)
+	var at := PackedVector2Array()
+	for k in segs + 1:
+		var p := lerpf(from, to, float(k) / maxi(segs, 1))
+		var up := smoothstep(0.0, 1.0, p / rise)
+		var bite := smoothstep(0.0, 1.0, (p - e + braid.lunge) / lunge)
+		var rad := lerpf(lerpf(low, r, up), out, bite) + lerpf(amp * up, amp_out, bite) * sin(_turn(i, p))
+		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
+	return at
 
 
 func _turn(i: int, p: float) -> float:
@@ -169,10 +183,10 @@ func _draw() -> void:
 		if h <= 0.0:
 			continue
 		var tail := tail_p(i, h, _t)
-		var way := PackedVector2Array()  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
-		for k in BODY_SEGS + 1:
-			var on_way := strand_at(i, lerpf(tail, h, float(k) / BODY_SEGS))
-			way.append(on_way + on_way.normalized() * burst_at(i, float(k) / BODY_SEGS))
+		var way := _path(i, tail, h, BODY_SEGS)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
+		if burst_px > 0.0 and _t > last_bite():
+			for k in way.size():
+				way[k] += way[k].normalized() * burst_at(i, float(k) / BODY_SEGS)
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)

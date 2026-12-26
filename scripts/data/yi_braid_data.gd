@@ -40,7 +40,7 @@ static var _d: YiBraidData
 @export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
 @export var bite_early: PackedFloat32Array = PackedFloat32Array([0.02, 0.0, 0.03, 0.01])  ## 한꺼번에 물 때 마리마다 먼저 무는 초
 @export var shake_all: float = 6.0
-@export var all_damage: float = 1.07  ## 한꺼번에 물 때 덧용 피해 배율
+@export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
 @export var gone: float = 0.08  ## 마지막으로 문 뒤 다 사라지기까지(초)
 @export var split: float = 0.045  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
 @export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
@@ -50,9 +50,10 @@ static var _d: YiBraidData
 @export var over_z: int = 12
 
 @export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
-@export var burst_time: float = 0.2  ## 터져 나가 다 사라지기까지(초)
-@export var burst_hold: float = 0.05  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
-@export var burst_near: float = 0.45  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
+@export var burst_time: float = 0.17  ## 터져 나가 다 사라지기까지(초)
+@export var burst_hold: float = 0.0  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
+@export var burst_near: float = 0.75  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
+@export var burst_keep: float = 0.35  ## 끝에 남는 몸 길이 (길 몫). 꼬리는 앞으로 딸려 간다
 @export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
 
 
