@@ -38,9 +38,9 @@ func test_everything_comes_back() -> void:
 	var a := _attack(2, 0.5)
 	a.target_point = Vector2(5, 6)
 	a.late_hold = 0.3
-	BotBlind._set(a, &"target_point", Vector2(70, 0))
-	BotBlind._set(a, &"target_point", Vector2(90, 0))
-	BotBlind._set(a, &"late_hold", 0.9)
+	BotBlind._swap(a, &"target_point", Vector2(70, 0))
+	BotBlind._swap(a, &"target_point", Vector2(90, 0))
+	BotBlind._swap(a, &"late_hold", 0.9)
 	assert_vector(a.target_point).is_equal(Vector2(90, 0))
 	BotBlind.restore()
 	assert_vector(a.target_point).is_equal(Vector2(5, 6))
