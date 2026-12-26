@@ -78,6 +78,7 @@ class BreakRun extends SkillRun:
 	var quake: QuakeSkill
 	var left: float
 	var center: Vector2
+	var hit_at: Vector2  # 뇌진격이 닿은 자리 (340은 여기서 잰다)
 	var plates: Array[BrokenGround.Plate] = []
 	var reach := 0.0
 	var _t := 0.0
@@ -105,7 +106,7 @@ class BreakRun extends SkillRun:
 			finished = true
 			return true
 		_t = -left
-		for en in StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, reach)), ctx.player.global_position):
+		for en in StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, reach)), hit_at):
 			if _done.has(en.get_instance_id()) or not FoeMark.here(en) or not _up(BrokenGround.owner(plates, en.global_position - center)):
 				continue
 			_done[en.get_instance_id()] = true
@@ -125,6 +126,7 @@ class BreakRun extends SkillRun:
 			return false
 		center = m.at
 		reach = m.reach
+		hit_at = at
 		var from := (at - center).limit_length(reach)
 		plates = BrokenGround.plan(reach, from, at - center)
 		if not plates.any(func(p: BrokenGround.Plate) -> bool: return p.last):
