@@ -3,6 +3,7 @@ extends RefCounted
 ## 우두머리 떨쳐내기 (BossBreakData shake_*, 사용자 12-08 "정음진·지진·풀벌레가 보스를 계속 가리면 보스가 아예 캔슬"):
 ## 무력화가 아닌 우두머리급(대장·중장)은 몸에 걸린 영웅 기술을 shake_delay초 뒤 짧게 떨쳐 깬다 — 먹 튐 + 그 기술 그림·효과를 지움.
 ##   글자 고리 (OrbitGlyphs, 세종 정음진): 우두머리를 따라다니거나 우두머리 위에 펼쳐진 것.
+##   깊은 옥새 (DeepSealFx, 광개토): 땅에 박힌 중장이 shake_delay초 뒤 떨치고 올라선다 (대장은 애초에 안 묶인다).
 ##   풀벌레 (SummonCritter, 사임당): 우두머리 몸 둘레에 붙은 것 (CritterSwat 털기와 같은 '쳐 없앰' 그림).
 ## 졸병에 걸렸어도 우두머리 몸을 덮으면 같이 깨고(12-22), 안 덮는 것은 그대로. 깨진 기술 하나마다 무력화 게이지를 shake_chip만큼 깎는다 (기술의 쓸모가 남게).
 ## BossStaging이 매 틱 부른다.
@@ -51,11 +52,11 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 			continue
 		if on_me:
 			if o.age() >= d.shake_delay:
-				o.shatter()
+				o.shatter(e)
 				n += 1
 		elif o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k:  # 누구에게 붙었든 대장 몸을 덮으면 (실측 12-22)
 			if _dwelt([e.get_instance_id(), o.get_instance_id()], now, d.shake_delay):
-				o.shatter()
+				o.shatter(e)
 				n += 1
 		else:
 			_seen.erase([e.get_instance_id(), o.get_instance_id()])
@@ -70,6 +71,10 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 			elif _dwelt(id, now, d.shake_delay):
 				n += 0 if c.spilled or c.little or c.scattered else 1  # 작은 나비·이미 흩어진 벌레도 (31). 화접도에서 갈라진 나비는 게이지 몫이 없다 (한 번 부름에 세 배로 깎이던 것, 검토 30)
 				c.shaken(e)
+	var seal := MetaRef.live(e, DeepSealFx.META) as DeepSealFx
+	if seal and seal.bound() >= d.shake_delay:
+		seal.shake_off()
+		n += 1
 	if n <= 0:
 		return
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + n)

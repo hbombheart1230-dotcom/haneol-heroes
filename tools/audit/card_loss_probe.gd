@@ -4,6 +4,7 @@ extends SceneTree
 ## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
 ## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
+## HH_LOSS_PLAN=charge-counter-dash: 여러 기술을 HH_LOSS_GAP초(기본 3) 사이로 이어 쓴다 (칸의 패만 바뀐다). HH_LOSS_PLUS=critter_more.3: 늘 같이 끼우는 패. HH_LOSS_SET=counter.break_share.0: 기술 값 바꿔 재기.
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
@@ -14,6 +15,7 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const BOSS := "res://data/enemies/boss_general.tres"
 
 var hero := &""
+var _slot_now := &""
 var main: Node
 var player: Player
 var caster: SkillCaster
@@ -32,6 +34,8 @@ func _env(k: String, d: String) -> String:
 
 
 func _run() -> void:
+	var nf := int(_env("HH_LOSS_FOES", "14"))
+	print("[card-loss-head] 졸병 %d마리%s (0이면 대장만: 떼 줄은 0이 맞다)" % [nf, " · 한 줄" if _env("HH_LOSS_LINE", "") != "" else ""])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
 	GameTime.clock = func() -> int: return int(_clock)
 	EnemyAttack.clock = func() -> float: return _clock / 1000.0
@@ -46,15 +50,24 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		for u: UpgradeDef in h.upgrade_pool.upgrades:
-			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
-				for n: int in counts:
-					if n > 0:
-						decks.append([u.id, n])
+		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+			decks = [[&"rows", 1]]
+			for fc in FormSides.cards(h, slot):
+				decks.append([fc.id, 1])
+		else:
+			for u: UpgradeDef in h.upgrade_pool.upgrades:
+				if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
+					for n: int in counts:
+						if n > 0:
+							decks.append([u.id, n])
 		var plans := {s: [slot]}
-		if hero == &"shin_saimdang" and slot == &"tap":
+		if _env("HH_LOSS_PLAN", "") != "":
+			var p := Array(_env("HH_LOSS_PLAN", "").split("-")).map(func(x: String) -> StringName: return StringName(x))
+			plans = {"+".join(p): p}
+		elif hero == &"shin_saimdang" and slot == &"tap":
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
+			_slot_now = slot
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
 				for boss: bool in [false, true]:
@@ -62,8 +75,9 @@ func _run() -> void:
 						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, "섞임" if boss else "떼", deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], boss, sd)])
 			main.free()
 			await _frame(2)
-	print("[card-loss-done] ", hero)
-	quit()
+	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
+	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
+	quit(0)
 
 
 func _frame(n: int = 1) -> void:
@@ -94,10 +108,30 @@ func _open(id: StringName, n: int) -> void:
 	SkillGrowthData.mode = 1
 	spot = ShotStage.brazier_spot(main) + Vector2(0, 220)
 	var b := main.build as RunBuild
-	for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
-		if u.id == id:
-			for i in n:
-				b.apply(u)
+	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
+		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
+		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
+			for i in SkillRows.full():
+				b.apply(c)
+		if id != &"rows":
+			for u: UpgradeDef in b.hero.major_pool.upgrades:
+				if u.id == id:
+					b.apply(u)
+	else:
+		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+			if u.id == id:
+				for i in n:
+					b.apply(u)
+	for plus in _env("HH_LOSS_PLUS", "").split("-", false):
+		var part := plus.split(".")
+		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
+			if u.id == StringName(part[0]):
+				for i in int(part[1]):
+					b.apply(u)
+	for change in _env("HH_LOSS_SET", "").split("-", false):
+		var c := change.split(".", true, 2)
+		(player.hero.kit.get(c[0]) as SkillDef).set(c[1], float(c[2]))
 	SynergyState.announce.clear()
 
 
@@ -140,7 +174,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))
+		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
 		if e == null:
 			continue
 		body.append(e)
@@ -156,7 +190,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	await _frame(20)
 	for s in caster._cd:
 		caster._cd[s] = 0.0
-	var next := plan.map(func(p: StringName) -> float: return 0.0 if p == plan[0] else 3.0)  # 매화는 벌레가 모인 뒤부터
+	var next := plan.map(func(_p: StringName) -> float: return 0.0)
+	for i in next.size():
+		next[i] = i * float(_env("HH_LOSS_GAP", "3"))  # 매화는 벌레가 모인 뒤부터
 	var casts := 0
 	var slow_top := 0
 	var slow_sum := 0

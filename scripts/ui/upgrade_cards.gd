@@ -61,7 +61,7 @@ func _ready() -> void:
 func open(p_choices: Array[UpgradeDef], p_major: bool, p_stacks: Dictionary, p_gain: int = 1) -> void:
 	gain = maxi(p_gain, 1)
 	choices = p_choices
-	major = p_major
+	major = p_major and not _has_forms()  # 변형 손은 평소 손과 같은 크기 (쓸어버리기 · 몰아치기 · 평소 패)
 	stacks = p_stacks
 	for u in choices:  # 짝이 맞는 패가 처음 후보에 뜨면 한 번 알린다 (FirstTimeTip)
 		if pair_of(u):
@@ -88,9 +88,9 @@ func _vp() -> Vector2:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(choices.size(), 1)
-	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - 48.0 - gap * (n - 1)) / n)
-	var total := w * n + gap * (n - 1)
-	var x0 := (vp.x - total) * 0.5
+	var gap := FormPairUiData.get_default().form_gap if _has_forms() else self.gap
+	var w := minf(card_size.x * (MAJOR_W if major else 1.0), (vp.x - gap * (n - 1) - (32.0 if _has_forms() else 48.0)) / n)
+	var x0 := (vp.x - w * n - gap * (n - 1)) * 0.5
 	var h := card_height(w, vp)
 	return Rect2(x0 + i * (w + gap), vp.y * 0.5 - h * 0.5, w, h)
 
@@ -199,9 +199,9 @@ func _draw() -> void:
 	var vp := _vp()
 	var k := clampf(_age / 0.25, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, dim * k))
-	var head := "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+	var head := head_text()
 	var top := card_rect(0).position.y
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, 46, Color(UiStyle.GOLD, k), vp.x,
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, UiStyle.fit_px(UiStyle.TITLE_FONT, head, 46, vp.x - 32.0), Color(UiStyle.GOLD, k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 8)
 	var track_y := maxf(top - 100.0, BranchShowData.get_default().track_px + 10.0)  # 갈래 칸 (12-14 가): 제목 위
 	var room := headline == "" or track_y - 56.0 >= 34.0  # 패가 아주 길어 위가 좁으면: 머리 줄이 먼저 (독립 검토 12-14)
@@ -215,12 +215,25 @@ func _draw() -> void:
 		var t := tier_of(choices[i])
 		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR] or SkillRows.completes(build, choices[i], steps_of(choices[i]))  # 금빛 테 = 다 모으는 여섯째 장
 		if gold:
-			CardTier.draw_glow(self, fr, t, k, UiStyle.GOLD)
-			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD, k))
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(UiStyle.GOLD if gold else UiStyle.PAPER.darkened(0.35), k))
+			var edge := CardTier.tint(choices[i], UiStyle.GOLD)
+			CardTier.draw_glow(self, fr, t, k, edge)
+			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(edge, k))
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTier.tint(choices[i], UiStyle.GOLD) if gold else UiStyle.PAPER.darkened(0.35), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
+
+
+## 화면 제목. 변형 고르기면 완성한 기술 이름과 함께.
+func head_text() -> String:
+	var sk := FormPairArt.skill_at(build, choices[0].form_of) if _has_forms() else null
+	if sk:
+		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
+	return "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+
+
+func _has_forms() -> bool:
+	return not choices.is_empty() and FormPairArt.is_form(choices[0])
 
 
 ## 이번 영웅의 강화 패 더미 (갈래가 있는 곳). 없으면 null.
@@ -268,7 +281,9 @@ func _draw_card(i: int, k: float) -> void:
 	r.position.y += (1.0 - k) * 60.0 * (1.0 + i * 0.3)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
 	var pic := icon_of(u)
-	if pic:
+	if FormPairArt.draw(self, build, u, ir, k):
+		pass
+	elif pic:
 		draw_texture_rect(pic, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
 		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))
@@ -276,7 +291,7 @@ func _draw_card(i: int, k: float) -> void:
 			int(ir.size.x * 0.45), Color(u.color.darkened(0.3), k), ir.size.x, Color(0, 0, 0, 0.0), 0)
 	for it in UpgradeCardLayout.rows(self, u, r):
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], Color(0, 0, 0, 0.9 * k), 6)
-	if u.max_stacks > 1:
+	if UpgradeCardLayout.has_dots(u):
 		_draw_dots(r, u, k)
 	var pair := pair_of(u)
 	if pair:

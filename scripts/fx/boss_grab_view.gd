@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 		_wind.follow(_legs.waist(p))
 		_at = p.global_position
 	elif _landed >= 0.0:
-		_wind.fade()
+		_wind.fade(delta)
 		if _t - _landed > FADE:
 			queue_free()
 			return

@@ -14,6 +14,8 @@ var version := 0
 var burning := 0
 ## 가장 최근에 재가 된 뒤 흐른 초 (재 자국이 옅어지는 동안 다시 그린다, GrassFire).
 var ash_since := 1e9
+## 예고에 비켜 작아졌다가 다시 자라는 중 남은 초 (0보다 크면 영웅은 그 칸에서 데지 않는다).
+var calm := PackedFloat32Array()
 var _index := {}
 var _near: Array[PackedInt32Array] = []
 
@@ -34,6 +36,7 @@ func _init(d: FireData) -> void:
 				at.append(center)
 				state.append(State.DRY)
 				age.append(0.0)
+				calm.append(0.0)
 	for i in at.size():
 		var k := _key(at[i])
 		var n := PackedInt32Array()
@@ -59,6 +62,33 @@ func cell_at(p: Vector2) -> int:
 func burning_at(p: Vector2) -> bool:
 	var i := cell_at(p)
 	return i >= 0 and state[i] == State.BURNING
+
+
+## p가 불난 자리 안으로 들어온 깊이 (px, 타지 않는 둘레 여덟 칸까지 가장 짧은 거리, 많아야 칸 한 변). 타는 칸이 아니면 -1.
+func depth_at(p: Vector2) -> float:
+	if not burning_at(p):
+		return -1.0
+	var c := data.cell
+	var q := p.posmod(c)
+	var least := c
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if (x != 0 or y != 0) and not burning_at(p + Vector2(x, y) * c):
+				var far := Vector2(q.x if x < 0 else (c - q.x if x > 0 else 0.0), q.y if y < 0 else (c - q.y if y > 0 else 0.0))
+				least = minf(least, far.length())
+	return least
+
+
+## 영웅이 p에서 데는가: 보이는 불 안이고 (그림은 칸 끝에서 조금 안으로 파인다, hero_inset), 예고에 비켜 작아진 칸이 아닐 때.
+func burns_hero(p: Vector2) -> bool:
+	var i := cell_at(p)
+	return i >= 0 and state[i] == State.BURNING and calm[i] <= 0.0 and depth_at(p) > data.hero_inset
+
+
+## dt초 흐름: hush가 켜진 칸은 작아져 있고, 꺼지면 calm_regrow초 자란 뒤에 다시 덴다.
+func rest(hush: PackedByteArray, dt: float) -> void:
+	for i in calm.size():
+		calm[i] = data.calm_regrow if hush[i] else maxf(calm[i] - dt, 0.0)
 
 
 func count(s: State) -> int:
