@@ -104,12 +104,17 @@ static func hittable(foes: Array[Enemy], from: Vector2) -> Array[Enemy]:
 	return StrongestFoe.fair(BeatHits.alive(foes), from).filter(func(e: Enemy) -> bool: return e.health.damageable and e.damage_mult() > 0.0)
 
 
-## 가장 많이 쓸고 가는 쪽 (열여섯 갈래). 대장급은 졸병 셋으로 센다. 순수 계산.
+## 가장 많이 쓸고 가는 쪽 (열여섯 갈래와 적마다의 쪽: 멀리 혼자 선 적도 놓치지 않게). 대장급은 졸병 셋으로 센다. 순수 계산.
 func aim(from: Vector2, foes: Array[Enemy]) -> Vector2:
 	var best := Vector2.RIGHT
 	var top := -1.0
+	var ways: Array[Vector2] = []
 	for i in 16:
-		var dir := Vector2.from_angle(TAU * i / 16.0)
+		ways.append(Vector2.from_angle(TAU * i / 16.0))
+	for e in foes:
+		if e.global_position.distance_squared_to(from) > 1.0:
+			ways.append(from.direction_to(e.global_position))
+	for dir in ways:
 		var n := 0.0
 		for e in foes:
 			var off := e.global_position.distance_to(Geometry2D.get_closest_point_to_segment(e.global_position, from, from + dir * reach))

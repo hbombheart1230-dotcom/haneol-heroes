@@ -69,6 +69,20 @@ func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
 	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
 
 
+func test_a_lone_far_foe_is_not_missed() -> void:
+	assert_bool(_rise([[Vector2.from_angle(TAU / 32.0) * 335.0, SOLDIER]])).is_true()
+	await _wait(1.1)
+	assert_int(_n(0)).is_equal(1)
+
+
+func test_a_fallen_hero_ends_the_flight() -> void:
+	assert_bool(_rise([[Vector2(200, 0), SOLDIER]])).is_true()
+	await _wait(0.2)
+	player.health.current = 0
+	await _wait(0.9)
+	assert_int(_n(0)).is_equal(0)
+
+
 func test_nobody_near_or_only_hidden_foes_means_no_butterfly() -> void:
 	assert_bool(_rise([[Vector2(0, 600), SOLDIER]])).is_false()
 	var e := _foe(Vector2(90, 0), SOLDIER)
@@ -98,7 +112,9 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 	var rb := _build(SA, {})
 	var ink := rb.hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
+	player.set("_dash_start_pos", player.global_position + Vector2(-330, 90))  # 긴 내닫기
 	var line := SynergyInkButterfly.path_of(ctx, ink)
+	assert_float(line[0].distance_to(line[1])).is_greater(ink.min_length)
 	ink.cast(ctx, 0.0)
 	var pools := get_children().filter(func(c: Node) -> bool: return c is DamageZone)
 	assert_vector((pools[0] as Node2D).global_position).is_equal_approx(line[0], Vector2.ONE)
