@@ -20,7 +20,7 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const BOSS := "res://data/enemies/boss_general.tres"
 
 ## 일부러 앞 차례보다 낮게 두는 칸 (메인 12-27): "영웅 칸/기술/자리 앞줄>뒷줄" → 이 비율까지는 봐준다. 그보다 더 내려가면 여전히 [guard-fail].
-## 발묵 혼자 대장 하나만 때릴 때뿐이다. 풀벌레는 대장에게 혼자서는 약하고, 모아서 매화로 터뜨릴 때 세다 (사용자 규칙).
+## 풀벌레 부르기 혼자 대장 하나만 때릴 때뿐이다. 풀벌레는 대장에게 혼자서는 약하고, 모아서 매화로 터뜨릴 때 세다 (사용자 규칙).
 ## 두 장째는 한 마리가 무는 몫이 반 (focus_bite_k 0.5), 완성은 대장 몸에 다섯까지만 앉고 작은 나비가 없다 (full_boss_k 1.0). 떼와 매화를 낀 자리는 봐주지 않는다.
 const LOW_ON_PURPOSE := {
 	"shin_saimdang tap/tap/대장 1m0>2m0": 0.85,  # 잰 값 0.91
