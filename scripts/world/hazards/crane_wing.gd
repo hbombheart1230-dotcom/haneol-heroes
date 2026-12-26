@@ -1,7 +1,7 @@
 class_name CraneWing
 extends Node2D
 ## 학익진의 물 (33): 날개마다 이어진 붓 획 하나 (이 노드, 바닥 층 — 배·적·영웅 몸 아래, 그리기 1)와
-## 포탄이 떨어진 자리의 물기둥 (Pillars 노드, 몸 위, 한 그림이라 묶임). 판정과 무관 — AllyShow의 시간 u와 화면을 읽기만 한다
+## 포탄이 떨어진 자리의 물기둥 (Pillars 노드, 배 위 · 적·영웅 몸 아래, 한 그림이라 묶임). 판정과 무관 — AllyShow의 시간 u와 화면을 읽기만 한다
 ## (느슨한 타입: 순환 참조를 만들지 않게).
 
 const SEGS := 28
@@ -35,9 +35,13 @@ func _init(owner_show: Node2D, data: CraneWingData) -> void:
 	material = m
 	_pil.name = "Pillars"
 	_pil.z_as_relative = false
-	_pil.z_index = owner_show.z_index
+	_pil.z_index = 0
 	_pil.draw.connect(_draw_pillars)
-	add_child(_pil)
+
+
+## 물기둥은 배 위·몸 아래: 배 층(AllyShow의 Hull)이 다 붙은 뒤에 같은 z로 뒤따라 붙인다.
+func _ready() -> void:
+	show.add_child.call_deferred(_pil)
 
 
 func _physics_process(_delta: float) -> void:

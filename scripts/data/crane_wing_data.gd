@@ -33,6 +33,6 @@ extends Resource
 @export var smoke_life: float = 0.5
 @export var smoke_color: Color = Color(0.96, 0.98, 1.0, 0.95)
 @export var pillar_tex: Texture2D  ## 물기둥 낱장 (3 × 2칸)
-@export var pillar_size: Vector2 = Vector2(210, 280)  ## 차례 포 · 일제 포의 물기둥 칸 크기(px)
+@export var pillar_size: Vector2 = Vector2(200, 240)  ## 차례 포 · 일제 포의 물기둥 칸 크기(px)
 @export var pillar_frame: float = 0.075  ## 낱장 한 칸의 시간
 @export var hold: float = 0.033  ## 일제 포에 화면이 멎는 시간 (두 틀)
