@@ -149,7 +149,8 @@ func _open(id: StringName, n: int) -> void:
 			for i in int(pair[1]):
 				b.apply(cs[0])
 		var sk := player.hero.kit.get(sl2) as SkillDef
-		print("[rows-check] %s %s 넓게 %d 많이 %d (원함 %s)" % [hero, sl2, SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"), id])
+		var sc := SkillGrowthData.get_default().scaled_def(sk)
+		print("[rows-check] %s %s 넓게 %d 많이 %d (원함 %s) 닿는 끝 %.0f 각 %.0f 칼 피해 %d~%d" % [hero, sl2, SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"), id, float(sc.get("radius")), float(sc.get("cone_deg")), int(sc.get("min_damage")) if "min_damage" in sc else int(sc.get("damage")), int(sc.get("max_damage")) if "max_damage" in sc else int(sc.get("damage"))])
 	else:
 		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
 			if u.id == id:
@@ -206,7 +207,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
+		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else (Vector2.RIGHT.rotated(deg_to_rad(-60.0 + 120.0 * fmod(i * 0.618, 1.0))) * (150.0 + 300.0 * float(i) / maxf(foes - 1, 1)) if _env("HH_LOSS_FAN", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))))
 		if e == null:
 			continue
 		body.append(e)
