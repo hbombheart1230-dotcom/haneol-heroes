@@ -100,3 +100,11 @@ static func under(n: Node2D) -> void:
 	var top := n.get_parent()  # 그림 노드째 FxLayer 바로 뒤로 (같은 층에서는 나무 순서대로 그려진다: 적보다 먼저)
 	if f.fx and top and top.get_parent() == f.fx.get_parent():
 		top.get_parent().move_child(top, f.fx.get_index() + 1)
+
+
+## under로 내린 그림 노드 top을 같은 층의 맨 위로 (느린 자리의 웅덩이·먹 가닥 위, 적과 영웅 아래).
+static func above_pools(top: Node2D) -> void:
+	for s in top.get_parent().get_children():
+		if s is EnemySpawner and s.get_index() > top.get_index():
+			top.get_parent().move_child(top, s.get_index() - 1)
+			return
