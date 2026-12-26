@@ -8,10 +8,10 @@ extends Resource
 ## 파도격의 물결 그림(흰 물마루 + 쪽빛, SkillVfxData.strip)을 그대로 휘어 쓴다. 끄면 칼바람의 붓 그림.
 @export var wave_art: bool = true
 ## 칼바람 획보다 두꺼운 배율과 비침 (YiBowStroke.bow: 0 = 안쪽까지 꽉 참, 1 = 안쪽이 많이 비침): 크고 셋뿐이라 떼 속에서 읽히게.
-@export var thick_k: float = 1.5
+@export var thick_k: float = 1.25
 @export var thin: float = 0.1
-## 물결 그림의 가장 큰 물마루가 놓이는 자리 (길의 몫): 가운데 조금 옆, 양 끝은 가는 꼬리.
-@export var fold: float = 0.55
+## 물결 그림의 가장 큰 물마루가 놓이는 자리 (길의 몫): 한쪽으로 치우치고 양 끝은 가늘다 (가운데면 좌우가 똑같아 무늬로 보인다).
+@export var fold: float = 0.76
 ## 차례로 나가는 초승달의 보이는 폭 (px, 길을 가로지르는 쪽). 셋째가 가장 크다.
 @export var across: PackedFloat32Array = PackedFloat32Array([116.0, 140.0, 184.0])
 ## 휜 깊이 (폭의 몫).

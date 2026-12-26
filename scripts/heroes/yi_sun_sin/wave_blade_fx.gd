@@ -59,7 +59,7 @@ func _way(from: Vector2) -> float:
 
 func _dress(i: int) -> void:
 	rotation = dir.angle()
-	_blade = _cut(global_position + dir * lift, i % 2 == 0)
+	_blade = _cut(global_position + dir * lift, true)  # 셋 다 같은 쪽: 반대로 그으면 물결 그림이 뒤집혀 흰 물마루가 안쪽으로 간다
 	if _blade:
 		_blade.reparent(self)  # 길을 따라 같이 간다
 		_blade.z_as_relative = false  # 맺혀 있는 동안은 붓 띠 층(몸 아래), 떨어져 나가면 몸 위 (_step)
@@ -76,7 +76,7 @@ func _crest() -> void:
 		YiSwingStroke.strip(ctx, tex, global_position - dir * 30.0, global_position + dir * lift, across * d.crest_w, d.crest_time, 0.05, 1.0, d.peel)
 
 
-## 앞날이 at에 닿는 초승달 한 획, 번갈아 반대 끝에서 긋는다. 칼바람과 같은 파도 붓 (YiArcStroke): 맺히는 동안 그어지고, 가는 동안 그대로, 길 끝에서 마른다.
+## 앞날이 at에 닿는 초승달 한 획. 칼바람과 같은 파도 붓 (YiArcStroke): 맺히는 동안 그어지고, 가는 동안 그대로, 길 끝에서 마른다.
 func _cut(at: Vector2, flip: bool) -> Node2D:
 	var bend := across * d.bend_k
 	var side := dir.orthogonal() * across * 0.5 * (1.0 if flip else -1.0)
