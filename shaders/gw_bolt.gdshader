@@ -3,9 +3,9 @@ render_mode blend_premul_alpha;
 // 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
-// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
-// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게).
-// 종류 6 = 그 줄기에서 적에게 뻗는 가지: w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율, + 32 = 번쩍인 뒤 줄기만 가는 줄로 남음, + 64 = 끝의 쾅), w = 씨앗
+// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게) + 8 × 굵기 단계 (남은 벼락: 사이의 줄도 또렷하다. 0이면 희미한 불씨).
+// 종류 6 = 적과 적을 잇는 줄 (튀는 벼락): w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
 // 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
@@ -20,6 +20,7 @@ uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 �
 uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
+uniform vec2 ebb = vec2(0.05, 0.11);  // 완성의 벼락 (벌 6부터): 번쩍인 뒤 이 사이(초)에 가지가 가늘어지고 가운데 줄기로 준다
 uniform float gather_time = 0.24;  // 종류 7이 길 끝으로 몰려오는 초
 uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
 uniform float stand = 0.0;  // 0보다 크면 큰 기둥이 이만큼 서 있다 (StandBoltFx): stand_beat초마다 굵게 뛰고 끝에는 grow배로 굵다
@@ -66,9 +67,17 @@ vec2 live_at(float k, float t, float w) {
 		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}
-	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, floor(w) - 1.0);
-	bool last = n > floor(w) - 1.5;
-	return vec2(t < 0.0 ? 1.0 : ember_at(t - n * pulse, last), last ? 1.0 : 0.0);
+	float beats = mod(floor(w), 8.0);
+	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
+	bool last = n > beats - 1.5;
+	float now_lit = t < 0.0 ? 1.0 : ember_at(t - n * pulse, last);
+	return vec2(w >= 8.0 && !last ? max(now_lit, 0.42) : now_lit, last ? 1.0 : 0.0);
+}
+
+// 길을 달리는 벼락이 번쩍인 뒤 다음 타까지 가는 줄로 남은 몫 (0 번쩍임 → 1 가는 줄).
+float held(float k, float t) {
+	vec2 q = inst.y > 5.5 ? ebb : vec2(0.02, 0.05);
+	return k > 3.5 && k < 4.5 && mod(floor(inst.w), 64.0) >= 32.0 ? sm(q.x, q.y, t) : 0.0;
 }
 
 float kind_of(float z) {
@@ -90,6 +99,9 @@ float light_at(float k, float t) {
 	}
 	if (t < 0.0) {
 		return 1.0;
+	}
+	if (k > 3.5 && mod(floor(inst.w), 64.0) >= 32.0) {
+		return mix(1.0, inst.y > 5.5 ? 0.75 : 0.42, held(k, t));
 	}
 	if (k < 0.5) {
 		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
@@ -118,13 +130,22 @@ void vertex() {
 	if (k > 4.5) {
 		lit = live.x;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * 0.25 : half_px.w));
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 32.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
+	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (한 뼘)
+		base *= mix(1.1, 1.0, sm(0.09, 0.15, age - fall));
+	}
+	if (k > 3.5 && k < 4.5 && trunk > 0.05 && trunk < 0.45) {  // 넓은 벼락 패: 옆가지는 장 수만큼
+		on *= step(trunk, fract(inst.z) + 0.05);
+	}
+	float thin = held(k, age - fall);
+	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, trunk > 0.5 ? 0.65 : 0.45, thin) : mix(base, min(base, run_px * 0.25), thin);
+	on *= trunk > 0.5 || inst.y > 5.5 ? 1.0 : step(thin, 0.99);  // 가지는 걷히고 가운데 줄기만 (완성은 가지도 가늘게 남아 폭이 비지 않는다)
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : 0.8 * mix(1.0, 1.7, live.y));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -177,7 +198,8 @@ void fragment() {
 		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
 		tip = 0.0;
 	}
-	float fresh = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	bool filled = k > 3.5 && k < 4.5 && inst.y > 5.5;  // 벽력돌파 완성
+	float fresh = t < 0.0 ? 0.0 : exp(-t * (filled ? 12.0 : 26.0));  // 완성은 타마다 폭 전체가 확 밝아졌다 가라앉는다 (4장보다 어두웠다, 메인 12-27)
 	float cut = 0.0;  // 길에 밴 벼락: 금빛 땅에서 떨어져 보이게 먹 테를 또렷이
 	if (k > 4.5) {
 		t = age - (k > 5.5 ? 0.03 : fall);
@@ -202,6 +224,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= filled ? 1.0 - 0.5 * fresh : 1.0;
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -219,6 +242,11 @@ void fragment() {
 		b *= ends;
 		line *= ends;
 	}
+	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
+		ends = clamp((head - s) / (inst.y > 5.5 ? 0.12 : 0.05), 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
+		b *= ends;
+		line *= ends;
+	}
 	fill = sm(b + 0.9, b - 0.9, d) * step(0.02, ends);
 	float rim = sm(b + line + 0.9, b + line - 0.9, d) * max(sm(0.12, 0.3, n2 + 0.25), cut);
 	vec3 col = mix(deep.rgb, gold.rgb, sm(b, b * 0.35, d));
@@ -233,7 +261,8 @@ void fragment() {
 		col = mix(col, hot.rgb, max(tip * 0.7, flash * 0.75) * sm(b, b * 0.3, d));
 		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * sm(3.0, 6.0, body) * (1.0 - flash * 0.7));
 	} else {  // 나: 가운데만 뜨겁게
-		float c = sm(b * mix(0.6, 0.95, flash), b * 0.16, d);
+		float full = filled ? (trunk > 0.5 ? 1.0 : -1.0) : 0.0;  // 완성: 가운데 줄기만 굵고 희게, 가지는 금빛 (모두 희면 판이 된다)
+		float c = full < 0.0 ? mix(0.6 * sm(b * 0.45, b * 0.1, d), sm(b * 0.95, b * 0.16, d), flash) : sm(b * mix(0.6 + 0.25 * full, 0.95, flash), b * 0.16, d);
 		if (heart > 0.5) {
 			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(stand / stand_beat + 0.05), 1.0), 0.0, 1.0);
 			float w = b * mix(0.1, 0.9, hits) * (1.0 + 0.25 * flash);
@@ -242,6 +271,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	glow *= filled ? mix(trunk > 0.5 ? 0.8 : 0.4, 1.0, flash) : 1.0;  // 완성: 가지마다의 번짐이 늘 겹치면 노란 판이 된다. 치는 순간에만 다 켠다
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
