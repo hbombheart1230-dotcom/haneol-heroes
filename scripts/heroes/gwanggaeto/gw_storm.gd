@@ -30,7 +30,7 @@ var _big: GwStormLayer
 var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
-var _live: GwStormLayer  # 벼락 밴 길: 길에 남은 한 획
+var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
 var _live_top: GwStormLayer  # 그 가지 가운데 떼 위로 지나가는 한둘
 const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
@@ -252,7 +252,7 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_crawl.put(Transform2D(dir * r * 0.5, dir.orthogonal() * r * 0.16, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
-## 벼락 밴 길 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
+## 남은 벼락 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
 func path_live(a: Vector2, b: Vector2, beats: int) -> void:
 	var xf: Transform2D = _last_run[0] if _last_run else _along(a, b)
 	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)

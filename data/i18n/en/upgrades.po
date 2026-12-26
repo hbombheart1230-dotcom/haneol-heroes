@@ -39,7 +39,7 @@ msgstr "Broken ground rolls outward,\nsweeping soldiers away"
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"
 
-msgid "센 적이 땅에 박힌다"
+msgid "센 적을 땅에 박는다"
 msgstr "Pins the strongest foe"
 
 msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
@@ -701,12 +701,12 @@ msgid "반격에 성공하면\n이어서 세 번 더 벤다"
 msgstr "Land a Counter to\ncut three more times"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
-msgid "파도격 · 되짚어 베기"
-msgstr "Tide Strike · Backtrack Cut"
+msgid "파도격 · 그림자 베기"
+msgstr "Tide Strike · Shadow Cut"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
-msgid "칼바람 · 외줄기"
-msgstr "Blade Gale · Narrow Gale"
+msgid "칼바람 · 긴 칼바람"
+msgstr "Blade Gale · Long Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
 msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
@@ -1528,8 +1528,8 @@ msgstr "Letters spin farther out"
 msgid "길에 벼락이 남아 친다"
 msgstr "Lightning lingers"
 
-msgid "벽력돌파 · 벼락 밴 길"
-msgstr "Bolt Rush · Shock Trail"
+msgid "벽력돌파 · 남은 벼락"
+msgstr "Bolt Rush · Lingering Bolt"
 
 msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
 msgstr "The lingering bolt flashes\nand reaches for foes"
@@ -1563,8 +1563,8 @@ msgstr "A pillar stands on one foe,\nswells, and splits the ground"
 msgid "거듭 베기"
 msgstr "Recut"
 
-msgid "외줄기"
-msgstr "Narrow Gale"
+msgid "긴 칼바람"
+msgstr "Long Gale"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
@@ -1676,8 +1676,8 @@ msgid "해시계 · 도는 그늘"
 msgstr "Sundial · Sweeping Shade"
 
 #: data/upgrades/sejong_major.tres
-msgid "긴 그늘이 한 바퀴 쓴다"
-msgstr "A long shade sweeps round"
+msgid "그늘이 한 바퀴 돌며 친다"
+msgstr "A shade spins and strikes"
 
 #: data/upgrades/sejong_major.tres
 msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
