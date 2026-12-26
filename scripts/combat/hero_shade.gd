@@ -133,7 +133,7 @@ func _slash() -> void:
 		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
 	for en in StrongestFoe.seen(ctx.enemies_in_radius(c, 90.0)):
 		if en.health.is_alive():
-			ctx.hit(en, roundi(dmg * (STRONG_K if en == _foe else 1.0)))
+			ctx.hit(en, roundi(dmg * ((skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe else 1.0)))
 
 
 ## 지금 박자에 맞는 몸 그림: 달릴 때 내닫기 자세, 한 숨엔 평타 치켜든 칸, 벨 땐 내려침 → 마무리 칸 (구운 칸, ShadowMirror._baked와 같은 시트). 없으면 적어 둔 한 장.

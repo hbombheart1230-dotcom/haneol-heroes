@@ -55,6 +55,8 @@ extends SkillDef
 @export_group("형 · 분신 (32, 되짚어 베기)")
 ## 0보다 크면 파도격을 쓸 때마다 delay초 뒤 남색 분신이 지난 길을 그대로 내달리며 벤다 (한 타 피해 × 이 비율, 가장 센 적에게 가장 크게). 0이면 없음.
 @export var shade_ratio: float = 0.0
+## 분신이 가장 센 적에게 주는 몫 배 (0 = HeroShade.STRONG_K 그대로).
+@export var shade_strong_k: float = 0.0
 @export var shade_data: MirrorCopyData
 
 @export_group("연타 그림 (연파)")

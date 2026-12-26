@@ -54,7 +54,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 					continue
 				if i == 2:
 					ComboSteps.push_out(en, c, s.launch_px, s.knockback)
-				ctx.hit(en, share, i == 2))
+				ctx.hit(en, maxi(roundi(share * (s.follow_boss_k if en.data != null and en.data.is_boss else 1.0)), 1), i == 2))
 
 
 ## 겨눈 쪽 (±25도) 가장 가까운 적까지의 거리 (없으면 닿는 끝의 절반).

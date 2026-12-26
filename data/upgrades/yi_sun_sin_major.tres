@@ -177,6 +177,34 @@ property = &"follow_after_ratio"
 op = 0
 value = 0.6
 
+[sub_resource type="Resource" id="Mod_major_follow_c0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_after_ratio"
+op = 1
+value = 0.6
+
+[sub_resource type="Resource" id="Mod_major_follow_c1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_boss_k"
+op = 1
+value = 2.2
+
+[sub_resource type="Resource" id="Mod_major_trail_c0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"shade_ratio"
+op = 1
+value = 0.6
+
+[sub_resource type="Resource" id="Mod_major_trail_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"shade_strong_k"
+op = 0
+value = 3.2
+
 [sub_resource type="Resource" id="Up_major_follow"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -194,6 +222,7 @@ weight = 0.0
 auto = true
 word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
@@ -219,6 +248,7 @@ weight = 0.0
 auto = true
 word = "지난 길도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1")])
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
