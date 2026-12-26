@@ -137,7 +137,7 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 	assert_int(SynergyInkButterfly.lift_ink(ctx)).is_equal(0)  # 갓 번진 먹은 그대로
 
 
-## 넓게를 고른 먹은 붓길과 베낀 꽃으로 그린다: 나비가 떠나면 제 붓길이 걷히고, 완성의 마지막 타는 붓끝의 적을 친다 (독립 검토 12-26).
+## 넓게를 고른 먹은 붓길과 베낀 꽃으로 그린다: 나비가 떠나면 제 붓길이 옅어지고 (아직 치는 자리는 보인다), 완성의 마지막 타는 붓끝의 적을 친다 (독립 검토 12-26).
 func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
@@ -148,10 +148,12 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	path.ctx = ctx
 	ctx.add_to_world(path, a)
 	SynergyInkButterfly.lift_ink(ctx)
-	assert_float(path._off).is_less(0.0)  # 갓 그은 획은 그대로
+	assert_float(path._thin_at).is_less(0.0)  # 갓 그은 획은 그대로
 	path._t = 1.0
 	SynergyInkButterfly.lift_ink(ctx)
-	assert_float(path._off).is_greater_equal(0.0)
+	var was := path.shade()
+	path._t = 1.0 + SaInkPathFx.GONE
+	assert_float(path.shade()).is_between(0.3, was * 0.4)  # 옅게, 그러나 아직 보인다
 	path.free()
 	enemies.clear()
 	_foe(a + Vector2(60, 0), SOLDIER)

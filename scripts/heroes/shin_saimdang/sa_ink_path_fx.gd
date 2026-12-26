@@ -34,6 +34,8 @@ var _hairs: Array = []      ## 붓결: [길, 굵기, 색, 어디서, 어디까�
 var _t := 0.0
 var _set := false
 var _off := -1.0
+var _thin := 1.0
+var _thin_at := -1.0
 var _low: Node2D
 
 
@@ -108,6 +110,13 @@ func leave() -> void:
 		_off = _t
 
 
+## 옅어진다 (GONE초에 걸쳐 몫 k까지, 한 번만): 아직 치는 자리는 옅게 남아 보인다.
+func thin(k: float) -> void:
+	if _thin_at < 0.0:
+		_thin_at = _t
+		_thin = k
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _t >= life or (_off >= 0.0 and _t >= _off + GONE):
@@ -122,6 +131,8 @@ func _process(delta: float) -> void:
 ## 지금 진하기: 짙게 그어 반쯤까지 버티고 마른다.
 func shade() -> float:
 	var k := 1.0 - clampf((_t / life - 0.35) / 0.65, 0.0, 1.0)
+	if _thin_at >= 0.0:
+		k *= lerpf(1.0, _thin, clampf((_t - _thin_at) / GONE, 0.0, 1.0))
 	return k * (1.0 - clampf((_t - _off) / GONE, 0.0, 1.0) if _off >= 0.0 else 1.0)
 
 

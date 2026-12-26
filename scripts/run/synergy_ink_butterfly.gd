@@ -103,8 +103,8 @@ static func lift_ink(ctx: SkillContext) -> int:
 			if z is DamageZone and (z as DamageZone).ctx == ctx and (z as DamageZone)._age > 0.5:
 				(z as DamageZone).art_share *= LEFT
 				n += 1
-			elif z is SaInkPathFx and (z as SaInkPathFx).ctx == ctx and (z as SaInkPathFx)._t > 0.5:  # 주된 먹은 붓길이다: 나비로 접혀 올라간다
-				(z as SaInkPathFx).leave()
+			elif z is SaInkPathFx and (z as SaInkPathFx).ctx == ctx and (z as SaInkPathFx)._t > 0.5:  # 주된 먹은 붓길이다: 거듭 번짐이 아직 치는 자리만큼 옅게 남는다
+				(z as SaInkPathFx).thin(LEFT)
 	return n
 
 
