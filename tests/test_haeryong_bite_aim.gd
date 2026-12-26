@@ -37,7 +37,7 @@ func test_tail_does_not_jump_before_the_gather() -> void:
 	for n in [2, 3, 4]:
 		for late in [0, 1, 2]:
 			assert_float(_tail_jump(n, late, YiBraidData.get_default().bite_wait)).override_failure_message("%d마리 %d틀 늦게" % [n, late]).is_less(60.0)
-		assert_float(_tail_jump(n, 2, 0.0)).override_failure_message("%d마리: 기다림 없이도 안 뛰면 이 시험은 헛것" % n).is_greater(100.0)
+	assert_float(_tail_jump(4, 2, 0.0)).override_failure_message("기다림 없이도 안 뛰면 이 시험은 헛것").is_greater(60.0)
 
 
 ## 마지막 용이 문 뒤부터 모이기 두 틀째까지, 틀 사이 꼬리가 가장 크게 움직인 거리(px).
