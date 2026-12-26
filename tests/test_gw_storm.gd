@@ -268,7 +268,7 @@ func test_the_soot_stays_with_the_wide_cards() -> void:
 	full.path_open(Vector2.ZERO, Vector2(200, 0), 160.0, false)
 	full.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false)
 	assert_int(_soot(full)).is_equal(0)
-	assert_bool(((load(GW) as HeroData).kit.dash as ThunderTrailSkill).filled()).is_false()
+	assert_bool(((load(GW) as HeroData).kit.dash as ThunderTrailSkill).fills_road()).is_false()
 
 
 ## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
