@@ -93,11 +93,11 @@ void fragment() {
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
 		if (brush_k > 0.0) {  // 파도격과 같은 색: wave_band의 밝고 어두움만 읽어 쪽빛 ↔ 흰색 사이로 입힌다 (잿빛·검정 없음, 불투명). 무늬는 길이 전체에 고르게
-			vec4 bt = texture(brush_tex, vec2(0.5 + 0.4 * clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));
+			vec4 bt = texture(brush_tex, vec2(0.15 + 0.3 * clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));  // 가는 꼬리 구간을 길이 쪽으로 늘려 읽음: 길이를 따라 흐르는 결
 			float L = mix(0.3, clamp(dot(bt.rgb, vec3(0.333)) * 1.25, 0.0, 1.0), bt.a);
-			vec3 wc = mix(deep_col.rgb, body_col.rgb, smoothstep(0.05, 0.5, L));
-			wc = mix(wc, hot_col.rgb, smoothstep(0.55, 0.9, L));
-			wc = mix(wc, hot_col.rgb, (1.0 - smoothstep(0.0, 0.18, q)) * 0.9);  // 앞날 15~20%는 흰 물마루
+			vec3 wc = mix(deep_col.rgb, body_col.rgb, smoothstep(0.05, 0.45, L));
+			wc = mix(wc, hot_col.rgb, smoothstep(0.82, 0.98, L) * 0.85);  // 흰 결은 아주 밝은 곳에만 (몸의 25% 이하)
+			wc = mix(wc, hot_col.rgb, 1.0 - smoothstep(0.0, 0.05 + 0.07 * st, q));  // 앞날 흰 물마루: 굵기가 조금씩 다른 붓 자국
 			c = mix(c, wc, brush_k);
 			al = mix(al, al * (1.0 - 0.6 * smoothstep(0.82, 1.0, q) * (1.0 - bt.a)) + (1.0 - al) * 0.0, brush_k);  // 바닥이 비치는 곳은 꼬리 끝만
 		}
