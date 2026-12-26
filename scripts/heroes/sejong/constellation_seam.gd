@@ -12,6 +12,7 @@ const HEAL := 0.2  ## 먹선이 아무는 초: 남아 있으면 나뭇가지로 
 const DUST := 0.85  ## 별가루가 사는 초 (아물기 시작할 때부터)
 
 var width := 0.0  ## 맞는 폭 (적 몸까지)
+var whole := false  ## 완성: 금이 줄 전체로 끊김 없이 이어지고 가운데 금이 굵다
 var shutting := false
 var _pts := PackedVector2Array()
 var _age := 0.0
@@ -24,11 +25,12 @@ var _box := Rect2()  ## 그쪽으로 돌려 잰 감싸는 네모
 
 
 ## 별자리가 다 박혔다: 길이 갈라진다. hold = 남아 싸우는 초 (close가 안 와도 그 뒤 스스로 아문다).
-static func open(fx: Node, pts: PackedVector2Array, p_width: float, hold: float) -> ConstellationSeam:
+static func open(fx: Node, pts: PackedVector2Array, p_width: float, hold: float, p_whole := false) -> ConstellationSeam:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var s := ConstellationSeam.new()
 	s.width = p_width
+	s.whole = p_whole
 	s._life = hold + 0.1
 	s._pts = _clean(pts)
 	if s._pts.size() < 2:
@@ -61,6 +63,7 @@ func _ready() -> void:
 	m.set_shader_parameter("count", _pts.size())
 	m.set_shader_parameter("half_px", width * 0.5)
 	m.set_shader_parameter("dust_life", DUST)
+	m.set_shader_parameter("whole", 1.0 if whole else 0.0)
 	m.set_shader_parameter("seed", VfxRng.f())
 	_way = _far_point().normalized()
 	for p in _pts:

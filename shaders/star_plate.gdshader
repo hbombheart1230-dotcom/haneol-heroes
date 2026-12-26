@@ -19,6 +19,7 @@ uniform float shut = 0.0;       // 0 → 1 아무는 정도
 uniform float dust_age = -1.0;  // 별가루가 난 뒤의 초 (0보다 작으면 없음)
 uniform float dust_life = 0.85;
 uniform float seed = 0.0;
+uniform float whole = 0.0;       // 1 = 완성: 금이 줄 전체로 이어지고 가운데가 굵다
 uniform vec2 way = vec2(1.0, 0.0);  // 별자리가 뻗은 쪽: 판은 이쪽으로 길다
 uniform vec2 span = vec2(0.0, 500.0);  // 그쪽으로 잰 처음과 끝 px
 uniform vec4 hot : source_color = vec4(1.0, 0.96, 0.8, 1.0);
@@ -84,10 +85,11 @@ void fragment() {
 		vec2 fine = vec2(textureLod(noise_tex, px / 110.0 - seed, 3.0).r, textureLod(noise_tex, px.yx / 101.0 + seed, 3.0).r) - 0.5;
 		float big = 51.0 * sqrt(half_px / 51.0);  // 조각은 폭보다 천천히 커진다: 넓어지면 조각이 늘어난다. 휘는 px는 그대로
 		vec2 plate = big * vec2(0.8, 0.56);          // 작고 촘촘하게: 크면 길 끝에 틈 몇 줄만 남아 잔가지로 보인다
-		vec2 u = (q + rough * 25.0 + fine * 10.0) / plate;
+		vec2 u = (q + rough * 32.0 + fine * 26.0) / plate;  // 금이 곧은 변이 아니라 붓처럼 휜다 (사용자 12-26 "너무 각졌어")
 		vec2 g = floor(u);
 		float f1 = 1e9;
 		float f2 = 1e9;
+		float f3 = 1e9;
 		vec4 a = vec4(0.0);
 		vec4 b = vec4(0.0);
 		for (int n = 0; n < 9; n++) {
@@ -95,22 +97,28 @@ void fragment() {
 			vec2 v = (c + spot(c) - u) * plate;
 			float d = length(v) - big * 0.3 * h1(c.x * 5.3 + c.y * 11.9 + seed * 7.0);
 			if (d < f1) {
+				f3 = f2;
 				f2 = f1;
 				b = a;
 				f1 = d;
 				a = vec4(v, c);
 			} else if (d < f2) {
+				f3 = f2;
 				f2 = d;
 				b = vec4(v, c);
+			} else {
+				f3 = min(f3, d);
 			}
 		}
 		vec2 to_a = a.xy / max(length(a.xy), 1.0);
 		vec2 to_b = b.xy / max(length(b.xy), 1.0);
-		float edge = (f2 - f1) / max(length(to_a - to_b), 0.35);  // 틈까지 px
+		float round_px = big * 0.34;  // 세 금이 만나는 꼭짓점을 둥글린다
+		float corner = max(round_px - (f3 - f2), 0.0) / round_px;
+		float edge = max(f2 - f1 - corner * corner * round_px * 0.25, 0.0) / max(length(to_a - to_b), 0.35);  // 틈까지 px
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
 		// 가장자리: 선 없이 바닥으로 스러진다
 		float worn = textureLod(noise_tex, px / 190.0 + seed, 3.0).r - 0.5;
-		float rim = half_px * (1.08 - 0.22 * h1(ra * 91.7) + 0.45 * worn) - near;
+		float rim = half_px * (1.08 - 0.22 * h1(ra * 91.7) + mix(0.45, 0.12, whole) * worn) - near;
 		float fade = smoothstep(0.0, half_px * 0.35, rim);                 // 조각과 틈
 		float reach_k = 1.0 - smoothstep(0.94, 1.06, far + 0.1 * worn);    // 고동의 빛은 부서진 데와 상관없이 맞는 폭 끝까지
 		// 고동: 빛이 가운데에서 맞는 폭 끝까지 번지고, 닿은 자리부터 잦아든다. 갈라지는 순간에도 한 번
@@ -124,6 +132,7 @@ void fragment() {
 		o = vec4(vec3(0.3, 0.14, 0.04) * dark, dark);
 		// 틈: 조각과 조각 사이마다 붓 획 하나 — 굵게 들어가 가늘게 빠지고 옆이 갈라진다. 가장 굵은 데도 줄기가 되지 않게
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
+		float soak = smoothstep(0.0, half_px * 0.5, half_px * (1.1 - mix(0.55, 0.25, whole) * h1(pair * 57.3) + 0.3 * worn) - near);  // 금마다 다른 길이로 땅에 스며든다
 		vec2 dir = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);                                // 이웃 조각 쪽 (뻗은 쪽으로 돌린 좌표)
 		float up = way.y * dir.x + side.y * dir.y;                                                // 그 방향의 화면 위아래
 		float turn = h1(a.z * 3.17 + a.w * 7.77) < h1(b.z * 3.17 + b.w * 7.77) ? 1.0 : -1.0;      // 두 조각이 같은 획의 위아래를 나눠 그린다
@@ -132,16 +141,17 @@ void fragment() {
 		float press = textureLod(noise_tex, vec2(along / 170.0 - pair * 3.0, pair), 3.0).r;
 		float hair = textureLod(noise_tex, vec2(along / 260.0 + pair * 7.0, edge / 26.0 + pair), 0.0).r;
 		float w = half_px * (0.05 * (1.0 - smoothstep(0.05, 0.95, far)) + 0.065) * (0.6 + 0.65 * pair) * (0.5 + press) * (1.0 + 0.35 * lit) * open;
-		float gate = smoothstep(0.5, 2.0, w);
-		float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * 0.25 * gate;
+		float gate = smoothstep(0.5, 2.0, w) * soak;
+		float torn = edge + (hair - 0.5) * 5.0;  // 조각의 모서리는 부서진 흙처럼
+		float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, torn)) * 0.25 * gate;
 		o = vec4(pit.rgb * wall, wall) + o * (1.0 - wall);
-		float lip = smoothstep(w * 0.5 + 2.5, w * 0.5 + 5.0, edge) * (1.0 - smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, edge)) * max(0.2 - up * 0.8, 0.0) * 0.6 * gate;
+		float lip = smoothstep(w * 0.5 + 2.5, w * 0.5 + 5.0, torn) * (1.0 - smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, torn)) * max(0.2 - up * 0.8, 0.0) * 0.6 * gate;
 		o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 		float run_at = -dot(a.xy + b.xy, line_way) * 0.5;  // 이 틈의 가운데에서 획을 따라 px
-		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * open, 0.01);
+		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * (0.7 + 0.6 * press) * (1.0 + 0.5 * whole * (1.0 - smoothstep(0.1, 0.45, far))) * open, 0.01);
 		vec2 uv = vec2(max(0.4 + (pair < 0.5 ? 1.0 : -1.0) * run_at / (big * 1.4), 0.04), 0.5 + turn * edge / (2.0 * thick));
 		vec4 hairs = textureLod(brush_tex, uv, 0.0);
-		float line = uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? hairs.a * 0.95 * smoothstep(0.2, 1.5, thick) : 0.0;
+		float line = uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? hairs.a * 0.95 * smoothstep(0.2, 1.5, thick) * soak : 0.0;
 		o = vec4((ink.rgb + (1.0 - hairs.r) * 0.25) * line, line) + o * (1.0 - line);
 		// 고동의 금빛: 먹선 안쪽에서 가늘게 터진다
 		float cw = w * 0.42 * sqrt(lit);

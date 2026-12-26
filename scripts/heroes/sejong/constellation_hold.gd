@@ -27,7 +27,7 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
 	if not _done:
-		_art = ConstellationSeam.open(ctx.fx, pts, skill.line_width + skill.line_edge_px * 2.0, left)
+		_art = ConstellationSeam.open(ctx.fx, pts, StarForms.seam_width(skill) + skill.line_edge_px * 2.0, left, StarForms.finished(skill))
 		if _art:
 			_art.position = pts[0]
 
@@ -64,15 +64,16 @@ func tick(delta: float) -> int:
 ## 별빛 한 번: 선마다 닿은 적에게 한 타 (한 번에 적마다 한 번), 빛이 맞는 폭까지 번짐, 별빛 소리.
 func _pulse() -> int:
 	pulses += 1
-	var dmg := skill.damage * skill.hold_hit_ratio
+	var dmg := maxi(roundi(skill.damage * skill.hold_hit_ratio), 1)
+	var wide := StarForms.seam_width(skill) * 0.5
 	var seen := {}
 	var hits := 0
 	for i in range(1, pts.size()):
-		for en in ctx.enemies_near_segment(pts[i - 1], pts[i], skill.line_width * 0.5):
+		for en in ctx.enemies_near_segment(pts[i - 1], pts[i], wide):
 			if not is_instance_valid(en) or seen.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			seen[en.get_instance_id()] = true
-			if ctx.hit(en, maxi(roundi(dmg * StarForms.line_k(skill, en)), 1), false):
+			if ctx.hit(en, dmg, false):
 				hits += 1
 	if is_instance_valid(_art):
 		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))

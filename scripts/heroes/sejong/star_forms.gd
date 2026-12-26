@@ -24,6 +24,14 @@ static func line_k(s: ConstellationSkill, en: Enemy) -> float:
 	return k
 
 
+## 남는 별자리(갈라진 땅)의 맞는 폭: 별 줄 폭에서 떼어 따로 자란다.
+static func seam_width(s: ConstellationSkill) -> float:
+	if not GlyphRows.picked(s.vfx_level):
+		return s.line_width
+	var by := StarFormData.get_default().seam_by_wide
+	return maxf(s.line_width, by[mini(SkillRows.wide_of(s.vfx_level), by.size() - 1)])
+
+
 ## 같은 몫을 여러 타에.
 static func line_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
 	var k := line_k(s, en)
