@@ -8,6 +8,9 @@ extends GdUnitTestSuite
 const BAL := preload("res://tests/test_boss_balance_sim.gd")
 const BOSSES := {"kurushima": "res://data/enemies/myeongnyang_kurushima.tres", "hansan": "res://data/enemies/waegun_commander.tres"}
 const STAGE := "hansan_1592"
+## 싸움터 (12-26): 대장마다 제 전장의 대장 구역 — 걸을 수 있는 땅과 대장이 서는 자리. 전에는 땅의 끝이 없어 피하기 봇이 1,600px 밖까지 달아났고,
+## 걷지 못하는 구루시마가 그동안 못 친 것이 막힘 10~12초로 잡혔다 (진짜 명량 보통 10판: 가장 긴 멍함 3.1초).
+const FIELD := {"kurushima": "myeongnyang_1597", "hansan": "hansan_1592"}
 
 
 func after_test() -> void:
@@ -32,7 +35,11 @@ func _run(boss: String, hero: String, s: int, miss: float) -> Dictionary:
 		sim.set("start_hp_ratio", grown[2])
 	if sim.has_method(&"on_stage"):
 		sim.call(&"on_stage", STAGE, grown[0])
-	await sim.setup(BAL.boss_for(BOSSES[boss], grown[0]), s)
+	var zones := (load("res://data/stages/%s.tres" % FIELD[boss]) as StageTheme).zones.filter(func(z: Resource) -> bool: return z.get("has_boss_at") == true)
+	assert_int(zones.size()).is_equal(1)
+	await sim.setup(BAL.boss_for(BOSSES[boss], grown[0]), s, zones[0].get("boss_at"))
+	sim.player.walk_area = zones[0].get("walk_area")
+	sim.spawner.walk_area = zones[0].get("walk_area")
 	sim.miss_rate = miss
 	var r := sim.run(BossSim.Bot.DODGE, 200.0)
 	sim.free_all()
