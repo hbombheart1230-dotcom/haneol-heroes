@@ -190,7 +190,7 @@ paint_out = true
 [sub_resource type="Resource" id="N_chop"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_chop")
-paint_sweep = 0.86
+paint_sweep = 1
 paint_from = -0.43
 
 [sub_resource type="Resource" id="N_lasso"]
