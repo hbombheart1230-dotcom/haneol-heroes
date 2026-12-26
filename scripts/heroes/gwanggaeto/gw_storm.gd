@@ -31,7 +31,7 @@ var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
-var _live_top: GwStormLayer  # 그 가지 가운데 떼 위로 지나가는 한둘
+var _live_top: GwStormLayer  # 몸 위로 지나가는 것 (꽂히는 창, 튀는 줄)
 const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
@@ -73,12 +73,11 @@ static func warm(parent: Node) -> void:
 	s.path_run(Vector2.ZERO, Vector2(40, 0))
 	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 	s.field_tick(Vector2.ZERO, 40.0)
-	s.path_live(Vector2.ZERO, Vector2(40, 0), 2)
+	s.path_live(s.path_stroke(Vector2.ZERO, Vector2(40, 0)), 97.0, 2)
 	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
 	s.path_lance(Vector2.ZERO, Vector2(40, 0))
 	s.path_plant(Vector2.ZERO)
 	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
-	s.path_limb(0.5, Vector2(40, 0), true, false)
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
 	BrokenGroundFx.warm(parent)
@@ -267,10 +266,10 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_crawl.put(Transform2D(dir * r * 0.5, dir.orthogonal() * r * 0.16, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
-## 남은 벼락 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
-func path_live(a: Vector2, b: Vector2, beats: int) -> void:
-	var xf: Transform2D = _last_run[0] if _last_run else _along(a, b)
-	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)
+## 남은 벼락 (벽력돌파 변형): 길을 달려간 그 획이 몸 아래에 가는 줄로 남아 beats번 다시 환해진다 (마지막 뒤에는 남지 않는다).
+## 굵기는 달려간 벼락과 같은 단계(run_w)라 넓게 패를 따라 굵어진다.
+func path_live(stroke: Array, width: float, beats: int) -> void:
+	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * run_w(width) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.
@@ -293,16 +292,6 @@ func path_plant(to: Vector2) -> void:
 	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
 	for i in 3:
 		_crawl.put(Transform2D(0.0, Vector2(130, 130 * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, to), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.6)
-
-
-## 번쩍이는 순간 줄기의 k(0~1) 자리에서 to(맞는 적)까지 가지 하나. over = 몸 위로 지나간다 (환한 0.1초만), last = 마지막 굵은 한 번.
-func path_limb(k: float, to: Vector2, over: bool, last: bool) -> void:
-	var w := (2.0 if last else 1.0) + (4.0 if over else 0.0) + VfxRng.f() * 0.99
-	var from := to + Vector2(60, 0)
-	if _last_run:
-		var trunk := GwStormMesh.trunk(_last_run[1])
-		from = (_last_run[0] as Transform2D) * trunk[roundi(k * (trunk.size() - 1))]
-	(_live_top if over else _live).put(_along(from, to), _now, 0.03, VfxRng.range_i(GwStormMesh.LIMBS.x, GwStormMesh.LIMBS.y), 6.0, w, 0.34)
 
 
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).

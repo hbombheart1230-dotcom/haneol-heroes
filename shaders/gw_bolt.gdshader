@@ -4,8 +4,8 @@ render_mode blend_premul_alpha;
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
-// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게).
-// 종류 6 = 그 줄기에서 적에게 뻗는 가지: w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
+// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게) + 8 × 굵기 단계 (남은 벼락: 사이의 줄도 또렷하다. 0이면 희미한 불씨).
+// 종류 6 = 적과 적을 잇는 줄 (튀는 벼락): w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
 // 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
@@ -66,9 +66,11 @@ vec2 live_at(float k, float t, float w) {
 		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}
-	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, floor(w) - 1.0);
-	bool last = n > floor(w) - 1.5;
-	return vec2(t < 0.0 ? 1.0 : ember_at(t - n * pulse, last), last ? 1.0 : 0.0);
+	float beats = mod(floor(w), 8.0);
+	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
+	bool last = n > beats - 1.5;
+	float now_lit = t < 0.0 ? 1.0 : ember_at(t - n * pulse, last);
+	return vec2(w >= 8.0 && !last ? max(now_lit, 0.42) : now_lit, last ? 1.0 : 0.0);
 }
 
 float kind_of(float z) {
@@ -124,7 +126,7 @@ void vertex() {
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : 0.8 * mix(1.0, 1.7, live.y));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
