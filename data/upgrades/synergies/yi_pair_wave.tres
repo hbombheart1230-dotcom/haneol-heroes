@@ -9,7 +9,6 @@
 script = ExtResource("2_wave")
 look = ExtResource("3_look")
 lock = 2.4
-label = "물결 탄 칼바람"
 color = Color(0.55, 0.85, 1, 1)
 
 [resource]

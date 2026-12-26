@@ -21,7 +21,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if float(ctx.player.get_meta(KEY, -INF)) > now:
 		return null
 	ctx.player.set_meta(KEY, now + lock)
-	ctx.set_meta(PadoSkill.SOFT, look.others)  # 이 파도격의 뒤쪽 띠가 비킨다 (cast보다 먼저 불린다)
+	ctx.set_meta(PadoSkill.SOFT, look.others)  # 이 파도격의 다른 띠가 비킨다 (cast보다 먼저 불린다)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
 	return Run.new(ctx, s, look)

@@ -179,6 +179,16 @@ func test_the_blade_turns_with_the_way() -> void:
 				n.free()
 
 
+## 나가는 동안 파도격의 다른 띠는 빨리 마른다. 짝패가 없으면 그대로.
+func test_the_other_strokes_step_aside() -> void:
+	var rb := _build(YI, {})
+	var eff := rb.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_wave")[0].effect as WaveBlades
+	ctx.skill = rb.hero.kit.dash
+	assert_bool(ctx.has_meta(PadoSkill.SOFT)).is_false()
+	assert_object(eff.on_cast(ctx, 0.0)).is_not_null()
+	assert_float(float(ctx.get_meta(PadoSkill.SOFT))).is_between(0.2, 0.6)
+
+
 ## 화면 가장자리 안에서 끝난다.
 func test_the_way_ends_inside_the_screen() -> void:
 	var run := _start([])
