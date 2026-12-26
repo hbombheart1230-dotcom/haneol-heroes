@@ -74,6 +74,25 @@ func test_hand_is_sweep_focus_and_a_normal_card_then_repeats_twice() -> void:
 	assert_str(String(FormSides.mix(b, again))).is_equal("")  # 세 번 뒤엔 그만
 
 
+## 사임당: 풀벌레와 발묵의 두 줄이 차면 완성은 저절로 붙고, 다음 손에 제 변형 둘이 뜬다. 고르면 그 칸은 닫힌다.
+func test_saimdang_critters_and_ink_offer_their_forms() -> void:
+	for row: Array in [[&"tap", &"critter_flutter", &"major_focus", &"major_butterflies"], [&"dash", &"ink_spatter", &"major_cloud", &"ink_splash"]]:
+		for pick in 2:
+			var b := _build_of("shin_saimdang")
+			_finish(b, row[0])
+			assert_int(int(b.picked.get(row[3], 0))).override_failure_message(String(row[3])).is_equal(1)
+			var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
+			var hand: Array[UpgradeDef] = [normal, normal, normal]
+			assert_str(String(FormSides.mix(b, hand))).is_equal(String(row[0]))
+			assert_str(String(hand[0].id)).is_equal(String(row[1]))
+			assert_str(String(hand[1].id)).is_equal(String(row[2]))
+			b.apply(hand[pick])
+			var again: Array[UpgradeDef] = [normal]
+			assert_str(String(FormSides.mix(b, again))).is_equal("")
+			var sk: SkillDef = b.hero.kit.tap if row[0] == &"tap" else b.hero.kit.dash
+			assert_bool(CritterForms.on(sk) if sk is CritterSkill else InkForms.on(sk)).override_failure_message(String(row[1 + pick])).is_true()
+
+
 func test_choosing_a_form_swaps_the_finish_and_closes_the_offer() -> void:
 	var b := _build()
 	_finish(b, &"tap")
@@ -206,7 +225,9 @@ func _carry_keeps_the_auto_side(id: String) -> void:
 		for m in auto.mods + auto.chosen_mods:
 			assert_that(again.target_of(m.target).get(m.property)).override_failure_message("%s %s.%s" % [id, slot, m.property]).is_equal(b.target_of(m.target).get(m.property))
 	print("[form-carry] %s 변형 칸 %d" % [id, seen])
-	assert_int(seen).is_equal(4 if id in ["yi_sun_sin", "sejong"] else seen)  # 광개토·사임당은 손에 뜨는 표시가 들어오면 칸이 생긴다
+	assert_int(seen).is_equal(4 if id in ["yi_sun_sin", "sejong"] else seen)  # 광개토는 손에 뜨는 표시가 들어오면 칸이 생긴다
+	if id == "shin_saimdang":
+		assert_int(seen).is_greater_equal(2)  # 풀벌레·발묵 (화폭·매화가 들어오면 넷)
 
 
 func _build_of(id: String) -> RunBuild:
