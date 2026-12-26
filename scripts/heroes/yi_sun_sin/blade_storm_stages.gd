@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func apply(d: BladeStormSkill) -> BladeStormSkill:
-	if d == null or (d.stage_reach.is_empty() and d.stage_deg.is_empty() and d.stage_dmg_k.is_empty() and d.done_crowd_k == 1.0 and d.stage_crowd_k.is_empty()):
+	if d == null or (d.stage_reach.is_empty() and d.stage_deg.is_empty() and d.stage_dmg_k.is_empty() and d.done_crowd_k == 1.0 and d.stage_crowd_k.is_empty() and d.done_dmg_k <= 0.0):
 		return d
 	var c := d.duplicate() as BladeStormSkill
 	if not d.stage_reach.is_empty():
