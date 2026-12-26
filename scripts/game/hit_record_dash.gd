@@ -48,7 +48,7 @@ static func row(p: Player, now: float, wave: String, level: int, list: Array) ->
 		"ch_before": after + 1, "ch": after, "ch_max": cap,
 		"dist": roundi(near_d) if near_d < INF else "", "near": near, "tells": tells,
 		"tell_s": "", "tell_rank": "-", "tell_dist": "", "enemy": "-", "kind": "-", "insides": HitRecordInside.cell(p, list),
-		"ang": angle(p.get_dash_direction(), near_to)}
+		"ang": angle(p.get_dash_direction(), near_to), "x": roundi(pp.x), "y": roundi(pp.y)}
 	if tell:
 		h["tell_s"] = maxf(tell.attack.windup_left(), 0.0)
 		h["tell_rank"] = rank_of(tell)
