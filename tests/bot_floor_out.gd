@@ -71,7 +71,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 	if now < _rest or p.is_dashing():
 		return false
 	if data.kind == BossDebuffData.Kind.BLIND:
-		if data.dash_clear_px > 0.0 and p.dash.is_full() and p.request_dash((at - boss.global_position).normalized()):
+		if data.dash_clear_px > 0.0 and p.dash.is_full() and BotLift.dash(p, (at - boss.global_position).normalized()):
 			c["blind"] += 1
 			_rest = now + AGAIN
 		return false
@@ -80,7 +80,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 		return false
 	var dir := (to - at).normalized()
 	c["out_s"] += BotDecision.DT
-	if data.kind != BossDebuffData.Kind.GRASS and p.dash.can_consume() and p.request_dash(dir):
+	if data.kind != BossDebuffData.Kind.GRASS and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 		_rest = now + AGAIN
 	p.set_move_input(dir)

@@ -13,6 +13,13 @@ const DT := 1.0 / 60.0
 ## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
 static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
 	BotHands.bind(bot)
+	BotLift.begin(bot)
+	var done := _tick(bot, list, wave, tap, r)
+	BotLift.finish(bot, EnemyAttack.now_sec())
+	return done
+
+
+static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
 	var now := EnemyAttack.now_sec()
 	var p := bot.player
 	var boss: Enemy = null
@@ -110,7 +117,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if target and may_dash_attack(BotAnswer.solving, BotAnswer.walking, BotFloorSee.keep_out):
+		if target and may_dash_attack(BotAnswer.solving, BotAnswer.walking, BotFloorSee.keep_out) and not BotLift.charging():
 			if BotDashHabit.on():
 				BotDashHabit.approach(bot, target, now)
 			elif bot.dash_attack:
@@ -123,20 +130,24 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
 	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz) or (BotDashHabit.on() and BotDashHabit.busy(now))
 	var hush := BotCounterHold.hold(boss, now)  # 11판: 시마즈 '참았다가' — 박자 띠가 보이는 동안 아는 손은 손을 뗀다
-	var countered := false if busy or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
+	var countered := false if busy or BotLift.away(now) or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
+	if countered:
+		BotLift.tapped(bot.caster)  # 반격도 톡이다
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
 		bot.aim = null if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
-	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
+	var charging := not countered and not BotLift.away(now) and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
+	BotLift.let_go(bot, now)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
 	var may := (SimHuman.may_hit(boss, now) if boss else true) and not hush
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
 	var reach: Enemy = bot._nearest(list) if BotTarget.on() and ans == null else target  # 가는 길에 닿는 적도 친다
-	if target and act != "walk" and not busy and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
+	if target and act != "walk" and not busy and not BotLift.away(now) and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(reach.global_position) <= bot.tap_range:
 		tap[0] = float(BotHands.P.get("tap_gap", BossSim.TAP_GAP))
 		tap_like_player(bot.caster)
+		BotLift.tapped(bot.caster)
 		BotAnswer.solve[2] += 1 if boss and BotAnswer.solving else 0
 	return true
 
@@ -189,7 +200,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
 			if inf["plan"] == "" and BotHands.f("panic") + BotMood.panic_add(now) > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
 				inf["plan"] = "calm"
-				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") + BotMood.panic_add(now) and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
+				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") + BotMood.panic_add(now) and BotLift.dash(p, BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
 					BotMetrics.panic()
 					return "dash"
 			stay = stay or (BotHands.b("wait_out") and inf["plan"] in ["walk", "dashed", "now"])  # 피해 나왔다: 맞을 때까지 밖에서 (대장 쪽으로 되돌아 걷지 않음)
@@ -216,6 +227,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 			BotMetrics.walk_fallback(_moved(inf, a))
 		if inf["plan"] == "dash" and left > BotThumb.dash_line(inf) and BotHands.s("dash_at") == "last":
 			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
+		if bool(inf.get("no_dash", false)) and BotLift.again(inf, p, now):
+			inf["no_dash"] = false
 		if bool(inf.get("no_dash", false)):
 			var w2 := BotWalkOut.find(a, pos, others, mk) if not guess else {"ok": true, "dir": BotEyes.aim(inf, SimDodge.escape_dir(a, pos))}  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
 			if bool(w2["ok"]):
@@ -225,17 +238,21 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 				p.set_move_input(w2["dir"])
 				return "walk"
 			continue
+		if BotLift.wait():
+			return "hold"  # 봇 23: 모으던 손을 떼고 다시 대는 중
 		if BotThumb.fumble(inf, now):
 			return "hold"  # 봇 12: 튕기기가 안 먹혔다 — 조금 뒤 다시
 		var dir := SimDodge.side(a.aim_dir, pos - a.aim_origin) if a.is_shoot() else SimDodge.escape_dir(a, pos)
 		if not a.is_shoot() and not a.contains(pos):
 			dir = _mark_escape(mk, pos, dir)
-		var ok := p.request_dash(BotEyes.aim(inf, dir))
+		var ok := BotLift.dash(p, BotEyes.aim(inf, dir))
 		BotMetrics.dash(inf["name"], ok)
 		if ok:
 			inf["plan"] = "dashed"
 			return "dash"
 		inf["no_dash"] = true
+		inf["nd_at"] = now
+		inf["nd_full"] = BotLift.REDASH and p.dash.can_consume()  # 칸은 있는데 못 나갔다 (날거나 쓰러짐·삼켜짐)
 	return "hold" if stay else ""
 
 

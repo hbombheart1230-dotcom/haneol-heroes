@@ -94,8 +94,10 @@ static func _keep_now(p: Player) -> int:
 
 
 static func _press(p: Player, dir: Vector2, now: float, kind: String, n: int) -> bool:
+	if BotLift.wait():
+		return false
 	var err := BotHands.f("aim_err")
-	if p.request_dash(dir.rotated(deg_to_rad(BotRng.range_f(&"dh_aim", [kind, n], -err, err)))):
+	if BotLift.dash(p, dir.rotated(deg_to_rad(BotRng.range_f(&"dh_aim", [kind, n], -err, err)))):
 		c[kind] += 1
 		return true
 	c["blocked"] += 1
@@ -114,7 +116,7 @@ static func approach(bot: StageSim, e: Enemy, now: float) -> void:
 		return
 	if not on("keep"):
 		if bot.dash_attack and (p.dash.can_consume() if bot.dash_spam else p.dash.is_full()):
-			p.request_dash(to.normalized())
+			BotLift.dash(p, to.normalized())
 		return
 	var slot := floori(now / LOOK)
 	if slot == _slot:

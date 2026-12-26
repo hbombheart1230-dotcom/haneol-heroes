@@ -65,12 +65,13 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 		if not p.is_dashing() and p.dash.can_consume():
 			var away: Vector2 = run.call(&"way_out") if run.has_method(&"way_out") else p.global_position - boss.global_position  # 방패 우리(29)는 틈으로
 			var dir := away.normalized() if away.length_squared() > 1.0 else Vector2.DOWN
-			if p.request_dash(dir.rotated(deg_to_rad(BotRng.range_f(&"debuff_aim", [_n], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
+			if BotLift.dash(p, dir.rotated(deg_to_rad(BotRng.range_f(&"debuff_aim", [_n], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 				c["tether_dash"] += 1
 		return kind
 	_tap -= BotDecision.DT
 	if _tap <= 0.0:
 		_tap = BossSim.TAP_GAP
+		BotLift.note("tap")
 		bot.caster.combo_tap()  # 삼켜진 동안의 탭은 두드림 한 번이 된다 (SkillCaster.combo_tap → HeroHinder.struggle)
 		c["taps"] += 1
 	return kind

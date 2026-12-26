@@ -99,7 +99,7 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	var far := p.dash_distance
 	if not _clear(p, p.global_position + out * far, best, known, seen) and _clear(p, p.global_position - out * far, best, known, seen):
 		out = -out  # 내닫아 설 자리도 본다. 둘 다 나쁘면 가까운 쪽
-	if not p.request_dash(out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
+	if not BotLift.dash(p, out.rotated(deg_to_rad(BotRng.range_f(&"ar_aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 		return ""
 	_once(inf, "dash")
 	return "dash"
