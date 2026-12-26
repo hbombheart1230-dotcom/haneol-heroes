@@ -98,6 +98,8 @@ func has_bolt() -> bool:
 ## 시작 각(바퀴, 그림의 +x = 0). 초승달은 한 끝 → 다른 끝, 고리는 한 바퀴. StrokeReveal이 이 그림을 들였을 때만 쓴다.
 @export var paint_sweep: float = 0.0
 @export var paint_from: float = 0.0
+## 덜 도는 부채(paint_sweep < 1)가 그림을 곧게 자르는 양 끝을 붓결로 푸는 폭 (부채의 몫, 0 = 그대로 자름). 그림이 부채 밖까지 있는 것만.
+@export_range(0.0, 0.4) var paint_ends: float = 0.0
 ## 결이 가운데에서 바깥으로 (터짐 고리: 붓 튐이 밖으로 그어짐). 그러면 paint_from = 달리기 시작하는 반지름 몫 (그림 지름 대비, 0.5 = 끝).
 @export var paint_out: bool = false
 ## 나선 결 (0~1, 둘레 결일 때): 둘레 몫에 반지름 몫을 이만큼 섞어 붓끝이 안에서 밖으로 돌며 달림 (화포 구덩이·회오리, 12-20 구루시마).

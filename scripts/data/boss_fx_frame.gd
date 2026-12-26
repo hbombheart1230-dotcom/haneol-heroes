@@ -309,6 +309,7 @@ static func end_time(v: SkillVfxData) -> float:
 static func _grain(to: SkillVfxData, main: SkillVfxData) -> void:
 	to.paint_sweep = main.paint_sweep
 	to.paint_from = main.paint_from
+	to.paint_ends = main.paint_ends
 	to.paint_out = main.paint_out
 	to.paint_spiral = main.paint_spiral
 	to.whole_fade = main.whole_fade  # 통째 사라짐 (12-22): 겹도 같이
