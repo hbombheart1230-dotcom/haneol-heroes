@@ -24,7 +24,8 @@ static func refresh(pool: UpgradePool, stacks: Dictionary) -> Array[SynergyDef]:
 		if s and not active.has(s) and s.met(stacks):
 			active.append(s)
 			fresh.append(s)
-			announce.append(s)
+			if s.announce:
+				announce.append(s)
 	return fresh
 
 

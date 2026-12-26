@@ -91,3 +91,19 @@ func test_trail_form_gives_the_dash_a_shade() -> void:
 	assert_object((b.hero.kit.dash as PadoSkill).shade_data).is_not_null()
 	b.apply(trail)
 	assert_float((b.hero.kit.dash as PadoSkill).shade_ratio).is_greater(0.0)
+
+
+## 카드 글대로 실제로 일어난다: 파도격이 나가면 칼바람 부름이 돌아오고, 잠금(3초) 안엔 다시 안 부르고, 다른 기술은 안 부른다.
+func test_wave_call_really_returns_a_charge_run_then_locks() -> void:
+	var b := _build()
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_wave")[0].effect as SynergyCall
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.player.hero = b.hero
+	ctx.skill = b.hero.kit.dash
+	var run := eff.on_cast(ctx, 1.0)
+	assert_object(run).is_not_null()
+	assert_bool(run is SynergyEcho.EchoRun).is_true()
+	assert_object(eff.on_cast(ctx, 1.0)).is_null()  # 잠금 안
+	ctx.skill = b.hero.kit.tap
+	assert_object(eff.on_cast(ctx, 1.0)).is_null()

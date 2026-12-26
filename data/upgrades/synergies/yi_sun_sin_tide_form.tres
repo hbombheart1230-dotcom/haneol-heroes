@@ -14,7 +14,8 @@ fling_time = 0.45
 fling_hold = 0.03
 fling_lift = 0.0
 path_pad = 10.0
-path_damage_mult = 0.5
+path_damage_mult = 3.0
+path_commander_k = 0.3
 path_knock = 200.0
 wall_stun = 0.5
 wall_shake = 0.12
@@ -37,6 +38,8 @@ dist_max_mult = 1.0
 cooldown = 1.2
 max_live = 4
 min_damage = 1
+commander_k = 0.78
+crowd_k = 1.9
 
 [resource]
 script = ExtResource("1_syn")
@@ -44,5 +47,6 @@ id = &"yi_form_tide"
 title = "물살"
 description = "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
 partner_weight = 1.2
+announce = false
 needs = Array[StringName]([&"major_tide"])
 effect = SubResource("Rule_tide")

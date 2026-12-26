@@ -53,6 +53,8 @@ func ghost_every() -> int:
 ## 날아가는 적 몸 둘레 이 거리(px, 서로의 몸 크기 더함) 안의 적을 한 번씩: 처음 명중 피해 × path_damage_mult, 옆으로 path_knock.
 @export var path_pad: float = 8.0
 @export var path_damage_mult: float = 0.5
+## 길에 닿은 대장·중장·정예가 맞는 몫 배 (1 = 같게).
+@export var path_commander_k: float = 1.0
 @export var path_knock: float = 220.0
 @export_group("벽")
 ## 날아가다 막히면 (진행 wall_from~wall_to 사이, 이번 프레임 곡선이 wall_min_px 넘게 가려 했는데 그 wall_ratio 미만만 갔으면) 벽에 박힘:
