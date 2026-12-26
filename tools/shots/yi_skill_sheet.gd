@@ -81,7 +81,12 @@ func _one(base: String, spec: String) -> void:
 			caster.cast(slot, 1.0 if a[2] == "charge" else 0.0, 1.0, 0.0)
 		await RenderingServer.frame_post_draw
 		if f % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, f], 0.85)
+			var img := root.get_texture().get_image()
+			img.save_jpg("%s/f_%03d.jpg" % [out, f], 0.85)
+			var hp := player.get_global_transform_with_canvas().origin  # 순신이 가운데 오는 정사각 자름 (가장자리는 검게)
+			var crop := Image.create(440, 440, false, img.get_format())
+			crop.blit_rect(img, Rect2i(int(hp.x) - 220, int(hp.y) - 220, 440, 440), Vector2i.ZERO)
+			crop.save_jpg("%s/c_%03d.jpg" % [out, f], 0.85)
 	GameTime.clock = Callable()
 	main.free()
 	await process_frame
