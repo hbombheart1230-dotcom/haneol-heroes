@@ -6,10 +6,13 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wb"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_crest_strip.png" id="wc"]
+
 [resource]
 script = ExtResource("1_c")
 brush = ExtResource("wb")
 brush_k = 1.0
+crest = ExtResource("wc")
 palette = ExtResource("pal")
 draw = 0.1
 hold = 0.04

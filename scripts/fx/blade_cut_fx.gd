@@ -78,6 +78,9 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	if d.brush and d.brush_k > 0.0:
 		m.set_shader_parameter("brush_tex", d.brush)
 		m.set_shader_parameter("brush_k", d.brush_k)
+		if d.crest:
+			m.set_shader_parameter("crest_tex", d.crest)
+			m.set_shader_parameter("crest_w", d.crest_w)
 	material = m
 	z_as_relative = false
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
