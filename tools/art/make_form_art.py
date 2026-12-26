@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import ink_icons  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC, OUT, SIZE = "assets/concept/upgrade_icons/forms", "assets/ui/icons/forms", 256
+SRC, OUT, SIZE, PAD = "assets/concept/upgrade_icons/forms", "assets/ui/icons/forms", 256, 32
 HERO = {"pair_wave": "yi_sun_sin", "pair_dragon": "yi_sun_sin", "pair_ground": "gwanggaeto", "conq_spread": "gwanggaeto",
         "trail_spread": "gwanggaeto", "pair_noon": "sejong", "pair_letters": "sejong", "pair_bloom": "shin_saimdang",
         "pair_ink": "shin_saimdang", "canvas_unroll": "shin_saimdang"}
@@ -21,4 +21,6 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
     for uid, hero in HERO.items():
         img = Image.open(os.path.join(ROOT, SRC, uid + ".png")).convert("RGBA").resize((SIZE, SIZE), Image.LANCZOS)
-        ink_icons.ink(img, ink_icons.LEVELS[ink_icons.APPLIED], ink_icons.HEROES[hero][0]).save(os.path.join(ROOT, OUT, uid + ".png"), optimize=True)
+        wide = img.resize((SIZE + PAD * 2, SIZE + PAD * 2), Image.LANCZOS)  # ink는 바깥 7.5%를 금테로 물들인다: 그 자리는 잘라 낸다
+        wide.paste(img, (PAD, PAD))
+        ink_icons.ink(wide, ink_icons.LEVELS[ink_icons.APPLIED], ink_icons.HEROES[hero][0]).crop((PAD, PAD, PAD + SIZE, PAD + SIZE)).save(os.path.join(ROOT, OUT, uid + ".png"), optimize=True)

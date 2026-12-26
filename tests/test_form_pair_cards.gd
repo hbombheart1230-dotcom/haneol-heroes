@@ -67,6 +67,14 @@ func test_own_pictures_belong_to_forms_and_pairs() -> void:
 				assert_bool(FormPairArt.special(u)).override_failure_message(String(u.id)).is_true()
 
 
+## 짝패는 제 패에 두 기술과 한 줄이 다 있으니, 밑에 옛 짝 미리보기(금 줄과 같은 글)를 또 달지 않는다.
+func test_a_pair_card_has_no_old_pair_preview() -> void:
+	var c := _cards("yi_sun_sin", Vector2(1080, 2400))
+	for u: UpgradeDef in c.build.hero.major_pool.upgrades + c.build.hero.upgrade_pool.upgrades:
+		if FormPairArt.is_pair(u):
+			assert_object(c.pair_of(u)).override_failure_message(String(u.id)).is_null()
+
+
 ## 네 영웅의 기술마다 그림이 있고, 세로 폰·폴드·16:9에서 글이 패 안에 겹치지 않게 들어간다.
 func test_words_fit_and_every_skill_has_a_picture() -> void:
 	var bad := PackedStringArray()
