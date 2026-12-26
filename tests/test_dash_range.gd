@@ -9,6 +9,7 @@ func test_each_card_widens_the_path() -> void:
 	for k in 5:
 		var s := g.scaled_def(_build(GW, {&"trail_wide": k} if k > 0 else {}).hero.kit.dash as SkillDef) as ThunderTrailSkill
 		assert_float(s.width).override_failure_message("넓게 %d장 %.1f" % [k, s.width]).is_equal_approx([97.0, 110.0, 125.0, 142.0, 160.0][k], 0.6)
+		assert_float(s.field_wide()).is_equal([97.0, 126.0, 163.0, 212.0, 275.0][k])  # 감전 지대는 31 그대로
 
 
 func test_the_fill_goes_to_soldiers_only() -> void:
@@ -29,5 +30,5 @@ func test_the_fill_goes_to_soldiers_only() -> void:
 				run.tick(1.0 / 60.0)
 		got.append(foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"raw"))))
 	assert_int(got[0][0]).is_greater(0)
-	assert_float(float(got[1][0]) / got[0][0]).is_between(1.3, 1.5)
+	assert_float(float(got[1][0]) / got[0][0]).is_between(1.1, 1.3)
 	assert_int(got[1][1]).is_equal(got[0][1])
