@@ -228,7 +228,7 @@ class TrailRun extends SkillRun:
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
 			if storm and skill.beats > 2:
-				storm.path_beat(stroke, skill.width)  # 패: 첫 타도 같은 획
+				storm.path_beat(stroke, skill.width, skill.beat_interval)  # 패: 첫 타도 같은 획
 			elif storm:
 				storm.arc(a, b)  # 우르릉: 가는 번개
 			ctx.shake(0.12)
@@ -240,7 +240,7 @@ class TrailRun extends SkillRun:
 			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 다른 모양의 획이 한 번 (두 타면 예전 그대로)
 				rake.schedule_fx(maxf(skill.beat_interval * i - GwStorm.BEAT_LEAD, 0.0), func() -> void:
 					if is_instance_valid(storm):
-						storm.path_beat(GwStorm.path_again(stroke, i, s.width), s.width))
+						storm.path_beat(GwStorm.path_again(stroke, i, s.width), s.width, s.beat_interval))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
 					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2))

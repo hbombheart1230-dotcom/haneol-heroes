@@ -3,7 +3,7 @@ render_mode blend_premul_alpha;
 // 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
 // 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
-// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율, + 32 = 번쩍인 뒤 줄기만 가는 줄로 남음, + 64 = 끝의 쾅), w = 씨앗
 // 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게) + 8 × 굵기 단계 (남은 벼락: 사이의 줄도 또렷하다. 0이면 희미한 불씨).
 // 종류 6 = 적과 적을 잇는 줄 (튀는 벼락): w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
 // 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
@@ -73,6 +73,11 @@ vec2 live_at(float k, float t, float w) {
 	return vec2(w >= 8.0 && !last ? max(now_lit, 0.42) : now_lit, last ? 1.0 : 0.0);
 }
 
+// 길을 달리는 벼락이 번쩍인 뒤 다음 타까지 가는 줄로 남은 몫 (0 번쩍임 → 1 가는 줄).
+float held(float k, float t) {
+	return k > 3.5 && k < 4.5 && mod(floor(inst.w), 64.0) >= 32.0 ? sm(0.02, 0.05, t) : 0.0;
+}
+
 float kind_of(float z) {
 	return floor(z + 0.5);
 }
@@ -92,6 +97,9 @@ float light_at(float k, float t) {
 	}
 	if (t < 0.0) {
 		return 1.0;
+	}
+	if (k > 3.5 && mod(floor(inst.w), 64.0) >= 32.0) {
+		return mix(1.0, 0.42, held(k, t));
 	}
 	if (k < 0.5) {
 		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
@@ -120,10 +128,13 @@ void vertex() {
 	if (k > 4.5) {
 		lit = live.x;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 64.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 32.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
 	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (맞는 폭의 19 -> 30%)
 		base *= mix(1.6, 1.0, sm(0.09, 0.15, age - fall));
 	}
+	float thin = held(k, age - fall);
+	base = mix(base, min(base, run_px * 0.25), thin);
+	on *= trunk > 0.5 ? 1.0 : step(thin, 0.99);  // 가지는 걷히고 가운데 줄기만
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}

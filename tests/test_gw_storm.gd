@@ -206,6 +206,21 @@ func test_full_dash_is_one_stroke_on_its_path() -> void:
 		assert_float(absf(((stroke[0] as Transform2D) * p).y)).is_less(50.0)
 
 
+## 완성은 타 사이에도 꺼지지 않는다: 달린 줄기가 다음 타까지 남고, 새 획이 서면 비켜 둘을 넘지 않는다 (메인 12-27: 끊겨 보였다).
+func test_the_trunk_stays_between_the_beats() -> void:
+	var s := _storm()
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0)
+	for i in 4:
+		s.path_beat(GwStorm.path_again(stroke, i, 160.0), 160.0, 0.12)
+		assert_float(s._runs.data[i].a).is_between(GwStorm.HOLD, GwStorm.HOLD * 2.0 - 0.01)  # 남는 표시, 굵기는 그대로
+		assert_float(floorf(s._runs.data[i].a) - GwStorm.HOLD).is_equal(roundf(GwStorm.beat_w(160.0) * 4.0))
+		for f in 7:  # 0.12초
+			s._process(0.12 / 7.0)
+			assert_int(s._runs.live()).is_between(1, 2)
+	s._process(0.1)
+	assert_int(s._runs.live()).is_equal(0)
+
+
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
 func test_dash_numbers_are_unchanged() -> void:
 	var t := (load(GW) as HeroData).kit.dash as ThunderTrailSkill
