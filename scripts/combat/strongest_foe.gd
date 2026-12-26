@@ -39,12 +39,30 @@ static func seen(en: Enemy) -> bool:
 	return not view.has_area() or AimKeep.on_screen(en, view)
 
 
+## 화면 안 적만 (곧게 뻗는 기술·칼바람이 칠 수 있는 적).
+static func in_sight(foes: Array) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for en in foes:
+		if en is Enemy and seen(en as Enemy):
+			out.append(en as Enemy)
+	return out
+
+
 static func _view(foes: Array[Enemy]) -> Rect2:
 	for en in foes:
 		if en != null and en.is_inside_tree():
 			var vp := en.get_viewport()
 			return CameraView.rect(vp) if vp.get_camera_2d() != null else Rect2()
 	return Rect2()
+
+
+## 화면 안인가 (카메라가 없는 시험·시뮬은 늘 참). 곧게 뻗는 기술의 규칙: 화면 안의 적만.
+static func in_view(en: Enemy) -> bool:
+	if en == null or not is_instance_valid(en):
+		return false
+	var vp := en.get_viewport() if en.is_inside_tree() else null
+	return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp))
+
 
 
 static func crowd(en: Enemy, foes: Array[Enemy]) -> int:

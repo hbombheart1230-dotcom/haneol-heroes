@@ -26,6 +26,10 @@ var caster: SkillCaster
 var spot := Vector2.ZERO
 var _clock := 0.0
 var _fights := 0  ## 지금까지 싸움 수
+var _foes_now := -1  ## 두 줄 셈 재기에서 졸병 수 (-1 = 환경값)
+var _guard := {}  ## 칸/기술/자리 → 차례(패 장 수)마다 총 피해 (씨앗 합)
+var _deck_i := 0
+var _last_total := 0
 var _born := 0  ## 이 싸움에서 태어난 적 번호 (ai_seed)
 
 
@@ -56,6 +60,10 @@ func _run() -> void:
 		var decks: Array = [[&"", 0]] if 0 in counts else []
 		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
 			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
+		elif _env("HH_LOSS_ROWS", "") != "":  # 두 줄 셈 (재기 전용): HH_LOSS_ROWS=0m0-2m0-4m0-3m3-4m4-0m1 = 넓게m많이 장 수를 정확히 끼운다
+			decks = []
+			for wm: String in _env("HH_LOSS_ROWS", "").split("-", false):
+				decks.append([StringName("w" + wm.replace("m", ":")), 1])
 		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
 			var only := _env("HH_LOSS_ONLY", "").split("-", false)
@@ -78,16 +86,48 @@ func _run() -> void:
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
 			_slot_now = slot
+			_deck_i = decks.find(deck)
 			await _open(deck[0], deck[1])
 			for plan: String in plans:
-				for boss: bool in ([true] if _env("HH_LOSS_MIXED", "") != "" else [false, true]):
+				var targets: Array = [[false, 14, "떼"], [true, 14, "섞임"], [true, 0, "대장"]] if _env("HH_LOSS_ROWS", "") != "" else [[false, -1, "떼"], [true, -1, "섞임"]]
+				if _env("HH_LOSS_MIXED", "") != "":  # 섞임만 (test/32)
+					targets = targets.filter(func(t: Array) -> bool: return t[2] == "섞임")
+				for tg: Array in targets:
+					_foes_now = tg[1]
 					for sd: int in seeds:
-						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, "섞임" if boss else "떼", deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], boss, sd)])
+						print("[card-loss] %s %s %s %s %d seed %d: %s" % [hero, plan, tg[2], deck[0] if deck[1] > 0 else "없음", deck[1], sd, await _fight(plans[plan], tg[0], sd)])
+						var gk := "%s/%s/%s" % [s, plan, tg[2]]  # 안 약해짐 확인 (HH_LOSS_GUARD): 같은 칸·자리의 차례마다 씨앗 합
+						if not _guard.has(gk):
+							_guard[gk] = []
+						var rows: Array = _guard[gk]
+						if rows.size() <= _deck_i:
+							rows.append(0)
+						rows[_deck_i] += _last_total
 			main.free()
 			await _frame(2)
+	var worst := _guard_check(float(_env("HH_LOSS_GUARD", "0")))
 	print("[card-loss-done] %s PLUS=%s SET=%s PLAN=%s GAP=%s" % [hero, _env("HH_LOSS_PLUS", ""), _env("HH_LOSS_SET", ""), _env("HH_LOSS_PLAN", ""), _env("HH_LOSS_GAP", "")])
 	await _frame(3)  # 끝내기 전에 지운 노드가 정리되도록 (종료 때 heap 오류 의심)
-	quit(0)
+	quit(1 if worst else 0)
+
+
+## HH_LOSS_GUARD=0.97: 앞 차례보다 총 피해가 이 비율 아래로 내려간 칸이 있으면 [guard-fail]을 찍고 true (패를 고르면 어느 자리에서도 약해지지 않는다, 32).
+func _guard_check(k: float) -> bool:
+	if k <= 0.0:
+		return false
+	var bad := false
+	for gk: String in _guard:
+		var rows: Array = _guard[gk]
+		for i in range(1, rows.size()):
+			var ratio := float(rows[i]) / maxf(float(rows[i - 1]), 1.0)
+			if rows[i - 1] < 300:  # 총 피해가 너무 작은 칸(대장 하나 파도격 등)은 몇 타 차이로 흔들려 뺀다
+				print("[guard-skip] %s 차례 %d: 앞 총 %d 너무 작음" % [gk, i, rows[i - 1]])
+				continue
+			print("[guard] %s 차례 %d 총 %d (앞의 %.2f)" % [gk, i, rows[i], ratio])
+			if ratio < k:
+				print("[guard-fail] %s 차례 %d: %.2f < %.2f" % [gk, i, ratio, k])
+				bad = true
+	return bad
 
 
 func _frame(n: int = 1) -> void:
@@ -140,6 +180,16 @@ func _open(id: StringName, n: int) -> void:
 			for u: UpgradeDef in b.hero.major_pool.upgrades:
 				if u.id == id:
 					b.apply(u)
+	elif String(id).begins_with("w") and _env("HH_LOSS_ROWS", "") != "":
+		var wm := String(id).substr(1).split(":")
+		var sl2 := _slot_now
+		for pair: Array in [[&"wide", int(wm[0])], [&"many", int(wm[1])]]:
+			var cs := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == pair[0] and u.weight > 0.0 and u.mods[0].target == sl2)
+			for i in int(pair[1]):
+				b.apply(cs[0])
+		var sk := player.hero.kit.get(sl2) as SkillDef
+		var sc := SkillGrowthData.get_default().scaled_def(sk)
+		print("[rows-check] %s %s 넓게 %d 많이 %d (원함 %s) 닿는 끝 %.0f 각 %.0f 칼 피해 %d~%d" % [hero, sl2, SkillRows.count(sk, &"wide"), SkillRows.count(sk, &"many"), id, float(sc.get("radius")), float(sc.get("cone_deg")), int(sc.get("min_damage")) if "min_damage" in sc else int(sc.get("damage")), int(sc.get("max_damage")) if "max_damage" in sc else int(sc.get("damage"))])
 	else:
 		for u: UpgradeDef in b.hero.upgrade_pool.upgrades:
 			if u.id == id:
@@ -152,6 +202,8 @@ func _open(id: StringName, n: int) -> void:
 				for i in int(part[1]):
 					b.apply(u)
 	for change in _env("HH_LOSS_SET", "").split("-", false):
+		if _env("HH_LOSS_SETDECK", "") != "" and _env("HH_LOSS_SETDECK", "") != String(id):  # SETDECK=<패 id>: 그 패에만 값을 바꾼다 (완성 줄 가득과 견줄 때)
+			continue
 		var c := change.split(".", true, 2)
 		(player.hero.kit.get(c[0]) as SkillDef).set(c[1], float(c[2]))
 	SynergyState.announce.clear()
@@ -198,14 +250,14 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		Feedback.instance._shake_rng.seed = sd + 37
 	var log := {"crowd": 0, "boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
 	var turn := randf() * TAU
-	var foes := int(_env("HH_LOSS_FOES", "14"))
+	var foes := int(_env("HH_LOSS_FOES", "14")) if _foes_now < 0 else _foes_now
 	var body: Array[Enemy] = []
 	var boss: Enemy = null
 	for i in foes + (1 if with_boss else 0):
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
+		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else (Vector2.RIGHT.rotated(deg_to_rad(-60.0 + 120.0 * fmod(i * 0.618, 1.0))) * (150.0 + 300.0 * float(i) / maxf(foes - 1, 1)) if _env("HH_LOSS_FAN", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))))
 		if e == null:
 			continue
 		body.append(e)
@@ -250,4 +302,5 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var slowed := body.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e._slow_left > 0.0).size()
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
+	_last_total = int(log["crowd"]) + int(log["boss"])
 	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]

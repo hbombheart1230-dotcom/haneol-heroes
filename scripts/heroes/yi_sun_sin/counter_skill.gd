@@ -34,6 +34,11 @@ extends SkillDef
 @export var more_tilt: float = 9.0
 ## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
 @export var grand: bool = false
+## 완성의 마지막 벰 획을 이만큼 굵게 (따로 긋던 완성 줄 셋을 없애고 마지막 한 획을 같은 붓으로 더 크게).
+## 넓게 장 수마다 닿는 끝(px) (32, 사용자 24판 크기): 비면 끔. 성장·한계가 다 정해진 뒤 SkillGrowthData가 덮는다.
+@export var stage_reach: PackedFloat32Array = PackedFloat32Array()
+@export var impact_draw: bool = false
+@export var grand_last_k: float = 1.35
 ## 넓게 장 수마다 칼줄 굵기 배율 (GrowthStep.k). 비면 1.
 @export var cut_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
@@ -42,6 +47,8 @@ extends SkillDef
 ## 0보다 크면 반격에 성공했을 때(첫 벰이 적을 맞힘) 이어서 세 번 더 벤다 (울돌목 · 이어 베기, 12-23 사용자 승인: 해룡참에서 옮김).
 ## 피해는 반격 피해 × 이 비율. 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var follow_after_ratio: float = 0.0
+## 이어 베기 칼줄이 대장에게 주는 몫 배 (고른 쪽이 대장에게 세게, 졸병 떼에는 follow_after_ratio를 낮춰 서로 다르게).
+@export var follow_boss_k: float = 1.0
 ## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
 ## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
 @export var impact_ahead: float = 0.5
@@ -80,8 +87,7 @@ extends SkillDef
 @export var dragon_from_stage: int = -1
 @export var dragon_delay: float = 0.2
 @export_group("큰 변형 · 사방 검기")
-## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 12-18 사용자 '완전한 원은 순신 안 씀': 사방 바퀴 대신
-## 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 칼빛 줄로 고르게 (이름 '사방 검기'는 패 이름 그대로).
+## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 완전한 원은 안 씀(12-18): 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 줄로.
 @export var radial_blades: int = 0
 ## 검기 줄이 퍼지는 부채 (도). 360이면 예전 사방 바퀴.
 @export var blade_fan_deg: float = 120.0
@@ -125,7 +131,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
 func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
-	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled)  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
+	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled, Callable(), body_px())  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
 	if invuln_tail >= 0.0:  # 이어 베기(follow_cuts)도 같은 번쩍이라 같이 무적
 		ctx.player.grant_invulnerability(invuln_time())
 	var each := damage / cuts
@@ -199,11 +205,19 @@ func follow_cuts(ctx: SkillContext, ratio: float) -> int:
 
 
 ## 순간이동 벰(BodyMotion.blink)마다 몸이 나타날 쪽: 부채 왼 끝 → 오른 끝 → 가운데 (넷째부터 되풀이, 견본 12-07).
+const BODY_IN := 0.6  ## 몸이 번쩍이는 각 = 부채 반각의 60% 안 (몸이 부채 안, 획 안쪽에 붙는다)
+
+
+## 몸이 번쩍여 나가는 거리 (px, 그림만): 닿는 끝에 맞춰 늘린다 (칼끝이 획의 시작·끝에 닿게).
+func body_px() -> float:
+	return clampf(radius * 0.6, 120.0, 220.0)
+
+
 func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
 	var half := deg_to_rad(cone_deg) * 0.5
 	var out: Array[Vector2] = []
 	for k in n:
-		out.append(dir.rotated([-half, half, 0.0][k % 3]))
+		out.append(dir.rotated([-half, half, 0.0][k % 3] * BODY_IN))
 	return out
 
 
@@ -231,24 +245,12 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			n += 1
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
-		var side := 0.5 if k % 2 == 0 else -0.5
-		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
-		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
-		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
-		a = mid + (a - mid) * cut_span_k
-		b = mid + (b - mid) * cut_span_k
-		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level)
-		var tilt := 0.0
-		if more_gap > 0.0 and k >= base_cuts:
-			tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
-			a = mid + (a - mid).rotated(tilt)
-			b = mid + (b - mid).rotated(tilt)
-		if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt)):
-			draw_cut(ctx, a, b, w)
+		draw_stroke(ctx, center, dir, k, last)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
-		ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
+		if impact_draw:  # 획에 안 붙은 외따로 흰 물보라는 뺀다 (32 한 붓, 12-26)
+			ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
 		if jet_tex and jet_draw:
 			_jet(ctx, center, dir)
 		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
@@ -263,9 +265,35 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 	return n
 
 
+## 벰 k의 칼자국 한 획 (그림만): 칼이 앞 자리에서 이번 자리로 지나는 길 (BodyMotion과 같은 순서). 완성의 이어 베기도 같은 붓으로 부른다.
+func draw_stroke(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, last: bool, cur_a := NAN, prev_a := NAN) -> void:
+	if not (cut_lines and is_instance_valid(ctx.fx)):
+		return
+	var half := deg_to_rad(cone_deg) * 0.5
+	var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]
+	var cur: float = [-half, half, 0.0][k % 3]  # 이번 칼이 나타나는 쪽 (body_dirs)
+	var prev: float = [half, -half, half][k % 3] if k % 3 != 0 or k == 0 else 0.0  # 앞 칼이 있던 쪽 (첫 칼은 반대쪽에서)
+	if not is_nan(cur_a):  # 이어 베기: 그 벰이 실제로 때리는 쪽 (cur_a) ← 앞 벰 쪽 (prev_a)
+		cur = cur_a
+		prev = prev_a if not is_nan(prev_a) else -cur_a
+	var a := center + dir.rotated(prev) * (radius + ring_edge_px)  # 획 = 칼이 앞 자리에서 이번 자리로 지나는 길 (벰마다 새로, 앞 획은 곧 사라진다)
+	var b := center + dir.rotated(cur) * (radius + ring_edge_px)
+	var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
+	a = mid + (a - mid) * cut_span_k
+	b = mid + (b - mid) * cut_span_k
+	var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level) * (grand_last_k if grand and last else 1.0)
+	var tilt := 0.0
+	if more_gap > 0.0 and k >= base_cuts:
+		tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
+		a = mid + (a - mid).rotated(tilt)
+		b = mid + (b - mid).rotated(tilt)
+	if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt + cur * 0.55)):
+		draw_cut(ctx, a, b, w)
+
+
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
 func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
-	var art := Feedback.feel_data().stroke_art
+	var art := YiCrescentFx.wave()
 	if YiSwingStroke.on() and art:
 		YiSwingStroke.strip(ctx, art, a, b, w * 2.4, cut_time, 0.05)
 	else:
@@ -274,12 +302,12 @@ func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 
 ## 벌어진 부채의 휜 칼 획. 못 그리면 (붓 띠 값이 없는 판) false → 곧은 줄.
 func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: float, tilt: float) -> bool:
-	var art := Feedback.feel_data().stroke_art
+	var art := YiCrescentFx.wave()
 	var hit := YiFinisherFrame.get_default().swing_hit
 	if not YiSwingStroke.on() or art == null or hit == null:
 		return false
 	var bow := YiBowStroke.bow_of(cone_deg, straight_deg)
-	return YiBowStroke.spawn(ctx, art, YiSwingStroke.fit_life(hit, cut_time), center, dir, side, radius + ring_edge_px,
+	return YiBowStroke.spawn(ctx, art, YiArcStroke.timed(hit, cut_time * 0.5, cut_time * 0.5), center, dir, side, radius + ring_edge_px,
 		bow, w * 2.4, tilt, bow_ink, radius * lerpf(bow_edge_k.x, bow_edge_k.y, bow)) != null
 
 
@@ -312,7 +340,7 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 			TAU * k / float(maxi(jet_strands, 1)), jet_depth))
 
 
-## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
+## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형; 해룡참 칼 갈래 간판도 부른다). 반환: 쏜 수.
 ## art: 있으면 곧은 획 대신 이 그림 (해룡참 완성의 초승달 검기). look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
 func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0,
 		art: Texture2D = null, art_size: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> int:
@@ -331,6 +359,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float
 			if look_k < 1.0:
 				pr.modulate = Color(look_k, look_k, lerpf(look_k, 1.0, 0.3))
 			pr.pierce = true
+			pr.view_only = n < 0  # 뻗는 검(큰 변형): 화면 안의 적만
 			pr.damage = blade_damage
 			pr.knockback = blade_push
 			pr.size_scale = 1.3
@@ -361,3 +390,11 @@ func blade_dir(aim: Vector2, i: int, count: int) -> Vector2:
 	var half := deg_to_rad(blade_fan_deg) * 0.5
 	var t := (float(i) + 0.5) / float(count)  # 칸 가운데 (8줄 ±52.5°, 2줄 ±30°)
 	return Vector2.from_angle(aim.angle() + lerpf(-half, half, t))
+
+
+static func staged(d: CounterSlashSkill) -> CounterSlashSkill:
+	if d == null or d.stage_reach.is_empty():
+		return d
+	var c := d.duplicate() as CounterSlashSkill
+	c.radius = GrowthStep.k(d.stage_reach, d.vfx_level, d.radius)
+	return c
