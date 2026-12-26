@@ -10,6 +10,8 @@ extends Node2D
 const NET_FADE := 0.12
 ## 몸짓이 가장 깊은 때 (걸린 시간의 몫, sin(PI·u^0.55)의 꼭대기): 버티는 동안 여기 머문다.
 const HOLD_AT := 0.284
+## 눈보라에 버티는 몸짓 (HeroBlow.Style 밖의 번호): 바람 쪽으로 기울고 무릎은 조금만 — 내려찍힌 무릎(SLAM)은 오래 머물면 발이 떠 보인다.
+const BRACE := 99
 
 var player: Player
 var data: HeroCcFeelData
@@ -148,7 +150,7 @@ func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
 	_kick_px = Vector2(0.0, -lift)  # 큰 밀기: 날리듯 떠올랐다 내려옴
 
 
-## 눈보라에 오래 밀리면 바람 쪽으로 무릎을 굽힌다 (구루시마 바람과 같은 몸짓). 다른 몸짓이 먼저이고, 치거나 내닫으면 곧바로 풀린다.
+## 눈보라에 오래 밀리면 바람 쪽으로 무릎을 굽힌다 (구루시마 바람과 같은 뼈대 움직임, 얕게). 다른 몸짓이 먼저이고, 치거나 내닫으면 곧바로 풀린다.
 func _tick_gale() -> void:
 	var h := player.hinder
 	if h == null:
@@ -161,9 +163,9 @@ func _tick_gale() -> void:
 	if _gale or _t < _time or h.wind_secs < data.brace_after or not data.show:
 		return
 	_start_wind(-h.wind_dir, Vector2(data.lean_deg, data.brace_in / HOLD_AT))
-	_style = HeroBlow.Style.SLAM
+	_style = BRACE
 	_dir = -h.wind_dir
-	_k = data.brace_k
+	_k = 1.0
 	_kick_px = Vector2.ZERO
 	_gale = true
 
@@ -256,6 +258,10 @@ func _body(v: Node2D, k: float) -> void:
 			bend = h.slam_bend
 		HeroBlow.Style.RISE:
 			tilt = h.rise_tilt
+		BRACE:
+			tilt = data.brace_deg.x
+			bend = data.brace_deg.y
+			knee = data.brace_deg.z
 		_:
 			tilt = data.drag_deg
 	var r := deg_to_rad(k * (_k if _style != HeroBlow.Style.PLAIN else 1.0))

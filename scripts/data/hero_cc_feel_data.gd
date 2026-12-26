@@ -16,9 +16,9 @@ const PATH := "res://data/feel/hero_cc_feel.tres"
 ## 끌려가거나 밀려나는 동안 몸(3D)이 그쪽으로 기우는 각(도): 다 끌리거나 밀릴 때까지 붙잡는다 (12-23).
 @export var drag_deg: float = 38.0
 ## 전장 바람(눈보라)에 이 초 넘게 이어서 밀리면 바람 쪽으로 무릎을 굽혀 버틴다 (메인 12-26). 치거나 내닫으면 곧바로 풀린다.
-## 버티는 세기 (구루시마 바람 = 1)와 다 굽히기까지의 초.
+## 바람 쪽으로 기우는 각 · 허리 굽힘 · 무릎 굽힘 (도)과 다 굽히기까지의 초.
 @export var brace_after: float = 0.3
-@export var brace_k: float = 0.8
+@export var brace_deg: Vector3 = Vector3(24.0, 8.0, 14.0)
 @export var brace_in: float = 0.25
 ## 둔탁한 소리 (빈 이름 = 없음)와 음높이.
 @export var sfx: StringName = &"mat_blunt"
