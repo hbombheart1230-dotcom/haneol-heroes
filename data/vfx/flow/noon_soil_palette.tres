@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 세종 '정오의 별'이 닿은 자리 (32): 짙은 속흙(dug_soil)에 먼지도 흙빛 (잿빛 먼지는 연기로 보였다).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 0.95, 0.8, 1)
+core = Color(0.93, 0.76, 0.5, 1)
+body = Color(0.45, 0.28, 0.15, 1)
+deep = Color(0.23, 0.13, 0.07, 1)
+ink = Color(0.08, 0.045, 0.025, 1)
+ash_dark = Color(0.36, 0.24, 0.13, 1)
+ash_light = Color(0.8, 0.62, 0.38, 1)
