@@ -49,7 +49,9 @@ func _run() -> void:
 	for s: String in _env("HH_LOSS_SLOT", "tap-dash-charge-counter").split("-"):
 		var slot := StringName(s)
 		var decks: Array = [[&"", 0]] if 0 in counts else []
-		if _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
+		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
+			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
+		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
 			for fc in FormSides.cards(h, slot):
 				decks.append([fc.id, 1])
@@ -60,6 +62,8 @@ func _run() -> void:
 						if n > 0:
 							decks.append([u.id, n])
 		var plans := {s: [slot]}
+		if _env("HH_LOSS_PAIR", "") != "":
+			plans = {"짝": _pair_slots()}
 		if hero == &"shin_saimdang" and slot == &"tap":
 			plans["tap+counter"] = [slot, &"counter"]
 		for deck: Array in decks:
@@ -80,6 +84,17 @@ func _frame(n: int = 1) -> void:
 	for i in n:
 		_clock += 1000.0 / 60.0
 		await process_frame
+
+
+## 짝패의 두 칸 (HH_LOSS_PAIR=<카드 id>).
+func _pair_slots() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var h := load("res://data/heroes/%s.tres" % hero) as HeroData
+	for u: UpgradeDef in h.major_pool.upgrades:
+		if String(u.id) == _env("HH_LOSS_PAIR", ""):
+			for p in u.pair:
+				out.append(p)
+	return out
 
 
 func _open(id: StringName, n: int) -> void:
@@ -106,10 +121,11 @@ func _open(id: StringName, n: int) -> void:
 	var b := main.build as RunBuild
 	if _env("HH_LOSS_FORMS", "") != "" and n > 0:
 		var slot := StringName(_env("HH_LOSS_SLOT", "tap").split("-")[0]) if _slot_now == &"" else _slot_now
-		for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
-			var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
-			for i in SkillRows.full():
-				b.apply(c)
+		for sl: StringName in (_pair_slots() if _env("HH_LOSS_PAIR", "") != "" else [slot]):
+			for row: StringName in [&"wide", &"many"]:  # 줄 가득 = 완성이 저절로 붙는다
+				var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == sl)[0] as UpgradeDef
+				for i in SkillRows.full():
+					b.apply(c)
 		if id != &"rows":
 			for u: UpgradeDef in b.hero.major_pool.upgrades:
 				if u.id == id:
