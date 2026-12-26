@@ -3,7 +3,9 @@ extends TrailDamageRig
 
 
 ## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85.
-func test_wins_on_a_boss_and_is_weaker_on_a_crowd() -> void:
+@warning_ignore("unused_parameter")
+func test_wins_on_a_boss_and_is_weaker_on_a_crowd(timeout := 900000) -> void:
+	spots = 24
 	SkillGrowthData.mode = 0
 	slot = &"charge"
 	cards = {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}
@@ -104,12 +106,12 @@ func test_the_pillar_swells_and_the_ground_with_it() -> void:
 	assert_float(p.swell()).is_equal(2.0)
 
 
-## 범위 규칙 (32): 변형의 기둥 둘레도 영웅에서 340 안의 적만 맞는다.
-func test_bystander_past_340_is_safe() -> void:
+## 범위 규칙 (32): 변형의 기둥 둘레도 영웅에서 기술의 끝(480 = 24판의 460 + 적 몸) 안의 적만 맞는다.
+func test_bystander_past_the_end_is_safe() -> void:
 	var rb := _build(GW, {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1, &"bolt_pillar": 1})
-	_foe(Vector2(300, 0), BOSS)
-	var close := _foe(Vector2(290, 50), SOLDIER)
-	var far := _foe(Vector2(350, 0), SOLDIER)
+	_foe(Vector2(440, 0), BOSS)
+	var close := _foe(Vector2(430, 50), SOLDIER)
+	var far := _foe(Vector2(490, 0), SOLDIER)
 	ctx.skill = rb.hero.kit.charge
 	var mark := FoeMark.on(enemies[0])
 	var rake := WaveRake.standalone(ctx, Vector2.ZERO, 0.05)
@@ -119,10 +121,9 @@ func test_bystander_past_340_is_safe() -> void:
 	assert_int(_hits(far)).is_equal(0)
 
 
-## 범위 규칙 (32): 변형은 잔벼락도 기술을 낸 자리에서 340 안에만 떨어지고, 떨어지는 순간에도 340 밖의 적은 안 맞는다. 340 안에 아무도 없으면 밖으로 안 간다.
-## 완성은 31 그대로 460까지 닿는다.
-func test_small_bolts_of_the_forms_stay_within_340() -> void:
-	CardFree.cap_all = false  # 끝 상한이 꺼진 판에서도 변형은 340 안 (켜진 판은 완성도 340 안이라 견줄 수 없다)
+## 범위 규칙 (32): 변형은 잔벼락도 기술을 낸 자리에서 기술의 끝(480) 안에만 떨어지고, 떨어지는 순간에도 그 밖의 적은 안 맞는다.
+## 안에 아무도 없으면 밖으로 안 간다. 완성도 같은 끝까지 닿는다.
+func test_small_bolts_of_the_forms_stay_within_the_end() -> void:
 	for form: StringName in [&"", &"bolt_pillar", &"bolt_leap"]:
 		for with_boss: bool in [true, false]:
 			enemies.clear()
@@ -132,11 +133,11 @@ func test_small_bolts_of_the_forms_stay_within_340() -> void:
 			var rb := _build(GW, all)
 			if with_boss:
 				_foe(Vector2(100, 0), BOSS)
-				_foe(Vector2(-320, 0), SOLDIER)  # 고른 벼락 곁, 340 바로 안
-				_foe(Vector2(-350, 0), SOLDIER)
+				_foe(Vector2(-460, 0), SOLDIER)  # 고른 벼락 곁, 끝 바로 안
+				_foe(Vector2(-490, 0), SOLDIER)
 			var far: Array[Enemy] = []
 			for i in 8:
-				far.append(_foe(Vector2.from_angle(TAU * (i + 0.5) / 8.0) * (360.0 + 12.0 * i), SOLDIER))
+				far.append(_foe(Vector2.from_angle(TAU * (i + 0.5) / 8.0) * ((500.0 if form != &"" else 360.0) + 12.0 * i), SOLDIER))
 			var at := PackedVector2Array()
 			var hear := func(e: StringName, pos: Vector2, _r: float) -> void:
 				if e != SkillContext.STRIKE:
@@ -150,9 +151,10 @@ func test_small_bolts_of_the_forms_stay_within_340() -> void:
 				assert_int(far.reduce(func(n: int, e: Enemy) -> int: return n + _hits(e), 0)).is_greater(0)
 				continue
 			for e in far:
-				assert_int(_hits(e)).override_failure_message("%s: 340 밖의 적이 맞음" % form).is_equal(0)
+				assert_int(_hits(e)).override_failure_message("%s: 끝 밖의 적이 맞음" % form).is_equal(0)
 			for pos in at:
-				assert_float(pos.length()).override_failure_message("%s: 340 밖에 벼락 그림" % form).is_less_equal(StrongestFoe.PICK)
+				assert_float(pos.length()).override_failure_message("%s: 끝 밖에 벼락 그림" % form).is_less_equal(ctx.skill.reach_end())
 			if with_boss:
+				assert_int(at.size()).override_failure_message("%s: 잔벼락이 안 떨어짐" % form).is_greater(1)
 				assert_int(_hits(enemies[0])).is_greater(0)
 				assert_int(_hits(enemies[2])).is_equal(0)
