@@ -694,7 +694,7 @@ msgstr "Use Tide Strike within 4s to\ncut the Gale's path again"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "울돌목 · 이어 베기"
-msgstr "Roaring Strait · Follow-Up Cuts"
+msgstr "Roaring Strait · Chain Cuts"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "반격에 성공하면\n이어서 세 번 더 벤다"
@@ -702,15 +702,11 @@ msgstr "Land a Counter to\ncut three more times"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "파도격 · 되짚어 베기"
-msgstr "Tide Strike · Retrace"
-
-#: data/upgrades/yi_sun_sin_major.tres:description
-msgid "4초 안에 다시 쓰면\n지난 길을 한 번 더 벤다"
-msgstr "Use it again within 4s to\nretrace your last cut"
+msgstr "Tide Strike · Backtrack Cut"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "칼바람 · 외줄기"
-msgstr "Blade Gale · Single Line"
+msgstr "Blade Gale · Narrow Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
 msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
@@ -1545,7 +1541,7 @@ msgid "거듭 베기"
 msgstr "Recut"
 
 msgid "외줄기"
-msgstr "Single Line"
+msgstr "Narrow Gale"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
@@ -1669,3 +1665,99 @@ msgstr "The hand stabs one foe"
 #: data/upgrades/sejong_major.tres
 msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
 msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "해룡참 · 부서지는 용"
+msgstr "Dragon Cleave · Dragon Surf"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "용이 파도로 부서진다"
+msgstr "Dragon turns to waves"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "부서지는 용"
+msgstr "Dragon Surf"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "해룡참 · 무는 용"
+msgstr "Dragon Cleave · Biting Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "용이 센 적을 문다"
+msgstr "A dragon bites one foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "무는 용"
+msgstr "Biting Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도격 · 미는 물살"
+msgstr "Tide Strike · Crashing Tide"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "졸병이 밀려 부딪힌다"
+msgstr "Grunts crash into others"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "분신이 센 적을 크게 벤다"
+msgstr "A shade slashes one foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "칼바람 · 번지는 바람"
+msgstr "Blade Gale · Wide Gale"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "앞과 양옆을 함께 벤다"
+msgstr "Cuts front and sides"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "바람을 모아 멀리 벤다"
+msgstr "One line, much farther"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "울돌목 · 뻗는 검"
+msgstr "Roaring Strait · Reaching Blades"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격이 앞으로 뻗는다"
+msgstr "Counters shoot ahead"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격 뒤에 거듭 벤다"
+msgstr "Counters cut again"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "물결 탄 칼바람"
+msgstr "Riding Gale"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도 끝에서 또 벤다"
+msgstr "A gale rides the wave"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "울돌목의 용"
+msgstr "Strait Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격하면 용이 솟는다"
+msgstr "Counters call a dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "휘감은 용이 가장 센 적에게\n곧장 뻗어 크게 문다"
+msgstr "The coiled dragon lunges at the\nstrongest foe and bites hard"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "달린 뒤 분신이 따라와\n센 적을 한 번 크게 벤다"
+msgstr "After the dash a shade follows\nand slashes the strongest foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "휘감은 용이 앞 가득 물마루로\n부서져 적을 밀어낸다"
+msgstr "The coiled dragon breaks into a wide wave\nthat pushes foes back"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
+msgstr "Where Tide Strike ends, Blade Gale strikes once more"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
+msgstr "When a counter lands, Dragon Cleave rises there and coils around"
