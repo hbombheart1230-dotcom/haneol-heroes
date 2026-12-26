@@ -58,6 +58,8 @@ extends SkillDef
 @export var shade_ratio: float = 0.0
 ## 분신이 가장 센 적에게 주는 몫 배 (0 = HeroShade.STRONG_K 그대로).
 @export var shade_strong_k: float = 0.0
+## 가장 센 적이 아닌 적이 맞는 몫 배 (1 = 같게).
+@export var shade_crowd_k: float = 1.0
 @export var shade_data: MirrorCopyData
 
 @export_group("연타 그림 (연파)")
