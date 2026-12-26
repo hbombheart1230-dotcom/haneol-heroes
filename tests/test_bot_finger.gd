@@ -25,6 +25,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	if _sim:
+		await get_tree().process_frame  # 예고 층이 다음 틀에 붙는다 (RangedTelegraphLayer) — 그 뒤에 치움
 		_sim.free_all()
 		_sim = null
 	BotFinger.ON = false
