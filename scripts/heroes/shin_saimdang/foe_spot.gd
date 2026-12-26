@@ -3,32 +3,34 @@ extends RefCounted
 ## 몰아치기 변형이 노리는 적 하나와 맞는 자리 (32): 영웅에게서 SEEK 안의 가장 센 적을 고르고, 닿기 LOCK초 전에 자리를 못박는다 (그 뒤로 비키면 안 맞는다).
 ## 그림은 at을 따라가면 된다: 못박힌 동안은 그대로 서고, 아니면 적을 따라간다 (기술을 낸 자리에서 SEEK 안까지만).
 
-const SEEK := 340.0
+const SEEK := 340.0  ## 보통의 끝. 더 멀리 닿는 기술은 pick에 제 끝(SkillDef.reach_end)을 준다
 const LOCK := 0.1
 
 var home := Vector2.ZERO
+var seek := SEEK
 var half := 40.0       ## 맞는 반경 (적 몸 + 여유)
 var at: Vector2:
 	get:
 		var f := foe()  # 읽기만 한다: 그림이 틀마다 읽어도 맞는 자리가 달라지지 않는다
-		return home + (f.global_position - home).limit_length(SEEK) if _locks <= 0 and f else _held
+		return home + (f.global_position - home).limit_length(seek) if _locks <= 0 and f else _held
 var _ref: WeakRef
 var _held := Vector2.ZERO
 var _locks := 0
 
 
 ## center에서 r 안의 가장 센 적 (없으면 null).
-static func pick(ctx: SkillContext, center: Vector2, r: float, p_margin: float) -> FoeSpot:
+static func pick(ctx: SkillContext, center: Vector2, r: float, p_margin: float, p_seek: float = SEEK) -> FoeSpot:
 	var p_home := ctx.player.global_position
 	var near: Array[Enemy] = []
 	for e in ctx.enemies_in_radius(center, r):
-		if e.global_position.distance_to(p_home) <= SEEK:
+		if e.global_position.distance_to(p_home) <= p_seek:
 			near.append(e)
 	var f := StrongestFoe.of(near)
 	if f == null:
 		return null
 	var s := FoeSpot.new()
 	s.home = p_home
+	s.seek = p_seek
 	s.half = f.body_radius * f.size_mult + p_margin
 	s._ref = weakref(f)
 	s._held = f.global_position

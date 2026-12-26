@@ -96,8 +96,9 @@ func _between(lo: float, hi: float, charge: float) -> float:
 const SCREEN_HALF_W := 330.0  ## 세로 폰 화면의 반 너비 (세계 px)
 
 
+## 0장보다 몇 배 넓은가 (그림의 화면 상한도 그만큼): 장마다의 크기 배율(growth_size)까지 든 반경으로 잰다.
 func wide_k() -> float:
-	return wider_than(max_radius, radius_base)
+	return maxf(max_radius / maxf(radius_base * (growth_size[0] if not growth_size.is_empty() else 1.0), 1.0), 1.0)
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
@@ -130,7 +131,7 @@ func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> Tr
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
-		if en.health.is_alive():
+		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
 			en.stun(hold_for(c))
 			trapped.append(en)
 	ctx.impact(center, Vector2.ZERO, r)  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
@@ -187,7 +188,7 @@ func small_one(c: float) -> CanvasSkill:
 func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Vector2:
 	var out: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r + small):
-		if en.health.is_alive() and en.global_position.distance_to(center) > r and absf(en.global_position.x - ctx.player.global_position.x) <= SCREEN_HALF_W:
+		if en.health.is_alive() and en.global_position.distance_to(center) > r and absf(en.global_position.x - ctx.player.global_position.x) <= SCREEN_HALF_W and StrongestFoe.seen(en):
 			out.append(en)
 	var best := Vector2.INF
 	var most := 0

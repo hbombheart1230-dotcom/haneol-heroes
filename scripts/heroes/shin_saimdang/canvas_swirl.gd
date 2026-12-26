@@ -88,7 +88,7 @@ func _pick() -> void:
 	_picked = true
 	for en in ctx.enemies_in_radius(global_position, r):
 		var rel := en.global_position - global_position
-		if not en.health.is_alive() or SpawnEntry.rising(en) or not under(rel, r, land):
+		if not en.health.is_alive() or SpawnEntry.rising(en) or not under(rel, r, land) or (sk.only_seen() and not StrongestFoe.seen(en)):
 			continue
 		var from := rel.length()
 		var stop := minf(stop_at(from) + r * FightRng.range_f(-0.04, 0.1), from)  # 자로 잰 줄로 서지 않게

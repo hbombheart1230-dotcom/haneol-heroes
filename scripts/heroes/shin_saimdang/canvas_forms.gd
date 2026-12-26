@@ -28,7 +28,7 @@ static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) 
 	if s.clamp_ratio > 0.0:
 		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r))
 	else:
-		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, FoeSpot.SEEK)))
+		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, s.reach_end())))
 
 
 ## 풀리는 먹의 앞 (끝의 몫, 0~1). 처음에 확 나가 끝에서 눌러앉는다. 그림과 피해가 같이 쓴다.
@@ -53,7 +53,7 @@ static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done:
 	if not is_instance_valid(ctx.player):
 		return 0
 	var n := 0
-	for en in ctx.enemies_in_radius(center, at):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(center, at), center, ctx.skill.reach_end() if ctx.skill else StrongestFoe.PICK):
 		if done.has(en.get_instance_id()) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable:  # 지금 무적이면 몫을 쓰지 않는다
 			continue
 		done[en.get_instance_id()] = true
@@ -68,7 +68,7 @@ static func _wash(ctx: SkillContext, center: Vector2, at: float, dmg: int, done:
 static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) -> void:
 	if not is_instance_valid(ctx.player):
 		return
-	var spot := FoeSpot.pick(ctx, center, r, ROOM)
+	var spot := FoeSpot.pick(ctx, center, r, ROOM, s.reach_end())
 	if spot == null:
 		return
 	SaCanvasFormFx.clamp_on(ctx, spot)
