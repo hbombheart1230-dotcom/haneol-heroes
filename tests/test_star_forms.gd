@@ -182,6 +182,51 @@ func test_pop_is_weaker_on_bosses() -> void:
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
 
 
+## 고른 것은 완성에 더해진다 (메인 12-27): 실제로 쏘면 갈라진 땅이 완성과 같은 폭으로 남되 그림만. 금빛 고동은 한 방이 터질 때 한 번, 그 뒤 옅어지며 걷힌다. 조금 모아도 한 방까지는 기다린다.
+func test_the_cracked_ground_stays_and_glows_with_the_blow() -> void:
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var was := ctx
+	for form: StringName in [&"star_pop", &"star_gather"]:
+		for charge: float in [1.0, 0.0]:
+			var why := "%s %.0f" % [form, charge]
+			var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
+			ctx.fx = was.fx
+			enemies.clear()
+			var foe := _foe(Vector2(120, 0), BOSS)
+			ctx.skill = s
+			var run := s.cast(ctx, charge) as ConstellationSkill.StarChainRun
+			var t := 0.0
+			while run.hold == null and t < 8.0:
+				run.tick(DT)
+				t += DT
+			assert_object(run.hold).override_failure_message(why).is_not_null()
+			assert_bool(run.hold.quiet and run.announce_early).override_failure_message(why).is_true()
+			assert_object(run.hold._art).override_failure_message(why).is_not_null()
+			assert_float(run.hold._art.width).is_equal_approx(StarForms.seam_width(s) + s.line_edge_px * 2.0, 0.1)
+			assert_object(run.form).override_failure_message(why).is_not_null()
+			run.form.set_physics_process(false)
+			var n := int(foe.get_meta(&"n"))
+			var glow := []
+			var beat := run.hold._art._beat
+			t = 0.0
+			while not run.hold.done() and t < 6.0:
+				var hits := run.hold.tick(DT)
+				assert_int(hits).is_equal(0)
+				if is_instance_valid(run.hold._art) and run.hold._art._beat < beat:
+					glow.append(StarForms.landed(run.form))
+					run.hold._art._beat = beat
+				if not run.hold.flashed:
+					assert_int(int(foe.get_meta(&"n"))).override_failure_message(why).is_equal(n)  # 땅은 아무도 안 친다
+					run.form._physics_process(DT)
+				t += DT
+			assert_array(glow).override_failure_message(why).is_equal([true])
+			assert_int(run.hold.pulses).is_equal(0)
+			assert_float(t).override_failure_message(why).is_less(3.0)
+			run.cancel()
+			await get_tree().process_frame
+
+
 ## 모일수록 줄은 짧아지고, 닿는 순간 별이 모두 그 적의 몸에 있다.
 func test_the_gathered_line_ends_on_the_foe() -> void:
 	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
