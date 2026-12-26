@@ -35,7 +35,7 @@ func share(l: LightningSkill, en: Enemy, spot: Vector2) -> float:
 	if l.leap_count > 0:
 		return 1.0
 	if l.pillar_grow > 1.0:  # 벼락 기둥: 꽂힌 적과 둘레 적의 몫이 다르다
-		return l.pillar_hit if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
+		return l.pillar_hit * (l.form_boss.x if big else 1.0) if en == foe else lerpf(l.pillar_near, l.pillar_side, clampf(en.global_position.distance_to(spot) / 50.0 - 1.0, 0.0, 1.0))
 	if en == foe:
 		return 1.0
 	if big:
@@ -48,9 +48,9 @@ static func form(l: LightningSkill) -> bool:
 	return l.leap_count > 0 or l.pillar_grow > 1.0
 
 
-## 변형이 고르고 칠 수 있는 적만: 기술을 낸 자리(from)에서 340 안, 지금 화면 안. 변형이 아니면 그대로.
+## 변형이 고르고 칠 수 있는 적만: 기술을 낸 자리(from)에서 기술의 끝 안, 지금 화면 안. 변형이 아니면 그대로.
 static func within(l: LightningSkill, foes: Array[Enemy], from: Vector2) -> Array[Enemy]:
-	return StrongestFoe.fair(foes, from) if form(l) else foes
+	return StrongestFoe.fair(foes, from, l.reach_end()) if form(l) else foes
 
 
 ## 살아서 보이는 적인가 (땅굴·뛰어오른 적은 아니다).
@@ -58,11 +58,11 @@ static func here(en: Variant) -> bool:
 	return is_instance_valid(en) and not en.is_queued_for_deletion() and en.health.is_alive() and not EnemyLeap.is_hidden(en)
 
 
-## 기둥이 꽂힐 적 (targets는 가까운 순, 비지 않음). form = 변형: 공통 규칙대로 화면 안 340 안에서 가장 센 적, 없으면 null (기둥 없이 여느 벼락).
+## 기둥이 꽂힐 적 (targets는 가까운 순, 비지 않음). form = 변형: 공통 규칙대로 화면 안, 기술의 끝(end) 안에서 가장 센 적, 없으면 null (기둥 없이 여느 벼락).
 ## 완성은 거리와 상관없이 가장 센 적, 목책 같은 세움 것은 다른 적이 없을 때만.
-static func pick(targets: Array[Enemy], from: Vector2, form: bool) -> Enemy:
+static func pick(targets: Array[Enemy], from: Vector2, form: bool, end: float = StrongestFoe.PICK) -> Enemy:
 	var seen := targets.filter(func(en: Enemy) -> bool: return here(en))
 	if form:
-		return StrongestFoe.of(StrongestFoe.fair(seen, from))
+		return StrongestFoe.of(StrongestFoe.fair(seen, from, end))
 	var foes := seen.filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target)
 	return LightningSkill.strongest(foes if not foes.is_empty() else (seen if not seen.is_empty() else targets))

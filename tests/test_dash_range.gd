@@ -30,5 +30,21 @@ func test_the_fill_goes_to_soldiers_only() -> void:
 				run.tick(1.0 / 60.0)
 		got.append(foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"raw"))))
 	assert_int(got[0][0]).is_greater(0)
-	assert_float(float(got[1][0]) / got[0][0]).is_between(1.1, 1.3)
+	assert_float(float(got[1][0]) / got[0][0]).is_between(1.25, 1.45)  # 셋째 장 1.35
 	assert_int(got[1][1]).is_equal(got[0][1])
+
+
+## 장마다 떼 피해가 차례로 커진다 (메인 12-26): 길이 좁아진 뒤 셋째 장이 둘째 장보다 1%밖에 안 셌다. 떼는 졸병 열둘, 씨앗 열둘.
+@warning_ignore("unused_parameter")
+func test_each_card_hurts_a_crowd_more(timeout := 900000) -> void:
+	var lib := preload("res://tests/card_damage_lib.gd")
+	var out := []
+	for k in 5:
+		var sum := 0.0
+		for sd: int in lib.SEEDS:
+			sum += (await lib.one(self, "gwanggaeto", 1, "dash", k, 0, "떼", sd))[0]
+		out.append(sum / lib.SEEDS.size())
+	BossSim.reset_globals()
+	print("[form-dmg] 벽력돌파 넓게 0~4장 떼 %s" % [out])
+	for k in range(1, 5):
+		assert_float(out[k]).override_failure_message("넓게 %d장 %.1f, 앞 장 %.1f" % [k, out[k], out[k - 1]]).is_greater(out[k - 1] * 1.03)
