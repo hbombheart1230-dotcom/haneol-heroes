@@ -199,9 +199,9 @@ static func _scatter(ctx: SkillContext, f: Enemy, wave: Dictionary, home: Vector
 		wave["to"] = weakref(to)
 	if is_instance_valid(wave["fx"]):
 		if to:
-			(wave["fx"] as SaFlutterFx).move_to(to, to.body_radius * to.size_mult + 26.0)
+			(MetaRef.valid(wave["fx"]) as SaFlutterFx).move_to(to, to.body_radius * to.size_mult + 26.0)
 		else:
-			(wave["fx"] as SaFlutterFx).scatter()
+			(MetaRef.valid(wave["fx"]) as SaFlutterFx).scatter()
 
 
 static func _dmg(s: CritterSkill, ratio: float) -> int:
