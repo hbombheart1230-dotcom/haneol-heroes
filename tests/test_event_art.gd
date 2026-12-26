@@ -64,6 +64,24 @@ func test_blizzard_push_and_picture_turn_together() -> void:
 			assert_bool(EventPlan.covers(d, c, ev.angle, p, 0.0)).override_failure_message("각 %d 자리 %s" % [deg, k[0]]).is_equal(k[1])
 
 
+## 눈사태: 맞는 자리의 모서리는 그림처럼 둥글다 — 눈이 없는 모서리에서는 안 맞고, 눈 안에서는 맞는다. 피해·때·크기는 그대로.
+func test_avalanche_corners_are_cut_like_the_picture() -> void:
+	var ev := _event("four_avalanche")
+	var d := ev.data
+	ev.begin_warn()
+	assert_float(float((ev.art.material as ShaderMaterial).get_shader_parameter("corner"))).is_equal(d.corner)  # 그림과 같은 값
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			for k: Array in [[Vector2(316, 96), false], [Vector2(300, 80), false], [Vector2(290, 70), true], [Vector2(316, 0), true], [Vector2(0, 96), true], [Vector2(235, 96), true], [Vector2(324, 0), false], [Vector2(0, 104), false]]:
+				var p := ev.spots[0] + (k[0] as Vector2) * Vector2(sx, sy)
+				assert_bool(EventPlan.covers(d, ev.spots[0], 0.0, p, 0.0)).override_failure_message("자리 %s" % [p - ev.spots[0]]).is_equal(k[1])
+	assert_bool(EventPlan.covers(d, Vector2.ZERO, 0.0, Vector2(300, 80), 20.0)).is_true()  # 몸이 걸치면 맞음
+	assert_vector(d.area_size).is_equal(Vector2(640, 200))
+	assert_int(d.hero_damage).is_equal(10)
+	assert_int(d.enemy_damage).is_equal(60)
+	assert_float(d.warn_time).is_equal(1.5)
+
+
 ## 부는 동안 타원 안의 영웅만 바람 쪽으로 밀린다 (세기는 그대로 110).
 func test_blizzard_pushes_only_inside_the_ellipse() -> void:
 	var ev := _event("manchuria_blizzard")

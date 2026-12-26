@@ -23,6 +23,7 @@ from_wave = 1
 rest_after = 4.0
 count = 1
 area_size = Vector2(640, 200)
+corner = 80.0
 enemy_push = 180.0
 hero_push = 100.0
 hero_push_time = 0.25
