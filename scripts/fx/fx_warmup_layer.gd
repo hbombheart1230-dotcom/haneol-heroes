@@ -96,7 +96,7 @@ static func materials() -> Array:
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		out.append(m)

@@ -164,6 +164,22 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd))
 
 
+## 붓길의 띠는 한 번만 셈한다: 그어지는 동안의 그물이 다 그은 그물과 같은 점을 쓰고, 셰이더 배열 안에 든다.
+func test_the_brush_path_is_built_once() -> void:
+	for whole in [false, true]:
+		var path: SaInkPathFx = auto_free(SaInkPathFx.new())
+		path.wide = 170.0
+		path._plan(Vector2(260, -40), 4, whole)
+		path._build()
+		assert_int(path._reach.size()).is_between(20, SaInkPathFx.MOST)
+		assert_int(path._edge.size()).is_equal(path._reach.size())
+		assert_int(path._uv.size()).is_equal(path._ink.pts.size())
+		assert_int(path._raw.size()).is_equal(path._ink.pts.size())
+		assert_float(path._uv[-1].y).is_equal(2.0 * path._reach.size() - 1.0)
+	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector4.ZERO)
+	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector4.ONE, Vector4.ONE * 0.001)
+
+
 func test_it_folds_shut_and_opens_as_wings() -> void:
 	assert_float(InkButterflyFx.spread_at(0.0)).is_equal_approx(1.0, 0.001)
 	assert_float(InkButterflyFx.spread_at(InkButterflyFx.SHUT)).is_less(0.2)

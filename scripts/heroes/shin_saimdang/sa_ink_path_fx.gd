@@ -4,7 +4,7 @@ extends Node2D
 ## 획의 몸이 폭을 거의 채우고 (붓털 몇 줄이 겹친 옅은 먹, 가장자리와 끝은 마른 결), 가운데 CORE만 짙다. 장마다 폭이 커지고 끝이 더 갈라진다.
 ## 완성은 같은 획의 끝이 크게 치켜 올라가며 세 갈래로 갈라진다. 그 자리의 먹 꽃과 마지막 타는 InkBleedSkill.
 ## 획 안은 짙기가 다른 가는 붓결 (_comb): 가운데는 0장 꽃과 같은 먹빛, 바깥은 옅게, 붓끝 3분의 1은 마른 붓 (메인 12-26 "고른 보라로 납작하다").
-## 그림은 있는 붓 획 한 장 (SaBrushBatch.LINE), 그리기 한 번, 몸 아래 층. 다 그은 뒤로는 다시 그리지 않고 옅어지기만 한다. 맞는 자리는 InkBleedSkill의 웅덩이.
+## 그림은 있는 붓 획 한 장 (SaBrushBatch.LINE), 그리기 한 번, 몸 아래 층. 띠와 붓결은 한 번만 셈하고 (_build), 그어지는 동안은 어디까지 갔나만 넘긴다 (GROW). 다 그은 뒤로는 옅어지기만 한다. 맞는 자리는 InkBleedSkill의 웅덩이.
 
 const CORE := 0.3           ## 짙은 먹의 폭 (그림의 빈 가장자리를 빼면 25%)
 const DRAW := 0.18          ## 붓이 끝까지 가는 초
@@ -22,6 +22,9 @@ const FAN: Array[float] = [-0.16, 0.14, -0.04]
 const OUT: Array[float] = [0.75, 0.62, 0.95]
 ## 완성의 붓끝: 첫 획이 크게 치켜 올라가고, 그 끝에서 둘이 갈라져 나온다. 앞으로, 위로 (폭의 몫), 굵기, 갈라지는 자리 (첫 획의 몫)
 const FORKS: Array[Vector4] = [Vector4(1.6, 1.3, 0.78, 0.0), Vector4(1.95, 0.9, 0.42, 0.45), Vector4(1.2, 1.45, 0.28, 0.55)]
+const GROW := preload("res://shaders/sa_ink_grow.gdshader")
+const MOST := 64            ## 띠 수의 끝 (GROW의 배열)
+enum { BODY, FIRST, SPLIT, TAIL }  ## 띠가 따라 자라는 것 (grown의 칸)
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 
 var way := PackedVector2Array()
@@ -37,6 +40,11 @@ var _off := -1.0
 var _thin := 1.0
 var _thin_at := -1.0
 var _low: Node2D
+var _ink := SaBrushBatch.new()         ## 다 그은 모습
+var _uv := PackedVector2Array()        ## 그어지는 동안의 [길의 몫, 옆 + 2 × 띠 번호]
+var _raw := PackedColorArray()
+var _reach := PackedVector4Array()
+var _edge := PackedVector4Array()
 
 
 ## a → b의 붓길. cards = 넓게 몇 장, whole = 완성 (끝이 치켜 올라간다).
@@ -49,7 +57,9 @@ static func start(ctx: SkillContext, a: Vector2, b: Vector2, p_wide: float, card
 	n.ctx = ctx
 	n.life = p_life
 	n._plan(b - a, cards, whole)
+	n._build()
 	n._low = Node2D.new()
+	n._low.material = n._growing()
 	n.add_child(n._low)
 	SaBrushBatch.under(n._low)
 	n._low.draw.connect(n._paint)
@@ -123,9 +133,14 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	_low.modulate.a = shade()
-	if not _set:
-		_set = _t >= maxf(DRAW, FLICK)
+	if _set:
+		return
+	_set = _t >= maxf(DRAW, FLICK)
+	if _set:
+		_low.material = null
 		_low.queue_redraw()
+	else:
+		(_low.material as ShaderMaterial).set_shader_parameter(&"grow", grown(_t))
 
 
 ## 지금 진하기: 짙게 그어 반쯤까지 버티고 마른다.
@@ -136,9 +151,34 @@ func shade() -> float:
 	return k * (1.0 - clampf((_t - _off) / GONE, 0.0, 1.0) if _off >= 0.0 else 1.0)
 
 
+## t초에 붓이 간 몫: 몸, 완성의 첫 획, 갈라진 획 (첫 획이 오른 뒤), 끝의 가는 획. 순수 계산.
+static func grown(t: float) -> Vector4:
+	var late := clampf((t - DRAW * 0.7) / (FLICK - DRAW * 0.7), 0.0, 1.0)
+	return Vector4(sqrt(clampf(t / DRAW, 0.0, 1.0)), sqrt(late), clampf(late * 2.0 - 1.0, 0.0, 1.0), late)
+
+
 func _paint() -> void:
-	var b := SaBrushBatch.new()
-	var go := sqrt(clampf(_t / DRAW, 0.0, 1.0))
+	if _set:
+		_ink.flush(_low, SaBrushBatch.LINE)
+	elif not _ink.idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(_low.get_canvas_item(), _ink.idx, _ink.pts, _raw, _uv, PackedInt32Array(), PackedFloat32Array(), SaBrushBatch.LINE.get_rid())
+
+
+func _growing() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GROW
+	var reach := _reach.duplicate()
+	var edge := _edge.duplicate()
+	reach.resize(MOST)
+	edge.resize(MOST)
+	m.set_shader_parameter(&"reach", reach)
+	m.set_shader_parameter(&"edge", edge)
+	m.set_shader_parameter(&"grow", grown(_t))
+	return m
+
+
+## 획의 모든 띠를 다 그은 모습으로 한 번만.
+func _build() -> void:
 	var side := (way[-1] - way[0]).orthogonal().normalized() * wide
 	var fwd := (way[-1] - way[0]).normalized() * wide
 	for h in HAIRS:
@@ -146,25 +186,42 @@ func _paint() -> void:
 		for i in way.size():
 			var u := float(i) / (way.size() - 1)
 			line.append(way[i] + side * h[0] + fwd * lerpf(h[2], h[3], u))
-		b.ribbon(line, wide * h[1], Color(PALE, h[4]), 0.0, go, true, 1.0, 2.4)
-	b.ribbon(way, wide * CORE, Color(WET, 0.8), 0.0, go, true, 1.0, 2.0)
-	_lines(b, -1, go)
-	var late := clampf((_t - DRAW * 0.7) / (FLICK - DRAW * 0.7), 0.0, 1.0)
+		_add(line, wide * h[1], Color(PALE, h[4]), 0.0, 1.0, 2.4, BODY)
+	_add(way, wide * CORE, Color(WET, 0.8), 0.0, 1.0, 2.0, BODY)
+	_lines(-1, BODY)
 	for t in tails:
-		b.ribbon(t, wide * 0.16, Color(WET, DARK * 0.8), 0.0, late)
+		_add(t, wide * 0.16, Color(WET, DARK * 0.8), 0.0, 1.0, 0.0, TAIL)
 	for i in forks.size():
-		var grow := sqrt(late) if i == 0 else clampf(late * 2.0 - 1.0, 0.0, 1.0)  # 첫 획이 오른 뒤 갈라진다
-		b.soak = 0.16  # 몸과 이어지는 자리가 뭉툭하지 않게
-		b.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
-		b.ribbon(forks[i], wide * FORKS[i].z, Color(PALE, 0.62), 0.0, grow)
-		b.dry = 0.85
-		b.ribbon(forks[i], wide * FORKS[i].z * 0.5, Color(WET, DARK), 0.0, grow * 0.94)
-		b.dry = 0.0
-		_lines(b, i, grow)
-	b.flush(_low, SaBrushBatch.LINE)
+		var by := FIRST if i == 0 else SPLIT
+		_ink.soak = 0.16  # 몸과 이어지는 자리가 뭉툭하지 않게
+		_ink.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
+		_add(forks[i], wide * FORKS[i].z, Color(PALE, 0.62), 0.0, 1.0, 0.0, by)
+		_ink.dry = 0.85
+		_add(forks[i], wide * FORKS[i].z * 0.5, Color(WET, DARK), 0.0, 1.0, 0.0, by, 0.94)
+		_ink.dry = 0.0
+		_lines(i, by)
 
 
-func _lines(b: SaBrushBatch, fork: int, grown: float) -> void:
+func _lines(fork: int, by: int) -> void:
 	for h in _hairs:
 		if h[5] == fork:
-			b.ribbon(h[0], h[1], h[2], h[3], minf(h[4], grown), fork < 0, 1.0, 2.0)
+			_add(h[0], h[1], h[2], h[3], h[4], 2.0 if fork < 0 else 0.0, by)
+
+
+## 띠 하나. fat = 0이면 그림을 뒤집지 않는다, by = 무엇을 따라 자라나, k = 그 몫의 배율.
+func _add(line: PackedVector2Array, w: float, c: Color, from: float, to: float, fat: float, by: int, k: float = 1.0) -> void:
+	var end := minf(to, k)
+	var was := _ink.pts.size()
+	_ink.ribbon(line, w, c, from, end, fat > 0.0, 1.0, maxf(fat, 1.0))
+	var n := (_ink.pts.size() - was) / 2
+	if n == 0:
+		return
+	var id := 2.0 * _reach.size()
+	for i in n:
+		var t := lerpf(from, end, float(i) / (n - 1))
+		_uv.append(Vector2(t, id))
+		_uv.append(Vector2(t, id + 1.0))
+		_raw.append(c)
+		_raw.append(c)
+	_reach.append(Vector4(from, to, fat, by))
+	_edge.append(Vector4(k, _ink.soak, _ink.dry, 0.0))
