@@ -27,6 +27,8 @@ uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
 uniform sampler2D brush_tex : source_color, repeat_disable, filter_linear;  // 순신 기술 붓 (파도격 wave_band): 모양은 그대로 두고 색·붓결만 읽는다 (길이 따라 한 번 늘림)
 uniform float brush_k = 0.0;
+uniform sampler2D crest_tex : source_color, repeat_disable, filter_linear;  // 위쪽 물마루 가장자리 띠 (wave_crest_strip)
+uniform float crest_w = 0.28;  // 앞날 띠의 폭 (초승달 굵기의 몫)
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;
 uniform float leaf_fly = 110.0;
@@ -99,9 +101,12 @@ void fragment() {
 			wc = mix(wc, hot_col.rgb, smoothstep(0.82, 0.98, L) * 0.85);  // 흰 결은 아주 밝은 곳에만 (몸의 25% 이하)
 			float streak = smoothstep(0.62, 0.8, n(vec2(x * 0.02 + seed * 3.0, q * 4.2 + seed)));  // 길이로 흐르는 옅은 밝은 결 두세 줄
 			wc = mix(wc, min(wc * 1.35, vec3(1.0)), streak * 0.8 * smoothstep(0.1, 0.3, q));
-			float jag = 0.04 + 0.12 * n(vec2(s * 7.0 + seed * 5.0, seed));  // 앞날 흰 물마루: 안쪽 경계가 들쭉날쭉 (폭 0.04~0.16, 길이 따라 5~8번)
-			wc = mix(wc, hot_col.rgb, 1.0 - smoothstep(jag * 0.55, jag, q));
-			al *= smoothstep(0.0, 2.2, d + (n(vec2(s * 60.0 + seed, 1.7)) - 0.5) * 5.0);  // 바깥 가장자리 1~3px 흔들림
+			if (q < crest_w) {  // 앞날: 울돌목 물마루 그림의 위쪽 가장자리 (말린 거품) 를 길이 방향으로. 바깥 모양도 그림의 알파를 따른다 (판정은 그대로)
+				float u = clamp(0.40 - 0.1 * fract(seed * 7.3) + 0.58 * clamp(s, 0.0, 1.0), 0.0, 1.0);
+				vec4 ct = texture(crest_tex, vec2(u, clamp(q / crest_w, 0.0, 1.0)));
+				wc = mix(wc, ct.rgb, ct.a);
+				al *= mix(1.0, smoothstep(0.2, 0.7, ct.a), 1.0 - smoothstep(0.0, 0.5, q / crest_w));
+			}
 			c = mix(c, wc, brush_k);
 			al = mix(al, al * (1.0 - 0.6 * smoothstep(0.82, 1.0, q) * (1.0 - bt.a)) + (1.0 - al) * 0.0, brush_k);  // 바닥이 비치는 곳은 꼬리 끝만
 		}

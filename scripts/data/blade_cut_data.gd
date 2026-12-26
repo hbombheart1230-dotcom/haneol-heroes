@@ -18,6 +18,9 @@ extends Resource
 ## 순신 기술의 파도 붓 그림 (파도격과 같은 wave_band): 있으면 몸을 이 그림의 색·붓결로 칠한다 (모양은 이 자료 그대로). 세기 brush_k.
 @export var brush: Texture2D
 @export_range(0.0, 1.0) var brush_k: float = 0.0
+## 앞날 물마루 띠 그림 (울돌목 물마루의 위쪽 가장자리)과 폭 (굵기의 몫).
+@export var crest: Texture2D
+@export_range(0.05, 0.5) var crest_w: float = 0.28
 @export_group("꼴")
 ## 날이 휜 정도, 획 깊이 (띠 폭의 몫), 밝은 날 선 굵기 (px).
 @export var bow: float = 0.55

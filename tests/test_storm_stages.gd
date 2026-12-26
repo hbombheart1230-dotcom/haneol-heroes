@@ -27,3 +27,22 @@ func test_side_cuts_stay_inside_the_cone() -> void:
 	d.cone_deg = 130.0
 	var a := d.side_dir(Vector2.RIGHT, 0)
 	assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(65.0 + 0.01)
+
+
+func test_damage_fill_by_wide_stage() -> void:
+	var want := [1.0, 1.1, 1.2, 1.25, 1.3]
+	for stage in 5:
+		var d := _def()
+		d.min_damage = 100
+		d.max_damage = 200
+		d.stage_dmg_k = PackedFloat32Array(want)
+		d.done_dmg_k = 1.1
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		var c := BladeStormSkill.staged(d)
+		assert_int(c.max_damage).is_equal(roundi(200 * want[stage]))
+	var done := _def()
+	done.max_damage = 200
+	done.stage_dmg_k = PackedFloat32Array(want)
+	done.done_dmg_k = 1.1
+	done.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
+	assert_int(BladeStormSkill.staged(done).max_damage).is_equal(220)
