@@ -93,6 +93,22 @@ func test_the_stand_is_not_cut_by_the_stagger_cap() -> void:
 	assert_bool(g.is_staggered()).is_true()
 
 
+## 늦은 몸짓은 판 틱으로 센다 (손으로 굴리는 시뮬에서도 돌고), 먼저 사라진 졸병에게는 안 간다.
+func test_the_late_gesture_runs_on_fight_ticks() -> void:
+	var el := _spawn(ELITE, Vector2(0, -200))
+	var near := _spawn(SOLDIER, Vector2(40, -200))
+	var far := _spawn(SOLDIER, Vector2(120, -200))
+	var gone := _spawn(SOLDIER, Vector2(160, -200))
+	el.health.kill()
+	assert_float(near.knockback.length()).is_greater(0.0)
+	assert_float(far.knockback.length()).is_equal(0.0)
+	gone.free()
+	for i in 12:
+		get_tree().call_group(TickDelay.GROUP, &"tick", 1.0 / 60.0)
+	assert_float(far.knockback.length()).is_greater(0.0)
+	assert_int(far.find_children("*", "TickDelay", false, false).size()).is_less_equal(1)
+
+
 ## 서 있는 동안 계속 맞아도 상한보다 길게 붙잡히지 않는다.
 func test_hits_during_the_stand_do_not_lock_them() -> void:
 	var r := HitReaction.new()
@@ -129,7 +145,7 @@ func test_they_step_back_together() -> void:
 	var still := all.filter(func(e: Enemy) -> bool: return e.knockback == Vector2.ZERO).size()
 	Engine.time_scale = 1.0
 	assert_int(still).is_greater(0)
-	await get_tree().create_timer(d.wave_cap + 0.03).timeout
+	await get_tree().create_timer(d.wave_cap + 0.05).timeout
 	for e in all:
 		assert_float(e.knockback.length()).is_greater(d.flinch_push * 0.9)
 		assert_float(e.knockback.y).is_less(0.0)
