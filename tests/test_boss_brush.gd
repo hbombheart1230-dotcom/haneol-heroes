@@ -68,10 +68,12 @@ func test_fan_front_runs_around() -> void:
 	var part := BossBrush._idx.size()
 	assert_int(part).is_greater(0)
 	assert_int(part).is_less(BossBrush.SEGS * 6)
-	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(1.0, 0.001)  # 꼬리 (처음 칠한 자리)
+	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal(0.0)  # 시작 끝: 곧은 변이 아니라 붓결 (12-26)
+	assert_float(BossBrush._cols[BossBrush._idx[1] + 5].a).is_equal_approx(1.0, 0.001)  # 그 안쪽은 다 칠함
 	assert_float(BossBrush._cols[BossBrush._idx[part - 2]].a).is_less(0.5)  # 앞끝 = 먹만
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
 	assert_int(BossBrush._idx.size()).is_equal(BossBrush.SEGS * 6)
+	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(1.0, 0.001)  # 다 그으면 시작 끝까지 이어짐
 	RenderingServer.free_rid(ci)
 
 

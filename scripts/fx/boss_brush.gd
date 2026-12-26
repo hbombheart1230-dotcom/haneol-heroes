@@ -10,6 +10,8 @@ const KEY := "boss_brush"
 const SEGS := 40
 ## 부채 반지름: 정사각 그림의 모서리까지 덮게 (지름 × 0.5 × √2).
 const REACH := 0.71
+## 덜 칠해 둔 시작 끝이 메워지기 시작하는 진행 (1 = 다 그음).
+const START_CLOSES := 0.7
 ## 바깥 결(터짐 고리)의 동심 고리 수.
 const OUT_RINGS := 8
 
@@ -63,14 +65,18 @@ class Grain:
 			out.append_array(idx.slice(q * segs * 6, (q * segs + n) * 6))
 		return out
 
-	## 꼭짓점마다 색 (알파 = 앞끝이 지난 만큼).
-	func paint(out: PackedColorArray, col: Color, front: float, band: float) -> void:
+	## 꼭짓점마다 색 (알파 = 앞끝이 지난 만큼). start > 0이면 둘레 결의 시작 쪽 이만큼은 덜 칠해 둔다 (ease 0 → 1로 다 칠해짐).
+	func paint(out: PackedColorArray, col: Color, front: float, band: float, start: float = 0.0, ease: float = 1.0) -> void:
 		if by_ring:
 			var row := PackedColorArray()
 			row.resize(segs + 1)
 			for q in rings + 1:
 				row.fill(Color(col.r, col.g, col.b, clampf((front - u[q * (segs + 1)]) / band, 0.0, 1.0)))
 				out.append_array(row)
+			return
+		if start > 0.0 and ease < 1.0:
+			for v in u:
+				out.append(Color(col.r, col.g, col.b, clampf((front - v) / band, 0.0, 1.0) * lerpf(clampf(v / start, 0.0, 1.0), 1.0, ease)))
 			return
 		for v in u:
 			out.append(Color(col.r, col.g, col.b, clampf((front - v) / band, 0.0, 1.0)))
@@ -171,7 +177,8 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	_pts = Transform2D(from, Vector2(size, size), 0.0, pos) * g.pts
 	_uvs = Transform2D(from - rot, Vector2(0.5, 0.5)) * g.pts
 	_cols.resize(0)
-	g.paint(_cols, col, front, band)
+	# 한 바퀴 도는 고리의 시작 끝: 부채의 곧은 변이 그대로 보였다 (12-26 눈보라 고리) → 앞끝처럼 붓결로 풀고, 앞끝이 돌아와 닿을 때 다 칠한다.
+	g.paint(_cols, col, front, band, float(StrokeReveal.paint_of(d).get("start", 0.0)), smoothstep(START_CLOSES, 1.0, k))
 	RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs,
 		PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
