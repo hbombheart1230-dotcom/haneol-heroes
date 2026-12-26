@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossEscortData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_escort_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"mk_frog"
+weakness = "빠르게 찌르는 먼 공격이 없다"
+kind = 1
+move = &"앞발 할퀴기"

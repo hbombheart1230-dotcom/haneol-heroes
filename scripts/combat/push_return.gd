@@ -64,7 +64,7 @@ static func tick(owner: Enemy, a: EnemyAuraData) -> void:
 static func want(o: Enemy, owner: Enemy, a: EnemyAuraData, speed: float, since: float, cool_ok: bool, busy: int) -> bool:
 	if o.data == null or o.data.is_elite or o.data.is_boss or o.data.boss_feel != null or o.health.is_dead():
 		return false
-	if o.is_stunned() or o.is_frozen() or o.attack == null or o.attack.state != EnemyAttack.State.READY:
+	if o.is_stunned() or o.is_frozen() or TroopFlinch.flinching(o) or o.attack == null or o.attack.state != EnemyAttack.State.READY:
 		return false
 	return speed >= a.push_return_min_speed and since <= STALE and cool_ok and busy < a.push_return_cap \
 		and o.global_position.distance_to(owner.global_position) <= a.radius

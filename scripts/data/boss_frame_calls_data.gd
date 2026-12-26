@@ -7,6 +7,9 @@ extends Resource
 ##     우두머리는 fall_back_px 물러나 그 뒤에 섰다가 fall_back_time초 뒤 따라붙는 내닫기로 다시 뛰어든다.
 ## 근접 잡몹은 살아 있는 적(우두머리 포함, 대형 구성원 빼고)이 melee_cap 아래일 때만 그만큼 나온다. 대형(철포 줄)은 상한 밖.
 
+## 이 대장의 약점을 메우는 호위 (BossEscort, 12-25). 광폭이 부르는 정예나 중장 가운데 하나.
+@export var escort: BossEscortData
+
 @export_group("그로기")
 @export var groggy_melee: EnemyData
 @export var groggy_melee_count: int = 10
@@ -28,7 +31,7 @@ extends Resource
 @export var entrance_mid_slot: int = 1
 ## 켜면 체력 문턱에 중장 대신 그 전장의 정예(무대 elite)가 온다 (이만주 기병·갈다합 용사·모용희 기병·오이당 버마재비 — 처음부터 그렇게 적었는데 정예를 뺀 무리에서 골라 다른 중장이 오던 것, 12-24).
 @export var entrance_elite: bool = false
-## 광폭·단계 넘김이 부르는 중간 우두머리를 이 차례부터 (BossFrenzyRoar.queue_mids, 0 = 0째부터 — 예전). 와키자카: 등장 = 조총 명수, 광폭 = 북잡이 (표 2).
+## 광폭·단계 넘김이 부르는 중간 우두머리를 이 차례부터 (BossFrenzyRoar.queue_mids, 0 = 0째부터 — 예전). 와키자카: 등장 = 북잡이, 광폭 = 호위 조총 명수 (12-25).
 @export var frenzy_mid_slot: int = 0
 @export var fall_back_px: float = 270.0
 @export var fall_back_time: float = 4.0
