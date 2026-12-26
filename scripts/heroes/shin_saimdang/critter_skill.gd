@@ -208,7 +208,7 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var sum := many * long_bites * worms / LITTLES
 	if finished():
 		many = 0 if _only_bosses(ctx) else clampi(shown_max - worms, 0, many)
-	for i in many:  # 자리가 모자라 (지옥: 큰 벌레 여섯) 나비가 덜 나오면 졸병을 무는 한 입이 그만큼 크다: 다음 부름에 밀려나 남는 입은 헛것이라 (32)
+	for i in many:  # 자리가 모자라 (어려움·지옥: 큰 벌레 여섯) 나비가 덜 나오면 졸병을 무는 한 입이 그만큼 크다: 다음 부름에 밀려나 남는 입은 헛것이라 (32)
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(sum) / many), 1))
 		c.little = true
 		c.troop_k = maxf(float(long_cards * LITTLES) / many, 1.0)
