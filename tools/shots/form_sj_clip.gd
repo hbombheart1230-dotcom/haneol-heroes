@@ -101,7 +101,7 @@ func _run() -> void:
 			if (slot == "counter" and f >= go + 48 and (f - go) % 6 == 0) or f == fire - 6 or (f >= fire and ((f - fire) % 5 == 0 or (slot == "dash" and f - fire in range(22, 44, 2)) or (slot == "charge" and f - fire in range(66, 90, 2)))):  # 꽂히는 때는 촘촘히
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
-				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -20.0 if slot == "counter" else -150.0)) * k
+				var at := root.get_canvas_transform() * (player.global_position + Vector2(0, -85.0 if slot == "counter" else -150.0)) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%s.jpg" % [out, mode, ("%04d" % ms0) if slot == "counter" else ("%04d" % ms) if f >= fire else "before"], 0.9)
 		print("[글] %s 대장 -%d 졸병 합 -%d (%d명)" % [mode, _lost(foes.slice(0, 1)), _lost(foes.slice(1)), crowd])
