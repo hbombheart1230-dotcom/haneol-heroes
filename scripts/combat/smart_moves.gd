@@ -52,6 +52,8 @@ static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
 		for i in a.data.shot_count:
 			out.append(a.aim_dir.rotated(deg_to_rad(lerpf(-half, half, float(i) / float(a.data.shot_count - 1)))))
 		return out
+	if a.data and a.data.has_meta(BossEscort.MINE):
+		return out  # 호위가 끼어드는 한 발은 부채가 아니다 (피하는 쪽이 한 줄 기준)
 	var nxt := a.data.follow_up if a.data else null
 	if a.fan_count <= 1 or not a.is_shoot() or (nxt != null and nxt.kind == EnemyAttackData.Kind.SHOOT):
 		return out
