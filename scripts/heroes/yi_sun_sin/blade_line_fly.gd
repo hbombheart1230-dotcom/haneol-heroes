@@ -40,7 +40,7 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center:
 	if ctx.fx == null or d == null:
 		return
 	var r := s.radius * size
-	var fx := BladeCutFx.cone(ctx.fx, d, center + dir * (FROM - r), dir, r, YiCrescentFx.last_deg(s), 1.0)
+	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, YiCrescentFx.last_deg(s), 1.0, s.look.crescent)
 	if fx == null:
 		return
 	var tw := fx.create_tween()

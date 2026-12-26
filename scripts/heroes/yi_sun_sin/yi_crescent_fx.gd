@@ -13,7 +13,7 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 	var pair := s.side_cuts > 0
 	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(BladeCutFx.play(parent, dried(l.cut, dry), p[0], p[1], p[2], p[3]), age))
+		_aged(_brush_cut(ctx, parent, l, dried(l.cut, dry), p, age), age))
 	return p
 
 
@@ -45,7 +45,7 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(BladeCutFx.cone(parent, d, center, dir, s.radius * size, last_deg(s), side), age))
+		_aged(cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent), age))
 
 
 ## 막타가 훑는 각 (도).
@@ -88,7 +88,34 @@ static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> 
 				fn.call(fx, 0.0))
 
 
-static func _aged(fx: BladeCutFx, age: float) -> void:
-	if fx and age > 0.0:
-		fx._t = age
-		fx._step()
+## 파도 붓 재료: 울돌목 휜 획과 같은 붓 그림·띠 값. 없으면 (붓 값이 없는 판·시험) null → 예전 벤 자국 부품.
+static func brush() -> Array:
+	var art := Feedback.feel_data().stroke_art if Feedback.instance else null
+	var hit := YiFinisherFrame.get_default().swing_hit
+	return [art, hit] if art != null and hit != null and YiSwingStroke.on() else []
+
+
+## 잔 칼 한 획 (p = place()): 파도 붓 휜 획. 29의 쪽빛 붓결 + 흰 물마루 앞날, 단색 파랑 면 없음.
+static func _brush_cut(ctx: SkillContext, parent: Node, l: YiCrescentData, d: BladeCutData, p: Array, age: float) -> Node2D:
+	var b := brush()
+	if b.is_empty():
+		return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
+	return YiArcStroke.cut(ctx, b[0], YiArcStroke.timed(b[1], maxf(d.draw, 0.06), d.dry), p[0], p[1], p[2], p[3], p[2] * l.brush_w, l.brush_ink, age)
+
+
+## 막타·날아가는 초승달: 부채를 도는 파도 붓 한 획 (같은 붓, 크기만 다르다).
+static func cone(ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float,
+		l: YiCrescentData) -> Node2D:
+	var b := brush()
+	if b.is_empty() or l == null:
+		return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
+	return YiArcStroke.sweep(ctx, b[0], YiArcStroke.timed(b[1], maxf(d.draw, 0.07), d.dry), origin, aim, radius, deg, side, radius * l.last_w,
+		d.spiral, l.brush_ink)
+
+
+static func _aged(fx: Node2D, age: float) -> void:
+	if fx == null or age <= 0.0:
+		return
+	if fx is BladeCutFx:
+		(fx as BladeCutFx)._t = age
+		(fx as BladeCutFx)._step()
