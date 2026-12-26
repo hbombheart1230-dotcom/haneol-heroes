@@ -56,3 +56,48 @@ func test_spawner_points_and_knocked_enemy_stay_inside() -> void:
 	e.global_position = Vector2(-1080, 200)  # 넉백으로 물 위
 	WalkArea.keep_enemy(e)
 	assert_bool(WalkArea.contains(st.walk_area, e.global_position)).is_true()
+
+
+## 사용자 12-26 "막 차원이동하더라": 엔진 판정(먼 점까지 그은 선이 경계와 만난 수)은 그 선이 꼭짓점을 스치면 한가운데 점도 밖이라 하고,
+## clamp_point가 몇백 px 떨어진 경계로 옮겼다. 전장 구역마다 꼭짓점을 스치는 선 위의 점은 제자리에 있어야 한다.
+func test_point_in_line_with_a_corner_is_not_thrown_to_the_edge() -> void:
+	var tried := 0
+	var engine_wrong := 0
+	var thrown := 0
+	for id in ["manchuria_395", "four_garrisons_1443", "hansan_1592"]:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		for z in st.zones:
+			var poly := z.walk_area
+			var box := Rect2(poly[0], Vector2.ZERO)
+			for v in poly:
+				box = box.expand(v)
+			var far := box.end + box.size * Vector2(1.221313, 1.512312)  # Geometry2D::is_point_in_polygon의 먼 점
+			for v in poly:
+				var back := (v - far).normalized()
+				for i in 40:
+					var p := v + back * (60.0 + 37.0 * i)
+					if not _deep(poly, p, 40.0):
+						continue
+					tried += 1
+					engine_wrong += int(not Geometry2D.is_point_in_polygon(p, poly))
+					thrown += int(WalkArea.clamp_point(poly, p) != p)
+	print("[walk] 꼭짓점 선 위 안쪽 점 %d, 엔진이 밖이라 한 점 %d, 옮겨진 점 %d" % [tried, engine_wrong, thrown])
+	assert_int(tried).is_greater(200)
+	assert_int(thrown).is_equal(0)
+
+
+## 안쪽으로 r px 넘게 들어와 있는지 (엔진 판정을 쓰지 않는다: 감긴 각의 합).
+func _deep(poly: PackedVector2Array, p: Vector2, r: float) -> bool:
+	var turn := 0.0
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < r:
+			return false
+		turn += (a - p).angle_to(b - p)
+	return absf(turn) > PI
+
+
+func test_outside_points_in_line_with_corners_still_come_back() -> void:
+	for at in [Vector2(-50, 50), Vector2(-50, 0), Vector2(-50, 100), Vector2(50, -40), Vector2(150, 150), Vector2(-30, -30)]:
+		assert_bool(WalkArea.contains(_sq(), at)).override_failure_message(str(at)).is_false()
