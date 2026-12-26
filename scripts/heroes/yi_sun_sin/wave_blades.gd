@@ -68,6 +68,7 @@ class Run extends SkillRun:
 		dir = dir.normalized()
 		from = p.player.global_position
 		ctx.blow_flight = dir
+		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병을 날려 흩지 않는다: 다음 초승달과 칼바람이 헛친다 (12-26 잰 값: 떼 0.97배로 줄었다)
 		wait = s.hit_at(s.hit_count - 1) + d.after
 
 	## 구역 넘기·쓰러짐: 남은 것을 버리고 떠 있는 초승달도 거둔다.

@@ -55,7 +55,7 @@ func test_each_foe_on_the_way_is_hit_once_by_each_crescent() -> void:
 	var when := _roll(run, 2.0)
 	assert_array(when.map(func(w: Array) -> int: return w.size())).is_equal([3, 3, 3, 0, 0, 0])
 	assert_bool(run.finished).is_true()
-	assert_int(run.hits).is_greater_equal(0)
+	assert_int(run.hits).is_equal(9)
 
 
 ## 날이 몸에 닿는 때에 맞는다: 먼 적은 나중에, 옆으로 비킨 적은 날이 뒤로 휜 만큼 늦게.
@@ -65,7 +65,7 @@ func test_the_hit_lands_when_the_edge_arrives() -> void:
 	var when := _roll(run, 2.0)
 	for k in 3:  # 가운데 줄의 셋
 		var due: float = first + maxf(enemies[k].global_position.x - LOOK.lift[0], 0.0) / LOOK.speed
-		assert_float(when[k][0]).is_between(due - 0.001, due + 3.0 * DT)
+		assert_float(when[k][0]).is_between(due - 0.001, due + 2.0 * DT)
 	assert_float(when[3][0]).is_greater(when[2][0])
 
 
@@ -157,3 +157,50 @@ func test_leaving_the_zone_takes_the_crescents_away() -> void:
 	assert_bool(_blades()[0].is_queued_for_deletion()).is_true()
 	assert_bool(run.tick(1.0)).is_true()
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
+
+
+## 어느 쪽으로 내달아도 날과 맞는 자리가 길을 따라 같이 돈다: 날은 앞쪽, 볼록한 쪽이 나아가는 쪽.
+func test_the_blade_turns_with_the_way() -> void:
+	for ang: float in [0.0, 0.7, PI * 0.5, 2.4, PI, -1.1]:
+		var dir := Vector2.from_angle(ang)
+		var run := _start([dir * 200.0, dir * 200.0 + dir.orthogonal() * 140.0, dir * -90.0])
+		run.dir = dir
+		_roll(run, 0.05 + skill.hit_at(skill.hit_count - 1) + LOOK.after + LOOK.peel)
+		var fx := _blades()[0] as WaveBladeFx
+		fx._step()
+		var cut := fx._blade
+		var tip := cut.to_global(cut.at(0.5, 0.0))
+		assert_vector(tip).override_failure_message("각 %.1f" % ang).is_equal_approx(dir * fx.front(), Vector2.ONE * 1.5)
+		assert_float((cut.to_global(cut.at(0.0, 0.0)) - tip).dot(dir)).is_less(-20.0)
+		_roll(run, 1.5)
+		assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).override_failure_message("각 %.1f" % ang).is_equal([3, 0, 0])
+		for n in get_children():
+			if n is WaveBladeFx or n is BladeCutFx:
+				n.free()
+
+
+## 화면 가장자리 안에서 끝난다.
+func test_the_way_ends_inside_the_screen() -> void:
+	var run := _start([])
+	var view := get_viewport().get_visible_rect()
+	run.from = view.end - Vector2(100, 60)
+	_roll(run, skill.hit_at(skill.hit_count - 1) + LOOK.after + 0.05)
+	var fx := _blades()[0] as WaveBladeFx
+	assert_float(fx.length).is_equal_approx(100.0 - LOOK.edge_margin, 0.5)
+	assert_float(fx.lift).is_less_equal(fx.length)
+
+
+## 큰 대장은 몸 가장자리만 스쳐도 맞고 졸병은 몸 가운데까지. 졸병을 날려 흩지 않는다.
+func test_a_boss_grazed_by_the_blade_is_hit_and_soldiers_stay() -> void:
+	var run := _start([Vector2(200, 62), Vector2(150, 0)])
+	_foe(Vector2(200, -66), BOSS)
+	assert_bool(run.ctx.has_meta(EnemyFling.META_CAST)).is_true()
+	_roll(run, 2.0)
+	assert_int(int(enemies[2].get_meta(&"n"))).is_equal(3)
+	assert_int(int(enemies[0].get_meta(&"n"))).is_less(3)
+	assert_vector(enemies[1].global_position).is_equal_approx(Vector2(150, 0), Vector2.ONE)
+
+
+## 물보라 셰이더는 판을 시작할 때 데운다 (싸우다 처음 그려져 멈칫하지 않게).
+func test_the_spray_is_warmed_at_the_start() -> void:
+	assert_array(FxWarmup.collect([YI])["flow"]).contains([WaveBladeFx.SHADER, BladeCutFx.SHADER])

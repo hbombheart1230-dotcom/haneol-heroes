@@ -180,6 +180,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is WaveBladeData:  # 순신 짝패 물결 탄 칼바람의 물보라 (32)
+		return WaveBladeFx.SHADER
 	if r is EventArtData:  # 전장 사건 바닥 (31)
 		return (r as EventArtData).shader()
 	if r is PushStrokeData:

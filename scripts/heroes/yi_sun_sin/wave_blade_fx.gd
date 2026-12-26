@@ -19,6 +19,7 @@ var hits := 0
 var done := false
 var _t := 0.0
 var _seen := {}
+var _touched := false  # 첫 닿음 (묵직한 멈춤은 초승달마다 한 번)
 var _blade: BladeCutFx
 
 
@@ -69,6 +70,7 @@ func _dress(i: int) -> void:
 	c.draw = d.peel  # 맺히는 동안 한 끝에서 다른 끝으로 그어진다
 	c.hold = (length - lift) / d.speed
 	_blade = _cut(self, c, global_position, i % 2 == 0)
+	_blade.z_index = z_index  # 맺혀 있는 동안은 몸 아래, 떨어져 나가면 몸 위 (_step)
 	_blade.rotation -= rotation  # 획은 세계 각으로 놓이는데 이 노드가 이미 길 쪽으로 돌아 있다
 	if i == 0:
 		_crest()
@@ -88,7 +90,6 @@ func _cut(parent: Node, c: BladeCutData, at: Vector2, flip: bool) -> BladeCutFx:
 	var side := dir.orthogonal() * across * 0.5 * (1.0 if flip else -1.0)
 	var mid := at - dir * bend * 0.5
 	var cut := BladeCutFx.play(parent, c, mid - side, mid + side, bend, dir)
-	cut.z_index = d.blade_z
 	return cut
 
 
@@ -127,29 +128,34 @@ func _step() -> void:
 	(material as ShaderMaterial).set_shader_parameter("gone", lift + maxf(_t - d.peel, 0.0) * d.speed)
 	if is_instance_valid(_blade):
 		_blade.position.x = front() - across * d.bend_k * 0.5
-	queue_redraw()
+		if _t >= d.peel:
+			_blade.z_index = d.blade_z
+
+
+## 지금 날이 이 자리(길 기준)의 몸에 닿았나 (순수). body = 몸 반경의 몫: 졸병은 몸 가운데까지, 큰 대장은 몸 가장자리까지 (눈앞에서 베이는데 안 맞지 않게).
+func reaches(off: Vector2, body: float) -> bool:
+	return absf(off.y) <= across * 0.5 * d.hit_k + body and off.x >= -d.back - body \
+		and off.x - body <= length and off.x - body <= front() - lag(off.y)
 
 
 func _strike() -> void:
-	var fresh := false
 	for en in ctx.enemies_near_segment(global_position - dir * d.back, global_position + dir * length, across * 0.5):
 		var id := en.get_instance_id()
 		var off := (en.global_position - global_position).rotated(-dir.angle())
-		if _seen.has(id) or absf(off.y) > across * 0.5 * d.hit_k or off.x < -d.back or off.x > length or off.x > front() - lag(off.y):
+		if _seen.has(id) or not reaches(off, SkillContext.edge_of(en) if CritterSwat.is_boss_tier(en) else 0.0):
 			continue
 		_seen[id] = true
 		var big := CritterSwat.is_boss_tier(en)
-		ctx.set_meta(PadoSkill.HOLD_PUSH, true)  # 떼를 흩지 않는다: 밀려나면 다음 초승달과 칼바람이 헛친다 (12-26 잰 값: 떼 0.97배로 줄었다)
-		if ctx.hit(en, damage if big else roundi(damage * d.crowd_k), last and not fresh, HitReaction.Power.BIG if last and big else HitReaction.Power.LIGHT):
+		if ctx.hit(en, damage if big else roundi(damage * d.crowd_k), last and not _touched, HitReaction.Power.BIG if last and big else HitReaction.Power.LIGHT):
 			hits += 1
-			fresh = true
+			_touched = true
 
 
 ## 셋째: 길 끝에서 초승달이 물방울로 부서진다 (그림·흔들림·소리만, 피해는 날이 이미 넣었다).
 func _crash() -> void:
 	if is_instance_valid(_blade):
 		_blade.queue_free()
-	_cut(get_parent(), d.crash, global_position + dir * length, true)
+	_cut(get_parent(), d.crash, global_position + dir * length, true).z_index = d.blade_z
 	ctx.shake(d.crash_shake)
 	if d.crash_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.crash_sfx, 0.0)
