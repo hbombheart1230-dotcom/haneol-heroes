@@ -8,6 +8,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 줄: [hunt-left] 싸움이 시작될 때마다: 생성기 밑의 것·노드·자료 수와 메모리 (앞 적장 것이 쌓이면 여기서 늘어난다)
 
 ## 재기 전용 (메모리에서만, 게임 자료 그대로): HH_HUNT_ARMOR 갑옷 바닥 · HH_HUNT_START 첫 패 수 · HH_HUNT_RUNG 칸마다 패 수 · HH_HUNT_DMG 넘은 칸마다 공격 곱.
+const Held := preload("res://tools/sim/ap/held_art.gd")
 const SETS := {"HH_HUNT_ARMOR": &"armor", "HH_HUNT_START": &"start_picks", "HH_HUNT_RUNG": &"rung_cards", "HH_HUNT_DMG": &"damage_growth"}
 var _kept: FoeHuntData  # 쥐고 있어야 바꾼 값이 남는다 (load는 아무도 안 쥐면 새로 읽는다)
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
@@ -81,6 +82,7 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 	FoeHunt.setup(hero, heroes, have, s)
 	SideMode.active = SideMode.HUNT
 	FoeHunt.stage_index = int(OS.get_environment("HH_HUNT_AT"))
+	RushAp.course = true  # 난이도가 판 가운데 바뀐다: 고른 난이도와 견주지 않는다
 	FoeHunt._aim()
 	if _film != "":
 		var g := FoeHunt.rung(FoeHunt.stage_index)
@@ -211,6 +213,8 @@ func _left_line(m: Node, run: FoeHuntRun) -> void:
 	print("[hunt-left] step %d level %d/%d draws %s foes %s | under %d nodes %d res %d objects %d mem %.0fMB t %.0f" % [FoeHunt.stage_index, int(run.rung["level"]),
 		m.spawner.difficulty_mode, run.rung["draws"], ",".join(FoeHuntPlan.names(run.rung)), m.spawner.get_child_count(), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), OS.get_static_memory_usage() / 1048576.0, m.state.elapsed])
+	if OS.get_environment("HH_HUNT_HELD") == "1":
+		Held.report(FoeHunt.stage_index)
 
 
 ## 촬영: 그리기 두 프레임마다 한 장 (세로 반 크기).

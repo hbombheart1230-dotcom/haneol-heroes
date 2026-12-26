@@ -44,7 +44,7 @@ static func level_of(m: Object) -> int:
 
 
 ## 묶음에서 n개 (씨앗 고정, 제어 상한·금지 짝을 지킨다). 묶음이 작아 다 못 채우면 채운 만큼.
-## loose: 제어 기술 수를 안 가린다 (적장 사냥의 대장: 갈수록 제 기술이 다 나온다. 셋 다 제어인 대장이 있어, 12-27).
+## loose: 제어 기술 수를 안 가린다 (적장 사냥의 대장: 갈수록 제 기술이 다 나온다. 이만주는 제어가 둘이라 셋째가 안 나왔다, 12-27).
 ## base: 보스 바탕 공격 (뽑기 아닌 것). 그 draw_tags와도 금지 짝이면 뽑지 않는다 (바탕 장치 ↔ 뽑기, 0.4.4).
 static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = [], loose: bool = false) -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []

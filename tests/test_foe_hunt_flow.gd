@@ -16,6 +16,9 @@ func after_test() -> void:
 	FoeHunt.stop()
 	SideMode.stop()
 	CardFree.on = false
+	SkillGrowthData.mode = -1  # 지옥까지 간 판이 다음 시험 묶음의 기술 단계로 새지 않게
+	SkillGrowthData.top_open = false
+	SynergyState.level = 0
 	SynergyState.reset()
 	GameTime.reset()
 	GameSettings.stage_picked = false
@@ -172,6 +175,8 @@ func test_nothing_of_the_last_commander_is_left() -> void:
 	var flag := sp.spawn_at(load("res://data/enemies/waegun_flag.tres"), Vector2(200, 0))
 	var made: Array = [flag, EnemyArrow.new(), GroundPatch.new(), TideLinger.new(), Node.new()]
 	for n: Node in made.slice(1):
+		if n is Node2D:
+			(n as Node2D).visible = false  # 자료 없이 세운 껍데기라 그리지 않는다
 		sp.add_child(n)
 		n.set_process(false)
 		n.set_physics_process(false)

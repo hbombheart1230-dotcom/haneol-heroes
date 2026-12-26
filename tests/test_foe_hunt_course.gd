@@ -89,7 +89,7 @@ func test_difficulty_follows_the_course() -> void:
 	assert_array(seen).is_equal([&"normal", &"hard", &"hell"])
 
 
-## 열두 대장 모두: 어려움 하나, 지옥 둘, 끝없는 구간 셋이 정말 뽑힌다 (셋 다 제어 기술인 대장도). 졸병을 부르기만 하는 기술은 빼고.
+## 열두 대장 모두: 어려움 하나, 지옥 둘, 끝없는 구간 셋이 정말 뽑힌다 (제어 기술이 둘인 이만주도). 졸병을 부르기만 하는 기술은 빼고.
 ## 보통 전장의 뽑기는 그대로.
 func test_every_commander_brings_all_its_skills_by_the_end() -> void:
 	_setup(3)
@@ -106,5 +106,5 @@ func test_every_commander_brings_all_its_skills_by_the_end() -> void:
 					short.append("%s 원함 %d 뽑힘 %d (가진 것 %d)" % [id, n, got, real])
 	assert_array(short).override_failure_message("\n".join(short)).is_empty()
 	FoeHunt.stop()
-	var mo: EnemyData = load(ix.boss_path("yodong_402"))
-	assert_int(BossDraw.picks_of(BossDraw.apply(mo, 1, 3, 3, 2)).size()).is_equal(1)
+	var li: EnemyData = load(ix.boss_path("four_garrisons_1443"))  # 제어 기술이 둘: 본편은 하나까지만
+	assert_int(BossDraw.picks_of(BossDraw.apply(li, 1, 3, 3, 2)).size()).is_equal(2)
