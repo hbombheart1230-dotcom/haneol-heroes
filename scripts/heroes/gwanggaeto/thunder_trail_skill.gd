@@ -222,7 +222,7 @@ class TrailRun extends SkillRun:
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
 			var stroke := storm.path_stroke(a, b, skill.width) if storm else []
-			if storm and (skill.beats > 2 or skill.width >= GwStorm.FILL_FROM):
+			if storm and skill.beats > 2:
 				storm.path_beat(stroke, skill.width)  # 패: 첫 타도 같은 획
 			elif storm:
 				storm.arc(a, b)  # 우르릉: 가는 번개

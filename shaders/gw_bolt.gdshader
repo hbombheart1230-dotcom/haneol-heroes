@@ -118,7 +118,7 @@ void vertex() {
 	if (k > 4.5) {
 		lit = live.x;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * 0.25 : half_px.w));
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
@@ -220,7 +220,7 @@ void fragment() {
 		line *= ends;
 	}
 	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
-		ends = clamp((head - s) / 0.36, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.2, 0.0, 1.0));
+		ends = clamp((head - s) / 0.12, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
 		b *= ends;
 		line *= ends;
 	}
