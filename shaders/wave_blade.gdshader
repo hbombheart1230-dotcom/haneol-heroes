@@ -5,10 +5,10 @@ shader_type canvas_item;
 
 uniform float half_w = 60.0;
 uniform float lag = 40.0;       // 초승달 끝이 가운데보다 뒤에 있는 px
-uniform float speed = 1250.0;
+uniform float speed = 1600.0;
 uniform float gone = 0.0;       // 날이 간 px (길 끝을 지나도 계속 는다)
-uniform float spray_dry = 0.26;
-uniform float spray_open = 11.0;
+uniform float spray_dry = 0.24;
+uniform float spray_open = 0.75;
 uniform float spray_a = 0.9;
 
 void fragment() {
@@ -18,10 +18,11 @@ void fragment() {
 	float st = n(vec2(UV.x * 0.0032 + seed, UV.y * 0.022 + side + seed * 2.0));  // 길을 따라 긴 붓결
 	float fi = n(vec2(UV.x * 0.011 + seed * 3.0, UV.y * 0.05 + side));
 	float dry = clamp(t / spray_dry, 0.0, 1.0);
-	float open = 0.18 + 0.68 * (1.0 - exp(-t * spray_open)) + (st - 0.5) * 0.22;  // 갈래의 자리: 벌어진다
-	float wide = mix(0.10, 0.24, dry);
+	float wob = n(vec2(UV.x * 0.0065 + side + seed * 5.0, seed)) - 0.5;
+	float open = 0.06 + 0.84 * pow(dry, spray_open) + wob * (0.12 + 0.5 * dry);  // 갈래의 자리: 벌어진다
+	float wide = mix(0.09, 0.30, dry);
 	float band = 1.0 - smoothstep(wide * 0.35, wide, abs(v - open));
-	float tear = smoothstep(dry * 0.75, dry * 0.75 + 0.16, st * 0.55 + fi * 0.45);  // 마르며 갈라진다
+	float tear = smoothstep(0.12 + dry * 0.62, 0.28 + dry * 0.62, st * 0.5 + fi * 0.5);  // 마르며 갈라진다
 	float on = step(0.0, t) * (1.0 - smoothstep(0.8, 1.0, dry)) * (1.0 - smoothstep(0.93, 1.0, v)) * smoothstep(0.0, 26.0, UV.x);
 	vec4 o = vec4(0.0);
 	float water = (1.0 - smoothstep(open - 0.1, open + 0.12, v)) * (1.0 - smoothstep(0.0, 0.55, dry)) * smoothstep(0.3, 0.55, st);

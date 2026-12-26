@@ -1,7 +1,7 @@
 class_name WaveBladeFx
 extends Node2D
 ## 물결을 타고 나가는 큰 초승달 하나 (32, WaveBladeData). 초승달 = 칼바람과 같은 한 획(BladeCutFx)이 길을 미끄러지고, 이 노드는 지나간 자리에
-## 갈라지는 흰 물보라를 그린다. 그리기 둘, 몸 아래. 날이 몸 가운데에 닿는 틀에 맞는다 (적마다 한 번). 고리·띠 없음.
+## 갈라지는 흰 물보라를 그린다. 그리기 둘 (날은 몸 위, 물보라는 몸 아래). 날이 몸 가운데에 닿는 틀에 맞는다 (적마다 한 번). 고리·띠 없음.
 
 const SHADER := preload("res://shaders/wave_blade.gdshader")
 
@@ -55,8 +55,7 @@ func _way(from: Vector2) -> float:
 
 func _dress(i: int) -> void:
 	rotation = dir.angle()
-	z_as_relative = false
-	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	SjBrushMesh.under(self)  # 물보라는 몸 아래, 날만 몸 위로 스친다
 	var m := d.cut.palette.material(SHADER)
 	m.set_shader_parameter("half_w", across * 0.5)
 	m.set_shader_parameter("lag", across * d.bend_k * d.cut.bow)
@@ -75,7 +74,9 @@ func _cut(parent: Node, c: BladeCutData, at: Vector2, flip: bool) -> BladeCutFx:
 	var bend := across * d.bend_k
 	var side := dir.orthogonal() * across * 0.5 * (1.0 if flip else -1.0)
 	var mid := at - dir * bend * 0.5
-	return BladeCutFx.play(parent, c, mid - side, mid + side, bend, dir)
+	var cut := BladeCutFx.play(parent, c, mid - side, mid + side, bend, dir)
+	cut.z_index = d.blade_z
+	return cut
 
 
 ## 날이 간 거리 (순수).
