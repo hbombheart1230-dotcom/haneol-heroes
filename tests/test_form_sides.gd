@@ -325,3 +325,16 @@ func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 	b2.apply(two[0])  # 물살
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
 	SynergyState.reset()
+
+
+## 물살은 변형이라 켜질 때 '짝이 맞았다' 띠가 뜨지 않는다 (짝패 둘에는 그대로 뜬다).
+func test_tide_form_shows_no_pair_banner_but_pair_cards_do() -> void:
+	SynergyState.reset()
+	var b := _build()
+	_finish(b, &"dash")
+	b.apply(FormSides.cards(b.hero, &"dash")[0])
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	assert_int(SynergyState.announce.size()).is_equal(0)
+	b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_wave")[0])
+	assert_int(SynergyState.announce.size()).is_equal(1)
+	SynergyState.reset()
