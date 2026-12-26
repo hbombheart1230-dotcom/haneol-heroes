@@ -25,6 +25,11 @@ static func reset() -> void:
 	_cur = {}
 	_old = {}
 	_alive = false
+	prepare()
+
+
+## 무대를 차리기 전에 (게임은 판 시작에 정예 자료를 베껴 두고 대장의 광폭 포효 때 그것을 부른다 — 뒤에 고치면 그 사본은 예전 0.45초).
+static func prepare() -> void:
 	if SPEAR_S > 0.0 and _spear == null:
 		_spear = load(SPEAR)
 		lengthen(_spear, SPEAR_S)
