@@ -43,6 +43,7 @@ func begin() -> void:
 	RenderingServer.canvas_item_set_draw_index(ev.get_canvas_item(), -1)  # 다른 장치(들불·불씨 예고) 아래에 (노드 차례는 그대로)
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("half_px", half())
+	m.set_shader_parameter("corner", ev.data.corner)
 	m.set_shader_parameter("way", Vector2.from_angle(turn()) if ev.data.shape == BattleEventData.Shape.ELLIPSE else Vector2.DOWN)
 	for s in _slides:
 		s.queue_free()
