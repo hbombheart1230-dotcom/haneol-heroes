@@ -155,5 +155,6 @@ func test_small_bolts_of_the_forms_stay_within_the_end() -> void:
 			for pos in at:
 				assert_float(pos.length()).override_failure_message("%s: 끝 밖에 벼락 그림" % form).is_less_equal(ctx.skill.reach_end())
 			if with_boss:
+				assert_int(at.size()).override_failure_message("%s: 잔벼락이 안 떨어짐" % form).is_greater(1)
 				assert_int(_hits(enemies[0])).is_greater(0)
 				assert_int(_hits(enemies[2])).is_equal(0)
