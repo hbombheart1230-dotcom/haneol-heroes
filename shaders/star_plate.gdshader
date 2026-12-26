@@ -85,7 +85,8 @@ void fragment() {
 		vec2 fine = vec2(textureLod(noise_tex, px / 110.0 - seed, 3.0).r, textureLod(noise_tex, px.yx / 101.0 + seed, 3.0).r) - 0.5;
 		float big = 51.0 * sqrt(half_px / 51.0);  // 조각은 폭보다 천천히 커진다: 넓어지면 조각이 늘어난다. 휘는 px는 그대로
 		vec2 plate = big * vec2(0.8, 0.56);          // 작고 촘촘하게: 크면 길 끝에 틈 몇 줄만 남아 잔가지로 보인다
-		vec2 u = (q + rough * 32.0 + fine * 26.0) / plate;  // 금이 곧은 변이 아니라 붓처럼 휜다 (사용자 12-26 "너무 각졌어")
+		vec2 bend = vec2(sin(q.y / 15.0 + seed * 9.0 + rough.x * 5.0), sin(q.x / 17.0 + seed * 5.0 + rough.y * 5.0)) * 6.5;  // 잔떨림이 아니라 길고 매끈한 물결
+		vec2 u = (q + rough * 25.0 + fine * 5.0 + bend) / plate;  // 금이 곧은 변이 아니라 붓처럼 휜다 (사용자 12-26 "너무 각졌어")
 		vec2 g = floor(u);
 		float f1 = 1e9;
 		float f2 = 1e9;
@@ -112,9 +113,9 @@ void fragment() {
 		}
 		vec2 to_a = a.xy / max(length(a.xy), 1.0);
 		vec2 to_b = b.xy / max(length(b.xy), 1.0);
-		float round_px = big * 0.34;  // 세 금이 만나는 꼭짓점을 둥글린다
+		float round_px = big * 0.24;  // 세 금이 만나는 꼭짓점을 둥글린다
 		float corner = max(round_px - (f3 - f2), 0.0) / round_px;
-		float edge = max(f2 - f1 - corner * corner * round_px * 0.25, 0.0) / max(length(to_a - to_b), 0.35);  // 틈까지 px
+		float edge = max(f2 - f1 - corner * corner * round_px * 0.2, 0.0) / max(length(to_a - to_b), 0.35);  // 틈까지 px
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
 		// 가장자리: 선 없이 바닥으로 스러진다
 		float worn = textureLod(noise_tex, px / 190.0 + seed, 3.0).r - 0.5;
@@ -142,7 +143,7 @@ void fragment() {
 		float hair = textureLod(noise_tex, vec2(along / 260.0 + pair * 7.0, edge / 26.0 + pair), 0.0).r;
 		float w = half_px * (0.05 * (1.0 - smoothstep(0.05, 0.95, far)) + 0.065) * (0.6 + 0.65 * pair) * (0.5 + press) * (1.0 + 0.35 * lit) * open;
 		float gate = smoothstep(0.5, 2.0, w) * soak;
-		float torn = edge + (hair - 0.5) * 5.0;  // 조각의 모서리는 부서진 흙처럼
+		float torn = edge + (hair - 0.5) * 2.5;  // 조각의 모서리는 부서진 흙처럼
 		float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, torn)) * 0.25 * gate;
 		o = vec4(pit.rgb * wall, wall) + o * (1.0 - wall);
 		float lip = smoothstep(w * 0.5 + 2.5, w * 0.5 + 5.0, torn) * (1.0 - smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, torn)) * max(0.2 - up * 0.8, 0.0) * 0.6 * gate;
