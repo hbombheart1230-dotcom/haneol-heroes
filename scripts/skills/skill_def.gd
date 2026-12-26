@@ -91,6 +91,8 @@ extends Resource
 ## 상한(SkillGrowthData.free_cap)과 고르기(StrongestFoe.fair에 reach_end()를 준다)가 함께 읽는다. 변형과 짝패도 같은 끝을 쓴다.
 ## 340보다 크면 맞는 순간 화면 안의 적만 맞는다 (SkillContext.hit). 좁은 부채(곧은 기술)는 긴 것의 끝 그대로.
 @export var range_end: float = 0.0
+## 넓게 장 수(0~4)마다 맞는 몫: 범위를 줄인 만큼 덜 걸리는 피해를 채운다 (12-26). 비면 그대로. 졸병에게만: 앞의 대장은 크기와 상관없이 다 맞아, 대장까지 채우면 채움이 끝나는 장에서 약해진다 (12-26 실측).
+@export var soldier_fill: PackedFloat32Array = PackedFloat32Array()
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
 ## (SkillGrowthData.scaled_def — int 칸은 +top_plus, PackedInt32Array는 끝 칸 +top_plus, String은 top_plus_text를 덧붙임).
 ## 한 번 치는 피해 숫자는 그대로 (개수만).
@@ -125,6 +127,13 @@ extends Resource
 
 ## 마무리 칼 박힘 (FinisherBite: 화면 멈칫·북·진동 한 번)을 첫 닿음이 아니라 박자의 마지막 타에 (쿵-쾅의 쾅, 광개토 뇌진격 시안 B 12-24).
 @export var bite_last_beat: bool = false
+
+
+## 넓게 장 수의 몫까지 셈한 피해 (SkillContext.hit이 한 번).
+func filled(dmg: int, en: Enemy) -> int:
+	if dmg <= 0 or soldier_fill.is_empty() or StrongestFoe.rank(en) != 0:
+		return dmg
+	return maxi(roundi(dmg * soldier_fill[mini(SkillGrowthData.get_default().wide_cards(vfx_level), soldier_fill.size() - 1)]), 1)
 
 
 ## 이 기술과 그 변형·짝패가 고르고 칠 수 있는 끝 (px).
