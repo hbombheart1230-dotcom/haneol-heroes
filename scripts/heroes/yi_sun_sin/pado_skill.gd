@@ -45,7 +45,8 @@ extends SkillDef
 ## 0보다 크면 지나간 길을 echo_delay초 뒤 한 번 더 벤다 (피해 = 한 번 총 피해 × 이 비율). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var echo_ratio: float = 0.0
 @export var echo_delay: float = 0.5
-@export var echo_bright: float = 0.6
+## 1.0 = 같은 밝기. 붓 띠는 밝기를 낮추면 옅어지지 않고 먹빛으로 검어진다 (12-26 세로 검은 줄), 그래서 낮추지 않는다.
+@export var echo_bright: float = 1.0
 @export_group("형 · 물길 남김 (사용자 12-13 '추천' 1)")
 ## 0보다 크면 파도격이 지나간 띠에 이 초만큼 물길(YiWaterPath)을 남긴다 — 다음 파도격마다 남은 물길이 다시 친다 (물길 따라).
 @export var leave_path_time: float = 0.0
@@ -126,7 +127,7 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
 			return
 		if tex and not big:
-			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
+			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰과 같은 밝기로 한 번 더
 		var first := true
 		ctx.remove_meta(HOLD_PUSH)
 		for en in ctx.enemies_near_segment(a, b, w * 0.5):
