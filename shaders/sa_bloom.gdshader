@@ -10,7 +10,7 @@ uniform vec4 mid : source_color = vec4(0.94, 0.52, 0.66, 1.0);
 uniform vec4 paper : source_color = vec4(0.985, 0.90, 0.875, 1.0);
 uniform vec4 pool : source_color = vec4(0.86, 0.36, 0.53, 1.0);  // 물이 고인 가장자리
 
-varying vec3 st;
+varying flat vec3 st;  // 씨앗이 경계 값이라 점마다 흔들리지 않게
 
 void vertex() {
 	st = COLOR.rgb;

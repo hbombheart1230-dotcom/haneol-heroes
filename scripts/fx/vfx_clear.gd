@@ -34,6 +34,8 @@ func step(delta: float) -> void:
 	_t += delta
 	for e in _items:
 		var it: Dictionary = e["it"]
+		if float(it["t"]) >= float(it["life"]):  # 이미 끝난 것은 건드리지 않는다
+			continue
 		it["t"] = minf(float(it["t"]) + delta * float(e["rate"]), float(it["life"]))
 	if _t <= _secs:
 		_find(get_parent() as VfxDecals)
