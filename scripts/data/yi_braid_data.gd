@@ -46,12 +46,13 @@ static var _d: YiBraidData
 @export var finish_crest: int = 0
 @export var crest_time: float = 0.15
 @export var crest_px: float = 34.0  ## 물마루가 이빨 앞에서 나아가는 거리
-@export var crest_k: float = 1.7  ## 물마루 너비 (머리 높이 대비)
+@export var crest_k: float = 2.2  ## 물마루 너비 (머리 높이 대비)
 ## 용 등 그림에서 잘라 쓰는 물마루: 첫 자리·다음 자리까지·너비·높이 (그림 대비).
 @export var crest_from: float = 0.2
 @export var crest_step: float = 0.125
 @export var crest_span: float = 0.16
-@export var crest_top: float = 0.4
+@export var crest_top: float = 0.46
+@export var crest_bend: float = 0.22  ## 초승달로 휘는 정도 (너비 대비)
 
 
 static func get_default() -> YiBraidData:

@@ -1,9 +1,9 @@
 extends SceneTree
-## 해룡참 많이 낱장 (32): 넓게·많이 장 수마다(SETS) 한 번씩, 어려움 단계. 대장 하나 + 졸병 열, 영웅 둘레 560px. 셋째 인자 empty = 멀리 있는 졸병 하나만.
+## 해룡참 많이 낱장 (32): 넓게·많이 장 수마다(SETS) 한 번씩, 어려움 단계. 대장 하나 + 졸병 열, 영웅 둘레 680px. 셋째 인자 empty = 멀리 있는 졸병 하나만.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/braid_clip.gd -- <out 폴더> [무대]. 한 벌 = 틀 SHOTS장 (쓰는 틀부터).
 ## 줄 (times.txt): "<벌> <틀> draws N process_ms M"
 
-const CROP := 560
+const CROP := 680
 const SHOTS := 30
 const SETS := ["0.0", "2.0", "4.0", "0.4", "4.4"]  ## 넓게.많이 장 수 (다섯째 인자부터 바꿀 수 있음)
 
