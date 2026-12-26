@@ -71,7 +71,7 @@ static func every_step(e: Enemy) -> bool:
 static func lively(e: Enemy) -> bool:
 	if every_step(e):
 		return true
-	if e.flash_left() > 0.0 or (e.launch != null and (e.launch.active() or e.launch.lift() > 0.0)) or AirJuggle.height(e) > 0.0 or e.has_meta(AirLook.RIDE) \
+	if e.flash_left() > 0.0 or (e.launch != null and (e.launch.active() or e.launch.lift() > 0.0)) or AirJuggle.height(e) > 0.0 \
 			or (e.reaction != null and e.reaction.is_moving()):  # 뜬 몸(띄우기·살짝 뜸·떨어지는 중)도 매 걸음
 		return true
 	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP:

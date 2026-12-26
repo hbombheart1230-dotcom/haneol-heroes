@@ -1,15 +1,14 @@
 class_name BrokenGround
 extends RefCounted
-## 짝패 '무너지는 땅' (32)의 판 나누기: 갈라 놓은 땅(원)을 큰 판 다섯으로 나눠 세 박자로 솟긴다 (하나 → 둘 → 가장 큰 둘), 친 데서 먼 쪽으로.
-## 그림(BrokenGroundFx)·판정(SynergyBrokenGround)·판에 실린 졸병의 그림(AirLook.ride)이 같은 것을 읽는다: 난수 없음. 순수 (시험).
+## 짝패 '무너지는 땅' (32)의 판 나누기: 갈라 놓은 땅(원)을 큰 판 다섯으로 나눈다. 내려찍는 순간 친 데서 먼 쪽으로 잇달아 솟아(하나 → 둘 → 가장 큰 둘) 한 덩어리로 섰다가 함께 꽂힌다.
+## 그림(BrokenGroundFx)과 판정(SynergyBrokenGround)이 같은 것을 읽는다: 난수 없음. 순수 (시험).
 
-const BEAT := 0.17   ## 박자 사이 (초)
+const BEAT := 0.07   ## 박자 사이 (초): 한 번에 솟는 한 덩어리로 읽히게 짧다
 const WAVE := BEAT * 2.0  ## 첫 박에서 마지막 박까지
-const RISE := 0.09   ## 솟는 동안, 꼭대기에 머무는 동안, 꽂히는 동안 (초)
-const STAND := 0.19
-const DROP := 0.09
-const UP := RISE + STAND  ## 판 위의 적이 맞는 동안
-const DOWN_AT := WAVE + UP + DROP  ## 마지막 판이 땅에 꽂히는 때
+const RISE := 0.08   ## 판 하나가 솟는 동안 (초)
+const FALL_AT := WAVE + RISE + 0.2  ## 다섯이 함께 떨어지기 시작하는 때
+const DROP := 0.09   ## 꽂히는 동안
+const DOWN_AT := FALL_AT + DROP  ## 땅에 꽂히는 때
 const HIGH: Array[float] = [95.0, 135.0, 195.0]  ## 박자마다 솟는 높이 (px)
 const LAST := 0.12   ## 마지막 두 판을 더 크게 (판 가르기의 덤, 반지름² 배)
 const REACH := 335.0 ## 판은 친 자리에서 여기까지 (기술을 낸 자리에서 340 안)
@@ -36,19 +35,6 @@ class Plate extends RefCounted:
 	## 이 자리가 들리는 몫 (밀고 온 쪽이 더 높다).
 	func tilt(v: Vector2) -> float:
 		return clampf(0.76 - 0.24 * (v - at).dot(way) / size, 0.45, 1.0)
-
-	## t초에 이 자리가 떠 있는 높이 (px).
-	func lift(v: Vector2, t: float) -> float:
-		return high * tilt(v) * BrokenGround.risen(t - when)
-
-
-## 솟은 몫 (솟은 뒤 a초): 벌컥 솟아 머물다가 점점 빨리 꽂힌다. 셰이더의 risen과 같은 셈.
-static func risen(a: float) -> float:
-	if a <= 0.0:
-		return 0.0
-	var k := 1.0 - minf(a / RISE, 1.0)
-	var d := clampf((a - UP) / DROP, 0.0, 1.0)
-	return (1.0 - k * k * k) * (1.0 - d * d)
 
 
 ## reach = 갈라진 땅의 반지름, hero = 친 자리 (땅 가운데에서의 px, 땅 밖일 수 있다). 반환: 솟는 차례대로 (닿은 땅이 없으면 빈 것).

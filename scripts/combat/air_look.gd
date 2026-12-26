@@ -10,7 +10,6 @@ extends RefCounted
 ## 데이터 AirJuggleData up_* 칸 (기본, 스위치 없음). 모두 그림 자리만 — 적 자리·판정은 땅 그대로.
 
 const SIDE := &"air_side"
-const RIDE := &"plate_ride"  # 솟은 땅판에 실린 높이 (px, 광개토 짝패 무너지는 땅)
 const GATE := &"air_gate"  # 그린 높이 몫 0~1 (끌려 오는 동안 낮게, AirJuggleData.pulled_lift)
 
 
@@ -19,23 +18,8 @@ static func on() -> bool:
 	return d.enabled
 
 
-## 솟은 땅판에 실린 만큼 그림만 올린다 (0 = 내려놓음). 자리·판정·행동은 그대로.
-static func ride(e: Enemy, px: float) -> void:
-	if px > 0.0:
-		e.set_meta(RIDE, px)
-	elif e.has_meta(RIDE):
-		e.remove_meta(RIDE)
-	e.queue_redraw()  # 발밑 그림자
-
-
-## 그린 높이 (px): 제가 뜬 높이와 실린 판 높이 가운데 큰 쪽.
+## 그린 높이 (px): 띄워 묶인 몸은 키워 그리고, 살짝 뜸은 그대로.
 static func height(e: Enemy) -> float:
-	var own := _own(e)
-	return maxf(own, float(e.get_meta(RIDE))) if e.has_meta(RIDE) else own
-
-
-## 띄워 묶인 몸은 키워 그리고, 살짝 뜸은 그대로.
-static func _own(e: Enemy) -> float:
 	var a := AirJuggle.of(e)
 	if a == null or a.h <= 0.0:
 		return 0.0
@@ -109,8 +93,6 @@ static func rise(e: Enemy) -> float:
 
 ## 발밑 그림자 [크기 배율, 진하기 배율]: 높이 뜰수록 작고 옅게 (자리는 땅 그대로).
 static func shadow(e: Enemy) -> Vector2:
-	if e.has_meta(RIDE):
-		return Vector2(1.0, 1.0 - minf(float(e.get_meta(RIDE)) / 30.0, 1.0))  # 판을 딛고 섰다: 땅에 남은 그림자는 거짓
 	var t := rise(e)
 	if t <= 0.0:
 		return Vector2.ONE

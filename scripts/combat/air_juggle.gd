@@ -163,6 +163,5 @@ static func flying(en: Enemy) -> bool:
 static func on_died(en: Enemy) -> void:
 	var a := of(en)
 	AirLook.land(en)
-	AirLook.ride(en, 0.0)
 	if a:
 		a.clear()

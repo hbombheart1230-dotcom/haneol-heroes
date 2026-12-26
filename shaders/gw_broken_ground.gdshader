@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리 구덩이로 무너진다.
-// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 같은 바닥이 어둡게 이어진 흙벽. 칠한 판은 나무 널빤지로 보였다 (12-26).
+// 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
+// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 뇌진격이 가른 땅의 바위 (rock_tex: 밝은 돌 턱에서 검은 바위로).
 // COLOR = (솟는 때, 높이 / TOP, 갈래, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -30,10 +30,11 @@ uniform vec2 over_step = vec2(0.001);
 uniform float t = 0.0;
 uniform float seed = 0.0;
 uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
-uniform float stand = 0.19;
+uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
-uniform vec4 soil : source_color = vec4(0.27, 0.17, 0.1, 1.0);
+uniform sampler2D rock_tex : filter_linear;
+uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 뇌진격 금의 밝은 턱
 
 const float TOP = 240.0;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -52,8 +53,8 @@ float risen(float a) {
 		return 0.0;
 	}
 	float k = min(a / up_time, 1.0);
-	float d = clamp((a - up_time - stand) / down_time, 0.0, 1.0);
-	return (1.0 - pow(1.0 - k, 3.0)) * (1.0 - d * d);  // BrokenGround.risen과 같은 셈
+	float d = clamp((t - fall_at) / down_time, 0.0, 1.0);
+	return (1.0 - pow(1.0 - k, 3.0)) * (1.0 - d * d);
 }
 
 vec3 ground(vec2 p) {
@@ -90,35 +91,24 @@ void vertex() {
 
 void fragment() {
 	float n = texture(noise_tex, px / 95.0 + seed).r;
-	float fine = texture(noise_tex, px / 34.0 - seed).r;
-	float gone = clamp((own - up_time - stand) / down_time, 0.0, 1.0);  // 무너지는 몫
-	float after = max(own - up_time - stand - down_time, 0.0);
+	float after = max(t - fall_at - down_time, 0.0);
 	vec4 o = vec4(0.0);
 	if (own > 0.0) {
-		if (kind < 0.5) {  // 판이 빠져나간 구덩이: 가운데가 깊고, 무너진 뒤 메워진다
-			float a = smoothstep(0.0, 0.16, inner + (n - 0.5) * 0.2) * (0.62 + 0.25 * n) * min(own / 0.05, 1.0) * mix(1.0, 0.5, gone) * (1.0 - smoothstep(0.03, 0.34, after + (fine - 0.5) * 0.1));
-			o = vec4(mix(soil.rgb * 0.6, pit.rgb, smoothstep(0.05, 0.4, inner)) * a, a);
-		} else if (kind < 1.5) {  // 드러난 땅속: 가로로 층진 흙 세 겹, 위 모서리에 밝은 가는 선. 아래는 먹으로 잠긴다
-			float wave = (texture(noise_tex, vec2(px.x / 150.0, 0.3) + seed).r - 0.5) * 26.0;
-			float deep = inner * wall + wave;  // 윗면에서 내려온 깊이 (px)
-			float grain = texture(noise_tex, vec2(px.x / 90.0, deep / 9.0) + seed).r;  // 옆으로 누운 결
-			float edge = 2.0 + 5.0 * (fine - 0.5);
-			vec3 top = ground(px) * 0.8 + 0.03;
-			vec3 c = mix(top, soil.rgb * 1.55, smoothstep(16.0 - edge, 16.0 + edge, deep));
-			c = mix(c, soil.rgb * 0.8, smoothstep(50.0 - edge, 50.0 + edge, deep));
-			c = mix(c, soil.rgb * 1.15, smoothstep(88.0 - edge, 88.0 + edge, deep));
-			c *= 0.82 + 0.36 * grain + 0.16 * mark;
-			c = mix(c, pit.rgb, smoothstep(0.55, 1.0, inner) * 0.8);
-			c = mix(c, min(ground(px) * 1.5 + 0.16, vec3(1.0)), 1.0 - smoothstep(2.0, 4.0, inner * wall));
-			float a = step(2.0, wall) * (1.0 - smoothstep(0.86, 1.0, inner + (grain - 0.5) * 0.3));
+		if (kind < 1.5) {  // 드러난 땅속: 뇌진격 구덩이 벽의 바위 그림. 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
+			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
+			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
+			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
+			vec3 c = vec3(1.06, 1.0, 0.95) * v * (1.0 + 0.2 * mark);
+			c = mix(c, lip.rgb, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
+			c = mix(c, pit.rgb, smoothstep(0.6, 1.0, inner) * 0.7);
+			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
-		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라지고, 부서진 가장자리에 고르지 않은 먹 선
+		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
 			vec3 c = ground(px);
 			float lit = mix(1.6, 1.12, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
-			float rim = inner + (fine - 0.5) * 0.1;
-			c = mix(pit.rgb, c, max(smoothstep(0.015, 0.05, rim), after * 6.0));
-			float a = smoothstep(0.0, 0.2, rise + gone) * (1.0 - smoothstep(0.06, 0.34, after + (fine - 0.5) * 0.1));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
+			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
 			o = vec4(c * a, a);
 		}
 	}

@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 짝패 '무너지는 땅' (32): 정복자가 가른 땅에 뇌진격을 쳐야만 일어난다. 솟는 판 위의 적이 한 번씩, 닿은 데서 가까운 판부터.
+## 짝패 '무너지는 땅' (32): 정복자가 가른 땅에 뇌진격을 쳐야만 일어난다. 솟는 판 위의 적이 한 번씩.
 
 const DT := 1.0 / 60.0
 const FULL := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"conq_power": 3, &"conq_wide": 3, &"major_restamp": 1}
@@ -44,12 +44,12 @@ func _art(kind: Script) -> Array:
 	return ctx.fx.get_parent().find_children("*", "Node2D", true, false).filter(func(n: Node) -> bool: return n.get_script() == kind)
 
 
-## 판 다섯이 세 박자 (하나 → 둘 → 가장 큰 둘), 모두 친 자리에서 340 안. 모든 자리에 임자가 있고 그 자리는 그 판의 그림 안.
+## 판 다섯이 잇달아 (하나 → 둘 → 가장 큰 둘) 한 덩어리로, 모두 친 자리에서 340 안. 모든 자리에 임자가 있고 그 자리는 그 판의 그림 안.
 func test_five_plates_in_three_beats_cover_the_ground() -> void:
 	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(-200, 0), Vector2(0, 260)]:
 		var plates := BrokenGround.plan(270.0, from)
 		assert_array(plates.map(func(p: BrokenGround.Plate) -> int: return p.beat)).is_equal([0, 1, 1, 2, 2])
-		assert_float(plates[-1].when).is_between(0.3, 0.4)
+		assert_float(plates[-1].when).is_less(0.2)
 		var size := func(p: BrokenGround.Plate) -> float:
 			var a := 0.0
 			for i in p.shape.size():
@@ -83,7 +83,7 @@ func test_late_comer_on_a_fallen_plate_is_safe() -> void:
 	var c := _fresh()
 	c.skill = SkillGrowthData.get_default().scaled_def(rb.hero.kit.tap)
 	var run := SynergyState.on_cast(c, 1.0) as SynergyBrokenGround.BreakRun
-	while run._t < 0.4:
+	while run._t < BrokenGround.FALL_AT + 0.02:
 		await _run([run], 1)
 	var late := _foe(Vector2(-190, 10), SOLDIER)
 	await _run([run], 40)
@@ -135,7 +135,7 @@ func test_ground_waits_five_seconds_then_closes() -> void:
 	assert_int(_art(GwQuakeGround).size()).is_equal(0)
 
 
-## 졸병은 그림만 판에 실려 솟았다 내려오고 (자리는 그대로) 대장은 피해만. 땅 밖의 적과 340 밖의 적은 안 맞는다. 먼 판은 늦게.
+## 졸병도 대장도 피해만, 자리는 그대로. 땅 밖의 적과 340 밖의 적은 안 맞는다. 내려찍고 0.2초 안에 다 맞는다.
 func test_who_is_hit() -> void:
 	var rb := _build(GW, {&"pair_ground": 1})
 	_layer()
@@ -153,14 +153,11 @@ func test_who_is_hit() -> void:
 	called[0].skill = q
 	var run := SynergyState.on_cast(called[0], 1.0)
 	assert_object(run).is_not_null()
-	await _run([run], 21)
+	await _run([run], 21)  # 뛰어오름 0.12초 + 물결
 	assert_int(int(near.get_meta(&"n"))).is_equal(1)
-	assert_int(int(boss.get_meta(&"n"))).is_equal(0)
-	assert_float(AirLook.height(near)).is_greater(30.0)
-	assert_bool(AirJuggle.flying(near)).is_false()
+	assert_int(int(boss.get_meta(&"n"))).is_equal(1)
 	await _run([run], 50)
 	assert_int(int(near.get_meta(&"n"))).is_equal(1)
-	assert_float(AirLook.height(near) + AirLook.height(boss)).is_equal(0.0)
 	assert_vector(near.global_position).is_equal(Vector2(-150, 60))
 	assert_int(int(boss.get_meta(&"n"))).is_equal(1)
 	assert_int(int(away.get_meta(&"n"))).is_equal(0)

@@ -1,8 +1,8 @@
 class_name SynergyBrokenGround
 extends SynergyCall
 ## 광개토 짝패 '무너지는 땅' (32): 정복자(counter)가 갈라 놓은 땅이 남아 있을 때 그 위에 뇌진격(tap)을 치면,
-## 닿은 데서부터 큰 판 다섯이 세 박자로 솟구쳤다가 꽂힌다 (BrokenGround가 나누고 BrokenGroundFx가 그린다). 갈라 놓은 땅이 없으면 아무 일도 없다.
-## 솟는 판 위의 적이 한 번씩 맞는다: 졸병은 판에 실려 함께 솟았다 떨어지고 (그림만), 정예는 밀리고, 중장과 대장은 피해만. 한 번 쓴 땅은 없어진다.
+## 내려찍는 순간 큰 판 다섯이 한 덩어리로 솟았다가 꽂힌다 (BrokenGround가 나누고 BrokenGroundFx가 그린다). 갈라 놓은 땅이 없으면 아무 일도 없다.
+## 솟는 판 위의 적이 한 번씩 맞는다: 졸병은 뇌진격이 이미 띄웠으니 피해만, 정예는 밀리고, 중장과 대장은 피해만. 한 번 쓴 땅은 없어진다.
 ## 피해 = 뇌진격 피해 × call_mult (정예부터는 strong_mult).
 
 const META := &"broken_ground"
@@ -82,8 +82,6 @@ class BreakRun extends SkillRun:
 	var reach := 0.0
 	var _t := 0.0
 	var _done := {}
-	var _riding := {}  # 판에 실린 졸병 → 그 판
-	var _shook := false
 
 	func _init(p_eff: SynergyBrokenGround, c: SkillContext, q: QuakeSkill) -> void:
 		eff = p_eff
@@ -91,14 +89,15 @@ class BreakRun extends SkillRun:
 		for k: StringName in [&"player", &"world", &"fx", &"enemy_source", &"hit_stop_enabled"]:
 			ctx.set(k, c.get(k))
 		ctx.skill = q
-		left = q.beat_interval + (q.land_delay() if BodyMotion.owns(c.player, q) else 0.0)
+		left = q.land_delay() if BodyMotion.owns(c.player, q) else 0.0  # 내려찍는 바로 그 순간
 		cancelled = true
 
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
-			return _end()
+			finished = true
+			return true
 		left -= delta
 		if left > 0.0:
 			return false
@@ -111,41 +110,16 @@ class BreakRun extends SkillRun:
 				continue
 			_done[en.get_instance_id()] = true
 			_strike(en)
-		_ride()
-		if not _shook and _t >= BrokenGround.DOWN_AT:  # 마지막 판이 꽂힌다
-			_shook = true
+		if _t >= BrokenGround.DOWN_AT:  # 다섯이 함께 꽂힌다
+			finished = true
 			ctx.shake(0.6)
 			if Feedback.instance:
 				Feedback.instance.play(&"rumble", 0.0)
-		return _end() if _shook else false
-
-	## 솟은 판 위의 졸병을 그 판 높이로 그린다 (자리·판정·행동은 땅 그대로). 한 판에 실리면 그 판이 꽂힐 때까지.
-	func _ride() -> void:
-		for en in ctx.enemies_in_radius(center, reach):
-			if AirJuggle.lift_scale(en) <= 0.0:
-				continue
-			var spot := en.global_position - center
-			var p: BrokenGround.Plate = _riding.get(en)
-			if p == null:
-				p = BrokenGround.owner(plates, spot)
-				if not _up(p) or en.global_position.distance_to(hit_at) > StrongestFoe.PICK:
-					continue
-				_riding[en] = p
-			AirLook.ride(en, p.lift(spot, _t))
-			if _t > p.when + BrokenGround.UP + BrokenGround.DROP:
-				_riding.erase(en)
-
-	func _end() -> bool:
-		for en: Variant in _riding:
-			if is_instance_valid(en):
-				AirLook.ride(en, 0.0)
-		_riding.clear()
-		finished = true
-		return true
+		return finished
 
 	## 이 판이 지금 솟아 있나 (무너져 내린 판에 뒤늦게 들어온 적은 안 맞는다).
 	func _up(p: BrokenGround.Plate) -> bool:
-		return _t >= p.when and _t - p.when <= BrokenGround.UP
+		return _t >= p.when and _t <= BrokenGround.FALL_AT
 
 	## 친 자리가 갈라진 땅에 닿았으면 판을 나눈다.
 	func _open() -> bool:
@@ -176,4 +150,7 @@ class BreakRun extends SkillRun:
 			ComboSteps.push_out(en, ctx.player.global_position, eff.push_px, 0.0)
 
 	func cancel() -> bool:
-		return false if finished else _end()
+		if finished:
+			return false
+		finished = true
+		return true
