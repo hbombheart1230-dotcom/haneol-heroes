@@ -250,7 +250,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
 		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
 		at.y -= up * 13.0
-		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole))
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole)) * (1.0 - 0.6 * wide * smoothstep(0.5, 1.0, f / whole))  # 먼 끝은 가늘게 빠진다 (반듯한 열십자로 보이지 않게)
 		s.pair(at - n, at + n, grain(f / whole, wide), data.tint, data.tint)
 		if float(i) >= shown:
 			break
