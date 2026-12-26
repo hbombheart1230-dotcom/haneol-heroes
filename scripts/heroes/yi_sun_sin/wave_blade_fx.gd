@@ -124,10 +124,9 @@ func _strike() -> void:
 		if _seen.has(id) or absf(off.y) > across * 0.5 * d.hit_k or off.x < -d.back or off.x > length or off.x > front() - lag(off.y):
 			continue
 		_seen[id] = true
-		ctx.set_meta(PadoSkill.HOLD_PUSH, true)  # 앞의 둘은 밀지 않는다: 밀려나면 다음 초승달이 헛친다
-		if last:
-			ctx.remove_meta(PadoSkill.HOLD_PUSH)
-		if ctx.hit(en, damage, last and not fresh, HitReaction.Power.BIG if last else HitReaction.Power.LIGHT):
+		var big := CritterSwat.is_boss_tier(en)
+		ctx.set_meta(PadoSkill.HOLD_PUSH, true)  # 떼를 흩지 않는다: 밀려나면 다음 초승달과 칼바람이 헛친다 (12-26 잰 값: 떼 0.97배로 줄었다)
+		if ctx.hit(en, damage if big else roundi(damage * d.crowd_k), last and not fresh, HitReaction.Power.BIG if last and big else HitReaction.Power.LIGHT):
 			hits += 1
 			fresh = true
 
