@@ -15,8 +15,8 @@ const HAIRS := [[-0.36, 0.26, 0.22, -0.3, 0.5], [0.37, 0.24, 0.3, -0.12, 0.46], 
 const TAILS: Array[int] = [0, 1, 2, 3]  ## 넓게 1~4장: 끝에서 갈라지는 가는 획
 const FAN: Array[float] = [-0.16, 0.14, -0.04]
 const OUT: Array[float] = [0.75, 0.62, 0.95]
-## 완성의 세 갈래: 앞으로, 위로 (폭의 몫), 굵기
-const FORKS: Array[Vector3] = [Vector3(1.4, 1.05, 0.5), Vector3(1.55, 0.72, 0.34), Vector3(1.15, 1.22, 0.24)]
+## 완성의 붓끝: 첫 획이 크게 치켜 올라가고, 그 끝에서 둘이 갈라져 나온다. 앞으로, 위로 (폭의 몫), 굵기, 갈라지는 자리 (첫 획의 몫)
+const FORKS: Array[Vector4] = [Vector4(1.4, 1.1, 0.62, 0.0), Vector4(1.62, 0.74, 0.34, 0.5), Vector4(1.08, 1.2, 0.22, 0.58)]
 const GONE := 0.16          ## 다음 번짐이 오면 걷히는 초
 
 var way := PackedVector2Array()
@@ -65,7 +65,11 @@ func _plan(to: Vector2, cards: int, whole: bool) -> void:
 		var up := lift(dir)
 		for f in FORKS:
 			var tip := to + (dir * f.x + up * f.y) * wide
-			forks.append(SaBrushBatch.curve(PackedVector2Array([to - dir * wide * 0.45, to + (dir * f.x * 0.5 + up * f.y * 0.08) * wide, to + (dir * f.x * 0.86 + up * f.y * 0.42) * wide, tip]), 5))
+			if forks.is_empty():
+				forks.append(SaBrushBatch.curve(PackedVector2Array([to - dir * wide * 0.45, to + (dir * f.x * 0.5 + up * f.y * 0.06) * wide, to + (dir * f.x * 0.86 + up * f.y * 0.4) * wide, tip]), 5))
+			else:
+				var root := SaBrushBatch.along(forks[0], f.w)
+				forks.append(SaBrushBatch.arc(root - dir * wide * 0.12, tip, 0.14 * signf(dir.cross(up)), 10))
 		return
 	for i in TAILS[mini(cards, TAILS.size()) - 1]:
 		var root := to + dir * wide * 0.05
@@ -111,6 +115,7 @@ func _paint() -> void:
 	for t in tails:
 		b.ribbon(t, wide * 0.16, Color(wet, DARK * 0.8 * a), 0.0, late)
 	for i in forks.size():
-		b.ribbon(forks[i], wide * FORKS[i].z, Color(pale, 0.62 * a), 0.0, sqrt(late))  # 옅은 붓결 위에 짙은 심
-		b.ribbon(forks[i], wide * FORKS[i].z * 0.5, Color(wet, DARK * a), 0.0, sqrt(late) * 0.92)
+		var grow := sqrt(late) if i == 0 else clampf(late * 2.0 - 1.0, 0.0, 1.0)  # 첫 획이 오른 뒤 갈라진다
+		b.ribbon(forks[i], wide * FORKS[i].z, Color(pale, 0.62 * a), 0.0, grow)  # 옅은 붓결 위에 짙은 심
+		b.ribbon(forks[i], wide * FORKS[i].z * 0.5, Color(wet, DARK * a), 0.0, grow * 0.94)
 	b.flush(_low, SaBrushBatch.LINE)
