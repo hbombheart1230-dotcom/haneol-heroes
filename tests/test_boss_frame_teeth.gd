@@ -225,6 +225,23 @@ func test_chain_read_keeps_min_tell() -> void:
 	assert_float(a._windup_total).is_equal_approx(FRAME.chain_min_tell, 0.001)  # 0.25가 아니라 0.45
 
 
+## 와키 세 자락 둘째 타 (12-26): 보통에서만 읽혀도 0.60초, 어려움·지옥과 셋째 타는 0.45초 그대로.
+func test_second_cut_keeps_its_own_floor_on_normal() -> void:
+	var two: EnemyAttackData = BOSS.patterns[0].follow_up
+	for x: Array in [[two, 0, 0.6], [two, 1, FRAME.chain_min_tell], [two, 2, FRAME.chain_min_tell], [two.follow_up, 0, FRAME.chain_min_tell]]:
+		var b := _boss()
+		b.difficulty_mode = x[1]
+		player._since_dash_start = 0.3
+		player.grant_invulnerability(0.15)
+		var a := b.attack
+		a.data = x[0]
+		a._chained = true
+		assert_bool(a.begin_windup(b.global_position, player)).is_true()
+		EnemyActions.on_windup(b)
+		assert_float(a._windup_total).is_equal_approx(x[2], 0.001)
+	assert_float(BossFrameRead.own_floor(two, 0, 0.45, 0.5)).is_equal_approx(0.5, 0.001)  # 적힌 예고보다 길게는 안 한다
+
+
 func test_step_after_recover_only_when_free() -> void:
 	var b := _boss()
 	var a := b.attack

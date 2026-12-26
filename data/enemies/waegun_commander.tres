@@ -119,6 +119,7 @@ commit = SubResource("Commit_combo")
 ; 12-22 피할 틈 1장: 예고 .45 → .90, 회복 .155·틈 .40 → .268 (실판 .51 — 2→3타 1.36초 그대로: 큰 마지막 타 앞 숨 고르기, 메인 12-22)
 script = ExtResource("2_attack")
 resource_name = "duel_combo2"
+read_floor_by_level = PackedFloat32Array(0.6)
 kind = 3
 move_name = "부채바람 세 자락"
 sweep_side = -1

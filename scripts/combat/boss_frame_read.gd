@@ -37,6 +37,7 @@ static func aim(e: Enemy) -> void:
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
 	lo = raised(lo, a._timer, floor_for(a.data.move_name, PULL_ONLY, PULL_FLOOR))
+	lo = own_floor(a.data, e.difficulty_mode, lo, a._timer)
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
 		w = land_windup(invuln_left(p), f, lo)  # 몫 피해 수는 착지 맞춤에서도 chain_min_tell 바닥 (12-16 메인 승인: 3연 베기 2타 0.18초)
@@ -50,6 +51,12 @@ static func aim(e: Enemy) -> void:
 		if to_p.length_squared() > 0.01:
 			a.aim_dir = to_p.normalized()
 	a._was_inside = a.contains(p.global_position)
+
+
+## 그 타만의 예고 바닥 (EnemyAttackData.read_floor_by_level): 틀 바닥 lo보다 길면 그것, 적힌 예고 windup보다 길게는 안 한다.
+static func own_floor(d: EnemyAttackData, mode: int, lo: float, windup: float) -> float:
+	var own := d.read_floor_by_level[mode] if mode >= 0 and mode < d.read_floor_by_level.size() else 0.0
+	return maxf(lo, minf(own, windup))
 
 
 ## 공정한 이어치기 타는 보통에서 내닫기를 읽혀도 예고가 그대로 (겨눔은 AttackTrack·EnemyLeap이 따라간다). 어려움부터는 읽는다 —

@@ -100,6 +100,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
 ## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
 @export var fair_link: bool = false
+## 내닫기를 읽혀 줄어도 이보다 짧아지지 않는 예고 (초). 순번 = 난이도, 없는 칸·0 = 틀 바닥 그대로. 적힌 예고보다 늘이지는 않는다
+## (12-26 와키 세 자락 둘째 타: 보통에서 0.46초로 당겨진 것만 몰려 맞았다, BossFrameRead.aim).
+@export var read_floor_by_level: PackedFloat32Array = PackedFloat32Array()
 
 
 ## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
