@@ -28,13 +28,13 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 		rig.list.append(rig.enemy(_tough("elite_warrior_captain"), Vector2(0, -120)))
 	if ground == "중장병":
 		rig.list.append(rig.enemy(_tough("waegun_heavy"), Vector2(0, -120)))
-	if ground in ["떼", "섞임"]:
+	if ground in ["떼", "섞임", "중장떼"]:
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
 	var boss: Enemy = null
 	var big := [0]
-	if ground in ["섞임", "대장"]:
-		boss = rig.enemy(_tough("waegun_commander"), Vector2(0, -120))
+	if ground in ["섞임", "대장", "중장떼"]:
+		boss = rig.enemy(_tough("waegun_heavy" if ground == "중장떼" else "waegun_commander"), Vector2(0, -120))
 		rig.list.append(boss)
 		boss.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
 			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
@@ -65,11 +65,12 @@ const BOSS_PLUM_29 := 594
 const ELITE_WAS := [2692, 9247]
 const HEAVY_WAS := [8201, 5990]
 const CROWD_29 := [3695, 3167]
+const BESIDE_HEAVY_29 := [9653, 2948]  ## 중장병 하나 + 졸병 다섯에서 졸병이 받은 피해 (29, 씨 열둘)
 
 
 func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 	SkillGrowthData.mode = 0
-	for ground: String in ["떼", "섞임", "정예", "중장병", "대장"]:
+	for ground: String in ["떼", "섞임", "정예", "중장병", "대장", "중장떼"]:
 		for plum: bool in [false, true]:
 			var last := {"dmg": 0, "boss": 0, "mean": 0.0}
 			var i := 1 if plum else 0
@@ -88,6 +89,8 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 				if hand == "완성" and ground == "떼":
 					assert_int(sum["dmg"]).is_greater(last["dmg"])
 					assert_float(float(sum["dmg"]) / CROWD_29[i]).is_between(1.3, 2.0)
+				if hand == "완성" and ground == "중장떼":  # 큰 벌레가 중장병에 묶여도 졸병은 29만큼 (메인 12-26)
+					assert_float(float(sum["dmg"]) / BESIDE_HEAVY_29[i]).is_between([0.85, 1.0][i], [1.2, 1.6][i])
 				if hand == "완성" and ground == "정예":
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
 				if hand == "완성" and ground == "중장병":
