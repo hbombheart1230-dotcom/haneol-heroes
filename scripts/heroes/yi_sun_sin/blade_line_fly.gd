@@ -12,23 +12,26 @@ const GAP := 0.1
 const BREATH := 0.12
 const SIZES := [0.6, 0.75, 0.9]
 const FINAL_K := 1.2  ## 막타 크기 (셋째 0.9와 차이를 크게)
-const WIDTH_K := 0.95  ## 맞는 폭 = 막타 초승달 보이는 폭(현) × 이 값
+const WIDTH_K := 0.9  ## 맞는 폭 = 막타 초승달 보이는 폭(현) × 이 값 + 적 몸 어림 ON_LINE_PAD×2 (보이는 폭의 90~105%)
+const ON_LINE_PAD := 8.0
 
 static var _cache: Dictionary = {}
 
 
 ## total초 뒤 막타 판정 순간 (cast 시작 기준). 앞 셋은 막타 날아감이 시작되기 BREATH 전부터 0.1초 간격으로 출발.
-static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, total: float, dmg_hit: Callable) -> void:
-	if s.look == null or s.look.crescent == null or ctx == null:
+static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, total: float, dmg_hit: Callable, draw := true) -> void:
+	if ctx == null:
 		return
-	var l := s.look.crescent
-	for j in 3:
+	var l: YiCrescentData = s.look.crescent if s.look != null else null
+	draw = draw and l != null
+	for j in (3 if draw else 0):
 		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
 		_later(ctx, start, func() -> void:
 			_fly(s, ctx, _data(l.last, FLY), center, dir, SIZES[j], FLY))
 	_later(ctx, total, func() -> void:
-		_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, FINAL_K, FINAL_FLY)
-		_trace(s, ctx, center, dir)
+		if draw:
+			_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, FINAL_K, FINAL_FLY)
+			_trace(s, ctx, center, dir)
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
@@ -54,11 +57,14 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 	var speed := (s.line_len - FROM) / FINAL_FLY
 	var splashed := [false]
 	for en in ctx.enemies_in_radius(center, s.line_len + 40.0):
-		var along := (en.global_position - center).dot(dir)
+		var rel := en.global_position - center
+		var along := rel.dot(dir)
 		if along < 0.0 or along > s.line_len:
 			continue
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
-		TickDelay.after(ctx.player, maxf(along - FROM, 0.0) / speed, func() -> void:
+		var r := s.radius * FINAL_K
+		var lag := r - sqrt(maxf(r * r - minf(absf(rel.dot(dir.orthogonal())), r) ** 2, 0.0))  # 초승달 호는 옆으로 갈수록 배보다 뒤: 그림이 그 자리를 지날 때 맞는다
+		TickDelay.after(ctx.player, maxf(along - FROM + lag, 0.0) / speed, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
 			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return

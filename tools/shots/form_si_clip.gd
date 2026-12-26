@@ -1,12 +1,12 @@
 extends SceneTree
 ## 사임당 변형 견줌 (32): 완성 / 쓸어버리기 / 몰아치기를 같은 자리·같은 적으로 한 번씩. 720px 네모 jpg.
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash> [무대=chochungdo] [졸병 수=14] [fight = 대장이 실제로 공격한다 (예고가 보이나, 셋째 몰아치기만 길게)]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/form_si_clip.gd -- <out 폴더> <tap|dash|charge|counter> [무대=chochungdo] [졸병 수=14] [fight = 대장이 실제로 공격한다 (예고가 보이나, 셋째 몰아치기만 길게)]
 ## 파일 <모드>_<쓴 뒤 ms>.jpg, times.txt ("<모드> <ms> draws N"). 변형은 패의 값을 넣어 게임과 같은 길로 나간다.
 
 const MODES := ["full", "sweep", "focus"]
-const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH}
+const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
 const DASH := [Vector2(-170, -60), Vector2(110, -60)]  ## 내달린 길 (떼 앞을 가로질러)
-const LEN := {&"tap": 130, &"dash": 170}
+const LEN := {&"tap": 130, &"dash": 170, &"charge": 170, &"counter": 170}
 
 
 func _initialize() -> void:
@@ -49,7 +49,7 @@ func _run() -> void:
 	ShotStage.move_hero(main, spot)
 	var lines := PackedStringArray()
 	FxLayer.numbers_hidden = true
-	for mode: String in (["focus"] if fight else MODES):
+	for mode: String in (["focus"] if fight else MODES + (["chase"] if slot in [&"charge", &"counter"] else [])):  # chase = 몰아치기를 진짜로 움직이는 대장에게
 		for g in [Enemy.GROUP, CritterSkill.GROUP]:
 			for n in get_nodes_in_group(g):
 				n.queue_free()
@@ -58,7 +58,7 @@ func _run() -> void:
 				n.queue_free()
 		for i in 20:
 			await process_frame
-		var mid := spot + Vector2(0, -170)
+		var mid := spot + (Vector2(130, -60) if mode == "chase" else Vector2(0, -170))  # 움직이는 대장은 영웅 옆에 (낱장 위로 잘리지 않게)
 		var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), mid)
 		var foes: Array[Enemy] = [boss]
 		for i in crowd:
@@ -66,19 +66,20 @@ func _run() -> void:
 			d.xp = 0
 			foes.append(spawner.spawn_at(d, mid + Vector2.from_angle(TAU * i / float(crowd) + 0.3) * (175.0 + 85.0 * (i % 2))))
 		for e in foes:
-			if not (fight and e == boss):
+			if not ((fight or mode == "chase") and e == boss):
 				e.speed_mult = 0.0
 				e.attack = null
-				e.set_physics_process(false)  # 제자리에 선 적 (셋을 같은 자리에서 견준다)
+				e.set_physics_process(slot in [&"charge", &"counter"] and e != boss)  # 화폭·매화는 졸병이 튕기는 것까지 본다. 제자리에 선 적 (셋을 같은 자리에서 견준다)
 			e.health.max = 9999999
 			e.health.current = 9999999
 		for i in 20:
 			await process_frame
 		player.facing = Vector2.UP
 		var def := caster.def_of(SLOTS[slot])
-		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"]]:
+		for row: Array in [[&"flutter_ratio", &"critter_flutter", "sweep"], [&"prey_ratio", &"major_focus", "focus"], [&"spatter_ratio", &"ink_spatter", "sweep"], [&"burst_ratio", &"major_cloud", "focus"],
+				[&"unroll_ratio", &"canvas_unroll", "sweep"], [&"clamp_ratio", &"canvas_clamp", "focus"], [&"branch_ratio", &"plum_branch", "sweep"], [&"rain_ratio", &"plum_rain", "focus"]]:
 			if row[0] in def:  # 패의 값 그대로 (게임과 같은 길)
-				def.set(row[0], _ratio(b, row[0], row[1]) if mode == row[2] else 0.0)
+				def.set(row[0], _ratio(b, row[0], row[1]) if row[2] == ("focus" if mode == "chase" else mode) else 0.0)
 		if &"one_target" in def:
 			def.set(&"one_target", 1 if mode == "focus" else 0)
 		VfxRng.seed_for_test(5)
@@ -90,7 +91,7 @@ func _run() -> void:
 				if slot == &"dash":
 					player.set("_dash_start_pos", spot + DASH[0])
 					player.global_position = spot + DASH[1]
-				caster.cast(SLOTS[slot], 0.0)
+				caster.cast(SLOTS[slot], 1.0 if slot == &"charge" else 0.0)
 			await RenderingServer.frame_post_draw
 			clock += main.get_process_delta_time()
 			var ms := int(f * 1000.0 / 60.0)
@@ -98,7 +99,7 @@ func _run() -> void:
 			if f % 5 == 0:
 				var img := root.get_texture().get_image()
 				var k := img.get_width() / root.get_visible_rect().size.x
-				var at := root.get_canvas_transform() * mid * k
+				var at := root.get_canvas_transform() * (mid.lerp(spot, 0.6) + Vector2(0, -110.0 if slot == &"counter" and mode in ["focus", "chase"] else 0.0) if slot in [&"charge", &"counter"] else mid) * k
 				var side := img.get_width()
 				img.get_region(Rect2i(0, clampi(int(at.y) - side / 2, 0, img.get_height() - side), side, side)).save_jpg("%s/%s_%04d.jpg" % [out, mode, ms], 0.9)
 		print("[박자] %s 틀 %d = %.2f초" % [mode, int(LEN[slot]), clock])

@@ -287,6 +287,94 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_spatter_0")])
 
+[sub_resource type="Resource" id="Mod_canvas_unroll_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"unroll_ratio"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Up_canvas_unroll"]
+script = ExtResource("2_up")
+id = &"canvas_unroll"
+form_of = &"charge"
+side = &"sweep"
+line = "감긴 먹이 휘몰아쳐 풀린다"
+title = "화폭 · 풀리는 화폭"
+description = "감겼던 먹이 도로 풀리며
+바깥까지 휩쓴다"
+icon = ExtResource("icon_major_twin")
+color = Color(0.55, 0.3, 0.62, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_unroll_0")])
+
+[sub_resource type="Resource" id="Mod_canvas_clamp_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"clamp_ratio"
+op = 0
+value = 1.15
+
+[sub_resource type="Resource" id="Up_canvas_clamp"]
+script = ExtResource("2_up")
+id = &"canvas_clamp"
+form_of = &"charge"
+side = &"focus"
+line = "감긴 먹이 센 적을 조인다"
+title = "화폭 · 조이는 화폭"
+description = "먹이 가장 센 적을 감아 돌며
+꽉 조인다"
+icon = ExtResource("icon_major_screen")
+color = Color(0.55, 0.3, 0.62, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_clamp_0")])
+
+[sub_resource type="Resource" id="Mod_plum_branch_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"branch_ratio"
+op = 0
+value = 0.67
+
+[sub_resource type="Resource" id="Up_plum_branch"]
+script = ExtResource("2_up")
+id = &"plum_branch"
+form_of = &"counter"
+side = &"sweep"
+line = "꽃잎이 옆 적에게 튄다"
+title = "매화 · 튀는 꽃잎"
+description = "매화 가지가 옆 적으로 뻗어
+꽃잎이 거듭 튄다"
+icon = ExtResource("icon_major_petal_hop")
+color = Color(0.85, 0.4, 0.55, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_branch_0")])
+
+[sub_resource type="Resource" id="Mod_plum_rain_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"rain_ratio"
+op = 0
+value = 0.55
+
+[sub_resource type="Resource" id="Up_plum_rain"]
+script = ExtResource("2_up")
+id = &"plum_rain"
+form_of = &"counter"
+side = &"focus"
+line = "꽃잎이 센 적에게 쏟아진다"
+title = "매화 · 꽃비"
+description = "꽃잎이 가장 센 적 위로 모여
+한꺼번에 쏟아진다"
+icon = ExtResource("icon_major_petals")
+color = Color(0.85, 0.4, 0.55, 1)
+max_stacks = 1
+weight = 0.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_rain_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain")])

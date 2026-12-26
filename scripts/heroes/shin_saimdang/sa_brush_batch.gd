@@ -7,6 +7,7 @@ const VIOLET := Color(0.47, 0.24, 0.66)
 const LIGHT := Color(0.86, 0.74, 0.98)
 const LINE := preload("res://assets/vfx/brush_line.png")
 const STROKE := preload("res://assets/vfx/brush_stroke.png")
+const STREAK := preload("res://assets/vfx/ink_streak.png")  ## 갈필 결
 const SPLAT := preload("res://assets/vfx/brush_splat.png")
 const WING := preload("res://assets/vfx/butterfly.png")
 
@@ -38,6 +39,12 @@ func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, t
 			idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
 
 
+## 먹 튐 한 번: 터지며 커지고 옅어진다 (age = 튄 뒤 초). SPLAT으로 flush.
+func splat(at: Vector2, size: Vector2, turn: float, age: float, c: Color) -> void:
+	if age >= 0.0:
+		piece(at, size * lerpf(0.6, 1.0, minf(sqrt(age / 0.09), 1.0)), turn, Color(c, c.a * (1.0 - clampf((age - 0.1) / 0.35, 0.0, 1.0))))
+
+
 ## 그림 조각 하나 (가운데 at, 크기 size, 도는 각 turn).
 func piece(at: Vector2, size: Vector2, turn: float, c: Color) -> void:
 	if c.a <= 0.01:
@@ -62,6 +69,18 @@ static func arc(a: Vector2, b: Vector2, bend: float, n: int = 12) -> PackedVecto
 	for i in n + 1:
 		var u := float(i) / n
 		out.append(a.lerp(mid, u).lerp(mid.lerp(b, u), u))
+	return out
+
+
+## 점들을 부드럽게 잇는 휜 길 (Catmull-Rom).
+static func curve(p: PackedVector2Array, n: int = 5) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in p.size() - 1:
+		var a := p[i - 1] if i > 0 else 2.0 * p[0] - p[1]
+		var d := p[i + 2] if i + 2 < p.size() else 2.0 * p[-1] - p[-2]
+		for j in n:
+			out.append(p[i].cubic_interpolate(p[i + 1], a, d, float(j) / n))
+	out.append(p[-1])
 	return out
 
 

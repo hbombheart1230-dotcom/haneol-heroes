@@ -154,3 +154,16 @@ func test_nothing_comes_after_a_fall_or_a_new_zone() -> void:
 		assert_int(int(foe.get_meta(&"n"))).override_failure_message(what).is_equal(1 if what == "그대로" else 0)
 		for n in fx:
 			n.free()
+
+
+## 그림자가 이미 지나간 자리로 걸어 들어온 적은 맞지 않고, 아직 안 지난 자리의 적은 맞는다.
+func test_turn_does_not_hit_where_it_has_already_passed() -> void:
+	var r := _finish(&"sundial_turn", [[Vector2(900, 0), SOLDIER], [Vector2(901, 0), SOLDIER]])
+	var fx: SundialTurnFx = r.fx
+	_run(fx, fx.d.turn_grow + fx.d.turn_time * 0.5)
+	var now := fx.turned(fx._t)
+	assert_float(now).is_between(2.0, 4.5)
+	r.foes[0].global_position = Vector2.from_angle(fx.start_ang + fx.dir_sign * now * 0.4) * 150.0
+	r.foes[1].global_position = Vector2.from_angle(fx.start_ang + fx.dir_sign * (now + 1.0)) * 150.0
+	_run(fx, 3.0)
+	assert_array(_hits(r)).is_equal([0, 1])
