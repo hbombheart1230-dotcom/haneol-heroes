@@ -139,7 +139,8 @@ func reaches(off: Vector2, body: float) -> bool:
 
 
 func _strike() -> void:
-	for en in ctx.enemies_near_segment(global_position - dir * d.back, global_position + dir * length, across * 0.5):
+	var near := ctx.enemies_near_segment(global_position - dir * d.back, global_position + dir * length, across * 0.5)
+	for en in StrongestFoe.fair(near, global_position):  # 나간 자리에서 340 안, 화면 안의 적만
 		var id := en.get_instance_id()
 		var off := (en.global_position - global_position).rotated(-dir.angle())
 		if _seen.has(id) or not reaches(off, SkillContext.edge_of(en) if CritterSwat.is_boss_tier(en) else 0.0):

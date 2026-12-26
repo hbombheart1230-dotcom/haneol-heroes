@@ -211,6 +211,15 @@ func test_a_boss_grazed_by_the_blade_is_hit_and_soldiers_stay() -> void:
 	assert_vector(enemies[1].global_position).is_equal_approx(Vector2(150, 0), Vector2.ONE)
 
 
+## 340 밖의 대장은 몸이 걸쳐도 맞지 않는다 (StrongestFoe.fair).
+func test_nobody_past_the_reach_is_hit() -> void:
+	var run := _start([])
+	_foe(Vector2(StrongestFoe.PICK + 6.0, 0), BOSS)
+	_foe(Vector2(StrongestFoe.PICK - 6.0, 0), BOSS)
+	_roll(run, 2.0)
+	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 3])
+
+
 ## 물보라 셰이더는 판을 시작할 때 데운다 (싸우다 처음 그려져 멈칫하지 않게).
 func test_the_spray_is_warmed_at_the_start() -> void:
 	assert_array(FxWarmup.collect([YI])["flow"]).contains([WaveBladeFx.SHADER, BladeCutFx.SHADER])
