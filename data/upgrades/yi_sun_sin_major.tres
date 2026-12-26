@@ -198,12 +198,19 @@ property = &"follow_boss_k"
 op = 1
 value = 8.0
 
+[sub_resource type="Resource" id="Mod_major_trail_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_time"
+op = 0
+value = 0.0
+
 [sub_resource type="Resource" id="Mod_major_trail_c0"]
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_ratio"
-op = 1
-value = 0.5
+op = 0
+value = 0.45
 
 [sub_resource type="Resource" id="Mod_major_trail_c1"]
 script = ExtResource("3_mod")
@@ -241,9 +248,9 @@ chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), S
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"shade_ratio"
+property = &"leave_path_time"
 op = 0
-value = 0.9
+value = 4.0
 
 [sub_resource type="Resource" id="Up_major_trail"]
 script = ExtResource("2_up")
@@ -262,7 +269,7 @@ weight = 0.0
 auto = true
 word = "지난 길도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c2"), SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1")])
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
@@ -413,6 +420,13 @@ word = "부서지는 용"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
 chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_c0"), SubResource("Mod_sign_storm_c1"), SubResource("Mod_sign_storm_c2"), SubResource("Mod_sign_storm_c3")])
 
+[sub_resource type="Resource" id="Mod_major_tide_c0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_time"
+op = 0
+value = 4.0
+
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -428,6 +442,7 @@ icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0")])
 
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")

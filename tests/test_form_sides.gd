@@ -280,3 +280,28 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 8, "gwanggaeto": 8}[id]
 		assert_int(seen).is_greater_equal(least)
 	assert_array(dead).override_failure_message("골라도 아무것도 안 바뀌는 변형: %s" % str(dead)).is_empty()
+
+
+## 파도격 완성은 31 그대로 지난 길만 벤다 (분신 없음). 분신은 '그림자 베기'를 골랐을 때만, 그때 지난 길은 꺼진다. 물살을 골라도 분신 없음 (메인 12-27).
+func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
+	var b := _build()
+	_finish(b, &"dash")
+	var sk := b.hero.kit.dash as PadoSkill
+	assert_float(sk.shade_ratio).is_equal(0.0)
+	assert_float(sk.leave_path_time).is_equal(4.0)
+	var two := FormSides.cards(b.hero, &"dash")
+	var tide: UpgradeDef = two[0]
+	var shadow: UpgradeDef = two[1]
+	assert_str(String(shadow.id)).is_equal("major_trail")
+	var b2 := _build()
+	_finish(b2, &"dash")
+	b2.apply(shadow)
+	var sk2 := b2.hero.kit.dash as PadoSkill
+	assert_float(sk2.shade_ratio).is_greater(0.0)
+	assert_float(sk2.leave_path_time).is_equal(0.0)
+	var b3 := _build()
+	_finish(b3, &"dash")
+	b3.apply(tide)
+	var sk3 := b3.hero.kit.dash as PadoSkill
+	assert_float(sk3.shade_ratio).is_equal(0.0)
+	assert_float(sk3.leave_path_time).is_equal(4.0)
