@@ -96,9 +96,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			ComboSteps.push_out(en, center, final_launch, final_knockback)
 			ctx.hit(en, _vs(en, last), true), _swing)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
-		if not is_line():
-			for k in n - 1:
-				BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
+		for k in n - 1:  # 외줄기도 잔 칼의 칼줄을 그린다 (피해가 그림 없이 들어가지 않게, 검토 12-26)
+			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
 		if side_cuts > 0:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):

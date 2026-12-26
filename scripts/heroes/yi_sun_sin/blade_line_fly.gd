@@ -64,14 +64,14 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
 		var r := s.radius * FINAL_K
 		var lag := r - sqrt(maxf(r * r - minf(absf(rel.dot(dir.orthogonal())), r) ** 2, 0.0))  # 초승달 호는 옆으로 갈수록 배보다 뒤: 그림이 그 자리를 지날 때 맞는다
-		TickDelay.after(ctx.player, maxf(along - FROM + lag, 0.0) / speed, func() -> void:
+		TickDelay.after(ctx.player, minf(maxf(along - FROM + lag, 0.0) / speed, FINAL_FLY), func() -> void:  # 그림이 멎는 틀(FINAL_FLY) 뒤로 넘기지 않는다
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
 			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if not s.on_line(center, dir, who.global_position):
 				return  # 비켜섰다
 			dmg_hit.call(who)
-			if not splashed[0] and s.vfx_hit != null:
+			if not splashed[0] and s.vfx_hit != null and not (who.reaction != null and who.reaction.is_down()):  # 누운 몸이 첫 먹 튐을 가져가지 않는다
 				splashed[0] = true
 				Feedback.vfx_burst(s.vfx_hit, who.global_position, dir, s.vfx_level))
 
