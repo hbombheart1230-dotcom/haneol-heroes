@@ -6,6 +6,9 @@ extends Node2D
 
 const SHADER := preload("res://shaders/gw_deep_seal.gdshader")
 const SEAL := preload("res://assets/vfx/gw_seal.png")
+## 땅에 박힘 갈래(soil_cut)는 따로 둔 셰이더에만 있다: enemy_live에 같이 두면 S20에서 큰 3D 적이 +10ms (shaders/enemy_live_body.gdshaderinc 머리 주석).
+const LIVE := preload("res://shaders/enemy_live.gdshader")
+const LIVE_SOIL := preload("res://shaders/enemy_live_soil.gdshader")
 const META := &"deep_seal"
 const FLAT := 0.86    ## 땅에 누운 옥새: 세로를 이만큼
 const PRESS := 0.05   ## 찍히는 시간 (초)
@@ -188,7 +191,7 @@ func _show() -> void:
 func _free_body() -> void:
 	if _cut and not (is_instance_valid(foe) and is_instance_valid(foe.sprite) and foe.sprite.material == _cut):  # 갈아 끼워진 사이 새 옥새가 맡았어도 제가 가린 재질은 제가 되돌린다
 		_cut.set_shader_parameter(&"water_uv", 2.0)
-		_cut.set_shader_parameter(&"soil_cut", 0.0)
+		_soil(_cut, 0.0)
 		_cut = null
 	if not is_instance_valid(foe) or not foe.has_meta(META) or MetaRef.live(foe, META) != self:
 		return
@@ -213,10 +216,10 @@ func _line(uv: float) -> void:
 	var m := foe.sprite.material as ShaderMaterial if is_instance_valid(foe.sprite) else null
 	if _cut and _cut != m:  # 표시(AnswerMark)가 재질을 갈아 끼웠다: 되돌아올 재질에 가린 자리가 남지 않게
 		_cut.set_shader_parameter(&"water_uv", 2.0)
-		_cut.set_shader_parameter(&"soil_cut", 0.0)
+		_soil(_cut, 0.0)
 	_cut = m
 	if m:
-		m.set_shader_parameter(&"soil_cut", held() if uv < 1.5 and not foe.has_meta(PilsalIceSink.META) else 0.0)
+		_soil(m, held() if uv < 1.5 and not foe.has_meta(PilsalIceSink.META) else 0.0)
 
 
 func _draw() -> void:
@@ -224,3 +227,14 @@ func _draw() -> void:
 		return
 	var half := (Vector2(size, size * FLAT) * 0.5 + Vector2.ONE * EDGE) * 1.35
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
+
+
+## 박힌 만큼(0이면 평소 셰이더로 되돌린다). 3D 적(enemy_live) 재질만 바꾼다: 값은 이름으로 이어져 그대로 남는다.
+static func _soil(m: ShaderMaterial, amount: float) -> void:
+	if m == null:
+		return
+	if m.shader == LIVE or m.shader == LIVE_SOIL:
+		var want: Shader = LIVE_SOIL if amount > 0.0 else LIVE
+		if m.shader != want:
+			m.shader = want
+	m.set_shader_parameter(&"soil_cut", amount)

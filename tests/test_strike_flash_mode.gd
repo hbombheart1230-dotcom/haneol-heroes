@@ -93,7 +93,7 @@ func test_same_amber_pop_then_rim_on_every_difficulty() -> void:
 
 ## 두 셰이더가 같은 빛을 푼다 (색 하나, 빨강 아님).
 func test_both_enemy_shaders_read_the_strike_light() -> void:
-	for f: String in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
+	for f: String in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live_body.gdshaderinc"]:
 		var code := FileAccess.get_file_as_string(f)
 		assert_str(code).contains("strike_on = step(3.5, COLOR.a)").contains("vec4(1.0, 0.72, 0.2, 1.0)")
 

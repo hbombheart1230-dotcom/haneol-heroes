@@ -48,7 +48,7 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 					if not (s[5] as Array).is_empty():
 						_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
 				if now >= float(s[1]):
-					_begin_rush(s, now, d)
+					_begin_rush(e, s, now, d)
 		Phase.RUSH:
 			if now >= float(s[1]):
 				_to_rest(e, s, now, d)
@@ -84,7 +84,7 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 				near.append(o)
 	s[0] = Phase.CUE
 	s[1] = now + d.cue_time
-	var called := BeatCall.pick(heard, now, d)
+	var called := BeatCall.pick(heard, now, d) if BeatCall.seen(e, d) else []
 	near = heard.filter(func(o: Enemy) -> bool: return called.has(GruntSquads.squad_of(o.brain.id)) if BeatCall.waits(o) else near.has(o))
 	s[2] = near
 	s[3] = e.health.current
@@ -105,10 +105,11 @@ static func _crouch(list: Array) -> void:
 			en.reaction.jolt(Vector2.DOWN, TroopFlinch.data().crouch_deep)
 
 
-static func _begin_rush(s: Array, now: float, d: TroopMoraleData) -> void:
+static func _begin_rush(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
 	s[0] = Phase.RUSH
 	s[1] = now + d.rush_time
-	BeatCall.go(s[5], now, d)
+	if not (s[5] as Array).is_empty() or BeatCall.seen(e, d):  # 안 보이는 북은 다음 무리를 앞당기지도 않는다
+		BeatCall.go(s[5], now, d)
 	s[5] = []
 	for o: Variant in s[2]:
 		var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병

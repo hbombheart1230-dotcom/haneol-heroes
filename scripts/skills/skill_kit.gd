@@ -77,7 +77,8 @@ extends Resource
 @export var gesture_still_max: float = 0.25
 ## 모으기 첫 1/stages 동안(SkillGesture.drag_cancel_time) 누른 곳에서 이 거리(px) 넘게 끌면 모으기를 버리고 걷는다
 ## (사용자 12-13 M1 "이동하려 했는데 써짐"). 첫 칸은 더 일찍 차지만(떼면 나감) 이 시간은 그대로. 그 뒤엔 멀리 끌어도 조준만 (다 모은 조준이 풀리지 않게). 0이면 끔.
-@export var gesture_charge_cancel_drag: float = 90.0
+## 12-26 사용자 결정으로 끔 (90 → 0), 폴드 기록에서 75번 중 11번이 이것으로 취소됨. 다시 켜려면 90.
+@export var gesture_charge_cancel_drag: float = 0.0
 ## 제자리 누름이 이 시간(초) 넘으면 모으기 고리가 옅게 차오르기 시작 (모으기 시작 전에도 반응이 보이게, 실제 시작 시점은 그대로).
 ## 연타 탭(이보다 짧음)에는 보이지 않는다.
 @export var gesture_pre_ring_from: float = 0.12
