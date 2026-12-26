@@ -4,6 +4,7 @@ shader_type canvas_item;
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform vec2 half_px = vec2(300.0, 200.0);  // 맞는 넓이의 절반
+uniform float corner = 0.0;  // 맞는 자리의 둥근 모서리 px (BattleEventData.corner)
 uniform vec2 way = vec2(0.0, 1.0);
 uniform float run = 0.0;   // 흐른 px (소용돌이는 라디안)
 uniform float grow = 0.0;  // 예고 0 → 1
@@ -16,15 +17,25 @@ float at_px(vec2 p, float l) {
 	return n(p * 0.107 / l);
 }
 
-// 맞는 네모의 둘레까지 (px, 안이 +): 모서리를 둥글리고 들쭉날쭉하게. 바깥 8, 안 14를 넘지 않는다.
+const float OUT = 40.0;  // 둘레가 맞는 자리 밖으로 부푸는 끝 px (EventArt.OUT_SNOW가 이보다 크다)
+
+// 맞는 자리의 둘레까지 px (안이 +, EventPlan.round_px와 같은 식).
+float round_px(vec2 p) {
+	vec2 q = abs(p) - half_px + vec2(corner);
+	return corner - length(max(q, vec2(0.0))) - min(max(q.x, q.y), 0.0);
+}
+
+// 눈 더미의 둘레까지 (px, 안이 +): 양옆은 둥근 혀, 위아래는 가운데가 부푼 굽이라 곧은 변이 없다 (12-26).
+// 맞는 자리보다 바깥으로 부푼다: 안으로는 어디서나 14를 넘지 않아 눈이 없는데 맞는 자리가 없다.
 float ragged(vec2 p) {
 	vec2 q = abs(p) - half_px;
 	float hard = -(length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0));
-	vec2 c = q + vec2(40.0);
-	float soft = 40.0 - length(max(c, vec2(0.0))) - min(max(c.x, c.y), 0.0);
-	float rag = (at_px(p + seed * 900.0, 70.0) - 0.5) * 60.0 + (at_px(p + seed * 500.0, 18.0) - 0.5) * 26.0;
-	rag = rag > 0.0 ? 8.0 * tanh(rag / 8.0) : 14.0 * tanh(rag / 14.0);
-	return clamp(soft + rag, hard - 14.0, hard + 8.0);
+	float mid = 1.0 - min(abs(p.x) / half_px.x, 1.0);
+	vec2 c = q - vec2(16.0, 6.0 + 16.0 * mid) + vec2(92.0);
+	float soft = 92.0 - length(max(c, vec2(0.0))) - min(max(c.x, c.y), 0.0);
+	float rag = (at_px(p + seed * 900.0, 120.0) - 0.5) * 62.0 + (at_px(p + seed * 500.0, 34.0) - 0.5) * 34.0 + (at_px(p + seed * 300.0, 13.0) - 0.5) * 12.0;
+	rag = rag > 0.0 ? 22.0 * tanh(rag / 22.0) : 20.0 * tanh(rag / 20.0);
+	return clamp(soft + rag, round_px(p) - 14.0, hard + OUT);
 }
 
 // 눈 더미의 높낮이: 큰 굽이와 잔 덩이.
@@ -35,7 +46,8 @@ float heap(vec2 q) {
 void fragment() {
 	vec2 p = UV;
 	float d = ragged(p);
-	float e = (p.y + half_px.y) / (2.0 * half_px.y);  // 0 = 위 끝
+	float tall = half_px.y + OUT;
+	float e = (p.y + tall) / (2.0 * tall);  // 0 = 위 끝
 	float lag = (at_px(vec2(p.x, seed * 700.0), 46.0) - 0.5) * 0.9;
 	float cover = smoothstep(-2.0, 5.0, d);
 	float left = smoothstep(0.0, 0.12, e + lag * 0.6 + 0.3 - gone * 1.7);
@@ -58,7 +70,7 @@ void fragment() {
 	}
 	// 눈 더미: 앞머리는 큰 혀와 잔 혀로 들쭉날쭉, 칠 때 맞는 끝까지 찬다
 	float lobe = (1.0 - at_px(vec2(p.x, seed * 400.0), 62.0)) * 70.0 + (1.0 - at_px(vec2(p.x, seed * 900.0), 17.0)) * 22.0;
-	float f = -half_px.y + fall * (2.0 * half_px.y + 10.0) - p.y - lobe * (1.0 - fall * fall);
+	float f = -tall + fall * (2.0 * tall + 10.0) - p.y - lobe * (1.0 - fall * fall);
 	float pile = smoothstep(0.0, 3.0, f) * cover * left * step(0.001, fall);
 	if (pile > 0.0) {
 		vec2 q = p - vec2(0.0, fall * half_px.y * 0.9);

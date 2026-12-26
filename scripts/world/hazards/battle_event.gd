@@ -219,7 +219,7 @@ func _draw_rim() -> void:
 				InkPaint.ring(rim, s, data.radius * (1.0 - 0.7 * t), Color(c, (0.35 + 0.4 * t) * data.rim_alpha / RIM_ALPHA_BASE))
 			_:
 				var half := _half_size()
-				rim.draw_set_transform(s, angle if data.shape == BattleEventData.Shape.LINE else 0.0, Vector2.ONE)
+				rim.draw_set_transform(s, angle if data.shape != BattleEventData.Shape.AREA else 0.0, Vector2.ONE)
 				InkPaint.edge(rim, -half.x, half.x, -half.y, data.rim_width, c)
 				InkPaint.edge(rim, -half.x, half.x, half.y, data.rim_width, c)
 				InkPaint.edge(rim, -half.x * t, half.x * t, 0.0, data.rim_width * 0.6, Color(c, 0.5 * data.rim_alpha / RIM_ALPHA_BASE))
@@ -237,7 +237,7 @@ func _shape_fill(ci: CanvasItem, s: Vector2, col: Color, seed: float) -> void:
 		InkPaint.wash(ci, s, data.radius, col)
 		return
 	var half := _half_size()
-	ci.draw_set_transform(s, angle if data.shape == BattleEventData.Shape.LINE else 0.0, Vector2.ONE)
+	ci.draw_set_transform(s, angle if data.shape != BattleEventData.Shape.AREA else 0.0, Vector2.ONE)
 	InkPaint.brush_fill(ci, Rect2(-half, half * 2.0), col, seed)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
