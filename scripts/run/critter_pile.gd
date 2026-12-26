@@ -21,6 +21,64 @@ const ONE_FAR := 700.0
 const ONE := &"critter_one_target"
 
 
+## 변형 (32): 물지 못하거나 털려 흩어진 나비의 입이 그 적에게 모인 힘으로 남는다 (HELD_FOR초, 매화를 내면 쓰고 비운다).
+## 영웅 메타 {적 id: {ref, n, at, watch}}: 적마다 따로라, 대장이 숨은 사이 다른 적을 물어도 대장에게 모은 힘은 남는다.
+const HELD := &"critter_held"
+const HELD_FOR := 6.0
+
+
+static func keep(player: Node, en: Enemy, bites: float) -> void:
+	if player == null or not is_instance_valid(en):
+		return
+	if not player.has_meta(HELD):
+		player.set_meta(HELD, {})
+	var all: Dictionary = player.get_meta(HELD)
+	for k: int in all.keys():
+		if all[k]["ref"].get_ref() == null:
+			all.erase(k)
+	var id := en.get_instance_id()
+	var n := held(player, en) + bites
+	if not all.has(id):
+		all[id] = {"ref": weakref(en), "watch": false}
+	all[id]["n"] = n
+	all[id]["at"] = EnemyAttack.now_sec()
+	if not all[id]["watch"]:
+		all[id]["watch"] = true
+		_watch(player, id)
+
+
+## 벌레가 다 털린 뒤에도 남은 힘이 있는 동안 문턱 표식과 매화 창을 이어 준다 (붙은 벌레가 하던 일). 적마다 하나만 돈다.
+static func _watch(player: Node, id: int) -> void:
+	TickDelay.after(player, 0.2, func() -> void:
+		var all: Dictionary = player.get_meta(HELD, {})
+		if not all.has(id):
+			return
+		var en := all[id]["ref"].get_ref() as Enemy
+		if en and en.health.is_alive() and held(player, en) > 0.0:
+			open_on_stagger(player, en)
+			note_stack(player as Node2D)
+			_watch(player, id)
+		else:
+			all.erase(id))
+
+
+static func held(player: Node, en: Enemy) -> float:
+	if player == null or en == null or not player.has_meta(HELD):
+		return 0.0
+	var h: Dictionary = (player.get_meta(HELD) as Dictionary).get(en.get_instance_id(), {})
+	return float(h["n"]) if not h.is_empty() and h["ref"].get_ref() == en and EnemyAttack.now_sec() - float(h["at"]) <= HELD_FOR else 0.0
+
+
+## 이 적에게 모인 힘 전부: 붙은 벌레 + 남은 입.
+static func power(tree: SceneTree, player: Node2D, en: Enemy) -> float:
+	return strength(on_body(tree, player, en), player) + held(player, en) / _base(player)
+
+
+static func _base(player: Node2D) -> float:
+	var c := (player as Player).hero.kit.tap as CritterSkill if player is Player and (player as Player).hero else null
+	return maxf(c.bites_base if c else 4, 1.0)
+
+
 ## 이 영웅의 풀벌레 중 en에 붙어 있는(닿는 거리) 것들.
 static func on_body(tree: SceneTree, player: Node2D, en: Enemy) -> Array[SummonCritter]:
 	var out: Array[SummonCritter] = []
@@ -51,6 +109,11 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 		if k > best_n:
 			best_n = k
 			best = en
+	for h: Dictionary in (player.get_meta(HELD) as Dictionary).values() if player and player.has_meta(HELD) else []:  # 남은 힘이 더 큰 적이 있으면 그쪽 (정예에 한 마리 붙었다고 대장에게 모은 힘을 잃지 않게)
+		var en := h["ref"].get_ref() as Enemy
+		if en and en != best and en.health.is_alive() and held(player, en) > 0.0 and not EnemyLeap.is_hidden(en) \
+				and player.global_position.distance_to(en.global_position) <= ONE_FAR and (best == null or power(tree, player, en) > power(tree, player, best)):
+			best = en
 	return best
 
 
@@ -62,7 +125,7 @@ static func note_stack(player: Node2D) -> void:
 	_stack_at = now
 	var tree := player.get_tree()
 	var en := fullest(tree, player)
-	on_stack.call(en, floori(strength(on_body(tree, player, en), player)) if en else 0, rule(player).pile_need)
+	on_stack.call(en, floori(power(tree, player, en)) if en else 0, rule(player).pile_need)
 
 
 ## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).
@@ -94,11 +157,10 @@ static func rule(player: Variant = null) -> CritterPileData:
 ## 모인 힘 = 붙은 벌레들의 입을 모두 더해 패 없는 벌레 몇 마리 몫인지 (한 입 더 고른 벌레는 1마리보다 크게 센다). 문턱·나비 세기·크기가 이것으로.
 ## 센 적은 벌레가 다 물기 전에 털어 내므로, 늘어난 입이 나비로 돌아온다.
 static func strength(pile: Array[SummonCritter], player: Node2D) -> float:
-	var c := (player as Player).hero.kit.tap as CritterSkill if player is Player and (player as Player).hero else null
 	var bites := 0
 	for s in pile:
 		bites += s.pile_bites if s.pile_bites > 0 else s.bites
-	return float(bites) / maxf(c.bites_base if c else 4, 1.0)
+	return float(bites) / _base(player)
 
 
 ## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
@@ -127,7 +189,7 @@ static func open_on_stagger(player: Node, en: Enemy) -> bool:
 	if r == null or player == null or en == null or not is_instance_valid(en) or en.reaction == null or not en.reaction.is_staggered() or rank(en) < 2:
 		return false
 	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
-	if caster == null or caster.is_counter_open() or strength(on_body(player.get_tree(), player, en), player) < r.pile_need:
+	if caster == null or caster.is_counter_open() or power(player.get_tree(), player, en) < r.pile_need:
 		return false
 	caster.open_counter(r.stagger_open)
 	return true
@@ -157,12 +219,12 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		return 0
 	var pile := on_body(tree, ctx.player, en)
 	var per := 0.0
-	var full := strength(pile, ctx.player)
+	var full := power(tree, ctx.player, en)
 	var n := mini(floori(full), r.pile_cap)  # 그림 크기
 	for c in pile:
 		per += float(c.damage) * c.bite_scale
-	per = per / maxf(float(pile.size()), 1.0)
 	var tap := ctx.player.hero.kit.tap as CritterSkill
+	per = per / pile.size() if not pile.is_empty() else tap.damage * tap.bite_scale  # 다 털리고 남은 힘만으로도
 	if tap.finished() and CritterSwat.is_boss_tier(en):
 		per *= tap.full_slam_k
 	var dmg := slam_damage(r, full, per)
@@ -174,6 +236,10 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	for i in mini(pile.size(), r.pile_cap):
 		from.append(pile[i].global_position + pile[i]._sit)  # 보이는 자리에서 날아오른다
 		pile[i].queue_free()
+	if held(ctx.player, en) > 0.0:
+		(ctx.player.get_meta(HELD) as Dictionary)[en.get_instance_id()]["n"] = 0.0
+		for i in range(from.size(), mini(n, 5)):  # 남은 힘은 그 적 둘레에서 날아오른다
+			from.append(en.global_position + Vector2.from_angle(TAU * i / 5.0) * (en.body_radius * en.size_mult + 30.0))
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from, r.slam_delay)
 	var ref: WeakRef = weakref(en)  # 기다리는 사이 적이 지워진다: 람다가 노드를 쥐면 오류 줄 (끝없는 싸움 10분에 79줄)

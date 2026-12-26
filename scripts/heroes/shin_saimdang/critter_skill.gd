@@ -34,7 +34,8 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 ## 큰 변형 화접도 (메인 12-24, "셋 더"는 넓게 3장과 똑같아 보여 바꿈): 벌레가 두 번째 입 (대장급은 첫 입)을 무는 순간 그 적에게서 나비 이만큼이 갈라져
 ## 옆 적에게 날아가 spill_bites번 문다. 갈라진 나비는 또 갈라지지 않는다.
 @export var spill: int = 0
-@export var spill_bites: int = 5  ## 31: 셋이던 것 (갈라진 나비가 열다섯에서 둘로 준 몫)
+@export var spill_bites: int = 3
+@export var full_spill_bites: int = 5  ## 완성 (finished)에서만: 갈라진 나비가 열다섯에서 둘로 준 몫 (31)
 ## 완성에서 한 화면에 보이는 풀벌레 (31, 메인 12-26 '29처럼 크고 적은 나비, 일고여덟'): 부를 때마다 큰 벌레와 작은 나비를 더해 이만큼으로 맞추고,
 ## 갈라지는 나비는 부름마다 첫 번 (spill)만 이 위로 나온다 (그 순간이 가장 많다: 열).
 @export var shown_max: int = 8
@@ -46,6 +47,7 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var full_again: int = 1  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
 @export var full_slam_k: float = 1.35  ## 매화로 터지는 큰 나비가 대장·중장에게 (모인 벌레가 준 몫, 체력 상한은 그대로)
 @export var full_heavy_k: float = 1.4  ## 중장병 (갑옷 졸병)
+@export var full_side_k: float = 4.0  ## 큰 벌레가 중장병에 묶인 동안, 졸병을 맡는 작은 나비·갈라진 나비의 한 입이 졸병에게 (29만큼, 32)
 @export var full_elite_k: float = 2.85
 @export var full_boss_k: float = 1.0  ## 대장에게는 물기를 안 키운다 (사용자: 떼에는 세도 되고 대장에는 반값·털기 그대로, 세기는 큰 나비 터뜨리기로만)
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
@@ -56,12 +58,21 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var spread_targets: bool = false
 ## 0보다 크면 부른 벌레가 모두 한 적만 문다 (패 v4 변형 한 놈 물기, 쓰러지면 다음 적). spread_targets보다 앞선다.
 @export var one_target: int = 0
+## 변형 (32, CritterForms): 번지는 나비 · 한 놈 물기의 나비 한 입 = 벌레 한 입의 이만큼 배 (0 = 끔). 켜지면 완성의 갈라지는 나비(spill)는 안 나온다.
+@export var flutter_ratio: float = 0.0
+@export var prey_ratio: float = 0.0
+## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 그 한 입이 매화를 위해 남기는 힘 (입 수, CritterPile.keep).
+@export var prey_to_boss: float = 0.4
+@export var prey_hold: float = 1.2
+@export var flutter_troop_k: float = 2.6  ## 번지는 나비: 앉는 벌레가 셋뿐인 몫만큼 졸병을 무는 한 입이 크다 (대장에게서 떨쳐진 벌레는 빼고)
+@export var flutter_hold: float = 5.0  ## 번지는 나비: 대장급이 곁에 있으면 한 부름에 이만큼의 입이 매화에 남는다 (물지는 않는다)
+@export var prey_hold_elite: float = 1.5  ## 정예·중장병을 문 한 입이 매화에 남기는 힘
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
 @export var count_base: int = 2
 @export var bites_base: int = 4
-## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장). 큰 변형 '한 놈 물기'의 두 입은 그대로 둘.
+## 한 입 더 패(critter_long)를 고른 장 수 (패가 올린다, 12-25: 한 장이 두 입을 주지만 장 수 셈에서는 한 장).
 @export var long_cards: int = 0
 @export var long_bites: int = 2
 ## 그림만: 벌레 패가 있으면 한 적에 앉은 벌레들이 이만큼(px) 흩어져 앉아 보인다 (한 점에 겹쳐 덩어리로 보이던 것). 0장은 그대로.
@@ -150,14 +161,14 @@ func capped_props() -> Array[StringName]:
 	return [&"lifetime"] if cap_lifetime else []
 
 
-## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 두 입이라 둘). 모으기가 켜지는 문턱 (CritterPile.rule).
+## 고른 벌레 패 장 수 (한 마리 더 · 한 입 더는 하나씩, 한 놈 물기는 둘로 친다). 모으기가 켜지는 문턱 (CritterPile.rule).
 func worm_cards() -> int:
-	return maxi(count - count_base, 0) + maxi(bites - bites_base - long_cards * long_bites, 0) + long_cards
+	return maxi(count - count_base, 0) + maxi(bites - bites_base - long_cards * long_bites, 0) + long_cards + (2 if prey_ratio > 0.0 else 0)
 
 
 ## 완성 (화접도)이고 벌레 패도 있나: 크고 적은 나비 셈 (31)은 여기서만. 0장과 많이는 그대로.
 func finished() -> bool:
-	return spill > 0 and worm_cards() > 0
+	return (spill > 0 or CritterForms.on(self)) and worm_cards() > 0
 
 
 ## 둘레에 대장·중장뿐인가 (졸병·정예가 없다).
@@ -174,21 +185,31 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		n = mini(n, max_alive)
 		if finished():
 			n = mini(n, seat_max - 1 if _only_bosses(ctx) else shown_max)  # 대장뿐이면 한 자리는 갈라질 나비 몫
-			_trim(ctx, shown_max - n - long_cards * LITTLES)
+			_trim(ctx, 0 if flutter_ratio > 0.0 else shown_max - n - long_cards * LITTLES)
 		else:
 			_trim(ctx, max_alive - n)
+	var share := 1.0
+	if flutter_ratio > 0.0:  # 번지는 나비: 앉는 벌레는 셋뿐이고 입은 그만큼 나눠 갖는다 (꿰는 줄이 보이게)
+		share = maxf(float(n) / CritterForms.THREADS, 1.0)
+		n = mini(n, CritterForms.THREADS)
 	var once := [true]  # 이번 부름의 첫 갈라짐은 자리가 차 있어도 나온다
+	var on_two := CritterForms.start(self, ctx)
 	for i in n:
 		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
-			extra_bites if extra_bites > 0 and i >= count else bites - long_cards * long_bites)
+			extra_bites if extra_bites > 0 and i >= count else roundi((bites - long_cards * long_bites) * share))
 		if i < count:
-			c.pile_bites = bites
+			c.pile_bites = roundi(bites * share)
+		if flutter_ratio > 0.0:
+			c.troop_k = flutter_troop_k
 		c.add_to_group(GROUP)
-		if spill > 0:
+		if CritterForms.on(self):
+			c.on_second = on_two
+		elif spill > 0:
 			c.on_second = _spill.bind(ctx, life, once)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
-	_littles(ctx, mini(count, n), life)
+	if not CritterForms.on(self):  # 변형의 작은 나비는 물결과 줄로 온다 (CritterForms)
+		_littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
 	if swarm_extra > 0 and worm_cards() <= 0:  # 패가 있으면 진짜 벌레만 보인다 (부르는 순간의 그림 나비까지 겹치면 서른으로 보였다)
@@ -207,9 +228,10 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 	var sum := many * long_bites * worms / LITTLES
 	if finished():
 		many = 0 if _only_bosses(ctx) else clampi(shown_max - worms, 0, many)
-	for i in many:
+	for i in many:  # 자리가 모자라 (어려움·지옥: 큰 벌레 여섯) 나비가 덜 나오면 졸병을 무는 한 입이 그만큼 크다: 다음 부름에 밀려나 남는 입은 헛것이라 (32)
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, maxi(roundi(float(sum) / many), 1))
 		c.little = true
+		c.troop_k = maxf(float(long_cards * LITTLES) / many, 1.0)
 		c.bite_radius = maxf(c.bite_radius, minf(bite_radius * LITTLE_REACH, REACH))
 		c.roam = true
 		c.shy = true
@@ -252,7 +274,7 @@ func _alive_of(player: Node) -> int:
 func _split(from: Enemy, ctx: SkillContext, life: float, room: int, back: bool) -> int:
 	var hops: Array = []
 	for i in room:
-		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, spill_bites)
+		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life, full_spill_bites if finished() else spill_bites)
 		c.spilled = true
 		c.back = back
 		c.roam = not back and (i > 0 or not CritterSwat.is_boss_tier(from))  # 번지는 것이 보이게 옆 적으로 흩어진다. 대장급에게서 갈라진 첫 나비만 그 대장을 다시 문다
@@ -310,6 +332,7 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 		c.seat_max = seat_max
 		c.elite_k = full_elite_k
 		c.heavy_k = full_heavy_k
+		c.side_k = full_side_k
 		c.boss_k = full_boss_k
 	c.touch_radius = touch_radius
 	c.trail_slow_radius = trail_slow_radius
