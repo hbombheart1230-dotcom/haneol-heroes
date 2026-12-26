@@ -107,10 +107,17 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+## 분신이 벨 수 있는가: 시전이 멈추지 않았고 영웅이 살아 있다 (BladeLineFly._pierce와 같은 규칙).
+static func can_cut(c: SkillContext, p: Player) -> bool:
+	return c != null and not c.stopped and p != null and is_instance_valid(p) and not p.is_dead()
+
+
 ## 순신의 붓 획 하나 (파도격과 같은 물결 띠 그림·SwingStrip) — 발 앞쪽을 가로질러 긋고, 가장 센 적에게 STRONG_K배.
 func _slash() -> void:
 	_cut = true
 	_cut_t = _t
+	if not can_cut(ctx, player):
+		return  # 영웅이 쓰러졌거나 시전이 끊겼다: 베지 않고 옅어진다
 	var c := _pos + _dir * 55.0
 	var side := _dir.orthogonal() * 85.0
 	if skill != null and skill.brush_swing and skill.vfx_impact and skill.vfx_impact.strip:
