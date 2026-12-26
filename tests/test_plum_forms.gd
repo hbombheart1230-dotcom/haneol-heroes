@@ -74,3 +74,18 @@ func test_a_vanished_foe_leaves_the_same_spot_whether_drawn_or_not() -> void:
 		player.free()
 	assert_vector(spots[0]).is_equal(Vector2(180, 60))
 	assert_vector(spots[1]).is_equal(spots[0])
+
+
+## 꽃은 가지 끝 셋까지, 그 적이 맞는 순간에는 이미 활짝 피어 있고, 마지막 타 뒤 곧 다 걷힌다.
+func test_three_blooms_at_most_open_by_the_hit() -> void:
+	_full(&"counter", SWEEP)
+	for i in 14:
+		_foe(Vector2.from_angle(i * 2.4) * (90.0 + 15.0 * i), SOLDIER)
+	var hops := PlumForms.plan(enemies, Vector2.ZERO)
+	var ends := SaPlumFormFx.tips(hops)
+	assert_int(ends.size()).is_equal(3)
+	for i in ends:
+		assert_bool(hops.all(func(h: Array) -> bool: return int(h[3]) != i)).is_true()
+	assert_int(SaPlumFormFx.tips(hops.slice(0, 1)).size()).is_equal(1)
+	assert_float(SaPlumFormFx.OPEN).is_less(PlumForms.HOP)
+	assert_float(SaPlumFormFx.LEAP_DRY).is_less(0.4)
