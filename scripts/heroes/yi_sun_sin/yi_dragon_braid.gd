@@ -2,7 +2,7 @@ class_name YiDragonBraid
 extends InkDragonFx
 ## 해룡참 많이 (32): 용 둘~넷이 큰 용의 길을 가운데 줄로 서로 감기며 나아가다, 끝에서 갈라져 하나씩 문다. 마리 수 = 머리 수.
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
-## 0장(한 마리)은 InkDragonFx 그대로. 피해는 예전 곁 용과 같은 수·같은 크기이고, 때만 무는 틀에 맞춘다.
+## 0장(한 마리)은 InkDragonFx 그대로. 피해는 예전 곁 용과 같은 수이고, 때는 무는 틀에 맞춘다.
 
 const BODY_SEGS := 20
 
@@ -19,7 +19,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.n = clampi(s.beats, 2, b.most)
 	fx.all_at_once = s.beats > b.most
 	for i in range(1, s.beats):
-		s.rib_hit(ctx, center, dir, fx.bite_at(i), fx.all_at_once and i == s.beats - 1)
+		s.rib_hit(ctx, center, dir, fx.bite_at(i), fx.all_at_once and i == s.beats - 1, b.all_damage if fx.all_at_once else 1.0)
 	if fx.all_at_once:
 		TickDelay.after(ctx.player, b.bite_all, func() -> void: Feedback.shake(b.shake_all))
 	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:

@@ -17,6 +17,7 @@ late = 0.02
 bite = PackedFloat32Array(0.16, 0.19, 0.22, 0.25)
 bite_all = 0.24
 shake_all = 6.0
+all_damage = 1.2
 hold = 0.07
 fade = 0.1
 phase = PackedFloat32Array(0.25, 0.28, 0.21, 0.27)

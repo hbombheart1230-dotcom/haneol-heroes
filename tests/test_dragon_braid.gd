@@ -30,12 +30,12 @@ func test_count_follows_cards() -> void:
 		assert_bool(r["all"]).is_equal(beats == 5)
 
 
-## 한 번 쓴 피해 = 첫 벰 + 더해진 용마다 절반 (예전 곁 용과 같은 셈).
-func test_damage_sum_is_unchanged() -> void:
+## 한 번 쓴 피해 = 첫 벰 + 더해진 용마다 절반, 넷째 장의 덧용은 all_damage배.
+func test_damage_sum() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	for beats in [1, 2, 4, 5]:
 		assert_int((await _cast(beats))["damage"]).override_failure_message("beats %d" % beats).is_equal(
-			s.damage + (beats - 1) * maxi(roundi(s.damage * s.beat_ratio), 1))
+			s.damage + (beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
 ## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 같은 틀.

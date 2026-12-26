@@ -28,6 +28,7 @@ static var _d: YiBraidData
 @export var bite: PackedFloat32Array = PackedFloat32Array([0.16, 0.19, 0.22, 0.25])  ## 마리마다 무는 시각(초)
 @export var bite_all: float = 0.24  ## 넷째 장: 네 머리가 한꺼번에 무는 시각
 @export var shake_all: float = 6.0
+@export var all_damage: float = 1.2  ## 넷째 장의 덧용 피해 배율: 한꺼번에 무는 때가 첫 벰에 밀려난 뒤라 덜 맞는 몫
 @export var hold: float = 0.07
 @export var fade: float = 0.1
 ## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.

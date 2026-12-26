@@ -231,8 +231,8 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 
 
 ## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로).
-func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, stop: bool = false) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), 0.0, stop, -1, 0.0)
+func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, stop: bool = false, more: float = 1.0) -> void:
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio * more), 1), 0.0, stop, -1, 0.0)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
