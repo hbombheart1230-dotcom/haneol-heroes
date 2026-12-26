@@ -35,9 +35,9 @@ extends SynergyCall
 @export var sky_top: float = 160.0
 @export var sky_side: float = 24.0
 ## 자모마다 피해와 별을 이은 줄의 피해 (정음진 글자 한 타의 배). 대장·중장은 줄 피해를 line_boss 몫만.
-@export var hits: PackedFloat32Array = PackedFloat32Array([5, 5, 10])
-@export var line_hit: float = 5.0
-@export var line_boss: float = 0.35
+@export var hits: PackedFloat32Array = PackedFloat32Array([7, 7, 10])
+@export var line_hit: float = 11.0
+@export var line_boss: float = 0.16
 ## 획의 반 굵기 (크기의 몫), 그 밑에 까는 짙은 먹 테의 굵기 (획의 배: 누런 바닥에서도 글자가 읽히게).
 @export var thick: float = 0.085
 @export var rim: float = 1.55
