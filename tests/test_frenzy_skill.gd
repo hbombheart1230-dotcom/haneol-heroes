@@ -74,6 +74,64 @@ func test_first_attack_after_the_roar_is_the_skill_with_its_name() -> void:
 			_drop()
 
 
+## 필살의 마지막 타를 막 친 것으로.
+func _just_finished(b: Enemy) -> EnemyAttackData:
+	var x := BossBigBeat.of(b).data.attack
+	while x.follow_up:
+		x = x.follow_up
+	b.attack.last_struck = x
+	b.attack.last_kind = BossPatternPicker.shape_of(x)
+	return x
+
+
+## 필살의 마지막 타 바로 뒤에 광폭이 켜져도 같은 종류가 이어지지 않는다: 다른 공격 하나를 곧장 치고, 간판 기술은 그 뒤에 나온다.
+func test_first_attack_after_the_finisher_is_another_kind() -> void:
+	var gave_way := 0
+	for d in _with_skill():
+		for mode in 3:
+			var b := _open(d, false, false)
+			b.difficulty_mode = mode
+			var a := b.attack
+			var last := _just_finished(b)
+			_roar_out(b)
+			var why := "%s 난이도%d" % [d.id, mode]
+			assert_object(a.last_struck).override_failure_message(why).is_same(last)
+			var kinds: Array[int] = []
+			var seen := {"n": a.strikes, "skill": -1}
+			var began := _until(b, 2.0, func() -> bool: return a.state == EnemyAttack.State.WINDUP)
+			_until(b, 14.0, func() -> bool:
+				if a.strikes != seen.n:
+					seen.n = a.strikes
+					if BossFrenzySkill.is_move(a.last_struck):
+						seen.skill = kinds.size()
+					kinds.append(BossPatternPicker.kind_of(a.last_struck))
+				return seen.skill >= 0)
+			print("[frenzy-after-pilsal] %s: 필살 끝 %d → %s, 간판 기술 %d번째, 예고까지 %.2f초" % [why, BossPatternPicker.kind_of(last), kinds, seen.skill, began])
+			assert_float(began).override_failure_message(why).is_less(1.0)
+			assert_int(kinds[0]).override_failure_message(why).is_not_equal(BossPatternPicker.kind_of(last))
+			assert_int(seen.skill).override_failure_message(why).is_greater_equal(0)
+			gave_way += int(seen.skill > 0)
+			_drop()
+	assert_int(gave_way).is_greater(0)
+
+
+## 다른 종류가 하나도 없으면 멍하니 서지 않고 간판 기술을 그대로 낸다.
+func test_the_skill_still_comes_when_there_is_nothing_else() -> void:
+	var b := _open(load(WAKI), false, false)
+	_roar_out(b)
+	var r := BossFrenzySkill.of(b)
+	b.attack.remove_meta(BossBigBeat.LOCK)
+	b.attack.state = EnemyAttack.State.READY
+	b.attack.patterns = [r._head, r._head.follow_up]
+	_just_finished(b)
+	r.state = BossFrenzySkill.State.WAIT
+	assert_bool(AttackSwap.blocked(b.attack, r._head)).is_true()
+	BossFrenzySkill.tick(b, DT)
+	assert_int(r.state).is_equal(BossFrenzySkill.State.ARMED)
+	assert_bool(BossFrenzySkill.is_move(b.attack.data)).is_true()
+	_drop()
+
+
 ## 혼자: 졸병은 새로 치지 않고 부르기 줄도 기다린다. 끝나면 풀린다.
 func test_others_wait_until_the_first_one_is_done() -> void:
 	for path: String in [WAKI, SHIMAZU]:  # 시마즈는 광폭에 졸병이 풀리는 대장
