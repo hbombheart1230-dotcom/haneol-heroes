@@ -13,7 +13,7 @@ const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
 const TOP := 200.0     ## 색에 담는 높이의 끝
 
-const GRADE: Array[StringName] = [&"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
+const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
 
 var plates: Array[BrokenGround.Plate] = []
 var _t := 0.0

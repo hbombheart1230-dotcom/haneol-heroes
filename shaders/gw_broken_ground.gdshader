@@ -10,6 +10,10 @@ uniform bool has_floor = false;
 uniform vec2 floor_at = vec2(0.0);      // 땅 가운데의 UV
 uniform vec2 floor_step = vec2(0.001);  // 1px의 UV
 uniform vec4 floor_tint : source_color = vec4(1.0);
+uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;
+uniform float detail_strength = 0.0;
+uniform vec2 map_px = vec2(1.0);
+uniform float detail_px = 512.0;
 uniform float value_mult = 1.0;
 uniform float saturation = 1.0;
 uniform float contrast = 1.0;
@@ -47,6 +51,9 @@ float risen(float a) {
 
 vec3 ground(vec2 p) {
 	vec3 c = has_floor ? texture(floor_tex, floor_at + p * floor_step).rgb * floor_tint.rgb : floor_tint.rgb * (0.85 + 0.3 * texture(noise_tex, p / 120.0).r);
+	if (detail_strength > 0.0) {  // 무대의 결: 빠지면 대비 때문에 판만 하얗게 뜬다
+		c *= 1.0 + (texture(detail_tex, (floor_at + p * floor_step) * map_px / detail_px).r - 0.5) * 2.0 * detail_strength;
+	}
 	c = mix(vec3(dot(c, LUMA)), c, saturation) * value_mult;
 	c = max((c - pivot) * contrast + pivot, vec3(0.0));
 	float y = dot(c, LUMA);
@@ -83,9 +90,9 @@ void fragment() {
 			float a = step(0.02, rise) * (1.0 - gone * gone) * (1.0 - smoothstep(0.82, 1.0, inner + (grain - 0.5) * 0.5));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 높이 들린 쪽이 빛을 받고, 부서진 가장자리에 고르지 않은 먹 선
-			vec3 c = ground(px) * mix(0.72, 1.22, smoothstep(0.3, 1.0, high));
+			vec3 c = ground(px) * mix(0.7, 1.12, smoothstep(0.3, 1.0, high));
 			float rim = inner + (fine - 0.5) * 0.1;
-			c = mix(c, c * 1.35 + 0.05, (1.0 - smoothstep(0.08, 0.16, rim)) * smoothstep(0.5, 0.9, high) * 0.7);
+			c = mix(c, c * 1.3 + 0.03, (1.0 - smoothstep(0.08, 0.16, rim)) * smoothstep(0.5, 0.9, high) * 0.7);
 			c = mix(pit.rgb, c, smoothstep(0.02, 0.06, rim));
 			c = mix(c, pit.rgb, gone * 0.55);  // 꺼지며 그늘진다
 			float a = smoothstep(0.0, 0.25, rise) * (1.0 - smoothstep(0.4, 1.0, gone + (fine - 0.5) * 0.7));
