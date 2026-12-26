@@ -150,7 +150,7 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 func _take_offscreen(a: EnemyAttack, dist: float, delta: float) -> void:
 	quick = quick and a.state == EnemyAttack.State.READY
 	var s := BossStaging.of(boss)
-	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 and not boss.is_stunned() \
+	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
 		and not a.has_meta(BossBigBeat.LOCK) and not s.offscreen_ok(a.data) and not s.on_screen(boss.global_position)
 	_off_left = (_off_left + delta) if stuck else 0.0
 	if _off_left < (QUICK if quick else data.repick_after):
