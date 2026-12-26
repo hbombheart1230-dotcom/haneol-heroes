@@ -1534,8 +1534,8 @@ msgstr "Lightning lingers"
 msgid "벽력돌파 · 남은 벼락"
 msgstr "Bolt Rush · Lingering Bolt"
 
-msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
-msgstr "The lingering bolt flashes\nand reaches for foes"
+msgid "달려간 길에 벼락이 남아\n네 번 더 친다"
+msgstr "Lightning stays on your path\nand strikes four more times"
 
 msgid "길 끝에 벼락이 몰린다"
 msgstr "Bolts hit one spot"
