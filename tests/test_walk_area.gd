@@ -67,7 +67,7 @@ func test_point_in_line_with_a_corner_is_not_thrown_to_the_edge() -> void:
 	for id in ["manchuria_395", "four_garrisons_1443", "hansan_1592"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		for z in st.zones:
-			var poly := z.walk_area
+			var poly: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else st.walk_area
 			var box := Rect2(poly[0], Vector2.ZERO)
 			for v in poly:
 				box = box.expand(v)
