@@ -182,3 +182,53 @@ func test_choosing_the_auto_side_adds_the_chosen_share() -> void:
 	b2.apply(focus)
 	assert_int(sk2.side_cuts).is_equal(0)  # 번지는 바람은 걷히고
 	assert_int(sk2.extra_cuts).is_greater(extra_before)  # 외줄기의 고른 몫이 얹힌다
+
+
+## 고른 변형 (저절로 붙은 쪽을 그대로 고른 것도) 입은 차례에 남아, 새 사본에 다시 입히면 (적장 사냥의 다음 전장) 고른 몫이 살고 같은 손이 다시 안 뜬다.
+func _carry_keeps_the_auto_side(id: String) -> void:
+	var seen := 0
+	for slot: StringName in SLOTS:
+		var b := _build_of(id)
+		var two := FormSides.cards(b.hero, slot)
+		if two.is_empty() or not SkillRows.on(b.hero):
+			continue
+		var auto := FormSides.auto_of(b.hero, slot)
+		if auto == null:
+			auto = two[0]  # 세종처럼 저절로 붙는 완성이 따로인 영웅: 쓸어버리기를 고른다
+		seen += 1
+		_finish(b, slot)
+		b.apply(auto)
+		assert_bool(b.order.has(auto.id)).override_failure_message("%s %s 차례에 없음" % [id, slot]).is_true()
+		var again := _build_of(id)
+		for card: StringName in b.order:
+			again.apply(FoeHuntCarry.find(again.hero, card))
+		assert_str(String(again.form_taken.get(slot, &""))).is_equal(String(auto.id))
+		assert_bool(again.pending_forms.has(slot)).is_false()
+		for m in auto.mods + auto.chosen_mods:
+			assert_that(again.target_of(m.target).get(m.property)).override_failure_message("%s %s.%s" % [id, slot, m.property]).is_equal(b.target_of(m.target).get(m.property))
+	print("[form-carry] %s 변형 칸 %d" % [id, seen])
+	var least: int = {"yi_sun_sin": 4, "sejong": 4, "shin_saimdang": 2, "gwanggaeto": 0}[id]  # 뜨는 칸 (빈 통과 금지). 사임당은 풀벌레·발묵이 오면 4, 광개토는 새 SHA가 오면 4
+	assert_int(seen).is_greater_equal(least)
+
+
+func _build_of(id: String) -> RunBuild:
+	var b := RunBuild.new()
+	b.own = false
+	b.hero = _hero(id).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	return b
+
+
+func test_yi_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("yi_sun_sin")
+
+
+func test_gwanggaeto_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("gwanggaeto")
+
+
+func test_sejong_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("sejong")
+
+
+func test_saimdang_chosen_form_is_carried() -> void:
+	_carry_keeps_the_auto_side("shin_saimdang")

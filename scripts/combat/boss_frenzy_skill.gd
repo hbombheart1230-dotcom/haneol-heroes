@@ -162,6 +162,8 @@ static func mate_telling(e: Enemy) -> bool:
 
 func _arm(a: EnemyAttack) -> void:
 	var next := _first_head if first else _head
+	if _yields(a, next):
+		return
 	if not first and not AttackSwap.to(a, next):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시 (첫 번째만은 꼭 나온다)
 		return
 	AttackSwap.relock(a, next)
@@ -174,6 +176,20 @@ func _arm(a: EnemyAttack) -> void:
 	_now = next
 	_serial = a.windup_serial
 	state = State.ARMED
+
+
+## 바로 앞에 친 것이 필살의 마지막 타이고 첫 번째가 그것과 같은 종류인가 (와키 돌진 → '바람 타고 세 번', 묵포공·4군·신라·대마도 내려치기):
+## 첫 번째는 같은 종류 연속 금지를 건너뛰므로, 다른 종류의 평소 공격 하나를 먼저 곧장 치고 그 뒤에 낸다 (12-26). 고를 것이 없으면 그대로 낸다.
+func _yields(a: EnemyAttack, next: EnemyAttackData) -> bool:
+	var b := BossBigBeat.of(boss)
+	if not first or b == null or a.last_struck == null or not b.in_chain(a.last_struck) or not AttackSwap.blocked(a, next):
+		return false
+	if not a.patterns.any(func(p: EnemyAttackData) -> bool: return not AttackSwap.blocked(a, p)):
+		return false
+	if AttackSwap.blocked(a, a.data):
+		AttackSwap.restore(a, a.data)
+	a.hurry(0.0)
+	return true
 
 
 func _begin(a: EnemyAttack) -> void:

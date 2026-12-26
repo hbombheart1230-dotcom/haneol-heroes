@@ -51,6 +51,7 @@ func _run() -> void:
 	var stage: StringName = StringName(a[2]) if a.size() > 2 else &"hansan_1592"
 	var full := a.size() > 3 and a[3] == "full"
 	_full = full
+	var crowd := int(a[4]) if a.size() > 4 else 5  # 다섯째 인자: 대장 장면 졸병 수 (짝패는 14)
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -94,7 +95,7 @@ func _run() -> void:
 				_spawn(spawner, player, soldier, 12, 150.0, 0.3)
 			else:
 				_spawn(spawner, player, boss, 1, 220.0 if full else 140.0, -PI / 4.0 if full else -PI / 2.0)
-				_spawn(spawner, player, soldier, 5, 170.0 if not full else 190.0, 1.0)
+				_spawn(spawner, player, soldier, crowd, 170.0 if not full else 190.0, 1.0)
 			caster.reset_cooldown(slots[slot])
 		if f == 30 or f == int(SECS * 60.0) + 30:
 			if full:

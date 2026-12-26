@@ -348,7 +348,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"shatter_boss_k"
 op = 1
-value = 0.3
+value = 0.2
 
 [sub_resource type="Resource" id="Up_sign_storm"]
 script = ExtResource("2_up")
