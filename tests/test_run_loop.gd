@@ -243,7 +243,7 @@ func test_major_pool_targets_and_changes_behaviour_flags() -> void:
 	for u in MAJOR.upgrades:
 		assert_int(u.max_stacks).is_equal(1)
 	# 변형은 한 칸에서 하나를 고르면 저절로 붙은 완성이 그쪽으로 바뀐다 (32): 카드마다 새 판에서 하나씩 입혀 본다
-	var cases := {&"major_whirl": [&"tap", &"recut_time"], &"major_trail": [&"dash", &"shade_ratio"], &"major_triple": [&"charge", &"side_cuts"], &"major_radial": [&"counter", &"radial_blades"]}
+	var cases := {&"major_whirl": [&"tap", &"bite_reach"], &"major_trail": [&"dash", &"shade_ratio"], &"major_triple": [&"charge", &"side_cuts"], &"major_radial": [&"counter", &"radial_blades"]}
 	for id: StringName in cases:
 		var parts := _player_with_build()
 		var b: RunBuild = parts[1]
@@ -252,7 +252,7 @@ func test_major_pool_targets_and_changes_behaviour_flags() -> void:
 		assert_bool(b.apply(u)).is_true()
 		var v: float = float(p.hero.kit.get(cases[id][0]).get(cases[id][1]))
 		assert_float(v).override_failure_message(String(id)).is_greater(0.0)
-	assert_float(HERO.kit.tap.recut_time).is_equal(0.0)  # 원본은 그대로
+	assert_float(HERO.kit.tap.bite_reach).is_equal(0.0)  # 원본은 그대로
 
 
 func test_elite_data_and_spawner_schedule() -> void:

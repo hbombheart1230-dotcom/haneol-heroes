@@ -63,6 +63,7 @@ func _ready() -> void:
 		add_child(n)
 	for sh: Shader in flow:
 		if sh == SjBand.SHADER:  # MultiMesh 길
+			SjBrushMesh.warm(self)  # 정음진 변형의 큰 붓 획 (32)
 			var look: SjLetterData = load("res://data/vfx/sj_letters.tres")
 			for row in look.warm_rows:
 				SjBand.make(self, look, row, 1.0, 0.0, 0.1, 1.0)  # 세기 1.0: 옅음은 이 층의 0.012만 (0.02를 또 곱하면 0.007 아래라 안 그려진다).show_at(PackedVector2Array([Vector2.ZERO]), PackedFloat32Array(), 1.0, -1.0, 9.0)
