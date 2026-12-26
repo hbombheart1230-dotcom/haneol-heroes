@@ -55,9 +55,9 @@ static func lone(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	return fx
 
 
-## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성, 부서지는 용.
+## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성, 두 변형 (무는 용은 모두 문 뒤에 모인다).
 static func together(s: HaeryongSkill) -> bool:
-	return s.beats > YiBraidData.get_default().most or s.finish_ratio > 0.0 or s.shatter_k > 0.0
+	return s.beats > YiBraidData.get_default().most or s.finish_ratio > 0.0 or s.shatter_k > 0.0 or s.bite_reach > 0.0
 
 
 ## 무는 용: 지금부터 after초 뒤 aim(center 기준)을 물도록 몸들이 모인다.

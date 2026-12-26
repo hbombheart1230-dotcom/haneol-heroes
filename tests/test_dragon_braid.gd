@@ -40,6 +40,15 @@ func test_damage_sum() -> void:
 			(beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
+## 완성의 마지막 용은 졸병에게 finish_ratio, 대장에게 finish_boss_ratio만큼 더 세게 문다.
+func test_finish_bites_harder_last() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	for boss in [false, true]:
+		var more := int((await _cast(5, 0.1, boss))["damage"]) - int((await _cast(5, 0.0, boss))["damage"])
+		assert_float(more).override_failure_message("대장 %s: %d" % [boss, more]).is_equal_approx(
+			s.damage * (s.finish_boss_ratio * s.boss_k if boss else 0.1), 2.0)
+
+
 ## 밀어내는 용보다 늦게 무는 용은 없다 (먼저 밀면 뒤 용이 헛문다).
 func test_push_comes_with_the_last_bite() -> void:
 	for beats in [2, 3, 4, 5]:
@@ -178,6 +187,14 @@ func test_burst_hits_end_with_the_picture() -> void:
 
 ## 완성은 꽈배기 용들이 함께 무는 것까지: 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
 func test_forms_only_when_chosen() -> void:
+	var keep := SkillGrowthData.mode
+	for mode in [0, 1]:  # 보통은 한 줄 셋, 어려움부터 넷
+		SkillGrowthData.mode = mode
+		_forms_only_when_chosen()
+	SkillGrowthData.mode = keep
+
+
+func _forms_only_when_chosen() -> void:
 	for want in [[&"", 0, 0, true], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
 		var b := RunBuild.new()
 		b.own = false
@@ -236,7 +253,7 @@ func test_wide_is_thickness() -> void:
 	assert_float(InkDragonFx.skin_u(100.0, 60.0)).is_equal_approx(InkDragonFx.skin_u(160.0, 96.0), 0.001)
 
 
-func _cast(beats: int) -> Dictionary:
+func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 	GameTime.reset()
 	var before := get_children()  # 시험 틀이 붙여 둔 노드(시계)는 지우지 않는다
 	var player := Player.new()
@@ -248,8 +265,9 @@ func _cast(beats: int) -> Dictionary:
 	player.global_position = Vector2(400, 300)
 	player.facing = Vector2.RIGHT
 	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
-	e.data = load("res://data/enemies/heavy.tres")
+	e.data = (load("res://data/enemies/heavy.tres") as EnemyData).duplicate()
 	add_child(e)
+	e.data.is_boss = boss  # 붙은 뒤에: 대장 등장 준비 없이 피해만
 	e.set_physics_process(false)
 	e.global_position = player.global_position + Vector2(120, 0)
 	e.health.max = 100000
@@ -261,6 +279,7 @@ func _cast(beats: int) -> Dictionary:
 	ctx.enemy_source = func() -> Array: return [e]
 	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	s.beats = beats
+	s.finish_ratio = finish
 	s.launch_px = 0.0
 	s.knockback = 0.0
 	s.cast(ctx, 0.0)
