@@ -15,11 +15,11 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 ## 멎은 바늘: 판에서 떠오르듯 그림자가 처지는 거리 (px, 끝).
 @export var omen_lift: float = 26.0
 @export_group("도는 그늘 (쓸어버리기)")
-## 한 바퀴 도는 시간, 처음 뻗는 시간, 다 돌고 걷히는 시간 (초).
+## 한 바퀴 도는 시간, 돌기 전에 뜸 들이는 시간, 다 돌고 걷히는 시간 (초).
 @export var turn_time: float = 0.62
 @export var turn_grow: float = 0.1
 @export var turn_fade: float = 0.2
-## 바늘의 끝 (px), 뒤에 끌리는 잔상의 수와 사이 각.
+## 맞는 끝 (px, 몸 가운데까지; 그림의 끝은 needle_reach), 뒤에 끌리는 잔상의 수와 사이 각.
 @export var turn_reach: float = 340.0
 ## 바늘의 두께만큼 뒤까지 맞는 각 (라디안): 바늘에 막 밟힌 적도 맞는다.
 @export var turn_band: float = 0.3

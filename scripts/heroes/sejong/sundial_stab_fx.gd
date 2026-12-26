@@ -21,6 +21,8 @@ var _t := 0.0
 var _over: Node2D
 var _dir_sign := 1.0
 var _way := Vector2.UP  ## 판 가운데 → 적 (방향)
+var _swing := 0.0  ## 판의 바늘이 선 각에서 적까지 도는 각 (라디안, 적어도 stab_swing): 고른 뒤에는 적이 걸은 만큼만 이어서 바뀐다
+var _bend := 0.0  ## 멎은 각에서 내려꽂히는 쪽까지 돌아서는 각 (가까운 쪽, 들리기 시작하면 쪽을 바꾸지 않는다)
 
 
 static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, ang: float, p_foe: Enemy, p_damage: int) -> SundialStabFx:
@@ -75,7 +77,15 @@ func _aim() -> void:
 	var off := (foe.global_position - home).limit_length(StrongestFoe.PICK)
 	global_position = home + off
 	if off.length() > 20.0:
+		var moved := _way.angle_to(off)
 		_way = off.normalized()
+		_swing += moved * _dir_sign
+		_bend -= moved
+	if _t <= 0.0:
+		_swing = fposmod((_way.angle() - start_ang) * _dir_sign, TAU)
+		_swing += TAU if _swing < d.stab_swing else 0.0
+	if _t <= d.stab_rise:
+		_bend = _way.angle_to(plunge())
 
 
 func lands() -> bool:
@@ -97,16 +107,10 @@ func _land() -> void:
 		Feedback.instance.play(&"gugak_jing", 0.0)
 
 
-## 순수: 판의 바늘이 선 각에서 적을 가리키기까지 도는 각 (라디안, 적어도 stab_swing).
-func swing() -> float:
-	var a := fposmod((_way.angle() - start_ang) * _dir_sign, TAU)
-	return a if a >= d.stab_swing else a + TAU
-
-
 ## 순수: 바늘이 적을 가리키는 쪽에서 아직 남은 각 (라디안): 고르게 돌다가 뚝 멎고 살짝 되튄다.
 func left(age: float) -> float:
 	if age < d.stab_rise:
-		return swing() * (1.0 - age / d.stab_rise)
+		return _swing * (1.0 - age / d.stab_rise)
 	return -d.stab_kick * exp(-(age - d.stab_rise) * 26.0) * sin((age - d.stab_rise) * 60.0)
 
 
@@ -128,7 +132,7 @@ func plunge() -> Vector2:
 
 ## 바늘이 가리키는 쪽: 도는 동안은 판을 돌고, 들리며 아래로 돌아선다.
 func way(age: float) -> Vector2:
-	return Vector2.from_angle(lerp_angle(_way.angle() - _dir_sign * left(age), plunge().angle(), raised(age)))
+	return _way.rotated(-_dir_sign * left(age) * (1.0 - raised(age)) + _bend * raised(age))
 
 
 ## 바늘 끝의 자리 (노드 기준, 노드 = 적의 발밑). 도는 동안은 판 가운데에 박힌 채, 들리며 적 머리 위로 옮겨 와, 발밑 (0, 0)에 꽂힌다.

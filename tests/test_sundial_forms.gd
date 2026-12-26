@@ -150,6 +150,10 @@ func test_nothing_comes_after_a_fall_or_a_new_zone() -> void:
 			spawner.zone_gen += 1
 		elif what == "쓰러짐":
 			player.health.current = 0
+		var omen := get_children().filter(func(n: Node) -> bool: return n is SundialForms.Omen and not n.is_queued_for_deletion())[0] as SundialForms.Omen
+		_run(omen, DT)
+		assert_bool(omen.is_queued_for_deletion()).override_failure_message(what).is_equal(what != "그대로")
+		omen.free()
 		for w in waits:
 			w.set_physics_process(false)
 			w.tick(10.0)
@@ -192,3 +196,24 @@ func test_the_form_goes_on_from_where_the_hand_stopped() -> void:
 	var fx := get_children().filter(func(n: Node) -> bool: return n is SundialStabFx)[0] as SundialStabFx
 	assert_vector(fx.way(0.0)).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.01)
 	assert_vector(fx.way(fx.land_at())).is_equal_approx(fx.plunge(), Vector2.ONE * 0.05)
+	assert_vector(fx.way(fx.land_at())).is_equal_approx(Vector2(0.6, 0.8), Vector2.ONE * 0.05)  # 왼쪽 어깨 위에서 아래로
+	assert_float(fx.tip(fx.d.stab_rise + fx.d.stab_hold).y).is_less(-100.0)  # 머리 위로 들렸다가
+	fx.free()
+	s.stab_ratio = 0.0
+	s.turn_ratio = 0.6
+	assert_float((SundialForms.finish(ctx, s, Vector2.ZERO, 1.0) as SundialTurnFx).start_ang).is_equal(1.0)
+
+
+## 적이 어느 쪽에 있든, 도는 사이 걸어가도 바늘은 한 틱에 크게 튀지 않는다.
+func test_the_needle_never_jumps() -> void:
+	for i in 24:
+		var r := _finish(&"sundial_stab", [[Vector2.from_angle(TAU * i / 24.0 + 0.02) * 150.0, BOSS]])
+		var fx: SundialStabFx = r.fx
+		fx.set_physics_process(false)
+		var was := fx.way(0.0)
+		while fx._t < fx.land_at():
+			r.foes[0].global_position = r.foes[0].global_position.rotated(0.01)
+			fx._physics_process(DT)
+			assert_float(absf(was.angle_to(fx.way(fx._t)))).override_failure_message("쪽 %d, %.2f초" % [i, fx._t]).is_less(1.1)
+			was = fx.way(fx._t)
+		fx.free()
