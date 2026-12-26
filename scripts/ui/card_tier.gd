@@ -9,11 +9,16 @@ enum Tier { COMMON, SKILL, PAIR, MAJOR, SPECIAL }
 const SKILL_TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter"]
 
 
+## 변형·짝패의 등급 색 (테두리 · 바깥 빛 · 이름 글씨 · 그림 테, 12-25 사용자). 평소 패는 plain 그대로.
+static func tint(u: UpgradeDef, plain: Color) -> Color:
+	return CardTierData.get_default().color_of(of(u, false, null)) if FormPairArt.special(u) else plain
+
+
 ## 패 등급 (순수). major = 큰 변형 고르기, pair = 고르면 맞는 짝 (없으면 null).
 static func of(u: UpgradeDef, major: bool, pair: SynergyDef) -> Tier:
-	if major:
+	if major or FormPairArt.is_form(u):
 		return Tier.MAJOR
-	if pair != null:
+	if pair != null or FormPairArt.is_pair(u):
 		return Tier.PAIR
 	if u != null and not u.mods.is_empty() and SKILL_TARGETS.has(u.mods[0].target):
 		return Tier.SKILL

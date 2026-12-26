@@ -259,11 +259,9 @@ func test_fire_sinks_under_a_warning() -> void:
 	f._draw()
 	var before := Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float
 	f.view.quiet[0] = 1.0
-	f.view._hush[0] = 1
-	f.view._next_look = f.view._clock + 0.1  # 다시 살피지 않게
+	f.view.hush[0] = 1
 	for i in 10:
 		f.view._clock += 0.05
-		f.view._next_look = f.view._clock + 0.1
 		f._draw()
 	assert_float(Array(f.view.heat.slice(0, FireView.TUFTS)).max() as float).is_less(before * 0.5)
 

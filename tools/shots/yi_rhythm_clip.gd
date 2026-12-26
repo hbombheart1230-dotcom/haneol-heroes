@@ -2,25 +2,29 @@ extends "res://tools/shots/hero_motion_clip.gd"
 ## 순신 칼질 리듬 재기 + 나란히 영상 (12-25 "빨리감기 작업하면서 리듬이 망가졌어"): 동작 자료를 바꿔 끼우며 같은 손 입력을 한 번에 —
 ## 손 평타 1-2-3 두 바퀴(가장 빠른 탭) → 자동 평타 → 파도격 → 칼바람 → 1-2-3-넷째 → 걸으며 1-2-3. 자료마다 <출력>/<판>/f_NNN.jpg + [beat] 줄
 ## (판 틀 구간 동작 | 몸 기준 칼끝 자리 cm | 가슴·엉덩이 돌기 | 멈칫 중 | 사건). 판 이름 dump = 영상 없이 원본 동작만 sources.json으로 (박자표를 밖에서 셈해 보려고).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> 26 now ...
-## 판 이름 = tools/shots/motion_old/yi_sun_sin_<판>.tres (26 = 판 23~27과 같은 자료), now = 지금 자료.
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/yi_rhythm_clip.gd -- <출력 폴더> [영웅=yi_sun_sin] 26 now ...
+## 판 이름 = tools/shots/motion_old/yi_sun_sin_<판>.tres (26 = 판 23~27과 같은 자료), now = 지금 자료,
+## leak·own = 지금 자료에 되찾기 끊기(release_own_swing)만 끄고·켠 것.
 
-const HERO := &"yi_sun_sin"
 const SHOT := Vector2i(330, 440)
 const SOURCES := ["doublecomboattack", "web_weaponcombo1", "righthandswordslash", "chargedupwardslash", "doublebladespin", "triplecomboattack", "web_weaponcombo", "idle"]
 const END := 590
 
 var _ev := ""
+var _hero := &"yi_sun_sin"
 
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
+	if a.size() > 2 and STAGES.has(StringName(a[1])):
+		_hero = StringName(a[1])
+		a.remove_at(1)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/yi_rhythm_%d.cfg" % OS.get_process_id()
 	process_frame.connect(func() -> void: _tick += 1)
 	GameTime.clock = func() -> int: return int(_tick * 1000.0 / FPS)
-	var live: Live3DHeroData = load("res://data/live3d/%s.tres" % HERO)
+	var live: Live3DHeroData = load("res://data/live3d/%s.tres" % _hero)
 	var now := live.duplicate(true)
-	var main: Node = await ShotStage.open(self, STAGES[HERO], HERO)
+	var main: Node = await ShotStage.open(self, STAGES[_hero], _hero)
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(99999.0)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -49,12 +53,14 @@ func _run() -> void:
 	var bite := player.hero.blade_bite
 	var stops := bite.stop_times.duplicate()
 	for build in a.slice(1):
-		if build in ["now", "dump"]:
+		if build in ["now", "dump", "leak", "own"]:
 			_copy(now, live)
 		else:
-			_old_data(HERO, build)
+			_old_data(_hero, build)
 		(load("res://scripts/art/live3d/live3d_library.gd") as GDScript).get("_cache").erase(live.resource_path)
 		bite.stop_times = PackedFloat32Array([0.02, 0.02, 0.04]) if build == "26" else stops  # 판 27까지 3타 멈칫
+		if build in ["leak", "own"]:  # 되찾기가 다음 타로 새는 것 (끄기·켜기)
+			bite.release_own_swing = build == "own"
 		view.call("refresh")
 		await process_frame
 		_to_model = Basis.IDENTITY
@@ -139,7 +145,7 @@ func _dump_sources(out: String, view: Node) -> void:
 		var r := _sk.get_bone_rest(i)
 		res["bones"].append([_sk.get_bone_name(i), _sk.get_bone_parent(i), _nums(r.basis.get_rotation_quaternion()), _nums(r.origin), _nums(r.basis.get_scale())])
 	for s: String in SOURCES:
-		var an := load("res://assets/live3d/%s/anims/%s.res" % [HERO, s]) as Animation
+		var an := load("res://assets/live3d/%s/anims/%s.res" % [_hero, s]) as Animation
 		var tr := {}
 		for t in an.get_track_count():
 			var turn := an.track_get_type(t) == Animation.TYPE_ROTATION_3D

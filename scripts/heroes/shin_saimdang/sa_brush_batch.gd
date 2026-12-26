@@ -1,0 +1,102 @@
+class_name SaBrushBatch
+extends RefCounted
+## 사임당 변형 그림의 묶음 (32): 붓 획 띠 여럿이나 그림 조각 여럿을 모아 그리기 한 번으로 낸다. 그림은 모두 있는 붓 그림 (흰 그림에 색을 입힘).
+
+const INK := Color(0.13, 0.06, 0.19)      ## 먹 (짙은 보랏빛)
+const VIOLET := Color(0.47, 0.24, 0.66)
+const LIGHT := Color(0.86, 0.74, 0.98)
+const LINE := preload("res://assets/vfx/brush_line.png")
+const STROKE := preload("res://assets/vfx/brush_stroke.png")
+const STREAK := preload("res://assets/vfx/ink_streak.png")  ## 갈필 결
+const SPLAT := preload("res://assets/vfx/brush_splat.png")
+const WING := preload("res://assets/vfx/butterfly.png")
+
+var pts := PackedVector2Array()
+var uvs := PackedVector2Array()
+var cols := PackedColorArray()
+var idx := PackedInt32Array()
+
+
+## 길 way를 따라 그림 한 장을 편 띠. wide = 굵기, from~to = 길의 보이는 몫 (0~1), back = 그림을 뒤집음 (뾰족한 끝이 떠난 곳).
+func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, to: float = 1.0, back: bool = false) -> void:
+	if way.size() < 2 or to - from < 0.01 or c.a <= 0.01:
+		return
+	var base := pts.size()
+	var n := way.size()
+	for i in n:
+		var u := float(i) / (n - 1)
+		var at := along(way, lerpf(from, to, u))
+		var side := (along(way, lerpf(from, to, minf(u + 0.03, 1.0))) - along(way, lerpf(from, to, maxf(u - 0.03, 0.0)))).orthogonal().normalized() * wide * 0.5
+		var x := 1.0 - u if back else u
+		pts.append(at + side)
+		pts.append(at - side)
+		uvs.append(Vector2(x, 0.0))
+		uvs.append(Vector2(x, 1.0))
+		cols.append(c)
+		cols.append(c)
+		if i > 0:
+			var j := base + i * 2
+			idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
+
+
+## 먹 튐 한 번: 터지며 커지고 옅어진다 (age = 튄 뒤 초). SPLAT으로 flush.
+func splat(at: Vector2, size: Vector2, turn: float, age: float, c: Color) -> void:
+	if age >= 0.0:
+		piece(at, size * lerpf(0.6, 1.0, minf(sqrt(age / 0.09), 1.0)), turn, Color(c, c.a * (1.0 - clampf((age - 0.1) / 0.35, 0.0, 1.0))))
+
+
+## 그림 조각 하나 (가운데 at, 크기 size, 도는 각 turn).
+func piece(at: Vector2, size: Vector2, turn: float, c: Color) -> void:
+	if c.a <= 0.01:
+		return
+	var j := pts.size()
+	for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		pts.append(at + ((k - Vector2(0.5, 0.5)) * size).rotated(turn))
+		uvs.append(k)
+		cols.append(c)
+	idx.append_array([j, j + 1, j + 2, j, j + 2, j + 3])
+
+
+func flush(ci: CanvasItem, tex: Texture2D) -> void:
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## 휜 길 a → b: 가운데가 옆으로 bend만큼 (길이의 몫).
+static func arc(a: Vector2, b: Vector2, bend: float, n: int = 12) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var mid := (a + b) * 0.5 + (b - a).orthogonal() * bend
+	for i in n + 1:
+		var u := float(i) / n
+		out.append(a.lerp(mid, u).lerp(mid.lerp(b, u), u))
+	return out
+
+
+## 점들을 부드럽게 잇는 휜 길 (Catmull-Rom).
+static func curve(p: PackedVector2Array, n: int = 5) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in p.size() - 1:
+		var a := p[i - 1] if i > 0 else 2.0 * p[0] - p[1]
+		var d := p[i + 2] if i + 2 < p.size() else 2.0 * p[-1] - p[-2]
+		for j in n:
+			out.append(p[i].cubic_interpolate(p[i + 1], a, d, float(j) / n))
+	out.append(p[-1])
+	return out
+
+
+static func along(way: PackedVector2Array, u: float) -> Vector2:
+	var x := clampf(u, 0.0, 1.0) * (way.size() - 1)
+	var i := mini(int(x), way.size() - 2)
+	return way[i].lerp(way[i + 1], x - i)
+
+
+## 그림 노드의 자식 n을 몸 아래 층에 (바닥 위, 적과 영웅 아래). SkillArtLayer와 같은 자리.
+static func under(n: Node2D) -> void:
+	var f := Feedback.instance
+	if f == null or f.feel == null or not SkillArtLayer.under(f):
+		return
+	n.z_as_relative = false
+	n.z_index = f.feel.skill_art_z
+	var top := n.get_parent()  # 그림 노드째 FxLayer 바로 뒤로 (같은 층에서는 나무 순서대로 그려진다: 적보다 먼저)
+	if f.fx and top and top.get_parent() == f.fx.get_parent():
+		top.get_parent().move_child(top, f.fx.get_index() + 1)
