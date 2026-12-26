@@ -178,16 +178,16 @@ func test_full_dash_is_one_stroke_on_its_path() -> void:
 	var s := _storm()
 	var a := Vector2.ZERO
 	var b := Vector2(200, 0)
-	var stroke := s.path_stroke(a, b)
+	var stroke := s.path_stroke(a, b, 160.0)
 	for i in 4:
-		s.path_beat(stroke, 212.0)
+		s.path_beat(stroke, 160.0)
 		assert_int(s._runs.live()).is_equal(1)
 		assert_float(s._runs.data[i].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
 		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
 		assert_int(s._low.live()).is_equal(0)  # 타 사이에 전기 지대가 겹쳐 그리지 않는다
 		s._process(0.09)
 		assert_int(s._runs.live()).is_equal(0)  # 다음 타(0.12초) 전에 졸병이 보인다
-	s.path_run(a, b, 212.0, stroke)
+	s.path_run(a, b, 160.0, stroke)
 	assert_array(s._last_run).is_equal(stroke)
 	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
 	assert_int(s._runs.live() + s._low.live()).is_equal(1)

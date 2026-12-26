@@ -159,7 +159,7 @@ static func _wild(b: Ribbons) -> PackedVector2Array:
 		var s0 := float(at) / (pts.size() - 1)
 		var limb := jag(pts[at], pts[at] + dir * length, 0.17, 4)
 		b.ribbon(limb, 0.5, 0.0, s0, minf(s0 + length, 1.0), 0.0)
-		if length > 0.2:
+		if i != short:
 			b.ribbon(jag(limb[7], limb[7] + dir.rotated(-way * 0.75) * length * 0.45, 0.17, 3), 0.28, 0.0, minf(s0 + length * 0.45, 1.0), minf(s0 + length, 1.0), 0.0)
 			way = -way
 	return pts
