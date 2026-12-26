@@ -45,7 +45,7 @@ func test_finish_bites_harder_last() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	for boss in [false, true]:
 		var more := int((await _cast(5, 0.1, boss))["damage"]) - int((await _cast(5, 0.0, boss))["damage"])
-		assert_float(more).override_failure_message("대장 %s: %d" % [boss, more]).is_equal_approx(
+		assert_float(float(more)).override_failure_message("대장 %s: %d" % [boss, more]).is_equal_approx(
 			s.damage * (s.finish_boss_ratio * s.boss_k if boss else 0.1), 2.0)
 
 
