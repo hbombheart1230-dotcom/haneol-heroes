@@ -133,7 +133,18 @@ func test_dive_moves_on_when_the_foe_falls() -> void:
 	r.foes[0].health.current = 0
 	_run(r.fx[0], 3.0)
 	assert_int(_hits(r)[0]).is_equal(0)
-	assert_int(_hits(r)[1]).is_greater(0)
+	assert_int(_hits(r)[1]).is_equal(1)
+
+
+## 영웅이 쓰러진 뒤에는 이미 나온 변형도 치지 않고, 새로 나오지도 않는다.
+func test_forms_stop_when_the_hero_falls() -> void:
+	for form: StringName in [&"meteor_rain", &"meteor_dive"]:
+		var r := _finish(form, [[Vector2(40, 0), BOSS], [Vector2(-60, 0), SOLDIER]])
+		player.health.current = 0
+		_run(r.fx[0], 4.0)
+		assert_array(_hits(r)).override_failure_message(String(form)).is_equal([0, 0])
+		MeteorForms.finish(r.s, ctx, Vector2.ZERO)
+		assert_int(_fx().size()).is_equal(0)
 
 
 ## 실제 시전 길: 별이 떨어지면 고른 변형만 한 번.

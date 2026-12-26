@@ -120,7 +120,7 @@ func _pop() -> void:
 				hits += 1
 				if not big and en.health.is_alive() and en.launch and not en.launch.active():
 					var way := en.global_position - Geometry2D.get_closest_point_to_segment(en.global_position, a, nodes[i])
-					ComboSteps.launch(en, way.normalized() if way.length_squared() > 1.0 else (nodes[i] - a).orthogonal().normalized(), d.pop_push)
+					ComboSteps.launch(en, way.normalized() if way.length_squared() > 1.0 else ((nodes[i] - a).orthogonal().normalized() if i > 0 else Vector2.UP), d.pop_push)
 	ctx.shake(d.pop_shake)
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_big", 0.0)

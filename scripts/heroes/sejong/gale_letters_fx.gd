@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _sweep(r: float) -> void:
-	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player):
+	if not JeongForms.alive(ctx):
 		return
 	for en in ctx.enemies_in_radius(global_position, r):
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():

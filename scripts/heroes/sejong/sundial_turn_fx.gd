@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		queue_free()
 		return
-	if _t >= d.turn_grow:
+	if _t >= d.turn_grow and _t - delta < d.turn_grow + d.turn_time:  # 다 돌면 그만 친다 (스러지는 그늘은 치지 않음)
 		_cut(turned(_t))
 	queue_redraw()
 	if _t >= d.turn_grow + d.turn_time + d.turn_fade:
@@ -53,6 +53,8 @@ func _cut(gone: float) -> void:
 		if _done.has(id) or not en.health.is_alive():
 			continue
 		var off := en.global_position - global_position
+		if off.length() > d.turn_reach:  # 다른 변형과 같은 자: 몸 가운데까지
+			continue
 		var late := d.turn_bend * pow(clampf(off.length() / d.turn_reach, 0.0, 1.0), 2.0)
 		if SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, TAU) > gone - late and gone < TAU:
 			continue

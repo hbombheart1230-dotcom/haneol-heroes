@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _land(at: Vector2, size: float) -> void:
-	if ctx.player == null or not is_instance_valid(ctx.player):
+	if not JeongForms.alive(ctx):
 		return
 	ctx.shake(d.rain_shake)
 	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, d.rain_radius * size), global_position):  # 화면 안의 적만

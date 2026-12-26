@@ -15,7 +15,10 @@ static func mults_of(targets: Array[Enemy]) -> Dictionary:
 static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, turns: int, cards: int) -> TickDelay:
 	if cards <= 0 or s.break_share <= 0.0 or s.vfx_impact == null:
 		return null
-	return TickDelay.after(ctx.world, s.vfx_impact.piece_sweep * turns + s.break_after, func() -> void: strike(ctx, s, center, mults, cards))
+	var gen := SundialForms.zone_of(ctx)
+	return TickDelay.after(ctx.world, s.vfx_impact.piece_sweep * turns + s.break_after, func() -> void:
+		if JeongForms.alive(ctx) and SundialForms.zone_of(ctx) == gen:  # 쓰러지거나 구역을 넘긴 뒤에는 치지 않는다
+			strike(ctx, s, center, mults, cards))
 
 
 static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int) -> void:

@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _land() -> void:
-	if not is_instance_valid(ctx.player):
+	if not JeongForms.alive(ctx):
 		return
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_big", 0.0)
