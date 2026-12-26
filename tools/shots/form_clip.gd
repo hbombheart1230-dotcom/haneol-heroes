@@ -80,7 +80,8 @@ func _run() -> void:
 	_rows(b, slot, SkillRows.full(), SkillRows.full())  # 두 줄 다 채움 (완성)
 	if u.pair.size() == 2:
 		_rows(b, u.pair[1], 1, 0)  # 짝 기술에 점 하나
-	b.apply(u)
+	if not (a.size() > 5 and a[5] == "rows"):  # 여섯째 인자 rows: 카드 없이 완성만 (그리기 견줌)
+		b.apply(u)
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
