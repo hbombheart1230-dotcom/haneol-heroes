@@ -12,6 +12,7 @@ var d: CraneWingData
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
 var _idx := PackedInt32Array()
+var _alpha := PackedFloat32Array()
 var _built := INF  ## 묶음을 만든 때 (활짝 편 동안은 다시 만들지 않는다)
 var _warm := 3
 var _drawn := false
@@ -61,7 +62,8 @@ func _draw() -> void:
 	draw_set_transform(view.get_center())
 	var col := PackedColorArray()
 	col.resize(_pts.size())
-	col.fill(Color(d.tint, d.tint.a * (1.0 - fade * fade)))
+	for i in col.size():
+		col[i] = Color(d.tint, d.tint.a * (1.0 - fade * fade) * _alpha[i])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, col, _uvs, PackedInt32Array(), PackedFloat32Array(), d.tex.get_rid())
 	draw_set_transform(Vector2.ZERO)
 	show.stamps += 1
@@ -80,6 +82,7 @@ func _build(u: float, size: Vector2) -> void:
 	_pts.clear()
 	_uvs.clear()
 	_idx.clear()
+	_alpha.clear()
 	var warn: float = show.ev.data.warn_time
 	var a := CraneWingPlan.arm(d, u, warn)
 	var g := CraneWingPlan.pose(d, u, warn).x
@@ -88,7 +91,7 @@ func _build(u: float, size: Vector2) -> void:
 			var gi := CraneWingPlan.grown(d, i, u, warn)
 			if gi > 0.02:
 				var k := float(i) / maxi(d.feathers - 1, 1)
-				_strip(CraneWingPlan.feather(d, i, side, u, warn, size, FEATHER_SEGS), lerpf(d.width.x, d.width.y, k) * size.x * (0.4 + 0.6 * gi), side, d.feather_uv, 0.0, d.root_taper)
+				_strip(CraneWingPlan.feather(d, i, side, u, warn, size, FEATHER_SEGS), lerpf(d.width.x, d.width.y, k) * size.x * (0.4 + 0.6 * gi), side, d.feather_uv, 0.0, d.root_fade)
 		var way := PackedVector2Array()
 		for j in ARM_SEGS + 1:
 			var p := CraneWingPlan.arm_at(a, float(j) / ARM_SEGS * minf(g * 1.1, 1.0)) * size
@@ -96,23 +99,20 @@ func _build(u: float, size: Vector2) -> void:
 		_strip(way, d.arm_width * size.x, side, d.arm_uv, d.arm_taper)
 
 
-## 길을 따라가는 붓 띠: 그림 위쪽(흰 물마루)이 늘 화면 가운데 쪽. taper / root = 끝 / 뿌리에서 이 몫만큼 가늘어진다.
+## 길을 따라가는 붓 띠: 그림 위쪽(흰 물마루)이 늘 화면 가운데 쪽. taper = 끝에서 이 몫만큼 가늘어지고, root = 뿌리에서 이 몫만큼 옅게 시작한다.
 func _strip(way: PackedVector2Array, w: float, side: float, uv: Vector2, taper: float = 0.0, root: float = 0.0) -> void:
 	var n := way.size() - 1
 	var at := _pts.size()
 	for k in n + 1:
 		var t := (way[mini(k + 1, n)] - way[maxi(k - 1, 0)]).normalized()
-		var nn := Vector2(-t.y, t.x) * side * w * 0.5 * _thin(float(k) / n, taper, root)
+		var nn := Vector2(-t.y, t.x) * side * w * 0.5 * (1.0 if taper <= 0.0 else minf(1.0, (1.0 - float(k) / n) / taper))
 		var x := lerpf(uv.x, uv.y, float(k) / n)
 		_pts.append(way[k] - nn)
 		_pts.append(way[k] + nn)
+		var alpha := 1.0 if root <= 0.0 else smoothstep(0.0, 1.0, float(k) / n / root)
+		_alpha.append_array([alpha, alpha])
 		_uvs.append(Vector2(x, 0.0))
 		_uvs.append(Vector2(x, 1.0))
 		if k < n:
 			var o := at + k * 2
 			_idx.append_array([o, o + 1, o + 2, o + 1, o + 3, o + 2])
-
-
-static func _thin(t: float, taper: float, root: float) -> float:
-	var a := 1.0 if taper <= 0.0 else minf(1.0, (1.0 - t) / taper)
-	return a * (1.0 if root <= 0.0 else smoothstep(-0.15, 1.0, t / root))
