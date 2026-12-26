@@ -109,14 +109,14 @@ func test_the_ink_runs_forward_and_never_repaints() -> void:
 	Feedback.instance = f
 	f.decals = d
 	var mine := (_build(SA, {}).hero.kit.charge as CanvasSkill).final_vfx
-	var young := {"data": mine, "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
-	var other := {"data": SkillVfxData.new(), "pos": Vector2.ZERO, "t": 0.02, "life": 0.55}
-	var far := {"data": mine, "pos": Vector2(900, 0), "t": 0.02, "life": 0.55}
+	var young := {"data": mine, "pos": Vector2.ZERO, "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0}
+	var other := {"data": SkillVfxData.new(), "pos": Vector2.ZERO, "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0}
+	var far := {"data": mine, "pos": Vector2(900, 0), "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0}
 	for it: Dictionary in [young, other, far]:
 		d._items.append(it)
 	var c := VfxClear.hurry([mine], Vector2.ZERO, 150.0, 0.1)
 	c.set_process(false)
-	var late := {"data": mine, "pos": Vector2.ZERO, "t": 0.0, "life": 0.55}
+	var late := {"data": mine, "pos": Vector2.ZERO, "t": 0.0, "life": 0.55, "rot": 0.0, "spin": 0.0}
 	d._items.append(late)  # 한 틱 늦게 터진 먹
 	var last := 0.02
 	for i in 13:
