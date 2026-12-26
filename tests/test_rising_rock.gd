@@ -152,5 +152,23 @@ func test_shape() -> void:
 		var lifts := Array(p.shape).map(p.tilt)
 		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
 		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
+	# 졸병·중장에게도 대장에게 솟는 크기의 0.8배 아래로 안 줄고, 바닥에서는 맞는 자리를 안 넘는다
+	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
+	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
+		var got := RisingRockFx.slabs(small[0], small[1])
+		assert_float(_size_of(got).x).is_greater_equal(boss_size.x * 0.8)
+		assert_float(_size_of(got).y).is_greater_equal(boss_size.y * 0.799)
+		for p in got:
+			for v in p.shape:
+				assert_float(absf(v.x)).is_less_equal(float(small[1]) + 0.1)
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
 	assert_float(fx.life() - fx.gather).is_less_equal(0.3501)
+
+
+## 판의 [가장 넓은 폭, 가장 높은 높이].
+func _size_of(plates: Array[BrokenGround.Plate]) -> Vector2:
+	var out := Vector2.ZERO
+	for p in plates:
+		var xs := Array(p.shape).map(func(v: Vector2) -> float: return v.x)
+		out = out.max(Vector2(xs.max() - xs.min(), p.high))
+	return out

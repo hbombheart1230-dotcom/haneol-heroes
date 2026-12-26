@@ -13,7 +13,10 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
-const LEAST := 92.0  ## 졸병에게도 중장에게 솟는 크기로
+const LEAST := 92.0
+const MOST := 210.0  ## 대장의 키 (이보다 커도 바위는 안 큰다)
+const SMALL := 0.8   ## 졸병·중장에게도 바위는 대장에게 솟는 크기의 이 몫보다 작지 않다 (메인 12-26)
+const BACK := 0.45   ## 작은 적에게는 (대장과의 키 차이 × 이 몫)만큼 등 뒤에서 솟아, 바위가 몸을 안 가리고 어깨 위로 보인다
 const BODY := 0.52  ## 몸의 반 폭 = 키의 이 몫: 판은 그 바깥에 선다 (몸에 가리는 판은 그리지 않는다, 메인 12-26)
 const WIDE := 0.38  ## 판 하나의 폭 = 키의 이 몫 (WIDE_LEAST에서 WIDE_MOST까지)
 const WIDE_LEAST := 44.0
@@ -35,6 +38,7 @@ var foe: Enemy
 var spot := Vector2.ZERO  # 솟을 자리: 고른 순간의 발밑 (뛰어 나가면 빗나간다)
 var gather := 0.35  ## 금이 다 모여드는 시간
 var tall := 90.0
+var hold := INF  ## 땅에 선 바위의 끝 = 맞는 자리의 끝 (px)
 var data: EarthCrackData
 var ground: Node  # 무대 바닥을 찾는 자리 (FxLayer)
 var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = 발밑이 원점)
@@ -62,7 +66,8 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 func aim(p_foe: Enemy) -> void:
 	foe = p_foe
 	spot = p_foe.global_position
-	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, 210.0)
+	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, MOST)
+	hold = RisingRockRun.HIT + SkillContext.edge_of(p_foe)
 
 
 ## 모여드는 금의 길 (순수, 시험): 앞 금의 끝에서 떠나 at으로. 모자라면 둘레를 고르게 채운다. at에서 너무 가까운 끝은 뺀다 (짧은 토막).
@@ -125,25 +130,27 @@ func _burst() -> void:
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
 		dust.pop(out * tall * 0.3, out, tall * 0.3)
-	_slabs = BrokenGroundFx.piece(slabs(tall), ground, spot)
+	_slabs = BrokenGroundFx.piece(slabs(tall, hold), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
 	_slabs.set_time(&"stone", 0.8)
 	add_child(_slabs)
 
 
-## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로, 앞쪽 바깥 모서리가 든다.
-static func slabs(high: float) -> Array[BrokenGround.Plate]:
+## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로, 앞쪽 바깥 모서리가 든다. 크기는 SMALL 아래로 안 줄고, 바닥에서는 p_hold를 넘지 않게 몸 쪽으로 당긴다.
+static func slabs(high: float, p_hold := INF) -> Array[BrokenGround.Plate]:
 	var out: Array[BrokenGround.Plate] = []
-	var r := clampf(high * WIDE, WIDE_LEAST, WIDE_MOST)
+	var big := maxf(high, MOST * SMALL)
+	var back := Vector2(0.0, -maxf(MOST - high, 0.0) * BACK)
+	var r := clampf(big * WIDE, WIDE_LEAST, WIDE_MOST)
 	for sl: Array in SLABS:
 		var p := Slab.new()
 		var mid := deg_to_rad(sl[0])
 		var half := deg_to_rad(sl[1])
 		p.way = Vector2.from_angle(mid)
-		var foot := p.way * maxf(high * BODY - r * 0.4, 0.0)  # 안쪽 끝만 몸 밑에 물린다
+		var foot := p.way * maxf(minf(high * BODY - r * 0.4, p_hold - r), 0.0) + back  # 안쪽 끝만 몸 밑에 물린다
 		p.at = foot + p.way * r * 0.6
-		p.high = high * float(sl[2])
+		p.high = big * float(sl[2])
 		p.shape = PackedVector2Array([foot + p.way * r * 0.12])
 		for i in 5:
 			var k := i / 2.0 - 1.0
