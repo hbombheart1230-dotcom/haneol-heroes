@@ -91,7 +91,7 @@ func _draw() -> void:
 	var rim := _way(now, grow, 0.99)  # 앞날의 금빛 마른 붓 결 한 줄: 그늘의 도는 쪽 가장자리
 	for q in rim.size():
 		rim[q] -= rim[q].orthogonal().normalized() * dir_sign * d.turn_px * 0.3 * minf(q / 4.0, 1.0)
-	brush.add(rim, d.turn_px * d.edge_px, Color(d.edge_color, d.edge_color.a * a), 0.0, dir_sign)
+	brush.add(rim, d.turn_px * d.edge_px, Color(d.edge_color, d.edge_color.a * a))
 	brush.flush(self)
 
 
