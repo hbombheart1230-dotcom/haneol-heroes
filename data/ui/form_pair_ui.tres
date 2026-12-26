@@ -1,8 +1,30 @@
 [gd_resource type="Resource" script_class="FormPairUiData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/form_pair_ui_data.gd" id="1_fp"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_wave.png" id="art_pair_wave"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_dragon.png" id="art_pair_dragon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_ground.png" id="art_pair_ground"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/conq_spread.png" id="art_conq_spread"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/trail_spread.png" id="art_trail_spread"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_noon.png" id="art_pair_noon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_letters.png" id="art_pair_letters"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_bloom.png" id="art_pair_bloom"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_ink.png" id="art_pair_ink"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/canvas_unroll.png" id="art_canvas_unroll"]
 
 [resource]
 script = ExtResource("1_fp")
+art = {
+&"pair_wave": ExtResource("art_pair_wave"),
+&"pair_dragon": ExtResource("art_pair_dragon"),
+&"pair_ground": ExtResource("art_pair_ground"),
+&"conq_spread": ExtResource("art_conq_spread"),
+&"trail_spread": ExtResource("art_trail_spread"),
+&"pair_noon": ExtResource("art_pair_noon"),
+&"pair_letters": ExtResource("art_pair_letters"),
+&"pair_bloom": ExtResource("art_pair_bloom"),
+&"pair_ink": ExtResource("art_pair_ink"),
+&"canvas_unroll": ExtResource("art_canvas_unroll")
+}
 name_px = 104
 name_y = 0.5

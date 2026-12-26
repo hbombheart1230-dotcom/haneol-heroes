@@ -33,7 +33,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	run.acorn_at = EnemyAttack.now_sec() + d.acorn_first
 	var p := MetaRef.valid(e.target) as Player
 	var hero := p.global_position if p else e.global_position + Vector2(0, 200)
-	var r := BossPilsalAnswer.view_rect()
+	var r := PilsalAnswerSpots.view_rect()
 	if not r.has_area():
 		r = Rect2(hero.lerp(e.global_position, 0.5) - Vector2(260, 350), Vector2(520, 700))
 	var space := PilsalPushPlan.space_of(e, p) if p else PilsalPushPlan.Space.new()

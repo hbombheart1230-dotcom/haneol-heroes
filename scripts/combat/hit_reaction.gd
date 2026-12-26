@@ -16,6 +16,8 @@ var stagger_left: float = 0.0
 var stagger_override: float = -1.0
 ## 마지막 움찔 뒤 흐른 시간 (개별 멈춤 중에는 흐르지 않음 → 멈춤 동안 가장 크게 젖힌 채 떤다).
 var _age: float = INF
+## 마지막으로 정말 맞은 뒤 흐른 시간 (그림만 움찔 — 적 사기·북 박자의 몸 낮춤 — 은 안 센다). 졸병 줄 (GruntSquads)이 본다.
+var hurt_age: float = INF
 ## 맞은 방향 (때린 쪽 → 적)과 움찔 크기 배율.
 var _dir: Vector2 = Vector2.ZERO
 var _k: float = 1.0
@@ -56,6 +58,7 @@ func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int 
 	if applied <= 0:
 		return false
 	_age = 0.0
+	hurt_age = 0.0
 	if dir.length_squared() > 0.0001:
 		_dir = dir.normalized()
 	_k = (1.0 if tier == Tier.TRASH else data.heavy_flinch_scale) * flinch_mult
@@ -75,11 +78,11 @@ func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int 
 
 
 ## 그림만 움찔 (경직·맞는 동작 없음): 회피 성공 휘청이 안 걸리는 우두머리·정예·중장병의 몸 흔들림 (EnemyHits.parry_stagger).
-func jolt(dir: Vector2) -> void:
+func jolt(dir: Vector2, mult: float = 1.0) -> void:
 	_age = 0.0
 	if dir.length_squared() > 0.0001:
 		_dir = dir.normalized()
-	_k = data.heavy_flinch_scale
+	_k = data.heavy_flinch_scale * mult
 	_sq_k = _k
 
 
@@ -132,6 +135,7 @@ func tick(delta: float) -> void:
 	else:
 		_down_guard = maxf(_down_guard - delta, 0.0)
 	_age += delta
+	hurt_age += delta
 	if lean:
 		lean.tick(delta)
 

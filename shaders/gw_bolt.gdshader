@@ -25,6 +25,7 @@ uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
 uniform float stand = 0.0;  // 0보다 크면 큰 기둥이 이만큼 서 있다 (StandBoltFx): stand_beat초마다 굵게 뛰고 끝에는 grow배로 굵다
 uniform float stand_beat = 0.12;
 uniform float grow = 1.0;
+uniform float heart = 0.0;  // 1 = 벼락 기둥: 칠 때마다 가운데 흰 심이 굵어진다 (기둥 굵기는 그대로)
 uniform vec2 part = vec2(-1.0, 9.0);  // 꽂힌 뒤 이 사이(초)에만 그린다 (몸 앞 겹과 뒤 겹이 때를 나눈다)
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
@@ -76,6 +77,11 @@ float kind_of(float z) {
 
 // 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
 float light_at(float k, float t) {
+	if (stand <= 0.0 && k == 1.0 && t > fract(inst.z)) {  // 벼락 길: 다음 벼락이 떨어질 때 앞의 것은 반으로 식는다
+		if (fract(inst.z) > 0.001) {
+			return mix(1.0, 0.5, clamp((t - fract(inst.z)) / 0.06, 0.0, 1.0));
+		}
+	}
 	if (stand > 0.0) {
 		if (t < part.x || t >= part.y) {
 			return 0.0;
@@ -228,6 +234,11 @@ void fragment() {
 		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * sm(3.0, 6.0, body) * (1.0 - flash * 0.7));
 	} else {  // 나: 가운데만 뜨겁게
 		float c = sm(b * mix(0.6, 0.95, flash), b * 0.16, d);
+		if (heart > 0.5) {
+			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(stand / stand_beat + 0.05), 1.0), 0.0, 1.0);
+			float w = b * mix(0.1, 0.9, hits) * (1.0 + 0.25 * flash);
+			c = sm(w + 1.5, w * 0.7, d);
+		}
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;

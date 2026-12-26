@@ -57,7 +57,7 @@ func _on(tried: PackedVector2Array) -> Array[Enemy]:
 
 
 func _targets() -> Array[Enemy]:
-	var out := skill.targets_at(ctx, center, dir)
+	var out := StrongestFoe.fair(skill.targets_at(ctx, center, dir), center)  # 원 안도 화면 안의 적만
 	for en in _on(ways):
 		if not out.has(en):
 			out.append(en)
@@ -66,7 +66,7 @@ func _targets() -> Array[Enemy]:
 
 func _amount(en: Enemy) -> int:
 	var tier := StrongestFoe.rank(en)
-	return maxi(roundi(amount * (skill.rift_boss if tier == 3 else (skill.rift_crowd if tier == 0 else 1.0))), 1)
+	return maxi(roundi(amount * (skill.rift_boss if tier == 3 else (skill.rift_crowd * skill.fill_of(en) if tier == 0 else 1.0))), 1)
 
 
 func _begin() -> void:

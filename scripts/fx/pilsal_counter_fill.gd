@@ -59,7 +59,7 @@ func _draw() -> void:
 	var a := e.global_position + dir * e.body_radius * EnemySprite.look(e) * 0.8  # 몸 가장자리부터 (몸을 덮지 않게, astra 1차 '가림')
 	var reach := e.attack.data.length if e.attack.data and e.attack.data.length > 0.0 else 0.0
 	var b := e.global_position + dir * maxf(reach, e.global_position.distance_to(c) + 60.0)  # 돌진 길이 끝까지 (12-20 영상: 영웅까지만이면 몸에 가려 짧음)
-	b = in_sight(a, b, BossPilsalAnswer.view_rect())
+	b = in_sight(a, b, PilsalAnswerSpots.view_rect())
 	var head := a.lerp(b, k)
 	var full := stop >= 1.0 and now >= to_t
 	var halted := stop < 1.0 and k >= stop - 0.001

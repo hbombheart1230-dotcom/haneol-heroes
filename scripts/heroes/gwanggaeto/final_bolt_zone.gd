@@ -24,6 +24,7 @@ func aim() -> Enemy:
 	return StrongestFoe.of(_fair(ctx.enemies_in_radius(b, reach)))
 
 
+## 칠 수 있는 적: 기술을 낸 자리(멈춘 길 끝)에서 340 안, 지금 화면 안. 쓰고 비켜도 손해가 아니게 영웅의 지금 자리는 안 본다.
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
 	return StrongestFoe.fair(BeatHits.alive(foes), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 

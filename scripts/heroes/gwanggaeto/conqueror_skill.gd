@@ -18,7 +18,7 @@ extends SkillDef
 @export var ring_edge_px: float = 20.0
 ## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
 @export var stamp_vfx: SkillVfxData
-## 도장이 찍히기 시작하는 성장 단계 (사용자 12-15 '가': 2단계부터, SkillFxGate). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
+## 도장이 찍히기 시작하는 성장 단계 (SkillFxGate, 12-26: 패 첫 장부터). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
 @export var stamp_from_stage: int = 0
 ## 켜면 쿵·쿵·쾅마다 땅이 판으로 갈라져 눌린다 (GwQuakeGround): 맞는 넓이를 지진으로 보인다. 그림뿐.
 @export var quake_ground: bool = false
@@ -87,7 +87,7 @@ func wide_k() -> float:
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	if restamp_delay > 0.0 and seal_ratio > 0.0:
-		var foe := StrongestFoe.of(StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, radius)), center))
+		var foe := StrongestFoe.of(StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, radius)), center, reach_end()))
 		var pin := {}  # 박힐 적: 먼저 쓰러지면 DeepSealRun이 다시 골라 바꾼다
 		return DeepSealRun.new(self, ctx, center, foe, strike(ctx, center, damage, pin), pin)
 	var n := strike(ctx, center, damage, {}, wave_push > 0.0 and restamp_delay > 0.0)
@@ -98,7 +98,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 
 ## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
 func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
-	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
+	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius)).filter(func(en: Enemy) -> bool: return not only_seen() or StrongestFoe.seen(en))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
@@ -212,7 +212,8 @@ class HeaveRun extends GroundHeaveRun:
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func _targets() -> Array[Enemy]:
-		return ctx.enemies_in_radius(center, _reach())
+		var foes := ctx.enemies_in_radius(center, _reach())
+		return StrongestFoe.fair(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안, 화면 안의 적만
 
 	func _reach() -> float:
 		return skill.radius

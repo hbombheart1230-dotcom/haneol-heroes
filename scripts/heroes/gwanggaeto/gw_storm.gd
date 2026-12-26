@@ -30,7 +30,7 @@ var _big: GwStormLayer
 var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
-var _live: GwStormLayer  # 벼락 밴 길: 길에 남은 한 획
+var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
 var _live_top: GwStormLayer  # 그 가지 가운데 떼 위로 지나가는 한둘
 const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
@@ -81,6 +81,7 @@ static func warm(parent: Node) -> void:
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
 	DeepSealFx.warm(parent)
+	BrokenGroundFx.warm(parent)
 
 
 func _ready() -> void:
@@ -127,10 +128,10 @@ func _process(delta: float) -> void:
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
 ## strands = 큰 기둥으로 끌려드는 곁줄기 수 (0~8), thick = 기둥 굵기 배율 — 자료(LightningSkill.big_strands·big_thick)에서 와서 패가 키울 수 있다.
-func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49) -> void:
+func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49, dim_at: float = 0.0) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		_big.put(_at(at), _now, early, _pick(&"big"), 1.0,
+		_big.put(_at(at), _now, early, _pick(&"big"), 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
 			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
 	var main := not faint and _count % MAIN_EVERY == 0
@@ -252,7 +253,7 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_crawl.put(Transform2D(dir * r * 0.5, dir.orthogonal() * r * 0.16, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
-## 벼락 밴 길 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
+## 남은 벼락 (벽력돌파 변형): 방금 길을 달려간 그 벼락 한 획이 길에 남아 beats번 다시 번쩍인다 (마지막은 굵게 터지고 끝). 사이에는 불씨 선만.
 func path_live(a: Vector2, b: Vector2, beats: int) -> void:
 	var xf: Transform2D = _last_run[0] if _last_run else _along(a, b)
 	_live.put(xf, _now, FALL, _last_run[1] if _last_run else 0, 5.0, beats, FALL + beats * LIVE_BEAT)

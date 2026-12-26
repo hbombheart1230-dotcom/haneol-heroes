@@ -2,10 +2,12 @@
 ; fall_back_time 4 → 2.5 (12-25): 답에 당한 그로기 뒤에 단계 넘김과 이어져 제자리에 5.1초까지 서 있었다 (진짜 판 12씨앗, boss_idle_run). 이만주·모용희·갈다합과 같은 값.
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/jungnim.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_mouse.tres" id="2_mouse"]
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_mouse")
 groggy_melee_count = 8
 shout_label = "나와라!"

@@ -20,7 +20,7 @@ var _t := 0.0
 var _glow: Node2D
 
 
-## 반드시 맞는 타가 칠 때 (BossPilsalAnswer.forced, 범위를 지우기 전).
+## 반드시 맞는 타가 칠 때 (PilsalAnswerMiss.forced, 범위를 지우기 전).
 static func play(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	if f and PilsalShape.made(f.pilsal_range_kind):

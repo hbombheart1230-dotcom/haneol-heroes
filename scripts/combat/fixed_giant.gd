@@ -135,7 +135,7 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 		return
 	var dist := boss.global_position.distance_to((p as Node2D).global_position)
 	_take_offscreen(a, dist, delta)
-	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and _reach(a) >= dist  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음)
+	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and (a.is_chaining() or _reach(a) >= dist)  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음). 이어치기는 다 밖이어도 버린다: 쥐고 있으면 끌어오는 바람(BossFarWind)까지 막혀 10초를 섰다 (12-26)
 	_far_left = (_far_left + delta) if far else 0.0
 	if _far_left >= data.repick_after:
 		_far_left = 0.0
@@ -146,15 +146,20 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 
 ## 닿지만 화면 밖이라 시작 못 하는 수(갈고리 850px, 세로 화면 반 587px)를 끼운 채 repick_after초: 화면 밖에서도 되는 수(화포)로 바꾼다.
 ## 안 바꾸면 영웅이 돌아올 때까지 서 있었다 (12-25 재기: 어려움 멍한 가장 긴 시간 가운데 값 4.2초, 거의 다 갈고리).
+## 이어치기도 같다: '꺾인 물살' 둘째 타(820px)는 거리 안이라 위의 '안 닿음'에 안 걸리고 화면 밖이라 못 쳐서 끝이 없었다 (32 통합 검토).
 func _take_offscreen(a: EnemyAttack, dist: float, delta: float) -> void:
 	quick = quick and a.state == EnemyAttack.State.READY
 	var s := BossStaging.of(boss)
-	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 \
+	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
 		and not a.has_meta(BossBigBeat.LOCK) and not s.offscreen_ok(a.data) and not s.on_screen(boss.global_position)
 	_off_left = (_off_left + delta) if stuck else 0.0
 	if _off_left < (QUICK if quick else data.repick_after):
 		return
 	_off_left = 0.0
+	if a.is_chaining():  # 이어치기는 버리고 보통 고르기로 (쥐고 있으면 바람도 필살도 못 연다). 고른 것이 또 화면 밖에서 안 되면 아래에서 바로 바꾼다
+		a._next_pattern(dist, false)
+		if s.offscreen_ok(a.data):
+			return
 	for d: EnemyAttackData in a.patterns:
 		if s.offscreen_ok(d) and dist <= d.trigger_range and dist >= d.min_range:
 			if not AttackSwap.to(a, d):

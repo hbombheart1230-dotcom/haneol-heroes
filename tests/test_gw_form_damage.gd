@@ -3,7 +3,7 @@ extends CardsV4Rig
 
 const DT := 1.0 / 60.0
 const QUAKE := {&"quake_heavy": 3, &"quake_wide": 3}
-const QUAKE_HARD := {&"quake_heavy": 3, &"quake_wide": 4}  # 어려움: 원이 340까지
+const QUAKE_HARD := {&"quake_heavy": 3, &"quake_wide": 4}  # 어려움: 원이 261까지
 const CONQ := {&"conq_power": 3, &"conq_wide": 3}
 
 var _dealt := 0

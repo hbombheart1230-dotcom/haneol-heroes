@@ -11,6 +11,8 @@ extends SkillDef
 ## 혼절: 맞은 적(큰 적 포함)이 daze_time초 동안 받는 영웅 기술 피해 늘림 (DamageMark, 비율).
 @export var daze_expose: float = 0.0
 @export var daze_time: float = 2.0
+## 넓게 장 수(0~4)마다 졸병이 받는 몫 (비면 1): 반지름을 줄인 만큼 덜 걸리는 떼 피해를 채운다 (12-26). 정예부터 대장까지는 그대로.
+@export var crowd_fill: PackedFloat32Array = PackedFloat32Array()
 ## 우두머리에게는 기절을 이만큼만 (1 = 그대로). 광개토는 4타 마무리·반격마다 기절을 다시 걸어, 공격 속도 패가 겹치면
 ## 우두머리가 싸움의 절반을 휘청였다 (0.4.5 우두머리 균형 seeds6, 37~52%). 잡몹·정예 기절은 그대로.
 @export var boss_stun_mult: float = 1.0
@@ -82,11 +84,19 @@ extends SkillDef
 
 ## 변형을 고르면 이 적이 내리치기에서 받는 몫.
 func _share(en: Enemy) -> float:
+	var fill := fill_of(en)
 	if aftershock_delay <= 0.0:
-		return 1.0
+		return fill
 	if rock_ratio > 0.0:
-		return rock_crowd_strike if StrongestFoe.rank(en) == 0 else 1.0
-	return rift_boss if rift_len > 0.0 and StrongestFoe.rank(en) == 3 else 1.0
+		return rock_crowd_strike * fill if StrongestFoe.rank(en) == 0 else 1.0
+	return rift_boss if rift_len > 0.0 and StrongestFoe.rank(en) == 3 else fill
+
+
+## 이 적이 넓게 장 수로 받는 몫 (졸병만, crowd_fill).
+func fill_of(en: Enemy) -> float:
+	if crowd_fill.is_empty() or StrongestFoe.rank(en) != 0:
+		return 1.0
+	return crowd_fill[mini(SkillGrowthData.get_default().wide_cards(vfx_level), crowd_fill.size() - 1)]
 
 
 func wide_k() -> float:
@@ -260,6 +270,9 @@ class AftershockRun extends GroundHeaveRun:
 
 	func _reach() -> float:
 		return skill.reach()
+
+	func _amount(en: Enemy) -> int:
+		return roundi(amount * skill.fill_of(en))
 
 	func _calm() -> void:
 		if is_instance_valid(quake):

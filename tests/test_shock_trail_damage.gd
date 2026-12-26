@@ -1,5 +1,5 @@
 extends TrailDamageRig
-## '벼락 밴 길'의 자리 (메인 12-26): 흩어진 떼에서는 완성보다 낫고, 뭉친 떼에서는 조금 약해도 되고, 대장 하나에게는 약하다.
+## '남은 벼락'의 자리 (메인 12-26): 흩어진 떼에서는 완성보다 낫고, 뭉친 떼에서는 조금 약해도 되고, 대장 하나에게는 약하다.
 
 const ELITE := preload("res://data/enemies/waegun_captain.tres")
 const CHIEF := preload("res://data/enemies/elite_warrior.tres")  # 중장

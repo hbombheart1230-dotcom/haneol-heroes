@@ -86,11 +86,26 @@ static func covers(d: BattleEventData, c: Vector2, angle: float, p: Vector2, r: 
 			var local := (p - c).rotated(-angle)
 			return absf(local.y) <= d.half_width + r and absf(local.x) <= d.length * 0.5 + r
 		BattleEventData.Shape.AREA:
-			return Rect2(c - d.area_size * 0.5, d.area_size).grow(r).has_point(p)
+			if d.corner <= 0.0:
+				return Rect2(c - d.area_size * 0.5, d.area_size).grow(r).has_point(p)
+			return round_px(p - c, d.area_size * 0.5, d.corner) >= -r
+		BattleEventData.Shape.ELLIPSE:
+			return ellipse(p - c, d.area_size * 0.5 + Vector2(r, r), Vector2.from_angle(angle)) <= 1.0
 	return p.distance_to(c) <= d.radius + r
 
 
-## 밀 방향: 원·영역은 가운데에서 바깥, 줄은 줄에서 수직으로 바깥. 가운데에 딱 서 있으면 아래로.
+## 모서리를 corner만큼 둥글게 깎은 네모의 둘레까지 px (안이 +). 그림(event_snowfall.gdshader의 round_px)도 같은 식: 자리 = 그림.
+static func round_px(p: Vector2, half: Vector2, corner: float) -> float:
+	var q := p.abs() - half + Vector2(corner, corner)
+	return corner - q.max(Vector2.ZERO).length() - minf(maxf(q.x, q.y), 0.0)
+
+
+## 타원의 가운데 0 → 둘레 1 (half = 반지름 둘, way = 긴 쪽 방향). 그림(event_wind.gdshader의 ellipse)도 같은 식: 자리 = 그림.
+static func ellipse(p: Vector2, half: Vector2, way: Vector2) -> float:
+	return (Vector2(p.dot(way), p.dot(way.orthogonal())) / half).length()
+
+
+## 밀 방향: 원·영역·타원은 가운데에서 바깥, 줄은 줄에서 수직으로 바깥. 가운데에 딱 서 있으면 아래로.
 static func push_dir(d: BattleEventData, c: Vector2, angle: float, p: Vector2) -> Vector2:
 	if d.shape == BattleEventData.Shape.LINE:
 		var n := Vector2.from_angle(angle + PI * 0.5)

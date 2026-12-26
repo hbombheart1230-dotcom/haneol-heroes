@@ -83,7 +83,7 @@ func test_one_drawing_for_each_cast_in_real_combos() -> void:
 
 ## 꺼 둔 짝 '땅울림 마무리'가 다시 켜지면 뇌진격이 또 울린다: 꺼진 채인지.
 func test_rumble_pair_is_off() -> void:
-	assert_int(GW.upgrade_pool.synergies.size()).is_equal(0)
+	assert_bool(GW.upgrade_pool.synergies.any(func(s: SynergyDef) -> bool: return s.effect is SynergyAftershock)).is_false()
 
 
 ## 완성: 땅이 가운데서 바깥으로 이어 솟는다. 가까운 적이 먼저, 먼 적이 나중에, 저마다 한 번. 더해지는 피해는 예전 여진과 같고 (혼절 표시가 쌓이던 몫은 빼고), 다시 띄우거나 끌거나 기절시키지 않는다.

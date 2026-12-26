@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const BOSS := "res://data/enemies/waegun_commander.tres"
 const MID := "res://data/enemies/waegun_gunner_captain.tres"
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
-const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]
+const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live_body.gdshaderinc"]
 
 
 func after_test() -> void:

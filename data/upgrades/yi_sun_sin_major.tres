@@ -209,7 +209,7 @@ id = &"major_trail"
 line = "분신이 센 적을 크게 벤다"
 form_of = &"dash"
 side = &"focus"
-title = "파도격 · 되짚어 베기"
+title = "파도격 · 그림자 베기"
 description = "달린 뒤 분신이 따라와
 센 적을 한 번 크게 벤다"
 icon = ExtResource("icon_major_trail")
@@ -275,9 +275,9 @@ vfx_level_gain = 1
 id = &"major_lance"
 line = "바람을 모아 멀리 벤다"
 form_of = &"charge"
-word = "외줄기"
+word = "긴 칼바람"
 side = &"focus"
-title = "칼바람 · 외줄기"
+title = "칼바람 · 긴 칼바람"
 description = "바람을 한 줄로 모아
 두 배 가까이 멀리 벤다"
 icon = ExtResource("icon_major_lance")

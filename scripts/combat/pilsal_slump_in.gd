@@ -38,7 +38,7 @@ static func go(e: Enemy, d: PilsalAnswerData, secs: float = 0.0) -> bool:
 	var sp := e.get_parent() as EnemySpawner
 	var body := e.body_radius * e.size_mult
 	var from := e.global_position
-	var to := spot(from, p.global_position, body, d.slump_gap, sp.walk_area if sp else PackedVector2Array(), BossPilsalAnswer.view_rect())
+	var to := spot(from, p.global_position, body, d.slump_gap, sp.walk_area if sp else PackedVector2Array(), PilsalAnswerSpots.view_rect())
 	SlumpLook.frame(e, to)
 	if to.distance_to(from) < 1.0:
 		return false

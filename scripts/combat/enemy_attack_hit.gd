@@ -18,7 +18,7 @@ static func check_escape(a: EnemyAttack, player: Player) -> void:
 
 ## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
 static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
-	var forced: Variant = BossPilsalAnswer.forced(a, player)  # 답 못 한 필살 마지막 칼: 반드시 맞음 (12-17)
+	var forced: Variant = PilsalAnswerMiss.forced(a, player)  # 답 못 한 필살 마지막 칼: 반드시 맞음 (12-17)
 	if forced != null:
 		return forced
 	if player == null or player.is_dead():

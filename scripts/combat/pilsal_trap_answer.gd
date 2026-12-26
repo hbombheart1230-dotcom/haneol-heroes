@@ -49,7 +49,7 @@ static func start(e: Enemy, a: PilsalAnswerData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	var hero := p.global_position if p else e.global_position + Vector2(0, 200)
 	var s := PilsalPushPlan.space_of(e, p) if p else PilsalPushPlan.Space.new()
-	var r := BossPilsalAnswer.view_rect()
+	var r := PilsalAnswerSpots.view_rect()
 	run.home = HuntTrapPlan.perch(e.global_position, hero, PackedVector2Array(), run.d, r, s)
 	var fakes := int(HuntTrapData.at(run.d.fakes, e.difficulty_mode))
 	var spots := HuntTrapPlan.place(run.home, hero, run.d.count, run.d, r, s)
@@ -107,7 +107,7 @@ func lure_spot(hero: Vector2) -> Vector2:
 ## 내달아 빠질 쪽.
 func escape(hero: Vector2) -> Vector2:
 	var p := MetaRef.valid(boss.target) as Player
-	return HuntTrapPlan.escape(hero, boss.global_position, d.leap_r + 60.0, BossPilsalAnswer.view_rect(), PilsalPushPlan.space_of(boss, p)) if p else Vector2.DOWN
+	return HuntTrapPlan.escape(hero, boss.global_position, d.leap_r + 60.0, PilsalAnswerSpots.view_rect(), PilsalPushPlan.space_of(boss, p)) if p else Vector2.DOWN
 
 
 ## 이번 걸음이 찬 몫 0~1.
@@ -152,7 +152,7 @@ func tick() -> void:
 				boss.set_meta(BossPilsalAnswer.UNTIL, now)  # 다 놓쳤다: 마지막 사냥 도약으로
 				boss.attack.hold_left = 0.2  # 남겨 둔 쉼을 거둔다
 				return
-			home = HuntTrapPlan.perch(boss.global_position, p.global_position, live(), d, BossPilsalAnswer.view_rect(), PilsalPushPlan.space_of(boss, p))
+			home = HuntTrapPlan.perch(boss.global_position, p.global_position, live(), d, PilsalAnswerSpots.view_rect(), PilsalPushPlan.space_of(boss, p))
 			_begin(Step.HOP, d.hop_time)
 		Step.CAUGHT:
 			if now >= t1:

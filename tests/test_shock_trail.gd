@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 벽력돌파 쓸어버리기 '벼락 밴 길' (32): 천둥이 꺼진 뒤 길의 벼락이 네 번 번쩍이고, 가지가 닿은 적만 맞는다 (2 → 4 → 6 → 6).
+## 벽력돌파 쓸어버리기 '남은 벼락' (32): 천둥이 꺼진 뒤 길의 벼락이 네 번 번쩍이고, 가지가 닿은 적만 맞는다 (2 → 4 → 6 → 6).
 
 const DT := 1.0 / 60.0
 const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1, &"trail_spread": 1}
@@ -53,6 +53,17 @@ func test_only_within_reach_and_trunk_only_at_the_end() -> void:
 	assert_int(_n(enemies[2])).is_equal(0)
 	z._flash(1)  # 마지막은 굵게 터지는 줄기 위도 맞는다
 	assert_int(_n(enemies[2])).is_equal(1)
+
+
+## 범위 (32): 가지는 길 끝에서 340 안만 (영웅이 비켜도 그대로), 마지막 줄기는 길 위면 맞는다.
+func test_limbs_stay_within_340_of_the_road_end_and_the_trunk_runs_the_road() -> void:
+	var z := _zone([Vector2(-355, 0), Vector2(-260, 230), Vector2(-250, 100)])
+	z.a = Vector2(-380, 0)
+	player.global_position = Vector2(300, 0)
+	z._flash(0)
+	assert_array(enemies.map(_n)).is_equal([0, 0, 1])
+	z._flash(3)
+	assert_array(enemies.map(_n)).is_equal([1, 0, 2])
 
 
 func test_a_lone_foe_is_hit_once_per_flash_and_the_dead_are_skipped() -> void:

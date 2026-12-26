@@ -140,7 +140,7 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 	return trunk
 
 
-## 길에 밴 벼락 (벼락 밴 길): 벌 0~2 = 달려간 벼락의 그 줄기, 3~7 = 줄기에서 적에게 뻗는 가지 (길이 1, 뿌리 0 → 끝 1).
+## 길에 밴 벼락 (남은 벼락): 벌 0~2 = 달려간 벼락의 그 줄기, 3~7 = 줄기에서 적에게 뻗는 가지 (길이 1, 뿌리 0 → 끝 1).
 static func _live(b: Ribbons, n: int) -> void:
 	if n < 3:
 		b.ribbon(_trunks[n], 0.7, 0.9, 0.0, 1.0, 1.0)

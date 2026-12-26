@@ -222,5 +222,6 @@ func test_picks_are_written_to_the_touch_log() -> void:
 	assert_str(picks[0][6]).is_equal("새적")
 	assert_str(picks[0][7]).is_equal(String(e.data.id))
 	assert_float(picks[0][8]).is_greater(AimKeepData.get_default().tap_move_px)
-	assert_array(l.rows[0]).has_size(picks[0].size())
+	assert_array(picks[0]).has_size(13)
+	assert_array(l.rows[0]).has_size(18)  # 진짜 입력 길로 온 누름 줄: 다섯 칸이 더 붙는다 (TouchLog.PRESS_FORMAT)
 	assert_array(TouchLogScan.find(l.rows)).is_equal(TouchLogScan.find(l.rows.filter(func(r: Array) -> bool: return r[2] != "p")))

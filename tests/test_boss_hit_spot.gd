@@ -132,7 +132,7 @@ func test_body_flash_only_on_big_hits_for_bosses() -> void:
 ## 두 적 셰이더가 같은 값을 읽는다 (2D 시트·실시간 3D).
 func test_both_enemy_shaders_use_the_spot() -> void:
 	assert_str(FileAccess.get_file_as_string("res://shaders/enemy_tone.gdshaderinc")).contains("uniform vec3 hit_spot")
-	for p: String in ["res://shaders/enemy_live.gdshader", "res://shaders/enemy_rim.gdshader"]:
+	for p: String in ["res://shaders/enemy_live_body.gdshaderinc", "res://shaders/enemy_rim.gdshader"]:
 		var src := FileAccess.get_file_as_string(p)
 		assert_str(src).contains("enemy_tone.gdshaderinc")
 		assert_str(src).contains("hit_spot_amount(")

@@ -61,7 +61,7 @@ static func on_broken(e: Enemy) -> void:
 	var d := data_of(e)
 	if not BossFlagSweep.on_gone(e, true) and d:  # 다 꺾었으면 기꺾 + 그로기 (게이지 깎기와 두 번 걸리지 않게)
 		BossBreak.cut_share(e, d.break_cut)
-	BossPilsalAnswer.recount_ref.call_deferred(weakref(e))  # 남은 군기 수 글 (12-18), 꺾인 군기가 빠진 뒤 — 약한 참조 (그 사이 우두머리가 풀리면 형 변환 오류, 20.12 레인)
+	PilsalAnswerText.recount_ref.call_deferred(weakref(e))  # 남은 군기 수 글 (12-18), 꺾인 군기가 빠진 뒤 — 약한 참조 (그 사이 우두머리가 풀리면 형 변환 오류, 20.12 레인)
 	# 군기가 필살의 힘 (flag_powers_pilsal): 모으는 중에 다 꺾으면 답 (BossPilsalAnswer.tick → 기꺾), 그 밖엔 필살만 막힘 (pilsal_blocked).
 
 

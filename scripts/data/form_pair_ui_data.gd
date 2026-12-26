@@ -12,6 +12,10 @@ const FOCUS := &"focus"
 @export var sweep_word: String = "쓸어버리기"
 @export var focus_word: String = "몰아치기"
 
+@export_group("제 그림")
+## 패 id → 제 그림 (tools/art/make_form_art.py). 없는 패는 기술 그림에 붓 획을 얹는다.
+@export var art: Dictionary = {}
+
 @export_group("변형 그림")
 ## 변형 손의 패 사이 (화면 px): 테 두른 두 장이 한 덩어리로 보이지 않게 평소(16)보다 넓게, 패 크기는 그대로.
 @export var form_gap: float = 26.0

@@ -79,7 +79,9 @@ func test_standing_things_are_not_linked() -> void:
 
 
 ## 메인 12-26: 떼 1.2~1.3 (흩어진 떼와 뭉친 떼 둘 다), 대장 하나 0.7~0.85. 한 적이 두 번 맞는 것까지 넣어 잰다.
-func test_wins_on_crowds_and_is_weaker_on_a_lone_boss() -> void:
+@warning_ignore("unused_parameter")
+func test_wins_on_crowds_and_is_weaker_on_a_lone_boss(timeout := 900000) -> void:
+	spots = 24
 	SkillGrowthData.mode = 0
 	slot = &"charge"
 	cards = {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}

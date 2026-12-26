@@ -66,12 +66,14 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var now := Time.get_ticks_usec() / 1_000_000.0
 	var check := touch_input.last_check
+	if touch_log:
+		touch_log.before(event, self)
 	note_frame(_live_frame)  # 진짜 손가락만 진짜 프레임 길이로 잰다 (시각을 직접 넣는 시험·시뮬은 실제 시계와 섞이지 않는다)
 	var used := handle_event(event, now)
 	note_frame(-INF)
 	if touch_log:
 		touch_log.note(event, now, "모음" if _is_charging() else ("쥠" if touch_input.is_active() else "-"),
-			{} if is_same(check, touch_input.last_check) else touch_input.last_check)
+			{} if is_same(check, touch_input.last_check) else touch_input.last_check, skill_caster)
 	if used:
 		get_viewport().set_input_as_handled()
 

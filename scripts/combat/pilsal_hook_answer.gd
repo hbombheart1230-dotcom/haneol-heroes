@@ -111,7 +111,7 @@ static func tick(e: Enemy) -> void:
 			PilsalChainGauge.attach(w, d, p)  # 체력이 아니라 치는 시간 (12-22)
 			var list: Array[Enemy] = [w]
 			e.set_meta(BossPilsalAnswer.TARGETS, list)
-		BossPilsalAnswer._top_text(e, d, 1, float(e.get_meta(BossPilsalAnswer.UNTIL, now)) - now)  # 안내는 칠 것이 생긴 지금부터
+		PilsalAnswerText.top_text(e, d, 1, float(e.get_meta(BossPilsalAnswer.UNTIL, now)) - now)  # 안내는 칠 것이 생긴 지금부터
 		if v:
 			v.bite(w)
 		if Feedback.instance:
@@ -120,13 +120,13 @@ static func tick(e: Enemy) -> void:
 
 ## 갈고리 자리: 큰 밀기가 있으면 영웅을 온전히 밀 수 있는 자리 (갑판 한쪽 끝, PilsalPushPlan), 없으면 예전 고정 각. 늘 화면 안 갑판.
 static func _aim_point(e: Enemy, p: Player, d: PilsalAnswerData, side: float) -> Vector2:
-	var view := BossPilsalAnswer.view_rect()
+	var view := PilsalAnswerSpots.view_rect()
 	if d.hindrance and d.hindrance.blast_px > 0.0:
 		var best := PilsalPushPlan.plan_far(p.global_position, d.land_px, d.hindrance.blast_total(), d.chain_frac, view, PilsalPushPlan.space_of(e, p), d.hook_gap)
 		if not best.is_empty():
 			e.set_meta(PUSH, best["dir"])
 			return best["aim"]
-	return BossPilsalAnswer.clamp_into(land_point(mouth(e), p.global_position, d.land_px, side, d.land_angle), view)
+	return PilsalAnswerSpots.clamp_into(land_point(mouth(e), p.global_position, d.land_px, side, d.land_angle), view)
 
 
 ## 사슬이 끊겼다 (BossPilsalAnswer.tick 성공 직전): 끊김·물보라 그림.
