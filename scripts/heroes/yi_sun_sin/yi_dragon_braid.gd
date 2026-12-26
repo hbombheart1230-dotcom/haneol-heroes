@@ -179,13 +179,18 @@ func _heads(on: Node2D, up: bool) -> void:
 			_head(on, i, _col())
 
 
+## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).
+func head_turn(i: int, h: float) -> float:
+	var way := (strand_at(i, h + 0.01) - strand_at(i, h - 0.01)).angle()
+	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(braid.fan_deg) * sin(YiBraidData.at(braid.ang, n, i))
+	return lerp_angle(way, ahead, smoothstep(0.3, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
+
+
 func _head(on: Node2D, i: int, col: Color) -> void:
 	var h := strand_p(i, _t)
 	if h <= 0.0:
 		return
-	var tan := strand_at(i, h + 0.01) - strand_at(i, h - 0.01)
-	var fan := deg_to_rad(braid.fan_deg) * smoothstep(0.5, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)) * sin(YiBraidData.at(braid.ang, n, i))
-	on.draw_set_transform(strand_at(i, h), tan.angle() - (data.head_angle + fan) * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
+	on.draw_set_transform(strand_at(i, h), head_turn(i, h) - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	var s := head_px() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size

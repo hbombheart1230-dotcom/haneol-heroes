@@ -58,9 +58,11 @@ func test_heads_gather_in_front_and_stand_apart() -> void:
 			var fx := _fx(beats, [188.0, 230.0][wide / 4], [150.0, 180.0][wide / 4], wide)
 			for i in fx.n:
 				assert_float(fx.end_of(i)).is_greater(0.66)
-				var to := fx.strand_at(i, fx.end_of(i)) - fx.strand_at(i, fx.end_of(i) - 0.01)
-				var ahead := Vector2.from_angle(lerpf(-fx.half, fx.half, fx.end_of(i)) + PI * 0.5) * fx.side
-				assert_float(absf(rad_to_deg(to.angle_to(ahead)))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(35.0)
+				var ahead := fx.dir.angle() + fx.side * (fx.half + PI * 0.5)
+				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(20.1)
+			var wide_open := absf(rad_to_deg(angle_difference(fx.head_turn(0, fx.end_of(0)), fx.head_turn(fx.n - 1, fx.end_of(fx.n - 1)))))
+			assert_float(wide_open).is_between(20.0, 40.1)  # 나란히 매단 것처럼 보이지 않게 벌어진다
+			for i in fx.n:
 				for k in i:
 					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
 

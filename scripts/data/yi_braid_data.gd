@@ -29,7 +29,7 @@ static var _d: YiBraidData
 @export var lane_k: float = 0.82  ## 물 때 머리끼리 나란히 서는 사이 (머리 높이 대비). 벌어지는 것은 머리 하나 폭 안
 @export var out_k: float = 0.25  ## 물 때 맨 바깥 머리가 닿는 끝을 넘는 몫 (머리 높이 대비): 영웅에게 가리지 않게 앞으로
 ## 같은 그림을 나란히 매단 것처럼 보이지 않게: 바깥 머리는 바깥, 안쪽 머리는 안쪽을 향해 벌어지는 각(도), 마리마다 크기(가로·세로 따로: 세로가 크면 입이 더 벌어져 보인다).
-@export var fan_deg: float = 17.0
+@export var fan_deg: float = 20.0
 @export var head_x: PackedFloat32Array = PackedFloat32Array([1.05, 0.95, 1.0, 0.94])
 @export var head_y: PackedFloat32Array = PackedFloat32Array([1.0, 1.08, 0.93, 1.02])
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
