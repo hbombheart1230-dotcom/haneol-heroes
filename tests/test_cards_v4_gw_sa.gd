@@ -117,12 +117,12 @@ func _picture(d: SkillDef, r: float, edge: float) -> float:
 	return size
 
 
-## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다.
+## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다. 낙뢰만 24판의 60 (사용자 12-26).
 func test_bare_reach_is_not_smaller_than_build_26() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 80.0], [GW, &"counter", "radius", 250.0],
+	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 60.0 / 0.88], [GW, &"counter", "radius", 250.0],
 			[SA, &"dash", "width", 120.0], [SA, &"charge", "max_radius", 320.0], [SA, &"charge", "min_radius", 160.0], [SA, &"counter", "radius", 260.0]]:
 		var bare := float(g.scaled_def(_build(row[0]).hero.kit.get(row[1]) as SkillDef).get(row[2]))  # 크기는 넓게 패로만 자란다 (30)
 		assert_float(bare).override_failure_message("%s %.1f" % [row[1], bare]).is_greater_equal(float(row[3]) * 0.88 - 0.01)
