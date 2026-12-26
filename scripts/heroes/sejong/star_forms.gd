@@ -13,13 +13,17 @@ static func finished(s: ConstellationSkill) -> bool:
 	return SkillRows.packed(s.vfx_level) and mini(SkillRows.wide_of(s.vfx_level), SkillRows.many_of(s.vfx_level)) >= SkillRows.full()
 
 
-## 별 줄에 맞은 적이 받는 피해: 거듭 긋는 완성만, 졸병만 line_crowd배 (줄이 가늘어진 몫, 메인 12-26).
-static func troop_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
-	if picked(s) or not finished(s) or StrongestFoe.rank(en) > 0:
+## 별 줄에 맞은 적이 받는 피해: 넓게 장 수의 line_by_wide배, 거듭 긋는 완성은 졸병만 line_crowd배 더 (줄이 가늘어진 몫, 메인 12-26).
+static func line_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
+	if not SkillRows.packed(s.vfx_level):
 		return dmg
+	var d0 := StarFormData.get_default()
+	var k := d0.line_by_wide[mini(SkillRows.wide_of(s.vfx_level), d0.line_by_wide.size() - 1)]
+	if finished(s) and not picked(s) and StrongestFoe.rank(en) == 0:
+		k *= d0.line_crowd
 	var out := PackedInt32Array()
 	for d in dmg:
-		out.append(roundi(d * StarFormData.get_default().line_crowd))
+		out.append(roundi(d * k))
 	return out
 
 
