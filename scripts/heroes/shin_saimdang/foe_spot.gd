@@ -62,7 +62,7 @@ func _hit(ctx: SkillContext, dmg: int, beside: float, last: bool) -> int:
 		return 0
 	var f := foe()
 	var n := 0
-	for en in ctx.enemies_in_radius(at, half):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, half), home):  # 내달려 화면 밖이 된 적은 안 맞는다
 		if not en.health.is_alive():
 			continue
 		n += 1

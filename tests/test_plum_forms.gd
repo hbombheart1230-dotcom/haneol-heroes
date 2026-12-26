@@ -31,7 +31,7 @@ func test_the_branch_blooms_once_on_each_foe() -> void:
 	_foe(Vector2(250, 40), SOLDIER)
 	_foe(Vector2(-420, 0), SOLDIER)
 	ctx.skill = s
-	PlumForms._leap(s, ctx, Vector2.ZERO)
+	PlumForms._leap(s, ctx, Vector2.ZERO, Vector2.ZERO)
 	for i in 70:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
