@@ -107,10 +107,10 @@ func strand_p(i: int, t: float) -> float:
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 
-## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 꼬리부터 걷히되 목은 남는다.
+## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤 빨리 걷히되 목은 남는다.
 func tail_p(i: int, h: float, t: float) -> float:
-	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
-	var neck := maxf(h - braid.stay, 0.0)
+	var tail := clampf((t - braid.late * (n - 1)) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
+	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
 	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
 
 
@@ -127,6 +127,7 @@ func strand_at(i: int, p: float, h: float = -1.0) -> Vector2:
 ## i째 용의 길을 from부터 to까지 segs마디로 (용마다 안 바뀌는 값은 한 번만 계산한다).
 ## 한 밧줄처럼 같은 간격으로 감기다가, 마지막 part 동안 풀려 머리마다의 자리로 갈라진다.
 func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2Array:
+	var join := braid.join if segs > 0 else 0.0  # 몸을 그릴 때만: from이 꼬리
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var low := r * data.rise_from
@@ -141,6 +142,8 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 		var p := lerpf(from, to, float(k) / maxi(segs, 1))
 		var up := smoothstep(0.0, 1.0, p / rise)
 		var near := lerpf(braid.tight, 1.0, smoothstep(0.0, 1.0, (h - p) / braid.tight_len))
+		if join > 0.0:
+			near *= smoothstep(0.0, 1.0, (p - from) / join)
 		var rad := lerpf(lerpf(low, r, up) + amp * up * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
 		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
 	return at
@@ -148,7 +151,7 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 
 ## 길 p에서 i째 가닥이 감긴 각(라디안): 마리끼리 늘 같은 간격이라 앞뒤로 고르게 번갈아 지나간다. cos = 깊이 (1 = 맨 앞).
 func wind(i: int, p: float) -> float:
-	return TAU * (braid.turns * (1.0 - p) + float(i) / n)
+	return TAU * (YiBraidData.of(braid.turns, n) * (1.0 - p) + float(i) / n)
 
 
 ## 머리 길을 묻는 곳(정점 박자·변형)에는 맨 앞 용의 길을 준다.
