@@ -81,11 +81,8 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2)
 	if foe == null:  # 모일 적이 없으면 완성의 먹 방울
 		s.splash(ctx, a, b)
 		return
-	var path := PackedVector2Array()
-	for i in 7:
-		path.append(a.lerp(b, i / 6.0) + Vector2(0, 45.0 if i % 2 == 0 else -45.0))
 	var body := foe.body_radius * foe.size_mult + 20.0
-	SaInkThrowFx.burst(ctx, foe, path, body, TALL, home)
+	SaInkThrowFx.burst(ctx, foe, body, TALL, home)
 	var spot := [foe.global_position]
 	var dmg := maxi(roundi(s.damage * s.burst_ratio), 1)
 	var ref: WeakRef = weakref(foe)
