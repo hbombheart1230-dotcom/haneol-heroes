@@ -33,6 +33,19 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate]) ->
 	return g
 
 
+## 층에 얹지 않은 판 한 벌 (솟는 바위가 제 자식으로 쓴다): 윗면은 at의 무대 바닥.
+static func piece(p_plates: Array[BrokenGround.Plate], fx: Node, at: Vector2) -> BrokenGroundFx:
+	var g := _make(p_plates)
+	if fx and fx.is_inside_tree():
+		_floor(g._mat, fx, at)
+	return g
+
+
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time).
+func set_time(key: StringName, sec: float) -> void:
+	_mat.set_shader_parameter(key, sec)
+
+
 static func _make(p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
 	var g := BrokenGroundFx.new()
 	g.plates = p_plates
