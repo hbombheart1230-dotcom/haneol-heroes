@@ -4,7 +4,7 @@ extends InkDragonFx
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
 ## 0장(한 마리)은 InkDragonFx 그대로. 때는 무는 틀에 맞추고, 밀어내기는 마지막 용이 한다 (먼저 밀면 뒤 용이 헛문다).
 
-const BODY_SEGS := 20
+const BODY_SEGS := 18
 
 var braid: YiBraidData
 var n: int = 2
@@ -145,11 +145,14 @@ func _draw() -> void:
 		if h <= 0.0:
 			continue
 		var tail := tail_p(i, h, _t)
+		var way := PackedVector2Array()  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
+		for k in BODY_SEGS + 1:
+			way.append(strand_at(i, lerpf(tail, h, float(k) / BODY_SEGS)))
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)
-			var at := strand_at(i, p)
-			var tan := (strand_at(i, p + 0.01) - strand_at(i, p - 0.01)).normalized()
+			var at := way[k]
+			var tan := (way[mini(k + 1, BODY_SEGS)] - way[maxi(k - 1, 0)]).normalized()
 			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0))
 			var u := skin_u((h - p) * run, w, (h - tail) * run / BODY_SEGS)
 			pts.append(at - nn)

@@ -40,7 +40,7 @@ static var _d: YiBraidData
 @export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
 @export var bite_early: PackedFloat32Array = PackedFloat32Array([0.02, 0.0, 0.03, 0.01])  ## 한꺼번에 물 때 마리마다 먼저 무는 초
 @export var shake_all: float = 6.0
-@export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
+@export var all_damage: float = 1.07  ## 한꺼번에 물 때 덧용 피해 배율
 @export var gone: float = 0.08  ## 마지막으로 문 뒤 다 사라지기까지(초)
 @export var split: float = 0.045  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
 @export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
