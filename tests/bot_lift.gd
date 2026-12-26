@@ -161,4 +161,6 @@ static func on_dash(caster: SkillCaster, live: Dictionary, pos: Vector2) -> void
 static func report(bot: BossSim) -> Dictionary:
 	var d := c.duplicate()
 	d["casts"] = bot.charge.casts if bot else 0
+	if BotPace.FLICK:
+		d["gap"] = snappedf(BotPace.flick_gap(GAP), 0.001)  # 이 사람의 튕김 사이
 	return d
