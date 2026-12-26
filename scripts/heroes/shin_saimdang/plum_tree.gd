@@ -129,7 +129,7 @@ func blossoms() -> PackedVector2Array:
 ## 지금부터 wait초 뒤에 한꺼번에 핀다 (튀는 꽃잎의 마지막 타).
 func burst_in(wait: float) -> void:
 	if burst_at < INF:
-		burst_at = _t + wait
+		burst_at = maxf(_t + wait, sk.wind_at + 0.2)  # 꽃이 거의 다 핀 뒤
 
 
 func _physics_process(delta: float) -> void:
@@ -207,11 +207,10 @@ func _draw() -> void:
 	var fling := clampf((_t - burst_at - SWELL - HOLD) / SCATTER, 0.0, 1.0)
 	for c in _clumps:
 		for f: Array in c["flowers"]:
-			if swell > 0.0:
-				_burst(b, f, swell, fling)
-				continue
 			var open := clampf((_t - sk.tree_at - float(c["late"]) - 0.07 - float(f[5])) / 0.16, 0.0, 1.0)
-			if int(f[1]) == BUD:
+			if swell > 0.0:
+				_burst(b, f, maxf(open, swell), swell, fling)
+			elif int(f[1]) == BUD:
 				SaPlumBrush.bud(b, f[0], f[2], f[4], open, _gone())
 			else:
 				var side := int(f[1]) == SIDE
@@ -232,13 +231,15 @@ func _draw() -> void:
 
 
 ## 완성의 마지막: 꽃 하나가 (봉오리도) 활짝 커졌다가 (swell), 다섯 꽃잎이 저마다 바깥으로 날아가며 옅어진다 (fling).
-func _burst(b: SaBrushBatch, f: Array, swell: float, fling: float) -> void:
+func _burst(b: SaBrushBatch, f: Array, open: float, swell: float, fling: float) -> void:
 	var at: Vector2 = f[0]
 	var size := float(f[2]) * lerpf(1.0, FULL[f[1]], sin(swell * PI * 0.62) / sin(PI * 0.62))  # 살짝 넘쳤다가 멎는다
 	var turn := float(f[3]) + 0.5 * swell
+	var lean := float(f[4]) + PI * 0.5
 	if fling <= 0.0:
-		SaPlumBrush.bloom(b, at, size, turn, 0.92, 1.0, 0.0)
+		SaPlumBrush.bloom(b, at, size, turn, lerpf(0.45 if int(f[1]) == SIDE else 0.88, 0.92, swell), open, 0.0, 1.0, lean)
 		return
+	turn += lean  # 핀 모습 그대로에서 날아간다
 	var go := StrokeReveal.ease_out(fling)
 	var away := at.normalized()
 	for i in 5:

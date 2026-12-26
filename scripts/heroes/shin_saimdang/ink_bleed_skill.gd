@@ -201,7 +201,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if ctx.hit(en, roundi(finale_damage * finale_k() + carry()), false):
 				n += 1
 	if finale_vfx:
-		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, SkillRows.calm(vfx_level), z.cur_radius())
+		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, SkillRows.calm(vfx_level), z.cur_radius() / art_k())  # 폭이 넓어져도 0장 꽃 크기 (웅덩이마다 터져 뭉치지 않게)
 	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
 		ctx.hit_stop(finale_stop)
