@@ -83,7 +83,7 @@ func test_wide_grows_every_card_inside_the_screen() -> void:
 				last = now
 				if "radius" in c:
 					var k: float = c.call(&"reach_scale") if c.has_method(&"reach_scale") else 1.0
-					assert_float(float(c.get("radius")) * k).override_failure_message("%s %s 닿는 끝" % [b.hero.id, slot]).is_less_equal(341.0)
+					assert_float(float(c.get("radius")) * k).override_failure_message("%s %s 닿는 끝" % [b.hero.id, slot]).is_less_equal(341.0 if not (sk is BladeStormSkill and not (sk as BladeStormSkill).stage_reach.is_empty()) else 451.0)  # 칼바람만 표(앞으로 450)로 한계 예외 (32)
 				if "length" in c:
 					assert_float(float(c.get("length"))).is_less_equal(701.0)
 
