@@ -75,6 +75,18 @@ func test_a_lone_far_foe_is_not_missed() -> void:
 	assert_int(_n(0)).is_equal(1)
 
 
+## 내달리고 멈춘 자리에서 340 안만: 먹 길 가운데에서 재면 뒤쪽 450까지 맞았다 (통합 검토 12-26).
+func test_only_foes_within_340_of_where_the_dash_stopped() -> void:
+	var rb := _build(SA, {})
+	enemies.clear()
+	_foe(Vector2(-400, 0), SOLDIER)
+	ctx.skill = rb.hero.kit.dash
+	player.set("_dash_start_pos", Vector2(-240, 0))
+	_eff().on_cast(ctx, 0.0)
+	await _wait((ctx.skill as InkBleedSkill).duration + 1.4)
+	assert_int(_n(0)).is_equal(0)
+
+
 func test_a_fallen_hero_ends_the_flight() -> void:
 	assert_bool(_rise([[Vector2(200, 0), SOLDIER]])).is_true()
 	await _wait(0.2)
