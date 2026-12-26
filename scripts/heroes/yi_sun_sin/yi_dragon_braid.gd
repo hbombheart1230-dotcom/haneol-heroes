@@ -1,14 +1,15 @@
 class_name YiDragonBraid
 extends InkDragonFx
-## 해룡참 많이 (32): 용 둘~넷이 큰 용의 길을 가운데 줄로 서로 감기며 나아가다, 끝에서 갈라져 하나씩 문다. 마리 수 = 머리 수.
+## 해룡참 많이 (32): 용 둘~넷이 큰 용의 길을 가운데 줄로 서로 감기며 나아가, 꼬인 채 앞에 모여 엇갈려 문다. 마리 수 = 머리 수.
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
-## 0장(한 마리)은 InkDragonFx 그대로. 피해는 예전 곁 용과 같은 수이고, 때는 무는 틀에 맞춘다.
+## 0장(한 마리)은 InkDragonFx 그대로. 때는 무는 틀에 맞추고, 밀어내기는 마지막 용이 한다 (먼저 밀면 뒤 용이 헛문다).
 
 const BODY_SEGS := 20
 
 var braid: YiBraidData
 var n: int = 2
-var all_at_once: bool = false  ## 넷째 장: 네 머리가 한꺼번에
+var wide_k: float = 0.8  ## 넓게 장 수의 한 마리 굵기 몫
+var all_at_once: bool = false  ## 넷째 장·완성: 머리들이 한꺼번에
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -17,17 +18,52 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var fx := YiDragonBraid.new()
 	fx.braid = b
 	fx.n = clampi(s.beats, 2, b.most)
-	fx.all_at_once = s.beats > b.most
+	fx.wide_k = GrowthStep.k(b.body_k, s.vfx_level)
+	fx.all_at_once = together(s)
 	for i in range(1, s.beats):
-		s.rib_hit(ctx, center, dir, fx.bite_at(i), fx.all_at_once and i == s.beats - 1, b.all_damage if fx.all_at_once else 1.0)
-	if fx.all_at_once:
-		TickDelay.after(ctx.player, b.bite_all, func() -> void: Feedback.shake(b.shake_all))
+		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == s.beats - 1, b.all_damage if fx.all_at_once else 1.0)
 	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:
 		fx.free()
 		return null
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
 	fx.lift(b.over_z, 0.0, 0.0)  # 마리마다의 때는 over가 정한다
+	if fx.all_at_once:
+		var crest := HaeryongForms.completed(s) and b.finish_crest == 1
+		TickDelay.after(ctx.player, b.bite_all, func() -> void:
+			Feedback.shake(b.shake_all)
+			if crest and is_instance_valid(fx):
+				fx.crests(ctx, s))
 	return fx
+
+
+## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성.
+static func together(s: HaeryongSkill) -> bool:
+	return s.beats > YiBraidData.get_default().most or HaeryongForms.completed(s)
+
+
+## 문 자리마다 흰 물마루 하나 (쪽빛 물 몸통 없음).
+func crests(ctx: SkillContext, s: HaeryongSkill) -> void:
+	for i in n:
+		var p := end_of(i)
+		var to := (strand_at(i, p) - strand_at(i, p - 0.02)).normalized()
+		var tip := strand_at(i, p) + to * head_px().x * (1.0 - data.head_neck)
+		var f := s.fan.duplicate() as FanWaveData
+		f.crests = 1
+		f.crack_max = 1
+		f.deg = 1.0
+		f.wave_time = braid.crest_time * 0.6
+		f.fade_time = braid.crest_time * 0.4
+		f.start_px = 0.0
+		f.crest_size = s.fan.crest_size * braid.crest_k
+		f.tint = Color.WHITE
+		FanWaveFx.spawn(ctx, f, global_position + tip, to, braid.crest_px, s.vfx_level)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
+		(material as ShaderMaterial).set_shader_parameter("erode", 0.0)
+		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
@@ -36,7 +72,7 @@ func over(i: int, t: float) -> bool:
 
 
 func _col() -> Color:
-	return Color(data.tint, data.tint.a * clampf((life() - _t) / maxf(braid.fade, 0.001), 0.0, 1.0))
+	return data.tint
 
 
 ## i째 용이 무는 시각(초).
@@ -45,48 +81,65 @@ func bite_at(i: int) -> float:
 
 
 func life() -> float:
-	return bite_at(n - 1) + braid.hold + braid.fade
+	return bite_at(n - 1) + braid.gone
 
 
-## i째 용이 꼬임에서 갈라지는 자리 (길 비율).
-func exit_p(i: int) -> float:
-	return maxf(1.0 - braid.out_len * 0.5 - YiBraidData.of(braid.gap, n) * i, 0.08)
+## 한 마리의 몸 굵기(px).
+func body_px() -> float:
+	return data.body_width * size_k * wide_k
 
 
-## t초에 i째 머리가 간 길. 음수 = 아직 안 나옴. 갈라진 뒤에는 머리를 쳐들었다가 무는 시각에 끝에 닿는다.
+func head_px() -> Vector2:
+	return data.head_size * size_k * YiBraidData.of(braid.head_k, n) * wide_k / braid.body_k[0]
+
+
+## 가운데 줄에서 흔들리는 폭(px).
+func swing() -> float:
+	return minf(YiBraidData.of(braid.swing_px, n), (braid.band_max - body_px()) * 0.5)
+
+
+## i째 머리가 무는 길 자리.
+func end_of(i: int) -> float:
+	return braid.end_p - YiBraidData.at(braid.back, n, i)
+
+
+## t초에 i째 머리가 간 길. 음수 = 아직 안 나옴. 끝에서 멈칫했다가 무는 시각에 달려들어 닿는다.
 func strand_p(i: int, t: float) -> float:
 	var from := braid.late * i
-	var e := exit_p(i)
+	var e := end_of(i) - braid.lunge
 	var p := (t - from) / maxf(data.sweep_time, 0.001)
 	if p <= e:
 		return p
 	var te := from + e * data.sweep_time
 	var q := clampf((t - te) / maxf(bite_at(i) - te, 0.001), 0.0, 1.0)
-	return e + braid.out_len * (0.55 * q + 0.45 * q * q * q)
+	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 
-## i째 용의 길 (center 기준).
+## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 gone초에 머리까지 걷힌다.
+func tail_p(i: int, h: float, t: float) -> float:
+	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
+	return lerpf(tail, h, clampf((t - bite_at(n - 1)) / maxf(braid.gone, 0.001), 0.0, 1.0))
+
+
+## i째 용의 길 (center 기준). 길이 끝을 조금 넘어가도 그대로 이어진다.
 func strand_at(i: int, p: float) -> Vector2:
-	var e := exit_p(i)
-	var q := clampf((p - e) / maxf(braid.out_len, 0.001), 0.0, 1.0)
-	var w := data.body_width * size_k * YiBraidData.of(braid.body_k, n)
-	var amp := YiBraidData.of(braid.swing_px, n)
-	var r := reach - amp - w * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
+	var amp := swing()
+	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var up := smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001))
-	var rad := lerpf(r * data.rise_from, r, up) + amp * up * sin(_turn(i, p))
-	var out := maxf(reach * braid.out_k - data.head_size.x * size_k * YiBraidData.of(braid.head_k, n) * (1.0 - data.head_neck), r)
-	rad = lerpf(rad, out, q * q)  # 끝에서 바깥을 향한다
-	var ap := minf(p, e) + braid.out_len * (q - q * q * 0.5)
-	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, ap)) * rad
+	var out := lerpf(1.0, braid.flare, smoothstep(0.0, 1.0, (p - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
+	var rad := lerpf(r * data.rise_from, r, up) + amp * up * out * sin(_turn(i, p))
+	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad
 
 
 func _turn(i: int, p: float) -> float:
-	return TAU * (braid.turns * p + float(i) / n + braid.phase[i % braid.phase.size()])
+	var x := maxf(end_of(i) - p, 0.0)
+	x = x * x * 0.5 / braid.calm if x < braid.calm else x - braid.calm * 0.5
+	return YiBraidData.at(braid.ang, n, i) - TAU * braid.turns * x
 
 
 ## 머리 길을 묻는 곳(정점 박자·변형)에는 맨 앞 용의 길을 준다.
 func point(p: float) -> Vector2:
-	return strand_at(0, minf(p, 1.0) * (exit_p(0) + braid.out_len))
+	return strand_at(0, minf(p, 1.0) * end_of(0))
 
 
 func _draw() -> void:
@@ -95,19 +148,19 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var order := PackedInt32Array()
-	var w := data.body_width * size_k * YiBraidData.of(braid.body_k, n)
-	var run := half * 2.0 * (reach - w) * 1.15  # 길 비율 1의 길이(px), 감기는 몫 1.15
+	var w := body_px()
+	var run := half * 2.0 * (reach - w) * braid.run_k  # 길 비율 1의 길이(px)
 	for i in n:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
 			continue
-		var tail := clampf((_t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
+		var tail := tail_p(i, h, _t)
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)
 			var at := strand_at(i, p)
 			var tan := (strand_at(i, p + 0.01) - strand_at(i, p - 0.01)).normalized()
-			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(0.3, 1.0, minf(v * 3.0, 1.0))
+			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0))
 			var u := skin_u((h - p) * run, w)
 			pts.append(at - nn)
 			pts.append(at + nn)
@@ -129,9 +182,9 @@ func _draw() -> void:
 	_heads(self, false)
 
 
-## up인 머리만 (또는 아닌 머리만) on에 그린다. 앞선 머리가 맨 위.
+## up인 머리만 (또는 아닌 머리만) on에 그린다. 뒤에 선 머리가 위 (앞 머리의 목 위로 얼굴이 보여 셀 수 있게).
 func _heads(on: Node2D, up: bool) -> void:
-	for i in range(n - 1, -1, -1):
+	for i in n:
 		if over(i, _t) == up:
 			_head(on, i, _col())
 
@@ -142,7 +195,7 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		return
 	var tan := strand_at(i, h + 0.01) - strand_at(i, h - 0.01)
 	on.draw_set_transform(strand_at(i, h), tan.angle() - data.head_angle * side, Vector2(1.0, side))
-	var s := data.head_size * size_k * YiBraidData.of(braid.head_k, n) * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+	var s := head_px() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,

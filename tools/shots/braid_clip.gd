@@ -69,6 +69,8 @@ func _run() -> void:
 			tap.set(p, first[p])
 		tap.set_meta(&"wide", 0)
 		tap.set_meta(&"many", 0)
+		if sets[k].split(".").size() > 2:  # 셋째 자리: 완성의 흰 물마루 0·1 (4.4.1)
+			YiBraidData.get_default().finish_crest = int(sets[k].split(".")[2])
 		_put(b, &"wide", int(sets[k].split(".")[0]))
 		_put(b, &"many", int(sets[k].split(".")[1]))
 		_clear()

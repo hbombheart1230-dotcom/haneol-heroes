@@ -35,7 +35,8 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
-		ComboSteps.push_out(en, center, s.launch_px, s.knockback)
+		if not braided:  # 꽈배기는 마지막 용이 민다
+			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
 		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.damage)), f.hit_window, delays)
 
 

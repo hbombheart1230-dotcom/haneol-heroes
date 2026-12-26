@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 해룡참 넓은 물결 더하기 + 답 물건 나눠 치기 (12-23 메인 "해룡참 완전 사기, 와키 깃발 그냥 다 쓸어버림"):
-## 1. 넓게는 길이가 아니라 휘감는 폭 (30: 넉 장이어도 240도, 거리 212px 안). 2. 한 번의 베기가 답 물건을 여럿 쓸 때 겨눈 하나만 온 피해, 나머지는 35%.
+## 1. 넓게는 길이가 아니라 휘감는 폭 (32: 넉 장이어도 180도, 거리 212px 안). 2. 한 번의 베기가 답 물건을 여럿 쓸 때 겨눈 하나만 온 피해, 나머지는 35%.
 
 const SHARE := 0.35
 
@@ -20,7 +20,7 @@ func test_wide_opens_the_arc_not_the_reach() -> void:
 	SkillGrowthData.mode = 1
 	for n in 4:
 		b.apply(u)
-		assert_float(b.hero.kit.tap.cone_deg).is_equal_approx(150.0 + 22.5 * (n + 1), 0.1)
+		assert_float(b.hero.kit.tap.cone_deg).is_equal_approx(150.0 + 7.5 * (n + 1), 0.1)
 	SkillGrowthData.mode = -1
 	assert_float((SkillGrowthData.get_default().scaled_def(b.hero.kit.tap) as HaeryongSkill).fan_reach()).is_less(212.0)
 

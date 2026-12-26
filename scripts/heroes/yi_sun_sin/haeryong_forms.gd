@@ -19,6 +19,7 @@ const SHATTER_DEG := 200.0
 const SHATTER_TIME := 0.2
 const SHATTER_FADE := 0.1
 const LUMPS := 4
+const BITE_SIZE := 1.3  ## 무는 용의 굵기 (넓게 장 수와 상관없이 31 그대로)
 
 
 static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
@@ -29,7 +30,13 @@ static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vec
 		TickDelay.after(ctx.player, wrap, func() -> void:  # 휘감은 용이 옅어지는 동안 새 용이 어깨 옆에서 머리를 쳐든다
 			_bite(s, ctx, _scatter(ctx)))
 	if s.shatter_k > 0.0:
-		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
+		var at := YiBraidData.get_default().bite_all if completed(s) and s.beats > 1 else wrap
+		TickDelay.after(ctx.player, at, func() -> void: _shatter(s, ctx, center, dir))
+
+
+## 두 줄을 다 채운 완성 (변형 '부서지는 용'을 고르면 물마루 몫이 커져 여기 안 든다): 물마루 덩이 대신 용들이 함께 문다.
+static func completed(s: HaeryongSkill) -> bool:
+	return s.shatter_k > 0.0 and s.shatter_ratio < 1.0
 
 
 ## 휘감은 용을 꼬리부터 걷는다 (새 용이 머리 끝에서 이어 솟는 동안 천천히 옅어짐). 반환: 그 용 머리의 끝 자리 (없으면 zero).
@@ -59,6 +66,7 @@ static func bite_data() -> InkDragonData:
 	d.rise_from = 0.35
 	d.coil_k = 1.05
 	d.coil_turn = 0.0
+	d.size_by_stage = PackedFloat32Array([BITE_SIZE])
 	d.wobble_px = 0.0
 	return d
 
@@ -150,8 +158,9 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead() or s.fan == null:
 		return
 	center = ctx.player.global_position
-	var reach := s.fan_reach() * s.shatter_k
-	for i in LUMPS:  # 용의 몸이 있던 자리에서 쪽빛 물마루 덩이가 바깥으로 달려 나간다 (덩이마다 크기·각도 다르게)
+	var done := completed(s)  # 그림이 용뿐이니 닿는 끝도 용의 끝
+	var reach := s.fan_reach() * (1.0 if done else s.shatter_k)
+	for i in (0 if done else LUMPS):  # 용의 몸이 있던 자리에서 쪽빛 물마루 덩이가 바깥으로 달려 나간다 (덩이마다 크기·각도 다르게)
 		var f := s.fan.duplicate() as FanWaveData
 		f.deg = 40.0
 		f.crests = 1
@@ -170,14 +179,14 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.6)
 		top.tint = Color(1, 1, 1, 0.92)
 		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.32, s.vfx_level)
-	if s.fan.burst_vfx != null:
+	if s.fan.burst_vfx != null and not done:
 		Feedback.vfx_burst(s.fan.burst_vfx, center + dir * reach * 0.6, dir, s.vfx_level, reach * 0.4)
 	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1
 	for en in ctx.enemies_in_radius(center, reach + s.ring_edge_px):
 		var off := en.global_position - center
 		if absf(dir.angle_to(off)) > half:
 			continue
-		var delay := SHATTER_TIME * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
+		var delay := 0.0 if done else SHATTER_TIME * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
 		var who := en.get_instance_id()
 		TickDelay.after(ctx.player, delay, func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player):

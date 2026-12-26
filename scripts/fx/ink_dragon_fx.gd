@@ -8,6 +8,9 @@ const SEGS := 18
 const GROUP := &"ink_dragon"
 ## 몸 그림 한 장이 놓이는 길이 (몸 굵기의 배, edge_fit): 31의 큰 용에서 비늘이 놓인 비율.
 const SKIN_RUN := 4.2
+## 되짚는 사이 (그림의 두 끝은 반투명해 바닥이 비쳐 잿빛 비늘이 된다: 불투명한 비늘만 되풀이).
+const SKIN_LOW := 0.2
+const SKIN_HIGH := 0.885
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -133,8 +136,12 @@ func mid() -> float:
 
 ## 머리에서 back(px) 뒤 자리의 몸 그림 가로 자리 (w = 몸 굵기): 그림 끝에서 되짚어 이어 비늘 크기가 굵기를 따른다.
 static func skin_u(back: float, w: float) -> float:
-	var s := fposmod(back / maxf(w * SKIN_RUN, 1.0), 1.6)
-	return SKIN_HEAD - minf(s, 1.6 - s)
+	var s := back / maxf(w * SKIN_RUN, 1.0)
+	if s <= SKIN_HEAD - SKIN_LOW:
+		return SKIN_HEAD - s
+	var lap := SKIN_HIGH - SKIN_LOW
+	s = fposmod(s - SKIN_HEAD + SKIN_LOW, lap * 2.0)
+	return SKIN_LOW + minf(s, lap * 2.0 - s)
 
 
 ## 길 위 점 p의 자리 (center 기준).

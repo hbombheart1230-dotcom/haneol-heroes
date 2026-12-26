@@ -21,8 +21,6 @@ extends SkillDef
 @export_group("겹물결 (판 안 패)")
 ## 켜면 더해진 베기가 같은 자리의 메아리 대신 서로 감기며 나아가는 꽈배기 용 (YiDragonBraid).
 @export var ribs: bool = false
-## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
-@export var grand: bool = false
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
 @export var beat_interval: float = 0.10
@@ -230,9 +228,10 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 	return fan.targets(ctx, center, dir, fan_reach(), fan_deg())
 
 
-## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로).
-func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, stop: bool = false, more: float = 1.0) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio * more), 1), 0.0, stop, -1, 0.0)
+## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로). 밀어내기는 마지막 용만 (첫 벰 몫까지).
+func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, last: bool = false, more: float = 1.0) -> void:
+	var together := YiDragonBraid.together(self)
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio * more), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
@@ -272,7 +271,7 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 
 
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -302,5 +301,5 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		var shared := AnswerSplit.shares(hits, center, dir)  # 덧타도 같은 규칙 (12-23)
 		for en in hits:
 			if push > 0.0:
-				ComboSteps.push_out(en, center, 0.0, push)
+				ComboSteps.push_out(en, center, launch, push)
 			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg), stop))

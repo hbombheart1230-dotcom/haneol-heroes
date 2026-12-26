@@ -7,34 +7,45 @@ static var _d: YiBraidData
 
 @export var most: int = 4  ## 용은 이만큼까지. 그 위의 장은 끝에서 한꺼번에 무는 것으로
 @export_group("꼬임")
-## 마리 수(2부터)마다 한 마리의 몸 굵기·머리 크기 (같은 넓게 장 수의 큰 용 = 1). 같은 묶음 안에서는 모두 같다.
-@export var body_k: PackedFloat32Array = PackedFloat32Array([0.74, 0.6, 0.5])
-@export var head_k: PackedFloat32Array = PackedFloat32Array([0.66, 0.55, 0.47])
-## 가운데 줄에서 좌우로 흔들리는 폭(px): 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기.
-@export var swing_px: PackedFloat32Array = PackedFloat32Array([42.0, 46.0, 49.0])
-## 부채 끝에서 끝까지 감기는 바퀴 수·마리마다 물결 때를 더 미는 몫(바퀴).
-@export var turns: float = 1.25
-@export var phase: PackedFloat32Array = PackedFloat32Array([0.25, 0.28, 0.21, 0.27])
-## 한 마리가 보이는 몸 길이 (길 대비). 문 뒤에도 남는 길이.
-@export var body_len: float = 1.0
-@export var keep_len: float = 0.55
-@export_group("갈라져 물기")
-## 뒤 용이 앞 용보다 먼저 갈라지는 간격 (길 대비)·갈라져 나가는 길이·머리 앞끝이 닿는 자리 (닿는 끝 대비).
-@export var gap: PackedFloat32Array = PackedFloat32Array([0.32, 0.23, 0.175])
-@export var out_len: float = 0.2
-@export var out_k: float = 1.12
+## 넓게 장 수(0~4)마다 한 마리의 굵기 (같은 장 수의 큰 용 = 1). 꼬인 용은 모두 같은 굵기.
+@export var body_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.8, 0.8, 0.75, 0.7])
+## 마리 수(2부터)마다 머리 크기 (큰 용의 머리 × body_k ÷ 0.8에 곱함).
+@export var head_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.74, 0.66])
+## 가운데 줄에서 좌우로 흔들리는 폭(px, 마리 수마다). 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기, band_max까지.
+@export var swing_px: PackedFloat32Array = PackedFloat32Array([46.0, 54.0, 60.0])
+@export var band_max: float = 175.0
+@export var turns: float = 1.35  ## 부채 끝에서 끝까지 감기는 바퀴 수
+@export var body_len: float = 1.0  ## 한 마리가 보이는 몸 길이 (길 대비)
+@export var keep_len: float = 0.6  ## 물 때까지 남는 몸 길이
+@export var run_k: float = 1.15  ## 감기는 만큼 길어진 몸 길이 배 (비늘 되풀이)
+@export var tail_w: float = 0.25  ## 꼬리 끝 굵기 몫
+@export_group("앞에 모여 엇갈려 물기")
+## 맨 앞 머리가 서는 길 자리, 마리마다 그 뒤로 물러난 길 (둘·셋·넷마다 넷씩). 모두 길의 앞쪽 3분의 1 안.
+@export var end_p: float = 1.06
+@export var back: PackedFloat32Array = PackedFloat32Array([0.0, 0.1, 0.0, 0.0, 0.0, 0.05, 0.24, 0.0, 0.0, 0.05, 0.25, 0.32])
+## 무는 순간 마리마다 꼬임의 각(라디안): 여기서 거꾸로 감아 올라가므로 꼬임이 무는 순간까지 이어진다.
+@export var ang: PackedFloat32Array = PackedFloat32Array([1.1, 4.24, 0.0, 0.0, 1.2, 5.0, 3.0, 0.0, 1.3, 3.6, 2.6, 4.5])
+@export var calm: float = 0.3  ## 끝에서 이 길 동안 감김이 잦아들어 머리가 앞을 본다
+@export var flare: float = 1.12  ## 물 때 벌어지는 배 (머리 하나 폭 안)
+@export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
+@export var lunge_k: float = 0.45  ## 그 가운데 멈칫하는 동안 나아가는 몫
 @export_group("박자")
 @export var late: float = 0.02  ## 뒤 용이 뒤따르는 시각(초)
-@export var bite: PackedFloat32Array = PackedFloat32Array([0.16, 0.19, 0.22, 0.25])  ## 마리마다 무는 시각(초)
-@export var bite_all: float = 0.24  ## 넷째 장: 네 머리가 한꺼번에 무는 시각
+@export var bite: PackedFloat32Array = PackedFloat32Array([0.14, 0.165, 0.19, 0.215])  ## 마리마다 무는 시각(초)
+@export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각
 @export var shake_all: float = 6.0
-@export var all_damage: float = 1.2  ## 넷째 장의 덧용 피해 배율: 한꺼번에 무는 때가 첫 벰에 밀려난 뒤라 덜 맞는 몫
-@export var hold: float = 0.07
-@export var fade: float = 0.1
+@export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
+@export var gone: float = 0.08  ## 마지막으로 문 뒤 꼬리부터 머리까지 걷히는 시간(초)
 ## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
 @export var over_before: float = 0.04
 @export var over_after: float = 0.06
 @export var over_z: int = 12
+@export_group("완성 (두 줄 가득)")
+## 0 = 함께 무는 것과 흔들림만, 1 = 문 자리마다 흰 물마루가 crest_time초 (쪽빛 물 몸통 없음).
+@export var finish_crest: int = 0
+@export var crest_time: float = 0.15
+@export var crest_px: float = 60.0  ## 물마루가 이빨 앞에서 나아가는 거리
+@export var crest_k: float = 1.3
 
 
 static func get_default() -> YiBraidData:
@@ -45,3 +56,8 @@ static func get_default() -> YiBraidData:
 
 static func of(a: PackedFloat32Array, n: int) -> float:
 	return a[clampi(n - 2, 0, a.size() - 1)]
+
+
+## 마리 수 n의 i째 값 (한 줄에 넷씩).
+static func at(a: PackedFloat32Array, n: int, i: int) -> float:
+	return a[clampi(n - 2, 0, 2) * 4 + clampi(i, 0, 3)]
