@@ -1,6 +1,18 @@
 extends GdUnitTestSuite
 ## 칼바람 넓게 장 수마다 닿는 끝·각 (32): 앞으로 넓어지고 각은 좁아진다.
 
+var _old_mode := 0
+
+
+func before_test() -> void:
+	_old_mode = SkillGrowthData.mode
+	SkillGrowthData.mode = -1  # 가장 어려운 쪽(넓게 4장까지): 앞 시험이 난이도를 바꿔 두어도 같은 값
+
+
+func after_test() -> void:
+	SkillGrowthData.mode = _old_mode
+
+
 func _def() -> BladeStormSkill:
 	var d := BladeStormSkill.new()
 	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
@@ -73,4 +85,4 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	var d := BladeStormSkill.new()
 	assert_float(d.side_reach_max).is_equal(340.0)
 	d.radius = 450.0
-	assert_float(d._side_look().radius).is_equal_approx(340.0, 0.01)
+	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
