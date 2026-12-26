@@ -128,7 +128,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
 func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
-	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled)  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
+	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled, Callable(), body_px())  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
 	if invuln_tail >= 0.0:  # 이어 베기(follow_cuts)도 같은 번쩍이라 같이 무적
 		ctx.player.grant_invulnerability(invuln_time())
 	var each := damage / cuts
@@ -202,11 +202,19 @@ func follow_cuts(ctx: SkillContext, ratio: float) -> int:
 
 
 ## 순간이동 벰(BodyMotion.blink)마다 몸이 나타날 쪽: 부채 왼 끝 → 오른 끝 → 가운데 (넷째부터 되풀이, 견본 12-07).
+const BODY_IN := 0.6  ## 몸이 번쩍이는 각 = 부채 반각의 60% 안 (몸이 부채 안, 획 안쪽에 붙는다)
+
+
+## 몸이 번쩍여 나가는 거리 (px, 그림만): 닿는 끝에 맞춰 늘린다 (칼끝이 획의 시작·끝에 닿게).
+func body_px() -> float:
+	return clampf(radius * 0.6, 120.0, 220.0)
+
+
 func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
 	var half := deg_to_rad(cone_deg) * 0.5
 	var out: Array[Vector2] = []
 	for k in n:
-		out.append(dir.rotated([-half, half, 0.0][k % 3]))
+		out.append(dir.rotated([-half, half, 0.0][k % 3] * BODY_IN))
 	return out
 
 
@@ -234,22 +242,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			n += 1
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
-		var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]  # 칼이 가는 쪽 = 몸이 번쩍여 나타나는 쪽 (body_dirs: 왼 끝 → 오른 끝 → 가운데): 획은 칼이 오는 쪽에서 몸이 닿는 쪽으로 그어진다
-		var cur: float = [-half, half, 0.0][k % 3]  # 이번 칼이 나타나는 쪽 (body_dirs)
-		var prev: float = [half, -half, half][k % 3] if k % 3 != 0 or k == 0 else 0.0  # 앞 칼이 있던 쪽 (첫 칼은 반대쪽에서)
-		var a := center + dir.rotated(prev) * (radius + ring_edge_px)  # 획 = 칼이 앞 자리에서 이번 자리로 지나는 길 (벰마다 새로, 앞 획은 곧 사라진다)
-		var b := center + dir.rotated(cur) * (radius + ring_edge_px)
-		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
-		a = mid + (a - mid) * cut_span_k
-		b = mid + (b - mid) * cut_span_k
-		var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level) * (grand_last_k if grand and last else 1.0)
-		var tilt := 0.0
-		if more_gap > 0.0 and k >= base_cuts:
-			tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
-			a = mid + (a - mid).rotated(tilt)
-			b = mid + (b - mid).rotated(tilt)
-		if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt + cur * 0.55)):
-			draw_cut(ctx, a, b, w)
+		draw_stroke(ctx, center, dir, k, last)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
@@ -267,6 +260,29 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			TickDelay.after(ctx.player, dragon_delay, func() -> void:
 				InkDragonFx.spawn(ctx, dragon, center, dir, radius + ring_edge_px, cone_deg, lv))
 	return n
+
+
+## 벰 k의 칼자국 한 획 (그림만): 칼이 앞 자리에서 이번 자리로 지나는 길 (BodyMotion과 같은 순서). 완성의 이어 베기도 같은 붓으로 부른다.
+func draw_stroke(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, last: bool) -> void:
+	if not (cut_lines and is_instance_valid(ctx.fx)):
+		return
+	var half := deg_to_rad(cone_deg) * 0.5
+	var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]
+	var cur: float = [-half, half, 0.0][k % 3]  # 이번 칼이 나타나는 쪽 (body_dirs)
+	var prev: float = [half, -half, half][k % 3] if k % 3 != 0 or k == 0 else 0.0  # 앞 칼이 있던 쪽 (첫 칼은 반대쪽에서)
+	var a := center + dir.rotated(prev) * (radius + ring_edge_px)  # 획 = 칼이 앞 자리에서 이번 자리로 지나는 길 (벰마다 새로, 앞 획은 곧 사라진다)
+	var b := center + dir.rotated(cur) * (radius + ring_edge_px)
+	var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
+	a = mid + (a - mid) * cut_span_k
+	b = mid + (b - mid) * cut_span_k
+	var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level) * (grand_last_k if grand and last else 1.0)
+	var tilt := 0.0
+	if more_gap > 0.0 and k >= base_cuts:
+		tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
+		a = mid + (a - mid).rotated(tilt)
+		b = mid + (b - mid).rotated(tilt)
+	if not (straight_deg > 0.0 and cone_deg > straight_deg + 0.5 and _bow_cut(ctx, center, dir, side, w, tilt + cur * 0.55)):
+		draw_cut(ctx, a, b, w)
 
 
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
