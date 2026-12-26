@@ -186,7 +186,16 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if guess:
 			left = BotPose.left_of(inf, a.windup_left(), now)  # 봇 15: 떨어질 때도 어림
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
-		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
+		var hand := ""
+		if BotWalkHand.holds(inf) and not guess:  # 걷는 손 (HH_BOT_WALKHAND): 매 틱 진짜 판정이 아니라 마지막에 본 대로
+			hand = BotWalkHand.step(inf, a, pos, others, mk, now, inf["plan"] == "walk" and left <= BotWalkOut.FALLBACK_T)  # 내닫기로 바꾸기 전에는 한 번 더 본다
+			if hand == "out":
+				stay = stay or BotHands.b("wait_out")
+				continue
+			if hand == "walk" and (inf["plan"] != "walk" or left > BotWalkOut.FALLBACK_T):
+				p.set_move_input(inf["wh"]["dir"])
+				return "walk"
+		if hand == "" and not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
 			if inf["plan"] == "" and BotHands.f("panic") + BotMood.panic_add(now) > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
 				inf["plan"] = "calm"
 				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") + BotMood.panic_add(now) and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
@@ -206,8 +215,10 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 					inf["walked"] = true
 					BotMetrics.walk_start(inf["name"])
 		if inf["plan"] == "walk":
-			if left > BotWalkOut.FALLBACK_T:
+			if left > BotWalkOut.FALLBACK_T and hand != "none":
 				var w := BotWalkOut.find(a, pos, others, mk)
+				if BotWalkHand.ON and bool(w["ok"]):  # 첫 걸음도 걷는 손으로
+					w["dir"] = inf["wh"]["dir"] if BotWalkHand.step(inf, a, pos, others, mk, now) == "walk" else Vector2.ZERO
 				if bool(w["ok"]):
 					p.set_move_input(w["dir"])
 					return "walk"
@@ -218,6 +229,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
 		if bool(inf.get("no_dash", false)):
 			var w2 := BotWalkOut.find(a, pos, others, mk) if not guess else {"ok": true, "dir": BotEyes.aim(inf, SimDodge.escape_dir(a, pos))}  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
+			if BotWalkHand.ON and not guess and bool(w2["ok"]):
+				w2["dir"] = inf["wh"]["dir"] if BotWalkHand.step(inf, a, pos, others, mk, now) == "walk" else Vector2.ZERO
 			if bool(w2["ok"]):
 				if not bool(inf.get("nd_counted", false)):
 					inf["nd_counted"] = true

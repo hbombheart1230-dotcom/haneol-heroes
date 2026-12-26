@@ -95,6 +95,9 @@ static func _load() -> Dictionary:
 	if BotAlly.MODE != "":
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
+	BotWalkHand.add_axes(p, BotPersona.index_of(NAME))
+	if OS.get_environment("HH_BOT_WALKHAND") != "":
+		OVER.append("walkhand=" + OS.get_environment("HH_BOT_WALKHAND"))
 	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys():
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
@@ -188,6 +191,7 @@ static func bind(bot: BossSim) -> bool:
 	SimSkilled.reset()
 	BotEyes.reset()
 	BotFloorShown.held = 0
+	BotWalkHand.reset()
 	BotAnswer.reset()
 	BotFloorSee.reset()
 	BotFirstSight.reset()
@@ -232,7 +236,7 @@ static func parts() -> String:
 	for k: String in BotShadow.AXES:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
-	for k: String in BotAlly.AXES.keys() + BotTwoBoss.AXES.keys():
+	for k: String in BotAlly.AXES.keys() + BotTwoBoss.AXES.keys() + BotWalkHand.AXES.keys():
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
