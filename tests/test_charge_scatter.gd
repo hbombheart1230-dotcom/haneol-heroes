@@ -135,6 +135,7 @@ func test_default_fast_drag_released_before_first_stage_does_not_fire() -> void:
 		for i in 3:
 			p += Vector2(0, 40)
 			r.frame(p)
+		assert_bool(r.caster.is_gesture_charging()).override_failure_message(id + ": 떼기 전엔 안 풀림").is_true()
 		assert_int(_stage()).override_failure_message(id + ": 첫 칸 전").is_equal(0)
 		r.touch(p, false)
 		r.tick()
