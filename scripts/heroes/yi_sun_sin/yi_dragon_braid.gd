@@ -20,8 +20,9 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.n = clampi(s.beats, 2, b.most)
 	fx.wide_k = GrowthStep.k(b.body_k, s.vfx_level)
 	fx.all_at_once = together(s)
+	var pusher := fx.last_biter(s.beats)
 	for i in range(1, s.beats):
-		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == s.beats - 1, b.all_damage if fx.all_at_once else 1.0)
+		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0)
 	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:
 		fx.free()
 		return null
@@ -56,6 +57,15 @@ func _col() -> Color:
 ## i째 용이 무는 시각(초).
 func bite_at(i: int) -> float:
 	return braid.bite_all - braid.bite_early[i % 4] if all_at_once else braid.bite[mini(i, braid.bite.size() - 1)]
+
+
+## 덧용(1 ~ beats-1) 가운데 가장 늦게 무는 용: 밀어내기는 이 용이 한다 (한꺼번에 물 때는 번호 차례가 아니다).
+func last_biter(beats: int) -> int:
+	var best := 1
+	for i in range(2, beats):
+		if bite_at(i) >= bite_at(best):
+			best = i
+	return best
 
 
 func life() -> float:

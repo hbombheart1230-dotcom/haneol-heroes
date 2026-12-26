@@ -40,6 +40,16 @@ func test_damage_sum() -> void:
 			(beats - 1) * roundi(s.damage * s.beat_ratio * (YiBraidData.get_default().all_damage if beats == 5 else 1.0)))
 
 
+## 밀어내는 용보다 늦게 무는 용은 없다 (먼저 밀면 뒤 용이 헛문다).
+func test_push_comes_with_the_last_bite() -> void:
+	for beats in [2, 3, 4, 5]:
+		for together in [false, true]:
+			var fx := _fx(beats)
+			fx.all_at_once = together or beats == 5
+			for i in range(1, beats):
+				assert_float(fx.bite_at(fx.last_biter(beats))).override_failure_message("%d마리 %s 용 %d" % [beats, together, i]).is_greater_equal(fx.bite_at(i))
+
+
 ## 하나씩 문다 (한꺼번에가 아니면 0.02초 넘게 떨어져), 넷째 장은 거의 한꺼번에 (0.03초 안).
 func test_bites_one_by_one() -> void:
 	var fx := _fx(4)
