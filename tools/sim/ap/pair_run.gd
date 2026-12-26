@@ -1,6 +1,6 @@
 extends SceneTree
 ## 같은 씨앗 짝 (봇 22-사람, 12-26): 판마다 새 프로세스로 진짜 게임을 돌리고 (둘째 판부터는 짝이 어긋난다), 견줄 두세 갈래를 같은 기계에서 돌린다.
-## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판).
+## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판), HH_PAIR_TURN=1 (칸마다 사람을 한 칸씩 돌려 앉힘: 같은 씨앗을 늘 같은 사람이 하지 않게. 옛 기록과 짝지을 때는 비운다).
 ## 씨앗은 HH_AP_SEED_BASE·HH_AP_SEED_N (작업마다 ci_seeds.py가 나눔), 사람은 BotPersona.PANEL 여덟을 차례로. 나머지 HH_ 환경은 game_autopilot 그대로.
 ## HH_PAIR_CELLS=전장-영웅.전장-영웅 (비면 HH_AP_STAGE·HH_AP_HERO 하나), HH_PAIR_SCRIPT=surv|hunt (비면 game_autopilot, 끝없는 싸움 전장이면 surv; hunt의 전장 칸은 hunt).
 ## 줄: "[vs-game] <갈래> …" 처럼 표 바로 뒤에 갈래 이름. 읽기: tools/sim/pair_read.py
@@ -51,6 +51,11 @@ static func hand_for(ver: String, seed_no: int, base: int, per: int) -> String:
 	return "%spersona%d" % [ver, BotPersona.PANEL[posmod(k, BotPersona.PANEL.size())]]
 
 
+## 순수: 이 칸에서 사람을 몇 자리 돌릴지 (칸 이름만으로 정해 나눠 돌려도 같다). 한 칸 안에서는 여전히 모두가 같은 판 수.
+static func turn_of(cell: String, on: bool) -> int:
+	return posmod(cell.hash(), BotPersona.PANEL.size()) if on else 0
+
+
 static func _env(key: String, other: String) -> String:
 	return OS.get_environment(key) if OS.get_environment(key) != "" else other
 
@@ -80,7 +85,9 @@ func _initialize() -> void:
 					push_error("[pair] 모르는 갈래나 도구: " + arm)
 					quit(1)
 					return
-				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3"))), cell])
+				var per := int(_env("HH_PAIR_PER", "3"))
+				var seat := s + 7 * per * turn_of(cell, OS.get_environment("HH_PAIR_TURN") == "1")
+				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), seat, int(_env("HH_PAIR_BASE", "11")), per), cell])
 
 
 func _process(_dt: float) -> bool:
