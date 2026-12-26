@@ -6,6 +6,7 @@ extends RefCounted
 ##   뱃전: open_after 공격을 친 뒤 open_time초 동안만 제대로 맞는다 (EnemyDamage.update_mult가 mult를 곱함), 몸이 내려앉는다.
 
 const META := &"fixed_giant"
+const QUICK := 0.1
 ## 영웅에게 거는 조류 (Vector2, px/초).
 const CURRENT := &"arena_current"
 ## 우두머리에 쌓는 횟수 (시험·시뮬 기록): 뱃전이 낮아진 수.
@@ -14,6 +15,7 @@ const OPENS := &"giant_opens"
 ## 끼운 공격이 닿지 않은 채 흐른 시간 (_repick).
 var _far_left: float = 0.0
 var _off_left: float = 0.0  # 화면 밖이라 못 치는 수를 끼운 채 지난 초
+var quick := false  # 끊긴 바람 뒤 (BossFarWind): 다음 예고까지는 QUICK초 만에 바꾼다
 var data: FixedGiantData
 var boss: Enemy
 var spawner: EnemySpawner
@@ -145,11 +147,12 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 ## 닿지만 화면 밖이라 시작 못 하는 수(갈고리 850px, 세로 화면 반 587px)를 끼운 채 repick_after초: 화면 밖에서도 되는 수(화포)로 바꾼다.
 ## 안 바꾸면 영웅이 돌아올 때까지 서 있었다 (12-25 재기: 어려움 멍한 가장 긴 시간 가운데 값 4.2초, 거의 다 갈고리).
 func _take_offscreen(a: EnemyAttack, dist: float, delta: float) -> void:
+	quick = quick and a.state == EnemyAttack.State.READY
 	var s := BossStaging.of(boss)
 	var stuck := s != null and s.feel.onscreen_margin >= 0.0 and a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 \
 		and not a.has_meta(BossBigBeat.LOCK) and not s.offscreen_ok(a.data) and not s.on_screen(boss.global_position)
 	_off_left = (_off_left + delta) if stuck else 0.0
-	if _off_left < data.repick_after:
+	if _off_left < (QUICK if quick else data.repick_after):
 		return
 	_off_left = 0.0
 	for d: EnemyAttackData in a.patterns:

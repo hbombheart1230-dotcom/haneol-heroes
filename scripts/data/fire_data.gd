@@ -14,6 +14,10 @@ extends StageHazardData
 @export var burn_time: float = 7.0
 @export var regrow_time: float = 45.0
 @export var tick: float = 0.5
+## 영웅이 데는 자리는 불난 칸들의 끝에서 이만큼 안쪽부터 (px): 그림의 가장자리가 칸 안으로 파이므로 보이는 불 밖에서 데지 않게.
+@export var hero_inset: float = 6.0
+## 예고에 비켜 작아졌던 불이 다시 자라기 시작해 영웅을 데게 하기까지 (초).
+@export var calm_regrow: float = 0.3
 @export_group("성질")
 @export var ignite: Array[StringName] = [&"thunder", &"meteor"]
 @export var douse: Array[StringName] = [&"water"]

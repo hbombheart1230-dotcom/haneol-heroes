@@ -10,12 +10,14 @@ extends RefCounted
 ## random = BotRng 열쇠 (&"card", [이 판 몇 번째 고르기]) — 다른 봇 판단·게임 난수(FightRng)를 밀지 않는다.
 
 const HIT_PROPS := [&"damage", &"last_bonus_damage", &"beats", &"hit_count", &"cuts", &"extra_cuts", &"extra_waves",
-	&"radial_blades", &"finish_blades", &"counter_follow_ratio", &"follow_after_ratio", &"recut_time", &"path_time", &"leave_path_time", &"shade_ratio"]
+	&"radial_blades", &"finish_blades", &"counter_follow_ratio", &"follow_after_ratio", &"recut_time", &"path_time", &"leave_path_time", &"shade_ratio",
+	# 32 변형 (한 번에 주는 피해): 순신 회전·검기 폭풍, 광개토·세종 변형 몫
+	&"bite_reach", &"shatter_k", &"rock_ratio", &"seal_ratio", &"gale_ratio", &"stamp_ratio", &"rain_ratio", &"dive_ratio", &"gather_ratio", &"turn_ratio", &"stab_ratio", &"unroll_ratio", &"clamp_ratio", &"branch_ratio", &"pop_ratio"]
 const RATE_PROPS := [&"melee_interval", &"ranged_interval", &"full_charge_time", &"cooldown"]
 ## many = 12-25 메인 30: 눈에 보이는 '몇 번 더' 먼저 (2점), 넓이 (1점), 그 밖 0. 기준 표(damage)는 그대로 둔다 (지금까지의 봇 숫자와 이어짐).
 const COUNT_PROPS := [&"bites", &"count", &"max_alive", &"hit_count", &"beats", &"cuts", &"extra_cuts", &"extra_waves", &"radial_blades",
 	&"finish_blades", &"spill_bites", &"echo_ratio", &"rebloom"]
-const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
+const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k", &"rift_len", &"field_spread"]
 
 ## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:

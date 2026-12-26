@@ -157,3 +157,50 @@ func test_the_wind_follows_the_flight_and_fades() -> void:
 	for i in 40:
 		w.fade()
 	assert_int(w.path.size()).is_equal(0)
+
+
+## 날아가는 몸 뒤 바람 (32): 곧은 막대가 아니라 휘고, 몸을 덮지 않고, 내려서면 걷힌다.
+func test_the_wind_behind_a_flung_body_bends() -> void:
+	var w := FlingWind.new()
+	assert_array(Array(w.line(FlingWind.LANES[0]))).is_empty()
+	for i in FlingWind.KEEP + 5:
+		w.follow(Vector2(20.0 * i, 0.0))
+	var body := w.path[w.path.size() - 1]
+	for lane: Array in FlingWind.LANES:
+		var at := w.line(lane)
+		assert_int(at.size()).is_equal(WindHairs.POINTS)
+		var a := at[0]
+		var b := at[at.size() - 1]
+		assert_float(absf((at[at.size() / 2] - (a + b) * 0.5).dot((b - a).normalized().orthogonal()))).is_greater(12.0)
+		for p in at:
+			assert_float(p.distance_to(body)).is_greater(25.0)
+	for i in FlingWind.KEEP:
+		w.fade()
+	assert_array(Array(w.line(FlingWind.LANES[0]))).is_empty()
+
+
+## 끝에서 느려지는 진짜 날기 (BossFling.speed)에서도, 걷히는 동안에도 다발 머리가 몸에 달라붙지 않는다.
+func test_the_wind_stays_off_a_slowing_body() -> void:
+	var w := FlingWind.new()
+	var x := 0.0
+	for i in 36:
+		x += 420.0 / 0.6 * 2.0 * (1.0 - i / 36.0) / 60.0
+		w.follow(Vector2(x, 0.0))
+	for step in FlingWind.KEEP:
+		for lane: Array in FlingWind.LANES:
+			var at := w.line(lane)
+			if not at.is_empty():
+				assert_float(at[at.size() - 1].distance_to(Vector2(x, 0.0))).is_greater(35.0)
+		w.fade()
+
+
+## '피했다' 바람은 모든 대장이 붓털 다발. 구루시마는 제 바람 색 그대로 (가운데 먹빛 없음).
+func test_a_dodged_pilsal_leaves_brush_hair() -> void:
+	assert_float(PilsalResult.GUST.pass_mid.a).is_greater(0.0)
+	var hook := load("res://data/combat/pilsal_answer/kurushima_hook.tres") as PilsalAnswerData
+	assert_float(hook.hindrance.look.pass_mid.a).is_equal(0.0)
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var v := WindPassFx.add(host, PilsalResult.GUST, Vector2.ZERO, Vector2.RIGHT)
+	v._process(WindPassFx.LIFE + 0.01)
+	assert_bool(v.is_queued_for_deletion()).is_true()

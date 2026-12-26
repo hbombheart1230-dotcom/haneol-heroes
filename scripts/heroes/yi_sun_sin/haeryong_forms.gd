@@ -9,7 +9,10 @@ const BITE_BREATH := 0.08
 const BITE_FLY := 0.15
 const BITE_HEAD_K := 1.3
 const BITE_ARC_DEG := 0.0  ## 길이 곧음: 끝 근처에서 길이 완만해 호가 조금이라도 있으면 머리가 옆(호 방향)으로 눕는다 (InkDragonFx.point 접선)
-const BITE_STAY := 0.08
+const BITE_STAY := 0.05
+const BITE_PULL := 0.06  ## 뒤로 당긴 자리에서 튀어 나오는 시간 (당김 PULL_PX)
+const PULL_PX := 20.0
+const BITE_LUNGE := 0.06  ## 마지막에 발 앞에서 허리께로 쑥 무는 시간 (덮는 0.1초 안)
 const SCATTER_TIME := 0.2
 const BITE_T0 := 0.04  ## 처음부터 보이게 한 나이
 const SHATTER_DEG := 200.0
@@ -98,14 +101,16 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> voi
 		return
 	var at := en.global_position  # 쳐든 순간 자리를 못박는다
 	var who := en.get_instance_id()
-	var origin := head_end if head_end != Vector2.ZERO else center  # 감던 용 머리 끝에서 이어 솟는다
-	var aim := at + Vector2(0.0, -en.body_radius * en.size_mult * 0.5)  # 발 앞에서 허리께로 조금 올려 턱이 닿게
+	var origin := center  # 영웅 곁에서 대장 발 앞까지 곧게 (감던 용은 겹쳐 옅어진다 — 빈 틈 없이)
+	var waist := Vector2(0.0, -en.body_radius * en.size_mult * 0.5)  # 마지막 0.1초에 발 앞에서 허리께로 쑥 문다
+	var aim := at
 	var to := aim - origin
 	var dist := to.length()
 	var dir := to / maxf(dist, 1.0)
 	var d := bite_data()
 	var plan := bite_plan(d, s.vfx_level, origin, aim, en.body_radius * en.size_mult)
 	var fx := InkDragonFx.spawn(ctx, d, origin, dir, plan["reach"], BITE_ARC_DEG, s.vfx_level)
+	var lunge_at := BITE_BREATH + BITE_FLY - BITE_T0 - BITE_LUNGE
 	if fx:
 		fx.remove_from_group(InkDragonFx.GROUP)
 		fx.side = side_of(dir)
@@ -114,11 +119,16 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> voi
 		fx.linger = BITE_STAY  # 이빨이 닿은 채 머물다 흩어진다
 		fx._t = 0.04  # 처음부터 보임
 		fx.set_process(false)  # 숨 동안 머리를 쳐든 채 선다
+		fx.global_position = center - dir * PULL_PX
 		fx.queue_redraw()
 		TickDelay.after(ctx.player, BITE_BREATH, func() -> void:
 			if not is_instance_valid(fx):
 				return
-			fx.set_process(true))  # 머리부터 온전히 보이며 날아간다 (몸이 따라오고 뒤쪽부터 풀림)
+			fx.set_process(true)  # 머리부터 온전히 보이며 날아간다 (몸이 따라오고 뒤쪽부터 풀림)
+			fx.create_tween().tween_property(fx, "global_position", center, BITE_PULL).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD))
+		TickDelay.after(ctx.player, lunge_at, func() -> void:
+			if is_instance_valid(fx):
+				fx.create_tween().tween_property(fx, "global_position", center + waist, BITE_LUNGE).set_ease(Tween.EASE_IN))
 		TickDelay.after(ctx.player, BITE_BREATH + BITE_FLY - BITE_T0 - 0.1, func() -> void:
 			if is_instance_valid(fx):
 				fx.z_index = 12)  # 닿는 0.1초만 대장 앞 층
@@ -132,7 +142,7 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> voi
 		ctx.hit(t, maxi(roundi(s.damage * s.bite_ratio), 1), true)
 		Feedback.shake(6.0)
 		if s.fan != null:
-			var foot := t.global_position + Vector2(0.0, t.body_radius * t.size_mult * 0.5)  # 대장 발밑
+			var foot := t.global_position + waist  # 무는 자리 (허리께)
 			Feedback.vfx_burst(s.fan.burst_vfx, foot, dir, s.vfx_level, 180.0))
 
 
