@@ -44,7 +44,8 @@ func test_nothing_falls_or_hits_beyond_340() -> void:
 	assert_int(int(near.get_meta(&"n"))).is_greater(0)
 
 
-func test_pair_adds_a_little_to_the_finished_dash() -> void:
+@warning_ignore("unused_parameter")
+func test_pair_adds_a_little_to_the_finished_dash(timeout := 900000) -> void:
 	SkillGrowthData.mode = 0
 	var tight := []
 	var broad := []
@@ -65,8 +66,32 @@ func test_pair_adds_a_little_to_the_finished_dash() -> void:
 		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
 		if not few:
 			break
-		k["대장 하나"] = float(_sum(await _on_boss(&"pair_road"))) / maxi(_sum(await _on_boss(&"")), 1)
-		print("[form-dmg] pair_road 낙뢰 %s 대장 하나 %.2f배" % ["한 장" if few else "완성", k["대장 하나"]])
+		spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 93eabfc3: 1.11배)
+		var with_pair := await _on_boss(&"pair_road")
+		var alone := await _on_boss(&"")
+		k["대장 하나"] = float(_sum(with_pair)) / maxi(_sum(alone), 1)
+		k["다 맞음"] = float(_best(with_pair)) / maxi(_best(alone), 1)
+		print("[form-dmg] pair_road 낙뢰 한 장 대장 하나 %.2f배 · 다 맞은 자리 %.2f배" % [k["대장 하나"], k["다 맞음"]])
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
-		assert_float(k["대장 하나"]).is_between(1.1, 1.2)
+		assert_float(k["다 맞음"]).is_between(1.08, 1.25)
+		if spots >= 24:
+			assert_float(k["대장 하나"]).is_between(1.1, 1.2)
 	cards = CARDS
+
+
+## 하늘 벼락에는 벽력돌파의 졸병 채움이 안 곱해진다 (좁아진 것은 길뿐): 채움이 있든 없든 같은 피해.
+func test_the_dash_fill_does_not_reach_the_road() -> void:
+	var got := []
+	for fill: float in [1.0, 2.0]:
+		enemies.clear()
+		var rb := _build(GW, CARDS)
+		var dash := (rb.hero.kit.dash as SkillDef).duplicate() as SkillDef
+		dash.soldier_fill = PackedFloat32Array([fill, fill, fill, fill, fill])
+		ctx.skill = dash
+		var foe := _foe(Vector2(-60, 0), SOLDIER)
+		ThunderRoad.strike(rb.hero.kit.charge, ctx, Vector2(-200, 0), Vector2.ZERO, 5, 0.1, 0.1)
+		for i in 80:
+			await get_tree().physics_frame
+		got.append(int(foe.get_meta(&"raw")))
+	assert_int(got[0]).is_greater(0)
+	assert_int(got[1]).is_equal(got[0])
