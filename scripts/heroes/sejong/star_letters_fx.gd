@@ -1,10 +1,10 @@
 class_name StarLettersFx
 extends Node2D
 ## 짝패 '별이 된 글자'의 그림과 한 방 (32): 자모 셋이 한 박자에 하나씩 획이 모여 적을 찍고, 바로 떠올라 센 적의 머리 위 하늘에서 '별' 한 글자로 모인다.
-## 잠깐 머문 뒤 획이 풀리며 흰 별 셋이 되어 떼 사이로 내려앉고, 그 셋을 이은 먹 줄이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
-## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별과 줄 = StarThread (성좌진 변형).
+## 잠깐 머문 뒤 획이 풀리며 흰 별 셋이 되어 떼 사이로 내려앉고, 그 셋을 이은 성좌진의 줄(ConstellationLightData, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
+## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별 = StarThread (성좌진 변형), 줄 = 성좌진의 별 사이 줄 그대로.
 ## 몸을 덮지 않는다: 자모는 찍히는 순간 앞뒤 0.1초만 몸 위, 써질 때와 떠오르는 동안은 몸 아래 층, 하늘에 다 와서 다시 위 (적 예고 테 아래).
-## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 먹 줄 + 빛.
+## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 별빛.
 
 const PRESS := 0.04    ## 찍히기 이만큼 전부터 몸 위 (초)
 const CLEAR := 0.85    ## 떠오른 정도가 이만큼이면 하늘이다 (몸을 벗어났다)
@@ -17,6 +17,8 @@ var sky := Vector2.ZERO            # 하늘에 모인 글자의 ㄹ 자리
 var unit := 1                      # 정음진 글자 한 타의 피해
 var foe: Enemy
 var struck := 0                    # 찍힌 자모 수
+var skill: ConstellationSkill      # 별 사이 줄을 그리는 성좌진
+var inked := 0                     # 긋기 시작한 줄 수
 var linked := 0                    # 이어진 줄 수
 var hits := 0
 var _t := 0.0
@@ -39,7 +41,7 @@ static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, 
 	p_ctx.add_to_world(fx, Vector2.ZERO)
 	SjBrushMesh.under(fx)  # 땅의 글자가 몸 아래에 놓이는 자리
 	fx.z_as_relative = false
-	fx.z_index = 5  # 별과 줄은 몸 위
+	fx.z_index = 5  # 별은 몸 위
 	fx._light = StarThread.light(fx, fx._draw_light)
 	for i in fx.spots.size():
 		fx._pics.append(fx._letter(i))
@@ -116,12 +118,15 @@ func _physics_process(delta: float) -> void:
 		struck += 1
 	if stars.is_empty() and _t >= part_at():
 		_seat_stars()
+	while inked < last and _t >= line_at(inked) - eff.link:
+		if skill and skill.link_light:
+			skill.link_light.on_link(stars[inked], stars[inked + 1], skill.vfx_level, skill.thick() * eff.line_thick)
+		inked += 1
 	while linked < last and _t >= line_at(linked):
 		_line(linked)
 		linked += 1
 	for i in _pics.size():
 		_show(i)
-	queue_redraw()
 	_light.queue_redraw()
 	if _t >= over_at() + eff.fade:
 		queue_free()
@@ -249,30 +254,7 @@ func shown() -> float:
 	return 1.0 - clampf((_t - over_at()) / eff.fade, 0.0, 1.0)
 
 
-## 앞 별에서 뒤 별로 이어진 줄들.
-func _lines(px: float, c: Color) -> StarThread:
-	var out := StarThread.new()
-	for i in stars.size() - 1:
-		var k := clampf((_t - line_at(i)) / eff.link + 1.0, 0.0, 1.0)
-		if k <= 0.0:
-			break
-		var a := place(i)
-		var b := place(i + 1)
-		var side := (b - a).orthogonal() * eff.bow * (1.0 if i % 2 == 0 else -1.0)
-		var way := PackedVector2Array()
-		for q in 9:
-			var h := k * q / 8.0
-			way.append(a.lerp(b, h) + side * sin(PI * h))
-		out.line(way, px, Color(c, c.a * shown()))
-	return out
-
-
-func _draw() -> void:
-	_lines(eff.ink_px, StarThread.INK).flush(self, StarThread.LINE)
-
-
 func _draw_light(c: Node2D) -> void:
-	_lines(eff.core_px, Color(StarThread.WHITE, eff.core_alpha)).flush(c, StarThread.LINE)
 	var out := StarThread.new()
 	var born := clampf(parted() * 2.0, 0.0, 1.0)
 	for i in stars.size():

@@ -53,11 +53,8 @@ extends SynergyCall
 ## 영웅에서 이만큼 안에는 별이 앉지 않는다 (줄이 영웅을 덮지 않게, px).
 @export var star_clear: float = 100.0
 @export var line_reach: float = 48.0
-## 먹 줄의 굵기, 그 속의 가는 흰빛 (px), 줄이 휘는 만큼 (길이의 몫: 곧으면 막대로 보인다).
-@export var ink_px: float = 34.0
-@export var core_px: float = 3.0
-@export var core_alpha: float = 0.55
-@export var bow: float = 0.08
+## 별 사이 줄의 굵기 (성좌진 줄의 배).
+@export var line_thick: float = 1.15
 @export_group("소리")
 @export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]
 @export var pitches: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.0])
@@ -209,6 +206,7 @@ class LettersRun extends SkillRun:
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
 		fx = StarLettersFx.spawn(ctx, eff, foe, foes, maxi(roundi(glyph.damage * eff.call_mult), 1))
+		fx.skill = chain.skill
 
 	func cancel() -> bool:
 		if is_instance_valid(fx):

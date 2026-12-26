@@ -105,6 +105,7 @@ func test_each_foe_is_hit_once_by_letters_and_once_by_the_line() -> void:
 		assert_int(_n(i) - int(before[i])).is_between(0, 1)
 		lined += _n(i) - int(before[i])
 	assert_int(lined).is_greater(1)
+	assert_int(fx.inked if is_instance_valid(fx) else 2).is_equal(2)
 	assert_bool(run.finished).is_true()
 
 
