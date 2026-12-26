@@ -29,6 +29,7 @@ var _axis := 0.0              ## 접는 금의 각
 var _long := 200.0
 var _marks: Array[Dictionary] = []
 var _left := STROKES
+var _spray: PackedVector2Array  ## 끝에서 앞으로 뿌려지는 먹 획 (나는 쪽이 +x)
 var _big: Array[WeakRef] = []
 var _mat: ShaderMaterial
 var _shade: Node2D  ## 땅의 그림자 (몸 아래)
@@ -54,6 +55,8 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 		if StrongestFoe.rank(e) >= 2:
 			n._big.append(weakref(e))
 	ctx.add_to_world(n, way[0])
+	for i in 7:
+		n._spray.append(Vector2.from_angle((i - 3) * 0.3 + VfxRng.range_f(-0.12, 0.12)) * VfxRng.range_f(90.0, 175.0))
 	n._mat = ShaderMaterial.new()
 	n._mat.shader = ScrollBloomFx.BLOOM
 	n._mat.set_shader_parameter("noise_tex", InkNoise.texture())
@@ -235,6 +238,15 @@ func _draw() -> void:
 			for i in 7:
 				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * side * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
 			b.ribbon(tail, 15.0, Color(SaBrushBatch.VIOLET, 0.6 * (1.0 - gone())))
+	var end := gone()
+	if end > 0.0 and end < 1.0:  # 터짐: 나비가 날던 쪽으로 먹이 되어 뿌려진다
+		var turn := _tangent().angle()
+		var at := SaBrushBatch.along(_way, 1.0) - Vector2(0, HIGH)
+		var u2 := 1.0 - pow(1.0 - end, 3.0)
+		for i in _spray.size():
+			var way := _spray[i].rotated(turn)
+			var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
+			ScrollBloomFx._slash(b, SaBrushBatch.arc(at + way * 0.2, at + way, 0.1 if i % 2 == 0 else -0.1, 7), 15.0 + 5.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.3 - 0.4, 0.0, 0.85), maxf(u2, 0.05))
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
 		if k < 0.0 or k >= 1.0:
