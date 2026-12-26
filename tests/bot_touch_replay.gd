@@ -52,7 +52,7 @@ func _tick(x: Dictionary, held: bool) -> void:
 			_tap(t)
 	if x["hold"] and not held:
 		seen["charge"] += 1
-		_press()
+		_press(t)
 	elif not x["hold"]:
 		_walk(x["move"], t)
 	rig.t = t
@@ -76,7 +76,7 @@ func _flick(dir: Vector2, held: bool, t: float) -> void:
 func _tap(t: float) -> void:
 	_press()
 	var before: float = rig.caster.gesture.last_tap
-	_up()
+	_up(t)
 	seen["tap"] += 1
 	if rig.caster.gesture.last_tap == before:
 		bad.append("%.2f 톡: 봇만 쳤다" % t)
@@ -96,23 +96,24 @@ func _walk(move: Vector2, t: float) -> void:
 		bad.append("%.2f 걷기: 방향이 다르다" % t)
 
 
-func _press() -> void:
+## at: 게임이 시각을 재는 손짓(모으기 누름, 톡 뗌)은 봇이 적은 그 시각에 (몇 천 분의 일 초 이르면 모으기 문턱의 끝에서 갈린다).
+func _press(at := -1.0) -> void:
 	_up()
 	_flips += 1
 	_at = Vector2(300, 800) + (HOP if _flips % 2 == 0 else Vector2.ZERO)
-	_send(true)
+	_send(true, at)
 	_down = true
 	_dir = Vector2.ZERO
 
 
-func _up() -> void:
+func _up(at := -1.0) -> void:
 	if _down:
-		_send(false)
+		_send(false, at)
 	_down = false
 
 
-func _send(pressed: bool) -> void:
-	_t += E
+func _send(pressed: bool, at := -1.0) -> void:
+	_t = _t + E if at < 0.0 else at
 	rig.t = _t
 	rig.touch(_at, pressed)
 

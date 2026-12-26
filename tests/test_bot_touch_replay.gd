@@ -40,7 +40,7 @@ func test_fight_replays_the_same_through_the_real_controller() -> void:
 	BotLift.REDASH = true
 	var tape := await _fight(30.0)
 	var rep := _replay(tape)
-	assert_array(rep.bad.slice(0, 8)).is_empty()
+	assert_array(rep.bad.slice(0, 20)).override_failure_message("어긋난 손짓 %d: %s" % [rep.bad.size(), rep.bad.slice(0, 20)]).is_empty()
 	assert_int(int(rep.seen["dash"])).is_greater(3)
 	assert_int(int(rep.seen["tap"])).is_greater(10)
 	assert_int(int(rep.seen["charge"])).is_greater(0)
