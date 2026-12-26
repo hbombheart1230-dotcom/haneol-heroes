@@ -101,3 +101,6 @@ func _deep(poly: PackedVector2Array, p: Vector2, r: float) -> bool:
 func test_outside_points_in_line_with_corners_still_come_back() -> void:
 	for at in [Vector2(-50, 50), Vector2(-50, 0), Vector2(-50, 100), Vector2(50, -40), Vector2(150, 150), Vector2(-30, -30)]:
 		assert_bool(WalkArea.contains(_sq(), at)).override_failure_message(str(at)).is_false()
+	var tip := PackedVector2Array([Vector2(0, 0), Vector2(100, 50), Vector2(0, 100)])  # 꼭짓점과 같은 높이의 밖 (꼭짓점을 두 번 세면 안이 된다)
+	assert_bool(WalkArea.contains(tip, Vector2(-50, 50))).is_false()
+	assert_bool(WalkArea.contains(tip, Vector2(50, 50))).is_true()
