@@ -1,9 +1,7 @@
 class_name WaveBladeFx
 extends Node2D
-## 물결을 타고 나가는 큰 초승달 하나 (32, WaveBladeData). 초승달 = 칼바람과 같은 한 획(BladeCutFx)이 길을 미끄러지고, 이 노드는 지나간 자리에
-## 갈라지는 흰 물보라를 그린다. 그리기 둘 (날은 몸 위, 물보라는 몸 아래). 날이 몸 가운데에 닿는 틀에 맞는다 (적마다 한 번). 고리·띠 없음.
-
-const SHADER := preload("res://shaders/wave_blade.gdshader")
+## 물결을 타고 나가는 큰 초승달 하나 (32, WaveBladeData): 칼바람과 같은 붓의 한 획(BladeCutFx)이 길을 미끄러진다. 더하는 층은 없다
+## (물보라·부서지는 조각은 뺐다, 사용자 12-26 "무작정 뭘 더 추가한다고 멋있는게 아니다"). 날이 몸에 닿는 틀에 맞는다 (적마다 한 번).
 
 var ctx: SkillContext
 var d: WaveBladeData
@@ -59,18 +57,12 @@ func _way(from: Vector2) -> float:
 
 func _dress(i: int) -> void:
 	rotation = dir.angle()
-	SjBrushMesh.under(self)  # 물보라는 몸 아래, 날만 몸 위로 스친다
-	var m := d.cut.palette.material(SHADER)
-	m.set_shader_parameter("half_w", across * 0.5)
-	m.set_shader_parameter("lag", across * d.bend_k * d.cut.bow)
-	for k: String in ["speed", "spray_dry", "spray_open", "spray_a"]:
-		m.set_shader_parameter(k, d.get(k))
-	material = m
 	var c := d.cut.duplicate() as BladeCutData
 	c.draw = d.peel  # 맺히는 동안 한 끝에서 다른 끝으로 그어진다
 	c.hold = (length - lift) / d.speed
+	c.dry = d.end_dry
 	_blade = _cut(self, c, global_position, i % 2 == 0)
-	_blade.z_index = z_index  # 맺혀 있는 동안은 몸 아래, 떨어져 나가면 몸 위 (_step)
+	_blade.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0  # 맺혀 있는 동안은 몸 아래, 떨어져 나가면 몸 위 (_step)
 	_blade.rotation -= rotation  # 획은 세계 각으로 놓이는데 이 노드가 이미 길 쪽으로 돌아 있다
 	if i == 0:
 		_crest()
@@ -115,8 +107,8 @@ func _physics_process(delta: float) -> void:
 		if _t >= d.peel and front() >= length:
 			done = true
 			if last:
-				_crash()
-	if _t >= d.peel + (length - lift) / d.speed + d.spray_dry + 0.1:
+				_land()
+	if _t >= d.peel + (length - lift) / d.speed + d.end_dry + 0.1:
 		queue_free()
 
 
@@ -125,7 +117,6 @@ func _process(_delta: float) -> void:
 
 
 func _step() -> void:
-	(material as ShaderMaterial).set_shader_parameter("gone", lift + maxf(_t - d.peel, 0.0) * d.speed)
 	if is_instance_valid(_blade):
 		_blade.position.x = front() - across * d.bend_k * 0.5
 		if _t >= d.peel:
@@ -152,19 +143,8 @@ func _strike() -> void:
 			_touched = true
 
 
-## 셋째: 길 끝에서 초승달이 물방울로 부서진다 (그림·흔들림·소리만, 피해는 날이 이미 넣었다).
-func _crash() -> void:
-	if is_instance_valid(_blade):
-		_blade.queue_free()
-	_cut(get_parent(), d.crash, global_position + dir * length, true).z_index = d.blade_z
-	ctx.shake(d.crash_shake)
-	if d.crash_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(d.crash_sfx, 0.0)
-
-
-func _draw() -> void:
-	var h := across * 0.5
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]),
-		PackedVector2Array([Vector2(0, -h), Vector2(length, -h), Vector2(length, h), Vector2(0, h)]),
-		PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]),
-		PackedVector2Array([Vector2(0, -h), Vector2(length, -h), Vector2(length, h), Vector2(0, h)]))
+## 셋째가 길 끝에 닿았다: 흔들림과 물소리만 (피해는 날이 이미 넣었다).
+func _land() -> void:
+	ctx.shake(d.end_shake)
+	if d.end_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(d.end_sfx, 0.0)

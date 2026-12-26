@@ -229,6 +229,15 @@ func test_nobody_past_the_reach_is_hit() -> void:
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 3])
 
 
-## 물보라 셰이더는 판을 시작할 때 데운다 (싸우다 처음 그려져 멈칫하지 않게).
-func test_the_spray_is_warmed_at_the_start() -> void:
-	assert_array(FxWarmup.collect([YI])["flow"]).contains([WaveBladeFx.SHADER, BladeCutFx.SHADER])
+## 층은 셋뿐: 초승달마다 한 획. 물보라도 부서지는 조각도 없다 (사용자 12-26).
+func test_one_stroke_for_each_crescent_and_nothing_else() -> void:
+	var run := _start([])
+	var before := get_child_count()
+	_roll(run, 0.02)
+	assert_int(get_child_count()).is_equal(before)
+	_roll(run, skill.hit_at(skill.hit_count - 1) + LOOK.after + LOOK.gap * 2.0 + 0.02)
+	assert_int(_blades().size()).is_less_equal(3)
+	for b: WaveBladeFx in _blades():
+		assert_int(b.get_child_count()).is_equal(1)
+		assert_object(b.material).is_null()
+	assert_int(LOOK.cut.leaves + LOOK.cut.flakes).is_equal(0)

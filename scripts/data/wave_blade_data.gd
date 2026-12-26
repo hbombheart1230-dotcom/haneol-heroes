@@ -38,12 +38,8 @@ extends Resource
 @export var share: PackedFloat32Array = PackedFloat32Array([0.9, 0.9, 1.2])
 ## 졸병이 받는 배율 (대장·중장은 1).
 @export var crowd_k: float = 2.2
-@export_group("물보라")
-## 지나간 자리에서 두 갈래로 갈라지는 흰 물보라: 마르는 초, 벌어지는 꼴 (작을수록 처음에 확 벌어진다), 진하기.
-@export var spray_dry: float = 0.24
-@export var spray_open: float = 0.75
-@export var spray_a: float = 0.9
-## 셋째가 길 끝에서 부서질 때 흩어지는 획.
-@export var crash: BladeCutData
-@export var crash_shake: float = 0.25
-@export var crash_sfx: StringName = &"mat_water"
+@export_group("길 끝")
+## 길 끝에서 마르는 초 (대장 몸 위에 머물지 않게 짧게), 셋째가 닿을 때의 흔들림과 물소리.
+@export var end_dry: float = 0.1
+@export var end_shake: float = 0.25
+@export var end_sfx: StringName = &"mat_water"
