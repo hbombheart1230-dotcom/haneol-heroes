@@ -230,6 +230,44 @@ func test_shaken_right_after_its_foe_is_freed() -> void:
 		w.free()
 
 
+## 완성에서 자리가 모자라 작은 나비가 덜 나오면 (지옥: 큰 벌레 여섯) 졸병을 무는 한 입이 그만큼 커서 넷째 장도 값을 한다. 정예·대장에게는 그대로.
+func test_fourth_extra_bite_card_still_pays_on_the_crowd() -> void:
+	var c := _ctx()
+	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(100, 0))
+	var elite := _foe("res://data/enemies/elite_warrior_captain.tres", Vector2(-100, 0))
+	var boss := _foe("res://data/enemies/boss_general.tres", Vector2(0, 200))
+	c.enemy_source = func() -> Array: return [soldier, elite, boss]
+	var s := c.player.hero.kit.tap as CritterSkill
+	s.spill = 2
+	s.max_alive = 20
+	for row: Array in [[5, 3, 3, 1.0], [6, 2, 2, 1.0], [6, 3, 2, 1.5], [6, 4, 2, 2.0]]:  # [큰 벌레, 두 입 더 장, 작은 나비, 졸병 한 입 배율]
+		s.count = row[0]
+		s.long_cards = row[1]
+		s.bites = s.bites_base + row[1] * s.long_bites
+		s.cast(c, 0.0)
+		var small := _worms().filter(func(w: SummonCritter) -> bool: return w.little)
+		assert_int(small.size()).is_equal(row[2])
+		var dealt := [0, 0, 0]
+		var plain := [0, 0, 0]
+		for w: SummonCritter in _worms():
+			if not w.little:
+				assert_float(w.troop_k).is_equal(1.0)
+		var w0: SummonCritter = small[0]
+		assert_float(w0.troop_k).is_equal_approx(row[3], 0.001)
+		for i in 3:
+			for k in 20:
+				dealt[i] += w0.bite_damage([soldier, elite, boss][i])
+			w0.troop_k = 1.0
+			for k in 20:
+				plain[i] += w0.bite_damage([soldier, elite, boss][i])
+			w0.troop_k = row[3]
+		assert_float(float(dealt[0]) / plain[0]).is_equal_approx(row[3], 0.1)
+		assert_int(absi(dealt[1] - plain[1])).is_less_equal(1)
+		assert_int(absi(dealt[2] - plain[2])).is_less_equal(1)
+		for w: Node in _worms():
+			w.free()
+
+
 ## 갈라진 나비의 다섯 입은 완성만: 벌레 패 없는 화접도는 예전처럼 세 입.
 func test_five_bite_split_is_only_for_the_finish() -> void:
 	var c := _ctx()

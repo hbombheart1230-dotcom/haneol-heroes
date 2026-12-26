@@ -40,7 +40,7 @@ static func soft(c: SummonCritter, t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 static func damage(c: SummonCritter, t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := c.bite_scale * (c.boss_scale if boss and c.boss_scale < 1.0 else 1.0) * (c.boss_k if boss else c.heavy_k if CritterPile.rank(t) == 2 else c.elite_k if CritterPile.rank(t) == 1 else 1.0)
+	var scale := c.bite_scale * (c.boss_scale if boss and c.boss_scale < 1.0 else 1.0) * (c.boss_k if boss else c.heavy_k if CritterPile.rank(t) == 2 else c.elite_k if CritterPile.rank(t) == 1 else c.troop_k)
 	if is_equal_approx(scale, 1.0) or t == null or (c.spilled and not c.back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
 		return c.damage  # 갈라진 나비는 안 무너진 대장에게 반값을 안 거친다 (29·30부터: 갑옷 뒤 한 입 1)
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
