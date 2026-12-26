@@ -9,7 +9,7 @@ const AT_22 := {"HH_BOT_ARROW": "1", "HH_BOT_TARGET": "mix", "HH_BOT_TWO": "1"}
 const AT_221 := {"HH_BOT_SHOWN": "1"}
 ## 봇 23 = v23<손> (12-26): 사람이 못 하는 손놀림과 모를 정보를 막은 것. 이기는 수를 맞춘 것이 아니다.
 const AT_23 := {"HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1",
-	"HH_BOT_RESEE": "1", "HH_BOT_WALKHAND": "1"}
+	"HH_BOT_RESEE": "1", "HH_BOT_WALKHAND": "1", "HH_BOT_FINGER": "1"}
 
 
 ## 이 프로세스의 봇이 22판인가 (목록이 있으면 목록이 정한다).

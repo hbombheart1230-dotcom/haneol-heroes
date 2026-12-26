@@ -33,6 +33,7 @@ static func reset() -> void:
 	_was = false
 	_until = -INF
 	_acts = []
+	BotFinger.reset()
 
 
 ## 봇 틱의 맨 앞.
@@ -40,6 +41,7 @@ static func begin(bot: BossSim) -> void:
 	if _bot != bot:
 		reset()
 		_bot = bot
+	BotFinger.begin(bot)
 	_was = bot.caster.is_gesture_charging()
 	_acts = []
 
@@ -55,6 +57,7 @@ static func finish(bot: BossSim, now: float) -> void:
 	let_go(bot, now)
 	if away(now):
 		bot.player.set_move_input(Vector2.ZERO)
+	BotFinger.finish(bot.player.move_input, away(now))
 	if tape != null:
 		(tape as Array).append({"t": bot._t, "move": bot.player.move_input, "acts": _acts, "hold": bot.charge.holding(), "was": _was})
 
@@ -94,7 +97,7 @@ static func may_tap() -> bool:
 static func dash(p: Player, dir: Vector2) -> bool:
 	if _bot != null and p == _bot.player and wait():
 		return false
-	var ok: bool = BotSwap.real(p.request_dash.bind(dir))
+	var ok: bool = BotFinger.flick(dir) if BotFinger.active() and p == _bot.player else BotSwap.real(p.request_dash.bind(dir))  # 꺼짐: 예전처럼 곧장
 	if ok:
 		note("dash", dir)
 		if ON and _bot != null and p == _bot.player and _bot.charge.holding():

@@ -33,14 +33,29 @@ func holding() -> bool:
 ## 쥔 손가락을 뗀다 (사람이 떼는 것과 같은 길: 모은 만큼 나간다). 숨죽이기 창에서 아는 손이 쓴다.
 func release(sim: BossSim) -> void:
 	if holding():
-		BotSwap.real(sim.caster.gesture_up.bind(FINGER, sim._t))
+		_let_go(sim)
 		_hold_left = -1.0
 
 
 func stop(sim: BossSim) -> void:
 	if holding():
-		sim.caster.gesture_cancel(FINGER)
+		_drop(sim)
 		_hold_left = -1.0
+
+
+## 진짜 손 받는 곳으로 넣는 판(BotFinger)이면 그 손가락으로, 아니면 예전처럼 곧장.
+func _let_go(sim: BossSim) -> void:
+	if BotFinger.active():
+		BotFinger.let_go()
+	else:
+		BotSwap.real(sim.caster.gesture_up.bind(FINGER, sim._t))
+
+
+func _drop(sim: BossSim) -> void:
+	if BotFinger.active():
+		BotFinger.drop()
+	else:
+		BotSwap.real(sim.caster.gesture_cancel.bind(FINGER))
 
 
 ## 한 틱. 반환: 이번 틱에 봇이 모으는 중이면 true (그동안 탭·다가가기를 하지 않는다).
@@ -52,9 +67,9 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 		c.gesture_move(FINGER, Vector2.ZERO, sim._t)
 		if _hold_left < 0.0 or danger or sim.player.is_dashing():
 			if not sim.player.is_dashing():
-				BotSwap.real(c.gesture_up.bind(FINGER, sim._t))
+				_let_go(sim)
 			else:
-				c.gesture_cancel(FINGER)
+				_drop(sim)
 			_hold_left = -1.0
 		return holding()
 	if not ENABLED or danger or c.kit == null or not c.is_ready(SkillCaster.Slot.CHARGE) or sim.player.is_dashing():
@@ -85,7 +100,7 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 		return false
 	sim.player.facing = (near.global_position - sim.player.global_position).normalized()
 	sim.player.set_move_input(Vector2.ZERO)
-	if not BotSwap.real(c.gesture_down.bind(FINGER, Vector2.ZERO, sim._t)):
+	if not (BotFinger.hold() if BotFinger.active() else BotSwap.real(c.gesture_down.bind(FINGER, Vector2.ZERO, sim._t))):
 		return false
 	var thr := c.input.threshold()
 	if long:

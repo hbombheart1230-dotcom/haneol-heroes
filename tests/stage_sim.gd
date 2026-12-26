@@ -371,7 +371,7 @@ func _dash_attack(e: Enemy) -> void:
 		return
 	var to := e.global_position - player.global_position
 	if to.length() >= dash_attack_range.x and to.length() <= dash_attack_range.y:
-		player.request_dash(to.normalized())
+		BotLift.dash(player, to.normalized())  # 봇의 손을 거친다 (봇이 없으면 request_dash 그대로)
 
 
 ## 결과 한 줄 (로그용).

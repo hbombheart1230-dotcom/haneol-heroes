@@ -27,7 +27,7 @@ static func tick(boss: Enemy, p: Player, force := false) -> Enemy:
 	var dir := (best.global_position - p.global_position).normalized()
 	p.set_move_input(dir if bd > NEAR else Vector2.ZERO)
 	if bd > DASH_FROM and not p.is_dashing() and p.dash.can_consume():
-		p.request_dash(dir)
+		BotLift.dash(p, dir)  # 봇의 손을 거친다 (12-26: 모으다 내닫던 샛길). 봇이 없는 판은 request_dash 그대로
 	return best
 
 
@@ -63,7 +63,7 @@ static func flag_tick(boss: Enemy, p: Player, force := false) -> Enemy:
 	var dir := (best.global_position - p.global_position).normalized()
 	p.set_move_input(dir if bd > NEAR else Vector2.ZERO)
 	if bd > DASH_FROM and p.dash.can_consume():
-		p.request_dash(dir)
+		BotLift.dash(p, dir)  # 봇의 손을 거친다 (12-26: 모으다 내닫던 샛길). 봇이 없는 판은 request_dash 그대로
 	return best
 
 
