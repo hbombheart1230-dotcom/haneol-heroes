@@ -18,7 +18,7 @@ extends SkillDef
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_damage: int = 6
-## 0보다 크면 (변형 벼락 밴 길) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
+## 0보다 크면 (변형 남은 벼락) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
 @export var field_spread: float = 0.0
 @export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
 @export var field_shares := PackedFloat32Array([10.0, 3.0, 2.0, 2.0])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)

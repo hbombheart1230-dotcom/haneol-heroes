@@ -55,6 +55,18 @@ func test_sweep_is_always_left_and_the_picked_one_comes_back() -> void:
 	assert_bool(get_tree().paused).is_false()
 
 
+## 제 그림 열 장은 모두 있고, 이 가지에 있는 그 패는 변형이나 짝패다 (그려지는 것까지는 사진으로 본다).
+func test_own_pictures_belong_to_forms_and_pairs() -> void:
+	var art := FormPairUiData.get_default().art
+	assert_int(art.size()).is_equal(10)
+	for id: StringName in art:
+		assert_object(art[id] as Texture2D).override_failure_message(String(id)).is_not_null()
+	for id: String in HEROES:
+		for u: UpgradeDef in (load("res://data/heroes/%s.tres" % id) as HeroData).major_pool.upgrades:
+			if art.has(u.id):
+				assert_bool(FormPairArt.special(u)).override_failure_message(String(u.id)).is_true()
+
+
 ## 네 영웅의 기술마다 그림이 있고, 세로 폰·폴드·16:9에서 글이 패 안에 겹치지 않게 들어간다.
 func test_words_fit_and_every_skill_has_a_picture() -> void:
 	var bad := PackedStringArray()

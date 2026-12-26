@@ -31,6 +31,7 @@ SIZE = 192  # 카드에는 130px 정도로 그려진다. 고해상 폰에서도 
 WORK = 256  # 원본 기술 아이콘 크기에서 작업
 INSET, RADIUS = 11, 22  # 기술 아이콘 금테 안쪽 (256 기준)
 BADGE = 0.36  # 표지 지름 (아이콘 대비)
+MAJOR_BADGE = 0.24  # 큰 패의 금빛 별표: 그림보다 먼저 보이지 않게 3분의 2 (메인 12-26)
 OUT_DIR = "assets/ui/icons/upgrades"
 GPT_DIR = "assets/concept/upgrade_icons"  # GPT 원본 (APK 제외 폴더). 넣고 다시 돌리면 그 강화만 바뀐다
 
@@ -160,7 +161,7 @@ def make_icon(hero: str, uid: str) -> Image.Image:
         ImageDraw.Draw(ring).rounded_rectangle([INSET + 3, INSET + 3, WORK - INSET - 4, WORK - INSET - 4], RADIUS - 3,
                                                outline=(255, 214, 110, 220), width=4)
         out.alpha_composite(ring.filter(ImageFilter.GaussianBlur(1.2)))
-    b = badge(sp["badge"], int(WORK * BADGE))
+    b = badge(sp["badge"], int(WORK * (MAJOR_BADGE if sp["badge"] == "major" else BADGE)))
     out.alpha_composite(b, (WORK - b.width - 4, WORK - b.height - 4))
     return out.resize((SIZE, SIZE), Image.LANCZOS)
 
