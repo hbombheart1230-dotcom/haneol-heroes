@@ -116,6 +116,21 @@ func test_skin_repeats_only_the_solid_part() -> void:
 			assert_float(u).is_less_equal(InkDragonFx.SKIN_HIGH + 0.001)
 
 
+## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 터져 나가고 burst_time에 끝난다. 물기 전에는 꽈배기 그대로.
+func test_burst_goes_out_with_heads_on() -> void:
+	var fx := _fx(4)
+	fx.all_at_once = true
+	fx.burst_px = 50.0
+	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
+	fx._t = fx.last_bite()
+	assert_float(fx.burst_at(0, 1.0)).is_equal(0.0)
+	fx._t = fx.life()
+	for i in fx.n:
+		assert_float(fx.burst_at(i, 1.0)).is_equal_approx(50.0, 0.01)
+		for k in 19:
+			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
+
+
 ## 넓게 = 두께: 61 → 96px, 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
 func test_wide_is_thickness() -> void:
 	var d := YiFinisherFrame.get_default().clean_dragon

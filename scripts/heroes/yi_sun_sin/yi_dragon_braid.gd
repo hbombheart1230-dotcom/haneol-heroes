@@ -10,6 +10,7 @@ var braid: YiBraidData
 var n: int = 2
 var wide_k: float = 0.8  ## 넓게 장 수의 한 마리 굵기 몫
 var all_at_once: bool = false  ## 넷째 장·완성: 머리들이 한꺼번에
+var burst_px: float = 0.0  ## 0보다 크면 부서지는 용: 문 뒤 몸째 이만큼 앞으로 터져 나간다
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -20,6 +21,8 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.n = clampi(s.beats, 2, b.most)
 	fx.wide_k = GrowthStep.k(b.body_k, s.vfx_level)
 	fx.all_at_once = together(s)
+	if s.shatter_k > 0.0 and not HaeryongForms.completed(s):
+		fx.burst_px = s.fan_reach() * (s.shatter_k - 1.0)
 	var pusher := fx.last_biter(s.beats)
 	for i in range(1, s.beats):
 		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0)
@@ -33,15 +36,16 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	return fx
 
 
-## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성.
+## 머리들이 함께 무는가: 넷째 장, 두 줄을 다 채운 완성, 부서지는 용.
 static func together(s: HaeryongSkill) -> bool:
-	return s.beats > YiBraidData.get_default().most or HaeryongForms.completed(s)
+	return s.beats > YiBraidData.get_default().most or s.shatter_k > 0.0
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + braid.split) / maxf(braid.split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
+		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
+		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
@@ -69,7 +73,7 @@ func last_biter(beats: int) -> int:
 
 
 func life() -> float:
-	return last_bite() + braid.gone
+	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone)
 
 
 func last_bite() -> float:
@@ -110,8 +114,18 @@ func strand_p(i: int, t: float) -> float:
 ## t초에 i째 꼬리가 있는 길 (머리 h). 문 뒤 꼬리부터 걷히되 목은 남는다.
 func tail_p(i: int, h: float, t: float) -> float:
 	var tail := clampf((t - braid.late * i) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
+	if burst_px > 0.0:
+		return tail  # 걷히지 않고 몸째 터진다
 	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
 	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
+
+
+## 부서지는 용: i째 용의 몸 자리 v(꼬리 0 ~ 머리 1)가 문 뒤 바깥으로 나간 거리(px). 빨리 튀고 끝에서 느려진다.
+func burst_at(i: int, v: float) -> float:
+	if burst_px <= 0.0 or _t <= last_bite():
+		return 0.0
+	var q := minf((_t - last_bite()) / maxf(braid.burst_time, 0.001), 1.0)
+	return burst_px * (1.0 - (1.0 - q) * (1.0 - q)) * lerpf(braid.burst_near, 1.0, 0.5 + 0.5 * cos((1.0 - v) * braid.burst_wave + i * 1.7 * (1.0 - v)))
 
 
 ## 길 비율 1의 길이(px).
@@ -157,7 +171,8 @@ func _draw() -> void:
 		var tail := tail_p(i, h, _t)
 		var way := PackedVector2Array()  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
 		for k in BODY_SEGS + 1:
-			way.append(strand_at(i, lerpf(tail, h, float(k) / BODY_SEGS)))
+			var on_way := strand_at(i, lerpf(tail, h, float(k) / BODY_SEGS))
+			way.append(on_way + on_way.normalized() * burst_at(i, float(k) / BODY_SEGS))
 		for k in BODY_SEGS + 1:
 			var v := float(k) / BODY_SEGS
 			var p := lerpf(tail, h, v)
@@ -203,7 +218,8 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 	var h := strand_p(i, _t)
 	if h <= 0.0:
 		return
-	on.draw_set_transform(strand_at(i, h), head_turn(i, h) - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
+	var at := strand_at(i, h)
+	on.draw_set_transform(at + at.normalized() * burst_at(i, 1.0), head_turn(i, h) - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	var s := head_px() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size

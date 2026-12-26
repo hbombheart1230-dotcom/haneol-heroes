@@ -49,6 +49,13 @@ static var _d: YiBraidData
 @export var over_after: float = 0.06
 @export var over_z: int = 12
 
+@export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
+@export var burst_time: float = 0.2  ## 터져 나가 다 사라지기까지(초)
+@export var burst_hold: float = 0.05  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
+@export var burst_near: float = 0.45  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
+@export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
+
+
 static func get_default() -> YiBraidData:
 	if _d == null:
 		_d = load(PATH) as YiBraidData
