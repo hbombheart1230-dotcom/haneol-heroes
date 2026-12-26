@@ -69,7 +69,7 @@ static func aim_dist(s: CounterSlashSkill, ctx: SkillContext, c: Vector2, dir: V
 
 ## 파도격 완성: 되짚는 벰이 흐린 띠 대신, 끝에서 영웅 쪽으로 되돌아오는 진한 물결 하나 (맞는 폭 그대로).
 static func wave_back(s: PadoSkill, ctx: SkillContext, a: Vector2, b: Vector2, hit_in: float) -> void:
-	stroke(ctx, s.vfx_impact.strip if s.vfx_impact else null, b, a, s.width + 2.0 * s.strip_edge_px, hit_in, true)  # smooth: 꼬리부터 고르게 마름 (끝에 가는 검은 세로줄이 남던 것, 32)
+	stroke(ctx, s.vfx_impact.strip if s.vfx_impact else null, b, a, s.width + 2.0 * s.strip_edge_px, hit_in)
 
 
 ## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만 (먼저 스치는 초승달의 피해는 BladeStormSkill._pre_cut).
