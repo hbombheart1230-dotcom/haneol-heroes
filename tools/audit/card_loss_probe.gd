@@ -53,9 +53,9 @@ func _run() -> void:
 		var decks: Array = [[&"", 0]] if 0 in counts else []
 		if _env("HH_LOSS_PAIR", "") != "":  # 짝패 견줌 (32): 두 칸 모두 줄 가득 · 거기에 짝패 한 장
 			decks = [[&"rows", 1], [StringName(_env("HH_LOSS_PAIR", "")), 1]]
-		elif _env("HH_LOSS_ROWS", "") != "":  # 두 줄 셈 (재기 전용): HH_LOSS_ROWS=0:0,2:0,4:0,3:3,4:4,0:1 = 넓게:많이 장 수를 정확히 끼운다
+		elif _env("HH_LOSS_ROWS", "") != "":  # 두 줄 셈 (재기 전용): HH_LOSS_ROWS=0:0/2:0/4:0/3:3/4:4/0:1 = 넓게:많이 장 수를 정확히 끼운다
 			decks = []
-			for wm: String in _env("HH_LOSS_ROWS", "").split(",", false):
+			for wm: String in _env("HH_LOSS_ROWS", "").split("/", false):
 				decks.append([StringName("w" + wm), 1])
 		elif _env("HH_LOSS_FORMS", "") != "":  # 변형 견줌 (32): 완성(줄 가득) 그대로 · 쓸어버리기 · 몰아치기
 			decks = [[&"rows", 1]]
