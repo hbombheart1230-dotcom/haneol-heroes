@@ -119,6 +119,7 @@ func test_wide_is_thickness() -> void:
 
 func _cast(beats: int) -> Dictionary:
 	GameTime.reset()
+	var before := get_children()  # 시험 틀이 붙여 둔 노드(시계)는 지우지 않는다
 	var player := Player.new()
 	var h := Health.new()
 	h.name = "Health"
@@ -154,6 +155,7 @@ func _cast(beats: int) -> Dictionary:
 	await get_tree().create_timer(0.6).timeout
 	out["damage"] = 100000 - e.health.current
 	for c in get_children():
-		c.queue_free()
+		if not c in before:
+			c.queue_free()
 	await get_tree().process_frame
 	return out
