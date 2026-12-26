@@ -88,8 +88,8 @@ func test_the_seal_stays_as_long_at_any_size() -> void:
 		var base := BossClearView.decal_alpha(Vector2.ZERO, d.decal_size, 0.6, feet, ink)
 		for level in 13:
 			var size := float(FxCoverage.plan(d, level, 0.0, _st(), 400.0)["size"])
-			assert_float(BossClearView.decal_alpha(Vector2.ZERO, VfxDecals.cover_size(d, size), 0.6, feet, ink)).is_greater_equal(base)
-	assert_float(VfxDecals.cover_size(_decal(8), 900.0)).is_equal(900.0)  # 다른 그림은 그대로
+			assert_float(BossClearView.decal_alpha(Vector2.ZERO, BossClearView.cover_size(d, size), 0.6, feet, ink)).is_greater_equal(base)
+	assert_float(BossClearView.cover_size(_decal(8), 900.0)).is_equal(900.0)  # 다른 그림은 그대로
 
 
 func test_glow_and_ground_capped_too() -> void:
