@@ -91,7 +91,7 @@ func test_twin_canvas_opens_only_on_a_crowd_apart() -> void:
 		var alone := _build(SA, cards)
 		var e := _foe(Vector2(60, 0))  # 밀려나 먹 자국을 벗어나지 않는 무거운 적
 		var hp := e.health.current
-		var n := await _use(alone, &"charge", 2.4)
+		var n := await _use(alone, &"charge", 4.2)  # 먹 자국(3초)이 다 마를 때까지: 다음 판의 적을 치지 않게
 		got.append([n, hp - e.health.current])
 	assert_int(got[1][0]).is_equal(got[0][0])  # 타 수는 그대로, 한 타가 세다
 	assert_int(got[1][1]).is_greater(got[0][1])
