@@ -68,14 +68,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _land() -> void:
-	var near := BeatHits.alive(ctx.enemies_in_radius(aim, star.radius))
+	var near := StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(aim, star.radius)), center)  # 판 가운데에서 340 안, 화면 안만 맞고 밀린다
 	if is_instance_valid(foe) and foe in near:
 		foe.health.damaged.connect(_reel, CONNECT_ONE_SHOT)
 	for en in near:
 		if en != foe:
 			ctx.plain_hit(en)
 	BossHitFx.play(eff.land_hit, aim, star.radius)
+	var all := ctx.enemy_source
+	ctx.enemy_source = func() -> Array: return near  # 유성의 타격도 그 적들에게만
 	hits = star.strike(ctx, aim, star.damage, star.radius)
+	ctx.enemy_source = all
 	_sound(eff.land_sfx, eff.land_db, 1.0)
 	for en in near:
 		if en != foe and not CritterSwat.is_boss_tier(en) and en.launch and not en.launch.active():

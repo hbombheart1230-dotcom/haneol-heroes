@@ -98,14 +98,15 @@ func around(ctx: SkillContext, pts: PackedVector2Array) -> Array[Enemy]:
 
 
 ## 자모가 찍힐 자리 (늘 셋): 끝 = 센 적(last), 앞의 둘 = 거기서도 서로도 apart 밖의 가장 빽빽한 자리 (모자라면 한글 짜임 자리, 둘레), 왼쪽부터.
-func seats(foes: Array[Enemy], last: Vector2, view := Rect2()) -> PackedVector2Array:
+func seats(foes: Array[Enemy], last: Vector2, view: Rect2, home: Vector2) -> PackedVector2Array:
 	var packed := foes.map(func(en: Enemy) -> Array: return [StrongestFoe.crowd(en, foes), en.global_position])
 	packed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var spots := PackedVector2Array(packed.map(func(a: Array) -> Vector2: return a[1]).filter(func(p: Vector2) -> bool: return p.distance_to(last) <= StrongestFoe.PICK))
 	for i in word.length() - 1:
 		spots.append(last + layout[i] * 1.3)
 	spots.append_array(ring(last))
-	var out := Array(fill(PackedVector2Array([last]), spots, func(p: Vector2) -> bool: return not view.has_area() or view.has_point(p))).slice(1)
+	spots.append_array(ring(home))
+	var out := Array(fill(PackedVector2Array([last]), spots, func(p: Vector2) -> bool: return p.distance_to(home) <= StrongestFoe.PICK and (not view.has_area() or view.has_point(p)))).slice(1)
 	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 	out.append(last)
 	return PackedVector2Array(out)
@@ -228,7 +229,7 @@ class LettersRun extends SkillRun:
 		ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
-		fx = StarLettersFx.spawn(ctx, eff, foe, foes, maxi(roundi(glyph.damage * eff.call_mult), 1))
+		fx = StarLettersFx.spawn(ctx, eff, foe, foes, maxi(roundi(glyph.damage * eff.call_mult), 1), chain.pts[-1])
 
 	func cancel() -> bool:
 		if is_instance_valid(fx):

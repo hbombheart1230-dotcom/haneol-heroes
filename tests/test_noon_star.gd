@@ -193,6 +193,16 @@ func test_soldiers_around_are_pushed_out_but_not_the_boss() -> void:
 	assert_bool(enemies[0].launch.active()).is_false()
 
 
+## 별이 닿은 둘레라도 판 가운데에서 340 밖의 졸병은 맞지도 밀리지도 않는다. 뒤이은 기술은 모든 적을 다시 본다.
+func test_the_landing_stays_within_340_of_the_dial() -> void:
+	var run := _cast([[Vector2(250, 0), UnframedBoss.of(BOSS)], [Vector2(320, 0), SOLDIER], [Vector2(375, 0), SOLDIER]])
+	_spin(run, 1.2)
+	await _settle()
+	assert_array([_n(0), _n(1), _n(2)]).is_equal([1, 1, 0])
+	assert_bool(enemies[2].launch.active()).is_false()
+	assert_int(run.ctx.enemies().size()).is_equal(3)
+
+
 ## 별은 솟는 획의 끝에서 맺혀 그대로 떨어진다 (빈 틈 없음), 적 예고보다 아래 층.
 func test_the_light_hands_over_to_the_star() -> void:
 	var run := _cast([[Vector2(100, 0), BOSS]])

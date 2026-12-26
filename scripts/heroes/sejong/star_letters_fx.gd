@@ -22,7 +22,7 @@ var inked := 0                     # 갈라지기 시작한 줄 수
 var linked := 0                    # 이어진 줄 수
 var hits := 0
 var _t := 0.0
-var _home := Vector2.ZERO          # 고른 때의 센 적 자리 (여기서 PICK 안에서만 따라간다)
+var _home := Vector2.ZERO          # 별자리의 마지막 별 (고르기·따라가기·타격 모두 여기서 PICK 안에서만)
 var _done := {}
 var _lined := {}
 var _pics: Array[MeshInstance2D] = []
@@ -31,15 +31,15 @@ var _light: Node2D
 var _seams: Array[ConstellationSeam] = []
 
 
-static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, foes: Array[Enemy], p_unit: int) -> StarLettersFx:
+static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, foes: Array[Enemy], p_unit: int, home: Vector2) -> StarLettersFx:
 	var fx := StarLettersFx.new()
 	fx.ctx = p_ctx
 	fx.eff = p_eff
 	fx.foe = p_foe
 	fx.unit = p_unit
-	fx._home = p_foe.global_position
+	fx._home = home
 	p_ctx.add_to_world(fx, Vector2.ZERO)
-	fx.spots = p_eff.seats(foes, fx._home, fx._view())
+	fx.spots = p_eff.seats(foes, p_foe.global_position, fx._view(), home)
 	SjBrushMesh.under(fx)  # 땅의 글자가 몸 아래에 놓이는 자리
 	fx.z_as_relative = false
 	fx.z_index = 5  # 별은 몸 위
@@ -173,9 +173,9 @@ func _view() -> Rect2:
 	return CameraView.rect(get_viewport()) if is_inside_tree() and get_viewport().get_camera_2d() else Rect2()
 
 
-## 칠 수 있는 적만: 센 적 자리에서 PICK 안, 화면 안.
+## 칠 수 있는 적만: 별자리의 마지막 별에서 PICK 안, 화면 안.
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
-	return StrongestFoe.fair(foes, spots[-1])
+	return StrongestFoe.fair(foes, _home)
 
 
 ## 별이 앉을 자리를 정한다 (획이 풀릴 때, 닿기 part초 전): 서로 떨어진 적들의 발밑, 모자라면 자모가 찍힌 자리나 둘레 (늘 셋, 서로 떨어져). 왼쪽부터 가까운 차례로 잇는다.
@@ -183,13 +183,14 @@ func _seat_stars() -> void:
 	var view := _view()
 	var hero := ctx.player.global_position
 	var ok := func(p: Vector2) -> bool:
-		return p.distance_to(hero) >= eff.star_clear and p.distance_to(spots[-1]) <= StrongestFoe.PICK - eff.line_reach and (not view.has_area() or view.has_point(p))
+		return p.distance_to(hero) >= eff.star_clear and p.distance_to(_home) <= StrongestFoe.PICK - eff.line_reach and (not view.has_area() or view.has_point(p))
 	var feet := PackedVector2Array()
-	for en in _fair(ctx.enemies_in_radius(spots[-1], StrongestFoe.PICK)):
+	for en in _fair(ctx.enemies_in_radius(_home, StrongestFoe.PICK)):
 		if en.health.is_alive() and ok.call(en.global_position):
 			feet.append(en.global_position)
 	var more := spots.duplicate()
 	more.append_array(eff.ring(spots[-1]))
+	more.append_array(eff.ring(_home))
 	stars = StarPopFx.chain(eff.fill(StarPopFx.spread(feet, eff.apart, spots.size()), more, ok))
 
 

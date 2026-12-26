@@ -270,11 +270,11 @@ func test_always_three_letters_and_three_stars_apart() -> void:
 		run.cancel()
 
 
-## 340 밖의 적은 줄이 스쳐도 맞지 않는다.
+## 별자리의 마지막 별(100, -300)에서 340 밖의 적은 센 적 곁이라도, 줄이 스쳐도 맞지 않는다.
 func test_nobody_beyond_the_reach_is_hit() -> void:
 	var foes := [[Vector2(0, -200), UnframedBoss.of(BOSS)]]
 	for i in 24:
-		foes.append([Vector2(0, -200) + Vector2.from_angle(TAU * i / 24.0) * (330.0 if i % 2 == 0 else 365.0), SOLDIER])
+		foes.append([Vector2(100, -300) + Vector2.from_angle(TAU * i / 24.0) * (330.0 if i % 2 == 0 else 365.0), SOLDIER])
 	var run := _cast(foes)
 	var fx := _until_called(run)
 	_spin(run, fx.over_at() - 0.02)
