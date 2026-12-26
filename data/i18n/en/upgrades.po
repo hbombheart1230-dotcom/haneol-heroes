@@ -987,8 +987,8 @@ msgid "작은 별이 하나 더 떨어져 다시 친다"
 msgstr "A smaller star falls right after"
 
 #: data/upgrades/sejong.tres
-msgid "떨어지는 자리가 25% 넓어진다"
-msgstr "Impact area +25%"
+msgid "떨어지는 자리가 10% 넓어진다"
+msgstr "Impact area +10%"
 
 #: data/upgrades/sejong.tres
 msgid "별빛 줄이 30% 굵어진다"

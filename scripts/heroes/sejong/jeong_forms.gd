@@ -40,7 +40,7 @@ static func finish(s: JeongeumSkill, ctx: SkillContext, at: Vector2) -> void:
 
 ## 변형이 아직 칠 수 있나: 영웅이 서 있는 동안만 (쓰러진 뒤에는 나오지도 치지도 않는다).
 static func alive(ctx: SkillContext) -> bool:
-	return ctx != null and ctx.player != null and is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()
+	return CastLife.alive(ctx)
 
 
 ## 가장 센 적을 찾는 넓이: 보이는 글자 줄의 끝까지.

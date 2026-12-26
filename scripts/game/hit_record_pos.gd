@@ -134,7 +134,10 @@ func shown(p: Player) -> Vector2:
 		_bones.rebind(rig)
 	if not _bones.ready() or _bones.ids[0] < 0:
 		return sp.global_position
-	return sp.global_transform * (_bones.px(0) - Vector2((rig.get(&"viewport") as SubViewport).size) * 0.5 + sp.offset)
+	var port := MetaRef.valid(rig.get(&"viewport")) as SubViewport
+	if port == null:  # 3D 칸이 먼저 지워졌다
+		return sp.global_position
+	return sp.global_transform * (_bones.px(0) - Vector2(port.size) * 0.5 + sp.offset)
 
 
 static func anim_of(p: Player) -> String:

@@ -33,7 +33,9 @@ uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
+uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
 uniform sampler2D rock_tex : filter_linear;
+uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 솟는 바위의 돌빛
 uniform vec4 soil : source_color = vec4(0.66, 0.45, 0.24, 1.0);  // 밝은 흙. 누런 바닥에서는 그 바닥의 빛깔을 따른다
 uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
@@ -87,6 +89,7 @@ void vertex() {
 	high = COLOR.a;
 	rise = risen(own);
 	wall = COLOR.g * TOP * rise;
+	VERTEX.x += sign(VERTEX.x) * wall * COLOR.a * 0.3 * stone;  // 솟는 바위는 바깥으로 비스듬히 (곧게 서면 잘린 상자로 읽힌다)
 	VERTEX.y -= wall * COLOR.a;
 }
 
@@ -103,8 +106,12 @@ void fragment() {
 			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
 			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.35, 0.65, 1.0 - near.b / max(near.r, 0.004)) * smoothstep(0.02, 0.08, near.r));  // 흙빛 바닥만: 푸르거나 바랜 나무판을 섞으면 잿빛이다
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
-			c *= mix(0.5, 1.1, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
-			c = mix(c, top * 1.12, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
+			float face = smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5));
+			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
+			c *= mix(0.5, 1.1, face) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
+			c = mix(c, top * 1.12, edge);
+			vec3 rock = mix(lip.rgb * mix(0.36, 1.0, face) * (0.92 + 0.22 * mark), lip.rgb, edge);
+			c = mix(c, rock, min(stone * 1.25, 1.0));  // 솟는 바위의 옆면은 돌
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
@@ -112,10 +119,13 @@ void fragment() {
 			vec3 c = ground(px);
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
+			c = mix(c, lip.rgb * (0.5 + 0.35 * n + 0.25 * dot(c, LUMA)), stone);
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			a *= mix(1.0, smoothstep(0.0, 0.3, rise), stone);
 			o = vec4(c * a, a);
 		}
 	}
+	if (stone > 0.0) o.rgb *= mix(1.0, 0.5 + 0.5 * smoothstep(0.04, 0.4, dot(ground(px), LUMA)), min(stone * 1.25, 1.0));  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다)
 	COLOR = o;
 }
