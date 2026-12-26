@@ -1148,9 +1148,6 @@ msgstr "The blossom opens wider"
 msgid "가둔 적을 세 번 더 조인다"
 msgstr "Crushes trapped foes 3 more times"
 
-msgid "먹이 사라질 때\n한 번 크게 터진다"
-msgstr "The ink explodes\nas it fades"
-
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
