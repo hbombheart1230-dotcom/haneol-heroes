@@ -29,24 +29,19 @@ const PATH := "res://data/vfx/star_forms.tres"
 ## 대장·중장은 이 몫만 (떼를 쓰는 기술: 대장에게는 완성보다 약하게).
 @export var pop_boss: float = 0.35
 @export_group("모이는 별빛 (몰아치기)")
-## 빛점이 별에서 적 머리 위까지 가는 시간, 뒤 점이 늦는 몫, 꽂힌 뒤 먹 튐이 남는 시간 (초).
+## 별이 제자리에서 적에게 가는 시간, 뒤 별이 늦는 몫, 터진 뒤 다 사라지기까지 (초).
 @export var gather_flow: float = 0.38
 @export var gather_late: float = 0.12
-@export var gather_glow: float = 0.55
-## 빛점 지름, 먹 선 굵기, 모이는 점의 높이 (머리 위 px), 가는 길이 옆으로 휘는 몫.
+@export var gather_glow: float = 0.4
+## 별빛 지름 (px), 가는 길이 옆으로 휘는 몫.
 @export var gather_dot: float = 18.0
-@export var gather_ink_px: float = 13.0
-@export var gather_over: float = 60.0
 @export var gather_bow: float = 0.12
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var gather_lock: float = 0.1
 @export var gather_hit: float = 65.0
-## 내리꽂는 획이 시작하는 높이 (모인 빛 위로 px). 발밑 먹 튐 크기 (px), 흔들림.
-@export var gather_fall: float = 230.0
-@export var gather_splat: float = 230.0
-## 획 전체의 너비 (px), 꽂힌 뒤 걷히는 시간 (초).
-@export var gather_flash_px: float = 84.0
-@export var gather_flash: float = 0.2
+## 터지는 큰 별의 빛살이 닿는 끝 (px), 한순간의 빛이 꺼지는 시간 (초), 흔들림.
+@export var gather_star: float = 170.0
+@export var gather_flash: float = 0.18
 @export var gather_shake: float = 0.55
 ## 센 적을 찾는 반경 (별마다, px).
 @export var gather_reach: float = 200.0

@@ -128,3 +128,14 @@ func test_pop_is_weaker_on_bosses() -> void:
 	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(110, 0), SOLDIER]])
 	_run(r.fx, 4.0)
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
+
+
+## 모일수록 줄은 짧아지고, 닿는 순간 별이 모두 그 적의 몸에 있다.
+func test_the_gathered_line_ends_on_the_foe() -> void:
+	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
+	var fx: StarGatherFx = r.fx
+	_run(fx, fx.d.wait)
+	var far := fx.spot(0).distance_to(fx.heart())
+	_run(fx, fx.strike_at() - fx.d.wait - DT * 0.5)
+	for i in fx.pts.size():
+		assert_float(fx.spot(i).distance_to(fx.heart())).is_less(far * 0.35 + 1.0)

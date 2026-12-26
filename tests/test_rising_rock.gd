@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 뇌진격 몰아치기 '솟는 바위' (32): 금이 가장 센 적에게 모여 바위가 한 번 솟는다. 그 적만 한 번 더 맞고, 완성의 바깥으로 솟는 땅은 같이 나오지 않는다.
+## 뇌진격 몰아치기 '솟는 바위' (32): 금이 가장 센 적에게 모여 갈라진 판이 한 번 솟는다. 그 적만 한 번 더 맞고, 완성의 바깥으로 솟는 땅은 같이 나오지 않는다.
 
 const DT := 1.0 / 60.0
 const CARDS := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"quake_rock": 1}
@@ -131,7 +131,7 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 바위는 땅 위로만 서고 큰 바위가 가장 높다.
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 바깥 끝이 들리고, 0.35초 안에 끝난다.
 func test_shape() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
@@ -140,8 +140,17 @@ func test_shape() -> void:
 	for p in paths:
 		assert_vector(p[p.size() - 1]).is_equal_approx(Vector2.ZERO, Vector2(0.1, 0.1))
 		assert_float(p[0].length()).is_greater(180.0 * 0.4)
-	var box := RisingRockFx.mesh(130.0).get_aabb()
-	assert_float(-box.position.y).is_between(129.0, 131.0)
-	assert_float(box.size.x).is_less(220.0)
-	assert_float(RisingRockFx.risen(0.0)).is_equal(0.0)
-	assert_float(RisingRockFx.risen(1.0)).is_equal_approx(1.0, 0.001)
+	var body := 200.0 * RisingRockFx.BODY
+	var plates := RisingRockFx.slabs(200.0)
+	assert_int(plates.size()).is_equal(2)
+	assert_float(plates[0].at.x * plates[1].at.x).is_less(0.0)  # 왼쪽과 오른쪽
+	for p in plates:
+		var far := 0.0
+		for v in p.shape:
+			far = maxf(far, absf(v.x))
+		assert_float(far).is_between(body + 25.0, body + 60.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
+		var lifts := Array(p.shape).map(p.tilt)
+		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
+		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
+	var fx: RisingRockFx = auto_free(RisingRockFx.new())
+	assert_float(fx.life() - fx.gather).is_less_equal(0.3501)

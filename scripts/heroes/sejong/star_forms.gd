@@ -19,4 +19,4 @@ static func finish(s: ConstellationSkill, ctx: SkillContext, pts: PackedVector2A
 			if not near.has(en):
 				near.append(en)
 	var foe := StrongestFoe.of(StrongestFoe.fair(near, pts[-1]))
-	return StarGatherFx.spawn(ctx, pts, foe, roundi(s.damage * s.gather_ratio)) if foe else null
+	return StarGatherFx.spawn(ctx, s, pts, foe, roundi(s.damage * s.gather_ratio)) if foe else null
