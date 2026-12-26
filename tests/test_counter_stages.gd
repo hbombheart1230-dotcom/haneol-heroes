@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 func test_stage_table_sets_reach() -> void:
 	var want := [229.0, 261.0, 297.0, 338.0, 377.0]
-	for stage in 5:
+	for stage in SkillRows.full() + 1:  # 보통은 3장이 끝 (어려움은 4)
 		var d := CounterSlashSkill.new()
 		d.stage_reach = PackedFloat32Array(want)
 		d.vfx_level = SkillRows.level_for(stage, 0)
