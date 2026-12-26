@@ -214,7 +214,8 @@ class TrailRun extends SkillRun:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		var storm := skill._storm(ctx)
-		var stroke := storm.path_stroke(a, b, skill.width) if storm else []  # 이 돌파의 벼락 한 획: 남은 벼락까지 이것 하나
+		var stroke := storm.path_stroke(a, b, skill.width) if storm else []  # 이 돌파의 벼락 한 획
+		var boom_stroke := GwStorm.path_again(stroke, skill.beats - 1, skill.width) if storm and skill.beats > 2 else stroke  # 마지막 쾅의 획: 남은 벼락은 이것이 길에 남은 것
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)
@@ -242,7 +243,7 @@ class TrailRun extends SkillRun:
 						storm.path_beat(GwStorm.path_again(stroke, i, s.width), s.width))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width, GwStorm.path_again(stroke, s.beats - 1, s.width) if s.beats > 2 else stroke, s.beats > 2))
+					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:
@@ -276,7 +277,7 @@ class TrailRun extends SkillRun:
 				z.a = a
 				z.b = b
 				z.width = ShockTrailZone.wide(skill)
-				z.stroke = GwStorm.widen(stroke, a.distance_to(b), skill.width, z.width)
+				z.stroke = GwStorm.widen(boom_stroke, a.distance_to(b), skill.width, z.width)
 				z.storm = storm
 			elif storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
 				z.no_art = true

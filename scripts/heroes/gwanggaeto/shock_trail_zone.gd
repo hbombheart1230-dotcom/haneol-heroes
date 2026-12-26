@@ -22,11 +22,9 @@ static func wide(skill: ThunderTrailSkill) -> float:
 	return minf(skill.width * skill.field_spread, WIDEST)
 
 
-## 지금 환해지면 맞는 적 (길 폭 안, 화면 안).
+## 지금 환해지면 맞는 적 (길 폭 안, 기술을 낸 자리에서 340 안, 화면 안).
 func on_road() -> Array[Enemy]:
-	return ctx.enemies_near_segment(a, b, width * 0.5).filter(func(en: Enemy) -> bool:
-		var vp := en.get_viewport() if en.is_inside_tree() else null
-		return en.health.is_alive() and not EnemyLeap.is_hidden(en) and (vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp))))
+	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_near_segment(a, b, width * 0.5)), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:
@@ -35,6 +33,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if over():
+		queue_free()
+		return
 	_age += delta
 	_next -= delta
 	if _next <= 0.0 and ctx and ticks < BEATS:
@@ -50,7 +51,7 @@ func _flash(n: int) -> void:
 	_sound(last)
 	if is_instance_valid(storm) and stroke:
 		if n == 0:
-			storm.path_live(stroke, width, BEATS)
+			storm.path_live(stroke, BEATS)
 		if last:
 			storm.path_run(a, b, width, stroke)
 		else:

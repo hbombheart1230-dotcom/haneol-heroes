@@ -46,6 +46,47 @@ func test_a_foe_that_walks_in_later_is_struck() -> void:
 	assert_int(_n(enemies[0])).is_equal(1)
 
 
+## 쓰러진 뒤와 구역을 넘긴 뒤에는 남은 타가 안 나가고, 길 위라도 기술을 낸 자리에서 340 밖이면 안 맞는다.
+func test_it_ends_with_the_hero_or_the_zone_and_stays_within_340() -> void:
+	var z := _zone([Vector2(-338, 0), Vector2(-342, 0)])
+	z.a = Vector2(-340, 0)
+	z._next = 0.0
+	z._physics_process(DT)
+	assert_array(enemies.map(_n)).is_equal([1, 0])
+	z._gen += 1
+	z._next = 0.0
+	z._physics_process(DT)
+	assert_bool(z.is_queued_for_deletion()).is_true()
+	var y := _bare()
+	player.health.current = 0
+	y._physics_process(DT)
+	assert_bool(y.is_queued_for_deletion()).is_true()
+	assert_array(enemies.map(_n)).is_equal([1, 0])
+
+
+## 길에 남는 줄은 마지막 쾅에 달려간 그 획이다 (거듭 칠 때마다 모양이 달라도).
+func test_the_line_left_is_the_last_thunder() -> void:
+	SkillGrowthData.mode = 0
+	var d := SkillGrowthData.get_default().scaled_def(_build(GW, CARDS).hero.kit.dash as SkillDef) as ThunderTrailSkill
+	d.min_length = 260.0
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	ctx.skill = d
+	player.facing = Vector2.RIGHT
+	var run := d.cast(ctx, 1.0)
+	while not run.finished:
+		run.tick(DT)
+	var z := get_children().filter(func(c: Node) -> bool: return c is ShockTrailZone)[0] as ShockTrailZone
+	var boom := -1  # 첫 박자 앞에 마지막으로 달린 획의 벌
+	for i in 200:
+		await get_tree().physics_frame
+		if z.ticks > 0:
+			break
+		boom = z.storm._last_run[1]
+	assert_int(z.ticks).is_greater(0)
+	assert_int(z.stroke[1]).is_equal(boom)
+
+
 func test_the_dead_are_skipped() -> void:
 	var z := _zone([Vector2(-100, 20)])
 	assert_int(z.on_road().size()).is_equal(1)
@@ -89,13 +130,13 @@ func test_flashes_start_after_the_thunder_and_end() -> void:
 class CountStorm extends GwStorm:
 	var drawn: Array = []
 
-	func path_live(stroke: Array, _width: float, _beats: int) -> void:
+	func path_live(stroke: Array, _beats: int) -> void:
 		drawn.append([&"live", stroke])
 
 	func path_beat(stroke: Array, _width: float) -> void:
 		drawn.append([&"beat", stroke])
 
-	func path_run(_a: Vector2, _b: Vector2, _width: float = 110.0, stroke: Array = []) -> void:
+	func path_run(_a: Vector2, _b: Vector2, _width: float = 97.0, stroke: Array = [], _big: bool = false) -> void:
 		drawn.append([&"run", stroke])
 
 
