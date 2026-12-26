@@ -20,6 +20,7 @@ const HAIRS := [[-0.36, 0.26, 0.22, -0.3, 0.5], [0.37, 0.24, 0.3, -0.12, 0.46], 
 const TAILS: Array[int] = [0, 1, 2, 3]  ## 넓게 1~4장: 끝에서 갈라지는 가는 획
 const FAN: Array[float] = [-0.16, 0.14, -0.04]
 const OUT: Array[float] = [0.75, 0.62, 0.95]
+const TAIL_WIDE: Array[float] = [0.42, 0.36, 0.5]
 ## 완성의 붓끝: 첫 획이 크게 치켜 올라가고, 그 끝에서 둘이 갈라져 나온다. 앞으로, 위로 (폭의 몫), 굵기, 갈라지는 자리 (첫 획의 몫)
 const FORKS: Array[Vector4] = [Vector4(1.6, 1.3, 0.78, 0.0), Vector4(1.95, 0.9, 0.42, 0.45), Vector4(1.2, 1.45, 0.28, 0.55)]
 const GROW := preload("res://shaders/sa_ink_grow.gdshader")
@@ -100,8 +101,9 @@ func _plan(to: Vector2, cards: int, whole: bool) -> void:
 			_comb(forks[i], wide * FORKS[i].z, 11 if i == 0 else 7, i)
 		return
 	for i in TAILS[mini(cards, TAILS.size()) - 1]:
-		var root := to + dir * wide * 0.05
-		tails.append(SaBrushBatch.arc(root, root + dir.rotated(FAN[i] + VfxRng.range_f(-0.04, 0.04)) * wide * (OUT[i] + 0.3), 0.1 * signf(FAN[i]), 8))
+		var tip := to + dir * wide * 0.05 + dir.rotated(FAN[i] + VfxRng.range_f(-0.04, 0.04)) * wide * (OUT[i] + 0.3)
+		tails.append(SaBrushBatch.arc(to - dir * wide * 0.5, tip, 0.1 * signf(FAN[i]), 12))  # 몸 안쪽에서 떠난다: 넓은 붓이 모이며 갈라진다
+		_comb(tails[i], wide * TAIL_WIDE[i], 6, i)
 
 
 ## 획 안의 붓결 n줄: 가운데는 검고 굵게, 바깥은 옅고 가늘게, 넷에 하나는 마른 밝은 결. 떠난 자리와 멈춘 자리가 저마다 다르다.
@@ -201,17 +203,22 @@ func _build() -> void:
 ## 끝의 획도 한 번만.
 func _build_tips() -> void:
 	_tips = true
-	for t in tails:
-		_add(t, wide * 0.16, Color(WET, DARK * 0.8), 0.0, 1.0, 0.0, TAIL)
+	for i in tails.size():
+		_tip(tails[i], TAIL_WIDE[i], 0.45, TAIL, i)
 	for i in forks.size():
-		var by := FIRST if i == 0 else SPLIT
-		_ink.soak = 0.16  # 몸과 이어지는 자리가 뭉툭하지 않게
-		_ink.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
-		_add(forks[i], wide * FORKS[i].z, Color(PALE, 0.62), 0.0, 1.0, 0.0, by)
-		_ink.dry = 0.85
-		_add(forks[i], wide * FORKS[i].z * 0.5, Color(WET, DARK), 0.0, 1.0, 0.0, by, 0.94)
-		_ink.dry = 0.0
-		_lines(i, by)
+		_tip(forks[i], FORKS[i].z, 0.16, FIRST if i == 0 else SPLIT, i)
+
+
+## 끝의 획 하나: 옅은 먹, 짙은 심, 붓결. soak = 몸에서 떠나는 쪽이 이만큼 스며들며 짙어진다 (이어지는 자리가 네모나거나 뭉툭하지 않게).
+func _tip(line: PackedVector2Array, w: float, soak: float, by: int, id: int) -> void:
+	_ink.soak = soak
+	_ink.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
+	_add(line, wide * w, Color(PALE, 0.62), 0.0, 1.0, 0.0, by)
+	_ink.dry = 0.85
+	_add(line, wide * w * 0.5, Color(WET, DARK), 0.0, 1.0, 0.0, by, 0.94)
+	_ink.dry = 0.0
+	_lines(id, by)
+	_ink.soak = 0.0
 
 
 func _lines(fork: int, by: int) -> void:

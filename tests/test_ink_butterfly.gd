@@ -177,6 +177,26 @@ func test_the_brush_path_is_built_once() -> void:
 		assert_int(path._uv.size()).is_equal(path._ink.pts.size())
 		assert_int(path._raw.size()).is_equal(path._ink.pts.size())
 		assert_float(path._uv[-1].y).is_equal(2.0 * path._reach.size() - 1.0)
+	var go: SaInkPathFx = auto_free(SaInkPathFx.new())  # 틀을 밀어 본다: 끝의 획은 TIP에 한 번만 늘고, 다 그으면 셰이더를 뗀다
+	go.wide = 170.0
+	go._plan(Vector2(260, -40), 4, true)
+	go._build()
+	go._low = Node2D.new()
+	go.add_child(go._low)
+	go._low.material = ShaderMaterial.new()
+	(go._low.material as ShaderMaterial).shader = SaInkPathFx.GROW
+	go._hand()
+	var body := go._reach.size()
+	var grew := 0
+	for i in 30:
+		var was := go._reach.size()
+		go._process(1.0 / 60.0)
+		if go._reach.size() != was:
+			grew += 1
+			assert_float(go._t).is_equal_approx(SaInkPathFx.TIP, 1.0 / 30.0)
+		assert_bool(go._low.material == null).is_equal(go._t >= SaInkPathFx.FLICK)
+	assert_int(grew).is_equal(1)
+	assert_int(go._reach.size()).is_greater(body)
 	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector4.ZERO)
 	assert_float(SaInkPathFx.grown(SaInkPathFx.TIP + 1.0 / 60.0).w).is_equal(0.0)  # 끝의 획은 자라기 전에 셈이 끝나 있다
 	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector4.ONE, Vector4.ONE * 0.001)
