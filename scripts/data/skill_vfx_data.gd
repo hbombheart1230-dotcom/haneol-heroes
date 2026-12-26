@@ -179,7 +179,7 @@ func glow_for(level: int) -> float:
 ## 밝기 배율 (조각·그림·띠).
 func bright_for(level: int) -> float:
 	var g := _growth()
-	return g.bright_at(level) if g else 1.0 + level_glow * level_of(level)
+	return dim * (g.bright_at(level) if g else 1.0 + level_glow * level_of(level))
 
 
 ## 금빛 고리를 두를 단계인지.
@@ -313,6 +313,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var part_art: Array[Texture2D] = []
 ## 켜면 그림이 잡음에 갉히지 않고 알파로 통째 사라진다 (VfxWholeFade 층, 12-22 묵포공 벌 — 작은 생물 그림이 흙 튐 조각으로 쪼개지지 않게). 끄면 지금대로.
 @export var whole_fade: bool = false
+## 그림 밝기 배율 (1 = 그대로): 낮추면 밝은 결이 희게 뜨지 않고 먹으로 가라앉는다 (사임당 화폭 완성).
+@export var dim: float = 1.0
 ## 켜면 조각 그림을 color로 물들인다 (흰 붓 그림 한 장을 전장마다 다른 색 먼지로, 걸음 먼지). 끄면 그림 색 그대로.
 @export var part_tint: bool = false
 

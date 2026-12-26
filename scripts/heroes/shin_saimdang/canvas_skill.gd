@@ -283,10 +283,28 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 			gap *= squeeze_accel
 
 
+## 완성의 터짐은 남보라 먹으로만: 그어지는 동안 밝은 결이 희게 뜨고 하늘빛이 더해지던 것을 뺀 사본 (메인 12-26). 완성 아래는 그대로.
+func _ink_only(v: SkillVfxData) -> SkillVfxData:
+	if v == null or v.ramp == null or SkillRows.flair_of(vfx_level) <= 2 or not SkillRows.packed(vfx_level):
+		return v
+	if not _inked.has(v):
+		var g := v.duplicate() as SkillVfxData
+		g.ramp = v.ramp.duplicate() as VfxRamp
+		g.ramp.shape_glow = 0.0
+		g.dim = 0.42
+		_inked[v] = g
+	if StrokeReveal.hero_of(v) != "":
+		StrokeReveal.adopt(_inked[v], StrokeReveal.hero_of(v))
+	return _inked[v]
+
+
+static var _inked := {}
+
+
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, SkillRows.calm(vfx_level), r)
+	Feedback.vfx_burst(_ink_only(final_vfx if last else beat_vfx), center, Vector2.ZERO, SkillRows.calm(vfx_level), r)
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
