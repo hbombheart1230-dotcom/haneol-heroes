@@ -5,7 +5,7 @@ extends TrailDamageRig
 
 const ELITE := preload("res://data/enemies/waegun_captain.tres")
 const CHIEF := preload("res://data/enemies/elite_warrior.tres")  # 중장
-const SEEDS := 4  ## 수치를 바꾸면 16으로 다시 잰다 (12-26, 93eabfc3: 떼 1.25 · 대장 0.81 · 대장과 떼 1.19 · 정예 0.94 · 중장 0.88배). 평소에는 넷, 자는 조금 넓게
+const SEEDS := 4  ## 수치를 바꾸면 16으로 다시 잰다 (12-27, 끌기를 완성과 같게 하고 졸병 몫 5.7: 떼 1.23 · 붙은 떼 1.27 · 대장 0.77 · 대장과 떼 1.21배). 평소에는 넷, 자는 조금 넓게
 
 
 ## 졸병 열: 내달린 길 둘레 (옆으로 170까지) 흩어져 선다.
@@ -16,7 +16,7 @@ static func _crowd(rng: RandomNumberGenerator) -> Array:
 	return out
 
 
-## 그 판의 [완성, 변형] 합과 변형/완성 배율, 씨앗마다의 배율.
+## 그 판의 변형/완성 배율: 떼는 합끼리, 적 하나는 씨앗마다 잰 배율의 가운데 값.
 func _pair(what: String, lone: Array) -> float:
 	var sums := [0, 0]
 	var first := 0  # 변형의 천둥 몫: 나머지가 남은 길의 몫
@@ -37,6 +37,10 @@ func _pair(what: String, lone: Array) -> float:
 		sums[1] += form
 		each.append(snappedf(float(form) / maxi(full, 1), 0.01))
 	var k := float(sums[1]) / maxi(sums[0], 1)
+	if not lone.is_empty() and lone[-1] != null:  # 적 하나: 한 판만 피해도 합이 0.78 → 0.65로 흔들려, 씨앗들의 가운데 값으로 (12-27)
+		var by := each.duplicate()
+		by.sort()
+		k = (float(by[(by.size() - 1) / 2]) + float(by[by.size() / 2])) * 0.5
 	print("[form-dmg] 움직이는 %s 완성 %d 변형 %d (천둥 %d) %.2f배 씨앗마다 %s" % [what, sums[0], sums[1], first, k, each])
 	return k
 
