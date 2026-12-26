@@ -79,7 +79,7 @@ float kind_of(float z) {
 float light_at(float k, float t) {
 	if (stand <= 0.0 && k == 1.0 && t > fract(inst.z)) {  // 벼락 길: 다음 벼락이 떨어질 때 앞의 것은 반으로 식는다
 		if (fract(inst.z) > 0.001) {
-			return 0.5 * clamp(1.0 - (t - fract(inst.z)) / 0.06, 0.4, 1.0);
+			return mix(1.0, 0.5, clamp((t - fract(inst.z)) / 0.06, 0.0, 1.0));
 		}
 	}
 	if (stand > 0.0) {
