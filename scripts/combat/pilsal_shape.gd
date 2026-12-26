@@ -162,7 +162,18 @@ static func _quad(c: Vector2, along: Vector2, half_len: float, half_width: float
 
 static func inside(kind: int, c: Vector2, dir: Vector2, exit: float, p: Vector2, size: float = 0.0) -> bool:
 	for z in zones(kind, c, dir, exit, FAR, size):
-		if WalkArea.crossed(z, p):  # 엔진 판정은 드물게 틀린다: 안전한 자리에서 맞거나 위험한 자리에서 안 맞는다 (걸을 곳과 같은 까닭, 12-26)
+		if _holds(z, p):
+			return true
+	return false
+
+
+## 다각형 안인가, 선 위도 안 (맞붙은 칸 사이 — 이만주 금 셋이 만나는 가운데가 바로 영웅이 섰던 자리다).
+## 엔진의 is_point_in_polygon은 드물게 거꾸로 답해 안전한 자리에서 맞을 수 있다 (WalkArea.crossed 설명, 12-26).
+static func _holds(z: PackedVector2Array, p: Vector2) -> bool:
+	if WalkArea.crossed(z, p):
+		return true
+	for i in z.size():
+		if Geometry2D.get_closest_point_to_segment(p, z[i], z[(i + 1) % z.size()]).distance_squared_to(p) < 0.0025:
 			return true
 	return false
 
