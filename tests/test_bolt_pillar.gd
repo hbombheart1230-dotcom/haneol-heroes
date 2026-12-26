@@ -44,13 +44,21 @@ func test_hits_follow_the_foe_it_stands_on() -> void:
 		_foe(Vector2(90, 0), BOSS)
 		_foe(Vector2(130, 0), SOLDIER)
 		_foe(Vector2(-300, 40), SOLDIER)
-		(rb.hero.kit.charge as LightningSkill).cast(ctx, 1.0)
+		ctx.skill = rb.hero.kit.charge
+		ctx.skill.cast(ctx, 1.0)
 		await _frames(45)
 		var boss: Enemy = enemies[0]
 		boss.global_position = Vector2(-300, 0)
 		await _frames(20)
 		var was := enemies.map(_hits)
+		var at := PackedVector2Array()  # 화약통·들불이 듣는 자리 (메인 12-26: 기둥이 실제로 닿을 때만)
+		var hear := func(_e: StringName, pos: Vector2, _r: float) -> void: at.append(pos)
+		ElementEvents.listen(hear)
 		await _frames(30)
+		ElementEvents.unlisten(hear)
+		assert_int(at.size()).is_greater(0)
+		for pos in at:
+			assert_float(pos.distance_to(boss.global_position)).is_less(1.0)
 		assert_int(_hits(enemies[1])).is_equal(was[1])
 		assert_int(_hits(enemies[2])).is_greater(was[2])
 		assert_int(_hits(boss)).is_greater(was[0])
