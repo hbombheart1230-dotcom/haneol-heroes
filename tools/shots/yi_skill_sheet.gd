@@ -1,10 +1,10 @@
 extends SceneTree
 ## 순신 기술 한 번 견줌 틀 (32, 29|31|32 낱장용): 무대·칸·넓게·많이 장 수를 정해 졸병 열둘 앞에서 한 번 쓰고 프레임을 저장한다.
-## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/yi_skill_sheet.gd -- <출력 폴더> <무대 id> <칸 tap|dash|counter|charge> <넓게 장 수> <많이 장 수> [이름]
+## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/yi_skill_sheet.gd -- <출력 폴더> <무대:칸:넓게:많이> … (예 noryang_1598:charge:4:4)
 ## 칸: tap = 해룡참, dash = 파도격, counter = 울돌목, charge = 칼바람. 프레임 f_NNN.jpg.
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
-const SECS := 1.6
+const SECS := 1.5
 
 
 func _initialize() -> void:
@@ -12,10 +12,17 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var a := OS.get_cmdline_user_args()
-	var out := a[0] + "/" + (a[5] if a.size() > 5 else "%s_%s_w%s_m%s" % [a[1], a[2], a[3], a[4]])
-	DirAccess.make_dir_recursive_absolute(out)
+	var args := OS.get_cmdline_user_args()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/yi_sheet_%d.cfg" % OS.get_process_id()
+	for i in range(1, args.size()):
+		await _one(args[0], args[i])
+	quit()
+
+
+func _one(base: String, spec: String) -> void:
+	var a: Array = [base] + Array(spec.split(":"))
+	var out: String = a[0] + "/" + spec.replace(":", "_")
+	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.hero_stages = {}
 	seed(4)
 	var main: Node = await ShotStage.open(self, StringName(a[1]))
@@ -39,8 +46,9 @@ func _run() -> void:
 	var build := main.get("build") as RunBuild
 	for pair: Array in [["wide", int(a[3])], ["many", int(a[4])]]:
 		for u: UpgradeDef in build.hero.upgrade_pool.upgrades:
-			if u.get("row") == StringName(pair[0]) and u.weight > 0.0 and String(u.mods[0].target) == a[2]:
-				for i in int(pair[1]):
+			var hit: bool = (u.get("row") == StringName(pair[0])) if "row" in u else String(u.id).ends_with("_big" if pair[0] == "wide" else "_more")  # 29에는 줄이 없다: 넓게 = *_big, 많이 = *_more
+			if hit and u.weight > 0.0 and String(u.mods[0].target) == a[2]:
+				for i in (int(pair[1]) if "row" in u else mini(int(pair[1]), 3)):
 					build.apply(u)
 				break
 	var ang := deg_to_rad(-90.0)
@@ -68,8 +76,8 @@ func _run() -> void:
 		if f == 4:
 			caster.cast(slot, 1.0 if a[2] == "charge" else 0.0, 1.0, 0.0)
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, f], 0.85)
+		if f % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, f], 0.85)
 	GameTime.clock = Callable()
 	main.free()
 	await process_frame
-	quit()
