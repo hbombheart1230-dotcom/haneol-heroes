@@ -188,6 +188,8 @@ func test_nothing_of_the_last_commander_is_left() -> void:
 	EnemyLeap.live = 1
 	sp._warnings = 2
 	var gen := sp.zone_gen
+	var floor_was := PhaseLook.current(sp)
+	PhaseLook.apply(sp, load("res://data/stages/looks/noryang_dawn.tres"), 0.0)
 	_kill()
 	run._physics_process(DT)
 	assert_int(sp._warnings).is_equal(0)
@@ -201,9 +203,29 @@ func test_nothing_of_the_last_commander_is_left() -> void:
 	assert_int(EnemyAttack.active_windups + EnemyAttack.volley_windups + EnemyLeap.live).is_equal(0)
 	assert_bool(main.player.hinder.active() or main.player.hinder.locked()).is_false()
 	assert_bool(sp.boss_spawned_once).is_false()
+	assert_dict(PhaseLook.current(sp)).is_equal(floor_was)
 	assert_bool(sp.active).is_true()
 	assert_bool(main.has_meta(BossNoCards.SEEN)).is_false()
 	assert_int(sp.get_children().filter(func(c: Node) -> bool: return c is FoePairs).size()).is_less_equal(1)
+
+
+## 부르기: 한 판 내내 한 영웅이고, 대장이 나올 때마다 이미 썼으면 다시 하나.
+func test_ally_call_refills_with_every_commander() -> void:
+	await _open(2)
+	await _until(FoeHuntRun.Step.FIGHT)
+	var rules: HomeSummonRules = main.hud.summon_button.rules
+	assert_bool(rules.active()).is_true()
+	var who := rules.home
+	for i in 3:
+		assert_int(rules.charges).override_failure_message("싸움 %d" % FoeHunt.stage_index).is_equal(1)
+		rules.use()
+		_kill()
+		run._physics_process(DT)
+		await _until(FoeHuntRun.Step.REST)
+		await _until(FoeHuntRun.Step.FIGHT)
+	assert_object(rules.home).is_same(who)
+	assert_object(StageSmarts.current).is_null()
+	assert_array(main.spawner.stage_traits).is_empty()
 
 
 ## 영웅이 부른 풀벌레는 치우지 않는다.

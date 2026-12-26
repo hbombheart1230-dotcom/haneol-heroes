@@ -3,7 +3,7 @@ extends RefCounted
 ## 적장 사냥: 앞 적장이 남긴 것을 치우는 한 곳 (12-27). 전에는 싸움마다 장면을 다시 열어 저절로 없어졌다.
 ## 영웅의 것 (패·짝·기술·소환·체력·경지)은 건드리지 않는다. 적이 하나도 살아 있지 않을 때만 부른다.
 ##  - danger: 쓰러진 바로 뒤. 아직 맞을 수 있는 것 (화살·바닥·늦게 터질 표시)과 영웅에게 걸린 것만 — 쓰러지는 몸과 연출은 둔다.
-##  - all: 다음 적장 바로 앞. 생성기 밑에 남은 모두 + 싸움 정적 값 + 생성기의 셈.
+##  - all: 다음 적장 바로 앞. 생성기 밑에 남은 모두 + 싸움 정적 값 + 생성기의 셈 + 광폭이 바꾼 바닥 색.
 
 
 static func danger(m: Node) -> void:
@@ -43,6 +43,7 @@ static func all(m: Node) -> void:
 	if m.has_meta(BossNoCards.SEEN):
 		m.remove_meta(BossNoCards.SEEN)
 	statics()
+	PhaseLook.restore(sp)
 	BossPilsalSky.clear_all(m.get_tree())
 
 

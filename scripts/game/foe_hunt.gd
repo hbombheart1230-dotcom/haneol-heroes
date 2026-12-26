@@ -168,6 +168,19 @@ static func _shuffled(list: Array) -> Array:
 	return bag
 
 
+## 같이 싸울 영웅 (부르기 단추)을 고르는 전장: 차례에서 처음 나오는 '고른 영웅의 전장이 아닌' 대장의 것 — 한 판 내내 한 영웅.
+static func ally_stage(m: Node) -> StringName:
+	var here: StringName = m.run_stage_id()
+	var hero: HeroData = m.player.hero if m.player else null
+	if not on() or hero == null or hero.campaign == null:
+		return here
+	for i in _pool.size() + data().warm.size():
+		for id: StringName in rung(i).get("bosses", []):
+			if not hero.campaign.has(id):
+				return id
+	return here
+
+
 ## 이번 판 전장: 사냥이면 이 칸의 적장만 남긴 사본, 아니면 그대로.
 static func stage_for(st: StageTheme) -> StageTheme:
 	if not on():

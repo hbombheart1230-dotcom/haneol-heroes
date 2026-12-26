@@ -61,6 +61,9 @@ static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData) -> StageThem
 	out.subtitle = ""
 	var none: Array[ZoneData] = []
 	out.zones = none
+	out.smarts = null  # 전장 똑똑함·졸병 성질은 판을 연 전장 것이 끝까지 남으므로 쓰지 않는다 (누가 먼저 나오든 같은 판)
+	var plain: Array[EnemyTraitData] = []
+	out.grunt_traits = plain
 	return kit(out, rung)
 
 

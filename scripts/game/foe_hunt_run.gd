@@ -184,6 +184,7 @@ func _cards() -> void:
 	var boss := had_boss()
 	if main.run_config and main.run_config.levels:
 		main.run_config.levels = levels_for(main.run_config.levels, d, boss)
+	# 큰 변형은 싸움마다 정한 수만: 싸우는 중에 쓰러진 중장 몫(BossNoCards.keeps_major)도 이 안에 든다 (누구를 먼저 잡든 같게)
 	main.major_pending = FoeHuntData.of(d.majors, boss)
 	main.progress.pending += FoeHuntData.of(d.rung_cards, boss)
 	main.break_picks = main.levels.plan_break(false) + main.major_pending
@@ -196,6 +197,9 @@ func _next() -> void:
 	won_stage = false
 	rung = FoeHunt.rung(FoeHunt.stage_index)
 	FoeHuntSweep.all(main)
+	var ally: HomeSummonButton = main.hud.summon_button if main.hud else null
+	if ally:
+		ally.rules.next_fight()
 	FoeHuntLevel.apply(main, rung)
 	SheetPreload.foes(FoeHuntPlan.foes(rung))
 	_wait()
