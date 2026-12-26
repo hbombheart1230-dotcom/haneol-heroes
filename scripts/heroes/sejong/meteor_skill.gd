@@ -26,6 +26,8 @@ extends SkillDef
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
+## 넓게 장 수마다 졸병이 받는 배 (대장·중장·정예는 그대로): 별을 24판 크기로 줄인 몫 (사용자 12-26, 떼 피해는 31만큼). 비면 1.
+@export var crowd_by_wide: PackedFloat32Array = PackedFloat32Array()
 @export_group("큰 변형 · 유성우")
 ## 첫 별 뒤에 주변으로 더 떨어지는 작은 별 수.
 @export var extra_stars: int = 0
@@ -55,11 +57,6 @@ func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
 
-## 순수: 터짐 그림의 반지름. 넓어진 몫의 0.6만 커진다 (완성에서 맞는 끝의 8할: 바깥 연기 덩어리가 화면을 덮던 것, 메인 12-26). 맞는 끝은 돌·금이 닿는 자리.
-static func art_r(r: float, base: float) -> float:
-	return minf(r, base) + maxf(r - base, 0.0) * 0.6
-
-
 ## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
 func grown() -> bool:
 	return GlyphRows.picked(vfx_level)
@@ -78,7 +75,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	var n := 0
 	if beats > 1:
 		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r))
-		var rake := BeatHits.start(ctx, at, targets, dmg, beats, beat_interval, -beat_first_weight, true, beat_sfx)
+		var rake := BeatHits.start(ctx, at, targets, dmg, beats, beat_interval, -beat_first_weight, true, beat_sfx, Callable(), Callable(), crowd_share)
 		for en in targets:  # 맡긴 뒤 묶는다 (처벌 배율을 먼저 잡는다)
 			en.stun(stun_time)
 		for b in range(1, beats):
@@ -105,6 +102,13 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	return n
 
 
+## 그 적이 받는 몫: 졸병만 넓게 장 수의 배 (BeatHits share_of).
+func crowd_share(en: Enemy) -> float:
+	if crowd_by_wide.is_empty() or not SkillRows.packed(vfx_level) or StrongestFoe.rank(en) > 0:
+		return 1.0
+	return crowd_by_wide[mini(SkillRows.wide_of(vfx_level), crowd_by_wide.size() - 1)]
+
+
 ## 떨어진 자리의 터짐 (그림만). 반환: 패를 고른 유성의 솟는 줄기까지 그렸나.
 func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	var keep := vfx_impact
@@ -112,7 +116,7 @@ func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	var was := ctx.skill  # 늦게 떨어지는 유성 (StarDiveFx): 그사이 다른 기술을 썼어도 유성 그림으로
 	ctx.skill = self
-	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
+	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
 	ctx.skill = was
 	vfx_impact = keep
 	return drawn

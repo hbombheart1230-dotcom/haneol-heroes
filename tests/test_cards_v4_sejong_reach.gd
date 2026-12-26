@@ -86,8 +86,14 @@ func test_top_with_wide_reaches_the_edge() -> void:
 	var r := float(tap.get("radius"))
 	var g := float(tap.get("glyph_hit_radius"))
 	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_between(335.0, 340.5)
-	assert_float(float((await _def("dash", 4, 4)).get("radius"))).is_between(335.0, 340.5)
 	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_between(335.0, 340.5)
+
+
+## 유성은 화면 끝까지 가지 않는다 (사용자 12-26): 넓게 장마다 24판 크기 130·140·153·169·188.
+func test_the_meteor_grows_to_the_24_size() -> void:
+	var want := [130.0, 140.0, 153.0, 169.0, 188.0]
+	for n in 5:
+		assert_float(float((await _def("dash", 4, n)).get("radius"))).is_equal_approx(want[n], 0.5)
 
 
 func test_wide_card_never_wasted() -> void:
