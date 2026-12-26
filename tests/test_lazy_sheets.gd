@@ -88,14 +88,15 @@ func test_stage_change_releases_previous_stage_sheets() -> void:
 
 
 ## 영웅 내닫기 잔상 그림은 그 동작 하나만 읽는다 (시트 전체가 아니라).
-func test_warm_dash_loads_only_the_dash_anim() -> void:
+func test_warm_dash_cuts_cells_and_keeps_no_sheet_loaded() -> void:
 	var h := (load("res://data/heroes/sejong.tres") as HeroData).duplicate() as HeroData
 	h.sprite_sheet = (h.sprite_sheet.duplicate() as SpriteSheetSet)
 	DashLookFx.warm(h)
 	var n := 0
 	for t in h.sprite_sheet._loaded:
 		n += int(t != null)
-	assert_int(n).is_equal(1 if h.dash_look else 0)
+	assert_int(n).is_equal(0)  # 시트 그림은 올려 두지 않는다 (잔상 칸만 잘라 둔다)
+	assert_bool(h.sprite_sheet._cells.is_empty()).is_equal(h.dash_look == null)
 
 
 ## 조작 안내 연습 상대 그림은 안내 자료에서 닿는다 (판 시작 미리 읽기는 전장 자료만 본다).
