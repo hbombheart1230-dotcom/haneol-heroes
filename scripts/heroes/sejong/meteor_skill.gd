@@ -28,6 +28,8 @@ extends SkillDef
 @export var beat_sfx: StringName = &"thud"
 ## 넓게 장 수마다 졸병이 받는 배 (대장·중장·정예는 그대로): 별을 24판 크기로 줄인 몫 (사용자 12-26, 떼 피해는 31만큼). 비면 1.
 @export var crowd_by_wide: PackedFloat32Array = PackedFloat32Array()
+## 떠도는 별(완성)이 함께 돌 때의 배: 덜 밀려난 졸병이 도는 별에 더 맞아서 본 별의 몫은 작다.
+@export var crowd_orbit: float = 1.0
 @export_group("큰 변형 · 유성우")
 ## 첫 별 뒤에 주변으로 더 떨어지는 작은 별 수.
 @export var extra_stars: int = 0
@@ -106,6 +108,8 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 func crowd_share(en: Enemy) -> float:
 	if crowd_by_wide.is_empty() or not SkillRows.packed(vfx_level) or StrongestFoe.rank(en) > 0:
 		return 1.0
+	if orbit_stars > 0 and rain_ratio <= 0.0 and dive_ratio <= 0.0:
+		return crowd_orbit
 	return crowd_by_wide[mini(SkillRows.wide_of(vfx_level), crowd_by_wide.size() - 1)]
 
 
