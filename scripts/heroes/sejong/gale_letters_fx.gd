@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 func _sweep(r: float) -> void:
 	if not JeongForms.alive(ctx):
 		return
-	for en in ctx.enemies_in_radius(global_position, r):
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(global_position, r), ctx.player.global_position):  # 영웅에서 340 안, 화면 안
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true

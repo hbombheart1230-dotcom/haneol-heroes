@@ -29,10 +29,13 @@ static func of(foes: Array[Enemy]) -> Enemy:
 ## 고르거나 칠 수 있는 적만: center에서 PICK 안, 화면 안 (카메라가 없는 시험·시뮬은 거리만).
 static func fair(foes: Array[Enemy], center: Vector2) -> Array[Enemy]:
 	return foes.filter(func(en: Enemy) -> bool:
-		if en == null or en.global_position.distance_to(center) > PICK:
-			return false
-		var vp := en.get_viewport() if en.is_inside_tree() else null
-		return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp)))
+		return en != null and en.global_position.distance_to(center) <= PICK and seen(en))
+
+
+## 화면 안에 있나 (카메라가 없는 시험·시뮬은 늘 참).
+static func seen(en: Enemy) -> bool:
+	var vp := en.get_viewport() if en.is_inside_tree() else null
+	return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp))
 
 
 static func crowd(en: Enemy, foes: Array[Enemy]) -> int:
