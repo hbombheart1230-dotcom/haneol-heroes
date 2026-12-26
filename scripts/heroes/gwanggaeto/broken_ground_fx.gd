@@ -77,6 +77,12 @@ static func _floor(m: ShaderMaterial, fx: Node, at: Vector2) -> void:
 	m.set_shader_parameter("floor_tint", map.tint)
 	m.set_shader_parameter("floor_at", (map.to_local(at) - map.rect.position) / size)
 	m.set_shader_parameter("floor_step", Vector2.ONE / size)
+	var edge := arena.edge
+	if edge and edge.visible and edge.texture:  # 바닥 위 어둠 한 겹: 빠지면 판만 허옇게 뜬다
+		m.set_shader_parameter("over_tex", edge.texture)
+		m.set_shader_parameter("over", edge.modulate.a)
+		m.set_shader_parameter("over_at", (edge.to_local(at) - edge.rect.position) / edge.rect.size)
+		m.set_shader_parameter("over_step", Vector2.ONE / edge.rect.size)
 	var grade := map.material as ShaderMaterial
 	if grade:
 		for k: StringName in GRADE:

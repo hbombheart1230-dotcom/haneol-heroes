@@ -22,6 +22,10 @@ uniform vec4 shadow_tint : source_color = vec4(1.0);
 uniform vec4 light_tint : source_color = vec4(1.0);
 uniform float tint_mix = 0.0;
 uniform float tint_split = 0.3;
+uniform sampler2D over_tex : filter_linear;  // 무대가 바닥 위에 덮는 어둠 (StageLook.overlay_texture)
+uniform float over = 0.0;
+uniform vec2 over_at = vec2(0.0);
+uniform vec2 over_step = vec2(0.001);
 uniform float t = 0.0;
 uniform float seed = 0.0;
 uniform float up_time = 0.08;
@@ -58,7 +62,12 @@ vec3 ground(vec2 p) {
 	c = max((c - pivot) * contrast + pivot, vec3(0.0));
 	float y = dot(c, LUMA);
 	vec3 tint = mix(shadow_tint.rgb, light_tint.rgb, smoothstep(tint_split * 0.4, tint_split * 1.8, y));
-	return mix(c, tint * (y / max(dot(tint, LUMA), 0.02)), tint_mix);
+	c = mix(c, tint * (y / max(dot(tint, LUMA), 0.02)), tint_mix);
+	if (over > 0.0) {
+		vec4 dark = texture(over_tex, over_at + p * over_step);
+		c = mix(min(c, vec3(1.0)), dark.rgb, dark.a * over);
+	}
+	return c;
 }
 
 void vertex() {
