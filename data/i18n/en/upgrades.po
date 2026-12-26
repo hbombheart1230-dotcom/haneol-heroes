@@ -694,7 +694,7 @@ msgstr "Use Tide Strike within 4s to\ncut the Gale's path again"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "울돌목 · 이어 베기"
-msgstr "Roaring Strait · Follow-Up Cuts"
+msgstr "Roaring Strait · Chain Cuts"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "반격에 성공하면\n이어서 세 번 더 벤다"
@@ -702,15 +702,11 @@ msgstr "Land a Counter to\ncut three more times"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "파도격 · 되짚어 베기"
-msgstr "Tide Strike · Retrace"
-
-#: data/upgrades/yi_sun_sin_major.tres:description
-msgid "4초 안에 다시 쓰면\n지난 길을 한 번 더 벤다"
-msgstr "Use it again within 4s to\nretrace your last cut"
+msgstr "Tide Strike · Backtrack Cut"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "칼바람 · 외줄기"
-msgstr "Blade Gale · Single Line"
+msgstr "Blade Gale · Narrow Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
 msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
@@ -1152,9 +1148,6 @@ msgstr "The blossom opens wider"
 msgid "가둔 적을 세 번 더 조인다"
 msgstr "Crushes trapped foes 3 more times"
 
-msgid "먹이 사라질 때\n한 번 크게 터진다"
-msgstr "The ink explodes\nas it fades"
-
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
@@ -1164,8 +1157,8 @@ msgstr "Four drops leap from the ink\nand bloom where they land"
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
 
-msgid "벌레가 모두 한 적만 물고\n두 입 더 문다"
-msgstr "The whole swarm goes for one foe,\nwith 2 extra bites each"
+msgid "벌레가 모두 한 적만 물고\n작은 나비가 몰려가 문다"
+msgstr "All critters bite one enemy,\nand small butterflies swarm it"
 
 msgid "화폭 · 긴 가둠"
 msgstr "Scroll · Long Hold"
@@ -1541,14 +1534,94 @@ msgstr "Bolt Rush · Shock Trail"
 msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
 msgstr "The lingering bolt flashes\nand reaches for foes"
 
+msgid "길 끝에 벼락이 몰린다"
+msgstr "Bolts hit one spot"
+
+msgid "벽력돌파 · 꽂히는 벼락"
+msgstr "Bolt Rush · Final Bolt"
+
+msgid "길에 남은 벼락이 몰려와\n가장 센 적에게 꽂힌다"
+msgstr "The lingering bolt gathers\nand strikes the toughest foe"
+
+msgid "벼락이 옆 적에게 튄다"
+msgstr "Bolts jump to others"
+
+msgid "낙뢰 · 튀는 벼락"
+msgstr "Thunderfall · Leaping Bolts"
+
+msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
+msgstr "The bolt leaps from the struck\nfoe to those nearby"
+
+msgid "한 적에게 거듭 꽂힌다"
+msgstr "Bolts hammer one foe"
+
+msgid "낙뢰 · 벼락 기둥"
+msgstr "Thunderfall · Thunder Pillar"
+
+msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
+msgstr "A pillar stands on one foe,\nswells, and splits the ground"
 msgid "거듭 베기"
 msgstr "Recut"
 
 msgid "외줄기"
-msgstr "Single Line"
+msgstr "Narrow Gale"
 
 msgid "사방 검기"
 msgstr "Blade Ring"
+
+msgid "모두 한 적만 문다"
+msgstr "All bite the same foe"
+
+msgid "먹이 모여 크게 터진다"
+msgstr "Ink gathers and bursts"
+
+msgid "풀벌레 · 번지는 나비"
+msgstr "Swarm · Butterflies"
+
+msgid "발묵 · 흩뿌린 먹"
+msgstr "Ink Bloom · Ink Spatter"
+
+msgid "발묵 · 터지는 먹"
+msgstr "Ink Bloom · Ink Burst"
+
+msgid "큰 나비 셋이 적에서 적으로 건너가며\n먹 줄로 떼를 꿰어 문다"
+msgstr "Three great butterflies cross foe to foe\nand thread the crowd on ink"
+
+msgid "먹이 사방으로 길게 뻗고\n떨어진 자리에서 또 튄다"
+msgstr "Ink shoots out on every side\nand splashes again where it lands"
+
+msgid "번진 먹이 가장 센 적에게 모여\n크게 터진다"
+msgstr "Spilled ink gathers under the\nstrongest foe and bursts"
+
+msgid "화폭 · 풀리는 화폭"
+msgstr "Scroll · Unrolling Scroll"
+
+msgid "감긴 먹이 휘몰아쳐 풀린다"
+msgstr "Coiled ink whirls loose"
+
+msgid "감겼던 먹이 도로 풀리며\n바깥까지 휩쓴다"
+msgstr "The coiled ink unwinds\nand sweeps to the edge"
+
+msgid "화폭 · 조이는 화폭"
+msgstr "Scroll · Closing Scroll"
+
+msgid "감긴 먹이 센 적을 조인다"
+msgstr "Ink coils the strongest foe"
+
+msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
+msgstr "Ink winds around the strongest foe\nand squeezes tight"
+
+msgid "매화 · 튀는 꽃잎"
+msgstr "Plum · Leaping Petals"
+
+msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
+msgstr "Plum branches leap foe to foe\nand bloom on each"
+
+msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
+msgstr "Petals gather over the strongest foe\nand pour down like rain"
+
+msgid "꽃잎이 센 적에게 쏟아진다"
+msgstr "Petals pour on the strongest"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 쏟아지는 별"
@@ -1621,3 +1694,99 @@ msgstr "The hand stabs one foe"
 #: data/upgrades/sejong_major.tres
 msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
 msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "해룡참 · 부서지는 용"
+msgstr "Dragon Cleave · Dragon Surf"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "용이 파도로 부서진다"
+msgstr "Dragon turns to waves"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "부서지는 용"
+msgstr "Dragon Surf"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "해룡참 · 무는 용"
+msgstr "Dragon Cleave · Biting Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "용이 센 적을 문다"
+msgstr "A dragon bites one foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "무는 용"
+msgstr "Biting Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도격 · 미는 물살"
+msgstr "Tide Strike · Crashing Tide"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "졸병이 밀려 부딪힌다"
+msgstr "Grunts crash into others"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "분신이 센 적을 크게 벤다"
+msgstr "A shade slashes one foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "칼바람 · 번지는 바람"
+msgstr "Blade Gale · Wide Gale"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "앞과 양옆을 함께 벤다"
+msgstr "Cuts front and sides"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "바람을 모아 멀리 벤다"
+msgstr "One line, much farther"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "울돌목 · 뻗는 검"
+msgstr "Roaring Strait · Reaching Blades"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격이 앞으로 뻗는다"
+msgstr "Counters shoot ahead"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격 뒤에 거듭 벤다"
+msgstr "Counters cut again"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "물결 탄 칼바람"
+msgstr "Riding Gale"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도 끝에서 또 벤다"
+msgstr "A gale rides the wave"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "울돌목의 용"
+msgstr "Strait Dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격하면 용이 솟는다"
+msgstr "Counters call a dragon"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "휘감은 용이 가장 센 적에게\n곧장 뻗어 크게 문다"
+msgstr "The coiled dragon lunges at the\nstrongest foe and bites hard"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "달린 뒤 분신이 따라와\n센 적을 한 번 크게 벤다"
+msgstr "After the dash a shade follows\nand slashes the strongest foe"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "휘감은 용이 앞 가득 물마루로\n부서져 적을 밀어낸다"
+msgstr "The coiled dragon breaks into a wide wave\nthat pushes foes back"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "파도격이 밀려간 끝에서 커다란 초승달 셋이 물결을 타고 차례로 쓸고 나간다"
+msgstr "Where Tide Strike ends, three huge crescents ride the wave and sweep out one after another"
+
+#: data/upgrades/yi_sun_sin_major.tres
+msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
+msgstr "When a counter lands, Dragon Cleave rises there and coils around"

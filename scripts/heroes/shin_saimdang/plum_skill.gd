@@ -36,9 +36,25 @@ extends SkillDef
 @export var field_k: float = 0.8
 @export var field_art: Texture2D
 
+@export_group("넓게 · 크게 피는 매화 (PlumTree, 32)")
+@export var tree_reach_max: float = 340.0 ## 맞는 반경의 끝 (화면 옆)
+@export var tree_impact: SkillVfxData     ## 넓게의 첫 타 그림: 0장과 같은 값, 그림만 끝이 잘리지 않은 매화 (비면 0장 것)
+@export var tree_at: float = 0.05         ## 고리가 지나간 뒤 가지가 뻗기 시작하는 때
+@export var tree_rest: float = 0.5        ## 느려지는 자리에 내려앉은 꽃잎의 진하기
+@export var wind_share: float = 0.1       ## 꽃잎 바람의 피해 = 매화 피해 × 이 값 × 넓게 장 수 (0이면 넓게도 예전 그림)
+@export var wind_at: float = 0.3          ## 꽃잎이 떠나는 때
+@export var wind_secs: float = 0.26
+@export var wind_launch: float = 110.0    ## 졸병이 바깥으로 튀는 px
+@export var wind_petals: int = 16
+@export var wind_petals_per_card: int = 8
+
 @export_group("큰 변형 · 꽃잎 튐 (패 v4)")
 ## 0보다 크면 맞은 적마다 꽃잎 이 수만큼이 옆 적에게 튀어 한 번 더 친다 (PetalHop, 꽃잎 한 장 몫 피해 그대로).
 @export var petal_hops: int = 0
+@export_group("변형 (32, PlumForms)")
+## 튀는 꽃잎: 가지가 적에서 적으로 뻗으며 치는 피해 (매화 피해의 몫). 꽃비: 가장 센 적에게 쏟아지는 피해 모두. 둘 다 0이면 완성 그대로.
+@export var branch_ratio: float = 0.0
+@export var rain_ratio: float = 0.0
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
@@ -88,7 +104,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
-		PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
+		if PlumForms.on(self):  # 고른 변형이 완성의 튀는 꽃잎을 대신한다
+			PlumForms.after(self, ctx, center, beat_interval * beats + petal_travel)
+		else:
+			PetalHop.after(ctx, targets, petal_hops, maxi(roundi(float(damage) / beats), 1), beat_interval * beats + petal_travel)
 	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
 		RunLevels.heal_by(ctx.player, heal)
 		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())
@@ -102,9 +121,17 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.damage = 6
 		z.color = fx_color
 		ctx.add_to_world(z, center)
-	_field(ctx, center)
+	var wide := SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
+	var field := _field(ctx, center)
 	bees(ctx, center)
+	var tree := PlumTree.start(ctx, self, center, wide)
+	if field:
+		field.no_art = tree != null  # 넓게의 꽃자리는 바람에 날린 꽃잎이 내려앉은 것 (늘린 그림 한 장을 깔지 않는다)
+	var plain := vfx_impact
+	if tree and tree_impact:
+		vfx_impact = tree_impact
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	vfx_impact = plain
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		for i in spoke_count:
