@@ -5,7 +5,8 @@ extends RefCounted
 
 const PLATES := 9
 const WAVE := 0.36   ## 첫 판에서 마지막 판까지 (초)
-const LAST := 13000.0  ## 마지막 판을 더 크게 (판 가르기의 덤, px²)
+const LAST := 0.18  ## 마지막 판을 더 크게 (판 가르기의 덤, 땅 반지름² 배)
+const FAR := 300.0   ## 가운데가 영웅에게서 이보다 먼 판은 안 솟는다 (판 끝까지 340 안쪽)
 const GAP := 5.0     ## 판 사이 틈의 절반 (px)
 const SIDES := 28
 
@@ -16,11 +17,12 @@ class Plate extends RefCounted:
 	var shape: PackedVector2Array
 	var when: float        ## 솟는 때 (초)
 	var last := false
+	var on := true         ## 솟는 판인가 (먼 판은 갈라진 채 그대로)
 	var bonus := 0.0
 
 
-## reach = 갈라진 땅의 반지름, from = 뇌진격이 친 자리 (땅 가운데에서의 px). 반환: 솟는 차례대로.
-static func plan(reach: float, from: Vector2) -> Array[Plate]:
+## reach = 갈라진 땅의 반지름, from = 뇌진격이 친 자리 (땅 가운데에서의 px), hero = 영웅 자리 (땅 밖일 수 있다). 반환: 솟는 차례대로.
+static func plan(reach: float, from: Vector2, hero: Vector2 = from) -> Array[Plate]:
 	var out: Array[Plate] = []
 	var turn := from.angle() if from.length() > 1.0 else 0.4
 	for i in PLATES:
@@ -29,9 +31,17 @@ static func plan(reach: float, from: Vector2) -> Array[Plate]:
 		out.append(p)
 	out.sort_custom(func(x: Plate, y: Plate) -> bool: return x.at.distance_squared_to(from) < y.at.distance_squared_to(from))
 	var near := out[0].at.distance_to(from)
-	var far := maxf(out[-1].at.distance_to(from) - near, 1.0)
-	out[-1].last = true
-	out[-1].bonus = LAST
+	var end: Plate = null
+	for p in out:
+		p.on = p.at.distance_to(hero) <= FAR
+		if p.on:
+			end = p
+	if end == null:
+		return out
+	end.last = true
+	var share := out.filter(func(p: Plate) -> bool: return p.on).size() / float(PLATES)
+	end.bonus = LAST * reach * reach * share * share  # 안 솟는 이웃의 자리까지 삼켜 너무 커지지 않게
+	var far := maxf(end.at.distance_to(from) - near, 1.0)
 	for p in out:
 		p.when = WAVE * (p.at.distance_to(from) - near) / far
 	for p in out:

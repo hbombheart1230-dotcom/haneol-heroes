@@ -50,8 +50,11 @@ func test_plates_are_few_and_cover_the_ground() -> void:
 		var plates := BrokenGround.plan(270.0, from)
 		assert_int(plates.size()).is_less_equal(10)
 		assert_float(plates[0].when).is_equal(0.0)
-		assert_float(plates[-1].when).is_between(0.3, 0.4)
-		assert_bool(plates[-1].last).is_true()
+		var up := plates.filter(func(p: BrokenGround.Plate) -> bool: return p.on)
+		assert_float(up[-1].when).is_between(0.3, 0.4)
+		assert_bool(up[-1].last).is_true()
+		for p: BrokenGround.Plate in up:
+			assert_float(p.at.distance_to(from)).is_less_equal(StrongestFoe.PICK)
 		var size := func(p: BrokenGround.Plate) -> float:
 			var a := 0.0
 			for i in p.shape.size():
@@ -60,8 +63,9 @@ func test_plates_are_few_and_cover_the_ground() -> void:
 		var mean := 0.0
 		for p in plates:
 			assert_int(p.shape.size()).is_greater(2)
+			assert_bool(Geometry2D.is_point_in_polygon(p.at, p.shape)).is_true()
 			mean += size.call(p) / plates.size()
-		assert_float(size.call(plates[-1])).is_greater(mean)
+		assert_float(size.call(up[-1])).is_greater(mean)
 		for i in 60:
 			var at := Vector2.from_angle(i * 2.4) * 235.0 * sqrt(i / 60.0)
 			var own := BrokenGround.owner(plates, at)
@@ -69,6 +73,24 @@ func test_plates_are_few_and_cover_the_ground() -> void:
 			for j in own.shape.size():
 				near = near or Geometry2D.get_closest_point_to_segment(at, own.shape[j], own.shape[(j + 1) % own.shape.size()]).distance_to(at) <= 8.0
 			assert_bool(near).is_true()
+
+
+## 무너져 내린 판에 뒤늦게 들어온 적은 안 맞는다.
+func test_late_comer_on_a_fallen_plate_is_safe() -> void:
+	var rb := _build(GW, {&"pair_ground": 1})
+	_layer()
+	var runs := []
+	_cast(rb, &"counter", runs)
+	await _run(runs, 60)
+	player.global_position = Vector2(-200, 0)
+	var c := _fresh()
+	c.skill = SkillGrowthData.get_default().scaled_def(rb.hero.kit.tap)
+	var run := SynergyState.on_cast(c, 1.0) as SynergyBrokenGround.BreakRun
+	while run._t < 0.3:
+		await _run([run], 1)
+	var late := _foe(Vector2(-190, 10), SOLDIER)
+	await _run([run], 40)
+	assert_int(int(late.get_meta(&"n"))).is_equal(0)
 
 
 func test_card_needs_the_finished_quake_and_a_conqueror_card() -> void:

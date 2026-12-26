@@ -106,12 +106,16 @@ class BreakRun extends SkillRun:
 			return true
 		_t = -left
 		for en in StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, reach)), ctx.player.global_position):
-			if _done.has(en.get_instance_id()) or not FoeMark.here(en) or BrokenGround.owner(plates, en.global_position - center).when > _t:
+			if _done.has(en.get_instance_id()) or not FoeMark.here(en) or not _up(BrokenGround.owner(plates, en.global_position - center)):
 				continue
 			_done[en.get_instance_id()] = true
 			_strike(en)
 		finished = _t > BrokenGround.WAVE + 0.1  # 마지막 판까지. 솟은 뒤에 들어온 적은 안 맞는다
 		return finished
+
+	## 이 판이 지금 솟아 있나 (무너져 내린 판에 뒤늦게 들어온 적은 안 맞는다).
+	func _up(p: BrokenGround.Plate) -> bool:
+		return p.on and _t >= p.when and _t - p.when <= BrokenGroundFx.UP
 
 	## 친 자리가 갈라진 땅에 닿았으면 판을 나눈다.
 	func _open() -> bool:
@@ -119,11 +123,13 @@ class BreakRun extends SkillRun:
 		var at := ctx.player.global_position
 		if m.is_empty() or at.distance_to(m.at) > float(m.reach) + quake.reach():
 			return false
-		ctx.player.remove_meta(META)
 		center = m.at
 		reach = m.reach
 		var from := (at - center).limit_length(reach)
-		plates = BrokenGround.plan(reach, from)
+		plates = BrokenGround.plan(reach, from, at - center)
+		if not plates.any(func(p: BrokenGround.Plate) -> bool: return p.last):
+			return false  # 땅 끝에 겨우 닿았다: 솟을 판이 없다
+		ctx.player.remove_meta(META)
 		if is_instance_valid(ctx.fx):
 			BrokenGroundFx.spawn(ctx.fx, center, plates, from)
 			if eff.label != "":

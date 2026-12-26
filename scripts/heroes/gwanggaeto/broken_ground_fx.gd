@@ -6,6 +6,7 @@ extends Node2D
 
 const SHADER := preload("res://shaders/gw_broken_ground.gdshader")
 const LIFE := 1.15     ## 첫 판이 솟은 뒤 다 걷히는 때 (초)
+const UP := 0.21       ## 판 하나가 솟아 버티는 동안 (초, 셰이더의 up_time + stand)
 const HIGH := 50.0     ## 첫 판이 솟는 높이 (px), 뒤로 갈수록 커진다
 const HIGH_END := 76.0
 const HIGH_LAST := 124.0
@@ -26,17 +27,8 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], fr
 		return null
 	var decals := GwQuakeGround._decals()
 	var host: Node = decals.get_parent() if decals else fx
-	var g := BrokenGroundFx.new()
-	g.plates = p_plates
-	g._mat = ShaderMaterial.new()
-	g._mat.shader = SHADER
-	g._mat.set_shader_parameter("noise_tex", InkNoise.texture())
-	g._mat.set_shader_parameter("seed", VfxRng.f())
+	var g := _make(p_plates, from)
 	_floor(g._mat, fx, at)
-	var m := MeshInstance2D.new()
-	m.mesh = mesh(p_plates, from)
-	m.material = g._mat
-	g.add_child(m)
 	host.add_child(g)
 	if decals:
 		g.z_as_relative = decals.z_as_relative
@@ -44,6 +36,27 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], fr
 		host.move_child(g, decals.get_index())  # 갈라진 땅 다음, 도장보다 먼저
 	g.global_position = at
 	return g
+
+
+static func _make(p_plates: Array[BrokenGround.Plate], from: Vector2) -> BrokenGroundFx:
+	var g := BrokenGroundFx.new()
+	g.plates = p_plates
+	g._mat = ShaderMaterial.new()
+	g._mat.shader = SHADER
+	g._mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	g._mat.set_shader_parameter("seed", VfxRng.f())
+	var m := MeshInstance2D.new()
+	m.mesh = mesh(p_plates, from)
+	m.material = g._mat
+	g.add_child(m)
+	return g
+
+
+## 판 시작 예열 (GwStorm.warm이 부른다): 같은 그물 짜임으로 셰이더를 미리 짠다.
+static func warm(parent: Node) -> void:
+	var g := _make(BrokenGround.plan(40.0, Vector2.ZERO), Vector2.ZERO)
+	g._t = 0.1
+	parent.add_child(g)
 
 
 ## 무대 바닥 그림과 그 색 보정을 판에 싣는다 (Arena.MapLayer와 같은 자리·같은 값). 지도가 없으면 바닥 색만.
@@ -88,7 +101,7 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
-	var last: BrokenGround.Plate = plates[-1]
+	var last: BrokenGround.Plate = plates[plates.find_custom(func(p: BrokenGround.Plate) -> bool: return p.last)] if not _dusted else null
 	if not _dusted and _t >= last.when + 0.05:
 		_dusted = true
 		var dust := GroundDust.new()
@@ -112,7 +125,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate], from: Vector2) -> ArrayMes
 	var order := p_plates.duplicate()
 	order.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.y < y.at.y)  # 먼 판부터 그린다
 	for p: BrokenGround.Plate in order:
-		if p.shape.size() < 3:
+		if not p.on or p.shape.size() < 3:
 			continue
 		var k := p.when / BrokenGround.WAVE
 		var high := (HIGH_LAST if p.last else lerpf(HIGH, HIGH_END, k)) / TOP

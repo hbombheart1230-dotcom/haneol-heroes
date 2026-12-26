@@ -81,6 +81,7 @@ static func warm(parent: Node) -> void:
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	RisingRockFx.warm(parent)
 	DeepSealFx.warm(parent)
+	BrokenGroundFx.warm(parent)
 
 
 func _ready() -> void:
