@@ -32,7 +32,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		TickDelay.after(ctx.player, b.bite_all, func() -> void:
 			Feedback.shake(b.shake_all)
 			if crest and is_instance_valid(fx):
-				fx.crests(ctx, s))
+				fx.crests(ctx))
 	return fx
 
 
@@ -42,21 +42,16 @@ static func together(s: HaeryongSkill) -> bool:
 
 
 ## 문 자리마다 흰 물마루 하나 (쪽빛 물 몸통 없음).
-func crests(ctx: SkillContext, s: HaeryongSkill) -> void:
+func crests(ctx: SkillContext) -> void:
+	var fx := YiBiteCrest.new()
+	fx.braid = braid
+	fx.tex = data.body_tex
+	fx.size = head_px().y * braid.crest_k
 	for i in n:
 		var p := end_of(i)
 		var to := (strand_at(i, p) - strand_at(i, p - 0.02)).normalized()
-		var tip := strand_at(i, p) + to * head_px().x * (1.0 - data.head_neck)
-		var f := s.fan.duplicate() as FanWaveData
-		f.crests = 1
-		f.crack_max = 1
-		f.deg = 1.0
-		f.wave_time = braid.crest_time * 0.6
-		f.fade_time = braid.crest_time * 0.4
-		f.start_px = 0.0
-		f.crest_size = s.fan.crest_size * braid.crest_k
-		f.tint = Color.WHITE
-		FanWaveFx.spawn(ctx, f, global_position + tip, to, braid.crest_px, s.vfx_level)
+		fx.spots.append(Transform2D(to.angle(), strand_at(i, p) + to * head_px().x * (1.0 - data.head_neck)))
+	ctx.add_to_world(fx, global_position)
 
 
 func _process(delta: float) -> void:
@@ -126,8 +121,10 @@ func strand_at(i: int, p: float) -> Vector2:
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var up := smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001))
-	var out := lerpf(1.0, braid.flare, smoothstep(0.0, 1.0, (p - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
-	var rad := lerpf(r * data.rise_from, r, up) + amp * up * out * sin(_turn(i, p))
+	var bite := smoothstep(0.0, 1.0, (p - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001))
+	var tall := head_px().y
+	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
+	var rad := lerpf(lerpf(r * data.rise_from, r, up), reach + tall * braid.out_k - amp_out, bite) + lerpf(amp * up, amp_out, bite) * sin(_turn(i, p))
 	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad
 
 
@@ -161,7 +158,7 @@ func _draw() -> void:
 			var at := strand_at(i, p)
 			var tan := (strand_at(i, p + 0.01) - strand_at(i, p - 0.01)).normalized()
 			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0))
-			var u := skin_u((h - p) * run, w)
+			var u := skin_u((h - p) * run, w, (h - tail) * run / BODY_SEGS)
 			pts.append(at - nn)
 			pts.append(at + nn)
 			uvs.append(Vector2(u, 0.0))

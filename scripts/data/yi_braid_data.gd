@@ -22,11 +22,12 @@ static var _d: YiBraidData
 @export_group("앞에 모여 엇갈려 물기")
 ## 맨 앞 머리가 서는 길 자리, 마리마다 그 뒤로 물러난 길 (둘·셋·넷마다 넷씩). 모두 길의 앞쪽 3분의 1 안.
 @export var end_p: float = 1.06
-@export var back: PackedFloat32Array = PackedFloat32Array([0.0, 0.1, 0.0, 0.0, 0.0, 0.05, 0.24, 0.0, 0.0, 0.05, 0.25, 0.32])
+@export var back: PackedFloat32Array = PackedFloat32Array([0.0, 0.05, 0.0, 0.0, 0.0, 0.08, 0.02, 0.0, 0.0, 0.07, 0.02, 0.1])
 ## 무는 순간 마리마다 꼬임의 각(라디안): 여기서 거꾸로 감아 올라가므로 꼬임이 무는 순간까지 이어진다.
-@export var ang: PackedFloat32Array = PackedFloat32Array([1.1, 4.24, 0.0, 0.0, 1.2, 5.0, 3.0, 0.0, 1.3, 3.6, 2.6, 4.5])
+@export var ang: PackedFloat32Array = PackedFloat32Array([1.57, 4.71, 0.0, 0.0, 1.57, 3.14, 4.71, 0.0, 1.57, 0.34, 3.48, 4.71])
 @export var calm: float = 0.3  ## 끝에서 이 길 동안 감김이 잦아들어 머리가 앞을 본다
-@export var flare: float = 1.12  ## 물 때 벌어지는 배 (머리 하나 폭 안)
+@export var lane_k: float = 0.82  ## 물 때 머리끼리 나란히 서는 사이 (머리 높이 대비). 벌어지는 것은 머리 하나 폭 안
+@export var out_k: float = 0.25  ## 물 때 맨 바깥 머리가 닿는 끝을 넘는 몫 (머리 높이 대비): 영웅에게 가리지 않게 앞으로
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
 @export var lunge_k: float = 0.45  ## 그 가운데 멈칫하는 동안 나아가는 몫
 @export_group("박자")
@@ -44,8 +45,13 @@ static var _d: YiBraidData
 ## 0 = 함께 무는 것과 흔들림만, 1 = 문 자리마다 흰 물마루가 crest_time초 (쪽빛 물 몸통 없음).
 @export var finish_crest: int = 0
 @export var crest_time: float = 0.15
-@export var crest_px: float = 60.0  ## 물마루가 이빨 앞에서 나아가는 거리
-@export var crest_k: float = 1.3
+@export var crest_px: float = 34.0  ## 물마루가 이빨 앞에서 나아가는 거리
+@export var crest_k: float = 1.7  ## 물마루 너비 (머리 높이 대비)
+## 용 등 그림에서 잘라 쓰는 물마루: 첫 자리·다음 자리까지·너비·높이 (그림 대비).
+@export var crest_from: float = 0.2
+@export var crest_step: float = 0.125
+@export var crest_span: float = 0.16
+@export var crest_top: float = 0.4
 
 
 static func get_default() -> YiBraidData:

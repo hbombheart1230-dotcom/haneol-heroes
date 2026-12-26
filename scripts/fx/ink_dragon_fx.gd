@@ -135,12 +135,17 @@ func mid() -> float:
 
 
 ## 머리에서 back(px) 뒤 자리의 몸 그림 가로 자리 (w = 몸 굵기): 그림 끝에서 되짚어 이어 비늘 크기가 굵기를 따른다.
-static func skin_u(back: float, w: float) -> float:
+## step(px, 마디 길이)를 주면 되짚는 자리에 가장 가까운 마디를 그 자리에 붙인다 (한 마디 안에서 되짚으면 그림이 늘어나 줄무늬가 된다).
+static func skin_u(back: float, w: float, step: float = 0.0) -> float:
 	var s := back / maxf(w * SKIN_RUN, 1.0)
-	if s <= SKIN_HEAD - SKIN_LOW:
+	if s <= SKIN_HEAD - SKIN_LOW - step * 0.5 / maxf(w * SKIN_RUN, 1.0):
 		return SKIN_HEAD - s
 	var lap := SKIN_HIGH - SKIN_LOW
-	s = fposmod(s - SKIN_HEAD + SKIN_LOW, lap * 2.0)
+	s = s - SKIN_HEAD + SKIN_LOW
+	var turn := roundf(s / lap) * lap
+	if absf(s - turn) <= step * 0.5 / maxf(w * SKIN_RUN, 1.0):
+		s = turn
+	s = fposmod(s, lap * 2.0)
 	return SKIN_LOW + minf(s, lap * 2.0 - s)
 
 
@@ -192,7 +197,8 @@ func _draw() -> void:
 				w *= lerpf(0.25, 1.0, minf(float(i) / segs * 5.0, 1.0))  # 꼬리 끝은 뾰족하게
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
-			var su := skin_u((hb - q) * half * 2.0 * mid(), data.body_width * _size()) if edge_fit else u
+			var px := half * 2.0 * mid()  # 길 비율 1의 길이
+			var su := skin_u((hb - q) * px, data.body_width * _size(), (hb - tail) * px / segs) if edge_fit else u
 			uvs.append(Vector2(su, 0.0))
 			uvs.append(Vector2(su, 1.0))
 			cols.append(col)
