@@ -247,6 +247,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	glow *= k > 3.5 && k < 4.5 && inst.y > 2.5 ? 0.35 : 1.0;  // 넓은 벼락 패: 가지마다의 번짐이 겹쳐 노란 판이 됐다
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
