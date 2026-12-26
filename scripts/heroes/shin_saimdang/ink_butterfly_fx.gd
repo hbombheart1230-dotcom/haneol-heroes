@@ -4,8 +4,10 @@ extends Node2D
 ## 날개 넷은 한 그물 (피어난 그림의 몰골 셰이더 sa_bloom에 먹빛): 그물의 점마다 '번진 먹의 자리'와 '날개의 자리'를 두고, 접혀 있는 동안 옮긴다. 새 그림 없음.
 ## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 대장·중장의 몸은 덮지 않는다 (그 뒤로 지나가는 것처럼 비운다).
 
-const SHUT := 0.17     ## 먹이 다 접힌 초
-const LIFT := 0.37     ## 날개가 되어 떠나는 초 (여기부터 길을 난다)
+const SHUT := 0.15     ## 먹이 다 접힌 초
+const HOLD := 0.06     ## 날개를 맞대고 서 있는 초
+const CLOSED := 0.14   ## 맞댄 날개가 벌어진 몫 (0이면 실처럼 가늘어진다)
+const LIFT := 0.4      ## 날개가 되어 떠나는 초 (여기부터 길을 난다)
 const FLY := 0.46
 const FADE := 0.3
 const HIGH := 62.0     ## 나는 높이 px
@@ -16,7 +18,7 @@ const ROWS := 9
 const COLS := 6
 const POOL := 135.0     ## 번진 먹의 옆 폭 px
 const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Color(0.25, 0.16, 0.34), Color(0.1, 0.05, 0.15)]    ## 땅의 먹 [밑동, 가운데, 끝, 고인 가장자리]
-const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.76, 0.58, 0.95), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
+const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
 const MARK := 0.2
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
@@ -58,8 +60,8 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 	n._shade = n._layer(n, n._paint_shade)
 	SaBrushBatch.under(n._shade)
 	SaBrushBatch.above_pools(n)
-	n._ink = n._layer(n._shade, func() -> void: n._paint_wings(n._ink, n._t < LIFT * 0.6))
-	n._wing = n._layer(n, func() -> void: n._paint_wings(n._wing, n._t >= LIFT * 0.6))
+	n._ink = n._layer(n._shade, func() -> void: n._paint_wings(n._ink, n._t < SHUT * 0.6))
+	n._wing = n._layer(n, func() -> void: n._paint_wings(n._wing, n._t >= SHUT * 0.6))
 	n._ink.material = n._mat
 	n._wing.material = n._mat
 	n._body = n._layer(n, n._paint_body)
@@ -125,10 +127,12 @@ func gone() -> float:
 ## 날개가 펴진 몫: 1 = 땅에 펴짐, 0 = 접힘. 접혔다가 활짝 펴지고, 나는 동안 두 번 친다. 순수 계산.
 static func spread_at(t: float) -> float:
 	if t < SHUT:
-		return 1.0 - 0.95 * pow(t / SHUT, 1.6)
+		return 1.0 - (1.0 - CLOSED) * pow(t / SHUT, 1.3)
+	if t < SHUT + HOLD:
+		return CLOSED
 	if t < LIFT:
-		var k := (t - SHUT) / (LIFT - SHUT) - 1.0
-		return 0.05 + 0.95 * (1.0 + 2.2 * k * k * k + 1.2 * k * k)  # 살짝 넘치게 펴진다
+		var k := (t - SHUT - HOLD) / (LIFT - SHUT - HOLD) - 1.0
+		return CLOSED + (1.0 - CLOSED) * (1.0 + 2.2 * k * k * k + 1.2 * k * k)  # 살짝 넘치게 펴진다
 	return 0.72 + 0.28 * cos((t - LIFT) / FLY * TAU * 1.5)
 
 
@@ -146,8 +150,8 @@ func _paint_wings(to: Node2D, mine: bool) -> void:
 	if not mine or gone() >= 1.0:
 		return
 	var open := spread_at(_t)
-	var up := sqrt(maxf(1.0 - minf(open, 1.0) * minf(open, 1.0), 0.0)) * 0.6  # 접힐수록 위로 선다
-	var m := smoothstep(SHUT * 0.45, SHUT * 1.35, _t)
+	var up := sqrt(maxf(1.0 - minf(open, 1.0) * minf(open, 1.0), 0.0)) * 0.92  # 접힐수록 위로 선다
+	var m := smoothstep(SHUT * 0.15, SHUT * 0.95, _t)  # 다 접혔을 때는 이미 맞댄 날개 꼴
 	var turn := _face()
 	var at := _spot() - Vector2(0, _high())
 	var skip := _covers() if to == _wing else []
@@ -202,7 +206,7 @@ func _paint_shade() -> void:
 
 ## 몸통과 더듬이: 접힌 금이 그대로 몸이 된다.
 func _paint_body() -> void:
-	var k := smoothstep(SHUT * 0.8, LIFT, _t)
+	var k := smoothstep(SHUT * 0.5, SHUT, _t)
 	var a := k * (1.0 - gone())
 	if a <= 0.01:
 		return

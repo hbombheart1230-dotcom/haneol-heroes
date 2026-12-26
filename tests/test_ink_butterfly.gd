@@ -101,9 +101,9 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 
 func test_it_folds_shut_and_opens_as_wings() -> void:
 	assert_float(InkButterflyFx.spread_at(0.0)).is_equal_approx(1.0, 0.001)
-	assert_float(InkButterflyFx.spread_at(InkButterflyFx.SHUT)).is_less(0.1)
+	assert_float(InkButterflyFx.spread_at(InkButterflyFx.SHUT)).is_less(0.2)
 	assert_float(InkButterflyFx.spread_at(InkButterflyFx.LIFT)).is_equal_approx(1.0, 0.03)
-	assert_float(InkButterflyFx.LIFT).is_between(0.25, 0.4)
+	assert_float(InkButterflyFx.LIFT).is_between(0.25, 0.41)
 	for wing in 2:
 		for s: float in [0.0, 0.5, 1.0]:
 			for w: float in [-1.0, 0.0, 1.0]:
