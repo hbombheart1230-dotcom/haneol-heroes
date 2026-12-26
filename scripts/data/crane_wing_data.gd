@@ -21,6 +21,7 @@ extends Resource
 @export var length: Vector2 = Vector2(0.36, 0.54)
 @export var width: Vector2 = Vector2(0.17, 0.19)
 @export var bow: float = 0.09  ## 깃이 바깥으로 휜 몫 (길이 대비)
+@export var root_taper: float = 0.35  ## 깃 뿌리가 가늘게 시작하는 몫 (팔에서 자라난 듯)
 @export var feather_uv: Vector2 = Vector2(0.5, 1.0)
 
 @export_group("때 (초)")
