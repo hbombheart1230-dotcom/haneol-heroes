@@ -178,7 +178,9 @@ func test_dash_only_bot_is_not_better_than_melee() -> void:
 						and await _dash_wins_more_boards(id, n):
 					better.append("%s n%d s%d" % [id, n, s])
 			print("[horde-sim] %s n%d sum: melee %.1fs, dash-only %.1fs" % [id, n, size_sums[0], size_sums[1]])
-			if size_sums[1] < size_sums[0] * SUM_MARGIN:
+			# 크기별 합도 씨앗 셋뿐이라 한 판 규칙처럼 씨앗 4~9로 다시 본다 (2026-12-26, 30·31판: 세종 n6 합 평타 15.6 vs 돌진만 12.4로
+			# 걸렸지만 씨앗 1~12 합은 평타 66.3초·피해 0 vs 돌진만 68.9초·피해 90, 씨앗 4~9는 32.6 vs 36.9 — 씨앗 셋의 흔들림).
+			if size_sums[1] < size_sums[0] * SUM_MARGIN and await _dash_wins_more_boards(id, n):
 				better.append("%s n%d sum (melee %.1f, dash %.1f)" % [id, n, size_sums[0], size_sums[1]])
 		print("[horde-sim] %s sum: melee %.1fs, dash-only %.1fs" % [id, sums[0], sums[1]])
 		if sums[1] < sums[0] * SUM_MARGIN:
