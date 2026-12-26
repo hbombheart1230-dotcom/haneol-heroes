@@ -64,6 +64,7 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var prey_to_boss: float = 0.4
 @export var prey_hold: float = 1.2
 @export var flutter_troop_k: float = 3.4  ## 번지는 나비: 앉는 벌레가 셋뿐인 몫만큼 졸병을 무는 한 입이 크다 (대장에게서 떨쳐진 벌레는 빼고)
+@export var flutter_hold: float = 20.0  ## 번지는 나비: 대장급이 곁에 있으면 한 부름에 이만큼의 입이 매화에 남는다 (물지는 않는다)
 @export var prey_hold_elite: float = 1.5  ## 정예·중장병을 문 한 입이 매화에 남기는 힘
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData

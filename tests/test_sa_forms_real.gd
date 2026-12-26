@@ -71,7 +71,7 @@ func test_forms_in_a_real_fight() -> void:
 				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (45초)에 서른 아래
 					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(30 * 4 * FOES[ground].size())
 			elif ground == "대장":
-				assert_float(bug.call(&"critter_flutter")).is_less_equal(1.02)
+				assert_float(bug.call(&"critter_flutter")).is_between(0.62, 0.88)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다
 				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
 				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
 			elif ground == "떼":

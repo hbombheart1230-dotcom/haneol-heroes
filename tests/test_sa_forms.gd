@@ -229,6 +229,7 @@ func test_lone_boss_is_no_feast_and_the_burst_stays_put() -> void:
 	var tap := rb.hero.kit.tap as CritterSkill
 	ctx.skill = tap
 	assert_int(CritterForms.spread(tap, ctx, boss)).is_equal(0)
+	assert_float(CritterPile.held(player, boss)).is_equal(tap.flutter_hold)  # 물지는 않고 매화 몫만 남는다
 	for i in 60:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(0)

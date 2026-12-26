@@ -47,6 +47,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	var home := ctx.player.global_position
 	var foes := ctx.enemies_in_radius(home, REACH).filter(func(e: Enemy) -> bool:
 		return e != from and _alive(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(home) <= REACH and e.global_position.distance_to(at) <= REACH)
+	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
 	var bitten := 0
 	if foes.is_empty():
@@ -65,6 +66,17 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 		stops.append(way)
 	SaThreadFx.cast(ctx, at, stops, SIZE)
 	return bitten
+
+
+## 번지는 나비는 대장급을 물지 않는 대신, 한 부름에 한 번 그 대장에게 모인 힘 (flutter_hold)을 남긴다: 매화를 내면 큰 나비로 돌아온다 (CritterPile.keep, 12% 상한 그대로).
+## 꿸 적이 없는 대장 혼자인 판에서도 (거기서 패가 헛것이 되지 않게).
+static func _store(s: CritterSkill, ctx: SkillContext, from: Enemy) -> void:
+	var to: Enemy = from if CritterSwat.is_boss_tier(from) else null
+	for e: Enemy in ctx.enemies_in_radius(ctx.player.global_position, REACH):
+		if _alive(e) and CritterSwat.is_boss_tier(e) and not EnemyLeap.is_hidden(e) and (to == null or CritterPile.rank(e) > CritterPile.rank(to)):
+			to = e
+	if to and to.health.damageable:
+		CritterPile.keep(ctx.player, to, s.flutter_hold)
 
 
 static func _thread_dmg(s: CritterSkill, e: Enemy) -> int:
