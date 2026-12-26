@@ -269,45 +269,40 @@ func test_fourth_extra_bite_card_still_pays_on_the_crowd() -> void:
 			w.free()
 
 
-## 완성: 중장병에 앉아 무는 한 입은 곁의 졸병에게 더 크다. 중장병 제 피해와, 졸병이나 정예를 물 때의 둘레 물기는 그대로 (32).
-func test_bite_on_a_heavy_reaches_the_soldiers_beside_it() -> void:
+## 완성: 중장병이 둘레에 있는 동안 졸병을 맡는 나비 (roam)는 졸병을 더 세게 문다. 중장병이 없거나, 큰 벌레거나, 대장에게서 흩어졌으면 그대로. 다른 졸병 배율과 겹치지 않는다 (32).
+func test_roaming_butterflies_bite_harder_while_a_heavy_holds_the_rest() -> void:
 	var c := _ctx()
 	var heavy := _foe("res://data/enemies/waegun_heavy.tres", Vector2(0, -100))
-	var elite := _foe("res://data/enemies/elite_warrior_captain.tres", Vector2(0, 700))
-	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(40, -100))
-	var foes := [heavy, soldier]
+	var soldier := _foe("res://data/enemies/waegun_soldier.tres", Vector2(200, 0))
+	var foes := []
 	c.enemy_source = func() -> Array: return foes
 	var s := c.player.hero.kit.tap as CritterSkill
 	s.spill = 2
 	s.count = s.count_base + 3
-	var w := s.make_critter(c, SummonCritter.Kind.BUTTERFLY, null, 9.0, 4)
-	add_child(w)
-	w.set_physics_process(false)
-	assert_float(w.side_k).is_equal(s.full_side_k)
 	var took := {}
-	for t: Enemy in [heavy, elite]:
-		foes.assign([t, soldier])
-		soldier.global_position = t.global_position + Vector2(40, 0)
-		for k: float in [1.0, 3.0]:
-			w.side_k = k
-			var sum := 0
-			for i in 10:
-				soldier.health.current = soldier.health.max
-				assert_int(CritterBite.area(w, t)).is_equal(1)
-				sum += soldier.health.max - soldier.health.current
-			took[[t, k]] = sum
-	assert_float(float(took[[heavy, 3.0]]) / took[[heavy, 1.0]]).is_equal_approx(3.0, 0.4)
-	assert_int(absi(took[[elite, 3.0]] - took[[elite, 1.0]])).is_less_equal(1)
-	w.troop_k = 3.0  # 번지는 나비의 큰 한 입과 곱해지지 않는다
-	foes.assign([heavy, soldier])
-	soldier.global_position = heavy.global_position + Vector2(40, 0)
-	var both := 0
-	for i in 10:
-		soldier.health.current = soldier.health.max
-		CritterBite.area(w, heavy)
-		both += soldier.health.max - soldier.health.current
-	assert_float(float(both) / took[[heavy, 1.0]]).is_equal_approx(3.0, 0.4)
-	w.free()
+	for row: Array in [["plain", [soldier], true, false, 1.0], ["heavy", [heavy, soldier], true, false, 1.0], ["big", [heavy, soldier], false, false, 1.0], ["scattered", [heavy, soldier], true, true, 1.0], ["both", [heavy, soldier], true, false, 3.0]]:
+		var w := s.make_critter(c, SummonCritter.Kind.BUTTERFLY, null, 9.0, 99)
+		add_child(w)
+		w.set_physics_process(false)
+		w.global_position = soldier.global_position
+		assert_float(w.side_k).is_equal(s.full_side_k)
+		w.side_k = 3.0
+		w.hop = 0.0
+		foes.assign(row[1])
+		w.roam = row[2]
+		w.scattered = row[3]
+		w.troop_k = row[4]
+		var sum := 0
+		for i in 10:
+			soldier.health.current = soldier.health.max
+			CritterBite.bite(w, soldier)
+			sum += soldier.health.max - soldier.health.current
+		took[row[0]] = float(sum)
+		w.free()
+	assert_float(took["heavy"] / took["plain"]).is_equal_approx(3.0, 0.4)
+	assert_float(took["both"] / took["plain"]).is_equal_approx(3.0, 0.4)
+	assert_float(took["big"]).is_equal_approx(took["plain"], 1.0)
+	assert_float(took["scattered"]).is_equal_approx(took["plain"], 1.0)
 
 
 ## 갈라진 나비의 다섯 입은 완성만: 벌레 패 없는 화접도는 예전처럼 세 입.

@@ -47,7 +47,7 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var full_again: int = 1  ## 대장뿐일 때 떨쳐진 뒤 다시 날아드는 횟수 (함께 앉는 수는 늘 seat_max까지)
 @export var full_slam_k: float = 1.35  ## 매화로 터지는 큰 나비가 대장·중장에게 (모인 벌레가 준 몫, 체력 상한은 그대로)
 @export var full_heavy_k: float = 1.4  ## 중장병 (갑옷 졸병)
-@export var full_side_k: float = 2.5  ## 중장병에 앉아 무는 한 입이 바로 곁의 졸병에게 (벌레가 중장병에 묶인 동안 졸병이 덜 물리던 몫, 32)
+@export var full_side_k: float = 2.5  ## 큰 벌레가 중장병에 묶인 동안, 졸병을 맡는 작은 나비·갈라진 나비의 한 입이 졸병에게 (29만큼, 32)
 @export var full_elite_k: float = 2.85
 @export var full_boss_k: float = 1.0  ## 대장에게는 물기를 안 키운다 (사용자: 떼에는 세도 되고 대장에는 반값·털기 그대로, 세기는 큰 나비 터뜨리기로만)
 ## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:

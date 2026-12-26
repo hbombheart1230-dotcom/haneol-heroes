@@ -6,6 +6,7 @@ extends RefCounted
 ## 닿은 적 t를 한 번 문다.
 static func bite(c: SummonCritter, t: Enemy) -> void:
 	var free := c._hopping and CritterPile.rank(t) == 0  # 옮겨 앉아 무는 한 입: 졸병만
+	c._side = c.side_k if c.side_k > 1.0 and c.roam and not c.scattered and heavy_near(c) else 1.0
 	t.soft_hit = soft(c, t)
 	var bit := c.ctx.tick_hit(t, damage(c, t), c.is_last_bite())
 	t.soft_hit = false
@@ -24,6 +25,12 @@ static func bite(c: SummonCritter, t: Enemy) -> void:
 	c._cd = 0.0 if c._hopping else c.bite_gap(t)
 
 
+## 큰 벌레들이 묶일 중장병 (대장급 아닌 갑옷 졸병)이 둘레에 있나.
+static func heavy_near(c: SummonCritter) -> bool:
+	return c.ctx.enemies_in_radius(c.global_position, c.seek_radius).any(func(e: Enemy) -> bool:
+		return e.health.is_alive() and CritterPile.rank(e) == 2 and not CritterSwat.is_boss_tier(e))
+
+
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 static func soft(c: SummonCritter, t: Enemy) -> bool:
 	if c.boss_soft and CritterSwat.is_boss_tier(t):
@@ -40,7 +47,7 @@ static func soft(c: SummonCritter, t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 static func damage(c: SummonCritter, t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := c.bite_scale * (c.boss_scale if boss and c.boss_scale < 1.0 else 1.0) * (c.boss_k if boss else c.heavy_k if CritterPile.rank(t) == 2 else c.elite_k if CritterPile.rank(t) == 1 else c.troop_k)
+	var scale := c.bite_scale * (c.boss_scale if boss and c.boss_scale < 1.0 else 1.0) * (c.boss_k if boss else c.heavy_k if CritterPile.rank(t) == 2 else c.elite_k if CritterPile.rank(t) == 1 else maxf(c.troop_k, c._side))
 	if is_equal_approx(scale, 1.0) or t == null or (c.spilled and not c.back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
 		return c.damage  # 갈라진 나비는 안 무너진 대장에게 반값을 안 거친다 (29·30부터: 갑옷 뒤 한 입 1)
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
@@ -86,15 +93,11 @@ static func area(c: SummonCritter, t: Enemy) -> int:
 	if c.bite_radius <= 0.0 or c.ctx == null or not is_instance_valid(t):
 		return 0
 	var n := 0
-	var on_heavy := CritterPile.rank(t) == 2 and not CritterSwat.is_boss_tier(t)
 	for en in c.ctx.enemies_in_radius(t.global_position, c.bite_radius):
 		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
 			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
 		en.soft_hit = soft(c, en)
-		var dmg := damage(c, en)
-		if on_heavy and CritterPile.rank(en) == 0:
-			dmg = roundi(dmg * maxf(c.side_k / c.troop_k, 1.0))  # 이미 큰 한 입 (troop_k)과는 겹치지 않고 큰 쪽만
-		if c.ctx.tick_hit(en, dmg, false):
+		if c.ctx.tick_hit(en, damage(c, en), false):
 			n += 1
 		en.soft_hit = false
 	return n
