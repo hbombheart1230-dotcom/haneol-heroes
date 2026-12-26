@@ -29,7 +29,7 @@ extends Resource
 @export var ratio: float = 0.3
 @export var share: PackedFloat32Array = PackedFloat32Array([0.9, 0.9, 1.2])
 ## 졸병이 받는 배율 (대장·중장은 1).
-@export var crowd_k: float = 1.7
+@export var crowd_k: float = 2.2
 @export_group("물보라")
 ## 지나간 자리에서 두 갈래로 갈라지는 흰 물보라: 마르는 초, 벌어지는 꼴 (작을수록 처음에 확 벌어진다), 진하기.
 @export var spray_dry: float = 0.24
