@@ -1,6 +1,6 @@
 class_name RisingRockFx
 extends Node2D
-## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 거기서 갈라진 땅의 판 셋이 비스듬히 치솟았다 떨어진다.
+## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 거기서 갈라진 땅의 판 둘이 비스듬히 치솟았다 떨어진다.
 ## 판은 짝패 '무너지는 땅'의 것 그대로 (BrokenGroundFx의 그물·재질: 윗면은 그 자리 바닥, 옆면은 뇌진격의 갈라진 바위), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
 ## 그리기 둘 (금 띠 한 묶음, 판 그물 하나)과 흙먼지. 모두 몸 아래 층: 판은 적의 양옆 앞에서 솟고 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
@@ -15,11 +15,11 @@ const JOINTS := 7
 const CRACK_W := 46.0
 const LEAST := 92.0
 const MOST := 210.0  ## 대장의 키 (이보다 커도 바위는 안 큰다)
-const SMALL := 0.8   ## 졸병·중장에게도 바위는 대장에게 솟는 크기의 이 몫보다 작지 않다 (메인 12-26)
+const SMALL := 0.8   ## 졸병·중장에게도 바위의 키는 대장에게 솟는 키의 이 몫보다 작지 않다 (폭은 맞는 자리까지) (메인 12-26)
 const FRONT := 16.0   ## 발밑보다 이만큼(px) 앞에서 솟는다: 밑동이 몸에 안 가린다 (등 뒤에서 솟게 했더니 끝만 보였다, 메인 12-27)
 const BODY := 0.52  ## 몸의 반 폭 = 키의 이 몫: 판은 그 바깥에 선다 (몸에 가리는 판은 그리지 않는다, 메인 12-26)
-const WIDE := 0.62  ## 판 하나의 폭 = 키의 이 몫 (WIDE_LEAST에서 WIDE_MOST까지)
-const WIDE_LEAST := 44.0
+const WIDE := 0.62  ## 판 하나의 폭 = 키의 이 몫 (WIDE_MOST까지, 땅에서는 맞는 자리까지)
+const INNER := 8.0  ## 판은 발밑의 제 쪽에만 (px): 가운데를 넘은 귀퉁이는 셰이더가 반대쪽으로 기울여 찢어진다
 const WIDE_MOST := 124.0
 ## 판 둘 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 큰 판은 영웅 반대쪽 옆 (영웅 뒤에 가려 안 보였다, 메인 12-27), 낮은 판은 영웅 쪽 앞.
 const SLABS := [[38.0, 58.0, 1.3], [142.0, 42.0, 0.65]]
@@ -141,11 +141,11 @@ func _burst() -> void:
 	add_child(_slabs)
 
 
-## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로 (큰 판이 p_side 쪽), 앞쪽 바깥 모서리가 든다. 크기는 SMALL 아래로 안 줄고, 바닥에서는 p_hold를 넘지 않게 몸 쪽으로 당긴다.
+## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로 (큰 판이 p_side 쪽), 앞쪽 바깥 모서리가 든다. 키는 SMALL 아래로 안 줄고, 바닥에서는 옆으로 p_hold를 넘지 않게 몸 쪽으로 당기되 가운데(INNER)를 넘지 않는다.
 static func slabs(high: float, p_hold := INF, p_side := 1.0) -> Array[BrokenGround.Plate]:
 	var out: Array[BrokenGround.Plate] = []
 	var big := maxf(high, MOST * SMALL)
-	var r := minf(clampf(big * WIDE, WIDE_LEAST, WIDE_MOST), p_hold)
+	var r := minf(minf(big * WIDE, WIDE_MOST), p_hold)
 	for sl: Array in SLABS:
 		var p := Slab.new()
 		var mid := deg_to_rad(sl[0])
@@ -158,6 +158,9 @@ static func slabs(high: float, p_hold := INF, p_side := 1.0) -> Array[BrokenGrou
 		for i in 5:
 			var k := i / 2.0 - 1.0
 			p.shape.append(foot + Vector2.from_angle(mid + half * k) * Vector2(p_side, 1.0) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
+		var out_x := signf(p.way.x)
+		for i in p.shape.size():
+			p.shape[i].x = out_x * maxf(p.shape[i].x * out_x, INNER)
 		for v in p.shape:
 			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
 		out.append(p)

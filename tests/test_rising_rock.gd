@@ -121,7 +121,7 @@ func test_cast_adds_the_rock_to_the_heave_picture() -> void:
 	var run := (rb.hero.kit.tap as QuakeSkill)._strike_now(ctx) as RisingRockRun
 	assert_object(run).is_not_null()
 	assert_object(run.quake).is_not_null()
-	assert_float(run.quake._heave_at).is_less(1.0)  # 완성처럼 땅이 한 번 더 솟는다 (그림)
+	assert_float(run.quake._heave_at).is_equal_approx((rb.hero.kit.tap as QuakeSkill).aftershock_delay, 0.02)  # 완성처럼 땅이 한 번 더 솟는다 (그림)
 	run.cancel()
 	assert_float(run.quake._heave_at).is_equal(INF)
 
@@ -159,7 +159,7 @@ func test_shape() -> void:
 		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
 	assert_float(plates[0].at.x).is_greater(0.0)  # 큰 판은 영웅 반대쪽에
 	assert_float(RisingRockFx.slabs(200.0, INF, -1.0)[0].at.x).is_less(0.0)
-	# 졸병·중장에게도 대장에게 솟는 크기의 0.8배 아래로 안 줄고, 바닥에서는 맞는 자리를 안 넘는다
+	# 졸병·중장에게도 키는 대장의 0.8배 아래로 안 줄고, 바닥에서는 옆으로 맞는 자리를 안 넘는다
 	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
 	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
 		var got := RisingRockFx.slabs(small[0], small[1])
@@ -168,6 +168,7 @@ func test_shape() -> void:
 		for p in got:
 			for v in p.shape:
 				assert_float(absf(v.x)).is_less_equal(float(small[1]) + 0.1)
+				assert_float(v.x * signf(p.way.x)).is_greater_equal(RisingRockFx.INNER - 0.01)  # 가운데를 넘은 귀퉁이는 찢어진다
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
 	assert_float(fx.life() - fx.gather).is_less_equal(0.4801)
 	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
