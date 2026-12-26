@@ -44,8 +44,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 		var w := s.cut_w * LINE_W[i]
 		var share := maxi(roundi(dmg * LINE_SHARE[i]), 1)
 		var mid := cross if i < 2 else c
-		var a := mid - ray if i != 1 else mid + ray  # 둘째는 되돌아오는 칼
-		stroke(ctx, Feedback.feel_data().stroke_art, a, mid * 2.0 - a, w * 2.4, lead + LINE_AT[i], true)
+		# 그림은 CounterSlashSkill._cut의 마지막 벰 획 하나가 맡는다 (한 붓 규칙: 따로 긋는 줄 셋 없음). 여기는 맞히기만.
 		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
