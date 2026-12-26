@@ -144,7 +144,9 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	assert_bool(ink.washed()).is_true()
 	assert_object(ink._bloom_of(ink.finale_vfx)).is_not_same(ink.finale_vfx)
 	var a := player.global_position
-	var path := SaInkPathFx.start(ctx, a, a + Vector2(200, 0), ink.width, ink.wide_cards(), true, 3.0)
+	var path := SaInkPathFx.new()  # 시험 판에는 효과 층이 없어 start가 안 그린다
+	path.ctx = ctx
+	ctx.add_to_world(path, a)
 	SynergyInkButterfly.lift_ink(ctx)
 	assert_float(path._off).is_less(0.0)  # 갓 그은 획은 그대로
 	path._t = 1.0
