@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 뇌진격 몰아치기 '솟는 바위' (32): 금이 가장 센 적에게 모여 갈라진 판이 한 번 솟는다. 그 적만 한 번 더 맞고, 완성의 바깥으로 솟는 땅은 같이 나오지 않는다.
+## 뇌진격 몰아치기 '솟는 바위' (32): 금이 가장 센 적에게 모여 갈라진 판이 한 번 솟는다. 그 적만 한 번 더 맞고, 완성의 이어 솟는 땅은 그림만 남는다.
 
 const DT := 1.0 / 60.0
 const CARDS := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"quake_rock": 1}
@@ -112,13 +112,18 @@ func test_leaving_the_spot_is_a_miss() -> void:
 	assert_vector(run.spot).is_equal(Vector2(90, 0))
 
 
-func test_cast_uses_the_rock_instead_of_the_heave() -> void:
+func test_cast_adds_the_rock_to_the_heave_picture() -> void:
 	var rb := _build(GW, CARDS)
 	_foe(Vector2(80, 0), BOSS)
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
 	ctx.skill = rb.hero.kit.tap
-	assert_object((rb.hero.kit.tap as QuakeSkill)._strike_now(ctx)).is_instanceof(RisingRockRun)
+	var run := (rb.hero.kit.tap as QuakeSkill)._strike_now(ctx) as RisingRockRun
+	assert_object(run).is_not_null()
+	assert_object(run.quake).is_not_null()
+	assert_float(run.quake._heave_at).is_equal_approx((rb.hero.kit.tap as QuakeSkill).aftershock_delay, 0.02)  # 완성처럼 땅이 한 번 더 솟는다 (그림)
+	run.cancel()
+	assert_float(run.quake._heave_at).is_equal(INF)
 
 
 func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
@@ -131,7 +136,7 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 바깥 끝이 들리고, 0.35초 안에 끝난다.
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 (큰 판은 영웅 반대쪽) 바깥 끝이 들리고, 0.48초 안에 끝난다.
 func test_shape() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
@@ -148,21 +153,25 @@ func test_shape() -> void:
 		var far := 0.0
 		for v in p.shape:
 			far = maxf(far, absf(v.x))
-		assert_float(far).is_between(body + 25.0, body + 60.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
+		assert_float(far).is_between(body + 25.0, body + 70.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
 		var lifts := Array(p.shape).map(p.tilt)
 		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
 		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
-	# 졸병·중장에게도 대장에게 솟는 크기의 0.8배 아래로 안 줄고, 바닥에서는 맞는 자리를 안 넘는다
+	assert_float(plates[0].at.x).is_greater(0.0)  # 큰 판은 영웅 반대쪽에
+	assert_float(RisingRockFx.slabs(200.0, INF, -1.0)[0].at.x).is_less(0.0)
+	# 졸병·중장에게도 키는 대장의 0.8배 아래로 안 줄고, 바닥에서는 옆으로 맞는 자리를 안 넘는다
 	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
 	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
 		var got := RisingRockFx.slabs(small[0], small[1])
-		assert_float(_size_of(got).x).is_greater_equal(boss_size.x * 0.8)
+		assert_float(_size_of(got).x).is_greater_equal((float(small[1]) - RisingRockFx.INNER) * 0.75)  # 제 쪽 자리(가운데 INNER ~ 맞는 자리)를 거의 채운다
 		assert_float(_size_of(got).y).is_greater_equal(boss_size.y * 0.799)
 		for p in got:
 			for v in p.shape:
 				assert_float(absf(v.x)).is_less_equal(float(small[1]) + 0.1)
+				assert_float(v.x * signf(p.way.x)).is_greater_equal(RisingRockFx.INNER - 0.01)  # 가운데를 넘은 귀퉁이는 찢어진다
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
-	assert_float(fx.life() - fx.gather).is_less_equal(0.3501)
+	assert_float(fx.life() - fx.gather).is_less_equal(0.4801)
+	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
 
 
 ## 판의 [가장 넓은 폭, 가장 높은 높이].
