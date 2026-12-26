@@ -6,6 +6,8 @@ extends Node2D
 
 ## 한꺼번에 떠 있을 수 있는 수. 넘으면 가장 오래된 것부터 지운다.
 const MAX_LIVE := 4
+## 한 틀에 흐를 수 있는 가장 긴 시간(초): 멈칫이 걸리는 틀은 delta가 아직 여느 빠르기라, 배율로 나누면 한꺼번에 0.3초가 흘러 짧은 획이 안 보였다.
+const MAX_STEP := 1.0 / 30.0
 
 static var _live: Array[ParrySlash] = []
 
@@ -51,7 +53,7 @@ static func fade_at(k: float) -> float:
 
 
 func _process(delta: float) -> void:
-	_t += delta / maxf(Engine.time_scale, 0.05)
+	_t += minf(delta / maxf(Engine.time_scale, 0.05), MAX_STEP)
 	if _t >= life:
 		queue_free()
 		return

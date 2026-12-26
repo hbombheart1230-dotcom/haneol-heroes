@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_broken_ground.gd" id="2_call"]
+
+; 짝패 무너지는 땅: 정복자가 가른 땅(5초 남음)에 뇌진격을 치면 판이 차례로 솟았다 무너진다 (피해 = 뇌진격의 몫).
+[sub_resource type="Resource" id="Call_ground"]
+script = ExtResource("2_call")
+trigger_slot = &"counter"
+call_slot = &"tap"
+call_mult = 0.25
+strong_mult = 1.05
+label = "무너지는 땅"
+color = Color(1, 0.84, 0.4, 1)
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"gw_pair_ground"
+line = "갈라진 땅이 솟구친다"
+title = "무너지는 땅"
+description = "정복자의 일격으로 가른 땅에
+뇌진격을 치면 판이 솟구쳐 무너진다"
+needs = Array[StringName]([&"pair_ground"])
+partner_weight = 1.0
+effect = SubResource("Call_ground")

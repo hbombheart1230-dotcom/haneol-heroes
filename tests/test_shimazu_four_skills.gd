@@ -100,15 +100,15 @@ func test_frame_without_waki_traps() -> void:
 			assert_float(absf(line - mk)).is_greater_equal(0.05)
 
 
-## 광폭 중장 = 등불 무사 (북 박자로 노량 조총병이 일제히 쏴서 원거리를 채움).
-func test_frenzy_mid_is_the_lantern() -> void:
+## 광폭 중장 = 호위 그림자 자객 (표창, 12-25 BossEscort). 등불 무사는 체력 문턱에.
+func test_frenzy_mid_is_the_escort() -> void:
 	var c := _d().boss_feel.frame.calls
 	var st := load("res://data/stages/noryang_1598.tres") as StageTheme
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.elite_data = st.elite
 	sp.set_waves(st.waves)
 	var pool := BossFrenzyRoar.mid_pool(sp)  # 게임이 고르는 무리 (정예를 뺀 중장, 12-24 — 예전 시험은 정예를 넣은 무리에서 세어 틀린 번호가 통과했다)
-	assert_str(String(pool[c.frenzy_mid_slot].id)).is_equal("noryang_lantern")
+	assert_str(String(pool[c.frenzy_mid_slot].id)).is_equal("noryang_ninja")
 
 
 func test_draw_pool_by_mode() -> void:
