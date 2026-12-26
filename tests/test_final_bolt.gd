@@ -57,6 +57,19 @@ func test_a_foe_that_steps_aside_is_missed() -> void:
 	assert_int(_raw(boss)).is_equal(0)
 
 
+## 불씨가 남은 사이 영웅이 쓰러지거나 구역을 넘기면 창은 안 나간다.
+func test_it_ends_with_the_hero_or_the_zone() -> void:
+	_build(GW)
+	var boss := _foe(Vector2(120, 0), BOSS)
+	var z := _zone()
+	_run(z, func() -> void: z._gen += 1)
+	assert_bool(z.is_queued_for_deletion()).is_true()
+	var y := _zone()
+	_run(y, func() -> void: player.health.current = 0)
+	assert_bool(y.is_queued_for_deletion()).is_true()
+	assert_int(_raw(boss)).is_equal(0)
+
+
 func test_nobody_in_reach_ends_quietly() -> void:
 	_build(GW)
 	var far := _foe(Vector2(420, 0), BOSS)
