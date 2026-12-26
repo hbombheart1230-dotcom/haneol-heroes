@@ -33,6 +33,19 @@ func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 	return EchoRun.new(ctx, TapCombo.scaled_def(ctx.skill, echo_mult), charge, echo_delay)
 
 
+## def를 낼 새 판: 마무리 칼 박힘 등 원래 시전 상태를 나누지 않는다.
+static func fresh(from: SkillContext, def: SkillDef) -> SkillContext:
+	var c := SkillContext.new()
+	c.player = from.player
+	c.world = from.world
+	c.fx = from.fx
+	c.projectile_scene = from.projectile_scene
+	c.enemy_source = from.enemy_source
+	c.hit_stop_enabled = from.hit_stop_enabled
+	c.skill = def
+	return c
+
+
 ## delay초 기다렸다가 def를 한 번 더 내고, 그 진행을 끝까지 굴린다.
 class EchoRun extends SkillRun:
 	var _ctx: SkillContext
@@ -47,15 +60,6 @@ class EchoRun extends SkillRun:
 		_charge = p_charge
 		_wait = p_wait
 
-	const HOLD_MAX := 1.5
-
-	## 불릴 기술이 칼바람인데 영웅의 칼바람이 아직 진행 중인가.
-	func _storm_busy() -> bool:
-		if not (_def is BladeStormSkill) or not _ctx.player.has_meta(&"yi_storm_run"):
-			return false
-		var r := _ctx.player.get_meta(&"yi_storm_run") as SkillRun
-		return r != null and not r.finished
-
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
@@ -66,17 +70,7 @@ class EchoRun extends SkillRun:
 			_wait -= delta
 			if _wait > 0.0:
 				return false
-			if _storm_busy() and _wait > -HOLD_MAX:  # 칼바람은 새로 열면 진행 중인 칼바람을 끊는다 (짝패가 본 기술을 지우지 않게 끝나길 기다린다)
-				return false
-			var c := SkillContext.new()  # 새 판: 마무리 칼 박힘 등 원래 시전 상태를 나누지 않는다
-			c.player = _ctx.player
-			c.world = _ctx.world
-			c.fx = _ctx.fx
-			c.projectile_scene = _ctx.projectile_scene
-			c.enemy_source = _ctx.enemy_source
-			c.hit_stop_enabled = _ctx.hit_stop_enabled
-			c.skill = _def
-			_run = _def.cast(c, _charge)
+			_run = _def.cast(SynergyEcho.fresh(_ctx, _def), _charge)
 		finished = _run.tick(delta)
 		hits = _run.hits
 		return finished

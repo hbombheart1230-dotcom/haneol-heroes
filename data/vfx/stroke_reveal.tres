@@ -12,7 +12,8 @@ paint = {
 "draw_on": 0.24,
 "grow": 1.35,
 "pieces_on": 0.24,
-"rank": 0.6
+"rank": 0.6,
+"start": 0.12
 },
 "sejong_meteor": {
 "draw_on": 0.24,

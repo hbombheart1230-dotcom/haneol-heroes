@@ -50,7 +50,7 @@ ground_art = ExtResource("t_ground")
 
 [sub_resource type="Resource" id="E_slash"]
 script = ExtResource("2_vfx")
-paint_sweep = 0.86
+paint_sweep = 1
 paint_from = -0.43
 count = 0
 decal = ExtResource("t_slash")
@@ -73,7 +73,7 @@ sizes = PackedFloat32Array(0.95, 1.1)
 
 [sub_resource type="Resource" id="V_slash"]
 script = ExtResource("2_vfx")
-paint_sweep = 0.86
+paint_sweep = 1
 paint_from = -0.43
 count = 4
 aim = 0

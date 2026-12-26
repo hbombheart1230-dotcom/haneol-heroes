@@ -49,7 +49,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"burst_ratio"
 op = 0
-value = 17.0
+value = 25.7
 
 [sub_resource type="Resource" id="Up_major_cloud"]
 script = ExtResource("2_up")
@@ -95,22 +95,43 @@ property = &"twin"
 op = 0
 value = 1.0
 
+[sub_resource type="Resource" id="Mod_major_twin_1"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"curl_share"
+op = 0
+value = 3.7
+
+[sub_resource type="Resource" id="Mod_major_twin_2"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"curl_boss"
+op = 0
+value = -0.2
+
+[sub_resource type="Resource" id="Mod_major_twin_3"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"damage_mult"
+op = 1
+value = 0.758
+
 [sub_resource type="Resource" id="Up_major_twin"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_twin"
 auto = true
 word = "화폭이 하나 더"
-line = "작은 화폭이 하나 더"
+line = "떨어진 무리에 화폭 하나 더"
 form_of = &"charge"
 title = "화폭 · 겹화폭"
-description = "작은 화폭 하나가 옆 무리에
-한 번 더 펼쳐진다"
+description = "떨어진 무리에 작은 화폭이 펼쳐지고
+없으면 큰 화폭이 더 세게 조인다"
 icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_1"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
@@ -136,25 +157,39 @@ form_of = &"counter"
 [sub_resource type="Resource" id="Mod_ink_splash_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"splash_drops"
+property = &"wash_hit"
 op = 0
-value = 4.0
+value = 1.0
+
+[sub_resource type="Resource" id="Mod_ink_splash_1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"wash_finale"
+op = 1
+value = 0.5
+
+[sub_resource type="Resource" id="Mod_ink_splash_2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"wash_burst"
+op = 0
+value = 1.7
 
 [sub_resource type="Resource" id="Up_ink_splash"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"ink_splash"
 auto = true
-word = "먹 방울이 튄다"
-line = "먹 방울이 튀어 번진다"
-title = "발묵 · 먹 튀김"
-description = "먹 방울 넷이 튀어
-떨어진 자리에도 번진다"
+word = "붓끝에 핀 꽃"
+line = "붓끝이 갈라지며 꽃이 핀다"
+title = "발묵 · 붓끝에 핀 꽃"
+description = "먹길 끝이 여러 갈래로 갈라져
+꽃이 피고 더 세게 친다"
 icon = ExtResource("icon_ink_splash")
 color = Color(0.78, 0.8, 0.86, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0"), SubResource("Mod_ink_splash_1"), SubResource("Mod_ink_splash_2")])
 form_of = &"dash"
 
 [sub_resource type="Resource" id="Mod_major_focus_0"]
@@ -270,7 +305,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 7.4
+value = 8.7
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")
@@ -292,7 +327,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.2
+value = 1.07
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")
@@ -314,7 +349,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"clamp_ratio"
 op = 0
-value = 1.15
+value = 1.2
 
 [sub_resource type="Resource" id="Up_canvas_clamp"]
 script = ExtResource("2_up")
@@ -336,7 +371,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"branch_ratio"
 op = 0
-value = 0.67
+value = 0.7
 
 [sub_resource type="Resource" id="Up_plum_branch"]
 script = ExtResource("2_up")
@@ -375,6 +410,32 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_rain_0")])
 
+[sub_resource type="Resource" id="Up_pair_bloom"]
+script = ExtResource("2_up")
+id = &"pair_bloom"
+line = "가둔 적에 꽃이 터진다"
+title = "피어난 그림"
+description = "화폭이 닫히는 순간
+큰 매화가 피어 가둔 적을 친다"
+pair = Array[StringName]([&"charge", &"counter"])
+icon = ExtResource("icon_major_petals")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
+[sub_resource type="Resource" id="Up_pair_ink"]
+script = ExtResource("2_up")
+id = &"pair_ink"
+line = "먹이 나비가 되어 난다"
+title = "먹에서 난 나비"
+description = "번진 먹이 걷힐 때
+큰 나비가 되어 떼를 쓸고 간다"
+pair = Array[StringName]([&"dash", &"tap"])
+icon = ExtResource("icon_major_butterflies")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop"), SubResource("Up_critter_flutter"), SubResource("Up_ink_spatter"), SubResource("Up_canvas_unroll"), SubResource("Up_canvas_clamp"), SubResource("Up_plum_branch"), SubResource("Up_plum_rain"), SubResource("Up_pair_bloom"), SubResource("Up_pair_ink")])

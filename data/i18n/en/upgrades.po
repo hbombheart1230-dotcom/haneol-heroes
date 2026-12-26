@@ -459,8 +459,8 @@ msgid "꽃잎이 3초간 남아 계속 피해"
 msgstr "Petals hang for 3s and keep cutting"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해룡참 · 넓은 물결"
-msgstr "Dragon Cleave · Wide Wave"
+msgid "해룡참 · 굵은 용"
+msgstr "Dragon Cleave · Thick Dragon"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "베기 범위 +12%"
@@ -955,8 +955,8 @@ msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간�
 msgstr "As the ring ends, all 28 letters\nof his alphabet burst outward"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 먹 튀김"
-msgstr "Ink Bloom · Ink Spatter"
+msgid "발묵 · 붓끝에 핀 꽃"
+msgstr "Ink Bloom · Blooming Tip"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
@@ -987,8 +987,8 @@ msgid "작은 별이 하나 더 떨어져 다시 친다"
 msgstr "A smaller star falls right after"
 
 #: data/upgrades/sejong.tres
-msgid "떨어지는 자리가 25% 넓어진다"
-msgstr "Impact area +25%"
+msgid "떨어지는 자리가 10% 넓어진다"
+msgstr "Impact area +10%"
 
 #: data/upgrades/sejong.tres
 msgid "별빛 줄이 30% 굵어진다"
@@ -1151,8 +1151,8 @@ msgstr "Crushes trapped foes 3 more times"
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
-msgid "먹 방울 넷이 튀어\n떨어진 자리에도 번진다"
-msgstr "Four drops leap from the ink\nand bloom where they land"
+msgid "먹길 끝이 여러 갈래로 갈라져\n꽃이 피고 더 세게 친다"
+msgstr "The stroke splits at its tip,\nblooms, and hits harder"
 
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
@@ -1208,8 +1208,8 @@ msgstr "Grunts you hit slide\nand crash into other foes"
 msgid "화폭 · 겹화폭"
 msgstr "Scroll · Twin Scroll"
 
-msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
-msgstr "A smaller canvas also opens\non the crowd beside it"
+msgid "떨어진 무리에 작은 화폭이 펼쳐지고\n없으면 큰 화폭이 더 세게 조인다"
+msgstr "A small canvas opens on a crowd\nfarther off, or yours grips harder"
 
 msgid "해룡참이 더 멀리 닿는다"
 msgstr "Dragon Cleave reaches farther"
@@ -1325,8 +1325,8 @@ msgstr "Wider"
 msgid "용 한 마리 더"
 msgstr "1 more dragon"
 
-msgid "해룡참이 더 넓게 휘감는다"
-msgstr "Dragon Cleave sweeps wider"
+msgid "용이 더 굵어진다"
+msgstr "The dragon grows thicker"
 
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
@@ -1475,14 +1475,17 @@ msgstr "Butterflies spread to others"
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
 
+msgid "붓끝이 갈라지며 꽃이 핀다"
+msgstr "The brush tip splits into bloom"
+
 msgid "먹 방울이 튀어 번진다"
 msgstr "Ink drops splash out"
 
-msgid "먹 방울이 튄다"
-msgstr "Ink splashes out"
+msgid "붓끝에 핀 꽃"
+msgstr "Blooming tip"
 
-msgid "작은 화폭이 하나 더"
-msgstr "A second small scroll"
+msgid "떨어진 무리에 화폭 하나 더"
+msgstr "A second scroll on a far crowd"
 
 msgid "화폭이 하나 더"
 msgstr "1 more scroll"
@@ -1622,6 +1625,24 @@ msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
 msgid "꽃잎이 센 적에게 쏟아진다"
 msgstr "Petals pour on the strongest"
+
+msgid "피어난 그림"
+msgstr "Scroll Bloom"
+
+msgid "가둔 적에 꽃이 터진다"
+msgstr "Plum bursts on captives"
+
+msgid "화폭이 닫히는 순간\n큰 매화가 피어 가둔 적을 친다"
+msgstr "When the scroll closes,\na great plum blooms\nand strikes the captives"
+
+msgid "먹에서 난 나비"
+msgstr "Ink Butterfly"
+
+msgid "먹이 나비가 되어 난다"
+msgstr "Ink takes wing"
+
+msgid "번진 먹이 걷힐 때\n큰 나비가 되어 떼를 쓸고 간다"
+msgstr "As the ink dries, it folds into\na great butterfly that sweeps the crowd"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 쏟아지는 별"

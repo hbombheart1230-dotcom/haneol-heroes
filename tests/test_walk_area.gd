@@ -59,31 +59,61 @@ func test_spawner_points_and_knocked_enemy_stay_inside() -> void:
 
 
 ## 사용자 12-26 "막 차원이동하더라": 엔진 판정(먼 점까지 그은 선이 경계와 만난 수)은 그 선이 꼭짓점을 스치면 한가운데 점도 밖이라 하고,
-## clamp_point가 몇백 px 떨어진 경계로 옮겼다. 전장 구역마다 꼭짓점을 스치는 선 위의 점은 제자리에 있어야 한다.
+## clamp_point가 몇백 px 떨어진 경계로 옮겼다. 걸을 곳이 있는 모든 전장·구역에서, 꼭짓점을 스치는 선 위의 안쪽 점은 제자리에 있어야 한다.
 func test_point_in_line_with_a_corner_is_not_thrown_to_the_edge() -> void:
+	var polys := 0
 	var tried := 0
 	var engine_wrong := 0
-	var thrown := 0
-	for id in ["manchuria_395", "four_garrisons_1443", "hansan_1592"]:
-		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+	for file in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + file) as StageTheme if file.ends_with(".tres") else null
+		if st == null:
+			continue
+		var list: Array[PackedVector2Array] = [st.walk_area]
 		for z in st.zones:
-			var poly: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else st.walk_area
-			var box := Rect2(poly[0], Vector2.ZERO)
+			list.append(z.walk_area)
+		for poly in list:
+			if poly.size() < 3:
+				continue
+			polys += 1
+			var thrown := 0
 			for v in poly:
-				box = box.expand(v)
-			var far := box.end + box.size * Vector2(1.221313, 1.512312)  # Geometry2D::is_point_in_polygon의 먼 점
-			for v in poly:
-				var back := (v - far).normalized()
-				for i in 40:
-					var p := v + back * (60.0 + 37.0 * i)
-					if not _deep(poly, p, 40.0):
+				var back := (v - _far(poly)).normalized()
+				for i in 80:
+					var p := v + back * (20.0 + 37.0 * i)
+					if not _deep(poly, p, 12.0):
 						continue
 					tried += 1
 					engine_wrong += int(not Geometry2D.is_point_in_polygon(p, poly))
 					thrown += int(WalkArea.clamp_point(poly, p) != p)
-	print("[walk] 꼭짓점 선 위 안쪽 점 %d, 엔진이 밖이라 한 점 %d, 옮겨진 점 %d" % [tried, engine_wrong, thrown])
-	assert_int(tried).is_greater(200)
-	assert_int(thrown).is_equal(0)
+			assert_int(thrown).override_failure_message("%s: 안쪽 점 %d개가 옮겨짐" % [file, thrown]).is_equal(0)
+	print("[walk] 다각형 %d, 꼭짓점 선 위 안쪽 점 %d, 엔진이 밖이라 한 점 %d" % [polys, tried, engine_wrong])
+	assert_int(polys).is_greater_equal(37)
+	assert_int(tried).is_greater(2000)
+
+
+## 기록에 잡힌 두 자리 (30 만주 벌판 402px, 31 4군 6진 214px; 기록은 1px 반올림이라 스친 꼭짓점 선 위의 가장 가까운 점).
+func test_the_two_recorded_jumps_stay_in_place() -> void:
+	for c in [["manchuria_395", Vector2(-127.3, 394.7)], ["four_garrisons_1443", Vector2(-44.1, 1132.9)]]:
+		var st := load("res://data/stages/%s.tres" % c[0]) as StageTheme
+		var hits := 0
+		for z in st.zones:
+			if z.walk_area.size() < 3:
+				continue
+			for v in z.walk_area:
+				var p := Geometry2D.get_closest_point_to_segment_uncapped(c[1], v, _far(z.walk_area))
+				if p.distance_to(c[1]) > 2.0 or not _deep(z.walk_area, p, 100.0):
+					continue
+				hits += 1
+				assert_vector(WalkArea.clamp_point(z.walk_area, p)).is_equal(p)
+		assert_int(hits).override_failure_message(str(c)).is_greater_equal(1)
+
+
+## 엔진이 선을 긋는 먼 점 (Geometry2D::is_point_in_polygon, 4.7).
+func _far(poly: PackedVector2Array) -> Vector2:
+	var box := Rect2(poly[0], Vector2.ZERO)
+	for v in poly:
+		box = box.expand(v)
+	return box.end + box.size * Vector2(1.221313, 1.512312)
 
 
 ## 안쪽으로 r px 넘게 들어와 있는지 (엔진 판정을 쓰지 않는다: 감긴 각의 합).

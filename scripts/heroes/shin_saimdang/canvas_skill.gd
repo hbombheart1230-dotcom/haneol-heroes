@@ -48,14 +48,19 @@ extends SkillDef
 @export var aim_edge_px: float = 20.0
 ## 피해 배율.
 @export var damage_mult: float = 1.0
+## 크기가 31과 달라진 만큼 한 번의 피해를 맞추는 몫 (넓게 0~4장, 비면 1): 장 수마다 31과 ±5% (메인 12-26).
+@export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("큰 변형 · 긴 가둠 (패 v4)")
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
 @export_group("큰 변형 · 겹화폭 (패 v4)")
-## 0보다 크면 옆 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
+## 0보다 크면 큰 화폭 밖에 따로 모인 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
+## 따로 모인 무리가 없으면 그리지 않고, 그 피해는 큰 화폭의 타에 합친다 (32: 큰 고리 안의 작은 고리가 대장 예고를 둘로 보이게 했다).
 @export var twin: int = 0
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
+@export var twin_crowd: int = 3    ## 이만큼 모여야 무리다 (대장·중장은 혼자여도)
+@export var twin_apart: float = 0.35  ## 작은 화폭의 가운데는 큰 화폭 끝에서 제 반경의 이만큼 밖
 @export_group("변형 (32, CanvasForms)")
 ## 풀리는 화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 화폭: 가장 센 적을 감아 조이는 피해 모두. 둘 다 0이면 완성 그대로.
 @export var unroll_ratio: float = 0.0
@@ -93,23 +98,49 @@ func _between(lo: float, hi: float, charge: float) -> float:
 const SCREEN_HALF_W := 330.0  ## 세로 폰 화면의 반 너비 (세계 px)
 
 
+## 0장보다 몇 배 넓은가 (그림의 화면 상한도 그만큼): 장마다의 크기 배율(growth_size)까지 든 반경으로 잰다.
 func wide_k() -> float:
-	return wider_than(max_radius, radius_base)
+	return maxf(max_radius / maxf(radius_base * (growth_size[0] if not growth_size.is_empty() else 1.0), 1.0), 1.0)
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
-	var center := ctx.player.global_position
-	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
-		center += aim(ctx) * steer_offset
+	var center := center_of(ctx)
 	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	if SkillRows.packed(vfx_level):
 		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
 	if CanvasForms.on(self):  # 고른 변형이 완성의 작은 화폭을 대신한다
 		CanvasForms.after(self, ctx, center, radius_for(c))
 	elif twin > 0:
-		_twin_after(ctx, c, center)
+		var spot := twin_spot(ctx, center, radius_for(c), radius_for(c) * twin_k)
+		if spot.is_finite():
+			_twin_after(ctx, c, center, spot)
+		else:
+			return open(ctx, c, center, twin_k)
 	return open(ctx, c, center)
+
+
+## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
+func center_of(ctx: SkillContext) -> Vector2:
+	return ctx.player.global_position + (aim(ctx) * steer_offset if charge_aim and ctx.aim_steered else Vector2.ZERO)
+
+
+const TWIN_LATE := 0.05  ## 작은 화폭은 물리 틱을 두 번 건너 열려 마지막 타가 조금 늦다
+
+
+## 펼치고부터 화폭의 먹이 다 끝나는 초: 마지막 조임, 감김(넓게), 작은 화폭(twin)이나 변형까지.
+func done_at() -> float:
+	var curled := delay + (curl_secs if CanvasSwirl.land_of(self, wide_cards()) < 1.0 else 0.0)
+	if clamp_ratio > 0.0:
+		return maxf(curled, delay + curl_secs * 0.8 + CanvasForms.BEATS[-1])
+	if unroll_ratio > 0.0:
+		return delay + curl_secs + CanvasForms.SPREAD
+	return maxf(curled, twin_gap + delay + TWIN_LATE if twin > 0 else 0.0)
+
+
+## 다 모은 한 번의 피해 (작은 화폭·감김·변형도 여기서 몫을 뗀다).
+func power() -> float:
+	return damage * damage_mult * (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0)
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
@@ -117,13 +148,13 @@ func wide_cards() -> int:
 	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
-## center에 화폭 하나를 펼친다 (가두고 조인다).
-func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
+## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 가운데 (반경의 core배) 적은 펼치지 않은 작은 화폭의 피해(core배)까지 받는다.
+func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> TrapRun:
 	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
-		if en.health.is_alive():
+		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
 			en.stun(hold_for(c))
 			trapped.append(en)
 	ctx.impact(center, Vector2.ZERO, r)  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
@@ -135,7 +166,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r, n)
+		_squeeze(ctx, trapped, center, r, n, core)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
 	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
@@ -143,12 +174,14 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 
 
 ## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
-func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
+func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) -> void:
 	TickDelay.after(ctx.player, twin_gap, func() -> void:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return
 		var t := small_one(c)
 		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
+		if not spot.is_finite():
+			spot = seen  # 그새 흩어졌으면 처음 본 자리에
 		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
 			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
@@ -166,6 +199,7 @@ func small_one(c: float) -> CanvasSkill:
 	t.min_hold = t.max_hold
 	t.damage = maxi(roundi(damage * twin_k), 1)
 	t.beat_stop = 0.0
+	t.beat_vfx = null  # 흰 터짐은 큰 화폭에만 (29만큼)
 	t.final_stop = 0.0
 	t.beat_shake *= 0.5
 	t.final_shake *= 0.5
@@ -173,21 +207,24 @@ func small_one(c: float) -> CanvasSkill:
 	return t
 
 
-## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 곳 (맞닿는 거리까지, 화면 끝 안). 밖에 아무도 없으면 같은 자리에 겹친다.
+## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 무리의 가운데 (맞닿는 거리까지, 화면 끝 안). 따로 모인 무리가 없으면 Vector2.INF.
 func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Vector2:
-	var best := center
-	var most := 0
+	var out: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r + small):
-		if not en.health.is_alive() or en.global_position.distance_to(center) <= r:
+		if en.health.is_alive() and en.global_position.distance_to(center) > r and absf(en.global_position.x - ctx.player.global_position.x) <= SCREEN_HALF_W and StrongestFoe.seen(en):
+			out.append(en)
+	var best := Vector2.INF
+	var most := 0
+	for en in out:
+		var crowd := out.filter(func(o: Enemy) -> bool: return o.global_position.distance_to(en.global_position) <= small * 0.8)
+		if crowd.size() <= most or (crowd.size() < twin_crowd and not crowd.any(func(o: Enemy) -> bool: return StrongestFoe.rank(o) >= 2)):
 			continue
-		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
-			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
-		var crowd := ctx.enemies_in_radius(en.global_position, small * 0.8)
-		if crowd.size() > most:
-			most = crowd.size()
-			best = Vector2.ZERO
-			for o in crowd:
-				best += o.global_position / float(most)  # 무리의 가운데
+		most = crowd.size()
+		best = Vector2.ZERO
+		for o: Enemy in crowd:
+			best += o.global_position / float(most)  # 무리의 가운데
+	if best.is_finite():  # 큰 고리와 겹쳐 보이지 않게 밖으로
+		best = center + (best - center).normalized() * maxf(best.distance_to(center), r + small * twin_apart)
 	return best
 
 
@@ -219,19 +256,22 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
 	var beats := beat_vfx != null or final_vfx != null
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
-	var dmg := roundi(damage * damage_mult)
+	var dmg := roundi(power())
+	var inner: Array[Enemy] = []
+	if core > 0.0:
+		inner = ctx.enemies_in_radius(center, r * core)
 	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
+		var pl := WaveRake.plan(dmg + (roundi(dmg * core) if en in inner else 0), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start
@@ -243,10 +283,28 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 			gap *= squeeze_accel
 
 
+## 완성의 터짐은 남보라 먹으로만: 그어지는 동안 밝은 결이 희게 뜨고 하늘빛이 더해지던 것을 뺀 사본 (메인 12-26). 완성 아래는 그대로.
+func _ink_only(v: SkillVfxData) -> SkillVfxData:
+	if v == null or v.ramp == null or SkillRows.flair_of(vfx_level) <= 2 or not SkillRows.packed(vfx_level):
+		return v
+	if not _inked.has(v):
+		var g := v.duplicate() as SkillVfxData
+		g.ramp = v.ramp.duplicate() as VfxRamp
+		g.ramp.shape_glow = 0.0
+		g.dim = 0.42
+		_inked[v] = g
+	if StrokeReveal.hero_of(v) != "":
+		StrokeReveal.adopt(_inked[v], StrokeReveal.hero_of(v))
+	return _inked[v]
+
+
+static var _inked := {}
+
+
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r)
+	Feedback.vfx_burst(_ink_only(final_vfx if last else beat_vfx), center, Vector2.ZERO, SkillRows.calm(vfx_level), r)
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
@@ -281,7 +339,7 @@ class TrapRun extends SkillRun:
 			for en in trapped:
 				if squeezed:
 					hits += 1
-				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.damage * skill.damage_mult)):
+				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.power())):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
 			_mark()
