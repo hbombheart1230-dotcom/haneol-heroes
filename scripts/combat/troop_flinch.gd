@@ -56,7 +56,7 @@ static func on_died(e: Enemy) -> void:
 		if wait <= 0.0:
 			_act(o, from, d, i < d.dust_max)
 		else:
-			o.get_tree().create_timer(wait).timeout.connect(_act_later.bind(weakref(o), from, d, i < d.dust_max))
+			TickDelay.after(o, wait, _act_later.bind(weakref(o), from, d, i < d.dust_max))  # 판 틱으로 (손으로 굴리는 시뮬에서도 돌고, 졸병과 함께 사라진다)
 
 
 ## 이 졸병이 못 치는 초: 졸병마다 조금씩 다르게 (한꺼번에 풀리지 않게). 적 번호에서 뽑아 싸움 수열을 밀지 않는다.

@@ -1,7 +1,7 @@
 class_name EventArt
 extends Node2D
 ## 전장 사건의 바닥 그림 (EventArtData, 31): 예고 동안 "여기"가 차오르고 → 친 뒤(남는 동안) 온 힘 → 끝나면 꼬리부터 걷힌다.
-## 그림의 자리 = 맞는 자리 (둘레만 들쭉날쭉: 바깥 8px, 안 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
+## 그림의 자리 = 맞는 자리 (눈보라는 같은 타원 식에 둘레 3할이 바람결로 풀림, 소용돌이는 둘레만 들쭉날쭉: 바깥 8px, 안 14px까지, 눈사태는 바깥으로 40px까지 부풀고 안은 14px까지). Arena 바닥 층이라 몸과 적의 예고 아래. 시뮬(GameTime.clock)에는 없음.
 ## 그리기: 자리마다 바닥 하나 (눈사태는 EventSlide가 하나 더). 난수는 VfxRng.
 
 const WIND := preload("res://shaders/event_wind.gdshader")
@@ -9,6 +9,7 @@ const SHADE := preload("res://shaders/event_snowfall.gdshader")
 const WHIRL := preload("res://shaders/event_whirl.gdshader")
 const BODIES := 12  ## event_wind의 bodies 수
 const OUT := 10.0  ## 들쭉날쭉한 둘레 몫의 여유 px
+const OUT_SNOW := 44.0  ## 눈사태: 둘레가 맞는 자리 밖으로 부푼다 (event_snowfall의 OUT 40)
 
 var ev: BattleEvent
 var d: EventArtData
@@ -42,7 +43,8 @@ func begin() -> void:
 	RenderingServer.canvas_item_set_draw_index(ev.get_canvas_item(), -1)  # 다른 장치(들불·불씨 예고) 아래에 (노드 차례는 그대로)
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("half_px", half())
-	m.set_shader_parameter("way", ev.data.linger_wind.rotated(ev.angle).normalized() if ev.data.linger_wind != Vector2.ZERO else Vector2.DOWN)
+	m.set_shader_parameter("corner", ev.data.corner)
+	m.set_shader_parameter("way", Vector2.from_angle(turn()) if ev.data.shape == BattleEventData.Shape.ELLIPSE else Vector2.DOWN)
 	for s in _slides:
 		s.queue_free()
 	_slides.clear()
@@ -59,6 +61,11 @@ func strike() -> void:
 	struck = true
 	for s in _slides:
 		s.strike()
+
+
+## 그림이 도는 각: 타원만 사건 방향(바람)을 따라 돈다.
+func turn() -> float:
+	return ev.angle if ev.data.shape == BattleEventData.Shape.ELLIPSE else 0.0
 
 
 func half() -> Vector2:
@@ -107,12 +114,13 @@ func _look(delta: float) -> void:
 	var p := ev.host.player
 	if p and is_instance_valid(p):
 		at.append(p.global_position - ev.spots[0])
-	var box := Rect2(-half(), half() * 2.0).grow(60.0)
+	var h := half() + Vector2(60, 60)
+	var way := Vector2.from_angle(turn())
 	for e in ev.host.enemies():
 		if at.size() >= BODIES:
 			break
 		var q := (e as Node2D).global_position - ev.spots[0]
-		if box.has_point(q):
+		if EventPlan.ellipse(q, h, way) <= 1.0:
 			at.append(q)
 	while at.size() < BODIES:
 		at.append(Vector2(99999, 99999))
@@ -142,13 +150,13 @@ func _end() -> void:
 
 
 func _draw() -> void:
-	var h := half() + Vector2(OUT, OUT)
+	var h := half() + Vector2.ONE * (OUT_SNOW if d.kind == EventArtData.Kind.AVALANCHE else OUT)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for at in ev.spots:
 		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			pts.append(at + c * h)
-			uvs.append(c * h)
+			pts.append(at + (c * h).rotated(turn()))
+			uvs.append((c * h).rotated(turn()))
 	if pts.is_empty():
 		return
 	var cols := PackedColorArray()

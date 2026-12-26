@@ -69,7 +69,7 @@ static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: G
 	ctx.shake(lerpf(0.08, 0.25, k))
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 4.0 * k, lerpf(1.2, 0.8, k))
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, l.splash_radius), from):  # 길 끝(기술을 낸 자리)에서 340 안, 화면 안
+	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, l.splash_radius), from):  # 길 끝(기술을 낸 자리)에서 340 안 (벽력돌파의 끝: 낙뢰의 480이 아니다), 화면 안
 		if struck.has(en.get_instance_id()) or not FoeMark.here(en):
 			continue
 		struck[en.get_instance_id()] = true
