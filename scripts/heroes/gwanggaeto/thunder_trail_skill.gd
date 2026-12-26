@@ -286,7 +286,7 @@ class TrailRun extends SkillRun:
 				var wide := skill.width
 				z.on_tick = func(_n: int) -> void:
 					if is_instance_valid(storm):
-						storm.field_tick(at, r, along, wide)
+						storm.field_tick(at, r, along, wide, z.interval if z._age + z.interval <= z.duration else 0.0)  # 마지막 뒤에는 남지 않는다
 			ctx.add_to_world(z, at)
 		finished = true
 		return finished

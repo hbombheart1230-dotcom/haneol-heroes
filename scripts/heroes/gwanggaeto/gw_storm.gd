@@ -36,6 +36,7 @@ const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_tim
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
 var _run_until := -1.0  # 그 벼락이 다 꺼지는 때
+var _rest := Vector3.ZERO  # 가는 줄이 이어받는 때, 그때부터 남는 때까지, 길의 폭
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
 var _shafts: GwStormLayer
@@ -118,6 +119,9 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
+	if _now >= _rest.x and _now < _rest.y:  # 식는 벼락의 줄기를 가는 줄이 이어받는다 (처음부터 가늘게)
+		_low.put(_last_run[0], _now, FALL + 0.05, _look(_last_run[1], _rest.z), 4.0, _thick(beat_w(_rest.z), _rest.z) + HOLD, FALL + 0.05 + _rest.y - _now)
+		_rest = Vector3.ZERO
 	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _low_stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
@@ -214,8 +218,7 @@ static func path_again(stroke: Array, i: int, width: float) -> Array:
 	return [Transform2D(xf.x, xf.x.orthogonal() * side * (_fit(n, xf.x.length(), width) if width >= FILL_FROM else 1.0), xf.origin), n]
 
 
-## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐
-## (32, 사용자 "29의 붓 하나": 그물을 옆으로 벌려 채우면 줄기가 길 밖에 따로 눕고, 줄 셋은 따로 노는 벼락으로 읽혔다).
+## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐 (32, 사용자 "29의 붓 하나").
 func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
 	_run_until = _now + 0.5
@@ -275,10 +278,10 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 
 
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
-## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
-## 모두 몸 아래 땅에, 길 방향으로만 흐른다 (12-25 메인: 돌려 가며 가로지르던 큰 벼락이 적을 덮었다). 맞는 곳은 둥그니
-## 넓은 벼락부터는 칠 때마다 달려간 그 획이 같은 길에서 다시 번쩍이고, 원 안은 흩은 갈라짐 셋으로 채운다.
-func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0) -> void:
+## (그것은 '벼락 길'). at = 길 가운데, r = 지대 반경, dir = 길 방향. 모두 몸 아래 땅에, 길 방향으로만 흐른다 (가로지르면 적을 덮었다).
+## 맞는 곳은 둥그니 넓은 벼락부터는 칠 때마다 달려간 그 획이 다시 번쩍이고, 원 안은 흩은 갈라짐 셋으로 채운다.
+## hold = 다음에 칠 때까지 (초): 벼락이 식으면 그 줄기가 가는 줄로 이어받는다 (path_beat와 같다).
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0, hold: float = 0.0) -> void:
 	var fill := width >= FILL_FROM
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
 	_count += 1
@@ -286,6 +289,8 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 		_low.put(_along(at - dir * r, at + dir * r), _now, 0.0, VfxRng.range_i(0, GwStormMesh.RUNS - 1), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)
 	elif _now >= _run_until:  # 달려간 그 획이 몸 아래에서 다시 (아직 서 있으면 겹치지 않는다: 한때 벼락은 하나)
 		_low.put(_last_run[0], _now, 0.0, _look(_last_run[1], width), 4.0, _thick(beat_w(width), width), 0.3)
+	if fill and _last_run:
+		_rest = Vector3(_run_until - 0.04 if _now < _run_until else _now + 0.26, _now + hold + FALL, width)
 	for i in 3:
 		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * width * VfxRng.range_f(-0.24, 0.24)
 		if fill:

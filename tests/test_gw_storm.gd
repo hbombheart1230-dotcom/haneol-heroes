@@ -219,6 +219,19 @@ func test_the_trunk_stays_between_the_beats() -> void:
 			assert_int(s._runs.live()).is_between(1, 2)
 	s._process(0.1)
 	assert_int(s._runs.live()).is_equal(0)
+	s.path_run(Vector2.ZERO, Vector2(200, 0), 160.0, stroke, true)
+	s._process(0.3)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35)  # 쾅이 서 있는 동안 친 지대: 꺼질 때 가는 줄이 이어받는다
+	assert_int(s._low.live()).is_equal(0)
+	for f in 10:
+		s._process(0.033)
+		assert_int(s._runs.live() + s._low.live()).is_between(1, 2)
+	s._process(0.03)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35)
+	s._process(0.34)
+	assert_int(s._low.live()).is_equal(1)  # 다음에 칠 때까지
+	s._process(0.1)
+	assert_int(s._low.live()).is_equal(0)
 
 
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
