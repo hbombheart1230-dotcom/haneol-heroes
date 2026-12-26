@@ -40,4 +40,4 @@ extends Resource
 ## 획 굵기 (잔 칼은 휜 폭의 몫, 막타는 반지름의 몫)와 붓 안쪽 물빛 (울돌목 휜 획과 같은 색).
 @export var brush_w: float = 0.9
 @export var last_w: float = 0.2
-@export var brush_ink: Color = Color(0.5, 0.6, 0.78, 1)
+@export var brush_ink: Color = Color.WHITE

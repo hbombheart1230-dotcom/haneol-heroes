@@ -88,9 +88,14 @@ static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> 
 				fn.call(fx, 0.0))
 
 
+## 순신 기술의 한 붓: 파도격이 쓰는 물결 그림 (흰 물마루 + 쪽빛 몸). 회색 매화 붓(brush_stroke)이 아니다 (12-26 잿빛).
+static func wave() -> Texture2D:
+	return load("res://assets/vfx/wave_band.png") as Texture2D
+
+
 ## 파도 붓 재료: 울돌목 휜 획과 같은 붓 그림·띠 값. 없으면 (붓 값이 없는 판·시험) null → 예전 벤 자국 부품.
 static func brush() -> Array:
-	var art := Feedback.feel_data().stroke_art if Feedback.instance else null
+	var art := wave() if Feedback.instance else null
 	var hit := YiFinisherFrame.get_default().swing_hit
 	return [art, hit] if art != null and hit != null and YiSwingStroke.on() else []
 

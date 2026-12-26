@@ -38,7 +38,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_blade.png" id="wave_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/yi_sun_sin.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="art_brush_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="art_brush_blade"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wave_band"]
@@ -266,7 +266,7 @@ damage = 60
 knockback = 520.0
 cone_deg = 140.0
 straight_deg = 140.0
-bow_ink = Color(0.5, 0.6, 0.78, 1)
+bow_ink = Color(1, 1, 1, 1)
 cuts = 3
 cut_gap = 0.08
 more_gap = 0.08

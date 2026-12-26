@@ -267,7 +267,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
 func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
-	var art := Feedback.feel_data().stroke_art
+	var art := YiCrescentFx.wave()
 	if YiSwingStroke.on() and art:
 		YiSwingStroke.strip(ctx, art, a, b, w * 2.4, cut_time, 0.05)
 	else:
@@ -276,7 +276,7 @@ func draw_cut(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 
 ## 벌어진 부채의 휜 칼 획. 못 그리면 (붓 띠 값이 없는 판) false → 곧은 줄.
 func _bow_cut(ctx: SkillContext, center: Vector2, dir: Vector2, side: float, w: float, tilt: float) -> bool:
-	var art := Feedback.feel_data().stroke_art
+	var art := YiCrescentFx.wave()
 	var hit := YiFinisherFrame.get_default().swing_hit
 	if not YiSwingStroke.on() or art == null or hit == null:
 		return false
