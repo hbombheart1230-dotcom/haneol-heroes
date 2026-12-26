@@ -1617,8 +1617,8 @@ msgstr "Ink winds around the strongest foe\nand squeezes tight"
 msgid "매화 · 튀는 꽃잎"
 msgstr "Plum · Leaping Petals"
 
-msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
-msgstr "Plum branches leap foe to foe\nand bloom on each"
+msgid "둘러 핀 매화 가지에서\n꽃잎이 옆 적으로 거듭 튄다"
+msgstr "Petals leap foe to foe\nfrom the ring of plum branches"
 
 msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
 msgstr "Petals gather over the strongest foe\nand pour down like rain"
