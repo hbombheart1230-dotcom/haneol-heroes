@@ -111,3 +111,14 @@ func _charge() -> void:
 		_sim.charge.tick(_sim, [_sim.boss], false, 1.0 / 60.0, false)
 	assert_bool(_sim.caster.is_gesture_charging()).is_true()
 	BotLift.begin(_sim)
+
+
+## 봇 23 = 봇 22.1의 것 + 바로잡기 여덟. 적은 값이 먼저.
+func test_bot_23_turns_on_the_eight() -> void:
+	assert_str(BotHands.base_of("v23persona7")).is_equal("persona7")
+	for k: String in ["HH_BOT_LIFT", "HH_BOT_TAP", "HH_BOT_REDASH", "HH_BOT_HIDDEN", "HH_BOT_TRACK", "HH_BOT_HEAR", "HH_BOT_RESEE", "HH_BOT_WALKHAND"]:
+		assert_str(BotVersion.pick("", k, true, true, true)).is_equal("1")
+		assert_str(BotVersion.pick("", k, true, true)).is_equal("")
+		assert_str(BotVersion.pick("0", k, true, true, true)).is_equal("0")
+	assert_str(BotVersion.pick("", "HH_BOT_SHOWN", true, true, true)).is_equal("1")
+	assert_str(BotVersion.pick("", "HH_BOT_ARROW", true, true, true)).is_equal("1")

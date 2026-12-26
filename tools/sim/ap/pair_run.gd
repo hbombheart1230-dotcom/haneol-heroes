@@ -17,6 +17,7 @@ const ARMS := {
 	"arrow": {"HH_BOT_ARROW": "1"},
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
+	"bot23": {"ver": "v23"},  # 봇 23: 손과 눈 바로잡기 여덟 (BotVersion.AT_23)
 	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
 	"tap": {"ver": "v221", "HH_BOT_TAP": "1"},  # 톡이 모으기 시작을 늦춘다
 	"redash": {"ver": "v221", "HH_BOT_REDASH": "1"},  # 못 나간 내닫기를 다시
@@ -29,6 +30,7 @@ const ARMS := {
 	"track": {"HH_BOT_TRACK": "1"},  # 겨눔을 늦게 따라가고 화면 밖은 모름 (BotSight)
 	"hear": {"HH_BOT_HEAR": "1"},  # 난 소리만 들음 (BotHear)
 	"eyes": {"HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1", "HH_BOT_RESEE": "1"},  # 넷 다
+	"walkhand": {"HH_BOT_WALKHAND": "1"},  # 걷는 손: 쥐는 시간·방향·끝 짐작 오차 (BotWalkHand)
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},

@@ -298,6 +298,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	if BotFloorShown.ON:
 		d["shown"] = BotFloorShown.held
 	d["lift"] = BotLift.report(_bot)
+	if BotWalkHand.ON:
+		d["walk_hand"] = BotWalkHand.c
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c
 	d["crowd"] = BotHitWhy.crowd
