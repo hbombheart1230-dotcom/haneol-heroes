@@ -19,6 +19,7 @@ const ARMS := {
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
 	"bot23": {"ver": "v23"},  # 봇 23: 손과 눈 바로잡기 여덟 (BotVersion.AT_23)
 	"bot24": {"ver": "v24"},  # 봇 24: 사람보다 빠르던 손 둘을 잰 값으로 (BotPace)
+	"bot24b": {"ver": "v24", "HH_BOT_TAPSENSE": "1"},  # 제 손이 느린 줄 알고 고른다 (BotTapSense)
 	"noflickgap": {"ver": "v24", "HH_BOT_FLICKGAP": "0"},  # 봇 24에서 하나씩 뺌
 	"nowalktap": {"ver": "v24", "HH_BOT_WALKTAP": "0"},
 	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
