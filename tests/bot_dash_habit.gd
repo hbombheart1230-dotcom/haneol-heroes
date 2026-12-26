@@ -110,7 +110,7 @@ static func approach(bot: StageSim, e: Enemy, now: float) -> void:
 	var p := bot.player
 	if e == null or p.is_dashing() or busy(now) or now < _out_until:
 		return
-	var to := e.global_position - p.global_position
+	var to := BotSight.at(e) - p.global_position
 	var w := window(bot.dash_attack_range, BotHands.f("reach")) if on("leave") else bot.dash_attack_range
 	if to.length() < w.x or to.length() > w.y:
 		return
@@ -149,7 +149,7 @@ static func tick(bot: StageSim, near: Enemy, boss: Enemy, seen: Array, act: Stri
 	if now < _out_until and act == "":
 		c["out_s"] += BotDecision.DT
 		return "hold"
-	if near.global_position.distance_to(p.global_position) > bot.want + NEAR or (boss != null and BossBreak.broken(boss)):  # 무력화 동안은 붙어서 팬다. 시간은 곁에 있던 것만 이어 센다 (벌어질 때마다 0으로 돌리니 빠지기가 판마다 0~3번뿐이었다, 12-25)
+	if BotSight.at(near).distance_to(p.global_position) > bot.want + NEAR or (boss != null and BossBreak.broken(boss)):  # 무력화 동안은 붙어서 팬다. 시간은 곁에 있던 것만 이어 센다 (벌어질 때마다 0으로 돌리니 빠지기가 판마다 0~3번뿐이었다, 12-25)
 		return ""
 	_near_s += BotDecision.DT
 	if _near_s < BotHands.f("stay_s") * BotRng.range_f(&"dh_stay", [_near_n], 0.6, 1.4):
@@ -179,7 +179,7 @@ static func _watch_hit(now: float) -> void:
 ## 적에게서 멀어지는 쪽. 내닫아 닿을 자리가 알아챈 예고·장판·막힌 곳이면 옆으로, 다 막혔으면 ZERO (안 빠짐).
 static func _away(bot: StageSim, near: Enemy, boss: Enemy, seen: Array) -> Vector2:
 	var p := bot.player
-	var dir := (p.global_position - near.global_position).normalized()
+	var dir := (p.global_position - BotSight.at(near)).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.DOWN
 	for deg in TURNS:

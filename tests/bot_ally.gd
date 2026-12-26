@@ -86,11 +86,11 @@ static func pressing(now: float) -> bool:
 	if is_instance_valid(_press):
 		if now >= _down_at:
 			_down_at = INF
-			_press.call(&"handle_touch", FINGER, _press.call(&"center"), true, now)
+			BotSwap.real(Callable(_press, &"handle_touch").bind(FINGER, _press.call(&"center"), true, now))
 		elif now >= _up_at:
 			_up_at = INF
 			var before := _left(_press)
-			_press.call(&"handle_touch", FINGER, _press.call(&"center"), false, now)
+			BotSwap.real(Callable(_press, &"handle_touch").bind(FINGER, _press.call(&"center"), false, now))
 			if _left(_press) < before:
 				c["calls"].append(_why)
 			else:
@@ -126,7 +126,7 @@ static func consider(bot: StageSim, list: Array, wave: String, now: float) -> bo
 	var boss := false
 	var captain := false
 	for e: Enemy in list:
-		if e.data and view.has_point(e.global_position):
+		if e.data and view.has_point(BotSight.at(e)):
 			foes += 1
 			boss = boss or e.data.is_boss
 			captain = captain or e.data.boss_feel != null

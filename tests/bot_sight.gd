@@ -17,14 +17,21 @@ static var TRACK: bool = BotVersion.ask("HH_BOT_TRACK") == "1"
 ## 실제로 일한 수: HIDDEN = order 차례가 바뀐 틱 · center 안 보이는 가운데를 짚어 쓴 판단 · cover 화살 비킬 자리를 어림 넓이로 본 수.
 ## TRACK = lag 늦은 겨눔을 쓴 판단 · frozen 화면 밖이라 멈춘 틱 · far 안 보이는 적 대신 보이는 적을 고른 틱 · flash 못 본 번쩍(틱) · veil 화면 밖 적의 거리를 모르고 정한 틱.
 static var c := {}
+static var _bot: StageSim = null  ## 지금 판단하는 봇 (판단 밖에서는 null: at은 진짜 자리)
+static var _spot := {}  ## 이 틱에 아는 자리: 물체 번호 → 자리
+static var _last := {}  ## 마지막에 본 자리: 물체 번호 → [자리, 때]
 static var _seen: Array = []
 static var _now := 0.0
+static var _now_at := 0.0
 static var _real: Array = []  # [공격, 출발점, 방향, 떨어질 자리]
 
 
 static func reset() -> void:
 	back()
 	_seen = []
+	_bot = null
+	_spot = {}
+	_last = {}
 	c = {"order": 0, "center": 0, "cover": 0, "lag": 0, "frozen": 0, "far": 0, "flash": 0, "veil": 0}
 
 
@@ -52,7 +59,7 @@ static func note(sim: BossSim, e: Enemy, a: EnemyAttack, inf: Dictionary, now: f
 		reset()
 	if not inf.has("me"):
 		inf["me"] = sim.player.global_position
-		inf["body"] = e.global_position
+		inf["body"] = at(e)
 	keep(inf, a, BotHands.b("offscreen") or SimHuman.visible(sim, e), now)
 
 
@@ -167,19 +174,58 @@ static func sort(out: Array, now: float) -> void:
 		did("order")
 
 
-## 누구에게 가고 언제 칠지 정하는 동안 화면 밖 적은 '그쪽 화면 끝 바로 바깥'에 있는 것으로 둔다: 어느 쪽인지는 대략 알아도 얼마나 먼지는 모른다
-## (게임은 예고 중인 화면 밖 적만 가장자리 쐐기로 알린다). 되돌리기는 BotDecision.tick이.
+## 봇이 아는 자리: 봇 코드가 적·화살의 자리를 읽는 단 하나의 길 (12-26, test_bot_reads가 다른 길을 막는다).
+## 보이면 (대장은 광폭 고리의 선만 보여도) 지금 자리. 안 보이면 마지막에 본 자리. 그 자리가 지금 화면 안인데 거기 없거나 한 번도 못 봤으면
+## 그쪽 화면 끝 바로 바깥 (대략의 방향은 안다고 둔다: 정해 둔 가정). 끄거나 판단하는 동안이 아니면 진짜 자리.
+static func at(n: Node2D) -> Vector2:
+	if _bot == null:
+		return n.global_position  # 참자리: 봇의 눈이 꺼졌거나 판단 밖
+	var id := n.get_instance_id()
+	if not _spot.has(id):
+		_spot[id] = _know(n, id)
+	return _spot[id]
+
+
+## 안 본 지 (초). 보이면 0, 한 번도 못 봤으면 INF.
+static func unseen_for(n: Node2D) -> float:
+	at(n)
+	return _now_at - float(_last[n.get_instance_id()][1]) if _last.has(n.get_instance_id()) else INF
+
+
+static func _know(n: Node2D, id: int) -> Vector2:
+	if FightSense.on_screen(_bot.spawner, n.global_position) != 0 or (n is Enemy and ring_seen(_bot, n as Enemy)):  # 참자리: 보이나 가리는 곳
+		_last[id] = [n.global_position, _now_at]  # 참자리: 보인다
+		return n.global_position  # 참자리: 보인다
+	if _last.has(id) and FightSense.on_screen(_bot.spawner, _last[id][0]) == 0:
+		return _last[id][0]
+	_last.erase(id)
+	var cam := _bot.spawner.get_viewport().get_camera_2d()
+	return edge_spot(_bot.player.global_position, n.global_position, CameraView.center(cam), _bot.spawner.view_half())  # 참자리: 방향만 쓴다
+
+
+## 판단을 시작한다 (BotDecision): 이 틱의 화면으로 모두 다시 본다.
+static func look(bot: StageSim, list: Array, now: float) -> void:
+	_spot = {}
+	_bot = bot if TRACK and not BotHands.b("offscreen") else null
+	_now_at = now
+	for e: Enemy in list:
+		at(e)
+
+
+## 판단이 끝났다.
+static func close() -> void:
+	_bot = null
+
+
+## 게임의 도움 함수를 거쳐 읽는 것까지 막는다: 판단하는 동안 화면 밖 적을 통째로 '아는 자리'에 놓아 둔다. 되돌리기는 BotDecision.tick이,
+## 손이 게임을 건드리는 순간의 진짜 값은 BotSwap.real이.
 static func veil(bot: StageSim, list: Array) -> void:
-	if not TRACK or BotHands.b("offscreen"):
-		return
-	var half: Vector2 = bot.spawner.view_half() if bot.spawner and bot.spawner.is_inside_tree() else Vector2.INF
-	var cam := bot.spawner.get_viewport().get_camera_2d() if half != Vector2.INF else null
-	if cam == null:
+	if _bot == null:
 		return
 	var n := BotSwap.mark()
 	for e: Enemy in list:
 		if not SimHuman.visible(bot, e):
-			BotSwap.move(e, edge_spot(bot.player.global_position, e.global_position, CameraView.center(cam), half))
+			BotSwap.move(e, at(e))
 	if BotSwap.mark() > n:
 		did("veil")
 

@@ -71,7 +71,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 	if now < _rest or p.is_dashing():
 		return false
 	if data.kind == BossDebuffData.Kind.BLIND:
-		if data.dash_clear_px > 0.0 and p.dash.is_full() and BotLift.dash(p, (at - boss.global_position).normalized()):
+		if data.dash_clear_px > 0.0 and p.dash.is_full() and BotLift.dash(p, (at - BotSight.at(boss)).normalized()):
 			c["blind"] += 1
 			_rest = now + AGAIN
 		return false

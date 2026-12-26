@@ -109,9 +109,9 @@ static func watch(p: Player, list: Array, dt: float) -> void:
 	for e: Enemy in list:
 		if e.data == null or not e.data.is_elite or e.data.is_boss:
 			continue
-		var d := e.global_position.distance_to(pos)
+		var d := e.global_position.distance_to(pos)  # 참자리: 셈만
 		n += 1
-		mid += e.global_position
+		mid += e.global_position  # 참자리: 셈만
 		close += 1 if d <= CLOSE else 0
 		if d < low:
 			low = d

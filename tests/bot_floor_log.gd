@@ -39,7 +39,7 @@ static func tick(bot: StageSim, boss: Enemy, dt: float) -> void:
 	c["patch_n"] += tree.get_nodes_in_group(GroundPatch.GROUP).size() * dt
 	var free := 0
 	for i in SPOTS:
-		var q2 := boss.global_position + Vector2.RIGHT.rotated(TAU * i / SPOTS) * bot.want
+		var q2 := boss.global_position + Vector2.RIGHT.rotated(TAU * i / SPOTS) * bot.want  # 참자리: 셈만
 		if SimFloor.walkable(p, q2) and not SimFloor.danger(tree, q2, p.body_radius):
 			free += 1
 	c["free"] += float(free) / SPOTS * dt
@@ -56,7 +56,7 @@ static func on_hit(bot_player: Player, name: String, amount: int, boss: Variant,
 	var h: Dictionary = hit[name]
 	h["n"] += 1
 	h["dmg"] += amount
-	h["dist"] += bot_player.global_position.distance_to((boss as Enemy).global_position) if boss != null else 0.0
+	h["dist"] += bot_player.global_position.distance_to((boss as Enemy).global_position) if boss != null else 0.0  # 참자리: 셈만
 	h["fz"] += 1 if frenzy else 0
 	h["in"] += 1 if SimFloor.danger(bot_player.get_tree(), bot_player.global_position, bot_player.body_radius) else 0
 	h["esc"] += 1 if escaping else 0

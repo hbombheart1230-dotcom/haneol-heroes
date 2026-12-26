@@ -51,12 +51,12 @@ static func shake(bot: StageSim, list: Array, mode: String) -> void:
 				_swap(a, &"aim_dir", a.aim_dir.orthogonal())
 				_swap(a, &"target_point", a.target_point + Vector2(0, 90))
 		if has(mode, "off") and out and not BotSight.ring_seen(bot, e):
-			BotSwap.move(e, outward(e.global_position, bot.player.global_position))
+			BotSwap.move(e, outward(e.global_position, bot.player.global_position))  # 참자리: 관문이 흔드는 곳
 			shaken += 1
 	if has(mode, "arrow") and bot.spawner != null:
 		for n in bot.spawner.get_children():
-			if n is EnemyArrow and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) == 0:
-				BotSwap.move(n, outward((n as Node2D).global_position, bot.player.global_position))
+			if n is EnemyArrow and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) == 0:  # 참자리: 관문이 흔들 화살 고르기
+				BotSwap.move(n, outward((n as Node2D).global_position, bot.player.global_position))  # 참자리: 관문이 흔드는 곳
 				shaken += 1
 				_swap(n, &"direction", ((n as EnemyArrow).direction as Vector2).orthogonal())
 
@@ -85,7 +85,7 @@ static func _swap(o: Object, key: StringName, v: Variant) -> void:
 static func world(bot: StageSim, list: Array) -> int:
 	var s: Array = [bot.player.health.current, bot.player.global_position]
 	for e: Enemy in list:
-		s.append_array([e.global_position, e.health.current])
+		s.append_array([e.global_position, e.health.current])  # 참자리: 관문의 세계 도장
 	return s.hash()
 
 
@@ -105,7 +105,7 @@ static func _trace(bot: StageSim, list: Array, wave: String, tap: Array, w: int)
 			what.append("%s@%s" % ["앎" if BotEyes.floor_known(see, EnemyAttack.now_sec()) else "모름", (BotSight.view(see, EnemyAttack.now_sec())[2] as Vector2).round()])
 	for e: Enemy in list:
 		if e.has_meta(FrenzyRing.META):
-			what.append("고리[대장 %.0fpx %s, 선 %s]" % [e.global_position.distance_to(p.global_position), "화면 안" if SimHuman.visible(bot, e) else "화면 밖", "보임" if BotSight.ring_seen(bot, e) else "안 보임"])
+			what.append("고리[대장 %.0fpx %s, 선 %s]" % [e.global_position.distance_to(p.global_position), "화면 안" if SimHuman.visible(bot, e) else "화면 밖", "보임" if BotSight.ring_seen(bot, e) else "안 보임"])  # 참자리: 관문의 기록
 	_n += 1
 	_out.store_line("%d %.3f %.3f %.3f %.3f %.2f %.2f %s %s %d %.3f %s | %d %s 적 %d %s" % [_n, p.global_position.x, p.global_position.y, p.move_input.x, p.move_input.y,
 		p.facing.x, p.facing.y, p.is_dashing(), bot.charge.holding(), bot.charge.casts, float(tap[0]), bot.caster.is_counter_open(), w, wave, list.size(), " ".join(what) + " " + BotDecision.said])

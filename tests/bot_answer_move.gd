@@ -106,7 +106,7 @@ static func _lob(boss: Enemy, p: Player, now: float) -> bool:
 	var left := float(g["land"]) + t_err([BotAnswer.windows, gi]) - now  # 보이는 그림으로 어림한 남은 때 (받는 창 길이는 모름)
 	var at := _go(p, spot, l.data.lob_radius * STAND, left > LOB_FAR)  # 늦으면 내닫기를 아낀다 (되받는 데 써야 함)
 	if at and left <= LOB_LEAD and not p.is_dashing() and p.dash.can_consume():
-		BotLift.dash(p, aim((boss.global_position - p.global_position).normalized(), [BotAnswer.windows, gi]))
+		BotLift.dash(p, aim((BotSight.at(boss) - p.global_position).normalized(), [BotAnswer.windows, gi]))
 	return true
 
 
@@ -152,16 +152,16 @@ static func _lasso(boss: Enemy, p: Player, now: float) -> bool:
 		_lasso_side = 1.0
 		_lasso_dashed = false
 		_lasso_turn = 0.0
-		_lasso_ang = (p.global_position - boss.global_position).angle()
-		latch.append([snappedf(p.global_position.distance_to(boss.global_position), 1.0), p.dash.charges])
-	var off := p.global_position - boss.global_position
+		_lasso_ang = (p.global_position - BotSight.at(boss)).angle()
+		latch.append([snappedf(p.global_position.distance_to(BotSight.at(boss)), 1.0), p.dash.charges])
+	var off := p.global_position - BotSight.at(boss)
 	_lasso_turn += angle_difference(_lasso_ang, off.angle())
 	_lasso_ang = off.angle()
 	if not noticed("lasso%d" % BotAnswer.windows, [BotAnswer.windows, 0], now):
 		return false  # 걸린 것을 아직 못 알아챘다: 평소대로 싸운다
 	var out := off.normalized()
 	var along := out.orthogonal() * _lasso_side
-	var ahead := boss.global_position + out.rotated(-0.5 * _lasso_side) * 222.0
+	var ahead := BotSight.at(boss) + out.rotated(-0.5 * _lasso_side) * 222.0
 	if not SimFloor.walkable(p, ahead) and absf(_lasso_turn) < 0.6:
 		_lasso_side = -_lasso_side
 		along = -along
@@ -180,8 +180,8 @@ static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 		return false
 	var spot: Vector2 = b.get("spot")
 	var pos := p.global_position
-	var clear_way := Geometry2D.get_closest_point_to_segment(boss.global_position, pos, spot).distance_to(boss.global_position) > 130.0
-	p.set_move_input(Vector2.ZERO if clear_way else (pos - boss.global_position).normalized().rotated(0.9))
+	var clear_way := Geometry2D.get_closest_point_to_segment(BotSight.at(boss), pos, spot).distance_to(BotSight.at(boss)) > 130.0
+	p.set_move_input(Vector2.ZERO if clear_way else (pos - BotSight.at(boss)).normalized().rotated(0.9))
 	for n in boss.get_parent().get_children():
 		if not (n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT)):
 			continue
@@ -191,7 +191,7 @@ static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 		var k := [BotAnswer.windows, int(_order[id])]
 		if not noticed("arrow%d" % id, k, now) or not clear_way or p.is_dashing():
 			continue
-		if (n as Node2D).global_position.distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
+		if BotSight.at(n).distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
 			BotLift.dash(p, aim((spot - pos).normalized(), k))
 	return true
 
@@ -224,10 +224,10 @@ static func _reflect(boss: Enemy, p: Player, now: float) -> bool:
 		if not noticed("arrow%d" % id, k, now):
 			continue
 		var lift: float = a.call(&"lift") if a.has_method(&"lift") else 0.0
-		if reflect_due(a.global_position.distance_to(pos), lift, ARROW_NEAR - a.speed * t_err(k)) and p.dash.can_consume():
-			BotLift.dash(p, aim((a.global_position - pos).normalized(), k))
+		if reflect_due(BotSight.at(a).distance_to(pos), lift, ARROW_NEAR - a.speed * t_err(k)) and p.dash.can_consume():
+			BotLift.dash(p, aim((BotSight.at(a) - pos).normalized(), k))
 			return true
-	var to := pos - boss.global_position
+	var to := pos - BotSight.at(boss)
 	if to.length() < REFLECT_BACK:
 		var pd := BotRingLeave.pick_dir(to.normalized() if to.length() > 1.0 else Vector2.DOWN, func(v: Vector2) -> bool: return SimFloor.walkable(p, pos + v * BotRingLeave.STEP), 0.0)
 		p.set_move_input(pd[0])

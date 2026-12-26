@@ -19,6 +19,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var n := BotSwap.mark()
 	var done := _tick(bot, list, wave, tap, r)
 	BotSwap.back_to(n)
+	BotSight.close()
 	BotLift.finish(bot, EnemyAttack.now_sec())
 	return done
 
@@ -32,6 +33,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 		if e.data and e.data.is_boss:
 			boss = e
 			bosses.append(e)
+	BotSight.look(bot, list, now)  # 봇 23: 이 틱에 아는 자리 (BotSight.at)
 	boss = BotTwoBoss.boss_of(bosses, boss, p, now)  # 대장 둘 (적장 사냥): HH_BOT_TWO=1에서만 바꾼다
 	if boss:
 		bot.boss = boss
@@ -44,6 +46,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 	BotHitWhy.wave = wave
 	BotHitWhy.watch(p, list, DT)
 	BotShadow.watch(p, list, now)
+	BotSight.veil(bot, list)  # 여기부터 화면 밖 적은 아는 자리에 있다 (위는 셈뿐)
 	var seen := BotEyes.update(bot, list, now)
 	var arrows := BotArrow.look(bot, list, seen.size(), now) if BotArrow.ON and BotHands.b("dodge") else []  # 봇 22: 다른 일을 하는 동안에도 화살은 본다
 	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
@@ -97,7 +100,6 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 		p.set_move_input(Vector2.ZERO)
 		BotMetrics.walk_step(false, p)
 		return true
-	BotSight.veil(bot, list)  # 봇 23: 여기부터 화면 밖 적은 얼마나 먼지 모른다
 	var target: Enemy = BotTarget.pick(bot, list, boss, boss if boss else bot._nearest(BotSight.shown(bot, list)), now)  # 봇 22-사람: 누구에게 가나 (방식이 없으면 앞 봇 그대로)
 	var hop := ""
 	if BotDashHabit.on():  # 봇 18: 맞고 빠지기 · 치고 빠지기 (피할 일·답·고리가 먼저)
@@ -117,7 +119,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 				bot._approach(add)
 			elif not BotAnswer.solving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
 				p.set_move_input(Vector2.ZERO)
-				p.facing = (boss.global_position - p.global_position).normalized()
+				p.facing = (BotSight.at(boss) - p.global_position).normalized()
 		elif boss and target == boss:
 			_close_in(bot, boss)
 		else:
@@ -129,7 +131,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 				bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
-		p.facing = (target.global_position - p.global_position).normalized()
+		p.facing = (BotSight.at(target) - p.global_position).normalized()
 	BotMetrics.walk_step(act == "walk", p)
 	# 한 엄지 (astra 12-23 2번, 2차): 답을 풀러 실제로 걷는 동안만 (낙관·침 자리, 답 물체·군기로) 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음,
 	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
@@ -145,13 +147,13 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 		bot.aim = null if not boss else (boss if BotTarget.on() and ans == null else target)  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and not BotLift.away(now) and BotHands.b("charge") and bot.charge.tick(bot, BotSight.shown(bot, list), false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
 	BotLift.let_go(bot, now)
-	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
+	BotSwap.real((r["_tell"] as TellLog).tick.bind(wave, list, p, charging, bot.tap_range))  # 셈은 진짜 자리로
 	tap[0] -= DT
 	var may := (SimHuman.may_hit(boss, now) if boss else true) and not hush
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
 	var reach: Enemy = bot._nearest(list) if BotTarget.on() and ans == null else target  # 가는 길에 닿는 적도 친다
 	if target and act != "walk" and not busy and not BotLift.away(now) and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
-			and p.global_position.distance_to(reach.global_position) <= bot.tap_range:
+			and p.global_position.distance_to(BotSight.at(reach)) <= bot.tap_range:
 		tap[0] = float(BotHands.P.get("tap_gap", BossSim.TAP_GAP))
 		tap_like_player(bot.caster)
 		BotLift.tapped(bot.caster)
@@ -185,7 +187,7 @@ static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
 
 ## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).
 static func _close_in(bot: StageSim, boss: Enemy) -> void:
-	var to := boss.global_position - bot.player.global_position
+	var to := BotSight.at(boss) - bot.player.global_position
 	if to.length() > bot.want:
 		bot.player.set_move_input(BotFloorSee.safe_dir(bot.player, to.normalized()) if BotHands.b("dodge") else to.normalized())
 	else:
@@ -290,8 +292,8 @@ static func _mark_escape(marks: Array, pos: Vector2, fallback: Vector2) -> Vecto
 	for m: BossMark in marks:
 		if is_instance_valid(m) and m.contains(pos):
 			if m.data.shape == BossMarkData.Shape.BAND:
-				return SimDodge.side(m.dir, pos - m.global_position)
-			var o := pos - m.global_position
+				return SimDodge.side(m.dir, pos - m.global_position)  # 참자리: 바닥에 그려진 표시
+			var o := pos - m.global_position  # 참자리: 바닥에 그려진 표시
 			return o.normalized() if o.length_squared() > 1.0 else Vector2.RIGHT
 	return fallback
 

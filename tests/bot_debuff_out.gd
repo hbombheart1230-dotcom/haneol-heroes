@@ -63,7 +63,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 		return kind
 	if kind == "tether":
 		if not p.is_dashing() and p.dash.can_consume():
-			var away: Vector2 = run.call(&"way_out") if run.has_method(&"way_out") else p.global_position - boss.global_position  # 방패 우리(29)는 틈으로
+			var away: Vector2 = run.call(&"way_out") if run.has_method(&"way_out") else p.global_position - BotSight.at(boss)  # 방패 우리(29)는 틈으로
 			var dir := away.normalized() if away.length_squared() > 1.0 else Vector2.DOWN
 			if BotLift.dash(p, dir.rotated(deg_to_rad(BotRng.range_f(&"debuff_aim", [_n], -BotHands.f("aim_err"), BotHands.f("aim_err"))))):
 				c["tether_dash"] += 1

@@ -53,7 +53,17 @@ static func landing(a: EnemyAttack, pos: Vector2, dash_px: float) -> Vector2:
 
 
 ## 새로 볼 예고 하나 (BotEyes, 놓치지 않은 것만): 앞 판단 때문에 더 기다릴 시간 (초). 끄면 셈만 하고 0.
+## 아직 안 드러난 떨어질 자리는 짚은 자리로 본다 (HH_BOT_HIDDEN).
 static func meet(info: Dictionary, a: EnemyAttack, pos: Vector2, dash_px: float, now: float) -> float:
+	var n := BotSwap.mark()
+	if BotSight.HIDE and info.get("e") != null and BotSight.unseen_spot(a):
+		BotSwap.put(a, &"target_point", BotSight.guess_center(a.data, BotSight.at(info["e"]), pos))
+	var wait := _meet(info, a, pos, dash_px, now)
+	BotSwap.back_to(n)
+	return wait
+
+
+static func _meet(info: Dictionary, a: EnemyAttack, pos: Vector2, dash_px: float, now: float) -> float:
 	if c.is_empty():
 		reset()
 	if bool(info["missed"]) or not SimDodge.sees(a, pos):

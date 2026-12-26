@@ -66,7 +66,7 @@ static func boss_of(bosses: Array[Enemy], last: Enemy, p: Player, now: float) ->
 		var near := INF
 		for b in bosses:
 			var r := BotRingLeave.ring_r(b)
-			var d := b.global_position.distance_to(at)
+			var d := BotSight.at(b).distance_to(at)
 			if (r > 0.0 or BossFrenzyRoar.roaring(b)) and d < near and d < r + p.body_radius + BotRingLeave.FAR + 60.0:
 				near = d
 				out = b
@@ -94,7 +94,7 @@ static func _target(bosses: Array[Enemy], at: Vector2, now: float) -> Enemy:
 		var b := bosses[i]
 		if b.get_instance_id() == _aim_id:
 			cur = i
-		ds.append(b.global_position.distance_to(at))
+		ds.append(BotSight.at(b).distance_to(at))
 		hs.append(float(b.health.current) / maxf(float(b.health.max), 1.0) if b.health else 1.0)
 	if cur >= 0 and now < _look:
 		return bosses[cur]

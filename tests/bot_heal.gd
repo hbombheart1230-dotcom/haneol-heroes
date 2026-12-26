@@ -183,7 +183,7 @@ static func _clear(bot: BossSim, p: Player, seen: Array, boss: Enemy, q: Vector2
 			var mk := SimDodge._marks_of(bot, inf["e"])
 			if SimDodge._in_marks(mk, q) and not SimDodge._in_marks(mk, pos):
 				return false
-	if BotFloorSee.keep_out and boss != null and q.distance_to(BotRingLeave.middle(boss)) < BotRingLeave.safe + BotRingLeave.NEAR:
+	if BotFloorSee.keep_out and boss != null and q.distance_to(BotSight.at(boss)) < BotRingLeave.safe + BotRingLeave.NEAR:
 		return false
 	return not SimFloor.danger(p.get_tree(), q, p.body_radius) and SimFloor.walkable(p, q)
 

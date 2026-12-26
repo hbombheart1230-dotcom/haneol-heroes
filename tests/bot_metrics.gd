@@ -117,7 +117,7 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 		_boss_max = boss.health.max if boss.health else -1
 		if _boss_t0 < 0.0:
 			_boss_t0 = now
-		_dist_sum += _player.global_position.distance_to(boss.global_position)
+		_dist_sum += _player.global_position.distance_to(boss.global_position)  # 참자리: 셈만
 		_dist_n += 1
 		var st := int(boss.attack.state) if boss.attack else -1
 		if st == EnemyAttack.State.WINDUP and _boss_state != st and now - _boss_t0 <= SEQ_SECONDS:

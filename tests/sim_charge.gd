@@ -77,7 +77,7 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var near := _nearest(sim, list)
 	if near == null:
 		return false
-	var d := near.global_position.distance_to(sim.player.global_position)
+	var d := BotSight.at(near).distance_to(sim.player.global_position)
 	var hold := -1.0
 	var near_max := NEAR_MAX
 	var far := FAR
@@ -86,7 +86,7 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var head := _head(sim)
 	# 4번 칼바람: 졸병 물결은 예전 규칙 (멀리 무리에 쏘면 칼바람이 뛰어들어 벤다 — 통합 12-09 한산 물결 시험이 이 규칙 기준)
 	if close > 0.0 and head:  # 제자리 칼질 4번 (순신 칼바람 12-09): 우두머리·정예와 싸울 때는 사람처럼 그가 칼끝 안에 들 때 다 모아 쓴다
-		d = head.global_position.distance_to(sim.player.global_position)  # 곁의 졸병에 헛쓰지 않게 (경복궁·묵포도 셋)
+		d = BotSight.at(head).distance_to(sim.player.global_position)  # 곁의 졸병에 헛쓰지 않게 (경복궁·묵포도 셋)
 		near = head
 		if d > close:
 			return false
@@ -98,7 +98,7 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 		long = true
 	elif not (d > sim.tap_range and d <= near_max):
 		return false
-	sim.player.facing = (near.global_position - sim.player.global_position).normalized()
+	sim.player.facing = (BotSight.at(near) - sim.player.global_position).normalized()
 	sim.player.set_move_input(Vector2.ZERO)
 	if not (BotFinger.hold() if BotFinger.active() else BotSwap.real(c.gesture_down.bind(FINGER, Vector2.ZERO, sim._t))):
 		return false
@@ -133,7 +133,7 @@ static func _nearest(sim: BossSim, list: Array) -> Enemy:
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.health.is_dead():
 			continue
-		var d := e.global_position.distance_to(sim.player.global_position)
+		var d := BotSight.at(e).distance_to(sim.player.global_position)
 		if d < bd:
 			bd = d
 			best = e
@@ -145,6 +145,6 @@ static func _volley(sim: BossSim, list: Array) -> bool:
 	var n := 0
 	for e: Enemy in list:
 		if is_instance_valid(e) and not e.health.is_dead() and e.attack and e.attack.is_shoot() \
-				and e.global_position.distance_to(sim.player.global_position) <= e.attack.data.trigger_range:
+				and BotSight.at(e).distance_to(sim.player.global_position) <= e.attack.data.trigger_range:
 			n += 1
 	return n >= VOLLEY_COUNT

@@ -21,7 +21,6 @@ static var OLD: bool = OS.get_environment("HH_BOT_RING") == "old"
 static var out := false  ## 이 틱: 알아챘고 고리 밖에서 기다리는 중 (졸개는 침, 대장에는 안 붙음)
 static var safe := 0.0  ## 본 고리 반지름 + 영웅 몸 (이 밖이면 안 닿는다)
 static var c := {}
-static var mid := Vector2.INF  ## 아는 고리의 가운데. 봇 23 (HH_BOT_TRACK): 대장도 고리의 선도 화면 밖이면 마지막에 본 자리, 외침 뒤 한 번도 못 봤으면 INF (모름)
 static var _on := false
 static var _see := INF
 static var _t0 := 0.0
@@ -40,7 +39,6 @@ static func reset() -> void:
 	c = {"n": 0, "roar_s": 0.0, "in_s": 0.0, "out_t": 0.0, "out_n": 0, "dash": 0, "reenter": 0, "stuck": 0.0, "add_s": 0.0}
 	out = false
 	safe = 0.0
-	mid = Vector2.INF
 	_on = false
 	_going = false
 	_side = 0.0
@@ -95,11 +93,6 @@ static func pick_spot(spots: PackedVector2Array, boss_at: Vector2, at: Vector2, 
 	return best
 
 
-## 고리의 가운데로 아는 자리.
-static func middle(boss: Enemy) -> Vector2:
-	return mid if _on and mid != Vector2.INF else boss.global_position
-
-
 ## 기다리는 동안 칠 졸개 (없으면 null).
 static func pick_add(list: Array, boss: Enemy, at: Vector2) -> Enemy:
 	var adds: Array[Enemy] = []
@@ -107,8 +100,8 @@ static func pick_add(list: Array, boss: Enemy, at: Vector2) -> Enemy:
 	for e: Enemy in list:
 		if e != boss and is_instance_valid(e) and e.health and not e.health.is_dead():
 			adds.append(e)
-			spots.append(e.global_position)
-	var i := pick_spot(spots, middle(boss), at, safe)
+			spots.append(BotSight.at(e))
+	var i := pick_spot(spots, BotSight.at(boss), at, safe)
 	if i >= 0:
 		c["add_s"] += DT
 	return adds[i] if i >= 0 else null
@@ -134,14 +127,11 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 		_r = 0.0
 		_ever_out = false
 		_last_out = false
-		mid = Vector2.INF
-	if not BotSight.TRACK or BotHands.b("offscreen") or SimHuman.visible(bot, boss) or BotSight.ring_seen(bot, boss):
-		mid = boss.global_position
 	_r = maxf(_r, r_now)
-	if _r <= 0.0 or mid == Vector2.INF:
+	if _r <= 0.0:
 		return false
 	safe = _r + p.body_radius
-	var to := p.global_position - mid
+	var to := p.global_position - BotSight.at(boss)
 	var d := to.length()
 	var is_out := d >= safe
 	c["roar_s"] += DT

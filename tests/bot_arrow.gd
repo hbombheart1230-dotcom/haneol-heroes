@@ -40,7 +40,7 @@ static func look(bot: StageSim, list: Array, tells: int, now: float) -> Array:
 	var host: Node = bot.spawner if bot.spawner != null else ((list[0] as Node).get_parent() if not list.is_empty() else bot.player.get_parent())
 	var shots: Array = host.get_children().filter(func(n: Node) -> bool:
 		return n is EnemyArrow and not n.is_queued_for_deletion() and not n.has_meta(BossPilsalAnswer.SHOT) \
-				and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) != 0)
+				and FightSense.on_screen(bot.spawner, (n as Node2D).global_position) != 0)  # 참자리: 화면에 보이는 화살만
 	var out: Array = []
 	for a: EnemyArrow in shots:
 		var inf := _see(a, shots.size() + tells, now)
@@ -72,7 +72,7 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	var best: EnemyArrow = null
 	var soon := SOON
 	for a: EnemyArrow in known:
-		var w := path(a.global_position, a.direction, a.speed, p.global_position, _wide(a) + SPARE)
+		var w := path(a.global_position, a.direction, a.speed, p.global_position, _wide(a) + SPARE)  # 참자리: 화면에 보이는 화살만
 		if bool(w[0]) and float(w[1]) < soon:
 			soon = w[1]
 			best = a
@@ -82,9 +82,9 @@ static func tick(bot: StageSim, known: Array, seen: Array, now: float) -> String
 	if String(inf["plan"]) == "":
 		inf["plan"] = "walk" if BotThumb.walks(inf) else "dash"
 		c["threat"] += 1
-	var out := SimDodge.side(best.direction, p.global_position - best.global_position)
+	var out := SimDodge.side(best.direction, p.global_position - best.global_position)  # 참자리: 화면에 보이는 화살만
 	if String(inf["plan"]) == "walk":
-		var off := float(path(best.global_position, best.direction, best.speed, p.global_position, _wide(best))[2])
+		var off := float(path(best.global_position, best.direction, best.speed, p.global_position, _wide(best))[2])  # 참자리: 화면에 보이는 화살만
 		var walk := p.move_speed * minf(p.press_walk_mult, p._swing_mult if p._swing_left > 0.0 else 1.0) * BotThumb.walk_guess(inf)
 		for dir: Vector2 in [out, -out]:
 			var dist := _wide(best) + SPARE - (off if dir == out else -off)
@@ -120,7 +120,7 @@ static func _clear(p: Player, to: Vector2, own: EnemyArrow, known: Array, seen: 
 			return false
 	for a: EnemyArrow in known:
 		if a != own:
-			var w := path(a.global_position, a.direction, a.speed, to, _wide(a))
+			var w := path(a.global_position, a.direction, a.speed, to, _wide(a))  # 참자리: 화면에 보이는 화살만
 			if bool(w[0]) and float(w[1]) < SOON:
 				return false
 	return true

@@ -99,7 +99,7 @@ static func _look(bot: StageSim, list: Array, boss: Enemy) -> Array:
 	for e: Enemy in list:
 		if e != boss and is_instance_valid(e) and e.health and not e.health.is_dead() and SimHuman.visible(bot, e):
 			seen.append(e)
-			spots.append(e.global_position)
+			spots.append(BotSight.at(e))
 			tough.append(e.data != null and (e.data.is_elite or e.data.is_boss))
 	return [seen, spots, tough]
 
