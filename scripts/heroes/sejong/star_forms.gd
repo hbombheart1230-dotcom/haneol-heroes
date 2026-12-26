@@ -13,6 +13,16 @@ static func finished(s: ConstellationSkill) -> bool:
 	return SkillRows.packed(s.vfx_level) and mini(SkillRows.wide_of(s.vfx_level), SkillRows.many_of(s.vfx_level)) >= SkillRows.full()
 
 
+## 별 줄에 맞은 적이 받는 피해: 거듭 긋는 완성만, 졸병만 line_crowd배 (줄이 가늘어진 몫, 메인 12-26).
+static func troop_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
+	if picked(s) or not finished(s) or StrongestFoe.rank(en) > 0:
+		return dmg
+	var out := PackedInt32Array()
+	for d in dmg:
+		out.append(roundi(d * StarFormData.get_default().line_crowd))
+	return out
+
+
 ## 별 사이 진한 가운데 줄의 굵기 (FxLayer 붓 획 폭: 그려지는 폭은 2.4배, 그 절반쯤이 진하다). 0장은 29 그대로.
 static func core_px(s: ConstellationSkill) -> float:
 	if s.core_share <= 0.0 or not GlyphRows.picked(s.vfx_level):

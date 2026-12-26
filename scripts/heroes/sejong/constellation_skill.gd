@@ -261,9 +261,9 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			continue
 		if rake:
 			struck[en.get_instance_id()] = true
-			rake.schedule(en, 0.0, pl[0], pl[1], (p - prev).normalized())
+			rake.schedule(en, 0.0, StarForms.troop_share(self, en, pl[0]), pl[1], (p - prev).normalized())
 			for i in more_twinkles:
-				rake.schedule(en, more_gap * (i + 1), each, PackedFloat32Array([0.0]), (p - prev).normalized())
+				rake.schedule(en, more_gap * (i + 1), StarForms.troop_share(self, en, each), PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
 		elif ctx.hit(en, damage):
 			struck[en.get_instance_id()] = true

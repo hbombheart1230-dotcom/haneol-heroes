@@ -6,6 +6,8 @@ const PATH := "res://data/vfx/star_forms.tres"
 
 ## 마지막 별이 박힌 뒤 시작까지 (초): 큰 별이 떨어진 다음이라야 따로 보인다.
 @export var wait: float = 0.8
+## 거듭 긋는 완성의 별 줄이 졸병에게 더 주는 몫 (줄 폭 197 → 110, 31의 떼 피해만큼).
+@export var line_crowd: float = 1.23
 @export_group("터지는 별 (쓸어버리기)")
 ## 빛점이 튀어 나가 선까지 다 이어지는 시간, 그 가운데 선이 이어지는 몫, 하얗게 번쩍하는 시간, 번쩍부터 다 사라지기까지 (초).
 @export var pop_swell: float = 0.32
