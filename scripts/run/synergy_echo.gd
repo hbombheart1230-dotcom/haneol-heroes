@@ -47,6 +47,15 @@ class EchoRun extends SkillRun:
 		_charge = p_charge
 		_wait = p_wait
 
+	const HOLD_MAX := 1.5
+
+	## 불릴 기술이 칼바람인데 영웅의 칼바람이 아직 진행 중인가.
+	func _storm_busy() -> bool:
+		if not (_def is BladeStormSkill) or not _ctx.player.has_meta(&"yi_storm_run"):
+			return false
+		var r := _ctx.player.get_meta(&"yi_storm_run") as SkillRun
+		return r != null and not r.finished
+
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
@@ -56,6 +65,8 @@ class EchoRun extends SkillRun:
 		if _run == null:
 			_wait -= delta
 			if _wait > 0.0:
+				return false
+			if _storm_busy() and _wait > -HOLD_MAX:  # 칼바람은 새로 열면 진행 중인 칼바람을 끊는다 (짝패가 본 기술을 지우지 않게 끝나길 기다린다)
 				return false
 			var c := SkillContext.new()  # 새 판: 마무리 칼 박힘 등 원래 시전 상태를 나누지 않는다
 			c.player = _ctx.player

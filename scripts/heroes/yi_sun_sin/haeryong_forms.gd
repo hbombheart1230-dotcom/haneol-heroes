@@ -19,6 +19,8 @@ const SHATTER_DEG := 200.0
 const SHATTER_TIME := 0.2
 const SHATTER_FADE := 0.1
 const LUMPS := 4
+const LUMP_DEG := 40.0
+const SHATTER_STEP := 0.03
 
 
 static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
@@ -77,19 +79,11 @@ static func bite_plan(d: InkDragonData, level: int, from: Vector2, target: Vecto
 
 
 static func pick(ctx: SkillContext, center: Vector2, reach: float) -> Enemy:
-	var best: Enemy = null
-	var best_rank := -1.0
-	var best_d := 0.0
+	var near: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, reach):
-		if en.health == null:
-			continue
-		var rank := float(en.health.max) + (1.0e12 if en.data != null and en.data.is_boss else 0.0)
-		var d := en.global_position.distance_to(center)
-		if best == null or rank > best_rank or (is_equal_approx(rank, best_rank) and d < best_d):
-			best = en
-			best_rank = rank
-			best_d = d
-	return best
+		if en.health != null:
+			near.append(en)
+	return StrongestFoe.of(StrongestFoe.fair(near, center))  # 340 안·화면 안의 가장 센 적 (숨은·세운 것은 안 고름)
 
 
 static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> void:
@@ -136,8 +130,8 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, head_end: Vector2) -> voi
 		if ctx.stopped or not is_instance_valid(ctx.player):
 			return
 		var t := instance_from_id(who) as Enemy
-		if t == null or not is_instance_valid(t) or t.global_position.distance_to(at) > 70.0:
-			return  # 비켜섰다
+		if t == null or not is_instance_valid(t) or t.global_position.distance_to(at) > 70.0 or not StrongestFoe.fair([t] as Array[Enemy], center).has(t):
+			return  # 비켜섰거나 화면 밖으로 나갔다
 		ComboSteps.push_out(t, center, 0.0, s.knockback * 0.3)
 		ctx.hit(t, maxi(roundi(s.damage * s.bite_ratio), 1), true)
 		Feedback.shake(6.0)
@@ -151,9 +145,10 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		return
 	center = ctx.player.global_position
 	var reach := s.fan_reach() * s.shatter_k
+	var lumps: Array[Vector2] = []  # (덩이 각, 덩이가 닿는 끝): 맞는 자리 = 그려진 덩이가 덮는 자리
 	for i in LUMPS:  # 용의 몸이 있던 자리에서 쪽빛 물마루 덩이가 바깥으로 달려 나간다 (덩이마다 크기·각도 다르게)
 		var f := s.fan.duplicate() as FanWaveData
-		f.deg = 40.0
+		f.deg = LUMP_DEG
 		f.crests = 1
 		f.crack_max = 1
 		f.wave_time = SHATTER_TIME
@@ -161,29 +156,48 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		f.start_px = reach * 0.4
 		f.crest_start_scale = 0.5
 		f.crest_size = s.fan.crest_size * VfxRng.range_f(2.2, 3.0)
-		f.tint = Color(0.2, 0.33, 0.62, 0.85)  # 용 비늘 쪽빛 (그림에 곱해지므로 밝게), 반투명이라 결이 비침; 흰 마루는 앞 가장자리에 덧그림
+		f.tint = Color(0.2, 0.33, 0.62, 0.85)  # 용 비늘 쪽빛 (그림에 곱해지므로 밝게), 반투명이라 결이 비침
 		var span := deg_to_rad(SHATTER_DEG * 0.8)
 		var a := dir.rotated(lerpf(-span, span, (i + 0.5) / float(LUMPS)) * 0.5 + VfxRng.range_f(-0.12, 0.12))
 		var rr := reach * VfxRng.range_f(0.82, 1.0) + s.ring_edge_px
 		FanWaveFx.spawn(ctx, f, center, a, rr, s.vfx_level)
-		var top := f.duplicate() as FanWaveData  # 마루 위쪽 셋째쯤에만 물들이지 않은 흰 마루
-		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.6)
-		top.tint = Color(1, 1, 1, 0.92)
-		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.32, s.vfx_level)
+		lumps.append(Vector2(a.angle(), rr))
+	var top := s.fan.duplicate() as FanWaveData  # 맨 앞에 끊기지 않는 흰 물마루 한 줄 (덩이들이 하나의 터지는 물결로 읽히게)
+	top.deg = SHATTER_DEG * 0.85
+	top.crests = 1
+	top.crack_max = 1
+	top.wave_time = SHATTER_TIME
+	top.fade_time = SHATTER_FADE
+	top.start_px = reach * 0.4
+	top.crest_start_scale = 0.5
+	top.crest_size = Vector2(s.fan.crest_size.x * 2.6, s.fan.crest_size.y * 1.1)
+	top.tint = Color(1, 1, 1, 0.92)
+	FanWaveFx.spawn(ctx, top, center, dir, reach + s.ring_edge_px + top.crest_size.y * 0.3, s.vfx_level)
 	if s.fan.burst_vfx != null:
 		Feedback.vfx_burst(s.fan.burst_vfx, center + dir * reach * 0.6, dir, s.vfx_level, reach * 0.4)
-	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1
-	for en in ctx.enemies_in_radius(center, reach + s.ring_edge_px):
-		var off := en.global_position - center
-		if absf(dir.angle_to(off)) > half:
-			continue
-		var delay := SHATTER_TIME * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
-		var who := en.get_instance_id()
-		TickDelay.after(ctx.player, delay, func() -> void:
-			if ctx.stopped or not is_instance_valid(ctx.player):
+	var hit: Dictionary = {}
+	var steps := int(SHATTER_TIME / SHATTER_STEP)
+	for k in range(1, steps + 1):  # 닿는 때에 그 자리에서 다시 판정: 물이 지나는 끝(front)이 적에게 닿았을 때 덩이가 덮고 있으면 맞는다
+		var front := lerpf(reach * 0.4, reach + s.ring_edge_px, float(k) / float(steps))
+		TickDelay.after(ctx.player, SHATTER_STEP * k, func() -> void:
+			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			var t := instance_from_id(who) as Enemy
-			if t == null or not is_instance_valid(t):
-				return
-			ComboSteps.push_out(t, center, s.shatter_launch, s.knockback)
-			ctx.hit(t, maxi(roundi(s.damage * s.shatter_ratio * (s.shatter_boss_k if t.data != null and t.data.is_boss else 1.0)), 1), false))
+			var near: Array[Enemy] = []
+			for en in ctx.enemies_in_radius(center, front):
+				if not hit.has(en.get_instance_id()):
+					near.append(en)
+			for t in StrongestFoe.in_sight(near):
+				if not _covered(lumps, center, t.global_position, SkillContext.edge_of(t)):
+					continue
+				hit[t.get_instance_id()] = true
+				ComboSteps.push_out(t, center, s.shatter_launch, s.knockback)
+				ctx.hit(t, maxi(roundi(s.damage * s.shatter_ratio * (s.shatter_boss_k if t.data != null and t.data.is_boss else 1.0)), 1), false))
+
+
+## 덩이(각, 끝)들 가운데 하나가 p를 덮는가 (덩이 부채 폭 LUMP_DEG, 닿는 끝 안, 적 몸 반지름만큼 너그럽게).
+static func _covered(lumps: Array[Vector2], center: Vector2, p: Vector2, body: float) -> bool:
+	var off := p - center
+	for l in lumps:
+		if off.length() <= l.y + body and absf(angle_difference(l.x, off.angle())) <= deg_to_rad(LUMP_DEG) * 0.5 + atan2(body, maxf(off.length(), 1.0)):
+			return true
+	return false

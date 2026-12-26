@@ -56,6 +56,15 @@ static func _view(foes: Array[Enemy]) -> Rect2:
 	return Rect2()
 
 
+## 화면 안인가 (카메라가 없는 시험·시뮬은 늘 참). 곧게 뻗는 기술의 규칙: 화면 안의 적만.
+static func in_view(en: Enemy) -> bool:
+	if en == null or not is_instance_valid(en):
+		return false
+	var vp := en.get_viewport() if en.is_inside_tree() else null
+	return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp))
+
+
+
 static func crowd(en: Enemy, foes: Array[Enemy]) -> int:
 	var n := 0
 	for o in foes:
