@@ -3,11 +3,13 @@
 [ext_resource type="Script" path="res://scripts/data/constellation_light_data.gd" id="1_cl"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/link_light.tres" id="v_link"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/link_flash.tres" id="v_flash"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/link_light_finish.tres" id="v_finish"]
 
 ; 12-17 효과 손질 '새로' (세종 효과): 성좌진 별 사이 빛 선 + 다 이으면 별마다 번쩍.
 [resource]
 script = ExtResource("1_cl")
 link = ExtResource("v_link")
 link_width = 60.0
+finish_link = ExtResource("v_finish")
 flash = ExtResource("v_flash")
 flash_radius = 60.0
