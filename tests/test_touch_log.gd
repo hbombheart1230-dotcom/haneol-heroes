@@ -90,7 +90,6 @@ func test_refused_dash_is_logged_as_refused() -> void:
 	assert_str(str(l.rows[1].back())).is_equal("나감")
 
 
-
 ## 누름·뗌 줄에만 다섯 칸이 더 붙는다: 걸린 시작 시간(톡 뒤엔 길다), 설정, 내닫기 칸, 모으기 쿨, 영웅 상태. 뗌은 나가기 전 값. 끌기 줄은 13칸 그대로.
 ## 기록을 붙인 판과 안 붙인 판의 기술은 같다. 옛 읽기(앞 13칸)는 그대로 읽힌다.
 func test_press_rows_carry_hold_sense_charges_cooldown_state() -> void:
