@@ -8,6 +8,8 @@ extends Node2D
 ## 둘이 같은 몸 기울기를 쓰므로 한 곳(여기)에서만 건다 — 제어 움찔이 같이 오면 제어 쪽이 이긴다.
 
 const NET_FADE := 0.12
+## 몸짓이 가장 깊은 때 (걸린 시간의 몫, sin(PI·u^0.55)의 꼭대기): 버티는 동안 여기 머문다.
+const HOLD_AT := 0.284
 
 var player: Player
 var data: HeroCcFeelData
@@ -28,6 +30,7 @@ var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 �
 var _net_a := 0.0
 var _was_bound := false
 var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
+var _gale := false  # 전장 바람(눈보라)에 버티는 중: 바람이 그칠 때까지 굽힌 채
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 var _wind_seen := Vector2.ZERO  # 지난 틀의 기울기 (각도, 초)
 
@@ -73,6 +76,7 @@ func _process(delta: float) -> void:
 		_time *= 2.0  # 꼭대기(가운데)에서 시작해 던져진 시간 끝에 땅에 닿는다 (처음부터면 한 틀에 바닥으로 뚝 떨어졌다)
 		_t = _time * 0.5
 	_wind_seen = wl
+	_tick_gale()
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		if not _flung:  # 날아가는 몸짓을 맞은 움찔이 덮지 않게
@@ -107,6 +111,7 @@ func _unbind_sound(g: CcGuard) -> void:
 
 ## 걸린 순간: 끌리는 쪽으로 기울고 (끌림 없으면 보는 쪽 반대 = 뒤로 젖힘) 둔탁한 소리.
 func _start(g: CcGuard) -> void:
+	_gale = false
 	var dir := g.pull_dir()
 	if dir == Vector2.ZERO:
 		dir = -player.facing
@@ -128,6 +133,7 @@ func _start(g: CcGuard) -> void:
 
 ## 돌풍 시작: 바람 쪽(dir)으로 lean.x도 기울었다 lean.y초에 돌아온다 (소리 없음 — 돌풍 소리는 PilsalHindranceRun).
 func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
+	_gale = false
 	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
 	_t = 0.0
 	_deg = lean.x
@@ -142,6 +148,26 @@ func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
 	_kick_px = Vector2(0.0, -lift)  # 큰 밀기: 날리듯 떠올랐다 내려옴
 
 
+## 눈보라에 오래 밀리면 바람 쪽으로 무릎을 굽힌다 (구루시마 바람과 같은 몸짓). 다른 몸짓이 먼저이고, 치거나 내닫으면 곧바로 풀린다.
+func _tick_gale() -> void:
+	var h := player.hinder
+	if h == null:
+		return
+	if h.wind_dir != Vector2.ZERO and (player.is_dashing() or player._swing_left > 0.0 or player.is_dead()):
+		h.calm()
+		if _gale:
+			_stop_lean()
+		return
+	if _gale or _t < _time or h.wind_secs < data.brace_after or not data.show:
+		return
+	_start_wind(-h.wind_dir, Vector2(data.lean_deg, data.brace_in / HOLD_AT))
+	_style = HeroBlow.Style.SLAM
+	_dir = -h.wind_dir
+	_k = data.brace_k
+	_kick_px = Vector2.ZERO
+	_gale = true
+
+
 ## 맞은 순간 움찔: 맞은 반대쪽(dir)으로 기울고 그림이 flinch_px 물러났다 돌아온다 (그림만, 밀림은 HurtBeat).
 func _start_hurt(dir: Vector2, style: int = 0) -> void:
 	if _t < _time and _kick_px == Vector2.ZERO:
@@ -149,6 +175,7 @@ func _start_hurt(dir: Vector2, style: int = 0) -> void:
 	var h := HurtFeelData.get_default()
 	if h.flinch_time <= 0.0:
 		return
+	_gale = false
 	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
 	_t = 0.0
 	var k := player.hurt_beat.flinch_k  # 안 밀림 영웅은 짧게 (HurtPoiseData.flinch_mult)
@@ -179,6 +206,11 @@ func _tick_lean(delta: float) -> void:
 		_stop_lean()
 		return
 	_t += delta
+	if _gale:
+		if player.hinder.wind_dir != Vector2.ZERO:
+			_t = minf(_t, _time * HOLD_AT)
+		else:
+			_gale = false
 	if _drag:
 		if player.cc_guard.pulling() and not player.is_dead():  # 쓰러지면 끌림 시계가 멈춘다 → 기운 채 남지 않게
 			_t = minf(_t, _time * 0.5)
@@ -240,6 +272,7 @@ func _unpose() -> void:
 func _stop_lean() -> void:
 	_t = 99.0
 	_drag = false
+	_gale = false
 	if _leaning:
 		var v := _view()
 		if v:
