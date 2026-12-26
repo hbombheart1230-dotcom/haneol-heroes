@@ -273,7 +273,7 @@ func test_hell_waits_for_the_other_side() -> void:
 ## 기다려도 다른 쪽이 끝내 안 되면 하나로 울린다.
 func test_hell_beats_with_one_after_the_wait() -> void:
 	var s := _squad(Vector2(0, -260), 2)
-	_cool(_squad(Vector2(0, 260), 2), 1.5)
+	_cool(_squad(Vector2(0, 260), 2), sd.lead + 0.05)  # 끝까지 곧 준비될 듯한 무리
 	_beat(d.call_wait - 0.1)
 	assert_bool(BeatBuff.busy(drum)).is_false()
 	_beat(0.2)
