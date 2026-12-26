@@ -221,7 +221,10 @@ class TrailRun extends SkillRun:
 			var rake := BeatHits.start(ctx, (a + b) * 0.5, targets, skill.damage, skill.beats, skill.beat_interval,
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
-			if storm:
+			var stroke := storm.path_stroke(a, b) if storm else []
+			if storm and (skill.beats > 2 or skill.width >= GwStorm.FILL_FROM):
+				storm.path_beat(stroke, skill.width)  # 패: 첫 타도 같은 획
+			elif storm:
 				storm.arc(a, b)  # 우르릉: 가는 번개
 			ctx.shake(0.12)
 			var s := skill
@@ -229,13 +232,13 @@ class TrailRun extends SkillRun:
 			var pa := a
 			var pb := b
 			var boom := skill.beat_interval * (skill.beats - 1)
-			for i in range(1, skill.beats - 1):  # 많은 벼락: 는 박자마다 가는 벼락 한 줄 (두 타면 예전 그대로)
-				rake.schedule_fx(skill.beat_interval * i, func() -> void:
+			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 같은 획이 한 번 (두 타면 예전 그대로)
+				rake.schedule_fx(maxf(skill.beat_interval * i - GwStorm.BEAT_LEAD, 0.0), func() -> void:
 					if is_instance_valid(storm):
-						storm.path_beat(pa, pb, s.width))
+						storm.path_beat(stroke, s.width))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width))
+					storm.path_run(pa, pb, s.width, stroke))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:

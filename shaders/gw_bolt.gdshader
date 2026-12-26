@@ -219,6 +219,11 @@ void fragment() {
 		b *= ends;
 		line *= ends;
 	}
+	if (k > 3.5 && k < 4.5 && inst.w >= 5.0 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
+		ends = sqrt(clamp((head - s) / 0.2, 0.0, 1.0));
+		b *= ends;
+		line *= ends;
+	}
 	fill = sm(b + 0.9, b - 0.9, d) * step(0.02, ends);
 	float rim = sm(b + line + 0.9, b + line - 0.9, d) * max(sm(0.12, 0.3, n2 + 0.25), cut);
 	vec3 col = mix(deep.rgb, gold.rgb, sm(b, b * 0.35, d));
