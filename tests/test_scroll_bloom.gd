@@ -196,6 +196,24 @@ func test_the_petals_differ_and_stay_inside_the_flower() -> void:
 	assert_float(ScrollBloomFx.STEP * 4 + ScrollBloomFx.WASH_ON).is_less_equal(ScrollBloomFx.OPEN + 0.001)  # 마지막 꽃잎도 터지기 전에 다 열린다
 
 
+## 끌어 펼친 화폭의 꽃잎도 맞는 끝(영웅에서 340)에서 끝난다. 영웅 자리에 펼치면 줄지 않는다.
+func test_the_petals_end_where_the_strike_ends() -> void:
+	var r := 190.0
+	for i in 24:
+		var way := TAU * i / 24.0
+		assert_float(ScrollBloomFx.far_of(Vector2.ZERO, Vector2.ZERO, way, r * 1.75)).is_greater(r * (1.08 * 1.1 + ScrollBloomFx.FLY) - 32.0)
+		var far := ScrollBloomFx.far_of(Vector2(200, 0), Vector2.ZERO, way, r * 1.8)
+		for p in ScrollBloomFx.PETALS:
+			var big := r * minf(1.0, far / (r * p.y * 1.1))
+			var fly := Vector2.from_angle(way) * clampf(far - big * p.y * 1.1, 0.0, r * ScrollBloomFx.FLY)
+			var q := p
+			for turn: float in [0.0, 0.3]:
+				q.x = way + turn
+				for w: float in [-1.0, 0.0, 1.0]:
+					for s: float in [0.5, 1.0]:
+						assert_float((Vector2(200, 0) + fly * (turn / 0.3) + ScrollBloomFx.petal_at(big, q, s, w)).length()).is_less(StrongestFoe.PICK + 12.0)
+
+
 func test_the_plum_is_a_plain_one_however_grown() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER]], {&"plum_wide": 3})
 	var s := run.ctx.skill as PlumBlossomSkill

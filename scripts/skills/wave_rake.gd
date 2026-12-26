@@ -36,6 +36,8 @@ var along: bool = false
 ## true면 적마다 맡긴 순간(schedule)의 받는 피해 배율(경직 처벌·반격·뒤치기, Enemy._damage_mult)로 모든 타를 친다:
 ## 한 번에 치던 기술을 나눠도 판정은 누른 순간 하나 (회피 직후 반격이 처벌 창을 놓치지 않게). 그 사이 무적(배율 0)이면 0.
 var keep_cast_mult: bool = false
+## 있으면 칠 때마다 can_hit.call(enemy)가 false인 적은 남은 타를 안 맞는다 (32 짝패: 쓰러진 영웅, 화면 밖).
+var can_hit: Callable
 
 var _en: Array[Enemy] = []
 var _next := PackedFloat32Array()
@@ -199,7 +201,7 @@ func _physics_process(delta: float) -> void:
 ## i번 적에게 다음 타. 반환: 계속할지 (죽었거나 사라졌으면 false).
 func _strike(i: int) -> bool:
 	var en := _en[i]
-	if not is_instance_valid(en) or en.is_queued_for_deletion():
+	if not is_instance_valid(en) or en.is_queued_for_deletion() or (can_hit.is_valid() and not can_hit.call(en)):
 		return false
 	var k := _done[i]
 	var dmg := _dmg[i]
