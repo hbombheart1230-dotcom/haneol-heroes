@@ -196,15 +196,21 @@ func test_letters_cover_bodies_only_for_the_stamp() -> void:
 	var run := _cast([[Vector2(0, -200), UnframedBoss.of(BOSS)]])
 	var fx := _until_called(run)
 	var on_body := [0, 0, 0]
+	var held := 0
 	while fx._t < fx.part_at():
 		_spin(run, DT)
+		if fx.worded and fx.merged() == 0.0:  # 모인 글자가 머무는 동안은 저마다 제자리
+			held += 1
+			for i in 3:
+				assert_vector(fx.place(i)).is_equal_approx(fx.seat(i), Vector2.ONE)
 		for i in 3:
 			if fx.over(i) and fx.risen(i) < StarLettersFx.CLEAR:
 				on_body[i] += 1
 	for i in 3:
 		assert_int(on_body[i]).is_between(3, 6)
+	assert_int(held).is_greater(3)
 	for i in 3:
-		assert_vector(fx.place(i)).is_equal_approx(fx.seat(i), Vector2.ONE)
+		assert_vector(fx.place(i)).is_equal_approx(fx.core(), Vector2.ONE)  # 끝에는 획이 큰 별 하나로 모인다
 
 
 ## 글자가 찍히는 사이 구역을 넘으면 (진행을 그만두면) 남은 글자는 안 찍힌다.
