@@ -50,7 +50,7 @@ func test_elite_death_makes_near_soldiers_flinch_far_ones_not() -> void:
 	var far := _spawn(SOLDIER, Vector2(d.flinch_radius + 200.0, -200))
 	el.health.kill()
 	assert_float(near.attack.hold_left).is_greater_equal(d.flinch_lock * (1.0 - d.lock_jitter) - 0.01)
-	assert_float(near.reaction.anim_left).is_greater_equal(TroopFlinch.stand_of(near, d) - 0.01)
+	assert_float(near.reaction.anim_left).is_greater_equal(d.flinch_anim - 0.01)
 	assert_bool(near.reaction.is_staggered()).is_true()
 	assert_float(near.knockback.x).is_greater(0.0)  # 영웅에게서 멀어지는 쪽으로 주춤
 	assert_float(far.attack.hold_left).is_equal(0.0)
@@ -144,7 +144,7 @@ func test_flinch_spreads_nearest_first() -> void:
 	var s3 := _spawn(SOLDIER, Vector2(300, -200))
 	el.health.kill()
 	assert_float(s1.attack.hold_left).is_greater(0.0)  # 가장 가까운 것은 바로
-	assert_float(s3.attack.hold_left).is_equal(0.0)  # 먼 것은 아직 (조금 뒤)
+	assert_float(s3.attack.hold_left).is_equal(0.0)  # 먼 것은 아직 (0.06초 뒤)
 	for s in [s1, s2, s3]:
 		assert_bool(s.has_meta(TroopFlinch.UNTIL)).is_true()  # 잠금은 모두 바로
 	await await_millis(300)

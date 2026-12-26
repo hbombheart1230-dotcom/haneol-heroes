@@ -65,12 +65,6 @@ static func lock_of(o: Enemy, d: TroopMoraleData) -> float:
 	return d.flinch_lock * (1.0 - d.lock_jitter + 2.0 * d.lock_jitter * k)
 
 
-## 이 졸병이 멈춰 서는 초 (못 치는 초와 같은 차례로 어긋난다: 늘 그 안).
-static func stand_of(o: Enemy, d: TroopMoraleData) -> float:
-	var k := posmod(o._seed_id(), 13) / 12.0
-	return d.flinch_anim * (1.0 - d.stand_jitter + 2.0 * d.stand_jitter * k)
-
-
 static func holds_back(a: EnemyAttack) -> bool:
 	return a.has_meta(HELD) and EnemyAttack.now_sec() < float(a.get_meta(HELD))
 
@@ -116,11 +110,11 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		o.attack.hold(lock_of(o, d))
 		o.attack.set_meta(HELD, EnemyAttack.now_sec() + lock_of(o, d))
 	if o.reaction:
-		o.reaction.anim_left = maxf(o.reaction.anim_left, stand_of(o, d) if o.formation == null else d.line_anim)
+		o.reaction.anim_left = maxf(o.reaction.anim_left, d.flinch_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
-			o.reaction.stand(stand_of(o, d))
+			o.reaction.add_stagger(d.flinch_anim)
 		o.reaction.jolt(away, d.flinch_deep)
-	o.apply_knockback(away * (d.flinch_push if o.formation == null else d.line_push))
+	o.apply_knockback(away * d.flinch_push)
 	if dust:
 		_dust(o, away, d)
 	o.queue_redraw()

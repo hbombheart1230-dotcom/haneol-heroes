@@ -6,26 +6,19 @@ extends Resource
 
 @export_group("① 쓰러지면 움찔")
 @export var flinch_radius: float = 360.0
-## 맞는 동작을 보이고 멈춰 서는 시간(초). 짧으면 물러나자마자 되돌아와 안 읽힌다 (12-26 낱장: 0.45초면 1초에 제자리).
-@export var flinch_anim: float = 0.8
-## 졸병마다 멈춰 서는 시간을 이만큼(±비율) 어긋나게: 한꺼번에 물러나되 다시 다가올 때는 흩어지게. 못 치는 시간(lock_jitter)과 같은 차례로 어긋난다.
-@export var stand_jitter: float = 0.3
+## 맞는 동작을 보이고 멈춰 서는 시간(초).
+@export var flinch_anim: float = 0.45
 ## 예고를 풀고 새 예고를 못 하는 시간(초). 이 동안 다시 걸리지 않는다 (여럿이 겹쳐 쓰러져도 길어지지 않게).
 @export var flinch_lock: float = 1.0
 ## 졸병마다 못 치는 시간을 이만큼(±비율) 어긋나게: 풀리는 순간 한꺼번에 내려치지 않게 (만주 24판에서 0.9초 멈춤이 한꺼번에 풀려 더 아팠음, 12-25).
 @export var lock_jitter: float = 0.4
 ## 영웅에게서 멀어지는 쪽으로 주춤 물러나는 힘 (약 100px, 기가 꺾인 모양).
-## 1000(약 150px)은 어려움 한산에서 더 아팠다 (분당 피해 +9.1, 24쌍, 12-26: 흩어진 졸병을 쫓게 됨) → 거리는 그대로, 함께·오래만.
 @export var flinch_push: float = 720.0
-## 대형 줄의 졸병: 예고와 줄 박자는 그대로라 몸짓도 짧게 (치는 동작을 오래 가리지 않게) — 맞는 동작(초)과 밀림.
-@export var line_anim: float = 0.45
-@export var line_push: float = 720.0
 ## 맞는 동작·몸 기울기를 평소 맞을 때의 몇 배로 깊게.
 @export var flinch_deep: float = 2.6
-## 쓰러진 자리에서 가까운 순서로 이만큼(초)씩 늦게 번져 나감, 가장 늦어도 wave_cap초 (거의 한꺼번에: 0.4초로 번지면 물러난 줄 모른다).
-## 싸움 시계로 세므로 처치 멈춤 동안은 몸짓도 밀림도 멈춰 있다가, 멈춤이 끝나는 때에 함께 물러난다.
-@export var wave_gap: float = 0.015
-@export var wave_cap: float = 0.15
+## 쓰러진 자리에서 가까운 순서로 이만큼(초)씩 늦게 번져 나감 (파도), 가장 늦어도 wave_cap초.
+@export var wave_gap: float = 0.03
+@export var wave_cap: float = 0.4
 ## 발 먼지는 가까운 이만큼에게만 (그리기 값싸게).
 @export var dust_max: int = 8
 @export var dust_path: String = "res://data/vfx/enemy/hoof_dust.tres"

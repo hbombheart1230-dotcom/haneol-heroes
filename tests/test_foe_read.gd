@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
-## 사람이 알아보게 (메인 12-26, 낱장 foe_moment_32): 움찔은 거의 한꺼번에 멀리 물러나 오래 서 있고 흩어져 돌아온다,
-## 호위는 화면 끝에 잘린 채로 안 치고, 북은 화면 안에서만 무리를 부른다.
+## 사람이 알아보게 (메인 12-26, 낱장 foe_moment_32): 호위는 화면 끝에 잘린 채로 안 치고, 북은 화면 안에서만 무리를 부른다.
 
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const ELITE := preload("res://data/enemies/waegun_elite.tres")
@@ -56,44 +55,7 @@ func _camera() -> Vector2:
 	return sp.view_half()
 
 
-## 졸병마다 서 있는 시간이 다르고 (흩어져 돌아온다), 늘 못 치는 시간 안이다.
-func test_they_stand_apart_but_never_past_the_lock() -> void:
-	var lo := INF
-	var hi := 0.0
-	for i in 13:
-		var e := _spawn(SOLDIER, Vector2(100 + 10 * i, -200))
-		e.ai_seed = i + 1
-		var s := TroopFlinch.stand_of(e, d)
-		assert_float(s).is_less_equal(TroopFlinch.lock_of(e, d) + 0.001)
-		lo = minf(lo, s)
-		hi = maxf(hi, s)
-	assert_float((lo + hi) * 0.5).is_equal_approx(d.flinch_anim, 0.01)
-	assert_float(hi - lo).is_greater_equal(0.4)
-
-
-## 방금 경직이 풀린 졸병도, 이미 오래 경직된 졸병도 제 시간만큼 선다. 끝나면 예전처럼 쉰다.
-func test_the_stand_is_not_cut_by_the_stagger_cap() -> void:
-	for held in [0.0, 0.8]:
-		var r := HitReaction.new()
-		r.add_stagger(1.0)
-		var t := 0.0
-		while t < held:
-			r.tick(0.05)
-			t += 0.05
-		r.stand(1.04)
-		t = 0.0
-		while r.is_staggered() and t < 3.0:
-			r.tick(0.05)
-			t += 0.05
-		assert_float(t).is_equal_approx(1.05, 0.06)
-		assert_bool(r.add_stagger(0.3)).is_false()
-	var g := HitReaction.new()
-	g._stagger_guard = 0.5
-	g.stand(0.8)
-	assert_bool(g.is_staggered()).is_true()
-
-
-## 늦은 몸짓은 판 틱으로 센다 (손으로 굴리는 시뮬에서도 돌고), 먼저 사라진 졸병에게는 안 간다.
+## 늦게 번지는 움찔의 몸짓은 판 틱으로 센다 (손으로 굴리는 시뮬에서도 돌고), 먼저 사라진 졸병에게는 안 간다.
 func test_the_late_gesture_runs_on_fight_ticks() -> void:
 	var el := _spawn(ELITE, Vector2(0, -200))
 	var near := _spawn(SOLDIER, Vector2(40, -200))
@@ -107,48 +69,6 @@ func test_the_late_gesture_runs_on_fight_ticks() -> void:
 		get_tree().call_group(TickDelay.GROUP, &"tick", 1.0 / 60.0)
 	assert_float(far.knockback.length()).is_greater(0.0)
 	assert_int(far.find_children("*", "TickDelay", false, false).size()).is_less_equal(1)
-
-
-## 서 있는 동안 계속 맞아도 상한보다 길게 붙잡히지 않는다.
-func test_hits_during_the_stand_do_not_lock_them() -> void:
-	var r := HitReaction.new()
-	r.stand(1.04)
-	var t := 0.0
-	while r.is_staggered() and t < 3.0:
-		r.add_stagger(0.3)
-		r.tick(0.05)
-		t += 0.05
-	assert_float(t).is_less_equal(1.2)
-
-
-## 대형 줄의 졸병은 몸짓만 짧게: 예고도 안 풀리고 서지도 않는다.
-func test_a_line_keeps_its_beat() -> void:
-	var el := _spawn(ELITE, Vector2(0, -200))
-	var s := _spawn(SOLDIER, Vector2(60, -200))
-	s.formation = FormationBrain.new(FormationData.new(), sp, Vector2.ZERO, Vector2.RIGHT)
-	el.health.kill()
-	assert_bool(s.reaction.is_staggered()).is_false()
-	assert_float(s.reaction.anim_left).is_equal_approx(d.line_anim, 0.01)
-	assert_float(s.attack.hold_left).is_equal(0.0)
-	s.formation = null
-
-
-## 둘레 졸병 열둘이 거의 한꺼번에 (0.15초 안, 틀 몇 개 여유) 물러나기 시작한다. 느린 시간에는 함께 느려진다 (처치 멈춤 동안은 안 끝난다).
-func test_they_step_back_together() -> void:
-	var el := _spawn(ELITE, Vector2(0, -200))
-	var all: Array[Enemy] = []
-	for i in 12:
-		all.append(_spawn(SOLDIER, Vector2(25 * i - 140, -300)))
-	el.health.kill()
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.3, true, false, true).timeout
-	var still := all.filter(func(e: Enemy) -> bool: return e.knockback == Vector2.ZERO).size()
-	Engine.time_scale = 1.0
-	assert_int(still).is_greater(0)
-	await get_tree().create_timer(d.wave_cap + 0.05).timeout
-	for e in all:
-		assert_float(e.knockback.length()).is_greater(d.flinch_push * 0.9)
-		assert_float(e.knockback.y).is_less(0.0)
 
 
 func test_the_escort_waits_until_it_is_well_on_screen() -> void:
