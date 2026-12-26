@@ -220,6 +220,7 @@ func test_hit_record_survives_a_striker_that_is_gone() -> void:
 	var e := m.spawner.spawn_at(SOLDIER, Vector2(40, 0))
 	m.player.hit_log.src = e
 	e.free()
+	HitRecordLog.dir = "user://hitlog_gaps_test"  # 이 판의 기록이 진짜 기록 폴더에 남아 뒤 시험(기록 보내기)이 읽지 않게
 	var log := HitRecordLog.new()
 	log._main = m
 	m.add_child(log)
@@ -227,3 +228,7 @@ func test_hit_record_survives_a_striker_that_is_gone() -> void:
 	log._flush()
 	assert_array(log._pending).is_empty()
 	assert_int(log.lines.size()).is_equal(1)
+	log.free()  # 나무에서 빠지며 파일을 쓴다: 여기서 쓰고 지운다
+	for n in DirAccess.get_files_at(HitRecordLog.dir):
+		DirAccess.remove_absolute(HitRecordLog.dir.path_join(n))
+	HitRecordLog.dir = HitRecordLog.DIR

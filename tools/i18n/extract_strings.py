@@ -12,11 +12,13 @@ SKIP_DIRS = {'addons', 'tests', 'tools', 'docs', 'build', 'i18n'}
 SKIP_FILES = {
     'scripts/store/release_gate.gd',  # 출시 관문 글 (빌드 도구만 읽음, 화면 아님)
     'scripts/game/perf_stats.gd', 'scripts/input/touch_controller.gd', 'scripts/input/touch_move_input.gd',
+    'scripts/input/touch_log.gd',  # 손가락 기록 파일의 상태 글 (시험판만, 화면 아님)
     'scripts/game/frame_log.gd', 'scripts/game/hit_record_log.gd', 'scripts/game/hit_record.gd',
     'scripts/game/test_toggles.gd', 'scripts/ui/test_settings_screen.gd', 'data/ui/wording_rules.json', 'data/ui/wording_en.json',
     'scripts/ui/josa.gd', 'scripts/game/loc.gd', 'scripts/ui/language_pick.gd', 'export_presets.cfg',
 }
-SKIP_FIELDS = {'resource_name', 'zodiac', 'glyphs', 'ranged_glyphs', 'glyph_set', 'top_plus_text'}
+SKIP_FIELDS = {'resource_name', 'zodiac', 'glyphs', 'ranged_glyphs', 'glyph_set', 'top_plus_text',
+               'weakness'}  # 대장 호위 자료의 개발 메모 (BossEscortData.weakness, 화면에 안 나옴)
 SKIP_LITERALS = {'한국어', '을', '를'}  # 언어 이름, 영어에선 안 쓰는 조사
 DEBUG = re.compile(r'\b(print|prints|push_warning|push_error|assert|printerr|print_debug)\(')
 
