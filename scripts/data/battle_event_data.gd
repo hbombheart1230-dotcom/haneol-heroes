@@ -9,8 +9,8 @@ extends StageHazardData
 enum Camp { ALLY, ENEMY, BOTH }
 ## 누구를 치는가.
 enum Hits { ENEMIES, HERO, ALL }
-## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기).
-enum Shape { CIRCLE, LINE, AREA }
+## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기) / 타원(area_size가 두 지름, 긴 쪽이 방향 angle).
+enum Shape { CIRCLE, LINE, AREA, ELLIPSE }
 ## 어디를 노리는가: 영웅 자리 / 적이 가장 많이 몰린 곳 / 화면 안 아무 곳.
 enum Aim { HERO, CROWD, VIEW }
 

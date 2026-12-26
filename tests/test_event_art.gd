@@ -39,9 +39,50 @@ func test_each_event_has_its_own_picture_and_warms_it() -> void:
 
 
 func test_picture_covers_the_hit_area() -> void:
-	assert_vector(EventArt.half_of(_data("manchuria_blizzard"))).is_equal(Vector2(350, 210))
+	assert_vector(EventArt.half_of(_data("manchuria_blizzard"))).is_equal(Vector2(395, 235))
 	assert_vector(EventArt.half_of(_data("four_avalanche"))).is_equal(Vector2(320, 100))
 	assert_vector(EventArt.half_of(_data("myeongnyang_whirlpool"))).is_equal(Vector2(170, 170))
+
+
+## 눈보라: 미는 자리와 그림이 같은 타원이고, 바람이 돌면 둘 다 같이 돈다. 네모의 모서리는 없다.
+func test_blizzard_push_and_picture_turn_together() -> void:
+	var ev := _event("manchuria_blizzard")
+	var d := ev.data
+	assert_int(d.shape).is_equal(BattleEventData.Shape.ELLIPSE)
+	assert_float(PI * 0.25 * d.area_size.x * d.area_size.y).is_equal_approx(700.0 * 420.0, 3000.0)  # 넓이는 네모일 때와 같다
+	var h := EventArt.half_of(d)
+	for deg: float in [0.0, 35.0, 90.0, 200.0]:
+		ev.begin_warn()
+		ev.angle = deg_to_rad(deg)
+		ev.art.begin()
+		var c := ev.spots[0]
+		var way := (ev.art.material as ShaderMaterial).get_shader_parameter("way") as Vector2
+		assert_vector(way).is_equal_approx(EventField.drift(d, c, ev.angle, c, Vector2.ZERO).normalized(), Vector2.ONE * 0.001)  # 그림의 바람 = 미는 쪽
+		for k: Array in [[Vector2(0.98, 0), true], [Vector2(-0.98, 0), true], [Vector2(0, 0.98), true], [Vector2(1.02, 0), false], [Vector2(0, 1.02), false], [Vector2(0.8, 0.8), false], [Vector2(-0.8, 0.8), false]]:
+			var q := (k[0] as Vector2) * h
+			var p := c + way * q.x + way.orthogonal() * q.y
+			assert_bool(EventPlan.covers(d, c, ev.angle, p, 0.0)).override_failure_message("각 %d 자리 %s" % [deg, k[0]]).is_equal(k[1])
+
+
+## 부는 동안 타원 안의 영웅만 바람 쪽으로 밀린다 (세기는 그대로 110).
+func test_blizzard_pushes_only_inside_the_ellipse() -> void:
+	var ev := _event("manchuria_blizzard")
+	assert_vector(ev.data.linger_wind).is_equal(Vector2(110, 0))
+	assert_float(ev.data.linger_time).is_equal(4.5)
+	var hero: Player = auto_free(Player.new())
+	var hp := Health.new()
+	hp.name = "Health"
+	hero.add_child(hp)
+	add_child(hero)
+	hero.set_physics_process(false)
+	ev.host.player = hero
+	var spots := PackedVector2Array([Vector2.ZERO])
+	hero.global_position = Vector2(320, 200)  # 예전 네모의 모서리: 이제 밖
+	assert_int(EventField.apply(ev.data, spots, 0.0, ev.host, 0.1).y).is_equal(0)
+	hero.global_position = Vector2(0, 380)  # 바람이 아래로 불면 긴 쪽 안
+	assert_int(EventField.apply(ev.data, spots, 0.0, ev.host, 0.1).y).is_equal(0)
+	assert_int(EventField.apply(ev.data, spots, PI * 0.5, ev.host, 0.1).y).is_equal(1)
+	assert_float(hero.cc_guard.pull_dir().y).is_greater(0.9)
 
 
 ## 예고부터 끝까지: 보임 → 친 뒤 남는 동안 온 힘 → 꼬리부터 걷혀 사라짐. 치기 전에 접히면 바로 없음.
