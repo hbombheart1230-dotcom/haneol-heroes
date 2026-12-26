@@ -2,10 +2,12 @@ class_name StarGatherFx
 extends Node2D
 ## 성좌진 몰아치기 '모이는 별빛' (32, 메인 12-26 세 번째): 다 그은 별자리의 가는 금빛 줄과 별이 그대로 센 적에게 모여들어 팽팽해지고,
 ## 그 몸에서 큰 별 하나로 터진다 (완성의 큰 별과 같은 붓 빛살 StarRayFx). 먹 털획도, 내리꽂는 흰 줄도 없다: 완성의 줄이 움직일 뿐.
-## 닿기 gather_lock초 전에 자리를 못박는다: 그 뒤에 뛰어 피하면 빗나간다. 고른 자리에서 PICK 안에서만 따라간다. 그 적만 한 번. 그리기 둘 (금빛 줄, 빛).
+## 닿기 gather_lock초 전에 자리를 못박는다: 그 뒤에 뛰어 피하면 빗나간다. 고른 자리에서 PICK 안에서만 따라간다. 그 적만 한 번. 그리기 셋까지 (먹 테, 금빛 줄, 별빛).
 
 const DOTS := 7
 const SEG := 9
+const LINE_K := 0.45  ## 완성의 줄 굵기의 몫: 모일수록 줄이 겹쳐, 굵으면 흰 막대로 뭉친다
+const STAR := preload("res://assets/vfx/star_burst.png")  ## 세종이 도는 별로 쓰는 그 별
 
 var ctx: SkillContext
 var pts := PackedVector2Array()  # 빛점이 떠나는 별 (세계)
@@ -31,7 +33,7 @@ static func spawn(p_ctx: SkillContext, s: ConstellationSkill, p_pts: PackedVecto
 	fx.foe = p_foe
 	fx.damage = p_damage
 	fx.gold = s.fx_color
-	fx.line_px = s.line_core * s.thick()
+	fx.line_px = LINE_K * s.line_core * s.thick()
 	fx.d = StarFormData.get_default()
 	fx.z_as_relative = false
 	fx.z_index = 5
@@ -121,8 +123,15 @@ func _strings(px: float, c: Color) -> StarThread:
 
 
 func _draw() -> void:
-	if _t >= d.wait and not struck:
+	if _t < d.wait:
+		return
+	if not struck:
+		_strings(line_px * 1.7, Color(StarThread.INK, 0.5)).flush(self, StarThread.LINE)  # 먹 테: 밝은 바닥에서도 금빛 줄이 읽힌다
 		_strings(line_px, gold).flush(self, StarThread.LINE)
+		return
+	var k := (_t - strike_at()) / d.gather_glow  # 큰 별 하나: 단숨에 벌어졌다 야위며 꺼진다
+	var px := d.gather_star * 2.0 * (1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0)) * (1.0 - 0.35 * k)
+	draw_texture_rect(STAR, Rect2(heart() - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(gold.lightened(0.35), 1.0 - k * k))
 
 
 func _draw_dots(c: Node2D) -> void:
@@ -133,7 +142,6 @@ func _draw_dots(c: Node2D) -> void:
 		var gone := clampf((_t - strike_at()) / d.gather_flash, 0.0, 1.0)
 		out.dot(heart(), d.gather_dot * lerpf(4.0, 2.0, gone), (1.0 - gone) * (1.0 - gone))
 	else:
-		_strings(line_px * 2.6, Color(gold, 0.45)).flush(c, StarThread.LINE)  # 줄 둘레의 금빛 번짐
 		var all := 0.0
 		for i in pts.size():
 			all += came(i) / pts.size()

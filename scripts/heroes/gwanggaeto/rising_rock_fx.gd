@@ -5,24 +5,27 @@ extends Node2D
 ## 그리기 둘 (금 띠 한 묶음, 판 그물 하나)과 흙먼지. 모두 몸 아래 층: 판은 적의 등 뒤와 양옆으로 솟고 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
 
-const UP := 0.07    ## 판이 다 솟는 시간 (초)
-const STAND := 0.09  ## 솟은 채 서 있는 시간
-const DROP := 0.09  ## 떨어져 꽂히는 시간
-const GONE := 0.1   ## 꽂힌 판과 금이 걷히는 시간: 솟음부터 다 해서 0.35초
+const UP := 0.06    ## 판이 다 솟는 시간 (초)
+const STAND := 0.12  ## 솟은 채 서 있는 시간
+const DROP := 0.08  ## 떨어져 꽂히는 시간
+const GONE := 0.09   ## 꽂힌 판과 금이 걷히는 시간: 솟음부터 다 해서 0.35초
 const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기 (px/초)
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
 const LEAST := 92.0  ## 졸병에게도 중장에게 솟는 크기로
-const FOOT := 1.25  ## 판이 깔린 반지름 = 맞는 둘레(RisingRockRun.HIT)의 이 배: 몸 끝까지 맞으니 그만큼 넓다
-## 판 셋 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 뒤의 둘이 크게, 앞의 하나는 낮게 (몸을 안 가린다).
-const SLABS := [[-148.0, 58.0, 1.05], [-28.0, 56.0, 0.78], [88.0, 50.0, 0.4]]
+const FOOT := 1.65  ## 판이 깔린 반지름 = 맞는 둘레(RisingRockRun.HIT)의 이 배: 몸 끝까지 맞으니 그만큼 넓다
+## 판 셋 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 양옆의 둘이 크게, 앞의 하나는 낮게 (몸을 안 가린다).
+const SLABS := [[172.0, 48.0, 0.72], [4.0, 46.0, 0.56], [90.0, 38.0, 0.26]]
 
 
-## 바깥 끝이 높이 들리고 발밑 쪽은 땅에 물린 판.
+## 앞쪽 바깥 모서리가 높이 들리고 뒤쪽은 땅에 물린 판: 갈라진 돌 옆면이 보는 쪽으로 선다 (뒤 끝이 들리면 바닥과 같은 윗면만 보여 솟은 줄 몰랐다, 12-26).
 class Slab extends BrokenGround.Plate:
 	func tilt(v: Vector2) -> float:
-		return clampf(0.5 + 0.5 * (v - at).dot(way) / size, 0.04, 1.0)
+		return clampf(0.62 + 0.42 * (v - at).dot(up_way()) / size, 0.04, 1.0)
+
+	func up_way() -> Vector2:
+		return Vector2(way.x * 0.7, 0.8).normalized()
 
 
 var foe: Enemy
@@ -125,7 +128,7 @@ func _burst() -> void:
 	add_child(_slabs)
 
 
-## 솟는 판 셋 (순수, 시험): 발밑(원점)을 둘러 부채꼴로, 바깥 끝이 high만큼 든다.
+## 솟는 판 셋 (순수, 시험): 발밑(원점)을 둘러 부채꼴로, 앞쪽 바깥 모서리가 high만큼 든다.
 static func slabs(high: float) -> Array[BrokenGround.Plate]:
 	var out: Array[BrokenGround.Plate] = []
 	var r := RisingRockRun.HIT * FOOT
@@ -141,7 +144,7 @@ static func slabs(high: float) -> Array[BrokenGround.Plate]:
 			var k := i / 2.0 - 1.0
 			p.shape.append(Vector2.from_angle(mid + half * k) * r * (1.0 if i % 2 == 0 else 0.86))
 		for v in p.shape:
-			p.size = maxf(p.size, absf((v - p.at).dot(p.way)))
+			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
 		out.append(p)
 	return out
 

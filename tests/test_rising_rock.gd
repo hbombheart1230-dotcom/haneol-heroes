@@ -145,8 +145,9 @@ func test_shape() -> void:
 	for p in plates:
 		for v in p.shape:
 			assert_float(v.length()).is_less_equal(RisingRockRun.HIT * RisingRockFx.FOOT + 0.1)
-		assert_float(p.tilt(p.shape[0])).is_less(0.15)  # 발밑 쪽은 땅에 물리고
-		assert_float(p.tilt(p.shape[3])).is_greater(0.8)  # 바깥 끝이 든다
+		var lifts := Array(p.shape).map(p.tilt)
+		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
+		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
 	assert_float(plates[2].high).is_less(plates[1].high)  # 앞의 판이 가장 낮다
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
 	assert_float(fx.life() - fx.gather).is_less_equal(0.3501)

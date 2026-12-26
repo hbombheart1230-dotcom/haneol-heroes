@@ -11,7 +11,7 @@ const CALYX := Color(0.45, 0.3, 0.4)
 const BUD_FAN: Array[float] = [-0.42, 0.42, 0.0]
 ## 가지의 세 겹 [색, 굵기의 몫, 한쪽으로 비낀 몫]: 짙은 테, 회갈색 몸, 옅은 결.
 const BARK: Array[Color] = [Color(0.11, 0.1, 0.115), Color(0.27, 0.225, 0.235), Color(0.5, 0.43, 0.42, 0.75)]
-const INK_BARK: Array[Color] = [Color(0.05, 0.042, 0.05), Color(0.11, 0.095, 0.105), Color(0.33, 0.29, 0.3, 0.6)]  ## 먹빛 가지 (튀는 꽃잎: 회갈색은 흙바닥에서 흐렸다, 메인 12-26)
+const INK_BARK: Array[Color] = [Color(0.04, 0.033, 0.042), Color(0.05, 0.042, 0.052), Color(0.17, 0.145, 0.16, 0.5)]  ## 먹빛 가지 (튀는 꽃잎: 회갈색은 흙바닥에서 흐렸다, 메인 12-26)
 const THICK: Array[float] = [1.0, 0.66, 0.24]
 const LEAN: Array[float] = [0.0, 0.0, -0.16]
 
