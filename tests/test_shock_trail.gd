@@ -37,6 +37,15 @@ func test_only_the_road_itself_strikes() -> void:
 	assert_array(enemies.map(_n)).is_equal([4, 4, 0, 0])
 
 
+## 앞 박자에 길 밖에 있던 적도 길로 들어오면 다음 박자에 맞는다.
+func test_a_foe_that_walks_in_later_is_struck() -> void:
+	var z := _zone([Vector2(-130, 200)])
+	z._flash(0)
+	(enemies[0] as Enemy).global_position = Vector2(-130, 20)
+	z._flash(1)
+	assert_int(_n(enemies[0])).is_equal(1)
+
+
 func test_the_dead_are_skipped() -> void:
 	var z := _zone([Vector2(-100, 20)])
 	assert_int(z.on_road().size()).is_equal(1)
@@ -50,8 +59,9 @@ func test_the_card_swaps_the_field_and_pulls_less() -> void:
 	var a := _build(GW, full).hero.kit.dash as ThunderTrailSkill
 	var b := _build(GW, CARDS).hero.kit.dash as ThunderTrailSkill
 	assert_float(a.field_spread).is_equal(0.0)
-	assert_float(b.field_spread).is_equal(1.0)  # 길 폭 그대로
+	assert_float(b.field_spread).is_equal_approx(1.1875, 0.001)  # 쓸어버리는 쪽이라 길보다 조금 넓게
 	assert_float(b.gather_radius).is_equal_approx(a.gather_radius * 0.4, 0.1)
+	assert_float(b.width * b.field_spread).is_less_equal(190.1)  # 메인 12-26: 그보다 넓히지 않는다
 	assert_float(b.width).is_equal(a.width)
 	assert_int(b.damage).is_equal(a.damage)
 
