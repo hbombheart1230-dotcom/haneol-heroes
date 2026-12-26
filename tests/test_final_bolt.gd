@@ -74,7 +74,7 @@ func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	for i in 10:
 		crowd.append([Vector2(-240.0 + 24.0 * i, (60.0 + 35.0 * (i % 4)) * (1.0 if i % 2 == 0 else -1.0)), SOLDIER])
 	var k := {}
-	spots = 8  # 수치를 바꾸면 24로 다시 잰다 (12-26, 51ba4f01: 1.27배)
+	spots = 24  # 수치를 바꾸면 24로 다시 잰다 (12-26, 51ba4f01: 1.27배)
 	var full_rows := await _on_boss(&"")
 	var rows := await _on_boss(&"trail_final")
 	var missed := rows.filter(func(r: Array) -> bool: return r[0] <= r[1]).size()
