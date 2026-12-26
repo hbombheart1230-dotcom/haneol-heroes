@@ -71,6 +71,27 @@ func test_big_effect_softer_shorter_and_hollow() -> void:
 	assert_float(st.big_core).is_less(1.0)
 
 
+## 정복자 옥새: 장이 늘어 화면을 크게 덮어도 먼저 사라지지 않는다 (4장이 1장보다 일찍 부서졌다, 12-27).
+func test_the_seal_stays_as_long_at_any_size() -> void:
+	var d := load("res://data/vfx/skill/gwanggaeto_conqueror_stamp.tres") as SkillVfxData
+	var big := 0
+	for level in 13:
+		var pl := FxCoverage.plan(d, level, 0.0, _st(), 400.0)
+		big += 1 if pl["big"] else 0
+		assert_float(float(pl["time"])).is_equal(1.0)
+		assert_float(float(pl["core"])).is_equal(1.0)
+	assert_int(big).is_greater(0)
+	# 대장이 어디 서 있든, 커진 옥새가 처음 크기보다 먼저 걷히지 않는다 (BossClearView)
+	var ink := BossInk.data()
+	for x in range(0, 400, 20):
+		var feet := PackedVector3Array([Vector3(x, 0, 40)])
+		var base := BossClearView.decal_alpha(Vector2.ZERO, d.decal_size, 0.6, feet, ink)
+		for level in 13:
+			var size := float(FxCoverage.plan(d, level, 0.0, _st(), 400.0)["size"])
+			assert_float(BossClearView.decal_alpha(Vector2.ZERO, BossClearView.cover_size(d, size), 0.6, feet, ink)).is_greater_equal(base)
+	assert_float(BossClearView.cover_size(_decal(8), 900.0)).is_equal(900.0)  # 다른 그림은 그대로
+
+
 func test_glow_and_ground_capped_too() -> void:
 	var st := _st()
 	var d := _decal(8)

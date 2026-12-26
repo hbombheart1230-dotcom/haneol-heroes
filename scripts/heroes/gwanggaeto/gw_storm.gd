@@ -183,14 +183,15 @@ func arc(a: Vector2, b: Vector2) -> void:
 
 
 ## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
-func path_open(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 0.8, 1.1, width)
+func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+	if soot:
+		_scorch(a, b, width, 0.8, 1.1)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, 1.3, 1.3)
 
 
 ## 길을 달리는 벼락 한 획 (한 번 쓸 때 하나): 타마다 이 획이 같은 길에서 번쩍인다. 반환 [자리, 벌].
-## full = 완성: 폭 안을 31만큼 채운 벼락 (GwStroke.FULL).
+## full = 완성: 굵은 가지가 폭 끝까지 뻗은 벼락 (GwStroke.FULL).
 ## width를 주면 가지 끝이 맞는 끝(길 반 폭 + 적 몸)에 닿게 옆으로 벌리거나 모은다 (줄기 굵기는 그대로).
 func path_stroke(a: Vector2, b: Vector2, width: float = 0.0, full: bool = false) -> Array:
 	var n := VfxRng.range_i(0, GwStormMesh.RUNS - 1) + (GwStroke.FULL if full else 0)
@@ -219,8 +220,9 @@ func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
-func path_burn(a: Vector2, b: Vector2, width: float) -> void:
-	_scorch(a, b, width * 1.15, 1.7, width)
+func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+	if soot:
+		_scorch(a, b, width, 1.15, 1.7)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, 1.5, 1.5)
 	for k: float in [0.3, 0.65, 1.0]:
@@ -233,7 +235,7 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 ## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
 ## (그것은 '벼락 길'). at = 길 가운데, r = 지대 반경, dir = 길 방향. 모두 몸 아래 땅에, 길 방향으로만 흐른다 (가로지르면 적을 덮었다).
 ## 맞는 곳은 둥그니 넓은 벼락부터는 원 안을 흩은 갈라짐 셋으로 채운다.
-## stroke = 그 길을 달려간 완성의 획: 칠 때마다 몸 아래에서 폭을 채워 번쩍였다가, 가운데 줄기로 줄며 다음에 칠 때(hold초)까지 이어진다. 비면 쾅이 아직 서 있어 안 그린다.
+## stroke = 그 길을 달려간 완성의 획: 칠 때마다 몸 아래에서 폭을 채워 번쩍였다가, 조금 가늘어진 채 다음에 칠 때(hold초)까지 이어진다. 비면 쾅이 아직 서 있어 안 그린다.
 func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: float = 97.0, hold: float = 0.0, stroke: Array = []) -> void:
 	var fill := width >= FILL_FROM
 	var turn := _count * 2.4  # 황금각: 몇 번 치면 원이 고르게 찬다
@@ -299,10 +301,9 @@ static func field_spot(turn: float, i: int, roll: float) -> Vector2:
 	return Vector2.from_angle(turn + TAU * i / 3.0) * lerpf(0.5, 0.85, roll)
 
 
-## 길 a→b를 따라 길쭉한 그을음 (반 폭 half). 넓은 벼락 패부터는 없다: 넓어질수록 검은 연기 덩어리로 보였다 (31).
-func _scorch(a: Vector2, b: Vector2, half: float, life: float, width: float) -> void:
-	if width >= FILL_FROM:
-		return
+## 길 a→b를 따라 길쭉한 그을음 (반 폭 = 폭 × k). 넓은 벼락 패도 0장의 크기 그대로 (메인 12-27): 폭을 따라 넓히면 검은 연기 덩어리로 보였다 (31).
+func _scorch(a: Vector2, b: Vector2, width: float, k: float, life: float) -> void:
+	var half := minf(width, GwStroke.BASE) * k
 	var d := b - a
 	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
 

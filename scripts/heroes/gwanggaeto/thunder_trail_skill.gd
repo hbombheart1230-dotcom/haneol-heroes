@@ -24,7 +24,7 @@ extends SkillDef
 @export var field_final_hits: float = 19.5
 ## 0보다 크면 (변형 남은 벼락) 달려간 벼락이 길에 남아 길 폭의 이 배 안을 네 번 더 친다 (ShockTrailZone).
 @export var field_spread: float = 0.0
-@export var field_shares := PackedFloat32Array([7.0, 3.0, 2.0, 2.0])  ## 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
+@export var field_shares := PackedFloat32Array([5.7, 3.0, 2.0, 2.0])  ## 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0
@@ -72,6 +72,11 @@ func field_wide() -> float:
 	return width if field_reach.is_empty() else field_reach[mini(SkillGrowthData.get_default().wide_cards(vfx_level), field_reach.size() - 1)]
 
 
+## 완성 (길에 전기가 남는 넓은 벼락): 완성의 획을 쓰고, 땅의 먹 얼룩은 없다.
+func fills_road() -> bool:
+	return field_time > 0.0 and width >= GwStroke.FILL_FROM
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
@@ -96,7 +101,7 @@ func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		return false
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_open(a, b, width)
+		storm.path_open(a, b, width, not fills_road())
 	if dash_ink_shake > 0.0:
 		ctx.shake(dash_ink_shake)
 	if dash_ink_sfx != &"" and Feedback.instance:
@@ -159,7 +164,7 @@ func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_burn(a, b, width)
+		storm.path_burn(a, b, width, not fills_road())
 	var keep := vfx_impact
 	if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 		vfx_impact = GwStorm.quiet(keep)
@@ -214,7 +219,7 @@ class TrailRun extends SkillRun:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		var storm := skill._storm(ctx)
-		var stroke := storm.path_stroke(a, b, skill.width, skill.field_time > 0.0 and skill.width >= GwStroke.FILL_FROM) if storm else []  # 이 돌파의 벼락 한 획
+		var stroke := storm.path_stroke(a, b, skill.width, skill.fills_road()) if storm else []  # 이 돌파의 벼락 한 획
 		var boom_stroke := GwStroke.again(stroke, skill.beats - 1, skill.width) if storm and skill.beats > 2 else stroke  # 마지막 쾅의 획: 남은 벼락은 이것이 길에 남은 것
 		if skill.beats <= 1:
 			for en in targets:

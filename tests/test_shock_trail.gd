@@ -94,14 +94,15 @@ func test_the_dead_are_skipped() -> void:
 	assert_array(z.on_road()).is_empty()
 
 
-func test_the_card_swaps_the_field_and_pulls_less() -> void:
+## 완성의 끌어당김은 그대로 이어진다 (메인 12-27: 변형은 완성에 더해져야지 완성의 것을 잃으면 안 된다).
+func test_the_card_swaps_the_field_and_pulls_the_same() -> void:
 	var full := CARDS.duplicate()
 	full.erase(&"trail_spread")
 	var a := _build(GW, full).hero.kit.dash as ThunderTrailSkill
 	var b := _build(GW, CARDS).hero.kit.dash as ThunderTrailSkill
 	assert_float(a.field_spread).is_equal(0.0)
 	assert_float(b.field_spread).is_equal_approx(1.1875, 0.001)  # 쓸어버리는 쪽이라 길보다 조금 넓게
-	assert_float(b.gather_radius).is_equal_approx(a.gather_radius * 0.4, 0.1)
+	assert_float(b.gather_radius).is_equal(a.gather_radius)
 	SkillGrowthData.mode = 0
 	var cast := SkillGrowthData.get_default().scaled_def(b) as ThunderTrailSkill
 	assert_float(ShockTrailZone.wide(cast)).is_between(cast.width + 1.0, ShockTrailZone.WIDEST + 0.1)  # 완성의 길보다 조금 넓고 190까지
