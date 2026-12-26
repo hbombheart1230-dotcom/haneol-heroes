@@ -63,8 +63,8 @@ func test_the_hit_lands_when_the_edge_arrives() -> void:
 	var run := _start([Vector2(60, 0), Vector2(310, 0), Vector2(200, 0), Vector2(200, 42)])
 	var first := skill.hit_at(skill.hit_count - 1) + LOOK.after
 	var when := _roll(run, 2.0)
-	for k in 3:
-		var due := first + enemies[k].global_position.x / LOOK.speed
+	for k in 3:  # 가운데 줄의 셋
+		var due: float = first + enemies[k].global_position.x / LOOK.speed
 		assert_float(when[k][0]).is_between(due - 0.001, due + 3.0 * DT)
 	assert_float(when[3][0]).is_greater(when[2][0])
 

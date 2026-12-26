@@ -4,11 +4,11 @@
 [ext_resource type="Script" path="res://scripts/heroes/yi_sun_sin/wave_blades.gd" id="2_wave"]
 [ext_resource type="Resource" path="res://data/heroes/blade_storm/wave_blades.tres" id="3_look"]
 
-; 짝패 물결 탄 칼바람: 파도격이 밀려간 끝에서 큰 초승달 셋이 그 길을 타고 쓸고 나간다 (3초에 한 번).
+; 짝패 물결 탄 칼바람: 파도격이 밀려간 끝에서 큰 초승달 셋이 그 길을 타고 쓸고 나간다. 파도격(쉬는 시간 2.5초)마다 나가고, 한 번에 두 벌은 겹치지 않는다.
 [sub_resource type="Resource" id="Wave_blades"]
 script = ExtResource("2_wave")
 look = ExtResource("3_look")
-lock = 3.0
+lock = 2.4
 label = "물결 탄 칼바람"
 color = Color(0.55, 0.85, 1, 1)
 

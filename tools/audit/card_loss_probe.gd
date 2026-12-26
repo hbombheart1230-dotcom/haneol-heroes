@@ -3,6 +3,7 @@ extends SceneTree
 ## 진짜 main 장면, 진짜 적 (걷고 치고 턴다), 졸병은 체력이 끝없고 대장은 틀마다 가득 채운다. 영웅은 무적으로 제자리. 어려움 단계 (네 장까지 열림).
 ## 자리: 떼 = 졸병 열넷 · 섞임 = 대장 하나 + 졸병 열넷. 벌레만은 매화를 끼운 것도 잰다 (모아 터뜨리기).
 ## godot --headless --fixed-fps 60 --path . -s res://tools/audit/card_loss_probe.gd,  HH_LOSS_HERO=sejong · HH_LOSS_SLOT=tap-dash · HH_LOSS_CARDS=0-4 (장 수) · HH_AP_SEEDS=11_23
+## HH_LOSS_BOSS_ON=1: 대장을 내닫는 줄 위에 세운다 (줄 기술은 대장이 줄 밖이면 거의 안 맞아 견줌이 안 된다).
 ## HH_LOSS_FOES=40: 졸병 수 (멀수록 넓게 서서 걸어온다, 기본 14 = 넓은 기술은 이미 다 닿는다).
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
@@ -177,7 +178,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		var is_boss := with_boss and i == foes
 		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
+		var e := sp.spawn_at(d, spot + ((Vector2(260, -60).normalized() if _env("HH_LOSS_BOSS_ON", "") != "" else Vector2.from_angle(turn)) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i))))
 		if e == null:
 			continue
 		body.append(e)

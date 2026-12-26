@@ -26,7 +26,7 @@ extends Resource
 @export var back: float = 20.0
 @export_group("피해")
 ## 파도격 한 번 총 피해의 몫, 초승달마다 배율 (셋째가 가장 세다).
-@export var ratio: float = 0.2
+@export var ratio: float = 0.3
 @export var share: PackedFloat32Array = PackedFloat32Array([0.9, 0.9, 1.2])
 @export_group("물보라")
 ## 지나간 자리에서 두 갈래로 갈라지는 흰 물보라: 마르는 초, 벌어지는 꼴 (작을수록 처음에 확 벌어진다), 진하기.

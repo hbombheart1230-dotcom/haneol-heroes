@@ -6,7 +6,7 @@ extends SynergyEffect
 @export var trigger_slot: StringName = &"dash"
 @export var look: WaveBladeData
 ## 한 번 나가면 이만큼은 다시 안 나간다 (초).
-@export var lock: float = 3.0
+@export var lock: float = 2.4
 @export var label: String = ""
 @export var color: Color = Color(0.55, 0.85, 1.0)
 
