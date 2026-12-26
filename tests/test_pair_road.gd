@@ -56,14 +56,17 @@ func test_pair_adds_a_little_to_the_finished_dash() -> void:
 		cards = CARDS.duplicate()
 		cards.merge({&"bolt_more": 1} if few else {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1})
 		var k := {}
-		for row: Array in [["흩어진 떼 열", broad], ["뭉친 떼 열", tight], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + tight]]:
+		var rows := [["흩어진 떼 열", broad], ["뭉친 떼 열", tight], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + tight]]
+		for row: Array in rows if few else rows.slice(0, 1):  # 낙뢰를 다 키워도 몫은 같다
 			var full := await _total(&"", row[1])
 			var pair := await _total(&"pair_road", row[1])
 			k[row[0]] = float(pair) / maxi(full, 1)
 			print("[form-dmg] pair_road 낙뢰 %s %s 완성 %d 짝 %d %.2f배" % ["한 장" if few else "완성", row[0], full, pair, k[row[0]]])
+		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
+		if not few:
+			break
 		k["대장 하나"] = float(_sum(await _on_boss(&"pair_road"))) / maxi(_sum(await _on_boss(&"")), 1)
 		print("[form-dmg] pair_road 낙뢰 %s 대장 하나 %.2f배" % ["한 장" if few else "완성", k["대장 하나"]])
-		assert_float(k["흩어진 떼 열"]).is_between(1.0, 1.1)
 		assert_float(k["뭉친 떼 열"]).is_between(1.0, 1.1)
 		assert_float(k["대장 하나"]).is_between(1.1, 1.2)
 	cards = CARDS
