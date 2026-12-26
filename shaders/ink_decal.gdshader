@@ -56,9 +56,13 @@ uniform float area_soft = 70.0;
 
 varying vec4 vcol;
 varying vec2 world_pos;
+// 그림 가운데에서 -1 ~ 1 (칠함 층의 그림은 늘 가운데가 0인 네모). UV로 재면 묶음 그림의 한 칸은 가운데가 칸 밖이라
+// 앞머리가 비스듬한 직선처럼 그림을 잘랐다 (12-26 청록 고리).
+varying vec2 from_mid;
 
 void vertex() {
 	vcol = COLOR;
+	from_mid = sign(VERTEX);
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
@@ -136,7 +140,7 @@ void fragment() {
 		}
 		if (reveal_radial) {
 			float front = pr * (1.45 + reveal_soft) - (rn - 0.5) * reveal_jitter;
-			float r = length(UV - vec2(0.5)) * 2.0;
+			float r = length(from_mid);
 			alpha *= 1.0 - smoothstep(front - reveal_soft, front, r);
 			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(0.0, reveal_soft * 1.5, front - r)) * (1.0 - pr));
 		} else {  // 차례만: 붓이 닿는 자리마다 잡음 결로 (젖은 먹 앞머리 조금)
