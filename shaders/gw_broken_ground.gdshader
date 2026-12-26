@@ -7,6 +7,7 @@ render_mode blend_premul_alpha;
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D floor_tex : repeat_enable, filter_linear;
 uniform bool has_floor = false;
+uniform bool graded = false;  // 무대에 색 보정 재질이 있다: floor_grade는 COLOR(이미 그림이 곱해진 값)에 그림을 또 곱하므로 여기서도 두 번
 uniform vec2 floor_at = vec2(0.0);      // 땅 가운데의 UV
 uniform vec2 floor_step = vec2(0.001);  // 1px의 UV
 uniform vec4 floor_tint : source_color = vec4(1.0);
@@ -55,6 +56,9 @@ float risen(float a) {
 
 vec3 ground(vec2 p) {
 	vec3 c = has_floor ? texture(floor_tex, floor_at + p * floor_step).rgb * floor_tint.rgb : floor_tint.rgb * (0.85 + 0.3 * texture(noise_tex, p / 120.0).r);
+	if (graded) {
+		c *= texture(floor_tex, floor_at + p * floor_step).rgb;
+	}
 	if (detail_strength > 0.0) {  // 무대의 결: 빠지면 대비 때문에 판만 하얗게 뜬다
 		c *= 1.0 + (texture(detail_tex, (floor_at + p * floor_step) * map_px / detail_px).r - 0.5) * 2.0 * detail_strength;
 	}

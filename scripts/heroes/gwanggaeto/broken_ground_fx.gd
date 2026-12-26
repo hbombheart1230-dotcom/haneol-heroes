@@ -85,6 +85,7 @@ static func _floor(m: ShaderMaterial, fx: Node, at: Vector2) -> void:
 		m.set_shader_parameter("over_step", Vector2.ONE / edge.rect.size)
 	var grade := map.material as ShaderMaterial
 	if grade:
+		m.set_shader_parameter("graded", true)
 		for k: StringName in GRADE:
 			var v: Variant = grade.get_shader_parameter(k)
 			if v != null:
