@@ -3,8 +3,8 @@ extends Resource
 ## 순신 짝패 '물결 탄 칼바람'의 값 (32, 메인 12-26): 파도격의 길을 타고 나가는 큰 초승달 셋 (WaveBlades · WaveBladeFx).
 
 @export_group("초승달")
-## 긋는 획 (29의 푸른 칼바람 초승달 말투, BladeCutFx). 나가는 동안 떠 있는 초는 길이 ÷ 빠르기로 정한다.
-@export var cut: BladeCutData
+## 칼바람의 초승달 값 그대로 (32 한 붓 규칙): 파도 붓의 물빛·굵기 몫을 여기서 받는다. 짝패의 색과 재질은 따로 없다.
+@export var storm: YiCrescentData
 ## 차례로 나가는 초승달의 보이는 폭 (px, 길을 가로지르는 쪽). 셋째가 가장 크다.
 @export var across: PackedFloat32Array = PackedFloat32Array([116.0, 140.0, 184.0])
 ## 휜 깊이 (폭의 몫).

@@ -2,8 +2,8 @@
 
 ; 순신 짝패 물결 탄 칼바람 (32, 메인 12-26): 큰 초승달 셋이 파도격의 길을 타고 나간다.
 [ext_resource type="Script" path="res://scripts/data/wave_blade_data.gd" id="1_w"]
-[ext_resource type="Resource" path="res://data/vfx/flow/yi_wave_blade.tres" id="cut"]
+[ext_resource type="Resource" path="res://data/heroes/blade_storm/yi_crescent.tres" id="storm"]
 
 [resource]
 script = ExtResource("1_w")
-cut = ExtResource("cut")
+storm = ExtResource("storm")

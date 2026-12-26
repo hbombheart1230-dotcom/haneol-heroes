@@ -85,7 +85,7 @@ func test_three_crescents_the_last_is_the_biggest() -> void:
 
 ## 대장 몸(폭 110) 위를 날이 지나는 시간.
 func test_the_crescent_passes_a_boss_quickly() -> void:
-	var thick: float = LOOK.across[2] * LOOK.bend_k * LOOK.cut.depth
+	var thick: float = LOOK.across[2] * LOOK.bend_k * LOOK.storm.brush_w
 	assert_float(thick / LOOK.speed).is_less(0.05)
 	assert_float(110.0 / LOOK.speed).is_less_equal(0.1)
 
@@ -177,7 +177,7 @@ func test_the_blade_turns_with_the_way() -> void:
 		_roll(run, 0.05 + skill.hit_at(skill.hit_count - 1) + LOOK.after + LOOK.peel)
 		var fx := _blades()[0] as WaveBladeFx
 		fx._step()
-		var cut := fx._blade
+		var cut := fx._blade as BladeCutFx  # 시험 자리에는 붓이 없어 예전 부품
 		var tip := cut.to_global(cut.at(0.5, 0.0))
 		assert_vector(tip).override_failure_message("각 %.1f" % ang).is_equal_approx(dir * fx.front(), Vector2.ONE * 1.5)
 		assert_float((cut.to_global(cut.at(0.0, 0.0)) - tip).dot(dir)).is_less(-20.0)
@@ -240,4 +240,4 @@ func test_one_stroke_for_each_crescent_and_nothing_else() -> void:
 	for b: WaveBladeFx in _blades():
 		assert_int(b.get_child_count()).is_equal(1)
 		assert_object(b.material).is_null()
-	assert_int(LOOK.cut.leaves + LOOK.cut.flakes).is_equal(0)
+	assert_object(LOOK.storm).is_same((YI.kit.charge as BladeStormSkill).look.crescent)  # 칼바람과 같은 값
