@@ -313,7 +313,7 @@ func _check_escape() -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or player.dashed_within(EnemyAttack.escape_window)):
 		_evaded = true
-		player.register_evade(big)
+		HitLog.evade_from(source, player, big)
 	_was_inside = inside
 
 
@@ -342,7 +342,7 @@ func _strike() -> void:
 	if not contains(player.global_position):
 		return
 	if player.is_dashing():
-		player.register_evade(big)
+		HitLog.evade_from(source, player, big)
 		return
 	player.hurt_beat.from_above = data.shape == BossMarkData.Shape.CIRCLE  # 떨어진 포탄·돌: 무릎이 꺾인다 (그림만)
 	hit = player.apply_hit(damage, &"mark")

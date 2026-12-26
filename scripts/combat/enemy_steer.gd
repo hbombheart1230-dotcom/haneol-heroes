@@ -72,7 +72,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 ## 떠돌이 졸병을 작은 대형에 알린다 (Enemy._melee_context가 매 틱).
 static func sense(e: Enemy) -> void:
 	var b := e.brain
-	b.hit_age = e.reaction._age if e.reaction else INF
+	b.hit_age = e.reaction.hurt_age if e.reaction else INF
 	b.grunt = e.formation == null and (e.data == null or (not e.data.is_elite and e.data.boss_feel == null))
 	b.me = e.global_position
 	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)

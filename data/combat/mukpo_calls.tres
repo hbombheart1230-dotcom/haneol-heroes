@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="BossFrameCallsData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/mukpo.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="2_mouse"]
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_mouse")
 groggy_melee_count = 8
 shout_label = "나와라!"

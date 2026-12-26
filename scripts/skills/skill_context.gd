@@ -106,6 +106,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	dmg = DamageMark.adjust(en, dmg)  # 해시계 표 같은 '받는 피해 늘림' (12-23)
+	if skill:
+		dmg = skill.filled(dmg, en)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
 	if summon:
 		BossFrame.summon_begin(en)  # 깬 벌레: 갑옷 없이 제 몫, 그로기 상한 안에서

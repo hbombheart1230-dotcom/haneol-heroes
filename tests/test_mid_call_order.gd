@@ -8,7 +8,7 @@ const STAGES := ["hansan_1592", "myeongnyang_1597", "noryang_1598", "manchuria_3
 ## 전장 → [체력 문턱에 오는 중장, 광폭에 오는 중장] (각 대장 커밋 글·boss_mid_elite_design_12-13.md에 적힌 뜻, "" = 문턱에 안 부름).
 const WANT := {
 	"manchuria_395": ["khitan_bow_captain", "khitan_shaman"],
-	"noryang_1598": ["noryang_ninja", "noryang_lantern"],
+	"noryang_1598": ["noryang_lantern", "noryang_ninja"],
 	"tsushima_1419": ["tsushima_crossbow", "tsushima_sand"],
 	"chochungdo2_garden": ["cc2_toad", "cc2_old_frog"],
 	"silla_relief_400": ["", "silla_archer"],
@@ -17,7 +17,7 @@ const WANT := {
 	"yodong_402": ["yodong_rider", "yodong_archer"],
 	"chochungdo": ["cc_mantis", "cc_hopper_captain"],
 	"mukpodo_garden": ["", "mk_frog"],
-	"hansan_1592": ["waegun_gunner_captain", "waegun_drummer"],
+	"hansan_1592": ["waegun_drummer", "waegun_gunner_captain"],
 	"myeongnyang_1597": ["my_vice_admiral", "myeong_shadow"],
 }
 

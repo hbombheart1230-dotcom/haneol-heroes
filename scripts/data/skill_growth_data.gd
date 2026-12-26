@@ -133,13 +133,13 @@ func card_blocked(cards: int, steps: int) -> bool:
 
 
 func size_at(level: int) -> float:
-	return size[mini(_wide(level), size.size() - 1)]
+	return size[mini(wide_cards(level), size.size() - 1)]
 
 
 ## 판정 크기 배율: 기술이 growth_size를 가지면 그 단계 값, 아니면 공통 size.
 func judge_size(d: SkillDef) -> float:
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(_wide(d.vfx_level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(wide_cards(d.vfx_level), d.growth_size.size() - 1)]
 	return size_at(d.vfx_level)
 
 
@@ -148,9 +148,9 @@ func judge_size(d: SkillDef) -> float:
 func size_for(d: SkillDef, level: int, prop: StringName = &"") -> float:
 	if prop == &"width" and d != null and not d.width_growth.is_empty():
 		var w := d.width_growth if mode == 0 and not CardFree.on or d.width_growth_hard.is_empty() else d.width_growth_hard
-		return w[mini(_wide(level), w.size() - 1)]
+		return w[mini(wide_cards(level), w.size() - 1)]
 	if d != null and not d.growth_size.is_empty():
-		return d.growth_size[mini(_wide(level), d.growth_size.size() - 1)]
+		return d.growth_size[mini(wide_cards(level), d.growth_size.size() - 1)]
 	return size_at(level)
 
 
@@ -180,7 +180,7 @@ func ring_at(level: int) -> bool:
 
 
 ## 크기를 정하는 칸: 두 줄 셈이면 넓게 장 수, 아니면 단계.
-func _wide(level: int) -> int:
+func wide_cards(level: int) -> int:
 	return SkillRows.wide_of(level) if SkillRows.packed(level) else stage_of(level)
 
 

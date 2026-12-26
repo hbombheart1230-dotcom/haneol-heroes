@@ -117,12 +117,12 @@ func _picture(d: SkillDef, r: float, edge: float) -> float:
 	return size
 
 
-## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다. 화폭만은 24판의 1단계 240 (사용자 12-26).
+## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다. 낙뢰는 24판의 60, 화폭은 24판의 1단계 240 (사용자 12-26).
 func test_bare_reach_is_not_smaller_than_build_26() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 80.0], [GW, &"counter", "radius", 250.0],
+	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 60.0 / 0.88], [GW, &"counter", "radius", 250.0],
 			[SA, &"dash", "width", 120.0], [SA, &"counter", "radius", 260.0]]:
 		var bare := float(g.scaled_def(_build(row[0]).hero.kit.get(row[1]) as SkillDef).get(row[2]))  # 크기는 넓게 패로만 자란다 (30)
 		assert_float(bare).override_failure_message("%s %.1f" % [row[1], bare]).is_greater_equal(float(row[3]) * 0.88 - 0.01)
@@ -153,8 +153,8 @@ func test_pairs_need_only_cards_that_still_appear() -> void:
 	for hero: HeroData in [GW, SA]:
 		for s: SynergyDef in hero.upgrade_pool.synergies:
 			for id in s.needs:
-				var u := _card(hero, id)
-				assert_bool(u.weight > 0.0 or u.pair.size() == 2).override_failure_message("%s → %s" % [s.id, id]).is_true()  # 32 짝패는 가중치 0, 완성하면 손에 뜬다 (PairCards)
+				var u := _card(hero, id)  # 짝패(32)는 PairCards가 내놓는다
+				assert_bool(u.weight > 0.0 or u.pair.size() == 2).override_failure_message("%s → %s" % [s.id, id]).is_true()
 
 
 # --- 큰 나비: 벌레 패 두 장부터 (메인 12-24)
