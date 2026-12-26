@@ -93,14 +93,43 @@ func test_the_stand_is_not_cut_by_the_stagger_cap() -> void:
 	assert_bool(g.is_staggered()).is_true()
 
 
-## 둘레 졸병 열둘이 0.2초 안에 모두 물러나기 시작한다.
+## 서 있는 동안 계속 맞아도 상한보다 길게 붙잡히지 않는다.
+func test_hits_during_the_stand_do_not_lock_them() -> void:
+	var r := HitReaction.new()
+	r.stand(1.04)
+	var t := 0.0
+	while r.is_staggered() and t < 3.0:
+		r.add_stagger(0.3)
+		r.tick(0.05)
+		t += 0.05
+	assert_float(t).is_less_equal(1.2)
+
+
+## 대형 줄의 졸병은 몸짓만 짧게: 예고도 안 풀리고 서지도 않는다.
+func test_a_line_keeps_its_beat() -> void:
+	var el := _spawn(ELITE, Vector2(0, -200))
+	var s := _spawn(SOLDIER, Vector2(60, -200))
+	s.formation = FormationBrain.new(FormationData.new(), sp, Vector2.ZERO, Vector2.RIGHT)
+	el.health.kill()
+	assert_bool(s.reaction.is_staggered()).is_false()
+	assert_float(s.reaction.anim_left).is_equal_approx(d.line_anim, 0.01)
+	assert_float(s.attack.hold_left).is_equal(0.0)
+	s.formation = null
+
+
+## 둘레 졸병 열둘이 거의 한꺼번에 (0.15초 안, 틀 몇 개 여유) 물러나기 시작한다. 느린 시간에는 함께 느려진다 (처치 멈춤 동안은 안 끝난다).
 func test_they_step_back_together() -> void:
 	var el := _spawn(ELITE, Vector2(0, -200))
 	var all: Array[Enemy] = []
 	for i in 12:
 		all.append(_spawn(SOLDIER, Vector2(25 * i - 140, -300)))
 	el.health.kill()
-	await await_millis(260)
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	var still := all.filter(func(e: Enemy) -> bool: return e.knockback == Vector2.ZERO).size()
+	Engine.time_scale = 1.0
+	assert_int(still).is_greater(0)
+	await get_tree().create_timer(d.wave_cap + 0.03).timeout
 	for e in all:
 		assert_float(e.knockback.length()).is_greater(d.flinch_push * 0.9)
 		assert_float(e.knockback.y).is_less(0.0)
@@ -141,6 +170,11 @@ func test_only_a_drummer_you_can_see_calls() -> void:
 		var s: Array = drum.get_meta(BeatBuff.META)
 		assert_int(int(s[0])).is_equal(BeatBuff.Phase.CUE)
 		assert_int((s[5] as Array).size()).override_failure_message("안쪽 %s" % inside).is_equal(int(inside))
+		# 안 보이는 북은 어려움에서 다음 무리를 앞당기지도 않는다
+		GruntSquads._relay_until = -INF
+		now += d.cue_time + 0.01
+		BeatBuff.tick(drum, aura)
+		assert_float(GruntSquads._relay_until).override_failure_message("안쪽 %s" % inside).is_equal((now + d.rush_time) if inside else -INF)
 		for c in sp.get_children():
 			c.free()
 		BossSim.reset_globals()

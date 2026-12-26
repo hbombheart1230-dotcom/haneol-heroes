@@ -16,6 +16,9 @@ extends Resource
 @export var lock_jitter: float = 0.4
 ## 영웅에게서 멀어지는 쪽으로 주춤 물러나는 힘 (약 150px, 기가 꺾인 모양).
 @export var flinch_push: float = 1000.0
+## 대형 줄의 졸병: 예고와 줄 박자는 그대로라 몸짓도 짧게 (치는 동작을 오래 가리지 않게) — 맞는 동작(초)과 밀림.
+@export var line_anim: float = 0.45
+@export var line_push: float = 720.0
 ## 맞는 동작·몸 기울기를 평소 맞을 때의 몇 배로 깊게.
 @export var flinch_deep: float = 2.6
 ## 쓰러진 자리에서 가까운 순서로 이만큼(초)씩 늦게 번져 나감, 가장 늦어도 wave_cap초 (거의 한꺼번에: 0.4초로 번지면 물러난 줄 모른다).

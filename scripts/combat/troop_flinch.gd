@@ -116,11 +116,11 @@ static func _act(o: Enemy, from: Vector2, d: TroopMoraleData, dust: bool) -> voi
 		o.attack.hold(lock_of(o, d))
 		o.attack.set_meta(HELD, EnemyAttack.now_sec() + lock_of(o, d))
 	if o.reaction:
-		o.reaction.anim_left = maxf(o.reaction.anim_left, stand_of(o, d))
+		o.reaction.anim_left = maxf(o.reaction.anim_left, stand_of(o, d) if o.formation == null else d.line_anim)
 		if o.formation == null:  # 줄을 선 졸병은 멈춰 서지 않는다 (줄 박자가 걷고 쏘는 때를 정함)
 			o.reaction.stand(stand_of(o, d))
 		o.reaction.jolt(away, d.flinch_deep)
-	o.apply_knockback(away * d.flinch_push)
+	o.apply_knockback(away * (d.flinch_push if o.formation == null else d.line_push))
 	if dust:
 		_dust(o, away, d)
 	o.queue_redraw()
