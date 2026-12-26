@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossEscortData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_escort_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"silla_archer"
+weakness = "물러난 영웅을 못 잡는다"
+kind = 1
+move = &"칼 베기"
