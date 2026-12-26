@@ -1,15 +1,15 @@
 [gd_resource type="Resource" script_class="BladeCutData" format=3]
 
-; 짝패 물결 탄 칼바람의 끝 (12-26): 셋째 초승달이 길 끝에서 0.06초에 스러지며 흰 물방울로 튄다 (대장 몸 위에 멎어 있지 않게).
+; 짝패 물결 탄 칼바람의 끝 (12-26): 셋째 초승달이 길 끝에서 바로 스러지며 흰 물방울로 튄다 (대장 몸 위에 멎어 있지 않게).
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/yi_wave_foam_palette.tres" id="pal"]
 
 [resource]
 script = ExtResource("1_c")
 palette = ExtResource("pal")
-draw = 0.02
+draw = 0.01
 hold = 0.0
-dry = 0.06
+dry = 0.045
 start_k = 1.0
 bow = 0.8
 depth = 0.7
@@ -18,9 +18,9 @@ cover = 0.5
 inner_fade = 0.15
 bristle = 2.0
 bristle_n = 0.9
-leaves = 26
-leaf_px = 14.0
-leaf_fat = 0.5
-leaf_fly = 150.0
+leaves = 36
+leaf_px = 12.0
+leaf_fat = 0.15
+leaf_fly = 175.0
 leaf_life = 0.4
 leaf_out = 0.8
