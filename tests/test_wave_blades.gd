@@ -85,8 +85,8 @@ func test_three_crescents_the_last_is_the_biggest() -> void:
 
 ## 대장 몸(폭 110) 위를 날이 지나는 시간.
 func test_the_crescent_passes_a_boss_quickly() -> void:
-	var thick: float = LOOK.across[2] * LOOK.bend_k * LOOK.storm.brush_w
-	assert_float(thick / LOOK.speed).is_less(0.05)
+	var thick: float = LOOK.across[2] * LOOK.bend_k * LOOK.storm.brush_w * LOOK.thick_k
+	assert_float(thick / LOOK.speed).is_less(0.07)
 	assert_float(110.0 / LOOK.speed).is_less_equal(0.1)
 
 

@@ -5,6 +5,11 @@ extends Resource
 @export_group("초승달")
 ## 칼바람의 초승달 값 그대로 (32 한 붓 규칙): 파도 붓의 물빛·굵기 몫을 여기서 받는다. 짝패의 색과 재질은 따로 없다.
 @export var storm: YiCrescentData
+## 파도격의 물결 그림(흰 물마루 + 쪽빛, SkillVfxData.strip)을 그대로 휘어 쓴다. 끄면 칼바람의 붓 그림.
+@export var wave_art: bool = true
+## 칼바람 획보다 두꺼운 배율과 비침 (YiBowStroke.bow: 0 = 안쪽까지 꽉 참, 1 = 안쪽이 많이 비침): 크고 셋뿐이라 떼 속에서 읽히게.
+@export var thick_k: float = 1.5
+@export var thin: float = 0.1
 ## 차례로 나가는 초승달의 보이는 폭 (px, 길을 가로지르는 쪽). 셋째가 가장 크다.
 @export var across: PackedFloat32Array = PackedFloat32Array([116.0, 140.0, 184.0])
 ## 휜 깊이 (폭의 몫).

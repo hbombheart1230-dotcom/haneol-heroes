@@ -92,9 +92,13 @@ func _cut(at: Vector2, flip: bool) -> Node2D:
 	var sw := YiArcStroke.timed(b[1], d.peel, d.end_dry).duplicate() as SwingStripData
 	sw.hold = go
 	sw.swell.y = 1.0  # 가는 동안 가늘어지지 않는다
-	var w := bend * d.storm.brush_w
+	var w := bend * d.storm.brush_w * d.thick_k
 	var mid := at - dir * (bend + w * sw.width_k) * 0.5  # 길 가운데 줄에서 앞날까지 = 휨의 반 + 굵기의 반
-	return YiArcStroke.cut(ctx, b[0], sw, mid - side, mid + side, bend, dir, w, d.storm.brush_ink)
+	var wave: Texture2D = ctx.skill.vfx_impact.strip if d.wave_art and ctx.skill and ctx.skill.vfx_impact else null
+	var out := YiArcStroke.cut(ctx, wave if wave else b[0], sw, mid - side, mid + side, bend, dir, w, Color.WHITE if wave else d.storm.brush_ink)
+	if out:
+		out.bow = d.thin
+	return out
 
 
 ## 날이 간 거리 (순수).
