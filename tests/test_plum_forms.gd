@@ -90,4 +90,9 @@ func test_three_blooms_at_most_open_by_the_hit() -> void:
 		assert_bool(hops.all(func(h: Array) -> bool: return int(h[3]) != i)).is_true()
 	assert_int(SaPlumFormFx.tips(hops.slice(0, 1)).size()).is_equal(1)
 	assert_float(SaPlumFormFx.OPEN).is_less(PlumForms.HOP)
+	var sk := PlumBlossomSkill.new()
+	sk.wind_share = 0.3
+	for ratio: float in [0.0, 1.0]:  # 튀는 꽃잎이면 넓게의 가지와 꽃은 서지 않는다
+		sk.branch_ratio = ratio
+		assert_int(PlumTree.start(ctx, sk, Vector2.ZERO, 2)._clumps.size()).is_equal(0 if ratio > 0.0 else 3)
 	assert_float(SaPlumFormFx.LEAP_DRY).is_less(0.4)
