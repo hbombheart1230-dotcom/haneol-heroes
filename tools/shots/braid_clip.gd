@@ -1,11 +1,11 @@
 extends SceneTree
-## 해룡참 많이 낱장 (32): 0·1·2·3장, 완성, 어려움 완성을 차례로 한 번씩. 대장 하나 + 졸병 열, 영웅 둘레 560px. 셋째 인자 empty = 멀리 있는 졸병 하나만.
+## 해룡참 많이 낱장 (32): 넓게·많이 장 수마다(SETS) 한 번씩, 어려움 단계. 대장 하나 + 졸병 열, 영웅 둘레 560px. 셋째 인자 empty = 멀리 있는 졸병 하나만.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/braid_clip.gd -- <out 폴더> [무대]. 한 벌 = 틀 SHOTS장 (쓰는 틀부터).
 ## 줄 (times.txt): "<벌> <틀> draws N process_ms M"
 
 const CROP := 560
 const SHOTS := 30
-const SETS := ["0", "1", "2", "3", "full", "hard"]
+const SETS := ["0.0", "2.0", "4.0", "0.4", "4.4"]  ## 넓게.많이 장 수 (다섯째 인자부터 바꿀 수 있음)
 
 
 func _initialize() -> void:
@@ -40,7 +40,6 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
-	SkillGrowthData.mode = 0
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
@@ -54,17 +53,24 @@ func _run() -> void:
 	var soldier: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	for i in 240:
 		await process_frame
+	SkillGrowthData.mode = 1
+	var tap := b.target_of(&"tap") as HaeryongSkill
+	var first := {}
+	for p in tap.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			first[p.name] = tap.get(p.name)
+	var sets: Array = SETS
+	if a.size() > 4:
+		sets = Array(a[4].split("-"))
 	var lines := PackedStringArray()
 	var shots: Array[Image] = []
-	for k in SETS.size():
-		if k in [1, 2, 3]:
-			_put(b, &"many", 1)
-		elif k == 4:
-			_put(b, &"wide", 3)
-		elif k == 5:
-			SkillGrowthData.mode = 1
-			_put(b, &"wide", 1)
-			_put(b, &"many", 1)
+	for k in sets.size():
+		for p in first:  # 패 0장으로 되돌리고 이 벌의 장 수만큼
+			tap.set(p, first[p])
+		tap.set_meta(&"wide", 0)
+		tap.set_meta(&"many", 0)
+		_put(b, &"wide", int(sets[k].split(".")[0]))
+		_put(b, &"many", int(sets[k].split(".")[1]))
 		_clear()
 		await process_frame
 		_spawn(spawner, load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(40, -190) * (1.0 if not empty else 4.0))
@@ -84,7 +90,7 @@ func _run() -> void:
 			var side := int(CROP * img.get_width() / 720.0)
 			var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y - side * 0.62), 0, img.get_height() - side))
 			shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
-			lines.append("%s %d draws %d process_ms %.3f" % [SETS[k], f, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+			lines.append("%s %d draws %d process_ms %.3f" % [sets[k], f, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
 		for i in 40:
 			await process_frame
 	for i in shots.size():
