@@ -19,7 +19,7 @@ func test_same_index_is_the_same_person_and_in_range() -> void:
 func test_names() -> void:
 	assert_int(BotPersona.index_of("persona:7")).is_equal(7)
 	assert_int(BotPersona.index_of("persona7")).is_equal(7)
-	assert_int(BotPersona.index_of("persona:25")).is_equal(-1)
+	assert_int(BotPersona.index_of("persona:29")).is_equal(-1)
 	assert_int(BotPersona.index_of("persona24")).is_equal(BotPersona.MID)
 	assert_int(BotPersona.index_of("human")).is_equal(-1)
 	assert_bool(BotProfile.has("persona:0")).is_true()

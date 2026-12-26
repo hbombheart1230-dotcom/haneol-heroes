@@ -14,6 +14,8 @@ const N := 24
 const PANEL: Array[int] = [0, 1, 2, 3, 20, 21, 22, 23]
 ## 실력 층 (12-26, 28절): 서툰 = persona21, 보통 = persona24, 능숙 = persona20. 24 = 두 인자 0·고유 잡음 0인 가운데 사람 — 스물넷(N)과 기준 여덟에는 안 든다.
 const MID := 24
+## 봇 25의 스물넷 (BotPeople.ALL): 0~19에 같은 고른 뽑기로 넷을 더함 (25~28).
+const LAST := 28
 const TAIL := 1.645
 ## 축: [낮은 끝, 높은 끝, g 부하, s 부하, 치우침 k (1 = 고름)]. g 부하가 −면 잘할수록 값이 작다.
 const AXES := {
@@ -49,7 +51,7 @@ static func index_of(hand: String) -> int:
 	if not hand.begins_with("persona"):  # persona7 또는 persona:7 (Actions의 환경 변수 검사는 ':'을 거절한다)
 		return -1
 	var t := hand.trim_prefix("persona").trim_prefix(":")
-	return int(t) if t.is_valid_int() and int(t) >= 0 and int(t) <= MID else -1
+	return int(t) if t.is_valid_int() and int(t) >= 0 and int(t) <= LAST else -1
 
 
 ## 순수: 정규 분위 (Tukey 근사) · 누적 (로지스틱 근사).
@@ -82,7 +84,14 @@ static func factors(i: int) -> Vector2:
 		22: return Vector2(0.0, TAIL)
 		23: return Vector2(0.0, -TAIL)
 		MID: return Vector2.ZERO
+	if i > MID:
+		i -= LAST - 23  # 25~28 = 고른 뽑기의 스물한째~스물넷째
 	return Vector2(probit(halton(i + 1, 2)), probit(halton(i + 1, 3)))
+
+
+## 순수: 고르게 뽑은 사람인가 (끝 사람·가운데 사람은 고유 잡음이 없다).
+static func drawn(i: int) -> bool:
+	return i >= 0 and (i < 20 or i > MID)
 
 
 ## 순수: i번째 사람의 축 값 (0~1 분위를 주변분포로).
@@ -96,7 +105,7 @@ static func axis_of(i: int, key: String, a: Array) -> float:
 	var lg := float(a[2])
 	var ls := float(a[3])
 	var e := 0.0
-	if i >= 0 and i < 20:
+	if drawn(i):
 		var r := RandomNumberGenerator.new()
 		r.seed = hash(["persona", i, key])
 		e = probit(r.randf())

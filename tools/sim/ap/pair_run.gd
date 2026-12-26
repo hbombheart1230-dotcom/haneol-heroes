@@ -1,7 +1,7 @@
 extends SceneTree
 ## 같은 씨앗 짝 (봇 22-사람, 12-26): 판마다 새 프로세스로 진짜 게임을 돌리고 (둘째 판부터는 짝이 어긋난다), 견줄 두세 갈래를 같은 기계에서 돌린다.
 ## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판), HH_PAIR_TURN=1 (칸마다 사람을 한 칸씩 돌려 앉힘: 같은 씨앗을 늘 같은 사람이 하지 않게. 옛 기록과 짝지을 때는 비운다).
-## 씨앗은 HH_AP_SEED_BASE·HH_AP_SEED_N (작업마다 ci_seeds.py가 나눔), 사람은 BotPersona.PANEL 여덟을 차례로. 나머지 HH_ 환경은 game_autopilot 그대로.
+## 씨앗은 HH_AP_SEED_BASE·HH_AP_SEED_N (작업마다 ci_seeds.py가 나눔), 사람은 BotPersona.PANEL 여덟을 차례로 (HH_PAIR_HAND=v25면 BotPeople.ALL 스물넷). 나머지 HH_ 환경은 game_autopilot 그대로.
 ## HH_PAIR_CELLS=전장-영웅.전장-영웅 (비면 HH_AP_STAGE·HH_AP_HERO 하나), HH_PAIR_SCRIPT=surv|hunt (비면 game_autopilot, 끝없는 싸움 전장이면 surv; hunt의 전장 칸은 hunt).
 ## 줄: "[vs-game] <갈래> …" 처럼 표 바로 뒤에 갈래 이름. 읽기: tools/sim/pair_read.py
 
@@ -20,6 +20,7 @@ const ARMS := {
 	"bot23": {"ver": "v23"},  # 봇 23: 손과 눈 바로잡기 여덟 (BotVersion.AT_23)
 	"bot24": {"ver": "v24"},  # 봇 24: 사람보다 빠르던 손 둘을 잰 값으로 (BotPace)
 	"bot24b": {"ver": "v24", "HH_BOT_TAPSENSE": "1"},  # 제 손이 느린 줄 알고 고른다 (BotTapSense)
+	"bot25": {"ver": "v25"},  # 봇 25: 손 버릇도 사람마다, 스물네 사람 (BotPeople)
 	"noflickgap": {"ver": "v24", "HH_BOT_FLICKGAP": "0"},  # 봇 24에서 하나씩 뺌
 	"nowalktap": {"ver": "v24", "HH_BOT_WALKTAP": "0"},
 	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
@@ -57,12 +58,17 @@ var _bad := 0
 static func hand_for(ver: String, seed_no: int, base: int, per: int) -> String:
 	@warning_ignore("integer_division")
 	var k := (seed_no - base) / (7 * maxi(per, 1))
-	return "%spersona%d" % [ver, BotPersona.PANEL[posmod(k, BotPersona.PANEL.size())]]
+	var who := people(ver)
+	return "%spersona%d" % [ver, who[posmod(k, who.size())]]
+
+
+static func people(ver: String) -> Array[int]:
+	return BotPeople.ALL if ver == "v25" else BotPersona.PANEL
 
 
 ## 순수: 이 칸에서 사람을 몇 자리 돌릴지 (칸 이름만으로 정해 나눠 돌려도 같다). 한 칸 안에서는 여전히 모두가 같은 판 수.
-static func turn_of(cell: String, on: bool) -> int:
-	return posmod(cell.hash(), BotPersona.PANEL.size()) if on else 0
+static func turn_of(cell: String, on: bool, ver := "") -> int:
+	return posmod(cell.hash(), people(ver).size()) if on else 0
 
 
 static func _env(key: String, other: String) -> String:
@@ -95,8 +101,9 @@ func _initialize() -> void:
 					quit(1)
 					return
 				var per := int(_env("HH_PAIR_PER", "3"))
-				var seat := s + 7 * per * turn_of(cell, OS.get_environment("HH_PAIR_TURN") == "1")
-				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), seat, int(_env("HH_PAIR_BASE", "11")), per), cell])
+				var ver := _env("HH_PAIR_HAND", "v20")
+				var seat := s + 7 * per * turn_of(cell, OS.get_environment("HH_PAIR_TURN") == "1", ver)
+				_wait.append([arm, s, hand_for(ver, seat, int(_env("HH_PAIR_BASE", "11")), per), cell])
 
 
 func _process(_dt: float) -> bool:

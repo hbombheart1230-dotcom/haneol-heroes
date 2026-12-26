@@ -309,7 +309,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 		d["finger"] = BotFinger.report()
 	if BotWalkHand.ON:
 		d["walk_hand"] = BotWalkHand.c
-	if BotTapSense.ON:
+	if BotTapSense.on():
 		d["tap_sense"] = BotTapSense.c
 	d["ally"] = BotAlly.c
 	d["two"] = BotTwoBoss.c

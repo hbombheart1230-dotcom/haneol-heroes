@@ -28,7 +28,7 @@ static var _room_at := -INF
 ## 셈: picks 다시 정한 수 · far 가장 가까운 적이 아닌 적을 고른 수 · adds 대장 대신 졸개 무리를 고른 수
 static func reset() -> void:
 	if ASK == "mix":
-		STYLE = style_of(BotPersona.index_of(BotHands.NAME))
+		STYLE = style_of(BotPersona.index_of(BotHands.NAME)) if not BotPeople.ON else ("crowd" if BotPeople.has(BotPeople.me(), BotPeople.CROWD) else "")
 	c = {"style": STYLE, "picks": 0, "far": 0, "adds": 0, "room": {}}
 	_room_at = -INF
 	_now_on = null
