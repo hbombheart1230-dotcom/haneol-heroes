@@ -202,7 +202,7 @@ value = 8.0
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"leave_path_time"
-op = 0
+op = 1
 value = 0.0
 
 [sub_resource type="Resource" id="Mod_major_trail_c0"]
