@@ -2,7 +2,7 @@ extends SceneTree
 ## 적 효과의 잘린 가장자리 훑기 (12-26, fix/fx-cut-edges-32): 적마다 기술을 하나씩 한 바닥에서 쓰게 하고, 몸·글자를 숨긴 채
 ## 치기 전 한 장(_base)과 치는 순간부터 STEP칸마다 한 장. 곧은 가장자리 셈은 cut_edge_find.py (바탕과의 차이).
 ## godot --path . --resolution 1080x1198 --fixed-fps 60 -s res://tools/shots/cut_edge_sweep.gd -- <out> <바닥 전장 id> <영웅 id> <적:제 전장>…
-## 기술 = 패턴·단계 패턴·뽑기·버릇·필살. HH_CUT_ONLY=3 = 그 번호 기술만. 줄: CUT <적> <번호> <이름> draws <최대> ok|NO-TELL. 몸을 보려면 HH_CUT_BODY=1.
+## 기술 = 패턴·단계 패턴·뽑기·버릇·필살. 적:전장:0.3 = 그 번호 기술만. 줄: CUT <적> <번호> <이름> draws <최대> ok|NO-TELL. 몸을 보려면 HH_CUT_BODY=1.
 
 const STEP := 4
 const LAST := 60
@@ -41,7 +41,7 @@ func _run() -> void:
 		var id := s.split(":")
 		var home := load("res://data/stages/%s.tres" % id[1]) as StageTheme
 		EnemyFxSet.stage_now = home.element
-		await _enemy(main, sp, hero, spot, id[0], a[0])
+		await _enemy(main, sp, hero, spot, id[0], a[0], id[2].split(".") if id.size() > 2 else PackedStringArray())
 	if OS.get_environment("HH_CUT_RAW") != "1":
 		var said: Array = []
 		OS.execute("python3", [ProjectSettings.globalize_path("res://tools/shots/cut_edge_diff.py"), ProjectSettings.globalize_path(a[0])], said, true)
@@ -50,12 +50,11 @@ func _run() -> void:
 	quit()
 
 
-func _enemy(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, id: String, out: String) -> void:
+func _enemy(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, id: String, out: String, only: PackedStringArray) -> void:
 	var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 	var list := moves_of(d)
-	var only := OS.get_environment("HH_CUT_ONLY")
 	for k in list.size():
-		if only != "" and int(only) != k:
+		if not only.is_empty() and not only.has(str(k)):
 			continue
 		await _move(main, sp, hero, spot, d, list[k], "%s/%s_%02d" % [out, id, k], id, k)
 
