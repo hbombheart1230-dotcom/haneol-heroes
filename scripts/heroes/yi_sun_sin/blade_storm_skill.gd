@@ -19,6 +19,8 @@ extends SkillDef
 @export var done_dmg_k: float = 0.0
 ## 완성에서 졸병(대장·중장 아닌 적)만 더 얹는 배율 (붙은 떼를 뚫는 힘이 줄어든 몫, 대장 몫은 그대로).
 @export var done_crowd_k: float = 1.0
+## 넓게 장 수마다 졸병(대장·중장 아닌 적)만 더 얹는 배율: 부채가 좁아져 붙은 떼를 덜 훑는 몫 (대장 몫은 그대로). 비면 1.
+@export var stage_crowd_k: PackedFloat32Array = PackedFloat32Array()
 var crowd_k: float = 1.0
 ## 모은 만큼 (charge_scaling 곡선 k): 칼 수 x~y, 걸리는 시간 x~y초 (첫 칼 ~ 마지막 큰 칼).
 @export var cuts: Vector2i = Vector2i(8, 18)

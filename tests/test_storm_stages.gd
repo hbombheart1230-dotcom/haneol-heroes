@@ -58,3 +58,12 @@ func test_crowd_fill_only_when_done_and_only_soldiers() -> void:
 	half.done_crowd_k = 1.08
 	half.vfx_level = SkillRows.level_for(SkillRows.full(), 0)
 	assert_float(BladeStormSkill.staged(half).crowd_k).is_equal_approx(1.0, 0.001)
+
+
+func test_stage_crowd_fill_grows_with_wide_rows() -> void:
+	var d := _def()
+	d.stage_crowd_k = PackedFloat32Array([1.0, 1.0, 1.05, 1.12, 1.12])
+	d.vfx_level = SkillRows.level_for(2, 0)
+	assert_float(BladeStormSkill.staged(d).crowd_k).is_equal_approx(1.05, 0.001)
+	d.vfx_level = SkillRows.level_for(0, 0)
+	assert_float(BladeStormSkill.staged(d).crowd_k).is_equal_approx(1.0, 0.001)

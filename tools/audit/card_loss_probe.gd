@@ -112,6 +112,9 @@ func _guard_check(k: float) -> bool:
 		var rows: Array = _guard[gk]
 		for i in range(1, rows.size()):
 			var ratio := float(rows[i]) / maxf(float(rows[i - 1]), 1.0)
+			if rows[i - 1] < 300:  # 총 피해가 너무 작은 칸(대장 하나 파도격 등)은 몇 타 차이로 흔들려 뺀다
+				print("[guard-skip] %s 차례 %d: 앞 총 %d 너무 작음" % [gk, i, rows[i - 1]])
+				continue
 			print("[guard] %s 차례 %d 총 %d (앞의 %.2f)" % [gk, i, rows[i], ratio])
 			if ratio < k:
 				print("[guard-fail] %s 차례 %d: %.2f < %.2f" % [gk, i, ratio, k])

@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func apply(d: BladeStormSkill) -> BladeStormSkill:
-	if d == null or (d.stage_reach.is_empty() and d.stage_deg.is_empty() and d.stage_dmg_k.is_empty() and d.done_crowd_k == 1.0):
+	if d == null or (d.stage_reach.is_empty() and d.stage_deg.is_empty() and d.stage_dmg_k.is_empty() and d.done_crowd_k == 1.0 and d.stage_crowd_k.is_empty()):
 		return d
 	var c := d.duplicate() as BladeStormSkill
 	if not d.stage_reach.is_empty():
@@ -19,6 +19,8 @@ static func apply(d: BladeStormSkill) -> BladeStormSkill:
 		k = GrowthStep.k(d.stage_dmg_k, d.vfx_level, 1.0)
 	if done and d.done_crowd_k != 1.0:
 		c.crowd_k = d.done_crowd_k
+	elif not d.stage_crowd_k.is_empty():
+		c.crowd_k = GrowthStep.k(d.stage_crowd_k, d.vfx_level, 1.0)
 	if k != 1.0:
 		c.min_damage = roundi(d.min_damage * k)
 		c.max_damage = roundi(d.max_damage * k)
