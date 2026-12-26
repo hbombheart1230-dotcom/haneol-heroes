@@ -5,6 +5,9 @@ extends CardsV4Rig
 
 const WALK := 150.0  ## 대장이 옆으로 걷는 px/초 (boss_general 걸음)
 
+var hero: HeroData = SA
+var frames := 270  ## 한 판의 틀 수
+
 
 func before_test() -> void:
 	super()
@@ -20,7 +23,7 @@ func _ring(n: int, near: float) -> Array:
 
 ## 두 줄을 다 채운 화폭 (완성이 저절로 붙는다)에 변형 하나.
 func _full(slot: StringName, form: StringName) -> RunBuild:
-	var rb := _build(SA)
+	var rb := _build(hero)
 	for row in [&"wide", &"many"]:
 		var c := rb.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
 		for i in SkillRows.full():
@@ -45,7 +48,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 	var d := rb.hero.kit.get(slot) as SkillDef
 	ctx.skill = d
 	var run := d.cast(ctx, 1.0)
-	for i in 270:
+	for i in frames:
 		await get_tree().physics_frame
 		if walk > 0.0 and not (enemies[0] as Enemy).is_stunned():
 			(enemies[0] as Enemy).global_position.x += walk / 60.0
@@ -58,7 +61,7 @@ func _dealt(slot: StringName, form: StringName, foes: Array, walk: float = 0.0, 
 		sum += int(e.get_meta(&"raw"))
 		e.free()
 	for c in get_children():
-		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter:
+		if c is DamageZone or c is CanvasSwirl or c is WaveRake or c is PlumTree or c is SaCanvasFormFx or c is SaPlumFormFx or c is SummonCritter or c is TickDelay or c is SundialShade or c is SundialTurnFx or c is SundialStabFx or c is StarPopFx or c is StarGatherFx:
 			c.free()
 	player.free()
 	return {"모두": sum, "대장": first}
