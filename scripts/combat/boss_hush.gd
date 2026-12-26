@@ -39,7 +39,7 @@ static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
 		d = _sensor_r(MetaRef.valid(e.target) as Player) + _body_r(e) + data.keep_off
 		if e.attack and e.attack.data:
 			d = minf(d, e.attack.data.trigger_range - data.keep_inside)
-	if w == Why.BIG:  # 광폭 전 큰 한 방: 비켜서서 길을 연다 (12-23)
+	if w == Why.BIG or (w == Why.BIG_FRENZY and BossEscort.is_escort(e)):  # 광폭 전 큰 한 방: 비켜서서 길을 연다 (12-23), 호위는 광폭 중에도 (12-25)
 		d = maxf(d, data.aside_dist)
 	return d
 

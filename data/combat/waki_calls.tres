@@ -2,6 +2,7 @@
 ; fall_back_time 4 → 2.5 (12-25 메인): 졸병을 부르고 물러난 뒤 제자리에 5.1초까지 서 있었다 (진짜 판 12씨앗, boss_idle_run). 갈로한·죽림과 같이.
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/combat/escort/waki.tres" id="escort"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="2_soldier"]
 [ext_resource type="Resource" path="res://data/formations/waki_groggy_gunners.tres" id="3_gg"]
 [ext_resource type="Resource" path="res://data/formations/waki_entrance_gunners.tres" id="4_eg"]
@@ -9,6 +10,7 @@
 
 [resource]
 script = ExtResource("1_calls")
+escort = ExtResource("escort")
 groggy_melee = ExtResource("2_soldier")
 groggy_melee_count = 10
 groggy_gunners = ExtResource("3_gg")
@@ -19,8 +21,8 @@ entrance_hp = 0.7
 entrance_melee = ExtResource("2_soldier")
 entrance_melee_count = 12
 entrance_gunners = ExtResource("4_eg")
-entrance_mid_slot = 0
-frenzy_mid_slot = 1
+entrance_mid_slot = 1
+frenzy_mid_slot = 0
 fall_back_px = 270.0
 fall_back_time = 2.5
 fall_back_speed_mult = 1.6
