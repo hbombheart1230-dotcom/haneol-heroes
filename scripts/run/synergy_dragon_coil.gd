@@ -72,7 +72,7 @@ func _data() -> InkDragonData:
 	d.fresh_look = null
 	d.sweep_time = sweep
 	d.rise = 1.0  # 안쪽에서 바깥으로 풀리는 나선
-	d.rise_from = 0.35
+	d.rise_from = 0.4  # 반지름 120 안쪽에서 300 바깥으로 (120/300)
 	d.coil_k = 1.0
 	d.coil_turn = 0.0
 	d.wobble_px = 0.0
@@ -155,9 +155,8 @@ func _burst(ctx: SkillContext, tap: HaeryongSkill, center: Vector2, dir: Vector2
 		f.start_px = reach * 0.4
 		f.crest_start_scale = 0.5
 		f.crest_size = tap.fan.crest_size * VfxRng.range_f(2.0, 2.6)
-		f.tint = Color(0.2, 0.33, 0.62, 0.85)
+		f.tint = Color(0.78, 0.9, 1.0, 0.75)  # 어두운 남빛 줄기 없이 흰 물보라만 (사용자 12-26)
 		var a := dir.rotated(TAU * (i + 0.5) / float(LUMPS) + VfxRng.range_f(-0.1, 0.1))
-		FanWaveFx.spawn(ctx, f, center, a, reach * VfxRng.range_f(0.85, 1.0), tap.vfx_level)
 		var top := f.duplicate() as FanWaveData
 		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.6)
 		top.tint = Color(1, 1, 1, 0.92)
