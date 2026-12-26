@@ -22,13 +22,23 @@ var color: Color = Color(0.85, 0.4, 0.55)
 ## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
-var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat, 붓 호 arc). _sit = 지금 비킨 만큼
-var arc := 0.0
+var perch := 0.0  ## 그림만: 혼자 앉으면 제 자리(각 _wobble)로 이만큼(px) 비켜 앉고, 여럿이면 둘레를 돈다 (CritterOrbit: _seat). _sit = 지금 비킨 만큼
+var vary := false  ## 그림만: 벌레 패가 있으면 마리마다 크기·날갯짓이 조금씩 다르고 영웅 몸을 비킨다 (CritterLook)
+var hop := 0.0  ## 0보다 크면 졸병을 한 입 문 뒤 이 거리(px) 안 옆 졸병으로 옮겨 앉아 바로 한 입 더 (입 수에 안 든다): 완성의 크고 적은 나비 (31)
+var hops := 1  ## 한 입마다 옮겨 앉는 수
+var _hopping := false
+var _hopped := 0
+var back := false  ## 떨쳐진 뒤 대장에게 되돌아온 나비: 갈라진 나비와 달리 한 입이 boss_scale을 받는다
+var seat_max := 0  ## 0보다 크면 대장급 하나에 같은 주인의 풀벌레가 이만큼까지만 앉는다
+var heavy_k := 1.0  ## 중장병 (갑옷)
+var elite_k := 1.0  ## 정예 / 대장급을 무는 한 입의 배율 (완성: 줄인 나비의 몫)
+var boss_k := 1.0
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
 var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고른다 (작은 나비, 털려 흩어진 벌레)
 var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (shaken)
 var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
 var _sit := Vector2.ZERO
+var _push := Vector2.ZERO  ## 그림만: 영웅 몸을 비킨 만큼 (CritterLook.step)
 var _seat := Vector3.ZERO
 var spread: bool = false  ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets)
 var one: bool = false  ## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target)
@@ -98,9 +108,9 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
-	if scale >= 1.0 or t == null or (spilled and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
-		return damage
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * (boss_k if boss else heavy_k if CritterPile.rank(t) == 2 else elite_k if CritterPile.rank(t) == 1 else 1.0)
+	if is_equal_approx(scale, 1.0) or t == null or (spilled and not back and t.data != null and t.data.is_boss and not BossBreak.broken(t)):  # 줄이면 갑옷에 0이 된다
+		return damage  # 갈라진 나비는 안 무너진 대장에게 반값을 안 거친다 (29·30부터: 갑옷 뒤 한 입 1)
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
 		var id := t.get_instance_id()
 		if id != _carry_id:
@@ -118,7 +128,7 @@ func bite_damage(t: Enemy) -> int:
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격)
 func is_last_bite() -> bool:
-	return (bites > 0 and hits + 1 >= bites) or _age + bite_gap(target) > lifetime
+	return (bites > 0 and hits + 1 >= bites and not _hopping) or _age + bite_gap(target) > lifetime
 
 
 ## 다음 물기까지 (초): 모으는 센 적은 같은 세기로 천천히 문다 (CritterPileData.focus_bite_k) — 모두 문 피해는 같고 오래 붙어 쌓인다.
@@ -147,15 +157,7 @@ func _tick_paint() -> void:
 
 
 func _draw_paint(node: Node2D) -> void:
-	if not is_instance_valid(node) or art == null:
-		return
-	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
-	var flap := sin(_age * 22.0)
-	var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
-	var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
-	node.draw_set_transform(_sit, 0.0, sq)
-	node.draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a))
-	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	CritterLook.paint(self, node)
 
 
 ## 다음 목표 (가장 가까운 산 적). 없으면 null.
@@ -170,6 +172,8 @@ func pick_target() -> Enemy:
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(global_position)
+			if _seated_out(en):
+				continue
 			if shy and CritterSwat.is_boss_tier(en):
 				top_tier = en
 				continue
@@ -186,7 +190,7 @@ func pick_target() -> Enemy:
 		var focus_pick: Enemy = null
 		for en in ctx.enemies_in_radius(global_position, seek_radius):
 			var rk := CritterPile.rank(en)
-			if en.health.is_alive() and rk >= 1 and (rk > top or (rk == top and en.global_position.distance_to(global_position) < focus_pick.global_position.distance_to(global_position))):
+			if en.health.is_alive() and rk >= 1 and not _seated_out(en) and (rk > top or (rk == top and en.global_position.distance_to(global_position) < focus_pick.global_position.distance_to(global_position))):
 				top = rk
 				focus_pick = en
 		if focus_pick != null:
@@ -199,6 +203,37 @@ func pick_target() -> Enemy:
 			_claims[pick] = self
 	target = pick
 	return target
+
+
+## 이 대장급에 자리가 없는지 (seat_max): 이미 앉은 벌레는 그대로.
+func _seated_out(en: Enemy) -> bool:
+	if seat_max <= 0 or en == target or not CritterSwat.is_boss_tier(en):
+		return false
+	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(n: Node) -> bool:
+		var c := n as SummonCritter
+		return c != null and c != self and c.owner_node == owner_node and not c.is_queued_for_deletion() and is_instance_valid(c.target) and c.target == en).size() >= seat_max
+
+
+## 문 졸병 t에서 hop 안의 옆 졸병으로 옮겨 앉는다 (다른 벌레가 안 맡은 적부터, 가까운 순). 반환: 옮길 데가 있었나.
+func _hop_on(t: Enemy) -> bool:
+	if hop <= 0.0 or CritterPile.rank(t) > 0:
+		return false
+	var best: Enemy = null
+	var best_d := INF
+	for en in ctx.enemies_in_radius(t.global_position, hop):
+		if en == t or not en.health.is_alive() or CritterPile.rank(en) > 0:
+			continue
+		var d := en.global_position.distance_to(t.global_position) + (1000.0 if _taken_by_other(en) else 0.0)
+		if d < best_d:
+			best_d = d
+			best = en
+	if best == null:
+		return false
+	_release_claim()
+	target = best
+	if spread and not _taken_by_other(best):
+		_claims[best] = self
+	return true
 
 
 ## 같은 주인의 다른 (살아 있는) 풀벌레가 이 적을 맡았는지.
@@ -255,7 +290,7 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	_tick_paint()
 	_cd = maxf(_cd - delta, 0.0)
-	var t := target if little and is_instance_valid(target) and target.health.is_alive() else pick_target()  # 작은 나비는 문 적이 쓰러질 때만 다시 고른다 (수가 많아 값싸게)
+	var t := target if (little or _hopping) and is_instance_valid(target) and target.health.is_alive() else pick_target()  # 작은 나비는 문 적이 쓰러질 때만 다시 고른다 (수가 많아 값싸게)
 	if t and owner_node:
 		CritterPile.open_on_stagger(owner_node, t)  # 쌓인 센 적이 휘청이면 매화 창
 		CritterPile.note_stack(owner_node)  # 쌓임 수 소식 (문턱 표식)
@@ -266,11 +301,12 @@ func _physics_process(delta: float) -> void:
 	if t and ctx and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius + 12.0:
 		HeroCues.note_attach(t, ctx.skill)  # 붙어 있는 풀벌레 (물기 사이도, 대마도 녹슨 낭인)
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
+		var free := _hopping and CritterPile.rank(t) == 0  # 옮겨 앉아 무는 한 입: 졸병만
 		t.soft_hit = soft_bite(t)
 		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
-			hits += 1
+			hits += 0 if free else 1
 			if on_second.is_valid() and (hits == 2 or CritterSwat.is_boss_tier(t)):  # 대장급은 둘째 입 전에 털어 낸다 (BossShake 0.25초): 첫 입에
 				on_second.call(t)
 				on_second = Callable()
@@ -283,11 +319,14 @@ func _physics_process(delta: float) -> void:
 			if pop_dmg > 0 and bites > 0 and hits >= bites:
 				_pop(t)
 			CritterBiteFx.play(self, t)
-		_cd = bite_gap(t)
+		_hopped = _hopped + 1 if free else 0
+		_hopping = bit and _hopped < hops and (bites <= 0 or hits < bites) and _hop_on(t)
+		_cd = 0.0 if _hopping else bite_gap(t)
 	if perch > 0.0:
 		var near := to.length() <= touch_radius + 40.0
 		_seat = CritterOrbit.seat(self) if near else Vector3.ZERO
-		_sit = _sit.lerp(to + CritterOrbit.offset(_seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
+		_sit = _sit.lerp(to + CritterOrbit.loose(self, _seat) if _seat.x > 0.0 else Vector2.from_angle(_wobble) * (perch if near else 0.0), minf(delta * 8.0, 1.0))
+	CritterLook.step(self, delta)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
@@ -351,46 +390,5 @@ static func part_progress(age: float, j: int, step: float = 0.09, stroke: float 
 	return clampf((age - step * j) / maxf(stroke, 0.01), 0.0, 1.0)
 
 
-## 지금 날갯짓·뜀의 눌림 (그림 배율).
-func pose() -> Vector2:
-	var flap := absf(sin(_age * 22.0))
-	return Vector2(0.55 + 0.45 * flap, 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * flap)
-
-
 func _draw() -> void:
-	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
-	var flap := sin(_age * 22.0)
-	var blot := Feedback.feel_data().splat_art
-	if _trail.size() >= 2 and _seat.x <= 0.0:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다). 둘레를 돌 때는 없음 (적 한가운데서 나비까지 줄이 그어진다)
-		var pts := PackedVector2Array()
-		for q in _trail:
-			pts.append(to_local(q))
-		pts.append(_sit)
-		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
-	CritterOrbit.ribbon(self, _seat, arc, a)
-	if blot and not little and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
-		var bk := _age / 0.45
-		var bs := 90.0 * (0.6 + 0.6 * bk)
-		draw_texture_rect(blot, Rect2(-Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false, Color(0.08, 0.07, 0.06, 0.6 * (1.0 - bk)))
-	if art:
-		var pa := part_progress(_age, 0, 0.0, 0.3)
-		var sq := pose()
-		var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
-		if reveal_time > 0.0 and _age < reveal_time:  # 위에서 아래로 그려지는 중: 그려진 만큼만 + 붓 끝 먹 획
-			var k := clampf(_age / reveal_time, 0.0, 1.0)
-			var src := Rect2(0.0, 0.0, art.get_width(), art.get_height() * k)
-			draw_set_transform(_sit, 0.0, sq)
-			if is_instance_valid(_paint):  # 칠함 노드가 그림을 (먹 윤곽 → 색): 여기는 붓 끝 획만
-				k = StrokeReveal.progress(_age, reveal_time)
-			else:
-				draw_texture_rect_region(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h * k), src, Color(1, 1, 1, a))
-			var stroke := Feedback.feel_data().stroke_art
-			if stroke:
-				draw_texture_rect(stroke, Rect2(-art_size * 0.6, -h * 0.5 + h * k - 6.0, art_size * 1.2, 12.0), false, Color(0.1, 0.08, 0.12, 0.7))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		else:
-			draw_set_transform(_sit, 0.0, sq * lerpf(0.4, 1.0, pa))
-			draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a * pa))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	else:
-		CritterShape.draw(self, a, flap)
+	CritterLook.draw(self)

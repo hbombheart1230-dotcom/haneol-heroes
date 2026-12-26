@@ -5,6 +5,11 @@ extends MultiMeshInstance2D
 
 const SHADER := preload("res://shaders/sj_band.gdshader")
 
+## 이 표를 단 줄(패로 커진 글자, GlyphRows)은 영웅 몸 위를 지날 때 글자가 오그라들어 몸을 덮지 않는다 (그림만).
+const CLEAR := &"clear_hero"
+const CLEAR_R := 62.0  ## 영웅 가슴께에서 이만큼 (글자 반 크기는 더한다)
+const CHEST := Vector2(0, -44)
+
 var data: SjLetterData
 var _px := 24.0
 var _letters := ""
@@ -38,12 +43,26 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 
 ## 매 틱: 글자 자리, 나이, 이 줄이 친 뒤 지난 초(음수면 이 줄 차례 아님), 남은 초.
 func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float, since_beat: float, left: float) -> void:
+	var hero := _hero()
+	var chest := to_local(hero.global_position + CHEST) if hero else Vector2.ZERO
 	for i in points.size():
-		multimesh.set_instance_transform_2d(i, Transform2D(angles[i] if i < angles.size() else 0.0, Vector2.ONE * _px, 0.0, points[i]))
+		var px := _px * (clear_k(points[i].distance_to(chest), _px) if hero else 1.0)
+		multimesh.set_instance_transform_2d(i, Transform2D(angles[i] if i < angles.size() else 0.0, Vector2.ONE * px, 0.0, points[i]))
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("heat", exp(-since_beat * data.band_cool) if since_beat >= 0.0 else 0.0)
 	m.set_shader_parameter("dry", 1.0 - clampf(left / maxf(data.band_dry, 0.01), 0.0, 1.0))
+
+
+## 비켜 갈 영웅 (표를 단 줄만).
+func _hero() -> Player:
+	var o := get_parent() as OrbitGlyphs
+	return MetaRef.valid(o.ctx.player) as Player if o and o.ctx and o.has_meta(CLEAR) else null
+
+
+## 순수: 영웅 가슴께에서 dist만큼 떨어진 글자의 크기 배율. 몸 위 0 → 몸 밖 1.
+static func clear_k(dist: float, px: float) -> float:
+	return smoothstep(CLEAR_R * 0.55 + px * 0.5, CLEAR_R + px * 0.5, dist)
 
 
 ## 되울림(GlyphEcho): 칸 slot에 글자 하나를 지금(age) 쓰기 시작한다. 마르는 것은 셰이더 life가.
