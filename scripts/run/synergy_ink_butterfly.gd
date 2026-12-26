@@ -23,12 +23,19 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		return null
 	ctx.player.set_meta(_key(), now + lock)
 	var line := path_of(ctx, ink)
-	var mine := SynergyEcho.fresh(ctx, ink)
+	var mine := SynergyEcho.fresh(ctx, bare(ink))
 	TickDelay.after(ctx.player.get_parent(), ink.duration + delay, func() -> void:
 		if rise(mine, line):
 			lift_ink(ctx)
 			VfxClear.hurry([ink.finale_vfx], (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
 	return null
+
+
+## 적마다 붙는 맞음 그림이 없는 발묵 (나비의 한 번은 나비가 긋는 획 몇만 보인다).
+static func bare(s: InkBleedSkill) -> InkBleedSkill:
+	var c := s.duplicate() as InkBleedSkill
+	c.vfx_hit = null
+	return c
 
 
 ## 발묵이 번지는 길 [a, b] (InkBleedSkill.cast와 같은 셈).
@@ -62,6 +69,8 @@ func rise(ctx: SkillContext, line: PackedVector2Array) -> bool:
 	var fx := InkButterflyFx.start(ctx, line, way)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
+	if Feedback.instance:
+		Feedback.instance.play(&"mat_brush", 0.0)
 	var done := {}
 	for i in STEPS:
 		TickDelay.after(ctx.player.get_parent(), InkButterflyFx.LIFT + InkButterflyFx.FLY * (i + 0.5) / STEPS, func() -> void:
@@ -71,8 +80,10 @@ func rise(ctx: SkillContext, line: PackedVector2Array) -> bool:
 			var b := SaBrushBatch.along(way, float(i + 1) / STEPS)
 			for en in hittable(ctx.enemies_near_segment(a, b, half), from):
 				if not done.has(en.get_instance_id()):
+					if done.is_empty() and Feedback.instance:
+						Feedback.instance.play(HitImpact.data().thud_sfx, 0.0)
 					done[en.get_instance_id()] = true
-					if ctx.tick_hit(en, damage_to(ctx.skill as InkBleedSkill, en), false) and is_instance_valid(fx):
+					if ctx.hit(en, damage_to(ctx.skill as InkBleedSkill, en), false) and is_instance_valid(fx):  # 틱 타격(tick_hit)이 아니다: 적마다 검은 획이 붙지 않게, 획은 나비가 몇만 긋는다
 						fx.mark(en))
 	return true
 

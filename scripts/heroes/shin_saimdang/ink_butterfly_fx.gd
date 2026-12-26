@@ -2,7 +2,7 @@ class_name InkButterflyFx
 extends Node2D
 ## 짝패 '먹에서 난 나비' (32, 메인 12-26): 땅에 번진 먹이 지나간 길을 접는 금으로 삼아 반으로 접혀 일어서고 (데칼코마니), 다시 펴질 때는 날개다. 큰 나비 한 마리가 떼 위를 한 번 쓸고 결을 따라 갈라져 먹으로 흩어진다.
 ## 날개 넷은 한 그물 (피어난 그림의 몰골 셰이더 sa_bloom에 먹빛): 그물의 점마다 '번진 먹의 자리'와 '날개의 자리'를 두고, 접혀 있는 동안 옮긴다. 새 그림 없음.
-## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 대장·중장의 몸은 덮지 않는다 (그 뒤로 지나가는 것처럼 비운다).
+## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 영웅과 대장·중장의 몸은 덮지 않는다 (그 뒤로 지나가는 것처럼 비운다).
 
 const SHUT := 0.15     ## 먹이 다 접힌 초
 const HOLD := 0.06     ## 날개를 맞대고 서 있는 초
@@ -19,6 +19,7 @@ const COLS := 6
 const POOL := 135.0     ## 번진 먹의 옆 폭 px
 const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Color(0.25, 0.16, 0.34), Color(0.1, 0.05, 0.15)]    ## 땅의 먹 [밑동, 가운데, 끝, 고인 가장자리]
 const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
+const HERO := Rect2(0, -64, 46, 82)  ## 영웅 몸 [가운데, 반 크기]
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
 const MARK := 0.2
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
@@ -30,6 +31,7 @@ var _long := 200.0
 var _marks: Array[Dictionary] = []
 var _left := STROKES
 var _spray: PackedVector2Array  ## 끝에서 앞으로 뿌려지는 먹 획 (나는 쪽이 +x)
+var _hero: Player             ## 늘 나비 위에 보인다
 var _big: Array[WeakRef] = []
 var _mat: ShaderMaterial
 var _shade: Node2D  ## 땅의 그림자 (몸 아래)
@@ -44,6 +46,7 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 		return null
 	var n := InkButterflyFx.new()
 	n.z_index = 6
+	n._hero = ctx.player
 	for p in way:
 		n._way.append(p - way[0])
 	var go := (way[1] - way[0]).angle()
@@ -181,9 +184,11 @@ func _paint_wings(to: Node2D, mine: bool) -> void:
 	RenderingServer.canvas_item_add_triangle_array(to.get_canvas_item(), idx, pts, cols, uvs)
 
 
-## 비울 자리 [가운데, 반 크기]: 대장·중장의 몸.
+## 비울 자리 [가운데, 반 크기]: 영웅과 대장·중장의 몸.
 func _covers() -> Array:
 	var out := []
+	if is_instance_valid(_hero):
+		out.append([_hero.global_position - global_position + HERO.position, HERO.size])
 	for w in _big:
 		var e := w.get_ref() as Enemy
 		if e and e.data:
@@ -197,6 +202,13 @@ static func _seen(at: Vector2, skip: Array) -> float:
 	for s: Array in skip:
 		a = minf(a, smoothstep(0.85, 1.15, ((at - (s[0] as Vector2)) / (s[1] as Vector2)).length()))
 	return a
+
+
+## 붓 획 묶음에서 몸 자리의 점을 비운다.
+func _spare(b: SaBrushBatch) -> void:
+	var skip := _covers()
+	for i in b.pts.size():
+		b.cols[i].a *= _seen(b.pts[i], skip)
 
 
 ## 땅에 지는 그림자 (떠오른 뒤).
@@ -215,8 +227,6 @@ func _paint_body() -> void:
 		return
 	var turn := _face()
 	var at := _spot() - Vector2(0, _high())
-	if _seen(at, _covers()) < 0.5:
-		return
 	var b := SaBrushBatch.new()
 	var ink := Color(SaBrushBatch.INK, a)
 	var spine := func(x: float, y: float) -> Vector2: return at + Vector2(x, y).rotated(turn) * SIZE
@@ -224,6 +234,7 @@ func _paint_body() -> void:
 	ScrollBloomFx._dab(b, spine.call(0.2, 0.0), turn, SIZE * 0.045, ink, 2)
 	for side: float in [-1.0, 1.0]:
 		b.ribbon(PackedVector2Array([spine.call(0.2, 0.02 * side), spine.call(0.36, 0.07 * side), spine.call(0.46, 0.19 * side)]), SIZE * 0.05, ink, 0.0, k)
+	_spare(b)
 	b.flush(_body, SaBrushBatch.STREAK)
 
 
@@ -247,6 +258,7 @@ func _draw() -> void:
 			var way := _spray[i].rotated(turn)
 			var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
 			ScrollBloomFx._slash(b, SaBrushBatch.arc(at + way * 0.2, at + way, 0.1 if i % 2 == 0 else -0.1, 7), 15.0 + 5.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.3 - 0.4, 0.0, 0.85), maxf(u2, 0.05))
+	_spare(b)
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
 		if k < 0.0 or k >= 1.0:

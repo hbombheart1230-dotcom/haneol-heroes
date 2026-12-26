@@ -62,6 +62,13 @@ func test_it_sweeps_the_crowd_once_each() -> void:
 	assert_int(get_children().filter(func(c: Node) -> bool: return c is SummonCritter).size()).is_equal(0)  # 붙는 벌레가 아니다
 
 
+func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
+	var ink := _build(SA, {}).hero.kit.dash as InkBleedSkill
+	assert_object(ink.vfx_hit).is_not_null()
+	assert_object(SynergyInkButterfly.bare(ink).vfx_hit).is_null()
+	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
+
+
 func test_nobody_near_or_only_hidden_foes_means_no_butterfly() -> void:
 	assert_bool(_rise([[Vector2(0, 600), SOLDIER]])).is_false()
 	var e := _foe(Vector2(90, 0), SOLDIER)
@@ -111,6 +118,16 @@ func test_it_folds_shut_and_opens_as_wings() -> void:
 				assert_float(wet.y).is_between(-0.01, InkButterflyFx.POOL * 1.1)
 				assert_float(absf(wet.x)).is_less(125.0)
 				assert_float(InkButterflyFx.point_at(wing, s, w, 1.0, 240.0).length()).is_less(InkButterflyFx.SIZE * 1.25)
+
+
+func test_the_hero_shows_above_the_wings() -> void:
+	_build(SA, {})
+	var fx: InkButterflyFx = auto_free(InkButterflyFx.new())
+	fx._hero = player
+	var skip := fx._covers()
+	assert_float(InkButterflyFx._seen(player.global_position + Vector2(0, -60), skip)).is_equal(0.0)
+	assert_float(InkButterflyFx._seen(player.global_position + Vector2(0, -130), skip)).is_equal(0.0)
+	assert_float(InkButterflyFx._seen(player.global_position + Vector2(90, -60), skip)).is_equal(1.0)
 
 
 func test_the_boss_body_stays_clear() -> void:
