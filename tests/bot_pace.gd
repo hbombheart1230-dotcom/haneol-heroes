@@ -1,0 +1,38 @@
+class_name BotPace
+extends RefCounted
+## 봇 24 (12-26, player_panel.md 34절): 사람보다 빠르던 손을 사람이 잰 만큼으로. 이기는 수나 한 사람의 기록에 맞춘 값이 아니고, 난수를 안 쓴다.
+##  HH_BOT_FLICKGAP=1  튕김에서 다음 튕김까지: 사람마다 평균 0.29초, 표준편차 0.08 (김헌 2010, 대한인간공학회지 29(4), 12명, 되도록 빠르게).
+##                     앞 봇은 0.15초. 한계: 같은 쪽으로 다섯 번씩 튕긴 값이고 엄지와 검지를 합쳤다.
+##  HH_BOT_WALKTAP=1   걷던 손가락으로 톡을 치면 CYCLE 동안 못 걷고 못 튕긴다. 앞 봇은 멈춤 0초.
+##                     걷다가 치고 다시 걷는 시간을 바로 잰 연구는 없다. 떼고-대고-떼고-대기는 같은 글쇠를 다시 누르는 한 바퀴보다 짧을 수 없으므로
+##                     그 잰 값 0.176초(엄지, 12명, Silfverberg 2000)를 아래 끝으로 쓴다. 실제는 더 길다 (셈으로 0.25초쯤).
+## 그대로 둔 것: 떼고 다시 대는 시간만 따로 잰 값이 없다 (모으기를 뗀 뒤 튕기기 0.15초도 그대로).
+
+const MU := 0.29
+const SD := 0.08
+const LOAD := -0.5  ## 실력이 좋을수록 빠르다: 다른 손 축(BotPersona.AXES)과 같은 부하 [짐작]
+const CYCLE := 0.176
+
+static var FLICK: bool = BotVersion.ask("HH_BOT_FLICKGAP") == "1"
+static var WALK_TAP: bool = BotVersion.ask("HH_BOT_WALKTAP") == "1"
+static var _gap := -1.0
+
+
+## 튕김 사이 (초). 꺼졌으면 other 그대로.
+static func flick_gap(other: float) -> float:
+	if not FLICK:
+		return other
+	if _gap < 0.0:
+		_gap = gap_of(BotPersona.index_of(BotHands.NAME))
+	return _gap
+
+
+## 순수: i번째 사람의 튕김 사이. 끝 사람(20~23)과 가운데 사람은 고유 잡음 0 (BotPersona와 같게), 이름 붙은 손은 평균.
+static func gap_of(i: int) -> float:
+	var g := BotPersona.factors(i).x if i >= 0 else 0.0
+	var e := 0.0
+	if i >= 0 and i < 20:
+		var r := RandomNumberGenerator.new()
+		r.seed = hash(["persona", i, "flick_gap"])
+		e = clampf(BotPersona.probit(r.randf()), -2.0, 2.0)
+	return clampf(MU + SD * (LOAD * g + sqrt(1.0 - LOAD * LOAD) * e), MU - 2.0 * SD, MU + 2.0 * SD)

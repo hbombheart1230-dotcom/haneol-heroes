@@ -21,7 +21,9 @@ static var RAW: String = _raw()
 ## 봇 22 = v22<손>: 봇 20 + BotVersion.AT_22 (화살 비키기 · 여덟 중 둘은 무리 먼저 · 대장 둘). 대장이 하나인 전장에서 대장 둘은 아무것도 안 바꾼다.
 ## 봇 22.1 = v221<손>: 봇 22 + 늦게 뜬 바닥을 치기까지 잊지 않음 (BotFloorShown). 바닥이 처음부터 보이는 보통 판은 봇 22와 똑같다.
 ## 봇 23 = v23<손>: 봇 22.1 + 손과 눈 바로잡기 여덟 (BotVersion.AT_23: BotLift 셋 · BotSight 둘 · BotHear · 자세 새로 알아챔 · BotWalkHand).
-static var V23: bool = RAW.begins_with("v23")
+## 봇 24 = v24<손>: 봇 23 + 사람보다 빠르던 손 둘 (BotPace).
+static var V24: bool = RAW.begins_with("v24")
+static var V23: bool = RAW.begins_with("v23") or V24
 static var V221: bool = RAW.begins_with("v221") or V23
 static var V22: bool = RAW.begins_with("v22") or V23
 static var V20: bool = RAW.begins_with("v20") or V22
@@ -47,7 +49,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20").trim_prefix("v221").trim_prefix("v22").trim_prefix("v23")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16").trim_prefix("v17").trim_prefix("v18").trim_prefix("v20").trim_prefix("v221").trim_prefix("v22").trim_prefix("v23").trim_prefix("v24")
 
 
 static func _raw() -> String:
@@ -98,7 +100,7 @@ static func _load() -> Dictionary:
 		OVER.append("ally=" + BotAlly.MODE)
 	BotTwoBoss.add_axes(p, BotPersona.index_of(NAME))
 	BotWalkHand.add_axes(p, BotPersona.index_of(NAME))
-	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + ["HH_BOT_GAP"]:
+	for k: String in BotVersion.AT_22.keys() + BotVersion.AT_221.keys() + BotVersion.AT_23.keys() + BotVersion.AT_24.keys() + ["HH_BOT_GAP"]:
 		if OS.get_environment(k) != "":  # 적은 것만 (봇 22가 스스로 켠 것은 판 번호로 안다)
 			OVER.append("%s=%s" % [k.trim_prefix("HH_BOT_").to_lower(), OS.get_environment(k)])
 	var w := OS.get_environment("HH_BOT_WALK")
@@ -243,7 +245,7 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k])])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((23 if V23 else 221 if V221 else 22 if V22 else 20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((24 if V24 else 23 if V23 else 221 if V221 else 22 if V22 else 20 if V20 else 18 if V18 else 17 if V17 else 16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

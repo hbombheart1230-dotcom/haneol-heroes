@@ -16,7 +16,8 @@ static var TAP: bool = BotVersion.ask("HH_BOT_TAP") == "1"
 static var REDASH: bool = BotVersion.ask("HH_BOT_REDASH") == "1"
 
 ## all 모으는 중 내달은 수 (켜면 0이어야 한다), in 그 가운데 맞을 예고 안에 서 있던 것, tight 그 예고가 GAP + 한 틱 안쪽에 남았던 것 (손을 뗐다 대면 늦었을 것),
-## pressed 모으기가 시작되기 전 누른 채 내달은 것 (게임에서도 된다), lift 내닫으려고 모으기를 뗀 수, redash 다시 튕겨 본 수, walk_tap 걷는 틱에 친 톡 (한 손가락이면 떼었다 다시 밀어야 한다).
+## pressed 모으기가 시작되기 전 누른 채 내달은 것 (게임에서도 된다), lift 내닫으려고 모으기를 뗀 수, redash 다시 튕겨 본 수, walk_tap 걷는 틱에 친 톡 (한 손가락이면 떼었다 다시 밀어야 한다),
+## still 걷고 싶었는데 손가락이 떠 있어 선 틱.
 static var c := {}
 ## 시험용 기록 (null이면 안 적음): 틱마다 [시각, 걷기, [손짓…]] — 진짜 TouchController로 되풀이한다 (test_bot_touch_replay).
 static var tape: Variant = null
@@ -29,7 +30,7 @@ static var _acts: Array = []
 
 
 static func reset() -> void:
-	c = {"all": 0, "in": 0, "tight": 0, "pressed": 0, "lift": 0, "redash": 0, "walk_tap": 0}
+	c = {"all": 0, "in": 0, "tight": 0, "pressed": 0, "lift": 0, "redash": 0, "walk_tap": 0, "still": 0}
 	_bot = null
 	_was = false
 	_until = -INF
@@ -58,6 +59,7 @@ static func let_go(bot: BossSim, now: float) -> void:
 static func finish(bot: BossSim, now: float) -> void:
 	let_go(bot, now)
 	if away(now):
+		c["still"] += 1 if bot.player.move_input != Vector2.ZERO else 0
 		bot.player.set_move_input(Vector2.ZERO)
 	BotFinger.finish(bot.player.move_input, away(now))
 	if tape != null:
@@ -98,7 +100,7 @@ static func may_tap() -> bool:
 ## 방금 튕겼나: 한 번 튕긴 손가락은 떼고 다시 대야 또 튕긴다 (칼이 박혀 내닫기가 미뤄진 틈에 다음 틱에 또 튕기던 것을 되풀이 시험이 찾음).
 ## 게임도 같은 손가락의 튕김 사이를 0.12초 막는다 (TouchMoveInput.flick_cooldown).
 static func _just_flicked() -> bool:
-	return ON and EnemyAttack.now_sec() < _flicked + GAP
+	return ON and EnemyAttack.now_sec() < _flicked + BotPace.flick_gap(GAP)
 
 
 ## 봇의 모든 내닫기는 여기로 (Player.request_dash 대신).
@@ -106,9 +108,10 @@ static func dash(p: Player, dir: Vector2) -> bool:
 	if _bot != null and p == _bot.player and (wait() or _just_flicked()):
 		return false
 	var ok: bool = BotFinger.flick(dir) if BotFinger.active() and p == _bot.player else BotSwap.real(p.request_dash.bind(dir))  # 꺼짐: 예전처럼 곧장
+	if ok or BotPace.FLICK:  # 봇 24: 안 나간 튕김도 튕긴 손이다
+		_flicked = EnemyAttack.now_sec()
 	if ok:
 		note("dash", dir)
-		_flicked = EnemyAttack.now_sec()
 		if ON and _bot != null and p == _bot.player and _bot.charge.holding():
 			_bot.charge.stop(_bot)  # 누르던 손가락으로 튕겼으니 모으기는 없다 (칼이 박혀 내닫기가 미뤄질 때 봇은 계속 모았다: 되풀이 시험이 찾음)
 	return ok
@@ -122,14 +125,19 @@ static func note(what: String, arg: Variant = null) -> void:
 ## 톡 하나를 게임처럼 적는다. 시각은 bot._t (SimCharge가 gesture_down에 넣는 것과 같은 시계).
 static func tapped(caster: SkillCaster) -> void:
 	note("tap")
-	c["walk_tap"] += 1 if caster.player.move_input != Vector2.ZERO else 0
+	if caster.player.move_input != Vector2.ZERO:
+		c["walk_tap"] += 1
+		if ON and BotPace.WALK_TAP and _bot != null and caster == _bot.caster:
+			_until = maxf(_until, EnemyAttack.now_sec() + BotPace.CYCLE)  # 봇 24: 걷던 손가락을 떼어 쳤다
 	if TAP and _bot != null and caster == _bot.caster:
 		caster.gesture.last_tap = _bot._t
 
 
 ## 이 예고에 못 나간 내닫기를 다시 튕겨도 되나 (칸이 찼고 앞 시도에서 GAP이 지났다).
 static func again(inf: Dictionary, p: Player, now: float) -> bool:
-	if not REDASH or not p.dash.can_consume() or now < float(inf.get("nd_at", -INF)) + GAP:
+	if not REDASH or not p.dash.can_consume():
+		return false
+	if _just_flicked() if BotPace.FLICK else now < float(inf.get("nd_at", -INF)) + GAP:  # 봇 24: 진짜 튕긴 때부터 센다 (막힌 부름까지 세면 간격이 두 겹이 된다)
 		return false
 	c["redash"] += 1
 	return true

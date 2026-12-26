@@ -60,6 +60,6 @@ static func fumble(inf: Dictionary, now: float) -> bool:
 	c["flick"] += 1
 	if not fails(p, BotRng.f(&"flick", (inf["serial"] as Array) + [k])):
 		return false
-	inf["flick_at"] = now + RETRY
+	inf["flick_at"] = now + BotPace.flick_gap(RETRY)
 	c["fumble"] += 1
 	return true
