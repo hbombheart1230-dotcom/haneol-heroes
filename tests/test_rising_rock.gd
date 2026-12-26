@@ -136,7 +136,7 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 바깥 끝이 들리고, 0.48초 안에 끝난다.
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 (큰 판은 영웅 반대쪽) 바깥 끝이 들리고, 0.48초 안에 끝난다.
 func test_shape() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
@@ -153,15 +153,17 @@ func test_shape() -> void:
 		var far := 0.0
 		for v in p.shape:
 			far = maxf(far, absf(v.x))
-		assert_float(far).is_between(body + 25.0, body + 60.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
+		assert_float(far).is_between(body + 25.0, body + 70.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
 		var lifts := Array(p.shape).map(p.tilt)
 		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
 		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
+	assert_float(plates[0].at.x).is_greater(0.0)  # 큰 판은 영웅 반대쪽에
+	assert_float(RisingRockFx.slabs(200.0, INF, -1.0)[0].at.x).is_less(0.0)
 	# 졸병·중장에게도 대장에게 솟는 크기의 0.8배 아래로 안 줄고, 바닥에서는 맞는 자리를 안 넘는다
 	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
 	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
 		var got := RisingRockFx.slabs(small[0], small[1])
-		assert_float(_size_of(got).x).is_greater_equal(boss_size.x * 0.8)
+		assert_float(_size_of(got).x).is_greater_equal(minf(boss_size.x, float(small[1])) * 0.8)
 		assert_float(_size_of(got).y).is_greater_equal(boss_size.y * 0.799)
 		for p in got:
 			for v in p.shape:
