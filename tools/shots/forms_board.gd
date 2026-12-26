@@ -14,7 +14,7 @@ const TALL := 600
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 3 and a[3] == "one":
-		_one(a[0], StringName(a[1]), StringName(a[2]), a[4])
+		_one(a[0], StringName(a[1]), StringName(a[2]), a[4], a.size() > 5)
 	else:
 		_all(a)
 
@@ -34,17 +34,17 @@ func _all(a: PackedStringArray) -> void:
 			if "forms" in a[2].split("+"):
 				for side: StringName in [&"sweep", &"focus"]:
 					for u in h.major_pool.upgrades:
-						if u.get("form_of") == slot and u.get("side") == side and (want.all(func(w: String) -> bool: return w in ["bare", "full", "forms"] or SLOTS.has(StringName(w))) or String(u.id) in want):
+						if u.get("form_of") == slot and u.get("side") == side and (want.all(func(w: String) -> bool: return w in ["bare", "full", "forms", "few"] or SLOTS.has(StringName(w))) or String(u.id) in want):
 							ids.append(String(u.id))
 			for id in ids:
 				var said: Array = []
-				var code := OS.execute(OS.get_executable_path(), ["--path", ".", "--rendering-driver", "opengl3", "--resolution", "720x1280", "--fixed-fps", "60", "-s", "res://tools/shots/forms_board.gd", "--", a[0], hero, slot, "one", id], said, true)
+				var code := OS.execute(OS.get_executable_path(), ["--path", ".", "--rendering-driver", "opengl3", "--resolution", "720x1280", "--fixed-fps", "60", "-s", "res://tools/shots/forms_board.gd", "--", a[0], hero, slot, "one", id] + (["few"] if "few" in a[2].split("+") else []), said, true)
 				var bad := "\n".join(said).split("\n")
 				print("[판] %s %s %s 끝 %d %s" % [hero, slot, id, code, " / ".join(Array(bad).filter(func(l: String) -> bool: return l.contains("SCRIPT ERROR") or l.begins_with("[한 장]")).slice(0, 4))])
 	quit()
 
 
-func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
+func _one(out: String, hero: StringName, slot: StringName, id: String, few := false) -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/forms_board_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
 	seed(7)
@@ -80,7 +80,7 @@ func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
 	var boss := spawner.spawn_at(load("res://data/enemies/boss_general.tres"), spot + Vector2(0, -190))
 	var chop: EnemyAttackData = boss.attack.patterns[0] if boss.attack and not boss.attack.patterns.is_empty() else boss.data.attack
 	var foes: Array[Enemy] = [boss]
-	for i in 14:
+	for i in (4 if few else 14):  # few: 그림이 떼에 가려지지 않게 넷만
 		foes.append(spawner.spawn_at(load("res://data/enemies/waegun_soldier.tres"), spot + Vector2.from_angle(i * 2.4 + 0.9) * lerpf(105.0, 330.0, sqrt(i / 13.0))))
 	for e in foes:
 		e.speed_mult = 0.0
@@ -140,7 +140,7 @@ func _one(out: String, hero: StringName, slot: StringName, id: String) -> void:
 				hits.append([f, i, int(at.x), int(at.y), was[i] - now])
 			was[i] = now
 		lost.append(sum)
-	_save(out, "%s_%s_%s" % [hero, slot, side], shots, lost, hits, cast_f)
+	_save(out, "%s_%s_%s%s" % [hero, slot, side, "_few" if few else ""], shots, lost, hits, cast_f)
 	quit()
 
 
