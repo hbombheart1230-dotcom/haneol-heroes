@@ -94,18 +94,19 @@ void fragment() {
 	float after = max(t - fall_at - down_time, 0.0);
 	vec4 o = vec4(0.0);
 	if (own > 0.0) {
-		if (kind < 1.5) {  // 드러난 땅속: 뇌진격 구덩이 벽의 바위 그림. 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
+		if (kind < 1.5) {  // 드러난 땅속: 뇌진격 구덩이 턱의 밝은 잿빛 돌이고, 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
+			// 결은 구덩이 그림의 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
 			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
-			vec3 c = vec3(1.06, 1.0, 0.95) * v * (1.0 + 0.2 * mark);
+			vec3 c = lip.rgb * min(0.4 + 1.9 * v, 0.92) * (1.0 + 0.12 * mark);
 			c = mix(c, lip.rgb, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
-			c = mix(c, pit.rgb, smoothstep(0.6, 1.0, inner) * 0.7);
+			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
 			vec3 c = ground(px);
-			float lit = mix(1.6, 1.12, smoothstep(0.12, 0.45, dot(c, LUMA)));
+			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
