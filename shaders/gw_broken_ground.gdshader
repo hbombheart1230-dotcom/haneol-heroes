@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
-// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 뇌진격이 가른 땅의 바위 (rock_tex: 밝은 돌 턱에서 검은 바위로).
+// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 드러난 흙: 위는 그 바닥의 밝은 흙, 아래로 갈수록 어두운 밤색 (rock_tex는 깨진 결의 밝기만).
 // COLOR = (솟는 때, 높이 / TOP, 갈래, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -34,7 +34,8 @@ uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform sampler2D rock_tex : filter_linear;
-uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 뇌진격 금의 밝은 턱
+uniform vec4 soil : source_color = vec4(0.66, 0.45, 0.24, 1.0);  // 밝은 흙. 누런 바닥에서는 그 바닥의 빛깔을 따른다
+uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
 const float TOP = 240.0;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -94,13 +95,16 @@ void fragment() {
 	float after = max(t - fall_at - down_time, 0.0);
 	vec4 o = vec4(0.0);
 	if (own > 0.0) {
-		if (kind < 1.5) {  // 드러난 땅속: 뇌진격 구덩이 턱의 밝은 잿빛 돌이고, 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
+		if (kind < 1.5) {  // 드러난 땅속: 흙빛 (잿빛 돌은 누런 바닥에서 떠 보였다, 메인 12-26), 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
 			// 결은 구덩이 그림의 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
 			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
-			vec3 c = lip.rgb * mix(0.36, 1.0, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 돌
-			c = mix(c, lip.rgb, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
+			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
+			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.05, 0.25, near.r - near.b));  // 푸른 나무판에서는 섞으면 잿빛이라 흙 그대로
+			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
+			c *= mix(0.5, 1.1, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
+			c = mix(c, top * 1.12, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
