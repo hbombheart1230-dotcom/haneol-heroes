@@ -102,6 +102,12 @@ func hold_to_charge() -> bool:
 	return caster.is_gesture_charging()
 
 
+## 끈 규칙 M1(첫 마디 전 90px 넘게 끌면 모으기 버림, 12-26에 끔)을 이 시험에서만 켠다: 규칙 코드가 살아 있는지 본다.
+func m1_on() -> void:
+	caster.kit = caster.kit.duplicate()
+	caster.kit.gesture_charge_cancel_drag = 90.0
+
+
 ## 예전 결정(2026-11-24) 값: 세게 튕기면 모으기를 버리고 내닫는다.
 func old_rule() -> void:
 	ctrl.move_data = ctrl.move_data.duplicate()
