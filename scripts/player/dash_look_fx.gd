@@ -100,7 +100,7 @@ func _baked_frame(live: Texture2D, want: String = "") -> Texture2D:
 	if sheet == null or d == null:
 		return null
 	var anim := want if want != "" and sheet.has_anim(want) else _anim(sheet, d)
-	var at := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
+	var at := sheet.cell_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 잘라 둔 그 칸만 (시트 전체를 안 쥔다)
 	if at == null:
 		return null
 	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
@@ -119,8 +119,10 @@ static func warm(h: HeroData) -> void:
 	var sheet := h.sprite_sheet if h else null
 	if sheet == null:
 		return
+	var frame := h.dash_look.evade_frame if h.dash_look else 0
 	for anim in HeroGhostAnims.anims(h):
-		sheet.texture(sheet.anim_names.find(anim))
+		if not sheet.bake_cells(anim, clampi(frame, 0, maxi(sheet.frame_count(anim) - 1, 0))):
+			sheet.texture(sheet.anim_names.find(anim))  # 못 자르면 예전처럼 시트를 올려 둔다
 
 
 ## 순간이동 벰(BodyMotion.blink) 잔상: 몸이 떠나는 자리 at에 지금 자세(구운 칸은 anim)를 하나 남긴다 (내닫기 잔상과 같은 칸·색·수명).

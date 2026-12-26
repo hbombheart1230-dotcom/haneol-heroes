@@ -31,6 +31,7 @@ extends Resource
 static var _cache: Dictionary = {}
 var _loaded: Array[Texture2D] = []
 var _frames := {}
+var _cells := {}  # Vector3i(동작, 방향, 칸) → 잘라 둔 칸 그림 (cell_texture)
 
 
 ## 동작 수 (그림 칸 수).
@@ -65,10 +66,53 @@ func frame_texture(anim: String, dir: int, frame: int) -> AtlasTexture:
 	return _frames[key]
 
 
+## 잔상처럼 한 칸만 쓰는 곳용: 그 동작의 frame 칸을 모든 방향으로 잘라 작은 그림(원래 칸 크기, 둘레 여백 그대로)으로 둔다.
+## 시트 그림은 읽어 자르는 동안만 쥔다 (영웅 시트 한 장 12~16MB가 판 내내 올라와 있지 않게). 이미 읽혀 있으면 그것을 쓴다.
+## 잘라 두지 못하면(그림 없음·압축 그림) false — 부른 쪽이 frame_texture로 돌아간다.
+func bake_cells(anim: String, frame: int) -> bool:
+	var i := anim_names.find(anim)
+	if i < 0 or directions <= 0:
+		return false
+	if _cells.has(Vector3i(i, 0, frame)):
+		return true
+	var tex: Texture2D = _loaded[i] if i < _loaded.size() and _loaded[i] != null else null
+	if tex == null and i < textures.size():
+		tex = textures[i]
+	if tex == null and i < texture_paths.size() and texture_paths[i] != "":
+		tex = load(texture_paths[i]) as Texture2D  # 여기서만 쥔다 (_loaded에 안 둔다)
+	var img: Image = tex.get_image() if tex else null
+	if img == null or img.is_empty():
+		return false
+	if img.is_compressed() and img.decompress() != OK:
+		return false
+	var cell := cell_sizes[i] if i < cell_sizes.size() and cell_sizes[i] > 0 else maxi(frame_size, img.get_height() / directions)
+	for d in directions:
+		var out := Image.create_empty(cell, cell, false, img.get_format())
+		if is_packed(i):
+			var k := (d * frame_counts[i] + frame) * 6
+			var r := packed_regions[i]
+			out.blit_rect(img, Rect2i(r[k], r[k + 1], r[k + 2], r[k + 3]), Vector2i(r[k + 4], r[k + 5]))
+		else:
+			out.blit_rect(img, Rect2i(frame * cell, d * cell, cell, cell), Vector2i.ZERO)
+		_cells[Vector3i(i, d, frame)] = ImageTexture.create_from_image(out)
+	return true
+
+
+## bake_cells로 잘라 둔 칸 그림 (없으면 지금 자르고, 못 자르면 frame_texture의 시트 한 칸).
+func cell_texture(anim: String, dir: int, frame: int) -> Texture2D:
+	var i := anim_names.find(anim)
+	if i < 0:
+		return null
+	if not _cells.has(Vector3i(i, dir, frame)) and not bake_cells(anim, frame):
+		return frame_texture(anim, dir, frame)
+	return _cells.get(Vector3i(i, dir, frame))
+
+
 ## 읽어 둔 그림·칸을 놓는다 (전장이 바뀔 때 SheetPreload가). 그 칸을 쓰는 적이 남아 있으면 그 적이 다 쓸 때까지 남는다.
 func release() -> void:
 	_loaded.clear()
 	_frames.clear()
+	_cells.clear()
 	_cache.erase(resource_path if resource_path != "" else str(get_instance_id()))
 
 
