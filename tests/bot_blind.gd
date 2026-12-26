@@ -22,11 +22,29 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		return BotDecision.tick(bot, list, wave, tap, r)
 	var w := world(bot, list)
 	var n := BotSwap.mark()
+	if MODE in ["move", "jolt"]:
+		move_only(bot, list, MODE == "jolt")
 	shake(bot, list, MODE)
 	var done: bool = BotDecision.tick(bot, list, wave, tap, r)
 	BotSwap.back_to(n)
 	_trace(bot, list, wave, tap, w)
 	return done
+
+
+## 옮겼다 되돌리기만 한다 (봇은 못 본다): move = 화면 밖 적을 화면 끝으로 (BotSight.veil이 하는 그대로), jolt = 보이는 적까지 모두 영웅 위로 (훨씬 세게).
+## 이 갈래의 세계가 trace와 끝까지 같으면, 가리는 방식은 판을 안 바꾼다. 가리지 않는 봇 (HH_PAIR_HAND=v221)으로 잰다.
+static func move_only(bot: StageSim, list: Array, all: bool) -> void:
+	var n := BotSwap.mark()
+	for e: Enemy in list:
+		if all:
+			BotSwap.move(e, bot.player.global_position)
+			shaken += 1
+		elif not SimHuman.visible(bot, e):
+			var cam := bot.spawner.get_viewport().get_camera_2d()
+			BotSwap.move(e, BotSight.edge_spot(bot.player.global_position, e.global_position, CameraView.center(cam), bot.spawner.view_half()))  # 참자리: 관문이 흔드는 곳
+			shaken += 1
+	BotSwap.real(func() -> void: pass)  # 손이 게임을 건드릴 때 하는 되돌림·다시 옮김도 한 번
+	BotSwap.back_to(n)
 
 
 static func has(mode: String, what: String) -> bool:
