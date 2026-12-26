@@ -130,7 +130,7 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
 	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz) or (BotDashHabit.on() and BotDashHabit.busy(now))
 	var hush := BotCounterHold.hold(boss, now)  # 11판: 시마즈 '참았다가' — 박자 띠가 보이는 동안 아는 손은 손을 뗀다
-	var countered := false if busy or BotLift.away(now) or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
+	var countered := false if busy or BotLift.away(now) or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster, BotLift.may_tap)
 	if countered:
 		BotLift.tapped(bot.caster)  # 반격도 톡이다
 	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()

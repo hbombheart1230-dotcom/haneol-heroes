@@ -40,7 +40,7 @@ func test_fight_replays_the_same_through_the_real_controller() -> void:
 	BotLift.REDASH = true
 	var tape := await _fight(30.0)
 	var rep := _replay(tape)
-	assert_array(rep.bad.slice(0, 20)).override_failure_message("어긋난 손짓 %d: %s" % [rep.bad.size(), rep.bad.slice(0, 20)]).is_empty()
+	assert_array(rep.bad.slice(0, 20)).override_failure_message("어긋난 손짓 %d: %s" % [rep.bad.size(), rep.bad.slice(0, 6)] + _near(tape, rep.bad)).is_empty()
 	assert_int(int(rep.seen["dash"])).is_greater(3)
 	assert_int(int(rep.seen["tap"])).is_greater(10)
 	assert_int(int(rep.seen["charge"])).is_greater(0)
@@ -64,6 +64,20 @@ func test_dash_out_of_a_charge_is_caught() -> void:
 	var bad := _replay(tape).bad
 	assert_int(bad.size()).is_equal(1)
 	assert_str(bad[0]).contains("봇만 나갔다")
+
+
+## 첫 어긋남 앞 1.5초에 봇이 한 손짓.
+func _near(tape: Array, bad: Array) -> String:
+	if bad.is_empty():
+		return ""
+	var at := float((bad[0] as String).get_slice(" ", 0))
+	var out := ""
+	var was := false
+	for x: Dictionary in tape:
+		if float(x["t"]) > at - 1.5 and float(x["t"]) < at + 0.1 and (not (x["acts"] as Array).is_empty() or bool(x["hold"]) != was):
+			out += " | %.2f %s 누름 %s 모음 %s" % [x["t"], x["acts"], x["hold"], x["was"]]
+		was = x["hold"]
+	return out
 
 
 func _replay(tape: Array) -> BotTouchReplay:

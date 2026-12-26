@@ -66,6 +66,24 @@ func test_pressed_finger_may_flick() -> void:
 	assert_bool(_sim.charge.holding()).is_false()  # 튕긴 손가락은 더는 누름이 아니다
 
 
+## 반격: 모으던 손이면 먼저 떼고 나중에, 막 누른 손이면 그 손을 떼는 것이 반격이다.
+func test_counter_needs_the_finger_too() -> void:
+	BotLift.ON = true
+	_charge()
+	assert_bool(BotLift.may_tap()).is_false()
+	assert_bool(_sim.charge.holding()).is_false()
+	_step(BotLift.GAP + 0.02)
+	assert_bool(BotLift.may_tap()).is_true()
+
+
+func test_pressed_finger_counters_by_lifting() -> void:
+	BotLift.ON = true
+	BotLift.begin(_sim)
+	assert_bool(_sim.charge.tick(_sim, [_sim.boss], false, 1.0 / 60.0, false)).is_true()
+	assert_bool(BotLift.may_tap()).is_true()
+	assert_bool(_sim.charge.holding()).is_false()
+
+
 ## 제때 뗀 모으기도 손가락은 뜬다.
 func test_any_release_lifts_the_finger() -> void:
 	BotLift.ON = true

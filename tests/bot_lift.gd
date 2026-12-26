@@ -81,6 +81,15 @@ static func wait() -> bool:
 	return away(now)
 
 
+## 손가락이 톡(반격·두드림)을 칠 수 있나. 모으던 중이면 먼저 떼고 (모은 만큼 나간다) GAP 뒤에. 막 누른 손가락이면 그 손을 떼는 것이 곧 톡이다.
+static func may_tap() -> bool:
+	if wait():
+		return false
+	if ON and _bot != null and _bot.charge.holding():
+		_bot.charge.stop(_bot)
+	return true
+
+
 ## 봇의 모든 내닫기는 여기로 (Player.request_dash 대신).
 static func dash(p: Player, dir: Vector2) -> bool:
 	if _bot != null and p == _bot.player and wait():

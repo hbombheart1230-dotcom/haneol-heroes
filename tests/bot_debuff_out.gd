@@ -69,7 +69,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 				c["tether_dash"] += 1
 		return kind
 	_tap -= BotDecision.DT
-	if _tap <= 0.0:
+	if _tap <= 0.0 and BotLift.may_tap():
 		_tap = BossSim.TAP_GAP
 		BotLift.note("tap")
 		bot.caster.combo_tap()  # 삼켜진 동안의 탭은 두드림 한 번이 된다 (SkillCaster.combo_tap → HeroHinder.struggle)

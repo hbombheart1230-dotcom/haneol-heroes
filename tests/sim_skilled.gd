@@ -22,8 +22,8 @@ static func reset() -> void:
 	_serial = 0
 
 
-## 매 틱: 반격 시간이면 (기다림이 지났으면) 반격. 냈으면 true (그 틱 탭·모으기는 안 함).
-static func tick(c: SkillCaster) -> bool:
+## 매 틱: 반격 시간이면 (기다림이 지났으면) 반격. 냈으면 true (그 틱 탭·모으기는 안 함). may = 손가락이 칠 수 있나 (비면 늘).
+static func tick(c: SkillCaster, may := Callable()) -> bool:
 	if not on or c == null:
 		return false
 	var open := c.is_counter_open()
@@ -38,6 +38,8 @@ static func tick(c: SkillCaster) -> bool:
 		return false
 	if _skip or not decide(on, open, now - _open_at, _wait):
 		return false
+	if may.is_valid() and not may.call():
+		return false  # 손가락이 아직 못 친다 (BotLift.may_tap): 창이 열려 있으면 다음 틱에 다시
 	c.cast(SkillCaster.Slot.COUNTER)
 	_open_at = -1.0
 	return true
