@@ -9,6 +9,21 @@ const GOLD := {  # 모은 정도 → "틱:적:피해"
 }
 
 
+var _cap := []
+
+
+func before_test() -> void:
+	super()
+	_cap = [CardFree.on, CardFree.cap_all]
+	CardFree.on = false
+	CardFree.cap_all = false  # GOLD를 적은 상태. 앞 시험의 전장 차리기가 남긴 범위 상한(340)에 흔들리지 않게
+
+
+func after_test() -> void:
+	CardFree.on = _cap[0]
+	CardFree.cap_all = _cap[1]
+	super()
+
 func _log(charge: float) -> String:
 	enemies.clear()
 	SkillGrowthData.mode = 0

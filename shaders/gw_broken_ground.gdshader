@@ -33,6 +33,7 @@ uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
+uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
 uniform sampler2D rock_tex : filter_linear;
 uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 뇌진격 금의 밝은 턱
 
@@ -108,8 +109,10 @@ void fragment() {
 			vec3 c = ground(px);
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
+			c = mix(c, lip.rgb * (0.5 + 0.35 * n + 0.25 * dot(c, LUMA)), stone);
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			a *= mix(1.0, smoothstep(0.0, 0.3, rise), stone);
 			o = vec4(c * a, a);
 		}
 	}

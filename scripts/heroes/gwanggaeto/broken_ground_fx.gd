@@ -41,7 +41,7 @@ static func piece(p_plates: Array[BrokenGround.Plate], fx: Node, at: Vector2) ->
 	return g
 
 
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time), 윗면의 돌빛 (stone).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 

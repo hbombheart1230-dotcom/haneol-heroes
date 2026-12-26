@@ -154,6 +154,7 @@ fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("line", "linger", "gather")
 growth = true
 growth_size = PackedFloat32Array(0.88, 0.952, 1.03, 1.114, 1.205)
+width_growth = PackedFloat32Array(0.88, 0.8333, 0.7891, 0.7470, 0.7015)
 top_plus_props = PackedStringArray("beats")
 icon = ExtResource("i_thunder_trail")
 id = &"thunder_trail"

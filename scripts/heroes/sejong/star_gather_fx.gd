@@ -6,7 +6,7 @@ extends Node2D
 
 const DOTS := 7
 const SEG := 9
-const LINE_K := 0.45  ## 완성의 줄 굵기의 몫: 모일수록 줄이 겹쳐, 굵으면 흰 막대로 뭉친다
+const LINE_K := 0.3  ## 완성의 줄 굵기의 몫: 모일수록 줄이 겹쳐, 굵으면 흰 막대로 뭉친다
 const STAR := preload("res://assets/vfx/star_burst.png")  ## 세종이 도는 별로 쓰는 그 별
 
 var ctx: SkillContext

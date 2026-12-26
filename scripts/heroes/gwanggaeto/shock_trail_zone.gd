@@ -1,11 +1,12 @@
 class_name ShockTrailZone
 extends DamageZone
 ## 벽력돌파 · 남은 벼락 (32, 쓸어버리기): 길을 달려간 벼락 한 획이 가는 줄로 길에 남아 있다가 박자마다 그 줄이 다시 환해지며 친다 (넷, 마지막은 굵게).
-## 맞는 곳은 남은 길의 폭 (벽력돌파의 width × field_spread, 다 채우면 190): 그때그때 길 위에 있는 적이라 나중에 들어온 적도 맞는다. 길 밖으로 뻗는 가지는 없다 (적과 적 사이 짧은 번개만 보여 길이 안 읽혔다, 메인 12-26).
+## 맞는 곳은 남은 길의 폭 (벽력돌파의 width × field_spread, WIDEST까지): 그때그때 길 위에 있는 적이라 나중에 들어온 적도 맞는다. 길 밖으로 뻗는 가지는 없다 (적과 적 사이 짧은 번개만 보여 길이 안 읽혔다, 메인 12-26).
 ## 그림은 GwStorm.path_live (남은 줄) · path_beat · path_run (환해지는 순간): 셋 다 달려간 그 획 하나.
 
 const BEATS := 4  ## 다시 환해지는 수
 const SFX := &"mat_lightning"
+const WIDEST := 190.0  ## 남은 길의 가장 넓은 폭 (px, 메인 12-26)
 
 var a: Vector2  # 길 (세계 좌표)
 var b: Vector2
@@ -14,6 +15,11 @@ var shares := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])  ## 졸병 · 정예 · �
 var wait := 0.5  ## 달려간 벼락이 꺼질 때까지 기다리는 시간 (초): 그 뒤에 같은 획이 다시 환해진다
 var storm: GwStorm
 var stroke: Array = []  ## 달려간 그 획 (GwStorm.path_stroke)
+
+
+## 남은 길의 폭: 벽력돌파의 폭 × field_spread, WIDEST까지.
+static func wide(skill: ThunderTrailSkill) -> float:
+	return minf(skill.width * skill.field_spread, WIDEST)
 
 
 ## 지금 환해지면 맞는 적 (길 폭 안, 화면 안).
