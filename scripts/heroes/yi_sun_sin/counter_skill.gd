@@ -233,7 +233,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			n += 1
 			hit_en.append(en)
 	if cut_lines and is_instance_valid(ctx.fx):
-		var side := 0.5 * [-1.0, 1.0, -1.0][k % 3]  # 칼이 가는 쪽 = 몸이 번쩍여 나타나는 쪽 (body_dirs: 왼 끝 → 오른 끝 → 가운데): 획은 칼이 오는 쪽에서 몸이 닿는 쪽으로 그어진다
+		var side: float = 0.5 * [-1.0, 1.0, -1.0][k % 3]  # 칼이 가는 쪽 = 몸이 번쩍여 나타나는 쪽 (body_dirs: 왼 끝 → 오른 끝 → 가운데): 획은 칼이 오는 쪽에서 몸이 닿는 쪽으로 그어진다
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
 		var mid := (a + b) * 0.5  # 베는 줄 길이만 키운다 (끝점 각은 그대로, 판정 부채 안; 12-25 '울돌목 넓게가 작다')
