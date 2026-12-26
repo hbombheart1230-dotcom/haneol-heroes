@@ -325,6 +325,38 @@ func test_a_leftover_chain_does_not_block_the_wind() -> void:
 	_drop()
 
 
+## 화면 밖이면서 제 거리 안인 이어치기 (뽑힌 '꺾인 물살' 둘째 타 820px)를 쥐고 끝없이 서지 않는다: 1초 뒤 버리고 화면 밖에서도 되는 화포로 (32 통합 검토).
+func test_an_offscreen_chain_within_reach_is_dropped() -> void:
+	for mode in [1, 2]:
+		var b := _far(mode)
+		var pool := load("res://data/enemies/draw/kurushima_pool.tres") as BossDrawPool
+		var tide: EnemyAttackData
+		for d: EnemyAttackData in pool.skills:
+			if d.draw_name == "꺾인 물살":
+				tide = d
+		b.attack.data = tide.follow_up
+		b.attack._chained = true
+		b.attack._cooldown = 0.35
+		var cam := Camera2D.new()
+		player.add_child(cam)
+		cam.zoom = Vector2.ONE * cam.get_viewport_rect().size.x / 600.0
+		cam.make_current()
+		player.global_position = b.global_position + Vector2(700, 0)
+		assert_bool(BossStaging.of(b).on_screen(b.global_position)).is_false()
+		assert_float(700.0).is_less(b.attack.data.trigger_range)
+		var t := 0.0
+		while b.attack.state == EnemyAttack.State.READY and t < 6.0:
+			FixedGiant.of(b).tick(DT)
+			b.attack.tick(DT, b.global_position, player)
+			now += DT
+			t += DT
+		assert_float(t).override_failure_message("난이도 %d: %.2f초 섰다, 쥔 것 %s" % [mode, t, b.attack.data.resource_name]).is_less(1.6)
+		assert_str(String(b.attack.data.resource_name)).is_equal("cannon")
+		b.attack.cancel()
+		cam.free()
+		_drop()
+
+
 ## 만든 틀에 그리기가 먼저 돌아도 바람 그림이 지워지지 않는다 (60fps 폰에서 안 보이던 것). 갱신이 끊기면 저절로 걷힌다.
 func test_the_wind_picture_survives_its_first_frame() -> void:
 	var b := _far()
