@@ -173,6 +173,7 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 				_wide_look(z, i, steps, a.distance_to(b))
 				z.art_alpha = rebloom_ink
 				z.art_dry = rebloom_dry
+				z.quiet_end = true  # 거듭 번짐이 끝날 때는 큰 한 방이 없다: 적마다 검은 초승달 자국이 번짐 수만큼 붙던 것 (29에 없던 몫, 32)
 				wet.append(z)
 				ctx.add_to_world(z, a.lerp(b, float(i) / steps)))
 	return rebloom

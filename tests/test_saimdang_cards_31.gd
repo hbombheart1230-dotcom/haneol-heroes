@@ -68,6 +68,7 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 	assert_int(wet.size()).is_equal(3)
 	for z in wet:
 		assert_bool(z.no_art).is_false()
+		assert_bool(z.quiet_end).is_true()  # 끝날 때 큰 한 방(검은 자국)은 29처럼 없다
 	for z in wet:
 		z.free()
 
