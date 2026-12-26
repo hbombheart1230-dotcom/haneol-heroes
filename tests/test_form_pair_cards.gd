@@ -68,6 +68,20 @@ func test_own_pictures_belong_to_forms_and_pairs() -> void:
 
 
 ## 짝패는 제 패에 두 기술과 한 줄이 다 있으니, 밑에 옛 짝 미리보기(금 줄과 같은 글)를 또 달지 않는다.
+## 제 그림이 없는 변형은 어둠을 누른 기술 그림 위에 획을 얹는다 (그대로는 옆의 제 그림보다 뿌옇다).
+func test_forms_without_a_picture_use_the_darkened_skill_icon() -> void:
+	var d := FormPairUiData.get_default()
+	for path in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var h := load("res://data/heroes/%s.tres" % path) as HeroData
+		var b := RunBuild.new()
+		b.hero = h
+		for u: UpgradeDef in h.major_pool.upgrades.filter(FormPairArt.is_form):
+			if not d.art.has(u.id):
+				var icon := FormPairArt.skill_at(b, u.form_of).icon
+				assert_object(d.base_of(icon)).override_failure_message(str(u.id)).is_not_same(icon)
+				assert_vector(d.base_of(icon).get_size()).is_equal(icon.get_size())
+
+
 func test_a_pair_card_has_no_old_pair_preview() -> void:
 	var c := _cards("yi_sun_sin", Vector2(1080, 2400))
 	for u: UpgradeDef in c.build.hero.major_pool.upgrades + c.build.hero.upgrade_pool.upgrades:

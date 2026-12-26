@@ -45,8 +45,28 @@ func _run() -> void:
 		if p.size() == 2:
 			hand.append(_plain(h)[1])
 		await _open(m, "%s/pair_%s.png" % [out, p[0]], hand, false)
+	await _bases(m, out)
 	print("FORMCHOICE done")
 	quit()
+
+
+## 제 그림이 없는 변형이 든 손을 모두: 기술 그림 바탕(before) · 어둠을 누른 바탕(after).
+func _bases(m: Node, out: String) -> void:
+	var d := FormPairUiData.get_default()
+	var base := d.base
+	var shades := [d.sweep_shade, d.focus_shade]
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var h := _hero(m, id)
+		for slot in [&"tap", &"dash", &"charge", &"counter"]:
+			var hand: Array[UpgradeDef] = []
+			hand.assign(h.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return FormPairArt.is_form(u) and u.form_of == slot))
+			hand.append(_plain(h)[0])
+			for on in [false, true]:
+				d.base = base if on else {}
+				d.sweep_shade = shades[0] if on else 0.78  # 고치기 전 값
+				d.focus_shade = shades[1] if on else 0.88
+				await _open(m, "%s/%s_%s_%s.png" % [out, "after" if on else "before", id, slot], hand, true)
+	d.base = base
 
 
 func _hero(m: Node, id: String) -> HeroData:

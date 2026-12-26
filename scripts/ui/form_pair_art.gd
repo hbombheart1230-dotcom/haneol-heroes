@@ -56,7 +56,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 		var sk := skill_at(b, u.form_of)
 		if sk == null or sk.icon == null:
 			return false
-		_form(c, sk.icon, u.side, r, a, FormPairUiData.get_default().tint(b.hero))
+		_form(c, FormPairUiData.get_default().base_of(sk.icon), u.side, r, a, FormPairUiData.get_default().tint(b.hero))
 	elif is_pair(u):
 		var one := skill_at(b, u.pair[0])
 		var two := skill_at(b, u.pair[1])

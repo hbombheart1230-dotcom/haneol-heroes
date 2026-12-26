@@ -15,6 +15,8 @@ const FOCUS := &"focus"
 @export_group("제 그림")
 ## 패 id → 제 그림 (tools/art/make_form_art.py). 없는 패는 기술 그림에 붓 획을 얹는다.
 @export var art: Dictionary = {}
+## 획을 얹는 바탕: 기술 그림 이름 → 어둠을 누른 같은 그림 (기술 그림 그대로는 옆의 제 그림보다 뿌옇다). 없으면 기술 그림.
+@export var base: Dictionary = {}
 
 @export_group("변형 그림")
 ## 변형 손의 패 사이 (화면 px): 테 두른 두 장이 한 덩어리로 보이지 않게 평소(16)보다 넓게, 패 크기는 그대로.
@@ -26,10 +28,10 @@ const FOCUS := &"focus"
 @export var tints: Dictionary = {&"yi_sun_sin": Color(0.8, 0.95, 1.0), &"gwanggaeto": Color(1.0, 0.9, 0.62),
 	&"sejong": Color(1.0, 0.86, 0.6), &"shin_saimdang": Color(0.95, 0.84, 1.0)}
 ## 쓸어버리기: 그림 전체 + 아래로 퍼지는 넓은 붓 획들 (높이 몫, 너비 몫, 진하기).
-@export var sweep_shade: float = 0.78
+@export var sweep_shade: float = 0.88
 @export var sweep_strokes: Array[Vector3] = [Vector3(0.66, 0.9, 0.5), Vector3(0.80, 1.15, 0.75), Vector3(0.95, 1.4, 0.95)]
 ## 몰아치기: 바싹 당긴 그림 + 곧은 한 획.
-@export var focus_shade: float = 0.88
+@export var focus_shade: float = 1.0
 @export var focus_zoom: float = 1.5
 @export var focus_center: Vector2 = Vector2(0.58, 0.42)
 @export var focus_from: Vector2 = Vector2(1.08, 0.47)
@@ -74,6 +76,10 @@ static func get_default() -> FormPairUiData:
 		if _cached == null:
 			_cached = FormPairUiData.new()
 	return _cached
+
+
+func base_of(icon: Texture2D) -> Texture2D:
+	return base.get(StringName(icon.resource_path.get_file().get_basename()), icon) as Texture2D
 
 
 func tint(hero: HeroData) -> Color:

@@ -11,6 +11,22 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_bloom.png" id="art_pair_bloom"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_ink.png" id="art_pair_ink"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/canvas_unroll.png" id="art_canvas_unroll"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_haeryong.png" id="base_haeryong"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_pado.png" id="base_pado"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_haeil.png" id="base_haeil"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_counter.png" id="base_counter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_quake.png" id="base_quake"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_thunder_trail.png" id="base_thunder_trail"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_lightning.png" id="base_lightning"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_conqueror.png" id="base_conqueror"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_jeongeum.png" id="base_jeongeum"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_meteor.png" id="base_meteor"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_constellation.png" id="base_constellation"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_sundial.png" id="base_sundial"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_critters.png" id="base_critters"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_ink_bleed.png" id="base_ink_bleed"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_canvas.png" id="base_canvas"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/base_plum.png" id="base_plum"]
 
 [resource]
 script = ExtResource("1_fp")
@@ -25,6 +41,24 @@ art = {
 &"pair_bloom": ExtResource("art_pair_bloom"),
 &"pair_ink": ExtResource("art_pair_ink"),
 &"canvas_unroll": ExtResource("art_canvas_unroll")
+}
+base = {
+&"haeryong": ExtResource("base_haeryong"),
+&"pado": ExtResource("base_pado"),
+&"haeil": ExtResource("base_haeil"),
+&"counter": ExtResource("base_counter"),
+&"quake": ExtResource("base_quake"),
+&"thunder_trail": ExtResource("base_thunder_trail"),
+&"lightning": ExtResource("base_lightning"),
+&"conqueror": ExtResource("base_conqueror"),
+&"jeongeum": ExtResource("base_jeongeum"),
+&"meteor": ExtResource("base_meteor"),
+&"constellation": ExtResource("base_constellation"),
+&"sundial": ExtResource("base_sundial"),
+&"critters": ExtResource("base_critters"),
+&"ink_bleed": ExtResource("base_ink_bleed"),
+&"canvas": ExtResource("base_canvas"),
+&"plum": ExtResource("base_plum")
 }
 name_px = 104
 name_y = 0.5
