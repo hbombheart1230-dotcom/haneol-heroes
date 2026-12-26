@@ -1,9 +1,9 @@
 class_name FoePairSync
 extends Node
-## 협공의 새 뼈대 (메인 12-26): 협공 = 적장 둘의 원래 공격의 때와 자리를 맞추는 것. 아무도 쉬지 않는다 —
+## 협공의 새 뼈대 (메인 12-26): 협공 = 적장 둘의 원래 공격의 때와 자리를 맞추는 것. 아무도 기다리지 않는다 —
 ## 예전 협공 (FoePairs)은 채비·외침·자리 잡기 동안 센 적 둘이 쉬어, 켠 쪽이 끈 쪽보다 덜 아팠다 (지옥 192쌍, 분당 피해 -6.3).
 ## 적장 ㄱ이 제 공격을 시작하면, 그 순간부터 매 틱 다른 적장들을 본다: 지금 칠 수 있고, 지금 예고를 시작하면 ㄱ이 친 gap초 뒤에 떨어지는 제 공격이
-## 있으면 그것을 시작한다 (ㄴ). 그런 적장이 없으면 협공은 그냥 없다 — 기다리게 하지 않는다. 난이도는 gap과 ㄴ의 겨눔 (FoePairSyncData).
+## 있으면 그것을 시작한다 (ㄴ, 곧 끝날 쉼은 pull초까지 당겨 쓴다). 그런 적장이 없으면 협공은 그냥 없다 — 기다리게 하지 않는다. 난이도는 gap과 ㄴ의 겨눔 (FoePairSyncData).
 ## 예고 길이와 피해는 원래 공격 그대로. 피할 자리가 없으면 (FoePairRoom: 떠 있는 모든 예고를 걸어서) late초 늦춰 한 번 더 보고, 그래도 없으면 안 한다.
 ## 생성기의 자식 노드 하나. 난수 없음.
 
@@ -19,11 +19,13 @@ var sp: EnemySpawner
 var first: Enemy
 var second: Enemy
 var calm := false  # 첫 전장의 보통: 한 판에 calm_times번
-## 셈: lead ㄱ이 시작 (맞추는 중이 아닐 때) = go 맞춤 + 못 맞춘 까닭 (alone 혼자 · rest 같은 짝이 막 했음 · busy 다 바쁨 · far 닿거나 때가 맞는 공격 없음
+## 셈: lead ㄱ이 시작 (맞추는 중이 아닐 때) = go 맞춤 + 못 맞춘 까닭 (alone 혼자 · rest 같은 짝이 막 했음 · 바쁨 = acting·off·held·cool·gap (FoePairPick.why_not) · far 닿거나 때가 맞는 공격 없음
 ## · room 피할 자리 없음 · chain ㄱ의 이어치기가 먼저 뜸 · cut ㄱ의 예고가 끊김). go 가운데: late 늦춰서 맞춤 · hit ㄴ이 맞힘 (쏘기는 안 셈) · lost ㄴ의 예고가 끊김
-## · trap ㄴ의 예고가 뜬 순간 떠 있는 모든 예고를 두고 내닫기 한 번으로도 못 피함 · foot 걷기만으로 다 피함. leap 걸을 자리는 없어 안 했지만 내닫기 한 번이면 피할 수 있었음 (자리를 본 번수, 셋은 재기에서만).
-var counts := {"lead": 0, "go": 0, "alone": 0, "rest": 0, "busy": 0, "far": 0, "room": 0, "chain": 0, "cut": 0, "late": 0, "hit": 0, "lost": 0, "trap": 0, "foot": 0, "leap": 0}
+## · trap ㄴ의 예고가 뜬 순간 떠 있는 모든 예고를 두고 내닫기 한 번으로도 못 피함 · foot 걷기만으로 다 피함. pulled 쉼을 당겨 맞춤 · two 적장 둘 이상이 산 동안 (초). leap 걸을 자리는 없어 안 했지만 내닫기 한 번이면 피할 수 있었음 (자리를 본 번수, 셋은 재기에서만).
+var counts := {"lead": 0, "go": 0, "alone": 0, "rest": 0, "acting": 0, "off": 0, "held": 0, "cool": 0, "gap": 0, "far": 0, "room": 0, "chain": 0, "cut": 0, "late": 0, "hit": 0, "lost": 0, "trap": 0, "foot": 0, "leap": 0, "pulled": 0, "two": 0.0}
 var _now := 0.0
+var _worn := {}  # 적장 → 마지막으로 제 공격 중이거나 묶여 있던 때
+var _owed := {}  # 적장 → 당겨 쓴 쉼 (다음 쉼에 돌려준다)
 var _serials := {}
 var _since := {}  # 짝 → 마지막으로 맞춘 때
 var _strikes := 0
@@ -33,6 +35,8 @@ var _why := "alone"
 var _strikes_b := 0
 var tied := false  # ㄴ의 예고가 떠 있다
 var _tried := {}
+var _missed := {}  # 이번에 아직 준비가 안 됐던 적장
+var _pull := 0.0  # 이번에 당겨 쓴 쉼 (초)
 var _undo: Array = []  # ㄴ이 쥐고 있던 공격과 차례 (끊기면 되돌린다)
 var _thin := Vector2.INF  # 지옥에서 비워 두는 좁은 쪽의 자리
 
@@ -86,6 +90,7 @@ func tick(delta: float) -> void:
 	if hero == null or hero.is_dead():
 		_end()
 		return
+	_watch(delta)
 	if tied:
 		_follow()
 	elif first != null:
@@ -158,8 +163,11 @@ func _match(hero: Player, delta: float) -> void:
 		if _now - float(_since.get(_key(first, e), -INF)) < data.every:
 			_note("rest")
 			continue
-		if not FoePairPick.ready(sp, e):
-			_note("busy")
+		var id := e.get_instance_id()
+		var not_yet := FoePairPick.why_not(sp, e, _of(data.pull), _now - float(_worn.get(id, -INF)), data.opening)
+		if not_yet != "" or _owed.has(id):
+			_note(not_yet if not_yet != "" else "cool")
+			_missed[id] = true
 			continue
 		for d: EnemyAttackData in (e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]):
 			if not FoePairPick.usable(d) or _tried.has([e, d]):
@@ -170,7 +178,8 @@ func _match(hero: Player, delta: float) -> void:
 			_tried[[e, d]] = true  # 한 적의 한 공격은 한 번만 본다 (늦춘 뒤 한 번 더): 자리 셈이 틱마다 되풀이되지 않게
 			if start >= -data.slack and _go(e, d, hero, gap):
 				return
-			_note("far")
+			if start >= -data.slack or not _missed.has(id):  # 쉬다가 때를 놓친 것은 쉼 탓이지 '맞는 공격 없음'이 아니다
+				_note("far")
 	if _why == "room" and _extra <= 0.0:
 		_extra = data.late
 		_tried = {}
@@ -179,7 +188,7 @@ func _match(hero: Player, delta: float) -> void:
 
 ## 못 맞춘 까닭은 가장 나중 문까지 간 것으로.
 func _note(why: String) -> void:
-	const ORDER := ["alone", "rest", "busy", "far", "room"]
+	const ORDER := ["alone", "rest", "off", "held", "acting", "cool", "gap", "far", "room"]
 	if ORDER.find(why) > ORDER.find(_why):
 		_why = why
 
@@ -227,6 +236,8 @@ func _go(e: Enemy, d: EnemyAttackData, hero: Player, gap: float) -> bool:
 	if a.patterns.has(d):
 		a._pattern_index = a.patterns.find(d)  # 다음은 이 공격 뒤의 차례
 	_undo = [was, turn, d]
+	_pull = a._cooldown
+	counts.pulled += int(_pull > 0.0)
 	first.set_meta(TIED, e.get_instance_id())
 	tied = true
 	second = e
@@ -289,6 +300,8 @@ func _follow() -> void:
 	var b := second.attack
 	if b.strikes != _strikes_b:
 		counts.hit += int(b.last_hit)
+		if _pull > 0.0 and data.give_back[clampi(second.difficulty_mode, 0, data.give_back.size() - 1)]:
+			_owed[second.get_instance_id()] = _pull
 		_end()
 	elif b.state != EnemyAttack.State.WINDUP:  # 끊겼다: 제 차례의 공격으로 되돌린다
 		counts.lost += 1
@@ -301,7 +314,24 @@ func _follow() -> void:
 
 
 func _gap() -> float:
-	return data.gaps[clampi(first.difficulty_mode, 0, data.gaps.size() - 1)]
+	return _of(data.gaps)
+
+
+func _of(list: PackedFloat32Array) -> float:
+	return list[clampi(first.difficulty_mode, 0, list.size() - 1)]
+
+
+## 매 틱: 언제까지 제 공격 중이거나 묶여 있었나 (빈틈 셈), 당겨 쓴 쉼 돌려주기 (이어치기까지 끝난 뒤의 쉼에).
+func _watch(delta: float) -> void:
+	var foes := _foes()
+	counts.two += delta if foes.size() > 1 else 0.0
+	for e in foes:
+		var id := e.get_instance_id()
+		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or FoePairPick.out_of_it(e) or (e.reaction != null and e.reaction.is_staggered()):
+			_worn[id] = _now
+		elif _owed.has(id):
+			e.attack._cooldown += float(_owed[id])
+			_owed.erase(id)
 
 
 static func _key(a: Enemy, b: Enemy) -> Vector2i:
@@ -321,6 +351,7 @@ func _end() -> void:
 			e.remove_meta(TIED)
 	tied = false
 	_tried = {}
+	_missed = {}
 	first = null
 	second = null
 	_hit_in = INF

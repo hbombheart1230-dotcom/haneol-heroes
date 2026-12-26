@@ -14,6 +14,13 @@ extends Resource
 @export var late: float = 0.3
 ## 늦어도 되는 만큼 (초): 짝의 예고가 길어 이보다 늦게 떨어지면 안 쓴다.
 @export var slack: float = 0.1
+@export_group("쉼 당겨 쓰기")
+## 짝의 남은 쉼이 이만큼 이하면 쉼을 끊고 때를 맞춘다 (초, 메인 12-26). 준비된 적장은 바로 제 공격을 해서, 준비된 짝만 쓰면 한 판에 0.5번뿐이었다.
+@export var pull: PackedFloat32Array = PackedFloat32Array([0.3, 0.5, 0.8])
+## 제 공격이 끝났거나 기절·휘청에서 깨어난 뒤 이만큼은 당기지 않는다 (초): 때릴 틈은 늘 남는다.
+@export var opening: float = 0.6
+## 당긴 만큼 다음 쉼에 돌려주나 (공격 횟수는 그대로, 때만 맞춤).
+@export var give_back: Array[bool] = [true, true, false]
 @export_group("걸을 자리")
 ## 영웅이 걷는 빠르기의 몫 (치면서 걷는 느린 쪽) · 도형에서 떨어질 여유 (px) · 피할 쪽을 겨눌 때 도형 밖으로 더 나간 거리 (px).
 @export var walk_k: float = 0.75

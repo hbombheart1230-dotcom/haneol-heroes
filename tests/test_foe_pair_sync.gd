@@ -66,6 +66,8 @@ func _duo(mode: int, wind_b: float = 0.9) -> void:
 	sync._end()
 	sync._since = {}
 	sync._serials = {}
+	sync._worn = {}
+	sync._owed = {}
 	for k: String in sync.counts:
 		sync.counts[k] = 0
 	player.global_position = Vector2.ZERO
@@ -116,7 +118,7 @@ func test_no_combo_when_the_other_is_not_ready() -> void:
 	_begin()
 	assert_float(_strikes(3.0)[1]).is_equal(-1.0)
 	assert_int(sync.counts.go).is_equal(0)
-	assert_int(sync.counts.busy).is_equal(1)
+	assert_int(sync.counts.cool).is_equal(1)
 	assert_float(b.attack._cooldown).is_equal(30.0)
 	assert_float(b.attack.hold_left).is_equal(0.0)
 
@@ -229,3 +231,49 @@ func test_no_combo_on_top_of_a_follow_up() -> void:
 	sync.tick(DT)
 	assert_int(sync.counts.chain).override_failure_message(str(sync.counts)).is_equal(1)
 	assert_int(sync.counts.go).is_equal(0)
+
+
+## 곧 끝날 쉼은 당겨 쓴다: 난이도의 한도까지만. 보통·어려움은 당긴 만큼 다음 쉼에 돌려주고, 지옥은 아니다.
+func test_a_rest_about_to_end_is_pulled_in() -> void:
+	for mode in 3:
+		_duo(mode)
+		b.attack._cooldown = 10.0
+		_begin()
+		var start: float = 0.9 + sync.data.gaps[mode] - TellShowData.get_default().windup_for(b.attack.data, b.attack.tell_level)
+		b.attack._cooldown = sync.data.pull[mode] - 0.02
+		var held := b.attack._cooldown  # 이 시험은 쉬는 적의 시계를 안 돌린다: 시작할 때 남은 쉼 그대로
+		var at := _strikes(3.0)
+		assert_int(sync.counts.go).override_failure_message("난이도 %d (%.2f초에 시작) %s" % [mode, start, sync.counts]).is_equal(1)
+		assert_int(sync.counts.pulled).is_equal(1)
+		assert_float(at[1] - at[0]).is_equal_approx(sync.data.gaps[mode], 0.06)
+		var rest := b.attack._cooldown
+		b.attack.state = EnemyAttack.State.READY
+		sync.tick(DT)
+		assert_float(b.attack._cooldown - rest).is_equal_approx(held if mode < 2 else 0.0, 0.001)
+		_duo(mode)
+		b.attack._cooldown = sync.data.pull[mode] + 0.05
+		_begin()
+		_strikes(3.0)
+		assert_int(sync.counts.go).is_equal(0)
+		assert_int(sync.counts.cool).is_equal(1)
+
+
+## 제 공격이 막 끝났거나 막 깨어났으면 당기지 않는다: 때릴 틈 0.6초는 남는다.
+func test_the_opening_is_never_pulled_away() -> void:
+	_duo(2)
+	b.attack._cooldown = 0.5
+	b._stun_left = 1.0
+	_begin()
+	for i in 12:  # 0.2초
+		sync.tick(DT)
+		a.attack.tick(DT, a.global_position, player)
+	b._stun_left = 0.0
+	var free := 0.0
+	while not sync.tied and sync.first != null:
+		sync.tick(DT)
+		free += DT
+		if a.attack.state == EnemyAttack.State.WINDUP:
+			a.attack.tick(DT, a.global_position, player)
+	assert_bool(not sync.tied or free >= sync.data.opening - DT).override_failure_message("깨어난 뒤 %.2f초에 당김" % free).is_true()
+	assert_int(sync.counts.go).is_equal(0)
+	assert_int(sync.counts.gap).override_failure_message(str(sync.counts)).is_equal(1)

@@ -15,13 +15,25 @@ static func again(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	return a.patterns.size() > 1 and d != a.data and a.has_meta(BossPatternPicker.HEAD) and a.get_meta(BossPatternPicker.HEAD) == d
 
 
-## 지금 바로 칠 수 있나: 쉬는 시간이 끝났고, 묶임·멈춤·달리기·이어치기 아님, 화면 안, 북 박자·일제 사격의 문이 열림.
-static func ready(sp: EnemySpawner, e: Enemy) -> bool:
+## 지금 짝이 될 수 없는 까닭 (될 수 있으면 ""). pull = 당겨 쓸 수 있는 쉼, rested = 제 공격이 끝나거나 깨어난 뒤 지난 초, opening = 당기기 전에 남길 빈틈.
+## acting 공격 중 · off 화면 밖 · held 묶임·멈춤·대형·막힌 문 · cool 쉼이 더 남음 · gap 당기면 때릴 틈이 없어짐.
+static func why_not(sp: EnemySpawner, e: Enemy, pull: float, rested: float, opening: float) -> String:
 	var a := e.attack
-	return a.state == EnemyAttack.State.READY and not a.is_chaining() and a.cooldown_left() <= 0.0 and not e.is_stunned() and not e.is_frozen() \
-		and not e.is_charging() and e.formation == null and not SpawnEntry.rising(e) and not e.has_meta(BossPilsalAnswer.STAND) and not BossHush.holds(e) \
-		and not (a.start_check.is_valid() and not bool(a.start_check.call(e.global_position))) and not (a.beat_hold.is_valid() and bool(a.beat_hold.call())) \
-		and FightSense.on_screen(sp, e.global_position) != 0
+	if a.state != EnemyAttack.State.READY or a.is_chaining():
+		return "acting"
+	if FightSense.on_screen(sp, e.global_position) == 0:
+		return "off"
+	if out_of_it(e) or a.hold_left > 0.0 or e.is_charging() or e.formation != null or SpawnEntry.rising(e) or e.has_meta(BossPilsalAnswer.STAND) or BossHush.holds(e) \
+			or (a.start_check.is_valid() and not bool(a.start_check.call(e.global_position))) or (a.beat_hold.is_valid() and bool(a.beat_hold.call())):
+		return "held"
+	if a._cooldown > pull:
+		return "cool"
+	return "gap" if a._cooldown > 0.0 and rested < opening else ""
+
+
+## 묶이거나 쓰러져 제 몸이 아닌가 (기절·넘어짐·멈춤·무력화).
+static func out_of_it(e: Enemy) -> bool:
+	return e.is_stunned() or e.is_frozen() or (e.reaction != null and e.reaction.is_down()) or BossBreak.broken(e)
 
 
 ## 이 공격을 지금 끼울 수 있나 (한꺼번에 뜨는 예고 수·돌진은 하나씩·일제 사격 때).
