@@ -100,7 +100,7 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 ## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
 func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
-	if h == null or not h.is_alive():
+	if h == null or not h.is_alive() or (skill and skill.only_seen() and not StrongestFoe.seen(en)):  # 340보다 멀리 닿는 기술: 화면 밖은 안 맞는다
 		return false
 	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
@@ -153,6 +153,11 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
 			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
+
+
+## 이 적의 맞음 그림(먹 튀김·터짐)은 이미 낸 셈으로 친다 (hit_vfx_once 기술만; 피해·숫자·반응은 그대로).
+func plain_hit(en: Enemy) -> void:
+	_vfx_hit_done[en.get_instance_id()] = true
 
 
 ## 계속 닿는 장판·도는 글자·벌레·여러 번 치는 기술의 한 번 닿음 (SkillMultiHit): 평소엔 가벼운 타격(멈춤 없음),

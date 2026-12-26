@@ -1,7 +1,7 @@
 class_name ShockTrailZone
 extends DamageZone
-## 벽력돌파 · 남은 벼락 (32, 쓸어버리기): 길을 달려간 벼락 한 획이 길에 남아 네 번 다시 번쩍인다. 번쩍일 때마다 줄기에서 가지가
-## 가까운 적에게 뻗어 닿고, 닿은 적만 맞는다 (화면 안만, 갈수록 많이). 마지막은 줄기가 굵게 터져 길 위의 적도 맞고 끝난다.
+## 벽력돌파 · 벼락 밴 길 (32, 쓸어버리기): 길을 달려간 벼락 한 획이 길에 남아 네 번 다시 번쩍인다. 번쩍일 때마다 줄기에서 가지가
+## 가까운 적에게 뻗어 닿고, 닿은 적만 맞는다 (길 끝에서 340 안, 화면 안만, 갈수록 많이). 마지막은 줄기가 굵게 터져 길 위의 적도 맞고 끝난다.
 ## 그림은 GwStorm.path_live (줄기) · path_limb (가지) — 가지 하나 = 맞는 적 하나.
 
 const ROOT := 110.0  ## 길 위의 적에게도 가지가 보이게, 길을 따라 이만큼(px) 떨어진 줄기에서 뻗는다 (먼 적일수록 바로 옆에서)
@@ -24,7 +24,8 @@ var _times := {}  # 적마다 맞은 수 (덜 맞은 적부터 고른다: 번쩍
 
 ## n번째(0부터)에 가지가 뻗을 적 (시험): 덜 맞은 적부터, 그 가운데 길에 가장 가까운 적과 가장 먼 적을 번갈아 (늘 떼 안팎으로 함께 뻗게).
 func reached(n: int) -> Array[Enemy]:
-	var left := _near(spread).filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target) as Array[Enemy]  # 목책 같은 세움 것은 찾아가지 않는다
+	# 가지는 길 끝(기술을 낸 자리)에서 340 안만. 마지막 줄기는 길 위의 곧은 타격이라 화면 안이면 된다.
+	var left := StrongestFoe.fair(_near(spread), b).filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target) as Array[Enemy]  # 목책 같은 세움 것은 찾아가지 않는다
 	var rank := {}
 	for i in left.size():
 		rank[left[i]] = Vector2(_off(left[i]), i)

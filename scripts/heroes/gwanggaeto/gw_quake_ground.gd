@@ -25,6 +25,7 @@ var _heave_time := 0.0
 var _rolling := false  # 솟음이 아니라 한 줄씩 밀려 나가는 물결 (번지는 땅)
 var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
+var _keep := 0.0  # 짝패 무너지는 땅: 뇌진격을 기다리며 남는 시간 (다시 울려도 그대로)
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
@@ -91,6 +92,18 @@ func ripple(time: float) -> void:
 	_show()
 
 
+## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
+func keep(sec: float) -> void:
+	_keep = _since + maxf(sec, 0.0)
+
+
+## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
+func release() -> void:
+	if _keep > 0.0:
+		_keep = maxf(_since - HOLD, 0.0)
+		_show()
+
+
 ## 솟다가 그만둔다 (구역 넘기).
 func calm() -> void:
 	_heave_at = -1.0
@@ -141,7 +154,7 @@ func _process(delta: float) -> void:
 	for i in 3:
 		if _ages[i] >= 0.0:
 			_ages[i] += delta
-	if _since >= LIFE + _stay:  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
+	if _since >= LIFE + maxf(_stay, _keep):  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
 		queue_free()
 		return
 	_show()
@@ -157,7 +170,7 @@ func _show() -> void:
 	m.set_shader_parameter("wave", -1.0 if _rolling else wave())
 	m.set_shader_parameter("ripple", wave() if _rolling else -1.0)
 	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
-	m.set_shader_parameter("hold", HOLD + _stay)
+	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))
 
 
 func _draw() -> void:

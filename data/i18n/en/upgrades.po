@@ -1698,6 +1698,30 @@ msgstr "The hand stabs one foe"
 msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
 msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
 
+#: data/upgrades/sejong_major.tres
+msgid "정오의 별"
+msgstr "Noon Star"
+
+#: data/upgrades/sejong_major.tres
+msgid "그늘 속 적을 별이 친다"
+msgstr "A star hits shaded foes"
+
+#: data/upgrades/sejong_major.tres
+msgid "해시계 바늘이 정오에 서면\n그늘에 든 가장 센 적에게 유성이 떨어진다"
+msgstr "When the sundial strikes noon,\na meteor falls on the strongest foe in its shade"
+
+#: data/upgrades/sejong_major.tres
+msgid "별이 된 글자"
+msgstr "Star Letters"
+
+#: data/upgrades/sejong_major.tres
+msgid "글자가 떠올라 별이 된다"
+msgstr "Letters rise into stars"
+
+#: data/upgrades/sejong_major.tres
+msgid "별자리가 다 이어지면 큰 글자 셋이 차례로 찍히고\n떠올라 새 별자리가 된다"
+msgstr "When the constellation is complete, three great\nletters strike in turn and rise as new stars"
+
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "해룡참 · 부서지는 용"
 msgstr "Dragon Cleave · Dragon Surf"
@@ -1793,3 +1817,21 @@ msgstr "Where Tide Strike ends, Blade Gale strikes once more"
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
 msgstr "When a counter lands, Dragon Cleave rises there and coils around"
+
+msgid "벼락 길"
+msgstr "Thunder Road"
+
+msgid "길 따라 낙뢰가 친다"
+msgstr "Bolts trace your path"
+
+msgid "벽력돌파로 내달린 길을 따라\n낙뢰가 차례로 떨어진다"
+msgstr "Thunderfall strikes in turn\nalong the path of Bolt Rush"
+
+msgid "무너지는 땅"
+msgstr "Broken Earth"
+
+msgid "갈라진 땅이 솟구친다"
+msgstr "Cracked ground erupts"
+
+msgid "정복자의 일격으로 가른 땅에\n뇌진격을 치면 판이 솟구쳐 무너진다"
+msgstr "Quake the ground the Conqueror\ncracked: slabs heave and cave in"

@@ -78,6 +78,8 @@ extends Resource
 @export var dust_time: float = 0.6
 @export var dust_rise: float = 0.16
 @export var dust_alpha: float = 0.8
+## 먼지 덩이 전체의 바깥을 두르는 짙은 먹 테 (0 = 예전의 옅은 그늘, 1 = 짙고 또렷이): 누런 바닥에서도 흙이 읽히게.
+@export_range(0.0, 1.0) var dust_rim: float = 0.0
 @export_group("길을 따라 잇달아 (돌진)")
 ## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
 ## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).

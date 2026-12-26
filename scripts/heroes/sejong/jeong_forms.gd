@@ -48,9 +48,9 @@ static func reach(s: JeongeumSkill) -> float:
 	return maxf(s.radius + s.band_reach, s.outer_radius + s.glyph_hit_radius)
 
 
-## 우두머리급은 피해만 (도는 글자의 boss_soft와 같게: 4타마다 나와 대장을 묶지 않게).
+## 세종 변형의 한 타: 화면 밖의 적은 안 맞는다 (고른 뒤 때리기 전에 나간 적도). 우두머리급은 피해만 (도는 글자의 boss_soft와 같게: 4타마다 나와 대장을 묶지 않게).
 static func strike(ctx: SkillContext, en: Enemy, damage: int, last: bool) -> bool:
-	if not is_instance_valid(en) or not en.health.is_alive():
+	if not is_instance_valid(en) or not en.health.is_alive() or not StrongestFoe.seen(en):
 		return false
 	en.soft_hit = CritterSwat.is_boss_tier(en)
 	var ok := ctx.tick_hit(en, damage, last and not en.soft_hit)

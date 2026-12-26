@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_pair_noon.tres" id="syn_pair_noon"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_pair_letters.tres" id="syn_pair_letters"]
 [sub_resource type="Resource" id="Mod_jeong_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -387,4 +389,5 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0")])
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_sundial_again"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_splash"), SubResource("Up_swift")])
 ; 짝 둘과 갈래는 꺼 둠 (30 두 줄 셈): syn_a, syn_b
-synergies = Array[ExtResource("9_syn")]([])
+; 짝패 (32): 카드는 큰 변형 더미(sejong_major)에 있고 고르면 이 짝이 켜진다
+synergies = Array[ExtResource("9_syn")]([ExtResource("syn_pair_noon"), ExtResource("syn_pair_letters")])

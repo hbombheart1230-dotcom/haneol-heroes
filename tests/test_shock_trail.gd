@@ -55,6 +55,17 @@ func test_only_within_reach_and_trunk_only_at_the_end() -> void:
 	assert_int(_n(enemies[2])).is_equal(1)
 
 
+## 범위 (32): 가지는 길 끝에서 340 안만 (영웅이 비켜도 그대로), 마지막 줄기는 길 위면 맞는다.
+func test_limbs_stay_within_340_of_the_road_end_and_the_trunk_runs_the_road() -> void:
+	var z := _zone([Vector2(-355, 0), Vector2(-260, 230), Vector2(-250, 100)])
+	z.a = Vector2(-380, 0)
+	player.global_position = Vector2(300, 0)
+	z._flash(0)
+	assert_array(enemies.map(_n)).is_equal([0, 0, 1])
+	z._flash(3)
+	assert_array(enemies.map(_n)).is_equal([1, 0, 2])
+
+
 func test_a_lone_foe_is_hit_once_per_flash_and_the_dead_are_skipped() -> void:
 	var z := _zone([Vector2(-100, 60)])
 	for n in 4:
