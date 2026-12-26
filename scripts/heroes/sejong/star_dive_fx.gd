@@ -9,6 +9,8 @@ const STARS := 3
 const RISE: Array[Vector3] = [Vector3(-0.85, 0.42, 0.55), Vector3(-0.4, 0.68, 0.75), Vector3(0.0, 1.0, 1.6), Vector3(0.45, 0.8, 0.9), Vector3(0.9, 0.36, 0.5)]
 const FIRE := Color(1.0, 0.45, 0.08)
 const CORE := Color(1.0, 0.88, 0.5)
+## 떨어지는 꼬리의 끊긴 토막 (머리에서부터의 시작, 끝 몫, 굵기 몫): 짧고 뒤로 갈수록 가늘게.
+const DASH: Array[Vector3] = [Vector3(0.0, 0.46, 1.0), Vector3(0.56, 0.76, 0.6), Vector3(0.86, 1.0, 0.35)]
 const SPIN := 5.0  ## 솟으며 도는 빠르기 (라디안/초)
 
 var ctx: SkillContext
@@ -24,6 +26,7 @@ var _center := Vector2.ZERO  # 큰 유성이 떨어진 자리 (여기서 Stronge
 var _aim := Vector2.ZERO     # 꽂힐 땅 (세계)
 var _home := Vector2.ZERO    # 별이 떠난 자리 (영웅)
 var _light: Node2D
+var _head: Node2D
 var _ground := Node2D.new()
 
 
@@ -43,6 +46,7 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, p_foe: Enemy, p_damage: i
 	p_ctx.add_to_world(fx, Vector2.ZERO)
 	fx._light = StarThread.light(fx, fx._draw_light)
 	fx._light.show_behind_parent = true  # 불덩이가 꼬리 앞에
+	fx._head = StarThread.light(fx, fx._draw_head)  # 불덩이 앞의 금빛 흰 덩이
 	p_ctx.add_to_world(fx._ground, Vector2.ZERO)
 	SjBrushMesh.under(fx._ground)
 	fx._ground.draw.connect(fx._draw_ground)
@@ -82,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		_land()
 	queue_redraw()
 	_light.queue_redraw()
+	_head.queue_redraw()
 	_ground.queue_redraw()
 	if _t >= land_at() + d.dive_glow:
 		queue_free()
@@ -146,7 +151,7 @@ func _draw_fire() -> void:
 	out.flush(self, StarThread.LINE)
 
 
-## 떨어지는 꼬리: 가늘고 끝이 뾰족한 불빛 (머리는 불덩이).
+## 떨어지는 꼬리: 짧게 끊긴 불빛 토막 (머리는 불덩이).
 func _draw_light(c: Node2D) -> void:
 	var out := StarThread.new()
 	var way := PackedVector2Array()
@@ -159,11 +164,22 @@ func _draw_light(c: Node2D) -> void:
 				out.line(way, d.dive_tail_px * 0.6, Color(StarThread.WHITE, 1.0 - clampf((_t - d.dive_gather) / d.dive_breath, 0.0, 1.0)), true)
 		out.flush(c, StarThread.LINE)
 		return
-	for q in 8:
-		way.append(_fall(_t - d.dive_trail * q / 7.0))
-	if way[0].distance_squared_to(way[7]) > 4.0:
-		out.line(way, d.dive_tail_px, Color(CORE, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0)), true)
+	for s in DASH:
+		way.clear()
+		for q in 6:
+			way.append(_fall(_t - d.dive_trail * lerpf(s.x, s.y, q / 5.0)))
+		if way[0].distance_squared_to(way[5]) > 4.0:
+			out.line(way, d.dive_tail_px * s.z, Color(CORE, clampf(1.0 - (_t - land_at()) / d.dive_trail, 0.0, 1.0)), true)
 	out.flush(c, StarThread.LINE)
+
+
+## 무거운 머리: 떨어지는 동안만, 닿으면 곧 꺼진다.
+func _draw_head(c: Node2D) -> void:
+	var a := clampf((_t - drop_at() + d.dive_breath * 0.5) / (d.dive_breath * 0.5), 0.0, 1.0) * clampf(1.0 - (_t - land_at()) / d.dive_sink, 0.0, 1.0)
+	if a > 0.0:
+		var out := StarThread.new()
+		out.dot(_fall(_t), d.dive_head_px, a)
+		out.flush(c, StarThread.glow())
 
 
 func _draw_ground() -> void:

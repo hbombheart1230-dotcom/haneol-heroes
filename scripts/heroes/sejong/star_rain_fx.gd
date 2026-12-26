@@ -31,7 +31,7 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, at: Vector2, p_damage: in
 	fx.damage = p_damage
 	fx.d = MeteorFormData.get_default()
 	fx.tilt = (-fx.d.rain_from).angle() - deg_to_rad(s.fall_angle_deg)
-	fx.stars = plan(fx.radius, fx.d, VfxRng.f() * TAU)
+	fx.stars = plan(fx.radius, fx.d, FightRng.f() * TAU)  # 떨어지는 자리 = 맞는 자리: 싸움 난수
 	for i in fx.stars.size():
 		fx._turns.append(VfxRng.f() * TAU * (1.0 if i % 2 == 0 else -1.0))
 	fx._end = fx.stars[-1].z + fx.d.rain_glow

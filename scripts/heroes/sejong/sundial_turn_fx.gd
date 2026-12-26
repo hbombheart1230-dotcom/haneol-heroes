@@ -87,11 +87,11 @@ func _draw() -> void:
 		if back < 0.0:
 			continue
 		var k := float(i) / (d.turn_trails + 1)
-		brush.add(_way(back, grow, 1.0 - 0.1 * i), d.turn_px * (1.0 - 0.45 * k), Color(d.shade_color, d.shade_color.a * a * pow(1.0 - k, 2.0)))
-	var rim := _way(now, grow, 0.99)  # 앞날의 가는 금빛: 그늘의 도는 쪽 가장자리
+		brush.add(_way(back, grow, 1.0 - 0.1 * i), d.turn_px * (1.0 - 0.45 * k), Color(d.shade_color, d.shade_color.a * a * pow(1.0 - k, 2.0)), d.turn_soft, dir_sign)
+	var rim := _way(now, grow, 0.99)  # 앞날의 금빛 마른 붓 결 한 줄: 그늘의 도는 쪽 가장자리
 	for q in rim.size():
 		rim[q] -= rim[q].orthogonal().normalized() * dir_sign * d.turn_px * 0.3 * minf(q / 4.0, 1.0)
-	brush.add(rim, d.turn_px * 0.11, Color(d.edge_color, d.edge_color.a * a))
+	brush.add(rim, d.turn_px * d.edge_px, Color(d.edge_color, d.edge_color.a * a))
 	brush.flush(self)
 
 
@@ -111,13 +111,15 @@ class ShadeStroke:
 	var _uvs := PackedVector2Array()
 	var _idx := PackedInt32Array()
 
-	func add(way: PackedVector2Array, px: float, c: Color) -> void:
+	## soft = 도는 뒤쪽 가장자리의 진하기 몫 (앞쪽은 1).
+	func add(way: PackedVector2Array, px: float, c: Color, soft := 1.0, turn := 1.0) -> void:
+		var back := Color(c, c.a * soft)
 		for k in way.size():
 			var f := float(k) / (way.size() - 1)
 			var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5
 			var n := _pts.size()
 			_pts.append_array([way[k] - side, way[k] + side])
-			_cols.append_array([c, c])
+			_cols.append_array([c, back] if turn > 0.0 else [back, c])
 			_uvs.append_array([Vector2(1.0 - f, 0), Vector2(1.0 - f, 1)])  # 뾰족한 쪽이 가운데, 갈라진 쪽이 끝
 			if k > 0:
 				_idx.append_array([n - 2, n - 1, n, n - 1, n + 1, n])

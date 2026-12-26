@@ -6,8 +6,8 @@ const PATH := "res://data/vfx/jeong_forms.tres"
 
 @export_group("흩날리는 글자 (쓸어버리기)")
 @export var gale_letters: String = "ㄱㄴㅁㅅㅈㅎㅍㄹ"
-## 날아가 닿는 끝 (px), 나가는 시간, 마르는 시간, 나가며 도는 각 (라디안).
-@export var gale_reach: float = 360.0
+## 날아가 닿는 끝 (px, 글자 크기의 0.4배를 더해 340), 나가는 시간, 마르는 시간, 나가며 도는 각 (라디안).
+@export var gale_reach: float = 305.0
 @export var gale_time: float = 0.7
 @export var gale_dry: float = 0.25
 @export var gale_swirl: float = 1.15

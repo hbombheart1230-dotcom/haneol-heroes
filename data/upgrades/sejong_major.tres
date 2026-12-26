@@ -203,7 +203,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"gale_ratio"
 op = 0
-value = 3.1
+value = 1.3
 
 [sub_resource type="Resource" id="Up_jeong_gale"]
 script = ExtResource("2_up")
@@ -366,6 +366,32 @@ max_stacks = 1
 weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_stab_0")])
 
+[sub_resource type="Resource" id="Up_pair_noon"]
+script = ExtResource("2_up")
+id = &"pair_noon"
+line = "그늘 속 적을 별이 친다"
+title = "정오의 별"
+description = "해시계 바늘이 정오에 서면
+그늘에 든 가장 센 적에게 유성이 떨어진다"
+pair = Array[StringName]([&"counter", &"dash"])
+icon = ExtResource("icon_major_shower")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
+[sub_resource type="Resource" id="Up_pair_letters"]
+script = ExtResource("2_up")
+id = &"pair_letters"
+line = "글자가 떠올라 별이 된다"
+title = "별이 된 글자"
+description = "별자리가 다 이어지면 큰 글자 셋이 차례로 찍히고
+떠올라 새 별자리가 된다"
+pair = Array[StringName]([&"charge", &"tap"])
+icon = ExtResource("icon_major_big_dipper")
+color = Color(0.9, 0.75, 0.3, 1)
+max_stacks = 1
+weight = 0.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_star_pop"), SubResource("Up_star_gather"), SubResource("Up_sundial_turn"), SubResource("Up_sundial_stab")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_shade"), SubResource("Up_major_double"), SubResource("Up_jeong_gale"), SubResource("Up_jeong_stamp"), SubResource("Up_meteor_rain"), SubResource("Up_meteor_dive"), SubResource("Up_star_pop"), SubResource("Up_star_gather"), SubResource("Up_sundial_turn"), SubResource("Up_sundial_stab"), SubResource("Up_pair_noon"), SubResource("Up_pair_letters")])
