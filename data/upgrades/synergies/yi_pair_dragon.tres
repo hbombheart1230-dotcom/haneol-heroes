@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_call.gd" id="2_call"]
+
+; 짝패 울돌목의 용: 울돌목 뒤 해룡참이 용처럼 솟아 둘레를 휘감는다 (피해 50%, 3초에 한 번).
+[sub_resource type="Resource" id="Call_dragon"]
+script = ExtResource("2_call")
+trigger_slot = &"counter"
+call_slot = &"tap"
+delay = 0.35
+call_mult = 0.5
+lock = 3.0
+label = "울돌목의 용"
+color = Color(0.55, 0.85, 1, 1)
+call_charge = 0.0
+
+[resource]
+script = ExtResource("1_def")
+min_level = 0
+id = &"yi_pair_dragon"
+line = "반격하면 해룡이 솟는다"
+title = "울돌목의 용"
+description = "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다 (피해 50%)"
+needs = Array[StringName]([&"pair_dragon"])
+partner_weight = 1.0
+effect = SubResource("Call_dragon")

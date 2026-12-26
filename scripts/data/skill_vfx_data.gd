@@ -209,6 +209,8 @@ func screen_cap_for(level: int, base: float) -> float:
 @export var piece_spin_in: float = 0.9
 ## 사라질 때 조각이 바깥으로 흩어지는 거리(px).
 @export var piece_scatter: float = 40.0
+@export var wide_scatter: float = 0.0  ## 넓게 한 장마다 조각이 더 멀리 흩어지는 px (해시계 판이 깨질 때)
+@export var wide_scatter_after: float = 0.05  ## 그 몫은 바늘이 다 돌고 이만큼 뒤 (깨지는 한 방과 함께) 한 번에 튄다 (초, SundialSkill.break_after와 같게)
 ## 다 모인 순간 번쩍임 (더하기 빛 세기, 0이면 없음).
 @export var piece_flash: float = 0.9
 ## 1 = 시계 방향, -1 = 반대.

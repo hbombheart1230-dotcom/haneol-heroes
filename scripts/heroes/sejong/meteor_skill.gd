@@ -32,6 +32,10 @@ extends SkillDef
 ## 작은 별끼리 떨어지는 시차(초)와 떨어지는 그림 크기 배율 (강화 패 점검 #229 "유성우: 떨어지는 그림 없음").
 @export var extra_stagger: float = 0.07
 @export var extra_fall_scale: float = 0.55
+@export_group("변형 (32, MeteorForms·MeteorFormData)")
+## 0보다 크면 떠도는 별 대신: 작은 유성이 바깥으로 번지며 쏟아짐 / 돌던 별이 뭉친 큰 유성 하나가 가장 센 적에게 꽂힘. 하나의 피해 = damage × 이 비율.
+@export var rain_ratio: float = 0.0
+@export var dive_ratio: float = 0.0
 @export_group("갈래 간판 · 떠도는 별 (별 갈래 6장, 메인 12-16)")
 ## 0보다 크면 본 별이 떨어질 때 작은 별 이 수만큼이 orbit_time초 영웅 둘레(orbit_radius)를 돌며 닿는 적을 친다 (OrbitStars).
 @export var orbit_stars: int = 0
@@ -88,11 +92,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			if ctx.hit(en, dmg):
 				en.stun(stun_time)
 				n += 1
-	var keep := vfx_impact
-	var drawn := grown() and BossHitFx.play(land_hit, at, r + ring_edge_px) != null
-	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
-	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
-	vfx_impact = keep
+	var drawn := burst_at(ctx, at, r)
 	if ctx.fx:
 		if fall_art == null:
 			ctx.fx.add_slash(at + Vector2(-120, -420), at, 12.0, 0.25, fx_color)
@@ -103,6 +103,19 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	else:
 		ctx.shake(0.2)
 	return n
+
+
+## 떨어진 자리의 터짐 (그림만). 반환: 패를 고른 유성의 솟는 줄기까지 그렸나.
+func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
+	var keep := vfx_impact
+	var drawn := grown() and BossHitFx.play(land_hit, at, r + ring_edge_px) != null
+	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
+	var was := ctx.skill  # 늦게 떨어지는 유성 (StarDiveFx): 그사이 다른 기술을 썼어도 유성 그림으로
+	ctx.skill = self
+	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
+	ctx.skill = was
+	vfx_impact = keep
+	return drawn
 
 
 ## 순수: b번째 타에 더 떨어지는 작은 별의 자리 (맞는 범위 안에서 돌아가며).
@@ -187,7 +200,7 @@ class StarRun extends SkillRun:
 		if not _main_done:
 			_main_done = true
 			hits += skill.strike(ctx, at, skill.damage, skill.radius)
-			skill.orbit(ctx)
+			MeteorForms.finish(skill, ctx, at)
 		while _next_extra < extra and left <= -skill.extra_stagger * (_next_extra + 1) + 0.0001:
 			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6)
 			_next_extra += 1
