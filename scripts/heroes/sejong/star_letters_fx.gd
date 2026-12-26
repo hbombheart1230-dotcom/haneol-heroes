@@ -1,8 +1,8 @@
 class_name StarLettersFx
 extends Node2D
 ## 짝패 '별이 된 글자'의 그림과 한 방 (32): 자모 셋이 한 박자에 하나씩 획이 모여 적을 찍고, 바로 떠올라 센 적의 머리 위 하늘에서 '별' 한 글자로 모인다.
-## 잠깐 머문 뒤 획이 풀리며 흰 별 셋이 되어 떼 사이로 내려앉고, 그 셋을 이은 성좌진의 줄(ConstellationLightData, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
-## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별 = StarThread (성좌진 변형), 줄 = 성좌진의 별 사이 줄 그대로.
+## 잠깐 머문 뒤 획이 풀리며 흰 별 셋이 되어 떼 사이로 내려앉고, 그 셋을 이은 갈라진 땅의 먹선(ConstellationSeam, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
+## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별 = StarThread (성좌진 변형), 줄 = 성좌진의 남는 별자리 그대로.
 ## 몸을 덮지 않는다: 자모는 찍히는 순간 앞뒤 0.1초만 몸 위, 써질 때와 떠오르는 동안은 몸 아래 층, 하늘에 다 와서 다시 위 (적 예고 테 아래).
 ## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 별빛.
 
@@ -17,8 +17,7 @@ var sky := Vector2.ZERO            # 하늘에 모인 글자의 ㄹ 자리
 var unit := 1                      # 정음진 글자 한 타의 피해
 var foe: Enemy
 var struck := 0                    # 찍힌 자모 수
-var skill: ConstellationSkill      # 별 사이 줄을 그리는 성좌진
-var inked := 0                     # 긋기 시작한 줄 수
+var inked := 0                     # 갈라지기 시작한 줄 수
 var linked := 0                    # 이어진 줄 수
 var hits := 0
 var _t := 0.0
@@ -28,6 +27,7 @@ var _lined := {}
 var _pics: Array[MeshInstance2D] = []
 var _over := PackedInt32Array()
 var _light: Node2D
+var _seams: Array[ConstellationSeam] = []
 
 
 static func spawn(p_ctx: SkillContext, p_eff: SynergyStarLetters, p_foe: Enemy, foes: Array[Enemy], p_unit: int) -> StarLettersFx:
@@ -103,6 +103,13 @@ func _letter(i: int) -> MeshInstance2D:
 	return pic
 
 
+## 구역을 넘기거나 쓰러져 끊기면 갈라진 틈도 남지 않는다.
+func _exit_tree() -> void:
+	for s in _seams:
+		if is_instance_valid(s) and not s.shutting:
+			s.queue_free()
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
@@ -119,8 +126,11 @@ func _physics_process(delta: float) -> void:
 	if stars.is_empty() and _t >= part_at():
 		_seat_stars()
 	while inked < last and _t >= line_at(inked) - eff.link:
-		if skill and skill.link_light:
-			skill.link_light.on_link(stars[inked], stars[inked + 1], skill.vfx_level, skill.thick() * eff.line_thick)
+		var way := PackedVector2Array([stars[inked], stars[inked + 1]])
+		var seam := ConstellationSeam.open(ctx.fx, way, eff.line_reach * 2.0, eff.link * (last - inked) + eff.glow)
+		if seam:
+			seam.position = way[0]
+		_seams.append(seam)
 		inked += 1
 	while linked < last and _t >= line_at(linked):
 		_line(linked)
@@ -174,8 +184,10 @@ func _stamp(i: int) -> void:
 	_sound(eff.stamp_sfx[i], eff.pitches[i])
 
 
-## 줄 i가 다 이어진 순간: 그 줄에 닿은 적을 한 번 (세 별의 줄 전체에서 한 적은 한 번만).
+## 줄 i가 다 이어진 순간: 틈에서 빛이 맞는 폭까지 번지며 그 줄에 닿은 적을 한 번 (세 별의 줄 전체에서 한 적은 한 번만).
 func _line(i: int) -> void:
+	if is_instance_valid(_seams[i]):
+		_seams[i].pulse(1.0)
 	for en in ctx.enemies_near_segment(stars[i], stars[i + 1], eff.line_reach):
 		var id := en.get_instance_id()
 		if _lined.has(id) or not en.health.is_alive():

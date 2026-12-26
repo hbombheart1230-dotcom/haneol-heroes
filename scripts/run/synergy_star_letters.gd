@@ -35,9 +35,9 @@ extends SynergyCall
 @export var sky_top: float = 160.0
 @export var sky_side: float = 24.0
 ## 자모마다 피해와 별을 이은 줄의 피해 (정음진 글자 한 타의 배). 대장·중장은 줄 피해를 line_boss 몫만.
-@export var hits: PackedFloat32Array = PackedFloat32Array([7, 7, 10])
-@export var line_hit: float = 11.0
-@export var line_boss: float = 0.16
+@export var hits: PackedFloat32Array = PackedFloat32Array([9, 9, 10])
+@export var line_hit: float = 15.0
+@export var line_boss: float = 0.12
 ## 획의 반 굵기 (크기의 몫), 그 밑에 까는 짙은 먹 테의 굵기 (획의 배: 누런 바닥에서도 글자가 읽히게).
 @export var thick: float = 0.085
 @export var rim: float = 1.55
@@ -52,9 +52,7 @@ extends SynergyCall
 @export var star_lift: float = 30.0
 ## 영웅에서 이만큼 안에는 별이 앉지 않는다 (줄이 영웅을 덮지 않게, px).
 @export var star_clear: float = 100.0
-@export var line_reach: float = 48.0
-## 별 사이 줄의 굵기 (성좌진 줄의 배).
-@export var line_thick: float = 1.15
+@export var line_reach: float = 56.0
 @export_group("소리")
 @export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]
 @export var pitches: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.0])
@@ -206,7 +204,6 @@ class LettersRun extends SkillRun:
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
 		fx = StarLettersFx.spawn(ctx, eff, foe, foes, maxi(roundi(glyph.damage * eff.call_mult), 1))
-		fx.skill = chain.skill
 
 	func cancel() -> bool:
 		if is_instance_valid(fx):
