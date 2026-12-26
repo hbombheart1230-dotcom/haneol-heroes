@@ -92,7 +92,13 @@ func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	var rows := await _on_boss(&"trail_final")
 	var missed := rows.filter(func(r: Array) -> bool: return r[0] <= r[1]).size()
 	k["대장 하나"] = float(_sum(rows)) / maxi(_sum(full_rows), 1)
-	k["다 맞음"] = float(_best(rows)) / maxi(_best(full_rows), 1)
+	pinned = true  # 움직이는 대장은 여덟 자리 다 한두 타를 피하기도 한다 (그때 1.28~1.37배로 튀었다, 12-27)
+	var still := [[Vector2(-105, 52), BOSS]]
+	var full_hit := await _total(&"", still)
+	var form_hit := await _total(&"trail_final", still)
+	pinned = false
+	k["다 맞음"] = float(form_hit) / maxi(full_hit, 1)
+	print("[form-dmg] trail_final 붙든 대장 완성 %d 변형 %d" % [full_hit, form_hit])
 	print("[form-dmg] trail_final 대장 하나 %.2f배 · 다 맞은 자리 %.2f배 · 빗나감 %d/%d" % [k["대장 하나"], k["다 맞음"], missed, spots])
 	for row: Array in [["떼 열", crowd], ["대장과 떼", [[Vector2(-100, 45), BOSS]] + crowd]]:
 		var full := await _total(&"", row[1])
