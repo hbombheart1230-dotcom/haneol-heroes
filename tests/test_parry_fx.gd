@@ -246,6 +246,46 @@ func test_parried_foe_note_ends_with_the_counter_window_and_survives_a_freed_foe
 	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(near)
 
 
+## 제 틱에서 치는 표시·화약통: 곁에서 다른 적이 공격 중이어도 표시 주인 쪽. 쓰고 나면 지워진다.
+func test_mark_evade_notes_the_mark_owner_and_counter_spends_the_note() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var p: Player = fp[1]
+	var boss := _enemy_at(Vector2(0, -170))
+	var near := _enemy_at(Vector2(80, 60))
+	var on_evade := func() -> void: ParryFx.on_evade(f, ParryFeelData.new())
+	p.evaded.connect(on_evade)
+	HitLog.evade_from(boss, p, true)
+	assert_object(HitLog.cur).is_null()
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(boss)
+	ParryFx.on_counter(f, ParryFeelData.get_default())
+	assert_bool(p.has_meta(ParryFx.FOE)).is_false()
+	assert_object(ParryFx.foe_of(f, Vector2.ZERO)).is_same(near)
+
+
+## 손뼈를 읽는 띠가 반격을 그리면 공통 획은 안 뜬다 (칼자국은 하나).
+func test_no_common_slash_when_the_weapon_trail_draws_the_counter() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var t: BonedTrail = auto_free(BonedTrail.new())
+	t._slots = {"COUNTER": 0.5}
+	(fp[1] as Player).set_meta(BladeTrailFx.META, t)
+	assert_bool(t.draws_counter()).is_true()
+	ParryFx.on_counter(f, ParryFeelData.get_default())
+	assert_int(f.fx.get_children().filter(func(n: Node) -> bool: return n is ParrySlash).size()).is_equal(0)
+
+
+class BonedTrail extends BladeTrailFx:
+	func _boned() -> bool:
+		return true
+
+	func _process(_delta: float) -> void:
+		pass
+
+	func _ready() -> void:
+		pass
+
+
 func test_ranged_evade_notes_no_foe() -> void:
 	var fp := _feedback_with_player()
 	var foe := _enemy_at(Vector2(0, -170))
@@ -278,6 +318,9 @@ func test_weapon_trail_is_the_counter_slash_where_there_is_one() -> void:
 	assert_bool(t._parry).is_true()
 	t._on_cast(SkillCaster.Slot.TAP, 1)
 	assert_bool(t._parry).is_false()  # 다른 기술의 띠는 제 색
+	t._on_cast(SkillCaster.Slot.COUNTER, 1)
+	t._on_basic(Vector2.RIGHT)
+	assert_bool(t._parry).is_false()  # 이어진 평타도 제 색
 	assert_bool(t.draws_counter()).is_false()  # 손뼈를 못 읽으면 막은 적까지의 획으로
 
 

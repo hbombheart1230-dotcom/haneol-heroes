@@ -129,10 +129,10 @@ func _strike() -> void:
 		return
 	if not contains(p.global_position):
 		if p.dashed_within(EnemyAttack.escape_window) and contains(p.dash_start_position()):
-			p.register_evade(true)  # 내닫아 빠져나감
+			HitLog.evade_from(source, p, true)  # 내닫아 빠져나감
 		return
 	if p.is_dashing():
-		p.register_evade(true)
+		HitLog.evade_from(source, p, true)
 		return
 	var a := source.attack
 	var dmg := int(a.hit_damage.call(data.hit, p)) if a and a.hit_damage.is_valid() else data.hit.damage

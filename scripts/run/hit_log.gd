@@ -23,6 +23,14 @@ static func fresh() -> Object:
 	return MetaRef.valid(cur) if _cur_frame == Engine.get_physics_frames() else null
 
 
+## 제 틱에서 치는 표시·화약통을 피했다: 회피 신호를 듣는 쪽이 누구 공격인지 알게 그동안만 주인을 넣는다 (ParryFx 막아 낸 적).
+static func evade_from(owner: Variant, p: Player, big: bool) -> void:
+	var prev := cur
+	cur = MetaRef.valid(owner)
+	p.register_evade(big)
+	cur = prev
+
+
 func note(cause: StringName) -> void:
 	counts[cause] = int(counts.get(cause, 0)) + 1
 	total += 1

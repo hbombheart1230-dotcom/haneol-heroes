@@ -44,11 +44,22 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 		var view := BodyMotion.view_of(fb.player)
 		if view and fb.player.hero and fb.player.hero.attack:
 			BodyMotion.look(view, to - pos, fb.player.hero.attack.skill_face_time)
+			var aa := fb.player.get_node_or_null("AutoAttack") as AutoAttack
+			if aa:  # 바로 평타가 나가면 몸은 평타 쪽
+				aa.melee_windup.connect(_free_look.bind(view.get_instance_id(), view.body_look), CONNECT_ONE_SHOT)
 		var trail := BladeTrailFx.of(fb.player)
 		if fb.fx and not (trail and trail.draws_counter()):  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
 			ParrySlash.spawn(fb.fx, pos, to, d.slash_width, d.slash_time, d.slash_color)
+	fb.player.remove_meta(FOE)  # 한 번 받아치면 끝: 다음 반격(우두머리 받아치기 신호)이 옛 적을 가리키지 않게
 	if d.counter_stop_time > 0.0 and stop_allowed(fb):
 		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale, 0.0, true, 0.0, &"counter")  # 반격 = 이름 붙은 순간
+
+
+## 반격 때 돌려 둔 몸을 놓는다 (그 뒤 다른 기술이 돌린 몸은 두고).
+static func _free_look(_dir: Vector2, view_id: int, mine: Vector2) -> void:
+	var view := instance_from_id(view_id) as PlayerView if is_instance_id_valid(view_id) else null
+	if view and view.body_look.is_equal_approx(mine):
+		view.body_look_left = 0.0
 
 
 ## 반격 기술이 제 물줄기 그림(jet_tex, 순신 울돌목 12-09 '금빛을 물총처럼')을 쏘면 공통 금빛 칼자국 대신 그것만.
@@ -72,7 +83,7 @@ static func reach(p: Player, foe: Node2D, longest: float) -> Vector2:
 	return pos + dir * clampf(way.length(), minf(MIN_LEN, longest), longest)
 
 
-## 회피 성공 순간 지금 치고 있는 적(HitLog.cur)을 적어 둔다. 우두머리 표시(BossMark)처럼 친 적이 안 적힌 공격은 공격 중인 가장 가까운 적.
+## 회피 성공 순간 지금 치고 있는 적(HitLog.cur)을 적어 둔다. 친 적이 안 적힌 공격은 공격 중인 가장 가까운 적, 그것도 없으면 옛 표시를 지운다.
 ## 화살 회피는 반격을 열지 않으므로 적지 않는다.
 static func _note_foe(fb: Feedback, pos: Vector2) -> void:
 	if fb.player.last_evade_ranged:
@@ -81,7 +92,9 @@ static func _note_foe(fb: Feedback, pos: Vector2) -> void:
 	if foe == null:
 		foe = _nearest(fb.get_tree(), pos, true)
 	var kit := fb.skill_caster.kit if fb.skill_caster else null
-	if foe:
+	if foe == null:
+		fb.player.remove_meta(FOE)
+	else:
 		fb.player.set_meta(FOE, [foe.get_instance_id(), EnemyAttack.now_sec() + (kit.counter_window if kit else 1.0)])
 
 

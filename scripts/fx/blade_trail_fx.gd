@@ -87,7 +87,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
 	var aa := pl.get_node_or_null("AutoAttack") if pl else null  # "BASIC": 평타 휘두를 때도 (사임당 붓끝, 12-16)
-	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0) and aa.has_signal(&"melee_windup"):
+	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0 or fx.parry_share > 0.0) and aa.has_signal(&"melee_windup"):
 		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
 
@@ -229,6 +229,7 @@ func _draw() -> void:
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
 	var src := BladeCrestFx.smooth(_pts) if two or _pts[-1].get("parry", false) else _pts  # 반격 칼자국: 빠른 휘두름이 각져 보이지 않게 둥글린다
 	n = src.size()
+	var gold := ParryFeelData.get_default().slash_color if parry_share > 0.0 else color
 	for i in n:
 		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
 		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
@@ -238,15 +239,11 @@ func _draw() -> void:
 		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
 			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
 		var fade := 1.0 - age * age
-		var hue := _parry_color() if p.get("parry", false) else color
+		var hue := gold if p.get("parry", false) else color
 		var c := Color(hue, hue.a * fade)
 		s.pair(to_local(tip), to_local(tip.lerp(base, w)), float(i) / float(n - 1),
 			Color(outer, outer.a * fade) if two else c, Color(inner, inner.a * fade) if two else c)
 	s.flush(self, data.tex)
-
-
-static func _parry_color() -> Color:
-	return ParryFeelData.get_default().slash_color
 
 
 ## 시험용: 지금 띠 점 수.
