@@ -81,7 +81,9 @@ func test_three_blooms_at_most_open_by_the_hit() -> void:
 	_full(&"counter", SWEEP)
 	for i in 14:
 		_foe(Vector2.from_angle(i * 2.4) * (90.0 + 15.0 * i), SOLDIER)
-	var hops := PlumForms.plan(enemies, Vector2.ZERO)
+	var foes: Array[Enemy] = []
+	foes.assign(enemies)
+	var hops := PlumForms.plan(foes, Vector2.ZERO)
 	var ends := SaPlumFormFx.tips(hops)
 	assert_int(ends.size()).is_equal(3)
 	for i in ends:

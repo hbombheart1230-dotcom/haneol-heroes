@@ -38,13 +38,25 @@ func _pair(what: String, lone: Array) -> float:
 	return k
 
 
-func test_sweeps_a_moving_crowd_and_is_weaker_on_a_lone_boss() -> void:
+func before_test() -> void:
+	super.before_test()
 	SkillGrowthData.mode = 0
 	chase = true
-	var crowd := await _pair("떼 열", [])
-	await _pair("대장과 떼", [BOSS, null])
-	await _pair("정예 하나", [ELITE])
-	await _pair("중장 하나", [CHIEF])
-	var boss := await _pair("대장 하나", [BOSS])
-	assert_float(crowd).is_between(1.2, 1.3)
-	assert_float(boss).is_between(0.7, 0.85)
+
+
+## 판마다 시험 하나 (한 시험에 다 넣으면 5분을 넘긴다).
+func test_sweeps_a_moving_crowd() -> void:
+	assert_float(await _pair("떼 열", [])).is_between(1.2, 1.3)
+
+
+func test_is_weaker_on_a_lone_boss() -> void:
+	assert_float(await _pair("대장 하나", [BOSS])).is_between(0.7, 0.85)
+
+
+func test_a_boss_in_a_crowd() -> void:
+	assert_float(await _pair("대장과 떼", [BOSS, null])).is_greater(1.0)
+
+
+func test_lone_officers() -> void:
+	for row: Array in [["정예 하나", ELITE], ["중장 하나", CHIEF]]:
+		assert_float(await _pair(row[0], [row[1]])).is_less(1.3)

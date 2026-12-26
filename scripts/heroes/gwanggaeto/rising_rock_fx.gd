@@ -16,13 +16,13 @@ const CRACK_W := 46.0
 const LEAST := 92.0  ## 졸병에게도 중장에게 솟는 크기로
 const FOOT := 1.65  ## 판이 깔린 반지름 = 맞는 둘레(RisingRockRun.HIT)의 이 배: 몸 끝까지 맞으니 그만큼 넓다
 ## 판 셋 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 양옆의 둘이 크게, 앞의 하나는 낮게 (몸을 안 가린다).
-const SLABS := [[172.0, 48.0, 0.72], [4.0, 46.0, 0.56], [90.0, 38.0, 0.26]]
+const SLABS := [[163.0, 40.0, 0.8], [22.0, 36.0, 0.62], [92.0, 26.0, 0.3]]
 
 
 ## 앞쪽 바깥 모서리가 높이 들리고 뒤쪽은 땅에 물린 판: 갈라진 돌 옆면이 보는 쪽으로 선다 (뒤 끝이 들리면 바닥과 같은 윗면만 보여 솟은 줄 몰랐다, 12-26).
 class Slab extends BrokenGround.Plate:
 	func tilt(v: Vector2) -> float:
-		return clampf(0.62 + 0.42 * (v - at).dot(up_way()) / size, 0.04, 1.0)
+		return clampf(0.48 + 0.6 * (v - at).dot(up_way()) / size, 0.02, 1.0)
 
 	func up_way() -> Vector2:
 		return Vector2(way.x * 0.7, 0.8).normalized()
@@ -125,6 +125,7 @@ func _burst() -> void:
 	_slabs = BrokenGroundFx.piece(slabs(tall), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
+	_slabs.set_time(&"stone", 0.8)
 	add_child(_slabs)
 
 
@@ -142,7 +143,7 @@ static func slabs(high: float) -> Array[BrokenGround.Plate]:
 		p.shape = PackedVector2Array([p.way * r * 0.12])
 		for i in 5:
 			var k := i / 2.0 - 1.0
-			p.shape.append(Vector2.from_angle(mid + half * k) * r * (1.0 if i % 2 == 0 else 0.86))
+			p.shape.append(Vector2.from_angle(mid + half * k) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
 		for v in p.shape:
 			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
 		out.append(p)

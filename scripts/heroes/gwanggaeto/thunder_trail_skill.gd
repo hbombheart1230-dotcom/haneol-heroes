@@ -269,7 +269,7 @@ class TrailRun extends SkillRun:
 				z.wait = calm
 				z.a = a
 				z.b = b
-				z.width = skill.width * skill.field_spread
+				z.width = ShockTrailZone.wide(skill)
 				z.stroke = stroke
 				z.storm = storm
 			elif storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)

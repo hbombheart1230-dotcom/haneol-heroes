@@ -267,9 +267,9 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 
 
 ## 남은 벼락 (벽력돌파 변형): 길을 달려간 그 획이 몸 아래에 가는 줄로 남아 beats번 다시 환해진다 (마지막 뒤에는 남지 않는다).
-## 굵기는 달려간 벼락과 같은 단계(run_w)라 넓게 패를 따라 굵어진다.
+## 굵기는 달려간 벼락의 절반(beat_w): 남은 줄은 가늘고 환해지는 순간이 굵다. 넓게 패를 따라 굵어진다.
 func path_live(stroke: Array, width: float, beats: int) -> void:
-	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * run_w(width) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
+	_live.put(stroke[0], _now, FALL, stroke[1], 5.0, beats + 8.0 * beat_w(width) + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.

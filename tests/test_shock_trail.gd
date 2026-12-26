@@ -61,7 +61,7 @@ func test_the_card_swaps_the_field_and_pulls_less() -> void:
 	assert_float(a.field_spread).is_equal(0.0)
 	assert_float(b.field_spread).is_equal_approx(1.1875, 0.001)  # 쓸어버리는 쪽이라 길보다 조금 넓게
 	assert_float(b.gather_radius).is_equal_approx(a.gather_radius * 0.4, 0.1)
-	assert_float(b.width * b.field_spread).is_less_equal(190.1)  # 메인 12-26: 그보다 넓히지 않는다
+	assert_float(ShockTrailZone.wide(b)).is_between(b.width - 0.1, ShockTrailZone.WIDEST + 0.1)  # 메인 12-26: 그보다 넓히지 않는다
 	assert_float(b.width).is_equal(a.width)
 	assert_int(b.damage).is_equal(a.damage)
 
