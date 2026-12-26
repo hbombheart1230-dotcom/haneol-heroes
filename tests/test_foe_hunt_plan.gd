@@ -36,7 +36,7 @@ func test_every_stage_fights_on_the_common_field() -> void:
 		assert_str(h.year_label).is_empty()
 		assert_bool(h.title.contains(st.title)).is_false()  # 벌판인데 전장 이름이면 헷갈린다
 		assert_object(h.boss).is_same(st.boss)
-		assert_bool(h.song == st.song and _same(h.element, st.element) and h.smarts == st.smarts).override_failure_message(why).is_true())
+		assert_bool(h.song == st.song and _same(h.element, st.element) and h.smarts == null and h.grunt_traits.is_empty()).override_failure_message(why).is_true())
 	assert_object(field.survival).is_not_null()  # 원본 벌판은 그대로
 
 
