@@ -367,7 +367,7 @@ func _count_walk(res: Dictionary) -> void:
 
 
 func _dash_attack(e: Enemy) -> void:
-	if not dash_attack or e == null or player.is_dashing() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
+	if not dash_attack or e == null or player.is_dashing() or BotLift.charging() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
 		return
 	var to := e.global_position - player.global_position
 	if to.length() >= dash_attack_range.x and to.length() <= dash_attack_range.y:

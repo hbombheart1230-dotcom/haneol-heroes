@@ -24,6 +24,7 @@ static var tape: Variant = null
 static var _bot: BossSim
 static var _was := false
 static var _until := -INF
+static var _flicked := -INF
 static var _acts: Array = []
 
 
@@ -32,6 +33,7 @@ static func reset() -> void:
 	_bot = null
 	_was = false
 	_until = -INF
+	_flicked = -INF
 	_acts = []
 	BotFinger.reset()
 
@@ -93,13 +95,20 @@ static func may_tap() -> bool:
 	return true
 
 
+## 방금 튕겼나: 한 번 튕긴 손가락은 떼고 다시 대야 또 튕긴다 (칼이 박혀 내닫기가 미뤄진 틈에 다음 틱에 또 튕기던 것을 되풀이 시험이 찾음).
+## 게임도 같은 손가락의 튕김 사이를 0.12초 막는다 (TouchMoveInput.flick_cooldown).
+static func _just_flicked() -> bool:
+	return ON and EnemyAttack.now_sec() < _flicked + GAP
+
+
 ## 봇의 모든 내닫기는 여기로 (Player.request_dash 대신).
 static func dash(p: Player, dir: Vector2) -> bool:
-	if _bot != null and p == _bot.player and wait():
+	if _bot != null and p == _bot.player and (wait() or _just_flicked()):
 		return false
 	var ok: bool = BotFinger.flick(dir) if BotFinger.active() and p == _bot.player else BotSwap.real(p.request_dash.bind(dir))  # 꺼짐: 예전처럼 곧장
 	if ok:
 		note("dash", dir)
+		_flicked = EnemyAttack.now_sec()
 		if ON and _bot != null and p == _bot.player and _bot.charge.holding():
 			_bot.charge.stop(_bot)  # 누르던 손가락으로 튕겼으니 모으기는 없다 (칼이 박혀 내닫기가 미뤄질 때 봇은 계속 모았다: 되풀이 시험이 찾음)
 	return ok

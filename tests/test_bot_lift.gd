@@ -66,6 +66,24 @@ func test_pressed_finger_may_flick() -> void:
 	assert_bool(_sim.charge.holding()).is_false()  # 튕긴 손가락은 더는 누름이 아니다
 
 
+## 튕긴 손가락은 GAP 뒤에야 또 튕긴다 (끄면 앞 봇 그대로).
+func test_two_flicks_need_the_gap() -> void:
+	for on: bool in [false, true]:
+		BotLift.ON = on
+		BotLift.reset()
+		BotLift.begin(_sim)
+		_sim.player.dash.charges = _sim.player.dash.max_charges
+		assert_bool(BotLift.dash(_sim.player, Vector2.RIGHT)).is_true()
+		_sim.player._dash_time_left = 0.0
+		assert_bool(BotLift._just_flicked()).is_equal(on)
+		_step(1.0 / 60.0)
+		if on:
+			assert_bool(BotLift.dash(_sim.player, Vector2.LEFT)).is_false()
+		_step(BotLift.GAP)
+		assert_bool(BotLift._just_flicked()).is_false()
+		assert_bool(BotLift.dash(_sim.player, Vector2.LEFT)).is_true()
+
+
 ## 반격: 모으던 손이면 먼저 떼고 나중에, 막 누른 손이면 그 손을 떼는 것이 반격이다.
 func test_counter_needs_the_finger_too() -> void:
 	BotLift.ON = true
