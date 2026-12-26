@@ -8,6 +8,7 @@ const ROCK := preload("res://assets/vfx/gw/quake_slam_center.png")
 const LIFE := BrokenGround.DOWN_AT + 0.3  ## 다 걷히는 때 (초)
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
+const CLOSE := 3.0     ## 세로로 맞닿은 변을 이만큼 붙인다 (px)
 const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
 
 const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
@@ -96,9 +97,10 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 		var a := shape[i]
 		var b := shape[(i + 1) % shape.size()]
 		var n := maxi(roundi(a.distance_to(b) / STEP), 1)
+		var side := absf((b - a).x) < 0.4 * a.distance_to(b)  # 세로로 맞닿은 변: 틈이 넓으면 무대의 밝은 바닥이 막대처럼 비친다 → 가는 금으로
 		for j in n:
 			var p := a.lerp(b, (j + (rng.randf_range(-0.3, 0.3) if j > 0 else 0.0)) / n)
-			out.append(p + p.direction_to(mid) * rng.randf_range(-0.35, 1.0) * JAG)
+			out.append(p + p.direction_to(mid) * (rng.randf_range(-0.35, 0.4 if side else 1.0) * JAG - (CLOSE if side else 0.0)))
 	return out
 
 
