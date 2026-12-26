@@ -259,7 +259,7 @@ static func _free(e: Enemy, sp: EnemySpawner) -> bool:
 			or FightSense.on_screen(sp, e.global_position) == 0:
 		return false
 	var pairs := FoePairs.of(sp)
-	if pairs and pairs.live():  # 협공 외침부터 짝의 공격까지는 다른 적 모두 새 공격 없음
+	if pairs and pairs.step != FoePairs.Step.REST:  # 협공 외침부터 짝의 공격까지는 다른 적 모두 새 공격 없음
 		return false
 	return true
 

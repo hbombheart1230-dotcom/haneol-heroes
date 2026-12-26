@@ -93,6 +93,12 @@ func test_nobody_spends_the_escort_during_groggy() -> void:
 	reads.set_physics_process(false)
 	for e in pair:
 		assert_bool(reads.can_read(e)).is_true()
+	var foes := FoePairs.attach(sp)  # 협공의 외침부터 짝의 공격까지는 호위도 끼지 않는다
+	foes.set_physics_process(false)
+	assert_bool(BossEscort._free(pair[0], sp)).is_true()
+	foes.step = FoePairs.Step.CALL
+	assert_bool(BossEscort._free(pair[0], sp)).is_false()
+	foes.step = FoePairs.Step.REST
 	b.set_meta(BossBreak.UNTIL, now[0] + 1.0)
 	BossEscort.tick(b, sp)
 	for e in pair:
