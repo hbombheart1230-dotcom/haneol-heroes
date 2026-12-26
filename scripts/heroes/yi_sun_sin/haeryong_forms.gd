@@ -1,9 +1,9 @@
 class_name HaeryongForms
 extends RefCounted
-## 순신 해룡참 변형 둘 (32, 메인 12-26): 둘 다 '휘감기 한 번 + 큰 것 한 번'. 있는 용 그림·물마루 붓만 쓴다.
+## 순신 해룡참 변형 둘 (32, 메인 12-26): 둘 다 '휘감기 한 번 + 큰 것 한 번'. 있는 용 그림만 쓴다.
 ## 무는 용 (bite_reach > 0): 휘감은 뒤 숨 BITE_BREATH초, 그 안 가장 센 적에게 용 한 마리가 곧장 뻗어 BITE_FLY초에 문다. 머리가 1.3배로 커지며
 ##  크게 한 번 맞고 물보라 한 번, 몸은 꼬리부터 풀린다. 닿기 BITE_LOCK초 전에 자리를 못박아 비킨 적은 빗나간다. 센 적이 없으면 가장 가까운 적.
-## 부서지는 용 (shatter_k > 0): 휘감는 끝에서 물마루가 앞 부채(SHATTER_DEG도) 가득 한 번 터져 나가 (닿는 끝 = 완성의 shatter_k배) 졸병을 바깥으로 민다.
+## 부서지는 용 (shatter_k > 0): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채(SHATTER_DEG도)로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
 
 const BITE_BREATH := 0.08
 const BITE_FLY := 0.15
@@ -17,24 +17,21 @@ const SCATTER_TIME := 0.2
 const BITE_T0 := 0.04  ## 처음부터 보이게 한 나이
 const SHATTER_DEG := 200.0
 const SHATTER_TIME := 0.2
-const SHATTER_FADE := 0.1
-const LUMPS := 4
 const BITE_SIZE := 1.3  ## 무는 용의 굵기 (넓게 장 수와 상관없이 31 그대로)
 
 
 static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 	if ctx == null or not is_instance_valid(ctx.player):
 		return
-	var wrap := YiFinisherFrame.get_default().hit_window
+	var wrap := YiBraidData.get_default().bite_all if s.beats > 1 else YiFinisherFrame.get_default().hit_window  # 꽈배기가 다 문 뒤
 	if s.bite_reach > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void:  # 휘감은 용이 옅어지는 동안 새 용이 어깨 옆에서 머리를 쳐든다
 			_bite(s, ctx, _scatter(ctx)))
 	if s.shatter_k > 0.0:
-		var at := YiBraidData.get_default().bite_all if completed(s) and s.beats > 1 else wrap
-		TickDelay.after(ctx.player, at, func() -> void: _shatter(s, ctx, center, dir))
+		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
 
 
-## 두 줄을 다 채운 완성 (변형 '부서지는 용'을 고르면 물마루 몫이 커져 여기 안 든다): 물마루 덩이 대신 용들이 함께 문다.
+## 두 줄을 다 채운 완성 (변형 '부서지는 용'을 고르면 물마루 몫이 커져 여기 안 든다): 용들이 함께 물기만 한다.
 static func completed(s: HaeryongSkill) -> bool:
 	return s.shatter_k > 0.0 and s.shatter_ratio < 1.0
 
@@ -50,6 +47,8 @@ static func _scatter(ctx: SkillContext) -> Vector2:
 			continue
 		d.remove_from_group(InkDragonFx.GROUP)
 		head = d.global_position + d.point(1.0)
+		if d is YiDragonBraid:
+			continue  # 꽈배기는 문 뒤 스스로 갈라져 사라진다 (옅어지면 잿빛)
 		var tw := d.create_tween()
 		tw.tween_property(d, "modulate:a", 0.0, SCATTER_TIME)
 		tw.tween_callback(d.queue_free)
@@ -160,27 +159,6 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 	center = ctx.player.global_position
 	var done := completed(s)  # 그림이 용뿐이니 닿는 끝도 용의 끝
 	var reach := s.fan_reach() * (1.0 if done else s.shatter_k)
-	for i in (0 if done else LUMPS):  # 용의 몸이 있던 자리에서 쪽빛 물마루 덩이가 바깥으로 달려 나간다 (덩이마다 크기·각도 다르게)
-		var f := s.fan.duplicate() as FanWaveData
-		f.deg = 40.0
-		f.crests = 1
-		f.crack_max = 1
-		f.wave_time = SHATTER_TIME
-		f.fade_time = SHATTER_FADE
-		f.start_px = reach * 0.4
-		f.crest_start_scale = 0.5
-		f.crest_size = s.fan.crest_size * VfxRng.range_f(2.2, 3.0)
-		f.tint = Color(0.2, 0.33, 0.62, 0.85)  # 용 비늘 쪽빛 (그림에 곱해지므로 밝게), 반투명이라 결이 비침; 흰 마루는 앞 가장자리에 덧그림
-		var span := deg_to_rad(SHATTER_DEG * 0.8)
-		var a := dir.rotated(lerpf(-span, span, (i + 0.5) / float(LUMPS)) * 0.5 + VfxRng.range_f(-0.12, 0.12))
-		var rr := reach * VfxRng.range_f(0.82, 1.0) + s.ring_edge_px
-		FanWaveFx.spawn(ctx, f, center, a, rr, s.vfx_level)
-		var top := f.duplicate() as FanWaveData  # 마루 위쪽 셋째쯤에만 물들이지 않은 흰 마루
-		top.crest_size = Vector2(f.crest_size.x * 1.28, f.crest_size.y * 0.6)
-		top.tint = Color(1, 1, 1, 0.92)
-		FanWaveFx.spawn(ctx, top, center, a, rr + f.crest_size.y * 0.32, s.vfx_level)
-	if s.fan.burst_vfx != null and not done:
-		Feedback.vfx_burst(s.fan.burst_vfx, center + dir * reach * 0.6, dir, s.vfx_level, reach * 0.4)
 	var half := deg_to_rad(SHATTER_DEG) * 0.5 + 0.1
 	for en in ctx.enemies_in_radius(center, reach + s.ring_edge_px):
 		var off := en.global_position - center

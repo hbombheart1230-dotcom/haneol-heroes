@@ -71,6 +71,10 @@ func _run() -> void:
 		tap.set_meta(&"many", 0)
 		_put(b, &"wide", int(sets[k].split(".")[0]))
 		_put(b, &"many", int(sets[k].split(".")[1]))
+		if sets[k].split(".").size() > 2:  # 셋째 자리 있으면 변형까지: 1 = 부서지는 용, 2 = 무는 용 (4.4.1)
+			for u: UpgradeDef in b.hero.major_pool.upgrades:
+				if u.id == (&"major_whirl" if sets[k].split(".")[2] == "2" else &"sign_storm"):
+					b.apply(u)
 		_clear()
 		await process_frame
 		_spawn(spawner, load("res://data/enemies/boss_general.tres"), player.global_position + Vector2(40, -190) * (1.0 if not empty else 4.0))
