@@ -87,8 +87,7 @@ extends SkillDef
 @export var dragon_from_stage: int = -1
 @export var dragon_delay: float = 0.2
 @export_group("큰 변형 · 사방 검기")
-## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 12-18 사용자 '완전한 원은 순신 안 씀': 사방 바퀴 대신
-## 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 칼빛 줄로 고르게 (이름 '사방 검기'는 패 이름 그대로).
+## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 완전한 원은 안 씀(12-18): 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 줄로.
 @export var radial_blades: int = 0
 ## 검기 줄이 퍼지는 부채 (도). 360이면 예전 사방 바퀴.
 @export var blade_fan_deg: float = 120.0
@@ -341,7 +340,7 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 			TAU * k / float(maxi(jet_strands, 1)), jet_depth))
 
 
-## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
+## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형; 해룡참 칼 갈래 간판도 부른다). 반환: 쏜 수.
 ## art: 있으면 곧은 획 대신 이 그림 (해룡참 완성의 초승달 검기). look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
 func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0, trail_px: float = -1.0,
 		art: Texture2D = null, art_size: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> int:
