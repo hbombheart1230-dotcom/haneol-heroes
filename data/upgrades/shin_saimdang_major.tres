@@ -288,7 +288,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"branch_ratio"
 op = 0
-value = 0.67
+value = 0.7
 
 [sub_resource type="Resource" id="Up_plum_branch"]
 script = ExtResource("2_up")
