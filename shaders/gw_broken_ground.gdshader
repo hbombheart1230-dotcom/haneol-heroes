@@ -101,7 +101,7 @@ void fragment() {
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
 			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
 			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
-			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.05, 0.25, near.r - near.b));  // 푸른 나무판에서는 섞으면 잿빛이라 흙 그대로
+			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.35, 0.65, 1.0 - near.b / max(near.r, 0.05)));  // 흙빛 바닥만: 푸르거나 바랜 나무판을 섞으면 잿빛이다
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
 			c *= mix(0.5, 1.1, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
 			c = mix(c, top * 1.12, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
