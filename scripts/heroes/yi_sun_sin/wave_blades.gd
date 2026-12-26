@@ -21,6 +21,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if float(ctx.player.get_meta(KEY, -INF)) > now:
 		return null
 	ctx.player.set_meta(KEY, now + lock)
+	ctx.set_meta(PadoSkill.SOFT, look.others)  # 이 파도격의 뒤쪽 띠가 비킨다 (cast보다 먼저 불린다)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
 	return Run.new(ctx, s, look)
@@ -60,6 +61,7 @@ class Run extends SkillRun:
 		ctx.skill = s
 		skill = s
 		d = look
+		announce_hits = 0  # 파도격의 발동 알림이 두 번 나지 않게
 		dir = p.player.get_dash_direction()
 		if dir.length_squared() < 0.0001:
 			dir = p.player.facing
@@ -68,11 +70,22 @@ class Run extends SkillRun:
 		ctx.blow_flight = dir
 		wait = s.hit_at(s.hit_count - 1) + d.after
 
+	## 구역 넘기·쓰러짐: 남은 것을 버리고 떠 있는 초승달도 거둔다.
+	func cancel() -> bool:
+		if finished:
+			return false
+		cancelled = true
+		finished = true
+		for b in blades:
+			if is_instance_valid(b):
+				b.queue_free()
+		return true
+
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
 		if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
-			finished = true
+			cancel()
 			return true
 		wait -= delta
 		while wait <= 0.0 and sent < d.across.size():

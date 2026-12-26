@@ -12,6 +12,8 @@ var damage := 0
 var last := false
 var across := 100.0
 var length := 340.0
+## 물결 끝: 여기 맺혀 있다 떨어져 나간다.
+var lift := 0.0
 var hits := 0
 ## 길 끝에 닿았다 (더 치지 않는다).
 var done := false
@@ -30,6 +32,7 @@ static func launch(p_ctx: SkillContext, p_d: WaveBladeData, from: Vector2, p_dir
 	fx.across = p_d.across[i]
 	p_ctx.add_to_world(fx, from)
 	fx.length = fx._way(from)
+	fx.lift = minf(p_d.lift[i], fx.length)
 	fx._dress(i)
 	return fx
 
@@ -63,10 +66,20 @@ func _dress(i: int) -> void:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	var c := d.cut.duplicate() as BladeCutData
-	c.hold = maxf(length / d.speed - c.draw, 0.0)
+	c.draw = d.peel  # 맺히는 동안 한 끝에서 다른 끝으로 그어진다
+	c.hold = (length - lift) / d.speed
 	_blade = _cut(self, c, global_position, i % 2 == 0)
 	_blade.rotation -= rotation  # 획은 세계 각으로 놓이는데 이 노드가 이미 길 쪽으로 돌아 있다
+	if i == 0:
+		_crest()
 	_step()
+
+
+## 파도격과 같은 물결 한 획이 영웅 앞에서 초승달 밑까지 밀려 와, 첫 초승달을 떼어 보내고 꼬리부터 마른다.
+func _crest() -> void:
+	var tex: Texture2D = ctx.skill.vfx_impact.strip if ctx.skill and ctx.skill.vfx_impact else null
+	if tex:
+		YiSwingStroke.strip(ctx, tex, global_position - dir * 30.0, global_position + dir * lift, across * d.crest_w, d.crest_time, 0.05, 1.0, d.peel)
 
 
 ## 날이 at에 닿는 초승달 한 획, 번갈아 반대 끝에서 긋는다.
@@ -81,7 +94,7 @@ func _cut(parent: Node, c: BladeCutData, at: Vector2, flip: bool) -> BladeCutFx:
 
 ## 날이 간 거리 (순수).
 func front() -> float:
-	return minf(_t * d.speed, length)
+	return minf(lift + maxf(_t - d.peel, 0.0) * d.speed, length)
 
 
 ## 옆으로 off만큼 비킨 자리의 날은 가운데보다 이만큼 뒤에 있다 (순수, BladeCutFx.edge와 같은 휨).
@@ -96,12 +109,13 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if not done:
-		_strike()
-		if _t * d.speed >= length:
+		if _t >= d.peel:  # 떨어져 나가는 때부터 벤다
+			_strike()
+		if _t >= d.peel and front() >= length:
 			done = true
 			if last:
 				_crash()
-	if _t >= length / d.speed + d.spray_dry + 0.1:
+	if _t >= d.peel + (length - lift) / d.speed + d.spray_dry + 0.1:
 		queue_free()
 
 
@@ -110,7 +124,7 @@ func _process(_delta: float) -> void:
 
 
 func _step() -> void:
-	(material as ShaderMaterial).set_shader_parameter("gone", _t * d.speed)
+	(material as ShaderMaterial).set_shader_parameter("gone", lift + maxf(_t - d.peel, 0.0) * d.speed)
 	if is_instance_valid(_blade):
 		_blade.position.x = front() - across * d.bend_k * 0.5
 	queue_redraw()

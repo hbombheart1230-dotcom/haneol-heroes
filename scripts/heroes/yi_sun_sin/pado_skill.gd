@@ -73,6 +73,8 @@ extends SkillDef
 
 
 const HOLD_PUSH := &"hold_push"
+## 이 시전의 뒤쪽 칼 띠(마지막 두 타와 되짚는 벰)를 이만큼 옅게: 뒤따르는 것이 보이게 비킨다 (짝패 물결 탄 칼바람, WaveBlades). 그림만.
+const SOFT := &"soft_strokes"
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -126,7 +128,7 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
 			return
 		if tex and not big:
-			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
+			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright * float(ctx.get_meta(SOFT, 1.0)))  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
 		var first := true
 		ctx.remove_meta(HOLD_PUSH)
 		for en in ctx.enemies_near_segment(a, b, w * 0.5):
@@ -270,7 +272,8 @@ class PadoRun extends SkillRun:
 		elif tex:
 			var back := skill.more_gap > 0.0 and n >= skill.base_hits and (n - skill.base_hits) % 2 == 0  # 덧타는 되돌아오는 쪽부터 번갈아
 			var line := skill.seg(n, a, b)
-			YiSwingStroke.strip(ctx, tex, line[1 if back else 0] + side, line[0 if back else 1] + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
+			YiSwingStroke.strip(ctx, tex, line[1 if back else 0] + side, line[0 if back else 1] + side, w, skill.hit_band_time, 0.05,
+				float(ctx.get_meta(PadoSkill.SOFT, 1.0)) if n >= skill.hit_count - 2 else 1.0, hit_in)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 

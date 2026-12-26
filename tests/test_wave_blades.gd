@@ -61,10 +61,10 @@ func test_each_foe_on_the_way_is_hit_once_by_each_crescent() -> void:
 ## 날이 몸에 닿는 때에 맞는다: 먼 적은 나중에, 옆으로 비킨 적은 날이 뒤로 휜 만큼 늦게.
 func test_the_hit_lands_when_the_edge_arrives() -> void:
 	var run := _start([Vector2(60, 0), Vector2(310, 0), Vector2(200, 0), Vector2(200, 42)])
-	var first := skill.hit_at(skill.hit_count - 1) + LOOK.after
+	var first := skill.hit_at(skill.hit_count - 1) + LOOK.after + LOOK.peel  # 물결 끝에서 떨어져 나가는 때
 	var when := _roll(run, 2.0)
 	for k in 3:  # 가운데 줄의 셋
-		var due: float = first + enemies[k].global_position.x / LOOK.speed
+		var due: float = first + maxf(enemies[k].global_position.x - LOOK.lift[0], 0.0) / LOOK.speed
 		assert_float(when[k][0]).is_between(due - 0.001, due + 3.0 * DT)
 	assert_float(when[3][0]).is_greater(when[2][0])
 
@@ -72,7 +72,9 @@ func test_the_hit_lands_when_the_edge_arrives() -> void:
 ## 파도격의 마지막 타가 끝난 뒤에 나가고, 셋째가 가장 크고 가장 세다. 맞는 폭은 보이는 폭의 0.9~1.05배, 길은 340 안.
 func test_three_crescents_the_last_is_the_biggest() -> void:
 	assert_int(LOOK.across.size()).is_equal(3)
-	assert_float(LOOK.after).is_greater(0.0)
+	assert_float(LOOK.after + LOOK.peel).is_greater(0.0)
+	assert_float(LOOK.peel).is_equal_approx(0.06, 0.02)
+	assert_float(LOOK.lift[0]).is_greater(LOOK.lift[1])
 	for i in 2:
 		assert_float(LOOK.across[2]).is_greater(LOOK.across[i])
 	var s := _build(YI, {}).hero.kit.dash as PadoSkill
@@ -99,3 +101,59 @@ func test_only_the_wave_sends_them_and_the_storm_is_not_called() -> void:
 	assert_object(eff.trigger(c)).is_same(b.hero.kit.dash)
 	c.skill = b.hero.kit.charge
 	assert_object(eff.trigger(c)).is_null()
+
+
+## 초승달 셋이 나가는 동안 본 칼바람과 파도격은 끊기지도 늦어지지도 않는다 (옛 짝패는 부른 칼바람이 본 칼바람을 그만두게 했다, 12-26).
+func test_the_storm_and_the_wave_run_on_untouched() -> void:
+	var seen := []
+	for on: bool in [false, true]:
+		for n in get_children():
+			if n is WaveBladeFx or n is BladeCutFx:
+				n.free()
+		enemies.clear()
+		var kit := _build(YI, {&"pado_long": 3, &"pado_more": 3}).hero.kit
+		_foe(Vector2(90, 0), SOLDIER)
+		player.facing = Vector2.RIGHT
+		ctx.skill = kit.charge
+		var storm := kit.charge.cast(ctx, 1.0)
+		var c := SkillContext.new()
+		c.player = player
+		c.world = self
+		c.hit_stop_enabled = false
+		c.enemy_source = ctx.enemy_source
+		c.skill = kit.dash
+		var run: WaveBlades.Run = null
+		if on:
+			run = WaveBlades.Run.new(c, kit.dash as PadoSkill, LOOK)
+		var wave := kit.dash.cast(c, 0.0)
+		var row := {"storm": -1, "wave": -1, "blades": 0}
+		for i in 240:
+			await get_tree().physics_frame
+			if run:
+				run.tick(DT)
+				row.blades = maxi(row.blades, run.hits)
+			if row.storm < 0 and storm.tick(DT):
+				row.storm = i
+			if row.wave < 0 and wave.tick(DT):
+				row.wave = i
+		row.cancelled = storm.cancelled
+		row.n = int(enemies[0].get_meta(&"n")) - row.blades
+		seen.append(row)
+		print("[wave-blades] 초승달 %s: %s" % [on, row])
+	assert_int(seen[1].blades).is_equal(3)
+	assert_bool(seen[1].cancelled).is_false()
+	assert_int(seen[0].storm).is_greater(0)
+	assert_int(absi(seen[1].storm - seen[0].storm)).is_less_equal(1)
+	assert_int(seen[1].wave).is_equal(seen[0].wave)
+	assert_int(seen[1].n).is_equal(seen[0].n)
+
+
+## 구역을 넘으면 남은 초승달은 나가지 않고 떠 있던 것도 사라진다.
+func test_leaving_the_zone_takes_the_crescents_away() -> void:
+	var run := _start([Vector2(300, 0)])
+	_roll(run, skill.hit_at(skill.hit_count - 1) + LOOK.after + 0.05)
+	assert_int(_blades().size()).is_equal(1)
+	assert_bool(run.cancel()).is_true()
+	assert_bool(_blades()[0].is_queued_for_deletion()).is_true()
+	assert_bool(run.tick(1.0)).is_true()
+	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)

@@ -15,7 +15,7 @@ const SMOOTH_SLICES := 36
 
 ## 붓획 하나: hit_in초 뒤 맞는 순간이 정점, 그 뒤 꼬리부터 마른다.
 ## smooth: 마를 때 조각으로 끊겨 모서리 각진 회색 조각이 남지 않게 (울돌목 완성 12-26) — 잘게 나눠 갉지 않고 꼬리부터 고르게 마른다.
-static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, hit_in: float, smooth := false) -> void:
+static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, hit_in: float, smooth := false, bright := 1.0) -> void:
 	if tex == null:
 		return
 	if YiSwingStroke.on():
@@ -27,9 +27,9 @@ static func stroke(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w:
 			sw.chew_edge = 0.0
 			sw.tail_min = 0.0  # 끝이 세로로 뚝 잘리지 않고 뾰족하게 가늘어져 마른다
 			sw.taper_out = maxf(sw.taper_out, 0.6)
-		YiSwingStroke.paint(ctx, sw, tex, a, b, w, 1.0, hit_in)
+		YiSwingStroke.paint(ctx, sw, tex, a, b, w, bright, hit_in)
 	else:
-		Feedback.vfx_strip(tex, a, b, w, 0.35, 0.05, 1.0)
+		Feedback.vfx_strip(tex, a, b, w, 0.35, 0.05, bright)
 
 
 ## 울돌목 완성: 이어 베기 세 번이 영웅을 지나는 긴 칼줄 셋. dmg = 세 번의 합. lead초 뒤 첫 줄이 맞는다.
@@ -69,7 +69,8 @@ static func aim_dist(s: CounterSlashSkill, ctx: SkillContext, c: Vector2, dir: V
 
 ## 파도격 완성: 되짚는 벰이 흐린 띠 대신, 끝에서 영웅 쪽으로 되돌아오는 진한 물결 하나 (맞는 폭 그대로).
 static func wave_back(s: PadoSkill, ctx: SkillContext, a: Vector2, b: Vector2, hit_in: float) -> void:
-	stroke(ctx, s.vfx_impact.strip if s.vfx_impact else null, b, a, s.width + 2.0 * s.strip_edge_px, hit_in)
+	stroke(ctx, s.vfx_impact.strip if s.vfx_impact else null, b, a, s.width + 2.0 * s.strip_edge_px, hit_in, false,
+		float(ctx.get_meta(PadoSkill.SOFT, 1.0)))
 
 
 ## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만 (먼저 스치는 초승달의 피해는 BladeStormSkill._pre_cut).

@@ -14,8 +14,16 @@ extends Resource
 ## 날의 층: 떼와 대장 몸 위 (한 몸 위에 0.1초를 넘지 않는다).
 @export var blade_z: int = 5
 @export_group("길과 때")
-## 파도격의 마지막 타 뒤 첫 초승달까지, 초승달 사이 (초).
-@export var after: float = 0.04
+## 파도격의 마지막 타 뒤 첫 초승달이 물결 끝에 서기까지, 초승달 사이 (초).
+@export var after: float = 0.0
+## 초승달이 물결 끝에 맺혀 있다 떨어져 나가기까지 (초), 그 물결 끝의 자리 (파도격 길의 처음에서 px, 초승달마다).
+@export var peel: float = 0.06
+@export var lift: PackedFloat32Array = PackedFloat32Array([84.0, 40.0, 40.0])
+## 첫 초승달을 밀어 올리는 물결 한 획의 폭 (초승달 폭의 몫)과 남는 초.
+@export var crest_w: float = 0.85
+@export var crest_time: float = 0.12
+## 그동안 파도격의 다른 칼 띠는 이만큼 옅게.
+@export var others: float = 0.35
 @export var gap: float = 0.17
 ## 나가는 빠르기 (초당 px): 대장 몸 위를 지나는 것이 0.1초를 넘지 않게.
 @export var speed: float = 1600.0
