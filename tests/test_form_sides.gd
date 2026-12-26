@@ -207,7 +207,7 @@ func _carry_keeps_the_auto_side(id: String) -> void:
 		for m in auto.mods + auto.chosen_mods:
 			assert_that(again.target_of(m.target).get(m.property)).override_failure_message("%s %s.%s" % [id, slot, m.property]).is_equal(b.target_of(m.target).get(m.property))
 	print("[form-carry] %s 변형 칸 %d" % [id, seen])
-	var least: int = {"yi_sun_sin": 4, "sejong": 4, "shin_saimdang": 2, "gwanggaeto": 0}[id]  # 뜨는 칸 (빈 통과 금지). 사임당은 풀벌레·발묵이 오면 4, 광개토는 새 SHA가 오면 4
+	var least: int = {"yi_sun_sin": 4, "sejong": 4, "shin_saimdang": 2, "gwanggaeto": 4}[id]  # 사임당 풀벌레·발묵이 오면 4
 	assert_int(seen).is_greater_equal(least)
 
 
@@ -254,6 +254,6 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
 					dead.append("%s %s" % [id, mine.id])
 		print("[form-change] %s 변형 %d장" % [id, seen])
-		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 4, "gwanggaeto": 0}[id]  # 사임당은 풀벌레·발묵, 광개토는 새 SHA가 오면 8
+		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 4, "gwanggaeto": 8}[id]  # 사임당 풀벌레·발묵이 오면 8
 		assert_int(seen).is_greater_equal(least)
 	assert_array(dead).override_failure_message("골라도 아무것도 안 바뀌는 변형: %s" % str(dead)).is_empty()
