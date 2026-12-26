@@ -14,13 +14,19 @@ static func finished(s: ConstellationSkill) -> bool:
 
 
 ## 별 줄에 맞은 적이 받는 피해: 넓게 장 수의 line_by_wide배, 거듭 긋는 완성은 졸병만 line_crowd배 더 (줄이 가늘어진 몫, 메인 12-26).
-static func line_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
+static func line_k(s: ConstellationSkill, en: Enemy) -> float:
 	if not SkillRows.packed(s.vfx_level):
-		return dmg
+		return 1.0
 	var d0 := StarFormData.get_default()
 	var k := d0.line_by_wide[mini(SkillRows.wide_of(s.vfx_level), d0.line_by_wide.size() - 1)]
 	if finished(s) and not picked(s) and StrongestFoe.rank(en) == 0:
 		k *= d0.line_crowd
+	return k
+
+
+## 같은 몫을 여러 타에.
+static func line_share(s: ConstellationSkill, en: Enemy, dmg: PackedInt32Array) -> PackedInt32Array:
+	var k := line_k(s, en)
 	var out := PackedInt32Array()
 	for d in dmg:
 		out.append(roundi(d * k))

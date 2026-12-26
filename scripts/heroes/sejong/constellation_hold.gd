@@ -64,7 +64,7 @@ func tick(delta: float) -> int:
 ## 별빛 한 번: 선마다 닿은 적에게 한 타 (한 번에 적마다 한 번), 빛이 맞는 폭까지 번짐, 별빛 소리.
 func _pulse() -> int:
 	pulses += 1
-	var dmg := maxi(roundi(skill.damage * skill.hold_hit_ratio), 1)
+	var dmg := skill.damage * skill.hold_hit_ratio
 	var seen := {}
 	var hits := 0
 	for i in range(1, pts.size()):
@@ -72,7 +72,7 @@ func _pulse() -> int:
 			if not is_instance_valid(en) or seen.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			seen[en.get_instance_id()] = true
-			if ctx.hit(en, dmg, false):
+			if ctx.hit(en, maxi(roundi(dmg * StarForms.line_k(skill, en)), 1), false):
 				hits += 1
 	if is_instance_valid(_art):
 		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))

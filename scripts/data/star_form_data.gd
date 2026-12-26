@@ -6,8 +6,8 @@ const PATH := "res://data/vfx/star_forms.tres"
 
 ## 마지막 별이 박힌 뒤 시작까지 (초): 큰 별이 떨어진 다음이라야 따로 보인다.
 @export var wait: float = 0.8
-## 별 줄에 맞은 한 타의 몫, 넓게 장 수마다 (줄 폭 197 → 110: 닿는 적이 준 만큼, 31의 같은 장 수). 별 터짐·큰 별은 그대로.
-@export var line_by_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.05, 1.15, 1.18, 1.22])
+## 별 줄에 맞은 한 타와 줄에 머무는 별빛 한 타의 몫, 넓게 장 수마다 (줄 폭 197 → 110: 닿는 적이 준 만큼, 31의 같은 장 수). 별 터짐·큰 별은 그대로.
+@export var line_by_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.1, 1.3, 1.36, 1.42])
 ## 거듭 긋는 완성의 별 줄이 졸병에게 그 위에 더 주는 몫 (31의 떼 피해만큼).
 @export var line_crowd: float = 1.25
 @export_group("터지는 별 (쓸어버리기)")
