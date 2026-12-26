@@ -38,7 +38,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_blade.png" id="wave_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/yi_sun_sin.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/blade_streak.png" id="art_brush_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="art_brush_blade"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wave_band"]
@@ -119,7 +119,7 @@ grand = true
 shake_once = 0.66
 shake_on_contact = true
 storm_look_k = 1.9
-storm_trail_px = 170.0
+storm_trail_px = 0.0
 storm_tint = Color(0.86, 0.93, 1, 1)
 id = &"haeryong"
 display_name = "해룡참"
