@@ -10,7 +10,7 @@ const FULL := 52.0  ## 다 민 거리 (여기서 걷기가 제 빠르기). CREEP
 const CREEP := 3.0
 const SETTLE := 0.11  ## 댄 뒤 이만큼(초)은 더 밀지 않는다 (판정 창 0.1초: 다시 대서 튕김으로 읽히지 않게)
 const SLIDE := 10.0  ## 한 틱에 이만큼까지는 쥔 채로 방향을 돌리고, 더 크게 꺾으면 떼고 다시 댄다
-const FLICK := 160.0
+const FLICK := 200.0
 const E := 0.002
 const SPOTS := [Vector2(300, 800), Vector2(450, 800)]  ## 걷기·튕기기: 다시 댈 때 번갈아 (앞 손짓에 이어지지 않게)
 const TAP_AT := Vector2(300, 1050)  ## 톡·모으기는 늘 한자리 (옮겨 찍으면 적을 고른다, TapTarget)
@@ -115,14 +115,14 @@ static func _count(kind: String) -> void:
 	s[0] += 1
 
 
-static func _miss(kind: String) -> void:
+static func _miss(kind: String, why := "") -> void:
 	c["bad"][kind] = int(c["bad"].get(kind, 0)) + 1
 	if _hot:
 		c["in"][kind] = int(c["in"].get(kind, 0)) + 1
 	var s: Array = (c["st"] as Dictionary).get_or_add(_state, [0, 0])
 	s[1] += 1
 	if notes.size() < MAX_NOTE:
-		notes.append([snappedf(_t, 0.01), kind, _state, _hot])
+		notes.append([snappedf(_t, 0.01), kind, _state, _hot, why])
 
 
 # --- 봇이 부르는 손짓 ---
@@ -136,17 +136,21 @@ static func flick(dir: Vector2) -> bool:
 	var charging := _caster.is_gesture_charging()
 	# 막 누른 손가락(모으기 전)이나 연계가 열린 손가락(떼면 기술이 나간다)은 그대로 튕기고, 아니면 떼고 다시 대서.
 	if not (_down and (_held() or (_linked() and _t - _ctrl.last_flick_time > 0.13))):
-		_press()
+		_press(-1.0, Vector2.INF, "튕기려고")
 	var was := _ctrl.last_flick_time
 	_ctrl.touch_input.last_check = {}
-	_drag(_at + dir.normalized() * FLICK)
-	_dir = Vector2.INF
+	var from: Vector2 = TouchTrail.point_at(_ctrl.touch_input._samples, _t + E - _ctrl.touch_input.flick_window)[1]  # 게임이 재는 시작 자리: 걷던 손가락이면 0.1초 앞
+	_drag(from + dir.normalized() * FLICK)
 	if _ctrl.last_flick_time == was:
-		_miss("내닫기: 모으는 중" if charging else "내닫기: 안 읽힘")
+		_dir = Vector2.INF
+		_miss("내닫기: 모으는 중" if charging else "내닫기: 안 읽힘", "%s 누름 %d" % [_ctrl.touch_input.last_check.get("result", ""), _caster.input.state])
 		return false
 	if _ctrl.last_flick_dir.dot(dir.normalized()) < 0.99:
-		_miss("내닫기: 방향")
-	return String(_ctrl.touch_input.last_check.get("dash", "")) == "나감"
+		_miss("내닫기: 방향", "%.0f도" % rad_to_deg(_ctrl.last_flick_dir.angle_to(dir)))
+	var ok := String(_ctrl.touch_input.last_check.get("dash", "")) == "나감"
+	_dir = Vector2.INF if ok else dir.normalized()  # 칸이 없어 안 나갔으면 앵커가 제자리로 돌아간다 (undo_flick): 그쪽으로 다 민 걷기다
+	_far = FULL
+	return ok
 
 
 ## 톡. want = 봇이 바란 기술 (NONE = 평타·마무리는 게임이 정함). 반환: 나간 기술.
@@ -165,7 +169,7 @@ static func tap(want: SkillCaster.Slot = SkillCaster.Slot.NONE) -> SkillCaster.S
 		_casts = []
 		_lift(_bot._t + E)
 	if want != SkillCaster.Slot.NONE:
-		if not want in _casts:
+		if not want in _casts and _state != "날아감":  # 날아가는 동안은 어느 길로도 기술이 없다 (SkillFlow.cast_def)
 			_miss("반격: 안 나감")
 	elif _casts.is_empty() and _caster.gesture.last_tap == last and _bot.player.hinder.struggles == struck:
 		_miss("톡: 안 읽힘")
@@ -178,7 +182,7 @@ static func hold() -> bool:
 	if _state == "넘기":
 		_miss("모으기: 넘는 중")
 		return false
-	_press(_bot._t, TAP_AT)
+	_press(_bot._t, TAP_AT, "모으려고")
 	if _held():
 		return true
 	_miss("모으기: 안 받음")
@@ -227,7 +231,7 @@ static func finish(want: Vector2, away: bool) -> void:
 		return
 	if away or want.length() < 0.01:
 		if away or not _linked():  # 연계가 열린 채 떼면 기술이 나간다: 서려면 손가락을 가운데로 모은다
-			_up()
+			_up("쉼")
 		elif _dir != Vector2.INF and _slide(_ctrl.touch_input.get_anchor()):
 			_dir = Vector2.INF
 		_bot.player.set_move_input(Vector2.ZERO)
@@ -239,7 +243,7 @@ static func finish(want: Vector2, away: bool) -> void:
 	if there:  # 돌리는 중은 어긋남이 아니다
 		_count("걷기")
 		if got.length() < 0.01 or got.normalized().dot(d) < 0.97:
-			_miss("걷기: 방향")
+			_miss("걷기: 방향", "%.2f %.0f도" % [got.length(), rad_to_deg(got.angle_to(d))])
 
 
 ## 걷는 손가락을 d쪽으로. 반환: 이 틱에 그 자리에 닿았나.
@@ -290,8 +294,8 @@ static func _linked() -> bool:
 	return SkillGesture.link_slot(_caster) != SkillCaster.Slot.NONE
 
 
-static func _press(at := -1.0, spot := Vector2.INF) -> void:
-	_up()
+static func _press(at := -1.0, spot := Vector2.INF, why := "다시 댐") -> void:
+	_up(why)
 	_spot = 1 - _spot
 	_at = spot if spot != Vector2.INF else SPOTS[_spot]
 	_send(true, at)
@@ -300,14 +304,14 @@ static func _press(at := -1.0, spot := Vector2.INF) -> void:
 
 
 ## 톡·모으기가 아니라 자리를 옮기려고 떼기: 연계가 열려 있으면 게임은 그것만으로 기술을 낸다. 봇이 바라지 않은 것은 셈한다.
-static func _up() -> void:
+static func _up(why := "") -> void:
 	if not _down:
 		return
 	var keep := _casts
 	_casts = []
 	_lift()
 	if not _casts.is_empty():
-		_miss("떼기만 했는데 기술")
+		_miss("떼기만 했는데 기술", why)
 	_casts = keep
 
 

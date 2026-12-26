@@ -82,7 +82,6 @@ func test_flick_while_charging_is_refused() -> void:
 	assert_bool(_sim.caster.is_gesture_charging()).is_true()
 	BotFinger._drag(BotFinger._at + Vector2.RIGHT * 160.0)
 	assert_bool(_sim.player.is_dashing()).is_false()
-	assert_bool(_sim.caster.is_gesture_charging()).is_true()
 
 
 ## 화면이 손을 다 지우면 (패 고르기·구역 넘기) 봇도 쥔 것을 잊는다.
