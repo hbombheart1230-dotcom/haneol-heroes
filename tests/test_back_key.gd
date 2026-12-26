@@ -116,6 +116,29 @@ func test_settings_is_not_buried_under_cards() -> void:
 	assert_int(cards.choices.size()).is_equal(3)
 
 
+## 이름이 써지는 중에 뒤로 가기: 설정이 닫힐 때까지 붓이 기다리고, 그 뒤에 판이 다시 움직인다 (독립 검토 12-25, 멈춘 채 굳던 것).
+func test_back_while_a_name_is_written_does_not_freeze_the_game() -> void:
+	var m := _main()
+	var s := SealChoice.new()
+	m.add_child(s)
+	var u := UpgradeDef.new()
+	u.title = "물결 탄 칼바람"
+	u.pair = [&"dash", &"charge"] as Array[StringName]
+	s.open([u] as Array[UpgradeDef], Vector2.ZERO, false, {})
+	s.pick(0)
+	BackKey.press(m)
+	assert_bool(m.settings.is_open()).is_true()
+	s.name_brush._process(5.0)
+	var held := get_tree().paused and s.name_brush.busy()
+	m.settings.close()
+	held = held and get_tree().paused and s.name_brush.visible
+	s.name_brush._process(5.0)
+	var stuck := get_tree().paused
+	get_tree().paused = false
+	assert_bool(held).is_true()
+	assert_bool(stuck or s.is_open()).is_false()
+
+
 ## 세 자리 연타 글씨: 커지는 동안(배율)에도 왼쪽 끝이 화면 안 (영어 "103-Hit"·한글 "103타" 마무리 크기).
 func test_three_digit_combo_stays_on_screen() -> void:
 	var d := ComboTextData.new()
