@@ -56,11 +56,14 @@ func test_conqueror_cutin_and_jing_from_stage3() -> void:
 	assert_str(String(SkillFxGate.impact_sound(_at(c, LV0)))).is_equal("gugak_buk")  # 내리꽂는 북은 그대로
 
 
-func test_conqueror_stamp_from_stage2() -> void:
+## 옥새는 정복자 패 첫 장부터 (사용자 12-26 "정복자에 옥새 안보이는데?"), 0장은 없음.
+func test_conqueror_stamp_from_the_first_card() -> void:
 	var c := _conq()
-	assert_int(c.stamp_from_stage).is_equal(2)
-	assert_bool(SkillFxGate.open(_at(c, LV1), c.stamp_from_stage)).is_false()
-	assert_bool(SkillFxGate.open(_at(c, LV2), c.stamp_from_stage)).is_true()
+	assert_int(c.stamp_from_stage).is_equal(1)
+	assert_bool(SkillFxGate.open(_at(c, LV0), c.stamp_from_stage)).is_false()
+	assert_bool(SkillFxGate.open(_at(c, LV1), c.stamp_from_stage)).is_true()
+	for one: int in [SkillRows.level_for(1, 0), SkillRows.level_for(0, 1)]:
+		assert_bool(SkillFxGate.open(_at(c, one), c.stamp_from_stage)).is_true()
 
 
 func test_conqueror_numbers_unchanged() -> void:
