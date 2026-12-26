@@ -11,6 +11,8 @@ const FINAL_FLY := 0.16
 const GAP := 0.1
 const BREATH := 0.12
 const SIZES := [0.6, 0.75, 0.9]
+const FINAL_K := 1.2  ## 막타 크기 (셋째 0.9와 차이를 크게)
+const WIDTH_K := 0.95  ## 맞는 폭 = 막타 초승달 보이는 폭(현) × 이 값
 
 static var _cache: Dictionary = {}
 
@@ -25,7 +27,7 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		_later(ctx, start, func() -> void:
 			_fly(s, ctx, _data(l.last, FLY), center, dir, SIZES[j], FLY))
 	_later(ctx, total, func() -> void:
-		_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, 1.0, FINAL_FLY)
+		_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, FINAL_K, FINAL_FLY)
 		_trace(s, ctx, center, dir)
 		_pierce(s, ctx, center, dir, dmg_hit))
 
@@ -83,3 +85,8 @@ static func _data(src: BladeCutData, flight: float) -> BladeCutData:
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
 	YiSwingStroke.later(ctx, delay, fn)
+
+
+## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.
+static func visible_width(s: BladeStormSkill) -> float:
+	return 2.0 * s.radius * FINAL_K * sin(deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5)

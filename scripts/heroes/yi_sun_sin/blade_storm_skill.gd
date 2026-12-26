@@ -181,7 +181,7 @@ func is_line() -> bool:
 ## 외줄기 막타의 줄 안인가: 영웅 앞 닿는 끝까지, 폭 line_w (+몸 반쪽).
 func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
-	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= line_w * 0.5 + 14.0
+	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= (BladeLineFly.visible_width(self) * BladeLineFly.WIDTH_K if look != null and look.crescent != null else line_w) * 0.5 + 14.0
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
