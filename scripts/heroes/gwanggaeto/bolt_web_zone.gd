@@ -20,6 +20,7 @@ var near_k: float = 1.0  ## 짧은 줄의 배율
 var root_damage: int = 0  ## 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 피해
 var count: int = 11     ## 이어지는 적의 상한
 var link: float = 190.0  ## 한 칸의 길이 (px)
+var end: float = 340.0  ## 기술을 낸 자리에서 이 안까지만 (SkillDef.reach_end)
 var reach: float = 340.0  ## 큰 벼락 자리에서 이 안까지만
 var storm: GwStorm
 var links: Array = []  # {from: 이어 준 적 | null, to: 적, a, b: 마지막으로 본 발밑, set: 그림 벌}
@@ -114,9 +115,9 @@ func _foot(i: int) -> Vector2:
 	return links[i].b
 
 
-## 기술을 낸 자리에서 340 안, 지금 화면 안 (32 범위 규칙).
+## 기술을 낸 자리에서 기술의 끝 안, 지금 화면 안 (32 범위 규칙).
 func _near(en: Enemy) -> bool:
-	return not StrongestFoe.fair([en] as Array[Enemy], from).is_empty()
+	return not StrongestFoe.fair([en] as Array[Enemy], from, end).is_empty()
 
 
 func _here(en: Variant) -> bool:

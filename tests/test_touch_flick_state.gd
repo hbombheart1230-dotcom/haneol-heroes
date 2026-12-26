@@ -64,6 +64,7 @@ func test_fast_aim_while_charging_keeps_the_aim_anchor() -> void:
 
 ## 첫 마디 전 멀리 끌기(M1)는 모으기를 풀고 걷기일 뿐, 그 끌기가 내닫기까지 되지는 않는다. 풀린 뒤 새로 튕기면 내닫는다.
 func test_far_drag_before_first_mark_cancels_without_a_dash() -> void:
+	rig.m1_on()
 	rig.touch(rig.AT, true)
 	while not rig.caster.is_gesture_charging():
 		rig.frame(null)
@@ -167,6 +168,7 @@ func test_repress_right_after_a_dash_still_charges() -> void:
 
 ## M1로 모으기를 푼 끌기(160px/50ms)를 그대로 떼도 그 움직임이 내닫기가 되지 않는다 (astra 2차 ②).
 func test_release_after_a_charge_cancel_drag_is_not_a_dash() -> void:
+	rig.m1_on()
 	rig.touch(rig.AT, true)
 	while not rig.caster.is_gesture_charging():
 		rig.frame(null)

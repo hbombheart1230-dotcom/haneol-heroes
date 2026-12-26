@@ -11,12 +11,17 @@ static func waits(o: Enemy) -> bool:
 	return s != null and not s.inside
 
 
+## 북잡이가 화면 안쪽에 있어 부르는 것이 보이나 (잴 수 없으면 참).
+static func seen(e: Enemy, d: TroopMoraleData) -> bool:
+	return FightSense.on_screen(e.get_parent(), e.global_position, d.call_edge) != 0
+
+
 ## 북잡이가 더 기다릴 까닭이 있나 (BeatBuff): 앞으로 left초 안에 부를 무리가 준비될 때만. 준비될 무리가 아예 없으면 거짓 — 바로 쳐서 제 주기를 지킨다.
 ## 둘을 부르는 난이도 (지옥)는 한 무리가 준비됐어도 다른 쪽의 짝을 기다린다 (메인 12-26).
 static func waits_for(e: Enemy, now: float, left: float, d: TroopMoraleData) -> bool:
 	var sd := GruntSquadData.get_default()
 	var want := mini(_room(sd), int(sd.at(d.call_squads)))
-	if want <= 0:
+	if want <= 0 or not seen(e, d):
 		return false
 	var able: Array = []
 	var soon: Array = []  # 준비된 무리까지

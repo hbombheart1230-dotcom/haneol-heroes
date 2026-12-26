@@ -9,8 +9,8 @@ extends StageHazardData
 enum Camp { ALLY, ENEMY, BOTH }
 ## 누구를 치는가.
 enum Hits { ENEMIES, HERO, ALL }
-## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기).
-enum Shape { CIRCLE, LINE, AREA }
+## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기) / 타원(area_size가 두 지름, 긴 쪽이 방향 angle).
+enum Shape { CIRCLE, LINE, AREA, ELLIPSE }
 ## 어디를 노리는가: 영웅 자리 / 적이 가장 많이 몰린 곳 / 화면 안 아무 곳.
 enum Aim { HERO, CROWD, VIEW }
 
@@ -45,6 +45,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var half_width: float = 60.0
 @export var length: float = 900.0
 @export var area_size: Vector2 = Vector2(420, 300)
+## 영역의 모서리를 둥글게 깎는 반지름 (px, 0 = 네모). 그림(event_snowfall)도 같은 둘레를 쓴다 (12-26 눈사태).
+@export var corner: float = 0.0
 ## 줄 방향(도, 0 = 가로) ± 흔들림(도).
 @export var angle_deg: float = 0.0
 @export var angle_jitter_deg: float = 0.0

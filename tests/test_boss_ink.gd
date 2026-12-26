@@ -7,7 +7,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := "res://data/enemies/waegun_commander.tres"
 const MID := "res://data/enemies/waegun_gunner_captain.tres"
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
-const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]
+const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live_body.gdshaderinc"]
 
 
 ## 전장이 남긴 겉모습 전역 값(또렷하게·등급 사다리)을 비운다: 등급 사다리는 지금 구운 재질에만 들어가 (3D는 19.2)
@@ -251,7 +251,7 @@ func test_half_off_outline_sends_zero_width() -> void:
 
 ## Codex 34411b53 ①: 3D 화면 셰이더의 테두리·번짐 표본은 모두 화면 밖이면 0 (a_in) — 맨 texture(...).a 합이 없다.
 func test_live_shader_rim_samples_are_masked_to_the_frame() -> void:
-	var src := FileAccess.get_file_as_string("res://shaders/enemy_live.gdshader")
+	var src := FileAccess.get_file_as_string("res://shaders/enemy_live_body.gdshaderinc")
 	var start := src.find("float ink_px")
 	var stop := src.find("float halo =")
 	assert_int(start).is_greater(0)
