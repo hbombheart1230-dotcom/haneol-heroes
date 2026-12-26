@@ -107,6 +107,17 @@ func test_the_smaller_meteor_hits_only_troops_harder() -> void:
 		assert_bool(s.crowd_by_wide[n] > 1.0).is_equal(n > 0)
 
 
+## 떠도는 별이 함께 돌면 본 별의 졸병 몫은 작은 값, 변형을 고르면 넓게 장 수의 값.
+func test_the_worn_orbit_uses_its_own_troop_share() -> void:
+	var s := (await _def("dash", 4, 4)).duplicate() as MeteorSkill
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = load("res://data/enemies/waegun_soldier.tres")
+	s.orbit_stars = 3
+	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_orbit, 0.001)
+	s.rain_ratio = 0.8
+	assert_float(s.crowd_share(e)).is_equal_approx(s.crowd_by_wide[4], 0.001)
+
+
 func test_wide_card_never_wasted() -> void:
 	for slot: String in WIDE:
 		for stage: int in [0, 1, 2, 3, 4]:
