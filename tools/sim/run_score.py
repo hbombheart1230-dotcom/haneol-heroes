@@ -42,6 +42,9 @@ def read(lines):
         m = BOT.match(l)
         if m:
             d = _tail(l)
+            who = re.search(r"persona(\d+)", l)
+            if who:
+                raw.setdefault((m[1] or "", (m[2], m[3], int(m[4]))), {})["who"] = int(who[1])
             if d.get("boss_hp_max", 0) > 0:
                 raw.setdefault((m[1] or "", (m[2], m[3], int(m[4]))), {})["left"] = d.get("boss_hp_left", 0) / d["boss_hp_max"]
     out = {}
@@ -60,6 +63,37 @@ def width(xs, n=3000):
     rng = random.Random(1)
     m = sorted(mean(rng.choices(xs, k=len(xs))) for _ in range(n))
     return m[int(0.025 * n)], m[int(0.975 * n)]
+
+
+def width_by(xs, who, n=3000):
+    """사람을 먼저 뽑고 그 사람의 판을 뽑은 95% 폭: 여덟 사람에게 기댄 만큼 넓어진다."""
+    rng, by = random.Random(1), {}
+    for x, w in zip(xs, who):
+        by.setdefault(w, []).append(x)
+    names = sorted(by)
+    m = sorted(mean(x for w in rng.choices(names, k=len(names)) for x in rng.choices(by[w], k=len(by[w]))) for _ in range(n))
+    return m[int(0.025 * n)], m[int(0.975 * n)]
+
+
+def without_one(xs, who):
+    """한 사람씩 뺀 평균의 (가장 작은 값, 가장 큰 값): 부호가 바뀌면 한 사람이 만든 결론이다."""
+    m = [mean(x for x, w in zip(xs, who) if w != out) for out in sorted(set(who))]
+    return min(m), max(m)
+
+
+def people(a, b, name):
+    """사람으로 묶은 줄 (사람을 모르거나 둘이 안 되면 빈 말)."""
+    keys = [k for k in sorted(a) if k in b]
+    who = [a[k].get("who") for k in keys]
+    if None in who or len(set(who)) < 2:
+        return []
+    out = []
+    for key, label, form in (("score", "판 점수", "%+.2f"), ("dpm", "분당 피해", "%+.1f")):
+        d = pairs(a, b, key)
+        lo, hi = width_by(d, who)
+        out.append(("%s 사람 %d명으로 묶은 %s 차이 " + form + " (" + form + "~" + form + ") %s, 한 사람씩 빼면 " + form + "~" + form)
+            % (name, len(set(who)), label, mean(d), lo, hi, verdict(lo, hi), *without_one(d, who)))
+    return out
 
 
 def pairs(a, b, key):
@@ -102,4 +136,4 @@ def report(paths):
     print("바탕 %s: %d판, 이김 %d, 판 점수 %.2f (판끼리 폭 %.2f)" % (name, len(base), sum(g["win"] for g in base.values()),
         mean(g["score"] for g in base.values()), pstdev([g["score"] for g in base.values()])))
     for other, games in arms[1:]:
-        print("\n" + "\n".join(compare(other, base, games)))
+        print("\n" + "\n".join(compare(other, base, games) + [""] + people(base, games, other)))

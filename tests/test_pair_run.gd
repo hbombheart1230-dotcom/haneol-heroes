@@ -32,3 +32,19 @@ func test_cells() -> void:
 func test_people_go_round_by_seed() -> void:
 	assert_str(PairRun.hand_for("v20", 11, 11, 3)).is_equal("v20persona0")
 	assert_str(PairRun.hand_for("v20", 32, 11, 3)).is_equal("v20persona1")
+
+
+## 자리를 돌려도 한 칸 안에서는 여덟 사람이 같은 판 수, 칸이 다르면 같은 씨앗을 다른 사람이 한다. 비우면 옛 자리 그대로.
+func test_seats_turn_by_cell() -> void:
+	assert_int(PairRun.turn_of("hansan_1592-", false)).is_equal(0)
+	var turns := {}
+	for cell: String in ["hansan_1592-", "myeongnyang_1597-", "manchuria_395-", "tsushima_1419-", "chochungdo-"]:
+		var turn := PairRun.turn_of(cell, true)
+		turns[turn] = true
+		var seen := {}
+		for k in 24:
+			var who := PairRun.hand_for("v20", 11 + 7 * (k + 3 * turn), 11, 3)
+			seen[who] = int(seen.get(who, 0)) + 1
+		assert_int(seen.size()).is_equal(8)
+		assert_array(seen.values()).contains_exactly([3, 3, 3, 3, 3, 3, 3, 3])
+	assert_int(turns.size()).is_greater(2)

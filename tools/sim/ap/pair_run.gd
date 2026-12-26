@@ -1,6 +1,6 @@
 extends SceneTree
 ## 같은 씨앗 짝 (봇 22-사람, 12-26): 판마다 새 프로세스로 진짜 게임을 돌리고 (둘째 판부터는 짝이 어긋난다), 견줄 두세 갈래를 같은 기계에서 돌린다.
-## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판).
+## env: HH_PAIR_ARMS=base.focus (점으로, 아래 ARMS), HH_PAIR_HAND=v20 (판 번호), HH_PAIR_BASE=11 (사람을 정하는 첫 씨앗), HH_PAIR_PER=3 (한 사람의 씨앗 수), HH_PAIR_JOBS=4 (함께 돌릴 판), HH_PAIR_TURN=1 (칸마다 사람을 한 칸씩 돌려 앉힘: 같은 씨앗을 늘 같은 사람이 하지 않게. 옛 기록과 짝지을 때는 비운다).
 ## 씨앗은 HH_AP_SEED_BASE·HH_AP_SEED_N (작업마다 ci_seeds.py가 나눔), 사람은 BotPersona.PANEL 여덟을 차례로. 나머지 HH_ 환경은 game_autopilot 그대로.
 ## HH_PAIR_CELLS=전장-영웅.전장-영웅 (비면 HH_AP_STAGE·HH_AP_HERO 하나), HH_PAIR_SCRIPT=surv|hunt (비면 game_autopilot, 끝없는 싸움 전장이면 surv; hunt의 전장 칸은 hunt).
 ## 줄: "[vs-game] <갈래> …" 처럼 표 바로 뒤에 갈래 이름. 읽기: tools/sim/pair_read.py
@@ -17,12 +17,20 @@ const ARMS := {
 	"arrow": {"HH_BOT_ARROW": "1"},
 	"bot22": {"ver": "v22"},  # 같은 사람의 봇 22 (BotVersion)
 	"bot221": {"ver": "v221"},  # 봇 22.1: 본 바닥을 잊지 않음 (BotFloorShown)
+	"bot23": {"ver": "v23"},  # 봇 23: 손과 눈 바로잡기 여덟 (BotVersion.AT_23)
+	"lift": {"ver": "v221", "HH_BOT_LIFT": "1"},  # 봇 23 손 (BotLift): 모으던 손을 떼야 튕긴다
+	"tap": {"ver": "v221", "HH_BOT_TAP": "1"},  # 톡이 모으기 시작을 늦춘다
+	"redash": {"ver": "v221", "HH_BOT_REDASH": "1"},  # 못 나간 내닫기를 다시
+	"hands": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1"},
+	"hands10": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_GAP": "0.10"},
+	"hands20": {"ver": "v221", "HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_GAP": "0.20"},
 	"shown": {"HH_BOT_SHOWN": "1"},  # 다른 판에 그 고침만
 	"resee": {"HH_BOT_RESEE": "1"},  # 봇 23 조각: 자세가 반격으로 바뀌면 새로 알아챔 (BotEyes.swapped)
 	"hidden": {"HH_BOT_HIDDEN": "1"},  # 봇 23 눈: 숨은 정보가 비키기에 안 샘 (BotSight)
 	"track": {"HH_BOT_TRACK": "1"},  # 겨눔을 늦게 따라가고 화면 밖은 모름 (BotSight)
 	"hear": {"HH_BOT_HEAR": "1"},  # 난 소리만 들음 (BotHear)
 	"eyes": {"HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1", "HH_BOT_RESEE": "1"},  # 넷 다
+	"walkhand": {"HH_BOT_WALKHAND": "1"},  # 걷는 손: 쥐는 시간·방향·끝 짐작 오차 (BotWalkHand)
 	"two": {"HH_BOT_TWO": "1"},  # 대장 둘 (BotTwoBoss)
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
@@ -41,6 +49,11 @@ static func hand_for(ver: String, seed_no: int, base: int, per: int) -> String:
 	@warning_ignore("integer_division")
 	var k := (seed_no - base) / (7 * maxi(per, 1))
 	return "%spersona%d" % [ver, BotPersona.PANEL[posmod(k, BotPersona.PANEL.size())]]
+
+
+## 순수: 이 칸에서 사람을 몇 자리 돌릴지 (칸 이름만으로 정해 나눠 돌려도 같다). 한 칸 안에서는 여전히 모두가 같은 판 수.
+static func turn_of(cell: String, on: bool) -> int:
+	return posmod(cell.hash(), BotPersona.PANEL.size()) if on else 0
 
 
 static func _env(key: String, other: String) -> String:
@@ -72,7 +85,9 @@ func _initialize() -> void:
 					push_error("[pair] 모르는 갈래나 도구: " + arm)
 					quit(1)
 					return
-				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), s, int(_env("HH_PAIR_BASE", "11")), int(_env("HH_PAIR_PER", "3"))), cell])
+				var per := int(_env("HH_PAIR_PER", "3"))
+				var seat := s + 7 * per * turn_of(cell, OS.get_environment("HH_PAIR_TURN") == "1")
+				_wait.append([arm, s, hand_for(_env("HH_PAIR_HAND", "v20"), seat, int(_env("HH_PAIR_BASE", "11")), per), cell])
 
 
 func _process(_dt: float) -> bool:

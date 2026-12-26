@@ -133,7 +133,7 @@ static func truth(what: Callable) -> Variant:
 
 
 static func dash(p: Player, dir: Vector2) -> bool:
-	return bool(truth(p.request_dash.bind(dir)))
+	return bool(truth(BotLift.dash.bind(p, dir)))
 
 
 ## 알아챈 예고 하나의 영역 안으로 보이나. plain = 넓이는 앞 봇처럼 진짜 (HIDDEN이 꺼졌을 때의 화살 비키기).

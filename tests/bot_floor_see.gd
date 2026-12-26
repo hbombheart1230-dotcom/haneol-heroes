@@ -155,7 +155,7 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if plan == "in":
 		return false
 	if plan == "out":
-		if dasher and inn > THROUGH_MIN and p.dash_distance >= d - inn and p.dash.can_consume() and p.request_dash(-dir):
+		if dasher and inn > THROUGH_MIN and p.dash_distance >= d - inn and p.dash.can_consume() and BotLift.dash(p, -dir):
 			c["ring_dash"] += 1  # 내닫아 띠를 건넘
 			return true
 		keep_out = true
@@ -165,7 +165,7 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if plan == "go_out" and not SimFloor.walkable(p, boss.global_position + dir * out) and inn > THROUGH_MIN:
 		go = -dir  # 바깥이 전장 밖이면 안쪽으로
 	if dasher and p.dash.can_consume():
-		p.request_dash(go)
+		BotLift.dash(p, go)
 	p.set_move_input(go)
 	return true
 
@@ -192,7 +192,7 @@ static func _fire(bot: StageSim, now: float) -> bool:
 		if dir == Vector2.ZERO:
 			return false
 		if not BotHands.b("walk") and p.dash.can_consume():
-			p.request_dash(dir)
+			BotLift.dash(p, dir)
 		p.set_move_input(dir)
 		return true
 	_fire_on = false

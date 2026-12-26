@@ -7,16 +7,24 @@ extends RefCounted
 
 const AT_22 := {"HH_BOT_ARROW": "1", "HH_BOT_TARGET": "mix", "HH_BOT_TWO": "1"}
 const AT_221 := {"HH_BOT_SHOWN": "1"}
+## 봇 23 = v23<손> (12-26): 사람이 못 하는 손놀림과 모를 정보를 막은 것. 이기는 수를 맞춘 것이 아니다.
+const AT_23 := {"HH_BOT_LIFT": "1", "HH_BOT_TAP": "1", "HH_BOT_REDASH": "1", "HH_BOT_HIDDEN": "1", "HH_BOT_TRACK": "1", "HH_BOT_HEAR": "1",
+	"HH_BOT_RESEE": "1", "HH_BOT_WALKHAND": "1"}
 
 
 ## 이 프로세스의 봇이 22판인가 (목록이 있으면 목록이 정한다).
 static func is_22() -> bool:
-	return _raw().begins_with("v22")
+	return _raw().begins_with("v22") or is_23()
 
 
 ## 22.1판인가 (22판의 것도 모두 켜진다).
 static func is_221() -> bool:
-	return _raw().begins_with("v221")
+	return _raw().begins_with("v221") or is_23()
+
+
+## 23판인가 (22.1판의 것도 모두 켜진다).
+static func is_23() -> bool:
+	return _raw().begins_with("v23")
 
 
 static func _raw() -> String:
@@ -25,13 +33,15 @@ static func _raw() -> String:
 
 
 static func ask(key: String) -> String:
-	return pick(OS.get_environment(key), key, is_22(), is_221())
+	return pick(OS.get_environment(key), key, is_22(), is_221(), is_23())
 
 
 ## 순수: 적은 값이 먼저, 안 적었으면 그 판의 값.
-static func pick(asked: String, key: String, at_22: bool, at_221 := false) -> String:
+static func pick(asked: String, key: String, at_22: bool, at_221 := false, at_23 := false) -> String:
 	if asked != "":
 		return asked
+	if at_23 and AT_23.has(key):
+		return String(AT_23[key])
 	if at_221 and AT_221.has(key):
 		return String(AT_221[key])
 	return String(AT_22.get(key, "")) if at_22 else ""

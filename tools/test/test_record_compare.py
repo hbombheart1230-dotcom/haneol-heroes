@@ -51,6 +51,17 @@ class RunScore(unittest.TestCase):
     def test_unknown_when_width_holds_zero(self):
         self.assertEqual([rs.verdict(-1, 1), rs.verdict(0.1, 1), rs.verdict(-1, -0.1)], ["모름", "가림", "가림"])
 
+    def test_people_are_the_blocks(self):
+        xs, who = [1.0] * 6 + [-0.1] * 6, [0] * 6 + [1] * 6  # 한 사람만 좋아진 결과: 판끼리는 가려도 사람끼리는 모름
+        self.assertGreater(rs.width(xs)[0], 0)
+        self.assertLess(rs.width_by(xs, who)[0], 0)
+        self.assertEqual(tuple(round(x, 6) for x in rs.without_one(xs, who)), (-0.1, 1.0))
+
+    def test_reads_who_played(self):
+        g = rs.read([self.LINE % ("", 11, "WIN", "80.0", 50, ""), (self.BOT % ("", 11)).replace("bot=x", "bot=v23persona17")])[""]
+        self.assertEqual(g[("st_1", "yi", 11)]["who"], 17)
+        self.assertEqual(rs.people(g, g, "x"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
