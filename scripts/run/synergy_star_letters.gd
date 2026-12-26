@@ -27,7 +27,9 @@ extends SynergyCall
 @export var sizes: PackedFloat32Array = PackedFloat32Array([170, 170, 230])
 ## 하늘에 모일 때 자모의 자리 (한글 짜임, ㄹ 기준 px)와 크기 (sizes의 몫). 짜임도 같은 몫으로 준다.
 @export var layout: PackedVector2Array = PackedVector2Array([Vector2(-70, -140), Vector2(68, -140), Vector2(0, 0)])
-@export var sky_scale: float = 0.62
+@export var sky_scale: float = 0.74
+## 하늘에 모인 글자의 밝기 (0 = 금빛, 1 = 흰빛): 누런 바닥에서도 '별'이 읽히게.
+@export var sky_heat: float = 0.55
 ## 머리와 글자 사이, 화면 위에서 비우는 폭 (체력 줄·시간), 화면 옆에서 비우는 폭 (px).
 @export var sky_gap: float = 16.0
 @export var sky_top: float = 160.0
@@ -48,10 +50,13 @@ extends SynergyCall
 @export var star_px: float = 26.0
 ## 별이 앉는 높이 (발에서 px), 줄에서 이만큼 안의 적이 맞는다 (px, 몸은 따로).
 @export var star_lift: float = 30.0
+## 영웅에서 이만큼 안에는 별이 앉지 않는다 (줄이 영웅을 덮지 않게, px).
+@export var star_clear: float = 100.0
 @export var line_reach: float = 48.0
 ## 먹 줄의 굵기, 그 속의 가는 흰빛 (px), 줄이 휘는 만큼 (길이의 몫: 곧으면 막대로 보인다).
-@export var ink_px: float = 18.0
-@export var core_px: float = 4.0
+@export var ink_px: float = 34.0
+@export var core_px: float = 3.0
+@export var core_alpha: float = 0.55
 @export var bow: float = 0.08
 @export_group("소리")
 @export var stamp_sfx: Array[StringName] = [&"gugak_pyeon", &"gugak_pyeon", &"gugak_big"]

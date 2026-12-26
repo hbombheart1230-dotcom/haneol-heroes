@@ -149,7 +149,7 @@ func _seat_sky() -> void:
 func _seat_stars() -> void:
 	var feet := PackedVector2Array()
 	for en in StrongestFoe.fair(ctx.enemies_in_radius(spots[-1], StrongestFoe.PICK), spots[-1]):
-		if en.health.is_alive():
+		if en.health.is_alive() and en.global_position.distance_to(ctx.player.global_position) >= eff.star_clear:
 			feet.append(en.global_position)
 	var out := StarPopFx.spread(feet, eff.apart, spots.size())
 	for p in spots:
@@ -231,7 +231,7 @@ func _show(i: int) -> void:
 		return
 	pic.position = place(i)
 	pic.scale = Vector2.ONE * lerpf(1.0, eff.sky_scale, risen(i)) * lerpf(1.0, 0.3, gone)
-	var heat := maxf(exp(-(age - eff.write) * 7.0) if age >= eff.write else 0.0, gone)  # 별에 가까울수록 희게
+	var heat := maxf(exp(-(age - eff.write) * 7.0) if age >= eff.write else 0.0, maxf(gone, risen(i) * eff.sky_heat))  # 별에 가까울수록 희게
 	for m: ShaderMaterial in [pic.material, (pic.get_child(0) as MeshInstance2D).material]:
 		m.set_shader_parameter("age", age)
 		m.set_shader_parameter("heat", heat)
@@ -272,7 +272,7 @@ func _draw() -> void:
 
 
 func _draw_light(c: Node2D) -> void:
-	_lines(eff.core_px, StarThread.WHITE).flush(c, StarThread.LINE)
+	_lines(eff.core_px, Color(StarThread.WHITE, eff.core_alpha)).flush(c, StarThread.LINE)
 	var out := StarThread.new()
 	var born := clampf(parted() * 2.0, 0.0, 1.0)
 	for i in stars.size():
