@@ -152,11 +152,11 @@ script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"ink_splash"
 auto = true
-word = "온 길이 먹빛"
-line = "먹이 더 넓고 짙게 번진다"
-title = "발묵 · 온 길이 먹빛"
-description = "같은 길의 먹이 훨씬 넓고 짙게
-번져 더 세게 친다"
+word = "붓끝에 핀 꽃"
+line = "붓끝이 갈라지며 꽃이 핀다"
+title = "발묵 · 붓끝에 핀 꽃"
+description = "먹길 끝이 여러 갈래로 갈라져
+꽃이 피고 더 세게 친다"
 icon = ExtResource("icon_ink_splash")
 color = Color(0.78, 0.8, 0.86, 1)
 max_stacks = 1

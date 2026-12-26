@@ -955,8 +955,8 @@ msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간�
 msgstr "As the ring ends, all 28 letters\nof his alphabet burst outward"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 온 길이 먹빛"
-msgstr "Ink Bloom · Flooded Path"
+msgid "발묵 · 붓끝에 핀 꽃"
+msgstr "Ink Bloom · Blooming Tip"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
@@ -1151,8 +1151,8 @@ msgstr "Crushes trapped foes 3 more times"
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
-msgid "같은 길의 먹이 훨씬 넓고 짙게\n번져 더 세게 친다"
-msgstr "The same path floods far wider\nand darker, and hits harder"
+msgid "먹길 끝이 여러 갈래로 갈라져\n꽃이 피고 더 세게 친다"
+msgstr "The stroke splits at its tip,\nblooms, and hits harder"
 
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
@@ -1475,14 +1475,14 @@ msgstr "Butterflies spread to others"
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
 
-msgid "먹이 더 넓고 짙게 번진다"
-msgstr "Ink spreads wider and darker"
+msgid "붓끝이 갈라지며 꽃이 핀다"
+msgstr "The brush tip splits into bloom"
 
 msgid "먹 방울이 튀어 번진다"
 msgstr "Ink drops splash out"
 
-msgid "온 길이 먹빛"
-msgstr "The path floods"
+msgid "붓끝에 핀 꽃"
+msgstr "Blooming tip"
 
 msgid "떨어진 무리에 화폭 하나 더"
 msgstr "A second scroll on a far crowd"

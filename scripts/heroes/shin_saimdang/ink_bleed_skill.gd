@@ -31,9 +31,11 @@ extends SkillDef
 ## 진하기와 마르는 빠르기 (DamageZone.art_alpha·art_dry). 거듭 번짐이 없으면 쓰지 않는다.
 @export var rebloom_ink: float = 0.7
 @export var rebloom_dry: float = 2.2
-@export_group("넓은 먹의 그림 (31: 웅덩이 수를 지키니 넓게 4장이 평평한 남색 덩어리가 됐다)")
-## 폭이 넓어 크게 겹치는 길에서는 양 끝 사이 웅덩이의 그림만 이만큼 옅게 (붓 결의 밝은 틈이 보이게). 판정은 그대로.
-@export var wide_mid_ink: float = 0.35
+@export_group("넓은 먹의 붓길 (32, SaInkPathFx: 사용자 12-26 \"너무 두꺼워지면 멋이 없더라\")")
+## 넓게 1장부터 진한 먹은 붓길 한 줄이고, 웅덩이의 그림은 이만큼만 옅게 깔린다 (양옆의 번짐 = 맞는 자리). 판정은 그대로.
+@export var wide_side_ink: float = 0.4
+## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 마무리 한 번에 채우는 몫 (넓게 0~4장, 1 = 그대로).
+@export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
 ## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
 ## 그림·소리만 (판정·피해는 그대로 웅덩이).
@@ -44,15 +46,11 @@ extends SkillDef
 @export var end_bloom_vfx: SkillVfxData
 @export var end_bloom_shake: float = 0.0
 @export var end_bloom_sfx: StringName = &""
-@export_group("완성 · 온 길이 먹빛 (32: 따로 튀던 보라 얼룩 넷 대신 29의 먹 하나가 커진다)")
-## 0보다 크면 완성: 같은 길의 먹이 wash_wide배 넓고 짙게 번진다. 얼룩이 치던 피해는 이 먹의 타(wash_hit배)와 마무리(wash_finale배)에 들어 있다.
+@export_group("완성 · 붓끝에 핀 꽃 (32: 따로 튀던 보라 얼룩 넷 대신, 같은 붓길의 끝이 더 갈라지고 길 끝의 먹 꽃이 오래 핀다)")
+## 0보다 크면 완성. 얼룩이 치던 피해는 이 먹의 타(wash_hit배)와 마무리(wash_finale배)에 들어 있다. 폭은 넓게 4장 그대로.
 @export var wash_hit: float = 0.0
 @export var wash_finale: float = 1.0
-@export var wash_wide: float = 1.25
-@export var wash_ink: float = 0.8  ## 겹치는 가운데 웅덩이의 그림 몫 (wide_mid_ink 대신)
-@export var wash_deep: float = 1.0 ## 웅덩이의 진하기 (rebloom_ink 대신)
-@export var wash_dry: float = 1.1  ## 마르는 빠르기 (rebloom_dry 대신: 짙은 채 오래 남는다)
-@export var wash_stay: float = 1.6 ## 먹 꽃이 남는 시간 배율
+@export var wash_stay: float = 1.6 ## 길 끝 먹 꽃이 남는 시간 배율
 @export_group("변형 (32, InkForms)")
 ## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성(wash)은 안 나온다.
 @export var spatter_ratio: float = 0.0
@@ -66,28 +64,40 @@ func _lay_width() -> float:
 	return maxf(minf(width, width_base * k), 1.0)
 
 
-## 완성의 넓고 짙은 먹인가 (고른 변형이 있으면 그쪽이 대신한다).
+## 완성인가 (고른 변형이 있으면 그쪽이 대신한다).
 func washed() -> bool:
 	return wash_hit > 0.0 and not InkForms.on(self)
 
 
-## 이 기술의 먹이 닿는 폭 (완성이면 wash_wide배).
-func ink_width() -> float:
-	return width * (wash_wide if washed() else 1.0)
+## 넓게를 고른 장 수 (두 줄 셈일 때만).
+func wide_cards() -> int:
+	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
-## 길의 먹 띠 (29의 그 띠, 완성이면 그만큼 넓게).
-func _strip(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
-	ctx.strip(a, b, vfx_impact.strip_width * vfx_impact.size_mult(vfx_level) * wash_wide if washed() and vfx_impact else -1.0)
+## 마무리 한 번의 배율: 좁아진 폭의 채움 × 완성의 몫.
+func finale_k() -> float:
+	return (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0) * (wash_finale if washed() else 1.0)
 
 
-## 길 위 웅덩이 하나 (i = 길에서 몇 번째, steps = 마지막 번호). 그림만: 크게 겹치면 양 끝 사이는 옅게.
-func _pool(ctx: SkillContext, dmg: float, i: int, steps: int, path: float) -> DamageZone:
+## 길의 먹: 29의 그 띠, 넓게 1장부터는 그 위에 붓길 한 줄. 앞 번짐의 붓길(line[0])은 걷힌다.
+func _strip(ctx: SkillContext, a: Vector2, b: Vector2, line: Array) -> void:
+	ctx.strip(a, b)
+	for old: Variant in line:
+		if is_instance_valid(old):
+			(old as SaInkPathFx).leave()
+	line.clear()
+	var path := SaInkPathFx.start(ctx, a, b, width, wide_cards(), washed(), duration)
+	if path:
+		line.append(path)
+
+
+## 길 위 웅덩이 하나 (그림만: 붓길이 있으면 옅게).
+func _pool(ctx: SkillContext, dmg: float) -> DamageZone:
 	var z := DamageZone.new()
 	z.ctx = ctx
-	z.radius = ink_width() * grow_from
+	z.radius = width * grow_from
 	if not is_equal_approx(grow_to, grow_from):
-		z.radius_end = ink_width() * grow_to
+		z.radius_end = width * grow_to
 	z.duration = duration
 	z.interval = interval
 	z.damage = maxi(roundi(dmg * (wash_hit if washed() else 1.0)), 1)
@@ -95,21 +105,17 @@ func _pool(ctx: SkillContext, dmg: float, i: int, steps: int, path: float) -> Da
 	if slow_start >= 0.0:
 		z.slow_end = slow_factor
 	z.color = fx_color
-	if i > 0 and i < steps and maxi(roundi(path / maxf(width, 1.0)), 1) < steps:
-		z.art_share = wash_ink if washed() else wide_mid_ink
-	if washed():
-		z.art_alpha = wash_deep
-		z.art_dry = wash_dry
+	if wide_cards() > 0:
+		z.art_share = wide_side_ink
 	return z
 
 
-## 완성이면 같은 먹 꽃이 먹의 폭만큼 크고 오래 (그림 한 벌만 미리 만들어 둔다).
+## 완성이면 길 끝의 같은 먹 꽃이 오래 핀다 (그림 한 벌만 미리 만들어 둔다).
 func _bloom_of(v: SkillVfxData) -> SkillVfxData:
 	if v == null or not washed():
 		return v
 	if not _grown.has(v):
 		var g := v.duplicate() as SkillVfxData
-		g.decal_size *= wash_wide
 		g.decal_time *= wash_stay
 		_grown[v] = g
 	return _grown[v]
@@ -127,23 +133,23 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		b = a + to.normalized() * maxf(to.length() + width * 0.5, min_length)
 	elif a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
-	_strip(ctx, a, b)  # 길을 따라 먹 번짐 띠
+	var line := []
+	_strip(ctx, a, b, line)  # 길을 따라 먹 번짐 띠
 	var steps := maxi(roundi(a.distance_to(b) / _lay_width()), 1)
 	var fin := {"stopped": false, "shook": false, "hit": {}}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
 	var wet: Array[DamageZone] = []  # 지금 짙은 번짐 (거듭 번지면 걷는다)
 	for i in steps + 1:  # 길을 따라 먹 웅덩이 여러 개
-		var z := _pool(ctx, damage, i, steps, a.distance_to(b))
+		var z := _pool(ctx, damage)
 		if finale_damage > 0 or finale_vfx:
 			z.on_end = _finale.bind(ctx, fin)
 		if rebloom > 0:
-			if not washed():
-				z.art_dry = rebloom_dry
+			z.art_dry = rebloom_dry
 			wet.append(z)
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
 	if InkForms.on(self):
 		InkForms.cast(self, ctx, a, b)
-	rebloom_waves(ctx, a, b, steps, wet)
+	rebloom_waves(ctx, a, b, steps, wet, line)
 	return SkillRun.instant(0)
 
 
@@ -160,10 +166,10 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if done.has(id) or not en.health.is_alive():
 				continue  # 넓어진 웅덩이가 겹쳐도 마무리는 적마다 한 번 (검토: 끝 반경에서 길 90%가 두 웅덩이 안)
 			done[id] = true
-			if ctx.hit(en, roundi(finale_damage * (wash_finale if washed() else 1.0)), false):
+			if ctx.hit(en, roundi(finale_damage * finale_k()), false):
 				n += 1
 	if finale_vfx:
-		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, vfx_level, z.cur_radius())
+		Feedback.vfx_burst(finale_vfx, at, Vector2.ZERO, vfx_level, z.cur_radius())
 	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
 		ctx.hit_stop(finale_stop)
@@ -177,7 +183,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 
 
 ## 거듭 번짐: 같은 길에 웅덩이를 rebloom_delay초 간격으로 rebloom번 더 (그림은 처음의 먹 띠를 다시). 반환: 예약한 번짐 수 (시험).
-func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: Array[DamageZone] = []) -> int:
+func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: Array[DamageZone] = [], line: Array = []) -> int:
 	if rebloom <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()
@@ -190,13 +196,12 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 				if is_instance_valid(w):
 					(w as DamageZone).no_art = true
 			wet.clear()
-			_strip(ctx, a, b)
+			_strip(ctx, a, b, line)
 			for i in steps + 1:
-				var z := _pool(ctx, dmg, i, steps, a.distance_to(b))
+				var z := _pool(ctx, dmg)
 				z.quiet_end = true  # 끝의 큰 한 번(검은 맞은 자국)은 29처럼 첫 번짐의 마무리에만
-				if not washed():
-					z.art_alpha = rebloom_ink
-					z.art_dry = rebloom_dry
+				z.art_alpha = rebloom_ink
+				z.art_dry = rebloom_dry
 				wet.append(z)
 				ctx.add_to_world(z, a.lerp(b, float(i) / steps)))
 	return rebloom
@@ -209,13 +214,12 @@ func blooms(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 	var host: Node = ctx.player.get_parent()  # 판 동안 남는 무대 (틱 시계: 멈춤·느려짐과 같이)
 	var n := maxi(bloom_count, 1)
 	var lv := vfx_level
-	var small := _bloom_of(bloom_vfx)
 	var big := _bloom_of(end_bloom_vfx)
 	for i in n:
 		var at := a.lerp(b, (i + 0.5) / n)
 		var k := i
 		TickDelay.after(host, bloom_gap * i, func() -> void:
-			Feedback.vfx_burst(small, at, b - a, lv)
+			Feedback.vfx_burst(bloom_vfx, at, b - a, lv)
 			if bloom_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(bloom_sfx, 0.0, 1.0 + 0.06 * k))
 	if end_bloom_vfx:
