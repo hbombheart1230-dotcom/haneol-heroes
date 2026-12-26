@@ -102,3 +102,18 @@ func test_the_pillar_swells_and_the_ground_with_it() -> void:
 	assert_float(p.swell()).is_equal_approx(1.5, 0.001)
 	p._t = 5.0
 	assert_float(p.swell()).is_equal(2.0)
+
+
+## 범위 규칙 (32): 변형의 기둥 둘레도 영웅에서 340 안의 적만 맞는다.
+func test_bystander_past_340_is_safe() -> void:
+	var rb := _build(GW, {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1, &"bolt_pillar": 1})
+	_foe(Vector2(300, 0), BOSS)
+	var close := _foe(Vector2(290, 50), SOLDIER)
+	var far := _foe(Vector2(350, 0), SOLDIER)
+	ctx.skill = rb.hero.kit.charge
+	var mark := FoeMark.on(enemies[0])
+	var rake := WaveRake.standalone(ctx, Vector2.ZERO, 0.05)
+	(ctx.skill as LightningSkill)._strike_at(ctx, rake, mark, 90.0, 20)
+	await _frames(30)
+	assert_int(_hits(close)).is_greater(0)
+	assert_int(_hits(far)).is_equal(0)
