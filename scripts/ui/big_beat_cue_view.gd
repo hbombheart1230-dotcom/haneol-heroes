@@ -114,6 +114,13 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	v._cam_left = true  # 당김 없음
 
 
+## 이 글(text)이 아직 떠 있으면 secs초 안에 걷는다: 이미 풀었는데 "화살표로!"가 남아 있었다 (12-28).
+static func fold(b: Enemy, text: String, secs: float) -> void:
+	var v := of(b)
+	if v and text != "" and v.stagger_word == text:
+		v._done = minf(v._done, secs)
+
+
 ## 연출 층을 만들어 우두머리에 건다 (남은 옛 연출은 먼저 걷는다).
 static func _make(b: Enemy, seconds: float, text: String) -> BigBeatCueView:
 	dismiss(b)

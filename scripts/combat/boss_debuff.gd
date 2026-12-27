@@ -242,7 +242,7 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
-	DashCue.attach(e, p, run)  # 내닫기로 푸는 것이면 화살촉 (난이도마다 HintRule)
+	DashCue.attach(e, p, run, b)  # 내닫기로 푸는 것이면 화살촉 (난이도마다 HintRule)
 	return true
 
 

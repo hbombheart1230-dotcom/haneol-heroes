@@ -24,3 +24,7 @@ extends Resource
 @export var dash_shot: float = 0.35
 ## 날아가는 몸(오이당)에는 더 가까이: 멀면 화면 아래로 먼저 빠져나갔다 (12-28).
 @export var fling_out: Vector2 = Vector2(40.0, 84.0)
+## 제 손으로 풀어낸 순간의 답 (12-28 처음 보는 눈 넷 "됐는지 모르겠다"): 화살촉이 앞으로 쏘아져 나가고 발밑에서 붓 획이 터진다. 0 = 없음 (초).
+@export var win_time: float = 0.36
+## 화살촉이 쏘아져 나가는 px · 터지는 획의 길이 px · 획의 수.
+@export var win_px: Vector3 = Vector3(230.0, 96.0, 7.0)

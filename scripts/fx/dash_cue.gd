@@ -26,21 +26,25 @@ var run: WeakRef
 var boss: WeakRef
 var hero: WeakRef
 var legs: LassoLegs
+var look: BossDebuffData
 var hint: HintRule
 var _held := 0.0  # 걸린 뒤 흐른 초
 var _t := 0.0
 var _n := 0
 var _way := Vector2.DOWN
 var _gone := -1.0
+var _win := -1.0  # 풀어낸 뒤 흐른 초 (-1 = 아직)
+var _spot := Vector2.ZERO  # 풀어낸 자리 (월드)
 
 
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
-static func attach(e: Enemy, p: Player, r: Object) -> DashCue:
+static func attach(e: Enemy, p: Player, r: Object, b: BossDebuffData = null) -> DashCue:
 	var rule := BossDebuff.hint(e)
 	if GameTime.clock.is_valid() or e.get_parent() == null or (count(r) <= 0 and not walks(r)) or rule.arrow(INF) <= 0.0:
 		return null
 	var c := DashCue.new()
 	c.hint = rule
+	c.look = b
 	c.run = weakref(r)
 	c.boss = weakref(e)
 	c.hero = weakref(p)
@@ -101,12 +105,19 @@ func _process(delta: float) -> void:
 		return
 	if _gone < 0.0 and (r == null or e == null or (not r is SlipField and BossDebuff.of(e) != r)):
 		_gone = _t
-	if _gone >= 0.0 and _t - _gone > FADE:
+		if _n > 0 and p.is_dashing():
+			_won(e, p)
+	if _win >= 0.0:
+		_win += delta
+	if _gone >= 0.0 and _t - _gone > FADE and (_win < 0.0 or _win > HintRule.DATA.win_time):
 		queue_free()
 		return
 	if _gone < 0.0:
 		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
+		var was := _n
 		_n = count(r)
+		if was > 0 and _n == 0 and freed(r, p):
+			_won(e, p)
 		var want := _want(e, p, r)
 		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
 			_way = want
@@ -116,8 +127,45 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 순수에 가까움: 화살촉이 걷힌 까닭이 영웅의 손인가 (저절로 끝난 것이 아니라).
+static func freed(r: Object, p: Player) -> bool:
+	return (r as Whiteout).backed() and (r as Whiteout).left >= SlipField.DRY if walks(r) else p.is_dashing()
+
+
+## 풀어냈다: 한 번만. 남은 글도 걷는다.
+func _won(e: Enemy, p: Player) -> void:
+	if _win >= 0.0 or HintRule.DATA.win_time <= 0.0:
+		return
+	_win = 0.0
+	_spot = legs.waist(p)
+	if e and look:
+		BigBeatCueView.fold(e, look.word, 0.25)
+
+
+## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 붓 획이 뒤로 부챗살처럼 터진다. 같은 그림 두 장이라 그리기는 그대로.
+func _draw_win() -> void:
+	var w := HintRule.DATA
+	var k := clampf(_win / w.win_time, 0.0, 1.0)
+	var go := ease(k, 0.3)
+	var a := 1.0 - smoothstep(0.55, 1.0, k)
+	var at := to_local(_spot)
+	var n := int(w.win_px.z)
+	for pass_i in 2:
+		var col := INK if pass_i == 0 else PALE
+		for i in n:
+			var way_i := (-_way).rotated((i - (n - 1) * 0.5) * 0.4)
+			var long := w.win_px.y * (0.75 + 0.25 * sin(i * 2.4)) * (1.0 - 0.45 * k)
+			InkPaint.stamp(self, InkPaint.STROKE, at + way_i * (26.0 + 84.0 * go + long * 0.5), way_i.angle(), Vector2(long + (10.0 if pass_i == 0 else 0.0), lerpf(22.0, 7.0, k) + (8.0 if pass_i == 0 else 0.0)), Color(col, col.a * a))
+	for pass_i in 2:
+		var col := INK if pass_i == 0 else PALE
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + _way * (90.0 + w.win_px.x * go), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
+
+
 func _draw() -> void:
 	var p := hero.get_ref() as Player
+	if _win >= 0.0 and _win <= HintRule.DATA.win_time:
+		_draw_win()
+		return
 	if p == null or _n <= 0:
 		return
 	var walk := walks(run.get_ref() as Object)

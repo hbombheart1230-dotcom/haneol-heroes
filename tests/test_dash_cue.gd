@@ -71,6 +71,38 @@ func test_any_direction_really_frees() -> void:
 			_drop()
 
 
+## 풀어낸 답(쏘아져 나가는 화살촉)은 내달아 풀었을 때 한 번만. 시간이 다 되어 끝난 것에는 없다. 그림이 다 나온 뒤 스스로 사라진다.
+func test_the_answer_only_for_the_hand() -> void:
+	for by_hand: bool in [true, false]:
+		var b := _open(load(WAKI), false, false)
+		player.global_position = b.global_position + Vector2(0, 260)
+		PlayerDash.cut(player)
+		var run := BossTether.new()
+		b.set_meta(BossDebuff.META, run)
+		var c: DashCue = auto_free(DashCue.new())
+		c.hint = HintRule.new(0, true)
+		c.run = weakref(run)
+		c.boss = weakref(b)
+		c.hero = weakref(player)
+		c.legs = LassoLegs.new(b)
+		c._n = 1
+		add_child(c)
+		c._process(0.1)
+		assert_float(c._win).is_equal(-1.0)
+		if by_hand:
+			player.dash.charges = 1
+			assert_bool(player.request_dash(Vector2.DOWN)).is_true()
+		b.remove_meta(BossDebuff.META)
+		c._process(0.1)
+		assert_bool(c._win >= 0.0).is_equal(by_hand)
+		c._process(DashCue.FADE + 0.02)
+		assert_bool(c.is_queued_for_deletion()).is_equal(not by_hand)
+		c._process(HintRule.DATA.win_time)
+		assert_bool(c.is_queued_for_deletion()).is_true()
+		PlayerDash.cut(player)
+		_drop()
+
+
 ## 사슬은 멀 때만: 가까우면 다른 수로 바꾸고, 제 거리면 그대로, 어떤 경우에도 멈춰 서지 않는다.
 func test_no_chain_in_the_face() -> void:
 	for last in [-1, 0, 5, 6]:

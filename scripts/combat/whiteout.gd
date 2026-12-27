@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if not _cued and _t > data.rise_time * CUE_AT and is_instance_valid(boss) and is_instance_valid(player):  # 앞이 다 막히기 전에 (33: "화살촉이 늦게 나와 앞 절반은 할 일을 모르겠다")
 		_cued = true
 		if data.dash_clear_px > 0.0 or data.lane_px.y > 0.0:
-			DashCue.attach(boss, player, self)
+			DashCue.attach(boss, player, self, data)
 	if not _told and _t > minf(data.rise_time, SAY_AT) and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
