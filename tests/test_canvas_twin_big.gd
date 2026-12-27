@@ -14,6 +14,8 @@ func _canvas(mode: int, wide: int, many: int) -> CanvasSkill:
 		var c := rb.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row[0] and u.weight > 0.0 and u.mods[0].target == &"charge")[0] as UpgradeDef
 		for i in int(row[1]):
 			rb.apply(c)
+	if mini(wide, many) >= SkillRows.full():
+		rb.apply(FormSides.base_of(rb.hero, &"charge"))  # 변형과 함께 얹히는 완성 (겹화폭)
 	return SkillGrowthData.get_default().scaled_def(rb.hero.kit.charge) as CanvasSkill
 
 
