@@ -152,6 +152,7 @@ void fragment() {
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
 			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
 			c = mix(ink.rgb, c * 1.05, smoothstep(0.02, 0.2, v + 0.1 * (n - 0.5))) * (0.86 + 0.28 * mark);  // 틈은 둘레 금의 먹빛, 밝은 면만 흙빛: 온통 갈색이면 오려 붙인 종이로 읽혔다 (33)
+			c = mix(c, top * (0.75 + 0.5 * n), 0.4 * fresh_soil);
 			c = mix(c, top * 1.12, edge);
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));

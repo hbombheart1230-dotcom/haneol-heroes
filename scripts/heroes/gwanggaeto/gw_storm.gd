@@ -203,22 +203,23 @@ func path_stroke(a: Vector2, b: Vector2, width: float = 0.0, full: bool = false)
 
 
 ## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 패는 이 한 획이 폭만큼 굵어지는 것뿐 (32, 사용자 "29의 붓 하나").
-func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false) -> void:
+func path_run(a: Vector2, b: Vector2, width: float = 97.0, stroke: Array = [], big: bool = false, k: float = 1.0) -> void:
 	_last_run = stroke if stroke else path_stroke(a, b, width)
-	_runs.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), GwStroke.kind(width, _last_run[1]), GwStroke.thick(GwStroke.run_w(width, _last_run[1]), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
+	_runs.put(_last_run[0], _now, 0.0, GwStroke.look(_last_run[1], width), GwStroke.kind(width, _last_run[1]), GwStroke.thick(minf(GwStroke.run_w(width, _last_run[1]) * k, THICKEST), width) + (BIG if big and width >= FILL_FROM else 0.0), 0.5)
 
 
 ## 거듭 치는 벼락 (한 번 더): 쾅에 앞서 타마다 같은 획이 가늘게 번쩍인다. 맞기 BEAT_LEAD초 앞서 부른다.
 ## hold = 다음 타까지 (초): 가지는 걷히고 가운데 줄기만 옅고 가늘게 남는다 (통째로 꺼지면 끊겨 보였다, 메인 12-27). 0이면 다음 타 전에 꺼진다.
 const BEAT_LEAD := 0.03
 const HOLD := 32.0  ## 굵기에 더하면 (셰이더): 번쩍인 뒤 줄기만 가는 줄로 남는다
+const THICKEST := 7.75  ## 셰이더의 굵기 칸(4분의 1 단위로 32까지)을 넘지 않게
 const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 0.1초 동안 한 뼘 더 굵다
 
 
-## k = 그 타의 굵기 배율 (남은 벼락: 칠 때마다 굵어진다).
-func path_beat(stroke: Array, width: float, hold: float = 0.0, k: float = 1.0) -> void:
+## k = 그 타의 굵기 배율, lead = 맞기 이만큼(초) 앞서 달리기 시작한다 (남은 벼락: 칠 때마다 굵고 묵직해진다).
+func path_beat(stroke: Array, width: float, hold: float = 0.0, k: float = 1.0, lead: float = BEAT_LEAD) -> void:
 	_last_run = stroke
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]), GwStroke.thick(GwStroke.beat_w(width, stroke[1]) * k, width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
+	_runs.put(stroke[0], _now, FALL - lead, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]), GwStroke.thick(GwStroke.beat_w(width, stroke[1]) * k, width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
@@ -265,18 +266,19 @@ func path_live(stroke: Array, beats: int) -> void:
 
 ## 남은 벼락의 n번째 타 (모두 beats번): 치는 수가 세어지게 갈수록 굵고, 칠 때마다 길바닥이 한 군데씩 뒤에서 앞으로 갈라져 남는다.
 ## 마지막은 길이 통째로 갈라져 달아오르고 돌이 튄다.
-const RISE: Array[float] = [0.6, 0.85, 1.1]
+const RISE: Array[float] = [0.45, 0.8, 1.15]
+const LEADS: Array[float] = [0.0, 0.02, 0.04]  ## 작은 것은 번쩍 하고, 클수록 길을 달려오는 것이 보인다
 func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beats: int) -> void:
 	if n == 0:
 		path_live(stroke, beats)
 	if n < beats - 1:
-		path_beat(stroke, width, 0.12, RISE[mini(n, RISE.size() - 1)])
+		path_beat(stroke, width, 0.12, RISE[mini(n, RISE.size() - 1)], LEADS[mini(n, LEADS.size() - 1)])
 		var at := a.lerp(b, (n + 0.6) / (beats - 1))
 		var left := (beats - 1 - n) * LIVE_BEAT + 0.35  # 마지막 타까지 남아 있다
-		_cracks.put(Transform2D(0.0, Vector2(width, width * SQUASH) * (0.5 + 0.1 * n), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, left, left)
+		_cracks.put(Transform2D(0.0, Vector2(width, width * SQUASH) * (0.45 + 0.2 * n), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, left, left)
 		_light(at, width * (0.8 + 0.3 * n), 0.14)
 		return
-	path_run(a, b, width, stroke, true)
+	path_run(a, b, width, stroke, true, 1.3)
 	path_burn(a, b, width, false, 1.1)
 	for k: float in [0.25, 0.75]:
 		_low_stones.put(_at(a.lerp(b, k)), _now, 0.0, 0, 0.7, 0.8, 0.8)

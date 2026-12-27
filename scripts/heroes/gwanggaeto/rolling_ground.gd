@@ -6,7 +6,7 @@ extends RefCounted
 
 const ROWS: Array[Vector2] = [Vector2(0.2, 0.5), Vector2(0.56, 0.97)]  ## 줄의 안팎 (맞는 끝의 몫)
 ## 줄마다 큰 판의 가운데 쪽(도, -90 = 화면 위)과 너비: 옥새가 누른 아래쪽은 비워 둔다.
-const TURNS: Array[PackedFloat32Array] = [[-148.0, -36.0], [-172.0, -92.0, -10.0]]
+const TURNS: Array[Array] = [[-148.0, -36.0], [-172.0, -92.0, -10.0]]
 const WIDTHS: Array[float] = [76.0, 60.0]
 const HIGH: Array[float] = [80.0, 150.0]  ## 줄마다 서는 높이 (px): 바깥 줄이 주연
 const RISE := 0.07
@@ -34,7 +34,7 @@ static func plan(reach: float, time: float, seal: Rect2 = Rect2()) -> Array[Brok
 
 ## 판 하나: 줄이 바퀴로 보이지 않게 크기·때가 저마다 어긋난다.
 static func _plate(row: int, i: int, reach: float, time: float) -> BrokenGround.Plate:
-	var mid := deg_to_rad(TURNS[row][i])
+	var mid := deg_to_rad(float(TURNS[row][i]))  # PackedFloat32Array 상수로 묶으면 다른 값으로 읽혔다 (33)
 	var half := deg_to_rad(WIDTHS[row]) * 0.5
 	var r0 := ROWS[row].x * reach * (1.0 + 0.05 * _odd(row + 3, i))
 	var r1 := ROWS[row].y * reach * (0.95 + 0.05 * _odd(row + 5, i))
@@ -44,6 +44,7 @@ static func _plate(row: int, i: int, reach: float, time: float) -> BrokenGround.
 	for k in ARC + 1:
 		p.shape.append(p.way.rotated(half * (2.0 * k / ARC - 1.0)) * r1 * (0.95 + 0.05 * _odd(row + k, i + 7)))
 	p.shape.append(p.way.rotated(half) * r0)
+	p.shape.append(p.way.rotated(0.15 * half * _odd(row, i)) * r0 * 0.86)  # 안쪽 변도 꺾인다 (곧은 줄이면 문짝으로 보였다)
 	for v in p.shape:
 		p.at += v / p.shape.size()
 	for v in p.shape:
