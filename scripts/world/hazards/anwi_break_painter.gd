@@ -88,7 +88,7 @@ func _crests(low: bool, alpha: float) -> void:
 			continue
 		var far := lerpf(d.reach.x * 2.0, d.reach.y * 1.6, _crest.phase[(i * 7 + 3) % d.crest.count])
 		var at := _slide(i, s, side, age, far) + _crest.shift[i]
-		var short := reds.squat(i, at, d.crest.size.y) if low else reds.now(i)  # 아래 층을 먼저 그리며 잰다
+		var short := reds.squat(i, at, d.crest.size.y)
 		if (near_lead(at, bodies, d.hero_clear, d.crest.size.y) or reds.is_low(i)) != low:
 			continue
 		if age >= life:

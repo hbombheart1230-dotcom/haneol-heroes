@@ -61,7 +61,8 @@ func late(delta: float) -> void:
 	_owed = left if _owe_left > 0.0 else PackedInt64Array()
 
 
-## 튕겨 오른 몸을 띄웠다 제 높이로 내린다 (쓰러지는 동작이 남는 몸만).
+## 튕겨 오른 몸을 띄웠다 제 높이로 내린다 (쓰러지는 동작이 남는 몸만). delta = 실제 시간: 쓰러지는 동작(EnemyDeathPose)도 실제 시간이라 느린 시간에도 녹기 전에 내린다.
+## INF = 바로 내린다 (장면이 치워질 때).
 func fly(delta: float) -> void:
 	for k in range(_air.size() - 1, -1, -1):
 		var one: Array = _air[k]
@@ -69,12 +70,16 @@ func fly(delta: float) -> void:
 		var was := minf(one[1] / d.fell_toss.y, 1.0)
 		one[1] += delta
 		var now := minf(one[1] / d.fell_toss.y, 1.0)
-		if en:
+		if en and en.is_inside_tree():
 			en.global_position += Vector2(one[2] * (now - was), -4.0 * d.fell_toss.x * (now * (1.0 - now) - was * (1.0 - was)))
-			if now >= 1.0:
-				en.z_index = one[3]
+			en.z_index = one[3] if now >= 1.0 else _air_z(one[3])
 		if en == null or now >= 1.0:
 			_air.remove_at(k)
+
+
+## 뜬 몸의 층: 솟은 그림 바로 위. 우두머리 필살 예고 동안은 제 층 (예고를 덮지 않게).
+func _air_z(own: int) -> int:
+	return ev.show_node.z_index + 1 if is_instance_valid(ev.show_node) and not ev.show_node.reds_big() else own
 
 
 ## 졸병 하나를 쓰러뜨린다. 뛰어올라 숨은 몸은 건너뛰고 (내려오면 다음 틱에 다시), 방패·일어나는 중의 배율은 거치지 않는다.
@@ -94,7 +99,7 @@ func _fell(en: Enemy) -> bool:
 	if d.fell_toss.x > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
 		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.2 if felled % 2 == 0 else -0.2), en.z_index])
 		if ev.show_node:  # 뜬 몸이 솟은 그림에 묻히지 않게 (붉은 예고 테보다는 아래)
-			en.z_index = ev.show_node.z_index + 1
+			en.z_index = _air_z(en.z_index)
 	felled += 1
 	ev.enemy_hits_total += 1
 	return true

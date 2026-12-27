@@ -94,8 +94,10 @@ func paint(part: int) -> void:
 	if part != AllyShow.Part.FIRE:
 		_view = show.view_now()
 		_ships()
-	if reds.tops(part):
-		_guns()
+	if part != AllyShow.Part.FIRE:
+		_guns(true)
+	if part != AllyShow.Part.HULL:
+		_guns(false)
 
 
 ## 물에 비친 어둠 → 포연 → 배 (포연이 배를 가리지 않아 날개 꼴이 또렷하다). 배 여덟 척은 그리기 한 번 (AllyShipMesh).
@@ -178,7 +180,11 @@ func _puff(region: Rect2, at: Vector2, ang: float, s: float, c: Color, t: float)
 
 
 ## 포구: 먹 연기 → 붓 불꽃 → 포탄 (같은 그림끼리 이어 그려 묶이게).
-func _guns() -> void:
+## low = 몸 아래 층: 영웅·적장 둘레나 붉은 예고 위의 포구 불·연기, 필살 예고 동안은 포탄까지 모두.
+func _guns(low: bool) -> void:
+	if reds.big and not low:
+		return
+	var bodies := reds.leads()
 	var n := d.slots.size() * 2
 	for pass_no in 3:
 		for j in n * 2:
@@ -187,6 +193,9 @@ func _guns() -> void:
 			if age < 0.0 or age > 1.0:
 				continue
 			var from := _gun(j % n, launch)
+			var under := reds.big or (pass_no < 2 and (SetPieceReds.near_lead(from, bodies, d.hero_clear, d.hero_clear) or reds.on_red(from, d.hero_clear)))
+			if under != low:
+				continue
 			var big := d.volley_scale if j >= n else 1.0
 			match pass_no:
 				0:
