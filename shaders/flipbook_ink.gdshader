@@ -55,6 +55,9 @@ uniform sampler2D burn_ramp : source_color, repeat_disable, filter_linear;
 // ⑤ 빛 한 층.
 uniform float glow = 0.0;
 uniform float glow_from = 0.6;
+// 색만 다시 칠하기 (FlipbookData.tone): 밝기로 띠에서 색을 찾는다.
+uniform bool use_tone = false;
+uniform sampler2D tone_tex : source_color, repeat_disable, filter_linear;
 uniform vec4 glow_color : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
 varying vec4 vcol;
@@ -87,6 +90,9 @@ void fragment() {
 		vec4 a = texture(TEXTURE, ua.xy) * ua.z;
 		vec4 b = texture(TEXTURE, ub.xy) * ub.z;
 		c = mix(a, b, mix_k) * vcol;
+	}
+	if (use_tone) {
+		c.rgb = texture(tone_tex, vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)), 0.5)).rgb;
 	}
 	float n = texture(noise_tex, luv * noise_uv).r;
 	float u = clamp(dot(luv - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);

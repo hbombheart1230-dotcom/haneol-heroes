@@ -120,7 +120,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var f := Feedback.instance
 	if a.kind == EnemyAttackData.Kind.CONE:  # 중장의 베기: 무기마다 다른 벤 자국 (이름 없는 부채꼴도), 휘두를 때마다 반대쪽으로
 		var cut := blade(fx, e.data.id, a.angle_degrees)
-		if cut and f and f.fx:
+		if cut and f and f.fx and not (fx.element_set() and fx.element_set().own_cone):
 			return BladeCutFx.cone(f.fx, cut, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir, a.radius,
 				a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
 	if h == null or f == null or f.fx == null:

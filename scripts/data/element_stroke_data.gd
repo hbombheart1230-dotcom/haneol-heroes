@@ -112,6 +112,8 @@ extends Resource
 @export var cut_size := Vector2(300, 120)
 @export var cut_at: float = 0.033
 @export var cut_life: float = 0.1
+## 붓털에 곱하는 색 (흰색 = 그대로).
+@export var cut_tint: Color = Color.WHITE
 
 
 func strokes(tier: int) -> int:
