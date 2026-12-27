@@ -9,6 +9,9 @@ extends RefCounted
 const HITS := &"pilsal_reflect_hits"
 const COUNT_AT := &"pilsal_reflect_count_at"  # 푸는 법 글 뒤 수 글로 바꾸는 때
 const HINT_SEC := 1.8
+## 지옥: 불이 꺼져 오는 화살 (화살 meta) · 이번 창에서 몇 번째인가 (대장 meta, 0부터).
+const DUD := &"pilsal_reflect_dud"
+const DUD_NTH := &"pilsal_reflect_dud_nth"
 const OVER := &"pilsal_reflect_over"
 const OVER_PX := 60.0
 ## 내닫는 몸이 불화살에 닿는 덤 (px): 곁에 왔을 때 옆·뒤로 내달아도 받아진다. AFTER_DASH = 막 끝난 내닫기도 받는 시간(초).
@@ -25,6 +28,9 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
 	e.remove_meta(BossPilsalAnswer.REFLECTED)
 	e.set_meta(HITS, 0)
+	e.remove_meta(DUD_NTH)
+	if not d.dud_shots.is_empty():
+		e.set_meta(DUD_NTH, d.dud_shots[mini(int(FightRng.f() * d.dud_shots.size()), d.dud_shots.size() - 1)])
 	PilsalReflectView.make(e, d.reflect_min_px)
 	if e.has_meta(BossPilsalAnswer.HINT_NOW):
 		e.set_meta(COUNT_AT, EnemyAttack.now_sec() + HINT_SEC)
@@ -108,6 +114,15 @@ static func _show(e: Enemy, d: PilsalAnswerData) -> void:
 		BigBeatCueView.stagger(e, Loc.t(d.hint) + "\n" + word if teach else word, secs, d.hint_px if teach else 76, 0.2)
 
 
+## 꺼진 화살에 내달았다: 재만 흩어진다. 되날아가지 않고 세지도 않는다.
+static func snuff(a: EnemyArrow) -> void:
+	for i in 3:
+		var way := a.direction.rotated((i - 1) * 0.7)
+		Feedback.vfx_stroke(a.global_position, a.global_position + way * (70.0 - 12.0 * absf(i - 1)), 15.0, 0.35, Color(0.34, 0.33, 0.32, 0.9))
+	if Feedback.instance:
+		Feedback.instance.play(&"mat_ink", 0.0, 0.7)
+
+
 ## 때가 된 답 탄을 영웅에게 쏜다.
 static func _shoot_due(e: Enemy) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.SHOTS_LEFT, 0))
@@ -128,6 +143,9 @@ static func _shoot_due(e: Enemy) -> void:
 	a.visual_scale = d.shot_scale
 	a.low_from = d.reflect_min_px
 	a.set_meta(BossPilsalAnswer.SHOT, true)
+	if d.count - n == int(e.get_meta(DUD_NTH, -1)):
+		a.set_meta(DUD, true)
+		a.set_meta(OVER, true)  # 못 받은 까닭을 말하지 않는다: 안 받는 것이 맞다
 	a.add_to_group(BossPilsalAnswer.GROUP)
 	e.get_parent().add_child(a)
 	if Feedback.instance:
@@ -135,5 +153,5 @@ static func _shoot_due(e: Enemy) -> void:
 
 
 static func clear(e: Enemy) -> void:
-	for k in [BossPilsalAnswer.SHOTS_LEFT, BossPilsalAnswer.REFLECTED, HITS, COUNT_AT]:
+	for k in [BossPilsalAnswer.SHOTS_LEFT, BossPilsalAnswer.REFLECTED, HITS, COUNT_AT, DUD_NTH]:
 		e.remove_meta(k)
