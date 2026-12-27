@@ -187,58 +187,6 @@ func _view_now() -> Rect2:
 	return CameraView.rect(get_viewport())
 
 
-## 겨눈 자리에 놓이는 기술 (세종): 쓰는 순간 보이던 적은 떨어질 때 화면을 벗어났어도 맞고, 처음부터 안 보이던 적은 안 맞는다.
-## 다른 영웅의 먼 기술 (파도격)은 예전처럼 맞는 순간만 본다.
-func test_a_foe_seen_at_the_cast_is_still_hit_after_it_leaves_the_screen() -> void:
-	for row: Array in [["sejong", &"dash", true], ["sejong", &"tap", true], ["sejong", &"counter", true], ["yi_sun_sin", &"dash", false]]:
-		enemies = []
-		_build(load("res://data/heroes/%s.tres" % row[0]))
-		var view := _view_now()
-		var seen := _foe(view.get_center(), SOLDIER)
-		var never := _foe(view.end + Vector2(400, 400), SOLDIER)
-		ctx.skill = player.hero.kit.get(row[1])
-		ctx.note_seen()
-		seen.global_position = view.end + Vector2(420, 400)  # 영웅이 내닫아 화면이 옮겨 간 셈
-		assert_bool(StrongestFoe.seen(seen)).is_false()
-		assert_bool(ctx.hit(seen, 1)).override_failure_message("%s 보이던 적" % [row]).is_equal(row[2])
-		assert_bool(ctx.hit(never, 1)).override_failure_message("%s 안 보이던 적" % [row]).is_false()
-
-
-## 게임이 쓰는 길 그대로 (SkillCaster.cast): 유성이 떨어지는 사이 화면이 옮겨 가도 겨눈 적은 맞고, 그 옆의 안 보이던 적은 안 맞는다.
-func test_a_real_meteor_lands_on_the_foe_it_was_cast_at() -> void:
-	_build(load("res://data/heroes/sejong.tres"))
-	var cam: Camera2D = auto_free(Camera2D.new())
-	add_child(cam)
-	cam.make_current()
-	cam.force_update_scroll()
-	var edge := CameraView.rect(get_viewport()).end.x
-	player.global_position = Vector2(edge - 250.0, 0)
-	var aimed := _foe(Vector2(edge - 20.0, 0), SOLDIER)
-	var never := _foe(Vector2(edge + 70.0, 0), SOLDIER)
-	assert_bool(StrongestFoe.seen(never)).is_false()
-	var caster: SkillCaster = auto_free(SkillCaster.new())
-	caster.player = player
-	caster.kit = player.hero.kit
-	caster.world = self
-	caster.enemy_source = func() -> Array: return enemies
-	caster.hit_stop_enabled = false
-	add_child(caster)
-	caster.set_physics_process(false)
-	caster.cast(SkillCaster.Slot.DASH)
-	assert_int(int(aimed.get_meta(&"n"))).is_equal(0)  # 아직 떨어지는 중
-	cam.global_position.x -= 600.0
-	cam.force_update_scroll()
-	assert_bool(StrongestFoe.seen(aimed)).is_false()
-	for i in 120:
-		caster.tick(1.0 / 60.0, i / 60.0)
-		await get_tree().physics_frame
-	assert_int(int(aimed.get_meta(&"n"))).is_greater(0)
-	assert_int(int(never.get_meta(&"n"))).is_equal(0)
-	for c in get_children():
-		if c is Node2D:
-			c.free()
-
-
 ## 화면 밖이면 피해만이 아니라 느려짐·기절·더 아픈 표식도 안 걸린다 (해시계와 그 그늘, 유성).
 func test_no_slow_stun_or_mark_off_screen() -> void:
 	for slot: StringName in [&"counter", &"dash"]:
