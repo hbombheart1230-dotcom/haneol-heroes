@@ -89,6 +89,7 @@ func test_warmed_before_the_fight() -> void:
 	for c: Array in [["limanju", CRACK], ["murongxi", PULL]]:
 		var found := FxWarmup.collect([load("res://data/vfx/enemy/%s_fx.tres" % c[0])])
 		assert_bool((found["flow"] as Array).has((load(c[1]) as RoadFxData).shader())).is_true()
+		assert_bool((found["flow"] as Array).has(IceSpikes.DRY)).is_equal(c[0] == "limanju")  # 마른 붓 송곳
 
 
 ## 옆 띠의 금은 돌진과 같은 쪽으로 달린다 (0.15초 늦게 터져 그때 대장은 저쪽 끝: 가까운 끝에서 그으면 거꾸로였다, 독립 검토 12-25).
@@ -317,7 +318,11 @@ func test_limanju_slam_freezes_the_aimed_spot() -> void:
 	assert_bool(BossElementFx.burst(e, slam, load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet)).is_true()
 	var ice: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is RoadFx)
 	var up: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is IceSpikes)
+	var paw := RoadFx.paw(load("res://data/vfx/road/limanju_paws.tres") as RoadFxData, Vector2(300, -40), 40.0, Vector2(3, 4))  # 사냥개 발밑: 개 밑에 가운데, 달리는 쪽으로 길쭉
 	Feedback.instance = was
+	assert_vector(paw.to_global(Vector2(paw.length * 0.5, 0))).is_equal_approx(Vector2(300, -40), Vector2.ONE)
+	assert_float(paw.global_transform.x.length() / paw.global_transform.y.length()).is_equal_approx(RoadFx.STRETCH * RoadFx.STRETCH, 0.01)
+	assert_float(absf(paw.global_transform.x.angle_to(Vector2(3, 4)))).is_less(0.26)
 	assert_int(ice.size()).is_equal(1)
 	assert_int(up.size()).is_equal(1)
 	assert_vector((up[0] as Node2D).global_position).is_equal(e.attack.target_point)

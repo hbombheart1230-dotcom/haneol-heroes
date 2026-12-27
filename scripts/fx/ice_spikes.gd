@@ -92,8 +92,8 @@ func _draw_rough(tall: float, fade: float) -> void:
 			var at := root + way * u + bend * u * u
 			for k: float in [-1.0, 1.0]:
 				pts.append(at - side * WIDE[j] * k)
-				uvs.append(Vector2(k, u))
-				cols.append(Color(s["seed"], s["tone"], 0.0, fade))
+				uvs.append(Vector2(k * WIDE[j], u))  # 끝이 뾰족한 세모에서도 두 옆면이 제 옆면이게 폭을 곱해 넘기고 셰이더에서 나눈다
+				cols.append(Color(s["seed"], s["tone"], WIDE[j], fade))
 			if j > 0:
 				var o := from + j * 2
 				idx.append_array([o - 2, o - 1, o, o - 1, o + 1, o])

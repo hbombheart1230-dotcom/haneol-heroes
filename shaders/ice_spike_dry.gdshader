@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 마른 붓으로 그은 얼음 송곳 (IceSpikes.roughen, 이만주 내려찍기 33): 옆면과 끝으로 갈수록 붓털이 갈라져 바닥이 비친다. 먹은 그늘 쪽 가장자리에만 얇게.
-// UV = (가로 -1..1, 뿌리 0 → 끝 1), COLOR = (씨앗, 밝기, 0, 옅음). 송곳 전부가 그리기 한 번.
+// UV = (가로 -1..1 × 폭, 뿌리 0 → 끝 1), COLOR = (씨앗, 밝기, 폭, 옅음). 송곳 전부가 그리기 한 번.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
@@ -19,7 +19,7 @@ float hair(vec2 p) {
 }
 
 void fragment() {
-	float v = UV.x;
+	float v = UV.x / max(c.b, 0.001);
 	float u = UV.y;
 	float bristle = hair(vec2(v * 0.115 + c.r * 7.3, u * 0.03 + c.r * 3.1));   // 길이 따라 뻗은 털 결
 	float fine = hair(vec2(v * 0.34 + c.r * 5.7, u * 0.07 - c.r * 2.3));

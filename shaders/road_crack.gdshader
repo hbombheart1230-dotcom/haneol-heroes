@@ -95,7 +95,12 @@ void fragment() {
 			float wedge = TAU / corners;
 			float part = (turn - k) * wedge;
 			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
-			rim += solid * min(half_px.y / 110.0, 1.0) * ((texture(noise_tex, px / 95.0 + seed).r - 0.5) * 34.0 + (texture(noise_tex, px.yx / 31.0 - seed).r - 0.5) * 14.0);  // 짙은 얼음의 둘레는 반듯한 다각형이 아니라 서리가 번진 끝
+			if (solid > 0.0) {  // 짙은 얼음의 둘레는 반듯한 다각형이 아니라 서리가 번진 끝
+				float k_px = solid * min(half_px.y / 110.0, 1.0);
+				float frost = texture(noise_tex, px.yx / 31.0 - seed).r;
+				rim += k_px * ((texture(noise_tex, px / 95.0 + seed).r - 0.5) * 34.0 + (frost - 0.5) * 14.0);
+				rim = min(rim, min(half_px.x - abs(mid.x), half_px.y - abs(mid.y)) - k_px * frost * 14.0);  // 그림 네모의 끝에서 곧게 잘리지 않게
+			}
 		} else {
 			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
 			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
