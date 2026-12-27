@@ -301,3 +301,22 @@ func test_the_four_strikes_grow() -> void:
 	for n in 3:
 		assert_float(thick[n]).override_failure_message(str(thick)).is_less(thick[n + 1] - 2.0)
 	assert_int(s._cracks.live()).is_equal(3)
+
+
+## 벽력돌파 완성: 앞 타들은 차츰 굵어지고 마지막 쾅이 뚜렷이 가장 굵다. 첫 타도 넷째 장의 타보다 가늘지 않고, 완성 전은 그대로다.
+func test_the_finished_dash_swells_to_the_last() -> void:
+	for w: float in [142.0, 160.0, 190.0]:
+		var s := _storm()
+		var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+		var thick := []
+		for i in 5:
+			s.path_beat(GwStroke.again(stroke, i, w), w, 0.12, GwStroke.swell(stroke, i, 6))
+			thick.append(fmod(floorf(s._runs.data[i].a), GwStorm.HOLD))
+		s.path_run(Vector2.ZERO, Vector2(260, 0), w, GwStroke.again(stroke, 5, w), true, GwStroke.swell(stroke, 5, 6))
+		thick.append(fmod(floorf(s._runs.data[5].a), GwStorm.HOLD))
+		assert_bool(s._runs.data[5].a >= GwStorm.BIG).is_true()  # 굵기가 표시를 넘지 않았다
+		for i in 5:
+			assert_float(thick[i]).override_failure_message(str(thick)).is_less_equal(thick[i + 1])
+		assert_float(thick[5]).override_failure_message(str(thick)).is_greater(thick[4] * 1.3)
+		assert_float(thick[0]).is_greater_equal(roundf(GwStroke.beat_w(w) * 4.0))
+	assert_float(GwStroke.swell([Transform2D(), 1], 5, 6)).is_equal(1.0)
