@@ -127,7 +127,19 @@ static func rows(s: BladeStormSkill, n: int) -> int:
 
 ## 줄 j의 영웅으로부터 거리 (px).
 static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
-	return lerpf(l.row_near, s.radius * l.row_far_k, float(j) / maxf(r - 1, 1))
+	var w := wave_of(s, j, r)  # 긴 칼바람: 줄 묶음이 앞으로 다 나가면 다시 영웅 앞에서 (12-28 메인), 완성은 한 묶음
+	return lerpf(l.row_near, s.radius * l.row_far_k, float(w.x) / maxf(w.y - 1, 1))
+
+
+## 줄 j가 몇째 묶음에서 몇째인가 [묶음 안 번호, 그 묶음 줄 수]. 완성은 한 묶음, 긴 칼바람(줄 모드)은 줄 8 미만 둘·그 이상 셋 (벤 수·총 피해는 그대로, 나눠 그리기만).
+static func wave_of(s: BladeStormSkill, j: int, r: int) -> Vector2i:
+	var waves := 1
+	if s.is_line():
+		waves = 2 if r < 8 else 3
+	var w := mini(j * waves / maxi(r, 1), waves - 1)
+	var first := int(ceil(float(w * r) / waves))
+	var nxt := int(ceil(float((w + 1) * r) / waves)) if w < waves - 1 else r
+	return Vector2i(j - first, maxi(nxt - first, 1))
 
 
 ## 시각 t의 잔 칼 판정이 닿는 거리: 그 시각까지 그어진 가장 먼 줄까지 (쌓인 데 전부). 첫 줄 전엔 첫 줄까지.
@@ -164,6 +176,11 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	var tilt := deg_to_rad(l.row_tilt) * (1.0 if j % 2 == 0 else -1.0) * lerpf(0.8, 1.0, _seq(j, 0.618034))  # 자로 댄 동심원이 되지 않게
 	a = mid + (a - mid).rotated(tilt) + shift
 	b = mid + (b - mid).rotated(tilt) + shift
+	if s.is_line() and a.distance_to(b) < l.line_min_w:  # 12-28: 가까운 줄은 폭 line_min_w (그림과 판정이 같이 넓어진다, 먼 쪽은 그대로)
+		var m2 := (a + b) * 0.5
+		var half_v := (b - a).normalized() * l.line_min_w * 0.5 if a != b else dir.orthogonal() * l.line_min_w * 0.5
+		a = m2 - half_v
+		b = m2 + half_v
 	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	if j % 2 == 1:
 		return [b, a, bend, dir]

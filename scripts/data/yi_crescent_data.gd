@@ -76,3 +76,4 @@ extends Resource
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
 @export var len_radius: float = 340.0
+@export var line_min_w: float = 160.0  ## 긴 칼바람(줄 모드) 한 줄의 가장 좁은 폭 (px, 가까운 쪽이 좁아 안 보이던 것)
