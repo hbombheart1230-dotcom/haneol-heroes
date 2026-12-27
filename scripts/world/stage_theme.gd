@@ -41,6 +41,8 @@ func entry_line(hero_name: String) -> String:
 ## background_path가 있으면 쓰지 않는다. 비면 지금 그대로. 되풀이 한 칸 크기(월드 px).
 @export var floor_tile: Texture2D
 @export var floor_tile_px: float = 1024.0
+## 결 그림에 입히는 빛. 투명하면 floor_base (회색 결), 흰색이면 그림 제 색 그대로 (전장 지도에서 뗀 바닥, 12-27).
+@export var floor_tile_tint: Color = Color(0, 0, 0, 0)
 ## 흩뿌리는 소품을 전장 가장자리에서 이만큼 띄운다 (지도 가장자리 그림과 겹치지 않게).
 @export var prop_inset: float = 0.0
 ## 지도에 그려진 막히는 것들 (월드 x, y, 반지름). tools/art/make_backgrounds.py가 원본 픽셀에서 옮긴다.
