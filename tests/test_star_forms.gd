@@ -45,6 +45,58 @@ func test_completion_without_a_form_still_redraws() -> void:
 	assert_bool(StarForms.picked(r.s)).is_false()
 
 
+## 줄이 가늘어진 몫: 졸병만 넓게 장 수마다, 거듭 긋는 완성은 조금 더. 대장·0장과 많이만은 그대로.
+func test_the_thin_line_keeps_its_share() -> void:
+	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
+	var one := PackedInt32Array([1000])
+	var d := StarFormData.get_default()
+	var r := _finish(&"", [[Vector2(40, 0), SOLDIER], [Vector2(-40, 0), BOSS]])
+	assert_int(StarForms.line_share(r.s, r.foes[0], one)[0]).is_equal(roundi(1000 * d.line_by_wide[3] * d.line_crowd))
+	assert_int(StarForms.line_share(r.s, r.foes[1], one)[0]).is_equal(1000)
+	for cards: Dictionary in [{}, {&"star_more": 2}]:
+		assert_array(StarForms.line_share(_build(SJ, cards).hero.kit.charge as ConstellationSkill, r.foes[0], one)).is_equal(one)
+
+
+## 별 줄은 가늘어도 마지막 땅 갈라짐은 31 크기 그대로 (사용자 12-26), 그림과 맞는 곳이 같다. 0장은 별 줄과 같다.
+func test_the_cracked_ground_keeps_its_31_size() -> void:
+	SkillGrowthData.mode = 1
+	var want := [62.0, 83.0, 111.0, 148.0, 197.0]
+	for n in 5:
+		var s := SkillGrowthData.get_default().scaled_def(_build(SJ, {&"star_dmg": n} if n > 0 else {}).hero.kit.charge) as ConstellationSkill
+		assert_float(StarForms.seam_width(s)).is_equal_approx(want[n], 0.6)
+		var hold := ConstellationHold.new(s, ctx, PackedVector2Array(PTS), 1.2)
+		if hold._art:
+			assert_float(hold._art.width).is_equal_approx(want[n] + s.line_edge_px * 2.0, 0.6)
+
+
+## 완성의 그림 (메인 12-26): 금빛 살·갈색 조각 없이, 흰 붓빛은 절반 넓이로 영웅 밖에서. 0장은 29 그대로, 변형도 짝패의 사본도 완성.
+func test_the_finish_drops_the_fans_and_shards() -> void:
+	SkillGrowthData.mode = 0  # 보통: 한 줄 석 장이면 다 찬다
+	var bare := _build(SJ, {}).hero.kit.charge as ConstellationSkill
+	assert_bool(StarForms.finished(bare)).is_false()
+	assert_int(bare.effective_hit_style()).is_equal(bare.hit_style)
+	for form: StringName in [&"", &"star_pop", &"star_gather"]:
+		var s := _finish(form, []).s as ConstellationSkill
+		assert_bool(StarForms.finished(s)).is_true()
+		assert_bool(StarForms.finished(s.duplicate())).is_true()
+		assert_int(s.effective_hit_style()).is_equal(6)
+	var l := bare.link_light
+	assert_float(l.finish_link.strip_light.bleed_k).is_equal_approx(l.link.strip_light.bleed_k * 0.5, 0.01)
+	assert_bool(l.on_link(Vector2.ZERO, Vector2(80, 0), 0, 1.0, Vector2.ZERO, true)).is_false()
+	assert_bool(l.on_link(Vector2.ZERO, Vector2(200, 0), 0, 1.0, Vector2.ZERO, true)).is_true()
+	var fx: StarRayFx = auto_free(StarRayFx.new())
+	fx.add(Vector2.ZERO, 100.0, 0.0, false)
+	assert_int(fx.ray_count()).is_equal(0)
+	assert_int(fx.spark_count()).is_greater(0)
+
+
+## 유성 완성: 곧게 솟는 금빛 줄기 없음, 돌은 그대로.
+func test_the_meteor_lands_without_straight_streaks() -> void:
+	var m := SJ.kit.dash as MeteorSkill
+	assert_bool(m.land_hit.jets).is_false()
+	assert_bool(m.land_hit.chips).is_true()
+
+
 func test_pop_hits_many_once_each() -> void:
 	var foes := []
 	for p in PTS:
@@ -128,3 +180,59 @@ func test_pop_is_weaker_on_bosses() -> void:
 	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(110, 0), SOLDIER]])
 	_run(r.fx, 4.0)
 	assert_int(int(r.foes[0].get_meta(&"raw"))).is_less(int(r.foes[1].get_meta(&"raw")) / 2)
+
+
+## 고른 것은 완성에 더해진다 (메인 12-27): 실제로 쏘면 갈라진 땅이 완성과 같은 폭으로 남되 그림만. 금빛 고동은 한 방이 터질 때 한 번, 그 뒤 옅어지며 걷힌다. 조금 모아도 한 방까지는 기다린다.
+func test_the_cracked_ground_stays_and_glows_with_the_blow() -> void:
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var was := ctx
+	for form: StringName in [&"star_pop", &"star_gather"]:
+		for charge: float in [1.0, 0.0]:
+			var why := "%s %.0f" % [form, charge]
+			var s := _build(SJ, FULL.merged({form: 1})).hero.kit.charge as ConstellationSkill
+			ctx.fx = was.fx
+			enemies.clear()
+			var foe := _foe(Vector2(120, 0), BOSS)
+			ctx.skill = s
+			var run := s.cast(ctx, charge) as ConstellationSkill.StarChainRun
+			var t := 0.0
+			while run.hold == null and t < 8.0:
+				run.tick(DT)
+				t += DT
+			assert_object(run.hold).override_failure_message(why).is_not_null()
+			assert_bool(run.hold.quiet and run.announce_early).override_failure_message(why).is_true()
+			assert_object(run.hold._art).override_failure_message(why).is_not_null()
+			assert_float(run.hold._art.width).is_equal_approx(StarForms.seam_width(s) + s.line_edge_px * 2.0, 0.1)
+			assert_object(run.form).override_failure_message(why).is_not_null()
+			run.form.set_physics_process(false)
+			var n := int(foe.get_meta(&"n"))
+			var glow := []
+			var beat := run.hold._art._beat
+			t = 0.0
+			while not run.hold.done() and t < 6.0:
+				var hits := run.hold.tick(DT)
+				assert_int(hits).is_equal(0)
+				if is_instance_valid(run.hold._art) and run.hold._art._beat < beat:
+					glow.append(StarForms.landed(run.form))
+					run.hold._art._beat = beat
+				if not run.hold.flashed:
+					assert_int(int(foe.get_meta(&"n"))).override_failure_message(why).is_equal(n)  # 땅은 아무도 안 친다
+					run.form._physics_process(DT)
+				t += DT
+			assert_array(glow).override_failure_message(why).is_equal([true])
+			assert_int(run.hold.pulses).is_equal(0)
+			assert_float(t).override_failure_message(why).is_less(3.0)
+			run.cancel()
+			await get_tree().process_frame
+
+
+## 모일수록 줄은 짧아지고, 닿는 순간 별이 모두 그 적의 몸에 있다.
+func test_the_gathered_line_ends_on_the_foe() -> void:
+	var r := _finish(&"star_gather", [[Vector2(40, 0), BOSS]])
+	var fx: StarGatherFx = r.fx
+	_run(fx, fx.d.wait)
+	var far := fx.spot(0).distance_to(fx.heart())
+	_run(fx, fx.strike_at() - fx.d.wait - DT * 0.5)
+	for i in fx.pts.size():
+		assert_float(fx.spot(i).distance_to(fx.heart())).is_less(far * 0.35 + 1.0)

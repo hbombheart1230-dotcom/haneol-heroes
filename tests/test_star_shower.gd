@@ -281,11 +281,12 @@ func test_values_are_data_and_not_seal_red() -> void:
 	assert_int(SkillGrowthData.get_default().hit_props.count("splash_radius")).is_equal(1)
 
 
-## 다른 기술은 그만두지 않는다 (기본 SkillRun.cancel = false): 구역 넘기에도 예전처럼 이어진다.
-func test_other_runs_are_not_cancelled() -> void:
+## 다른 기술도 기본으로 그만둔다 (32: 넘긴 뒤 옛 타와 거짓 발동 알림이 다시 나왔다). 이미 끝난 진행은 그만둔 것이 아니다.
+func test_other_runs_are_cancelled_too() -> void:
 	var r := SkillRun.new()
-	assert_bool(r.cancel()).is_false()
-	assert_bool(r.finished).is_false()
+	assert_bool(r.cancel()).is_true()
+	assert_bool(r.finished and r.cancelled).is_true()
+	assert_bool(SkillRun.instant(1).cancel()).is_false()
 
 
 ## 유성 터짐은 세종 전용 금빛 별가루 (대시 유성 터짐과 따로, 먹 연기는 아주 옅게·작게, 붉은 인주 없음).

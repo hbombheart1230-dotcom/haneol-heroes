@@ -241,8 +241,7 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 	if band_gap > 0.0:
 		offs = GlyphRows.seats(offs, vfx_level)
 		n = offs.size()
-		if not inner.has_meta(&"boosted") and GlyphRows.boost_inner(inner, vfx_level, n + 1):  # 31: 안쪽 줄 글자도 키워 두 줄이 한 기술로 보이게
-			inner.set_meta(&"boosted", true)
+		GlyphRows.spread_inner(inner, vfx_level)
 	for k in n:
 		var o := OrbitGlyphs.new()
 		o.ctx = ctx
@@ -311,6 +310,7 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 			pr.speed = 0.0 if w else burst_speed  # 써지는 동안 제자리 (판정 끔), 다 써지면 GlyphWriter가 놓아 준다
 			pr.lifetime = burst_life + hold
 			pr.pierce = true
+			pr.view_only = only_seen()  # 글자도 화면 안의 적만
 			pr.damage = burst_damage
 			pr.glyph = ch
 			pr.glyph_px = burst_px

@@ -52,7 +52,7 @@ static func _root(ctx: SkillContext, from: Enemy) -> Enemy:
 		return from
 	var best: Enemy = null
 	for e in StrongestFoe.fair(ctx.enemies_in_radius(home, REACH), home):
-		if _open(e) and (best == null or e.global_position.distance_squared_to(from.global_position) < best.global_position.distance_squared_to(from.global_position)):
+		if open(e) and (best == null or e.global_position.distance_squared_to(from.global_position) < best.global_position.distance_squared_to(from.global_position)):
 			best = e
 	return best
 
@@ -65,7 +65,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 	var at := from.global_position
 	var home := ctx.player.global_position
 	var foes := StrongestFoe.fair(ctx.enemies_in_radius(home, REACH), home).filter(func(e: Enemy) -> bool:
-		return e != from and _open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(at) <= REACH)
+		return e != from and open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(at) <= REACH)
 	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
 	var bitten := 0
@@ -92,7 +92,7 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 static func _store(s: CritterSkill, ctx: SkillContext, from: Enemy) -> void:
 	var to: Enemy = null
 	for e: Enemy in [from] + ctx.enemies_in_radius(ctx.player.global_position, REACH):
-		if not _open(e) or not _fair(e, ctx.player.global_position) or not CritterSwat.is_boss_tier(e) or not e.health.damageable:
+		if not open(e) or not _fair(e, ctx.player.global_position) or not CritterSwat.is_boss_tier(e) or not e.health.damageable:
 			continue
 		if to == null or CritterPile.rank(e) > CritterPile.rank(to) or (CritterPile.rank(e) == CritterPile.rank(to) and CritterPile.held(ctx.player, e) > CritterPile.held(ctx.player, to)):  # 계급이 같으면 모으던 쪽에 이어서
 			to = e
@@ -193,7 +193,7 @@ static func _scatter(ctx: SkillContext, f: Enemy, wave: Dictionary, home: Vector
 	wave["off"] = true
 	var to: Enemy = null
 	for e: Enemy in StrongestFoe.fair(ctx.enemies_in_radius(f.global_position, BESIDE), home):
-		if e != f and _open(e) and not CritterSwat.is_boss_tier(e) and (to == null or e.global_position.distance_squared_to(f.global_position) < to.global_position.distance_squared_to(f.global_position)):
+		if e != f and open(e) and not CritterSwat.is_boss_tier(e) and (to == null or e.global_position.distance_squared_to(f.global_position) < to.global_position.distance_squared_to(f.global_position)):
 			to = e
 	if to:
 		wave["to"] = weakref(to)
@@ -224,7 +224,7 @@ static func _alive(e: Enemy) -> bool:
 
 
 ## 나비가 갈 만한 적: 살아 있고, 숨지 않았고, 목책 같은 세움 것이 아니다 (StrongestFoe와 같게).
-static func _open(e: Enemy) -> bool:
+static func open(e: Enemy) -> bool:
 	return _alive(e) and not EnemyLeap.is_hidden(e) and (e.data == null or e.data.auto_target)
 
 

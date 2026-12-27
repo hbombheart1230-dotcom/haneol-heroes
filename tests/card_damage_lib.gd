@@ -1,0 +1,89 @@
+extends RefCounted
+## 패 피해 표 (12-25 메인 "패를 받았는데 약해지는 칸이 있나"): 기술마다 0장·많이 n·넓게 n·완성을 같은 자리·같은 씨앗에서 내어 한 번 쓸 때의 피해를 견준다.
+## 떼 = 졸병 열둘 (안 죽음, 걸어옴, 밀림·띄움 그대로), 대장 = 묶임이 안 먹는 우두머리 하나 (안 죽음, 서 있음). 결과는 [card-dmg] 줄, 값 확인은 하지 않는다.
+
+const Bal := preload("res://tests/hero_balance_lib.gd")
+const BOSS := preload("res://data/enemies/waegun_commander.tres")
+const HP := 100000000
+const CASTS := 3      ## 이어서 세 번 (세 번째마다 나오는 완성, 다시 쓰면 되짚는 완성도 들어가게)
+const EACH := 3.0     ## 한 번에 보는 초 (감전 지대 2.5초까지)
+const SEEDS := [11, 23, 37, 41, 53, 67, 79, 83, 97, 101, 113, 127]
+const ROWS := {
+	"yi_sun_sin": {"tap": ["haeryong_wide", "haeryong_deep"], "dash": ["pado_long", "pado_more"], "charge": ["haeil_big", "haeil_more"], "counter": ["counter_power", "counter_more"]},
+	"gwanggaeto": {"tap": ["quake_wide", "quake_heavy"], "dash": ["trail_wide", "trail_power"], "charge": ["bolt_wide", "bolt_more"], "counter": ["conq_wide", "conq_power"]}}
+const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
+
+
+static func table(suite: Node, id: String, mode: int) -> void:
+	var n := SkillGrowthData.get_default().row_full_by_mode[mode]
+	var states := [["0", 0, 0]]
+	for i in n:
+		states.append(["많이%d" % (i + 1), 0, i + 1])
+	for i in n:
+		states.append(["넓게%d" % (i + 1), i + 1, 0])
+	states.append(["완성", n, n])
+	for slot: String in SLOTS:
+		for st: Array in states:
+			for target in ["떼", "대장"]:
+				var out := []
+				var hits := 0
+				var casts := 0
+				for sd: int in SEEDS:
+					var r := await one(suite, id, mode, slot, st[1], st[2], target, sd)
+					out.append(r[0])
+					hits += r[1]
+					casts += r[2]
+				print("[card-dmg] hero=%s mode=%d slot=%s state=%s target=%s hits=%.2f casts=%d dmg=%s" % [id, mode, slot, st[0], target,
+					float(hits) / (CASTS * SEEDS.size()), casts, ",".join(out.map(func(v: float) -> String: return "%.2f" % v))])
+
+
+## 반환 [한 번에 준 피해, 맞은 수, 시전 수].
+static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int) -> Array:
+	var rig = await Bal.make(suite, id, {"level": 1, "stacks": {}}, sd, 0.2)
+	SkillGrowthData.mode = mode
+	SkillGrowthData.top_open = mode > 0
+	CardFree.cap_all = SkillGrowthData.get_default().cap_normal
+	for k in 2:
+		for i in [wide, many][k]:
+			rig.build.apply(BossRush.find(rig.build.hero, StringName(ROWS[id][slot][k])))
+	var started := [0]
+	var hits := [0]
+	rig.caster.skill_started.connect(func(s: int, _d: SkillDef) -> void:
+		if s == SLOTS[slot]:
+			started[0] += 1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sd
+	for c in CASTS:
+		for e in rig.list:
+			if is_instance_valid(e):
+				e.free()
+		rig.list.clear()
+		rig.p.global_position = Vector2.ZERO
+		rig.p.velocity = Vector2.ZERO
+		for e: Enemy in _foes(rig, target, rng):
+			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+			rig.list.append(e)
+		rig.caster.reset_cooldown(SLOTS[slot])
+		rig.solo(SLOTS[slot], EACH)
+	var got := float(rig.total()) / CASTS
+	rig.teardown()
+	return [got, hits[0], started[0]]
+
+
+static func _foes(rig, target: String, rng: RandomNumberGenerator) -> Array:
+	if target == "대장":
+		var b := UnframedBoss.of(BOSS).duplicate() as EnemyData
+		b.max_hp = HP
+		b.move_speed = 0.0
+		b.attack = null
+		var e: Enemy = rig.enemy(b, Vector2.from_angle(-PI * 0.5 + rng.randf_range(-0.5, 0.5)) * rng.randf_range(60.0, 130.0))
+		e.phase_invuln = 0.0
+		return [e]
+	var d := rig._soldier.duplicate() as EnemyData
+	d.max_hp = HP
+	d.attack = null
+	var out := []
+	for i in 12:  # 앞쪽에 몰린 떼 (한 놈이 늘 앞 가까이)
+		var at := Vector2.from_angle(-PI * 0.5 + (0.0 if i == 0 else rng.randf_range(-1.7, 1.7))) * (55.0 if i == 0 else rng.randf_range(60.0, 260.0))
+		out.append(rig.enemy(d, at))
+	return out

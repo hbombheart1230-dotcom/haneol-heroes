@@ -202,6 +202,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			c.pile_bites = roundi(bites * share)
 		if flutter_ratio > 0.0:
 			c.troop_k = flutter_troop_k
+			c.troops_first = true
 		c.add_to_group(GROUP)
 		if CritterForms.on(self):
 			c.on_second = on_two

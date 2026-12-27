@@ -28,9 +28,9 @@ extends SkillDef
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
-## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
-## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
+## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음. line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
+@export var core_share: float = 0.0  # 패를 고른 성좌진의 진한 가운데 줄 = 맞는 띠(적 몸까지)의 이 몫 (0 = line_core가 같이 굵어짐, 메인 12-26 "가늘고 길게")
 @export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 맞는 띠(적 몸까지)와 같은 배로 굵어진다 (0 = 안 따라감)
 @export var link_light: ConstellationLightData  # 별 사이 빛 선·다 이으면 별마다 번쩍 (12-17 '새로', 비면 없음)
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
@@ -250,32 +250,32 @@ func _is_full(charge: float) -> bool:
 ## 별 하나를 찍고 앞 별과 잇는다: 그 선에 닿은 적 (별마다 처음 맞는 적만) + 별 터짐. 맞은 수.
 ## rake가 있으면 선에 닿은 적은 twinkle_hits타로 (피해 나눔, 멈춤은 별자리가 다 끝난 뒤 한 번).
 func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
-	var hits := 0
+	var hits := 0; var done := StarForms.finished(self); var from := ctx.player.global_position
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
 	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
 	for i in more_twinkles if rake and link_light else 0:
-		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, thick()))
+		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		if rake:
 			struck[en.get_instance_id()] = true
-			rake.schedule(en, 0.0, pl[0], pl[1], (p - prev).normalized())
+			rake.schedule(en, 0.0, StarForms.line_share(self, en, pl[0]), pl[1], (p - prev).normalized())
 			for i in more_twinkles:
-				rake.schedule(en, more_gap * (i + 1), each, PackedFloat32Array([0.0]), (p - prev).normalized())
+				rake.schedule(en, more_gap * (i + 1), StarForms.line_share(self, en, each), PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
-		elif ctx.hit(en, damage):
+		elif ctx.hit(en, roundi(damage * StarForms.line_k(self, en))):
 			struck[en.get_instance_id()] = true
 			hits += 1
 	ctx.blow_flight = Vector2.ZERO
-	StarRayFx.impact(ctx, p, p - prev)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
+	StarRayFx.impact(ctx, p, p - prev, not done)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
-		ctx.fx.add_slash(prev, p, line_core * thick(), 0.5, fx_color)
+		ctx.fx.add_slash(prev, p, StarForms.core_px(self), 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
-	if link_light: link_light.on_link(prev, p, vfx_level, thick())
+	if link_light: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done)
 	return hits
 
 
@@ -354,7 +354,7 @@ class StarChainRun extends SkillRun:
 				if hold == null and (shower == null or shower.done()):
 					var chain := PackedVector2Array([origin])
 					chain.append_array(pts)
-					hold = ConstellationHold.new(skill, ctx, chain, 0.0 if StarForms.picked(skill) else skill.hold_for(charge))  # 변형은 별자리가 남지 않고 끝마무리에 쓰인다
+					hold = ConstellationHold.new(skill, ctx, chain, skill.hold_for(charge), StarForms.picked(skill), form)  # 변형: 갈라진 땅은 그림만 남는다 (고른 것은 완성에 더해진다)
 					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
 				elif hold:
 					hits += hold.tick(delta)
@@ -370,7 +370,7 @@ class StarChainRun extends SkillRun:
 				elif near and next == pts.size() - 1:
 					shower.add_core_visual(pts[next], skill.near_core_scale)  # 거의: 작은 큰 별 (피해 없음)
 			if skill.link_light and again == 0 and next == pts.size() - 1:  # 번쩍은 처음 다 그었을 때 한 번 (거듭 별자리: 선이 겹친 위에 또 번쩍이면 화면이 하얘진다)
-				skill.link_light.on_done(origin, pts, skill.vfx_level)
+				skill.link_light.on_done(origin, pts, skill.vfx_level, StarForms.finished(skill))
 			prev = pts[next]
 			next += 1
 			if next == pts.size() and again == 0: form = StarForms.finish(skill, ctx, pts)
@@ -386,8 +386,8 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, p
 	return ConstellationView.draw_aim(self, canvas, c, dir, d, power)
 
 
-func steers_reach() -> bool:
-	return steer_max_reach > 0.0
+func steers_reach() -> bool: return steer_max_reach > 0.0
+func effective_hit_style() -> int: return 6 if StarForms.finished(self) else hit_style  # 완성: 맞은 적의 금빛 살 없음
 
 
 ## 끈 세기(0~1) → 끝점 거리.

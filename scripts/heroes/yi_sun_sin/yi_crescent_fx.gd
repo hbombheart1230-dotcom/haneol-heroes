@@ -13,18 +13,29 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 	var pair := s.side_cuts > 0
 	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(BladeCutFx.play(parent, dried(l.cut, dry), p[0], p[1], p[2], p[3]), age))
+		_aged(_brush_cut(ctx, parent, l, dried(l.cut, dry), p, age), age))
 	return p
 
 
 ## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
+static func _len_r(s: BladeStormSkill) -> float:
+	var l := s.look.crescent
+	return minf(s.radius, l.len_radius) if l.len_radius > 0.0 else s.radius
+
+
+const LINE_FILL := 0.8  ## 외줄기 앞 칼질 획의 현 = 그 자리 맞는 폭 × 이 값
+
+
 static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
 	var l := s.look.crescent
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
 	var turn: float = 0.0 if narrow else deg_to_rad(l.spread_deg) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
 	var a := dir.rotated(turn)
 	var out := a.rotated(deg_to_rad(l.lean_deg) * (0.4 if narrow else 1.0) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
-	var length := s.radius * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	var length := _len_r(s) * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
+	if narrow and not side and s.is_line():  # 외줄기의 앞 칼질도 그 자리에서 실제로 맞는 부채 폭의 LINE_FILL배까지 (짧은 획 조각으로만 보이던 것, 메인 12-27)
+		var tip_d := s.radius * l.reach_k[k % l.reach_k.size()]
+		length = maxf(length, LINE_FILL * 2.0 * tip_d * tan(deg_to_rad(s.cone_deg) * 0.5))
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var tip := center + a * s.radius * (1.0 if side else l.reach_k[k % l.reach_k.size()])
 	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞
@@ -45,7 +56,7 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(BladeCutFx.cone(parent, d, center, dir, s.radius * size, last_deg(s), side), age))
+		_aged(cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent), age))
 
 
 ## 막타가 훑는 각 (도).
@@ -88,7 +99,25 @@ static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> 
 				fn.call(fx, 0.0))
 
 
-static func _aged(fx: BladeCutFx, age: float) -> void:
-	if fx and age > 0.0:
-		fx._t = age
-		fx._step()
+## 순신 기술의 한 붓: 파도격이 쓰는 물결 그림 (흰 물마루 + 쪽빛 몸). 회색 매화 붓(brush_stroke)이 아니다 (12-26 잿빛).
+static func wave() -> Texture2D:
+	return load("res://assets/vfx/wave_band_indigo.png") as Texture2D
+
+
+## 잔 칼 한 획 (p = place()): 31의 이어진 초승달 모양 (BladeCutFx), 색·붓결만 파도 붓 (BladeCutData.brush).
+static func _brush_cut(_ctx: SkillContext, parent: Node, _l: YiCrescentData, d: BladeCutData, p: Array, _age: float) -> Node2D:
+	return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
+
+
+## 막타·날아가는 초승달: 부채를 도는 한 획 (같은 모양·같은 붓, 크기만 다르다).
+static func cone(_ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float,
+		_l: YiCrescentData) -> Node2D:
+	return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
+
+
+static func _aged(fx: Node2D, age: float) -> void:
+	if fx == null or age <= 0.0:
+		return
+	if fx is BladeCutFx:
+		(fx as BladeCutFx)._t = age
+		(fx as BladeCutFx)._step()

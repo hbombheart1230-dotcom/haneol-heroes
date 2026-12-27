@@ -31,7 +31,19 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.player.set_meta(_key(), now + lock)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
-	return SynergyEcho.EchoRun.new(ctx, TapCombo.scaled_def(d, call_mult), call_charge, delay)
+	return SynergyEcho.EchoRun.new(ctx, zero_card(ctx, d), call_charge, delay)
+
+
+## 부를 기술 = 카드가 하나도 안 얹힌 0장 기술 (크기표·충전 몫·성장은 정상 시전과 같게) × call_mult, 한 번만 (아스트라 12-27 7번).
+## 강화된 기술을 베끼면 크기가 어긋나고 변형 속성이 섞인다.
+func zero_card(ctx: SkillContext, now: SkillDef) -> SkillDef:
+	var base := ctx.player.get_meta(RunBuild.META_BASE_HERO, null) as HeroData
+	var z := (base.kit.get(call_slot) as SkillDef) if base != null and base.kit != null else null
+	z = (z if z != null else now).duplicate() as SkillDef  # 원본을 건드리지 않는다
+	var scale := call_mult
+	if call_slot == &"charge" and z.charge_scaling:
+		scale *= z.charge_scaling.damage_mult(call_charge, z.vfx_level)
+	return SkillGrowthData.get_default().scaled_def(TapCombo.scaled_def(z, scale))
 
 
 ## 지금 나가는 기술이 부르는 기술이면 부를 기술 (아니면 null).

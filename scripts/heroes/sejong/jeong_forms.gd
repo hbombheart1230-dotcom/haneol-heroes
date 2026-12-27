@@ -40,7 +40,7 @@ static func finish(s: JeongeumSkill, ctx: SkillContext, at: Vector2) -> void:
 
 ## 변형이 아직 칠 수 있나: 영웅이 서 있는 동안만 (쓰러진 뒤에는 나오지도 치지도 않는다).
 static func alive(ctx: SkillContext) -> bool:
-	return ctx != null and ctx.player != null and is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()
+	return CastLife.alive(ctx)
 
 
 ## 가장 센 적을 찾는 넓이: 보이는 글자 줄의 끝까지.
@@ -50,7 +50,7 @@ static func reach(s: JeongeumSkill) -> float:
 
 ## 세종 변형의 한 타: 화면 밖의 적은 안 맞는다 (고른 뒤 때리기 전에 나간 적도). 우두머리급은 피해만 (도는 글자의 boss_soft와 같게: 4타마다 나와 대장을 묶지 않게).
 static func strike(ctx: SkillContext, en: Enemy, damage: int, last: bool) -> bool:
-	if not is_instance_valid(en) or not en.health.is_alive() or not StrongestFoe.seen(en):
+	if not is_instance_valid(en) or not en.health.is_alive() or not StrongestFoe.peeks(en):
 		return false
 	en.soft_hit = CritterSwat.is_boss_tier(en)
 	var ok := ctx.tick_hit(en, damage, last and not en.soft_hit)

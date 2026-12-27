@@ -17,6 +17,10 @@ static func pick(c: SummonCritter) -> Enemy:
 	var foes := c.ctx.enemies_in_radius(c.global_position, c.seek_radius)
 	if c.one and is_instance_valid(c.owner_node):  # 한 놈 물기 (변형): 새로 고를 때는 영웅 둘레, 화면 안의 적만
 		foes = StrongestFoe.fair(foes, c.owner_node.global_position)
+	if c.troops_first:  # 번지는 나비: 화면 안에 졸병이 있으면 졸병만 (숨은 적·목책 같은 세움 것은 졸병으로 치지 않는다)
+		var troops := foes.filter(func(e: Enemy) -> bool: return CritterPile.rank(e) == 0 and CritterForms.open(e) and StrongestFoe.seen(e))
+		if not troops.is_empty():
+			foes = troops
 	var top_tier: Enemy = null  # shy: 다른 적이 하나도 없을 때만
 	for en in foes:
 		if en.health.is_alive():

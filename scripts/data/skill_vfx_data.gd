@@ -64,6 +64,8 @@ func has_bolt() -> bool:
 @export var decal_grow: float = 1.35
 @export var decal_time: float = 0.55
 @export var decal_fade_in: float = 0.08
+## 화면을 크게 덮어도 짧아지거나 가운데부터 비지 않는다 (FxCoverage의 큰 이펙트 규칙 예외), 우두머리를 가렸는지도 처음 크기로 따진다 (BossClearView.cover_size): 커질수록 먼저 사라지던 정복자 옥새, 12-27.
+@export var decal_stays: bool = false
 ## 회전 속도(라디안/초). true면 방향(dir) 쪽으로 돌려 놓는다 (베기·유성·벼락길).
 @export var decal_spin: float = 0.0
 @export var decal_align: bool = false
@@ -179,7 +181,7 @@ func glow_for(level: int) -> float:
 ## 밝기 배율 (조각·그림·띠).
 func bright_for(level: int) -> float:
 	var g := _growth()
-	return g.bright_at(level) if g else 1.0 + level_glow * level_of(level)
+	return dim * (g.bright_at(level) if g else 1.0 + level_glow * level_of(level))
 
 
 ## 금빛 고리를 두를 단계인지.
@@ -313,6 +315,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var part_art: Array[Texture2D] = []
 ## 켜면 그림이 잡음에 갉히지 않고 알파로 통째 사라진다 (VfxWholeFade 층, 12-22 묵포공 벌 — 작은 생물 그림이 흙 튐 조각으로 쪼개지지 않게). 끄면 지금대로.
 @export var whole_fade: bool = false
+## 그림 밝기 배율 (1 = 그대로): 낮추면 밝은 결이 희게 뜨지 않고 먹으로 가라앉는다 (사임당 화폭 완성).
+@export var dim: float = 1.0
 ## 켜면 조각 그림을 color로 물들인다 (흰 붓 그림 한 장을 전장마다 다른 색 먼지로, 걸음 먼지). 끄면 그림 색 그대로.
 @export var part_tint: bool = false
 

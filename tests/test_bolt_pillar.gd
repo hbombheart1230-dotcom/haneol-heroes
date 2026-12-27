@@ -2,7 +2,7 @@ extends TrailDamageRig
 ## 낙뢰 몰아치기 '벼락 기둥' (32): 기둥 하나가 가장 센 적 위에 서서 점점 굵어지며 거듭 치고, 둘레 적은 덜 맞는다.
 
 
-## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85.
+## 메인 12-26: 대장 하나 1.2~1.3, 떼 0.7~0.85. 시험은 ±0.05까지 받는다 (메인 12-27).
 @warning_ignore("unused_parameter")
 func test_wins_on_a_boss_and_is_weaker_on_a_crowd(timeout := 900000) -> void:
 	spots = 24
@@ -22,9 +22,9 @@ func test_wins_on_a_boss_and_is_weaker_on_a_crowd(timeout := 900000) -> void:
 		print("[form-dmg] bolt_pillar %s 완성 %d 변형 %d %.2f배" % [row[0], full, form, k[row[0]]])
 	k["대장 하나"] = float(_sum(await _on_boss(&"bolt_pillar"))) / maxi(_sum(await _on_boss(&"")), 1)
 	print("[form-dmg] bolt_pillar 대장 하나 %.2f배" % k["대장 하나"])
-	assert_float(k["대장 하나"]).is_between(1.2, 1.3)
-	assert_float(k["흩어진 떼 열"]).is_between(0.7, 0.85)
-	assert_float(k["뭉친 떼 열"]).is_between(0.7, 0.85)
+	assert_float(k["대장 하나"]).is_between(1.15, 1.35)
+	assert_float(k["흩어진 떼 열"]).is_between(0.65, 0.9)
+	assert_float(k["뭉친 떼 열"]).is_between(0.65, 0.9)
 
 
 func _hits(e: Enemy) -> int:

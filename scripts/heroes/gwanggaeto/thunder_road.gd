@@ -23,6 +23,7 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	if n <= 0 or ctx == null or ctx.player == null:
 		return 0
 	a = b + (a - b).limit_length(maxf(StrongestFoe.PICK - l.splash_radius, 0.0))  # 340 밖에는 그림도 안 떨어진다
+	ctx = _bare(ctx)
 	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), l.crackle_interval)
 	rake.sfx = SFX
 	if l.has_meta(SynergyThunderRoad.RUN):  # 구역을 넘거나 쓰러지면 함께 그만둔다
@@ -46,6 +47,19 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 		for en in ctx.enemies_in_radius(at, l.splash_radius):
 			near[en.get_instance_id()] = true
 	return near.size()
+
+
+## 벽력돌파의 졸병 채움(soldier_fill)은 좁아진 길의 몫이다: 하늘 벼락은 좁아지지 않았으니 채움만 뺀 같은 시전으로 친다.
+static func _bare(ctx: SkillContext) -> SkillContext:
+	if ctx.skill == null or ctx.skill.soldier_fill.is_empty():
+		return ctx
+	var c := SkillContext.new()
+	for p in ctx.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			c.set(p.name, ctx.get(p.name))
+	c.skill = ctx.skill.duplicate() as SkillDef
+	c.skill.soldier_fill = PackedFloat32Array()
+	return c
 
 
 ## 지금 떨어뜨릴 자리인가: 영웅이 살아 있고 그 자리가 화면에 보인다 (340은 strike가 길 끝에서 잰다).

@@ -45,6 +45,8 @@ extends Resource
 @export var armor: float = 0.35
 ## 두 대장의 평소 공격 예고가 같은 순간에 시작하지 않게 엇갈리는 초.
 @export var tell_gap: float = 0.4
+## 사냥에서도 띄우는 처음 안내 (TipData.id): 그 대장만의 답만. 나머지 배우는 안내는 싸움 한가운데를 가려 안 띄운다 (메인 12-27, 본 것으로 안 쳐서 본편에서 뜬다).
+@export var tips: PackedStringArray = PackedStringArray(["boss_wall"])
 ## 칸을 시작하고 이 초 뒤부터 다음 칸의 적 그림·모델을 뒤에서 미리 읽는다 (폰 끊김).
 @export var ahead_after: float = 4.0
 ## 벌판에서 안 가져오고 칸 주인 전장 것을 쓰는 바닥 빛·소품 (칸마다 바닥이 조금씩 달라 보이게, 메인 12-24).

@@ -7,7 +7,7 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 34.0
+var tail_px: float = 24.0
 var tail_color := Color(1.0, 0.82, 0.4, 1.0)
 var tail_ink := Color(0.08, 0.06, 0.05, 0.6)  # 밑 먹 그림자
 const TAIL_ART := preload("res://assets/vfx/brush_line.png")  # 머리가 굵고 끝이 가늘게 빠지는 한 획 (굵기는 그림이 줄인다)

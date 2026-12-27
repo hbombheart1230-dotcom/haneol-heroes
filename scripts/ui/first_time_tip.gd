@@ -72,6 +72,8 @@ func on_event(event: StringName) -> void:
 		GameSettings.mark_tip_seen(StringName(id))
 		changed = true
 	var t := TipRules.pick(list, event, GameSettings.tips_seen, GameSettings.tips_enabled)
+	if t and FoeHunt.on() and not FoeHunt.data().tips.has(String(t.id)):
+		t = null  # 적장 사냥: 배우는 안내는 안 띄운다
 	if t and not _queue.has(t) and t != current:
 		_queue.append(t)
 	if changed:

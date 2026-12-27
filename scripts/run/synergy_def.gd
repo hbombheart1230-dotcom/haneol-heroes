@@ -15,6 +15,8 @@ extends Resource
 @export var partner_weight: float = 1.0
 ## 이 난이도(0 보통·1 어려움·2 지옥)부터 짝이 켜지고 패 고르기에 보인다. 기본 0 = 보통부터 (사용자 2026-12-02: 짝패가 잘 보이게 바뀌어), 새 짝 데이터가 빠뜨려도 보통부터.
 @export var min_level: int = 0
+## 켜질 때 위쪽 "짝이 맞았다" 띠를 띄운다 (변형 카드가 켜는 짝은 고를 때 카드에서 이미 보았으니 끈다).
+@export var announce: bool = true
 
 
 ## 지금 판 난이도(SynergyState.level)에서 쓰는 짝인지.

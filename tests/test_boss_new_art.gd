@@ -57,7 +57,7 @@ func test_waki_new_art_5_to_10() -> void:
 		assert_float(v.decal_time).is_equal_approx(src.decal_time * l, 0.001)
 		assert_float(v.strip_width).is_equal_approx(src.strip_width * k, 0.01)
 	var e := fx.element
-	assert_float(e.art_swap[load("res://assets/vfx/enemy/waki/gale_ring.png")].paint_sweep).is_equal_approx(0.92, 0.01)
+	assert_float(e.art_swap[load("res://assets/vfx/enemy/waki/gale_ring.png")].paint_sweep).is_equal_approx(1.0, 0.01)  # 12-26: 그림이 한 바퀴 다 차 있어 0.92에선 0.24초 동안 한쪽이 곧게 잘렸다
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/flag_burst.png")].paint_out).is_true()
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/hook_snap.png")].paint_out).is_false()
 	for s in [e.ring, e.gather, e.pull, e.slam]:  # 바람 줄·띠는 wind_band 한 장

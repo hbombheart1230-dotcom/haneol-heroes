@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
-// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 뇌진격이 가른 땅의 바위 (rock_tex: 밝은 돌 턱에서 검은 바위로).
+// 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 드러난 흙: 위는 그 바닥의 밝은 흙, 아래로 갈수록 어두운 밤색 (rock_tex는 깨진 결의 밝기만).
 // COLOR = (솟는 때, 높이 / TOP, 갈래, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -33,8 +33,11 @@ uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
+uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
 uniform sampler2D rock_tex : filter_linear;
-uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 뇌진격 금의 밝은 턱
+uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 솟는 바위의 돌빛
+uniform vec4 soil : source_color = vec4(0.66, 0.45, 0.24, 1.0);  // 밝은 흙. 누런 바닥에서는 그 바닥의 빛깔을 따른다
+uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
 const float TOP = 240.0;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -86,6 +89,7 @@ void vertex() {
 	high = COLOR.a;
 	rise = risen(own);
 	wall = COLOR.g * TOP * rise;
+	VERTEX.x += sign(VERTEX.x) * wall * COLOR.a * 0.3 * stone;  // 솟는 바위는 바깥으로 비스듬히 (곧게 서면 잘린 상자로 읽힌다)
 	VERTEX.y -= wall * COLOR.a;
 }
 
@@ -94,13 +98,20 @@ void fragment() {
 	float after = max(t - fall_at - down_time, 0.0);
 	vec4 o = vec4(0.0);
 	if (own > 0.0) {
-		if (kind < 1.5) {  // 드러난 땅속: 뇌진격 구덩이 턱의 밝은 잿빛 돌이고, 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
+		if (kind < 1.5) {  // 드러난 땅속: 흙빛 (잿빛 돌은 누런 바닥에서 떠 보였다, 메인 12-26), 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
 			// 결은 구덩이 그림의 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
-			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
-			vec3 c = lip.rgb * mix(0.36, 1.0, smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5))) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 돌
-			c = mix(c, lip.rgb, 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep));
+			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / mix(130.0, 260.0, stone), 1.0)))).rgb, LUMA);
+			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
+			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.35, 0.65, 1.0 - near.b / max(near.r, 0.004)) * smoothstep(0.02, 0.08, near.r));  // 흙빛 바닥만: 푸르거나 바랜 나무판을 섞으면 잿빛이다
+			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
+			float face = smoothstep(0.04, 0.24, v + 0.1 * (n - 0.5));
+			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
+			c *= mix(0.5, 1.1, face) * (0.92 + 0.22 * mark);  // 밝은 면과 어두운 면이 갈리는 깨진 결
+			c = mix(c, top * 1.12, edge);
+			vec3 rock = mix(lip.rgb * mix(0.2, 0.95, face) * (0.92 + 0.22 * mark), lip.rgb * 1.2, edge);  // 어두운 틈과 밝은 모서리: 잿빛 한 장이면 널빤지로 읽힌다 (12-27)
+			c = mix(c, rock, min(stone * 1.25, 1.0));  // 솟는 바위의 옆면은 돌
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
@@ -108,10 +119,13 @@ void fragment() {
 			vec3 c = ground(px);
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
+			c = mix(c, lip.rgb * (0.5 + 0.35 * n + 0.25 * dot(c, LUMA)), stone);
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			a *= mix(1.0, smoothstep(0.0, 0.3, rise), stone);
 			o = vec4(c * a, a);
 		}
 	}
+	if (stone > 0.0) o.rgb *= mix(1.0, 0.5 + 0.5 * smoothstep(0.04, 0.4, dot(ground(px), LUMA)), min(stone * 1.25, 1.0));  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다)
 	COLOR = o;
 }

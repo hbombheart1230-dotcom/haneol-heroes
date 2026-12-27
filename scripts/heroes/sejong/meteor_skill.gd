@@ -14,7 +14,7 @@ extends SkillDef
 @export var fall_size: float = 220.0
 @export var fall_from: Vector2 = Vector2(320, -620)
 @export var fall_angle_deg: float = 135.0
-## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 0장의 금·먹 터짐 그림이 그대로 커지고, 그 위로 가는 금빛 줄기와 돌이 솟는다 (메인 12-26).
+## 패를 고른 유성이 떨어진 자리 (31, BossHitFx): 0장의 금·먹 터짐 그림이 그대로 커지고, 돌이 튄다 (곧은 금빛 줄기는 뺌, 메인 12-26).
 @export var land_hit: BossHitData
 @export_group("박자 (BeatHits, 본 충격 + 여진)")
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
@@ -26,6 +26,12 @@ extends SkillDef
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
+## 넓게 장 수마다 졸병이 받는 배 (대장·중장·정예는 그대로): 별을 24판 크기로 줄인 몫 (사용자 12-26, 떼 피해는 31만큼). 비면 1.
+@export var crowd_by_wide: PackedFloat32Array = PackedFloat32Array()
+## 떠도는 별(완성)이 닿는 졸병의 배: 덜 밀려난 졸병이 도는 별에 더 맞아서 본 별의 몫은 작다.
+@export var crowd_orbit: float = 1.0
+## 넓게 장 수마다 대장·중장·정예가 받는 배 (떠도는 별이 안 닿을 때만): 작아진 별을 더 자주 벗어나는 몫. 비면 1.
+@export var boss_by_wide: PackedFloat32Array = PackedFloat32Array()
 @export_group("큰 변형 · 유성우")
 ## 첫 별 뒤에 주변으로 더 떨어지는 작은 별 수.
 @export var extra_stars: int = 0
@@ -55,11 +61,6 @@ func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
 
-## 순수: 터짐 그림의 반지름. 넓어진 몫의 0.6만 커진다 (완성에서 맞는 끝의 8할: 바깥 연기 덩어리가 화면을 덮던 것, 메인 12-26). 맞는 끝은 돌·금이 닿는 자리.
-static func art_r(r: float, base: float) -> float:
-	return minf(r, base) + maxf(r - base, 0.0) * 0.6
-
-
 ## 유성 패를 하나라도 골랐나 (새 착지 그림은 이때만).
 func grown() -> bool:
 	return GlyphRows.picked(vfx_level)
@@ -77,8 +78,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	var n := 0
 	if beats > 1:
-		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r))
-		var rake := BeatHits.start(ctx, at, targets, dmg, beats, beat_interval, -beat_first_weight, true, beat_sfx)
+		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r)).filter(func(en: Enemy) -> bool: return not ctx.out_of_sight(en))
+		var rake := BeatHits.start(ctx, at, targets, dmg, beats, beat_interval, -beat_first_weight, true, beat_sfx, Callable(), Callable(), crowd_share.bind(ctx.player))
 		for en in targets:  # 맡긴 뒤 묶는다 (처벌 배율을 먼저 잡는다)
 			en.stun(stun_time)
 		for b in range(1, beats):
@@ -105,6 +106,28 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	return n
 
 
+## 정말 도는 별을 만드나: 완성의 별은 남아 있어도 변형을 고르면 그 별이 변형의 별로 쓰인다 (피해 채움과 끝마무리가 함께 본다).
+func orbits() -> bool:
+	return orbit_stars > 0 and rain_ratio <= 0.0 and dive_ratio <= 0.0
+
+
+## 도는 별이 이 적에게 닿나: 영웅 둘레의 고리 + 별의 맞는 반지름 + 적 몸 (OrbitStars와 같은 끝). hero가 없으면 닿는 것으로 본다.
+func orbit_touches(en: Enemy, hero: Node2D) -> bool:
+	return orbits() and (hero == null or en.global_position.distance_to(hero.global_position) <= orbit_radius + orbit_px * 0.5 + SkillContext.edge_of(en))
+
+
+## 그 적이 받는 몫: 졸병과 대장이 따로, 넓게 장 수의 배 (BeatHits share_of). 도는 별에도 맞을 적만 완성의 줄어든 몫이고,
+## 고리 밖의 먼 적은 앞 장의 몫 그대로다 (완성을 골라 약해지지 않게, 아스트라 12-27).
+func crowd_share(en: Enemy, hero: Node2D = null) -> float:
+	if crowd_by_wide.is_empty() or not SkillRows.packed(vfx_level):
+		return 1.0
+	var big := StrongestFoe.rank(en) > 0
+	if orbit_touches(en, hero):
+		return 1.0 if big else crowd_orbit
+	var by := boss_by_wide if big else crowd_by_wide
+	return 1.0 if by.is_empty() else by[mini(SkillRows.wide_of(vfx_level), by.size() - 1)]
+
+
 ## 떨어진 자리의 터짐 (그림만). 반환: 패를 고른 유성의 솟는 줄기까지 그렸나.
 func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	var keep := vfx_impact
@@ -112,7 +135,7 @@ func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	var was := ctx.skill  # 늦게 떨어지는 유성 (StarDiveFx): 그사이 다른 기술을 썼어도 유성 그림으로
 	ctx.skill = self
-	ctx.impact(at, Vector2.ZERO, r, art_r(r, radius_base) + ring_edge_px)
+	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
 	ctx.skill = was
 	vfx_impact = keep
 	return drawn

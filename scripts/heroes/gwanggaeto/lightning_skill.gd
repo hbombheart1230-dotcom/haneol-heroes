@@ -13,6 +13,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var splash_radius: float = 60.0
 ## 불똥 그림(vfx_impact) 끝 = 벼락이 닿는 끝: splash_radius + 적 몸 (예전엔 그림 크기 그대로라 판정의 1.4~1.6배).
 @export var splash_edge_px: float = 20.0
+@export var boss_catch: PackedFloat32Array = PackedFloat32Array()  ## 넓게 장 수마다, 정예부터의 큰 적을 이만큼(px) 모자라 비껴간 벼락은 그쪽으로 당겨진다 (BoltCatch). 비면 끔
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 그 방향 steer_reach px 자리를 가운데로 반경 steer_radius 안 적부터 벼락 (끌지 않으면 영웅 주변 자동).
 @export var steer_reach: float = 240.0
@@ -25,8 +26,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var chain_ratio: float = 0.5
 @export var chain_range: float = 180.0
 @export_group("박자 (WaveRake, 해일검기와 같은 다단 타격)")
-## 벼락이 차례로 떨어지는 간격(초), 사슬이 한 칸 건너뛰는 간격(초). 맞은 적은 crackle_hits번 지지직 (간격 crackle_interval),
-## 피해는 그대로 나눠 마지막 타가 크게. crackle_hits 1이면 예전처럼 한 번에.
+## 벼락이 차례로 떨어지는 간격(초), 사슬이 한 칸 건너뛰는 간격(초). 맞은 적은 crackle_hits번 지지직 (간격 crackle_interval), 피해는 그대로 나눠 마지막 타가 크게. crackle_hits 1이면 예전처럼 한 번에.
 @export var bolt_beat: float = 0.07
 @export var chain_beat: float = 0.09
 @export var crackle_hits: int = 3
@@ -47,19 +47,18 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 ## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
 @export var last_ground_sfx: StringName = &""
-## 큰 변형 · 한 기둥 (패 v4): 0보다 크면 다 모았을 때 흩어지던 벼락은 pillar_scatter 몫만 남고, 큰 벼락이 같은 적 자리에
-## pillar_gap초마다 이만큼 거듭 내리꽂힌다 (굵기 pillar_thick배, 멈칫·번쩍은 첫 번만). 여운은 마지막 기둥 뒤.
+## 큰 변형 · 한 기둥 (패 v4): 0보다 크면 다 모았을 때 흩어지던 벼락은 pillar_scatter 몫만 남고, 큰 벼락이 같은 적 자리에 pillar_gap초마다 이만큼 거듭 내리꽂힌다 (굵기 pillar_thick배, 멈칫·번쩍은 첫 번만). 여운은 마지막 기둥 뒤.
 @export var pillar_strikes: int = 0
 @export var pillar_scatter: float = 0.25
 @export var pillar_gap: float = 0.22
 @export var pillar_thick: float = 1.4
 ## 첫 기둥이 꽂힌 뒤 서 있는 시간(초). 0.1초면 번쩍하고 사라져 29보다 약했다 (12-26). 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다.
 @export var pillar_first_stay: float = 0.28
-## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측).
+## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측). 광개토는 1.1 (12-27: 1.5면 흩어진 떼와 섞인 싸움이 31의 1.48배)
 @export var stand_side: float = 1.5
 @export var stand_late: float = 0.25  ## 완성: 졸병에게 꽂힌 기둥에 나중에 들어온 졸병의 배율. 31은 아예 안 맞았다 (쫓아오는 떼가 31의 1.37배였다)
 @export var pillar_grow: float = 1.0  ## 변형 벼락 기둥: 1보다 크면 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음)
-@export var form_boss: Vector2 = Vector2(1.03, 1.25)  ## 변형 둘이 정예부터 더 주는 몫 (기둥에 꽂힘 · 그물이 번쩍임): 졸병 몫은 그대로 두고 대장만 (12-26)
+@export var form_boss: Vector2 = Vector2(1.08, 1.25)  ## 변형 둘이 정예부터 더 주는 몫 (기둥에 꽂힘 · 그물이 번쩍임): 졸병 몫은 그대로 두고 대장만 (12-26)
 @export var pillar_hit: float = 0.94  ## 벼락 기둥: 꽂힌 적이 한 번에 맞는 배율
 @export var pillar_side: float = 0.48  ## 벼락 기둥: 그 둘레 적이 맞는 배율 (한 적을 때리는 변형)
 @export var pillar_near: float = 0.7  ## 기둥에 바로 붙은 적(50px 안)의 배율, 100px부터 pillar_side
@@ -67,14 +66,13 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var leap_count: int = 0
 @export var leap_ratio: float = 1.2
 @export var leap_near: float = 3.3  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
+@export var leap_mixed: float = 3.5  ## 큰 적에게서 떨어져 선 떼(190 밖)로 뻗어 간 그물: 졸병이 맞는 줄은 이만큼 더 세다. 대장이 떼 가운데 서면 1배 (12-27)
 @export var leap_big: float = 4.0  ## 거듭 꽂히던 것을 한 방에: 큰 벼락 하나의 피해 배율
 @export var leap_root: float = 3.2  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
-## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
-## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
+## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임. 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
 @export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
-## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
-## 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
+## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
 @export var linger_pulses: int = 0
 @export var linger_delay: float = 0.2
 @export var linger_interval: float = 0.2
@@ -162,7 +160,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, true, k < pillar - 1, post, mark)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
 			if pillar > 0 and not FoeMark.form(self):
-				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1), mark)
+				_linger(ctx, tg.global_position if mark else BoltCatch.onto(self, ctx, tg.global_position, splash_radius * last_radius_mult), t + last_gap + pillar_gap * (pillar - 1), mark)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t
@@ -233,6 +231,7 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
+	spot = BoltCatch.onto(self, ctx, spot, sr) if mark == null else spot
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
 	if storm and post == null:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
@@ -316,16 +315,17 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
+	var gen := CastLife.zone_of(ctx)
 	for k in linger_pulses:
 		var when := big_at + linger_delay + linger_interval * k
 		if storm:  # 여운: 가는 벼락도 앞서 떨어져 치는 순간 닿는다
 			TickDelay.after(ctx.player, maxf(when - GwStorm.FALL, 0.0), func() -> void:
 				var at := mark.now() if mark else spot
-				if _linger_alive(ctx, at) and is_instance_valid(storm):
+				if _linger_alive(ctx, at, gen) and is_instance_valid(storm):
 					storm.fall(at, GwStorm.FALL, false, true))
 		TickDelay.after(ctx.player, when, func() -> void:
 			var at := mark.now() if mark else spot
-			if not _linger_alive(ctx, at):
+			if not _linger_alive(ctx, at, gen):
 				return
 			var keep := vfx_impact
 			if is_instance_valid(storm):
@@ -340,10 +340,8 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 
 
 ## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리가 아니다 (해룡참 겹물결과 같은 지킴).
-func _linger_alive(ctx: SkillContext, at: Vector2) -> bool:
-	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
-		return false
-	return ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+func _linger_alive(ctx: SkillContext, at: Vector2, gen: int) -> bool:
+	return not CastLife.over(ctx, gen) and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
 
 
 ## 튀는 벼락: when초 뒤 큰 벼락이 꽂힌 적에게서 그물이 이어진다.
@@ -359,6 +357,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near
+	z.mixed = leap_mixed
 	z.root_damage = roundi(damage * leap_root * (form_boss.y if StrongestFoe.rank(foe) > 0 else 1.0))
 	z.storm = GwStorm.of(ctx.fx) if vfx_impact else null
 	ctx.add_to_world(z, z.at)

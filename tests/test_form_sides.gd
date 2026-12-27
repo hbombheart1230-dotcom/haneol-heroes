@@ -113,8 +113,12 @@ func test_choosing_the_attached_finish_does_not_double_it() -> void:
 	_finish(b, &"counter")
 	var auto := FormSides.auto_of(b.hero, &"counter")
 	var before := float(b.hero.kit.counter.get(auto.mods[0].property))
+	var expect := before  # 저절로 붙은 쪽을 골라도 완성 값은 두 번 얹히지 않고, 고른 몫(chosen_mods)만 더해진다
+	for m in auto.chosen_mods:
+		if m.target == &"counter" and m.property == auto.mods[0].property:
+			expect = expect * m.value if m.op == 1 else expect + m.value
 	b.apply(auto)
-	assert_float(float(b.hero.kit.counter.get(auto.mods[0].property))).is_equal_approx(before, 0.0001)
+	assert_float(float(b.hero.kit.counter.get(auto.mods[0].property))).is_equal_approx(expect, 0.0001)
 	assert_bool(b.pending_forms.has(&"counter")).is_false()
 
 
@@ -270,6 +274,9 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 				var was := mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property))
 				b.apply(mine)
 				seen += 1
+				if mine.id == &"major_tide":  # 물살의 일은 시너지(yi_form_tide)가 맡는다: 고르면 켜진다 (값은 안 바뀜)
+					assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+					continue
 				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
 					dead.append("%s %s" % [id, mine.id])
 		print("[form-change] %s 변형 %d장" % [id, seen])
@@ -281,3 +288,58 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 ## 패 id → 이 영웅의 경지 오름 능력치 또는 패.
 func _card(hero: HeroData, id: StringName) -> UpgradeDef:
 	return hero.level_up if hero.level_up and hero.level_up.id == id else BossRush.find(hero, id)
+
+
+## 파도격 완성은 31 그대로 지난 길만 벤다 (분신 없음). 분신은 '그림자 베기'를 골랐을 때만, 그때 지난 길은 꺼진다. 물살을 골라도 분신 없음 (메인 12-27).
+func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
+	var b := _build()
+	_finish(b, &"dash")
+	var sk := b.hero.kit.dash as PadoSkill
+	assert_float(sk.shade_ratio).is_equal(0.0)
+	assert_float(sk.leave_path_time).is_equal(4.0)
+	var two := FormSides.cards(b.hero, &"dash")
+	var tide: UpgradeDef = two[0]
+	var shadow: UpgradeDef = two[1]
+	assert_str(String(shadow.id)).is_equal("major_trail")
+	var b2 := _build()
+	_finish(b2, &"dash")
+	b2.apply(shadow)
+	var sk2 := b2.hero.kit.dash as PadoSkill
+	assert_float(sk2.shade_ratio).is_greater(0.0)
+	assert_float(sk2.leave_path_time).is_equal(0.0)
+	var b3 := _build()
+	_finish(b3, &"dash")
+	b3.apply(tide)
+	var sk3 := b3.hero.kit.dash as PadoSkill
+	assert_float(sk3.shade_ratio).is_equal(0.0)
+	assert_float(sk3.leave_path_time).is_equal(4.0)
+
+
+## 물살: 고르기 전·다른 변형(그림자 베기)을 고르면 꺼져 있고, 물살을 고르면 켜진다 (안 고른 사람에겐 변화 없음).
+func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
+	SynergyState.reset()
+	var b := _build()
+	_finish(b, &"dash")
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
+	var two := FormSides.cards(b.hero, &"dash")
+	b.apply(two[1])  # 그림자 베기
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
+	SynergyState.reset()
+	var b2 := _build()
+	_finish(b2, &"dash")
+	b2.apply(two[0])  # 물살
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	SynergyState.reset()
+
+
+## 물살은 변형이라 켜질 때 '짝이 맞았다' 띠가 뜨지 않는다 (짝패 둘에는 그대로 뜬다).
+func test_tide_form_shows_no_pair_banner_but_pair_cards_do() -> void:
+	SynergyState.reset()
+	var b := _build()
+	_finish(b, &"dash")
+	b.apply(FormSides.cards(b.hero, &"dash")[0])
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	assert_int(SynergyState.announce.size()).is_equal(0)
+	b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_wave")[0])
+	assert_int(SynergyState.announce.size()).is_equal(1)
+	SynergyState.reset()

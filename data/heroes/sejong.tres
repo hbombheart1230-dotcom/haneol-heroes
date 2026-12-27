@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_light"]
-[ext_resource type="Resource" path="res://data/vfx/hit/sejong_star.tres" id="hit_star"]
+[ext_resource type="Resource" path="res://data/vfx/hit/sejong_meteor_land.tres" id="hit_star"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
@@ -101,7 +101,7 @@ melee_delay = -1.0
 engage_mult = 1.0
 melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
-; 네 기술의 growth_size (패 v4, 12-24): 패 0장 = 26에서 패 없이 저절로 오르던 크기 (1.0, 해시계는 둥근 끝 340), 4단계 + 넓게 3장 = 둥근 끝 340 (정음진은 고리 + 글자 판정, 성좌진은 줄·별 크기만).
+; 네 기술의 growth_size (패 v4, 12-26): 패 0장 = 1.0 (해시계는 둥근 끝 340), 넓게 장마다의 끝은 test_cards_v4_sejong_reach의 표 (유성 130~188, 정음진 156~272, 성좌진 줄 62~110).
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
 blow = 1
@@ -117,8 +117,9 @@ pair_free = true
 boss_soft = true
 sfx = &"magic"
 icon = ExtResource("i_jeongeum")
-growth_size = PackedFloat32Array(1, 1.055, 1.114, 1.175, 1.24)
+growth_size = PackedFloat32Array(1, 1, 1.0192, 1.0641, 1.1282)
 id = &"jeongeum"
+far_reaching = true
 display_name = "정음진"
 letters = ExtResource("sj_letters")
 cooldown = 6.0
@@ -159,14 +160,18 @@ script = ExtResource("s1")
 blow = 2
 orbit_art = ExtResource("t_orbit_star")
 orbit_art_px = 110.0
-orbit_tail = 0.9
+orbit_tail = 0.4
 counter_tags = PackedStringArray("auto")
 growth = true
 top_plus_props = PackedStringArray("extra_stars")
 sfx = &"magic"
 icon = ExtResource("i_meteor")
-growth_size = PackedFloat32Array(1, 1.0174, 1.035, 1.053, 1.0713)
+growth_size = PackedFloat32Array(1, 1, 0.9981, 0.9941, 0.9878)
+crowd_by_wide = PackedFloat32Array(1, 1.31, 1.31, 1.35, 1.35)
+crowd_orbit = 1.07
+boss_by_wide = PackedFloat32Array(1, 1.13, 1.13, 1.1, 1.13)
 id = &"meteor"
+far_reaching = true
 shake_once = 0.5
 display_name = "유성"
 hit_style = 6
@@ -197,6 +202,7 @@ sfx = &"magic"
 icon = ExtResource("i_constellation")
 growth_size = PackedFloat32Array(1, 1.028, 1.056, 1.085, 1.115)
 id = &"constellation"
+far_reaching = true
 display_name = "성좌진"
 cooldown = 5.0
 color = Color(0.86, 0.68, 0.32, 1)
@@ -270,6 +276,7 @@ spacing_by_stage = PackedFloat32Array(0.75, 0.9, 1.05, 1.2)
 hold_by_stage = PackedFloat32Array(0.2, 0.5, 0.8, 1.2)
 near_core_scale = 0.6
 line_core = 14.0
+core_share = 0.1
 line_ref = 62.0
 band_alpha = 0.45
 cast_lead = 0.05
@@ -283,6 +290,7 @@ top_plus_props = PackedStringArray("sweeps")
 icon = ExtResource("i_sundial")
 growth_size = PackedFloat32Array(0.8028, 0.8028, 0.8028, 0.8028, 0.8028)
 id = &"sundial"
+far_reaching = true
 display_name = "해시계 멈춤"
 radius = 360.0
 slow_time = 3.0
