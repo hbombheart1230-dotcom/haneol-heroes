@@ -56,14 +56,16 @@ func test_soldiers_fall_when_water_arrives_and_scene_rests() -> void:
 	var far := _soldier(view.position + view.size * Vector2(0.95, 0.1))
 	ev.begin_warn()
 	var show := ev.show_node
-	for u: float in [-1.0, -0.6, -0.2]:
+	var hit := EVENT.sweep.land_u(near.global_position - view.position, view.size)  # 시험 화면은 폰과 비율이 다르다
+	for u: float in [hit - 0.06, hit + 0.06, -0.25]:
 		ev.clock.warn = -u
 		show._physics_process(0.0)
 		ev.sweep.tick(u)
 		await get_tree().process_frame
 		assert_int(show.stamps).override_failure_message("u %.1f" % u).is_greater(3)
-		assert_bool(near.health.is_alive()).override_failure_message("가까운 졸병 u %.1f" % u).is_equal(u < -0.95)
+		assert_bool(near.health.is_alive()).override_failure_message("가까운 졸병 u %.1f" % u).is_equal(u < hit)
 		assert_bool(far.health.is_alive()).override_failure_message("먼 졸병 u %.1f" % u).is_true()
+	ev.clock.warn = -1.0
 	ev.strike()
 	assert_bool(far.health.is_alive()).is_false()
 	assert_int(ev.sweep.felled).is_equal(2)
