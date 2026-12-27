@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CavalrySceneData" format=3]
+
+; 만주 395 고구려 기병 돌격 (33): 구운 달리기 한 줄(쪽빛 옷·잿빛 말, tools/bake/jobs/ally_goguryeo_cav.json)에서 말마다 제 칸·박자·크기·자리로 찍는 쐐기.
+[ext_resource type="Script" path="res://scripts/data/cavalry_scene_data.gd" id="1_c"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_cav/run.png" id="3_run"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_cd")
+tex = ExtResource("3_run")
+cells = Vector2i(12, 1)
+first_cell = 0
+frames = 12
+fps = 20.6
+count = 13
+size = Vector2(255, 255)
+foot = Vector2(0.5, 0.78)
+uneven_size = 0.08
+uneven_fps = 0.07
+uneven_speed = 0.12
+uneven_at = Vector2(16, 12)
+
+[resource]
+script = ExtResource("1_c")
+hold = 0.033
+crowd = SubResource("Crowd")
+shadow = ExtResource("4_sh")

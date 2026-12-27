@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HERO := preload("res://data/heroes/gwanggaeto.tres")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
-const ACTS := ["manchuria_samjogo", "silla_relief_host"]
+const ACTS := ["silla_relief_host"]  # 만주는 기병 돌격으로 바뀜 (33, CavalrySceneData)
 
 
 func after_test() -> void:
