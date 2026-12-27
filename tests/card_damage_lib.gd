@@ -50,8 +50,10 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 			rig.build.apply(BossRush.find(rig.build.hero, StringName(ROWS[id][slot][k])))
 	if form != &"":
 		rig.build.apply(BossRush.find(rig.build.hero, form))
-	elif base:
-		rig.build.apply(FormSides.base_of(rig.build.hero, StringName(slot)))
+	elif base:  # 순신은 따로 붙는 완성 패가 없다 (줄 둘이 다 찬 것이 완성): 바탕 패가 있는 영웅만 얹는다
+		var b0 := FormSides.base_of(rig.build.hero, StringName(slot))
+		if b0 != null:
+			rig.build.apply(b0)
 	var started := [0]
 	var hits := [0]
 	rig.caster.skill_started.connect(func(s: int, _d: SkillDef) -> void:
