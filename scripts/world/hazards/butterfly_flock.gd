@@ -15,6 +15,7 @@ var _lane := PackedFloat32Array()
 var _phase := PackedFloat32Array()
 var _wander := PackedFloat32Array()
 var _off := PackedFloat32Array()
+var _calm := PackedFloat32Array()  # 제자리에서 흔들리는 몫 (큰 나비는 줄에서 덜 벗어난다)
 var _away := PackedVector2Array()
 
 
@@ -37,8 +38,25 @@ func _init(data: ButterflySceneData) -> void:
 		_phase.append(rng.randf())
 		_wander.append(rng.randf_range(0.7, 1.5))
 		_off.append(rng.randf() * TAU)
+		_calm.append(1.0)
 		_away.append(Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.15, 0.85)) * 1.5)
+	_line_up_big()
 	order.sort_custom(func(a: int, b: int) -> bool: return width[a] < width[b])
+
+
+## 큰 나비는 앞에 한 줄로, 왼쪽·오른쪽 번갈아: 서로 몸 하나만큼 떨어지고 날갯짓 때도 고르게 어긋난다 (겹쳐 한 뭉치로 보이지 않게).
+func _line_up_big() -> void:
+	var bigs: Array[int] = []
+	for i in order:
+		if _gold[i] < d.big_part:
+			bigs.append(i)
+	bigs.sort_custom(func(a: int, b: int) -> bool: return _gold[a] < _gold[b])
+	for j in bigs.size():
+		var i := bigs[j]
+		lag[i] = d.big_gap * j
+		_lane[i] = d.big_lane * (1.0 if j % 2 == 0 else -1.0)
+		_phase[i] = fposmod(j * 0.618034, 1.0)
+		_calm[i] = d.big_calm
 
 
 func _pick(r: float) -> int:
@@ -70,8 +88,8 @@ func pose(i: int, u: float, s: SetPieceStroke, size: Vector2) -> Transform2D:
 	var o := _off[i]
 	var w := _wander[i]
 	var at := on.origin + dir * (minf(k, 0.0) + maxf(k - 1.0, 0.0) * 0.6) * full  # 끝점에 몰리지 않게 그대로 지나간다
-	at += side * (_lane[i] * d.lane * (1.0 + 0.35 * sin(3.0 * clampf(k, 0.0, 1.0) + o)) + sin(u * w * 6.9 + o) * d.sway.y * turn[i])
-	at += dir * sin(u * w * 5.0 + o * 2.0) * d.sway.x
+	at += side * (_lane[i] * d.lane * (1.0 + 0.35 * _calm[i] * sin(3.0 * clampf(k, 0.0, 1.0) + o)) + sin(u * w * 6.9 + o) * d.sway.y * _calm[i] * turn[i])
+	at += dir * sin(u * w * 5.0 + o * 2.0) * d.sway.x * _calm[i]
 	var face := dir
 	var t := u - lerpf(d.part_u.x, d.part_u.y, _phase[i])
 	if t > 0.0:  # 흩어짐: 저마다 다른 때·쪽·빠르기 (고리로 퍼지지 않게)
