@@ -152,7 +152,12 @@ void fragment() {
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
 			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
 			c = mix(ink.rgb, c * 1.05, smoothstep(0.02, 0.2, v + 0.1 * (n - 0.5))) * (0.86 + 0.28 * mark);  // 틈은 둘레 금의 먹빛, 밝은 면만 흙빛: 온통 갈색이면 오려 붙인 종이로 읽혔다 (33)
-			c = mix(c, top * (0.75 + 0.5 * n), 0.4 * fresh_soil);
+			if (fresh_soil > 0.0) {  // 세로 결을 지우고 흙덩이가 얼룩지게: 결이 곧게 서면 나무토막으로 읽힌다
+				float clod = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.3) / 70.0 + seed).r;
+				float grit = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.1) / 23.0 - seed).r;
+				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit);
+				c = mix(c, dirt, 0.85 * fresh_soil);
+			}
 			c = mix(c, top * 1.12, edge);
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
@@ -163,7 +168,7 @@ void fragment() {
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
 			c = mix(c, soil.rgb * (0.5 + 0.45 * n), 0.6 * fresh_soil * rise * (1.0 - smoothstep(0.1, 0.4, dot(here, LUMA))));
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
-			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, mix(0.25, 0.1, fresh_soil), after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
 			o = vec4(c * a, a);
 		}
 	}
