@@ -79,9 +79,13 @@ static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color
 	_edge(c, clip, Color(edge, a))
 	if badge:
 		var ring := PackedVector2Array()
+		var under := PackedVector2Array()  # 금 고리를 덮는 먹 (그림 안에서만)
 		for i in CUT_STEPS:
-			ring.append(at + size * (d.badge_at + Vector2.from_angle(TAU * i / CUT_STEPS) * d.badge_r))
-		_edge(c, ring, Color(UiStyle.INK, a), size.x * (0.17 - d.badge_r) * 2.0)
+			var dir := Vector2.from_angle(TAU * i / CUT_STEPS)
+			ring.append(at + size * (d.badge_at + dir * d.badge_r))
+			under.append(at + size * (d.badge_at + dir * d.badge_cover))
+		for poly in Geometry2D.intersect_polygons(under, clip):
+			c.draw_colored_polygon(poly, Color(UiStyle.INK, a))
 		_piece(c, tex, xf, ring, _shade(1.0, a))
 		_edge(c, ring, Color(edge, a))
 
@@ -190,8 +194,8 @@ static func _ribbon(b: InkBatch, pts: PackedVector2Array, px: float, col: Color)
 		b.line(pts[i] - ext, pts[i + 1] + ext, w, col)
 
 
-static func _edge(c: CanvasItem, clip: PackedVector2Array, col: Color, px: float = 3.0) -> void:
+static func _edge(c: CanvasItem, clip: PackedVector2Array, col: Color) -> void:
 	var b := InkBatch.new()
 	for i in clip.size():
-		b.line(clip[i], clip[(i + 1) % clip.size()], px, col)
+		b.line(clip[i], clip[(i + 1) % clip.size()], 3.0, col)
 	b.flush(c)

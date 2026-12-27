@@ -32,17 +32,18 @@ const PATH := "res://data/ui/card_tier.tres"
 ## 바탕 붓결: 획 수, 획 굵기(px), 진하기, 가장자리를 눌러 어둡게 하는 정도.
 @export var grain_strokes: int = 26
 @export var grain_px: float = 15.0
-@export var grain_alpha: float = 0.16
+@export var grain_alpha: float = 0.14
 @export var grain_edge: float = 0.3
 @export_group("평소 패")
 ## 그림 테 (가라앉은 색), 다 모으는 여섯째 장의 테 (밝은 상아), 이번에 켜질 점 (옥색).
 @export var plain_edge: Color = Color(0.42, 0.4, 0.37)
 @export var complete_edge: Color = Color(1, 0.98, 0.92)
 @export var next_dot: Color = Color(0.5, 0.82, 0.74)
-## 평소 그림에서 새겨진 금테를 잘라 내는 몫(한쪽), 오른쪽 아래 동그란 표시의 가운데와 반지름 (그림 한 변의 몫).
-@export var art_trim: float = 0.086
+## 평소 그림에서 새겨진 금테를 잘라 내는 몫(한쪽), 오른쪽 아래 동그란 표시의 가운데 · 반지름 · 먹으로 덮을 금 고리까지의 반지름 (그림 한 변의 몫).
+@export var art_trim: float = 0.098
 @export var badge_at: Vector2 = Vector2(0.803, 0.803)
-@export var badge_r: float = 0.137
+@export var badge_r: float = 0.128
+@export var badge_cover: float = 0.178
 
 static var _cached: CardTierData
 

@@ -50,6 +50,11 @@ static func grain(batch: InkBatch, r: Rect2, col: Color) -> void:
 		var from := r.position.y + r.size.y * 0.35 * _rand(i, 1.0)
 		var to := r.end.y - r.size.y * 0.35 * _rand(i, 2.0)
 		var tone := col.darkened(0.55) if i % 2 == 0 else col.lightened(0.45)
+		if _rand(i, 5.0) > 0.5:  # 절반은 아래에서 위로 쓸어 올린 획
+			x += d.grain_px * 0.3
+			var up := from
+			from = to
+			to = up
 		batch.stroke(Vector2(x, from), Vector2(x, to), d.grain_px * (0.5 + _rand(i, 3.0)), Color(tone, d.grain_alpha * col.a * (0.6 + 0.8 * _rand(i, 4.0))))
 	var dark := Color(col.darkened(0.7), d.grain_edge * col.a)
 	for j in 2:  # 두 겹으로 가장자리가 눌린 듯
