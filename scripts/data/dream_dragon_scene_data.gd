@@ -11,6 +11,7 @@ extends SetPieceSceneData
 @export var body_width: float = 205.0
 @export var body_uv: Vector2 = Vector2(0.12, 0.88)  ## 몸 그림에서 쓸 가로 몫 (꼬리, 목)
 @export var head_width: float = 400.0
+@export var roll_rate: float = 12.0  ## 왼쪽·오른쪽을 볼 때 머리가 뒤집히는 빠르기 (1초에 이만큼, -1 ↔ 1)
 @export var joints: int = 44
 @export var wave: Vector2 = Vector2(6.0, 40.0)  ## 몸 흔들림 (목, 꼬리)
 @export var hair_color: Color = Color(0.21, 0.21, 0.23, 0.85)
@@ -20,6 +21,7 @@ extends SetPieceSceneData
 
 @export_group("꼬리치기 (큰 타)")
 @export var lash: float = 1.25  ## 꼬리 끝이 도는 각 (라디안)
+@export var lash_rate: float = 27.0  ## 꼬리가 도는 가장 빠른 빠르기 (라디안/초)
 @export var lash_from: float = 0.35  ## 몸의 이 몫부터 휜다
 @export var lash_u: PackedFloat32Array = PackedFloat32Array([-0.35, -0.12, 0.02, 0.2, 0.5])
 @export var lash_at: PackedFloat32Array = PackedFloat32Array([0.0, -1.0, 0.95, -0.2, 0.0])  ## 음수 = 위로 감음, 양수 = 내려침
@@ -33,6 +35,10 @@ extends SetPieceSceneData
 
 @export_group("둘레")
 @export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름
+@export var aside_time: float = 0.08  ## 비킴이 바뀔 때 따라가는 시간
+@export var head_round: PackedVector2Array = PackedVector2Array([Vector2(-20, 95), Vector2(80, 95), Vector2(165, 45)])  ## 머리를 덮는 동그라미 (목에서 앞으로, 반지름)
+@export var head_spare: float = 30.0
+@export var head_joints: int = 12  ## 머리가 비킬 때 함께 밀리는 앞 마디 수
 @export var hero_mid: float = 55.0  ## 발에서 몸 가운데까지 (둘레는 몸 가운데에서 잰다)
 @export var fade: Vector2 = Vector2(0.5, 0.85)
 
