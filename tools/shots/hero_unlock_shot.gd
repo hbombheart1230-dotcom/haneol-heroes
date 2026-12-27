@@ -13,6 +13,8 @@ func _initialize() -> void:
 func _run() -> void:
 	out_dir = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	HeroUnlock.rules_override = HeroUnlock.rules().duplicate()
+	HeroUnlock.rules_override.enabled = true  # 순서 규칙 화면 (파일은 12-27부터 끔)
 	GameSettings.heroes_all_open = false
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_cleared = {}

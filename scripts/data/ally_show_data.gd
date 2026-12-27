@@ -173,3 +173,5 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 ## 화살 비 물결 (12-16 "순식간이고", 신기전·화살 장면): 켜면 화살마다 닿는 때가 공통 박자의 쓸기 앞(act)을 따라
 ## 화면을 가로질러 퍼진다 (act.first_u ~ first_u + first_time). 끄면 예전대로 모두 치는 순간(0)에 닿음. 피해는 그대로 0에.
 @export var rain_waves: bool = false
+## 화면을 쓰는 새 장면 (33, 장면마다 SetPieceSceneData를 이어받음): 있으면 kind 대신 이 장면의 그리기를 쓴다.
+@export var scene: SetPieceSceneData

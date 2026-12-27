@@ -87,6 +87,16 @@ func _reset(here: Vector2) -> void:
 	_touched = false
 
 
+## 옮길 자리: 화면 바로 밖 (12-27: 보는 앞에서 툭 옮겨지지 않게 — 만주 재기에서 넷 다 화면 안으로 옮겨졌다).
+## 화면 밖 자리가 없거나 화면을 모르면 (시뮬) 예전처럼 영웅 둘레 등장 자리.
+static func _spot(sp: EnemySpawner, around: Vector2, dmin: float, dmax: float, d: EnemyData) -> Vector2:
+	if sp.view_half().x < INF:
+		var at := SpawnEntry.walk_in_point(sp, around, WaveData.new(), sp.waves.data if sp.waves and sp.waves.data else WaveSetData.new(), d)
+		if at != Vector2.INF:
+			return at
+	return sp.near_point(around, dmin, dmax)
+
+
 ## 영웅 둘레 등장 자리로 옮겨 솟게 한다. 생성기 밖 적(시험 등)은 그대로. 생성기 난수는 쓴 뒤 되돌린다 (다른 등장은 옮김이 없을 때와 같다).
 func relocate(e: Enemy, around: Vector2, rise: float) -> void:
 	var sp := e.get_parent() as EnemySpawner
@@ -98,7 +108,7 @@ func relocate(e: Enemy, around: Vector2, rise: float) -> void:
 		dmin = sp.waves.data.spawn_min
 		dmax = sp.waves.data.spawn_max
 	var keep := sp.rng.state  # 생성기 난수 차례를 쓰지 않는다: 옮김 한 번이 뒤 등장 자리를 모두 바꿔 판이 통째로 갈리지 않게 (cover_sim 12-04)
-	e.global_position = sp.near_point(around, dmin, dmax)
+	e.global_position = _spot(sp, around, dmin, dmax, e.data)
 	sp.rng.state = keep
 	e.knockback = Vector2.ZERO
 	moved += 1

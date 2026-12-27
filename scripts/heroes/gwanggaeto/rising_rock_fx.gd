@@ -1,8 +1,8 @@
 class_name RisingRockFx
 extends Node2D
-## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 거기서 갈라진 땅의 판 둘이 비스듬히 치솟았다 떨어진다.
-## 판은 짝패 '무너지는 땅'의 것 그대로 (BrokenGroundFx의 그물·재질: 윗면은 그 자리 바닥, 옆면은 뇌진격의 갈라진 바위), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
-## 그리기 둘 (금 띠 한 묶음, 판 그물 하나)과 흙먼지. 모두 몸 아래 층: 판은 적의 양옆 앞에서 솟고 몸을 덮지 않는다.
+## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 그 금에서 쐐기 바위들이 부챗살로 치솟아 적을 받쳐 올렸다 떨어진다.
+## 바위는 RisingRockMesh의 그물에 짝패 '무너지는 땅'의 셰이더 (결은 뇌진격 구덩이의 먹결), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
+## 그리기 둘 (금 띠 한 묶음, 바위 그물 하나)과 흙먼지. 모두 몸 아래 층이라 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
 
 const UP := 0.06    ## 판이 다 솟는 시간 (초)
@@ -13,26 +13,12 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
+const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
 const LEAST := 92.0
-const MOST := 210.0  ## 대장의 키 (이보다 커도 바위는 안 큰다)
-const SMALL := 0.8   ## 졸병·중장에게도 바위의 키는 대장에게 솟는 키의 이 몫보다 작지 않다 (폭은 맞는 자리까지) (메인 12-26)
-const FRONT := 16.0   ## 발밑보다 이만큼(px) 앞에서 솟는다: 밑동이 몸에 안 가린다 (등 뒤에서 솟게 했더니 끝만 보였다, 메인 12-27)
-const BODY := 0.52  ## 몸의 반 폭 = 키의 이 몫: 판은 그 바깥에 선다 (몸에 가리는 판은 그리지 않는다, 메인 12-26)
-const WIDE := 0.62  ## 판 하나의 폭 = 키의 이 몫 (WIDE_MOST까지, 땅에서는 맞는 자리까지)
-const INNER := 8.0  ## 판은 발밑의 제 쪽에만 (px): 가운데를 넘은 귀퉁이는 셰이더가 반대쪽으로 기울여 찢어진다
-const WIDE_MOST := 124.0
-## 판 둘 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 큰 판은 영웅 반대쪽 옆 (영웅 뒤에 가려 안 보였다, 메인 12-27), 낮은 판은 영웅 쪽 앞.
-const SLABS := [[38.0, 58.0, 1.3], [142.0, 42.0, 0.65]]
-
-
-## 앞쪽 바깥 모서리가 높이 들리고 뒤쪽은 땅에 물린 판: 갈라진 돌 옆면이 보는 쪽으로 선다 (뒤 끝이 들리면 바닥과 같은 윗면만 보여 솟은 줄 몰랐다, 12-26).
-class Slab extends BrokenGround.Plate:
-	func tilt(v: Vector2) -> float:
-		return clampf(0.48 + 0.6 * (v - at).dot(up_way()) / size, 0.02, 1.0)
-
-	func up_way() -> Vector2:
-		return Vector2(way.x * 0.7, 0.8).normalized()
-
+const PUSH := 20.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
+const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
+const RAISED := &"rock_raised"
+const FEET := 0.7  ## 발 딛는 줄 = 몸 반지름의 이만큼 아래 (EnemyArt의 그림자와 같은 자리)
 
 var foe: Enemy
 var hero := Vector2.ZERO  # 기술을 낸 자리
@@ -40,6 +26,7 @@ var spot := Vector2.ZERO  # 솟을 자리: 고른 순간의 발밑 (뛰어 나�
 var gather := 0.35  ## 금이 다 모여드는 시간
 var tall := 90.0
 var side := 1.0  ## 큰 판이 서는 쪽: 영웅이 왼쪽이면 오른쪽 (1), 오른쪽이면 왼쪽 (-1)
+var feet := Vector2.ZERO  # 적의 자리에서 발까지
 var hold := INF  ## 땅에 선 바위의 끝 = 맞는 자리의 끝 (px)
 var data: EarthCrackData
 var ground: Node  # 무대 바닥을 찾는 자리 (FxLayer)
@@ -47,6 +34,7 @@ var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = �
 var _t := 0.0
 var _stopped := false
 var _slabs: BrokenGroundFx
+var _carries := false  # 지금 이 바위가 적을 받치고 있다
 
 
 ## tips = 첫 내리찍기 금의 끝들 (세계 좌표): 거기서 이어 돌아온다.
@@ -59,7 +47,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	fx.gather = maxf(time, 0.01)
 	fx.hero = center
 	fx.aim(p_foe)
-	var at := p_foe.global_position
+	var at := fx.spot + fx.feet
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
 	ctx.add_to_world(fx, at)
 	return fx
@@ -67,9 +55,12 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 
 ## 맞을 적 (고른 적이 먼저 쓰러지면 다시): 바위 크기도 그 적에게 맞추고, 금은 SHIFT 빠르기로 옮겨 간다.
 func aim(p_foe: Enemy) -> void:
+	if foe != p_foe:
+		_push(0.0)
 	foe = p_foe
 	spot = p_foe.global_position
-	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, MOST)
+	feet = Vector2(0.0, p_foe.body_radius * FEET)
+	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, RisingRockMesh.MOST)
 	hold = RisingRockRun.HIT + SkillContext.edge_of(p_foe)
 	side = -1.0 if spot.x < hero.x else 1.0
 
@@ -118,53 +109,67 @@ func _process(delta: float) -> void:
 	var was := _t
 	_t += delta
 	if _t < gather and foe != null:
-		global_position = global_position.move_toward(spot, SHIFT * delta)
+		global_position = global_position.move_toward(spot + feet, SHIFT * delta)
 	if was < gather and _t >= gather and not _stopped and foe != null:
-		global_position = spot
+		var stays := is_instance_valid(foe) and foe.global_position.distance_to(spot) <= hold
+		global_position = (foe.global_position if stays else spot) + feet  # 맞는 적의 발밑에서 솟는다 (모이는 사이 조금 밀려도)
 	if was < gather and _t >= gather and not _stopped:
 		_burst()
+	if _slabs and _t < gather + UP + STAND:
+		_clear_dust()
+	_push(PUSH * lift(_t - gather) if _slabs else 0.0)
 	if _t >= life():
 		queue_free()
 	queue_redraw()
 
 
+## 바위가 다 솟은 몫 (셰이더의 risen과 같은 셈, 순수).
+static func lift(t: float) -> float:
+	var d := clampf((t - UP - STAND) / DROP, 0.0, 1.0)
+	return (1.0 - pow(1.0 - clampf(t / UP, 0.0, 1.0), 3.0)) * (1.0 - d * d)
+
+
+## 바위 위의 몸을 px만큼 받쳐 올린다. 비켜 나갔거나 제 힘으로 떠 있는 적은 그대로.
+func _push(px: float) -> void:
+	if not is_instance_valid(foe):
+		return
+	var was := _carries
+	_carries = px > 0.0 and foe.health.is_alive() and (foe.global_position + feet).distance_to(global_position) <= hold and AirLook.height(foe) <= 0.0
+	if _carries:
+		foe.set_meta(RAISED, px)
+	elif was:  # 제가 든 것만 내린다 (겹친 다른 바위의 몸은 그대로)
+		if foe.sprite and not foe.health.is_alive():
+			foe.sprite.position.y += raised(foe)  # 쓰러지면 자세를 더 안 고른다: 뜬 채 굳지 않게 여기서 내려놓는다
+		foe.remove_meta(RAISED)
+	if was != _carries:
+		foe.queue_redraw()  # 그림자가 바뀐다
+
+
+## 그 적의 몸이 지금 올라선 높이 (EnemySprite가 묻는다).
+static func raised(e: Enemy) -> float:
+	return e.get_meta(RAISED) if e.has_meta(RAISED) else 0.0
+
+
+func _exit_tree() -> void:
+	_push(0.0)
+
+
+## 바위가 선 동안 그 앞의 흙먼지를 걷는다. 솟은 뒤에 떠오른 졸병의 먼지도 (쿵이 여섯이면 바위가 먼저 솟는다).
+func _clear_dust() -> void:
+	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), global_position, minf(hold, RisingRockMesh.WIDE_MOST) + 75.0, THIN)
+
+
 func _burst() -> void:
 	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 판 뒤
 	add_child(dust)
+	var puff := maxf(tall, RisingRockMesh.MOST * RisingRockMesh.SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
-		dust.pop(out * tall * 0.3, out, tall * 0.3)
-	_slabs = BrokenGroundFx.piece(slabs(tall, hold, side), ground, spot)
+		dust.pop(out * puff, out, puff)
+	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.shards(tall, hold, side, VfxRng.i())), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
-	_slabs.set_time(&"stone", 0.8)
 	add_child(_slabs)
-
-
-## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로 (큰 판이 p_side 쪽), 앞쪽 바깥 모서리가 든다. 키는 SMALL 아래로 안 줄고, 바닥에서는 옆으로 p_hold를 넘지 않게 몸 쪽으로 당기되 가운데(INNER)를 넘지 않는다.
-static func slabs(high: float, p_hold := INF, p_side := 1.0) -> Array[BrokenGround.Plate]:
-	var out: Array[BrokenGround.Plate] = []
-	var big := maxf(high, MOST * SMALL)
-	var r := minf(minf(big * WIDE, WIDE_MOST), p_hold)
-	for sl: Array in SLABS:
-		var p := Slab.new()
-		var mid := deg_to_rad(sl[0])
-		var half := deg_to_rad(sl[1])
-		p.way = Vector2.from_angle(mid) * Vector2(p_side, 1.0)
-		var foot := p.way * maxf(minf(high * BODY - r * 0.4, p_hold - r), 0.0) + Vector2(0.0, FRONT)  # 안쪽 끝만 몸 밑에 물린다
-		p.at = foot + p.way * r * 0.6
-		p.high = minf(big * float(sl[2]), BrokenGroundFx.TOP)
-		p.shape = PackedVector2Array([foot + p.way * r * 0.12])
-		for i in 5:
-			var k := i / 2.0 - 1.0
-			p.shape.append(foot + Vector2.from_angle(mid + half * k) * Vector2(p_side, 1.0) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
-		var out_x := signf(p.way.x)
-		for i in p.shape.size():
-			p.shape[i].x = out_x * maxf(p.shape[i].x * out_x, INNER)
-		for v in p.shape:
-			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
-		out.append(p)
-	return out
 
 
 func _draw() -> void:
@@ -176,14 +181,15 @@ func _draw() -> void:
 	if fade <= 0.0:
 		return
 	var tint := Color(data.tint, data.tint.a * fade)
+	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
 	var s := BrushStrip.new()
 	for pts in _paths:
-		_strip(s, pts, k, tint)
+		_strip(s, pts, k, tint, gape)
 	s.flush(self, data.crack_tex)
 
 
 ## 바깥 끝에서 발밑까지 k만큼 자란 금. 발밑이 굵다 (그림의 밑동이 발밑 쪽).
-func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> void:
+func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color, gape: float) -> void:
 	var segs := pts.size() - 1
 	var shown := k * segs
 	s.cut()
@@ -191,7 +197,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> vo
 		var f := minf(float(i), shown)
 		var j := clampi(int(f), 0, segs - 1)
 		var at := pts[j].lerp(pts[j + 1], f - j)
-		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs)
+		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * smoothstep(0.55, 1.0, f / segs))
 		s.pair(at - n, at + n, 1.0 - f / segs, tint, tint)
 		if float(i) >= shown:
 			break

@@ -48,11 +48,12 @@ static func key_of(a: EnemyAttackData) -> Variant:
 
 ## 이 적의 다음 공격 (EnemyAttack.pick_next).
 static func next_of(a: EnemyAttack, dist: float, roll: float) -> EnemyAttackData:
+	var list := FoeHuntControl.pool(a)  # 적장 사냥: 제어 뒤엔 제어를 뺀다 (보통 판은 a.patterns 그대로)
 	if a.has_meta(FRESH_HEAD) and a.has_meta(HEAD):
 		var keep := float(a.get_meta(FRESH_HEAD))
 		var stop := keep + StageSmarts.ranged_keep_add() + EnemySteer.RANGE_BAND if keep > 0.0 else 0.0  # 이만큼까지는 걸어 들어온다 (EnemySteer)
-		return pick_fresh(a.patterns, a.last_kind, a.get_meta(HEAD), dist, roll, stop, a.used_at, a.age)
-	return pick(a.patterns, a.last_kind, dist, roll, a.used_at, a.age)
+		return pick_fresh(list, a.last_kind, a.get_meta(HEAD), dist, roll, stop, a.used_at, a.age)
+	return pick(list, a.last_kind, dist, roll, a.used_at, a.age)
 
 
 ## d를 첫 타로 적을까: 끊긴 사슬의 뒤 타부터 다시 시작한 것이면 아니다 (그 사슬의 첫 타가 그대로 '바로 앞 공격').

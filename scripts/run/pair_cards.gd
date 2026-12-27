@@ -22,13 +22,17 @@ static func ready(b: RunBuild, stacks: Dictionary) -> Array[UpgradeDef]:
 
 
 ## 손(choices)의 한 자리를 짝패로 바꾼다 (맨 끝 자리 하나, 이미 짝패면 그대로). 바꿨으면 그 짝패, 아니면 null.
-static func mix(b: RunBuild, stacks: Dictionary, choices: Array[UpgradeDef], rng: RandomNumberGenerator) -> UpgradeDef:
+## beside = 한 장뿐인 손이면 바꾸지 않고 곁에 놓는다 (적장 사냥: 짝패가 CardAuto로 창 없이 익혀지지 않게, 12-27).
+static func mix(b: RunBuild, stacks: Dictionary, choices: Array[UpgradeDef], rng: RandomNumberGenerator, beside: bool = false) -> UpgradeDef:
 	if choices.is_empty() or choices.any(func(c: UpgradeDef) -> bool: return c.pair.size() == 2):
 		return null
 	var ok := ready(b, stacks)
 	if ok.is_empty():
 		return null
 	var pick: UpgradeDef = ok[rng.randi_range(0, ok.size() - 1)]
-	choices[choices.size() - 1] = pick
+	if beside and choices.size() == 1:
+		choices.append(pick)
+	else:
+		choices[choices.size() - 1] = pick
 	b.pair_shown[pick.id] = int(b.pair_shown.get(pick.id, 0)) + 1
 	return pick

@@ -45,7 +45,10 @@ func test_sets() -> void:
 		assert_object(e.gather).is_not_null()
 		# 그림은 그대로: 부채꼴·둘레 획(그림을 갈아 끼움)·갈아 끼우기 없음
 		assert_object(e.cone).is_null()
-		assert_object(e.ring).is_null()
+		if boss == "oidang":  # 배 튕기기만 둘레 이끼 획 (33): 그림이 없던 공격이라 갈아 끼운 것이 없다, 몸 아래로
+			assert_bool(e.ring != null and e.ring.ring_under and e.ring_moves == PackedStringArray(["draw_belly_bump"])).is_true()
+		else:
+			assert_object(e.ring).is_null()
 		assert_object(e.cone_art).is_null()
 		assert_object(e.ring_art).is_null()
 		# 새 그림 (12-21 enemy_art_rules): 갈아 끼우는 본은 모두 제 그림과 결이 있다 (그림 없는 본 = 결만)
@@ -337,3 +340,12 @@ func test_oidang_windup_is_quiet() -> void:
 	assert_bool(BossElementFx.gather(null, _fx("oidang"), 0, 1.0)).is_true()  # 획 없이 바로 끝
 	var elite := load("res://data/vfx/enemy/garden_fx.tres") as EnemyFxSet  # 이끼를 빌리는 쪽은 제 원소가 비어 있어 이 스위치에 안 걸린다
 	assert_object(elite.element).is_null()
+
+
+## 이만주 필살의 사냥개는 다음 칸이 걸린 뒤에 세워진다 (fold_head): 얼음은 그 칸의 이름으로 찾아야 뜬다 (33 검토).
+func test_limanju_finisher_hounds_find_their_ice() -> void:
+	var d := load("res://data/enemies/four_garrisons_chief.tres") as EnemyData
+	var beat := d.boss_feel.big_beat
+	assert_bool(beat.fold_head).is_true()
+	assert_object(beat.attack.spawn_on_strike).is_not_null()
+	assert_object(BossHitFx.found(d.attack_fx, BossElementFx.move_id(beat.start_attack()) + BossPresence.PLANT)).is_not_null()

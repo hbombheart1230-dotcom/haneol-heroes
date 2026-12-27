@@ -224,7 +224,7 @@ func _carry_keeps_the_auto_side(id: String) -> void:
 		assert_bool(b.order.has(auto.id)).override_failure_message("%s %s 차례에 없음" % [id, slot]).is_true()
 		var again := _build_of(id)
 		for card: StringName in b.order:
-			again.apply(FoeHuntCarry.find(again.hero, card))
+			again.apply(_card(again.hero, card))
 		assert_str(String(again.form_taken.get(slot, &""))).is_equal(String(auto.id))
 		assert_bool(again.pending_forms.has(slot)).is_false()
 		for m in auto.mods + auto.chosen_mods:
@@ -283,6 +283,11 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 		var least: int = {"yi_sun_sin": 8, "sejong": 8, "shin_saimdang": 8, "gwanggaeto": 8}[id]
 		assert_int(seen).is_greater_equal(least)
 	assert_array(dead).override_failure_message("골라도 아무것도 안 바뀌는 변형: %s" % str(dead)).is_empty()
+
+
+## 패 id → 이 영웅의 경지 오름 능력치 또는 패.
+func _card(hero: HeroData, id: StringName) -> UpgradeDef:
+	return hero.level_up if hero.level_up and hero.level_up.id == id else BossRush.find(hero, id)
 
 
 ## 파도격 완성은 31 그대로 지난 길만 벤다 (분신 없음). 분신은 '그림자 베기'를 골랐을 때만, 그때 지난 길은 꺼진다. 물살을 골라도 분신 없음 (메인 12-27).

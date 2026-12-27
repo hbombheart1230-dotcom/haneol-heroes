@@ -1,15 +1,14 @@
 class_name CardTier
 extends RefCounted
 ## 강화 패 등급 정하기와 그리기 (UpgradeCards가 부른다). 값은 CardTierData (data/ui/card_tier.tres).
-##   보통: 기술 밖 패 (공격 속도·막기·이동·충전·쿨) · 솜씨: 기술의 보이는 효과 패 (tap·dash·charge·counter)
-##   짝: 고르면 짝패가 맞는 패 · 큰 변형: 정예 보상 · 비움: 나중 (지옥·특별)
+## 12-01 등급 색을 29까지 쓰던 그대로 (사용자 12-27 "옛날꺼 그냥 그거 써", "일반은 흰색 스킬 파랑"): 붓 테두리 + 바깥 빛 + 아래 이름 띠.
+##   일반 (하양, 빛 없음): 기술 밖 패 (공격 속도·막기·걸음·충전) · 기술 (파랑): 기술의 줄(row)을 채우는 패
+##   짝패 (노랑) · 변형 (구리) · 비움: 나중 (지옥·특별)
 
 enum Tier { COMMON, SKILL, PAIR, MAJOR, SPECIAL }
 
-const SKILL_TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter"]
 
-
-## 변형·짝패의 등급 색 (테두리 · 바깥 빛 · 이름 글씨 · 그림 테, 12-25 사용자). 평소 패는 plain 그대로.
+## 변형·짝패의 등급 색 (고른 뒤 써지는 이름, 12-25 사용자). 평소 패는 plain 그대로.
 static func tint(u: UpgradeDef, plain: Color) -> Color:
 	return CardTierData.get_default().color_of(of(u, false, null)) if FormPairArt.special(u) else plain
 
@@ -20,7 +19,7 @@ static func of(u: UpgradeDef, major: bool, pair: SynergyDef) -> Tier:
 		return Tier.MAJOR
 	if pair != null or FormPairArt.is_pair(u):
 		return Tier.PAIR
-	if u != null and not u.mods.is_empty() and SKILL_TARGETS.has(u.mods[0].target):
+	if u != null and u.row != &"":
 		return Tier.SKILL
 	return Tier.COMMON
 

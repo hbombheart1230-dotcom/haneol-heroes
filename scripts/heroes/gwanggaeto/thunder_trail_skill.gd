@@ -101,7 +101,7 @@ func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		return false
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_open(a, b, width, not fills_road())
+		storm.path_open(a, b, width, not fills_road(), CLEAR.x if clears_road() else 1.3)
 	if dash_ink_shake > 0.0:
 		ctx.shake(dash_ink_shake)
 	if dash_ink_sfx != &"" and Feedback.instance:
@@ -159,12 +159,20 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2, pair: LightningSkill
 	return ThunderRoad.strike(l, ctx, a, b, ThunderRoad.BOLTS if pair else path_bolts, path_bolt_beat, beat_interval * maxi(beats - 1, 0) + path_bolt_wait) if l else 0
 
 
+## 꽂히는 벼락은 창이 떠나기 전에 길의 금을 걷는다: 내닫는 순간의 금과 쾅의 금이 남는 초 (33, 그림만).
+const CLEAR := Vector2(0.9, 0.42 + FinalBoltZone.EMBER)
+
+
+func clears_road() -> bool:
+	return field_time > 0.0 and field_final > 0.0
+
+
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_burn(a, b, width, not fills_road())
+		storm.path_burn(a, b, width, not fills_road(), CLEAR.y if clears_road() else 1.5)
 	var keep := vfx_impact
 	if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 		vfx_impact = GwStorm.quiet(keep)

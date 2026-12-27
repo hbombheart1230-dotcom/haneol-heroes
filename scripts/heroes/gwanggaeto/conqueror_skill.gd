@@ -16,9 +16,9 @@ extends SkillDef
 ## 패 없을 때의 반경 (wide_k).
 @export var radius_base: float = 250.0
 @export var ring_edge_px: float = 20.0
-## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
+## 첫 쿵에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 뒤의 쿵과 쾅은 같은 도장을 더 누른다 (ConquerorSealFx). 있으면 사방 직선 획 대신.
 @export var stamp_vfx: SkillVfxData
-## 도장이 찍히기 시작하는 성장 단계 (SkillFxGate, 12-26: 패 첫 장부터). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
+## 도장이 찍히기 시작하는 성장 단계 (SkillFxGate). 0장부터 (메인 12-27, 0장 = 29 규칙의 예외).
 @export var stamp_from_stage: int = 0
 ## 켜면 쿵·쿵·쾅마다 땅이 판으로 갈라져 눌린다 (GwQuakeGround): 맞는 넓이를 지진으로 보인다. 그림뿐.
 @export var quake_ground: bool = false
@@ -61,7 +61,7 @@ extends SkillDef
 @export var seal_ratio: float = 0.0
 ## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var seal_crowd_strike: float = 1.1
-@export var seal_size: float = 200.0
+@export var seal_size: float = 260.0
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).
 @export var seal_hold: float = 0.8
@@ -166,10 +166,14 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 	return false
 
 
-## 땅에 쿵 하나 (k 0 = 첫 쿵 → 1 = 쾅).
+## 땅에 쿵 하나와 옥새 한 번 누름 (k 0 = 첫 쿵 → 1 = 쾅).
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
-	if quake_ground and is_instance_valid(ctx.fx):
+	if not is_instance_valid(ctx.fx):
+		return
+	if quake_ground:
 		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
+	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
+		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level, radius + ring_edge_px)
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.
@@ -189,9 +193,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
 	if stamp_vfx:
-		if (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
-			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
-		return
+		return  # 옥새는 _ground가 쿵마다 누른다
 	for i in 6:
 		var d := Vector2.from_angle(TAU * i / 6.0) * (radius + ring_edge_px)  # 사방 획 끝 = 닿는 끝
 		ctx.fx.add_slash(center, center + d, 8.0, 0.3, fx_color)

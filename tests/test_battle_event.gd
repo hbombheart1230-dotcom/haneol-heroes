@@ -177,6 +177,23 @@ func test_lingering_field_holds_other_events_and_moves_the_hero_in() -> void:
 	assert_vector(ea.flee_dir(hz.player.global_position, 20.0)).is_not_equal(Vector2.ZERO)
 
 
+## 바람 자리 안에선 '이어서 밀린 초'가 끊기지 않고 쌓인다 (버티는 자세, 12-27: 0.1초마다 처음부터 다시 세던 것).
+func test_wind_time_adds_up_inside_the_field() -> void:
+	var d := _data()
+	d.linger_wind = Vector2(110, 0)
+	var hz := _host()
+	var p := hz.player
+	var t := 0.0
+	while t < 1.0:
+		t += 1.0 / 60.0
+		p.global_position = Vector2.ZERO
+		EventField.apply(d, PackedVector2Array([Vector2.ZERO]), 0.0, hz, 1.0 / 60.0)
+		p.cc_guard.pull_step(1.0 / 60.0)
+		p.hinder.tick(1.0 / 60.0)
+	assert_float(p.hinder.wind_secs).is_greater(0.9)
+	assert_float(p.hinder.wind_dir.x).is_equal_approx(1.0, 0.01)
+
+
 func test_spots_keep_off_a_big_boss() -> void:
 	var out := EventPlan.keep_off(PackedVector2Array([Vector2(100, 0), Vector2(0, -600)]), PackedVector2Array([Vector2.ZERO]), 420.0, VIEW)
 	assert_float(out[0].length()).is_greater_equal(419.0)
@@ -220,3 +237,15 @@ func test_event_fill_hands_its_place_to_the_brush() -> void:
 	var f := src.substr(src.find("func _shape_fill"), 700)
 	assert_str(f).not_contains("draw_set_transform")
 	assert_str(f).contains("seed, 4, s, angle")
+
+
+## 아군의 줄 사건은 바닥 번짐이 없다: 채움이 제자리에 그려지게 고친 뒤에도 푸른 띠가 새로 나타나지 않게 (32, 메인 12-27). 모습과 튐이 자리를 보여 준다.
+func test_ally_lines_paint_no_floor_fill() -> void:
+	var n := 0
+	for dir: String in ["res://data/stages/hazards/", "res://data/stages/setpieces/"]:
+		for file in ResourceLoader.list_directory(dir):
+			var d := load(dir + file) as BattleEventData if file.ends_with(".tres") else null
+			if d and d.side == BattleEventData.Camp.ALLY and d.shape != BattleEventData.Shape.CIRCLE and d.art == null:
+				n += 1
+				assert_vector(d.fill_alpha).override_failure_message(file).is_equal(Vector2.ZERO)
+	assert_int(n).is_equal(2)  # 신라 기병, 오죽헌 용꿈

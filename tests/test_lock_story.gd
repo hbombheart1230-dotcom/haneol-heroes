@@ -24,7 +24,7 @@ func _play_all_free() -> void:
 ## 1. 무료를 다 깸 → 구매 창 → 삼 → 바로 열림 → 껐다 켬 → 환불 → 잠김, 기록은 남음 → 다시 삼.
 func test_story_1_free_buy_restart_refund_buy_again() -> void:
 	await _play_all_free()
-	assert_bool(GameSettings.heroes_all_open).is_true()
+	assert_int(HeroUnlock.open_heroes(main.playable_heroes()).size()).is_equal(4)
 	assert_str(String(main.player.hero.id)).is_equal("sejong")
 	assert_int(_sel().state_of(1)).is_equal(CampaignProgress.State.PAID)
 	_tap(_sel(), StageSelectTabs.rect(_sel()._vp(), 1).get_center())
@@ -199,6 +199,7 @@ func test_buying_opens_every_expedition_hero_at_once() -> void:
 	GameSettings.tutorial_seen_heroes = PackedStringArray(["yi_sun_sin"])
 	GameSettings.save_settings()
 	await _launch()
+	HeroUnlock.rules_override = LockRig.ordered()
 	GameSettings.heroes_all_open = false
 	_sel().set_others(HeroUnlock.open_heroes(main.playable_heroes()))
 	assert_int(_sel().others.size()).is_equal(1)

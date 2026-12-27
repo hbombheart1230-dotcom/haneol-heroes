@@ -110,19 +110,24 @@ func test_endless_longer_then_more_kills() -> void:
 	assert_str(d.line_for({})).is_empty()
 
 
-## 적장 사냥: 이긴 칸이 많은 판이 앞, 같으면 더 빨리 끝낸 판. 영웅 × 난이도마다 따로.
+## 적장 사냥: 이긴 칸이 많은 판이 앞, 같으면 더 빨리 끝낸 판. 영웅마다 하나 (12-26), 예전 난이도별 기록은 지우지 않고 가장 큰 것을 잇는다.
 func test_hunt_more_steps_then_shorter() -> void:
 	var d := SideMode.data(SideMode.HUNT)
 	assert_bool(d.better({"n": 4, "t": 900.0}, {"n": 3, "t": 100.0})).is_true()
 	assert_bool(d.better({"n": 3, "t": 100.0}, {"n": 4, "t": 900.0})).is_false()
 	assert_bool(d.better({"n": 4, "t": 300.0}, {"n": 4, "t": 400.0})).is_true()
 	assert_bool(d.better({"n": 4, "t": 400.0}, {"n": 4, "t": 300.0})).is_false()
-	SideRecords.submit(d, &"sejong", {"mode": &"hunt", "hero": &"sejong", "difficulty": 0, "n": 3, "t": 410.0, "locked": true, "note": "x"})
-	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 0)).is_equal({"n": 3, "t": 410.0})
-	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 1)).is_empty()  # 난이도마다 따로
-	SideRecords.submit(d, &"sejong", {"difficulty": 1, "n": 1, "t": 90.0})
-	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 1)["n"])).is_equal(1)
-	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 0)["n"])).is_equal(3)
+	SideRecords._root()["hunt/sejong/0"] = {"n": 3, "t": 410.0}  # 12-26 전의 기록들
+	SideRecords._root()["hunt/sejong/1"] = {"n": 5, "t": 700.0}
+	for level in 3:
+		assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", level)).is_equal({"n": 5, "t": 700.0})
+	var r := SideRecords.submit(d, &"sejong", {"mode": &"hunt", "hero": &"sejong", "difficulty": 0, "n": 4, "t": 90.0, "locked": true, "note": "x"})
+	assert_bool(bool(r["new"])).is_false()  # 예전 으뜸보다 못하다
+	r = SideRecords.submit(d, &"sejong", {"difficulty": 2, "n": 6, "t": 900.0, "note": "x"})
+	assert_bool(bool(r["new"])).is_true()
+	assert_dict(r["before"]).is_equal({"n": 5, "t": 700.0})
+	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 0)).is_equal({"n": 6, "t": 900.0})
+	assert_dict(SideRecords._root()["hunt/sejong/0"]).is_equal({"n": 3, "t": 410.0})  # 옛 기록은 남아 있다
 	assert_dict(SideRecords.best(SideMode.ENDLESS, &"sejong")).is_empty()  # 모드마다 따로
 	assert_str(d.line_for({"n": 3, "t": 410.0})).contains("6:50")
 	assert_that(SideMode.flow(SideMode.ENDLESS)).is_null()  # 끝없는 싸움은 전장을 그냥 연다

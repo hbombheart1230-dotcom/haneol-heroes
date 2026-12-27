@@ -11,6 +11,10 @@ extends Resource
 @export var band_thick: float = 0.115
 @export var band_cool: float = 4.5
 @export var band_dry: float = 0.7
+## 패를 고른 고리(SjBand.BOLD, 0장은 아님)에서 이보다 작은 글자(px)는 밝은 바닥에서 옅었다: 획 굵기의 배와 가장 옅은 줄의 진하기 (33, 크기는 그대로).
+@export var small_px: float = 31.0
+@export var small_thick: float = 1.15
+@export_range(0.0, 1.0) var small_show: float = 0.95
 ## 줄이 써지는 데 걸리는 시간의 몫 (1 = 예전): 치는 첫 순간부터 글자가 보이게 빨리 쓰고, 나머지 시간은 그대로 머문다.
 @export_range(0.1, 1.0) var band_quick: float = 0.35
 ## 판 시작에 미리 만들 글자 묶음 (줄마다 하나: JeongeumSkill.glyphs, 4단계에 더하는 글자까지, echo_glyphs).

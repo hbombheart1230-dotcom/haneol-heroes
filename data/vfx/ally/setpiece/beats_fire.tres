@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 번지는 불 (33): 예고 내내 졸병 멈칫, 바람 붓 획 없음 (불길이 큰 획). 큰 타에 남은 정예·중장이 밖으로 휘청.
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+first_u = -1.0
+first_time = 0.85
+omen_freeze = 1.5
+omen_commander = 0.8
+first_knock = true
+first_push = 150.0
+gust_push = 220.0
+gust_reach = 420.0
+gust_time = 0.4
+sweep_dir = Vector2(-0.8, 0.6)

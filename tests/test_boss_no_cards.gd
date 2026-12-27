@@ -102,7 +102,7 @@ func test_hunt_keeps_the_share_for_after_the_boss() -> void:
 	var run := FoeHuntRun.new()
 	run.name = FoeHuntRun.NODE_NAME
 	run.main = main
-	run.set_process(false)
+	run.set_physics_process(false)
 	main.add_child(run)
 	assert_bool(FoeHunt.next_locked()).is_false()  # 시험은 전체판 규칙이 꺼져 있다
 	assert_bool(BossNoCards.goes_on(main)).is_true()
@@ -127,4 +127,4 @@ func test_extra_card_only_in_the_last_breather() -> void:
 	assert_array(r.plan(0, true)).is_equal([1, 1, 1])
 	assert_array(r.plan(2, true)).is_equal([2, 1, 1])
 	assert_array(r.plan(2, false)).is_equal([1, 1])
-	assert_int(FoeHuntRun.levels_for(r, FoeHunt.data()).boss_extra_cards).is_equal(0)  # 사냥은 뒤에 고른다
+	assert_int(FoeHuntRun.levels_for(r, FoeHunt.data(), true).boss_extra_cards).is_equal(0)  # 사냥은 뒤에 고른다

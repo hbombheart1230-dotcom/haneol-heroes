@@ -190,7 +190,10 @@ func _blast(i: int) -> void:
 		after += 1 if plan.lit(k) else 0
 	chained += maxi(after - before, 0)
 	_after_light()
-	Feedback.vfx_burst(data.blast_vfx, c, Vector2.UP, 1, data.blast_radius)
+	if data.blast:
+		StageBlastFx.play(data.blast, c, data.blast_radius, data.staves)
+	else:
+		Feedback.vfx_burst(data.blast_vfx, c, Vector2.UP, 1, data.blast_radius)
 	if Feedback.instance:
 		Feedback.instance.play(SoundSlots.pick(SoundSlots.BLAST, data.blast_sfx), 0.03, data.blast_pitch)
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)
@@ -234,8 +237,9 @@ func _draw() -> void:
 	KegDraw.draw(self, data, plan, EnemyAttack.now_sec())
 
 
-## 붙은 통의 폭발 둘레 (먹 고리 + 옅은 번짐, 심지가 탈수록 짙게) — 양날 장치라 먹색.
+## 붙은 통의 폭발 둘레 (붉은 고리 + 먹 번짐, 심지가 탈수록 짙게) — 양날: 속이 먹 (끌어들여 써먹는 전장의 것), 테가 붉다 (나도 맞는다).
 func _draw_rim() -> void:
+	var red := TelegraphStyleData.default().seal_dull
 	for i in plan.at.size():
 		if not plan.lit(i):
 			continue
@@ -243,4 +247,4 @@ func _draw_rim() -> void:
 		InkPaint.wash(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.12 + 0.18 * k))
 		for s in 3:  # 끊긴 붓 호 셋 (매끈한 원 대신, 그림 검사 12-08): 심지가 탈수록 짙고 굵게
 			var a0 := float(i) * 1.3 + TAU * s / 3.0
-			InkPaint.arc(rim, plan.at[i], data.blast_radius, a0, a0 + TAU / 3.0 - 0.35, 12.0 + 8.0 * k, Color(data.ring_color, 0.55 + 0.4 * k), 10)
+			InkPaint.arc(rim, plan.at[i], data.blast_radius, a0, a0 + TAU / 3.0 - 0.35, 12.0 + 8.0 * k, Color(red, 0.55 + 0.4 * k), 10)
