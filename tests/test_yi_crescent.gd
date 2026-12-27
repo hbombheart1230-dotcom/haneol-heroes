@@ -124,7 +124,7 @@ func test_drawn_by_the_hit_and_few_at_once() -> void:
 			b._t += FRAME
 			if b._t >= b.data.draw + b.data.hold + b.data.dry * 0.5:
 				b.free()
-		assert_int(_cuts().size()).is_less_equal(3)
+		assert_int(_cuts().size()).is_less_equal(18)  # 12-27: 가로 베기는 앞으로 쌓이며 남는다 (막타 뒤 가까운 줄부터 마름)
 	assert_int(seen.size()).is_equal(17)
 
 

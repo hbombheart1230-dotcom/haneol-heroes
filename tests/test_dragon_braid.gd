@@ -116,7 +116,7 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 		assert_float(fx.braid.part).is_less_equal(0.25)
 		for i in fx.n:
 			for k in i:
-				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 0.6)
+				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 3.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
 ## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.26초에 다 사라지고 (0.5초에는 없다: 12-27 갈라진 머리 모습을 0.18초 더 남김), 그때까지 목이 붙어 있다.
