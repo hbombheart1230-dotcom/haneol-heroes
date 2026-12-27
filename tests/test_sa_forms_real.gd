@@ -58,9 +58,14 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 	return {"벌레": bugs, "먹": ink, "졸병": bugs - big[0]}
 
 
+## 이 묶음이 재는 자리: 대장은 test_sa_forms_real_boss가 나란히 (혼자 16분까지 걸려 둘로 나눔, 12-27).
+func _grounds() -> Array:
+	return ["떼", "섞임", "정예"]
+
+
 func test_forms_in_a_real_fight() -> void:
 	print("[forms-real] CPU %s" % OS.get_processor_name())  # 값이 러너 CPU를 탄다: 떨어지면 이것부터 견준다
-	for ground: String in FOES:
+	for ground: String in _grounds():
 		for plum: bool in [false, true]:
 			var sums := {}
 			for form: StringName in [&"", &"critter_flutter", &"major_focus", &"major_cloud", &"ink_spatter"]:
