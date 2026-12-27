@@ -33,6 +33,7 @@ extends SetPieceSceneData
 @export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
 @export var smoke_width: Vector2 = Vector2(5.0, 11.0)  ## 반폭
 @export var smoke_points: int = 10
+@export var smoke_drift: float = 30.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
 @export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
 @export var seed_value: int = 1433
 @export var after: float = 0.6

@@ -68,7 +68,11 @@ func _trail(i: int, tau: float, t_head: float, org: Vector2, size: Vector2) -> v
 		var age := (tau - tt) / life  # 이 연기가 생긴 지 얼마나
 		if age >= 1.0:
 			continue
-		pts.append(org + RocketFanPlan.pos(d, _r, i, maxf(tt, 0.0), size))
+		var p := org + RocketFanPlan.pos(d, _r, i, maxf(tt, 0.0), size)
+		# 연기는 곧은 빛살이 아니라 구불거리며 뒤로 갈수록 옆으로 흩어짐
+		var dirv := Vector2.from_angle(float(_r["dir"][i]))
+		p += dirv.orthogonal() * d.smoke_drift * clampf(age, 0.0, 1.0) * sin(age * 6.0 + float(_r["ph"][i]) * 1.7)
+		pts.append(p)
 		half.append(base_half * (0.35 + 0.9 * clampf(age, 0.0, 1.0)))
 		cols.append(Color(d.smoke_color.r, d.smoke_color.g, d.smoke_color.b, d.smoke_color.a * (1.0 - age) * (1.0 - age * 0.3)))
 	if pts.size() >= 2:
