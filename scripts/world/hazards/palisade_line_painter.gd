@@ -49,11 +49,12 @@ func out_of_ground(k: Array, u: float) -> float:
 func paint(part: int) -> void:
 	var v := view()
 	_size = v.size
+	reds.look()
 	var bodies := leads()
 	if part != AllyShow.Part.FIRE:
 		_dust()
 		_stand(bodies, true)
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		_stand(bodies, false)
 
 
@@ -66,10 +67,12 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 		if u < k[1]:
 			continue
 		var at: Vector2 = pin(n) + k[0]
-		if near_lead(at, bodies, d.hero_clear, d.stake.size.y * k[6]) != low:
+		var tall: float = d.stake.size.y * k[6]
+		var short := reds.squat(n, at, tall) if low else reds.now(n)  # 아래 층을 먼저 그리며 잰다
+		if (near_lead(at, bodies, d.hero_clear, tall) or reds.is_low(n)) != low:
 			continue
 		_spurt(k, at, u - k[1])
-		var h := out_of_ground(k, u)
+		var h := out_of_ground(k, u) * short
 		if h <= 0.02:
 			continue
 		var i: int = k[2]
