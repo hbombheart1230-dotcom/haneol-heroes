@@ -48,6 +48,8 @@ extends Resource
 @export var under_bodies: bool = false
 ## 둘레 획(ring)을 몸 아래에 그린다 (오이당 배 튕기기 33). under_bodies를 켜 둔 다른 둘레 획은 예전 그대로 몸 위라 따로 둔다.
 @export var ring_under: bool = false
+## 켜면 둘레 획의 폭에 몸 배율을 곱하지 않고 바깥 가장자리가 판정 끝에서 멈춘다 (33 욕심 떨치기: 거인 몸 배율로 판정 150px 밖 222px까지 넘쳤다).
+@export var ring_fit: bool = false
 ## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
 @export var fit_edge: bool = false
 ## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.

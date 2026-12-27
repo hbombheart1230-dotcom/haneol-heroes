@@ -3,6 +3,7 @@
 ; 요동 후연 중장·정예 눈보라 (12-21, 모용희와 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 휘감김 모임 · 내려찍기 휘감김 한 획 · 당기기 휘감김.
 ; 부채꼴·둘레는 비움 — 정예 그림 그대로. 그림 갈아 끼우기 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/band/murongxi.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
 [ext_resource type="Resource" path="res://data/vfx/hit/tip_blizzard.tres" id="tip_blizzard"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_blizzard.tres" id="r_move"]
@@ -90,6 +91,7 @@ script = ExtResource("1_set")
 element = &"blizzard"
 move_ramp = ExtResource("r_move")
 tint_rest = true
+band = ExtResource("stage_band")
 snug = true
 thrust_long = 1.55
 tip_hits = Array[ExtResource("s_hit")]([ExtResource("tip_blizzard")])
