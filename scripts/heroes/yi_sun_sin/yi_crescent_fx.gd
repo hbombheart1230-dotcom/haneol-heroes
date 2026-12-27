@@ -36,7 +36,7 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l, true)
+			lift_then_drop(node, l, j < l.behind_rows)
 			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
 				var tw := node.create_tween()
 				tw.tween_interval(step)
