@@ -90,7 +90,7 @@ static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionar
 	if first:  # 손의 첫 장이 변형일 때의 폭
 		list[0] = first
 	c.choices = list
-	c.major = major and not FormPairArt.is_form(u)  # 변형 손은 평소 크기
+	c.major = major and not FormPairArt.is_form(u) and first == null  # 변형 손은 평소 크기 (섞인 짝패의 띠도 "짝패")
 	c.stacks = stacks
 	c.gain = 1
 	var r := c.card_rect(0)
