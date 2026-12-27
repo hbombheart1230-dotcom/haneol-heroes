@@ -15,7 +15,7 @@ func _lance() -> BladeStormSkill:
 func test_line_mode_draws_rows_not_short_arcs() -> void:
 	var s := _lance()
 	assert_bool(s.is_line()).is_true()
-	var world := auto_free(Node2D.new())
+	var world: Node2D = auto_free(Node2D.new())
 	add_child(world)
 	var player := Player.new()
 	var h := Health.new()
