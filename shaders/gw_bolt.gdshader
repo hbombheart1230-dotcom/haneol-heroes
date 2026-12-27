@@ -166,9 +166,10 @@ void vertex() {
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
-		float foot = sm(1.0, 0.955, s);
+		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
-		ext *= mix(0.45, 1.0, foot);
+		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
@@ -189,7 +190,8 @@ void fragment() {
 	float lit = light_at(k, t);
 	float head = clamp(age / fall, 0.0, 1.0);
 	float show = sm(head + 0.004, head - 0.004, s);
-	if (k > 0.5 && k < 1.5) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
+	bool thick = k > 0.5 && k < 1.5 && fract(inst.w) * 8.0 > 1.05;  // 패로 굵어진 큰 기둥 (0장은 29 그대로)
+	if (k > 0.5 && k < 1.5 && !thick) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
 		show *= 1.0 - (1.0 - step(1.0, head)) * sm(head - abs(u) * 0.16 - 0.01, head - abs(u) * 0.16 + 0.01, s);
 	}
 	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
@@ -251,6 +253,12 @@ void fragment() {
 	}
 	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
 		ends = clamp((head - s) / 0.05, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
+		b *= ends;
+		line *= ends;
+	}
+	if (thick) {  // 굵은 기둥은 앞끝도, 다 내려온 곁줄기의 끝도 몸과 빛이 함께 가늘어진다: 빛만 남아 밑동이 곧은 선으로 잘려 보였다 (33)
+		float left = min(head - s + step(1.0, head), trunk < 0.75 ? 1.0 - s : 1.0);
+		ends = sm(0.0, 0.2, left);
 		b *= ends;
 		line *= ends;
 	}

@@ -36,6 +36,11 @@ func test_archers_keep_arrows() -> void:
 			assert_str(String(a.strike_sfx)).override_failure_message(id).is_not_equal("e_gun")
 			assert_object(a.fire_vfx).override_failure_message(id).is_null()
 			assert_object(a.smoke_vfx).override_failure_message(id).is_null()
+			# 소리도 활 졸병의 기본 값 (메인 12-28: 비면 안 됨)
+			for windup: bool in [true, false]:
+				var k := EnemyActions.sfx_for(a, windup)
+				assert_str(String(k)).override_failure_message("%s %s" % [id, windup]).is_equal(String(EnemyActions.sfx_for(_shots("archer")[0], windup)))
+				assert_bool(k != &"" and (load("res://data/audio/sfx_bank.tres") as Resource).get("sounds").has(k)).override_failure_message("%s 소리 %s" % [id, k]).is_true()
 
 
 func test_shot_carries_look_and_texture_fits_rect() -> void:
