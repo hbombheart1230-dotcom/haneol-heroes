@@ -203,6 +203,7 @@ func _next() -> void:
 		ally.rules.next_fight()
 	FoeHuntLevel.apply(main, rung)
 	SheetPreload.foes(FoeHuntPlan.foes(rung))
+	FoeHuntSweep.cut_sheets()
 	_wait()
 	_rest()
 

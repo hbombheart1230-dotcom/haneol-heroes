@@ -3,6 +3,8 @@ extends RefCounted
 ## 적장 사냥의 제어 기술 (묶기·끌기·밀기) 두 조건 (메인 12-27). 사냥에서는 뽑기의 '제어 하나까지'가 풀려 있어 (BossDraw) 여기서 지킨다.
 ##   1. 한 대장이 제어 기술을 잇따라 쓰지 않는다: 사이에 다른 기술이 하나 이상 (칼질은 기술로 안 친다).
 ##   2. 대장이 둘이면 한쪽의 제어가 걸리는 동안 (예고부터 영웅이 풀릴 때까지) 다른 쪽은 제어·큰 기술을 시작하지 않는다.
+##      거꾸로도: 한쪽이 큰 기술을 이미 겨누고 있으면 다른 쪽은 제어를 시작하지 않는다 (묶어 놓고 맞히게 되니까).
+## 끌어당기는 바람 (BossFarWind)도 제어로 친다. 받아치는 반격이 제어면 그 자세도 제어다 (죽림공 대숲 낫질).
 ## 이미 시작한 이어치기와 맞아서 털어 내는 밀치기 (Brace)는 새 기술이 아니라 그대로. 본편은 그대로 (FoeHunt.on()일 때만).
 
 const WAS := &"hunt_was_control"  # 바로 앞 기술이 제어였나 (EnemyAttack)
@@ -14,10 +16,14 @@ static func is_control(d: EnemyAttackData) -> bool:
 	for i in 8:
 		if x == null:
 			return false
-		if "control" in x.draw_tags or x.debuff != null or BossEscort.controls(x):
+		if _controls(x) or (x.on_hit_counter != null and _controls(x.on_hit_counter)):
 			return true
 		x = x.follow_up
 	return false
+
+
+static func _controls(x: EnemyAttackData) -> bool:
+	return "control" in x.draw_tags or x.debuff != null or BossEscort.controls(x)
 
 
 ## 순수: 다른 대장의 제어 동안 시작하면 안 되는 기술 — 제어이거나 사슬 어디든 큰 한 방.
@@ -29,6 +35,17 @@ static func heavy(d: EnemyAttackData) -> bool:
 static func note(a: EnemyAttack) -> void:
 	if FoeHunt.on() and not CommanderBasic.is_basic(a.data):
 		a.set_meta(WAS, is_control(a.data))
+
+
+## 끌어당기는 바람이 지금 불면 안 되나 (BossFarWind.may_start): 제어 바로 뒤이거나 다른 대장과 겹칠 때.
+static func wind_waits(e: Enemy) -> bool:
+	return FoeHunt.on() and (was_control(e.attack) or mate_holds(e) or mate_aims_big(e))
+
+
+## 바람이 불기 시작했다: 제어를 하나 쓴 것.
+static func note_wind(e: Enemy) -> void:
+	if FoeHunt.on():
+		e.attack.set_meta(WAS, true)
 
 
 static func was_control(a: EnemyAttack) -> bool:
@@ -55,7 +72,7 @@ static func defers(e: Enemy) -> bool:
 			return false
 		AttackSwap.restore(a, d)
 		return true
-	if not heavy(a.data) or not mate_holds(e):
+	if not heavy(a.data) or not (mate_holds(e) or (is_control(a.data) and mate_aims_big(e))):
 		return false
 	if not locked:
 		var light: Array = a.patterns.filter(func(d: EnemyAttackData) -> bool: return not heavy(d) and not AttackSwap.blocked(a, d))
@@ -73,9 +90,18 @@ static func mate_holds(e: Enemy) -> bool:
 	if p and p.cc_guard and (p.cc_guard.rooted() or p.cc_guard.pulling()):
 		return true
 	for o in mates:
-		if BossDebuff.quiet(o):
+		if BossDebuff.quiet(o) or BossFarWind.blowing(o) or (BossDebuff.of(o) != null and BossDebuff.held(p)):
 			return true
 		var a := o.attack
 		if a and is_control(a.data) and (a.state != EnemyAttack.State.READY or BossHush._chain_gap(a, BossHush.DATA)):
+			return true
+	return false
+
+
+## 다른 대장이 큰 한 방을 이미 겨누고 있나 (예고부터 칠 때까지, 이어치기 사이도).
+static func mate_aims_big(e: Enemy) -> bool:
+	for o in BossTurns.others(e):
+		var a := o.attack
+		if a and a.data and heavy(a.data) and a.state != EnemyAttack.State.RECOVER and (a.state != EnemyAttack.State.READY or BossHush._chain_gap(a, BossHush.DATA)):
 			return true
 	return false

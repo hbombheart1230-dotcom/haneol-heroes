@@ -51,9 +51,17 @@ static func all(m: Node) -> void:
 ## 사라질 때까지 그대로다. 다음 적장의 것은 처음 쓸 때 다시 만든다. 다음 싸움을 데우기 (FoeHuntLevel.warm) 바로 앞에 부른다.
 static func art() -> void:
 	for kept: Dictionary in [BossElementFx._marks, BossElementFx._no_echo, BossElementFx._donuts, BandMarkFx._made, BandMarkFx._strokes,
-			BossCallFx._made, BossFanFill._light, EnemyAttackFx._tinted, EnemyAttackFx._boosted, BorrowedMoveLook._timed]:
+			BossCallFx._made, BossFanFill._light, EnemyAttackFx._tinted, EnemyAttackFx._boosted, BorrowedMoveLook._timed, BossFxFrame._made]:
 		kept.clear()
-	for id: int in VfxSheets._cache.keys():  # 원본 시트가 이미 놓인 것의 잘라 둔 장들
+	for f: BossFxFrame in [BossFxFrame.data()] + BossFxFrame._tiers.values():
+		if f:
+			f._marks.clear()
+			f._links.clear()
+
+
+## 원본 시트가 이미 놓인 것의 잘라 둔 장들. 앞 적장의 시트를 놓은 뒤 (SheetPreload.foes) 부른다.
+static func cut_sheets() -> void:
+	for id: int in VfxSheets._cache.keys():
 		if not is_instance_id_valid(id):
 			VfxSheets._cache.erase(id)
 

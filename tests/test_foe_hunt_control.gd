@@ -160,6 +160,60 @@ func test_the_other_commander_waits_during_a_control() -> void:
 	assert_bool(FoeHuntControl.defers(b)).is_false()
 
 
+## 거꾸로: 다른 대장이 큰 한 방을 겨누는 동안 제어는 미룬다. 큰 한 방끼리는 이 규칙이 안 막는다.
+func test_no_control_into_a_big_hit_already_aimed() -> void:
+	_two()
+	a.attack.data = _atk(false, 60)
+	a.attack.state = EnemyAttack.State.WINDUP
+	for row: Array in [[_atk(true), true], [_atk(false, 60), false]]:
+		b.attack.set_patterns([row[0]])
+		b.attack.data = row[0]
+		assert_bool(FoeHuntControl.defers(b)).is_equal(row[1])
+	a.attack.state = EnemyAttack.State.RECOVER
+	b.attack.set_patterns([_atk(true)])
+	b.attack.data = b.attack.patterns[0]
+	assert_bool(FoeHuntControl.defers(b)).is_false()
+
+
+## 끌어당기는 바람도 제어: 제어 뒤에 안 불고, 부는 동안 다른 대장이 기다리고, 분 뒤엔 제어가 안 나간다.
+func test_the_pulling_wind_counts_as_a_control() -> void:
+	_two()
+	assert_bool(FoeHuntControl.wind_waits(a)).is_false()
+	a.attack.set_meta(FoeHuntControl.WAS, true)
+	assert_bool(FoeHuntControl.wind_waits(a)).is_true()
+	a.attack.remove_meta(FoeHuntControl.WAS)
+	FoeHuntControl.note_wind(a)
+	assert_bool(FoeHuntControl.was_control(a.attack)).is_true()
+	a.set_meta(BossFarWind.NOW, true)
+	b.attack.set_patterns([_atk(true)])
+	b.attack.data = b.attack.patterns[0]
+	assert_bool(FoeHuntControl.defers(b)).is_true()
+	assert_bool(FoeHuntControl.wind_waits(b)).is_true()
+	FoeHunt._active = false
+	assert_bool(FoeHuntControl.wind_waits(b)).is_false()
+
+
+## 맞으면 묶는 반격으로 넘어가는 자세는 제어다 (죽림공).
+func test_a_stance_with_a_control_counter_is_a_control() -> void:
+	var stance := _atk(false)
+	assert_bool(FoeHuntControl.is_control(stance)).is_false()
+	stance.on_hit_counter = _atk(true)
+	stance.on_hit_counter.on_hit_counter = stance.on_hit_counter  # 저를 다시 가리켜도 멈춘다
+	assert_bool(FoeHuntControl.is_control(stance)).is_true()
+	stance.on_hit_counter.on_hit_counter = null
+
+
+## 예고가 실제로 시작되는 길 (begin_windup)에서도 적힌다.
+func test_the_real_windup_writes_it_down() -> void:
+	_two()
+	var push := _atk(true)
+	push.windup = 0.5
+	a.attack.set_patterns([push, _atk(false, 10, EnemyAttackData.Kind.THRUST)])
+	a.attack.data = push
+	assert_bool(a.attack.begin_windup(a.global_position, player)).is_true()
+	assert_bool(FoeHuntControl.was_control(a.attack)).is_true()
+
+
 ## 혼자인 대장과 본편은 그대로.
 func test_alone_or_in_the_story_nothing_changes() -> void:
 	_two()
@@ -207,10 +261,13 @@ func test_effect_copies_of_the_last_commander_are_let_go() -> void:
 	var v := SkillVfxData.new()
 	BandMarkFx.light(v)
 	EnemyAttackFx.boosted(v, 1.5)
+	BossFxFrame._made["시험"] = v
+	BossFxFrame.data()._marks[v] = v
 	var held: WeakRef = weakref(v)
 	v = null
 	assert_object(held.get_ref()).is_not_null()
 	FoeHuntSweep.art()
+	FoeHuntSweep.cut_sheets()
 	assert_object(held.get_ref()).is_null()
 	assert_bool(VfxSheets._cache.has(id)).is_false()
 	assert_bool(VfxSheets._cache.has(tex.get_instance_id())).is_true()
