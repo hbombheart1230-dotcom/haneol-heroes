@@ -2,7 +2,7 @@ class_name SundialTurnFx
 extends Node2D
 ## 해시계 쓸어버리기 '도는 그늘' (32, 메인 12-26): 판이 깨진 자리에서 완성의 그 바늘(SundialNeedle)이 큰 그늘을 끌며 한 바퀴 쓴다. 그늘은 해시계 판 그림의 눈금 자리 (새 그림 없음).
 ## 지나는 순간 닿은 적마다 한 번 맞고, 졸병은 제자리에서 젖혀지며 느려진다. 바닥 층 (몸을 덮지 않음), 끝에 고리가 남지 않는다. 그리기 셋.
-## 33: 바늘 뒤에 넓은 금빛 붓 띠가 따라 돌고, 맞은 졸병마다 별가루 (흐린 눈금 그늘만으로는 치는 것이 안 보였다). 띠의 바깥 끝 = 바늘의 끝.
+## 33: 바늘 뒤에 금빛 붓 띠가 꼬리가 갈라지며 따라 돌고, 맞은 졸병마다 별가루 (흐린 눈금 그늘만으로는 치는 것이 안 보였다). 띠의 바깥 끝 = 바늘의 끝.
 
 const WAKE_UV := 0.76  ## 판 그림에서 눈금이 끝나고 구름무늬 테가 시작하는 자리 (반지름의 몫)
 const WAKE_RINGS: Array[Vector2] = [Vector2(0.0, 0.4), Vector2(0.3, 1.0), Vector2(0.85, 1.0), Vector2(1.0, 0.0)]
@@ -44,7 +44,7 @@ func _make_brush() -> MeshInstance2D:
 		ways.append(way)
 	var m := MeshInstance2D.new()
 	m.mesh = SjBrushMesh.ribbons(ways, PackedFloat32Array([1.0, d.turn_brush_thin]))
-	m.material = SjBrushMesh.material({"kind": 1, "thick": d.turn_brush_px, "fly": 1.0, "age": 0.0, "tail": 0.01, "heat": 0.22, "ink": Color(StarThread.INK, 1.0)})
+	m.material = SjBrushMesh.material({"kind": 1, "thick": d.turn_brush_px, "fly": 1.0, "age": 0.0, "tail": 0.01, "heat": 0.22, "split": true, "ink": Color(StarThread.INK, 1.0)})
 	# 눈금 그늘 위에 (밑이면 금빛이 올리브색으로 죽는다). 띠는 바늘 뒤로만 끌려 바늘을 덮지 않는다.
 	m.visible = false
 	add_child(m)
