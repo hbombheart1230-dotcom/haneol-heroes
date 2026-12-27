@@ -251,12 +251,12 @@ func test_hero_only_materials_and_waves() -> void:
 	var shaders := func(h: String) -> Array:
 		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
 	var all: int = FxWarmupLayer.materials().size()
-	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 4)
-	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 4)
-	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL])
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 5)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 5)
+	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).contains([CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
-	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL])
+	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
 	add_child(layer)
