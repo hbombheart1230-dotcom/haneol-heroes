@@ -240,3 +240,23 @@ func test_water_path_goes_stale_after_a_zone_hop() -> void:
 	w.gen = CastLife.zone_of(ctx)
 	fw.spawner.zone_gen += 1
 	assert_bool(w.stale()).is_true()
+
+
+# 그림자 베기: 대장·정예가 길 옆(졸병 떼 너머)에 있으면 그쪽을 먼저 고른다. 없으면 가장 센 졸병.
+func test_shade_prefers_a_commander_beside_the_path() -> void:
+	var scene := load("res://scenes/enemy.tscn") as PackedScene
+	var mk := func(pos: Vector2, hp: int, elite: bool) -> Enemy:
+		var e: Enemy = scene.instantiate()
+		e.data = (load("res://data/enemies/heavy.tres") as EnemyData).duplicate()
+		e.data.is_elite = elite
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.global_position = pos
+		e.health.max = hp
+		return e
+	var grunt: Enemy = mk.call(Vector2(300, 0), 500, false)
+	var big: Enemy = mk.call(Vector2(320, 180), 100, true)  # 길에서 180px 옆, 체력은 더 낮아도 정예
+	var p := HeroShade.plan(Vector2.ZERO, Vector2.RIGHT, 300.0, 90.0, Vector2(300, 0), [grunt, big])
+	assert_object(p[1]).is_same(big)
+	var q := HeroShade.plan(Vector2.ZERO, Vector2.RIGHT, 300.0, 90.0, Vector2(300, 0), [grunt])
+	assert_object(q[1]).is_same(grunt)
