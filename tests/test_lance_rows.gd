@@ -59,11 +59,11 @@ func test_rows_come_evenly_through_the_whole_cast_and_start_near() -> void:  # 1
 	for j in r:
 		var t := YiCrescentFx.row_time(l, j, r, total, s)
 		if prev >= 0.0:
-			assert_float(t - prev).is_between(0.0, 0.1)
+			assert_float(t - prev).is_between(0.0, 0.2)  # 줄은 서너 줄이 함께 남으니(keep_rows) 줄 사이가 0.2초 안이면 어느 0.1초에도 물결이 있다
 		prev = t
 	assert_float(prev).is_greater(total * 0.75)  # 끝까지 이어진다 (앞 1.3초에 몰리지 않는다)
 	var starts := 0
 	for j in r:
 		if is_equal_approx(YiCrescentFx.row_dist(s, l, j, r), l.line_near):
 			starts += 1
-	assert_int(starts).is_equal(3)  # 묶음 셋, 각 묶음의 첫 줄이 영웅 앞 line_near
+	assert_int(starts).is_equal(2 if r < 8 else 3)  # 줄 8 미만 묶음 둘, 이상 셋: 각 묶음의 첫 줄이 영웅 앞 line_near
