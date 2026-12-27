@@ -101,4 +101,4 @@ pilsal_must_hit = true
 pilsal_range_kind = 2
 pilsal_answer = ExtResource("pa_waki")
 pilsal_blow_art = ExtResource("blow_art")
-pilsal_blow_light = Color(0.85, 0.9, 1, 0.8)
+pilsal_blow_light = Color(0.86, 0.82, 0.76, 0.7)

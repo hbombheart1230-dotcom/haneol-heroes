@@ -27,7 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/hook_snap.png" id="o_snap"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 
-[ext_resource type="Resource" path="res://data/vfx/element/frenzy/waki.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/waki_dry.tres" id="frenzy_el"]
 [ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="s_trim"]
 
 [sub_resource type="GradientTexture1D" id="gt"]

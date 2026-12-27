@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FrenzyElementData" format=3]
+
+; 와키 광폭 (12-23 시안): 바람 — 마른 흙바람(순신과 갈리게, 12-28), 한쪽으로 쏠리며 빠르게
+[ext_resource type="Script" path="res://scripts/data/frenzy_element_data.gd" id="1_fe"]
+[ext_resource type="Script" path="res://scripts/data/frenzy_aura_data.gd" id="2_au"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_burst"]
+
+[sub_resource type="Resource" id="Aura"]
+script = ExtResource("2_au")
+ink = Color(0.1, 0.085, 0.07, 0.9)
+deep = Color(0.36, 0.32, 0.27, 1)
+main = Color(0.62, 0.565, 0.49, 1)
+light = Color(0.82, 0.785, 0.73, 1)
+flow = 1.25
+lean = 0.32
+streak = 1.6
+
+[resource]
+script = ExtResource("1_fe")
+aura = SubResource("Aura")
+body_rim = 0.8
+body_gap = 0.5
+under_alpha = 0.0
+burst_tex = ExtResource("t_burst")
+burst_tint = Color(0.8, 0.765, 0.71, 0.95)
+burst_thick = 0.12
