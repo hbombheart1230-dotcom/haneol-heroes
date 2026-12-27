@@ -21,11 +21,6 @@ static func leg(d: CraneWingData, i: int) -> Vector2:
 	return Vector2(d.sail_step * (d.slots.size() - 1 - ship_of(d, i).x) + d.ship_late[i], maxf(d.sail_time * d.ship_pace[i], 0.01))
 
 
-## 날개 끝 배 (side = -1 왼쪽 / +1 오른쪽).
-static func tip(d: CraneWingData, side: float) -> int:
-	return 0 if side < 0.0 else d.slots.size() * 2 - 1
-
-
 ## 배 i가 제자리까지 노 저어 온 몫 (0~1).
 static func sailed(d: CraneWingData, i: int, u: float, warn: float) -> float:
 	var l := leg(d, i)
@@ -41,11 +36,6 @@ static func ship_at(d: CraneWingData, i: int, u: float, warn: float, size: Vecto
 	p.y += maxf(-v, 0.0) * size.y * 1.2  # 줄이 시작하기 전: 화면 아래에서
 	p.x += size.x * 0.9 * pow(maxf(u - d.ship_leave.x, 0.0), 1.5)
 	return Vector2(p.x * w.y, p.y)
-
-
-## 물길 머리가 간 자리 (줄 위 0~1): 끝 배를 따라간다.
-static func water_head(d: CraneWingData, side: float, u: float, warn: float) -> float:
-	return maxf(lerpf(d.sail_from, d.slots[d.slots.size() - 1], sailed(d, tip(d, side), u, warn)), 0.0)
 
 
 ## 쏘는 차례 n(0 = 왼 날개 끝 … 2×배-1 = 오른 날개 끝)의 (slot, side).
