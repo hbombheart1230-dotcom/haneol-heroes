@@ -175,6 +175,12 @@ func test_pop_misses_foes_off_the_line() -> void:
 	assert_array(_hits(r)).is_equal([1, 1, 0])
 
 
+## 터지는 붓 별의 끝은 맞는 폭 + 졸병 몸을 넘지 않는다 (그림의 끝 = 맞는 끝).
+func test_the_popping_stars_stay_inside_the_hit() -> void:
+	var d := StarFormData.get_default()
+	assert_float(maxf(d.pop_star.x, d.pop_star.y)).is_less_equal(d.pop_line + 20.0)
+
+
 ## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.
 func test_pop_is_weaker_on_bosses() -> void:
 	var r := _finish(&"star_pop", [[Vector2(0, -60), BOSS], [Vector2(110, 0), SOLDIER]])

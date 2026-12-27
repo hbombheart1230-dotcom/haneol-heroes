@@ -32,7 +32,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_bow: float = 0.1
 @export var pop_over: float = 0.04
 ## 점마다 터지는 붓 별: 빛살의 길이 (px, 가로·세로; 맞는 폭 pop_line + 졸병 몸 안), 잇는 획의 굵기 몫.
-@export var pop_star: Vector2 = Vector2(56, 78)
+@export var pop_star: Vector2 = Vector2(54, 68)
 @export var pop_thin: float = 0.5
 ## 선에서 이만큼(px, 몸 반지름은 따로) 안의 적이 맞는다. 졸병이 튕겨 나가는 거리 (px), 흔들림.
 @export var pop_line: float = 48.0
