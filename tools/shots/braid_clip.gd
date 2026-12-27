@@ -87,8 +87,15 @@ func _run() -> void:
 		caster.aim.dir = Vector2.UP
 		caster.reset_cooldown(SkillCaster.Slot.TAP)
 		caster.cast(SkillCaster.Slot.TAP, 0.0)
+		var found := -1
 		for f in SHOTS:
 			await RenderingServer.frame_post_draw
+			if found < 0:
+				for nd in root.find_children("*", "", true, false):
+					if nd is YiDragonBraid:
+						found = (nd as YiDragonBraid).n
+				if found >= 0 or f == 4:
+					lines.append("set %s beats %d braid_n %d (-1 = lone dragon)" % [sets[k], tap.beats, found])
 			var img := root.get_texture().get_image()
 			var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
 			var side := int(CROP * img.get_width() / 720.0)
