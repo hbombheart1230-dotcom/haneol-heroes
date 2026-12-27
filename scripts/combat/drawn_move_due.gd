@@ -8,6 +8,9 @@ extends RefCounted
 const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
 const PUT := &"drawn_put"  ## 앞세워 끼운 기술. 바로 앞 기술이 이것이면 쉰다 (칼질은 세지 않는다). 저절로 골라진 뽑힌 기술은 막지 않는다 —
 ## 모용희처럼 거의 모든 기술이 뽑힌 것이면 막힌 채 차례가 안 왔다 (12-28 셈)
+const WAS := &"drawn_was"  ## 앞세우기 전에 골라 둔 것 (예고가 시작되면 지운다)
+const HOLD := &"drawn_hold"  ## 앞세울 것이 시작 문을 기다리기 시작한 때
+const HOLD_MAX := 0.6  ## 큰 한 방은 앞에 잠깐 숨죽인다 (BossHush 0.25초): 그동안 골라 둔 작은 기술이 먼저 나가지 않게
 const WAIT := 12.0
 const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
 
@@ -27,6 +30,8 @@ static func setup(e: Enemy) -> void:
 static func note(a: EnemyAttack) -> void:
 	if not a.has_meta(META):
 		return
+	a.remove_meta(WAS)
+	a.remove_meta(HOLD)
 	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
 	if head != null and not CommanderBasic.is_basic(head) and a.get_meta(PUT, null) != head:
 		a.remove_meta(PUT)
@@ -36,15 +41,28 @@ static func note(a: EnemyAttack) -> void:
 
 ## 시작 직전: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
 static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
+	if a.has_meta(WAS):  # 앞 틱에 앞세웠지만 예고가 시작되지 않았다
+		AttackSwap.undue(a, a.get_meta(WAS))
+		a.remove_meta(WAS)
+		a.remove_meta(PUT)
 	if not a.has_meta(META) or a._chained or a.has_meta(BossBigBeat.LOCK) or not a.patterns.has(a.data):
 		return false
 	var due := pick(a, dist)
 	if due == null or due == a.data:
 		return false
+	var was := a.data
 	if not AttackSwap.due(a, due, EnemyAttackPhase.gates_open.bind(a, self_pos)):
+		if not a.has_meta(HOLD):
+			a.set_meta(HOLD, a.age)
 		return false
+	a.set_meta(WAS, was)
 	a.set_meta(PUT, due)
 	return true
+
+
+## 앞세울 것이 시작 문을 기다리는 짧은 동안인가 (골라 둔 것도 함께 기다린다). HOLD_MAX가 지나면 골라 둔 것이 나간다.
+static func waiting(a: EnemyAttack) -> bool:
+	return a.has_meta(HOLD) and a.age - float(a.get_meta(HOLD)) < HOLD_MAX
 
 
 ## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞이 앞세운 것이었으면 쉰다 (연달아 둘은 없음).

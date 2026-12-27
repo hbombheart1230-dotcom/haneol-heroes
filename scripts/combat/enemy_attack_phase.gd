@@ -11,6 +11,8 @@ static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool
 	var dist := self_pos.distance_to(player.global_position)
 	if DrawnMoveDue.take(a, self_pos, dist):  # 어려움·지옥 대장: 오래 안 나온 뽑힌 기술 먼저
 		return true
+	if DrawnMoveDue.waiting(a):
+		return false
 	return (a._chained or dist <= a.data.trigger_range + a._walkup()) and gates_open(a, self_pos)
 
 

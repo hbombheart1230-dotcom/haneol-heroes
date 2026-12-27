@@ -65,6 +65,12 @@ static func due(a: EnemyAttack, d: EnemyAttackData, open: Callable) -> bool:
 	return false
 
 
+## 앞세웠는데 예고가 거절됐다 (첫 띠·아군 장면·사격 칸, EnemyAttackPhase.begin): 골라 둔 것으로 되돌린다.
+static func undue(a: EnemyAttack, was: EnemyAttackData) -> void:
+	if was != null and not a.has_meta(BossBigBeat.LOCK) and not a._chained:
+		a.data = was
+
+
 ## 바꿔 끼웠던(못 나간) 답 공격을 원래 d로 되돌린다. d는 보통 고르기가 이미 바로 전 종류를 피해 고른 것이라 그대로 되지만,
 ## 혹시 같은 종류면 고르기로 다른 것을 (되돌리기는 거절할 수 없다 — 거절하면 답 공격이 남아 나감). 안전 그물.
 static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:

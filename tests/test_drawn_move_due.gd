@@ -140,3 +140,37 @@ func test_a_drawn_move_picked_by_itself_does_not_block() -> void:
 	a.set_meta(BossPatternPicker.HEAD, two)
 	DrawnMoveDue.note(a)
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(one)
+
+
+## 큰 한 방은 처음 물으면 잠깐 미뤄진다: 그동안 골라 둔 것이 먼저 나가지 않고, 오래 막히면 골라 둔 것이 나간다.
+func test_it_waits_out_the_short_hush_before_a_big_blow() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var plain := _atk(K.CONE, 500.0)
+	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+	a.age = 20.0
+	a.big_defer = func() -> bool: return a.data == due and a.age < 20.25
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	assert_object(a.data).is_same(plain)
+	assert_bool(DrawnMoveDue.waiting(a)).is_true()
+	a.age = 20.3
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+	assert_object(a.data).is_same(due)
+	var b := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+	b.age = 20.0
+	b.big_defer = func() -> bool: return b.data == due
+	DrawnMoveDue.take(b, Vector2.ZERO, 150.0)
+	b.age = 20.0 + DrawnMoveDue.HOLD_MAX + 0.01
+	assert_bool(DrawnMoveDue.take(b, Vector2.ZERO, 150.0)).is_false()
+	assert_bool(DrawnMoveDue.waiting(b)).is_false()
+
+
+## 앞세웠는데 예고가 거절됐으면 (띠·아군 장면) 다음 틱에 골라 둔 것으로 돌아온다: 그것만 들고 쫓지 않는다.
+func test_a_refused_start_gives_the_chosen_move_back() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var plain := _atk(K.CONE, 500.0)
+	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+	a.age = 20.0
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 400.0)).is_false()
+	assert_object(a.data).is_same(plain)
+	assert_bool(a.has_meta(DrawnMoveDue.PUT)).is_false()
