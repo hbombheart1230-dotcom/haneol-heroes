@@ -293,6 +293,10 @@ void fragment() {
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
 	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
+	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다: 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
+		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
+		glow *= sm(wide, wide * 0.3, d);
+	}
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
