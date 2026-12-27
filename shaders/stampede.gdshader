@@ -133,18 +133,19 @@ void fragment() {
 		o = mix(ink.rgb, o, 0.66 + 0.34 * smoothstep(0.0, 0.3, lit));
 		o = mix(o, core.rgb, smoothstep(0.48, 0.72, lit));
 		o = mix(o, hot.rgb, smoothstep(0.8, 1.05, lit) * 0.8);
-	} else if (groove) {
-		float clod = hair(vec2(v * 0.19 + 0.3, u * 0.0062));  // 두 쪽으로 고른 덩이결 (나무결이 안 되게)
-		float slow = hair(vec2(v * 0.03 + 0.4, u * 0.0019 + 0.2)) - 0.5;
-		float rut = abs(abs(v + slow * 0.1) - 0.4 - slow * 0.06);  // 두 발이 끌린 두 줄
-		float pit = 1.0 - smoothstep(0.1, 0.25, rut + (clod - 0.5) * 0.16);
-		float bank = smoothstep(0.12, 0.26, rut) * (1.0 - smoothstep(0.34, 0.6, rut + clod * 0.12));  // 밀려 올라온 흙
-		float sun = v > 0.0 ? COLOR.g : 1.0 - COLOR.g;
-		o = mix(deep.rgb, body.rgb, clod);
-		o = mix(o, core.rgb, smoothstep(0.5, 0.95, sun * 0.6 + clod * 0.6));
-		o = mix(o, ink.rgb, pit);
-		a = max(max(pit * (0.45 + 0.3 * clod), (1.0 - smoothstep(0.3, 0.5, abs(v))) * (0.35 + 0.3 * clod)), bank * smoothstep(0.38, 0.72, clod + (sun - 0.5) * 0.35) * 0.85);
-		a *= 1.0 - smoothstep(-0.1, 0.25, COLOR.r * 1.25 - 0.55 * clod - 0.35 * pit);
+	} else if (groove) {  // 버티는 두 발이 끌린 자국: 발마다 따로 흔들리고, 깊게 파였다 끊겼다 한다. 테 없이 안쪽만 어둡다
+		float foot = v > 0.0 ? 0.5 : 0.0;
+		float slow = soft(vec2(u * 0.0023 + foot + 0.13, 0.31 + foot * 0.7));
+		float dig = soft(vec2(u * 0.0046 + foot * 0.9 + 0.4, 0.77 - foot * 0.6));  // 깊이
+		float clod = hair(vec2(u * 0.0085, v * 0.17 + foot));
+		float off = abs(abs(v) - 0.44 - (slow - 0.5) * 0.4);
+		float half_w = mix(0.08, 0.31, dig) * (0.75 + 0.5 * clod);
+		float pit = 1.0 - smoothstep(half_w * 0.25, half_w, off);
+		o = mix(body.rgb, deep.rgb, smoothstep(0.05, 0.45, pit));
+		o = mix(o, ink.rgb, smoothstep(0.45, 1.0, pit) * mix(0.35, 0.9, dig));
+		a = pit * smoothstep(0.2, 0.55, dig + (clod - 0.5) * 0.3) * mix(0.5, 0.95, dig);
+		a *= smoothstep(0.0, 90.0, u - foot * 44.0) * COLOR.a;  // 두 발이 따로, 얕게 시작한다
+		a *= 1.0 - smoothstep(0.0, 1.0, COLOR.r * 1.3 - 0.3 * dig);
 	} else if (k.x < 0.5) {
 		float g = hair(vec2(v * 0.35 + s * 5.0, u * 0.14 + s * 3.0));
 		float lim = (1.0 - 0.5 * g) * sqrt(clamp(sin(3.14159 * u), 0.0, 1.0));

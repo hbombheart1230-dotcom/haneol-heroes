@@ -9,6 +9,7 @@ uniform vec4 tuft[64];  // 자리 x·y, 돋는 때, 베인 때 (-1 = 서 있음)
 uniform float t = 0.0;
 uniform float sprout = 0.5;
 uniform float dry_k = 0.0;
+uniform float hush = 0.0;  // 대장이 예고하는 동안 1: 붉은 테가 또렷하게 풀이 어둡고 고르게 가라앉는다
 uniform bool blades = false;
 uniform float foot = 40.0;  // 잎이 뿌리내리는 반지름
 
@@ -112,6 +113,7 @@ void fragment() {
 		col = mix(col, core_col.rgb, smoothstep(0.56, 0.78, lit));
 		col = mix(col, hot_col.rgb, smoothstep(0.9, 1.1, lit) * 0.8);
 		col = mix(col, ink_col.rgb, smoothstep(lim - 0.42, lim - 0.16, v.y) * 0.75);  // 그늘 쪽 가장자리만 먹
+		col = mix(col, mix(ink_col.rgb, deep_col.rgb, 0.55 + 0.35 * v.x), hush * 0.72);
 		col = mix(col, ash_dark.rgb, dry_k * 0.7);
 		o = vec4(col, a);
 	}

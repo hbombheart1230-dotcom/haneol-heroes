@@ -10,8 +10,8 @@ const NEVER := 99.0
 const GAP := 13.0  ## 고랑 점 사이 px
 const POINTS := 72
 const WIDE := 34.0  ## 고랑 반 너비
-const HOLD := 0.9  ## 고랑이 또렷한 초
-const DRY := 0.8  ## 그 뒤 마르는 초
+const HOLD := 0.6  ## 고랑이 또렷한 초
+const DRY := 1.1  ## 그 뒤 마르는 초
 const DUST := Vector2(0.34, 1.2)  ## 먼지가 삭기 시작하는 때 · 다 삭는 때 (초)
 const SPREAD := 66.0  ## 먼지가 다 밀려 나간 너비 px
 
@@ -147,7 +147,7 @@ static func spread(age: float, far: float, phase: float) -> float:
 	return SPREAD * uneven * sqrt(clampf(far / 48.0, 0.0, 1.0)) * (1.0 - exp(-age * 5.0))  # 시작은 둥글게
 
 
-## 고랑 띠 하나 + 먼지 띠 둘 (한 번에). 색 = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 1), UV = (걸어온 길이, 가로).
+## 고랑 띠 하나 + 먼지 띠 둘 (한 번에). 색 = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 발밑 끝 흐림), UV = (걸어온 길이, 가로).
 func _draw() -> void:
 	var n := _path.size()
 	if n < 2:
@@ -164,10 +164,10 @@ func _draw() -> void:
 			var age := _t - float(p["born"])
 			var side := ((_path[mini(i + 1, n - 1)]["at"] as Vector2) - (_path[maxi(i - 1, 0)]["at"] as Vector2)).orthogonal().normalized()
 			if band == 0:
-				var tip := side * WIDE * (1.0 + 0.14 * sin(far * 0.027 + _phase)) * clampf(mini(i, n - 1 - i) / 2.5, 0.12, 1.0)
+				var tip := side * WIDE * (1.0 + 0.14 * sin(far * 0.027 + _phase))
 				pts.append_array([at - tip, at + tip])
 				uvs.append_array([Vector2(far, -1.0), Vector2(far, 1.0)])
-				var col := Color(clampf((age - HOLD) / DRY, 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), 0.0, 1.0)
+				var col := Color(clampf((age - HOLD) / DRY, 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), 0.0, clampf((n - 1 - i) / 2.0, 0.0, 1.0))
 				cols.append_array([col, col])
 			else:
 				side *= 1.0 if band == 1 else -1.0

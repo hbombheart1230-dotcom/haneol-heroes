@@ -7,6 +7,7 @@ extends SlipField
 ## 그림은 VenomTuftArt (바닥 한 번 + 잎 한 번, 33): 놓을 때 한 번 만들고 자라고 흔들리고 베이는 것은 venom_grass.gdshader.
 
 const SHADER := VenomTuftArt.SHADER
+const HUSH := 0.15  ## 예고에 가라앉고 되돌아오는 초
 const MAX := 64  ## 셰이더 칸 수 (venom_grass.gdshader tuft[64])
 
 var reach := 300.0
@@ -14,6 +15,7 @@ var reach := 300.0
 var tufts: Array[Vector4] = []
 var cuts := 0
 var _wait := 0.0
+var _hush := 0.0
 var _mats: Array[ShaderMaterial] = []
 
 
@@ -162,9 +164,17 @@ func _send() -> void:
 		m.set_shader_parameter("tuft", all)
 
 
+## 대장이 예고하는 동안 풀이 가라앉는 몫 (0~1): 예고 테는 풀 위에 그려지지만 밝은 잎 사이에서 묻힌다.
+func hushed(was: float, delta: float) -> float:
+	var told := is_instance_valid(boss) and boss.attack != null and boss.attack.state == EnemyAttack.State.WINDUP
+	return move_toward(was, 1.0 if told else 0.0, delta / HUSH)
+
+
 func _look() -> void:
+	_hush = hushed(_hush, get_physics_process_delta_time())
 	for m in _mats:
 		m.set_shader_parameter("t", _t)
+		m.set_shader_parameter("hush", _hush)
 		m.set_shader_parameter("dry_k", 1.0 - clampf(left / DRY, 0.0, 1.0))
 
 

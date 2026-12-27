@@ -128,6 +128,20 @@ func test_the_leaves_are_one_draw_and_share_a_mesh() -> void:
 	_drop()
 
 
+## 대장이 예고하는 동안만 풀이 가라앉는다 (붉은 테가 묻히지 않게).
+func test_the_grass_hushes_while_the_boss_warns() -> void:
+	var b := _open(load(MANTIS), false, false)
+	var g: VenomGrass = auto_free(VenomGrass.new())
+	g.boss = b
+	var was := b.attack.state
+	b.attack.state = EnemyAttack.State.WINDUP
+	assert_float(g.hushed(0.0, VenomGrass.HUSH)).is_equal(1.0)
+	b.attack.state = EnemyAttack.State.READY
+	assert_float(g.hushed(1.0, VenomGrass.HUSH)).is_equal(0.0)
+	b.attack.state = was
+	_drop()
+
+
 ## 신호를 이름 있는 함수로 잇고, 사라질 때 다 끊는다: 거듭 깔아도 안 쌓인다 (검토 12-24).
 func test_signals_are_let_go_when_the_grass_is_gone() -> void:
 	var b := _open(load(MANTIS), false, false)
