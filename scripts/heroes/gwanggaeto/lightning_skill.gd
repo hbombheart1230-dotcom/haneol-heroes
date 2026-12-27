@@ -331,7 +331,7 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 			if is_instance_valid(storm):
 				vfx_impact = GwStorm.quiet(keep)
 				storm.land(at, r * 0.8 + splash_edge_px, true)
-			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)
+			ctx.impact_as(self, at, r * 0.8, r * 0.8 + splash_edge_px)
 			vfx_impact = keep
 			for en in ctx.enemies_in_radius(at, r):
 				if en.health.is_alive():
