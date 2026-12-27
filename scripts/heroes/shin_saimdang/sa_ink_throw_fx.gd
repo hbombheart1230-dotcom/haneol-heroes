@@ -17,11 +17,13 @@ const HAIRS := [[-0.2, 0.34, 0.84], [0.04, 0.4, 1.0], [0.24, 0.24, 0.92]]
 const GATHER := 72.0  ## 모여드는 줄기의 굵기
 const PETAL := 86.0   ## 솟구치는 획의 굵기
 const LONG: Array[float] = [1.0, 0.8, 1.05, 0.9, 1.0, 0.86, 0.94]  ## 솟구치는 획마다의 길이 몫
-const PASS := 0.3   ## 다음 획이 이어받은 뒤 앞의 획이 뿌리부터 마르는 초
+const PASS := 0.25  ## 획 하나가 안쪽부터 바깥으로 마르는 초 (앞의 획은 다음 획이 이어받은 뒤)
 const SPLASH := 0.16 ## 닿은 끝에서 먹이 튀어 벌어지는 초
 const TIP_BACK := 0.35  ## 튄 먹의 가운데를 획 끝에서 이만큼 (굵기의 몫) 당긴다: 튄 먹의 끝이 맞는 띠의 끝을 넘지 않게
-const HOLD := 0.55
-const DRY := 0.45
+const HOLD := 0.1    ## 흩뿌린 획이 닿은 뒤 마르기 전까지: 멈춰 서 있지 않게 바로 이어서
+const BLOOM := 0.32  ## 솟구친 꽃이 서 있는 초
+const DRY := 0.35    ## 바닥 얼룩이 옅어지는 초
+const HEART := Color(0.4, 0.22, 0.56)  ## 획 속의 보라 (가운데 절반). 먹빛은 가장자리와 끝에만
 
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
@@ -32,6 +34,7 @@ var home := Vector2.ZERO
 var tall := 210.0
 var _t := 0.0
 var _end := 0.0
+var _hold := HOLD
 var _low: Node2D
 var _flow: Node2D
 
@@ -54,6 +57,8 @@ static func burst(ctx: SkillContext, p_foe: Node2D, half: float, p_tall: float, 
 	if n == null:
 		return null
 	n.focus = true
+	n._hold = BLOOM
+	n._low.material = null  # 얼룩은 옅어지는 그대로
 	n.foe = p_foe
 	n.home = p_home
 	n.tall = p_tall
@@ -74,6 +79,7 @@ static func _make(ctx: SkillContext, at: Vector2) -> SaInkThrowFx:
 	for c: Node2D in [n._flow, n._low]:
 		n.add_child(c)
 		SaBrushBatch.under(c)
+		c.material = SaBrushBatch.dry_look()
 	n._low.draw.connect(n._draw_low)
 	n._flow.draw.connect(n._draw_flow)
 	return n
@@ -90,7 +96,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if is_instance_valid(foe) and _t <= LOCK:  # 자리가 정해질 때까지만 적을 따라간다
 		global_position = InkForms.leash(home, foe.global_position)
-	if _t >= _end + HOLD + DRY:
+	if _t >= _end + _hold + DRY:
 		queue_free()
 		return
 	for c: CanvasItem in [_low, _flow]:
@@ -104,15 +110,13 @@ func _suck() -> float:
 
 
 func _fade() -> float:
-	return clampf((_end + HOLD + DRY - _t) / DRY, 0.0, 1.0)
+	return clampf((_end + _hold + DRY - _t) / DRY, 0.0, 1.0)
 
 
-## 흩뿌린 획 i의 마른 몫 (0~1): 이어받을 획이 있으면 그것이 나간 뒤에, 없으면 함께.
+## 흩뿌린 획 i의 마른 몫 (0~1): 이어받을 획이 있으면 그것이 나간 뒤에, 없으면 닿고 HOLD 뒤에.
 func _spent(i: int) -> float:
 	var next := i + InkForms.ARMS
-	if next < ways.size():
-		return maxf(clampf((_t - starts[next] - FLY * 0.5) / PASS, 0.0, 1.0), 1.0 - _fade())
-	return 1.0 - _fade()
+	return clampf((_t - (starts[next] + FLY * 0.5 if next < ways.size() else _end + _hold)) / PASS, 0.0, 1.0)
 
 
 ## 획 끝에서 튄 먹: 닿는 순간 가던 쪽으로 길쭉하게.
@@ -123,7 +127,7 @@ func _paint_tips(b: SaBrushBatch) -> void:
 			continue
 		var go := (ways[i][-1] - ways[i][-2]).normalized()
 		var open := StrokeReveal.ease_out(clampf((age + 0.02) / SPLASH, 0.0, 1.0))
-		b.piece(ways[i][-1] - go * sizes[i] * TIP_BACK * open, Vector2(1.5, 0.86) * sizes[i] * lerpf(0.5, 1.0, open), go.angle(), Color(SaBrushBatch.INK, 1.0 - _spent(i)))
+		b.piece(ways[i][-1] - go * sizes[i] * TIP_BACK * open, Vector2(1.5, 0.86) * sizes[i] * lerpf(0.5, 1.0, open), go.angle(), Color(SaBrushBatch.INK, 1.0 - clampf(_spent(i) * 2.0 - 1.0, 0.0, 1.0)))  # 획이 다 마를 때 마지막으로
 
 
 ## 바닥 얼룩: 터지는 먹은 발밑 하나, 흩뿌린 먹은 획 끝마다 튄 먹.
@@ -151,30 +155,32 @@ func _draw_flow() -> void:
 			var off := _spent(i)
 			if k <= 0.0 or off >= 1.0:
 				continue
-			var from := off * 0.8
 			b.soak = 0.25 if i >= InkForms.ARMS else 0.0  # 이어 뻗는 획은 앞 획에서 스며 나온다
-			_stroke(b, ways[i], sizes[i], i, 1.0 - off, from, k)
+			_stroke(b, ways[i], sizes[i], i, off, k)
 		b.flush(_flow, SaBrushBatch.LINE)
 		return
 	if _t < _end:  # 뻗어 와서 그대로 보이다가, 꼬리부터 한꺼번에 빨려 들어 발밑에 짙게 뭉친다
 		var k := clampf(_t / (_end - SUCK), 0.0, 1.0)
 		for i in ways.size():
-			_stroke(b, ways[i], GATHER * WIDTHS[i % WIDTHS.size()], i, 1.0, _suck() * 0.7, k * (2.0 - k))
+			_stroke(b, ways[i], GATHER * WIDTHS[i % WIDTHS.size()], i, _suck() * 0.8, k * (2.0 - k))
 	var up := clampf((_t - _end) / 0.09, 0.0, 1.0)
 	if up > 0.0:
-		var dry := 1.0 - _fade()
+		var off := clampf((_t - _end - _hold) / PASS, 0.0, 1.0)
 		for i in 7:
 			var side := (i - 3) / 3.0
 			var h := tall * (1.0 - 0.38 * absf(side)) * LONG[i]
 			var root := Vector2(side * 26.0, 6.0)
-			_stroke(b, SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -h), -0.2 * side + BENDS[i] * 0.5), PETAL * WIDTHS[i], i, _fade(), dry * 0.7, sqrt(up))
+			_stroke(b, SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -h), -0.2 * side + BENDS[i] * 0.5), PETAL * WIDTHS[i], i, off, sqrt(up))
 	b.flush(_flow, SaBrushBatch.LINE)
 
 
-## 붓 획 하나: 옅은 먹 위에 짙은 붓털 셋, 옆으로 비낀 마른 결 하나.
-func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, a: float, from: float, to: float) -> void:
+## 붓 획 하나: 먹빛 몸과 저마다 다른 데서 끝나는 붓털 셋, 속은 보라, 그 위에 마른 결 하나. off = 안쪽부터 마른 몫.
+func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: float, to: float) -> void:
 	var turn := 1.0 if i % 2 == 0 else -1.0
-	b.ribbon(way, wide, Color(SaInkPathFx.PALE, 0.85 * a), from, to * 0.9)
+	b.gone = off
+	b.ribbon(way, wide, SaInkPathFx.WET, 0.0, to * 0.9)
 	for h: Array in HAIRS:
-		b.ribbon(SaBrushBatch.beside(way, wide * float(h[0]) * turn, 0.5, 1.0), wide * float(h[1]), Color(SaInkPathFx.WET, 0.9 * a), from, to * float(h[2]))
-	b.ribbon(SaBrushBatch.beside(way, wide * 0.2 * turn), wide * 0.09, Color(SaInkPathFx.GLINT, 0.6 * a), maxf(from, 0.12), to * 0.86)
+		b.ribbon(SaBrushBatch.beside(way, wide * float(h[0]) * turn, 0.5, 1.0), wide * float(h[1]), SaInkPathFx.WET, 0.0, to * float(h[2]))
+	b.ribbon(way, wide * 0.52, HEART, 0.04, to * 0.86)
+	b.ribbon(SaBrushBatch.beside(way, wide * -0.1 * turn), wide * 0.1, SaInkPathFx.WET, 0.1, to * 0.7)
+	b.ribbon(SaBrushBatch.beside(way, wide * 0.1 * turn), wide * 0.08, SaBrushBatch.VIOLET, 0.12, to * 0.8)
