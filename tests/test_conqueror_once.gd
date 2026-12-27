@@ -2,7 +2,7 @@ extends CardsV4Rig
 ## 정복자의 일격은 한 번 내리찍는다 (12-25 "두 번 쓴 것처럼 보인다"): 완성도 옥새 하나·땅 하나, 깨진 땅이 바깥으로 이어 솟는다.
 
 const DT := 1.0 / 60.0
-const MODES := {"0장": {}, "많이3": {&"conq_power": 3}, "완성": {&"conq_power": 3, &"conq_wide": 3}}
+const MODES := {"0장": {}, "많이3": {&"conq_power": 3}, "완성": {&"conq_power": 3, &"conq_wide": 3, &"major_restamp": 1}}  # 완성 패를 직접: 12-27부터 줄이 다 차도 저절로 안 붙는다
 
 
 ## 옥새(마지막 쾅)를 세는 정복자.
