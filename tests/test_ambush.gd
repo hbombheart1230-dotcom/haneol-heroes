@@ -11,11 +11,13 @@ func _d() -> AmbushSceneData:
 
 func test_data_is_consistent() -> void:
 	var d := _d()
+	assert_float(EVENT.fill_alpha.y).is_equal(0.0)  # 옛 바닥 번짐(옅은 원) 없음
+	assert_object(EVENT.strike_vfx).is_null()  # 옛 흰 불똥 없음
 	assert_int(EVENT.sweep.strokes.size()).is_equal(3)
 	assert_int(d.crowd.count).is_equal(3 * d.cols * d.rows)
 	assert_array(d.warm_textures()).is_not_empty()
 	assert_float(EVENT.warn_time + EVENT.sweep.strokes[0].from_u).override_failure_message("첫 무리는 예고 안에서").is_greater(0.0)
-	for k: String in ["crowd", "cols", "rows", "lane_gap", "row_gap", "strag", "over_run", "cycles", "body_tint", "shadow", "shadow_color", "shadow_size", "seed_value", "shake", "snow_tex", "snow_color", "snow_size", "snow_back", "snow_puffs", "leaf_tex", "leaf_color", "leaf_count", "leaf_lead", "leaf_size", "leaf_spread"]:
+	for k: String in ["crowd", "cols", "hero_clear", "rows", "lane_gap", "row_gap", "strag", "over_run", "cycles", "body_tint", "shadow", "shadow_color", "shadow_size", "seed_value", "shake", "snow_tex", "snow_color", "snow_size", "snow_back", "snow_puffs", "leaf_tex", "leaf_color", "leaf_count", "leaf_lead", "leaf_size", "leaf_spread"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 
 
@@ -28,6 +30,9 @@ func test_three_groups_come_out_staggered_from_below_and_cross() -> void:
 		assert_float(AmbushPlan.tilt_deg(s[g], SIZE)).override_failure_message("뒷모습이 어색하지 않은 각").is_less(20.0)
 		assert_float(s[g].at(0.0, SIZE).y).is_greater(SIZE.y)  # 화면 아래 밖에서 시작
 		assert_float(s[g].at(1.0, SIZE).y).is_less(0.0)  # 위로 지나감
+	assert_float(s[2].from_u - s[0].from_u).override_failure_message("세 곳에서 거의 한꺼번에").is_less_equal(0.25)
+	assert_float(s[0].at(0.0, SIZE).x).is_less(SIZE.x * 0.1)  # 왼쪽 가장자리 아래
+	assert_float(s[2].at(0.0, SIZE).x).is_greater(SIZE.x * 0.9)  # 오른쪽 가장자리 아래
 	# 왼쪽·오른쪽 무리는 엇갈림 (시작 x 순서가 끝에서 뒤바뀜)
 	assert_bool(s[0].at(0.0, SIZE).x < s[2].at(0.0, SIZE).x and s[0].at(1.0, SIZE).x > s[2].at(1.0, SIZE).x).is_true()
 

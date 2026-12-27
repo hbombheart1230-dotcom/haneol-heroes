@@ -5,12 +5,13 @@ extends SetPieceSceneData
 ## 판정은 무리마다 획 하나(strokes[0..2]): 그 길 위의 졸병이 군사 머리가 닿는 때에 쓰러진다.
 
 @export var crowd: SetPieceCrowdData  ## 달리기 시트 한 줄 (뒷모습)
-@export var cols: int = 3  ## 무리의 폭 (군사 수)
-@export var rows: int = 5  ## 무리의 깊이 (군사 수) → 무리 하나 = cols × rows (crowd.count = 무리 수 × 이만큼)
-@export var lane_gap: float = 0.075  ## 옆 간격 (화면 폭 몫)
+@export var cols: int = 4  ## 무리의 폭 (군사 수)
+@export var rows: int = 4  ## 무리의 깊이 (군사 수) → 무리 하나 = cols × rows (crowd.count = 무리 수 × 이만큼)
+@export var lane_gap: float = 0.09  ## 옆 간격 (화면 폭 몫)
 @export var row_gap: float = 0.08  ## 앞뒤 간격 (화면 높이 몫)
-@export var strag: float = 0.04  ## 군사마다 앞뒤로 흩어지는 폭 (화면 높이 몫, 빠르기 다름과 곱함)
-@export var over_run: float = 0.35  ## 획 끝을 지난 뒤에도 더 달려 나가는 몫 (획 길이 대비)
+@export var strag: float = 0.7  ## 빠르기가 다른 만큼 앞뒤로 벌어지는 폭 (화면 높이 몫 / 빠르기 1.0 차이)
+@export var hero_clear: float = 60.0  ## 영웅 둘레 이만큼(px)은 비켜 지나감 (가장 가까운 군사만 옆으로)
+@export var over_run: float = 0.5  ## 획 끝을 지난 뒤에도 더 달려 나가는 몫 (획 길이 대비)
 @export var cycles: float = 14.0  ## 머리가 끝까지 가는 동안 달리는 걸음 바퀴 수
 @export var body_tint: Color = Color(1.0, 0.8, 0.68, 1.0)  ## 군사 색을 조선풍 붉은 갈색 쪽으로 덧입힘
 @export var shadow: Texture2D

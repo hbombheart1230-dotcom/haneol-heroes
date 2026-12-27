@@ -48,16 +48,37 @@ func paint(_part: int) -> void:
 
 
 func _foot(i: int, s: SetPieceStroke, u: float, v: Rect2) -> Vector2:
-	var h := AmbushPlan.head(d, s, u, v.size)
+	# 빠르기가 저마다 달라 (±15%) 앞장선 몇이 먼저 튀어 나가고 뒤가 따라붙는다: 군사 몫의 때는 출발부터 제 빠르기만큼 흐른다
+	var ue := s.from_u + (u - s.from_u) * _crowd.speed[i]
+	var h := AmbushPlan.head(d, s, ue, v.size)
 	var slot := AmbushPlan.slot(d, i)
 	var dir := AmbushPlan.dir_of(s, v.size)
 	var side := dir.orthogonal()
-	var back := slot.y + (_crowd.speed[i] - 1.0) * d.strag * 8.0
-	return v.position + h + side * slot.x * v.size.x - dir * back * v.size.y + _crowd.shift[i]
+	var back := slot.y + (_crowd.speed[i] - 1.0) * d.strag * 0.0
+	var at := v.position + h + side * slot.x * v.size.x - dir * back * v.size.y + _crowd.shift[i]
+	return _around_hero(at, i)
+
+
+## 영웅 둘레는 비우고: 안에 든 군사는 옆으로 비켜 지나간다 (신라 보병 벽과 같은 방법).
+func _around_hero(at: Vector2, i: int) -> Vector2:
+	var hero := _hero()
+	var dx := at.x - hero.x
+	var dist := Vector2(dx * 0.8, (at.y - hero.y) * 0.9).length()
+	if dist >= d.hero_clear:
+		return at
+	var side := 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0
+	at.x += side * (d.hero_clear - dist) * 1.3
+	return at
+
+
+func _hero() -> Vector2:
+	var host: Node = show.ev.host
+	return host.player.global_position if host and host.player else view().get_center()
 
 
 func _cell(i: int, s: SetPieceStroke, u: float) -> int:
-	var p := clampf((u - s.from_u) / maxf(s.to_u - s.from_u, 0.001), 0.0, 1.0 + d.over_run)
+	var ue := s.from_u + (u - s.from_u) * _crowd.speed[i]
+	var p := clampf((ue - s.from_u) / maxf(s.to_u - s.from_u, 0.001), 0.0, 1.0 + d.over_run)
 	return _crowd.d.first_cell + posmod(floori(_crowd.phase[i] + p * d.cycles * _crowd.d.frames * _crowd.pace[i]), _crowd.d.frames)
 
 
@@ -92,6 +113,7 @@ func _leaves(u: float, v: Rect2) -> void:
 			continue
 		var fade := clampf(t / 0.15, 0.0, 1.0) * clampf((d.leaf_lead + 0.45 - t) / 0.3, 0.0, 1.0)
 		var base := v.position + s.at(0.0, v.size)
+		base.x = clampf(base.x, v.position.x + v.size.x * (d.leaf_spread * 0.6), v.end.x - v.size.x * (d.leaf_spread * 0.6))
 		for k in d.leaf_count:
 			var r := float(k) / float(d.leaf_count - 1) - 0.5
 			var sway := sin(t * 22.0 + k * 1.9 + g * 2.3) * 0.5
