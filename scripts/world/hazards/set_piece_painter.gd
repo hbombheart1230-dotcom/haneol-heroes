@@ -5,6 +5,7 @@ extends RefCounted
 ## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
 
 var show: Node2D
+var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
 var _leads := PackedVector2Array()
 var _leads_at := INF
@@ -12,11 +13,13 @@ var _leads_at := INF
 
 func _init(owner_show: Node2D) -> void:
 	show = owner_show
+	reds = SetPieceReds.new(show)
 
 
 func begin() -> void:
 	_pins.clear()
 	_leads_at = INF
+	reds.reset()
 
 
 func paint(_part: int) -> void:
@@ -52,8 +55,8 @@ func leads() -> PackedVector2Array:
 		out.append(show.ev.host.player.global_position)
 	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
-		if e and e.data and (e.data.is_boss or CommanderBrain.is_commander(e)) and\
-				 e.health and e.health.is_alive():
+		if e and e.data and (e.data.is_boss or CommanderBrain.is_commander(e)) \
+				and e.health and e.health.is_alive():
 			out.append(e.global_position)
 	_leads = out
 	_leads_at = show.u

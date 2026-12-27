@@ -31,7 +31,6 @@ extends SetPieceSceneData
 @export var flame_leave: Vector2 = Vector2(0.12, 0.75)  ## 꺼지는 때 (이른 것, 늦은 것)
 @export var hero_clear: float = 120.0  ## 영웅·적장 옆 이만큼(px) 안에서 몸을 가리는의 불꽃은 몸 아래로
 
-@export var under_red: float = 0.5  ## 붉은 예고 위의 불꽃 키 (몫): 예고 테두리가 이어져 보이게
 @export var by_lead: float = 0.65  ## 영웅·적장 둘레 불꽃 키 (몫)
 
 @export_group("탄 자국 (끊어진 그을음 조각)")

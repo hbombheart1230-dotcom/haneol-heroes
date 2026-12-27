@@ -9,16 +9,14 @@ var _low: AllyBlaze
 var _high: AllyBlaze
 var _size := Vector2.ZERO
 var _o := Vector2.ZERO
-## 불꽃 [자리(화면 몫 px, 왼쪽 위 기준), 붙는 때, 반지름, 색, 위상, 꺼지는 때, 낮출 키(몫)].
+## 불꽃 [자리(화면 몫 px, 왼쪽 위 기준), 붙는 때, 반지름, 색, 위상, 꺼지는 때].
 var _flames: Array = []
 ## 불화살 [배, 닿는 자리(px), 닿는 때, 나는 시간, 과녁이 박히는 번호(pin)].
 var _arrows: Array = []
 ## 그을음 [가운데(px), 길이 벡터, 폭, 생기는 때].
 var _soot: Array = []
-## 지금 바닥 예고를 띄운 적들의 공격, 불꽃마다 낮아진 키(몫).
-var _reds: Array[EnemyAttack] = []
+## 불꽃마다 영웅·적장 둘레라 낮아진 키(몫).
 var _low_k := PackedFloat32Array()
-var _turn := 0
 var _was_u := 0.0
 
 
@@ -41,7 +39,6 @@ func begin() -> void:
 	_flames.clear()
 	_arrows.clear()
 	_soot.clear()
-	_reds.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1_598
 	var strokes := sweep().strokes
@@ -54,7 +51,7 @@ func begin() -> void:
 			var at := s.at(t, _size) + way.orthogonal() * side * d.flame_side * _size.x * (0.35 + 0.65 * t)
 			var big := lerpf(d.flame_size.y, d.flame_size.x, absf(side) * 0.6 + rng.randf() * 0.4)
 			_flames.append([at, sweep().land_u(at, _size), big, d.flame_colors[(i + b) % d.flame_colors.size()], rng.randf() * TAU * 5.0,
-				rng.randf_range(d.flame_leave.x, d.flame_leave.y), 1.0])
+				rng.randf_range(d.flame_leave.x, d.flame_leave.y)])
 		for i in d.char_bits:
 			var t := (i + rng.randf_range(0.15, 0.85)) / d.char_bits
 			var way := (s.at(minf(t + 0.03, 1.0), _size) - s.at(maxf(t - 0.03, 0.0), _size)).normalized().rotated(rng.randf_range(-0.5, 0.5))
@@ -74,11 +71,12 @@ func paint(part: int) -> void:
 	var v := view()
 	_o = v.position
 	_size = v.size
+	reds.look()
 	if part != AllyShow.Part.FIRE:
 		_char()
 		_ships()
 		_burn()
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		_shots()
 
 
@@ -102,9 +100,7 @@ func _burn() -> void:
 	var bodies := leads()
 	var step := clampf(u - _was_u, 0.0, 0.1) / 0.1
 	_was_u = u
-	_turn = (_turn + 1) % 4
-	if _turn == 0:
-		_find_reds()
+	reds.look()
 	for n in _flames.size():
 		var f: Array = _flames[n]
 		var k := flame_now(f, u)
@@ -112,33 +108,16 @@ func _burn() -> void:
 			continue
 		var at: Vector2 = pin(n) + f[0]
 		var by := near_lead(at, bodies, d.hero_clear, f[2] * 2.0)
-		if n % 4 == _turn:  # 넷에 하나씩 돌아가며 본다
-			f[6] = d.under_red if _on_red(at, f[2] * 2.0) else (d.by_lead if by else 1.0)
-		_low_k[n] = move_toward(_low_k[n], f[6], step)
-		var to := _low if by or f[6] == d.under_red else _high
-		to.list.append([at, f[2] * minf(k, 1.0 if f[6] < 1.0 else k) * _low_k[n], f[3], f[4]])
+		_low_k[n] = move_toward(_low_k[n], d.by_lead if by else 1.0, step)
+		var red := reds.squat(n, at, f[2] * 2.0)
+		var under := by or reds.is_low(n)
+		var to := _low if under else _high
+		to.list.append([at, f[2] * (minf(k, 1.0) if under else k) * minf(_low_k[n], red), f[3], f[4]])
 	for s: Array in _arrows:  # 화살촉에 붙은 불
 		var p: float = (u - s[2] + s[3]) / s[3]
 		if p > 0.0 and p < 1.0:
-			_high.list.append([_tip(s, p), d.tip_fire, d.flame_colors[0], s[2] * 9.0])
+			(_low if reds.big else _high).list.append([_tip(s, p), d.tip_fire, d.flame_colors[0], s[2] * 9.0])
 	show.stamps += _low.list.size() + _high.list.size()
-
-
-## 바닥에 붉은 예고를 띄운 공격을 모은다.
-func _find_reds() -> void:
-	_reds.clear()
-	for e in show.ev.host.enemies():
-		var en := e as Enemy
-		if en and is_instance_valid(en) and en.attack and en.attack.state == EnemyAttack.State.WINDUP and not en.attack.is_shoot():
-			_reds.append(en.attack)
-
-
-## 발이 at인 키 tall의 불꽃이 붉은 예고에 걸치는가.
-func _on_red(at: Vector2, tall: float) -> bool:
-	for a in _reds:
-		if a.contains(at) or a.contains(at - Vector2(0, tall)):
-			return true
-	return false
 
 
 ## 불이 지나간 자리: 길을 따라 끊어진 그을음 조각 (한 번에 그린다). 불 머리가 지난 조각만.

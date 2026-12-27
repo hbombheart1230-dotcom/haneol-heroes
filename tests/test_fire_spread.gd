@@ -14,7 +14,7 @@ func after_test() -> void:
 			n.free()
 
 
-func _event() -> BattleEvent:
+func _event(which: BattleEventData = EVENT) -> BattleEvent:
 	var hz := StageHazards.new()
 	add_child(hz)
 	var p: Player = auto_free(Player.new())
@@ -25,7 +25,7 @@ func _event() -> BattleEvent:
 	p.hero = HERO
 	p.set_physics_process(false)
 	hz.player = p
-	hz.setup([EVENT] as Array[StageHazardData])
+	hz.setup([which] as Array[StageHazardData])
 	var ev := hz.get_child(0) as BattleEvent
 	ev.set_piece = null
 	return ev
@@ -70,11 +70,44 @@ func test_flames_stay_low_over_red_telegraph() -> void:
 		ev.clock.warn = 0.3 - i * 0.01
 		show._physics_process(0.0)
 		painter._burn()
-	assert_float(painter._low_k[20]).is_equal_approx(d.under_red, 0.01)
+	assert_float(painter.reds.now(20)).is_equal_approx(d.under_red, 0.01)
+	assert_bool(painter.reds.is_low(20)).is_true()
 	var tall := 0
-	for k: float in painter._low_k:
-		tall += 1 if k > 0.99 else 0
+	for n in painter._flames.size():
+		tall += 1 if painter.reds.now(n) > 0.99 else 0
 	assert_int(tall).is_greater(painter._flames.size() / 2)
+
+
+## 우두머리 필살 범위가 보이는 동안은 모든 불꽃이 낮게, 몸 아래 층으로. 네 장면 모두 위 그림이 아래 층으로 내려간다.
+func test_everything_goes_under_the_boss_finisher() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire", "tsushima_gihae"]:
+		var ev := _event(load("res://data/stages/setpieces/%s.tres" % id))
+		var boss: Enemy = ENEMY_SCENE.instantiate()
+		boss.data = load("res://data/enemies/waegun_commander.tres")
+		add_child(auto_free(boss))
+		boss.set_physics_process(false)
+		ev.begin_warn()
+		var show := ev.show_node
+		var painter: RefCounted = show._ships
+		for i in 24:
+			if i == 2:
+				boss.set_meta(PilsalRange.CENTER, Vector2.ZERO)
+				boss.set_meta(PilsalRange.DIR, Vector2.RIGHT)
+				boss.set_meta(PilsalRange.LOCKED, true)
+			ev.clock.warn = 0.3 - i * 0.01
+			show._physics_process(0.0)
+			painter.reds.look()
+			assert_bool(painter.reds.big).override_failure_message(id).is_equal(i >= 2)
+			assert_bool(painter.reds.tops(AllyShow.Part.FIRE)).is_equal(i < 2)
+			assert_bool(painter.reds.tops(AllyShow.Part.HULL)).is_equal(i >= 2)
+			if painter.has_method(&"_burn"):
+				painter._burn()
+		if painter.has_method(&"_burn"):
+			assert_int(painter._high.list.size()).is_equal(0)
+			assert_int(painter._low.list.size()).is_greater(30)
+			assert_float(painter.reds.now(20)).is_equal_approx(EVENT.show.scene.under_red, 0.01)
+		boss.remove_meta(PilsalRange.CENTER)
+		ev.host.free()
 
 
 func test_flames_catch_when_fire_arrives_and_scene_rests() -> void:
