@@ -1,8 +1,8 @@
 class_name DrawnMoveDue
 extends RefCounted
 ## 오래 안 나온 뽑힌 기술 먼저 (어려움·지옥 대장, 메인 12-28 '가'): 뽑히고도 60초 열 번 가운데 6~9번은 한 번도 안 나왔다 —
-## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 다음 공격을 시작할 바로 그때(EnemyAttackPhase.may_start) 닿으면
-## 골라 둔 것 대신 먼저 낸다 — 미리 골라 두면 영웅이 물러났을 때 그것만 기다리며 쫓아다닌다 (검토 12-28).
+## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 골라 둔 공격이 시작하려는 바로 그때(EnemyAttackPhase.may_start) 닿으면
+## 그것 대신 먼저 낸다 (아직 걸어가는 중에 끼우면 공격이 하나 더 생긴다: 지옥 받는 피해 +23%, 12-28 셈) — 미리 골라 두면 영웅이 물러났을 때 그것만 기다리며 쫓아다닌다 (검토 12-28).
 ## 필살·광폭 공격·무력화처럼 고르기 밖에서 끼운 것과 칼질·이어치기는 바꾸지 않는다. 공격 횟수·피해·예고는 그대로.
 
 const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
@@ -39,12 +39,16 @@ static func note(a: EnemyAttack) -> void:
 		(a.get_meta(META) as Dictionary)[a.data.draw_name] = a.age
 
 
-## 시작 직전: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
-static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
-	if a.has_meta(WAS):  # 앞 틱에 앞세웠지만 예고가 시작되지 않았다
+## 앞 틱에 앞세웠지만 예고가 시작되지 않았으면 골라 둔 것으로 되돌린다.
+static func settle(a: EnemyAttack) -> void:
+	if a.has_meta(WAS):
 		AttackSwap.undue(a, a.get_meta(WAS))
 		a.remove_meta(WAS)
 		a.remove_meta(PUT)
+
+
+## 골라 둔 공격이 시작할 수 있을 때: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
+static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
 	if not a.has_meta(META) or a._chained or a.has_meta(BossBigBeat.LOCK) or not a.patterns.has(a.data):
 		return false
 	var due := pick(a, dist)

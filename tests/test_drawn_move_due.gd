@@ -171,6 +171,26 @@ func test_a_refused_start_gives_the_chosen_move_back() -> void:
 	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
 	a.age = 20.0
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+	DrawnMoveDue.settle(a)
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 400.0)).is_false()
 	assert_object(a.data).is_same(plain)
 	assert_bool(a.has_meta(DrawnMoveDue.PUT)).is_false()
+
+
+## 공격이 하나 더 생기지 않는다: 골라 둔 것이 아직 안 닿아 걸어가는 중이면 앞세우지 않고, 닿는 순간 바꿔 끼운다 (12-28 셈: 끼어들어 지옥 피해 +23%).
+func test_it_never_adds_an_attack_while_the_chosen_one_is_walking_in() -> void:
+	var due := _atk(K.SLAM, 300.0, "ㄱ")
+	var plain := _atk(K.CONE, 150.0)
+	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+	a.age = 20.0
+	a._cooldown = 0.0
+	a.hold_left = 0.0
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(280, 0)
+	assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_false()
+	assert_object(a.data).is_same(plain)
+	p.global_position = Vector2(140, 0)
+	assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_true()
+	assert_object(a.data).is_same(due)
