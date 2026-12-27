@@ -215,3 +215,19 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	print("[form-dmg] pair_ground 대장 %.2f배 떼 %.2f배 %s" % [boss, mob, sum])
 	assert_float(boss).is_between(1.05, 1.25)
 	assert_float(mob).is_between(1.0, 1.15)
+
+
+## 뒤의 두 판 사이 틈: 자로 그은 줄이 아니라 좌우로 꺾이고, 맞닿은 두 변이 함께 꺾여 벌어지거나 겹치지 않는다.
+func test_the_seam_bends_and_stays_shut() -> void:
+	var rng := RandomNumberGenerator.new()
+	for s in 12:
+		rng.seed = s
+		var phase := rng.randf() * TAU
+		var left := BrokenGroundFx._ragged(PackedVector2Array([Vector2(-200, -200), Vector2(-5, -200), Vector2(-5, 0), Vector2(-200, 0)]), Vector2(-100, -100), rng, phase)
+		var right := BrokenGroundFx._ragged(PackedVector2Array([Vector2(5, 0), Vector2(5, -200), Vector2(200, -200), Vector2(200, 0)]), Vector2(100, -100), rng, phase)
+		var xs := Array(left).filter(func(v: Vector2) -> bool: return v.x > -60.0 and v.y > -165.0 and v.y < -35.0).map(func(v: Vector2) -> float: return v.x)
+		assert_float(float(xs.max()) - float(xs.min())).is_greater(6.0)
+		for v in left:
+			for w in right:
+				if v.x > -60.0 and w.x < 60.0 and absf(v.y - w.y) < 3.0:
+					assert_float(w.x - v.x).override_failure_message("%s %s" % [v, w]).is_between(-6.0, 22.0)
