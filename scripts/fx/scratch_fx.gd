@@ -53,21 +53,21 @@ func _leaf(at: Vector2, way: Vector2) -> void:
 func _build(path: Vector2, wide: float) -> void:
 	var rows: Array = []  # [꼭짓점 시작, 칸마다 그림/끊김]
 	var half := data.head_w * wide
-	for layer in [[data.under, data.under_hairs, 1.0], [data.main, data.main_hairs, 0.0]]:
+	for layer in [[data.under, data.under_hairs, 1.0, 0.4], [data.main, data.main_hairs, 0.0, 1.0]]:
 		var n := int(layer[1])
 		for h in n:  # 몸
 			var u := (h + 0.5) / float(n) * 2.0 - 1.0
 			var shift: float = u * half + float(layer[2]) * half * 0.9
 			var from := VfxRng.f() * 0.09
 			var to := data.split + 0.04 + VfxRng.f() * 0.12
-			rows.append(_ribbon(path, wide, layer[0], from, to, shift, 0.0, half / n * data.press, half / n * 0.7, data.gaps if h % 2 == 1 else 0.0))
+			rows.append(_ribbon(path, wide, layer[0], from, to, shift, 0.0, half / n * data.press * layer[3], half / n * 0.7 * layer[3], data.gaps if h % 2 == 1 else 0.0))
 		if n <= 0:
 			continue
 		for g in data.tines:  # 갈래
 			var side := g - (data.tines - 1) * 0.5
 			var shift: float = side * half * 0.8 + float(layer[2]) * half * 0.9
 			var to := 0.78 + VfxRng.f() * 0.22
-			rows.append(_ribbon(path, wide, layer[0], data.split - 0.06, to, shift, side * data.fork * wide, half * 0.36, 0.0, 0.0))
+			rows.append(_ribbon(path, wide, layer[0], data.split - 0.06, to, shift, side * data.fork * wide, half * 0.36 * float(layer[3]), 0.0, 0.0))
 	for h in data.top_hairs:  # 바깥 가장자리의 끊긴 선
 		rows.append(_ribbon(path, wide, data.top, 0.08 + 0.05 * h, data.split + 0.2 - 0.06 * h, half * (1.15 + 0.3 * h), 0.0, data.hair_px * 0.5, 0.5, 0.42))
 	for k in STEPS:
