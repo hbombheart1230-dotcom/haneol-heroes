@@ -189,6 +189,7 @@ func _cards() -> void:
 	main.progress.pending += FoeHuntData.of(d.rung_cards, boss)
 	main.break_picks = main.levels.plan_break(false) + main.major_pending
 	RunOffers.offer_after_beat(main)
+	FoeHuntSweep.art()
 	FoeHuntLevel.warm(main, FoeHunt.rung(FoeHunt.stage_index + 1))
 
 

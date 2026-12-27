@@ -194,3 +194,23 @@ func test_learning_tips_stay_away_in_the_hunt() -> void:
 	assert_int(t._queue.size()).is_equal(2)
 	GameSettings.tips_seen = seen
 	GameSettings.tips_enabled = on
+
+
+## 앞 적장의 효과 그림을 쥔 사본을 놓는다: 원본이 놓인 시트만 버리고, 아직 쓰는 시트 (영웅)는 남긴다.
+func test_effect_copies_of_the_last_commander_are_let_go() -> void:
+	var tex := ImageTexture.create_from_image(Image.create_empty(8, 8, false, Image.FORMAT_RGBA8))
+	var gone := ImageTexture.create_from_image(Image.create_empty(8, 8, false, Image.FORMAT_RGBA8))
+	VfxSheets.frames(tex, 2, 2)
+	VfxSheets.frames(gone, 2, 2)
+	var id := gone.get_instance_id()
+	gone = null
+	var v := SkillVfxData.new()
+	BandMarkFx.light(v)
+	EnemyAttackFx.boosted(v, 1.5)
+	var held: WeakRef = weakref(v)
+	v = null
+	assert_object(held.get_ref()).is_not_null()
+	FoeHuntSweep.art()
+	assert_object(held.get_ref()).is_null()
+	assert_bool(VfxSheets._cache.has(id)).is_false()
+	assert_bool(VfxSheets._cache.has(tex.get_instance_id())).is_true()

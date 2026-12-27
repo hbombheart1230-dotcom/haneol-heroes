@@ -47,6 +47,17 @@ static func all(m: Node) -> void:
 	BossPilsalSky.clear_all(m.get_tree())
 
 
+## 앞 적장의 효과 그림을 쥐고 있던 만들어 둔 사본들 (12-27, 싸움을 거듭하면 702 → 1330MB로 쌓였다). 떠 있는 효과는 제 것을 따로 쥐고 있어
+## 사라질 때까지 그대로다. 다음 적장의 것은 처음 쓸 때 다시 만든다. 다음 싸움을 데우기 (FoeHuntLevel.warm) 바로 앞에 부른다.
+static func art() -> void:
+	for kept: Dictionary in [BossElementFx._marks, BossElementFx._no_echo, BossElementFx._donuts, BandMarkFx._made, BandMarkFx._strokes,
+			BossCallFx._made, BossFanFill._light, EnemyAttackFx._tinted, EnemyAttackFx._boosted, BorrowedMoveLook._timed]:
+		kept.clear()
+	for id: int in VfxSheets._cache.keys():  # 원본 시트가 이미 놓인 것의 잘라 둔 장들
+		if not is_instance_id_valid(id):
+			VfxSheets._cache.erase(id)
+
+
 ## 생성기 밑에 남겨 둘 것: 영웅이 부른 풀벌레, 이미 지워지는 것.
 static func keep(c: Node) -> bool:
 	return c is SummonCritter or c.is_queued_for_deletion()
