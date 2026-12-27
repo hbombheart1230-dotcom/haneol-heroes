@@ -5,6 +5,9 @@ extends Resource
 ## 남은 자리는 큰 타(u = 0)에. 정예·중장은 지금 몫(commander_scale), 우두머리 0.
 
 @export var strokes: Array[SetPieceStroke] = []
+## 쓰러지는 졸병이 날아가는 쪽 (0 = 영웅 반대쪽, 예전 그대로). fell_out이면 가장 먼저 닿은 획에서 바깥으로 (명량: 갈라진 물에 양옆으로).
+@export var fell_dir: Vector2 = Vector2.ZERO
+@export var fell_out: bool = false
 
 @export_group("양옆 먼저 (strokes가 비었을 때)")
 @export var first_u: float = -0.85  ## 왼쪽 끝이 맞는 때
@@ -20,6 +23,17 @@ func land_u(p: Vector2, size: Vector2) -> float:
 	for s in strokes:
 		u = minf(u, s.land_u(p, size))
 	return u
+
+
+## 화면 자리 p의 졸병이 날아가는 쪽 (0 = 정하지 않음).
+func blow(p: Vector2, size: Vector2) -> Vector2:
+	if not fell_out or strokes.is_empty():
+		return fell_dir.normalized()
+	var best := strokes[0]
+	for s in strokes:
+		if s.land_u(p, size) < best.land_u(p, size):
+			best = s
+	return best.away(p, size)
 
 
 func _sides(x: float) -> float:
