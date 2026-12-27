@@ -37,7 +37,7 @@ extends SkillDef
 @export var wide_side_ink: float = 0.2
 ## 붓길 곁에 튀는 먹 꽃의 반경 (두께의 몫): 길보다 크게 피어 덩어리로 보이지 않게.
 @export var path_bloom: float = 0.6
-## 치는 잦기의 배수 (넓게 0~4장, 비면 1). 길어진 획은 내닫기가 겨눈 대장 위에 거의 늘 놓여, 조금만 올려도 대장에게 몰린다: 봇 대장전에서 31의 0.95~1.35로 맞춘 값 (12-28).
+## 치는 잦기의 배수 (넓게 0~4장, 비면 1). 길어진 획은 겨눈 대장 위에 거의 늘 놓여 대장이 더 맞는다: 31의 1.5배 안 (4장은 1.75배 안)으로 맞춘 값이고, 가늘어진 획에 덜 걸리는 떼는 soldier_fill이 채운다 (12-28).
 @export var wide_ticks: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
 ## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
