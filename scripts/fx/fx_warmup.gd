@@ -43,6 +43,9 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
 		layer.hero_id = String(hero.id) if hero else ""
+		for r: Variant in more:  # 원정에서 불려 올 영웅의 전용 셰이더도 데운다
+			if r is HeroData:
+				layer.extra_heroes.append(String((r as HeroData).id))
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
@@ -52,6 +55,8 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
 		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		sv.gui_disable_input = true
+		if parent.is_inside_tree():  # 글자판은 배율마다 따로다: 본 화면(canvas_items 늘이기라 폰에서 1보다 큼)과 같은 배율로 그려야 데운 글자를 본 화면이 쓴다
+			sv.oversampling_override = parent.get_viewport().get_oversampling()
 		sv.add_child(layer)
 		parent.add_child(sv)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
