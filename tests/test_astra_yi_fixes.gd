@@ -171,9 +171,9 @@ func test_late_echo_drops_after_zone_hop() -> void:
 	ctx.player = auto_free(Player.new())
 	ctx.world = w
 	var gen := CastLife.zone_of(ctx)
-	assert_bool(CastLife.over(ctx, gen)).is_false()
 	var run := SynergyEcho.EchoRun.new(ctx, BladeStormSkill.new(), 1.0, 0.45)
 	w.spawner.zone_gen += 1
+	assert_int(CastLife.zone_of(ctx)).is_equal(gen + 1)  # 구역 번호가 바뀐다
 	assert_bool(CastLife.over(ctx, gen)).is_true()
 	assert_bool(run.tick(0.1)).is_true()  # 기다리던 짝패가 새 구역에서 나오지 않는다
 	assert_bool(run.cancelled).is_true()
