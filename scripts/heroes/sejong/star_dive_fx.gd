@@ -143,7 +143,7 @@ func _make_stroke() -> MeshInstance2D:
 		way.append(d.dive_from * (1.0 - q / 12.0))
 	var m := MeshInstance2D.new()
 	m.mesh = SjBrushMesh.ribbons([way])
-	m.material = SjBrushMesh.material({"kind": 1, "thick": d.dive_tail_px, "fly": 1.0, "tail": 1.0, "age": 0.0, "heat": 0.55,
+	m.material = SjBrushMesh.material({"kind": 1, "thick": d.dive_tail_px * 0.5, "fly": 1.0, "tail": 1.0, "age": 0.0, "heat": 0.55,
 		"hot": StarThread.WHITE, "gold": StarThread.HALO, "deep": StarThread.HALO, "ink": Color(StarThread.INK, 1.0)})
 	m.show_behind_parent = true  # 유성과 박힌 별이 앞에
 	m.visible = false
