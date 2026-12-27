@@ -47,7 +47,7 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	var d := data
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", length / _w)
-	for k: String in ["hair_k", "cover", "glow_k", "dark", "ink_k", "powder_k", "trace_a", "uneven", "thick"]:
+	for k: String in ["hair_k", "cover", "glow_k", "dark", "ink_k", "powder_k", "trace_a", "uneven", "thick", "lead"]:
 		m.set_shader_parameter(k, d.get(k))
 	m.set_shader_parameter("halo", Vector2(HALO_S, d.halo / d.thick))
 	material = m

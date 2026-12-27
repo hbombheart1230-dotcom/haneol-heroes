@@ -7,6 +7,8 @@ var mat: ShaderMaterial
 var _t := 0.0
 var _look := 0.3  # 밑줄 길이 ÷ 불 높이 (불혀 굵기가 몸 크기와 맞게)
 var _life := 1.0
+## 혀의 굵기 (1 = 예전 그대로, 작을수록 굵은 혀 몇 가닥).
+var fine := 1.0
 
 
 static func make(host: Node, pal: FlowPaletteData, seconds: float, quick: float = 0.12) -> FlowTongue:
@@ -53,5 +55,5 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2(1, 1.16), Vector2(0, 1.16)]), Color(0.3, clampf(_look * 0.16, 0.04, 0.9), 0, 1),
+	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2(1, 1.16), Vector2(0, 1.16)]), Color(0.3, clampf(_look * 0.16 * fine, 0.04, 0.9), 0, 1),
 		PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]))
