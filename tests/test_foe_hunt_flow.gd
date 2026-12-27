@@ -44,6 +44,7 @@ func _open(at: int) -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
+	main.rng.seed = 11  # 패가 돌 때마다 다르게 나오지 않게
 	run = FoeHuntRun.of(main)
 	assert_object(run).override_failure_message("사냥 판이 열려야 한다").is_not_null()
 	run.set_physics_process(false)  # 손으로 굴린다
@@ -118,7 +119,7 @@ func test_the_run_goes_on_in_the_same_place() -> void:
 		assert_int(run.step).is_equal(FoeHuntRun.Step.FALL)
 		assert_int(FoeHunt.steps_won(null, run.won_stage)).is_equal(i + 1)
 		var picks := await _until(FoeHuntRun.Step.REST)
-		assert_int(picks).override_failure_message("싸움 %d 뒤 패 %d장" % [i, picks]).is_between(1, 2)
+		assert_int(picks).override_failure_message("싸움 %d 뒤 패 %d장" % [i, picks]).is_between(1, 3)  # 한 줄이 먼저 차 남은 단계는 고르기 하나로 돌아온다 (RunOffers): 두 장이 셋이 될 수 있다
 		assert_int(FoeHunt.steps_won(null, run.won_stage)).is_equal(i + 1)  # 넘어가도 두 번 세지 않는다
 		assert_bool(main.state.is_playing()).is_true()
 		assert_bool(get_tree().paused).is_false()
