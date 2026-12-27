@@ -33,7 +33,7 @@ var spawner: EnemySpawner
 var boss: Enemy
 ## 함께 싸우는 다른 우두머리 (중간 우두머리 무리). boss가 쓰러지면 다음 살아 있는 하나가 boss가 되고, 모두 쓰러지면 이김.
 var group: Array = []
-## 봇이 쫓고 치는 상대 (무리 싸움에서 가까운 살아 있는 하나, _pick_aim). 박자 재기(막힘·예고)는 그대로 boss로 잰다.
+## 봇이 쫓고 치는 상대 (무리 싸움에서 가까운 살아 있는 하나, SimAim.pick). 박자 재기(막힘·예고)는 그대로 boss로 잰다.
 var aim: Enemy
 ## 시뮬 시간(초)과 나온 적 수 (ai_seed).
 var _t: float = 0.0
@@ -96,33 +96,9 @@ func _init(p_suite: Node) -> void:
 	suite = p_suite
 
 
-## 전역 상태 비우기 (판 앞뒤, after_test).
+## 전역 상태 비우기 (판 앞뒤, after_test) — 내용은 SimGlobals.reset.
 static func reset_globals() -> void:
-	EnemyAttack.active_windups = 0
-	EnemyAttack.volley_windups = 0
-	WindupReserve.clear()
-	EnemyAttack.clock = Callable()
-	GameTime.clock = Callable()
-	DashStyleRunner.clock = Callable()
-	AttackTokens.clear()
-	VolleyBeat.reset()  # 일제 사격 명중 수 (같은 프로세스의 앞 싸움이 넘어오지 않게)
-	SkillHitStop.reset()
-	HardHit.reset()  # 광개토 묵직함 간격 (앞 씨앗의 판 시각이 넘어오지 않게)
-	CritterSwarm.reset()  # 풀벌레 무리 연출 수 (앞 판이 넘어오지 않게)
-	ArrowDeflect.reset()  # 일제 사격 튕겨내기 수
-	TraitLink.reset()  # 중장 성질의 고리 (앞 판 시각이 넘어오지 않게)
-	CommanderMoves.reset()  # 적장 행동 벌주기 틈 (앞 판 시각이 넘어오지 않게)
-	CommanderMovesActs.reset()  # 적장 행동 수
-	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
-	Engine.time_scale = 1.0
-	GrowthApply.reset()  # 판 밖 성장 0 기준
-	SimHuman.reset()  # 사람 닮은 봇이 알아챈 때 (예고별)
-	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
-	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈
-	EnemyFling.reset()  # 졸병 날리기 주사위·간격 (앞 판의 난수 흐름·시각이 넘어오지 않게, 통합 18.7)
-	BossShake.reset(); EnemySpriteFrame.reset(); EnemySprite.step_clock = Callable()  # 그리기 프레임 줄·잡몹 그림 걸음 번호 (앞 판의 적·연결이 남지 않게)
-	SynergyState.reset(); SynergyState.level = 0; BladeBite.reset(); SkillMultiHit.reset(); FriendlyFire.clear_cache(); FriendlyFire.hits = 0  # 짝·갈래 규칙, 칼 박힘·연타 끝 멈춤 시각, 편 맞힘 적 목록 (앞 판 시각이 둘째 판에 남아 같은 씨앗이 갈렸다, 12-20)
-	SkillGrowthData.mode = -1; InputSensitivity.pin_normal()  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다); 내닫기 감도·기 모으기 시작은 봇·시뮬 늘 보통
+	SimGlobals.reset()
 
 
 ## 물리 프레임 하나를 기다린 뒤 (await 필요) 그 프레임 안에서 판을 꾸린다. 이어서 run을 await 없이 부른다.
@@ -195,7 +171,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
-		aim = _pick_aim()
+		aim = SimAim.pick(self)
 		var dodged := bot == Bot.DODGE and _dodge(list)  # 예고 피하는 내닫기가 먼저 (장판에서 걷는 중에도)
 		var hz := bot != Bot.IDLE and not dodged and _extra_dodge()  # 무대 장치(포격 줄)·보이는 장판 (StageSim, SimFloor)
 		if bot != Bot.IDLE and not hz and not dodged:
@@ -228,7 +204,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		ctr.tick_hero(player, DT)
 		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():
-			var nxt := _next_alive()
+			var nxt := SimAim.next_alive(group)
 			if nxt == null:
 				break
 			boss = nxt
@@ -270,7 +246,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		else:
 			res["boss_idle"] += DT
 		res["dist"] += player.global_position.distance_to(boss.global_position) * DT
-		var minions := list.filter(func(e: Enemy) -> bool: return not _fixture(e.data)).size() - 1  # 깃발·목책은 부하가 아니다
+		var minions := list.filter(func(e: Enemy) -> bool: return not SimAim.fixture(e.data)).size() - 1  # 깃발·목책은 부하가 아니다
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
@@ -281,7 +257,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	res["floor_walks"] = floor_bot.walks - walks0  # 장판에서 걸어 나간·버틴 틱 (SimFloor)
 	charge.stop(self)  # 쥔 모으기를 판 밖으로 가져가지 않는다
 	res["lost"] = player.is_dead()
-	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and _next_alive() == null
+	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and SimAim.next_alive(group) == null
 	SimCounters.end_hurt(player, res, on_hurt)
 	res["boss_hp"] = boss.health.current if is_instance_valid(boss) else 0
 	res["phase"] = boss.phase_index if is_instance_valid(boss) else -1
@@ -365,37 +341,3 @@ static func line(name: String, r: Dictionary) -> String:
 	return "[boss-sim] %s: %s in %.1fs, damage %d, boss hp %d, phase %d, minions max %d, by %s, gaps %s" % [
 		name, "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["boss_hp"],
 		r["phase"], r["max_minions"], str(r["by"]), str(r["gaps"].slice(0, 12))]
-
-
-## 부하로 세지 않는 붙박이: 움직이지 않으면서 깃발(aura)이거나 공격이 없는 것 (경복궁 목책 — 6초 뒤 사라지는 벽, 12-04).
-## 깃발·붙박이·세운 벽(경복궁 목책: 움직이지 않고 자동 공격 과녁 아님, 수명 있는 것)은 부하가 아니다 —
-## 2026-12-04 목책을 평타가 안 부수게 하자 오래 서서 부하 상한 16을 넘겨 셈 (v05 시마즈 널판과 같은 까닭, 메인 OK).
-static func _fixture(d: EnemyData) -> bool:
-	return d.move_speed <= 0.0 and (d.aura or (d.attack == null and d.patterns.is_empty()) or d.lifetime > 0.0 or d.get("auto_target") == false)
-
-
-## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.
-## 예전엔 무리 차례(이끄는 우두머리 → 명궁 → …)대로만 쫓고 그 하나가 닿을 때만 쳐서, 물러나며 쏘는 명궁을 판 끝까지 쫓다가
-## 곁의 뿔나팔·무당은 안 치고 120초에 끊겼다 (경복궁·만주 셋, 탐침 probe/trio-trace 2026-12-03). 지금 상대보다 0.75배 넘게 가까울 때만 바꿔 흔들리지 않게.
-func _pick_aim() -> Enemy:
-	if group.is_empty():
-		return boss
-	var p := player.global_position
-	var best: Enemy = aim if is_instance_valid(aim) and not aim.health.is_dead() else null
-	var best_d := p.distance_to(best.global_position) * AIM_SWITCH if best else INF
-	for e in [boss] + group:
-		if is_instance_valid(e) and not (e as Enemy).health.is_dead() and p.distance_to((e as Enemy).global_position) < best_d:
-			best = e
-			best_d = p.distance_to(best.global_position)
-	return best if best else boss
-
-
-const AIM_SWITCH := 0.75
-
-
-## 무리 가운데 아직 살아 있는 다음 우두머리 (없으면 null).
-func _next_alive() -> Enemy:
-	for e in group:
-		if is_instance_valid(e) and not (e as Enemy).health.is_dead():
-			return e
-	return null

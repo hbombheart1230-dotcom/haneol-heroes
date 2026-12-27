@@ -269,11 +269,11 @@ func test_hero_only_materials_and_waves() -> void:
 	var shaders := func(h: String) -> Array:
 		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
 	var all: int = FxWarmupLayer.materials().size()
-	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 5)
-	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 5)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 4)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 4)
 	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
-	assert_array(shaders.call("shin_saimdang")).contains([CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
@@ -348,7 +348,7 @@ func test_hidden_view_uses_main_oversampling() -> void:
 func test_extra_hero_materials() -> void:
 	var base := FxWarmupLayer.materials("yi_sun_sin").size()
 	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["gwanggaeto"])).size()).is_equal(base + 2)  # 옛 흙 + 옥새 새김
-	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 3)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 2)  # 두루마리 번짐 + 붓길
 
 
 ## 열쇠에는 패 글 말고 나머지 글(기술 이름·물결 제목…)도 들어간다: 영웅이 다르면 열쇠가 다르다.

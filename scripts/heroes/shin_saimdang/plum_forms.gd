@@ -9,9 +9,9 @@ const HOPS := 5
 const HOP := 0.13          ## 한 번 건너는 초
 const LEAP := 190.0        ## 한 번에 건너는 끝 px
 const TO_BOSS := 0.08
-const RAIN: Array[float] = [0.18, 0.35, 0.55]  ## 꽃비: 모이며 두 번 스치고, 기둥으로 쏟아져 크게 한 번 (모이기 시작하고부터)
+const RAIN: Array[float] = [0.18, 0.35, 0.55]  ## 꽃비: 모이며 한 번, 쏟아지기 시작하며 한 번 스치고, 기둥이 닿아 크게 한 번 (모이기 시작하고부터)
 const RAIN_SHARE: Array[float] = [0.15, 0.15, 0.7]
-const POUR := 0.35         ## 쏟아지기 시작하는 때
+const POUR := 0.27         ## 먼저 모인 꽃잎부터 쏟아지기 시작하는 때 (그림만)
 const ROOM := 40.0         ## 맞는 폭: 적 몸에서 이만큼 더
 const BESIDE := 0.1
 
@@ -46,7 +46,7 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home:
 		var ref: WeakRef = weakref(h[1])
 		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
 			var en := ref.get_ref() as Enemy
-			if en and en.health.is_alive() and not FoeSpot.over(ctx) and CastLife.zone_of(ctx) == gen and not StrongestFoe.fair([en] as Array[Enemy], home).is_empty():
+			if en and en.health.is_alive() and not FoeSpot.over(ctx) and CastLife.zone_of(ctx) == gen and not StrongestFoe.within([en] as Array[Enemy], home).is_empty():
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 

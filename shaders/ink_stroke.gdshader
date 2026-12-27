@@ -47,15 +47,27 @@ uniform vec4 pal_d1; uniform vec4 pal_l1; uniform vec2 pal_c1;
 uniform vec4 pal_d2; uniform vec4 pal_l2; uniform vec2 pal_c2;
 uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
 
+// --- 폭이 바뀌는 띠 (12-28 와키 필살 톱니): 1이면 UV.y = 폭 번호(정수) + 폭 위치 × 0.5. 마디 네모를 세모 둘로 나누면 폭이 줄 때 두 세모의 그림 결이
+// 다른 쪽을 봐 가장자리가 톱니로 꺾인다 → 폭을 무게로 싣고 픽셀에서 나눠 곧게 편다 (점·그리기 수 그대로). 0 = 끔. ---
+uniform float taper = 0.0;
+
 varying vec4 vcol;
+varying vec3 wuv;
 
 void vertex() {
 	vcol = COLOR;
+	float wq = max(floor(UV.y), 1.0);
+	wuv = taper > 0.5 ? vec3(vec2(UV.x, (UV.y - floor(UV.y)) * 2.0) * wq, wq) : vec3(UV, 1.0);
 }
 
 void fragment() {
 	vec4 c = COLOR;  // 그림 × 정점 색 (modulate)
-	vec2 uv = UV;
+	vec2 at = UV;
+	if (taper > 0.5) {
+		at = wuv.xy / wuv.z;
+		c = texture(TEXTURE, at) * vcol;
+	}
+	vec2 uv = at;
 	if (strands > 0.5) {  // UV.y = 번호 + 0.01 + 0.98 × 폭 위치
 		float sid = floor(UV.y);
 		uv.y = clamp((UV.y - sid - 0.01) / 0.98, 0.0, 1.0);
@@ -79,7 +91,7 @@ void fragment() {
 	}
 	float tq = step_fps > 0.0 ? floor(TIME * step_fps) / step_fps : 0.0;
 	if (boil > 0.0) {  // 끓는 선: 박자마다 다른 잡음으로 그림을 살짝 흔들어 다시 읽는다
-		uv += (texture(noise_tex, UV * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;
+		uv += (texture(noise_tex, at * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;
 		c = texture(TEXTURE, uv) * vcol;
 	}
 	if (dissolve > 0.0) {  // 마르며 사라짐: 정점 알파를 문턱으로
@@ -105,7 +117,7 @@ void fragment() {
 		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
-	float u = clamp(dot(UV - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
+	float u = clamp(dot(at - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float rv = reveal;
 	if (paint > 0.0) {
 		float rank = smoothstep(0.08, 0.75, dot(c.rgb, vec3(0.299, 0.587, 0.114)));

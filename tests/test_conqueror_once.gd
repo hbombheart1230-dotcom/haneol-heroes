@@ -177,10 +177,10 @@ func test_new_strike_on_the_same_ground_ends_the_old_heave() -> void:
 	assert_float(g._stay).is_equal(0.0)
 
 
-## 쾅의 그림 (33): 완성과 번지는 땅은 맞은 적 위의 회색 호와 영웅 앞 먼지를 비운다. 0장과 깊은 옥새는 그대로.
+## 쾅의 그림 (33): 완성과 두 변형은 맞은 적 위의 회색 호와 영웅 앞 먼지를 비운다. 0장은 그대로.
 func test_the_last_strike_leaves_the_ground_to_show() -> void:
 	SkillGrowthData.mode = 0
-	for row: Array in [[MODES["0장"], false], [MODES["완성"], true], [MODES["완성"].merged({&"conq_spread": 1}), true], [MODES["완성"].merged({&"conq_seal": 1}), false]]:
+	for row: Array in [[MODES["0장"], false], [MODES["완성"], true], [MODES["완성"].merged({&"conq_spread": 1}), true], [MODES["완성"].merged({&"conq_seal": 1}), true]]:
 		var c := _build(GW, row[0]).hero.kit.counter as ConquerorSkill
 		assert_bool(c.ground_shows()).override_failure_message(str(row[0])).is_equal(row[1])
 		var left := []
