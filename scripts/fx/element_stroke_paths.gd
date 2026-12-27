@@ -18,6 +18,7 @@ static func read_sheet(fx: ElementStrokeFx, line: PackedVector2Array, half_u: fl
 		fx.sheet_n.append(tan.normalized().rotated(PI * 0.5) * half_u * size.x / size \
 			* lerpf(fx.data.sheet_tail, 1.0, smoothstep(0.0, 0.6, float(i) / ElementStrokeFx.SEGS)))
 	(fx.material as ShaderMaterial).set_shader_parameter("axis", (line[line.size() - 1] - line[0]).normalized())
+	(fx.material as ShaderMaterial).set_shader_parameter("taper", 0.0)  # 시트 속 획은 UV가 그림 자리 그대로 (폭 번호가 아니다)
 
 
 ## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
