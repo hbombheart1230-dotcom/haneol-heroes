@@ -50,5 +50,23 @@ func test_a_wide_last_card_never_deals_less_to_a_crowd(timeout := 300000) -> voi
 			var six := await _dealt(row[0], row[1], n, n)
 			print("[six-dealt] %d %s %s 떼 %d → %d (×%.3f)" % [mode, row[0], row[1], five, six, float(six) / maxi(five, 1)])
 			assert_int(five).is_greater(0)
-			var low: float = 0.94 if row[0] == "gwanggaeto" and mode == 0 else 0.98  # 낙뢰 보통: 넓게 셋째 장의 졸병 채움이 1.25 → 1.07이라 고르기 전만 ×0.96 (12-27 잼). 채움을 올리면 고른 변형까지 세져 그대로 둔다
+			var low := 1.0 if row[0] == "gwanggaeto" else 0.999  # 칼바람 보통은 반올림 한 점 차이
 			assert_int(six).override_failure_message("%s %s 난이도 %d: %d → %d" % [row[0], row[1], mode, five, six]).is_greater_equal(floori(five * low))
+
+
+## 채움은 고르기 전에만: 변형을 고르면 (바탕 완성이 함께 붙어) 예전 몫 그대로, 다 차기 전에도 그대로.
+func test_the_waiting_fill_ends_with_the_choice() -> void:
+	SkillGrowthData.mode = 0
+	for k in 2:
+		var rb := _build(GW)
+		var en := _foe(Vector2(50, 0), SOLDIER)
+		for row: StringName in [&"many", &"wide"]:
+			var u: UpgradeDef = rb.hero.upgrade_pool.upgrades.filter(func(x: UpgradeDef) -> bool: return x.row == row and x.weight > 0.0 and x.mods[0].target == &"charge")[0]
+			for i in 3:
+				assert_bool(rb.hero.kit.charge._form_waits()).is_false()
+				rb.apply(u)
+		var grown := SkillGrowthData.get_default()
+		assert_int(grown.scaled_def(rb.hero.kit.charge).filled(1000, en)).is_equal(1140)
+		rb.apply(FormSides.cards(rb.hero, &"charge")[k])
+		assert_int(grown.scaled_def(rb.hero.kit.charge).filled(1000, en)).is_equal(1070)
+		player.free()
