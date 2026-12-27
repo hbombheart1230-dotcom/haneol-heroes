@@ -29,9 +29,11 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 			pool.append(u)
 	var picked: Array[UpgradeDef] = []
 	var basics: Array[UpgradeDef] = []  # 한 장 뽑힌 뒤 미뤄 둔 기본 패
+	var pull := true  # 모으던 기술의 끌림은 첫 기술 자리에만: 나머지 자리는 다른 기술에도 고르게 (메인 12-27)
 	while picked.size() < count and not pool.is_empty():
-		var took := _draw(rng, pool, stacks)
+		var took := _draw(rng, pool, stacks, pull)
 		picked.append(took)
+		pull = pull and took.row == &""
 		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
 			basics = pool.filter(is_basic)
 			pool = pool.filter(func(o: UpgradeDef) -> bool: return not is_basic(o))
@@ -41,14 +43,14 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 
 
 ## 가중치로 하나를 뽑아 list에서 뺀다.
-func _draw(rng: RandomNumberGenerator, list: Array[UpgradeDef], stacks: Dictionary) -> UpgradeDef:
+func _draw(rng: RandomNumberGenerator, list: Array[UpgradeDef], stacks: Dictionary, pull: bool = true) -> UpgradeDef:
 	var total := 0.0
 	for u in list:
-		total += weight_of(u, stacks)
+		total += weight_of(u, stacks, pull)
 	var r := rng.randf() * total
 	var idx := list.size() - 1
 	for i in list.size():
-		r -= weight_of(list[i], stacks)
+		r -= weight_of(list[i], stacks, pull)
 		if r <= 0.0:
 			idx = i
 			break
@@ -65,9 +67,9 @@ static func is_basic(u: UpgradeDef) -> bool:
 	return true
 
 
-## 뽑기 가중치: 짝 상대를 이미 가졌으면 SynergyDef.partner_weight배 (짝이 맞기 쉽게).
-func weight_of(u: UpgradeDef, stacks: Dictionary) -> float:
-	var w := u.weight * BranchLock.weight(self, u, stacks) * SkillRows.pull_of(self, u, stacks)  # 잠긴 갈래 패·모으던 기술은 더 잘 뜬다
+## 뽑기 가중치: 짝 상대를 이미 가졌으면 SynergyDef.partner_weight배 (짝이 맞기 쉽게). pull = 모으던 기술의 끌림을 거는 자리인가.
+func weight_of(u: UpgradeDef, stacks: Dictionary, pull: bool = true) -> float:
+	var w := u.weight * BranchLock.weight(self, u, stacks) * (SkillRows.pull_of(self, u, stacks) if pull else 1.0)  # 잠긴 갈래 패·모으던 기술은 더 잘 뜬다
 	for syn in synergies:
 		if syn and syn.open() and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_other(u.id, stacks):
 			w *= syn.partner_weight
