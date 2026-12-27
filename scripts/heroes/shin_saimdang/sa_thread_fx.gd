@@ -12,8 +12,10 @@ const WIDE := 44.0
 const TAUT := 0.09  ## 다 건넌 뒤 줄이 곧게 당겨지는 초
 const STITCH := 0.26 ## 무는 획이 보이는 초
 const PRESS := 0.55 ## 꿴 적에서 더 굵어지는 몫
-const HAIRS: Array[Vector4] = [Vector4(-0.33, 0.13, 0.1, 0.22), Vector4(-0.13, 0.24, 0.0, 0.08), Vector4(0.1, 0.09, 0.16, 0.3), Vector4(0.3, 0.16, 0.05, 0.16)]  ## 붓털 [옆 자리, 굵기 (둘 다 획 폭의 몫), 늦게 시작, 먼저 끝나는 몫]
-const BRIGHT := 2       ## 밝은 결이 되는 붓털의 번호
+const HAIRS: Array[Vector4] = [Vector4(-0.52, 0.12, 0.12, 0.1), Vector4(-0.36, 0.2, 0.03, 0.0), Vector4(0.38, 0.22, 0.0, 0.07), Vector4(0.55, 0.1, 0.2, 0.24),
+	Vector4(-0.24, 0.13, 0.08, 0.3), Vector4(-0.04, 0.2, 0.02, 0.12), Vector4(0.24, 0.12, 0.1, 0.36), Vector4(0.1, 0.07, 0.18, 0.42)]  ## 붓털 [옆 자리, 굵기 (둘 다 획 폭의 몫), 늦게 시작, 먼저 끝나는 몫]
+const DARK := 4         ## 앞의 이만큼은 먹 (획 밖으로 비져나가 끝이 갈라진다), 마지막 하나는 밝은 결, 나머지는 보라
+const SPLIT := 0.3      ## 먹 바탕은 획 끝의 이 몫 앞에서 멈춘다: 거기부터는 붓털만
 
 var knots: Array[PackedVector2Array] = []    ## 나비마다: 꿴 자리들 (줄이 당겨질 때의 곧은 길)
 var threads: Array[PackedVector2Array] = []  ## 나비마다: 떠난 곳, 지나는 적들
@@ -76,28 +78,29 @@ func _draw_low() -> void:
 		var n := legs(threads[i])
 		var over := _t - n * LEG
 		var gone := clampf((over - TAUT) / WIPE, 0.0, 1.0)
-		var press := func(u: float) -> float: return (1.0 - PRESS + PRESS * pow(0.5 + 0.5 * cos(u * n * TAU), 1.5)) * minf(0.35 + u * n, 1.0)
+		var press := func(u: float) -> float: return (1.0 - PRESS + PRESS * (0.5 + 0.5 * cos(u * n * TAU))) * minf(0.35 + u * n, 1.0)
 		hairs(b, _pulled(i, clampf(over / TAUT, 0.0, 1.0)), WIDE * (1.0 - 0.35 * gone), press, gone * 0.9, clampf(_t / (n * LEG), 0.0, 1.0), 1.0 - gone * gone)
 	b.flush(_low, SaBrushBatch.LINE)
 
 
-## 줄 i의 길: tight = 0 휜 길 → 1 적에서 적으로 곧게 당겨진 길.
+## 줄 i의 길: tight = 0 휜 길 → 1 적에서 적으로 반쯤 곧게 당겨진 길.
 func _pulled(i: int, tight: float) -> PackedVector2Array:
 	var out := threads[i].duplicate()
 	if tight > 0.0:
 		for k in out.size():
-			out[k] = out[k].lerp(SaBrushBatch.along(knots[i], float(k) / (out.size() - 1)), tight)
+			out[k] = out[k].lerp(SaBrushBatch.along(knots[i], float(k) / (out.size() - 1)), tight * 0.5)
 	return out
 
 
 ## 붓 한 획 (길의 from~to): 먹 바탕 위에 붓털 몇 올이 저마다 다르게 시작하고 끊겨, 매끈한 띠가 아니라 갈라진 붓결로 보인다.
 ## press(u) = 길의 u(0~1)에서 누른 굵기 몫. LINE으로 flush.
 static func hairs(b: SaBrushBatch, way: PackedVector2Array, wide: float, press: Callable, from: float, to: float, a: float) -> void:
-	_strand(b, way, wide, 0.0, press, from, to, Color(SaBrushBatch.INK, a))
+	var long := to - from
+	_strand(b, way, wide * 0.78, 0.0, press, from, to - long * SPLIT, Color(SaBrushBatch.INK, a))
 	for i in HAIRS.size():
 		var h := HAIRS[i]
-		var long := to - from
-		_strand(b, way, wide * h.y, wide * h.x, press, from + long * h.z, to - long * h.w, Color(SaBrushBatch.LIGHT if i == BRIGHT else SaBrushBatch.VIOLET, a))
+		var c := SaBrushBatch.INK if i < DARK else SaBrushBatch.LIGHT if i == HAIRS.size() - 1 else SaBrushBatch.VIOLET
+		_strand(b, way, wide * h.y, wide * h.x, press, from + long * h.z, to - long * h.w, Color(c, a))
 
 
 static func _strand(b: SaBrushBatch, way: PackedVector2Array, wide: float, off: float, press: Callable, from: float, to: float, c: Color) -> void:
@@ -135,7 +138,7 @@ func _stitches() -> void:
 			var line := SaBrushBatch.arc(at - go * long * 0.5, at + go * long * 0.5, 0.16, 8)
 			var from := clampf(age * 1.5 - 0.6, 0.0, 0.85)
 			var to := minf(0.35 + age * 5.0, 1.0)
-			hairs(b, line, long * 0.24, func(u: float) -> float: return sin(PI * pow(u, 0.7)), from, to, 1.0 - age * age)
+			hairs(b, line, long * 0.24, func(u: float) -> float: return smoothstep(0.0, 0.12, u + 0.07) * (1.0 - 0.6 * u), from, to, 1.0 - age * age)
 	b.flush(self, SaBrushBatch.LINE)
 
 
