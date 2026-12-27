@@ -219,7 +219,7 @@ func test_feint_kinds_match_moves() -> void:
 	for id: String in ["yodong_murongxi", "tsushima_pirate_chief", "chochungdo2_mantis", "silla_relief_chief", "waegun_commander"]:
 		var e := _d(id)
 		for t in e.active_traits(3, 9, 2):
-			if t.kind == EnemyTraitData.Kind.FEINT_LATE:  # 와키 방향 틀기(돌진)는 뽑는 기술이라 머리 목록에 없다
+			if t.kind == EnemyTraitData.Kind.FEINT_LATE:
 				assert_bool(e.patterns.any(func(d: EnemyAttackData) -> bool: return t.feint_kinds.has(int(d.kind)) and not (t.feint_skip_root and d.root_time > 0.0))).override_failure_message(id).is_true()
 
 
