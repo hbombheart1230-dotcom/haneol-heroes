@@ -17,7 +17,7 @@ const NEXT := 70.0  ## 둘째 화살촉까지
 const HZ := 2.2
 const FADE := 0.16
 const WALK_HZ := 1.1  ## 걷기 화살촉: 쏘지 않고 천천히
-const WALK_OUT := 34.0
+const WALK_OUT := Vector2(92.0, 132.0)  ## 걷힌 길 안쪽: 몸·무기에 안 겹치게
 
 var run: WeakRef
 var boss: WeakRef
@@ -29,6 +29,7 @@ var _t := 0.0
 var _n := 0
 var _way := Vector2.DOWN
 var _gone := -1.0
+var _shots := -1  # 잔상을 남긴 마지막 발
 
 
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
@@ -108,7 +109,21 @@ func _process(delta: float) -> void:
 			_t = 0.0
 		else:
 			_way = Vector2.from_angle(lerp_angle(_way.angle(), want.angle(), 1.0 - exp(-14.0 * delta)))
+		_ghost(p, r)
 	queue_redraw()
+
+
+## 쏠 때마다 제 내닫기 잔상이 그 길로 스쳐 간다: 진짜 내닫기와 같은 그림이라 동작이 읽힌다. 날아가는 몸에는 없다 (자리가 바뀐다).
+func _ghost(p: Player, r: Object) -> void:
+	var shot_n := int(_t * HZ)
+	if shot_n == _shots or _n <= 0 or walks(r) or hint.arrow(_held) < 0.5 or (r is BossFling and not (r is BossGrab and not (r as BossGrab).thrown)):
+		return
+	_shots = shot_n
+	var view := p.get_node_or_null("PlayerView") as PlayerView
+	var fx := BodyMotion.ghost_fx(view) if view else null
+	if fx:
+		for g in HintRule.DATA.dash_ghosts:
+			fx.leave_at(p.global_position + _way * g.x, "", Color(PALE, g.y), HintRule.DATA.dash_ghost_life, _way)
 
 
 func _draw() -> void:
@@ -119,8 +134,8 @@ func _draw() -> void:
 	var k := fmod(_t * (WALK_HZ if walk else HZ), 1.0)
 	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
 	var go := k if walk else shot(k)
-	var out := HintRule.DATA.dash_out
-	var far := lerpf(out.x, out.x + WALK_OUT if walk else out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
+	var out := WALK_OUT if walk else HintRule.DATA.dash_out
+	var far := lerpf(out.x, out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
 	var sz := Vector2(PX, PX * 0.9)
 	for line in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길

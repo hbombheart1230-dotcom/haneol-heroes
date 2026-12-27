@@ -10,8 +10,8 @@ const CLOSE := 1.5  ## 갈라진 길이 다시 메워지는 초
 const KEEP := 0.8  ## 내달은 길이 활짝 열려 있는 초 — 그 뒤 메워지기 시작
 const AHEAD := 170.0  ## 길이 내달은 끝 너머로 더 열리는 px (헤치고 나간 바람)
 const PEEK := 0.6  ## 영웅 앞 연기가 벌어졌다 닫히는 한 번 (초): 내달으면 헤쳐진다는 귀띔 (33)
-const PEEK_K := 0.62  ## 그 틈의 세기 (내달은 길 = 1)
-const PEEK_PX := Vector2(90.0, 330.0)  ## 틈의 처음·끝 (영웅에게서)
+const PEEK_K := Vector2(0.35, 0.95)  ## 그 틈의 세기 (닫혔을 때, 벌어졌을 때; 내달은 길 = 1)
+const PEEK_PX := Vector2(90.0, 560.0)  ## 틈의 처음·끝 (영웅에게서)
 const WASH := 0.4  ## 터진 연기가 영웅·대장을 스치고 지나가 둘레가 열리기까지의 초
 const SPREAD := 2600.0  ## 터진 데서 퍼지는 빠르기 (px/초, 처음이 빠르다)
 
@@ -202,7 +202,7 @@ func shut() -> bool:
 ## 영웅 앞 연기에 좁은 틈이 벌어졌다 닫힌다 (화살촉과 같은 쪽). 연기를 걷기만 하니 붉은 예고를 새로 가리지 않는다.
 func _peek() -> void:
 	_peeking = shut() and is_instance_valid(boss)
-	_cut_k = PEEK_K * pow(sin(PI * fposmod(_t / PEEK, 1.0)), 2.0) if _peeking else 0.0
+	_cut_k = lerpf(PEEK_K.x, PEEK_K.y, pow(sin(PI * fposmod(_t / PEEK, 1.0)), 2.0)) * minf(_t / data.rise_time, 1.0) if _peeking else 0.0
 	if _peeking:
 		var h := player.global_position + Vector2(0, -40)
 		var way := DashCue.way(boss.global_position, player.global_position, player.move_input)

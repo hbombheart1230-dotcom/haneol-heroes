@@ -5,9 +5,9 @@ extends Node2D
 
 const UP_TIME := 0.9  ## 다 쌓이는 초
 const OFF_TIME := 0.3  ## 털리는 초
-const BODY := Vector2(25.0, 44.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
-const FAN := 1.25  ## 바람 쪽을 가운데로 양옆 라디안
-const CLUMPS := 9
+const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
+const FAN := 1.6  ## 바람 쪽을 가운데로 양옆 라디안
+const CLUMPS := 12
 const PX := 30.0
 const FLY := 90.0  ## 털린 눈이 날아가는 px
 

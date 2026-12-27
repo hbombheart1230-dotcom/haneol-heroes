@@ -22,3 +22,6 @@ extends Resource
 @export var dash_out: Vector2 = Vector2(58.0, 138.0)
 ## 한 번 쏘는 동안 나아가는 몫 (나머지는 그 자리에서 옅어진다).
 @export var dash_shot: float = 0.35
+## 쏠 때마다 그 길에 스쳐 가는 제 내닫기 잔상 (진짜 내닫기 잔상과 같은 그림): x = 영웅에게서 px, y = 진하기. 비우면 없음 (33: "걷기인지 내닫기인지는 짐작").
+@export var dash_ghosts: PackedVector2Array = PackedVector2Array([Vector2(56.0, 0.28), Vector2(112.0, 0.5)])
+@export var dash_ghost_life: float = 0.34

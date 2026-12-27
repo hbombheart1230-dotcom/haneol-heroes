@@ -15,7 +15,10 @@ const TOLD := &"whiteout_tell"
 ## 지금 화면에 있는 눈보라 수. 들고 날 때 세므로 걷히거나 장면이 바뀌면 저절로 0, 둘이 겹쳐도 하나가 걷혔다고 꺼지지 않는다.
 static var _up := 0
 
+const CUE_AT := 0.4  ## 화살촉이 뜨는 때 (rise_time의 몫)
+
 var clear := 230.0
+var _cued := false
 var lane := 0.0  # 지금 걷힌 길의 길이 (px)
 var _drawn := Vector2.ZERO  # 지금 그린 반 크기
 
@@ -72,11 +75,13 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	clear = lerpf(clear, want_clear(), 1.0 - exp(-data.clear_ease * delta))
 	lane = lerpf(lane, data.lane_px.y if backed() else data.lane_px.x, 1.0 - exp(-data.clear_ease * delta))
+	if not _cued and _t > data.rise_time * CUE_AT and is_instance_valid(boss) and is_instance_valid(player):  # 앞이 다 막히기 전에 (33: "화살촉이 늦게 나와 앞 절반은 할 일을 모르겠다")
+		_cued = true
+		if data.dash_clear_px > 0.0 or data.lane_px.y > 0.0:
+			DashCue.attach(boss, player, self)
 	if not _told and _t > data.rise_time and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
-		if (data.dash_clear_px > 0.0 or data.lane_px.y > 0.0) and is_instance_valid(player):
-			DashCue.attach(boss, player, self)
 
 
 ## 지금 떠 있는 예고 자리들 [자리.x, 자리.y, 반지름]: 영웅에게 가까운 것부터 셋.
