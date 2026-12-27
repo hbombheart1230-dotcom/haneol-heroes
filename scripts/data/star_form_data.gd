@@ -23,11 +23,14 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_apart: float = 85.0
 @export var pop_dots: int = 11
 @export var pop_least: int = 5
-## 빛점 지름 (작은 것, 큰 것), 발에서 뜬 높이, 먹 선 굵기, 번쩍하는 흰 선 굵기 (px).
+## 빛점 지름 (작은 것, 큰 것), 발에서 뜬 높이, 먹 선 굵기, 번쩍하는 금빛 붓 획 굵기 (px).
 @export var pop_dot: Vector2 = Vector2(14, 20)
 @export var pop_lift: float = 30.0
 @export var pop_ink_px: float = 13.0
-@export var pop_flash_px: float = 46.0
+@export var pop_flash_px: float = 58.0
+## 번쩍하는 붓 획이 옆으로 휘는 몫, 점 너머로 뻗는 몫 (선 길이의).
+@export var pop_bow: float = 0.1
+@export var pop_over: float = 0.12
 ## 선에서 이만큼(px, 몸 반지름은 따로) 안의 적이 맞는다. 졸병이 튕겨 나가는 거리 (px), 흔들림.
 @export var pop_line: float = 48.0
 @export var pop_push: float = 90.0
