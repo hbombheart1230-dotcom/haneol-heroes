@@ -177,3 +177,52 @@ func test_late_echo_drops_after_zone_hop() -> void:
 	assert_bool(CastLife.over(ctx, gen)).is_true()
 	assert_bool(run.tick(0.1)).is_true()  # 기다리던 짝패가 새 구역에서 나오지 않는다
 	assert_bool(run.cancelled).is_true()
+
+
+# 긴 칼바람 그림: 날아가는 초승달의 각은 줄로 좁힌 부채각이 아니라 완성과 같은 각, 막타의 현은 맞는 줄 폭 그대로 (작은 조각이 되지 않는다).
+func test_long_blade_crescent_keeps_the_completion_arc() -> void:
+	var s := BladeStormSkill.new()
+	s.look = BladeStormLook.new()
+	s.look.crescent = YiCrescentData.new()
+	s.cone_deg = 130.0 * 0.32
+	s.cone_k = 0.32
+	s.radius = 525.0
+	var done := minf(130.0 * s.look.crescent.last_arc_k, s.look.crescent.last_max_deg)
+	assert_float(BladeLineFly.arc_deg(s)).is_equal_approx(done, 0.01)
+	var chord := 2.0 * (BladeLineFly.visible_width(s) / (2.0 * sin(deg_to_rad(done) * 0.5))) * sin(deg_to_rad(done) * 0.5)
+	assert_float(chord).is_equal_approx(BladeLineFly.visible_width(s), 0.01)
+
+
+# 긴 칼바람 앞 칼질: 획의 현이 그 자리에서 실제로 맞는 부채 폭의 0.7~0.9배 (짧은 조각이 아니다). 완성(부채)은 그대로.
+func test_long_blade_front_cuts_fill_the_hit_width() -> void:
+	var s := BladeStormSkill.new()
+	s.look = BladeStormLook.new()
+	s.look.crescent = YiCrescentData.new()
+	s.look.crescent.cut = BladeCutData.new()
+	s.radius = 525.0
+	s.cone_deg = 41.6
+	s.line_k = 1
+	for k in 3:
+		var p := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, k)
+		var chord := ((p[1] as Vector2) - (p[0] as Vector2)).length()
+		var width := 2.0 * 525.0 * s.look.crescent.reach_k[k % s.look.crescent.reach_k.size()] * tan(deg_to_rad(41.6) * 0.5)
+		assert_float(chord).is_greater_equal(width * 0.7)
+		assert_float(chord).is_less_equal(width * 0.95)
+
+
+# 울돌목 첫 벰이 빗나가고 뒤 벰이 맞으면, 그 첫 실제 명중에서 한 번만 용이 나간다.
+func test_dragon_starts_on_the_first_real_hit_after_a_miss() -> void:
+	var b := RunBuild.new()
+	b.hero = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_dragon")[0].effect as SynergyDragonCoil
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.player.hero = b.hero
+	ctx.skill = b.hero.kit.counter
+	eff.after_cast(ctx, SkillRun.instant(0))
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_false()
+	eff.on_hit(SkillContext.new(), null, 1)  # 다른 시전의 명중은 상관없다
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_false()
+	eff.on_hit(ctx, null, 1)
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_true()
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.PENDING)).is_false()
