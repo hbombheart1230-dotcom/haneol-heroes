@@ -14,7 +14,7 @@ const DIM := 0.2      ## 금빛이 식는 시간
 const STAY := 0.65    ## 마지막으로 눌린 뒤 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
-const AHEAD := 0.34   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 글자가 영웅의 몸에 안 가린다
+const AHEAD := 0.47   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 0.34는 王의 윗획이 몸에 가려 土로 읽혔다
 
 var center := Vector2.ZERO  # 내리찍은 자리
 var size := 180.0
