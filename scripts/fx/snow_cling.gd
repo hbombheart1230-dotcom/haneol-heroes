@@ -8,6 +8,8 @@ const OFF_TIME := 0.3  ## 털리는 초
 const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
 const FAN := 1.5  ## 바람 쪽을 가운데로 양옆 라디안 (반 바퀴 아래: 비스듬한 바람에도 반대쪽 몸으로 안 넘어간다)
 const CLUMPS := 14
+const FEET := 9  ## 발치에 쌓이는 덩이: 어깨만 희면 털 깃으로 읽혔다 (12-28)
+const FEET_AT := Vector2(34.0, 50.0)  ## 허리에서 발치까지 (양옆 반 폭, 아래)
 const HEAD_Y := -27.0  ## 이보다 위는 얼굴·머리
 const PX := 19.0  ## 작게: 크면 얼굴을 덮고 네모 덩이로 뭉친다
 const FLY := 90.0  ## 털린 눈이 날아가는 px
@@ -39,6 +41,12 @@ static func spot(i: int, wind: Vector2) -> Vector2:
 		if s.dot(wind) > -6.0:  # 비스듬한 바람: 등진 쪽 어깨엔 안 쌓인다
 			s.x = -s.x
 	return s
+
+
+## 순수: 발치 i번째 덩이의 자리 (허리에서): 두 발을 감싸는 낮은 둔덕, 바람 불어오는 쪽이 조금 높다.
+static func foot(i: int, wind: Vector2) -> Vector2:
+	var u := (i + 0.5) / FEET * 2.0 - 1.0
+	return Vector2(u * FEET_AT.x, FEET_AT.y - 9.0 * (1.0 - u * u) + 4.0 * wind.x * u + 3.0 * sin(i * 2.3))
 
 
 ## 순수: i번째 덩이의 크기 몫 (쌓인 몫 k에서: 가운데부터 차오른다).
@@ -82,3 +90,7 @@ func _clumps(at: Vector2, wind: Vector2, k: float, a: float, pal: FlowPaletteDat
 			var s := PX * grown(i, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 4.1))
 			if s > 2.0:
 				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + wind * (7.0 * sin(i * 3.7) - (3.0 if pass_i == 2 else 0.0)), (spot(i, wind) / BODY).orthogonal().angle() + 0.3 * sin(i * 1.9), Vector2(s * 1.7, s * 0.6), Color(col, a))  # 몸 윤곽을 따라 눕는 눈: 둥근 덩이는 솜·연기로, 바람 결로 세우면 흰 모자로 읽혔다
+		for i in FEET:
+			var s := PX * 1.25 * smoothstep(0.1, 0.9, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 3.3))
+			if s > 2.0:
+				InkPaint.stamp(self, InkPaint.STROKE, at + foot(i, wind) - Vector2(0, 3.0 if pass_i == 2 else 0.0), 0.25 * sin(i * 1.9), Vector2(s * 1.7, s * 0.7), Color(col, a))

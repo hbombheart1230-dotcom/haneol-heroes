@@ -282,6 +282,12 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 				BigBeatCueView.stagger(o, b.word, maxf(maxf(secs, 0.8) - b.word_delay, 0.7), b.word_px, b.word_y))
 
 
+## 예고 때 미리 (word_lead): 글만 띄우고 본 것으로 적지 않는다 — 피하면 배운 것이 아니다. 맞으면 say가 같은 글을 잇는다.
+static func warn(e: Enemy, b: BossDebuffData, secs: float) -> void:
+	if HintRule.new(e.difficulty_mode, not GameSettings.hints_seen.has(HintRule.id_of(e, HintRule.debuff_id(b)))).word():
+		BigBeatCueView.stagger(e, b.word, secs, b.word_px, b.word_y)
+
+
 ## 지금 걸린 것의 안내 정도 (화살촉을 그리는 쪽이 읽는다). 모르면 다 보인다.
 static func hint(e: Enemy) -> HintRule:
 	return e.get_meta(HINT) as HintRule if is_instance_valid(e) and e.has_meta(HINT) else HintRule.new()

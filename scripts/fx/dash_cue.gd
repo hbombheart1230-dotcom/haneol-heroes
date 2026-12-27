@@ -14,6 +14,7 @@ const PX := 84.0
 const HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를, 아래는 체력 막대를 비켜 더 멀리
 const BAR_ROOM := 62.0
 const LINE_GAP := 0.12  ## 화살촉 안쪽에 붓줄이 물리는 자리 (화살촉 크기의 몫)
+const FLING_BIG := 1.35  ## 날아가는 몸 곁: 짧은 사이라 크게 (12-28 "바닥 그림에 묻힌 잿빛 가시")
 const NEXT := 70.0  ## 둘째 화살촉까지
 const HZ := 2.2
 const FADE := 0.16
@@ -127,7 +128,7 @@ func _draw() -> void:
 	var out := WALK_OUT if walk else HintRule.DATA.fling_out if r is BossFling and not r is BossGrab else HintRule.DATA.dash_out
 	var far := lerpf(out.x, out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
-	var sz := Vector2(PX, PX * 0.9)
+	var sz := Vector2(PX, PX * 0.9) * (FLING_BIG if r is BossFling and not r is BossGrab else 1.0)
 	for line in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
 		var tail := line.y * go
 		if tail < 4.0:

@@ -1633,16 +1633,16 @@ msgid "화약 연기"
 msgstr "Powder Smoke"
 
 #: data/enemies/frenzy_skill/shimazu.tres
-msgid "내달아 연기를 헤쳐라!"
-msgstr "Dash to clear the smoke!"
+msgid "연기에 앞이 막혔다! 내달아라!"
+msgstr "Blinded by smoke! Dash through!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "눈보라! 화살 쪽으로!"
-msgstr "Blizzard! Walk toward the arrows!"
+msgid "눈에 앞이 막혔다! 화살표로!"
+msgstr "Blinded by snow! Follow the arrows!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"
@@ -1657,8 +1657,8 @@ msgid "배 튕기기"
 msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "날아갈 때 내달아라!"
-msgstr "Dash while he's in the air!"
+msgid "튕겨 나가면 내달아라!"
+msgstr "Knocked away? Dash!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

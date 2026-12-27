@@ -25,6 +25,7 @@ var _met := Vector2.ZERO  # 배와 영웅이 닿은 곳
 var _lunge := Vector2.ZERO  # 배가 영웅에게 닿으려면 몸이 옮겨 갈 만큼
 var _dust: Node2D
 var _total := 1.2
+var _warned := false
 var _pressed := 0  # 지금까지 눌린 수
 var _puffed := -9.0  # 마지막 먼지가 난 때
 
@@ -129,6 +130,9 @@ func _process(delta: float) -> void:
 			rig.set_belly(belly(a.windup_ratio(), _total, a.windup_left(), since, look))
 	if _hit < 0.0:
 		_lunge = _toward(e, a)
+		if not _warned and a.windup_left() <= look.word_lead:
+			_warned = true
+			BossDebuff.warn(e, look, a.windup_left() + 0.3)
 		var n := presses(a.windup_ratio(), _total, look)
 		if n > _pressed:
 			_pressed = n

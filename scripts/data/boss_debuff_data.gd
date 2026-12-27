@@ -35,6 +35,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var word: String = ""
 ## 걸린 뒤 이만큼(초) 늦게 뜬다 (오이당: 혀가 입까지 가는 것을 글이 덮지 않게). 두드림은 걸린 순간부터 받는다.
 @export var word_delay: float = 0.0
+@export var word_lead: float = 0.0  ## 0보다 크면 치기 이만큼 앞(초), 예고 때 글을 미리 띄운다: 걸린 뒤가 짧아 읽을 틈이 없는 것 (오이당 튕기기)
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
 @export_group("계속 끌기 (TETHER)")

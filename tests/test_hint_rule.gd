@@ -284,3 +284,20 @@ func test_a_missing_or_broken_slot_shows_the_hints() -> void:
 	assert_int(GameSettings.hints_seen.size()).is_equal(0)
 	GameSettings.sfx_volume = volume
 	GameSettings.apply_audio()
+
+
+## 예고 때 미리 뜨는 글 (오이당 튕기기, word_lead): 띄우기만 하고 본 것으로는 안 적는다 — 피하면 배운 것이 아니다. 한 번 맞은 뒤 지옥에서는 안 뜬다.
+func test_the_early_word_is_not_counted_as_seen() -> void:
+	var b := _open(load(WAKI), false, false)
+	b.difficulty_mode = 2
+	var d: BossDebuffData = (load("res://data/enemies/frenzy_skill/oidang.tres") as BossFrenzySkillData).attack.debuff
+	assert_float(d.word_lead).is_greater(0.5)
+	GameSettings.hints_seen = PackedStringArray()
+	BossDebuff.warn(b, d, 1.0)
+	assert_str(_word(b)).is_equal(d.word)
+	assert_int(GameSettings.hints_seen.size()).is_equal(0)
+	BigBeatCueView.dismiss(b)
+	HintRule.meet(b, HintRule.debuff_id(d))
+	BossDebuff.warn(b, d, 1.0)
+	assert_str(_word(b)).is_empty()
+	_drop()
