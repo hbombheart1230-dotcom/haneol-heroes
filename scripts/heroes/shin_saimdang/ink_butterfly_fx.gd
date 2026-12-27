@@ -40,6 +40,7 @@ var _shade: Node2D  ## 땅의 그림자 (몸 아래)
 var _ink: Node2D    ## 접히는 먹 (몸 아래)
 var _wing: Node2D   ## 나는 날개
 var _body: Node2D
+var _cut: Node2D     ## 날개 끝이 끄는 획과 스친 획: 날개 위에 (밑에 깔리면 스치는 순간이 안 보인다)
 
 
 ## line = 먹이 번진 길, way = 나는 길 (모두 세계 자리).
@@ -73,6 +74,7 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 	n._ink.material = n._mat
 	n._wing.material = n._mat
 	n._body = n._layer(n, n._paint_body)
+	n._cut = n._layer(n, n._paint_cuts)
 	return n
 
 
@@ -103,7 +105,7 @@ func _process(delta: float) -> void:
 	var k := smoothstep(SHUT * 0.7, LIFT, _t)  # 접힌 먹에 빛깔이 돈다
 	for i in NAMES.size():
 		_mat.set_shader_parameter(NAMES[i], WET[i].lerp(DRY[i], k))
-	for c: Node2D in [self, _shade, _ink, _wing, _body]:
+	for c: Node2D in [self, _shade, _ink, _wing, _body, _cut]:
 		c.queue_redraw()
 
 
@@ -240,10 +242,9 @@ func _paint_body() -> void:
 	b.flush(_body, SaBrushBatch.STREAK)
 
 
-## 날개 끝이 끌고 가는 먹 자락 둘과 적 위의 획.
-func _draw() -> void:
+## 날개 끝이 끌고 가는 붓 획 둘과, 스친 적 위의 획.
+func _paint_cuts() -> void:
 	var b := SaBrushBatch.new()
-	var cuts := SaBrushBatch.new()
 	var u := _far()
 	if u > 0.0 and gone() < 1.0:
 		var off := _tangent().orthogonal() * SIZE * 0.62
@@ -251,25 +252,31 @@ func _draw() -> void:
 			var tail := PackedVector2Array()
 			for i in 7:
 				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * side * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
-			SaThreadFx.hairs(cuts, tail, TRAIL, func(x: float) -> float: return 0.25 + 0.75 * x, 0.0, 1.0, 1.0 - gone())
-	var end := gone()
-	if end > 0.0 and end < 1.0:  # 터짐: 나비가 날던 쪽으로 먹이 되어 뿌려진다
-		var turn := _tangent().angle()
-		var at := SaBrushBatch.along(_way, 1.0) - Vector2(0, HIGH)
-		var u2 := 1.0 - pow(1.0 - end, 3.0)
-		for i in _spray.size():
-			var way := _spray[i].rotated(turn)
-			var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
-			b.ribbon(SaBrushBatch.arc(at + way * 0.1, at + way, 0.16 if i % 2 == 0 else -0.16, 8), 20.0 + 9.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.2 - 0.45, 0.0, 0.8), maxf(u2, 0.05))  # 마른 붓결
-	_spare(b)
+			SaThreadFx.hairs(b, tail, TRAIL, func(x: float) -> float: return 0.25 + 0.75 * x, 0.0, 1.0, 1.0 - gone())
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
 		if k < 0.0 or k >= 1.0:
 			continue
 		var go: Vector2 = (m["dir"] as Vector2) * float(m["size"])
-		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, m["bend"], 10)
-		SaThreadFx.hairs(cuts, line, float(m["size"]) * 0.27, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
+		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, float(m["bend"]), 10)
+		SaThreadFx.hairs(b, line, float(m["size"]) * 0.3, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
 			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), 1.0 - k * k * k)
-	_spare(cuts)
-	cuts.flush(self, SaBrushBatch.LINE)
+	_spare(b)
+	b.flush(_cut, SaBrushBatch.LINE)
+
+
+## 끝에서 나비가 날던 쪽으로 먹이 되어 뿌려진다.
+func _draw() -> void:
+	var end := gone()
+	if end <= 0.0 or end >= 1.0:
+		return
+	var b := SaBrushBatch.new()
+	var turn := _tangent().angle()
+	var at := SaBrushBatch.along(_way, 1.0) - Vector2(0, HIGH)
+	var u2 := 1.0 - pow(1.0 - end, 3.0)
+	for i in _spray.size():
+		var way := _spray[i].rotated(turn)
+		var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
+		b.ribbon(SaBrushBatch.arc(at + way * 0.1, at + way, 0.16 if i % 2 == 0 else -0.16, 8), 20.0 + 9.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.2 - 0.45, 0.0, 0.8), maxf(u2, 0.05))  # 마른 붓결
+	_spare(b)
 	b.flush(self, SaBrushBatch.STREAK)
