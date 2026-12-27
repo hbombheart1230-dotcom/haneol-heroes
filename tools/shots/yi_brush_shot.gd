@@ -73,17 +73,12 @@ func _run() -> void:
 	var mx := 0.0
 	var sum := 0.0
 	var lines := PackedStringArray()
-	if which == &"aim":  # 놓지 않고 모으는 중 표시만 (끌어서 앞을 겨눔, 다 모은 것)
-		var now := Time.get_ticks_usec() / 1_000_000.0
-		caster.input.press(0, now, SkillInput.Source.GESTURE, caster.kit.gesture_hold_threshold)
-		await physics_frame
-		player.set_move_input(Vector2.UP)
-		await physics_frame
-		await physics_frame
-		player.set_move_input(Vector2.ZERO)
-		caster.input._press_time = Time.get_ticks_usec() / 1_000_000.0 - caster.input._threshold - caster.input.full_charge_time * 0.8
 	for f in frames:
-		if f == 20 and which != &"aim":
+		if which == &"aim":  # 놓지 않고 꾹 눌러 오른쪽으로 끌며 조준 (charge_aim_shot.gd와 같음)
+			if f == 3:
+				caster.on_press(7, Time.get_ticks_usec() / 1_000_000.0)
+			player.set_move_input(Vector2.UP)
+		elif f == 20:
 			caster.reset_cooldown(slots[which])
 			caster.cast(slots[which], 1.0)
 		await RenderingServer.frame_post_draw
