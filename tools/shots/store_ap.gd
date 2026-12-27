@@ -7,6 +7,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
 ##      HH_SHOT_NO_COMBO=1 = 연타 글씨 끔 (잘라 쓸 장면)
+##      HH_SHOT_NO_BARS=1 = 적 체력 막대 끔 · HH_SHOT_BEST=1 = 기술이 막 나간 볼 만한 칸만 담음 (받기 가벼움)
 ##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
 ##      HH_SHOT_MP4=1: ffmpeg가 있으면 다 찍고 clip.mp4로 묶은 뒤 큰 그림을 지움 (없으면 그대로 둠)
 ## 소리: fix/sound-29의 FeedbackAudio.probe가 있으면 난 소리를 snd.txt에 (시각 = 영상 초). 꼴은 tools/audit/sound_trace.gd와 같아 tools/audio/mix_trace.py가 읽는다.
@@ -34,6 +35,7 @@ var _marks := StoreMarks.new()
 var _every := maxi(int(OS.get_environment("HH_SHOT_EVERY")), 1) if OS.get_environment("HH_SHOT_EVERY") != "" else 3
 var _fps := float(OS.get_environment("HH_SHOT_FPS")) if OS.get_environment("HH_SHOT_FPS") != "" else 30.0
 var _pick_at := float(OS.get_environment("HH_SHOT_PICK")) if OS.get_environment("HH_SHOT_PICK") != "" else 0.0
+var _best := OS.get_environment("HH_SHOT_BEST") == "1"
 var _snd := PackedStringArray()
 var _held: Array[UpgradeDef] = []
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
@@ -98,6 +100,8 @@ func _settings(hero_path: String) -> void:
 	GameSettings.tips_enabled = false  # 처음 안내 띠 (화면을 가림)
 	if OS.get_environment("HH_SHOT_NO_COMBO") == "1":  # 설정에 있는 '연타 글씨' 끄기: 잘라 쓸 그림에서 글씨가 반쯤 잘리지 않게
 		GameSettings.combo_text = false
+	if OS.get_environment("HH_SHOT_NO_BARS") == "1":  # 설정에 있는 '적 체력 막대' 끄기
+		GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
 
 
@@ -241,6 +245,9 @@ func _on_drawn() -> void:
 	if not _armed:
 		return
 	_armed = false
+	if _best and not _worth():
+		_next()
+		return
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/big/s_%04d.jpg" % [_out, _n], 0.95)
 	if _every == 1 and _n % 6 != 0:  # 영상: 작은 그림은 초당 열 장이면 된다
@@ -249,6 +256,17 @@ func _on_drawn() -> void:
 	img.resize(360, 360 * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 	img.save_jpg("%s/small/t_%04d.jpg" % [_out, _n], 0.8)  # 고르기용 작은 그림 (이것만 받아 보고 큰 그림은 고른 것만)
 	_next()
+
+
+## 볼 만한 칸인가 (HH_SHOT_BEST=1): 방금 기술이 나갔고 영웅이 화면 가운데쯤, 적이 여덟 넘게 (대장이 있으면 대장도 화면 안).
+func _worth() -> bool:
+	if not is_instance_valid(_main) or _marks._since(_marks._skill_f) > 0.7:
+		return false
+	var h := StoreMarks._at(_main.player, root)
+	var b := _boss(_main)
+	if absf(h.x - 0.5) > 0.32 or h.y < 0.25 or h.y > 0.78:
+		return false
+	return Rect2(0.1, 0.2, 0.8, 0.6).has_point(StoreMarks._at(b, root)) if b else _alive(_main) >= 8
 
 
 func _next() -> void:
