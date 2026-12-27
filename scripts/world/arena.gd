@@ -117,8 +117,8 @@ func apply_theme(t: StageTheme) -> void:
 		map.tint = (t.floor_tile_tint if t.floor_tile_tint.a > 0.0 else t.floor_base) if tiled else Color.WHITE
 		map.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if tiled else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
 		map.rect = t.background_rect if t.background_rect.has_area() else rect
-		if map.material:
-			(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
+		if map.material:  # 되풀이 바닥은 UV 1이 한 칸이라 결 층도 한 칸 크기로 센다
+			(map.material as ShaderMaterial).set_shader_parameter("map_px", Vector2.ONE * map.tile_px if tiled else map.rect.size)
 		map.queue_redraw()
 	if edge:
 		edge.texture = t.look.overlay_texture if t.look else null
