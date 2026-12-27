@@ -285,8 +285,8 @@ msgid "문자탄 · 번지는 글자"
 msgstr "Letter Shot · Spreading Ink"
 
 #: data/upgrades/sejong.tres:description
-msgid "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +15%"
-msgstr "Basic attacks jump to 1 more nearby foe, splash area +15%"
+msgid "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +5%"
+msgstr "Basic attacks jump to 1 more nearby foe, splash area +5%"
 
 #: data/upgrades/sejong_major.tres:title
 msgid "정음진 · 두 겹 고리"
