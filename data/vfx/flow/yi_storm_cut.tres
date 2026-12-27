@@ -26,6 +26,6 @@ inner_fade = 0.3
 bristle = 2.0
 bristle_n = 0.9
 leaves = 0
-tail_split = 1.0
+tail_split = 0.75
 hump_pow = 0.62
 crest_w = 0.3

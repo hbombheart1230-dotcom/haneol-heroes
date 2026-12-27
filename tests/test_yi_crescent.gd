@@ -89,7 +89,7 @@ func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
 		for i in 21:
 			var at := fx.to_global(fx.at(i / 20.0, 0.0))
 			far = maxf(far, at.length())
-			assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05)
+			assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05 * l.reach_over)
 			assert_float(at.dot(dir)).override_failure_message("k=%d" % k).is_greater(-s.radius * 0.1)
 		fx.free()
 		if not before.is_empty():
@@ -136,7 +136,7 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 	assert_float(YiCrescentFx.last_deg(s)).is_less_equal(185.0)
 	YiCrescentFx.last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.0)
 	var fx := _cuts()[0] as BladeCutFx
-	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius, 0.5)
+	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius * s.look.crescent.last_over, 0.5)
 	fx.free()
 	YiCrescentFx.grand_last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.5)
 	for i in 23:  # 0.38초: 작은 획만 나와 있다

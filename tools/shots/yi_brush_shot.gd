@@ -73,6 +73,11 @@ func _run() -> void:
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
+	var foe_far := 0.0  # 영웅 발에서 가장 먼 적까지 화면 px (그림 비교용: 획 끝 ÷ 이 값 ≥ 0.9)
+	var hp := player.get_global_transform_with_canvas().origin
+	for c in get_nodes_in_group(Enemy.GROUP):
+		foe_far = maxf(foe_far, (c.get_global_transform_with_canvas().origin - hp).length())
+	print("[ybs] hero_px=%s foe_far_px=%.0f radius_world=%.0f" % [hp, foe_far, caster.def_of(SkillCaster.Slot.CHARGE).get("radius")])
 	var mx := 0.0
 	var sum := 0.0
 	var lines := PackedStringArray()

@@ -55,11 +55,11 @@ static func _forward(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir
 	var lean := deg_to_rad(l.lean_deg) * sgn * lerpf(0.4, 1.0, _seq(k, 0.754878))  # 끝이 한쪽으로 쓸려 나감
 	var tip_dir := a.rotated(lean)
 	var from := center + a.rotated(-lean * 0.8) * s.radius * lerpf(l.start_k.x, l.start_k.y, _seq(k, 0.618034))
-	var to := center + tip_dir * s.radius * l.reach_k[k % l.reach_k.size()]
+	var to := center + tip_dir * s.radius * l.reach_k[k % l.reach_k.size()] * l.reach_over
 	var length := from.distance_to(to)
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var out := (to - from).normalized().orthogonal() * sgn  # 불룩한 쪽 (길 옆)
-	var back := _over(l, center, from, to, out, bend, s.radius) * 0.2  # 획 끝이 실제 맞는 끝까지 닿게: 날의 불룩한 쪽이 조금 넘는 것은 그대로 둔다
+	var back := _over(l, center, from, to, out, bend, s.radius * l.reach_over) * 0.2  # 획 끝이 실제 맞는 끝까지 닿게: 날의 불룩한 쪽이 조금 넘는 것은 그대로 둔다
 	if back > 0.0:  # 날이 맞는 끝을 넘으면 그만큼 안으로
 		var m := (to - from).normalized()
 		from -= m * back
@@ -80,7 +80,7 @@ static func _over(l: YiCrescentData, center: Vector2, from: Vector2, to: Vector2
 
 ## 막타: 가장 큰 초승달 한 획이 맞는 끝을 따라 부채를 훑는다 (판정 순간 = 다 그어진 때).
 static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
-	_sweep(ctx, s, s.look.crescent.last, center, dir, hit_in, 1.0, 1.0)
+	_sweep(ctx, s, s.look.crescent.last, center, dir, hit_in, s.look.crescent.last_over, 1.0)
 
 
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
@@ -97,7 +97,7 @@ static func last_deg(s: BladeStormSkill) -> float:
 ## 완성의 막타: 작은 획이 반대쪽에서 먼저 스치고, 큰 획 하나.
 static func grand_last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> void:
 	var l := s.look.crescent
-	_sweep(ctx, s, dried(l.last, l.pre_dry), center, dir, hit_in - l.pre_lead, l.pre_k, -1.0)
+	_sweep(ctx, s, dried(l.last, l.pre_dry), center, dir, hit_in - l.pre_lead, l.pre_k * l.last_over, -1.0)
 	last(ctx, s, center, dir, hit_in)
 
 
