@@ -156,6 +156,9 @@ func touch(k: float) -> void:
 	if not _touched:
 		_touched = true
 		_place()
+		for old in get_parent().get_children() if is_inside_tree() else []:  # 앞 옥새는 걷는다 (몸이 아직 박혀 있으면 그대로)
+			if old is DeepSealFx and old != self and old.landed and old.held() < 0.01:
+				old.visible = false
 	_shallow = Vector2(_early(), lerpf(SHALLOW.x, SHALLOW.y, clampf(k, 0.0, 1.0)))
 	_tap = 0.0
 	_dress()

@@ -96,4 +96,9 @@ func test_a_new_cast_replaces_the_old_seal() -> void:
 		ConquerorSealFx.stamp(ctx, c.stamp_vfx, Vector2(40.0 * i, 0), 0.0, 0)
 	assert_int(ConquerorSealFx._all(ctx).size()).is_equal(1)
 	assert_object(ConquerorSealFx.find(ctx, Vector2(40, 0))).is_not_null()
+	ConquerorSealFx.stamp(ctx, c.stamp_vfx, Vector2.ZERO, 0.5, 0)  # 앞 기술의 남은 쿵은 새 옥새를 안 옮긴다
+	ConquerorSealFx.stamp(ctx, c.stamp_vfx, Vector2.ZERO, 1.0, 0)
+	assert_int(ConquerorSealFx._all(ctx).size()).is_equal(1)
+	assert_object(ConquerorSealFx.find(ctx, Vector2(40, 0))).is_not_null()
+	assert_int(ConquerorSealFx.find(ctx, Vector2(40, 0)).presses).is_equal(1)
 	remove_child(fb)

@@ -35,7 +35,10 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 		return null
 	var live := find(ctx, center)
 	if live == null or k <= 0.0:
-		for old in _all(ctx):
+		var others := _all(ctx)
+		if k > 0.0 and not others.is_empty():
+			return null  # 그 사이 다른 자리에 새로 썼다: 앞 기술의 남은 쿵이 옥새를 도로 옮기지 않는다
+		for old in others:
 			old.queue_free()
 		live = ConquerorSealFx.new()
 		live.center = center
