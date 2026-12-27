@@ -12,3 +12,8 @@ static func alive(ctx: SkillContext) -> bool:
 static func zone_of(ctx: SkillContext) -> int:
 	var sp: Variant = ctx.world.get("spawner") if is_instance_valid(ctx.world) else null
 	return (sp as EnemySpawner).zone_gen if is_instance_valid(sp) and sp is EnemySpawner else 0
+
+
+## 걸어 둔 타를 버려야 하나: 영웅이 쓰러졌거나, 시전 때의 구역(gen = 그때의 zone_of)을 넘겼다.
+static func over(ctx: SkillContext, gen: int) -> bool:
+	return not alive(ctx) or zone_of(ctx) != gen

@@ -32,6 +32,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if ctx and over():  # DamageZone와 같은 규칙
+		queue_free()
+		return
 	_age += delta
 	_root(-1)
 	_next -= delta

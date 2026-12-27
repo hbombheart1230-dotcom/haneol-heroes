@@ -64,12 +64,15 @@ func _ready() -> void:
 		_gen = CastLife.zone_of(ctx)
 
 
-## 변형의 남은 타가 끝나야 하나: 영웅이 쓰러졌거나 구역을 넘겼다.
+## 남은 타가 끝나야 하나: 영웅이 쓰러졌거나 구역을 넘겼다. 틱을 따로 도는 영역(_physics_process를 덮어쓴 것)도 맨 앞에서 본다.
 func over() -> bool:
-	return not CastLife.alive(ctx) or CastLife.zone_of(ctx) != _gen
+	return CastLife.over(ctx, _gen)
 
 
 func _physics_process(delta: float) -> void:
+	if ctx and over():  # 마무리(on_end) 없이 끝난다
+		queue_free()
+		return
 	_age += delta
 	_next -= delta
 	if _next <= 0.0 and ctx:
