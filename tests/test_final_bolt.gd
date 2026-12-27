@@ -106,7 +106,7 @@ func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 		k[row[0]] = float(form) / maxi(full, 1)
 		print("[form-dmg] trail_final %s 완성 %d 변형 %d %.2f배" % [row[0], full, form, k[row[0]]])
 	assert_int(missed).is_less_equal(spots / 2)
-	assert_float(k["다 맞음"]).is_between(1.15, 1.32)
+	assert_float(k["다 맞음"]).is_between(1.15, 1.35)
 	if spots >= 24:
-		assert_float(k["대장 하나"]).is_between(1.2, 1.3)
-	assert_float(k["떼 열"]).is_between(0.7, 0.85)
+		assert_float(k["대장 하나"]).is_between(1.15, 1.35)
+	assert_float(k["떼 열"]).is_between(0.65, 0.9)

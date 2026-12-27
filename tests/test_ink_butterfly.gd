@@ -66,6 +66,7 @@ func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
 	var ink := _build(SA, {}).hero.kit.dash as InkBleedSkill
 	assert_object(ink.vfx_hit).is_not_null()
 	assert_object(SynergyInkButterfly.bare(ink).vfx_hit).is_null()
+	assert_int(SynergyInkButterfly.bare(ink).soldier_fill.size()).is_equal(0)  # 좁아진 먹길의 졸병 채움은 나비에게 안 간다
 	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
 
 
@@ -161,7 +162,7 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	assert_int(ink._last_stroke(ctx, a + Vector2(70, 0), a)).is_equal(2)
 	var whole := roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst)
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(whole)  # 대장급은 온전히
-	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd))
+	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(ink.filled(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd), enemies[0]))
 
 
 ## 붓길의 띠는 한 번만 셈한다: 그어지는 동안의 그물이 다 그은 그물과 같은 점을 쓰고, 셰이더 배열 안에 든다.

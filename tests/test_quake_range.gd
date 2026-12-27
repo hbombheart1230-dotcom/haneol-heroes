@@ -38,7 +38,7 @@ func test_the_fill_lands_once_on_soldiers_only() -> void:
 				run.tick(1.0 / 60.0)
 		got.append([hp[0] - foes[0].health.current, hp[1] - foes[1].health.current])
 	assert_int(got[0][0]).is_greater(0)
-	assert_float(float(got[1][0]) / got[0][0]).is_between(1.05, 1.19)
+	assert_float(float(got[1][0]) / got[0][0]).is_between(1.03, 1.1)
 	assert_int(got[1][1]).is_equal(got[0][1])
 
 
