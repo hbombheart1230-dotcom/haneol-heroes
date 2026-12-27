@@ -12,6 +12,7 @@ uniform float life = 0.62;
 uniform float seed = 0.0;
 uniform float disc = 0.0;  // 1 = 둥근 판 하나
 uniform float snap = 0.0;  // 이때까지는 금 없는 온전한 얼음, 그 뒤 한꺼번에 깨진다 (초)
+uniform float solid = 0.0;  // 판의 몸이 제 색으로 차는 몫
 uniform vec2 up = vec2(0.0, -1.0);
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.95, 1.0, 1.0);
@@ -168,7 +169,7 @@ void fragment() {
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, disc > 0.5 ? 1.5 : 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
 		w *= broken * (disc > 0.5 ? (snap > 0.0 ? 1.45 : 2.0) : 1.0) * (1.0 + 0.9 * flash);
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
-		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72);  // 깨지기 전의 온전한 얼음은 또렷하게
+		vec4 o = vec4(mix(body.rgb, hot.rgb, max(0.5 - solid * (0.42 - 0.2 * light), 0.0)), 1.0) * clamp(0.5 * solid + 0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72 + 0.16 * solid);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
 		lip = max(lip, (1.0 - smoothstep(0.6, 2.6, rim)) * 0.7);
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);

@@ -73,6 +73,8 @@ static func play(r: RoadFxData, from: Vector2, to: Vector2, band_w: float, grab:
 
 ## 둥근 판 (RoadFxData.disc): 가운데 at, 맞는 거리 reach (판의 반지름 = reach × cover).
 static func burst(r: RoadFxData, at: Vector2, reach: float) -> RoadFx:
+	if r == null:
+		return null
 	var radius := reach * r.cover
 	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
 
@@ -97,6 +99,7 @@ static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: V
 	if r.kind == RoadFxData.Kind.CRACK:
 		m.set_shader_parameter("disc", 1.0 if r.disc else 0.0)
 		m.set_shader_parameter("snap", r.snap)
+		m.set_shader_parameter("solid", r.solid)
 	if r.kind == RoadFxData.Kind.PULL:
 		m.set_shader_parameter("hook_x", grab.x)
 		m.set_shader_parameter("drag_px", grab.y)

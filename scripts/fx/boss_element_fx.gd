@@ -115,13 +115,13 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
 		return true
 	if on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid():
-		var land := e.global_position
-		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
+		var land := e.global_position if d.leap else e.attack.target_point
+		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2) if d.leap else Vector2.ZERO
 		var s: Array = spikes(e, land, d.radius, way.normalized())
 		var struck := PilsalRange.struck(e)
 		if struck.is_empty():  # 필살에는 길이 없다: 살 곳 쪽으로 뻗고, 큰 판에 붙어 자루처럼 보였다 (메인 12-25)
 			LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
-		var ice: RoadFx = RoadFx.burst(LeapTrail.LAND, land, d.radius) if struck.is_empty() \
+		var ice: RoadFx = RoadFx.burst(LeapTrail.LAND if d.leap else LeapTrail.SLAM, land, d.radius) if struck.is_empty() \
 			else RoadFx.burst(LeapTrail.FINALE, struck[0], struck[1])  # 필살의 끝: 맞는 자리가 통째로 얼었다가 한 박자 뒤 깨진다. 살 곳 앞까지만
 		var up: IceSpikes = IceSpikes.burst(e.get_parent(), s[0], s[1], s[2])
 		if up and ice and ice.get_parent() == up.get_parent():

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 이만주 사냥개 부르고 내려찍기 (33): 뛰지 않고 찍은 자리. 맞는 첫 칸에 판 끝까지 얼어 있고(run 짧게) 푸른 몸이 찬다.
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+disc = true
+run = 0.03
+life = 0.85
+cover = 1.05
+solid = 0.8
