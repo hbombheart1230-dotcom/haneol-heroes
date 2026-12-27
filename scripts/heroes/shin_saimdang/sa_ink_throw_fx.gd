@@ -14,6 +14,9 @@ const WIDTHS: Array[float] = [1.0, 0.74, 1.12, 0.84, 1.06, 0.7, 0.92]  ## 흩뿌
 const BENDS: Array[float] = [0.15, -0.07, 0.05, -0.17, 0.1, -0.05, 0.13]  ## 획마다 휘는 몫: 손목으로 턴 자국은 똑같이 곧지 않다
 ## 짙은 붓털 셋: 가운데에서 옆으로 (굵기의 몫), 굵기, 끝나는 자리. 끝이 저마다 달라 창끝처럼 모이지 않고 갈라진 붓끝이 된다
 const HAIRS := [[-0.2, 0.34, 0.84], [0.04, 0.4, 1.0], [0.24, 0.24, 0.92]]
+const GATHER := 72.0  ## 모여드는 줄기의 굵기
+const PETAL := 86.0   ## 솟구치는 획의 굵기
+const LONG: Array[float] = [1.0, 0.8, 1.05, 0.9, 1.0, 0.86, 0.94]  ## 솟구치는 획마다의 길이 몫
 const PASS := 0.3   ## 다음 획이 이어받은 뒤 앞의 획이 뿌리부터 마르는 초
 const SPLASH := 0.16 ## 닿은 끝에서 먹이 튀어 벌어지는 초
 const TIP_BACK := 0.35  ## 튄 먹의 가운데를 획 끝에서 이만큼 (굵기의 몫) 당긴다: 튄 먹의 끝이 맞는 띠의 끝을 넘지 않게
@@ -142,7 +145,7 @@ func _draw_low() -> void:
 ## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹), 사방으로 뻗는 획 (흩뿌린 먹).
 func _draw_flow() -> void:
 	var b := SaBrushBatch.new()
-	if not focus:  # 옅은 먹 위에 짙은 붓털 셋, 옆으로 비낀 마른 결 하나
+	if not focus:
 		for i in ways.size():
 			var k := sqrt(clampf((_t - starts[i]) / FLY, 0.0, 1.0))
 			var off := _spent(i)
@@ -150,27 +153,28 @@ func _draw_flow() -> void:
 				continue
 			var from := off * 0.8
 			b.soak = 0.25 if i >= InkForms.ARMS else 0.0  # 이어 뻗는 획은 앞 획에서 스며 나온다
-			var turn := 1.0 if i % 2 == 0 else -1.0
-			b.ribbon(ways[i], sizes[i], Color(SaInkPathFx.PALE, 0.85 * (1.0 - off)), from, k * 0.9)
-			for h: Array in HAIRS:
-				b.ribbon(SaBrushBatch.beside(ways[i], sizes[i] * float(h[0]) * turn, 0.5, 1.0), sizes[i] * float(h[1]), Color(SaInkPathFx.WET, 0.9 * (1.0 - off)), from, k * float(h[2]))
-			b.ribbon(SaBrushBatch.beside(ways[i], sizes[i] * (0.2 if i % 2 == 0 else -0.2)), sizes[i] * 0.09, Color(SaInkPathFx.GLINT, 0.6 * (1.0 - off)), maxf(from, 0.12), k * 0.86)
+			_stroke(b, ways[i], sizes[i], i, 1.0 - off, from, k)
 		b.flush(_flow, SaBrushBatch.LINE)
 		return
 	if _t < _end:  # 뻗어 와서 그대로 보이다가, 꼬리부터 한꺼번에 빨려 들어 발밑에 짙게 뭉친다
 		var k := clampf(_t / (_end - SUCK), 0.0, 1.0)
-		for layer in 2:
-			for i in ways.size():
-				b.ribbon(ways[i], 104.0 if layer == 0 else 56.0, SaBrushBatch.INK if layer == 0 else SaBrushBatch.VIOLET, _suck() * 0.7, k * (2.0 - k))
+		for i in ways.size():
+			_stroke(b, ways[i], GATHER * WIDTHS[i % WIDTHS.size()], i, 1.0, _suck() * 0.7, k * (2.0 - k))
 	var up := clampf((_t - _end) / 0.09, 0.0, 1.0)
 	if up > 0.0:
 		var dry := 1.0 - _fade()
-		for layer in 3:
-			for i in 7:
-				var side := (i - 3) / 3.0
-				var h := tall * (1.0 - 0.38 * absf(side)) * (1.0 - 0.12 * layer)
-				var root := Vector2(side * 26.0, 6.0)
-				var way := SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -h), -0.2 * side)
-				var c: Color = [SaBrushBatch.INK, SaBrushBatch.VIOLET, SaBrushBatch.LIGHT][layer]
-				b.ribbon(way, [112.0, 74.0, 26.0][layer], Color(c, _fade() * (0.9 if layer < 2 else 0.8)), dry * 0.7, sqrt(up))
-	b.flush(_flow, SaBrushBatch.STROKE)
+		for i in 7:
+			var side := (i - 3) / 3.0
+			var h := tall * (1.0 - 0.38 * absf(side)) * LONG[i]
+			var root := Vector2(side * 26.0, 6.0)
+			_stroke(b, SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -h), -0.2 * side + BENDS[i] * 0.5), PETAL * WIDTHS[i], i, _fade(), dry * 0.7, sqrt(up))
+	b.flush(_flow, SaBrushBatch.LINE)
+
+
+## 붓 획 하나: 옅은 먹 위에 짙은 붓털 셋, 옆으로 비낀 마른 결 하나.
+func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, a: float, from: float, to: float) -> void:
+	var turn := 1.0 if i % 2 == 0 else -1.0
+	b.ribbon(way, wide, Color(SaInkPathFx.PALE, 0.85 * a), from, to * 0.9)
+	for h: Array in HAIRS:
+		b.ribbon(SaBrushBatch.beside(way, wide * float(h[0]) * turn, 0.5, 1.0), wide * float(h[1]), Color(SaInkPathFx.WET, 0.9 * a), from, to * float(h[2]))
+	b.ribbon(SaBrushBatch.beside(way, wide * 0.2 * turn), wide * 0.09, Color(SaInkPathFx.GLINT, 0.6 * a), maxf(from, 0.12), to * 0.86)
