@@ -123,7 +123,7 @@ void fragment() {
 	float rim = 0.9 * (1.0 - smoothstep(0.06, 0.06 + 0.75 * ring / half_px, abs(box(p)) + 0.12 * fine));  // 테두리 둘레의 그늘
 	over(o, mix(soil.rgb * 0.75, pit.rgb, clamp(0.3 + 1.2 * fine + depth / 60.0, 0.0, 1.0)), max(smoothstep(0.0, 0.5, close + 0.25 * fine * step(0.001, close)), rim) * (0.6 + 0.15 * deep));
 	if (d >= 0.0) {  // 바깥으로 밀려 들린 흙조각: 군데군데만
-		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.52, 0.6, noise(p / 75.0 + 0.6));
+		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.56, 0.62, noise(p / 260.0 + 0.6));
 		float a = 1.0 - smoothstep(w - 1.5, w + 1.0, d);
 		over(o, mix(sand.rgb * 1.05, soil.rgb, clamp(smoothstep(0.0, max(w, 1.0), d) + 1.6 * fine, 0.0, 1.0)), a);
 		over(o, pit.rgb, a * 0.85 * smoothstep(w - 3.5, w - 1.0, d));
@@ -143,12 +143,12 @@ void fragment() {
 	if (fill > 0.0 && cool < 1.0) {
 		float ragged = 0.35 * (noise(p / 80.0 + 0.2) - 0.5) * step(fill, 0.999);
 		float run = smoothstep(0.0, 0.1, reach - r - ragged);
-		vec3 s = mix(seal(p).rgb, mix(vec3(0.72, 0.4, 0.06), vec3(1.0, 0.78, 0.22), smoothstep(0.3, 0.62, noise(p / 50.0 + 0.5))), edge);
+		vec3 s = mix(seal(p).rgb, mix(vec3(0.72, 0.4, 0.06), vec3(1.0, 0.78, 0.22), smoothstep(0.25, 0.7, noise((abs(p.y) > abs(p.x) ? p : p.yx) / vec2(420.0, 90.0) + 0.5))), edge);
 		vec3 gold = mix(s * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
 		gold += vec3(0.35, 0.25, 0.08) * exp(-max(reach - r, 0.0) * 9.0) * step(fill, 0.999);
 		float k = clamp(cool * 1.6 - 0.6 * (1.0 - clamp(r / 1.3, 0.0, 1.0)) - 0.5 * fine, 0.0, 1.0);
 		gold = mix(min(gold, vec3(1.0)), ember.rgb, smoothstep(0.0, 0.55, k));
-		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - 0.55 * (1.0 - up)));
+		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - smoothstep(0.8, 1.0, cool)) * (1.0 - 0.55 * (1.0 - up)));
 		over(o, vec3(1.0, 0.66, 0.18), max(close, 0.6 * rim) * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
 	}
 	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다

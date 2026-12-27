@@ -239,7 +239,8 @@ func _process(delta: float) -> void:
 		_waits = false
 		visible = true
 		_slam = SealSlamFx.spawn(self, size)
-	_tap += delta
+	if not _quits:
+		_tap += delta
 	if not landed:
 		if _touched:
 			_show()
