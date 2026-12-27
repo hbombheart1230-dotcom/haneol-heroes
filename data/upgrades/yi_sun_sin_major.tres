@@ -126,14 +126,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.715
+value = 0.725
 
 [sub_resource type="Resource" id="Mod_major_triple_c5"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.715
+value = 0.725
 
 [sub_resource type="Resource" id="Mod_major_triple_c6"]
 script = ExtResource("3_mod")
@@ -147,7 +147,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.5
+value = 0.55
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
