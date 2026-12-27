@@ -2,28 +2,34 @@ extends SceneTree
 ## 전장 한 판의 패 고르기를 싸움 없이 끝까지 센다 (12-27 사용자 "패가 부족한거 같던데 막판가니 풀벌레만 나오고 약초나오고").
 ## 물결 목록(WaveRunner)의 적 점수 → 경지(RunProgress) → 숨 고르기 계획(LevelRules.plan, 정예 몫, 대장 앞) → 손(RunOffers와 같은 길) → 적용.
 ## godot --headless -s res://tools/sim/offer_run.gd
-## 환경: HH_OF_RUNS=200 (전장마다 씨앗 수)  HH_OF_ACT=0.5 (잘한 행동 점수를 물결 상한의 이만큼)
+## 판 둘: 보통 솜씨 (잘한 행동 점수를 물결 상한의 절반, 시작 패 0) · 잘하는 솜씨 (상한까지, 지난 판의 가르침 3장). 그리고 적장 사냥 (칸마다 경지 둘로 어림).
+## 환경: HH_OF_RUNS=200 (전장마다 씨앗 수)
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 const MODES := ["보통", "어려움", "지옥"]
 const COUNT := 3
 
+const RUNGS := 14
+
 var act := 0.5
+var start := 0
 
 
 func _init() -> void:
 	var runs := _env("HH_OF_RUNS", 200.0)
-	act = _env("HH_OF_ACT", 0.5)
-	for policy: String in ["무작위", "모으기"]:
-		print("[offer-run] 고르는 손 %s, 전장마다 씨앗 %d, 행동 점수 %.2f" % [policy, int(runs), act])
-		print("[offer-run] | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 |")
-		for h: String in HEROES:
-			for mode in 3:
-				_hero(h, mode, int(runs), policy)
+	for row: Array in [["보통 솜씨", 0.5, 0], ["잘하는 솜씨", 1.0, 3]]:
+		act = row[1]
+		start = row[2]
+		for policy: String in ["무작위", "모으기"]:
+			print("[offer-run] | 판·손 | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 |")
+			for h: String in HEROES:
+				for mode in 3:
+					_hero(h, mode, int(runs), policy, "%s·%s" % [row[0], policy])
+	_hunts(int(runs))
 	quit()
 
 
-func _hero(id: String, mode: int, runs: int, policy: String) -> void:
+func _hero(id: String, mode: int, runs: int, policy: String, label: String) -> void:
 	SkillGrowthData.mode = mode
 	SynergyState.level = mode
 	var hd := load("res://data/heroes/%s.tres" % id) as HeroData
@@ -34,7 +40,7 @@ func _hero(id: String, mode: int, runs: int, policy: String) -> void:
 		for r in runs:
 			_run(hd, st, step, mode, 5000 + r, policy, t)
 	var n := float(t.n)
-	print("[offer-run] | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f |" % [id, MODES[mode], t.level / n, t.picks / n,
+	print("[offer-run] | %s | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f |" % [label, id, MODES[mode], t.level / n, t.picks / n,
 		t.herb / n, 100.0 * t.herb_runs / n, "%.1f" % (float(t.first) / t.herb_runs) if t.herb_runs > 0 else "-", t.one_left / n,
 		t.same_a / n, t.same_b / n, t.two / n, t.basics / n, t.short / n])
 
@@ -51,6 +57,8 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 	var ws := st.waves
 	var runner := WaveRunner.new(ws)
 	runner.smarts = SmartsLadder.get_default().smarts(mode, step)
+	for i in start:
+		_offer(b, p, rng, 1, policy, hands)
 	for i in ws.waves.size():
 		var elites := _fight(runner, i, p, st, mode, rng)
 		var gains: Array[int] = cfg.levels.plan(p.pending, i == ws.waves.size() - 1)
@@ -79,6 +87,52 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 	if first > 0:
 		t.herb_runs += 1
 		t.first += first
+
+
+## 적장 사냥: 시작 패 + 칸마다 (rung_cards + 경지 둘)장 + 큰 변형 몫 하나. 빈 손이면 창 없이 이어 간다 (RunOffers).
+func _hunts(runs: int) -> void:
+	CardFree.on = true
+	var d := load(FoeHunt.PATH) as FoeHuntData
+	print("[offer-run] | 적장 사냥 | 고르기 (%d칸) | 약초 낀 손 | 첫 약초 손 | 첫 약초 칸 | 손의 기술 패가 한 기술(2장↑) | 기본 두 장 손 |" % RUNGS)
+	for id: String in HEROES:
+		var hd := load("res://data/heroes/%s.tres" % id) as HeroData
+		var rules := FoeHuntRun.levels_for((load("res://data/runs/default_run.tres") as RunConfig).levels, d)
+		var s := {"picks": 0, "herb": 0, "first": 0, "rung": 0, "same": 0, "two": 0}
+		for r in runs:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 5000 + r
+			var p := RunProgress.new(null)
+			var b := RunBuild.new()
+			b.hero = hd.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
+			SynergyState.reset()
+			var hands: Array[Dictionary] = []
+			var rung_of: Array[int] = []
+			for i in RUNGS + 1:
+				var gains: Array[int] = []
+				for k in d.start_picks if i == 0 else 0:
+					gains.append(1)
+				if i > 0:
+					gains = rules.plan(d.rung_cards + 2, true)
+					gains.append(1)
+				while not gains.is_empty():
+					var rest := _offer(b, p, rng, gains.pop_front(), "무작위", hands)
+					if rest > 0:
+						gains.append(rest)
+				while rung_of.size() < hands.size():
+					rung_of.append(i)
+			s.picks += hands.size()
+			var seen := false
+			for k in hands.size():
+				s.herb += int(hands[k].herb)
+				s.same += int(hands[k].same)
+				s.two += int(hands[k].two)
+				if hands[k].herb and not seen:
+					seen = true
+					s.first += k + 1
+					s.rung += rung_of[k]
+		var n := float(runs)
+		print("[offer-run] | %s | %.1f | %.2f | %.1f | %.1f | %.2f | %.2f |" % [id, s.picks / n, s.herb / n, s.first / n, s.rung / n, s.same / n, s.two / n])
+	CardFree.on = false
 
 
 ## 물결 하나의 점수. 반환: 잡은 정예 수.
@@ -120,6 +174,8 @@ func _offer(b: RunBuild, p: RunProgress, rng: RandomNumberGenerator, gain: int, 
 			else:
 				open[u.mods[0].target] = true
 	var hand := pool.roll(rng, p.stacks, COUNT, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(b, u) and not b.card_capped(u, 1))
+	if hand.is_empty() and CardFree.on:
+		return 0
 	hand = FillerCards.top_up(hand, COUNT, rng)
 	if FormSides.mix(b, hand) == &"":
 		PairCards.mix(b, p.stacks, hand, rng)
