@@ -74,6 +74,8 @@ func test_felled_soldier_is_tossed_up_and_lands() -> void:
 	assert_bool(e.health.is_alive()).is_false()
 	var top := 0.0
 	for i in 40:
+		if i == 20:
+			assert_int(e.z_index).is_equal(ev.show_node.z_index + 1)  # 뜬 몸은 말뚝 앞에
 		ev.sweep.fly(0.0125)
 		top = maxf(top, y - e.global_position.y)
 	assert_float(top).is_greater(EVENT.sweep.fell_toss.x * 0.9)
@@ -96,9 +98,44 @@ func test_leads_hold_the_boss_too() -> void:
 	add_child(auto_free(boss))
 	boss.set_physics_process(false)
 	boss.global_position = Vector2(-120, -200)
-	var at: PackedVector2Array = painter.leads()
-	assert_bool(at.has(boss.global_position)).is_true()
-	assert_bool(at.has(soldier.global_position)).is_false()
+	var at: Array[Rect2] = painter.leads()
+	assert_bool(at.has(SetPieceReds.body(boss.global_position, 0.0))).is_true()
+	assert_bool(at.has(SetPieceReds.body(soldier.global_position, 0.0))).is_false()
+
+
+## 거인(구루시마·소다)은 제 그림 크기만큼 비킨다: 머리 높이와 어깨 옆에 박힌 말뚝도 몸 아래로.
+func test_giants_are_cleared_by_their_drawn_size() -> void:
+	var chief := load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData
+	var small: Array[Rect2] = [SetPieceReds.body(Vector2.ZERO, 0.0)]
+	var giant: Array[Rect2] = [SetPieceReds.body(Vector2.ZERO, chief.look_size)]
+	for at: Vector2 in [Vector2(0, -500), Vector2(260, -100)]:
+		assert_bool(SetPieceReds.near_lead(at, small, 120.0)).is_false()
+		assert_bool(SetPieceReds.near_lead(at, giant, 120.0)).is_true()
+	assert_bool(SetPieceReds.near_lead(Vector2(500, -100), giant, 120.0)).is_false()
+
+
+## 장면이 도중에 치워져도 떠 있던 몸은 제 층·제 높이로. 필살 예고 동안은 뜬 몸도 예고를 덮지 않는다.
+func test_tossed_soldier_is_put_down_when_the_scene_goes() -> void:
+	var ev := _event()
+	ev.set_physics_process(false)
+	var view := ev.host.view_rect()
+	var e := _soldier(view.position + view.size * Vector2(0.5, 0.88))
+	var y := e.global_position.y
+	var z := e.z_index
+	ev.begin_warn()
+	ev.sweep.tick(-0.7)
+	ev.sweep.fly(0.2)
+	assert_float(y - e.global_position.y).is_greater(100.0)
+	assert_int(e.z_index).is_greater(z)
+	ev.show_node._ships.reds.big = true
+	ev.sweep.fly(0.01)
+	assert_int(e.z_index).is_equal(z)
+	ev.show_node._ships.reds.big = false
+	ev.sweep.fly(0.01)
+	ev.host.remove_child(ev)
+	assert_int(e.z_index).is_equal(z)
+	assert_float(e.global_position.y).is_equal_approx(y, 0.5)
+	ev.free()
 
 
 func test_soldiers_fall_row_by_row_and_scene_rests() -> void:

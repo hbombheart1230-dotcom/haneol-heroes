@@ -58,7 +58,7 @@ func paint(part: int) -> void:
 		_stand(bodies, false)
 
 
-func _stand(bodies: PackedVector2Array, low: bool) -> void:
+func _stand(bodies: Array[Rect2], low: bool) -> void:
 	var u: float = show.u
 	_wood.open()
 	_soil.open()
@@ -68,10 +68,12 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 			continue
 		var at: Vector2 = pin(n) + k[0]
 		var tall: float = d.stake.size.y * k[6]
-		var short := reds.squat(n, at, tall) if low else reds.now(n)  # 아래 층을 먼저 그리며 잰다
-		if (near_lead(at, bodies, d.hero_clear, tall) or reds.is_low(n)) != low:
+		var short := reds.squat(n, at, tall)
+		var red := reds.is_low(n)
+		if (red or near_lead(at, bodies, d.hero_clear + d.soil.size.x * k[6] * 0.5, tall)) == low:  # 흙은 말뚝보다 넓게 튄다
+			_spurt(k, at, u - k[1])
+		if (red or near_lead(at, bodies, d.hero_clear, tall)) != low:
 			continue
-		_spurt(k, at, u - k[1])
 		var h := out_of_ground(k, u) * short
 		if h <= 0.02:
 			continue
