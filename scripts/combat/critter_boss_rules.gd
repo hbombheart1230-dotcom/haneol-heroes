@@ -15,7 +15,7 @@ static func seated_out(c: SummonCritter, en: Enemy) -> bool:
 ## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 흩어져 남은 입을 둘레 졸병에게 쓴다
 ## (31: 몰린 벌레가 한 입 만에 다 죽어, 벌레 패를 모을수록 약해지던 것). 대장 곁 졸병을 물다 또 털려도 입이 남은 동안은 다시 흩어진다. 옆에 졸병이 없으면 예전처럼 사라진다.
 static func shaken(c: SummonCritter, from: Enemy) -> void:
-	var piled := c.scattered or (is_instance_valid(c.target) and CritterSwat.is_boss_tier(c.target))  # 물던 적이 이 틱에 풀렸을 수 있다 (풀린 적을 형 있는 인자로 넘기지 않게)
+	var piled := c.scattered or c.troops_first or (is_instance_valid(c.target) and CritterSwat.is_boss_tier(c.target))  # 물던 적이 이 틱에 풀렸을 수 있다 (풀린 적을 형 있는 인자로 넘기지 않게)
 	if piled and not c.little and not c.one and c.hits < c.bites and is_instance_valid(c.owner_node) and CritterPile.rule(c.owner_node) != null:
 		var first := not c.scattered
 		c.scattered = true
