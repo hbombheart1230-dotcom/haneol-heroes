@@ -1,7 +1,7 @@
 class_name SaInkThrowFx
 extends Node2D
 ## 발묵 변형 그림 (32).
-## 흩뿌린 먹(spatter): 붓을 털듯 가늘고 긴 획 일곱이 사방으로 곧게 뻗고, 닿는 순간 끝에서 가던 쪽으로 먹이 튄다. 그 끝에서 또 한 번 바깥으로 이어 뻗으며 앞의 획은 뿌리부터 마른다. 획의 결은 발묵의 붓길(SaInkPathFx)과 같다.
+## 흩뿌린 먹(spatter): 붓을 털듯 가늘고 긴 획 일곱이 사방으로 조금씩 휘며 뻗고, 닿는 순간 끝에서 가던 쪽으로 먹이 튄다. 그 끝에서 또 한 번 바깥으로 이어 뻗으며 앞의 획은 뿌리부터 마른다. 획의 결은 발묵의 붓길(SaInkPathFx)과 같다.
 ## 터지는 먹(burst): 먹 줄기들이 가장 센 적의 둘레 사방에서 뻗어 오고, 터지기 SUCK초 전부터 눈에 보이게 발밑으로 빨려 든 뒤 한 번에 꽃처럼 솟구친다.
 ## 모두 몸 아래 층 (얼룩 한 번 · 획 한 번). 그림만 — 피해는 InkForms가 같은 때에.
 
@@ -16,6 +16,7 @@ const BENDS: Array[float] = [0.15, -0.07, 0.05, -0.17, 0.1, -0.05, 0.13]  ## 획
 const HAIRS := [[-0.2, 0.34, 0.84], [0.04, 0.4, 1.0], [0.24, 0.24, 0.92]]
 const PASS := 0.3   ## 다음 획이 이어받은 뒤 앞의 획이 뿌리부터 마르는 초
 const SPLASH := 0.16 ## 닿은 끝에서 먹이 튀어 벌어지는 초
+const TIP_BACK := 0.35  ## 튄 먹의 가운데를 획 끝에서 이만큼 (굵기의 몫) 당긴다: 튄 먹의 끝이 맞는 띠의 끝을 넘지 않게
 const HOLD := 0.55
 const DRY := 0.45
 
@@ -119,7 +120,7 @@ func _paint_tips(b: SaBrushBatch) -> void:
 			continue
 		var go := (ways[i][-1] - ways[i][-2]).normalized()
 		var open := StrokeReveal.ease_out(clampf((age + 0.02) / SPLASH, 0.0, 1.0))
-		b.piece(ways[i][-1] + go * sizes[i] * 0.3 * open, Vector2(1.5, 0.86) * sizes[i] * lerpf(0.5, 1.0, open), go.angle(), Color(SaBrushBatch.INK, 1.0 - _spent(i)))
+		b.piece(ways[i][-1] - go * sizes[i] * TIP_BACK * open, Vector2(1.5, 0.86) * sizes[i] * lerpf(0.5, 1.0, open), go.angle(), Color(SaBrushBatch.INK, 1.0 - _spent(i)))
 
 
 ## 바닥 얼룩: 터지는 먹은 발밑 하나, 흩뿌린 먹은 획 끝마다 튄 먹.
@@ -138,7 +139,7 @@ func _draw_low() -> void:
 	b.flush(_low, SaBrushBatch.SPLAT)
 
 
-## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹만).
+## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹), 사방으로 뻗는 획 (흩뿌린 먹).
 func _draw_flow() -> void:
 	var b := SaBrushBatch.new()
 	if not focus:  # 옅은 먹 위에 짙은 붓털 셋, 옆으로 비낀 마른 결 하나
