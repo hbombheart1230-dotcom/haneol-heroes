@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 번지는 불 (33, FireSpreadData): 배마다 불화살을 쏘고, 불꽃이 갈래의 획이 닿는 때에 하나씩 붙어 큰 타에 한꺼번에 솟았다 저마다 꺼진다.
-## 배·탄 자국은 몸 아래, 불화살은 위. 불꽃은 AllyBlaze 두 겹 (영웅 둘레는 몸 아래, 나머지는 적 위).
+## 배·탄 자국은 몸 아래, 불화살은 위. 불꽃은 AllyBlaze 두 겹 (영웅·적장 둘레는 몸 아래, 나머지는 적 위).
 
 const SEGS := 16
 
@@ -75,18 +75,17 @@ func flame_now(f: Array, u: float) -> float:
 
 func _burn() -> void:
 	var u: float = show.u
-	var p: Node2D = show.ev.host.player if show.ev.host else null
-	var hero := p.global_position if p else Vector2.INF
 	_low.list.clear()
 	_high.list.clear()
 	if u == INF:
 		return
+	var bodies := leads()
 	for f: Array in _flames:
 		var k := flame_now(f, u)
 		if k <= 0.02:
 			continue
 		var at: Vector2 = _o + f[0]
-		var to := _low if at.distance_to(hero) < d.hero_clear else _high
+		var to := _low if near_lead(at, bodies, d.hero_clear) else _high
 		to.list.append([at, f[2] * k, f[3], f[4]])
 	show.stamps += _low.list.size() + _high.list.size()
 

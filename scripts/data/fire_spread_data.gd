@@ -20,14 +20,14 @@ extends SetPieceSceneData
 @export var arrow_arc: float = 90.0
 
 @export_group("불길")
-@export var flames: int = 18  ## 갈래마다 불꽃 수
-@export var flame_size: Vector2 = Vector2(30, 62)  ## 불꽃 반지름 (작게는, 크게는 px)
-@export var flame_side: float = 0.17  ## 길에서 옆으로 흩는 거리
+@export var flames: int = 34  ## 갈래마다 불꽃 수
+@export var flame_size: Vector2 = Vector2(20, 46)  ## 불꽃 반지름 (작게는, 크게는 px)
+@export var flame_side: float = 0.2  ## 길에서 옆으로 흩는 거리
 @export var flame_colors: PackedColorArray = PackedColorArray([Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)])
 @export var catch_time: float = 0.16  ## 붙어서 다 솟기까지
 @export var surge: Vector2 = Vector2(0.45, 0.22)  ## 큰 타에 더 솟는 몫, 가라앉는 시간(초)
 @export var flame_leave: Vector2 = Vector2(0.12, 0.75)  ## 꺼지는 때 (이른 것, 늦은 것)
-@export var hero_clear: float = 120.0  ## 영웅 둘레 이만큼(px) 안의 불꽃은 몸 아래로
+@export var hero_clear: float = 150.0  ## 영웅·적장 둘레 이만큼(px) 안의 불꽃은 몸 아래로
 
 @export_group("탄 자국 (불 아래 먹 획)")
 @export var char_tex: Texture2D

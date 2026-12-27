@@ -29,3 +29,22 @@ func warn() -> float:
 
 func sweep() -> SetPieceSweepData:
 	return show.ev.data.sweep
+
+
+## 그림이 덮으면 안 되는 몸 (영웅 + 중장·대장) 자리. 둘레의 그림은 몸 아래 층에 그린다 (near_lead).
+func leads() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if show.ev.host and show.ev.host.player:
+		out.append(show.ev.host.player.global_position)
+	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var e := n as Enemy
+		if e and CommanderBrain.is_commander(e) and e.health and e.health.is_alive():
+			out.append(e.global_position)
+	return out
+
+
+static func near_lead(at: Vector2, bodies: PackedVector2Array, clear: float) -> bool:
+	for b in bodies:
+		if at.distance_to(b) < clear:
+			return true
+	return false

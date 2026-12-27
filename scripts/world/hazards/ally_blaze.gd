@@ -14,7 +14,11 @@ func _init(owner_show: Node2D, z: int) -> void:
 	name = "Blaze"
 	z_as_relative = false
 	z_index = z
-	pool_alpha = 0.4
+	pool_alpha = 0.0  # 납작한 바닥 번짐은 접시처럼 보였다: 자국은 장면의 먹 획이 맡는다
+	tongues = 3
+	height = 2.0
+	width = 0.42
+	tongue_half = 0.42
 	tongue_alpha = 0.95
 
 
