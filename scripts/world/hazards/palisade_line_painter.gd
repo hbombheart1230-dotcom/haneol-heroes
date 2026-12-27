@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 솟는 목책 (33, PalisadeLineData): 말뚝 하나하나가 땅에서 솟아 튀었다 멈춘다 — 솟는 때(판정의 획과 같음)·빠르기·키·기울기·스러지는 때가 모두 다르다.
-## 영웅 둘레의 말뚝은 몸 아래, 나머지는 적 위.
+## 영웅·적장 둘레의 말뚝은 몸 아래, 나머지는 적 위.
 
 var d: PalisadeLineData
 var _wood: SetPieceCrowd
@@ -45,21 +45,20 @@ func paint(part: int) -> void:
 	var v := view()
 	_o = v.position
 	_size = v.size
-	var p: Node2D = show.ev.host.player if show.ev.host else null
-	var hero := p.global_position if p else Vector2.INF
+	var bodies := leads()
 	if part != AllyShow.Part.FIRE:
 		_dust()
-		_stand(hero, true)
+		_stand(bodies, true)
 	if part != AllyShow.Part.HULL:
-		_stand(hero, false)
+		_stand(bodies, false)
 
 
-func _stand(hero: Vector2, low: bool) -> void:
+func _stand(bodies: PackedVector2Array, low: bool) -> void:
 	var u: float = show.u
 	_wood.open()
 	for k: Array in stakes:
 		var at: Vector2 = _o + k[0]
-		if (at.distance_to(hero) < d.hero_clear) != low:
+		if near_lead(at, bodies, d.hero_clear) != low:
 			continue
 		var h := out_of_ground(k, u)
 		if h <= 0.02:
