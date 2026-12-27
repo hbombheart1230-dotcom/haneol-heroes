@@ -3,7 +3,7 @@ extends CardsV4Rig
 ## 풀벌레는 대장에게 붙어 물어서는 완성보다 세지 않다 (너프 역사): 한 놈 물기의 자리는 정예 하나, 대장 몫은 매화로 돌려받는다 (test_sa_forms_real).
 ## 대장은 진짜처럼 턴다 (CritterSwat·BossShake).
 
-const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3}, &"dash": {&"ink_dmg": 3, &"ink_long": 3}}  # 보통은 세 장씩이면 완성이 저절로 붙는다
+const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3}, &"dash": {&"ink_dmg": 3, &"ink_long": 3}}  # 보통은 세 장씩이 가득
 const FORMS := {&"tap": [&"critter_flutter", &"major_focus"], &"dash": [&"ink_spatter", &"major_cloud"]}
 const ELITE := preload("res://data/enemies/elite_warrior_captain.tres")
 const SECS := {&"tap": 6.0, &"dash": 6.0}
@@ -19,10 +19,8 @@ func _crowd() -> Array:
 ## 기술을 한 번 내고 모든 적이 받은 피해 (대장은 서 있어도 벌레를 턴다: CritterSwat.tick).
 func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	enemies.clear()
-	var cards: Dictionary = CARDS[slot].duplicate()
-	if form != &"":
-		cards[form] = 1
-	var rb := _build(SA, cards)
+	var rb := _build(SA, CARDS[slot])
+	rb.apply(_card(rb.hero, form) if form != &"" else FormSides.base_of(rb.hero, slot))  # 견줌의 바탕 = 변형과 함께 얹히는 완성만
 	for f: Array in foes:
 		_foe(f[0], f[1])
 	VfxRng.seed_for_test(3)
@@ -184,7 +182,7 @@ func test_prey_goes_for_the_strongest_and_survives_its_loss() -> void:
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
 
 
-## 터지는 먹은 가장 센 적에게 가장 크게.
+## 터지는 먹은 가장 센 적에게 가장 크게, 졸병뿐이면 곁의 적과 같은 몫만.
 func test_burst_hits_the_strongest_hardest() -> void:
 	var rb := _build(SA, {&"major_cloud": 1})
 	var boss := _foe(Vector2(90, 0), UnframedBoss.of(BOSS))
@@ -196,6 +194,13 @@ func test_burst_hits_the_strongest_hardest() -> void:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(roundi(ink.damage * ink.burst_ratio))
 	assert_int(int(near.get_meta(&"raw"))).is_less(int(boss.get_meta(&"raw")))
+	enemies.erase(boss)
+	boss.free()
+	near.set_meta(&"raw", 0)
+	InkForms.cast(ink, ctx, Vector2(-100, 0), Vector2(100, 0))
+	for i in 60:
+		await get_tree().physics_frame
+	assert_int(int(near.get_meta(&"raw"))).is_between(1, ceili(ink.damage * ink.burst_ratio * InkForms.BESIDE))
 
 
 ## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 문 입은 모인 힘으로 남아 매화가 큰 나비로 돌려준다.
@@ -276,7 +281,7 @@ func test_thread_store_skips_a_boss_that_cannot_be_hit() -> void:
 	assert_float(CritterPile.held(player, other)).is_equal(tap.flutter_hold * 2.0)
 
 
-## 범위 규칙 (메인 12-26): 영웅에게서 340 안이라도 화면 밖의 적은 고르지도 때리지도 않는다. 벌레가 멀리 가서 문 적에게서는 번지지 않고 범위 안의 적에게서 시작한다.
+## 범위 규칙 (메인 12-26): 영웅에게서 340 안이라도 화면 밖의 적은 고르지 않는다. 맞는 것은 그림이 닿으면 화면 밖이라도 (흩뿌린 먹, 사용자 12-27). 벌레가 멀리 가서 문 적에게서는 번지지 않고 범위 안의 적에게서 시작한다.
 func test_forms_leave_foes_off_the_screen_alone() -> void:
 	for row: Array in [[&"tap", &"critter_flutter"], [&"tap", &"major_focus"], [&"dash", &"ink_spatter"], [&"dash", &"major_cloud"]]:
 		enemies.clear()
@@ -289,7 +294,8 @@ func test_forms_leave_foes_off_the_screen_alone() -> void:
 		cam.reset_smoothing()
 		await get_tree().process_frame
 		await get_tree().process_frame
-		var away := _foe(Vector2(-290, 0), ELITE)
+		var away := _foe(Vector2(-275, 119) if row[1] == &"ink_spatter" else Vector2(-290, 0), ELITE)  # 흩뿌린 먹은 획 하나(TAU × 3/7)가 지나는 자리
+		assert_bool(StrongestFoe.seen(away)).is_false()
 		var near := _foe(Vector2(90, 0), SOLDIER)
 		var far := _foe(Vector2(600, 0), SOLDIER)
 		var d := rb.hero.kit.get(row[0]) as SkillDef
@@ -302,7 +308,7 @@ func test_forms_leave_foes_off_the_screen_alone() -> void:
 				second.call(far)
 		for i in 75:
 			await get_tree().physics_frame
-		assert_int(int(away.get_meta(&"n"))).override_failure_message("%s 화면 밖" % row[1]).is_equal(0)
+		assert_bool(int(away.get_meta(&"n")) > 0).override_failure_message("%s 화면 밖" % row[1]).is_equal(row[1] == &"ink_spatter")
 		assert_int(int(far.get_meta(&"n"))).override_failure_message("%s 340 밖" % row[1]).is_equal(0)
 		assert_int(int(near.get_meta(&"n"))).override_failure_message("%s 화면 안" % row[1]).is_greater(0)
 		cam.free()

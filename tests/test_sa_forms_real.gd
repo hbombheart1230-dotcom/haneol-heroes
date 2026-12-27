@@ -73,7 +73,7 @@ func test_forms_in_a_real_fight() -> void:
 				for foe: String in FOES[ground]:
 					var twice := plum and foe == "boss_general"  # 대장은 씨 스물넷을 열둘 몫으로 (중장과 같은 무게)
 					var part := {"벌레": 0, "먹": 0, "졸병": 0}
-					for s in range(5, 29 if twice else (17 if ground == "대장" and plum else 9)):  # 대장 앞은 씨 넷이면 ±15% 흔들린다
+					for s in range(5, 29 if twice else (17 if ground in ["대장", "정예"] and plum else 9)):  # 대장·정예 하나 앞은 씨 넷이면 ±15% 흔들린다
 						var got: Dictionary = await _fight(ground, foe, form, plum, s)
 						for k: String in part:
 							part[k] += got[k]

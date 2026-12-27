@@ -46,6 +46,13 @@ static func beat(e: Enemy) -> void:
 		m._pulse = TroopLink.data().pulse_time
 
 
+## 끊겨 두 동강 났던 표시를 다시 띄운다 (울리지는 않음).
+static func mend(e: Enemy) -> void:
+	var m := of(e)
+	if m:
+		m._broken = false
+
+
 static func snap(e: Enemy) -> void:
 	var m := of(e)
 	if m == null or m._broken:

@@ -46,7 +46,7 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home:
 		var ref: WeakRef = weakref(h[1])
 		TickDelay.after(ctx.player.get_parent(), HOP * (float(h[2]) + 1.0), func() -> void:
 			var en := ref.get_ref() as Enemy
-			if en and en.health.is_alive() and not FoeSpot.over(ctx) and CastLife.zone_of(ctx) == gen and not StrongestFoe.fair([en] as Array[Enemy], home).is_empty():
+			if en and en.health.is_alive() and not FoeSpot.over(ctx) and CastLife.zone_of(ctx) == gen and not StrongestFoe.within([en] as Array[Enemy], home).is_empty():
 				ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if StrongestFoe.rank(en) >= 2 else dmg))
 
 

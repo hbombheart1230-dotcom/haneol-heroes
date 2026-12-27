@@ -204,7 +204,7 @@ func test_cap_all_caps_range_without_card_free_rules() -> void:
 	CardFree.on = false
 	CardFree.cap_all = true
 	assert_bool(CardFree.range_capped()).is_true()
-	assert_float(float(g.scaled_def(sk).get("radius")) * (float(sk.call(&"reach_scale")) if sk.has_method(&"reach_scale") else 1.0)).is_less_equal(g.free_radius_cap + 0.01)
+	assert_float(float(g.scaled_def(sk).get("radius")) * (float(sk.call(&"reach_scale")) if sk.has_method(&"reach_scale") else 1.0)).is_less_equal((sk.range_end if sk.range_end > 0.0 else g.free_radius_cap) + 0.01)  # 기술이 정한 끝 (칼바람 12-28)
 	assert_bool(CardFree.on).is_false()
 	CardFree.cap_all = false
 	assert_float(g.free_cap(sk, &"radius")).is_equal(INF)

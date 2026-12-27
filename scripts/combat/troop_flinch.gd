@@ -31,7 +31,7 @@ static func is_soldier(o: Enemy) -> bool:
 
 ## Enemy._on_died가 부른다 (이미 무리에서 빠진 뒤). 가까운 순서로 wave_gap초씩 늦게 번져 파도처럼.
 static func on_died(e: Enemy) -> void:
-	BeatBuff.cut(e)  # 받던 힘 (북 박자)을 거둔다
+	BeatBuff.fell(e)  # 받던 힘 (북 박자)을 거두고, 부르던 무리는 주저앉는다
 	if not triggers(e) or not e.is_inside_tree():
 		return
 	var d := data()
@@ -91,6 +91,28 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 		return false
 	_lock(o, now + lock_of(o, d))
 	_act(o, from, d, false)
+	return true
+
+
+## 북이 끊겨 불린 졸병이 주저앉는다 (BeatBuff): 예고를 풀고 자리에서 무너졌다 일어선다. 밀리지 않는다. 못 치는 동안은 움찔과 같은 잠금. 앉았으면 true.
+static func sit(o: Enemy, now: float, d: TroopMoraleData) -> bool:
+	if d.sit_time <= 0.0 or not is_soldier(o) or o.formation != null or o.is_stunned() or flinching(o) or o.reaction == null:
+		return false
+	if o.attack and o.attack.state == EnemyAttack.State.WINDUP and (EnemyHits.is_armored(o) or not o.attack.can_interrupt()):
+		return false  # 안 끊기는 몸과 지켜진 예고는 버리지 않는다 (EnemyHits.knock_down과 같음)
+	var secs := lock_of(o, d) * d.sit_time / maxf(d.flinch_lock, 0.01)
+	if not o.reaction.sit_down(secs, d.sit_depth):
+		return false
+	_lock(o, now + secs)
+	if o.attack:
+		o.attack.cancel()  # 앉은 동안은 공격 틱이 돌지 않는다 (hold를 걸면 일어선 뒤에 또 기다린다)
+		o.attack.set_meta(HELD, now + secs)
+	if o.brain:
+		GruntSquads.not_ready(o.brain.id, secs)
+	o._stop_charge()
+	o._boost_left = 0.0
+	GruntSquads.calm(now + secs)  # 끊은 보상: 조용하다고 다음 무리를 앞당기지 않는다
+	o.queue_redraw()
 	return true
 
 

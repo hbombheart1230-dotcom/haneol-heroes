@@ -34,6 +34,8 @@ var down_total: float = 0.0
 var _down_lift_px: float = 0.0
 var _down_lift_time: float = 0.0
 var _down_guard: float = 0.0
+## 주저앉음 (0 = 아님): 넘어지는 동작을 이만큼(0~1)까지만 내려갔다가 되짚어 일어선다.
+var _sit: float = 0.0
 ## 이어진 경직 시간과 다시 경직되지 않는 남은 시간 (HitReactionData.stagger_chain_max · stagger_guard).
 var _chain: float = 0.0
 var _stagger_guard: float = 0.0
@@ -142,13 +144,25 @@ func tick(delta: float) -> void:
 
 ## 넘어뜨리기 (잡몹만, 일어난 직후는 아님). 넘어졌으면 true.
 func knock_down(d: ImpactFeelData) -> bool:
-	if tier != Tier.TRASH or down_left > 0.0 or _down_guard > 0.0 or d.down_time <= 0.0:
+	if tier != Tier.TRASH or (down_left > 0.0 and _sit <= 0.0) or _down_guard > 0.0 or d.down_time <= 0.0:  # 주저앉은 몸은 넘어뜨릴 수 있다
 		return false
 	down_left = d.down_time
 	down_total = d.down_time
+	_sit = 0.0
 	_down_lift_px = d.down_lift_px * (weight.down_lift_mult if weight else 1.0)
 	_down_lift_time = minf(d.down_lift_time, d.down_time)
 	_down_guard = d.down_rearm
+	return true
+
+
+## 주저앉기 (잡몹만, 이미 넘어져 있으면 아님): 눕지 않고 depth까지만 무너졌다가 seconds초 뒤 일어선다. 앉았으면 true.
+func sit_down(seconds: float, depth: float) -> bool:
+	if tier != Tier.TRASH or down_left > 0.0 or seconds <= 0.0:
+		return false
+	down_left = seconds
+	down_total = seconds
+	_down_lift_time = 0.0
+	_sit = depth
 	return true
 
 
@@ -158,7 +172,10 @@ func is_down() -> bool:
 
 ## 0~1 넘어짐 진행 (넘어져 있지 않으면 0).
 func down_progress() -> float:
-	return clampf(1.0 - down_left / maxf(down_total, 0.001), 0.0, 1.0) if down_left > 0.0 else 0.0
+	if down_left <= 0.0:
+		return 0.0
+	var k := clampf(1.0 - down_left / maxf(down_total, 0.001), 0.0, 1.0)
+	return _sit * minf(minf(k / 0.15, (1.0 - k) / 0.2), 1.0) if _sit > 0.0 else k
 
 
 ## 넘어짐 동작이 없을 때 눕히는 기울기(라디안): 맞은 방향 쪽으로 처음 20% 동안 넘어가 누웠다가 마지막 20%에 일어난다.
@@ -166,7 +183,7 @@ func down_tilt(max_deg: float) -> float:
 	if down_left <= 0.0:
 		return 0.0
 	var k := down_progress()
-	var env := minf(minf(k / 0.2, (1.0 - k) / 0.2), 1.0)
+	var env := k if _sit > 0.0 else minf(minf(k / 0.2, (1.0 - k) / 0.2), 1.0)  # 주저앉음은 앉은 깊이만큼만 기운다
 	return deg_to_rad(max_deg) * (1.0 if _dir.x >= 0.0 else -1.0) * env
 
 
