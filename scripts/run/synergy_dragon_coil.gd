@@ -23,12 +23,22 @@ const COVER_MAX := 0.1
 const STEP := 0.05
 const STRANDS := 6
 const KEY := &"syn_dragon_coil"
+const PENDING := &"syn_dragon_pending"  ## 첫 벰이 빗나간 반격 (이 시전이 맞히면 그때 용)
 
 
 ## 반격이 정말 맞힌 뒤에만 용이 나간다 (헛반격은 3초 쉼도 먹지 않는다, 아스트라 12-27 9번).
 func after_cast(ctx: SkillContext, run: SkillRun) -> void:
 	if run != null and run.hits > 0:
 		_start(ctx)
+	elif ctx != null and ctx.player != null:
+		ctx.player.set_meta(PENDING, ctx)  # 첫 벰이 빗나갔다: 이 반격의 첫 실제 명중 때 나간다 (on_hit)
+
+
+func on_hit(ctx: SkillContext, _en: Enemy, _dmg: int) -> void:
+	if ctx == null or ctx.player == null or not ctx.player.has_meta(PENDING) or ctx.player.get_meta(PENDING) != ctx:
+		return
+	ctx.player.remove_meta(PENDING)  # 시전당 한 번
+	_start(ctx)
 
 
 func _start(ctx: SkillContext) -> void:
