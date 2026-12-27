@@ -51,6 +51,32 @@ func test_fire_spreads_from_root_over_whole_screen() -> void:
 		assert_float(d.land_u(p * VIEW, VIEW)).override_failure_message(str(p)).is_between(first + 0.3, 0.0)
 
 
+## 붉은 예고 위의 불꽃만 키가 낮아지고, 예고가 없는 자리의 불꽃은 그대로.
+func test_flames_stay_low_over_red_telegraph() -> void:
+	var ev := _event()
+	var view := ev.host.view_rect()
+	ev.begin_warn()
+	var show := ev.show_node
+	var painter: RefCounted = show._ships
+	var d: FireSpreadData = EVENT.show.scene
+	var spot: Vector2 = view.position + painter._flames[20][0]
+	var e := _soldier(spot + Vector2(0, 300))
+	e.attack = EnemyAttack.new(EnemyAttackData.new())
+	e.attack.data.kind = EnemyAttackData.Kind.SLAM
+	e.attack.data.radius = 60.0
+	e.attack.target_point = spot
+	e.attack.state = EnemyAttack.State.WINDUP
+	for i in 24:
+		ev.clock.warn = 0.3 - i * 0.01
+		show._physics_process(0.0)
+		painter._burn()
+	assert_float(painter._low_k[20]).is_equal_approx(d.under_red, 0.01)
+	var tall := 0
+	for k: float in painter._low_k:
+		tall += 1 if k > 0.99 else 0
+	assert_int(tall).is_greater(painter._flames.size() / 2)
+
+
 func test_flames_catch_when_fire_arrives_and_scene_rests() -> void:
 	var ev := _event()
 	var view := ev.host.view_rect()

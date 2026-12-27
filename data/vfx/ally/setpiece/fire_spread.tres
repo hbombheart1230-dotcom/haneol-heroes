@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="FireSpreadData" format=3]
 
-; 노량 번지는 불 (33): 새 그림 없음 — 불꽃은 붓 불 혀 (발밑 불과 같은 그림, 아군은 주황), 자국은 먹 획.
+; 노량 번지는 불 (33): 새 그림 없음 — 불꽃은 붓 불 혀 (발밑 불과 같은 그림, 아군은 주황), 자국은 끊어진 그을음 조각.
 [ext_resource type="Script" path="res://scripts/data/fire_spread_data.gd" id="1_f"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_c"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="2_c"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/ally_wake.tres" id="3_w"]
 
 [resource]
