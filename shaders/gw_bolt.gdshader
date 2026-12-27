@@ -181,6 +181,9 @@ void vertex() {
 		body *= mix(0.12, 1.0, sqrt(foot));
 		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
+	if (k > 6.5) {  // 창: 마디보다 폭이 훨씬 넓어 꺾이는 데마다 띠가 접히며 빛이 곧은 조각으로 갈라졌다. 모든 마디가 길에 똑바로 벌어지면 접히지 않는다 (33)
+		n = vec2(0.0, 1.0);
+	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
 		if (k > 3.5) {
@@ -305,6 +308,10 @@ void fragment() {
 	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
 	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다 (가운데의 바깥 빛도 조금 준다): 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
 		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
+		glow *= sm(wide, wide * 0.3, d);
+	}
+	if (k > 6.5) {  // 창의 빛도 꼬리와 앞끝으로 갈수록 몸과 함께 좁아진다: 폭 그대로 서서 꼬리가 비스듬한 직선으로 잘려 보였다 (33)
+		float wide = ext * ends + 0.01;
 		glow *= sm(wide, wide * 0.3, d);
 	}
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
