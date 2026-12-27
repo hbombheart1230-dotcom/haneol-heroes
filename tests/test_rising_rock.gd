@@ -136,8 +136,8 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 조각 셋씩 몸의 양옆 바깥에서 (높은 무더기는 영웅 반대쪽) 바깥 변이 들리고, 0.48초 안에 끝난다.
-func test_shape() -> void:
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 0.48초 안에 끝난다.
+func test_cracks_run_to_the_feet() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
 	var paths := RisingRockFx.plan(at, Vector2.ZERO, 180.0, tips, 7)
@@ -145,44 +145,59 @@ func test_shape() -> void:
 	for p in paths:
 		assert_vector(p[p.size() - 1]).is_equal_approx(Vector2.ZERO, Vector2(0.1, 0.1))
 		assert_float(p[0].length()).is_greater(180.0 * 0.4)
-	var body := 200.0 * RisingRockFx.BODY
-	var plates := RisingRockFx.slabs(200.0)
-	assert_int(plates.size()).is_equal(RisingRockFx.SLABS.size())
-	assert_float(plates[0].at.x * plates[1].at.x).is_less(0.0)  # 왼쪽과 오른쪽
-	var far := Vector2.ZERO  # [왼쪽, 오른쪽] 끝
-	for p in plates:
-		for v in p.shape:
-			far = Vector2(maxf(far.x, -v.x), maxf(far.y, v.x))
-		var lifts := Array(p.shape).map(p.tilt)
-		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
-		assert_float(lifts.max()).is_greater(0.9)  # 바깥 변이 든다
-	for end: float in [far.x, far.y]:
-		assert_float(end).is_between(body + 25.0, body + 70.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
-	assert_float(plates[0].at.x).is_greater(0.0)  # 큰 판은 영웅 반대쪽에
-	assert_float(RisingRockFx.slabs(200.0, INF, -1.0)[0].at.x).is_less(0.0)
-	# 졸병·중장에게도 키는 대장의 0.8배 아래로 안 줄고, 바닥에서는 옆으로 맞는 자리를 안 넘는다
-	var boss_size := _size_of(RisingRockFx.slabs(RisingRockFx.MOST))
-	for small: Array in [[145.0, 80.0], [150.0, 90.0]]:
-		var got := RisingRockFx.slabs(small[0], small[1])
-		assert_float(_size_of(got).x).is_greater_equal((float(small[1]) - RisingRockFx.INNER) * 0.75)  # 제 쪽 자리(가운데 INNER ~ 맞는 자리)를 거의 채운다
-		assert_float(_size_of(got).y).is_greater_equal(boss_size.y * 0.799)
-		for p in got:
-			for v in p.shape:
-				assert_float(absf(v.x)).is_less_equal(float(small[1]) + 0.1)
-				assert_float(v.x * signf(p.way.x)).is_greater_equal(RisingRockFx.INNER - 0.01)  # 가운데를 넘은 귀퉁이는 찢어진다
 	var fx: RisingRockFx = auto_free(RisingRockFx.new())
 	assert_float(fx.life() - fx.gather).is_less_equal(0.4801)
 	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
 
 
-## [양옆 무더기 가운데 좁은 쪽의 폭, 가장 높은 높이].
-func _size_of(plates: Array[BrokenGround.Plate]) -> Vector2:
-	var out := Vector2(INF, 0.0)
-	for way: float in [-1.0, 1.0]:
-		var xs := []
-		for p in plates:
-			if p.at.x * way > 0.0:
-				xs.append_array(Array(p.shape).map(func(v: Vector2) -> float: return v.x))
-				out.y = maxf(out.y, p.high)
-		out.x = minf(out.x, xs.max() - xs.min())
-	return out
+## 바위 (33): 높이가 다른 쐐기들이 발밑에서 부챗살로. 밑이 넓고 위가 좁고, 밑동은 맞는 자리 안, 졸병·중장에게도 키가 대장의 0.8배, 큰 조각은 영웅 반대쪽.
+func test_shards_are_wedges_that_fan_out() -> void:
+	var tall := RisingRockMesh.shards(RisingRockMesh.MOST)[0].high
+	for c: Array in [[210.0, 140.0, 1.0], [150.0, 90.0, -1.0], [145.0, 80.0, 1.0], [95.0, 70.0, 1.0]]:
+		for run in 12:
+			var got := RisingRockMesh.shards(c[0], c[1], c[2], run)
+			assert_int(got.size()).is_equal(RisingRockMesh.SHARDS.size())
+			assert_float(got[0].high).is_greater_equal(tall * 0.799)
+			var heights := {}
+			var out := Vector2.ZERO  # [왼쪽, 오른쪽] 끝
+			var feet := Vector2.ZERO
+			for s in got:
+				heights[roundi(s.high)] = true
+				var foot := absf(s.pts[RisingRockMesh.RIM].x - s.pts[0].x)
+				assert_float(absf(s.pts[6].x - s.pts[4].x)).is_less(foot * 0.6)  # 위가 좁다
+				for i in [0, RisingRockMesh.RIM]:
+					assert_float(absf(s.pts[i].x)).is_less_equal(float(c[1]) + 0.1)
+					feet = Vector2(maxf(feet.x, -s.pts[i].x), maxf(feet.y, s.pts[i].x))
+				for p in s.pts:
+					out = Vector2(maxf(out.x, -p.x), maxf(out.y, p.x))
+				for f in RisingRockMesh.FACES.size():
+					var face := RisingRockMesh.face(s, f)
+					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)  # 꼬인 면은 구멍이 난다
+			assert_int(heights.size()).is_equal(got.size())
+			assert_float(out.x).is_greater(feet.x + 5.0)  # 양쪽으로 벌어진다
+			assert_float(out.y).is_greater(feet.y + 5.0)
+			assert_float(got[0].pts[5].x * float(c[2])).is_greater(0.0)
+
+
+## 솟는 동안만 맞은 몸을 받쳐 올린다. 그림만이라 자리는 그대로이고, 끝나거나 치워지면 남지 않는다.
+func test_the_rock_carries_the_body_only_while_it_stands() -> void:
+	assert_float(RisingRockFx.lift(0.0)).is_equal(0.0)
+	assert_float(RisingRockFx.lift(RisingRockFx.UP)).is_equal_approx(1.0, 0.001)
+	assert_float(RisingRockFx.lift(RisingRockFx.UP + RisingRockFx.STAND + RisingRockFx.DROP)).is_equal_approx(0.0, 0.001)
+	var e := _foe(Vector2(60, 0), BOSS)
+	var at := e.global_position
+	var fx := RisingRockFx.new()
+	fx.foe = e
+	fx.hold = 100.0
+	add_child(fx)
+	fx.global_position = at
+	fx._push(12.0)
+	assert_float(RisingRockFx.raised(e)).is_equal(12.0)
+	assert_vector(e.global_position).is_equal(at)
+	fx.global_position = at + Vector2(400, 0)  # 비켜 나간 적
+	fx._push(12.0)
+	assert_float(RisingRockFx.raised(e)).is_equal(0.0)
+	fx.global_position = at
+	fx._push(12.0)
+	fx.free()
+	assert_float(RisingRockFx.raised(e)).is_equal(0.0)

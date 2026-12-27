@@ -36,10 +36,6 @@ class Plate extends RefCounted:
 	func tilt(v: Vector2) -> float:
 		return clampf(0.76 - 0.24 * (v - at).dot(way) / size, 0.45, 1.0)
 
-	## lift만큼 들린 이 자리의 땅에서의 자리 (그림만): 땅의 판은 곧게 들린다.
-	func crown(v: Vector2, _lift: float) -> Vector2:
-		return v
-
 
 ## reach = 갈라진 땅의 반지름, hero = 친 자리 (땅 가운데에서의 px, 땅 밖일 수 있다). 반환: 솟는 차례대로 (닿은 땅이 없으면 빈 것).
 static func plan(reach: float, hero: Vector2) -> Array[Plate]:

@@ -34,20 +34,21 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate]) ->
 	return g
 
 
-## 층에 얹지 않은 판 한 벌 (솟는 바위가 제 자식으로 쓴다): 윗면은 at의 무대 바닥.
-static func piece(p_plates: Array[BrokenGround.Plate], fx: Node, at: Vector2) -> BrokenGroundFx:
-	var g := _make(p_plates)
+## 땅판 대신 솟는 바위의 그물 (RisingRockMesh): 같은 셰이더, 같은 먹결.
+static func stone(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> BrokenGroundFx:
+	var g := _make([], p_mesh)
+	g._mat.set_shader_parameter("stone", 1.0)
 	if fx and fx.is_inside_tree():
 		_floor(g._mat, fx, at)
 	return g
 
 
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time), 윗면의 돌빛 (stone).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 
 
-static func _make(p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
+static func _make(p_plates: Array[BrokenGround.Plate], p_mesh: ArrayMesh = null) -> BrokenGroundFx:
 	var g := BrokenGroundFx.new()
 	g.plates = p_plates
 	g._mat = ShaderMaterial.new()
@@ -57,7 +58,7 @@ static func _make(p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
 	for k: Array in [["up_time", BrokenGround.RISE], ["fall_at", BrokenGround.FALL_AT], ["down_time", BrokenGround.DROP], ["rock_tex", ROCK]]:
 		g._mat.set_shader_parameter(k[0], k[1])
 	var m := MeshInstance2D.new()
-	m.mesh = mesh(p_plates)
+	m.mesh = p_mesh if p_mesh else mesh(p_plates)
 	m.material = g._mat
 	g.add_child(m)
 	return g
@@ -162,8 +163,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 					var at := pts.size()
 					var lean := n.normalized().x
 					for q: Array in [[a, lifts[i], 0.0], [b, lifts[j], 0.0], [b, 0.0, 1.0], [a, 0.0, 1.0]]:
-						var on := p.crown(q[0], q[1])
-						pts.append(Vector3(on.x, on.y, 0.0))
+						pts.append(Vector3(q[0].x, q[0].y, 0.0))
 						uvs.append(q[0])
 						more.append_array([q[2], lean])
 						cols.append(tone.call(kind, q[1]))
@@ -175,8 +175,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 			more.append_array([1.0, id])
 			cols.append(tone.call(kind, p.tilt(p.at)))
 			for i in shape.size():
-				var top := p.crown(shape[i], lifts[i])
-				pts.append(Vector3(top.x, top.y, 0.0))
+				pts.append(Vector3(shape[i].x, shape[i].y, 0.0))
 				uvs.append(shape[i])
 				more.append_array([0.0, id])
 				cols.append(tone.call(kind, lifts[i]))
