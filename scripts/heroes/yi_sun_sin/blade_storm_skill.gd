@@ -213,6 +213,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var total := gap * (n - 1)
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in ctx.enemies_in_radius(center, radius):
+		if ctx.out_of_sight(en):
+			continue  # 맞지 못하는 화면 밖 적을 묶거나 밀지 않는다 (맞는 규칙은 ctx.hit)
 		var ep := en.global_position
 		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near
@@ -263,7 +265,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		SkillMultiHit.finale(ctx)
 		return
 	for en in ctx.enemies_in_radius(center, radius):  # 막타도 그려진 끝(radius)까지 (그림이 닿으면 화면 밖이라도, 12-28)
-		if not in_cone(center, dir, en.global_position):
+		if not in_cone(center, dir, en.global_position) or ctx.out_of_sight(en):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
