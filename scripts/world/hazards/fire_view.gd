@@ -92,7 +92,7 @@ func _build() -> void:
 ## 칸 i의 j번째 불길 밑동 (칸 가운데에서, 순수): 가로는 고루, 높이는 칸 안에서 제각각 — 옆 칸과 줄 서지 않는다.
 static func spot(i: int, j: int, c: float) -> Vector2:
 	var u := Vector2(sin(i * 12.9898 + j * 4.1) * 43758.5453, sin(i * 78.233 + j * 9.7) * 12543.123).posmod(1.0)
-	return Vector2((j - 0.1 + 1.2 * u.x) / TUFTS - 0.5, u.y * 0.86 - 0.39) * c
+	return Vector2((j + 0.02 + 0.96 * u.x) / TUFTS - 0.5, u.y * 0.84 - 0.37) * c
 
 
 ## 그 불길의 제비 0~1 (순수): 안쪽에 설지, 얼마나 클지.

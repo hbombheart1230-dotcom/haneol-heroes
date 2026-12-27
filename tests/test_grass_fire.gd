@@ -210,7 +210,7 @@ func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
 	assert_int(n).is_greater(0)
 
 
-## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(24px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
+## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(12px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
 func test_fire_picture_sits_on_the_burning_cells() -> void:
 	var f := _setup(_line_fire())
 	var h := f.host
@@ -246,6 +246,15 @@ func test_flames_are_tall_at_the_edge_and_scattered() -> void:
 			assert_float(s.y).is_between(-30.0, 38.0)
 			rows[roundi(s.y / 6.0)] = true
 	assert_int(rows.size()).is_greater(8)
+
+
+## 타는 땅의 그림은 데는 칸에서 조금만 벗어난다: 넘침 12px, 파임 20px까지 (셰이더 끝값).
+func test_the_burning_ground_stays_near_its_cells() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/ground_fire.gdshader")
+	for pair: Array in [["OUT", 12.0], ["BITE", 20.0]]:
+		var m := RegEx.create_from_string("const float %s = ([0-9.]+);" % pair[0]).search(code)
+		assert_object(m).is_not_null()
+		assert_float(m.get_string(1).to_float()).is_less_equal(pair[1])
 
 
 ## 예고가 덮은 칸은 불이 낮아진다.

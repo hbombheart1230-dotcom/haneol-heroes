@@ -6,7 +6,7 @@ extends Node2D
 const SHADER := preload("res://shaders/lane_current.gdshader")
 const OUT := 46.0  ## 물마루가 튀는 자리까지의 그림 네모
 const LIFE := 1.1
-const RUN := 0.26  ## 물마루가 화면을 건너는 초
+const RUN := 0.16  ## 물마루가 화면을 건너는 초 (길면 물이 다 지나간 뒤에 맞는 것처럼 보인다)
 const SPEED := 780.0  ## 물이 달리는 빠르기 px/s
 
 var _age := 0.0

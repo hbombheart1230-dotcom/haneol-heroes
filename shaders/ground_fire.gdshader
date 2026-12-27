@@ -19,8 +19,8 @@ varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
 const float SOFT = 38.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
-const float OUT = 24.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
-const float BITE = 16.0;  // 맞는 칸 안으로 파이는 끝 (px)
+const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
+const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px)
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
 float big(vec2 p) {
