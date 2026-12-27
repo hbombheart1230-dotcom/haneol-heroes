@@ -58,3 +58,16 @@ func test_batch_collects_quads_and_strips_into_one_draw() -> void:
 	b.strip(PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(20, 2)]), PackedFloat32Array([2, 2, 1]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]))
 	assert_int(b._idx.size()).is_equal(6 + 12)
 	assert_int(b._pts.size()).is_equal(4 + 6)
+
+
+## 쓸기에 맞은 졸병만 영웅 타 기억을 건너뛴다 (HitBlow.mine): 표시가 없는 졸병은 그대로 영웅 타를 따라야 한다.
+func test_blow_mark_skips_hero_hit_memory_only_while_it_is_set() -> void:
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = preload("res://data/enemies/waegun_soldier.tres")
+	add_child(e)
+	HitBlow.clear()
+	assert_bool(HitBlow.mine(e)).is_true()
+	e.set_meta(EnemyDamage.BLOW, Vector2.RIGHT)
+	assert_bool(HitBlow.mine(e)).is_false()
+	e.remove_meta(EnemyDamage.BLOW)
+	assert_bool(HitBlow.mine(e)).is_true()
