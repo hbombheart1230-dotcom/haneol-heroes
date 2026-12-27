@@ -2,7 +2,7 @@ class_name SaPlumFormFx
 extends Node2D
 ## 매화 변형 그림 (32). 있는 꽃잎 한 장으로 그때그때 그려 낸다.
 ## 튐(leap): 넓게의 가지 테(PlumTree)에 핀 꽃에서 꽃잎 한 줄기가 떠나 머리 위로 휘어 적에서 적으로 튄다. 꽃잎은 모두 가는 쪽을 보고 맨 앞이 가장 커서 한 획처럼 읽히고, 맞는 순간 가던 쪽으로 터진다. 지나간 길은 먼저 간 것부터 걷히고, 줄기 끝 셋에서만 꽃이 그 적이 맞는 순간에 활짝 핀다 (크기와 기울기가 저마다). 마지막 타와 함께 다 마른다. 날아가는 줄기만 적 위 층.
-## 꽃비(rain): 흩어진 꽃잎이 가장 센 적 머리 위로 빨려 올라가 한 덩이로 돌고, 위가 넓은 깔때기로 쏟아져, 닿는 틀에 먹이 튀고 꽃잎이 바닥을 따라 낮게 퍼진다. 몸 앞을 지나는 것은 닿기 전 0.1초뿐.
+## 꽃비(rain): 흩어진 꽃잎이 가장 센 적 머리 위로 빨려 올라가 한 덩이로 돌고, 위가 넓은 깔때기로 쏟아져, 닿는 틀에 먹이 튀고 꽃잎이 바닥을 따라 낮게 퍼진다. 몸 앞을 지나는 것은 닿기 전 0.1초뿐 (화면에 맞춰 내려온 덩이는 몸 뒤에서 돈다).
 
 const PINK := SaPlumBrush.PINK
 const PALE := SaPlumBrush.PALE
@@ -29,9 +29,9 @@ const PETALS := 130
 const BALL := 45.0         ## 머리 위 덩이의 반지름
 const COLUMN := 34.0       ## 깔때기 아래 폭의 절반 (위는 MOUTH배)
 const MOUTH := 2.8
-const GATHER := 0.15       ## 모여드는 꽃잎의 처음과 끝 사이: 쏟아지기 시작할 때까지 줄이 이어진다 (한꺼번에 떠나면 그 뒤 싸우는 자리가 빈다)
+const GATHER := 0.15       ## 모여드는 꽃잎의 처음과 끝 사이: 쏟아지는 동안까지 줄이 이어진다 (한꺼번에 떠나면 그 뒤 싸우는 자리가 빈다)
 const RISE := 0.22         ## 꽃잎 하나가 모여드는 초
-const VIEW_TOP := 150.0    ## 덩이가 화면 위 끝에서 이만큼은 아래 (위쪽에 선 대장에서도 모이는 것이 보인다)
+const VIEW_TOP := 180.0    ## 덩이가 화면 위 끝에서 이만큼은 아래 (위쪽에 선 대장에서도 모이는 것이 보인다)
 const DROP := 0.12         ## 마지막 꽃잎이 쏟아지는 초 (먼저 모인 꽃잎은 먼저 떠나 천천히 떨어진다)
 const LAND := 0.04         ## 꽃잎이 바닥에 닿는 때의 폭: 거의 한꺼번에 닿아 그때가 맞는 순간
 const SPLASH := 270.0      ## 바닥에서 튀는 끝
@@ -240,11 +240,28 @@ func _bloom(b: SaBrushBatch, h: Dictionary, age: float) -> void:
 
 ## 머리 위 덩이의 가운데 (적 몸 크기대로, 화면 위로 넘지 않게).
 func ball_at() -> Vector2:
-	var y := -3.4 * (spot.half - PlumForms.ROOM) - 60.0
 	var view := CameraView.rect(get_viewport())
-	if view.has_area():
-		y = clampf(view.position.y + VIEW_TOP - global_position.y, y, maxf(y, -1.6 * spot.half))
-	return Vector2(0.0, y)
+	return Vector2(0.0, ball_y(spot.half, view.position.y - global_position.y if view.has_area() else -INF))
+
+
+## 덩이의 높이: 머리 위(over_head), 화면 위 끝(top, 적 발에서)에 걸리면 몸 높이까지만 내려온다. 순수 계산.
+static func ball_y(half: float, top: float = -INF) -> float:
+	var y := over_head(half)
+	return clampf(top + VIEW_TOP, y, maxf(y, -1.6 * half))
+
+
+static func over_head(half: float) -> float:
+	return -3.4 * (half - PlumForms.ROOM) - 60.0
+
+
+## 꽃잎(차례 late 0~1)이 덩이를 떠나는 때: 가늘게 비롯해 굵어진다. 순수 계산.
+static func leave_at(late: float) -> float:
+	return PlumForms.POUR + (PlumForms.RAIN[-1] - PlumForms.POUR - DROP) * sqrt(late)
+
+
+## 바닥에 닿는 때: 거의 한꺼번에, 마지막이 맞는 순간. 순수 계산.
+static func land_at(late: float) -> float:
+	return PlumForms.RAIN[-1] - LAND * (1.0 - late)
 
 
 ## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. 적 아래 층(_under)과 위 층(_over)의 몫을 한 번에 셈한다.
@@ -254,31 +271,33 @@ func _pour() -> void:
 	var top := ball_at()
 	var hit := PlumForms.RAIN[-1]
 	var feet := Vector2(0.0, spot.half * 0.45)
+	var head := over_head(spot.half) * 0.75  # 이보다 높아야 몸 위 층
 	for i in _drops.size():
 		var d := _drops[i]
-		var leave := PlumForms.POUR + (hit - PlumForms.POUR - DROP) * sqrt(float(d["late"]))  # 가늘게 비롯해 굵어진다
-		var drop := hit - LAND * (1.0 - float(d["late"])) - leave
+		var leave := leave_at(d["late"])
+		var drop := land_at(d["late"]) - leave
 		var turn: float = d["turn"]
 		var size: float = d["size"]
 		var at: Vector2
 		var a := 1.0
 		var over := false
 		var long := 1.0
+		var ball := top + (d["ball"] as Vector2).rotated(_t * 13.0) * Vector2(BALL, BALL * 0.8)
 		if _t < leave:  # 저마다 휘어 올라가 덩이로 돈다
 			var k := clampf((_t - GATHER * float(d["late"])) / RISE, 0.0, 1.0)
-			var swirl := (d["ball"] as Vector2).rotated(_t * 13.0) * Vector2(BALL, BALL * 0.8)
-			at = SaBrushBatch.along(SaBrushBatch.arc(d["from"], top + swirl, 0.3, 8), k * k)
+			at = SaBrushBatch.along(SaBrushBatch.arc(d["from"], ball, 0.3, 8), k * k)
 			turn += _t * 9.0
-			over = k > 0.85  # 덩이는 머리 위라 몸을 덮지 않는다
+			over = k > 0.85 and top.y <= head
 		elif _t < leave + drop:
 			var k := (_t - leave) / drop
-			at = top.lerp(feet, pow(k, 1.5)) + Vector2(float(d["side"]) * COLUMN * lerpf(MOUTH, 1.0, sqrt(k)), 0.0)
-			turn += k * 2.0
+			var off := smoothstep(0.0, 0.35, k)  # 덩이 속 자리에서 기둥으로 이어진다
+			at = ball.lerp(top.lerp(feet, pow(k, 1.5)) + Vector2(float(d["side"]) * COLUMN * lerpf(MOUTH, 1.0, sqrt(k)), 0.0), off)
+			turn += _t * 9.0
 			if float(d["late"]) < 0.3:  # 앞선 꽃잎은 떨어지는 쪽으로 살짝 흐른다
-				long = 1.7
-				turn = PI * 0.5 - NOSE
-				a = 0.7
-			over = at.y < top.y * 0.75 or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
+				long = lerpf(1.0, 1.7, off)
+				turn = lerp_angle(turn, PI * 0.5 - NOSE, off)
+				a = lerpf(1.0, 0.7, off)
+			over = at.y < head or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
 		else:
 			var k := clampf((_t - leave - drop) / 0.36, 0.0, 1.0)
 			at = feet + (d["far"] as Vector2) * Vector2(SPLASH, SPLASH * 0.55) * (1.0 - pow(1.0 - k, 4.0)) - Vector2(0.0, 20.0 * sin(k * PI))

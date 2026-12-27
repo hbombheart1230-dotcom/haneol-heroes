@@ -231,3 +231,19 @@ func test_a_foe_that_slips_off_the_screen_is_still_hit() -> void:
 			for e: Enemy in enemies:
 				e.free()
 			player.free()
+
+
+## 꽃비의 때: 꽃잎마다 다 모인 뒤에 떠나고, 떠난 뒤에 닿고, 맞는 순간을 넘기지 않는다. 덩이는 화면 안으로 내려오되 발치까지는 안 온다.
+func test_the_rain_gathers_then_falls_then_lands_on_the_hit() -> void:
+	for i in 11:
+		var late := i / 10.0
+		var leave := SaPlumFormFx.leave_at(late)
+		assert_float(SaPlumFormFx.GATHER * late + SaPlumFormFx.RISE).is_less(leave)
+		assert_float(SaPlumFormFx.land_at(late) - leave).is_greater(0.1)
+		assert_float(SaPlumFormFx.land_at(late)).is_less_equal(PlumForms.RAIN[-1])
+	for half: float in [60.0, 97.5, 162.0]:
+		var free := SaPlumFormFx.over_head(half)
+		assert_float(SaPlumFormFx.ball_y(half)).is_equal(free)  # 카메라가 없으면 머리 위
+		assert_float(SaPlumFormFx.ball_y(half, -2000.0)).is_equal(free)
+		assert_float(SaPlumFormFx.ball_y(half, -10.0)).is_equal(-1.6 * half)
+		assert_float(SaPlumFormFx.ball_y(half, free - 80.0)).is_equal_approx(minf(free + 100.0, maxf(free, -1.6 * half)), 0.01)
