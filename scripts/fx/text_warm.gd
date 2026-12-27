@@ -6,7 +6,8 @@ extends RefCounted
 
 
 ## hero·stage가 없으면 늘 나오는 HUD 글자만. view_w = 화면 폭 (우두머리 이름이 폭에 맞춰 줄어드는 크기, 0이면 줄임 없음).
-static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
+## skip_cards = 패 고르기 글 폭 세기(느림)는 건너뛴다 (TextWarmCache 열쇠용: 나머지 글 전부의 지문).
+static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0, skip_cards: bool = false) -> Array:
 	var im := Feedback.feel_data().impact_data()
 	var out: Array = HeroBadge.warm_texts() + ComboCounter.warm_texts(load(ComboCounter.DATA_PATH) as ComboTextData) + WaveBanner.warm_texts()
 	for px in [im.number_size, im.number_size_big, im.number_size_heavy]:  # 피해 숫자 (FxLayer: 테두리 + 글씨)
@@ -21,7 +22,8 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	for pair_text: Array in [[pd.call_text, pd.text_px], [pd.break_text, pd.break_px]]:  # 협공 외침·깨짐 (FxLayer.add_label)
 		out.append([UiStyle.TITLE_FONT, pair_text[0], pair_text[1], im.number_outline])
 	out += RewardFx.warm_texts(hero)
-	out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
+	if not skip_cards:
+		out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
 	out += hero_line_texts(hero)
 	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
 	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
