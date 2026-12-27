@@ -138,8 +138,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
+	YiStormRows.wave_ticks(self, ctx, run, center, dir, total)  # 줄에 못 맞은 잔 칼: 막타 앞 큰 파도가 닿는 동안 0.04초 간격 최대 3번
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
-	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
+	run.announce_hits = run.hits if run.hits > 0 else -1  # 누르는 순간 알림, 첫 칼이 아무도 못 맞혔으면 처음 맞는 때(끝 알림)에 충전 보상
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, at[i], func() -> void:
@@ -220,9 +221,9 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		var ep := en.global_position
-		if rows_mode:  # 12-27: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적, 또는 부채 안 그려진 줄까지)
-			var inside := in_cone(center, dir, ep) and ep.distance_to(center) <= YiCrescentFx.row_reach(self, t_now, n, total)
-			if not inside and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
+		if rows_mode:  # 12-28: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적). 줄 없이 맞는 것은 첫 칼이 몸 앞 row_near까지만
+			var near := k == 0 and in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
+			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
 				if in_cone(center, dir, ep):
 					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
 				continue  # 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
@@ -272,7 +273,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
 		if not in_cone(center, dir, en.global_position):
 			continue
-		YiStormRows.catch_up(self, ctx, en)  # 큰 파도가 지금 닿는 적만 (날리기 전에: 날아간 적은 화면 밖이라 안 맞는다)
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
 	SkillMultiHit.finale(ctx)

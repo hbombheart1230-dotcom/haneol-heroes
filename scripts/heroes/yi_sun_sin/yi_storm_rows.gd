@@ -30,10 +30,24 @@ static func cut_times(s: BladeStormSkill, n: int, total: float) -> PackedFloat32
 	return out
 
 
-## 줄이 늦게 닿아 못 맞은 잔 칼 수만큼, 끝의 큰 파도가 지금 닿는 적에게 이어 맞는다 (타 수를 전과 같게, 12-27).
-static func catch_up(s: BladeStormSkill, ctx: SkillContext, en: Enemy) -> void:
+## 줄에 못 맞은 잔 칼은 막타 앞 WAVE_LEAD초 동안 큰 파도 그림에 닿은 적(부채 안, 닿는 끝까지)에게 TICK초 간격으로 최대 MAX_TICKS번 (날리기 전이라 거부되지 않는다, 더 못 맞은 수는 버린다, 12-28 메인).
+const WAVE_LEAD := 0.12
+const TICK := 0.04
+const MAX_TICKS := 3
+
+
+static func wave_ticks(s: BladeStormSkill, ctx: SkillContext, run: SkillRun, center: Vector2, dir: Vector2, total: float) -> void:
 	if s.look == null or s.look.crescent == null or s.is_line() or s._row_n < 3:
 		return
-	var missing: int = (s._row_n - 1) - int(s._row_seen.get(en.get_instance_id(), 0))
-	for i in maxi(missing, 0):
-		ctx.hit(en, s._vs(en, s._row_small), false, HitReaction.Power.LIGHT)
+	var caught := {}
+	for j in MAX_TICKS:
+		TickDelay.after(ctx.player, maxf(total - WAVE_LEAD + TICK * j, 0.0), func() -> void:
+			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+				return
+			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, s.radius)):
+				var id := en.get_instance_id()
+				if not s.in_cone(center, dir, en.global_position) or int(caught.get(id, 0)) >= MAX_TICKS or s._row_n - 1 - int(s._row_seen.get(id, 0)) <= 0:
+					continue
+				if ctx.hit(en, s._vs(en, s._row_small), false, HitReaction.Power.LIGHT):
+					caught[id] = int(caught.get(id, 0)) + 1
+					s._row_seen[id] = int(s._row_seen.get(id, 0)) + 1)

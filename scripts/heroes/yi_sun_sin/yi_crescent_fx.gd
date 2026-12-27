@@ -40,9 +40,8 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 			if node and j + l.keep_rows < r:  # 동시에 또렷한 줄은 셋: 넷째 줄이 그어지는 순간 첫 줄은 옅어지며 앞으로 밀려 새 줄에 먹히듯 걷힘
 				var gone := node.create_tween()
 				gone.tween_interval(keep)
-				gone.set_parallel(true)
-				gone.tween_property(node, "position", node.position + dir * l.fold_push, l.fold_s)
-				gone.tween_property(node, "modulate:a", 0.0, l.fold_s)
+				gone.tween_property(node, "position", node.position + dir * l.fold_push, l.fold_s)  # 병렬로 켜면 interval과 함께 돌아 그리자마자 옅어졌다
+				gone.parallel().tween_property(node, "modulate:a", 0.0, l.fold_s)
 			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
 				var tw := node.create_tween()
 				tw.tween_interval(step)
