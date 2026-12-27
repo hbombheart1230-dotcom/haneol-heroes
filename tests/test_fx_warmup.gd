@@ -294,6 +294,15 @@ func test_text_warm_cache_round_trip() -> void:
 	TextWarmCache.texts(h0, s0, 360.0)
 	assert_int(TextWarmCache.hits).is_equal(wide)
 	assert_str(TextWarmCache.key_of(h0, s0, 720.0)).is_not_empty()
+	var files := DirAccess.get_files_at(TextWarmCache.dir).size()  # 글 지문이 바뀌면 (새 열쇠) 다시 세고 같은 파일을 덮어쓴다: 파일 수 그대로
+	var k0 := TextWarmCache.key_of(h0, s0, 720.0)
+	var hits0 := TextWarmCache.hits
+	assert_object(TextWarmCache.load_rows(k0 + "x")).is_null()
+	assert_bool(TextWarmCache.save_rows(k0 + "x", TextWarm.texts(h0, s0, 720.0))).is_true()
+	assert_int(DirAccess.get_files_at(TextWarmCache.dir).size()).is_equal(files)
+	assert_object(TextWarmCache.load_rows(k0)).is_null()  # 옛 열쇠는 이제 안 맞는다
+	assert_int(TextWarmCache.hits).is_equal(hits0)
+	TextWarmCache.texts(h0, s0, 720.0)  # 원래 열쇠로 되돌려 다시 적는다 (아래 깨진 파일 시험이 이어진다)
 	var f := FileAccess.open(TextWarmCache.file_of(TextWarmCache.key_of(h0, s0, 720.0)), FileAccess.WRITE)  # 깨진 파일
 	f.store_string("not a variant")
 	f.close()

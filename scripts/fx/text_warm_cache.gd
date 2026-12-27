@@ -26,7 +26,8 @@ static func key_of(hero: HeroData, stage: StageTheme, view_w: float) -> String:
 
 
 static func file_of(key: String) -> String:
-	return "%s/%d.dat" % [dir, key.hash()]
+	var p := key.split("|")  # 파일 이름은 영웅·전장·폭·언어만: 새 판·새 글 지문은 같은 파일을 덮어쓴다 (옛 파일이 폰에 쌓이지 않게). 버전·지문은 안의 "key"로 견준다.
+	return "%s/%s_%s_%s_%s.dat" % [dir, p[1], p[2], p[3], p[4]]
 
 
 ## 저장된 목록 (없거나 깨졌으면 null).
