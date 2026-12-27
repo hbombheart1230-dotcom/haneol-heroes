@@ -116,7 +116,7 @@ func _paint_trails(u: float, v: Rect2, head: Vector2) -> void:
 		return
 	_trail.open()
 	var back := d.trail_len * v.size.x
-	for sgn in [-1.0, 1.0]:
+	for sgn: float in [-1.0, 1.0]:
 		var pts := PackedVector2Array()
 		var half := PackedFloat32Array()
 		var cols := PackedColorArray()

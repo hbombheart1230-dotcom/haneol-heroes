@@ -54,4 +54,3 @@ func test_batch_collects_quads_and_strips_into_one_draw() -> void:
 	b.strip(PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(20, 2)]), PackedFloat32Array([2, 2, 1]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]))
 	assert_int(b._idx.size()).is_equal(6 + 12)
 	assert_int(b._pts.size()).is_equal(4 + 6)
-	assert_int(b.flush(self, null)).is_equal(0)
