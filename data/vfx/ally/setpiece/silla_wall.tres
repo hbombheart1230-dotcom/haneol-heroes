@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_inf/run.png" id="3_run"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_pole"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="7_splat"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="6_cloth"]
 
 [sub_resource type="Resource" id="Crowd"]
@@ -29,6 +30,7 @@ script = ExtResource("1_w")
 hold = 0.033
 crowd = SubResource("Crowd")
 shadow = ExtResource("4_sh")
-pole_tex = ExtResource("5_pole")
+spear_tex = ExtResource("5_pole")
+splat_tex = ExtResource("7_splat")
 cloth_tex = ExtResource("6_cloth")
 dust_tex = ExtResource("4_sh")
