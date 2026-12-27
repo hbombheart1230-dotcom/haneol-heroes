@@ -8,12 +8,12 @@ const LEG := 0.15   ## 한 적에서 다음 적까지 (초)
 const WIPE := 0.3
 const DRY := 0.22   ## 나비가 날아올라 사라지는 데
 const STEPS := 8    ## 한 다리의 점 수
-const WIDE := 46.0
+const WIDE := 44.0
 const TAUT := 0.09  ## 다 건넌 뒤 줄이 곧게 당겨지는 초
-const STITCH := 0.2 ## 무는 획이 보이는 초
+const STITCH := 0.26 ## 무는 획이 보이는 초
 const PRESS := 0.55 ## 꿴 적에서 더 굵어지는 몫
-const EDGE := Color(0.24, 0.12, 0.34)
-const BODY := Color(0.86, 0.5, 1.0)
+const HAIRS: Array[Vector4] = [Vector4(-0.33, 0.13, 0.1, 0.22), Vector4(-0.13, 0.24, 0.0, 0.08), Vector4(0.1, 0.09, 0.16, 0.3), Vector4(0.3, 0.16, 0.05, 0.16)]  ## 붓털 [옆 자리, 굵기 (둘 다 획 폭의 몫), 늦게 시작, 먼저 끝나는 몫]
+const BRIGHT := 2       ## 밝은 결이 되는 붓털의 번호
 
 var knots: Array[PackedVector2Array] = []    ## 나비마다: 꿴 자리들 (줄이 당겨질 때의 곧은 길)
 var threads: Array[PackedVector2Array] = []  ## 나비마다: 떠난 곳, 지나는 적들
@@ -72,14 +72,12 @@ func _process(delta: float) -> void:
 
 func _draw_low() -> void:
 	var b := SaBrushBatch.new()
-	for layer in 2:
-		for i in threads.size():
-			var n := legs(threads[i])
-			var over := _t - n * LEG
-			var gone := clampf((over - TAUT) / WIPE, 0.0, 1.0)
-			var c := EDGE if layer == 0 else BODY
-			c.a = 1.0 - gone * gone
-			_thread(b, _pulled(i, clampf(over / TAUT, 0.0, 1.0)), WIDE * (1.0 if layer == 0 else 0.6) * (1.0 - 0.35 * gone), c, gone * 0.9, clampf(_t / (n * LEG), 0.0, 1.0))
+	for i in threads.size():
+		var n := legs(threads[i])
+		var over := _t - n * LEG
+		var gone := clampf((over - TAUT) / WIPE, 0.0, 1.0)
+		var press := func(u: float) -> float: return (1.0 - PRESS + PRESS * pow(0.5 + 0.5 * cos(u * n * TAU), 1.5)) * minf(0.35 + u * n, 1.0)
+		hairs(b, _pulled(i, clampf(over / TAUT, 0.0, 1.0)), WIDE * (1.0 - 0.35 * gone), press, gone * 0.9, clampf(_t / (n * LEG), 0.0, 1.0), 1.0 - gone * gone)
 	b.flush(_low, SaBrushBatch.LINE)
 
 
@@ -92,26 +90,36 @@ func _pulled(i: int, tight: float) -> PackedVector2Array:
 	return out
 
 
-## 끊기지 않는 붓 한 획 (from~to = 보이는 몫, 뾰족한 끝이 나비 쪽): 자리(knot)마다 눌려 굵고 그 사이는 가늘다.
-func _thread(b: SaBrushBatch, way: PackedVector2Array, wide: float, c: Color, from: float, to: float) -> void:
-	if to - from < 0.01:
+## 붓 한 획 (길의 from~to): 먹 바탕 위에 붓털 몇 올이 저마다 다르게 시작하고 끊겨, 매끈한 띠가 아니라 갈라진 붓결로 보인다.
+## press(u) = 길의 u(0~1)에서 누른 굵기 몫. LINE으로 flush.
+static func hairs(b: SaBrushBatch, way: PackedVector2Array, wide: float, press: Callable, from: float, to: float, a: float) -> void:
+	_strand(b, way, wide, 0.0, press, from, to, Color(SaBrushBatch.INK, a))
+	for i in HAIRS.size():
+		var h := HAIRS[i]
+		var long := to - from
+		_strand(b, way, wide * h.y, wide * h.x, press, from + long * h.z, to - long * h.w, Color(SaBrushBatch.LIGHT if i == BRIGHT else SaBrushBatch.VIOLET, a))
+
+
+static func _strand(b: SaBrushBatch, way: PackedVector2Array, wide: float, off: float, press: Callable, from: float, to: float, c: Color) -> void:
+	if to - from < 0.01 or c.a <= 0.01:
 		return
 	var n := way.size() - 1
 	var base := b.pts.size()
 	for i in n + 1:
-		var u := lerpf(from, to, float(i) / n)
+		var x := float(i) / n
+		var u := lerpf(from, to, x)
+		var k: float = press.call(u)
 		var side := (SaBrushBatch.along(way, u + 0.02) - SaBrushBatch.along(way, u - 0.02)).orthogonal().normalized()
-		var press := 0.5 + 0.5 * cos(u * n / STEPS * TAU)
-		side *= wide * 0.5 * (1.0 - PRESS * 0.5 + PRESS * press)
-		b.pts.append_array([SaBrushBatch.along(way, u) + side, SaBrushBatch.along(way, u) - side])
-		b.uvs.append_array([Vector2(float(i) / n, 0.0), Vector2(float(i) / n, 1.0)])
+		var at := SaBrushBatch.along(way, u) + side * off * k
+		b.pts.append_array([at + side * wide * 0.5 * k, at - side * wide * 0.5 * k])
+		b.uvs.append_array([Vector2(x, 0.0), Vector2(x, 1.0)])
 		b.cols.append_array([c, c])
 		if i > 0:
 			var j := base + i * 2
 			b.idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
 
 
-## 무는 순간: 줄을 가로질러 튀는 짧은 획 하나 (먹 바탕에 맑은 보라 심). 뒤로 갈수록 크고, 마지막 적이 가장 크다.
+## 무는 순간: 줄을 가로질러 튀는 짧은 획 하나. 뒤로 갈수록 크고, 마지막 적이 가장 크다.
 func _stitches() -> void:
 	var b := SaBrushBatch.new()
 	for i in threads.size():
@@ -122,13 +130,12 @@ func _stitches() -> void:
 			if age < 0.0 or age >= 1.0:
 				continue
 			var go := (w[k * STEPS] - w[k * STEPS - 2]).normalized().rotated(1.1 if (i + k) % 2 == 0 else -1.1)
-			var long := size * (0.36 + 0.3 * k / n)
+			var long := size * (0.5 + 0.4 * k / n)
 			var at := w[k * STEPS] + Vector2(0, -24.0)
 			var line := SaBrushBatch.arc(at - go * long * 0.5, at + go * long * 0.5, 0.16, 8)
 			var from := clampf(age * 1.5 - 0.6, 0.0, 0.85)
 			var to := minf(0.35 + age * 5.0, 1.0)
-			b.ribbon(line, long * 0.3, Color(SaBrushBatch.INK, 1.0 - age * age), from, to)
-			b.ribbon(line, long * 0.13, Color(SaBrushBatch.LIGHT, 1.0 - age * age), from, to)
+			hairs(b, line, long * 0.24, func(u: float) -> float: return sin(PI * pow(u, 0.7)), from, to, 1.0 - age * age)
 	b.flush(self, SaBrushBatch.LINE)
 
 

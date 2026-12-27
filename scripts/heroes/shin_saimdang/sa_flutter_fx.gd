@@ -1,7 +1,7 @@
 class_name SaFlutterFx
 extends Node2D
 ## 풀벌레 변형 그림 (32).
-## 한 놈 물기(prey): 나비들이 좌우 두 줄기로 갈라져 한 적을 집게처럼 에워싸며 문다. 두 차례의 물기가 끝날 때마다 먹 턱 둘이 발치에서 콱 다물린다 (33, 뒤가 더 크다). 닿은 뒤에는 다리 둘레를 넓게 돌다가
+## 한 놈 물기(prey): 나비들이 좌우 두 줄기로 갈라져 한 적을 집게처럼 에워싸며 문다. 두 차례의 물기가 끝날 때마다 먹 획 둘이 양옆에서 내리꽂혀 다리께에서 엇갈린다 (33, 뒤가 더 크다). 닿은 뒤에는 다리 둘레를 넓게 돌다가
 ## 무는 순간에만 번갈아 다리께에 닿았다 떨어진다 (얼굴·가슴·예고를 안 덮는다).
 ## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 피해는 CritterForms가 같은 때에.
 
@@ -13,8 +13,8 @@ const SLIDE := 0.22   ## 떨쳐진 뒤 곁의 적으로 옮겨 앉는 초
 const DRY := 0.35
 const STAGGER := 0.045  ## 나비가 떠나는 사이 (CritterForms의 무는 때와 같게)
 const BOW := 0.3        ## 두 줄기가 옆으로 벌어지는 몫 (거리에서)
-const SNAP := 0.07      ## 턱이 다물리는 초
-const JAW := 0.34       ## 다문 턱이 보이는 초
+const SNAP := 0.07      ## 두 획이 다물리는 초
+const JAW := 0.34       ## 다문 획이 보이는 초
 
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
@@ -121,18 +121,13 @@ func _fade() -> float:
 	return clampf((_end + _stay() + DRY - _t) / DRY, 0.0, 1.0)
 
 
-## 나비가 끌고 온 먹 획: 줄기마다 하나 (맨 앞 나비의 길), 떠난 자리부터 마른다. 그 위에 다무는 턱.
+## 나비가 끌고 온 먹 획: 줄기마다 하나 (맨 앞 나비의 길), 떠난 자리부터 마른다.
 func _draw_low() -> void:
 	var b := SaBrushBatch.new()
-	for pass_i in 2:
-		for i in mini(ways.size(), 2):
-			var k := clampf((_t - starts[i]) / fly, 0.0, 1.0)
-			if k <= 0.0:
-				continue
-			var tail := clampf((_t - starts[i] - fly * 0.55) / 0.45, 0.0, 1.0)
-			b.ribbon(ways[i], sizes[i] * (0.8 if pass_i == 0 else 0.46), Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, 1.0 - tail * tail), tail * 0.96, 1.0 - pow(1.0 - k, 1.7))
-	for n in 2:
-		_jaw(b, _t - snap_at(n), 1.0 if n == 0 else 1.25)
+	for i in mini(ways.size(), 2):
+		var k := clampf((_t - starts[i]) / fly, 0.0, 1.0)
+		var tail := clampf((_t - starts[i] - fly * 0.55) / 0.45, 0.0, 1.0)
+		SaThreadFx.hairs(b, ways[i], sizes[i] * 0.72, func(u: float) -> float: return 0.35 + 0.65 * sin(PI * pow(u, 0.8)), tail * 0.96, 1.0 - pow(1.0 - k, 1.7), 1.0 - tail * tail)
 	b.flush(_low, SaBrushBatch.LINE)
 
 
@@ -141,25 +136,25 @@ func snap_at(n: int) -> float:
 	return starts[-1] + fly + BITE * n
 
 
-## 먹 턱 둘: 발치 타원의 좌우 바깥에서 그려지며 좁혀 들어와 age 0 (마지막 입)에 다물린다. 떨쳐졌으면 없다.
+## 다무는 획 둘 (벌레의 턱): 양옆 바깥에서 휘어 내려와 age 0 (마지막 입)에 다리께에서 엇갈린다. 떨쳐졌으면 없다.
 func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 	if age < -SNAP or age >= JAW or (_off >= 0.0 and _off < _t - age):
 		return
 	var k := clampf((age + SNAP) / SNAP, 0.0, 1.0)
 	var old := clampf(age / JAW, 0.0, 1.0)
-	var r := _ring * big * lerpf(1.5, 0.95, k * k)
+	var r := _ring * big
 	for side: float in [-1.0, 1.0]:
-		var arc := PackedVector2Array()
-		for i in 13:
-			arc.append(Vector2(sin(PI * i / 12.0) * side, -cos(PI * i / 12.0)) * r)  # 등 뒤에서 옆을 돌아 앞에서 만난다
-		var from := clampf(old * 1.4 - 0.5, 0.0, 0.85)
-		var c := Color(SaBrushBatch.INK, 1.0 - old * old)
-		b.ribbon(arc, r.y * 0.85, c, from, maxf(k, 0.1))
-		b.ribbon(arc, r.y * 0.45, Color(SaBrushBatch.VIOLET.lerp(SaBrushBatch.LIGHT, 1.0 - old), c.a), from, maxf(k, 0.1))
+		var out := Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
+		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * -0.34, 14)
+		SaThreadFx.hairs(b, hook, r.x * 0.4, func(u: float) -> float: return sin(PI * pow(u, 0.75)), clampf(old * 1.5 - 0.6, 0.0, 0.85), maxf(k, 0.12), 1.0 - old * old)
 
 
 func _draw() -> void:
 	var b := SaBrushBatch.new()
+	for n in 2:
+		_jaw(b, _t - snap_at(n), 1.0 if n == 0 else 1.25)
+	b.flush(self, SaBrushBatch.LINE)
+	b = SaBrushBatch.new()
 	for i in ways.size():
 		var s := _t - starts[i]
 		if s < 0.0:
