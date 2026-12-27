@@ -28,14 +28,15 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)
 		var t := row_time(l, j, r, total)
-		var cd := held(l.cut, total - t + l.stack_hold + j * l.stack_step, l.stack_dry).duplicate() as BladeCutData
+		var keep := row_time(l, j + l.keep_rows, r, total) - t if j + l.keep_rows < r else total - t + l.stack_hold + j * l.stack_step  # 또렷한 줄은 마지막 셋까지, 그 앞은 0.2초 안에 걷힘
+		var cd := held(l.cut, keep, l.stack_dry if j + l.keep_rows >= r else l.fold_s).duplicate() as BladeCutData
 		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
 		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
 		var step := total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l)
+			lift_then_drop(node, l, true)
 			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
 				var tw := node.create_tween()
 				tw.tween_interval(step)
@@ -45,7 +46,7 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 
 
 ## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
-static func lift_then_drop(node: Node2D, l: YiCrescentData) -> void:
+static func lift_then_drop(node: Node2D, l: YiCrescentData, behind := false) -> void:
 	if node == null or not node.is_inside_tree():
 		return
 	var z := node.z_index
@@ -54,8 +55,8 @@ static func lift_then_drop(node: Node2D, l: YiCrescentData) -> void:
 	node.z_index = l.head_z
 	node.get_tree().create_timer(l.lift_s, false).timeout.connect(func() -> void:
 		if is_instance_valid(node):
-			node.z_index = z
-			node.z_as_relative = rel)
+			node.z_index = l.row_z if behind else z
+			node.z_as_relative = rel and not behind)
 
 
 static func row_time(l: YiCrescentData, j: int, r: int, total: float) -> float:
@@ -135,6 +136,8 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	a = mid + (a - mid).rotated(tilt)
 	b = mid + (b - mid).rotated(tilt)
 	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	if r > 1:  # 띠 폭은 줄 사이를 넘지 않는다 (넓게로 두꺼워져도 한 덩어리가 안 되게)
+		bend = minf(bend, l.row_gap_k * (s.radius * l.row_far_k - l.row_near) / (r - 1))
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]

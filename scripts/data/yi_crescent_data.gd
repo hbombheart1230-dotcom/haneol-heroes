@@ -28,6 +28,10 @@ extends Resource
 @export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
 @export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
 @export var far_pow: float = 1.5  ## 멀리 선 적은 덜 맞는 만큼보다 더 세게 (총 피해를 32의 0.95~1.15에 맞춤, 12-27)
+@export var keep_rows: int = 3  ## 또렷하게 남는 줄 수 (새 줄이 그어지면 이만큼 앞 줄은 걷힘)
+@export var fold_s: float = 0.2  ## 걷히는 초
+@export var row_gap_k: float = 0.7  ## 띠 폭 ≤ 줄 간격 × 이 값
+@export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)
 @export var row_tilt: float = 7.0  ## 줄마다 번갈아 기울기(도)
 @export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
 @export var stack_hold: float = 0.12
