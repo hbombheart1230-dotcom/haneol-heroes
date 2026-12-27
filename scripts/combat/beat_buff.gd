@@ -39,6 +39,8 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 		Phase.REST:
 			# 부를 무리가 곧 준비되면 call_wait초까지 기다렸다 친다 (울려도 아무 일이 없는 북이 되지 않게). 준비될 무리가 없으면 바로 친다
 			var waited := now - float(s[1])
+			if waited >= 0.0 and not e.is_stunned():
+				BufferMark.mend(e)  # 쉼이 끝나면 끊겨 부서졌던 표시가 돌아온다 (부를 무리를 기다리는 동안에도)
 			if waited >= 0.0 and _can_begin(e, now) and not _pair_first(e, waited, d) and (waited >= d.call_wait or not BeatCall.waits_for(e, now, d.call_wait - waited, d)):
 				_begin_cue(e, a, s, now, d)
 		Phase.CUE:
@@ -105,7 +107,6 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 			if far <= r2:
 				near.append(o)
 	var called := BeatCall.pick(heard, now, d) if BeatCall.seen(e, d) else []
-	BufferMark.mend(e)  # 끊겨 부서졌던 표시가 돌아온다
 	var drums := BufferMark.of(e) != null  # 꽂힌 군기는 32 그대로: 짧은 몸짓 한 번, 끊어도 안 주저앉음
 	if d.only_calls and called.is_empty() and drums:
 		s[1] = now + d.look_gap  # 부를 무리가 생길 때까지 조용히 살핀다
