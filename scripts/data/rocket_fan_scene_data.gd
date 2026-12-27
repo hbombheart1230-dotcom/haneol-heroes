@@ -34,11 +34,11 @@ extends SetPieceSceneData
 @export_group("터짐 (닿은 자리)")
 @export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
 @export var finale_burst_y: float = 0.2  ## 마지막 서른 발이 줄지어 터지는 높이
-@export var burst_life: float = 0.3
-@export var burst_size: float = 120.0  ## 불꽃 크기 (px)
-@export var burst_smoke_size: float = 150.0
-@export var burst_color: Color = Color(1.0, 0.7, 0.25, 0.95)
-@export var burst_sparks: int = 6
+@export var burst_life: float = 0.55
+@export var burst_size: float = 170.0  ## 불길 길이 (px, 터짐마다 ×0.75~1.25)
+@export var burst_smoke_size: float = 130.0
+@export var burst_color: Color = Color(0.95, 0.4, 0.08, 0.95)  ## 짙은 주황
+@export var burst_sparks: int = 7  ## 불길 갈래 (±)
 
 @export_group("연기")
 @export var smoke_tex: Texture2D  ## 흰 연기 띠 (ink_wash)

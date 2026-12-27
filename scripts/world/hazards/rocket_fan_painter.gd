@@ -66,15 +66,26 @@ func paint(_part: int) -> void:
 	_flame.flush(show._cv, d.flame_tex)
 
 
-## 터짐: 불꽃이 커졌다 꺼지고, 연기가 퍼지고, 불똥이 사방으로.
+## 터짐: 짙은 주황 붓 불길이 위로 갈라져 튀고, 그 뒤에 먹빛 연기가 불규칙하게 남는다 (터짐마다 각도·크기·갈래 수가 다름).
 func _burst(at: Vector2, f: float, i: int) -> void:
-	var fade := 1.0 - f
-	_flame.quad(at, Vector2.ONE * d.burst_size * (0.5 + 0.9 * f), float(i), Color(d.burst_color.r, d.burst_color.g, d.burst_color.b, d.burst_color.a * fade))
-	_smoke.quad(at, Vector2.ONE * d.burst_smoke_size * (0.5 + 1.0 * f), float(i) * 0.7, Color(d.smoke_color.r, d.smoke_color.g, d.smoke_color.b, d.smoke_color.a * 0.8 * fade))
-	for k in d.burst_sparks:
-		var a := TAU * (float(k) + float(i % 3) * 0.3) / float(d.burst_sparks)
+	var fade := clampf(1.0 - f, 0.0, 1.0)
+	var big := 0.75 + 0.5 * fposmod(float(i) * 0.618, 1.0)  # 터짐마다 크기가 다름
+	var tongues := d.burst_sparks - 2 + i % 3
+	var tilt := (fposmod(float(i) * 0.37, 1.0) - 0.5) * 0.7  # 위로 갈라지는 중심 각이 터짐마다 다름
+	var rise := minf(f * 3.0, 1.0)  # 불길은 빨리 솟고
+	for k in tongues:
+		var spread := (float(k) / float(maxi(tongues - 1, 1)) - 0.5) * 2.2
+		var a := -PI * 0.5 + tilt + spread * (0.8 + 0.3 * fposmod(float(i * 7 + k) * 0.29, 1.0))
+		var ln := d.burst_size * big * (0.55 + 0.6 * fposmod(float(k * 5 + i) * 0.41, 1.0)) * rise
+		var w := 22.0 * big * (1.0 - 0.5 * f)
 		var dir := Vector2.from_angle(a)
-		_body.quad(at + dir * (30.0 + 70.0 * f), Vector2(34.0 * fade + 6.0, 4.0), a, Color(d.burst_color.r, d.burst_color.g, d.burst_color.b, fade))
+		var col := Color(d.burst_color.r, d.burst_color.g * (0.75 + 0.3 * fposmod(float(k) * 0.53, 1.0)), d.burst_color.b, d.burst_color.a * fade)
+		_body.quad(at + dir * ln * 0.5, Vector2(ln, w), a, col)
+	# 먹빛 연기: 불규칙한 덩이 몇 개가 위로 번지며 남는다
+	for k in 3:
+		var off := Vector2((fposmod(float(i * 3 + k) * 0.47, 1.0) - 0.5) * 70.0 * big, -f * 60.0 * big - float(k) * 14.0)
+		var sz := d.burst_smoke_size * big * (0.5 + 0.7 * f) * (0.7 + 0.2 * k)
+		_flame.quad(at + off, Vector2(sz, sz * 0.8), float(i + k * 2), Color(0.12, 0.1, 0.09, 0.55 * fade))
 
 
 ## 연기 꼬리: 지나온 길을 되짚어 가며 점점 옅고 넓게 (구불거림은 뒤로 갈수록 커짐). 주화가 터진 뒤에도 그 자리에서 걷힌다.
