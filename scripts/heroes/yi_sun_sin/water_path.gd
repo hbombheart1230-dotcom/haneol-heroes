@@ -15,6 +15,9 @@ var tex: Texture2D
 ## 남긴 영웅 (그 영웅의 파도격만 이 길을 따라 친다, 검토 12-08).
 var by: Node
 var _age := 0.0
+## 남긴 때의 구역 번호와 그때의 판 (구역을 넘기면 옛 자리에 띠가 남거나 새 구역을 치지 않게).
+var gen := 0
+var _ctx: SkillContext
 
 
 ## 물길 하나를 남긴다 (a→b, 판정 폭 width px, life초). 반환: 남긴 물길 (시험).
@@ -28,6 +31,8 @@ static func leave(ctx: SkillContext, p_a: Vector2, p_b: Vector2, p_width: float,
 	w.life = p_life
 	w.tex = p_tex
 	w.by = ctx.player
+	w._ctx = ctx
+	w.gen = CastLife.zone_of(ctx)
 	ctx.add_to_world(w, Vector2.ZERO)
 	return w
 
@@ -40,7 +45,7 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D, fla
 	var done := {}
 	for n in ctx.player.get_tree().get_nodes_in_group(GROUP):
 		var w := n as YiWaterPath
-		if w == null or w.is_queued_for_deletion() or w.by != ctx.player:
+		if w == null or w.is_queued_for_deletion() or w.by != ctx.player or w.stale():  # 옛 구역의 물길은 새 구역을 치지 않는다
 			continue
 		for en in ctx.enemies_near_segment(w.a, w.b, w.width * 0.5):
 			if done.has(en.get_instance_id()):
@@ -60,9 +65,14 @@ func _ready() -> void:
 	StrokeReveal.attach(self)  # 붓 획 그어짐 (12-16 '가'): 물길이 그어지고 끝에 말라 갉아진다
 
 
+## 남긴 구역을 넘겼는가 (또는 영웅이 쓰러졌는가).
+func stale() -> bool:
+	return _ctx != null and CastLife.over(_ctx, gen)
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if _age >= life:
+	if _age >= life or stale():
 		queue_free()
 		return
 	StrokeReveal.update(self, _age, life, YiFinisherFrame.get_default().brush_draw if YiSwingStroke.on() else -1.0)  # 사임당식: 0.24초에 그어짐
