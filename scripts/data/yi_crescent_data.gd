@@ -23,6 +23,7 @@ extends Resource
 @export var row_near: float = 100.0
 @export var row_far_k: float = 0.92
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
+@export var row_t: Vector2 = Vector2(0.36, 0.80)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
 @export var row_tilt: float = 7.0  ## 줄마다 번갈아 기울기(도)
 @export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
 @export var stack_hold: float = 0.12

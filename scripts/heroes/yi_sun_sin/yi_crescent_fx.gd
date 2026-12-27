@@ -9,25 +9,40 @@ static var _fit: Dictionary = {}
 ## 잔 칼 k번째 (hit_in초 뒤 판정, gap = 다음 칼까지 초). 반환: 그 획의 자리 (시험).
 static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false, n := 0, last_in := 0.0) -> Array:
 	var l := s.look.crescent
+	if n > 2 and not side and not s.is_line():
+		if k == 0:
+			_rows_draw(ctx, s, l, center, dir, n, last_in)  # 가로 줄은 칼 번호가 아니라 정한 박자로 (총 시간의 몫)
+		return []
 	var p := place(s, center, dir, k, side, n)
-	if p.is_empty():
-		return p  # 줄이 시작되지 않는 칼
 	var pair := s.side_cuts > 0
 	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
 	var cd := dried(l.cut, dry)
-	if n > 0 and not side and not s.is_line():  # 가로 베기를 앞으로 쌓기: 앞서 그은 획은 남았다가, 막타가 그어진 뒤 가까운 줄부터 사라진다
-		cd = held(l.cut, last_in + l.stack_hold + k * l.stack_step, l.stack_dry)
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
-		var node := _brush_cut(ctx, parent, l, cd, p, age)
-		_aged(node, age)
-		if node and n > 0 and not side and not s.is_line():  # 앞 줄: 다음 줄이 그어질 때 60%, 그다음 40%로 옅어지며 남는다
-			var row_gap := gap * (n - 1) / float(rows(s, n))
-			var tw := node.create_tween()
-			tw.tween_interval(row_gap)
-			tw.tween_property(node, "modulate:a", 0.85, 0.04)
-			tw.tween_interval(row_gap)
-			tw.tween_property(node, "modulate:a", 0.65, 0.04))
+		_aged(_brush_cut(ctx, parent, l, cd, p, age), age))
 	return p
+
+
+## 가로 줄 모두: j째 줄은 총 시간 × (row_t.x ~ row_t.y 고르게) 에 닿고, 큰 파도(막타)는 total. 앞 줄은 남았다가 막타 뒤 가까운 줄부터 마른다.
+static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float) -> void:
+	var r := rows(s, n)
+	for j in r:
+		var p := _row(s, l, center, dir, j, r)
+		var t := row_time(l, j, r, total)
+		var cd := held(l.cut, total - t + l.stack_hold + j * l.stack_step, l.stack_dry)
+		var step := total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
+		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
+			var node := _brush_cut(ctx, parent, l, cd, p, age)
+			_aged(node, age)
+			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
+				var tw := node.create_tween()
+				tw.tween_interval(step)
+				tw.tween_property(node, "modulate:a", 0.85, 0.04)
+				tw.tween_interval(step)
+				tw.tween_property(node, "modulate:a", 0.65, 0.04))
+
+
+static func row_time(l: YiCrescentData, j: int, r: int, total: float) -> float:
+	return total * lerpf(l.row_t.x, l.row_t.y, float(j) / maxf(r - 1, 1))
 
 
 ## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
@@ -42,8 +57,6 @@ const LINE_FILL := 0.8  ## 외줄기 앞 칼질 획의 현 = 그 자리 맞는 �
 static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false, n := 0) -> Array:
 	var l := s.look.crescent
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
-	if not narrow and n > 1:
-		return _row(s, l, center, dir, k, n)
 	if not narrow:
 		return _forward(s, l, center, dir, k)
 	var a := dir
@@ -66,36 +79,36 @@ static func rows(s: BladeStormSkill, n: int) -> int:
 	return clampi(5 + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
 
 
-## 잔 칼 k가 속한 줄 번호.
-static func row_of(k: int, n: int, r: int) -> int:
-	return mini(int(floor(k * r / float(maxi(n - 1, 1)))), r - 1)
-
-
-## 이 칼에서 줄이 새로 그어지나.
-static func is_row_start(k: int, n: int, r: int) -> bool:
-	return k == ceili(row_of(k, n, r) * (n - 1) / float(r))
-
-
 ## 줄 j의 영웅으로부터 거리 (px).
 static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
 	return lerpf(l.row_near, s.radius, float(j) / r)
 
 
-## 칼 k의 판정이 닿는 거리: 그 줄까지 (쌓인 데 전부). 막타는 반경 전체.
-static func row_reach(s: BladeStormSkill, k: int, n: int) -> float:
+## 시각 t의 잔 칼 판정이 닿는 거리: 그 시각까지 그어진 가장 먼 줄까지 (쌓인 데 전부). 첫 줄 전엔 첫 줄까지.
+static func row_reach(s: BladeStormSkill, t: float, n: int, total: float) -> float:
 	if s.look == null or s.look.crescent == null or n < 3 or s.is_line():
 		return INF
 	var l := s.look.crescent
 	var r := rows(s, n)
-	return row_dist(s, l, row_of(k, n, r), r) + l.row_margin
+	var best := 0
+	for j in r:
+		if row_time(l, j, r, total) <= t + 0.001:
+			best = j
+	return row_dist(s, l, best, r) + l.row_margin
 
 
-## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)]. 줄이 아닌 칼은 빈 배열.
-static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, k: int, n: int) -> Array:
-	var r := rows(s, n)
-	if not is_row_start(k, n, r):
-		return []
-	var j := row_of(k, n, r)
+## 거리 d의 적이 잔 칼 n-1번 중 몇 번 맞나 (그려진 줄이 닿는 동안).
+static func hits_at(s: BladeStormSkill, d: float, n: int, total: float) -> int:
+	var at := s.cut_times(n, total)
+	var m := 0
+	for k in n - 1:
+		if d <= row_reach(s, at[k], n, total):
+			m += 1
+	return m
+
+
+## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
+static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int) -> Array:
 	var d := row_dist(s, l, j, r)
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var a := center + dir.rotated(-half) * d
