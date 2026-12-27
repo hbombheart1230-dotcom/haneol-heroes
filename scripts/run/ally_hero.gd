@@ -27,6 +27,8 @@ var _age: float = 0.0
 var _tap_t: float = 0.0
 var _skills_done: int = 0
 var _leaving := false
+## 고른 영웅이 구역을 넘는 중 (hold_for_hop): 싸우지 않고 기다린다. 남은 시간은 그대로 흐른다.
+var _hopping := false
 var _me: Player
 var _exit_t := -1.0
 var _exit_dir := Vector2.ZERO
@@ -129,6 +131,20 @@ func _on_zone_entered(z: Resource) -> void:
 	body.velocity = Vector2.ZERO
 
 
+## 구역을 넘기 전·내려앉은 뒤 (ZoneHop): 고른 영웅처럼 남은 기술을 그만두고, 내려앉을 때까지 평타도 기술도 새로 내지 않는다.
+## 이미 물러간 동료의 감춘 몸은 이 노드가 없어 부르지 않는다 (남은 영역은 그대로 끝까지).
+func hold_for_hop(on: bool) -> void:
+	_hopping = on
+	if not is_instance_valid(body):
+		return
+	if on:
+		caster.cancel_runs()
+		caster.dash_auto.walk.reset()
+		body.set_move_input(Vector2.ZERO)
+	for n: Node in [caster, attack]:
+		n.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
 ## 머리 위 이름 띠 위치 (월드).
 func label_pos() -> Vector2:
 	return body.global_position + Vector2(0, -data.ally_name_lift) if is_instance_valid(body) else global_position
@@ -165,6 +181,8 @@ func _brain(delta: float) -> void:
 		_leave()
 		return
 	body.grant_invulnerability(maxf(_left, 0.1))
+	if _hopping:
+		return
 	_skills(delta)
 	_fight(delta)
 
