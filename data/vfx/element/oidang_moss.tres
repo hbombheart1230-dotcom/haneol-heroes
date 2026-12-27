@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/outburst_data.gd" id="9_out"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_burst.png" id="t_burst"]
@@ -167,6 +168,26 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="ShrugSwarm"]
+; 욕심 떨치기 (33, 메인 12-28): 젖은 이끼 덩이와 물방울이 큰 몸 둘레 밖으로 튄다. 옷자락 위 획은 벌레로 읽혀 버렸다.
+script = ExtResource("9_out")
+look = 2
+lines = 30
+per_line = 2
+lag = 0.03
+stray = 0.16
+size = Vector2(30, 64)
+width_k = 0.6
+from_k = 1.0
+reach = Vector2(1.5, 2.5)
+past = 2.5
+lift = 150.0
+sag = 46.0
+fly = 0.36
+fade = 0.18
+head = 0.07
+curl = 0.0
+
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
@@ -177,6 +198,7 @@ pull = SubResource("Tongue")
 slam = SubResource("Spread")
 ring = SubResource("Bump")
 ring_moves = PackedStringArray("draw_belly_bump")
+shrug_swarm = SubResource("ShrugSwarm")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 no_stroke = PackedStringArray("giant_leap", "beat_leap")
