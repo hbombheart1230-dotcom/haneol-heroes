@@ -1,6 +1,7 @@
 extends CardsV4Rig
 ## 기술마다의 범위 끝 (SkillDef.range_end, 12-26): 0이면 모두의 끝 340 그대로, 정하면 상한도 고르기도 그 값. 340보다 멀리 닿는 기술은 맞는 순간 화면 안의 적만.
 
+const FAR: Array[StringName] = [&"pado", &"constellation", &"jeongeum", &"meteor", &"sundial"]  ## 끝을 안 정했어도 화면 밖까지 닿는 기술
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 
@@ -25,7 +26,7 @@ func test_skills_without_an_end_are_as_before() -> void:
 				continue
 			seen += 1
 			assert_float(d.reach_end()).is_equal(340.0)
-			assert_bool(d.only_seen()).is_equal(d.far_reaching)
+			assert_bool(d.only_seen()).override_failure_message(String(d.id)).is_equal(d.id in FAR)
 			for n in g.free_radius_props:
 				var narrow: bool = "cone_deg" in d and float(d.get("cone_deg")) <= g.narrow_cone_deg
 				var k := float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0
@@ -100,9 +101,9 @@ func test_a_beat_off_screen_only_misses_that_beat() -> void:
 	assert_int(int(foe.get_meta(&"n"))).is_equal(2)
 
 
-## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리로 뻗는 성좌진): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
+## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리에 놓이는 세종의 넷): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
 func test_long_skills_leave_the_foes_off_screen_alone() -> void:
-	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"]]:
+	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"], ["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"counter"]]:
 		var h := load("res://data/heroes/%s.tres" % row[0]) as HeroData
 		assert_bool((h.kit.get(row[1]) as SkillDef).only_seen()).is_true()
 		var full := {}
@@ -129,8 +130,9 @@ func test_long_skills_leave_the_foes_off_screen_alone() -> void:
 		assert_int(int(enemies[0].get_meta(&"n"))).override_failure_message("%s 화면 안" % [row]).is_greater(0)
 		for e: Enemy in enemies.slice(1):
 			assert_int(int(e.get_meta(&"n"))).override_failure_message("%s 화면 밖 %s" % [row, e.position]).is_equal(0)
-		for e: Enemy in enemies:
-			e.free()
+		for n in get_children():  # 기술이 남긴 글자·판·별까지
+			if n is Node2D:
+				n.free()
 
 
 ## 몸이 화면에 조금이라도 걸치면 보이는 적이다. 끌어서 거리까지 고른 성좌진만 화면 밖도 맞힌다 (다른 기술은 끌어도 화면 안만).
