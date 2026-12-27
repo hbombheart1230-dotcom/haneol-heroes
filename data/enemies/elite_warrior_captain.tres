@@ -4,6 +4,30 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/biryeo_elite/biryeo_elite.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+; 33: 끝 터짐을 대장보다 작게 (같은 그림, 작게, 잔향·바닥 먹 겹 없이)
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/north_fx.png" id="north_atlas"]
+
+[sub_resource type="AtlasTexture" id="A_small_hit"]
+atlas = ExtResource("north_atlas")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="Resource" id="S_no_echo"]
+script = ExtResource("stack")
+
+[sub_resource type="Resource" id="V_small_hit"]
+script = ExtResource("vfx")
+count = 0
+decal = SubResource("A_small_hit")
+decal_size = 62.0
+decal_grow = 1.15
+decal_time = 0.2
+decal_fade_in = 0.04
+art_fill = 0.88
+cap_mult = 0.85
+gold_ring = false
+stack = SubResource("S_no_echo")
 
 [sub_resource type="Resource" id="One_more_step"]
 script = ExtResource("2_attack")
@@ -16,6 +40,7 @@ recovery = 0.7
 length = 260.0
 width = 70.0
 move_name = "한 발 더"
+impact_vfx = SubResource("V_small_hit")
 move_tag = &"창1"
 live_anim = &"l1_attack"
 
@@ -32,6 +57,7 @@ length = 240.0
 width = 70.0
 follow_up = SubResource("One_more_step")
 follow_gap = 0.25
+impact_vfx = SubResource("V_small_hit")
 move_tag = &"창1"
 live_anim = &"l1_attack"
 

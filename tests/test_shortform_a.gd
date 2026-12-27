@@ -190,6 +190,8 @@ func test_hard_hit_gap_once_and_resets_on_new_clock() -> void:
 	HardHit.reset()
 	assert_bool(HardHit.fires(0, 0.25)).is_true()
 	var src := FileAccess.get_file_as_string("res://tests/boss_sim.gd")
+	assert_bool(src.contains("SimGlobals.reset()")).is_true()
+	src = FileAccess.get_file_as_string("res://tests/sim_globals.gd")
 	assert_bool(src.contains("HardHit.reset()")).is_true()  # 시뮬 전역 비우기에 들어 있음
 	var hh := FileAccess.get_file_as_string("res://scripts/combat/hard_hit.gd")
 	assert_bool(hh.contains("launch.active()")).is_true()  # 큰 기술의 크게 날리기를 덮지 않음

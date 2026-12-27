@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 도토리가 떨어진 자리 (33, 어려움): 깨진 껍질 조각과 먹 튐.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/claw_ink_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.8
+jets = true
+fingers = 9.0
+thick = 0.34
+rise = 0.7
+reach = 1.0
+fly = 0.45
+shade = false
+chips = true
+chip_size = 0.34
+chip_rise = 0.9
+chip_from = 0.2
+chip_long = 1.2
+chip_dark = Color(0.3, 0.17, 0.07, 1)
+chip_light = Color(0.78, 0.55, 0.26, 1)
+dust = 0
+own_floor = true

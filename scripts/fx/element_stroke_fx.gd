@@ -38,6 +38,9 @@ var sheet_n := PackedVector2Array()
 var bow_px := 0.0
 ## 늦게 나올 줄이 기다리는 공격 (BossElementFx.spread): 예고가 끊기면 나오지 않고 사라진다. null = 안 봄.
 var wait_for: WeakRef
+## 막타 (FxWeightData): 마지막 획이 이만큼 더 머물고 갈라지며 마른다. 수명(data.life())은 그대로.
+var hold_add := 0.0
+var _solid := false
 ## 나이를 밖에서 받는다 (BossElementFx.lead_brush: 칠 때까지 남은 시간에 맞춤). NAN을 받으면 사라진다. 비면 제 시계.
 var clock := Callable()
 var _t := 0.0
@@ -49,7 +52,8 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	var out: Array[ElementStrokeFx] = []
 	if parent == null or d == null or d.body_tex == null:
 		return out
-	for i in d.strokes(tier):
+	var n := d.strokes(tier) + FxWeightData.data().again(tier)
+	for i in n:
 		var fx := ElementStrokeFx.new()
 		fx.data = d
 		fx.dir = aim.normalized()
@@ -88,6 +92,9 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		parent.add_child(fx)
 		fx.global_position = origin
 		fx._attach()
+		fx.weigh(tier, fx.radius * maxf(fx.spiral_in, fx.spiral_out), p_radius, i == n - 1)
+		if d.fit_edge and fx.lead == 0.0:  # 바깥 = 판정 끝: 굵어진 만큼 안쪽으로
+			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
 		out.append(fx)
 	if not out.is_empty():
 		ElementDustFx.along(parent, d, out[0], tier, size_k)
@@ -97,11 +104,11 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 ## 둘레 쓸기 (12-20 칼바람 쓸기): 바람 칼날 strokes(tier)갈래가 고리를 고루 나눠 같은 쪽으로 휘감는다.
 ## 갈래마다 반지름이 안(r_in 쪽) → 밖(r_out)으로 나선, 길이 = 한 칸 × sweep_k (겹치게). 머리마다 바람 베임·먹 가루.
 static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, r_out: float, r_in: float,
-		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+		tier: int, size_k: float = 1.0, heavy: bool = true) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
 	if parent == null or d == null or d.body_tex == null:
 		return out
-	var n := maxi(d.strokes(tier), 1)
+	var n := maxi(d.strokes(tier), 1) + (FxWeightData.data().again(tier) if heavy else 0)
 	var base := aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
 	var r := lerpf(r_in, r_out, d.radius_k)
 	for i in n:
@@ -128,13 +135,16 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		parent.add_child(fx)
 		fx.global_position = origin
 		fx._attach()
+		if heavy:  # 예고 기운(gather)은 그대로
+			fx.weigh(tier, fx.radius * fx.spiral_out, r_out, i == n - 1)
 		out.append(fx)
 		ElementDustFx.along(parent, d, fx, tier, size_k)
 	return out
 
 
 ## 곧은 띠 한 획 (12-22 덮치기·찌르기): 몸(origin) → 띠 끝으로 긋고 꼬리부터 지워진다. 끝 = 띠 끝, 폭 = 띠 폭.
-static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float) -> ElementStrokeFx:
+static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
+		tier: int = 0, extra: bool = true) -> ElementStrokeFx:
 	if parent == null or d == null or d.body_tex == null or aim == Vector2.ZERO:
 		return null
 	var fx := ElementStrokeFx.new()
@@ -151,57 +161,32 @@ static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	parent.add_child(fx)
 	fx.global_position = origin + aim.normalized() * length
 	fx._attach()
+	if tier > 0:
+		var w := FxWeightData.data()
+		fx.weigh(tier, 0.0, band_w * 0.5, true)
+		if extra and w.again(tier) > 0:  # 4단계: 옆에 가는 획 한 줄 더
+			var side := aim.normalized().orthogonal() * band_w * w.SIDE_AGAIN
+			var more := band(parent, d, origin + side, aim, length * 0.92, band_w * w.THICK_AGAIN)
+			more.delay = w.again_late
 	return fx
 
 
-## 휜 줄을 마디 수만큼 나눠 그림 자리와 옆 반폭을 미리 셈한다. 마르는 차례(꼬리부터)도 그 줄의 쪽으로.
-func read_sheet(line: PackedVector2Array, half_u: float) -> void:
-	var size := tex.get_size()
-	var c := Curve2D.new()
-	for i in line.size():
-		var h := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]) * size / 6.0
-		c.add_point(line[i] * size, -h, h)
-	var total := c.get_baked_length()
-	for i in SEGS + 1:
-		var at := total * i / SEGS
-		var tan := c.sample_baked(minf(at + 4.0, total)) - c.sample_baked(maxf(at - 4.0, 0.0))
-		sheet_at.append(c.sample_baked(at) / size)
-		sheet_n.append(tan.normalized().rotated(PI * 0.5) * half_u * size.x / size \
-			* lerpf(data.sheet_tail, 1.0, smoothstep(0.0, 0.6, float(i) / SEGS)))
-	(material as ShaderMaterial).set_shader_parameter("axis", (line[line.size() - 1] - line[0]).normalized())
-
-
-## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
-static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
-		tier: int, size_k: float = 1.0, hero: Node2D = null) -> Array[ElementStrokeFx]:
-	var out: Array[ElementStrokeFx] = []
-	if parent == null or d == null or d.body_tex == null:
-		return out
-	var n := maxi(d.strokes(tier), 1)
-	for i in n:
-		var fx := ElementStrokeFx.new()
-		fx.data = d
-		fx.clear_ref = weakref(hero) if hero and d.clear_r > 0.0 else null
-		fx.dir = aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
-		fx.line_len = length * d.radius_k
-		fx.twist_amp = band_w * 0.5 * d.twist_amp_k * [1.0, 0.7, 0.5][mini(i, 2)]  # 가닥마다 폭이 달라 덜 기계적
-		fx.phase = PI * i + VfxRng.range_f(-0.3, 0.3)
-		fx.turns_k = 1.0 + 0.35 * i + VfxRng.range_f(-0.1, 0.1)  # 가닥마다 감김이 달라 밧줄처럼 안 땋임
-		fx.tex = d.body_tex
-		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k)
-		fx.delay = d.echo_delay * i
-		fx._t = d.start_age()
-		fx.z_index = 5
-		if d.under_bodies:  # 돌진이 지나간 흙·불: 바닥 쪽 (몸 앞이면 영웅을 꿰뚫은 말뚝처럼 보였다, 12-24)
-			fx.z_as_relative = false
-			fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
-		parent.add_child(fx)
-		fx.global_position = origin
-		fx._attach()
-		out.append(fx)
-	if not out.is_empty():
-		ElementDustFx.along(parent, d, out[0], tier, size_k)
-	return out
+## 등급 무게: 폭을 키우고 (판정 밖 15%까지, 못 키우면 진하게), 높은 등급의 마지막 획은 더 머물다 갈라지며 마름.
+## centre = 획 가운데가 판정 가운데에서 가장 먼 거리, judged = 판정 반지름(띠는 반폭).
+func weigh(tier: int, centre: float, judged: float, last: bool) -> void:
+	var w := FxWeightData.data()
+	var k := w.line_k(tier)
+	var got := w.capped(k, centre, width * maxf(data.grow, 1.0) * 0.5, judged)
+	width *= got
+	if got < k - 0.01:  # 폭을 못 키운 만큼 진하게
+		_solid = true
+	if not last or tier < w.finish_from:
+		return
+	hold_add = minf(w.finish_hold, data.dry * 0.5)
+	var m := material as ShaderMaterial
+	var r := StrokeReveal.data()
+	m.set_shader_parameter("erode_gain", r.erode_gain * w.split_erode)
+	m.set_shader_parameter("noise_uv", r.noise_uv * w.split_noise)
 
 
 func _attach() -> void:
@@ -309,7 +294,7 @@ func _process(delta: float) -> void:
 		return
 	var m := material as ShaderMaterial
 	if m:
-		var e := clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0)
+		var e := clampf((age() - data.draw_on - data.hold - hold_add) / maxf(data.dry - hold_add, 0.001), 0.0, 1.0)
 		if data.whole_fade:  # 통째 사라짐: 갉지 않고 옅어짐 (꼬리 마름도 끔, _attach)
 			modulate.a = 1.0 - e
 		else:
@@ -355,7 +340,7 @@ func _build(h0: float, h: float) -> void:
 	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
 	var r0 := radius * spiral_in
 	var r1 := radius * (spiral_out - spiral_in)
-	var tag := data.tint
+	var tag := Color(data.tint, 1.0) if _solid else data.tint
 	if _cols.size() != (segs + 1) * 2 or _cols[0] != tag:
 		_cols.resize((segs + 1) * 2)
 		_cols.fill(tag)

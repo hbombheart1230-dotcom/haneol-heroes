@@ -21,6 +21,7 @@ var _hit := -1.0
 var _gone := -1.0
 var _draw_t := 0.2
 var _who: WeakRef
+var outer: BambooReapFx  # 어려움의 바깥 대숲
 var _serial := 0
 var feet := PackedVector2Array()
 var talls := PackedFloat32Array()
@@ -40,13 +41,24 @@ static func stand(e: Enemy) -> BambooReapFx:
 	var c := s.cut_for(BossElementFx.move_id(d), d)
 	if c == null or c.grove == null:
 		return null
-	var n := make(c.grove, d.radius, float(d.sweep_side) if d.sweep_side != 0 else -1.0)
+	var sweep := float(d.sweep_side) if d.sweep_side != 0 else -1.0
+	var h := HardFxData.data()
+	var n := _raise(e, make(c.grove, d.radius * (h.grove_inner if HardFx.on() else 1.0), sweep))
+	if HardFx.on():  # 어려움: 안에서 솟고, 바깥 대숲이 한 박자 뒤에
+		var out := make(c.grove, d.radius, sweep)
+		out._t = -h.grove_late
+		out.visible = false
+		n.outer = _raise(e, out)
+	e.set_meta(META, n)
+	return n
+
+
+static func _raise(e: Enemy, n: BambooReapFx) -> BambooReapFx:
 	n._who = weakref(e)
 	n._serial = e.attack.windup_serial
 	e.get_parent().add_child(n)
 	n.global_position = e.global_position
 	BossHitFx.below_bodies(e.get_parent(), n)
-	e.set_meta(META, n)
 	return n
 
 
@@ -62,6 +74,8 @@ static func cut(e: Enemy, c: BladeCutData, at: Vector2, aim: Vector2) -> void:
 	if n == null or n._hit >= 0.0 or n._gone >= 0.0:
 		return
 	n.reap(c, at - n.global_position, aim.angle())
+	if is_instance_valid(n.outer):
+		n.outer.reap(c, at - n.outer.global_position, aim.angle())
 
 
 static func make(d: BambooReapData, radius: float, sweep: float) -> BambooReapFx:
@@ -123,6 +137,7 @@ func _plant(radius: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	visible = _t >= 0.0
 	if _hit >= 0.0:
 		_hit += delta
 	elif _gone >= 0.0:

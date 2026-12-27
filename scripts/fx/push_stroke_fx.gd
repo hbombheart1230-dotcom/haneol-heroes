@@ -19,7 +19,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if s == null or s.push == null or not pushes(d) or e.attack == null or f == null or f.fx == null:
 		return false
 	var ax := d.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
-	return play(f.fx, s.push, ax[0], ax[1], float(ax[2])) != null
+	return play(f.fx, s.push, ax[0], ax[1], float(ax[2]), FxWeightData.tier_of(e, d)) != null
 
 
 ## 앞으로 미는 띠인가 (가로로 쓰는 띠는 베기).
@@ -27,9 +27,14 @@ static func pushes(d: EnemyAttackData) -> bool:
 	return d != null and d.kind == EnemyAttackData.Kind.THRUST and d.push_distance > 0.0 and not d.swept()
 
 
-static func play(parent: Node, d: PushStrokeData, from: Vector2, to: Vector2, width: float) -> PushStrokeFx:
+static func play(parent: Node, d: PushStrokeData, from: Vector2, to: Vector2, width: float, tier: int = 0) -> PushStrokeFx:
 	if parent == null or d == null or d.palette == null or from.distance_to(to) <= 1.0:
 		return null
+	var w := FxWeightData.data()
+	d = w.thick(d, tier, ["depth", "edge_px"])
+	if w.again(tier) > 0:  # 4단계: 옆에 가는 획 한 줄 더
+		var side := (to - from).orthogonal().normalized() * width * w.SIDE_AGAIN
+		play(parent, d, from + side, to + side, width * w.THICK_AGAIN)
 	var fx := PushStrokeFx.new()
 	fx.data = d
 	fx._len = from.distance_to(to)
