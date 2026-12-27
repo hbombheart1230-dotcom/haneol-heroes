@@ -73,7 +73,8 @@ func test_any_direction_really_frees() -> void:
 
 ## 풀어낸 답(쏘아져 나가는 화살촉)은 내달아 풀었을 때 한 번만. 시간이 다 되어 끝난 것에는 없다. 그림이 다 나온 뒤 스스로 사라진다.
 func test_the_answer_only_for_the_hand() -> void:
-	for by_hand: bool in [true, false]:
+	for way: String in ["hand", "time", "time_while_dashing"]:  # 내닫는 중에 저절로 끝난 것(심지가 다 탐)도 풀어낸 것이 아니다
+		var by_hand := way == "hand"
 		var b := _open(load(WAKI), false, false)
 		player.global_position = b.global_position + Vector2(0, 260)
 		PlayerDash.cut(player)
@@ -89,12 +90,16 @@ func test_the_answer_only_for_the_hand() -> void:
 		add_child(c)
 		c._process(0.1)
 		assert_float(c._win).is_equal(-1.0)
-		if by_hand:
+		if way != "time":
 			player.dash.charges = 1
-			assert_bool(player.request_dash(Vector2.DOWN)).is_true()
+			assert_bool(player.request_dash(Vector2.RIGHT)).is_true()
 		b.remove_meta(BossDebuff.META)
+		if by_hand:
+			BossDebuff.broke_free(b, 0.0)
 		c._process(0.1)
 		assert_bool(c._win >= 0.0).is_equal(by_hand)
+		if by_hand:  # 실제로 내달은 쪽으로 쏘아져 나간다
+			assert_float(c._way.dot(Vector2.RIGHT)).is_greater(0.99)
 		c._process(DashCue.FADE + 0.02)
 		assert_bool(c.is_queued_for_deletion()).is_equal(not by_hand)
 		c._process(HintRule.DATA.win_time)
@@ -193,6 +198,8 @@ func test_hero_art_hush_gives_back() -> void:
 	var mine: Node2D = auto_free(Node2D.new())
 	var own: Node2D = auto_free(Node2D.new())
 	own.modulate.a = 0.5
+	var troop := PaintFlashLayer.new()  # 졸병이 치는 섬광 층: 영웅 그림이 아니다
+	fb.fx.add_child(troop)
 	fb.fx.add_child(mine)
 	fb.fx.add_child(own)
 	var kept := Feedback.instance
@@ -203,6 +210,7 @@ func test_hero_art_hush_gives_back() -> void:
 	h.tick(true, 0.06)
 	assert_float(mine.modulate.a).is_equal_approx(HeroArtHush.LOW, 0.01)
 	assert_float(own.modulate.a).is_equal_approx(0.5, 0.01)
+	assert_float(troop.modulate.a).is_equal(1.0)
 	assert_bool(h.tick(false, 0.2)).is_true()
 	assert_float(mine.modulate.a).is_equal(1.0)
 	h.tick(true, 0.2)

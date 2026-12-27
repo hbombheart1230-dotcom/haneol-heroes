@@ -3,6 +3,7 @@ extends BossFling
 ## 디버프 GRAB 붙잡아 던짐 (갈다합 광폭 29): 움켜쥐어 들어 올렸다가 넓은 쪽으로 던진다. 붙잡힌 동안·날아가는 동안 안 다치고,
 ## 어느 때든 내닫기 한 번이면 빠져나오며 대장이 비틀거린다. 날아가는 것은 배 튕기기(BossFling)와 같은 길.
 
+const OFF_HAND := 60.0  ## 손에서 이만큼(px) 넘게 떨어져 있으면 잡을 때 고른 쪽을 안 믿는다
 const PULL_IN := 0.12  ## 손으로 끌려 들어가는 시간
 
 var throw_at := 0.0
@@ -18,14 +19,19 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 	PlayerDash.cut(p)
 	if p.dash.charges < 1:
 		p.dash.charges = 1
-	var s := PilsalPushPlan.space_of(e, p)
-	s.boss_r = 0.0
-	s.boss = Vector2.INF
-	aim = PilsalPushPlan.best_dir(hand(e), Vector2(signf(d.grab_hand.x), 0.35).normalized(), BossDebuffData.at(d.fling_px, e.difficulty_mode) * p.cc_taken_scale(), s)["dir"]
+	aim = _widest(e, p, hand(e), BossDebuffData.at(d.fling_px, e.difficulty_mode) * p.cc_taken_scale())
 	_hold(e, p)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:
 		v.grab(p)
+
+
+## 던질 쪽: from에서 가장 넓은 쪽.
+func _widest(e: Enemy, p: Player, from: Vector2, far: float) -> Vector2:
+	var s := PilsalPushPlan.space_of(e, p)
+	s.boss_r = 0.0
+	s.boss = Vector2.INF
+	return PilsalPushPlan.best_dir(from, Vector2(signf(d.grab_hand.x), 0.35).normalized(), far, s)["dir"]
 
 
 ## 손에 매달린 자리 (발밑 기준): 그림의 치켜든 손(BossGrabView.drive, 늘 화면 왼쪽)에 맞춘 값이라 대장 몸을 안 가린다.
@@ -53,7 +59,7 @@ func tick(e: Enemy, p: Player) -> bool:
 		return false
 	thrown = true
 	super.start(e, d, p, secs)
-	way = aim
+	way = aim if p.global_position.distance_to(hand(e)) < OFF_HAND else _widest(e, p, p.global_position, px)  # 벽에 걸려 손까지 못 왔으면 그 자리에서 다시
 	_push(p)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:

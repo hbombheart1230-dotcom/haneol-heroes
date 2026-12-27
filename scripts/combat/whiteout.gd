@@ -67,7 +67,7 @@ func backed() -> bool:
 
 ## 나갈 쪽을 보여 주는 것(걷힌 길·연기 틈)은 보통과 처음 만난 때에만 (HintRule): 앞이 보이는 만큼 쉬워지니 어려움·지옥은 예전 그대로.
 func shows_way() -> bool:
-	var rule := BossDebuff.hint(boss) if is_instance_valid(boss) else null
+	var rule := BossDebuff.hint(boss) if _told and is_instance_valid(boss) else null  # 글이 뜨기 전에는 지난 만남의 규칙이 남아 있다
 	return rule != null and (rule.mode == 0 or rule.first)
 
 

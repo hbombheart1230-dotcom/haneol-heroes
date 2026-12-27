@@ -38,6 +38,7 @@ var _t := 0.0
 var _n := 0
 var _way := Vector2.DOWN
 var _gone := -1.0
+var _broke := 0  # 걸린 때까지 이 대장에게서 풀어낸 수 (BossDebuff.BROKEN): 늘었으면 제 손으로 풀어낸 것
 var _win := -1.0  # 풀어낸 뒤 흐른 초 (-1 = 아직)
 var _spot := Vector2.ZERO  # 풀어낸 자리 (월드)
 var _trail := FlingWind.new()  # 풀어낸 자리에서 영웅까지 따라붙는 붓결
@@ -60,6 +61,7 @@ static func attach(e: Enemy, p: Player, r: Object, b: BossDebuffData = null) -> 
 	c.walk = walks(r)
 	c.fly = r is BossFling and not r is BossGrab
 	c._n = count(r)
+	c._broke = int(e.get_meta(BossDebuff.BROKEN, 0))
 	c._way = c._want(e, p, r)
 	e.get_parent().add_child(c)
 	return c
@@ -113,7 +115,7 @@ func _process(delta: float) -> void:
 		return
 	if _gone < 0.0 and (r == null or e == null or (not r is SlipField and BossDebuff.of(e) != r)):
 		_gone = _t
-		if _n > 0 and p.is_dashing():
+		if e and _n > 0 and int(e.get_meta(BossDebuff.BROKEN, 0)) > _broke:  # 내닫는 중에 저절로 끝난 것(심지가 다 탐·대장이 쓰러짐)은 아니다
 			_won(e, p)
 	if _win >= 0.0:
 		_win += delta
@@ -149,6 +151,8 @@ func _won(e: Enemy, p: Player) -> void:
 	if _win >= 0.0 or HintRule.DATA.win_time <= 0.0:
 		return
 	_win = 0.0
+	if not walk and p.is_dashing() and p.get_dash_direction() != Vector2.ZERO:  # 가리키던 쪽이 아니라 실제로 내달은 쪽으로
+		_way = p.get_dash_direction().normalized()
 	_spot = legs.waist(p)
 	_trail.follow(_spot)
 	if e and look:
