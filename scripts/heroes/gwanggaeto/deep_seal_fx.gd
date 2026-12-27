@@ -184,6 +184,7 @@ func quit() -> void:
 	if not _touched or _waits:
 		queue_free()
 		return
+	_gold = Vector2.ONE * _filled()  # 차오르던 데서 멈춘다
 	landed = true
 	_quits = true
 	_t = 0.9

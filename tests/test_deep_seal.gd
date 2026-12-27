@@ -220,14 +220,20 @@ func test_nobody_and_cancel() -> void:
 	run.cancel()
 	assert_bool(run.fx.is_queued_for_deletion()).is_true()  # 창이 닿기 전에 그만두면 아무것도 안 남긴다
 	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
-	for i in 5:
+	for i in 60:  # 둘째 쿵이 막 눌린 때: 아직 깊어지고 차오르는 중이다
 		run.tick(DT)
 		run.fx._process(DT)
+		if run.taps == 2:
+			break
+	assert_int(run.taps).is_equal(2)
 	assert_bool(run.fx.visible).is_true()
 	var deep: float = run.fx._mat.get_shader_parameter("depth")
+	var gold: float = run.fx._mat.get_shader_parameter("fill")
+	assert_float(gold).is_between(0.001, 0.49)
 	run.cancel()
 	run.fx._process(DT)  # 새겨진 옥새는 더 깊어지지도 식지도 않고 그대로 옅어진다
 	assert_float(run.fx._mat.get_shader_parameter("depth")).is_equal_approx(deep, 0.01)
+	assert_float(run.fx._mat.get_shader_parameter("fill")).is_equal_approx(gold, 0.001)
 	assert_float(run.fx._mat.get_shader_parameter("cool")).is_equal(0.0)
 	assert_bool(run.fx.is_queued_for_deletion()).is_false()
 	run.fx._process(DeepSealFx.FADE)
