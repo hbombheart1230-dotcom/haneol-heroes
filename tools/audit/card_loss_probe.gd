@@ -9,7 +9,8 @@ extends SceneTree
 ## HH_LOSS_RUN=1: 영웅이 서 있지 않고 걷다가 기술을 낸 0.3초 뒤 내달린다 (한 번은 저쪽, 한 번은 이쪽. 32 변형을 움직이며 견줌).
 ## HH_LOSS_ONLY=canvas_clamp-plum_rain: 변형 견줌에서 이 변형만 (씨앗을 많이 돌릴 때).
 ## HH_LOSS_ROW=wide: 이 줄의 패만. HH_LOSS_MIXED=1: 섞임 자리만 (떼와 대장을 한 싸움에서).
-## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
+## HH_LOSS_PORTRAIT=1: 폰 세로 화면 (720x1280). 없으면 headless 창이 정사각(가로 1174)이라 화면 안만 맞는 기술의 값이 폰과 다르다. [card-loss-view]가 잰 화면.
+## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 보임 a' 보임대장 b' (맞는 순간 화면에 보이던 적의 몫) 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
 const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
 ## 되풀이 간격 (초): 4타 마무리·내닫기·기 모으기·반격이 실제로 나오는 간격쯤 (card_real_probe의 DUELS와 같은 값).
@@ -221,6 +222,12 @@ func _strafe(f: int, every: float) -> Vector2:
 	return Vector2(130.0 * side, 70.0 * sin(t * 2.4))
 
 
+## 맞는 순간 몸(발에서 머리까지)이 화면에 조금이라도 걸쳤나 (StrongestFoe.peeks와 같은 셈. 31에서도 돌게 여기 따로 둔다).
+func _peeks(e: Enemy) -> bool:
+	var tall := e.data.sprite_offset * e.size_mult * e.art_mult * 2.0
+	return CameraView.rect(root).intersects(Rect2(e.global_position, Vector2.ZERO).expand(e.global_position + tall).grow(e.body_radius * e.size_mult))
+
+
 func _clear() -> void:
 	for d in get_nodes_in_group(TickDelay.GROUP):  # 앞 싸움이 걸어 둔 것 (거듭 번짐)이 다음 싸움에 떨어지지 않게
 		d.free()
@@ -251,7 +258,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	if Feedback.instance:  # 흔들린 화면 중심을 적 자리가 쓴다 (game_autopilot과 같게)
 		Feedback.instance._rng.seed = sd + 31
 		Feedback.instance._shake_rng.seed = sd + 37
-	var log := {"crowd": 0, "boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
+	var log := {"crowd": 0, "boss": 0, "seen_crowd": 0, "seen_boss": 0, "n": 0, "f": 0, "big": [], "pile": []}  # big = 대장이 큰 한 방(100 이상)을 맞은 초, pile = 매화를 쓸 때 대장에 쌓인 벌레 힘
 	var turn := randf() * TAU
 	var foes := int(_env("HH_LOSS_FOES", "14")) if _foes_now < 0 else _foes_now
 	var body: Array[Enemy] = []
@@ -273,6 +280,8 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		e.health.damaged.connect(func(_e: Node, _k: int, a: int, _i: int, _m: float, _p: int) -> void:
 			log["n"] += 1
 			log[side] += a
+			if _peeks(e):
+				log["seen_" + side] += a
 			if is_boss and a >= 100:
 				log["big"].append("%.2f" % (log["f"] / 60.0)))
 	await _frame(20)
@@ -306,4 +315,4 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 		slow_top = maxi(slow_top, slowed)
 		slow_sum += slowed
 	_last_total = int(log["crowd"]) + int(log["boss"])
-	return "떼 %d 대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]
+	return "떼 %d 대장 %d 보임 %d 보임대장 %d 타 %d 쓴 번 %d 늦춤 %d 초 %.1f 나비 %s 쌓임 %s 찬 틀 %d/300" % [log["crowd"], log["boss"], log["seen_crowd"], log["seen_boss"], log["n"], casts, slow_top, slow_sum / 60.0, "/".join(log["big"]), "/".join(log["pile"]), full]
