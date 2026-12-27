@@ -1,20 +1,25 @@
 [gd_resource type="Resource" script_class="CavalrySceneData" format=3]
 
-; 만주 395 고구려 기병 돌격 (33): 구운 달리기 한 줄(쪽빛 옷·잿빛 말, tools/bake/jobs/ally_goguryeo_cav.json)에서 말마다 제 칸·박자·크기·자리로 찍는 쐐기.
+; 만주 395 고구려 기병 돌격 (33): 구운 달리기 시트(세로 세 줄 = 잿빛·흰빛·검은 잿빛 말, 기수 붉은 옷감만 쪽빛, tools/bake/jobs/ally_goguryeo_cav*.json)에서
+; 말마다 제 칸·박자·크기·자리로 찍는 쐐기. 흙먼지는 만주 흙 붓 획(갈로한 earth 사본), 깃발은 붓 획 한 줄을 펄럭이는 띠로.
 [ext_resource type="Script" path="res://scripts/data/cavalry_scene_data.gd" id="1_c"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_cav/run.png" id="3_run"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_dust.png" id="5_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_stroke_c.png" id="6_trail"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="7_flag"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="8_lance"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_run")
-cells = Vector2i(12, 1)
+cells = Vector2i(12, 3)
 first_cell = 0
 frames = 12
 fps = 20.6
 count = 13
-size = Vector2(255, 255)
+size = Vector2(383, 383)
 foot = Vector2(0.5, 0.78)
 uneven_size = 0.08
 uneven_fps = 0.07
@@ -26,3 +31,7 @@ script = ExtResource("1_c")
 hold = 0.033
 crowd = SubResource("Crowd")
 shadow = ExtResource("4_sh")
+dust_tex = ExtResource("5_dust")
+trail_tex = ExtResource("6_trail")
+flag_tex = ExtResource("7_flag")
+lance_tex = ExtResource("8_lance")
