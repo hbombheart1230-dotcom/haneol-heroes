@@ -1,10 +1,42 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 묵포도 장면 (12-16 안 가, 그림 속 장면): 묵포도도의 익은 송이가 떨어져 터짐. 우두머리 첫 무력화 틈에 졸개 자리 먹 튐, 2초 멈칫, 우두머리 0.
+; 묵포도 장면 (12-16 안 가, 그림 속 장면): 묵포도도의 익은 송이가 떨어져 터짐. 우두머리 첫 무력화 틈에 졸개 자리 먹 튐, 2초 멈칫, 우두머리 0. 33: 넝쿨이 적 떼로 뻗어 감고 송이가 터질 때 화면 안 졸병은 모두, 중장은 45.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/mukpodo_grapes.tres" id="3_show"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/mukpodo_ripe_grapes.png" id="call_icon"]
+[ext_resource type="Script" path="res://scripts/data/vine_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
+
+[sub_resource type="Resource" id="Top"]
+script = ExtResource("5_st")
+points = PackedVector2Array(1.3, -0.12, 0.86, 0.09, 0.66, 0.13, 0.42, 0.1, 0.22, 0.19, -0.12, 0.32)
+from_u = -1.5
+to_u = -0.85
+spread = 0.5
+reach = 0.3
+
+[sub_resource type="Resource" id="Left"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.86, 0.09, 0.78, 0.2, 0.56, 0.29, 0.33, 0.34, 0.2, 0.48, 0.13, 0.64, -0.08, 0.78)
+from_u = -1.28
+to_u = -0.65
+spread = 0.5
+reach = 0.3
+
+[sub_resource type="Resource" id="Right"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.78, 0.2, 0.9, 0.36, 0.83, 0.52, 0.88, 0.66, 0.66, 0.76, 0.42, 0.8, 0.2, 1.04)
+from_u = -1.22
+to_u = -0.5
+spread = 0.5
+reach = 0.3
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Top"), SubResource("Left"), SubResource("Right")])
+fell_out = true
+grip = 0.4
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,19 +53,20 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
-enemy_damage = 50
+enemy_damage = 90
 enemy_hold = 2.0
-count = 3
+count = 1
 spread = 190.0
-radius = 110.0
+radius = 200.0
 enemy_push = 0.0
 boss_clear = 130.0
 strike_sfx = &"mat_ink"
 strike_pitch = 0.9
 strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "익은 포도"

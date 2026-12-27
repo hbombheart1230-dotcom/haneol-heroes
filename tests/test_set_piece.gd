@@ -151,7 +151,8 @@ func test_last_wave_piece_fires_once() -> void:
 
 func test_strike_skips_boss_halves_commander_and_holds() -> void:
 	var hz := _host(true)
-	var d := _piece("mukpodo_ripe_grapes")
+	var d := _piece("four_garrisons_pajeo").duplicate() as BattleEventData  # 화면을 쓰지 않는 장면에 붙잡기를 달아 본다
+	d.enemy_hold = 2.0
 	hz.setup([d] as Array[StageHazardData])
 	var ev := hz.get_child(0) as BattleEvent
 	var foes: Array[Enemy] = []
