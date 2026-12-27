@@ -75,4 +75,4 @@ func _clumps(at: Vector2, wind: Vector2, k: float, a: float, pal: FlowPaletteDat
 		for i in CLUMPS:
 			var s := PX * grown(i, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 4.1))
 			if s > 2.0:
-				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + wind * (7.0 * sin(i * 3.7) - (3.0 if pass_i == 2 else 0.0)), wind.angle() + 0.5 * sin(i * 1.9), Vector2(s * 1.7, s * 0.6), Color(col, a))  # 바람에 쓸려 붙은 눈발: 둥근 덩이는 솜·연기로 읽혔다
+				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + wind * (7.0 * sin(i * 3.7) - (3.0 if pass_i == 2 else 0.0)), (spot(i, wind) / BODY).orthogonal().angle() + 0.3 * sin(i * 1.9), Vector2(s * 1.7, s * 0.6), Color(col, a))  # 몸 윤곽을 따라 눕는 눈: 둥근 덩이는 솜·연기로, 바람 결로 세우면 흰 모자로 읽혔다
