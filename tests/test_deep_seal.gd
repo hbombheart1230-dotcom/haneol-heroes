@@ -218,8 +218,44 @@ func test_nobody_and_cancel() -> void:
 	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
 	run.tick(DT)
 	run.cancel()
+	run.fx._process(DeepSealFx.FADE + 0.01)  # 닿아 있던 옥새는 그대로 옅어진다
 	assert_bool(run.fx.is_queued_for_deletion()).is_true()
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
+
+
+## 첫 쿵에 바로 그 적의 발밑에 얕게 닿고, 둘째 쿵에 조금 더, 쾅에 그 자리에서 깊이 박힌다. 찍히는 때와 맞는 때는 그대로 (위 시험).
+func test_the_seal_shows_from_the_first_beat() -> void:
+	var c := _open([[Vector2(60, 0), UnframedBoss.of(BOSS)]])
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+	assert_object(run.fx.material).is_not_null()
+	assert_bool(run.fx.landed).is_false()
+	assert_bool(enemies[0].has_meta(DeepSealFx.META)).is_false()  # 아직 아무도 안 박혔다
+	var at := run.fx.global_position
+	var seen: Array[float] = []
+	while not run.finished:
+		run.tick(DT)
+		run.fx._process(DT)
+		seen.append(run.fx._mat.get_shader_parameter("depth"))
+	for i in range(1, seen.size()):
+		assert_float(seen[i]).is_greater_equal(seen[i - 1] - 0.01)  # 도로 떠오르지 않는다
+	assert_float(seen[6]).is_equal_approx(DeepSealFx.SHALLOW[0], 0.01)
+	assert_int(run.taps).is_equal(c.beats - 1)
+	assert_vector(run.fx.global_position).is_equal(at)
+	run.fx.free()
+
+
+## 쾅 전에 멀리 뛰어 나간 적은 그 발밑에 찍힌다. 조금 밀린 적은 닿은 자리 그대로.
+func test_the_seal_lands_where_the_foe_is() -> void:
+	for row: Array in [[Vector2(20, 0), true], [Vector2(90, 0), false]]:
+		var c := _open([[Vector2(60, 0), BOSS]])
+		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+		fx.touch(0)
+		var at := fx.global_position
+		enemies[0].global_position += row[0]
+		fx.land()
+		assert_bool(fx.global_position.is_equal_approx(at)).is_equal(row[1])
+		assert_vector(fx.global_position + fx._feet).is_equal_approx(enemies[0].global_position, Vector2(0.1, 0.1))
+		fx.free()
 
 
 func test_depth() -> void:

@@ -1,6 +1,6 @@
 class_name DeepSealFx
 extends Node2D
-## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 옥새 하나가 가장 센 적의 발 앞에 좁게 찍히고(land), 그 네모 땅이 그대로 꺼지며(sink) 적이 무릎까지 박힌다.
+## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 옥새 하나가 첫 쿵에 가장 센 적의 발 앞에 얕게 닿고(touch), 쾅에 찍히고(land), 그 네모 땅이 그대로 꺼지며(sink) 적이 무릎까지 박힌다.
 ## 그리기 둘: 꺼진 네모(옥새 바닥 + 흙벽, 몸 아래 층) · 앞 가장자리의 바위 조각 셋 (같은 층). 몸은 아무것도 안 덮는다.
 ## 박힘 = 몸 그림을 내리고(depth, EnemySprite) 땅 아래를 안 그린다 (water_uv, 모용희 얼음과 같은 길). 그림뿐, 판정·피해는 DeepSealRun.
 
@@ -13,6 +13,8 @@ const META := &"deep_seal"
 const FLAT := 0.86    ## 땅에 누운 옥새: 세로를 이만큼
 const PRESS := 0.05   ## 찍히는 시간 (초)
 const DENT := 9.0     ## 찍힌 순간의 깊이 (px)
+const SHALLOW := [3.0, 6.0]  ## 첫 쿵 · 둘째 쿵의 깊이 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
+const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
 const PIT := 36.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
@@ -28,6 +30,10 @@ var foe: Enemy
 var size := 200.0
 var landed := false
 var _t := 0.0       # 찍힌 뒤
+var _seen := 0.0    # 지금 자리에 닿은 뒤 (내려오는 그림)
+var _touched := false
+var _shallow := Vector2.ZERO  # 얕은 깊이 (앞의 것, 지금 것)
+var _tap := 0.0     # 마지막으로 얕게 눌린 뒤
 var _sink_at := -1.0
 var _sink_time := 0.2
 var _mat: ShaderMaterial
@@ -134,15 +140,57 @@ func land() -> void:
 		return
 	landed = true
 	if is_instance_valid(foe) and is_inside_tree():
+		var off := foe.global_position - global_position
+		if _touched and off.distance_to(_feet) <= SAME:
+			_feet = off
+		else:
+			_place()
+	_dress()
+	_show()
+
+
+## 앞의 쿵 (i 0 · 1): 같은 옥새가 얕게 닿아 있고, 쾅에 그 자리에서 깊이 박힌다. 그림뿐: 누가 맞고 묶이는지는 여전히 쾅에 정한다.
+func touch(i: int) -> void:
+	if landed:
+		return
+	if not _touched:
+		_touched = true
+		_place()
+	_shallow = Vector2(_early(), SHALLOW[clampi(i, 0, SHALLOW.size() - 1)])
+	_tap = 0.0
+	_dress()
+	_show()
+
+
+## 구역 넘기: 닿아만 있던 옥새는 그대로 옅어진다.
+func quit() -> void:
+	if not _touched:
+		queue_free()
+		return
+	landed = true
+	_t = 0.9
+
+
+func _place() -> void:
+	_seen = 0.0
+	if is_instance_valid(foe) and is_inside_tree():
 		_feet = Vector2(0.0, -size * FLAT * AHEAD)
 		global_position = foe.global_position - _feet
+
+
+func _early() -> float:
+	return lerpf(_shallow.x, _shallow.y, clampf(_tap / PRESS, 0.0, 1.0))
+
+
+func _dress() -> void:
+	if _mat:
+		return
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	_mat.set_shader_parameter("half_px", Vector2(size, size * FLAT) * 0.5)
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	material = _mat
-	_show()
 	queue_redraw()
 
 
@@ -159,8 +207,12 @@ func sink(time: float, hold: float = 0.0, mine: bool = true) -> void:
 
 
 func _process(delta: float) -> void:
+	_seen += delta
+	_tap += delta
 	if not landed:
-		if is_instance_valid(foe):
+		if _touched:
+			_show()
+		elif is_instance_valid(foe):
 			global_position = foe.global_position
 		return
 	_t += delta
@@ -179,10 +231,10 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	_mat.set_shader_parameter("press", clampf(_t / PRESS, 0.0, 1.0))
-	_mat.set_shader_parameter("depth", pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time))
+	_mat.set_shader_parameter("press", clampf(_seen / PRESS + (0.4 if _touched else 0.0), 0.0, 1.0))
+	_mat.set_shader_parameter("depth", maxf(pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed else 0.0, _early()))
 	_mat.set_shader_parameter("fade", _gone())
-	_mat.set_shader_parameter("glow", 1.0 - clampf((_t - BRIGHT) / DIM, 0.0, 1.0))
+	_mat.set_shader_parameter("glow", 1.0 - clampf((_t - BRIGHT) / DIM, 0.0, 1.0) if landed else 0.5 * (1.0 - clampf((_tap - PRESS) / DIM, 0.0, 1.0)))
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 
@@ -223,7 +275,7 @@ func _line(uv: float) -> void:
 
 
 func _draw() -> void:
-	if not landed:
+	if _mat == null:
 		return
 	var half := (Vector2(size, size * FLAT) * 0.5 + Vector2.ONE * EDGE) * 1.35
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
