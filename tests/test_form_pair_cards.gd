@@ -173,18 +173,32 @@ func test_the_round_mark_stays_inside_the_picture() -> void:
 	assert_float(gap.y).is_between(6.0, 8.0)
 
 
+## 채움 패(약초 · 방패)와 기술 패의 그림에는 동그란 표시가 없다: 빈 고리를 그리지 않게.
+func test_only_marked_pictures_get_a_round_mark() -> void:
+	assert_bool(FormPairArt.has_mark(FillerCard.new())).is_false()
+	for u: UpgradeDef in (load("res://data/heroes/yi_sun_sin.tres") as HeroData).upgrade_pool.upgrades:
+		if u.id in [&"swift", &"blade", &"vitality"]:
+			assert_bool(FormPairArt.has_mark(u)).override_failure_message(String(u.id)).is_true()
+		elif u.id == &"haeryong_wide":
+			assert_bool(FormPairArt.has_mark(u)).is_false()
+
+
 ## 쌓인 패를 합쳐 여러 칸이 차는 손은 제목이 그렇다고 말하고, 폰 폭 한 줄에 들어간다. 변형 손의 제목은 그대로.
 func test_the_title_says_when_a_pick_fills_more_than_one() -> void:
 	var c := _cards("yi_sun_sin", Vector2(720, 1600))
 	var pool := c.build.hero.upgrade_pool.upgrades
-	var hand: Array[UpgradeDef] = [pool[0], pool[1], pool[2]]
-	var seen := {}
-	for gain in [1, 2, 3, 4, 9]:
-		c.open(hand, false, {}, gain)
-		var head := c.head_text()
-		seen[head] = true
+	var hand: Array[UpgradeDef] = []
+	hand.assign(pool.filter(func(u: UpgradeDef) -> bool: return u.max_stacks == 3).slice(0, 3))
+	assert_int(hand.size()).is_equal(3)
+	for head: String in UpgradeCardLayout.TITLES:
 		assert_float(UiStyle.TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x).is_less_equal(688.0)
-	assert_int(seen.size()).is_equal(5)
+	c.open(hand, false, {}, 1)
+	assert_str(c.head_text()).is_equal("강화를 하나 고르세요")
+	var most := {}
+	for u in hand:
+		most[u.id] = c._top(u) - 1
+	c.open(hand, false, most, 2)  # 남은 칸이 하나뿐이면 두 칸이라고 말하지 않는다
+	assert_str(c.head_text()).is_equal("강화를 하나 고르세요")
 	c.open(hand, false, {}, 2)
 	assert_str(c.head_text()).is_equal("패 두 장 몫! 두 칸씩 찹니다")
 	c.open([_form(&"tap", FormPairUiData.SWEEP), _form(&"tap", FormPairUiData.FOCUS)] as Array[UpgradeDef], false, {}, 2)

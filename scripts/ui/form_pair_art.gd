@@ -92,6 +92,11 @@ static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color
 		_edge(c, ring, Color(edge, a))
 
 
+## 고르는 화면의 평소 패 그림에 동그란 표시가 있나: 기술 패는 기술 단추 그림이라 없고, 채움 패(약초 · 방패)의 그림에도 없다.
+static func has_mark(u: UpgradeDef) -> bool:
+	return u.row == &"" and not u is FillerCard
+
+
 ## 동그란 표시의 가운데: 가장자리가 그림의 오른쪽·아래 테에서 badge_inset만큼 안쪽.
 static func badge_center(r: Rect2) -> Vector2:
 	var d := CardTierData.get_default()

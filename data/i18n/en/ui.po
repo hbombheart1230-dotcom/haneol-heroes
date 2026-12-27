@@ -818,10 +818,6 @@ msgstr "Three Talismans in one! Fills three dots"
 msgid "패 네 장 몫! 네 칸씩 찹니다"
 msgstr "Four Talismans in one! Fills four dots"
 
-#: scripts/ui/upgrade_card_layout.gd
-msgid "패 여러 장 몫! 여러 칸씩 찹니다"
-msgstr "Many Talismans in one! Fills many dots"
-
 #: scripts/ui/upgrade_cards.gd:254
 msgid "짝: "
 msgstr "Pair: "

@@ -33,7 +33,7 @@ func _run() -> void:
 		await _open(m, out, id + "_form", [forms[0], forms[1], skills[2]], true)
 		await _open(m, out, id + "_pair", [skills[0], pair, other], false)
 		if id == HEROES[0]:  # 쌓인 패를 합친 손 (한 번에 여러 칸): 제목이 한 줄에 들어가나, 영어도
-			for gain: int in [2, 3, 5]:
+			for gain: int in [2, 3]:
 				await _open(m, out, "%s_gain%d" % [id, gain], [skills[0], skills[1], other], false, gain)
 			Loc.apply(Loc.EN)
 			await _open(m, out, id + "_gain2_en", [skills[0], skills[1], other], false, 2)

@@ -222,7 +222,7 @@ func head_text() -> String:
 	var sk := FormPairArt.skill_at(build, choices[0].form_of) if _has_forms() else null
 	if sk:
 		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
-	return "큰 변형! 하나를 고르세요" if major else UpgradeCardLayout.title(gain)
+	return "큰 변형! 하나를 고르세요" if major else UpgradeCardLayout.title(self)
 
 
 func _has_forms() -> bool:
@@ -278,7 +278,7 @@ func _draw_card(i: int, k: float) -> void:
 		pass
 	elif pic:  # 새겨진 금테는 잘라 내고 가라앉은 테로 (금색은 변형·짝패만, 12-27)
 		var td := CardTierData.get_default()
-		FormPairArt.plain(self, pic, ir, k, td.complete_edge if _completes(u) else td.plain_edge, SkillRows.skill_of(build, u) == null)
+		FormPairArt.plain(self, pic, ir, k, td.complete_edge if _completes(u) else td.plain_edge, not major and FormPairArt.has_mark(u))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
 		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))
 		UiStyle.text(self, UiStyle.TITLE_FONT, ir.get_center() + Vector2(-ir.size.x * 0.5, ir.size.x * 0.17), Loc.t(u.title).split(" · ")[-1].left(1),

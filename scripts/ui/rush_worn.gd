@@ -184,8 +184,10 @@ func _draw() -> void:
 		InkPaint.wash_rect(self, r, Color(td.fill_of(tier), 0.96 * k) if td.filled(tier) else Color(0.05, 0.05, 0.07, 0.85 * k))
 		if FormPairArt.draw(self, b, u, ir, k):
 			pass
+		elif e["icon"] and bool(e["major"]):  # 완성한 큰 패: 별 표시까지 온전한 제 그림 그대로
+			draw_texture_rect(e["icon"], ir, false, Color(1, 1, 1, k))
 		elif e["icon"]:
-			FormPairArt.plain(self, e["icon"], ir, k, td.plain_edge, not bool(e["major"]))
+			FormPairArt.plain(self, e["icon"], ir, k, td.plain_edge, true)
 		else:
 			draw_rect(ir, Color(e["color"], 0.5 * k))
 		var nx := ir.end.x + 10.0
