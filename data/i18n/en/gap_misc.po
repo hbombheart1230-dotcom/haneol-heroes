@@ -25,6 +25,9 @@ msgstr "Crane Wing Formation"
 msgid "삼족오"
 msgstr "Three-Legged Crow"
 
+msgid "기병 돌격"
+msgstr "Cavalry Charge"
+
 msgid "익은 포도"
 msgstr "Ripe Grapes"
 

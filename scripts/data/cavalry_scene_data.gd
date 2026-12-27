@@ -5,9 +5,9 @@ extends SetPieceSceneData
 
 @export var crowd: SetPieceCrowdData  ## 달리기 시트와 낱낱의 들쭉날쭉한 몫
 @export var rows: PackedInt32Array = PackedInt32Array([1, 2, 3, 3, 4])  ## 쐐기: 맨 앞 하나 → 뒤로 갈수록 넓어짐 (말 수 = 합)
-@export var row_gap: float = 0.15  ## 줄 간격 (화면 폭 몫)
-@export var lane_gap: float = 0.12  ## 한 줄 안 말 간격 (화면 높이 몫)
-@export var tip_back: float = 0.35  ## 줄이 넓을수록 이만큼 더 뒤로 (옆 말은 앞 말보다 뒤: 쐐기 모양, 옆 간격 비)
+@export var row_gap: float = 0.2  ## 줄 간격 (화면 폭 몫)
+@export var lane_gap: float = 0.17  ## 한 줄 안 말 간격 (화면 높이 몫)
+@export var tip_back: float = 0.5  ## 줄이 넓을수록 이만큼 더 뒤로 (옆 말은 앞 말보다 뒤: 쐐기 모양, 옆 간격 비)
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hop: float = 5.0  ## 달릴 때 위아래로 뜨는 px
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
