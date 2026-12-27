@@ -161,6 +161,47 @@ func test_calm_keeps_what_has_grown() -> void:
 	fx.free()
 
 
+## 벌컥 벌어지는 순간에도 원 밖의 금은 (그림의 짙은 데 평균) 맞는 폭보다 15% 넘게 넓지 않다. 원 안은 다 맞으니 상관없다 (메인 12-28).
+func test_the_split_stays_near_the_hit_width() -> void:
+	for hard: bool in [false, true]:
+		var q := _q(hard)
+		var ink := q.earth.crack_tex.get_image()
+		if ink.is_compressed():
+			ink.decompress()
+		var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
+		var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
+		_watch(run, fx)
+		var calm := _outside(fx, q, ink)
+		fx._t = fx._kick_at
+		assert_float(fx.jolt()).is_greater(0.5)
+		var most := _outside(fx, q, ink)
+		assert_float(most).override_failure_message("어려움 %s: 잔잔할 때 %.1f, 벌컥 %.1f, 맞는 폭 %.1f" % [hard, calm, most, q.rift_width]).is_less(q.rift_width * 1.15)
+		assert_float(fx._lift(0.6, 1.0)).is_greater(0.7)  # 원 안은 확 벌어진다
+		fx.free()
+
+
+## 자란 금 셋의 원 밖에서 보이는 평균 굵기 (px).
+func _outside(fx: QuakeEarthFx, q: QuakeSkill, ink: Image) -> float:
+	var sum := 0.0
+	var n := 0
+	for p: Dictionary in fx._paths:
+		if not p.has("from"):
+			continue
+		var pts: PackedVector2Array = p["pts"]
+		for k in 200:
+			var s := (k + 0.5) / 200.0
+			var r := QuakeEarthFx._at(pts, s * (pts.size() - 1)).length()
+			if r < q.reach():
+				continue
+			var x := mini(int(QuakeEarthFx.grain(s, 1.0) * ink.get_width()), ink.get_width() - 1)
+			var solid := 0
+			for y in ink.get_height():
+				solid += int(ink.get_pixel(x, y).a > 0.5)
+			sum += float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / ink.get_height()
+			n += 1
+	return sum / maxi(n, 1)
+
+
 func test_grain_keeps_ends() -> void:
 	for wide: float in [0.0, 0.5, 1.0]:
 		assert_float(QuakeEarthFx.grain(0.0, wide)).is_equal_approx(0.0, 0.001)

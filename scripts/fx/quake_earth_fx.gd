@@ -5,6 +5,7 @@ extends Node2D
 
 ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 흙먼지 한 번씩 [거리 몫, 너비 px]: 바깥일수록 크다 (12-26: 금마다 돌 서른 남짓이 적을 덮었다).
 const HEAVE_DUST := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.78, 56.0], [0.9, 60.0]]
+const OUTSIDE := 0.65  ## 자란 금의 원 밖은 벌컥 벌어지는 몫을 이만큼 뺀다
 const KICK := 0.2  ## 한 번 더 칠 때 땅이 벌컥 벌어졌다 앉는 시간 (초)
 
 var data: EarthCrackData
@@ -264,15 +265,26 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
-		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * (1.0 - wide) * at.length() / reach))  # 자란 금(땅 가르기)은 끝까지 고르게 벌컥
+		var up := _lift(at.length() / reach, wide)
 		at.y -= up * 13.0
-		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole)) * (1.0 - 0.6 * wide * smoothstep(0.5, 1.0, f / whole))  # 먼 끝은 가늘게 빠진다 (반듯한 열십자로 보이지 않게)
+		var n := Vector2(-tan.y, tan.x) * w * 0.5 * girth(f / whole, wide, up)
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
 		s.pair(at - n, at + n, grain(f / whole, wide), tint, tint)
 		if float(i) >= shown:
 			break
+
+
+## 가운데에서 r(닿는 끝 = 1)만큼 떨어진 금이 지금 들린 몫. 자란 금(땅 가르기)은 원 안에서는 고르게 벌컥 벌어지고, 원 밖에서는 적게 벌어진다:
+## 거기서는 금 위의 적만 맞으니 맞는 폭보다 한참 넓어 보이면 안 된다 (메인 12-28: 15%까지, test_the_split_stays_near_the_hit_width).
+func _lift(r: float, wide: float) -> float:
+	return maxf(swell(r, front()), jolt() * (1.0 - 0.6 * (1.0 - wide) * r) * (1.0 - OUTSIDE * wide * smoothstep(0.85, 1.1, r)))
+
+
+## 길의 s 자리에서 금이 굵어진 배. 먼 끝은 가늘게 빠진다 (반듯한 열십자로 보이지 않게).
+static func girth(s: float, wide: float, up: float) -> float:
+	return (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, s)) * (1.0 - 0.6 * wide * smoothstep(0.5, 1.0, s))
 
 
 ## 길의 s 자리에 붙일 갈라짐 그림의 자리 (0 밑동 → 1 끝). 다 자란 금(wide 1)은 굵은 데가 멀리까지 가고 끝에서만 뾰족해진다:
