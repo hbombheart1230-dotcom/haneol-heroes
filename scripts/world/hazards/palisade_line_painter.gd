@@ -58,7 +58,7 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 	_wood.open()
 	for k: Array in stakes:
 		var at: Vector2 = _o + k[0]
-		if near_lead(at, bodies, d.hero_clear) != low:
+		if near_lead(at, bodies, d.hero_clear, d.stake.size.y) != low:
 			continue
 		var h := out_of_ground(k, u)
 		if h <= 0.02:

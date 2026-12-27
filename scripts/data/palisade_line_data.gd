@@ -11,7 +11,7 @@ extends SetPieceSceneData
 @export var lunge: Vector2 = Vector2(0.3, 0.2)  ## 큰 타에 다시 솟는 몫, 가라앉는 시간(초)
 @export var sink: Vector2 = Vector2(0.28, 0.62)  ## 스러지는 때 (이른 것, 늦은 것)
 @export var sink_time: float = 0.16
-@export var hero_clear: float = 130.0  ## 영웅·적장 둘레 이만큼(px) 안의 말뚝은 몸 아래로
+@export var hero_clear: float = 120.0  ## 영웅·적장 옆 이만큼(px) 안에서 몸을 가리는의 말뚝은 몸 아래로
 
 @export_group("흙먼지")
 @export var dust: float = 0.17  ## 크기 (화면 폭 몫)
