@@ -191,3 +191,19 @@ func test_long_blade_crescent_keeps_the_completion_arc() -> void:
 	assert_float(BladeLineFly.arc_deg(s)).is_equal_approx(done, 0.01)
 	var chord := 2.0 * (BladeLineFly.visible_width(s) / (2.0 * sin(deg_to_rad(done) * 0.5))) * sin(deg_to_rad(done) * 0.5)
 	assert_float(chord).is_equal_approx(BladeLineFly.visible_width(s), 0.01)
+
+
+# 긴 칼바람 앞 칼질: 획의 현이 그 자리에서 실제로 맞는 부채 폭의 0.7~0.9배 (짧은 조각이 아니다). 완성(부채)은 그대로.
+func test_long_blade_front_cuts_fill_the_hit_width() -> void:
+	var s := BladeStormSkill.new()
+	s.look = BladeStormLook.new()
+	s.look.crescent = YiCrescentData.new()
+	s.radius = 525.0
+	s.cone_deg = 41.6
+	s.line_k = 1
+	for k in 3:
+		var p := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, k)
+		var chord := ((p[1] as Vector2) - (p[0] as Vector2)).length()
+		var width := 2.0 * 525.0 * s.look.crescent.reach_k[k % s.look.crescent.reach_k.size()] * tan(deg_to_rad(41.6) * 0.5)
+		assert_float(chord).is_greater_equal(width * 0.7)
+		assert_float(chord).is_less_equal(width * 0.95)
