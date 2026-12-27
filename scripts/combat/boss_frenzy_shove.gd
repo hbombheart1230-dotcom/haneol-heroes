@@ -27,6 +27,7 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		drop(e)  # 이미 끼워 둔 것도 되돌린다: 쓰러짐이 끝나자마자 나가지 않게 (Codex 192c3)
 		return  # 쓰러짐·기절 중이나 영웅이 쓰러진 끝 장면엔 걸지 않는다 (19.2c 합치기, Codex 192c high)
 	var a := e.attack
+	_watch(e)
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return
 	var now := EnemyAttack.now_sec()
@@ -56,7 +57,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		s = pick(dist, feel.frenzy_push, feel.frenzy_pull, d.shove_near, d.shove_far)
 	if s == null or same_kind(s, a.last_kind):
 		return  # 바로 전과 같은 종류면 이번 준비는 건너뜀 (같은 공격 연속 금지, BossPatternPicker 규칙 — 다음 준비 때 다시 봄)
-	e.set_meta(META, now)
+	if a.has_meta(BossBigBeat.LOCK):
+		return  # 필살·광폭 새 기술이 자리를 쥔 동안은 끼울 수 없다: 한 번뿐인 차례를 쓰지 않고 다음 준비 때 다시 (33)
 	var named: Dictionary = e.get_meta(NAMED, {})  # 처음 쓴 뽑기 이름 (한글 이름은 메타 키가 못 됨 — 사전 한 칸에, 12-13)
 	if s.draw_name != "" and not named.has(s.draw_name):
 		named[s.draw_name] = true
@@ -68,8 +70,22 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if c.push_distance > 0.0:
 		c.set_meta(HeroKnockRun.PUSH_BOUNCE, true)  # 광폭 밀기: 막히면 벽 튕김 (메인 12-14)
 	if AttackSwap.to(a, c):  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
+		e.set_meta(META, now)  # 정말 끼웠을 때만 차례를 쓴다
 		e.set_meta(SWAPPED, c)
 		e.set_meta(BEFORE, before)
+
+
+## 끼운 뒤 (33): 나갔으면 표를 지우고, 예고도 못 하고 필살에 자리를 빼앗겼으면 차례를 돌려준다 (필살이 끝난 뒤 다시).
+static func _watch(e: Enemy) -> void:
+	if not e.has_meta(SWAPPED):
+		return
+	var lost: bool = e.attack.data != e.get_meta(SWAPPED) and e.attack.has_meta(BossBigBeat.LOCK)
+	if not lost and e.attack.state == EnemyAttack.State.READY:
+		return
+	e.remove_meta(SWAPPED)
+	e.remove_meta(BEFORE)
+	if lost:
+		e.remove_meta(META)
 
 
 ## 끼워 둔 밀기·당기기가 아직 안 나갔으면 원래 공격으로 되돌린다 (나갔거나 다른 것으로 바뀌었으면 표만 지움).

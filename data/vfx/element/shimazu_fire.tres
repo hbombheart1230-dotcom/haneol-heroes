@@ -5,6 +5,7 @@
 ; 그림마다 결: 고리 = 굵은 시작점에서 시계 방향 한 바퀴, 초승달 = 위 끝 → 아래 끝, 터짐 = 나선 (가운데 → 밖).
 ; 아직 2차(쪽빛 cut·slash·break_ring·post)는 원래 그림 + 결만 (keep_art). 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
 
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_fire.tres" id="r_move"]
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/shimazu.tres" id="frenzy_el"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/scorch.png" id="t_scorch"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
@@ -228,6 +229,7 @@ script = ExtResource("1_set")
 frenzy_ring = Color(1.0, 0.56, 0.15, 1)
 frenzy = ExtResource("frenzy_el")
 element = &"fire"
+move_ramp = ExtResource("r_move")
 keep_art = true
 cone = SubResource("Cone")
 slam = SubResource("Slam")

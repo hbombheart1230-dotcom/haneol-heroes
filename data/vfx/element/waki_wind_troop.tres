@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 한산도 중장·정예 바람 (12-27, 대장과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 12-21에 이 무대만 빠져 옛 그림이 나오던 것.
+; 대장 벌에서 폭·갈래·머무는 시간만 줄임: 예고 모임 · 베기 한 획(판정 끝에서 멈춤) · 둘레(고리 판정만) · 내려찍기 · 돌진 길 한 획. 둘레·내려찍기는 꽉 찬 원이라 가운데에서 밖으로 뻗는다(고리로 안 보이게). 당기기 획은 없음 — 갈고리 그림 옆에 실 한 올로 보였다. 새 그림 없음.
+
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_wind.tres" id="r_move"]
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band_c.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="t_cone"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 60.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.08)
+sweep_k = 0.8
+vary = 0.6
+tail_w = 0.5
+tip_w = 0.3
+grow = 1.0
+start_k = 0.0
+draw_on = 0.22
+hold = 0.02
+dry = 0.12
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.02
+echo_width_k = 0.85
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_cone")
+width_px = 66.0
+sweep_k = 1.0
+edge_arc = true
+tail_chase = 0.17
+tex_end = 0.8
+tail_w = 0.6
+tip_w = 0.35
+tint = Color(1, 1, 1, 0.95)
+grow = 1.0
+under_bodies = true
+fit_edge = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+thin_to = 1.0
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.05
+echo_width_k = 0.6
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Ring"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 64.0
+radius_k = 0.72
+ring_span = Vector2(0.12, 1.0)
+sweep_k = 0.75
+vary = 0.2
+tail_w = 0.5
+tip_w = 0.35
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.06
+dry = 0.2
+thin_to = 0.75
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.0
+echo_width_k = 1.0
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 104.0
+radius_k = 0.7
+ring_span = Vector2(0.1, 1.0)
+vary = 0.3
+sweep_k = 0.7
+tail_w = 0.45
+tip_w = 0.3
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.08
+dry = 0.2
+travel = 0.2
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.05
+echo_width_k = 0.85
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(44, 15)
+dust_tint = Color(1, 1, 1, 0.9)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+
+[sub_resource type="Resource" id="Charge"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 104.0
+radius_k = 1.0
+twist_turns = 0.9
+twist_amp_k = 0.2
+tail_w = 0.55
+tip_w = 0.35
+tint = Color(1, 1, 1, 0.95)
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.1
+dry = 0.25
+under_bodies = true
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.05
+echo_width_k = 0.7
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(44, 15)
+dust_tint = Color(1, 1, 1, 0.9)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+
+[resource]
+script = ExtResource("1_set")
+element = &"wind"
+move_ramp = ExtResource("r_move")
+cone = SubResource("Cone")
+ring = SubResource("Ring")
+slam = SubResource("Slam")
+charge = SubResource("Charge")
+gather = SubResource("Gather")
+; 몸 위로 올려 모은다 — 바닥 붉은 예고와 안 겹치게 (이만주·와키와 같은 뜻)
+gather_lift = 130.0
+gather_r = Vector2(110, 20)
+mark_cone = false
+donut_clear = true

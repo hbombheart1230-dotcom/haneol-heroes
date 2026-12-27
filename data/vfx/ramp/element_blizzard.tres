@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 (12-27) 눈보라: 모용희 무대 — 깊은 겨울 하늘빛 → 하늘빛 → 흰 눈발 (blizzard_palette). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.045, 0.09, 0.13, 1, 0.36, 0.58, 0.71, 1, 0.36, 0.58, 0.71, 1, 0.66, 0.84, 0.93, 1, 0.88, 0.96, 0.99, 1, 1, 1, 1, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+slot = 15

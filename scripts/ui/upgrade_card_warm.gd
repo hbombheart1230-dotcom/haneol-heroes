@@ -33,7 +33,6 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			for have in maxi(_top(u, major), 1):  # 단계 글·미리 보기는 가진 단계 수마다 다르다
 				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
 			_card(c, u, major, held, sets)
-			_name_bands(c, u, sets)
 			if FormPairArt.is_pair(u):  # 짝패는 변형 손에 섞이면 패 폭이 조금 좁아져 글자 크기가 다르다
 				for f in pool.upgrades:
 					if FormPairArt.is_form(f):
@@ -52,7 +51,8 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			var line := Loc.t("짝: ") + Loc.t(s.title)
 			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
 	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
-	_add(sets, UiStyle.TITLE_FONT, "강화를 하나 고르세요", 46, 8)
+	for title: String in UpgradeCardLayout.TITLES:
+		_add(sets, UiStyle.TITLE_FONT, title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 46, w - 32.0), 8)
 	_forms(c, b.hero, w, sets)
 	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
 	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
@@ -90,7 +90,7 @@ static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionar
 	if first:  # 손의 첫 장이 변형일 때의 폭
 		list[0] = first
 	c.choices = list
-	c.major = major and not FormPairArt.is_form(u)  # 변형 손은 평소 크기
+	c.major = major and not FormPairArt.is_form(u) and first == null  # 변형 손은 평소 크기 (섞인 짝패의 띠도 "짝패")
 	c.stacks = stacks
 	c.gain = 1
 	var r := c.card_rect(0)
@@ -99,35 +99,12 @@ static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionar
 	if u.icon == null:  # 그림 없는 패: 먹 인장에 이름 첫 글자 (테두리 없음)
 		var s := UpgradeCardLayout.icon_rect(c, r).size.x
 		_add(sets, UiStyle.TITLE_FONT, Loc.t(u.title).split(" · ")[-1].left(1), int(s * 0.45), 0)
-	var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), c.level_text(u))
+	var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), "")  # 아래 이름 띠: 등급 이름 한 마디
 	_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
 	for it in UpgradeCardLayout.rows(c, u, r):
 		if it["role"] == UpgradeCardLayout.Role.LEVEL:
 			continue  # 단계 글은 이름 띠 안에 (위)
 		_add(sets, it["font"], it["text"], it["px"], 6)  # 그리는 테두리와 같게 (_draw_card)
-
-
-## 이름 띠 글 (등급 이름 · 단계 글)은 등급(짝 포함)·가진 단계·한 번에 오르는 단계(gain, 물결 모드 합친 고르기)마다 글이 달라
-## 띠 폭에 맞춘 크기도 달라진다 — 글만 만들어 크기를 잰다 (배치 없이).
-static func _name_bands(c: UpgradeCards, u: UpgradeDef, sets: Dictionary) -> void:
-	var w := c.card_rect(0).size.x
-	var top := maxi(_top(u, false), 2)
-	for have in maxi(_top(u, false), 1):
-		c.stacks = {u.id: have} if have > 0 else {}
-		for gain in range(1, top + 1):
-			c.gain = gain
-			var lv := c.level_text(u)
-			for t in CardTier.Tier.values():
-				var nb := CardTier.name_band_text(w, t, lv)
-				_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
-	c.gain = 1
-	if _top(u, false) > u.max_stacks:  # 잠긴 갈래의 덧 단계 글 (level_text는 잠긴 판에서만 그 단계까지 센다 — 같은 꼴로 만든다)
-		for have in _top(u, false):
-			for to in range(have + 1, _top(u, false) + 1):
-				var lv := Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)
-				for t in CardTier.Tier.values():
-					var nb := CardTier.name_band_text(w, t, lv)
-					_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
 
 
 static func _add(sets: Dictionary, font: Font, text: String, px: int, outline: int) -> void:

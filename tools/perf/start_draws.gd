@@ -44,7 +44,7 @@ func _count() -> void:
 		_scene = m.get_instance_id()
 	if _scene != m.get_instance_id():
 		return
-	var on := m.get_children().any(func(n: Node) -> bool: return n is FxWarmupLayer)
+	var on := m.get_children().any(func(n: Node) -> bool: return n is SubViewport)
 	_rows.append([int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), on])
 
 
