@@ -14,13 +14,13 @@ cells = Vector2i(12, 1)
 first_cell = 0
 frames = 12
 fps = 16.0
-count = 48
+count = 30
 size = Vector2(230, 230)
 foot = Vector2(0.5, 0.88)
 uneven_size = 0.1
 uneven_fps = 0.15
 uneven_speed = 0.15
-uneven_at = Vector2(46, 34)
+uneven_at = Vector2(40, 30)
 
 [resource]
 script = ExtResource("1_a")

@@ -30,7 +30,7 @@ func paint(_part: int) -> void:
 	_leaves(u, v)
 	_snow.open()
 	_crowd.open()
-	for i in mini(d.crowd.count, g_n * d.cols * d.rows):
+	for i in mini(d.crowd.count, AmbushPlan.total(d)):
 		var s := sweep().strokes[AmbushPlan.group_of(d, i)]
 		if u < s.from_u - 0.05:
 			continue
@@ -52,7 +52,7 @@ func _foot(i: int, s: SetPieceStroke, u: float, v: Rect2) -> Vector2:
 	# 빠르기가 저마다 달라 (±15%) 앞장선 몇이 먼저 튀어 나가고 뒤가 따라붙는다: 군사 몫의 때는 출발부터 제 빠르기만큼 흐른다
 	var ue := s.from_u + (u - s.from_u) * _crowd.speed[i]
 	var h := AmbushPlan.head(d, s, ue, v.size)
-	var slot := AmbushPlan.slot(d, i)
+	var slot := AmbushPlan.slot(d, AmbushPlan.index_in_group(d, i))
 	var dir := AmbushPlan.dir_of(s, v.size)
 	var side := dir.orthogonal()
 	var back := slot.y + (_crowd.speed[i] - 1.0) * d.strag * 0.0

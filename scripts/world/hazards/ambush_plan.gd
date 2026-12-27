@@ -6,14 +6,36 @@ static func groups(ev: BattleEventData) -> int:
 	return ev.sweep.strokes.size()
 
 
+## 군사 수 합.
+static func total(d: AmbushSceneData) -> int:
+	var n := 0
+	for k in d.group_sizes:
+		n += k
+	return n
+
+
 ## 군사 i의 무리 번호.
 static func group_of(d: AmbushSceneData, i: int) -> int:
-	return i / maxi(d.cols * d.rows, 1)
+	var acc := 0
+	for g in d.group_sizes.size():
+		acc += d.group_sizes[g]
+		if i < acc:
+			return g
+	return maxi(d.group_sizes.size() - 1, 0)
 
 
-## 군사 i의 무리 안 자리: x = 옆(화면 폭 몫, 가운데 0), y = 머리 뒤(화면 높이 몫, 아래쪽 +).
-static func slot(d: AmbushSceneData, i: int) -> Vector2:
-	var k := i % maxi(d.cols * d.rows, 1)
+## 군사 i가 제 무리 안에서 몇 번째인지.
+static func index_in_group(d: AmbushSceneData, i: int) -> int:
+	var acc := 0
+	for g in d.group_sizes.size():
+		if i < acc + d.group_sizes[g]:
+			return i - acc
+		acc += d.group_sizes[g]
+	return 0
+
+
+## 무리 안 k번째 군사의 자리: x = 옆(화면 폭 몫, 가운데 0), y = 머리 뒤(화면 높이 몫, 아래쪽 +).
+static func slot(d: AmbushSceneData, k: int) -> Vector2:
 	var c := k % d.cols
 	var r := k / d.cols
 	return Vector2((c - (d.cols - 1) * 0.5) * d.lane_gap, r * d.row_gap)
