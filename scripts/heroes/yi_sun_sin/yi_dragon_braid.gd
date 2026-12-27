@@ -253,7 +253,7 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	var join := braid.join if segs > 0 else 0.0  # 몸을 그릴 때만: from이 꼬리
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
-	var low := r * data.rise_from
+	var low := maxf(r * data.rise_from, braid.start_out)  # 12-27: 영웅 몸 한가운데가 아니라 몸 밖에서 나온다
 	var tall := head_px().y
 	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
 	var out := reach + tall * braid.out_k - amp_out + amp_out * sin(YiBraidData.at(braid.ang, n, i))
@@ -264,10 +264,11 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	for k in segs + 1:
 		var p := lerpf(from, to, float(k) / maxi(segs, 1))
 		var up := smoothstep(0.0, 1.0, p / rise)
+		var sway := maxf(up, braid.start_sway)  # 처음부터 마리끼리 맞은편에서 갈라진다 (둘 180도, 셋 120도, 넷 90도)
 		var near := lerpf(braid.tight, 1.0, smoothstep(0.0, 1.0, (h - p) / braid.tight_len))
 		if join > 0.0:
 			near *= smoothstep(0.0, 1.0, (p - from) / join)
-		var rad := lerpf(lerpf(low, r, up) + amp * up * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
+		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
 		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
 	return at
 
