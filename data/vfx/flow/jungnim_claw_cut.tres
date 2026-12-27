@@ -16,3 +16,4 @@ leaves = 5
 leaf_px = 21.0
 leaf_fly = 140.0
 leaf_life = 0.5
+rough = 1.0

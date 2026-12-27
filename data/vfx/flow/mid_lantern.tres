@@ -19,3 +19,4 @@ leaf_px = 12.0
 leaf_fat = 0.5
 leaf_fly = 170.0
 leaf_life = 0.9
+rough = 1.0
