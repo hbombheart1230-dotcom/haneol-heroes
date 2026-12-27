@@ -191,9 +191,9 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 [sub_resource type="Resource" id="Mod_ink_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"width"
-op = 1
-value = 1.2
+property = &"reach_add"
+op = 0
+value = 0.17
 
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")

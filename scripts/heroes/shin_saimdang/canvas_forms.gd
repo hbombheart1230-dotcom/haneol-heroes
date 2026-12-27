@@ -1,7 +1,7 @@
 class_name CanvasForms
 extends RefCounted
-## 화폭 변형 (32): 완성의 작은 화폭(twin) 대신, 큰 화폭의 마지막 조임과 먹 휘감김이 끝난 자리에서
-## 풀리는 화폭 (unroll_ratio): 안으로 감겼던 먹이 반대로 풀리며 바깥 끝까지 휩쓴다. 먹의 앞이 지나는 적마다 한 번 맞고 졸병은 바깥으로 튄다.
+## 화폭 변형 (32): 화폭의 마지막 조임이 끝난 자리에서
+## 풀리는 화폭 (unroll_ratio): 닫힌 화폭의 먹이 풀리며 바깥 끝까지 휩쓴다. 먹의 앞이 지나는 적마다 한 번 맞고 졸병은 바깥으로 튄다.
 ## 조이는 화폭 (clamp_ratio): 풀림의 정반대. 먹 획 셋이 가장 센 적의 둘레를 돌며 감겨 들고, 다 조여진 순간 크게 죈다. 바로 곁의 적은 BESIDE 몫.
 ## 피해는 물리 틱(TickDelay)으로, 때와 자리는 그림(SaCanvasFormFx)과 같은 셈.
 
@@ -20,6 +20,13 @@ static func on(s: CanvasSkill) -> bool:
 	return s.unroll_ratio > 0.0 or s.clamp_ratio > 0.0
 
 
+## 밀리는 적인가: 대장·중장, 붙박이 물체(깃발·방패·목책·필살 답 물체 = 밀림 배율 0), 솟는 중·숨은 중·공중은 아니다.
+static func pushable(en: Enemy) -> bool:
+	if CritterSwat.is_boss_tier(en) or (en.data and en.data.knockback_scale <= 0.01):
+		return false
+	return not (AirJuggle.flying(en) or EnemyLeap.is_hidden(en) or SpawnEntry.rising(en))
+
+
 ## center에 화폭을 펼친 순간 부른다.
 static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) -> void:
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
@@ -27,9 +34,9 @@ static func after(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float) 
 	var host := ctx.player.get_parent()
 	var gen := CastLife.zone_of(ctx)  # 구역을 넘기면 남은 타를 내지 않는다
 	if s.clamp_ratio > 0.0:
-		TickDelay.after(host, s.delay + s.curl_secs * 0.8, func() -> void: _clamp(s, ctx, center, r, gen))
+		TickDelay.after(host, s.delay + s.form_gap, func() -> void: _clamp(s, ctx, center, r, gen))
 	else:
-		TickDelay.after(host, s.delay + s.curl_secs, func() -> void: _unroll(s, ctx, center, minf(r, s.reach_end()), gen))
+		TickDelay.after(host, s.delay + s.form_gap, func() -> void: _unroll(s, ctx, center, minf(r, s.reach_end()), gen))
 
 
 ## 풀리는 먹의 앞 (끝의 몫, 0~1). 처음에 확 나가 끝에서 눌러앉는다. 그림과 피해가 같이 쓴다.
@@ -69,7 +76,7 @@ static func _wash(ctx: SkillContext, center: Vector2, reach: float, k: float, dm
 		n += 1
 		var big := StrongestFoe.rank(en) >= 2
 		ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if big else dmg)
-		if is_instance_valid(en) and en.health.is_alive() and CanvasSwirl.draggable(en):
+		if is_instance_valid(en) and en.health.is_alive() and pushable(en):
 			ComboSteps.push_out(en, center, PUSH, 0.0)
 	return n
 
@@ -82,7 +89,7 @@ static func _clamp(s: CanvasSkill, ctx: SkillContext, center: Vector2, r: float,
 		return
 	SaCanvasFormFx.clamp_on(ctx, spot)
 	for en in ctx.enemies_in_radius(spot.at, spot.half):
-		if en != spot.foe() and en.health.is_alive() and StrongestFoe.rank(en) == 0 and CanvasSwirl.draggable(en):
+		if en != spot.foe() and en.health.is_alive() and StrongestFoe.rank(en) == 0 and pushable(en):
 			ComboSteps.push_out(en, spot.at, CLEAR, 0.0)
 	for i in BEATS.size():
 		var last := i == BEATS.size() - 1

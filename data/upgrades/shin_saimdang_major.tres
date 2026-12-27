@@ -91,23 +91,9 @@ form_of = &"charge"
 [sub_resource type="Resource" id="Mod_major_twin_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"twin"
+property = &"finish_ratio"
 op = 0
-value = 1.0
-
-[sub_resource type="Resource" id="Mod_major_twin_2"]
-script = ExtResource("3_mod")
-target = &"charge"
-property = &"curl_boss"
-op = 0
-value = -0.2
-
-[sub_resource type="Resource" id="Mod_major_twin_3"]
-script = ExtResource("3_mod")
-target = &"charge"
-property = &"damage_mult"
-op = 1
-value = 0.758
+value = 0.35
 
 [sub_resource type="Resource" id="Up_major_twin"]
 script = ExtResource("2_up")
@@ -124,7 +110,7 @@ icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
@@ -150,23 +136,9 @@ form_of = &"counter"
 [sub_resource type="Resource" id="Mod_ink_splash_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"wash_hit"
+property = &"finish_ratio"
 op = 0
-value = 1.0
-
-[sub_resource type="Resource" id="Mod_ink_splash_1"]
-script = ExtResource("3_mod")
-target = &"dash"
-property = &"wash_finale"
-op = 1
-value = 0.5
-
-[sub_resource type="Resource" id="Mod_ink_splash_2"]
-script = ExtResource("3_mod")
-target = &"dash"
-property = &"wash_burst"
-op = 0
-value = 1.7
+value = 0.35
 
 [sub_resource type="Resource" id="Up_ink_splash"]
 script = ExtResource("2_up")
@@ -182,7 +154,7 @@ icon = ExtResource("icon_ink_splash")
 color = Color(0.78, 0.8, 0.86, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0"), SubResource("Mod_ink_splash_1"), SubResource("Mod_ink_splash_2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0")])
 form_of = &"dash"
 
 [sub_resource type="Resource" id="Mod_major_focus_0"]

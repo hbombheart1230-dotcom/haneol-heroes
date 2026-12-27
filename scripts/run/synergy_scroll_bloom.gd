@@ -1,6 +1,6 @@
 class_name SynergyScrollBloom
 extends SynergyCall
-## 사임당 짝패 '피어난 그림' (32, 메인 12-26): 화폭(charge)이 작은 화폭·변형까지 다 끝나면 남은 먹이 큰 매화(counter) 한 송이로 피어나고, 터진 꽃잎이 가둔 적을 훑는다 (ScrollBloomFx).
+## 사임당 짝패 '피어난 그림' (32, 메인 12-26): 화폭(charge)이 변형까지 다 끝나면 남은 먹이 큰 매화(counter) 한 송이로 피어나고, 터진 꽃잎이 가둔 적을 훑는다 (ScrollBloomFx).
 ## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 꽃이 놓인 자리에서 화폭의 끝(reach_end) 안, 화면 안만, 타마다 다시 본다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
 ## 갇힌 적이 없으면 안 피고 잠기지도 않는다. delay = 화폭이 다 끝난 뒤로 늦는 초.
 
@@ -39,7 +39,7 @@ static func plain(s: PlumBlossomSkill, mult: float) -> PlumBlossomSkill:
 
 ## 걷을 먹: 화폭이 펼칠 때·조일 때·닫힐 때의 그림과 높은 단계에서 얹히는 그림.
 static func inks(s: CanvasSkill) -> Array:
-	var out: Array = [s.vfx_impact, s.beat_vfx, s.final_vfx, s._ink_only(s.beat_vfx), s._ink_only(s.final_vfx)]  # 완성은 베낀 그림으로 터진다
+	var out: Array = [s.vfx_impact, s.beat_vfx, s.final_vfx]
 	if s.vfx_impact and s.vfx_impact.stage_look:
 		for a in s.vfx_impact.stage_look.chosen():
 			out.append(a.vfx)
@@ -102,7 +102,7 @@ class BloomRun extends SkillRun:
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)
 		VfxClear.hurry(_inks, center, radius * 0.5, eff.clear_secs)
 		for n in ctx.player.get_parent().get_children():
-			if (n is CanvasSwirl or n is SaCanvasFormFx) and (n as Node2D).global_position.distance_to(center) <= radius:  # 마르던 먹 가닥도 함께
+			if n is SaCanvasFormFx and (n as Node2D).global_position.distance_to(center) <= radius:  # 마르던 먹 가닥도 함께
 				n.create_tween().tween_property(n, ^"modulate:a", 0.0, eff.clear_secs)
 		ScrollBloomFx.start(ctx, center, radius, foes, late, _open.bind(ctx, center, end))
 		var rake := BeatHits.start(ctx, center, foes, plum.damage, plum.beats, plum.beat_interval, plum.beat_last_weight, false, plum.beat_sfx, Callable(), late,
