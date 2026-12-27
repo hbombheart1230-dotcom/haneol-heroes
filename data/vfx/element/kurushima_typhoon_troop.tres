@@ -3,6 +3,7 @@
 ; 명량 중장·정예 태풍 (12-27, 대장과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 12-21에 이 무대만 빠져 옛 그림이 나오던 것.
 ; 대장 벌에서 폭·갈래·머무는 시간만 줄임: 예고 모임 · 베기 한 획(판정 끝에서 멈춤) · 둘레(고리 판정만) · 내려찍기 · 돌진 길 한 획 · 당기기. 새 그림 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_typhoon.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png" id="t_band"]
@@ -153,6 +154,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [resource]
 script = ExtResource("1_set")
 element = &"typhoon"
+move_ramp = ExtResource("r_move")
 cone = SubResource("Cone")
 ring = SubResource("Ring")
 slam = SubResource("Slam")

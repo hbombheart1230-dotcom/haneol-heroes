@@ -59,15 +59,14 @@ func test_new_ramps_colours() -> void:
 				assert_bool(h < 27.0 or h > 250.0).override_failure_message("%s %s 색상 %.0f" % [n, c, h]).is_false()
 
 
-## 무대 원소가 있는 전장은 정예·중장의 기술 그림이 그 원소 띠로 물든다. 예고 꾸밈은 물들이지 않는다.
+## 열두 전장 모두 정예·중장의 기술 그림이 그 원소 띠로 물든다. 예고 꾸밈은 물들이지 않는다.
 func test_stage_elements_tint_borrowed_moves_only() -> void:
 	var shot := EnemyAttackData.new()
 	shot.kind = EnemyAttackData.Kind.SHOOT
 	shot.move_tag = &"원1"
 	for id: String in STAGES:
 		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
-		if el == null:
-			continue
+		assert_object(el).override_failure_message(id).is_not_null()
 		assert_object(el.move_ramp).override_failure_message(id).is_not_null()
 		assert_str(el.move_ramp.resource_path.get_file()).override_failure_message(id).is_equal("element_%s.tres" % el.element)
 		EnemyFxSet.stage_now = el
