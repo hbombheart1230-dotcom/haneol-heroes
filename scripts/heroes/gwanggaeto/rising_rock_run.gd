@@ -38,7 +38,7 @@ func _targets() -> Array[Enemy]:
 				fx = null
 	if -left >= time and foe != null:
 		var here := StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
-		var hit := foe if here.has(foe) else StrongestFoe.of(StrongestFoe.fair(here, center))  # 새로 고르는 것은 화면 안
+		var hit := foe if here.has(foe) else StrongestFoe.of(here)  # 자리는 이미 정해졌다: 바위에 닿은 적이면 화면 밖이라도
 		if hit:
 			out.append(hit)
 	return out

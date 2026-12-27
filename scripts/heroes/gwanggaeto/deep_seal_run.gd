@@ -47,17 +47,12 @@ func _standing() -> bool:
 
 ## 고른 적이 먼저 쓰러졌거나 자리를 떴다: 찍히기 전이면 닿는 데서, 찍힌 뒤면 찍힌 자리에서 다시 고른다. 없으면 아무도 안 박힌다.
 func _again() -> void:
-	_aim(StrongestFoe.of(_here() if spot.is_finite() else StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, skill.radius)), center, skill.reach_end())))
+	_aim(StrongestFoe.of(_reached() if spot.is_finite() else StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, skill.radius)), center, skill.reach_end())))
 	if sunk and is_instance_valid(fx):  # 꺼지는 사이 바뀌었다: 새 적을 묶는다
 		fx.hold_for(_hold(), mine)
 
 
-## 찍힌 자리에서 다시 고를 수 있는 적 (화면 안).
-func _here() -> Array[Enemy]:
-	return StrongestFoe.fair(_reached(), center, skill.reach_end())
-
-
-## 찍힌 자리에서 맞는 적 (거리만).
+## 찍힌 자리에서 맞는 적 (거리만: 자리는 이미 정해졌으니 화면 밖이라도).
 func _reached() -> Array[Enemy]:
 	return StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center, skill.reach_end())
 
