@@ -42,7 +42,7 @@
 [sub_resource type="Resource" id="T_sweep"]
 script = ExtResource("2_attack")
 sweep_side = -1
-kind = 3
+kind = 6
 move_name = "해적칼 쓸기"
 counter_cue = true
 momentum_big = true
@@ -50,35 +50,45 @@ anim = &"attack2"
 live_anim = &"l_sweep"
 trigger_range = 340.0
 windup = 0.95
-radius = 310.0
-angle_degrees = 140.0
 damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+length = 500.0
+width = 180.0
+band_tilt_deg = -10.0
+band_ahead = 215.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="T_sweep2b"]
 script = ExtResource("2_attack")
 sweep_side = -1
-kind = 3
+kind = 6
 move_name = "해적칼 쓸기"
 anim = &"attack2"
 live_anim = &"l_sweep"
 trigger_range = 340.0
 windup = 0.95
-radius = 310.0
-angle_degrees = 140.0
 damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+length = 500.0
+width = 180.0
+band_tilt_deg = -10.0
+band_ahead = 215.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="T_sweep2"]
 script = ExtResource("2_attack")
 sweep_side = -1
-kind = 3
+kind = 6
 move_name = "해적칼 쓸기"
 counter_cue = true
 momentum_big = true
@@ -86,8 +96,6 @@ anim = &"attack2"
 live_anim = &"l_sweep"
 trigger_range = 340.0
 windup = 0.95
-radius = 310.0
-angle_degrees = 140.0
 damage = 20
 cooldown = 1.6
 recovery = 0.35
@@ -95,6 +103,13 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("T_sweep2b")
 follow_gap = 0.35
+length = 500.0
+width = 180.0
+band_tilt_deg = -10.0
+band_ahead = 215.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="T_snare"]
 script = ExtResource("2_attack")

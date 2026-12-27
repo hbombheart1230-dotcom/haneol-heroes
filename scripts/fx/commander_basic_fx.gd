@@ -25,6 +25,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return FlowRibbonFx.cone(f.fx, flow, e.global_position, aim, d.radius, d.angle_degrees, side) != null
 	if d.swept():  # 가로로 쓰는 띠 (12-24): 칼이 가는 쪽으로 띠를 따라 한 획 — 찌르기용 끝 조각 대신 (EnemyAttackFx.strike가 여기서 끝낸다)
 		var ax := d.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, aim)
+		if flow.bow > 0.0:
+			return FlowLineFx.sweep(f.fx, flow, ax[0], ax[1], float(ax[2]), aim) != null
 		var way := (ax[1] as Vector2) - (ax[0] as Vector2)
 		return FlowLineFx.line(f.fx, flow, ax[0], way.normalized(), way.length(), float(ax[2])) != null
 	if d.kind == EnemyAttackData.Kind.THRUST:

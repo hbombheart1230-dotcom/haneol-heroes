@@ -24,6 +24,8 @@ extends Resource
 @export_group("꼴")
 ## 띠 깊이 = 판정 반지름의 몫 (안쪽으로). 대장의 베기는 영웅의 베기보다 커야 한다.
 @export var thick: float = 0.62
+## 가로·비스듬한 띠에서 바깥 가장자리가 휘는 정도 (띠 폭의 몫, 33): 가운데가 판정 끝에 닿고 양 끝은 안으로. thick와 더해 1 이하면 늘 띠 안. 0 = 곧은 줄.
+@export var bow: float = 0.0
 @export var hair_k: float = 1.0
 ## 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람).
 @export var cover: float = 0.0

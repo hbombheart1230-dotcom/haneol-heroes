@@ -26,6 +26,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_band.tres" id="flow_band"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -196,6 +197,7 @@ keep_art = true
 mark_cone = false
 cone = SubResource("Cone")
 cone_flow = ExtResource("flow_sweep")
+sweep_flow = ExtResource("flow_band")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
