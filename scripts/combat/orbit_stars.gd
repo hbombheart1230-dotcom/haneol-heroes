@@ -7,7 +7,7 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 46.0
+var tail_px: float = 32.0
 var tail_from: float = 0.05  # 획의 머리는 별 그림 바로 뒤에 붙는다 (라디안, tail은 별부터 끝까지)
 var tail_faint: float = 0.85  # 오래 켜져 있는 그림: 영웅과 적 예고를 가리지 않게 옅게
 var _tails: MeshInstance2D
@@ -52,7 +52,7 @@ func _draw() -> void:
 		draw_texture_rect(star_art, Rect2(_glyph_at(i, n) - s * 0.5, s), false, Color(1, 1, 1, fade))
 
 
-## 붓 획을 도는 길을 따라 휘어 별마다 뒤에 붙인다 (33: 세종의 마른 붓 한 획. 길이가 짧아 갈래를 내면 불꽃처럼 보인다). 별이 몇이든 그물 하나, 그리기 한 번. 도는 것은 그물을 돌린다.
+## 붓 획을 도는 길을 따라 휘어 별마다 뒤에 붙인다 (33: 별에서 가장 굵고 털마다 다른 길이로 빠지는 획. 붓 그림은 배가 불러 노란 잎으로 보였다). 별이 몇이든 그물 하나, 그리기 한 번. 도는 것은 그물을 돌린다.
 func _make_tails(n: int) -> void:
 	const SEG := 12
 	var ways: Array[PackedVector2Array] = []
@@ -63,6 +63,6 @@ func _make_tails(n: int) -> void:
 		ways.append(way)
 	_tails = MeshInstance2D.new()
 	_tails.mesh = SjBrushMesh.ribbons(ways)
-	_tails.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "thick": tail_px * 0.5, "heat": 0.25, "faint": 0.0})
+	_tails.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "thick": tail_px * 0.5, "heat": 0.3, "hairs": 5.0, "faint": 0.0})
 	_tails.show_behind_parent = true  # 별이 꼬리 앞에
 	add_child(_tails)
