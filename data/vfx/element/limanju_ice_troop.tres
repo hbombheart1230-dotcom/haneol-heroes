@@ -3,6 +3,8 @@
 ; 4군 여진 중장·정예 얼음 (12-21, 이만주와 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 서릿발 모임 · 내려찍기 얼음 송곳.
 ; 부채꼴(cone)·둘레(ring)는 비움 — 정예 그림을 그대로 두고 붓으로 그어지게만 (그림 그대로 규칙). 그림 갈아 끼우기 없음.
 
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tip_ice.tres" id="tip_ice"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_ice.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -63,6 +65,11 @@ dust_tint = Color(0.9, 0.95, 1, 0.9)
 script = ExtResource("1_set")
 element = &"ice"
 move_ramp = ExtResource("r_move")
+tint_rest = true
+snug = true
+thrust_long = 1.55
+tip_hits = Array[ExtResource("s_hit")]([ExtResource("tip_ice")])
+tip_hit_k = PackedFloat32Array(1.8)
 slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(110, 34)

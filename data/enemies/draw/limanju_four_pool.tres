@@ -92,6 +92,7 @@ live_anim = &"l_leap"
 trigger_range = 200.0
 windup = 0.95
 radius = 110.0
+resource_name = "draw_hunt_slam"
 damage = 25
 cooldown = 1.7
 recovery = 1.1
