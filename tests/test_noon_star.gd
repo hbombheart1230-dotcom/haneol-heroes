@@ -211,6 +211,11 @@ func test_the_light_hands_over_to_the_star() -> void:
 	var fx := run.fx
 	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(0, fx.drop_at()))).is_less(1.0)
 	assert_float(run.eff.bud_time).is_greater(0.0)
+	for i in run.eff.stars:  # 작은 별은 한 방보다 늦지 않고 (큰 별이 마지막), 곧게, 맞는 넓이 안에 앉는다
+		assert_float(fx.span(i).y).is_less_equal(fx.land_at())
+		assert_float(fx.span(i).y - fx.span(i).x).is_greater(0.05)
+		assert_float(fx.fall(i, fx.span(i).x).x).is_equal_approx(fx.fall(i, fx.span(i).y).x, 0.01)
+		assert_float(fx.seat(i).length()).is_less(fx.star.radius)
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 	run.cancel()
 

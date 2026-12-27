@@ -18,9 +18,9 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var light_px: float = 22.0
 ## 별이 솟는 획의 끝에서 맺히는 시간 (초, 떨어지기 전).
 @export var bud_time: float = 0.06
-## 갈라져 떨어지는 작은 별 수 (첫 별이 센 적에게), 하나씩 늦는 시간 (초), 둘레에 앉는 자리 (맞는 넓이의 몫), 둘레 별의 크기 (첫 별의 몫).
+## 갈라져 떨어지는 작은 별 수 (첫 별이 센 적에게), 하나씩 어긋나는 시간 (초, 첫 별이 마지막), 둘레에 앉는 자리 (맞는 넓이의 몫), 둘레 별의 크기 (첫 별의 몫).
 @export var stars: int = 6
-@export var star_late: float = 0.025
+@export var star_late: float = 0.015
 @export var star_spread: float = 0.62
 @export var star_small: float = 0.7
 ## 떨어진 별이 땅에 박혀 남는 시간 (초).

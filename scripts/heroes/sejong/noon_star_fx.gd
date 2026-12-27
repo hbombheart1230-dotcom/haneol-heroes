@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(ctx.player) and not ctx.player.is_dead():
 			_land()
 	queue_redraw()
-	if _t >= land_at() + eff.star_late * (eff.stars - 1) + eff.star_stay or _t >= _out + eff.trail_time:
+	if _t >= land_at() + eff.star_stay or _t >= _out + eff.trail_time:
 		queue_free()
 
 
@@ -139,8 +139,14 @@ func seat(i: int) -> Vector2:
 	return Vector2.ZERO if i == 0 else Vector2.from_angle(start + TAU * i / (eff.stars - 1)) * star.radius * eff.star_spread * Vector2(1.0, 0.7)
 
 
+## 별 i가 떨어지기 시작하는 때와 닿는 때: 둘레의 작은 별이 하나씩 먼저 내리고, 첫 별이 한 방의 순간에 마지막으로 박힌다 (그림의 끝 = 맞는 때).
+func span(i: int) -> Vector2:
+	return Vector2(drop_at(), land_at()) if i == 0 else Vector2(drop_at() + eff.star_late * (i - 1), land_at() - eff.star_late * (eff.stars - i))
+
+
 func fall(i: int, t: float) -> Vector2:
-	var k := clampf((t - drop_at() - eff.star_late * i) / eff.fall_time, 0.0, 1.0)
+	var s := span(i)
+	var k := clampf((t - s.x) / maxf(s.y - s.x, 0.01), 0.0, 1.0)
 	return seat(i) + aim + eff.sky * (1.0 - k * k)
 
 
@@ -154,14 +160,14 @@ func _draw() -> void:
 	var on := _t >= born and gone < 1.0
 	if on:
 		for i in eff.stars:  # 닿은 별의 꼬리는 바로 걷힌다: 남으면 막대로 보였다
-			if _t > drop_at() + eff.star_late * i and _t < land_at() + eff.star_late * i:
-				_add(tails, func(t: float) -> Vector2: return fall(i, t), drop_at(), eff.light_px, 1.0, false)
+			if _t > span(i).x and _t < span(i).y:
+				_add(tails, func(t: float) -> Vector2: return fall(i, t), span(i).x, eff.light_px, 1.0, false)
 	tails.flush(self)
 	if not on:
 		return
 	var grow := minf((_t - born) / eff.bud_time, 1.0)
 	for i in eff.stars:
-		var k := clampf((_t - land_at() - eff.star_late * i) / eff.star_stay, 0.0, 1.0)  # 닿으면 그 자리에 박혀 잠깐 남는다
+		var k := clampf((_t - span(i).y) / eff.star_stay, 0.0, 1.0)  # 닿으면 그 자리에 박혀 잠깐 남는다
 		StarTail.star(self, star.orbit_art, fall(i, _t), Vector2.ONE * star.orbit_art_px * (1.0 if i == 0 else eff.star_small) * lerpf(0.35, 1.0, grow) * (1.0 - 0.3 * k), Color(1, 1, 1, grow * (1.0 - k * k * k)))
 
 
@@ -170,4 +176,4 @@ func _add(tails: StarTail, path: Callable, from: float, px: float, fade: float, 
 	for q in 12:
 		line.append(path.call(maxf(_t - eff.trail_time * long * q / 11.0, from)))
 	if line[0].distance_squared_to(line[11]) > 4.0:
-		tails.add(line, px, fade, both)
+		tails.add(line, px, fade, both, StarTail.GOLD)
