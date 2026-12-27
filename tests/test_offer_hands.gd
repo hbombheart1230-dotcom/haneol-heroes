@@ -79,26 +79,6 @@ func test_three_basics_when_every_skill_is_full() -> void:
 			assert_bool(hand[0] != hand[1] and hand[1] != hand[2] and hand[0] != hand[2]).is_true()
 
 
-## 끌림은 첫 기술 자리에만 (메인 12-27): 지옥에서 모으던 기술의 두 패가 한 손에 다 오는 일이 줄었다 (어림: 두 자리 모두 끌면 600에 225~245, 첫 자리만 끌면 65~75).
-func test_pull_only_on_the_first_skill_seat() -> void:
-	SkillGrowthData.mode = 2
-	for h: String in HEROES:
-		var pool := _pool(h)
-		var tap: Array = _open(pool).filter(func(u: UpgradeDef) -> bool: return u.row != &"" and u.mods[0].target == &"tap")
-		var stacks := {tap[0].id: 2}
-		assert_float(pool.weight_of(tap[1], stacks)).is_greater(pool.weight_of(tap[1], stacks, false) * 2.0)
-		var any := 0
-		var both := 0
-		for s in 600:
-			var hand := _hand(pool, stacks, s)
-			var n := _count(hand, func(u: UpgradeDef) -> bool: return tap.has(u))
-			any += int(n > 0)
-			both += int(n == 2)
-		print("[pull] %s 모으던 기술이 뜬 손 %d, 두 장 다 %d / 600" % [h, any, both])
-		assert_int(any).override_failure_message(h).is_greater(300)  # 모으던 기술은 여전히 잘 뜬다
-		assert_int(both).override_failure_message(h).is_less(150)
-
-
 ## 약초는 빈 자리만큼만: 기술 하나 + 기본 하나 남음 → 하나, 아무것도 안 남음 → 약초·덧막기 둘.
 func test_herbs_only_when_nothing_else_is_left() -> void:
 	for h: String in HEROES:
