@@ -126,21 +126,21 @@ func _enemy(path: String, level: int) -> Enemy:
 
 func test_lead_aim_reaches_enemy_only_for_plain_melee_at_the_right_level() -> void:
 	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
-	soldier._melee_context()
+	EnemyMeleeContext.apply(soldier)
 	assert_float(soldier.attack.lead_k).is_greater(0.0)  # 보통부터 켜짐
 	var archer := _enemy("res://data/enemies/jurchen_archer.tres", 0)
-	archer._melee_context()
+	EnemyMeleeContext.apply(archer)
 	assert_float(archer.attack.lead_k).is_equal(0.0)  # 원거리는 영향 없음
 	var elite := _enemy("res://data/enemies/elite_warrior.tres", 2)
-	elite._melee_context()
+	EnemyMeleeContext.apply(elite)
 	assert_float(elite.attack.lead_k).is_equal(0.0)  # 정예는 영향 없음
 	var ring := _enemy("res://data/enemies/waegun_soldier.tres", 0)
 	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
-	ring._melee_context()
+	EnemyMeleeContext.apply(ring)
 	assert_float(ring.attack.lead_k).is_equal(0.0)  # 대형 구성원은 줄을 지킨다
 	for heavy in ["res://data/enemies/waegun_heavy.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/heavy.tres"]:
 		var h := _enemy(heavy, 0)
-		h._melee_context()
+		EnemyMeleeContext.apply(h)
 		assert_float(h.attack.lead_k).is_equal(0.0)  # 중장·무거운 적은 앞질러 조준 안 함
 
 
@@ -202,7 +202,7 @@ func test_enemy_passes_level_cooldown_and_hero_speed_to_its_brain() -> void:
 	var e := _enemy("res://data/enemies/waegun_soldier.tres", 1)
 	e.target = p
 	e.attack._cooldown = 1.5
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 	assert_int(e.brain.level).is_equal(1)
 	assert_float(e.brain.ready_in).is_equal_approx(1.5, 0.001)
 	assert_vector(e.brain.hero_vel).is_equal(Vector2(120, 0))  # 이 줄이 빠지면 ㉮㉰가 게임에서 조용히 꺼진다
@@ -232,15 +232,15 @@ func test_walkup_starts_windup_beyond_range_and_arrives_with_the_strike() -> voi
 
 func test_walkup_walks_during_windup_only_for_light_melee() -> void:
 	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
-	soldier._melee_context()
+	EnemyMeleeContext.apply(soldier)
 	assert_float(soldier.attack.walkup_bonus).is_greater(0.0)
 	for other in ["res://data/enemies/jurchen_archer.tres", "res://data/enemies/waegun_heavy.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/elite_warrior.tres"]:
 		var e := _enemy(other, 0)
-		e._melee_context()
+		EnemyMeleeContext.apply(e)
 		assert_float(e.attack.walkup_bonus).is_equal(0.0)  # 궁수·중장·딱정벌레·정예는 영향 없음
 	var ring := _enemy("res://data/enemies/waegun_soldier.tres", 0)
 	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
-	ring._melee_context()
+	EnemyMeleeContext.apply(ring)
 	assert_float(ring.attack.walkup_bonus).is_equal(0.0)  # 대형 구성원은 줄을 지킨다
 	soldier.attack.state = EnemyAttack.State.WINDUP
 	soldier.attack.walkup_px = 60.0
