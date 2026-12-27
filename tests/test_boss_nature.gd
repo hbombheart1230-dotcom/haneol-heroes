@@ -45,10 +45,10 @@ func test_sets() -> void:
 		assert_object(e.gather).is_not_null()
 		# 그림은 그대로: 부채꼴·둘레 획(그림을 갈아 끼움)·갈아 끼우기 없음
 		assert_object(e.cone).is_null()
-		if boss == "oidang":  # 배 튕기기만 둘레 이끼 획 (33): 그림이 없던 공격이라 갈아 끼운 것이 없다, 몸 아래로
-			assert_bool(e.ring != null and e.ring.ring_under and e.ring_moves == PackedStringArray(["draw_belly_bump"])).is_true()
-		else:
-			assert_object(e.ring).is_null()
+		# 둘레 획은 그림이 없던 공격에만, 몸 아래로 (배 튕기기 · 욕심 떨치기, 33)
+		assert_bool(e.ring != null and e.ring.ring_under and not e.ring_moves.is_empty()).override_failure_message(boss).is_true()
+		for mv in e.ring_moves:
+			assert_bool(mv in ["draw_belly_bump", "greed_shrug"]).override_failure_message(mv).is_true()
 		assert_object(e.cone_art).is_null()
 		assert_object(e.ring_art).is_null()
 		# 새 그림 (12-21 enemy_art_rules): 갈아 끼우는 본은 모두 제 그림과 결이 있다 (그림 없는 본 = 결만)

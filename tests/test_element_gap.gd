@@ -42,10 +42,17 @@ func test_the_shrug_has_a_ring_stroke() -> void:
 		assert_object(el.ring).override_failure_message(b).is_not_null()
 		assert_object(el.ring.body_tex).override_failure_message(b).is_not_null()
 		assert_bool(el.ring_moves.has("greed_shrug")).override_failure_message(b).is_true()
-		assert_float(el.ring.ring_span.y).is_less_equal(1.0)  # 판정 둘레 밖으로 안 나간다
+		assert_float(el.ring.ring_span.y).is_less_equal(1.0)  # 획 가운데가 판정 둘레까지
 
 
+## 돌진 둘은 띠를 덮는 눈 획 하나, 다른 대장의 제 띠만큼만 남는다.
 func test_galdahap_charges_leave_a_snow_stroke() -> void:
 	var fx := load("res://data/vfx/enemy/galdahap_fx.tres") as EnemyFxSet
 	for f: String in ["charge_slam", "far_single"]:
-		assert_object(BossElementFx.own_band(fx, load("res://data/enemies/draw/galdahap/%s.tres" % f))).override_failure_message(f).is_not_null()
+		var s := BossElementFx.own_band(fx, load("res://data/enemies/draw/galdahap/%s.tres" % f))
+		assert_object(s).override_failure_message(f).is_not_null()
+		var n := auto_free(Node2D.new()) as Node2D
+		add_child(n)
+		var drawn := ElementStrokeFx.band(n, s, Vector2.ZERO, Vector2.RIGHT, 450.0, 100.0)
+		assert_object(drawn).is_not_null()
+		assert_float(drawn.life()).is_less_equal(0.351)

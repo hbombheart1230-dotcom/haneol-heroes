@@ -9,6 +9,7 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t_plow"]
 [ext_resource type="Resource" path="res://data/vfx/flow/galdahap_axe.tres" id="sweep_flow"]
 [ext_resource type="Resource" path="res://data/vfx/motion/slam_burst.tres" id="mo_slam"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -252,7 +253,7 @@ tip_w = 0.3
 tint = Color(0.96, 0.96, 0.94, 0.95)
 grow = 1.15
 ring_under = true
-start_k = 0.0
+start_k = 0.35
 draw_on = 0.24
 hold = 0.02
 dry = 0.18
@@ -269,19 +270,22 @@ dust_by_tier = PackedInt32Array(6, 6, 7, 8, 9)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="OwnBand"]
-; 먼 돌진·돌진 내려찍기 (33): 돌진 띠를 따라 눈발 한 획, 몸 → 띠 끝. 바닥 자국 한 장뿐이라 어디를 지나갔는지 안 남았다.
+; 먼 돌진·돌진 내려찍기 (33): 돌진 띠를 눈 쓸린 한 획이 몸 → 띠 끝으로 덮고 꼬리부터 지워진다. 띠 표시(band/galdahap)와 같은 붓과 세 색.
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_snow")
-tint = Color(0.94, 0.96, 0.98, 0.95)
+body_tex = ExtResource("t_plow")
+body_color = Color(0.827, 0.886, 0.914, 1)
+rim_color = Color(0.133, 0.196, 0.227, 1)
+light_color = Color(1, 1, 1, 1)
+tint = Color(1, 1, 1, 1)
 tail_w = 0.9
-tip_w = 0.5
+tip_w = 0.6
 tail_chase = 0.17
 grow = 1.0
 under_bodies = true
 start_k = 0.5
 draw_on = 0.18
 hold = 0.12
-dry = 0.12
+dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
