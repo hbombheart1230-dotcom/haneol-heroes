@@ -99,6 +99,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(maxi(n - 1 - maxi(extra_cuts, 0), 1))), 1)  # 칼 수가 늘면 한 칼 피해는 그대로 (총 피해가 칼 수만큼 늘어난다, 패 v4 '잔칼'이 정말 한 번 더 맞게)
 	var last := maxi(dmg - small * (n - 1 - maxi(extra_cuts, 0)), 1)  # 큰 칼은 원래 몫 그대로 (잔칼이 늘어도 줄지 않는다, 12-25 검토)
+	_row_seen = {}
+	_row_n = n
+	_row_small = small
 	var run := YiStormRun.begin(ctx, self, center, dir, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
@@ -205,6 +208,11 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
+var _row_seen: Dictionary = {}  ## 이번 시전에서 적마다 맞은 잔 칼 수
+var _row_n: int = 0
+var _row_small: int = 1
+
+
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
@@ -215,12 +223,11 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		if look and look.crescent and not is_line() and n > 2:  # 12-27: 그려진 줄까지의 적만 (쌓인 데 전부, 먼 적은 뒤쪽 줄부터)
 			var total := gap * (n - 1)
 			var dist := (en.global_position - center).length()
-			var m := YiCrescentFx.hits_at(self, dist, n, total)
-			if m <= 0 or dist > YiCrescentFx.row_reach(self, cut_times(n, total)[k], n, total):
-				continue
-			share = maxi(roundi(dmg * pow(float(n - 1) / float(m), look.crescent.far_pow)), 1)  # 덜 맞는 먼 적은 한 번을 더 세게 (총 피해는 전과 같게)
+			if dist > YiCrescentFx.row_reach(self, cut_times(n, total)[k], n, total):
+				continue  # 아직 줄이 닿지 않은 먼 적: 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
 		_hold(en, k, gap, n)
-		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
+		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):
+			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -287,6 +294,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
+		_wave_catch_up(ctx, en)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
@@ -298,6 +306,18 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	_finish_wave(ctx, center, dir, 0)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
+
+
+## 줄이 늦게 닿아 못 맞은 잔 칼 수만큼, 끝의 큰 파도가 지나가는 동안 이어 맞는다 (타 수·총 피해를 전과 같게, 12-27).
+func _wave_catch_up(ctx: SkillContext, en: Enemy) -> void:
+	if look == null or look.crescent == null or is_line() or _row_n < 3:
+		return
+	var missing := (_row_n - 1) - int(_row_seen.get(en.get_instance_id(), 0))
+	var step := look.crescent.catch_s / maxf(missing, 1.0)
+	for i in maxi(missing, 0):
+		TickDelay.after(ctx.player, step * (i + 1), func() -> void:
+			if is_instance_valid(en) and is_instance_valid(ctx.player) and not ctx.player.is_dead():
+				ctx.hit(en, _vs(en, _row_small), false, HitReaction.Power.LIGHT))
 
 
 ## 완성의 먼저 스치는 획: 보이는 자리(반경 × pre_k, 막타가 훑는 각) 안 적을 막타 몫의 pre_share만큼 벤다.

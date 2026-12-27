@@ -27,7 +27,7 @@ extends Resource
 @export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
 @export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
 @export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
-@export var far_pow: float = 1.5  ## 멀리 선 적은 덜 맞는 만큼보다 더 세게 (총 피해를 32의 0.95~1.15에 맞춤, 12-27)
+@export var catch_s: float = 0.14  ## 못 맞은 잔 칼을 끝의 큰 파도가 이 초 동안 이어 맞는다
 @export var keep_rows: int = 3  ## 또렷하게 남는 줄 수 (새 줄이 그어지면 이만큼 앞 줄은 걷힘)
 @export var fold_s: float = 0.2  ## 걷히는 초
 @export var row_gap_k: float = 0.7  ## 띠 폭 ≤ 줄 간격 × 이 값
