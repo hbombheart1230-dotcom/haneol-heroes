@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 	if _wait <= 0.0 and ctx:
 		_wait += TICK
 		for en in ctx.enemies_in_radius(global_position, radius):
-			if not en.health.is_alive() or ctx.out_of_sight(en) or depth(SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, sweep)) <= 0.0:
+			if not en.health.is_alive() or depth(SweepRun.delay_of(global_position, en.global_position, start_ang, dir_sign, sweep)) <= 0.0:
 				continue
 			if BossBreak.immune(en):
 				if _gauged.has(en.get_instance_id()):

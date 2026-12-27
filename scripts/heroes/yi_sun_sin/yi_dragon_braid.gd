@@ -36,6 +36,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		fx.free()
 		return null
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
+	fx.paint_palette()
 	fx.lift(b.over_z, 0.0, 0.0)  # 마리마다의 때는 over가 정한다
 	if fx.all_at_once:
 		TickDelay.after(ctx.player, b.bite_all, func() -> void: Feedback.shake(b.shake_all))
@@ -118,8 +119,16 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
+## t초의 절대 z: 도는 첫 동안은 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
+func layer_z(t: float) -> int:
+	if t < braid.behind_s:
+		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	return 5
+
+
 func _process(delta: float) -> void:
 	super(delta)
+	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
 	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
 		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
 		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
@@ -130,11 +139,30 @@ func _process(delta: float) -> void:
 func over(i: int, t: float) -> bool:
 	if not line.is_empty():
 		return t >= hit_at - braid.over_before and t < hit_at + braid.over_after
-	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
+	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
 
 
 func _col() -> Color:
 	return data.tint
+
+
+## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
+func paint_palette() -> void:
+	var m := material as ShaderMaterial
+	if m == null:
+		return
+	m.set_shader_parameter("strands", 1.0)
+	for k in 3:
+		m.set_shader_parameter("pal_d%d" % (k + 1), braid.pal_dark[k])
+		m.set_shader_parameter("pal_l%d" % (k + 1), braid.pal_light[k])
+		m.set_shader_parameter("pal_c%d" % (k + 1), braid.pal_cut[k])
+
+
+## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
+func show_at(i: int) -> float:
+	if all_at_once:
+		return bite_at(i)
+	return bite_at(n - 1) - braid.bite_step * (n - 1 - i)
 
 
 ## i째 용이 무는 시각(초).
@@ -163,11 +191,12 @@ func last_bite() -> float:
 
 ## 한 마리의 몸 굵기(px).
 func body_px() -> float:
-	return data.body_width * size_k * wide_k * YiBraidData.of(braid.thin, n)
+	return maxf(data.body_width * size_k * wide_k * YiBraidData.of(braid.thin, n), braid.body_floor)
 
 
 func head_px() -> Vector2:
-	return data.head_size * size_k * YiBraidData.of(braid.head_k, n) * wide_k / braid.body_k[0]
+	var s := data.head_size * size_k * YiBraidData.of(braid.head_k, n) * wide_k / braid.body_k[0]
+	return s * maxf(data.head_min_w / maxf(s.x, 1.0), 1.0)  # 이목구비가 읽히는 크기 아래로는 줄지 않는다
 
 
 ## 가운데 줄에서 흔들리는 폭(px).
@@ -190,7 +219,7 @@ func strand_p(i: int, t: float) -> float:
 	if p <= e:
 		return p
 	var te := from + e * data.sweep_time
-	var q := clampf((t - te) / maxf(bite_at(i) - te, 0.001), 0.0, 1.0)
+	var q := clampf((t - te) / maxf(show_at(i) - te, 0.001), 0.0, 1.0)
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 
@@ -232,9 +261,9 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	var join := braid.join if segs > 0 else 0.0  # 몸을 그릴 때만: from이 꼬리
 	var amp := swing()
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
-	var low := r * data.rise_from
+	var low := maxf(r * data.rise_from, braid.start_out)  # 12-27: 영웅 몸 한가운데가 아니라 몸 밖에서 나온다
 	var tall := head_px().y
-	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
+	var amp_out := minf(tall * braid.lane_k * 0.5 * (n - 1), reach * braid.spread_k * 0.5)  # 12-28: 반지름으로 벌어지는 폭은 닿는 끝의 spread_k 안 (안쪽 머리가 영웅 얼굴·뒤로 안 감)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
 	var out := reach + tall * braid.out_k - amp_out + amp_out * sin(YiBraidData.at(braid.ang, n, i))
 	var rise := maxf(data.rise, 0.001)
 	var part := maxf(braid.part, 0.001)
@@ -243,10 +272,11 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	for k in segs + 1:
 		var p := lerpf(from, to, float(k) / maxi(segs, 1))
 		var up := smoothstep(0.0, 1.0, p / rise)
+		var sway := maxf(up, braid.start_sway)  # 처음부터 마리끼리 맞은편에서 갈라진다 (둘 180도, 셋 120도, 넷 90도)
 		var near := lerpf(braid.tight, 1.0, smoothstep(0.0, 1.0, (h - p) / braid.tight_len))
 		if join > 0.0:
 			near *= smoothstep(0.0, 1.0, (p - from) / join)
-		var rad := lerpf(lerpf(low, r, up) + amp * up * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
+		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
 		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
 	return at
 
@@ -297,8 +327,8 @@ func _draw() -> void:
 			var u := skin_u((1.0 - v) * long, w, long / BODY_SEGS)
 			pts.append(at - nn)
 			pts.append(at + nn)
-			uvs.append(Vector2(u, 0.0))
-			uvs.append(Vector2(u, 1.0))
+			uvs.append(Vector2(u, float(i) + 0.01))  # y의 정수 몫 = 가닥 번호 (셰이더 strands)
+			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
 			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
 			c.a = col.a
@@ -329,8 +359,13 @@ func _heads(on: Node2D, up: bool) -> void:
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).
 func head_turn(i: int, h: float) -> float:
 	var way := (strand_at(i, h + 0.01, h) - strand_at(i, h - 0.01, h)).angle()
-	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(braid.fan_deg) * sin(YiBraidData.at(braid.ang, n, i))
+	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(YiBraidData.of(braid.bite_fan, n)) * sin(YiBraidData.at(braid.ang, n, i))
 	return lerp_angle(way, ahead, smoothstep(0.3, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
+
+
+## 머리 그림 네 모서리 (그대로: 변환은 draw_set_transform이 한다).
+static func quad(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
 func _head(on: Node2D, i: int, col: Color) -> void:
@@ -354,5 +389,12 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		var o := s * data.head_rim_size
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
 			Color(data.head_rim, data.head_rim.a * col.a))
-	on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+	if i == 0 or material == null:
+		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+	else:  # 둘째부터는 색표 가닥 번호를 UV에 실어 같은 그림에 다른 색 (셰이더 strands)
+		var r := Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s)
+		var pts := quad(r)  # 위 draw_set_transform이 이미 걸려 있다: 모서리를 또 곱하면 머리가 두 배로 밀려 목에서 떨어진다 (12-28)
+		var uvs := PackedVector2Array([Vector2(0, i + 0.01), Vector2(1, i + 0.01), Vector2(1, i + 0.99), Vector2(0, i + 0.99)])
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pts, PackedColorArray([col, col, col, col]), uvs, PackedInt32Array(),
+			PackedFloat32Array(), data.head_tex.get_rid())
 	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

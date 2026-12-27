@@ -56,10 +56,14 @@ func _draw() -> void:
 		return
 	var c: Vector2 = e.get_meta(PilsalRange.CENTER)
 	var dir := (c - e.global_position).normalized() if c.distance_squared_to(e.global_position) > 1.0 else Vector2.DOWN
-	var a := e.global_position + dir * e.body_radius * EnemySprite.look(e) * 0.8  # 몸 가장자리부터 (몸을 덮지 않게, astra 1차 '가림')
+	var view := PilsalAnswerSpots.view_rect()
+	var half := e.body_radius * EnemySprite.look(e) * 0.8
+	var a := e.global_position + dir * body_edge(half, PilsalIceSink._tall(e) * BODY_K, dir)  # 몸 그림 끝부터 (몸에 묻히지 않게)
+	if view.has_area() and not view.has_point(a):
+		a = e.global_position + dir * half
 	var reach := e.attack.data.length if e.attack.data and e.attack.data.length > 0.0 else 0.0
-	var b := e.global_position + dir * maxf(reach, e.global_position.distance_to(c) + 60.0)  # 돌진 길이 끝까지 (12-20 영상: 영웅까지만이면 몸에 가려 짧음)
-	b = in_sight(a, b, PilsalAnswerSpots.view_rect())
+	var b := e.global_position + dir * maxf(reach, maxf(e.global_position.distance_to(c) + 60.0, e.global_position.distance_to(a) + MIN_LONG))  # 돌진 길이 끝까지 (12-20 영상: 영웅까지만이면 몸에 가려 짧음)
+	b = in_sight(a, b, view)
 	var head := a.lerp(b, k)
 	var full := stop >= 1.0 and now >= to_t
 	var halted := stop < 1.0 and k >= stop - 0.001
@@ -81,6 +85,17 @@ func _draw() -> void:
 	if full:  # 빛: 다 찬 순간 길 전체 한지·금빛 한 번, 그 뒤 옅은 금빛이 남는다 (창 열림 동안)
 		var u := clampf((now - to_t - HOLD_T) / FLASH_T, 0.0, 1.0)
 		InkPaint.along(self, InkPaint.STROKE, a, b, W * lerpf(1.9, 0.8, u), Color(LIGHT, lerpf(0.95, 0.5, u)))
+
+
+## 순수: 발밑에서 dir 쪽으로 몸 그림이 끝나는 거리. 몸은 발 위로 서 있어 위로 달릴 때는 키만큼 떨어져야 한다 —
+## 반지름만 쓰면 위로 차오르는 붓의 앞 절반이 시마즈 몸 위에 겹쳐 안 읽혔다 (33).
+static func body_edge(half: float, tall: float, dir: Vector2) -> float:
+	if dir.y >= 0.0:
+		return half
+	return maxf(half, minf(tall / maxf(-dir.y, 0.001), half / maxf(absf(dir.x), 0.001)))
+
+
+const BODY_K := 0.9  # 그림 키 가운데 몸이 차는 몫
 
 
 ## 순수: 띠 끝을 화면 안으로 — 길이 화면 밖까지 뻗으면 다 찬 순간이 안 보였다 (12-24 영상). 너무 짧아지지는 않게 (MIN_LONG).

@@ -19,6 +19,8 @@ const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), pr
 @export_range(0.5, 1.1) var cover: float = 1.0
 ## 이만큼(초)은 금 없는 온전한 얼음이다가 한꺼번에 깨진다 (0 = 생기며 깨짐).
 @export var snap: float = 0.0
+## 판의 몸이 제 색으로 차는 몫 (0 = 옅은 서리, 1 = 짙은 얼음).
+@export_range(0.0, 1.0) var solid: float = 0.0
 @export_group("양옆에서 솟았다 부서지는 조각")
 ## 조각 사이 px (0 = 없음), 높이 px (작은 것 ~ 큰 것).
 @export var shard_gap: float = 0.0

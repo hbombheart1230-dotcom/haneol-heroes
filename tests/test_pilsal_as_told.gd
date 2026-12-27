@@ -103,3 +103,13 @@ func test_shimazu_bar_ends_on_screen() -> void:
 		assert_bool(view.has_point(q)).override_failure_message(str(deg)).is_true()
 		assert_float(a.distance_to(q)).is_greater(149.0)
 	assert_vector(PilsalCounterFill.in_sight(Vector2.ZERO, Vector2(100, 0), view)).is_equal(Vector2(100, 0))
+
+
+## 시마즈: 차오르는 붓은 몸 그림이 끝나는 곳에서 시작한다 — 위로는 키만큼, 옆·아래로는 반너비.
+func test_shimazu_bar_starts_past_the_body() -> void:
+	assert_float(PilsalCounterFill.body_edge(50.0, 200.0, Vector2.DOWN)).is_equal(50.0)
+	assert_float(PilsalCounterFill.body_edge(50.0, 200.0, Vector2.RIGHT)).is_equal(50.0)
+	assert_float(PilsalCounterFill.body_edge(50.0, 200.0, Vector2.UP)).is_equal_approx(200.0, 0.01)
+	for deg in range(180, 361, 10):
+		var g := PilsalCounterFill.body_edge(50.0, 200.0, Vector2.from_angle(deg_to_rad(deg)))
+		assert_float(g).is_between(50.0, 206.2)  # 몸 네모 안에서 가장 먼 모서리까지

@@ -248,4 +248,4 @@ func test_ally_lines_paint_no_floor_fill() -> void:
 			if d and d.side == BattleEventData.Camp.ALLY and d.shape != BattleEventData.Shape.CIRCLE and d.art == null:
 				n += 1
 				assert_vector(d.fill_alpha).override_failure_message(file).is_equal(Vector2.ZERO)
-	assert_int(n).is_equal(2)  # 신라 기병, 오죽헌 용꿈
+	assert_int(n).is_equal(1)  # 신라 기병 (33: 오죽헌 용꿈은 원 장면)
