@@ -183,3 +183,44 @@ func _run_off(rb: RunBuild, how: String) -> int:
 			run.tick(1.0 / 60.0)
 	VfxRng.reset()
 	return int((enemies[0] as Enemy).get_meta(&"raw"))
+
+
+## 고를 때만 화면 안: 고른 뒤 화면 밖이 된 적도 꽃잎·나비가 닿으면 맞는다. 처음부터 화면 밖이면 고르지 않는다 (사용자 12-27).
+func test_a_foe_that_slips_off_the_screen_is_still_hit() -> void:
+	var pair := SA.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sa_pair_ink")[0].effect as SynergyInkButterfly
+	for form: StringName in [SWEEP, &"critter_flutter", &"pair_ink"]:
+		for seen_first: bool in [true, false]:
+			enemies.clear()
+			var rb := _build(SA, {} if form == &"pair_ink" else {form: 1})
+			var root := _foe(Vector2(60, 0), SOLDIER)
+			var foe := _foe(Vector2(170, 0), SOLDIER)
+			var cam := Camera2D.new()
+			add_child(cam)
+			cam.make_current()
+			var half := get_viewport().get_visible_rect().size.x * 0.5
+			var hidden := Vector2(100.0 - half, 0)  # 오른쪽 끝이 100: root만 보인다
+			cam.global_position = Vector2.ZERO if seen_first else hidden
+			cam.reset_smoothing()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_bool(StrongestFoe.seen(foe)).is_equal(seen_first)
+			if form == SWEEP:
+				ctx.skill = rb.hero.kit.counter
+				PlumForms._leap(ctx.skill as PlumBlossomSkill, ctx, Vector2.ZERO, Vector2.ZERO)
+			elif form == &"pair_ink":
+				ctx.skill = rb.hero.kit.dash
+				pair.rise(ctx, PackedVector2Array([Vector2(-100, 0), Vector2(100, 0)]), Vector2.ZERO)
+			else:
+				ctx.skill = rb.hero.kit.tap
+				CritterForms.spread(ctx.skill as CritterSkill, ctx, root)
+			cam.global_position = hidden
+			cam.reset_smoothing()
+			for i in 75:
+				await get_tree().physics_frame
+			assert_bool(StrongestFoe.seen(foe)).is_false()
+			if seen_first or form != &"pair_ink":  # 먹에서 난 나비는 보이는 적을 겨눠 날고, 길에 걸린 적은 화면 밖이라도 맞는다
+				assert_int(int(foe.get_meta(&"n"))).override_failure_message("%s %s" % [form, seen_first]).is_equal(1 if seen_first else 0)
+			cam.free()
+			for e: Enemy in enemies:
+				e.free()
+			player.free()

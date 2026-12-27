@@ -127,7 +127,7 @@ func test_a_fallen_hero_ends_the_later_beats() -> void:
 	assert_int(_n(0)).is_equal(1)
 
 
-## 첫 타 뒤에 끝 밖으로 나간 적은 남은 타를 안 맞는다 (화면 밖도 같은 검사 StrongestFoe.fair).
+## 첫 타 뒤에 끝 밖으로 나간 적은 남은 타를 안 맞는다.
 func test_a_foe_gone_far_misses_the_later_beats() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(80, 30), SOLDIER]])
 	await _to_first_beat(run)

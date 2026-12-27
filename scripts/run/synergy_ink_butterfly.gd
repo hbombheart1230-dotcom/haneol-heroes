@@ -70,7 +70,7 @@ func rise(ctx: SkillContext, line: PackedVector2Array, home: Vector2) -> bool:
 	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
 		return false
 	var from := (line[0] + line[1]) * 0.5
-	var foes := hittable(ctx.enemies_in_radius(home, StrongestFoe.PICK), home)
+	var foes := StrongestFoe.in_sight(hittable(ctx.enemies_in_radius(home, StrongestFoe.PICK), home))  # 겨눌 때만 화면 안
 	if foes.is_empty():
 		return false
 	var dir := aim(from, foes, home)
@@ -111,9 +111,9 @@ static func lift_ink(ctx: SkillContext) -> int:
 	return n
 
 
-## 지금 칠 수 있는 적만 (home에서 340 안, 화면 안, 숨거나 무적이 아닌).
+## 지금 칠 수 있는 적만 (home에서 340 안, 화면 밖이라도, 숨거나 무적이 아닌).
 static func hittable(foes: Array[Enemy], home: Vector2) -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(foes), home).filter(func(e: Enemy) -> bool: return e.health.damageable and e.damage_mult() > 0.0)
+	return StrongestFoe.within(BeatHits.alive(foes), home).filter(func(e: Enemy) -> bool: return e.health.damageable and e.damage_mult() > 0.0)
 
 
 ## from에서 dir로 나는 길이: 그림도 home에서 340 안에서 끝난다. 순수 계산.

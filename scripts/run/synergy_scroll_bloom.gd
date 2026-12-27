@@ -93,7 +93,7 @@ class BloomRun extends SkillRun:
 			var en := w.get_ref() as Enemy
 			if en and en.health.is_alive() and en.health.damageable and en.damage_mult() > 0.0 and en.global_position.distance_to(center) <= radius * eff.reach_k:
 				foes.append(en)
-		foes = StrongestFoe.fair(foes, center, end)  # 화면 밖이거나 꽃에서 화폭의 끝(end) 넘게 멀면 안 친다 (놓는 기술 = 놓인 자리 기준, 메인 12-26)
+		foes = StrongestFoe.within(foes, center, end)  # 꽃에서 화폭의 끝(end) 넘게 멀면 안 친다. 화면 밖은 꽃잎이 닿으면 맞는다 (놓는 기술 = 놓인 자리 기준, 메인 12-26)
 		if foes.is_empty():
 			return
 		hits = foes.size()
@@ -109,6 +109,6 @@ class BloomRun extends SkillRun:
 			func(en: Enemy) -> float: return eff.boss_mult / maxf(eff.call_mult, 0.01) if StrongestFoe.rank(en) >= 2 else 1.0)
 		rake.can_hit = _open.bind(ctx, center, end)
 
-	## 지금 이 타가 들어가나: 영웅이 서 있고, 적이 화폭의 끝 안·화면 안.
+	## 지금 이 타가 들어가나: 영웅이 서 있고, 적이 화폭의 끝 안.
 	static func _open(en: Enemy, c: SkillContext, from: Vector2, far: float) -> bool:
-		return is_instance_valid(c.player) and not c.player.is_dead() and not StrongestFoe.fair([en] as Array[Enemy], from, far).is_empty()
+		return is_instance_valid(c.player) and not c.player.is_dead() and not StrongestFoe.within([en] as Array[Enemy], from, far).is_empty()
