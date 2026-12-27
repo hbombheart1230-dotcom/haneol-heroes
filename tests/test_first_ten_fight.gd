@@ -221,6 +221,7 @@ func test_lock_seal_opens_when_a_late_answer_confirms_the_purchase() -> void:
 
 
 func test_seal_hint_waits_while_a_new_hero_line_is_up() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var was := [GameSettings.hero_unlock_pending, GameSettings.hero_unlock_seen]
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.tips_enabled = true
@@ -236,6 +237,7 @@ func test_seal_hint_waits_while_a_new_hero_line_is_up() -> void:
 	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_true()
 	GameSettings.hero_unlock_pending = was[0]
 	GameSettings.hero_unlock_seen = was[1]
+	HeroUnlock.rules_override = null
 
 
 func test_a_real_defeat_fills_the_next_try_line() -> void:

@@ -45,6 +45,7 @@ func end() -> void:
 	Loc.apply(Loc.EN if _store[5] else Loc.KO)
 	RunRecords.recording = _store[6]
 	FullUnlock.rules_override = null
+	HeroUnlock.rules_override = null
 	SideMode.stop()
 	SideMode.ask_buy = &""
 	StageSelectTabs.choose(false)
@@ -72,6 +73,13 @@ static func fresh_memory() -> void:
 	StageSelectTabs.choose(false)  # 껐다 켜면 전장 갈래
 	SideMode.stop()
 	SideMode.ask_buy = &""
+
+
+## 순서대로 열기를 켠 규칙 (파일은 12-27부터 끔): 그 규칙 자체를 보는 시험이 HeroUnlock.rules_override에 넣는다.
+static func ordered() -> HeroUnlockOrder:
+	var r := (load(HeroUnlock.RULES_PATH) as HeroUnlockOrder).duplicate() as HeroUnlockOrder
+	r.enabled = true
+	return r
 
 
 static func hero(id: String) -> HeroData:
