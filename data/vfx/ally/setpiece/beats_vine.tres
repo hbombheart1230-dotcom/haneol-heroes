@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SetPieceActData" format=3]
 
-; 묵포도 넝쿨 (33): 예고 내내 멈칫 (넝쿨이 겨눈 자리에 그대로 서 있게), 감긴 적이 밀려나지 않게 첫 쓸기는 큰 타와 같은 때로 미룬다. 적장 멈칫은 예전 0.8초.
+; 묵포도 넝쿨 (33): 예고 내내 멈칫 (넝쿨이 겨눈 자리에 그대로 서 있게), 감긴 적이 밀려나지 않게 첫 쓸기는 큰 타와 같은 때로 미룬다. 적장도 감긴 채 큰 타까지 서 있다 (6 x 몫 0.5 x 기절 저항 0.5 = 1.5초. 예전 큰 타 뒤 1초 붙잡기 대신).
 [ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
 
 [resource]
@@ -8,7 +8,7 @@ script = ExtResource("1_a")
 first_u = -0.03
 first_time = 0.1
 omen_freeze = 1.6
-omen_commander = 0.8
+omen_commander = 6.0
 first_knock = false
 first_push = 150.0
 gust_push = 120.0

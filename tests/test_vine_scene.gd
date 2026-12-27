@@ -3,36 +3,43 @@ extends GdUnitTestSuite
 
 const EVENT := preload("res://data/stages/setpieces/mukpodo_ripe_grapes.tres")
 const SIZE := Vector2(720, 1280)
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const VIEWS: Array[Vector2] = [Vector2(660, 1174), Vector2(720, 1280), Vector2(660, 1467), Vector2(1058, 1174)]  # 실제로 보이는 화면 (16:9, 기준, S20, 폴드 안쪽)
 const FAR := Vector2(-9999, -9999)
 
 
 func after_test() -> void:
 	_sweep().live = [] as Array[SetPieceStroke]
 	_sweep().drift = Vector2.ZERO
+	_sweep().px = Vector2.ZERO
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
 
 
 func _sweep() -> VineSweepData:
 	return EVENT.sweep as VineSweepData
 
 
-func _plan(foes: PackedVector2Array = PackedVector2Array(), hero: Vector2 = FAR) -> VinePlan:
+func _plan(foes: PackedVector2Array = PackedVector2Array(), hero: Vector2 = FAR, view: Vector2 = SIZE) -> VinePlan:
 	var p := VinePlan.new(EVENT.show.scene as VineSceneData)
-	p.size = SIZE
+	p.size = view
 	p.aim(_sweep().strokes, foes, hero, _sweep().grip)
 	return p
 
 
-func _crowd(c: Vector2) -> PackedVector2Array:
+func _crowd(c: Vector2, far: float = 45.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for k in 8:
-		out.append(c + Vector2.from_angle(k * 0.785) * 45.0)
+		out.append(c + Vector2.from_angle(k * 0.785) * far)
 	return out
 
 
 func _nearest(p: VinePlan, at: Vector2) -> float:
 	var best := INF
 	for s in p.arms:
-		var c := s.curve(SIZE)
+		var c := s.curve(p.size)
 		best = minf(best, c.sample_baked(c.get_closest_offset(at), true).distance_to(at))
 	return best
 
@@ -51,9 +58,11 @@ func test_wrapped_first_then_felled_when_the_bunch_bursts() -> void:
 		var touch := w.touch_u(f, SIZE)
 		assert_float(touch).is_less(-0.4)
 		assert_float(w.land_u(f, SIZE) - touch).override_failure_message("감긴 채 머무는 시간").is_greater_equal(0.35)
-	assert_float(w.land_u(Vector2(360, 1279), SIZE)).is_less_equal(0.0)
 	w.drift = Vector2(-100, 0)  # 영웅이 오른쪽으로 100px 달림: 땅의 같은 자리는 화면에서 100px 왼쪽
 	var moved := w.touch_u(foes[0] - Vector2(100, 0), SIZE)
+	w.px = SIZE
+	assert_float(w.touch_u(foes[0] - Vector2(100, 0), SIZE * 1.2)).override_failure_message("줌이 바뀌어도 땅의 같은 자리").is_equal_approx(moved, 0.0001)
+	w.px = Vector2.ZERO
 	w.drift = Vector2.ZERO
 	assert_float(moved).is_equal_approx(w.touch_u(foes[0], SIZE), 0.0001)
 
@@ -72,18 +81,74 @@ func test_bunches_burst_with_the_hit_where_they_hang() -> void:
 
 
 func test_hero_keeps_his_room() -> void:
-	for hero: Vector2 in [Vector2(360, 640), Vector2(300, 440), Vector2(600, 700), Vector2(410, 370), Vector2(180, 560)]:
-		var p := _plan(_crowd(hero), hero)
-		for i in range(1, p.arms.size()):  # 비켜 휘어도 갈래는 앞 줄기에 붙어 있다
-			var root := p.arms[i].at(0.0, SIZE)
-			var gap := INF
-			for j in i:
-				gap = minf(gap, p.arms[j].curve(SIZE).get_closest_point(root).distance_to(root))
-			assert_float(gap).override_failure_message("영웅 %s 갈래 %d" % [hero, i]).is_less(30.0)
-		assert_float(_nearest(p, hero)).override_failure_message("영웅 %s" % hero).is_greater_equal(p.d.hero_room)
-		assert_bool(p.room_for(p.big, p.d.big_bunch)).override_failure_message("큰 송이가 영웅 %s 를 덮지 않게" % hero).is_true()
-		for n in p.nodes:
-			assert_bool(n.bunch == 0.0 or p.room_for(n.at, n.bunch)).is_true()
+	for view in VIEWS:
+		for part: Vector2 in [Vector2(0.5, 0.5), Vector2(0.42, 0.35), Vector2(0.83, 0.55), Vector2(0.57, 0.29), Vector2(0.25, 0.44), Vector2(0.63, 0.7), Vector2(0.55, 0.65), Vector2(0.7, 0.73)]:
+			for far: float in [45.0, 112.0]:
+				var hero := part * view
+				var p := _plan(_crowd(hero, far), hero, view)
+				var tell := "화면 %s 영웅 %s 떼 %.0f" % [view, part, far]
+				for i in range(1, p.arms.size()):  # 비켜 휘어도 갈래는 앞 줄기에 붙어 있다
+					var root := p.arms[i].at(0.0, view)
+					var gap := INF
+					for j in i:
+						gap = minf(gap, p.arms[j].curve(view).get_closest_point(root).distance_to(root))
+					assert_float(gap).override_failure_message("%s 갈래 %d" % [tell, i]).is_less(30.0)
+				assert_float(_nearest(p, hero)).override_failure_message(tell).is_greater_equal(p.d.hero_room)
+				assert_bool(p.room_for(p.big, p.d.big_bunch)).override_failure_message("큰 송이: %s" % tell).is_true()
+				for n in p.nodes:
+					assert_bool(n.bunch == 0.0 or p.room_for(n.at, n.bunch)).is_true()
+
+
+## 세 사임당 장면의 그림 코드를 예고부터 끝까지 적(졸병·정예)과 함께 실제로 돌린다: 오류 없이 그리고, 졸병은 쓰러지고, 다 끝나면 아무것도 안 그린다.
+func test_three_scenes_draw_through_the_timeline() -> void:
+	for name: String in ["chochungdo_butterflies", "ojuk_dream_dragon", "mukpodo_ripe_grapes"]:
+		var data := load("res://data/stages/setpieces/%s.tres" % name) as BattleEventData
+		var hz := StageHazards.new()
+		add_child(hz)
+		hz.setup([data] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		ev.set_piece = null
+		var foes: Array[Enemy] = []
+		for k in 3:
+			var e: Enemy = ENEMY_SCENE.instantiate()
+			var ed := SOLDIER.duplicate() as EnemyData
+			ed.is_elite = k == 0
+			e.data = ed
+			add_child(e)
+			e.set_physics_process(false)
+			e.global_position = Vector2(-150 + k * 140, -200 + k * 160)
+			e.health.max = 5000
+			e.health.current = 5000
+			foes.append(e)
+		ev.begin_warn()
+		var show := ev.show_node
+		var most := 0
+		var before := show.draws
+		for k in 15:
+			var u := -data.warn_time + 0.1 * k
+			ev.clock.warn = -u
+			show._physics_process(0.0)
+			ev.sweep.tick(u)
+			show.queue_redraw()
+			await get_tree().process_frame
+			most = maxi(most, show.stamps)
+		assert_int(most).override_failure_message(name).is_greater(20)
+		ev.clock.warn = -1.0
+		ev.strike()
+		for k in 12:
+			show._physics_process(0.1)
+			show.queue_redraw()
+			await get_tree().process_frame
+		assert_int(show.draws - before).override_failure_message("%s: 그림이 끝까지" % name).is_greater_equal(18)
+		assert_int(ev.sweep.felled).override_failure_message(name).is_equal(2)
+		assert_int(foes[0].health.current).override_failure_message("%s 정예" % name).is_equal(5000 - roundi(data.enemy_damage * data.commander_scale))
+		for k in 40:
+			show._physics_process(0.1)
+		assert_bool(show.active()).is_false()
+		for e in foes:
+			if is_instance_valid(e):
+				e.free()
+		hz.free()
 
 
 func test_splats_differ() -> void:

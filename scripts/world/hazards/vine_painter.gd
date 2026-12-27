@@ -51,6 +51,7 @@ func begin() -> void:
 	var hero: Node2D = show.ev.host.player if show.ev.host else null
 	plan.aim(w.strokes, at, hero.global_position - Vector2(0, d.hero_mid) - _o if hero else Vector2(-9999, -9999), w.grip)
 	w.live = plan.arms.duplicate()
+	w.px = v.size
 	w.drift = Vector2.ZERO
 	for pair in list:
 		var e := pair[0] as Enemy
@@ -131,7 +132,7 @@ func _node(i: int, u: float, bodies: Array[Rect2]) -> void:
 	var r: PackedFloat32Array = n.r
 	var at: Vector2 = _o + n.at
 	var fall := plan.fallen(n, u)
-	var short := reds.squat(i, at, n.bunch)
+	var short := reds.squat(i, at + Vector2(0, n.bunch), n.bunch)  # 송이는 아래로 매달린다: 발 = 맨 아래
 	var x := clampf((t - 0.06 - 0.1 * r[1]) / 0.28, 0.0, 1.0)
 	var open := 1.0 - pow(1.0 - x, 2.0) * (1.0 - 1.6 * x)  # 살짝 넘쳤다 제 크기로
 	if open > 0.0 and fall < 1.0:
@@ -155,7 +156,7 @@ func _node(i: int, u: float, bodies: Array[Rect2]) -> void:
 func _big(u: float, bodies: Array[Rect2]) -> void:
 	var at := _o + plan.big
 	if u < 0.0:
-		_bunch(BIG_KEY, at, d.big_bunch * reds.squat(BIG_KEY, at, d.big_bunch), clampf((u - d.big_from) / 0.35, 0.0, 1.0), -u, u * 6.0, bodies)
+		_bunch(BIG_KEY, at, d.big_bunch * reds.squat(BIG_KEY, at + Vector2(0, d.big_bunch), d.big_bunch), clampf((u - d.big_from) / 0.35, 0.0, 1.0), -u, u * 6.0, bodies)
 	else:
 		_burst(at + Vector2(0, d.big_bunch * 0.55), u, 77, 1.7, d.grains * 3, bodies)
 
@@ -165,13 +166,15 @@ func _bunch(key: int, at: Vector2, full: float, x: float, left: float, sway: flo
 	if x <= 0.0:
 		return
 	var ready := clampf(1.0 - left / 0.1, 0.0, 1.0)
-	var ink := _low if reds.is_low(key) or near_lead(at + Vector2(0, full * 0.5), bodies, BODY_CLEAR + full * 0.3, full * 0.5) else _top
+	var ink := _low if reds.is_low(key) or near_lead(at + Vector2(0, full), bodies, BODY_CLEAR + full * 0.3, full) else _top
 	_box(ink, "b", at, 0.2 * sin(sway) * x + ready * 0.1 * sin(show.u * 90.0), full * (1.0 - pow(1.0 - x, 3.0)) * (1.0 + 0.12 * ready), Vector2(0.5, 0.02), 1.0, 1.0)
 
 
 ## 터짐: 바닥의 먹 튐 하나 + 튀어 올랐다 떨어져 저마다 먹점이 되는 알.
 func _burst(at: Vector2, t: float, key: int, k: float, count: int, bodies: Array[Rect2]) -> void:
 	_mark(at, t, key, k)
+	if t >= 0.76:  # 알이 다 먹점이 되어 사라졌다
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = key * 7919 + d.seed_value
 	for j in count:

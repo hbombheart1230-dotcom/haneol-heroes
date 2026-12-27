@@ -5,6 +5,8 @@ extends RefCounted
 
 const SAMPLES := 28
 const ASIDE_TRIES := 12
+## 비켜 볼 차례: x = 적 떼로 당기는 몫, y = 1 가까운 쪽 / -1 반대쪽.
+const TRIES: Array[Vector2] = [Vector2(1, 1), Vector2(1, -1), Vector2(0.5, 1), Vector2(0.5, -1), Vector2(0, 1), Vector2(0, -1)]
 
 var d: VineSceneData
 var size := Vector2(720, 1280)
@@ -27,21 +29,46 @@ func aim(base: Array[SetPieceStroke], foes: PackedVector2Array, hero: Vector2, g
 	_place(grip)
 
 
+## 적 떼 쪽으로 당기고 영웅을 비켜 휜 줄기. 한 번에 안 비켜지면 (떼와 영웅이 겹친 자리) 반대쪽, 덜 당긴 길까지 차례로 재어 가장 나은 것을 쓴다.
 func _bent(s: SetPieceStroke, foes: PackedVector2Array, hero: Vector2) -> SetPieceStroke:
-	var way := s.duplicate() as SetPieceStroke
-	var pts := s.points.duplicate()
-	for i in range(2, pts.size() - 1):  # 앞 두 점은 갈래가 붙는 자리, 끝 점은 화면 밖
-		pts[i] = (pts[i] * size + pull(pts[i] * size, foes)) / size
-	way.points = pts
-	var out := PackedVector2Array()
-	for k in SAMPLES + 1:
-		out.append(way.at(float(k) / SAMPLES, size))
 	var room := d.hero_room + d.stem_width.x
-	_attach(out)
-	_step_aside(out, hero, room)
-	if _attach(out, 20.0):  # 영웅이 갈래목 곁이라 첫머리가 떨어졌다: 다시 붙이고 조금 덜 비킨다
-		_step_aside(out, hero, room * 0.85)
-	return _way(s, out)
+	var best: SetPieceStroke = null
+	var best_score := -INF
+	for want: Vector2 in TRIES:
+		var way := s.duplicate() as SetPieceStroke
+		var pts := s.points.duplicate()
+		for i in range(2, pts.size() - 1):  # 앞 두 점은 갈래가 붙는 자리, 끝 점은 화면 밖
+			pts[i] = (pts[i] * size + pull(pts[i] * size, foes) * want.x) / size
+		way.points = pts
+		var px := PackedVector2Array()
+		for k in SAMPLES + 1:
+			px.append(way.at(float(k) / SAMPLES, size))
+		_attach(px)
+		var from := px.duplicate()
+		_step_aside(px, hero, room, want.y)
+		if _attach(px, 20.0):  # 영웅이 갈래목 곁이라 첫머리가 떨어졌다: 다시 붙이고 조금 덜 비킨다
+			_step_aside(px, hero, room * 0.85, want.y)
+		var moved := 0.0
+		for k in px.size():
+			moved = maxf(moved, px[k].distance_to(from[k]))
+		var loose := _root_gap(px[0])
+		var done := _way(s, px)
+		var clear := done.curve(size).get_closest_point(hero).distance_to(hero)
+		var score := minf(clear, d.hero_room + 4.0) - maxf(moved - room * 2.2, 0.0) * 0.3 - maxf(loose - 25.0, 0.0)
+		if score > best_score:
+			best_score = score
+			best = done
+		if score >= d.hero_room + 1.0:
+			break
+	return best
+
+
+## 첫머리가 앞 줄기에서 떨어진 거리 (첫 줄기 = 0).
+func _root_gap(root: Vector2) -> float:
+	var gap := INF
+	for a in arms:
+		gap = minf(gap, a.curve(size).get_closest_point(root).distance_to(root))
+	return 0.0 if arms.is_empty() else gap
 
 
 func _way(s: SetPieceStroke, px: PackedVector2Array) -> SetPieceStroke:
@@ -69,7 +96,7 @@ func _attach(px: PackedVector2Array, slack: float = 0.0) -> bool:
 
 
 ## 영웅 둘레를 한쪽으로 크게 비켜 휜다 (점마다 밀면 양쪽으로 갈려 영웅을 가로지른다). 가장 가까운 자리를 둘레 밖으로 들어 올리기를 되풀이.
-func _step_aside(px: PackedVector2Array, hero: Vector2, room: float) -> void:
+func _step_aside(px: PackedVector2Array, hero: Vector2, room: float, turn: float) -> void:
 	var step := px[0].distance_to(px[1])
 	var out := Vector2.ZERO
 	for i in ASIDE_TRIES:
@@ -80,7 +107,7 @@ func _step_aside(px: PackedVector2Array, hero: Vector2, room: float) -> void:
 			return
 		if out == Vector2.ZERO:
 			out = (c.sample_baked(on + 3.0) - c.sample_baked(on - 3.0)).normalized().orthogonal()
-			if out.dot(v) < 0.0:
+			if out.dot(v) * turn < 0.0:
 				out = -out
 		var up := out.dot(v)
 		var lift := sqrt(maxf(room * room - v.length_squared() + up * up, 0.0)) - up
