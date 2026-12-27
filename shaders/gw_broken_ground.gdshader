@@ -178,7 +178,8 @@ void fragment() {
 			vec3 c = here;
 			float pale = fresh_soil * smoothstep(0.12, 0.35, dot(c, LUMA));  // 번지는 땅, 밝은 바닥: 들린 면이 둘레와 같은 색이라 녹아들었다. 더 밝히고 깨진 가장자리에 가는 밝은 붓 테 (메인 12-28)
 			float worn = texture(noise_tex, px / 150.0 + seed * 2.0).r;  // 붓의 눌림: 테가 굵어졌다 가늘어진다
-			float lit = mix(mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA))), 1.36, pale);
+			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
+			lit = max(lit, mix(lit, 1.36, pale));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
 			c = mix(c, soil.rgb * (0.5 + 0.45 * n), 0.6 * fresh_soil * rise * (1.0 - smoothstep(0.1, 0.4, dot(here, LUMA))));
 			float brim = 0.05 + 0.11 * smoothstep(0.3, 0.7, worn);
