@@ -10,13 +10,23 @@ static var _fit: Dictionary = {}
 static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false, n := 0, last_in := 0.0) -> Array:
 	var l := s.look.crescent
 	var p := place(s, center, dir, k, side, n)
+	if p.is_empty():
+		return p  # 줄이 시작되지 않는 칼
 	var pair := s.side_cuts > 0
 	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
 	var cd := dried(l.cut, dry)
 	if n > 0 and not side and not s.is_line():  # 가로 베기를 앞으로 쌓기: 앞서 그은 획은 남았다가, 막타가 그어진 뒤 가까운 줄부터 사라진다
 		cd = held(l.cut, last_in + l.stack_hold + k * l.stack_step, l.stack_dry)
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(_brush_cut(ctx, parent, l, cd, p, age), age))
+		var node := _brush_cut(ctx, parent, l, cd, p, age)
+		_aged(node, age)
+		if node and n > 0 and not side and not s.is_line():  # 앞 줄: 다음 줄이 그어질 때 60%, 그다음 40%로 옅어지며 남는다
+			var row_gap := gap * (n - 1) / float(rows(s, n))
+			var tw := node.create_tween()
+			tw.tween_interval(row_gap)
+			tw.tween_property(node, "modulate:a", 0.6, 0.04)
+			tw.tween_interval(row_gap)
+			tw.tween_property(node, "modulate:a", 0.4, 0.04))
 	return p
 
 
@@ -50,18 +60,52 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 	return [mid - along, mid + along, bend, out]
 
 
-## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): k째 잔 칼 = 영웅 앞 d 거리에서 부채를 가로지르는 살짝 휜 초승달 (왼→오, 다음은 오→왼).
-## 첫 줄은 영웅 바로 앞(row_near px), 줄 사이는 고르게, 막타(부채를 훑는 큰 획)가 맨 끝 줄. 폭 = 그 거리의 부채 폭.
-## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
+## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): 줄은 5 + 많이 한 장마다 1줄, 맨 끝은 막타의 큰 파도.
+## 잔 칼 n-1번 가운데 줄이 시작되는 칼에서만 그린다 (남는 칼은 영웅 둘레 몸 그림자가 맡음). 줄 j는 영웅 앞 row_near ~ 반경을 (R+1)칸으로 나눈 자리.
+static func rows(s: BladeStormSkill, n: int) -> int:
+	return clampi(5 + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
+
+
+## 잔 칼 k가 속한 줄 번호.
+static func row_of(k: int, n: int, r: int) -> int:
+	return mini(int(floor(k * r / float(maxi(n - 1, 1)))), r - 1)
+
+
+## 이 칼에서 줄이 새로 그어지나.
+static func is_row_start(k: int, n: int, r: int) -> bool:
+	return k == ceili(row_of(k, n, r) * (n - 1) / float(r))
+
+
+## 줄 j의 영웅으로부터 거리 (px).
+static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
+	return lerpf(l.row_near, s.radius, float(j) / r)
+
+
+## 칼 k의 판정이 닿는 거리: 그 줄까지 (쌓인 데 전부). 막타는 반경 전체.
+static func row_reach(s: BladeStormSkill, k: int, n: int) -> float:
+	if s.look == null or s.look.crescent == null or n < 3 or s.is_line():
+		return INF
+	var l := s.look.crescent
+	var r := rows(s, n)
+	return row_dist(s, l, row_of(k, n, r), r) + l.row_margin
+
+
+## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)]. 줄이 아닌 칼은 빈 배열.
 static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, k: int, n: int) -> Array:
-	var m := maxi(n - 2, 1)
-	var u := clampf(float(k) / m, 0.0, 1.0)
-	var d := lerpf(l.row_near, s.radius * l.row_far_k, u)
+	var r := rows(s, n)
+	if not is_row_start(k, n, r):
+		return []
+	var j := row_of(k, n, r)
+	var d := row_dist(s, l, j, r)
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
-	var bend := lerpf(l.row_bend.x, l.row_bend.y, u) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
-	if k % 2 == 1:
+	var mid := (a + b) * 0.5
+	var tilt := deg_to_rad(l.row_tilt) * (1.0 if j % 2 == 0 else -1.0) * lerpf(0.8, 1.0, _seq(j, 0.618034))  # 자로 댄 동심원이 되지 않게
+	a = mid + (a - mid).rotated(tilt)
+	b = mid + (b - mid).rotated(tilt)
+	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]
 

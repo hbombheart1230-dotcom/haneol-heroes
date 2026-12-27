@@ -212,6 +212,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		if not in_cone(center, dir, en.global_position):
 			continue
 		_hold(en, k, gap, n)
+		if (en.global_position - center).length() > YiCrescentFx.row_reach(self, k, n):
+			continue  # 12-27: 그려진 줄까지의 적만 (쌓인 데 전부, 먼 적은 뒤쪽 줄부터)
 		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
