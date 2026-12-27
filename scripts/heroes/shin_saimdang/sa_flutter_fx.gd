@@ -29,6 +29,8 @@ var _ring := Vector2.ZERO  ## 도는 타원 (반지름 둘)
 var _seats := PackedFloat32Array()
 var _from := Vector2.ZERO
 var _moved := -1.0
+var _was := Vector2.ZERO    ## 옮겨 앉기 전의 _ring
+var _bit: Array[int] = [0, 0]  ## 다무는 획마다: 0 아직, 1 다묾, -1 물 적이 없어 건너뜀
 
 
 static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size: float) -> SaFlutterFx:
@@ -79,6 +81,7 @@ static func _ring_of(half: float, size: float) -> Vector2:
 func move_to(p_foe: Node2D, half: float) -> void:
 	_from = global_position
 	_moved = _t
+	_was = _ring
 	foe = p_foe
 	_ring = _ring_of(half, sizes[0])
 
@@ -131,6 +134,11 @@ func _draw_low() -> void:
 	b.flush(_low, SaBrushBatch.LINE)
 
 
+## 물 적이 아직 서 있나.
+func _alive() -> bool:
+	return is_instance_valid(foe) and not foe.is_queued_for_deletion() and (not foe is Enemy or (foe as Enemy).health.is_alive())
+
+
 ## n번째 물기의 마지막 입이 닿는 때 (이 노드가 생긴 뒤 초).
 func snap_at(n: int) -> float:
 	return starts[-1] + fly + BITE * n
@@ -142,9 +150,11 @@ func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 		return
 	var k := clampf((age + SNAP) / SNAP, 0.0, 1.0)
 	var old := clampf(age / JAW, 0.0, 1.0)
-	var r := _ring * big
+	var left := _moved >= 0.0 and _t - age < _moved  # 옮겨 앉기 전에 다문 획은 물었던 그 적의 자리에 남는다
+	var r := (_was if left else _ring) * big
+	var spot := _from - global_position if left else Vector2.ZERO
 	for side: float in [-1.0, 1.0]:
-		var out := Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
+		var out := spot + Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
 		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * 0.34, 14)
 		SaThreadFx.hairs(b, hook, r.x * 0.4, func(u: float) -> float: return smoothstep(0.0, 0.2, u + 0.12) * (1.0 - 0.55 * u), clampf(old * 1.5 - 0.6, 0.0, 0.85), maxf(k, 0.12), 1.0 - old * old)
 
@@ -152,7 +162,10 @@ func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 func _draw() -> void:
 	var b := SaBrushBatch.new()
 	for n in 2:
-		_jaw(b, _t - snap_at(n), 1.0 if n == 0 else 1.25)
+		if _bit[n] == 0 and _t >= snap_at(n) - SNAP:
+			_bit[n] = 1 if _alive() else -1
+		if _bit[n] > 0:
+			_jaw(b, _t - snap_at(n), 1.0 if n == 0 else 1.25)
 	b.flush(self, SaBrushBatch.LINE)
 	b = SaBrushBatch.new()
 	for i in ways.size():

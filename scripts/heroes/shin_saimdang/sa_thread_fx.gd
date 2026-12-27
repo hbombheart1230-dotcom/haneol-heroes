@@ -78,7 +78,8 @@ func _draw_low() -> void:
 		var n := legs(threads[i])
 		var over := _t - n * LEG
 		var gone := clampf((over - TAUT) / WIPE, 0.0, 1.0)
-		var press := func(u: float) -> float: return (1.0 - PRESS + PRESS * (0.5 + 0.5 * cos(u * n * TAU))) * minf(0.35 + u * n, 1.0)
+		var knob := 0.0 if _loops(i) else PRESS
+		var press := func(u: float) -> float: return (1.0 - PRESS + knob * (0.5 + 0.5 * cos(u * n * TAU))) * minf(0.35 + u * n, 1.0)
 		hairs(b, _pulled(i, clampf(over / TAUT, 0.0, 1.0)), WIDE * (1.0 - 0.35 * gone), press, gone * 0.9, clampf(_t / (n * LEG), 0.0, 1.0), 1.0 - gone * gone)
 	b.flush(_low, SaBrushBatch.LINE)
 
@@ -95,31 +96,48 @@ func _pulled(i: int, tight: float) -> PackedVector2Array:
 ## 붓 한 획 (길의 from~to): 먹 바탕 위에 붓털 몇 올이 저마다 다르게 시작하고 끊겨, 매끈한 띠가 아니라 갈라진 붓결로 보인다.
 ## press(u) = 길의 u(0~1)에서 누른 굵기 몫. LINE으로 flush.
 static func hairs(b: SaBrushBatch, way: PackedVector2Array, wide: float, press: Callable, from: float, to: float, a: float) -> void:
-	var long := to - from
-	_strand(b, way, wide * 0.78, 0.0, press, from, to - long * SPLIT, Color(SaBrushBatch.INK, a))
+	if to - from < 0.01 or a <= 0.01:
+		return
+	var mid := PackedVector2Array()   # 자리와 (옆 방향 × 굵기)를 한 번만 셈하고, 가닥은 모두 이 표에서 읽는다
+	var side := PackedVector2Array()
+	var n := way.size() - 1
+	for i in n + 1:
+		var u := lerpf(from, to, float(i) / n)
+		var k: float = press.call(u)
+		mid.append(SaBrushBatch.along(way, u))
+		side.append((SaBrushBatch.along(way, u + 0.02) - SaBrushBatch.along(way, u - 0.02)).orthogonal().normalized() * wide * k)
+	_strand(b, mid, side, 0.0, 0.78, 0.0, 1.0 - SPLIT, n, Color(SaBrushBatch.INK, a))
 	for i in HAIRS.size():
 		var h := HAIRS[i]
 		var c := SaBrushBatch.INK if i < DARK else SaBrushBatch.LIGHT if i == HAIRS.size() - 1 else SaBrushBatch.VIOLET
-		_strand(b, way, wide * h.y, wide * h.x, press, from + long * h.z, to - long * h.w, Color(c, a))
+		_strand(b, mid, side, h.x, h.y, h.z, 1.0 - h.w, maxi(n / 2, 6), Color(c, a))
 
 
-static func _strand(b: SaBrushBatch, way: PackedVector2Array, wide: float, off: float, press: Callable, from: float, to: float, c: Color) -> void:
-	if to - from < 0.01 or c.a <= 0.01:
-		return
-	var n := way.size() - 1
+## 가닥 하나: 획의 from~to 몫, 옆으로 off, 굵기 wide (둘 다 획 폭의 몫), 마디 n.
+static func _strand(b: SaBrushBatch, mid: PackedVector2Array, side: PackedVector2Array, off: float, wide: float, from: float, to: float, n: int, c: Color) -> void:
 	var base := b.pts.size()
+	var last := mid.size() - 1
 	for i in n + 1:
 		var x := float(i) / n
-		var u := lerpf(from, to, x)
-		var k: float = press.call(u)
-		var side := (SaBrushBatch.along(way, u + 0.02) - SaBrushBatch.along(way, u - 0.02)).orthogonal().normalized()
-		var at := SaBrushBatch.along(way, u) + side * off * k
-		b.pts.append_array([at + side * wide * 0.5 * k, at - side * wide * 0.5 * k])
-		b.uvs.append_array([Vector2(x, 0.0), Vector2(x, 1.0)])
-		b.cols.append_array([c, c])
+		var f := lerpf(from, to, x) * last
+		var j := mini(int(f), last - 1)
+		var at := mid[j].lerp(mid[j + 1], f - j)
+		var out := side[j].lerp(side[j + 1], f - j)
+		b.pts.append(at + out * (off + wide * 0.5))
+		b.pts.append(at + out * (off - wide * 0.5))
+		b.uvs.append(Vector2(x, 0.0))
+		b.uvs.append(Vector2(x, 1.0))
+		b.cols.append(c)
+		b.cols.append(c)
 		if i > 0:
-			var j := base + i * 2
-			b.idx.append_array([j - 2, j - 1, j, j - 1, j + 1, j])
+			var q := base + i * 2
+			for v: int in [q - 2, q - 1, q, q - 1, q + 1, q]:
+				b.idx.append(v)
+
+
+## 홀로 선 적을 한 바퀴 돌아와 무는 줄인가 (가운데 자리에는 적이 없다).
+func _loops(i: int) -> bool:
+	return knots[i][0].is_equal_approx(knots[i][-1])
 
 
 ## 무는 순간: 줄을 가로질러 튀는 짧은 획 하나. 뒤로 갈수록 크고, 마지막 적이 가장 크다.
@@ -128,7 +146,7 @@ func _stitches() -> void:
 	for i in threads.size():
 		var w := threads[i]
 		var n := legs(w)
-		for k in range(1, n + 1):
+		for k in range(n if _loops(i) else 1, n + 1):
 			var age := (_t - k * LEG) / STITCH
 			if age < 0.0 or age >= 1.0:
 				continue
