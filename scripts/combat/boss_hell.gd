@@ -37,7 +37,7 @@ static func on_windup(e: Enemy) -> void:
 	if a == null or e.data == null or not DifficultyGate.hell(e.difficulty_mode):  # 지옥 수는 min_mode 2
 		return
 	e.set_meta(&"hell_turn_armed", false)
-	var own := a.data != null and not a._chain_hit and not a.is_shoot() and not BossFrenzySkill.is_move(a.data)  # 광폭 새 기술은 늦추지도 꺾지도 않음
+	var own := a.data != null and not a._chain_hit and not a.is_shoot() and not LateStop.special(e)  # 광폭 새 기술·필살은 늦추지도 꺾지도 않음
 	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
 		if t.kind == EnemyTraitData.Kind.FEINT_LATE:
 			var hit := own and t.feint_kinds.has(int(a.data.kind)) and not (t.feint_skip_root and a.data.root_time > 0.0)  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게)

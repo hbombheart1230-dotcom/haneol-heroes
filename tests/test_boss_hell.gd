@@ -101,6 +101,33 @@ func test_feint_hold_keeps_the_tell() -> void:
 	assert_int(a.state).is_not_equal(EnemyAttack.State.WINDUP)
 
 
+## 늦춤이 보인다 (33): 치기 0.25초 전에 그림의 시계가 0.3초 멎었다가 마저 찬다. 바닥 예고가 없는 지옥에서도 보이고, 잇달아 두 번은 안 늦춘다.
+func test_feint_is_seen_to_stop() -> void:
+	assert_float(LateStop.shown_left(0.8, 0.3, 0.25)).is_equal_approx(0.5, 0.001)
+	assert_float(LateStop.shown_left(0.5, 0.3, 0.25)).is_equal_approx(0.25, 0.001)
+	assert_float(LateStop.shown_left(0.3, 0.3, 0.25)).is_equal_approx(0.25, 0.001)
+	assert_float(LateStop.shown_left(0.1, 0.3, 0.25)).is_equal_approx(0.1, 0.001)
+	var e := _turner()
+	var t := EnemyTraitData.new()
+	t.kind = EnemyTraitData.Kind.FEINT_LATE
+	t.feint_kinds = PackedInt32Array([4])
+	t.feint_every = 1
+	e.data.traits = [t] as Array[EnemyTraitData]
+	for late: bool in [true, false, true]:  # 매번 늦추라 해도 하나 걸러
+		e.attack = EnemyAttack.new(e.attack.data)
+		_open(e, e.target as Player)
+		LateStop.settle(e)
+		assert_bool(e.attack.late_hold > 0.0).is_equal(late)
+		assert_bool(TellShowData.get_default().floor_visible(e.attack, 2)).is_equal(late)
+		var seen := 0
+		var was := -1.0
+		while e.attack.state == EnemyAttack.State.WINDUP:
+			seen += int(is_equal_approx(e.attack.windup_ratio(), was))
+			was = e.attack.windup_ratio()
+			e.attack.tick(1.0 / 60.0, Vector2(9999, 0), null)
+		assert_int(seen).is_between(17 if late else 0, 19 if late else 0)
+
+
 func test_turn_angle() -> void:
 	var t := EnemyTraitData.new()
 	var right := Vector2.RIGHT
@@ -161,7 +188,7 @@ func test_turn_waits_for_the_hero() -> void:
 	p.global_position = Vector2(300, 90)
 	_wind(e, 1.0 / 60.0)
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
-	assert_bool(TellShowData.get_default().floor_visible(e.attack, 1)).is_true()  # 꺾인 줄은 바닥 예고가 없는 판에도 보인다
+	assert_bool(TellShowData.get_default().floor_visible(e.attack, 2)).is_true()  # 꺾인 줄은 바닥 예고가 없는 판에도 보인다
 	assert_float(e.attack.aim_dir.angle()).is_equal_approx(Vector2(300, 90).angle(), 0.01)
 	assert_float(e.attack.windup_left()).is_greater_equal(0.45)
 	assert_int(int(e.get_meta(&"hell_turns", 0))).is_equal(1)
