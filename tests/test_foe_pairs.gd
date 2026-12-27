@@ -317,7 +317,8 @@ func test_no_pincer_while_the_hero_is_bound_or_just_freed() -> void:
 	assert_bool(pairs.live()).is_true()
 	_run(3.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
 	assert_int(a.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	player.cc_guard.root(b, 1.0, 0.0)
+	player.cc_guard = CcGuard.new()  # 영웅 틱이 멈춰 있어 앞 묶기의 버팀이 안 흐른다
+	assert_bool(player.cc_guard.root(b, 1.0, 0.0)).is_true()
 	var hp := player.health.current
 	_run(0.3)
 	assert_bool(pairs.live()).override_failure_message("도는 중에 묶였는데 협공이 이어졌다").is_false()
