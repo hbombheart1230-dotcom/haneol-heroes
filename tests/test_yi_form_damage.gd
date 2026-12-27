@@ -13,42 +13,62 @@ const SECS := 20.0  ## 한 번 쓴 값이 아니라 20초 동안 쓸 수 있을 
 const GOOD := {"sweep": {"떼": Vector2(1.15, 1.35), "대장": Vector2(0.65, 0.9)}, "focus": {"대장": Vector2(1.15, 1.35), "떼": Vector2(0.65, 0.9)}}
 
 
-func _mean(slot: String, target: String, form: StringName, base: bool) -> float:
+func _mean(slot: String, target: String, form: StringName, base: bool, secs: float) -> float:
 	var sum := 0.0
 	for sd: int in Lib.SEEDS:
-		var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, SkillRows.full(), SkillRows.full(), target, sd, form, base, SECS)
+		var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, SkillRows.full(), SkillRows.full(), target, sd, form, base, secs)
 		sum += r[0]
 	return sum / Lib.SEEDS.size()
 
 
-func _slot(slot: String) -> void:
+func _slot(slot: String, secs: float) -> void:
 	var table: Dictionary = {}
 	for target in ["떼", "대장"]:
-		table[target] = await _mean(slot, target, &"", true)
+		table[target] = await _mean(slot, target, &"", true, secs)
 	for f: Array in FORMS[slot]:
 		for target in ["떼", "대장"]:
-			var got := await _mean(slot, target, StringName(f[0]), false)
+			var got := await _mean(slot, target, StringName(f[0]), false, secs)
 			var k: float = got / maxf(table[target], 1.0)
 			var range_v: Vector2 = GOOD[f[1]][target]
-			print("[yi-form-dmg] slot=%s form=%s side=%s target=%s base=%.1f form_dmg=%.1f ratio=%.2f %s" % [slot, f[0], f[1], target, table[target], got, k, "OK" if k >= range_v.x and k <= range_v.y else "벗어남(%.2f~%.2f)" % [range_v.x, range_v.y]])
+			print("[yi-form-dmg] mode=%s slot=%s form=%s side=%s target=%s base=%.1f form_dmg=%.1f ratio=%.2f %s" % ["20s" if secs > 0.0 else "once", slot, f[0], f[1], target, table[target], got, k, "OK" if k >= range_v.x and k <= range_v.y else "벗어남(%.2f~%.2f)" % [range_v.x, range_v.y]])
 	assert_float(float(table["대장"])).is_greater(0.0)
 
 
 @warning_ignore("unused_parameter")
-func test_tap_forms(timeout := 1800000) -> void:
-	await _slot("tap")
+func test_tap_forms_once(timeout := 1800000) -> void:
+	await _slot("tap", 0.0)
 
 
 @warning_ignore("unused_parameter")
-func test_dash_forms(timeout := 1800000) -> void:
-	await _slot("dash")
+func test_tap_forms_20s(timeout := 1800000) -> void:
+	await _slot("tap", SECS)
 
 
 @warning_ignore("unused_parameter")
-func test_charge_forms(timeout := 1800000) -> void:
-	await _slot("charge")
+func test_dash_forms_once(timeout := 1800000) -> void:
+	await _slot("dash", 0.0)
 
 
 @warning_ignore("unused_parameter")
-func test_counter_forms(timeout := 1800000) -> void:
-	await _slot("counter")
+func test_dash_forms_20s(timeout := 1800000) -> void:
+	await _slot("dash", SECS)
+
+
+@warning_ignore("unused_parameter")
+func test_charge_forms_once(timeout := 1800000) -> void:
+	await _slot("charge", 0.0)
+
+
+@warning_ignore("unused_parameter")
+func test_charge_forms_20s(timeout := 1800000) -> void:
+	await _slot("charge", SECS)
+
+
+@warning_ignore("unused_parameter")
+func test_counter_forms_once(timeout := 1800000) -> void:
+	await _slot("counter", 0.0)
+
+
+@warning_ignore("unused_parameter")
+func test_counter_forms_20s(timeout := 1800000) -> void:
+	await _slot("counter", SECS)
