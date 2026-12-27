@@ -45,9 +45,14 @@ func note(en: Enemy, ch: String) -> void:
 			return
 	_gate[id] = now
 	pending.append({"at": now + skill.echo_wait, "pos": at})
+	var gen := CastLife.zone_of(ctx)  # 글자가 맞은 구역: 도는 고리는 영웅을 따라 넘어와 새 구역에서도 되울린다
 	for i in skill.echo_hits:
 		_left += 1
-		TickDelay.after(self, skill.echo_wait * (i + 1), _strike.bind(at, ch))
+		TickDelay.after(self, skill.echo_wait * (i + 1), func() -> void:
+			if CastLife.over(ctx, gen):
+				_left -= 1
+			else:
+				_strike(at, ch))
 
 
 func close() -> void:

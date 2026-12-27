@@ -47,7 +47,9 @@ func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stac
 	for i in stacks:
 		b.apply(_cards(b.hero)[id])
 	var def := b.hero.kit.get(slot) as SkillDef
-	def.vfx_level = SkillGrowthData.get_default().stage_from[stage]
+	var rowed := id != &"" and (_cards(b.hero)[id] as UpgradeDef).row != &""
+	if not rowed:  # 두 줄 패(넓게·많이)는 장 수가 모습 단계를 정한다 (SkillRows): 시험이 덮어쓰면 단계로 크기가 바뀌는 칼바람·울돌목이 안 바뀐 것으로 보인다
+		def.vfx_level = SkillGrowthData.get_default().stage_from[stage]
 	var hits := [0]
 	for i in FOES:
 		var d := (load(LEAD if i == 0 and lead else SOLDIER) as EnemyData).duplicate() as EnemyData

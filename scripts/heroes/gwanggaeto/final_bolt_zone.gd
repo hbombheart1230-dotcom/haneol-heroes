@@ -35,6 +35,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if over():
+		queue_free()
+		return
 	_age += delta
 	_next -= delta
 	if _next > 0.0 or ctx == null:

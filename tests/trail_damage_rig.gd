@@ -11,6 +11,7 @@ const PATH := 260.0  ## 내달린 길의 길이 (px, 끝 = 원점)
 var slot := &"dash"
 var cards := CARDS
 var chase := false  ## 졸병도 영웅을 쫓아 움직이고 친다 (영웅은 무적)
+var pinned := false  ## 첫 적을 선 자리에 붙들어 둔다 (타를 피하지 못한다: 다 맞았을 때의 피해)
 var run_seed := 3
 var _dealt := 0
 var _thunder := 0  # 변형 쪽만 맞다: 완성의 지대는 천둥이 다 치기 전에 돌기 시작한다
@@ -34,6 +35,11 @@ func _on_boss(form: StringName) -> Array:
 
 static func _sum(rows: Array) -> int:
 	return rows.reduce(func(n: int, r: Array) -> int: return n + int(r[0]), 0)
+
+
+## 다 맞은 자리의 피해: 자리 여덟의 합은 대장이 어느 타를 피했나에 0.8~1.25배로 흔들린다 (12-26). 합은 24자리로 잴 때만 본다.
+static func _best(rows: Array) -> int:
+	return rows.reduce(func(n: int, r: Array) -> int: return maxi(n, int(r[0])), 0)
 
 
 ## form = 변형 패 (빈 이름이면 완성). walk = 영웅이 걷는 속도 (대장이 쫓아온다).
@@ -90,6 +96,8 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 		await get_tree().physics_frame
 		_clock += DT
 		player.global_position += walk * DT
+		if pinned:
+			enemies[0].global_position = foes[0][0]
 		if not run.finished:
 			run.tick(DT)
 		for e: Enemy in enemies:

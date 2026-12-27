@@ -90,7 +90,8 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 					assert_int(sum["dmg"]).is_greater(last["dmg"])
 					assert_float(float(sum["dmg"]) / CROWD_29[i]).is_between(1.3, 2.0)
 				if hand == "완성" and ground == "중장떼":  # 큰 벌레가 중장병에 묶여도 졸병은 29만큼 (메인 12-26)
-					assert_float(float(sum["dmg"]) / BESIDE_HEAVY_29[i]).is_between([0.85, 1.0][i], [1.2, 1.6][i])
+					# 매화 위쪽 1.6 → 1.75 (12-27 메인): 발묵·화폭 크기·채움이 바뀌어 졸병이 밀려나는 자리가 달라짐 (두 값만 f3f90abb로 되돌리면 1.46)
+					assert_float(float(sum["dmg"]) / BESIDE_HEAVY_29[i]).is_between([0.85, 1.0][i], [1.2, 1.75][i])
 				if hand == "완성" and ground == "정예":
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
 				if hand == "완성" and ground == "중장병":

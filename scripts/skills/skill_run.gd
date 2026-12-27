@@ -23,9 +23,13 @@ static func instant(p_hits: int) -> SkillRun:
 
 
 ## 남은 진행을 그만둔다 (구역 넘기: 늦게 떨어지는 것이 새 구역에서 치지 않게). 그만뒀으면 true.
-## 기본은 그만두지 않는다 (다른 영웅의 오래 가는 기술은 예전처럼 이어진다) — 그만둘 기술만 덮어쓴다 (세종 성좌진 유성우).
+## 기본은 그만둔다 (32: 유성·물길·화폭의 남은 타가 착지 뒤 다시 나오고 거짓 발동 알림을 냈다). 더 치울 것이 있는 기술만 덮어쓴다 (성좌진·칼바람).
 func cancel() -> bool:
-	return false
+	if finished:
+		return false
+	finished = true
+	cancelled = true
+	return true
 
 
 ## 아직 아무 일도 일어나지 않았는지 (맞힘 수가 아니라: 빈 곳에 놓은 별·끌어온 천둥도 나간 것이다). 참이면 그만둘 때 쿨타임을 돌려준다.

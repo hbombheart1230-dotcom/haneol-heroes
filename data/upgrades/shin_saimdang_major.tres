@@ -95,13 +95,6 @@ property = &"twin"
 op = 0
 value = 1.0
 
-[sub_resource type="Resource" id="Mod_major_twin_1"]
-script = ExtResource("3_mod")
-target = &"charge"
-property = &"curl_share"
-op = 0
-value = 3.7
-
 [sub_resource type="Resource" id="Mod_major_twin_2"]
 script = ExtResource("3_mod")
 target = &"charge"
@@ -131,7 +124,7 @@ icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_1"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
@@ -327,7 +320,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.07
+value = 1.02
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")
@@ -380,8 +373,8 @@ form_of = &"counter"
 side = &"sweep"
 line = "꽃잎이 옆 적에게 튄다"
 title = "매화 · 튀는 꽃잎"
-description = "매화 가지가 옆 적으로 뻗어
-꽃잎이 거듭 튄다"
+description = "둘러 핀 매화 가지에서
+꽃잎이 옆 적으로 거듭 튄다"
 icon = ExtResource("icon_major_petal_hop")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 1

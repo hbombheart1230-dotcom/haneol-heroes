@@ -226,14 +226,14 @@ func _physics_process(delta: float) -> void:
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
-				if now - float(_last_hit.get(id, -INF)) < hit_interval or (single and GlyphSingle.busy(self, id)):
+				if now - float(_last_hit.get(id, -INF)) < hit_interval or (single and GlyphSingle.busy(self, id)) or ctx.out_of_sight(en):
 					continue
 				_last_hit[id] = now
 				if _hit(en, now):
 					hits += 1
 					_note_echo(en, gi)
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
-		if hit_core and core and core.health and core.health.is_alive():
+		if hit_core and core and core.health and core.health.is_alive() and not ctx.out_of_sight(core):
 			var cid := core.get_instance_id()
 			if now - float(_last_hit.get(cid, -INF)) >= hit_interval and not (single and GlyphSingle.busy(self, cid)):
 				_last_hit[cid] = now

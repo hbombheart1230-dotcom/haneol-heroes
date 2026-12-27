@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 해시계 변형 둘 (32): 쓸어버리기 '도는 그늘' · 몰아치기 '멎은 바늘'. 남는 그늘을 대신하고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
+## 해시계 변형 둘 (32): 쓸어버리기 '도는 그늘' · 몰아치기 '멎은 바늘'. 남는 그늘에 더해지고, 한쪽은 여럿 한 번씩, 한쪽은 가장 센 적만 한 번.
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const DT := 1.0 / 60.0
@@ -33,7 +33,7 @@ func after_test() -> void:
 	super.after_test()
 	spawner = null
 	for n in get_children():
-		if n is SundialTurnFx or n is SundialStabFx or n is SundialShade or n is TickDelay:
+		if n is SundialTurnFx or n is SundialStabFx or n is SundialForms.Omen or n is SundialShade or n is TickDelay:
 			n.free()
 
 
@@ -41,8 +41,8 @@ func _shades() -> int:
 	return get_children().filter(func(n: Node) -> bool: return n is SundialShade).size()
 
 
-## 완성은 남는 그늘 그대로, 변형을 고르면 그늘이 깔리지 않는다.
-func test_form_takes_the_place_of_the_shade() -> void:
+## 남는 그늘은 변형을 골라도 그대로 깔린다. 도는 동안의 알림은 변형에만.
+func test_form_comes_on_top_of_the_shade() -> void:
 	for form: StringName in [&"", &"sundial_turn", &"sundial_stab"]:
 		var cards := FULL.duplicate()
 		if form != &"":
@@ -53,9 +53,10 @@ func test_form_takes_the_place_of_the_shade() -> void:
 		ctx.skill = s
 		assert_bool(SundialForms.picked(s)).is_equal(form != &"")
 		s.cast(ctx, 0.0)
-		assert_int(_shades()).override_failure_message(String(form)).is_equal(1 if form == &"" else 0)
+		assert_int(_shades()).override_failure_message(String(form)).is_equal(1)
+		assert_int(get_children().filter(func(n: Node) -> bool: return n is SundialForms.Omen).size()).is_equal(0 if form == &"" else 1)
 		for n in get_children():
-			if n is SundialShade or n is TickDelay:
+			if n is SundialForms.Omen or n is SundialShade or n is TickDelay:
 				n.free()
 
 
@@ -149,6 +150,10 @@ func test_nothing_comes_after_a_fall_or_a_new_zone() -> void:
 			spawner.zone_gen += 1
 		elif what == "쓰러짐":
 			player.health.current = 0
+		var omen := get_children().filter(func(n: Node) -> bool: return n is SundialForms.Omen and not n.is_queued_for_deletion())[0] as SundialForms.Omen
+		_run(omen, DT)
+		assert_bool(omen.is_queued_for_deletion()).override_failure_message(what).is_equal(what != "그대로")
+		omen.free()
 		for w in waits:
 			w.set_physics_process(false)
 			w.tick(10.0)
@@ -170,3 +175,45 @@ func test_turn_does_not_hit_where_it_has_already_passed() -> void:
 	r.foes[1].global_position = Vector2.from_angle(fx.start_ang + fx.dir_sign * (now + 1.0)) * 150.0
 	_run(fx, 3.0)
 	assert_array(_hits(r)).is_equal([0, 1])
+
+
+## 알림은 바늘이 다 도는 때까지만, 변형은 바늘이 선 그 각에서 이어 간다 (그사이 영웅이 돌아서도).
+func test_the_form_goes_on_from_where_the_hand_stopped() -> void:
+	var s := _build(SJ, {&"sundial_long": 3, &"sundial_again": 3, &"sundial_shade": 1, &"sundial_stab": 1}).hero.kit.counter as SundialSkill
+	enemies.clear()
+	_foe(Vector2(150, 0), BOSS)
+	ctx.skill = s
+	player.facing = Vector2.DOWN
+	var wait := SundialForms.start(ctx, s, Vector2.ZERO, 2)
+	wait.set_physics_process(false)
+	var omen := get_children().filter(func(n: Node) -> bool: return n is SundialForms.Omen)[0] as SundialForms.Omen
+	_run(omen, s.vfx_impact.piece_sweep * 2.0 - 0.1)
+	assert_bool(omen.is_queued_for_deletion()).is_false()
+	_run(omen, 0.3)
+	assert_bool(omen.is_queued_for_deletion()).is_true()
+	player.facing = Vector2.UP
+	wait.tick(10.0)
+	var fx := get_children().filter(func(n: Node) -> bool: return n is SundialStabFx)[0] as SundialStabFx
+	assert_vector(fx.way(0.0)).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.01)
+	assert_vector(fx.way(fx.land_at())).is_equal_approx(fx.plunge(), Vector2.ONE * 0.05)
+	assert_vector(fx.way(fx.land_at())).is_equal_approx(Vector2(0.6, 0.8), Vector2.ONE * 0.05)  # 왼쪽 어깨 위에서 아래로
+	assert_float(fx.tip(fx.d.stab_rise + fx.d.stab_hold).y).is_less(-100.0)  # 머리 위로 들렸다가
+	fx.free()
+	s.stab_ratio = 0.0
+	s.turn_ratio = 0.6
+	assert_float((SundialForms.finish(ctx, s, Vector2.ZERO, 1.0) as SundialTurnFx).start_ang).is_equal(1.0)
+
+
+## 적이 어느 쪽에 있든, 도는 사이 걸어가도 바늘은 한 틱에 크게 튀지 않는다.
+func test_the_needle_never_jumps() -> void:
+	for i in 24:
+		var r := _finish(&"sundial_stab", [[Vector2.from_angle(TAU * i / 24.0 + 0.02) * 150.0, BOSS]])
+		var fx: SundialStabFx = r.fx
+		fx.set_physics_process(false)
+		var was := fx.way(0.0)
+		while fx._t < fx.land_at():
+			r.foes[0].global_position = r.foes[0].global_position.rotated(0.01)
+			fx._physics_process(DT)
+			assert_float(absf(was.angle_to(fx.way(fx._t)))).override_failure_message("쪽 %d, %.2f초" % [i, fx._t]).is_less(1.1)
+			was = fx.way(fx._t)
+		fx.free()

@@ -52,6 +52,11 @@ var _fx_at := PackedFloat32Array()
 var _fx_call: Array[Callable] = []
 var _age: float = 0.0
 var _sound_i: int = 0
+var _gen := 0  ## 태어난 구역의 번호 (CastLife)
+
+
+func _ready() -> void:
+	_gen = CastLife.zone_of(ctx)
 
 
 ## 총 피해·총 넉백을 n타로 나눈다: 앞 타들은 1, 마지막 타는 last_weight 비중. 앞 타 밀기는 push_share를 나눠, 나머지는 마지막에.
@@ -174,6 +179,9 @@ func on_caught(hb: HurtBox2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if CastLife.over(ctx, _gen):  # 영웅이 쓰러졌거나 구역을 넘겼다: 남은 타·박자를 버린다
+		cancel()
+		return
 	_age += delta
 	for j in range(_fx_at.size() - 1, -1, -1):
 		if _fx_at[j] <= _age:
@@ -207,7 +215,7 @@ func _strike(i: int) -> bool:
 	var dmg := _dmg[i]
 	var last := k == dmg.size() - 1
 	var dv := _tdir[i]
-	if ctx.skill and ctx.skill.only_seen() and not StrongestFoe.seen(en):  # 340보다 멀리 닿는 기술: 화면 밖인 동안의 타만 빗나간다 (돌아오면 남은 타는 맞는다)
+	if ctx.out_of_sight(en):  # 먼 데 닿는 기술: 화면 밖인 동안의 타만 빗나간다 (돌아오면 남은 타는 맞는다)
 		_done[i] = k + 1
 		return en.health.is_alive()
 	if k == 0 and _start[i].is_valid():

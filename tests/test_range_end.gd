@@ -1,6 +1,7 @@
 extends CardsV4Rig
 ## 기술마다의 범위 끝 (SkillDef.range_end, 12-26): 0이면 모두의 끝 340 그대로, 정하면 상한도 고르기도 그 값. 340보다 멀리 닿는 기술은 맞는 순간 화면 안의 적만.
 
+const FAR: Array[StringName] = [&"pado", &"constellation", &"jeongeum", &"meteor", &"sundial"]  ## 끝을 안 정했어도 화면 밖까지 닿는 기술
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 
@@ -25,7 +26,7 @@ func test_skills_without_an_end_are_as_before() -> void:
 				continue
 			seen += 1
 			assert_float(d.reach_end()).is_equal(340.0)
-			assert_bool(d.only_seen()).is_false()
+			assert_bool(d.only_seen()).override_failure_message(String(d.id)).is_equal(d.id in FAR)
 			for n in g.free_radius_props:
 				var narrow: bool = "cone_deg" in d and float(d.get("cone_deg")) <= g.narrow_cone_deg
 				var k := float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0
@@ -98,3 +99,155 @@ func test_a_beat_off_screen_only_misses_that_beat() -> void:
 	foe.global_position = inside
 	rake._physics_process(0.1)
 	assert_int(int(foe.get_meta(&"n"))).is_equal(2)
+
+
+## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리에 놓이는 세종의 넷): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
+func test_long_skills_leave_the_foes_off_screen_alone() -> void:
+	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"], ["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"counter"]]:
+		var h := load("res://data/heroes/%s.tres" % row[0]) as HeroData
+		assert_bool((h.kit.get(row[1]) as SkillDef).only_seen()).is_true()
+		var full := {}
+		for u: UpgradeDef in h.upgrade_pool.upgrades:
+			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == row[1]:
+				full[u.id] = SkillRows.full()
+		enemies = []
+		var rb := _build(h, full)
+		player.facing = Vector2.RIGHT
+		var cam := Camera2D.new()
+		player.add_child(cam)
+		cam.make_current()
+		cam.force_update_scroll()
+		var edge := CameraView.rect(get_viewport()).end.x
+		player.position.x = edge - 300.0  # 화면 끝 가까이 (카메라는 전장 끝에 막혀 못 따라온 셈)
+		cam.top_level = true
+		cam.global_position = Vector2.ZERO
+		cam.force_update_scroll()
+		_foe(Vector2(edge - 40.0, 0), UnframedBoss.of(BOSS))
+		for i in 4:
+			for y: float in [-70.0, 0.0, 70.0]:
+				_foe(Vector2(edge + 30.0 + 50.0 * i, y), SOLDIER)
+		await _use(rb, row[1], 3.0)
+		assert_int(int(enemies[0].get_meta(&"n"))).override_failure_message("%s 화면 안" % [row]).is_greater(0)
+		for e: Enemy in enemies.slice(1):
+			assert_int(int(e.get_meta(&"n"))).override_failure_message("%s 화면 밖 %s" % [row, e.position]).is_equal(0)
+		for n in get_children():  # 기술이 남긴 글자·판·별까지
+			if n is Node2D:
+				n.free()
+
+
+## 몸이 화면에 조금이라도 걸치면 보이는 적이다. 끌어서 거리까지 고른 성좌진만 화면 밖도 맞힌다 (다른 기술은 끌어도 화면 안만).
+func test_a_body_across_the_edge_counts_and_a_dragged_constellation_goes_past_it() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var view := CameraView.rect(get_viewport())
+	var half := _foe(Vector2(view.end.x + 8.0, view.get_center().y), SOLDIER)  # 발은 밖, 몸은 걸침
+	var out := _foe(Vector2(view.end.x + 200.0, view.get_center().y), SOLDIER)
+	for row: Array in [[&"charge", false, false], [&"charge", true, true]]:
+		ctx.skill = player.hero.kit.get(row[0])
+		ctx.aim_steered = row[1]
+		ctx.aim_reach_chosen = row[1]
+		assert_bool(ctx.hit(half, 1)).is_true()
+		assert_bool(ctx.hit(out, 1)).override_failure_message(str(row)).is_equal(row[2])
+	ctx.skill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash
+	assert_bool(ctx.hit(out, 1)).is_false()
+
+
+## 정음진 완성의 글자는 탄으로 날아가 ctx.hit을 안 거친다: 그래도 화면 안의 적만 맞는다.
+func test_flying_letters_leave_the_foes_off_screen_alone() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var edge := CameraView.rect(get_viewport()).end.x
+	ctx.projectile_scene = load("res://scenes/projectile.tscn")
+	ctx.skill = player.hero.kit.tap
+	var j := (ctx.skill as JeongeumSkill).duplicate() as JeongeumSkill
+	j.burst_glyphs = 28
+	var inside := _foe(Vector2(edge - 450.0, 0), SOLDIER)  # 터진 자리에서 양쪽 270: 글자는 고리에서 바깥으로만 난다
+	var out := _foe(Vector2(edge + 90.0, 0), SOLDIER)
+	assert_int(j.burst(ctx, Vector2(edge - 180.0, 0))).is_equal(28)
+	for i in 150:
+		await get_tree().physics_frame
+	assert_int(int(inside.get_meta(&"n"))).is_greater(0)
+	assert_int(int(out.get_meta(&"n"))).is_equal(0)
+	for n in get_children():
+		if n is Projectile:
+			n.free()
+
+
+func _view_now() -> Rect2:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	return CameraView.rect(get_viewport())
+
+
+## 화면 밖이면 피해만이 아니라 느려짐·기절·더 아픈 표식도 안 걸린다 (해시계와 그 그늘, 유성).
+func test_no_slow_stun_or_mark_off_screen() -> void:
+	for slot: StringName in [&"counter", &"dash"]:
+		enemies = []
+		_build(load("res://data/heroes/sejong.tres"))
+		var at := Vector2(_view_now().end.x, 0)
+		var inside := _foe(at + Vector2(-60, 0), SOLDIER)
+		var out := _foe(at + Vector2(60, 0), SOLDIER)
+		ctx.skill = (player.hero.kit.get(slot) as SkillDef).duplicate() as SkillDef
+		if slot == &"dash":
+			(ctx.skill as MeteorSkill).strike(ctx, at, 10, 200.0)
+			(ctx.skill as MeteorSkill).beats = 1
+			(ctx.skill as MeteorSkill).strike(ctx, at, 10, 200.0)
+			assert_bool(inside.is_stunned()).is_true()
+		else:
+			player.global_position = at
+			var s := ctx.skill as SundialSkill
+			s.freeze_time = 0.5
+			s.expose_bonus = 0.2
+			s.radius = 200.0
+			s.cast(ctx, 0.0)
+			assert_float(inside._slow_left).is_greater(0.0)
+			assert_bool(inside.is_stunned()).is_true()
+		assert_float(out._slow_left).override_failure_message(slot).is_equal(0.0)
+		assert_bool(out.is_stunned()).override_failure_message(slot).is_false()
+		assert_float(DamageMark.bonus_of(out)).is_equal(0.0)
+		await get_tree().create_timer(0.1).timeout
+		for n in get_children():
+			if n is Node2D:
+				n.free()
+
+
+## 정음진: 화면 밖 졸병은 안쪽 인원으로 안 센다 (보이는 졸병이 첫 타를 쉬지 않게). 빗나간 적은 간격을 쓰지 않는다.
+func test_foes_off_screen_do_not_pay_for_the_opening() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	ctx.skill = player.hero.kit.tap
+	var at := Vector2(_view_now().end.x + 40.0, 0)
+	var row := _foe(at + Vector2(-200, 0), SOLDIER)  # 글자 줄에 선, 보이는 졸병
+	var out := _foe(at + Vector2(40, 0), SOLDIER)  # 안쪽이지만 화면 밖
+	var o := OrbitGlyphs.new()
+	o.set_physics_process(false)
+	o.ctx = ctx
+	o.radius = 200.0
+	o.glyph_radius = 40.0
+	o.open_time = 0.2
+	o.open_at = 0.0
+	add_child(o)
+	o.global_position = at
+	assert_int(GlyphOpen._pay(o)).is_equal(0)
+	assert_bool(o._last_hit.has(row.get_instance_id())).is_false()
+	o._age = 0.19
+	GlyphOpen.tick(o)
+	assert_bool(o._last_hit.has(out.get_instance_id())).is_false()
+	o.free()
+
+
+## 후보 고르기도 같은 규칙: 몸 끝만 걸친 적은 고를 수 있고, 다 나간 적은 아니다.
+func test_picking_uses_the_same_edge() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var x := _view_now().end.x
+	var half := _foe(Vector2(x + 8.0, 0), SOLDIER)
+	var out := _foe(Vector2(x + 200.0, 0), SOLDIER)
+	assert_array(StrongestFoe.fair([half, out] as Array[Enemy], Vector2(x, 0))).contains_exactly([half])
+	assert_array(StrongestFoe.in_sight([half, out])).contains_exactly([half])

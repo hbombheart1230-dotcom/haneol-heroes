@@ -195,3 +195,46 @@ func test_each_side_wins_in_its_own_place() -> void:
 	assert_int(raw[&"meteor_dive"][0]).is_less(raw[&""][0])
 	assert_float(raw[&"meteor_dive"][1]).is_greater(raw[&""][1])
 	assert_float(raw[&"meteor_rain"][1]).is_less(raw[&""][1])
+
+
+## 대장이 받는 채움은 별이 정말 돌 때만 꺼진다: 변형을 고르면 도는 별이 없으니 넓게 장 수의 채움 그대로 (졸병 셈과 같은 갈림).
+func test_the_boss_fill_stays_when_no_star_orbits() -> void:
+	for form: StringName in [&"", &"meteor_rain", &"meteor_dive"]:
+		var r := _finish(form, [[Vector2(40, 0), BOSS], [Vector2(60, 0), SOLDIER]])
+		var s: MeteorSkill = r.s
+		var w := SkillRows.wide_of(s.vfx_level)
+		var fill := s.boss_by_wide[mini(w, s.boss_by_wide.size() - 1)]
+		assert_float(fill).is_greater(1.0)
+		assert_float(s.crowd_share(r.foes[0])).override_failure_message("대장 %s" % form).is_equal_approx(1.0 if form == &"" else fill, 0.001)
+		assert_float(s.crowd_share(r.foes[1])).override_failure_message("졸병 %s" % form).is_equal_approx(s.crowd_orbit if form == &"" else s.crowd_by_wide[mini(w, s.crowd_by_wide.size() - 1)], 0.001)
+
+
+## 완성의 도는 별은 영웅 둘레만 돈다: 그 끝이 안 닿는 먼 적은 앞 장의 몫을 그대로 받고 (완성을 골라 약해지지 않게), 닿는 적만 줄어든 몫. 대장도 같다.
+func test_far_foes_keep_the_fill_of_the_cards() -> void:
+	for wide: int in [3, 4]:
+		var got := {}
+		for full: bool in [false, true]:
+			var cards := {&"meteor_wide": wide, &"meteor_dmg": wide}
+			if full:
+				cards[&"orbit_stars"] = 1
+			var s := _build(SJ, cards).hero.kit.dash as MeteorSkill
+			if not full:
+				s.orbit_stars = 0
+			enemies.clear()
+			ctx.skill = s
+			var edge := s.orbit_radius + s.orbit_px * 0.5
+			var foes: Array[Enemy] = []
+			for d: EnemyData in [SOLDIER, UnframedBoss.of(BOSS)]:
+				for gap: float in [-4.0, 4.0]:  # 도는 별이 막 닿는 자리와 막 안 닿는 자리
+					var e := _foe(Vector2.ZERO, d)
+					e.global_position = Vector2(edge + SkillContext.edge_of(e) + gap, 0)
+					foes.append(e)
+			s.strike(ctx, Vector2(edge, 0), 1000, 300.0)
+			for i in 60:
+				await get_tree().physics_frame
+			got[full] = foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"raw")))
+		var why := "넓게 %d장: 앞 장 %s 완성 %s (졸병 닿음·안 닿음, 대장 닿음·안 닿음)" % [wide, got[false], got[true]]
+		for far: int in [1, 3]:
+			assert_int(got[true][far]).override_failure_message(why).is_equal(got[false][far])
+		for near: int in [0, 2]:
+			assert_int(got[true][near]).override_failure_message(why).is_less(got[false][near])
