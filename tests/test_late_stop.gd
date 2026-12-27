@@ -147,6 +147,31 @@ func test_leap_hangs_then_falls_once() -> void:
 	assert_bool(fell).is_true()
 
 
+## 떨어지는 추도 바닥과 함께 멎는다.
+func test_weight_stops_with_the_floor() -> void:
+	var e := _boss("jurchen_chieftain", 2)
+	var d: EnemyAttackData = null
+	for q: EnemyAttackData in e.data.patterns:
+		if q.kind == EnemyAttackData.Kind.SLAM and q.drop_weight:
+			d = q
+	assert_object(d).is_not_null()
+	_open(e, d, 2)
+	assert_bool(LateStop.on(e.attack)).is_true()
+	var w := SlamWeight._held(e)
+	assert_object(w).is_not_null()
+	w.set_physics_process(false)
+	w.set_process(false)
+	while not LateStop.stopped(e.attack):
+		e.attack.tick(DT, e.global_position, null)
+	w.call(&"_process" if w.has_method(&"_process") else &"_physics_process", 0.0)
+	var k := w._k
+	for i in 10:
+		e.attack.tick(DT, e.global_position, null)
+	w.call(&"_process" if w.has_method(&"_process") else &"_physics_process", 0.0)
+	assert_float(w._k).is_equal_approx(k, 0.001)
+	assert_float(k).is_less(0.9)
+
+
 func test_one_trick_per_attack() -> void:
 	var e := _boss("jurchen_chieftain", 2)
 	var d := EnemyAttackData.new()
@@ -154,7 +179,7 @@ func test_one_trick_per_attack() -> void:
 	d.windup = 0.9
 	d.length = 450.0
 	d.trigger_range = 999.0
-	_open(e, d)
+	_open(e, d, 2)  # 갈다합은 세 번에 한 번
 	assert_bool(LateStop.on(e.attack)).is_true()
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
 	_open(e, d)

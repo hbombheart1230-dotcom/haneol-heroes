@@ -358,7 +358,7 @@ script = ExtResource("lt_trait_script")
 id = &"boss_feint_late"
 kind = 22
 min_mode = 2
-feint_every = 2
+feint_every = 3
 feint_kinds = PackedInt32Array(0, 4)
 
 [sub_resource type="Resource" id="Hell_turn"]
