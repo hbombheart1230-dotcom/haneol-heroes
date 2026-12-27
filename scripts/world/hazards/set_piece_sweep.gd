@@ -40,7 +40,19 @@ func strike() -> int:
 	return n
 
 
+## 졸병 하나를 쓰러뜨린다. 뛰어올라 숨은 몸은 건너뛰고 (내려오면 다음 틱에 다시), 방패·일어나는 중의 배율은 거치지 않는다.
 func _fell(en: Enemy) -> void:
+	if not en.health.damageable or not en.health.killable or en.phase_invuln > 0.0:
+		return
+	var view := ev.host.view_rect()
+	var blow := d.blow(en.global_position - view.position, view.size)
+	if blow != Vector2.ZERO:
+		en.set_meta(EnemyDamage.BLOW, blow)
+	if en.damage_mult() > 0.0:  # 맞는 소리·숫자는 한 번
+		en.health.damage(en.health.current)
+	if en.health.is_alive():
+		en.health.kill()
+	if is_instance_valid(en) and en.has_meta(EnemyDamage.BLOW):
+		en.remove_meta(EnemyDamage.BLOW)
 	felled += 1
 	ev.enemy_hits_total += 1
-	en.health.damage(en.health.current)
