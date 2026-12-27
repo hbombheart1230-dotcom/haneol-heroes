@@ -32,7 +32,11 @@ float h1(float v) {
 }
 
 vec2 spot(vec2 c) {
-	return 0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
+	// GwQuakeCells.site와 같은 셈: 큰 수의 sin은 기기마다 달라 셈으로 되짚을 수 없었다 (33)
+	vec2 at = c + seed * vec2(37.7, 17.3);
+	vec3 a = fract(at.xyx * vec3(0.1031, 0.103, 0.0973));
+	a += dot(a, a.yzx + 33.33);
+	return 0.12 + 0.76 * fract((a.xx + a.yz) * a.zy);
 }
 
 float leap(float t, float len) {

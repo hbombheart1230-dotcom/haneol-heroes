@@ -15,6 +15,7 @@ const PUFFS := [3, 3, 7]  ## 박자마다 흙먼지 수 (첫 쿵, 가운데 쿵,
 var center := Vector2.ZERO
 var reach := 0.0
 var front := 0.0
+var mark := 0.0  # 갈라진 무늬의 씨앗 (GwQuakeCells가 같은 칸을 되짚는다)
 var _from := 0.0
 var _to := 0.0
 var _open := 0.0
@@ -120,7 +121,8 @@ func _dress(stage: int) -> void:
 	m.shader = SHADER
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	m.set_shader_parameter("reach", reach)
-	m.set_shader_parameter("seed", VfxRng.f())
+	mark = VfxRng.f()
+	m.set_shader_parameter("seed", mark)
 	m.set_shader_parameter("hold", HOLD)
 	m.set_shader_parameter("power", 0.85 + 0.12 * stage)
 	material = m

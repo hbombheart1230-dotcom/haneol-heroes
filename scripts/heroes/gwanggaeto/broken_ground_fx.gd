@@ -119,6 +119,28 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 	return out
 
 
+## 옆면에서 부스러져 떨어지는 흙덩이 (번지는 땅): COLOR = (떨어지기 시작하는 때, 높이, 0, 떨어지는 데), CUSTOM0 = (위에서 아래로, 옆으로 튀는 쪽).
+static func _crumble(p: BrokenGround.Plate, shape: PackedVector2Array, high: float, rng: RandomNumberGenerator, pts: PackedVector3Array, uvs: PackedVector2Array, more: PackedFloat32Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var low: Array[Vector2] = []
+	for v in shape:
+		if v.y > p.at.y + 10.0:
+			low.append(v)
+	for k in p.crumbs if low.size() > 2 else 0:
+		var at := low[mini(int((k + rng.randf()) / p.crumbs * low.size()), low.size() - 1)] + Vector2(0, 4)
+		var tone := Color(p.when + rng.randf_range(0.04, 0.12), high, 0.0, p.tilt(at) * rng.randf_range(0.5, 0.85))
+		var side := rng.randf_range(-1.0, 1.0)
+		var big := rng.randf_range(7.0, 13.0)
+		var from := pts.size()
+		for i in 6:
+			var v := Vector2.from_angle(TAU * i / 6.0 + side) * big * rng.randf_range(0.6, 1.1) * Vector2(1.0, 0.8)
+			pts.append(Vector3(at.x + v.x, at.y + v.y, 0.0))
+			uvs.append(at + v)
+			more.append_array([clampf(0.42 + v.y / big * 0.4, 0.0, 0.84), side])
+			cols.append(tone)
+			if i > 1:
+				idx.append_array([from, from + i - 1, from + i])
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
@@ -181,6 +203,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 				more.append_array([0.0, id])
 				cols.append(tone.call(kind, lifts[i]))
 				idx.append_array([hub, hub + 1 + i, hub + 1 + (i + 1) % shape.size()])
+		_crumble(p, shape, high, rng, pts, uvs, more, cols, idx)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = pts

@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
 // 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 드러난 흙: 위는 그 바닥의 밝은 흙, 아래로 갈수록 어두운 밤색 (rock_tex는 깨진 결의 밝기만).
-// COLOR = (솟는 때, 높이 / TOP, 갈래, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
+// COLOR = (솟는 때, 높이 / TOP, 갈래 (0 떨어지는 흙덩이 · 1 옆면 · 2 윗면), 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D floor_tex : repeat_enable, filter_linear;
@@ -132,6 +132,12 @@ void vertex() {
 	wall = COLOR.g * TOP * rise;
 	full = COLOR.g * TOP * COLOR.a;
 	VERTEX.y -= wall * COLOR.a;
+	if (kind < 0.5) {  // 옆면에서 떨어지는 흙덩이: 제 무게로 떨어져 땅에 닿으면 멎는다
+		float land = sqrt(full / 550.0);
+		VERTEX = UV + vec2(mark * 70.0 * clamp(own, 0.0, land), -max(full - 550.0 * own * own, 0.0));
+		wall = 18.0;
+		rise = 1.0;
+	}
 }
 
 void fragment() {
@@ -161,6 +167,11 @@ void fragment() {
 			c = mix(c, top * 1.12, edge);
 			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
+			if (fresh_soil > 0.0) {  // 밑동은 곧은 줄로 끊기지 않고 부스러진다
+				float bit = texture(noise_tex, px / 31.0 + seed * 3.0).r;
+				a *= 1.0 - smoothstep(0.8, 0.88, inner + (bit - 0.5) * 0.55 * smoothstep(0.35, 0.8, inner));
+				a *= kind < 0.5 ? 1.0 - smoothstep(0.0, 0.14, after) : 1.0;
+			}
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
 			vec3 c = here;
@@ -174,7 +185,7 @@ void fragment() {
 	}
 	float dim = smoothstep(0.04, 0.4, dot(here, LUMA));
 	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, max(dim, fresh_soil));  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
-	if (stone <= 0.0 && own > 0.0) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
+	if (stone <= 0.0 && own > 0.0 && kind > 0.5) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
 		float rim = kind < 1.5 ? 1.0 - smoothstep(4.0, 12.0 + 8.0 * n, inner * wall) : 1.0 - smoothstep(0.03, 0.12 + 0.06 * n, inner);
 		float lit = rim * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.08, 0.0) * 9.0) * smoothstep(0.1, 0.5, rise);
 		lit *= 0.25 + 0.75 * smoothstep(0.36, 0.6, texture(noise_tex, px / 420.0 - seed).r);  // 마른 붓처럼 끊긴 빛: 고른 테두리는 단추 테로 보인다
