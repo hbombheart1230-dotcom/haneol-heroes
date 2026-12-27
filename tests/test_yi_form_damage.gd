@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 ## 순신 변형 여덟의 배율표 (메인 12-28): 완성 한 번 + 변형을 게임대로, 대장만 / 떼만. 같은 씨앗·같은 자리에서 완성(변형 없음) 대비.
+## 대장 = 서 있는 하나, 떼 = 다가오는 졸병 물결(가까이 오면 먼 데서 다시 걸어옴), 20초 되풀이. 완성 = 줄 둘이 다 찬 것 (순신은 따로 바탕 패 없음).
 ## 몰아치기(focus) 대장 1.2~1.3·떼 0.7~0.85, 쓸어버리기(sweep) 떼 1.2~1.3·대장 0.7~0.85, 여유 ±0.05. [yi-form-dmg] 줄과 벗어난 것 표시를 낸다 (값 확인은 안 함).
 
 const Lib := preload("res://tests/card_damage_lib.gd")
@@ -8,13 +9,14 @@ const FORMS := {
 	"dash": [["major_tide", "sweep"], ["major_trail", "focus"]],
 	"charge": [["major_triple", "sweep"], ["major_lance", "focus"]],
 	"counter": [["major_radial", "sweep"], ["major_follow", "focus"]]}
+const SECS := 20.0  ## 한 번 쓴 값이 아니라 20초 동안 쓸 수 있을 때마다 (메인 12-28)
 const GOOD := {"sweep": {"떼": Vector2(1.15, 1.35), "대장": Vector2(0.65, 0.9)}, "focus": {"대장": Vector2(1.15, 1.35), "떼": Vector2(0.65, 0.9)}}
 
 
 func _mean(slot: String, target: String, form: StringName, base: bool) -> float:
 	var sum := 0.0
 	for sd: int in Lib.SEEDS:
-		var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, SkillRows.full(), SkillRows.full(), target, sd, form, base)
+		var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, SkillRows.full(), SkillRows.full(), target, sd, form, base, SECS)
 		sum += r[0]
 	return sum / Lib.SEEDS.size()
 

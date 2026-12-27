@@ -40,7 +40,7 @@ static func table(suite: Node, id: String, mode: int) -> void:
 
 ## 반환 [한 번에 준 피해, 맞은 수, 시전 수].
 ## form: 비어 있지 않으면 변형 패 (완성은 apply가 바탕으로 먼저 얹는다), base = true면 변형 없이 완성 바탕만 (변형 견줌, 12-28).
-static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int, form := &"", base := false) -> Array:
+static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int, form := &"", base := false, secs := 0.0) -> Array:
 	var rig = await Bal.make(suite, id, {"level": 1, "stacks": {}}, sd, 0.2)
 	SkillGrowthData.mode = mode
 	SkillGrowthData.top_open = mode > 0
@@ -61,6 +61,26 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 			started[0] += 1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
+	if secs > 0.0:  # 12-28 메인: 대장은 서 있는 하나, 떼는 다가오는 졸병 물결(가까이 오면 앞쪽 먼 데서 다시 걸어옴)로 secs초 동안 쓸 수 있을 때마다 (쿨 그대로)
+		for e: Enemy in _foes(rig, target, rng):
+			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+			rig.list.append(e)
+		var waves := func() -> void:
+			if target == "대장":
+				return
+			for e in rig.list:
+				if is_instance_valid(e) and e.global_position.distance_to(rig.p.global_position) < 70.0:
+					e.global_position = Vector2.from_angle(-PI * 0.5 + rng.randf_range(-1.2, 1.2)) * rng.randf_range(300.0, 380.0)
+		var left := secs
+		while left > 0.0:
+			if rig.caster.cooldown_left(SLOTS[slot]) <= 0.0:
+				rig.solo(SLOTS[slot], 0.1)
+			else:
+				rig.run(0.1, waves)
+			left -= 0.1
+		var got2 := float(rig.total())
+		rig.teardown()
+		return [got2, hits[0], started[0]]
 	for c in CASTS:
 		for e in rig.list:
 			if is_instance_valid(e):
