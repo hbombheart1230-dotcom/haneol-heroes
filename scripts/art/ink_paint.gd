@@ -139,14 +139,22 @@ const BRUSH_FILL_SEG_MIN := 140.0
 ## 붓 획을 겹쳐 칠한 판 (rect 안, 늘인 네모 그림 대신 — 2026-12-07 그림 검사 '빨간 가로 띠'): rows줄의 곧은 붓 획(STROKE)을
 ## 마디마다 방향을 바꿔 이어 칠한다 (가장자리는 털 갈라짐·붓끝, 겹친 곳은 짙게). 겹침을 생각해 한 획 진하기를 낮춘다.
 ## 같은 그림이라 그리기 호출은 묶음 하나. seed: 마디 위치·굵기 흔들림.
-static func brush_fill(c: CanvasItem, rect: Rect2, color: Color, seed: float = 0.0, rows: int = 4) -> void:
+## at·ang: 판을 놓는 자리와 각도. 부르는 쪽이 draw_set_transform을 먼저 걸어도 획(along)마다 제 자리를 다시 정해 지워지므로 여기로 받는다 (32).
+static func brush_fill(c: CanvasItem, rect: Rect2, color: Color, seed: float = 0.0, rows: int = 4, at := Vector2.ZERO, ang: float = 0.0) -> void:
 	if color.a <= 0.0 or rect.size.x < 1.0 or rect.size.y < 1.0:
 		return
+	var col := Color(color, 1.0 - pow(1.0 - color.a, 0.4))  # 겹치는 곳은 짙게, 붓끝 쪽은 옅게 (평균은 원래 진하기 가까이)
+	for s: Array in fill_strokes(rect, seed, rows, at, ang):
+		along(c, STROKE, s[0], s[1], s[2], col)
+
+
+## 순수: brush_fill이 긋는 획들 [처음, 끝, 굵기] (굵기까지 모두 rect 안, 그다음 ang만큼 돌려 at에 놓는다).
+static func fill_strokes(rect: Rect2, seed: float, rows: int, at := Vector2.ZERO, ang: float = 0.0) -> Array[Array]:
+	var out: Array[Array] = []
 	rows = maxi(rows, 1)
 	var rh := rect.size.y / rows * 2.4  # 한 줄 굵기 (붓 획 그림은 위아래가 옅어 이웃 줄과 넉넉히 겹친다)
 	if rows == 1:
 		rh = rect.size.y
-	var col := Color(color, 1.0 - pow(1.0 - color.a, 0.4))  # 겹치는 곳은 짙게, 붓끝 쪽은 옅게 (평균은 원래 진하기 가까이)
 	var seg := maxf(rect.size.y * 3.5, BRUSH_FILL_SEG_MIN)  # 번쩍이 얇아지며 사라질 때 마디 수가 치솟지 않게
 	for i in rows:
 		var y0 := rect.position.y + rh * 0.5 + (0.0 if rows == 1 else i * (rect.size.y - rh) / (rows - 1))
@@ -165,6 +173,7 @@ static func brush_fill(c: CanvasItem, rect: Rect2, color: Color, seed: float = 0
 					var t := a
 					a = b
 					b = t
-				along(c, STROKE, a, b, th, col)
+				out.append([at + a.rotated(ang), at + b.rotated(ang), th])
 			x += seg * 0.5
 			j += 1
+	return out

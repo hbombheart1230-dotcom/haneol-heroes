@@ -197,3 +197,74 @@ func test_fast_frames_short_roar_then_repeat_shove() -> void:
 		assert_object(e.attack.data).is_not_same(d.patterns[0])
 		EnemyAttack.clock = Callable()
 		e.free()
+
+
+## 광폭 당기기 차례를 필살이 쥐고 있던 자리에 써 버리지 않는다 (33, 갈로한 올가미가 여덟 판 중 네 판만 나옴).
+func _ready_to_pull() -> Enemy:
+	var e := _boss()
+	e.health.current = int(e.health.max * 0.5)
+	BossFrenzy.check(e, 0.5)
+	_roar_through(e, FRAME.frenzy_invuln + 0.2)
+	e.attack.hold_left = 0.0
+	_skill_done(e)
+	player.global_position = Vector2(0, 600)
+	e.attack.last_kind = -1
+	return e
+
+
+func _big_first() -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	return d
+
+
+func test_pull_waits_out_a_finisher_that_came_first() -> void:
+	var e := _ready_to_pull()
+	var big := _big_first()
+	e.attack.data = big
+	e.attack.set_meta(BossBigBeat.LOCK, big)
+	for i in 3:
+		BossFrenzyShove.tick(e, player)
+	assert_object(e.attack.data).is_same(big)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 차례를 안 썼다
+	e.attack.remove_meta(BossBigBeat.LOCK)
+	e.attack.data = BOSS.patterns[0]
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_true()
+	assert_int(int(e.attack.data.kind)).is_equal(int(EnemyAttackData.Kind.PULL))
+
+
+func test_pull_comes_back_when_a_finisher_takes_its_slot() -> void:
+	var e := _ready_to_pull()
+	BossFrenzyShove.tick(e, player)
+	assert_int(int(e.attack.data.kind)).is_equal(int(EnemyAttackData.Kind.PULL))
+	var big := _big_first()  # 예고도 못 했는데 필살이 끼어듦
+	e.attack.data = big
+	e.attack.set_meta(BossBigBeat.LOCK, big)
+	e.attack.state = EnemyAttack.State.WINDUP
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()
+	e.attack.remove_meta(BossBigBeat.LOCK)
+	e.attack.state = EnemyAttack.State.READY
+	e.attack.data = BOSS.patterns[0]
+	BossFrenzyShove.tick(e, player)
+	assert_int(int(e.attack.data.kind)).is_equal(int(EnemyAttackData.Kind.PULL))
+
+
+## 한 번 나간 당기기는 그 뒤 필살이 와도 다시 오지 않는다 (광폭에 한 번뿐인 틀).
+func test_a_pull_that_went_out_is_not_given_back() -> void:
+	var e := _ready_to_pull()
+	BossFrenzyShove.tick(e, player)
+	e.attack.state = EnemyAttack.State.WINDUP
+	BossFrenzyShove.tick(e, player)
+	var big := _big_first()
+	e.attack.state = EnemyAttack.State.READY
+	e.attack.data = big
+	e.attack.set_meta(BossBigBeat.LOCK, big)
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_true()
+	e.attack.remove_meta(BossBigBeat.LOCK)
+	e.attack.last_kind = -1
+	e.attack.data = BOSS.patterns[0]
+	BossFrenzyShove.tick(e, player)
+	assert_object(e.attack.data).is_same(BOSS.patterns[0])

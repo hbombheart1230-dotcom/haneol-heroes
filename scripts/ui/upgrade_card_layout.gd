@@ -20,6 +20,22 @@ enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL, HINT }
 const HINT_COLOR := Color(0.78, 0.93, 0.84)
 
 
+## 평소 손의 제목, 한 번에 차는 칸 수 차례 (1 · 2 · 3 · 4, 한 줄은 많아야 네 칸): 쌓인 패를 합쳐 주는 손은 왜 여러 칸이 차는지 말한다
+## (12-27 사용자 "이렇게 두개씩 차는건 뭐야?").
+const TITLES: Array[String] = ["강화를 하나 고르세요",
+	"패 두 장 몫! 두 칸씩 찹니다",
+	"패 세 장 몫! 세 칸씩 찹니다",
+	"패 네 장 몫! 네 칸씩 찹니다"]
+
+
+## 손에서 실제로 가장 많이 차는 칸 수로 말한다 (남은 칸이 적으면 gain보다 덜 찬다, UpgradeCards.steps_of): 점이 깜빡이는 수와 같게.
+static func title(c: UpgradeCards) -> String:
+	var n := 1
+	for u in c.choices:
+		n = maxi(n, c.steps_of(u))
+	return TITLES[mini(n, TITLES.size()) - 1]
+
+
 ## 한 줄: 화면 글 그리기와 겹침 시험이 같은 값을 쓴다.
 static func row(role: Role, text: String, font: Font, px: int, col: Color, left: float, width: float, base: float) -> Dictionary:
 	var sw := font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -54,7 +70,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 			both.append(Loc.t(s.display_name) if s else "")
 		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1]]
 	if FormPairArt.special(u):
-		parts.append_array([[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, d.pair_name_px, CardTier.tint(u, UiStyle.GOLD), 1],
+		parts.append_array([[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, d.pair_name_px, UiStyle.GOLD, 1],
 			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, UiStyle.PAPER, 1]])
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
@@ -80,11 +96,12 @@ static func has_dots(u: UpgradeDef) -> bool:
 	return u.max_stacks > 1 and not FormPairArt.special(u)
 
 
-## 이 패의 글이 다 들어가는 높이 (단계 글 위로 level_gap만큼 띄움).
+## 이 패의 글이 다 들어가는 높이 (점과 이름 띠 위로 level_gap만큼 띄움).
 static func needed_height(c: UpgradeCards, u: UpgradeDef, width: float) -> float:
 	var r := Rect2(0, 0, width, 10000.0)
 	var bottom := 0.0
 	for it in rows(c, u, r):
 		if it["role"] != Role.LEVEL:
 			bottom = maxf(bottom, (it["box"] as Rect2).end.y)
-	return bottom + (0.0 if FormPairArt.special(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if has_dots(u) else 0.0) + c.bottom_pad
+	return bottom + (0.0 if FormPairArt.special(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if has_dots(u) else 0.0) \
+		+ CardTierData.get_default().name_band_px + c.bottom_pad  # 아래 등급 이름 띠는 늘

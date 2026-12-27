@@ -79,6 +79,7 @@ static func warm(parent: Node) -> void:
 	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
+	ConquerorSealFx.warm(parent)
 	BrokenGroundFx.warm(parent)
 
 

@@ -2,7 +2,7 @@ class_name InkForms
 extends RefCounted
 ## 발묵 변형 (32): 완성의 넓은 먹 대신
 ## 흩뿌린 먹 (spatter_ratio): 길 끝에서 먹 획이 사방으로 고르게 뻗어 떨어진 자리에서 또 바깥으로 튄다. 획에 닿은 적이 물결마다 한 번 맞고 느려진다.
-## 터지는 먹 (burst_ratio): 번진 먹이 가장 센 적의 발밑으로 모여 솟구친다. 바로 곁의 적은 BESIDE 몫.
+## 터지는 먹 (burst_ratio): 번진 먹이 가장 센 적의 발밑으로 모여 솟구친다. 바로 곁의 적과 졸병은 BESIDE 몫 (센 적을 노리는 변형이라 떼에서는 완성보다 약하다).
 ## 피해는 물리 틱(TickDelay)으로, 때는 그림(SaInkThrowFx)과 같은 셈.
 
 const ARMS := 7
@@ -17,7 +17,7 @@ const SLOW_TIME := 1.0
 const BURST_AT := 0.17
 const SEEK := 340.0
 const TALL := 250.0
-const BESIDE := 0.05
+const BESIDE := 0.1
 
 
 static func on(s: InkBleedSkill) -> bool:
@@ -93,7 +93,7 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 		var f := ref.get_ref() as Enemy
 		for en in StrongestFoe.fair(ctx.enemies_in_radius(spot[0], body + 30.0), home):
 			if en.health.is_alive():
-				ctx.hit(en, dmg if en == f else maxi(roundi(dmg * BESIDE), 1), en == f))
+				ctx.hit(en, dmg if en == f and StrongestFoe.might(en) > 0 else maxi(roundi(dmg * BESIDE), 1), en == f))
 
 
 ## 먹이 따라가는 끝: 기술을 낸 자리에서 SEEK 안.

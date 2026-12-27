@@ -95,17 +95,21 @@ func test_layer_draws_then_frees_itself() -> void:
 	var found := FxWarmup.run(holder, _hero("yi_sun_sin"), _stage("hansan_1592"))
 	assert_bool(found.is_empty()).is_false()
 	var layer: FxWarmupLayer = null
-	for c in holder.get_children():
+	var sv: SubViewport = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0]  # 숨은 예열 화면 (32): 본 화면에 안 보인다
+	assert_int(sv.size.x).is_less_equal(FxWarmup.SIZE_PX)
+	assert_bool(sv.transparent_bg).is_true()
+	for c in sv.get_children():
 		if c is FxWarmupLayer:
 			layer = c
 	assert_object(layer).is_not_null()
 	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
 	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
-	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials().size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
+	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials(String(layer.hero_id)).size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)
-	assert_bool(layer.is_queued_for_deletion()).is_true()
+	assert_bool(layer.is_queued_for_deletion() or sv.is_queued_for_deletion()).is_true()
+	assert_bool(sv.is_queued_for_deletion()).is_true()  # 화면째 지운다
 
 
 ## 세종: 작은 먹 방울·별 부스러기 재질도 데운다 (12-16 붓 연출).
@@ -113,7 +117,7 @@ func test_sejong_warms_its_dots_and_flecks() -> void:
 	var holder: Node2D = auto_free(Node2D.new())
 	add_child(holder)
 	FxWarmup.run(holder, _hero("sejong"), null)
-	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0].get_child(0)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(4)
 
 
@@ -122,7 +126,7 @@ func test_saimdang_warms_its_petal() -> void:
 	var holder: Node2D = auto_free(Node2D.new())
 	add_child(holder)
 	FxWarmup.run(holder, _hero("shin_saimdang"), null)
-	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0].get_child(0)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(3)
 
 
@@ -228,7 +232,7 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var layer := FxWarmupLayer.new()
 	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
 	layer.flow = soda
-	var before := FxWarmupLayer.materials().size()
+	var before := FxWarmupLayer.materials(String(layer.hero_id)).size()
 	add_child(layer)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
@@ -240,3 +244,73 @@ func test_cycle_breaking_loads_are_warmed_at_start() -> void:
 	var paths := FxWarmup.lazy_paths()
 	for p: String in [FarAnswers.DUST_PATH, CommanderKit.DATA_PATH, FoePairs.DATA_PATH, ZoneHop.DEFAULT_FEEL_PATH]:
 		assert_bool(paths.has(p)).override_failure_message(p).is_true()
+
+
+## 영웅 전용 셰이더는 그 영웅 판에서만 데운다 (32 시작 멈칫): 순신·세종은 31과 같은 재질 수, 재질은 한 프레임에 몇 개씩 나눠 그린다.
+func test_hero_only_materials_and_waves() -> void:
+	var shaders := func(h: String) -> Array:
+		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
+	var all: int = FxWarmupLayer.materials().size()
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 5)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 5)
+	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
+	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.hero_id = "shin_saimdang"
+	add_child(layer)
+	var last := 0
+	for c in layer.get_children():
+		if c.has_meta(&"wave"):
+			last = maxi(last, int(c.get_meta(&"wave")))
+	assert_int(last).is_greater(0)  # 재질이 한 틀에 몰리지 않는다
+	assert_int(layer.frames).is_greater_equal(last + layer._full + 2)  # 마지막 물결도 끝까지 그리고 비운다
+	layer.free()
+
+
+## 글 목록 저장 (32 시작 멈칫): 저장한 목록 = 새로 센 목록 (네 영웅), 두 번째는 읽어 오고, 깨진 파일·다른 열쇠에서는 다시 센다.
+func test_text_warm_cache_round_trip() -> void:
+	TextWarmCache.dir = "user://tw_cache_test"
+	for old in DirAccess.get_files_at(TextWarmCache.dir):  # 앞 판 남은 것 비움
+		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
+	for pair: Array in [["yi_sun_sin", "hansan_1592"], ["sejong", "tsushima_1419"], ["gwanggaeto", "manchuria_395"], ["shin_saimdang", "chochungdo"]]:
+		var h := _hero(pair[0])
+		var st := _stage(pair[1])
+		var fresh := TextWarm.texts(h, st, 720.0)
+		var before := TextWarmCache.hits
+		var first := TextWarmCache.texts(h, st, 720.0)  # 처음: 세고 적는다
+		assert_int(TextWarmCache.hits).is_equal(before)
+		var second := TextWarmCache.texts(h, st, 720.0)  # 두 번째: 읽는다
+		assert_int(TextWarmCache.hits).is_equal(before + 1)
+		assert_int(second.size()).is_equal(fresh.size())
+		for i in fresh.size():
+			assert_array(second[i]).is_equal(fresh[i])
+		assert_int(first.size()).is_equal(fresh.size())
+	var h0 := _hero("yi_sun_sin")
+	var s0 := _stage("hansan_1592")
+	var n := TextWarm.texts(h0, s0, 720.0).size()
+	var wide := TextWarmCache.hits  # 다른 폭 = 다른 열쇠
+	TextWarmCache.texts(h0, s0, 360.0)
+	assert_int(TextWarmCache.hits).is_equal(wide)
+	assert_str(TextWarmCache.key_of(h0, s0, 720.0)).is_not_empty()
+	var files := DirAccess.get_files_at(TextWarmCache.dir).size()  # 글 지문이 바뀌면 (새 열쇠) 다시 세고 같은 파일을 덮어쓴다: 파일 수 그대로
+	var k0 := TextWarmCache.key_of(h0, s0, 720.0)
+	var hits0 := TextWarmCache.hits
+	assert_object(TextWarmCache.load_rows(k0 + "x")).is_null()
+	assert_bool(TextWarmCache.save_rows(k0 + "x", TextWarm.texts(h0, s0, 720.0))).is_true()
+	assert_int(DirAccess.get_files_at(TextWarmCache.dir).size()).is_equal(files)
+	assert_object(TextWarmCache.load_rows(k0)).is_null()  # 옛 열쇠는 이제 안 맞는다
+	assert_int(TextWarmCache.hits).is_equal(hits0)
+	TextWarmCache.texts(h0, s0, 720.0)  # 원래 열쇠로 되돌려 다시 적는다 (아래 깨진 파일 시험이 이어진다)
+	var f := FileAccess.open(TextWarmCache.file_of(TextWarmCache.key_of(h0, s0, 720.0)), FileAccess.WRITE)  # 깨진 파일
+	f.store_string("not a variant")
+	f.close()
+	var after := TextWarmCache.hits
+	assert_int(TextWarmCache.texts(h0, s0, 720.0).size()).is_equal(n)
+	assert_int(TextWarmCache.hits).is_equal(after)  # 읽기 실패 → 센다
+	TextWarmCache.texts(h0, s0, 720.0)  # 깨진 파일을 덮어 쓴 뒤에는 다시 읽힌다
+	assert_int(TextWarmCache.hits).is_equal(after + 1)
+	for old in DirAccess.get_files_at(TextWarmCache.dir):
+		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
+	TextWarmCache.dir = TextWarmCache.DIR

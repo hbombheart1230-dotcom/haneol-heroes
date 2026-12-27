@@ -184,7 +184,7 @@ func test_prey_goes_for_the_strongest_and_survives_its_loss() -> void:
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
 
 
-## 터지는 먹은 가장 센 적에게 가장 크게.
+## 터지는 먹은 가장 센 적에게 가장 크게, 졸병뿐이면 곁의 적과 같은 몫만.
 func test_burst_hits_the_strongest_hardest() -> void:
 	var rb := _build(SA, {&"major_cloud": 1})
 	var boss := _foe(Vector2(90, 0), UnframedBoss.of(BOSS))
@@ -196,6 +196,13 @@ func test_burst_hits_the_strongest_hardest() -> void:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"raw"))).is_equal(roundi(ink.damage * ink.burst_ratio))
 	assert_int(int(near.get_meta(&"raw"))).is_less(int(boss.get_meta(&"raw")))
+	enemies.erase(boss)
+	boss.free()
+	near.set_meta(&"raw", 0)
+	InkForms.cast(ink, ctx, Vector2(-100, 0), Vector2(100, 0))
+	for i in 60:
+		await get_tree().physics_frame
+	assert_int(int(near.get_meta(&"raw"))).is_between(1, ceili(ink.damage * ink.burst_ratio * InkForms.BESIDE))
 
 
 ## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 문 입은 모인 힘으로 남아 매화가 큰 나비로 돌려준다.
