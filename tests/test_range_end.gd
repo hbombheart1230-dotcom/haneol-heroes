@@ -1,7 +1,7 @@
 extends CardsV4Rig
 ## 기술마다의 범위 끝 (SkillDef.range_end, 12-26): 0이면 모두의 끝 340 그대로, 정하면 상한도 고르기도 그 값. 340보다 멀리 닿는 기술은 맞는 순간 화면 안의 적만.
 
-const FAR: Array[StringName] = [&"pado", &"constellation", &"jeongeum", &"meteor", &"sundial"]  ## 끝을 안 정했어도 화면 밖까지 닿는 기술
+const FAR: Array[StringName] = [&"pado", &"constellation"]  ## 끝을 안 정했어도 화면 밖까지 닿는 기술 (겨눈 적 자리에 놓이는 정음진·유성·해시계는 31처럼 아님: 켜면 졸병 구간이 7~11% 늦어진다)
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 
@@ -101,9 +101,9 @@ func test_a_beat_off_screen_only_misses_that_beat() -> void:
 	assert_int(int(foe.get_meta(&"n"))).is_equal(2)
 
 
-## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리에 놓이는 세종의 넷): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
+## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리로 뻗는 성좌진): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
 func test_long_skills_leave_the_foes_off_screen_alone() -> void:
-	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"], ["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"counter"]]:
+	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"]]:
 		var h := load("res://data/heroes/%s.tres" % row[0]) as HeroData
 		assert_bool((h.kit.get(row[1]) as SkillDef).only_seen()).is_true()
 		var full := {}
@@ -167,6 +167,7 @@ func test_flying_letters_leave_the_foes_off_screen_alone() -> void:
 	ctx.skill = player.hero.kit.tap
 	var j := (ctx.skill as JeongeumSkill).duplicate() as JeongeumSkill
 	j.burst_glyphs = 28
+	j.far_reaching = true  # 켠 기술의 규칙을 본다
 	var inside := _foe(Vector2(edge - 450.0, 0), SOLDIER)  # 터진 자리에서 양쪽 270: 글자는 고리에서 바깥으로만 난다
 	var out := _foe(Vector2(edge + 90.0, 0), SOLDIER)
 	assert_int(j.burst(ctx, Vector2(edge - 180.0, 0))).is_equal(28)
@@ -196,6 +197,7 @@ func test_no_slow_stun_or_mark_off_screen() -> void:
 		var inside := _foe(at + Vector2(-60, 0), SOLDIER)
 		var out := _foe(at + Vector2(60, 0), SOLDIER)
 		ctx.skill = (player.hero.kit.get(slot) as SkillDef).duplicate() as SkillDef
+		ctx.skill.far_reaching = true  # 켠 기술의 규칙을 본다
 		if slot == &"dash":
 			(ctx.skill as MeteorSkill).strike(ctx, at, 10, 200.0)
 			(ctx.skill as MeteorSkill).beats = 1
@@ -222,7 +224,8 @@ func test_no_slow_stun_or_mark_off_screen() -> void:
 ## 정음진: 화면 밖 졸병은 안쪽 인원으로 안 센다 (보이는 졸병이 첫 타를 쉬지 않게). 빗나간 적은 간격을 쓰지 않는다.
 func test_foes_off_screen_do_not_pay_for_the_opening() -> void:
 	_build(load("res://data/heroes/sejong.tres"))
-	ctx.skill = player.hero.kit.tap
+	ctx.skill = player.hero.kit.tap.duplicate() as SkillDef
+	ctx.skill.far_reaching = true  # 켠 기술의 규칙을 본다
 	var at := Vector2(_view_now().end.x + 40.0, 0)
 	var row := _foe(at + Vector2(-200, 0), SOLDIER)  # 글자 줄에 선, 보이는 졸병
 	var out := _foe(at + Vector2(40, 0), SOLDIER)  # 안쪽이지만 화면 밖
