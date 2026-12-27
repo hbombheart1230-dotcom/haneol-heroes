@@ -8,7 +8,7 @@ static func take(m: Node, base: int) -> Dictionary:
 	var pr: RunProgress = m.progress
 	var h: Health = m.player.health
 	return {"level": pr.level, "xp": pr.xp, "pending": pr.pending, "total": pr.total, "stacks": pr.stacks.duplicate(),
-		"order": m.build.order.slice(base), "hp": float(h.current) / maxf(h.max, 1.0), "elapsed": m.state.elapsed, "kills": m.state.kills}
+		"order": m.build.order.slice(base), "forms": m.build.form_shown.duplicate(), "hp": float(h.current) / maxf(h.max, 1.0), "elapsed": m.state.elapsed, "kills": m.state.kills}
 
 
 static func give(m: Node, c: Dictionary) -> void:
@@ -20,6 +20,7 @@ static func give(m: Node, c: Dictionary) -> void:
 		var u := find(b.hero, id)
 		if u:
 			b.apply(u)
+	b.form_shown = (c.get("forms", {}) as Dictionary).duplicate()  # 이미 뜬 변형 손이 다음 전장에서 몫 없이 또 열리지 않게
 	pr.level = int(c["level"])  # 신호 없이: 오를 때의 능력치는 위에서 다시 입혔다
 	pr.xp = int(c["xp"])
 	pr.pending = int(c["pending"])

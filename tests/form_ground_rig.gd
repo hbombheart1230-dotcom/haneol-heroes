@@ -1,6 +1,6 @@
 class_name FormGroundRig
 extends CardsV4Rig
-## 도우미 (시험 없음): 변형 한 쌍을 '변형을 안 고른 완성'과 견준다 (메인 12-26). 쓸어버리기는 떼에서, 몰아치기는 대장에서 1.2~1.3배, 반대쪽은 0.7~0.85배.
+## 도우미 (시험 없음): 변형 한 쌍을 두 변형의 바탕인 완성만 얹은 것(예전에 저절로 붙던 모습, 판에서는 12-27부터 안 나온다)과 견준다 (메인 12-26). 쓸어버리기는 떼에서, 몰아치기는 대장에서 1.2~1.3배, 반대쪽은 0.7~0.85배.
 ## 섞임과 걷는 대장은 [form-ground] 줄에 수만 남긴다.
 
 const WALK := 150.0  ## 대장이 옆으로 걷는 px/초 (boss_general 걸음)
@@ -21,15 +21,18 @@ func _ring(n: int, near: float) -> Array:
 	return out
 
 
-## 두 줄을 다 채운 화폭 (완성이 저절로 붙는다)에 변형 하나.
+## 두 줄을 다 채운 기술에 변형 하나 (빈 이름이면 바탕 완성만).
 func _full(slot: StringName, form: StringName) -> RunBuild:
 	var rb := _build(hero)
 	for row in [&"wide", &"many"]:
 		var c := rb.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
 		for i in SkillRows.full():
 			rb.apply(c)
+	var base := FormSides.base_of(rb.hero, slot)
 	if form != &"":
 		rb.apply(_card(rb.hero, form))
+	elif base:
+		rb.apply(base)
 	return rb
 
 
