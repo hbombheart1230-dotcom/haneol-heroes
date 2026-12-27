@@ -11,10 +11,11 @@ func test_print_storm_damage_table(timeout := 1800000) -> void:
 		for target in ["떼", "대장"]:
 			var sum := 0.0
 			var hits := 0
+			Lib.BINS = [0, 0, 0]
 			for sd: int in Lib.SEEDS:
 				var r: Array = await Lib.one(self, "yi_sun_sin", 1, "charge", st[1], st[2], target, sd)
 				sum += r[0]
 				hits += r[1]
-			print("[storm-dmg] state=%s target=%s dmg=%.1f hits=%.1f" % [st[0], target, sum / Lib.SEEDS.size(), float(hits) / (Lib.CASTS * Lib.SEEDS.size())])
+			print("[storm-dmg] state=%s target=%s dmg=%.1f hits=%.1f bins=%.1f/%.1f/%.1f" % [st[0], target, sum / Lib.SEEDS.size(), float(hits) / (Lib.CASTS * Lib.SEEDS.size()), float(Lib.BINS[0]) / (Lib.CASTS * Lib.SEEDS.size()), float(Lib.BINS[1]) / (Lib.CASTS * Lib.SEEDS.size()), float(Lib.BINS[2]) / (Lib.CASTS * Lib.SEEDS.size())])
 	BossSim.reset_globals()
 	assert_bool(true).is_true()

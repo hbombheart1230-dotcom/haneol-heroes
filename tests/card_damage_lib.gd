@@ -4,6 +4,7 @@ extends RefCounted
 
 const Bal := preload("res://tests/hero_balance_lib.gd")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
+static var BINS := [0, 0, 0]  ## 맞은 수의 거리 구간 집계 (시험이 읽고 비운다)
 const HP := 100000000
 const CASTS := 3      ## 이어서 세 번 (세 번째마다 나오는 완성, 다시 쓰면 되짚는 완성도 들어가게)
 const EACH := 3.0     ## 한 번에 보는 초 (감전 지대 2.5초까지)
@@ -61,7 +62,10 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 		rig.p.global_position = Vector2.ZERO
 		rig.p.velocity = Vector2.ZERO
 		for e: Enemy in _foes(rig, target, rng):
-			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void:
+				hits[0] += 1
+				var dd := e.global_position.distance_to(rig.p.global_position)  # 맞은 때 거리 구간 (0~150 / 150~300 / 300~)
+				BINS[0 if dd < 150.0 else (1 if dd < 300.0 else 2)] += 1)
 			rig.list.append(e)
 		rig.caster.reset_cooldown(SLOTS[slot])
 		rig.solo(SLOTS[slot], EACH)
