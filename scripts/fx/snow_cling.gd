@@ -36,6 +36,8 @@ static func spot(i: int, wind: Vector2) -> Vector2:
 	var s := Vector2.from_angle((-wind * BODY).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
 	if s.y < HEAD_Y:  # 머리는 비우고 두 어깨로: 정수리에 쌓이면 흰 모자·흰 머리로 읽혔다 (12-28)
 		s = Vector2((1.0 if u >= 0.0 else -1.0) * (13.0 + 5.0 * absf(sin(i * 5.3))), HEAD_Y + 9.0 * absf(sin(i * 3.1)))
+		if s.dot(wind) > -6.0:  # 비스듬한 바람: 등진 쪽 어깨엔 안 쌓인다
+			s.x = -s.x
 	return s
 
 
