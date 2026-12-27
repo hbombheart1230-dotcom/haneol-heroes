@@ -164,6 +164,24 @@ func test_shield_and_rising_soldiers_fall_hidden_ones_wait() -> void:
 	assert_bool(hidden.health.is_alive()).is_false()
 
 
+## 큰 타 때 일어나는 중이던 졸병은 다 일어나면 쓰러진다. 큰 타 뒤에 새로 온 졸병은 그대로.
+func test_soldier_rising_at_strike_falls_after() -> void:
+	var ev := _event()
+	ev.set_physics_process(false)
+	var rising := _enemy(Vector2(0, -200))
+	rising.phase_invuln = 0.3
+	ev.begin_warn()
+	ev.strike()
+	assert_bool(rising.health.is_alive()).is_true()
+	var fresh := _enemy(Vector2(60, -200))
+	ev.sweep.late(0.1)
+	assert_bool(rising.health.is_alive()).is_true()
+	rising.phase_invuln = 0.0
+	ev.sweep.late(0.1)
+	assert_bool(rising.health.is_alive()).is_false()
+	assert_bool(fresh.health.is_alive()).is_true()
+
+
 ## 날아가는 쪽: 정하면 그쪽, 정하지 않으면 영웅 반대쪽 그대로. 다음 타에는 남지 않는다.
 func test_felled_soldier_flies_where_the_sweep_pushes() -> void:
 	for dir: Vector2 in [Vector2.RIGHT, Vector2.ZERO]:
@@ -189,7 +207,7 @@ func test_felled_soldier_flies_where_the_sweep_pushes() -> void:
 
 ## 정예·적장이 묶이는 시간은 예전 장면(0.8초의 절반)보다 길지 않다.
 func test_commander_hold_is_not_longer_than_before() -> void:
-	for id: String in ["hansan_crane_wing", "myeongnyang_anwi"]:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire", "tsushima_gihae"]:
 		var act: SetPieceActData = (load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData).show.act
 		assert_float(act.omen_commander).override_failure_message(id).is_equal(0.8)
 		assert_float(act.gust_reach).override_failure_message(id).is_less_equal(420.0)

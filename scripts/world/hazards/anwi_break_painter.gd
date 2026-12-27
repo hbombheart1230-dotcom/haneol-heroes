@@ -34,9 +34,9 @@ func paint(part: int) -> void:
 
 
 ## 길 위 몫 s에서 갈라진 물이 age초 뒤 밀려간 자리 (side = 길의 왼쪽 -1 / 오른쪽 +1). 물 앞과 같은 빠르기로 떠나 reach(화면 폭 몫)에서 선다.
-func _slide(s: float, side: float, age: float, far: float) -> Vector2:
+func _slide(key: int, s: float, side: float, age: float, far: float) -> Vector2:
 	var out := far * (1.0 - exp(-maxf(age, 0.0) / maxf(far * _path.spread, 0.01)))
-	return _o + _path.at(s, _size) + _dir(s).orthogonal() * side * out * _size.x
+	return pin(key) + _path.at(s, _size) + _dir(s).orthogonal() * side * out * _size.x
 
 
 ## 뱃머리가 길 위 몫 s를 지나는 때.
@@ -62,7 +62,7 @@ func _foams(alpha: float) -> void:
 				continue
 			var half := 0.5 * float((i / 2) % 2)
 			var far := lerpf(d.reach.x, d.reach.y, half + 0.5 * AllyWake.dice(i, 3.0))
-			_wake.dash(_slide(s, side, age, far), _dir(s).rotated(side * d.turn), side, age / life, i, d.foam_size, alpha)
+			_wake.dash(_slide(1000 + i, s, side, age, far), _dir(s).rotated(side * d.turn), side, age / life, i, d.foam_size, alpha)
 	var part := (u - _path.from_u) / maxf(_path.to_u - _path.from_u, 0.01)
 	if part > 0.0 and part < 1.15:
 		var way := _dir(clampf(part, 0.0, 1.0))
@@ -86,7 +86,7 @@ func _crests(low: bool, alpha: float) -> void:
 		if age < 0.0:
 			continue
 		var far := lerpf(d.reach.x * 2.0, d.reach.y * 1.6, _crest.phase[(i * 7 + 3) % d.crest.count])
-		var at := _slide(s, side, age, far) + _crest.shift[i]
+		var at := _slide(i, s, side, age, far) + _crest.shift[i]
 		if near_lead(at, bodies, d.hero_clear, d.crest.size.y) != low:
 			continue
 		if age >= life:

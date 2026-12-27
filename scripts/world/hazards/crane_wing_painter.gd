@@ -28,6 +28,7 @@ func _init(owner_show: AllyShow) -> void:
 
 ## 예고 시작: 배마다 쏠 자리와 닿는 때.
 func begin() -> void:
+	_froth.reset()
 	_view = show._view
 	_warn = show.ev.data.warn_time
 	_rng.seed = 1_592
