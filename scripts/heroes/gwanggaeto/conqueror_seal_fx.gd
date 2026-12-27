@@ -14,6 +14,7 @@ const DIM := 0.2      ## 금빛이 식는 시간
 const STAY := 0.65    ## 마지막으로 눌린 뒤 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
+const SIZE := [1.0, 1.12, 1.24, 1.36, 1.4]  ## 넓게 장 수마다 (32의 크기 그대로, 하나와 둘이 같던 것만 고름)
 const AHEAD := 0.47   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 0.34는 王의 윗획이 몸에 가려 土로 읽혔다
 
 var center := Vector2.ZERO  # 내리찍은 자리
@@ -49,9 +50,9 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 	return live
 
 
-## 네모 한 변 (px, 순수): 넓게 장마다 커진다 (SkillVfxData.size_mult), 0장이 가장 작다.
+## 네모 한 변 (px, 순수): 넓게 장마다 커진다, 0장이 가장 작다.
 static func size_at(d: SkillVfxData, level: int) -> float:
-	return d.decal_size * SQUARE * d.size_mult(level)
+	return d.decal_size * SQUARE * SIZE[mini(SkillGrowthData.get_default().wide_cards(level), SIZE.size() - 1)]
 
 
 static func _all(ctx: SkillContext) -> Array[ConquerorSealFx]:
