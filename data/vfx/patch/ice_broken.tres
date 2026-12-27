@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PatchLookData" format=3]
 
-; 깨진 얼음판 (33 모용희, 메인 12-28 "납작한 구름처럼 보인다"): 모난 조각 테두리만 남고 가운데는 비친다. 자리·크기(= 느려지는 자리)는 그대로.
+; 깨진 얼음판 (33 모용희, 메인 12-28 "납작한 구름처럼 보인다"): 모난 조각 테두리에 가운데는 비치는 얼음 막 (안쪽도 느려지는 자리라 불투명도 0.22쯤). 자리·크기(= 느려지는 자리)는 그대로.
 [ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
 
 [resource]
@@ -24,4 +24,4 @@ crack_px = 46.0
 line = 0.4
 tide = 0.3
 shatter = 1.0
-hollow = 0.86
+hollow = 0.69

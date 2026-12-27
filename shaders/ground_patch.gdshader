@@ -193,7 +193,7 @@ void fragment() {
 			a *= 1.0 - shatter * shelf * (1.0 - smoothstep(1.5, 4.5, gap)) * step(0.45, plate);  // 떨어져 나간 틈으로 바닥이 보인다
 		}
 		float keep = smoothstep(0.36, 0.58, vn(p / 44.0 + 5.0));
-		float thin = (1.0 - smoothstep(0.8, 2.6 + 1.6 * g2, gap)) * keep * smoothstep(2.0, 12.0, e) * (1.0 - 0.6 * hollow * smoothstep(0.2, 0.5, e / max(spot[mine].z, 1.0)));
+		float thin = (1.0 - smoothstep(0.8, 2.6 + 1.6 * g2, gap)) * keep * smoothstep(2.0, 12.0, e) * (1.0 - 0.516 * step(0.001, hollow) * smoothstep(0.2, 0.5, e / max(spot[mine].z, 1.0)));
 		float heat = glow * (1.0 - smoothstep(0.0, 13.0, gap)) * (0.6 + 0.4 * sin(t * 2.6 + g1 * 9.0)) * smoothstep(4.0, 20.0, e);
 		c = mix(c, crack_col.rgb, max(thin * cracks, heat * 0.7));
 		c += crack_col.rgb * thin * glow * 0.35;
