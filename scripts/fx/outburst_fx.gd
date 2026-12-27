@@ -28,6 +28,27 @@ static func play(parent: Node, d: OutburstData, at: Vector2, r: float) -> Outbur
 	return fx
 
 
+## 예열 (FxWarmupLayer): 이 떼가 쓰는 셰이더면 작은 떼 하나를 MultiMesh로 보이게 그려 둔다 (네모로는 안 데워진다).
+static func warm(parent: Node, sh: Shader) -> bool:
+	for look: int in SHADERS:
+		if SHADERS[look] != sh:
+			continue
+		var d := OutburstData.new()
+		d.look = look as OutburstData.Look
+		d.lines = 2
+		d.per_line = 1
+		d.lag = 0.0
+		d.fly = 1.0
+		var fx := OutburstFx.new()
+		fx.data = d
+		fx.radius = 20.0
+		fx._bits = bits(d, 20.0)
+		fx._t = 0.05
+		parent.add_child(fx)
+		return true
+	return false
+
+
 static func bits(d: OutburstData, r: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var turn := VfxRng.f() * TAU

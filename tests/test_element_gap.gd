@@ -91,3 +91,15 @@ func test_galdahap_charges_leave_a_snow_stroke() -> void:
 		var drawn := ElementStrokeFx.band(n, s, Vector2.ZERO, Vector2.RIGHT, 450.0, 100.0)
 		assert_object(drawn).is_not_null()
 		assert_float(s.life()).is_less_equal(0.351)
+
+
+## 예열도 진짜와 같은 길(MultiMesh)로 그린다: 첫 떨치기에서 셰이더를 새로 짜지 않게.
+func test_the_swarm_shader_is_warmed_on_its_own_path() -> void:
+	var host := auto_free(Node2D.new()) as Node2D
+	add_child(host)
+	for sh: Shader in OutburstFx.SHADERS.values():
+		assert_bool(OutburstFx.warm(host, sh)).is_true()
+		var fx := host.get_child(host.get_child_count() - 1) as OutburstFx
+		assert_object((fx.get_child(0) as MultiMeshInstance2D).material.get("shader")).is_same(sh)
+		assert_float(fx._mesh.get_instance_color(0).a).is_greater(0.0)
+	assert_bool(OutburstFx.warm(host, FlowPieceFx.SHADER)).is_false()
