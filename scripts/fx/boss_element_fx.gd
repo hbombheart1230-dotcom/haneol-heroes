@@ -66,11 +66,7 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	if f != null and f.fx != null and fx.element_set().shrug != null and move_id(d) == SHRUG:
 		if fx.element_set().shrug_swarm != null and not GameTime.clock.is_valid():
 			OutburstFx.play(f.fx, fx.element_set().shrug_swarm, origin, d.radius)
-		var strokes := ElementStrokeFx.ring(f.fx, fx.element_set().shrug, origin, e.attack.aim_dir, d.radius, 0.0, tier, size_k)
-		if fx.element_set().shrug.clear_r > 0.0 and is_instance_valid(e.target):  # 몸 위로 지나가는 획은 영웅 둘레를 비운다
-			for x in strokes:
-				x.clear_ref = weakref(e.target)
-		return not strokes.is_empty()
+		return not ElementStrokeFx.ring(f.fx, fx.element_set().shrug, origin, e.attack.aim_dir, d.radius, 0.0, tier, size_k).is_empty()
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:

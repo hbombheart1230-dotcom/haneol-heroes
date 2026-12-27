@@ -35,15 +35,15 @@ func test_bosses_and_bare_stages_keep_their_own_piece() -> void:
 	assert_object(BandMarkFx.piece_of(army)).is_same(army.band_piece)
 
 
-## 욕심 떨치기: 네 대장 모두 둘레 획이 있다. 갈다합은 눈 획 셋, 나머지는 한두 획 (같은 조각을 둘레에 붙이지 않는다).
+## 욕심 떨치기: 갈다합은 눈 획 셋, 죽림공·묵포공은 옅은 획 하나와 떼. 오이당은 다음 조각 (같은 조각을 둘레에 붙이지 않는다).
 func test_the_shrug_has_its_own_stroke() -> void:
 	var snow := load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet
 	assert_bool(snow.ring != null and snow.ring_moves.has("greed_shrug")).is_true()
-	for b: String in ["oidang_moss", "jungnim_leaves", "mukpo_bees"]:
+	for b: String in ["jungnim_leaves", "mukpo_bees"]:
 		var el := load("res://data/vfx/element/%s.tres" % b) as BossElementSet
 		assert_object(el.shrug).override_failure_message(b).is_not_null()
 		assert_object(el.shrug.body_tex).override_failure_message(b).is_not_null()
-		assert_bool(el.shrug.ring_under or el.shrug.clear_r >= 70.0 and el.shrug.clear_k == 0.0).override_failure_message(b).is_true()  # 영웅을 덮지 않는다
+		assert_bool(el.shrug.ring_under).override_failure_message(b).is_true()  # 영웅을 덮지 않는다
 		for tier in 5:
 			assert_int(el.shrug.strokes(tier)).override_failure_message(b).is_less_equal(2)
 			assert_int(el.shrug.dust_by_tier[mini(tier, el.shrug.dust_by_tier.size() - 1)]).is_equal(0)
@@ -53,7 +53,7 @@ func test_the_shrug_has_its_own_stroke() -> void:
 func test_the_shrug_stroke_stays_inside_the_hit() -> void:
 	var host := auto_free(Node2D.new()) as Node2D
 	add_child(host)
-	for b: String in ["oidang_moss", "jungnim_leaves", "mukpo_bees"]:
+	for b: String in ["jungnim_leaves", "mukpo_bees"]:
 		var s := (load("res://data/vfx/element/%s.tres" % b) as BossElementSet).shrug
 		for k: float in [1.0, 2.6]:
 			for fx in ElementStrokeFx.ring(host, s, Vector2.ZERO, Vector2.DOWN, 150.0, 0.0, 4, k):

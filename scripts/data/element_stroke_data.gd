@@ -64,8 +64,6 @@ extends Resource
 @export var lead_bend: float = 0.2
 ## 획 그림을 가로로 이 몫까지만 쓴다 (1 = 다): 그림 끝이 머리카락처럼 가늘어 획 끝이 안 보일 때 줄인다.
 @export var tex_end: float = 1.0
-## 둘레 획이 쓸 그림의 줄 (0~1, 위~아래). 위아래가 빈 그림에서 획만 잘라 쓴다 (빈칸까지 폭으로 세면 실처럼 가늘다).
-@export var tex_rows: Vector2 = Vector2(0, 1)
 ## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.
 @export var tail_chase: float = 0.0
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).

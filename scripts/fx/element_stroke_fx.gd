@@ -113,7 +113,6 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.spiral_in = lerpf(r_in, r_out, d.ring_span.x) / r
 		fx.spiral_out = lerpf(r_in, r_out, d.ring_span.y) / r
 		fx.tex = d.body_tex
-		fx.uv = Rect2(0, d.tex_rows.x, 1, d.tex_rows.y - d.tex_rows.x)
 		fx.side = 1.0
 		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
 		if d.ring_fit:

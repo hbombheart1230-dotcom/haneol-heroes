@@ -167,35 +167,6 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
-[sub_resource type="Resource" id="Shrug"]
-; 욕심 떨치기 (33): 이끼 붓 획 둘이 둘레를 쓸고 지나간다. 폭은 판정 안 (예전 이끼 덩이는 판정 밖까지 붙었다). 발밑 짙은 그늘과 늪에 묻히지 않게 몸 위로 지나가고 영웅 둘레는 비운다.
-script = ExtResource("2_stroke")
-body_tex = ExtResource("t_band")
-tex_rows = Vector2(0.21, 0.77)
-width_px = 62.0
-radius_k = 0.7
-ring_span = Vector2(0.45, 1.0)
-sweep_k = 0.75
-vary = 0.3
-tail_w = 0.5
-tip_w = 0.2
-grow = 1.1
-clear_r = 72.0
-clear_k = 0.0
-ring_fit = true
-start_k = 0.3
-draw_on = 0.2
-hold = 0.0
-dry = 0.2
-travel = 1.1
-travel_time = 0.26
-travel_tail = 0.35
-thin_to = 0.55
-strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 2)
-echo_delay = 0.05
-echo_width_k = 0.7
-dust_by_tier = PackedInt32Array(0)
-
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
@@ -206,7 +177,6 @@ pull = SubResource("Tongue")
 slam = SubResource("Spread")
 ring = SubResource("Bump")
 ring_moves = PackedStringArray("draw_belly_bump")
-shrug = SubResource("Shrug")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 no_stroke = PackedStringArray("giant_leap", "beat_leap")
