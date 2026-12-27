@@ -38,6 +38,17 @@ static func make(parent: Node, palette: FlowPaletteData) -> SoilWake:
 	return w
 
 
+## 예열: 고랑·먼지 띠는 MultiMesh가 아닌 길로 그려 따로 데워야 한다 (올가미가 걸리는 틀에 멈칫하지 않게).
+static func warm(parent: Node) -> void:
+	var w := make(parent, FlowPaletteData.new())
+	if w == null:
+		return
+	w.set_process(false)
+	w._t = 0.3
+	for i in 4:
+		w._path.append({"at": Vector2(i * 20.0, 0.0), "born": 0.0, "far": i * 20.0})
+
+
 func _build(palette: FlowPaletteData) -> void:
 	_phase = VfxRng.f() * TAU
 	for groove: bool in [true, false]:

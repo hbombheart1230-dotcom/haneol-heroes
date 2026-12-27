@@ -61,3 +61,16 @@ func test_dust_rolls_sideways_when_pulled_up() -> void:
 
 func test_no_palette_or_sim_means_no_picture() -> void:
 	assert_object(SoilWake.make(self, null)).is_null()
+	var was := GameTime.clock
+	GameTime.clock = func() -> float: return 0.0
+	var made := SoilWake.make(self, FlowPaletteData.new())
+	GameTime.clock = was
+	assert_object(made).is_null()
+
+
+## 예열은 띠까지 그린다 (고랑 점이 있어야 그 길이 돈다).
+func test_the_warm_up_has_a_track_to_draw() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	SoilWake.warm(host)
+	assert_int((host.get_child(0) as SoilWake)._path.size()).is_greater(1)

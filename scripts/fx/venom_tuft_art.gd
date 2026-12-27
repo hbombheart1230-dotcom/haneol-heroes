@@ -34,10 +34,16 @@ static func mesh() -> ArrayMesh:
 	return _mesh
 
 
-## 잎 그리기 한 번. 뒤 포기부터 (y 차례).
-static func blades(tufts: Array[Vector4], m: ShaderMaterial, reach: float) -> MultiMeshInstance2D:
+## 그리는 차례: 뒤(위쪽) 포기부터 (순수).
+static func back_to_front(tufts: Array[Vector4]) -> Array:
 	var order := range(tufts.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return tufts[a].y < tufts[b].y)
+	return order
+
+
+## 잎 그리기 한 번.
+static func blades(tufts: Array[Vector4], m: ShaderMaterial, reach: float) -> MultiMeshInstance2D:
+	var order := back_to_front(tufts)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_custom_data = true

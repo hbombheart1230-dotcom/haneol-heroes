@@ -127,7 +127,7 @@ void fragment() {
 		float lit = 0.5 + (h - h2) * 1.1 + (h - 0.5) * 0.3 + sweep * 0.28 + (v - 0.4) * (COLOR.g - 0.25) * 0.9;
 		float lim = 0.55 + 0.45 * soft(vec2(u * 0.0031 + 0.2, 0.6));
 		a = (1.0 - smoothstep(lim - 0.34, lim, v + sweep * 0.12));
-		float dry = COLOR.r * 1.15;
+		float dry = COLOR.r * 1.35;
 		a *= smoothstep(dry - 0.25, dry + 0.06, h * 0.75 + 0.25) * 0.62;
 		o = mix(deep.rgb, body.rgb, smoothstep(0.1, 0.42, lit));
 		o = mix(ink.rgb, o, 0.66 + 0.34 * smoothstep(0.0, 0.3, lit));

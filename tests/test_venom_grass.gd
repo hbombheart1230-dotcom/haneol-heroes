@@ -121,10 +121,7 @@ func test_the_leaves_are_one_draw_and_share_a_mesh() -> void:
 	var n: MultiMeshInstance2D = auto_free(VenomTuftArt.blades(tufts, pal.material(VenomGrass.SHADER), 300.0))
 	assert_int(n.multimesh.instance_count).is_equal(3)
 	assert_object(n.multimesh.mesh).is_same(VenomTuftArt.mesh())
-	var ys: Array[float] = []
-	for i in 3:
-		ys.append(n.multimesh.get_instance_transform_2d(i).origin.y)
-	assert_array(ys).is_equal([-60.0, 5.0, 40.0])
+	assert_array(VenomTuftArt.back_to_front(tufts)).is_equal([1, 2, 0])  # 화면 없는 시험에서는 MultiMesh 자리를 되읽을 수 없다
 	var host: Node2D = auto_free(Node2D.new())
 	assert_bool(VenomTuftArt.warm(host, VenomGrass.SHADER)).is_true()
 	assert_bool(VenomTuftArt.warm(host, SoilWake.SHADER)).is_false()

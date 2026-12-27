@@ -83,7 +83,7 @@ void vertex() {
 			v = vec4(0.0, COLOR.b, 0.0, step(0.0, age) * (1.0 - smoothstep(0.0, 0.35, cut)) * (1.0 - dry_k));
 			leaf = vec4(0.0, 0.0, 0.0, clamp((age - sprout) / 0.16, 0.0, 1.0));
 		} else {
-			v = vec4(COLOR.b, COLOR.g * 2.0 - 1.0, 0.5, 1.0 - smoothstep(1.1, 2.2, t + COLOR.b * 0.5));
+			v = vec4(COLOR.b, COLOR.g * 2.0 - 1.0, 0.5, (1.0 - smoothstep(1.1, 2.2, t + COLOR.b * 0.5)) * (1.0 - dry_k));
 			leaf = vec4(COLOR.r, 0.0, 0.0, 1.0);
 		}
 	}
