@@ -186,15 +186,13 @@ func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0, away:
 
 
 ## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
-func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) -> void:
+## spot은 펼칠 때 정한 자리 그대로: 다시 고르면 큰 적의 덤 (open의 away)과 맞는 적이 어긋난다.
+func _twin_after(ctx: SkillContext, c: float, center: Vector2, spot: Vector2) -> void:
 	var gen := CastLife.zone_of(ctx)
 	TickDelay.after(ctx.player, twin_gap, func() -> void:
 		if CastLife.over(ctx, gen):
 			return
 		var t := small_one(c)
-		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
-		if not spot.is_finite():
-			spot = seen  # 그새 흩어졌으면 처음 본 자리에
 		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
 			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
@@ -280,11 +278,14 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(power())
 	var land := CanvasSwirl.land_of(self, wide_cards())
+	var twice: Array[Enemy] = []  # 작은 화폭도 맞을 적
+	if away.is_finite():
+		twice = ctx.enemies_in_radius(away, r * twin_k)
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
 		var more := core
-		if away.is_finite() and StrongestFoe.rank(en) > 0 and en.global_position.distance_to(away) > r * twin_k * 0.9:
+		if away.is_finite() and StrongestFoe.rank(en) > 0 and en not in twice:
 			more = big_fill(CanvasSwirl.under(out, r, land))
 		var pl := WaveRake.plan(dmg + roundi(dmg * more), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
