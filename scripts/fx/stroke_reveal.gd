@@ -79,6 +79,12 @@ static func draw_on_of(d: SkillVfxData) -> float:
 	return float((p as Dictionary).get("draw_on", data().draw_on)) if p is Dictionary else data().draw_on
 
 
+## 그림 조각 d가 나온 지 t초에 칠해진 몫 (on초에 다). paint의 "lead"가 있으면 첫 칸부터 그만큼 칠해져 나온다
+## (대장·정예 원소 붓, 메인 12-27 '치는 순간이 가장 세야 한다'). 없으면 예전 그대로 0부터.
+static func painted(d: SkillVfxData, t: float, on: float) -> float:
+	return lerpf(clampf(float(paint_of(d).get("lead", 0.0)), 0.0, 1.0), 1.0, progress(t, on))
+
+
 ## 이번 판 차례 세기 (셰이더 reveal_paint / paint). 0 = 모두 함께.
 static func paint_rank() -> float:
 	return float(_paint.get("rank", 0.0)) if enabled else 0.0

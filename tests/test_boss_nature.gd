@@ -349,3 +349,8 @@ func test_limanju_finisher_hounds_find_their_ice() -> void:
 	assert_bool(beat.fold_head).is_true()
 	assert_object(beat.attack.spawn_on_strike).is_not_null()
 	assert_object(BossHitFx.found(d.attack_fx, BossElementFx.move_id(beat.start_attack()) + BossPresence.PLANT)).is_not_null()
+	for move in [BossElementFx.move_id(beat.start_attack()), "draw_hounds_slam"]:  # 발밑의 푸른 서리판
+		var plate := BossHitFx.found(d.attack_fx, move + BossPresence.ICE) as RoadFxData
+		assert_object(plate).is_not_null()
+		assert_bool(plate.disc).is_true()
+		assert_float(plate.solid).is_greater(0.5)

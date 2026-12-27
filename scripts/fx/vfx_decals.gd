@@ -170,7 +170,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 			pl["band_k"] = d.fitted_size(band_radius) / size
 		pieces.pieces(d, pos, dir, level, size, pl)
 	for i in (0 if pieced else (maxi(d.layers_for(level), 1) if d.whole_fade else d.layers_for(level))):
-		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
+		_items.append({"data": d, "pos": pos, "aim": dir.angle(), "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": BossBrush.grow_of(d, StrikePeak.grow_of(d, float(pl["grow"]))),
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
@@ -249,7 +249,7 @@ func _shape(it: Dictionary) -> Vector3:
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
-	var shown := StrokeReveal.progress(float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
+	var shown := StrokeReveal.painted(d, float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
 	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * shown)
 
 
@@ -275,7 +275,7 @@ func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
 	var tex := d.decal_at(float(it["t"]))
 	if tex == null:
 		return
-	to.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+	to.draw_set_transform_matrix(VfxLongDecal.place(it) * Transform2D(float(it["rot"]), Vector2.ZERO))
 	to.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(float(it["bright"]), sh.z))
 
 
@@ -288,12 +288,11 @@ func _draw_stroke() -> void:
 		if not StrokeReveal.wants(d, t) or BossBrush.sweeps(d):
 			continue
 		var tex := d.decal_at(t)
-		if tex == null:
-			continue
+		if tex == null: continue
 		var sh := _shape(it)
-		_stroke.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+		_stroke.draw_set_transform_matrix(VfxLongDecal.place(it) * Transform2D(float(it["rot"]), Vector2.ZERO))
 		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
-			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, StrokeReveal.draw_on_of(d))))
+			d.ink_color(float(it["bright"]), StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d))))
 	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -304,8 +303,9 @@ func _draw_sweep() -> void:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
 		if BossBrush.sweeps(d) and StrokeReveal.wants(d, t):
-			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, it["pos"], _shape(it).y, float(it["rot"]),
-				StrokeReveal.progress(t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
+			_sweep.draw_set_transform_matrix(VfxLongDecal.place(it))
+			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, Vector2.ZERO, _shape(it).y, float(it["rot"]),
+				StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
 
 
 ## 금빛 고리는 색을 입히는 층(VfxPieces 먹 층)에 그린다 (움직이는 그림 셰이더는 밝기만 쓰므로).
