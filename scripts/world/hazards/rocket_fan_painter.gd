@@ -14,7 +14,7 @@ var _shook := 0
 func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as RocketFanSceneData
-	_fan = owner_show.ev.sweep.strokes[0] as SetPieceFan
+	_fan = sweep().strokes[0] as SetPieceFan
 	_r = RocketFanPlan.rockets(d, _fan)
 
 
