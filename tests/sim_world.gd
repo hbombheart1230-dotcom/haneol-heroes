@@ -87,7 +87,14 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 
 ## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
 ## 시뮬 점검 2026-12-02: 전엔 body_radius × size_mult (대장 38 → 접촉 68px, 게임 46px)라 시뮬이 더 많이 맞았다.
+static var body_shake := 0.0  ## 관문만 (BotBlind size): 봇이 판단하는 동안 충돌체 크기의 답에 더한다. 충돌체는 안 건드린다
+
+
 static func body_r(e: Enemy) -> float:
+	return _body_r(e) + body_shake
+
+
+static func _body_r(e: Enemy) -> float:
 	if OLD:
 		return e.body_radius * e.size_mult
 	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D

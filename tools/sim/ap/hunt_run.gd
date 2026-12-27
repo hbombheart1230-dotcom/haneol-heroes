@@ -96,6 +96,7 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 		_last = "-"
 		_stage = String(FoeHunt.stage_id())
 		r = await _one(load("res://data/stages/%s.tres" % _stage) as StageTheme, hero_path, s + 100 * FoeHunt.stage_index, miss)
+		RushAp.flush("%s/%s miss %d" % [_stage, hero.id, roundi(miss * 100.0)])  # 칸마다 [bot] 줄 (12-26): 무엇에 맞고 무엇을 눌렀나
 		if not _go_next:
 			break
 	print("[hunt] %s diff %s miss %d seed %d steps %d secs %.0f end %s died %s | %s" % [hero.id, FoeHunt.difficulty_id, roundi(miss * 100.0), s,

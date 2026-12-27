@@ -100,8 +100,8 @@ static func pick_add(list: Array, boss: Enemy, at: Vector2) -> Enemy:
 	for e: Enemy in list:
 		if e != boss and is_instance_valid(e) and e.health and not e.health.is_dead():
 			adds.append(e)
-			spots.append(e.global_position)
-	var i := pick_spot(spots, boss.global_position, at, safe)
+			spots.append(BotSight.at(e))
+	var i := pick_spot(spots, BotSight.at(boss), at, safe)
 	if i >= 0:
 		c["add_s"] += DT
 	return adds[i] if i >= 0 else null
@@ -131,7 +131,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if _r <= 0.0:
 		return false
 	safe = _r + p.body_radius
-	var to := p.global_position - boss.global_position
+	var to := p.global_position - BotSight.at(boss)
 	var d := to.length()
 	var is_out := d >= safe
 	c["roar_s"] += DT
@@ -157,7 +157,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 		c["stuck"] += DT
 		out = true
 		return false
-	if not p.is_dashing() and want_dash(d, safe, p.move_speed * p.press_walk_mult) and p.dash.can_consume() and p.request_dash(dir):
+	if not p.is_dashing() and want_dash(d, safe, p.move_speed * p.press_walk_mult) and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 	p.set_move_input(dir)
 	return true
