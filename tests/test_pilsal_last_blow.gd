@@ -89,3 +89,26 @@ func test_every_last_blow_stops_exactly_once() -> void:
 				assert_float(_shake).override_failure_message(id + " 흔들림").is_greater_equal(PilsalCam.data().boss_trauma - 0.001)
 		assert_int(_stops(e, e.data.attack if e.data.attack else EnemyAttackData.new(), false)).override_failure_message(id + " 평소 공격").is_equal(0)
 		e.free()
+
+
+## 갈로한은 말 떼와 함께 띠를 달린다: 필살 마지막 타에만 끝날 자리가 걸리고, 친 순간 다 쓰인다.
+func test_galohan_rides_with_the_herd() -> void:
+	var e := _sp.spawn_at(load("res://data/enemies/boss_general.tres"), Vector2(-40, -200))
+	e.set_physics_process(false)
+	var bb := BossBigBeat.attach(e, e.data.boss_feel.big_beat)
+	var last := bb.data.attack
+	while last.follow_up:
+		last = last.follow_up
+	for d: EnemyAttackData in [last, e.data.attack if e.data.attack else EnemyAttackData.new()]:
+		e.attack.data = d
+		e.attack.windup_serial += 1
+		PilsalRange.start(e)
+		PilsalRange.lock_now(e)
+		var from := e.get_meta(PilsalRange.CENTER) as Vector2
+		PilsalBlowFx.play(e)
+		assert_bool(e.has_meta(PilsalShapeFx.RIDE)).is_equal(d == last)
+		if d == last:
+			assert_float((e.get_meta(PilsalShapeFx.RIDE) as Vector2).distance_to(from)).is_equal_approx(PilsalShapeFx.RIDE_PX, 0.01)
+		PilsalRange.clear(e)
+		EnemyActions.on_attack_result(e, EnemyAttack.Result.MISSED)
+		assert_bool(e.has_meta(PilsalShapeFx.RIDE)).is_false()

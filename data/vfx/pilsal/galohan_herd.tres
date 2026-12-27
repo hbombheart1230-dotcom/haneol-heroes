@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StampedeData" format=3]
+
+; 갈로한 필살 마지막 타 (33): 거란 기마 다섯이 띠를 짓밟고 지나간다. 앞장선 큰 말이 칠 때 영웅 자리에 닿는다.
+[ext_resource type="Script" path="res://scripts/data/stampede_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_p"]
+[ext_resource type="Resource" path="res://data/enemies/manchuria_ring_rider.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+rider = ExtResource("3_r")
+riders = PackedVector4Array(58, 0, 1.42, 1, -84, 130, 1.05, 1.08, 128, 190, 1.2, 0.95, -22, 345, 0.98, 1.05, 150, 440, 1.08, 1.1)
+shake = 1.4
