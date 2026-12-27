@@ -39,9 +39,16 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var gather_flow: float = 0.38
 @export var gather_late: float = 0.12
 @export var gather_glow: float = 0.4
-## 별빛 지름 (px), 가는 길이 옆으로 휘는 몫.
+## 별빛 지름 (px), 가는 길이 옆으로 휘는 몫 (모두 한쪽으로: 감기며 빨려 든다).
 @export var gather_dot: float = 18.0
-@export var gather_bow: float = 0.12
+@export var gather_bow: float = 0.26
+## 별이 끄는 붓 꼬리의 반 굵기 (px), 꼬리가 따라오는 몫 (길의).
+@export var gather_brush: float = 17.0
+@export var gather_trail: float = 0.5
+## 터지는 큰 별의 붓 빛살: 긴 넷과 짧은 넷의 길이 (gather_star의 몫), 긴 빛살의 반 굵기 (px), 짧은 것의 굵기 몫.
+@export var gather_ray: Vector2 = Vector2(1.0, 0.55)
+@export var gather_ray_px: float = 34.0
+@export var gather_ray_thin: float = 0.62
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var gather_lock: float = 0.1
 @export var gather_hit: float = 65.0
