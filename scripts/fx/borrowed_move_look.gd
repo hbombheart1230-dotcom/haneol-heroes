@@ -80,9 +80,7 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 			out.stack = v.stack.duplicate() as VfxStackData
 			var ls: Array[SkillVfxData] = []
 			for l in v.stack.layers:
-				ls.append(_kept(l, k) if l else null)
-				if l:
-					ls[-1].decal_long = long
+				ls.append(_kept(l, k) if l else null)  # 잔향·바닥 먹은 안 늘인다: 오래 남는 것이 맞는 길 밖에 남지 않게 (검토 12-28)
 			out.stack.layers = ls
 			var z := PackedFloat32Array()
 			for x in v.stack.sizes:

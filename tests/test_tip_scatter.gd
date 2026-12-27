@@ -63,3 +63,13 @@ func test_pieces_are_thin_edged_shards_only_here() -> void:
 	assert_int(plain.z).is_equal(0)
 	assert_float(plain.chip_edge.a).is_equal(0.0)
 	assert_float(plain.chip_life).is_equal(1.0)
+
+
+## 앞으로 늘어나는 것은 첫 그림뿐, 뒤에 남는 잔향·바닥 먹은 맞는 폭 그대로.
+func test_only_the_first_picture_stretches() -> void:
+	for f: String in NORTH:
+		EnemyFxSet.stage_now = load("res://data/vfx/element/%s.tres" % f)
+		var v := _tip(EnemyAttackData.Kind.THRUST)
+		for l in (v.stack.layers if v.stack else [] as Array[SkillVfxData]):
+			if l:
+				assert_float(l.decal_long).override_failure_message(f).is_equal(1.0)
