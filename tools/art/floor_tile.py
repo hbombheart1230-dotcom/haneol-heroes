@@ -11,6 +11,14 @@ SPOTS = {  # 이름: (지도, 왼쪽, 위, 한 변)
     "manchuria": ("manchuria_395", 440, 1090, 768),
     "palace": ("gyeongbokgung_terrace", 450, 700, 1024),
     "tsushima": ("tsushima_cove", 560, 1050, 768),
+    "chochungdo": ("chochungdo", 600, 1130, 768),
+    "ojukheon": ("ojukheon_path", 610, 1060, 768),
+    "garrisons": ("four_garrisons_forest", 620, 1320, 768),
+    "mukpodo": ("mukpodo_vine_shade", 500, 1400, 1024),
+    "myeongnyang": ("myeongnyang_shore", 600, 1200, 768),
+    "noryang": ("noryang_burning_deck", 600, 1340, 768),
+    "silla": ("silla_relief_field_camp", 620, 1360, 640),
+    "yodong": ("yodong_frozen_river", 500, 900, 1024),
 }
 
 
@@ -71,6 +79,6 @@ def tile(src, x, y, size):
 if __name__ == "__main__":
     for name, (f, x, y, n) in SPOTS.items():
         src = cv2.imread(f"{sys.argv[1]}/{f}.png")
-        t = tile(upright(src, y, n + LAP) if name == "hansan" else src, x, y, n)
+        t = tile(upright(src, y, n + LAP) if name in ("hansan", "noryang") else src, x, y, n)
         cv2.imwrite(f"{sys.argv[2]}/{name}.png", t)
         print(name, t.shape, t.mean((0, 1)).round())

@@ -160,6 +160,11 @@ func test_the_level_changes_with_the_next_commander() -> void:
 		await _all_in()
 		_assert_line_up()
 		assert_str(run.words._level).is_equal(["어려움", "지옥"][int(at == 25)])
+		var ground := HuntFloorData.of(FoeHunt.rung(at + 1)["host"])  # 바닥도 그 난이도 첫 대장의 전장 바닥으로 (HuntFloor, 12-27)
+		var spread := main.get_node(^"Arena").get_node_or_null(^"FloorSpread") as FloorSpread
+		if spread:
+			spread.finish()
+		assert_str((main.get_node(^"Arena") as Arena).map.texture.resource_path).is_equal(ground.tile)
 		for e: Enemy in _foes():
 			if e.data.is_boss:
 				assert_int(BossDraw.picks_of(e.data).size()).override_failure_message(String(e.data.id)).is_equal(1 + int(at == 25))
