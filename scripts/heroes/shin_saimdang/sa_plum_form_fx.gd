@@ -13,6 +13,7 @@ const LEAP_DRY := 0.3    ## 마지막 타 뒤 꽃과 남은 꽃잎이 마르는 
 const STREAM := 6          ## 튀는 줄기 하나의 꽃잎
 const STREAM_GAP := 0.17   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
 const STREAM_SIZE := 78.0
+const NOSE := PI + 0.35    ## 꽃잎 그림의 넓은 잎이 보는 쪽 (왼쪽 위): 이만큼 되돌려 잎이 앞서고 꼭지가 끌린다
 const HEAD := 1.35         ## 맨 앞 꽃잎의 크기 몫: 뒤로 갈수록 가늘어져 한 획처럼 가는 쪽을 가리킨다
 const REST := 0.3          ## 지나간 길의 꽃잎이 제 타 뒤에 남는 초 (다음 튐이 읽히게 먼저 간 길부터 걷힌다)
 const LEFT := 4            ## 지나간 길에 남는 꽃잎
@@ -49,7 +50,7 @@ static func leap(ctx: SkillContext, center: Vector2, hops: Array, roots: PackedV
 		return null
 	for h: Array in hops:
 		var to := (MetaRef.valid(h[1]) as Enemy).global_position
-		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "bloom": -1,
+		n._hops.append({"ref": weakref(h[1]), "back": int(h[3]), "hop": int(h[2]), "turn": VfxRng.range_f(0.0, TAU), "bloom": -1, "live": true,
 			"at": to - center, "from": root_of(to, center, roots) - center if int(h[3]) < 0 else Vector2.ZERO})
 	var ends := tips(hops)
 	for i in ends.size():
@@ -131,6 +132,8 @@ func _process(delta: float) -> void:
 		global_position = spot.at
 	for h in _hops:  # 꽃이 피는 순간까지 적을 따라가고, 핀 자리에 남는다
 		var en := (h["ref"] as WeakRef).get_ref() as Enemy
+		if _t < PlumForms.HOP * (float(h["hop"]) + 1.0):  # 닿기 바로 앞 틀까지: 이 한 타에 쓰러진 적에게서는 터진다
+			h["live"] = en != null and en.health.is_alive() and not EnemyLeap.is_hidden(en)
 		if en and _t <= PlumForms.HOP * (float(h["hop"]) + 1.0):
 			h["at"] = en.global_position + Vector2(0, -26) - global_position
 		if int(h["back"]) >= 0:
@@ -197,15 +200,15 @@ func _stream(b: SaBrushBatch, h: Dictionary) -> void:
 			var size := STREAM_SIZE * HEAD * (1.0 - 0.72 * j / (STREAM - 1.0))
 			var way := _leap_way(h, k)
 			var loose := sin(float(h["turn"]) + j * 2.3) * j / (STREAM - 1.0)  # 뒤 꽃잎일수록 옆으로 흩날린다 (꼰 줄처럼 보이지 않게)
-			b.piece(_leap_at(h, k) + Vector2.from_angle(way).orthogonal() * 22.0 * loose, Vector2(1.1, 0.66) * size, way + 0.7 * loose, Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
+			b.piece(_leap_at(h, k) + Vector2.from_angle(way).orthogonal() * 22.0 * loose, Vector2(1.1, 0.66) * size, way - NOSE + 0.7 * loose, Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
 	var puff := (now - 1.0) * PlumForms.HOP / PUFF_SECS
-	if puff <= 0.0 or puff >= 1.0:
+	if puff <= 0.0 or puff >= 1.0 or not h["live"]:  # 닿기 전에 쓰러진 적의 빈자리에서는 안 터진다
 		return
-	var go := _leap_way(h, 1.0)
+	var go := ((h["at"] as Vector2) - (h["from"] as Vector2)).angle()  # 휜 길의 끝은 늘 아래를 보니 간 쪽으로
 	for i in PUFF:
 		var way := go + PUFF_FAN * (float(i) / (PUFF - 1) - 0.5)
 		var mid := 1.0 - absf(float(i) / (PUFF - 1) - 0.5)  # 가운데가 가장 크고 멀리
-		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * PUFF_FAR * mid * StrokeReveal.ease_out(puff), Vector2(1.1, 0.72) * STREAM_SIZE * lerpf(1.4, 0.75, puff) * mid, way,
+		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * PUFF_FAR * mid * StrokeReveal.ease_out(puff), Vector2(1.1, 0.72) * STREAM_SIZE * lerpf(1.4, 0.75, puff) * mid, way - NOSE,
 			Color(PALE if i % 2 == 0 else PINK, 1.0 - puff * puff))
 
 
@@ -221,7 +224,7 @@ func _left(b: SaBrushBatch, h: Dictionary) -> void:
 		if on > 0.0:
 			var fall := clampf(on / 0.25, 0.0, 1.0)
 			b.piece(_leap_at(h, u).lerp((h["from"] as Vector2).lerp(h["at"], u), fall), Vector2(1.0, 0.62) * STREAM_SIZE * lerpf(0.5, 0.85, u),
-				_leap_way(h, u) + sin(float(h["turn"]) + i * 2.4) * 0.35 * fall, Color(PINK if i % 2 == 0 else PALE, 0.9 * (1.0 - gone * gone)))
+				_leap_way(h, u) - NOSE + sin(float(h["turn"]) + i * 2.4) * 0.35 * fall, Color(PINK if i % 2 == 0 else PALE, 0.9 * (1.0 - gone * gone)))
 
 
 ## 꽃 하나: 맞는 순간에 활짝. 크기·납작함·기울기는 BLOOMS대로 저마다.

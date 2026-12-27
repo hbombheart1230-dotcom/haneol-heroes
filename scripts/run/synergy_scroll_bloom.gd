@@ -1,7 +1,7 @@
 class_name SynergyScrollBloom
 extends SynergyCall
 ## 사임당 짝패 '피어난 그림' (32, 메인 12-26): 화폭(charge)이 작은 화폭·변형까지 다 끝나면 남은 먹이 큰 매화(counter) 한 송이로 피어나고, 터진 꽃잎이 가둔 적을 훑는다 (ScrollBloomFx).
-## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 꽃이 놓인 자리에서 화폭의 끝(reach_end) 안, 화면 안만, 타마다 다시 본다. 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
+## 맞는 것은 펼칠 때 화폭에 갇힌 적뿐이고, 분홍 획이 그어진 적 = 맞은 적이다 (그새 숨거나 무적이 된 적은 뺀다). 꽃이 놓인 자리에서 화폭의 끝(reach_end) 안만, 타마다 다시 본다 (화면 안은 가둘 때만). 매화의 쉬는 시간·체력 회복·큰 나비와 따로.
 ## 갇힌 적이 없으면 안 피고 잠기지도 않는다. delay = 화폭이 다 끝난 뒤로 늦는 초.
 
 ## 대장급에게 주는 몫 (call_mult는 졸병).
@@ -22,7 +22,7 @@ func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 		return null
 	var center := canvas.center_of(ctx)
 	var r := canvas.radius_for(clampf(charge, 0.0, 1.0))
-	var held := BeatHits.alive(ctx.enemies_in_radius(center, r))
+	var held := StrongestFoe.in_sight(BeatHits.alive(ctx.enemies_in_radius(center, r)))  # 가둘 때만 화면 안
 	if held.is_empty():
 		return null
 	ctx.player.set_meta(_key(), SynergyMark.now() + lock)

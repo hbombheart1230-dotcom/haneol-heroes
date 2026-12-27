@@ -244,3 +244,30 @@ func test_the_pair_adds_a_measured_share() -> void:
 		var k := 1.0 + float(more) / maxf(full["모두"], 1.0)
 		print("[form-ground] 피어난 그림 %s: 화폭 %s + 꽃 %d (%.2f배)" % [g[0], full, more, k])
 		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(1.05, g[2])
+
+
+## 가둘 때만 화면 안: 처음부터 화면 밖이면 꽃이 안 피고, 갇힌 뒤 화면 밖이 된 적은 꽃잎이 닿으면 맞는다 (사용자 12-27).
+func test_only_the_capture_asks_for_the_screen() -> void:
+	for seen_first: bool in [true, false]:
+		_build(SA, {})
+		var cam := Camera2D.new()
+		add_child(cam)
+		cam.make_current()
+		var hidden := Vector2(-200.0 - get_viewport().get_visible_rect().size.x * 0.5, 0)  # 오른쪽 끝이 -200
+		cam.global_position = Vector2.ZERO if seen_first else hidden
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		player.free()
+		var run := _start([[Vector2(90, 0), SOLDIER]])
+		assert_bool(run != null).is_equal(seen_first)
+		if run:
+			cam.global_position = hidden
+			cam.reset_smoothing()
+			await _spin(run, (player.hero.kit.charge as CanvasSkill).done_at() + 1.4)
+			assert_bool(StrongestFoe.seen(enemies[0])).is_false()
+			assert_int(_n(0)).is_greater(0)
+		cam.free()
+		for e: Enemy in enemies:
+			e.free()
+		player.free()
