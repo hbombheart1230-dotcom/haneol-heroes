@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 (12-27) 불: 시마즈 무대 — 그을음 → 주황 불길 → 밝은 불 (색상 27도 위: 예고 빨강과 갈리게). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.11, 0.06, 0.035, 1, 0.58, 0.31, 0.08, 1, 0.58, 0.31, 0.08, 1, 0.95, 0.56, 0.14, 1, 1, 0.8, 0.42, 1, 1, 0.95, 0.8, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+slot = 17
