@@ -54,8 +54,8 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 		k = 0.0
 	var mult := BossCommit.swing_mult(a.data) * CommanderBasic.swing_speed(e)
 	if LateStop.on(a) and s > 0 and s < times.size():  # 지옥 늦춤: 느리게 늘어나지 않고 치켜든 꼭대기에서 멎었다가 제 빠르기로 친다
-		var swing := minf((float(times[s]) - float(times[s - 1])) / maxf(mult, 0.1), a._windup_total * 0.5)
-		return time_at(times, windup_index(times, s, LateStop.ratio(a, swing), a._windup_total, k, mult))
+		LateStop.swing(a, minf((float(times[s]) - float(times[s - 1])) / maxf(mult, 0.1), a._windup_total * 0.5))
+		return time_at(times, windup_index(times, s, LateStop.ratio(a), a._windup_total, k, mult))
 	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k, mult))
 
 

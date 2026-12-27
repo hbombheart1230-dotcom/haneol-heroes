@@ -23,8 +23,9 @@ static func settle(e: Enemy) -> void:
 		a.late_hold = 0.0
 	e.set_meta(LAST, a.late_hold > 0.0)
 	if a.late_hold > 0.0:
-		a.set_meta(STOP, t.feint_stop_left)
+		a.set_meta(STOP, maxf(t.feint_stop_left, a.data.leap_lock) if a.data.leap else t.feint_stop_left)  # 뛰는 기술은 꼭대기에서 멎었다 떨어진다
 		a.set_meta(TellShowData.RINGED, a.data)
+		e.set_meta(&"hell_turn_armed", false)  # 한 공격에 속임수는 하나 (갈다합 돌진)
 
 
 static func trait_of(e: Enemy) -> EnemyTraitData:
@@ -45,9 +46,29 @@ static func on(a: EnemyAttack) -> bool:
 	return a.state == EnemyAttack.State.WINDUP and a.has_meta(STOP) and a.late_hold > 0.0
 
 
-## 그림이 쓰는 예고 진행 (0~1). at_least = 몸이 휘두르는 데 쓰는 초: 휘두르다 멎지 않고 꼭대기에서 멎게.
-static func ratio(a: EnemyAttack, at_least: float = 0.0) -> float:
-	return clampf(1.0 - shown_left(a.strike_left(), a.late_hold, maxf(float(a.get_meta(STOP)), at_least)) / maxf(a._windup_total, 0.001), 0.0, 1.0)
+## 몸이 휘두르는 데 쓰는 초 (3D 동작, LiveAttackMotion): 휘두르다 멎지 않고 꼭대기에서 멎게 멎는 때를 앞당긴다. 바닥·추도 같은 때를 쓰니 함께 멎는다.
+## 멎기 전에만 (첫 칸에 정해진다).
+static func swing(a: EnemyAttack, secs: float) -> void:
+	if secs > float(a.get_meta(STOP)) and a.strike_left() > secs + a.late_hold:
+		a.set_meta(STOP, secs)
+
+
+## 그림이 쓰는 예고 진행 (0~1).
+static func ratio(a: EnemyAttack) -> float:
+	return clampf(1.0 - left(a) / maxf(a._windup_total, 0.001), 0.0, 1.0)
+
+
+## 그림이 쓰는 남은 초: 늦추는 예고가 아니면 예고의 남은 초 그대로.
+static func left(a: EnemyAttack) -> float:
+	return shown_left(a.strike_left(), a.late_hold, float(a.get_meta(STOP))) if on(a) else a.windup_left()
+
+
+## 지금 멎어 있나 (되풀이 동작을 세운다, EnemySprite3D).
+static func stopped(a: EnemyAttack) -> bool:
+	if not on(a):
+		return false
+	var s := float(a.get_meta(STOP))
+	return a.strike_left() > s and a.strike_left() <= s + a.late_hold
 
 
 ## 순수: 진짜 남은 초 → 그림에 남은 초 (stop초에서 hold초 동안 멎음).
