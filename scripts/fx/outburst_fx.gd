@@ -1,9 +1,10 @@
 class_name OutburstFx
 extends Node2D
-## 한 번의 힘으로 몸 밖으로 쏟아지는 작은 떼 (33 욕심 떨치기, 메인 "오려 붙인 그림이 아니라 터진 하나로"): 벌 줄기 · 푸른 댓잎.
-## 하나하나 셰이더가 그리고 그리기는 한 번 (MultiMesh). 몸·영웅 아래 층, 끝은 판정 안. 난수는 VfxRng.
+## 한 번의 힘으로 몸 밖으로 쏟아지는 작은 떼 (33 욕심 떨치기, 메인 "오려 붙인 그림이 아니라 터진 하나로"): 벌 줄기 · 푸른 댓잎 · 젖은 이끼와 물방울.
+## 하나하나 셰이더가 그리고 그리기는 한 번 (MultiMesh). 몸·영웅 아래 층, 끝은 판정 안 (오이당만 밖, OutburstData.past). 난수는 VfxRng.
 
-const SHADERS := {OutburstData.Look.BEE: preload("res://shaders/bee.gdshader"), OutburstData.Look.BAMBOO: preload("res://shaders/bamboo_leaf.gdshader")}
+const SHADERS := {OutburstData.Look.BEE: preload("res://shaders/bee.gdshader"), OutburstData.Look.BAMBOO: preload("res://shaders/bamboo_leaf.gdshader"),
+	OutburstData.Look.MOSS: preload("res://shaders/moss_drop.gdshader")}
 
 var data: OutburstData
 var radius := 150.0
@@ -58,7 +59,7 @@ static func bits(d: OutburstData, r: float) -> Array[Dictionary]:
 		var wait := VfxRng.f() * d.lag
 		for j in d.per_line:
 			var px := VfxRng.range_f(d.size.x, d.size.y)
-			var end := minf(r * (far - 0.07 * j), r - px * 0.5)  # 판정 밖으로 안 나간다
+			var end := minf(r * (far - 0.07 * j), r * d.past - px * 0.5)  # 판정(× past) 밖으로 안 나간다
 			out.append({"angle": a + VfxRng.range_f(-d.stray, d.stray), "end": end, "wait": wait + d.lag * j, "px": px,
 				"turn": VfxRng.range_f(-d.spin, d.spin), "seed": VfxRng.f()})
 	return out
@@ -66,7 +67,7 @@ static func bits(d: OutburstData, r: float) -> Array[Dictionary]:
 
 ## 그 순간의 자리 (순수, 시험용). k = 나간 몫 (0~1).
 static func at(b: Dictionary, d: OutburstData, r: float, k: float) -> Vector2:
-	return Vector2.from_angle(float(b["angle"]) + d.curl * k) * lerpf(minf(r * d.from_k, float(b["end"])), float(b["end"]), k)
+	return Vector2.from_angle(float(b["angle"]) + d.curl * k) * lerpf(minf(r * d.from_k, float(b["end"])), float(b["end"]), k) + Vector2(0.0, d.sag * k * k - d.lift)
 
 
 ## 나간 몫: 세게 나가 끝에서 느려진다.
