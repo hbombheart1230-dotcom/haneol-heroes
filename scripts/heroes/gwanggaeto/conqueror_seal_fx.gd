@@ -1,0 +1,110 @@
+class_name ConquerorSealFx
+extends Node2D
+## 정복자의 옥새 (사용자 12-27 "옥쇄도 좀 너무 늦게 나오고"): 첫 쿵에 바로 찍히고, 둘째 쿵과 쾅에는 같은 옥새가 그 자리에서 더 깊이 눌린다.
+## 새로 찍는 것은 쓸 때마다 한 번. 그림·색은 gw_seal 그대로 (금테·붉은 속), 바로 선 한 장, 돌지 않는다.
+## 그리기 하나, 갈라진 땅 위·몸 아래 층 (SkillArtLayer). 깊은 옥새(DeepSealFx)와 같은 셰이더로 땅에 눌린다. 그림뿐, 판정·피해는 ConquerorSkill.
+
+const PRESS := 0.05   ## 한 번 눌리는 시간 (초)
+const FIRST := 0.4    ## 첫 칸부터 옥새가 다 보인다: 내려오는 끝에서 시작 (PRESS의 몫)
+const DEPTH := [5.0, 11.0, 24.0]  ## 쿵 · 쿵 · 쾅 뒤의 깊이 (px)
+const GLOW := [0.5, 0.35, 1.0]    ## 그 순간의 금빛
+const DIM := 0.2      ## 금빛이 식는 시간
+const STAY := 0.65    ## 마지막으로 눌린 뒤 버티는 시간
+const FADE := 0.35
+const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
+const AHEAD := 0.34   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 글자가 영웅의 몸에 안 가린다
+
+var center := Vector2.ZERO  # 내리찍은 자리
+var size := 180.0
+var presses := 0
+var _depth := 0.0
+var _from := 0.0
+var _to := 0.0
+var _glow := 0.0
+var _t := 0.0      # 마지막으로 눌린 뒤
+var _born := 0.0   # 찍힌 뒤
+var _tex: Texture2D
+var _mat: ShaderMaterial
+
+
+## k 0 = 첫 쿵 → 1 = 쾅. 첫 쿵은 새로 찍고 (앞 옥새는 걷는다), 뒤의 쿵은 그 옥새를 더 누른다.
+static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float, level: int) -> ConquerorSealFx:
+	if d == null or d.decal == null or ctx.fx == null or ctx.player == null or not ctx.player.is_inside_tree() or Feedback.instance == null:
+		return null
+	var live := find(ctx, center)
+	if live == null or k <= 0.0:
+		for old in _all(ctx):
+			old.queue_free()
+		live = ConquerorSealFx.new()
+		live.center = center
+		live.size = size_at(d, level)
+		live._tex = d.decal
+		ctx.add_to_world(live, center + Vector2(0.0, live.size * AHEAD))
+	live.press(k)
+	return live
+
+
+## 네모 한 변 (px, 순수): 넓게 장마다 커진다 (SkillVfxData.size_mult), 0장이 가장 작다.
+static func size_at(d: SkillVfxData, level: int) -> float:
+	return d.decal_size * SQUARE * d.size_mult(level)
+
+
+static func _all(ctx: SkillContext) -> Array[ConquerorSealFx]:
+	var out: Array[ConquerorSealFx] = []
+	for c in (ctx.world if ctx.world else ctx.player.get_parent()).get_children():
+		if c is ConquerorSealFx and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
+
+
+## 이 자리에 아직 남은 옥새 (없으면 null).
+static func find(ctx: SkillContext, at: Vector2) -> ConquerorSealFx:
+	for s in _all(ctx):
+		if s.center.is_equal_approx(at):
+			return s
+	return null
+
+
+func press(k: float) -> void:
+	var i := 0 if k <= 0.0 else (2 if k >= 1.0 else 1)
+	presses += 1
+	_from = _depth
+	_to = maxf(_depth, DEPTH[i])
+	_glow = GLOW[i]
+	_t = 0.0
+	if _mat == null:
+		_dress()
+	_show()
+
+
+func _dress() -> void:
+	_mat = ShaderMaterial.new()
+	_mat.shader = DeepSealFx.SHADER
+	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
+	_mat.set_shader_parameter("half_px", Vector2.ONE * size * 0.5)
+	_mat.set_shader_parameter("seed", VfxRng.f())
+	material = _mat
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_born += delta
+	if _t >= STAY + FADE:
+		queue_free()
+		return
+	_show()
+
+
+func _show() -> void:
+	var k := clampf(_t / PRESS, 0.0, 1.0)
+	_depth = lerpf(_from, _to, k * k)
+	_mat.set_shader_parameter("depth", _depth)
+	_mat.set_shader_parameter("press", clampf(FIRST + _born / PRESS, 0.0, 1.0))
+	_mat.set_shader_parameter("glow", _glow * (1.0 - clampf((_t - PRESS) / DIM, 0.0, 1.0)))
+	_mat.set_shader_parameter("fade", clampf((_t - STAY) / FADE, 0.0, 1.0))
+
+
+func _draw() -> void:
+	var half := (Vector2.ONE * size * 0.5 + Vector2.ONE * DeepSealFx.EDGE) * 1.35
+	draw_texture_rect(_tex, Rect2(-half, half * 2.0), false)
