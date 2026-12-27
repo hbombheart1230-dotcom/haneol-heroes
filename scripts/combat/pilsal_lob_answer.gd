@@ -116,13 +116,18 @@ static func drift(a: Vector2, b: Vector2, left: float, d: PilsalAnswerData) -> V
 const SLIPS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0.8, 0.6), Vector2(-0.8, 0.6), Vector2(0.4, 0.9), Vector2(-0.4, 0.9), Vector2(0.7, 0), Vector2(-0.7, 0)]
 
 
-## 순수: 밀려 갈 자리들 — 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만.
+## 바닥 자국이 화면 옆 끝에 잘리지 않게 안으로 들이는 폭 (px). 그런 자리가 없을 때만 끝까지 쓴다.
+const SLIP_INSET := 50.0
+
+
+## 순수: 밀려 갈 자리들 — 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만. 자국이 다 보이는 자리가 먼저.
 static func slips(a: Vector2, hero: Vector2, r: Rect2, d: PilsalAnswerData) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for k in SLIPS:
-		var q := PilsalAnswerSpots.clamp_into(a + k * d.slip_px, r)
-		if a.distance_to(q) >= d.slip_px * 0.6 and q.distance_to(hero) >= d.lob_px * 0.8:
-			out.append(q)
+	for inset in [SLIP_INSET, 0.0]:
+		for k in SLIPS:
+			var q := PilsalAnswerSpots.clamp_into(a + k * d.slip_px, r.grow_individual(-inset, 0.0, -inset, 0.0))
+			if a.distance_to(q) >= d.slip_px * 0.6 and q.distance_to(hero) >= d.lob_px * 0.8:
+				out.append(q)
 	return out
 
 

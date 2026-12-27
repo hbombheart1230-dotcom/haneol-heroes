@@ -94,6 +94,8 @@ func test_spit_slips_once_and_stops_in_time() -> void:
 func test_the_slipped_spot_keeps_the_spot_rules() -> void:
 	var d := _d("oidang_spit", 2)
 	var moved := 0
+	var whole := 0
+	var all := 0
 	for x in range(-240, 241, 80):
 		for y in range(0, 241, 80):
 			var hero := Vector2(x, y)
@@ -108,7 +110,11 @@ func test_the_slipped_spot_keeps_the_spot_rules() -> void:
 				assert_float(q.distance_to(hero)).is_greater_equal(d.lob_px * 0.8)
 				assert_float(q.distance_to(at)).is_between(d.slip_px * 0.59, d.slip_px + 0.1)
 			assert_int(PilsalLobAnswer.slips(at, hero, r, d).size()).override_failure_message(str(hero)).is_greater(0)
+			var first := PilsalLobAnswer.slips(at, hero, r, d)[0]
+			whole += int(absf(first.x - hero.x) <= 276.0 - PilsalLobAnswer.SLIP_INSET + 0.1)
+			all += 1
 	assert_int(moved).is_greater(0)
+	assert_int(whole).is_equal(all)  # 바닥 자국이 화면 옆 끝에 잘리지 않는다
 
 
 ## 모용희: 영웅은 첫 도장 곁, 맞은편이 가장 먼 자리 — 거기 가짜가 서고 진짜는 옆에 더 가깝게. 설 수 있는 데가 없으면 가짜를 안 세운다.
