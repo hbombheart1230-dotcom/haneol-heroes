@@ -77,3 +77,5 @@ extends Resource
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
 @export var len_radius: float = 340.0
 @export var line_min_w: float = 160.0  ## 긴 칼바람(줄 모드) 한 줄의 가장 좁은 폭 (px, 가까운 쪽이 좁아 안 보이던 것)
+@export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
+@export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)

@@ -47,3 +47,23 @@ func test_the_hit_band_is_where_the_rows_are_drawn() -> void:
 	assert_bool(YiCrescentFx.touches_rows(s, Vector2.ZERO, Vector2.RIGHT, n, total, late, on_line, 14.0)).is_true()
 	assert_bool(YiCrescentFx.touches_rows(s, Vector2.ZERO, Vector2.RIGHT, n, total, late, Vector2(far * 0.9, far * 0.9), 14.0)).is_false()  # 줄 폭 밖 옆
 	assert_bool(YiCrescentFx.touches_rows(s, Vector2.ZERO, Vector2.RIGHT, n, total, 0.0, on_line, 14.0)).is_false()  # 아직 줄이 안 간 먼 적
+
+
+func test_rows_come_evenly_through_the_whole_cast_and_start_near() -> void:  # 12-28: 어느 0.1초에도 물결 하나, 줄 묶음마다 영웅 가까이서 (near 70)
+	var s := _lance()
+	var l := s.look.crescent
+	var n := 10
+	var total := 1.1
+	var r := YiCrescentFx.rows(s, n)
+	var prev := -1.0
+	for j in r:
+		var t := YiCrescentFx.row_time(l, j, r, total, s)
+		if prev >= 0.0:
+			assert_float(t - prev).is_between(0.0, 0.1)
+		prev = t
+	assert_float(prev).is_greater(total * 0.75)  # 끝까지 이어진다 (앞 1.3초에 몰리지 않는다)
+	var starts := 0
+	for j in r:
+		if is_equal_approx(YiCrescentFx.row_dist(s, l, j, r), l.line_near):
+			starts += 1
+	assert_int(starts).is_equal(3)  # 묶음 셋, 각 묶음의 첫 줄이 영웅 앞 line_near
