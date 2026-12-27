@@ -8,7 +8,7 @@ const OFF_TIME := 0.3  ## 털리는 초
 const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
 const FAN := 1.6  ## 바람 쪽을 가운데로 양옆 라디안
 const CLUMPS := 14
-const PX := 30.0
+const PX := 19.0  ## 작게: 크면 얼굴을 덮고 네모 덩이로 뭉친다
 const FLY := 90.0  ## 털린 눈이 날아가는 px
 
 var veil: WeakRef
@@ -75,4 +75,4 @@ func _clumps(at: Vector2, wind: Vector2, k: float, a: float, pal: FlowPaletteDat
 		for i in CLUMPS:
 			var s := PX * grown(i, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 4.1))
 			if s > 2.0:
-				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + (wind * -3.0 if pass_i == 2 else Vector2.ZERO), wind.angle() + 0.12 * sin(i * 1.9), Vector2(s * 1.9, s * 0.62), Color(col, a))  # 바람에 쓸려 붙은 눈발: 둥근 덩이는 솜·연기로 읽혔다
+				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + wind * (7.0 * sin(i * 3.7) - (3.0 if pass_i == 2 else 0.0)), wind.angle() + 0.5 * sin(i * 1.9), Vector2(s * 1.7, s * 0.6), Color(col, a))  # 바람에 쓸려 붙은 눈발: 둥근 덩이는 솜·연기로 읽혔다
