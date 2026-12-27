@@ -220,3 +220,15 @@ func test_event_fill_hands_its_place_to_the_brush() -> void:
 	var f := src.substr(src.find("func _shape_fill"), 700)
 	assert_str(f).not_contains("draw_set_transform")
 	assert_str(f).contains("seed, 4, s, angle")
+
+
+## 아군의 줄 사건은 바닥 번짐이 없다: 채움이 제자리에 그려지게 고친 뒤에도 푸른 띠가 새로 나타나지 않게 (32, 메인 12-27). 모습과 튐이 자리를 보여 준다.
+func test_ally_lines_paint_no_floor_fill() -> void:
+	var n := 0
+	for dir: String in ["res://data/stages/hazards/", "res://data/stages/setpieces/"]:
+		for file in ResourceLoader.list_directory(dir):
+			var d := load(dir + file) as BattleEventData if file.ends_with(".tres") else null
+			if d and d.side == BattleEventData.Camp.ALLY and d.shape != BattleEventData.Shape.CIRCLE and d.art == null:
+				n += 1
+				assert_vector(d.fill_alpha).override_failure_message(file).is_equal(Vector2.ZERO)
+	assert_int(n).is_equal(2)  # 신라 기병, 오죽헌 용꿈
