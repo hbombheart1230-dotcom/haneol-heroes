@@ -9,6 +9,7 @@ const SEGS := 36
 const OUT_PX := 4.0  # 날 바깥 먹 한 올이 들어갈 자리
 
 var data: BladeCutData
+var source: BladeCutData  # 등급으로 굵히기 전 자료 (어느 벌을 그었나)
 var _len := 100.0
 var _w := 60.0
 var _t := 0.0
@@ -42,10 +43,13 @@ static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, r
 		return null
 	var w := FxWeightData.data()
 	var gap := d.line_gap if d.lines > 1 else w.GAP_AGAIN
+	var src := d
 	d = w.thick(d, tier, ["depth", "edge_px"])
 	for i in range(1, d.lines + w.again(tier)):  # 나란한 줄 (발톱, 4단계의 한 줄 더): 안쪽일수록 조금 짧다
 		_arc(parent, d, origin, aim, radius * (1.0 - gap * i), deg * (1.0 - 0.08 * i), side)
-	return _arc(parent, d, origin, aim, radius, deg, side)
+	var out := _arc(parent, d, origin, aim, radius, deg, side)
+	out.source = src
+	return out
 
 
 static func _arc(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
@@ -63,12 +67,14 @@ static func play(parent: Node, d: BladeCutData, from: Vector2, to: Vector2, widt
 	if parent == null or d == null or d.palette == null or from.distance_to(to) <= 1.0:
 		return null
 	var w := FxWeightData.data()
+	var src := d
 	d = w.thick(d, tier, ["depth", "edge_px"])
 	if w.again(tier) > 0:  # 4단계: 날 뒤에 가는 획 한 줄 더
 		var back := (to - from).orthogonal().normalized()
 		back *= -signf(back.dot(aim)) if absf(back.dot(aim)) > 0.01 else 1.0
 		play(parent, d, from + back * width * w.SIDE_AGAIN, to + back * width * w.SIDE_AGAIN, width * w.THICK_AGAIN, aim)
 	var fx := BladeCutFx.new()
+	fx.source = src
 	fx._len = from.distance_to(to)
 	fx._w = width
 	fx._dress(d, parent, from, (to - from).angle())
