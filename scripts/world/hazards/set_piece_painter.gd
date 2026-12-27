@@ -52,7 +52,8 @@ func leads() -> PackedVector2Array:
 		out.append(show.ev.host.player.global_position)
 	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
-		if e and CommanderBrain.is_commander(e) and e.health and e.health.is_alive():
+		if e and e.data and (e.data.is_boss or CommanderBrain.is_commander(e)) and\
+				 e.health and e.health.is_alive():
 			out.append(e.global_position)
 	_leads = out
 	_leads_at = show.u
