@@ -8,6 +8,8 @@ var _count := 0
 
 
 func _init() -> void:
+	for c in ProjectSettings.get_global_class_list():
+		print("[load-all] class ", c["path"])
 	_walk("res://scripts")
 	print("[load-all] scripts ", _count, " failed ", _bad)
 	quit(1 if _bad > 0 else 0)

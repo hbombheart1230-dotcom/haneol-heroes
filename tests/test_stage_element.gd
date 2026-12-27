@@ -94,3 +94,24 @@ func test_move_ramp_default_is_now() -> void:
 	EnemyAttackFx._tinted.clear()
 	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyFxSet.Slot.STRIKE).ramp).is_same(mid.move_ramp)
 	EnemyAttackFx._tinted.clear()
+
+
+## 대장이 있는 전장은 모두 무대 원소가 있고 그 전장 대장의 원소와 같은 이름 (12-27: 한산도·명량이 빠져 정예·중장이 옛 그림이었다).
+func test_every_boss_stage_has_its_boss_element() -> void:
+	var seen := PackedStringArray()
+	for f in ResourceLoader.list_directory("res://data/stages/"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null or st.boss == null:
+			continue
+		seen.append(f)
+		assert_object(st.element).override_failure_message(f + " 무대 원소 없음").is_not_null()
+		assert_object(st.boss.attack_fx).override_failure_message(f + " 대장 벌 없음").is_not_null()
+		if st.element == null or st.boss.attack_fx == null:
+			continue
+		var own := st.boss.attack_fx.element
+		assert_object(own).override_failure_message(f + " 대장 원소 없음").is_not_null()
+		if own:
+			assert_str(String(own.element)).is_not_empty()
+			assert_str(String(st.element.element)).override_failure_message(f).is_equal(String(own.element))
+		assert_object(st.element.move_ramp).override_failure_message(f + " 색 띠 없음").is_not_null()  # 띠가 없으면 공용 기술 그림이 군대 색으로 남는다
+	assert_int(seen.size()).override_failure_message("대장 전장 %s" % seen).is_equal(12)
