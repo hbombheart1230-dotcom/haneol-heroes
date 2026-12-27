@@ -250,7 +250,7 @@ void fragment() {
 		line *= ends;
 	}
 	if (thick) {  // 굵은 기둥은 앞끝도, 다 내려온 곁줄기의 끝도 몸과 빛이 함께 가늘어진다: 빛만 남아 밑동이 곧은 선으로 잘려 보였다 (33)
-		float left = min(head - s + step(1.0, head), trunk < 0.75 ? 1.0 - s : 1.0);
+		float left = min(head - s + step(1.0, head), trunk > 0.25 && trunk < 0.75 ? 1.0 - s : 1.0);  // 곁줄기만: 땅에서 터지는 갈래(0)는 s가 1에 붙어 있어 통째로 꺼졌다
 		ends = sm(0.0, 0.2, left);
 		b *= ends;
 		line *= ends;
