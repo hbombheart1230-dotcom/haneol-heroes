@@ -474,14 +474,14 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"leave_path_thick"
 op = 0
-value = 0.6
+value = 0.8
 
 [sub_resource type="Resource" id="Mod_major_tide_c2"]
 script = ExtResource("3_mod")
 target = &"dash"
 property = &"leave_path_bright"
 op = 0
-value = 0.6
+value = 1.2
 
 [sub_resource type="Resource" id="Mod_major_tide_c3"]
 script = ExtResource("3_mod")
