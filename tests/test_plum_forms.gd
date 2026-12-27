@@ -195,7 +195,7 @@ func test_a_foe_that_slips_off_the_screen_is_still_hit() -> void:
 			var rb := _build(SA, {} if form == &"pair_ink" else {form: 1})
 			var away := form == &"pair_ink" and not seen_first
 			var root := _foe(Vector2(-150 if away else 60, 0), SOLDIER)
-			var foe := _foe(Vector2(170, 0), UnframedBoss.of(BOSS) if away else ELITE)  # 보였다면 먼저 골랐을 적
+			var foe := _foe(Vector2(300 if away else 170, 0), UnframedBoss.of(BOSS) if away else ELITE)  # 보였다면 먼저 골랐을 적
 			var cam := Camera2D.new()
 			add_child(cam)
 			cam.make_current()
