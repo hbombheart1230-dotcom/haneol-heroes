@@ -324,3 +324,27 @@ func test_no_pincer_while_the_hero_is_bound_or_just_freed() -> void:
 	assert_bool(pairs.live()).override_failure_message("도는 중에 묶였는데 협공이 이어졌다").is_false()
 	assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_int(player.health.current).is_equal(hp)
+
+
+## 협공이 맞아 영웅이 날아가면 끝난 협공이다: 쉼을 다 쉰다 (미룸 2초로 치면 맞을수록 자주 온다, 독립 검토 12-27).
+func test_a_landed_pincer_still_takes_its_full_rest() -> void:
+	for mode in 3:
+		sp.difficulty_mode = mode
+		for late: bool in [false, true]:
+			pairs.pair(a, b)
+			pairs.left = 0.0
+			pairs.free_for = 99.0
+			var done := pairs.done
+			_run(6.0, func() -> bool: return pairs.step == (FoePairs.Step.AMBUSH if late else FoePairs.Step.HERD))
+			var who := b if late else a
+			who.attack.strikes += 1  # 맞았다 → 날아감
+			player.knock.start(HeroKnockData.Knock.FLY, Vector2.DOWN, HeroKnockData.new())
+			pairs.tick(DT)
+			assert_bool(pairs.live()).is_false()
+			assert_float(pairs.left).override_failure_message("난이도 %d 짝 차례 %s" % [mode, late]).is_equal(pairs.data.every(mode))
+			assert_int(pairs.done).is_equal(done + int(late))
+			player.knock = HeroKnock.new()
+			for e: Enemy in [a, b]:
+				e.attack.cancel()
+				e.attack.state = EnemyAttack.State.READY
+				e.attack.hold_left = 0.0

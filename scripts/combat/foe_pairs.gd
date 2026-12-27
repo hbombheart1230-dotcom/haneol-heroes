@@ -87,6 +87,11 @@ func tick(delta: float) -> void:
 	if hero == null:
 		return
 	free_for = 0.0 if HeroBound.now(hero as Player) else free_for + delta
+	if step != Step.REST and free_for <= 0.0 and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
+		_drop()
+		done += int(step == Step.AMBUSH)
+		_rest(data.every(sp.difficulty_mode))
+		return
 	if step != Step.REST and (free_for <= 0.0 or _shaken(herder) or _shaken(waiter)):  # 협공 중에 하나나 영웅이 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
 		_delay()
 		return
@@ -132,6 +137,12 @@ func tick(delta: float) -> void:
 				_rest(data.every(sp.difficulty_mode))
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
 				_delay()
+
+
+## 지금 차례인 쪽 (몰이 · 짝)의 공격이 이미 떨어졌나.
+func _landed() -> bool:
+	var e := herder if step == Step.HERD else waiter if step == Step.AMBUSH else null
+	return e != null and (e.attack.strikes != _strikes or e.attack.state == EnemyAttack.State.RECOVER)
 
 
 ## 이 적이 가진 쏘기 (없으면 null).
