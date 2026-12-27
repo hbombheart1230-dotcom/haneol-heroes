@@ -226,3 +226,17 @@ func test_dragon_starts_on_the_first_real_hit_after_a_miss() -> void:
 	eff.on_hit(ctx, null, 1)
 	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_true()
 	assert_bool(ctx.player.has_meta(SynergyDragonCoil.PENDING)).is_false()
+
+
+# 물길(4초)은 남긴 구역을 넘기면 낡은 것으로 친다: 옛 자리 띠도 새 구역 적도 안 친다.
+func test_water_path_goes_stale_after_a_zone_hop() -> void:
+	var fw: FakeWorld = auto_free(FakeWorld.new())
+	fw.spawner = auto_free(EnemySpawner.new())
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.world = fw
+	var w: YiWaterPath = auto_free(YiWaterPath.new())
+	w._ctx = ctx
+	w.gen = CastLife.zone_of(ctx)
+	fw.spawner.zone_gen += 1
+	assert_bool(w.stale()).is_true()
