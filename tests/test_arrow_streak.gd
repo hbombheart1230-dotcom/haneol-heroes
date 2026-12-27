@@ -50,9 +50,9 @@ func test_every_element_has_a_safe_colour() -> void:
 func test_the_arrow_reads_first() -> void:
 	var d := ShotTrailData.default()
 	assert_float(d.streak_len).is_less_equal(120.0 * 1.5)
-	assert_float(d.streak_width).is_less(30.0 * 0.5)
+	assert_float(d.streak_width).is_less(11.0)  # 그림 30px은 빈 곳이 많다: 보이는 깃은 11px
 	assert_float(d.streak_from).is_greater(0.0)
-	assert_float(d.under_width).is_less(30.0 * 0.5)  # 몸 밑 붓 획: 촉(20px)보다 가늘어 촉이 나온다
+	assert_float(d.under_width).is_less(15.0)  # 몸 밑 붓 획: 촉(20px)보다 가늘어 촉이 나온다
 
 
 ## 타원 대신 밑획은 화살에만 (총알·포탄은 종이빛 번짐 그대로), 답 화살(low_from)에도 없다.
@@ -63,7 +63,7 @@ func test_the_stroke_is_for_arrows_only() -> void:
 	a.direction = Vector2.RIGHT
 	a.traveled = 300.0
 	l._paint_shot(a, d)
-	assert_int(l._b._stroke.points.size()).is_equal(4)
+	assert_int(l._b._stroke.points.size()).is_equal(8)  # 몸 밑 + 촉 밑
 	assert_int(l._b._wash.points.size()).is_equal(4)  # 그림자뿐
 	a.streak = Color(0.5, 0.8, 0.9, 0.95)
 	var hairs := l._b._tail.points.size()
@@ -77,3 +77,25 @@ func test_the_stroke_is_for_arrows_only() -> void:
 	a.low_from = 1.0
 	l._paint_shot(a, d)
 	assert_int(l._b._stroke.points.size()).is_equal(n)
+
+
+## 쏠 때 화살에 전장 원소색이 실린다 (정예 명궁).
+func test_firing_puts_the_colour_on_the_arrow() -> void:
+	EnemyFxSet.stage_now = load("res://data/vfx/element/oshiwake_iron.tres") as BossElementSet
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	e.data = load("res://data/enemies/silla_archer.tres")
+	e.set_physics_process(false)
+	host.add_child(e)
+	for d: EnemyAttackData in e.data.patterns + [e.data.attack]:
+		if d and d.kind == K.SHOOT:
+			e.attack.data = d
+			break
+	e.attack.aim_dir = Vector2.DOWN
+	EnemyActions.fire_arrow(e)
+	var got := host.get_children().filter(func(c: Node) -> bool: return c is EnemyArrow)
+	assert_int(got.size()).is_greater(0)
+	for a: EnemyArrow in got:
+		a.set_physics_process(false)
+		assert_that(a.streak).is_equal(ShotTrailData.default().streak_tint[&"iron"])

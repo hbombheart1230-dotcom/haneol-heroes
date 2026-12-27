@@ -46,7 +46,7 @@ static func snap(e: Enemy, d: EnemyAttackData, tip: Vector2) -> bool:
 	return true
 
 
-## 활을 쏘는 정예·중장인가 (대장·잡몹은 아님).
+## 활을 쏘는가 (대장·활 아닌 것으로 쏘는 적은 아님). 졸병 궁수는 제 공격 효과가 없어 이 바람도 원소 꼬리도 없다.
 static func bowed(e: Enemy, d: EnemyAttackData) -> bool:
 	return e != null and e.data != null and not e.data.is_boss and not e.data.no_bow and d != null and TroopHitFx.is_archer(d)
 

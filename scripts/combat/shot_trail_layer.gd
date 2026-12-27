@@ -1,8 +1,8 @@
 class_name ShotTrailLayer
 extends Node2D
 ## 적 탄 보이기 층 (ShotTrailData, 사용자 12-08 "대포알도 안 보인다"): 전장(EnemySpawner) 하나에 하나.
-## 날아가는 적 탄(EnemyArrow)마다 바닥 그림자·먹 자취·종이빛 테두리를, 포탄 공격(EnemyAttackData.lob) 예고 끝에는
-## 포물선 포탄(CannonLob)을 붓 그림 셋(ShotInk)으로 모아 그린다 (탄 수와 상관없이 그리기 호출 많아야 셋). z는 탄 바로 밑.
+## 날아가는 적 탄(EnemyArrow)마다 바닥 그림자·먹 자취·화살 밑 붓 획(총알은 종이빛 번짐)을, 포탄 공격(EnemyAttackData.lob) 예고 끝에는
+## 포물선 포탄(CannonLob)을 붓 그림 넷(ShotInk)으로 모아 그린다 (탄 수와 상관없이 그리기 호출 많아야 넷). z는 탄 바로 밑.
 
 const META := &"shot_trail_layer"
 
@@ -112,7 +112,7 @@ func _draw() -> void:
 	_b.flush(self)
 
 
-## 탄 하나: 그림자(바닥) → 먹 자취(뒤로, 탄 쪽이 굵음) → 종이빛 테두리(몸 뒤). 탄 그림 자체는 EnemyArrow가 위에 그린다.
+## 탄 하나: 그림자(바닥) → 먹 자취(뒤로, 탄 쪽이 굵음) → 화살은 붓 밑획, 총알은 종이빛 번짐(몸 뒤). 탄 그림 자체는 EnemyArrow가 위에 그린다.
 func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	var p := to_local(a.global_position)
 	var dir := a.direction.normalized()
@@ -142,7 +142,10 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 		_paint_streak(a, d, p, dir, k)
 
 
-## 화살: 촉 뒤 종이빛 타원 대신 (메인 12-28) 붓 한 획이 몸 밑에 깔려 촉을 밝히고, 깃 뒤로 가는 털이 끌린다.
+const HEAD_TIP := 24.0  ## 화살 그림의 촉 끝 (탄 앞 px, EnemyArrow._draw: 배율이 커져도 제자리)
+
+
+## 화살: 촉 뒤 종이빛 타원 대신 (메인 12-28) 붓 한 획이 몸 밑에, 짧은 종이빛 획이 촉 밑에 깔리고, 깃 뒤로 가는 털이 끌린다.
 ## 정예·중장은 전장 원소색, 그 밖은 종이색. 탄이 지나온 만큼만 자란다.
 func _paint_streak(a: EnemyArrow, d: ShotTrailData, p: Vector2, dir: Vector2, k: float) -> void:
 	var c := a.streak if a.streak.a > 0.0 else d.halo_color
@@ -150,6 +153,8 @@ func _paint_streak(a: EnemyArrow, d: ShotTrailData, p: Vector2, dir: Vector2, k:
 	var back := minf(d.under_len * k, a.traveled + d.under_tip)
 	if back > 8.0:
 		_b.stroke(tip - dir * back, tip, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
+		var nose := p + dir * HEAD_TIP
+		_b.stroke(nose - dir * d.head_glow.y * k, nose + dir * d.head_glow.x, d.head_glow.z * k, d.halo_color)
 	var from := d.streak_from * k
 	var run := minf(d.streak_len * k, a.traveled - from)
 	if a.streak.a > 0.0 and run > 8.0:  # 털은 끝이 가늘다 (꼬리 그림은 왼쪽이 가늘다)

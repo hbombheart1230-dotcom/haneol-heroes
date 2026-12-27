@@ -1,8 +1,8 @@
 class_name ShotTrailData
 extends Resource
 ## 적 탄 보이기 (data/combat/shot_trail.tres, 사용자 12-08 "대포알도 안 보인다"): 탄마다 붓 자취·바닥 그림자·밝은 테두리,
-## 포탄은 포물선. 색 기준 build/plan/color_benchmark_12-04.md '위험이 가장 튐' — 빨강은 예고에만 (여기는 먹·종이색).
-## 모두 전장 한 층(ShotTrailLayer)의 InkBatch 하나로 (탄 수와 상관없이 그리기 호출 하나).
+## 포탄은 포물선. 색 기준 build/plan/color_benchmark_12-04.md '위험이 가장 튐' — 빨강은 예고에만 (여기는 먹·종이색, 정예·중장의 화살만 전장 원소색).
+## 모두 전장 한 층(ShotTrailLayer)의 InkBatch 하나로 (탄 수와 상관없이 그림 한 장에 그리기 호출 하나, 최대 넷).
 
 const PATH := "res://data/combat/shot_trail.tres"
 static var _cached: ShotTrailData
@@ -33,7 +33,7 @@ static var _cached: ShotTrailData
 @export var streak_tint: Dictionary[StringName, Color] = {}
 ## 깃 뒤로 끌리는 길이·굵기 (px, 화살 그림 배율을 따른다). 길이 0 = 끔. 화살(120 × 30px)이 먼저 보이게: 길이 1.5배 안, 굵기는 더 가늘게.
 @export var streak_len: float = 130.0
-@export var streak_width: float = 13.0
+@export var streak_width: float = 9.0
 ## 깃 끝 자리 (탄 자리에서 뒤로 px) · 곁가닥의 [옆으로 px, 길이 몫, 굵기 몫].
 @export var streak_from: float = 74.0
 @export var streak_side: Vector3 = Vector3(6.0, 0.62, 0.5)
@@ -42,6 +42,8 @@ static var _cached: ShotTrailData
 @export var under_len: float = 118.0
 @export var under_width: float = 12.0
 @export_range(0.0, 1.0) var under_pale: float = 0.2
+## 촉을 따라가는 짧은 종이빛 붓 획 (어두운 바닥에서 쇠 촉이 묻히지 않게): 촉 끝(탄 앞 24px)에서 앞으로 px · 뒤로 px · 굵기.
+@export var head_glow: Vector3 = Vector3(16.0, 40.0, 20.0)
 
 
 ## 이 적이 지금 쏘는 화살의 꼬리 색 (활 쏘는 정예·중장이 전장 원소를 빌릴 때만, 아니면 알파 0).
