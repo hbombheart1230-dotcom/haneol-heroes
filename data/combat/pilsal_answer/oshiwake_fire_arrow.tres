@@ -45,3 +45,8 @@ hint = "물러나 불화살로 내달아라"
 why_text = "더 물러나라"
 why_text_2 = "불화살로 내달아라"
 hint_px = 52
+hell_set = {
+&"count": 5,
+&"dud_shots": PackedInt32Array(1, 2),
+&"time": 7.95
+}

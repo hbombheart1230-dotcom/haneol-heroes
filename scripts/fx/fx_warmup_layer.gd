@@ -89,8 +89,12 @@ func _ready() -> void:
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
+		if StrikeField.warm_shader(self, sh):
+			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)
+			continue
+		if OutburstFx.warm(self, sh):  # 벌떼·댓잎 (33): 이것도 MultiMesh 길
 			continue
 		var n := Node2D.new()
 		var m := ShaderMaterial.new()

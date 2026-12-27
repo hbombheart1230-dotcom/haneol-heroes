@@ -25,6 +25,9 @@ extends Resource
 @export var ring: ElementStrokeData
 ## 비우지 않으면 둘레 획은 이 기술에만 (무대 벌을 빌리는 정예·중장의 밀쳐내기에 덧그려지지 않게, 33).
 @export var ring_moves: PackedStringArray = PackedStringArray()
+## 욕심 떨치기(greed_shrug)만의 둘레 획과 몸 밖으로 쏟아지는 떼 (33). 비면 ring.
+@export var shrug: ElementStrokeData
+@export var shrug_swarm: OutburstData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokePaths.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
@@ -137,6 +140,8 @@ extends Resource
 @export var move_ramp: VfxRamp
 ## 서랍 번호가 없는 나머지 군대 그림(찌르기·돌진 끝 터짐 등)도 move_ramp로 물들임 (BorrowedMoveLook.rest). 끔 = 예전 잿빛 그대로.
 @export var tint_rest := false
+## 띠 표시(통나무·불화살 한 줄 …)의 획 색 (33): 이 무대 원소를 빌리는 정예·중장은 군대 붓 그림에 이 조각의 몸·테·결 색만 입힌다. 비면 군대 색.
+@export var band: BandPieceData
 ## 판정이 있는 치는 그림을 판정 크기로 (12-27): 세기 배율·붓 커지기·몸 아래 착지 배율을 크기에 안 쓰고 겹·빛에만 쓴다 —
 ## 다 퍼진 그림이 예고 원 밖 영웅을 덮지 않게 (BorrowedMoveLook.snug). 끔 = 예전 크기.
 @export var snug := false

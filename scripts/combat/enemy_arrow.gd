@@ -69,6 +69,11 @@ func step(delta: float) -> bool:
 		_up = move_toward(_up, 0.0 if low else 1.0, delta / SINK_SEC)
 		queue_redraw()
 		PilsalReflectAnswer.watch(self, low)
+	if has_meta(PilsalReflectAnswer.DUD):  # 불 꺼진 답 화살 (지옥): 맞아도 안 다치고, 내달아 받으면 재만 남는다
+		if low and is_instance_valid(target) and _dashing() and _gap() <= radius + player_radius + _catch():
+			PilsalReflectAnswer.snuff(self)
+			return true
+		return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
 	if not answer and is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
 	if low and target and is_instance_valid(target) and not target.is_dead() \
@@ -118,9 +123,9 @@ func _draw() -> void:
 	if up != Vector2.ZERO:
 		draw_set_transform(up)
 	if not is_equal_approx(visual_scale, 1.0):  # 탄 자리(그림 오른쪽 끝)를 기준으로 키운다
-		var tip_x := look.texture_rect().end.x if look else 24.0  # 촉 끝은 제자리, 몸통만 뒤로 늘어난다
+		var tip_x := look.texture_rect().end.x if look and not has_meta(PilsalReflectAnswer.DUD) else 24.0  # 촉 끝은 제자리, 몸통만 뒤로 늘어난다
 		draw_set_transform(up + Vector2(tip_x * (1.0 - visual_scale), 0.0), 0.0, Vector2.ONE * visual_scale)
-	if look:  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
+	if look and not has_meta(PilsalReflectAnswer.DUD):  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
