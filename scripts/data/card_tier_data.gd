@@ -25,7 +25,7 @@ const PATH := "res://data/ui/card_tier.tres"
 @export var fills: Array[Color] = [Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.93, 0.73, 0.2), Color(0.55, 0.3, 0.14), Color(0, 0, 0, 0)]
 ## 바탕 위 글씨: 이름, 나머지 줄, 글자 둘레.
 @export var name_colors: Array[Color] = [Color(0.95, 0.91, 0.82), Color(0.95, 0.91, 0.82), Color(0.13, 0.08, 0.03), Color(1, 0.93, 0.8), Color(0.95, 0.91, 0.82)]
-@export var body_colors: Array[Color] = [Color(0.95, 0.91, 0.82), Color(0.95, 0.91, 0.82), Color(0.13, 0.08, 0.03), Color(1, 0.95, 0.87), Color(0.95, 0.91, 0.82)]
+@export var body_colors: Array[Color] = [Color(0.95, 0.91, 0.82), Color(0.95, 0.91, 0.82), Color(0.05, 0.02, 0), Color(1, 0.95, 0.87), Color(0.95, 0.91, 0.82)]
 @export var halos: Array[Color] = [Color(0, 0, 0, 0.9), Color(0, 0, 0, 0.9), Color(1, 0.86, 0.42, 0.75), Color(0.2, 0.09, 0.03, 0.9), Color(0, 0, 0, 0.9)]
 ## 바탕 안쪽 가는 선과 그림 테 (알파 0 = 등급 색 그대로).
 @export var inner_edges: Array[Color] = [Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.28, 0.17, 0.05), Color(0.95, 0.7, 0.45), Color(0, 0, 0, 0)]
@@ -39,11 +39,12 @@ const PATH := "res://data/ui/card_tier.tres"
 @export var plain_edge: Color = Color(0.42, 0.4, 0.37)
 @export var complete_edge: Color = Color(1, 0.98, 0.92)
 @export var next_dot: Color = Color(0.5, 0.82, 0.74)
-## 평소 그림에서 새겨진 금테를 잘라 내는 몫(한쪽), 오른쪽 아래 동그란 표시의 가운데 · 반지름 · 먹으로 덮을 금 고리까지의 반지름 (그림 한 변의 몫).
+## 평소 그림에서 새겨진 금테를 잘라 내는 몫(한쪽), 오른쪽 아래 동그란 표시의 가운데 · 반지름 · 덮을 금 고리까지의 반지름 (원래 그림 한 변의 몫), 그림 테에서 들이는 폭 (그려진 그림 한 변의 몫, 패에서 7px).
 @export var art_trim: float = 0.098
 @export var badge_at: Vector2 = Vector2(0.803, 0.803)
 @export var badge_r: float = 0.128
 @export var badge_cover: float = 0.178
+@export var badge_inset: float = 0.038
 
 static var _cached: CardTierData
 

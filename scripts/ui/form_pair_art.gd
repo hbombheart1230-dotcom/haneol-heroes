@@ -68,7 +68,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	return true
 
 
-## 평소 패 그림: 그림에 새겨진 금테를 잘라 내고 edge 테를 두른다. badge = 오른쪽 아래 동그란 표시가 있는 그림 (금 고리만 벗겨 온전히 다시 얹는다).
+## 평소 패 그림: 그림에 새겨진 금테를 잘라 내고 edge 테를 두른다. badge = 오른쪽 아래 동그란 표시가 있는 그림 (금 고리를 벗겨 그림 안쪽으로 들여 다시 얹는다, 밑자리는 왼쪽 아래 그림을 뒤집어 메운다).
 static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color, badge: bool) -> void:
 	var d := CardTierData.get_default()
 	var size := r.size / (1.0 - d.art_trim * 2.0)
@@ -78,16 +78,24 @@ static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color
 	_piece(c, tex, xf, clip, _shade(1.0, a))
 	_edge(c, clip, Color(edge, a))
 	if badge:
+		var move := badge_center(r) - (at + size * d.badge_at)
 		var ring := PackedVector2Array()
-		var under := PackedVector2Array()  # 금 고리를 덮는 먹 (그림 안에서만)
+		var under := PackedVector2Array()
 		for i in CUT_STEPS:
 			var dir := Vector2.from_angle(TAU * i / CUT_STEPS)
-			ring.append(at + size * (d.badge_at + dir * d.badge_r))
+			ring.append(at + size * (d.badge_at + dir * d.badge_r) + move)
 			under.append(at + size * (d.badge_at + dir * d.badge_cover))
+		var flip := Transform2D(Vector2(-size.x, 0), Vector2(0, size.y), at + Vector2(size.x, 0))
 		for poly in Geometry2D.intersect_polygons(under, clip):
-			c.draw_colored_polygon(poly, Color(UiStyle.INK, a))
-		_piece(c, tex, xf, ring, _shade(1.0, a))
+			_piece(c, tex, flip, poly, _shade(1.0, a))
+		_piece(c, tex, xf.translated(move), ring, _shade(1.0, a))
 		_edge(c, ring, Color(edge, a))
+
+
+## 동그란 표시의 가운데: 가장자리가 그림의 오른쪽·아래 테에서 badge_inset만큼 안쪽.
+static func badge_center(r: Rect2) -> Vector2:
+	var d := CardTierData.get_default()
+	return r.end - r.size * (d.badge_inset + d.badge_r / (1.0 - d.art_trim * 2.0))
 
 
 static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float, tint: Color) -> void:

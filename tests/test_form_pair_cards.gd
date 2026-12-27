@@ -163,6 +163,16 @@ func test_tier_colours_tell_forms_and_pairs_apart() -> void:
 	assert_that(CardTier.tint(plain, UiStyle.PAPER)).is_equal(UiStyle.PAPER)
 
 
+## 동그란 표시는 그림 안쪽에 통째로 들어온다 (모서리 밖으로 나가 패 테에 닿지 않게).
+func test_the_round_mark_stays_inside_the_picture() -> void:
+	var d := CardTierData.get_default()
+	var r := Rect2(10, 20, 184, 184)
+	var reach := r.size.x * d.badge_r / (1.0 - d.art_trim * 2.0)
+	var gap := r.end - FormPairArt.badge_center(r) - Vector2(reach, reach)
+	assert_float(gap.x).is_between(6.0, 8.0)
+	assert_float(gap.y).is_between(6.0, 8.0)
+
+
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.
 func test_the_cut_runs_top_to_bottom() -> void:
 	var r := Rect2(10, 20, 184, 184)
