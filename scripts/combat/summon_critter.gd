@@ -38,6 +38,7 @@ var elite_k := 1.0  ## 정예 / 대장급을 무는 한 입의 배율 (완성: �
 var boss_k := 1.0
 var little := false  ## 많이 패의 작은 나비 (CritterSkill._littles): 늘어난 입을 문다. 둘레 적부터 (shy), 마릿수 상한·쌓임·무력화 몫에 안 든다
 var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고른다 (작은 나비, 털려 흩어진 벌레)
+var troops_first := false  ## 켜면 둘레에 졸병이 있는 동안 졸병만 고르고, 없을 때만 모으기 규칙대로 센 적에게 간다 (번지는 나비: 쓸어버리기)
 var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (shaken)
 var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
 var _sit := Vector2.ZERO
