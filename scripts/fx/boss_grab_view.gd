@@ -7,6 +7,10 @@ extends Node2D
 const SNOW := Color(0.90, 0.95, 0.98, 0.85)
 const DUST := Color(0.90, 0.83, 0.72, 0.85)
 const FADE := 0.55
+const GLOVE := Color(0.10, 0.07, 0.055)  ## 움켜쥔 손 (가죽 장갑·흰 털 소매: 갈다합 옷 그대로)
+const KNUCKLE := Color(0.47, 0.34, 0.24)
+const CUFF := Color(0.95, 0.94, 0.90)
+const FINGERS := 4
 const POSE := "l1_attack2"  ## 치켜든 팔이 화면 왼쪽으로 나오는 동작
 const RAISED := 0.55  ## 그 시각 (동작 처음부터 초) · 휘두르고 난 시각
 const SWUNG := 1.15
@@ -21,6 +25,7 @@ var _dust: Node2D
 var _ground: Node2D
 var _legs: LassoLegs
 var _held := false
+var _held_at := 0.0
 var _thrown_at := -1.0
 var _way := Vector2.LEFT
 var _feet: Live3DBonePoints
@@ -109,6 +114,7 @@ func miss(_at_pos: Vector2) -> void:
 func grab(p: Player) -> void:
 	hero = weakref(p)
 	_held = true
+	_held_at = _t
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_blunt", 0.0, 0.8)
 		Feedback.instance.add_trauma(0.25, Vector2.UP)
@@ -161,6 +167,30 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_wind.draw(self, SNOW)
+	_draw_grip()
+
+
+## 허리를 감아 쥔 손 (33: 처음 보는 눈 넷 다 "나를 붙든 손이나 줄이 안 보인다"): 대장 쪽에서 몸 앞을 가로질러 감는 손가락 넷과 털 소매. 던지는 순간 놓는다.
+func _draw_grip() -> void:
+	var p := hero.get_ref() as Player if hero else null
+	var e := _boss.get_ref() as Enemy
+	if p == null or e == null or not _held or _thrown_at >= 0.0 or _landed >= 0.0:
+		return
+	var k := smoothstep(0.0, 0.12, _t - _held_at)
+	var at := _legs.waist(p)
+	var side := 1.0 if e.global_position.x >= at.x else -1.0
+	var squeeze := 1.0 + 0.05 * sin(_t * 25.0)  # 버둥거림과 함께 조인다
+	for i in FINGERS:
+		var y := lerpf(-25.0, 23.0, i / (FINGERS - 1.0))
+		var pts := PackedVector2Array()
+		for n in 5:
+			var u := n / 4.0
+			pts.append(at + Vector2(side * lerpf(40.0, lerpf(38.0, -27.0, k), u) * squeeze, y + 9.0 * sin(u * PI) + 5.0 * u))
+		InkPaint.path(self, InkPaint.EDGE, pts, 19.0, Color(GLOVE, k))
+		InkPaint.path(self, InkPaint.EDGE, pts, 10.0, Color(KNUCKLE, k))
+	for i in 3:
+		InkPaint.stamp(self, InkPaint.DOT, at + Vector2(side * 45.0, lerpf(-24.0, 26.0, i * 0.5)), i * 2.1, Vector2(38, 34), Color(GLOVE, k))
+		InkPaint.stamp(self, InkPaint.DOT, at + Vector2(side * 46.0, lerpf(-24.0, 26.0, i * 0.5)), i * 2.1, Vector2(31, 27), Color(CUFF, k))
 
 
 ## 들린·날아가는 몸의 땅 그림자: 발과 떨어져 있어야 떠 있는 것이 보인다.

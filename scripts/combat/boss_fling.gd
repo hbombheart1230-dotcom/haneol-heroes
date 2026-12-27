@@ -43,6 +43,7 @@ func speed() -> float:
 
 func _push(p: Player) -> void:
 	p.hinder.fling(way * speed(), HOLD, Vector2(d.fling_tilt, secs), d.fling_lift)
+	p.hinder.air_rise = d.fling_rise
 
 
 ## 끝났으면 true.

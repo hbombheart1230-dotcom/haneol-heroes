@@ -163,23 +163,26 @@ func _draw() -> void:
 	_draw_burst()
 
 
-## 닿은 곳에서 바깥으로 터지는 굵은 붓 획 (33: 처음 보는 눈이 "끌려가 붙었다"로 거꾸로 읽었다). 첫 칸부터 반은 나가 있고 붓끝이 바깥.
+## 배가 밀어낸 힘 (33: 처음 보는 눈이 "끌려가 붙었다"로 거꾸로 읽었다): 배 모양으로 부푼 붓 초승달 둘이 영웅 쪽으로 밀려 나가고, 그 사이로 바깥 획.
+## 부채로 고르게 편 굵은 획 일곱은 풀잎으로 읽혔다.
 func _draw_burst() -> void:
 	var u := (_t - _hit) / BURST if _hit >= 0.0 and _hero and look.burst_strokes > 0 else 1.0
 	if u >= 1.0:
 		return
-	var out := lerpf(0.5, 1.0, ease(u, 0.3))
-	var n := look.burst_strokes
-	for pass_i in 2:  # 짙은 테 → 이끼 몸
-		var col := look.palette.ink if pass_i == 0 else look.palette.body
-		for i in n:
-			var s := (i / maxf(n - 1.0, 1.0)) * 2.0 - 1.0
-			var ang := _aim.angle() + s * 1.15
-			var long := lerpf(190.0, 120.0, absf(s)) * (1.0 + 0.16 * sin(i * 2.9)) * out
-			var from := lerpf(18.0, 70.0, ease(u, 0.5))
-			var wide := lerpf(44.0, 28.0, absf(s)) * (1.0 - 0.6 * u)
-			var at := _met - global_position + Vector2.from_angle(ang) * (from + long * 0.5)
-			InkPaint.stamp(self, InkPaint.STROKE, at, ang, Vector2(long, wide) + (Vector2(10, 9) if pass_i == 0 else Vector2.ZERO), Color(col, 1.0 - u * u))
+	var from := _met - global_position
+	var ang := _aim.angle()
+	for i in look.burst_strokes:
+		var s := (i / maxf(look.burst_strokes - 1.0, 1.0)) * 2.0 - 1.0
+		var long := 120.0 * (1.0 + 0.35 * sin(i * 2.9)) * lerpf(0.5, 1.0, ease(u, 0.3))
+		var out := Vector2.from_angle(ang + s * 0.5)
+		InkPaint.stamp(self, InkPaint.STROKE, from + out * (lerpf(30.0, 130.0, ease(u, 0.4)) + long * 0.5), out.angle(), Vector2(long, 20.0 * (1.0 - 0.6 * u)), Color(look.palette.core, 0.85 * (1.0 - u * u)))
+	for wave in 2:  # 뒤엣것이 작고 늦다
+		var k := clampf(u * 1.25 - 0.25 * wave, 0.0, 1.0)
+		var size := lerpf(150.0, 290.0, ease(k, 0.35)) * (1.0 - 0.3 * wave)
+		var at := from + _aim * lerpf(6.0, 96.0, ease(k, 0.35)) * (1.0 - 0.45 * wave)
+		var a := 1.0 - k * k
+		InkPaint.stamp(self, InkPaint.CRESCENT, at - _aim * 7.0, ang, Vector2(size * 0.62, size * 1.06), Color(look.palette.deep, 0.9 * a))
+		InkPaint.stamp(self, InkPaint.CRESCENT, at, ang, Vector2(size * 0.55, size), Color(look.palette.core if wave == 0 else look.palette.hot, a))
 
 
 ## 닿은 곳의 김: 날아가는 쪽에 가로로 눌려 퍼졌다 옅어진다.

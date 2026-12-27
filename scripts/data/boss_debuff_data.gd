@@ -125,6 +125,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var recoil: Vector2 = Vector2(0.05, 0.5)
 @export var burst_strokes: int = 0
 @export var fling_lift: float = 84.0
+## 맞자마자 떠서 눕는 정도 (그림만, HeroHinder.air_rise: 1 = 날아가는 가운데에서 가장 눕는다, 0.35 = 0.1초에).
+@export var fling_rise: float = 1.0
 ## 예고의 몸 (BossFlingView, 그림만): 누름마다 (걸리는 몫, 깊이 0~1) · 누름 사이에 되오르는 몫 · 치기 직전 꽉 눌린 채 멈추는 시간(초).
 @export var press: PackedVector2Array = PackedVector2Array([Vector2(0.44, 0.55), Vector2(0.33, 0.78), Vector2(0.23, 1.0)])
 @export var press_up: float = 0.68

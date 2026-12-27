@@ -226,3 +226,16 @@ func test_snap_keeps_the_distance() -> void:
 	assert_float(gone_px[1.0]).is_equal_approx(420.0, 1.0)
 	assert_float(gone_px[2.2]).is_equal_approx(420.0, 1.0)
 	assert_float(first[2.2]).is_greater(first[1.0] * 1.5)
+
+
+## 배에 튕기면 곧바로 떠서 눕고(33), 풀리거나 다른 밀림이 오면 제 빠르기로 돌아온다. 던지기(갈다합)는 그대로.
+func test_air_rise_is_only_for_the_belly_bounce() -> void:
+	var h := HeroHinder.new()
+	assert_float(h.air_rise).is_equal(1.0)
+	h.fling(Vector2.DOWN, 0.1, Vector2(78, 0.6), 84.0)
+	h.air_rise = 0.4
+	h.hold(Vector2.ZERO, false, 1.0, 0.1)
+	assert_float(h.air_rise).is_equal(1.0)
+	assert_float(BossDebuffData.new().fling_rise).is_equal(1.0)
+	var oid := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frenzy_skill.attack
+	assert_float(oid.debuff.fling_rise).is_less(0.6)
