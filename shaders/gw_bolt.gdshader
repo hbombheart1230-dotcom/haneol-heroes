@@ -177,7 +177,13 @@ void vertex() {
 			n.y *= length(MODEL_MATRIX[0].xy) / max(length(MODEL_MATRIX[1].xy), 0.001);  // 옆으로 벌린 길도 굵기는 그대로
 		}
 	}
-	VERTEX.x *= 1.0 - pull;
+	if (strand >= 0.0 && fract(inst.w) * 8.0 > 1.05) {  // 굵은 기둥의 곁줄기: 제 휨을 지닌 채 자리만 기둥으로 모이며 가늘어진다. 통째로 눌러 모으면 휨까지 펴져 자로 그은 세로줄이 나란히 섰다 (메인 12-28)
+		VERTEX.x -= pull * (mod(strand, 2.0) < 0.5 ? 1.0 : -1.0) * (83.0 + 38.0 * strand) * (2.0 - s);  // GwStormMesh._big의 자리
+		body *= 1.0 - 0.6 * pull;
+		ext *= 1.0 - 0.6 * pull;
+	} else {
+		VERTEX.x *= 1.0 - pull;
+	}
 	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.0), pull);
 	VERTEX = on > 0.5 && lit > 0.0 ? VERTEX + n * u * ext : vec2(0.0);
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;

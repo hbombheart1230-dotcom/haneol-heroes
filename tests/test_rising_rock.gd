@@ -264,3 +264,24 @@ func test_the_mesh_builds() -> void:
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 		assert_int(idx.size()).is_greater(RisingRockMesh.SHARDS.size() * (6 + 4 + 4) * 3)
 		assert_bool(Array(idx).all(func(i: int) -> bool: return i < n)).is_true()
+
+
+## 발밑의 큰 바위가 먼저, 둘레 두 곳의 작은 바위가 한 박자씩 뒤에 솟는다. 큰 바위가 가장 크고, 다 같이 떨어지기 전에 모두 다 솟는다.
+func test_two_small_rocks_follow_around_the_big_one() -> void:
+	for side: float in [1.0, -1.0]:
+		for run in 40:
+			var got := RisingRockMesh.around(210.0, 90.0, side, run)
+			var starts := {}
+			var tall := {}
+			for s in got:
+				starts[s.start] = true
+				tall[s.start] = maxf(tall.get(s.start, 0.0), s.high)
+				assert_float(s.high).is_less_equal(BrokenGroundFx.TOP)  # 그물의 높이 칸
+				for f in RisingRockMesh.FACES.size():
+					var face := RisingRockMesh.face(s, f)
+					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)
+			assert_int(starts.size()).is_equal(3)
+			for at: float in tall:
+				if at > 0.0:
+					assert_float(tall[at]).is_less(tall[0.0] * 0.7)
+					assert_float(at + RisingRockFx.UP).is_less(RisingRockFx.UP + RisingRockFx.STAND)
