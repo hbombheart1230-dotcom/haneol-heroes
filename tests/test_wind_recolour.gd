@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 한산 바람 색 시안 (12-28, 사용자 "순신이랑 적 스킬 색이나 모양이 좀 많이 비슷하던데… 특히 한산"): 휜 바람 그림의 모양·크기·시간은 그대로, 색만.
 
-const OWN_COLOURS := ["tint", "dust_tint", "cut_tint"]
+const OWN_COLOURS := ["tone", "dust_tint", "cut_tint"]
 
 
 func test_new_fields_default_to_todays_look() -> void:
@@ -12,6 +12,7 @@ func test_new_fields_default_to_todays_look() -> void:
 	assert_that(SkillVfxData.new().ground_art_tint).is_equal(Color.WHITE)
 	assert_that(ElementStrokeData.new().cut_tint).is_equal(Color.WHITE)
 	assert_object(FlipbookData.new().tone).is_null()
+	assert_object(ElementStrokeData.new().tone).is_null()
 
 
 ## 색을 뺀 모든 값이 지금 바람과 같다 (메인: 자리·크기·움직임까지 그대로).

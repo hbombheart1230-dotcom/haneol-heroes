@@ -13,9 +13,16 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.2, 0.54, 0.84, 1)
+colors = PackedColorArray(0.07, 0.07, 0.075, 1, 0.07, 0.07, 0.075, 1, 0.40, 0.40, 0.41, 1, 0.72, 0.71, 0.69, 1, 0.72, 0.71, 0.69, 1)
+
+[sub_resource type="GradientTexture1D" id="gt"]
+gradient = SubResource("g")
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
-tint = Color(0.72, 0.62, 0.61, 1)
+tone = SubResource("gt")
 body_tex = ExtResource("t_band")
 width_px = 60.0
 radius_k = 0.5
@@ -37,7 +44,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
-tint = Color(0.72, 0.62, 0.61, 1)
+tone = SubResource("gt")
 body_tex = ExtResource("t_cone")
 width_px = 66.0
 sweep_k = 1.0
@@ -46,7 +53,7 @@ tail_chase = 0.17
 tex_end = 0.8
 tail_w = 0.6
 tip_w = 0.35
-
+tint = Color(1, 1, 1, 0.95)
 grow = 1.0
 under_bodies = true
 fit_edge = true
@@ -62,7 +69,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
-tint = Color(0.72, 0.62, 0.61, 1)
+tone = SubResource("gt")
 body_tex = ExtResource("t_band")
 width_px = 64.0
 radius_k = 0.72
@@ -84,7 +91,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
-tint = Color(0.72, 0.62, 0.61, 1)
+tone = SubResource("gt")
 body_tex = ExtResource("t_band")
 width_px = 104.0
 radius_k = 0.7
@@ -107,12 +114,12 @@ echo_delay = 0.05
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.72, 0.62, 0.61, 0.9)
+dust_tint = Color(0.66, 0.60, 0.60, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
-tint = Color(0.72, 0.62, 0.61, 1)
+tone = SubResource("gt")
 body_tex = ExtResource("t_band")
 width_px = 104.0
 radius_k = 1.0
@@ -120,7 +127,7 @@ twist_turns = 0.9
 twist_amp_k = 0.2
 tail_w = 0.55
 tip_w = 0.35
-
+tint = Color(1, 1, 1, 0.95)
 grow = 1.1
 start_k = 0.5
 draw_on = 0.2
@@ -133,7 +140,7 @@ echo_delay = 0.05
 echo_width_k = 0.7
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.72, 0.62, 0.61, 0.9)
+dust_tint = Color(0.66, 0.60, 0.60, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="V_spread"]
