@@ -1,7 +1,7 @@
 class_name SaPlumFormFx
 extends Node2D
 ## 매화 변형 그림 (32). 있는 꽃잎 한 장으로 그때그때 그려 낸다.
-## 튐(leap): 넓게의 가지 테(PlumTree)에 핀 꽃에서 꽃잎 한 줄기가 떠나 머리 위로 휘어 적에서 적으로 튄다. 지나간 자리마다 꽃잎이 남아 이어진 길이 읽히고, 줄기 끝 셋에서만 꽃이 그 적이 맞는 순간에 활짝 핀다 (크기와 기울기가 저마다). 마지막 타와 함께 다 마른다. 날아가는 줄기만 적 위 층.
+## 튐(leap): 넓게의 가지 테(PlumTree)에 핀 꽃에서 꽃잎 한 줄기가 떠나 머리 위로 휘어 적에서 적으로 튄다. 꽃잎은 모두 가는 쪽을 보고 맨 앞이 가장 커서 한 획처럼 읽히고, 맞는 순간 가던 쪽으로 터진다. 지나간 길은 먼저 간 것부터 걷히고, 줄기 끝 셋에서만 꽃이 그 적이 맞는 순간에 활짝 핀다 (크기와 기울기가 저마다). 마지막 타와 함께 다 마른다. 날아가는 줄기만 적 위 층.
 ## 꽃비(rain): 흩어진 꽃잎이 가장 센 적 머리 위로 빨려 올라가 한 덩이로 돌고, 위가 넓은 깔때기로 쏟아져, 닿는 틀에 먹이 튀고 꽃잎이 바닥을 따라 낮게 퍼진다. 몸 앞을 지나는 것은 쏟아지는 0.1초뿐.
 
 const PINK := SaPlumBrush.PINK
@@ -13,9 +13,13 @@ const LEAP_DRY := 0.3    ## 마지막 타 뒤 꽃과 남은 꽃잎이 마르는 
 const STREAM := 6          ## 튀는 줄기 하나의 꽃잎
 const STREAM_GAP := 0.13   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
 const STREAM_SIZE := 78.0
+const HEAD := 1.35         ## 맨 앞 꽃잎의 크기 몫: 뒤로 갈수록 가늘어져 한 획처럼 가는 쪽을 가리킨다
+const REST := 0.3          ## 지나간 길의 꽃잎이 제 타 뒤에 남는 초 (다음 튐이 읽히게 먼저 간 길부터 걷힌다)
 const LEFT := 4            ## 지나간 길에 남는 꽃잎
-const PUFF := 5            ## 맞은 적에게서 흩어지는 꽃잎
-const PUFF_SECS := 0.28
+const PUFF := 5            ## 맞는 순간 가던 쪽으로 터지는 꽃잎 (적 위)
+const PUFF_SECS := 0.24
+const PUFF_FAN := 2.2      ## 터지는 부채의 폭 (라디안)
+const PUFF_FAR := 105.0
 const ARC := 0.34          ## 휘어 오르는 높이 (길이의 몫, 끝은 ARC_MAX)
 const ARC_MAX := 80.0
 const ROOT_NEAR := 90.0    ## 이보다 가까운 꽃에서는 떠나지 않는다 (튄 것이 안 보인다)
@@ -177,35 +181,45 @@ static func _leap_at(h: Dictionary, k: float) -> Vector2:
 	return from.lerp(to, k) - Vector2(0.0, minf(from.distance_to(to) * ARC, ARC_MAX) * sin(PI * k))
 
 
-## 튀는 꽃잎 한 줄기: 앞 꽃잎이 닿는 순간이 맞는 순간이고, 뒤따르는 꽃잎이 작아지며 이어진다.
+## 길의 k에서 가는 쪽의 각.
+static func _leap_way(h: Dictionary, k: float) -> float:
+	return (_leap_at(h, minf(k + 0.04, 1.0)) - _leap_at(h, maxf(k - 0.04, 0.0))).angle()
+
+
+## 튀는 꽃잎 한 줄기: 앞 꽃잎이 닿는 순간이 맞는 순간이고, 뒤따르는 꽃잎이 작아지며 이어진다. 닿으면 가던 쪽으로 터진다.
 func _stream(b: SaBrushBatch, h: Dictionary) -> void:
 	var now := (_t - PlumForms.HOP * float(h["hop"])) / PlumForms.HOP
-	if now <= 0.0 or now >= 1.0 + STREAM_GAP * STREAM:
+	if now <= 0.0:
 		return
 	for j in range(STREAM - 1, -1, -1):  # 꼬리부터, 맨 앞 꽃잎이 위
 		var k := now - STREAM_GAP * j
 		if k > 0.0 and k <= 1.0:
-			var turn := float(h["turn"]) + k * 7.0 + j
-			b.piece(_leap_at(h, k), Vector2(1.0, 0.55 + 0.45 * absf(cos(k * 6.0 + j))) * STREAM_SIZE * (1.0 - 0.09 * j), turn, Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
+			var size := STREAM_SIZE * HEAD * (1.0 - 0.72 * j / (STREAM - 1.0))
+			b.piece(_leap_at(h, k), Vector2(1.1, 0.72) * size, _leap_way(h, k), Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
+	var puff := (now - 1.0) * PlumForms.HOP / PUFF_SECS
+	if puff <= 0.0 or puff >= 1.0:
+		return
+	var go := _leap_way(h, 1.0)
+	for i in PUFF:
+		var way := go + PUFF_FAN * (float(i) / (PUFF - 1) - 0.5)
+		var mid := 1.0 - absf(float(i) / (PUFF - 1) - 0.5)  # 가운데가 가장 크고 멀리
+		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * PUFF_FAR * mid * StrokeReveal.ease_out(puff), Vector2(1.1, 0.72) * STREAM_SIZE * lerpf(1.25, 0.7, puff) * mid, way,
+			Color(PALE if i % 2 == 0 else PINK, 1.0 - puff * puff))
 
 
-## 지나간 길에 내려앉는 꽃잎과, 맞은 적에게서 흩어지는 꽃잎 (적 아래 층).
+## 지나간 길에 내려앉는 꽃잎 (적 아래 층): 가던 쪽을 보고 눕는다.
 func _left(b: SaBrushBatch, h: Dictionary) -> void:
 	var age := _t - PlumForms.HOP * float(h["hop"])
-	var turn: float = h["turn"]
+	var gone := clampf((age - PlumForms.HOP) / REST, 0.0, 1.0)
+	if gone >= 1.0:
+		return
 	for i in LEFT:
 		var u := (i + 0.6) / LEFT
 		var on := age - PlumForms.HOP * u
 		if on > 0.0:
 			var fall := clampf(on / 0.25, 0.0, 1.0)
-			b.piece(_leap_at(h, u).lerp((h["from"] as Vector2).lerp(h["at"], u), fall) + Vector2.from_angle(turn + i * 2.4) * 12.0 * fall,
-				Vector2(1.0, 0.7) * STREAM_SIZE * 0.72, turn + i * 1.7 + fall, Color(PINK if i % 2 == 0 else PALE, 0.9 * (1.0 - _dry())))
-	var puff := (age - PlumForms.HOP) / PUFF_SECS
-	if puff <= 0.0 or puff >= 1.0:
-		return
-	for i in PUFF:
-		var way := turn + TAU * i / PUFF
-		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * 80.0 * StrokeReveal.ease_out(puff), Vector2(1.0, 0.7) * STREAM_SIZE * 0.8, way + puff * 2.0, Color(PALE if i % 2 == 0 else PINK, 1.0 - puff * puff))
+			b.piece(_leap_at(h, u).lerp((h["from"] as Vector2).lerp(h["at"], u), fall), Vector2(1.0, 0.62) * STREAM_SIZE * lerpf(0.5, 0.85, u),
+				_leap_way(h, u) + sin(float(h["turn"]) + i * 2.4) * 0.35 * fall, Color(PINK if i % 2 == 0 else PALE, 0.9 * (1.0 - gone * gone)))
 
 
 ## 꽃 하나: 맞는 순간에 활짝. 크기·납작함·기울기는 BLOOMS대로 저마다.
