@@ -141,6 +141,97 @@ func test_may_turn_min_total() -> void:
 	assert_bool(BossHell.may_turn(b, t)).is_false()
 
 
+## 꺾임은 영웅이 줄에서 비껴날 때까지 기다린다 (33): 줄 위면 차례가 남고, 비껴나면 그 틱에 꺾고, 남은 예고 0.45초 아래면 끝. 한 대장에 turn_max번까지.
+func test_turn_waits_for_the_hero() -> void:
+	var e := _turner()
+	var p := e.target as Player
+	_open(e, p)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()
+	_wind(e, 0.42)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()  # 아직 줄 위: 기다림
+	assert_float(e.attack.aim_dir.angle()).is_equal_approx(0.0, 0.001)
+	p.global_position = Vector2(300, 90)
+	_wind(e, 1.0 / 60.0)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
+	assert_float(e.attack.aim_dir.angle()).is_equal_approx(Vector2(300, 90).angle(), 0.01)
+	assert_float(e.attack.windup_left()).is_greater_equal(0.45)
+	assert_int(int(e.get_meta(&"hell_turns", 0))).is_equal(1)
+
+
+func test_turn_never_late() -> void:
+	var e := _turner()
+	var p := e.target as Player
+	_open(e, p)
+	_wind(e, 0.6)  # 남은 예고 0.4초
+	p.global_position = Vector2(300, 90)
+	_wind(e, 1.0 / 60.0)
+	assert_float(e.attack.aim_dir.angle()).is_equal_approx(0.0, 0.001)
+	assert_int(int(e.get_meta(&"hell_turns", 0))).is_equal(0)
+
+
+func test_turn_max_per_boss() -> void:
+	var e := _turner()
+	e.set_meta(&"hell_turns", 3)
+	_open(e, e.target as Player)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
+
+
+## 대장마다 성질이 찾는 꼴이 지금 머리 기술(또는 뽑는 기술)에 정말 있다 (33: 있는데 안 나오던 것).
+func test_feint_kinds_match_moves() -> void:
+	for id: String in ["yodong_murongxi", "tsushima_pirate_chief", "chochungdo2_mantis", "silla_relief_chief"]:
+		var e := _d(id)
+		for t in e.active_traits(3, 9, 2):
+			var kinds := t.feint_kinds if t.kind == EnemyTraitData.Kind.FEINT_LATE else t.turn_kinds
+			if t.kind in [EnemyTraitData.Kind.FEINT_LATE, EnemyTraitData.Kind.FEINT_TURN]:
+				assert_bool(e.patterns.any(func(d: EnemyAttackData) -> bool: return kinds.has(int(d.kind)))).override_failure_message(id).is_true()
+
+
+## 묶는 기술은 늦추지 않는다 (죽림공 대숲 낫질 되잡기).
+func test_feint_skips_root() -> void:
+	for root: float in [0.0, 0.8]:
+		var e := _turner()
+		var t := EnemyTraitData.new()
+		t.kind = EnemyTraitData.Kind.FEINT_LATE
+		t.feint_kinds = PackedInt32Array([4])
+		t.feint_every = 1
+		e.data.traits = [t] as Array[EnemyTraitData]
+		e.attack.patterns[0].root_time = root
+		_open(e, e.target as Player)
+		assert_float(e.attack.late_hold).is_equal_approx(0.3 if root == 0.0 else 0.0, 0.001)
+
+
+func _turner() -> Enemy:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CHARGE
+	d.windup = 1.0
+	d.length = 450.0
+	d.trigger_range = 999.0
+	var t := EnemyTraitData.new()
+	t.kind = EnemyTraitData.Kind.FEINT_TURN
+	t.turn_every = 1
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_boss = true
+	e.data.traits = [t] as Array[EnemyTraitData]
+	e.difficulty_mode = 2
+	e.attack = EnemyAttack.new(d)
+	var p: Player = auto_free(Player.new())
+	p.position = Vector2(300, 0)
+	e.target = p
+	return e
+
+
+func _open(e: Enemy, p: Player) -> void:
+	e.attack.begin_windup(Vector2.ZERO, p)
+	BossHell.on_windup(e)
+
+
+func _wind(e: Enemy, secs: float) -> void:
+	for i in roundi(secs * 60.0):
+		e.attack.tick(1.0 / 60.0, Vector2.ZERO, null)
+		BossHell.windup_tick(e)
+
+
 func test_pinned() -> void:
 	var t := EnemyTraitData.new()
 	var boss := Vector2(0, 0)

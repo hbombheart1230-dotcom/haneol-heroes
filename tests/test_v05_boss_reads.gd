@@ -79,9 +79,9 @@ func test_noryang_cut_slam_by_mode() -> void:
 	assert_int(pairs.call(BossLevels.apply(e, 2), false)).is_greater(0)  # 지옥: 늘 이음
 
 
-## 지옥 수 (BossHell 공용 성질, 한산 보스 세션 틀): 속임수 하나(반 박자 늦춤 또는 방향 틀기 — 요동·대마도는 돌진 틀기)·호위 합·약점 노리기는 지옥만.
+## 지옥 수 (BossHell 공용 성질, 한산 보스 세션 틀): 속임수 하나(반 박자 늦춤 또는 방향 틀기 — 대마도는 방향 틀기)·호위 합·약점 노리기는 지옥만.
 func test_hell_moves_only_on_hell() -> void:
-	var turn := ["yodong_murongxi", "tsushima_pirate_chief"]
+	var turn := ["tsushima_pirate_chief"]  # 모용희는 33부터 늦춤 (칼 휘두르기는 예고가 영웅을 따라가 꺾어도 표가 안 난다)
 	for id in BOSSES:
 		var e := _d(id)
 		var hard := _ids(e.active_traits(2, 1, 1))

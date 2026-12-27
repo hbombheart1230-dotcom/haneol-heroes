@@ -3,7 +3,8 @@ extends RefCounted
 ## 우두머리 '지옥 수' (EnemyTraitData min_mode 2 — build/plan/boss_difficulty_tools_12-04.md "지옥 = 함께 싸운다").
 ## 예고 길이·피해·체력은 그대로 — 언제·어디로 치는지만 바뀐다. 예고는 늘 읽힌다 (늦춤은 고리가 찬 채 번쩍, 틀기는 새 줄이 남은 예고 동안 보임).
 ##  - FEINT_LATE 반 박자 늦춤: 예고가 시작될 때 그 꼴 공격 feint_every번에 한 번 late_hold를 건다 (정예 늦게 치기와 같은 길).
-##  - FEINT_TURN 방향 틀기: 그 꼴 줄 공격 turn_every번에 한 번, 예고가 turn_at만큼 찼을 때 영웅 쪽으로 꺾는다. 함께 깐 표시도 같이 돈다.
+##  - FEINT_TURN 방향 틀기: 그 꼴 줄 공격 turn_every번에 한 번, 예고가 turn_at만큼 찬 뒤 영웅이 줄에서 비껴난 순간 영웅 쪽으로 꺾는다 (남은 예고 turn_min_left까지 기다림,
+##    대장 하나에 turn_max번까지). 함께 깐 표시도 같이 돈다. 33 전에는 turn_at 한 틱에만 봐서, 아직 안 움직인 영웅에게는 거의 안 꺾였다 (지옥 대장전에서 차례 114번에 13번).
 ##    이미 대시로 빠져나간 예고(_evaded)는 안 꺾고, 꺾어서 빠질 길이 없어지면(BossMark.leaves_way) 되돌린다 (독립 검토).
 ##  - ESCORT_PIN 호위 합: 걷는 부하가 영웅 뒤(우두머리 반대쪽)에서 퇴로를 막으면 남은 쉬는 시간을 줄인다 (목책 같은 서 있는 것은 셈 안 함).
 ##  - LOW_HP_PRESS 약점 노리기: 영웅 체력이 낮으면 쉬는 틈을 줄이고 버릇 읽기 쿨도 줄인다 (BossReads가 read_cd_mult를 본다).
@@ -39,11 +40,11 @@ static func on_windup(e: Enemy) -> void:
 	var own := a.data != null and not a._chain_hit and not a.is_shoot() and not BossFrenzySkill.is_move(a.data)  # 광폭 새 기술은 늦추지도 꺾지도 않음
 	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
 		if t.kind == EnemyTraitData.Kind.FEINT_LATE:
-			var hit := own and t.feint_kinds.has(int(a.data.kind))  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게)
+			var hit := own and t.feint_kinds.has(int(a.data.kind)) and a.data.root_time <= 0.0  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게). 묶는 되잡기는 늦추지 않는다 (죽림공 대숲 낫질)
 			a.late_hold = t.feint_hold if hit and want_feint(a, t, _count(e, &"hell_feint_n")) else 0.0
 		elif t.kind == EnemyTraitData.Kind.FEINT_TURN:
 			var line := own and t.turn_kinds.has(int(a.data.kind))
-			e.set_meta(&"hell_turn_armed", line and _count(e, &"hell_turn_n") % maxi(t.turn_every, 1) == 0)
+			e.set_meta(&"hell_turn_armed", line and int(e.get_meta(&"hell_turns", 0)) < t.turn_max and _count(e, &"hell_turn_n") % maxi(t.turn_every, 1) == 0)
 
 
 ## 예고 중 (Enemy: 우두머리가 바쁠 때). 방향 틀기만 — 시작 때 차례로 정한 예고가 turn_at만큼 차면 한 번.
@@ -60,11 +61,15 @@ static func windup_tick(e: Enemy) -> void:
 	for t in list:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
-		e.set_meta(&"hell_turn_armed", false)
-		if not may_turn(a, t):
+		if not may_turn(a, t) or a.windup_left() < t.turn_min_left:
+			e.set_meta(&"hell_turn_armed", false)
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
-		if ang != 0.0 and _turn(e, a, ang, p):
+		if ang == 0.0:  # 영웅이 아직 줄 위: 비껴날 때까지 기다린다 (남은 예고 turn_min_left까지)
+			return
+		e.set_meta(&"hell_turn_armed", false)
+		if _turn(e, a, ang, p):
+			_count(e, &"hell_turns")
 			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
 			e.set_meta(&"hell_turn_stamp", Vector3(a.age + t.turn_stamp, t.turn_stamp_scale, e.body_radius * e.size_mult + t.turn_stamp_ahead))  # 끝 시각, 크기, 몸 앞 거리
 			e.set_meta(&"hell_turn_stamp_alpha", t.turn_stamp_alpha)

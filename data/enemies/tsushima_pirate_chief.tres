@@ -352,7 +352,7 @@ id = &"boss_feint_turn"
 kind = 23
 min_mode = 2
 turn_every = 1
-turn_kinds = PackedInt32Array(4)
+turn_kinds = PackedInt32Array(4, 6)
 
 [sub_resource type="Resource" id="Hell_pin"]
 script = ExtResource("rd_trait")
