@@ -20,6 +20,15 @@ static func pose(e: Enemy) -> void:
 	EnemySprite.show_pose(e, data().pose, data().pose_time)
 
 
+## 부르는 북이 한 번 울린 순간 (BeatBuff): 머리 위 표시가 커지고, 북을 멘 적은 제 북소리.
+static func strike(e: Enemy, nth: int) -> void:
+	BufferMark.beat(e)
+	var v := e.get_node_or_null(^"DrumVolley") as DrumVolley
+	var fb := Feedback.instance
+	if fb and v and v.data:
+		fb.play(v.data.sfx, 0.0, 1.0 + 0.08 * nth)
+
+
 ## 북에서 줄 가운데로 굵은 한 획 (첫 박 한 번).
 static func stroke(from: Vector2, to: Vector2) -> void:
 	var fb := Feedback.instance
