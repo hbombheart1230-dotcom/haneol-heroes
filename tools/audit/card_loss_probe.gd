@@ -43,8 +43,6 @@ func _env(k: String, d: String) -> String:
 
 func _run() -> void:
 	var nf := int(_env("HH_LOSS_FOES", "14"))
-	if _env("HH_LOSS_PORTRAIT", "") != "":  # 폰 세로 화면 (720x1280): 화면 안만 맞는 기술은 창 크기에 값이 달라진다
-		root.size = Vector2i(720, 1280)
 	print("[card-loss-head] 졸병 %d마리%s (0이면 대장만: 떼 줄은 0이 맞다)" % [nf, " · 한 줄" if _env("HH_LOSS_LINE", "") != "" else ""])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/card_loss_%d.cfg" % OS.get_process_id()
 	GameTime.clock = func() -> int: return int(_clock)
@@ -167,6 +165,8 @@ func _open(id: StringName, n: int) -> void:
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.max_alive = 999
 	sp.waves.phase = WaveRunner.Phase.BOSS
+	if _env("HH_LOSS_PORTRAIT", "") != "":  # 폰 세로 화면: 화면 안만 맞는 기술은 창 크기에 값이 달라진다. 장면을 연 뒤에 (앞에 걸면 headless 창이 정사각으로 되돌린다)
+		root.size = Vector2i(720, 1280)
 	await _frame(60)
 	print("[card-loss-view] ", CameraView.rect(root).size)
 	SkillGrowthData.mode = int(_env("HH_LOSS_MODE", "1"))
