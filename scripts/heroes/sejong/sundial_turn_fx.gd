@@ -44,7 +44,7 @@ func _make_brush() -> MeshInstance2D:
 		ways.append(way)
 	var m := MeshInstance2D.new()
 	m.mesh = SjBrushMesh.ribbons(ways, PackedFloat32Array([1.0, d.turn_brush_thin]))
-	m.material = SjBrushMesh.material({"kind": 1, "thick": d.turn_brush_px, "fly": 1.0, "age": 0.0, "tail": 0.01, "heat": 0.4, "ink": Color(StarThread.INK, 1.0)})
+	m.material = SjBrushMesh.material({"kind": 1, "thick": d.turn_brush_px, "fly": 1.0, "age": 0.0, "tail": 0.01, "heat": 0.22, "ink": Color(StarThread.INK, 1.0)})
 	# 눈금 그늘 위에 (밑이면 금빛이 올리브색으로 죽는다). 띠는 바늘 뒤로만 끌려 바늘을 덮지 않는다.
 	m.visible = false
 	add_child(m)
