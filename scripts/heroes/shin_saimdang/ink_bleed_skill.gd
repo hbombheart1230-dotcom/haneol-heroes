@@ -31,16 +31,14 @@ extends SkillDef
 @export var rebloom_ink: float = 0.7
 @export var rebloom_dry: float = 2.2
 @export_group("더 길게 뻗는 붓길 (32: 사용자 12-26 \"너무 두꺼워지면 멋이 없더라\", 12-27 \"길게는 해도\")")
-## 넓게 패는 두께를 키우지 않는다 (0장 그대로). 붓길이 내닫은 끝에서 가던 쪽으로 더 뻗는다: 길이 = 0장 × (1 + reach_add + reach_first).
-## 한 장마다 reach_add가 늘고, 첫 장은 한눈에 보이게 reach_first만큼 더. 더 뻗은 끝은 영웅에서 340 안.
-@export var reach_add: float = 0.0
-@export var reach_first: float = 0.12
+## 넓게 패는 두께를 키우지 않는다 (0장 그대로). 붓끝이 내닫고 멈춘 영웅에게서 앞으로 이만큼까지 뻗는다 (px): 0장은 29 그대로 90쯤, 1~4장 160 / 220 / 280 / 340 (메인 12-27).
+@export var ink_reach: float = 100.0
 ## 넓게 1장부터 진한 먹은 붓길 한 줄이고 (SaInkPathFx), 웅덩이의 그림은 이만큼만 옅게 깔린다. 판정은 그대로.
 @export var wide_side_ink: float = 0.2
 ## 붓길 곁에 튀는 먹 꽃의 반경 (두께의 몫): 길보다 크게 피어 덩어리로 보이지 않게.
 @export var path_bloom: float = 0.6
-## 두께가 31(106 → 301)보다 가늘어 모자란 피해를 채우는 배율: 타마다와 마무리에 같이 (넓게 0~4장, 비면 1).
-@export var wide_fill: PackedFloat32Array = PackedFloat32Array()
+## 두께가 31(106 → 301)보다 가늘어 한 적에게 겹치는 웅덩이가 준 만큼 더 잦게 친다 (넓게 0~4장, 비면 1): 한 적이 맞는 횟수가 31 그대로.
+@export var wide_ticks: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
 ## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
 ## 그림·소리만 (판정·피해는 그대로 웅덩이).
@@ -51,16 +49,19 @@ extends SkillDef
 @export var end_bloom_vfx: SkillVfxData
 @export var end_bloom_shake: float = 0.0
 @export var end_bloom_sfx: StringName = &""
-@export_group("완성 (넓게·많이 다 채움): 새 그림 없이 같은 붓길의 타가 세진다")
-## 완성이 타마다와 마무리에 더하는 몫. 변형을 고르면 그 변형의 타가 대신한다.
+@export_group("완성 (넓게·많이 다 채움): 같은 획을 한 번 더 비껴 긋는다")
+## 둘째 획의 타 = 피해의 이만큼 (0 = 끔). 변형을 고르면 그 변형이 대신한다.
 @export var finish_ratio: float = 0.0
+@export var second_delay: float = 0.12
+## 같은 꼬리에서 이만큼(도) 비껴, 적이 더 많은 쪽으로.
+@export var second_deg: float = 14.0
 @export_group("변형 (32, InkForms)")
 ## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성의 덤은 안 나온다.
 @export var spatter_ratio: float = 0.0
 @export var burst_ratio: float = 0.0
 
 
-## 이번 붓길 [꼬리, 머리]: 내달린 길, 넓게를 골랐으면 그 끝에서 더 뻗는다. 피하는 내닫기 뒤(dash_aim)에는 영웅에서 그 적 쪽으로 (적 너머 반 폭까지).
+## 이번 붓길 [꼬리, 머리]: 내달린 길, 넓게를 골랐으면 붓끝이 ink_reach까지 뻗는다. 피하는 내닫기 뒤(dash_aim)에는 영웅에서 그 적 쪽으로 (적 너머 반 폭까지).
 func path(ctx: SkillContext) -> PackedVector2Array:
 	var home := ctx.player.global_position
 	var b := home
@@ -71,9 +72,11 @@ func path(ctx: SkillContext) -> PackedVector2Array:
 		b = a + to.normalized() * maxf(to.length() + width * 0.5, min_length)
 	elif a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
-	if reach_add > 0.0:
-		var more := a.distance_to(b) * (reach_add + reach_first)
-		b += a.direction_to(b) * minf(more, maxf(StrongestFoe.PICK - home.distance_to(b), 0.0))
+	var n := wide_cards()
+	if n > 0:
+		var tip := width * SaInkPathFx.lead(n)  # 붓끝은 길보다 이만큼 앞에서 스친다
+		var share := clampf((ink_reach - tip) / (StrongestFoe.PICK - tip), 0.0, 1.0)
+		b += a.direction_to(b) * maxf(StrongestFoe.PICK - tip - home.distance_to(b), 0.0) * share  # 겨눈 적 너머에서는 남은 자리의 같은 몫만큼
 	return PackedVector2Array([a, b])
 
 
@@ -85,18 +88,6 @@ func wide_cards() -> int:
 ## 그림의 모습 값: 장이 늘어도 크기는 0장 그대로 (먹 꽃이 커지며 두꺼워 보이지 않게).
 func look() -> int:
 	return SkillRows.pack(mini(SkillRows.flair_of(vfx_level), 2), 0, SkillRows.many_of(vfx_level)) if SkillRows.packed(vfx_level) else vfx_level
-
-
-## 한 번 피해의 배율: 가는 두께의 채움 × 완성의 몫 (고른 변형이 있으면 그쪽이 대신한다).
-func fill_k() -> float:
-	var k := wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0
-	return k * (1.0 + (0.0 if InkForms.on(self) else finish_ratio))
-
-
-## 채운 타가 정수로 깎이거나 올라간 몫 (한 웅덩이의 타 수만큼): 마무리에서 맞춘다. 채움이 없으면 0.
-func carry() -> float:
-	var each := damage * fill_k()
-	return (each - roundf(each)) * duration / maxf(interval, 0.05) if fill_k() != 1.0 else 0.0
 
 
 ## 길의 먹: 29의 그 띠, 넓게 1장부터는 그 위에 붓길 한 줄. 앞 번짐의 붓길(line[0])은 걷힌다.
@@ -119,8 +110,8 @@ func _pool(ctx: SkillContext, dmg: float) -> DamageZone:
 	if not is_equal_approx(grow_to, grow_from):
 		z.radius_end = width * grow_to
 	z.duration = duration
-	z.interval = interval
-	z.damage = maxi(roundi(dmg * fill_k()), 1)
+	z.interval = interval / (wide_ticks[mini(wide_cards(), wide_ticks.size() - 1)] if not wide_ticks.is_empty() else 1.0)
+	z.damage = maxi(roundi(dmg), 1)
 	z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
 	if slow_start >= 0.0:
 		z.slow_end = slow_factor
@@ -150,8 +141,30 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	blooms(ctx, a, b)
 	if InkForms.on(self):
 		InkForms.cast(self, ctx, a, b)
+	elif finish_ratio > 0.0:
+		_second(ctx, a, b, steps)
 	rebloom_waves(ctx, a, b, steps, wet, line)
 	return SkillRun.instant(0)
+
+
+## 완성의 둘째 획: 같은 꼬리에서 비껴 긋는 같은 붓 (고리·갈래·꽃 없음). 그림과 같은 길의 웅덩이가 따로 친다.
+func _second(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> void:
+	if ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	var gen := CastLife.zone_of(ctx)
+	TickDelay.after(ctx.player.get_parent(), second_delay, func() -> void:
+		if CastLife.over(ctx, gen):
+			return
+		var ends := [a + (b - a).rotated(deg_to_rad(second_deg)), a + (b - a).rotated(-deg_to_rad(second_deg))]
+		var foes := ends.map(func(e: Vector2) -> int: return ctx.enemies_near_segment(a, e, width * grow_to).size())
+		var c: Vector2 = ends[0 if foes[0] >= foes[1] else 1]
+		_strip(ctx, a, c, [])
+		for i in steps + 1:
+			var z := _pool(ctx, damage * finish_ratio)
+			z.quiet_end = true
+			if rebloom > 0:
+				z.art_dry = rebloom_dry
+			ctx.add_to_world(z, a.lerp(c, float(i) / steps)))
 
 
 ## 웅덩이 끝: 꽃이 '팍' 지며 그 순간 웅덩이 안 적에게 한 번 (먹 튐·소리, 멈춤·흔들림은 발동마다 한 번). 반환: 맞힌 수 (시험).
@@ -167,7 +180,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if done.has(id) or not en.health.is_alive():
 				continue  # 넓어진 웅덩이가 겹쳐도 마무리는 적마다 한 번 (검토: 끝 반경에서 길 90%가 두 웅덩이 안)
 			done[id] = true
-			if ctx.hit(en, roundi(finale_damage * fill_k() + carry()), false):
+			if ctx.hit(en, finale_damage, false):
 				n += 1
 	if finale_vfx:
 		Feedback.vfx_burst(finale_vfx, at, Vector2.ZERO, look(), z.cur_radius())

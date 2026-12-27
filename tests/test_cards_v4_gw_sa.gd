@@ -16,7 +16,7 @@ func test_every_wide_and_many_card_grows_on_every_stack() -> void:
 			&"conq_power": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).beats},
 		SA: {&"critter_more": func(k: SkillKit) -> float: return mini((k.tap as CritterSkill).count, (k.tap as CritterSkill).max_alive),
 			&"critter_long": func(k: SkillKit) -> float: return (k.tap as CritterSkill).bites,
-			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).reach_add,
+			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).ink_reach,
 			&"ink_long": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).rebloom,
 			&"canvas_wide": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).radius_for(1.0),
 			&"canvas_dmg": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).hits_for(1.0),

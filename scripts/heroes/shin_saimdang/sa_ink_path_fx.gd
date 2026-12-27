@@ -68,6 +68,11 @@ static func start(ctx: SkillContext, a: Vector2, b: Vector2, p_wide: float, card
 	return n
 
 
+## 길 끝에서 붓끝이 스치는 거리 (폭의 몫).
+static func lead(cards: int) -> float:
+	return OUT.slice(0, TAILS[clampi(cards, 1, TAILS.size()) - 1]).max()
+
+
 func _plan(to: Vector2, cards: int) -> void:
 	var dir := to.normalized()
 	var bend := 0.05 * (1.0 if VfxRng.f() < 0.5 else -1.0)

@@ -38,6 +38,7 @@ ground_time = 1.6
 ground_size = 380.0
 ground_color = Color(0.08, 0.08, 0.1, 0.4)
 flicker = 0.3
+fit_exact = true
 art_fill = 0.98
 piece_mode = 1
 decal_time = 1.1

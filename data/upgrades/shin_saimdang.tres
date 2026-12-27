@@ -191,18 +191,18 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 [sub_resource type="Resource" id="Mod_ink_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"reach_add"
+property = &"ink_reach"
 op = 0
-value = 0.17
+value = 60.0
 
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")
 id = &"ink_dmg"
-word = "더 넓게"
+word = "더 길게"
 row = &"wide"
-line = "먹이 더 넓게 번진다"
-title = "발묵 · 넓은 먹"
-description = "먹이 더 넓게 번진다"
+line = "먹이 더 길게 뻗는다"
+title = "발묵 · 긴 먹"
+description = "먹이 더 길게 뻗는다"
 icon = ExtResource("icon_ink_dmg")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3

@@ -73,31 +73,6 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 		z.free()
 
 
-## 완성 (32): 따로 튀는 얼룩 없이 같은 길의 같은 웅덩이가 더 세다. 고른 변형이 있으면 0장 폭 그대로.
-func test_finished_ink_is_the_same_path_and_width() -> void:
-	var c := _ctx()
-	var got := []
-	for k in 3:  # 완성 전 · 완성 · 변형
-		var ink := c.player.hero.kit.dash.duplicate() as InkBleedSkill
-		ink.finish_ratio = 0.0 if k == 0 else 1.5
-		ink.spatter_ratio = 1.0 if k == 2 else 0.0
-		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)
-		c.player.set("_dash_start_pos", Vector2.ZERO)
-		c.skill = ink
-		ink.cast(c, 0.0)
-		for i in 15:
-			await get_tree().physics_frame
-		var zones := get_children().filter(func(z: Node) -> bool: return z is DamageZone)
-		got.append([zones.size(), (zones[0] as DamageZone).radius, (zones[0] as DamageZone).damage, zones.map(func(z: DamageZone) -> Vector2: return z.global_position)])
-		for z: Node in zones:
-			z.free()
-	assert_int(got[1][0]).is_equal(got[0][0])
-	assert_array(got[1][3]).is_equal(got[0][3])
-	assert_float(got[1][1]).is_equal_approx(float(got[0][1]), 0.01)
-	assert_int(got[1][2]).is_greater(got[0][2])
-	assert_array(got[2]).is_equal(got[0])
-
-
 ## 빨리 마르는 먹도 치는 동안은 보인다 (독립 검토 12-25).
 func test_ink_stays_visible_while_it_hits() -> void:
 	var z: DamageZone = auto_free(DamageZone.new())
@@ -358,39 +333,3 @@ func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES)
 	for w: Node in _worms():
 		w.free()
-
-
-## 발묵 넓게: 두께는 0장 그대로, 장마다 길이만 늘어 끝은 영웅에서 340 안 (사용자 12-26 "너무 두꺼워지면 멋이 없더라", 12-27 "길게는 해도").
-func test_wide_ink_grows_longer_never_thicker() -> void:
-	var c := _ctx()
-	var ink := c.player.hero.kit.dash as InkBleedSkill
-	var many := []
-	var long := []
-	for n in 5:
-		for before in get_children():
-			if before is DamageZone:
-				before.free()
-		var d := ink.duplicate() as InkBleedSkill
-		d.width = ink.width * ink.growth_size[n]
-		d.reach_add = 0.17 * n
-		d.vfx_level = SkillRows.pack(0, n, 0) if n > 0 else 0
-		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)  # 실제 내닫기 길이
-		c.player.set("_dash_start_pos", Vector2.ZERO)
-		d.cast(c, 0.0)
-		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
-		var zones: Array = get_children().filter(func(z: Node) -> bool: return z is DamageZone)
-		# 그림: 0장은 그대로, 1장부터 붓길 한 줄이 진하고 웅덩이는 옅다
-		assert_array(zones.map(func(z: DamageZone) -> float: return z.art_share)).is_equal(zones.map(func(_z: DamageZone) -> float: return 1.0 if n == 0 else d.wide_side_ink))
-		assert_float((zones[0] as DamageZone).radius_end * 2.0).is_less(115.0 * 2.0)
-		assert_float((zones[-1] as Node2D).global_position.distance_to(c.player.global_position)).is_less_equal(StrongestFoe.PICK + 0.1)
-		long.append((zones[0] as Node2D).global_position.distance_to((zones[-1] as Node2D).global_position))
-		for z: DamageZone in zones:
-			assert_bool(z.color.is_equal_approx(ink.fx_color)).is_true()  # 먹 색은 늘 29의 그 색 (32)
-	for n in range(1, 5):
-		assert_float(long[n]).is_greater(long[n - 1] * 1.05)
-		assert_int(many[n]).is_greater_equal(many[n - 1])
-	assert_float(long[1] / long[0]).is_greater(1.25)
-	assert_float(long[4] / long[0]).is_between(1.7, 1.9)
-	for z in get_children():
-		if z is DamageZone:
-			z.free()

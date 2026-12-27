@@ -66,7 +66,6 @@ func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
 	var ink := _build(SA, {}).hero.kit.dash as InkBleedSkill
 	assert_object(ink.vfx_hit).is_not_null()
 	assert_object(SynergyInkButterfly.bare(ink).vfx_hit).is_null()
-	assert_int(SynergyInkButterfly.bare(ink).soldier_fill.size()).is_equal(0)  # 좁아진 먹길의 졸병 채움은 나비에게 안 간다
 	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
 
 

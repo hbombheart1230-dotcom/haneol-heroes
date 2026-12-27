@@ -375,8 +375,8 @@ msgid "더 느리게 (속도 -20%)"
 msgstr "Slows harder (speed -20%)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 넓은 먹"
-msgstr "Ink Bloom · Wide Ink"
+msgid "발묵 · 긴 먹"
+msgstr "Ink Bloom · Long Stroke"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번짐 폭 +25%"
@@ -955,8 +955,8 @@ msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간�
 msgstr "As the ring ends, all 28 letters\nof his alphabet burst outward"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 붓끝에 핀 꽃"
-msgstr "Ink Bloom · Blooming Tip"
+msgid "발묵 · 한 획 더"
+msgstr "Ink Bloom · Second Stroke"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
@@ -1133,8 +1133,8 @@ msgstr "Small butterflies join: 2 extra bites"
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
 
-msgid "먹이 더 넓게 번진다"
-msgstr "Ink spreads wider"
+msgid "먹이 더 길게 뻗는다"
+msgstr "The ink stroke runs longer"
 
 msgid "화폭이 더 넓게 펼쳐진다"
 msgstr "The scroll unfurls wider"
@@ -1151,8 +1151,8 @@ msgstr "Crushes trapped foes 3 more times"
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
-msgid "먹길 끝이 여러 갈래로 갈라져\n꽃이 피고 더 세게 친다"
-msgstr "The stroke splits at its tip,\nblooms, and hits harder"
+msgid "같은 붓이 비스듬히\n한 획을 더 긋는다"
+msgstr "The same brush slants off\ninto one more stroke"
 
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
@@ -1205,11 +1205,11 @@ msgstr "Tide Strike · Undertow"
 msgid "맞은 졸병이 미끄러져\n다른 적과 부딪힌다"
 msgstr "Grunts you hit slide\nand crash into other foes"
 
-msgid "화폭 · 겹화폭"
-msgstr "Scroll · Twin Scroll"
+msgid "화폭 · 꽉 조임"
+msgstr "Scroll · Tight Grip"
 
-msgid "떨어진 무리에 작은 화폭이 펼쳐지고\n없으면 큰 화폭이 더 세게 조인다"
-msgstr "A small canvas opens on a crowd\nfarther off, or yours grips harder"
+msgid "화폭에 가둔 적을\n더 세게 조인다"
+msgstr "The scroll grips harder\non every foe inside"
 
 msgid "해룡참이 더 멀리 닿는다"
 msgstr "Dragon Cleave reaches farther"
@@ -1321,6 +1321,9 @@ msgstr "3 more cuts"
 
 msgid "더 넓게"
 msgstr "Wider"
+
+msgid "더 길게"
+msgstr "Longer"
 
 msgid "용 한 마리 더"
 msgstr "1 more dragon"
@@ -1475,20 +1478,20 @@ msgstr "Butterflies spread to others"
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
 
-msgid "붓끝이 갈라지며 꽃이 핀다"
-msgstr "The brush tip splits into bloom"
+msgid "먹이 한 번 더 뻗는다"
+msgstr "One more stroke of ink"
 
 msgid "먹 방울이 튀어 번진다"
 msgstr "Ink drops splash out"
 
-msgid "붓끝에 핀 꽃"
-msgstr "Blooming tip"
+msgid "한 획 더"
+msgstr "1 more stroke"
 
-msgid "떨어진 무리에 화폭 하나 더"
-msgstr "A second scroll on a far crowd"
+msgid "화폭이 더 세게 조인다"
+msgstr "The scroll grips harder"
 
-msgid "화폭이 하나 더"
-msgstr "1 more scroll"
+msgid "꽉 조인다"
+msgstr "Tight grip"
 
 msgid "꽃잎이 옆 적에게 튄다"
 msgstr "Petals hop to others"
@@ -1599,16 +1602,16 @@ msgstr "Spilled ink gathers under the\nstrongest foe and bursts"
 msgid "화폭 · 풀리는 화폭"
 msgstr "Scroll · Unrolling Scroll"
 
-msgid "감긴 먹이 휘몰아쳐 풀린다"
-msgstr "Coiled ink whirls loose"
+msgid "먹이 바깥까지 휩쓴다"
+msgstr "Ink sweeps to the edge"
 
-msgid "감겼던 먹이 도로 풀리며\n바깥까지 휩쓴다"
-msgstr "The coiled ink unwinds\nand sweeps to the edge"
+msgid "화폭이 닫히면 먹이 풀리며\n바깥까지 휩쓴다"
+msgstr "As the scroll shuts, its ink\nunwinds and sweeps outward"
 
 msgid "화폭 · 조이는 화폭"
 msgstr "Scroll · Closing Scroll"
 
-msgid "감긴 먹이 센 적을 조인다"
+msgid "먹이 센 적을 감아 조인다"
 msgstr "Ink coils the strongest foe"
 
 msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"

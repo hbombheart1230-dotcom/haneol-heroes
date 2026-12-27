@@ -55,6 +55,8 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 @export_group("큰 변형 · 긴 가둠 (패 v4)")
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
+## 두루마리의 폭은 맞는 원의 지름 그대로, 화면을 덮지 않게 이만큼(px)까지 (넓게 2장부터 이 폭).
+@export var art_max: float = 640.0
 @export_group("완성 (넓게·많이 다 채움): 새 그림 없이 같은 화폭의 조임이 세진다")
 ## 완성이 화폭의 타에 더하는 몫 (화폭 피해의 몫). 변형을 고르면 그 변형의 타가 대신한다.
 @export var finish_ratio: float = 0.0
@@ -131,7 +133,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
 			en.stun(hold_for(c))
 			trapped.append(en)
-	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, r))  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
+	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5)))  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))

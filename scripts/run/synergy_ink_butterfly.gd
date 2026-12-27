@@ -42,7 +42,6 @@ static func inks(s: InkBleedSkill) -> Array:
 static func bare(s: InkBleedSkill) -> InkBleedSkill:
 	var c := s.duplicate() as InkBleedSkill
 	c.vfx_hit = null
-	c.soldier_fill = PackedFloat32Array()  # 졸병 채움은 좁아진 먹길의 몫이다: 나비의 크기는 좁아지지 않았다
 	return c
 
 
