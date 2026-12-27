@@ -36,7 +36,7 @@ static func note(a: EnemyAttack) -> void:
 	a.remove_meta(HOLD)
 	a.remove_meta(FORCED)
 	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
-	if head != null and not CommanderBasic.is_basic(head) and a.get_meta(PUT, null) != head:
+	if head != null and not CommanderBasic.is_basic(head) and _held(a, PUT) != head:
 		a.remove_meta(PUT)
 	if a.data.draw_name != "":
 		(a.get_meta(META) as Dictionary)[a.data.draw_name] = a.age
@@ -47,7 +47,7 @@ static func forced(a: EnemyAttack, d: EnemyAttackData) -> void:
 	if a.has_meta(META):
 		a.set_meta(FORCED, d)
 		a.remove_meta(WAS)
-		if a.get_meta(PUT, null) == d:  # 앞세웠던 그것을 끼웠다: 이제 끼운 것이다 (되돌리지 않는다)
+		if _held(a, PUT) == d:  # 앞세웠던 그것을 끼웠다: 이제 끼운 것이다 (되돌리지 않는다)
 			a.remove_meta(PUT)
 
 
@@ -56,7 +56,7 @@ static func settle(a: EnemyAttack) -> void:
 	if not a.has_meta(WAS):
 		return
 	var was: EnemyAttackData = a.get_meta(WAS)
-	if a.data == a.get_meta(PUT, null) and a.patterns.has(was):
+	if a.data == _held(a, PUT) and a.patterns.has(was):
 		AttackSwap.undue(a, was)
 	a.remove_meta(WAS)
 	a.remove_meta(PUT)
@@ -65,7 +65,7 @@ static func settle(a: EnemyAttack) -> void:
 ## 골라 둔 공격이 시작할 수 있을 때: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
 static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
 	if not a.has_meta(META) or a._chained or a.has_meta(BossBigBeat.LOCK) or not a.patterns.has(a.data) \
-			or a.get_meta(FORCED, null) == a.data:
+			or _held(a, FORCED) == a.data:
 		return false
 	var due := pick(a, dist)
 	if due == null or due == a.data:
@@ -118,3 +118,8 @@ static func steps_in(d: EnemyAttackData) -> bool:
 			return true
 		x = x.follow_up
 	return false
+
+
+## 표시가 없으면 null (get_meta는 기본값 null을 오류로 적는다).
+static func _held(a: EnemyAttack, key: StringName) -> EnemyAttackData:
+	return a.get_meta(key) if a.has_meta(key) else null
