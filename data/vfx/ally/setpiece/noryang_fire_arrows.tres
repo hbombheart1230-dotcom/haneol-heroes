@@ -1,13 +1,15 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
-; 노량 역사 장면 (12-16): 진린·등자룡과 함께 밤바다 화공 — 배 둘이 불화살 다발 (신기전 불꼬리 화살 칸). 명 배 그림은 다음 (지금 판옥선).
+; 노량 역사 장면 (12-16): 진린·등자룡과 함께 밤바다 화공 — 배 둘이 불화살 다발 (신기전 불꼬리 화살 칸). 명 배 그림은 다음 (지금 판옥선). 33: 불길 세 갈래가 번진다 (fire_spread.tres).
 
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
+[ext_resource type="Resource" path="res://data/vfx/ally/look/hansan_wing.tres" id="3_look"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_noryang_fire_arrows.tres" id="9_moment"]
 
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_top.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_fire.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/noryang.tres" id="9_sound"]
+
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/fire_spread.tres" id="10_scene"]
 
 [resource]
 script = ExtResource("1_s")
@@ -79,3 +81,4 @@ extra_spread = Vector2(200, 380)
 moment = ExtResource("9_moment")
 act = ExtResource("9_beats")
 sound = ExtResource("9_sound")
+scene = ExtResource("10_scene")
