@@ -5,6 +5,9 @@ extends RefCounted
 ## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
 
 var show: Node2D
+var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
+var _leads := PackedVector2Array()
+var _leads_at := INF
 
 
 func _init(owner_show: Node2D) -> void:
@@ -12,7 +15,8 @@ func _init(owner_show: Node2D) -> void:
 
 
 func begin() -> void:
-	pass
+	_pins.clear()
+	_leads_at = INF
 
 
 func paint(_part: int) -> void:
@@ -31,8 +35,18 @@ func sweep() -> SetPieceSweepData:
 	return show.ev.data.sweep
 
 
+## 땅에 붙은 그림 (말뚝·불꽃·거품)의 기준점: 처음 나타난 때의 화면 왼쪽 위에 박아 둔다. 영웅이 달려 화면이 움직여도 땅 위에서 미끄러지지 않게.
+## 판정도 그 순간의 화면으로 재므로 닿는 때는 서로 맞는다.
+func pin(key: int) -> Vector2:
+	if not _pins.has(key):
+		_pins[key] = view().position
+	return _pins[key]
+
+
 ## 그림이 덮으면 안 되는 몸 (영웅 + 중장·대장) 자리. 둘레의 그림은 몸 아래 층에 그린다 (near_lead).
 func leads() -> PackedVector2Array:
+	if _leads_at == show.u:  # 한 때에 한 번만 모은다 (층마다 부른다)
+		return _leads
 	var out := PackedVector2Array()
 	if show.ev.host and show.ev.host.player:
 		out.append(show.ev.host.player.global_position)
@@ -40,6 +54,8 @@ func leads() -> PackedVector2Array:
 		var e := n as Enemy
 		if e and CommanderBrain.is_commander(e) and e.health and e.health.is_alive():
 			out.append(e.global_position)
+	_leads = out
+	_leads_at = show.u
 	return out
 
 

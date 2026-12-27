@@ -13,7 +13,7 @@ var _size := Vector2.ZERO
 var _o := Vector2.ZERO
 ## 불꽃 [자리(화면 몫 px, 왼쪽 위 기준), 붙는 때, 반지름, 색, 위상, 꺼지는 때].
 var _flames: Array = []
-## 불화살 [배, 닿는 자리(px), 닿는 때, 나는 시간].
+## 불화살 [배, 닿는 자리(px), 닿는 때, 나는 시간, 과녁이 박히는 번호(pin)].
 var _arrows: Array = []
 
 
@@ -26,9 +26,12 @@ func _init(owner_show: Node2D) -> void:
 	_high = AllyBlaze.new(show, show.z_index)
 	for b: AllyBlaze in [_low, _high]:
 		show.add_child(b)
+	show.move_child.call_deferred(_low, -1)  # 배 층(Hull)이 붙은 뒤에: 같은 z라 나중이 위 — 탄 자국·배에 덮이지 않게
 
 
 func begin() -> void:
+	super()
+	_wake.reset()
 	_size = view().size
 	_flames.clear()
 	_arrows.clear()
@@ -48,7 +51,7 @@ func begin() -> void:
 		for i in d.arrows:
 			var t := float(i) / d.arrows
 			var at := s.at(t, _size) + Vector2(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.02, 0.02)) * _size.x
-			_arrows.append([(b + i) % d.ship_at.size(), at, lerpf(s.from_u, s.to_u, t) - (0.0 if i == 0 else 0.06), rng.randf_range(d.arrow_flight.x, d.arrow_flight.y)])
+			_arrows.append([(b + i) % d.ship_at.size(), at, lerpf(s.from_u, s.to_u, t) - (0.0 if i == 0 else 0.06), rng.randf_range(d.arrow_flight.x, d.arrow_flight.y), 10_000 + _arrows.size()])
 	_flames.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)  # 아래쪽 불이 앞에
 
 
@@ -82,11 +85,12 @@ func _burn() -> void:
 	if u == INF:
 		return
 	var bodies := leads()
-	for f: Array in _flames:
+	for n in _flames.size():
+		var f: Array = _flames[n]
 		var k := flame_now(f, u)
 		if k <= 0.02:
 			continue
-		var at: Vector2 = _o + f[0]
+		var at: Vector2 = pin(n) + f[0]
 		var to := _low if near_lead(at, bodies, d.hero_clear, f[2] * 2.0) else _high
 		to.list.append([at, f[2] * k, f[3], f[4]])
 	for s: Array in _arrows:  # 화살촉에 붙은 불
@@ -106,23 +110,25 @@ func _char() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for s in sweep().strokes:
+	for b in sweep().strokes.size():
+		var s := sweep().strokes[b]
 		var head := s.ratio(u)
 		if head < 0.03:
 			continue
 		var from := pts.size()
+		var o := pin(-1 - b)
 		for k in SEGS + 1:
 			var q := float(k) / SEGS
 			var c := s.at(q * head, _size)
 			var way := (s.at(minf(q * head + 0.03, 1.0), _size) - s.at(maxf(q * head - 0.03, 0.0), _size)).normalized()
 			var n := way.orthogonal() * d.char_width * _size.x * 0.5
-			pts.append_array([_o + c - n, _o + c + n])
+			pts.append_array([o + c - n, o + c + n])
 			uvs.append_array([Vector2(q, 0.0), Vector2(q, 1.0)])
 			var col := Color(d.char_color, d.char_color.a * alpha)
 			cols.append_array([col, col])
 			if k < SEGS:
-				var o := from + k * 2
-				idx.append_array([o, o + 1, o + 2, o + 1, o + 3, o + 2])
+				var i := from + k * 2
+				idx.append_array([i, i + 1, i + 2, i + 1, i + 3, i + 2])
 	if idx.is_empty():
 		return
 	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), d.char_tex.get_rid())
@@ -162,7 +168,7 @@ func _ships() -> void:
 
 ## 불화살 s의 촉이 나는 몫 p에 있는 자리.
 func _tip(s: Array, p: float) -> Vector2:
-	return AllyShowPlan.arc_point(_from(s), _o + s[1], p, d.arrow_arc)
+	return AllyShowPlan.arc_point(_from(s), pin(s[4]) + s[1], p, d.arrow_arc)
 
 
 func _from(s: Array) -> Vector2:
@@ -176,5 +182,5 @@ func _shots() -> void:
 		var p: float = (u - s[2] + s[3]) / s[3]
 		if p <= 0.0 or p >= 1.0:
 			continue
-		var dir := AllyShowPlan.arc_dir(_from(s), _o + s[1], p, d.arrow_arc)
+		var dir := AllyShowPlan.arc_dir(_from(s), pin(s[4]) + s[1], p, d.arrow_arc)
 		show._stamp(a.shot_region, _tip(s, p) - dir * d.arrow_size.x * 0.5, dir.angle(), d.arrow_size, a.shot_color, false)  # 촉이 닿게

@@ -64,13 +64,13 @@ func test_flames_catch_when_fire_arrives_and_scene_rests() -> void:
 		ev.clock.warn = -u
 		show._physics_process(0.0)
 		ev.sweep.tick(u)
+		assert_bool(far.health.is_alive()).is_true()
 		await get_tree().process_frame
 		var now: int = painter._low.list.size() + painter._high.list.size()
 		assert_int(now).override_failure_message("불꽃 u %.2f" % u).is_greater_equal(lit)
 		lit = now
 	assert_int(lit).is_greater(30)
 	assert_bool(near.health.is_alive()).is_false()
-	assert_bool(far.health.is_alive()).is_true()
 	ev.clock.warn = -1.0
 	ev.strike()
 	assert_bool(far.health.is_alive()).is_false()
