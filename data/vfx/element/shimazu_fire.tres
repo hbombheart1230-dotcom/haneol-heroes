@@ -231,6 +231,7 @@ frenzy = ExtResource("frenzy_el")
 element = &"fire"
 move_ramp = ExtResource("r_move")
 tint_rest = true
+snug = true
 keep_art = true
 cone = SubResource("Cone")
 slam = SubResource("Slam")

@@ -133,6 +133,7 @@ script = ExtResource("1_set")
 element = &"typhoon"
 move_ramp = ExtResource("r_move")
 tint_rest = true
+snug = true
 cone = SubResource("Cone")
 ring = SubResource("Ring")
 slam = SubResource("Slam")

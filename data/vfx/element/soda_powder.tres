@@ -195,6 +195,7 @@ frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 move_ramp = ExtResource("r_move")
 tint_rest = true
+snug = true
 keep_art = true
 mark_cone = false
 cone = SubResource("Cone")

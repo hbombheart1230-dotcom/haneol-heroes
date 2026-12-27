@@ -140,6 +140,7 @@ frenzy_ring = Color(0.8, 0.83, 0.87, 1)
 element = &"iron"
 move_ramp = ExtResource("r_move")
 tint_rest = true
+snug = true
 ; 30: 칼 베기 = 휜 벤 자국 (긴 창 찌르기는 베기가 아니라 그대로) · 밀어내기 = 앞으로 미는 한 획 · 방패벽 = 박히며 흙이 튐.
 cuts = {
 "칼 베기": ExtResource("blade")

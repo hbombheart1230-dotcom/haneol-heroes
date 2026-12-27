@@ -249,7 +249,7 @@ func _shape(it: Dictionary) -> Vector3:
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
-	var shown := StrokeReveal.progress(float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
+	var shown := StrokeReveal.painted(d, float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
 	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * shown)
 
 
@@ -293,7 +293,7 @@ func _draw_stroke() -> void:
 		var sh := _shape(it)
 		_stroke.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
 		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
-			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, StrokeReveal.draw_on_of(d))))
+			d.ink_color(float(it["bright"]), StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d))))
 	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -305,7 +305,7 @@ func _draw_sweep() -> void:
 		var t := float(it["t"])
 		if BossBrush.sweeps(d) and StrokeReveal.wants(d, t):
 			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, it["pos"], _shape(it).y, float(it["rot"]),
-				StrokeReveal.progress(t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
+				StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
 
 
 ## 금빛 고리는 색을 입히는 층(VfxPieces 먹 층)에 그린다 (움직이는 그림 셰이더는 밝기만 쓰므로).

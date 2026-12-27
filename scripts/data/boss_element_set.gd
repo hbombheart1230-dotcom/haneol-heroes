@@ -133,6 +133,11 @@ extends Resource
 @export var move_ramp: VfxRamp
 ## 서랍 번호가 없는 나머지 군대 그림(찌르기·돌진 끝 터짐 등)도 move_ramp로 물들임 (BorrowedMoveLook.rest). 끔 = 예전 잿빛 그대로.
 @export var tint_rest := false
+## 판정이 있는 치는 그림을 판정 크기로 (12-27): 세기 배율·붓 커지기·몸 아래 착지 배율을 크기에 안 쓰고 겹·빛에만 쓴다 —
+## 다 퍼진 그림이 예고 원 밖 영웅을 덮지 않게 (BorrowedMoveLook.snug). 끔 = 예전 크기.
+@export var snug := false
+## snug일 때 찌르기·돌진 끝 터짐(판정 없음)의 반지름 = 띠 폭 × 이 값.
+@export var tip_k := 0.9
 ## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
 ## 크기·판정·예고 그대로 (BorrowedMoveLook.timed).
 @export var move_time: Dictionary = {}

@@ -48,6 +48,46 @@ static func rest(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 	return tint(out, el.move_ramp) if el and el.tint_rest else out
 
 
+static var _snug := {}
+
+
+## 치는 그림을 판정 크기로 묶은 사본 (빌린 원소의 snug): 계획 p에 keep_size를 켜고, 그림·겹은 붓 커지기를 안 쓴다 (KEEP_SIZE).
+## 찌르기·돌진 끝 터짐은 판정이 없어 띠 폭에 맞춘다. 판정 없는 다른 그림(총구 등)은 그대로.
+static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: SkillVfxData, p: Dictionary) -> SkillVfxData:
+	var el := _borrowed(fx) if fx else null
+	if el == null or not el.snug or v == null or p.is_empty() or bool(p.get("strip", false)):
+		return v
+	if slot == EnemyFxSet.Slot.IMPACT and d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
+		p["fit"] = d.width * el.tip_k
+	elif slot == EnemyFxSet.Slot.IMPACT and EnemyAttackFx.lands_on_self(d) and d.radius > 0.0:
+		p["fit"] = d.radius
+	if float(p.get("fit", 0.0)) <= 0.0:
+		return v
+	p["keep_size"] = true
+	var out: SkillVfxData = _snug.get(v)
+	if out == null:
+		out = _kept(v)
+		if v.stack:
+			out.stack = v.stack.duplicate() as VfxStackData
+			var ls: Array[SkillVfxData] = []
+			for l in v.stack.layers:
+				ls.append(_kept(l) if l else null)
+			out.stack.layers = ls
+			var z := PackedFloat32Array()
+			for x in v.stack.sizes:
+				z.append(minf(x, 1.0))
+			out.stack.sizes = z
+		_snug[v] = out
+	return out
+
+
+static func _kept(v: SkillVfxData) -> SkillVfxData:
+	var o := v.duplicate() as SkillVfxData
+	o.set_meta(BossElementSet.KEEP_SIZE, true)
+	o.fit_to_hit = true
+	return o
+
+
 static var _timed := {}
 
 

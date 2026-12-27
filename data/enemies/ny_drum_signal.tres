@@ -30,7 +30,7 @@ damage = 12
 cooldown = 3.5
 recovery = 0.7
 bypass_cap = true
-move_tag = &"지2"
+move_tag = &"칼1"
 live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
