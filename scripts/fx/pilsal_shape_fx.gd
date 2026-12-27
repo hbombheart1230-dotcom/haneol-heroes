@@ -11,7 +11,7 @@ extends Node2D
 const TOOK := &"pilsal_shape_took"
 const RIDE := &"pilsal_shape_ride"  # 우두머리 meta: 돌진이 끝날 자리 (LANE, EnemyActions)
 const CREEP := &"pilsal_shape_creep"
-const SWEEP := &"pilsal_shape_sweep"  # 불붙은 칼 휘두름 (PilsalFireSweep) · 눈사태 (SnowSlide)
+const SWEEP := &"pilsal_shape_sweep"  # 불붙은 칼 휘두름 (PilsalFireSweep) · 눈사태 (SnowSlide) · 가득 채우는 밭 (StrikeField)
 const PAPER := &"pilsal_shape_paper"  # FOLD: 접혀 넘어오는 종이 (PilsalPaper)
 const RIDE_PX := 460.0
 const NEXT := 0.13  # 둘째 낫이 늦는 시간
@@ -36,7 +36,7 @@ static func creep(e: Enemy) -> void:
 		if paper:
 			e.set_meta(PAPER, paper)
 		return
-	if f and (f.pilsal_sweep or f.pilsal_slide):
+	if f and moves(f):
 		drop(e)
 		e.set_meta(SWEEP, _sweeper(e, f, f.pilsal_range_lock))
 		return
@@ -74,13 +74,13 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		if e.attack:
 			e.set_meta(TOOK, e.attack.windup_serial)
 		return
-	if f.pilsal_sweep or f.pilsal_slide:
+	if moves(f):
 		var sweep := MetaRef.live(e, SWEEP)
 		if sweep == null:
 			sweep = _sweeper(e, f, 0.0)
 		if sweep:
 			sweep.call(&"strike")
-		if e.attack:
+		if e.attack and (f.pilsal_field == null or is_last(e)):
 			e.set_meta(TOOK, e.attack.windup_serial)
 		return
 	var v := MetaRef.live(e, CREEP) as PilsalShapeFx
@@ -99,6 +99,12 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 
 
+## 지금 치는 것이 큰 박자 사슬의 마지막 타인가: 늦은 타(접힌 필살) 때는 이미 평소 공격이 걸려 있다.
+static func is_last(e: Enemy) -> bool:
+	var b := BossBigBeat.of(e)
+	return b != null and e.attack.data != null and e.attack.data.follow_up == null and b.in_chain(e.attack.data)
+
+
 ## 이 타의 치는 그림을 이 획이 맡았나: 평소 타격 그림(소용돌이 등)은 위험한 곳 밖에도 떨어져 살 곳이 거짓말이 된다.
 static func took(e: Enemy) -> bool:
 	return e.attack != null and int(e.get_meta(TOOK, -1)) == e.attack.windup_serial
@@ -109,8 +115,15 @@ static func ride_side(e: Enemy) -> float:
 	return 1.0 if (e.global_position - (e.get_meta(PilsalRange.CENTER) as Vector2)).dot(e.get_meta(PilsalRange.DIR)) <= 0.0 else -1.0
 
 
-## 제 손으로 움직이는 것: 불붙은 칼 휘두름이나 눈사태. 굳을 때 만들고 칠 때 strike.
+## 제 손으로 움직이는 것이 치는 대장인가 (획 대신).
+static func moves(f: BossFrameData) -> bool:
+	return f.pilsal_sweep != null or f.pilsal_slide != null or f.pilsal_field != null
+
+
+## 제 손으로 움직이는 것: 불붙은 칼 휘두름 · 눈사태 · 위험한 곳을 채우는 밭. 굳을 때 만들고 칠 때 strike.
 static func _sweeper(e: Enemy, f: BossFrameData, to_strike: float) -> Node2D:
+	if f.pilsal_field:
+		return StrikeField.start(e, f.pilsal_field, to_strike)
 	if f.pilsal_slide:
 		return SnowSlide.make(e, f.pilsal_slide, to_strike)
 	return PilsalFireSweep.make(e, f.pilsal_sweep, to_strike)
