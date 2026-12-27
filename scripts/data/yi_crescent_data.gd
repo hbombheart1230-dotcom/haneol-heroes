@@ -20,7 +20,7 @@ extends Resource
 @export var head_z: int = 24
 ## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
 ## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
-@export var row_near: float = 110.0
+@export var row_near: float = 130.0
 @export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
 @export var row_t: Vector2 = Vector2(0.36, 0.80)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
