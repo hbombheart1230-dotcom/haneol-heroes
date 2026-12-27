@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 		var en := (m["ref"] as WeakRef).get_ref() as Enemy
 		if en and _t <= float(m["late"]):
 			m["at"] = en.global_position - global_position
-			if not _struck.call(en):  # 그새 화면 밖으로 나갔거나 영웅이 쓰러졌다
+			if not _struck.call(en):  # 그새 끝 밖으로 나갔거나 영웅이 쓰러졌다
 				m["cut"] = false
 				m["bits"] = []
 	if _t >= life():

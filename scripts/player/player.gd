@@ -304,47 +304,14 @@ func slowed_below(mult: float) -> bool:
 	return _swing_left > 0.0 and _swing_mult < mult
 
 
+## 이번 틱 속도 (PlayerMove.compute): 시험·도구가 부르는 이름. 게임 틱(_physics_process)은 PlayerMove.compute를 바로 부른다.
 func compute_velocity(delta: float) -> Vector2:
-	dash.update(delta)
-	bite.tick(delta)
-	cc_guard.tick(delta)
-	hinder.tick(delta)
-	_since_dash_start += delta
-	since_strike += delta
-	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
-	stand_invuln = maxf(stand_invuln - delta, 0.0)
-	_face_hold = maxf(_face_hold - delta, 0.0)
-	look_hold = maxf(look_hold - delta, 0.0)
-	brace.tick(delta)
-	rally.tick(hero.rally if hero else null, delta)
-	if hinder.locked():  # 삼켜짐: 손을 못 쓰고 입 쪽으로만 (12-23)
-		return hinder.carry
-	if knock.active() or knock.invulnerable():
-		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
-		if knock.active():
-			return kv
-	if not is_dashing():
-		return PlayerMove.step(self, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
-	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
-	cc_guard.break_push()  # 큰 한 방 밀림도 내닫기로 끊긴다 (영웅 제어 B1)
-	if _recoil_hurt:
-		_recoil_left = 0.0  # 맞는 순간 작은 밀림도 (내닫기 뒤에 남은 밀림이 다시 흐르지 않게)
-	return PlayerDash.step(self, delta)
+	return PlayerMove.compute(self, delta)
 
 
-## 움직임을 멈춘다: 속도·내닫기 끝 미끄러짐·되튐을 지운다 (구역 건너뛰기 착지 뒤 남은 미끄러짐이 끌고 가지 않게).
+## 움직임을 멈춘다 (PlayerMove.halt): 속도·내닫기 끝 미끄러짐·되튐을 지운다 (구역 건너뛰기 착지 뒤 남은 미끄러짐이 끌고 가지 않게).
 func halt() -> void:
-	velocity = Vector2.ZERO
-	_glide_left = 0.0
-	_recoil_left = 0.0
-	cc_guard.stop_pull()
-	knock.stop()
-	hinder.blast.stop()
-	ThrowHold.clear(self)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
-	_walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
-	var view := get_node_or_null("PlayerView") as PlayerView
-	if view:
-		PlayerPose.body_of(view).reset()
+	PlayerMove.halt(self)
 
 
 ## 대시 도착: 영웅별 도착 이펙트·효과 (트리 밖 테스트에서는 이펙트만).
@@ -363,7 +330,7 @@ func _physics_process(delta: float) -> void:
 	# (그 걸음의 돌진 타격·밀쳐내기·대시 틱, 그 프레임 무적 — 외부 감사 84b0930).
 	var dash_frame := is_dashing()
 	var struck_before := dash_struck.size()
-	velocity = compute_velocity(delta)
+	velocity = PlayerMove.compute(self, delta)
 	if dash_frame:
 		PlayerDash.frame(self, delta, struck_before)
 		contact_src = null  # _touching_damage를 건너뛰므로 내닫기 전 적이 남지 않게 (맞은 기록)

@@ -40,5 +40,7 @@ void fragment() {
 	a *= smoothstep(-0.02, 0.16, st.g * 1.4 - s - (grain - 0.5) * 0.5);
 	float cut = gone * 1.05;
 	a *= gone > 0.0 ? smoothstep(cut - 0.12, cut + 0.04, grain * 0.6 + fine * 0.4 + (s - 0.5) * 0.15) * (1.0 - gone * gone * gone) : 1.0;
+	// 떨어져 나간 밑동: 그물의 곧은 끝이 드러나지 않게 가운데가 뾰족한 마른 붓 자국으로 뜯긴다 (피어 있을 때는 그대로)
+	a *= mix(1.0, smoothstep(0.02, 0.12, s - 0.17 * w * w - (fine - 0.5) * 0.24), smoothstep(0.0, 0.08, gone));
 	COLOR = vec4(col, a * seen);
 }

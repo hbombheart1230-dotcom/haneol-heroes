@@ -18,7 +18,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 				GruntSquads._owed_at = now
 			break  # 한 틱에 한 무리만: 하나가 이어받는데 둘이 함께 빠지지 않게
 	var fronts := all.filter(func(s: GruntSquads.Squad) -> bool: return s.inside)
-	if _pressed(fronts, sd, now) or fronts.size() >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
+	if _pressed(fronts, sd, now) or fronts.size() + coming(now) >= sd.at(sd.most) or (fronts.is_empty() and now - GruntSquads._out_at < sd.gap):
 		return
 	for f: GruntSquads.Squad in fronts:
 		if left(f, sd) > sd.at(sd.next_left) and now - f.since < sd.at(sd.next_after) * BeatCall.relay(now):
@@ -36,7 +36,7 @@ static func run(sd: GruntSquadData, now: float) -> void:
 				_let_in([s], sd, now)
 				return
 		for s: GruntSquads.Squad in ready:
-			if fronts.size() + 2 <= sd.at(sd.most) and _apart(first, s) >= split:
+			if fronts.size() + coming(now) + 2 <= sd.at(sd.most) and _apart(first, s) >= split:
 				_let_in([first, s], sd, now)
 				return
 		if GruntSquads._pair_at < 0.0:
@@ -54,7 +54,7 @@ static func wake(sd: GruntSquadData, now: float) -> bool:
 	if sd.quiet <= 0.0 or close < sd.quiet_men or now < GruntSquads._calm_until:
 		GruntSquads._heard_at = now
 		return false
-	if now - GruntSquads._heard_at < sd.quiet:
+	if now - GruntSquads._heard_at < sd.quiet or coming(now) > 0:  # 곧 북이 부른 무리가 들어온다
 		return false
 	var best: GruntSquads.Squad = null
 	var front: GruntSquads.Squad = null  # 가장 먼저 들어온 무리
@@ -97,6 +97,11 @@ static func _apart(a: GruntSquads.Squad, b: GruntSquads.Squad) -> float:
 	return absf(angle_difference(a.theta, b.theta))
 
 
+## 북이 부르는 중이라 곧 들어올 무리 수 (자리를 비워 둔다).
+static func coming(now: float) -> int:
+	return GruntSquads._squads.filter(func(s: GruntSquads.Squad) -> bool: return not s.inside and now < s.coming_at).size()
+
+
 static func _let_in(list: Array, sd: GruntSquadData, now: float) -> void:
 	for s: GruntSquads.Squad in list:
 		enter(s, true, sd, now)
@@ -128,7 +133,7 @@ static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 
 ## 줄에서 들어갈 준비가 됐나. empty = 지금 아무도 안 들어와 있다: 줄을 다 서지 않았어도, 하나만 칠 수 있어도 들어간다 (빈 틈이 없게).
 static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float, empty: bool) -> bool:
-	if s.inside:
+	if s.inside or now < s.coming_at:  # 북이 부르는 중인 무리는 둘째 번 북에 들어온다 (BeatBuff)
 		return false
 	var ok := 0
 	var off := 0.0

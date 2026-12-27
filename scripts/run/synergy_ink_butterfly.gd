@@ -22,7 +22,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if float(ctx.player.get_meta(_key(), -INF)) > now:
 		return null
 	ctx.player.set_meta(_key(), now + lock)
-	var line := path_of(ctx, ink)
+	var line := ink.path(ctx)
 	var home := ctx.player.global_position  # 내달리고 멈춘 자리: 340은 여기서 잰다
 	var mine := SynergyEcho.fresh(ctx, bare(ink))
 	var gen := CastLife.zone_of(ctx)
@@ -33,30 +33,16 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return null
 
 
-## 걷을 먹: 끝에 터진 꽃 (완성은 베낀 그림으로 터진다).
+## 걷을 먹: 끝에 터진 꽃.
 static func inks(s: InkBleedSkill) -> Array:
-	return [s._bloom_of(s.finale_vfx)]
+	return [s.finale_vfx]
 
 
 ## 적마다 붙는 맞음 그림이 없는 발묵 (나비의 한 번은 나비가 긋는 획 몇만 보인다).
 static func bare(s: InkBleedSkill) -> InkBleedSkill:
 	var c := s.duplicate() as InkBleedSkill
 	c.vfx_hit = null
-	c.soldier_fill = PackedFloat32Array()  # 졸병 채움은 좁아진 먹길의 몫이다: 나비의 크기는 좁아지지 않았다
 	return c
-
-
-## 발묵이 번지는 길 [a, b] (InkBleedSkill.cast와 같은 셈).
-static func path_of(ctx: SkillContext, s: InkBleedSkill) -> PackedVector2Array:
-	var b := ctx.player.global_position
-	var a := ctx.player.dash_start_position()
-	var to: Vector2 = ctx.get_meta(&"dash_aim", Vector2.ZERO)
-	if to != Vector2.ZERO:
-		a = b
-		b = a + to.normalized() * maxf(to.length() + s.width * 0.5, s.min_length)
-	elif a.distance_to(b) < s.min_length:
-		a = b - ctx.player.facing * s.min_length
-	return PackedVector2Array([a, b])
 
 
 ## 한 번 맞는 피해: 발묵이 한 번 번져 다 치는 피해의 몫.
@@ -70,7 +56,7 @@ func rise(ctx: SkillContext, line: PackedVector2Array, home: Vector2) -> bool:
 	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
 		return false
 	var from := (line[0] + line[1]) * 0.5
-	var foes := hittable(ctx.enemies_in_radius(home, StrongestFoe.PICK), home)
+	var foes := StrongestFoe.in_sight(hittable(ctx.enemies_in_radius(home, StrongestFoe.PICK), home))  # 겨눌 때만 화면 안
 	if foes.is_empty():
 		return false
 	var dir := aim(from, foes, home)
@@ -111,9 +97,9 @@ static func lift_ink(ctx: SkillContext) -> int:
 	return n
 
 
-## 지금 칠 수 있는 적만 (home에서 340 안, 화면 안, 숨거나 무적이 아닌).
+## 지금 칠 수 있는 적만 (home에서 340 안, 화면 밖이라도, 숨거나 무적이 아닌).
 static func hittable(foes: Array[Enemy], home: Vector2) -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(foes), home).filter(func(e: Enemy) -> bool: return e.health.damageable and e.damage_mult() > 0.0)
+	return StrongestFoe.within(BeatHits.alive(foes), home).filter(func(e: Enemy) -> bool: return e.health.damageable and e.damage_mult() > 0.0)
 
 
 ## from에서 dir로 나는 길이: 그림도 home에서 340 안에서 끝난다. 순수 계산.

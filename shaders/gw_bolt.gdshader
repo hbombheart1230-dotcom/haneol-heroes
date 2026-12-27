@@ -177,7 +177,13 @@ void vertex() {
 			n.y *= length(MODEL_MATRIX[0].xy) / max(length(MODEL_MATRIX[1].xy), 0.001);  // 옆으로 벌린 길도 굵기는 그대로
 		}
 	}
-	VERTEX.x *= 1.0 - pull;
+	if (strand >= 0.0 && fract(inst.w) * 8.0 > 1.05) {  // 굵은 기둥의 곁줄기: 제 휨을 지닌 채 자리만 기둥으로 모이며 가늘어진다. 통째로 눌러 모으면 휨까지 펴져 자로 그은 세로줄이 나란히 섰다 (메인 12-28)
+		VERTEX.x -= pull * (mod(strand, 2.0) < 0.5 ? 1.0 : -1.0) * (83.0 + 38.0 * strand) * (2.0 - s);  // GwStormMesh._big의 자리
+		body *= 1.0 - 0.6 * pull;
+		ext *= 1.0 - 0.6 * pull;
+	} else {
+		VERTEX.x *= 1.0 - pull;
+	}
 	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.0), pull);
 	VERTEX = on > 0.5 && lit > 0.0 ? VERTEX + n * u * ext : vec2(0.0);
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
@@ -234,6 +240,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= filled ? 1.9 : 1.0;  // 완성의 벼락: 밝은 땅에서도 가지의 꼴이 먹 테로 읽히게 (노란 빛 덩이로 뭉개졌다, 33)
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -257,7 +264,7 @@ void fragment() {
 		line *= ends;
 	}
 	if (thick) {  // 굵은 기둥은 앞끝도, 다 내려온 곁줄기의 끝도 몸과 빛이 함께 가늘어진다: 빛만 남아 밑동이 곧은 선으로 잘려 보였다 (33)
-		float left = min(head - s + step(1.0, head), trunk < 0.75 ? 1.0 - s : 1.0);
+		float left = min(head - s + step(1.0, head), trunk > 0.25 && trunk < 0.75 ? 1.0 - s : 1.0);  // 곁줄기만: 땅에서 터지는 갈래(0)는 s가 1에 붙어 있어 통째로 꺼졌다
 		ends = sm(0.0, 0.2, left);
 		b *= ends;
 		line *= ends;
@@ -285,6 +292,11 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
+	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다: 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
+		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
+		glow *= sm(wide, wide * 0.3, d);
+	}
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);

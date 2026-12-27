@@ -3,7 +3,7 @@ extends SkillDef
 ## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 충격파 + 기절. fan이 있으면 앞으로만 땅이 갈라진다 (원은 3번 정복자의 일격).
 ## 충격파는 적마다 쿵-쾅 (beats번, BeatHits): 적은 타수에 무게, 총 피해는 그대로 나눠 마지막 타가 크게, 밀기·날리기는 마지막 타에.
 
-const DUST_CLEAR := 120.0  ## 영웅 둘레 이 안(px)에서 뜨는 적의 발밑 먼지는 없앤다 (완성·땅 가르기)
+const DUST_CLEAR := 120.0  ## 영웅 둘레 이 안(px)에서 뜨는 적의 발밑 먼지는 없앤다 (완성과 두 변형)
 const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 
 @export var radius: float = 180.0
@@ -194,7 +194,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
-## 완성과 땅 가르기는 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장과 솟는 바위는 그대로.
+## 완성과 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
 func _move(en: Enemy, center: Vector2) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
@@ -202,7 +202,7 @@ func _move(en: Enemy, center: Vector2) -> void:
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 	AirJuggle.launch(en, air_px())  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
-	if aftershock_delay > 0.0 and rock_ratio <= 0.0:
+	if aftershock_delay > 0.0:
 		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < DUST_CLEAR else DUST_FAR)
 
 

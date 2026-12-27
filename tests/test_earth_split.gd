@@ -162,14 +162,14 @@ func test_grain_keeps_ends() -> void:
 	assert_float(QuakeEarthFx.grain(0.6, 0.0)).is_equal_approx(0.6, 0.001)  # 완성은 예전 그대로
 
 
-## 띄울 때 발밑 흙먼지 (33): 완성과 땅 가르기는 영웅 둘레를 비우고, 0장과 솟는 바위는 예전 그대로.
+## 띄울 때 발밑 흙먼지 (33): 완성과 두 변형은 영웅 둘레를 비우고, 0장은 예전 그대로.
 func test_the_lift_dust_leaves_the_hero_and_the_cracks_clear() -> void:
 	SkillGrowthData.mode = 0
 	var full := CARDS.duplicate()
 	full.erase(&"earth_split")
 	var rock := full.duplicate()
 	rock[&"quake_rock"] = 1
-	for row: Array in [[CARDS, true], [full, true], [rock, false], [{}, false]]:
+	for row: Array in [[CARDS, true], [full, true], [rock, true], [{}, false]]:
 		var q := _build(GW, row[0]).hero.kit.tap as QuakeSkill
 		var left := []
 		for x: float in [60.0, 160.0]:
