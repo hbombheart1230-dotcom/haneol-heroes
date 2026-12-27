@@ -37,6 +37,8 @@ func before_test() -> void:
 
 func after_test() -> void:
 	for c in sp.get_children():
+		if c is Enemy and (c as Enemy).attack:
+			(c as Enemy).attack.cancel()  # 시작한 예고를 끝내 둔다 (남은 예고가 노드를 남긴다: test_pocket_guard와 같음)
 		c.free()
 	BossSim.reset_globals()
 	EnemyAttack.clock = Callable()
