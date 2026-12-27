@@ -193,3 +193,14 @@ func test_every_standing_distance_is_hit() -> void:
 func test_bands_are_not_entry_moves() -> void:
 	var r := load("res://data/combat/boss_reentry.tres") as BossReentryData
 	assert_object(BossReentry.entry_of([SQUIRREL.patterns[0]], 200.0, r, 0.0)).is_null()
+
+
+## 죽림공 낫 2연만은 예전처럼 다시 다가드는 기술이다 (빠지면 그만큼 낫이 줄고 덮치기만 늘었다).
+func test_jungnim_double_cut_still_enters() -> void:
+	var r := load("res://data/combat/boss_reentry.tres") as BossReentryData
+	var mantis := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	var bands := mantis.patterns.filter(func(x: EnemyAttackData) -> bool: return x != null and x.band_tilt_deg != 0.0)
+	assert_array(bands).is_not_empty()
+	var got := BossReentry.entry_of(bands, 200.0, r, 0.0)
+	assert_object(got).is_not_null()
+	assert_str(String(got.live_anim)).is_equal("l_combo")
