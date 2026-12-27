@@ -124,9 +124,9 @@ func _foot(i: int) -> Vector2:
 	return links[i].b
 
 
-## 기술을 낸 자리에서 기술의 끝 안, 지금 화면 안 (32 범위 규칙).
+## 맞는 순간: 기술을 낸 자리에서 기술의 끝 안 (32 범위 규칙).
 func _near(en: Enemy) -> bool:
-	return not StrongestFoe.fair([en] as Array[Enemy], from, end).is_empty()
+	return not StrongestFoe.within([en] as Array[Enemy], from, end).is_empty()
 
 
 func _here(en: Variant) -> bool:

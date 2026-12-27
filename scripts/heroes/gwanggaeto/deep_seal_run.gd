@@ -52,8 +52,14 @@ func _again() -> void:
 		fx.hold_for(_hold(), mine)
 
 
+## 찍힌 자리에서 다시 고를 수 있는 적 (화면 안).
 func _here() -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center, skill.reach_end())
+	return StrongestFoe.fair(_reached(), center, skill.reach_end())
+
+
+## 찍힌 자리에서 맞는 적 (거리만).
+func _reached() -> Array[Enemy]:
+	return StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center, skill.reach_end())
 
 
 func tick(delta: float) -> bool:
@@ -64,7 +70,7 @@ func tick(delta: float) -> bool:
 	if not finished and chosen and not _standing() and is_instance_valid(ctx.player):
 		_again()
 	if not finished and left - delta <= skill.restamp_delay - AFTER and is_instance_valid(fx) and not fx.landed:
-		if _standing() and not StrongestFoe.fair([foe] as Array[Enemy], center, skill.reach_end()).has(foe):
+		if _standing() and not StrongestFoe.within([foe] as Array[Enemy], center, skill.reach_end()).has(foe):
 			_again()  # 찍히기 전에 멀리 뛰어 나갔다
 		fx.land()  # 마지막 쾅 바로 뒤
 		spot = foe.global_position if foe else center
@@ -76,7 +82,7 @@ func tick(delta: float) -> bool:
 
 func _targets() -> Array[Enemy]:
 	var out: Array[Enemy] = []
-	if -left >= time and _standing() and _here().has(foe):
+	if -left >= time and _standing() and _reached().has(foe):
 		out.append(foe)
 	return out
 
@@ -88,7 +94,7 @@ func _reach() -> float:
 func _begin() -> void:
 	if not spot.is_finite():
 		spot = foe.global_position if _standing() else center
-	if chosen and not _here().has(foe):
+	if chosen and not _reached().has(foe):
 		_again()
 	sunk = true
 	var hold := _hold()

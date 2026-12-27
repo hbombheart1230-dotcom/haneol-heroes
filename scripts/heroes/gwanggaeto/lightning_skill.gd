@@ -274,9 +274,9 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		elif mark == null:
 			var id := en.get_instance_id()
-			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 기술의 끝·화면 밖인 적은 안 맞는다
+			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 기술의 끝 밖인 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
-				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.fair([foe] as Array[Enemy], from, reach_end()).is_empty():
+				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.within([foe] as Array[Enemy], from, reach_end()).is_empty():
 					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
 		else:
 			mark.known[en.get_instance_id()] = true
@@ -289,7 +289,8 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 ## 쫓던 적의 지금 자리에 꽂혀 그 둘레의 적이 맞는다 (기둥이 옮겨 간 뒤 옛 자리의 적이 맞지 않게, 검토 12-26).
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
 	var at := mark.now()
-	for en in FoeMark.within(self, ctx.enemies_in_radius(at, r), mark.from):
+	var near := ctx.enemies_in_radius(at, r)
+	for en in (StrongestFoe.within(near, mark.from, reach_end()) if FoeMark.form(self) else near):
 		if not FoeMark.here(en):
 			continue
 		rake.schedule(en, NOW, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)

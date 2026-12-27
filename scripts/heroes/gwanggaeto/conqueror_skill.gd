@@ -215,7 +215,7 @@ class HeaveRun extends GroundHeaveRun:
 
 	func _targets() -> Array[Enemy]:
 		var foes := ctx.enemies_in_radius(center, _reach())
-		return StrongestFoe.fair(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안, 화면 안의 적만
+		return StrongestFoe.within(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안의 적만
 
 	func _reach() -> float:
 		return skill.radius

@@ -17,6 +17,7 @@ var wait: float = 0.5  ## 달려간 벼락이 꺼질 때까지 (초)
 var storm: GwStorm
 var spot := Vector2.ZERO  ## 창이 박히는 자리 (겨눈 순간의 발밑)
 var _step := 0
+var _mark: Enemy  # 겨눈 적
 
 
 ## 꽂힐 적: 길 끝 둘레, 화면 안에서 가장 센 적 (시험).
@@ -24,9 +25,14 @@ func aim() -> Enemy:
 	return StrongestFoe.of(_fair(ctx.enemies_in_radius(b, reach)))
 
 
-## 칠 수 있는 적: 기술을 낸 자리(멈춘 길 끝)에서 340 안, 지금 화면 안. 쓰고 비켜도 손해가 아니게 영웅의 지금 자리는 안 본다.
+## 고를 수 있는 적: 맞는 적 가운데 지금 화면 안.
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(foes), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
+	return StrongestFoe.fair(_struck(foes), b)
+
+
+## 맞는 적: 기술을 낸 자리(멈춘 길 끝)에서 340 안. 쓰고 비켜도 손해가 아니게 영웅의 지금 자리는 안 본다.
+func _struck(foes: Array[Enemy]) -> Array[Enemy]:
+	return StrongestFoe.within(BeatHits.alive(foes), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:
@@ -56,6 +62,7 @@ func _physics_process(delta: float) -> void:
 			_next += GwStorm.GATHER
 			if Feedback.instance:  # 달려오는 소리 하나 (박힐 때 크게 하나)
 				Feedback.instance.play(SFX, 0.0, 1.25)
+			_mark = foe
 			spot = foe.global_position
 			if is_instance_valid(storm):
 				storm.path_lance(a, spot + Vector2(0, -24))
@@ -72,9 +79,9 @@ func _plant() -> void:
 	if is_instance_valid(storm):
 		storm.path_plant(spot)
 	ctx.shake(0.35)
-	var here := _fair(ctx.enemies_in_radius(spot, NEAR))
-	var foe := StrongestFoe.of(here)
-	for en in _fair(ctx.enemies_near_segment(a, spot, PASS)):
+	var here := _struck(ctx.enemies_in_radius(spot, NEAR))
+	var foe := StrongestFoe.of(here.filter(func(en: Enemy) -> bool: return en == _mark or StrongestFoe.seen(en)))  # 겨눈 적은 화면 끝 밖으로 비켜도 큰 것
+	for en in _struck(ctx.enemies_near_segment(a, spot, PASS)):
 		if not here.has(en):
 			here.append(en)
 	for en in here:

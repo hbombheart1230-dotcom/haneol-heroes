@@ -189,7 +189,7 @@ func test_slow_and_stun_reach_past_the_edge() -> void:
 				n.free()
 
 
-## 고르기는 보이는 적만: 몸 끝만 걸친 적은 고를 수 있고, 다 나간 적은 아니다.
+## 고르기는 보이는 적만: 몸 끝만 걸친 적은 고를 수 있고, 다 나간 적은 아니다. 맞는 것은 거리만.
 func test_picking_uses_the_same_edge() -> void:
 	_build(load("res://data/heroes/sejong.tres"))
 	var x := _view_now().end.x
@@ -197,3 +197,5 @@ func test_picking_uses_the_same_edge() -> void:
 	var out := _foe(Vector2(x + 200.0, 0), SOLDIER)
 	assert_array(StrongestFoe.fair([half, out] as Array[Enemy], Vector2(x, 0))).contains_exactly([half])
 	assert_array(StrongestFoe.in_sight([half, out])).contains_exactly([half])
+	assert_array(StrongestFoe.within([half, out] as Array[Enemy], Vector2(x, 0))).contains_exactly([half, out])
+	assert_array(StrongestFoe.within([out] as Array[Enemy], Vector2(x, 0), 199.0)).is_empty()

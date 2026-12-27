@@ -37,8 +37,8 @@ func _targets() -> Array[Enemy]:
 				fx.calm()  # 다 쓰러졌다: 빈자리에 솟지 않는다
 				fx = null
 	if -left >= time and foe != null:
-		var here := StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
-		var hit := foe if here.has(foe) else StrongestFoe.of(here)
+		var here := StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
+		var hit := foe if here.has(foe) else StrongestFoe.of(StrongestFoe.fair(here, center))  # 새로 고르는 것은 화면 안
 		if hit:
 			out.append(hit)
 	return out

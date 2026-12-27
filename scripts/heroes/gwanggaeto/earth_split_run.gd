@@ -1,7 +1,7 @@
 class_name EarthSplitRun
 extends GroundHeaveRun
 ## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성처럼 땅이 가운데서 이어 솟고, 원 끝에서 멈추지 않는다. 처음 그어진 큰 금 가운데 셋이 앞과 양옆으로 그대로 자라 멀리까지 갈라진다.
-## 원 안은 완성과 같다. 원 밖은 자란 금 위의 적만 한 번 (화면 안). 그림은 QuakeEarthFx.rift (새 겹 없음).
+## 원 안은 완성과 같다. 원 밖은 자란 금 위의 적만 한 번. 그림은 QuakeEarthFx.rift (새 겹 없음).
 
 const PACE := 0.5  ## 완성의 솟음보다 이만큼 짧은 시간에 원 끝을 지난다 (멀리 가니 빠르게)
 const TURNS := [0.0, 12.0, -12.0, 24.0, -24.0]  ## 앞에서 이만큼(도)까지 돌려 보고 적이 가장 많이 걸리는 쪽
@@ -38,26 +38,24 @@ func _aim() -> void:
 		var tried := PackedVector2Array()
 		for i in skill.rift_lines:
 			tried.append(face.rotated(deg_to_rad((i - (skill.rift_lines - 1) * 0.5) * skill.rift_fan + t)))
-		var n := BeatHits.alive(_on(tried)).filter(func(en: Enemy) -> bool: return (en.data == null or en.data.auto_target) and not EnemyLeap.is_hidden(en)).size()  # 쓰러진 적·숨은 적·목책 쪽으로는 안 돈다
+		var n := BeatHits.alive(StrongestFoe.in_sight(_on(tried))).filter(func(en: Enemy) -> bool: return (en.data == null or en.data.auto_target) and not EnemyLeap.is_hidden(en)).size()  # 화면 밖 적·쓰러진 적·숨은 적·목책 쪽으로는 안 돈다
 		if n > most:
 			most = n
 			ways = tried
 
 
-## 금 위(원 밖)의 적, 화면 안만.
+## 금 위(원 밖)의 적.
 func _on(tried: PackedVector2Array) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for w in tried:
 		for en in ctx.enemies_near_segment(center + w * skill.reach(), center + w * _reach(), skill.rift_width * 0.5):
 			if not out.has(en):
 				out.append(en)
-	return out.filter(func(en: Enemy) -> bool:
-		var vp := en.get_viewport() if en.is_inside_tree() else null
-		return vp == null or vp.get_camera_2d() == null or AimKeep.on_screen(en, CameraView.rect(vp)))
+	return out
 
 
 func _targets() -> Array[Enemy]:
-	var out := StrongestFoe.fair(skill.targets_at(ctx, center, dir), center)  # 원 안도 화면 안의 적만
+	var out := StrongestFoe.within(skill.targets_at(ctx, center, dir), center)  # 원 안도 340 안의 적만
 	for en in _on(ways):
 		if not out.has(en):
 			out.append(en)
