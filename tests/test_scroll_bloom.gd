@@ -149,13 +149,11 @@ func _to_first_beat(run: SkillRun) -> void:
 func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
 	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
-	s.twin = 1
-	assert_float(s.done_at()).is_equal_approx(s.twin_gap + s.delay + CanvasSkill.TWIN_LATE, 0.001)  # 작은 화폭까지
 	s.unroll_ratio = 1.0
-	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs + CanvasForms.SPREAD, 0.001)
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.form_gap + CanvasForms.SPREAD, 0.001)
 	s.unroll_ratio = 0.0
 	s.clamp_ratio = 1.0
-	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs * 0.8 + CanvasForms.BEATS[-1], 0.001)
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.form_gap + CanvasForms.BEATS[-1], 0.001)
 
 
 func test_the_ink_runs_forward_and_never_repaints() -> void:
@@ -187,10 +185,9 @@ func test_the_ink_runs_forward_and_never_repaints() -> void:
 	assert_array(d._items).is_equal([other, far])
 
 
-## 완성은 베낀 그림으로 터진다: 화폭과 발묵 모두 화면에 나간 그 그림이 걷힌다 (독립 검토 12-26).
+## 완성도 0장과 같은 그림으로 터진다: 화폭과 발묵 모두 화면에 나간 그 그림이 걷힌다 (독립 검토 12-26).
 func test_the_finished_bursts_are_cleared_too() -> void:
 	var canvas := _full(&"charge", &"").hero.kit.charge as CanvasSkill
-	assert_object(canvas._ink_only(canvas.final_vfx)).is_not_same(canvas.final_vfx)
 	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
 	var f: Feedback = auto_free(Feedback.new())
 	var d: VfxDecals = auto_free(VfxDecals.new())
@@ -200,8 +197,8 @@ func test_the_finished_bursts_are_cleared_too() -> void:
 	var was := Feedback.instance
 	Feedback.instance = f
 	f.decals = d
-	for pair: Array in [[canvas._ink_only(canvas.final_vfx), SynergyScrollBloom.inks(canvas)], [canvas._ink_only(canvas.beat_vfx), SynergyScrollBloom.inks(canvas)],
-			[ink._bloom_of(ink.finale_vfx), SynergyInkButterfly.inks(ink)]]:
+	for pair: Array in [[canvas.final_vfx, SynergyScrollBloom.inks(canvas)], [canvas.beat_vfx, SynergyScrollBloom.inks(canvas)],
+			[ink.finale_vfx, SynergyInkButterfly.inks(ink)]]:
 		d._items.clear()
 		d._items.append({"data": pair[0], "pos": Vector2.ZERO, "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0})
 		var c := VfxClear.hurry(pair[1], Vector2.ZERO, 150.0, 0.1)

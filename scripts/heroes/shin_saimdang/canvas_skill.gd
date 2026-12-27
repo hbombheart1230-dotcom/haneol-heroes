@@ -131,7 +131,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
 			en.stun(hold_for(c))
 			trapped.append(en)
-	_with_flair(2, func() -> void: ctx.impact(center, Vector2.ZERO, r))  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
+	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, r))  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
@@ -147,7 +147,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	return run
 
 
-## 그리는 동안만 화려함을 top까지로 (32, 사용자 12-27 "화폭은 보이지도 않네"): 완성의 화려함(3·4)은 먹 얼룩과 메뚜기 획을 두루마리 위에 덮는다. 크기와 타 수는 그대로.
+## 그리는 동안만 화려함을 top까지로 (32, 사용자 12-27 "화폭은 보이지도 않네"): 완성의 화려함(3·4)은 먹 얼룩과 메뚜기 획을, 한 줄을 다 채운 화려함(2)은 마지막 타의 짙은 먹 고리를 화면 가득 덮는다. 크기와 타 수는 그대로.
 func _with_flair(top: int, draw: Callable) -> void:
 	var was := vfx_level
 	if SkillRows.packed(was):
@@ -208,7 +208,7 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, SkillRows.calm(vfx_level), r)
+	_with_flair(1, func() -> void: Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r))
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
