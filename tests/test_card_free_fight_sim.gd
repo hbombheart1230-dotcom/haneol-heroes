@@ -41,13 +41,14 @@ func after_test() -> void:
 
 
 ## 모든 패를 끝까지 (일반 패는 BranchLock.top, 큰 변형은 max_stacks). 적용 못 한 패 수를 돌려준다.
-func _learn_all(build: RunBuild) -> int:
+## 한 기술의 변형 두 갈래(sweep·focus)는 실제 판에서 함께 못 가지므로 side 갈래만 넣고, 갈래마다 따로 돈다 (메인 12-27).
+func _learn_all(build: RunBuild, side: StringName) -> int:
 	var bad := 0
 	for pool: UpgradePool in [build.hero.upgrade_pool, build.hero.major_pool]:
 		if pool == null:
 			continue
 		for u in pool.upgrades:
-			if u == null:
+			if u == null or (u.form_of != &"" and u.side != &"" and u.side != side):
 				continue
 			var top := BranchLock.top(build.hero.upgrade_pool, u, build.picked) if pool == build.hero.upgrade_pool else u.max_stacks
 			for i in top:
@@ -82,7 +83,7 @@ func _reach(hero: HeroData) -> PackedStringArray:
 	return out
 
 
-func _fight(hero: String) -> void:
+func _fight(hero: String, side: StringName) -> void:
 	CardFree.on = true
 	var boss := ResourceLoader.load(BOSS, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
 	boss.max_hp *= 400  # 30초 동안 안 죽게 (싸움이 끝까지 돌아야 한다)
@@ -95,7 +96,7 @@ func _fight(hero: String) -> void:
 	SkillGrowthData.top_open = true  # 판 안 경지 15부터 열리는 맨 위 단계 (끝없는 판은 넘긴다)
 	var build := RunBuild.new()
 	build.begin(sim.player, sim.caster, sim.atk)
-	var bad := _learn_all(build)
+	var bad := _learn_all(build, side)
 	assert_int(bad).override_failure_message("%s: 적용 못 한 패" % hero).is_equal(0)
 	var pool := build.hero.upgrade_pool
 	for br in pool.branches:
@@ -111,7 +112,7 @@ func _fight(hero: String) -> void:
 	var half := SpawnPlace.view_half(sim.spawner)
 	var reach := _reach(build.hero)
 	var r := sim.run(BossSim.Bot.DODGE, SECONDS)
-	print("[card-free] %s time %.1f stages %s casts %s rules %d synergies %d max_minions %d reach_capped [%s] half %s" % [hero, float(r["time"]),
+	print("[card-free] %s %s time %.1f stages %s casts %s rules %d synergies %d max_minions %d reach_capped [%s] half %s" % [hero, side, float(r["time"]),
 		str(stages), str(sim.casts), pool.branches.size(), SynergyState.active.size(), int(r["max_minions"]), ", ".join(reach), str(half)])
 	assert_float(float(r["time"])).override_failure_message("%s: 판이 일찍 끝남" % hero).is_greater_equal(SECONDS - 0.5)
 	for k: StringName in SLOTS:
@@ -120,17 +121,33 @@ func _fight(hero: String) -> void:
 	sim.free_all()
 
 
-func test_yi_sun_sin_all_cards() -> void:
-	await _fight("yi_sun_sin")
+func test_yi_sun_sin_all_cards_sweep() -> void:
+	await _fight("yi_sun_sin", &"sweep")
 
 
-func test_gwanggaeto_all_cards() -> void:
-	await _fight("gwanggaeto")
+func test_yi_sun_sin_all_cards_focus() -> void:
+	await _fight("yi_sun_sin", &"focus")
 
 
-func test_sejong_all_cards() -> void:
-	await _fight("sejong")
+func test_gwanggaeto_all_cards_sweep() -> void:
+	await _fight("gwanggaeto", &"sweep")
 
 
-func test_shin_saimdang_all_cards() -> void:
-	await _fight("shin_saimdang")
+func test_gwanggaeto_all_cards_focus() -> void:
+	await _fight("gwanggaeto", &"focus")
+
+
+func test_sejong_all_cards_sweep() -> void:
+	await _fight("sejong", &"sweep")
+
+
+func test_sejong_all_cards_focus() -> void:
+	await _fight("sejong", &"focus")
+
+
+func test_shin_saimdang_all_cards_sweep() -> void:
+	await _fight("shin_saimdang", &"sweep")
+
+
+func test_shin_saimdang_all_cards_focus() -> void:
+	await _fight("shin_saimdang", &"focus")
