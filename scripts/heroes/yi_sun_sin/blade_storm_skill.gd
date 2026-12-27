@@ -127,7 +127,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
-		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
+		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and not is_line() and en.global_position.distance_to(center) > look.crescent.row_near))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
 	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
@@ -215,7 +215,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	for en in ctx.enemies_in_radius(center, radius):
 		var ep := en.global_position
 		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
-			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
+			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near
 			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
 				if in_cone(center, dir, ep):
 					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)

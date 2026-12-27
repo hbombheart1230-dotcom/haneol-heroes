@@ -48,6 +48,29 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 				tw.tween_property(node, "modulate:a", 0.85, 0.04)
 				tw.tween_interval(step)
 				tw.tween_property(node, "modulate:a", 0.65, 0.04))
+	_redraw_between(ctx, s, l, center, dir, n, total, r)
+
+
+## 줄이 다 놓인 뒤 막타까지: 순신이 칼을 휘두를 때마다 보이는 세 줄 가운데 하나를 같은 자리에서 다시 긋는다 (왼→오, 오→왼 번갈아, 새 그림 없이, 12-28 메인).
+static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float, r: int) -> void:
+	var ct := s.cut_times(n, total)
+	var done := row_time(l, r - 1, r, total) + 0.02
+	var shown := 0
+	for k in range(1, n - 1):
+		if ct[k] <= done:
+			continue
+		var j := maxi(r - l.keep_rows, 0) + shown % l.keep_rows
+		var p := _row(s, l, center, dir, j, r)
+		var flip := shown % 2 == 1
+		var cd := held(l.cut, l.redraw_hold, l.fold_s).duplicate() as BladeCutData
+		cd.draw = l.redraw_draw
+		shown += 1
+		_at(ctx, cd.draw, ct[k], func(parent: Node, age: float) -> void:
+			var node := BladeCutFx.play(parent, cd, p[1] if flip else p[0], p[0] if flip else p[1], p[2], p[3])
+			_aged(node, age)
+			lift_then_drop(node, l)
+			if node:
+				node.modulate.a = 0.8)
 
 
 ## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.

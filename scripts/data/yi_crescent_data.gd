@@ -23,7 +23,7 @@ extends Resource
 @export var row_near: float = 130.0
 @export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
-@export var row_t: Vector2 = Vector2(0.06, 0.50)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
+@export var row_t: Vector2 = Vector2(0.10, 0.55)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
 @export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
 @export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
 @export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
@@ -35,6 +35,8 @@ extends Resource
 @export var row_shift: float = 40.0  ## 줄마다 번갈아 왼·오로 치우침(px)
 @export var fold_push: float = 20.0  ## 걷힐 때 앞으로 밀리는 px
 @export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)
+@export var redraw_draw: float = 0.08  ## 줄이 다 놓인 뒤 칼마다 보이는 줄을 다시 긋는 시간(초)
+@export var redraw_hold: float = 0.12  ## 다시 그은 줄이 남는 시간(초)
 @export var touch_k: float = 0.8  ## 줄에 닿는 폭: 앞(적 쪽, 불룩한 쪽) = 띠 폭 × 이 값 (+ 적 몸)
 @export var touch_back: float = 0.2  ## 줄 뒤쪽 폭 = 띠 폭 × 이 값
 @export var row_tilt: float = 6.0  ## 줄마다 번갈아 기울기(도)
