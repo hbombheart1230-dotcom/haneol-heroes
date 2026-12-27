@@ -95,7 +95,7 @@ func tick(delta: float) -> void:
 				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
-			if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+			if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and not FoeHuntControl.pincer_waits(herder, waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
 					and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
 				_call(hero)
 		Step.CALL:

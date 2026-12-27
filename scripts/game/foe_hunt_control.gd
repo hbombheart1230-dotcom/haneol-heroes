@@ -104,6 +104,8 @@ const CHAIN_WAIT := 4.0
 
 ## 다른 대장이 큰 한 방을 이미 겨누고 있나 (예고부터 칠 때까지, 이어치기 사이와 큰 다음 타가 남은 회복도: 그 타는 문을 안 지난다).
 static func mate_aims_big(e: Enemy) -> bool:
+	if in_pincer(e):
+		return true
 	for o in BossTurns.others(e):
 		var a := o.attack
 		if a == null or a.data == null:
@@ -114,3 +116,14 @@ static func mate_aims_big(e: Enemy) -> bool:
 		elif heavy(a.data) and (a.state != EnemyAttack.State.READY or (a.is_chaining() and a.since_strike() < CHAIN_WAIT)):
 			return true
 	return false
+
+
+## 다른 두 적장의 협공 (FoePairs)이 외침부터 짝의 공격까지 돌고 있나: 그동안 이 대장은 제어를 시작하지 않는다 (묶어 놓고 협공을 맞히게 되니까).
+static func in_pincer(e: Enemy) -> bool:
+	var pairs := FoePairs.of(e.get_parent()) if e else null
+	return pairs != null and pairs.live() and not pairs.paired(e)
+
+
+## 거꾸로: 다른 대장의 제어가 걸리는 동안 협공은 기다렸다 시작한다 (FoePairs, 쉼은 이미 다 센 채로).
+static func pincer_waits(herder: Enemy, waiter: Enemy) -> bool:
+	return FoeHunt.on() and (mate_holds(herder) or mate_holds(waiter))
