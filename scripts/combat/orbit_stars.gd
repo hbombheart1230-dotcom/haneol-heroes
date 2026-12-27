@@ -7,8 +7,9 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 34.0
-var tail_faint: float = 0.7  # 오래 켜져 있는 그림: 영웅과 적 예고를 가리지 않게 옅게
+var tail_px: float = 46.0
+var tail_from: float = 0.16  # 획의 굵은 머리가 별 그림 뒤로 나오게 이만큼(라디안) 뒤에서 시작 (tail은 별부터 끝까지)
+var tail_faint: float = 0.85  # 오래 켜져 있는 그림: 영웅과 적 예고를 가리지 않게 옅게
 var _tails: MeshInstance2D
 
 
@@ -58,10 +59,10 @@ func _make_tails(n: int) -> void:
 	for q in n:
 		var way := PackedVector2Array()
 		for k in SEG + 1:  # 꼬리 끝 → 별
-			way.append(Vector2.from_angle(TAU * q / n - signf(spin_speed) * tail * (1.0 - float(k) / SEG)) * radius)
+			way.append(Vector2.from_angle(TAU * q / n - signf(spin_speed) * lerpf(tail, tail_from, float(k) / SEG)) * radius)
 		ways.append(way)
 	_tails = MeshInstance2D.new()
 	_tails.mesh = SjBrushMesh.ribbons(ways)
-	_tails.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "split": true, "thick": tail_px * 0.5, "heat": 0.1, "faint": 0.0})
+	_tails.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "split": true, "thick": tail_px * 0.5, "heat": 0.25, "faint": 0.0})
 	_tails.show_behind_parent = true  # 별이 꼬리 앞에
 	add_child(_tails)
