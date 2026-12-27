@@ -23,6 +23,7 @@ func _init(owner_show: Node2D) -> void:
 
 
 func begin() -> void:
+	super()
 	_beat = 0
 
 
