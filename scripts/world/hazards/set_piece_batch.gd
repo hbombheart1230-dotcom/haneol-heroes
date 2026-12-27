@@ -17,14 +17,36 @@ func open() -> void:
 
 ## 중심 c에 크기 size, 각 ang(라디안), 그림 전체를 한 조각으로. flip_x면 좌우 뒤집어.
 func quad(c: Vector2, size: Vector2, ang: float, col: Color, flip_x: bool = false) -> void:
-	var xf := Transform2D(ang, c)
-	var h := size * 0.5
+	var cs := cos(ang)
+	var sn := sin(ang)
+	var hx := size.x * 0.5
+	var hy := size.y * 0.5
 	var u0 := 1.0 if flip_x else 0.0
 	var o := _pts.size()
-	_pts.append_array([xf * Vector2(-h.x, -h.y), xf * Vector2(h.x, -h.y), xf * Vector2(h.x, h.y), xf * Vector2(-h.x, h.y)])
-	_uvs.append_array([Vector2(u0, 0), Vector2(1.0 - u0, 0), Vector2(1.0 - u0, 1), Vector2(u0, 1)])
-	_cols.append_array([col, col, col, col])
-	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+	# 임시 배열 없이 바로 채움 (프레임마다 수백 번 불려서 GC가 안 생기게)
+	_pts.resize(o + 4)
+	_uvs.resize(o + 4)
+	_cols.resize(o + 4)
+	_pts[o] = Vector2(c.x + cs * -hx - sn * -hy, c.y + sn * -hx + cs * -hy)
+	_pts[o + 1] = Vector2(c.x + cs * hx - sn * -hy, c.y + sn * hx + cs * -hy)
+	_pts[o + 2] = Vector2(c.x + cs * hx - sn * hy, c.y + sn * hx + cs * hy)
+	_pts[o + 3] = Vector2(c.x + cs * -hx - sn * hy, c.y + sn * -hx + cs * hy)
+	_uvs[o] = Vector2(u0, 0.0)
+	_uvs[o + 1] = Vector2(1.0 - u0, 0.0)
+	_uvs[o + 2] = Vector2(1.0 - u0, 1.0)
+	_uvs[o + 3] = Vector2(u0, 1.0)
+	_cols[o] = col
+	_cols[o + 1] = col
+	_cols[o + 2] = col
+	_cols[o + 3] = col
+	var k := _idx.size()
+	_idx.resize(k + 6)
+	_idx[k] = o
+	_idx[k + 1] = o + 1
+	_idx[k + 2] = o + 2
+	_idx[k + 3] = o
+	_idx[k + 4] = o + 2
+	_idx[k + 5] = o + 3
 
 
 ## 점 줄을 따라 이어진 띠: 점마다 반폭 half[i]와 색 cols[i], 그림 가로가 처음 → 끝으로.
