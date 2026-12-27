@@ -161,6 +161,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
 		found["flow"].append(TideBandFx.SHADER)
+	if r is BossHitData and (r as BossHitData).split and not found["flow"].has(AxeSplitFx.SHADER):  # 도끼가 가른 땅 (33): 갈로한이 나오는 판만
+		found["flow"].append(AxeSplitFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다

@@ -245,7 +245,6 @@ static func warm(parent: Node) -> void:
 	var w := make(wet)
 	n.add_child(w)  # 예열 층에서는 셰이더 하나에 노드 하나로 센다
 	w.hit(Vector2.ZERO, 1.5)
-	n.add_child(AxeSplitFx.make(AxeSplitData.new(), Vector2.ZERO, Vector2.RIGHT, 1.5, false))
 	n.hit(Vector2.ZERO, 1.5)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
 
 
