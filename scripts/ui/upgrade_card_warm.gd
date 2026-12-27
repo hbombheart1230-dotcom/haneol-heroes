@@ -93,7 +93,9 @@ static func step(job: Dictionary, budget_ms: float) -> bool:
 static func finish(job: Dictionary) -> Array:
 	if job.is_empty():
 		return []
-	(job["c"] as Node).free()
+	var c: Variant = job["c"]
+	if is_instance_valid(c):
+		(c as Node).free()
 	var out: Array = []
 	var sets: Dictionary = job["sets"]
 	for key: Array in sets:

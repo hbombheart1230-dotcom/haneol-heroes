@@ -71,7 +71,7 @@ func test_short_mode_shortens_the_windup_with_a_floor() -> void:
 func test_both_draw_paths_and_the_enemy_level_are_wired() -> void:
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("floor_visible(a, a.tell_level)")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/ranged_telegraph_layer.gd").contains("floor_visible(e.attack, e.attack.tell_level)")).is_true()
-	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("attack.tell_level = difficulty_mode")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_melee_context.gd").contains("attack.tell_level = e.difficulty_mode")).is_true()
 
 
 ## 스포너가 난이도를 넣는 순간 공격에도 (첫 예고부터).
