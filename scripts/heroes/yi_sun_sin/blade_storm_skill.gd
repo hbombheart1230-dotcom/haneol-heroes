@@ -221,8 +221,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		var ep := en.global_position
-		if rows_mode:  # 12-28: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적). 줄 없이 맞는 것은 첫 칼이 몸 앞 row_near까지만
-			var near := k == 0 and in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
+		if rows_mode:  # 12-28: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적). 줄 없이 맞는 것은 몸 앞 휘두르는 칼이 닿는 row_near까지만 (시험판: 칼마다)
+			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
 			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
 				if in_cone(center, dir, ep):
 					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
