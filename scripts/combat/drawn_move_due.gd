@@ -6,7 +6,8 @@ extends RefCounted
 ## 필살·광폭 공격·무력화처럼 고르기 밖에서 끼운 것과 칼질·이어치기는 바꾸지 않는다. 공격 횟수·피해·예고는 그대로.
 
 const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
-const LAST := &"drawn_last"  ## 바로 앞 기술의 이름 (칼질은 세지 않는다)
+const PUT := &"drawn_put"  ## 앞세워 끼운 기술. 바로 앞 기술이 이것이면 쉰다 (칼질은 세지 않는다). 저절로 골라진 뽑힌 기술은 막지 않는다 —
+## 모용희처럼 거의 모든 기술이 뽑힌 것이면 막힌 채 차례가 안 왔다 (12-28 셈)
 const WAIT := 12.0
 const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
 
@@ -27,8 +28,8 @@ static func note(a: EnemyAttack) -> void:
 	if not a.has_meta(META):
 		return
 	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
-	if head != null and not CommanderBasic.is_basic(head):
-		a.set_meta(LAST, head.draw_name)
+	if head != null and not CommanderBasic.is_basic(head) and a.get_meta(PUT, null) != head:
+		a.remove_meta(PUT)
 	if a.data.draw_name != "":
 		(a.get_meta(META) as Dictionary)[a.data.draw_name] = a.age
 
@@ -43,17 +44,18 @@ static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
 	var was := a.data
 	a.data = due
 	if EnemyAttackPhase.gates_open(a, self_pos):
+		a.set_meta(PUT, due)
 		return true
 	a.data = was
 	return false
 
 
-## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞 공격이 뽑힌 기술이었으면 쉰다 (연달아 둘은 없음).
+## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞이 앞세운 것이었으면 쉰다 (연달아 둘은 없음).
 static func pick(a: EnemyAttack, dist: float) -> EnemyAttackData:
 	if not a.has_meta(META):
 		return null
 	var seen: Dictionary = a.get_meta(META)
-	if seen.has(a.get_meta(LAST, "")):
+	if a.has_meta(PUT):
 		return null
 	var out: EnemyAttackData = null
 	for d: EnemyAttackData in FoeHuntControl.pool(a):  # 적장 사냥: 제어 뒤엔 제어를 뺀다

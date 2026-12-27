@@ -86,6 +86,8 @@ func test_a_plain_swing_between_does_not_reset_the_order() -> void:
 	swing.set_meta(CommanderBasic.MARK, true)
 	var a := _boss([_atk(K.CONE, 500.0), one, _atk(K.CHARGE, 300.0, "ㄴ")] as Array[EnemyAttackData], 2).attack
 	a.age = 40.0
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 100.0)).is_true()
+	one = a.data
 	for d: EnemyAttackData in [one, swing]:
 		a.data = d
 		a.set_meta(BossPatternPicker.HEAD, d)
@@ -117,12 +119,24 @@ func test_oldest_first_and_never_two_in_a_row() -> void:
 	a.data = one
 	DrawnMoveDue.note(a)
 	a.age = 40.0
-	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(two)
-	a.data = two
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 100.0)).is_true()
+	assert_object(a.data).is_same(two)
 	a.set_meta(BossPatternPicker.HEAD, two)
 	DrawnMoveDue.note(a)
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_null()
 	a.data = plain
 	a.set_meta(BossPatternPicker.HEAD, plain)
+	DrawnMoveDue.note(a)
+	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(one)
+
+
+## 저절로 골라진 뽑힌 기술 다음에는 앞세울 수 있다 (모용희: 거의 모든 기술이 뽑힌 것이라 차례가 안 왔다).
+func test_a_drawn_move_picked_by_itself_does_not_block() -> void:
+	var one := _atk(K.SLAM, 300.0, "ㄱ")
+	var two := _atk(K.CHARGE, 300.0, "ㄴ")
+	var a := _boss([_atk(K.CONE, 500.0), one, two] as Array[EnemyAttackData], 2).attack
+	a.age = 40.0
+	a.data = two
+	a.set_meta(BossPatternPicker.HEAD, two)
 	DrawnMoveDue.note(a)
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(one)
