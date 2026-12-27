@@ -29,8 +29,8 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var lead_big: float = 1.3
 @export var lead_px: float = 30.0
 @export var lead_long: float = 0.75
-@export var lead_ray: Vector3 = Vector3(125, 175, 75)
-@export var lead_ray_px: float = 24.0
+@export var lead_ray: Vector3 = Vector3(135, 170, 90)
+@export var lead_ray_px: float = 34.0
 @export var lead_lift: float = 40.0
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
 ## 0장 유성보다 이만큼 크게: 터짐·맞는 넓이 함께.

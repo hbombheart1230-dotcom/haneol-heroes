@@ -181,8 +181,8 @@ func _paint() -> void:
 		return
 	var k := clampf((_t - land_at()) / eff.star_stay, 0.0, 1.0)
 	_brush.position = aim - Vector2(0, eff.lead_lift)
-	_brush.scale = Vector2.ONE * lerpf(0.5, 1.0, 1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0))
-	for row: Array in [["split", false], ["age", 1.0], ["tail", 1.0], ["thick", eff.lead_ray_px], ["heat", 0.8 * maxf(1.0 - k * 4.0, 0.0)], ["gone", clampf((k - 0.3) / 0.7, 0.0, 1.0)]]:
+	_brush.scale = Vector2.ONE * lerpf(0.8, 1.0, 1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0))
+	for row: Array in [["split", false], ["age", 1.0], ["tail", 1.0], ["thick", eff.lead_ray_px * (1.0 + 0.5 * exp(-k * 10.0))], ["heat", 1.4 * maxf(1.0 - k * 2.5, 0.0)], ["gone", clampf((k - 0.35) / 0.65, 0.0, 1.0)]]:
 		m.set_shader_parameter(row[0], row[1])
 
 
