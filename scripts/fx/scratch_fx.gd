@@ -60,7 +60,7 @@ func _build(path: Vector2, wide: float) -> void:
 			var shift: float = u * half + float(layer[2]) * half * 0.9
 			var from := VfxRng.f() * 0.09
 			var to := data.split + 0.04 + VfxRng.f() * 0.12
-			rows.append(_ribbon(path, wide, layer[0], from, to, shift, 0.0, half / n * 1.25, half / n * 0.7, data.gaps if h % 2 == 1 else 0.0))
+			rows.append(_ribbon(path, wide, layer[0], from, to, shift, 0.0, half / n * data.press, half / n * 0.7, data.gaps if h % 2 == 1 else 0.0))
 		if n <= 0:
 			continue
 		for g in data.tines:  # 갈래
