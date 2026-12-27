@@ -128,10 +128,14 @@ static func _hero_uses(sh: Shader, hero: String) -> bool:
 
 
 func _process(_delta: float) -> void:
-	var cam := get_viewport().get_camera_2d()
-	global_position = cam.get_screen_center_position() if cam else Vector2.ZERO
+	var vp := get_viewport()
+	if vp is SubViewport:  # 숨은 예열 화면 (FxWarmup.run): 가운데에 둔다
+		position = Vector2(vp.size) * 0.5
+	else:
+		var cam := vp.get_camera_2d()
+		global_position = cam.get_screen_center_position() if cam else Vector2.ZERO
 	if _left <= 0:
-		queue_free()
+		(get_parent() if vp is SubViewport else self).queue_free()  # 숨은 화면째 지운다
 		return
 	_left -= 1
 	_tick += 1

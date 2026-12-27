@@ -24,6 +24,8 @@ static var last_counts: String = ""
 static var _keep: Array = []
 ## 따라 내려갈 깊이 상한: 영웅 → 기술 → 효과 → 단계 모습 → 얹는 그림 배열 → 그림까지 (6이면 단계 모습 그림이 빠졌다, 끊김 12-11).
 const MAX_DEPTH := 10
+## 예열 그리기 화면 한 변 (px): 그림은 가운데 ±60 안에 모인다. 화면 밖은 그리기에서 빠지니 너무 작게 하지 않는다.
+const SIZE_PX := 256
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
@@ -44,7 +46,14 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
-		parent.add_child(layer)
+		var sv := SubViewport.new()  # 본 화면이 아니라 숨은 작은 화면에 그린다: 막 곱한 알파 재질·COLOR를 스스로 쓰는 셰이더는 modulate를 무시해 첫 틀에 보였다 (32 "이상한 창문")
+		sv.size = Vector2i(SIZE_PX, SIZE_PX)
+		sv.transparent_bg = true
+		sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		sv.gui_disable_input = true
+		sv.add_child(layer)
+		parent.add_child(sv)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]

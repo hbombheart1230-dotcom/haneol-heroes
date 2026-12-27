@@ -95,7 +95,10 @@ func test_layer_draws_then_frees_itself() -> void:
 	var found := FxWarmup.run(holder, _hero("yi_sun_sin"), _stage("hansan_1592"))
 	assert_bool(found.is_empty()).is_false()
 	var layer: FxWarmupLayer = null
-	for c in holder.get_children():
+	var sv: SubViewport = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0]  # 숨은 예열 화면 (32): 본 화면에 안 보인다
+	assert_int(sv.size.x).is_less_equal(FxWarmup.SIZE_PX)
+	assert_bool(sv.transparent_bg).is_true()
+	for c in sv.get_children():
 		if c is FxWarmupLayer:
 			layer = c
 	assert_object(layer).is_not_null()
@@ -105,7 +108,8 @@ func test_layer_draws_then_frees_itself() -> void:
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)
-	assert_bool(layer.is_queued_for_deletion()).is_true()
+	assert_bool(layer.is_queued_for_deletion() or sv.is_queued_for_deletion()).is_true()
+	assert_bool(sv.is_queued_for_deletion()).is_true()  # 화면째 지운다
 
 
 ## 세종: 작은 먹 방울·별 부스러기 재질도 데운다 (12-16 붓 연출).
@@ -113,7 +117,7 @@ func test_sejong_warms_its_dots_and_flecks() -> void:
 	var holder: Node2D = auto_free(Node2D.new())
 	add_child(holder)
 	FxWarmup.run(holder, _hero("sejong"), null)
-	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0].get_child(0)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(4)
 
 
@@ -122,7 +126,7 @@ func test_saimdang_warms_its_petal() -> void:
 	var holder: Node2D = auto_free(Node2D.new())
 	add_child(holder)
 	FxWarmup.run(holder, _hero("shin_saimdang"), null)
-	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0].get_child(0)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(3)
 
 
