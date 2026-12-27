@@ -11,6 +11,7 @@ var felled: int = 0
 const OWE := 1.5
 var _owed := PackedInt64Array()
 var _owe_left := 0.0
+var _air: Array = []  # 튕겨 오른 몸 [instance id, 지난 시간, 옆으로 가는 쪽(px)]
 
 
 func _init(owner_event: BattleEvent, data: SetPieceSweepData) -> void:
@@ -60,6 +61,20 @@ func late(delta: float) -> void:
 	_owed = left if _owe_left > 0.0 else PackedInt64Array()
 
 
+## 튕겨 오른 몸을 띄웠다 제 높이로 내린다 (쓰러지는 동작이 남는 몸만).
+func fly(delta: float) -> void:
+	for k in range(_air.size() - 1, -1, -1):
+		var one: Array = _air[k]
+		var en := instance_from_id(one[0]) as Enemy
+		var was := minf(one[1] / d.fell_toss.y, 1.0)
+		one[1] += delta
+		var now := minf(one[1] / d.fell_toss.y, 1.0)
+		if en:
+			en.global_position += Vector2(one[2] * (now - was), -4.0 * d.fell_toss.x * (now * (1.0 - now) - was * (1.0 - was)))
+		if en == null or now >= 1.0:
+			_air.remove_at(k)
+
+
 ## 졸병 하나를 쓰러뜨린다. 뛰어올라 숨은 몸은 건너뛰고 (내려오면 다음 틱에 다시), 방패·일어나는 중의 배율은 거치지 않는다.
 func _fell(en: Enemy) -> bool:
 	if not en.health.damageable or not en.health.killable or en.phase_invuln > 0.0:
@@ -74,6 +89,8 @@ func _fell(en: Enemy) -> bool:
 		en.health.kill()
 	if is_instance_valid(en) and en.has_meta(EnemyDamage.BLOW):
 		en.remove_meta(EnemyDamage.BLOW)
+	if d.fell_toss.x > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
+		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.35 if felled % 2 == 0 else -0.35)])
 	felled += 1
 	ev.enemy_hits_total += 1
 	return true
