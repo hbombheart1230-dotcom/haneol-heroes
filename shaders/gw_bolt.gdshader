@@ -164,8 +164,8 @@ void vertex() {
 	float gone = 0.0;
 	if (road) {  // 벽력돌파 완성
 		gone = inst.y > 5.5 && mod(floor(inst.w), 64.0) < 32.0 ? sm(0.1, 0.4, age - fall) : 0.0;
-	} else if (k > 0.5 && k < 1.5) {  // 낙뢰: 선 기둥은 다 선 뒤, 튀는 벼락의 굵은 것은 0.1초만 서니 꽂히자마자. 0장(굵기 1)은 그대로
-		gone = stand > 0.0 ? sm(stand, stand + 0.13, age - fall) : (fract(inst.w) * 8.0 > 1.05 ? sm(0.035, 0.1, age - fall) : 0.0);
+	} else if (k > 0.5 && k < 1.5) {  // 낙뢰: 선 기둥은 다 선 뒤, 튀는 벼락의 굵은 것은 0.1초만 서니 그 끝에. 0장(굵기 1)은 그대로
+		gone = stand > 0.0 ? sm(stand, stand + 0.13, age - fall) : (fract(inst.w) * 8.0 > 1.05 ? sm(0.065, 0.115, age - fall) : 0.0);
 	}
 	share = max(share - (trunk < 0.75 ? 0.75 : (road ? 0.55 : 0.85)) * gone, 0.0);
 	body = base * share * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
