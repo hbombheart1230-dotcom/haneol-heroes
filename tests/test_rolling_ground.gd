@@ -1,0 +1,55 @@
+extends CardsV4Rig
+## 번지는 땅의 그림 (33, RollingGround): 판이 안에서 밖으로 줄지어 일어섰다 넘어간다. 서는 때가 피해와 맞고, 맞는 끝을 넘지 않고, 옥새가 누른 땅은 그대로다.
+
+const REACH := 330.0
+const TIME := 0.7
+
+
+func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
+	var plates := RollingGround.plan(REACH, TIME)
+	assert_int(plates.size()).is_equal(22)
+	var last := -1.0
+	for row in 3:
+		var mine := plates.filter(func(p: BrokenGround.Plate) -> bool: return p.beat == row)
+		assert_int(mine.size()).is_equal(RollingGround.COUNTS[row])
+		var first: float = mine.map(func(p: BrokenGround.Plate) -> float: return p.when).min()
+		assert_float(first).override_failure_message("줄 %d" % row).is_greater(last)
+		last = first
+	for p in plates:
+		assert_float(p.when).is_between(TIME * p.at.length() / REACH - 0.07, TIME * p.at.length() / REACH)
+		assert_bool(Geometry2D.is_point_in_polygon(p.at, p.shape)).is_true()  # 부채로 나눠 그린다
+		for v in p.shape:
+			assert_float(v.length()).is_less_equal(REACH)
+
+
+func test_the_sealed_ground_does_not_lift() -> void:
+	var seal := Rect2(-100, 60, 200, 200)
+	var plates := RollingGround.plan(REACH, TIME, seal)
+	assert_int(plates.size()).is_between(12, 21)
+	for p in plates:
+		for v in p.shape:
+			assert_bool(seal.has_point(v)).is_false()
+
+
+func test_spread_card_rolls_once_and_goes_away() -> void:
+	SkillGrowthData.mode = 0
+	for card: StringName in [&"conq_spread", &""]:
+		var want := {&"conq_power": 3, &"conq_wide": 3}
+		if card != &"":
+			want[card] = 1
+		var c := _build(GW, want).hero.kit.counter as ConquerorSkill
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		ctx.skill = c
+		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
+		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
+		while run.left > -0.05:
+			run.tick(1.0 / 60.0)
+		var found := ctx.fx.find_children("*", "BrokenGroundFx", true, false)
+		assert_int(found.size()).is_equal(1 if card != &"" else 0)  # 완성은 판이 서지 않는다
+		if card == &"":
+			continue
+		var fx := found[0] as BrokenGroundFx
+		assert_float(fx.life).is_less(1.4)
+		assert_bool(run.cancel()).is_true()
+		assert_bool(fx.is_queued_for_deletion()).is_true()  # 구역을 넘으면 함께 걷힌다

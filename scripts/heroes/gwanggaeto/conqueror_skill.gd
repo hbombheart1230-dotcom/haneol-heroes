@@ -204,6 +204,8 @@ class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
 	var _dust: GroundDust
+	var _wave: BrokenGroundFx  # 번지는 땅: 일어섰다 넘어가는 판들
+	var _row := 0
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -235,6 +237,7 @@ class HeaveRun extends GroundHeaveRun:
 		if ground:
 			if skill.wave_push > 0.0:
 				ground.ripple(time)
+				_wave = RollingGround.roll(ctx, ground, time)
 			else:
 				ground.heave(time)
 				_dust = GroundDust.new()
@@ -242,6 +245,10 @@ class HeaveRun extends GroundHeaveRun:
 
 	## 솟는 앞이 지나는 자리마다 낮은 흙먼지 (돌은 뺐다: 똑같은 갈색 돌이 적을 덮었다, 12-26).
 	func _passed(k: float) -> void:
+		if is_instance_valid(_wave):  # 줄이 설 때마다 땅이 울린다: 갈수록 세게
+			while _row < RollingGround.COUNTS.size() and k >= (RollingGround.EDGES[_row] + RollingGround.EDGES[_row + 1]) * 0.5:
+				ctx.shake([0.1, 0.16, 0.26][_row])
+				_row += 1
 		if not is_instance_valid(_dust):
 			return
 		while _thrown < DUST_RINGS.size() and k >= DUST_RINGS[_thrown]:
@@ -253,3 +260,5 @@ class HeaveRun extends GroundHeaveRun:
 	func _calm() -> void:
 		if is_instance_valid(ground):
 			ground.calm()
+		if is_instance_valid(_wave):
+			_wave.queue_free()  # 구역을 넘으면 서던 판도 함께 걷는다

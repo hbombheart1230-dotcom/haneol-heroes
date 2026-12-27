@@ -14,6 +14,7 @@ const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
 const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
 
 var plates: Array[BrokenGround.Plate] = []
+var life := LIFE  ## 다 걷히는 때 (번지는 땅은 줄마다 따로 눕는다, RollingGround)
 var _t := 0.0
 var _mat: ShaderMaterial
 
@@ -43,7 +44,7 @@ static func stone(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> BrokenGroundFx:
 	return g
 
 
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 
@@ -121,7 +122,7 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
-	if _t >= LIFE:
+	if _t >= life:
 		queue_free()
 
 
