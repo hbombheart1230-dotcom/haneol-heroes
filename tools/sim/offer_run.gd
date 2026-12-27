@@ -21,7 +21,7 @@ func _init() -> void:
 		act = row[1]
 		start = row[2]
 		for policy: String in ["무작위", "모으기"]:
-			print("[offer-run] | 판·손 | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 |")
+			print("[offer-run] | 판·손 | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 | 첫·둘째·셋째 완성 (몇 번째 고르기, 닿은 판) |")
 			for h: String in HEROES:
 				for mode in 3:
 					_hero(h, mode, int(runs), policy, "%s·%s" % [row[0], policy])
@@ -33,16 +33,17 @@ func _hero(id: String, mode: int, runs: int, policy: String, label: String) -> v
 	SkillGrowthData.mode = mode
 	SynergyState.level = mode
 	var hd := load("res://data/heroes/%s.tres" % id) as HeroData
-	var t := {"n": 0, "level": 0, "picks": 0, "herb": 0, "herb_runs": 0, "first": 0, "one_left": 0, "same_a": 0, "same_b": 0, "two": 0, "basics": 0, "short": 0}
+	var t := {"n": 0, "level": 0, "picks": 0, "herb": 0, "herb_runs": 0, "first": 0, "one_left": 0, "same_a": 0, "same_b": 0, "two": 0, "basics": 0, "short": 0, "done": [0, 0, 0], "done_at": [0, 0, 0]}
 	var slots: Array = (load("res://data/campaigns/%s.tres" % id) as HeroCampaign).slots
 	for step in slots.size():
 		var st := load("res://data/stages/%s.tres" % slots[step].id) as StageTheme
 		for r in runs:
 			_run(hd, st, step, mode, 5000 + r, policy, t)
 	var n := float(t.n)
-	print("[offer-run] | %s | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f |" % [label, id, MODES[mode], t.level / n, t.picks / n,
+	print("[offer-run] | %s | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %s |" % [label, id, MODES[mode], t.level / n, t.picks / n,
 		t.herb / n, 100.0 * t.herb_runs / n, "%.1f" % (float(t.first) / t.herb_runs) if t.herb_runs > 0 else "-", t.one_left / n,
-		t.same_a / n, t.same_b / n, t.two / n, t.basics / n, t.short / n])
+		t.same_a / n, t.same_b / n, t.two / n, t.basics / n, t.short / n,
+		" · ".join(range(3).map(func(k: int) -> String: return "%.2f (%.0f%%)" % [float(t.done_at[k]) / maxi(t.done[k], 1), 100.0 * t.done[k] / n]))])
 
 
 func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, policy: String, t: Dictionary) -> void:
@@ -54,6 +55,7 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 	b.hero = hd.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	SynergyState.reset()
 	var hands: Array[Dictionary] = []
+	var at: Array[int] = []  # 첫째·둘째·셋째 완성이 몇 번째 고르기였나
 	var ws := st.waves
 	var runner := WaveRunner.new(ws)
 	runner.smarts = SmartsLadder.get_default().smarts(mode, step)
@@ -70,6 +72,10 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 			var rest := _offer(b, p, rng, g, policy, hands)
 			if rest > 0:
 				gains.append(rest)
+			_note_done(b, hands.size(), at)
+	for k in at.size():
+		t.done[k] += 1
+		t.done_at[k] += at[k]
 	t.n += 1
 	t.level += p.level
 	t.picks += hands.size()
@@ -135,6 +141,14 @@ func _hunts(runs: int) -> void:
 	CardFree.on = false
 
 
+static func _note_done(b: RunBuild, pick: int, at: Array[int]) -> void:
+	var n := 0
+	for slot: StringName in [&"tap", &"dash", &"charge", &"counter"]:
+		n += int(SkillRows.done(b.hero.kit.get(slot) as SkillDef))
+	while at.size() < mini(n, 3):
+		at.append(pick)
+
+
 ## 물결 하나의 점수. 반환: 잡은 정예 수.
 func _fight(runner: WaveRunner, i: int, p: RunProgress, st: StageTheme, mode: int, rng: RandomNumberGenerator) -> int:
 	runner._start(i)
@@ -176,7 +190,8 @@ func _offer(b: RunBuild, p: RunProgress, rng: RandomNumberGenerator, gain: int, 
 	var hand := pool.roll(rng, p.stacks, COUNT, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(b, u) and not b.card_capped(u, 1))
 	if hand.is_empty() and CardFree.on:
 		return 0
-	hand = FillerCards.top_up(hand, COUNT, rng)
+	if not CardFree.on:  # 적장 사냥은 채우지 않는다
+		hand = FillerCards.top_up(hand, COUNT, rng)
 	if FormSides.mix(b, hand) == &"":
 		PairCards.mix(b, p.stacks, hand, rng)
 	var seen: Array = hand.filter(func(u: UpgradeDef) -> bool: return u.row != &"").map(func(u: UpgradeDef) -> StringName: return u.mods[0].target)

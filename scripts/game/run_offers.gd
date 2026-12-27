@@ -127,8 +127,8 @@ static func offer_next(m: Node) -> void:
 					return
 			if SurvivalSpawn.on(m):  # 끝없는 싸움: 기본 보상 패(약초 꾸러미 = 회복) 없음, 다 익히면 고르기 창 없이 계속 싸움 (메인 12-22)
 				SurvivalSpawn.note_cards(m, choices.is_empty())
-			elif CardFree.on and choices.is_empty():
-				pass  # 적장 사냥: 다 익혔으면 창 없이 이어 간다 (기본 보상 패로 채우지 않음)
+			elif CardFree.on:
+				pass  # 적장 사냥: 기본 보상 패로 채우지 않는다. 남은 장수만 보이고, 다 익혔으면 창 없이 이어 간다 (메인 12-27)
 			else:
 				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():

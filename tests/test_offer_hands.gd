@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 패가 모자랄 때의 손 (32, 12-27 사용자 "막판가니 풀벌레만 나오고 약초나오고"): 기술 패가 넉넉하면 기본 패는 한 장, 모자라면 약초보다 먼저
-## 기본 패를 둘까지, 약초·덧막기는 더 먹을 것이 없을 때만. 사임당의 걸음·기 모으기 패는 다른 영웅과 같은 값.
+## 남은 기본 패, 약초·덧막기는 더 먹을 것이 없을 때만. 사임당의 걸음·기 모으기 패는 다른 영웅과 같은 값.
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
@@ -65,6 +65,18 @@ func test_second_basic_comes_before_the_herb() -> void:
 			assert_int(_count(hand, UpgradePool.is_basic)).override_failure_message("%s 씨앗 %d" % [h, s]).is_equal(2)
 			assert_object(hand[0]).is_not_same(hand[1])
 			assert_object(hand[1]).is_not_same(hand[2])
+
+
+## 기술 패를 다 먹었으면 평소 패 셋까지 (32, 메인 12-27).
+func test_three_basics_when_every_skill_is_full() -> void:
+	for h: String in HEROES:
+		var pool := _pool(h)
+		var basics: Array = _open(pool).filter(UpgradePool.is_basic).map(func(u: UpgradeDef) -> StringName: return u.id)
+		for s in 30:
+			var hand := _hand(pool, _full_but(pool, basics), s)
+			assert_int(hand.size()).is_equal(3)
+			assert_int(_count(hand, UpgradePool.is_basic)).override_failure_message("%s 씨앗 %d" % [h, s]).is_equal(3)
+			assert_bool(hand[0] != hand[1] and hand[1] != hand[2] and hand[0] != hand[2]).is_true()
 
 
 ## 약초는 빈 자리만큼만: 기술 하나 + 기본 하나 남음 → 하나, 아무것도 안 남음 → 약초·덧막기 둘.

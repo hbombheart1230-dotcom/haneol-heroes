@@ -35,7 +35,7 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
 			basics = pool.filter(is_basic)
 			pool = pool.filter(func(o: UpgradeDef) -> bool: return not is_basic(o))
-	if picked.size() < count and not basics.is_empty():  # 기술 패가 모자라 자리가 비었다: 약초보다 먼저 기본 패 한 장 더 (둘까지, 32)
+	while picked.size() < count and not basics.is_empty():  # 기술 패가 모자라 자리가 비었다: 약초보다 먼저 남은 기본 패 (32)
 		picked.append(_draw(rng, basics, stacks))
 	return BranchReward.inject(self, picked, stacks, count, useful)  # 갈래 3장째 뒤에는 갈래 변형이 반드시 한 자리
 
