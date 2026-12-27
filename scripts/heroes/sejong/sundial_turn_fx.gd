@@ -1,7 +1,8 @@
 class_name SundialTurnFx
 extends Node2D
 ## 해시계 쓸어버리기 '도는 그늘' (32, 메인 12-26): 판이 깨진 자리에서 완성의 그 바늘(SundialNeedle)이 큰 그늘을 끌며 한 바퀴 쓴다. 그늘은 해시계 판 그림의 눈금 자리 (새 그림 없음).
-## 지나는 순간 닿은 적마다 한 번 맞고, 졸병은 제자리에서 젖혀지며 느려진다. 바닥 층 (몸을 덮지 않음), 끝에 고리가 남지 않는다. 그리기 둘.
+## 지나는 순간 닿은 적마다 한 번 맞고, 졸병은 제자리에서 젖혀지며 느려진다. 바닥 층 (몸을 덮지 않음), 끝에 고리가 남지 않는다. 그리기 셋.
+## 33: 바늘 뒤에 넓은 금빛 붓 띠가 따라 돌고, 맞은 졸병마다 짧은 빛살 (흐린 눈금 그늘만으로는 치는 것이 안 보였다). 띠의 바깥 끝 = 바늘의 끝.
 
 const WAKE_UV := 0.76  ## 판 그림에서 눈금이 끝나고 구름무늬 테가 시작하는 자리 (반지름의 몫)
 const WAKE_RINGS: Array[Vector2] = [Vector2(0.0, 0.4), Vector2(0.3, 1.0), Vector2(0.85, 1.0), Vector2(1.0, 0.0)]
@@ -14,6 +15,7 @@ var start_ang := 0.0
 var dir_sign := 1.0
 var hits := 0
 var _t := 0.0
+var _brush: MeshInstance2D
 var _done := {}
 var _from := 0.0  # 지난 틱까지 돈 각
 
@@ -28,7 +30,36 @@ static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, ang: float,
 	fx.start_ang = ang
 	p_ctx.add_to_world(fx, at)
 	SjBrushMesh.under(fx)
+	fx._brush = fx._make_brush()
 	return fx
+
+
+## 한 바퀴의 두 획 (그물 하나, 돌 때마다 새로 만들지 않는다): 셰이더의 머리가 바늘을 따라간다.
+func _make_brush() -> MeshInstance2D:
+	var ways: Array[PackedVector2Array] = []
+	for at: float in [d.turn_brush_at.x, d.turn_brush_at.y]:
+		var way := PackedVector2Array()
+		for i in 65:
+			way.append(Vector2.from_angle(start_ang + dir_sign * TAU * i / 64.0) * d.needle_reach * at)
+		ways.append(way)
+	var m := MeshInstance2D.new()
+	m.mesh = SjBrushMesh.ribbons(ways, PackedFloat32Array([1.0, d.turn_brush_thin]))
+	m.material = SjBrushMesh.material({"kind": 1, "thick": d.turn_brush_px, "fly": 1.0, "age": 0.0, "tail": 0.01, "heat": 0.15, "ink": Color(StarThread.INK, 1.0)})
+	m.show_behind_parent = true  # 바늘이 띠 앞에
+	m.visible = false
+	add_child(m)
+	return m
+
+
+## 띠의 머리 = 바늘. 다 돌면 꼬리가 바늘을 따라잡으며 마른다.
+func _sweep() -> void:
+	var now := turned(_t) / TAU
+	var left := clampf(1.0 - (_t - d.turn_grow - d.turn_time) / d.turn_fade, 0.0, 1.0)
+	_brush.visible = now > 0.01 and left > 0.0
+	var m := _brush.material as ShaderMaterial
+	m.set_shader_parameter("age", 1.0 - sqrt(1.0 - now))
+	m.set_shader_parameter("tail", maxf(minf(now, d.turn_brush_long / TAU) * left, 0.01))
+	m.set_shader_parameter("gone", (1.0 - left) * 0.7)
 
 
 ## 순수: age초에 바늘 그늘이 돈 각 (0~TAU). 천천히 떼어 빠르게 돌고 끝에서 멎는다.
@@ -44,6 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _t >= d.turn_grow and _t - delta < d.turn_grow + d.turn_time:  # 다 돌면 그만 친다 (스러지는 그늘은 치지 않음)
 		_cut(turned(_t))
+	_sweep()
 	queue_redraw()
 	if _t >= d.turn_grow + d.turn_time + d.turn_fade:
 		queue_free()
@@ -68,6 +100,7 @@ func _cut(gone: float) -> void:
 			continue
 		hits += 1
 		fresh += 1
+		StarRayFx.burst(en.global_position + Vector2(0, -en.body_radius), d.turn_spark, 0.2)
 		if en.health.is_alive():
 			en.slow(d.turn_slow, d.turn_slow_time)
 			if en.reaction:

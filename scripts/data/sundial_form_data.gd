@@ -26,6 +26,13 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 ## 바늘 뒤로 끌리는 그늘 (해시계 판 그림의 눈금 자리): 벌어지는 각 (라디안), 짙기.
 @export var turn_wake: float = 2.4
 @export var wake_color: Color = Color(1, 1, 1, 0.85)
+## 바늘이 끄는 금빛 붓 띠 (33): 큰 획과 안쪽 가는 획의 자리 (needle_reach의 몫), 큰 획의 반 굵기 (px), 가는 획의 굵기 몫, 띠의 길이 (라디안).
+@export var turn_brush_at: Vector2 = Vector2(0.81, 0.47)
+@export var turn_brush_px: float = 68.0
+@export var turn_brush_thin: float = 0.42
+@export var turn_brush_long: float = 2.0
+## 맞은 졸병마다 짧은 빛살이 닿는 끝 (px).
+@export var turn_spark: float = 62.0
 @export var turn_trails: int = 2
 @export var turn_gap: float = 0.13
 ## 닿은 졸병이 느려지는 정도와 시간 (초), 제자리에서 젖혀지는 크기, 흔들림. 대장·중장은 맞지 않는다 (떼의 몫, 메인 12-26).
