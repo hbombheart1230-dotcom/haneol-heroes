@@ -15,6 +15,18 @@ func reach() -> float:
 	return exit - EDGE - a.height * LIP
 
 
+## 물몸 길이: 화면 뒤끝까지 물이 찬다 (펼친 폴드는 넓다). 뒤쪽 끝은 붓이 마르는 자리라 그만큼 더.
+func body_px() -> float:
+	var back := 0.0
+	for c: Vector2 in _corners():
+		back = maxf(back, (center - c).dot(dir))
+	return maxf((d as WaveFrontData).trail, (back + reach()) / 0.85)
+
+
+func _corners() -> Array[Vector2]:
+	return [area.position, area.end, Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.position.y)]
+
+
 func _lay() -> void:
 	var a := d as WaveFrontData
 	put(center, 0.0, a.height, 0.0, Color(1, 1, 1, 1))
@@ -59,9 +71,9 @@ func _params(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("limit", exit - EDGE)
 	m.set_shader_parameter("rough", a.rough)
 	m.set_shader_parameter("lead", a.lead)
-	m.set_shader_parameter("trail", a.trail)
+	m.set_shader_parameter("trail", body_px())
 	m.set_shader_parameter("swell", a.swell)
 	var far := 0.0  # 가운데에서 가장 먼 구석까지: 영웅이 화면 가에 있어도 물마루가 끊겨 보이지 않게
-	for c: Vector2 in [area.position, area.end, Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.position.y)]:
+	for c: Vector2 in _corners():
 		far = maxf(far, c.distance_to(center))
 	m.set_shader_parameter("half_len", far)
