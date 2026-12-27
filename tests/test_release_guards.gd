@@ -31,6 +31,7 @@ func after_test() -> void:
 		gs.set(k, _saved[k])
 	RunRecords.recording = _recording
 	FullUnlock.rules_override = null
+	HeroUnlock.rules_override = null
 	SettingsFoot.opener = OS.shell_open
 
 
@@ -102,6 +103,7 @@ func test_win_is_on_disk_the_moment_the_boss_falls() -> void:
 
 ## 연출이 끝나 판 끝 기록이 와도 한 번만 적히고, 결과 화면은 처음 이긴 판 그대로.
 func test_finished_win_is_recorded_once() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()  # 새 영웅 줄까지 한 번만 (순서 규칙은 파일에서 끔)
 	var main: Node = await _boss_down()
 	main.state.boss_defeated()
 	assert_int(main.state.result).is_equal(GameState.Result.VICTORY)
