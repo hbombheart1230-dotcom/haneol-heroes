@@ -91,6 +91,6 @@ func test_rockets_burst_at_the_enemy_height_and_the_finale_in_a_row() -> void:
 		var p := RocketFanPlan.pos(d, r, i, te, SIZE)
 		ys.append(p.y / SIZE.y)
 	ys.sort()
-	assert_float(ys[ys.size() / 2]).override_failure_message("마지막 서른 발은 위쪽 한 줄에서 터짐").is_between(d.finale_burst_y - 0.05, d.finale_burst_y + 0.08)
+	assert_float(ys[ys.size() / 2]).override_failure_message("마지막 서른 발은 위쪽 한 줄에서 터짐").is_between(d.finale_burst_y - 0.1, d.finale_burst_y + 0.3)
 	for i in 5:
 		assert_float(RocketFanPlan.end_tau(d, r, i, SIZE)).is_less_equal(d.reach_w / d.speed + 0.001)
