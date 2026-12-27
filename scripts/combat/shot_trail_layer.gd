@@ -133,16 +133,13 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 		_b.wash(p - dir * d.halo_len * 0.45 * k, Vector2(d.halo_len * 0.85, d.halo_width * 0.42 * pulse) * k, dir.angle(), Color(1.0, 0.76, 0.24, 0.95))
 		_b.wash(p - dir * d.halo_len * 0.30 * k, Vector2(d.halo_len * 0.62, d.halo_width * 0.2) * k, dir.angle(), Color(1.0, 0.98, 0.88, 1.0))
 		return
-	var arrow := a.look == null
-	if not arrow or probe_mode == 0:
+	var arrow := a.look == null  # 총알·포탄은 그림이 작고 어두워 종이빛 번짐 그대로
+	if not arrow:
 		_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
 	if tail > 2.0:
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
-	if arrow and probe_mode > 0:
+	if arrow:
 		_paint_streak(a, d, p, dir, k)
-
-
-static var probe_mode := 2
 
 
 ## 화살: 촉 뒤 종이빛 타원 대신 (메인 12-28) 붓 한 획이 몸 밑에 깔려 촉을 밝히고, 깃 뒤로 가는 털이 끌린다.

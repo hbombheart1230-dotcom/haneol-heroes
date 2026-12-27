@@ -1,7 +1,7 @@
 class_name ShotInk
 extends RefCounted
-## 적 탄 보이기 붓 그림 모음 (ShotTrailLayer·LaneStrike 포탄): 그림 한 장마다 InkBatch 하나 — 번짐(WASH), 꼬리(TAIL), 방울(DOT).
-## 차례는 번짐 → 꼬리 → 방울 (그림자·테두리 위에 자취, 그 위에 포탄). flush 한 번에 그리기 호출 최대 셋.
+## 적 탄 보이기 붓 그림 모음 (ShotTrailLayer·LaneStrike 포탄): 그림 한 장마다 InkBatch 하나 — 번짐(WASH), 꼬리(TAIL), 화살 밑획(STROKE), 방울(DOT).
+## 차례는 번짐 → 꼬리 → 밑획 → 방울 (그림자·테두리 위에 자취, 그 위에 포탄). flush 한 번에 그리기 호출 최대 넷.
 
 var _wash := InkBatch.new()
 var _tail := InkBatch.new()

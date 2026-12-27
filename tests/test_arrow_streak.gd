@@ -52,3 +52,28 @@ func test_the_arrow_reads_first() -> void:
 	assert_float(d.streak_len).is_less_equal(120.0 * 1.5)
 	assert_float(d.streak_width).is_less(30.0 * 0.5)
 	assert_float(d.streak_from).is_greater(0.0)
+	assert_float(d.under_width).is_less(30.0 * 0.5)  # 몸 밑 붓 획: 촉(20px)보다 가늘어 촉이 나온다
+
+
+## 타원 대신 밑획은 화살에만 (총알·포탄은 종이빛 번짐 그대로), 답 화살(low_from)에도 없다.
+func test_the_stroke_is_for_arrows_only() -> void:
+	var d := ShotTrailData.default()
+	var l: ShotTrailLayer = auto_free(ShotTrailLayer.new())
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.direction = Vector2.RIGHT
+	a.traveled = 300.0
+	l._paint_shot(a, d)
+	assert_int(l._b._stroke.points.size()).is_equal(4)
+	assert_int(l._b._wash.points.size()).is_equal(4)  # 그림자뿐
+	a.streak = Color(0.5, 0.8, 0.9, 0.95)
+	var hairs := l._b._tail.points.size()
+	l._paint_shot(a, d)
+	assert_int(l._b._tail.points.size() - hairs).is_equal(hairs + 8)  # 먹 자취 + 원소 털 둘
+	var n := l._b._stroke.points.size()
+	a.look = ShotLookData.new()
+	l._paint_shot(a, d)
+	assert_int(l._b._stroke.points.size()).is_equal(n)
+	a.look = null
+	a.low_from = 1.0
+	l._paint_shot(a, d)
+	assert_int(l._b._stroke.points.size()).is_equal(n)
