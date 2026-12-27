@@ -69,6 +69,8 @@ func has_bolt() -> bool:
 ## 회전 속도(라디안/초). true면 방향(dir) 쪽으로 돌려 놓는다 (베기·유성·벼락길).
 @export var decal_spin: float = 0.0
 @export var decal_align: bool = false
+## 1보다 크면 방향(dir) 쪽으로 이만큼 길쭉하게 (그림이 어느 각으로 돌아 있든, VfxLongDecal). 폭은 그대로.
+@export var decal_long: float = 1.0
 ## 그림이 원래 가리키는 방향(도, 0 = 오른쪽). 맞출 때 빼 준다 (번개 그림은 아래 = 90).
 @export var decal_angle_deg: float = 0.0
 ## 붓으로 칠해지지 않고 맞는 칸에 온전히 나온다 (대장 내려찍기처럼 첫 칸에 힘이 있어야 하는 그림, BossBrush.adopt가 건너뜀).

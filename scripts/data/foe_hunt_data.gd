@@ -68,6 +68,9 @@ extends Resource
 @export var level_time: float = 1.4
 @export var words_y: Vector2 = Vector2(0.2, 0.3)
 @export var words_px: Vector2i = Vector2i(38, 92)
+## 어려움·지옥의 첫 싸움에서 바닥이 번져 바뀌는 데 걸리는 초 · 새 바닥의 빛 웅덩이 사이 (px, 화면마다 하나쯤).
+@export var floor_time: float = 0.6
+@export var floor_pool_cell: float = 800.0
 ## 칸 이름: 중장만 오는 칸 · 대장이 있는 칸.
 @export var step_names: PackedStringArray = PackedStringArray(["중장", "대장"])
 ## 적장이 여럿인 칸의 이름 (%s = 앞장선 적장, %d = 나머지 수).

@@ -313,3 +313,29 @@ func test_per_fight_materials_and_paint_ids_do_not_pile_up() -> void:
 	assert_bool(StrokeReveal._vfx.has(ids[0]) and StrokeReveal._adopted.has(ids[0])).is_true()
 	assert_bool(StrokeReveal._vfx.has(ids[1]) or StrokeReveal._adopted.has(ids[1])).is_false()
 	StrokeReveal.register(null)
+
+
+## 끝없는 구간 (대장 둘 + 중장): 다른 대장의 제어 동안 협공은 기다리고, 협공이 도는 동안 짝 아닌 대장은 제어를 미룬다.
+func test_a_pincer_and_another_commanders_control_never_overlap() -> void:
+	_two()
+	var c := _foe("tsushima_1419", Vector2(-200, 0))
+	var pairs := FoePairs.attach(sp)
+	pairs.set_physics_process(false)
+	pairs.pair(a, c)
+	pairs.left = 0.0
+	b.attack.data = _atk(true)
+	b.attack.state = EnemyAttack.State.WINDUP
+	pairs.tick(0.1)
+	assert_bool(pairs.live()).override_failure_message("다른 대장이 제어를 겨누는데 협공이 시작됐다").is_false()
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(FoeHuntControl.pincer_waits(a, c)).is_false()
+	assert_bool(FoeHuntControl.mate_aims_big(b)).is_false()
+	pairs.step = FoePairs.Step.HERD
+	assert_bool(FoeHuntControl.mate_aims_big(b)).is_true()
+	assert_bool(FoeHuntControl.mate_aims_big(a)).override_failure_message("짝인 대장은 제 협공에 막히지 않는다").is_false()
+	b.attack.patterns = [_atk(true), _atk(false)] as Array[EnemyAttackData]
+	assert_bool(FoeHuntControl.defers(b)).is_true()
+	b.attack.data = _atk(false)
+	assert_bool(FoeHuntControl.defers(b)).override_failure_message("제어 아닌 기술까지 막았다").is_false()
+	FoeHunt._active = false
+	assert_bool(FoeHuntControl.pincer_waits(a, c)).is_false()

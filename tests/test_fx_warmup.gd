@@ -245,6 +245,18 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	layer.free()
 
 
+## 도끼가 가른 땅(33)은 갈로한이 나오는 판에서만 데운다.
+func test_axe_split_warms_only_for_galohan() -> void:
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).not_contains([AxeSplitFx.SHADER])
+	var galo: Array = FxWarmup.collect([load("res://data/enemies/boss_general.tres")])["flow"]
+	assert_array(galo).contains([AxeSplitFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.flow = [AxeSplitFx.SHADER]
+	add_child(layer)
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is AxeSplitFx).size()).is_equal(1)
+	layer.free()
+
+
 ## 읽기 고리를 끊으려고 처음 쓸 때 읽게 바꾼 넷 (30)도 판 시작에 읽어 둔다: 싸우는 중 처음 읽지 않게.
 func test_cycle_breaking_loads_are_warmed_at_start() -> void:
 	var paths := FxWarmup.lazy_paths()

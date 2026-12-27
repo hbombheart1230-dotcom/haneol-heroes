@@ -7,13 +7,14 @@ extends Resource
 @export_multiline var description: String = ""
 ## 패 화면의 한 줄 (30, 사용자 12-25 "너무 빽빽해. 이걸 언제 다 읽어"): 공백 빼고 12자 안, 무엇이 달라지는지만. 자세한 글은 description.
 @export var line: String = ""
-## 패의 큰 말 한마디 ("더 넓게", "세 번 더"). 완성(auto)이면 여섯째 장에 적히는 말.
+## 패의 큰 말 한마디 ("더 넓게", "세 번 더"). 완성(auto)이 저절로 붙는 칸이면 마지막 장에 적히는 말.
 @export var word: String = ""
 ## 큰 말 위에 작게 적는 이름 (비면 그 패가 건드리는 기술의 이름).
 @export var who: String = ""
 ## 두 줄 셈 (SkillRows): wide = 넓게, many = 많이. 비면 기술 패가 아님.
 @export var row: StringName = &""
-## 켜면 고르지 않는다: 그 기술의 넓게 셋 + 많이 셋이 차는 순간 저절로 붙는다.
+## 그 기술의 완성. 변형(side) 둘이 있는 칸에서는 저절로 안 붙고 변형을 고를 때 바탕으로 함께 얹힌다 (side가 있으면 그 변형 자신).
+## 변형이 없는 칸에서만 넓게·많이가 다 차는 순간 저절로 붙는다.
 @export var auto: bool = false
 ## 인장에 그릴 아이콘 (없으면 color 원 + 제목 첫 글자).
 @export var icon: Texture2D
@@ -25,7 +26,7 @@ extends Resource
 ## 갈래 (UpgradePool.branches의 BranchDef.id, 사용자 12-08 카드 개편 '가'). 비면 공용 (발놀림·막기 등).
 @export var branch: StringName = &""
 @export var mods: Array[StatMod] = []
-## 변형(side)을 직접 골랐을 때만 mods 위에 더 얹는 값 (32, 메인 12-26: 저절로 붙는 쪽을 골라도 아무 일 없으면 쓸모없는 패). 저절로 붙을 때는 안 얹는다.
+## 변형(side)을 골랐을 때 mods 위에 더 얹는 값 (32).
 @export var chosen_mods: Array[StatMod] = []
 ## 이 성장이 건드린 기술의 이펙트 강화 단계를 얼마나 올리는지 (큰 변형은 크게).
 @export var vfx_level_gain: int = 1

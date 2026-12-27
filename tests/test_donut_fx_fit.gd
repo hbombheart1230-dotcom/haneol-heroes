@@ -32,7 +32,9 @@ func _donuts(path: String) -> Array:
 func _radius(fx: EnemyFxSet, d: EnemyAttackData) -> float:
 	var k := fx.boost()
 	var v := BossElementFx.donut_fit(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT), d, k)
-	var pl := FxCoverage.plan(v, 0, d.radius * maxf(k, 1.0), SkillStageFeel.get_default(), VIEW_W)
+	var p := {"strip": false, "fit": d.radius}
+	v = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.IMPACT, v, p)
+	var pl := FxCoverage.plan(v, 0, float(p["fit"]) * (1.0 if p.get("keep_size", false) else maxf(k, 1.0)), SkillStageFeel.get_default(), VIEW_W)
 	return float(pl["size"]) * 0.5 * BossBrush.grow_of(v, float(pl["grow"]))
 
 
@@ -45,6 +47,16 @@ func test_horn_rings_in_the_hit_band() -> void:
 			var r := _radius(e.attack_fx, d)
 			assert_float(r * 0.89).override_failure_message(n).is_equal_approx(d.radius, 2.0)
 			assert_float(r * 0.52).override_failure_message(n).is_greater(d.ring_inner)
+
+
+## 그림을 판정 크기로 묶는 무대 원소(snug)에서도 고리는 맞는 띠 끝까지 (12-27 검토: 세기를 두 번 나눠 320이 246이 됐다).
+func test_silla_shaman_ring_with_the_stage_element() -> void:
+	EnemyFxSet.stage_now = (load("res://data/stages/silla_relief_400.tres") as StageTheme).element
+	assert_bool(EnemyFxSet.stage_now.snug).is_true()
+	var e := load("res://data/enemies/silla_shaman.tres") as EnemyData
+	for d: EnemyAttackData in _donuts("res://data/enemies/silla_shaman.tres"):
+		assert_float(_radius(e.attack_fx, d) * 0.89).is_equal_approx(d.radius, 2.0)
+	EnemyFxSet.stage_now = null
 
 
 func test_oshiwake_second_ripple_in_the_hit_band() -> void:

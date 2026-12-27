@@ -161,6 +161,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
 		found["flow"].append(TideBandFx.SHADER)
+	if r is BossHitData and (r as BossHitData).split and not found["flow"].has(AxeSplitFx.SHADER):  # 도끼가 가른 땅 (33): 갈로한이 나오는 판만
+		found["flow"].append(AxeSplitFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
@@ -172,6 +174,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossFrameData:  # 필살에 맞은 영웅을 휩싸는 불길 (PilsalResult, 모든 대장)
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is RoadFxData and (r as RoadFxData).solid > 0.0 and not found["flow"].has(IceSpikes.DRY):  # 이만주 내려찍기의 마른 붓 송곳 (33)
+		found["flow"].append(IceSpikes.DRY)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.SWALLOW and not found["flow"].has(FrogTongue.SHADER):  # 오이당 혀 (30)
