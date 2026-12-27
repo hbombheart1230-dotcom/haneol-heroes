@@ -30,7 +30,7 @@ var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 �
 
 
 ## 이 자리의 땅에 쿵 하나 (아직 남아 있으면 그 땅이 다시 울린다: 거듭 쿵·되찍기가 같은 금). fx가 없으면 아무 일도 안 한다.
-static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int) -> GwQuakeGround:
+static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int, loose: bool = false) -> GwQuakeGround:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var decals := _decals()
@@ -40,7 +40,7 @@ static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int)
 		g = GwQuakeGround.new()
 		g.center = at
 		g.reach = hit_reach
-		g._dress(clampi(stage, 0, STAGES - 1))
+		g._dress(clampi(stage, 0, STAGES - 1), loose)
 		host.add_child(g)
 		if decals:  # 도장보다 먼저 그린다
 			g.z_as_relative = decals.z_as_relative
@@ -116,13 +116,15 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-func _dress(stage: int) -> void:
+## loose = 번지는 땅의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	m.set_shader_parameter("reach", reach)
 	mark = VfxRng.f()
 	m.set_shader_parameter("seed", mark)
+	m.set_shader_parameter("loose", 1.0 if loose else 0.0)
 	m.set_shader_parameter("hold", HOLD)
 	m.set_shader_parameter("power", 0.85 + 0.12 * stage)
 	material = m

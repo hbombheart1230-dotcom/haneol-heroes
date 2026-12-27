@@ -30,13 +30,13 @@ func _site(c: Vector2i) -> Vector2:
 	var a := Vector3(fposmod(px * 0.1031, 1.0), fposmod(py * 0.103, 1.0), fposmod(px * 0.0973, 1.0))
 	a += Vector3.ONE * a.dot(Vector3(a.y, a.z, a.x) + Vector3.ONE * 33.33)
 	var in_cell := Vector2(absf(fposmod((a.x + a.y) * a.z, 1.0) * 2.0 - 1.0), absf(fposmod((a.x + a.z) * a.y, 1.0) * 2.0 - 1.0))  # 접어서 잇는다: 0과 1의 사이를 넘는 작은 어긋남에 칸이 튀지 않게
-	return (Vector2(c) + Vector2.ONE * 0.12 + 0.76 * in_cell - Vector2.ONE * _seed * 19.0) * CELL
+	return (Vector2(c) + Vector2(0.25 + 0.5 * posmod(c.y, 2), 0.25) + 0.5 * in_cell - Vector2.ONE * _seed * 19.0) * CELL  # 한 줄 걸러 반 칸 어긋난다 (네모 칸이 안 생기게)
 
 
 ## 가운데가 안쪽 near ~ 바깥 far (px) 사이인 칸들.
 func between(near: float, far: float) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var from := Vector2i((Vector2.ONE * _seed * 19.0 - Vector2.ONE * far / CELL).floor()) - Vector2i.ONE
+	var from := Vector2i((Vector2.ONE * _seed * 19.0 - Vector2.ONE * far / CELL).floor()) - Vector2i(2, 1)
 	var to := Vector2i((Vector2.ONE * _seed * 19.0 + Vector2.ONE * far / CELL).ceil())
 	for y in range(from.y, to.y + 1):
 		for x in range(from.x, to.x + 1):

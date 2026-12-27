@@ -17,6 +17,7 @@ uniform float sink = 0.0;                  // 기운 몫
 uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
+uniform float loose = 0.0;                 // 1 = 번지는 땅의 칸 (GwQuakeCells와 같은 셈). 0장·완성·깊은 옥새는 0 = 29의 칸 그대로
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);
@@ -31,12 +32,19 @@ float h1(float v) {
 	return fract(sin(v) * 43758.5453);
 }
 
+// 번지는 땅의 칸 줄은 하나 걸러 반 칸 어긋난다: 바둑판으로 놓으면 금이 직각으로 만나 네모 칸이 보였다 (메인 12-28)
+float shift(float row) {
+	return loose > 0.5 ? 0.5 * mod(row, 2.0) : 0.0;
+}
+
 vec2 spot(vec2 c) {
-	// GwQuakeCells.site와 같은 셈: 큰 수의 sin은 기기마다 달라 셈으로 되짚을 수 없었다 (33)
-	vec2 at = c + seed * vec2(37.7, 17.3);
-	vec3 a = fract(at.xyx * vec3(0.1031, 0.103, 0.0973));
-	a += dot(a, a.yzx + 33.33);
-	return 0.12 + 0.76 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0);  // 접어서 잇는다: 셈의 끝자리가 달라도 칸이 튀지 않게
+	if (loose > 0.5) {  // GwQuakeCells.site와 같은 셈: 큰 수의 sin은 기기마다 달라 셈으로 되짚을 수 없었다 (33)
+		vec2 at = c + seed * vec2(37.7, 17.3);
+		vec3 a = fract(at.xyx * vec3(0.1031, 0.103, 0.0973));
+		a += dot(a, a.yzx + 33.33);
+		return 0.25 + 0.5 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0) + vec2(shift(c.y), 0.0);  // 접어서 잇는다: 셈의 끝자리가 달라도 칸이 튀지 않게
+	}
+	return 0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
 }
 
 float leap(float t, float len) {
@@ -104,7 +112,8 @@ void fragment() {
 			vec4 a = vec4(0.0);  // 이 판: 여기서 그 가운데까지 px, 판 번호
 			vec4 b = vec4(0.0);  // 이웃 판
 			for (int i = 0; i < 9; i++) {
-				vec2 c = g + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+				float row = g.y + float(i / 3) - 1.0;
+				vec2 c = vec2(floor(u.x - shift(row)) + float(i % 3) - 1.0, row);
 				vec2 v = (c + spot(c) - u) * vec2(cell, cell * 0.8);
 				float d = dot(v, v);
 				if (d < f1) {
