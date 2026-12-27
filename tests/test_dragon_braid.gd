@@ -326,3 +326,11 @@ func test_every_tip_stands_out_near_the_reach() -> void:
 				for i in fx.n:
 					var r: float = _tip(fx, i).length() / reach
 					assert_float(r).override_failure_message("넓게 %d 마리 %d 머리 %d 반지름 %.2f" % [wide, beats, i, r]).is_between(0.7, 1.2)
+
+
+## 12-28: 머리 네 모서리는 곱하지 않은 그대로 (draw_set_transform이 이미 걸려 있어 또 곱하면 머리가 목에서 두 배로 떨어졌다).
+func test_head_quad_is_not_transformed_twice() -> void:
+	var r := Rect2(Vector2(-12, -8), Vector2(40, 16))
+	var q := YiDragonBraid.quad(r)
+	assert_array(Array(q)).is_equal([Vector2(-12, -8), Vector2(28, -8), Vector2(28, 8), Vector2(-12, 8)])
+

@@ -356,6 +356,11 @@ func head_turn(i: int, h: float) -> float:
 	return lerp_angle(way, ahead, smoothstep(0.3, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
 
 
+## 머리 그림 네 모서리 (그대로: 변환은 draw_set_transform이 한다).
+static func quad(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
 func _head(on: Node2D, i: int, col: Color) -> void:
 	var h := strand_p(i, _t)
 	if h <= 0.0:
@@ -372,7 +377,6 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		at = at.lerp(line_at(lunge_u(q)), m)
 		turn = lerp_angle(turn, line_way(lunge_u(q)).angle(), m)
 		s = s.lerp(data.head_size * braid.bite_head, smoothstep(0.2, 1.0, q)) if i == 0 else s * lerpf(1.0, 0.6, m)
-	var xf := Transform2D(turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]), 0.0, at)
 	on.draw_set_transform(at, turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size
@@ -382,7 +386,7 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
 	else:  # 둘째부터는 색표 가닥 번호를 UV에 실어 같은 그림에 다른 색 (셰이더 strands)
 		var r := Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s)
-		var pts := PackedVector2Array([xf * r.position, xf * Vector2(r.end.x, r.position.y), xf * r.end, xf * Vector2(r.position.x, r.end.y)])
+		var pts := quad(r)  # 위 draw_set_transform이 이미 걸려 있다: 모서리를 또 곱하면 머리가 두 배로 밀려 목에서 떨어진다 (12-28)
 		var uvs := PackedVector2Array([Vector2(0, i + 0.01), Vector2(1, i + 0.01), Vector2(1, i + 0.99), Vector2(0, i + 0.99)])
 		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pts, PackedColorArray([col, col, col, col]), uvs, PackedInt32Array(),
 			PackedFloat32Array(), data.head_tex.get_rid())
