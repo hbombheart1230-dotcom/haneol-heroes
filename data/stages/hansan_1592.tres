@@ -49,7 +49,7 @@
 [ext_resource type="Resource" path="res://data/stages/occluders/hansan_1592.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/hansan_1592.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/hansan_crane_wing.tres" id="sp_setpiece"]
-[ext_resource type="Resource" path="res://data/vfx/element/waki_wind_troop.tres" id="stage_element"]
+[ext_resource type="Resource" path="res://data/vfx/element/waki_dry_troop.tres" id="stage_element"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")

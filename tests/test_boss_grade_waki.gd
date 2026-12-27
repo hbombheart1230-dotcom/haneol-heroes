@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func _wind() -> BossElementSet:
-	return load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	return load("res://data/vfx/element/waki_dry.tres") as BossElementSet
 
 
 func test_combo_and_flag_radius_match_grade() -> void:
