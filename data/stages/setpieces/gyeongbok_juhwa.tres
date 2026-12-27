@@ -3,8 +3,26 @@
 ; 경복궁 1433 역사 장면 (12-16 안 가): 군기감 주화(走火, 신기전의 앞 이름) 일제 발사. 마지막 물결 시작 뒤 한 번, 불화살 다발 넷.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gyeongbok_juhwa.tres" id="3_show"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/juhwa_fan.tres" id="3_show"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_fan.gd" id="5_fan"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="6_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/gyeongbok_juhwa.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Fan"]
+script = ExtResource("5_fan")
+points = PackedVector2Array(0.5, 1.06)
+from_u = -1.5
+to_u = -0.6
+spread = 0.3
+reach = 1.7
+from_deg = -168.0
+to_deg = -12.0
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("6_st")]([SubResource("Fan")])
+fell_dir = Vector2(0, -1)
 
 [resource]
 script = ExtResource("1_ev")
@@ -12,7 +30,7 @@ trigger = 2
 trigger_delay = 1.5
 hush_time = 2.0
 commander_scale = 0.5
-warn_time = 1.5
+warn_time = 2.0
 hero_damage = 0
 side = 0
 hits = 0
@@ -32,6 +50,7 @@ enemy_push = 0.0
 strike_sfx = &"mat_fire"
 strike_pitch = 0.9
 strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "주화 일제 발사"

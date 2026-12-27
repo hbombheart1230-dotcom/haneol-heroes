@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RocketFanSceneData" format=3]
+
+; 경복궁 1433 주화 부채 (33): 쓸어 가는 부채 54발 + 마지막 한꺼번에 30발. 대는 먹 획, 불꼬리는 brush_splat, 연기는 ink_wash. 새 그림 없음.
+[ext_resource type="Script" path="res://scripts/data/rocket_fan_scene_data.gd" id="1_r"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_wash"]
+
+[resource]
+script = ExtResource("1_r")
+hold = 0.033
+rocket_tex = ExtResource("2_line")
+flame_tex = ExtResource("3_splat")
+smoke_tex = ExtResource("4_wash")
