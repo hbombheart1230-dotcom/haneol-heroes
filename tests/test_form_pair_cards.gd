@@ -140,47 +140,35 @@ func test_a_special_hand_is_the_usual_size() -> void:
 			assert_str(c.head_text()).contains("해룡참")
 
 
-## 변형은 구리 바탕, 짝패는 밝은 노란 금 바탕, 평소 패는 검은 옻칠에 상아 이름 (금색은 특별한 패만, 12-27).
-func test_tier_colours_tell_forms_and_pairs_apart() -> void:
+## 등급 색 (12-27 사용자: 29까지 쓰던 그대로): 일반 하양 · 기술 파랑 · 짝패 노랑 · 변형 구리, 이름 글씨는 모두 금색, 아래 띠는 한 마디.
+func test_tier_colours_tell_the_four_kinds_apart() -> void:
 	var c := _cards("yi_sun_sin", Vector2(720, 1600))
 	var d := CardTierData.get_default()
-	var form := _form(&"tap", FormPairUiData.SWEEP)
-	var pair := _pair(&"dash", &"charge")
-	var plain := c.build.hero.upgrade_pool.upgrades[0]
-	c.open([form, pair, plain] as Array[UpgradeDef], false, {})
-	var cols: Array = c.choices.map(func(u: UpgradeDef) -> Color:
-		return UpgradeCardLayout.rows(c, u, c.card_rect(0)).filter(func(x: Dictionary) -> bool: return x["role"] == UpgradeCardLayout.Role.NAME)[0]["color"])
-	assert_array(cols).is_equal([d.name_color(CardTier.Tier.MAJOR), d.name_color(CardTier.Tier.PAIR), UiStyle.PAPER])
-	var fills: Array = c.choices.map(func(u: UpgradeDef) -> Color: return d.fill_of(c.tier_of(u)))
-	assert_that(fills[2]).is_equal(UiStyle.LACQUER)
-	assert_float(fills[1].get_luminance() - fills[0].get_luminance()).is_greater(0.3)  # 멀리서도 밝기부터 갈린다
-	assert_float(fills[0].get_luminance() - fills[2].get_luminance()).is_greater(0.1)
-	for t: int in [CardTier.Tier.COMMON, CardTier.Tier.SKILL, CardTier.Tier.PAIR, CardTier.Tier.MAJOR]:  # 글씨가 바탕 위에서 읽힌다 (대비 4.5)
-		for ink: Color in [d.name_color(t), d.body_color(t)]:
-			var a := ink.srgb_to_linear().get_luminance() + 0.05
-			var b := d.fill_of(t).srgb_to_linear().get_luminance() + 0.05
-			assert_float(maxf(a, b) / minf(a, b)).is_greater(4.5)
-	assert_that(CardTier.tint(plain, UiStyle.PAPER)).is_equal(UiStyle.PAPER)
+	var plain := {}
+	for u in c.build.hero.upgrade_pool.upgrades:
+		plain[u.id] = u
+	var hand: Array[UpgradeDef] = [plain[&"swift"], plain[&"haeryong_wide"], _pair(&"dash", &"charge"), _form(&"tap", FormPairUiData.SWEEP)]
+	c.open(hand, false, {})
+	assert_array(hand.map(func(u: UpgradeDef) -> String: return CardTier.name_band_text(200.0, c.tier_of(u), "")[0])).is_equal(["일반", "기술", "짝패", "변형"])
+	assert_array(hand.map(func(u: UpgradeDef) -> Color: return d.color_of(c.tier_of(u)))).is_equal(
+		[Color(0.92, 0.91, 0.86), Color(0.43, 0.67, 1.0), Color(1.0, 0.84, 0.25), Color(0.69, 0.47, 0.27)])
+	assert_int(CardTier.of(FillerCard.new(), false, null)).is_equal(CardTier.Tier.COMMON)
+	assert_int(c.tier_of(plain[&"haeil_fast"])).is_equal(CardTier.Tier.COMMON)  # 줄을 채우지 않는 충전 패
+	for u in hand:
+		for x in UpgradeCardLayout.rows(c, u, c.card_rect(0)):
+			assert_that(x["color"]).is_equal(UiStyle.GOLD if x["role"] == UpgradeCardLayout.Role.NAME else UiStyle.PAPER)
 
 
-## 동그란 표시는 그림 안쪽에 통째로 들어온다 (모서리 밖으로 나가 패 테에 닿지 않게).
-func test_the_round_mark_stays_inside_the_picture() -> void:
-	var d := CardTierData.get_default()
-	var r := Rect2(10, 20, 184, 184)
-	var reach := r.size.x * d.badge_r / (1.0 - d.art_trim * 2.0)
-	var gap := r.end - FormPairArt.badge_center(r) - Vector2(reach, reach)
-	assert_float(gap.x).is_between(6.0, 8.0)
-	assert_float(gap.y).is_between(6.0, 8.0)
-
-
-## 채움 패(약초 · 방패)와 기술 패의 그림에는 동그란 표시가 없다: 빈 고리를 그리지 않게.
-func test_only_marked_pictures_get_a_round_mark() -> void:
-	assert_bool(FormPairArt.has_mark(FillerCard.new())).is_false()
-	for u: UpgradeDef in (load("res://data/heroes/yi_sun_sin.tres") as HeroData).upgrade_pool.upgrades:
-		if u.id in [&"swift", &"blade", &"vitality"]:
-			assert_bool(FormPairArt.has_mark(u)).override_failure_message(String(u.id)).is_true()
-		elif u.id == &"haeryong_wide":
-			assert_bool(FormPairArt.has_mark(u)).is_false()
+## 글과 점은 맨 아래 이름 띠를 덮지 않는다.
+func test_words_stay_above_the_name_band() -> void:
+	var c := _cards("yi_sun_sin", Vector2(720, 1600))
+	var band := CardTierData.get_default().name_band_px + c.bottom_pad - 6.0
+	for u in c.build.hero.upgrade_pool.upgrades + ([_pair(&"dash", &"charge"), _form(&"tap", FormPairUiData.SWEEP)] as Array[UpgradeDef]):
+		c.open([u, u, u] as Array[UpgradeDef], false, {})
+		var r := c.card_rect(0)
+		var top := r.end.y - band - (UpgradeCards.DOT_R * 2.0 if UpgradeCardLayout.has_dots(u) else 0.0)
+		for x in UpgradeCardLayout.rows(c, u, r):
+			assert_float((x["box"] as Rect2).end.y).override_failure_message("%s '%s'" % [u.id, x["text"]]).is_less_equal(top)
 
 
 ## 쌓인 패를 합쳐 여러 칸이 차는 손은 제목이 그렇다고 말하고, 폰 폭 한 줄에 들어간다. 변형 손의 제목은 그대로.

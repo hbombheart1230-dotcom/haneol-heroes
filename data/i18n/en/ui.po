@@ -899,8 +899,8 @@ msgid "지옥"
 msgstr "Hell"
 
 #: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
-msgid "솜씨"
-msgstr "Skill"
+msgid "일반"
+msgstr "Common"
 
 #: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
 msgid "짝"
@@ -1811,3 +1811,7 @@ msgstr "Strike one foe"
 #: scripts/ui/rush_worn.gd
 msgid "변형"
 msgstr "Form"
+
+#: data/ui/card_tier.tres
+msgid "짝패"
+msgstr "Pair"

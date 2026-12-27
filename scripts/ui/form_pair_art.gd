@@ -50,7 +50,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	if own:
 		var clip := rounded(r)
 		_piece(c, own, Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.position), clip, _shade(1.0, a))
-		_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.MAJOR if is_form(u) else CardTier.Tier.PAIR), a))
+		_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR if is_form(u) else CardTier.Tier.PAIR), a))
 		return true
 	if is_form(u):
 		var sk := skill_at(b, u.form_of)
@@ -66,41 +66,6 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	else:
 		return false
 	return true
-
-
-## 평소 패 그림: 그림에 새겨진 금테를 잘라 내고 edge 테를 두른다. badge = 오른쪽 아래 동그란 표시가 있는 그림 (금 고리를 벗겨 그림 안쪽으로 들여 다시 얹는다, 밑자리는 왼쪽 아래 그림을 뒤집어 메운다).
-static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color, badge: bool) -> void:
-	var d := CardTierData.get_default()
-	var size := r.size / (1.0 - d.art_trim * 2.0)
-	var at := r.position - size * d.art_trim
-	var xf := Transform2D(Vector2(size.x, 0), Vector2(0, size.y), at)
-	var clip := rounded(r)
-	_piece(c, tex, xf, clip, _shade(1.0, a))
-	_edge(c, clip, Color(edge, a))
-	if badge:
-		var move := badge_center(r) - (at + size * d.badge_at)
-		var ring := PackedVector2Array()
-		var under := PackedVector2Array()
-		for i in CUT_STEPS:
-			var dir := Vector2.from_angle(TAU * i / CUT_STEPS)
-			ring.append(at + size * (d.badge_at + dir * d.badge_r) + move)
-			under.append(at + size * (d.badge_at + dir * d.badge_cover))
-		var flip := Transform2D(Vector2(-size.x, 0), Vector2(0, size.y), at + Vector2(size.x, 0))
-		for poly in Geometry2D.intersect_polygons(under, clip):
-			_piece(c, tex, flip, poly, _shade(1.0, a))
-		_piece(c, tex, xf.translated(move), ring, _shade(1.0, a))
-		_edge(c, ring, Color(edge, a))
-
-
-## 고르는 화면의 평소 패 그림에 동그란 표시가 있나: 기술 패는 기술 단추 그림이라 없고, 채움 패(약초 · 방패)의 그림에도 없다.
-static func has_mark(u: UpgradeDef) -> bool:
-	return u.row == &"" and not u is FillerCard
-
-
-## 동그란 표시의 가운데: 가장자리가 그림의 오른쪽·아래 테에서 badge_inset만큼 안쪽.
-static func badge_center(r: Rect2) -> Vector2:
-	var d := CardTierData.get_default()
-	return r.end - r.size * (d.badge_inset + d.badge_r / (1.0 - d.art_trim * 2.0))
 
 
 static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float, tint: Color) -> void:
@@ -119,7 +84,7 @@ static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a:
 		var tex := InkPaint.ARROW_HEAD
 		_piece(c, tex, _strip(r.position + r.size * d.focus_from, r.position + r.size * d.focus_to, d.focus_width * r.size.x), clip,
 			Color(tint, d.focus_alpha * a), Transform2D().scaled(Vector2.ONE / tex.get_size()) * _strip(SLASH_FROM, SLASH_TO, SLASH_WIDE))
-	_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.MAJOR), a))
+	_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR), a))
 
 
 static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: float) -> void:
@@ -142,7 +107,7 @@ static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: fl
 	_ribbon(lines, cut, d.cut_px * 2.2, Color(UiStyle.INK, a))
 	_ribbon(lines, cut, d.cut_px, Color(col, a))
 	lines.flush(c)
-	_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.PAIR), a))
+	_edge(c, clip, Color(col, a))
 
 
 ## 두 그림이 맞물리는 물결 (위 → 아래).

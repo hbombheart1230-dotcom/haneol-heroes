@@ -1,7 +1,7 @@
 class_name UpgradeCards
 extends Control
 ## 강화 고르기 카드 (화면 좌표): 가운데에 카드 셋 — 맨 위 종류 띠(우리말 한 낱말·종류 색), 그림, 기술 이름,
-## 패 이름(붓글씨), 바뀌는 값 "지금 → 고른 뒤"(UpgradeReadout, 금색 숫자), 몇 단계인지. 변형은 구리 바탕, 짝패는 노란 금 바탕 (CardTierData.fills).
+## 패 이름(붓글씨), 바뀌는 값 "지금 → 고른 뒤"(UpgradeReadout, 금색 숫자), 몇 단계인지. 테두리와 맨 아래 이름 띠는 등급 색 (CardTier).
 ## 카드를 눌렀다 떼면 고른다 (누른 카드와 뗀 카드가 같아야). 열린 직후 잠깐은 누름을 받지 않는다 (싸우다 잘못 누름 방지).
 ## 고르는 규칙·게임 멈춤은 SealChoice가 한다. 여기는 그리기와 누름만.
 
@@ -211,7 +211,10 @@ func _draw() -> void:
 			headline, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	var frames := InkBatch.new()  # 패 셋의 바탕·테두리는 한 번에
 	for i in choices.size():
-		UpgradeCardFrame.card(self, frames, _card_box(i, k), tier_of(choices[i]), _completes(choices[i]), k)
+		var fr := _card_box(i, k)
+		var t := tier_of(choices[i])
+		CardTier.draw_glow(self, fr, t, k)  # 등급 빛 (일반은 없음)
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTierData.get_default().color_of(t), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
@@ -276,26 +279,20 @@ func _draw_card(i: int, k: float) -> void:
 	var pic := icon_of(u)
 	if FormPairArt.draw(self, build, u, ir, k):
 		pass
-	elif pic:  # 새겨진 금테는 잘라 내고 가라앉은 테로 (금색은 변형·짝패만, 12-27)
-		var td := CardTierData.get_default()
-		FormPairArt.plain(self, pic, ir, k, td.complete_edge if _completes(u) else td.plain_edge, not major and FormPairArt.has_mark(u))
+	elif pic:
+		draw_texture_rect(pic, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
 		InkPaint.wash(self, ir.get_center(), ir.size.x * 0.42, Color(Ink.PAPER, k))
 		UiStyle.text(self, UiStyle.TITLE_FONT, ir.get_center() + Vector2(-ir.size.x * 0.5, ir.size.x * 0.17), Loc.t(u.title).split(" · ")[-1].left(1),
 			int(ir.size.x * 0.45), Color(u.color.darkened(0.3), k), ir.size.x, Color(0, 0, 0, 0.0), 0)
-	var halo := CardTierData.get_default().halo_of(tier_of(u))
 	for it in UpgradeCardLayout.rows(self, u, r):
-		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], halo, 6)
+		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], Color(0, 0, 0, 0.9 * k), 6)
 	if UpgradeCardLayout.has_dots(u):
 		_draw_dots(r, u, k)
+	CardTier.draw_name_band(self, r, tier_of(u), "", bottom_pad, k)  # 아래 이름 띠: 일반 · 기술 · 변형 · 짝패
 	var pair := pair_of(u)
 	if pair:
 		_draw_pair(r, pair, k)
-
-
-## 고르면 기술이 완성되는 여섯째 장인가.
-func _completes(u: UpgradeDef) -> bool:
-	return SkillRows.completes(build, u, steps_of(u))
 
 
 ## 기술 패는 기술 단추와 같은 그림, 나머지는 제 그림.
@@ -306,7 +303,7 @@ func icon_of(u: UpgradeDef) -> Texture2D:
 
 ## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
 func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
-	var y := r.end.y - bottom_pad - DOT_R
+	var y := r.end.y - bottom_pad - CardTierData.get_default().name_band_px - DOT_R  # 이름 띠 바로 위
 	var sk := SkillRows.skill_of(build, u)
 	if sk == null:
 		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
@@ -389,12 +386,3 @@ func values_of(u: UpgradeDef) -> Array[Dictionary]:
 ## 고르기 전 미리 보기 줄 (UpgradeCardHints).
 func hints_of(u: UpgradeDef) -> PackedStringArray:
 	return UpgradeCardHints.lines(u, build, stacks, steps_of(u), major)
-
-
-## 패 맨 아래 단계 글 (한 단계뿐인 패는 빈 글).
-func level_text(u: UpgradeDef) -> String:
-	if u.max_stacks <= 1:
-		return ""
-	var have := int(stacks.get(u.id, 0))
-	var to := mini(have + gain, _top(u))
-	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)

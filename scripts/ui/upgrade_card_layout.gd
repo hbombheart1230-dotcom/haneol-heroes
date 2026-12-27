@@ -58,23 +58,20 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	var who: String = u.who if u.who != "" else (sk.display_name if sk else Loc.t(u.title).split(" · ")[-1])  # 옮긴 뒤에 자른다 (잘라 놓으면 영어에서 안 옮겨짐)
 	var end := SkillRows.finish_of(c.build, u) if SkillRows.completes(c.build, u, c.steps_of(u)) else null
 	var word: String = end.word if end else (u.word if u.word != "" else (u.line if u.line != "" else u.description))
-	var t := c.tier_of(u)
-	var name_col := CardTierData.get_default().name_color(t)
-	var body := CardTierData.get_default().body_color(t)
-	var parts := [[Role.SKILL, Loc.t(who), UiStyle.BODY_FONT, c.skill_px, body, 1],
-		[Role.NAME, Loc.t(word, Loc.CARD).replace("\n", " "), UiStyle.TITLE_FONT, c.name_px, name_col, 2]]
+	var parts := [[Role.SKILL, Loc.t(who), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1],
+		[Role.NAME, Loc.t(word, Loc.CARD).replace("\n", " "), UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, 2]]
 	var d := FormPairUiData.get_default()
 	if FormPairArt.is_form(u):  # 변형: 어느 쪽인지 · 이름 · 한 줄
-		parts = [[Role.SKILL, Loc.t(d.side_word(u.side)), UiStyle.BODY_FONT, c.skill_px, body, 1]]
+		parts = [[Role.SKILL, Loc.t(d.side_word(u.side)), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1]]
 	elif FormPairArt.is_pair(u):  # 짝패: 두 기술 · 이름 · 한 줄
 		var both := PackedStringArray()
 		for slot in u.pair:
 			var s := FormPairArt.skill_at(c.build, slot)
 			both.append(Loc.t(s.display_name) if s else "")
-		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, body, 1]]
+		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1]]
 	if FormPairArt.special(u):
-		parts.append_array([[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, d.pair_name_px, name_col, 1],
-			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, body, 1]])
+		parts.append_array([[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, d.pair_name_px, UiStyle.GOLD, 1],
+			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, UiStyle.PAPER, 1]])
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
 		if p[0] == Role.SKILL and FormPairArt.is_pair(u) and (fit[1] < d.pair_who_min_px or fit[0].size() > 1):
@@ -99,11 +96,12 @@ static func has_dots(u: UpgradeDef) -> bool:
 	return u.max_stacks > 1 and not FormPairArt.special(u)
 
 
-## 이 패의 글이 다 들어가는 높이 (단계 글 위로 level_gap만큼 띄움).
+## 이 패의 글이 다 들어가는 높이 (점과 이름 띠 위로 level_gap만큼 띄움).
 static func needed_height(c: UpgradeCards, u: UpgradeDef, width: float) -> float:
 	var r := Rect2(0, 0, width, 10000.0)
 	var bottom := 0.0
 	for it in rows(c, u, r):
 		if it["role"] != Role.LEVEL:
 			bottom = maxf(bottom, (it["box"] as Rect2).end.y)
-	return bottom + (0.0 if FormPairArt.special(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if has_dots(u) else 0.0) + c.bottom_pad
+	return bottom + (0.0 if FormPairArt.special(u) else c.level_gap) + (UpgradeCards.DOT_R * 2.0 if has_dots(u) else 0.0) \
+		+ CardTierData.get_default().name_band_px + c.bottom_pad  # 아래 등급 이름 띠는 늘
