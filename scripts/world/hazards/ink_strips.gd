@@ -18,11 +18,19 @@ func open() -> void:
 ## 띠의 가로 한 줄 (p, q). joined면 앞 줄과 잇는다. at = 그림의 가로 몫 (upright면 세로 몫).
 func edge(p: Vector2, q: Vector2, at: float, col: Color, joined: bool, upright: bool = false) -> void:
 	var o := _pts.size()
-	_pts.append_array([p, q])
-	_uvs.append_array([Vector2(0, at), Vector2(1, at)] if upright else [Vector2(at, 0), Vector2(at, 1)])
-	_cols.append_array([col, col])
+	_pts.push_back(p)  # 넷씩 배열을 만들어 붙이면 한 틀에 천 번 넘는 줄에서 느리다
+	_pts.push_back(q)
+	_uvs.push_back(Vector2(0, at) if upright else Vector2(at, 0))
+	_uvs.push_back(Vector2(1, at) if upright else Vector2(at, 1))
+	_cols.push_back(col)
+	_cols.push_back(col)
 	if joined:
-		_idx.append_array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
+		_idx.push_back(o - 2)
+		_idx.push_back(o - 1)
+		_idx.push_back(o + 1)
+		_idx.push_back(o - 2)
+		_idx.push_back(o + 1)
+		_idx.push_back(o)
 
 
 ## 변환한 네모 조각 (part = 그림에서 쓸 자리, 0~1).
