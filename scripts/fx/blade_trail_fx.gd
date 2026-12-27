@@ -212,7 +212,14 @@ func _sample() -> void:
 	var base := _to_world(hand * (_tip * (1.0 - (parry_share if _parry else share))))
 	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
 		return
+	if not _pts.is_empty() and jumped(_pts[-1]["tip"], tip, data.max_jump):
+		_pts.clear()  # 타 사이에 칼끝이 튄 자리까지 띠를 잇지 않는다
 	_pts.append({"tip": tip, "base": base, "t": _clock, "parry": _parry})
+
+
+## 칼끝이 한 틀에 max_px 넘게 튀었는가 (0 이하 = 끊지 않음).
+static func jumped(from: Vector2, to: Vector2, max_px: float) -> bool:
+	return max_px > 0.0 and from.distance_to(to) > max_px
 
 
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
