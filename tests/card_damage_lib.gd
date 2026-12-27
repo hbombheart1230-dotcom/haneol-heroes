@@ -39,7 +39,8 @@ static func table(suite: Node, id: String, mode: int) -> void:
 
 
 ## 반환 [한 번에 준 피해, 맞은 수, 시전 수].
-static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int) -> Array:
+## form: 비어 있지 않으면 변형 패 (완성은 apply가 바탕으로 먼저 얹는다), base = true면 변형 없이 완성 바탕만 (변형 견줌, 12-28).
+static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int, form := &"", base := false) -> Array:
 	var rig = await Bal.make(suite, id, {"level": 1, "stacks": {}}, sd, 0.2)
 	SkillGrowthData.mode = mode
 	SkillGrowthData.top_open = mode > 0
@@ -47,6 +48,10 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 	for k in 2:
 		for i in [wide, many][k]:
 			rig.build.apply(BossRush.find(rig.build.hero, StringName(ROWS[id][slot][k])))
+	if form != &"":
+		rig.build.apply(BossRush.find(rig.build.hero, form))
+	elif base:
+		rig.build.apply(FormSides.base_of(rig.build.hero, StringName(slot)))
 	var started := [0]
 	var hits := [0]
 	rig.caster.skill_started.connect(func(s: int, _d: SkillDef) -> void:
