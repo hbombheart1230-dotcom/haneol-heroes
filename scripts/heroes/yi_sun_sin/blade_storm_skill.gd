@@ -293,9 +293,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
 		if not in_cone(center, dir, en.global_position):
 			continue
+		_wave_catch_up(ctx, en)  # 날리기 전에 (날아간 적은 화면 밖이라 안 맞는다)
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
-		_wave_catch_up(ctx, en)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
@@ -337,11 +337,8 @@ func _wave_catch_up(ctx: SkillContext, en: Enemy) -> void:
 	if look == null or look.crescent == null or is_line() or _row_n < 3:
 		return
 	var missing := (_row_n - 1) - int(_row_seen.get(en.get_instance_id(), 0))
-	var step := look.crescent.catch_s / maxf(missing, 1.0)
 	for i in maxi(missing, 0):
-		TickDelay.after(ctx.player, step * (i + 1), func() -> void:
-			if is_instance_valid(en) and is_instance_valid(ctx.player) and not ctx.player.is_dead():
-				ctx.hit(en, _vs(en, _row_small), false, HitReaction.Power.LIGHT))
+		ctx.hit(en, _vs(en, _row_small), false, HitReaction.Power.LIGHT)
 
 
 ## 완성의 먼저 스치는 획: 보이는 자리(반경 × pre_k, 막타가 훑는 각) 안 적을 막타 몫의 pre_share만큼 벤다.
