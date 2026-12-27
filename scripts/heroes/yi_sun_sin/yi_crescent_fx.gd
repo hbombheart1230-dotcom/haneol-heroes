@@ -86,7 +86,7 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent), age))
+		_aged(cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent, age), age))
 
 
 ## 막타가 훑는 각 (도).
@@ -135,13 +135,36 @@ static func wave() -> Texture2D:
 
 
 ## 잔 칼 한 획 (p = place()): 31의 이어진 초승달 모양 (BladeCutFx), 색·붓결만 파도 붓 (BladeCutData.brush).
-static func _brush_cut(_ctx: SkillContext, parent: Node, _l: YiCrescentData, d: BladeCutData, p: Array, _age: float) -> Node2D:
+static func _brush_cut(_ctx: SkillContext, parent: Node, l: YiCrescentData, d: BladeCutData, p: Array, age: float) -> Node2D:
+	var h := BladeCutFx.play(parent, head_data(d, l), p[0], p[1], p[2], p[3]) if l.head_span > 0.0 else null
+	if h:
+		h.z_as_relative = false
+		h.z_index = l.head_z
+		_aged(h, age)
 	return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
+
+
+## 앞머리 그림 자료: 보이는 길이가 head_span뿐이고 바로 마른다 (적 몸 위에서 지금 베는 자리만).
+static func head_data(d: BladeCutData, l: YiCrescentData) -> BladeCutData:
+	var key := "h%d:%d" % [d.get_instance_id(), roundi(l.head_span * 100.0)]
+	if not _fit.has(key):
+		var c := d.duplicate() as BladeCutData
+		c.span = l.head_span
+		c.hold = 0.0
+		c.dry = minf(c.dry, 0.04)
+		_fit[key] = c
+	return _fit[key]
 
 
 ## 막타·날아가는 초승달: 부채를 도는 한 획 (같은 모양·같은 붓, 크기만 다르다).
 static func cone(_ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float,
-		_l: YiCrescentData) -> Node2D:
+		l: YiCrescentData, age := 0.0) -> Node2D:
+	if l.head_span > 0.0:
+		var h := BladeCutFx.cone(parent, head_data(d, l), origin, aim, radius, deg, side)
+		if h:
+			h.z_as_relative = false
+			h.z_index = l.head_z
+			_aged(h, age)
 	return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
 
 

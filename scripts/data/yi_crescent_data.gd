@@ -15,6 +15,9 @@ extends Resource
 ## 왼 → 오른 → 가운데로 도는 각 (도)과 기울기 (도, 칼마다 번갈아 ±).
 @export var spread_deg: float = 42.0
 @export var lean_deg: float = 18.0
+## 획의 앞머리(물마루)만 적 위에 그린다 (12-27): 보이는 길이 몫과 절대 z. 해룡참 머리와 같은 방식. 0 = 없음.
+@export var head_span: float = 0.0
+@export var head_z: int = 24
 ## 앞으로 뻗는 획 (12-27 사용자 "앞으로 길어져야"): 시작은 영웅 앞 (반경의 몫, 짧은 것 ~ 긴 것), 끝은 reach_k. 휜 폭은 길이의 몫 (bend_k).
 @export var start_k: Vector2 = Vector2(0.1, 0.3)
 ## 마르는 초 = 다음 칼까지 간격 × dry_gaps, dry 안에서 (한 번에 둘셋만 보이게).

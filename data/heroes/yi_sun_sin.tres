@@ -236,6 +236,7 @@ max_damage = 66
 vfx_cast = ExtResource("vs_haeil")
 vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
+hit_style = 6
 vfx_impact = ExtResource("vfx_impact")
 impact_art = false
 charge_aim = true

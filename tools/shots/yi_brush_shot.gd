@@ -1,6 +1,6 @@
 extends SceneTree
 ## 순신 칼바람(charge)·울돌목(counter) 그림 점검 (12-27 32 한 붓): 한 판에서 한 번 쓰고 앞 부채를 잘라 낸 프레임을 남긴다.
-## godot --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/yi_brush_shot.gd -- <출력 폴더> <무대 id> <charge|counter|aim> <넓게 장> <많이 장> [프레임=70] [안=a|b]
+## godot --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/yi_brush_shot.gd -- <출력 폴더> <무대 id> <charge|counter|aim> <넓게 장> <많이 장> [프레임=70] [안=a|b] [적 수=16]
 ## aim = 칼바람 기 모으는 중 표시만 (놓지 않음). 안 a = 330/125…510/101 (표 그대로), 안 b = 360/100…540/82 (칼바람만, 시험용).
 ## 출력: <폴더>/f_000.png … (영웅 앞 720×720), [ybs] 줄에 그리기 호출 최대·평균.
 
@@ -27,6 +27,7 @@ func _run() -> void:
 	var many := int(a[4])
 	var frames := int(a[5]) if a.size() > 5 else 70
 	var opt := String(a[6]) if a.size() > 6 else "a"
+	var foes := int(a[7]) if a.size() > 7 else 16  # 0 = 적 없는 바닥
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_ybs_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -62,7 +63,7 @@ func _run() -> void:
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
 	var data: EnemyData = load(SOLDIER)
-	for i in 16:  # 앞 부채 안에 흩어 둔 적 (영웅 앞 120~560px)
+	for i in foes:  # 앞 부채 안에 흩어 둔 적 (영웅 앞 120~560px)
 		var r := 130.0 + 440.0 * fposmod(i * 0.618, 1.0)
 		var ang := -PI * 0.5 + deg_to_rad(-48.0 + 96.0 * fposmod(i * 0.382 + 0.1, 1.0))
 		var e := spawner.spawn_at(data, player.global_position + Vector2.from_angle(ang) * r)
