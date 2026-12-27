@@ -7,11 +7,11 @@ const TIME := 0.7
 
 func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
 	var plates := RollingGround.plan(REACH, TIME)
-	assert_int(plates.size()).is_equal(22)
+	assert_int(plates.size()).is_equal(5)
 	var last := -1.0
-	for row in 3:
+	for row in 2:
 		var mine := plates.filter(func(p: BrokenGround.Plate) -> bool: return p.beat == row)
-		assert_int(mine.size()).is_equal(RollingGround.COUNTS[row])
+		assert_int(mine.size()).is_equal(RollingGround.TURNS[row].size())
 		var first: float = mine.map(func(p: BrokenGround.Plate) -> float: return p.when).min()
 		assert_float(first).override_failure_message("줄 %d" % row).is_greater(last)
 		last = first
@@ -23,9 +23,12 @@ func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
 
 
 func test_the_sealed_ground_does_not_lift() -> void:
-	var seal := Rect2(-100, 60, 200, 200)
+	for side: float in [182.0, 247.0]:  # 옥새의 가장 작은 것과 큰 것: 정해 둔 자리는 옥새를 비켜 있다
+		var at := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, REACH) - side * 0.5, side, side)
+		assert_int(RollingGround.plan(REACH, TIME, at).size()).is_equal(5)
+	var seal := Rect2(-100, -300, 200, 200)
 	var plates := RollingGround.plan(REACH, TIME, seal)
-	assert_int(plates.size()).is_between(12, 21)
+	assert_int(plates.size()).is_between(1, 4)
 	for p in plates:
 		for v in p.shape:
 			assert_bool(seal.has_point(v)).is_false()
@@ -41,6 +44,10 @@ func test_spread_card_rolls_once_and_goes_away() -> void:
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)
 		ctx.skill = c
+		var end := c.radius + c.ring_edge_px
+		var side := ConquerorSealFx.size_at(c.stamp_vfx, c.vfx_level)
+		var seal := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, end) - side * 0.5, side, side)
+		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_equal(5)
 		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
 		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
 		while run.left > -0.05:

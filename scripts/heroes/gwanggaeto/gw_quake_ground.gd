@@ -83,12 +83,6 @@ func lean_to(at: Vector2, time: float) -> void:
 	_show()
 
 
-## 판이 위에서 밀려 나가는 time초 동안 갈라진 채 버틴다 (번지는 땅, RollingGround).
-func ripple(time: float) -> void:
-	_stay = maxf(_since + time - 0.3, 0.0)
-	_show()
-
-
 ## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
 func keep(sec: float) -> void:
 	_keep = _since + maxf(sec, 0.0)

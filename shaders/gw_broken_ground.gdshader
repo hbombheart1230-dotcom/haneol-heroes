@@ -33,6 +33,7 @@ uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (번지는 땅)
+uniform float fresh_soil = 0.0;  // 1 = 들린 면이 어두운 바닥에서도 밝은 흙빛 (번지는 땅: 밤 무대에서 안 보였다)
 uniform float glint = 1.0;  // 솟는 순간 깨진 가장자리를 스치는 빛의 몫
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
@@ -159,13 +160,14 @@ void fragment() {
 			vec3 c = here;
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
+			c = mix(c, soil.rgb * (0.5 + 0.45 * n), 0.6 * fresh_soil * rise * (1.0 - smoothstep(0.1, 0.4, dot(here, LUMA))));
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
 			o = vec4(c * a, a);
 		}
 	}
 	float dim = smoothstep(0.04, 0.4, dot(here, LUMA));
-	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, dim);  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
+	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, max(dim, fresh_soil));  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
 	if (stone <= 0.0 && own > 0.0) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
 		float rim = kind < 1.5 ? 1.0 - smoothstep(4.0, 12.0 + 8.0 * n, inner * wall) : 1.0 - smoothstep(0.03, 0.12 + 0.06 * n, inner);
 		float lit = rim * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.08, 0.0) * 9.0) * smoothstep(0.1, 0.5, rise);

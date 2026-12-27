@@ -235,19 +235,18 @@ class HeaveRun extends GroundHeaveRun:
 	func _begin() -> void:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
+			ground.heave(time)
 			if skill.wave_push > 0.0:
-				ground.ripple(time)
 				_wave = RollingGround.roll(ctx, ground, time)
 			else:
-				ground.heave(time)
 				_dust = GroundDust.new()
 				ground.add_child(_dust)
 
 	## 솟는 앞이 지나는 자리마다 낮은 흙먼지 (돌은 뺐다: 똑같은 갈색 돌이 적을 덮었다, 12-26).
 	func _passed(k: float) -> void:
 		if is_instance_valid(_wave):  # 줄이 설 때마다 땅이 울린다: 갈수록 세게
-			while _row < RollingGround.COUNTS.size() and k >= (RollingGround.EDGES[_row] + RollingGround.EDGES[_row + 1]) * 0.5:
-				ctx.shake([0.1, 0.16, 0.26][_row])
+			while _row < RollingGround.ROWS.size() and k >= (RollingGround.ROWS[_row].x + RollingGround.ROWS[_row].y) * 0.5:
+				ctx.shake([0.12, 0.26][_row])
 				_row += 1
 		if not is_instance_valid(_dust):
 			return

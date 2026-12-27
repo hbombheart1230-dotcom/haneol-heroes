@@ -1,17 +1,20 @@
 class_name RollingGround
 extends RefCounted
-## 정복자 쓸어버리기 '번지는 땅'의 그림 (33): 갈라진 땅이 안에서 밖으로 세 줄, 판째 일어섰다 넘어가며 밀려 나간다. 갈수록 크고 높다.
+## 정복자 쓸어버리기 '번지는 땅'의 그림 (33): 갈라진 땅의 큰 판이 안쪽 둘, 바깥 셋 차례로 크게 들렸다 떨어진다. 갈수록 크고 높다. 들린 면은 밝은 흙빛.
 ## 줄이 서는 때 = 물결의 피해가 그 줄을 지나는 때 (ConquerorSkill.HeaveRun과 같은 속도). 그물·셰이더는 짝패 무너지는 땅의 것 (BrokenGroundFx), 그리기 하나.
 ## 그림뿐, 난수 없는 셈 (시험).
 
-const EDGES: Array[float] = [0.17, 0.42, 0.68, 0.97]  ## 줄의 안팎 (맞는 끝의 몫)
-const COUNTS: Array[int] = [5, 7, 10]
-const HIGH: Array[float] = [34.0, 58.0, 98.0]  ## 줄마다 서는 높이 (px): 마지막 줄이 주연
+const ROWS: Array[Vector2] = [Vector2(0.2, 0.5), Vector2(0.56, 0.97)]  ## 줄의 안팎 (맞는 끝의 몫)
+## 줄마다 큰 판의 가운데 쪽(도, -90 = 화면 위)과 너비: 옥새가 누른 아래쪽은 비워 둔다.
+const TURNS: Array[PackedFloat32Array] = [[-148.0, -36.0], [-172.0, -92.0, -10.0]]
+const WIDTHS: Array[float] = [76.0, 60.0]
+const HIGH: Array[float] = [80.0, 150.0]  ## 줄마다 서는 높이 (px): 바깥 줄이 주연
 const RISE := 0.07
-const HOLD := 0.17   ## 서기 시작해서 넘어가기까지 (초): 다음 줄이 설 때 앞 줄은 눕는다
-const DROP := 0.11
+const HOLD := 0.2    ## 서기 시작해서 넘어가기까지 (초): 바깥 줄이 설 때 안쪽 줄은 눕는다
+const DROP := 0.1
 const CLEAR := 6.0   ## 옥새 둘레의 빈틈 (px)
 const GLINT := 0.6   ## 서는 순간 깨진 가장자리를 스치는 빛 (짝패가 1)
+const ARC := 4       ## 바깥 변을 나누는 수
 
 
 ## reach = 맞는 끝 (px), time = 물결이 끝까지 가는 초, seal = 옥새가 누른 네모 (가운데에서의 px): 그 땅은 안 들린다.
@@ -21,34 +24,32 @@ static func plan(reach: float, time: float, seal: Rect2 = Rect2()) -> Array[Brok
 	if seal.has_area():
 		var s := seal.grow(CLEAR)
 		hole = PackedVector2Array([s.position, Vector2(s.end.x, s.position.y), s.end, Vector2(s.position.x, s.end.y)])
-	for row in COUNTS.size():
-		var n := COUNTS[row]
-		for i in n:
-			var p := _plate(row, i, n, reach, time)
+	for row in ROWS.size():
+		for i in TURNS[row].size():
+			var p := _plate(row, i, reach, time)
 			if hole.is_empty() or Geometry2D.intersect_polygons(p.shape, hole).is_empty():
 				out.append(p)
 	return out
 
 
-## 판 하나: 줄이 바퀴로 보이지 않게 크기·틈·때가 저마다 어긋난다.
-static func _plate(row: int, i: int, n: int, reach: float, time: float) -> BrokenGround.Plate:
-	var step := TAU / n
-	var a := step * (i + 0.37 * row + 0.16 * _odd(row, i))
-	var b := step * (i + 1 + 0.37 * row + 0.16 * _odd(row, (i + 1) % n))
-	var r0 := EDGES[row] * reach * (1.0 + 0.06 * _odd(row + 3, i))
-	var r1 := EDGES[row + 1] * reach * (1.0 - 0.05 + 0.05 * _odd(row + 5, i))
-	var gap := BrokenGround.GAP
+## 판 하나: 줄이 바퀴로 보이지 않게 크기·때가 저마다 어긋난다.
+static func _plate(row: int, i: int, reach: float, time: float) -> BrokenGround.Plate:
+	var mid := deg_to_rad(TURNS[row][i])
+	var half := deg_to_rad(WIDTHS[row]) * 0.5
+	var r0 := ROWS[row].x * reach * (1.0 + 0.05 * _odd(row + 3, i))
+	var r1 := ROWS[row].y * reach * (0.95 + 0.05 * _odd(row + 5, i))
 	var p := BrokenGround.Plate.new()
-	var mid := (a + b) * 0.5
 	p.way = Vector2.from_angle(mid)
-	p.shape = PackedVector2Array([Vector2.from_angle(a + gap / r0) * r0, Vector2.from_angle(a + gap / r1) * r1 * (0.97 + 0.03 * _odd(row, i + 7)),
-		Vector2.from_angle(mid + 0.12 * step * _odd(row, i + 11)) * r1, Vector2.from_angle(b - gap / r1) * r1 * (0.97 + 0.03 * _odd(row, i + 13)), Vector2.from_angle(b - gap / r0) * r0])
+	p.shape = PackedVector2Array([p.way.rotated(-half) * r0])
+	for k in ARC + 1:
+		p.shape.append(p.way.rotated(half * (2.0 * k / ARC - 1.0)) * r1 * (0.95 + 0.05 * _odd(row + k, i + 7)))
+	p.shape.append(p.way.rotated(half) * r0)
 	for v in p.shape:
 		p.at += v / p.shape.size()
 	for v in p.shape:
 		p.size = maxf(p.size, absf((v - p.at).dot(p.way)))
 	p.beat = row
-	p.high = HIGH[row] * (0.86 + 0.2 * _odd(row + 2, i))
+	p.high = HIGH[row] * (0.9 + 0.12 * _odd(row + 2, i))
 	p.when = maxf(time * p.at.length() / reach - RISE * 0.6 + 0.02 * _odd(row + 1, i), 0.0)  # 피해가 그 판을 지나는 때에 거의 다 서 있다
 	return p
 
@@ -77,6 +78,7 @@ static func _pace(fx: BrokenGroundFx) -> void:
 	fx.set_time(&"own_hold", HOLD)
 	fx.set_time(&"down_time", DROP)
 	fx.set_time(&"glint", GLINT)
+	fx.set_time(&"fresh_soil", 1.0)
 	fx.life = 0.0
 	for p in fx.plates:
 		fx.life = maxf(fx.life, p.when + HOLD + DROP + 0.3)
