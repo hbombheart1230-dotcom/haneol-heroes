@@ -179,7 +179,8 @@ class LettersRun extends SkillRun:
 		ctx.projectile_scene = c.projectile_scene
 		ctx.enemy_source = c.enemy_source
 		ctx.hit_stop_enabled = c.hit_stop_enabled
-		ctx.skill = glyph
+		ctx.skill = glyph.duplicate() as SkillDef
+		ctx.skill.soldier_fill = PackedFloat32Array()  # 졸병 채움은 좁아진 고리의 몫이다: 짝패의 글자는 좁아지지 않았다
 		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병은 반 걸음만 밀린다 (멀리 날아가지 않게)
 		_before = _chains()
 		cancelled = true  # 성좌진의 발동 알림(소리·흔들림·점수)을 또 내지 않는다

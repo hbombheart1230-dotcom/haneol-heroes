@@ -4,7 +4,7 @@ extends CardsV4Rig
 
 const DT := 1.0 / 60.0
 var spots := 6  ## 대장이 서는 자리 수 (여섯이면 배율이 크게 흔들려 수치를 정할 때는 24)
-const CARDS := {&"trail_power": 3, &"trail_wide": 3, &"major_field": 1}
+const CARDS := {&"trail_power": 3, &"trail_wide": 3}  ## 완성 패는 게임처럼 한 번: 변형은 고를 때 함께 얹힌다
 const BODY := 120  ## 쓰러지는 때를 어림할 졸병 체력
 const PATH := 260.0  ## 내달린 길의 길이 (px, 끝 = 원점)
 
@@ -58,6 +58,8 @@ func _total(form: StringName, foes: Array, walk: Vector2 = Vector2.ZERO) -> int:
 	_clock = 0.0
 	SynergyState.reset()
 	var all := cards.duplicate()
+	if form == &"" or _card(GW, form).side == &"":  # 견주는 쪽 (완성만, 짝패)은 완성 패를 여기서 얹는다
+		all[FormSides.base_of(GW, slot).id] = 1
 	if form != &"":
 		all[form] = 1
 	var rb := _build(GW, all)

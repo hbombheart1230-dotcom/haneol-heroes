@@ -26,14 +26,19 @@ static func of(foes: Array[Enemy]) -> Enemy:
 	return best
 
 
-## 고르거나 칠 수 있는 적만: center에서 end 안 (기술마다 SkillDef.reach_end(), 보통 340), 화면 안 (카메라가 없는 시험·시뮬은 거리만).
+## 고를 수 있는 적만: center에서 end 안 (기술마다 SkillDef.reach_end(), 보통 340), 화면 안 (카메라가 없는 시험·시뮬은 거리만).
 static func fair(foes: Array[Enemy], center: Vector2, end: float = PICK) -> Array[Enemy]:
 	var view := _view(foes)  # 한 번만 잰다 (벌레마다 틱마다 부른다)
 	return foes.filter(func(en: Enemy) -> bool:
 		return en != null and en.global_position.distance_to(center) <= end and (not view.has_area() or touches(en, view)))
 
 
-## 화면에 보이는 적인가 (카메라가 없으면 늘 참): 고를 때도 맞는 순간도 이 규칙 하나 (메인 12-27). 거리는 안 본다.
+## 맞는 순간: 거리만, 화면은 안 본다 (그림이 닿으면 화면 끝 밖이라도 맞는다).
+static func within(foes: Array[Enemy], center: Vector2, end: float = PICK) -> Array[Enemy]:
+	return foes.filter(func(en: Enemy) -> bool: return en != null and en.global_position.distance_to(center) <= end)
+
+
+## 화면에 보이는 적인가 (카메라가 없으면 늘 참): 고를 때의 규칙 (맞는 순간에는 안 본다). 거리는 안 본다.
 static func seen(en: Enemy) -> bool:
 	return peeks(en)
 
@@ -49,7 +54,7 @@ static func touches(en: Enemy, view: Rect2) -> bool:
 	return view.intersects(Rect2(en.global_position, Vector2.ZERO).expand(en.global_position + tall).grow(en.body_radius * en.size_mult))
 
 
-## 화면 안 적만 (곧게 뻗는 기술·칼바람이 칠 수 있는 적).
+## 화면 안 적만 (고를 때).
 static func in_sight(foes: Array) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for en in foes:
@@ -64,11 +69,6 @@ static func _view(foes: Array[Enemy]) -> Rect2:
 			var vp := en.get_viewport()
 			return CameraView.rect(vp) if vp.get_camera_2d() != null else Rect2()
 	return Rect2()
-
-
-## 화면 안인가 (카메라가 없는 시험·시뮬은 늘 참). 곧게 뻗는 기술의 규칙: 화면 안의 적만.
-static func in_view(en: Enemy) -> bool:
-	return en != null and is_instance_valid(en) and peeks(en)
 
 
 

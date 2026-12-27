@@ -173,7 +173,7 @@ func _view() -> Rect2:
 	return CameraView.rect(get_viewport()) if is_inside_tree() and get_viewport().get_camera_2d() else Rect2()
 
 
-## 칠 수 있는 적만: 별자리의 마지막 별에서 PICK 안, 화면 안.
+## 별을 앉힐 적 (고르기): 별자리의 마지막 별에서 PICK 안, 화면 안. 맞는 순간은 거리만.
 func _fair(foes: Array[Enemy]) -> Array[Enemy]:
 	return StrongestFoe.fair(foes, _home)
 
@@ -195,7 +195,7 @@ func _seat_stars() -> void:
 
 
 func _stamp(i: int) -> void:
-	for en in _fair(ctx.enemies_in_radius(spots[i], eff.sizes[i] * 0.5)):
+	for en in StrongestFoe.within(ctx.enemies_in_radius(spots[i], eff.sizes[i] * 0.5), _home):
 		var id := en.get_instance_id()
 		if _done.has(id) or not en.health.is_alive() or (en == foe and i != spots.size() - 1):  # 센 적의 몫은 ㄹ
 			continue
@@ -209,7 +209,7 @@ func _stamp(i: int) -> void:
 func _line(i: int) -> void:
 	if is_instance_valid(_seams[i]):
 		_seams[i].pulse(1.0)
-	for en in _fair(ctx.enemies_near_segment(stars[i], stars[i + 1], eff.line_reach)):
+	for en in StrongestFoe.within(ctx.enemies_near_segment(stars[i], stars[i + 1], eff.line_reach), _home):
 		var id := en.get_instance_id()
 		if _lined.has(id) or not en.health.is_alive():
 			continue
