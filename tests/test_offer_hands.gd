@@ -79,6 +79,35 @@ func test_three_basics_when_every_skill_is_full() -> void:
 			assert_bool(hand[0] != hand[1] and hand[1] != hand[2] and hand[0] != hand[2]).is_true()
 
 
+## 막판 쏠림 (메인 12-27): 첫 기술이 완성된 뒤에는 한 손의 기술 패가 한 기술로만 겹치지 않는다. 다른 기술이 다 찼으면 겹쳐도 그대로.
+func test_late_hand_mixes_skills() -> void:
+	for mode in 3:
+		SkillGrowthData.mode = mode
+		for h: String in HEROES:
+			var pool := _pool(h)
+			var of := func(slot: StringName) -> Array: return _open(pool).filter(func(u: UpgradeDef) -> bool: return u.row != &"" and u.mods[0].target == slot)
+			var tap: Array = of.call(&"tap")
+			var dash: Array = of.call(&"dash")
+			var early := {dash[0].id: 2}
+			var late := {tap[0].id: SkillRows.full(), tap[1].id: SkillRows.full(), dash[0].id: 2}
+			var only := _full_but(pool, [dash[0].id, dash[1].id])
+			var before := 0
+			for s in 200:
+				var a := _hand(pool, early, s)
+				before += int(a.has(dash[0]) and a.has(dash[1]) and _count(a, func(u: UpgradeDef) -> bool: return u.row != &"") == 2)
+				var slots := {}
+				var hand := _hand(pool, late, s)
+				assert_int(hand.size()).is_equal(3)
+				for u in hand:
+					if u.row != &"":
+						slots[u.mods[0].target] = true
+				assert_int(slots.size()).override_failure_message("%s 난이도 %d 씨앗 %d" % [h, mode, s]).is_greater_equal(2)
+				assert_bool(hand[0] != hand[1] and hand[1] != hand[2] and hand[0] != hand[2]).is_true()
+			assert_int(before).override_failure_message("%s: 완성 앞은 예전 그대로" % h).is_greater(0)
+			var last := _hand(pool, only, 1)
+			assert_bool(last.has(dash[0]) and last.has(dash[1])).is_true()
+
+
 ## 약초는 빈 자리만큼만: 기술 하나 + 기본 하나 남음 → 하나, 아무것도 안 남음 → 약초·덧막기 둘.
 func test_herbs_only_when_nothing_else_is_left() -> void:
 	for h: String in HEROES:

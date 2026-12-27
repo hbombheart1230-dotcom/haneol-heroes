@@ -29,8 +29,23 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 			pool.append(u)
 	var picked: Array[UpgradeDef] = []
 	var basics: Array[UpgradeDef] = []  # 한 장 뽑힌 뒤 미뤄 둔 기본 패
+	var late := SkillRows.any_done(self, stacks)
+	var held := &""  # 이 손의 첫 기술
 	while picked.size() < count and not pool.is_empty():
 		var took := _draw(rng, pool, stacks)
+		if late and took.row != &"":  # 첫 기술이 완성된 뒤: 둘째 기술 자리가 같은 기술이면 남은 다른 기술의 패로 (막판이 한 기술로 몰리지 않게, 메인 12-27)
+			var slot: StringName = took.mods[0].target
+			if slot == held:
+				var others: Array[UpgradeDef] = pool.filter(func(o: UpgradeDef) -> bool: return o.row != &"" and o.mods[0].target != held)
+				if not others.is_empty():
+					pool.append(took)
+					took = _draw(rng, others, stacks)
+					pool.erase(took)
+				held = &"-"  # 한 손에 한 번만 본다
+			elif held == &"":
+				held = slot
+			else:
+				held = &"-"
 		picked.append(took)
 		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
 			basics = pool.filter(is_basic)
