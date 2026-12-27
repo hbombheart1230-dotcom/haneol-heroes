@@ -27,6 +27,8 @@ extends Resource
 @export_group("반응")
 ## 조짐: 적이 멈칫 (초).
 @export var omen_freeze: float = 1.0
+## 정예·적장의 멈칫 (초, 몫을 곱하기 전): 졸병만 길게 멈추는 장면에서 따로 둔다 (-1 = 졸병과 같음).
+@export var omen_commander: float = -1.0
 ## 첫 타에 넘어뜨리나 (졸개만 — 적장은 밀기만), 첫 타 밀림.
 @export var first_knock: bool = true
 @export var first_push: float = 160.0

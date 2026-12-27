@@ -58,7 +58,9 @@ func _wake(side: float, alpha: float) -> void:
 		return
 	var way := PackedVector2Array()
 	for k in SEGS + 1:
-		way.append(_front(lerpf(tail, head, float(k) / SEGS), side, u))
+		var s := lerpf(tail, head, float(k) / SEGS)
+		var roll := sin((s * 4.0 * d.wake_ripple.y - u * 1.1 + side * 0.2) * TAU) * (1.0 - float(k) / SEGS)  # 뱃머리에서는 곧고 멀수록 굽이친다
+		way.append(_front(s, side, u) + _dir(s).orthogonal() * roll * d.wake_ripple.x * _size.x)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -66,7 +68,7 @@ func _wake(side: float, alpha: float) -> void:
 	for k in SEGS + 1:
 		var q := float(k) / SEGS
 		var t := (way[mini(k + 1, SEGS)] - way[maxi(k - 1, 0)]).normalized()
-		var n := t.orthogonal() * side * d.wake_width * _size.x * 0.5
+		var n := t.orthogonal() * side * d.wake_width * _size.x * 0.5 * lerpf(0.4, 1.0, smoothstep(0.0, 0.8, q))
 		pts.append_array([way[k] + n, way[k] - n])
 		uvs.append_array([Vector2(q, 0.0), Vector2(q, 1.0)])
 		var c := Color(1, 1, 1, alpha * smoothstep(0.0, 0.2, q))

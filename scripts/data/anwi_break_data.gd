@@ -14,7 +14,8 @@ extends SetPieceSceneData
 @export_group("갈라진 물길 (붓 획 두 줄)")
 @export var wake_tex: Texture2D  ## 꼬리는 가늘고 머리에 흰 물마루가 선 붓 획
 @export var wake_width: float = 0.24
-@export var wake_time: float = 0.75  ## 뱃머리에서 이만큼(초) 앞까지의 물길이 남는다
+@export var wake_ripple: Vector2 = Vector2(0.03, 1.6)  ## 물길이 굽이치는 폭·물결 수
+@export var wake_time: float = 0.85  ## 뱃머리에서 이만큼(초) 앞까지의 물길이 남는다
 
 @export_group("물마루 덩이")
 @export var crest: SetPieceCrowdData  ## 한 장 물마루 그림, 낱낱이 따로 솟고 부서진다

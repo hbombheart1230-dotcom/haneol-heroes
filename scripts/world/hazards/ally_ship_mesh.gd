@@ -10,8 +10,9 @@ const SAIL_FOOT := 0.56
 
 var a: AllyShowData
 var _pts := PackedVector2Array()
-var _uvs := PackedVector2Array()
 var _cols := PackedColorArray()
+## 척 수가 같으면 그대로 쓰는 것 (칸 자리·잇는 차례): 다시 만들지 않는다.
+var _uvs := PackedVector2Array()
 var _idx := PackedInt32Array()
 
 
@@ -21,37 +22,47 @@ func _init(data: AllyShowData) -> void:
 
 func open() -> void:
 	_pts.clear()
-	_uvs.clear()
 	_cols.clear()
-	_idx.clear()
 
 
 ## 배 하나: 가운데 at, 기울기 ang, side -1 = 뱃머리가 오른쪽 / +1 = 왼쪽. seed는 배마다 다른 노·돛의 때, sway = 돛 쏠림(높이 비, Hz), row_hz = 노 빠르기.
 func add(at: Vector2, ang: float, size: Vector2, side: float, t: float, seed: float, sway: Vector2, row_hz: float, alpha: float) -> void:
 	var xf := Transform2D(ang, Vector2(-1.0 if side > 0.0 else 1.0, 1.0), 0.0, at)
 	var band := a.look.band
-	var sheet := Vector2(a.atlas.get_size())
 	var row := (t * row_hz + seed * 0.37) * TAU
 	var wind := (t + seed * 0.61) * TAU * sway.y
+	var col := Color(a.body_color, a.body_color.a * alpha)
+	var lean := 0.6 * sin(seed * 2.1)
 	var oar := a.look.band_shear * size.y * (band.y - band.x)
 	for r in ROWS.size():
 		var y := ROWS[r]
 		for c in COLS + 1:
 			var x := float(c) / COLS
-			var dx := size.y * sway.x * maxf(1.0 - y / SAIL_FOOT, 0.0) * (sin(wind + x * 4.0) + 0.6 * sin(seed * 2.1))
+			var dx := size.y * sway.x * maxf(1.0 - y / SAIL_FOOT, 0.0) * (sin(wind + x * 4.0) + lean)
 			if y > band.x:
 				dx += oar * (y - band.x) / (band.y - band.x) * sin(row) * (1.0 - smoothstep(0.5, 0.62, x))
 			_pts.append(xf * Vector2((x - 0.5) * size.x + dx, (y - 0.5) * size.y))
-			_uvs.append((a.body_region.position + Vector2(x, y) * a.body_region.size) / sheet)
-			_cols.append(Color(a.body_color, a.body_color.a * alpha))
-			if r > 0 and c > 0:
-				var o := _pts.size() - 1
-				_idx.append_array([o, o - 1, o - COLS - 1, o - 1, o - COLS - 2, o - COLS - 1])
+			_cols.append(col)
 
 
 ## 모은 배를 한 번에 그린다. 그린 척 수.
 func flush(ci: CanvasItem) -> int:
-	if _idx.is_empty():
+	if _pts.is_empty():
 		return 0
+	if _uvs.size() != _pts.size():
+		_lay(_pts.size() / (ROWS.size() * (COLS + 1)))
 	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), a.atlas.get_rid())
 	return _pts.size() / (ROWS.size() * (COLS + 1))
+
+
+func _lay(ships: int) -> void:
+	_uvs.clear()
+	_idx.clear()
+	var sheet := Vector2(a.atlas.get_size())
+	for n in ships:
+		for r in ROWS.size():
+			for c in COLS + 1:
+				_uvs.append((a.body_region.position + Vector2(float(c) / COLS, ROWS[r]) * a.body_region.size) / sheet)
+				if r > 0 and c > 0:
+					var o := _uvs.size() - 1
+					_idx.append_array([o, o - 1, o - COLS - 1, o - 1, o - COLS - 2, o - COLS - 1])

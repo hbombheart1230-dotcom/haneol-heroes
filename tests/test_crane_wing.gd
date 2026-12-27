@@ -140,3 +140,32 @@ func test_wing_draws_whole_scene_then_rests() -> void:
 	for i in 60:
 		show._physics_process(0.1)
 	assert_bool(show.active()).is_false()
+
+
+## 방패 든 졸병(정면 막기 0.3배)도, 일어나는 중인 졸병도 한 번에 쓰러진다. 숨은 몸은 건너뛰고 세지 않는다.
+func test_shield_and_rising_soldiers_fall_hidden_ones_wait() -> void:
+	var ev := _event()
+	var at := ev.host.view_rect().position + ev.host.view_rect().size * Vector2(0.05, 0.4)
+	var shield: Enemy = ENEMY_SCENE.instantiate()
+	shield.data = load("res://data/enemies/waegun_heavy.tres")
+	add_child(auto_free(shield))
+	shield.set_physics_process(false)
+	shield.global_position = at
+	var hidden := _enemy(at + Vector2(10, 60))
+	hidden.health.damageable = false
+	ev.begin_warn()
+	ev.sweep.tick(-0.6)
+	assert_bool(shield.health.is_alive()).override_failure_message("방패").is_false()
+	assert_bool(hidden.health.is_alive()).is_true()
+	assert_int(ev.sweep.felled).is_equal(1)
+	hidden.health.damageable = true
+	ev.sweep.tick(-0.55)
+	assert_bool(hidden.health.is_alive()).is_false()
+
+
+## 정예·적장이 묶이는 시간은 예전 장면(0.8초의 절반)보다 길지 않다.
+func test_commander_hold_is_not_longer_than_before() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi"]:
+		var act: SetPieceActData = (load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData).show.act
+		assert_float(act.omen_commander).override_failure_message(id).is_equal(0.8)
+		assert_float(act.gust_reach).override_failure_message(id).is_less_equal(420.0)

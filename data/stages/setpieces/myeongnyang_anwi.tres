@@ -10,9 +10,9 @@
 [sub_resource type="Resource" id="Path"]
 script = ExtResource("5_st")
 points = PackedVector2Array(-0.2, 0.98, 0.25, 0.72, 0.62, 0.4, 1.15, 0.05)
-from_u = -1.05
-to_u = -0.25
-spread = 0.42
+from_u = -1.3
+to_u = -0.08
+spread = 0.45
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
