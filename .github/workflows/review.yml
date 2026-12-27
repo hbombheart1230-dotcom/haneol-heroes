@@ -1,6 +1,6 @@
 # 조각 가지를 Claude API로 독립 검토한다 (Codex 검토를 덜 쓰려고). 쓰는 법: build/plan/auto_review.md
 # - 검토 스크립트·지침은 이 워크플로 커밋 것만 쓴다. 검토하는 가지의 코드는 읽기만 하고 실행하지 않는다.
-# - 돈: run 1달러·달 50달러 상한 (장부 ops/api-ledger, who가 review:로 시작하는 줄). 그림 검사(capture.yml)와 따로 센다.
+# - 돈: run 1달러·달 60달러 상한 (장부 ops/api-ledger, who가 review:로 시작하는 줄). 그림 검사(capture.yml)와 따로 센다.
 # - 고정 앞부분(CLAUDE.md + tools/ci/review_prompt.md)은 1시간 캐시. 한 시간 안의 다음 검토는 그 부분을 0.05배 값에 읽는다.
 name: review
 

@@ -3,7 +3,7 @@ python tools/ci/review.py --repo <검토할 저장소 폴더> --sha <SHA> --base
 
 돈 지키기 (image_check.py와 같은 방식, 장부는 who가 review로 시작하는 줄만 따로 센다):
 - 한 run 상한 --max-run-usd (1.0): 보내기 전에 토큰을 세어(무료) 최악 비용이 넘으면 보내지 않는다.
-- 달 상한 --max-month-usd (50): 이번 달 검토 누계 + 최악 비용이 넘으면 건너뛴다.
+- 달 상한 --max-month-usd (60): 이번 달 검토 누계 + 최악 비용이 넘으면 건너뛴다.
 - 비용은 응답 usage로 계산한다 (캐시 쓰기·읽기 값을 따로). 키는 환경 변수로만 읽고 어디에도 적지 않는다.
 고정 앞부분(CLAUDE.md + review_prompt.md)은 system에 넣고 cache_control로 1시간 캐시한다. diff는 user 글이라 캐시에 안 닿는다.
 출력: <out>/review.md, review.json, cost.txt ("USD 호출수"). 종료 코드는 늘 0 (검토는 알림).
@@ -211,7 +211,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--spent-month", type=float, required=True)
     ap.add_argument("--max-run-usd", type=float, default=1.0)
-    ap.add_argument("--max-month-usd", type=float, default=50.0)
+    ap.add_argument("--max-month-usd", type=float, default=60.0)
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--model", default=MODEL, choices=[MODEL, "claude-opus-5-6"])
