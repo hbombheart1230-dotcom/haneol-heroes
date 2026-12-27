@@ -144,7 +144,7 @@ func _wide_of(d: SkillDef) -> Vector2:
 
 
 ## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 212까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 메인 12-25 밤: 56까지는 넓게가 안 보여 끝까지)를 안 넘고,
-## 칼바람 부채는 240도까지만이고 완성의 옆 칼질은 앞으로만 나간다.
+## 칼바람 부채는 240도까지만이고 번지는 바람의 옆 칼질은 앞으로만 나간다.
 func test_rules_yi_reach_and_forward_only() -> void:
 	var g := SkillGrowthData.get_default()
 	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
@@ -163,6 +163,9 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.1, 80.1][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_float(storm.cone_deg).is_less_equal(240.5)
+		assert_int(storm.side_cuts).is_equal(0)  # 고르기 전
+		b.apply(FormSides.cards(b.hero, &"charge")[0])
+		storm = g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:
 			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)

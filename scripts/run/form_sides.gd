@@ -72,7 +72,9 @@ static func mix(b: RunBuild, choices: Array[UpgradeDef]) -> StringName:
 	var first := owed(b)
 	if choices.is_empty() and first == &"":
 		return &""
-	var slots: Array[StringName] = [first] if first != &"" else b.pending_forms
+	var slots: Array[StringName] = b.pending_forms
+	if first != &"":
+		slots = [first]
 	for slot in slots:
 		if int(b.form_shown.get(slot, 0)) >= SHOWN or b.form_taken.has(slot):
 			continue

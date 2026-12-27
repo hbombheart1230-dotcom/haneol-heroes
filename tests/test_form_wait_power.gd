@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## 다 채우고 변형을 고르기 전 (32, 사용자 12-27): 마지막 장이 앞 장보다 약해지는 값이 없다. 표 줄 [six-power].
 
 const SLOTS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter"]
-const OK_DOWN := ["cone_deg"]  ## 칼바람은 넓게 갈수록 앞으로 좁고 길다 (32 정한 모양)
+## 줄어드는 것이 좋거나 힘과 무관한 값: 칼바람 부채 각(넓게 갈수록 좁고 길다) · 도는 글자가 다시 치는 틈 · 내려오는 별 그림 크기.
+const OK_DOWN := ["cone_deg", "hit_interval", "fall_size"]
 
 
 func after_test() -> void:
@@ -27,7 +28,11 @@ func _pair(hero: String, slot: StringName, last: StringName) -> Array[SkillDef]:
 
 ## 한 번에 실리는 피해 배 (충전 단계 배율, 졸병 채움, 칼바람 졸병 몫까지).
 func _hit(d: SkillDef, crowd: bool) -> float:
-	var base := float(d.get("max_damage")) if "max_damage" in d else float(d.get("damage"))
+	var base := 0.0
+	for p: String in ["max_damage", "damage", "damage_per_hit"]:
+		if p in d:
+			base = float(d.get(p))
+			break
 	if d.charge_scaling:
 		base *= d.charge_scaling.damage_mult(1.0, d.vfx_level)
 	if crowd:
