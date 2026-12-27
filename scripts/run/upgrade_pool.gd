@@ -28,23 +28,46 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 				and not BranchLock.blocks(self, u, stacks) and (not useful.is_valid() or useful.call(u)):
 			pool.append(u)
 	var picked: Array[UpgradeDef] = []
+	var basics: Array[UpgradeDef] = []  # 한 장 뽑힌 뒤 미뤄 둔 기본 패
+	var late := SkillRows.any_done(self, stacks)
+	var held := &""  # 이 손의 첫 기술
 	while picked.size() < count and not pool.is_empty():
-		var total := 0.0
-		for u in pool:
-			total += weight_of(u, stacks)
-		var r := rng.randf() * total
-		var idx := pool.size() - 1
-		for i in pool.size():
-			r -= weight_of(pool[i], stacks)
-			if r <= 0.0:
-				idx = i
-				break
-		var took := pool[idx]
+		var took := _draw(rng, pool, stacks)
+		if late and took.row != &"":  # 첫 기술이 완성된 뒤: 둘째 기술 자리가 같은 기술이면 남은 다른 기술의 패로 (막판이 한 기술로 몰리지 않게, 메인 12-27)
+			var slot: StringName = took.mods[0].target
+			if slot == held:
+				var others: Array[UpgradeDef] = pool.filter(func(o: UpgradeDef) -> bool: return o.row != &"" and o.mods[0].target != held)
+				if not others.is_empty():
+					pool.append(took)
+					took = _draw(rng, others, stacks)
+					pool.erase(took)
+				held = &"-"  # 한 손에 한 번만 본다
+			elif held == &"":
+				held = slot
+			else:
+				held = &"-"
 		picked.append(took)
-		pool.remove_at(idx)
 		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
+			basics = pool.filter(is_basic)
 			pool = pool.filter(func(o: UpgradeDef) -> bool: return not is_basic(o))
+	while picked.size() < count and not basics.is_empty():  # 기술 패가 모자라 자리가 비었다: 약초보다 먼저 남은 기본 패 (32)
+		picked.append(_draw(rng, basics, stacks))
 	return BranchReward.inject(self, picked, stacks, count, useful)  # 갈래 3장째 뒤에는 갈래 변형이 반드시 한 자리
+
+
+## 가중치로 하나를 뽑아 list에서 뺀다.
+func _draw(rng: RandomNumberGenerator, list: Array[UpgradeDef], stacks: Dictionary) -> UpgradeDef:
+	var total := 0.0
+	for u in list:
+		total += weight_of(u, stacks)
+	var r := rng.randf() * total
+	var idx := list.size() - 1
+	for i in list.size():
+		r -= weight_of(list[i], stacks)
+		if r <= 0.0:
+			idx = i
+			break
+	return list.pop_at(idx)
 
 
 ## 기본 패 = 기술 칸(탭·내닫기·충전·반격)을 건드리지 않는 패 (공격 속도·충전 시간·걸음·막기 등). 큰 변형은 해당 없음.

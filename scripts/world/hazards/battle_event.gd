@@ -237,9 +237,7 @@ func _shape_fill(ci: CanvasItem, s: Vector2, col: Color, seed: float) -> void:
 		InkPaint.wash(ci, s, data.radius, col)
 		return
 	var half := _half_size()
-	ci.draw_set_transform(s, angle if data.shape != BattleEventData.Shape.AREA else 0.0, Vector2.ONE)
-	InkPaint.brush_fill(ci, Rect2(-half, half * 2.0), col, seed)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	InkPaint.brush_fill(ci, Rect2(-half, half * 2.0), col, seed, 4, s, angle if data.shape != BattleEventData.Shape.AREA else 0.0)
 
 
 ## 줄 사건이 떨어진 순간: 줄을 따라 화면 안 자리 몇 곳에서 그 바닥이 튄다 (GroundHitFx, 크게). 자리는 줄 안에서 흩는다 (VfxRng).

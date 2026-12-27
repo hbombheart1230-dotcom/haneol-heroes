@@ -54,15 +54,19 @@ func test_damage_fill_by_wide_stage() -> void:
 		assert_int(c.max_damage).is_equal(roundi(200 * want[stage]))
 	var done := _def()
 	done.max_damage = 200
+	done.side_cuts = 8  # 변형을 고른 뒤
 	done.stage_dmg_k = PackedFloat32Array(want)
 	done.done_dmg_k = 1.1
 	done.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	assert_int(BladeStormStages.apply(done).max_damage).is_equal(220)
+	done.side_cuts = 0  # 다 찼지만 변형을 고르기 전: 장 수의 몫 그대로
+	assert_int(BladeStormStages.apply(done).max_damage).is_equal(roundi(200 * want[SkillRows.full()]))
 
 
 func test_crowd_fill_only_when_done_and_only_soldiers() -> void:
 	var d := _def()
 	d.done_crowd_k = 1.08
+	d.side_cuts = 8
 	d.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	var c := BladeStormStages.apply(d)
 	assert_float(c.crowd_k).is_equal_approx(1.08, 0.001)
