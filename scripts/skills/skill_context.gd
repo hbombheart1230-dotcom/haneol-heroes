@@ -124,7 +124,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
-	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
+	if stop and player and not AirJuggle.flying(en) and not has_meta(PadoSkill.HOLD_PUSH):  # (파도격이 마지막 벰까지 미루는 동안은 날림 주사위도 쉰다) 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
 	HitBlow.clear()
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
