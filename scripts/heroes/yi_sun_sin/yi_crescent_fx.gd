@@ -194,7 +194,7 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 		var half_v := (b - a).normalized() * l.line_min_w * 0.5 if a != b else dir.orthogonal() * l.line_min_w * 0.5
 		a = m2 - half_v
 		b = m2 + half_v
-	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (l.line_bend_k if s.is_line() else 1.0)  # 긴 칼바람: 줄이 좁은 만큼 띠를 두껍게 (흰 마루 px가 완성의 줄만큼 남도록, 12-28)
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]

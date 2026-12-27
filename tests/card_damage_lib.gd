@@ -50,8 +50,14 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 			rig.build.apply(BossRush.find(rig.build.hero, StringName(ROWS[id][slot][k])))
 	if form != &"":
 		rig.build.apply(BossRush.find(rig.build.hero, form))
-	elif base:  # 순신은 따로 붙는 완성 패가 없다 (줄 둘이 다 찬 것이 완성): 바탕 패가 있는 영웅만 얹는다
+	elif base:  # 완성 = 그 칸에서 저절로 붙던 장(auto)의 mods만 (고른 변형의 chosen_mods 빼고, 12-28 메인). 바탕 전용 패가 있는 영웅은 그 패.
 		var b0 := FormSides.base_of(rig.build.hero, StringName(slot))
+		if b0 == null:
+			for u: UpgradeDef in rig.build.hero.major_pool.upgrades:
+				if u and u.auto and u.form_of == StringName(slot):
+					b0 = u.duplicate() as UpgradeDef
+					b0.side = &""  # 변형 몫(chosen_mods)·고르기 규칙 없이 mods만 한 번
+					break
 		if b0 != null:
 			rig.build.apply(b0)
 	var started := [0]
