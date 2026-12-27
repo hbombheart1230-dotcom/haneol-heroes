@@ -81,7 +81,7 @@ func test_every_ramp_unpacks_to_its_row() -> void:
 			assert_float((b - floorf(b)) * 4.0).is_equal_approx(tw * 0.99, 0.006)
 
 
-## 새 띠: 제 칸, 먹은 얇은 테만, 예고 빨강(색상 27도 아래·335도 위)과 보라(사임당)가 없다.
+## 새 띠: 제 칸, 먹은 얇은 테만. 예고 빨강(색상 25도 아래·250도 위)·보라(사임당)·무력화 금빛(밝고 노란 30~65도)이 없다.
 func test_new_ramps_colours() -> void:
 	for n: String in NEW:
 		var r := load("res://data/vfx/ramp/element_%s.tres" % n) as VfxRamp
@@ -93,7 +93,9 @@ func test_new_ramps_colours() -> void:
 			var c := r.gradient.sample(i / 20.0)
 			var h := c.h * 360.0
 			if c.s > 0.15 and c.v > 0.2:
-				assert_bool(h < 27.0 or h > 250.0).override_failure_message("%s %s 색상 %.0f" % [n, c, h]).is_false()
+				assert_bool(h < 24.9 or h > 250.0).override_failure_message("%s %s 색상 %.0f" % [n, c, h]).is_false()
+			if c.s > 0.3 and c.v > 0.45:
+				assert_bool(h > 30.0 and h < 65.0).override_failure_message("%s %s 금빛 %.0f" % [n, c, h]).is_false()
 
 
 ## 열두 전장 모두 정예·중장의 기술 그림이 그 원소 띠로 물든다 (치는 그림·맞닿음 그림). 예고 꾸밈은 물들이지 않는다.

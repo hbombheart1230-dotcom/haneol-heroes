@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="VfxRamp" format=3]
 
-; 원소 색 (12-27) 화약: 소다 무대 — 그을린 누런빛 → 호박빛 화약 연기 → 밝은 연기 (주황 쪽으로 더 가면 예고 빨강과 가까워 색상 32도 위로). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
+; 원소 색 (12-27) 화약: 소다 무대 — 그을린 붉은 주황 불씨 → 잿빛 화약 연기 → 흰 연기 (노란 쪽으로 밝아지면 무력화 금빛과 헷갈려 밝은 칸은 잿빛·흰빛, 메인 12-27). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
 
 [ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
-colors = PackedColorArray(0.1, 0.06, 0.03, 1, 0.5, 0.32, 0.11, 1, 0.5, 0.32, 0.11, 1, 0.88, 0.6, 0.22, 1, 0.98, 0.82, 0.46, 1, 1, 0.97, 0.88, 1)
+colors = PackedColorArray(0.1, 0.06, 0.035, 1, 0.5, 0.275, 0.09, 1, 0.5, 0.275, 0.09, 1, 0.86, 0.465, 0.17, 1, 0.8, 0.77, 0.745, 1, 0.97, 0.96, 0.95, 1)
 
 [resource]
 script = ExtResource("1_ramp")
