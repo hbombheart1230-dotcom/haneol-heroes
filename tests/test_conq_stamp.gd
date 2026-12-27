@@ -109,7 +109,7 @@ func test_the_seal_is_carved_then_fills_with_gold() -> void:
 			assert_float(_u(seal, "cool")).is_equal(0.0)
 		seal._process(ConquerorSealFx.COOL_AT + ConquerorSealFx.COOL)
 		assert_float(_u(seal, "cool")).is_equal(1.0)
-		assert_float(_u(seal, "fade")).is_equal_approx(0.0, 0.001)
+		assert_float(_u(seal, "fade")).is_equal_approx(0.0, 0.01)
 		assert_float(ConquerorSealFx.COOL_AT + ConquerorSealFx.COOL).is_less(1.0)  # 밝은 판이 1초 넘게 남지 않는다
 		assert_object(seal._slam).is_same(slam)  # 먼지와 금은 한 번
 

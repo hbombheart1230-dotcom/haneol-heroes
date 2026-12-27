@@ -11,10 +11,10 @@ const LIVE_SOIL := preload("res://shaders/enemy_live_soil.gdshader")
 const META := &"deep_seal"
 const FLAT := 0.86    ## 땅에 누운 옥새: 세로를 이만큼
 const PRESS := 0.05   ## 찍히는 시간 (초)
-const DENT := 9.0     ## 찍힌 순간의 깊이 (px)
+const DENT := 22.0     ## 찍힌 순간의 깊이 (px)
 const SHALLOW := Vector2(6.0, 16.0)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
 const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
-const PIT := 36.0     ## 다 꺼진 깊이
+const PIT := 40.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
 const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
@@ -27,6 +27,7 @@ var size := 200.0
 var landed := false
 var _t := 0.0       # 찍힌 뒤
 var _born := 0.0    # 쓴 뒤
+var _quits := false
 var _waits := false  # 창이 땅에 닿기 전
 var _slam: SealSlamFx
 var _gold := Vector2.ZERO  # 금빛이 찬 몫 (앞의 것, 지금 것)
@@ -150,6 +151,10 @@ func land() -> void:
 			_feet = off
 		else:
 			_place()
+			if _touched and not _waits:  # 멀리 뛴 적의 발밑에 새로 새긴다
+				if is_instance_valid(_slam):
+					_slam.queue_free()
+				_slam = SealSlamFx.spawn(self, size)
 	_dress()
 	_show()
 
@@ -176,10 +181,11 @@ func touch(k: float) -> void:
 
 ## 구역 넘기: 닿아만 있던 옥새는 그대로 옅어진다.
 func quit() -> void:
-	if not _touched:
+	if not _touched or _waits:
 		queue_free()
 		return
 	landed = true
+	_quits = true
 	_t = 0.9
 
 
@@ -260,7 +266,7 @@ func _show() -> void:
 	_mat.set_shader_parameter("fade", _gone())
 	_mat.set_shader_parameter("fill", _filled())
 	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
-	_mat.set_shader_parameter("cool", clampf((_t - ConquerorSealFx.COOL_AT) / ConquerorSealFx.COOL, 0.0, 1.0) if landed else 0.0)
+	_mat.set_shader_parameter("cool", clampf((_t - ConquerorSealFx.COOL_AT) / ConquerorSealFx.COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 
