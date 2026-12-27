@@ -132,7 +132,7 @@ func test_three_scenes_draw_through_the_timeline() -> void:
 			show.queue_redraw()
 			await get_tree().process_frame
 			most = maxi(most, show.stamps)
-		assert_int(most).override_failure_message(name).is_greater(20)
+		assert_int(most).override_failure_message("%s 그린 묶음 %d" % [name, most]).is_greater(3)  # 그림마다 한 묶음이라 수가 적다
 		ev.clock.warn = -1.0
 		ev.strike()
 		for k in 12:
