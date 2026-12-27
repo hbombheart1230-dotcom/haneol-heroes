@@ -55,4 +55,4 @@ func test_galdahap_charges_leave_a_snow_stroke() -> void:
 		add_child(n)
 		var drawn := ElementStrokeFx.band(n, s, Vector2.ZERO, Vector2.RIGHT, 450.0, 100.0)
 		assert_object(drawn).is_not_null()
-		assert_float(drawn.life()).is_less_equal(0.351)
+		assert_float(s.life()).is_less_equal(0.351)
