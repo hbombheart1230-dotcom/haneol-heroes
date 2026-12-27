@@ -1,11 +1,28 @@
 extends FormGroundRig
 ## 사임당 2번 발묵 '거듭 번짐' (메인 12-25 30, 옛 '먹 길게' 자리): 패 한 장마다 같은 길에 먹이 한 번 더 번져 한 번 더 친다. 숨은 피해 % 없이 눈에 보이는 횟수.
-## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번).
+## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·겹화폭·정음진 되울림도 여기서 본다.
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const FATES := ["그대로", "구역", "쓰러짐"]
 var spawner: EnemySpawner
+
+
+## 진짜 ZoneHop이 도는 데 필요한 것만 있는 판.
+class HopMain extends Node2D:
+	var player: Player
+	var spawner: EnemySpawner
+	var run_config := RunConfig.new()
+	var hud: Node = null
+	var state := HopState.new()
+
+	func is_choosing() -> bool:
+		return false
+
+
+class HopState extends RefCounted:
+	func is_playing() -> bool:
+		return true
 
 
 func after_test() -> void:
@@ -161,6 +178,99 @@ func test_a_canvas_leaves_no_mark_in_a_new_zone() -> void:
 		run.tick(9.0)
 		await _wait(0.7)
 		_check(fate, int(enemies[-1].get_meta(&"n")), "화폭 먹 자국")
+
+
+## 화폭 변형 (풀리기 전·풀리는 사이·조이기 전)과 겹화폭의 작은 화폭.
+func test_canvas_forms_do_not_strike_a_new_zone() -> void:
+	for what: String in ["풀릴 화폭", "풀리는 화폭", "조일 화폭", "겹화폭"]:
+		for fate: String in FATES:
+			_ink()
+			var s := player.hero.kit.charge as CanvasSkill
+			var at := Vector2(80, 0)
+			ctx.skill = s
+			if what == "겹화폭":
+				s.twin = 1
+				s._twin_after(ctx, 1.0, Vector2.ZERO, at)
+			else:
+				s.unroll_ratio = 0.0 if what == "조일 화폭" else 1.0
+				s.clamp_ratio = 1.0 - s.unroll_ratio
+				CanvasForms.after(s, ctx, Vector2.ZERO, 200.0)
+			if what == "풀리는 화폭":
+				at = Vector2(180, 0)
+				await _wait(s.delay + s.curl_secs + 0.06)
+			else:
+				await _wait(0.1)
+			_check(fate, await _then(fate, s.twin_gap + s.delay + s.curl_secs + 1.0, at), what)
+
+
+func test_a_waiting_letter_does_not_echo_in_a_new_zone() -> void:
+	for fate: String in FATES:
+		_ink()
+		var s := SJ.kit.tap.duplicate() as JeongeumSkill
+		s.echo_hits = 1
+		s.echo_frac = 0.5
+		s.echo_max = 4
+		ctx.skill = s
+		var g := GlyphEcho.make(ctx, s)
+		g.note(_foe(Vector2(80, 0), SOLDIER), "ㄱ")
+		g.close()
+		await _wait(0.1)
+		_check(fate, await _then(fate, s.echo_wait + GlyphEcho.LIFE + 0.3, Vector2(80, 0)), "되울림")
+		assert_bool(is_instance_valid(g)).override_failure_message("되울림이 안 지워짐 · " + fate).is_false()
+
+
+## 손으로 번호를 올리지 않고 진짜로 건너뛴다 (한산): 난간 쪽으로 내닫고, 그 내닫기의 발묵과 거듭 번짐이 남은 채 다음 배로.
+func test_a_real_hop_leaves_the_ink_behind() -> void:
+	var d := _ink({&"ink_long": 3})
+	var m: HopMain = auto_free(HopMain.new())
+	add_child(m)
+	player.reparent(m)
+	spawner = EnemySpawner.new()
+	spawner.enemy_scene = ENEMY_SCENE
+	m.add_child(spawner)
+	spawner.set_physics_process(false)
+	spawner.target = player
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	spawner.set_waves(st.waves)
+	m.player = player
+	m.spawner = spawner
+	m.run_config.stage = st
+	ctx.world = m
+	var hop := ZoneHop.attach(m)
+	hop._physics_process(0.0)  # 첫 구역을 입힌다
+	hop.state = ZoneHop.State.AWAIT  # 구역의 물결을 다 깬 때
+	var gen := spawner.zone_gen
+	var rail := hop.plan.nearest_exit(hop.plan.zone().entry)
+	var dir := hop.plan.zone().exit_dir.normalized() if rail == Vector2.INF else hop.plan.zone().entry.direction_to(rail)
+	player.global_position = hop.plan.zone().entry if rail == Vector2.INF else rail - dir * 60.0
+	var landed := [false]
+	hop.hopped.connect(func(_i: int) -> void:
+		landed[0] = true
+		player.set_physics_process(false))
+	player.request_dash(dir)
+	for i in 60:
+		player.compute_velocity(1.0 / 60.0)
+		if not player.is_dashing():
+			break
+	d.cast(ctx, 0.0)
+	var pools := m.get_children().filter(func(c: Node) -> bool: return c is DamageZone)
+	assert_int(pools.size()).is_greater(0)
+	var spots := pools.map(func(z: DamageZone) -> Vector2: return z.global_position)
+	var secs := 0.0
+	while spawner.zone_gen == gen and secs < 3.0:
+		await get_tree().physics_frame
+		secs += 1.0 / 60.0
+	assert_int(spawner.zone_gen).is_equal(gen + 1)
+	assert_int(hop.plan.current).is_equal(1)
+	assert_float(secs).override_failure_message("먹이 다 마른 뒤에 넘었다 (%.2f초)" % secs).is_less(d.duration)
+	for at: Vector2 in spots:  # 옛 먹 자리에 새 구역의 적이 선다
+		_foe(at, SOLDIER)
+	await _wait(d.duration + 1.0)
+	assert_bool(landed[0]).is_true()
+	for e: Enemy in enemies:
+		assert_int(int(e.get_meta(&"n"))).is_equal(0)
+	BossSim.reset_globals()
+	GameTime.reset()
 
 
 ## 판을 다시 시작하면 무대가 통째로 사라진다: 남은 먹도 걸어 둔 번짐도 함께.
