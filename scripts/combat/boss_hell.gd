@@ -40,7 +40,7 @@ static func on_windup(e: Enemy) -> void:
 	var own := a.data != null and not a._chain_hit and not a.is_shoot() and not BossFrenzySkill.is_move(a.data)  # 광폭 새 기술은 늦추지도 꺾지도 않음
 	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
 		if t.kind == EnemyTraitData.Kind.FEINT_LATE:
-			var hit := own and t.feint_kinds.has(int(a.data.kind)) and a.data.root_time <= 0.0  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게). 묶는 되잡기는 늦추지 않는다 (죽림공 대숲 낫질)
+			var hit := own and t.feint_kinds.has(int(a.data.kind)) and not (t.feint_skip_root and a.data.root_time > 0.0)  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게)
 			a.late_hold = t.feint_hold if hit and want_feint(a, t, _count(e, &"hell_feint_n")) else 0.0
 		elif t.kind == EnemyTraitData.Kind.FEINT_TURN:
 			var line := own and t.turn_kinds.has(int(a.data.kind))
@@ -65,11 +65,12 @@ static func windup_tick(e: Enemy) -> void:
 			e.set_meta(&"hell_turn_armed", false)
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
-		if ang == 0.0:  # 영웅이 아직 줄 위: 비껴날 때까지 기다린다 (남은 예고 turn_min_left까지)
+		if ang == 0.0 or p.is_dashing() or a.contains(p.global_position):  # 영웅이 아직 맞는 자리거나 내닫는 중: 비껴날 때까지 기다린다 (남은 예고 turn_min_left까지, 내달아 나가면 피한 것이라 안 꺾음)
 			return
 		e.set_meta(&"hell_turn_armed", false)
 		if _turn(e, a, ang, p):
 			_count(e, &"hell_turns")
+			a.set_meta(TellShowData.RINGED, a.data)  # 꺾인 줄은 바닥 예고가 없는 지옥에서도 칠 때까지 보인다 (메인 12-28)
 			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
 			e.set_meta(&"hell_turn_stamp", Vector3(a.age + t.turn_stamp, t.turn_stamp_scale, e.body_radius * e.size_mult + t.turn_stamp_ahead))  # 끝 시각, 크기, 몸 앞 거리
 			e.set_meta(&"hell_turn_stamp_alpha", t.turn_stamp_alpha)
@@ -93,7 +94,7 @@ static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> bool:
 			if m and m.source == e and not m.struck:
 				marks.append(m)
 	_rotate(a, marks, pivot, ang)
-	if not marks.is_empty() and not BossMark.leaves_way(a, marks, p, sp):
+	if not BossMark.leaves_way(a, marks, p, sp):
 		_rotate(a, marks, pivot, -ang)  # 벽·가장자리·다른 예고 때문에 꺾인 줄과 띠 사이에 빠질 곳이 없음
 		return false
 	a._was_inside = a.contains(p.global_position)  # 꺾인 줄 기준으로 다시 (빠져나감 판정)

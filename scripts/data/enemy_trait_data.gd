@@ -133,6 +133,8 @@ enum Kind {
 @export var feint_kinds: PackedInt32Array = PackedInt32Array([0])
 @export var feint_every: int = 3
 @export var feint_hold: float = 0.3
+## 묶는 기술(root_time)은 늦추지 않는다 (죽림공 대숲 낫질 되잡기는 짧은 찌르기라 늦추면 읽기 어렵다).
+@export var feint_skip_root: bool = false
 ## 방향 틀기: 이 꼴 줄 공격을 turn_every번에 한 번, 예고가 turn_at만큼 찬 뒤 영웅이 줄에서 turn_min_deg 넘게 비껴난 순간 영웅 쪽으로 turn_max_deg도까지 꺾는다.
 ## 꺾은 뒤 남은 예고가 turn_min_left초 아래면 안 꺾는다 (새 줄이 읽히게). turn_min_deg보다 덜 틀어졌으면 그대로.
 @export var turn_kinds: PackedInt32Array = PackedInt32Array([4])

@@ -14,6 +14,10 @@ func _hell_ids(e: EnemyData, level: int, mode: int) -> Array:
 	return e.active_traits(level, 9, mode).map(func(t: EnemyTraitData) -> StringName: return t.id).filter(func(i: StringName) -> bool: return i in HELL_IDS)
 
 
+func after_test() -> void:
+	EnemyAttack.active_windups = 0  # 예고만 열고 끝내는 시험이 남긴 수
+
+
 ## 보통·어려움: 지옥 수가 하나도 안 켜진다 (사다리 칸이 올라도), 중간 부르기도 지옥 칸만.
 func test_below_hell_untouched() -> void:
 	for id: String in BOSSES:
@@ -150,9 +154,14 @@ func test_turn_waits_for_the_hero() -> void:
 	_wind(e, 0.42)
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()  # 아직 줄 위: 기다림
 	assert_float(e.attack.aim_dir.angle()).is_equal_approx(0.0, 0.001)
+	p.global_position = Vector2(300, 48)  # 9도지만 아직 줄 안
+	_wind(e, 1.0 / 60.0)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()
+	assert_bool(TellShowData.ringed(e.attack)).is_false()
 	p.global_position = Vector2(300, 90)
 	_wind(e, 1.0 / 60.0)
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
+	assert_bool(TellShowData.get_default().floor_visible(e.attack, 1)).is_true()  # 꺾인 줄은 바닥 예고가 없는 판에도 보인다
 	assert_float(e.attack.aim_dir.angle()).is_equal_approx(Vector2(300, 90).angle(), 0.01)
 	assert_float(e.attack.windup_left()).is_greater_equal(0.45)
 	assert_int(int(e.get_meta(&"hell_turns", 0))).is_equal(1)
@@ -162,6 +171,7 @@ func test_turn_never_late() -> void:
 	var e := _turner()
 	var p := e.target as Player
 	_open(e, p)
+	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()
 	_wind(e, 0.6)  # 남은 예고 0.4초
 	p.global_position = Vector2(300, 90)
 	_wind(e, 1.0 / 60.0)
@@ -171,9 +181,10 @@ func test_turn_never_late() -> void:
 
 func test_turn_max_per_boss() -> void:
 	var e := _turner()
-	e.set_meta(&"hell_turns", 3)
-	_open(e, e.target as Player)
-	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_false()
+	for n: int in [2, 3]:
+		e.set_meta(&"hell_turns", n)
+		_open(e, e.target as Player)
+		assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_equal(n < 3)
 
 
 ## 대장마다 성질이 찾는 꼴이 지금 머리 기술(또는 뽑는 기술)에 정말 있다 (33: 있는데 안 나오던 것).
@@ -194,6 +205,7 @@ func test_feint_skips_root() -> void:
 		t.kind = EnemyTraitData.Kind.FEINT_LATE
 		t.feint_kinds = PackedInt32Array([4])
 		t.feint_every = 1
+		t.feint_skip_root = true
 		e.data.traits = [t] as Array[EnemyTraitData]
 		e.attack.patterns[0].root_time = root
 		_open(e, e.target as Player)
@@ -205,6 +217,7 @@ func _turner() -> Enemy:
 	d.kind = EnemyAttackData.Kind.CHARGE
 	d.windup = 1.0
 	d.length = 450.0
+	d.width = 110.0
 	d.trigger_range = 999.0
 	var t := EnemyTraitData.new()
 	t.kind = EnemyTraitData.Kind.FEINT_TURN
@@ -214,6 +227,7 @@ func _turner() -> Enemy:
 	e.data.is_boss = true
 	e.data.traits = [t] as Array[EnemyTraitData]
 	e.difficulty_mode = 2
+	e.difficulty_level = 3
 	e.attack = EnemyAttack.new(d)
 	var p: Player = auto_free(Player.new())
 	p.position = Vector2(300, 0)
