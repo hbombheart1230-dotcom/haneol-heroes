@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://stsa6r2vk144"
-path="res://.godot/imported/butterfly_jade.png-bdb3fa917e3e4537feb17d5d6c2256b7.ctex"
+uid="uid://dadbqjhqfings"
+path="res://.godot/imported/ink_dragon_head.png-77b583a2d9628dd17adcd1fd24063098.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/ally/butterfly_jade.png"
-dest_files=["res://.godot/imported/butterfly_jade.png-bdb3fa917e3e4537feb17d5d6c2256b7.ctex"]
+source_file="res://assets/vfx/ally/ink_dragon_head.png"
+dest_files=["res://.godot/imported/ink_dragon_head.png-77b583a2d9628dd17adcd1fd24063098.ctex"]
 
 [params]
 

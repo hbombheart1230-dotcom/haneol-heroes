@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d4ffanpr3g576"
-path="res://.godot/imported/butterfly_ochre.png-98716d9d1972182463a876999e5d12ae.ctex"
+uid="uid://beyamlvtnwet3"
+path="res://.godot/imported/ink_dragon_body.png-9c5dd74b6c90507d96d6834748681a9b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/ally/butterfly_ochre.png"
-dest_files=["res://.godot/imported/butterfly_ochre.png-98716d9d1972182463a876999e5d12ae.ctex"]
+source_file="res://assets/vfx/ally/ink_dragon_body.png"
+dest_files=["res://.godot/imported/ink_dragon_body.png-9c5dd74b6c90507d96d6834748681a9b.ctex"]
 
 [params]
 

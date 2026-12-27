@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://q3syb1cigw1x"
-path="res://.godot/imported/butterfly_white.png-9f32258a085b2d764ec5d6b968a08726.ctex"
+uid="uid://g755lnndwhhq"
+path="res://.godot/imported/vine_parts.png-f3d4c66054ed7fe2a73314bf5fe7d212.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/ally/butterfly_white.png"
-dest_files=["res://.godot/imported/butterfly_white.png-9f32258a085b2d764ec5d6b968a08726.ctex"]
+source_file="res://assets/vfx/ally/vine_parts.png"
+dest_files=["res://.godot/imported/vine_parts.png-f3d4c66054ed7fe2a73314bf5fe7d212.ctex"]
 
 [params]
 
