@@ -153,11 +153,15 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 	var stops: Array = cfg.get("stops", [])
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
-		var ramp: Array = cfg.get("horse_stops", stops) if String(m.name).to_lower().contains("horse") else stops  # 말 몸만 다른 색 (아군 기병)
+		var is_horse := String(m.name).to_lower().contains("horse")
+		var ramp: Array = cfg.get("horse_stops", stops) if is_horse else stops  # 말 몸만 다른 색 (아군 기병)
+		var cloth := not is_horse and cfg.has("cloth_stops")  # 기수는 붉은 옷감만 (recolor_cloth.gdshader), 갑옷은 원래 색
+		if cloth:
+			ramp = cfg["cloth_stops"]
 		for i in m.mesh.get_surface_count():
 			var src := m.get_active_material(i) as BaseMaterial3D
 			var mat := ShaderMaterial.new()
-			mat.shader = shader
+			mat.shader = load("res://tools/bake/recolor_cloth.gdshader") as Shader if cloth else shader
 			if src and src.albedo_texture:
 				mat.set_shader_parameter("albedo_tex", src.albedo_texture)
 			for k in mini(ramp.size(), 4):
