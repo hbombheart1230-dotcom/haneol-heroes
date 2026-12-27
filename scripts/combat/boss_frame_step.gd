@@ -47,7 +47,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		e.set_meta(LAST_NAME, a.data.resource_name)
 	if e.has_meta(STEP):
 		_advance(e, f)
-	elif prev == EnemyAttack.State.RECOVER and a.state == EnemyAttack.State.READY and can_step(e) and not BossEscortWalk.yielding(e):
+	elif prev == EnemyAttack.State.RECOVER and a.state == EnemyAttack.State.READY and can_step(e):
 		start(e, f)
 
 
@@ -64,6 +64,8 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 		e.set_meta(STEP, {"dir": step_dir(to_hero, 0.0, 1.0), "left": duel.backdash_px, "last": e.global_position, "stuck": 0.0,
 			"speed": duel.backdash_speed_mult})
 		e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+		return
+	if BossEscortWalk.yielding(e):  # 호위에게 자리를 내주는 중: 옆걸음 대신 그 걸음 (연타 뒤 뒤로 내닫기는 위에서 그대로)
 		return
 	var side := float(e.get_meta(SIDE, 1.0))
 	e.set_meta(SIDE, -side)

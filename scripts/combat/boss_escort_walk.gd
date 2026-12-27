@@ -29,12 +29,18 @@ static func spot(boss_at: Vector2, hero: Vector2, side: float, gap: float) -> Ve
 
 ## 걸어오는 호위·비켜선 대장의 이번 속도, 아니면 Vector2.INF (EnemySteer.chase).
 static func velocity_of(e: Enemy) -> Vector2:
+	if e.has_meta(BossFrameStep.STEP):
+		return Vector2.INF  # 하던 옆걸음·뒤로 내닫기가 먼저
 	if e.has_meta(YIELD):
 		if yielding(e):
 			var y: Array = e.get_meta(YIELD)
 			var dd := BossEscort.data_of(e)
 			if dd == null or e.global_position.distance_to(y[2]) >= dd.yield_px:
 				return Vector2.ZERO
+			var on := e.get_parent() as EnemySpawner
+			var next := e.global_position + (y[1] as Vector2) * 20.0
+			if on and on.bounded(next).distance_to(next) > 5.0:
+				return Vector2.ZERO  # 벽: 제자리걸음을 하지 않는다
 			return (y[1] as Vector2) * e.move_speed * dd.yield_speed * e.speed_scale()
 		e.remove_meta(YIELD)
 	if not e.has_meta(BESIDE):
@@ -48,14 +54,31 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var sp := e.get_parent() as EnemySpawner
 	if d == null or sp == null:
 		return Vector2.INF
-	var to := sp.bounded(spot(boss.global_position, hero.global_position, float(m[1]), room(boss, e, d)))
-	var src := BossEscort.source_of(e, d)
-	if src == null or to.distance_to(hero.global_position) > BossEscort.reach_of(src) * 0.9:
-		return Vector2.INF  # 대장이 너무 멀리 있으면 곁에서는 닿지 않는다: 제 걸음대로 (끼어드는 횟수를 줄이지 않게)
-	var way := to - e.global_position
-	if way.length() <= d.beside_near:
+	var to := place(sp, boss, e, hero.global_position, float(m[1]), d)
+	if to == Vector2.INF:
+		to = place(sp, boss, e, hero.global_position, -float(m[1]), d)  # 이쪽에는 설 곳이 없다: 대장의 다른 쪽
+		if to == Vector2.INF:
+			return Vector2.INF
+		m[1] = -float(m[1])
+	if to.distance_to(e.global_position) <= d.beside_near:
 		return Vector2.ZERO
-	return way.normalized() * e.move_speed * d.beside_speed * e.speed_scale()
+	return CommanderFormation.walk_dir(e.global_position - hero.global_position, to - hero.global_position,
+		e.move_speed * d.beside_speed * e.speed_scale(), CommanderSpacing.data())  # 영웅을 뚫지 않고 둘러 간다
+
+
+## 대장의 side 쪽 곁자리. 거기서는 못 치면 (너무 멀거나, 화면 끝이거나, 벽에 눌려 대장과 겹침) INF: 제 걸음대로 (끼어드는 횟수를 줄이지 않게).
+static func place(sp: EnemySpawner, boss: Enemy, e: Enemy, hero: Vector2, side: float, d: BossEscortData) -> Vector2:
+	var want := spot(boss.global_position, hero, side, 1.0) - boss.global_position
+	var gap := CommanderFormation.gap_of(e, boss)  # 적장끼리 몸을 벌리는 자리(타원) 밖 — 안이면 서로 밀어 떤다
+	var far := room(boss, e, d)
+	if gap.x > 0.0 and gap.y > 0.0:
+		far = maxf(far, 1.03 / maxf((want / gap).length(), 0.001))
+	var at := boss.global_position + want * far
+	var src := BossEscort.source_of(e, d)
+	if src == null or sp.bounded(at).distance_to(at) > d.beside_near or at.distance_to(hero) > BossEscort.reach_of(src) * 0.9 \
+			or FightSense.on_screen(sp, at, d.edge) == 0:
+		return Vector2.INF
+	return at
 
 
 ## 대장이 호위에게 자리를 내주는 중인가 (BossFrameStep.tick: 그동안 제 옆걸음을 새로 시작하지 않는다).
@@ -71,7 +94,6 @@ static func room(boss: Enemy, e: Enemy, d: BossEscortData) -> float:
 ## 호위가 빈틈을 메우기 시작했다: 대장이 호위와 영웅 사이 줄에서 먼 쪽으로 비켜서고, 둘에게 같은 표식.
 static func give_way(boss: Enemy, e: Enemy, hero: Vector2, secs: float, d: BossEscortData) -> void:
 	e.remove_meta(BESIDE)
-	BossFrameStep.stop(boss)  # 하던 옆걸음은 그만
 	boss.set_meta(YIELD, [EnemyAttack.now_sec() + secs, off_line(boss.global_position, e.global_position, hero), boss.global_position])
 	mark(boss, e, d)
 

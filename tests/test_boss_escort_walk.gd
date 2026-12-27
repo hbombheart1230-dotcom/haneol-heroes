@@ -63,15 +63,46 @@ func test_the_spot_is_shoulder_to_shoulder_on_the_side_it_came_from() -> void:
 	assert_float(float(e.get_meta(BossEscortWalk.BESIDE)[1])).is_equal(side)
 
 
-func test_the_waiting_escort_walks_there_and_stops() -> void:
-	assert_bool(BossEscortWalk.velocity_of(e) == Vector2.INF).is_true()
-	BossEscortWalk.call_over(e, b, now)
-	var to := sp.bounded(BossEscortWalk.spot(Vector2.ZERO, player.global_position, 1.0, BossEscortWalk.room(b, e, d)))
-	assert_float(BossEscortWalk.velocity_of(e).normalized().dot((to - e.global_position).normalized())).is_greater(0.99)
-	e.global_position = to
-	assert_bool(BossEscortWalk.velocity_of(e) == Vector2.ZERO).is_true()
-	now += 0.2  # 더 부르지 않으면 제 걸음으로
-	assert_bool(BossEscortWalk.velocity_of(e) == Vector2.INF).is_true()
+## 실제 걸음 순서 (쫓기 → 성질 → 적장 행동·대형·붙기 차례)로 secs초 걷는다. 마지막 속도.
+func _walk(x: Enemy, secs: float, call: bool) -> Vector2:
+	var v := Vector2.ZERO
+	for i in int(secs * 60.0):
+		now += 1.0 / 60.0
+		if call:
+			BossEscortWalk.call_over(e, b, now)
+		v = EnemyTraits.adjust(x, EnemySteer.chase(x, []))
+		x.global_position += v / 60.0
+	return v
+
+
+## 열두 대장 모두: 쏘는 호위도 칼 든 호위도 대장 곁에 와서 선다. 대형 자리나 붙기 차례가 그 걸음을 덮지 않고, 영웅을 뚫지 않는다.
+func test_every_escort_really_walks_to_its_commander() -> void:
+	for id: String in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "manchuria_395", "yodong_402", "silla_relief_400",
+			"gyeongbokgung_1433", "tsushima_1419", "four_garrisons_1443", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:
+		b.free()
+		e.free()
+		BossSim.reset_globals()
+		EnemyAttack.clock = func() -> float: return now
+		CommanderEngage.reset()
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		sp.elite_data = st.elite
+		sp.difficulty_mode = 1
+		b = _spawn(BossModePick.apply(st.boss), Vector2.ZERO)
+		d = BossEscort.data_of(b)
+		e = _spawn(load("res://data/enemies/%s.tres" % d.id), Vector2(60, 330))  # 영웅의 건너편
+		e.set_meta(BossFrenzyRoar.SUMMONED, true)
+		BossEscortWalk.call_over(e, b, now)
+		var side := float(e.get_meta(BossEscortWalk.BESIDE)[1])
+		var to := BossEscortWalk.place(sp, b, e, player.global_position, side, d)
+		if to == Vector2.INF:
+			to = BossEscortWalk.place(sp, b, e, player.global_position, -side, d)
+		assert_bool(to != Vector2.INF).override_failure_message("%s 설 자리가 없다" % id).is_true()
+		var near := INF
+		for i in 300:
+			_walk(e, 1.0 / 60.0, true)
+			near = minf(near, e.global_position.distance_to(player.global_position))
+		assert_float(e.global_position.distance_to(to)).override_failure_message("%s 호위가 %s에 있다 (자리 %s)" % [id, e.global_position, to]).is_less(d.beside_near + 6.0)
+		assert_float(near).override_failure_message("%s 영웅을 뚫는다 %.0f" % [id, near]).is_greater(40.0)
 
 
 ## 대장이 멀어 곁에서는 닿지 않으면 가지 않는다 (끼어드는 횟수가 줄지 않게).
@@ -121,4 +152,7 @@ func test_the_whole_turn() -> void:
 	a.state = EnemyAttack.State.READY
 	BossFrameStep.tick(b, f)
 	assert_bool(b.has_meta(BossFrameStep.STEP)).is_false()
-	assert_float(EnemySteer.chase(b, []).length()).is_greater(1.0)
+	var from := b.global_position
+	var way := BossEscortWalk.off_line(from, e.global_position, player.global_position)
+	assert_float(_walk(b, 0.8, false).length()).is_less(1.0)  # 비켜선 뒤 거기 선다
+	assert_float((b.global_position - from).dot(way)).is_greater(d.yield_px * 0.8)
