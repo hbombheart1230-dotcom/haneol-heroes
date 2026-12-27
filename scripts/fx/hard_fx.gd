@@ -30,7 +30,13 @@ static func strike(e: Enemy, d: EnemyAttackData) -> void:
 	if last and is_last(d):
 		var ax := d.long_axis(at, aim)
 		ScratchFx.play(e.get_parent(), last, ax[0], ax[1], float(ax[2]))
-	ScratchFx.burst(e.get_parent(), h.land_leaves.get(key) as ScratchData, e.global_position)
+	var leaves := h.land_leaves.get(key) as ScratchData
+	if leaves:  # 뛰어 내려앉은 뒤에
+		var body: WeakRef = weakref(e)
+		TickDelay.after(e.get_parent(), h.land_after, func() -> void:
+			var boss := body.get_ref() as Enemy
+			if boss:
+				ScratchFx.burst(boss.get_parent(), leaves, boss.global_position))
 
 
 ## 예고 시작 (BossElementFx.windup).
@@ -58,4 +64,4 @@ static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackDat
 	var side := (to - from).orthogonal().normalized()
 	for i in n:
 		var off := side * wide * h.claw_gap * spread * (i - (n - 1) * 0.5)
-		ScratchFx.play(parent, c, from.lerp(to, 0.12) + off, to + off, wide)
+		ScratchFx.play(parent, c, from.lerp(to, 0.28) + off, to + off, wide)

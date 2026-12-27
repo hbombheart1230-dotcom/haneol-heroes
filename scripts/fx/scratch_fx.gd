@@ -88,8 +88,8 @@ func _ribbon(path: Vector2, wide: float, color: Color, t0: float, t1: float, shi
 		var off := shift + spread * pow(u, 1.3) + data.bow * wide * sin(PI * t) + (VfxRng.f() - 0.5) * data.jitter
 		var w := lerpf(w0, w1, u)
 		var c := path * t + side * off
-		_pts.append(c + side * w * (0.45 + 1.1 * VfxRng.f()))
-		_pts.append(c - side * w * (0.45 + 1.1 * VfxRng.f()))
+		_pts.append(c + side * w * (1.0 + (VfxRng.f() - 0.5) * 2.0 * data.ragged))
+		_pts.append(c - side * w * (1.0 + (VfxRng.f() - 0.5) * 2.0 * data.ragged))
 		_cols.append(color)
 		_cols.append(color)
 		if k < STEPS:
@@ -123,5 +123,5 @@ func _draw() -> void:
 	for l: Array in _leaves:
 		var at: Vector2 = l[0] + l[1] * go + Vector2(0.0, 60.0 * k * k)
 		var ax: Vector2 = Vector2.from_angle((l[1] as Vector2).angle() + l[2] * go) * l[3] * 0.5
-		var w: Vector2 = ax.orthogonal() * 0.24
+		var w: Vector2 = ax.orthogonal() * 0.34
 		draw_colored_polygon(PackedVector2Array([at - ax, at - ax * 0.2 + w, at + ax, at - w]), col)

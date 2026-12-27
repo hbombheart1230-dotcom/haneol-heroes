@@ -16,3 +16,4 @@ land_leaves = {"chochungdo2_mantis/뛰어 덮치기": ExtResource("pounce")}
 raise_leaves = {"chochungdo2_mantis/beat_stance": ExtResource("raise")}
 shell = ExtResource("shell")
 shell_r = 1.1
+claw_gap = 0.23

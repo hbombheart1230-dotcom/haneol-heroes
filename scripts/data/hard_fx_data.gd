@@ -18,6 +18,8 @@ const PATH := "res://data/feel/hard_fx.tres"
 ## "적 id/기술 이름" → 어려움: 내려앉는 순간 / 예고 시작에 잎 한 겹 (ScratchData, 잎만).
 @export var land_leaves: Dictionary = {}
 @export var raise_leaves: Dictionary = {}
+## 치고 나서 내려앉기까지 초.
+@export var land_after: float = 0.25
 @export_group("대숲: 안 → 밖 두 차례")
 ## 안쪽 대숲의 반지름 몫, 바깥 대숲이 늦게 솟는 초.
 @export var grove_inner: float = 0.58

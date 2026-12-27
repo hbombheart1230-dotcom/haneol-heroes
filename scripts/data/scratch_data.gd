@@ -18,6 +18,8 @@ extends Resource
 @export var split: float = 0.5
 @export var tines: int = 3
 @export var fork: float = 0.16
+## 가장자리 톱니 (반폭의 몫).
+@export var ragged: float = 0.45
 ## 결이 흔들리는 px, 뒤쪽 결이 끊기는 확률.
 @export var jitter: float = 2.5
 @export var gaps: float = 0.18

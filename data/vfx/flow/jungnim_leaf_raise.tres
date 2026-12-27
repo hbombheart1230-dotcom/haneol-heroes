@@ -7,6 +7,6 @@
 script = ExtResource("1_s")
 leaves = 22
 leaf = Color(0.36, 0.62, 0.24, 1)
-leaf_px = 24.0
+leaf_px = 32.0
 leaf_fly = 150.0
 leaf_life = 0.9
