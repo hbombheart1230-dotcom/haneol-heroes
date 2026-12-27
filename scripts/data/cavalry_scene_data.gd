@@ -11,6 +11,7 @@ extends SetPieceSceneData
 @export var lane_gap: float = 0.045  ## 맨 앞 줄의 옆 간격 (화면 높이 몫)
 @export var lane_grow: float = 0.025  ## 줄마다 옆 간격이 이만큼씩 늘어난다
 @export var tip_back: float = 1.6  ## 옆 말일수록 뒤로 (쐐기 모양, 옆 간격 비)
+@export var nose_back: float = 100.0  ## 그림을 판정 머리보다 이만큼(px) 뒤로 물림 → 말 코·창끝이 닿을 때 졸병이 쓰러짐
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hop: float = 6.0  ## 달릴 때 위아래로 뜨는 px
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
