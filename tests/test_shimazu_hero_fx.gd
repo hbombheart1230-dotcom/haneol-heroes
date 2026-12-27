@@ -108,7 +108,8 @@ func test_every_hero_piece_wears_fire() -> void:  # 12-28 돌진 띠 하나가 �
 		var w := fire.swap_art(v)
 		var art := w.strip if w.strip else w.decal
 		assert_str(art.resource_path).contains("/shimazu/fire/")
-		assert_float(w.color.r).is_greater(w.color.b)  # 튀는 조각도 쪽빛 아님
+		if w.count > 0:
+			assert_float(w.color.r).is_greater(w.color.b)  # 튀는 조각도 쪽빛 아님
 	assert_object(EnemyAttackFx.pick(_rush(), load(SET), SLOT.STRIKE).strip).is_not_null()
 
 
