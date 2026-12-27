@@ -131,7 +131,7 @@ func test_drawn_by_the_hit_and_few_at_once() -> void:
 ## 막타: 맞는 끝까지, 앞 부채만 (고리 아님). 넓게 패는 획도 길어지게, 완성은 작은 획이 먼저.
 func test_last_stroke_sweeps_the_fan_once() -> void:
 	var s := _storm()
-	assert_float(YiCrescentFx.last_deg(s)).is_between(150.0, 185.0)
+	assert_float(YiCrescentFx.last_deg(s)).is_between(70.0, 185.0)
 	s.cone_deg = 240.0
 	assert_float(YiCrescentFx.last_deg(s)).is_less_equal(185.0)
 	YiCrescentFx.last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.0)

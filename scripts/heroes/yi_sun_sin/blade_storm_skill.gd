@@ -394,12 +394,11 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _
 	var arc := PackedVector2Array()
 	for i in 25:  # 촘촘한 점: 꺾이지 않는 매끈한 붓 호 (마디 점 없음, 12-27 '도형')
 		arc.append(dir.rotated(lerpf(-half, half, i / 24.0)) * radius)
-	var pts := PackedVector2Array([Vector2.ZERO])
-	pts.append_array(arc)
-	pts.append(Vector2.ZERO)
-	ChargeAim.draw_polyline_aim(canvas, pts, 6.0, c, d, false)
-	# 끝까지 닿는 앞쪽 호를 한 번 더 또렷하게: 여기까지 닿는다
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
-	InkPaint.path(canvas, InkPaint.STROKE, arc, d.aim_line_width * 5.6, Color(d.aim_ink, d.aim_ink.a * a))
+	var ink := Color(d.aim_ink, d.aim_ink.a * a)
+	ChargeAim.brush_stroke(canvas, arc, d.aim_line_width * 5.6, ink)  # 앞 호: 한 획으로 끝까지 닿는다
+	for sgn in [-1.0, 1.0]:  # 양옆: 영웅 쪽에서 나가는 한 획씩 (더 가늘게)
+		var edge := dir.rotated(half * sgn) * radius
+		ChargeAim.brush_stroke(canvas, PackedVector2Array([Vector2.ZERO, edge * 0.5, edge]), d.aim_line_width * 3.4, Color(ink, ink.a * 0.8))
 	return true
 

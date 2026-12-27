@@ -60,6 +60,31 @@ static func draw_circle_aim(canvas: CanvasItem, center: Vector2, r: float, c: fl
 
 ## 바닥 먹 꺾은선 (별자리): pts를 폭 width로 잇고 마디마다 점. c = 충전 0~1.
 ## dots = false면 마디 점 없이 매끈한 붓 선만 (순신 칼바람 부채, 12-27).
+## 한 획 붓 띠: 그림(brush_line)을 줄 전체에 한 번 늘여 깐다 — 마디마다 뾰족한 붓끝이 이어져 가시처럼 보이지 않게 (12-27 순신 칼바람 조준).
+static func brush_stroke(canvas: CanvasItem, pts: PackedVector2Array, thick: float, color: Color) -> void:
+	var n := pts.size()
+	if n < 2:
+		return
+	var vs := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in n:
+		var t := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var nn := Vector2(-t.y, t.x) * thick * 0.5
+		var u := float(i) / (n - 1)
+		vs.append(pts[i] - nn)
+		vs.append(pts[i] + nn)
+		uvs.append(Vector2(u, 0.0))
+		uvs.append(Vector2(u, 1.0))
+		cols.append(color)
+		cols.append(color)
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), idx, vs, cols, uvs, PackedInt32Array(), PackedFloat32Array(), InkPaint.STROKE.get_rid())
+
+
 static func draw_polyline_aim(canvas: CanvasItem, pts: PackedVector2Array, width: float, c: float, d: ChargeMarkerData, dots := true) -> void:
 	if pts.size() < 2:
 		return
