@@ -98,7 +98,7 @@ dust_by_tier = PackedInt32Array(6, 6, 8, 10, 12)
 dust_tint = Color(0.6, 0.66, 0.42, 0.9)
 
 [sub_resource type="Resource" id="Bump"]
-; 배 튕기기·밀쳐내기 (32): 배에 밀린 이끼가 몸 밖으로 쓸려 나가고 바닥 흙먼지가 인다. 이 무대의 다른 둘레 공격은 제 그림이 있어 안 쓴다.
+; 배 튕기기 (33): 배에 밀린 이끼가 몸 밖으로 쓸려 나가고 바닥 흙먼지가 인다. 다른 둘레 공격은 제 그림이 있어 안 쓴다 (ring_moves).
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
 width_px = 84.0
@@ -110,7 +110,7 @@ tail_w = 0.45
 tip_w = 0.3
 tint = Color(0.96, 0.96, 0.92, 0.95)
 grow = 1.15
-under_bodies = true
+ring_under = true
 start_k = 0.0
 draw_on = 0.24
 hold = 0.02
@@ -175,6 +175,7 @@ quiet_windup = true
 pull = SubResource("Tongue")
 slam = SubResource("Spread")
 ring = SubResource("Bump")
+ring_moves = PackedStringArray("draw_belly_bump")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 no_stroke = PackedStringArray("giant_leap", "beat_leap")

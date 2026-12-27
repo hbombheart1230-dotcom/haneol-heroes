@@ -112,7 +112,7 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
-		if d.under_bodies:  # 영웅을 덮지 않게 몸 아래 바닥으로 (오이당 배 튕기기 12-27, 다른 꼴들과 같은 규칙)
+		if d.ring_under:  # 영웅을 덮지 않게 몸 아래 바닥으로 (오이당 배 튕기기 33)
 			fx.z_as_relative = false
 			fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 		parent.add_child(fx)

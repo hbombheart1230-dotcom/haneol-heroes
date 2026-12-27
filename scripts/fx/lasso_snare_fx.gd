@@ -56,7 +56,7 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	v._serial = e.attack.windup_serial
 	v.line = e.attack.data.kind == EnemyAttackData.Kind.PULL
 	v.radius = e.attack.data.width * 0.5 if v.line else e.attack.data.radius
-	v._hold_max = e.attack.data.pull_time + 0.2 if v.line else e.attack.data.root_time + 0.15
+	v._hold_max = maxf(e.attack.data.pull_time - d.cinch, 0.0) + 0.05 if v.line else e.attack.data.root_time + 0.15
 	v._ang = e.attack.aim_dir.angle() + PI
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	v.material = RopeStrand.material()
@@ -134,7 +134,8 @@ func _puff(at: Vector2, go: Vector2, px: float, life: float) -> void:
 func held() -> Player:
 	var p := _hero.get_ref() as Player if _hero else null
 	if line:
-		return p if p and not p.is_dead() else null
+		var by := _boss.get_ref() as Enemy
+		return p if p and not p.is_dead() and not (p.cc_guard and p.cc_guard.blocks(by)) else null  # 다른 적이 이미 잡았으면 끌리지 않는다
 	return p if p and not p.is_dead() and p.cc_guard and p.cc_guard.rooted_by(_boss.get_ref() as Enemy) else null
 
 

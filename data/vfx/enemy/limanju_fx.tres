@@ -135,5 +135,5 @@ impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource
 element = ExtResource("element")
 hits = {
 "draw_hounds_slam+세우기": ExtResource("hit_ice"),
-"beat_hounds+세우기": ExtResource("hit_ice")
+"beat_hunt_leap+세우기": ExtResource("hit_ice")
 }
