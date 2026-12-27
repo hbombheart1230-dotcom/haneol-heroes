@@ -11,7 +11,7 @@ var felled: int = 0
 const OWE := 1.5
 var _owed := PackedInt64Array()
 var _owe_left := 0.0
-var _air: Array = []  # 튕겨 오른 몸 [instance id, 지난 시간, 옆으로 가는 쪽(px)]
+var _air: Array = []  # 튕겨 오른 몸 [instance id, 지난 시간, 옆으로 가는 쪽(px), 예전 z]
 
 
 func _init(owner_event: BattleEvent, data: SetPieceSweepData) -> void:
@@ -71,6 +71,8 @@ func fly(delta: float) -> void:
 		var now := minf(one[1] / d.fell_toss.y, 1.0)
 		if en:
 			en.global_position += Vector2(one[2] * (now - was), -4.0 * d.fell_toss.x * (now * (1.0 - now) - was * (1.0 - was)))
+			if now >= 1.0:
+				en.z_index = one[3]
 		if en == null or now >= 1.0:
 			_air.remove_at(k)
 
@@ -90,7 +92,9 @@ func _fell(en: Enemy) -> bool:
 	if is_instance_valid(en) and en.has_meta(EnemyDamage.BLOW):
 		en.remove_meta(EnemyDamage.BLOW)
 	if d.fell_toss.x > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
-		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.35 if felled % 2 == 0 else -0.35)])
+		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.2 if felled % 2 == 0 else -0.2), en.z_index])
+		if ev.show_node:  # 뜬 몸이 솟은 그림에 묻히지 않게 (붉은 예고 테보다는 아래)
+			en.z_index = ev.show_node.z_index + 1
 	felled += 1
 	ev.enemy_hits_total += 1
 	return true
