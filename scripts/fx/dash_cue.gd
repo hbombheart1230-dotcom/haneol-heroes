@@ -6,6 +6,7 @@ extends Node2D
 ## (날아가는 동안 나는 쪽 반대를 가리켜 봤더니 처음 보는 눈 넷 다 "대장에게 돌아가라는 건가" 하고 헷갈렸다, 12-24)
 ## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다.
 ## 뒤에 빠른 붓줄이 따라붙어 쏘아져 나간다 (33, HintRuleData.dash_lines): 걷기가 아니라 내닫기. 그리기 두 번 (붓줄·화살촉, 그림 한 장씩).
+## 눈보라(모용희 33)는 걸어서 등지면 넓어진다: 붓줄 없이 천천히 나아가는 화살촉 하나, 늘 바람 가는 쪽. 등지면 거둔다.
 
 const INK := Color(0.07, 0.045, 0.035, 0.9)
 const PALE := Color(0.98, 0.94, 0.82, 0.95)
@@ -15,6 +16,8 @@ const BAR_ROOM := 34.0
 const NEXT := 70.0  ## 둘째 화살촉까지
 const HZ := 2.2
 const FADE := 0.16
+const WALK_HZ := 1.1  ## 걷기 화살촉: 쏘지 않고 천천히
+const WALK_OUT := 34.0
 
 var run: WeakRef
 var boss: WeakRef
@@ -31,7 +34,7 @@ var _gone := -1.0
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
 static func attach(e: Enemy, p: Player, r: Object) -> DashCue:
 	var rule := BossDebuff.hint(e)
-	if GameTime.clock.is_valid() or e.get_parent() == null or count(r) <= 0 or rule.arrow(INF) <= 0.0:
+	if GameTime.clock.is_valid() or e.get_parent() == null or (count(r) <= 0 and not walks(r)) or rule.arrow(INF) <= 0.0:
 		return null
 	var c := DashCue.new()
 	c.hint = rule
@@ -40,7 +43,7 @@ static func attach(e: Enemy, p: Player, r: Object) -> DashCue:
 	c.hero = weakref(p)
 	c.legs = LassoLegs.new(e)
 	c.z_as_relative = false
-	c.z_index = (r as Node2D).z_index + 1 if r is PowderSmoke else 8  # 대장 몸·사슬·연기 위, 예고·맞음 섬광(20) 아래
+	c.z_index = (r as Node2D).z_index + 1 if r is Whiteout else 8  # 대장 몸·사슬·연기 위, 예고·맞음 섬광(20) 아래
 	c._n = count(r)
 	c._way = c._want(e, p, r)
 	e.get_parent().add_child(c)
@@ -51,13 +54,22 @@ static func attach(e: Enemy, p: Player, r: Object) -> DashCue:
 static func count(r: Object) -> int:
 	if r is PowderSmoke:  # 연기 (시마즈 33): 내달아 헤친 동안에는 거둔다
 		return 1 if (r as PowderSmoke).shut() else 0
+	if r is Whiteout:
+		return 0 if (r as Whiteout).data.lane_px.y <= 0.0 or (r as Whiteout).backed() or (r as Whiteout).left < SlipField.DRY else 1
 	if r is BossFuse:
 		return (r as BossFuse).left_loops()
 	return 1 if r is BossTether or r is BossFling else 0  # BossGrab은 BossFling
 
 
-## 지금 가리킬 쪽: 붙잡아 던지기는 던질 쪽 하나로 고정 (칸마다 바뀌면 못 믿는다, 12-27), 나머지는 way.
+## 순수: 걸어서 푸는 것인가 (눈보라). 연기는 내닫기.
+static func walks(r: Object) -> bool:
+	return r is Whiteout and not r is PowderSmoke
+
+
+## 지금 가리킬 쪽: 눈보라는 바람 가는 쪽, 붙잡아 던지기는 던질 쪽 하나로 고정 (칸마다 바뀌면 못 믿는다, 12-27), 나머지는 way.
 func _want(e: Enemy, p: Player, r: Object) -> Vector2:
+	if walks(r):
+		return (r as Whiteout).dir
 	return (r as BossGrab).aim if r is BossGrab else way(e.global_position, p.global_position, p.move_input)
 
 
@@ -103,13 +115,15 @@ func _draw() -> void:
 	var p := hero.get_ref() as Player
 	if p == null or _n <= 0:
 		return
-	var k := fmod(_t * HZ, 1.0)
+	var walk := walks(run.get_ref() as Object)
+	var k := fmod(_t * (WALK_HZ if walk else HZ), 1.0)
 	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
-	var go := shot(k)
-	var far := lerpf(HintRule.DATA.dash_out.x, HintRule.DATA.dash_out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
+	var go := k if walk else shot(k)
+	var out := HintRule.DATA.dash_out
+	var far := lerpf(out.x, out.x + WALK_OUT if walk else out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
 	var sz := Vector2(PX, PX * 0.9)
-	for line in HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
+	for line in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
 		var tail := line.y * go
 		if tail < 4.0:
 			continue

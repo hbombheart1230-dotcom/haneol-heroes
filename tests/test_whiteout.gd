@@ -102,10 +102,13 @@ func test_lane_downwind_and_snow_on_the_windward_half() -> void:
 	for i in 80:
 		f._physics_process(DT)
 	assert_float(f.lane).is_equal_approx(f.data.lane_px.x, 12.0)
+	assert_bool(DashCue.walks(f)).is_true()  # 걷기 화살촉 (붓줄 없음): 맞서 있는 동안만
+	assert_int(DashCue.count(f)).is_equal(1)
 	player.facing = Vector2.DOWN
 	for i in 80:
 		f._physics_process(DT)
 	assert_float(f.lane).is_equal_approx(f.data.lane_px.y, 20.0)
+	assert_int(DashCue.count(f)).is_equal(0)
 	f.free()
 	_drop()
 	for wind: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2(1, 1).normalized()]:

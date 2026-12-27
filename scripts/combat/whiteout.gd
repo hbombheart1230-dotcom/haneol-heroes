@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	if not _told and _t > data.rise_time and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
-		if data.dash_clear_px > 0.0 and is_instance_valid(player):
+		if (data.dash_clear_px > 0.0 or data.lane_px.y > 0.0) and is_instance_valid(player):
 			DashCue.attach(boss, player, self)
 
 
