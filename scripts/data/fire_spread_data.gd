@@ -18,7 +18,7 @@ extends SetPieceSceneData
 @export var arrows: int = 4  ## 갈래마다 (첫 발은 갈래의 뿌리, 나머지는 불이 닿기 조금 앞서 그 앞에)
 @export var arrow_flight: Vector2 = Vector2(0.28, 0.4)  ## 나는 시간 (짧게는, 길게는)
 @export var arrow_size: Vector2 = Vector2(130, 32)
-@export var tip_fire: float = 15.0  ## 촉에 붙은 불의 반지름(px)
+@export var tip_fire: float = 26.0  ## 촉에 붙은 불의 반지름(px)
 @export var arrow_arc: float = 90.0
 
 @export_group("불길")
