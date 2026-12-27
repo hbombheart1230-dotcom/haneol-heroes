@@ -1,0 +1,52 @@
+class_name ButterflySceneData
+extends SetPieceSceneData
+## 초충도 나비 떼 (33, 아군 지원): 옥빛 나비 그림 한 장에서 한 마리씩 제 날갯짓·크기·오르내림·도는 쪽으로 난다. 왼날개·오른날개가 따로 접힌다.
+## 같이 쓰는 것은 떼의 길뿐 = 판정 획(SetPieceSweepData.strokes[0]). 앞 나비가 획의 머리, 나머지는 뒤에 줄줄이. 자리·크기는 화면 px (폭 720 기준).
+
+@export var crowd: SetPieceCrowdData  ## 나비 그림 한 칸, count = 마릿수
+@export var seed_value: int = 1504
+@export var after: float = 0.85
+
+@export_group("떼")
+@export var tail_time: float = 0.46  ## 맨 뒤 나비가 머리보다 늦는 시간
+@export var tail_pow: float = 1.25  ## 클수록 앞이 빽빽하고 꼬리가 성기다
+@export var lane: float = 118.0  ## 길에서 옆으로 벌어지는 폭
+@export var sway: Vector2 = Vector2(20, 26)  ## 저마다 떠다니는 거리 (길 쪽, 옆)
+@export var small: Vector2 = Vector2(58, 104)  ## 작은 나비의 폭
+@export var big: Vector2 = Vector2(125, 165)  ## 큰 나비의 폭
+@export_range(0.0, 1.0) var big_part: float = 0.2
+
+@export_group("날갯짓")
+@export var flap_hz: float = 5.2  ## 폭 80px 나비의 빠르기 (큰 나비는 느리다)
+@export_range(0.1, 1.0) var fold: float = 0.3  ## 다 접었을 때 남는 날개 폭
+@export var lift: float = 0.32  ## 접을 때 날개 끝이 뒤로 처지는 몫
+
+@export_group("흩어짐")
+@export var part_u: Vector2 = Vector2(-0.03, 0.19)  ## 저마다 떠나는 때 (큰 타 = 0)
+@export var part_speed: float = 330.0
+@export var part_push: float = 1500.0
+@export var fade: Vector2 = Vector2(0.35, 0.8)
+
+@export_group("그림자·먹")
+@export var shadow_color: Color = Color(0.1, 0.12, 0.1, 0.16)
+@export var shadow_drop: float = 46.0
+@export var ink_tex: Texture2D  ## 쓰러진 벌레가 번지는 먹
+@export var ink_color: Color = Color(0.09, 0.1, 0.11, 0.6)
+@export var ink_size: Vector2 = Vector2(50, 150)
+@export var ink_life: float = 0.6
+
+
+func painter() -> String:
+	return "res://scripts/world/hazards/butterfly_painter.gd"
+
+
+func after_time() -> float:
+	return after
+
+
+func warm_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for t: Texture2D in [crowd.tex if crowd else null, ink_tex]:
+		if t:
+			out.append(t)
+	return out
