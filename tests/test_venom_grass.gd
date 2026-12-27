@@ -113,6 +113,24 @@ func test_the_frenzy_skill_lays_the_grass() -> void:
 	BossSim.reset_globals()
 
 
+## 그림 (33): 잎은 포기 수만큼의 MultiMesh 하나, 뒤 포기부터, 그물은 나눠 쓴다. 시뮬에는 없다.
+func test_the_leaves_are_one_draw_and_share_a_mesh() -> void:
+	var b := _open(load(MANTIS), false, false)
+	var pal := b.data.boss_feel.frenzy_skill.attack.debuff.palette
+	var tufts: Array[Vector4] = [Vector4(0, 40, 0, -1), Vector4(10, -60, 0, -1), Vector4(-30, 5, 0, -1)]
+	var n: MultiMeshInstance2D = auto_free(VenomTuftArt.blades(tufts, pal.material(VenomGrass.SHADER), 300.0))
+	assert_int(n.multimesh.instance_count).is_equal(3)
+	assert_object(n.multimesh.mesh).is_same(VenomTuftArt.mesh())
+	var ys: Array[float] = []
+	for i in 3:
+		ys.append(n.multimesh.get_instance_transform_2d(i).origin.y)
+	assert_array(ys).is_equal([-60.0, 5.0, 40.0])
+	var host: Node2D = auto_free(Node2D.new())
+	assert_bool(VenomTuftArt.warm(host, VenomGrass.SHADER)).is_true()
+	assert_bool(VenomTuftArt.warm(host, SoilWake.SHADER)).is_false()
+	_drop()
+
+
 ## 신호를 이름 있는 함수로 잇고, 사라질 때 다 끊는다: 거듭 깔아도 안 쌓인다 (검토 12-24).
 func test_signals_are_let_go_when_the_grass_is_gone() -> void:
 	var b := _open(load(MANTIS), false, false)

@@ -89,7 +89,7 @@ func _ready() -> void:
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
-		if StrikeField.warm_shader(self, sh):
+		if StrikeField.warm_shader(self, sh) or VenomTuftArt.warm(self, sh):
 			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)

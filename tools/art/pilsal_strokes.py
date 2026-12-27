@@ -1,6 +1,6 @@
 """필살 마지막 타의 큰 획 셋 (12-23 사용자 "보면 다 너무 시커멓지 않니?"): 원소색이 몸, 먹은 가는 테와 마르는 끝에만 (다섯에 하나 아래).
 있는 붓 획 그림(와키 wind_stroke, 우리 것)의 꼴·알파만 빌려 두 배로 키우고, 붓털 결을 코드로 그어 원소색을 입힌다 (새 이미지 생성 없음).
-python tools/art/pilsal_strokes.py  → assets/vfx/enemy/pilsal/{surge,snow,scythe,earth,moss,powder}.png"""
+python tools/art/pilsal_strokes.py  → assets/vfx/enemy/pilsal/{surge,moss,powder}.png"""
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -11,8 +11,6 @@ W = 2048
 LOOK = {
     "surge": ((20, 106, 82), (8, 68, 54), (230, 246, 236), (14, 30, 26), 0.66, 0.20, 0.8),
     "snow": ((222, 234, 244), (158, 186, 208), (255, 255, 255), (44, 56, 72), 0.62, 0.22, 0.0),
-    "scythe": ((96, 136, 62), (52, 88, 40), (246, 238, 212), (24, 34, 18), 0.80, 0.42, 1.0),
-    "earth": ((150, 96, 74), (107, 58, 40), (239, 226, 212), (31, 18, 12), 0.72, 0.16, 0.9),
     "moss": ((122, 166, 46), (74, 118, 32), (240, 248, 205), (22, 36, 12), 0.68, 0.20, 0.8),
     "powder": ((235, 97, 26), (118, 112, 108), (255, 209, 128), (61, 59, 59), 0.72, 0.18, 0.9),
 }
@@ -66,7 +64,7 @@ def make(name, seed):
     col = mix(col, light, bright)
     if blade > 0.0:  # 한쪽 가장자리: 낫의 한지빛 날 · 물살 앞머리 거품 · 눈사태 앞머리
         edge = np.clip((v - (1.0 - blade)) / (blade * 0.55), 0, 1) * np.clip((0.99 - v) / 0.05, 0, 1)
-        col = mix(col, light, edge * np.clip((0.65 if name == "scythe" else 0.2) + fine * 0.75, 0, 1))
+        col = mix(col, light, edge * np.clip(0.2 + fine * 0.75, 0, 1))
     rim = np.clip((np.abs(v - 0.5) * 2 - 0.84) / 0.07, 0, 1) * np.clip((bristle(7, 22, 2) - 0.30) * 2.2, 0, 1)
     dry = np.clip((u - 0.72) / 0.28, 0, 1) * np.clip((fine - 0.42) * 5, 0, 1) * 0.9
     root = np.clip((0.10 - u) / 0.10, 0, 1) * np.clip((fine - 0.5) * 5, 0, 1) * 0.8

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="4_soil"]
 
 [sub_resource type="Resource" id="Chop"]
 script = ExtResource("2_atk")
@@ -33,6 +34,7 @@ break_reel = 1.4
 hell_follow = SubResource("Chop")
 follow_shown = true
 word = "반대로 내달아라!"
+palette = ExtResource("4_soil")
 
 [sub_resource type="Resource" id="Throw"]
 script = ExtResource("2_atk")

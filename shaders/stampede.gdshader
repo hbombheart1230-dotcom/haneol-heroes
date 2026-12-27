@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // 말발굽이 디딘 자리의 흙 (Stampede, 33 갈로한 필살): 그 말이 지나는 순간 땅이 패고, 흙덩이가 튀고, 먼지가 뒤로 끌리다 위로 말려 삭는다. 그림 파일 없음.
 // 꼭짓점 x = 가로 -1..1 + 4 × 부분 (0 팬 자리 · 1 큰 먼지 · 2 곁 먼지 · 3~5 흙덩이), y = 길이 0..1.
-// INSTANCE_CUSTOM = (늦음 초 (칠 때 기준, 음수 = 먼저), 먼지 길이 px, 말 크기, 씨) · COLOR = (1, 씨 둘, 1).
+// INSTANCE_CUSTOM = (늦음 초 (칠 때 기준, 음수 = 먼저), 먼지 길이 px, 말 크기, 씨) · COLOR = (1 또는 제 가는 쪽 각/한 바퀴, 씨 둘, 1).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 hot : source_color = vec4(0.98, 0.9, 0.72, 1.0);
@@ -15,11 +15,13 @@ uniform vec2 stay = vec2(0.3, 0.45);
 uniform float fade = 0.4;
 uniform vec2 way = vec2(1.0, 0.0);
 uniform bool rider = false;  // 말 몸을 그릴 때: 걸음 그림 그대로, 적 몸(enemy_rim)과 같은 대비·채도만
+uniform bool groove = false;  // 끌린 땅의 띠 (SoilWake): COLOR = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 1), UV = (길이 px, 가로: 고랑 -1..1 · 먼지 안 0..밖 1)
 uniform float contrast = 1.0;
 uniform float sat = 1.0;
 
 varying flat vec4 k;  // 부분, 씨, 디딘 뒤 초, 삭은 몫
 varying vec2 q;
+varying flat float lit_side;  // 가는 쪽의 가로 (바깥 마루가 밝게)
 
 vec2 bez(vec2 a, vec2 b, vec2 c, float t) {
 	return 3.0 * (1.0 - t) * (1.0 - t) * t * a + 3.0 * (1.0 - t) * t * t * b + t * t * t * c;
@@ -32,7 +34,9 @@ void vertex() {
 	float px = INSTANCE_CUSTOM.y;
 	float s = INSTANCE_CUSTOM.w;
 	float age = -(due.y + INSTANCE_CUSTOM.x);
-	vec2 back = -way;
+	vec2 go = COLOR.r > 0.995 ? way : vec2(cos(COLOR.r * TAU), sin(COLOR.r * TAU));
+	vec2 back = -go;
+	if (COLOR.r <= 0.995) back.y *= 0.55;  // 누운 땅
 	vec2 up = vec2(0.0, -1.0);
 	vec2 pos = vec2(0.0);
 	bool show = age > 0.0;
@@ -41,7 +45,7 @@ void vertex() {
 		float life = 0.75 + 0.3 * s;
 		gone = clamp((age - life * 0.55) / (life * 0.45), 0.0, 1.0);
 		show = show && !air && gone < 1.0;
-		vec2 g = normalize(way + vec2(0.0, (s - 0.5) * 0.5));
+		vec2 g = normalize(go + vec2(0.0, (s - 0.5) * 0.5));
 		vec2 n = vec2(-g.y, g.x);
 		float len = (46.0 + 26.0 * COLOR.g) * INSTANCE_CUSTOM.z * min(age / 0.05, 1.0);
 		pos = -g * len * (u - 0.2) + n * v * 13.0 * INSTANCE_CUSTOM.z * vec2(1.0, 0.7);
@@ -69,7 +73,7 @@ void vertex() {
 		vec2 c1 = bez(b1, b2, b3, uu + 0.02);
 		vec2 tang = normalize(c1 - c0 + vec2(0.0001, 0.0));
 		vec2 n = vec2(-tang.y, tang.x);
-		float w = len * (side ? 0.15 : 0.25) * pow(sin(3.14159 * clamp(0.06 + u * 0.88, 0.0, 1.0)), 0.7) * mix(0.45, 1.0, grow) * (1.0 + 0.35 * gone);
+		float w = len * (side ? 0.15 : 0.25) * pow(sin(3.14159 * clamp(0.06 + u * 0.88, 0.0, 1.0)), 0.7) * mix(0.45, 1.0, grow) * (1.0 + 0.35 * gone) * (COLOR.r > 0.995 ? 1.0 : 1.4);
 		w *= 1.0 + 0.16 * sin(u * 15.0 + s * 40.0 - a * 7.0);  // 몽실거리는 마루
 		pos = c0 * len * mix(0.55, 1.0, grow) + n * v * w + (back * 26.0 + up * 14.0) * gone;
 	} else {  // 흙덩이
@@ -87,14 +91,20 @@ void vertex() {
 		pos = p + vec2(e.x * cos(ang) - e.y * sin(ang), e.x * sin(ang) + e.y * cos(ang));
 	}
 	k = vec4(part, s, age, gone);
-	q = vec2(v, u);
-	if (!rider) {
+	lit_side = go.x;
+	q = groove ? vec2(UV.y, UV.x) : vec2(v, u);
+	if (!rider && !groove) {
 		VERTEX = show ? pos : vec2(0.0);
 	}
 }
 
 float hair(vec2 p) {
 	return clamp((texture(noise_tex, p).r - 0.36) / 0.28, 0.0, 1.0);
+}
+
+// 고운 구름결 (대비를 덜 세운다: 부스러기로 안 보이게)
+float soft(vec2 p) {
+	return smoothstep(0.26, 0.74, texture(noise_tex, p).r);
 }
 
 void fragment() {
@@ -108,6 +118,33 @@ void fragment() {
 		a = COLOR.a;
 		o = (COLOR.rgb - 0.5) * contrast + 0.5;
 		o = max(mix(vec3(dot(o, vec3(0.299, 0.587, 0.114))), o, sat), vec3(0.0));
+	} else if (groove && COLOR.b > 0.5) {  // 양옆으로 밀려 나가는 먼지: 이어진 구름결 하나, 빛 쪽 마루가 밝다
+		vec2 p = vec2(u * 0.0024, v * 0.29 - COLOR.r * 0.16);
+		float h = soft(p) * 0.72 + soft(p * 2.1 + 0.37) * 0.28;
+		vec2 to = vec2(-0.012, (COLOR.g - 0.5) * 0.05);
+		float h2 = soft(p + to) * 0.72 + soft((p + to) * 2.1 + 0.37) * 0.28;
+		float sweep = hair(vec2(u * 0.011, v * 0.12 + 0.3)) - 0.5;  // 밀려 나간 쪽으로 난 붓결
+		float lit = 0.5 + (h - h2) * 1.1 + (h - 0.5) * 0.3 + sweep * 0.28 + (v - 0.4) * (COLOR.g - 0.25) * 0.9;
+		float lim = 0.55 + 0.45 * soft(vec2(u * 0.0031 + 0.2, 0.6));
+		a = (1.0 - smoothstep(lim - 0.34, lim, v + sweep * 0.12));
+		float dry = COLOR.r * 1.15;
+		a *= smoothstep(dry - 0.25, dry + 0.06, h * 0.75 + 0.25) * 0.62;
+		o = mix(deep.rgb, body.rgb, smoothstep(0.1, 0.42, lit));
+		o = mix(ink.rgb, o, 0.66 + 0.34 * smoothstep(0.0, 0.3, lit));
+		o = mix(o, core.rgb, smoothstep(0.48, 0.72, lit));
+		o = mix(o, hot.rgb, smoothstep(0.8, 1.05, lit) * 0.8);
+	} else if (groove) {
+		float clod = hair(vec2(v * 0.19 + 0.3, u * 0.0062));  // 두 쪽으로 고른 덩이결 (나무결이 안 되게)
+		float slow = hair(vec2(v * 0.03 + 0.4, u * 0.0019 + 0.2)) - 0.5;
+		float rut = abs(abs(v + slow * 0.1) - 0.4 - slow * 0.06);  // 두 발이 끌린 두 줄
+		float pit = 1.0 - smoothstep(0.1, 0.25, rut + (clod - 0.5) * 0.16);
+		float bank = smoothstep(0.12, 0.26, rut) * (1.0 - smoothstep(0.34, 0.6, rut + clod * 0.12));  // 밀려 올라온 흙
+		float sun = v > 0.0 ? COLOR.g : 1.0 - COLOR.g;
+		o = mix(deep.rgb, body.rgb, clod);
+		o = mix(o, core.rgb, smoothstep(0.5, 0.95, sun * 0.6 + clod * 0.6));
+		o = mix(o, ink.rgb, pit);
+		a = max(max(pit * (0.45 + 0.3 * clod), (1.0 - smoothstep(0.3, 0.5, abs(v))) * (0.35 + 0.3 * clod)), bank * smoothstep(0.38, 0.72, clod + (sun - 0.5) * 0.35) * 0.85);
+		a *= 1.0 - smoothstep(-0.1, 0.25, COLOR.r * 1.25 - 0.55 * clod - 0.35 * pit);
 	} else if (k.x < 0.5) {
 		float g = hair(vec2(v * 0.35 + s * 5.0, u * 0.14 + s * 3.0));
 		float lim = (1.0 - 0.5 * g) * sqrt(clamp(sin(3.14159 * u), 0.0, 1.0));
@@ -120,7 +157,7 @@ void fragment() {
 		float puff = clamp((big - 0.36) / 0.28, 0.0, 1.0);
 		float lim = 1.0 - 0.42 * puff;
 		a = 1.0 - smoothstep(lim - 0.16, lim, abs(v));
-		float lit = 0.5 - 0.5 * v * -sign(way.x + 0.001) + (puff - 0.5) * 0.7 + (fine - 0.5) * 0.25 - (k.x > 1.5 ? 0.22 : 0.0);  // 바깥 마루가 밝다
+		float lit = 0.5 - 0.5 * v * -sign(lit_side + 0.001) + (puff - 0.5) * 0.7 + (fine - 0.5) * 0.25 - (k.x > 1.5 ? 0.22 : 0.0);  // 바깥 마루가 밝다
 		o = mix(deep.rgb, body.rgb, smoothstep(0.18, 0.5, lit));
 		o = mix(ink.rgb, o, 0.55 + 0.45 * smoothstep(0.0, 0.32, lit));  // 짙은 밑면: 누런 벌판에서도 먼지가 선다
 		o = mix(o, core.rgb, smoothstep(0.5, 0.68, lit));
