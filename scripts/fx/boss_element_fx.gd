@@ -125,7 +125,7 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 			else RoadFx.burst(LeapTrail.FINALE, struck[0], struck[1])  # 필살의 끝: 맞는 자리가 통째로 얼었다가 한 박자 뒤 깨진다. 살 곳 앞까지만
 		var up: IceSpikes = IceSpikes.burst(e.get_parent(), s[0], s[1], s[2])
 		if up and not d.leap:
-			up.roughen(LeapTrail.SLAM.palette)
+			up.roughen()
 		if up and ice and ice.get_parent() == up.get_parent():
 			up.get_parent().move_child(up, ice.get_index())  # 기둥은 언 땅 바로 위
 		return up != null

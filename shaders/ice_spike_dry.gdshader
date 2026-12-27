@@ -4,9 +4,9 @@ shader_type canvas_item;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
-uniform vec4 deep : source_color = vec4(0.12, 0.45, 0.62, 1.0);
-uniform vec4 body : source_color = vec4(0.33, 0.73, 0.88, 1.0);
-uniform vec4 light : source_color = vec4(0.9, 0.97, 1.0, 1.0);
+uniform vec4 deep : source_color = vec4(0.10, 0.42, 0.62, 1.0);
+uniform vec4 body : source_color = vec4(0.30, 0.70, 0.88, 1.0);
+uniform vec4 light : source_color = vec4(1.0);
 
 varying vec4 c;
 
@@ -29,10 +29,11 @@ void fragment() {
 	float a = 1.0 - smoothstep(lim - 0.08, lim, side);
 	float dry = 0.52 * smoothstep(0.25, 1.0, u) + 0.55 * smoothstep(0.30, 1.0, side) + 0.45 * (1.0 - smoothstep(0.0, 0.16, u));
 	a *= smoothstep(dry - 0.07, dry + 0.07, grain + 0.10);                    // 마른 데(끝·옆면·뿌리)는 털 사이가 빈다
-	vec3 o = mix(deep.rgb, body.rgb, smoothstep(0.2, 0.7, grain + 0.22 - 0.42 * v));
+	vec3 o = mix(deep.rgb, body.rgb, smoothstep(0.2, 0.7, grain + 0.16 - 0.60 * v));
 	float gleam = (1.0 - smoothstep(0.05, 0.42, abs(v + 0.32 - 0.12 * u))) * smoothstep(0.45, 0.8, fine);
-	o = mix(o, light.rgb, max(gleam * 0.95, 0.6 * smoothstep(0.6, 1.0, u) * bristle));
-	float rim = smoothstep(lim - 0.26, lim - 0.10, side) * (v > 0.0 ? 0.9 : 0.3) * (0.5 + 0.5 * bristle);
+	float core = (1.0 - smoothstep(0.10, 0.24, abs(v + 0.14))) * smoothstep(0.02, 0.12, u) * (0.72 + 0.28 * fine);  // 가운데 밝은 심: 발밑 판과 갈린다
+	o = mix(o, light.rgb, max(max(gleam * 0.6, core), 0.6 * smoothstep(0.6, 1.0, u) * bristle));
+	float rim = smoothstep(lim - 0.26, lim - 0.10, side) * (v > 0.0 ? 1.0 : 0.55) * (0.6 + 0.4 * bristle);
 	o = mix(o, ink.rgb, rim);
 	COLOR = vec4(o, a * c.a);
 }

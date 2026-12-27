@@ -42,36 +42,42 @@ func paint(p: FlowPaletteData) -> void:
 
 
 ## 자로 그린 부채꼴 대신 (이만주 내려찍기 33): 긴 것 셋, 나머지는 짧게, 각과 자리도 흩어지고 옆면과 끝은 마른 붓결.
-func roughen(p: FlowPaletteData) -> void:
+func roughen() -> void:
 	_rough = shapes(r)
 	var m := ShaderMaterial.new()
 	m.shader = DRY
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
-	m.set_shader_parameter("ink", p.ink)
-	m.set_shader_parameter("deep", p.deep)
-	m.set_shader_parameter("body", p.body.lerp(p.deep, 0.2))  # 발밑 판과 갈리게 조금 짙게
-	m.set_shader_parameter("light", p.hot)
 	material = m
 
 
 const COUNT := 12
-const LONG := {0: 1.28, 4: 1.02, 7: 0.84}  ## 긴 송곳 셋의 (차례: 반지름 몇 배) — 길이가 서로 달라 좌우로 같은 뿔이 되지 않는다
+const LONG := [1.4, 1.12, 0.91]  ## 긴 송곳 셋의 키 (반지름 몇 배, 100·80·65%): 왼쪽·가운데 뒤·오른쪽에 하나씩
+const MID := 3  ## 짧은 것 가운데 조금 긴 것
 
 
-## 들쭉날쭉한 송곳들 (난수는 VfxRng): 뒤에서 앞 차례.
+## 들쭉날쭉한 송곳들 (난수는 VfxRng): 뒤에서 앞 차례. 가운데 뒤의 것은 영웅 머리 위로 나오게 가장 짧은 것이 되지 않는다.
 static func shapes(radius: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var first := VfxRng.range_i(0, COUNT - 1)
+	var tall := [[0, 1, 2], [2, 1, 0], [1, 0, 2], [2, 0, 1]][VfxRng.range_i(0, 3)] as Array
+	var few := COUNT - LONG.size()
 	for i in COUNT:
-		var rank := (i - first + COUNT) % COUNT
-		var long := LONG.has(rank)
-		var a := TAU * (i + VfxRng.range_f(-0.38, 0.38)) / COUNT
+		var n := i - LONG.size()
+		var long := n < 0
+		var a := PI * (1.0 + 0.5 * i) + VfxRng.range_f(-0.28, 0.28) if long else TAU * (n * 2 % few + 0.5 + VfxRng.range_f(-0.38, 0.38)) / few
 		var out_way := Vector2(cos(a), sin(a) * 0.55)
-		var root := out_way * radius * (VfxRng.range_f(0.34, 0.5) if long else VfxRng.range_f(0.3, 0.8))
-		var tall := radius * (float(LONG[rank]) * VfxRng.range_f(0.95, 1.05) if long else VfxRng.range_f(0.25, 0.55))
-		var way := Vector2(out_way.x * 0.6 + VfxRng.range_f(-0.28, 0.28), -1.0 + out_way.y * 0.4)
-		out.append({"root": root, "tip": root + way.normalized() * tall, "long": long, "w": radius * (VfxRng.range_f(0.12, 0.16) if long else VfxRng.range_f(0.07, 0.12)),
-			"seed": VfxRng.f(), "tone": VfxRng.f()})
+		var root := out_way * radius * (VfxRng.range_f(0.34, 0.5) if long else VfxRng.range_f(0.4, 0.8))
+		var way := Vector2(out_way.x * 0.6 + VfxRng.range_f(-0.16, 0.16), -1.0 + out_way.y * 0.4)
+		var high := 0.0
+		var wide := 0.0
+		if long:
+			high = float(LONG[tall[i]]) * VfxRng.range_f(0.96, 1.04)
+			wide = VfxRng.range_f(0.12, 0.16)
+			if i == 1:
+				way.x += 0.22 if VfxRng.f() < 0.5 else -0.22  # 가운데 뒤: 영웅 뒤에 곧게 숨지 않게 비스듬히
+		else:
+			high = VfxRng.range_f(0.28, 0.5) * (1.4 if n < MID else 1.0)
+			wide = VfxRng.range_f(0.07, 0.12) * (1.2 if n < MID else 1.0)
+		out.append({"root": root, "tip": root + way.normalized() * radius * high, "w": radius * wide, "seed": VfxRng.f(), "tone": VfxRng.f()})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["root"].y < y["root"].y)
 	return out
 
