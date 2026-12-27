@@ -9,7 +9,7 @@ const FORMS := {
 	"dash": [["major_tide", "sweep"], ["major_trail", "focus"]],
 	"charge": [["major_triple", "sweep"], ["major_lance", "focus"]],
 	"counter": [["major_radial", "sweep"], ["major_follow", "focus"]]}
-const ONLY := "charge"  ## 비우면 네 칸 전부 (값을 고친 칸만 다시 잴 때 칸 이름)
+const ONLY := ""  ## 비우면 네 칸 전부 (값을 고친 칸만 다시 잴 때 칸 이름)
 const ZERO := false  ## 0장(패 없음) 대비 줄도 낼 때만 (오래 걸림)
 const SECS := 20.0  ## 한 번 쓴 값이 아니라 20초 동안 쓸 수 있을 때마다 (메인 12-28)
 const GOOD := {"sweep": {"떼": Vector2(1.15, 1.35), "대장": Vector2(0.65, 0.9)}, "focus": {"대장": Vector2(1.15, 1.35), "떼": Vector2(0.65, 0.9)}}
