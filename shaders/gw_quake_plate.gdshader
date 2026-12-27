@@ -78,7 +78,7 @@ float buck(float at) {
 // 옥새가 박히며 그 둘레의 판이 튀어 올랐다 앉는다: 번쩍이는 그 순간에 확 솟고, 옥새 가장자리에서 바깥으로 차례로 앉는다. 옥새 밑의 판은 눌린 채
 float kick(float away) {
 	float t = spring - max(away - 100.0, 0.0) / 3500.0;
-	return t <= 0.0 ? 0.0 : 1.4 * smoothstep(0.0, 0.045, t) * (1.0 - smoothstep(0.09, 0.28, t)) * smoothstep(70.0, 120.0, away) * (1.0 - smoothstep(140.0, 215.0, away));
+	return t <= 0.0 ? 0.0 : 1.4 * smoothstep(0.0, 0.045, t) * (1.0 - smoothstep(0.12, 0.34, t)) * smoothstep(70.0, 120.0, away) * (1.0 - smoothstep(160.0, 245.0, away));
 }
 
 void vertex() {

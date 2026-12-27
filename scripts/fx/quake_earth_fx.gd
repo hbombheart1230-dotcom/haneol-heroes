@@ -264,7 +264,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
-		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * at.length() / reach))
+		var up := maxf(swell(at.length() / reach, front()), jolt() * (1.0 - 0.6 * (1.0 - wide) * at.length() / reach))  # 자란 금(땅 가르기)은 끝까지 고르게 벌컥
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * (1.0 + 1.9 * up) * (1.0 + 1.2 * wide * smoothstep(0.0, 0.35, f / whole)) * (1.0 - 0.6 * wide * smoothstep(0.5, 1.0, f / whole))  # 먼 끝은 가늘게 빠진다 (반듯한 열십자로 보이지 않게)
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)

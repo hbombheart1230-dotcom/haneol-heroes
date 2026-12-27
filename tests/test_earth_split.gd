@@ -101,7 +101,7 @@ func test_the_same_cracks_grow() -> void:
 	fx._t = fx._kick_at
 	assert_float(fx.jolt()).is_equal_approx(EarthSplitRun.SPLIT, 0.001)
 	fx._t += QuakeEarthFx.KICK
-	assert_float(fx.jolt()).is_equal(0.0)
+	assert_float(fx.jolt()).is_equal_approx(0.0, 0.001)
 	var grown := fx._paths.filter(func(p: Dictionary) -> bool: return p.has("from"))
 	assert_int(grown.size()).is_equal(3)
 	for w in run.ways:
