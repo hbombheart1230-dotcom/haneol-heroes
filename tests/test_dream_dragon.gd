@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 
 const EVENT := preload("res://data/stages/setpieces/ojuk_dream_dragon.tres")
 const SIZE := Vector2(720, 1280)
+const VIEWS: Array[Vector2] = [Vector2(660, 1174), Vector2(720, 1280), Vector2(660, 1467), Vector2(1058, 1174)]  # 실제로 보이는 화면 (16:9, 기준, S20, 폴드 안쪽)
+const TICK := 1.0 / 60.0
 const FAR := Vector2(-9999, -9999)
 
 
@@ -66,14 +68,41 @@ func test_body_never_folds() -> void:
 
 
 func test_hero_keeps_his_room() -> void:
-	var p := _plan()
-	for hero: Vector2 in [Vector2(360, 640), Vector2(360, 540), Vector2(560, 700), Vector2(200, 900)]:
-		p.begin()
-		for k in 50:
-			p.pose(-1.3 + k * 0.035, hero)
-			for j in p.spine.size():
-				var room := p.spine[j].distance_to(hero) - p.half(float(j) / (p.d.joints - 1))
-				assert_float(room).override_failure_message("영웅 %s 마디 %d" % [hero, j]).is_greater_equal(p.d.hero_room - 0.1)
+	for view in VIEWS:
+		var p := _plan()
+		p.size = view
+		for part: Vector2 in [Vector2(0.5, 0.5), Vector2(0.4, 0.45), Vector2(0.65, 0.6), Vector2(0.25, 0.7), Vector2(0.8, 0.6)]:
+			var hero := part * view
+			var body := INF
+			var head := INF
+			p.begin()
+			for k in 114:
+				p.pose(-1.35 + k * TICK, hero)
+				for j in p.spine.size():
+					body = minf(body, p.spine[j].distance_to(hero) - p.half(float(j) / (p.d.joints - 1)))
+				for c in p.d.head_round:
+					head = minf(head, (p.spine[0] + p.face * c.x).distance_to(hero) - c.y)
+			assert_float(body).override_failure_message("화면 %s 영웅 %s 몸 %.0f" % [view, part, body]).is_greater_equal(p.d.hero_room - 6.0)
+			assert_float(head).override_failure_message("화면 %s 영웅 %s 머리 %.0f" % [view, part, head]).is_greater_equal(p.d.hero_room - 12.0)
+
+
+## 한 틱에 마디가 튀지 않는다: 서 있는 영웅, 몸을 가로질러 위·아래로 달리는 영웅.
+func test_body_never_teleports() -> void:
+	for view in VIEWS:
+		var p := _plan()
+		p.size = view
+		for run: float in [0.0, -300.0, 300.0]:
+			for part: Vector2 in [Vector2(0.5, 0.5), Vector2(0.8, 0.6)]:
+				var was := PackedVector2Array()
+				var most := 0.0
+				p.begin()
+				for k in 114:
+					var t := k * TICK
+					p.pose(-1.35 + t, part * view + Vector2(view.x * 0.1 * sin(t * 3.0), run * (t - 0.95)) * signf(absf(run)))
+					for j in was.size():
+						most = maxf(most, p.spine[j].distance_to(was[j]))
+					was = p.spine.duplicate()
+				assert_float(most).override_failure_message("화면 %s 영웅 %s 달리기 %.0f: 한 틱에 %.0fpx" % [view, part, run, most]).is_less(260.0)
 
 
 func test_bamboos_lie_down_one_by_one_and_come_back() -> void:

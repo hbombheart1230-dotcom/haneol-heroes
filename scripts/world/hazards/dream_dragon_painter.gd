@@ -15,6 +15,9 @@ var _under := PackedByteArray()  # 마디마다 1 = 아래 층
 var _head_under := false
 var _pale := PackedFloat32Array()  # 마디마다 붉은 예고 위에서 남는 몫
 var _ink := InkStrips.new()
+var _roll := 0.0  # 머리의 위아래 뒤집힘 (-1..1)
+var _rolled_at := INF
+var _size := Vector2.ZERO  # 처음 화면 크기: 오죽 뿌리는 땅에 (줌이 바뀌어도 안 미끄러지게)
 
 
 func _init(owner_show: Node2D) -> void:
@@ -26,6 +29,8 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_posed_at = INF
+	_rolled_at = INF
+	_size = view().size
 	plan.begin()
 
 
@@ -59,7 +64,7 @@ func _place(u: float) -> void:
 	plan.pose(u, hero.global_position - Vector2(0, d.hero_mid) - v.position if hero else Vector2(-9999, -9999))
 	var bodies := leads()
 	_under.resize(plan.spine.size())
-	if hero and not bodies.is_empty():  # 영웅은 둘레를 비우므로 층을 가르지 않는다 (사이에 낀 영웅 획에 몸이 토막 나 보이지 않게)
+	if hero and not bodies.is_empty() and not plan.crossing:  # 영웅은 둘레를 비우므로 층을 가르지 않는다 (사이에 낀 영웅 획에 몸이 토막 나 보이지 않게)
 		bodies = bodies.slice(1)
 	_pale.resize(plan.spine.size())
 	for k in plan.spine.size():
@@ -86,8 +91,10 @@ func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
 ## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집되 도는 동안 부드럽게 넘어간다.
 func _head(u: float, a: float) -> void:
 	var at := plan.spine[0] + view().position
-	var roll := clampf(plan.face.x * 3.2, -1.0, 1.0)
-	roll = signf(roll if roll != 0.0 else 1.0) * maxf(absf(roll), 0.42)
+	var goal := 1.0 if plan.face.x >= 0.0 else -1.0
+	_roll = goal if _rolled_at == INF else move_toward(_roll, goal, maxf(u - _rolled_at, 0.0) * d.roll_rate)
+	_rolled_at = u
+	var roll := (1.0 if _roll >= 0.0 else -1.0) * maxf(absf(_roll), 0.08)
 	var ang := plan.face.angle() + 0.13 * sin(u * 8.3)
 	var xf := Transform2D(ang, at) * Transform2D(Vector2(1, 0), Vector2(0, roll), Vector2.ZERO)
 	var k := d.head_width / 400.0
@@ -117,7 +124,7 @@ func _hair(xf: Transform2D, root: Vector2, long: float, thick: float, flare: flo
 	for k in HAIR_STEPS + 1:
 		var q := float(k) / HAIR_STEPS
 		var back := plan.on(plan.head_way(u) - q * long).origin - here
-		var p := from + back * 0.95 + side * (sin(u * hz - q * 5.0 + phase) * amp * q + root.y * xf.y.length() * signf(plan.face.x + 0.001) * flare * q)
+		var p := from + back * 0.95 + side * (sin(u * hz - q * 5.0 + phase) * amp * q + root.y * xf.y.length() * _roll * flare * q)
 		var dir := (last - p).normalized() if k > 0 else plan.face
 		var w := thick * (lerpf(0.7, 1.0, q / 0.3) if q < 0.3 else lerpf(1.0, 0.12, (q - 0.3) / 0.7))
 		_ink.edge(p + dir.orthogonal() * w, p - dir.orthogonal() * w, lerpf(0.95, 0.05, q), Color(d.hair_color, d.hair_color.a * a), k > 0)
@@ -130,7 +137,7 @@ func _bamboo(u: float, under: bool) -> void:
 	var v := view()
 	var bodies := leads()
 	for i in d.bamboo_at.size():
-		var root := pin(i) + d.bamboo_at[i] * v.size
+		var root := pin(i) + d.bamboo_at[i] * _size
 		var short := reds.squat(STALK_KEY + i, root, d.bamboo_tall)
 		if (reds.is_low(STALK_KEY + i) or near_lead(root, bodies, BODY_CLEAR, d.bamboo_tall)) != under:
 			continue
