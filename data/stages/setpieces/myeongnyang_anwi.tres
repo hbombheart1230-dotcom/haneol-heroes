@@ -1,10 +1,22 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 명량 1597 역사 장면 (12-16 안 가): 초요기를 올리자 안위의 배가 적진으로 뛰어듦 (난중일기). 우두머리 첫 무력화 틈에 한 번, 우두머리 0.
+; 명량 1597 역사 장면 (12-16 안 가): 초요기를 올리자 안위의 배가 적진으로 뛰어듦 (난중일기). 우두머리 첫 무력화 틈에 한 번, 우두머리 0. 33: 배가 가로지르고 갈라진 물살이 화면 안 졸병 모두를 (sweep).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/myeongnyang_anwi.tres" id="3_show"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/myeongnyang_anwi.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Path"]
+script = ExtResource("5_st")
+points = PackedVector2Array(-0.2, 0.98, 0.25, 0.72, 0.62, 0.4, 1.15, 0.05)
+from_u = -1.05
+to_u = -0.25
+spread = 0.42
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Path")])
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,7 +33,7 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
 enemy_damage = 80
@@ -31,9 +43,9 @@ radius = 100.0
 enemy_push = 0.0
 boss_clear = 140.0
 shake = 0.4
-strike_sfx = &"e_gun"
+strike_sfx = &"e_heavy"
 strike_pitch = 0.6
-strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "안위의 배"
