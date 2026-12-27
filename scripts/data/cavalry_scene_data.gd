@@ -26,10 +26,10 @@ extends SetPieceSceneData
 @export var dust_life: float = 0.5
 @export var dust_size: float = 170.0
 @export var trail_tex: Texture2D  ## 뒤로 남는 마른 먼지 덩이 (brush_dot 같은 부드러운 번짐)
-@export var trail_tint: Color = Color(0.96, 0.91, 0.8, 0.85)  ## 바닥보다 밝은 흙빛 흰색
-@export var trail_puffs: int = 7  ## 바깥 말 하나 뒤에 한꺼번에 떠 있는 덩이 수
+@export var trail_tint: Color = Color(0.94, 0.87, 0.72, 0.45)  ## 바닥보다 밝은 흙빛 흰색
+@export var trail_puffs: int = 6  ## 바깥 말 하나 뒤에 한꺼번에 떠 있는 덩이 수
 @export var trail_life: float = 0.6  ## 부풀었다 걷히는 시간
-@export var trail_width: float = 110.0
+@export var trail_width: float = 90.0
 
 @export_group("앞으로 겨눈 창")
 @export var lance_tex: Texture2D  ## 창끝 먹 획 (brush_line)
