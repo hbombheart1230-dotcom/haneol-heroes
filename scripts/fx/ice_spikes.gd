@@ -49,13 +49,13 @@ func roughen(p: FlowPaletteData) -> void:
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	m.set_shader_parameter("ink", p.ink)
 	m.set_shader_parameter("deep", p.deep)
-	m.set_shader_parameter("body", p.body)
+	m.set_shader_parameter("body", p.body.lerp(p.deep, 0.2))  # 발밑 판과 갈리게 조금 짙게
 	m.set_shader_parameter("light", p.hot)
 	material = m
 
 
 const COUNT := 12
-const LONG := 3
+const LONG := {0: 1.28, 4: 1.02, 7: 0.84}  ## 긴 송곳 셋의 (차례: 반지름 몇 배) — 길이가 서로 달라 좌우로 같은 뿔이 되지 않는다
 
 
 ## 들쭉날쭉한 송곳들 (난수는 VfxRng): 뒤에서 앞 차례.
@@ -63,20 +63,21 @@ static func shapes(radius: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var first := VfxRng.range_i(0, COUNT - 1)
 	for i in COUNT:
-		var long := (i - first + COUNT) % COUNT in [0, 4, 7]  # 서로 떨어진 셋
+		var rank := (i - first + COUNT) % COUNT
+		var long := LONG.has(rank)
 		var a := TAU * (i + VfxRng.range_f(-0.38, 0.38)) / COUNT
 		var out_way := Vector2(cos(a), sin(a) * 0.55)
 		var root := out_way * radius * (VfxRng.range_f(0.34, 0.5) if long else VfxRng.range_f(0.3, 0.8))
-		var tall := radius * (VfxRng.range_f(0.95, 1.25) if long else VfxRng.range_f(0.28, 0.6))
+		var tall := radius * (float(LONG[rank]) * VfxRng.range_f(0.95, 1.05) if long else VfxRng.range_f(0.25, 0.55))
 		var way := Vector2(out_way.x * 0.6 + VfxRng.range_f(-0.28, 0.28), -1.0 + out_way.y * 0.4)
-		out.append({"root": root, "tip": root + way.normalized() * tall, "long": long, "w": radius * (VfxRng.range_f(0.13, 0.17) if long else VfxRng.range_f(0.09, 0.14)),
+		out.append({"root": root, "tip": root + way.normalized() * tall, "long": long, "w": radius * (VfxRng.range_f(0.12, 0.16) if long else VfxRng.range_f(0.07, 0.12)),
 			"seed": VfxRng.f(), "tone": VfxRng.f()})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["root"].y < y["root"].y)
 	return out
 
 
 func _draw_rough(tall: float, fade: float) -> void:
-	const WIDE := [0.62, 1.0, 0.86, 0.5, 0.0]
+	const WIDE := [0.85, 1.0, 0.74, 0.42, 0.0]
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
