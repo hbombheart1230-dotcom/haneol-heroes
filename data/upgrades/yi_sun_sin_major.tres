@@ -226,6 +226,20 @@ property = &"follow_after_ratio"
 op = 1
 value = 0.2
 
+[sub_resource type="Resource" id="Mod_major_follow_g0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_grow"
+op = 0
+value = 1.7
+
+[sub_resource type="Resource" id="Mod_major_follow_g1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_tilt"
+op = 0
+value = 14.0
+
 [sub_resource type="Resource" id="Mod_major_follow_c1"]
 script = ExtResource("3_mod")
 target = &"counter"
@@ -285,7 +299,7 @@ weight = 0.0
 auto = true
 word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2"), SubResource("Mod_major_follow_g0"), SubResource("Mod_major_follow_g1")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
