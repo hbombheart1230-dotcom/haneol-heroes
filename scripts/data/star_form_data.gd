@@ -13,7 +13,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 ## 거듭 긋는 완성의 별 줄이 그 위에 더 주는 몫 (31의 떼 피해만큼).
 @export var line_crowd: float = 1.2
 @export_group("터지는 별 (쓸어버리기)")
-## 빛점이 튀어 나가 선까지 다 이어지는 시간, 그 가운데 선이 이어지는 몫, 하얗게 번쩍하는 시간, 번쩍부터 다 사라지기까지 (초).
+## 빛점이 튀어 나가 선까지 다 이어지는 시간, 그 가운데 선이 이어지는 몫, 터진 뒤 먹 선이 끊기기 시작하는 때 (짝패의 글자도 이때 시작), 번쩍부터 다 사라지기까지 (초).
 @export var pop_swell: float = 0.32
 @export var pop_link: float = 0.15
 @export var pop_flash: float = 0.07
@@ -28,8 +28,9 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var pop_lift: float = 30.0
 @export var pop_ink_px: float = 13.0
 @export var pop_flash_px: float = 34.0
-## 번쩍하는 붓 획이 옆으로 휘는 몫, 점 너머로 뻗는 몫 (선 길이의).
+## 별을 잇는 획이 옆으로 휘는 몫과 그 끝 (px: 맞는 폭 pop_line 안), 점 너머로 뻗는 몫 (선 길이의).
 @export var pop_bow: float = 0.1
+@export var pop_bow_max: float = 32.0
 @export var pop_over: float = 0.04
 ## 점마다 터지는 붓 별: 빛살의 길이 (px, 가로·세로; 맞는 폭 pop_line + 졸병 몸 안), 잇는 획의 굵기 몫.
 @export var pop_star: Vector2 = Vector2(54, 68)

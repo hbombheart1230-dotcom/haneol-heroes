@@ -179,6 +179,7 @@ func test_pop_misses_foes_off_the_line() -> void:
 func test_the_popping_stars_stay_inside_the_hit() -> void:
 	var d := StarFormData.get_default()
 	assert_float(maxf(d.pop_star.x, d.pop_star.y)).is_less_equal(d.pop_line + 20.0)
+	assert_float(d.pop_bow_max + d.pop_flash_px * 0.5 * d.pop_thin * 1.5).is_less_equal(d.pop_line)  # 잇는 획의 휜 쪽도
 
 
 ## 터지는 별은 떼의 몫: 대장에게는 pop_boss만큼만.

@@ -71,8 +71,9 @@ void vertex() {
 }
 
 void fragment() {
-	float flip = mod(idx, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
-	float hair = hash(vec2(floor(u * 26.0) + idx * 7.0, floor(seed)));
+	float n = floor(idx + 0.5);  // 보간 오차로 결이 뒤집히지 않게
+	float flip = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
+	float hair = hash(vec2(floor(u * 26.0) + n * 7.0, floor(seed)));
 	vec2 p;
 	float inner = 0.0;
 	float ends = 1.0;

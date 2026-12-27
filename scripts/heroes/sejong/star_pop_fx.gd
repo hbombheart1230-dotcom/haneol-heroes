@@ -2,7 +2,7 @@ class_name StarPopFx
 extends Node2D
 ## 성좌진 쓸어버리기 '터지는 별' (32, 메인 12-26 다시): 별자리가 넓게 펼쳐진다. 흰 빛점이 적들 자리로 튀어 나가고,
 ## 먹 선이 점에서 점으로 이어져 새 별자리를 그린 뒤, 점마다 금빛 붓 별이 한꺼번에 터지고 그 사이를 가는 붓 획이 잇는다 (33: 32의 흰 줄은 흰 막대로 보였다). 그 선에 닿은 적이 한 번 맞는다.
-## 가는 선과 점뿐이라 몸 위에 그린다 (예고 테 아래). 그리기 셋 (먹 선, 붓 그물, 빛점).
+## 짧게 터지고 마르는 별과 가는 선이라 몸 위에 그린다 (예고 테 아래). 그리기 셋 (먹 선, 붓 그물, 빛점).
 
 var ctx: SkillContext
 var pts := PackedVector2Array()    # 다 그은 별자리 (세계)
@@ -171,6 +171,7 @@ func _draw() -> void:
 func strokes() -> ArrayMesh:
 	var ways: Array[PackedVector2Array] = []
 	var wide := PackedFloat32Array()
+	var at := range(nodes.size()).map(spot)
 	for i in nodes.size():
 		var tilt := VfxRng.range_f(-0.3, 0.3)
 		var big := lerpf(0.75, 1.0, float(i * 5 % 7) / 6.0)  # 크고 작게 (빛점과 같은 차례)
@@ -178,14 +179,14 @@ func strokes() -> ArrayMesh:
 			var out := (Vector2.from_angle(PI * 0.5 * r) * d.pop_star * big).rotated(tilt)
 			var ray := PackedVector2Array()
 			for q in 5:
-				ray.append(spot(i) + out * (1.0 - q / 4.0))
+				ray.append(at[i] + out * (1.0 - q / 4.0))
 			ways.append(ray)
 			wide.append(big)
 	for i in nodes.size() - 1:
-		var a := spot(i)
-		var b := spot(i + 1)
+		var a: Vector2 = at[i]
+		var b: Vector2 = at[i + 1]
 		var over := (b - a) * d.pop_over
-		var side := (b - a).orthogonal() * d.pop_bow * (1.0 if i % 2 == 0 else -1.0)
+		var side := ((b - a).orthogonal() * d.pop_bow).limit_length(d.pop_bow_max) * (1.0 if i % 2 == 0 else -1.0)
 		if i % 2 == 1:
 			var c := a
 			a = b
