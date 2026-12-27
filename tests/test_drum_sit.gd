@@ -263,9 +263,9 @@ func test_a_planted_flag_keeps_its_old_beat() -> void:
 	assert_bool(BeatBuff.busy(drum)).is_false()
 
 
-## 보통·어려움의 북은 한 번 부르면 20초 안에 다시 부르지 않는다. 지옥은 쉼만 끝나면 또 부른다 (옛 북보다 훨씬 아프지 않게, 12-28).
+## 한 번 부른 북은 보통 20초, 어려움 40초 안에 다시 부르지 않는다. 지옥은 쉼만 끝나면 또 부른다 (옛 북보다 훨씬 아프지 않게, 12-28).
 func test_the_normal_drum_rests_long_between_calls() -> void:
-	assert_array(Array(rest)).is_equal([20.0, 20.0, 0.0])
+	assert_array(Array(rest)).is_equal([20.0, 40.0, 0.0])
 	for mode: int in [0, 1, 2]:
 		d.call_rest = rest
 		drum.difficulty_mode = mode
@@ -284,12 +284,12 @@ func test_the_normal_drum_rests_long_between_calls() -> void:
 		_beat(0.0)
 		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 5초 뒤" % mode).is_equal(BeatBuff.Phase.REST if mode < 2 else BeatBuff.Phase.CUE)
 		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
-		now += 16.0
+		now += maxf(rest[mode], 20.0) - 4.0
 		for e in s:
 			_sense(e)
 		_of(s).coming_at = -INF
 		_beat(0.0)
-		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 21초 뒤" % mode).is_equal(BeatBuff.Phase.CUE)
+		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 쉼이 끝난 뒤" % mode).is_equal(BeatBuff.Phase.CUE)
 		for e in s:
 			e.free()
 
