@@ -84,7 +84,7 @@ vec3 ground(vec2 p) {
 }
 
 // 솟는 바위 (RisingRockMesh, 33): 꺾인 면마다 밝기(mark)가 갈리고, 결은 구덩이 벽의 먹결을 면마다 다른 쪽으로 옅게 (세로 결은 통나무로 읽혔다).
-// mark 1.5 이상 = 깨진 변의 밝은 테, 0 아래 = 면이 꺾이는 먹금. 밑동은 금의 먹빛으로 잠긴다.
+// mark 1.5 이상 = 깨진 변의 밝은 테, 0 아래 = 획의 먹금 (inner = 획의 가로).
 vec4 shard(float n) {
 	vec2 p = vec2(px.x, px.y - full);
 	float turn = mark * 5.0;
@@ -93,10 +93,23 @@ vec4 shard(float n) {
 	float v = dot(texture(rock_tex, vec2(0.34, 0.33) + vec2(0.32, 0.28) * at).rgb, LUMA);
 	float cut = smoothstep(0.03, 0.22, v + 0.12 * (n - 0.5));
 	vec3 c = mix(ink.rgb, lip.rgb * 0.86, 0.35 + 0.65 * cut) * mark;
-	c = mark > 1.5 ? lip.rgb * 1.2 : (mark < 0.0 ? ink.rgb * 0.8 : c);
+	// 갈필: 면마다 다른 쪽으로 길게 쓸린 마른 붓 자국 (먹이 스친 줄, 붓이 비껴간 밝은 줄). 매끈한 면은 도형으로 읽혔다 (메인 12-27)
+	float hair = texture(noise_tex, vec2(p.x / 210.0, p.y / 15.0) + seed).r;
+	float load = texture(noise_tex, p / 70.0 - seed).r;
+	c = mix(c, ink.rgb * 0.9, 0.7 * smoothstep(0.52, 0.66, hair + 0.35 * (load - 0.5)));
+	c = mix(c, lip.rgb * max(mark, 0.6) * 1.08, 0.5 * smoothstep(0.5, 0.38, hair) * smoothstep(0.4, 0.6, load));
 	float up = full * rise;
-	c = mix(c, pit.rgb, 0.85 * (1.0 - smoothstep(0.04, 0.26 + 0.14 * n, up / max(wall, 1.0))));
-	float a = smoothstep(0.0, 0.3, rise) * smoothstep(0.0, 5.0, up - min(22.0, wall * 0.22) * smoothstep(0.35, 0.7, texture(noise_tex, vec2(px.x, up) / 38.0 + seed).r));  // 밑동은 들쭉날쭉 땅에 물린다
+	float a = smoothstep(0.0, 0.3, rise);
+	float grit = texture(noise_tex, vec2(px.x, up) / 26.0 + seed).r;
+	if (mark > 1.5 || mark < 0.0) {  // 획: 가로 가장자리가 해지고 먹이 떨어진 데서 끊긴다
+		c = mark > 1.5 ? lip.rgb * 1.2 : ink.rgb * 0.75;
+		a *= smoothstep(0.0, 0.18, (mark > 1.5 ? 0.62 : 0.8) - abs(inner) * 0.6 - smoothstep(0.42, 0.68, grit) * 0.75);
+	}
+	// 밑동: 그 자리 바닥의 흙가루가 돌에 묻어 올라오고, 알갱이로 흩어지며 땅에 잠긴다
+	float buried = min(46.0, wall * 0.34);
+	vec3 earth = mix(soil.rgb * 0.55, ground(px), 0.55) * (0.6 + 0.6 * load);
+	c = mix(c, earth, smoothstep(0.35, 0.6, 1.0 - up / buried + 0.5 * (grit - 0.5)));
+	a *= smoothstep(0.0, 0.16, up / buried * 1.5 - 0.1 - smoothstep(0.3, 0.72, grit));
 	return vec4(c * a, a);
 }
 

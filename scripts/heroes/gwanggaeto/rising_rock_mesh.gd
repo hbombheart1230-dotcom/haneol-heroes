@@ -20,8 +20,11 @@ const RIM := 10  ## SHAPE의 처음 이만큼 + 1점이 바깥 선
 const FACES := [[0, 1, 2, 3, 4, 11, 12, 13], [4, 5, 6, 7, 8, 11], [11, 8, 9, 10, 13, 12]]
 const LIGHT := [[1.1, 0.8, 0.56], [0.6, 1.14, 0.84]]  ## 면의 밝기 (오른쪽으로 누운 조각, 왼쪽으로 누운 조각): 빛은 늘 왼쪽 위
 const EDGES := [[4, 11], [11, 12], [12, 13], [11, 8]]  ## 면이 꺾이는 모서리: 먹금
-const LINE := 2.6     ## 테와 먹금의 굵기 (px)
-const PALE := 2.0     ## 밝기 자리에 이 값이면 밝은 테, INKED면 먹금 (셰이더)
+const LINE := 6.0     ## 면이 꺾이는 먹금의 굵기 (px)
+const RIM_LINE := 11.0  ## 바깥 먹선: 곧은 변이 도형으로 읽히던 것을 붓이 끊기며 덮는다 (메인 12-27)
+const STEP := 11.0    ## 변을 이 길이마다 잘게 꺾어
+const CHIP := 2.4     ## 이만큼씩 깨진 돌처럼 들쭉날쭉하게 (px)
+const PALE := 2.0     ## 밝기 자리에 이 값이면 밝은 테, INKED면 먹금 (셰이더). 안쪽 자리는 획의 가로 (-1 ~ 1)
 const INKED := -1.0
 const SUN := Vector2(-0.5, -0.86)  ## 빛이 오는 쪽
 const JITTER := 0.05  ## 점마다 흔들리는 몫
@@ -32,6 +35,19 @@ class Shard:
 	var base: float  ## 밑동의 세로 자리
 	var high: float
 	var right: bool  ## 오른쪽으로 눕는다
+	var chips := {}  ## 두 점 사이의 깨진 변 (앞 번호 × 100 + 뒤 번호 → 사이의 점들): 맞닿은 면 둘이 같은 변을 쓴다
+
+	## i에서 j까지의 변 (j는 뺀다).
+	func edge(i: int, j: int) -> PackedVector2Array:
+		var a := mini(i, j)
+		var b := maxi(i, j)
+		var out: PackedVector2Array = PackedVector2Array([pts[a]])
+		out.append_array(chips.get(a * 100 + b, PackedVector2Array()))
+		if i > j:
+			out.append(pts[b])
+			out.reverse()
+			out.remove_at(out.size() - 1)
+		return out
 
 
 ## high = 적의 키, p_hold = 맞는 자리의 끝 (땅의 밑동은 이 안), p_side = 큰 조각이 서는 쪽.
@@ -55,8 +71,30 @@ static func shards(high: float, p_hold := INF, p_side := 1.0, seed := 0) -> Arra
 			if v.y <= 0.0:
 				x = clampf(x, -r, r)
 			s.pts.append(Vector2((x + float(d[3]) * s.high * pow(v.y, 1.15)) * p_side, s.base - s.high * v.y))
+		_chip(s, rng)
 		out.append(s)
 	return out
+
+
+## 변마다 잘게 깨뜨린다. 밑동의 변은 땅에 묻히니 그대로.
+static func _chip(s: Shard, rng: RandomNumberGenerator) -> void:
+	for f: Array in FACES:
+		for k in f.size():
+			var a: int = mini(f[k], f[(k + 1) % f.size()])
+			var b: int = maxi(f[k], f[(k + 1) % f.size()])
+			if s.chips.has(a * 100 + b) or (s.pts[a].y >= s.base - 0.1 and s.pts[b].y >= s.base - 0.1):
+				continue
+			var way := s.pts[b] - s.pts[a]
+			var n := floori(way.length() / STEP)
+			var mid := PackedVector2Array()
+			for i in range(1, n):
+				mid.append(s.pts[a] + way * ((i + rng.randf_range(-0.25, 0.25)) / n) + way.normalized().orthogonal() * rng.randf_range(-CHIP, CHIP))
+			s.chips[a * 100 + b] = mid
+	for f in FACES.size():
+		var got := face(s, f)
+		if Geometry2D.triangulate_polygon(got).size() != (got.size() - 2) * 3:
+			s.chips = {}  # 드물게 잘게 깨진 변끼리 꼬이면 이 조각은 곧은 변으로 (꼬인 면은 구멍이 난다)
+			return
 
 
 class Buf:
@@ -76,24 +114,44 @@ class Buf:
 		for i in Geometry2D.triangulate_polygon(face):
 			idx.append(at + i)
 
+	## 붓 한 획: 깨진 변을 따라가며 굵기가 흔들리고 두 끝은 뾰족하다. 끊김은 셰이더가 낸다.
+	func stroke(s: Shard, path: PackedVector2Array, wide: float, light: float, rng: RandomNumberGenerator) -> void:
+		for i in path.size():
+			var k := float(i) / (path.size() - 1)
+			var n := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized().orthogonal() * wide * 0.5 * (0.25 + 0.75 * sin(PI * k)) * rng.randf_range(0.6, 1.25)
+			for w: float in [-1.0, 1.0]:
+				var p := path[i] + n * w
+				if i > 0 and w < 0.0:
+					idx.append_array([v.size() - 2, v.size() - 1, v.size(), v.size() - 1, v.size() + 1, v.size()])
+				v.append(Vector3(p.x, s.base, 0.0))
+				uv.append(Vector2(p.x, s.base))
+				c0.append_array([w, light])
+				col.append(Color(0.0, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
 
-## COLOR = (솟는 때, 높이 / TOP, 1, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안 씀, 밝기).
+
+## COLOR = (솟는 때, 높이 / TOP, 1, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (획의 가로, 밝기).
 static func mesh(p_shards: Array[Shard]) -> ArrayMesh:
 	var b := Buf.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(p_shards[0].pts) if p_shards else 0
 	for s in p_shards:
 		var light: Array = LIGHT[0 if s.right else 1]
 		for f in FACES.size():
 			b.add(s, face(s, f), light[f])
 		for e: Array in EDGES:
-			b.add(s, _line(s.pts[e[0]], s.pts[e[1]]), INKED)
+			b.stroke(s, _path(s, e[0], e[1]), LINE, INKED, rng)
 		for i in RIM:
 			var from := s.pts[i]
 			var to := s.pts[i + 1]
 			var n := (to - from).normalized().orthogonal()
 			if n.dot((from + to) * 0.5 - s.pts[RIM + 2]) < 0.0:
 				n = -n  # 바깥쪽
-			if n.dot(SUN) > 0.2:
-				b.add(s, _line(from, to), PALE)
+			b.stroke(s, _path(s, i, i + 1), RIM_LINE, INKED, rng)
+			if n.dot(SUN) > 0.2:  # 빛을 받는 변은 먹선 안쪽에 돌빛이 한 번 더
+				var pale := _path(s, i, i + 1)
+				for j in pale.size():
+					pale[j] -= n * RIM_LINE * 0.45
+				b.stroke(s, pale, RIM_LINE * 0.6, PALE, rng)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = b.v
@@ -108,13 +166,12 @@ static func mesh(p_shards: Array[Shard]) -> ArrayMesh:
 
 static func face(s: Shard, f: int) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	for i: int in FACES[f]:
-		out.append(s.pts[i])
+	for k in FACES[f].size():
+		out.append_array(s.edge(FACES[f][k], FACES[f][(k + 1) % FACES[f].size()]))
 	return out
 
 
-## 끝이 뾰족한 가는 획.
-static func _line(from: Vector2, to: Vector2) -> PackedVector2Array:
-	var n := (to - from).normalized().orthogonal() * LINE * 0.5
-	var mid := from.lerp(to, 0.45)
-	return PackedVector2Array([from, mid + n, to, mid - n])
+static func _path(s: Shard, i: int, j: int) -> PackedVector2Array:
+	var out := s.edge(i, j)
+	out.append(s.pts[j])
+	return out
