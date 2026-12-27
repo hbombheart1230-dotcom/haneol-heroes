@@ -40,6 +40,12 @@ func head(u: float, size: Vector2) -> Vector2:
 	return at(ratio(u), size)
 
 
+## 획에서 p 쪽으로 (바로 위면 0).
+func away(p: Vector2, size: Vector2) -> Vector2:
+	var c := curve(size)
+	return (p - c.sample_baked(c.get_closest_offset(p), true)).normalized()
+
+
 ## 화면 자리 p(px, 왼쪽 위 기준)에 획이 닿는 때 (맡지 않는 자리 = INF).
 func land_u(p: Vector2, size: Vector2) -> float:
 	var c := curve(size)

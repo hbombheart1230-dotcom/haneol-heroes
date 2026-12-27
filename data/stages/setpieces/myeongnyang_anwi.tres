@@ -16,6 +16,7 @@ spread = 0.45
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
+fell_out = true
 strokes = Array[ExtResource("5_st")]([SubResource("Path")])
 
 [resource]
