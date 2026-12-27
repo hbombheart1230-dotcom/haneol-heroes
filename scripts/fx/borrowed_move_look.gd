@@ -66,6 +66,8 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 		p["fit"] = d.radius
 	if float(p.get("fit", 0.0)) <= 0.0:
 		return v
+	if v.donut_out > 0.0 and not tip:  # 꽉 찬 원 판정에 고리 그림 (신라 무당): 그림 여백만큼 작아 보이지 않게 고리 바깥이 판정 끝에
+		p["fit"] = float(p["fit"]) / v.donut_out
 	p["keep_size"] = true
 	var k := el.tip_time if tip else 1.0
 	var key := [v, k]

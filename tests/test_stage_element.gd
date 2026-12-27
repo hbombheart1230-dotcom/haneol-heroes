@@ -179,6 +179,11 @@ func test_snug_art_ends_at_the_hit_edge() -> void:
 	assert_bool(st.layers[1].has_meta(BossElementSet.KEEP_SIZE)).is_true()
 	d.kind = EnemyAttackData.Kind.SLAM
 	assert_float(BorrowedMoveLook.snug(fx, d, slot, full, {"strip": false, "fit": 90.0}).stack.delays[1]).is_equal_approx(0.4, 0.001)
+	var ring := SkillVfxData.new()
+	ring.donut_out = 0.89
+	p = {"strip": false, "fit": 89.0}
+	BorrowedMoveLook.snug(fx, d, slot, ring, p)
+	assert_float(float(p["fit"])).is_equal_approx(100.0, 0.01)
 	d.leap = true
 	p = {"strip": false, "fit": 170.0}  # 착지: 몸 크기 배율을 뺀 판정 반지름
 	BorrowedMoveLook.snug(fx, d, slot, v, p)
