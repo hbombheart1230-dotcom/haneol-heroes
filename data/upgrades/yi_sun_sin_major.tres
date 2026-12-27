@@ -34,6 +34,13 @@ property = &"bite_ratio"
 op = 1
 value = 1.4
 
+[sub_resource type="Resource" id="Mod_major_whirl_3"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"finish_ratio"
+op = 0
+value = 0.45
+
 [sub_resource type="Resource" id="Up_major_whirl"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -49,7 +56,7 @@ icon = ExtResource("icon_major_whirl")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0"), SubResource("Mod_major_whirl_1"), SubResource("Mod_major_whirl_2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0"), SubResource("Mod_major_whirl_1"), SubResource("Mod_major_whirl_2"), SubResource("Mod_major_whirl_3")])
 
 [sub_resource type="Resource" id="Mod_major_burst_0"]
 script = ExtResource("3_mod")
