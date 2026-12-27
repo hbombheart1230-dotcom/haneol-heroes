@@ -80,6 +80,16 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
+## 완성과 두 변형의 쾅은 땅과 옥새가 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장은 그대로.
+func ground_shows() -> bool:
+	return restamp_delay > 0.0
+
+
+func _less_dust(en: Enemy, center: Vector2) -> void:
+	if ground_shows():
+		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < QuakeSkill.DUST_CLEAR else QuakeSkill.DUST_FAR)
+
+
 func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
@@ -98,7 +108,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 
 ## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
 func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
-	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius)).filter(func(en: Enemy) -> bool: return not only_seen() or StrongestFoe.seen(en))
+	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
@@ -114,7 +124,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 				if en.get_instance_id() == int(pin.get("id", 0)) or (ground_foot and StrongestFoe.rank(en) == 0):
 					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-				AirJuggle.launch(en, air_launch_px),  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				_less_dust(en, center),
 			Callable(), func(en: Enemy) -> float: return _share(en, ground_foot))
 		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
@@ -133,7 +144,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
 		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
 			func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring,
-			FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
+			[] if ground_shows() else FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
 	if field_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -171,7 +182,7 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if not is_instance_valid(ctx.fx):
 		return
 	if quake_ground:
-		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
+		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), wave_push > 0.0)
 	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
 		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level, radius + ring_edge_px)
 
@@ -204,6 +215,8 @@ class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
 	var _dust: GroundDust
+	var _wave: BrokenGroundFx  # 번지는 땅: 일어섰다 넘어가는 판들
+	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 하나씩 미리 셈한다
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -213,9 +226,18 @@ class HeaveRun extends GroundHeaveRun:
 		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.wave_time if p_skill.wave_push > 0.0 else p_skill.heave_time,
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
+	func tick(delta: float) -> bool:
+		if skill.wave_push > 0.0 and not _begun and not finished and is_instance_valid(ctx.fx):
+			if _plan:
+				_plan.step()
+			else:
+				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
+				_plan = RollingGround.ready_for(ctx, under, time) if under else null
+		return super(delta)
+
 	func _targets() -> Array[Enemy]:
 		var foes := ctx.enemies_in_radius(center, _reach())
-		return StrongestFoe.fair(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안, 화면 안의 적만
+		return StrongestFoe.within(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안의 적만
 
 	func _reach() -> float:
 		return skill.radius
@@ -233,10 +255,10 @@ class HeaveRun extends GroundHeaveRun:
 	func _begin() -> void:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
+			ground.heave(time)
 			if skill.wave_push > 0.0:
-				ground.ripple(time)
+				_wave = RollingGround.roll(ctx, ground, time, _plan)
 			else:
-				ground.heave(time)
 				_dust = GroundDust.new()
 				ground.add_child(_dust)
 
@@ -253,3 +275,5 @@ class HeaveRun extends GroundHeaveRun:
 	func _calm() -> void:
 		if is_instance_valid(ground):
 			ground.calm()
+		if is_instance_valid(_wave):
+			_wave.queue_free()  # 구역을 넘으면 서던 판도 함께 걷는다

@@ -18,7 +18,7 @@ static func tick(o: OrbitGlyphs) -> int:
 	var n := 0
 	for en in o.ctx.enemies_in_radius(o.global_position, o.radius * k):
 		var id := en.get_instance_id()
-		if o.opened.has(id) or not en.health.is_alive() or o.ctx.out_of_sight(en):
+		if o.opened.has(id) or not en.health.is_alive():
 			continue
 		o.opened[id] = true
 		if o._age - float(o._last_hit.get(id, -INF)) < o.hit_interval or (o.single and GlyphSingle.busy(o, id)):
@@ -43,7 +43,7 @@ static func _inside_boss(o: OrbitGlyphs) -> int:
 	var n := 0
 	for en in o.ctx.enemies_in_radius(o.global_position, o.radius):
 		var id := en.get_instance_id()
-		if en == o.follow or not en.health.is_alive() or not CritterSwat.is_boss_tier(en) or o.ctx.out_of_sight(en):
+		if en == o.follow or not en.health.is_alive() or not CritterSwat.is_boss_tier(en):
 			continue
 		if o._age - float(o._last_hit.get(id, -INF)) < o.hit_interval or (o.single and GlyphSingle.busy(o, id)):
 			continue
@@ -63,7 +63,7 @@ static func _pay(o: OrbitGlyphs) -> int:
 	var inside := 0
 	var on_row: Array[Enemy] = []
 	for en in o.ctx.enemies_in_radius(o.global_position, o.radius + o.glyph_radius):
-		if not en.health.is_alive() or o.ctx.out_of_sight(en) or en == o.follow or CritterSwat.is_boss_tier(en):
+		if not en.health.is_alive() or en == o.follow or CritterSwat.is_boss_tier(en):
 			continue
 		if en.global_position.distance_to(o.global_position) + SkillContext.edge_of(en) < o.radius - o.glyph_radius:
 			inside += 1

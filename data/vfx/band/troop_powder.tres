@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BandPieceData" format=3]
+
+; 대마도 정예·중장 띠 색 (33): 몸 = 화약 연기 잿빛 (대장의 주황은 주황 모래에 묻힌다), 결 = 불씨. 그림은 군대 붓.
+
+[ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+body = Color(0.42, 0.4, 0.38, 1)
+rim = Color(0.1, 0.085, 0.075, 1)
+light = Color(1, 0.72, 0.36, 1)

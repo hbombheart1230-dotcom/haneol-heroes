@@ -215,9 +215,6 @@ func _strike(i: int) -> bool:
 	var dmg := _dmg[i]
 	var last := k == dmg.size() - 1
 	var dv := _tdir[i]
-	if ctx.out_of_sight(en):  # 먼 데 닿는 기술: 화면 밖인 동안의 타만 빗나간다 (돌아오면 남은 타는 맞는다)
-		_done[i] = k + 1
-		return en.health.is_alive()
 	if k == 0 and _start[i].is_valid():
 		_start[i].call()
 	FxLayer.stack_key = en.get_instance_id() if k > 0 else 0  # 첫 타는 새 숫자, 이어지는 타는 그 숫자에 쌓는다

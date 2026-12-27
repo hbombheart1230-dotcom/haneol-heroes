@@ -90,10 +90,10 @@ func _lit() -> UpgradePool:
 			list.append(br)
 		_pool.branches = list
 		var cards: Array[UpgradeDef] = []
-		for u: UpgradeDef in _pool.upgrades:
+		for u: UpgradeDef in _pool.upgrades:  # canvas_fast = 네 영웅이 같이 쓰는 기본 패 (기 모으기 빨리), 갈래가 없다
 			u = u.duplicate() as UpgradeDef
 			var kind := String(u.id).split("_")[0]
-			u.branch = &"ink" if kind in ["ink", "canvas"] else (&"critter" if kind in ["critter", "plum", "flower"] and u.id != &"plum_wide" else &"")
+			u.branch = &"ink" if kind in ["ink", "canvas"] and u.id != &"canvas_fast" else (&"critter" if kind in ["critter", "plum", "flower"] and u.id != &"plum_wide" else &"")
 			cards.append(u)
 		_pool.upgrades = cards
 	return _pool

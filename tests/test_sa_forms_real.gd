@@ -8,6 +8,12 @@ const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, 
 const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
 
 
+## 대장(boss_general)·매화: 씨마다 서는 자리를 조금 달리한다 (각 ±34도, 거리 90~150). 한 자리에서는 씨 열둘이 거의 같은 싸움이라
+## 러너 CPU가 다르면 (AMD·Intel) 한 틱 어긋나 열둘이 함께 갈려 대장 합이 16756~20204로 뛰었다 (12-27). 중장은 어디서나 같아 그대로.
+static func _stand(run_seed: int) -> Vector2:
+	return Vector2(0, -90.0 - 60.0 * fmod(run_seed * 0.618034, 1.0)).rotated(1.2 * (fmod(run_seed * 0.754878, 1.0) - 0.5))
+
+
 func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed: int) -> Dictionary:
 	await get_tree().physics_frame
 	var rig := Rig.new(self)
@@ -33,7 +39,10 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 	var e: Enemy = null
 	var big := [0]  # 벌레가 중장·대장·정예에게 준 피해
 	if not ground in ["떼", "다섯"]:
-		e = rig.enemy(d, Vector2(0, -120))
+		var at := Vector2(0, -120)
+		if plum and foe == "boss_general":
+			at = _stand(run_seed)
+		e = rig.enemy(d, at)
 		rig.list.append(e)
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
 			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
@@ -49,17 +58,27 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 	return {"벌레": bugs, "먹": ink, "졸병": bugs - big[0]}
 
 
+## 이 묶음이 재는 자리: 대장은 test_sa_forms_real_boss가 나란히 (혼자 16분까지 걸려 둘로 나눔, 12-27).
+func _grounds() -> Array:
+	return ["떼", "섞임", "정예"]
+
+
 func test_forms_in_a_real_fight() -> void:
-	for ground: String in FOES:
+	print("[forms-real] CPU %s" % OS.get_processor_name())  # 값이 러너 CPU를 탄다: 떨어지면 이것부터 견준다
+	for ground: String in _grounds():
 		for plum: bool in [false, true]:
 			var sums := {}
 			for form: StringName in [&"", &"critter_flutter", &"major_focus", &"major_cloud", &"ink_spatter"]:
 				var sum := {"벌레": 0, "먹": 0, "졸병": 0}
 				for foe: String in FOES[ground]:
-					for s in range(5, 17 if ground == "대장" and plum else 9):  # 대장 앞은 씨 넷이면 ±15% 흔들린다
+					var twice := plum and foe == "boss_general"  # 대장은 씨 스물넷을 열둘 몫으로 (중장과 같은 무게)
+					var part := {"벌레": 0, "먹": 0, "졸병": 0}
+					for s in range(5, 29 if twice else (17 if ground in ["대장", "정예"] and plum else 9)):  # 대장·정예 하나 앞은 씨 넷이면 ±15% 흔들린다
 						var got: Dictionary = await _fight(ground, foe, form, plum, s)
-						for k: String in sum:
-							sum[k] += got[k]
+						for k: String in part:
+							part[k] += got[k]
+					for k: String in part:
+						sum[k] += roundi(part[k] / 2.0) if twice else part[k]
 				sums[form] = sum
 				print("[forms-real] %s|%s|%s|%s" % [ground, "매화" if plum else "벌레만", form if form else &"완성", sum])
 			var bug := func(f: StringName) -> float: return float(sums[f]["벌레"]) / maxf(sums[&""]["벌레"], 1.0)

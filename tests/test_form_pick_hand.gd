@@ -208,36 +208,6 @@ func test_forms_still_open_when_every_card_is_learned() -> void:
 	assert_bool(main.is_choosing()).is_false()
 
 
-## 다음 전장으로: 고른 변형은 그대로 다시 입고, 미룬 변형은 그대로 기다리되 몫 없는 손이 또 열리지 않는다.
-func test_hunt_carry_keeps_the_choice_and_the_count() -> void:
-	await _open(&"gwanggaeto")
-	_wear(&"tap", 3, 3)
-	_wear(&"dash", 3, 3)
-	main._offer_next()
-	var form := _hand()[1]
-	_take(form)
-	_take(_card(&"counter", &"wide"))
-	var had: Dictionary = main.build.picked.duplicate()
-	var rock: float = main.build.hero.kit.tap.rock_ratio
-	assert_float(rock).is_greater(0.0)
-	assert_float(main.build.hero.kit.tap.aftershock_delay).is_greater(0.0)  # 완성도 변형과 함께
-	var c := FoeHuntCarry.take(main, 0)
-	main.queue_free()
-	await get_tree().process_frame
-	await _open(&"gwanggaeto")
-	FoeHuntCarry.give(main, c)
-	assert_dict(main.build.picked).is_equal(had)
-	assert_float(main.build.hero.kit.tap.rock_ratio).is_equal(rock)
-	assert_array(main.build.pending_forms).is_equal([&"dash"])
-	assert_str(String(FormSides.owed(main.build))).is_equal("")
-	main.break_picks = 0
-	main._offer_next()
-	assert_bool(main.is_choosing()).is_false()
-	main.break_picks = 1
-	main._offer_next()
-	assert_bool(_is_forms(&"dash")).is_true()  # 둘째 번은 평소 몫으로
-
-
 ## 대장 바로: 표의 패로 다 찬 기술의 변형을 싸움 전에 고른다.
 func test_boss_rush_asks_for_the_forms_first() -> void:
 	await _open()

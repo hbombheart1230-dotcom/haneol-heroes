@@ -15,9 +15,10 @@ extends Resource
 @export var with_boss: bool = false
 ## 적장 사냥에서는 대장도 짝이 되고 (대장 + 중장, 대장 둘), 대장이 살아 있어도 협공한다 (필살이 없는 모드, 메인 12-24).
 @export var hunt_bosses: bool = true
-## 짝이 된 뒤 첫 협공까지 · 협공 사이 쉼 (초).
+## 짝이 된 뒤 첫 협공까지 (초).
 @export var first_wait: float = 4.0
-@export var every: float = 9.0
+## 협공 사이 쉼 (초) [보통, 어려움, 지옥]: 어려울수록 자주 온다 (메인 12-27). 예고·피해·때릴 틈은 난이도와 상관없이 같다.
+@export var every_by_mode: PackedFloat32Array = PackedFloat32Array([9.0, 7.0, 5.0])
 ## 영웅이 몰이에게서 이 안에 있어야 시작한다.
 @export var start_range: float = 560.0
 @export_group("차례")
@@ -35,6 +36,8 @@ extends Resource
 @export var retry: float = 2.0
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
 @export var steady: bool = true
+## 영웅이 묶이거나 끌렸으면 풀리고 이 초가 지난 뒤에만 시작한다 (본편·사냥 모두, 메인 12-27). 도는 중에 묶이면 거둔다.
+@export var after_bound: float = 0.8
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 0.8
@@ -51,6 +54,11 @@ extends Resource
 @export var break_up: float = 132.0
 ## 외치는 순간 두 적 머리 위에 같은 표식 (HeadMark PAIR)이 떠 있는 시간 (초). 늘 떠 있는 표시는 없다 (사용자 12-24).
 @export var mark_time: float = 0.6
+
+
+## 난이도 mode의 협공 사이 쉼.
+func every(mode: int) -> float:
+	return every_by_mode[clampi(mode, 0, every_by_mode.size() - 1)]
 
 
 ## 이 전장·난이도의 본편에서 협공을 쉬나.

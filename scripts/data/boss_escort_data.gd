@@ -29,6 +29,19 @@ extends Resource
 ## 끼어들 때를 이만큼(초)까지만 기다린다 (제 공격을 미루는 동안). 넘으면 제 공격을 한 번 한다.
 @export var wait_max: float = 3.0
 
+@export_group("짝으로 보이기 (BossEscortWalk)")
+## 빈틈을 기다리는 호위가 대장 곁에 설 때 두 몸 사이 틈(px)과, 이만큼(px) 안이면 다 온 것, 걸어오는 빠르기 배율.
+@export var beside_gap: float = 26.0
+@export var beside_near: float = 14.0
+@export var beside_speed: float = 1.25
+## 대장이 멀리 있을 때 앞으로 나서는 거리 (영웅에서, 치는 거리의 몫).
+@export var front_at: float = 0.8
+## 호위가 칠 때 대장이 그 줄에서 비켜서는 거리(px)와 빠르기 배율.
+@export var yield_px: float = 80.0
+@export var yield_speed: float = 1.6
+## 그 순간 둘의 머리 위에 같은 표식이 떠 있는 초.
+@export var mark_time: float = 0.8
+
 @export_group("지옥: 정해진 겹침")
 ## 대장이 치기 이만큼(초) 전에 호위가 예고를 시작한다.
 @export var lead: float = 0.3
@@ -37,3 +50,10 @@ extends Resource
 @export var any_after: float = 1.5
 ## 겹친 타가 떨어진 뒤 대장이 쉬는 초 (이어치기는 건너뛴다): 다음 예고가 아무리 짧아도(0.45초) 호위의 타 뒤에 온다.
 @export var rest: float = 0.9
+
+@export_group("지옥: 이어받기 (BossEscortHeir)")
+## 호위가 쓰러지고 이만큼(초) 뒤에 나와 있는 다른 적장이 잇는다 (음수 = 안 이음). 이어받은 뒤 이만큼(초)은 끼어들지 않는다 (누가 잇는지 볼 틈).
+@export var heir_after: float = 1.5
+@export var heir_rest: float = 1.0
+## 이어받는 순간 제자리에 서서 무기를 치켜드는 초 (외침 동작이 있는 적만, 0 = 안 함). heir_rest 안에 끝난다.
+@export var heir_show: float = 0.6

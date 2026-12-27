@@ -371,15 +371,25 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	assert_int(_taken(e)).is_equal(dmg + small * s.extra_cuts)
 
 
-## 12-28: 첫 칼이 아무도 못 맞혀도(적이 몸 앞 130px 밖에만) 충전 보상은 처음 맞는 때에 알려진다 (announce_hits -1 = 끝 알림), 그려진 줄에 닿아 맞는다.
-func test_announce_waits_for_the_first_hit_when_nobody_is_near() -> void:
+## 12-28: 누르는 순간 알림은 언제나 (31처럼 부채 안·닿는 끝까지 서 있는 적 수, 아무도 없으면 0, -1 없음). 적이 몸 앞 130px 밖(240px)이면 1, 끝에 다시 안 알리고, 그려진 줄에 닿아 맞는다.
+func test_announce_is_at_release_even_when_nobody_is_near() -> void:
 	var s := (HERO.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill  # 그림을 켠 채: 줄 판정
 	var fx := FxLayer.new()
 	add_child(auto_free(fx))
 	ctx.fx = fx
 	var e := _enemy_at(Vector2(0, -240))
 	var run := s.cast(ctx, 1.0)
-	assert_int(run.announce_hits).is_equal(-1)
+	assert_int(run.announce_hits).is_equal(1)
 	_run(s.cut_total(1.0) + 0.3)
 	assert_int(_taken(e)).is_greater(0)
 	assert_int(run.hits).is_greater(0)
+	assert_int(run.announce_hits).is_equal(1)  # 끝에 다시 안 알림
+
+
+func test_announce_is_zero_when_nobody_is_there() -> void:
+	var s := (HERO.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
+	var fx := FxLayer.new()
+	add_child(auto_free(fx))
+	ctx.fx = fx
+	var run := s.cast(ctx, 1.0)
+	assert_int(run.announce_hits).is_equal(0)

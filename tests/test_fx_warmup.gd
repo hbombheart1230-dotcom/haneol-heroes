@@ -245,6 +245,18 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	layer.free()
 
 
+## 도끼가 가른 땅(33)은 갈로한이 나오는 판에서만 데운다.
+func test_axe_split_warms_only_for_galohan() -> void:
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).not_contains([AxeSplitFx.SHADER])
+	var galo: Array = FxWarmup.collect([load("res://data/enemies/boss_general.tres")])["flow"]
+	assert_array(galo).contains([AxeSplitFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.flow = [AxeSplitFx.SHADER]
+	add_child(layer)
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is AxeSplitFx).size()).is_equal(1)
+	layer.free()
+
+
 ## 읽기 고리를 끊으려고 처음 쓸 때 읽게 바꾼 넷 (30)도 판 시작에 읽어 둔다: 싸우는 중 처음 읽지 않게.
 func test_cycle_breaking_loads_are_warmed_at_start() -> void:
 	var paths := FxWarmup.lazy_paths()
@@ -257,11 +269,11 @@ func test_hero_only_materials_and_waves() -> void:
 	var shaders := func(h: String) -> Array:
 		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
 	var all: int = FxWarmupLayer.materials().size()
-	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 5)
-	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 5)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 4)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 4)
 	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
-	assert_array(shaders.call("shin_saimdang")).contains([CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
@@ -336,7 +348,7 @@ func test_hidden_view_uses_main_oversampling() -> void:
 func test_extra_hero_materials() -> void:
 	var base := FxWarmupLayer.materials("yi_sun_sin").size()
 	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["gwanggaeto"])).size()).is_equal(base + 2)  # 옛 흙 + 옥새 새김
-	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 3)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 2)  # 두루마리 번짐 + 붓길
 
 
 ## 열쇠에는 패 글 말고 나머지 글(기술 이름·물결 제목…)도 들어간다: 영웅이 다르면 열쇠가 다르다.

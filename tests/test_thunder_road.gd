@@ -26,7 +26,7 @@ func test_bolts_land_one_after_another_along_the_path() -> void:
 	assert_int(_n(tail)).is_equal(_n(head))
 
 
-## 쓰고 비켜도 손해가 아니다: 영웅이 달아나도 길 끝에서 잰 다섯 벼락이 다 떨어지고 다 맞는다 (화면 밖만 빠진다).
+## 쓰고 비켜도 손해가 아니다: 영웅이 달아나도 길 끝에서 잰 다섯 벼락이 다 떨어지고 다 맞는다.
 func test_a_hero_who_runs_on_still_gets_every_bolt() -> void:
 	var rb := _build(GW)
 	var foes := []

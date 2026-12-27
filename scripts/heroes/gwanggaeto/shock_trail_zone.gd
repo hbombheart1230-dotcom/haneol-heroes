@@ -2,7 +2,7 @@ class_name ShockTrailZone
 extends DamageZone
 ## 벽력돌파 · 남은 벼락 (32, 쓸어버리기): 길을 달려간 벼락 한 획이 가는 줄로 길에 남아 있다가 박자마다 그 줄이 다시 환해지며 친다 (넷, 마지막은 굵게).
 ## 맞는 곳은 남은 길의 폭 (벽력돌파의 width × field_spread, WIDEST까지): 그때그때 길 위에 있는 적이라 나중에 들어온 적도 맞는다. 길 밖으로 뻗는 가지는 없다 (적과 적 사이 짧은 번개만 보여 길이 안 읽혔다, 메인 12-26).
-## 그림은 GwStorm.path_live (남은 줄) · path_beat · path_run (환해지는 순간): 셋 다 달려간 그 획 하나.
+## 그림은 GwStorm.path_rise: 남은 줄도 환해지는 순간도 달려간 그 획 하나이고, 칠 때마다 굵어지고 땅이 더 갈라진다.
 
 const BEATS := 4  ## 다시 환해지는 수
 const SFX := &"mat_lightning"
@@ -22,9 +22,9 @@ static func wide(skill: ThunderTrailSkill) -> float:
 	return minf(skill.width * skill.field_spread, WIDEST)
 
 
-## 지금 환해지면 맞는 적 (길 폭 안, 기술을 낸 자리에서 340 안, 화면 안).
+## 지금 환해지면 맞는 적 (길 폭 안, 기술을 낸 자리에서 340 안).
 func on_road() -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_near_segment(a, b, width * 0.5)), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
+	return StrongestFoe.within(BeatHits.alive(ctx.enemies_near_segment(a, b, width * 0.5)), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:
@@ -50,12 +50,7 @@ func _flash(n: int) -> void:
 	var last := n == BEATS - 1
 	_sound(last)
 	if is_instance_valid(storm) and stroke:
-		if n == 0:
-			storm.path_live(stroke, BEATS)
-		if last:
-			storm.path_run(a, b, width, stroke, true)
-		else:
-			storm.path_beat(stroke, width, 0.12)
+		storm.path_rise(a, b, stroke, width, n, BEATS)
 	for en in on_road():
 		ctx.tick_hit(en, amount(en))  # 마지막도 적마다의 큰 타격 획은 안 낸다 (한꺼번에 겹쳐 낙서로 보였다): 크기는 굵어진 줄이 낸다
 	if last:

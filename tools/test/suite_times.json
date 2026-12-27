@@ -123,6 +123,8 @@
  "test_rigid_weapon": 0.0,
  "test_run_loop": 1.2,
  "test_sa_art_reach": 0.9,
+ "test_sa_forms_real": 400.0,
+ "test_sa_forms_real_boss": 560.0,
  "test_sejong_aim": 0.1,
  "test_sejong_art_reach": 1.0,
  "test_sejong_charge_report": 9.6,

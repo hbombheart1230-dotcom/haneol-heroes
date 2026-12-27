@@ -85,6 +85,19 @@ func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
 		assert_int(_n(i)).is_equal(1)
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(fx.unit * run.eff.hits[2]))
 
+## 정음진의 졸병 채움: 넓게 0장은 그대로, 1장부터 1.15. 정예·대장은 늘 그대로. 짝패의 글자에는 안 간다.
+func test_the_rings_soldier_fill_stays_with_the_ring() -> void:
+	var run := _cast([[Vector2(0, -200), SOLDIER]], {&"jeong_wide": 2})
+	assert_int(run.ctx.skill.soldier_fill.size()).is_equal(0)
+	assert_int(run.ctx.skill.filled(100, enemies[0])).is_equal(100)
+	var elite := _foe(Vector2(60, 0), load("res://data/enemies/waegun_elite.tres"))
+	var boss := _foe(Vector2(90, 0), UnframedBoss.of(BOSS))
+	for wide in 4:
+		var s := _build(SJ, {&"jeong_wide": wide} if wide > 0 else {}).hero.kit.tap as JeongeumSkill
+		assert_int(s.filled(100, enemies[0])).override_failure_message("넓게 %d장" % wide).is_equal(100 if wide == 0 else 115)
+		assert_int(s.filled(100, elite)).is_equal(100)
+		assert_int(s.filled(100, boss)).is_equal(100)
+
 
 ## 자모는 한 적에 하나, 별 셋의 줄도 한 적에 한 번.
 func test_each_foe_is_hit_once_by_letters_and_once_by_the_line() -> void:
@@ -325,6 +338,29 @@ func test_letters_that_lose_their_foe_give_the_redraw_back() -> void:
 		if pair:
 			assert_object(run.fx).is_null()
 	assert_int(got[1]).is_equal(got[0])
+
+
+## 앞 성좌진의 검은 금: 자모가 다 찍힐 때까지는 가늘게 남고, 그 뒤 걷힌다. 글자가 안 나오면 제 굵기로 (메인 12-27).
+func test_cracks_thin_for_the_stamps_then_clear() -> void:
+	for lost: bool in [false, true]:
+		_clock += 10.0
+		var run := _cast([[Vector2(100, -300), UnframedBoss.of(BOSS)]])
+		run.chain.hold = ConstellationHold.new(run.chain.skill, ctx, run.chain.pts, 3.0)
+		_finish(run)
+		_spin(run, run.eff.wait_after(run.chain.skill) - 0.05)
+		assert_object(run.fx).is_null()
+		assert_float(run.chain.hold.calmed.x).is_between(0.2, 0.99)
+		if lost:
+			enemies[0].global_position = Vector2(2000, 2000)
+			_spin(run, 0.3)
+			assert_object(run.fx).is_null()
+			assert_vector(run.chain.hold.calmed).is_equal(Vector2.ZERO)
+			continue
+		var fx := _until_called(run)
+		_spin(run, fx.stamp_at(fx.spots.size() - 1) - 0.05)
+		assert_vector(run.chain.hold.calmed).is_equal(Vector2(1, 0))
+		_spin(run, run.CALM + 0.1)
+		assert_vector(run.chain.hold.calmed).is_equal(Vector2(1, 1))
 
 
 ## 늦게 돌려받은 거듭 긋기는 한 틱에 한 줄씩만 긋는다 (밀린 시간만큼 몰려 나오지 않게).

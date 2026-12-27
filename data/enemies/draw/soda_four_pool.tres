@@ -37,13 +37,11 @@ bypass_cap = true
 [sub_resource type="Resource" id="T_sweep_charge"]
 script = ExtResource("2_atk")
 sweep_side = -1
-kind = 3
+kind = 6
 anim = &"attack2"
 live_anim = &"l_sweep"
 trigger_range = 220.0
 windup = 0.85
-radius = 240.0
-angle_degrees = 140.0
 damage = 20
 cooldown = 1.6
 recovery = 0.35
@@ -52,6 +50,15 @@ strike_sfx = &"e_swing"
 follow_up = SubResource("T_charge")
 follow_gap = 0.35
 draw_name = "쓸고 돌진"
+length = 400.0
+width = 120.0
+band_tilt_deg = -10.0
+band_ahead = 180.0
+band_give = 125.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
+hero_knock = 2
 
 [sub_resource type="Resource" id="T_far"]
 script = ExtResource("2_atk")

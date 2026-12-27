@@ -24,6 +24,10 @@ var _lock := 0.0
 ## 젖은 바닥 (SlipField 12-23): 걷던 빠르기가 죽는 데 걸리는 시간(초).
 var slip_time := 0.0
 var braced := false  # 끌림을 무릎 굽혀 버틴다 (그림만, 구루시마 바람 31). hold 뒤에 켠다
+## 전장 바람 (눈보라, EventField): 부는 쪽과 이어서 밀린 초. 그림만 — 밀림 자체는 CcGuard 끌림 칸. 매 틱 다시 부르지 않으면 곧 끊긴다.
+var wind_dir := Vector2.ZERO
+var wind_secs := 0.0
+var _wind_left := 0.0
 var _slip := 0.0
 var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
@@ -86,6 +90,18 @@ func struggle() -> bool:
 	return true
 
 
+## 바람에 밀리는 중 (seconds초 안에 다시 부르면 이어짐). 치거나 내닫으면 처음부터 다시 센다 (Player.is_swinging·is_dashing, HeroCcReact).
+func blow(dir: Vector2, seconds: float) -> void:
+	wind_dir = dir
+	_wind_left = seconds
+
+
+func calm() -> void:
+	wind_dir = Vector2.ZERO
+	wind_secs = 0.0
+	_wind_left = 0.0
+
+
 func slip(seconds: float, stop_time: float) -> void:
 	_slip = seconds
 	slip_time = stop_time
@@ -99,6 +115,11 @@ func tick(delta: float) -> void:
 	_hush = maxf(_hush - delta, 0.0)
 	_lock = maxf(_lock - delta, 0.0)
 	_slip = maxf(_slip - delta, 0.0)
+	if _wind_left > 0.0:
+		_wind_left -= delta
+		wind_secs += delta
+		if _wind_left <= 0.0:
+			calm()
 	blast.tick(delta)
 	if _left <= 0.0:
 		return
@@ -112,6 +133,7 @@ func reset() -> void:
 	blast.stop()
 	_hush = 0.0
 	_slip = 0.0
+	calm()
 	unlock()
 	_drop()
 

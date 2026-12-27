@@ -9,7 +9,7 @@ const WIDE := {&"tap": &"jeong_wide", &"dash": &"meteor_wide", &"charge": &"star
 const MANY := {&"tap": &"jeong_dmg", &"dash": &"meteor_dmg", &"charge": &"star_more", &"counter": &"sundial_again"}
 const FORMS := {&"tap": [&"glyph_burst", &"jeong_echo"], &"dash": [&"orbit_stars", &"major_shower"],
 	&"charge": [&"major_big_dipper", &"star_redraw"], &"counter": [&"major_stopped", &"sundial_shade"]}
-const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"letters_splash", &"major_double", &"sundial_dmg"]
+const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"major_double", &"sundial_dmg"]
 
 var _now := 100.0
 

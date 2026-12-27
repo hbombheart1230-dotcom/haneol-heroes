@@ -41,7 +41,7 @@ const FAIL := &"pilsal_answer_fail"
 
 static func data_of(e: Enemy) -> PilsalAnswerData:
 	var f := BossFrame.of(e)
-	var d := f.pilsal_answer if f else null
+	var d := f.pilsal_answer.at_mode(e.difficulty_mode) if f and f.pilsal_answer else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
 	if d.kind in NO_TARGET or PilsalSpecialAnswer.is_special(d):

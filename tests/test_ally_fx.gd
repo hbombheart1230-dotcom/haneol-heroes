@@ -40,6 +40,8 @@ func test_each_scene_has_own_moment_with_light() -> void:
 	var seen := {}
 	for id in SCENES:
 		var s := load("res://data/vfx/ally/setpiece/%s.tres" % id) as AllyShowData
+		if s.scene and s.moment == null:  # 33 화면을 쓰는 장면: 끝 자국·빛을 제 그리기가 맡는다
+			continue
 		var m := s.moment
 		assert_object(m).override_failure_message(id).is_not_null()
 		assert_object(m.light_art).override_failure_message(id + " light").is_not_null()

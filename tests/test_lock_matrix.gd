@@ -335,8 +335,8 @@ func test_english_answers_have_no_korean() -> void:
 	assert_dict(bad).override_failure_message(str(bad.keys())).is_empty()
 
 
-## 적장 사냥의 난이도는 단추에 보이는 그대로 (전엔 첫 칸 전장이 안 이긴 곳이면 말없이 보통).
-func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
+## 적장 사냥은 난이도 단추와 상관없이 늘 보통에서 시작한다 (사용자 12-26 "보통 쭉 나오고 어려움 지옥으로 계속").
+func test_hunt_always_starts_at_normal() -> void:
 	var yi := LockRig.hero("yi_sun_sin")
 	_save(yi, 2, 0)
 	GameSettings.full_unlocked = true
@@ -348,10 +348,8 @@ func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
 	stub.player.hero = yi
 	for i in 12:
 		assert_bool(FoeHunt.start(stub, yi)).is_true()
-		assert_str(String(FoeHunt.difficulty_id)).is_equal("hard")
-	GameSettings.full_unlocked = false  # 환불 뒤에는 보통
-	FoeHunt.start(stub, yi)
-	assert_str(String(FoeHunt.difficulty_id)).is_equal("normal")
+		assert_str(String(FoeHunt.difficulty_id)).is_equal("normal")
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")  # 단추 값 (끝없는 싸움·전장)은 그대로
 
 
 ## 끝없는 싸움도 단추에 보이는 난이도로 (전엔 그 전장이 누구의 칸도 아니라 늘 말없이 보통).

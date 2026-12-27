@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 터진 화약통의 나뭇조각과 불티 (33): 불덩이는 StageBlastFx가 그리므로 조각만.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 10
+sparks = 6
+shard_px = Vector2(9, 19)
+shard_color = Color(0.42, 0.27, 0.16, 1)
+shard_edge = Color(0.72, 0.5, 0.3, 1)
+shard_dark = Color(0.15, 0.1, 0.075, 1)
+spread = 1.6
+reach = Vector2(0.6, 1.1)
+up = Vector2(260, 460)
