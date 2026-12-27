@@ -230,10 +230,11 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 	if rebloom <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()
+	var gen := CastLife.zone_of(ctx)
 	for k in range(1, rebloom + 1):
 		var dmg := damage * rebloom_share * pow(rebloom_fade, k - 1)
 		TickDelay.after(host, rebloom_delay * k, func() -> void:
-			if not is_instance_valid(ctx.player):
+			if CastLife.over(ctx, gen):
 				return
 			for w: Variant in wet:  # 앞 번짐의 먹을 걷는다 (판정은 그대로)
 				if is_instance_valid(w):

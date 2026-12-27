@@ -171,6 +171,9 @@ func test_ink_trap_spawns_slow_only_pool() -> void:
 	_on("shin_saimdang", "res://data/upgrades/synergies/shin_saimdang_ink_trap.tres")
 	var en := _enemy(Vector2(40, 0))
 	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())  # 웅덩이는 영웅이 서 있는 동안만 산다
+	add_child(ctx.player)
+	ctx.player.set_physics_process(false)
 	ctx.world = self
 	ctx.hit_stop_enabled = false
 	ctx.enemy_source = func() -> Array: return [en]
