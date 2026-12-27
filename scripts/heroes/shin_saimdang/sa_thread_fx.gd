@@ -133,7 +133,7 @@ func _stitches() -> void:
 			if age < 0.0 or age >= 1.0:
 				continue
 			var go := (w[k * STEPS] - w[k * STEPS - 2]).normalized().rotated(1.1 if (i + k) % 2 == 0 else -1.1)
-			var long := size * (0.5 + 0.4 * k / n)
+			var long := size * (0.5 + 0.5 * k / n)
 			var at := w[k * STEPS] + Vector2(0, -24.0)
 			var line := SaBrushBatch.arc(at - go * long * 0.5, at + go * long * 0.5, 0.16, 8)
 			var from := clampf(age * 1.5 - 0.6, 0.0, 0.85)
@@ -143,7 +143,6 @@ func _stitches() -> void:
 
 
 func _draw() -> void:
-	_stitches()
 	var b := SaBrushBatch.new()
 	for i in threads.size():
 		var w := threads[i]
@@ -155,3 +154,4 @@ func _draw() -> void:
 		var flap := 0.45 + 0.55 * absf(sin(_t * 24.0 + i * 1.7))
 		b.piece(at, Vector2(flap, 1.0) * size, go.angle() + PI * 0.5, Color(1, 1, 1, 1.0 - over))
 	b.flush(self, SaBrushBatch.WING)
+	_stitches()  # 나비 위로: 무는 획이 날개에 가리지 않게
