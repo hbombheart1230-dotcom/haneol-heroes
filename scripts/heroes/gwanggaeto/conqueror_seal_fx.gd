@@ -5,7 +5,8 @@ extends Node2D
 ## 그리기 하나, 갈라진 땅 위·몸 아래 층 (SkillArtLayer). 깊은 옥새(DeepSealFx)와 같은 셰이더로 땅에 눌린다. 그림뿐, 판정·피해는 ConquerorSkill.
 
 const PRESS := 0.05   ## 한 번 눌리는 시간 (초)
-const FIRST := 0.4    ## 첫 칸부터 옥새가 다 보인다: 내려오는 끝에서 시작 (PRESS의 몫)
+const DROP := 0.06    ## 첫 쿵: 이만큼 (초) 걸려 1.18배에서 제 크기로 내려앉고, 닿는 순간 먼지와 금이 퍼진다 (SealSlamFx)
+const FIRST := 0.486  ## 셰이더의 press가 이 값이면 1.18배이고 그림은 처음부터 다 보인다
 const TAP := 5.0      ## 첫 쿵 뒤의 깊이 (px). 뒤의 쿵들은 여기서 DEEP까지를 고르게 나눈다 (많이를 모으면 쿵이 여섯)
 const DEEP := 17.0
 const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
@@ -26,6 +27,8 @@ var _to := 0.0
 var _glow := 0.0
 var _t := 0.0      # 마지막으로 눌린 뒤
 var _born := 0.0   # 찍힌 뒤
+var _slam: SealSlamFx
+var _hit := false  # 땅에 닿았다
 var _tex: Texture2D
 var _mat: ShaderMaterial
 
@@ -100,6 +103,9 @@ func _dress() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_born += delta
+	if not _hit and _born >= DROP:
+		_hit = true
+		_slam = SealSlamFx.spawn(self, size)
 	if _t >= STAY + FADE:
 		queue_free()
 		return
@@ -110,7 +116,7 @@ func _show() -> void:
 	var k := clampf(_t / PRESS, 0.0, 1.0)
 	_depth = lerpf(_from, _to, k * k)
 	_mat.set_shader_parameter("depth", _depth)
-	_mat.set_shader_parameter("press", clampf(FIRST + _born / PRESS, 0.0, 1.0))
+	_mat.set_shader_parameter("press", lerpf(FIRST, 1.0, pow(clampf(_born / DROP, 0.0, 1.0), 2.0)))
 	_mat.set_shader_parameter("glow", _glow * (1.0 - clampf((_t - PRESS) / DIM, 0.0, 1.0)))
 	_mat.set_shader_parameter("fade", clampf((_t - STAY) / FADE, 0.0, 1.0))
 

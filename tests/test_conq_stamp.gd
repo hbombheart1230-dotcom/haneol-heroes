@@ -84,6 +84,29 @@ func test_the_last_beat_goes_deepest() -> void:
 		assert_float(steps[-1]).is_greater(steps[0])
 
 
+## 첫 쿵에 1.18배에서 내려앉고, 닿는 순간 한 번만 먼지와 금 셋이 퍼진다. 뒤의 쿵에는 다시 안 나온다.
+func test_the_first_beat_slams_down_once() -> void:
+	assert_float(lerpf(1.35, 1.0, ConquerorSealFx.FIRST)).is_equal_approx(1.18, 0.002)
+	var seal: ConquerorSealFx = auto_free(ConquerorSealFx.new())
+	seal._tex = preload("res://assets/vfx/gw_seal.png")
+	add_child(seal)
+	seal.press(0.0)
+	assert_float(seal._mat.get_shader_parameter("press")).is_equal_approx(ConquerorSealFx.FIRST, 0.001)
+	seal._process(ConquerorSealFx.DROP * 0.5)
+	assert_object(seal._slam).is_null()
+	seal._process(ConquerorSealFx.DROP * 0.51)
+	assert_float(seal._mat.get_shader_parameter("press")).is_equal_approx(1.0, 0.001)
+	var slam := seal._slam
+	assert_int(slam.paths.size()).is_equal(3)
+	assert_bool(slam.show_behind_parent).is_true()
+	seal.press(0.5)
+	seal._process(DT)
+	seal.press(1.0)
+	seal._process(DT)
+	assert_object(seal._slam).is_same(slam)
+	assert_int(seal.get_child_count()).is_equal(1)
+
+
 ## 잇달아 쓰면 앞 옥새는 걷힌다: 글자가 포개지지 않는다.
 func test_a_new_cast_replaces_the_old_seal() -> void:
 	var c := _build(GW).hero.kit.counter as ConquerorSkill
