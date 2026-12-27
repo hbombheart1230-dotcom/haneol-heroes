@@ -175,6 +175,12 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 				p.set_move_input(Vector2.from_angle(_held / 26.0) if _held > 20 else Vector2.ZERO)
 			elif _held == 48 or _held == 100:
 				p.request_dash(away.orthogonal() * (1.0 if _held == 48 else -1.0))
+		elif fl and hand == "free":  # 화면에 깔리는 것 (눈보라·연기): 0.35초 뒤 화살표 쪽(바람이 부는 쪽, 없으면 대장 반대)으로 내닫고, 걷어 낸 뒤 계속 걷는다
+			_held += 1
+			var to := fl.dir if fl is Whiteout and fl.dir != Vector2.ZERO else away
+			if _held >= 22 and _held < 90 and (_held - 22) % 24 == 0:
+				p.request_dash(to)
+			p.set_move_input(to if _held >= 22 and _held < 90 else Vector2.ZERO)
 		elif hand == "break" and run is BossCage:
 			var c2 := run as BossCage
 			var i := c2.angles.size() / 2
