@@ -114,6 +114,6 @@ func _draw() -> void:
 	col.a *= 1.0 - k * k
 	for l: Array in _leaves:
 		var at: Vector2 = l[0] + l[1] * go + Vector2(0.0, 60.0 * k * k)
-		var ax := Vector2.from_angle((l[1] as Vector2).angle() + l[2] * go) * l[3] * 0.5
-		var w := ax.orthogonal() * 0.24
+		var ax: Vector2 = Vector2.from_angle((l[1] as Vector2).angle() + l[2] * go) * l[3] * 0.5
+		var w: Vector2 = ax.orthogonal() * 0.24
 		draw_colored_polygon(PackedVector2Array([at - ax, at - ax * 0.2 + w, at + ax, at - w]), col)
