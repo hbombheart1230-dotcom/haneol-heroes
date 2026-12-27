@@ -65,6 +65,18 @@ def shard_cmd(godot, names, d):
     return cmd + ["-c", "--ignoreHeadlessMode", "-rd", os.path.join(d, "reports"), "--remote-debug", "tcp://127.0.0.1:0"]
 
 
+def cpu_name():
+    """러너 CPU 이름: 같은 씨앗도 CPU가 다르면 (AMD·Intel) 싸움이 갈려 짝이 아닐 수 있다 (12-27)."""
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return os.environ.get("PROCESSOR_IDENTIFIER") or "unknown"
+
+
 def start_shard(i, names, a):
     d = os.path.join(a.out, "shard_%d" % i)
     for sub in ("roaming", "local", "reports"):
@@ -73,6 +85,8 @@ def start_shard(i, names, a):
                XDG_DATA_HOME=os.path.join(d, "local"), XDG_CONFIG_HOME=os.path.join(d, "roaming"))  # 리눅스(CI)의 user://
     log = os.path.join(d, "log.txt")
     f = open(log, "w", encoding="utf-8", errors="replace")
+    f.write("[cpu] %s\n" % cpu_name())  # 기록 첫 줄
+    f.flush()
     p = subprocess.Popen(shard_cmd(a.godot, names, d), stdout=f, stderr=subprocess.STDOUT, env=env, cwd=ROOT)
     return {"i": i, "p": p, "f": f, "log": log, "t0": time.time(), "dur": None, "timed_out": False}
 
