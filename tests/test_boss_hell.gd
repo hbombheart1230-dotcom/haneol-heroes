@@ -189,12 +189,11 @@ func test_turn_max_per_boss() -> void:
 
 ## 대장마다 성질이 찾는 꼴이 지금 머리 기술(또는 뽑는 기술)에 정말 있다 (33: 있는데 안 나오던 것).
 func test_feint_kinds_match_moves() -> void:
-	for id: String in ["yodong_murongxi", "tsushima_pirate_chief", "chochungdo2_mantis", "silla_relief_chief"]:
+	for id: String in ["yodong_murongxi", "tsushima_pirate_chief", "chochungdo2_mantis", "silla_relief_chief", "waegun_commander"]:
 		var e := _d(id)
 		for t in e.active_traits(3, 9, 2):
-			var kinds := t.feint_kinds if t.kind == EnemyTraitData.Kind.FEINT_LATE else t.turn_kinds
-			if t.kind in [EnemyTraitData.Kind.FEINT_LATE, EnemyTraitData.Kind.FEINT_TURN]:
-				assert_bool(e.patterns.any(func(d: EnemyAttackData) -> bool: return kinds.has(int(d.kind)))).override_failure_message(id).is_true()
+			if t.kind == EnemyTraitData.Kind.FEINT_LATE:  # 와키 방향 틀기(돌진)는 뽑는 기술이라 머리 목록에 없다
+				assert_bool(e.patterns.any(func(d: EnemyAttackData) -> bool: return t.feint_kinds.has(int(d.kind)) and not (t.feint_skip_root and d.root_time > 0.0))).override_failure_message(id).is_true()
 
 
 ## 묶는 기술은 늦추지 않는다 (죽림공 대숲 낫질 되잡기).
@@ -207,7 +206,7 @@ func test_feint_skips_root() -> void:
 		t.feint_every = 1
 		t.feint_skip_root = true
 		e.data.traits = [t] as Array[EnemyTraitData]
-		e.attack.patterns[0].root_time = root
+		e.attack.data.root_time = root
 		_open(e, e.target as Player)
 		assert_float(e.attack.late_hold).is_equal_approx(0.3 if root == 0.0 else 0.0, 0.001)
 
