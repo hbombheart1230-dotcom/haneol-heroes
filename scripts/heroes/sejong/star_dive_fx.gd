@@ -1,7 +1,7 @@
 class_name StarDiveFx
 extends Node2D
 ## 유성 몰아치기 '꽂히는 별' (32, 메인 12-26 다시): 영웅 둘레를 돌던 별 셋이 하늘로 솟아 하나로 뭉치고, 큰 유성 하나가 가장 센 적에게 내리꽂힌다.
-## 박자: 모임 0.25 → 짧은 숨 0.1 → 떨어짐 0.12 → 쾅. 쾅 = 유성이 그대로 박힌다: 하늘에서 그어진 한 획이 비스듬히 선 채 발밑으로 빨려 들고, 유성은 땅에 박혀 남으며, 0장 유성의 금백색 터짐이 발밑에 한 번 (33: 솟는 주황 가시는 걷음, 아스트라 "갈색 가시").
+## 박자: 모임 0.25 → 짧은 숨 0.1 → 떨어짐 0.12 → 쾅. 쾅 = 유성이 그대로 박힌다: 하늘에서 그어진 한 획이 비스듬히 선 채 발밑으로 빨려 들고, 불꽃이 걷힌 자리에 하늘에서 뭉친 별 하나가 박혀 남으며, 0장 유성의 금백색 터짐이 발밑에 한 번 (33: 솟는 주황 가시는 걷음, 아스트라 "갈색 가시").
 ## 떨어지기 dive_lock초 전에 자리를 정한다 (뛰어 피하면 빗나간다). 피해는 그 적에게만 한 번. 그리기 몇 번뿐 (획, 별, 유성, 빛, 바닥 터짐).
 
 const STARS := 3
@@ -123,12 +123,15 @@ func _draw() -> void:
 	if out < 1.0:
 		for i in STARS:
 			StarTail.star(self, skill.orbit_art, spot(i, _t), Vector2.ONE * d.dive_star_px, Color(1, 1, 1, 1.0 - out))
-	_stroke()
-	if _t >= d.dive_gather and _t < land_at() + d.dive_glow:  # 별빛 속에서 유성이 부풀었다가 떨어지고, 땅에 박힌 채 남았다가 스러진다
+	if _t >= d.dive_gather and _t < land_at() + d.dive_sink:  # 별빛 속에서 유성이 부풀었다가 떨어지고, 닿으면 불꽃은 곧 걷힌다
 		var grow := smoothstep(0.0, 1.0, (_t - d.dive_gather) / d.dive_breath)
 		var tilt := (-d.dive_from).angle() - deg_to_rad(skill.fall_angle_deg)
-		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0) * clampf((land_at() + d.dive_glow - _t) / d.dive_sink, 0.0, 1.0))
+		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0) * clampf(1.0 - (_t - land_at()) / d.dive_sink, 0.0, 1.0))
 		draw_set_transform(Vector2.ZERO)
+	_stroke()
+	if landed:  # 하늘에서 뭉친 그 별 하나가 발밑에 박혀 남는다
+		var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
+		StarTail.star(self, skill.orbit_art, _aim, Vector2.ONE * d.dive_px * (1.0 - 0.3 * k), Color(1, 1, 1, 1.0 - k * k * k))
 
 
 ## 하늘에서 유성까지 그은 한 획: 먹 테 → 금빛 → 흰 심 (유성 쪽이 굵고 하늘 쪽이 가늘다). 박힌 뒤에는 하늘 끝부터 발밑으로 빨려 든다.
@@ -164,7 +167,7 @@ func _draw_light(c: Node2D) -> void:
 	out.flush(c, StarThread.LINE)
 
 
-## 유성 머리의 금백색 빛: 떨어지는 동안, 닿는 순간 가장 크게 번쩍이고 dive_flash 동안 꺼진다 (박힌 유성이 드러난다).
+## 유성 머리의 금백색 빛: 떨어지는 동안, 닿는 순간 가장 크게 번쩍이고 dive_flash 동안 꺼진다 (박힌 별이 드러난다).
 func _draw_head(c: Node2D) -> void:
 	var gone := clampf((_t - land_at()) / d.dive_flash, 0.0, 1.0)
 	var a := clampf((_t - drop_at() + d.dive_breath * 0.5) / (d.dive_breath * 0.5), 0.0, 1.0) * (1.0 - gone * gone)
