@@ -1,8 +1,8 @@
 class_name StarPopFx
 extends Node2D
 ## 성좌진 쓸어버리기 '터지는 별' (32, 메인 12-26 다시): 별자리가 넓게 펼쳐진다. 흰 빛점이 적들 자리로 튀어 나가고,
-## 먹 선이 점에서 점으로 이어져 새 별자리를 그린 뒤, 선마다 굵은 금빛 붓 획이 한꺼번에 그어지며 터진다 (33: 32의 흰 줄은 흰 막대로 보였다). 그 선에 닿은 적이 한 번 맞는다.
-## 가는 선과 점뿐이라 몸 위에 그린다 (예고 테 아래). 그리기 셋 (먹 선, 붓 획, 빛점).
+## 먹 선이 점에서 점으로 이어져 새 별자리를 그린 뒤, 점마다 금빛 붓 별이 한꺼번에 터지고 그 사이를 가는 붓 획이 잇는다 (33: 32의 흰 줄은 흰 막대로 보였다). 그 선에 닿은 적이 한 번 맞는다.
+## 가는 선과 점뿐이라 몸 위에 그린다 (예고 테 아래). 그리기 셋 (먹 선, 붓 그물, 빛점).
 
 var ctx: SkillContext
 var pts := PackedVector2Array()    # 다 그은 별자리 (세계)
@@ -26,7 +26,7 @@ static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_damage: int)
 	fx.z_index = 5
 	p_ctx.add_to_world(fx, p_pts[-1])
 	fx._brush = MeshInstance2D.new()
-	fx._brush.material = SjBrushMesh.material({"kind": 1, "thick": fx.d.pop_flash_px * 0.5, "fly": 1.0, "age": 0.0, "tail": 1.0,
+	fx._brush.material = SjBrushMesh.material({"kind": 1, "thick": fx.d.pop_flash_px * 0.5, "fly": 1.0, "age": 1.0, "tail": 1.0,
 		"hot": StarThread.WHITE, "ink": Color(StarThread.INK, 1.0)})
 	fx.add_child(fx._brush)
 	fx._dots = StarThread.light(fx, fx._draw_dots)
@@ -167,9 +167,20 @@ func _draw() -> void:
 		_threads(d.pop_ink_px, StarThread.INK, _threads(d.pop_ink_px * StarThread.VEIL_K, StarThread.VEIL)).flush(self, StarThread.LINE)
 
 
-## 선마다 붓 획 하나: 점에서 점으로, 조금 휘고 점 너머로 뻗는다. 획이 하나 걸러 거꾸로 가서 굵은 머리가 한쪽에 몰리지 않는다.
+## 점마다 네 빛살의 붓 별 (끝 → 가운데: 가운데가 굵다) + 선마다 가는 붓 획 하나: 점에서 점으로, 조금 휘고 점 너머로 뻗는다. 획이 하나 걸러 거꾸로 가서 굵은 머리가 한쪽에 몰리지 않는다.
 func strokes() -> ArrayMesh:
 	var ways: Array[PackedVector2Array] = []
+	var wide := PackedFloat32Array()
+	for i in nodes.size():
+		var tilt := VfxRng.range_f(-0.3, 0.3)
+		var big := lerpf(0.75, 1.0, float(i * 5 % 7) / 6.0)  # 크고 작게 (빛점과 같은 차례)
+		for r in 4:
+			var out := (Vector2.from_angle(PI * 0.5 * r) * d.pop_star * big).rotated(tilt)
+			var ray := PackedVector2Array()
+			for q in 5:
+				ray.append(spot(i) + out * (1.0 - q / 4.0))
+			ways.append(ray)
+			wide.append(big)
 	for i in nodes.size() - 1:
 		var a := spot(i)
 		var b := spot(i + 1)
@@ -185,17 +196,18 @@ func strokes() -> ArrayMesh:
 			var k := q / 8.0
 			way.append((a - over).lerp(b + over, k) + side * sin(PI * k))
 		ways.append(way)
-	return null if ways.is_empty() else SjBrushMesh.ribbons(ways)
+		wide.append(d.pop_thin)
+	return null if ways.is_empty() else SjBrushMesh.ribbons(ways, wide)
 
 
-## 붓 획: pop_flash 동안 한꺼번에 그어지고, 하얗게 달았다가 금빛으로 식으며 결을 따라 마른다.
+## 붓 그물: 한 칸에 다 터지고, 하얗게 달았다가 금빛으로 식으며 결을 따라 마른다.
 func _flash() -> void:
 	if not popped:
 		return
 	var m := _brush.material as ShaderMaterial
 	var k := clampf((_t - pop_at()) / d.pop_glow, 0.0, 1.0)
-	m.set_shader_parameter("age", clampf((_t - pop_at()) / d.pop_flash, 0.35, 1.0))
-	m.set_shader_parameter("heat", 1.0 - minf(k * 3.0, 1.0))
+	m.set_shader_parameter("thick", d.pop_flash_px * 0.5 * (1.0 + 0.5 * exp(-k * 12.0)))
+	m.set_shader_parameter("heat", 0.9 * maxf(1.0 - k * 5.0, 0.0))
 	m.set_shader_parameter("gone", clampf((k - 0.3) / 0.7, 0.0, 1.0))
 
 
