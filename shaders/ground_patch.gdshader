@@ -35,6 +35,8 @@ uniform float crack_px = 60.0;
 uniform float glow = 0.0;
 uniform float specks = 0.0;
 uniform float dapple = 0.0;
+uniform float shatter = 0.0;  // 깨진 얼음판: 둘레가 모난 조각으로 끊기고, 겹친 판은 한 장으로 잇는다 (33)
+uniform float hollow = 0.0;  // 가운데가 비침: 테두리 조각만 남고 안쪽은 살얼음
 uniform float t = 0.0;
 uniform vec2 foot = vec2(1e6);
 uniform float step_age = 9.0;
@@ -79,6 +81,16 @@ float inside(int i, vec2 world) {
 	float lobes = vn(c * 1.6 + s * 37.0 + 17.0) * 0.6 + vn(c * 4.4 + s * 23.0) * 0.4;
 	float g = 1.0 - pow(1.0 - life[i].x, 3.0);
 	float finger = vn(c * 3.6 + s * 11.0);
+	if (shatter > 0.0) {  // 고르지 않은 모서리를 곧은 변으로 잇는다 (둥근 혹이 아니라)
+		float turn = (atan(p.y, p.x) / 6.28318 + 0.5) * 13.0 + s * 13.0;
+		float k = floor(turn);
+		float x = (turn - k) * 0.48332;
+		float r0 = 1.0 - 0.6 * ragged * hash1(vec2(mod(k, 13.0), s * 91.0));
+		float r1 = 1.0 - 0.6 * ragged * hash1(vec2(mod(k + 1.0, 13.0), s * 91.0));
+		float nick = turn * 2.6 + 0.8 * vn(vec2(turn * 0.9, s * 53.0));  // 잔 이빨: 한쪽은 가파르고 한쪽은 길게
+		float bite = fract(nick) * hash1(vec2(floor(nick), s * 71.0));
+		lobes = 0.25 + (1.0 - r0 * r1 * 0.46472 / max(r0 * sin(x) + r1 * sin(0.48332 - x), 0.01) + 0.6 * ragged * bite) / max(1.9 * ragged, 0.001);
+	}
 	float size = radius * (1.0 - clamp((lobes - 0.25) * 1.9, 0.0, 1.0) * ragged) * mix(0.3 + 0.7 * finger, 1.0, g);
 	size -= radius * life[i].y * (0.75 + 0.75 * vn(world / 55.0));  // 마를 때: 가장자리가 고르지 않게 물러나 다 사라진다
 	return size - r;
@@ -101,6 +113,7 @@ void fragment() {
 		}
 		float h = max(16.0 - abs(own - o), 0.0) / 16.0;  // 만나는 목은 부드럽게 이어진다
 		e = max(e, own + h * h * 4.0);
+		e = max(e, own + max(o, 0.0) * step(0.001, shatter));  // 한 장: 이은 자리에 테가 안 남는다
 	}
 	vec2 q = p * vec2(1.0, 1.0) / grain_px;
 	vec2 warp = vec2(vn(q * 2.4 + vec2(t * flow, 3.0)), vn(q * 2.4 + vec2(7.0, -t * flow))) - 0.5;
@@ -159,19 +172,28 @@ void fragment() {
 		vec2 base = floor(w);
 		float d1 = 9.0;
 		float d2 = 9.0;
+		float plate = 0.0;
 		for (int i = 0; i < 9; i++) {
 			vec2 id = base + vec2(float(i % 3), float(i / 3)) - 1.0;
 			float d = length(w - id - 0.15 - 0.7 * hash2(id + 11.0));
 			if (d < d1) {
 				d2 = d1;
 				d1 = d;
+				plate = hash1(id + 47.0);
 			} else {
 				d2 = min(d2, d);
 			}
 		}
 		float gap = (d2 - d1) * crack_px;
+		if (hollow > 0.0) {
+			float deep_in = e / max(spot[mine].z, 1.0);
+			float shelf = (1.0 - smoothstep(0.75, 1.0, deep_in / (0.05 + 0.62 * plate * plate))) * mix(0.35, 1.0, smoothstep(0.1, 0.4, plate));  // 조각마다 다른 깊이까지, 몇은 거의 떨어져 나갔다
+			c = mix(c, mix(deep_col.rgb, light_col.rgb, plate), 0.45 * shatter);
+			a *= mix(1.0 - hollow, 1.0, shelf);
+			a *= 1.0 - shatter * shelf * (1.0 - smoothstep(1.5, 4.5, gap)) * step(0.45, plate);  // 떨어져 나간 틈으로 바닥이 보인다
+		}
 		float keep = smoothstep(0.36, 0.58, vn(p / 44.0 + 5.0));
-		float thin = (1.0 - smoothstep(0.8, 2.6 + 1.6 * g2, gap)) * keep * smoothstep(2.0, 12.0, e);
+		float thin = (1.0 - smoothstep(0.8, 2.6 + 1.6 * g2, gap)) * keep * smoothstep(2.0, 12.0, e) * (1.0 - 0.6 * hollow * smoothstep(0.2, 0.5, e / max(spot[mine].z, 1.0)));
 		float heat = glow * (1.0 - smoothstep(0.0, 13.0, gap)) * (0.6 + 0.4 * sin(t * 2.6 + g1 * 9.0)) * smoothstep(4.0, 20.0, e);
 		c = mix(c, crack_col.rgb, max(thin * cracks, heat * 0.7));
 		c += crack_col.rgb * thin * glow * 0.35;

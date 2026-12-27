@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 깨진 얼음판 (33 모용희, 메인 12-28 "납작한 구름처럼 보인다"): 모난 조각 테두리만 남고 가운데는 비친다. 자리·크기(= 느려지는 자리)는 그대로.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.4, 0.6, 0.74, 1)
+body = Color(0.62, 0.8, 0.89, 1)
+light = Color(0.84, 0.94, 0.97, 1)
+shine = Color(1, 1, 1, 1)
+ink = Color(0.2, 0.36, 0.48, 1)
+crack = Color(1, 1, 1, 1)
+cover = 0.72
+ragged = 0.1
+bleed = 16.0
+grain_px = 150.0
+flow = 0.0
+grain = 0.5
+gloss = 0.35
+sky = 0.0
+cracks = 0.85
+crack_px = 46.0
+line = 0.4
+tide = 0.3
+shatter = 1.0
+hollow = 0.86

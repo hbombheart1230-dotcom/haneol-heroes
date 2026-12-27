@@ -90,18 +90,38 @@ func test_spit_slips_once_and_stops_in_time() -> void:
 	assert_vector(PilsalLobAnswer.drift(a, b, 0.0, d)).is_equal(b)
 
 
-## 모용희: 가짜는 언제나 영웅에게서 진짜보다 멀다. 그런 자리가 없으면 세우지 않는다.
-func test_the_fake_seal_is_never_nearer_than_the_real_one() -> void:
+## 밀려 간 자리도 처음 자리의 규칙 그대로: 화면 안, 영웅에게서 너무 가깝지 않게, 대장 앞 거리는 그대로.
+func test_the_slipped_spot_keeps_the_spot_rules() -> void:
+	var d := _d("oidang_spit", 2)
+	var r := Rect2(-320, -560, 640, 1120)
+	var moved := 0
+	for x in range(-240, 241, 80):
+		for y in range(0, 401, 80):
+			var hero := Vector2(x, y)
+			var at := PilsalLobAnswer.spot(Vector2.ZERO, hero, 1, r, d)
+			for q in PilsalLobAnswer.slips(at, hero, r, d):
+				moved += 1
+				assert_float(q.y).is_equal(at.y)
+				assert_bool(r.grow(0.1).has_point(q)).is_true()
+				assert_float(q.distance_to(hero)).is_greater_equal(d.lob_px * 0.8)
+				assert_float(q.distance_to(at)).is_between(d.slip_px * 0.59, d.slip_px + 0.1)
+			assert_int(PilsalLobAnswer.slips(at, hero, r, d).size()).override_failure_message(str(hero)).is_greater(0)
+	assert_int(moved).is_greater(0)
+
+
+## 모용희: 영웅은 첫 도장 곁, 맞은편이 가장 먼 자리 — 거기 가짜가 서고 진짜는 옆에 더 가깝게. 설 수 있는 데가 없으면 가짜를 안 세운다.
+func test_the_real_seal_is_nearer_than_the_fake_one() -> void:
 	var d := _d("murongxi_seals", 2)
-	var boss := Vector2.ZERO
-	var real := Vector2(400, 0)
+	var ring := func(dir: Vector2) -> Vector2: return dir.normalized() * d.min_boss_px
 	for deg in range(0, 360, 20):
-		for far: float in [120.0, 260.0, 420.0]:
-			var hero := Vector2.from_angle(deg_to_rad(deg)) * far
-			var at := PilsalFakeSeal.spot(boss, real, hero, d.fake_farther, func(_q: Vector2) -> bool: return true)
-			if at.is_finite():
-				assert_float(at.distance_to(hero)).is_greater_equal(real.distance_to(hero) + d.fake_farther)
-	assert_bool(PilsalFakeSeal.spot(boss, real, Vector2(-120, 0), d.fake_farther, func(_q: Vector2) -> bool: return false).is_finite()).is_false()
+		for off: Vector2 in [Vector2.ZERO, Vector2(90, 0), Vector2(0, -90)]:
+			var first := Vector2.from_angle(deg_to_rad(deg)) * d.min_boss_px
+			var hero := first + off
+			var real := PilsalFakeSeal.split(-first, Vector2.ZERO, hero, d, ring)
+			assert_bool(real.is_finite()).override_failure_message("%d도 %s" % [deg, off]).is_true()
+			assert_float((-first).distance_to(hero)).is_greater_equal(real.distance_to(hero) + d.fake_farther)
+			assert_float(real.distance_to(-first)).is_greater_equal(PilsalFakeSeal.APART)
+	assert_bool(PilsalFakeSeal.split(Vector2(400, 0), Vector2.ZERO, Vector2(-400, 0), d, func(_q: Vector2) -> Vector2: return Vector2.INF).is_finite()).is_false()
 	assert_float(PilsalFakeSeal.RISE).is_less(0.3)
 
 

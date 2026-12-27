@@ -9,11 +9,13 @@ const STAY := 0.35  ## 곁에 이만큼(초) 서면 바스러진다
 const GONE := 0.3
 const DULL := Color(0.62, 0.66, 0.72)
 const INK := Color(0.03, 0.05, 0.08)
-const TURNS: Array[float] = [70.0, -70.0, 100.0, -100.0, 130.0, -130.0, 45.0, -45.0]
+const TURNS: Array[float] = [70.0, -70.0, 85.0, -85.0, 55.0, -55.0, 100.0, -100.0]
+const APART := 260.0
 ## 금 넷 (몸 폭·키의 몫: 시작 → 끝): 어깨에서 밑동까지 가로지른다.
 const CRACKS: Array[Vector4] = [Vector4(-0.42, 0.98, 0.08, 0.5), Vector4(0.08, 0.5, 0.4, 0.08), Vector4(0.08, 0.5, -0.36, 0.24), Vector4(0.4, 0.9, 0.08, 0.5)]
 
 var target: WeakRef
+var boss: WeakRef
 var near := 115.0
 var body := 22.0
 var _t := 0.0
@@ -22,27 +24,23 @@ var _end := -1.0
 var _ink := StrokeBatch.new()
 
 
-## 순수: 가짜가 설 자리 — 대장 둘레로 돌아간 곳 가운데 영웅에게서 진짜보다 farther 넘게 먼 첫 자리. 없으면 INF (안 세운다).
-static func spot(boss: Vector2, real: Vector2, hero: Vector2, farther: float, ok: Callable) -> Vector2:
+## 진짜가 설 자리 (순수, pick = 쪽 → 설 수 있는 자리): 가짜(far = 늘 솟던 맞은편)보다 영웅에게 farther 넘게 가깝고 가짜와 APART 넘게 떨어진 첫 자리.
+## 맞은편이 그 둘레에서 가장 멀어, 가짜를 옆에 세우면 진짜보다 멀 수가 없다 (검토 12-28). 없으면 INF: 가짜 없이 진짜가 맞은편에.
+static func split(far: Vector2, boss: Vector2, hero: Vector2, d: PilsalAnswerData, pick: Callable) -> Vector2:
 	for deg in TURNS:
-		var at := boss + (real - boss).rotated(deg_to_rad(deg))
-		if at.distance_to(hero) >= real.distance_to(hero) + farther and ok.call(at):
+		var at: Vector2 = pick.call((far - boss).rotated(deg_to_rad(deg)))
+		if at.is_finite() and far.distance_to(hero) >= at.distance_to(hero) + d.fake_farther and at.distance_to(far) >= APART:
 			return at
 	return Vector2.INF
 
 
-static func beside(e: Enemy, real: Enemy, p: Player, d: PilsalAnswerData) -> void:
+static func stand(e: Enemy, real: Enemy, at: Vector2, p: Player, d: PilsalAnswerData) -> void:
 	if GameTime.clock.is_valid() or e.get_parent() == null:  # 그림 없는 판
 		return
 	clear(e)
-	var s := PilsalPushPlan.space_of(e, p)
-	var view := AnswerView.reach()
-	var at := spot(e.global_position, real.global_position, p.global_position, d.fake_farther, func(q: Vector2) -> bool:
-		return WalkArea.contains(s.area, q) and not s.bumps(e.global_position, q) and not s.hidden(q) and (not view.has_area() or view.has_point(q)))
-	if not at.is_finite():
-		return
 	var n := PilsalFakeSeal.new()
 	n.target = weakref(p)
+	n.boss = weakref(e)
 	n.near = d.near_px
 	n.body = real.body_radius * EnemySprite.look(real)
 	n.z_as_relative = false
@@ -66,6 +64,8 @@ func crumble() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if boss and boss.get_ref() == null:  # 구역이 넘어가 대장이 지워졌다
+		crumble()
 	var p := target.get_ref() as Player if target else null
 	_by = _by + delta if p and p.global_position.distance_to(global_position) <= near else 0.0
 	if _by >= STAY and _end < 0.0:

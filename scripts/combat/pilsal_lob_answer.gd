@@ -112,16 +112,24 @@ static func drift(a: Vector2, b: Vector2, left: float, d: PilsalAnswerData) -> V
 	return a.lerp(b, smoothstep(0.0, 1.0, (d.slip_stop + d.slip_time - left) / maxf(d.slip_time, 0.01)))
 
 
-## 옆으로 밀려 갈 자리: 대장과의 거리는 그대로 둔 채 옆으로, 화면 안에서 더 넉넉한 쪽. 자리가 없으면 안 밀린다.
-func _slip_to(a: Vector2) -> Vector2:
-	var side := boss.global_position.direction_to(a).orthogonal() * data.slip_px
-	var r := PilsalAnswerSpots.view_rect()
-	var b := PilsalAnswerSpots.clamp_into(a + side, r)
-	var c := PilsalAnswerSpots.clamp_into(a - side, r)
-	var best := b if a.distance_to(b) >= a.distance_to(c) else c
+## 순수: 밀려 갈 자리들 — 화면 가로로만 (대장 앞 거리는 그대로), 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만. 멀리 밀리는 것부터.
+static func slips(a: Vector2, hero: Vector2, r: Rect2, d: PilsalAnswerData) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for k: float in [1.0, -1.0, 0.7, -0.7]:
+		var q := PilsalAnswerSpots.clamp_into(a + Vector2(d.slip_px * k, 0), r)
+		if a.distance_to(q) >= d.slip_px * 0.6 and q.distance_to(hero) >= d.lob_px * 0.8:
+			out.append(q)
+	return out
+
+
+## 이 침이 밀려 갈 자리 (단단한 소품을 비켜서). 없으면 안 밀린다.
+func _slip_to(a: Vector2, hero: Vector2) -> Vector2:
 	var sp := boss.get_parent() as EnemySpawner
-	best = sp.safe_point(best, best, 40.0, 160.0) if sp else best
-	return best if a.distance_to(best) >= data.slip_px * 0.6 else a
+	for q in slips(a, hero, PilsalAnswerSpots.view_rect(), data):
+		var at := sp.safe_point(q, q, 40.0, 160.0) if sp else q
+		if at.distance_to(q) < 40.0:
+			return at
+	return a
 
 
 ## 지옥: 바람에 밀리는 침. 바닥 고리·붓 길·그림이 모두 같은 자리를 본다.
@@ -157,7 +165,7 @@ func _fire(p: Player, now: float) -> void:
 	fired += 1
 	next_at = now + data.shot_every
 	var slip := fired - 1 == data.slip_nth
-	globs.append({"from": at, "to": _slip_to(at) if slip else at, "slid": not slip, "spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
+	globs.append({"from": at, "to": _slip_to(at, p.global_position) if slip else at, "slid": not slip, "spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
 	EnemySprite.show_pose(boss, &"attack", 0.7)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_water", 0.0, 0.7)
