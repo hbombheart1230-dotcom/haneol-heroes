@@ -215,9 +215,10 @@ const HOLD := 32.0  ## 굵기에 더하면 (셰이더): 번쩍인 뒤 줄기만 
 const BIG := 64.0  ## 굵기에 더하면 (셰이더): 거듭 친 끝의 쾅은 0.1초 동안 한 뼘 더 굵다
 
 
-func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
+## k = 그 타의 굵기 배율 (남은 벼락: 칠 때마다 굵어진다).
+func path_beat(stroke: Array, width: float, hold: float = 0.0, k: float = 1.0) -> void:
 	_last_run = stroke
-	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]), GwStroke.thick(GwStroke.beat_w(width, stroke[1]), width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
+	_runs.put(stroke[0], _now, FALL - BEAT_LEAD, GwStroke.look(stroke[1], width), GwStroke.kind(width, stroke[1]), GwStroke.thick(GwStroke.beat_w(width, stroke[1]) * k, width) + (HOLD if hold > 0.0 else 0.0), FALL + maxf(hold, 0.02))
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
@@ -260,6 +261,25 @@ func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT, width: floa
 ## 남은 줄은 늘 가장 가늘고(8 = 굵기 1) 환해지는 순간이 굵다.
 func path_live(stroke: Array, beats: int) -> void:
 	_live.put(stroke[0], _now, FALL, stroke[1] % GwStormMesh.RUNS, 5.0, beats + 8.0 + VfxRng.f() * 0.99, FALL + beats * LIVE_BEAT)
+
+
+## 남은 벼락의 n번째 타 (모두 beats번): 치는 수가 세어지게 갈수록 굵고, 칠 때마다 길바닥이 한 군데씩 뒤에서 앞으로 갈라져 남는다.
+## 마지막은 길이 통째로 갈라져 달아오르고 돌이 튄다.
+const RISE: Array[float] = [0.6, 0.85, 1.1]
+func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beats: int) -> void:
+	if n == 0:
+		path_live(stroke, beats)
+	if n < beats - 1:
+		path_beat(stroke, width, 0.12, RISE[mini(n, RISE.size() - 1)])
+		var at := a.lerp(b, (n + 0.6) / (beats - 1))
+		var left := (beats - 1 - n) * LIVE_BEAT + 0.35  # 마지막 타까지 남아 있다
+		_cracks.put(Transform2D(0.0, Vector2(width, width * SQUASH) * (0.5 + 0.1 * n), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, left, left)
+		_light(at, width * (0.8 + 0.3 * n), 0.14)
+		return
+	path_run(a, b, width, stroke, true)
+	path_burn(a, b, width, false, 1.1)
+	for k: float in [0.25, 0.75]:
+		_low_stones.put(_at(a.lerp(b, k)), _now, 0.0, 0, 0.7, 0.8, 0.8)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.

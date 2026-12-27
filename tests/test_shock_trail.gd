@@ -130,12 +130,14 @@ func test_flashes_start_after_the_thunder_and_end() -> void:
 
 class CountStorm extends GwStorm:
 	var drawn: Array = []
+	var thick: Array[float] = []  # 거듭 치는 타의 굵기 배율
 
 	func path_live(stroke: Array, _beats: int) -> void:
 		drawn.append([&"live", stroke])
 
-	func path_beat(stroke: Array, _width: float, _hold: float = 0.0) -> void:
+	func path_beat(stroke: Array, _width: float, _hold: float = 0.0, k: float = 1.0) -> void:
 		drawn.append([&"beat", stroke])
+		thick.append(k)
 
 	func path_run(_a: Vector2, _b: Vector2, _width: float = 97.0, stroke: Array = [], _big: bool = false) -> void:
 		drawn.append([&"run", stroke])
@@ -153,6 +155,9 @@ func test_every_flash_is_the_same_stroke() -> void:
 	assert_array(storm.drawn.map(func(d: Array) -> StringName: return d[0])).is_equal([&"live", &"beat", &"beat", &"beat", &"run"])
 	for d: Array in storm.drawn:
 		assert_array(d[1]).is_equal(z.stroke)
+	assert_float(storm.thick[0]).is_less(storm.thick[1])  # 치는 수가 세어지게 갈수록 굵다
+	assert_float(storm.thick[1]).is_less(storm.thick[2])
+	assert_int(storm._cracks.live()).is_equal(3)  # 땅도 한 군데씩 더 갈라져 마지막까지 남는다
 
 
 ## 땅굴 파는 적 (안 맞는 동안)은 길 위에 있어도 안 맞는다.
