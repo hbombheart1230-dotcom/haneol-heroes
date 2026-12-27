@@ -4,7 +4,7 @@ extends Resource
 ## 보통으로 깨면 다음 영웅이 열린다. 넷이 다 열리면 규칙은 끝 (GameSettings.heroes_all_open, 다시 잠기지 않음).
 ## 어려움·지옥 여는 규칙(DifficultyUnlock)과 따로. 판정은 HeroUnlock.
 
-## 끄면 모든 영웅이 처음부터 열림.
+## 끄면 모든 영웅이 처음부터 열림. 사용자 12-27: 새로 깐 사람도 네 영웅을 다 고른다 → 파일에서 끔 (규칙 코드는 남김).
 @export var enabled: bool = true
 ## 여는 순서 (영웅 고르기·원정 목록의 나열 순서도 같다 — main.tscn Main.heroes).
 @export var order: Array[StringName] = [&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"]
@@ -21,3 +21,5 @@ extends Resource
 @export var reveal_time: float = 1.2
 ## 잠긴 카드 그림 밝기 (먹 실루엣).
 @export_range(0.0, 1.0, 0.01) var silhouette: float = 0.1
+## 아직 어느 영웅으로도 전장을 이긴 적 없는 사람에게 순서 첫 영웅 카드에 붙는 한 줄 (규칙이 꺼져도).
+@export var first_hint: String = "처음이면 순신부터"
