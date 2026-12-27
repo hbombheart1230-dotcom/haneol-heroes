@@ -152,9 +152,9 @@ func paint_palette() -> void:
 
 ## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
 func show_at(i: int) -> float:
-	if all_at_once or braid.bite_show.is_empty():
+	if all_at_once:
 		return bite_at(i)
-	return braid.bite_show[mini(i, braid.bite_show.size() - 1)]
+	return bite_at(n - 1) - braid.bite_step * (n - 1 - i)
 
 
 ## i째 용이 무는 시각(초).
@@ -350,7 +350,7 @@ func _heads(on: Node2D, up: bool) -> void:
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).
 func head_turn(i: int, h: float) -> float:
 	var way := (strand_at(i, h + 0.01, h) - strand_at(i, h - 0.01, h)).angle()
-	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(braid.fan_deg) * sin(YiBraidData.at(braid.ang, n, i))
+	var ahead := dir.angle() + side * (half + PI * 0.5) - side * deg_to_rad(YiBraidData.of(braid.bite_fan, n)) * sin(YiBraidData.at(braid.ang, n, i))
 	return lerp_angle(way, ahead, smoothstep(0.3, 1.0, (h - end_of(i) + braid.lunge) / maxf(braid.lunge, 0.001)))
 
 

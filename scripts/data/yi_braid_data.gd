@@ -26,8 +26,8 @@ static var _d: YiBraidData
 @export_group("꼬임 나머지")
 @export var turns: PackedFloat32Array = PackedFloat32Array([2.1, 2.4, 2.3])  ## 마리 수마다 부채 끝에서 끝까지 감기는 바퀴 수 (두 가닥은 바퀴마다 두 번 교차). 가닥이 맞닿는 폭에서는 많이 감아야 결이 비스듬히 보인다
 @export var shade: float = 0.68  ## 뒤로 지나가는 가닥의 밝기 (앞 가닥이 앞에 있음이 보이게, 색은 그대로 짙게만)
-@export var tight: float = 0.35  ## 나아가는 동안 머리 자리의 흔들림 몫 (머리들이 한데 모여 간다)
-@export var tight_len: float = 0.22  ## 머리 뒤 이 길 동안 제 폭으로 벌어진다
+@export var tight: float = 2.4  ## 나아가는 동안 머리 자리의 흔들림 몫 (머리들이 한데 모여 간다)
+@export var tight_len: float = 0.3  ## 머리 뒤 이 길 동안 제 폭으로 벌어진다
 @export var body_len: float = 1.0  ## 한 마리가 보이는 몸 길이 (길 대비)
 @export var keep_len: float = 0.75  ## 물 때까지 남는 몸 길이
 @export var run_k: float = 1.15  ## 감기는 만큼 길어진 몸 길이 배 (비늘 되풀이)
@@ -43,7 +43,11 @@ static var _d: YiBraidData
 @export var lane_k: float = 2.4  ## 물 때 머리끼리 나란히 서는 사이 (머리 높이 대비). 벌어지는 것은 머리 하나 폭 안
 @export var out_k: float = 0.25  ## 물 때 맨 바깥 머리가 닿는 끝을 넘는 몫 (머리 높이 대비): 영웅에게 가리지 않게 앞으로
 ## 같은 그림을 나란히 매단 것처럼 보이지 않게: 바깥 머리는 바깥, 안쪽 머리는 안쪽을 향해 벌어지는 각(도), 마리마다 크기(가로·세로 따로: 세로가 크면 입이 더 벌어져 보인다).
-@export var fan_deg: float = 28.0
+@export var fan_deg: float = 28.0  ## (구) 마리 수별 값은 bite_fan
+## 마리 수(2부터)마다 무는 순간 머리가 부채꼴로 벌어지는 각(도, 바깥 머리 기준): 2마리 ±14, 3마리 -20/0/20, 4마리 -27/-9/9/27 (사용자 12-27)
+@export var bite_fan: PackedFloat32Array = PackedFloat32Array([14.0, 20.0, 27.0])
+## 마리끼리 무는 모습의 간격(초). 마지막 마리가 때리는 시각과 같고 앞선 마리는 이만큼씩 먼저 (그림만).
+@export var bite_step: float = 0.06
 @export var head_x: PackedFloat32Array = PackedFloat32Array([1.05, 0.95, 1.0, 0.94])
 @export var head_y: PackedFloat32Array = PackedFloat32Array([1.0, 1.08, 0.93, 1.02])
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길

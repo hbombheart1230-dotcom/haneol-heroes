@@ -78,9 +78,9 @@ func test_heads_gather_in_front_and_stand_apart() -> void:
 			for i in fx.n:
 				assert_float(fx.end_of(i)).is_greater(0.66)
 				var ahead := fx.dir.angle() + fx.side * (fx.half + PI * 0.5)
-				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(20.1)
+				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(27.1)
 			var wide_open := absf(rad_to_deg(angle_difference(fx.head_turn(0, fx.end_of(0)), fx.head_turn(fx.n - 1, fx.end_of(fx.n - 1)))))
-			assert_float(wide_open).is_between(20.0, 40.1)  # 나란히 매단 것처럼 보이지 않게 벌어진다
+			assert_float(wide_open).is_between(26.0, 56.0)  # 나란히 매단 것처럼 보이지 않게 벌어진다
 			for i in fx.n:
 				for k in i:
 					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
@@ -302,13 +302,16 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 ## 12-27 사용자 '용 늘어나는 게 티가 안 남': 마리마다 무는 모습이 하나·둘·셋으로 읽히게 (그림 간격 0.03초 이상, 때리는 시각은 그대로),
 ## 두 마리째부터 전체 폭이 한 마리보다 분명히 넓다.
 func test_each_dragon_bite_reads_one_by_one_and_the_braid_widens() -> void:
-	var fx4 := _fx(4)
-	for i in range(1, 4):
-		assert_float(fx4.show_at(i) - fx4.show_at(i - 1)).is_greater_equal(0.03)
-		assert_float(absf(fx4.show_at(i) - fx4.bite_at(i))).override_failure_message("그림이 때리는 시각에서 0.04초 안").is_less_equal(0.04)
-	assert_float(fx4.show_at(3)).is_equal_approx(fx4.bite_at(3), 0.001)  # 마지막 용은 때리는 때와 같다
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		for i in range(1, beats):
+			assert_float(fx.show_at(i) - fx.show_at(i - 1)).override_failure_message("%d마리 %d" % [beats, i]).is_between(0.059, 0.061)  # 0.06초 간격으로 차례로
+			assert_float(fx.show_at(i) - fx.bite_at(i)).is_less_equal(0.0)  # 그림은 때리는 때와 같거나 앞
+		assert_float(fx.show_at(beats - 1)).is_equal_approx(fx.bite_at(beats - 1), 0.001)  # 마지막 용은 때리는 때와 같다 (판정·피해는 그대로)
 	var one := _fx(2).swing() * 2.0 + _fx(2).body_px()
 	for beats in [3, 4]:
 		var f := _fx(beats)
 		assert_float(f.swing() * 2.0 + f.body_px()).is_greater_equal(one * 0.99)
 	assert_float(_fx(2).swing() * 2.0 + _fx(2).body_px()).is_greater(_fx(2).body_px() * 1.5)
+	var b := YiBraidData.get_default()  # 무는 순간 부채꼴: 2마리 ±14, 3마리 -20/0/20, 4마리 -27/-9/9/27
+	assert_array(b.bite_fan).is_equal(PackedFloat32Array([14.0, 20.0, 27.0]))

@@ -68,6 +68,12 @@ void fragment() {
 		if (sid > 0.5) {
 			float lm = dot(t.rgb, vec3(0.333));
 			rgb = mix(dk, lt, smoothstep(cc.x, cc.y, lm));
+			if (sid < 1.5) {  // 흰 물보라 몸: 밝은 바닥에서 묻히지 않게 남색 가는 테
+				vec2 px = TEXTURE_PIXEL_SIZE * 4.0;
+				float inn = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
+					min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
+				rgb = mix(rgb, vec3(0.05, 0.12, 0.38), (1.0 - smoothstep(0.2, 0.8, inn)) * 0.9);
+			}
 		}
 		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
 	}
