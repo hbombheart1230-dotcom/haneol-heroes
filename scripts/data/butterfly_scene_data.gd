@@ -16,7 +16,10 @@ extends SetPieceSceneData
 @export var sway: Vector2 = Vector2(20, 26)  ## 저마다 떠다니는 거리 (길 쪽, 옆)
 @export var small: Vector2 = Vector2(58, 104)  ## 작은 나비의 폭
 @export var big: Vector2 = Vector2(125, 165)  ## 큰 나비의 폭
-@export_range(0.0, 1.0) var big_part: float = 0.09  ## 큰 나비 = 떼의 앞쪽 이만큼만
+@export_range(0.0, 1.0) var big_part: float = 0.072  ## 큰 나비의 몫 (모두 떼의 앞쪽)
+@export var big_gap: float = 0.06  ## 큰 나비끼리 앞뒤로 떨어지는 시간 (길에서 130px쯤 = 몸 하나)
+@export var big_lane: float = 0.35  ## 큰 나비가 좌우로 갈라서는 몫 (lane의)
+@export var big_calm: float = 0.4  ## 큰 나비가 제 줄에서 흔들리는 몫
 @export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름
 
 @export_group("날갯짓")

@@ -38,11 +38,30 @@ func test_colours_are_mixed_and_only_the_front_is_big() -> void:
 		seen[f.kind[i]] = int(seen.get(f.kind[i], 0)) + 1
 		if f.width[i] > f.d.small.y:
 			big += 1
-			assert_float(f.lag[i]).override_failure_message("큰 나비는 앞쪽만").is_less(0.05)
+			assert_float(f.lag[i]).override_failure_message("큰 나비는 앞쪽만").is_less_equal(0.31)
 	assert_int(seen.size()).is_equal(3)
 	assert_bool(seen[0] > seen[1] and seen[1] > seen[2]).override_failure_message("옥빛이 가장 많게").is_true()
 	assert_int(big).is_between(3, 10)
 	assert_int(f.d.crowd.cells.x).is_equal(f.d.kinds.size())
+
+
+func test_big_ones_keep_a_body_apart_and_flap_in_turn() -> void:
+	var f := _flock()
+	var s := EVENT.sweep.strokes[0]
+	var bigs: Array[int] = []
+	for i in f.width.size():
+		if f.width[i] > f.d.small.y:
+			bigs.append(i)
+	var folds := {}
+	for i in bigs:
+		folds[snappedf(f.wings(i, -0.5).x, 0.05)] = true
+	assert_int(folds.size()).override_failure_message("날갯짓 때가 어긋나야").is_greater_equal(bigs.size() - 2)
+	for k in 42:
+		var u := -0.98 + k * 0.02
+		for a in bigs.size():
+			for b in a:
+				var far := f.pose(bigs[a], u, s, SIZE).origin.distance_to(f.pose(bigs[b], u, s, SIZE).origin)
+				assert_float(far).override_failure_message("u %.2f: %d와 %d" % [u, a, b]).is_greater(95.0)
 
 
 func test_room_around_the_hero_stays_empty() -> void:
