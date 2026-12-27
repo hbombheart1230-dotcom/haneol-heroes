@@ -8,6 +8,7 @@ const State := preload("res://tools/ui/menu_state.gd")
 const WON := {"yi_sun_sin": 2, "gwanggaeto": 1, "sejong": 1, "shin_saimdang": 2}
 
 var _out := ""
+var _main: Node
 
 
 func _initialize() -> void:
@@ -18,8 +19,8 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	_out = a[0]
 	DirAccess.make_dir_recursive_absolute(_out)
+	State.begin()  # 전체판 규칙도 비우므로 먼저
 	Look.apply()
-	State.begin()
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.intro_seen = true
@@ -31,7 +32,8 @@ func _run() -> void:
 	for id: String in WON:
 		State.clear_slots(id, WON[id], 0, false)
 	Loc.apply(a[1] if a.size() > 1 else "ko")
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	_main = load("res://scenes/main.tscn").instantiate()
+	var main := _main
 	root.add_child(main)
 	await _frames(20)
 	var hs: HeroSelect = main.hero_select
@@ -58,7 +60,20 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## 고르기 화면 바탕(97%) 뒤로 옅게 비치는 싸움 글(시간·물결·전장 이름)만 끈다. 고르기 화면은 그대로.
+func _hush() -> void:
+	var hud := _main.get_node("HUD")
+	for n in _main.find_children("*", "CanvasLayer", true, false):
+		if n != hud:
+			(n as CanvasLayer).hide()
+	for c in hud.get_children():
+		if c is Control and not (c is HeroSelect or c is StageSelect or c is SettingsButton):
+			(c as Control).hide()
+
+
 func _shot(name: String) -> void:
+	_hush()
+	await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(_out.path_join(name + ".png"))
 	print("[store] ", name)
