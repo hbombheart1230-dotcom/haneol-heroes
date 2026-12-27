@@ -128,7 +128,7 @@ static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 
 ## 줄에서 들어갈 준비가 됐나. empty = 지금 아무도 안 들어와 있다: 줄을 다 서지 않았어도, 하나만 칠 수 있어도 들어간다 (빈 틈이 없게).
 static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float, empty: bool) -> bool:
-	if s.inside:
+	if s.inside or now < s.tell_at:  # 북이 부르는 중인 무리는 둘째 번 북에 들어온다 (BeatBuff)
 		return false
 	var ok := 0
 	var off := 0.0

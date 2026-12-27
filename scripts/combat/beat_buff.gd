@@ -65,11 +65,21 @@ static func _roll(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
 		s[4] = 1
 		TroopLink.strike(e, 0)
 		_crouch(s[2])
+		_stay_low(e, float(s[1]) - now)
 	elif int(s[4]) == 1 and now >= float(s[1]) - lead:
 		s[4] = 2
 		if e.has_meta(CALLED):
 			_lift(e)
 		_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
+
+
+## 불린 무리는 첫 번 북부터 들어올 때까지 몸을 낮춘 채 버틴다 (뛰어들기 앞의 몸짓과 같은 것, 그림만).
+static func _stay_low(e: Enemy, secs: float) -> void:
+	var from := FightSense.now()
+	for o: Variant in e.get_meta(CALLED, []):
+		if is_instance_valid(o):
+			(o as Enemy).set_meta(CommanderMoves.TELL_FROM, from)
+			(o as Enemy).set_meta(CommanderMoves.TELL_UNTIL, from + secs)
 
 
 static func _lift(e: Enemy) -> void:

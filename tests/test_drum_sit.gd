@@ -100,6 +100,8 @@ func test_the_calling_drum_beats_twice() -> void:
 	assert_int(int(state[4])).is_equal(1)
 	assert_float(s[0].reaction._age).is_equal(0.0)  # 첫 번에 몸을 낮춤
 	assert_float(BufferMark.of(drum)._pulse).is_greater(0.0)
+	assert_bool(s[0].has_meta(CommanderMoves.TELL_UNTIL)).is_true()  # 들어올 때까지 낮춘 채
+	assert_bool(GruntTurns._can_go(_of(s), sd, now, true)).is_false()  # 제 차례로 먼저 들어오지 않는다
 	BufferMark.of(drum)._pulse = 0.0
 	_beat(d.call_time - 2.0 * TroopLink.data().pose_lead)
 	assert_int(int(state[4])).is_equal(2)
