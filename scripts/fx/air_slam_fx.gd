@@ -42,6 +42,14 @@ static func on_launch(en: Enemy, peak: float) -> AirSlamFx:
 	return fx
 
 
+## at 둘레 r(px) 안의 흙먼지를 k만큼만 남기고 옅게 (솟는 바위 앞을 먼지가 덮지 않게, 메인 12-27). 다른 자리의 먼지는 그대로.
+static func thin(parent: Node, at: Vector2, r: float, k: float) -> void:
+	for c in parent.get_children() if parent else []:
+		var fx := c as AirSlamFx
+		if fx and fx._marks.any(func(m: Array) -> bool: return at.distance_to(m[0]) <= r):
+			fx.modulate.a = minf(fx.modulate.a, k)
+
+
 static func _of(en: Enemy) -> AirSlamFx:
 	var d := AirJuggleData.get_default()
 	var parent := en.get_parent() if en and is_instance_valid(en) else null

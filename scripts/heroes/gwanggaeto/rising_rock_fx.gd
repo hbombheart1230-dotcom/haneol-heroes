@@ -16,6 +16,7 @@ const CRACK_W := 46.0
 const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
 const LEAST := 92.0
 const PUSH := 20.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
+const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
 const RAISED := &"rock_raised"
 const FEET := 0.7  ## 발 딛는 줄 = 몸 반지름의 이만큼 아래 (EnemyArt의 그림자와 같은 자리)
 
@@ -152,6 +153,7 @@ func _exit_tree() -> void:
 
 
 func _burst() -> void:
+	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), spot, minf(hold, RisingRockMesh.WIDE_MOST) + 75.0, THIN)
 	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 판 뒤
 	add_child(dust)
 	var puff := maxf(tall, RisingRockMesh.MOST * RisingRockMesh.SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다

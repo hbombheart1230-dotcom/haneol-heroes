@@ -230,6 +230,22 @@ func test_a_foe_that_dies_on_the_rock_is_set_down() -> void:
 	assert_float(RisingRockFx.raised(e)).is_equal(0.0)
 
 
+## 바위 앞의 흙먼지만 옅어지고 먼 데 것은 그대로다.
+func test_only_the_dust_by_the_rock_thins() -> void:
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var made: Array[AirSlamFx] = []
+	for x: float in [50.0, 400.0]:
+		var fx := AirSlamFx.new()
+		fx.data = AirJuggleData.get_default()
+		fx._marks.append([Vector2(x, 0.0), 0.0, 0.0, false])
+		world.add_child(fx)
+		made.append(fx)
+	AirSlamFx.thin(world, Vector2.ZERO, 190.0, RisingRockFx.THIN)
+	assert_float(made[0].modulate.a).is_equal_approx(RisingRockFx.THIN, 0.01)
+	assert_float(made[1].modulate.a).is_equal(1.0)
+
+
 ## 그물이 실제로 만들어진다: 조각마다 면·먹금·테, 번호는 모두 있는 점.
 func test_the_mesh_builds() -> void:
 	for side: float in [1.0, -1.0]:
