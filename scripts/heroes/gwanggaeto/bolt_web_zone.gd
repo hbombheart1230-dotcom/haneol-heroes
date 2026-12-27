@@ -17,7 +17,8 @@ var first: Enemy        # 큰 벼락이 꽂히는 적
 var at: Vector2         # 그 자리 (먼저 쓰러져도 거기서 잇는다)
 var from := Vector2.ZERO  ## 기술을 낸 자리
 var near_k: float = 1.0  ## 짧은 줄의 배율
-var mixed: float = 1.0   ## 큰 적에게 꽂혔을 때 졸병이 맞는 줄의 배율
+var mixed: float = 1.0   ## 떨어져 선 떼로 뻗어 간 그물(첫 줄이 link보다 길 때)에서 졸병이 맞는 줄의 배율
+var _far := false  # 첫 줄이 link 너머로 뻗었다
 var root_damage: int = 0  ## 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 피해
 var count: int = 11     ## 이어지는 적의 상한
 var link: float = 190.0  ## 한 칸의 길이 (px)
@@ -73,8 +74,9 @@ func _spread(n: int) -> bool:
 			break
 		var to: Enemy = best[2]
 		foes.erase(to)
+		_far = _far or (links.is_empty() and best[0] > link)
 		var set_no := storm.web_link(_root(best[1]), to.global_position) if is_instance_valid(storm) else 0
-		links.append({"from": best[1], "to": to, "b": to.global_position, "set": set_no, "hit": roundi(amount(best[0]) * (mixed if on_big and StrongestFoe.rank(to) == 0 else 1.0))})
+		links.append({"from": best[1], "to": to, "b": to.global_position, "set": set_no, "hit": roundi(amount(best[0]) * (mixed if _far and StrongestFoe.rank(to) == 0 else 1.0))})
 		ctx.tick_hit(to, links[-1].hit)
 		got += 1
 	if got > 0 and Feedback.instance:
