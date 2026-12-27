@@ -87,14 +87,21 @@ func _run() -> void:
 		caster.aim.dir = Vector2.UP
 		caster.reset_cooldown(SkillCaster.Slot.TAP)
 		caster.cast(SkillCaster.Slot.TAP, 0.0)
+		var found := -1
 		for f in SHOTS:
 			await RenderingServer.frame_post_draw
+			if found < 0:
+				for nd in root.find_children("*", "", true, false):
+					if nd is YiDragonBraid:
+						found = (nd as YiDragonBraid).n
+				if found >= 0 or f == 4:
+					print("[braid] set %s beats %d braid_n %d (-1 = lone dragon)" % [sets[k], tap.beats, found])
 			var img := root.get_texture().get_image()
 			var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
 			var side := int(CROP * img.get_width() / 720.0)
 			var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y - side * 0.62), 0, img.get_height() - side))
 			shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
-			lines.append("%s %d draws %d process_ms %.3f" % [sets[k], f, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+			lines.append("%d %s draws %d process_ms %.3f" % [roundi(f * 1000.0 / 60.0), sets[k], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
 		for i in 40:
 			await process_frame
 	for i in shots.size():

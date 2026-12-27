@@ -55,10 +55,10 @@ static func s_look_every(ctx: SkillContext) -> int:
 ## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
 ## gap = 다음 칼까지 초, side = 완성의 옆 칼 (초승달만 읽는다).
 ## hit_in: 이 칼의 판정까지 남은 초 (사임당식은 미리 불러 판정 순간에 다 칠해지게, 정리판은 그만큼 늦게 = 같은 그림·자리).
-static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0, gap := 0.06, side := false) -> void:
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0, gap := 0.06, side := false, last_in := 0.0) -> void:
 	var l := s.look
 	if l and l.crescent:
-		YiCrescentFx.cut(ctx, s, center, dir, k, hit_in, gap, side)
+		YiCrescentFx.cut(ctx, s, center, dir, k, hit_in, gap, side, n, last_in)
 		return
 	if l == null or l.streak_tex == null:
 		return

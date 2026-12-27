@@ -184,7 +184,19 @@ func test_pado_on_cooldown_falls_back_to_normal_press() -> void:
 
 ## 칼바람 (12-08): 꾹 눌러 다 모았다 떼면 부채 안 적이 칼질 끝에 다 모은 피해 (칸·단계 피해 배율 포함, SkillFlow 경로).
 func test_hold_release_fires_blade_storm() -> void:
+	_blade_storm_full(false)
+
+
+## 대장급은 졸병 몫(crowd_k)을 받지 않는다: 다 모은 피해 그대로.
+func test_blade_storm_full_charge_on_a_commander() -> void:
+	_blade_storm_full(true)
+
+
+func _blade_storm_full(commander: bool) -> void:
 	var e := _enemy_at(Vector2(0, -150))
+	if commander:
+		e.data = e.data.duplicate()
+		e.data.is_boss = true
 	e.health.max = 99999
 	e.health.current = 99999
 	player.facing = Vector2.UP
@@ -200,7 +212,13 @@ func test_hold_release_fires_blade_storm() -> void:
 				(n as TickDelay).tick(1.0 / 60.0)
 	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level)
 	var want := ch.charge_scaling.damage_at(maxi(roundi(ch.get("min_damage") * dm), 1), maxi(roundi(ch.get("max_damage") * dm), 1), 1.0)
-	assert_int(e.health.max - e.health.current).is_equal(want)
+	if not commander:  # 0장의 졸병 몫 (12-28 메인 승인): 맞는 수가 준 만큼 졸병에게 세다
+		want = maxi(roundi(want * GrowthStep.k(ch.get("stage_crowd_k"), ch.vfx_level, 1.0)), 1)
+	var got := e.health.max - e.health.current
+	if commander:  # 타마다 반올림 (8×14 + 82 = 194, 12-28)
+		assert_float(float(got)).is_between(want * 0.97, want * 1.03)
+	else:
+		assert_int(got).is_equal(want)
 
 
 func test_hold_release_fires_haeil_scaled_by_charge() -> void:

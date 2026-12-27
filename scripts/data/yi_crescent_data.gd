@@ -15,6 +15,39 @@ extends Resource
 ## 왼 → 오른 → 가운데로 도는 각 (도)과 기울기 (도, 칼마다 번갈아 ±).
 @export var spread_deg: float = 42.0
 @export var lean_deg: float = 18.0
+## 획의 앞머리(물마루)만 적 위에 그린다 (12-27): 보이는 길이 몫과 절대 z. 해룡참 머리와 같은 방식. 0 = 없음.
+@export var head_span: float = 0.0
+@export var head_z: int = 24
+## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
+## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
+@export var row_near: float = 130.0
+@export var row_far_k: float = 0.9
+@export var row_bend: Vector2 = Vector2(40.0, 58.0)
+@export var row_t: Vector2 = Vector2(0.10, 0.55)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
+@export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
+@export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
+@export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
+@export var catch_s: float = 0.14  ## 못 맞은 잔 칼을 끝의 큰 파도가 이 초 동안 이어 맞는다
+@export var keep_rows: int = 3  ## 또렷하게 남는 줄 수 (새 줄이 그어지면 이만큼 앞 줄은 걷힘)
+@export var fold_s: float = 0.12  ## 걷히는 초
+@export var row_gap_k: float = 1.3  ## 띠 폭 ≤ 줄 간격 × 이 값
+@export var behind_rows: int = 99  ## 앞 이만큼 줄만 영웅 뒤 층 (나머지는 적 밑·영웅 위가 아니라 기술 층 그대로)
+@export var row_shift: float = 40.0  ## 줄마다 번갈아 왼·오로 치우침(px)
+@export var fold_push: float = 20.0  ## 걷힐 때 앞으로 밀리는 px
+@export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)
+@export var redraw_draw: float = 0.08  ## 줄이 다 놓인 뒤 칼마다 보이는 줄을 다시 긋는 시간(초)
+@export var redraw_hold: float = 0.12  ## 다시 그은 줄이 남는 시간(초)
+@export var touch_k: float = 0.8  ## 줄에 닿는 폭: 앞(적 쪽, 불룩한 쪽) = 띠 폭 × 이 값 (+ 적 몸)
+@export var touch_back: float = 0.2  ## 줄 뒤쪽 폭 = 띠 폭 × 이 값
+@export var row_tilt: float = 6.0  ## 줄마다 번갈아 기울기(도)
+@export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
+@export var stack_hold: float = 0.12
+@export var stack_step: float = 0.035
+@export var stack_dry: float = 0.22
+@export var reach_over: float = 1.26
+@export var last_over: float = 1.0
+## 앞으로 뻗는 획 (12-27 사용자 "앞으로 길어져야"): 시작은 영웅 앞 (반경의 몫, 짧은 것 ~ 긴 것), 끝은 reach_k. 휜 폭은 길이의 몫 (bend_k).
+@export var start_k: Vector2 = Vector2(0.1, 0.3)
 ## 마르는 초 = 다음 칼까지 간격 × dry_gaps, dry 안에서 (한 번에 둘셋만 보이게).
 @export var dry_gaps: float = 2.0
 @export var dry: Vector2 = Vector2(0.08, 0.12)

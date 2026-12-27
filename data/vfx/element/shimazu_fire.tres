@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/fire_stroke.png" id="t_fire"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/cut.png" id="o_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/rush_band.png" id="o_rush"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/slash.png" id="o_slash"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/break_ring.png" id="o_break"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/planks_ring.png" id="o_planks"]
@@ -185,6 +186,11 @@ decal = ExtResource("n_cut")
 paint_sweep = 1
 paint_from = -0.43
 
+; 어깨 밀어 돌진·필살의 이어지는 돌진 띠 (12-28): 쪽빛 불꽃 띠가 이 표에서 빠져 순신 획과 닮았다
+[sub_resource type="Resource" id="N_rush"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_band")
+
 [sub_resource type="Resource" id="N_slash"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_slash")
@@ -251,6 +257,7 @@ art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
 ExtResource("o_cut"): SubResource("N_cut"),
+ExtResource("o_rush"): SubResource("N_rush"),
 ExtResource("o_slash"): SubResource("N_slash"),
 ExtResource("o_break"): SubResource("N_break"),
 ExtResource("o_planks"): SubResource("N_planks"),

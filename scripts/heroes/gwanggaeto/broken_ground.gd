@@ -31,10 +31,12 @@ class Plate extends RefCounted:
 	var way: Vector2       ## 나아가는 쪽
 	var size := 1.0
 	var bonus := 0.0
+	var lean := 0.24   ## 기운 몫
+	var crumbs := 0    ## 옆면에서 떨어지는 흙덩이 (그림만)
 
 	## 이 자리가 들리는 몫 (밀고 온 쪽이 더 높다).
 	func tilt(v: Vector2) -> float:
-		return clampf(0.76 - 0.24 * (v - at).dot(way) / size, 0.45, 1.0)
+		return clampf(0.76 - lean * (v - at).dot(way) / size, 0.45, 1.0)
 
 
 ## reach = 갈라진 땅의 반지름, hero = 친 자리 (땅 가운데에서의 px, 땅 밖일 수 있다). 반환: 솟는 차례대로 (닿은 땅이 없으면 빈 것).

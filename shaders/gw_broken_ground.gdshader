@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
 // 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 드러난 흙: 위는 그 바닥의 밝은 흙, 아래로 갈수록 어두운 밤색 (rock_tex는 깨진 결의 밝기만).
-// COLOR = (솟는 때, 높이 / TOP, 갈래, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
+// COLOR = (솟는 때, 높이 / TOP, 갈래 (0 떨어지는 흙덩이 · 1 옆면 · 2 윗면), 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D floor_tex : repeat_enable, filter_linear;
@@ -32,6 +32,9 @@ uniform float seed = 0.0;
 uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
+uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (번지는 땅)
+uniform float fresh_soil = 0.0;  // 1 = 들린 면이 어두운 바닥에서도 밝은 흙빛 (번지는 땅: 밤 무대에서 안 보였다)
+uniform float glint = 1.0;  // 솟는 순간 깨진 가장자리를 스치는 빛의 몫
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
 uniform sampler2D rock_tex : filter_linear;
@@ -54,12 +57,17 @@ varying float high;
 varying float full;  // 다 솟았을 때 들리는 높이 (px)
 varying float wall;  // 드러난 흙벽의 높이 (px)
 
+// 이 판이 떨어지기 시작한 뒤 흐른 시간 (아직이면 음수).
+float fallen(float a) {
+	return own_hold > 0.0 ? a - own_hold : t - fall_at;
+}
+
 float risen(float a) {
 	if (a <= 0.0) {
 		return 0.0;
 	}
 	float k = min(a / up_time, 1.0);
-	float d = clamp((t - fall_at) / down_time, 0.0, 1.0);
+	float d = clamp(fallen(a) / down_time, 0.0, 1.0);
 	return (1.0 - pow(1.0 - k, 3.0)) * (1.0 - d * d);
 }
 
@@ -124,11 +132,17 @@ void vertex() {
 	wall = COLOR.g * TOP * rise;
 	full = COLOR.g * TOP * COLOR.a;
 	VERTEX.y -= wall * COLOR.a;
+	if (kind < 0.5) {  // 옆면에서 떨어지는 흙덩이: 제 무게로 떨어져 땅에 닿으면 멎는다
+		float land = sqrt(full / 550.0);
+		VERTEX = UV + vec2(mark * 70.0 * clamp(own, 0.0, land), -max(full - 550.0 * own * own, 0.0));
+		wall = 18.0;
+		rise = 1.0;
+	}
 }
 
 void fragment() {
 	float n = texture(noise_tex, px / 95.0 + seed).r;
-	float after = max(t - fall_at - down_time, 0.0);
+	float after = max(fallen(own) - down_time, 0.0);
 	vec3 here = ground(px);  // 이 자리 바닥 (한 번만 잰다)
 	vec4 o = vec4(0.0);
 	if (stone > 0.0 && own > 0.0) {
@@ -144,26 +158,39 @@ void fragment() {
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
 			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
 			c = mix(ink.rgb, c * 1.05, smoothstep(0.02, 0.2, v + 0.1 * (n - 0.5))) * (0.86 + 0.28 * mark);  // 틈은 둘레 금의 먹빛, 밝은 면만 흙빛: 온통 갈색이면 오려 붙인 종이로 읽혔다 (33)
+			if (fresh_soil > 0.0) {  // 세로 결을 지우고 흙덩이가 얼룩지게: 결이 곧게 서면 나무토막으로 읽힌다
+				float clod = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.3) / 70.0 + seed).r;
+				float grit = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.1) / 23.0 - seed).r;
+				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit) * mix(1.0, 0.58, smoothstep(0.12, 0.4, dot(here, LUMA)));  // 밝은 바닥에서는 벽이 어두워야 들린 높이가 읽힌다
+				c = mix(c, dirt, 0.85 * fresh_soil);
+			}
 			c = mix(c, top * 1.12, edge);
-			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
+			float foot = fresh_soil > 0.0 ? texture(noise_tex, (px + vec2(0.0, deep)) / 52.0 - seed).r : n;
+			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (foot - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
+			if (fresh_soil > 0.0) {  // 밑동은 곧은 줄로 끊기지 않고 부스러진다
+				float bit = texture(noise_tex, (px + vec2(0.35 * deep, deep)) / 37.0 + seed * 3.0).r;  // 깊이까지 넣어 알갱이로: 가로로만 바뀌면 빗살로 늘어졌다
+				a *= 1.0 - smoothstep(0.78, 0.9, inner + (bit - 0.5) * 0.5 * smoothstep(0.4, 0.85, inner));
+				a *= kind < 0.5 ? 1.0 - smoothstep(0.0, 0.14, after) : 1.0;
+			}
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
 			vec3 c = here;
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
+			c = mix(c, soil.rgb * (0.5 + 0.45 * n), 0.6 * fresh_soil * rise * (1.0 - smoothstep(0.1, 0.4, dot(here, LUMA))));
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
-			float a = smoothstep(0.0, 0.2, max(rise, step(fall_at, t))) * (1.0 - smoothstep(0.02, 0.25, after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
+			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, mix(0.25, 0.1, fresh_soil), after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
 			o = vec4(c * a, a);
 		}
 	}
 	float dim = smoothstep(0.04, 0.4, dot(here, LUMA));
-	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, dim);  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
-	if (stone <= 0.0 && own > 0.0) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
+	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, max(dim, fresh_soil));  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
+	if (stone <= 0.0 && own > 0.0 && kind > 0.5) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
 		float rim = kind < 1.5 ? 1.0 - smoothstep(4.0, 12.0 + 8.0 * n, inner * wall) : 1.0 - smoothstep(0.03, 0.12 + 0.06 * n, inner);
 		float lit = rim * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.08, 0.0) * 9.0) * smoothstep(0.1, 0.5, rise);
 		lit *= 0.25 + 0.75 * smoothstep(0.36, 0.6, texture(noise_tex, px / 420.0 - seed).r);  // 마른 붓처럼 끊긴 빛: 고른 테두리는 단추 테로 보인다
-		o.rgb = mix(o.rgb, spark.rgb * o.a, 0.9 * lit);
+		o.rgb = mix(o.rgb, spark.rgb * o.a, 0.9 * glint * lit);
 	}
 	if (stone > 0.0) {  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다). 치솟는 순간만 깨진 면이 환했다가 식는다 (33)
 		float fresh = 1.0 - smoothstep(0.05, 0.2, own);

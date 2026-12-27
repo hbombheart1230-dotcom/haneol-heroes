@@ -14,7 +14,7 @@ static func draw(canvas: CanvasItem, def: SkillDef, dir: Vector2, c: float, flas
 	var cone := float(def.get("cone_deg")) if def.get("cone_deg") != null else 120.0
 	var half := deg_to_rad(clampf(cone, 1.0, 300.0)) * 0.5
 	var d := dir.normalized()
-	if charging:
+	if charging and md.edge_sides:
 		var reach := radius * lerpf(md.edge_reach.x, md.edge_reach.y, c)
 		var w := lerpf(md.edge_width.x, md.edge_width.y, c)
 		var a := lerpf(0.55, 1.0, c) * alpha  # 초반도 읽히게 (astra 12-19 +20%)
@@ -23,7 +23,7 @@ static func draw(canvas: CanvasItem, def: SkillDef, dir: Vector2, c: float, flas
 			_brush_line(canvas, e * md.aim_start, e * maxf(reach, md.aim_start + 1.0), w, a, md, md.edge_color)
 	if flash > 0.0:
 		var since := (1.0 - flash) * md.full_flash_time
-		if since < md.edge_merge_time:  # 다 모인 순간 양 끝 두 획이 가운데 한 줄로 모인다 (astra 12-19 40~60ms)
+		if since < md.edge_merge_time and md.edge_sides:  # 다 모인 순간 양 끝 두 획이 가운데 한 줄로 모인다 (astra 12-19 40~60ms)
 			var m := 1.0 - since / maxf(md.edge_merge_time, 0.001)
 			for s in [-1.0, 1.0]:
 				var e := d.rotated(half * m * s)
