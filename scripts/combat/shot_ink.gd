@@ -6,6 +6,7 @@ extends RefCounted
 var _wash := InkBatch.new()
 var _tail := InkBatch.new()
 var _dot := InkBatch.new()
+var _stroke := InkBatch.new()
 
 
 ## 둥근 먹·종이 번짐: center에 반지름 size(가로·세로), angle만큼 돌림.
@@ -27,7 +28,14 @@ func dot(center: Vector2, radius: float, color: Color) -> void:
 	_dot.stamp(Transform2D(0.0, center), Rect2(-Vector2.ONE * radius, Vector2.ONE * radius * 2.0), color)
 
 
+## 곧은 한 획 (InkPaint.STROKE): from의 갈라진 털에서 to의 뾰족한 붓끝으로.
+func stroke(from: Vector2, to: Vector2, thick: float, color: Color) -> void:
+	var d := to - from
+	_stroke.stamp(Transform2D(d.angle(), from), Rect2(0.0, -thick * 0.5, d.length(), thick), color)
+
+
 func flush(c: CanvasItem) -> void:
 	_wash.flush(c, InkPaint.WASH)
 	_tail.flush(c, InkPaint.TAIL)
+	_stroke.flush(c, InkPaint.STROKE)
 	_dot.flush(c, InkPaint.DOT)

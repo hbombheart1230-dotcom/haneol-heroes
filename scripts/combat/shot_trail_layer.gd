@@ -133,13 +133,32 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 		_b.wash(p - dir * d.halo_len * 0.45 * k, Vector2(d.halo_len * 0.85, d.halo_width * 0.42 * pulse) * k, dir.angle(), Color(1.0, 0.76, 0.24, 0.95))
 		_b.wash(p - dir * d.halo_len * 0.30 * k, Vector2(d.halo_len * 0.62, d.halo_width * 0.2) * k, dir.angle(), Color(1.0, 0.98, 0.88, 1.0))
 		return
-	_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
+	var arrow := a.look == null
+	if not arrow or probe_mode == 0:
+		_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
 	if tail > 2.0:
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
-	if a.streak.a > 0.0:  # 전장 원소 붓털 (정예·중장의 화살): 깃 뒤로 가늘게 끌린다. 먹 자취와 같은 묶음이라 그리기 수는 그대로
-		var from := d.streak_from * k
-		var run := minf(d.streak_len * k, a.traveled - from)
-		if run > 8.0:
-			var side := dir.orthogonal() * d.streak_side.x * k
-			_b.tail(p - dir * from, p - dir * (from + run), d.streak_width * k, a.streak)
-			_b.tail(p - dir * from + side, p - dir * (from + run * d.streak_side.y) + side * 1.6, d.streak_width * d.streak_side.z * k, a.streak)
+	if arrow and probe_mode > 0:
+		_paint_streak(a, d, p, dir, k)
+
+
+static var probe_mode := 2
+
+
+## 화살: 촉 뒤 종이빛 타원 대신 (메인 12-28) 붓 한 획이 몸 밑에 깔려 촉을 밝히고, 깃 뒤로 가는 털이 끌린다.
+## 정예·중장은 전장 원소색, 그 밖은 종이색. 탄이 지나온 만큼만 자란다.
+func _paint_streak(a: EnemyArrow, d: ShotTrailData, p: Vector2, dir: Vector2, k: float) -> void:
+	var c := a.streak if a.streak.a > 0.0 else d.halo_color
+	var tip := p + dir * d.under_tip
+	var back := minf(d.under_len * k, a.traveled + d.under_tip)
+	if back > 8.0:
+		if probe_mode == 1:
+			_b.tail(p - dir * (back - d.under_tip), p - dir * 2.0, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
+		else:
+			_b.stroke(tip - dir * back, tip, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
+	var from := d.streak_from * k
+	var run := minf(d.streak_len * k, a.traveled - from)
+	if a.streak.a > 0.0 and run > 8.0:  # 털은 끝이 가늘다 (꼬리 그림은 왼쪽이 가늘다)
+		var side := dir.orthogonal() * d.streak_side.x * k
+		_b.tail(p - dir * (from + run), p - dir * from, d.streak_width * k, a.streak)
+		_b.tail(p - dir * (from + run * d.streak_side.y) + side * 1.6, p - dir * from + side, d.streak_width * d.streak_side.z * k, a.streak)
