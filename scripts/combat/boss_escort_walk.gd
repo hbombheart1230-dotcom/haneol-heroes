@@ -5,7 +5,7 @@ extends RefCounted
 ## 치는 때·예고·피해·쉬는 시간은 BossEscort 그대로. 수치는 BossEscortData "짝으로 보이기".
 
 const BESIDE := &"boss_escort_beside"  ## 호위에: [대장 WeakRef, 어느 쪽 (±1), 이때까지]
-const YIELD := &"boss_escort_yield"  ## 대장에: 이때까지 비켜선 자리에 선다
+const YIELD := &"boss_escort_yield"  ## 대장에: [이때까지, 비켜서는 쪽, 떠난 자리]. 회복이 끝나는 대로 걸어 비키고 거기 선다
 
 
 ## 호위가 기다리는 동안 매 틱 (BossEscort._ready): 대장 곁의 어느 쪽에 설지 한 번 정하고 지킨다 (좌우로 오가지 않게).
@@ -30,8 +30,12 @@ static func spot(boss_at: Vector2, hero: Vector2, side: float, gap: float) -> Ve
 ## 걸어오는 호위·비켜선 대장의 이번 속도, 아니면 Vector2.INF (EnemySteer.chase).
 static func velocity_of(e: Enemy) -> Vector2:
 	if e.has_meta(YIELD):
-		if EnemyAttack.now_sec() < float(e.get_meta(YIELD)):
-			return Vector2.ZERO
+		if yielding(e):
+			var y: Array = e.get_meta(YIELD)
+			var dd := BossEscort.data_of(e)
+			if dd == null or e.global_position.distance_to(y[2]) >= dd.yield_px:
+				return Vector2.ZERO
+			return (y[1] as Vector2) * e.move_speed * dd.yield_speed * e.speed_scale()
 		e.remove_meta(YIELD)
 	if not e.has_meta(BESIDE):
 		return Vector2.INF
@@ -54,6 +58,11 @@ static func velocity_of(e: Enemy) -> Vector2:
 	return way.normalized() * e.move_speed * d.beside_speed * e.speed_scale()
 
 
+## 대장이 호위에게 자리를 내주는 중인가 (BossFrameStep.tick: 그동안 제 옆걸음을 새로 시작하지 않는다).
+static func yielding(e: Enemy) -> bool:
+	return e.has_meta(YIELD) and EnemyAttack.now_sec() < float((e.get_meta(YIELD) as Array)[0])
+
+
 ## 둘이 나란히 설 때 몸 가운데 사이.
 static func room(boss: Enemy, e: Enemy, d: BossEscortData) -> float:
 	return boss.body_radius * boss.size_mult + e.body_radius * e.size_mult + d.beside_gap
@@ -62,8 +71,8 @@ static func room(boss: Enemy, e: Enemy, d: BossEscortData) -> float:
 ## 호위가 빈틈을 메우기 시작했다: 대장이 호위와 영웅 사이 줄에서 먼 쪽으로 비켜서고, 둘에게 같은 표식.
 static func give_way(boss: Enemy, e: Enemy, hero: Vector2, secs: float, d: BossEscortData) -> void:
 	e.remove_meta(BESIDE)
-	boss.set_meta(YIELD, EnemyAttack.now_sec() + secs)
-	BossFrameStep.dash(boss, off_line(boss.global_position, e.global_position, hero) * d.yield_px, d.yield_speed, false)
+	BossFrameStep.stop(boss)  # 하던 옆걸음은 그만
+	boss.set_meta(YIELD, [EnemyAttack.now_sec() + secs, off_line(boss.global_position, e.global_position, hero), boss.global_position])
 	mark(boss, e, d)
 
 

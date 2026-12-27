@@ -86,10 +86,10 @@ func test_the_boss_steps_off_the_line_and_waits() -> void:
 		b.global_position = Vector2(x, 100)
 		e.global_position = Vector2(0, 0)
 		BossEscortWalk.give_way(b, e, player.global_position, 1.1, d)
-		var s: Dictionary = b.get_meta(BossFrameStep.STEP)
-		assert_float(signf((s["dir"] as Vector2).x)).is_equal(signf(x))
-		assert_float(float(s["left"])).is_equal_approx(d.yield_px, 0.01)
-		BossFrameStep.stop(b)
+		var v := BossEscortWalk.velocity_of(b)
+		assert_float(signf(v.x)).is_equal(signf(x))
+		assert_float(v.length()).is_greater(1.0)
+		b.global_position += v.normalized() * (d.yield_px + 1.0)
 		assert_bool(BossEscortWalk.velocity_of(b) == Vector2.ZERO).is_true()
 	now += 1.2
 	assert_bool(BossEscortWalk.velocity_of(b) == Vector2.INF).is_true()
@@ -116,3 +116,9 @@ func test_the_whole_turn() -> void:
 	BossEscort.tick(b, sp)
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_bool(b.has_meta(BossEscortWalk.YIELD)).is_true()
+	var f := BossFrame.of(b)
+	BossFrameStep.tick(b, f)  # 회복 중에 끼어들어도 비켜서기가 취소되지 않고, 회복이 끝나면 제 옆걸음 대신 비켜선다
+	a.state = EnemyAttack.State.READY
+	BossFrameStep.tick(b, f)
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_false()
+	assert_float(EnemySteer.chase(b, []).length()).is_greater(1.0)

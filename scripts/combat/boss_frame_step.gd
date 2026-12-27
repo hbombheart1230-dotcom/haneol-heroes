@@ -47,7 +47,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		e.set_meta(LAST_NAME, a.data.resource_name)
 	if e.has_meta(STEP):
 		_advance(e, f)
-	elif prev == EnemyAttack.State.RECOVER and a.state == EnemyAttack.State.READY and can_step(e):
+	elif prev == EnemyAttack.State.RECOVER and a.state == EnemyAttack.State.READY and can_step(e) and not BossEscortWalk.yielding(e):
 		start(e, f)
 
 
