@@ -118,3 +118,17 @@ func test_lane_downwind_and_snow_on_the_windward_half() -> void:
 	assert_float(SnowCling.grown(mid, 0.0)).is_equal(0.0)
 	assert_float(SnowCling.grown(mid, 0.4)).is_greater(SnowCling.grown(0, 0.4))
 	assert_float(SnowCling.grown(0, 1.0)).is_greater(0.3)
+
+
+## 벗어나는 법 글(위 띠)이 가장 좁은 화면(720)에서 한 줄에 다 들어간다 (12-28 "눈보라! 화살 쪽으로 걸어라!"가 '걸'에서 잘림. 한국어는 글을 줄이지 않는다).
+func test_every_debuff_word_fits_the_band() -> void:
+	var seen := 0
+	for f in DirAccess.get_files_at("res://data/enemies/frenzy_skill"):
+		var s := load("res://data/enemies/frenzy_skill/" + f.trim_suffix(".remap")) as BossFrenzySkillData
+		var b := s.attack.debuff if s and s.attack else null
+		if b == null or b.word == "":
+			continue
+		seen += 1
+		var w := UiStyle.TITLE_FONT.get_string_size(b.word, HORIZONTAL_ALIGNMENT_LEFT, -1, b.word_px).x
+		assert_float(w).override_failure_message("%s '%s' %.0fpx" % [f, b.word, w]).is_less(700.0)
+	assert_int(seen).is_greater(6)

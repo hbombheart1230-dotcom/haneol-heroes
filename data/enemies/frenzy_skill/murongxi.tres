@@ -32,7 +32,7 @@ clear_px = PackedFloat32Array(150, 125, 115)
 back_px = 170.0
 lane_px = Vector2(680, 820)
 hell_follow = SubResource("Chop")
-word = "눈보라! 화살 쪽으로 걸어라!"
+word = "눈보라! 화살 쪽으로!"
 palette = ExtResource("snow")
 
 [sub_resource type="Resource" id="Gust"]

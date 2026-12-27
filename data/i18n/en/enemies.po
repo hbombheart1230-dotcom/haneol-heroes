@@ -1641,7 +1641,7 @@ msgid "눈보라 장막"
 msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "눈보라! 화살 쪽으로 걸어라!"
+msgid "눈보라! 화살 쪽으로!"
 msgstr "Blizzard! Walk toward the arrows!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
