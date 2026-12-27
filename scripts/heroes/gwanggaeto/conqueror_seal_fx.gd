@@ -1,18 +1,20 @@
 class_name ConquerorSealFx
 extends Node2D
-## 정복자의 옥새 (사용자 12-27 "옥쇄도 좀 너무 늦게 나오고"): 첫 쿵에 바로 찍히고, 뒤의 쿵과 쾅에는 같은 옥새가 그 자리에서 더 깊이 눌린다.
-## 새로 찍는 것은 쓸 때마다 한 번. 그림·색은 gw_seal 그대로 (금테·붉은 속), 바로 선 한 장, 돌지 않는다.
-## 그리기 하나, 갈라진 땅 위·몸 아래 층 (SkillArtLayer). 깊은 옥새(DeepSealFx)와 같은 셰이더로 땅에 눌린다. 그림뿐, 판정·피해는 ConquerorSkill.
+## 정복자의 옥새 (사용자 12-27 "너무 늦게 나오고" → "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
+## 창이 땅에 닿는 칸에 어두운 음각이 파이고, 쿵마다 깊어지며 금빛이 가운데에서 바깥으로 차고, 쾅에 다 차 번쩍인 뒤 식어 자국만 남는다.
+## 쓸 때마다 하나. 그림은 gw_seal 그대로 (밝기 문턱으로 획만 뽑는다, gw_seal_carve). 그리기 하나, 갈라진 땅 위·몸 아래 층 (SkillArtLayer). 그림뿐, 판정·피해는 ConquerorSkill.
 
+const SHADER := preload("res://shaders/gw_seal_carve.gdshader")
+const CONTACT := 0.05  ## 쓴 뒤 창이 땅에 닿는 때 (초): 그 앞에는 아무것도 없다. 땅이 갈라지기 시작하는 칸과 같다
 const PRESS := 0.05   ## 한 번 눌리는 시간 (초)
-const DROP := 0.06    ## 첫 쿵: 이만큼 (초) 걸려 1.18배에서 제 크기로 내려앉고, 닿는 순간 먼지와 금이 퍼진다 (SealSlamFx)
-const FIRST := 0.486  ## 셰이더의 press가 이 값이면 1.18배이고 그림은 처음부터 다 보인다
 const TAP := 5.0      ## 첫 쿵 뒤의 깊이 (px). 뒤의 쿵들은 여기서 DEEP까지를 고르게 나눈다 (많이를 모으면 쿵이 여섯)
 const DEEP := 17.0
 const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
-const GLOW := 0.45    ## 쿵마다의 금빛 (쾅은 1)
-const DIM := 0.2      ## 금빛이 식는 시간
-const STAY := 0.65    ## 마지막으로 눌린 뒤 버티는 시간
+const RUN := 0.11     ## 쿵마다 금빛이 제 몫까지 번지는 시간 (쾅은 PRESS)
+const FLASH := 0.16   ## 쾅의 번쩍임이 꺼지는 시간
+const COOL_AT := 0.14 ## 마지막으로 눌린 뒤 식기 시작하는 때
+const COOL := 0.5     ## 식는 시간: 밝은 판이 그대로 남지 않는다
+const STAY := 0.75    ## 마지막으로 눌린 뒤 자국이 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
 const SIZE := [1.0, 1.12, 1.24, 1.36, 1.4]  ## 넓게 장 수마다 (32의 크기 그대로, 하나와 둘이 같던 것만 고름)
@@ -24,11 +26,12 @@ var presses := 0
 var _depth := 0.0
 var _from := 0.0
 var _to := 0.0
-var _glow := 0.0
+var _gold := 0.0   # 금빛이 찬 몫 (앞 쿵까지)
+var _gold_to := 0.0
+var _last := false  # 쾅이 왔다
 var _t := 0.0      # 마지막으로 눌린 뒤
-var _born := 0.0   # 찍힌 뒤
+var _born := 0.0   # 쓴 뒤
 var _slam: SealSlamFx
-var _hit := false  # 땅에 닿았다
 var _tex: Texture2D
 var _mat: ShaderMaterial
 
@@ -83,29 +86,41 @@ func press(k: float) -> void:
 	presses += 1
 	_from = _depth
 	_to = maxf(_depth, depth_at(k))
-	_glow = 1.0 if k >= 1.0 else GLOW
+	_gold = gold()
+	_gold_to = maxf(_gold, clampf(k, 0.0, 1.0))  # 쿵의 수에 고르게
+	_last = _last or k >= 1.0
 	_t = 0.0
 	if _mat == null:
 		_dress()
 	_show()
 
 
+## 지금 금빛이 찬 몫.
+func gold() -> float:
+	return lerpf(_gold, _gold_to, 1.0 - pow(1.0 - clampf(_t / (PRESS if _last else RUN), 0.0, 1.0), 2.0))
+
+
 func _dress() -> void:
 	_mat = ShaderMaterial.new()
-	_mat.shader = DeepSealFx.SHADER
+	_mat.shader = SHADER
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
-	_mat.set_shader_parameter("half_px", Vector2.ONE * size * 0.5)
+	_mat.set_shader_parameter("seal_tex", _tex)
+	_mat.set_shader_parameter("half_px", size * 0.5)
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	material = _mat
+	visible = false
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	_t += delta
 	_born += delta
-	if not _hit and _born >= DROP:
-		_hit = true
+	if not visible:
+		if _born < CONTACT:
+			return
+		visible = true
 		_slam = SealSlamFx.spawn(self, size)
+	else:
+		_t += delta
 	if _t >= STAY + FADE:
 		queue_free()
 		return
@@ -114,13 +129,24 @@ func _process(delta: float) -> void:
 
 func _show() -> void:
 	var k := clampf(_t / PRESS, 0.0, 1.0)
-	_depth = lerpf(_from, _to, k * k)
+	_depth = lerpf(_from, _to, k) if presses > 1 else _to  # 첫 쿵은 닿는 칸에 벌써 패어 있다
 	_mat.set_shader_parameter("depth", _depth)
-	_mat.set_shader_parameter("press", lerpf(FIRST, 1.0, pow(clampf(_born / DROP, 0.0, 1.0), 2.0)))
-	_mat.set_shader_parameter("glow", _glow * (1.0 - clampf((_t - PRESS) / DIM, 0.0, 1.0)))
+	_mat.set_shader_parameter("fill", gold())
+	_mat.set_shader_parameter("flash", (1.0 - clampf(_t / FLASH, 0.0, 1.0)) if _last else 0.0)
+	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0))
 	_mat.set_shader_parameter("fade", clampf((_t - STAY) / FADE, 0.0, 1.0))
 
 
+## 셰이더를 판 시작에 미리 굽는다 (GwStorm).
+static func warm(parent: Node) -> void:
+	var fx := ConquerorSealFx.new()
+	fx.size = 40.0
+	fx._tex = preload("res://assets/vfx/gw_seal.png")
+	fx._born = CONTACT
+	parent.add_child(fx)
+	fx.press(1.0)
+
+
 func _draw() -> void:
-	var half := (Vector2.ONE * size * 0.5 + Vector2.ONE * DeepSealFx.EDGE) * 1.35
+	var half := Vector2.ONE * size * 0.5 * 1.45
 	draw_texture_rect(_tex, Rect2(-half, half * 2.0), false)

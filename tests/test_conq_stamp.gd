@@ -84,27 +84,38 @@ func test_the_last_beat_goes_deepest() -> void:
 		assert_float(steps[-1]).is_greater(steps[0])
 
 
-## 첫 쿵에 1.18배에서 내려앉고, 닿는 순간 한 번만 먼지와 금 셋이 퍼진다. 뒤의 쿵에는 다시 안 나온다.
-func test_the_first_beat_slams_down_once() -> void:
-	assert_float(lerpf(1.35, 1.0, ConquerorSealFx.FIRST)).is_equal_approx(1.18, 0.002)
-	var seal: ConquerorSealFx = auto_free(ConquerorSealFx.new())
-	seal._tex = preload("res://assets/vfx/gw_seal.png")
-	add_child(seal)
-	seal.press(0.0)
-	assert_float(seal._mat.get_shader_parameter("press")).is_equal_approx(ConquerorSealFx.FIRST, 0.001)
-	seal._process(ConquerorSealFx.DROP * 0.5)
-	assert_object(seal._slam).is_null()
-	seal._process(ConquerorSealFx.DROP * 0.51)
-	assert_float(seal._mat.get_shader_parameter("press")).is_equal_approx(1.0, 0.001)
-	var slam := seal._slam
-	assert_int(slam.paths.size()).is_equal(3)
-	assert_bool(slam.show_behind_parent).is_true()
-	seal.press(0.5)
-	seal._process(DT)
-	seal.press(1.0)
-	seal._process(DT)
-	assert_object(seal._slam).is_same(slam)
-	assert_int(seal.get_child_count()).is_equal(1)
+## 창이 닿기 전엔 아무것도 없고, 닿는 칸에 금빛 없는 음각과 먼지·금. 쿵마다 금빛이 고르게 차고, 쾅에 다 차 번쩍인 뒤 식는다.
+func test_the_seal_is_carved_then_fills_with_gold() -> void:
+	for beats: int in [3, 6]:
+		var seal: ConquerorSealFx = auto_free(ConquerorSealFx.new())
+		seal._tex = preload("res://assets/vfx/gw_seal.png")
+		add_child(seal)
+		seal.press(0.0)
+		assert_bool(seal.visible).is_false()
+		seal._process(ConquerorSealFx.CONTACT + 0.001)
+		assert_bool(seal.visible).is_true()
+		var slam := seal._slam
+		assert_int(slam.paths.size()).is_equal(3)
+		assert_float(_u(seal, "depth")).is_equal(ConquerorSealFx.TAP)  # 닿는 칸에 벌써 읽힌다
+		assert_float(_u(seal, "fill")).is_equal(0.0)
+		for b in range(1, beats):
+			seal.press(float(b) / (beats - 1))
+			if b == beats - 1:
+				assert_float(_u(seal, "flash")).is_equal(1.0)
+			else:
+				assert_float(_u(seal, "flash")).is_equal(0.0)
+			seal._process(ConquerorSealFx.RUN + 0.001)
+			assert_float(_u(seal, "fill")).is_equal_approx(float(b) / (beats - 1), 0.001)
+			assert_float(_u(seal, "cool")).is_equal(0.0)
+		seal._process(ConquerorSealFx.COOL_AT + ConquerorSealFx.COOL)
+		assert_float(_u(seal, "cool")).is_equal(1.0)
+		assert_float(_u(seal, "fade")).is_equal_approx(0.0, 0.001)
+		assert_float(ConquerorSealFx.COOL_AT + ConquerorSealFx.COOL).is_less(1.0)  # 밝은 판이 1초 넘게 남지 않는다
+		assert_object(seal._slam).is_same(slam)  # 먼지와 금은 한 번
+
+
+func _u(seal: ConquerorSealFx, key: String) -> float:
+	return seal._mat.get_shader_parameter(key)
 
 
 ## 잇달아 쓰면 앞 옥새는 걷힌다: 글자가 포개지지 않는다.

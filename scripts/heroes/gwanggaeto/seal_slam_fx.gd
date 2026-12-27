@@ -1,6 +1,6 @@
 class_name SealSlamFx
 extends Node2D
-## 정복자의 옥새가 땅에 닿는 순간 (메인 12-27 "이미 다 놓인 판처럼 나타나"): 가장자리에서 짧은 흙먼지와 가는 금 셋이 밖으로 퍼진다.
+## 정복자의 창이 땅에 닿아 王이 새겨지는 순간: 가장자리에서 짧은 흙먼지와 가는 금 셋이 밖으로 퍼진다.
 ## 새 그림 없음: 먼지는 GroundDust, 금은 뇌진격의 금 (quake_earth). 그리기 둘. 옥새의 자식이라 함께 걷힌다.
 
 const EARTH: EarthCrackData = preload("res://data/vfx/skill/gw_earth/quake_earth.tres")
