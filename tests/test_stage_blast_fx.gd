@@ -77,11 +77,32 @@ func test_the_current_fills_the_lane_and_drains() -> void:
 		assert_vector(n.position).is_equal(Vector2((r.y + r.z) * 0.5, r.x))
 		assert_float(n._quad.size.x).is_equal_approx(r.z - r.y, 0.01)
 		assert_float(n._quad.size.y).is_equal_approx((d.half_width + LaneCurrentFx.OUT) * 2.0, 0.01)
-		assert_float(float((n.material as ShaderMaterial).get_shader_parameter("gone"))).is_equal(0.0)  # 친 순간엔 줄이 가득
+		assert_float(float((n.material as ShaderMaterial).get_shader_parameter("tail"))).is_less(-r.z)  # 친 순간엔 줄이 가득
 		n.come(LaneCurrentFx.RUN)
 		assert_float(float((n.material as ShaderMaterial).get_shader_parameter("head"))).is_less(-r.z * 0.4)  # 물마루는 뒤쪽 끝에서 온다
 		n.release()
 		assert_float(float((n.material as ShaderMaterial).get_shader_parameter("head"))).is_greater((r.z - r.y) * 0.5)
 		n.set_process(false)
+		n._process(LaneCurrentFx.FULL + 0.05)
+		var tail := float((n.material as ShaderMaterial).get_shader_parameter("tail"))
+		n._process(0.2)
+		assert_float(float((n.material as ShaderMaterial).get_shader_parameter("tail"))).is_greater(tail + 100.0)  # 꼬리가 흐르는 쪽으로 빠져나간다
+		assert_float(LaneCurrentFx.LIFE).is_less_equal(0.6)  # 판정이 끝난 물이 벽처럼 남지 않는다
 		n._process(LaneCurrentFx.LIFE)
 		assert_bool(n.is_queued_for_deletion()).is_true()
+
+
+## 한 줄 다섯 발은 불길 마디 하나·조각 마디 하나로 그린다: 자리마다 가닥 수는 그대로.
+func test_a_row_of_shells_is_drawn_together() -> void:
+	var look := load("res://data/vfx/stage/shell_flare_row.tres") as StageFlareData
+	var spots := PackedVector2Array([Vector2.ZERO, Vector2(150, 0), Vector2(300, 0)])
+	var one := auto_free(StageFlareFx.make(look, 80.0)) as StageFlareFx
+	var row := auto_free(StageFlareFx.make(look, 80.0, spots)) as StageFlareFx
+	assert_int(row._all.size()).is_equal(one._all.size() * 3)
+	var bits := auto_free(FlowShards.make(look.bits, Vector2.UP, 80.0, spots)) as FlowShards
+	assert_int(bits._bits.size()).is_equal((look.bits.shards + look.bits.sparks) * 3)
+	for s in spots:
+		assert_int(row._all.filter(func(f: Array) -> bool: return f[9] == s).size()).is_equal(one._all.size())
+		for b in bits._bits.filter(func(x: Dictionary) -> bool: return x["from"] == s):
+			var at := FlowShards.at(b, look.bits, look.bits.shard_life)
+			assert_float(Vector2(at.x, at.y).distance_to(s)).is_less_equal(80.0 * look.bits.reach.y)

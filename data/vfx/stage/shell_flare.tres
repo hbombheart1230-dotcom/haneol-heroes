@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageFlareData" format=3]
 
-; 포탄이 떨어진 자리 (33): 흙기둥과 돌이 앞, 불은 그 속에 낮게.
+; 포탄이 떨어진 자리 (33): 흙기둥과 돌이 앞, 불은 그 속에 낮게. 맞는 순간 0.1초만 흙 사이로 짧은 불꽃이 보인다 (Flash).
 [ext_resource type="Script" path="res://scripts/data/stage_flare_data.gd" id="1_f"]
 [ext_resource type="Script" path="res://scripts/data/flare_tongues_data.gd" id="2_l"]
 [ext_resource type="Resource" path="res://data/vfx/stage/shell_bits.tres" id="3_b"]
@@ -35,7 +35,17 @@ lean = 0.95
 leave = Vector2(0.38, 0.6)
 colors = PackedColorArray(0.46, 0.34, 0.22, 1, 0.34, 0.25, 0.18, 1)
 
+[sub_resource type="Resource" id="Flash"]
+script = ExtResource("2_l")
+count = 5
+tall = 1.15
+wide = 0.26
+spread = 0.62
+lean = 0.7
+leave = Vector2(0.15, 0.21)
+colors = PackedColorArray(1, 0.6, 0.18, 1, 1, 0.82, 0.42, 1)
+
 [resource]
 script = ExtResource("1_f")
-layers = Array[ExtResource("2_l")]([SubResource("Back"), SubResource("Fire"), SubResource("Front")])
+layers = Array[ExtResource("2_l")]([SubResource("Back"), SubResource("Fire"), SubResource("Front"), SubResource("Flash")])
 bits = ExtResource("3_b")

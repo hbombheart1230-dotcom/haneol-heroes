@@ -11,26 +11,30 @@ const SEG := 5
 var d: StageFlareData
 var _r := 100.0
 var _age := HEAD
-var _all: Array = []  # 가닥 [뿌리(몫), 키, 반폭, 눕기, 솟는 때, 다 꺼지는 때, 색, 제비, 뒤집기]
+var _all: Array = []  # 가닥 [뿌리(몫), 키, 반폭, 눕기, 솟는 때, 다 꺼지는 때, 색, 제비, 뒤집기, 자리 px]
 
 
-static func play(look: StageFlareData, at: Vector2, radius: float) -> StageFlareFx:
+## spots = 함께 터지는 자리들 (전장 좌표): 몇 곳이든 불길 한 번·조각 한 번으로 그린다.
+static func play(look: StageFlareData, spots: PackedVector2Array, radius: float) -> StageFlareFx:
 	var f := Feedback.instance
-	if look == null or radius <= 1.0 or GameTime.clock.is_valid() or f == null or f.fx == null or not f.fx.is_inside_tree():
+	if look == null or spots.is_empty() or radius <= 1.0 or GameTime.clock.is_valid() or f == null or f.fx == null or not f.fx.is_inside_tree():
 		return null
 	var host: Node = f.fx.get_parent().get_node_or_null(^"EnemySpawner") if f.fx.get_parent() else null
 	if host == null:
 		host = f.fx
-	var n := make(look, radius)
+	var near := PackedVector2Array()
+	for s in spots:
+		near.append(s - spots[0])
+	var n := make(look, radius, near)
 	host.add_child(n)
-	n.global_position = at
+	n.global_position = spots[0]
 	BossHitFx.below_bodies(host, n)
 	if look.bits:
-		FlowBurstFx.play(f.fx, look.bits, at, Vector2.UP, radius)
+		FlowBurstFx.play(f.fx, look.bits, spots[0], Vector2.UP, radius, near)
 	return n
 
 
-static func make(look: StageFlareData, radius: float) -> StageFlareFx:
+static func make(look: StageFlareData, radius: float, spots: PackedVector2Array = [Vector2.ZERO]) -> StageFlareFx:
 	var n := StageFlareFx.new()
 	n.d = look
 	n._r = radius
@@ -40,13 +44,14 @@ static func make(look: StageFlareData, radius: float) -> StageFlareFx:
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for l in look.layers:
 		var some: Array = []
-		for i in l.count:
+		for k in l.count * spots.size():
+			var i := k % l.count
 			var u := ((i + VfxRng.range_f(0.15, 0.85)) / l.count) * 2.0 - 1.0
 			var root := Vector2(u * l.spread, VfxRng.range_f(-0.22, 0.2) * (1.0 - 0.5 * absf(u)))
 			some.append([root, l.tall * (1.0 - 0.45 * absf(u)) * VfxRng.range_f(0.65, 1.0), l.wide * VfxRng.range_f(0.75, 1.1),
 				u * l.lean + VfxRng.range_f(-0.12, 0.12), l.late + absf(u) * 0.04 + VfxRng.range_f(0.0, 0.03), l.late + VfxRng.range_f(l.leave.x, l.leave.y),
-				l.colors[i % l.colors.size()], VfxRng.f() * TAU, i % 2 == 1])
-		some.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
+				l.colors[i % l.colors.size()], VfxRng.f() * TAU, i % 2 == 1, spots[k / l.count]])
+		some.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y * radius + a[9].y < b[0].y * radius + b[9].y)
 		n._all.append_array(some)
 	return n
 
@@ -86,7 +91,7 @@ func _draw() -> void:
 		var from := pts.size()
 		for j in at.size():
 			var side := (at[mini(j + 1, SEG)] - at[maxi(j - 1, 0)]).normalized().orthogonal() * float(f[2]) * float(bone[1]) * (1.0 - 0.25 * j / SEG)
-			pts.append_array([(at[j] - side) * _r, (at[j] + side) * _r])
+			pts.append_array([(at[j] - side) * _r + f[9], (at[j] + side) * _r + f[9]])
 			var x := lerpf(0.02, 0.8, float(j) / SEG)
 			uvs.append_array([Vector2(x, 0.5 if f[8] else 0.0), Vector2(x, 0.0 if f[8] else 0.5)])
 			cols.append_array([f[6], f[6]])

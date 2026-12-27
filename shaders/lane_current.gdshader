@@ -1,11 +1,11 @@
 shader_type canvas_item;
 // 울돌목 물살 (LaneCurrentFx, 33): 소용돌이(event_whirl)의 물빛·거품을 풀어 옆으로 달리게 한 띠. 물살 가닥이 서로 꼬이며 흐르고, 둘레는 물결 끝이 들고 난다.
-// UV = 줄 가운데에서 px, run = 흐른 px, gone = 뒤쪽 끝부터 빠짐 0 → 1. 그리기 한 번.
+// UV = 줄 가운데에서 px, run = 흐른 px, tail = 빠져나가는 꼬리의 자리 px. 그리기 한 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform vec2 half_px = vec2(800.0, 70.0);
 uniform float run = 0.0;
-uniform float gone = 0.0;
+uniform float tail = -99999.0;
 uniform float head = 99999.0;  // 앞머리 물마루의 자리 (px)
 
 void fragment() {
@@ -28,11 +28,10 @@ void fragment() {
 	float crest = smoothstep(-6.0, 10.0, back) * (1.0 - smoothstep(40.0, 190.0, back));
 	lim += crest * (10.0 + 44.0 * max(n(vec2(x * 0.012, 0.6 + up)) - 0.42, 0.0) * 2.0);  // 물마루는 띠 밖으로 튄다
 	lim = min(lim, half_px.y + 44.0);
-	float cover = 1.0 - smoothstep(lim - 5.0, lim, abs(p.y));
+	float left_px = p.x - tail - 90.0 * (n(vec2(p.y * 0.009, run * 0.0004 + 0.21 + seed)) - 0.5);  // 꼬리에서 앞으로 px: 가닥마다 들쭉날쭉
+	lim *= smoothstep(-20.0, 260.0, left_px);  // 꼬리는 가늘어지며 끌려간다
+	float cover = (1.0 - smoothstep(lim - 5.0, lim, abs(p.y))) * smoothstep(0.0, 14.0, left_px);
 	cover *= smoothstep(-4.0, 6.0, back);
-	float along = p.x / half_px.x * 0.5 + 0.5;
-	float tail = mix(-0.30, 1.30, gone) + (rough - 0.5) * 0.5 + 0.06 * arm;  // 뒤(왼쪽)부터 빠진다
-	cover *= smoothstep(tail - 0.10, tail + 0.10, along);
 	float ends = (half_px.x - abs(p.x)) / 90.0 - (fine - 0.3) * 1.2;
 	cover *= smoothstep(0.0, 0.5, ends);
 	float deepen = (1.0 - smoothstep(0.1, 0.9, abs(v) + 0.2 * arm)) * 0.85;

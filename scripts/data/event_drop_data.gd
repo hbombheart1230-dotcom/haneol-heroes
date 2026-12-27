@@ -18,4 +18,4 @@ enum Kind { ROCK, BAMBOO }
 @export var stems: int = 3
 @export var thick: float = 27.0
 ## 넘어진 뒤 누워 있는 초.
-@export var stay: float = 0.8
+@export var stay: float = 0.6

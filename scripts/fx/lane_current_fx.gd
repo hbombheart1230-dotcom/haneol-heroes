@@ -1,12 +1,14 @@
 class_name LaneCurrentFx
 extends Node2D
 ## 줄을 따라 쏟아지는 물살 (울돌목 조류, 33): 소용돌이(EventArt)와 같은 물빛·거품 붓이 옆으로 달린다. 예고(붉은 띠)는 그대로, 친 순간 줄이 물로 찼다가
-## 뒤쪽 끝부터 빠진다. 앞머리 물마루는 치기 RUN초 앞에 화면을 가로질러 온다. 보이는 폭 = 맞는 폭 (둘레만 바깥 12px, 안 26px 물결 따라 들쭉날쭉; 물마루만 더 튄다). LaneStrike의 아이라 바닥 층 — 몸과 적의 예고 아래. 그리기 한 번.
+## 곧 꼬리가 흐르는 쪽으로 화면을 가로질러 빠져나간다 (판정은 친 순간 한 번뿐이라 물이 남아 벽처럼 보이지 않게). 앞머리 물마루는 치기 RUN초 앞에 화면을 가로질러 온다. 보이는 폭 = 맞는 폭 (둘레만 바깥 12px, 안 26px 물결 따라 들쭉날쭉; 물마루만 더 튄다). LaneStrike의 아이라 바닥 층 — 몸과 적의 예고 아래. 그리기 한 번.
 
 const SHADER := preload("res://shaders/lane_current.gdshader")
 const OUT := 46.0  ## 물마루가 튀는 자리까지의 그림 네모
-const LIFE := 1.1
+const LIFE := 0.6
+const FULL := 0.1  ## 친 뒤 줄이 가득 찬 초 — 그 뒤 꼬리가 빠진다
 const RUN := 0.16  ## 물마루가 화면을 건너는 초 (길면 물이 다 지나간 뒤에 맞는 것처럼 보인다)
+const TAPER := 260.0  ## 꼬리가 가늘어지는 길이 px (lane_current.gdshader와 같은 값)
 const SPEED := 780.0  ## 물이 달리는 빠르기 px/s
 
 var _age := 0.0
@@ -60,7 +62,7 @@ func _show() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("run", (_age - _left) * SPEED)
 	m.set_shader_parameter("head", lerpf(_span.y + 60.0, _span.x - 60.0, _left / RUN) + _age * 4000.0)
-	m.set_shader_parameter("gone", smoothstep(0.42, 1.0, _age / LIFE))
+	m.set_shader_parameter("tail", lerpf(_span.x - TAPER, _span.y + 60.0, ease(clampf((_age - FULL) / (LIFE - FULL), 0.0, 1.0), 1.4)) if _age > FULL else -99999.0)
 
 
 func _draw() -> void:

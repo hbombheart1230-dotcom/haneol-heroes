@@ -119,16 +119,18 @@ func _strike_fx(r: Vector3) -> void:
 	if (data.splinter_vfx or data.flare) and data.hit_spacing > 0.0:
 		var view := host.view_rect().grow(60.0)
 		var x := a.x + data.hit_spacing * 0.5
+		var fires := PackedVector2Array()
 		while x < b.x:
 			var at := Vector2(x, r.x)
 			if view.has_point(at):
 				if data.flare:
-					StageFlareFx.play(data.flare, at, data.half_width * data.flare_k)
+					fires.append(at)
 				else:
 					Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
 					GroundHitFx.burst(at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst, true)
 			x += data.hit_spacing
+		StageFlareFx.play(data.flare, fires, data.half_width * data.flare_k)
 
 
 ## 물마루가 예고 끝 LaneCurrentFx.RUN초 동안 화면을 가로질러 와 치는 순간 줄이 다 찬다. 예고가 접히면 걷는다. 판정·때는 그대로.

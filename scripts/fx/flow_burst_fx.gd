@@ -10,8 +10,8 @@ var _r := 100.0
 var _t := 0.0
 
 
-## at = 터지는 가운데, aim = 던져진 쪽, radius = 판정 끝.
-static func play(parent: Node, d: FlowBurstData, at: Vector2, aim: Vector2, radius: float) -> FlowBurstFx:
+## at = 터지는 가운데, aim = 던져진 쪽, radius = 판정 끝. spots = 조각만 함께 튀는 자리들 (at에서 px, FlowShards.make).
+static func play(parent: Node, d: FlowBurstData, at: Vector2, aim: Vector2, radius: float, spots: PackedVector2Array = [Vector2.ZERO]) -> FlowBurstFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
 	var fx := FlowBurstFx.new()
@@ -25,7 +25,7 @@ static func play(parent: Node, d: FlowBurstData, at: Vector2, aim: Vector2, radi
 	fx.global_position = at
 	if d.piece:
 		fx.add_child(FlowPieceFx.make(d.piece, d.palette, radius))
-	fx.add_child(FlowShards.make(d, aim, radius))
+	fx.add_child(FlowShards.make(d, aim, radius, spots))
 	return fx
 
 
