@@ -100,7 +100,7 @@ func test_hero_table_is_long_from_stage_zero_with_the_same_area() -> void:
 		var area: float = d.stage_reach[i] * d.stage_reach[i] * d.stage_deg[i]
 		var was: float = old_reach[i] * old_reach[i] * old_deg[i]
 		assert_float(area / was).override_failure_message("넓이 단계 %d" % i).is_between(0.9, 0.96)
-		assert_float(area / was * d.stage_dmg_k[i] / [1.0, 1.1, 1.2, 1.25, 1.3][i]).override_failure_message("피해 채움 %d" % i).is_between(0.99, 1.03)
+		assert_float(area / was * d.stage_dmg_k[i] / [1.0, 1.1, 1.2, 1.25, 1.3][i]).override_failure_message("피해 채움 %d" % i).is_between(0.97, 1.03)  # 12-27: 넓게4는 대장 상한 1.15에 맞춰 1.43→1.40
 
 
 ## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.

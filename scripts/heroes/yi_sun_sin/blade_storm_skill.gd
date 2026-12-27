@@ -294,10 +294,17 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
+	var caught := {}
+	for id: int in _row_seen.keys():  # 줄에 닿았던 적은 부채 밖이어도 못 맞은 잔 칼을 이어 맞는다 (날리기 전에: 날아간 적은 화면 밖이라 안 맞는다)
+		var seen_en := instance_from_id(id) as Enemy
+		if seen_en != null and is_instance_valid(seen_en):
+			caught[id] = true
+			_wave_catch_up(ctx, seen_en)
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
 		if not in_cone(center, dir, en.global_position):
 			continue
-		_wave_catch_up(ctx, en)  # 날리기 전에 (날아간 적은 화면 밖이라 안 맞는다)
+		if not caught.has(en.get_instance_id()):
+			_wave_catch_up(ctx, en)
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
 	SkillMultiHit.finale(ctx)
