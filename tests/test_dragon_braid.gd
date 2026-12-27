@@ -177,7 +177,7 @@ func test_burst_hits_end_with_the_picture() -> void:
 			ctx.hit_stop_enabled = false
 			ctx.enemy_source = func() -> Array: return [e]
 			e.global_position = Vector2(s.fan_reach() * float(case[0]) + s.ring_edge_px + SkillContext.edge_of(e), 0.0)
-			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT)
+			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT, CastLife.zone_of(ctx))
 			await get_tree().create_timer(0.3).timeout
 			assert_bool(e.health.current < 100000).override_failure_message("%d마리, 끝의 %s배" % [beats, case[0]]).is_equal(case[1])
 			player.queue_free()

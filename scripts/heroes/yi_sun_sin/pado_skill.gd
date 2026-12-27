@@ -127,8 +127,9 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	var big := grand and leave_path_time > 0.0  # 완성
 	if big:
 		YiGrandFinish.wave_back(self, ctx, a, b, echo_at())
+	var gen := CastLife.zone_of(ctx)  # 시전 때의 구역: 넘긴 뒤에는 옛 자리를 치지 않는다 (아스트라 12-27)
 	TickDelay.after(ctx.player, echo_at(), func() -> void:
-		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
+		if CastLife.over(ctx, gen):
 			return
 		if tex and not big:
 			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰과 같은 밝기로 한 번 더
