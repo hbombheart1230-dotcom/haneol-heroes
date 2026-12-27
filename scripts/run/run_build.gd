@@ -24,6 +24,9 @@ var _finishing := false
 var own: bool = true
 
 
+const META_BASE_HERO := &"hero_base"
+
+
 ## 영웅 데이터를 복사해 플레이어·기술·기본 공격이 사본을 쓰게 연결한다.
 ## 내부 하위 리소스(기술·기본 공격·구성)만 복사하고 텍스처·스프라이트 시트는 공유한다.
 ## own_run = false: 같이 싸우는 영웅 (AllyHero) — 같은 사본 길이되 고른 영웅의 판 상태(패 짝·막기)는 건드리지 않는다.
@@ -42,6 +45,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 		SynergyState.reset()
 	if player == null or player.hero == null:
 		return
+	player.set_meta(META_BASE_HERO, player.hero)  # 카드가 하나도 안 얹힌 원본 (짝패가 부르는 0장 기술의 바탕)
 	hero = player.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	player.hero = hero
 	PlayerStats.refresh(player, hero.max_hp)  # 판 시작 시험 스위치(TestToggles)가 바꾼 내닫기 충전 등을 다시 읽는다 (체력은 그대로)
