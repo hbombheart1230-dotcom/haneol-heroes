@@ -59,10 +59,10 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ■ 무료로 할 수 있는 것
 - 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도).
-- 순신으로 시작해, 앞 영웅의 첫 전장을 이기면 다음 영웅이 열립니다.
+- 네 영웅 모두 처음부터 고를 수 있습니다.
 
 ■ 전체판 (한 번 구매)
-- 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀리고 네 영웅을 바로 고를 수 있습니다.
+- 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀립니다.
 - 전장은 앞에서부터 차례로, 어려움과 지옥은 그 전장을 한 단계 아래 난이도로 이기면 열립니다.
 - 광고와 구독이 없습니다.
 
@@ -106,10 +106,10 @@ WHEN YOU WANT MORE
 
 FREE TO PLAY
 - All three of Yi Sun-sin's Battlefields, plus the first Battlefield of each other hero, on Normal difficulty.
-- You start with Yi Sun-sin. Win a hero's first Battlefield to unlock the next hero.
+- All four heroes are yours to pick from the start.
 
 FULL VERSION, ONE PURCHASE
-- Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. All four heroes are yours to play right away.
+- Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt.
 - Battlefields open in order. Hard and Hell open on a Battlefield once you win it one difficulty below.
 - No ads. No subscription.
 
@@ -123,8 +123,7 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 | 문구 | 근거 |
 |---|---|
 | 무료 전장·난이도, 원정 유료 | `data/monetization/full_unlock_rules.tres` (free_slots, free_difficulty_levels, expedition_free) |
-| 전체판을 사면 네 영웅이 바로 | `scripts/progression/hero_unlock.gd` (bought면 순서 규칙 풀림) |
-| 영웅이 열리는 차례 | `data/progression/hero_unlock_order.tres` (순신 → 광개토 → 사임당 → 세종, 첫 전장을 보통으로) |
+| 네 영웅 처음부터 열림 (32, 사용자 12-27) | `data/progression/hero_unlock_order.tres` (`enabled = false`, 첫 승리 전 순신 카드 안내 `first_hint`) |
 | 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
 | 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
 | 끝없는 싸움·적장 사냥은 전부 전체판 (사용자 12-25) | `data/modes/endless.tres`, `data/modes/hunt.tres` |
