@@ -10,6 +10,17 @@ param(
 )
 $ErrorActionPreference = "Continue"
 Set-Location $Proj
+# 추적 안 되는 .gd가 있으면 멈춘다 (12-27: build/의 임시 복사본이 class_name을 겹쳐 선언해 출시 엔진에서 파스 오류). .gdignore·점 폴더 안은 Godot이 안 읽는다.
+$stray = @(git -c core.quotepath=false ls-files --others -- "*.gd" | Where-Object {
+  $parts = $_ -split "/"; $dir = ""; $seen = $true
+  for ($i = 0; $i -lt $parts.Count - 1; $i++) {
+    $dir = if ($dir) { "$dir/$($parts[$i])" } else { $parts[$i] }
+    if ($parts[$i].StartsWith(".") -or (Test-Path (Join-Path $dir ".gdignore"))) { $seen = $false }
+  }
+  $seen
+})
+if ($LASTEXITCODE -ne 0) { throw "gate: git ls-files failed" }
+if ($stray.Count -gt 0) { $stray | ForEach-Object { "  untracked: $_" }; throw "gate: untracked .gd files in the project ($($stray.Count))" }
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force build/gate | Out-Null
 $pck = Join-Path $Proj "build/gate/gate.pck"
@@ -45,6 +56,11 @@ $lall = @(Get-Content $llog -ErrorAction SilentlyContinue)
 $lbad = @($lall | Select-String -Pattern "SCRIPT ERROR|Parse Error|Drawing is only allowed|\[load-all\] FAIL")
 $lsum = @($lall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
 $lcount = if ($lsum.Count -gt 0) { [int]$lsum[0].Matches[0].Groups[1].Value } else { 0 }
+# 구운 pck의 클래스 목록에 res://build·추적 안 되는 경로가 없어야 한다 (12-27)
+$tracked = New-Object "System.Collections.Generic.HashSet[string]"
+git -c core.quotepath=false ls-files -- "*.gd" | ForEach-Object { [void]$tracked.Add("res://$_") }
+$cpaths = @($lall | Select-String -Pattern "\[load-all\] class (res://.+)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() })
+$cbad = @($cpaths | Where-Object { $_.StartsWith("res://build/") -or -not $tracked.Contains($_) })
 # 사건: hansan_allied_barrage는 역사 장면(34a69a6f)으로 한산에서 빠짐 → hansan_teppo_barrage (12-16)
 # 셋째: 판 탐침 — 한산·순신 판에 실제로 들어가 사건을 억지로 일으켜 치는지·스크립트 오류 0인지 (stage_probe.gd, 12-15)
 $probe = Join-Path $PSScriptRoot "stage_probe.gd"
@@ -114,6 +130,9 @@ if ($loadRc -ne 0 -or $lbad.Count -gt 0) {
   $lbad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
   throw "gate: scripts failed to load from exported pck"
 }
+"gate: pck class list " + $cpaths.Count + ", build/untracked paths " + $cbad.Count
+if ($cpaths.Count -lt 100) { throw "gate: pck class list has only $($cpaths.Count) entries (loader did not print it?)" }
+if ($cbad.Count -gt 0) { $cbad | Select-Object -First 8 | ForEach-Object { "  " + $_ }; throw "gate: pck class list has build/ or untracked paths" }
 "gate: stage probe " + $pline + " (exit code " + $probeRc + ")"
 if (-not $probeDone) { throw "gate: stage probe timed out after ${ProbeTimeoutSec}s" }
 if ($probeRc -ne 0 -or -not $pline.EndsWith("result PASS")) {
