@@ -48,7 +48,7 @@ func test_only_foes_on_the_three_lines_are_hit_outside() -> void:
 	assert_array(on.map(_n)).is_equal([1, 1, 1])
 	assert_array([between, behind, past].map(_n)).is_equal([0, 0, 0])
 	assert_int(_n(inside)).is_equal(1)
-	assert_int(int(inside.get_meta(&"raw"))).is_equal(roundi(roundi(q.damage * q.aftershock_ratio) * q.rift_crowd))
+	assert_int(int(inside.get_meta(&"raw"))).is_equal(roundi(roundi(q.damage * q.aftershock_ratio) * q.rift_crowd * q.fill_of(inside)))
 
 
 func test_near_foes_first_and_early() -> void:
