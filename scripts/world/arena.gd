@@ -114,7 +114,7 @@ func apply_theme(t: StageTheme) -> void:
 		map.grade(t.floor_value, t.floor_saturation, t.look)
 		map.texture = tex
 		map.tile_px = t.floor_tile_px if tiled else 0.0
-		map.tint = t.floor_base if tiled else Color.WHITE
+		map.tint = (t.floor_tile_tint if t.floor_tile_tint.a > 0.0 else t.floor_base) if tiled else Color.WHITE
 		map.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if tiled else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
 		map.rect = t.background_rect if t.background_rect.has_area() else rect
 		if map.material:
