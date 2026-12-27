@@ -92,6 +92,9 @@ func setup(d: FlipbookData, dir: Vector2, fit: float) -> void:
 		_mat.set_shader_parameter("use_ramp", d.burn_ramp != null)
 		if d.burn_ramp:
 			_mat.set_shader_parameter("burn_ramp", d.burn_ramp)
+		if d.tone:
+			_mat.set_shader_parameter("use_tone", true)
+			_mat.set_shader_parameter("tone_tex", d.tone)
 		if d.flow:  # 흐름 섞기 (방법 3)
 			_mat.set_shader_parameter("use_flow", true)
 			_mat.set_shader_parameter("flow_tex", d.flow)

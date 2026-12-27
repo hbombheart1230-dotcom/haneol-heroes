@@ -22,6 +22,8 @@ var volley_key: String = ""
 var look: ShotLookData
 ## 그림 배율 (쏜 적 EnemyData.shot_scale, 판정은 그대로).
 var visual_scale: float = 1.0
+## 뒤로 끌리는 전장 원소 붓털의 색 (ShotTrailData.streak_of, 알파 0 = 없음). 그림만.
+var streak := Color(0, 0, 0, 0)
 ## 맞으면 느리게 (발 묶는 화살): 배율·시간, 쏜 적 (버팀 CcGuard 출처).
 var slow: float = 1.0
 var slow_time: float = 0.0

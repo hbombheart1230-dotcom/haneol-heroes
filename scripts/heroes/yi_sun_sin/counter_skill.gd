@@ -49,6 +49,9 @@ extends SkillDef
 @export var follow_after_ratio: float = 0.0
 ## 이어 베기 칼줄이 대장에게 주는 몫 배 (고른 쪽이 대장에게 세게, 졸병 떼에는 follow_after_ratio를 낮춰 서로 다르게).
 @export var follow_boss_k: float = 1.0
+## 이어 베기의 칼자국 그림만 (판정 그대로, 같은 물결 붓): 마지막 획의 굵기 배 (앞 획은 갈수록 굵게, 0 = 끔)와 획마다 번갈아 엇갈리게 기울이는 각(도).
+@export var follow_grow: float = 0.0
+@export var follow_tilt: float = 0.0
 ## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
 ## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
 @export var impact_ahead: float = 0.5
@@ -287,6 +290,11 @@ func draw_stroke(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, last:
 	b = mid + (b - mid) * cut_span_k
 	var w := cut_w * GrowthStep.k(cut_w_by_stage, vfx_level) * (grand_last_k if grand and last else 1.0)
 	var tilt := 0.0
+	if light_follow and follow_grow > 0.0:  # 이어 베기: 뒤따르는 획이 앞 획과 엇갈려 갈수록 굵어지고 마지막이 가장 묵직하다 (같은 붓, 맞는 부채 안)
+		w *= lerpf(1.0, follow_grow, float(k) / float(maxi(cuts - 1, 1)))
+		tilt = deg_to_rad(follow_tilt) * (1.0 if k % 2 == 0 else -1.0)
+		a = mid + (a - mid).rotated(tilt)
+		b = mid + (b - mid).rotated(tilt)
 	if more_gap > 0.0 and k >= base_cuts:
 		tilt = deg_to_rad(more_tilt) * (1.0 if (k - base_cuts) % 2 == 0 else -1.0)
 		a = mid + (a - mid).rotated(tilt)
