@@ -119,7 +119,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var spot := twin_spot(ctx, center, radius_for(c), radius_for(c) * twin_k)
 		if spot.is_finite():
 			_twin_after(ctx, c, center, spot)
-			return open(ctx, c, center, 0.0, true)
+			return open(ctx, c, center, 0.0, spot)
 		else:
 			return open(ctx, c, center, twin_k)
 	return open(ctx, c, center)
@@ -160,8 +160,8 @@ func wide_cards() -> int:
 
 
 ## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 안의 적 모두 펼치지 않은 작은 화폭의 피해(core배)까지 받는다 (가운데만 주면 가장자리는 완성의 감산만 남아 3장보다 약했다, 12-27).
-## away: 작은 화폭이 다른 무리로 갔다 (큰 적만 twin_big_* 만큼 더).
-func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0, away: bool = false) -> TrapRun:
+## away: 다른 무리로 간 작은 화폭의 자리 (큰 적만 twin_big_* 만큼 더, 그 작은 화폭도 맞을 적은 덤 없이).
+func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0, away: Vector2 = Vector2.INF) -> TrapRun:
 	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
@@ -271,7 +271,7 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0, away: bool = false) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0, away: Vector2 = Vector2.INF) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
@@ -283,7 +283,9 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var more := core if not away or StrongestFoe.rank(en) == 0 else big_fill(CanvasSwirl.under(out, r, land))
+		var more := core
+		if away.is_finite() and StrongestFoe.rank(en) > 0 and en.global_position.distance_to(away) > r * twin_k * 0.9:
+			more = big_fill(CanvasSwirl.under(out, r, land))
 		var pl := WaveRake.plan(dmg + roundi(dmg * more), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:

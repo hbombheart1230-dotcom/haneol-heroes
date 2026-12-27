@@ -57,6 +57,7 @@ func test_a_far_twin_never_weakens_a_big_foe(timeout := 300000) -> void:
 		for i in WHO.size():
 			assert_int(int(was[i])).is_greater(0)
 			assert_int(int(now[i])).override_failure_message("난이도 %d %dm%d → 완성, %s: %d → %d" % [st[0], st[1], st[2], WHO[i], was[i], now[i]]).is_greater_equal(floori(int(was[i]) * 0.98))
+		assert_float(float(now[2]) / was[2]).override_failure_message("겹친 자리 대장은 작은 화폭까지 맞으니 덤이 없다: %d → %d" % [was[2], now[2]]).is_less(1.15)
 
 
 ## 대장 하나만 있으면 '풀리는 화폭'은 완성의 덤을 잃는다: 쓸어버리기라 대장에게 약하되 0.7 아래로는 안 내려간다 (메인 12-27).
