@@ -14,12 +14,14 @@ var _land := PackedFloat32Array()  ## 포탄이 닿는 때 (앞 절반 = 차례 
 var _to := PackedVector2Array()
 var _rng := RandomNumberGenerator.new()
 var _ships_mesh: AllyShipMesh
+var _wake: AllyWake
 
 
 func _init(owner_show: AllyShow) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as CraneWingData
 	_ships_mesh = AllyShipMesh.new(owner_show.data)
+	_wake = AllyWake.new(d.wake)
 	_wing = CraneWing.new(owner_show, d)
 	owner_show.add_child(_wing)
 
@@ -92,6 +94,12 @@ func _ships() -> void:
 	var u := show.u
 	var n := d.slots.size() * 2
 	var alpha := 1.0 - smoothstep(lerpf(d.ship_leave.x, d.ship_leave.y, 0.35), d.ship_leave.y, u)
+	_wake.open(_view.size.x)
+	for i in n if alpha > 0.0 else 0:
+		var foot := Vector2(0, _size(i).y * 0.3)
+		var l := CraneWingPlan.leg(d, i)
+		_wake.track(func(t: float) -> Vector2: return _ship(i, t) + foot, l.x - _warn, l.x + l.y - _warn, u, i + 1.0, d.ship_scale[i] * d.ship_width / AllyWake.REF, alpha)
+	show.stamps += _wake.flush(show._cv)
 	_ships_mesh.open()
 	for k in n if alpha > 0.0 else 0:  # 끝 배(위)부터: 아래 배가 앞에 온다
 		var i := (k / 2) if k % 2 == 0 else n - 1 - k / 2
@@ -138,18 +146,45 @@ func _cloud(at: Vector2, size: float, age: float, seed: float) -> void:
 	show._stamp(a.shot_region, at - Vector2(0, s * 0.03), seed * 1.3, Vector2(s, s) * 0.72, c, false)  # 먹빛 속을 흰 덩이로
 
 
+## 포구: 먹 연기 → 붓 불꽃 → 포탄 (같은 그림끼리 이어 그려 묶이게).
 func _guns() -> void:
 	var n := d.slots.size() * 2
-	for j in n * 2:
-		var launch := _land[j] - d.flight
-		var age := show.u - launch
-		if age < 0.0 or age > 1.0:
-			continue
-		var from := _gun(j % n, launch)
-		_shell(from, _to[j], age)
-		_flash(from, (_to[j] - from).normalized(), age, float(j))
-		if j >= n:  # 일제 포: 불을 한 번 더 크게
-			_flash(from, Vector2(-float(CraneWingPlan.ship_of(d, j % n).y), -0.15).normalized(), age, float(j + 3))
+	for pass_no in 3:
+		for j in n * 2:
+			var launch := _land[j] - d.flight
+			var age := show.u - launch
+			if age < 0.0 or age > 1.0:
+				continue
+			var from := _gun(j % n, launch)
+			var big := d.volley_scale if j >= n else 1.0
+			match pass_no:
+				0:
+					_soot(from, (_to[j] - from).normalized(), age, j, big)
+				1:
+					_flame(from, (_to[j] - from).normalized(), age, j, big)
+				_:
+					_shell(from, _to[j], age)
+
+
+## 짧은 붓 불꽃: 확 뻗었다가 가늘어지며 꺼진다. 쏠 때마다 길이·굵기·위아래가 다르다.
+func _flame(at: Vector2, dir: Vector2, age: float, j: int, big: float) -> void:
+	if age >= d.flame_life:
+		return
+	var t := age / d.flame_life
+	var q := UNEVEN[(j * 3 + 1) % UNEVEN.size()] * big
+	var size := d.flame_size * q * Vector2(0.45 + 0.75 * minf(t * 3.0, 1.0), (0.7 + 0.5 * minf(t * 5.0, 1.0)) * (1.0 - 0.55 * t))
+	show._cv.draw_set_transform(at, dir.angle() + (UNEVEN[j % UNEVEN.size()] - 0.95) * 0.5, Vector2(1.0, -1.0 if j % 2 == 0 else 1.0))
+	show._cv.draw_texture_rect(d.flame_tex, Rect2(Vector2(-size.x * 0.12, -size.y * 0.5), size), false, Color(1, 1, 1, 1.0 - t * t))
+	show._cv.draw_set_transform(Vector2.ZERO)
+	show.stamps += 1
+
+
+func _soot(at: Vector2, dir: Vector2, age: float, j: int, big: float) -> void:
+	var t := (age - 0.05) / d.soot.z
+	if t <= 0.0 or t >= 1.0:
+		return
+	var s := lerpf(d.soot.x, d.soot.y, 1.0 - pow(1.0 - t, 2.0)) * UNEVEN[(j * 5) % UNEVEN.size()] * big
+	show._stamp(show.data.puff_region, at + dir * (16.0 + 34.0 * t) - Vector2(0, 26.0 * t), j * AllyShow.GOLDEN, Vector2(s, s * 0.85), Color(d.soot_color, d.soot_color.a * (1.0 - t)), false)
 
 
 ## 포탄: age초 전에 from을 떠나 flight초 뒤 to에 닿는다 (나는 동안만).

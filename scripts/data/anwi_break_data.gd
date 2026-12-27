@@ -11,24 +11,25 @@ extends SetPieceSceneData
 @export var row_hz: float = 2.6
 @export var sail_sway: Vector2 = Vector2(0.06, 0.9)
 
-@export_group("갈라진 물길 (붓 획 두 줄)")
-@export var wake_tex: Texture2D  ## 꼬리는 가늘고 머리에 흰 물마루가 선 붓 획
-@export var wake_width: float = 0.24
-@export var wake_ripple: Vector2 = Vector2(0.03, 1.6)  ## 물길이 굽이치는 폭·물결 수
-@export var wake_time: float = 0.85  ## 뱃머리에서 이만큼(초) 앞까지의 물길이 남는다
+@export_group("갈라진 물길 (흰 거품 획)")
+@export var wake: AllyWakeData
+@export var rows: int = 20  ## 길을 따라 거품을 떨구는 자리 수 (양옆, 가까운 것과 먼 것)
+@export var reach: Vector2 = Vector2(0.1, 0.62)  ## 거품이 밀려나 멈추는 거리: 물 앞의 빠르기로 떠나 저마다 이만큼에서 선다
+@export var dry: Vector2 = Vector2(0.4, 0.75)  ## 마르기까지
+@export var turn: float = 0.55  ## 갈라진 물의 기운 각도 (라디안)
 
 @export_group("물마루 덩이")
 @export var crest: SetPieceCrowdData  ## 한 장 물마루 그림, 낱낱이 따로 솟고 부서진다
 @export var crest_rise: float = 0.12  ## 솟는 시간
-@export var crest_life: Vector2 = Vector2(0.55, 0.9)  ## 부서지기까지 (짧게는, 길게는)
-@export var hero_clear: float = 120.0  ## 영웅 둘레 이만큼(px) 안의 덩이는 몸 아래로
+@export var crest_life: Vector2 = Vector2(0.45, 0.75)  ## 부서지기까지 (짧게는, 길게는)
+@export var hero_clear: float = 120.0  ## 영웅·적장 둘레 이만큼(px) 안의 덩이는 몸 아래로
 
 @export_group("물보라")
 @export var foam_tex: Texture2D  ## 낱장 (3 × 2칸)
 @export var foam_frame: float = 0.06
 @export var bow_foam: float = 0.36  ## 뱃머리 물보라 크기
 @export var break_foam: float = 0.26  ## 덩이가 부서질 때
-@export var leave: Vector2 = Vector2(0.15, 0.55)  ## 큰 타 뒤 물이 걷히는 때
+@export var leave: Vector2 = Vector2(0.35, 0.65)  ## 큰 타 뒤 물이 걷히는 때
 
 
 func painter() -> String:
@@ -40,4 +41,4 @@ func after_time() -> float:
 
 
 func warm_textures() -> Array[Texture2D]:
-	return [wake_tex, crest.tex, foam_tex]
+	return [wake.foam_tex, wake.deep_tex, crest.tex, foam_tex]

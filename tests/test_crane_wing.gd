@@ -133,7 +133,8 @@ func test_wing_draws_whole_scene_then_rests() -> void:
 		wing._physics_process(0.0)
 		await get_tree().process_frame
 		assert_int(show.stamps).override_failure_message("u %.2f" % u).is_greater(0)
-		assert_int(wing._idx.size()).override_failure_message("날개 u %.2f" % u).is_greater(0)
+		if u < -0.5:  # 배가 들어오는 동안 거품을 떨군다
+			assert_int((show._ships._wake as AllyWake).dashes()).override_failure_message("거품 u %.2f" % u).is_greater(4)
 	assert_float(show.after_time()).is_greater_equal((EVENT.show.scene as CraneWingData).ship_leave.y)
 	ev.clock.warn = -1.0
 	ev.strike()

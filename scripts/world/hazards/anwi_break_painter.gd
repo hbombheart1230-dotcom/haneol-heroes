@@ -1,12 +1,11 @@
 extends SetPiecePainter
 ## 안위의 배 (33, AnwiBreakData): 배 한 척이 가로지르고 물마루가 양옆으로 갈라져 나간다. 물길·물마루의 앞은 판정의 획과 같은 때에 그 자리를 지난다.
-## 배·물길은 몸 아래, 물마루 덩이는 적 위 (영웅 둘레만 몸 아래).
-
-const SEGS := 22
+## 배·물길은 몸 아래, 물마루 덩이는 적 위 (영웅·적장 둘레는 몸 아래).
 
 var d: AnwiBreakData
 var _ship: AllyShipMesh
 var _crest: SetPieceCrowd
+var _wake: AllyWake
 var _size := Vector2.ZERO
 var _o := Vector2.ZERO  ## 화면 왼쪽 위
 var _path: SetPieceStroke
@@ -16,6 +15,7 @@ func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = show.data.scene as AnwiBreakData
 	_ship = AllyShipMesh.new(show.data)
+	_wake = AllyWake.new(d.wake)
 	_crest = SetPieceCrowd.new(d.crest, 1_597)
 
 
@@ -26,18 +26,17 @@ func paint(part: int) -> void:
 	_path = sweep().strokes[0]
 	var gone := smoothstep(d.leave.x, d.leave.y, show.u)
 	if part != AllyShow.Part.FIRE:
-		for side: float in [-1.0, 1.0]:
-			_wake(side, 1.0 - gone)
+		_foams(1.0 - gone)
 		_crests(true, 1.0 - gone)
 		_draw_ship()
 	if part != AllyShow.Part.HULL:
 		_crests(false, 1.0 - gone)
 
 
-## 길 위 몫 s에서 때 u에 물 앞이 밀려간 자리 (side = 길의 왼쪽 -1 / 오른쪽 +1).
-func _front(s: float, side: float, u: float) -> Vector2:
-	var far := maxf(u - _pass_u(s), 0.0) / maxf(_path.spread, 0.01) * _size.x
-	return _o + _path.at(s, _size) + _dir(s).orthogonal() * side * far
+## 길 위 몫 s에서 갈라진 물이 age초 뒤 밀려간 자리 (side = 길의 왼쪽 -1 / 오른쪽 +1). 물 앞과 같은 빠르기로 떠나 reach(화면 폭 몫)에서 선다.
+func _slide(s: float, side: float, age: float, far: float) -> Vector2:
+	var out := far * (1.0 - exp(-maxf(age, 0.0) / maxf(far * _path.spread, 0.01)))
+	return _o + _path.at(s, _size) + _dir(s).orthogonal() * side * out * _size.x
 
 
 ## 뱃머리가 길 위 몫 s를 지나는 때.
@@ -49,35 +48,26 @@ func _dir(s: float) -> Vector2:
 	return (_path.at(minf(s + 0.02, 1.0), _size) - _path.at(maxf(s - 0.02, 0.0), _size)).normalized()
 
 
-## 물길 한 줄: 그림의 흰 머리 = 뱃머리, 꼬리 = 먼저 갈라져 멀리 밀려간 곳. 흰 물마루가 바깥쪽.
-func _wake(side: float, alpha: float) -> void:
+## 갈라진 물: 뱃머리가 지난 자리마다 흰 거품 획이 양옆으로 밀려나다 저마다 다른 거리에서 서고, 밖으로 마르며 끊긴다. 사이로 바닥이 비친다.
+func _foams(alpha: float) -> void:
 	var u: float = show.u
-	var head := _path.ratio(u)
-	var tail := _path.ratio(u - d.wake_time)
-	if head - tail < 0.02 or alpha <= 0.0:
-		return
-	var way := PackedVector2Array()
-	for k in SEGS + 1:
-		var s := lerpf(tail, head, float(k) / SEGS)
-		var roll := sin((s * 4.0 * d.wake_ripple.y - u * 1.1 + side * 0.2) * TAU) * (1.0 - float(k) / SEGS)  # 뱃머리에서는 곧고 멀수록 굽이친다
-		way.append(_front(s, side, u) + _dir(s).orthogonal() * roll * d.wake_ripple.x * _size.x)
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	for k in SEGS + 1:
-		var q := float(k) / SEGS
-		var t := (way[mini(k + 1, SEGS)] - way[maxi(k - 1, 0)]).normalized()
-		var n := t.orthogonal() * side * d.wake_width * _size.x * 0.5 * lerpf(0.4, 1.0, smoothstep(0.0, 0.8, q))
-		pts.append_array([way[k] + n, way[k] - n])
-		uvs.append_array([Vector2(q, 0.0), Vector2(q, 1.0)])
-		var c := Color(1, 1, 1, alpha * smoothstep(0.0, 0.2, q))
-		cols.append_array([c, c])
-		if k < SEGS:
-			var o := k * 2
-			idx.append_array([o, o + 1, o + 2, o + 1, o + 3, o + 2])
-	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), d.wake_tex.get_rid())
-	show.stamps += 1
+	_wake.open(_size.x)
+	if alpha > 0.0:
+		for i in d.rows * 4:
+			var side := -1.0 if i % 2 == 0 else 1.0
+			var s := (i / 4 + 0.2 + 0.6 * AllyWake.dice(i, 1.0)) / d.rows
+			var age := u - _pass_u(s)
+			var life := lerpf(d.dry.x, d.dry.y, AllyWake.dice(i, 2.0))
+			if age <= 0.0 or age >= life:
+				continue
+			var half := 0.5 * float((i / 2) % 2)
+			var far := lerpf(d.reach.x, d.reach.y, half + 0.5 * AllyWake.dice(i, 3.0))
+			_wake.dash(_slide(s, side, age, far), _dir(s).rotated(side * d.turn), side, age / life, i, 1.25, alpha)
+	var part := (u - _path.from_u) / maxf(_path.to_u - _path.from_u, 0.01)
+	if part > 0.0 and part < 1.15:
+		var way := _dir(clampf(part, 0.0, 1.0))
+		_wake.deep(_o + _path.at(minf(part, 1.0), _size) - way * d.ship_width * _size.x * 0.55, way, d.ship_width / AllyWake.REF, 1.0)
+	show.stamps += _wake.flush(show._cv)
 
 
 ## 물마루 덩이: 뱃머리가 지난 곳마다 하나씩 솟아 양옆으로 달리다, 저마다 다른 때에 부서져 물보라가 된다.
@@ -85,7 +75,7 @@ func _crests(low: bool, alpha: float) -> void:
 	if alpha <= 0.0:
 		return
 	var u: float = show.u
-	var hero := _hero()
+	var bodies := leads()
 	_crest.open()
 	var broken: Array = []
 	for i in d.crest.count:
@@ -95,13 +85,14 @@ func _crests(low: bool, alpha: float) -> void:
 		var life := lerpf(d.crest_life.x, d.crest_life.y, _crest.phase[i])
 		if age < 0.0:
 			continue
-		var at := _front(s, side, u - 0.02) + _crest.shift[i]
-		if (at.distance_to(hero) < d.hero_clear) != low:
+		var far := lerpf(d.reach.x * 2.0, d.reach.y * 1.6, _crest.phase[(i * 7 + 3) % d.crest.count])
+		var at := _slide(s, side, age, far) + _crest.shift[i]
+		if near_lead(at, bodies, d.hero_clear, d.crest.size.y) != low:
 			continue
 		if age >= life:
 			broken.append([at, age - life, i])
 			continue
-		var up := smoothstep(0.0, d.crest_rise, age) * (1.0 - 0.45 * smoothstep(life * 0.7, life, age))
+		var up := smoothstep(0.0, d.crest_rise, age) * (1.0 - 0.7 * smoothstep(life * 0.6, life, age))
 		up *= 1.0 + 0.12 * sin((u * _crest.pace[i] * 2.2 + _crest.phase[i]) * TAU)
 		var out := _dir(s).orthogonal() * side
 		var lean := clampf(out.y, -0.6, 0.6) * signf(out.x) * 0.5
@@ -146,8 +137,3 @@ func _foam(at: Vector2, age: float, width: float, alpha: float) -> void:
 	var s := width * _size.x
 	show._cv.draw_texture_rect_region(d.foam_tex, Rect2(at - Vector2(s * 0.5, s * 0.7), Vector2(s, s)), Rect2(Vector2(f % 3, f / 3) * cell, cell), Color(1, 1, 1, alpha))
 	show.stamps += 1
-
-
-func _hero() -> Vector2:
-	var p: Node2D = show.ev.host.player if show.ev.host else null
-	return p.global_position if p else Vector2.INF
