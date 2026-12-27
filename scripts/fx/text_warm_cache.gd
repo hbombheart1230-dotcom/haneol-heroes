@@ -1,8 +1,11 @@
 class_name TextWarmCache
 extends RefCounted
 ## 판 시작 글 목록 (TextWarm.texts)을 처음 한 번 센 뒤 user:// 파일에 적어 두고 다음 판부터 읽는다 (32 시작 멈칫:
-## 패 카드 글 폭 세기가 순수 계산인데 PC에서 0.8~1.0초, 늘 같은 결과). 목록 = [글꼴, 글, px, 테두리 px].
-## 열쇠 = 영웅 + 전장 + 화면 폭 + 언어 + 앱 버전 + 패 글 내용 지문 (내보낸 판은 .tres가 .remap이라 파일 지문은 빈 값). 열쇠마다 파일 하나. 파일이 없거나 깨졌거나 열쇠가 다르거나 글꼴이 둘 밖이면 그냥 센다.
+## 패 카드 글 폭·우두머리 글 세기가 순수 계산인데 PC에서 합쳐 ~1초, 늘 같은 결과). 목록 = [글꼴, 글, px, 테두리 px].
+## 열쇠 = 스키마 + 영웅 + 전장 + 화면 폭 + 언어 + 앱 버전 + 패 글 내용 지문 + 느린 몫(패 카드·우두머리 글)을 뺀 나머지 글(기술 이름·물결 제목·크기)의 지문 + 우두머리 이름 목록
+## (내보낸 판은 .tres가 .remap이라 파일 지문은 빈 값). 파일 이름은 영웅·전장·폭·언어만이라 새 판이 같은 파일을 덮어쓴다.
+## 파일이 없거나 깨졌거나 열쇠가 다르거나 글꼴이 둘 밖이면 그냥 센다. 패 카드 글 폭이 기대는 카드 크기·글꼴 상수만 바뀌면 열쇠가 안 변하니 그때는 SCHEMA를 올린다.
+## 우두머리 기술 글만 바뀐 새 빌드는 열쇠가 안 변한다: 빌드마다 application/config/version을 올리거나 SCHEMA를 올릴 것.
 ## 틀린 목록이 남아도 예열 글자가 모자라 첫 글자 그릴 때 잠깐 멈칫할 뿐이다 (그림·동작은 목록에 안 기댄다).
 
 const DIR := "user://text_warm"
@@ -21,8 +24,14 @@ static func key_of(hero: HeroData, stage: StageTheme, view_w: float) -> String:
 			continue
 		for u in pool.upgrades:
 			parts.append("%s|%s|%s|%s|%s|%s" % [u.id, u.title, u.description, u.line, u.word, u.who])
+	var rest := TextWarm.texts(hero, stage, view_w, true)  # 느린 몫(패 카드·우두머리 글)만 뺀 나머지(기술 이름·물결 제목·글자 크기 등, ~30ms)의 지문
+	var rest_ids := PackedStringArray()
+	for b: Variant in TextWarm.bosses(stage):  # 우두머리는 이름 목록만 (그 글 자체를 세면 캐시 이득이 사라진다)
+		rest_ids.append(String((b as Object).get(&"id")) if b is Object else "")
+	for t: Array in rest:
+		rest_ids.append("%s|%s|%s" % [t[1], t[2], t[3]])
 	return "%d|%s|%s|%d|%s|%s|%d" % [SCHEMA, hero.id, stage.id, int(view_w), TranslationServer.get_locale(),
-		ProjectSettings.get_setting("application/config/version", ""), "\n".join(parts).hash()]
+		ProjectSettings.get_setting("application/config/version", ""), "\n".join(parts).hash() ^ "\n".join(rest_ids).hash()]
 
 
 static func file_of(key: String) -> String:
