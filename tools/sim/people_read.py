@@ -2,6 +2,7 @@
 """봇 25 기록을 사람 단위로 읽는다 (player_panel.md 37절). pair_run.gd의 gdunit-scripts.txt 여럿을 한꺼번에 준다.
   python -I -X utf8 tools/sim/people_read.py pair <바탕 갈래> <바꾼 갈래> <기록...>   같은 사람 짝 차이, 맞은 것의 갈래, 진 판의 마지막
   python -I -X utf8 tools/sim/people_read.py stage <갈래> <기록...>                    전장마다·무리마다 이긴 몫 (윌슨 95% 폭)
+  python -I -X utf8 tools/sim/people_read.py cross <갈래> <영웅 둘,> <전장 둘,> <기록...>   영웅 × 전장 네 칸: 영웅 몫 · 전장 몫 · 어울림 (둘째 − 첫째)
 폭은 사람마다의 값 하나씩으로 셈한 95% (t). 스물네 사람은 봇의 버릇 묶음이지 이용자의 표본이 아니다."""
 import json, math, os, re, sys
 from collections import Counter, defaultdict
@@ -147,9 +148,28 @@ def stage(arm, games, errs):
         print("  %s 진 판 %d, 진 자리 %s, 사람 %s" % (s, len(lost), dict(Counter(x["died"] for x in lost)), sorted((NAMES[x["group"]], x["who"]) for x in lost)))
 
 
+def cross(arm, heroes, stages, games, errs):
+    cell = {(h, s): {x["who"]: x for k, x in games[arm].items() if k[1] == h and k[0] == s} for h in heroes for s in stages}
+    who = sorted(set.intersection(*[set(v) for v in cell.values()]))
+    print("오류 %d, 네 칸을 다 한 사람 %d" % (len(errs), len(who)))
+    print("| 영웅 | 전장 | 이김 | 판 점수 | 피해/분 |\n|---|---|---|---|---|")
+    for (h, s), v in cell.items():
+        print("| %s | %s | %d/%d | %.2f (%.2f~%.2f) | %.0f (%.0f~%.0f) |" % (h, s, sum(x["win"] for x in v.values()), len(v), *ci([x["score"] for x in v.values()]), *ci([x["dpm"] for x in v.values()])))
+    (a, b), (p, q) = heroes, stages
+    for m, name in (("score", "판 점수"), ("dpm", "피해/분")):
+        g = lambda h, s, w: cell[h, s][w][m]
+        for label, f in (("영웅 몫", lambda w: (g(b, p, w) - g(a, p, w) + g(b, q, w) - g(a, q, w)) / 2), ("전장 몫", lambda w: (g(a, q, w) - g(a, p, w) + g(b, q, w) - g(b, p, w)) / 2),
+                ("어울림", lambda w: g(b, q, w) - g(a, q, w) - g(b, p, w) + g(a, p, w))):
+            d = [f(w) for w in who]
+            c, loo = ci(d), [mean(d[:i] + d[i + 1:]) for i in range(len(d))]
+            print("  %s %s %+.2f (%+.2f~%+.2f) %s, 한 사람 빼면 %+.2f~%+.2f" % (name, label, *c, "가림" if c[1] > 0 or c[2] < 0 else "모름", min(loo), max(loo)))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "pair":
         pair(sys.argv[2], sys.argv[3], *load(sys.argv[4:]))
+    elif sys.argv[1] == "cross":
+        cross(sys.argv[2], sys.argv[3].split(","), sys.argv[4].split(","), *load(sys.argv[5:]))
     else:
         stage(sys.argv[2], *load(sys.argv[3:]))
