@@ -22,7 +22,8 @@ extends SetPieceSceneData
 @export var crest: SetPieceCrowdData  ## 한 장 물마루 그림, 낱낱이 따로 솟고 부서진다
 @export var crest_rise: float = 0.12  ## 솟는 시간
 @export var crest_life: Vector2 = Vector2(0.45, 0.75)  ## 부서지기까지 (짧게는, 길게는)
-@export var hero_clear: float = 120.0  ## 영웅·적장 둘레 이만큼(px) 안의 덩이는 몸 아래로
+@export var foam_size: float = 2.1  ## 거품 획 크기 (AllyWake 대비)
+@export var hero_clear: float = 200.0  ## 영웅·적장 옆 (덩이 반 폭까지) 이만큼(px) 안의 덩이는 몸 아래로
 
 @export_group("물보라")
 @export var foam_tex: Texture2D  ## 낱장 (3 × 2칸)

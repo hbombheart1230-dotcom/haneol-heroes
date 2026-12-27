@@ -12,10 +12,10 @@ script = ExtResource("2_c")
 tex = ExtResource("4_p")
 cells = Vector2i(1, 1)
 frames = 1
-count = 30
+count = 46
 size = Vector2(210, 100)
 foot = Vector2(0.6, 0.85)
-uneven_size = 0.3
+uneven_size = 0.45
 uneven_fps = 0.3
 uneven_at = Vector2(22, 22)
 

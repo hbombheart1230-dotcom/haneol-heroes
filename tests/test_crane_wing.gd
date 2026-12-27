@@ -134,7 +134,7 @@ func test_wing_draws_whole_scene_then_rests() -> void:
 		await get_tree().process_frame
 		assert_int(show.stamps).override_failure_message("u %.2f" % u).is_greater(0)
 		if u < -0.5:  # 배가 들어오는 동안 거품을 떨군다
-			assert_int((show._ships._wake as AllyWake).dashes()).override_failure_message("거품 u %.2f" % u).is_greater(4)
+			assert_int((show._ships._froth as AllyWake).dashes()).override_failure_message("거품 u %.2f" % u).is_greater(4)
 	assert_float(show.after_time()).is_greater_equal((EVENT.show.scene as CraneWingData).ship_leave.y)
 	ev.clock.warn = -1.0
 	ev.strike()
@@ -178,6 +178,13 @@ func test_felled_soldier_flies_where_the_sweep_pushes() -> void:
 		assert_bool(e.health.is_alive()).is_false()
 		assert_vector(e.last_hit_dir()).is_equal_approx(dir if dir != Vector2.ZERO else from_hero, Vector2.ONE * 0.01)
 		assert_bool(e.has_meta(EnemyDamage.BLOW)).is_false()
+	# 영웅이 방금 친 기억이 남아 있어도 (HitBlow) 쓸기에 맞는 동안은 민 쪽이 먼저
+	var m := _enemy(Vector2(0, -200))
+	HitBlow.set_side(1, Vector2(0, 100), m)
+	assert_bool(HitBlow.mine(m)).is_true()
+	m.set_meta(EnemyDamage.BLOW, Vector2.RIGHT)
+	assert_bool(HitBlow.mine(m)).is_false()
+	HitBlow.clear()
 
 
 ## 정예·적장이 묶이는 시간은 예전 장면(0.8초의 절반)보다 길지 않다.

@@ -62,7 +62,7 @@ func _foams(alpha: float) -> void:
 				continue
 			var half := 0.5 * float((i / 2) % 2)
 			var far := lerpf(d.reach.x, d.reach.y, half + 0.5 * AllyWake.dice(i, 3.0))
-			_wake.dash(_slide(s, side, age, far), _dir(s).rotated(side * d.turn), side, age / life, i, 1.25, alpha)
+			_wake.dash(_slide(s, side, age, far), _dir(s).rotated(side * d.turn), side, age / life, i, d.foam_size, alpha)
 	var part := (u - _path.from_u) / maxf(_path.to_u - _path.from_u, 0.01)
 	if part > 0.0 and part < 1.15:
 		var way := _dir(clampf(part, 0.0, 1.0))

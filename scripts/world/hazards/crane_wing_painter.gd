@@ -14,14 +14,14 @@ var _land := PackedFloat32Array()  ## 포탄이 닿는 때 (앞 절반 = 차례 
 var _to := PackedVector2Array()
 var _rng := RandomNumberGenerator.new()
 var _ships_mesh: AllyShipMesh
-var _wake: AllyWake
+var _froth: AllyWake
 
 
 func _init(owner_show: AllyShow) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as CraneWingData
 	_ships_mesh = AllyShipMesh.new(owner_show.data)
-	_wake = AllyWake.new(d.wake)
+	_froth = AllyWake.new(d.wake)
 	_wing = CraneWing.new(owner_show, d)
 	owner_show.add_child(_wing)
 
@@ -94,12 +94,12 @@ func _ships() -> void:
 	var u := show.u
 	var n := d.slots.size() * 2
 	var alpha := 1.0 - smoothstep(lerpf(d.ship_leave.x, d.ship_leave.y, 0.35), d.ship_leave.y, u)
-	_wake.open(_view.size.x)
+	_froth.open(_view.size.x)
 	for i in n if alpha > 0.0 else 0:
 		var foot := Vector2(0, _size(i).y * 0.3)
 		var l := CraneWingPlan.leg(d, i)
-		_wake.track(func(t: float) -> Vector2: return _ship(i, t) + foot, l.x - _warn, l.x + l.y - _warn, u, i + 1.0, d.ship_scale[i] * d.ship_width / AllyWake.REF, alpha)
-	show.stamps += _wake.flush(show._cv)
+		_froth.track(func(t: float) -> Vector2: return _ship(i, t) + foot, l.x - _warn, l.x + l.y - _warn, u, i + 1.0, d.ship_scale[i] * d.ship_width / AllyWake.REF, alpha)
+	show.stamps += _froth.flush(show._cv)
 	_ships_mesh.open()
 	for k in n if alpha > 0.0 else 0:  # 끝 배(위)부터: 아래 배가 앞에 온다
 		var i := (k / 2) if k % 2 == 0 else n - 1 - k / 2
