@@ -66,7 +66,8 @@ static func velocity_of(e: Enemy) -> Vector2:
 		e.move_speed * d.beside_speed * e.speed_scale(), CommanderSpacing.data())  # 영웅을 뚫지 않고 둘러 간다
 
 
-## 대장의 side 쪽 곁자리. 거기서는 못 치면 (너무 멀거나, 화면 끝이거나, 벽에 눌려 대장과 겹침) INF: 제 걸음대로 (끼어드는 횟수를 줄이지 않게).
+## 대장의 side 쪽 곁자리. 대장이 멀리 물러나 있어 곁에서는 안 닿으면, 닿는 거리에서 대장 앞으로 나선 자리 (대장과 영웅 사이, 12-27 영상).
+## 거기서도 못 치면 (화면 끝이거나, 벽에 눌려 대장과 겹침) INF: 제 걸음대로 (끼어드는 횟수를 줄이지 않게).
 static func place(sp: EnemySpawner, boss: Enemy, e: Enemy, hero: Vector2, side: float, d: BossEscortData) -> Vector2:
 	var want := spot(boss.global_position, hero, side, 1.0) - boss.global_position
 	var gap := CommanderFormation.gap_of(e, boss)  # 적장끼리 몸을 벌리는 자리(타원) 밖 — 안이면 서로 밀어 떤다
@@ -75,7 +76,13 @@ static func place(sp: EnemySpawner, boss: Enemy, e: Enemy, hero: Vector2, side: 
 		far = maxf(far, 1.03 / maxf((want / gap).length(), 0.001))
 	var at := boss.global_position + want * far
 	var src := BossEscort.source_of(e, d)
-	if src == null or sp.bounded(at).distance_to(at) > d.beside_near or at.distance_to(hero) > BossEscort.reach_of(src) * 0.9 \
+	if src == null:
+		return Vector2.INF
+	var reach := BossEscort.reach_of(src)
+	if at.distance_to(hero) > reach * 0.9:
+		var off := boss.global_position - hero
+		at = hero + CommanderFormation.beside(off.normalized().rotated(-side * 0.02) * reach * d.front_at, off, gap * 1.03, Vector2.INF, 0.0)
+	if sp.bounded(at).distance_to(at) > d.beside_near or at.distance_to(hero) > reach * 0.95 \
 			or FightSense.on_screen(sp, at, d.edge) == 0:
 		return Vector2.INF
 	return at

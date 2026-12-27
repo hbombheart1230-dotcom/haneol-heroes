@@ -34,6 +34,8 @@ extends Resource
 @export var beside_gap: float = 26.0
 @export var beside_near: float = 14.0
 @export var beside_speed: float = 1.25
+## 대장이 멀리 있을 때 앞으로 나서는 거리 (영웅에서, 치는 거리의 몫).
+@export var front_at: float = 0.8
 ## 호위가 칠 때 대장이 그 줄에서 비켜서는 거리(px)와 빠르기 배율.
 @export var yield_px: float = 80.0
 @export var yield_speed: float = 1.6

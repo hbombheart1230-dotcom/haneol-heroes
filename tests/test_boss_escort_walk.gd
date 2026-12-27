@@ -105,11 +105,17 @@ func test_every_escort_really_walks_to_its_commander() -> void:
 		assert_float(near).override_failure_message("%s 영웅을 뚫는다 %.0f" % [id, near]).is_greater(40.0)
 
 
-## 대장이 멀어 곁에서는 닿지 않으면 가지 않는다 (끼어드는 횟수가 줄지 않게).
-func test_no_walk_when_the_spot_can_not_reach_the_hero() -> void:
-	player.global_position = Vector2(0, 5000)
-	BossEscortWalk.call_over(e, b, now)
-	assert_bool(BossEscortWalk.velocity_of(e) == Vector2.INF).is_true()
+## 대장이 멀리 물러나 있으면 (연타 뒤) 칼이 닿는 거리에서 대장 앞으로 나선다: 대장 쪽에 서고, 대장과 안 겹친다.
+func test_the_escort_steps_out_in_front_of_a_far_commander() -> void:
+	var reach := BossEscort.reach_of(BossEscort.source_of(e, d))
+	for far: float in [reach + 20.0, reach + 100.0, reach + 250.0]:
+		player.global_position = Vector2(0, far)
+		for side: float in [1.0, -1.0]:
+			var at := BossEscortWalk.place(sp, b, e, player.global_position, side, d)
+			assert_bool(at != Vector2.INF).override_failure_message("대장까지 %.0f" % far).is_true()
+			assert_float(at.distance_to(player.global_position)).is_less(reach * 0.95 + 0.01)
+			assert_float(absf((at - player.global_position).angle_to(Vector2.UP))).is_less(1.0)
+			assert_float(((at - b.global_position) / CommanderFormation.gap_of(e, b)).length()).is_greater(0.99)
 
 
 func test_the_boss_steps_off_the_line_and_waits() -> void:
