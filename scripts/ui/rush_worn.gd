@@ -168,6 +168,7 @@ func _draw() -> void:
 	var col_w := minf((vp.x - 40.0) / cols, 340.0)
 	var left := (vp.x - col_w * cols) * 0.5
 	var per := ceili(float(list.size()) / cols)
+	var frames := InkBatch.new()  # 줄마다 고르는 화면과 같은 등급 색 테 (12-27)
 	for i in list.size():
 		var e: Dictionary = list[i]
 		var r := Rect2(left + (i / per) * col_w, 250.0 + (i % per) * ROW_H, col_w - 8.0, ROW_H - 8.0)
@@ -178,6 +179,7 @@ func _draw() -> void:
 		InkPaint.wash_rect(self, r, Color(0.05, 0.05, 0.07, 0.85 * k))
 		var ir := Rect2(r.position + Vector2(8, 8), Vector2.ONE * (r.size.y - 16.0))
 		var u: UpgradeDef = e["def"]
+		UpgradeCardFrame.add(frames, r, Color.TRANSPARENT, Color(CardTierData.get_default().color_of(CardTier.of(u, bool(e["major"]) and not FormPairArt.special(u), null)), k))
 		if FormPairArt.draw(self, b, u, ir, k):
 			pass
 		elif e["icon"]:
@@ -196,4 +198,5 @@ func _draw() -> void:
 			var tag := "변형" if FormPairArt.is_form(u) else ("짝" if FormPairArt.is_pair(u) else "큰 패")
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.fit_px(UiStyle.BODY_FONT, tag, 18, 56.0), Color(CardTier.tint(u, UiStyle.GOLD) if FormPairArt.special(u) else UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
+	frames.flush(self)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)

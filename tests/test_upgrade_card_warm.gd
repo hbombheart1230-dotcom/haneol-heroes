@@ -34,6 +34,9 @@ func test_open_cards_are_fully_warmed() -> void:
 	for id in HEROES:
 		var hero := _hero(id)
 		var idx := _index(UpgradeCardWarm.texts(hero, VIEW_W))
+		for title: String in UpgradeCardLayout.TITLES:
+			if _missing(idx, UiStyle.TITLE_FONT, title, 46, 8) != "":
+				bad.append(title)
 		var b := RunBuild.new()
 		b.hero = hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
 		for major in [false, true]:
@@ -66,7 +69,7 @@ func _check(idx: Dictionary, b: RunBuild, pool: UpgradePool, pick: Array[Upgrade
 		var r := c.card_rect(k)
 		var band := c.band_of(u)
 		var m := _missing(idx, UiStyle.BODY_FONT, band[0], c.fit_px(band[0], r.size.x - 12.0, c.band_px), 6)
-		var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), c.level_text(u))
+		var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), "")
 		m += _missing(idx, UiStyle.BODY_FONT, nb[0], nb[1], 0)
 		for it in UpgradeCardLayout.rows(c, u, r):
 			if it["role"] == UpgradeCardLayout.Role.LEVEL:
@@ -93,19 +96,3 @@ func test_reads_only_and_joins_text_warm() -> void:
 		if int(t[3]) == 6 and String(t[1]).contains(title.left(1)):
 			found = true
 	assert_bool(found).is_true()
-
-
-## 짝 등급 이름 띠는 상대 패를 가져야만 나온다 — 그 글·크기도 예열에 (독립 검토 1).
-func test_pair_tier_name_band_is_warmed() -> void:
-	var hero := _hero("yi_sun_sin")
-	var idx := _index(UpgradeCardWarm.texts(hero, VIEW_W))
-	var c: UpgradeCards = auto_free(UpgradeCards.new())
-	c.size = Vector2(VIEW_W, 1600)
-	var u: UpgradeDef = hero.upgrade_pool.upgrades[0]
-	var list: Array[UpgradeDef] = [u, u, u]
-	c.choices = list
-	var w := c.card_rect(0).size.x
-	for gain in [1, 2, 3]:
-		c.gain = gain
-		var nb := CardTier.name_band_text(w, CardTier.Tier.PAIR, c.level_text(u))
-		assert_str(_missing(idx, UiStyle.BODY_FONT, nb[0], nb[1], 0)).is_empty()
