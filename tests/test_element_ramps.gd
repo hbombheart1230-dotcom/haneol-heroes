@@ -69,6 +69,10 @@ func test_shader_reads_the_same_number_of_rows() -> void:
 	assert_int(code.count("vcol.b * ")).is_equal(2)
 	assert_int(code.count("(row + 0.5) / " + n)).is_equal(2)
 	assert_int(code.count("(row + 0.5) / ")).is_equal(2)
+	# 군대 줄부터 띠 색만, 새 원소 줄(NEW의 첫 칸)부터 칠하는 차례를 그림 밝기로 (밝은 띠가 늦게 칠해지지 않게)
+	assert_int(code.count("row >= %d.0;" % (VfxRamp.ARMY_SLOT * 2))).is_equal(1)
+	var first := load("res://data/vfx/ramp/element_%s.tres" % NEW[0]) as VfxRamp
+	assert_int(code.count("army && row >= %d.0)" % (first.slot * 2))).is_equal(1)
 
 
 ## 정점 색은 32비트로 넘어간다: 모든 띠·감김에서 셰이더와 같은 식이 같은 줄과 감김을 찾는다.

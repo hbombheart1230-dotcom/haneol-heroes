@@ -126,6 +126,9 @@ void fragment() {
 		float pr = vcol.a;
 		if (reveal_paint > 0.0) {
 			float rank = smoothstep(0.08, 0.75, dot(col, vec3(0.299, 0.587, 0.114)));  // 짙은 먹 → 색 → 밝은 빛
+			if (army && row >= 24.0) {  // 새 원소 띠(칸 12~): 띠 색이 밝아도 늦게 칠해지지 않게 그림 밝기로 차례 (군대 띠와 같은 빠르기, 12-27)
+				rank = smoothstep(0.0, 1.1, dot(t.rgb, vec3(0.299, 0.587, 0.114)));
+			}
 			if (reveal_paper_first) {  // 한지 → 먹 선 → 색 (그림 원래 색으로)
 				float mx = max(t.r, max(t.g, t.b));
 				float sat = (mx - min(t.r, min(t.g, t.b))) / max(mx, 0.001);

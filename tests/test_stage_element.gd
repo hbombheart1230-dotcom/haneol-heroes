@@ -113,4 +113,5 @@ func test_every_boss_stage_has_its_boss_element() -> void:
 		if own:
 			assert_str(String(own.element)).is_not_empty()
 			assert_str(String(st.element.element)).override_failure_message(f).is_equal(String(own.element))
+		assert_object(st.element.move_ramp).override_failure_message(f + " 색 띠 없음").is_not_null()  # 띠가 없으면 공용 기술 그림이 군대 색으로 남는다
 	assert_int(seen.size()).override_failure_message("대장 전장 %s" % seen).is_equal(12)
