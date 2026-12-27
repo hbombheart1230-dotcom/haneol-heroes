@@ -7,7 +7,7 @@ const LIFE := 0.42
 const LENGTH := 460.0
 const SNAP := preload("res://data/vfx/bow_snap.tres")
 const SNAP_LIFE := 0.2
-const SNAP_RUN := 130.0
+const SNAP_RUN := 110.0
 const ALPHA := 1.4  ## 짧게 한 번이라 흐르는 바람보다 진하게
 
 var look: BossWindLookData
@@ -32,12 +32,12 @@ static func add(parent: Node, d: BossWindLookData, at: Vector2, along: Vector2) 
 	return v
 
 
-## 활을 쏜 정예·중장의 손: 결정·연기 대신 이것만 그리고 true (원소는 화살과 맞는 자리에서만). 대장·조총·표창은 false.
+## 활을 쏜 정예·중장의 손: 결정·연기 대신 이것만 그리고 true (원소는 화살과 맞는 자리에서만). 대장·조총·표창·활 없는 정예는 false.
 static func snap(e: Enemy, d: EnemyAttackData, tip: Vector2) -> bool:
-	if e == null or e.data == null or e.data.is_boss or d == null or not TroopHitFx.is_archer(d):
+	if e == null or e.data == null or e.data.is_boss or e.data.no_bow or d == null or not TroopHitFx.is_archer(d):
 		return false
 	var aim := e.attack.aim_dir if e.attack.aim_dir != Vector2.ZERO else Vector2.DOWN
-	var v := add(Feedback.instance.fx if Feedback.instance else null, SNAP, tip + aim * SNAP_RUN * 0.4, aim)
+	var v := add(Feedback.instance.fx if Feedback.instance else null, SNAP, tip + aim * SNAP_RUN * 0.12, aim)
 	if v:
 		v.life = SNAP_LIFE
 		v.run = SNAP_RUN
