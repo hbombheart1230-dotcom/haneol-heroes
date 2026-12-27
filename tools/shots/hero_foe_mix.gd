@@ -1,6 +1,6 @@
 extends SceneTree
 ## 한산: 순신 기술과 적 바람이 한 화면에 겹친 순간 (12-27 사용자 "순신이랑 적 스킬 색이나 모양이 좀 많이 비슷하던데… 특히 한산").
-## 같은 장면을 색 벌마다: old = 지금 게임 / sand = 누런 모래 / ash = 먹잿빛. 와키와 정예의 치는 순간을 맞추고 그 직전에 순신이 기술을 쓴다.
+## 같은 장면을 색 벌마다: now = 지금 게임 (먹잿빛, 12-28 고름) / old = 12-28까지의 옥빛 (now 다음에). 와키와 정예의 치는 순간을 맞추고 그 직전에 순신이 기술을 쓴다.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/hero_foe_mix.gd -- <out> [벌 …]   → <벌>_<장면>_<칸>.jpg
 ## 벌 대신 전장:영웅 (예 noryang_1598:yi_sun_sin) 하나 = 그 전장 대장·중장과 그 영웅 (색 벌 없음, 헷갈리는 짝 훑기).
 
@@ -9,7 +9,11 @@ const LEAD := 0.12  ## 치는 순간 영웅 옆에 뜨는 희끄무레한 초승
 const SCENES := [
 	{"slot": SkillCaster.Slot.COUNTER, "boss": "duel_combo1", "elite": ["waegun_elite", 3], "at": Vector2(120, -110), "by": Vector2(-150, -40), "lead": 0.12},
 	{"slot": SkillCaster.Slot.DASH, "boss": "duel_combo2", "elite": ["waegun_elite", 3], "at": Vector2(130, -120), "by": Vector2(-160, -60), "lead": 0.1},
-	{"slot": SkillCaster.Slot.CHARGE, "boss": "beat_wind_sweep", "elite": ["waegun_captain", 0], "at": Vector2(150, -230), "by": Vector2(-150, 60), "lead": 0.3}]
+	{"slot": SkillCaster.Slot.CHARGE, "boss": "beat_wind_sweep", "elite": ["waegun_captain", 0], "at": Vector2(150, -230), "by": Vector2(-150, 60), "lead": 0.3},
+	{"slot": SkillCaster.Slot.COUNTER, "boss": "read_pull", "elite": ["waegun_elite", 3], "at": Vector2(130, -260), "by": Vector2(-150, -40), "lead": 0.12},
+	{"slot": SkillCaster.Slot.DASH, "boss": "chain_cut1", "elite": ["waegun_captain", 0], "at": Vector2(130, -200), "by": Vector2(-150, 40), "lead": 0.1},
+	{"slot": SkillCaster.Slot.COUNTER, "boss": "commit_dash", "elite": ["waegun_captain", 0], "at": Vector2(120, -260), "by": Vector2(-150, 40), "lead": 0.12},
+	{"slot": SkillCaster.Slot.TAP, "boss": "", "frenzy": true, "elite": ["waegun_elite", 3], "at": Vector2(120, -230), "by": Vector2(-150, -40), "lead": 0.12}]
 
 
 func _initialize() -> void:
@@ -46,7 +50,7 @@ func _run() -> void:
 		print("MIX done")
 		quit()
 		return
-	for look in (a.slice(1) if a.size() > 1 else PackedStringArray(["old", "sand", "ash"])):
+	for look in (a.slice(1) if a.size() > 1 else PackedStringArray(["now"])):
 		_wear(look)
 		for k in SCENES.size():
 			await _scene(main, sp, hero, spot, SCENES[k], "%s/%s_%d" % [a[0], look, k])
@@ -57,26 +61,24 @@ func _run() -> void:
 const OLD_RAMP := [Color(0.075, 0.095, 0.11), Color(0.5, 0.61, 0.65), Color(0.5, 0.61, 0.65), Color(0.77, 0.85, 0.88), Color(0.94, 0.97, 0.98), Color.WHITE]
 
 
-## 색 벌을 입힌다: old = 12-28까지의 옥빛, sand·ash = hansan_tone_<이름> (모양·자리·시간은 같다). 띠 자료 하나(hansan_tone)만 바꾼다.
+## 색 벌을 입힌다: now = 자료 그대로, old = 12-28까지의 옥빛 (모양·자리·시간은 같다).
 func _wear(look: String) -> void:
-	var old := look == "old"
+	if look != "old":
+		return
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
-	fx.element = load("res://data/vfx/element/waki_%s.tres" % ("wind" if old else "dry"))
-	fx.core_color = Color(0.85, 0.95, 1) if old else Color(0.8, 0.765, 0.71)
+	fx.element = load("res://data/vfx/element/waki_wind.tres")
+	fx.core_color = Color(0.85, 0.95, 1)
 	fx.link_color = Color(fx.core_color, 0.9)
 	for v: SkillVfxData in fx.flip_swap.values():
-		v.flip_cue = load("res://data/vfx/flipbook/waki_gale%s_cue.tres" % ("" if old else "_dry"))
-	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_%s_troop.tres" % ("wind" if old else "dry"))
-	var tone := load("res://data/vfx/ramp/hansan_tone.tres") as Gradient
-	if not old:
-		tone.colors = (load("res://data/vfx/ramp/hansan_tone_%s.tres" % look) as Gradient).colors
+		v.flip_cue = load("res://data/vfx/flipbook/waki_gale_cue.tres")
+	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_wind_troop.tres")
 	var was := Gradient.new()
 	was.offsets = PackedFloat32Array([0, 0.08, 0.35, 0.62, 0.85, 1])
 	was.colors = PackedColorArray(OLD_RAMP)
 	var img := VfxRamp.atlas().get_image()
 	for x in VfxRamp.ATLAS_W:
 		for y in 2:
-			img.set_pixel(x, 38 + y, (was if old else tone).sample(float(x) / (VfxRamp.ATLAS_W - 1)))
+			img.set_pixel(x, 38 + y, was.sample(float(x) / (VfxRamp.ATLAS_W - 1)))
 	VfxRamp.atlas().update(img)
 	EnemyAttackFx._tinted.clear()
 	BossElementFx._marks.clear()
@@ -104,6 +106,13 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 		_keep(hero, boss, foe, spot, s)
 		await process_frame
 	var ba: EnemyAttackData = s["boss"] if s["boss"] is EnemyAttackData else _find(bd, String(s["boss"]))
+	if s.get("frenzy", false):  # 광폭: 기운을 두르고 광폭 새 기술
+		BossFrenzy.check(boss, 0.01)
+		ba = BossFrenzySkill.built(BossFrenzySkill.data_of(boss), boss)
+		for i in 90:
+			paused = false
+			_keep(hero, boss, foe, spot, s)
+			await process_frame
 	var fa: EnemyAttackData = null
 	for x: EnemyAttackData in _all(foe.data):
 		if x.kind == int(s["elite"][1]):

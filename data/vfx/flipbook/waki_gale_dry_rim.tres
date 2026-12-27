@@ -15,6 +15,6 @@ size_px = 760.0
 fit_k = 1.0
 rotate_with_dir = false
 flip_when_left = false
-modulate = Color(0.6, 0.55, 0.48, 0.85)
+modulate = Color(0.565, 0.553, 0.54, 0.85)
 z_index = -1
 erode_from = 0.35

@@ -66,3 +66,23 @@ func test_one_file_holds_the_colour() -> void:
 	for c in tone.colors:  # 순백·옥색·쪽빛 없음
 		assert_float(c.r).is_less(0.95)
 		assert_float(c.b).is_less_equal(c.r + 0.01)
+
+
+## 띠를 안 거치는 색(띠 표시·광폭 기운·고리·사슬·필살 빛·번짐)도 누런 기·푸른 기 없는 먹잿빛 (사용자 12-28: 모래색이 남아 있었다).
+func test_colours_outside_the_ramp_are_ash_too() -> void:
+	var seen := 0
+	for path in ["res://data/vfx/band/waki.tres", "res://data/vfx/element/frenzy/waki_dry.tres", "res://data/vfx/element/waki_dry.tres",
+			"res://data/vfx/element/waki_dry_troop.tres", "res://data/vfx/enemy/waki_fx.tres", "res://data/vfx/enemy/waki_chain_bite.tres",
+			"res://data/enemies/frenzy_skill/waki.tres", "res://data/vfx/flipbook/waki_gale_dry_rim.tres"]:
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			var at := line.find(" = Color(")
+			if at < 0:
+				continue
+			var c := str_to_var(line.substr(at + 3)) as Color
+			if line.begins_with("dust_tint") or line.begins_with("cut_tint") or line.begins_with("mark_tint"):  # 푸른 기가 있는 그림에 곱하는 색: 곱한 뒤가 먹잿빛
+				c = Color(c.r * 0.70, c.g * 0.789, c.b * 0.775)
+			seen += 1
+			assert_float(maxf(maxf(c.r, c.g), c.b) - minf(minf(c.r, c.g), c.b)).override_failure_message("%s %s" % [path, line]).is_less(0.04)
+	assert_int(seen).is_greater(40)
+	var blow := (load("res://data/combat/boss_frame_vfast.tres") as Resource).get("pilsal_blow_light") as Color
+	assert_float(blow.r - blow.b).is_less(0.04)

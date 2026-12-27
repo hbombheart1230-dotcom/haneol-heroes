@@ -1,6 +1,6 @@
 [gd_resource type="Gradient" format=3]
 
-; 한산 바람 색 — 와키·중장·정예·소용돌이가 모두 이 파일 하나를 본다. 고른 쪽(hansan_tone_sand / hansan_tone_ash)의 colors를 여기 옮기면 끝 (어두운 곳 → 밝은 곳)
+; 한산 바람 색 = 먹잿빛 (사용자 12-28 고름) — 와키·중장·정예·소용돌이가 모두 이 파일 하나를 본다 (어두운 곳 → 밝은 곳). 띠를 안 거치는 색(띠 표시·광폭 기운·먼지·사슬)도 이 식구: test_wind_recolour
 [resource]
 offsets = PackedFloat32Array(0, 0.1, 0.72, 0.98, 1)
 colors = PackedColorArray(0.07, 0.07, 0.075, 1, 0.245, 0.243, 0.243, 1, 0.365, 0.36, 0.36, 1, 0.60, 0.59, 0.575, 1, 0.60, 0.59, 0.575, 1)
