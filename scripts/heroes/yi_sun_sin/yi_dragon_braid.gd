@@ -119,9 +119,16 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
+## t초의 절대 z: 도는 첫 동안은 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
+func layer_z(t: float) -> int:
+	if t < braid.behind_s:
+		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	return 5
+
+
 func _process(delta: float) -> void:
 	super(delta)
-	z_index = -1 if _t < braid.behind_s else 5  # 12-27: 영웅 둘레를 도는 첫 동안은 영웅 뒤 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
+	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
 	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
 		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
 		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다

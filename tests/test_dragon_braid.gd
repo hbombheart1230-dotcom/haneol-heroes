@@ -334,3 +334,13 @@ func test_head_quad_is_not_transformed_twice() -> void:
 	var q := YiDragonBraid.quad(r)
 	assert_array(Array(q)).is_equal([Vector2(-12, -8), Vector2(28, -8), Vector2(28, 8), Vector2(-12, 8)])
 
+
+## 12-28: 도는 첫 동안 몸의 z는 바닥(0) 아래로 내려가지 않는다 (-1이면 몸이 바닥 그림 밑에 묻혔다). 그 뒤는 기술 층 5.
+func test_body_is_not_buried_under_the_floor_while_circling() -> void:
+	var f := YiDragonBraid.new()
+	f.braid = YiBraidData.new()
+	assert_bool(f.layer_z(0.05) >= 0).is_true()
+	assert_bool(f.layer_z(0.05) < 5).is_true()
+	assert_int(f.layer_z(f.braid.behind_s + 0.01)).is_equal(5)
+	f.free()
+
