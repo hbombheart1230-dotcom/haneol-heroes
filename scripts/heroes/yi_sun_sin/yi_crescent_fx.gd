@@ -49,7 +49,7 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 ## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽].
 static func _forward(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, k: int) -> Array:
 	var half := deg_to_rad(s.cone_deg) * 0.5
-	var turn := minf(deg_to_rad(l.spread_deg), half * 0.75) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
+	var turn: float = minf(deg_to_rad(l.spread_deg), half * 0.75) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
 	var sgn := 1.0 if k % 2 == 0 else -1.0
 	var a := dir.rotated(turn)
 	var lean := deg_to_rad(l.lean_deg) * sgn * lerpf(0.4, 1.0, _seq(k, 0.754878))  # 끝이 한쪽으로 쓸려 나감
