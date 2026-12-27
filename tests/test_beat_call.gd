@@ -155,7 +155,7 @@ func test_a_full_house_is_not_drummed_for() -> void:
 	assert_bool(BeatBuff.busy(drum)).is_true()  # 부를 수 없으니 기다리지 않고 제 주기대로
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 	assert_float(a[0].reaction._age).is_equal(age)  # 몸짓 없음
-	_beat(d.call_time + 0.01)
+	_beat(d.cue_time + 0.01)
 	assert_bool(_of(w).inside).is_false()
 	assert_float(a[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
 	assert_float(w[0].speed_scale()).is_equal(1.0)
