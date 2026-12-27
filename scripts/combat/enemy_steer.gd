@@ -19,6 +19,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var step := BossFrameStep.velocity_of(e)  # 보스 틀: 회복 끝에 옆으로 비켜 섬
 	if step != Vector2.INF:
 		return step
+	var pair := BossEscortWalk.velocity_of(e)  # 호위: 대장 곁으로 걸어와 섬 · 대장: 비켜선 자리에 섬
+	if pair != Vector2.INF:
+		return pair
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
 	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
