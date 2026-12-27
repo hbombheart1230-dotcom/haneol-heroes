@@ -59,8 +59,8 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D, fla
 			if ctx.hit(en, damage, hits == 0):
 				hits += 1
 		if flash_tex:  # 되짚어 베기 (12-18 '칼질 우선'): 그 길을 띠 한 줄(폭 × flash_w_k)이 다시 벤다
-			YiSwingStroke.strip(ctx, flash_tex, w.a, w.b, w.width * flash_w_k * w.thick, 0.35, 0.08, w.bright)
-			YiSwingStroke.strip(ctx, flash_tex, w.b, w.a, (w.width + 2.0 * RETRACE_EDGE_PX) * w.thick, 0.45, 0.08, 1.4 * w.bright)  # 돌아오는 방향(끝→처음)으로 맞는 폭 가득 한 번 더 (12-25)
+			YiSwingStroke.strip(ctx, flash_tex, w.a, w.b, w.width * flash_w_k, 0.35, 0.08, w.bright)
+			YiSwingStroke.strip(ctx, flash_tex, w.b, w.a, w.width + 2.0 * RETRACE_EDGE_PX, 0.45, 0.08, 1.4 * w.bright)  # 돌아오는 방향(끝→처음)으로 맞는 폭 가득 한 번 더 (12-25)
 	return hits
 
 

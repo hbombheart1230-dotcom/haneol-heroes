@@ -6,9 +6,8 @@ extends RefCounted
 ## 그림만 BladeCutFx (한 번 긋고 옮긴다), 판정은 여기서 (거리/속도 뒤).
 
 const FROM := 60.0  ## 칼끝 자리 (영웅에서 px)
-const FLY := 0.26  ## 12-28 점수 3.0(화면 가로질러 3틀만 보임): 0.2 → 0.26 (맞는 때는 이 속도로 같이 계산)
-const FINAL_FLY := 0.22
-const GLOW := Color(1.3, 1.4, 1.55)  ## 날아가는 초승달을 바닥 청록 위에서 밝게 (어두운 남색 줄로만 보였다)
+const FLY := 0.2
+const FINAL_FLY := 0.16
 const GAP := 0.1
 const BREATH := 0.12
 const SIZES := [0.6, 0.75, 0.9]
@@ -45,14 +44,13 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center:
 	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, deg, 1.0, s.look.crescent)
 	if fx == null:
 		return
-	fx.modulate = GLOW
 	var tw := fx.create_tween()
 	tw.tween_property(fx, "global_position", fx.global_position + dir * (s.line_len - FROM), flight)
 
 
 static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 	if s.look.streak_tex != null:
-		YiSwingStroke.strip(ctx, s.look.streak_tex, center + dir * FROM, center + dir * s.line_len, 14.0, 0.4, 0.0, 0.9)  # 지나간 줄이 잠깐 남는다 (바닥에 남는 것)
+		YiSwingStroke.strip(ctx, s.look.streak_tex, center + dir * FROM, center + dir * s.line_len, 9.0, 0.15, 0.0, 0.55)
 
 
 ## 줄 위 적: 초승달이 지나는 순간(거리/속도 뒤) 아직 줄 안이면 맞는다. 처음 맞은 적 자리에 먹 튐 한 번.
