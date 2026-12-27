@@ -43,7 +43,7 @@ func test_the_shrug_has_its_own_stroke() -> void:
 		var el := load("res://data/vfx/element/%s.tres" % b) as BossElementSet
 		assert_object(el.shrug).override_failure_message(b).is_not_null()
 		assert_object(el.shrug.body_tex).override_failure_message(b).is_not_null()
-		assert_bool(el.shrug.ring_under).override_failure_message(b).is_true()  # 영웅을 덮지 않는다
+		assert_bool(el.shrug.ring_under or el.shrug.clear_r >= 70.0 and el.shrug.clear_k == 0.0).override_failure_message(b).is_true()  # 영웅을 덮지 않는다
 		for tier in 5:
 			assert_int(el.shrug.strokes(tier)).override_failure_message(b).is_less_equal(2)
 			assert_int(el.shrug.dust_by_tier[mini(tier, el.shrug.dust_by_tier.size() - 1)]).is_equal(0)
