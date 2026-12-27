@@ -15,7 +15,7 @@ func test_data_is_consistent() -> void:
 	assert_int(d.crowd.count).is_equal(3 * d.cols * d.rows)
 	assert_array(d.warm_textures()).is_not_empty()
 	assert_float(EVENT.warn_time + EVENT.sweep.strokes[0].from_u).override_failure_message("첫 무리는 예고 안에서").is_greater(0.0)
-	for k: String in ["crowd", "cols", "rows", "lane_gap", "row_gap", "strag", "over_run", "cycles", "shadow", "shadow_color", "shadow_size", "seed_value", "shake", "snow_tex", "snow_color", "snow_size", "snow_back", "snow_puffs", "leaf_tex", "leaf_color", "leaf_count", "leaf_lead", "leaf_size", "leaf_spread"]:
+	for k: String in ["crowd", "cols", "rows", "lane_gap", "row_gap", "strag", "over_run", "cycles", "body_tint", "shadow", "shadow_color", "shadow_size", "seed_value", "shake", "snow_tex", "snow_color", "snow_size", "snow_back", "snow_puffs", "leaf_tex", "leaf_color", "leaf_count", "leaf_lead", "leaf_size", "leaf_spread"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 
 

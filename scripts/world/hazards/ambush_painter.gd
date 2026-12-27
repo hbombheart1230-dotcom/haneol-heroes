@@ -41,7 +41,7 @@ func paint(_part: int) -> void:
 		if d.shadow:
 			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 4), d.shadow_size * sc), false, d.shadow_color)
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(_cell(i, s, u), Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
+		_crowd.quad(_cell(i, s, u), Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), d.body_tint)
 		_puffs(i, s, u, v, sc)
 	_snow.flush(show._cv, d.snow_tex)  # 눈은 군사 뒤(발 쪽)에 깔려야 몸을 덮지 않는다
 	_crowd.flush(show._cv)

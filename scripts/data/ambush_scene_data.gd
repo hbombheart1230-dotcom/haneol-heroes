@@ -12,6 +12,7 @@ extends SetPieceSceneData
 @export var strag: float = 0.04  ## 군사마다 앞뒤로 흩어지는 폭 (화면 높이 몫, 빠르기 다름과 곱함)
 @export var over_run: float = 0.35  ## 획 끝을 지난 뒤에도 더 달려 나가는 몫 (획 길이 대비)
 @export var cycles: float = 14.0  ## 머리가 끝까지 가는 동안 달리는 걸음 바퀴 수
+@export var body_tint: Color = Color(1.0, 0.8, 0.68, 1.0)  ## 군사 색을 조선풍 붉은 갈색 쪽으로 덧입힘
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.07, 0.1, 0.25)
 @export var shadow_size: Vector2 = Vector2(140, 50)
