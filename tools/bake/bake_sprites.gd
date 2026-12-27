@@ -245,7 +245,7 @@ func _bake(job: Dictionary) -> void:
 		var tips := PackedVector2Array()
 		for d in nd:
 			# 방향 d: 화면 오른쪽(0)부터 시계 방향 45도씩 (화면 y는 아래)
-			var sd := Vector2.from_angle(d * TAU / DIRS)
+			var sd := Vector2.from_angle((d + int(job.get("dir_first", 0))) * TAU / DIRS)  # "dir_first": 줄 0이 바라보는 방향 (보병 벽은 위 = 6)
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
 			for f in frames:

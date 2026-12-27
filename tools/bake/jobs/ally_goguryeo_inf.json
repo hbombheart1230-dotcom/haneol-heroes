@@ -1,0 +1,54 @@
+{
+  "name": "ally_goguryeo_inf",
+  "model": "res://assets/live3d/yodong_rider/model.scn",
+  "ortho_size": 2.4,
+  "frame": 192,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "dirs": 1,
+  "dir_first": 6,
+  "anims": [
+    {
+      "key": "walk",
+      "frames": 12,
+      "fps": 14.0,
+      "loop": true,
+      "src": "walk",
+      "from": "res://assets/live3d/yodong_rider/anims/walkfightforward.res"
+    },
+    {
+      "key": "thrust",
+      "frames": 12,
+      "fps": 26.0,
+      "loop": false,
+      "src": "thrust",
+      "from": "res://assets/live3d/yodong_rider/anims/thrustslash.res",
+      "start": 1.45,
+      "end": 2.6
+    }
+  ],
+  "recolor": {
+    "cloth_stops": [
+      "#0b1530",
+      "#1d3f7a",
+      "#4f7fc4",
+      "#d6e6f7"
+    ],
+    "stops": [
+      "#0b1530",
+      "#1d3f7a",
+      "#4f7fc4",
+      "#d6e6f7"
+    ],
+    "mix": 0.9,
+    "gain": 1.15,
+    "contrast": 1.15
+  },
+  "_note": "33 아군 신라 보병 벽 (고구려 보병): 말에서 내린 요동 기수, 위로 걷기 12칸 + 창 찌르기 12칸(1.45~2.6s), 붉은 옷감만 쪽빛. 두 시트는 합쳐 한 장(12×2)으로."
+}

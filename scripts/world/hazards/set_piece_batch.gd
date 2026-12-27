@@ -1,6 +1,6 @@
-class_name CavalryBatch
+class_name SetPieceBatch
 extends RefCounted
-## 같은 그림 여러 조각을 그리기 한 번으로 (33 기병의 흙먼지·깃발·창·먼지 줄): 돌려 놓은 네모 조각(quad)과 이어진 띠(strip)를 모아 flush에서 한 번에 그린다.
+## 같은 그림 여러 조각을 그리기 한 번으로 (33 기병·보병 장면의 먼지·깃발·창): 돌려 놓은 네모 조각(quad)과 이어진 띠(strip)를 모아 flush에서 한 번에 그린다.
 
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()

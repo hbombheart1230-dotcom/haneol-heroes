@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 만주 고구려 기병 돌격 (33): 자료가 앞뒤 맞음(말 수·시트 줄·판정 획), 말마다 다른 걸음·크기·빠르기, 쐐기 모양(앞 셋 좁고 뒤로 넓게), 그림 조각 묶음(CavalryBatch).
+## 만주 고구려 기병 돌격 (33): 자료가 앞뒤 맞음(말 수·시트 줄·판정 획), 말마다 다른 걸음·크기·빠르기, 쐐기 모양(앞 셋 좁고 뒤로 넓게), 그림 조각 묶음(SetPieceBatch).
 
 const EVENT := preload("res://data/stages/setpieces/manchuria_samjogo.tres")
 
@@ -52,7 +52,7 @@ func test_wedge_is_tight_at_the_head_and_wide_behind() -> void:
 
 
 func test_batch_collects_quads_and_strips_into_one_draw() -> void:
-	var b := CavalryBatch.new()
+	var b := SetPieceBatch.new()
 	b.open()
 	b.quad(Vector2(10, 10), Vector2(8, 8), 0.5, Color.WHITE)
 	b.strip(PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(20, 2)]), PackedFloat32Array([2, 2, 1]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]))

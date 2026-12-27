@@ -7,9 +7,9 @@ var d: CavalrySceneData
 var _crowd: SetPieceCrowd
 var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머리 뒤로 화면 폭 몫 음수, y = 높이 몫)
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
-var _dust := CavalryBatch.new()
-var _trail := CavalryBatch.new()
-var _lances := CavalryBatch.new()
+var _dust := SetPieceBatch.new()
+var _trail := SetPieceBatch.new()
+var _lances := SetPieceBatch.new()
 var _shook := false
 
 
