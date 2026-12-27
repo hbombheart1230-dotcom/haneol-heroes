@@ -64,12 +64,12 @@ static func room(center: Vector2, home: Vector2, way: Vector2, reach: float) -> 
 	return clampf((sqrt(maxf(inside, 0.0)) - along) / maxf(reach, 1.0), 0.0, 1.0)
 
 
-## 먹의 앞(k = 끝까지의 몫) 안쪽, 화면 안의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
+## 먹의 앞(k = 끝까지의 몫) 안쪽의 적 가운데 아직 안 맞은 적. 반환: 맞힌 수 (시험).
 static func _wash(ctx: SkillContext, center: Vector2, reach: float, k: float, dmg: int, done: Dictionary, gen: int) -> int:
 	if CastLife.over(ctx, gen):
 		return 0
 	var n := 0
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(center, reach * k), center, reach + 60.0):  # 여유 = 적 몸
+	for en in StrongestFoe.within(ctx.enemies_in_radius(center, reach * k), center, reach + 60.0):  # 여유 = 적 몸
 		if done.has(en.get_instance_id()) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable:  # 지금 무적이면 몫을 쓰지 않는다
 			continue
 		done[en.get_instance_id()] = true

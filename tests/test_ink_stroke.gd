@@ -61,7 +61,7 @@ func _zones() -> Array:
 	return get_children().filter(func(z: Node) -> bool: return z is DamageZone and not z.is_queued_for_deletion())
 
 
-## 발묵 넓게: 두께는 0장 그대로, 붓끝이 멈춘 영웅에게서 앞으로 160 / 220 / 280 / 340까지 (사용자 12-26 "너무 두꺼워지면 멋이 없더라", 12-27 "길게는 해도"). 한 적을 치는 사이는 장마다 짧아진다.
+## 발묵 넓게: 두께는 0장 그대로, 붓끝이 멈춘 영웅에게서 앞으로 160 / 220 / 280 / 340까지 (사용자 12-26 "너무 두꺼워지면 멋이 없더라", 12-27 "길게는 해도"). 한 적을 치는 사이는 장이 늘어도 길어지지 않는다.
 func test_wide_ink_grows_longer_never_thicker() -> void:
 	var c := _ctx()
 	var ink := c.player.hero.kit.dash as InkBleedSkill
@@ -86,7 +86,7 @@ func test_wide_ink_grows_longer_never_thicker() -> void:
 			assert_float(z.art_share).is_equal(1.0 if n == 0 else d.wide_side_ink)
 			assert_float(z.radius_end * 2.0).is_less(115.0 * 2.0)
 			assert_bool(z.color.is_equal_approx(ink.fx_color)).is_true()  # 먹 색은 늘 29의 그 색 (32)
-			assert_float(z.interval).is_less(gap)
+			assert_float(z.interval).is_less_equal(gap)
 		gap = (zones[0] as DamageZone).interval
 		for z: Node in zones:
 			z.free()

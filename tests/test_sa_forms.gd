@@ -283,7 +283,7 @@ func test_thread_store_skips_a_boss_that_cannot_be_hit() -> void:
 	assert_float(CritterPile.held(player, other)).is_equal(tap.flutter_hold * 2.0)
 
 
-## 범위 규칙 (메인 12-26): 영웅에게서 340 안이라도 화면 밖의 적은 고르지도 때리지도 않는다. 벌레가 멀리 가서 문 적에게서는 번지지 않고 범위 안의 적에게서 시작한다.
+## 범위 규칙 (메인 12-26): 영웅에게서 340 안이라도 화면 밖의 적은 고르지 않는다. 맞는 것은 그림이 닿으면 화면 밖이라도 (흩뿌린 먹, 사용자 12-27). 벌레가 멀리 가서 문 적에게서는 번지지 않고 범위 안의 적에게서 시작한다.
 func test_forms_leave_foes_off_the_screen_alone() -> void:
 	for row: Array in [[&"tap", &"critter_flutter"], [&"tap", &"major_focus"], [&"dash", &"ink_spatter"], [&"dash", &"major_cloud"]]:
 		enemies.clear()
@@ -309,7 +309,7 @@ func test_forms_leave_foes_off_the_screen_alone() -> void:
 				second.call(far)
 		for i in 75:
 			await get_tree().physics_frame
-		assert_int(int(away.get_meta(&"n"))).override_failure_message("%s 화면 밖" % row[1]).is_equal(0)
+		assert_bool(int(away.get_meta(&"n")) > 0).override_failure_message("%s 화면 밖" % row[1]).is_equal(row[1] == &"ink_spatter")
 		assert_int(int(far.get_meta(&"n"))).override_failure_message("%s 340 밖" % row[1]).is_equal(0)
 		assert_int(int(near.get_meta(&"n"))).override_failure_message("%s 화면 안" % row[1]).is_greater(0)
 		cam.free()

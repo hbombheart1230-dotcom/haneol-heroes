@@ -57,13 +57,13 @@ static func drops_of(at: Vector2, face: float) -> Array:
 	return out
 
 
-## 물결 하나: 획에 닿은 적마다 한 번 (home = 기술을 낸 영웅 자리에서 340 안, 화면 안의 적만). 반환: 맞힌 수 (시험).
+## 물결 하나: 획에 닿은 적마다 한 번 (home = 기술을 낸 영웅 자리에서 340 안). 반환: 맞힌 수 (시험).
 static func _splash(s: InkBleedSkill, ctx: SkillContext, drops: Array, dmg: int, home: Vector2, gen: int) -> int:
 	if CastLife.over(ctx, gen):
 		return 0
 	var done := {}
 	for d: Array in drops:
-		for en in StrongestFoe.fair(ctx.enemies_near_segment(d[0], d[1], HALF), home):
+		for en in StrongestFoe.within(ctx.enemies_near_segment(d[0], d[1], HALF), home):
 			if not done.has(en) and en.health.is_alive():
 				done[en] = true
 				en.slow(s.slow_factor, SLOW_TIME)
@@ -91,7 +91,7 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 		if CastLife.over(ctx, gen):
 			return
 		var f := ref.get_ref() as Enemy
-		for en in StrongestFoe.fair(ctx.enemies_in_radius(spot[0], body + 30.0), home):
+		for en in StrongestFoe.within(ctx.enemies_in_radius(spot[0], body + 30.0), home):
 			if en.health.is_alive():
 				ctx.hit(en, dmg if en == f and StrongestFoe.might(en) > 0 else maxi(roundi(dmg * BESIDE), 1), en == f))
 
