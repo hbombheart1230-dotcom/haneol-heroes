@@ -271,8 +271,9 @@ func test_hero_only_materials_and_waves() -> void:
 
 ## 글 목록 저장 (32 시작 멈칫): 저장한 목록 = 새로 센 목록 (네 영웅), 두 번째는 읽어 오고, 깨진 파일·다른 열쇠에서는 다시 센다.
 func test_text_warm_cache_round_trip() -> void:
-	TextWarmCache.path = "user://tw_cache_test.dat"
-	DirAccess.remove_absolute(TextWarmCache.path)
+	TextWarmCache.dir = "user://tw_cache_test"
+	for old in DirAccess.get_files_at(TextWarmCache.dir):  # 앞 판 남은 것 비움
+		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
 	for pair: Array in [["yi_sun_sin", "hansan_1592"], ["sejong", "tsushima_1419"], ["gwanggaeto", "manchuria_395"], ["shin_saimdang", "chochungdo"]]:
 		var h := _hero(pair[0])
 		var st := _stage(pair[1])
@@ -292,11 +293,15 @@ func test_text_warm_cache_round_trip() -> void:
 	var wide := TextWarmCache.hits  # 다른 폭 = 다른 열쇠
 	TextWarmCache.texts(h0, s0, 360.0)
 	assert_int(TextWarmCache.hits).is_equal(wide)
-	var f := FileAccess.open(TextWarmCache.path, FileAccess.WRITE)  # 깨진 파일
+	assert_str(TextWarmCache.key_of(h0, s0, 720.0)).is_not_empty()
+	var f := FileAccess.open(TextWarmCache.file_of(TextWarmCache.key_of(h0, s0, 720.0)), FileAccess.WRITE)  # 깨진 파일
 	f.store_string("not a variant")
 	f.close()
 	var after := TextWarmCache.hits
 	assert_int(TextWarmCache.texts(h0, s0, 720.0).size()).is_equal(n)
 	assert_int(TextWarmCache.hits).is_equal(after)  # 읽기 실패 → 센다
-	DirAccess.remove_absolute(TextWarmCache.path)
-	TextWarmCache.path = TextWarmCache.FILE
+	TextWarmCache.texts(h0, s0, 720.0)  # 깨진 파일을 덮어 쓴 뒤에는 다시 읽힌다
+	assert_int(TextWarmCache.hits).is_equal(after + 1)
+	for old in DirAccess.get_files_at(TextWarmCache.dir):
+		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
+	TextWarmCache.dir = TextWarmCache.DIR
