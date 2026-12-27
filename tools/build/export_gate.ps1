@@ -156,4 +156,20 @@ $mline = if ($mline.Count -gt 0) { $mline[-1].Line } else { "(no summary line)" 
 "gate: manchuria probe " + $mline + " (exit code " + $mp.ExitCode + ", engine/script errors " + $mbad.Count + ")"
 if ($mp.ExitCode -ne 0 -or $mbad.Count -gt 0 -or -not $mline.EndsWith("result PASS")) { $mbad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }; throw "gate: manchuria probe failed" }
 Remove-Item -Recurse -Force $mrun -ErrorAction SilentlyContinue
+# 여섯째: 예열 탐침 (메인 12-28): 같은 판을 두 번 시작해 둘째 판이 저장한 글 목록을 읽고, 숨은 예열 화면 배율 = 본 화면 배율
+$wrun = Join-Path $env:TEMP ("hh_gate_w_" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force $wrun | Out-Null
+$wlog = Join-Path $Proj "build/gate/gate_warm_probe.log"
+$warm = Join-Path $PSScriptRoot "warm_probe.gd"
+$wp = Start-Process -FilePath $Godot -ArgumentList @("--headless", "--main-pack", "`"$pck`"", "--audio-driver", "Dummy", "--script", "`"$warm`"") `
+  -WorkingDirectory $wrun -RedirectStandardOutput $wlog -RedirectStandardError "$wlog.err" -PassThru -WindowStyle Hidden
+if ($null -eq $wp) { throw "gate: warm probe did not start" }
+$null = $wp.Handle
+if (-not $wp.WaitForExit($ProbeTimeoutSec * 1000)) { Stop-Process -Id $wp.Id -Force; throw "gate: warm probe timed out" }
+$wall = @(Get-Content $wlog -ErrorAction SilentlyContinue) + @(Get-Content "$wlog.err" -ErrorAction SilentlyContinue)
+$wline = @($wall | Select-String -Pattern "^\[warm-probe\] ")
+$wline = if ($wline.Count -gt 0) { $wline[-1].Line } else { "(no summary line)" }
+"gate: " + $wline + " (exit code " + $wp.ExitCode + ")"
+if ($wp.ExitCode -ne 0 -or -not $wline.EndsWith("result PASS")) { throw "gate: warm probe failed" }
+Remove-Item -Recurse -Force $wrun -ErrorAction SilentlyContinue
 "gate: PASS"
