@@ -11,6 +11,9 @@ const SUCK := 0.12  ## 빨려 드는 동안 (터지기 바로 전)
 const FAR := 235.0  ## 먹 줄기가 떠나는 거리
 const LOCK := 0.24  ## 터질 자리가 정해지는 때 (터지기 0.16초 전). 그 뒤로 적이 떠나면 빗나간다
 const WIDTHS: Array[float] = [1.0, 0.74, 1.12, 0.84, 1.06, 0.7, 0.92]  ## 흩뿌린 획마다의 굵기 몫 (고르면 바퀴살 같다)
+const BENDS: Array[float] = [0.15, -0.07, 0.05, -0.17, 0.1, -0.05, 0.13]  ## 획마다 휘는 몫: 손목으로 턴 자국은 똑같이 곧지 않다
+## 짙은 붓털 셋: 가운데에서 옆으로 (굵기의 몫), 굵기, 끝나는 자리. 끝이 저마다 달라 창끝처럼 모이지 않고 갈라진 붓끝이 된다
+const HAIRS := [[-0.2, 0.34, 0.84], [0.04, 0.4, 1.0], [0.24, 0.24, 0.92]]
 const PASS := 0.3   ## 다음 획이 이어받은 뒤 앞의 획이 뿌리부터 마르는 초
 const SPLASH := 0.16 ## 닿은 끝에서 먹이 튀어 벌어지는 초
 const HOLD := 0.55
@@ -36,7 +39,7 @@ static func spatter(ctx: SkillContext, at: Vector2, drops: Array) -> SaInkThrowF
 		return null
 	for d: Array in drops:
 		var i := n.ways.size()
-		n._add(SaBrushBatch.arc((d[0] as Vector2) - at, (d[1] as Vector2) - at, 0.07 if i % 2 == 0 else -0.05, 8), d[2], float(d[3]) * WIDTHS[i % WIDTHS.size()], FLY)
+		n._add(SaBrushBatch.arc((d[0] as Vector2) - at, (d[1] as Vector2) - at, BENDS[i % BENDS.size()], 8), d[2], float(d[3]) * WIDTHS[i % WIDTHS.size()], FLY)
 	return n
 
 
@@ -138,7 +141,7 @@ func _draw_low() -> void:
 ## 획: 모여드는 먹 줄기 → 솟구치는 붓 획 꽃 (터지는 먹만).
 func _draw_flow() -> void:
 	var b := SaBrushBatch.new()
-	if not focus:  # 옅은 먹 위에 짙은 심, 옆으로 비낀 마른 결 하나
+	if not focus:  # 옅은 먹 위에 짙은 붓털 셋, 옆으로 비낀 마른 결 하나
 		for i in ways.size():
 			var k := sqrt(clampf((_t - starts[i]) / FLY, 0.0, 1.0))
 			var off := _spent(i)
@@ -146,8 +149,10 @@ func _draw_flow() -> void:
 				continue
 			var from := off * 0.8
 			b.soak = 0.25 if i >= InkForms.ARMS else 0.0  # 이어 뻗는 획은 앞 획에서 스며 나온다
-			b.ribbon(ways[i], sizes[i], Color(SaInkPathFx.PALE, 0.85 * (1.0 - off)), from, k)
-			b.ribbon(ways[i], sizes[i] * 0.5, Color(SaInkPathFx.WET, 0.95 * (1.0 - off)), from, k)
+			var turn := 1.0 if i % 2 == 0 else -1.0
+			b.ribbon(ways[i], sizes[i], Color(SaInkPathFx.PALE, 0.85 * (1.0 - off)), from, k * 0.9)
+			for h: Array in HAIRS:
+				b.ribbon(SaBrushBatch.beside(ways[i], sizes[i] * float(h[0]) * turn, 0.5, 1.0), sizes[i] * float(h[1]), Color(SaInkPathFx.WET, 0.9 * (1.0 - off)), from, k * float(h[2]))
 			b.ribbon(SaBrushBatch.beside(ways[i], sizes[i] * (0.2 if i % 2 == 0 else -0.2)), sizes[i] * 0.09, Color(SaInkPathFx.GLINT, 0.6 * (1.0 - off)), maxf(from, 0.12), k * 0.86)
 		b.flush(_flow, SaBrushBatch.LINE)
 		return
