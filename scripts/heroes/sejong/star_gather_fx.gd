@@ -157,9 +157,9 @@ func _paint() -> void:
 	var k := (_t - strike_at()) / d.gather_glow  # 단숨에 벌어졌다 결을 따라 마른다
 	var m := _brush.material as ShaderMaterial
 	_brush.position = heart()
-	_brush.scale = Vector2.ONE * lerpf(0.35, 1.0, 1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0))
+	_brush.scale = d.gather_ray_tall * lerpf(0.35, 1.0, 1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0))
 	m.set_shader_parameter("thick", d.gather_ray_px)
-	m.set_shader_parameter("heat", 0.9 * (1.0 - k))
+	m.set_shader_parameter("heat", 0.8 * maxf(1.0 - k * 4.0, 0.0))  # 치는 칸만 희고 곧 진한 금빛
 	m.set_shader_parameter("gone", clampf((k - 0.25) / 0.75, 0.0, 1.0))
 
 
