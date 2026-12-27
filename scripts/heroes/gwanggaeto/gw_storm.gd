@@ -266,7 +266,7 @@ func path_live(stroke: Array, beats: int) -> void:
 
 ## 남은 벼락의 n번째 타 (모두 beats번): 치는 수가 세어지게 갈수록 굵고, 칠 때마다 길바닥이 한 군데씩 뒤에서 앞으로 갈라져 남는다.
 ## 마지막은 길이 통째로 갈라져 달아오르고 돌이 튄다.
-const RISE: Array[float] = [0.35, 0.6, 0.9]
+const RISE: Array[float] = [0.45, 0.8, 1.15]
 const LEADS: Array[float] = [0.0, 0.02, 0.04]  ## 작은 것은 번쩍 하고, 클수록 길을 달려오는 것이 보인다
 func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beats: int) -> void:
 	if n == 0:
