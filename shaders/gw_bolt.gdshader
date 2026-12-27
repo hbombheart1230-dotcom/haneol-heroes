@@ -165,9 +165,10 @@ void vertex() {
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
-		float foot = sm(1.0, 0.955, s);
+		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
-		ext *= mix(0.45, 1.0, foot);
+		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
