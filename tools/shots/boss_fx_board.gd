@@ -25,7 +25,7 @@ const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
 var _vol_keep: Node = null  # HH_FXVOL: 이 대장 말고 다른 적(졸병·소환)은 몸·예고 띠 모두 숨김
 var times: Array = TIMES
-const MAX_MOVES := 14
+const MAX_MOVES := 24
 ## 영웅 자리 (우두머리 기준): 대부분 기술이 닿는 앞.
 const SPOT := Vector2(0, 200)
 
@@ -52,6 +52,8 @@ func _run() -> void:
 		spot = Vector2(0, float(OS.get_environment("HH_BOARD_SPOT")))
 	if OS.get_environment("HH_BOARD_LATE") == "1":
 		times = [0.05, 0.3, 0.6, 1.0, 1.5, 2.1]
+	if OS.get_environment("HH_BOARD_EARLY") == "1":  # 맞는 순간 (33)
+		times = [0.05, 0.15, 0.3, 0.6]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]  # 처음 보는 이름: 같은 번호로 남은 옛 설정이 무대·영웅을 덮지 않게 (12-15)
 	for t in TipList.get_default().tips:
 		GameSettings.mark_tip_seen(t.id)
@@ -63,6 +65,8 @@ func _run() -> void:
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame
+	SkillGrowthData.mode = mode  # StageApply가 저장된 난이도(보통)로 덮어써 어려움 판도 보통 등급 그림이었다 (12-27)
+	print("FXMODE %d" % SkillGrowthData.mode)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
@@ -207,11 +211,15 @@ func _run() -> void:
 			if vol:
 				FxVolumeMeter.show_tell(e, false)  # 칸마다: 친 뒤 새로 뜬 이어치기·다음 기술 예고도 (다음 칸부터)
 			_vol(vol, vbase, vn)
-			if shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
+			if OS.get_environment("HH_BOARD_NO_SHOTS") != "1" and shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
 				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])
 				shot += 1
 		_print(m[0], rows)
 		if vol:
+			var ad := m[1] as EnemyAttackData
+			print("FXINFO %s mode %d n %d kind %s damage %.1f basic %d call %d pilsal %d free %d" % [m[0].replace(" ", "_"), mode, mi,
+				EnemyAttackData.Kind.keys()[ad.kind], ad.damage, int(CommanderBasic.is_basic(ad)), int(BossCallFx.is_call(ad)),
+				int(EnemyAttackFx.is_pilsal(e, ad)), int(free_clock)])
 			_print_vol(m[0], vol, d, mode)
 			print("FXVOL tell %s mode %d %s" % [m[0].replace(" ", "_"), mode, FxVolumeMeter.line(tell.summary())])
 			vol.save_peak("%s/peak%d.png" % [out, mi])
@@ -293,7 +301,7 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 	for p: EnemyAttackData in e.attack.patterns:
 		if p == null:
 			continue
-		var n := p.move_name if p.move_name != "" else String(p.resource_name)
+		var n := _label(p)  # 이름 없는 평타·버릇은 sub_resource id로 (정예는 이름 없는 것뿐인 것도 있음)
 		if n == "" or seen.has(n):
 			continue
 		seen[n] = true
@@ -313,6 +321,9 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 			if _label(p) != "" and not seen.has(_label(p)):
 				seen[_label(p)] = true
 				out.append([_label(p), p])
+	if out.is_empty() and e.attack.data:
+		out.append([_label(e.attack.data) if _label(e.attack.data) != "" else "attack", e.attack.data])
+	print("FXMOVES total %d max %d" % [out.size(), MAX_MOVES])
 	var only := OS.get_environment("HH_BOARD_ONLY")
 	if only != "":  # 고른 기술은 MAX_MOVES 밖이어도 찍음 (이름·resource_name·sub_resource id 어느 것으로든, 12-21)
 		for m in out:

@@ -137,10 +137,8 @@ extends Resource
 @export var pilsal_sweep: PilsalSweepData
 ## 4 (반쪽): 뒤에서 눈사태가 밀려와 칠 때 줄까지 덮는다 (SnowSlide, 30 갈다합). 있으면 위의 획 대신.
 @export var pilsal_slide: SnowSlideData
-## 9~11 (획이 없던 모양): 위험한 곳을 가득 채워 떨어지고 솟는 것 (StrikeField, 33 오시와케 화살 비). 있으면 위의 획 대신.
+## 위험한 곳을 가득 채워 떨어지고 솟고 달리는 것 (StrikeField, 33 오시와케 화살 비·갈로한 말 떼·죽림공 대숲). 있으면 위의 획 대신.
 @export var pilsal_field: StrikeFieldData
-## 6 (가로지르는 띠): 획 앞을 달리는 떼의 몸 (PilsalHerd, 그 적의 걸음 그림). 비면 획만.
-@export var pilsal_herd: EnemyData
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
 @export var pilsal_blow_art: Texture2D
 ## 마지막 타 빛 색 (더하기, 투명이면 빛 없음). 빨강·금·보라 금지 (색 규칙).

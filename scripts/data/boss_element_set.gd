@@ -28,12 +28,12 @@ extends Resource
 ## 욕심 떨치기(greed_shrug)만의 둘레 획과 몸 밖으로 쏟아지는 떼 (33). 비면 ring.
 @export var shrug: ElementStrokeData
 @export var shrug_swarm: OutburstData
-## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
+## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokePaths.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
 @export var slam: ElementStrokeData
 ## 돌진 (CHARGE, 12-22 효과 볼륨: 대장 돌진이 영웅 3단계보다 좁고 짧았음): 판정 띠(몸 → aim × length) 안을 몸 쪽 → 끝으로 긋는 획
-## (ElementStrokeFx.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
+## (ElementStrokePaths.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
 @export var charge: ElementStrokeData
 ## 대장 제 띠 공격 (돌진 칸이 빈 CHARGE·THRUST, 12-22 모양 바꾸기): 몸 → 띠 끝으로 곧게 긋고 꼬리부터 지워지는 붓 한 획 (ElementStrokeFx.band).
 ## 폭·끝 = 판정 띠. 이 원소를 빌리는 정예·중장에는 안 쓴다 (BossElementFx.own_band). null = 예전대로.
