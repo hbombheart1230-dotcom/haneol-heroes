@@ -7,9 +7,10 @@ extends Node2D
 const SNOW := Color(0.90, 0.95, 0.98, 0.85)
 const DUST := Color(0.90, 0.83, 0.72, 0.85)
 const FADE := 0.55
-const GLOVE := Color(0.10, 0.07, 0.055)  ## 움켜쥔 손 (가죽 장갑·흰 털 소매: 갈다합 옷 그대로)
-const KNUCKLE := Color(0.47, 0.34, 0.24)
-const CUFF := Color(0.95, 0.94, 0.90)
+const SKIN := Color(0.86, 0.68, 0.54)  ## 움켜쥔 맨손 (갈다합 살빛) · 흰 털 소매 · 먹 테
+const FUR := Color(0.95, 0.94, 0.90)
+const INK := Color(0.09, 0.06, 0.05)
+const SHOULDER := Vector2(24.0, -138.0)  ## 소매가 나오는 어깨 (대장 발에서, 영웅 쪽으로)
 const FINGERS := 4
 const POSE := "l1_attack2"  ## 치켜든 팔이 화면 왼쪽으로 나오는 동작
 const RAISED := 0.55  ## 그 시각 (동작 처음부터 초) · 휘두르고 난 시각
@@ -170,7 +171,8 @@ func _draw() -> void:
 	_draw_grip()
 
 
-## 허리를 감아 쥔 손 (33: 처음 보는 눈 넷 다 "나를 붙든 손이나 줄이 안 보인다"): 대장 쪽에서 몸 앞을 가로질러 감는 손가락 넷과 털 소매. 던지는 순간 놓는다.
+## 허리를 감아 쥔 손 (33: 처음 보는 눈 넷 다 "나를 붙든 손이나 줄이 안 보인다"): 어깨에서 내려온 털 소매, 몸 앞을 감은 손가락 넷과 엄지. 던지는 순간 놓는다.
+## 모두 먹 방울 한 장을 촘촘히 이어 찍는다 (돌림이 없어 한 번에 묶여 그려진다).
 func _draw_grip() -> void:
 	var p := hero.get_ref() as Player if hero else null
 	var e := _boss.get_ref() as Enemy
@@ -179,18 +181,26 @@ func _draw_grip() -> void:
 	var k := smoothstep(0.0, 0.12, _t - _held_at)
 	var at := _legs.waist(p)
 	var side := 1.0 if e.global_position.x >= at.x else -1.0
+	var palm := at + Vector2(side * 27.0, 0.0)
+	var shoulder := e.global_position + Vector2(-side * SHOULDER.x, SHOULDER.y)
+	_limb(shoulder, palm + Vector2(side * 9.0, -12.0), side * 13.0, 21.0, 17.0, FUR, k)
+	_limb(palm + Vector2(0, -15), palm + Vector2(0, 15), side * 4.0, 15.0, 14.0, SKIN, k)
+	_limb(palm + Vector2(0, -17), palm + Vector2(-side * 24.0, -31.0), 0.0, 8.5, 6.5, SKIN, k)
 	var squeeze := 1.0 + 0.05 * sin(_t * 25.0)  # 버둥거림과 함께 조인다
 	for i in FINGERS:
-		var y := lerpf(-25.0, 23.0, i / (FINGERS - 1.0))
-		var pts := PackedVector2Array()
-		for n in 5:
-			var u := n / 4.0
-			pts.append(at + Vector2(side * lerpf(40.0, lerpf(38.0, -27.0, k), u) * squeeze, y + 9.0 * sin(u * PI) + 5.0 * u))
-		InkPaint.path(self, InkPaint.EDGE, pts, 19.0, Color(GLOVE, k))
-		InkPaint.path(self, InkPaint.EDGE, pts, 10.0, Color(KNUCKLE, k))
-	for i in 3:
-		InkPaint.stamp(self, InkPaint.DOT, at + Vector2(side * 45.0, lerpf(-24.0, 26.0, i * 0.5)), i * 2.1, Vector2(38, 34), Color(GLOVE, k))
-		InkPaint.stamp(self, InkPaint.DOT, at + Vector2(side * 46.0, lerpf(-24.0, 26.0, i * 0.5)), i * 2.1, Vector2(31, 27), Color(CUFF, k))
+		var y := lerpf(-18.0, 23.0, i / (FINGERS - 1.0))
+		_limb(palm + Vector2(0, y), palm + Vector2(-side * lerpf(8.0, 49.0 - 3.0 * absf(i - 1.0), k) * squeeze, y + 5.0), 6.0, 8.0, 6.5, SKIN, k)
+
+
+## a에서 b까지 굵기 r0→r1의 살 한 마디: 먹 테를 먼저, 그 위에 살빛. bow = 가운데가 휘는 만큼 (마디에 직각, px).
+func _limb(a: Vector2, b: Vector2, bow: float, r0: float, r1: float, col: Color, alpha: float) -> void:
+	var off := (b - a).normalized().orthogonal() * bow
+	var n := maxi(ceili(a.distance_to(b) / 4.0), 2)
+	for under: bool in [true, false]:
+		for i in n + 1:
+			var u := i / float(n)
+			var r := lerpf(r0, r1, u) + (2.8 if under else 0.0)
+			draw_texture_rect(InkPaint.DOT, Rect2(a.lerp(b, u) + off * sin(u * PI) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(INK if under else col, alpha))
 
 
 ## 들린·날아가는 몸의 땅 그림자: 발과 떨어져 있어야 떠 있는 것이 보인다.
