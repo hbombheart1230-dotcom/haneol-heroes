@@ -318,7 +318,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_k"
 op = 1
-value = 0.37  ; 12-27: 칼바람 0장부터 앞으로 길게 (각 101도 × 0.37 → 585px에서 맞는 폭 ≈ 전과 같음)
+value = 0.44  ; 12-27: 칼바람 0장부터 앞으로 길게 (각 82도 × 0.44 → 615px에서 맞는 폭 ≈ 전과 같음)
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")

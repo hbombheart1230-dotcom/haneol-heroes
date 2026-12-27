@@ -15,8 +15,8 @@ func after_test() -> void:
 
 func _def() -> BladeStormSkill:
 	var d := BladeStormSkill.new()
-	d.stage_reach = PackedFloat32Array([330, 370, 410, 460, 510])
-	d.stage_deg = PackedFloat32Array([125, 118, 113, 107, 101])
+	d.stage_reach = PackedFloat32Array([360, 400, 445, 490, 540])
+	d.stage_deg = PackedFloat32Array([100, 95, 90, 86, 82])
 	return d
 
 
@@ -88,25 +88,26 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
 
 
-## 영웅 자료: 0장부터 앞으로 길게 (12-27 사용자 '칼바람 앞으로 늘리기'): 0장 330/125도 → 4장 510/101도, 부채 넓이(반경² × 각)는 단계마다 전 표와 거의 같다.
+## 영웅 자료: 0장부터 앞으로 길게 (12-27 사용자 '칼바람 앞으로 늘리기'): 0장 360/100도 → 4장 540/82도 (사용자 12-27 ㉡), 부채 넓이(반경² × 각)는 전 표의 0.9~0.96배, 모자란 몫은 칼 피해 배율이 채운다.
 func test_hero_table_is_long_from_stage_zero_with_the_same_area() -> void:
 	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
-	assert_array(Array(d.stage_reach)).is_equal([330.0, 370.0, 410.0, 460.0, 510.0])
-	assert_array(Array(d.stage_deg)).is_equal([125.0, 118.0, 113.0, 107.0, 101.0])
-	assert_float(d.range_end).is_equal(510.0)
+	assert_array(Array(d.stage_reach)).is_equal([360.0, 400.0, 445.0, 490.0, 540.0])
+	assert_array(Array(d.stage_deg)).is_equal([100.0, 95.0, 90.0, 86.0, 82.0])
+	assert_float(d.range_end).is_equal(540.0)
 	var old_reach := [261.0, 300.0, 345.0, 395.0, 450.0]
 	var old_deg := [200.0, 180.0, 160.0, 145.0, 130.0]
 	for i in 5:
 		var area: float = d.stage_reach[i] * d.stage_reach[i] * d.stage_deg[i]
 		var was: float = old_reach[i] * old_reach[i] * old_deg[i]
-		assert_float(area / was).override_failure_message("넓이 단계 %d" % i).is_between(0.97, 1.03)
+		assert_float(area / was).override_failure_message("넓이 단계 %d" % i).is_between(0.9, 0.96)
+		assert_float(area / was * d.stage_dmg_k[i] / [1.0, 1.1, 1.2, 1.25, 1.3][i]).override_failure_message("피해 채움 %d" % i).is_between(0.99, 1.03)
 
 
-## 옆 칼질은 가장 좁은 부채 (101도) 안에 든다.
+## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.
 func test_side_cuts_stay_inside_the_narrowest_fan() -> void:
 	var d := BladeStormSkill.new()
 	d.side_cuts = 2
-	d.cone_deg = 101.0
+	d.cone_deg = 82.0
 	for k in 1:
 		var a := d.side_dir(Vector2.RIGHT, k)
-		assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(50.5 + 0.01)
+		assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(41.0 + 0.01)
