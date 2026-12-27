@@ -83,7 +83,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["rough", "depth", "edge_px", "cover", "inner_fade", "bristle", "bristle_n", "span", "blunt", "crack", "crack_reach", "drift", "drift_time", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["rough", "depth", "edge_px", "cover", "inner_fade", "bristle", "bristle_n", "tail_split", "hump_pow", "span", "blunt", "crack", "crack_reach", "drift", "drift_time", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	if d.brush and d.brush_k > 0.0:
 		m.set_shader_parameter("brush_tex", d.brush)
@@ -126,7 +126,7 @@ static func edge(d: BladeCutData, s: float, width: float) -> float:
 
 ## 획 깊이 (px, 셰이더와 같은 식): 끝 쪽이 두껍고 양 끝은 뾰족하다.
 static func thickness(d: BladeCutData, s: float, width: float) -> float:
-	return width * d.depth * pow(maxf(sin(PI * pow(s, 1.25)), 0.0), lerpf(0.85, 0.3, d.blunt)) + 1.0
+	return width * d.depth * pow(maxf(sin(PI * pow(s, d.hump_pow)), 0.0), lerpf(0.85, 0.3, d.blunt)) + 1.0
 
 
 func _process(delta: float) -> void:

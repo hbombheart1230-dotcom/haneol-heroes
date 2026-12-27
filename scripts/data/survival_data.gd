@@ -60,6 +60,8 @@ extends Resource
 ## 화면 가장자리에서 나온다. 쉬운 앞 바퀴 (easy_rounds)에는 없다. 수는 elite_more_every 바퀴마다 하나씩 늘어 elite_max까지.
 ## 행동·난이도별 값은 제 전장 것 그대로, 수치만 바퀴 배율.
 @export_file("*.tres") var elites: PackedStringArray = PackedStringArray()
+## elites와 같은 차례: 그 정예가 원래 속한 전장의 원소 (BossElementSet 경로). 이 벌판에는 무대 원소가 없어 군대 색으로만 나왔다 (33).
+@export_file("*.tres") var elite_elements: PackedStringArray = PackedStringArray()
 @export var elite_at: float = 20.0
 @export var elite_more_every: int = 4
 @export var elite_max: int = 3
@@ -78,6 +80,12 @@ extends Resource
 
 func xp_at(k: int) -> float:
 	return 1.0 if xp_by_round.is_empty() else xp_by_round[clampi(k, 0, xp_by_round.size() - 1)]
+
+
+## 정예 자료 path의 제 전장 원소 경로 (없으면 "").
+func element_of(path: String) -> String:
+	var i := elites.find(path)
+	return elite_elements[i] if i >= 0 and i < elite_elements.size() else ""
 
 
 ## 바퀴 k에 나오는 정예 수 (쉬운 앞 바퀴·정예 목록이 비면 0).

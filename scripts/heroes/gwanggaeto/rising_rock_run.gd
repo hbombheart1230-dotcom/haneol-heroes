@@ -37,8 +37,8 @@ func _targets() -> Array[Enemy]:
 				fx.calm()  # 다 쓰러졌다: 빈자리에 솟지 않는다
 				fx = null
 	if -left >= time and foe != null:
-		var here := StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
-		var hit := foe if here.has(foe) else StrongestFoe.of(here)
+		var here := StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(spot, HIT)), center)
+		var hit := foe if here.has(foe) else StrongestFoe.of(here)  # 자리는 이미 정해졌다: 바위에 닿은 적이면 화면 밖이라도
 		if hit:
 			out.append(hit)
 	return out

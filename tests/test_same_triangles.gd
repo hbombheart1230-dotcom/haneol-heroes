@@ -92,8 +92,9 @@ static func _old_element(fx: ElementStrokeFx, h0: float, h: float) -> Array:
 		var w := sw * fx.profile(along) * fx.clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
-		uvs.append(fx.uv.position + Vector2(along * fx.data.tex_end, 0.0) * fx.uv.size)
-		uvs.append(fx.uv.position + Vector2(along * fx.data.tex_end, 1.0) * fx.uv.size)
+		for v in [0.0, 1.0]:  # 그림 자리는 그대로, 폭 번호만 얹는다 (12-28 톱니)
+			var place := fx.uv.position + Vector2(along * fx.data.tex_end, v) * fx.uv.size
+			uvs.append(Vector2(place.x, ElementStrokeFx.width_no(w) + place.y * 0.5))
 		cols.append(fx.data.tint)
 		cols.append(fx.data.tint)
 		if i > 0:

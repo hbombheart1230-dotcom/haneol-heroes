@@ -154,3 +154,30 @@ func test_all_grunts_and_random_elites() -> void:
 			assert_bool(d.elites.has(el)).is_true()
 			seen[el] = true
 	assert_int(seen.size()).is_greater(10)
+
+
+## 정예는 제 전장의 원소를 입는다 (33): 벌판에는 무대 원소가 없어 군대 색으로만 나왔다. 원본 자료와 다른 전장의 벌은 그대로.
+func test_elites_wear_the_element_of_their_home_stage() -> void:
+	var d := _data()
+	assert_int(d.elite_elements.size()).is_equal(d.elites.size())
+	var listed := 0
+	for f in DirAccess.get_files_at("res://data/stages"):
+		if not f.ends_with(".tres") or f == "survival_field.tres":
+			continue
+		var text := FileAccess.get_file_as_string("res://data/stages/" + f)
+		for p in d.elites:
+			if text.contains(p):
+				listed += 1
+				assert_str(d.element_of(p)).override_failure_message("%s @ %s" % [p, f]).is_equal((load("res://data/stages/" + f) as StageTheme).element.resource_path)
+	assert_int(listed).is_greater(20)
+	var was := EnemyFxSet.stage_now
+	EnemyFxSet.stage_now = null
+	var scale := SurvivalScale.new()
+	for p in d.elites:
+		var e := load(p) as EnemyData
+		var el := load(d.element_of(p)) as BossElementSet
+		var worn := scale.at_home(e, el)
+		assert_object(worn.attack_fx.element_set()).override_failure_message(p).is_same(el)
+		assert_object(scale.at_home(e, el)).is_same(worn)
+		assert_object(e.attack_fx.element_set()).is_null()
+	EnemyFxSet.stage_now = was
