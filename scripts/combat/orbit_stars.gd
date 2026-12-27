@@ -7,8 +7,8 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 42.0
-var tail_from: float = 0.16  # 획의 굵은 머리가 별 그림 뒤로 나오게 이만큼(라디안) 뒤에서 시작 (tail은 별부터 끝까지)
+var tail_px: float = 46.0
+var tail_from: float = 0.05  # 획의 머리는 별 그림 바로 뒤에 붙는다 (라디안, tail은 별부터 끝까지)
 var tail_faint: float = 0.85  # 오래 켜져 있는 그림: 영웅과 적 예고를 가리지 않게 옅게
 var _tails: MeshInstance2D
 
