@@ -17,7 +17,7 @@ const SLOW_TIME := 1.0
 const BURST_AT := 0.17
 const SEEK := 340.0
 const TALL := 250.0
-const BESIDE := 0.1
+const BESIDE := 0.05
 
 
 static func on(s: InkBleedSkill) -> bool:
