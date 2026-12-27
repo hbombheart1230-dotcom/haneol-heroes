@@ -32,6 +32,13 @@ func _run() -> void:
 		await _open(m, out, id + "_plain", [skills[0], skills[1], other], false)
 		await _open(m, out, id + "_form", [forms[0], forms[1], skills[2]], true)
 		await _open(m, out, id + "_pair", [skills[0], pair, other], false)
+		if id == HEROES[0]:  # 쌓인 패를 합친 손 (한 번에 여러 칸): 제목이 한 줄에 들어가나, 영어도
+			for gain: int in [2, 3, 5]:
+				await _open(m, out, "%s_gain%d" % [id, gain], [skills[0], skills[1], other], false, gain)
+			Loc.apply(Loc.EN)
+			await _open(m, out, id + "_gain2_en", [skills[0], skills[1], other], false, 2)
+			await _open(m, out, id + "_gain3_en", [skills[0], skills[1], other], false, 3)
+			Loc.apply("ko")
 		var last: UpgradeDef = skills[0]
 		var sk := SkillRows.skill_of(b, last)
 		for row: StringName in [&"wide", &"many"]:
@@ -41,10 +48,10 @@ func _run() -> void:
 	quit()
 
 
-func _open(m: Node, out: String, name: String, list: Array, major: bool) -> void:
+func _open(m: Node, out: String, name: String, list: Array, major: bool, gain: int = 1) -> void:
 	var hand: Array[UpgradeDef] = []
 	hand.assign(list)
-	m.seal_choice.open(hand, m.player.global_position, major, m.progress.stacks)
+	m.seal_choice.open(hand, m.player.global_position, major, m.progress.stacks, gain)
 	m.seal_choice.cards._age = 1.0
 	for i in 6:
 		await RenderingServer.frame_post_draw

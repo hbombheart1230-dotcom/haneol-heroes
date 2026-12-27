@@ -34,6 +34,8 @@ func test_open_cards_are_fully_warmed() -> void:
 	for id in HEROES:
 		var hero := _hero(id)
 		var idx := _index(UpgradeCardWarm.texts(hero, VIEW_W))
+		for title: String in UpgradeCardLayout.TITLES:
+			bad.append_array([] if _missing(idx, UiStyle.TITLE_FONT, title, 46, 8) == "" else [title])
 		var b := RunBuild.new()
 		b.hero = hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
 		for major in [false, true]:

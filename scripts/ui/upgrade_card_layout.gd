@@ -20,6 +20,19 @@ enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL, HINT }
 const HINT_COLOR := Color(0.78, 0.93, 0.84)
 
 
+## 평소 손의 제목, 한 번에 차는 칸 수 차례 (1 · 2 · 3 · 4 · 그보다 많이): 쌓인 패를 합쳐 주는 손은 왜 여러 칸이 차는지 말한다
+## (12-27 사용자 "이렇게 두개씩 차는건 뭐야?").
+const TITLES: Array[String] = ["강화를 하나 고르세요",
+	"패 두 장 몫! 두 칸씩 찹니다",
+	"패 세 장 몫! 세 칸씩 찹니다",
+	"패 네 장 몫! 네 칸씩 찹니다",
+	"패 여러 장 몫! 여러 칸씩 찹니다"]
+
+
+static func title(gain: int) -> String:
+	return TITLES[clampi(gain, 1, TITLES.size()) - 1]
+
+
 ## 한 줄: 화면 글 그리기와 겹침 시험이 같은 값을 쓴다.
 static func row(role: Role, text: String, font: Font, px: int, col: Color, left: float, width: float, base: float) -> Dictionary:
 	var sw := font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

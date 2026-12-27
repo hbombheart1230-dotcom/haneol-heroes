@@ -222,7 +222,7 @@ func head_text() -> String:
 	var sk := FormPairArt.skill_at(build, choices[0].form_of) if _has_forms() else null
 	if sk:
 		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
-	return "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+	return "큰 변형! 하나를 고르세요" if major else UpgradeCardLayout.title(gain)
 
 
 func _has_forms() -> bool:

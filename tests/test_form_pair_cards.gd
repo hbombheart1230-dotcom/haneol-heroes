@@ -173,6 +173,24 @@ func test_the_round_mark_stays_inside_the_picture() -> void:
 	assert_float(gap.y).is_between(6.0, 8.0)
 
 
+## 쌓인 패를 합쳐 여러 칸이 차는 손은 제목이 그렇다고 말하고, 폰 폭 한 줄에 들어간다. 변형 손의 제목은 그대로.
+func test_the_title_says_when_a_pick_fills_more_than_one() -> void:
+	var c := _cards("yi_sun_sin", Vector2(720, 1600))
+	var pool := c.build.hero.upgrade_pool.upgrades
+	var hand: Array[UpgradeDef] = [pool[0], pool[1], pool[2]]
+	var seen := {}
+	for gain in [1, 2, 3, 4, 9]:
+		c.open(hand, false, {}, gain)
+		var head := c.head_text()
+		seen[head] = true
+		assert_float(UiStyle.TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x).is_less_equal(688.0)
+	assert_int(seen.size()).is_equal(5)
+	c.open(hand, false, {}, 2)
+	assert_str(c.head_text()).is_equal("패 두 장 몫! 두 칸씩 찹니다")
+	c.open([_form(&"tap", FormPairUiData.SWEEP), _form(&"tap", FormPairUiData.FOCUS)] as Array[UpgradeDef], false, {}, 2)
+	assert_str(c.head_text()).contains("해룡참")
+
+
 ## 두 그림을 가르는 물결은 그림 칸을 위에서 아래까지 지난다.
 func test_the_cut_runs_top_to_bottom() -> void:
 	var r := Rect2(10, 20, 184, 184)

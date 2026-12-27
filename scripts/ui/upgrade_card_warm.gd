@@ -52,7 +52,8 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			var line := Loc.t("짝: ") + Loc.t(s.title)
 			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
 	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
-	_add(sets, UiStyle.TITLE_FONT, "강화를 하나 고르세요", 46, 8)
+	for title: String in UpgradeCardLayout.TITLES:
+		_add(sets, UiStyle.TITLE_FONT, title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 46, w - 32.0), 8)
 	_forms(c, b.hero, w, sets)
 	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
 	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)

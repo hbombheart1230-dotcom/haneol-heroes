@@ -806,6 +806,22 @@ msgstr "Transformation! Choose one"
 msgid "강화를 하나 고르세요"
 msgstr "Choose a Talisman"
 
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 두 장 몫! 두 칸씩 찹니다"
+msgstr "Two Talismans in one! Fills two dots"
+
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 세 장 몫! 세 칸씩 찹니다"
+msgstr "Three Talismans in one! Fills three dots"
+
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 네 장 몫! 네 칸씩 찹니다"
+msgstr "Four Talismans in one! Fills four dots"
+
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 여러 장 몫! 여러 칸씩 찹니다"
+msgstr "Many Talismans in one! Fills many dots"
+
 #: scripts/ui/upgrade_cards.gd:254
 msgid "짝: "
 msgstr "Pair: "
