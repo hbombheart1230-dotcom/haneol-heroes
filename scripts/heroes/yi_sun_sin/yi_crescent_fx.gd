@@ -29,23 +29,53 @@ const LINE_FILL := 0.8  ## 외줄기 앞 칼질 획의 현 = 그 자리 맞는 �
 static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
 	var l := s.look.crescent
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
-	var turn: float = 0.0 if narrow else deg_to_rad(l.spread_deg) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
-	var a := dir.rotated(turn)
-	var out := a.rotated(deg_to_rad(l.lean_deg) * (0.4 if narrow else 1.0) * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
-	var length := _len_r(s) * (l.side_len_k if side else l.line_len_k if narrow else lerpf(l.len_k.x, l.len_k.y, _seq(k, 0.618034)))
-	if narrow and not side and s.is_line():  # 외줄기의 앞 칼질도 그 자리에서 실제로 맞는 부채 폭의 LINE_FILL배까지 (짧은 획 조각으로만 보이던 것, 메인 12-27)
+	if not narrow:
+		return _forward(s, l, center, dir, k)
+	var a := dir
+	var out := a.rotated(deg_to_rad(l.lean_deg) * 0.4 * (1.0 if k % 2 == 0 else -1.0) * lerpf(0.4, 1.0, _seq(k, 0.754878)))
+	var length := _len_r(s) * (l.side_len_k if side else l.line_len_k)
+	if not side and s.is_line():  # 외줄기의 앞 칼질도 그 자리에서 실제로 맞는 부채 폭의 LINE_FILL배까지 (짧은 획 조각으로만 보이던 것, 메인 12-27)
 		var tip_d := s.radius * l.reach_k[k % l.reach_k.size()]
 		length = maxf(length, LINE_FILL * 2.0 * tip_d * tan(deg_to_rad(s.cone_deg) * 0.5))
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var tip := center + a * s.radius * (1.0 if side else l.reach_k[k % l.reach_k.size()])
 	var mid := tip - out * bend * 0.5  # 부품의 띠 가운데 줄: 날은 거기서 반 폭 앞
-	var over := 0.0  # 기운 획의 어깨가 맞는 거리를 넘으면 그만큼 안으로
-	for i in 9:
-		var u := i / 4.0 - 1.0
-		over = maxf(over, (mid - center + out.orthogonal() * length * 0.5 * u + out * bend * (0.5 - l.cut.bow * u * u)).length() - s.radius)
-	mid -= a * over
+	mid -= a * _over(l, center, mid - out.orthogonal() * length * 0.5, mid + out.orthogonal() * length * 0.5, out, bend, s.radius)
 	var along := out.orthogonal() * length * 0.5 * (1.0 if k % 2 == 0 else -1.0)  # 오가는 칼
 	return [mid - along, mid + along, bend, out]
+
+
+## 부채 칼질: 영웅 앞에서 시작해 겨눈 쪽으로 길게 나가 맞는 끝(reach_k 몫)에 닿는 한 획 (12-27). 휜 쪽은 칼마다 번갈아.
+## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽].
+static func _forward(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, k: int) -> Array:
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	var turn := minf(deg_to_rad(l.spread_deg), half * 0.75) * [-1.0, 1.0, 0.0][k % 3] * lerpf(0.75, 1.0, _seq(k, 0.569840))
+	var sgn := 1.0 if k % 2 == 0 else -1.0
+	var a := dir.rotated(turn)
+	var lean := deg_to_rad(l.lean_deg) * sgn * lerpf(0.4, 1.0, _seq(k, 0.754878))  # 끝이 한쪽으로 쓸려 나감
+	var tip_dir := a.rotated(lean)
+	var from := center + a.rotated(-lean * 0.8) * s.radius * lerpf(l.start_k.x, l.start_k.y, _seq(k, 0.618034))
+	var to := center + tip_dir * s.radius * l.reach_k[k % l.reach_k.size()]
+	var length := from.distance_to(to)
+	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var out := (to - from).normalized().orthogonal() * sgn  # 불룩한 쪽 (길 옆)
+	var back := _over(l, center, from, to, out, bend, s.radius)
+	if back > 0.0:  # 날이 맞는 끝을 넘으면 그만큼 안으로
+		var m := (to - from).normalized()
+		from -= m * back
+		to -= m * back
+	return [from, to, bend, out]
+
+
+## 띠(from → to, 날 쪽 out, 폭 bend)의 날이 반경을 넘는 만큼 (px, 없으면 0).
+static func _over(l: YiCrescentData, center: Vector2, from: Vector2, to: Vector2, out: Vector2, bend: float, radius: float) -> float:
+	var over := 0.0
+	var bow := l.cut.bow if l.cut else 0.55
+	for i in 9:
+		var u := i / 4.0 - 1.0
+		var p := from.lerp(to, (u + 1.0) * 0.5) + out * bend * (0.5 - bow * u * u)
+		over = maxf(over, (p - center).length() - radius)
+	return over
 
 
 ## 막타: 가장 큰 초승달 한 획이 맞는 끝을 따라 부채를 훑는다 (판정 순간 = 다 그어진 때).

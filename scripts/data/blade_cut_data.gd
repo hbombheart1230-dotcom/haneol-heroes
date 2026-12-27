@@ -50,6 +50,8 @@ extends Resource
 @export var cover: float = 0.0
 ## 안쪽으로 갈수록 비치는 몫 (0 = 몸이 꽉 찬 초승달, 0.7 = 날 선만 또렷).
 @export var inner_fade: float = 0.7
+## 갈필 꼬리 (12-27 순신 칼바람): 뒤쪽 절반이 가는 결로 갈라져 흩어지며 사라진다. 0 = 없음 (닫힌 칼날처럼 안 끝나게).
+@export_range(0.0, 1.0) var tail_split: float = 0.0
 ## 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)와 촘촘함.
 @export var bristle: float = 0.0
 @export var bristle_n: float = 1.0

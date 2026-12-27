@@ -1,0 +1,83 @@
+extends SceneTree
+## 순신 칼바람(charge)·울돌목(counter) 그림 점검 (12-27 32 한 붓): 한 판에서 한 번 쓰고 앞 부채를 잘라 낸 프레임을 남긴다.
+## godot --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/yi_brush_shot.gd -- <출력 폴더> <무대 id> <charge|counter> <넓게 장> <많이 장> [프레임=70]
+## 출력: <폴더>/f_000.png … (영웅 앞 720×720), [ybs] 줄에 그리기 호출 최대·평균.
+
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _rows(b: RunBuild, slot: StringName, wide: int, many: int) -> void:
+	for row in [&"wide", &"many"]:
+		var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
+		for i in (wide if row == &"wide" else many):
+			b.apply(c)
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out: String = a[0]
+	var stage := StringName(a[1])
+	var which := StringName(a[2])
+	var wide := int(a[3])
+	var many := int(a[4])
+	var frames := int(a[5]) if a.size() > 5 else 70
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_ybs_%d.cfg" % OS.get_process_id()
+	GameSettings.tips_enabled = false
+	seed(5)
+	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
+	var spawner := main.get_node("EnemySpawner") as EnemySpawner
+	var player := main.get_node("Player") as Player
+	var caster := player.get_node("SkillCaster") as SkillCaster
+	spawner.active = false
+	player.grant_invulnerability(9999.0)
+	player.health.max = 99999
+	player.health.current = 99999
+	for n in ["AutoAttack"]:
+		var nd := player.get_node_or_null(n)
+		if nd:
+			nd.process_mode = Node.PROCESS_MODE_DISABLED
+	var tc := main.get_node_or_null("TouchController")
+	if tc:
+		tc.process_mode = Node.PROCESS_MODE_DISABLED
+	for i in 240:
+		await process_frame
+	for c in get_nodes_in_group(Enemy.GROUP):
+		c.queue_free()
+	await process_frame
+	var slots := {&"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
+	_rows(main.build, which, wide, many)
+	player.facing = Vector2.UP
+	caster.aim.active = true
+	caster.aim.dir = Vector2.UP
+	var data: EnemyData = load(SOLDIER)
+	for i in 16:  # 앞 부채 안에 흩어 둔 적 (영웅 앞 120~560px)
+		var r := 130.0 + 440.0 * fposmod(i * 0.618, 1.0)
+		var ang := -PI * 0.5 + deg_to_rad(-48.0 + 96.0 * fposmod(i * 0.382 + 0.1, 1.0))
+		var e := spawner.spawn_at(data, player.global_position + Vector2.from_angle(ang) * r)
+		if e:
+			e.speed_mult = 0.0
+			e.health.max = 9999999
+			e.health.current = 9999999
+	var mx := 0.0
+	var sum := 0.0
+	for f in frames:
+		if f == 20:
+			caster.reset_cooldown(slots[which])
+			caster.cast(slots[which], 1.0)
+		await RenderingServer.frame_post_draw
+		var dc := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		if f >= 20:
+			mx = maxf(mx, dc)
+			sum += dc
+		var img := root.get_texture().get_image()
+		var c := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(0, -230))
+		var r := Rect2i(c - Vector2i(360, 360), Vector2i(720, 720)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		img.get_region(r).save_png("%s/f_%03d.png" % [out, f])
+		await process_frame
+	print("[ybs] %s wide=%d many=%d draws max=%d mean=%.0f" % [which, wide, many, mx, sum / maxf(frames - 20, 1)])
+	quit()

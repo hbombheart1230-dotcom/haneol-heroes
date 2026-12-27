@@ -84,7 +84,7 @@ func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
 	var before: Array = []
 	for k in 27:
 		var p := YiCrescentFx.place(s, Vector2.ZERO, dir, k)
-		assert_float((p[3] as Vector2).dot(dir)).is_greater(0.25)
+		assert_float(((p[1] as Vector2) - (p[0] as Vector2)).dot(dir)).override_failure_message("획은 앞으로 뻗음 k=%d" % k).is_greater(s.radius * 0.25)
 		var fx := BladeCutFx.play(world, l.cut, p[0], p[1], p[2], p[3])
 		for i in 21:
 			var at := fx.to_global(fx.at(i / 20.0, 0.0))
@@ -150,11 +150,10 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
 	assert_int(_cuts().size()).is_equal(2)
-	s.look.crescent.len_radius = 0.0  # 기준 반지름을 끄면 획 길이가 반지름을 따른다 (켜면 앞으로만 넓어지고 획은 그대로: 32)
 	var small := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
 	s.radius *= 1.2
-	var big := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
-	assert_float((big[0] as Vector2).distance_to(big[1])).is_equal_approx((small[0] as Vector2).distance_to(small[1]) * 1.2, 0.5)
+	var big := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)  # 닿는 끝이 넓어지면 획도 그만큼 앞으로 길어진다
+	assert_float((big[1] as Vector2).length()).is_equal_approx((small[1] as Vector2).length() * 1.2, 1.0)
 
 
 ## 그만두면 (구역 넘기) 남은 획은 안 나온다.
