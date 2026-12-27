@@ -115,3 +115,27 @@ func test_every_boss_stage_has_its_boss_element() -> void:
 			assert_str(String(st.element.element)).override_failure_message(f).is_equal(String(own.element))
 		assert_object(st.element.move_ramp).override_failure_message(f + " 색 띠 없음").is_not_null()  # 띠가 없으면 공용 기술 그림이 군대 색으로 남는다
 	assert_int(seen.size()).override_failure_message("대장 전장 %s" % seen).is_equal(12)
+
+
+## 찌르기·돌진 끝 터짐, 번호 없는 기술의 군대 그림도 원소 띠 (12-27). 켠 원소만, 예고 꾸밈과 기술 제 그림은 그대로.
+func test_rest_of_army_art_takes_the_element_ramp() -> void:
+	var fx := load("res://data/vfx/enemy/waegun_mid_fx.tres") as EnemyFxSet
+	for id: String in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419"]:
+		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
+		assert_bool(el.tint_rest).override_failure_message(id).is_true()
+		EnemyFxSet.stage_now = el
+		for k: int in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.SLAM]:
+			var d := EnemyAttackData.new()
+			d.kind = k
+			d.move_tag = &"" if k == EnemyAttackData.Kind.SLAM else &"창1"
+			assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT).ramp).override_failure_message("%s %d" % [id, k]).is_same(el.move_ramp)
+			assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.WINDUP).ramp).override_failure_message("%s %d 예고" % [id, k]).is_null()
+			d.impact_vfx = SkillVfxData.new()
+			var own := EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT)
+			assert_bool(own != d.impact_vfx or own.ramp == null).override_failure_message("%s %d 제 그림" % [id, k]).is_true()
+	var off := BossElementSet.new()
+	off.move_ramp = (load("res://data/stages/hansan_1592.tres") as StageTheme).element.move_ramp
+	EnemyFxSet.stage_now = off
+	var t := EnemyAttackData.new()
+	t.kind = EnemyAttackData.Kind.THRUST
+	assert_object(EnemyAttackFx.pick(t, fx, EnemyFxSet.Slot.IMPACT).ramp).is_null()

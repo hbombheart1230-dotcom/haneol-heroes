@@ -230,6 +230,7 @@ frenzy_ring = Color(1.0, 0.56, 0.15, 1)
 frenzy = ExtResource("frenzy_el")
 element = &"fire"
 move_ramp = ExtResource("r_move")
+tint_rest = true
 keep_art = true
 cone = SubResource("Cone")
 slam = SubResource("Slam")

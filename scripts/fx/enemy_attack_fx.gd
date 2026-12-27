@@ -27,7 +27,7 @@ const LANDING_K := 1.7
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
 	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
-	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) else BossElementFx.swap(fx, slot, v)  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
+	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) else BorrowedMoveLook.rest(fx, d, slot, v, BossElementFx.swap(fx, slot, v))  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -46,7 +46,7 @@ static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> 
 	return h if h else fx.get_slot(slot, int(d.kind))
 
 
-static var _tinted := {}
+static var _tinted := BorrowedMoveLook.tints  # 같은 사전 (시험이 비움)
 
 
 ## 공용 기술 그림 (MoveVfxTable, 서랍 번호 move_tag): 기술의 주된 칸 하나만 — 내려찍기·충격파는 맞닿음, 나머지는 휘두름.
@@ -57,15 +57,7 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
 	var ramp := BorrowedMoveLook.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
-	if v == null or ramp == null:
-		return v
-	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
-	var kept: SkillVfxData = by_ramp.get(ramp)
-	if kept == null:
-		kept = v.duplicate() as SkillVfxData
-		kept.ramp = ramp
-		by_ramp[ramp] = kept
-	return kept
+	return BorrowedMoveLook.tint(v, ramp)
 
 
 ## 기술 그림이 들어가는 칸: 내려찍기·충격파는 맞닿음 터짐, 나머지(부채꼴·찌르기·돌진·끌기·쏘기)는 휘두름 자취.

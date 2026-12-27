@@ -21,6 +21,33 @@ static func _borrowed(fx: EnemyFxSet) -> BossElementSet:
 	return fx.element_set() if fx.element == null and BossElementFx.on(fx) else null
 
 
+static var tints := {}  # 그림 → 띠 → 물들인 사본
+
+
+## 그림을 띠로 물들인 사본 (한 번 만들어 둠). 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음).
+static func tint(v: SkillVfxData, ramp: VfxRamp) -> SkillVfxData:
+	if v == null or ramp == null:
+		return v
+	var by_ramp: Dictionary = tints.get_or_add(v, {})
+	var kept: SkillVfxData = by_ramp.get(ramp)
+	if kept == null:
+		kept = v.duplicate() as SkillVfxData
+		kept.ramp = ramp
+		by_ramp[ramp] = kept
+	return kept
+
+
+## 서랍 번호가 물들이지 않은 나머지 군대 그림 (찌르기·돌진 끝 터짐, 번호 없는 기술의 치는 그림): 빌린 원소가 tint_rest면 원소 띠.
+## 예고 꾸밈·기술 제 그림(own)·원소가 갈아 끼운 그림(out ≠ v)·이미 물든 그림은 그대로 (12-27 메인 '끝 터짐에도 원소 띠').
+static func rest(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: SkillVfxData, out: SkillVfxData) -> SkillVfxData:
+	if out == null or out != v or out.ramp != null or slot == EnemyFxSet.Slot.WINDUP or fx == null or d == null:
+		return out
+	if (d.strike_vfx if slot == EnemyFxSet.Slot.STRIKE else d.impact_vfx) != null:
+		return out
+	var el := _borrowed(fx)
+	return tint(out, el.move_ramp) if el and el.tint_rest else out
+
+
 static var _timed := {}
 
 

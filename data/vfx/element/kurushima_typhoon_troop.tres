@@ -132,6 +132,7 @@ dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 script = ExtResource("1_set")
 element = &"typhoon"
 move_ramp = ExtResource("r_move")
+tint_rest = true
 cone = SubResource("Cone")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
