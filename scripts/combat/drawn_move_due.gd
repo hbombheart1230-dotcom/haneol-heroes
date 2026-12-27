@@ -41,13 +41,10 @@ static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
 	var due := pick(a, dist)
 	if due == null or due == a.data:
 		return false
-	var was := a.data
-	a.data = due
-	if EnemyAttackPhase.gates_open(a, self_pos):
-		a.set_meta(PUT, due)
-		return true
-	a.data = was
-	return false
+	if not AttackSwap.due(a, due, EnemyAttackPhase.gates_open.bind(a, self_pos)):
+		return false
+	a.set_meta(PUT, due)
+	return true
 
 
 ## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞이 앞세운 것이었으면 쉰다 (연달아 둘은 없음).
