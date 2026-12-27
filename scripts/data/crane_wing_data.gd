@@ -35,6 +35,7 @@ extends SetPieceSceneData
 @export var flame_tex: Texture2D  ## 포구 불: 왼쪽이 굵고 오른쪽으로 갈라지는 붓 불꽃
 @export var flame_size: Vector2 = Vector2(185, 80)
 @export var flame_life: float = 0.17
+@export var hero_clear: float = 130.0  ## 포구가 영웅·적장에서 이만큼(px) 안이면 불·연기를 몸 아래 층에
 @export var soot: Vector3 = Vector3(56, 120, 0.42)  ## 포구 먹 연기 (처음 크기, 다 퍼진 크기 px, 걷히는 시간 초)
 @export var soot_color: Color = Color(0.2, 0.2, 0.26, 0.6)
 @export var smoke_size: float = 180.0
