@@ -41,7 +41,8 @@ static func files(stage: StringName) -> PackedStringArray:
 	return out
 
 
-## from(지금 판의 무대)의 바닥만 이것으로 바꾼 사본. 막는 것·걷는 땅·소품 자리는 그대로. 빛 웅덩이는 화면마다 하나쯤 (cell px 칸마다 하나).
+## from(지금 판의 무대)의 바닥만 이것으로 바꾼 사본. 막는 것·걷는 땅·소품 자리는 그대로. 빛은 영웅 둘레가 아니라 땅에, 화면마다 하나쯤 (cell px 칸마다 하나).
+## 본편에 영웅 둘레 빛만 있는 밤 전장(노량·요동·4군)은 그 빛을 땅에 놓고, 빛이 없는 낮 전장은 없는 그대로.
 func theme(from: StageTheme, cell: float) -> StageTheme:
 	var out := from.duplicate() as StageTheme
 	out.floor_tile = load(tile) as Texture2D
@@ -60,4 +61,8 @@ func theme(from: StageTheme, cell: float) -> StageTheme:
 		out.look.overlay_texture = null  # 제 전장 지도에 맞춘 겹침 그림
 		out.look.overlay_alpha = 0.0
 		out.look.pool_cell = cell
+		if out.look.pools_per_mpx <= 0.0 and out.look.hero_light_color.a > 0.0:
+			out.look.pools_per_mpx = 1.0
+			out.look.pool_color = out.look.hero_light_color
+		out.look.hero_light_color.a = 0.0
 	return out

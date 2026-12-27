@@ -94,6 +94,13 @@ func test_the_floor_turns_only_when_the_level_opens() -> void:
 	var s := a.get_node(^"FloorSpread") as FloorSpread
 	assert_float(s.secs).is_equal_approx(0.6, 0.001)
 	assert_object(a.map.texture).is_same(was)  # 번지는 동안 밑은 옛 바닥
+	var made := Arena.MapLayer.new()  # 번짐 재질이 다 번진 뒤 바닥과 같은 색 보정을 쓴다 (끝에 색이 안 튀게)
+	a.dress(made, s.theme)
+	var graded := made.material as ShaderMaterial
+	assert_bool(s._mat.get_shader_parameter("graded")).is_true()
+	for u: Dictionary in graded.shader.get_shader_uniform_list():
+		assert_that(s._mat.get_shader_parameter(u.name)).override_failure_message(String(u.name)).is_equal(graded.get_shader_parameter(u.name))
+	made.free()
 	assert_int(s.get_index()).is_greater(a.map.get_index())
 	assert_int(s.get_index()).is_less(a.lights.get_index())
 	s._process(0.35)
@@ -117,11 +124,40 @@ func test_the_floor_turns_only_when_the_level_opens() -> void:
 func test_warming_leaves_the_old_floor() -> void:
 	var a: Arena = _arena()[1]
 	var was := [a.map.texture, a.map.material, a.theme, a.props.items.size(), StageLook.now]
-	FloorSpread.warm(a, HuntFloorData.of(&"manchuria_395").theme(a.theme, 880.0))
+	FloorSpread.warm(a, HuntFloorData.of(&"manchuria_395").theme(a.theme, FoeHunt.data().floor_pool_cell))
 	assert_object(a.get_node_or_null(^"FloorSpread")).is_null()
 	assert_array([a.map.texture, a.map.material, a.theme, a.props.items.size(), StageLook.now]).is_equal(was)
 	await get_tree().create_timer(0.4).timeout
 	assert_array(a.get_children().filter(func(c: Node) -> bool: return c is FloorSpread)).is_empty()
+
+
+## 빛은 영웅을 따라다니지 않고 땅에: 본편에 빛이 있는 전장은 웅덩이가 있고, 없는 낮 전장은 없는 그대로.
+func test_light_lies_on_the_ground_not_on_the_hero() -> void:
+	var field := load(FIELD) as StageTheme
+	for f in DirAccess.get_files_at("res://data/runs/hunt_floors"):
+		var h := load("res://data/runs/hunt_floors/" + f.trim_suffix(".remap")) as HuntFloorData
+		if h.look == "":
+			continue
+		var from := load(h.look) as StageLook
+		var l := h.theme(field, FoeHunt.data().floor_pool_cell).look
+		assert_float(l.hero_light_color.a).override_failure_message(f).is_equal(0.0)
+		assert_bool(l.pools_per_mpx > 0.0).override_failure_message(f).is_equal(from.pools_per_mpx > 0.0 or from.hero_light_color.a > 0.0)
+	assert_float((load("res://data/stages/looks/hansan_1592.tres") as StageLook).hero_light_color.a).is_greater(0.0)  # 원본은 그대로
+
+
+## 싸우는 중에 새로 그리는 그림이 없다: 가장자리 먹은 패를 고르는 동안 미리, 큰 그림은 뒤에서 미리 읽는다.
+func test_nothing_is_painted_during_the_fight() -> void:
+	var it := _arena()
+	var rung := _rung(true, &"mukpodo_garden")
+	assert_array(Array(FoeHuntFloor.files(rung))).contains([HuntFloorData.of(&"mukpodo_garden").tile])
+	InkBleedTex._cache.clear()
+	FoeHuntFloor.warm(it[0], rung)
+	var n := InkBleedTex._cache.size()
+	assert_int(n).is_greater(0)
+	EnemyAttack.active_windups = 0
+	assert_bool(FoeHuntFloor.spread(it[0], rung)).is_true()
+	((it[1] as Arena).get_node(^"FloorSpread") as FloorSpread)._process(1.0)
+	assert_int(InkBleedTex._cache.size()).is_equal(n)
 
 
 ## 사냥 판 흉내 (FoeHuntFloor가 읽는 것만).

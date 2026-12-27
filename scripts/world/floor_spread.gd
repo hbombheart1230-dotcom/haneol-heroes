@@ -27,7 +27,7 @@ static func begin(a: Arena, t: StageTheme, at: Vector2, seconds: float) -> Floor
 	s.secs = maxf(seconds, 0.01)
 	s.process_mode = Node.PROCESS_MODE_PAUSABLE
 	a.add_child(s)
-	a.move_child(s, a.edge.get_index())  # 지도 바로 위, 빛·소품·적 아래
+	a.move_child(s, (a.fringe if a.fringe else a.edge).get_index())  # 지도 바로 위, 지도 끝 한지·빛·소품·적 아래
 	s._setup(at)
 	return s
 

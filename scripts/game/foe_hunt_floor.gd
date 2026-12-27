@@ -20,6 +20,7 @@ static func warm(m: Node, rung: Dictionary) -> void:
 	if f and arena:
 		var t := f.theme(arena.theme, FoeHunt.data().floor_pool_cell)
 		FloorSpread.warm(arena, t)
+		InkBleedTex.make(t.vignette_bleed, 192, 7, t.vignette_reach)  # 화면 가장자리 먹: 싸우는 중에 그리면 멈칫한다
 		if arena.fringe and arena.fringe.visible:  # 지도 끝 한지 띠는 색마다 한 번 만든다
 			for flip in [false, true]:
 				MapFringe.strip(Arena.fringe_paper(t), t.floor_stain, flip)

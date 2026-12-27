@@ -57,6 +57,8 @@ func _physics_process(delta: float) -> void:
 	if not main.state.is_playing():
 		return
 	_ahead(delta)
+	if _floor_due:  # 예고 때문에 밀렸으면 이 싸움이 끝난 뒤에라도
+		_floor_due = not FoeHuntFloor.spread(main, rung)
 	match step:
 		Step.OPEN:  # 첫 싸움 앞: 패 몇 장 (장면이 다 선 뒤)
 			if not main.is_choosing():
@@ -70,8 +72,6 @@ func _physics_process(delta: float) -> void:
 				_fight()
 		Step.FIGHT:
 			_enter(delta)
-			if _floor_due:
-				_floor_due = not FoeHuntFloor.spread(main, rung)
 			if _queue.is_empty() and FoeHunt.commanders_left(main.spawner) == 0:
 				_fall()
 		Step.FALL:

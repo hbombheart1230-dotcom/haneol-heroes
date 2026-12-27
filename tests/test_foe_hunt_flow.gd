@@ -161,10 +161,18 @@ func test_the_level_changes_with_the_next_commander() -> void:
 		_assert_line_up()
 		assert_str(run.words._level).is_equal(["어려움", "지옥"][int(at == 25)])
 		var ground := HuntFloorData.of(FoeHunt.rung(at + 1)["host"])  # 바닥도 그 난이도 첫 대장의 전장 바닥으로 (HuntFloor, 12-27)
-		var spread := main.get_node(^"Arena").get_node_or_null(^"FloorSpread") as FloorSpread
-		if spread:
-			spread.finish()
+		await get_tree().create_timer(FoeHunt.data().floor_time + 0.4).timeout  # 스스로 끝나야 한다
+		assert_object(main.get_node(^"Arena").get_node_or_null(^"FloorSpread")).is_null()
 		assert_str((main.get_node(^"Arena") as Arena).map.texture.resource_path).is_equal(ground.tile)
+		run._floor_due = true  # 예고 때문에 밀렸으면 예고가 걷힌 다음 틱에
+		EnemyAttack.active_windups = 1
+		run._physics_process(DT)
+		assert_bool(run._floor_due).is_true()
+		EnemyAttack.active_windups = 0
+		EnemyAttack.volley_windups = 0
+		run._physics_process(DT)
+		assert_bool(run._floor_due).is_false()
+		assert_object(main.get_node(^"Arena").get_node_or_null(^"FloorSpread")).is_not_null()
 		for e: Enemy in _foes():
 			if e.data.is_boss:
 				assert_int(BossDraw.picks_of(e.data).size()).override_failure_message(String(e.data.id)).is_equal(1 + int(at == 25))
