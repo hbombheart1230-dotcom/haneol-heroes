@@ -145,7 +145,7 @@ func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 	var r := _ring * big
 	for side: float in [-1.0, 1.0]:
 		var out := Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
-		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * -0.34, 14)
+		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * 0.34, 14)
 		SaThreadFx.hairs(b, hook, r.x * 0.4, func(u: float) -> float: return sin(PI * pow(u, 0.75)), clampf(old * 1.5 - 0.6, 0.0, 0.85), maxf(k, 0.12), 1.0 - old * old)
 
 
