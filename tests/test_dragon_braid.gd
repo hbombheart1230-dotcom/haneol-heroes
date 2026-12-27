@@ -315,3 +315,14 @@ func test_each_dragon_bite_reads_one_by_one_and_the_braid_widens() -> void:
 	assert_float(_fx(2).swing() * 2.0 + _fx(2).body_px()).is_greater(_fx(2).body_px() * 1.5)
 	var b := YiBraidData.get_default()  # 무는 순간 부채꼴: 2마리 ±14, 3마리 -20/0/20, 4마리 -27/-9/9/27
 	assert_array(b.bite_fan).is_equal(PackedFloat32Array([14.0, 20.0, 27.0]))
+
+
+## 12-28: 모든 머리 끝자리는 닿는 끝의 0.7~1.1 안 (안쪽 머리가 영웅 얼굴이나 뒤로 가지 않는다), 넓게 0~4장 × 2~5마리.
+func test_every_tip_stands_out_near_the_reach() -> void:
+	for wide in 5:
+		for beats in [2, 3, 4, 5]:
+			for reach in [168.0, 188.0, 210.0]:
+				var fx := _fx(beats, reach, 150.0, wide)
+				for i in fx.n:
+					var r := _tip(fx, i).length() / reach
+					assert_float(r).override_failure_message("넓게 %d 마리 %d 머리 %d 반지름 %.2f" % [wide, beats, i, r]).is_between(0.7, 1.1)

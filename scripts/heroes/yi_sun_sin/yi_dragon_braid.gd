@@ -256,7 +256,7 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	var r := reach - amp - body_px() * 0.5  # 꼬임의 바깥 끝 = 닿는 끝
 	var low := maxf(r * data.rise_from, braid.start_out)  # 12-27: 영웅 몸 한가운데가 아니라 몸 밖에서 나온다
 	var tall := head_px().y
-	var amp_out := tall * braid.lane_k * 0.5 * (n - 1)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
+	var amp_out := minf(tall * braid.lane_k * 0.5 * (n - 1), reach * braid.spread_k * 0.5)  # 12-28: 반지름으로 벌어지는 폭은 닿는 끝의 spread_k 안 (안쪽 머리가 영웅 얼굴·뒤로 안 감)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
 	var out := reach + tall * braid.out_k - amp_out + amp_out * sin(YiBraidData.at(braid.ang, n, i))
 	var rise := maxf(data.rise, 0.001)
 	var part := maxf(braid.part, 0.001)
