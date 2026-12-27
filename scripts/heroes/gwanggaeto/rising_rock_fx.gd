@@ -33,6 +33,7 @@ var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = �
 var _t := 0.0
 var _stopped := false
 var _slabs: BrokenGroundFx
+var _carries := false  # 지금 이 바위가 적을 받치고 있다
 
 
 ## tips = 첫 내리찍기 금의 끝들 (세계 좌표): 거기서 이어 돌아온다.
@@ -129,12 +130,15 @@ static func lift(t: float) -> float:
 func _push(px: float) -> void:
 	if not is_instance_valid(foe):
 		return
-	var was := foe.has_meta(RAISED)
-	if px <= 0.0 or not foe.health.is_alive() or (foe.global_position + feet).distance_to(global_position) > hold or AirLook.height(foe) > 0.0:
-		foe.remove_meta(RAISED)
-	else:
+	var was := _carries
+	_carries = px > 0.0 and foe.health.is_alive() and (foe.global_position + feet).distance_to(global_position) <= hold and AirLook.height(foe) <= 0.0
+	if _carries:
 		foe.set_meta(RAISED, px)
-	if was != foe.has_meta(RAISED):
+	elif was:  # 제가 든 것만 내린다 (겹친 다른 바위의 몸은 그대로)
+		if foe.sprite and not foe.health.is_alive():
+			foe.sprite.position.y += raised(foe)  # 쓰러지면 자세를 더 안 고른다: 뜬 채 굳지 않게 여기서 내려놓는다
+		foe.remove_meta(RAISED)
+	if was != _carries:
 		foe.queue_redraw()  # 그림자가 바뀐다
 
 

@@ -154,7 +154,7 @@ func test_cracks_run_to_the_feet() -> void:
 func test_shards_are_wedges_that_fan_out() -> void:
 	var tall := RisingRockMesh.shards(RisingRockMesh.MOST)[0].high
 	for c: Array in [[210.0, 140.0, 1.0], [150.0, 90.0, -1.0], [145.0, 80.0, 1.0], [95.0, 70.0, 1.0]]:
-		for run in 12:
+		for run in 60:
 			var got := RisingRockMesh.shards(c[0], c[1], c[2], run)
 			assert_int(got.size()).is_equal(RisingRockMesh.SHARDS.size())
 			assert_float(got[0].high).is_greater_equal(tall * 0.799)
@@ -199,5 +199,42 @@ func test_the_rock_carries_the_body_only_while_it_stands() -> void:
 	assert_float(RisingRockFx.raised(e)).is_equal(0.0)
 	fx.global_position = at
 	fx._push(12.0)
+	var late := RisingRockFx.new()  # 겹쳐 모여드는 다른 바위는 제가 안 든 몸을 내리지 않는다
+	late.foe = e
+	add_child(late)
+	late._push(0.0)
+	late.free()
+	assert_float(RisingRockFx.raised(e)).is_equal(12.0)
 	fx.free()
 	assert_float(RisingRockFx.raised(e)).is_equal(0.0)
+
+
+## 솟은 바위 위에서 쓰러져도 몸이 뜬 채 굳지 않는다.
+func test_a_foe_that_dies_on_the_rock_is_set_down() -> void:
+	var e := _foe(Vector2(60, 0), BOSS)
+	if e.sprite == null:
+		e.sprite = AnimatedSprite2D.new()
+		e.add_child(e.sprite)
+	var fx: RisingRockFx = auto_free(RisingRockFx.new())
+	fx.foe = e
+	fx.hold = 100.0
+	add_child(fx)
+	fx.global_position = e.global_position
+	fx._push(12.0)
+	var y := e.sprite.position.y
+	e.health.current = 0
+	fx._push(12.0)
+	assert_float(e.sprite.position.y).is_equal_approx(y + 12.0, 0.01)
+	fx._push(12.0)  # 한 번만
+	assert_float(e.sprite.position.y).is_equal_approx(y + 12.0, 0.01)
+	assert_float(RisingRockFx.raised(e)).is_equal(0.0)
+
+
+## 그물이 실제로 만들어진다: 조각마다 면·먹금·테, 번호는 모두 있는 점.
+func test_the_mesh_builds() -> void:
+	for side: float in [1.0, -1.0]:
+		var arr := RisingRockMesh.mesh(RisingRockMesh.shards(150.0, 90.0, side, 3)).surface_get_arrays(0)
+		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		assert_int(idx.size()).is_greater(RisingRockMesh.SHARDS.size() * (6 + 4 + 4) * 3)
+		assert_bool(Array(idx).all(func(i: int) -> bool: return i < n)).is_true()
