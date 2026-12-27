@@ -12,6 +12,15 @@ const PATH := "res://data/feel/hard_fx.tres"
 @export var claw_px: Vector2 = Vector2(30, 19)
 @export var claw_len: float = 190.0
 @export var claw_deg: float = 40.0
+@export_group("정예·중장: 한 단계 위의 붓")
+## 어려움 이상의 베기·찌르기·둘레 치기를 이미 있는 윗등급 붓으로. 정예: 제 벌(vfx/enemy 파일 이름) → 중장 벤 자국 (BladeCutData).
+@export var upper_elite: Dictionary = {}
+## 중장: 무대 원소(vfx/element 파일 이름) → 대장 벤 자국 (BladeCutData) 또는 대장 원소 벌 (BossElementSet).
+@export var upper_mid: Dictionary = {}
+## 중장이 빌린 대장 붓의 등급, 획 굵기를 줄이는 기준 반지름 px.
+@export var upper_tier: int = 3
+@export var upper_ref: float = 300.0
+
 @export_group("낫 2연: 둘째 획")
 ## "적 id/기술 이름" → 어려움의 마지막 타: 첫 획 붓을 반대쪽으로 한 번 더, 그 끝에서 튀는 잎 (ScratchData, 잎만).
 @export var last_cuts: Dictionary = {}
