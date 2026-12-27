@@ -17,18 +17,25 @@ func _shot(path: String) -> Array:
 
 
 func test_every_archer_elite_and_mid_only_snaps_the_string() -> void:
-	for id: String in ["silla_archer", "yodong_archer", "tsushima_crossbow", "fg_archer", "gu_yan_wall_archer", "gu_khitan_chief", "jurchen_bow_captain", "khitan_bow_captain"]:
+	for id: String in ["silla_archer", "yodong_archer", "tsushima_crossbow", "fg_archer", "gu_yan_wall_archer", "gu_jurchen_bow_chief", "jurchen_bow_captain", "khitan_bow_captain"]:
 		var x := _shot(id)
 		assert_array(x).override_failure_message(id).is_not_empty()
 		assert_bool(WindPassFx.snap(x[0], x[1], Vector2.ZERO)).override_failure_message(id).is_true()
 
 
 func test_guns_commanders_and_other_blows_keep_their_own() -> void:
-	for id: String in ["waegun_gunner_captain", "my_gun_leader", "boss_general", "mk_frog", "gu_ink_rain_frog", "cc2_frog", "cc2_frog_elite", "fg_clan_chief"]:
+	for id: String in ["waegun_gunner_captain", "my_gun_leader", "mk_frog", "cc2_frog", "cc2_frog_elite", "fg_clan_chief"]:
 		var x := _shot(id)
 		assert_array(x).override_failure_message(id).is_not_empty()
 		assert_bool(WindPassFx.snap(x[0], x[1], Vector2.ZERO)).override_failure_message(id).is_false()
+	assert_bool((load("res://data/enemies/gu_ink_rain_frog.tres") as EnemyData).no_bow).is_true()  # 보통 공격 표에는 쏘기가 없다
 	var y := _shot("silla_archer")
+	var chief := (y[0] as Enemy).data.duplicate() as EnemyData  # 대장이 쏘면 제 효과 그대로
+	chief.is_boss = true
+	var boss: Enemy = auto_free(Enemy.new())
+	boss.data = chief
+	boss.attack = y[0].attack
+	assert_bool(WindPassFx.snap(boss, y[1], Vector2.ZERO)).is_false()
 	var slam := EnemyAttackData.new()
 	slam.kind = K.SLAM
 	assert_bool(WindPassFx.snap(y[0], slam, Vector2.ZERO)).is_false()
