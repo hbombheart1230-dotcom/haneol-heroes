@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 대신 쓸어버리기·몰아치기 두 장. 순신과 광개토만 켜짐, 다른 영웅은 예전 완성 그대로.
+## 변형 고르기 (32, 메인 12-25): 두 줄이 차면 저절로 붙는 것 없이 쓸어버리기·몰아치기 두 장 (사용자 12-27). 판에서 뜨는 흐름은 test_form_pick_hand.
 
 const SLOTS := [&"tap", &"dash", &"charge", &"counter"]
 const READY := [["sejong", &"tap"], ["sejong", &"dash"], ["sejong", &"charge"], ["sejong", &"counter"],
@@ -22,7 +22,7 @@ func test_yi_has_a_sweep_and_a_focus_for_each_skill() -> void:
 			assert_int(u.line.replace(" ", "").length()).override_failure_message("%s 한 줄 '%s'" % [u.id, u.line]).is_less_equal(12)
 
 
-func test_other_heroes_keep_the_auto_finish() -> void:
+func test_other_heroes_have_one_base_finish() -> void:
 	for id: String in ["sejong", "shin_saimdang"]:
 		var h := _hero(id)
 		for slot: StringName in SLOTS:
@@ -52,12 +52,22 @@ func _finish(b: RunBuild, slot: StringName) -> void:
 			b.apply(c)
 
 
-func test_completion_still_attaches_by_itself_and_waits_for_a_choice() -> void:
-	var b := _build()
-	_finish(b, &"tap")
-	var auto := FormSides.auto_of(b.hero, &"tap")
-	assert_int(int(b.picked.get(auto.id, 0))).is_equal(1)  # 완성은 저절로 (31의 모습)
-	assert_bool(b.pending_forms.has(&"tap")).is_true()
+## 순신에서 예전에 저절로 붙던 쪽 (자료의 auto 표시).
+func _auto_side(h: HeroData, slot: StringName) -> UpgradeDef:
+	var got := FormSides.cards(h, slot).filter(func(u: UpgradeDef) -> bool: return u.auto)
+	return got[0] if not got.is_empty() else null
+
+
+## 네 영웅 모든 칸: 다 채워도 붙는 것은 고른 두 패뿐이다.
+func test_completion_attaches_nothing_and_waits_for_a_choice() -> void:
+	for id: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		for slot: StringName in SLOTS:
+			var b := _build_of(id)
+			_finish(b, slot)
+			assert_int(b.picked.size()).override_failure_message("%s %s %s" % [id, slot, b.picked]).is_equal(2)
+			assert_int(b.order.size()).is_equal(SkillRows.full() * 2)
+			assert_bool(b.pending_forms.has(slot)).is_true()
+			assert_str(String(FormSides.owed(b))).is_equal(String(slot))
 
 
 func test_hand_is_sweep_focus_and_a_normal_card_then_repeats_twice() -> void:
@@ -75,51 +85,58 @@ func test_hand_is_sweep_focus_and_a_normal_card_then_repeats_twice() -> void:
 	assert_str(String(FormSides.mix(b, again))).is_equal("")  # 세 번 뒤엔 그만
 
 
-## 사임당: 풀벌레와 발묵의 두 줄이 차면 완성은 저절로 붙고, 다음 손에 제 변형 둘이 뜬다. 고르면 그 칸은 닫힌다.
+## 사임당: 풀벌레와 발묵의 두 줄이 차면 다음 손에 제 변형 둘이 뜬다. 고르면 그 칸은 닫힌다.
 func test_saimdang_critters_and_ink_offer_their_forms() -> void:
 	for row: Array in [[&"tap", &"critter_flutter", &"major_focus", &"major_butterflies"], [&"dash", &"ink_spatter", &"major_cloud", &"ink_splash"]]:
 		for pick in 2:
 			var b := _build_of("shin_saimdang")
 			_finish(b, row[0])
-			assert_int(int(b.picked.get(row[3], 0))).override_failure_message(String(row[3])).is_equal(1)
+			assert_int(int(b.picked.get(row[3], 0))).override_failure_message(String(row[3])).is_equal(0)
 			var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
 			var hand: Array[UpgradeDef] = [normal, normal, normal]
 			assert_str(String(FormSides.mix(b, hand))).is_equal(String(row[0]))
 			assert_str(String(hand[0].id)).is_equal(String(row[1]))
 			assert_str(String(hand[1].id)).is_equal(String(row[2]))
 			b.apply(hand[pick])
+			assert_int(int(b.picked.get(row[3], 0))).override_failure_message(String(row[3])).is_equal(1)  # 완성은 변형과 함께
 			var again: Array[UpgradeDef] = [normal]
 			assert_str(String(FormSides.mix(b, again))).is_equal("")
 			var sk: SkillDef = b.hero.kit.tap if row[0] == &"tap" else b.hero.kit.dash
 			assert_bool(CritterForms.on(sk) if sk is CritterSkill else InkForms.on(sk)).override_failure_message(String(row[1 + pick])).is_true()
 
 
-func test_choosing_a_form_swaps_the_finish_and_closes_the_offer() -> void:
+func test_choosing_a_form_attaches_only_it_and_closes_the_offer() -> void:
 	var b := _build()
 	_finish(b, &"tap")
 	var two := FormSides.cards(b.hero, &"tap")
-	var auto := FormSides.auto_of(b.hero, &"tap")
+	var auto := _auto_side(b.hero, &"tap")
 	var other: UpgradeDef = two[1] if two[0] == auto else two[0]
 	b.apply(other)
-	assert_int(int(b.picked.get(auto.id, 0))).is_equal(0)  # 저절로 붙은 쪽은 걷힘
+	assert_int(int(b.picked.get(auto.id, 0))).is_equal(0)
 	assert_int(int(b.picked.get(other.id, 0))).is_equal(1)
 	assert_bool(b.pending_forms.has(&"tap")).is_false()
 	var hand: Array[UpgradeDef] = [auto]
 	assert_str(String(FormSides.mix(b, hand))).is_equal("")
 
 
-func test_choosing_the_attached_finish_does_not_double_it() -> void:
-	var b := _build()
-	_finish(b, &"counter")
-	var auto := FormSides.auto_of(b.hero, &"counter")
-	var before := float(b.hero.kit.counter.get(auto.mods[0].property))
-	var expect := before  # 저절로 붙은 쪽을 골라도 완성 값은 두 번 얹히지 않고, 고른 몫(chosen_mods)만 더해진다
-	for m in auto.chosen_mods:
-		if m.target == &"counter" and m.property == auto.mods[0].property:
-			expect = expect * m.value if m.op == 1 else expect + m.value
-	b.apply(auto)
-	assert_float(float(b.hero.kit.counter.get(auto.mods[0].property))).is_equal_approx(expect, 0.0001)
-	assert_bool(b.pending_forms.has(&"counter")).is_false()
+## 어느 변형을 골라도 예전 결과와 같다: 바탕 완성(있으면) + 변형 + 고른 몫이 한 번씩, 이 차례로 (저절로 붙던 값 + 고른 몫).
+func test_each_form_gives_the_old_total_once() -> void:
+	for id: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		for slot: StringName in SLOTS:
+			for k in 2:
+				var b := _build_of(id)
+				_finish(b, slot)
+				var u: UpgradeDef = FormSides.cards(b.hero, slot)[k]
+				var base := FormSides.base_of(b.hero, slot)
+				var mods: Array = (base.mods if base else []) + u.mods + u.chosen_mods
+				var want := {}
+				for m: StatMod in mods:
+					var key := [m.target, m.property]
+					want[key] = m.apply_to(want.get(key, b.target_of(m.target).get(m.property)))
+				b.apply(u)
+				for key: Array in want:
+					assert_float(float(b.target_of(key[0]).get(key[1]))).override_failure_message("%s %s %s" % [id, u.id, key]).is_equal_approx(float(want[key]), 0.0001)
+				assert_int(int(b.picked[u.id])).is_equal(1)
 
 
 func test_form_comes_before_pair_in_a_row_of_picks() -> void:
@@ -137,7 +154,7 @@ func test_form_comes_before_pair_in_a_row_of_picks() -> void:
 		assert_bool(hand.any(func(u: UpgradeDef) -> bool: return u.pair.size() == 2)).is_false()
 
 
-## 광개토식 틀 (완성은 side가 빈 셋째 패, 변형 둘은 그 위에 얹힘): 순신 자료를 본떠 가짜로 만든다.
+## 광개토식 틀 (완성은 side가 빈 셋째 패, 변형과 함께 얹힘): 순신 자료를 본떠 가짜로 만든다.
 func _third_card_build() -> Array:
 	var b := _build()
 	b.hero.major_pool = b.hero.major_pool.duplicate(true)
@@ -163,15 +180,15 @@ func _third_card_build() -> Array:
 	return [b, fin, two]
 
 
-func test_third_card_finish_stays_and_both_forms_still_come() -> void:
+func test_third_card_finish_comes_with_the_chosen_form() -> void:
 	var parts := _third_card_build()
 	var b: RunBuild = parts[0]
 	var fin: UpgradeDef = parts[1]
 	var two: Array = parts[2]
 	_finish(b, &"tap")
-	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 그대로 붙음
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(0)
 	assert_bool(b.pending_forms.has(&"tap")).is_true()
-	assert_object(FormSides.auto_of(b.hero, &"tap")).is_null()  # side 없는 완성은 걷을 대상이 아님
+	assert_object(FormSides.base_of(b.hero, &"tap")).is_same(fin)
 	var normal: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0)[0]
 	var hand: Array[UpgradeDef] = [normal, normal, normal]
 	assert_str(String(FormSides.mix(b, hand))).is_equal("tap")
@@ -180,34 +197,28 @@ func test_third_card_finish_stays_and_both_forms_still_come() -> void:
 	assert_object(hand[2]).is_same(normal)
 	var before := float(b.hero.kit.tap.recut_time)
 	b.apply(two[1])
-	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성은 남고
+	assert_int(int(b.picked.get(fin.id, 0))).is_equal(1)  # 완성이 함께 붙고
 	assert_float(float(b.hero.kit.tap.recut_time) - before).is_equal_approx(1.0, 0.0001)  # 고른 변형 값이 얹힘
 	assert_bool(b.pending_forms.has(&"tap")).is_false()
 
 
-## 고른 몫 (chosen_mods): 저절로 붙은 쪽을 골라도 값이 더 얹힌다 (32, 메인 12-26: 골라도 1.00배면 쓸모없는 패).
-func test_choosing_the_auto_side_adds_the_chosen_share() -> void:
-	var b := _build()
-	_finish(b, &"charge")
-	var sk := b.hero.kit.charge as BladeStormSkill
-	var auto_deg := sk.side_deg
-	var auto_cuts := sk.side_cuts
-	assert_int(auto_cuts).is_greater(0)  # 완성 = 번지는 바람이 저절로
-	var sweep: UpgradeDef = FormSides.cards(b.hero, &"charge")[0]
-	b.apply(sweep)
-	assert_int(sk.side_cuts).is_equal(auto_cuts)  # 완성 값은 두 번 얹히지 않고
-	assert_float(sk.side_deg).is_greater(auto_deg)  # 고른 몫만 더 얹힌다
-	var b2 := _build()
-	_finish(b2, &"charge")
-	var focus: UpgradeDef = FormSides.cards(b2.hero, &"charge")[1]
-	var sk2 := b2.hero.kit.charge as BladeStormSkill
-	var extra_before := sk2.extra_cuts
-	b2.apply(focus)
-	assert_int(sk2.side_cuts).is_equal(0)  # 번지는 바람은 걷히고
-	assert_int(sk2.extra_cuts).is_greater(extra_before)  # 외줄기의 고른 몫이 얹힌다
+## 고른 몫 (chosen_mods)은 고른 변형과 함께 온다. 고르기 전에는 옆 칼질도 외줄기도 없다.
+func test_the_chosen_share_comes_with_the_form() -> void:
+	for k in 2:
+		var b := _build()
+		_finish(b, &"charge")
+		var sk := b.hero.kit.charge as BladeStormSkill
+		assert_int(sk.side_cuts).is_equal(0)
+		var extra := sk.extra_cuts
+		var deg := sk.side_deg
+		b.apply(FormSides.cards(b.hero, &"charge")[k])
+		assert_int(sk.side_cuts).is_equal(8 if k == 0 else 0)
+		assert_int(sk.line_k).is_equal(0 if k == 0 else 1)
+		assert_int(sk.extra_cuts).is_greater(extra)
+		assert_bool(sk.side_deg > deg).is_equal(k == 0)
 
 
-## 고른 변형 (저절로 붙은 쪽을 그대로 고른 것도) 입은 차례에 남아, 새 사본에 다시 입히면 (적장 사냥의 다음 전장) 고른 몫이 살고 같은 손이 다시 안 뜬다.
+## 고른 변형은 입은 차례에 남아, 새 사본에 다시 입히면 (적장 사냥의 다음 전장) 고른 몫이 살고 같은 손이 다시 안 뜬다.
 func _carry_keeps_the_auto_side(id: String) -> void:
 	var seen := 0
 	for slot: StringName in SLOTS:
@@ -215,9 +226,9 @@ func _carry_keeps_the_auto_side(id: String) -> void:
 		var two := FormSides.cards(b.hero, slot)
 		if two.is_empty() or not SkillRows.on(b.hero):
 			continue
-		var auto := FormSides.auto_of(b.hero, slot)
+		var auto := _auto_side(b.hero, slot)
 		if auto == null:
-			auto = two[0]  # 세종처럼 저절로 붙는 완성이 따로인 영웅: 쓸어버리기를 고른다
+			auto = two[0]  # 완성이 따로인 영웅: 쓸어버리기를 고른다
 		seen += 1
 		_finish(b, slot)
 		b.apply(auto)
@@ -257,7 +268,7 @@ func test_saimdang_chosen_form_is_carried() -> void:
 	_carry_keeps_the_auto_side("shin_saimdang")
 
 
-## 고른 변형이 저절로 붙은 완성과 같아 아무것도 안 바뀌는 패가 없다 (이어 베기·되짚어 베기에서 걸림, 메인 12-26).
+## 골라도 아무것도 안 바뀌는 패가 없다 (이어 베기·되짚어 베기에서 걸림, 메인 12-26).
 func test_every_form_card_changes_something_when_chosen() -> void:
 	var dead: Array[String] = []
 	for id: String in ["yi_sun_sin", "sejong", "shin_saimdang", "gwanggaeto"]:
@@ -269,12 +280,12 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 					continue
 				_finish(b, slot)
 				var mine: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == card.id)[0]
-				var auto := FormSides.auto_of(b.hero, slot)
-				var mods: Array = mine.mods + mine.chosen_mods + (auto.mods if auto else [])
+				var mods: Array = mine.mods + mine.chosen_mods
 				var was := mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property))
+				b.own = mine.id == &"major_tide"  # 짝 상태는 고른 영웅의 판만 켠다
 				b.apply(mine)
 				seen += 1
-				if mine.id == &"major_tide":  # 물살의 일은 시너지(yi_form_tide)가 맡는다: 고르면 켜진다 (값은 안 바뀜)
+				if mine.id == &"major_tide":  # 물살의 일은 시너지(yi_form_tide)도 맡는다: 고르면 켜진다
 					assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
 					continue
 				if was == mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property)):
@@ -290,13 +301,13 @@ func _card(hero: HeroData, id: StringName) -> UpgradeDef:
 	return hero.level_up if hero.level_up and hero.level_up.id == id else BossRush.find(hero, id)
 
 
-## 파도격 완성은 31 그대로 지난 길만 벤다 (분신 없음). 분신은 '그림자 베기'를 골랐을 때만, 그때 지난 길은 꺼진다. 물살을 골라도 분신 없음 (메인 12-27).
+## 다 찬 파도격은 지난 길도 분신도 없다 (12-27 저절로 안 붙음). 분신은 '그림자 베기'를 골랐을 때만, 그때 지난 길은 꺼진다. 물살을 골라도 분신 없음 (메인 12-27).
 func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
 	var b := _build()
 	_finish(b, &"dash")
 	var sk := b.hero.kit.dash as PadoSkill
 	assert_float(sk.shade_ratio).is_equal(0.0)
-	assert_float(sk.leave_path_time).is_equal(4.0)
+	assert_float(sk.leave_path_time).is_equal(0.0)
 	var two := FormSides.cards(b.hero, &"dash")
 	var tide: UpgradeDef = two[0]
 	var shadow: UpgradeDef = two[1]
@@ -319,6 +330,7 @@ func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
 func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 	SynergyState.reset()
 	var b := _build()
+	b.own = true
 	_finish(b, &"dash")
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
 	var two := FormSides.cards(b.hero, &"dash")
@@ -326,6 +338,7 @@ func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
 	SynergyState.reset()
 	var b2 := _build()
+	b2.own = true
 	_finish(b2, &"dash")
 	b2.apply(two[0])  # 물살
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
@@ -336,10 +349,31 @@ func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 func test_tide_form_shows_no_pair_banner_but_pair_cards_do() -> void:
 	SynergyState.reset()
 	var b := _build()
+	b.own = true
 	_finish(b, &"dash")
 	b.apply(FormSides.cards(b.hero, &"dash")[0])
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
 	assert_int(SynergyState.announce.size()).is_equal(0)
 	b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_wave")[0])
 	assert_int(SynergyState.announce.size()).is_equal(1)
+	SynergyState.reset()
+
+
+## 같이 싸우는 영웅의 사본(own = false)에 패를 입혀도 고른 영웅의 짝 상태는 그대로 (켜진 것이 꺼지지도, 없던 것이 켜지지도 않는다).
+func test_an_ally_copy_never_touches_the_chosen_heros_pairs() -> void:
+	SynergyState.reset()
+	var ally_yi := _build()
+	_finish(ally_yi, &"dash")
+	ally_yi.apply(FormSides.cards(ally_yi.hero, &"dash")[0])
+	assert_array(SynergyState.active).is_empty()
+	var mine := _build()
+	mine.own = true
+	_finish(mine, &"dash")
+	mine.apply(FormSides.cards(mine.hero, &"dash")[0])
+	var on := SynergyState.active.duplicate()
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	for id: String in ["yi_sun_sin", "gwanggaeto"]:
+		var ally := _build_of(id)
+		ally.apply(ally.hero.upgrade_pool.upgrades[0])
+		assert_array(SynergyState.active).override_failure_message(id).is_equal(on)
 	SynergyState.reset()

@@ -26,6 +26,17 @@ func test_tiers() -> void:
 	assert_int(CardTier.of(_up(&"pado_more"), false, SynergyDef.new())).is_equal(CardTier.Tier.PAIR)
 
 
+## 변형이 없는 큰 고르기 손에 짝패가 나와도 짝패 등급 (변형 띠·구리 테가 붙지 않는다).
+func test_pair_card_in_major_hand_stays_pair() -> void:
+	var pair_card: UpgradeDef = null
+	for u in YI.major_pool.upgrades:
+		if u.id == &"pair_wave":
+			pair_card = u
+	assert_object(pair_card).is_not_null()
+	assert_int(CardTier.of(pair_card, true, null)).is_equal(CardTier.Tier.PAIR)
+	assert_int(CardTier.of(YI.major_pool.upgrades[0], true, null)).is_equal(CardTier.Tier.MAJOR)
+
+
 func test_tier_data_no_seal_red() -> void:
 	var d := CardTierData.get_default()
 	assert_int(d.names.size()).is_equal(5)

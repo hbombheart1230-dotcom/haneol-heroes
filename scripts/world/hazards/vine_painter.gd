@@ -45,7 +45,7 @@ func begin() -> void:
 	var at := PackedVector2Array()
 	var list := SetPieceReact.targets(show.ev)
 	for pair in list:
-		var e := pair[0] as Enemy
+		var e := MetaRef.valid(pair[0]) as Enemy
 		if v.has_point(e.global_position):
 			at.append(e.global_position - _o)
 	var hero: Node2D = show.ev.host.player if show.ev.host else null
@@ -54,7 +54,7 @@ func begin() -> void:
 	w.px = v.size
 	w.drift = Vector2.ZERO
 	for pair in list:
-		var e := pair[0] as Enemy
+		var e := MetaRef.valid(pair[0]) as Enemy
 		var p := e.global_position - _o
 		var touch := w.touch_u(p, v.size)
 		if touch < INF and v.has_point(e.global_position) and _foes.size() < d.coil_most:

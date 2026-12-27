@@ -59,6 +59,8 @@ static func shade_now() -> Color:
 @export var pool_squash: float = 0.6
 ## 웅덩이끼리 이 거리보다 붙지 않게.
 @export var pool_spacing: float = 360.0
+## 0보다 크면 무작위 대신 이 크기(px) 칸마다 하나씩 (칸 안에서만 흔들어 드문드문 고르게, 적장 사냥의 큰 벌판).
+@export var pool_cell: float = 0.0
 
 @export_group("물건 물들임 (밧줄·통·덫 등 싸움에 나오는 물건)")
 ## 바닥에서 뽑은 빛 색 (물건 몸에 곱한다, 흰색 = 그대로)과 그늘 색 (물건의 짙은 테·바닥 그림자). 12-24.

@@ -43,6 +43,9 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
 		layer.hero_id = String(hero.id) if hero else ""
+		for r: Variant in more:  # 원정에서 불려 올 영웅의 전용 셰이더도 데운다
+			if r is HeroData:
+				layer.extra_heroes.append(String((r as HeroData).id))
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
@@ -52,6 +55,8 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
 		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		sv.gui_disable_input = true
+		if parent.is_inside_tree():  # 글자판은 배율마다 따로다: 본 화면(canvas_items 늘이기라 폰에서 1보다 큼)과 같은 배율로 그려야 데운 글자를 본 화면이 쓴다
+			sv.oversampling_override = parent.get_viewport().get_oversampling()
 		sv.add_child(layer)
 		parent.add_child(sv)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
@@ -156,6 +161,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
 		found["flow"].append(TideBandFx.SHADER)
+	if r is BossHitData and (r as BossHitData).split and not found["flow"].has(AxeSplitFx.SHADER):  # 도끼가 가른 땅 (33): 갈로한이 나오는 판만
+		found["flow"].append(AxeSplitFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
@@ -167,6 +174,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossFrameData:  # 필살에 맞은 영웅을 휩싸는 불길 (PilsalResult, 모든 대장)
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is RoadFxData and (r as RoadFxData).solid > 0.0 and not found["flow"].has(IceSpikes.DRY):  # 이만주 내려찍기의 마른 붓 송곳 (33)
+		found["flow"].append(IceSpikes.DRY)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.SWALLOW and not found["flow"].has(FrogTongue.SHADER):  # 오이당 혀 (30)
