@@ -37,13 +37,13 @@ colors = PackedColorArray(0.46, 0.34, 0.22, 1, 0.34, 0.25, 0.18, 1)
 
 [sub_resource type="Resource" id="Flash"]
 script = ExtResource("2_l")
-count = 5
-tall = 1.15
-wide = 0.26
-spread = 0.62
-lean = 0.7
-leave = Vector2(0.15, 0.21)
-colors = PackedColorArray(1, 0.6, 0.18, 1, 1, 0.82, 0.42, 1)
+count = 6
+tall = 2.0
+wide = 0.5
+spread = 0.72
+lean = 0.55
+leave = Vector2(0.2, 0.27)
+colors = PackedColorArray(1, 0.46, 0.1, 1, 1, 0.68, 0.24, 1)
 
 [resource]
 script = ExtResource("1_f")
