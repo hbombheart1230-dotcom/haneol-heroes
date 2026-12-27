@@ -46,6 +46,8 @@ var stopped: bool = false
 ## 지금 타가 지나가는 쪽 (HitBlow): 번갈아 베는 기술은 blow_side, 줄·날아가는 기술은 blow_flight. 비면 SkillDef.blow.
 var blow_side: int = 0
 var blow_flight: Vector2 = Vector2.ZERO
+## 기술을 쓰는 순간 화면에 보이던 적의 번호 (note_seen). 늦게 떨어지는 기술이 그사이 화면을 벗어난 이 적은 맞힌다.
+var _seen_at_cast: Dictionary = {}
 
 
 ## 치는 쪽의 자리: 맞음 방향·밀침·탄이 나가는 곳 (보통 영웅, origin이 있으면 그 자리).
@@ -96,9 +98,20 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 
 
 ## 먼 데 닿는 기술이 못 맞히는 화면 밖의 적인가. 몸이 조금이라도 걸치면 보이는 적이고, 일부러 끌어 거리까지 고른 성좌진은 화면 밖도 맞힌다
-## (사용자 12-10 "가로가 답답해"로 넓힌 조준, 메인 12-27).
+## (사용자 12-10 "가로가 답답해"로 넓힌 조준, 메인 12-27). 쓰는 순간 보이던 적(note_seen)은 영웅이 내닫는 사이 화면을 벗어나도 맞는다.
 func out_of_sight(en: Enemy) -> bool:
-	return skill != null and skill.only_seen() and not (aim_steered and aim_reach_chosen and skill.steers_reach()) and not StrongestFoe.peeks(en)
+	return skill != null and skill.only_seen() and not (aim_steered and aim_reach_chosen and skill.steers_reach()) \
+		and not _seen_at_cast.has(en.get_instance_id()) and not StrongestFoe.peeks(en)
+
+
+## 쓰는 순간 화면에 보이는 적을 적어 둔다: 겨눈 적 자리에 놓이는 기술만 (세종). 유성이 떨어지는 사이 영웅이 내닫으면
+## 겨눈 적이 화면 밖이 되어 열에 셋이 헛쳤다 (12-27). 처음부터 안 보이던 적은 그대로 안 맞는다.
+func note_seen() -> void:
+	if skill == null or not skill.only_seen() or not SkillAim.enabled(self):
+		return
+	for e in enemies():
+		if is_instance_valid(e) and e is Enemy and StrongestFoe.seen(e as Enemy):
+			_seen_at_cast[(e as Enemy).get_instance_id()] = true
 
 
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
