@@ -1,0 +1,48 @@
+extends GdUnitTestSuite
+## 신라 고구려 보병 벽 (33): 자료가 앞뒤 맞음(군사 수·시트 줄·판정 획·북 때), 군사마다 다른 걸음·크기, 걸음 곡선이 앞으로만 가고 북에서 멎음.
+
+const EVENT := preload("res://data/stages/setpieces/silla_relief_host.tres")
+
+
+func _scene() -> InfantryWallSceneData:
+	return EVENT.show.scene as InfantryWallSceneData
+
+
+func test_data_is_consistent() -> void:
+	var d := _scene()
+	assert_int(d.cols * d.rows).override_failure_message("군사 수 = 시트 낱 수").is_equal(d.crowd.count)
+	assert_int(d.crowd.cells.x).is_equal(d.crowd.frames)
+	assert_int(d.crowd.cells.y).is_equal(1)  # 걷기 한 줄
+	assert_object(EVENT.sweep).is_not_null()
+	assert_int(EVENT.sweep.strokes.size()).is_equal(1)
+	assert_vector(EVENT.sweep.fell_dir).is_equal(Vector2(0, -1))
+	assert_float(EVENT.commander_scale).is_equal(0.5)
+	assert_array(d.warm_textures()).is_not_empty()
+	for k: String in ["row_gap", "stagger", "margin", "hop", "steps", "surge", "cycles", "shadow", "banner_every", "pole_tex", "cloth_tex", "pole_len", "pole_color", "cloth_color", "cloth_len", "cloth_width", "cloth_wave", "dust_tex", "dust_tint", "dust_life", "dust_size", "shake"]:
+		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
+
+
+func test_each_soldier_walks_his_own_way() -> void:
+	var c := SetPieceCrowd.new(_scene().crowd, _scene().seed_value)
+	var cells := {}
+	var scales := {}
+	for i in c.d.count:
+		cells[c.cell(i, 0.4)] = true
+		scales[snappedf(c.scale[i], 0.001)] = true
+	assert_int(cells.size()).override_failure_message("같은 순간 걸음 칸이 달라야").is_greater_equal(8)
+	assert_int(scales.size()).is_greater_equal(20)
+
+
+func test_steps_only_go_forward_and_stand_at_the_drums() -> void:
+	var d := _scene()
+	var painter_script := load(d.painter()) as GDScript
+	assert_object(painter_script).is_not_null()
+	var f := func(p: float) -> float: return p - d.surge * sin(TAU * d.steps * p) / (TAU * d.steps)  # 그림과 같은 식
+	var last := -1.0
+	for i in 101:
+		var v: float = f.call(i / 100.0)
+		assert_float(v).override_failure_message("뒤로 가면 안 됨").is_greater_equal(last)
+		last = v
+	assert_float(f.call(0.0)).is_equal_approx(0.0, 0.0001)
+	assert_float(f.call(1.0)).is_equal_approx(1.0, 0.0001)
+	assert_float(d.surge).is_less_equal(1.0)

@@ -21,16 +21,6 @@
       "loop": true,
       "src": "walk",
       "from": "res://assets/live3d/yodong_rider/anims/walkfightforward.res"
-    },
-    {
-      "key": "thrust",
-      "frames": 12,
-      "fps": 26.0,
-      "loop": false,
-      "src": "thrust",
-      "from": "res://assets/live3d/yodong_rider/anims/thrustslash.res",
-      "start": 1.45,
-      "end": 2.6
     }
   ],
   "recolor": {
@@ -50,5 +40,5 @@
     "gain": 1.15,
     "contrast": 1.15
   },
-  "_note": "33 아군 신라 보병 벽 (고구려 보병): 말에서 내린 요동 기수, 위로 걷기 12칸 + 창 찌르기 12칸(1.45~2.6s), 붉은 옷감만 쪽빛. 두 시트는 합쳐 한 장(12×2)으로."
+  "_note": "33 아군 신라 보병 벽 (고구려 보병): 말에서 내린 요동 기수 뒷모습(위로) 걷기 12칸, 붉은 옷감만 쪽빛. 찌르기 동작은 뒷모습에서 치마가 부채처럼 퍼져 안 씀."
 }

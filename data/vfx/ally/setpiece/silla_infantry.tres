@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 신라 400 고구려 보병 벽의 모습 (33): 군사 서른둘이 화면 폭 가득 아래 → 위로 북 세 번에 세 걸음 (silla_wall.tres, InfantryWallPainter). atlas는 AllyShow가 비면 안 그려서 그대로 둔다.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/silla_wall.tres" id="3_scene"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_silla.tres" id="4_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/silla_wall.tres" id="5_sound"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 0
+atlas = ExtResource("2_a")
+scene = ExtResource("3_scene")
+act = ExtResource("4_beats")
+sound = ExtResource("5_sound")
