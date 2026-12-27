@@ -97,6 +97,8 @@ func _physics_process(delta: float) -> void:
 		sweep.tick(clock.warn_elapsed() - data.warn_time)
 	elif sweep:
 		sweep.late(delta)
+	if sweep:
+		sweep.fly(delta)
 	_flash = maxf(_flash - delta, 0.0)
 	if _linger > 0.0:
 		EventField.apply(data, spots, angle, host, delta)
