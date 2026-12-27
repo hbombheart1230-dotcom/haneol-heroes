@@ -98,7 +98,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 
 ## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
 func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
-	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius)).filter(func(en: Enemy) -> bool: return not only_seen() or StrongestFoe.seen(en))
+	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)

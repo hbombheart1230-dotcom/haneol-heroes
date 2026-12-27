@@ -89,11 +89,8 @@ extends Resource
 @export var width_max: Vector2 = Vector2.ZERO
 ## 이 기술이 닿는 둥근 끝 (px, 12-26 사용자 "범위만 그 정도로": 정복자·해시계·매화·화폭). 0 = 모든 기술의 끝 340 (StrongestFoe.PICK) 그대로.
 ## 상한(SkillGrowthData.free_cap)과 고르기(StrongestFoe.fair에 reach_end()를 준다)가 함께 읽는다. 변형과 짝패도 같은 끝을 쓴다.
-## 340보다 크면 맞는 순간 화면 안의 적만 맞는다 (SkillContext.hit). 좁은 부채(곧은 기술)는 긴 것의 끝 그대로.
+## 겨누고 고르는 것은 화면에 보이는 적만이지만, 맞는 것은 그림이 닿으면 화면 끝 밖이라도 맞는다 (31과 같음, 사용자 12-27). 좁은 부채(곧은 기술)는 긴 것의 끝 그대로.
 @export var range_end: float = 0.0
-## 먼 데 닿는 기술인가 (12-27): 끝(range_end)을 따로 안 정했어도 길이나 겨눈 자리 때문에 화면 밖까지 닿는 것 (파도격 600px, 성좌진 큰 별). 겨눈 적 자리에 놓이는 정음진·유성·해시계는 안 켠다: 겨눈 적 곁의 화면 밖 적과 쓴 뒤 화면을 벗어난 적이 빗나가 졸병 구간이 7~11% 늦어졌다.
-## 켜면 맞는 순간 화면 안의 적만 맞는다. range_end가 340보다 크면 켠 것과 같다.
-@export var far_reaching: bool = false
 ## 넓게 장 수(0~4)마다 맞는 몫: 범위를 줄인 만큼 덜 걸리는 피해를 한 번 쓴 전체로 채운다 (12-26, 그 기술이 까는 지대와 변형까지 함께 곱해 잰 값). 비면 그대로. 졸병에게만: 앞의 대장은 크기와 상관없이 다 맞아, 대장까지 채우면 채움이 끝나는 장에서 약해진다 (12-26 실측).
 @export var soldier_fill: PackedFloat32Array = PackedFloat32Array()
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
@@ -142,11 +139,6 @@ func filled(dmg: int, en: Enemy) -> int:
 ## 이 기술과 그 변형·짝패가 고르고 칠 수 있는 끝 (px).
 func reach_end() -> float:
 	return range_end if range_end > 0.0 else StrongestFoe.PICK
-
-
-## 먼 데 닿는 기술인가: 화면 밖의 적은 안 맞는다.
-func only_seen() -> bool:
-	return far_reaching or range_end > StrongestFoe.PICK
 
 
 ## 손가락으로 끌어 닿을 거리까지 고르는 기술인가 (세종 성좌진).

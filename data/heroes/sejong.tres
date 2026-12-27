@@ -201,7 +201,6 @@ sfx = &"magic"
 icon = ExtResource("i_constellation")
 growth_size = PackedFloat32Array(1, 1.028, 1.056, 1.085, 1.115)
 id = &"constellation"
-far_reaching = true
 display_name = "성좌진"
 cooldown = 5.0
 color = Color(0.86, 0.68, 0.32, 1)
