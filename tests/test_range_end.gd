@@ -100,6 +100,9 @@ func test_skills_reach_past_the_edge() -> void:
 		for u: UpgradeDef in h.upgrade_pool.upgrades:
 			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == row[1]:
 				full[u.id] = SkillRows.full()
+		var top := FormSides.base_of(h, row[1])  # 완성까지 (32부터 줄이 다 차도 저절로 안 붙는다)
+		if top != null:
+			full[top.id] = 1
 		enemies = []
 		var rb := _build(h, full)
 		player.facing = Vector2.RIGHT
