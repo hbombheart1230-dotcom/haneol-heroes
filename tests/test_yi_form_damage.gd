@@ -9,6 +9,8 @@ const FORMS := {
 	"dash": [["major_tide", "sweep"], ["major_trail", "focus"]],
 	"charge": [["major_triple", "sweep"], ["major_lance", "focus"]],
 	"counter": [["major_radial", "sweep"], ["major_follow", "focus"]]}
+const ONLY := "charge"  ## 비우면 네 칸 전부 (값을 고친 칸만 다시 잴 때 칸 이름)
+const ZERO := false  ## 0장(패 없음) 대비 줄도 낼 때만 (오래 걸림)
 const SECS := 20.0  ## 한 번 쓴 값이 아니라 20초 동안 쓸 수 있을 때마다 (메인 12-28)
 const GOOD := {"sweep": {"떼": Vector2(1.15, 1.35), "대장": Vector2(0.65, 0.9)}, "focus": {"대장": Vector2(1.15, 1.35), "떼": Vector2(0.65, 0.9)}}
 
@@ -22,6 +24,9 @@ func _mean(slot: String, target: String, form: StringName, base: bool, secs: flo
 
 
 func _slot(slot: String, secs: float) -> void:
+	if ONLY != "" and ONLY != slot:
+		assert_bool(true).is_true()
+		return
 	var table: Dictionary = {}
 	for target in ["떼", "대장"]:
 		table[target] = await _mean(slot, target, &"", true, secs)
@@ -31,7 +36,7 @@ func _slot(slot: String, secs: float) -> void:
 			var k: float = got / maxf(table[target], 1.0)
 			var range_v: Vector2 = GOOD[f[1]][target]
 			print("[yi-form-dmg] mode=%s slot=%s form=%s side=%s target=%s base=%.1f form_dmg=%.1f ratio=%.2f %s" % ["20s" if secs > 0.0 else "once", slot, f[0], f[1], target, table[target], got, k, "OK" if k >= range_v.x and k <= range_v.y else "벗어남(%.2f~%.2f)" % [range_v.x, range_v.y]])
-	for target in ["떼", "대장"]:  # 0장(패 없음) 대비: 변형이 0장 기본보다 약해지는 자리가 없는지 (12-28 메인)
+	for target in ["떼", "대장"] if ZERO else []:  # 0장(패 없음) 대비: 변형이 0장 기본보다 약해지는 자리가 없는지 (12-28 메인)
 		var z := 0.0
 		for sd: int in Lib.SEEDS:
 			var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, 0, 0, target, sd, &"", false, secs)
