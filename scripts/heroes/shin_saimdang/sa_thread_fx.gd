@@ -9,6 +9,7 @@ const WIPE := 0.3
 const DRY := 0.22   ## 나비가 날아올라 사라지는 데
 const STEPS := 8    ## 한 다리의 점 수
 const WIDE := 44.0
+const BUD := 0.5    ## 한 적에게서 셋이 함께 떠날 때의 크기 몫: 첫 다리를 건너며 다 자란다 (떠난 자리에서 한 덩이로 뭉치지 않게)
 const TAUT := 0.09  ## 다 건넌 뒤 줄이 곧게 당겨지는 초
 const STITCH := 0.26 ## 무는 획이 보이는 초
 const PRESS := 0.55 ## 꿴 적에서 더 굵어지는 몫
@@ -170,6 +171,6 @@ func _draw() -> void:
 		var go := (SaBrushBatch.along(w, minf(u + 0.03, 1.0)) - SaBrushBatch.along(w, maxf(u - 0.03, 0.0))).normalized()
 		var at := SaBrushBatch.along(w, u) + go * 70.0 * over + Vector2(0, -26.0 - 30.0 * over)
 		var flap := 0.45 + 0.55 * absf(sin(_t * 24.0 + i * 1.7))
-		b.piece(at, Vector2(flap, 1.0) * size, go.angle() + PI * 0.5, Color(1, 1, 1, 1.0 - over))
+		b.piece(at, Vector2(flap, 1.0) * size * lerpf(BUD, 1.0, smoothstep(0.0, 1.2, u * n)), go.angle() + PI * 0.5, Color(1, 1, 1, 1.0 - over))
 	b.flush(self, SaBrushBatch.WING)
 	_stitches()  # 나비 위로: 무는 획이 날개에 가리지 않게
