@@ -9,8 +9,8 @@ const LIFE := BrokenGround.DOWN_AT + 0.3  ## 다 걷히는 때 (초)
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
 const CLOSE := 3.0     ## 세로로 맞닿은 변을 이만큼 붙인다 (px)
-const BEND := 15.0     ## 세로로 길게 맞닿은 변이 좌우로 꺾이는 폭 (px): 자로 그은 세로줄로 서지 않게. 두 판이 같은 자리에서 같이 꺾여 틈은 그대로다
-const BEND_FROM := 70.0  ## 이보다 긴 변만 (번지는 땅의 칸은 이미 들쭉날쭉하다)
+const BEND := 15.0     ## 두 판이 세로로 길게 맞닿은 변(seams)이 좌우로 꺾이는 가장 큰 폭 (px): 자로 그은 세로줄로 서지 않게
+const BEND_FROM := 70.0  ## 이보다 길게 맞닿은 변만
 const UNDER: Array[float] = [0.07, 0.19, 0.3]  ## 파이는 몫 (위 → 밑동)
 const EAT := 5.0        ## 파인 자리마다 어긋나는 거리 (px)
 const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
@@ -110,7 +110,7 @@ static func _floor(m: ShaderMaterial, fx: Node, at: Vector2) -> void:
 
 
 ## 부서진 가장자리: 변을 잘게 나눠 저마다 어긋나게 (그림만, 판정은 plan의 판 그대로).
-static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGenerator, phase: float = 0.0) -> PackedVector2Array:
+static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGenerator, bent: Array[Vector3] = [], phase: float = 0.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for i in shape.size():
 		var a := shape[i]
@@ -119,15 +119,50 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 		var side := absf((b - a).x) < 0.4 * a.distance_to(b)  # 세로로 맞닿은 변: 틈이 넓으면 무대의 밝은 바닥이 막대처럼 비친다 → 가는 금으로
 		for j in n:
 			var p := a.lerp(b, (j + (rng.randf_range(-0.3, 0.3) if j > 0 else 0.0)) / n)
-			if side and a.distance_to(b) > BEND_FROM:
-				p.x += bend(p.y, phase) * smoothstep(0.0, 30.0, minf(p.distance_to(a), p.distance_to(b)))
+			if not bent.is_empty() and bent[i].x > 0.0:
+				p.x += bend(p.y, bent[i], phase)
 			out.append(p + p.direction_to(mid) * (rng.randf_range(-0.35, 0.4 if side else 1.0) * JAG - (CLOSE if side else 0.0)))
 	return out
 
 
-## 세로로 맞닿은 변이 이 높이에서 옆으로 꺾이는 px: 자리만 보고 정하니 맞닿은 두 판이 같다.
-static func bend(y: float, phase: float) -> float:
-	return BEND * (0.62 * sin(y * 0.062 + phase) + 0.38 * sin(y * 0.1 + phase * 2.3))
+## 판마다 변마다 (꺾이는 폭, 위 끝, 아래 끝): 두 판이 세로로 길게 맞닿은 변만, 두 판에 같은 값 (나머지는 0). 바깥 변과 번지는 땅의 칸은 안 꺾인다.
+## 판 가운데서 비스듬히 보이는 변일수록 덜 꺾는다: 많이 꺾으면 가운데서 펼친 그물이 접힌다.
+static func seams(p_plates: Array[BrokenGround.Plate]) -> Array:
+	var out := []
+	for p in p_plates:
+		var none: Array[Vector3] = []
+		none.resize(p.shape.size())
+		out.append(none)
+	for i in p_plates.size():
+		var p := p_plates[i]
+		for e in p.shape.size() if p.crumbs == 0 else 0:
+			var a := p.shape[e]
+			var b := p.shape[(e + 1) % p.shape.size()]
+			var u := a.direction_to(b)
+			if a.distance_to(b) < BEND_FROM or absf(u.x) >= 0.4:
+				continue
+			for j in range(i + 1, p_plates.size()):
+				var o := p_plates[j]
+				for f in o.shape.size():
+					var c := o.shape[f]
+					var d := o.shape[(f + 1) % o.shape.size()]
+					if absf(u.cross(c.direction_to(d))) > 0.02 or absf(absf(u.cross(c - a)) - BrokenGround.GAP * 2.0) > 1.0:
+						continue
+					var top := maxf(minf(a.y, b.y), minf(c.y, d.y))
+					var low := minf(maxf(a.y, b.y), maxf(c.y, d.y))
+					if low - top < BEND_FROM:
+						continue
+					var k := 1.0
+					for mid: Vector2 in [p.at, o.at]:
+						k = minf(k, absf(u.cross(mid - a)) / maxf(maxf(absf(top - mid.y), absf(low - mid.y)), 1.0))
+					out[i][e] = Vector3(BEND * k, top, low)
+					out[j][f] = out[i][e]
+	return out
+
+
+## 맞닿은 변 s가 이 높이에서 옆으로 꺾이는 px: 자리만 보고 정하니 맞닿은 두 판이 같다. 두 끝에서는 0.
+static func bend(y: float, s: Vector3, phase: float) -> float:
+	return s.x * (0.62 * sin(y * 0.062 + phase) + 0.38 * sin(y * 0.1 + phase * 2.3)) * smoothstep(0.0, 30.0, minf(y - s.y, s.z - y))
 
 
 ## 옆면에서 부스러져 떨어지는 흙덩이 (번지는 땅): COLOR = (떨어지기 시작하는 때, 높이, 0, 떨어지는 데), CUSTOM0 = (위에서 아래로, 옆으로 튀는 쪽).
@@ -169,6 +204,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VfxRng.i()
 	var phase := rng.randf() * TAU
+	var bent := seams(p_plates)
 	var order := p_plates.duplicate()
 	order.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.y < y.at.y)  # 먼 판부터 그린다
 	for p: BrokenGround.Plate in order:
@@ -176,7 +212,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 			continue
 		var high := p.high / TOP
 		var id := float(p_plates.find(p))
-		var shape := _ragged(p.shape, p.at, rng, phase)
+		var shape := _ragged(p.shape, p.at, rng, bent[p_plates.find(p)], phase)
 		var lifts := PackedFloat32Array()  # 밀고 온 쪽이 더 높이 들린다
 		for v in shape:
 			lifts.append(p.tilt(v))

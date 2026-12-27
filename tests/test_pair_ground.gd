@@ -217,17 +217,35 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	assert_float(mob).is_between(1.0, 1.15)
 
 
-## 뒤의 두 판 사이 틈: 자로 그은 줄이 아니라 좌우로 꺾이고, 맞닿은 두 변이 함께 꺾여 벌어지거나 겹치지 않는다.
+## 뒤의 두 판 사이 틈: 자로 그은 줄이 아니라 좌우로 꺾인다. 맞닿은 두 변만 같은 값으로 꺾이고, 판의 그물은 접히지 않는다.
 func test_the_seam_bends_and_stays_shut() -> void:
 	var rng := RandomNumberGenerator.new()
-	for s in 12:
-		rng.seed = s
+	for k in 24:
+		var plates := BrokenGround.plan(270.0, Vector2.from_angle(k * 0.7) * 60.0 * (k % 4))
+		rng.seed = k
 		var phase := rng.randf() * TAU
-		var left := BrokenGroundFx._ragged(PackedVector2Array([Vector2(-200, -200), Vector2(-5, -200), Vector2(-5, 0), Vector2(-200, 0)]), Vector2(-100, -100), rng, phase)
-		var right := BrokenGroundFx._ragged(PackedVector2Array([Vector2(5, 0), Vector2(5, -200), Vector2(200, -200), Vector2(200, 0)]), Vector2(100, -100), rng, phase)
-		var xs := Array(left).filter(func(v: Vector2) -> bool: return v.x > -60.0 and v.y > -165.0 and v.y < -35.0).map(func(v: Vector2) -> float: return v.x)
-		assert_float(float(xs.max()) - float(xs.min())).is_greater(6.0)
-		for v in left:
-			for w in right:
-				if v.x > -60.0 and w.x < 60.0 and v.y > -165.0 and v.y < -35.0 and absf(v.y - w.y) < 3.0:  # 네모의 위아래 변은 뺀다
-					assert_float(w.x - v.x).override_failure_message("%s %s" % [v, w]).is_between(-6.0, 22.0)
+		var bent := BrokenGroundFx.seams(plates)
+		var shared := {}  # 꺾이는 변의 값 → 그 변을 가진 판 수
+		for i in plates.size():
+			for s: Vector3 in bent[i]:
+				if s.x > 0.0:
+					shared[s] = int(shared.get(s, 0)) + 1
+			var shape := BrokenGroundFx._ragged(plates[i].shape, plates[i].at, rng, bent[i], phase)
+			for q in shape.size():  # 가운데서 펼친 조각이 뒤집히지 않는다
+				var area := (shape[q] - plates[i].at).cross(shape[(q + 1) % shape.size()] - plates[i].at) * 0.5
+				assert_float(area).override_failure_message("%d %d %f" % [k, i, area]).is_greater(-50.0)
+		assert_int(shared.size()).is_greater(0)
+		for s: Vector3 in shared:
+			assert_int(int(shared[s])).is_equal(2)
+			var xs := range(int(s.y), int(s.z), 4).map(func(y: int) -> float: return BrokenGroundFx.bend(y, s, phase))
+			assert_float(float(xs.max()) - float(xs.min())).is_greater(s.x * 0.5)
+			assert_float(BrokenGroundFx.bend(s.y, s, phase)).is_equal_approx(0.0, 0.01)
+
+
+## 번지는 땅의 칸은 바닥에 그린 금을 따라 뜯기니 꺾지 않는다.
+func test_the_spreading_ground_does_not_bend() -> void:
+	var plates := BrokenGround.plan(270.0, Vector2.ZERO)
+	for p in plates:
+		p.crumbs = 3
+	for one: Array in BrokenGroundFx.seams(plates):
+		assert_bool(one.all(func(s: Vector3) -> bool: return s == Vector3.ZERO)).is_true()
