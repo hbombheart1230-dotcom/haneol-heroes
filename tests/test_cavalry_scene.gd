@@ -60,14 +60,63 @@ func test_batch_collects_quads_and_strips_into_one_draw() -> void:
 	assert_int(b._pts.size()).is_equal(4 + 6)
 
 
-## 쓸기에 맞은 졸병만 영웅 타 기억을 건너뛴다 (HitBlow.mine): 표시가 없는 졸병은 그대로 영웅 타를 따라야 한다.
-func test_blow_mark_skips_hero_hit_memory_only_while_it_is_set() -> void:
-	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
-	e.data = preload("res://data/enemies/waegun_soldier.tres")
-	add_child(e)
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const HERO := preload("res://data/heroes/gwanggaeto.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _event() -> BattleEvent:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	h.max = 100
+	h.current = 100
+	p.add_child(h)
+	add_child(p)
+	p.hero = HERO
+	p.set_physics_process(false)
+	hz.player = p
+	hz.setup([EVENT] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	ev.set_piece = null
+	return ev
+
+
+func _enemy(at: Vector2, elite: bool = false) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	var d := SOLDIER.duplicate() as EnemyData
+	d.is_elite = elite
+	e.data = d
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	e.health.max = 5000
+	e.health.current = 5000
+	return e
+
+
+## 쓸기에 맞은 졸병은 말이 달리는 오른쪽으로 날고, 쓸기가 끝난 뒤 어떤 적에게도 BLOW 표시가 남지 않으며 (표시가 남으면 다음 영웅 타도 엉뚱한 쪽으로 넘어진다),
+## 살아남은 정예는 표시 없이 영웅 타 기준(HitBlow.mine)을 그대로 따른다.
+func test_sweep_flings_soldier_right_and_leaves_no_blow_mark_behind() -> void:
+	var ev := _event()
+	var view := ev.host.view_rect()
+	var soldier := _enemy(view.position + view.size * Vector2(0.5, 0.5))
+	var elite := _enemy(view.position + view.size * Vector2(0.3, 0.4), true)
 	HitBlow.clear()
-	assert_bool(HitBlow.mine(e)).is_true()
-	e.set_meta(EnemyDamage.BLOW, Vector2.RIGHT)
-	assert_bool(HitBlow.mine(e)).is_false()
-	e.remove_meta(EnemyDamage.BLOW)
-	assert_bool(HitBlow.mine(e)).is_true()
+	ev.begin_warn()
+	ev.strike()
+	assert_bool(soldier.health.is_alive()).is_false()
+	assert_bool(elite.health.is_alive()).is_true()
+	assert_vector(soldier.last_hit_dir()).is_equal_approx(Vector2.RIGHT, Vector2(0.01, 0.01))  # 오른쪽으로
+	assert_bool(soldier.has_meta(EnemyDamage.BLOW)).is_false()
+	assert_bool(elite.has_meta(EnemyDamage.BLOW)).is_false()
+	assert_bool(HitBlow.mine(elite)).is_true()
+	assert_bool(HitBlow.mine(soldier)).is_true()
