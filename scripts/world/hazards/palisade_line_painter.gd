@@ -4,8 +4,9 @@ extends SetPiecePainter
 
 var d: PalisadeLineData
 var _wood: SetPieceCrowd
+var _soil: SetPieceCrowd
 var _size := Vector2.ZERO
-## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때], 위 → 아래.
+## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때, 크기 배율, 큰 타에 다시 솟는 몫], 위 → 아래.
 var stakes: Array = []
 
 
@@ -13,6 +14,7 @@ func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = show.data.scene as PalisadeLineData
 	_wood = SetPieceCrowd.new(d.stake, 1_419)
+	_soil = SetPieceCrowd.new(d.soil, 1_419)
 
 
 func begin() -> void:
@@ -21,11 +23,14 @@ func begin() -> void:
 	stakes.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1_419
-	for s in sweep().strokes:
+	var rows := sweep().strokes
+	for s in rows:
+		var last := s == rows[-1]
 		for i in d.stake.count:
 			var t := (i + 0.5) / d.stake.count
-			stakes.append([s.at(t, _size) + _wood.shift[i], lerpf(s.from_u, s.to_u, t) + rng.randf_range(-0.03, 0.03), i,
-				rng.randf_range(d.rise.x, d.rise.y), deg_to_rad(rng.randf_range(-d.lean_deg, d.lean_deg)), rng.randf_range(d.sink.x, d.sink.y)])
+			stakes.append([s.at(t, _size) + _wood.shift[i], lerpf(s.from_u, s.to_u, t) + rng.randf_range(-0.012, 0.012), i,
+				rng.randf_range(d.rise.x, d.rise.y), deg_to_rad(rng.randf_range(-d.lean_deg, d.lean_deg)), rng.randf_range(d.sink.x, d.sink.y),
+				d.last_row if last else 1.0, d.lunge.x * (2.0 if last else 1.0)])
 	stakes.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
 
 
@@ -37,7 +42,7 @@ func out_of_ground(k: Array, u: float) -> float:
 	var up := minf(age / k[3], 1.0)
 	up += d.overshoot * maxf(1.0 - absf(age - k[3]) / (d.settle if age > k[3] else k[3]), 0.0)
 	if u >= 0.0:
-		up += d.lunge.x * maxf(1.0 - u / d.lunge.y, 0.0)
+		up += k[7] * maxf(1.0 - u / d.lunge.y, 0.0)
 	return up * (1.0 - smoothstep(k[5], k[5] + d.sink_time, u))
 
 
@@ -55,22 +60,37 @@ func paint(part: int) -> void:
 func _stand(bodies: PackedVector2Array, low: bool) -> void:
 	var u: float = show.u
 	_wood.open()
+	_soil.open()
 	for n in stakes.size():
 		var k: Array = stakes[n]
 		if u < k[1]:
 			continue
 		var at: Vector2 = pin(n) + k[0]
-		if near_lead(at, bodies, d.hero_clear, d.stake.size.y) != low:
+		if near_lead(at, bodies, d.hero_clear, d.stake.size.y * k[6]) != low:
 			continue
+		_spurt(k, at, u - k[1])
 		var h := out_of_ground(k, u)
 		if h <= 0.02:
 			continue
 		var i: int = k[2]
-		var box := d.stake.size * Vector2(1.0, _wood.scale[i])
+		var box := d.stake.size * Vector2(1.0, _wood.scale[i]) * k[6]
 		var seen := minf(h, 1.0)  # 땅속은 안 보인다: 위에서부터 나온 만큼만, 넘치면 통째로 뛰어오른다
 		var hop := maxf(h - 1.0, 0.0) * box.y * 0.45
 		_wood.quad(_wood.cell(i, 0.0), Transform2D(k[4], at - Vector2(0, hop)), Rect2(-box.x * 0.5, -box.y * seen, box.x, box.y * seen), Color.WHITE, Rect2(0, 0, 1, seen))
 	show.stamps += _wood.flush(show._cv)
+	show.stamps += _soil.flush(show._cv)
+
+
+## 말뚝이 뚫고 나온 자리에서 흙이 위로 튄다: 두 갈래, 확 솟았다 옅어진다.
+func _spurt(k: Array, at: Vector2, age: float) -> void:
+	var t := age / d.soil_life
+	if t >= 1.0:
+		return
+	var i: int = k[2]
+	var col := Color(d.soil_color, d.soil_color.a * (1.0 - t * t))
+	for side: float in [-1.0, 1.0]:
+		var box := d.soil.size * k[6] * Vector2(0.35 + 0.65 * sqrt(t), 0.7 + 0.5 * t) * (_wood.scale[i] if side > 0.0 else 0.75)
+		_soil.quad(0, Transform2D(-PI * 0.5 + side * (0.3 + 0.12 * (i % 3)), at), Rect2(-box.x * 0.06, -box.y * 0.5, box.x, box.y), col)
 
 
 ## 박히는 자리마다 흙먼지 한 덩이 (말뚝 둘에 하나).

@@ -61,6 +61,28 @@ func test_rows_rise_from_bottom_and_stakes_differ() -> void:
 	assert_float(painter.out_of_ground(stakes[0], 0.9)).is_equal(0.0)
 
 
+## 솟는 말뚝에 걸린 졸병은 위로 튕겼다 제 높이로 떨어진다. 마지막 줄이 더 크다.
+func test_felled_soldier_is_tossed_up_and_lands() -> void:
+	var ev := _event()
+	ev.set_physics_process(false)
+	var view := ev.host.view_rect()
+	var e := _soldier(view.position + view.size * Vector2(0.5, 0.88))
+	var y := e.global_position.y
+	ev.begin_warn()
+	ev.sweep.tick(-0.7)
+	assert_bool(e.health.is_alive()).is_false()
+	var top := 0.0
+	for i in 40:
+		ev.sweep.fly(0.0125)
+		top = maxf(top, y - e.global_position.y)
+	assert_float(top).is_greater(90.0)
+	assert_float(e.global_position.y).is_equal_approx(y, 0.5)
+	var rows := {}
+	for k: Array in ev.show_node._ships.stakes:
+		rows[k[6]] = rows.get(k[6], 0) + 1
+	assert_int(rows[EVENT.show.scene.last_row]).is_equal(EVENT.show.scene.stake.count)
+
+
 func test_soldiers_fall_row_by_row_and_scene_rests() -> void:
 	var ev := _event()
 	var view := ev.host.view_rect()

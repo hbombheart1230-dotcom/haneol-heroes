@@ -11,26 +11,27 @@
 script = ExtResource("5_st")
 points = PackedVector2Array(-0.02, 0.88, 0.5, 0.85, 1.02, 0.89)
 from_u = -1.15
-to_u = -0.8
+to_u = -0.9
 reach = 0.34
 
 [sub_resource type="Resource" id="Row2"]
 script = ExtResource("5_st")
 points = PackedVector2Array(1.02, 0.6, 0.5, 0.63, -0.02, 0.59)
-from_u = -0.8
-to_u = -0.45
+from_u = -0.68
+to_u = -0.48
 reach = 0.34
 
 [sub_resource type="Resource" id="Row3"]
 script = ExtResource("5_st")
 points = PackedVector2Array(-0.02, 0.33, 0.5, 0.3, 1.02, 0.34)
-from_u = -0.45
-to_u = -0.1
+from_u = -0.25
+to_u = -0.06
 reach = 0.34
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
 strokes = Array[ExtResource("5_st")]([SubResource("Row1"), SubResource("Row2"), SubResource("Row3")])
+fell_toss = Vector2(110, 0.42)
 
 [resource]
 script = ExtResource("1_ev")
