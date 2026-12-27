@@ -57,7 +57,8 @@ func paint(_part: int) -> void:
 			_arrow(tip, dir, len, Color.WHITE, 1.0)
 		else:  # 꽂힌 뒤: 떨다 옅어짐
 			var ph := age / d.stuck_life
-			var ang := lean + d.wobble * _a["wob"][i] * sin(age * 70.0) * exp(-age * 9.0)
+			var wob: float = _a["wob"][i]
+			var ang: float = lean + d.wobble * wob * sin(age * 70.0) * exp(-age * 9.0)
 			_arrow(at, Vector2.DOWN.rotated(-ang), len, Color.WHITE, 1.0 - ph * ph)
 			if age < d.puff_life:
 				var pp := age / d.puff_life

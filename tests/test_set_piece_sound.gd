@@ -74,7 +74,7 @@ func test_sound_plays_every_cue_once_through_a_piece() -> void:
 
 
 func test_arrow_rain_lands_in_waves_inside_the_warning() -> void:
-	for n: String in ["yodong_sukgun", "four_garrisons_pajeo"]:
+	for n: String in ["four_garrisons_pajeo"]:  # 요동은 새 화살 비(33)라 물결 방식이 아님
 		var e := _ev(n)
 		var d := e.show
 		assert_bool(d.rain_waves).override_failure_message(n).is_true()
