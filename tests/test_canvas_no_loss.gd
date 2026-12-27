@@ -81,3 +81,18 @@ func test_the_unrolling_form_keeps_its_share_on_a_lone_boss(timeout := 300000) -
 						c.free()
 			print("[form-dmg] 풀리는 화폭, 대장 하나 (난이도 %d, %.0fpx): 완성 %d → 변형 %d (%.2f배)" % [st[0], at, got[0], got[1], float(got[1]) / got[0]])
 			assert_float(float(got[1]) / got[0]).is_between(0.7, 0.9)
+
+
+## 두루마리 그림은 art_max에서 멈춰도 화약통은 맞는 반경 끝까지 켜진다.
+func test_props_react_to_the_whole_canvas() -> void:
+	SkillGrowthData.mode = 1
+	SkillGrowthData.top_open = true
+	var s := _canvas(4, 0)
+	ctx.skill = s
+	var heard := []
+	var ear := func(_el: StringName, _at: Vector2, r: float) -> void: heard.append(r)
+	ElementEvents.listen(ear)
+	s.cast(ctx, 1.0)
+	ElementEvents.unlisten(ear)
+	assert_float(s.radius_for(1.0)).is_greater(s.art_max * 0.5)
+	assert_float(float(heard.max())).is_equal_approx(s.radius_for(1.0), 0.5)
