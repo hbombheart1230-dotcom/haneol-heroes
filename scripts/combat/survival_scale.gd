@@ -19,6 +19,18 @@ func enemy(e: EnemyData, k: int, rounds: SurvivalRounds) -> EnemyData:
 	return _cache[key]
 
 
+## 제 전장 원소를 빌린 사본 (겉모습만, 정예): 같은 자료·같은 원소는 한 사본.
+func at_home(e: EnemyData, el: BossElementSet) -> EnemyData:
+	if e == null or el == null or e.attack_fx == null or e.attack_fx.element != null or not e.attack_fx.stage_element:
+		return e
+	var key := "home:%d:%s" % [e.get_instance_id(), el.resource_path]
+	if not _cache.has(key):
+		var c := e.duplicate() as EnemyData
+		c.attack_fx = e.attack_fx.at_home(el)
+		_cache[key] = c
+	return _cache[key]
+
+
 func formation(f: FormationData, k: int, rounds: SurvivalRounds) -> FormationData:
 	if f == null:
 		return f
