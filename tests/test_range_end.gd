@@ -125,14 +125,16 @@ func _hit_off_screen(id: String) -> Array:
 			player.facing = Vector2.RIGHT
 			var cam := Camera2D.new()
 			player.add_child(cam)
+			cam.zoom = Vector2.ONE * get_viewport().get_visible_rect().size.x / 720.0  # 폰 세로 화면의 가로
 			cam.make_current()
 			cam.force_update_scroll()
+			player.set("_dash_start_pos", Vector2(-240, 0))
 			var edge := CameraView.rect(get_viewport()).end.x
 			_foe(Vector2(minf(edge - 60.0, 300.0), 0), UnframedBoss.of(BOSS))
-			for i in 14:
+			for i in 9:
 				for j in 5:
-					_foe(Vector2(edge + 30.0 + 45.0 * i, 90.0 * (j - 2)), SOLDIER)
-			await _use(rb, slot, 4.0)
+					_foe(Vector2(edge + 30.0 + 60.0 * i, 70.0 * (j - 2)), SOLDIER)
+			await _use(rb, slot, 2.5)
 			var out := 0
 			var far := 0.0
 			for e: Enemy in enemies.slice(1):
