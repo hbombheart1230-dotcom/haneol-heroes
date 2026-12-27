@@ -21,6 +21,8 @@ extends Resource
 @export var plant: BossHitData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
+## 비우지 않으면 둘레 획은 이 기술에만 (무대 벌을 빌리는 정예·중장의 밀쳐내기에 덧그려지지 않게, 33).
+@export var ring_moves: PackedStringArray = PackedStringArray()
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.

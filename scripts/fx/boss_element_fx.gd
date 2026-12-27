@@ -70,6 +70,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		if not fx.element_set().ring_moves.is_empty() and not fx.element_set().ring_moves.has(move_id(d)):
+			return false
 		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:

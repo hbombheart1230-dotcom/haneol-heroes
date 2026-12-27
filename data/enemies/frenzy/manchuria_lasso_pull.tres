@@ -19,4 +19,5 @@ pull_distance = 200.0
 bind_sound = true
 pull_time = 0.3
 draw_name = "올가미 던지기"
+resource_name = "frenzy_lasso"
 draw_tags = PackedStringArray("control", "pull")
