@@ -61,7 +61,7 @@ func test_windup_never_holds() -> void:
 
 ## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 앞끝이 다 간 뒤 꼬리부터 지워지고, 타마다 굵어진다.
 func test_stroke_sweeps_hit_edge() -> void:
-	var s := (load("res://data/vfx/element/waki_wind.tres") as BossElementSet).cone
+	var s := (load("res://data/vfx/element/waki_dry.tres") as BossElementSet).cone
 	assert_float(s.life() - s.start_age()).is_less_equal(0.35)
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
@@ -97,7 +97,7 @@ func test_stroke_sweeps_hit_edge() -> void:
 
 ## 모여드는 바람: 예고 끝까지 하나씩, 마지막 줄도 치기 전에 마르고, 예고가 끊기면 남은 줄은 안 나온다.
 func test_gather_runs_through_windup() -> void:
-	var el := load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	var el := load("res://data/vfx/element/waki_dry.tres") as BossElementSet
 	assert_bool(el.gather_through).is_true()
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)

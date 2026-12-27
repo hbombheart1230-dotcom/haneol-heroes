@@ -7,7 +7,7 @@ func after_test() -> void:
 
 
 func _wind() -> BossElementSet:
-	return load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	return load("res://data/vfx/element/waki_dry.tres") as BossElementSet
 
 
 func _kind(k: int) -> EnemyAttackData:
@@ -253,5 +253,5 @@ func test_twist_clears_around_hero() -> void:
 	fx.data.clear_r = 0.0
 	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.ZERO)).is_equal_approx(1.0, 0.001)
 	fx.free()
-	var w := load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	var w := load("res://data/vfx/element/waki_dry.tres") as BossElementSet
 	assert_float(w.pull.clear_r).is_greater(0.0)
