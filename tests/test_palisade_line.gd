@@ -83,6 +83,22 @@ func test_felled_soldier_is_tossed_up_and_lands() -> void:
 	assert_int(rows[EVENT.show.scene.last_row]).is_equal(EVENT.show.scene.stake.count)
 
 
+## 그림이 비켜 가는 몸: 영웅·중장·정예와 우두머리 (졸병은 아님).
+func test_leads_hold_the_boss_too() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	var soldier := _soldier(Vector2(40, 40))
+	var boss: Enemy = ENEMY_SCENE.instantiate()
+	boss.data = load("res://data/enemies/waegun_commander.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	boss.global_position = Vector2(-120, -200)
+	var at: PackedVector2Array = painter.leads()
+	assert_bool(at.has(boss.global_position)).is_true()
+	assert_bool(at.has(soldier.global_position)).is_false()
+
+
 func test_soldiers_fall_row_by_row_and_scene_rests() -> void:
 	var ev := _event()
 	var view := ev.host.view_rect()
