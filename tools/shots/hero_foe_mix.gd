@@ -13,7 +13,7 @@ const SCENES := [
 	{"slot": SkillCaster.Slot.COUNTER, "boss": "read_pull", "elite": ["waegun_elite", 3], "at": Vector2(130, -260), "by": Vector2(-150, -40), "lead": 0.12},
 	{"slot": SkillCaster.Slot.DASH, "boss": "chain_cut1", "elite": ["waegun_captain", 0], "at": Vector2(130, -200), "by": Vector2(-150, 40), "lead": 0.1},
 	{"slot": SkillCaster.Slot.COUNTER, "boss": "commit_dash", "elite": ["waegun_captain", 0], "at": Vector2(120, -260), "by": Vector2(-150, 40), "lead": 0.12},
-	{"slot": SkillCaster.Slot.TAP, "boss": "", "frenzy": true, "elite": ["waegun_elite", 3], "at": Vector2(120, -230), "by": Vector2(-150, -40), "lead": 0.12}]
+	{"slot": SkillCaster.Slot.TAP, "boss": "", "frenzy": true, "save": [2, 5, 9, 15, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110, 118, 126], "elite": ["waegun_elite", 3], "at": Vector2(120, -230), "by": Vector2(-150, -40), "lead": 0.12}]
 
 
 func _initialize() -> void:
@@ -122,6 +122,7 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 		print("MIX missing ", s)
 		return
 	_begin(boss, ba, hero)
+	var saves: Array = s.get("save", SAVE)
 	var begun := false
 	var cast := false
 	var hit := -1
@@ -151,13 +152,14 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 		if hit < 0 and boss.attack.state != EnemyAttack.State.WINDUP:
 			hit = f
 			for e: Enemy in [boss, foe]:
-				e.attack.hold(9999.0)
+				if e == foe or not s.has("save"):  # 이어지는 기술은 끝까지
+					e.attack.hold(9999.0)
 			print("MIX %s strike %d foe %s" % [path.get_file(), f, foe.attack.state])
 		await RenderingServer.frame_post_draw
 		if hit >= 0:
-			if SAVE.has(f - hit):
+			if saves.has(f - hit):
 				root.get_texture().get_image().save_jpg("%s_%02d.jpg" % [path, f - hit], 0.92)
-			if f - hit > SAVE[-1]:
+			if f - hit > int(saves[-1]):
 				return
 	print("MIX no strike ", path)
 
@@ -224,5 +226,7 @@ static func _find(d: EnemyData, id: String) -> EnemyAttackData:
 		for i in 6:  # 이어치기 안쪽까지
 			if y and (y.resource_name == id or y.move_name == id):
 				return y
+			if y and y.commit and y.commit.extra_hit and y.commit.extra_hit.resource_name == id:  # 덧붙는 한 대
+				return y.commit.extra_hit
 			y = y.follow_up if y else null
 	return null
