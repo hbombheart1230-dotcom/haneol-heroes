@@ -108,7 +108,7 @@ func test_completion_is_one_quake_that_spreads() -> void:
 	assert_float(at[near]).is_less(at[far] - 0.1)
 	for e: Enemy in enemies:
 		assert_int(int(e.get_meta(&"n"))).is_equal(1)
-		assert_int(int(e.get_meta(&"raw"))).is_equal(roundi(q.damage * q.aftershock_ratio))
+		assert_int(int(e.get_meta(&"raw"))).is_between(roundi(q.damage * q.aftershock_ratio * q.fill_of(e)) - 1, roundi(q.damage * q.aftershock_ratio * q.fill_of(e)) + 1)  # 졸병 몫(crowd_fill)까지, 반올림 한 끗
 		assert_bool(e.is_stunned()).is_false()
 		assert_bool(e.launch.active()).is_false()
 
