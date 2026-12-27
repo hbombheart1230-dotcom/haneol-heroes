@@ -2,7 +2,6 @@
 
 ; 만주 395 역사 장면 (12-16 "판이 움직이게"): 광개토왕의 해 — 고구려 기병이 쐐기로 판을 가로질러 휩쓴다 (33: 삼족오 → 기병 돌격, 사용자 12-27). 마지막 물결 시작 뒤 한 번. 우두머리 0, 적장 절반.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/manchuria_cavalry.tres" id="3_show"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
@@ -42,7 +41,6 @@ angle_deg = 0.0
 angle_jitter_deg = 0.0
 enemy_push = 0.0
 shake = 0.4
-strike_vfx = ExtResource("2_hit")
 warn_sfx = &""
 strike_sfx = &"e_heavy"
 strike_pitch = 0.8
