@@ -121,10 +121,23 @@ func _on_breather(_slow: bool) -> void:
 			merged_steps += 1
 			_after(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+		_take_forms()
 		picks.append("%s×%d<%s>" % [u.id, g, "/".join(choices.map(func(x: UpgradeDef) -> String: return String(x.id)))])  # 고른 것<제시된 것> (늘 첫 장, 12-20)
 	_breaks += 1
 	if first3_wave < 0 and stage_counts()[1] > 0:
 		first3_wave = _breaks
+
+
+## 다 찬 기술의 변형 손 (게임과 같게 고르기 몫 없이 바로). 고르는 규칙은 평소 패와 같다.
+func _take_forms() -> void:
+	while FormSides.owed(build) != &"":
+		var hand: Array[UpgradeDef] = []
+		FormSides.mix(build, hand)
+		var u := _choose(hand)
+		build.apply(u)
+		_after(u)
+		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+		picks.append("*" + String(u.id))
 
 
 ## 패가 건드린 기술 (칸 이름 목록).

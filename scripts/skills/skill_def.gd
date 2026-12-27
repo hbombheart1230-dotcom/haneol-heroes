@@ -93,6 +93,9 @@ extends Resource
 @export var range_end: float = 0.0
 ## 넓게 장 수(0~4)마다 맞는 몫: 범위를 줄인 만큼 덜 걸리는 피해를 한 번 쓴 전체로 채운다 (12-26, 그 기술이 까는 지대와 변형까지 함께 곱해 잰 값). 비면 그대로. 졸병에게만: 앞의 대장은 크기와 상관없이 다 맞아, 대장까지 채우면 채움이 끝나는 장에서 약해진다 (12-26 실측).
 @export var soldier_fill: PackedFloat32Array = PackedFloat32Array()
+## 두 줄이 다 찼지만 변형을 고르기 전에만 soldier_fill 대신 쓰는 몫 (12-28: 마지막 장이 약하게 하지 않게). wait_until 값이 0보다 크면 변형을 고른 것. 비면 안 쓴다.
+@export var wait_fill: PackedFloat32Array = PackedFloat32Array()
+@export var wait_until: StringName = &""
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
 ## (SkillGrowthData.scaled_def — int 칸은 +top_plus, PackedInt32Array는 끝 칸 +top_plus, String은 top_plus_text를 덧붙임).
 ## 한 번 치는 피해 숫자는 그대로 (개수만).
@@ -133,7 +136,12 @@ extends Resource
 func filled(dmg: int, en: Enemy) -> int:
 	if dmg <= 0 or soldier_fill.is_empty() or StrongestFoe.rank(en) != 0:
 		return dmg
-	return maxi(roundi(dmg * soldier_fill[mini(SkillGrowthData.get_default().wide_cards(vfx_level), soldier_fill.size() - 1)]), 1)
+	var fill := wait_fill if _form_waits() else soldier_fill
+	return maxi(roundi(dmg * fill[mini(SkillGrowthData.get_default().wide_cards(vfx_level), fill.size() - 1)]), 1)
+
+
+func _form_waits() -> bool:
+	return not wait_fill.is_empty() and float(get(wait_until)) <= 0.0 and mini(SkillRows.wide_of(vfx_level), SkillRows.many_of(vfx_level)) >= SkillRows.full()
 
 
 ## 이 기술과 그 변형·짝패가 고르고 칠 수 있는 끝 (px).
