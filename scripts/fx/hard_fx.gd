@@ -32,50 +32,6 @@ static func strike(e: Enemy, d: EnemyAttackData) -> void:
 				ScratchFx.burst(boss.get_parent(), leaves, boss.global_position))
 
 
-## 정예·중장의 치는 그림을 한 단계 위의 붓으로 바꿔 그었으면 true (EnemyAttackFx.strike). 판정·피해는 그대로.
-static func upper(e: Enemy, d: EnemyAttackData) -> bool:
-	var f := Feedback.instance
-	if not on() or e == null or d == null or e.data == null or e.attack == null or f == null or f.fx == null:
-		return false
-	var h := HardFxData.data()
-	var fx := e.data.attack_fx
-	if fx == null or CommanderBasic.is_basic(d):
-		return false
-	var res := upper_of(h, e.data, fx.element_set())
-	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
-	var aim := e.attack.aim_dir
-	var side := float(d.sweep_side) if d.sweep_side != 0 else 1.0
-	var cut := res as BladeCutData
-	if cut:
-		if d.kind == EnemyAttackData.Kind.CONE:
-			return BladeCutFx.cone(f.fx, cut, e.global_position, aim, d.radius, d.angle_degrees, side, FxWeightData.tier_of(e, d)) != null
-		if d.kind != EnemyAttackData.Kind.THRUST or not d.swept():  # 곧게 찌르는 띠에는 벤 자국이 안 선다
-			return false
-		var ax := d.long_axis(at, aim)
-		return BladeCutFx.play(f.fx, cut, ax[0], ax[1], float(ax[2]), aim, FxWeightData.tier_of(e, d)) != null
-	var boss := res as BossElementSet
-	var s := boss.strike_for(int(d.kind)) if boss else null
-	if s == null:
-		return false
-	var k := clampf(d.radius / h.upper_ref, 0.5, 1.0)
-	if d.kind == EnemyAttackData.Kind.CONE:
-		return not ElementStrokeFx.cone(f.fx, s, e.global_position, aim, d.radius, d.angle_degrees, side, h.upper_tier, k).is_empty()
-	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
-		return not ElementStrokeFx.ring(f.fx, s, e.global_position, aim, d.radius, d.ring_inner, h.upper_tier, k).is_empty()
-	return false
-
-
-## 윗등급 붓 표: 정예는 제 벌로, 중장은 무대 원소로 찾는다. 대장·졸병은 없음.
-static func upper_of(h: HardFxData, data: EnemyData, element: BossElementSet) -> Resource:
-	if data.is_boss:
-		return null
-	if data.boss_feel:  # 중장 (is_elite도 켜져 있다)
-		return h.upper_mid.get(element.resource_path.get_file().get_basename()) as Resource if element else null
-	if data.is_elite:
-		return h.upper_elite.get(data.attack_fx.resource_path.get_file().get_basename()) as Resource
-	return null
-
-
 ## 예고 시작 (BossElementFx.windup).
 static func windup(e: Enemy) -> void:
 	if on() and e and e.data and e.attack and e.attack.data:

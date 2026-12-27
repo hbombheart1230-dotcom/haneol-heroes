@@ -7,19 +7,6 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_pounce.tres" id="pounce"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_raise.tres" id="raise"]
 [ext_resource type="Resource" path="res://data/vfx/hit/acorn_shell.tres" id="shell"]
-[ext_resource type="Resource" path="res://data/vfx/flow/mid_katana.tres" id="u_katana"]
-[ext_resource type="Resource" path="res://data/vfx/flow/mid_saber.tres" id="u_saber"]
-[ext_resource type="Resource" path="res://data/vfx/flow/mid_twin_sickle.tres" id="u_sickle"]
-[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_cut.tres" id="u_jclaw"]
-[ext_resource type="Resource" path="res://data/vfx/flow/limanju_blade.tres" id="u_lcut"]
-[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_cut.tres" id="u_mcut"]
-[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_blade.tres" id="u_ocut"]
-[ext_resource type="Resource" path="res://data/vfx/element/waki_wind.tres" id="u_waki"]
-[ext_resource type="Resource" path="res://data/vfx/element/galdahap_snow.tres" id="u_galda"]
-[ext_resource type="Resource" path="res://data/vfx/element/kurushima_typhoon.tres" id="u_kuru"]
-[ext_resource type="Resource" path="res://data/vfx/element/galohan_earth.tres" id="u_galo"]
-[ext_resource type="Resource" path="res://data/vfx/element/shimazu_fire.tres" id="u_shima"]
-[ext_resource type="Resource" path="res://data/vfx/element/soda_powder.tres" id="u_soda"]
 
 [resource]
 script = ExtResource("1_h")
@@ -29,5 +16,3 @@ land_leaves = {"chochungdo2_mantis/뛰어 덮치기": ExtResource("pounce")}
 raise_leaves = {"chochungdo2_mantis/beat_stance": ExtResource("raise")}
 shell = ExtResource("shell")
 shell_r = 1.1
-upper_elite = {"waegun_fx": ExtResource("u_katana"), "north_fx": ExtResource("u_saber"), "garden_fx": ExtResource("u_sickle")}
-upper_mid = {"jungnim_leaves": ExtResource("u_jclaw"), "limanju_ice_troop": ExtResource("u_lcut"), "murongxi_blizzard_troop": ExtResource("u_mcut"), "oshiwake_iron": ExtResource("u_ocut"), "waki_wind_troop": ExtResource("u_waki"), "galdahap_snow_troop": ExtResource("u_galda"), "kurushima_typhoon_troop": ExtResource("u_kuru"), "galohan_earth": ExtResource("u_galo"), "shimazu_fire": ExtResource("u_shima"), "soda_powder": ExtResource("u_soda")}
