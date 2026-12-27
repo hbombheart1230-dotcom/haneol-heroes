@@ -21,6 +21,8 @@ var _left_s := 0.0
 var _queue: Array = []
 var _last: Enemy
 var _fetch_in := 0.0
+## 난이도가 오르는 싸움: 바닥이 아직 안 바뀌었다 (FoeHuntFloor).
+var _floor_due := false
 
 
 static func attach(m: Node) -> FoeHuntRun:
@@ -55,6 +57,8 @@ func _physics_process(delta: float) -> void:
 	if not main.state.is_playing():
 		return
 	_ahead(delta)
+	if _floor_due:  # 예고 때문에 밀렸으면 이 싸움이 끝난 뒤에라도
+		_floor_due = not FoeHuntFloor.spread(main, rung)
 	match step:
 		Step.OPEN:  # 첫 싸움 앞: 패 몇 장 (장면이 다 선 뒤)
 			if not main.is_choosing():
@@ -121,6 +125,7 @@ func _fight() -> void:
 		words.names(FoeHuntPlan.names(rung))
 		if bool(rung.get("opens", false)):
 			words.level(int(rung["level"]))
+	_floor_due = not FoeHuntFloor.spread(main, rung)
 	_enter(0.0)
 
 
@@ -199,6 +204,7 @@ func _cards() -> void:
 	RunOffers.offer_after_beat(main)
 	FoeHuntSweep.art()
 	FoeHuntLevel.warm(main, FoeHunt.rung(FoeHunt.stage_index + 1))
+	FoeHuntFloor.warm(main, FoeHunt.rung(FoeHunt.stage_index + 1))
 
 
 func _next() -> void:
@@ -227,4 +233,5 @@ func _ahead(delta: float) -> void:
 		_fetch_in += delta
 		if _fetch_in >= d.ahead_after:
 			_fetch_in = -1.0
-			FoeHuntAhead.fetch(FoeHuntPlan.files(FoeHunt.rung(FoeHunt.stage_index + 1)))
+			var next := FoeHunt.rung(FoeHunt.stage_index + 1)
+			FoeHuntAhead.fetch(FoeHuntPlan.files(next) + FoeHuntFloor.files(next))

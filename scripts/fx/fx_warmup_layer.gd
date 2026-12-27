@@ -83,6 +83,9 @@ func _ready() -> void:
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
 			continue
+		if sh == AxeSplitFx.SHADER:  # 진짜 노드 그대로 (돌·금까지 같은 길)
+			add_child(AxeSplitFx.make(AxeSplitData.new(), Vector2.ZERO, Vector2.RIGHT, 1.5, false))
+			continue
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue

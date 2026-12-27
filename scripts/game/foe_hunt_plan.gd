@@ -7,7 +7,7 @@ extends RefCounted
 ## 적 성질은 물결 번호로 켜지므로 빈 물결에 원래 번호를 적는다 (WaveSetData.boss_number).
 
 ## 벌판에서 가져오는 것 (지도): 그 밖의 것 (적·대장·물결·음악·적 또렷함·원소·카메라)은 제 전장 것 그대로.
-const MAP_KEYS: Array[StringName] = [&"background_path", &"background_rect", &"floor_tile", &"floor_tile_px", &"prop_inset", &"map_blockers",
+const MAP_KEYS: Array[StringName] = [&"background_path", &"background_rect", &"floor_tile", &"floor_tile_px", &"floor_tile_tint", &"prop_inset", &"map_blockers",
 	&"walk_area", &"solid_props", &"occluder", &"edge_bank", &"breakable", &"hazards", &"floor_base", &"floor_stain", &"floor_value",
 	&"floor_saturation", &"vignette", &"vignette_bleed", &"vignette_reach", &"prop_shadow", &"look", &"zones", &"grass_per_mpx", &"rock_per_mpx",
 	&"grass_color", &"rock_color", &"prop_textures", &"picture_props_per_mpx", &"prop_scale_min", &"prop_scale_max", &"clear_radius", &"seed",

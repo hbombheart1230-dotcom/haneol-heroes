@@ -88,18 +88,9 @@ func _ready() -> void:
 ## 무대 바꾸기: 바닥 셰이더 색과 소품을 다시 정한다.
 func apply_theme(t: StageTheme) -> void:
 	theme = t
-	GroundHitFx.stage = t  # 바닥이 맞을 때 튀는 것 (바닥 종류·물들임)
-	GroundHitFx.zone_kind = &""
-	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
-	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
-	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
+	_tone(t)
 	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
-	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
 	EnemyLook.tier_look = t.tier_look  # 등급 사다리 (없으면 예전 그대로)
-	var mat := material as ShaderMaterial
-	if mat:
-		mat.set_shader_parameter("paper", t.floor_base)
-		mat.set_shader_parameter("ink", t.floor_stain)
 	var tex: Texture2D = null
 	if t.background_path != "" and ResourceLoader.exists(t.background_path):
 		tex = load(t.background_path) as Texture2D
@@ -111,24 +102,24 @@ func apply_theme(t: StageTheme) -> void:
 		border.rect = rect
 		border.queue_redraw()
 	if map:
-		map.grade(t.floor_value, t.floor_saturation, t.look)
-		map.texture = tex
-		map.tile_px = t.floor_tile_px if tiled else 0.0
-		map.tint = t.floor_base if tiled else Color.WHITE
-		map.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if tiled else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
-		map.rect = t.background_rect if t.background_rect.has_area() else rect
-		if map.material:
-			(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
-		map.queue_redraw()
+		if tiled:
+			dress(map, t)
+		else:
+			map.grade(t.floor_value, t.floor_saturation, t.look)
+			map.texture = tex
+			map.tile_px = 0.0
+			map.tint = Color.WHITE
+			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+			map.rect = t.background_rect if t.background_rect.has_area() else rect
+			if map.material:
+				(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
+			map.queue_redraw()
 	if edge:
 		edge.texture = t.look.overlay_texture if t.look else null
 		edge.visible = true  # 앞 구역이 껐을 수 있다 (ZoneLook)
 		edge.rect = map.rect if map else rect
 		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
 		edge.queue_redraw()
-	if vignette:
-		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
-		vignette.set_strength(t.vignette)
 	if border:
 		border.visible = tex == null  # 지도에는 벽·난간·물가가 그려져 있다
 	if props:
@@ -152,6 +143,52 @@ func apply_theme(t: StageTheme) -> void:
 	queue_redraw()
 
 
+## 바닥 색에 딸린 값 (한지·예고 테·적 또렷함·가장자리 먹).
+func _tone(t: StageTheme) -> void:
+	GroundHitFx.stage = t  # 바닥이 맞을 때 튀는 것 (바닥 종류·물들임)
+	GroundHitFx.zone_kind = &""
+	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
+	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
+	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
+	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
+	var mat := material as ShaderMaterial
+	if mat:
+		mat.set_shader_parameter("paper", t.floor_base)
+		mat.set_shader_parameter("ink", t.floor_stain)
+	if vignette:
+		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
+		vignette.set_strength(t.vignette)
+
+
+## 되풀이 바닥 한 겹 입히기 (FloorSpread: 번지는 새 바닥과 굳은 바닥이 같은 그림이 되게).
+func dress(m: MapLayer, t: StageTheme) -> void:
+	m.grade(t.floor_value, t.floor_saturation, t.look)
+	m.texture = t.floor_tile
+	m.tile_px = t.floor_tile_px
+	m.tint = t.floor_tile_tint if t.floor_tile_tint.a > 0.0 else t.floor_base
+	m.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	m.rect = t.background_rect
+	if m.material:  # 되풀이 바닥은 UV 1이 한 칸이라 결 층도 한 칸 크기로 센다
+		(m.material as ShaderMaterial).set_shader_parameter("map_px", Vector2.ONE * m.tile_px)
+	m.queue_redraw()
+
+
+## 싸우는 중에 바닥만 바꾸기 (FloorSpread가 다 번진 뒤): 막는 것·걷는 땅·소품 자리·테두리는 그대로.
+func refloor(t: StageTheme) -> void:
+	theme = t
+	_tone(t)
+	dress(map, t)
+	if fringe and fringe.visible:
+		fringe.setup(fringe.map_rect, fringe.top, fringe.bottom, fringe_paper(t), t.floor_stain, fringe.depth)
+	queue_redraw()
+
+
+## 바닥 빛과 풀·바위만 새 바닥 것으로.
+func relight(t: StageTheme) -> void:
+	lights.setup(t.look, map.rect, [], t.prop_textures, t.seed)
+	props.only_pictures()
+
+
 ## 무대 시작 때 쓰는 구역 표지 (첫 구역 것, 구역이 없으면 없음).
 static func first_landmarks(t: StageTheme) -> Array[ZoneLandmarkData]:
 	if t == null or t.zones.is_empty() or t.zones[0] == null:
@@ -169,8 +206,7 @@ func clamp_camera(cam: Camera2D) -> void:
 	var r: Rect2 = map.rect if has_map() else Rect2(-10000000, -10000000, 20000000, 20000000)
 	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
 		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
-		var paper := theme.floor_base * 0.98 if theme else Ink.PAPER  # 한지 셰이더 평균 밝기
-		paper.a = 1.0
+		var paper := fringe_paper(theme)
 		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
 			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
 	elif fringe:
@@ -179,6 +215,11 @@ func clamp_camera(cam: Camera2D) -> void:
 	cam.limit_top = int(r.position.y)
 	cam.limit_right = int(r.end.x)
 	cam.limit_bottom = int(r.end.y)
+
+
+## 지도 밖 한지의 빛 (한지 셰이더 평균 밝기).
+static func fringe_paper(t: StageTheme) -> Color:
+	return Color(t.floor_base * 0.98, 1.0) if t else Ink.PAPER
 
 
 func has_map() -> bool:
