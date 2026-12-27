@@ -24,12 +24,13 @@ func paint(part: int) -> void:
 	_o = v.position
 	_size = v.size
 	_path = sweep().strokes[0]
+	reds.look()
 	var gone := smoothstep(d.leave.x, d.leave.y, show.u)
 	if part != AllyShow.Part.FIRE:
 		_foams(1.0 - gone)
 		_crests(true, 1.0 - gone)
 		_draw_ship()
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		_crests(false, 1.0 - gone)
 
 
@@ -87,12 +88,13 @@ func _crests(low: bool, alpha: float) -> void:
 			continue
 		var far := lerpf(d.reach.x * 2.0, d.reach.y * 1.6, _crest.phase[(i * 7 + 3) % d.crest.count])
 		var at := _slide(i, s, side, age, far) + _crest.shift[i]
-		if near_lead(at, bodies, d.hero_clear, d.crest.size.y) != low:
+		var short := reds.squat(i, at, d.crest.size.y) if low else reds.now(i)  # 아래 층을 먼저 그리며 잰다
+		if (near_lead(at, bodies, d.hero_clear, d.crest.size.y) or reds.is_low(i)) != low:
 			continue
 		if age >= life:
 			broken.append([at, age - life, i])
 			continue
-		var up := smoothstep(0.0, d.crest_rise, age) * (1.0 - 0.7 * smoothstep(life * 0.6, life, age))
+		var up := short * smoothstep(0.0, d.crest_rise, age) * (1.0 - 0.7 * smoothstep(life * 0.6, life, age))
 		up *= 1.0 + 0.12 * sin((u * _crest.pace[i] * 2.2 + _crest.phase[i]) * TAU)
 		var out := _dir(s).orthogonal() * side
 		var lean := clampf(out.y, -0.6, 0.6) * signf(out.x) * 0.5

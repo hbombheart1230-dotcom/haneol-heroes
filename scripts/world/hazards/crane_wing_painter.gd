@@ -7,6 +7,7 @@ extends "res://scripts/world/hazards/ally_ship_painter.gd"
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
 
 var d: CraneWingData
+var reds: SetPieceReds  # 붉은 예고에 비키기
 var _wing: CraneWing
 var _view := Rect2()
 var _warn: float = 1.5
@@ -15,6 +16,10 @@ var _to := PackedVector2Array()
 var _rng := RandomNumberGenerator.new()
 var _ships_mesh: AllyShipMesh
 var _froth: AllyWake
+var _pts := PackedVector2Array()  # 포연 묶음
+var _uvs := PackedVector2Array()
+var _cols := PackedColorArray()
+var _idx := PackedInt32Array()
 
 
 func _init(owner_show: AllyShow) -> void:
@@ -22,13 +27,16 @@ func _init(owner_show: AllyShow) -> void:
 	d = owner_show.data.scene as CraneWingData
 	_ships_mesh = AllyShipMesh.new(owner_show.data)
 	_froth = AllyWake.new(d.wake)
+	reds = SetPieceReds.new(owner_show)
 	_wing = CraneWing.new(owner_show, d)
+	_wing.reds = reds
 	owner_show.add_child(_wing)
 
 
 ## 예고 시작: 배마다 쏠 자리와 닿는 때.
 func begin() -> void:
 	_froth.reset()
+	reds.reset()
 	_view = show._view
 	_warn = show.ev.data.warn_time
 	_rng.seed = 1_592
@@ -82,10 +90,11 @@ func _gun(i: int, launch: float) -> Vector2:
 
 
 func paint(part: int) -> void:
+	reds.look()
 	if part != AllyShow.Part.FIRE:
 		_view = show.view_now()
 		_ships()
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		_guns()
 
 
@@ -119,8 +128,12 @@ func _ships() -> void:
 	show.stamps += _ships_mesh.flush(show._cv)
 
 
-## 흰 포연: 쏜 배 옆구리에서 과녁 쪽으로 두 덩이가 부풀며 밀려 나가고 smoke_life 안에 걷힌다.
+## 흰 포연: 쏜 배 옆구리에서 과녁 쪽으로 두 덩이가 부풀며 밀려 나가고, 아래쪽부터 풀려 smoke_life 안에 걷힌다. 온 포연이 그리기 한 번.
 func _smokes() -> void:
+	_pts.clear()
+	_uvs.clear()
+	_cols.clear()
+	_idx.clear()
 	var n := d.slots.size() * 2
 	for j in n * 2:
 		var i := j % n
@@ -134,6 +147,9 @@ func _smokes() -> void:
 		var push := 1.0 - pow(1.0 - minf(age / 0.35, 1.0), 2.0)
 		_cloud(from + Vector2(-side * (18.0 + 40.0 * push * q), -10.0 - 16.0 * push), d.smoke_size * q, age, float(j))
 		_cloud(from + Vector2(-side * (62.0 + 72.0 * push * q), -24.0 - 30.0 * push), d.smoke_size * 0.62 * q, age - 0.05, float(j + 5))
+	if not _idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), show.data.atlas.get_rid())
+		show.stamps += 1
 
 
 func _cloud(at: Vector2, size: float, age: float, seed: float) -> void:
@@ -143,8 +159,22 @@ func _cloud(at: Vector2, size: float, age: float, seed: float) -> void:
 	var t := age / d.smoke_life
 	var s := size * (0.55 + 0.45 * (1.0 - pow(1.0 - minf(t * 3.0, 1.0), 2.0)) + 0.25 * t)
 	var c := Color(d.smoke_color, d.smoke_color.a * pow(maxf(1.0 - t, 0.0), 1.2))
-	show._stamp(a.puff_region, at, seed * AllyShow.GOLDEN, Vector2(s, s), c, false)
-	show._stamp(a.shot_region, at - Vector2(0, s * 0.03), seed * 1.3, Vector2(s, s) * 0.72, c, false)  # 먹빛 속을 흰 덩이로
+	_puff(a.puff_region, at, seed * AllyShow.GOLDEN, s, c, t)
+	_puff(a.shot_region, at - Vector2(0, s * 0.03), seed * 1.3, s * 0.72, c, t)  # 먹빛 속을 흰 덩이로
+
+
+## 포연 한 덩이: 화면 아래쪽 모서리가 먼저 풀린다.
+func _puff(region: Rect2, at: Vector2, ang: float, s: float, c: Color, t: float) -> void:
+	var o := _pts.size()
+	var tex := show.data.atlas.get_size()
+	for q: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+		var off := (q * s).rotated(ang)
+		var low := clampf(off.y / s + 0.5, 0.0, 1.0)  # 0 위 ~ 1 아래
+		_pts.append(at + off)
+		_uvs.append((region.position + (q + Vector2(0.5, 0.5)) * region.size) / tex)
+		_cols.append(Color(c, c.a * (1.0 - low * smoothstep(0.0, 0.55, t))))
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		_idx.append(o + k)
 
 
 ## 포구: 먹 연기 → 붓 불꽃 → 포탄 (같은 그림끼리 이어 그려 묶이게).
