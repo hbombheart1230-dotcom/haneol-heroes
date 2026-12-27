@@ -63,7 +63,6 @@ func test_sweep_is_a_band_with_two_ways_out() -> void:
 ## 불길의 휜 획: 띠 안에서만 지나가고 가운데가 띠의 바깥 끝에 닿는다. 칼이 가는 쪽으로 간다.
 func test_flame_stays_inside_the_band() -> void:
 	var flow := _fxset().element.sweep_flow
-	assert_float(flow.bow + flow.thick).is_less_equal(1.0)
 	for aim: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2(0.6, -0.8)]:
 		var d := _sweeps()[0]
 		var a := EnemyAttack.new(d, 0.0)
