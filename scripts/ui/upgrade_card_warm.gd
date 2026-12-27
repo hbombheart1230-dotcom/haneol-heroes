@@ -13,8 +13,17 @@ const CARDS := 3
 ## [글꼴, 글, px, 테두리 px] 목록 (TextWarm과 같은 모양). 글은 그 크기·테두리에 나올 글자를 겹치지 않게 모은 것.
 ## view_w = 패 화면 폭 (0이면 720).
 static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
+	var job := begin(hero, view_w)
+	while not job.is_empty() and step(job, 1.0e9):
+		pass
+	return finish(job)
+
+
+## 일을 잘게 나눠 틀마다 조금씩 하려는 쪽 (FoldRewarm: 한 틀 몇 ms 안): job = begin → step(job, 예산 ms)을 true가 아닐 때까지 → finish.
+## 일 순서·결과는 texts와 같다 (texts가 이것을 끝까지 돌린다). 일 목록은 값만 세워 두고(싸다) 무거운 _card·_add는 step에서 한 건씩.
+static func begin(hero: HeroData, view_w: float = 0.0) -> Dictionary:
 	if hero == null or (hero.upgrade_pool == null and hero.major_pool == null):
-		return []
+		return {}
 	var c := UpgradeCards.new()
 	var w := view_w if view_w > 0.0 else 720.0
 	c.size = Vector2(w, w * 16.0 / 9.0)
@@ -22,6 +31,7 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 	b.hero = hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	c.build = b
 	var sets := {}  # [글꼴, px, 테두리] → {글자: true}
+	var tasks: Array[Callable] = []
 	for major in [false, true]:
 		var pool: UpgradePool = b.hero.major_pool if major else b.hero.upgrade_pool
 		if pool == null:
@@ -31,13 +41,13 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 			held[u.id] = maxi(u.max_stacks - 1, 0)
 		for u in pool.upgrades:
 			for have in maxi(_top(u, major), 1):  # 단계 글·미리 보기는 가진 단계 수마다 다르다
-				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
-			_card(c, u, major, held, sets)
+				tasks.append(func() -> void: _card(c, u, major, {u.id: have} if have > 0 else {}, sets))
+			tasks.append(func() -> void: _card(c, u, major, held, sets))
 			if FormPairArt.is_pair(u):  # 짝패는 변형 손에 섞이면 패 폭이 조금 좁아져 글자 크기가 다르다
 				for f in pool.upgrades:
 					if FormPairArt.is_form(f):
-						_card(c, u, major, {}, sets, f)
-						_card(c, u, major, held, sets, f)
+						tasks.append(func() -> void: _card(c, u, major, {}, sets, f))
+						tasks.append(func() -> void: _card(c, u, major, held, sets, f))
 						break
 		for br in pool.branches:  # 한 갈래로 잠긴 판 ("○○ 갈래 변형 닫힘"·"갈래로 잠김" 줄, 12-16 간판이 4영웅 모두에)
 			var lock := {}
@@ -45,24 +55,47 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 				if u.branch == br.id:
 					lock[u.id] = u.max_stacks
 			for u in pool.upgrades:
-				_card(c, u, major, lock, sets)
-		var r := c.card_rect(0)
-		for s in pool.synergies:  # 패 아래 "짝: …"
-			var line := Loc.t("짝: ") + Loc.t(s.title)
-			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
-	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
-	for title: String in UpgradeCardLayout.TITLES:
-		_add(sets, UiStyle.TITLE_FONT, title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 46, w - 32.0), 8)
-	_forms(c, b.hero, w, sets)
-	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
-	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
-	for st in g.size.size():
-		_add(sets, UiStyle.BODY_FONT, Loc.t("1장 더면 ") + UpgradeCardHints._stage_text(g, st), c.value_label_px, 5)
-	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_label_px, 5)
-	for t: Array in BranchShow.warm_texts(b.hero, c.card_rect(0).size.x):  # 갈래 칸·'형' 도장·닫힘 줄 (12-14)
-		_add(sets, t[0], t[1], t[2], t[3])
-	c.free()
+				tasks.append(func() -> void: _card(c, u, major, lock, sets))
+		tasks.append(func() -> void:
+			var r := c.card_rect(0)
+			for s in pool.synergies:  # 패 아래 "짝: …"
+				var line := Loc.t("짝: ") + Loc.t(s.title)
+				_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5))
+	tasks.append(func() -> void:
+		_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
+		for title: String in UpgradeCardLayout.TITLES:
+			_add(sets, UiStyle.TITLE_FONT, title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 46, w - 32.0), 8)
+		_forms(c, b.hero, w, sets)
+		_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
+		var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
+		for st in g.size.size():
+			_add(sets, UiStyle.BODY_FONT, Loc.t("1장 더면 ") + UpgradeCardHints._stage_text(g, st), c.value_label_px, 5)
+		_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_label_px, 5))
+	tasks.append(func() -> void:
+		for t: Array in BranchShow.warm_texts(b.hero, c.card_rect(0).size.x):  # 갈래 칸·'형' 도장·닫힘 줄 (12-14)
+			_add(sets, t[0], t[1], t[2], t[3]))
+	return {"tasks": tasks, "at": 0, "c": c, "sets": sets}
+
+
+## 일 한 가지씩 예산(ms)만큼 한다. 남았으면 true (또 부르기), 끝났으면 false. 한 건이 예산을 넘겨도 그 건은 끝낸다.
+static func step(job: Dictionary, budget_ms: float) -> bool:
+	var tasks: Array = job["tasks"]
+	var t0 := Time.get_ticks_usec()
+	while job["at"] < tasks.size():
+		(tasks[job["at"]] as Callable).call()
+		job["at"] += 1
+		if (Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			break
+	return job["at"] < tasks.size()
+
+
+## 끝난 일의 목록 (빈 일이면 []). 패 화면을 지운다.
+static func finish(job: Dictionary) -> Array:
+	if job.is_empty():
+		return []
+	(job["c"] as Node).free()
 	var out: Array = []
+	var sets: Dictionary = job["sets"]
 	for key: Array in sets:
 		out.append([key[0], "".join(PackedStringArray((sets[key] as Dictionary).keys())), key[1], key[2]])
 	return out
