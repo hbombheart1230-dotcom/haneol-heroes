@@ -10,7 +10,7 @@ static var _d: YiBraidData
 ## 넓게 장 수(0~4)마다 한 마리의 굵기 (같은 장 수의 큰 용 = 1). 꼬인 용은 모두 같은 굵기.
 @export var body_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.8, 0.8, 0.75, 0.7])
 ## 마리 수(2부터)마다 머리 크기 (큰 용의 머리 × body_k ÷ 0.8에 곱함).
-@export var head_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.74, 0.66])
+@export var head_k: PackedFloat32Array = PackedFloat32Array([0.95, 0.92, 0.9])
 ## 가운데 줄에서 좌우로 흔들리는 폭(px, 마리 수마다). 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기, band_max까지.
 @export var swing_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0])  ## 12-27: 둘·셋·넷이 한 줄기로 보이던 것 → 마리 수가 늘수록 전체 폭이 분명히 넓게
 ## 마리 수마다 꼬인 몸의 굵기 몫 (사용자 12-26 "더 꼬이게": 많을수록 가늘게, 가닥이 한 덩어리로 뭉치지 않게). 머리 크기는 그대로.
@@ -52,9 +52,9 @@ static var _d: YiBraidData
 @export var split: float = 0.09  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
 @export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
 ## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
-@export var over_before: float = 0.04
-@export var over_after: float = 0.06
-@export var over_z: int = 12
+@export var over_before: float = 0.06
+@export var over_after: float = 0.1
+@export var over_z: int = 24  ## 적마다 솟는 맞은 줄기(HitImpactLayer z 20) 위: 용 머리가 줄기에 가리지 않게 (12-27)
 
 @export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
 @export var burst_time: float = 0.17  ## 터져 나가 다 사라지기까지(초)
