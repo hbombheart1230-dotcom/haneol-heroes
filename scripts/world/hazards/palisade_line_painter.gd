@@ -81,16 +81,15 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 	show.stamps += _soil.flush(show._cv)
 
 
-## 말뚝이 뚫고 나온 자리에서 흙이 위로 튄다: 두 갈래, 확 솟았다 옅어진다.
+## 말뚝이 뚫고 나온 자리에서 흙덩이가 위로 튀었다 떨어진다 (말뚝마다 크기·기울기가 다르게).
 func _spurt(k: Array, at: Vector2, age: float) -> void:
 	var t := age / d.soil_life
 	if t >= 1.0:
 		return
 	var i: int = k[2]
+	var box: Vector2 = d.soil.size * k[6] * (0.6 + 0.5 * fposmod(i * 0.618, 1.0))
 	var col := Color(d.soil_color, d.soil_color.a * (1.0 - t * t))
-	for side: float in [-1.0, 1.0]:
-		var box: Vector2 = d.soil.size * k[6] * Vector2(0.35 + 0.65 * sqrt(t), 0.7 + 0.5 * t) * (_wood.scale[i] if side > 0.0 else 0.75)
-		_soil.quad(0, Transform2D(-PI * 0.5 + side * (0.3 + 0.12 * (i % 3)), at), Rect2(-box.x * 0.06, -box.y * 0.5, box.x, box.y), col)
+	_soil.quad(int(t * d.soil.frames), Transform2D(k[4] * 2.0, Vector2(-1.0 if i % 2 else 1.0, 1.0), 0.0, at), Rect2(-d.soil.foot * box, box), col)
 
 
 ## 박히는 자리마다 흙먼지 한 덩이 (말뚝 둘에 하나).

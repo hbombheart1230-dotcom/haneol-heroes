@@ -68,6 +68,7 @@ func test_felled_soldier_is_tossed_up_and_lands() -> void:
 	var view := ev.host.view_rect()
 	var e := _soldier(view.position + view.size * Vector2(0.5, 0.88))
 	var y := e.global_position.y
+	var z := e.z_index
 	ev.begin_warn()
 	ev.sweep.tick(-0.7)
 	assert_bool(e.health.is_alive()).is_false()
@@ -75,7 +76,8 @@ func test_felled_soldier_is_tossed_up_and_lands() -> void:
 	for i in 40:
 		ev.sweep.fly(0.0125)
 		top = maxf(top, y - e.global_position.y)
-	assert_float(top).is_greater(90.0)
+	assert_float(top).is_greater(EVENT.sweep.fell_toss.x * 0.9)
+	assert_int(e.z_index).is_equal(z)
 	assert_float(e.global_position.y).is_equal_approx(y, 0.5)
 	var rows := {}
 	for k: Array in ev.show_node._ships.stakes:

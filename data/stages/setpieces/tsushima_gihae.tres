@@ -31,7 +31,7 @@ reach = 0.34
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
 strokes = Array[ExtResource("5_st")]([SubResource("Row1"), SubResource("Row2"), SubResource("Row3")])
-fell_toss = Vector2(110, 0.42)
+fell_toss = Vector2(230, 0.5)
 
 [resource]
 script = ExtResource("1_ev")

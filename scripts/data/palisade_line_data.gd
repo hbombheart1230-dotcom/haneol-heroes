@@ -15,14 +15,14 @@ extends SetPieceSceneData
 @export var hero_clear: float = 120.0  ## 영웅·적장 옆 이만큼(px) 안에서 몸을 가리는의 말뚝은 몸 아래로
 
 @export_group("밑동에서 튀는 흙")
-@export var soil: SetPieceCrowdData  ## 흙 튐 그림 (오른쪽이 끝), size = 길이·폭
-@export var soil_life: float = 0.32
-@export var soil_color: Color = Color(0.62, 0.44, 0.28, 0.95)
+@export var soil: SetPieceCrowdData  ## 튀는 흙덩이 (여섯 칸: 솟음 → 떨어짐)
+@export var soil_life: float = 0.42
+@export var soil_color: Color = Color(1.0, 0.86, 0.68, 1.0)
 
 @export_group("흙먼지")
-@export var dust: float = 0.17  ## 크기 (화면 폭 몫)
+@export var dust: float = 0.24  ## 크기 (화면 폭 몫)
 @export var dust_life: float = 0.4
-@export var dust_color: Color = Color(0.86, 0.8, 0.68, 0.75)
+@export var dust_color: Color = Color(0.8, 0.68, 0.5, 0.9)
 
 
 func painter() -> String:
