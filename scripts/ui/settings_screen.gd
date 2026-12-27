@@ -300,43 +300,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	if index != _press_index:
 		return
 	_press_index = -1
-	if _drag_row != &"":
-		_drag_row = &""
-		Feedback.ui()  # 크기 손잡이를 놓으면 그 크기로 한 번 들려준다
-		return
-	if _confirming or _on_button(pos):
-		Feedback.ui_leaving()
-	if _confirming:
-		if confirm_yes_rect().has_point(pos):
-			_confirming = false
-			close()
-			exit_confirmed.emit(&"replay" if _replaying else exit_mode)
-		elif confirm_no_rect().has_point(pos) or not confirm_rect().has_point(pos):
-			_confirming = false
-			queue_redraw()
-		return
-	if SettingsFoot.press(self, pos):
-		return
-	if replay_rect().grow_individual(8, 8, 8, 8).has_point(pos):
-		_replaying = true
-		_confirming = true
-		queue_redraw()
-		return
-	if exit_rect().has_point(pos):
-		_replaying = false
-		_confirming = true
-		queue_redraw()
-		return
-	if close_rect().has_point(pos) or not panel_rect().has_point(pos):
-		close()
-		return
-	for i in ROWS.size():
-		if SENSE_ROWS.has(ROWS[i]):
-			var k := SettingsSense.hit(row_rect(i), pos)  # 한 번 누르면 바로 그 단계 (단추 밖은 아무 일 없음)
-			if k >= 0:
-				set_value(ROWS[i], k)
-		elif not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
-			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if is_cycle(ROWS[i]) else not bool(value_of(ROWS[i])))
+	SettingsRelease.apply(self, pos)
 
 
 ## 무언가 일어나는 자리인가 (단추 소리): 단추들·줄·닫기 (바깥 누름도 닫기).

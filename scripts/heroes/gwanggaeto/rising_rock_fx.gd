@@ -15,7 +15,8 @@ const JOINTS := 7
 const CRACK_W := 46.0
 const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
 const LEAST := 92.0
-const PUSH := 20.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
+const BIG := 1.4     ## 바위 그물을 통째로 키우는 배율: 밑동은 맞는 자리 안 그대로, 키가 자란다 (메인 12-28)
+const PUSH := 28.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
 const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
 const RAISED := &"rock_raised"
 const FEET := 0.7  ## 발 딛는 줄 = 몸 반지름의 이만큼 아래 (EnemyArt의 그림자와 같은 자리)
@@ -166,9 +167,10 @@ func _burst() -> void:
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
 		dust.pop(out * puff, out, puff)
-	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.shards(tall, hold, side, VfxRng.i())), ground, spot)
+	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.around(tall, hold / BIG, side, VfxRng.i())), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
+	_slabs.scale = Vector2.ONE * BIG
 	add_child(_slabs)
 
 

@@ -33,9 +33,21 @@ const JITTER := 0.05  ## 점마다 흔들리는 몫
 class Shard:
 	var pts: PackedVector2Array  ## 다 솟았을 때의 점들 (발밑이 원점, SHAPE의 차례)
 	var base: float  ## 밑동의 세로 자리
+	var start := 0.0  ## 솟기 시작하는 때 (초)
 	var high: float
 	var right: bool  ## 오른쪽으로 눕는다
 	var chips := {}  ## 두 점 사이의 깨진 변 (앞 번호 × 100 + 뒤 번호 → 사이의 점들): 맞닿은 면 둘이 같은 변을 쓴다
+
+	## k배로 줄이고 키 1px마다 lean만큼 더 눕혀 off에 옮긴다. sec초 뒤에 솟는다.
+	func moved(k: float, off: Vector2, sec: float, lean: float) -> Shard:
+		var skew := Transform2D(Vector2(k, 0.0), Vector2(-lean * k, k), off + Vector2(lean * k * base, 0.0))
+		pts = skew * pts
+		for key: int in chips:
+			chips[key] = skew * (chips[key] as PackedVector2Array)
+		base = base * k + off.y
+		high *= k
+		start = sec
+		return self
 
 	## i에서 j까지의 변 (j는 뺀다).
 	func edge(i: int, j: int) -> PackedVector2Array:
@@ -76,6 +88,24 @@ static func shards(high: float, p_hold := INF, p_side := 1.0, seed := 0) -> Arra
 	return out
 
 
+## 곁의 바위 둘 (밑동은 맞는 자리 안, 눕는 쪽으로 밖에 선다): [자리 (맞는 자리의 끝의 몫, x는 큰 조각 쪽이 +), 크기, 솟는 때, 눕는 쪽, 더 눕는 몫 (곧게 서면 몸들에 가려 안 보였다)]. 뒤의 것부터 그린다.
+const BESIDE := [[Vector2(-0.46, -0.3), 0.6, 0.05, -1.0, 0.55], [Vector2(0.34, 0.32), 0.5, 0.1, 1.0, 0.45]]
+const PICK := [0, 3]  ## 곁의 바위에 쓰는 조각 (큰 것과 발밑의 낮은 것)
+
+
+## 적 발밑의 바위와 그 둘레 두 곳의 작은 바위: 발밑이 먼저, 둘레는 한 박자씩 뒤 (메인 12-28 "아직 주연이 아닙니다").
+static func around(high: float, p_hold: float, p_side: float, seed: int) -> Array[Shard]:
+	var out: Array[Shard] = []
+	for i in BESIDE.size():
+		var d: Array = BESIDE[i]
+		var got := shards(high, p_hold, p_side * float(d[3]), seed + 1 + i)
+		if i == 1:
+			out.append_array(shards(high, p_hold, p_side, seed))  # 발밑의 큰 바위: 뒤의 것과 앞의 것 사이
+		for k: int in PICK:
+			out.append(got[k].moved(d[1], Vector2(d[0].x * p_side, d[0].y) * minf(p_hold, WIDE_MOST), d[2], p_side * float(d[3]) * float(d[4])))
+	return out
+
+
 ## 변마다 잘게 깨뜨린다. 밑동의 변은 땅에 묻히니 그대로.
 static func _chip(s: Shard, rng: RandomNumberGenerator) -> void:
 	for f: Array in FACES:
@@ -110,7 +140,7 @@ class Buf:
 			v.append(Vector3(p.x, s.base, 0.0))
 			uv.append(Vector2(p.x, s.base))
 			c0.append_array([0.0, light])
-			col.append(Color(0.0, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
+			col.append(Color(s.start, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
 		for i in Geometry2D.triangulate_polygon(face):
 			idx.append(at + i)
 
@@ -126,7 +156,7 @@ class Buf:
 				v.append(Vector3(p.x, s.base, 0.0))
 				uv.append(Vector2(p.x, s.base))
 				c0.append_array([w, light])
-				col.append(Color(0.0, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
+				col.append(Color(s.start, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
 
 
 ## COLOR = (솟는 때, 높이 / TOP, 1, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (획의 가로, 밝기).

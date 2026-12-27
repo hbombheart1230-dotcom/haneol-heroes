@@ -168,7 +168,8 @@ func test_menu_buttons_click() -> void:
 	var s: SettingsScreen = auto_free(SettingsScreen.new())
 	s.size = Vector2(720, 1280)
 	assert_bool(s._on_button(s.close_rect().get_center())).is_true()
-	for f in ["ui/settings_screen", "ui/settings_button", "ui/coach_screen", "ui/credits_screen", "ui/language_pick", "ui/story_intro",
+	# 설정 화면의 뗌 소리(Feedback.ui)는 settings_release.gd로 옮겨 갔다 (12-28 분할).
+	for f in ["ui/settings_release", "ui/settings_button", "ui/coach_screen", "ui/credits_screen", "ui/language_pick", "ui/story_intro",
 			"ui/rush_worn", "ui/tutorial_overlay", "ui/initials_carve", "ui/stage_select", "game/run_end", "game/start_flow"]:
 		assert_bool(FileAccess.get_file_as_string("res://scripts/%s.gd" % f).contains("Feedback.ui")).override_failure_message(f).is_true()
 
