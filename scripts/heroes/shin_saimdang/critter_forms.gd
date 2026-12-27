@@ -68,12 +68,14 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 		return e != from and open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(at) <= REACH)
 	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
+	var prey: Array[Array] = []  # stops와 나란히: 그 자리에서 물 적
 	var bitten := 0
 	if foes.is_empty():
 		if CritterSwat.is_boss_tier(from):
 			return 0
 		for i in THREADS:  # 홀로 선 적: 셋이 한 바퀴씩 돌아와 문다
 			stops.append(PackedVector2Array([at, at + Vector2.from_angle(TAU * i / THREADS + 0.5) * 110.0, at]))
+			prey.append([null, null, from])
 			TickDelay.after(host, SaThreadFx.LEG * 2.0, _bite.bind(ctx, weakref(from), _thread_dmg(s, from), home))
 			bitten += 1
 	for chain: Array in chains_of(at, foes):
@@ -83,7 +85,8 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 			TickDelay.after(host, SaThreadFx.LEG * (way.size() - 1), _bite.bind(ctx, weakref(e), _thread_dmg(s, e), home))
 			bitten += 1
 		stops.append(way)
-	SaThreadFx.cast(ctx, at, stops, SIZE)
+		prey.append([null] + chain)
+	SaThreadFx.cast(ctx, at, stops, SIZE, prey)
 	return bitten
 
 
@@ -158,7 +161,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 	var wave := {"off": false, "to": null, "fx": null, "from": EnemyAttack.now_sec()}
 	for i in PREY:
 		for k in PREY_BITES:
-			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
+			TickDelay.after(host, PREY_AT + SaFlutterFx.STAGGER * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
 				if tier and _shaken(ctx, ref, wave, home):
 					if wave["to"]:  # 떨쳐진 나비는 곁의 다른 적으로 옮겨 앉아 마저 문다
 						_bite(ctx, wave["to"], _dmg(s, s.prey_ratio * TO_TROOP), home)
@@ -172,7 +175,7 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 		if f and is_instance_valid(ctx.player):
 			wave["fx"] = SaFlutterFx.prey(ctx, f, f.body_radius * f.size_mult + 26.0, PREY, PREY_SIZE))
 	if tier:
-		TickDelay.after(host, PREY_AT + 0.045 * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
+		TickDelay.after(host, PREY_AT + SaFlutterFx.STAGGER * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
 			var f := ref.get_ref() as Enemy
 			if f and not BossBreak.broken(f):
 				_scatter(ctx, f, wave, home))
