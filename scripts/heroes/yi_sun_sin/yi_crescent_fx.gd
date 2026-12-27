@@ -24,9 +24,9 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 			var row_gap := gap * (n - 1) / float(rows(s, n))
 			var tw := node.create_tween()
 			tw.tween_interval(row_gap)
-			tw.tween_property(node, "modulate:a", 0.6, 0.04)
+			tw.tween_property(node, "modulate:a", 0.85, 0.04)
 			tw.tween_interval(row_gap)
-			tw.tween_property(node, "modulate:a", 0.4, 0.04))
+			tw.tween_property(node, "modulate:a", 0.65, 0.04))
 	return p
 
 
