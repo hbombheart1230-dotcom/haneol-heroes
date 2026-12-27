@@ -35,7 +35,7 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 		return false
 	var r := fx.element_set().gather_r * size_k
 	var at := e.global_position + Vector2.UP * fx.element_set().gather_lift * size_k
-	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, at, e.attack.aim_dir, r.x, r.y, tier, size_k)
+	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, at, e.attack.aim_dir, r.x, r.y, tier, size_k, false)
 	if fx.element_set().gather_through:
 		spread(out, e.attack)
 	return not out.is_empty()
@@ -61,13 +61,13 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	var band := own_band(fx, d)
 	if band != null and f != null and f.fx != null:
 		var ax := d.long_axis(origin, e.attack.aim_dir)
-		return ElementStrokeFx.band(f.fx, band, ax[0], (ax[1] as Vector2) - (ax[0] as Vector2), (ax[0] as Vector2).distance_to(ax[1]), float(ax[2])) != null
+		return ElementStrokeFx.band(f.fx, band, ax[0], (ax[1] as Vector2) - (ax[0] as Vector2), (ax[0] as Vector2).distance_to(ax[1]), float(ax[2]), tier) != null
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:
 		var side := float(d.sweep_side) if d.sweep_side != 0 else next_side(e)
 		if fx.element_set().cone_flow:
-			return FlowRibbonFx.cone(f.fx, fx.element_set().cone_flow, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side) != null
+			return FlowRibbonFx.cone(f.fx, fx.element_set().cone_flow, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier) != null
 		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
@@ -76,12 +76,12 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:
-		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k,
+		return not ElementStrokePaths.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k,
 			e.target if is_instance_valid(e.target) else null).is_empty()
 	if d.kind == EnemyAttackData.Kind.CHARGE and d.length > 1.0:  # 돌진: 띠 끝에서 몸 쪽으로 거꾸로 놓아 몸 → 끝으로 그어짐 (twist 길은 끝 → 원점)
 		var a := e.attack.aim_dir.normalized()
 		var tip := origin + a * d.length * s.radius_k
-		return not ElementStrokeFx.twist(f.fx, s, tip, -a, d.length, d.width, tier, 1.0).is_empty()  # 굵기는 띠 폭 기준 (몸 배율 안 곱함: 띠 밖으로 안 나가게)
+		return not ElementStrokePaths.twist(f.fx, s, tip, -a, d.length, d.width, tier, 1.0).is_empty()  # 굵기는 띠 폭 기준 (몸 배율 안 곱함: 띠 밖으로 안 나가게)
 	if d.kind == EnemyAttackData.Kind.SLAM and d.radius > 1.0:  # 반지름 없는 표시 수(물때 등)는 표시가 그린다
 		return not ElementStrokeFx.ring(f.fx, s, e.attack.target_point, e.attack.aim_dir, d.radius, 0.0, tier,
 			size_k).is_empty()
@@ -124,7 +124,11 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 			LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
 		var ice: RoadFx = RoadFx.burst(LeapTrail.LAND, land, d.radius) if struck.is_empty() \
 			else RoadFx.burst(LeapTrail.FINALE, struck[0], struck[1])  # 필살의 끝: 맞는 자리가 통째로 얼었다가 한 박자 뒤 깨진다. 살 곳 앞까지만
-		var up: IceSpikes = IceSpikes.burst(e.get_parent(), s[0], s[1], s[2])
+		var w := FxWeightData.data()
+		var tier := FxWeightData.tier_of(e, d)
+		var up: IceSpikes = IceSpikes.burst(e.get_parent(), s[0], s[1] * w.art_k(tier), s[2])
+		if w.again(tier) > 0:  # 4단계: 송곳 한 겹 더 (바깥)
+			IceSpikes.burst(e.get_parent(), s[0], s[1] * w.again_radius * w.again_radius, s[2])
 		if up and ice and ice.get_parent() == up.get_parent():
 			up.get_parent().move_child(up, ice.get_index())  # 기둥은 언 땅 바로 위
 		return up != null
@@ -248,13 +252,13 @@ static func brush_band(e: Enemy, d: EnemyAttackData) -> bool:
 	var out: Array = e.get_meta(LEAD, [])
 	if out.is_empty() or e.get_meta(LEAD_AIM, []) != [e.attack.aim_origin, e.attack.aim_dir] or not out.all(func(x: Variant) -> bool: return is_instance_valid(x)):
 		drop_lead(e)
-		out = sweep(f.fx, b, d.strips(_from(e), e.attack.aim_dir), e.attack.aim_dir)
+		out = sweep(f.fx, b, d.strips(_from(e), e.attack.aim_dir), e.attack.aim_dir, FxWeightData.tier_of(e, d))
 	if e.has_meta(LEAD):
 		e.remove_meta(LEAD)
 	if b.before_hit:
 		for fx: ElementStrokeFx in out:
 			fx.clock = Callable()
-			fx._t = b.draw_on + b.echo_delay * (out.size() - 1)
+			fx._t = b.draw_on + (out.back() as ElementStrokeFx).delay
 	return not out.is_empty()
 
 
@@ -276,8 +280,8 @@ static func lead_brush(e: Enemy) -> void:
 	if b == null or not b.before_hit or f == null or f.fx == null:
 		return
 	var aim := [e.attack.aim_origin, e.attack.aim_dir]
-	var out := sweep(f.fx, b, d.strips(_from(e), aim[1]), aim[1])
-	var full := b.draw_on + b.echo_delay * (out.size() - 1)
+	var out := sweep(f.fx, b, d.strips(_from(e), aim[1]), aim[1], FxWeightData.tier_of(e, d))
+	var full: float = b.draw_on + (0.0 if out.is_empty() else out[out.size() - 1].delay)
 	var who: WeakRef = weakref(e)
 	for fx in out:
 		fx.clock = func() -> float: return lead_age(who.get_ref() as Enemy, d, aim, full)
@@ -307,24 +311,28 @@ static func drop_lead(e: Enemy) -> void:
 
 
 ## 맞는 줄(EnemyAttackData.strips)을 따라 붓 획을 칼이 가는 쪽으로 (ElementStrokeData.lanes). 획마다 시트 속 획을 차례로 하나씩, echo_delay초씩 늦게. aim = 겨눈 쪽.
-static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2) -> Array[ElementStrokeFx]:
+static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2, tier: int = 0) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
-	for i in maxi(strips.size(), d.lanes.size()):
-		var row: Array = strips[mini(i, strips.size() - 1)]
-		var lane := d.lanes[i % d.lanes.size()]
+	var w := FxWeightData.data()
+	var base := maxi(strips.size(), d.lanes.size())
+	for i in base + w.again(tier):  # 4단계: 첫 줄 옆에 가는 획 한 줄 더
+		var row: Array = strips[0 if i >= base else mini(i, strips.size() - 1)]
+		var lane := d.lanes[0 if i >= base else i % d.lanes.size()]
 		var way: Vector2 = (row[1] as Vector2) - (row[0] as Vector2)
 		var right := way.normalized().rotated(PI * 0.5)
 		var ahead := 1.0 if right.dot(aim) >= 0.0 else -1.0
 		var px := float(row[2]) * lane.y
-		var from: Vector2 = (row[0] as Vector2) - way * d.overrun.x + right * ahead * float(row[2]) * lane.x
-		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * (1.0 + d.overrun.x + d.overrun.y), px)
+		var from: Vector2 = (row[0] as Vector2) - way * d.overrun.x + right * ahead * float(row[2]) * (lane.x + (w.SIDE_AGAIN if i >= base else 0.0))
+		if i >= base:
+			px *= w.THICK_AGAIN
+		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * (1.0 + d.overrun.x + d.overrun.y), px, tier, false)
 		if fx == null:
 			return out
-		fx.delay = d.echo_delay * i
+		fx.delay = d.echo_delay * mini(i, base - 1)
 		fx.bow_px = px * lane.z * ahead
 		if not d.sheet_lines.is_empty():
 			var k := i % d.sheet_lines.size()
-			fx.read_sheet(d.sheet_lines[k], d.sheet_half[k] * (ahead if not d.licks_up else (1.0 if right.y <= 0.0 else -1.0)))
+			ElementStrokePaths.read_sheet(fx, d.sheet_lines[k], d.sheet_half[k] * (ahead if not d.licks_up else (1.0 if right.y <= 0.0 else -1.0)))
 		out.append(fx)
 	return out
 

@@ -11,7 +11,7 @@ import sys
 NUM = r"([\d.]+)"
 KEYS = ["peak", "mean", "vis", "hold", "inten", "ink", "color", "light", "parts", "volume"]
 VALS = " ".join(f"{k} {NUM}" for k in KEYS)
-HERO = re.compile(r"FXVOL hero (\S+) (\S+) t(\d) " + VALS + r" draws_avg " + NUM + r" draws_max (\d+)")
+HERO = re.compile(r"FXVOL hero (\S+) (\S+) t(\w+) " + VALS + r" draws_avg " + NUM + r" draws_max (\d+)")
 ENEMY = re.compile(r"FXVOL enemy (\S+) mode (\d) t(\d) " + VALS + r" \| (.*)")
 TABLE_KEYS = ["peak", "mean", "vis", "hold", "inten", "volume"]
 
@@ -27,7 +27,7 @@ def hero(paths, write=None, note=""):
     for _, text in read(paths):
         for m in HERO.finditer(text):
             v = dict(zip(KEYS, map(float, m.groups()[3:13])))
-            rows.append(dict(hero=m.group(1), slot=m.group(2), tier=int(m.group(3)), draws=(float(m.group(14)), int(m.group(15))), **v))
+            rows.append(dict(hero=m.group(1), slot=m.group(2), tier=m.group(3), draws=(float(m.group(14)), int(m.group(15))), **v))
     rows.sort(key=lambda r: (r["hero"], r["slot"], r["tier"]))
     print("| 영웅 | 기술 | 단계 | 넓이 최고 | 넓이 평균 | 보인 초 | 본 그림 초 | 진하기 | 먹/색/빛 | 묶음 | 볼륨 | 그리기 평균/최대 |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -38,7 +38,7 @@ def hero(paths, write=None, note=""):
     print("\n| 단계 | 기술 수 | " + " | ".join(TABLE_KEYS) + " |")
     print("|---|---|" + "---|" * len(TABLE_KEYS))
     for t in range(5):
-        rs = [r for r in rows if r["tier"] == t]
+        rs = [r for r in rows if r["tier"] == str(t)]
         if not rs:
             continue
         for k in TABLE_KEYS:  # 가운데 값 (한 기술 — 사임당 4번처럼 화면 절반 — 이 평균을 끌지 않게)

@@ -4,12 +4,34 @@
 [ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
 [ext_resource type="Resource" path="res://data/vfx/flow/kurushima_palette.tres" id="pal"]
 
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
+
+; 33: 칼이 멈추는 끝에서 물방울이 튄다 (덩어리 조각은 돌처럼 보여 뺌).
+[sub_resource type="Resource" id="Debris"]
+script = ExtResource("3_b")
+palette = ExtResource("pal")
+fire = false
+shards = 0
+sparks = 26
+shard_px = Vector2(16, 30)
+shard_color = Color(0.72, 0.95, 0.85, 1)
+shard_edge = Color(0.95, 0.99, 0.96, 1)
+shard_dark = Color(0.04, 0.22, 0.17, 1)
+spread = 0.9
+reach = Vector2(0.25, 0.8)
+up = Vector2(150, 290)
+gravity = 900.0
+bounce = 0.2
+shard_life = 0.6
+trail_time = 0.12
+
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
 hold = 0.03
 dry = 0.7
 glow_k = 1.0
-cover = 0.22
-thick = 0.7
+cover = 0.36
+thick = 0.82
 uneven = 0.6
+debris = SubResource("Debris")

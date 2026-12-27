@@ -116,7 +116,8 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 	var lane := r.is_lane(length, width)
 	if not lane:
 		l = slash(pos, dir, length, width, source.global_position if known else pos, r, piece.slash_width)
-	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier),
+		FxWeightData.tier_of(source, source.attack.data) if known and source.attack and source.attack.data else 0)
 	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
 		fx.twist_amp = float(l["bend"])
 	dress(fx, piece)

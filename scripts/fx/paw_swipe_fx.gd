@@ -14,16 +14,18 @@ const W: Array[float] = [1.0, 1.0, 0.9]
 const LATE: Array[float] = [0.02, 0.0, 0.035]
 
 
-static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash: BossHitData = null) -> bool:
+static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash: BossHitData = null, tier: int = 0) -> bool:
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return false
 	var aim := e.attack.target_point - e.global_position
 	aim = aim.normalized() if aim.length() > 1.0 else Vector2.DOWN
 	var side := signf(d.track.side_px) if d.track and d.track.side_px != 0.0 else BossElementFx.next_side(e)
-	for i in DEGS.size():
-		var from := e.attack.target_point - aim * d.radius * (BACK + GAP * i)
-		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * OUT, DEGS[i], side, 0, W[i]):
+	var w := FxWeightData.data()
+	for n in DEGS.size() + w.again(tier):  # 4단계: 한 줄 더 (둘째 줄 뒤)
+		var i := mini(n, DEGS.size() - 1)
+		var from := e.attack.target_point - aim * d.radius * (BACK + GAP * n)
+		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * OUT, DEGS[i], side, 0, W[i] * w.line_k(tier)):
 			s.delay = LATE[i]
 	if splash:  # 손 앞머리가 멈출 때
 		var tip := head(e.attack.target_point, aim, d.radius, side)

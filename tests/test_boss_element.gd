@@ -63,7 +63,7 @@ func test_cone_stroke_stays_in_fan() -> void:
 	var parent := Node2D.new()
 	add_child(parent)
 	var strokes := ElementStrokeFx.cone(parent, c, Vector2.ZERO, Vector2.DOWN, 190.0, 100.0, 1.0, 4)
-	assert_int(strokes.size()).is_equal(c.strokes(4))
+	assert_int(strokes.size()).is_equal(c.strokes(4) + FxWeightData.data().again(4))  # 4단계는 한 획 더 (33)
 	for k in strokes.size():  # 바람 줄(뒤따르는 획)은 앞질러 나가니 각은 본 획만
 		var s := strokes[k]
 		for i in 11:
@@ -130,8 +130,8 @@ func test_twist_stays_in_band() -> void:
 	var c := _wind().pull
 	var parent := Node2D.new()
 	add_child(parent)
-	var lines := ElementStrokeFx.twist(parent, c, Vector2.ZERO, Vector2.RIGHT, 480.0, 70.0, 4)
-	assert_int(lines.size()).is_equal(c.strokes(4))
+	var lines := ElementStrokePaths.twist(parent, c, Vector2.ZERO, Vector2.RIGHT, 480.0, 70.0, 4)
+	assert_int(lines.size()).is_equal(c.strokes(4) + FxWeightData.data().again(4))
 	for l in lines:
 		for i in 11:
 			var p := l.point(i / 10.0)

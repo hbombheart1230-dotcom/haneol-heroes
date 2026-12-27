@@ -28,19 +28,23 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return false
 	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	var aim := e.attack.aim_dir
+	var tier := FxWeightData.tier_of(e, d)
 	if d.kind == EnemyAttackData.Kind.CONE:
 		BambooReapFx.cut(e, c, at, aim)
-		return cone(f.fx, c, at, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else (BossElementFx.next_side(e) if c.alternate else -1.0)) != null
+		return cone(f.fx, c, at, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else (BossElementFx.next_side(e) if c.alternate else -1.0), tier) != null
 	var ax := d.long_axis(at, aim)
-	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim) != null
+	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim, tier) != null
 
 
 ## 부채꼴: 날 = 판정 끝. side = 쓸고 가는 쪽 (±1).
-static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
+static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float, tier: int = 0) -> BladeCutFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
-	for i in range(1, d.lines):  # 나란한 줄 (발톱): 안쪽일수록 조금 짧다
-		_arc(parent, d, origin, aim, radius * (1.0 - d.line_gap * i), deg * (1.0 - 0.08 * i), side)
+	var w := FxWeightData.data()
+	var gap := d.line_gap if d.lines > 1 else w.GAP_AGAIN
+	d = w.thick(d, tier, ["depth", "edge_px"])
+	for i in range(1, d.lines + w.again(tier)):  # 나란한 줄 (발톱, 4단계의 한 줄 더): 안쪽일수록 조금 짧다
+		_arc(parent, d, origin, aim, radius * (1.0 - gap * i), deg * (1.0 - 0.08 * i), side)
 	return _arc(parent, d, origin, aim, radius, deg, side)
 
 
@@ -55,9 +59,15 @@ static func _arc(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, r
 
 
 ## from → to = 칼이 가는 길 (띠의 가운데 줄), width = 띠 폭, aim = 겨눈 쪽 (날 = 그쪽 가장자리).
-static func play(parent: Node, d: BladeCutData, from: Vector2, to: Vector2, width: float, aim: Vector2) -> BladeCutFx:
+static func play(parent: Node, d: BladeCutData, from: Vector2, to: Vector2, width: float, aim: Vector2, tier: int = 0) -> BladeCutFx:
 	if parent == null or d == null or d.palette == null or from.distance_to(to) <= 1.0:
 		return null
+	var w := FxWeightData.data()
+	d = w.thick(d, tier, ["depth", "edge_px"])
+	if w.again(tier) > 0:  # 4단계: 날 뒤에 가는 획 한 줄 더
+		var back := (to - from).orthogonal().normalized()
+		back *= -signf(back.dot(aim)) if absf(back.dot(aim)) > 0.01 else 1.0
+		play(parent, d, from + back * width * w.SIDE_AGAIN, to + back * width * w.SIDE_AGAIN, width * w.THICK_AGAIN, aim)
 	var fx := BladeCutFx.new()
 	fx._len = from.distance_to(to)
 	fx._w = width

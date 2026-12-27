@@ -19,6 +19,7 @@ const SNAP := [210.0, 130.0, 280.0, 170.0, 330.0]  ## 실마다 끊기는 길이
 var mouth := Vector2.ZERO  # 뿌리 (전장 좌표)
 var tip := Vector2.ZERO
 var open := 0.0  # 입이 벌어진 정도
+var fat_k := 1.0  ## 살 굵기 배율 (33, FxWeightData.debuff)
 var _rope := VerletRope.new()
 var _t := 0.0
 var _stuck := -1.0  # 붙은 뒤 초 (음수 = 아직)
@@ -186,7 +187,7 @@ func _flesh(far: float) -> void:
 		var u := (1.0 - end_px / far) * i / (N - 1.0) if i < N else 1.0 - end_px / far * (1.0 - (i - N + 1) / 10.0)
 		var r := clampf(1.0 - (1.0 - u) * far / end_px, 0.0, 1.0)
 		line.append(_along(pts, walked, u) + curl * r * r)
-		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
+		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat * fat_k + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
 		w = lerpf(w, PAD * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
 		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
