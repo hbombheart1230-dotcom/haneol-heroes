@@ -37,24 +37,34 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 	var c := ctx.player.global_position
 	var dir := s.cone_dir(ctx, c)
 	var cross := c + dir * aim_dist(s, ctx, c, dir)  # 엇갈리는 자리 = 겨눈 적: 세 줄이 다 맞는다
-	BodyMotion.blink(ctx.player, s, s.body_dirs(dir, 3), false)
+	var bodies: Array[Vector2] = []  # 몸 = 그 벰이 때리는 쪽 안 (본 벰과 같은 BODY_IN)
+	for d in LINE_DEG:
+		bodies.append(dir.rotated(deg_to_rad(d) * CounterSlashSkill.BODY_IN))
+	BodyMotion.blink(ctx.player, s, bodies, false, Callable(), s.body_px())
 	ctx.player.grant_invulnerability(lead + LINE_AT[2] + 0.1)
 	for i in 3:
 		var ray := dir.rotated(deg_to_rad(LINE_DEG[i])) * (s.radius + s.ring_edge_px) * LINE_LEN[i]
 		var w := s.cut_w * LINE_W[i]
 		var share := maxi(roundi(dmg * LINE_SHARE[i]), 1)
+		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:  # 그림 = 그 벰의 몸 쪽 한 획 (같은 붓, 그림 끝 = 맞는 끝)
+			if not ctx.stopped and is_instance_valid(ctx.player):
+				s.draw_stroke(ctx, c, dir, i, i == 2, deg_to_rad(LINE_DEG[i]), deg_to_rad(LINE_DEG[i - 1]) if i > 0 else -deg_to_rad(LINE_DEG[0])))
 		var mid := cross if i < 2 else c
-		var a := mid - ray if i != 1 else mid + ray  # 둘째는 되돌아오는 칼
-		stroke(ctx, Feedback.feel_data().stroke_art, a, mid * 2.0 - a, w * 2.4, lead + LINE_AT[i], true)
+		# 그림은 CounterSlashSkill._cut의 마지막 벰 획 하나가 맡는다 (한 붓 규칙: 따로 긋는 줄 셋 없음). 여기는 맞히기만.
 		TickDelay.after(ctx.player, lead + LINE_AT[i], func() -> void:
 			if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			for en in ctx.enemies_in_radius(mid, ray.length()):
+			var reach := s.radius + s.ring_edge_px
+			var half := deg_to_rad(s.cone_deg) * 0.5 + 0.15
+			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(mid, ray.length())):
 				if absf((en.global_position - mid).cross(ray.normalized())) > w * 1.2 + SkillContext.edge_of(en):
+					continue
+				var off := en.global_position - c  # 그림 끝 = 맞는 끝: 부채 안(닿는 끝까지)만 (32 판정 줄 줄임)
+				if off.length() > reach or absf(dir.angle_to(off)) > half:
 					continue
 				if i == 2:
 					ComboSteps.push_out(en, c, s.launch_px, s.knockback)
-				ctx.hit(en, share, i == 2))
+				ctx.hit(en, maxi(roundi(share * (s.follow_boss_k if en.data != null and en.data.is_boss else 1.0)), 1), i == 2))
 
 
 ## 겨눈 쪽 (±25도) 가장 가까운 적까지의 거리 (없으면 닿는 끝의 절반).

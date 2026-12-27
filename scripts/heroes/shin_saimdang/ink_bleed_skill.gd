@@ -34,8 +34,8 @@ extends SkillDef
 @export_group("넓은 먹의 붓길 (32, SaInkPathFx: 사용자 12-26 \"너무 두꺼워지면 멋이 없더라\")")
 ## 넓게 1장부터 진한 먹은 붓길 한 줄이고, 웅덩이의 그림은 이만큼만 옅게 깔린다 (양옆의 번짐 = 맞는 자리). 판정은 그대로.
 @export var wide_side_ink: float = 0.2
-## 넓게의 둥근 먹 꽃 크기 (0장 꽃에 견줌): 주인공은 길에 남는 한 획이다 (메인 12-26).
-@export var wide_bloom: float = 0.62
+## 길을 따라 번지는 먹 꽃 크기 (넓게 0~4장, 0장 꽃에 견줌. 완성은 끝 값): 획의 가장자리로 튀는 먹이 이것이다. 모두 0.62면 1장이 0장보다 좁아 보이고, 모두 1이면 4장이 획이 아니라 덩어리로 보인다 (메인 12-27): 획이 넓어질수록 덜 튀되, 덮는 넓이는 앞 장보다 넓게.
+@export var wide_bloom: PackedFloat32Array = PackedFloat32Array([1.0, 0.85, 0.8, 0.77, 0.62])
 ## 폭이 31(106 → 301)보다 좁아져 모자란 피해를 채우는 배율: 타마다와 마무리에 같이 (넓게 0~4장, 비면 1).
 @export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
@@ -132,7 +132,7 @@ func art_k() -> float:
 	return width / _lay_width() if wide_cards() > 0 else 1.0
 
 
-## 넓게를 고른 먹 꽃: 공통 성장 배율 대신 0장 크기 × wide_bloom (둥근 번짐보다 긴 붓길이 읽히게). stay = 완성의 길 끝 꽃 (오래 핀다). 장 수마다 한 벌만 만들어 둔다.
+## 넓게를 고른 먹 꽃: 공통 성장 배율 대신 0장 크기 × wide_bloom. stay = 완성의 길 끝 꽃 (오래 핀다). 장 수마다 한 벌만 만들어 둔다.
 func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
 	var long := stay and washed()
 	if v == null or (wide_cards() == 0 and not long):
@@ -141,7 +141,7 @@ func _bloom_of(v: SkillVfxData, stay: bool = false) -> SkillVfxData:
 	if not _grown.has(key):
 		var g := v.duplicate() as SkillVfxData
 		if wide_cards() > 0:
-			g.decal_size *= wide_bloom * v.size_mult(0) / maxf(v.size_mult(SkillRows.calm(vfx_level)), 0.01)
+			g.decal_size *= wide_bloom[-1 if washed() else mini(wide_cards(), wide_bloom.size() - 1)] * v.size_mult(0) / maxf(v.size_mult(SkillRows.calm(vfx_level)), 0.01)
 		if long:
 			g.decal_time *= wash_stay
 			g.decal_size = 2.0 * wash_reach * width / maxf(g.decal_grow * g.art_fill * g.size_mult(SkillRows.calm(vfx_level)), 0.01)  # 다 번진 끝 = 맞는 반경
@@ -201,7 +201,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if ctx.hit(en, roundi(finale_damage * finale_k() + carry()), false):
 				n += 1
 	if finale_vfx:
-		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, SkillRows.calm(vfx_level), z.cur_radius() * (wide_bloom if wide_cards() > 0 else 1.0))
+		Feedback.vfx_burst(_bloom_of(finale_vfx), at, Vector2.ZERO, SkillRows.calm(vfx_level), z.cur_radius() / art_k())  # 폭이 넓어져도 0장 꽃 크기 (웅덩이마다 터져 뭉치지 않게)
 	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
 		ctx.hit_stop(finale_stop)
@@ -230,10 +230,11 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 	if rebloom <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()
+	var gen := CastLife.zone_of(ctx)
 	for k in range(1, rebloom + 1):
 		var dmg := damage * rebloom_share * pow(rebloom_fade, k - 1)
 		TickDelay.after(host, rebloom_delay * k, func() -> void:
-			if not is_instance_valid(ctx.player):
+			if CastLife.over(ctx, gen):
 				return
 			for w: Variant in wet:  # 앞 번짐의 먹을 걷는다 (판정은 그대로)
 				if is_instance_valid(w):

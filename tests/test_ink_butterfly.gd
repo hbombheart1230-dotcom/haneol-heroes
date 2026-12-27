@@ -66,6 +66,7 @@ func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
 	var ink := _build(SA, {}).hero.kit.dash as InkBleedSkill
 	assert_object(ink.vfx_hit).is_not_null()
 	assert_object(SynergyInkButterfly.bare(ink).vfx_hit).is_null()
+	assert_int(SynergyInkButterfly.bare(ink).soldier_fill.size()).is_equal(0)  # 좁아진 먹길의 졸병 채움은 나비에게 안 간다
 	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
 
 
@@ -161,7 +162,7 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	assert_int(ink._last_stroke(ctx, a + Vector2(70, 0), a)).is_equal(2)
 	var whole := roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst)
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(whole)  # 대장급은 온전히
-	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd))
+	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(ink.filled(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd), enemies[0]))
 
 
 ## 붓길의 띠는 한 번만 셈한다: 그어지는 동안의 그물이 다 그은 그물과 같은 점을 쓰고, 셰이더 배열 안에 든다.
@@ -177,9 +178,17 @@ func test_the_brush_path_is_built_once() -> void:
 		assert_int(path._uv.size()).is_equal(path._ink.pts.size())
 		assert_int(path._raw.size()).is_equal(path._ink.pts.size())
 		assert_float(path._uv[-1].y).is_equal(2.0 * path._reach.size() - 1.0)
-	var go: SaInkPathFx = auto_free(SaInkPathFx.new())  # 틀을 밀어 본다: 끝의 획은 TIP에 한 번만 늘고, 다 그으면 셰이더를 뗀다
+		_push_frames(whole)
+	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector4.ZERO)
+	assert_float(SaInkPathFx.grown(SaInkPathFx.TIP + 1.0 / 60.0).w).is_equal(0.0)  # 끝의 획은 자라기 전에 셈이 끝나 있다
+	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector4.ONE, Vector4.ONE * 0.001)
+
+
+## 틀을 밀어 본다: 끝의 획은 (2~4장의 가는 획도 완성의 갈래도) TIP에 한 번만 늘고, 다 그으면 셰이더를 뗀다.
+func _push_frames(whole: bool) -> void:
+	var go: SaInkPathFx = auto_free(SaInkPathFx.new())
 	go.wide = 170.0
-	go._plan(Vector2(260, -40), 4, true)
+	go._plan(Vector2(260, -40), 4, whole)
 	go._build()
 	go._low = Node2D.new()
 	go.add_child(go._low)
@@ -197,9 +206,6 @@ func test_the_brush_path_is_built_once() -> void:
 		assert_bool(go._low.material == null).is_equal(go._t >= SaInkPathFx.FLICK)
 	assert_int(grew).is_equal(1)
 	assert_int(go._reach.size()).is_greater(body)
-	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector4.ZERO)
-	assert_float(SaInkPathFx.grown(SaInkPathFx.TIP + 1.0 / 60.0).w).is_equal(0.0)  # 끝의 획은 자라기 전에 셈이 끝나 있다
-	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector4.ONE, Vector4.ONE * 0.001)
 
 
 func test_it_folds_shut_and_opens_as_wings() -> void:

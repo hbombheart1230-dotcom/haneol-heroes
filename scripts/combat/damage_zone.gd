@@ -32,6 +32,7 @@ var art_dry: float = 1.0
 var art_share: float = 1.0  ## 겹치는 웅덩이의 그림 몫 (1 = 그대로, 작을수록 옅다. 판정과 상관없다)
 
 var ticks: int = 0
+var _gen := 0  # 생겨난 구역의 번호 (over)
 var _age: float = 0.0
 var _next: float = 0.0
 
@@ -59,9 +60,19 @@ const ART_FLOOR := 0.24
 func _ready() -> void:
 	if ctx and ctx.skill and "linger" in ctx.skill.counter_tags:
 		add_to_group(GROUP)
+	if ctx:
+		_gen = CastLife.zone_of(ctx)
+
+
+## 남은 타가 끝나야 하나: 영웅이 쓰러졌거나 구역을 넘겼다. 틱을 따로 도는 영역(_physics_process를 덮어쓴 것)도 맨 앞에서 본다.
+func over() -> bool:
+	return CastLife.over(ctx, _gen)
 
 
 func _physics_process(delta: float) -> void:
+	if ctx and over():  # 마무리(on_end) 없이 끝난다
+		queue_free()
+		return
 	_age += delta
 	_next -= delta
 	if _next <= 0.0 and ctx:

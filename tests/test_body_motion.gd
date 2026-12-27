@@ -112,7 +112,7 @@ func test_counter_cast_blinks_and_keeps_damage() -> void:
 	e.global_position = player.global_position + Vector2(200, 0)
 	enemies.append(e)
 	s.cast(_ctx(), 0.0)
-	var want := s.body_dirs(Vector2.RIGHT, s.cuts)[0] * s.body_motion.blink_px
+	var want := s.body_dirs(Vector2.RIGHT, s.cuts)[0] * s.body_px()
 	assert_vector(view.position).is_equal_approx(want, Vector2(0.01, 0.01))
 	assert_int(e.health.max - e.health.current).is_equal(s.damage / s.cuts)
 	await _frames(40)

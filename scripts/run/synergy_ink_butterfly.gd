@@ -25,8 +25,9 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var line := path_of(ctx, ink)
 	var home := ctx.player.global_position  # 내달리고 멈춘 자리: 340은 여기서 잰다
 	var mine := SynergyEcho.fresh(ctx, bare(ink))
+	var gen := CastLife.zone_of(ctx)
 	TickDelay.after(ctx.player.get_parent(), ink.duration + delay, func() -> void:
-		if rise(mine, line, home):
+		if not CastLife.over(ctx, gen) and rise(mine, line, home):
 			lift_ink(ctx)
 			VfxClear.hurry(inks(ink), (line[0] + line[1]) * 0.5, line[0].distance_to(line[1]) * 0.5 + ink.width, InkButterflyFx.SHUT))  # 끝에 터진 먹이 접히는 먹으로 이어진다
 	return null
@@ -41,6 +42,7 @@ static func inks(s: InkBleedSkill) -> Array:
 static func bare(s: InkBleedSkill) -> InkBleedSkill:
 	var c := s.duplicate() as InkBleedSkill
 	c.vfx_hit = null
+	c.soldier_fill = PackedFloat32Array()  # 졸병 채움은 좁아진 먹길의 몫이다: 나비의 크기는 좁아지지 않았다
 	return c
 
 
@@ -79,9 +81,10 @@ func rise(ctx: SkillContext, line: PackedVector2Array, home: Vector2) -> bool:
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_brush", 0.0)
 	var done := {}
+	var gen := CastLife.zone_of(ctx)
 	for i in STEPS:
 		TickDelay.after(ctx.player.get_parent(), InkButterflyFx.LIFT + InkButterflyFx.FLY * (i + 0.5) / STEPS, func() -> void:
-			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			if CastLife.over(ctx, gen):
 				return
 			var a := SaBrushBatch.along(way, float(i) / STEPS)
 			var b := SaBrushBatch.along(way, float(i + 1) / STEPS)

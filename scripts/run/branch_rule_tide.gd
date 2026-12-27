@@ -23,6 +23,10 @@ const KEY := &"tide_until"
 @export var bump_stun: float = 0.0
 ## 이만큼 미만 피해 명중은 밀지 않는다.
 @export var min_damage: int = 1
+## 대장·중장 정예가 이 규칙의 기술에 맞는 몫 배 (밀리지 않는 대신 변형 '물살'은 떼 몫으로 센 변형이라 대장 몫을 낮춘다, 1 = 같게).
+@export var commander_k: float = 1.0
+## 졸병이 이 규칙의 기술에 맞는 몫 배 (1 = 같게).
+@export var crowd_k: float = 1.0
 
 ## 지금 미끄러지는 적들이 멈출 판 시각.
 static var _ends: Array[float] = []
@@ -32,15 +36,22 @@ static func clear_live() -> void:
 	_ends.clear()
 
 
+func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
+	if not mine(ctx):
+		return dmg
+	var k := commander_k if boss(en) or commander(en) else crowd_k
+	return maxi(roundi(dmg * k), 1) if k != 1.0 else dmg
+
+
 ## 피해가 들어간 뒤 (살아남은 적만 — 죽은 몸은 처치 날림 몫). 밀었으면 이 기술의 날림 주사위는 쉰다 (한 기술 한 날림).
 func on_hit(ctx: SkillContext, en: Enemy, dmg: int) -> void:
-	if mine(ctx) and push(ctx, en, dmg):
+	if mine(ctx) and not ctx.has_meta(PadoSkill.HOLD_PUSH) and push(ctx, en, dmg):  # 파도격은 마지막 벰에만 민다 (먼저 밀려나면 남은 벰이 헛친다)
 		ctx.set_meta(EnemyFling.META_CAST, true)
 
 
 ## 탄 피해는 이미 들어갔다 (Projectile → SkillContext.on_projectile_hit).
 func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
-	if mine(ctx) and p and push(ctx, en, p.damage):
+	if mine(ctx) and p and not ctx.has_meta(PadoSkill.HOLD_PUSH) and push(ctx, en, p.damage):
 		ctx.set_meta(EnemyFling.META_CAST, true)
 
 
@@ -48,7 +59,7 @@ func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
 func can_push(en: Enemy) -> bool:
 	if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive():
 		return false
-	if boss(en) or commander(en) or en.launch == null or en.launch.active() or EnemyLeap.is_hidden(en):
+	if boss(en) or commander(en) or en.launch == null or en.launch.active() or EnemyLeap.is_hidden(en) or not StrongestFoe.in_view(en):  # 화면 안만 민다
 		return false
 	return true
 

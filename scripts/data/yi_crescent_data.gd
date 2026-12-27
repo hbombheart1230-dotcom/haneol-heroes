@@ -36,3 +36,10 @@ extends Resource
 @export var pre_dry: float = 0.1
 ## 먼저 스치는 획이 가져가는 막타 피해의 몫 (31: 그림은 대장을 베는데 피해가 없었다). 그만큼 큰 획에서 빼니 한 적이 받는 합은 같다.
 @export var pre_share: float = 0.3
+@export_group("파도 붓 (32 한 붓 규칙)")
+## 획 굵기 (잔 칼은 휜 폭의 몫, 막타는 반지름의 몫)와 붓 안쪽 물빛 (울돌목 휜 획과 같은 색).
+@export var brush_w: float = 1.35
+@export var last_w: float = 0.2
+@export var brush_ink: Color = Color.WHITE
+## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
+@export var len_radius: float = 340.0

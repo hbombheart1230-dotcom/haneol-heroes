@@ -14,7 +14,7 @@ void vertex() {
 	int i = clamp(int(UV.y * 0.5 + 0.25), 0, 63);
 	at = vec2(UV.x, UV.y - 2.0 * float(i));
 	ink = COLOR;
-	run = vec4(reach[i].x, min(reach[i].y, grow[int(reach[i].w + 0.5)] * edge[i].x), reach[i].z, reach[i].y);
+	run = vec4(reach[i].x, min(reach[i].y, grow[int(reach[i].w + 0.5)] * edge[i].x), reach[i].z, min(reach[i].y, edge[i].x));
 	wet = edge[i].yzw;
 }
 

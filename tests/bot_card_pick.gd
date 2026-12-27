@@ -17,7 +17,7 @@ const RATE_PROPS := [&"melee_interval", &"ranged_interval", &"full_charge_time",
 ## many = 12-25 메인 30: 눈에 보이는 '몇 번 더' 먼저 (2점), 넓이 (1점), 그 밖 0. 기준 표(damage)는 그대로 둔다 (지금까지의 봇 숫자와 이어짐).
 const COUNT_PROPS := [&"bites", &"count", &"max_alive", &"hit_count", &"beats", &"cuts", &"extra_cuts", &"extra_waves", &"radial_blades",
 	&"finish_blades", &"spill_bites", &"echo_ratio", &"rebloom"]
-const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k", &"rift_len", &"field_spread"]
+const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"reach_add", &"cut_len_k", &"rift_len", &"field_spread"]
 
 ## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:

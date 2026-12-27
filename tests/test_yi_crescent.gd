@@ -150,6 +150,7 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
 	assert_int(_cuts().size()).is_equal(2)
+	s.look.crescent.len_radius = 0.0  # 기준 반지름을 끄면 획 길이가 반지름을 따른다 (켜면 앞으로만 넓어지고 획은 그대로: 32)
 	var small := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
 	s.radius *= 1.2
 	var big := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
