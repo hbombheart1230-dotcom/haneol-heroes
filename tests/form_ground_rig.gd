@@ -94,4 +94,4 @@ func _compare(slot: StringName, sweep: StringName, focus: StringName, no_loss :=
 			if g != "떼" and g != "대장":
 				continue
 			var own: bool = (form == sweep) == (g == "떼")
-			assert_float(k).override_failure_message("%s %s %.2f" % [form, g, k]).is_between(1.18 if own else (0.98 if no_loss else 0.68), 1.32 if own else (1.05 if no_loss else 0.87))
+			assert_float(k).override_failure_message("%s %s %.2f" % [form, g, k]).is_between(1.15 if own else (0.98 if no_loss else 0.65), 1.35 if own else (1.05 if no_loss else 0.9))

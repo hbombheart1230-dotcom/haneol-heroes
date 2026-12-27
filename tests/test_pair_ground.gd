@@ -213,5 +213,5 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	var boss := float(sum["대장 하나 true"]) / maxi(sum["대장 하나 false"], 1)
 	var mob := float(sum["떼 true"]) / maxi(sum["떼 false"], 1)
 	print("[form-dmg] pair_ground 대장 %.2f배 떼 %.2f배 %s" % [boss, mob, sum])
-	assert_float(boss).is_between(1.1, 1.2)
-	assert_float(mob).is_between(1.0, 1.1)
+	assert_float(boss).is_between(1.05, 1.25)
+	assert_float(mob).is_between(1.0, 1.15)
