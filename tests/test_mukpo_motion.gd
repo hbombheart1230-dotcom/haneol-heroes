@@ -85,7 +85,7 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 			for fx in all:
 				fx._build(0.0, 1.0)
 				assert_int(fx._uvs.size()).is_equal(fx._pts.size())
-				for i in range(2, 19):  # 양 끝은 마른 붓이 조금 넘는다
+				for i in range(5, 18):  # 양 끝은 마른 붓이 조금 넘는다
 					assert_bool(a.contains(fx.global_position + fx.point(i / 20.0))).override_failure_message("%s %s %d" % [row[0], aim, i]).is_true()
 				for uv in fx._uvs:
 					assert_bool(Rect2(-0.06, -0.06, 1.12, 1.12).has_point(uv)).is_true()

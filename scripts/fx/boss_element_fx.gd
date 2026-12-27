@@ -256,8 +256,8 @@ static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector
 		var right := way.normalized().rotated(PI * 0.5)
 		var ahead := 1.0 if right.dot(aim) >= 0.0 else -1.0
 		var px := float(row[2]) * lane.y
-		var from: Vector2 = (row[0] as Vector2) - way * (d.overrun - 1.0) * 0.5 + right * ahead * float(row[2]) * lane.x
-		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * d.overrun, px)
+		var from: Vector2 = (row[0] as Vector2) - way * d.overrun.x + right * ahead * float(row[2]) * lane.x
+		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * (1.0 + d.overrun.x + d.overrun.y), px)
 		if fx == null:
 			return out
 		fx.delay = d.echo_delay * i

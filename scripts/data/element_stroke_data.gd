@@ -26,8 +26,8 @@ extends Resource
 ## 획마다 [띠 가운데에서 겨눈 쪽으로 비킨 몫, 굵기 몫 (둘 다 띠 폭 기준), 휘는 깊이 (굵기 기준: 가운데가 바깥으로 불룩)].
 ## 띠가 하나면 여기 적힌 수만큼 나란히 긋고 (낫 둘), 줄이 갈라졌으면 줄마다 차례로 하나씩.
 @export var lanes: PackedVector3Array = PackedVector3Array([Vector3(0, 1, 0)])
-## 획 길이 ÷ 띠 길이 (마른 꼬리와 붓끝이 띠 끝을 조금 넘게).
-@export var overrun: float = 1.0
+## 획이 띠의 시작·끝을 넘는 몫 (띠 길이 기준): 마른 꼬리와 붓끝만 조금. 시작이 대장 몸 밑이면 넉넉히 (발톱).
+@export var overrun: Vector2 = Vector2.ZERO
 ## 켜면 그림의 + 쪽(시작 → 끝을 볼 때 오른쪽)이 늘 화면 위로 (불 혀는 위로 솟는다). 끄면 + 쪽 = 겨눈 쪽.
 @export var licks_up: bool = false
 @export_group("세 색")
