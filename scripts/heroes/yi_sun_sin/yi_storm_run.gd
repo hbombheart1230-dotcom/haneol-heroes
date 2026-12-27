@@ -24,7 +24,8 @@ var _stick_let_go := false
 static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, sec: float) -> YiStormRun:
 	var p := c.player
 	var old := p.get_meta(META) as YiStormRun if p.has_meta(META) else null  # 없는 이름표를 바로 읽으면 엔진이 오류 줄을 낸다
-	if old:
+	var echo := c.has_meta(SynergyEcho.META_ECHO)  # 짝패가 부른 칼바람 (32): 영웅의 칼바람을 끊지 않고, 제자리·무적·그림자 없이 시전 자리에서 따로 벤다
+	if old and not echo:
 		old.cancel()
 	c.origin = Vector2.INF
 	c.stopped = false
@@ -35,6 +36,10 @@ static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, 
 	r.center = at
 	r.dir = d
 	r.total = sec
+	if echo:
+		r.left = true  # 떠난 것으로 쳐서 걷기·내닫기에 그림자를 안 만든다, 판정은 시전 자리 기준
+		c.origin = at
+		return r
 	p.stand_invuln = maxf(p.stand_invuln, sec + s.invuln_tail)
 	p.stand_left = maxf(p.stand_left, sec + s.invuln_tail)
 	p.set_meta(META, r)

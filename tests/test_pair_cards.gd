@@ -107,3 +107,35 @@ func test_wave_call_really_returns_a_charge_run_then_locks() -> void:
 	assert_object(eff.on_cast(ctx, 1.0)).is_null()  # 잠금 안
 	ctx.skill = b.hero.kit.tap
 	assert_object(eff.on_cast(ctx, 1.0)).is_null()
+
+
+## 짝패가 부른 칼바람은 영웅이 쓰던 칼바람을 끊지 않고 (그 칼질의 남은 칼이 버려져 짝패를 고르면 약해졌다), 제자리·무적도 안 건다.
+func test_called_blade_storm_does_not_cancel_the_heros_own() -> void:
+	var p: Player = auto_free(Player.new())
+	var s := BladeStormSkill.new()
+	var own := SkillContext.new()
+	own.player = p
+	var run := YiStormRun.begin(own, s, Vector2.ZERO, Vector2.RIGHT, 1.0)
+	var called := SynergyEcho.fresh(own, s)
+	var echo := YiStormRun.begin(called, s, Vector2(5, 0), Vector2.RIGHT, 1.0)
+	assert_bool(run.cancelled).is_false()
+	assert_object(p.get_meta(YiStormRun.META)).is_same(run)  # 영웅의 진행이 그대로 이름표를 쥐고 있다
+	assert_bool(echo.left).is_true()
+	assert_vector(called.origin).is_equal(Vector2(5, 0))
+	run.cancel()
+
+
+## 거꾸로: 부른 칼바람이 도는 중에 영웅이 칼바람을 써도 부른 것은 끊기지 않고, 영웅 것이 이름표를 쥔다.
+func test_hero_blade_storm_does_not_cancel_the_called_one() -> void:
+	var p: Player = auto_free(Player.new())
+	var s := BladeStormSkill.new()
+	var base := SkillContext.new()
+	base.player = p
+	var called := SynergyEcho.fresh(base, s)
+	var echo := YiStormRun.begin(called, s, Vector2(5, 0), Vector2.RIGHT, 1.0)
+	var own := SkillContext.new()
+	own.player = p
+	var run := YiStormRun.begin(own, s, Vector2.ZERO, Vector2.RIGHT, 1.0)
+	assert_bool(echo.cancelled).is_false()
+	assert_object(p.get_meta(YiStormRun.META)).is_same(run)
+	run.cancel()

@@ -33,6 +33,10 @@ func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 	return EchoRun.new(ctx, TapCombo.scaled_def(ctx.skill, echo_mult), charge, echo_delay)
 
 
+## 이어 친 기술임을 알리는 이름표 (영웅 자신의 진행을 끊지 않게 하는 기술이 본다, 예: 순신 칼바람).
+const META_ECHO := &"echo_call"
+
+
 ## def를 낼 새 판: 마무리 칼 박힘 등 원래 시전 상태를 나누지 않는다.
 static func fresh(from: SkillContext, def: SkillDef) -> SkillContext:
 	var c := SkillContext.new()
@@ -43,6 +47,7 @@ static func fresh(from: SkillContext, def: SkillDef) -> SkillContext:
 	c.enemy_source = from.enemy_source
 	c.hit_stop_enabled = from.hit_stop_enabled
 	c.skill = def
+	c.set_meta(META_ECHO, true)
 	return c
 
 
