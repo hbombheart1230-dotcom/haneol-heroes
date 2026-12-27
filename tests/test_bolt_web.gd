@@ -92,6 +92,11 @@ func test_from_a_boss_the_first_link_reaches_a_crowd_standing_apart() -> void:
 	near.mixed = 2.0
 	_run(near)
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(20)
+	enemies.clear()
+	var side := _web([Vector2.ZERO, Vector2(100, 0), Vector2(-300, 0)])  # 곁에 하나, 멀리 하나: 긴 줄은 첫 줄 하나뿐이다
+	(enemies[0] as Enemy).data = BOSS
+	_run(side)
+	assert_array(enemies.map(_n)).is_equal([0, 2, 0])
 
 
 ## 메인 12-26: 떼 1.2~1.3 (흩어진 떼와 뭉친 떼 둘 다), 대장 하나 0.7~0.85. 한 적이 두 번 맞는 것까지 넣어 잰다.

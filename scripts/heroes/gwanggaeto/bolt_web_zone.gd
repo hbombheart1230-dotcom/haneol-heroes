@@ -61,8 +61,8 @@ func _spread(n: int) -> bool:
 	var got := 0
 	# 대장·중장·정예에게 꽂히면 첫 줄은 그물의 끝까지 뻗는다: 떨어져 선 떼에 못 닿아 섞임의 졸병이 완성의 0.72배였다 (12-27)
 	var on_big := is_instance_valid(first) and StrongestFoe.rank(first) > 0
-	var far := reach if links.is_empty() and on_big else link
 	while got < n and links.size() < count:
+		var far := reach if links.is_empty() and on_big else link  # 첫 줄 하나만
 		var best := [INF, -1, null]
 		for i: int in nodes:
 			var from := _root(i)

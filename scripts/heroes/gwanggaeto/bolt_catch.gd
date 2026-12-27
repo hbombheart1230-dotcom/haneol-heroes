@@ -17,7 +17,7 @@ static func onto(l: LightningSkill, ctx: SkillContext, spot: Vector2, r: float) 
 	var short := INF
 	var to := spot
 	for en in ctx.enemies_in_radius(spot, r + most):
-		if StrongestFoe.rank(en) == 0 or not en.health.is_alive():
+		if StrongestFoe.rank(en) == 0 or not FoeMark.here(en) or not StrongestFoe.seen(en):  # 숨었거나 화면 밖이면 당기지 않는다
 			continue
 		var gap := en.global_position.distance_to(spot) - r - SkillContext.edge_of(en)
 		if gap < short:
