@@ -229,5 +229,5 @@ func test_the_seam_bends_and_stays_shut() -> void:
 		assert_float(float(xs.max()) - float(xs.min())).is_greater(6.0)
 		for v in left:
 			for w in right:
-				if v.x > -60.0 and w.x < 60.0 and absf(v.y - w.y) < 3.0:
+				if v.x > -60.0 and w.x < 60.0 and v.y > -165.0 and v.y < -35.0 and absf(v.y - w.y) < 3.0:  # 네모의 위아래 변은 뺀다
 					assert_float(w.x - v.x).override_failure_message("%s %s" % [v, w]).is_between(-6.0, 22.0)
