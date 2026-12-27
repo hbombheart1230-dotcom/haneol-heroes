@@ -1,0 +1,85 @@
+extends SetPiecePainter
+## 솟는 목책 (33, PalisadeLineData): 말뚝 하나하나가 땅에서 솟아 튀었다 멈춘다 — 솟는 때(판정의 획과 같음)·빠르기·키·기울기·스러지는 때가 모두 다르다.
+## 영웅 둘레의 말뚝은 몸 아래, 나머지는 적 위.
+
+var d: PalisadeLineData
+var _wood: SetPieceCrowd
+var _size := Vector2.ZERO
+var _o := Vector2.ZERO
+## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때], 위 → 아래.
+var stakes: Array = []
+
+
+func _init(owner_show: Node2D) -> void:
+	super(owner_show)
+	d = show.data.scene as PalisadeLineData
+	_wood = SetPieceCrowd.new(d.stake, 1_419)
+
+
+func begin() -> void:
+	_size = view().size
+	stakes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1_419
+	for s in sweep().strokes:
+		for i in d.stake.count:
+			var t := (i + 0.5) / d.stake.count
+			stakes.append([s.at(t, _size) + _wood.shift[i], lerpf(s.from_u, s.to_u, t) + rng.randf_range(-0.03, 0.03), i,
+				rng.randf_range(d.rise.x, d.rise.y), deg_to_rad(rng.randf_range(-d.lean_deg, d.lean_deg)), rng.randf_range(d.sink.x, d.sink.y)])
+	stakes.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
+
+
+## 말뚝이 땅 위로 나온 몫 (0 = 땅속, 1 = 다 섬, 넘치면 튀어 오름).
+func out_of_ground(k: Array, u: float) -> float:
+	var age: float = u - k[1]
+	if age <= 0.0:
+		return 0.0
+	var up := minf(age / k[3], 1.0)
+	up += d.overshoot * maxf(1.0 - absf(age - k[3]) / (d.settle if age > k[3] else k[3]), 0.0)
+	if u >= 0.0:
+		up += d.lunge.x * maxf(1.0 - u / d.lunge.y, 0.0)
+	return up * (1.0 - smoothstep(k[5], k[5] + d.sink_time, u))
+
+
+func paint(part: int) -> void:
+	var v := view()
+	_o = v.position
+	_size = v.size
+	var p: Node2D = show.ev.host.player if show.ev.host else null
+	var hero := p.global_position if p else Vector2.INF
+	if part != AllyShow.Part.FIRE:
+		_dust()
+		_stand(hero, true)
+	if part != AllyShow.Part.HULL:
+		_stand(hero, false)
+
+
+func _stand(hero: Vector2, low: bool) -> void:
+	var u: float = show.u
+	_wood.open()
+	for k: Array in stakes:
+		var at: Vector2 = _o + k[0]
+		if (at.distance_to(hero) < d.hero_clear) != low:
+			continue
+		var h := out_of_ground(k, u)
+		if h <= 0.02:
+			continue
+		var i: int = k[2]
+		var box := d.stake.size * Vector2(1.0, _wood.scale[i])
+		var seen := minf(h, 1.0)  # 땅속은 안 보인다: 위에서부터 나온 만큼만, 넘치면 통째로 뛰어오른다
+		var hop := maxf(h - 1.0, 0.0) * box.y * 0.45
+		_wood.quad(_wood.cell(i, 0.0), Transform2D(k[4], at - Vector2(0, hop)), Rect2(-box.x * 0.5, -box.y * seen, box.x, box.y * seen), Color.WHITE, Rect2(0, 0, 1, seen))
+	show.stamps += _wood.flush(show._cv)
+
+
+## 박히는 자리마다 흙먼지 한 덩이 (말뚝 둘에 하나).
+func _dust() -> void:
+	var a: AllyShowData = show.data
+	for k: Array in stakes:
+		var i: int = k[2]
+		var age: float = show.u - k[1] - k[3] * 0.5
+		if i % 2 == 1 or age < 0.0 or age > d.dust_life:
+			continue
+		var t := age / d.dust_life
+		var s := d.dust * _size.x * _wood.scale[i] * (0.5 + 0.7 * t)
+		show._stamp(a.puff_region, _o + k[0] + Vector2(0, -6.0 - 14.0 * t), i * 2.4, Vector2(s, s * 0.6), Color(d.dust_color, d.dust_color.a * (1.0 - t)), false)
