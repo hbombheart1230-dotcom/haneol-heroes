@@ -1,6 +1,6 @@
 extends FormGroundRig
 ## 사임당 2번 발묵 '거듭 번짐' (메인 12-25 30, 옛 '먹 길게' 자리): 패 한 장마다 같은 길에 먹이 한 번 더 번져 한 번 더 친다. 숨은 피해 % 없이 눈에 보이는 횟수.
-## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·겹화폭·정음진 되울림도 여기서 본다.
+## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·정음진 되울림도 여기서 본다.
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
@@ -123,6 +123,15 @@ func test_left_pools_do_not_strike_a_new_zone() -> void:
 		_check(fate, await _then(fate, d.duration + 0.3), "웅덩이와 마무리")
 
 
+func test_the_second_stroke_does_not_come_to_a_new_zone() -> void:
+	for fate: String in FATES:
+		var d := _ink()
+		d.finish_ratio = 1.0
+		d._second(ctx, Vector2(-120, 0), Vector2(120, 0), 2)
+		await _wait(0.03)
+		_check(fate, await _then(fate, d.second_delay + 0.6), "둘째 획")
+
+
 func test_waiting_waves_do_not_come_to_a_new_zone() -> void:
 	for fate: String in FATES:
 		var d := _ink({&"ink_long": 3})
@@ -191,27 +200,23 @@ func test_a_canvas_leaves_no_mark_in_a_new_zone() -> void:
 		_check(fate, int(enemies[-1].get_meta(&"n")), "화폭 먹 자국")
 
 
-## 화폭 변형 (풀리기 전·풀리는 사이·조이기 전)과 겹화폭의 작은 화폭.
+## 화폭 변형 (풀리기 전·풀리는 사이·조이기 전).
 func test_canvas_forms_do_not_strike_a_new_zone() -> void:
-	for what: String in ["풀릴 화폭", "풀리는 화폭", "조일 화폭", "겹화폭"]:
+	for what: String in ["풀릴 화폭", "풀리는 화폭", "조일 화폭"]:
 		for fate: String in FATES:
 			_ink()
 			var s := player.hero.kit.charge as CanvasSkill
 			var at := Vector2(80, 0)
 			ctx.skill = s
-			if what == "겹화폭":
-				s.twin = 1
-				s._twin_after(ctx, 1.0, Vector2.ZERO, at)
-			else:
-				s.unroll_ratio = 0.0 if what == "조일 화폭" else 1.0
-				s.clamp_ratio = 1.0 - s.unroll_ratio
-				CanvasForms.after(s, ctx, Vector2.ZERO, 200.0)
+			s.unroll_ratio = 0.0 if what == "조일 화폭" else 1.0
+			s.clamp_ratio = 1.0 - s.unroll_ratio
+			CanvasForms.after(s, ctx, Vector2.ZERO, 200.0)
 			if what == "풀리는 화폭":
 				at = Vector2(180, 0)
-				await _wait(s.delay + s.curl_secs + 0.06)
+				await _wait(s.delay + s.form_gap + 0.06)
 			else:
 				await _wait(0.1)
-			_check(fate, await _then(fate, s.twin_gap + s.delay + s.curl_secs + 1.0, at), what)
+			_check(fate, await _then(fate, s.delay + s.form_gap + 1.4, at), what)
 
 
 func test_a_waiting_letter_does_not_echo_in_a_new_zone() -> void:
@@ -314,7 +319,7 @@ func test_cancelled_runs_do_not_come_back() -> void:
 		CastFreeze.reset()
 
 
-## 장판 밖에서 따로 도는 것: 나눠 치는 긁기, 낙뢰의 여운, 화폭의 감김 (아스트라 둘째 4번).
+## 장판 밖에서 따로 도는 것: 나눠 치는 긁기, 낙뢰의 여운 (아스트라 둘째 4번).
 func test_loose_strikes_end_with_the_zone() -> void:
 	for fate: String in FATES:
 		_ink()
@@ -333,14 +338,6 @@ func test_loose_strikes_end_with_the_zone() -> void:
 		assert_int(bolt._linger(ctx, Vector2(60, 0), 0.2)).is_greater(0)
 		await _wait(0.1)
 		_check(fate, await _then(fate, 0.4 + bolt.linger_delay + bolt.linger_interval * bolt.linger_pulses), "낙뢰 여운")
-		_ink()
-		var s := player.hero.kit.charge as CanvasSkill
-		ctx.skill = s
-		var swirl := CanvasSwirl.start(ctx, s, Vector2.ZERO, 300.0, 3)
-		await _wait(0.1)
-		_check(fate, await _then(fate, s.delay + s.curl_secs + 0.5, Vector2(285, 0)), "화폭 감김")
-		if is_instance_valid(swirl):
-			swirl.free()
 
 
 ## 판을 다시 시작하면 무대가 통째로 사라진다: 남은 먹도 걸어 둔 번짐도 함께.
