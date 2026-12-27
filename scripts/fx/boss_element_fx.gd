@@ -231,6 +231,21 @@ static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 	return null
 
 
+## 대장 제 비스듬한 띠의 붓 획 (BossElementSet.band_brush, 33). 빌린 무대 원소는 null.
+static func band_brush(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
+	return fx.element.band_brush if fx and fx.element and d and d.kind == EnemyAttackData.Kind.THRUST and d.band_tilt_deg != 0.0 else null
+
+
+## 치는 순간 (EnemyAttackFx.strike): 비스듬한 띠에 제 붓 획이 있으면 그것만 긋고 true.
+static func brush_band(e: Enemy, d: EnemyAttackData) -> bool:
+	var b := band_brush(e.data.attack_fx if e.data else null, d)
+	var f := Feedback.instance
+	if b == null or e.attack == null or f == null or f.fx == null:
+		return false
+	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
+	return not ElementStrokeFx.sweep(f.fx, b, d.strips(at, e.attack.aim_dir), e.attack.aim_dir).is_empty()
+
+
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).
 static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	if ArtTrim.trims(fx, d):  # 손질한 기술은 친 뒤 아무것도 안 남긴다 (12-23)

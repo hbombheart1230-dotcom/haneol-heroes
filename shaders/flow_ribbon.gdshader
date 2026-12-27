@@ -20,7 +20,6 @@ uniform float age = 0.0;       // 나온 뒤 초
 uniform float thick = 0.6;     // 띠 깊이 (판정 반지름의 몫)
 uniform vec2 halo = vec2(0.0); // 판정 밖 옅은 가루: x 옆으로 (길의 몫), y 밖으로 (폭의 몫). 0 = 없음
 uniform float trace_a = 0.8;   // 남는 결의 진하기
-uniform float lead = 0.0;      // 앞머리를 하얗게 달굼 (33)
 varying vec4 vcol;
 
 void vertex() {
@@ -59,8 +58,6 @@ void fragment() {
 	float front = exp(-fr * fr) * smoothstep(0.25, 0.75, v);
 	float tone = 0.15 - dark + (a2 - 0.5) * 0.95 + (a3 - 0.5) * 1.05 + (a1 - 0.5) * 0.75 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
 			+ glow_k * (0.85 * front * smoothstep(0.34, 0.62, a2 * 0.6 + a3 * 0.4) + 0.42 * smoothstep(0.80, 0.95, v) * smoothstep(0.36, 0.60, a1));
-	float ld = (q - 0.90) / 0.20;
-	tone += lead * exp(-ld * ld) * smoothstep(0.05, 0.45, v) * (0.55 + 0.9 * a1) * (1.0 - burn);
 	vec3 c = mix(ink_col.rgb, heat_col(tone), smoothstep(0.02, 0.22, tone));
 	c = mix(c, ink_col.rgb, (1.0 - smoothstep(0.02, 0.12, min(f, keep * 1.5 + 0.06))) * ink_k);
 	c = mix(c, mix(ash_dark.rgb, ash_light.rgb, a2), smoothstep(0.35, 0.95, burn + (wisp - 0.5) * 0.6) * 0.7);

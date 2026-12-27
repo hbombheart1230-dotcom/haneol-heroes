@@ -17,6 +17,16 @@ extends Resource
 @export var tail_w: float = 0.55
 @export var tip_w: float = 0.2
 @export var tint: Color = Color(1, 1, 1, 0.95)
+@export_group("시트 속 휜 획 (33)")
+## 그림 한 장에 휘어 그려진 획을 그 휜 줄을 따라 읽어 곧은 판정 띠 위에 편다 (ElementStrokeFx.sweep). 획마다 시작 → 붓끝의 점들 (그림 좌표 0~1).
+## 갈라진 띠(EnemyAttackData.strips)는 줄마다 차례로 하나씩, echo_delay초씩 어긋나게. 비면 그림을 곧게 편 띠로 쓴다.
+@export var sheet_lines: Array[PackedVector2Array] = []
+## 획마다 휜 줄에서 옆으로 읽는 반폭 (그림 가로의 몫).
+@export var sheet_half: PackedFloat32Array = PackedFloat32Array()
+## 획이 휘는 깊이 (띠 폭의 몫): 가운데가 겨눈 쪽 바깥으로 불룩하고 양 끝은 안으로.
+@export var bow: float = 0.0
+## 켜면 그림의 + 쪽(시작 → 끝을 볼 때 오른쪽)이 늘 화면 위로 (불 혀는 위로 솟는다). 끄면 + 쪽 = 겨눈 쪽.
+@export var licks_up: bool = false
 @export_group("세 색")
 ## 몸 = 원소색(맑고 진하게), 테 = 가는 먹(다섯에 하나쯤), 밝은 결 한 줄 (12-23 사용자 '너무 시커멓지 않니'). body_color의 알파 0 = 끔 (그림 색 그대로).
 @export var body_color: Color = Color(0, 0, 0, 0)

@@ -32,6 +32,10 @@ var phase := 0.0
 var turns_k := 1.0
 ## 둘레를 비울 영웅 (꼬인 줄, data.clear_r > 0일 때). 매 그림마다 지금 자리를 읽는다 (당겨지며 움직임).
 var clear_ref: WeakRef
+## 시트 속 휜 획 (ElementStrokeData.sheet_lines): 마디마다 휜 줄 위의 그림 자리와 옆 반폭 (그림 좌표). 비면 그림을 곧게.
+var sheet_at := PackedVector2Array()
+var sheet_n := PackedVector2Array()
+var bow_px := 0.0
 ## 늦게 나올 줄이 기다리는 공격 (BossElementFx.spread): 예고가 끊기면 나오지 않고 사라진다. null = 안 봄.
 var wait_for: WeakRef
 var _t := 0.0
@@ -141,6 +145,41 @@ static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	return fx
 
 
+## 가로·비스듬한 띠 (33): 맞는 줄(EnemyAttackData.strips)마다 붓 한 획을 칼이 가는 쪽으로. 시트 속 획을 줄 차례로 하나씩 쓴다. aim = 겨눈 쪽.
+static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	for i in strips.size():
+		var from: Vector2 = strips[i][0]
+		var way: Vector2 = (strips[i][1] as Vector2) - from
+		var fx := band(parent, d, from, way, way.length(), float(strips[i][2]))
+		if fx == null:
+			return out
+		fx.delay = d.echo_delay * i
+		var right := way.normalized().rotated(PI * 0.5)
+		fx.bow_px = float(strips[i][2]) * d.bow * (1.0 if right.dot(aim) >= 0.0 else -1.0)
+		if not d.sheet_lines.is_empty():
+			var k := i % d.sheet_lines.size()
+			fx._read_sheet(d.sheet_lines[k], d.sheet_half[k] * (1.0 if right.dot(Vector2.UP if d.licks_up else aim) >= 0.0 else -1.0))
+		out.append(fx)
+	return out
+
+
+## 휜 줄을 마디 수만큼 나눠 그림 자리와 옆 반폭을 미리 셈한다. 마르는 차례(꼬리부터)도 그 줄의 쪽으로.
+func _read_sheet(line: PackedVector2Array, half_u: float) -> void:
+	var size := tex.get_size()
+	var c := Curve2D.new()
+	for i in line.size():
+		var h := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]) * size / 6.0
+		c.add_point(line[i] * size, -h, h)
+	var total := c.get_baked_length()
+	for i in SEGS + 1:
+		var at := total * i / SEGS
+		var tan := c.sample_baked(minf(at + 4.0, total)) - c.sample_baked(maxf(at - 4.0, 0.0))
+		sheet_at.append(c.sample_baked(at) / size)
+		sheet_n.append(tan.normalized().rotated(PI * 0.5) * half_u * size.x / size)
+	(material as ShaderMaterial).set_shader_parameter("axis", (line[line.size() - 1] - line[0]).normalized())
+
+
 ## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
 static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
 		tier: int, size_k: float = 1.0, hero: Node2D = null) -> Array[ElementStrokeFx]:
@@ -235,6 +274,8 @@ func moved(p: float = 1.0) -> float:
 func point(p: float) -> Vector2:
 	if line_len > 0.0:
 		var env := smoothstep(0.0, 0.18, p) * (1.0 - 0.5 * smoothstep(0.8, 1.0, p))
+		if bow_px != 0.0:  # 휜 획 (sweep): 가는 쪽 = -dir, 그 오른쪽이 +
+			return dir * line_len * (1.0 - p) + (-dir).rotated(PI * 0.5) * bow_px * (0.5 - (2.0 * p - 1.0) * (2.0 * p - 1.0))
 		return dir * line_len * (1.0 - p) + dir.orthogonal() * twist_amp * env * sin(TAU * data.twist_turns * turns_k * p + phase)
 	if data == null or data.straighten <= 0.0:
 		return _arc(p)
@@ -310,7 +351,7 @@ func _build(h0: float, h: float) -> void:
 	var hero := clear_ref.get_ref() as Node2D if clear_ref else null
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	var clears := data.clear_r > 0.0 and hero_at != Vector2.INF
-	var segs := SEGS if line_len < 700.0 else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
+	var segs := SEGS if line_len < 700.0 or not sheet_at.is_empty() else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
 	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0
 	var a0 := dir.angle() + shift + moved(0.0) - side * half
 	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
@@ -346,6 +387,13 @@ func _build(h0: float, h: float) -> void:
 		var n := tan.normalized().orthogonal() * (-0.5 * side * w)
 		_pts.append(at - n)
 		_pts.append(at + n)
+		if not sheet_at.is_empty():
+			var j := mini(int(along * SEGS), SEGS - 1)
+			var c := sheet_at[j].lerp(sheet_at[j + 1], along * SEGS - j)
+			var m := sheet_n[j].lerp(sheet_n[j + 1], along * SEGS - j)
+			_uvs.append(c - m)
+			_uvs.append(c + m)
+			continue
 		var x := uv.position.x + along * data.tex_end * uv.size.x
 		_uvs.append(Vector2(x, uv.position.y))
 		_uvs.append(Vector2(x, uv.end.y))

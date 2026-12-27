@@ -24,14 +24,6 @@ extends Resource
 @export_group("꼴")
 ## 띠 깊이 = 판정 반지름의 몫 (안쪽으로). 대장의 베기는 영웅의 베기보다 커야 한다.
 @export var thick: float = 0.62
-## 가로·비스듬한 띠에서 바깥 가장자리가 휘는 정도 (띠 폭의 몫, 33): 가운데가 판정 끝에 닿고 양 끝은 안으로. thick와 더해 1 이하면 늘 띠 안. 0 = 곧은 줄.
-@export var bow: float = 0.0
-## 휜 획의 앞머리를 하얗게 달구는 세기, 위로 솟는 불 혀의 높이 (px, 0 = 없음, FlowTongue 한 번 더 그림).
-@export var lead: float = 0.0
-@export var tongue_px: float = 0.0
-## 불 혀의 굵기 (작을수록 굵은 몇 가닥)와 밑줄이 획의 어디인가 (0 = 화면 위쪽 가장자리, 0.5 = 획 가운데).
-@export var tongue_fine: float = 1.0
-@export var tongue_in: float = 0.45
 @export var hair_k: float = 1.0
 ## 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람).
 @export var cover: float = 0.0

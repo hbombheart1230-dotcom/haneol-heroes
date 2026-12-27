@@ -50,18 +50,43 @@ func test_claw_is_three_lines_with_safe_gaps() -> void:
 					assert_bool(a.contains(gap + n * k)).override_failure_message("틈 %d %.0f" % [i, k]).is_false()
 
 
-## 발톱 획은 맞는 줄 안에서만 긋는다.
-func test_claw_strokes_stay_on_the_lines() -> void:
+## 줄 사이 틈은 안 맞는 자리지만 예고 밖은 아니다: 틈을 스쳐 지나 다른 줄에 멈추면 피한 것이 아니다. 띠 밖으로 나가야 빠져나간 것.
+func test_crossing_a_gap_is_not_an_escape() -> void:
 	var d: EnemyAttackData = SQUIRREL.patterns[0]
-	var c := (load("res://data/vfx/enemy/mukpo_fx.tres") as EnemyFxSet).element.cut_for("앞발 할퀴기", d)
-	assert_object(c).is_not_null()
 	var a := EnemyAttack.new(d, 0.0)
 	a.aim_origin = Vector2.ZERO
-	a.aim_dir = Vector2.RIGHT
-	for ax: Array in d.strips(Vector2.ZERO, a.aim_dir):
-		var fx: BladeCutFx = auto_free(BladeCutFx.play(self, c, ax[0], ax[1], float(ax[2]), a.aim_dir))
-		var mid: Vector2 = (ax[0] + ax[1]) * 0.5
-		for i in 21:
-			for px: float in [0.0, BladeCutFx.thickness(c, i / 20.0, fx._w) - 1.0]:
-				var p := fx.to_global(fx.at(i / 20.0, px))
-				assert_bool(a.contains(mid + (p - mid) * 0.99)).override_failure_message("%d %.0f" % [i, px]).is_true()
+	a.aim_dir = Vector2.DOWN
+	var rows := d.strips(Vector2.ZERO, a.aim_dir)
+	var one: Vector2 = (rows[0][0] + rows[0][1]) * 0.5
+	var two: Vector2 = (rows[1][0] + rows[1][1]) * 0.5
+	assert_bool(EnemyAttackHit.contains(a, (one + two) * 0.5)).is_false()
+	assert_bool(EnemyAttackHit.covers(a, (one + two) * 0.5)).is_true()
+	assert_bool(EnemyAttackHit.covers(a, one + (one - two))).is_false()
+	assert_int(HeroKnockData.new().knock_for(d, true, true)).is_equal(HeroKnockData.Knock.FLY)  # 부채였을 때와 같이 날아간다
+
+
+## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 0.25초면 다 마르고, 가운데 길이 판정 안이다.
+func test_band_brushes_follow_the_hit_lines() -> void:
+	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", 3], ["res://data/enemies/chochungdo2_mantis.tres", 1], ["res://data/enemies/tsushima_pirate_chief.tres", 1]]:
+		var boss := load(row[0]) as EnemyData
+		var d: EnemyAttackData = boss.patterns.filter(func(x: EnemyAttackData) -> bool: return x.band_tilt_deg != 0.0)[0]
+		var b := BossElementFx.band_brush(boss.attack_fx, d)
+		assert_object(b).override_failure_message(row[0]).is_not_null()
+		assert_int(b.sheet_half.size()).is_equal(b.sheet_lines.size())
+		assert_float(b.draw_on).is_less_equal(0.08)
+		assert_float(b.life()).is_less_equal(0.2501)
+		assert_bool(EnemyBladeTrail.has_art(d, boss.attack_fx)).is_true()
+		for aim: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2(0.6, -0.8)]:
+			var a := EnemyAttack.new(d, 0.0)
+			a.aim_origin = Vector2(300, 200)
+			a.aim_dir = aim
+			var all := ElementStrokeFx.sweep(self, b, d.strips(a.aim_origin, aim), aim)
+			assert_int(all.size()).is_equal(row[1])
+			for fx in all:
+				fx._build(0.0, 1.0)
+				assert_int(fx._uvs.size()).is_equal(fx._pts.size())
+				for i in range(1, 20):
+					assert_bool(a.contains(fx.global_position + fx.point(i / 20.0))).override_failure_message("%s %s %d" % [row[0], aim, i]).is_true()
+				for uv in fx._uvs:
+					assert_bool(Rect2(-0.06, -0.06, 1.12, 1.12).has_point(uv)).is_true()
+				fx.queue_free()
