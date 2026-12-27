@@ -64,7 +64,7 @@ vec2 spot(vec2 c) {
 float corner(float k) {
 	float h = h1(k * 4.17 + seed * 23.0);
 	if (snap <= 0.0) {
-		return 1.0 - 0.26 * h;
+		return 1.0 - 0.26 * h * (1.0 - 0.55 * solid);  // 짙은 얼음은 덜 파여 맞는 자리를 채운다
 	}
 	return mod(k, 2.0) < 0.5 ? 1.0 - 0.42 * h * h : 0.56 + 0.26 * h;  // 길게 뻗은 것 몇, 나머지는 짧고 얕게 (고르면 만화의 "쾅"처럼 보였다)
 }
@@ -168,6 +168,7 @@ void fragment() {
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, disc > 0.5 ? 1.5 : 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
 		w *= broken * (disc > 0.5 ? (snap > 0.0 ? 1.45 : 2.0) : 1.0) * (1.0 + 0.9 * flash);
+		w *= mix(1.0, min(half_px.y / 190.0, 1.0), solid);  // 짙은 얼음은 작은 판일수록 금이 가늘다: 먹빛 틈이 몸을 덮지 않게
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
 		vec4 o = vec4(mix(body.rgb, hot.rgb, max(0.5 - solid * (0.42 - 0.2 * light), 0.0)), 1.0) * clamp(0.5 * solid + 0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72 + 0.16 * solid);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);

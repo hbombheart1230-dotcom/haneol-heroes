@@ -326,6 +326,15 @@ func test_limanju_slam_freezes_the_aimed_spot() -> void:
 	assert_object(r).is_same(LeapTrail.SLAM)
 	assert_float(r.run * 0.9).is_less_equal(RoadFx.START)
 	assert_float(r.life * 0.45 - RoadFx.START).is_greater_equal(0.3)  # 판이 스러지기 시작하는 때 (road_crack의 melt)
-	assert_float(r.cover * (1.0 - 0.13)).is_greater_equal(0.8)  # 꼭짓점 반지름의 가운데값
+	var low := 1.0  # 판이 덮는 넓이 ÷ 맞는 원 (road_crack의 corner, 13각형): 씨앗마다
+	for salt in 60:
+		var c := PackedFloat32Array()
+		for k in 13:
+			c.append(1.0 - 0.26 * fposmod(sin(k * 4.17 + salt / 60.0 * 23.0) * 43758.5453, 1.0) * (1.0 - 0.55 * r.solid))
+		var sum := 0.0
+		for k in 13:
+			sum += c[k] * c[(k + 1) % 13]
+		low = minf(low, sum * 0.5 * sin(TAU / 13.0) / PI * r.cover * r.cover)
+	assert_float(low).is_greater_equal(0.8)
 	assert_float(r.solid).is_greater(0.5)
 	assert_float(LeapTrail.LAND.solid + LeapTrail.FINALE.solid + LeapTrail.ROAD.solid).is_equal(0.0)  # 평소 도약·필살·길은 그대로

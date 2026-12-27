@@ -10,5 +10,5 @@ palette = ExtResource("pal")
 disc = true
 run = 0.03
 life = 0.85
-cover = 1.05
+cover = 1.04
 solid = 0.8
