@@ -57,7 +57,7 @@ void vertex() {
 }
 
 void fragment() {
-	float out_a = 1.0 - smoothstep(mix(0.7, 0.45, shard), 1.0, age / max(life, 0.01));
+	float out_a = 1.0 - smoothstep(mix(0.7, 0.6, shard), 1.0, age / max(life, 0.01));
 	if (shade > 1.5) {
 		float a = 0.5 * up_k * out_a;
 		COLOR = vec4(ink.rgb * a, a);
