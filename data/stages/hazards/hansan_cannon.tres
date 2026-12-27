@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/lane_strike_data.gd" id="1_lane"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="2_muzzle"]
-[ext_resource type="Resource" path="res://data/vfx/stage/shell_flare.tres" id="3_shell"]
+[ext_resource type="Resource" path="res://data/vfx/stage/shell_flare_deck.tres" id="3_shell"]
 [ext_resource type="Resource" path="res://data/combat/cannon_lob_field.tres" id="4_lob"]
 
 [resource]

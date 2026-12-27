@@ -18,7 +18,7 @@ func test_the_keg_blasts_and_the_shots_flare_up() -> void:
 
 ## 솟는 불길: 치는 틀에 이미 서 있고, 위로만 뻗고, 저마다 다른 때에 다 꺼진다.
 func test_a_flare_stands_up_and_burns_out() -> void:
-	for path: String in ["arrow_flare", "shell_flare"]:
+	for path: String in ["arrow_flare", "shell_flare", "shell_flare_deck"]:
 		var look := load("res://data/vfx/stage/%s.tres" % path) as StageFlareData
 		var n := auto_free(StageFlareFx.make(look, 80.0)) as StageFlareFx
 		add_child(n)

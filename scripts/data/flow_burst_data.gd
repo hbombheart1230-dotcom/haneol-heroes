@@ -27,6 +27,8 @@ extends Resource
 @export var shards: int = 6
 @export var sparks: int = 3
 @export var shard_px: Vector2 = Vector2(10, 18)
+## 조각의 길쭉함 (1 = 돌, 2.5쯤 = 나뭇조각): 길이에 곱하고 폭은 그만큼 줄인다.
+@export var shard_long: float = 1.0
 @export var shard_color: Color = Color(0.62, 0.38, 0.245)
 @export var shard_edge: Color = Color(0.84, 0.61, 0.44)
 @export var shard_dark: Color = Color(0.2, 0.12, 0.085)
