@@ -98,8 +98,8 @@ static func flinch(o: Enemy, from: Vector2, now: float, d: TroopMoraleData) -> b
 static func sit(o: Enemy, now: float, d: TroopMoraleData) -> bool:
 	if d.sit_time <= 0.0 or not is_soldier(o) or o.formation != null or o.is_stunned() or flinching(o) or o.reaction == null:
 		return false
-	if o.attack and o.attack.state == EnemyAttack.State.WINDUP and not o.attack.can_interrupt():
-		return false  # 지켜진 예고는 버리지 않는다 (EnemyHits.knock_down과 같음)
+	if o.attack and o.attack.state == EnemyAttack.State.WINDUP and (EnemyHits.is_armored(o) or not o.attack.can_interrupt()):
+		return false  # 안 끊기는 몸과 지켜진 예고는 버리지 않는다 (EnemyHits.knock_down과 같음)
 	var secs := lock_of(o, d) * d.sit_time / maxf(d.flinch_lock, 0.01)
 	if not o.reaction.sit_down(secs, d.sit_depth):
 		return false
@@ -107,6 +107,8 @@ static func sit(o: Enemy, now: float, d: TroopMoraleData) -> bool:
 	if o.attack:
 		o.attack.cancel()  # 앉은 동안은 공격 틱이 돌지 않는다 (hold를 걸면 일어선 뒤에 또 기다린다)
 		o.attack.set_meta(HELD, now + secs)
+	if o.brain:
+		GruntSquads.not_ready(o.brain.id, secs)
 	o._stop_charge()
 	o._boost_left = 0.0
 	GruntSquads.calm(now + secs)  # 끊은 보상: 조용하다고 다음 무리를 앞당기지 않는다

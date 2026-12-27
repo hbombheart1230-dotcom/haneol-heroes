@@ -100,14 +100,14 @@ func test_normal_calls_the_group_that_waited_longest() -> void:
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
 
 
-## 부른 무리가 제 차례로 먼저 들어와도 북소리에서 call_lead초 전에는 예고를 시작하지 않는다.
+## 부른 무리가 제 차례로 먼저 들어와도 둘째 번 북 전에는 예고를 시작하지 않는다.
 func test_no_tell_before_there_was_time_to_hear_it() -> void:
 	var s := _squad(Vector2(0, -260), 0)
 	_beat(0.0)
 	GruntTurns.enter(_of(s), true, sd, now)
 	var id := s[0].brain.id
-	assert_bool(GruntTurns.holds(id, sd, now + d.call_lead - 0.01)).is_true()
-	assert_bool(GruntTurns.holds(id, sd, now + d.call_lead + 0.01)).is_false()
+	assert_bool(GruntTurns.holds(id, sd, now + d.call_time - 0.01)).is_true()
+	assert_bool(GruntTurns.holds(id, sd, now + d.call_time + 0.01)).is_false()
 	assert_float(d.call_lead).is_greater_equal(0.5)
 
 

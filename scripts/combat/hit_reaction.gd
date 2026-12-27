@@ -144,7 +144,7 @@ func tick(delta: float) -> void:
 
 ## 넘어뜨리기 (잡몹만, 일어난 직후는 아님). 넘어졌으면 true.
 func knock_down(d: ImpactFeelData) -> bool:
-	if tier != Tier.TRASH or down_left > 0.0 or _down_guard > 0.0 or d.down_time <= 0.0:
+	if tier != Tier.TRASH or (down_left > 0.0 and _sit <= 0.0) or _down_guard > 0.0 or d.down_time <= 0.0:  # 주저앉은 몸은 넘어뜨릴 수 있다
 		return false
 	down_left = d.down_time
 	down_total = d.down_time
@@ -183,7 +183,7 @@ func down_tilt(max_deg: float) -> float:
 	if down_left <= 0.0:
 		return 0.0
 	var k := down_progress()
-	var env := minf(minf(k / 0.2, (1.0 - k) / 0.2), 1.0)
+	var env := k if _sit > 0.0 else minf(minf(k / 0.2, (1.0 - k) / 0.2), 1.0)  # 주저앉음은 앉은 깊이만큼만 기운다
 	return deg_to_rad(max_deg) * (1.0 if _dir.x >= 0.0 else -1.0) * env
 
 

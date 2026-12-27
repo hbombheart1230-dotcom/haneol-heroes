@@ -50,10 +50,10 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 				if now >= float(s[1]):
 					_begin_rush(e, s, now, d)
 		Phase.RUSH:
-			if now >= float(s[1]):
-				_to_rest(e, s, now, d)
-			elif e.has_meta(CALLED) and _broken(e, int(s[3])):
+			if e.has_meta(CALLED) and _broken(e, int(s[3])):  # 끝난 때보다 먼저 본다: 맞아 멈춘 사이 몰려옴이 끝나도 끊긴 것
 				_to_rest(e, s, now, d, true)
+			elif now >= float(s[1]):
+				_to_rest(e, s, now, d)
 
 
 ## 부르는 북 두 번: 북채가 내려오는 때 (pose_lead)에 첫 번 → 무리가 몸을 낮춤 → 다시 치켜듦. 둘째 번은 몰려오는 순간 (_begin_rush).
@@ -65,7 +65,8 @@ static func _roll(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
 		_crouch(s[2])
 	elif int(s[4]) == 1 and now >= float(s[1]) - lead:
 		s[4] = 2
-		_lift(e)
+		if e.has_meta(CALLED):
+			_lift(e)
 		_crouch(s[2])  # 한 번 더 눌러 내려앉은 채 버팀
 
 
@@ -105,11 +106,12 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 				near.append(o)
 	var called := BeatCall.pick(heard, now, d) if BeatCall.seen(e, d) else []
 	BufferMark.mend(e)  # 끊겨 부서졌던 표시가 돌아온다
-	if d.only_calls and called.is_empty() and BufferMark.of(e) != null:
+	var drums := BufferMark.of(e) != null  # 꽂힌 군기는 32 그대로: 짧은 몸짓 한 번, 끊어도 안 주저앉음
+	if d.only_calls and called.is_empty() and drums:
 		s[1] = now + d.look_gap  # 부를 무리가 생길 때까지 조용히 살핀다
 		return
 	s[0] = Phase.CUE
-	s[1] = now + (d.cue_time if called.is_empty() else d.call_time)
+	s[1] = now + (d.call_time if drums and not called.is_empty() else d.cue_time)
 	near = heard.filter(func(o: Enemy) -> bool: return called.has(GruntSquads.squad_of(o.brain.id)) if BeatCall.waits(o) else near.has(o))
 	s[2] = near
 	s[3] = e.health.current
@@ -117,8 +119,15 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 	s[5] = called
 	_owner = weakref(e)
 	_lift(e)
-	if not called.is_empty():
-		e.set_meta(CALLED, near.filter(func(o: Enemy) -> bool: return BeatCall.waits(o)))
+	if called.is_empty():
+		return
+	if not drums:
+		s[4] = 1
+		_crouch(near)
+		return
+	e.set_meta(CALLED, near.filter(func(o: Enemy) -> bool: return BeatCall.waits(o)))
+	for q: GruntSquads.Squad in called:
+		q.tell_at = maxf(q.tell_at, float(s[1]))  # 제 차례로 먼저 들어와도 둘째 번 북 전에는 예고하지 않는다
 
 
 static func _crouch(list: Array) -> void:
@@ -133,7 +142,7 @@ static func _begin_rush(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> v
 	s[1] = now + d.rush_time
 	if not (s[5] as Array).is_empty() or BeatCall.seen(e, d):  # 안 보이는 북은 다음 무리를 앞당기지도 않는다
 		BeatCall.go(s[5], now, d)
-	if not (s[5] as Array).is_empty():
+	if e.has_meta(CALLED):
 		TroopLink.strike(e, 1)
 	s[5] = []
 	for o: Variant in s[2]:
@@ -166,7 +175,9 @@ static func _sit_called(e: Enemy, now: float, d: TroopMoraleData) -> void:
 
 ## 북잡이가 쓰러졌다 (TroopFlinch.on_died).
 static func fell(e: Enemy) -> void:
-	_sit_called(e, EnemyAttack.now_sec(), TroopFlinch.data())
+	var s: Array = e.get_meta(META, [])
+	if not s.is_empty() and EnemyAttack.now_sec() <= float(s[1]):
+		_sit_called(e, EnemyAttack.now_sec(), TroopFlinch.data())
 	cut(e)
 
 

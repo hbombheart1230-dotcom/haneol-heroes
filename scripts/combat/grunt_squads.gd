@@ -82,6 +82,13 @@ static func quiet_for(now: float) -> float:
 	return now - _heard_at
 
 
+## 이 졸병은 앞으로 secs초 못 친다 (주저앉은 동안은 제 소식을 못 전한다): 앉은 무리에게 차례가 가지 않게.
+static func not_ready(id: int, secs: float) -> void:
+	var m: Man = _men.get(id)
+	if m:
+		m.ready_in = maxf(m.ready_in, secs)
+
+
 static func is_inside(id: int) -> bool:
 	return _men.has(id) and (_men[id] as Man).squad.inside
 

@@ -190,3 +190,68 @@ func test_the_mark_comes_back_after_the_rest() -> void:
 		drum.reaction.stagger_left = 0.0
 	_beat(d.rest_time + 0.1)
 	assert_bool(BufferMark.of(drum).is_broken()).is_false()
+
+
+## 앉은 무리에게는 차례가 가지 않고, 칠 수 있는 다른 무리가 먼저 들어온다.
+func test_a_seated_group_does_not_get_the_next_turn() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	var o := _squad(Vector2(0, 260), 0)
+	_of(s).since = 50.0
+	_of(o).since = 60.0
+	for e in s:
+		TroopFlinch.sit(e, now, d)
+	assert_bool(GruntTurns._can_go(_of(s), sd, now, true)).is_false()
+	assert_bool(GruntTurns._can_go(_of(o), sd, now, true)).is_true()
+
+
+## 앉은 몸도 큰 한 방에는 넘어진다. 넘어진 뒤에는 앉은 깊이가 남지 않는다.
+func test_a_seated_man_can_be_knocked_flat() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	TroopFlinch.sit(s[0], now, d)
+	var r := s[0].reaction
+	assert_bool(EnemyHits.knock_down(s[0])).is_true()
+	r.down_left = r.down_total * 0.1
+	assert_float(r.down_progress()).is_equal_approx(0.9, 0.001)
+
+
+## 북 박자 (DrumVolley)도 앉은 몸을 끌어오지 않는다.
+func test_the_volley_leaves_seated_men_alone() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	var v := drum.get_node("DrumVolley") as DrumVolley
+	assert_bool(v._may_join(s[0], false)).is_true()
+	TroopFlinch.sit(s[0], now, d)
+	assert_bool(v._may_join(s[0], false)).is_false()
+
+
+## 맞아 멈춘 사이 몰려옴이 끝나도 끊긴 것이고, 몰려옴이 끝난 뒤 쓰러지면 아무도 안 앉는다.
+func test_a_freeze_neither_hides_a_break_nor_makes_one() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	_beat(0.0)
+	_beat(d.call_time + 0.01)
+	drum.health.damage(1)
+	_beat(d.rush_time + 0.01)
+	assert_int(_sitting(s)).is_equal(4)
+
+
+func test_a_late_death_drops_nobody() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	_beat(0.0)
+	_beat(d.call_time + 0.01)
+	now += d.rush_time + 0.1  # 멈춰 있어 틱이 안 돌았다
+	drum.health.kill()
+	assert_int(_sitting(s)).is_equal(0)
+
+
+## 표시 없는 꽂힌 군기는 32 그대로: 짧은 몸짓, 끊어도 안 주저앉음.
+func test_a_planted_flag_keeps_its_old_beat() -> void:
+	var s := _squad(Vector2(0, -260), 0)
+	var m := BufferMark.of(drum)
+	drum.remove_child(m)
+	m.free()
+	_beat(0.0)
+	assert_float(float(drum.get_meta(BeatBuff.META)[1]) - now).is_equal_approx(d.cue_time, 0.001)
+	_beat(0.1)
+	drum.health.damage(1)
+	_beat(0.01)
+	assert_int(_sitting(s)).is_equal(0)
+	assert_bool(BeatBuff.busy(drum)).is_false()
