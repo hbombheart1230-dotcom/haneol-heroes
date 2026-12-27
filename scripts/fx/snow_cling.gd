@@ -6,7 +6,7 @@ extends Node2D
 const UP_TIME := 0.9  ## 다 쌓이는 초
 const OFF_TIME := 0.3  ## 털리는 초
 const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
-const FAN := 1.6  ## 바람 쪽을 가운데로 양옆 라디안
+const FAN := 1.5  ## 바람 쪽을 가운데로 양옆 라디안 (반 바퀴 아래: 비스듬한 바람에도 반대쪽 몸으로 안 넘어간다)
 const CLUMPS := 14
 const PX := 19.0  ## 작게: 크면 얼굴을 덮고 네모 덩이로 뭉친다
 const FLY := 90.0  ## 털린 눈이 날아가는 px
@@ -32,7 +32,7 @@ static func attach(w: Whiteout) -> SnowCling:
 ## 순수: i번째 덩이의 자리 (허리에서). wind = 바람이 가는 쪽 — 눈은 그 반대쪽 몸에 붙는다.
 static func spot(i: int, wind: Vector2) -> Vector2:
 	var u := (i + 0.5) / CLUMPS * 2.0 - 1.0
-	return Vector2.from_angle((-wind).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
+	return Vector2.from_angle((-wind * BODY).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
 
 
 ## 순수: i번째 덩이의 크기 몫 (쌓인 몫 k에서: 가운데부터 차오른다).
