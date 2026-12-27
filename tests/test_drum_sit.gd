@@ -12,6 +12,7 @@ var d: TroopMoraleData
 var sd: GruntSquadData
 var drum: Enemy
 var aura: EnemyAuraData
+var rest: PackedFloat32Array  ## 난이도별 부른 뒤 쉼 (시험 동안은 0, 따로 보는 시험만 되돌림)
 
 
 func before_test() -> void:
@@ -20,6 +21,8 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	d = TroopFlinch.data()
+	rest = d.call_rest
+	d.call_rest = PackedFloat32Array([0.0, 0.0, 0.0])
 	sd = GruntSquadData.get_default()
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -47,6 +50,7 @@ func after_test() -> void:
 	BossSim.reset_globals()
 	sd.mode = 0
 	d.only_calls = true
+	d.call_rest = rest
 
 
 func _spawn(e_data: EnemyData, at: Vector2) -> Enemy:
@@ -257,3 +261,24 @@ func test_a_planted_flag_keeps_its_old_beat() -> void:
 	_beat(0.01)
 	assert_int(_sitting(s)).is_equal(0)
 	assert_bool(BeatBuff.busy(drum)).is_false()
+
+
+## 보통의 북은 한 번 부르면 20초 안에 다시 부르지 않는다. 어려움·지옥은 쉼만 끝나면 또 부른다 (보통은 옛 북보다 어렵지 않게, 12-27).
+func test_the_normal_drum_rests_long_between_calls() -> void:
+	assert_array(Array(rest)).is_equal([20.0, 0.0, 0.0])
+	for mode: int in [0, 1]:
+		d.call_rest = rest
+		drum.difficulty_mode = mode
+		drum.remove_meta(BeatBuff.CALL_FROM)
+		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+		var s := _squad(Vector2(0, -260), mode)
+		_beat(0.0)
+		assert_int(int(drum.get_meta(BeatBuff.META)[0])).is_equal(BeatBuff.Phase.CUE)
+		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])  # 쉼이 끝난 때로
+		_beat(5.0)
+		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 5초 뒤" % mode).is_equal(BeatBuff.Phase.REST if mode == 0 else BeatBuff.Phase.CUE)
+		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+		_beat(16.0)
+		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 21초 뒤" % mode).is_equal(BeatBuff.Phase.CUE)
+		for e in s:
+			e.free()

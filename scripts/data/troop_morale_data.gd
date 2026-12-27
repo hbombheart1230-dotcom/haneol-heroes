@@ -53,6 +53,9 @@ extends Resource
 @export var only_calls: bool = true
 ## 부를 무리가 있나 다시 살피는 사이(초).
 @export var look_gap: float = 0.2
+## 난이도별 [보통, 어려움, 지옥]: 한 번 부른 북이 다시 부르기까지 적어도 이만큼(초). 보통은 새 북이 옛 북보다 네 배 자주 불러
+## 1분에 받는 피해가 21.6 → 26.0으로 늘었다 (12-27, 16판) — 보통은 더 어렵게 하지 않는다.
+@export var call_rest: PackedFloat32Array = PackedFloat32Array([20.0, 0.0, 0.0])
 ## 무리를 부를 때 몸짓(초): 북을 두 번 친다. 첫 번에 불린 무리가 몸을 낮추고, 둘째 번에 들어온다.
 @export var call_time: float = 0.9
 ## 부르는 몸짓부터 몰려옴이 끝날 때까지 북잡이를 치거나 쓰러뜨리면 불린 무리가 이만큼(초, ± lock_jitter) 주저앉는다. 0이면 없음.

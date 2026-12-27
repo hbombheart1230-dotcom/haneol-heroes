@@ -12,6 +12,7 @@ var d: TroopMoraleData
 var sd: GruntSquadData
 var drum: Enemy
 var aura: EnemyAuraData
+var rest: PackedFloat32Array  ## 난이도별 부른 뒤 쉼 (시험 동안은 0, 따로 보는 시험만 되돌림)
 
 
 func before_test() -> void:
@@ -20,6 +21,8 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	d = TroopFlinch.data()
+	rest = d.call_rest
+	d.call_rest = PackedFloat32Array([0.0, 0.0, 0.0])
 	sd = GruntSquadData.get_default()
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -47,6 +50,7 @@ func after_test() -> void:
 	BossSim.reset_globals()
 	sd.mode = 0
 	d.only_calls = true
+	d.call_rest = rest
 
 
 func _spawn(e_data: EnemyData, at: Vector2) -> Enemy:

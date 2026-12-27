@@ -9,6 +9,7 @@ extends RefCounted
 enum Phase { REST, CUE, RUSH }
 const META := &"beat_state"  ## [단계, 끝 시각, 받는 졸병들, 몸짓 시작 체력, 부르는 북을 어디까지 쳤나 (0~2), 부른 무리들]
 const CALLED := &"beat_called"  ## 이번 북이 부른 졸병들 (몸짓부터 몰려옴 끝까지)
+const CALL_FROM := &"beat_call_from"  ## 이 북이 다시 무리를 부를 수 있는 때
 static var _owner: WeakRef = null
 
 
@@ -116,8 +117,9 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 				heard.append(o)
 			if far <= r2:
 				near.append(o)
-	var called := BeatCall.pick(heard, now, d) if BeatCall.seen(e, d) else []
 	var drums := BufferMark.of(e) != null  # 꽂힌 군기는 32 그대로: 짧은 몸짓 한 번, 끊어도 안 주저앉음
+	var rested := not drums or now >= float(e.get_meta(CALL_FROM, -INF))  # 보통은 부른 뒤 한참 쉰다 (call_rest)
+	var called := BeatCall.pick(heard, now, d) if rested and BeatCall.seen(e, d) else []
 	if d.only_calls and called.is_empty() and drums:
 		s[1] = now + d.look_gap  # 부를 무리가 생길 때까지 조용히 살핀다
 		return
@@ -136,6 +138,7 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 		s[4] = 1
 		_crouch(near)
 		return
+	e.set_meta(CALL_FROM, now + d.call_rest[clampi(e.difficulty_mode, 0, d.call_rest.size() - 1)])
 	e.set_meta(CALLED, near.filter(func(o: Enemy) -> bool: return BeatCall.waits(o)))
 	for q: GruntSquads.Squad in called:
 		q.tell_at = maxf(q.tell_at, float(s[1]))  # 제 차례로 먼저 들어와도 둘째 번 북 전에는 예고하지 않는다
