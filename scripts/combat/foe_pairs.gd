@@ -22,6 +22,8 @@ var side := false
 var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
+## 영웅이 묶임·끌림·날아감에서 풀린 뒤 지난 초 (묶인 동안 0): 묶어 놓고 협공으로 때리지 않는다 (HeroBound, 메인 12-27).
+var free_for := 99.0
 ## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
 var broken := 0
 var done := 0
@@ -84,7 +86,8 @@ func tick(delta: float) -> void:
 	var hero := MetaRef.valid(sp.target) as Node2D
 	if hero == null:
 		return
-	if step != Step.REST and (_shaken(herder) or _shaken(waiter)):  # 협공 중에 하나가 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
+	free_for = 0.0 if HeroBound.now(hero as Player) else free_for + delta
+	if step != Step.REST and (free_for <= 0.0 or _shaken(herder) or _shaken(waiter)):  # 협공 중에 하나나 영웅이 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
 		_delay()
 		return
 	left -= delta
@@ -95,7 +98,7 @@ func tick(delta: float) -> void:
 				o.attack.hold(data.hush)
 	match step:
 		Step.REST:
-			if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and not FoeHuntControl.pincer_waits(herder, waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
+			if left <= 0.0 and _boss_ok() and _ready_for(herder) and _ready_for(waiter) and free_for >= data.after_bound and not FoeHuntControl.pincer_waits(herder, waiter) and herder.global_position.distance_to(hero.global_position) <= data.start_range \
 					and FightSense.on_screen(sp, herder.global_position) != 0 and FightSense.on_screen(sp, waiter.global_position) != 0:  # 둘 다 화면 안일 때만 (외침이 보이게)
 				_call(hero)
 		Step.CALL:

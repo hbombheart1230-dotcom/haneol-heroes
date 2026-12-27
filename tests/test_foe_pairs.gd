@@ -301,3 +301,25 @@ func test_harder_modes_only_shorten_the_rest_between_pincers() -> void:
 		for e: Enemy in [a, b]:
 			e.attack.state = EnemyAttack.State.READY
 			e.attack.hold_left = 0.0
+
+
+## 묶어 놓고 협공으로 때리지 않는다 (본편·사냥 모두, 메인 12-27): 묶인 동안과 풀린 뒤 0.8초는 시작하지 않고, 도는 중에 묶이면 거둔다.
+func test_no_pincer_while_the_hero_is_bound_or_just_freed() -> void:
+	pairs.pair(a, b)
+	pairs.left = 0.0
+	player.cc_guard.root(a, 1.0, 0.0)
+	_run(0.5)
+	assert_bool(pairs.live()).override_failure_message("묶인 영웅에게 협공을 시작했다").is_false()
+	player.cc_guard.free_root()
+	_run(pairs.data.after_bound - 0.1)
+	assert_bool(pairs.live()).override_failure_message("풀리자마자 협공을 시작했다").is_false()
+	_run(0.2)
+	assert_bool(pairs.live()).is_true()
+	_run(3.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	player.cc_guard.root(b, 1.0, 0.0)
+	var hp := player.health.current
+	_run(0.3)
+	assert_bool(pairs.live()).override_failure_message("도는 중에 묶였는데 협공이 이어졌다").is_false()
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_int(player.health.current).is_equal(hp)
