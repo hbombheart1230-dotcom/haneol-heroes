@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 정복자의 옥새 (ConquerorSealFx · DeepSealFx, 사용자 12-27 "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
 // 옥새 그림 하나의 밝기 문턱으로 획을 뽑는다: 첫 쿵 = 어두운 음각, 쿵마다 깊어지며 가운데에서 바깥으로 금빛이 차고, 쾅에 번쩍인 뒤 식어 음각으로 남는다.
-// 바닥 그림은 비쳐 보이고, 획 둘레의 그늘과 밀려난 흙조각만 얹는다. VERTEX = 옥새 가운데에서의 px.
+// 바닥 그림은 비쳐 보이고, 획 둘레의 그늘과 밀려난 흙조각만 얹는다. 王을 두른 네모 테두리도 같은 새김이다. VERTEX = 옥새 가운데에서의 px.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D seal_tex : filter_linear;  // 옥새 그림
@@ -48,24 +48,39 @@ vec4 seal(vec2 p) {
 	return textureLod(seal_tex, crop.xy + (q + 1.0) * 0.5 * crop.zw, 0.0);
 }
 
-// 새긴 획. 테두리는 조각마다 어긋나고 군데군데 끊긴다: 반듯한 네모로 안 보이게.
-float carved(vec2 p) {
-	float fr = smoothstep(0.8, 0.84, max(abs(p.x), abs(p.y)) / half_px);
-	float keep = 1.0;
-	if (fr > 0.0) {
-		keep = mix(1.0, smoothstep(0.5, 0.58, noise(p / 95.0 + 0.4)), fr);
-		p += fr * 9.0 * vec2(chip(p.y, 31.0, 7.0), chip(p.x, 37.0, 19.0));
-	}
-	vec2 q = p / half_px;
-	vec4 s = textureLod(seal_tex, crop.xy + (clamp(q, -1.0, 1.0) + 1.0) * 0.5 * crop.zw, 0.0);
-	return smoothstep(0.24, 0.36, s.g * s.a) * (1.0 - smoothstep(0.99, 1.03, max(abs(q.x), abs(q.y)))) * keep;
-}
-
-// 王의 획만 (테두리와 새는 뺀다)
+// 王의 획만 (그림의 테두리와 새는 뺀다)
 float stroke(vec2 p) {
 	vec2 q = p / half_px;
 	vec4 s = seal(p);
 	return smoothstep(0.24, 0.36, s.g * s.a) * step(max(abs(q.x), abs(q.y)), 0.8) * (1.0 - step(0.42, q.x) * step(q.y, -0.42));
+}
+
+// 도장 테두리의 가운데 줄까지 (모서리는 살짝 둥글다, half_px의 몫)
+float box(vec2 p) {
+	vec2 a = abs(p) / half_px - 0.72;
+	return length(max(a, vec2(0.0))) + min(max(a.x, a.y), 0.0) - 0.17;
+}
+
+// 도장 테두리 (사용자 12-27 "네모칸도 해줘야지"): 王 획의 0.7배 굵기로 네 변이 이어진다. 붓결로 가장자리가 울고, 두 군데 이가 빠지고, 한 모서리가 닳았다.
+float frame(vec2 p) {
+	float d = abs(box(p));
+	if (d > 0.12) {
+		return 0.0;
+	}
+	bool flat_side = abs(p.y) > abs(p.x);
+	vec2 along = flat_side ? p : p.yx;
+	vec2 q = p / half_px;
+	float w = 0.074 + 0.05 * (noise(along / vec2(170.0, 26.0) + 0.7) - 0.5);
+	float bite = min(length((q - vec2(1.0, -0.34)) * vec2(1.0, 1.3)), length((q - vec2(-0.5, 1.0)) * vec2(1.2, 1.0)));
+	bite = min(bite, length(q + 0.98) - 0.03);
+	float cut = smoothstep(0.055, 0.085, bite + 0.06 * (noise(p / 40.0) - 0.5));
+	float dry = 1.0 - 0.85 * smoothstep(0.68, 0.76, noise(along / vec2(210.0, 15.0) + 0.3));
+	return (1.0 - smoothstep(w - 0.018, w + 0.012, d)) * cut * dry;
+}
+
+// 새긴 데: 王과 테두리가 한 도장이라 같은 순간에 파이고 같은 깊이다.
+float carved(vec2 p) {
+	return max(stroke(p), frame(p));
 }
 
 void over(inout vec4 o, vec3 c, float a) {
@@ -84,11 +99,12 @@ void fragment() {
 	float fine = noise(p / 47.0) - 0.5;
 	float deep = clamp(depth / 24.0, 0.0, 1.0);
 	vec2 id = vec2(p.x < 0.0 ? 11.0 : 53.0, p.y < 0.0 ? 97.0 : 151.0);
-	vec2 away = abs(p) - half_px - half_px * 0.42 * vec2(chip(p.y, half_px * 0.62, id.x), chip(p.x, half_px * 0.7, id.y));
+	vec2 away = abs(p) - half_px - half_px * 0.14 * (vec2(chip(p.y, half_px * 0.62, id.x), chip(p.x, half_px * 0.7, id.y)) + 0.5);
 	float d = max(away.x, away.y);
 	float e = 2.5 + depth * 0.22;  // 획의 벽이 보이는 너비
 	float c0 = carved(p);
-	float r = length(p) / half_px;
+	float edge = smoothstep(0.78, 0.81, far / half_px);  // 1 = 테두리
+	float r = mix(length(p) / half_px, min(abs(p.x), abs(p.y)) / half_px * 1.15, edge);  // 금빛이 닿는 차례: 王은 가운데에서, 테두리는 네 변의 가운데에서 모서리로 함께
 
 	// 획 바로 둘레만 눌려 어두워진다. 그 사이는 바닥 그대로: 바닥을 칠하면 네모난 흙판으로 보인다 (메인 12-27)
 	float ring = 11.0 + 0.22 * depth;
@@ -104,7 +120,8 @@ void fragment() {
 		}
 		close /= 9.0;
 	}
-	over(o, mix(soil.rgb * 0.75, pit.rgb, clamp(0.3 + 1.2 * fine + depth / 60.0, 0.0, 1.0)), smoothstep(0.0, 0.5, close + 0.25 * fine * step(0.001, close)) * (0.6 + 0.15 * deep));
+	float rim = 0.9 * (1.0 - smoothstep(0.06, 0.06 + 0.75 * ring / half_px, abs(box(p)) + 0.12 * fine));  // 테두리 둘레의 그늘
+	over(o, mix(soil.rgb * 0.75, pit.rgb, clamp(0.3 + 1.2 * fine + depth / 60.0, 0.0, 1.0)), max(smoothstep(0.0, 0.5, close + 0.25 * fine * step(0.001, close)), rim) * (0.6 + 0.15 * deep));
 	if (d >= 0.0) {  // 바깥으로 밀려 들린 흙조각: 군데군데만
 		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.52, 0.6, noise(p / 75.0 + 0.6));
 		float a = 1.0 - smoothstep(w - 1.5, w + 1.0, d);
@@ -113,7 +130,7 @@ void fragment() {
 	}
 
 	// 음각: 왼쪽 위 벽은 그늘, 오른쪽 아래 벽과 턱은 빛을 받는다
-	over(o, sand.rgb * 1.25, (0.85 - 0.55 * smoothstep(0.8, 0.84, max(abs(p.x), abs(p.y)) / half_px)) * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
+	over(o, sand.rgb * 1.2, 0.8 * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
 	float up = carved(p - vec2(0.45, 0.85) * e);
 	if (c0 > 0.0) {
 		over(o, mix(pit.rgb * 0.7, soil.rgb * 0.55, smoothstep(0.4, 0.7, noise(p / vec2(60.0, 14.0)))), c0 * 0.94);
@@ -126,13 +143,13 @@ void fragment() {
 	if (fill > 0.0 && cool < 1.0) {
 		float ragged = 0.35 * (noise(p / 80.0 + 0.2) - 0.5) * step(fill, 0.999);
 		float run = smoothstep(0.0, 0.1, reach - r - ragged);
-		vec4 s = seal(p);
-		vec3 gold = mix(s.rgb * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
+		vec3 s = mix(seal(p).rgb, mix(vec3(0.72, 0.4, 0.06), vec3(1.0, 0.78, 0.22), smoothstep(0.3, 0.62, noise(p / 50.0 + 0.5))), edge);
+		vec3 gold = mix(s * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
 		gold += vec3(0.35, 0.25, 0.08) * exp(-max(reach - r, 0.0) * 9.0) * step(fill, 0.999);
 		float k = clamp(cool * 1.6 - 0.6 * (1.0 - clamp(r / 1.3, 0.0, 1.0)) - 0.5 * fine, 0.0, 1.0);
 		gold = mix(min(gold, vec3(1.0)), ember.rgb, smoothstep(0.0, 0.55, k));
 		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - 0.55 * (1.0 - up)));
-		over(o, vec3(1.0, 0.66, 0.18), close * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
+		over(o, vec3(1.0, 0.66, 0.18), max(close, 0.6 * rim) * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
 	}
 	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
 		vec2 q = (p * vec2(1.0, flat_y) - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
