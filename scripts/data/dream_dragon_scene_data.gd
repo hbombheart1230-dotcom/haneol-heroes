@@ -19,10 +19,10 @@ extends SetPieceSceneData
 @export var shadow_drop: float = 52.0
 
 @export_group("꼬리치기 (큰 타)")
-@export var lash: float = 420.0  ## 꼬리 끝이 옆으로 가는 거리
+@export var lash: float = 1.25  ## 꼬리 끝이 도는 각 (라디안)
 @export var lash_from: float = 0.35  ## 몸의 이 몫부터 휜다
 @export var lash_u: PackedFloat32Array = PackedFloat32Array([-0.35, -0.12, 0.02, 0.2, 0.5])
-@export var lash_at: PackedFloat32Array = PackedFloat32Array([0.0, 1.0, -0.95, 0.2, 0.0])
+@export var lash_at: PackedFloat32Array = PackedFloat32Array([0.0, -1.0, 0.95, -0.2, 0.0])  ## 음수 = 위로 감음, 양수 = 내려침
 
 @export_group("오죽")
 @export var bamboo_tex: Texture2D
@@ -33,6 +33,7 @@ extends SetPieceSceneData
 
 @export_group("둘레")
 @export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름
+@export var hero_mid: float = 55.0  ## 발에서 몸 가운데까지 (둘레는 몸 가운데에서 잰다)
 @export var fade: Vector2 = Vector2(0.5, 0.85)
 
 
