@@ -7,8 +7,8 @@ extends SetPieceSceneData
 @export var crowd: SetPieceCrowdData  ## 달리기 시트 한 줄 (뒷모습)
 @export var cols: int = 3  ## 무리의 폭 (군사 수)
 @export var rows: int = 5  ## 무리의 깊이 (군사 수) → 무리 하나 = cols × rows (crowd.count = 무리 수 × 이만큼)
-@export var lane_gap: float = 0.055  ## 옆 간격 (화면 폭 몫)
-@export var row_gap: float = 0.06  ## 앞뒤 간격 (화면 높이 몫)
+@export var lane_gap: float = 0.075  ## 옆 간격 (화면 폭 몫)
+@export var row_gap: float = 0.08  ## 앞뒤 간격 (화면 높이 몫)
 @export var strag: float = 0.04  ## 군사마다 앞뒤로 흩어지는 폭 (화면 높이 몫, 빠르기 다름과 곱함)
 @export var over_run: float = 0.35  ## 획 끝을 지난 뒤에도 더 달려 나가는 몫 (획 길이 대비)
 @export var cycles: float = 14.0  ## 머리가 끝까지 가는 동안 달리는 걸음 바퀴 수
@@ -21,17 +21,17 @@ extends SetPieceSceneData
 
 @export_group("눈 튐")
 @export var snow_tex: Texture2D  ## 부드러운 번짐 (ink_wash)
-@export var snow_color: Color = Color(0.96, 0.97, 1.0, 0.55)
-@export var snow_size: float = 58.0
+@export var snow_color: Color = Color(0.96, 0.97, 1.0, 0.3)
+@export var snow_size: float = 34.0
 @export var snow_back: float = 26.0  ## 발 뒤로 이만큼 간격의 눈 (px)
-@export var snow_puffs: int = 2
+@export var snow_puffs: int = 1
 
 @export_group("먼저 흔들리는 나뭇잎 (무리마다)")
 @export var leaf_tex: Texture2D  ## 잎 한 획 (brush_stroke)
 @export var leaf_color: Color = Color(0.5, 0.58, 0.28, 0.95)
-@export var leaf_count: int = 9
+@export var leaf_count: int = 12
 @export var leaf_lead: float = 0.55  ## 무리가 나오기 이만큼(초) 전부터 흔들림
-@export var leaf_size: Vector2 = Vector2(64.0, 20.0)
+@export var leaf_size: Vector2 = Vector2(96.0, 30.0)
 @export var leaf_spread: float = 0.18  ## 무리 시작 자리에서 좌우로 퍼지는 폭 (화면 폭 몫)
 
 

@@ -43,8 +43,8 @@ func paint(_part: int) -> void:
 		var cs: Vector2 = _crowd.d.size * sc
 		_crowd.quad(_cell(i, s, u), Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
 		_puffs(i, s, u, v, sc)
+	_snow.flush(show._cv, d.snow_tex)  # 눈은 군사 뒤(발 쪽)에 깔려야 몸을 덮지 않는다
 	_crowd.flush(show._cv)
-	_snow.flush(show._cv, d.snow_tex)
 
 
 func _foot(i: int, s: SetPieceStroke, u: float, v: Rect2) -> Vector2:
