@@ -98,6 +98,10 @@ static func mate_holds(e: Enemy) -> bool:
 	return false
 
 
+## 다음 타를 기다리는 사슬로 보는 가장 긴 시간 (친 뒤부터, 초): 회복 3초짜리 (와키자카 먼 돌진) 뒤 예고로 넘어가는 한 틈에 제어가 끼지 않게.
+const CHAIN_WAIT := 4.0
+
+
 ## 다른 대장이 큰 한 방을 이미 겨누고 있나 (예고부터 칠 때까지, 이어치기 사이와 큰 다음 타가 남은 회복도: 그 타는 문을 안 지난다).
 static func mate_aims_big(e: Enemy) -> bool:
 	for o in BossTurns.others(e):
@@ -105,8 +109,8 @@ static func mate_aims_big(e: Enemy) -> bool:
 		if a == null or a.data == null:
 			continue
 		if a.state == EnemyAttack.State.RECOVER:
-			if a.data.follow_up != null and heavy(a.data.follow_up):
+			if a.data.follow_up != null and not a._skip_follow and heavy(a.data.follow_up):  # 맞혀서 다음 타를 버린 사슬은 안 센다
 				return true
-		elif heavy(a.data) and (a.state != EnemyAttack.State.READY or BossHush._chain_gap(a, BossHush.DATA)):
+		elif heavy(a.data) and (a.state != EnemyAttack.State.READY or (a.is_chaining() and a.since_strike() < CHAIN_WAIT)):
 			return true
 	return false

@@ -175,7 +175,17 @@ func test_no_control_into_a_big_hit_already_aimed() -> void:
 	assert_bool(FoeHuntControl.defers(b)).is_false()
 	a.attack.data.follow_up = _atk(false, 60)  # 큰 다음 타가 남은 회복
 	assert_bool(FoeHuntControl.defers(b)).is_true()
+	a.attack._skip_follow = true  # 맞혀서 다음 타를 버렸다: 기다릴 것 없음
+	assert_bool(FoeHuntControl.defers(b)).is_false()
+	a.attack._skip_follow = false
 	a.attack.data.follow_up = _atk(false)
+	assert_bool(FoeHuntControl.defers(b)).is_false()
+	a.attack.data = _atk(false, 60)  # 회복이 끝나고 큰 다음 타의 예고 앞
+	a.attack.state = EnemyAttack.State.READY
+	a.attack._chained = true
+	a.attack._since_strike = 3.1
+	assert_bool(FoeHuntControl.defers(b)).is_true()
+	a.attack._since_strike = FoeHuntControl.CHAIN_WAIT + 0.1
 	assert_bool(FoeHuntControl.defers(b)).is_false()
 
 
@@ -249,7 +259,7 @@ func test_learning_tips_stay_away_in_the_hunt() -> void:
 	assert_int(t._queue.size()).is_equal(1)
 	t.current = t._queue[0]
 	t._left = 3.0
-	FoeHuntRun._drop_tip()  # 대장이 쓰러짐: 떠 있던 답도 걷는다
+	(auto_free(FoeHuntRun.new()) as FoeHuntRun).commander_down(null)  # 대장이 쓰러짐: 떠 있던 답도 걷는다
 	assert_int(t._queue.size()).is_equal(0)
 	assert_bool(t.is_showing()).is_false()
 	FoeHunt._active = false
