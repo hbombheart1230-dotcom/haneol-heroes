@@ -161,7 +161,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				hits += _bolt(ctx, rake, tg.global_position, damage, t + last_gap + pillar_gap * k, true, true, k < pillar - 1, post, mark)
 				beat_hits.append({"pos": tg.global_position, "t": t + last_gap + pillar_gap * k})
 			if pillar > 0 and not FoeMark.form(self):
-				_linger(ctx, tg.global_position, t + last_gap + pillar_gap * (pillar - 1), mark)
+				_linger(ctx, tg.global_position if mark else BoltCatch.onto(self, ctx, tg.global_position, splash_radius * last_radius_mult), t + last_gap + pillar_gap * (pillar - 1), mark)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t

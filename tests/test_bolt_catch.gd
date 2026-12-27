@@ -42,3 +42,28 @@ func test_a_boss_is_struck_as_often_as_in_31() -> void:
 			var why := "넓게 %d장 %s: 31 %d, 당기기 전 %d, 지금 %d" % [cards, "대장" if kind[1] else "졸병", was, bare, now]
 			print("[form-dmg] 낙뢰 바닥 벼락 ", why)
 			assert_float(float(now)).override_failure_message(why).is_between((was if kind[1] else bare) * 0.99, (was if kind[1] else bare) * 1.01)
+
+
+## 진짜로 쓴 낙뢰: 바닥 벼락이 비껴가던 자리의 대장이 31의 크기로 쓴 것과 같은 수를 맞는다 (당김을 빼면 줄어든다).
+func test_a_real_cast_lands_the_pulled_bolts() -> void:
+	var s := _bolt_of(2)
+	var old := s.duplicate() as LightningSkill
+	old.splash_radius *= float(WAS[2]) / s.growth_size[2]
+	old.boss_catch = PackedFloat32Array()
+	var bare := s.duplicate() as LightningSkill
+	bare.boss_catch = PackedFloat32Array()
+	var got := []
+	for sk: LightningSkill in [old, s, bare]:
+		var n := 0
+		for i in 12:
+			enemies.clear()
+			var e := _foe(Vector2.from_angle(i * 2.39996) * (110.0 + 18.0 * i), BOSS)
+			ctx.skill = sk
+			sk.cast(ctx, 1.0)
+			for f in 150:
+				await get_tree().physics_frame
+			n += int(e.get_meta(&"n"))
+		got.append(n)
+	print("[form-dmg] 진짜 낙뢰 대장이 맞은 수 31 크기 %d, 지금 %d, 당김 없이 %d" % got)
+	assert_int(got[1]).is_between(got[0] - 3, got[0] + 3)  # 벼락 하나 = 지지직 셋
+	assert_int(got[2]).is_less(got[1] - 3)
