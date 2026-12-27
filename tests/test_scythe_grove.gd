@@ -21,7 +21,7 @@ func test_grove_stands_only_on_the_two_lines() -> void:
 	for deg in range(0, 360, 45):
 		var v := _field(deg)
 		assert_int(v._rows.size()).is_between(40, 260)
-		assert_int(_stalks(v).size()).is_between(10, 28)
+		assert_int(_stalks(v).size()).is_between(16, 29)
 		for r in v._rows:
 			var at := r["at"] as Vector2
 			assert_bool(PilsalRange.inside(v.kind, v.center, v.dir, v.exit, at, v.size)).override_failure_message("%d도 %s" % [deg, at]).is_true()
@@ -38,6 +38,20 @@ func test_nothing_stands_over_the_hero() -> void:
 			assert_float(at.length()).is_greater_equal(ScytheGrove.CLEAR)
 			if at.y > 0.0 and absf(at.x) < 100.0:
 				assert_float(float(r["size"])).is_less_equal(at.y * 0.81)
+
+
+## 베인 윗동은 넘어가는 내내 두 줄 안에 떨어진다 (살 곳에 대가 눕지 않게).
+func test_cut_tops_fall_on_the_lines() -> void:
+	for deg in range(0, 360, 45):
+		var v := _field(deg)
+		for r in _stalks(v):
+			var aim := Vector2.from_angle((r["col"] as Color).g * TAU)
+			var h := float(r["size"])
+			for n in 13:
+				for s: float in [0.0, 0.5, 1.0]:
+					for up: float in [h * 0.3, h]:
+						var p := (r["at"] as Vector2) + ScytheGrove.top_at(up, h, aim, n * 0.05, s)
+						assert_bool(PilsalShape.inside(v.kind, v.center, v.dir, v.exit + 14.0, p, v.size)).override_failure_message("%d도 %s 뒤 %.2f초" % [deg, p, n * 0.05]).is_true()
 
 
 func test_second_cut_comes_a_beat_later() -> void:

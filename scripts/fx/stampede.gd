@@ -5,6 +5,7 @@ extends StrikeField
 ## 말은 있는 달리는 틀 그대로 (한 장을 미는 것이 아니라 다리가 뛴다). 그리는 차례: 바닥·먼지 → 말 → 튀는 흙덩이.
 
 const SHADER := preload("res://shaders/stampede.gdshader")
+const LANE := 178.0  # 말 자리를 잡은 띠의 반 너비
 const FAR_PX := 860.0
 const SINK := 11.0  # 발굽이 그림자에 닿게 (칸 px)
 const FADE := 150.0  # 띠 끝에서 옅어지는 거리
@@ -34,7 +35,7 @@ func _lay() -> void:
 		var r := a.riders[i]
 		var s := -reach + stride * own(i, 1.0)
 		while s < reach:
-			var at := center + way * (s + VfxRng.range_f(-16.0, 16.0)) + _down * (r.x + VfxRng.range_f(-15.0, 15.0))
+			var at := center + way * (s + VfxRng.range_f(-16.0, 16.0)) + _down * (r.x + VfxRng.range_f(-15.0, 15.0)) * _tight()
 			if area.has_point(at):
 				var big := lerpf(a.plume_px.x, a.plume_px.y, clampf((r.z - 0.85) / 0.4, 0.0, 1.0)) * VfxRng.range_f(0.55, 1.2)
 				var up := Vector2(0.0, -0.95)
@@ -48,11 +49,16 @@ static func own(i: int, salt: float) -> float:
 	return fposmod(sin(i * 12.9898 + salt) * 43758.5453, 1.0)
 
 
+## 좁은 자리에서 띠가 좁혀지면 말들도 그만큼 모여 달린다.
+func _tight() -> float:
+	return minf((exit - EDGE) / LANE, 1.0)
+
+
 ## 말 i의 발 자리 (순수, 시험용): left = 칠 때까지 남은 초. 앞장선 말(뒤처짐 0)은 left 0에 띠 가운데.
 func foot(i: int, left: float) -> Vector2:
 	var a := d as StampedeData
 	var r := a.riders[i]
-	return center + way * (-left * a.pace * r.w - r.y) + _down * (r.x + sin(-left * 5.0 + i * 2.1) * 7.0)
+	return center + way * (-left * a.pace * r.w - r.y) + _down * (r.x + sin(-left * 5.0 + i * 2.1) * 7.0) * _tight()
 
 
 func _build() -> void:

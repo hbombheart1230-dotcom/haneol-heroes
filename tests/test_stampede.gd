@@ -60,6 +60,18 @@ func test_the_ground_breaks_where_and_when_a_hoof_lands() -> void:
 				assert_bool(v.fits(at, Vector2(0.0, -0.95) * float(r["size"]))).is_true()
 
 
+## 좁은 자리에서 띠가 좁혀지면 말도 흙도 좁혀진 띠 안에.
+func test_a_narrow_lane_keeps_the_herd_in() -> void:
+	var f := load(FRAME) as BossFrameData
+	var v: Stampede = auto_free(f.pilsal_field.make())
+	v.setup(f.pilsal_field, f.pilsal_range_kind, Vector2.ZERO, Vector2.RIGHT, 130.0, f.pilsal_range_size, 0.8, StrikeField.FAR)
+	for r in v._rows:
+		assert_bool(v.fits(r["at"], Vector2.ZERO)).is_true()
+	for i in (v.d as StampedeData).riders.size():
+		for n in 20:
+			assert_float(absf(v.foot(i, 0.8 - n * 0.1).y)).is_less(130.0 - StrikeField.EDGE)
+
+
 ## 마지막 말이 띠 끝을 지난 뒤에야 걷힌다 (화면 가운데서 툭 사라지지 않게). 넓은 화면에서도.
 func test_nobody_vanishes_on_screen() -> void:
 	for area: Rect2 in [Rect2(-300, -500, 660, 1000), Rect2(-700, -720, 1460, 1440)]:

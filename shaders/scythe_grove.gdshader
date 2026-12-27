@@ -29,16 +29,16 @@ vec2 spin(vec2 p, float a) {
 	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
 }
 
-// 윗동의 점 (밑동 기준, 높이 up px · 옆 x px)이 벤 뒤 t초에 있는 곳: 튕겨 오르며 낫이 간 쪽으로 눕는다.
+// (ScytheGrove.top_at과 같은 식) 윗동의 점 (밑동 기준, 높이 up px · 옆 x px)이 벤 뒤 t초에 있는 곳: 튕겨 오르며 낫이 간 쪽으로 눕는다.
 vec2 top_at(vec2 p, float px, vec2 aim, float t, float s) {
 	float cut = px * CUT;
 	float mid = px * 0.62;
 	float w = max(t - 0.045, 0.0);  // 멈춘 듯한 한 박자
 	float go = 1.0 - exp(-w * 4.6);
 	float side = aim.x >= 0.0 ? 1.0 : -1.0;
-	float a = side * (1.25 + 0.5 * s) * (1.0 - exp(-w * 6.0)) + side * w * 0.5;
+	float a = atan(aim.x, -aim.y) * (0.93 + 0.14 * s) * (1.0 - exp(-w * 6.0));  // 낫이 간 쪽으로 눕는다: 줄 밖(살 곳)으로 안 눕게
 	vec2 c = vec2(0.0, -mid) + aim * (px * 0.35 + 90.0 * s) * go;
-	c.y += -4.0 * (22.0 + 26.0 * s) * min(w / 0.42, 1.0) * (1.0 - min(w / 0.42, 1.0)) + mid * 0.72 * min(w / 0.42, 1.0) * min(w / 0.42, 1.0);
+	c.y += -4.0 * (12.0 + 14.0 * s) * min(w / 0.42, 1.0) * (1.0 - min(w / 0.42, 1.0)) + mid * 0.72 * min(w / 0.42, 1.0) * min(w / 0.42, 1.0);
 	return c + spin(vec2(p.x, mid - p.y), a) + vec2(side * 7.0 * smoothstep(0.0, 0.05, t), 0.0);
 }
 
@@ -67,7 +67,8 @@ void vertex() {
 		show = stroke && !air && head > 0.0 && gone < 1.0;
 		float along = u * head;
 		vec2 n = vec2(-aim.y, aim.x);
-		float bow = ((1.0 - pow(2.0 * along - 1.0, 2.0)) * 88.0 - 58.0) * (s2 > 0.5 ? -1.0 : 1.0);  // 낫은 휘어 돈다
+		float m = 2.0 * along - 1.0;
+		float bow = ((1.0 - m * m) * 88.0 - 58.0) * (s2 > 0.5 ? -1.0 : 1.0);  // 낫은 휘어 돈다
 		float w = px * 0.5 * pow(sin(3.14159 * pow(clamp(0.01 + along * 0.98, 0.0, 1.0), 1.25)), 0.8) * mix(0.35, 1.0, smoothstep(0.0, 0.16, (head - along) * 1.0));
 		pos = aim * wide * (2.0 * along - 1.0) + n * (bow + v * w * (1.0 - 0.45 * gone));
 		yy = along;
@@ -99,7 +100,7 @@ void vertex() {
 		gone = clamp(age / life, 0.0, 1.0);
 		show = !stalk && !stroke && (COLOR.a > 0.5) == air && age > 0.0 && gone < 1.0;
 		float go = 1.0 - exp(-age * 6.5);
-		vec2 c = aim * wide * go + vec2(0.0, -(46.0 + 60.0 * s) * sin(3.14159 * min(gone * 1.1, 1.0)) + 16.0 * gone);
+		vec2 c = aim * wide * go + vec2(0.0, -(24.0 + 30.0 * s) * sin(3.14159 * min(gone * 1.1, 1.0)) + 16.0 * gone);
 		c += vec2(-aim.y, aim.x) * sin(age * 11.0 + s * 6.28) * 13.0 * go;
 		float a = ang + (s2 - 0.5) * 1.4 + sin(age * 9.0 + s2 * 6.28) * 1.3 * go;
 		vec2 l = vec2(cos(a), sin(a));

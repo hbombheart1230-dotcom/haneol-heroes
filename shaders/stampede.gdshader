@@ -121,10 +121,11 @@ void fragment() {
 		float lim = 1.0 - 0.42 * puff;
 		a = 1.0 - smoothstep(lim - 0.16, lim, abs(v));
 		float lit = 0.5 - 0.5 * v * -sign(way.x + 0.001) + (puff - 0.5) * 0.7 + (fine - 0.5) * 0.25 - (k.x > 1.5 ? 0.22 : 0.0);  // 바깥 마루가 밝다
-		o = mix(deep.rgb, body.rgb, smoothstep(0.1, 0.4, lit));
-		o = mix(o, core.rgb, smoothstep(0.42, 0.62, lit));
+		o = mix(deep.rgb, body.rgb, smoothstep(0.18, 0.5, lit));
+		o = mix(ink.rgb, o, 0.55 + 0.45 * smoothstep(0.0, 0.32, lit));  // 짙은 밑면: 누런 벌판에서도 먼지가 선다
+		o = mix(o, core.rgb, smoothstep(0.5, 0.68, lit));
 		o = mix(o, hot.rgb, smoothstep(0.78, 0.98, lit) * 0.8);
-		o = mix(o, ink.rgb, smoothstep(lim - 0.2, lim - 0.04, abs(v)) * (lit < 0.45 ? 0.5 : 0.12));
+		o = mix(o, ink.rgb, smoothstep(lim - 0.26, lim - 0.06, abs(v)) * mix(0.85, 0.12, smoothstep(0.3, 0.6, lit)));
 		float dry = gone * 1.25 + 0.25 * u * gone + 0.35 * smoothstep(0.75, 1.0, u);
 		a *= smoothstep(dry - 0.2, dry, puff * 0.55 + fine * 0.35 + 0.2);
 		a *= 0.94 * smoothstep(0.0, 0.1, u);
