@@ -340,6 +340,29 @@ func test_letters_that_lose_their_foe_give_the_redraw_back() -> void:
 	assert_int(got[1]).is_equal(got[0])
 
 
+## 앞 성좌진의 검은 금: 자모가 다 찍힐 때까지는 가늘게 남고, 그 뒤 걷힌다. 글자가 안 나오면 제 굵기로 (메인 12-27).
+func test_cracks_thin_for_the_stamps_then_clear() -> void:
+	for lost: bool in [false, true]:
+		_clock += 10.0
+		var run := _cast([[Vector2(100, -300), UnframedBoss.of(BOSS)]])
+		run.chain.hold = ConstellationHold.new(run.chain.skill, ctx, run.chain.pts, 3.0)
+		_finish(run)
+		_spin(run, run.eff.wait_after(run.chain.skill) - 0.05)
+		assert_object(run.fx).is_null()
+		assert_float(run.chain.hold.calmed.x).is_between(0.2, 0.99)
+		if lost:
+			enemies[0].global_position = Vector2(2000, 2000)
+			_spin(run, 0.3)
+			assert_object(run.fx).is_null()
+			assert_vector(run.chain.hold.calmed).is_equal(Vector2.ZERO)
+			continue
+		var fx := _until_called(run)
+		_spin(run, fx.stamp_at(fx.spots.size() - 1) - 0.05)
+		assert_vector(run.chain.hold.calmed).is_equal(Vector2(1, 0))
+		_spin(run, run.CALM + 0.1)
+		assert_vector(run.chain.hold.calmed).is_equal(Vector2(1, 1))
+
+
 ## 늦게 돌려받은 거듭 긋기는 한 틱에 한 줄씩만 긋는다 (밀린 시간만큼 몰려 나오지 않게).
 func test_a_late_redraw_does_not_rush() -> void:
 	_clock += 10.0
