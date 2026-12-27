@@ -95,7 +95,7 @@ func _run() -> void:
 					if nd is YiDragonBraid:
 						found = (nd as YiDragonBraid).n
 				if found >= 0 or f == 4:
-					lines.append("set %s beats %d braid_n %d (-1 = lone dragon)" % [sets[k], tap.beats, found])
+					lines.append("0 set %s beats %d braid_n %d (-1 = lone dragon)" % [sets[k], tap.beats, found])
 			var img := root.get_texture().get_image()
 			var at := root.get_canvas_transform() * player.global_position * (img.get_width() / root.get_visible_rect().size.x)
 			var side := int(CROP * img.get_width() / 720.0)
